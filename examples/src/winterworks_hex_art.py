@@ -542,7 +542,7 @@ block("hexing_table_particle", pal(NETH, GOLD, x="#170a24", X="#2a1442", y="#4a2
 # book lying flat in 3/4 view, the cover on top (its far edges climb at 1:2 and 1:1, its near-left edge drops at 45
 # degrees), the page block showing as a band along the two near faces, the back cover's edge and a dark underside
 # below. BOOK is that form at vanilla's 16 x 16, used by the Hexing Table screen (the ghost book, the book on the
-# panel) and by the Winterworks Icons pack's vanilla books (winterworks_icon_pack.py imports BOOK, cover and mix).
+# panel).
 # Our own pixels: a rounded spine along the far-left edge (a lit ridge 5 and a groove r under it), the cover lit from
 # the top-left (4 lit, 3 body, 2 shade toward the right corner), the front cover's thickness as a dark edge line e
 # over the pages, cream pages (W lit on the left face, Q/P on the right face, which faces away from the light), the

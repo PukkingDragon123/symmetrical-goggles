@@ -78,8 +78,6 @@ public final class WinterworksClient implements ClientModInitializer {
         dev.lowpix.winterworks.client.harvester.HarvesterClient.init();
         // ---- end 0.4 fixes: Harvester
         // ---- Round 2 section 1: the built-in Winterworks Icons resource pack (docs/ROUND_2.md)
-        dev.lowpix.winterworks.client.icons.IconPack.init();
-        dev.lowpix.winterworks.client.icons.IconShots.init();   // dev only: -Dwinterworks.iconshots=true
         ShowcaseDirector.init();
     }
 }
