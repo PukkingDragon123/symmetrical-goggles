@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "winterworks:white_frosted_sea_glass"
+    }
+  },
+  "result": {
+    "id": "winterworks:white_frosted_sea_glass_pane",
+    "count": 16
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "name": "Hermit Crab",
+  "parts": 63,
+  "instances": 63,
+  "faces": 242,
+  "triangles": 484,
+  "vertices_flat": 968,
+  "vertices_unique": 324,
+  "atlas": [
+    128,
+    256
+  ],
+  "atlas_fill": 0.514,
+  "texel_density": 2.0,
+  "colors_used": 64,
+  "palette": {
+    "crab": [
+      "#3b0f0b",
+      "#5a1a10",
+      "#7c2814",
+      "#9e3a19",
+      "#bd5222",
+      "#d66e31",
+      "#e98d47",
+      "#f5ae68",
+      "#fbcf98"
+    ],
+    "belly": [
+      "#7a5a46",
+      "#9c7a60",
+      "#bc9a7c",
+      "#d6b898",
+      "#ead3b6",
+      "#f6e8d2"
+    ],
+    "claw_tip": [
+      "#2a140e",
+      "#3f1f14",
+      "#57301d",
+      "#704329"
+    ],
+    "eye": [
+      "#120c0e",
+      "#21171a",
+      "#3a2a2c",
+      "#c9d4d8",
+      "#f4f8f8"
+    ],
+    "cream": [
+      "#5e4c3a",
+      "#7e6950",
+      "#a08a6c",
+      "#bfa98a",
+      "#d9c7a8",
+      "#ece0c6",
+      "#f8f2e2"
+    ],
+    "rust": [
+      "#3a1508",
+      "#5a220d",
+      "#7a3313",
+      "#9a461a",
+      "#b55c24"
+    ],
+    "nacre": [
+      "#6a6684",
+      "#9092b0",
+      "#b7c0d4",
+      "#d6e4e6",
+      "#eef0f2",
+      "#fff6f4"
+    ],
+    "conch": [
+      "#5a4030",
+      "#7a5a42",
+      "#9a7756",
+      "#b8956e",
+      "#d0b18a",
+      "#e4cca8",
+      "#f2e4c8"
+    ],
+    "rose": [
+      "#7e3f48",
+      "#a25560",
+      "#c4727a",
+      "#dd9698",
+      "#efbcb8",
+      "#fadcd6"
+    ],
+    "turtle": [
+      "#1d2512",
+      "#2a3519",
+      "#3a4822",
+      "#4c5d2c",
+      "#607337",
+      "#788c45",
+      "#91a656"
+    ],
+    "seam": [
+      "#5a5226",
+      "#857a3c",
+      "#ae9f52",
+      "#d0c378",
+      "#e8dea2"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -6.043,
+      -0.0,
+      -7.487
+    ],
+    "max": [
+      6.043,
+      10.682,
+      9.499
+    ],
+    "size": [
+      12.086,
+      10.682,
+      16.986
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "idle": 2.0,
+    "walk": 0.5,
+    "hide": 0.5,
+    "swap": 1.2,
+    "pick": 0.4,
+    "drop": 0.4
+  },
+  "joints": [
+    "crab",
+    "body",
+    "thorax",
+    "thorax_y",
+    "face",
+    "eye_l",
+    "stalk_l",
+    "eyeball_l",
+    "antenna_l",
+    "eye_r",
+    "stalk_r",
+    "eyeball_r",
+    "antenna_r",
+    "claw_l",
+    "arm_l",
+    "hand_l",
+    "finger_l",
+    "pincer_l",
+    "dactyl_l",
+    "item",
+    "claw_r",
+    "arm_r",
+    "hand_r",
+    "finger_r",
+    "pincer_r",
+    "dactyl_r",
+    "leg_l0",
+    "leg_l0_upper",
+    "leg_l0_knee",
+    "leg_l0_lower",
+    "leg_l1",
+    "leg_l1_upper",
+    "leg_l1_knee",
+    "leg_l1_lower",
+    "leg_r0",
+    "leg_r0_upper",
+    "leg_r0_knee",
+    "leg_r0_lower",
+    "leg_r1",
+    "leg_r1_upper",
+    "leg_r1_knee",
+    "leg_r1_lower",
+    "shell",
+    "shell_nautilus",
+    "nautilus",
+    "nautilus_y",
+    "nautilus_z",
+    "nautilus_m",
+    "nautilus_lip",
+    "shell_conch",
+    "conch",
+    "conch_y",
+    "conch_z",
+    "conch_whorl",
+    "conch_whorl2",
+    "conch_tip",
+    "conch_lip",
+    "shell_turtle",
+    "scrap",
+    "scrap_y",
+    "scrap_z",
+    "scrap_m",
+    "scrap_rim"
+  ],
+  "files": {
+    "hermit_crab.glb": "examples/output/hermit_crab.glb",
+    "hermit_crab.obj": "examples/output/hermit_crab.obj",
+    "hermit_crab.mtl": "examples/output/hermit_crab.mtl",
+    "hermit_crab.bbmodel": "examples/output/hermit_crab.bbmodel",
+    "hermit_crab_texture.png": "examples/output/hermit_crab_texture.png",
+    "hermit_crab_texture_x4.png": "examples/output/hermit_crab_texture_x4.png",
+    "hermit_crab_hero.png": "examples/output/hermit_crab_hero.png",
+    "hermit_crab_sheet.png": "examples/output/hermit_crab_sheet.png",
+    "hermit_crab_turntable.gif": "examples/output/hermit_crab_turntable.gif",
+    "hermit_crab_idle.gif": "examples/output/hermit_crab_idle.gif",
+    "hermit_crab_walk.gif": "examples/output/hermit_crab_walk.gif",
+    "hermit_crab_hide.gif": "examples/output/hermit_crab_hide.gif",
+    "hermit_crab_swap.gif": "examples/output/hermit_crab_swap.gif",
+    "hermit_crab_pick.gif": "examples/output/hermit_crab_pick.gif",
+    "hermit_crab_drop.gif": "examples/output/hermit_crab_drop.gif"
+  }
+}

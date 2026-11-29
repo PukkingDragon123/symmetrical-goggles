@@ -100,6 +100,10 @@ public final class WWEntities {
     public static final EntityType<dev.lowpix.winterworks.nether.HexBolt> HEX_BOLT = reg("hex_bolt",
             EntityType.Builder.<dev.lowpix.winterworks.nether.HexBolt>of(dev.lowpix.winterworks.nether.HexBolt::new, MobCategory.MISC)
                     .sized(0.4f, 0.4f).fireImmune().clientTrackingRange(6).updateInterval(2));
+    /** A thrown Withered Javelin (docs/FIXES_0_4.md "The Withered Javelin"). */
+    public static final EntityType<dev.lowpix.winterworks.nether.ThrownJavelin> THROWN_JAVELIN = reg("withered_javelin",
+            EntityType.Builder.<dev.lowpix.winterworks.nether.ThrownJavelin>of(dev.lowpix.winterworks.nether.ThrownJavelin::new,
+                    MobCategory.MISC).sized(0.5f, 0.5f).eyeHeight(0.13f).fireImmune().clientTrackingRange(6).updateInterval(2));
     // ---- end 0.4 fixes: Nether
 
     // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester"; attributes in harvester.HarvesterFeature; no natural spawns)

@@ -60,7 +60,7 @@ final class WeaponShots {
 
     private static final Weapon[] WEAPONS = {
         new Weapon("fang_dagger", WWItems.FANG_DAGGER, 1),
-        new Weapon("netherite_spear", WWItems.NETHERITE_SPEAR, 1),
+        new Weapon("withered_javelin", WWItems.WITHERED_JAVELIN, 1),
         new Weapon("monolith_wand", EndItems.MONOLITH_WAND, 1),
         new Weapon("obsidian_shield", EndItems.OBSIDIAN_SHIELD, 1),
         new Weapon("snowball_launcher", WWItems.SNOWBALL_LAUNCHER, 1),
@@ -172,7 +172,7 @@ final class WeaponShots {
                 at(t += 2, () -> KeyMapping.click(mc.options.keyAttack.getDefaultKey()));
                 at(t += 2, () -> shot(w.name() + "_strike"));
             }
-            case "netherite_spear" -> {
+            case "withered_javelin" -> {
                 at(t += 2, () -> mc.options.keyUse.setDown(true));
                 at(t += 14, () -> shot(w.name() + "_drawn"));
                 at(t += 1, WeaponShots::release);

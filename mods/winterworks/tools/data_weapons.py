@@ -9,8 +9,10 @@ approach). So each one gets two item models:
 * `<name>_icon.json`: the flat icon (`item/generated`, or `item/handheld` for the long ones), drawn by the renderer in
   the GUI (client.weapons.WeaponIcons).
 
-The weapons: the Fang Dagger, the Netherite Spear, the Monolith Wand, the Obsidian Shield, the Snowball Launcher and
-the Lionfish Dart. The End Glider is gear, not a weapon (data_end_gear.py).
+The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Obsidian Shield, the Snowball Launcher and
+the Lionfish Dart. The End Glider is gear, not a weapon (data_end_gear.py). The javelin's icons are 32 x 32 and come
+in four heats (examples/src/withered_javelin_icons.py); charged in third person it is laid over the shoulder, point
+forward (the `winterworks:throwing` override, as vanilla's trident_throwing).
 """
 import os
 
@@ -43,7 +45,8 @@ def handheld(first_person_lift):
     return d
 
 
-# The Netherite Spear: held like the vanilla trident (the renderer puts the grip at the item origin, the blade up)
+# The Withered Javelin (the Commander's old spear model): held like the vanilla trident (the renderer puts the grip at
+# the item origin, the blade up)
 SPEAR = {
     "gui": IDENTITY,
     "thirdperson_righthand": disp((0, 60, 0), (0, 0, 1), 1), "thirdperson_lefthand": disp((0, 60, 0), (0, 0, 1), 1),
@@ -52,6 +55,10 @@ SPEAR = {
     "fixed": disp((-20, 180, -45), (1.5, -1.4, 0), 0.5),
     "head": disp((0, 180, 0), (0, 13, 7), 1),
 }
+# ... and charged, in third person: the arm is raised (vanilla's THROW_SPEAR pose), the javelin over the shoulder
+SPEAR_THROWING = dict(SPEAR, **{
+    "thirdperson_righthand": disp((0, 90, 180), (0, 0, 1), 1), "thirdperson_lefthand": disp((0, 90, 180), (0, 0, 1), 1),
+})
 
 # The Obsidian Shield: vanilla shield.json and shield_blocking.json (the model is authored on the vanilla shield's layout)
 SHIELD = {
@@ -85,7 +92,7 @@ LAUNCHER = {
 # name -> (particle / icon texture, the icon's parent, display transforms)
 WEAPONS = {
     "fang_dagger": ("item/fang_dagger", "minecraft:item/handheld", handheld(6.0)),
-    "netherite_spear": ("item/netherite_spear_icon", "minecraft:item/handheld", SPEAR),
+    "withered_javelin": ("item/withered_javelin_icon", "minecraft:item/handheld", SPEAR),
     "monolith_wand": ("item/monolith_wand_icon", "minecraft:item/handheld", handheld(3.2)),
     "obsidian_shield": ("item/obsidian_shield_icon", "minecraft:item/generated", SHIELD),
     "snowball_launcher": ("item/snowball_launcher", "minecraft:item/generated", LAUNCHER),
@@ -101,8 +108,16 @@ def item_models(ctx):
                  "textures": {"particle": f"{M}:{icon}"}, "display": display}
         if name == "obsidian_shield":
             model["overrides"] = [{"predicate": {"minecraft:blocking": 1}, "model": f"{M}:item/obsidian_shield_blocking"}]
+        if name == "withered_javelin":
+            model["overrides"] = [{"predicate": {f"{M}:throwing": 1}, "model": f"{M}:item/withered_javelin_throwing"}]
         ctx.write(os.path.join(models, name + ".json"), model)
         ctx.write(os.path.join(models, name + "_icon.json"), {"parent": parent, "textures": {"layer0": f"{M}:{icon}"}})
+    ctx.write(os.path.join(models, "withered_javelin_throwing.json"), {
+        "parent": "minecraft:builtin/entity", "gui_light": "front",
+        "textures": {"particle": f"{M}:item/withered_javelin_icon"}, "display": SPEAR_THROWING})
+    for heat in (1, 2, 3):   # Soul Heat: the icon a stack hotter each (client.weapons.WeaponIcons#javelin)
+        ctx.write(os.path.join(models, f"withered_javelin_icon_heat_{heat}.json"),
+                  {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{M}:item/withered_javelin_icon_heat_{heat}"}})
     ctx.write(os.path.join(models, "obsidian_shield_blocking.json"), {
         "parent": "minecraft:builtin/entity", "gui_light": "front",
         "textures": {"particle": f"{M}:item/obsidian_shield_icon"}, "display": SHIELD_BLOCKING})

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " P ",
+    "CBC",
+    " C "
+  ],
+  "key": {
+    "P": {
+      "item": "winterworks:pearl"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "B": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "winterworks:pearl_sprinkler",
+    "count": 1
+  }
+}

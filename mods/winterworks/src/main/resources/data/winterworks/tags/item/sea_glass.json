@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "winterworks:green_sea_glass",
+    "winterworks:aqua_sea_glass",
+    "winterworks:amber_sea_glass",
+    "winterworks:white_sea_glass"
+  ]
+}

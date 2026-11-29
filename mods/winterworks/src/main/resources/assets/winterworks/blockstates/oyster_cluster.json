@@ -1,0 +1,140 @@
+{
+  "variants": {
+    "pearl=0,waterlogged=true": [
+      {
+        "model": "winterworks:block/oyster_cluster_0"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_0",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_0",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_0",
+        "y": 270
+      }
+    ],
+    "pearl=0,waterlogged=false": [
+      {
+        "model": "winterworks:block/oyster_cluster_0"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_0",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_0",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_0",
+        "y": 270
+      }
+    ],
+    "pearl=1,waterlogged=true": [
+      {
+        "model": "winterworks:block/oyster_cluster_1"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_1",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_1",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_1",
+        "y": 270
+      }
+    ],
+    "pearl=1,waterlogged=false": [
+      {
+        "model": "winterworks:block/oyster_cluster_1"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_1",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_1",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_1",
+        "y": 270
+      }
+    ],
+    "pearl=2,waterlogged=true": [
+      {
+        "model": "winterworks:block/oyster_cluster_2"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_2",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_2",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_2",
+        "y": 270
+      }
+    ],
+    "pearl=2,waterlogged=false": [
+      {
+        "model": "winterworks:block/oyster_cluster_2"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_2",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_2",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_2",
+        "y": 270
+      }
+    ],
+    "pearl=3,waterlogged=true": [
+      {
+        "model": "winterworks:block/oyster_cluster_3"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_3",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_3",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_3",
+        "y": 270
+      }
+    ],
+    "pearl=3,waterlogged=false": [
+      {
+        "model": "winterworks:block/oyster_cluster_3"
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_3",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_3",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/oyster_cluster_3",
+        "y": 270
+      }
+    ]
+  }
+}

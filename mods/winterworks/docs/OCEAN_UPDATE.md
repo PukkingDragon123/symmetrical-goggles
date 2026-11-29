@@ -456,3 +456,78 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   fluke_l/r (+`_tip`), baleen_l/r. The same clips as the whale. One texture (`sperm_whale.png`), no variants.
 * **Calm Seas** (round 2): potion colour `0x5FC9B8` (a soft sea-foam teal); effect icon
   `textures/mob_effect/calm_seas.png` (18 x 18). Item `textures/item/ambergris.png`.
+
+## 13. Pearls, sea glass and hermit crabs (package `oceanfarm/`)
+Farm tech from the sea. Registries `registry/OceanFarm{Blocks,Items,Entities,Sounds,Particles}.java`, feature
+`oceanfarm.OceanFarmFeature`, data `tools/data_ocean_farm.py`, art `examples/src/ocean_farm_blocks.py` (block models),
+`hermit_crab.py` (entity) and `winterworks_ocean_farm_art.py` (32 x 32 icons, 16 x 16 block textures, particles), tests
+`test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`). Everything
+is efficient: random ticks, scheduled ticks and vanilla's POI index (oysters, sprinklers and burrows are points of
+interest); nothing scans an area every tick.
+
+**Pearl oysters**
+* `oyster_cluster` (waterloggable, `pearl` 0-3: shut, ajar with nacre showing, a small pearl, gaping over a big one).
+  Generates in patches of 3-8 on sand or gravel on warm and lukewarm reefs (2 a chunk) and the temperate ocean's
+  shallow shelf (1 in 3 chunks), y 38 to sea level - 3. Underwater on a bed (`#winterworks:oyster_beds`: sand, red
+  sand, gravel, ash sand) a random tick moves its pearl on a stage 1 time in 5 (about 17 minutes shut to ripe).
+  **Shears** open a ripe one: 1 pearl (1 in 8: 2), back to stage 0, regrowing. Broken ripe, it drops its pearl too.
+* **The oyster bed**: a ripe pearl sinks through the bed into a **hopper or dropper directly under the bed block**
+  (the moment it ripens, or its next random tick) and the oyster starts over: rows of oysters on sand over hoppers
+  make a pearl farm.
+* **Filtered water** (`OysterFilter`): within 6 blocks of a waterlogged oyster, `#winterworks:filter_breeders`
+  (turtles, axolotls, frogs, hermit crabs) get over their breeding cooldown and grow up twice as fast, and schooling
+  fish (cod, salmon, tropical fish) multiply: a filtered fish with a mate of its kind within 6 blocks now and then
+  spawns a fry (1 in 90 a look, a look every 2 s; at most 8 of the kind within 8 blocks; tropical fry keep the
+  parent's pattern). Clear glints (`filtered_water` particles) drift in filtered water; a ripe pearl glimmers.
+* `pearl_compass` (4 pearls round a compass) points to the nearest `sunken_treasure` or `deep_shipwreck` within 48
+  chunks (the structures' placement grids walked ring by ring, like /locate; it searches again after you move 64
+  blocks, at most every 5 s a player) and, within 40 blocks of the wreck, at its nearest unopened chest; when every
+  chest there is open it remembers the wreck (component `winterworks:pearl_target`) and points on to the next; with no
+  target it spins (vanilla's compass `angle`, 32 frames).
+* `pearl_sprinkler` (a pearl, 3 copper ingots and a bucket; stands or hangs like a lantern) keeps farmland wet in a
+  9 x 9 square from its own level to 5 below, with no water (farmland asks the POI index in its own random tick:
+  `mixin.oceanfarm.FarmBlockMixin`). A **redstone pulse** makes it mist: 3 bursts 0.5 s apart (scheduled ticks) that put
+  out fire and burning mobs in the square, soak the farmland and, on the last burst, give each crop a 1 in 4 chance of
+  an extra growth tick; then it rests 30 s (`mist` 0 ready, 1-3 bursts, 4 resting).
+* **Nacre set**: a pearl in 4 calcite makes 4 `polished_nacre` (2 x 2 iridescent pastel tiles); 4 polished make 4
+  `nacre_bricks`; stairs, slabs and walls of both (crafting and stonecutter).
+* `pearl_necklace` (5 pearls, 2 string) is worn in the **head slot** (no new accessory system): +1 Luck, +1 Oxygen
+  Bonus; drawn round the neck (`client.oceanfarm.NecklaceRenderer`), its item model hides on the head.
+
+**Hermit crabs and sea glass**
+* `hermit_crab` (creature, 8 health, armour 2; breathes underwater, walks the sea floor; spawns 2-4 on beaches and 1-3
+  on the floor of warm and lukewarm shallows, on sand or gravel near sea level) wears a shell (`shell` 0 nautilus,
+  1 conch, 2 turtle-shell scrap) and scuttles sideways (the renderer turns it side-on as it walks). Hurt, it pulls into
+  its shell for 3-5 s and takes half damage there; at night it sleeps in its shell. Every 1-2 days a grown crab
+  **outgrows its shell**: it drops the old one as 1-2 `shell_fragments` and moves into another; a Nautilus Shell or a
+  Turtle Shell Shard given to it is taken at once. **Breeds with seagrass.**
+* **Tamed with kelp** (1 in 3; kelp heals it, an empty hand makes it sit), it takes the nearest free `crab_burrow`
+  within 16 blocks as home (one crab a burrow: a POI ticket), collects dropped `#winterworks:hermit_crab_collects`
+  (seeds, crops, saplings, kelp...) within 8 blocks of it one at a time, held in its big claw, and carries each to the
+  nearest chest, barrel or hopper within 8 blocks of home; at night it goes home and sleeps. With no burrow it follows
+  its owner.
+* `shell_grit` (1 shell fragments; 2 in a stonecutter): on farmland, or a crop on it, makes `enriched_farmland`
+  (vanilla's farmland with pale grit speckled over it): a ripe crop on it drops one more of its produce, it never
+  turns to dirt from trampling, crops and stems grow on it as on farmland. Underwater it is bone meal for the sea: it
+  grows kelp, sea pickles and seagrass, and on the sea floor sprouts seagrass, kelp and coral in any ocean. Dispensers
+  spread it too.
+* **Sea glass** (`green_`, `aqua_`, `amber_`, `white_sea_glass`): smooth frosted pebbles, placed in piles of 1-3. They
+  wash up on beach sand (1 in 5 chunks), sometimes over suspicious sand (`archaeology/beach_sand`), and turn up in warm
+  and cold ocean ruins' suspicious sand. 8 glass round one pebble make 8 `<colour>_frosted_sea_glass` (translucent,
+  frosted; tints beacon beams) and panes; 6 glass and 3 pebbles of any colour make 6 `greenhouse_glass` (and panes).
+* **Greenhouse Glass** (`Greenhouse`): a crop or stem with greenhouse glass over it (up to 8 blocks, nothing solid
+  between, full daylight over the glass) grows 25% faster and is safe from the cold. **The cold** (a Cold Zone rule
+  for crops): under the open sky in a biome where snow falls crops grow at half speed (frost), and in a snowstorm an
+  unripe crop's random tick may freeze it back a stage (1 in 6).
+* **Loot**: pearls in buried treasure (with sea glass, rarely a necklace), shipwreck treasure, sunken treasure and deep
+  shipwreck treasure (rarely a necklace); sea glass and shell grit in shipwreck and deep shipwreck supplies.
+  Advancements `husbandry/pearl_diver`, `husbandry/treasure_sense`, `husbandry/crab_crew`.
+* **Art**: block items show their 3D models. The oyster, sprinkler, burrow and pebble models are density-2 lowpix block
+  models; `hermit_crab` is a density-2 entity model (texture 128 x 256) with three shell bones (`shell_nautilus`,
+  `shell_conch`, `shell_turtle`), dot eyes on stalks and an `item` locator in the big claw; clips idle 2.0, walk 0.5
+  (loops), hide 0.5 (hold), swap 1.2, pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
+* Ids: blocks `oyster_cluster`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
+  `nacre_brick_stairs`/`_slab`/`_wall`, `crab_burrow`, `enriched_farmland`, `<colour>_sea_glass`,
+  `<colour>_frosted_sea_glass`(`_pane`), `greenhouse_glass`(`_pane`); items `pearl`, `pearl_compass`, `pearl_necklace`,
+  `shell_fragments`, `shell_grit`, `hermit_crab_spawn_egg`; entity `hermit_crab`; POIs `oyster_cluster`,
+  `pearl_sprinkler`, `crab_burrow`; particles `filtered_water`, `sprinkler_mist`, `sprinkler_drop`.

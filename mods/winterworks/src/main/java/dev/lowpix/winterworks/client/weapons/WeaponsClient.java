@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 /**
  * Client side of the weapons (docs/ROUND_2.md section 2): every Winterworks weapon is a 3D lowpix model in the hands,
  * on the ground and in item frames, with a 16 x 16 pixel-art icon in slots (WeaponIcons). The older weapons keep their
- * renderers in their own areas (client.dagger.FangDaggerRenderer, client.nether.NetheriteSpearRenderer,
+ * renderers in their own areas (client.dagger.FangDaggerRenderer, client.nether.WitheredJavelinRenderer,
  * client.endgear.MonolithWandRenderer and ObsidianShieldRenderer, client.render.LauncherItemRenderer); this registers
  * the icons, the Lionfish Dart (in hand and in flight: OceanGearClient registers its projectile renderer) and the
  * dev-only screenshot harness (WeaponShots).

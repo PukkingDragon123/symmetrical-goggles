@@ -57,6 +57,7 @@
     "PiglinBruteAiMixin",
     "StructurePieceAccessor",
     "FortressCommanderMixin",
+    "RegistryAliasMixin",
     "harvester.BlockStateLightAccessor",
     "harvester.PlantAnimateTickMixin",
     "harvester.PlantDefenceMixin",
@@ -80,7 +81,14 @@
     "whale.WhalePartsMixin",
     "whale.DeckCollisionMixin",
     "whale.WhaleReachMixin",
-    "whale.GameTestBellyMixin"
+    "whale.GameTestBellyMixin",
+    "oceanfarm.FarmBlockMixin",
+    "oceanfarm.CropGrowthMixin",
+    "oceanfarm.StemFarmlandMixin",
+    "oceanfarm.CropBonusDropMixin",
+    "oceanfarm.FilterMobMixin",
+    "oceanfarm.FilterFishMixin",
+    "oceanfarm.CropBlockAccessor"
   ],
   "client": [
     "client.GameRendererMixin",
@@ -116,6 +124,9 @@
     "client.RamPoseMixin",
     "client.RamHandMixin",
     "client.SoulBarGuiMixin",
+    "client.JavelinMinecraftMixin",
+    "client.JavelinHandMixin",
+    "client.JavelinPoseMixin",
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
     "oceanmob.client.GrabbedRiderPoseMixin",

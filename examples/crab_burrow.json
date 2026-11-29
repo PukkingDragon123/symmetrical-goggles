@@ -1,0 +1,388 @@
+{
+ "name": "Crab Burrow",
+ "description": "Winterworks Crab Burrow: a low dome of packed sand with a dark entrance, shell bits and a starfish (block model, density 2).",
+ "author": "lowpix example",
+ "license": "CC0-1.0",
+ "density": 2,
+ "budget": {
+  "tris": 900,
+  "colors": 64
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.9,
+  "gradient": 0.4,
+  "ao": 0.4,
+  "ao_height": 3.0
+ },
+ "brush": {
+  "flow": "horizontal",
+  "length": 1.2,
+  "width": 0.5,
+  "rough": 0.45,
+  "overshoot": 0.2
+ },
+ "minecraft": {
+  "fps": 12
+ },
+ "render": {
+  "background": "#20333d",
+  "hero": [
+   -30,
+   22
+  ],
+  "shadow": 0.4
+ },
+ "palette": {
+  "ramps": {
+   "sand": [
+    "#6a5638",
+    "#86704a",
+    "#a28b5d",
+    "#baa472",
+    "#d0bc88",
+    "#e2d1a0",
+    "#efe3bf"
+   ],
+   "hole": [
+    "#120c08",
+    "#1d140d",
+    "#2a1e14",
+    "#3a2b1d"
+   ],
+   "shellbit": [
+    "#7d5f55",
+    "#a07e70",
+    "#c49f8d",
+    "#dfc0ab",
+    "#f2dccb",
+    "#fff2e6"
+   ],
+   "star": [
+    "#6e2418",
+    "#93321e",
+    "#b84a28",
+    "#d66a38",
+    "#ea8f52",
+    "#f6b47a"
+   ]
+  }
+ },
+ "styles": {
+  "sand": {
+   "ramp": "sand",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.3,
+    "dark_shift": -1.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 1.0
+    },
+    {
+     "id": "flecks",
+     "op": "patches",
+     "scale": 0.5,
+     "threshold": 0.66,
+     "ramp": "shellbit",
+     "tone": 4.2
+    }
+   ]
+  },
+  "sand_wet": {
+   "ramp": "sand",
+   "tone": 3.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.3,
+    "dark_shift": -1.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 1.0
+    },
+    {
+     "id": "damp",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0
+    }
+   ]
+  },
+  "hole": {
+   "ramp": "hole",
+   "tone": 1.0,
+   "light": 0.3,
+   "brush": {
+    "off": true
+   }
+  },
+  "bit": {
+   "ramp": "shellbit",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.3,
+    "dark_shift": -1.2
+   }
+  },
+  "star": {
+   "ramp": "star",
+   "tone": 3,
+   "light": 0.3,
+   "brush": {
+    "off": true
+   },
+   "art_key": {
+    "s": "star:3",
+    "S": "star:5"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "burrow",
+   "shape": "bone",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "sand"
+  },
+  {
+   "id": "mound",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    14.0,
+    3.0,
+    13.0
+   ],
+   "pivot": [
+    0.0,
+    1.5,
+    -0.5
+   ],
+   "style": "sand"
+  },
+  {
+   "id": "mound_y",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    11.0,
+    5.0,
+    10.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    -1.0
+   ],
+   "style": "sand"
+  },
+  {
+   "id": "mound_z",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    12.0,
+    4.0,
+    12.0
+   ],
+   "pivot": [
+    0.0,
+    2.0,
+    -0.5
+   ],
+   "style": "sand_wet"
+  },
+  {
+   "id": "crown",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    7.0,
+    6.0,
+    6.0
+   ],
+   "pivot": [
+    0.0,
+    3.0,
+    -1.5
+   ],
+   "style": "sand"
+  },
+  {
+   "id": "mouth",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    5.0,
+    3.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    1.5,
+    5.6
+   ],
+   "style": "hole"
+  },
+  {
+   "id": "lip",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    6.5,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    5.25
+   ],
+   "style": "sand_wet"
+  },
+  {
+   "id": "ramp",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    5.0,
+    0.5,
+    2.5
+   ],
+   "pivot": [
+    0.0,
+    0.25,
+    7.0
+   ],
+   "style": "sand_wet"
+  },
+  {
+   "id": "bit0",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    1.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    4.5,
+    3.25,
+    1.5
+   ],
+   "rotation": [
+    0.0,
+    22.5,
+    0.0
+   ],
+   "style": "bit"
+  },
+  {
+   "id": "bit1",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    1.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    -5.0,
+    2.75,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "bit"
+  },
+  {
+   "id": "bit2",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    1.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    2.0,
+    5.25,
+    -3.5
+   ],
+   "style": "bit"
+  },
+  {
+   "id": "bit3",
+   "shape": "box",
+   "parent": "burrow",
+   "size": [
+    1.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    -3.0,
+    4.25,
+    2.5
+   ],
+   "rotation": [
+    0.0,
+    22.5,
+    0.0
+   ],
+   "style": "bit"
+  },
+  {
+   "id": "star",
+   "shape": "card",
+   "parent": "burrow",
+   "pivot": [
+    -1.5,
+    6.05,
+    -2.0
+   ],
+   "style": "star",
+   "plane": "xz",
+   "art": [
+    "...s...",
+    "..sSs..",
+    "sssSsss",
+    ".sSSSs.",
+    "..sSs..",
+    ".ss.ss.",
+    "ss...ss"
+   ]
+  }
+ ],
+ "animations": {
+  "idle": {
+   "length": 1.0,
+   "loop": true,
+   "tracks": []
+  }
+ }
+}

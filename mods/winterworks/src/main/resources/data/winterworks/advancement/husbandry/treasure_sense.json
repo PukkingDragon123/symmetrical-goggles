@@ -1,0 +1,35 @@
+{
+  "parent": "winterworks:husbandry/pearl_diver",
+  "display": {
+    "icon": {
+      "id": "winterworks:pearl_compass"
+    },
+    "title": {
+      "translate": "advancements.winterworks.treasure_sense.title"
+    },
+    "description": {
+      "translate": "advancements.winterworks.treasure_sense.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "winterworks:pearl_compass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "compass"
+    ]
+  ]
+}

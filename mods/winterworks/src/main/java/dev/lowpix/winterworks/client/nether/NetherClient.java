@@ -30,6 +30,7 @@ public final class NetherClient {
     public static final ModelLayerLocation GOLDEN_PIGLIN = layer("golden_piglin");
     // ---- 0.4 fixes: Nether (docs/FIXES_0_4.md "Piglins, hoglins and the Withered Commander")
     public static final ModelLayerLocation WITHERED_COMMANDER = layer("withered_commander");
+    /** The Commander's old spear model: the Withered Javelin in hand and in flight (client.nether.WitheredJavelinRenderer). */
     public static final ModelLayerLocation NETHERITE_SPEAR = layer("netherite_spear");
 
     private NetherClient() {}
@@ -51,14 +52,8 @@ public final class NetherClient {
         reg(NETHERITE_SPEAR, "netherite_spear");
         EntityRendererRegistry.register(WWEntities.WITHERED_COMMANDER, WitheredCommanderRenderer::new);
         EntityRendererRegistry.register(WWEntities.HEX_BOLT, net.minecraft.client.renderer.entity.NoopRenderer::new);
-        net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(
-                dev.lowpix.winterworks.registry.WWItems.NETHERITE_SPEAR, new NetheriteSpearRenderer());
-        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {
-            if (stack.is(dev.lowpix.winterworks.registry.WWItems.NETHERITE_SPEAR)) {
-                lines.add(net.minecraft.network.chat.Component.translatable("item.winterworks.netherite_spear.tip")
-                        .withStyle(net.minecraft.ChatFormatting.GRAY));
-            }
-        });
+        JavelinClient.init();   // the Withered Javelin: the Commander's old spear model, thrown (docs/FIXES_0_4.md)
+        JavelinShots.init();
         NetherShots.init();
     }
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "winterworks:greenhouse_glass"
+    }
+  },
+  "result": {
+    "id": "winterworks:greenhouse_glass_pane",
+    "count": 16
+  }
+}

@@ -6,15 +6,16 @@ here are exact, every registration already exists in `registry/End*.java`, and n
 **Eyes.** On the entity and 3D-item models eyes are flat pixels painted on the face, the vanilla way: a small eye
 (1 x 1 to 2 x 2 px; the teen Dragonling's 3 x 2) under a darker lid or brow line, glowing enderman violet on the End's
 creatures and gear (the Gucker's glow yellow), no 3D eyeballs, big round irises or catch-lights. Eye motifs on 2D
-textures (the Monolith Eye item, chiseled obsidian) stay round; the Monolith's four eyes are big flat-painted almonds with slit
-pupils (section 11). Exception (round 3, the user's call): the Obolisk and the Obsidian Shield are back to their
-high-resolution designs (density 2 and 4) with one big round glowing eye each (section 9).
+textures (the Monolith Eye item, chiseled obsidian) stay round; the Monolith's four eyes are the exception: 3D gem orbs
+that turn in their sockets (round 3, section 11). Exception (round 3, the user's call): the Obolisk and the Obsidian
+Shield are back to their high-resolution designs (density 2 and 4) with one big round glowing eye each (section 9).
 
 **Resolution.** Entity and 3D-item models (the lowpix specs of section 15) are vanilla resolution: `density: 1` (one
 texel per Minecraft pixel), chunky boxes sized so every face has room for its texture, cards only for wings and
 membranes, and every texel shaded like a vanilla mob (a lit top, a shaded underside, light and dark lips on the
 edges, a soft grain of a few close tones, simple markings); obsidian is painted like the obsidian and crying obsidian
-blocks. Block textures and item icons are **16 x 16 in vanilla style** (a few tones per material, soft even noise,
+blocks (the Monolith and its hands are the exception since round 3: `density: 2`, glassy painted obsidian, section
+11). Block textures and item icons are **16 x 16 in vanilla style** (a few tones per material, soft even noise,
 1-pixel item outlines in a darker shade of the item's own colour; `examples/src/winterworks_end_pixels.py`); the Chorus
 Cocoon is a cocoa-like block model over one 16 x 16 texture (not a lowpix export); particles 16 x 16; the eclipse sky
 textures 256 x 256.
@@ -169,8 +170,7 @@ No legs, no floating body: it is the pillar.
   x -1.75..2.25, z -2.25..1.75, y 6.5-9.5; the eye stone x/z +-2.5, y 9.5-13.5; the cap x/z +-1.75, y 13.5-15.5. Its
   entity box (7.5 x 17.5) holds them all but neither collides nor is picked. Dead, it stops being solid.
 * **Four eyes, one per side** of the eye stone (centre 11.5 up): `eye_0` south, `eye_1` east, `eye_2` north, `eye_3`
-  west. Each is a big glowing violet eye painted flat on the stone (an almond of light in a dark crease, the iris a
-  second flush card with violet rings and a black slit pupil that slides to follow its prey), under a heavy carved brow.
+  west. Each is a glowing gem orb (round 3) in a carved, gilded socket that turns to follow its prey (see its look).
   An eye sees you when you are in front of its face, within 53 degrees of straight out (seen from above), not right
   under it hugging the stone, within 32 blocks and in sight.
 * **Stare**: an open eye that sees you locks on: Slowness builds (a step a second) and 4 s of unbroken stare from that
@@ -202,15 +202,64 @@ No legs, no floating body: it is the pillar.
 * **Death** (4 s): the eyes gutter out, the chunks rain down, the stack breaks apart: the cap topples off, the eye stone
   slides off and crashes down, the rest lurches into a heap. Then it drops 4 `monolith_eye`, a `meteorite_core`, and
   `winterworks:entities/monolith` loot; 500 XP.
-* Model `monolith` (examples/src/monolith.py, density 1, block-resolution obsidian and crying obsidian): bones `body`,
-  the masses `base`, `step`, `lower`, `middle`, `head`, `cap`, `spire_0..4`, `face_0..3` holding `eye_k` (card) with
-  `iris_k` (card) and `brow_k_l`, `brow_k_r`, and `shards` (a ring of chunks `shard_0..7`). Clips: `idle` (6 s loop),
-  `sleep` (loop), `wake` (2.0 s), `stare_0`..`stare_3` (1.0 s loops), `shudder` (0.8 s), `summon` (2.0 s), `death`
-  (4.0 s). Glow: eyes, irises, crying obsidian.
-* Model `monolith_hand` (examples/src/monolith_hand.py): bones `crater` (`crack` card, `slab_0..7`, `rubble_0..5`),
-  `arm` (forearm, cuff, spikes), `wrist`, `palm`, `finger_0..3` (+ `_tip`, `_claw`), `thumb` (+ `_tip`, `_claw`). Clips:
-  `telegraph` (1.0 s), `rise` (0.6 s), `idle` (loop), `slam` (1.2 s, lands at 0.8 s, ends flat), `sweep` (loop, over
-  slam's end), `grab` (0.5 s), `hold` (loop), `throw` (0.6 s, opens at 0.38 s), `sink` (0.8 s). Glow: crying obsidian.
+* **Its look (round 3)**: a temple statue, majestic rather than monstrous, in glassy obsidian with gold and meteorite,
+  painted at density 2 like the first Monolith (git 7593339): conchoidal facets bevelled by the light, fractures with
+  lit lips, worn glassy edges, glints, hair-thin crying-obsidian seams (examples/src/monolith_kit.py). Its masses are
+  the statue (the collision is unchanged): a stepped plinth (a gilded meteorite step, a rune band, diamond corner
+  stones each bearing a caged End crystal); a serene **Medusa** rising from it, her robe falling in deep folds with a
+  gilded neckline, a belt of gold and crystal and a hem band, her shoulders and sleeved arms cradling a caged End
+  crystal before her breast; her head on the middle mass, a calm face (closed eyes glowing softly under arched
+  brows, a carved nose, full lips) framed by carved hair and a gold fillet, four small serpent locks curling from her
+  hair to her shoulders. Round her neck a gilded ring (inlaid with a crystal line) bears **ten atlantes**, spaced
+  evenly with a gap before her face and behind her: men of polished obsidian standing with their backs to her, heads
+  bowed, arms raised, holding up the crown on their hands, muscles shaded, veins of crying obsidian pulsing in their
+  limbs. The **crown** is the eye stone and the cap: gilded pilasters, rune columns, a diadem of runes between inlaid
+  crystal lines, caged End crystals at its four top corners, and its four eyes (the front one the jewel above her brow,
+  the others medallions on its sides): 3D gem orbs (a cluster of rotated boxes in glowing violet-magenta with polished
+  facets) with a clean glowing iris, a simple dark slit and a highlight, set in ringed sockets of carved, gold-trimmed
+  stone (an upper and a lower lid that close on them, cheek and corner stones) under calm level brows. Four regal
+  cobras (her hair rising through the crown) rise from the cap's corners in a graceful S, hoods spread with a gold-ringed
+  crystal inlaid in each, heads level, round a great caged End crystal on a plinth. No sawtooth, zigzag or rows of
+  teeth anywhere. The game turns each eye in its socket (32 degrees either way, 22 up and down): the staring eye locks
+  on its prey, an eye with the watching player in front of it follows them, the others dart about calmly; the lids
+  close to blink, rest and sleep and narrow as a stare nears petrification. The serpents sway slowly and with dignity,
+  the cobras turn towards its prey (or the player watching, up to 35 degrees) and only strike in attacks (as an eye
+  locks on and as a hand erupts). The hands keep the old detail: cracked obsidian skin banded like stacked stone,
+  glowing veins and fissures up the arm, a cuff of runes, palm lines, a veined back round a glowing rune, knuckles,
+  plated fingers with glowing joints, pale glassy claws with burning violet tips.
+* **Its aura (round 3)**: it is lit from within, never darker than block light 11 asleep and 15 awake (the End
+  Glow way: `MonolithRenderer.getBlockLightLevel`), so its stone reads in the End's normal light. Its glow texture
+  burns in passes: a pulse of light climbs its veins band by band (faster by phase), the runes shimmer, the eyes burn
+  with a soft halo and a pool of violet light lies round its foot. A ring of floating shards turns round its foot, a
+  halo of shards round its crown and two rings of glowing runes (glyph cards joined by a band of light) circle it the
+  other way, slowly (a turn every 34-46 s), faster by phase, and are gone while it sleeps. Its scars (`scar_0..5`)
+  split open and throb from 66% (three) and 33% (all). Near players only (48 blocks, client side), violet motes
+  (`monolith_mote`) rise off the stone and smoulder off the crown, ender sparks rise from its foot and are drawn into
+  its open eyes, and a luminous violet haze (`monolith_haze`) pools round its foot; 1, 2, 3 motes a tick and a haze puff
+  every 4, 3, 2 ticks by phase, a whisper of it asleep. When an eye locks on it flares (a white-violet burst, ender
+  light pulled into it); when a hand erupts the hand throws up a column of violet light, a flash and a ring over the
+  floor, and a surge of light climbs the Monolith's veins (`EVENT_ERUPT`) with a burst of motes.
+* Model `monolith` (examples/src/monolith.py, density 2): bones `body`, the masses `base` (`plinth_step`,
+  `corner_0..3`), `step`, `lower` (her robe: `neck`, `shoulder_l/r`, `arm_l/r` > `forearm_l/r` > `hand_l/r`, and the
+  `stylobate` ring holding `atlas_0..9`, each with `_leg_l/r`, `_hips`, `_waist`, `_torso`, `_neck`, `_head`,
+  `_arm_l/r` > `_forearm_l/r`), `middle` (her head: `face` with `nose`, `brow`, `lips`; `hair_l/r`; the serpent locks
+  `lock_l`, `lock_r`, `lock_l2`, `lock_r2`), `head` (the crown: `pillar_0..3`) and `cap` (`plinth`, `plinth_post`);
+  `face_0..3` holding `eye_k` (the orb's pivot, turned by the game: `eye_k_ball`, `_ball_v`, `_ball_f`, `_ball_y`,
+  `_ball_x` and the iris card `iris_k`), the lids `lid_k_u` (moved down to close) and `lid_k_d` (moved up),
+  `cheek_k_l/r`, `rim_k_0..3` and `brow_k_l/r`; `snake_0..3` (the cobras' root pivots, turned by the game:
+  `snake_k_0..5`, `_hood`, `_hood2`, `_head`, `_snout`, `_jaw`); `endcrystal_0..9` (turned by the game, each with
+  `_core` and `_cage`: 0 the crown's great one, with `endcrystal_0_outer` > `endcrystal_0_cage2` turning the other way;
+  1-4 the plinth's corners; 5 in her hands; 6-9 the crown's corners); `scar_0..5` (cards); and the separate roots
+  `shards` (`shard_0..9`), `halo` (`halo_0..5`), `runes_0` and `runes_1` (`rune_r_k` glyph cards and `arc_r_k`
+  bands of light). Clips: `idle` (6 s loop), `sleep` (loop), `wake` (2.0 s), `stare_0`..`stare_3` (1.0 s loops),
+  `strike` (1.2 s overlay), `shudder` (0.8 s), `summon` (2.0 s), `death` (4.0 s). Glow: irises, runes, scars, crystal
+  hearts, the bearers' veins and every crying-obsidian, eye, magma and crystal texel. Its textures are 2048 x 2048.
+* Model `monolith_hand` (examples/src/monolith_hand.py, density 2): bones `crater` (`crack` card, `slab_0..7`,
+  `rubble_0..5`), `arm` (forearm, cuff, spikes), `wrist`, `palm`, `hand_back`, `knuckles` (`knuckle_0..3`),
+  `finger_0..3` (+ `_plate`, `_tip`, `_tip_plate`, `_claw`, `_claw_tip`), `thumb` (+ `_plate`, `_tip`, `_claw`,
+  `_claw_tip`). Clips: `telegraph` (1.0 s), `rise` (0.6 s), `idle` (loop), `slam` (1.2 s, lands at 0.8 s, ends flat),
+  `sweep` (loop, over slam's end), `grab` (0.5 s), `hold` (loop), `throw` (0.6 s, opens at 0.38 s), `sink` (0.8 s).
+  Glow: crying obsidian (veins, runes, joints, claw tips, cracks).
 * **Monolith Wand** (`monolith_wand`; recipe ` E ` / `OCO` / ` R ` with E monolith_eye, O obsidian, C meteorite_core,
   R void_rod; 128 durability, 3 s cooldown): use it on a mob within 24 blocks to petrify it for 10 s. Petrified mobs
   can't move, act or be damaged. Bosses are immune (`winterworks:petrify_immune`). Bones: `rod`, `head`, `eye`.
@@ -284,7 +333,8 @@ eggs `enderfly_`, `gucker_`, `obolisk_`, `dragonling_`, `monolith_spawn_egg`. En
 Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_spore`, `end_dust`, `eclipse_mote`,
 `blinding_dust`, `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`. Key: `key.winterworks.dragon_breath`.
 Round 2 adds the items `end_pollen` and `stew_of_eclipse`, the components `glider_charge`, `glider_heat` and
-`glider_overheated`, and the particles `glider_rock`, `glider_spark`, `glider_ember` and `end_pollen`.
+`glider_overheated`, and the particles `glider_rock`, `glider_spark`, `glider_ember` and `end_pollen`. Round 3 adds
+the Monolith's aura particles `monolith_mote` and `monolith_haze`.
 
 ## 15. Art files (exact paths under `assets/winterworks/textures/`)
 * Blocks (16 x 16, vanilla style): `block/end_grass_block_top`, `block/end_grass_block_side`, `block/end_grass`,
@@ -307,7 +357,7 @@ Round 2 adds the items `end_pollen` and `stew_of_eclipse`, the components `glide
   `entity/end_glider_heat` (its red-hot overlay, drawn from its texture by `end_glider.py --heat`).
 * Particles (16 x 16, frames `_0.._n`): `particle/end_spore`, `end_dust`, `eclipse_mote`, `blinding_dust`,
   `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`; round 2: `glider_rock`, `glider_spark`,
-  `glider_ember`, `end_pollen`.
+  `glider_ember`, `end_pollen`; round 3: `monolith_mote_0..4`, `monolith_haze_0..3` (examples/src/monolith_aura_pixels.py).
 * Sky (256 x 256): `environment/eclipse_moon` (the dark disc with its lit rim), `environment/eclipse_corona` (the glow
   round it, additive).
 * Effects: `entity/dragon_light_beam` (a vertical strip for the beam), `entity/obsidian_shell` (32 x 32 tileable
