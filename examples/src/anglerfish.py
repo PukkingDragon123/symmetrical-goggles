@@ -1,5 +1,5 @@
 """Builds examples/anglerfish.json: the female Anglerfish (Winterworks, Tides & Treasures; round 3: the detailed
-density-2 design).
+density-2 design; round 5: repainted with the polished finish, sea_detail_kit.angler_look, shared with the male).
 
     python examples/src/anglerfish.py examples/anglerfish.json
 
@@ -35,7 +35,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (GLOSS, LIGHT, LR, M, ROOT, Rig, add, dump, eyeball, fan_fin, fangs, flat_eye,  # noqa
+from sea_detail_kit import (FINISH_LIGHT, GLOSS, LIGHT, angler_look, LR, M, ROOT, Rig, add, dump, eyeball, fan_fin, fangs, flat_eye,  # noqa
                             keys, limb, osc, pattern_stamps, pos, r, ragged_fin, ramps, rest_on_ground, ring,
                             rounded, sc, shake, soft_halo, timeline, wave)
 
@@ -143,96 +143,8 @@ card("tail_fin", "tail", fan_fin(22, 24, (0.5, 12.0), [(10.0, 0.8), (16.5, 2.0),
 card("fin_anal", "tail", ragged_fin(14, 7, seed=41, rays=5, root_side="top", torn=0.4), "fin",
      at=(0, 10.5, -14.5), offset=(0, -1.75, -3.0), plane="yz", rot=(12, 0, 0))
 
-# ======================================================================= palette and paint
-RAMPS = ramps("maw", "tooth", "milk", "lureglow", "pupil",
-              # warm brown-black deep-sea skin, plum shadows, a velvet sheen
-              abyss=["#060407", "#0c070c", "#140b12", "#1c1018", "#25151d", "#2f1b23", "#3a2229", "#462a30",
-                     "#533338", "#623d41", "#72484b", "#845557", "#986465"])
-brush = {"flow": "horizontal", "length": 2.0, "width": 0.8, "rough": 0.5, "overshoot": 0.25,
-         "textures": {"abyss": "organic"}}
-RIM = {"light": 1, "dark": 1, "light_shift": 1.8, "dark_shift": -1.4}
-VELVET = {"id": "velvet", "op": "noise", "scale": 2.4, "amount": 0.55}
-WARTS = {"id": "warts", "op": "scales", "shape": "round", "along": "z", "size": [1.5, 1.5], "gap": 0.5,
-         "highlight": 1.0, "shadow": -1.1, "jitter": 0.9, "faces": ["top", "sides"]}
-PORES = {"id": "pores", "op": "spots", "count": 9, "radius": [0.3, 0.45], "ramp": "abyss", "tone": 10.4,
-         "post": True, "min_gap": 1.2, "faces": ["top", "sides"]}
-BLOTCH = {"id": "blotch", "op": "patches", "scale": 2.6, "threshold": 0.58, "shift": 1.6,
-          "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.2, "highlight_shift": 0.8}}
-DARK_BELLY = {"id": "dark_belly", "op": "gradient", "axis": "y", "amount": 1.0}
-SHEEN = {"id": "sheen", "op": "spots", "count": 2, "radius": [0.8, 1.2], "stretch": [1, 0.5, 2], "shift": 1.4,
-         "faces": ["top"], "roughness": 0.5}
-styles = {
-    "skin": {"ramp": "abyss", "tone": 4.4, "rim": RIM},
-    "skin_body": {"ramp": "abyss", "tone": 4.0, "rim": RIM,
-                  "layers": [VELVET, DARK_BELLY, WARTS, BLOTCH, SHEEN, PORES, GLOSS]},
-    "skin_back": {"ramp": "abyss", "tone": 4.8, "rim": RIM, "layers": [VELVET, WARTS, dict(BLOTCH, seed=3), PORES,
-                                                                       GLOSS]},
-    "skin_belly": {"ramp": "abyss", "tone": 3.4, "rim": RIM,
-                   "layers": [VELVET, {"id": "folds", "op": "stripes", "axis": "x", "period": 2.0, "width": 0.25,
-                                       "shift": -1.0, "wobble": 0.3, "faces": ["bottom", "sides"]}]},
-    "skin_head": {"ramp": "abyss", "tone": 4.2, "rim": RIM,
-                  "layers": [VELVET, DARK_BELLY, WARTS, dict(BLOTCH, seed=5), SHEEN, dict(PORES, count=11), GLOSS]},
-    "skin_snout": {"ramp": "abyss", "tone": 4.4, "rim": RIM,
-                   "layers": [VELVET, WARTS,
-                              {"id": "nostrils", "op": "spots", "centers": [[3.5, 1.2, 1.5, 0.45],
-                                                                            [-3.5, 1.2, 1.5, 0.45]],
-                               "ramp": "abyss", "tone": 0.4, "faces": ["front"]}]},
-    "lip": {"ramp": "abyss", "tone": 2.6, "rim": {"light": 1, "dark": 0, "light_shift": 1.4}, "brush": {"off": True},
-            "layers": [{"id": "gum", "op": "fill", "ramp": "maw", "tone": 3.0, "faces": ["bottom"]}]},
-    "skin_jaw": {"ramp": "abyss", "tone": 4.2, "rim": RIM,
-                 "layers": [VELVET, WARTS, dict(BLOTCH, seed=7), dict(PORES, count=7),
-                            {"id": "inner", "op": "fill", "ramp": "maw", "tone": 3.6, "faces": ["top"]},
-                            {"id": "throat", "op": "stripes", "axis": "x", "period": 2.0, "width": 0.22,
-                             "shift": -1.2, "faces": ["bottom"]}, GLOSS]},
-    "maw": {"ramp": "maw", "tone": 3.4, "light": 0.5, "rim": {"light": 0, "dark": 1, "dark_shift": -1.4},
-            "brush": {"flow": "z", "rough": 0.5},
-            "layers": [{"id": "tongue", "op": "band", "axis": "x", "from": -0.35, "to": 0.35, "ramp": "maw",
-                        "tone": 5.2, "faces": ["top"], "wobble": 0.2},
-                       {"id": "ridges", "op": "stripes", "axis": "z", "period": 1.5, "width": 0.3, "shift": -1.0,
-                        "faces": ["top"]}]},
-    "skin_tail": {"ramp": "abyss", "tone": 4.2, "rim": RIM, "brush": {"flow": "z"},
-                  "layers": [VELVET, DARK_BELLY, WARTS, dict(BLOTCH, seed=9), dict(PORES, count=5), GLOSS]},
-    "wart": {"ramp": "abyss", "tone": 6.0, "rim": {"light": 1, "dark": 1, "light_shift": 2.4, "dark_shift": -1.8},
-             "brush": {"off": True},
-             "layers": [{"id": "tip", "op": "spots", "count": 1, "radius": [0.45, 0.55], "ramp": "abyss",
-                         "tone": 9.6, "faces": ["top", "sides"]}]},
-    "teeth": {"ramp": "tooth", "tone": 4, "light": 0, "brush": {"off": True},
-              "art_key": {"y": "tooth:4", "z": "tooth:2", "Y": "tooth:6"}},
-    "fin": {"ramp": "abyss", "tone": 4.0, "light": 0.3, "brush": {"off": True},
-            "layers": [{"id": "veil", "op": "noise", "scale": 1.2, "amount": 0.8}],
-            "art_key": {"r": "abyss:8", "t": "abyss:11", "e": "abyss:6", "f": "abyss:6"}},
-    "stalk": {"ramp": "abyss", "tone": 5.2, "rim": {"light": 1, "dark": 1, "light_shift": 1.8, "dark_shift": -1.6},
-              "brush": {"off": True},
-              "layers": [{"id": "rings", "op": "stripes", "axis": "y", "period": 2.0, "width": 0.25, "shift": 1.6}]},
-    "stalk_tip": {"ramp": "abyss", "tone": 6.0, "rim": {"light": 1, "dark": 1, "light_shift": 1.8, "dark_shift": -1.6},
-                  "brush": {"off": True},
-                  "layers": [{"id": "rings", "op": "stripes", "axis": "y", "period": 1.5, "width": 0.3,
-                              "ramp": "abyss", "tone": 9.8}]},
-    "lure_cap": {"ramp": "abyss", "tone": 6.4, "rim": {"light": 1, "dark": 1, "light_shift": 1.6, "dark_shift": -1.6},
-                 "brush": {"off": True}},
-    # the bulb: a cyan-white glow, hottest in the core, its translucent skin veined
-    "bulb": {"ramp": "lureglow", "tone": 5.6, "light": 0.3, "brush": {"off": True},
-             "rim": {"light": 1, "dark": 1, "light_shift": 1.4, "dark_shift": -1.4},
-             "layers": [{"id": "cup", "op": "band", "axis": "y", "from": 0.6, "to": 1.01, "ramp": "lureglow",
-                         "tone": 3.0, "faces": ["sides"]},
-                        {"id": "veins", "op": "stripes", "axis": "x", "period": 1.0, "width": 0.25, "ramp": "lureglow",
-                         "tone": 4.0, "faces": ["sides"], "range": [-0.6, 0.6]},
-                        {"id": "glint", "op": "gloss", "post": True, "dash": True, "length": 1, "inset": 0,
-                         "density": 0.8, "shift": 2.0}]},
-    "bulb_core": {"ramp": "lureglow", "tone": 8.0, "light": 0.1, "brush": {"off": True},
-                  "rim": {"light": 1, "dark": 0, "light_shift": 1.0}},
-    "strand": {"ramp": "lureglow", "tone": 4, "light": 0, "brush": {"off": True},
-               "art_key": {"f": "lureglow:3", "F": "lureglow:5", "t": "lureglow:7"}},
-    "halo": {"ramp": "lureglow", "tone": 1, "light": 0, "brush": {"off": True},
-             "art_key": {"1": "lureglow:1", "2": "lureglow:1", "3": "lureglow:2", "4": "lureglow:3",
-                         "5": "lureglow:4", "6": "lureglow:5"}},
-}
-# the eyes: small, milky and round, a round dark pupil and a catch-light, in a dark lid ring
-EYE_ART = eyeball(8, 8, 6, 6, iris=4, lid_shade=1)
-EYE_ART[3] = EYE_ART[3][:3] + "W" + EYE_ART[3][4:]
-EYE_KEY = {"L": "abyss:4", "k": "abyss:1", "u": "abyss:0", "l": "abyss:7", "d": "milk:3", "s": "milk:5", "S": "milk:6",
-           "o": "milk:1", "i": "milk:2", "I": "milk:3", "J": "milk:4", "c": "milk:5", "p": "pupil:0", "q": "milk:1",
-           "W": "milk:7", "w": "milk:6"}
+# ======================================================================= palette and paint (round 5: polished)
+RAMPS, brush, styles, EYE_ART, EYE_KEY = angler_look(1.0)
 
 
 def lateral_line(size, centre, y, every=3):
@@ -371,7 +283,7 @@ spec = {
     "density": DENSITY,
     "grounded": False,
     "budget": {"tris": 1400, "colors": 80},
-    "light": LIGHT,
+    "light": FINISH_LIGHT,
     "brush": brush,
     "minecraft": {"fps": 20, "glow_ramps": ["lureglow"], "alpha_parts": {h: 0.05 for h in HALOS}},
     "render": {"background": "#16283a", "hero": [38, 18], "shadow": 0.4},

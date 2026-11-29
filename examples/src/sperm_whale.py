@@ -43,7 +43,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (LIGHT, LR, M, ROOT, Rig, add, barnacle_cluster, dump, flat_eye, keep_names,  # noqa
+from sea_detail_kit import (FINISH_LIGHT, LIGHT, bevelled, finish_brush, finish_rim, LR, M, ROOT, Rig, add, barnacle_cluster, dump, flat_eye, keep_names,  # noqa
                             keys, osc, pos, r, ramps, ring, round_eye, sc, shake, spikes, timeline, wave)
 
 DENSITY = 1
@@ -62,6 +62,20 @@ for _y in range(6):
         else:
             _row += "f" if (_x * 5 + 1) % 4 == 0 else "."
     BALEEN.append(_row)
+
+def fluke_edge(w, seed=0):
+    """The fluke's trailing edge (round 5: no sawtooth): a smooth darker rim, two texels deep, with a few small
+    rounded nicks worn into it ('.' gaps) and a lighter inner line."""
+    import random
+    rng = random.Random(seed)
+    nicks = {rng.randrange(4, w - 4) for _ in range(3)}
+    rows = [["m"] * w, ["m"] * w, ["f"] * w]          # row 0 is the back (outer) edge
+    for x in nicks:
+        rows[0][x] = "."
+        rows[0][x + 1] = "."
+        rows[1][x] = "t"
+    return ["".join(r_) for r_ in rows]
+
 
 # ======================================================================= torso: a stepped octagon with a flat back
 bone("body", None, at=(0, 52, 30))
@@ -100,8 +114,7 @@ part("jaw_front", "jaw_bone", [94, 26, 30], "jaw", centre=(0, 26, 190))
 part("jaw_b", "jaw_bone", [98, 34, 86], "jaw_low", centre=(0, 21, 143))
 part("chin", "jaw_bone", [76, 22, 8], "jaw_low", centre=(0, 28, 206))
 bone("mouth", "jaw", at=(0, 46, 176))
-for k, (x, y) in enumerate(((24, 22), (-18, 26), (34, 30))):
-    part(f"chin_barnacles_{k}", "chin", [8 if k != 1 else 10, 6, 2], "barnacle", centre=(x, y, 211))
+# (round 5: the chin's barnacles are painted on its front as clusters; chin_barnacles_* stay as empty bones)
 
 # ======================================================================= pectoral fins: long, slender, scalloped
 for s in (1, -1):
@@ -133,39 +146,41 @@ for s in (1, -1):
          rot=(0, s * 18, 0))
     part(f"fluke_{n}_tip", f"fluke_{n}", [22, 4, 14], "fluke", rel=M((48, 0, -9), s), offset=M((7, 0, -3), s),
          rot=(0, s * 18, 0))
-    card(f"fluke_{n}_edge", f"fluke_{n}", spikes(52, 4, seed=7 + s), "fluke_edge", rel=(0, 0, 0),
-         offset=M((24, 0.0, -21.5), s), plane="xz")
+    card(f"fluke_{n}_edge", f"fluke_{n}", fluke_edge(52, seed=7 + s), "fluke_edge", rel=(0, 0, 0),
+         offset=M((24, 0.0, -21.0), s), plane="xz")
 
 # ======================================================================= palette and paint
 RAMPS = ramps("whale", "belly", "gum", "baleen", "barnacle", "pupil", "cream")
-brush = {"flow": "horizontal", "length": 6.0, "width": 2.0, "rough": 0.5, "overshoot": 0.3,
-         "textures": {"whale": "leather", "belly": "organic", "barnacle": "stone"}}
-RIM = {"light": 1, "dark": 1, "light_shift": 1.4, "dark_shift": -1.2}
-MOTTLE = {"id": "mottle", "op": "spots", "count": 26, "radius": [1.2, 3.2], "stretch": [1, 0.7, 1.6], "ramp": "whale",
-          "tone": 9.6, "roughness": 0.6, "min_gap": 4.0, "faces": ["top", "sides"]}
-MOTTLE_DK = dict(MOTTLE, id="mottle_dk", count=14, radius=[1.0, 2.4], ramp="whale", tone=3.8, seed=11)
+# round 5 (polished): broad clean strokes along the body (no texture marks, no noise), lit back, shaded flanks, a
+# pale belly with a wavy bevelled edge; pale mottles and darker blotches with a painted bevel, long pale scars, and
+# blotches running on over the belly's edge
+brush = finish_brush(4.0, rough=0.25)
+RIM = finish_rim(1.2, -1.0)
+MOTTLE = bevelled({"id": "mottle", "op": "spots", "count": 26, "radius": [1.2, 3.2], "stretch": [1, 0.7, 1.6],
+                   "ramp": "whale", "tone": 9.0, "roughness": 0.4, "min_gap": 4.0, "faces": ["top", "sides"]},
+                  shadow=-1.0, highlight=0.6, hl=0)
+MOTTLE_DK = dict(MOTTLE, id="mottle_dk", count=14, radius=[1.0, 2.4], ramp="whale", tone=3.8, seed=11, bevel=None)
+
 SCARS = {"id": "scars", "op": "cracks", "scale": 40.0, "width": 0.01, "threshold": 0.72, "ramp": "whale", "tone": 10.0,
          "seed": 3, "faces": ["top", "sides"]}
-CLOUD = {"id": "cloud", "op": "noise", "scale": 24.0, "amount": 1.0}
 BELLY = {"id": "belly", "op": "band", "axis": "y", "from": -1.01, "to": -0.35, "ramp": "belly", "tone": 5.0,
          "wobble": 0.25, "wobble_scale": 30.0, "faces": ["sides", "front", "back", "bottom"],
          "bevel": {"shadow": 1, "highlight": 0, "shadow_ramp": "whale", "shadow_shift": -1.0}}
 PLEATS = {"id": "pleats", "op": "stripes", "axis": "x", "period": 4.0, "width": 0.25, "shift": -1.6, "wobble": 0.4,
-          "faces": ["bottom", "sides"]}
+          "faces": ["bottom"]}
 styles = {
     "hide": {"ramp": "whale", "tone": 6.0, "rim": RIM},
     "hide_back": {"ramp": "whale", "tone": 5.2, "rim": RIM,
-                  "layers": [CLOUD, MOTTLE, MOTTLE_DK, SCARS]},
+                  "layers": [MOTTLE, MOTTLE_DK, SCARS]},
     "hide_side": {"ramp": "whale", "tone": 6.0, "rim": RIM,
-                  "layers": [CLOUD, {"id": "dark_top", "op": "gradient", "axis": "y", "amount": -0.8}, MOTTLE,
-                             MOTTLE_DK, SCARS, BELLY]},
-    "hide_belly": {"ramp": "belly", "tone": 5.0, "rim": RIM, "layers": [CLOUD, PLEATS]},
+                  "layers": [MOTTLE, SCARS, BELLY, MOTTLE_DK]},
+    "hide_belly": {"ramp": "belly", "tone": 5.0, "rim": RIM, "layers": [PLEATS]},
     "hide_head": {"ramp": "whale", "tone": 6.0, "rim": RIM,
-                  "layers": [CLOUD, MOTTLE, MOTTLE_DK, SCARS,
+                  "layers": [MOTTLE, MOTTLE_DK, SCARS,
                              {"id": "lip", "op": "band", "axis": "y", "from": -1.01, "to": -0.7, "ramp": "whale",
                               "tone": 2.4, "faces": ["sides", "front"]}]},
     "hide_head_top": {"ramp": "whale", "tone": 5.6, "rim": RIM,
-                      "layers": [CLOUD, dict(MOTTLE, count=16), dict(MOTTLE_DK, count=10), SCARS,
+                      "layers": [dict(MOTTLE, count=16), dict(MOTTLE_DK, count=10), SCARS,
                                  {"id": "lip", "op": "band", "axis": "y", "from": -1.01, "to": -0.6, "ramp": "whale",
                                   "tone": 2.2, "faces": ["sides", "front"]}]},
     "blowhole": {"ramp": "whale", "tone": 4.6, "rim": RIM, "brush": {"off": True},
@@ -175,23 +190,23 @@ styles = {
                                      ".ddDDd....dDDdd.", "..dddd....dddd..", "................", "................"],
                              "key": {"d": "whale:3", "D": "whale:2", "k": "whale:0"}}]},
     "jaw": {"ramp": "whale", "tone": 5.6, "rim": RIM,
-            "layers": [CLOUD, MOTTLE, dict(BELLY, **{"from": -1.01, "to": 0.0}), PLEATS,
+            "layers": [MOTTLE, dict(BELLY, **{"from": -1.01, "to": 0.0}), PLEATS,
                        {"id": "lip", "op": "band", "axis": "y", "from": 0.75, "to": 1.01, "ramp": "whale",
                         "tone": 2.4, "faces": ["sides", "front"]},
                        {"id": "inner", "op": "band", "axis": "x", "from": -0.8, "to": 0.8, "ramp": "gum",
                         "tone": 3.0, "faces": ["top"]},
                        {"id": "tongue", "op": "band", "axis": "x", "from": -0.4, "to": 0.4, "ramp": "gum",
                         "tone": 5.4, "faces": ["top"], "wobble": 0.15}]},
-    "jaw_low": {"ramp": "belly", "tone": 5.0, "rim": RIM, "layers": [CLOUD, PLEATS]},
+    "jaw_low": {"ramp": "belly", "tone": 5.0, "rim": RIM, "layers": [PLEATS]},
     "lip": {"ramp": "whale", "tone": 3.0, "rim": RIM,
-            "layers": [CLOUD, {"id": "roof", "op": "fill", "ramp": "baleen", "tone": 3.0, "faces": ["bottom"]}]},
+            "layers": [{"id": "roof", "op": "fill", "ramp": "baleen", "tone": 3.0, "faces": ["bottom"]}]},
     "gums": {"ramp": "gum", "tone": 4.0, "rim": {"light": 0, "dark": 1, "dark_shift": -1.2},
              "layers": [{"id": "tongue", "op": "band", "axis": "x", "from": -0.45, "to": 0.45, "ramp": "gum",
                          "tone": 5.6, "faces": ["top"], "wobble": 0.2},
                         {"id": "ridges", "op": "stripes", "axis": "z", "period": 3.0, "width": 0.25, "shift": -1.0,
                          "faces": ["top"]}]},
     "throat": {"ramp": "belly", "tone": 5.4, "rim": RIM,
-               "layers": [CLOUD, dict(PLEATS, period=3.0, width=0.3),
+               "layers": [dict(PLEATS, period=3.0, width=0.3),
                           {"id": "blush", "op": "patches", "scale": 18.0, "threshold": 0.6, "ramp": "gum",
                            "tone": 6.4, "faces": ["bottom"]}]},
     "baleen": {"ramp": "baleen", "tone": 3, "light": 0.2, "brush": {"off": True},
@@ -201,18 +216,18 @@ styles = {
                         "key": {"k": "whale:1", "i": "baleen:3", "I": "baleen:4", "J": "baleen:6", "p": "pupil:0",
                                 "W": "cream:7"}}]},
     "fin": {"ramp": "whale", "tone": 6.0, "rim": RIM,
-            "layers": [CLOUD, dict(MOTTLE, count=8, radius=[1.0, 2.0]),
+            "layers": [dict(MOTTLE, count=8, radius=[1.0, 2.0]),
                        {"id": "pale_under", "op": "fill", "ramp": "belly", "tone": 5.6, "faces": ["bottom"]},
                        {"id": "edge", "op": "band", "axis": "z", "from": 0.6, "to": 1.01, "ramp": "belly",
                         "tone": 6.4, "faces": ["top", "sides"], "wobble": 0.3}]},
     "fluke": {"ramp": "whale", "tone": 5.0, "rim": RIM,
-              "layers": [CLOUD, dict(MOTTLE, count=10), dict(SCARS, scale=24.0),
+              "layers": [dict(MOTTLE, count=10), dict(SCARS, scale=24.0),
                          {"id": "pale_under", "op": "fill", "ramp": "belly", "tone": 5.0, "faces": ["bottom"]},
                          {"id": "under_spots", "op": "spots", "count": 10, "radius": [1.0, 2.5], "ramp": "whale",
                           "tone": 3.0, "faces": ["bottom"], "min_gap": 3.0}]},
     "fluke_edge": {"ramp": "whale", "tone": 2, "light": 0, "brush": {"off": True},
                    "art_key": {"t": "whale:1", "m": "whale:2", "f": "whale:3"}},
-    "barnacle": {"ramp": "barnacle", "tone": 3.6, "rim": {"light": 1, "dark": 1, "light_shift": 1.6, "dark_shift": -1.4},
+    "barnacle": {"ramp": "whale", "tone": 5.0, "rim": {"light": 1, "dark": 1, "light_shift": 1.6, "dark_shift": -1.4},
                  "brush": {"off": True},
                  "stamps": [{"faces": ["front", "top", "left", "right"], "at": "top-left",
                              "art": barnacle_cluster(10, 6, seed=5, n=4),
@@ -224,7 +239,15 @@ EYE_KEY = {"k": "whale:1", "i": "baleen:3", "I": "baleen:4", "J": "baleen:6", "p
 for s in (1, -1):
     flat_eye(R, f"eye_patch_{LR(s)}", (51, 49, 112), round_eye(10, pupil=4), EYE_KEY)
 # the blue whale's bone names, so the gameplay code drives both whales the same way
-keep_names(R, {"tail_2": "tail_1"})
+keep_names(R, {"tail_2": "tail_1", **{f"chin_barnacles_{k}": "chin" for k in range(3)}})
+# barnacle crusts on the chin's front and the jaw's front corners
+for pid, face, at, w, h, seed in (("chin", "front", "center", 30, 9, 21),
+                                  ("jaw_front", "right", "bottom-left", 14, 7, 22),
+                                  ("jaw_front", "left", "bottom-right", 14, 7, 23)):
+    p_ = next(q_ for q_ in R.P if q_["id"] == pid)
+    p_.setdefault("paint", {}).setdefault("stamps", []).append(
+        {"face": face, "at": at, "art": barnacle_cluster(w, h, seed=seed),
+         "key": {"b": "barnacle:5", "B": "barnacle:7", "o": "barnacle:1", "r": "barnacle:3"}})
 
 # ======================================================================= animation
 REST = {}
@@ -326,7 +349,7 @@ spec = {
     "density": DENSITY,
     "grounded": False,
     "budget": {"tris": 900, "colors": 96},
-    "light": dict(LIGHT, ao_height=30.0),
+    "light": dict(FINISH_LIGHT, strength=1.1, gradient=0.2, ao=0.45, ao_height=30.0),
     "brush": brush,
     "minecraft": {"fps": 12},
     "render": {"background": "#1a4a63", "hero": [38, 18], "shadow": 0.4},

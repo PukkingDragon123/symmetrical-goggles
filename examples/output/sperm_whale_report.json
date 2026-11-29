@@ -2,17 +2,17 @@
   "name": "Sperm Whale",
   "parts": 62,
   "instances": 62,
-  "faces": 280,
-  "triangles": 560,
-  "vertices_flat": 1120,
-  "vertices_unique": 384,
+  "faces": 262,
+  "triangles": 524,
+  "vertices_flat": 1048,
+  "vertices_unique": 360,
   "atlas": [
     1024,
     1024
   ],
-  "atlas_fill": 0.57,
+  "atlas_fill": 0.569,
   "texel_density": 1.0,
-  "colors_used": 46,
+  "colors_used": 38,
   "palette": {
     "whale": [
       "#070c13",
@@ -96,12 +96,12 @@
     "max": [
       91.613,
       102.4,
-      212.0
+      210.0
     ],
     "size": [
       183.226,
       102.4,
-      430.063
+      428.063
     ]
   },
   "warnings": [],

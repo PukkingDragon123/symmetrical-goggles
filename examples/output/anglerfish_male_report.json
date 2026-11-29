@@ -1,79 +1,95 @@
 {
   "name": "Anglerfish Male",
-  "parts": 24,
-  "instances": 24,
-  "faces": 66,
-  "triangles": 132,
-  "vertices_flat": 264,
-  "vertices_unique": 104,
+  "parts": 55,
+  "instances": 55,
+  "faces": 254,
+  "triangles": 508,
+  "vertices_flat": 1016,
+  "vertices_unique": 364,
   "atlas": [
     256,
     256
   ],
-  "atlas_fill": 0.508,
+  "atlas_fill": 0.59,
   "texel_density": 4.0,
-  "colors_used": 19,
+  "colors_used": 37,
   "palette": {
+    "maw": [
+      "#110408",
+      "#1d080e",
+      "#2c0c16",
+      "#3e121f",
+      "#521929",
+      "#682234",
+      "#802d40",
+      "#9a3b4e"
+    ],
+    "tooth": [
+      "#2f353c",
+      "#4f5960",
+      "#7b878d",
+      "#a9b5b8",
+      "#d2dcdb",
+      "#eef4f1",
+      "#fbfdfb"
+    ],
+    "milk": [
+      "#141b24",
+      "#28333f",
+      "#44525e",
+      "#66767f",
+      "#8c9ba2",
+      "#b4c2c6",
+      "#d9e4e5",
+      "#f2f8f8"
+    ],
+    "lureglow": [
+      "#04262d",
+      "#073c47",
+      "#0a5966",
+      "#0f7c88",
+      "#19a3ac",
+      "#36c8cc",
+      "#76e5e2",
+      "#b9f7f1",
+      "#ecfffc"
+    ],
     "pupil": [
       "#040406",
       "#0a0a0e",
       "#131318"
     ],
-    "peach": [
-      "#4d2c33",
-      "#653a41",
-      "#7e4b50",
-      "#985d5f",
-      "#b07170",
-      "#c58683",
-      "#d79b95",
-      "#e5b0a8",
-      "#efc4bb",
-      "#f6d7ce",
-      "#fbe7e0",
-      "#fff5f1"
-    ],
-    "rose": [
-      "#9c4a5c",
-      "#bb5f71",
-      "#d67b89",
-      "#ea9aa3",
-      "#f5b9bd"
-    ],
-    "fin": [
-      "#b0727a",
-      "#c98a90",
-      "#dca4a8",
-      "#ebbfc0",
-      "#f6d9d8"
-    ],
-    "iris": [
-      "#1d1016",
-      "#2e1a22",
-      "#462833",
-      "#5f3a44"
-    ],
-    "tooth": [
-      "#c9c1b8",
-      "#f2ede6",
-      "#ffffff"
+    "abyss": [
+      "#060407",
+      "#0c070c",
+      "#140b12",
+      "#1c1018",
+      "#25151d",
+      "#2f1b23",
+      "#3a2229",
+      "#462a30",
+      "#533338",
+      "#623d41",
+      "#72484b",
+      "#845557",
+      "#986465"
     ]
   },
   "bounds": {
     "min": [
-      -7.18,
-      0.0,
-      -10.1
+      -5.856,
+      -0.0,
+      -10.0
     ],
     "max": [
-      7.18,
-      11.095,
-      5.26
+      5.856,
+      9.188,
+      5.227
     ],
     "size": [
-      14.361,
-      11.095,
-      15.36
+      11.712,
+      9.188,
+      15.227
     ]
   },
   "warnings": [],
@@ -85,29 +101,60 @@
   },
   "joints": [
     "body",
+    "body_y",
+    "body_z",
+    "body_m",
+    "belly",
+    "rump",
+    "rump_z",
+    "wart_l0",
+    "wart_l1",
+    "wart_r0",
+    "wart_r1",
+    "wart_top0",
     "head",
+    "head_y",
+    "head_z",
+    "head_m",
+    "crown",
+    "crown_z",
+    "face",
+    "face_y",
+    "face_z",
+    "snout",
+    "snout_z",
+    "lip_up",
+    "brow_l",
     "eye_l",
+    "brow_r",
     "eye_r",
     "jaw",
-    "jaw_plate",
+    "chin",
+    "chin_z",
+    "jaw_floor",
+    "jaw_side_l",
+    "jaw_side_r",
+    "bite",
     "teeth",
     "teeth_front",
-    "bite",
-    "torso",
-    "torso_y",
-    "torso_z",
-    "torso_m",
-    "crown",
-    "belly",
+    "teeth_l",
+    "teeth_r",
+    "teeth_up",
+    "stalk_base",
+    "stalk",
+    "lure",
+    "lure_bulb",
+    "lure_bulb_y",
+    "lure_bulb_z",
     "fin_l",
     "fin_r",
     "fin_top",
-    "fin_anal",
     "tail",
+    "tail_y",
+    "tail_z",
     "tail_stalk",
-    "tail_stalk_y",
-    "tail_stalk_z",
-    "tail_fin"
+    "tail_fin",
+    "fin_anal"
   ],
   "files": {
     "anglerfish_male.glb": "examples/output/anglerfish_male.glb",

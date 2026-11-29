@@ -1,9 +1,9 @@
 {
  "name": "Lionfish",
- "description": "The Winterworks lionfish: an elegant striped reef predator, coral-red and cream bands, round red-gold eyes under frilly brow tentacles, a crest of long banded venomous spines with torn membranes, huge feathery spotted pectoral fans and a spotted tail fan. Minecraft pixel units, density 2: exports 1:1 to a vanilla entity model.",
+ "description": "The Winterworks lionfish: an elegant striped reef predator, coral-red and cream bands, round red-gold eyes under frilly brow tentacles, a crest of long banded venomous spines with torn membranes, huge feathery spotted pectoral fans and a spotted tail fan. Minecraft pixel units, density 4: exports 1:1 to a vanilla entity model.",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 2,
+ "density": 4,
  "grounded": false,
  "budget": {
   "tris": 600,
@@ -15,20 +15,17 @@
    1.0,
    0.6
   ],
-  "strength": 0.8,
-  "gradient": 0.5,
-  "ao": 0.5,
+  "strength": 1.3,
+  "gradient": 0.25,
+  "ao": 0.55,
   "ao_height": 6.0
  },
  "brush": {
   "flow": "vertical",
-  "length": 1.0,
-  "width": 0.5,
-  "rough": 0.45,
-  "overshoot": 0.2,
-  "textures": {
-   "coral": "scales"
-  }
+  "length": 1.5,
+  "width": 0.6,
+  "rough": 0.25,
+  "overshoot": 0.3
  },
  "minecraft": {
   "fps": 20
@@ -98,37 +95,20 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.5,
+    "dark_shift": -1.1
    }
   },
   "trunk": {
    "ramp": "coral",
-   "tone": 5.0,
+   "tone": 4.8,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.5,
+    "dark_shift": -1.1
    },
    "layers": [
-    {
-     "id": "scales",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
-     ],
-     "gap": 0.25,
-     "highlight": 0.5,
-     "shadow": -0.6,
-     "jitter": 0.6,
-     "faces": [
-      "sides"
-     ]
-    },
     {
      "id": "stripes",
      "op": "stripes",
@@ -138,10 +118,10 @@
       1
      ],
      "period": 1.75,
-     "width": 0.36,
+     "width": 0.34,
      "ramp": "cream",
-     "tone": 5.4,
-     "wobble": 0.25,
+     "tone": 5.6,
+     "wobble": 0.2,
      "faces": [
       "sides",
       "top",
@@ -150,8 +130,9 @@
      "bevel": {
       "shadow": 1,
       "highlight": 0,
-      "shadow_ramp": "coral",
-      "shadow_shift": -1.5
+      "shadow_shift": -1.5,
+      "highlight_shift": 0,
+      "shadow_ramp": "coral"
      }
     },
     {
@@ -163,20 +144,14 @@
       1
      ],
      "period": 1.75,
-     "width": 0.1,
+     "width": 0.15,
      "phase": 1.15,
      "ramp": "coral",
-     "tone": 2.0,
-     "wobble": 0.25,
+     "tone": 2.4,
+     "wobble": 0.2,
      "faces": [
       "sides"
      ]
-    },
-    {
-     "id": "dark_back",
-     "op": "gradient",
-     "axis": "y",
-     "amount": -0.5
     },
     {
      "id": "gloss",
@@ -185,7 +160,7 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.3,
      "shift": 1.6
     }
    ]
@@ -196,8 +171,8 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.5,
+    "dark_shift": -1.1
    },
    "layers": [
     {
@@ -212,7 +187,7 @@
      "width": 0.3,
      "ramp": "coral",
      "tone": 5.4,
-     "wobble": 0.25,
+     "wobble": 0.2,
      "faces": [
       "sides",
       "top",
@@ -221,8 +196,9 @@
      "bevel": {
       "shadow": 1,
       "highlight": 0,
-      "shadow_ramp": "coral",
-      "shadow_shift": -1.5
+      "shadow_shift": -1.5,
+      "highlight_shift": 0,
+      "shadow_ramp": "coral"
      }
     }
    ]
@@ -233,8 +209,8 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.5,
+    "dark_shift": -1.1
    },
    "layers": [
     {
@@ -248,8 +224,8 @@
      "period": 1.5,
      "width": 0.32,
      "ramp": "cream",
-     "tone": 5.4,
-     "wobble": 0.25,
+     "tone": 5.6,
+     "wobble": 0.2,
      "faces": [
       "sides",
       "top",
@@ -258,8 +234,9 @@
      "bevel": {
       "shadow": 1,
       "highlight": 0,
-      "shadow_ramp": "coral",
-      "shadow_shift": -1.5
+      "shadow_shift": -1.5,
+      "highlight_shift": 0,
+      "shadow_ramp": "coral"
      }
     },
     {
@@ -296,7 +273,7 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.3,
      "shift": 1.6
     }
    ]
@@ -307,8 +284,8 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.5,
+    "dark_shift": -1.1
    },
    "brush": {
     "off": true
@@ -320,8 +297,8 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.5,
+    "dark_shift": -1.1
    },
    "brush": {
     "off": true
@@ -348,15 +325,16 @@
      "width": 0.4,
      "ramp": "coral",
      "tone": 4.6,
-     "wobble": 0.25,
+     "wobble": 0.2,
      "faces": [
       "sides"
      ],
      "bevel": {
       "shadow": 1,
       "highlight": 0,
-      "shadow_ramp": "coral",
-      "shadow_shift": -1.5
+      "shadow_shift": -1.5,
+      "highlight_shift": 0,
+      "shadow_ramp": "coral"
      }
     }
    ]
@@ -368,6 +346,7 @@
    "brush": {
     "off": true
    },
+   "dither": 0,
    "art_key": {
     "m": "veil:3",
     "t": "coral:6"
@@ -380,6 +359,7 @@
    "brush": {
     "off": true
    },
+   "dither": 0,
    "art_key": {
     "r": "coral:4",
     "w": "cream:6",
@@ -390,16 +370,17 @@
   },
   "fin": {
    "ramp": "veil",
-   "tone": 3.6,
+   "tone": 3.4,
    "light": 0.3,
    "brush": {
     "off": true
    },
+   "dither": 0,
    "art_key": {
-    "r": "coral:5",
+    "r": "coral:4",
     "w": "cream:6",
-    "t": "coral:7",
-    "e": "veil:5",
+    "t": "coral:6",
+    "e": "veil:4",
     "s": "coral:3"
    }
   }
@@ -432,7 +413,7 @@
    "size": [
     3.0,
     5.5,
-    4.5
+    4.75
    ],
    "pivot": [
     0.0,
@@ -447,7 +428,7 @@
    "parent": "body",
    "size": [
     2.5,
-    4.5,
+    4.75,
     6.5
    ],
    "pivot": [
@@ -494,15 +475,24 @@
       "face": "left",
       "at": "top-left",
       "art": [
-       "...kkk..",
-       "..kiiik.",
-       ".kikWkik",
-       ".kIpppIk",
-       ".kJkpkJk",
-       "..kJJJk.",
-       "...kkk..",
-       "........",
-       "........"
+       "................",
+       "................",
+       "......kkkk......",
+       "....kkiiiikk....",
+       "...kiiiiiiiik...",
+       "...kiiiiiiiik...",
+       "..kiiiipWiiiik..",
+       "..kIIIppppIIIk..",
+       "..kIIIppppIIIk..",
+       "..kJJJJppJJJJk..",
+       "...kJJJJJJJJk...",
+       "...kJJJJJJJJk...",
+       "....kkJJJJkk....",
+       "......kkkk......",
+       "................",
+       "................",
+       "................",
+       "................"
       ],
       "key": {
        "k": "coral:1",
@@ -517,15 +507,24 @@
       "face": "right",
       "at": "top-left",
       "art": [
-       "..kkk...",
-       ".kiiik..",
-       "kikWkik.",
-       "kIpppIk.",
-       "kJkpkJk.",
-       ".kJJJk..",
-       "..kkk...",
-       "........",
-       "........"
+       "................",
+       "................",
+       "......kkkk......",
+       "....kkiiiikk....",
+       "...kiiiiiiiik...",
+       "...kiiiiiiiik...",
+       "..kiiiiWpiiiik..",
+       "..kIIIppppIIIk..",
+       "..kIIIppppIIIk..",
+       "..kJJJJppJJJJk..",
+       "...kJJJJJJJJk...",
+       "...kJJJJJJJJk...",
+       "....kkJJJJkk....",
+       "......kkkk......",
+       "................",
+       "................",
+       "................",
+       "................"
       ],
       "key": {
        "k": "coral:1",
@@ -544,7 +543,7 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    3.0,
+    2.75,
     5.0,
     4.5
    ],
@@ -647,11 +646,16 @@
    "style": "frill",
    "plane": "yz",
    "art": [
-    "t.t",
-    "tmt",
-    ".m.",
-    ".m.",
-    ".m."
+    "tt..tt",
+    "tt..tt",
+    "ttmmtt",
+    "ttmmtt",
+    "..mm..",
+    "..mm..",
+    "..mm..",
+    "..mm..",
+    "..mm..",
+    "..mm.."
    ]
   },
   {
@@ -671,9 +675,12 @@
    "style": "frill",
    "plane": "yz",
    "art": [
-    "m.m",
-    "mtm",
-    "t.t"
+    "mm..mm",
+    "mm..mm",
+    "mmttmm",
+    "mmttmm",
+    "tt..tt",
+    "tt..tt"
    ]
   },
   {
@@ -709,11 +716,16 @@
    "style": "frill",
    "plane": "yz",
    "art": [
-    "t.t",
-    "tmt",
-    ".m.",
-    ".m.",
-    ".m."
+    "tt..tt",
+    "tt..tt",
+    "ttmmtt",
+    "ttmmtt",
+    "..mm..",
+    "..mm..",
+    "..mm..",
+    "..mm..",
+    "..mm..",
+    "..mm.."
    ]
   },
   {
@@ -733,9 +745,12 @@
    "style": "frill",
    "plane": "yz",
    "art": [
-    "m.m",
-    "mtm",
-    "t.t"
+    "mm..mm",
+    "mm..mm",
+    "mmttmm",
+    "mmttmm",
+    "tt..tt",
+    "tt..tt"
    ]
   },
   {
@@ -771,24 +786,42 @@
    "style": "spine",
    "plane": "yz",
    "art": [
-    "...",
-    "...",
-    "...",
-    "t..",
-    "t..",
-    "r..",
-    "w..",
-    "w..",
-    "w..",
-    "r..",
-    "r..",
-    "r..",
-    "w..",
-    "we.",
-    "wm.",
-    "r..",
-    "rme",
-    "rmm"
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "t.....",
+    "t.....",
+    "t.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "re....",
+    "rmm...",
+    "wme...",
+    "wmm...",
+    "wme...",
+    "wme...",
+    "r.mm..",
+    "rmme..",
+    "rmme..",
+    "rmmm.."
    ]
   },
   {
@@ -813,26 +846,46 @@
    "style": "spine",
    "plane": "yz",
    "art": [
-    "...",
-    "...",
-    "...",
-    "...",
-    "t..",
-    "t..",
-    "r..",
-    "r..",
-    "w..",
-    "w..",
-    "w..",
-    "r..",
-    "r..",
-    "r..",
-    "wm.",
-    "w..",
-    "we.",
-    "rme",
-    "rmm",
-    "rme"
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "t.....",
+    "t.....",
+    "t.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "re....",
+    "rme...",
+    "rmm...",
+    "rme...",
+    "wmm...",
+    "wmm...",
+    "wme...",
+    "wmmm..",
+    "rmme..",
+    "r.me..",
+    "rmmm..",
+    "rmme.."
    ]
   },
   {
@@ -857,26 +910,46 @@
    "style": "spine",
    "plane": "yz",
    "art": [
-    "...",
-    "t..",
-    "t..",
-    "w..",
-    "w..",
-    "r..",
-    "r..",
-    "r..",
-    "w..",
-    "w..",
-    "w..",
-    "r..",
-    "r..",
-    "r..",
-    "w..",
-    "w..",
-    "we.",
-    "r..",
-    "rme",
-    "rmm"
+    "......",
+    "t.....",
+    "t.....",
+    "t.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "rme...",
+    "re....",
+    "rme...",
+    "rme...",
+    "wme...",
+    "wmm...",
+    "wme...",
+    "wmmm..",
+    "r.me..",
+    "rmmm..",
+    "rmme..",
+    "rmmm.."
    ]
   },
   {
@@ -901,24 +974,42 @@
    "style": "spine",
    "plane": "yz",
    "art": [
-    "...",
-    "...",
-    "t..",
-    "t..",
-    "r..",
-    "r..",
-    "w..",
-    "w..",
-    "w..",
-    "r..",
-    "r..",
-    "r..",
-    "wm.",
-    "wm.",
-    "we.",
-    "r.m",
-    "rmm",
-    "rme"
+    "......",
+    "......",
+    "......",
+    "......",
+    "t.....",
+    "t.....",
+    "t.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "wme...",
+    "wme...",
+    "we....",
+    "rme...",
+    "r.m...",
+    "rmm...",
+    "rme...",
+    "wme...",
+    "wmm...",
+    "wmmm..",
+    "wmmm..",
+    "rmme..",
+    "rmmm..",
+    "rmmm..",
+    "rmme.."
    ]
   },
   {
@@ -943,22 +1034,38 @@
    "style": "spine",
    "plane": "yz",
    "art": [
-    "...",
-    "t..",
-    "t..",
-    "r..",
-    "w..",
-    "w..",
-    "w..",
-    "r..",
-    "r..",
-    "r..",
-    "w..",
-    "w..",
-    "we.",
-    "rm.",
-    "rme",
-    "rme"
+    "......",
+    "t.....",
+    "t.....",
+    "t.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "rmm...",
+    "rm....",
+    "wmm...",
+    "w.e...",
+    "wme...",
+    "wme...",
+    "rmme..",
+    "rmmm..",
+    "rmme..",
+    "rmme.."
    ]
   },
   {
@@ -983,19 +1090,32 @@
    "style": "spine",
    "plane": "yz",
    "art": [
-    "...",
-    "...",
-    "...",
-    "t..",
-    "t..",
-    "r..",
-    "r..",
-    "w..",
-    "w..",
-    "wm.",
-    "rm.",
-    "rmm",
-    "rme"
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "......",
+    "t.....",
+    "t.....",
+    "t.....",
+    "r.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "w.....",
+    "r.....",
+    "r.....",
+    "r.....",
+    "re....",
+    "wmm...",
+    "wmm...",
+    "w.e...",
+    "wme...",
+    "rmmm..",
+    "rmmm..",
+    "rmmm..",
+    "rmme.."
    ]
   },
   {
@@ -1031,28 +1151,50 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "...re..w....wwe.....",
-    "..wre.r...rrre......",
-    "..we.r..wwwme.......",
-    "..rmwwerrmme........",
-    ".rrmrmwrmme.....rrww",
-    ".werrrmmme.wrrwww...",
-    ".wwwrmmwwrrwe.......",
-    ".rwwwrrwmme.........",
-    ".rrwwssmme..........",
-    ".rrwwrrmmmeee.......",
-    ".rrwwmmwwrrwwrrwwrrw",
-    ".wwwrrrmmme........w",
-    ".wwmmrwwre..........",
-    ".rmrmmwwrrw.........",
-    ".rrrmemrrewwr.......",
-    ".ewmw.emrw...rw.....",
-    "..wer..eeww....rrw..",
-    "..r.er...err.....wwt",
-    "..r..w....er........",
-    "..w..ew....ew.......",
-    "..ww..rr....er......",
-    "...r...r.....rw....."
+    "......ere.......w........erree..........",
+    "......wre......ww......eewmme...........",
+    ".....ewe....e..w....eeewwmme............",
+    ".....ewe...e..r...eemrrmmme.............",
+    ".....rme..e..rr.eemwwrmmme..............",
+    "....ermmeee..reemmwwmmmme...............",
+    "....ermmmmmewmmmrrwmmmme................",
+    "....wmmmmmmwmmmrrmmmmme.................",
+    "...ewmmmmmrrmswmmmmmme................rw",
+    "...wwmmmmrrmrwmmmmmme.............wwrr..",
+    "...rmmmmwwmrrmmmmmme..........rrrw......",
+    "..ermmmwwwwmmmmmmme.......rwwwr.........",
+    "..ermmrrwwmmmmmmmme..ewwrree............",
+    "..wmmrrrwmmmmmmmmmrrrwwee...............",
+    "..wmwrrmmmmmmmrwwwwmeee.................",
+    ".wwwwwmmmmwwwrrmmmme....................",
+    ".rrwmmwrrrwmmmmmmme.....................",
+    ".rrrwwwmmmmmmmmmmmme....................",
+    ".rrmmmmmmmmsmmmmmmmmeee.................",
+    ".rrrwwwrmmmsmmmmmmmmmmmeeeee............",
+    ".rrwmmwrrrwwmmmmmmmmmmmmmmmmeeeeee......",
+    ".wwwmmmmmwwwwrrrwmmmmmmmmmmmeeeeeeeeeee.",
+    ".wwmwmmmmsmmmrrwwwwrrrwwwrrrwwwrrrwwwrrr",
+    ".wmwrrmmmmmmmmmwwwme....................",
+    ".rmrmrrmmmmmmmmmmmrrr...................",
+    ".rmrrmrmmmmmmmmmmmmmrw..................",
+    ".rmmrmmwwmmmmmmmmmmmmeww................",
+    ".wmmwwmmwmmmmmmmmmeeeee.rr..............",
+    ".ewmmwmmmrmmmmmmme....eee.ww............",
+    "..wmmwmmmrrmmmmmmme......eewwr..........",
+    "..rmmmrme.wwmmmmmme........eerr.........",
+    "..rmmmrme..wwmmmmmme.........e.ww.......",
+    "..rmmmmwe....rmmmmmme..........e.w......",
+    "..wmmmmwwe....rmmmmme............err....",
+    "..wmmeemwe.....wemmmme.............erw..",
+    "...we..ere......wwmmmme..............wwr",
+    "...re...ere......rrmmme................t",
+    "...re...ere.......rrmmme................",
+    "...re....ewe.......wwmmme...............",
+    "...we.....ww.........wemme..............",
+    "...ww......re.........reme..............",
+    "....w......ere.........rrme.............",
+    "....r.......rw..........wwe.............",
+    "....r........we..........wwe............"
    ]
   },
   {
@@ -1077,12 +1219,18 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "rmm",
-    "rmm",
-    "rmw",
-    "rwm",
-    "rm.",
-    "t.."
+    "rrmmmm",
+    "rrmmmm",
+    "rrmmmm",
+    "rrmmmm",
+    "rrmmww",
+    "rrmmww",
+    "rrwwmm",
+    "rrwwmm",
+    "rrmm..",
+    "rrmm..",
+    "tt....",
+    "tt...."
    ]
   },
   {
@@ -1107,28 +1255,50 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "...reeew....ewrr....",
-    "...re.re.eeerw......",
-    "..wwer.eemmrr.......",
-    "..rmwwemmww.........",
-    "..rrresmrr........ww",
-    "..rrmmww......eewrr.",
-    ".wwmrrwmeeeewrrw....",
-    ".rwwwmmmmrrww.......",
-    ".rrwwrrww...........",
-    ".rrwwrrmwrrwwrrw....",
-    ".rrwwmmmeeeeeeeewrrw",
-    ".wwwrrre............",
-    ".wwmrmwwr...........",
-    ".rrrrwmerrw.........",
-    ".rmrmww...wwr.......",
-    ".wwww.rr.....rw.....",
-    ".ew.r..rw......rrw..",
-    "..r.rr..ww.......wwt",
-    "..r..w....r.........",
-    "..w..ww....w........",
-    "..w...r.....r.......",
-    "..rr...r.....r......"
+    "......reee..wwee.......eerrre...........",
+    ".....wwmme.ermme....eeewwwee............",
+    ".....wmmme.rmee..eeemmrwme..............",
+    ".....wmmmmwre.eeemmmrrmme...............",
+    "....rmmmmww...emmmwwwmee................",
+    "....rmmmrw...emmmrwmme..................",
+    "....rmmmre..emmrrmmee...................",
+    "...wwmmrre.emmwrmme.....................",
+    "...wmmwwmsemwwmmee....................rw",
+    "...wmmwmmmmrrmme..................wwrrr.",
+    "...rmwwmmmrrmme..............eerrww.....",
+    "..rmmrmmwwmmme..........eeewwwr.........",
+    "..rmrmmrwmmmme....eeeeewrrre............",
+    "..wwrmrrmmmmmmeeeemrrwww................",
+    ".wwwmrrmmmmmmmmwwwwre...................",
+    ".wwwwwmmmmmwwrrrmee.....................",
+    ".rrwmmmrrrwmmmmme.......................",
+    ".rrrwwwmmsmmmmmmme......................",
+    ".rrrwwwrrrwwwrrrwwwree..................",
+    ".rrrwmmmmsmmmmmmmmsrrrwwwrrr............",
+    ".rrwwwwmmmmmmmmmmmmmmmmmmmmewwwrrrw.....",
+    ".wwwwmrrrmmmmmmmmmmmmeeeeeeeeeeeeeewwrrr",
+    ".wwwwrmmrwwmmmmeeeeee...................",
+    ".wmwmrrmmmmwrme.........................",
+    ".rmmrmmrmmmmmrrw........................",
+    ".rmmrrmmwmmmmmmwww......................",
+    ".rrmmwmmwwmmmmmmmrrr....................",
+    ".ewmmwwmmrrmmeeeemmeww..................",
+    ".ewmmmwmmmrre....eeemewr................",
+    ".ewmmmrrmeewwe......eeeerrw.............",
+    "..rmmmmre..emw.........eeeww............",
+    "..rmmmerw...eer...........eerrr.........",
+    "..rmme.ewe....er.............erww.......",
+    "..wwme..ew.....ew...............wwr.....",
+    "..ewme...r......ew.................rr...",
+    "..ewme...er......err.................wwr",
+    "...rme....r........rr..................t",
+    "...rme.....w........ww..................",
+    "...rme.....w.........w..................",
+    "...ewe......w.........r.................",
+    "....we......r..........rr...............",
+    "....we.......r..........rw..............",
+    "....re.......w...........ww.............",
+    "....re........w...........wr............"
    ]
   },
   {
@@ -1153,12 +1323,18 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "rmm",
-    "rmm",
-    "rmw",
-    "rwm",
-    "rm.",
-    "t.."
+    "rrmmmm",
+    "rrmmmm",
+    "rrmmmm",
+    "rrmmmm",
+    "rrmmww",
+    "rrmmww",
+    "rrwwmm",
+    "rrwwmm",
+    "rrmm..",
+    "rrmm..",
+    "tt....",
+    "tt...."
    ]
   },
   {
@@ -1178,14 +1354,22 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "....rt......",
-    ".rtrr..rt...",
-    ".rererrr....",
-    ".rrmrre..rrt",
-    "rrrrrmmrrr..",
-    "rrrrrrrme...",
-    "rrrrrmeerrrt",
-    "rrrrrrrrr..."
+    "........................",
+    "....r....rt.............",
+    "...rt...rr..............",
+    "...re..ere.....rrt......",
+    "...re..rrme...rr........",
+    "..ermeersme.rre.........",
+    "..rmmmrmmmrrrme.......r.",
+    ".ermsrrmmrrmme.....errt.",
+    ".ermrrmmrrmmmmeeerrre...",
+    ".ermrmrrmmmmmmmrrre.....",
+    "errrrrrmmmmmmrrmme......",
+    "ermrrrmmmmrrrmmmmme.....",
+    "errrrmmrrrmmmmmmmmmeeee.",
+    "errrrrrmmmmmmmmeerrrrrrt",
+    "errrrrrrrrrrrrrrr.......",
+    ".r.eeee................."
    ]
   },
   {
@@ -1205,12 +1389,18 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "rrrrrrrr",
-    "rrrrre.t",
-    ".rrsmrr.",
-    ".rsrmert",
-    ".rerr...",
-    "..t.rt.."
+    ".rrrrrrrr.......",
+    "errreeeerrrrrrr.",
+    "errrrrmmmmmmeeet",
+    ".rrmmrrrmmme....",
+    ".rmrmmmrrrme....",
+    ".rrrrmsmmmrrre..",
+    "..rsrrsmmeeerrrr",
+    "..remrrme......t",
+    "...re.rre.......",
+    "...re..rr.......",
+    "....t....r......",
+    "..........t....."
    ]
   },
   {
@@ -1251,20 +1441,34 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "...wt.....",
-    "...we.rt..",
-    "..rmmww...",
-    ".wrsrwe...",
-    ".wwwmswwrt",
-    "rrwwrrwe..",
-    "rrwwrrwwrr",
-    "rrwmmmmmet",
-    ".rwwrrwe..",
-    ".ewwrmwwrt",
-    "..rrrwe...",
-    "..ereew...",
-    "...w..et..",
-    "...wt....."
+    "........w...........",
+    ".......rt...........",
+    "......rre...........",
+    "......wme....wwt....",
+    ".....wwmmeeerwe.....",
+    ".....wmmmmrrme......",
+    "....rrmmmwrmme......",
+    "...ermmmwwmmme......",
+    "...rmmrrmmsmmmeeee..",
+    "..ewmrrmmmmmmmmwwwrt",
+    "..wmwwmmmmmwrrree...",
+    ".erwmmmrrrwwmme.....",
+    ".rrrwwwrmmmmmmme....",
+    ".rrrwmmmmmmmmmmmeeer",
+    ".rrrwwwrrrwwwrrrwwwt",
+    ".rrmmmmmrrwwmmme....",
+    ".erwmmsmmmmwwrre....",
+    "..ewwmsmmmmmmmrrw...",
+    "..emwrrmmmmmmmsswwr.",
+    "...ermrrmmmmmmeeee.t",
+    "...emrmwwmmmme......",
+    "....erwmmwrmme......",
+    ".....ewmmmrrme......",
+    ".....ewmmeeerwe.....",
+    "......ere...eww.....",
+    ".......re......t....",
+    ".......rr...........",
+    "........t..........."
    ]
   }
  ],

@@ -7,11 +7,11 @@
   "vertices_flat": 308,
   "vertices_unique": 148,
   "atlas": [
-    64,
-    128
+    128,
+    256
   ],
-  "atlas_fill": 0.818,
-  "texel_density": 2.0,
+  "atlas_fill": 0.659,
+  "texel_density": 4.0,
   "colors_used": 24,
   "palette": {
     "coral": [
@@ -124,7 +124,7 @@
     "lionfish.mtl": "examples/output/lionfish.mtl",
     "lionfish.bbmodel": "examples/output/lionfish.bbmodel",
     "lionfish_texture.png": "examples/output/lionfish_texture.png",
-    "lionfish_texture_x8.png": "examples/output/lionfish_texture_x8.png",
+    "lionfish_texture_x4.png": "examples/output/lionfish_texture_x4.png",
     "lionfish_hero.png": "examples/output/lionfish_hero.png",
     "lionfish_sheet.png": "examples/output/lionfish_sheet.png",
     "lionfish_turntable.gif": "examples/output/lionfish_turntable.gif",

@@ -15,9 +15,9 @@
    1.0,
    0.6
   ],
-  "strength": 0.8,
-  "gradient": 0.35,
-  "ao": 0.5,
+  "strength": 1.1,
+  "gradient": 0.2,
+  "ao": 0.45,
   "ao_height": 10.0
  },
  "minecraft": {
@@ -107,10 +107,12 @@
   "hide": {
    "ramp": "whale",
    "tone": 5.6,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -118,34 +120,32 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "dark",
      "op": "patches",
-     "scale": 7.700000000000001,
+     "scale": 10.8,
      "threshold": 0.6,
-     "shift": -0.7,
+     "shift": -0.9,
      "space": "world"
     },
     {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -157,6 +157,8 @@
      "ramp": "belly",
      "tone": 3.0,
      "space": "world",
+     "wobble": 0.08,
+     "wobble_scale": 20.5,
      "bevel": {
       "shadow": 1,
       "highlight": 0,
@@ -165,10 +167,18 @@
      }
     },
     {
+     "id": "dapple",
+     "op": "patches",
+     "scale": 4.25,
+     "threshold": 0.68,
+     "shift": -0.9,
+     "space": "world"
+    },
+    {
      "id": "under",
      "op": "fill",
      "ramp": "belly",
-     "tone": 3.2,
+     "tone": 2.8,
      "faces": [
       "bottom"
      ]
@@ -178,10 +188,12 @@
   "tail_skin": {
    "ramp": "whale",
    "tone": 5.4,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -189,34 +201,32 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "dark",
      "op": "patches",
-     "scale": 7.700000000000001,
+     "scale": 10.8,
      "threshold": 0.6,
-     "shift": -0.7,
+     "shift": -0.9,
      "space": "world"
     },
     {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -228,6 +238,8 @@
      "ramp": "belly",
      "tone": 3.0,
      "space": "world",
+     "wobble": 0.08,
+     "wobble_scale": 20.5,
      "bevel": {
       "shadow": 1,
       "highlight": 0,
@@ -236,10 +248,18 @@
      }
     },
     {
+     "id": "dapple",
+     "op": "patches",
+     "scale": 4.25,
+     "threshold": 0.68,
+     "shift": -0.9,
+     "space": "world"
+    },
+    {
      "id": "under",
      "op": "fill",
      "ramp": "belly",
-     "tone": 3.2,
+     "tone": 2.8,
      "faces": [
       "bottom"
      ]
@@ -249,10 +269,12 @@
   "back": {
    "ramp": "whale",
    "tone": 5.0,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -260,34 +282,32 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "dark",
      "op": "patches",
-     "scale": 7.700000000000001,
+     "scale": 10.8,
      "threshold": 0.6,
-     "shift": -0.7,
+     "shift": -0.9,
      "space": "world"
     },
     {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     }
    ]
@@ -295,10 +315,12 @@
   "flank_low": {
    "ramp": "whale",
    "tone": 6.0,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -306,26 +328,24 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -337,6 +357,8 @@
      "ramp": "belly",
      "tone": 3.0,
      "space": "world",
+     "wobble": 0.08,
+     "wobble_scale": 20.5,
      "bevel": {
       "shadow": 1,
       "highlight": 0,
@@ -351,8 +373,10 @@
    "tone": 3.2,
    "light": 0.6,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -360,16 +384,9 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "dark",
      "op": "patches",
-     "scale": 7.700000000000001,
+     "scale": 10.8,
      "threshold": 0.6,
      "shift": -0.5,
      "space": "world"
@@ -379,10 +396,12 @@
   "head": {
    "ramp": "whale",
    "tone": 5.4,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -390,34 +409,32 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "dark",
      "op": "patches",
-     "scale": 7.700000000000001,
+     "scale": 10.8,
      "threshold": 0.6,
-     "shift": -0.7,
+     "shift": -0.9,
      "space": "world"
     },
     {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -429,6 +446,8 @@
      "ramp": "belly",
      "tone": 3.0,
      "space": "world",
+     "wobble": 0.08,
+     "wobble_scale": 20.5,
      "bevel": {
       "shadow": 1,
       "highlight": 0,
@@ -450,10 +469,12 @@
   "head_top": {
    "ramp": "whale",
    "tone": 5.0,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -461,26 +482,24 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     }
    ]
@@ -547,10 +566,12 @@
   "jaw": {
    "ramp": "whale",
    "tone": 5.8,
-   "light": 0.8,
+   "light": 1.0,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -558,26 +579,24 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -589,6 +608,8 @@
      "ramp": "belly",
      "tone": 3.0,
      "space": "world",
+     "wobble": 0.08,
+     "wobble_scale": 20.5,
      "bevel": {
       "shadow": 1,
       "highlight": 0,
@@ -600,7 +621,7 @@
      "id": "under",
      "op": "fill",
      "ramp": "belly",
-     "tone": 3.2,
+     "tone": 2.8,
      "faces": [
       "bottom"
      ]
@@ -624,31 +645,25 @@
    "tone": 3.4,
    "light": 0.6,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
    },
-   "dither": 0,
-   "layers": [
-    {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    }
-   ]
+   "dither": 0
   },
   "fin": {
    "ramp": "whale",
    "tone": 5.4,
-   "light": 0.7,
+   "light": 0.9,
    "rim": {
     "light": 1,
-    "dark": 0,
-    "light_shift": 0.8
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -656,26 +671,24 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -705,11 +718,12 @@
   "fluke": {
    "ramp": "whale",
    "tone": 5.0,
-   "light": 0.7,
+   "light": 0.9,
    "rim": {
     "light": 1,
-    "dark": 0,
-    "light_shift": 0.6
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true
@@ -717,34 +731,32 @@
    "dither": 0,
    "layers": [
     {
-     "id": "cloud",
-     "op": "noise",
-     "scale": 19.8,
-     "amount": 0.8,
-     "space": "world"
-    },
-    {
      "id": "dark",
      "op": "patches",
-     "scale": 7.700000000000001,
+     "scale": 10.8,
      "threshold": 0.6,
-     "shift": -0.7,
+     "shift": -0.9,
      "space": "world"
     },
     {
      "id": "mottle",
      "op": "patches",
-     "scale": 3.475,
-     "threshold": 0.66,
+     "scale": 4.800000000000001,
+     "threshold": 0.62,
      "shift": 1.1,
-     "space": "world"
+     "space": "world",
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -0.9
+     }
     },
     {
      "id": "speck",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.8,
-     "shift": 1.7,
+     "scale": 2.4,
+     "threshold": 0.83,
+     "shift": 1.6,
      "space": "world"
     },
     {
@@ -773,8 +785,10 @@
    "tone": 4.6,
    "light": 0.8,
    "rim": {
-    "light": 0,
-    "dark": 0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.8
    },
    "brush": {
     "off": true

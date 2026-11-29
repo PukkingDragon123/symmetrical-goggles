@@ -56,7 +56,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (LIGHT, LR, M, ROOT, Rig, add, barnacle_cluster, dump, euler, flat_eye,  # noqa
+from sea_detail_kit import (FINISH_LIGHT, LIGHT, LR, M, ROOT, Rig, add, barnacle_cluster, dump, euler, flat_eye,  # noqa
                             keep_names, keys, marks, osc, pos, r, ramps, ring, round_eye, sc, shake, timeline, wave)
 
 DENSITY = 1
@@ -338,30 +338,34 @@ def paint(R, G, calf):
     k = G["k"] if not calf else 0.55        # pattern scale (the calf's texels are as big as the adult's)
     W = "world"
     S = G["k"]
-    # blue-grey dappled with paler mottles and light speckles, a darker cloudy back; all in world space so the
-    # pattern runs on across every plate
-    CLOUD = {"id": "cloud", "op": "noise", "scale": 36.0 * k, "amount": 0.8, "space": W}
-    DARK = {"id": "dark", "op": "patches", "scale": 14.0 * k, "threshold": 0.6, "shift": -0.7, "space": W}
-    # the blue whale's dapple: soft paler mottles and small light speckles, shaded by the light like the skin
-    MOTTLE = {"id": "mottle", "op": "patches", "scale": 4.5 * k + 1, "threshold": 0.66, "shift": 1.1, "space": W}
-    SPECK = {"id": "speck", "op": "patches", "scale": 1.6, "threshold": 0.8, "shift": 1.7, "space": W}
+    # round 5 (polished): no airbrushed noise. Blue-grey skin lit from above (lit backs, shaded flanks, darker
+    # undersides), a crisp 1-px highlight along every lit box edge and a darker edge on the others; the blue whale's
+    # dapple as clean clusters in world space (so it runs on across every box): broad darker clouds, paler mottles
+    # with a 1-px shadow on their far side, and small pale freckles; a pale belly with a wavy, bevelled edge
+    DARK = {"id": "dark", "op": "patches", "scale": 16.0 * k + 2, "threshold": 0.6, "shift": -0.9, "space": W}
+    MOTTLE = {"id": "mottle", "op": "patches", "scale": 6.0 * k + 1.5, "threshold": 0.62, "shift": 1.1, "space": W,
+              "bevel": {"shadow": 1, "highlight": 0, "shadow_shift": -0.9}}
+    SPECK = {"id": "speck", "op": "patches", "scale": 2.4, "threshold": 0.83, "shift": 1.6, "space": W}
     LOW = {"id": "low", "op": "band", "axis": "y", "from": -100, "to": 22 * S, "ramp": "belly", "tone": 3.0,
-           "space": W,
+           "space": W, "wobble": 0.08, "wobble_scale": 30.0 * k + 4,
            "bevel": {"shadow": 1, "highlight": 0, "shadow_ramp": "whale", "shadow_shift": -0.6}}
-    UNDER = {"id": "under", "op": "fill", "ramp": "belly", "tone": 3.2, "faces": ["bottom"]}
+    UNDER = {"id": "under", "op": "fill", "ramp": "belly", "tone": 2.8, "faces": ["bottom"]}
+    # the dapple runs on over the pale belly too: small darker blotches after the belly band
+    DAPPLE = {"id": "dapple", "op": "patches", "scale": 5.0 * k + 1.5, "threshold": 0.68, "shift": -0.9, "space": W}
     NONE = {"light": 0, "dark": 0}
-    skin = (lambda tone, *layers, light=0.8: {"ramp": "whale", "tone": tone, "light": light, "rim": NONE,
+    EDGE = {"light": 1, "dark": 1, "light_shift": 1.0, "dark_shift": -0.8}
+    skin = (lambda tone, *layers, light=1.0: {"ramp": "whale", "tone": tone, "light": light, "rim": EDGE,
                                               "brush": {"off": True}, "dither": 0, "layers": list(layers)})
     styles = {
-        "hide": skin(5.6, CLOUD, DARK, MOTTLE, SPECK, LOW, UNDER),
-        "tail_skin": skin(5.4, CLOUD, DARK, MOTTLE, SPECK, dict(LOW, to=40 * S), UNDER),
-        "back": skin(5.0, CLOUD, DARK, MOTTLE, SPECK),
-        "flank_low": skin(6.0, CLOUD, MOTTLE, SPECK, LOW),
-        "belly": {"ramp": "belly", "tone": 3.2, "light": 0.6, "rim": NONE, "brush": {"off": True}, "dither": 0,
-                  "layers": [CLOUD, dict(DARK, shift=-0.5)]},
-        "head": skin(5.4, CLOUD, DARK, MOTTLE, SPECK, dict(LOW, to=26 * S),
+        "hide": skin(5.6, DARK, MOTTLE, SPECK, LOW, DAPPLE, UNDER),
+        "tail_skin": skin(5.4, DARK, MOTTLE, SPECK, dict(LOW, to=40 * S), DAPPLE, UNDER),
+        "back": skin(5.0, DARK, MOTTLE, SPECK),
+        "flank_low": skin(6.0, MOTTLE, SPECK, LOW),
+        "belly": {"ramp": "belly", "tone": 3.2, "light": 0.6, "rim": EDGE, "brush": {"off": True}, "dither": 0,
+                  "layers": [dict(DARK, shift=-0.5)]},
+        "head": skin(5.4, DARK, MOTTLE, SPECK, dict(LOW, to=26 * S),
                      {"id": "roof", "op": "fill", "ramp": "gum", "tone": 0.6, "faces": ["bottom"]}),
-        "head_top": skin(5.0, CLOUD, MOTTLE, SPECK),
+        "head_top": skin(5.0, MOTTLE, SPECK),
         # inside the mouth (seen only when it opens): the plates' edges at the closed mouth line stay dark skin
         "palate": {"ramp": "whale", "tone": 1.0, "light": 0, "rim": NONE, "brush": {"off": True}, "dither": 0,
                    "layers": [{"id": "roof", "op": "fill", "ramp": "gum", "tone": 0.6, "faces": ["top"]}]},
@@ -369,24 +373,23 @@ def paint(R, G, calf):
                         "layers": [{"id": "floor", "op": "fill", "ramp": "gum", "tone": 1.4, "faces": ["top"]},
                                    {"id": "tongue", "op": "band", "axis": "x", "from": -0.4, "to": 0.4, "shift": 1.0,
                                     "faces": ["top"]}]},
-        "jaw": skin(5.8, CLOUD, MOTTLE, SPECK, dict(LOW, to=26 * S), UNDER,
+        "jaw": skin(5.8, MOTTLE, SPECK, dict(LOW, to=26 * S), UNDER,
                     {"id": "floor", "op": "band", "axis": "x", "from": -0.86, "to": 0.86, "ramp": "gum", "tone": 1.4,
                      "faces": ["top"]}),
-        "pleats": {"ramp": "belly", "tone": 3.4, "light": 0.6, "rim": NONE, "brush": {"off": True}, "dither": 0,
-                   "layers": [CLOUD]},
-        "fin": {"ramp": "whale", "tone": 5.4, "light": 0.7, "rim": {"light": 1, "dark": 0, "light_shift": 0.8},
+        "pleats": {"ramp": "belly", "tone": 3.4, "light": 0.6, "rim": EDGE, "brush": {"off": True}, "dither": 0},
+        "fin": {"ramp": "whale", "tone": 5.4, "light": 0.9, "rim": EDGE,
                 "brush": {"off": True}, "dither": 0,
-                "layers": [CLOUD, MOTTLE, SPECK,
+                "layers": [MOTTLE, SPECK,
                            {"id": "pale_under", "op": "fill", "ramp": "belly", "tone": 4.6, "faces": ["bottom"]},
                            {"id": "pale_edge", "op": "band", "axis": "z", "from": 0.55, "to": 1.01, "ramp": "belly",
                             "tone": 4.0, "faces": ["top", "front"]}]},
-        "fluke": {"ramp": "whale", "tone": 5.0, "light": 0.7, "rim": {"light": 1, "dark": 0, "light_shift": 0.6},
+        "fluke": {"ramp": "whale", "tone": 5.0, "light": 0.9, "rim": EDGE,
                   "brush": {"off": True}, "dither": 0,
-                  "layers": [CLOUD, DARK, MOTTLE, SPECK,
+                  "layers": [DARK, MOTTLE, SPECK,
                              {"id": "pale_under", "op": "fill", "ramp": "belly", "tone": 3.0, "faces": ["bottom"]},
                              {"id": "under_mottle", "op": "patches", "scale": 4.0 * k + 1, "threshold": 0.6,
                               "shift": -1.4, "faces": ["bottom"]}]},
-        "blowhole": {"ramp": "whale", "tone": 4.6, "light": 0.8, "rim": NONE, "brush": {"off": True}, "dither": 0},
+        "blowhole": {"ramp": "whale", "tone": 4.6, "light": 0.8, "rim": EDGE, "brush": {"off": True}, "dither": 0},
         "baleen": {"ramp": "baleen", "tone": 1, "light": 0, "brush": {"off": True}, "dither": 0,
                    "art_key": {"b": "baleen:1", "B": "baleen:3", "f": "baleen:5"}},
     }
@@ -592,7 +595,7 @@ def make(calf, variant="slate"):
         "density": DENSITY,
         "grounded": False,
         "budget": {"tris": 4400 if not calf else 4200, "colors": 64},
-        "light": dict(LIGHT, ao_height=30.0 if not calf else 10.0, gradient=0.35),
+        "light": dict(FINISH_LIGHT, strength=1.1, ao_height=30.0 if not calf else 10.0, gradient=0.2, ao=0.45),
         "minecraft": {"fps": 12},
         "render": {"background": "#1a4a63", "hero": [36, 22], "shadow": 0.4},
         "palette": {"ramps": ramp_set(variant)},
