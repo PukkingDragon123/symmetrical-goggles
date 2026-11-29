@@ -1,6 +1,7 @@
 package dev.lowpix.winterworks.oceanmob;
 
 import dev.lowpix.winterworks.Winterworks;
+import dev.lowpix.winterworks.ocean.ModelPoints;
 import dev.lowpix.winterworks.registry.OceanItems;
 import dev.lowpix.winterworks.registry.OceanSounds;
 import java.util.List;
@@ -63,47 +64,62 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The anglerfish (docs/OCEAN_UPDATE.md section 3): one entity, two variants (synced).
  * <ul>
- * <li><b>Males</b> (common, below y 20): tiny (0.4 blocks, the model drawn at 1/7), harmless, flee players, bucketable.</li>
+ * <li><b>Males</b> (common, below y 20): small pale fish (0.4 blocks; their own model, drawn at {@link #MALE_SCALE}),
+ * harmless, bucketable; they swim in small groups (each follows the nearest male of the group with a lower id) and seek
+ * out females: one that finds a female with a free latch (her {@code latch_l}, {@code latch_r}, {@code latch_belly}
+ * locators) swims to it and latches on with its jaws, riding her (its {@code bite} locator on her latch, facing into her
+ * skin, the {@code latched} clip) until she dies.</li>
  * <li><b>Females</b> (rare, below y -10): 3 x 2 blocks, 80 health. They hang in the dark with the lure flaring, lunge at a
  * swimming player and grab them in the jaws (the player rides her, head held in the jaws at {@link #HOLD}, the mouth
  * locator brought forward to the fangs, for {@link #HOLD_TICKS}, taking
  * {@link #HOLD_DAMAGE} a second; hitting her frees you), and swallow small mobs whole.</li>
  * </ul>
- * The lure really lights the water: a waterlogged vanilla light block kept in the water at the {@link #LURE} locator while a
+ * Locators and pivots are read from the models' exports at runtime (ocean.ModelPoints), so they follow the art.
+ * A female's lure really lights the water: a waterlogged vanilla light block kept in the water at the {@link #LURE} locator while a
  * player is near, moved when the lure is more than a block from it, and always put back to water (on moving, death, removal,
  * unload; a light left in a chunk that unloaded first is cleared when the fish loads again, from its saved position).
  */
 public class Anglerfish extends WaterAnimal implements Bucketable {
-    /** The model is built at the female's size; males are drawn this much smaller. */
     /** The male's own model (lowpix anglerfish_male, built at about 3x) is drawn at this scale. */
     public static final float MALE_SCALE = 0.3f;
     public static final EntityDimensions FEMALE_SIZE = EntityDimensions.scalable(3.0f, 2.0f).withEyeHeight(1.1f);
     public static final EntityDimensions MALE_SIZE = EntityDimensions.scalable(0.4f, 0.35f).withEyeHeight(0.2f);
-    /** Locators in model pixels at the female's size (lowpix: y up, +z forward, feet at y 0). */
-    public static final Vec3 MOUTH = new Vec3(0, 10, 12), LURE = new Vec3(0, 32.8, 19.5);
+    /** The female's locators in model pixels (lowpix: y up, +z forward, feet at y 0), read from the export. */
+    public static final Vec3 MOUTH = ModelPoints.get("anglerfish", "mouth", new Vec3(0, 10, 12)),
+            LURE = ModelPoints.get("anglerfish", "lure", new Vec3(0, 32.8, 19.5));
+    /** Where latched males hang on her: `latch_l`, `latch_r`, `latch_belly` (slots 0, 1, 2). */
+    public static final Vec3[] LATCHES = {ModelPoints.get("anglerfish", "latch_l", new Vec3(9, 12, -6)),
+            ModelPoints.get("anglerfish", "latch_r", new Vec3(-9, 12, -6)), ModelPoints.get("anglerfish", "latch_belly", new Vec3(0, 6, -8))};
+    /** The male's `bite` locator (its jaw's tip, in its own model's pixels): what goes on her latch. */
+    public static final Vec3 MALE_BITE = ModelPoints.get("anglerfish_male", "bite", new Vec3(0, 4, 12));
     /**
      * Where a held player's eyes are: the mouth locator's height, brought forward between the fangs (a player is far taller
      * than her gape, so the head is held in the jaws and the body hangs out under the chin; from inside, the player looks
      * out between her teeth at the lure).
      */
-    public static final Vec3 HOLD = new Vec3(0, 10, 19);
-    /** The body pitches about this height (model pixels). */
-    public static final double PIVOT_Y = 16.0;
+    public static final Vec3 HOLD = MOUTH.add(0, 0, 7);
+    /** The body pitches about this height (model pixels): the `body` bone's pivot, the female's and the male's. */
+    public static final double PIVOT_Y = ModelPoints.get("anglerfish", "body", new Vec3(0, 16, 0)).y,
+            MALE_PIVOT_Y = ModelPoints.get("anglerfish_male", "body", new Vec3(0, 5.5, 0)).y;
     /** Females live below this, males below {@link #MALE_DEPTH}. */
     public static final int FEMALE_DEPTH = -10, MALE_DEPTH = 20;
     public static final int HOLD_TICKS = 60;
     public static final float HOLD_DAMAGE = 4f;
     public static final float FEMALE_HEALTH = 80f, MALE_HEALTH = 3f;
-    /** Light levels of the lure's light block, and how near a player must be for it to be there. */
-    public static final int FEMALE_LIGHT = 15, MALE_LIGHT = 9;
+    /** The light level of a female's lure light (males have no lure), and how near a player must be for it to be there. */
+    public static final int FEMALE_LIGHT = 15;
     public static final double LIGHT_PLAYER_RANGE = 48;
 
     public static final byte EV_LUNGE = 100, EV_BITE = 101, EV_FLASH = 102, EV_SWALLOW = 103;
+    /** Males: how far they look for a female, and how near the jaw must come to her latch to latch on. */
+    public static final double SEEK_RANGE = 24, LATCH_REACH = 0.9, SCHOOL_RANGE = 12;
 
     private static final EntityDataAccessor<Boolean> FEMALE = SynchedEntityData.defineId(Anglerfish.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FROM_BUCKET = SynchedEntityData.defineId(Anglerfish.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> HUNTING = SynchedEntityData.defineId(Anglerfish.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(Anglerfish.class, EntityDataSerializers.INT);
+    /** A male's latch on the female it rides (0..2, see {@link #LATCHES}), or -1. */
+    private static final EntityDataAccessor<Byte> LATCH = SynchedEntityData.defineId(Anglerfish.class, EntityDataSerializers.BYTE);
 
     // client: one-shot clips (the loops are driven by the renderer from how fast it swims)
     public final AnimationState lungeState = new AnimationState();
@@ -114,7 +130,7 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
 
     @Nullable
     private BlockPos lightPos;
-    private int heldTicks, huntCooldown;
+    private int heldTicks, huntCooldown, seekCooldown;
     /** GameTests: let the hunt happen in a tiny test pool, in any light, without the usual waits. */
     public static boolean eager;
 
@@ -149,7 +165,7 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         refreshDimensions();
     }
 
-    /** Model scale (female 1, male 1/7). */
+    /** Model scale (female 1, male {@link #MALE_SCALE}). */
     public float modelScale() {
         return isFemale() ? 1f : MALE_SCALE;
     }
@@ -174,16 +190,25 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         b.define(FROM_BUCKET, false);
         b.define(HUNTING, false);
         b.define(HELD, -1);
+        b.define(LATCH, (byte) -1);
     }
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType reason,
                                         @Nullable SpawnGroupData data) {
-        boolean female = reason != MobSpawnType.BUCKET && blockPosition().getY() < FEMALE_DEPTH
-                && level.getRandom().nextFloat() < (reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION ? 0.2f : 0.5f);
+        boolean natural = reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
+        // a natural group may be led by one female (the first of it, 1 in 5, deep down); the rest are males
+        boolean grouped = data instanceof Group;
+        boolean groupHasFemale = data instanceof Group g && g.female;
+        boolean female = reason != MobSpawnType.BUCKET && !grouped && blockPosition().getY() < FEMALE_DEPTH
+                && level.getRandom().nextFloat() < (natural ? 0.2f : 0.5f);
         setFemale(female);
-        return super.finalizeSpawn(level, difficulty, reason, data);
+        SpawnGroupData out = super.finalizeSpawn(level, difficulty, reason, data);
+        return natural ? new Group(female || groupHasFemale) : out;
     }
+
+    /** A natural spawn group: small groups of males, now and then with one female among them (never two). */
+    public record Group(boolean female) implements SpawnGroupData {}
 
     /** Natural spawns: in water below y 20 (the female's depth is decided in finalizeSpawn). */
     public static boolean checkSpawnRules(EntityType<Anglerfish> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
@@ -195,6 +220,9 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         super.addAdditionalSaveData(tag);
         tag.putString("Variant", isFemale() ? "female" : "male");
         tag.putBoolean("FromBucket", fromBucket());
+        if (latch() >= 0) {
+            tag.putByte("Latch", (byte) latch());
+        }
         if (lightPos != null) {
             tag.put("LureLight", NbtUtils.writeBlockPos(lightPos));
         }
@@ -210,6 +238,7 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
             applyVariant(female);
         }
         setFromBucket(tag.getBoolean("FromBucket"));
+        entityData.set(LATCH, tag.contains("Latch") ? tag.getByte("Latch") : (byte) -1);   // vanilla puts it back on her as she loads
         // a light left behind when this fish's chunk unloaded before the light's: cleared on the first tick here
         lightPos = NbtUtils.readBlockPos(tag, "LureLight").orElse(null);
     }
@@ -259,14 +288,40 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         return super.requiresCustomPersistence() || fromBucket();
     }
 
+    /** A male and a female never shove each other apart (he has to reach her skin, deep inside her big hitbox). */
+    @Override
+    public void push(Entity other) {
+        if (other instanceof Anglerfish o && o.isFemale() != isFemale()) {
+            return;
+        }
+        super.push(other);
+    }
+
     @Override
     public boolean removeWhenFarAway(double dist) {
         return !fromBucket() && !hasCustomName() && heldPlayer() == null;
     }
 
+    /** A female that despawns takes the males latched on her with her. */
+    @Override
+    public void checkDespawn() {
+        super.checkDespawn();
+        if (isRemoved() && isFemale()) {
+            for (Entity e : List.copyOf(getPassengers())) {
+                if (e instanceof Anglerfish m && !m.isFemale() && !m.requiresCustomPersistenceOwn()) {
+                    m.discard();
+                }
+            }
+        }
+    }
+
+    private boolean requiresCustomPersistenceOwn() {
+        return fromBucket() || hasCustomName() || isPersistenceRequired();
+    }
+
     @Override
     public int getMaxSpawnClusterSize() {
-        return 3;
+        return 4;
     }
 
     // ------------------------------------------------------------------------------------------------ loot, sounds
@@ -349,16 +404,22 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
 
     /** A point given in model pixels (lowpix coordinates), in the world: scaled, pitched with the body, turned with it. */
     public Vec3 modelPoint(Vec3 px, float partial) {
-        double s = modelScale() / 16.0;
-        double y = px.y * s, z = px.z * s, pivot = PIVOT_Y * s;
-        float pitch = Mth.lerp(partial, xRotO, getXRot()) * Mth.DEG_TO_RAD;
+        Vec3 base = new Vec3(Mth.lerp(partial, xo, getX()), Mth.lerp(partial, yo, getY()), Mth.lerp(partial, zo, getZ()));
+        return base.add(offset(px, modelScale(), isFemale() ? PIVOT_Y : MALE_PIVOT_Y, Mth.lerp(partial, xRotO, getXRot()),
+                Mth.rotLerp(partial, yBodyRotO, yBodyRot)));
+    }
+
+    /** Where model point `px` is from the entity's position, for a model at `scale` pitched (degrees, + nose down) about `pivotY`. */
+    public static Vec3 offset(Vec3 px, double scale, double pivotY, float pitchDeg, float yawDeg) {
+        double s = scale / 16.0;
+        double y = px.y * s, z = px.z * s, pivot = pivotY * s;
+        float pitch = pitchDeg * Mth.DEG_TO_RAD;
         double py = pivot + (y - pivot) * Mth.cos(pitch) - z * Mth.sin(pitch);
         double pz = (y - pivot) * Mth.sin(pitch) + z * Mth.cos(pitch);
-        float yaw = Mth.rotLerp(partial, yBodyRotO, yBodyRot) * Mth.DEG_TO_RAD;
+        float yaw = yawDeg * Mth.DEG_TO_RAD;
         double fx = -Mth.sin(yaw), fz = Mth.cos(yaw);
         double rx = -fz, rz = fx;   // the model's +x side
-        Vec3 base = new Vec3(Mth.lerp(partial, xo, getX()), Mth.lerp(partial, yo, getY()), Mth.lerp(partial, zo, getZ()));
-        return base.add(fx * pz + rx * px.x * s, py, fz * pz + rz * px.x * s);
+        return new Vec3(fx * pz + rx * px.x * s, py, fz * pz + rz * px.x * s);
     }
 
     public Vec3 lurePos() {
@@ -374,6 +435,115 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         return modelPoint(HOLD, 1f);
     }
 
+    // ------------------------------------------------------------------------------------------------ latched males
+
+    /** A male's latch slot on the female it rides (0..2), or -1. */
+    public int latch() {
+        return entityData.get(LATCH);
+    }
+
+    /** A male hanging on a female by its jaws. */
+    public boolean isLatched() {
+        return !isFemale() && latch() >= 0 && getVehicle() instanceof Anglerfish f && f.isFemale();
+    }
+
+    /** The males latched on this female. */
+    public List<Anglerfish> latchedMales() {
+        List<Anglerfish> out = new java.util.ArrayList<>();
+        for (Entity e : getPassengers()) {
+            if (e instanceof Anglerfish m && !m.isFemale() && m.latch() >= 0) {
+                out.add(m);
+            }
+        }
+        return out;
+    }
+
+    /** A free latch on this female nearest `from` (world), or -1 when all three are taken (or she isn't a female). */
+    public int freeLatch(Vec3 from) {
+        if (!isFemale() || !isAlive()) {
+            return -1;
+        }
+        boolean[] taken = new boolean[LATCHES.length];
+        for (Anglerfish m : latchedMales()) {
+            if (m.latch() < taken.length) {
+                taken[m.latch()] = true;
+            }
+        }
+        int best = -1;
+        double bestD = Double.MAX_VALUE;
+        for (int i = 0; i < LATCHES.length; i++) {
+            double d = taken[i] ? Double.MAX_VALUE : modelPoint(LATCHES[i], 1f).distanceToSqr(from);
+            if (!taken[i] && d < bestD) {
+                best = i;
+                bestD = d;
+            }
+        }
+        return best;
+    }
+
+    /** The world point of latch `slot` on this female. */
+    public Vec3 latchPos(int slot) {
+        return modelPoint(LATCHES[Mth.clamp(slot, 0, LATCHES.length - 1)], 1f);
+    }
+
+    /** Where this male's jaw tip (`bite`) is, in the world. */
+    public Vec3 bitePos() {
+        return modelPoint(MALE_BITE, 1f);
+    }
+
+    /** This male latches onto `female` at `slot` (it rides her). Returns whether it did. */
+    public boolean latchOn(Anglerfish female, int slot) {
+        if (level().isClientSide || isFemale() || !female.isFemale() || !female.isAlive() || slot < 0 || slot >= LATCHES.length) {
+            return false;
+        }
+        for (Anglerfish m : female.latchedMales()) {
+            if (m.latch() == slot) {
+                return false;
+            }
+        }
+        entityData.set(LATCH, (byte) slot);
+        if (!startRiding(female, true)) {
+            entityData.set(LATCH, (byte) -1);
+            return false;
+        }
+        female.positionRider(this);   // on her at once, not only from her next tick
+        getNavigation().stop();
+        level().broadcastEntityEvent(this, EV_BITE);
+        playSound(OceanSounds.ANGLERFISH_BITE, 0.5f, 1.6f + random.nextFloat() * 0.2f);
+        return true;
+    }
+
+    /**
+     * How a latched male hangs on: facing into her skin (toward her body's axis) and a little forward, so its body
+     * trails back in her wake, with its `bite` on the latch. Returns {yaw, pitch} in degrees.
+     */
+    private float[] latchFacing(Anglerfish male) {
+        Vec3 l = LATCHES[Mth.clamp(male.latch(), 0, LATCHES.length - 1)];
+        // on a flank: level, nose into her side and a little forward (the `latched` clip lets its tail droop); under her
+        // belly: nose up into it, the body hanging below
+        Vec3 dir = Math.abs(l.x) > 1.0 ? new Vec3(-Math.signum(l.x), -0.3, 0.85).normalize() : new Vec3(0, 1, 0.3).normalize();
+        Vec3 w = offset(l.add(dir), 1f, PIVOT_Y, getXRot(), yBodyRot).subtract(offset(l, 1f, PIVOT_Y, getXRot(), yBodyRot));
+        float yaw = (float) (Mth.atan2(w.z, w.x) * Mth.RAD_TO_DEG) - 90f;
+        float pitch = (float) -(Mth.atan2(w.y, Math.sqrt(w.x * w.x + w.z * w.z)) * Mth.RAD_TO_DEG);
+        return new float[]{yaw, Mth.clamp(pitch, -89f, 89f)};
+    }
+
+    /** Latched males hang on by their jaws at their latch; a held player is placed by the attachment point. */
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+        if (!(passenger instanceof Anglerfish m) || m.isFemale() || m.latch() < 0 || !isFemale()) {
+            super.positionRider(passenger, move);
+            return;
+        }
+        float[] face = latchFacing(m);
+        m.setYRot(face[0]);
+        m.yBodyRot = face[0];
+        m.yHeadRot = face[0];
+        m.setXRot(face[1]);
+        Vec3 at = latchPos(m.latch()).subtract(offset(MALE_BITE, MALE_SCALE, MALE_PIVOT_Y, face[1], face[0]));
+        move.accept(m, at.x, at.y, at.z);
+    }
+
     /** A held player rides with their eyes at {@link #HOLD}. */
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dims, float scale) {
@@ -382,6 +552,9 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
 
     @Override
     public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        if (passenger instanceof Anglerfish) {
+            return passenger.position();   // a latched male just lets go
+        }
         Vec3 m = mouthPos();
         Vec3 f = Vec3.directionFromRotation(0, yBodyRot);
         return m.add(f.scale(isFemale() ? 1.6 : 0.3)).add(0, -0.4, 0);
@@ -402,19 +575,21 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         goalSelector.addGoal(2, new PanicGoal(this, 1.3) {
             @Override
             public boolean canUse() {
-                return !isFemale() && super.canUse();
+                return !isFemale() && !isPassenger() && super.canUse();
             }
         });
         goalSelector.addGoal(3, new AvoidEntityGoal<>(this, Player.class, 6f, 1.4, 1.6, EntitySelector.NO_SPECTATORS::test) {
             @Override
             public boolean canUse() {
-                return !isFemale() && super.canUse();
+                return !isFemale() && !isPassenger() && super.canUse();
             }
         });
-        goalSelector.addGoal(5, new RandomSwimmingGoal(this, 1.0, 40) {
+        goalSelector.addGoal(4, new SeekFemaleGoal());
+        goalSelector.addGoal(5, new SchoolGoal());
+        goalSelector.addGoal(6, new RandomSwimmingGoal(this, 1.0, 40) {
             @Override
             public boolean canUse() {
-                return !isHolding() && (!isFemale() || random.nextInt(3) == 0) && super.canUse();
+                return !isHolding() && !isPassenger() && (!isFemale() || random.nextInt(3) == 0) && super.canUse();
             }
         });
     }
@@ -466,12 +641,19 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
         if (level().isClientSide) {
             swimBlendO = swimBlend;
             double v = getDeltaMovement().length() + new Vec3(getX() - xo, getY() - yo, getZ() - zo).length();
-            float want = isInWater() && v > (isFemale() ? 0.02 : 0.008) ? 1f : 0f;
+            float want = isInWater() && !isPassenger() && v > (isFemale() ? 0.02 : 0.008) ? 1f : 0f;
             swimBlend += (want - swimBlend) * 0.08f;
             return;
         }
         if (huntCooldown > 0) {
             huntCooldown--;
+        }
+        if (seekCooldown > 0) {
+            seekCooldown--;
+        }
+        if (!isFemale() && latch() >= 0 && !(getVehicle() instanceof Anglerfish)) {
+            entityData.set(LATCH, (byte) -1);   // she died or it was pulled off: free again, and in no hurry
+            seekCooldown = 600;
         }
         tickHold();
         if ((tickCount + getId()) % 2 == 0) {
@@ -602,6 +784,9 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
             if (isHolding()) {
                 release(false);
             }
+            for (Anglerfish m : latchedMales()) {
+                m.stopRiding();
+            }
         }
         super.die(source);
     }
@@ -645,7 +830,7 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
     }
 
     private void updateLight(ServerLevel level) {
-        boolean wanted = isAlive() && isInWater() && level.getNearestPlayer(getX(), getY(), getZ(), LIGHT_PLAYER_RANGE,
+        boolean wanted = isFemale() && isAlive() && isInWater() && level.getNearestPlayer(getX(), getY(), getZ(), LIGHT_PLAYER_RANGE,
                 EntitySelector.NO_SPECTATORS) != null;
         if (!wanted) {
             clearLight(level);
@@ -669,7 +854,7 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
             return;
         }
         clearLight(level);
-        level.setBlock(target, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, isFemale() ? FEMALE_LIGHT : MALE_LIGHT)
+        level.setBlock(target, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, FEMALE_LIGHT)
                 .setValue(LightBlock.WATERLOGGED, true), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         lightPos = target;
     }
@@ -693,6 +878,171 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
             Winterworks.LOG.warn("anglerfish light at {} not cleared: {}", lightPos, e.toString());
         }
         lightPos = null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the males
+
+    /** GameTests: males seek at once (no random wait). */
+    public static boolean eagerMales;
+
+    /**
+     * A free male looks round now and then for a female with a free latch within {@link #SEEK_RANGE}, swims to the
+     * latch (the path, then straight at it), and latches on when its jaw is there.
+     */
+    final class SeekFemaleGoal extends Goal {
+        @Nullable
+        private Anglerfish female;
+        private int slot = -1, time;
+
+        SeekFemaleGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (isFemale() || isPassenger() || !isInWater() || seekCooldown > 0 || (!eagerMales && random.nextInt(20) != 0)) {
+                return false;
+            }
+            female = null;
+            double best = Double.MAX_VALUE;
+            for (Anglerfish f : level().getEntitiesOfClass(Anglerfish.class, getBoundingBox().inflate(SEEK_RANGE, SEEK_RANGE * 0.5, SEEK_RANGE),
+                    f -> f.isFemale() && f.isAlive() && f.isInWater())) {
+                double d = f.distanceToSqr(Anglerfish.this);
+                if (d < best && f.freeLatch(position()) >= 0) {
+                    best = d;
+                    female = f;
+                }
+            }
+            if (female == null) {
+                seekCooldown = 40 + random.nextInt(60);   // nothing near: look again in a few seconds
+                return false;
+            }
+            slot = female.freeLatch(position());
+            return slot >= 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return female != null && female.isAlive() && !isPassenger() && time < 600 && distanceToSqr(female) < SEEK_RANGE * SEEK_RANGE * 2;
+        }
+
+        @Override
+        public void start() {
+            time = 0;
+        }
+
+        @Override
+        public void stop() {
+            female = null;
+            slot = -1;
+            getNavigation().stop();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (female == null) {
+                return;
+            }
+            time++;
+            if (time % 20 == 0) {   // someone else took that latch: take the next free one
+                int s = female.freeLatch(position());
+                if (s < 0) {
+                    female = null;
+                    seekCooldown = 100;
+                    return;
+                }
+                slot = s;
+            }
+            Vec3 target = female.latchPos(slot);
+            Vec3 jaw = bitePos();
+            getLookControl().setLookAt(target.x, target.y, target.z, 10f, 10f);
+            if (jaw.distanceTo(target) < LATCH_REACH || position().distanceTo(target) < LATCH_REACH * 0.8) {
+                latchOn(female, slot);
+                female = null;
+                return;
+            }
+            Vec3 aim = target.add(position().subtract(jaw));   // where its body must be for the jaw to touch the latch
+            Vec3 to = aim.subtract(position());
+            if (to.length() < 3.0) {   // the last blocks straight at it (the path ends short of a point inside her)
+                getNavigation().stop();
+                Vec3 v = to.normalize().scale(Math.min(0.14, to.length() * 0.5));
+                setDeltaMovement(getDeltaMovement().scale(0.5).add(v));
+                float yaw = (float) (Mth.atan2(to.z, to.x) * Mth.RAD_TO_DEG) - 90f;
+                setYRot(Mth.approachDegrees(getYRot(), yaw, 20f));
+                yBodyRot = getYRot();
+                yHeadRot = getYRot();
+            } else if (time % 10 == 1 || getNavigation().isDone()) {
+                getNavigation().moveTo(aim.x, aim.y, aim.z, 1.3);
+            }
+        }
+    }
+
+    /**
+     * Males swim in small groups: a free male keeps near the nearest free male of lower id within {@link #SCHOOL_RANGE}
+     * (so every group follows its lowest id, which just roams), a few blocks behind.
+     */
+    final class SchoolGoal extends Goal {
+        @Nullable
+        private Anglerfish leader;
+        private int time;
+
+        SchoolGoal() {
+            setFlags(java.util.EnumSet.of(Flag.MOVE));
+        }
+
+        @Nullable
+        private Anglerfish findLeader() {
+            Anglerfish best = null;
+            double bestD = Double.MAX_VALUE;
+            for (Anglerfish m : level().getEntitiesOfClass(Anglerfish.class, getBoundingBox().inflate(SCHOOL_RANGE, SCHOOL_RANGE * 0.5, SCHOOL_RANGE),
+                    m -> m != Anglerfish.this && !m.isFemale() && !m.isPassenger() && m.isAlive() && m.getId() < getId())) {
+                double d = m.distanceToSqr(Anglerfish.this);
+                if (d < bestD) {
+                    bestD = d;
+                    best = m;
+                }
+            }
+            return best;
+        }
+
+        @Override
+        public boolean canUse() {
+            if (isFemale() || isPassenger() || !isInWater() || (tickCount + getId()) % 20 != 0) {
+                return false;
+            }
+            leader = findLeader();
+            return leader != null && distanceToSqr(leader) > 3.0 * 3.0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return leader != null && leader.isAlive() && !leader.isPassenger() && !isPassenger() && time < 200
+                    && distanceToSqr(leader) > 2.0 * 2.0 && distanceToSqr(leader) < SCHOOL_RANGE * SCHOOL_RANGE * 2;
+        }
+
+        @Override
+        public void start() {
+            time = 0;
+        }
+
+        @Override
+        public void stop() {
+            leader = null;
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            time++;
+            if (leader != null && time % 10 == 1) {
+                getNavigation().moveTo(leader, 1.15);
+            }
+        }
     }
 
     // ------------------------------------------------------------------------------------------------ the hunt

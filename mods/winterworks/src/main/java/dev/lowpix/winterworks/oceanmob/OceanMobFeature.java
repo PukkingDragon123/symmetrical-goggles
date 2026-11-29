@@ -54,8 +54,8 @@ public final class OceanMobFeature {
                 Lionfish::checkSpawnRules);
         var deep = BiomeSelectors.includeByKey(Biomes.DEEP_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.DEEP_FROZEN_OCEAN);
         var shallow = BiomeSelectors.includeByKey(Biomes.OCEAN, Biomes.COLD_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.WARM_OCEAN, Biomes.FROZEN_OCEAN);
-        BiomeModifications.addSpawn(deep, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 6, 1, 2);
-        BiomeModifications.addSpawn(shallow, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 1, 1, 1);
+        BiomeModifications.addSpawn(deep, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 10, 2, 4);   // groups of males
+        BiomeModifications.addSpawn(shallow, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 2, 2, 3);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.WARM_OCEAN), MobCategory.WATER_AMBIENT, OceanEntities.LIONFISH, 10, 1, 3);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN), MobCategory.WATER_AMBIENT,
                 OceanEntities.LIONFISH, 3, 1, 2);

@@ -77,6 +77,13 @@ def lang(ctx):
         "commands.winterworks.trust.unknown": "There is no player called %s",
         "commands.winterworks.trust.list": "You trust: %s",
         "commands.winterworks.trust.none": "You don't trust anyone yet. Use /winterworks trust <player>",
+        # round 2: ambergris and the Potion of Calm Seas (ocean.CalmSeas)
+        "item.winterworks.ambergris": "Ambergris",
+        "effect.winterworks.calm_seas": "Calm Seas",
+        "item.minecraft.potion.effect.calm_seas": "Potion of Calm Seas",
+        "item.minecraft.splash_potion.effect.calm_seas": "Splash Potion of Calm Seas",
+        "item.minecraft.lingering_potion.effect.calm_seas": "Lingering Potion of Calm Seas",
+        "item.minecraft.tipped_arrow.effect.calm_seas": "Arrow of Calm Seas",
     })
 
 

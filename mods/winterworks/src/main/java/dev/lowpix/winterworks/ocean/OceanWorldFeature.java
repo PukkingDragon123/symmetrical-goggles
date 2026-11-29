@@ -47,6 +47,7 @@ public final class OceanWorldFeature {
         OceanParticles.init();
         OceanFeatures.init();
         OceanStructures.init();
+        MonumentCourtyard.init();
         BiomeModifications.addFeature(BiomeSelectors.tag(BiomeTags.IS_OCEAN), GenerationStep.Decoration.RAW_GENERATION, placed("ocean_depths"));
         var reefs = BiomeSelectors.includeByKey(Biomes.WARM_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN);
         for (String f : new String[]{"reef_seagrass", "reef_kelp", "reef_sea_pickle", "reef_sponges"}) {

@@ -10,7 +10,9 @@ import dev.lowpix.winterworks.oceangear.EyeOfTheOceanBlockEntity;
 import dev.lowpix.winterworks.oceangear.LionfishDart;
 import dev.lowpix.winterworks.oceangear.LionfishDartItem;
 import dev.lowpix.winterworks.oceangear.TrustData;
+import dev.lowpix.winterworks.ocean.CalmSeas;
 import dev.lowpix.winterworks.oceangear.TurtleShell;
+import dev.lowpix.winterworks.registry.OceanEffects;
 import dev.lowpix.winterworks.registry.OceanBlocks;
 import dev.lowpix.winterworks.registry.OceanItems;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -500,5 +502,96 @@ public class OceanGearTests implements FabricGameTest {
         h.assertTrue(dispatcher.execute("winterworks untrust " + name, src) == 0, "untrusting twice does nothing");
         leave(a, b);
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------- Calm Seas
+
+    /** The last Calm Seas event the tests saw (target, source, splash). */
+    private static volatile Object[] lastCalm;
+    private static boolean calmListening;
+
+    private static void listenCalm() {
+        if (!calmListening) {
+            calmListening = true;
+            CalmSeas.CALMED.register((target, source, splash) -> lastCalm = new Object[]{target, source, splash});
+        }
+    }
+
+    private static boolean isCalmSeas(ItemStack stack, Item form, net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion) {
+        var c = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        return stack.is(form) && c != null && c.is(potion);
+    }
+
+    /** Awkward potion + ambergris brews Calm Seas; redstone, glowstone, gunpowder, dragon's breath and arrows make every form. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20, batch = "oceangear_calm")
+    public void calmSeasBrewsInEveryForm(GameTestHelper h) {
+        var brewing = h.getLevel().potionBrewing();
+        ItemStack awkward = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.AWKWARD);
+        ItemStack amber = new ItemStack(OceanItems.AMBERGRIS);
+        h.assertTrue(brewing.isIngredient(amber) && brewing.hasMix(awkward, amber), "ambergris brews into an awkward potion");
+        ItemStack calm = brewing.mix(amber, awkward);
+        h.assertTrue(isCalmSeas(calm, Items.POTION, OceanEffects.CALM_SEAS_POTION), "a Potion of Calm Seas");
+        ItemStack lng = brewing.mix(new ItemStack(Items.REDSTONE), calm);
+        h.assertTrue(isCalmSeas(lng, Items.POTION, OceanEffects.LONG_CALM_SEAS_POTION), "redstone: longer");
+        ItemStack strong = brewing.mix(new ItemStack(Items.GLOWSTONE_DUST), calm);
+        h.assertTrue(isCalmSeas(strong, Items.POTION, OceanEffects.STRONG_CALM_SEAS_POTION), "glowstone: stronger");
+        for (var potion : OceanEffects.CALM_SEAS_POTIONS) {
+            ItemStack drink = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, potion);
+            ItemStack splash = brewing.mix(new ItemStack(Items.GUNPOWDER), drink);
+            h.assertTrue(isCalmSeas(splash, Items.SPLASH_POTION, potion), "gunpowder: splash " + potion.getRegisteredName());
+            ItemStack lingering = brewing.mix(new ItemStack(Items.DRAGON_BREATH), splash);
+            h.assertTrue(isCalmSeas(lingering, Items.LINGERING_POTION, potion), "dragon's breath: lingering " + potion.getRegisteredName());
+            java.util.List<ItemStack> grid = new ArrayList<>();
+            for (int i = 0; i < 9; i++) {
+                grid.add(i == 4 ? lingering.copy() : new ItemStack(Items.ARROW));
+            }
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+            var arrows = new net.minecraft.world.item.crafting.TippedArrowRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC);
+            h.assertTrue(arrows.matches(input, h.getLevel()), "a lingering potion round arrows: tipped arrows");
+            ItemStack tipped = arrows.assemble(input, h.getLevel().registryAccess());
+            h.assertTrue(isCalmSeas(tipped, Items.TIPPED_ARROW, potion) && tipped.getCount() == 8, "8 Arrows of Calm Seas");
+        }
+        var strongEffect = strong.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS).getAllEffects().iterator().next();
+        h.assertTrue(strongEffect.getAmplifier() == 1 && strongEffect.is(OceanEffects.CALM_SEAS), "Calm Seas II");
+        h.assertTrue(OceanEffects.CALM_SEAS.value().getColor() == CalmSeas.COLOR, "sea-foam teal");
+        h.succeed();
+    }
+
+    /** Drinking it makes you calm (CalmSeas.isCalm, the whale's check); the event says it was no splash. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40, batch = "oceangear_calm")
+    public void calmSeasDrunk(GameTestHelper h) {
+        listenCalm();
+        ServerPlayer p = player(h, new Vec3(2, 2, 2), 0f);
+        h.assertFalse(CalmSeas.isCalm(p), "not calm yet");
+        lastCalm = null;
+        ItemStack drink = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, OceanEffects.CALM_SEAS_POTION);
+        drink.getItem().finishUsingItem(drink, h.getLevel(), p);
+        h.assertTrue(CalmSeas.isCalm(p), "drunk: calm");
+        h.assertTrue(p.getEffect(OceanEffects.CALM_SEAS).getDuration() >= CalmSeas.DURATION - 1, "for 3 minutes");
+        Object[] ev = lastCalm;
+        h.assertTrue(ev != null && ev[0] == p && Boolean.FALSE.equals(ev[2]), "the calm event fires, no splash");
+        leave(p);
+        h.succeed();
+    }
+
+    /** A splash of it hitting a mob calms it, and tells the mob (CalmSeas.Calmable) and the event that it was a splash. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100, batch = "oceangear_calm")
+    public void calmSeasSplashCalmsWhatItHits(GameTestHelper h) {
+        listenCalm();
+        ServerLevel level = h.getLevel();
+        Zombie z = h.spawn(EntityType.ZOMBIE, new Vec3(4.5, 2, 4.5));
+        z.setNoAi(true);
+        lastCalm = null;
+        Vec3 above = h.absoluteVec(new Vec3(4.5, 5.5, 4.5));
+        var thrown = new net.minecraft.world.entity.projectile.ThrownPotion(level, above.x, above.y, above.z);
+        thrown.setItem(net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.SPLASH_POTION, OceanEffects.CALM_SEAS_POTION));
+        thrown.setDeltaMovement(0, -0.6, 0);
+        level.addFreshEntity(thrown);
+        h.succeedWhen(() -> {
+            h.assertTrue(CalmSeas.isCalm(z), "the splash calms the zombie");
+            Object[] ev = lastCalm;
+            h.assertTrue(ev != null && ev[0] == z && Boolean.TRUE.equals(ev[2]), "the event says: a splash hit");
+            z.discard();
+        });
     }
 }

@@ -62,6 +62,8 @@ public final class OceanGearFeature {
     private OceanGearFeature() {}
 
     public static void init() {
+        dev.lowpix.winterworks.registry.OceanEffects.init();
+        dev.lowpix.winterworks.ocean.CalmSeas.init();
         DispenserBlock.registerProjectileBehavior(OceanItems.LIONFISH_DART);
         loot();
         eyes();
