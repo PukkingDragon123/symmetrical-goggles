@@ -217,6 +217,15 @@ public class EndGearTests implements FabricGameTest {
         return MonolithWandItem.charge(p, 0f);
     }
 
+    /** Clears the test's barrier walls and ceiling (an empty test is walled in) in the box between `a` and `b`. */
+    private static void clearBarriers(GameTestHelper h, BlockPos a, BlockPos b) {
+        for (BlockPos q : BlockPos.betweenClosed(h.absolutePos(a), h.absolutePos(b))) {
+            if (h.getLevel().getBlockState(q).is(Blocks.BARRIER)) {
+                h.getLevel().setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+    }
+
     private static List<FallingMeteorite> wandMeteors(GameTestHelper h, Vec3 near, double r) {
         return h.getLevel().getEntitiesOfClass(FallingMeteorite.class, new AABB(near, near).inflate(r), m -> m.wand() && !m.isRemoved());
     }
@@ -246,7 +255,8 @@ public class EndGearTests implements FabricGameTest {
         h.assertTrue(almost < 1f, "not yet full at 59 ticks, " + almost);
         p.releaseUsingItem();
         h.assertTrue(wandMeteors(h, at, 120).isEmpty(), "59 ticks is still too early");
-        // full, but aimed at the empty sky: nothing in reach, it fizzles
+        // full, but aimed at the empty sky: nothing in reach, it fizzles (the test's barrier ceiling opened over the player)
+        clearBarriers(h, new BlockPos(1, 2, 3), new BlockPos(1, 60, 3));
         p.setXRot(-90f);
         float full = charge(h, p, MonolithWandItem.CHARGE_TICKS + 5);
         h.assertTrue(full >= 1f, "fully charged, " + full);
@@ -267,6 +277,7 @@ public class EndGearTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "endgear_wand_meteor")
     public void wandSummonsMeteoriteOnTarget(GameTestHelper h) {
         ServerLevel level = h.getLevel();
+        clearBarriers(h, new BlockPos(-3, -3, -3), new BlockPos(19, 14, 19));   // open sky for the meteor
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 for (int y = -2; y <= 0; y++) {
@@ -331,6 +342,7 @@ public class EndGearTests implements FabricGameTest {
         try {
             p.getCooldowns().removeCooldown(EndItems.MONOLITH_WAND);
             p.setYRot(0f);   // turned to face +Z, well away from the first crater
+            p.setYHeadRot(0f);
             var aim2 = MonolithWandItem.aim(p);
             Vec3 t2 = MonolithWandItem.landing(level, aim2);
             BlockPos h2 = BlockPos.containing(t2.x, t2.y - 0.5, t2.z);
