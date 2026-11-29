@@ -2,6 +2,7 @@ package dev.lowpix.winterworks.client.endgear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.lowpix.winterworks.client.weapons.WeaponIcons;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -30,6 +31,10 @@ public class MonolithWandRenderer implements BuiltinItemRendererRegistry.Dynamic
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (mode == ItemDisplayContext.GUI) {   // the 16 x 16 icon in slots (docs/ROUND_2.md section 2)
+            WeaponIcons.draw(WeaponIcons.MONOLITH_WAND, stack, mode, pose, buffers, light, overlay);
+            return;
+        }
         GearModel m = model();
         Minecraft mc = Minecraft.getInstance();
         float now = (mc.level == null ? 0 : mc.level.getGameTime()) + mc.getTimer().getGameTimeDeltaPartialTick(false);
@@ -46,13 +51,6 @@ public class MonolithWandRenderer implements BuiltinItemRendererRegistry.Dynamic
             });
         }
         pose.pushPose();
-        if (mode == ItemDisplayContext.GUI) {   // the inventory icon is the 3D wand itself, along the diagonal, turned for depth
-            pose.translate(0.5f, 0.5f, 0.5f);
-            pose.mulPose(Axis.YP.rotationDegrees(-30f));
-            pose.mulPose(Axis.XP.rotationDegrees(14f));
-            pose.scale(0.92f, 0.92f, 0.92f);
-            pose.translate(-0.5f, -0.5f, -0.5f);
-        }
         pose.translate(3f / 16f, 3f / 16f, 8f / 16f);
         pose.mulPose(Axis.ZP.rotationDegrees(-45f));
         pose.scale(SCALE, -SCALE, -SCALE);

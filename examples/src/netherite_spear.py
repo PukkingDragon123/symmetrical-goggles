@@ -1,5 +1,5 @@
 """Builds examples/netherite_spear.json (the Netherite Spear held in 3D, Winterworks 0.4, mods/winterworks/docs/
-FIXES_0_4.md "Piglins, hoglins and the Withered Commander") and its 32 x 32 icon item/netherite_spear_icon.png.
+FIXES_0_4.md "Piglins, hoglins and the Withered Commander") and its 16 x 16 icon item/netherite_spear_icon.png.
 
     python examples/src/netherite_spear.py                   # the spec and the icon (written into the mod)
     python examples/src/netherite_spear.py --preview DIR     # also the icon at 8x in DIR
@@ -32,7 +32,6 @@ vanilla trident (the hand grips where the trident's hand does), long, the 3D mod
 """
 import argparse
 import copy
-import math
 import os
 import sys
 
@@ -112,8 +111,8 @@ spec = {
 }
 
 
-# ======================================================================= the 32 x 32 icon
-OUTLINE = "#0b070b"
+# ======================================================================= the 16 x 16 icon
+OUTLINE = "netherite:0"
 
 
 def C(ref):
@@ -121,131 +120,54 @@ def C(ref):
     return RAMPS[ramp][int(i)]
 
 
-class Icon:
-    def __init__(self, n=32):
-        self.n = n
-        self.px = [[None] * n for _ in range(n)]
-
-    def set(self, x, y, c):
-        if 0 <= x < self.n and 0 <= y < self.n:
-            self.px[y][x] = C(c) if ":" in c else c
-
-    def get(self, x, y):
-        return self.px[y][x] if 0 <= x < self.n and 0 <= y < self.n else None
-
-    def outline(self, colour=OUTLINE):
-        add = [(x, y) for y in range(self.n) for x in range(self.n)
-               if self.px[y][x] is None and any(self.get(x + dx, y + dy) not in (None, colour)
-                                                for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-        for x, y in add:
-            self.px[y][x] = colour
-
-    def image(self):
-        im = Image.new("RGBA", (self.n, self.n), (0, 0, 0, 0))
-        for y in range(self.n):
-            for x in range(self.n):
-                c = self.px[y][x]
-                if c:
-                    im.putpixel((x, y), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
-        return im
+# Hand-placed on the vanilla tool diagonal, the butt spike at the bottom left, the blade at the top right: a leaf blade
+# with a honed lit edge, a gold midline and a dark lower half; gold lugs and collar; a little crimson swallow-tailed
+# pennant with a gold hem and mark hanging under the collar; the shaft (lit upper-left pixel, shaded right), a gold
+# band, the crimson-leather grip between gold rings, the gold ferrule and spike. Light from the top left; an outline in
+# the darkest netherite goes round it all ('.' empty: the outline is added).
+GRID = [
+    "...............E",
+    "..............ED",
+    "............EBDk",
+    "...........EGDk.",
+    "..........YNnY..",
+    "..........Yy....",
+    ".........NnYYY..",
+    "........Nn.CcK..",
+    ".......Yy..CHK..",
+    "......Ll...C.K..",
+    ".....Ll.........",
+    "....Yy..........",
+    "...Nn...........",
+    "..Nn............",
+    ".Yy.............",
+    "Y...............",
+]
+KEY = {
+    "E": "netherite:11", "B": "netherite:9", "D": "netherite:5", "k": "netherite:2", "G": "gold:7",   # the blade
+    "N": "netherite:7", "n": "netherite:3",                                          # the shaft and socket
+    "Y": "gold:7", "y": "gold:4", "H": "gold:8",                                     # gold: lugs, collar, bands, the mark
+    "C": "crimson:7", "c": "crimson:5", "K": "crimson:3",                            # the pennant
+    "L": "leather:6", "l": "leather:3",                                              # the grip
+}
 
 
 def icon():
-    """The spear on the diagonal like a vanilla tool: the butt at the bottom left, the blade at the top right. Pixels
-    are placed by their position along the spear (u, from the butt) and across it (v, < 0 the lit upper-left side)."""
-    c = Icon()
-    x0, y0 = 1.5, 30.5                      # the butt's point
-    a = (1 / math.sqrt(2), -1 / math.sqrt(2))
-    nrm = (1 / math.sqrt(2), 1 / math.sqrt(2))
-
-    def uv(x, y):
-        dx, dy = x + 0.5 - x0, y + 0.5 - y0
-        return dx * a[0] + dy * a[1], dx * nrm[0] + dy * nrm[1]
-
-    def paint(fn):
-        for y in range(32):
-            for x in range(32):
-                u, v = uv(x, y)
-                col = fn(u, v)
-                if col:
-                    c.set(x, y, col)
-
-    # the pennant first (the shaft crosses in front of it): a little swallow-tailed flag hanging straight down from
-    # under the socket, a gold hem along the top, a gold spearhead mark, the forked tail at the bottom
-    # Columns x = 18..21 hang from just under the shaft (row 33 - x); the outer columns are the two tails.
-    for i, (x, n, shade) in enumerate(((18, 6, "crimson:7"), (19, 4, "crimson:6"), (20, 4, "crimson:5"),
-                                       (21, 6, "crimson:3"))):
-        top = 33 - x
-        c.set(x, top, "gold:6")                              # the gold hem along the top
-        for k in range(1, n):
-            c.set(x, top + k, shade)
-        if i in (1, 2):
-            c.set(x, top + 2, "gold:7")                      # the gold spearhead mark
-    c.set(19, top + 1, "gold:5")
-
-    # the shaft: blackened netherite, lit on its upper-left edge
-    def shaft(u, v):
-        if 2.5 <= u <= 28.5 and -1.0 <= v <= 0.75:
-            return "netherite:7" if v < -0.25 else ("netherite:4" if v < 0.3 else "netherite:2")
-        return None
-    paint(shaft)
-
-    # the grip: crimson leather wound in diagonal turns, between gold rings
-    def grip(u, v):
-        if 11.5 <= u <= 17.0 and -1.4 <= v <= 1.1:
-            turn = int((u + v * 0.8) * 1.4) % 2 == 0
-            return ("leather:5" if v < -0.2 else "leather:3") if turn else ("leather:3" if v < -0.2 else "leather:1")
-        return None
-    paint(grip)
-
-    def bands(u, v):
-        for b0, b1 in ((10.4, 11.4), (17.1, 18.1), (22.0, 23.0)):
-            if b0 <= u <= b1 and -1.4 <= v <= 1.1:
-                return "gold:8" if v < -0.4 else ("gold:6" if v < 0.4 else "gold:3")
-        return None
-    paint(bands)
-
-    # the butt: a gold ferrule and spike
-    def butt(u, v):
-        if 1.0 <= u <= 3.2 and -1.2 <= v <= 1.0:
-            return "gold:7" if v < -0.2 else "gold:4"
-        if -0.2 <= u < 1.0 and abs(v) <= 0.6 * (u + 0.2):
-            return "gold:8" if v < 0 else "gold:5"
-        return None
-    paint(butt)
-
-    # the head: a gold collar, a netherite socket, two gold lugs swept up and out
-    def head(u, v):
-        if 28.0 <= u <= 29.2 and -1.6 <= v <= 1.4:
-            return "gold:8" if v < -0.5 else ("gold:6" if v < 0.5 else "gold:3")
-        if 29.2 < u <= 31.0 and -1.0 <= v <= 0.8:
-            return "netherite:8" if v < -0.2 else "netherite:4"
-        for s in (1, -1):                     # the lugs: short slanted wings off each side
-            if 29.4 <= u <= 31.4 and 1.0 <= s * v <= 1.0 + (u - 29.0) * 0.9 and s * v <= 2.6:
-                return "gold:7" if s < 0 else "gold:4"
-        return None
-    paint(head)
-
-    # the leaf blade: widest a third of the way up, a honed light edge, the shaded half, a gold midline
-    def blade(u, v):
-        t = (u - 30.8) / 10.2
-        if not 0.0 <= t <= 1.0:
-            return None
-        half = 2.7 * (0.45 + 0.55 * math.sin(t / 0.33 * math.pi / 2)) if t < 0.33 else 2.7 * ((1 - t) / 0.67) ** 0.85
-        if abs(v) > half:
-            return None
-        if abs(v) <= 0.45 and t < 0.84:
-            return "gold:7" if t < 0.5 else "gold:5"
-        if abs(v) > half - 0.85:
-            return "netherite:11" if v < 0 else "netherite:6"
-        return "netherite:8" if v < 0 else "netherite:3"
-    paint(blade)
-
-    # glints: one on the gold collar, one on the blade's edge, the honed tip
-    c.set(21, 9, "gold:9")
-    c.set(26, 5, "netherite:11")
-    c.outline()
-    return c
+    g = [list(row) for row in GRID]
+    assert len(g) == 16 and all(len(r) == 16 for r in g)
+    out = [r[:] for r in g]
+    for y in range(16):
+        for x in range(16):
+            if g[y][x] == "." and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and g[y + dy][x + dx] != "."
+                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                out[y][x] = "o"
+    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(out):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                c = C(OUTLINE if ch == "o" else KEY[ch])
+                im.putpixel((x, y), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
+    return im
 
 
 def main():
@@ -255,15 +177,15 @@ def main():
     ap.add_argument("--icon-dir", default=ITEM_DIR)
     a = ap.parse_args()
     dump(spec, a.out)
-    im = icon().image()
+    im = icon()
     os.makedirs(a.icon_dir, exist_ok=True)
     path = os.path.join(a.icon_dir, "netherite_spear_icon.png")
     im.save(path)
     print(path)
     if a.preview:
         os.makedirs(a.preview, exist_ok=True)
-        big = im.resize((256, 256), Image.NEAREST)
-        sheet = Image.new("RGBA", (288, 288), (58, 42, 46, 255))
+        big = im.resize((128, 128), Image.NEAREST)
+        sheet = Image.new("RGBA", (160, 160), (58, 42, 46, 255))
         sheet.alpha_composite(big, (16, 16))
         sheet.save(os.path.join(a.preview, "netherite_spear_icon_x8.png"))
         print(os.path.join(a.preview, "netherite_spear_icon_x8.png"))

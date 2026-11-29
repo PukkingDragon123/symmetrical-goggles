@@ -13,7 +13,6 @@ import dev.lowpix.winterworks.registry.WWItems;
 import dev.lowpix.winterworks.registry.WWParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
@@ -38,7 +37,6 @@ public final class WinterworksClient implements ClientModInitializer {
         LauncherItemRenderer launcher = new LauncherItemRenderer();
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.SNOWBALL_LAUNCHER, launcher);
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.SNOW_GLOBE, new SnowGlobeRenderer.Item());
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(LauncherItemRenderer.ICON_MODEL));
 
         LauncherEffects.init();
         ParticleFactoryRegistry.getInstance().register(WWParticles.GLOBE_SNOW, GlobeSnowParticle.Provider::new);
@@ -77,6 +75,8 @@ public final class WinterworksClient implements ClientModInitializer {
         // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester", the Amber Age plants and sniffers)
         dev.lowpix.winterworks.client.harvester.HarvesterClient.init();
         // ---- end 0.4 fixes: Harvester
+        // ---- round 2: the 3D weapons and their icons (docs/ROUND_2.md section 2)
+        dev.lowpix.winterworks.client.weapons.WeaponsClient.init();
         ShowcaseDirector.init();
     }
 }

@@ -152,18 +152,7 @@ def run(ctx):
     for egg in ("piglin_witch_spawn_egg", "golden_piglin_spawn_egg", "withered_commander_spawn_egg"):
         ctx.write(os.path.join(ctx.A, "models", "item", egg + ".json"), {"parent": "minecraft:item/template_spawn_egg"})
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "piglin_loved.json"), {"replace": False, "values": [f"{M}:cursed_elixir"]})
-    # ---- the Netherite Spear: drawn in 3D from its lowpix model everywhere (client.nether.NetheriteSpearRenderer), held
-    # like a trident; the display transforms are the art pass's (examples/src/netherite_spear.py)
-    def disp(rot, tr, sc):
-        return {"rotation": rot, "translation": tr, "scale": [sc, sc, sc]}
-    ctx.write(os.path.join(ctx.A, "models", "item", "netherite_spear.json"), {
-        "parent": "minecraft:builtin/entity", "gui_light": "front",
-        "textures": {"particle": f"{M}:item/netherite_spear_icon"},
-        "display": {
-            "thirdperson_righthand": disp([0, 60, 0], [0, 0, 1], 1), "thirdperson_lefthand": disp([0, 60, 0], [0, 0, 1], 1),
-            "firstperson_righthand": disp([0, -90, 35], [5, -1, 0], 1), "firstperson_lefthand": disp([0, 90, -35], [5, -1, 0], 1),
-            "gui": disp([20, 0, -45], [-1.5, -1.4, 0], 0.5), "ground": disp([90, 0, 0], [0, 2, -1.5], 0.4),
-            "fixed": disp([-20, 180, -45], [1.5, -1.4, 0], 0.5), "head": disp([0, 180, 0], [0, 13, 7], 1)}})
+    # ---- the Netherite Spear (its item models: data_weapons.py)
     for t in ("sword", "sharp_weapon", "weapon", "durability", "fire_aspect"):
         ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "enchantable", t + ".json"),
                   {"replace": False, "values": [f"{M}:netherite_spear"]})
