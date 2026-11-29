@@ -840,7 +840,10 @@ item("mauler_fang", pal(BONE, FROST, N="#4a2e22"), """
 
 # Fang dagger, drawn from a render of its 3D model at the vanilla sword angle: the curved ivory fang blade with its
 # frost-blue cutting edge, a burst of ice crystals for a guard, a grip wound in white polar fur, a bone knuckle pommel.
-item("fang_dagger", pal(BONE, FROST, CRYSTAL, a=FUR["6"], A=FUR["4"], o=FUR["o"]), """
+# Its outline is never black (docs/ROUND_2.md, tests/test_winterworks_icons.py): a deep frost blue round the edge and
+# the crystals ("0"), a dark bone brown round the ivory back and the pommel ("k"), the fur's violet-grey round the grip.
+item("fang_dagger", pal(BONE, FROST, CRYSTAL, a=FUR["6"], A=FUR["4"], o=FUR["o"], k="#5c3f24",
+                        **{"0": CRYSTAL["2"]}), """
 ..............0.
 .............kw0
 ............kGc0

@@ -14,15 +14,17 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Monolith Wand, the lowpix model {@code monolith_wand} (bones rod, head, eye, embers; {@code idle} loop: the
- * four-eyed splinter turns so each eye takes a turn looking out), in 3D in the hands, on the ground and in item frames,
- * and its 16 x 16 icon in slots (client.weapons.WeaponIcons, docs/ROUND_2.md section 2). The rod's grip is the model's
- * origin and the head points up (-Y), so it is laid along the vanilla sprite diagonal like a sword (grip at item
- * (3, 3, 8) px, head up and to the right) and the item model's display transforms are vanilla item/handheld's: held
- * like a sword or staff in either hand.
+ * The Monolith Wand, the lowpix model {@code monolith_wand} (examples/src/monolith_wand.py, density 4: a starry
+ * void-rod shaft with gold bands and an obsidian pommel, a cage of four obsidian prongs holding one of the Monolith's
+ * round eyes amid meteorite-core embers; bones rod, head, eye, embers; {@code idle} loop: the eye throbs and bobs, the
+ * embers circle it), in 3D in the hands, on the ground and in item frames, and its 16 x 16 icon in slots
+ * (client.weapons.WeaponIcons, docs/ROUND_2.md section 2). The rod's grip is the model's origin and the head points up
+ * (-Y), so it is laid along the vanilla sprite diagonal like a sword (grip at item (3, 3, 8) px, head up and to the
+ * right) and the item model's display transforms are vanilla item/handheld's: held like a sword or staff in either
+ * hand.
  *
- * <p>Firing (the start of the wand's cooldown): in first person the staff kicks up and back and settles, the talon cage
- * flares open and the splinter swells, blazing; the eye stays a little swollen while the wand cools down.
+ * <p>Firing (the start of the wand's cooldown): in first person the staff kicks up and back and settles, the prong
+ * cage flares open and the eye swells, blazing; the eye stays a little swollen while the wand cools down.
  */
 public class MonolithWandRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
     private static final float SCALE = 0.63f;

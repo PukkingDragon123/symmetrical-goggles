@@ -14,15 +14,18 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Obsidian Shield, the lowpix model {@code obsidian_shield} (bones shield, handle, eye, crest; the {@code idle} clip
- * lets the eye glance about and blink), in 3D in the hands, on the ground and in item frames, and its 16 x 16 icon in
- * slots (client.weapons.WeaponIcons, docs/ROUND_2.md section 2). The model is authored on the vanilla ShieldModel's
- * layout (plate front at z -2 px, handle from z -1 to 5), so it is drawn exactly where vanilla's BEWLR draws the shield,
- * and the item model's display transforms, vanilla shield.json's and shield_blocking.json's (the "blocking" override),
- * hold it like a shield: at the side, raised when blocking, in either hand.
+ * The Obsidian Shield, the lowpix model {@code obsidian_shield} (examples/src/obsidian_shield.py, density 4: fitted
+ * obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with the Obolisk's eye; bones
+ * shield, handle, eye, and the iron crest on top; the {@code idle} clip lets the iris glance about and the lid blink),
+ * in 3D in the hands, on the ground and in item frames, and its 16 x 16 icon in slots (client.weapons.WeaponIcons,
+ * docs/ROUND_2.md section 2). The model is the size of vanilla's shield and authored on the vanilla ShieldModel's
+ * layout (plate front at z -2 px, handle from z -1 to 5), so it is drawn exactly where vanilla's BEWLR draws the
+ * shield, and the item model's display transforms, vanilla shield.json's and shield_blocking.json's (the "blocking"
+ * override), hold it like a shield: at the side, raised when blocking (covering as much of the view as vanilla's),
+ * in either hand.
  *
  * <p>When its cooldown starts (the sneak-use shockwave, or an axe knocking the guard down) the shield in first person
- * slams forward and springs back, the eye wide and blazing, and the crest of shards shudders.
+ * slams forward and springs back, the eye wide and blazing, and the crest shudders.
  */
 public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
     /** Ticks of the slam. */

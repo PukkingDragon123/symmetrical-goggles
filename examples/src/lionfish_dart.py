@@ -253,7 +253,8 @@ def C(ref):
 
 # Hand-placed, the point at the top right, the fins at the bottom left (the vanilla arrow's diagonal, one row up so the
 # lower fin has room). The shaft is two pixels: its upper-left pixel (x + y = 14) lit, the one to its right shaded.
-# Light from the top left. An outline in the dart's own darkest maroon goes round it all.
+# Light from the top left. weapon_icons adds the outline: a darker shade of whatever it borders (deep coral, bone,
+# kelp), never black.
 GRID = [   # '.' empty (the outline is added round everything)
     "...............P",
     "..............Pq",
@@ -273,7 +274,6 @@ GRID = [   # '.' empty (the outline is added round everything)
     "N...............",
 ]
 ICON_KEY = {
-    "o": "coral:0",                                                                   # outline: the darkest maroon
     "P": "bone:5", "q": "bone:3", "h": "bone:4", "B": "bone:2",                       # the point, head and barbs
     "V": "venom:5", "W": "venom:6", "v": "venom:3", "g": "venom:2", "d": "venom:4",   # the venom sac and its drop
     "C": "cream:4", "c": "cream:2",                                                   # cream bands
@@ -285,7 +285,7 @@ ICON_KEY = {
 
 
 def icon_image():
-    return weapon_icons.icon(GRID, {ch: C(ref) for ch, ref in ICON_KEY.items()}, C(ICON_KEY["o"]))
+    return weapon_icons.icon(GRID, {ch: C(ref) for ch, ref in ICON_KEY.items()})
 
 
 def main():
