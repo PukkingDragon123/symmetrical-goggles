@@ -113,7 +113,7 @@ public final class ModIconShots {
             final List<String[]> chunk = pairs.subList(from, Math.min(pairs.size(), from + 28));
             final int n = page;
             at(t += 5, () -> Minecraft.getInstance().setScreen(null));
-            at(t += 5, () -> server((level, player) -> {
+            at(t += 10, () -> server((level, player) -> {
                 level.setBlock(CHEST, Blocks.CHEST.defaultBlockState(), 3);
                 player.getInventory().clearContent();
                 if (level.getBlockEntity(CHEST) instanceof ChestBlockEntity chest) {
@@ -138,7 +138,7 @@ public final class ModIconShots {
                 mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
                         new BlockHitResult(Vec3.atCenterOf(CHEST), Direction.UP, CHEST, false));
             });
-            at(t += 20, () -> shot("pairs_" + n));
+            at(t += 40, () -> shot("pairs_" + n));   // time for the chest and inventory to sync, even under load
         }
         // the Amberwood door, trapdoor and blooms where they stand
         at(t += 5, () -> Minecraft.getInstance().setScreen(null));

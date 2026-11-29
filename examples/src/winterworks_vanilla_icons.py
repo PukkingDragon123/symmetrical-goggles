@@ -950,6 +950,13 @@ ICONS = {
 }
 HANDHELD = {"heavy_shears", "void_rod"}          # held like a tool (vanilla's shears are generated; ours are heavy)
 # block items whose flat icon gave way to the block's own 3D model (vanilla's block display: gui 30/225/0, 0.625)
+BLOCK_DISPLAY = {
+    "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
+    "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.25, 0.25, 0.25]},
+    "fixed": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [0.5, 0.5, 0.5]},
+    "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},
+    "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]},
+    "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}}
 THREE_D = {"harvester_egg": f"{M}:block/harvester_egg_not_cracked", "tube_worms": f"{M}:block/tube_worms",
            "nautilus_horn": f"{M}:block/nautilus_horn"}
 
@@ -1002,8 +1009,8 @@ def item_model(name):
     if name in EGGS:      # vanilla's 3D egg, its texture swapped for the cracked one
         tex = f"{M}:block/{name}"
         return {"parent": "minecraft:block/dragon_egg", "textures": {"all": tex, "particle": tex}}
-    if name in THREE_D:
-        return {"parent": THREE_D[name]}
+    if name in THREE_D:     # with vanilla's block display, as some of these block models have no block/block parent
+        return {"parent": THREE_D[name], "display": BLOCK_DISPLAY}
     if name in REDRAWN:
         parent = "minecraft:item/handheld" if name in HANDHELD else "minecraft:item/generated"
         return {"parent": parent, "textures": {"layer0": f"{M}:item/{name}"}}
