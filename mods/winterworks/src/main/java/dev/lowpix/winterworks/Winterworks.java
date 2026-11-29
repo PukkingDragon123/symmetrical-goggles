@@ -74,6 +74,13 @@ public final class Winterworks implements ModInitializer {
         dev.lowpix.winterworks.oceanmob.OceanMobFeature.init();
         dev.lowpix.winterworks.oceangear.OceanGearFeature.init();
         dev.lowpix.winterworks.whale.WhaleFeature.init();
+        // ---- Tides & Treasures: pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13)
+        dev.lowpix.winterworks.registry.OceanFarmSounds.init();
+        dev.lowpix.winterworks.registry.OceanFarmParticles.init();
+        dev.lowpix.winterworks.registry.OceanFarmBlocks.init();
+        dev.lowpix.winterworks.registry.OceanFarmEntities.init();
+        dev.lowpix.winterworks.registry.OceanFarmItems.init();
+        dev.lowpix.winterworks.oceanfarm.OceanFarmFeature.init();
         // ---- 0.4 fixes: Soul Bull (docs/FIXES_0_4.md)
         dev.lowpix.winterworks.soulbull.SoulBullFeature.init();
         PayloadTypeRegistry.playS2C().register(CouplingPayload.TYPE, CouplingPayload.CODEC);

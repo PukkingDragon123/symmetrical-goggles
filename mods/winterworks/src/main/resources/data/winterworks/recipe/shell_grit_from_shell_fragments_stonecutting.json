@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "winterworks:shell_fragments"
+  },
+  "result": {
+    "id": "winterworks:shell_grit",
+    "count": 2
+  }
+}

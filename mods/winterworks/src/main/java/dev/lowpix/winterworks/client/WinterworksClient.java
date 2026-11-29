@@ -66,6 +66,7 @@ public final class WinterworksClient implements ClientModInitializer {
         dev.lowpix.winterworks.client.end.MeteorClient.init();   // ---- section 16: falling meteorites
         dev.lowpix.winterworks.client.ocean.OceanWorldClient.init();
         dev.lowpix.winterworks.client.oceanmob.OceanMobClient.init();
+        dev.lowpix.winterworks.client.oceanfarm.OceanFarmClient.init();
         dev.lowpix.winterworks.client.oceangear.OceanGearClient.init();
         dev.lowpix.winterworks.client.whale.WhaleClient.init();
         // ---- 0.4 fixes: rails (docs/FIXES_0_4.md)

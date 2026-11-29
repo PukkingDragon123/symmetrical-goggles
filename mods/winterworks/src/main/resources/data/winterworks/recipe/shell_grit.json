@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "winterworks:shell_fragments"
+    }
+  ],
+  "result": {
+    "id": "winterworks:shell_grit",
+    "count": 1
+  }
+}

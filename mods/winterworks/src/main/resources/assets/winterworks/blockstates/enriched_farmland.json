@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "moisture=0": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=1": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=2": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=3": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=4": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=5": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=6": {
+      "model": "winterworks:block/enriched_farmland"
+    },
+    "moisture=7": {
+      "model": "winterworks:block/enriched_farmland_moist"
+    }
+  }
+}

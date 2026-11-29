@@ -7,6 +7,8 @@
     "winterworks:meteorite_brick_stairs",
     "winterworks:ashstone_stairs",
     "winterworks:polished_ashstone_stairs",
-    "winterworks:ashstone_brick_stairs"
+    "winterworks:ashstone_brick_stairs",
+    "winterworks:polished_nacre_stairs",
+    "winterworks:nacre_brick_stairs"
   ]
 }
