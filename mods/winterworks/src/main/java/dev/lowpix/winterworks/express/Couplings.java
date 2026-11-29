@@ -36,21 +36,37 @@ import org.jetbrains.annotations.Nullable;
  * Chains between minecarts (any minecart, vanilla ones too): right-click the front cart with a chain, then the cart
  * behind it. Sneak + right-click a cart with an empty hand to uncouple it (the chain drops). Coupled carts are held at
  * a fixed spacing by a damped spring, so a locomotive pulls the whole train and heavier trains accelerate slower.
+ * Couplings cost half a chain (round 2): the first coupling uses a chain and leaves the player a spare link, the next
+ * one uses the spare. A link made from a spare gives nothing back when it comes apart, so chains never duplicate.
  */
 public final class Couplings {
     public static final double SPACING = 1.55;
     public static final double BREAK_DISTANCE = 6.0;
     public static final int MAX_TRAIN = 16;
 
-    public record Link(Optional<UUID> front, Optional<UUID> back) {
+    /** A cart's couplers. `spare`: the link to its front was made with a spare half chain (it drops no chain). */
+    public record Link(Optional<UUID> front, Optional<UUID> back, boolean spare) {
         public static final Codec<Link> CODEC = RecordCodecBuilder.create(i -> i.group(
                 UUIDUtil.CODEC.optionalFieldOf("front").forGetter(Link::front),
-                UUIDUtil.CODEC.optionalFieldOf("back").forGetter(Link::back)).apply(i, Link::new));
-        static final Link NONE = new Link(Optional.empty(), Optional.empty());
+                UUIDUtil.CODEC.optionalFieldOf("back").forGetter(Link::back),
+                Codec.BOOL.optionalFieldOf("spare", false).forGetter(Link::spare)).apply(i, Link::new));
+        static final Link NONE = new Link(Optional.empty(), Optional.empty(), false);
+
+        Link withBack(Optional<UUID> b) {
+            return new Link(front, b, spare);
+        }
+
+        Link withFront(Optional<UUID> f, boolean fromSpare) {
+            return new Link(f, back, f.isPresent() && fromSpare);
+        }
     }
 
     public static final AttachmentType<Link> LINK = AttachmentRegistry.<Link>builder()
             .persistent(Link.CODEC).initializer(() -> Link.NONE).buildAndRegister(Winterworks.id("coupling"));
+
+    /** On a player: they hold the spare half of the last chain they coupled with. */
+    public static final AttachmentType<Boolean> SPARE_LINK = AttachmentRegistry.<Boolean>builder()
+            .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(Winterworks.id("spare_coupling"));
 
     /** Player -> the cart they clicked first. */
     private static final Map<UUID, UUID> PENDING = new HashMap<>();
@@ -128,10 +144,15 @@ public final class Couplings {
             player.displayClientMessage(Component.translatable("message.winterworks.couple.loop"), true);
             return;
         }
-        set(f, new Link(link(f).front(), Optional.of(cart.getUUID())));
-        set(cart, new Link(Optional.of(f.getUUID()), link(cart).back()));
-        if (!player.getAbilities().instabuild) {
+        boolean free = player.getAbilities().instabuild;
+        boolean spare = !free && Boolean.TRUE.equals(player.getAttached(SPARE_LINK));
+        set(f, link(f).withBack(Optional.of(cart.getUUID())));
+        set(cart, link(cart).withFront(Optional.of(f.getUUID()), spare || free));
+        if (spare) {
+            player.removeAttached(SPARE_LINK);
+        } else if (!free) {
             chain.shrink(1);
+            player.setAttached(SPARE_LINK, true);
         }
         level.playSound(null, cart.blockPosition(), WWSounds.COUPLE, SoundSource.PLAYERS, 1.0f, 1.0f);
         player.displayClientMessage(Component.translatable("message.winterworks.couple.done", trainLength(cart)), true);
@@ -143,23 +164,26 @@ public final class Couplings {
         if (link(front).back().isPresent() || link(back).front().isPresent() || train(back).contains(front)) {
             return false;
         }
-        set(front, new Link(link(front).front(), Optional.of(back.getUUID())));
-        set(back, new Link(Optional.of(front.getUUID()), link(back).back()));
+        set(front, link(front).withBack(Optional.of(back.getUUID())));
+        set(back, link(back).withFront(Optional.of(front.getUUID()), false));
         broadcast(front, back, true);
         return true;
     }
 
     public static void unlinkAll(ServerLevel level, AbstractMinecart cart, boolean drop) {
         Link l = link(cart);
+        Entity behind = l.back().map(level::getEntity).orElse(null);
+        // a link gives its chain back unless it was made from a spare half (an unloaded cart behind: assume it paid)
+        int chains = (l.front().isPresent() && !l.spare() ? 1 : 0)
+                + (l.back().isPresent() && (behind == null || !link(behind).spare()) ? 1 : 0);
         l.front().map(level::getEntity).ifPresent(f -> {
-            set(f, new Link(link(f).front(), Optional.empty()));
+            set(f, link(f).withBack(Optional.empty()));
             broadcast(f, cart, false);
         });
-        l.back().map(level::getEntity).ifPresent(b -> {
-            set(b, new Link(Optional.empty(), link(b).back()));
-            broadcast(cart, b, false);
-        });
-        int chains = (l.front().isPresent() ? 1 : 0) + (l.back().isPresent() ? 1 : 0);
+        if (behind != null) {
+            set(behind, link(behind).withFront(Optional.empty(), false));
+            broadcast(cart, behind, false);
+        }
         set(cart, Link.NONE);
         if (drop && chains > 0) {
             cart.spawnAtLocation(new ItemStack(Items.CHAIN, chains));
@@ -243,18 +267,18 @@ public final class Couplings {
                 if (be == null) {
                     continue;   // the other cart is in an unloaded chunk; keep the link
                 }
-                set(front, new Link(link(front).front(), Optional.empty()));
+                set(front, link(front).withBack(Optional.empty()));
                 continue;
-            }
-            if (CoasterLoop.looping(front) || CoasterLoop.looping(back)) {
-                continue;   // a loop ride takes each car round on its own; the chain goes slack meanwhile
             }
             Vec3 d = front.position().subtract(back.position());
             double dist = d.length();
             if (dist > BREAK_DISTANCE) {   // derailed or teleported: the chain snaps
-                set(front, new Link(link(front).front(), Optional.empty()));
-                set(back, new Link(Optional.empty(), link(back).back()));
-                back.spawnAtLocation(new ItemStack(Items.CHAIN));
+                boolean paid = !link(back).spare();
+                set(front, link(front).withBack(Optional.empty()));
+                set(back, link(back).withFront(Optional.empty(), false));
+                if (paid) {
+                    back.spawnAtLocation(new ItemStack(Items.CHAIN));
+                }
                 broadcast(front, back, false);
                 continue;
             }

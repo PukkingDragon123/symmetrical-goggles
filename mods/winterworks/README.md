@@ -39,11 +39,7 @@ unbreakable, respects spawn protection, adventure mode and land-claim mods (bloc
 **Winter Express.** Coaster rails are 3D roller-coaster track (keep momentum, faster, dive down slopes) that hang in
 mid-air with nothing under them, straight, sloped or curved. Booster rails run only on a **redstone block** (beside the
 rail or under it; levers, torches and dust do nothing): then they push 3x as hard as a powered rail, up to 3x the vanilla
-speed limit; unpowered, they brake. Chain lift rails haul carts uphill, faster when powered. The **Coaster Loop**
-(8 coaster rails round an iron block) is a full vertical loop of track, radius 3, rising from where you place it in line
-with coaster rails: a cart that comes in at about 0.8 blocks a tick (off boosters) rides all the way round, upside down
-at the top with its rider (the view turns with you), and leaves at the speed it came in; a slower one rolls back out.
-Whole trains loop car after car. The **Switch Rail** (6 iron + a rail + a redstone torch -> 2) is a Y-junction: place it
+speed limit; unpowered, they brake. Chain lift rails haul carts uphill, faster when powered. The **Switch Rail** (6 iron + a rail + a redstone torch -> 2) is a Y-junction: place it
 facing the fork (its branch goes toward a rail already beside it, else to the half of the block you click); unpowered,
 carts run straight on, powered they take the branch, and a train's cars all follow its first car's route. Rails are
 cheaper: the vanilla rail recipe gives 32, powered rails 12. Paint rail sleepers with any dye (a sponge washes it off).

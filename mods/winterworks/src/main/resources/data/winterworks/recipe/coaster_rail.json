@@ -2,9 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "IGI",
-    "ISI",
-    "IGI"
+    "I I",
+    "GSG",
+    " I "
   ],
   "key": {
     "I": {
@@ -19,6 +19,6 @@
   },
   "result": {
     "id": "winterworks:coaster_rail",
-    "count": 32
+    "count": 64
   }
 }
