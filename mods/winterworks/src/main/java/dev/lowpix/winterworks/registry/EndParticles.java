@@ -8,7 +8,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * The Living End's particles (docs/END_UPDATE.md). Client providers: end_spore, end_dust, meteor_spark (world);
- * blinding_dust, gucker_breath, enderfly_scale (mobs); obsidian_crack (gear); eclipse_mote (bosses).
+ * blinding_dust, gucker_breath, enderfly_scale (mobs); obsidian_crack (gear); eclipse_mote, monolith_mote, monolith_haze
+ * (bosses).
  */
 public final class EndParticles {
     public static final SimpleParticleType END_SPORE = reg("end_spore");
@@ -24,6 +25,9 @@ public final class EndParticles {
     public static final SimpleParticleType GLIDER_SPARK = reg("glider_spark");
     public static final SimpleParticleType GLIDER_EMBER = reg("glider_ember");
     public static final SimpleParticleType END_POLLEN = reg("end_pollen");
+    // the Monolith's aura (client.endboss.MonolithAuraParticle): rising violet motes, the dark haze at its foot
+    public static final SimpleParticleType MONOLITH_MOTE = reg("monolith_mote");
+    public static final SimpleParticleType MONOLITH_HAZE = reg("monolith_haze");
 
     private EndParticles() {}
 

@@ -109,7 +109,9 @@ public class Monolith extends Monster {
             PETRIFY_TICKS = 60, SUMMON_TICKS = 40, SUMMON_AT = 28, SUMMON_EVERY = 900, MAX_OBOLISKS = 4, DEATH_TICKS = 80, XP = 500,
             SHRUG_WARN = 16, WAKE_TICKS = 40, MAX_HANDS = 4;
     public static final byte EVENT_SUMMON = 74, EVENT_RING = 75, EVENT_STARE = 76, EVENT_PETRIFY = 77, EVENT_WAKE = 79,
-            EVENT_SHUDDER = 80, EVENT_EYE_HIT = 81;
+            EVENT_SHUDDER = 80, EVENT_EYE_HIT = 81, EVENT_ERUPT = 86;
+    /** Its aura (client particles) only spawns while a player is this close. */
+    public static final double AURA_RANGE = 48;
     /** The block masses (blocks, from its position; see examples/src/monolith.py). */
     public static final String[] MASS_NAMES = {"base", "step", "lower", "middle", "head", "cap"};
     public static final AABB[] MASSES = {
@@ -130,6 +132,8 @@ public class Monolith extends Monster {
     public final AnimationState summonState = new AnimationState();
     /** Client: when the quake ring went off, and when each eye was last hit. */
     public int ringStart = -1000;
+    /** Client: when an eye last locked on (its flare) and when a hand last burst out of the floor (the veins' surge). */
+    public int stareFlareAt = -1000, eruptFlareAt = -1000;
     public final int[] eyeHitAt = {-1000, -1000, -1000, -1000};
 
     // ---- parts (client and server)
@@ -942,6 +946,11 @@ public class Monolith extends Monster {
         sl.playSound(null, getX(), getY() + 8, getZ(), EndSounds.MONOLITH_CLAP, SoundSource.HOSTILE, 3f, 0.6f);
     }
 
+    /** A hand burst out of the floor: the clients flare its veins and eyes. */
+    void handErupted() {
+        level().broadcastEntityEvent(this, EVENT_ERUPT);
+    }
+
     /** A quake hand hit the floor: the first one sets off the shockwave. */
     void quakeLanded(ServerLevel sl) {
         if (ringAge >= 0) {
@@ -1259,10 +1268,8 @@ public class Monolith extends Monster {
     // ------------------------------------------------------------------------------------------------ client
 
     private void clientTick() {
-        if (isAwake() && random.nextInt(3) == 0 && !isDeadOrDying()) {   // motes drift off its runes and cracks
-            double a = random.nextDouble() * Math.PI * 2;
-            level().addParticle(EndParticles.ECLIPSE_MOTE, getX() + Math.cos(a) * 2.7, getY() + 0.5 + random.nextDouble() * 14,
-                    getZ() + Math.sin(a) * 2.7, 0, 0.02, 0);
+        if (!isDeadOrDying() && playerNear(AURA_RANGE)) {
+            aura();
         }
         int k = stareEye();
         if (k >= 0 && stareTarget() >= 0 && tickCount % 2 == 0) {   // the gaze: motes stream from the staring eye to you
@@ -1271,6 +1278,60 @@ public class Monolith extends Monster {
                 Vec3 eye = eyePos(k).add(EYE_X[k] * 0.2, 0, EYE_Z[k] * 0.2);
                 Vec3 d = t.getEyePosition().subtract(eye).normalize().scale(0.6);
                 level().addParticle(EndParticles.ECLIPSE_MOTE, eye.x, eye.y, eye.z, d.x, d.y, d.z);
+            }
+        }
+    }
+
+    /** Is any player (spectators too: they watch) within `range` of its middle? */
+    private boolean playerNear(double range) {
+        for (Player p : level().players()) {
+            if (p.distanceToSqr(getX(), getY() + 8, getZ()) < range * range) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Client, near players only: its aura. Violet motes rise off the stone and smoulder off the crown, a dark violet
+     * haze pools round its foot, ender sparks rise from its foot and are drawn into its open eyes; denser by phase,
+     * and only a whisper of it while it sleeps.
+     */
+    private void aura() {
+        Level lv = level();
+        boolean awake = isAwake();
+        int ph = awake ? phase() : 0;
+        double x = getX(), y = getY(), z = getZ();
+        int motes = awake ? ph : tickCount % 6 == 0 ? 1 : 0;
+        for (int i = 0; i < motes; i++) {
+            double a = random.nextDouble() * Math.PI * 2, rad = 2.7 + random.nextDouble() * 1.4;
+            lv.addParticle(EndParticles.MONOLITH_MOTE, x + Math.cos(a) * rad, y + 0.3 + random.nextDouble() * 15.5, z + Math.sin(a) * rad,
+                    Math.cos(a) * 0.01, 0.025 + random.nextDouble() * 0.035, Math.sin(a) * 0.01);
+        }
+        if (awake && random.nextInt(4 - ph) == 0) {   // the crown smoulders
+            lv.addParticle(EndParticles.MONOLITH_MOTE, x + (random.nextDouble() - 0.5) * 3.2, y + 15.6 + random.nextDouble() * 2.5,
+                    z + (random.nextDouble() - 0.5) * 3.2, 0, 0.04 + random.nextDouble() * 0.04, 0);
+        }
+        if (tickCount % (awake ? 5 - ph : 8) == 0) {   // the haze at its foot
+            double a = random.nextDouble() * Math.PI * 2, rad = 2.9 + random.nextDouble() * 2.3;
+            lv.addParticle(EndParticles.MONOLITH_HAZE, x + Math.cos(a) * rad, y + 0.2 + random.nextDouble() * 0.5, z + Math.sin(a) * rad,
+                    Math.cos(a) * 0.012, 1.3 + random.nextDouble() * 1.0 + 0.25 * ph, Math.sin(a) * 0.012);
+        }
+        if (!awake) {
+            return;
+        }
+        if (random.nextInt(3) < ph) {   // ender sparks rising off its foot
+            double a = random.nextDouble() * Math.PI * 2, rad = 2.7 + random.nextDouble();
+            lv.addParticle(ParticleTypes.REVERSE_PORTAL, x + Math.cos(a) * rad, y + random.nextDouble() * 2, z + Math.sin(a) * rad,
+                    0, 0.04 + random.nextDouble() * 0.04, 0);
+        }
+        if (tickCount % (6 - ph) == 0) {   // and drawn into its open eyes
+            int k = random.nextInt(4);
+            if (!eyeShut(k)) {
+                Vec3 e = eyePos(k);
+                lv.addParticle(ParticleTypes.PORTAL, e.x + EYE_X[k] * 0.15, e.y, e.z + EYE_Z[k] * 0.15,
+                        (random.nextDouble() - 0.5) * 2.4 + EYE_X[k] * 1.6, (random.nextDouble() - 0.5) * 1.4,
+                        (random.nextDouble() - 0.5) * 2.4 + EYE_Z[k] * 1.6);
             }
         }
     }
@@ -1295,9 +1356,25 @@ public class Monolith extends Monster {
             case EVENT_STARE, EVENT_PETRIFY -> {
                 int k = Math.max(0, stareEye());
                 Vec3 eye = eyePos(k);
+                if (id == EVENT_STARE) {
+                    stareFlareAt = tickCount;
+                }
                 for (int i = 0; i < 16; i++) {
                     level().addParticle(EndParticles.ECLIPSE_MOTE, eye.x + (random.nextDouble() - 0.5) * 2, eye.y + (random.nextDouble() - 0.5),
                             eye.z + (random.nextDouble() - 0.5) * 2, 0, 0.05, 0);
+                }
+                for (int i = 0; i < 20; i++) {   // ender light pulled into the eye
+                    level().addParticle(ParticleTypes.PORTAL, eye.x + EYE_X[k] * 0.15, eye.y, eye.z + EYE_Z[k] * 0.15,
+                            (random.nextDouble() - 0.5) * 3 + EYE_X[k] * 2.2, (random.nextDouble() - 0.5) * 2,
+                            (random.nextDouble() - 0.5) * 3 + EYE_Z[k] * 2.2);
+                }
+            }
+            case EVENT_ERUPT -> {   // a hand broke the floor: light surges up its veins
+                eruptFlareAt = tickCount;
+                for (int i = 0; i < 24; i++) {
+                    double a = random.nextDouble() * Math.PI * 2, rad = 2.6 + random.nextDouble() * 0.6;
+                    level().addParticle(EndParticles.MONOLITH_MOTE, getX() + Math.cos(a) * rad, getY() + random.nextDouble() * 4,
+                            getZ() + Math.sin(a) * rad, Math.cos(a) * 0.02, 0.12 + random.nextDouble() * 0.12, Math.sin(a) * 0.02);
                 }
             }
             default -> super.handleEntityEvent(id);
