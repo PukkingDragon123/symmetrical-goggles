@@ -15,6 +15,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 public final class OceanParticles {
     public static final SimpleParticleType VENT_SMOKE = reg("vent_smoke");
     public static final SimpleParticleType BIOLUMINESCENCE = reg("bioluminescence");
+    // the whale's (providers in client.whale.WhaleClient): its spout, the belly's current, the song's notes (tint: x speed = note / 8)
+    public static final SimpleParticleType WHALE_SPOUT = reg("whale_spout");
+    public static final SimpleParticleType BELLY_CURRENT = reg("belly_current");
+    public static final SimpleParticleType SONG_NOTE = reg("song_note");
 
     private OceanParticles() {}
 

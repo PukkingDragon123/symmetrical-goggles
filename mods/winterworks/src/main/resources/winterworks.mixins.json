@@ -76,7 +76,11 @@
     "oceangear.ElderGuardianMixin",
     "oceangear.GuardianMixin",
     "oceangear.ShellLivingEntityMixin",
-    "oceangear.ShellPlayerMixin"
+    "oceangear.ShellPlayerMixin",
+    "whale.WhalePartsMixin",
+    "whale.DeckCollisionMixin",
+    "whale.WhaleReachMixin",
+    "whale.GameTestBellyMixin"
   ],
   "client": [
     "client.GameRendererMixin",
@@ -115,7 +119,9 @@
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
     "oceanmob.client.GrabbedRiderPoseMixin",
-    "oceangear.client.GuardianRendererMixin"
+    "oceangear.client.GuardianRendererMixin",
+    "whale.client.DeckPickMixin",
+    "whale.client.DeckInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1

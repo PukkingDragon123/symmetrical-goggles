@@ -257,6 +257,39 @@ A massive, neutral mob that behaves like a moving block structure.
   slate) and `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`); no glow layer (round 3: a natural whale). Clips:
   `swim` (loop), `idle` (loop), `breathe` (spout, 2 s), `mouth_open` (1.0 s), `mouth_close` (0.5 s), `lunge` (1.5 s),
   `shake` (2.0 s), `sing` (loop).
+* **As built (round 2, `whale/`)**:
+  * **Two species, one gameplay** (`WhaleSpecies`, synced and saved as `Species`): the blue whale (`whale`,
+    `whale_calf`; colour variants slate 40%, blue 30%, dusk 27%, white 3%) and the sperm whale (`sperm_whale`,
+    `sperm_whale_calf`; one texture each; deeper water: mostly where the sea is 50+ blocks deep and in the abyssal
+    trench; cruises 24 blocks down and holds its breath twice as long). Every size and point is read at runtime from
+    the exports (`WhaleShape`: body slices, `deck`, `spout`, `mouth`, `fluke`, `tail_1`, `body` pivot via
+    ocean.ModelPoints); a species without an export yet borrows the blue whale's, a calf without its own its mother's.
+  * **Hitbox** 9 x 6 (calves scaled by their height); the length is `WhalePart` boxes (7 slices, 4 for a calf) added to
+    Level.getEntities like the Monolith's parts: solid, standable, hittable; hits and uses reach the whale, and the
+    server's reach check measures to the nearest part (mixin.whale.WhaleReachMixin).
+  * **Deck** (`WhaleDeck`): 9 x 6 x 21 cells on an invisible plane at the `deck` locator; plate and blocks collide via
+    Entity.collide (mixin.whale.DeckCollisionMixin; only the cells round the mover; server-side players are left to their
+    clients). Riders are carried tick to tick from the old body frame to the new (the server carries mobs and items, the
+    client its own player). A deck with any non-barnacle block holds the whale level at the surface, squared to 90
+    degrees, turning in 90-degree steps. Clients pick cells (mixin GameRenderer.pick), time the mining and send
+    `whale_deck_use` / `whale_deck_break`; the server places (oriented, turned into the deck's frame), breaks (loot
+    table + tool), opens deck chests/barrels/crafting tables, swings trapdoors/gates, and works deck cannons. Saved
+    with the whale (`Deck`); clients get states and cannon aims only. Drawn by WhaleRenderer.DeckLayer in the body
+    bone's frame from a cached quad list (DeckMesh, rebuilt on change), the body held at rest while decked.
+  * **Care**: barnacles grow on empty plate cells every 2-6 min (mostly beside others, up to 40); irritation rises
+    with barnacles, hunger (> 60) and dirt, falls when fed (food in the water by the head, or by hand) and cleaned
+    (mining barnacles); above 70 it shakes now and then (throws riders off, drops 1-3 deck blocks, hurts the belly).
+    Hungry whales lunge at fish schools: the current reaches 12 blocks in front; fish and food are eaten, mobs and
+    players swallowed (never calm, creative or trusted players, other whales or bosses).
+  * **Belly** (`WhaleBelly`): slot n of `winterworks:whale_belly` at x = 64 n, built on first use; the mouth opens every
+    5-8 min (irritation < 50) or 20-40 min for 10 s: the room floods in three steps and the current carries whoever
+    reaches its front 5 blocks out of the mouth. While anyone is inside, the whale's chunk is ticketed; a missing whale's
+    last chunk is loaded, and after 90 s with no whale the trapped are let out. Mined flesh hurts the whale 6 (not cut).
+  * **Song**: lures (waterlogged) are found from a list of active lures (every 2 s); 4-6 goat-horn notes on a 2 s beat;
+    answers within 0.7 s of each beat; goat horns heard by a singing whale cool down in 1.2 s instead of 7.
+  * **Anger and Calm Seas**: hit from outside it turns on its attacker for 30 s (lunges, tail slaps); a target under
+    Calm Seas is dropped at once, and Calm Seas put on the whale (`CalmSeas.Calmable`) calms it (a splash also -25
+    irritation). Ambergris: a floating lump every 15-30 min from `tail_1`; 1 on death.
 
 ## 9. Cannons
 `cannon` (block): place it anywhere, a whale's deck included. Use with an empty hand to aim it where you look (pitch -10
