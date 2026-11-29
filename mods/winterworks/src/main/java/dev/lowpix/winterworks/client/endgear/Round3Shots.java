@@ -101,7 +101,7 @@ final class Round3Shots {
         }));
         at(t += 10, () -> look(X + 0.5, Y + 4, Z - 12, X, Y + 2, Z));
         at(t += 30, () -> end(Round3Shots::cast));
-        at(t += 40, () -> look(X - 2.2, Y + 2.3, Z - 4.6, X - 3.5, Y + 1.1, Z + 0.5));
+        at(t += 40, () -> look(X - 0.6, Y + 3.6, Z - 4.4, X - 3.5, Y + 0.9, Z + 0.5));
         at(t += 10, () -> shot("obolisk_disguised"));
         at(t += 2, () -> look(X + 2.9, Y + 1.5, Z - 3.4, X + 3.5, Y + 2.5, Z + 0.5));
         at(t += 10, () -> shot("obolisk_awake"));
