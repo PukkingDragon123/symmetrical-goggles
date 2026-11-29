@@ -1,11 +1,9 @@
 {
   "entity.winterworks.enderfly": "Enderfly",
-  "entity.winterworks.endling": "Endling",
   "entity.winterworks.gucker": "Gucker",
   "entity.winterworks.gucker_spit": "Gucker Spit",
   "entity.winterworks.obolisk": "Obolisk",
   "item.winterworks.enderfly_spawn_egg": "Enderfly Spawn Egg",
-  "item.winterworks.endling_spawn_egg": "Endling Spawn Egg",
   "item.winterworks.gucker_spawn_egg": "Gucker Spawn Egg",
   "item.winterworks.obolisk_spawn_egg": "Obolisk Spawn Egg",
   "block.winterworks.end_bloom": "End Bloom",

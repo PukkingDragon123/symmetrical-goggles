@@ -46,6 +46,9 @@ public class FallingIcicleEntity extends Entity {
     private UUID ownerId;
     @Nullable
     private Entity owner;
+    /** Never hit: this entity, and whatever it owns (a tamed Frost Mauler's icicles spare its owner and its pets). */
+    @Nullable
+    private UUID spare;
 
     public FallingIcicleEntity(EntityType<? extends FallingIcicleEntity> type, Level level) {
         super(type, level);
@@ -93,6 +96,29 @@ public class FallingIcicleEntity extends Entity {
         e.zo = e.getZ();
         level.addFreshEntity(e);
         return e;
+    }
+
+    /** Never hits the entity with this id, nor anything it owns. Returns this. */
+    public FallingIcicleEntity spare(@Nullable UUID id) {
+        this.spare = id;
+        return this;
+    }
+
+    /** Whether it passes `e` by: its thrower, the spared one, and what the spared one owns. */
+    private boolean spares(Entity e, @Nullable Entity thrower) {
+        if (e == thrower) {
+            return true;
+        }
+        if (spare == null) {
+            return false;
+        }
+        if (spare.equals(e.getUUID())) {
+            return true;
+        }
+        if (e instanceof net.minecraft.world.entity.OwnableEntity o && spare.equals(o.getOwnerUUID())) {
+            return true;
+        }
+        return e instanceof FrostMaulerEntity m && spare.equals(m.ownerId());
     }
 
     public boolean isTip() {
@@ -168,7 +194,7 @@ public class FallingIcicleEntity extends Entity {
         // everything along the path it travelled this tick (fast thrown icicles must not pass through things)
         var swept = getBoundingBox().expandTowards(xo - getX(), yo - getY(), zo - getZ()).expandTowards(getDeltaMovement().scale(0.5));
         for (Entity e : sl.getEntities(this, swept, e -> e instanceof LivingEntity le
-                && le.isAlive() && e != thrower && !(e instanceof Player p && (p.isSpectator() || p.isCreative())))) {
+                && le.isAlive() && !spares(e, thrower) && !(e instanceof Player p && (p.isSpectator() || p.isCreative())))) {
             if (hit.add(e.getId())) {
                 e.hurt(damageSource(sl, thrower), DAMAGE);
                 struck = true;
@@ -204,6 +230,7 @@ public class FallingIcicleEntity extends Entity {
         entityData.set(THROWN, tag.getBoolean("Thrown"));
         time = tag.getInt("Time");
         ownerId = tag.hasUUID("Owner") ? tag.getUUID("Owner") : null;
+        spare = tag.hasUUID("Spare") ? tag.getUUID("Spare") : null;
     }
 
     @Override
@@ -213,6 +240,9 @@ public class FallingIcicleEntity extends Entity {
         tag.putInt("Time", time);
         if (ownerId != null) {
             tag.putUUID("Owner", ownerId);
+        }
+        if (spare != null) {
+            tag.putUUID("Spare", spare);
         }
     }
 }

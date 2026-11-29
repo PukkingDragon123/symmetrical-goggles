@@ -15,10 +15,11 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 
 /**
  * The one piece of a frozen tomb. The chamber (boss.FrozenTomb#build) is built in one go when the chunk holding its
- * centre is decorated: it reaches less than a chunk out from a chunk's middle, inside the region that step may write.
+ * centre is decorated: it reaches at most {@link FrozenTomb#REACH} blocks from that chunk's middle, inside the region that
+ * step may write (the chunk and its neighbours).
  */
 public class FrozenTombPiece extends StructurePiece {
-    public static final int RADIUS = 12, HEIGHT = 10;
+    public static final int RADIUS = dev.lowpix.winterworks.boss.FrozenTomb.REACH, HEIGHT = 16;
     private final BlockPos centre;
 
     public FrozenTombPiece(BlockPos centre) {

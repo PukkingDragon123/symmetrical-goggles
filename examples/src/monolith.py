@@ -8,30 +8,32 @@ Exported into the mod with a fixed hash seed (PYTHONHASHSEED=0):
     python -m lowpix mc export examples/monolith.json --mod mods/winterworks --modid winterworks \\
         --package dev.lowpix.winterworks.client.lowpix -o out/monolith
 
-A living block of obsidian, 3 blocks wide and 7 tall, hovering over its own stepped point, drawn like the vanilla
-blocks it is made of: every face is obsidian (violet-black with lighter streaky glints) or crying obsidian (its bright
-violet tears). Stepped flanks, a heavy brow band under a crown of blocky obsidian spikes trimmed in gold, and three
-flat eyes in a triangle: glowing enderman-violet slits set into the face, a bright 2 x 2 pupil in each that follows
-its prey, a heavy obsidian lid over the top row and angry brows over the lower pair, glowing crying-obsidian tears
-running down from them. Engraved rune columns smoulder violet down its face and flanks, a crack leaks the same light.
-A ring of floating debris (obsidian chunks, crying-obsidian chunks, End stone and purpur rubble) circles its lower
-half. Beside it float two giant blocky hands of grey-violet stone armoured in obsidian: knuckle plates and claws, a
-glowing rune on the back of each hand, and a broken obsidian cuff at the wrist whose stump glows.
+A huge living pillar of obsidian, about 5 x 5 blocks and 16 tall, standing on the floor of its arena. It is a stack of
+great block masses, each set a little off the one below so their edges make ledges you can stand on: a wide footing
+(with a fallen chunk against it, a step up), a lower mass and a middle mass shifted opposite ways, the wide eye stone
+that overhangs them, and a narrower cap crowned with glassy obsidian spires. Every face is painted at block
+resolution like the vanilla obsidian and crying obsidian blocks, each mass with a lit lip along its top edge and a dark
+seam under it, a glowing rune band round the footing, crying-obsidian fissures and drips, and tear trails.
 
-Units are Minecraft pixels (16 per block), density 1 (one texel per pixel, like the vanilla blocks), every box whole
-pixels, so the model exports 1:1 to a vanilla entity model (python -m lowpix mc export). Faces +Z; the slab is
-centred on x = z = 0 and its point hovers 2 px above y = 0 (the entity's feet). "Left" is +X.
+The eye stone has an eye on every side: four big flat glowing violet eyes, painted flat on the stone (a card flush
+with the face: an almond of light ringed by a dark crease, its iris a second flush card with violet rings and a black
+slit pupil that slides to follow its prey), each under a heavy carved brow, with a dark socket and cracks round it and
+crying-obsidian tears running down. A loose ring of obsidian chunks drifts round the eye stone.
 
-Contract (END_UPDATE.md section 11). Bones: body (root: the slab, crown and point), eye_0 (top), eye_1 (lower left),
-eye_2 (lower right; each eye_k holds eye_k_ball, the glowing eye behind its socket, eye_k_pupil, a card with the bright
-2 x 2 pupil that wanders and tightens, and eye_k_lid, the upper lid card that scales down to blink), hand_l, hand_r
-(separate roots; each with thumb_l / thumb_r and finger_l_0..3 / finger_r_0..3, index finger 0 to little finger 3,
-every digit with a `_tip` joint), shards (a separate root: the debris ring). Clips (all additive on top of idle,
-like the Frost Mauler's): idle (6 s loop), stare (2 s loop), slam_l, slam_r (1.2 s; impact at 0.9 s), grab (1.0 s,
-the right hand; ends holding), clap (1.2 s; contact at 0.62 s), summon (2.0 s; the hands drive down at 1.4 s),
-death (3.0 s; play it alone). Glow: the eyes and every crying-obsidian texel (runes, tears, cracks, the wrist
-stumps). The eyes look out through see-through sockets in the slab's face and the pupils and lids are cards: draw the
-model with a cutout render type (entityCutoutNoCull), never entitySolid.
+Units are Minecraft pixels (16 per block), density 1 (one texel per pixel, like the vanilla blocks). The pole is
+centred on x = z = 0 with its foot on y = 0. lowpix axes: Y up, faces +Z, "left" is +X. In the game it never turns,
+so eye_0 looks south (+Z), eye_1 east (+X), eye_2 north (-Z), eye_3 west (-X), and the masses are exactly the boxes of
+its collision (Monolith.MASSES): base [-40, 40] x [0, 32] x [-40, 40], step [40, 58] x [0, 16] x [12, 32], lower
+[-36, 28] x [32, 104] x [-28, 36], middle [-28, 36] x [104, 152] x [-36, 28], head [-40, 40] x [152, 216] x [-40, 40],
+cap [-28, 28] x [216, 248] x [-28, 28].
+
+Contract (END_UPDATE.md section 11). Bones: body (root), the masses base, step, lower, middle, head, cap (the clips
+only move them in `death`), spire_0..4 (on the cap), horn_0..3 (on the eye stone), crystal_0..3, face_0..3 (a pivot on each side of the eye stone) holding eye_k (a card, glowing; scaled in y to narrow and
+shut) with iris_k (a card: rings and slit pupil, slid sideways to look) and the brow slabs brow_k_l, brow_k_r, shards (a separate root ring of chunks
+shard_0..7). Clips: idle (6 s loop), sleep (4 s loop: the eyes are glowing slits), wake (2.0 s), stare_0..stare_3
+(1.0 s loops, overlays on idle: that eye widens and its pupil tightens), shudder (0.8 s overlay), summon (2.0 s
+overlay), death (4.0 s, alone: the stack breaks up and falls). Glow: the eyes, irises and every crying-obsidian texel.
+Draw it with a cutout render type (entityCutoutNoCull): the eyes are alpha-cut cards.
 """
 import math
 import os
@@ -39,572 +41,463 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from end_vanilla_kit import (LIGHT, ROOT, Rig, add, dump, jitter, keys, obsidian, osc, ramps, ring,  # noqa: E402
-                             shake, skin, spin, timeline)
-from obsidian_kit import crack_line, rune_column  # noqa: E402
+from hex_kit import ROOT, Rig, add, dump, jitter, osc, shake, spin, timeline  # noqa: E402
+from hex_kit import keys as _keys  # noqa: E402
+from monolith_kit import CRYING, EYEGLOW, OBSIDIAN, Face, box_stamps, mass, rune_band  # noqa: E402
 
 D = 1
-R = Rig(density=D, bone_style="obsidian")
+R = Rig(density=D, bone_style="pivot")
 part, bone, card = R.part, R.bone, R.card
 
-# ======================================================================= the slab
-BODY_PIVOT = (0, 58, 0)
-part("body", None, [30, 52, 16], "slab_face", at=BODY_PIVOT, centre=(0, 62, 0))        # y 36..88
-for s, n in ((1, "l"), (-1, "r")):
-    part(f"flank_{n}", "body", [4, 48, 12], "slab_flank", centre=(s * 16.0, 61, 0))      # stepped bevel
-    part(f"flank_cap_{n}", f"flank_{n}", [5, 3, 13], "slab_dark", centre=(s * 16.5, 36.5, 0))
-part("back_plate", "body", [24, 44, 2], "slab_back", centre=(0, 60, -9))
-# the lower body steps down to the point it hovers on
-part("hip", "body", [26, 10, 14], "slab_lower", centre=(0, 32, 0))                       # y 27..37
-part("lower", "body", [20, 10, 12], "slab_lower", centre=(0, 23, 0))                     # y 18..28
-part("base", "body", [12, 9, 12], "slab_point", centre=(0, 15.5, 0), rot=(0, 45, 0))   # a diamond
-part("tip", "body", [7, 8, 7], "slab_point", centre=(0, 9, 0), rot=(0, 45, 0))
-part("point", "body", [3, 5, 3], "slab_point", centre=(0, 4.5, 0), rot=(0, 45, 0))     # lowest point y 2
-# broken chunks jutting from the lower edges
-for k, (c, sz, rot) in enumerate([((12.5, 30, 5), [4, 5, 4], (20, 30, -28)), ((-12, 28.5, -4.5), [5, 4, 4], (-15, 10, 32)),
-                                  ((9, 21, -5.5), [4, 4, 4], (30, 45, -20)), ((-8.5, 20, 5.5), [3, 4, 3], (-25, 20, 24))]):
-    part(f"chunk_{k}", "body", sz, "slab_chunk", centre=c, rot=rot)
 
-# ======================================================================= the brow band and the crown of spikes
-part("crown", "body", [34, 6, 18], "crown_band", centre=(0, 91, 0))                     # y 88..94
-part("crown_trim", "crown", [36, 2, 20], "gold_trim", centre=(0, 88, 0))
-SPIKES = [  # (x, z, height, base width, outward lean, forward lean): a jagged crown, tallest in the middle
-    (0, 2.5, 25, 8, 0, 5), (-8, 3.0, 18, 7, 14, 8), (8.5, 3.0, 19, 7, 12, 7), (-15, 3.0, 12, 6, 36, 9),
-    (15, 3.0, 13, 6, 32, 8),
-    (-4.5, -4.5, 15, 6, 8, -11), (4.5, -4.5, 14, 6, 10, -10), (-12, -4, 10, 6, 28, -14), (12, -4, 9, 6, 30, -13),
+def keys(part_, axis, ks, ease="ease", ch=None):
+    return _keys(part_, axis, ks, ease=ease, ch=ch)
+
+
+# ======================================================================= the masses (lowpix px; collision boxes too)
+MASSES = {   # name: (x0, x1, y0, y1, z0, z1)
+    "base": (-40, 40, 0, 32, -40, 40),
+    "step": (40, 58, 0, 16, 12, 32),
+    "lower": (-36, 28, 32, 104, -28, 36),
+    "middle": (-28, 36, 104, 152, -36, 28),
+    "head": (-40, 40, 152, 216, -40, 40),
+    "cap": (-28, 28, 216, 248, -28, 28),
+}
+EYE_Y = 184.0           # the eyes' centre height
+EW, EH = 40, 18         # an eye card
+IRIS = 16               # the iris card (a disc)
+HEAD_HALF = 40.0
+# eye k: (outward normal x, z) and the card's y rotation
+EYE_DIRS = [((0, 1), 0), ((1, 0), 90), ((0, -1), 180), ((-1, 0), -90)]
+
+# ======================================================================= painting
+rng_paint = random.Random(5)
+
+
+def carve_base(name, f):
+    if name in ("top", "bottom"):
+        if name == "top":                   # rubble and dust on the footing's ledges
+            r = random.Random(3)
+            for _ in range(40):
+                x, y = r.randrange(f.w), r.randrange(f.h)
+                f.put(x, y, r.choice((3, 4, 4, 5)))
+        return
+    rune_band(f, 9, seed=sum(map(ord, name)), step=9)
+    # roots of crying obsidian creeping up from the ground
+    r = random.Random(sum(map(ord, name)) + 9)
+    for _ in range(2):
+        x = r.randrange(6, f.w - 6)
+        f.fissure([(x, f.h - 1), (x + r.choice((-2, 2)), f.h - 6), (x + r.choice((-3, 1, 3)), f.h - 9)], seed=x)
+
+
+def carve_step(name, f):
+    if name == "top":
+        for x in range(f.w):
+            f.add(x, f.h // 2 + (x % 3) - 1, -2)     # a crack across the broken chunk
+
+
+def carve_lower(name, f):
+    if name in ("top", "bottom"):
+        return
+    s = sum(map(ord, name))
+    r = random.Random(s)
+    if name in ("left", "back"):           # a great glowing fissure splitting the mass
+        x0 = r.randrange(16, f.w - 16)
+        pts = [(x0, 2)]
+        y = 2
+        while y < f.h - 4:
+            y += r.randint(6, 11)
+            pts.append((max(3, min(f.w - 4, pts[-1][0] + r.randint(-6, 6))), min(y, f.h - 3)))
+        f.fissure(pts, width=1, hot=5, seed=s)
+        bx, by = pts[len(pts) // 2]       # a branch
+        f.fissure([(bx, by), (bx + r.choice((-7, 7)), by + 6), (bx + r.choice((-10, 10)), by + 11)], hot=3, seed=s + 1)
+    else:
+        for k in range(3):                 # old crying drips
+            f.tear(r.randrange(4, f.w - 4), r.randrange(4, 30), r.randint(8, 18), seed=s + k)
+
+
+def carve_middle(name, f):
+    if name in ("top", "bottom"):
+        return
+    s = sum(map(ord, name)) * 3
+    r = random.Random(s)
+    # a carved frieze of chevrons along the top
+    f.groove(0, 4, f.w - 1, 9)
+    for x in range(1, f.w - 1, 6):
+        for k in range(3):
+            f.glow(x + k, 7 - k, 2 + k // 2)
+            f.glow(x + 5 - k, 7 - k, 2 + k // 2)
+    f.tear(r.randrange(6, f.w - 6), 12, r.randint(14, 24), seed=s)
+    if name in ("front", "right"):
+        x0 = r.randrange(10, f.w - 10)
+        f.fissure([(x0, 14), (x0 + 3, 22), (x0 - 2, 31), (x0 + 1, f.h - 3)], hot=4, seed=s + 2)
+
+
+def eye_rect():
+    """The eye card on a head side face, in that face's texel coordinates (row 0 at the top, y = 216)."""
+    x0 = int(HEAD_HALF - EW / 2)
+    y0 = int(216 - EYE_Y - EH / 2)
+    return x0, y0, x0 + EW - 1, y0 + EH - 1
+
+
+def carve_head(name, f):
+    if name == "bottom":
+        return
+    if name == "top":
+        r = random.Random(4)
+        for _ in range(30):
+            f.put(r.randrange(f.w), r.randrange(f.h), r.choice((4, 5)))
+        return
+    s = sum(map(ord, name)) * 5
+    r = random.Random(s)
+    x0, y0, x1, y1 = eye_rect()
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    # calm, carved stone round the eye, a dark socket stepping in to it and a lit lower rim
+    for y in range(y0 - 7, y1 + 9):
+        for x in range(x0 - 7, x1 + 8):
+            if not f.ok(x, y):
+                continue
+            du = (x + 0.5 - cx) / (EW / 2 + 5)
+            dv = (y + 0.5 - cy) / (EH / 2 + 5)
+            d = du * du + dv * dv
+            if d < 1.0:
+                f.c[y][x] = None
+                f.t[y][x] = 2 if f.t[y][x] < 2 else min(f.t[y][x], 3)
+            du2 = (x + 0.5 - cx) / (EW / 2 + 2)
+            dv2 = (y + 0.5 - cy) / (EH / 2 + 2)
+            d2 = du2 * du2 + dv2 * dv2
+            if d2 < 1.0:
+                f.t[y][x] = 0 if y < cy + 2 else 1
+            elif d2 < 1.25 and y > cy + 2:
+                f.t[y][x] = 4 if d2 < 1.12 else 3      # the lit lower rim of the socket
+    # cracks spreading from the socket's corners, and up under the brow
+    for sgn in (-1, 1):
+        ex = cx + sgn * (EW / 2 + 3)
+        f.fissure([(int(ex), int(cy)), (int(ex + sgn * 5), int(cy - 3)), (int(ex + sgn * 9), int(cy - 2)),
+                   (int(ex + sgn * 13), int(cy - 6))], hot=3, seed=s + sgn)
+        f.fissure([(int(ex - sgn * 4), int(cy + 7)), (int(ex + sgn * 1), int(cy + 13)), (int(ex - sgn * 1), int(cy + 19))],
+                  hot=2, seed=s + 5 + sgn)
+    # tears: crying obsidian running down from both corners of the eye to the bottom of the stone
+    for sgn, k in ((-1, 0), (1, 1)):
+        tx = int(cx + sgn * (EW / 2 - 4))
+        f.tear(tx, y1 + 3, f.h - y1 - 5, seed=s + 11 + k)
+    # a glowing rune over the brow
+    f.stamp(["..#..", ".###.", "#.#.#", ".###.", "..#.."], int(cx) - 2, 2, {"#": ("c", 4)})
+    f.stamp([".....", "#####", "....."], int(cx) - 2, 0, {"#": ("t", 0)})
+
+
+def carve_cap(name, f):
+    if name in ("top", "bottom"):
+        return
+    # a crown band: a row of glowing teeth
+    f.groove(0, 10, f.w - 1, 20)
+    for x in range(2, f.w - 4, 7):
+        for k in range(4):
+            for j in range(k, 6 - k):
+                f.glow(x + j - 1, 18 - k * 2, 1 + k // 2)
+                f.glow(x + j - 1, 17 - k * 2, 1 + k // 2)
+
+
+CRY = {   # crying obsidian blocks: (face, block col, block row) -> drips
+    "base": {"front": {(1, 1): 1}, "left": {(3, 1): 2}, "back": {(0, 1): 1, (4, 0): 1}, "right": {(2, 1): 1}},
+    "lower": {"front": {(2, 3): 2}, "right": {(0, 1): 1, (3, 4): 1}, "back": {(1, 0): 1}},
+    "middle": {"left": {(2, 1): 2}, "back": {(3, 2): 1}},
+    "head": {"top": {(1, 1): 1, (3, 3): 1}},
+    "cap": {"front": {(0, 1): 1}, "back": {(2, 0): 1}, "top": {(1, 2): 1}},
+}
+CARVE = {"base": carve_base, "step": carve_step, "lower": carve_lower, "middle": carve_middle, "head": carve_head,
+         "cap": carve_cap}
+FLAT = {"light": 0, "dark": 0}
+styles = {"pivot": {"ramp": "obsidian"}}
+bone("body", None, at=(0, 0, 0))
+for k, (nm, (x0, x1, y0, y1, z0, z1)) in enumerate(MASSES.items()):
+    size = [x1 - x0, y1 - y0, z1 - z0]
+    styles[nm] = {"ramp": "obsidian", "tone": 1, "light": 0, "rim": FLAT,
+                  "stamps": mass(size, seed=41 + k * 7, crying=CRY.get(nm), carve=CARVE[nm], calm=nm == "head")}
+    part(nm, "body", size, nm, centre=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
+
+
+def glassy(size, seed, rise=True):
+    """A glassy obsidian crystal: tiles a shade lighter, a bright top edge, pale glints."""
+    def carve(name, f):
+        for y in range(f.h):
+            for x in range(f.w):
+                f.add(x, y, 1 if name != "bottom" else 0)
+        if name not in ("top", "bottom"):
+            for y in range(f.h):
+                f.add(f.w // 2, y, 2)          # a lit facet down the middle
+    return mass(size, seed, carve=carve, lip=2, seam=1)
+
+
+# ======================================================================= the crown of spires
+SPIRES = [  # (x, z, size, rot)
+    ((0, 0), [16, 26, 16], (0, 45, 0)),
+    ((17, 17), [10, 16, 10], (-14, 45, 16)),
+    ((-17, 17), [10, 13, 10], (-16, -45, -14)),
+    ((17, -17), [10, 12, 10], (16, -45, 14)),
+    ((-17, -17), [10, 18, 10], (15, 45, -16)),
 ]
+for k, ((x, z), size, rot) in enumerate(SPIRES):
+    st = f"spire_{k}"
+    styles[st] = {"ramp": "obsidian", "tone": 2, "light": 0, "rim": FLAT, "stamps": glassy(size, 300 + k)}
+    part(st, "cap", size, st, at=(x, 247, z), offset=(0, size[1] / 2, 0), rot=rot)
+    tip = [max(4, size[0] // 2), max(5, size[1] // 2), max(4, size[2] // 2)]
+    styles[st + "_tip"] = {"ramp": "obsidian", "tone": 3, "light": 0, "rim": FLAT, "stamps": glassy(tip, 400 + k)}
+    part(st + "_tip", st, tip, st + "_tip", rel=(0, size[1] - 1, 0), offset=(0, tip[1] / 2, 0), rot=(0, 20, 0))
+
+# ======================================================================= horns and crystals
+# great glassy obsidian horns rising out of the eye stone's top corners, leaning out; crystals jutting from the masses
+HORNS = [((34, 34), [9, 22, 9], 34), ((-34, 34), [9, 18, 9], 30), ((34, -34), [9, 19, 9], 31), ((-34, -34), [9, 24, 9], 36)]
+for k, ((x, z), size, tilt) in enumerate(HORNS):
+    yaw = math.degrees(math.atan2(x, z))
+    hid = f"horn_{k}"
+    styles[hid] = {"ramp": "obsidian", "tone": 2, "light": 0, "rim": FLAT, "stamps": glassy(size, 320 + k)}
+    part(hid, "head", size, hid, at=(x, 210, z), offset=(0, size[1] / 2, 0), rot=(tilt, yaw, 0))
+    tip = [6, int(size[1] * 0.7), 6]
+    styles[hid + "_tip"] = {"ramp": "obsidian", "tone": 3, "light": 0, "rim": FLAT, "stamps": glassy(tip, 330 + k)}
+    part(hid + "_tip", hid, tip, hid + "_tip", rel=(0, size[1] - 1, 0), offset=(0, tip[1] / 2, 0), rot=(14, 0, 0))
+CRYSTALS = [((38, -38), 28, [7, 13, 7], 40), ((-38, 38), 26, [6, 11, 6], 44), ((-34, -26), 100, [6, 12, 6], 38),
+            ((26, 34), 98, [6, 10, 6], 42)]
+for k, ((x, z), y, size, tilt) in enumerate(CRYSTALS):
+    yaw = math.degrees(math.atan2(x, z))
+    cid = f"crystal_{k}"
+    styles[cid] = {"ramp": "obsidian", "tone": 3, "light": 0, "rim": FLAT, "stamps": glassy(size, 340 + k)}
+    part(cid, "body", size, cid, at=(x, y, z), offset=(0, size[1] / 2 - 2, 0), rot=(tilt, yaw, 0))
+
+# ======================================================================= the eyes and brows
 
 
-def whole(v, lo=1):
-    """Round to whole pixels."""
-    return max(lo, int(round(v)))
+def eye_art():
+    """28 x 14: an almond of violet light in a dark crease, shaded under its lid, hottest in the middle."""
+    rows = []
+    for y in range(EH):
+        row = ""
+        for x in range(EW):
+            u = (x + 0.5 - EW / 2) / (EW / 2)
+            v = (y + 0.5 - EH / 2) / (EH / 2)
+            lim = (1.0 - abs(u) ** 1.7) ** 0.75
+            inner = (1.0 - abs(u * 1.08) ** 1.7) ** 0.75 if abs(u * 1.08) < 1 else 0
+            if abs(v) > lim:
+                row += "."
+            elif abs(v) > inner * 0.80 or abs(u) > 0.93:
+                row += "k"                                   # the crease
+            elif v < -0.38 * inner:
+                row += "l" if v < -0.6 * inner else "m"      # shaded under the upper lid
+            elif abs(u) > 0.7:
+                row += "m"
+            elif v > 0.45 * inner:
+                row += "s"
+            else:
+                row += "S" if abs(u) > 0.4 else "T"
+        rows.append(row)
+    return rows
 
 
-for k, (x, z, h, w, lz, lx) in enumerate(SPIKES):
-    lz = -abs(lz) if x > 0 else abs(lz) if x < 0 else 0     # every spike leans away from the middle
-    h0, h1, h2 = whole(h * 0.45), whole(h * 0.35), whole(h * 0.32)
-    b = part(f"spike_{k}", "crown", [w, h0, w], "spike", at=(x, 93.0, z), offset=(0, h0 / 2, 0),
-             rot=(lx, 45 + 7 * k, lz))
-    m = part(f"spike_{k}_mid", b["id"], [whole(w * 0.66), h1, whole(w * 0.66)],
-             "spike", rel=(0, h0 - 0.5, 0), offset=(0, h1 / 2, 0), rot=(lx * 0.25, 14, lz * 0.35))
-    part(f"spike_{k}_tip", m["id"], [whole(w * 0.36), h2, whole(w * 0.36)],
-         "spike_tip", rel=(0, h1 - 0.5, 0), offset=(0, h2 / 2, 0), rot=(lx * 0.2, -12, lz * 0.45))
-# blocky teeth along the brow band's front and back edges
-for k, x in enumerate((-12.5, -4.5, 4.5, 12.5)):
-    for side, z in (("f", 8.0), ("b", -8.0)):
-        part(f"tooth_{side}{k}", "crown", [3, 4, 3], "spike", at=(x, 94.0, z), offset=(0, 1.5, 0),
-             rot=(10 if z > 0 else -10, 45, -x * 1.2))
+def iris_art():
+    """12 x 12: violet rings round a black slit pupil with a hot rim."""
+    rows = []
+    c = IRIS / 2
+    for y in range(IRIS):
+        row = ""
+        for x in range(IRIS):
+            d = math.hypot(x + 0.5 - c, y + 0.5 - c)
+            px = abs(x + 0.5 - c)
+            py = abs(y + 0.5 - c)
+            if d > c:
+                row += "."
+            elif px < 1.0 and py < 4.6 - (0.0 if px < 0.5 else 1.0):
+                row += "p"                                 # the slit
+            elif px < 2.0 and py < 4.0:
+                row += "h"                                 # its hot rim
+            elif d > c - 1.0:
+                row += "o"                                 # the dark outer ring
+            elif d > c - 2.2:
+                row += "i"
+            else:
+                row += "j"
+        rows.append(row)
+    return rows
 
-# ======================================================================= the three eyes (a triangle on the face)
-# Each eye looks out through a rectangular socket cut in the slab's face (a transparent stamp ringed by a dark crease).
-# Behind the socket, back to front: the glowing eye box (1 px bigger than the socket all round, its front 0.5 px behind
-# the face), the pupil card (it wanders and tightens) and the obsidian lid card, which covers the socket's top row (a
-# heavy-lidded glare; slanted with the brows on the lower pair). The face clips pupil and lid to the socket. The lid's
-# pivot is its top edge, so scaling it in y drops it over the whole socket: a blink.
-FACE_Z = 8.0
-# (x, y, socket w, socket h, unused, lid height, lid slant): eye_0 top, eye_1 lower left, eye_2 lower right
-EYES = [(0, 77.5, 8, 3, 0, 1, 0), (8, 65.5, 8, 3, 0, 1, 9), (-8, 65.5, 8, 3, 0, 1, -9)]
-PUPIL = ["Ww", "wW"]
-for k, (x, y, w, h, _, lid_h, slant) in enumerate(EYES):
-    bone(f"eye_{k}", "body", at=(x, y, FACE_Z))
-    part(f"eye_{k}_ball", f"eye_{k}", [w + 2, h + 2, 1], f"eye_ball_{k}", rel=(0, 0, -1.0))   # front at z 7.5
-    card(f"eye_{k}_pupil", f"eye_{k}", PUPIL, "pupil", rel=(0, -0.5, -0.4))                      # z 7.6
-    card(f"eye_{k}_lid", f"eye_{k}", [("L" * (w + 4))] * lid_h, "lid", rel=(0, h / 2, -0.2),      # z 7.8
-         offset=(0, -lid_h / 2, 0), rot=(0, 0, slant))
-for k, s in ((1, 1), (2, -1)):     # heavy brows slanting down to the middle: an angry V
-    part(f"brow_{k}", "body", [11, 2, 3], "brow", centre=(s * 8.5, 69.5, 8.5), rot=(0, 0, s * 13))
-part("brow_0", "body", [12, 2, 3], "brow", centre=(0, 81.0, 8.5))
 
-# ======================================================================= the debris ring
-SHARD_Y = 23.0
-bone("shards", None, at=(0, SHARD_Y, 0))
+EYE_KEY = {"k": "obsidian:0", "l": "eyeglow:1", "m": "eyeglow:2", "s": "eyeglow:3", "S": "eyeglow:4", "T": "eyeglow:5"}
+IRIS_KEY = {"o": "crying:0", "i": "crying:2", "j": "crying:4", "h": "eyeglow:6", "p": "obsidian:0"}
+styles["eye"] = {"ramp": "eyeglow", "tone": 3, "light": 0, "rim": FLAT, "art_key": EYE_KEY}
+styles["iris"] = {"ramp": "crying", "tone": 3, "light": 0, "rim": FLAT, "art_key": IRIS_KEY}
+styles["brow"] = {"ramp": "obsidian", "tone": 2, "light": 0, "rim": FLAT,
+                  "stamps": mass([24, 7, 8], 77, carve=lambda n, f: [f.add(x, f.h - 1, -2) for x in range(f.w)]
+                                 if n in ("front", "back") else None, lip=2, seam=1)}
+for k, ((nx, nz), ry) in enumerate(EYE_DIRS):
+    bone(f"face_{k}", "head", at=(nx * HEAD_HALF, EYE_Y, nz * HEAD_HALF), rot=(0, ry, 0))
+    card(f"eye_{k}", f"face_{k}", eye_art(), "eye", rel=(0, 0, 0.25))
+    card(f"iris_{k}", f"eye_{k}", iris_art(), "iris", rel=(0, -0.5, 0.25))
+    # a heavy brow over it, two slabs slanting down to the middle: a glare
+    for sgn, side in ((1, "l"), (-1, "r")):
+        part(f"brow_{k}_{side}", f"face_{k}", [24, 7, 8], "brow", rel=(sgn * 11.5, EH / 2 + 5.5, 3.0),
+             rot=(0, 0, sgn * 13))
+
+# ======================================================================= drifting chunks round the eye stone
+bone("shards", "body", at=(0, 200, 0))
 rng = random.Random(11)
 SHARDS = []
-for k in range(11):
-    a = 360.0 * k / 11 + rng.uniform(-9, 9)
-    rad = rng.uniform(21.5, 26)
-    y = rng.uniform(-4.5, 5)
-    kind = ["shard", "shard_vein", "shard", "rubble_end", "shard_vein", "shard", "rubble_purpur", "shard",
-            "shard_vein", "rubble_end", "shard"][k]
-    size = [rng.choice([4, 4, 5, 5, 6]), rng.choice([4, 5, 6, 7, 8]), rng.choice([3, 4, 4])]
-    if kind.startswith("rubble"):
-        size = [rng.choice([4, 5]), 4, rng.choice([4, 5])]
-    rot = (rng.uniform(-35, 35), rng.uniform(0, 90), rng.uniform(-40, 40))
+for k in range(8):
+    a = 360.0 * k / 8 + rng.uniform(-12, 12)
+    rad = rng.uniform(54, 60)
+    y = rng.uniform(-14, 22)
+    size = [rng.choice([5, 6, 7]), rng.choice([5, 6, 8]), rng.choice([4, 5, 6])]
     sid = f"shard_{k}"
-    part(sid, "shards", size, kind, rel=(rad * math.sin(math.radians(a)), y, rad * math.cos(math.radians(a))), rot=rot)
-    if k % 3 == 0:     # a splinter chipped off the bigger chunks
-        part(f"{sid}_chip", sid, [2, 3, 2], "shard", rel=(size[0] * 0.5 + 0.6, size[1] * 0.3, 0), rot=(0, 30, -35))
+    styles[sid] = {"ramp": "obsidian", "tone": 2, "light": 0, "rim": FLAT,
+                   "stamps": mass(size, 500 + k, crying={"front": {(0, 0): 1}} if k % 3 == 0 else None, lip=1, seam=1)}
+    part(sid, "shards", size, sid, rel=(rad * math.sin(math.radians(a)), y, rad * math.cos(math.radians(a))),
+         rot=(rng.uniform(-30, 30), rng.uniform(0, 90), rng.uniform(-35, 35)))
     SHARDS.append((sid, a, rad, y))
 
-
-# ======================================================================= the hands
-def H(n, s):
-    return n.replace("#", "l" if s > 0 else "r")
-
-
-HAND_REST = (37.0, 46.0, 11.0)                  # palm centre of hand_l; hand_r mirrors it across x
-HAND_ROT = (12.0, -10.0, -16.0)                 # pitch the fingers down, yaw them in, roll the palm toward the body
-# index (0) to little finger (3): x across the palm (inner side first), proximal / distal lengths, width
-FINGERS = [(-7.5, 8, 7, 5), (-2.5, 9, 8, 5), (2.5, 9, 7, 5), (7.5, 7, 6, 4)]
-FIST_CURL = [(84, 96), (88, 98), (86, 98), (82, 94)]
-
-
-def hand(s):
-    n = "l" if s > 0 else "r"
-    hx, hy, hz = HAND_REST
-    root = bone(f"hand_{n}", None, at=(s * hx, hy, hz), rot=(HAND_ROT[0], s * HAND_ROT[1], s * HAND_ROT[2]))
-    hid = root["id"]
-    part(f"palm_{n}", hid, [20, 8, 17], "stone_palm", rel=(0, 0, 0))
-    part(f"back_{n}", hid, [17, 2, 12], "hand_plate", rel=(0, 4.5, -1.0), rot=(-3, 0, 0))
-    part(f"knuckles_{n}", hid, [21, 4, 4], "knuckle_plate", rel=(0, 2.5, 7.0))
-    # the broken wrist: a jagged obsidian cuff, its torn stump glowing
-    part(f"cuff_{n}", hid, [16, 9, 5], "cuff", rel=(0, 0.5, -10.0))
-    part(f"stump_{n}", hid, [12, 6, 1], "stump", rel=(0, 0.5, -13.0))
-    for j, (rel, sz, rot) in enumerate([((s * 5, 4.5, -10), [3, 5, 3], (-30, 20, s * -25)),
-                                        ((s * -4.5, 4, -10.5), [3, 4, 3], (-35, 10, s * 20)),
-                                        ((s * 7, -3, -10), [3, 4, 3], (-150, 15, s * -30))]):
-        part(f"cuff_spike_{n}{j}", hid, sz, "cuff_spike", rel=rel, offset=(0, sz[1] / 2, 0), rot=rot)
-    # four fingers on the knuckle line, each a proximal and a distal joint, an obsidian claw at the end
-    for k, (fx, l1, l2, w) in enumerate(FINGERS):
-        f = part(f"finger_{n}_{k}", hid, [w, 5, l1], "finger", rel=(s * fx, 0.25, 8.0), offset=(0, 0, l1 / 2),
-                 rot=(18 + 2 * k, s * (-3 + 2.5 * k), 0))
-        part(f"finger_{n}_{k}_plate", f["id"], [w + 1, 1, l1 - 2], "finger_plate", rel=(0, 3.0, l1 / 2 - 0.5))
-        t = part(f"finger_{n}_{k}_tip", f["id"], [w - 1, 4, l2], "finger", rel=(0, -0.5, l1 - 0.5),
-                 offset=(0, 0, l2 / 2), rot=(22, 0, 0))
-        part(f"finger_{n}_{k}_claw", t["id"], [w - 2, 2, 3], "claw", rel=(0, 0.5, l2 - 0.25), offset=(0, 0, 1),
-             rot=(28, 0, 0))
-    # the thumb, on the inner side near the wrist, angled forward and in
-    th = part(f"thumb_{n}", hid, [5, 5, 8], "finger", rel=(s * -9.0, -1.0, -1.5), offset=(0, 0, 4),
-              rot=(22, s * -38, s * 10))
-    part(f"thumb_{n}_plate", th["id"], [6, 1, 5], "finger_plate", rel=(0, 3.0, 4))
-    tt = part(f"thumb_{n}_tip", th["id"], [4, 4, 6], "finger", rel=(0, -0.5, 7.5), offset=(0, 0, 3.0),
-              rot=(18, 0, 0))
-    part(f"thumb_{n}_claw", tt["id"], [3, 2, 3], "claw", rel=(0, 0.5, 6.0), offset=(0, 0, 1), rot=(28, 0, 0))
-
-
-hand(1)
-hand(-1)
-
-# ======================================================================= palette and paint
-RAMPS = ramps("obsidian", "crying", "eyeglow", "stone", "gold", "purpur", "endstone")
-RUNE_KEY = {"r": "crying:3", "R": "crying:5", "g": "obsidian:0", "w": "obsidian:1"}
-FW, FH = 30, 52       # body front in texels; row 0 is y = 88
-
-
-def face_xy(x, y):
-    return int(round(x + 15)), int(round(88 - y))
-
-
-FACE_STAMPS = []
-for k, (x, y, w, h, _, lid_h, slant) in enumerate(EYES):
-    # the socket: a see-through opening ringed by a dark crease, a glowing tear running down from its lower corner
-    art = ["k" * (w + 2)] + ["k" + "_" * w + "k" for _ in range(h)] + ["k" * (w + 2)]
-    tears = []
-    if k:   # the lower eyes cry from their outer corners (image-right on eye_1, the left side; image-left on eye_2)
-        col = w if k == 1 else 1
-        tears = ["".join(c if i == col else "." for i in range(w + 2)) for c in "tTt"]
-    cx, cy = face_xy(x - w / 2, y + h / 2)
-    FACE_STAMPS.append({"face": "front", "at": [cx - 1, cy - 1], "art": art + tears,
-                        "key": {"k": "obsidian:0", "t": "crying:3", "T": "crying:5"}})
-COL_MID = rune_column(2, seed=3)
-FACE_STAMPS.append({"face": "front", "at": [FW // 2 - len(COL_MID[0]) // 2, 27], "art": COL_MID, "key": RUNE_KEY})
-# a glowing crack splitting the face from the brow band down past eye_2
-FACE_STAMPS.append({"face": "front", "at": [2, 0], "art": crack_line(7, 20, seed=5, x0=2, branches=2),
-                    "key": {"c": "crying:3", "C": "crying:5", "d": "obsidian:0"}})
-FLANK_COL = rune_column(4, seed=21)
-HAND_RUNE = ["..rrr..", ".r...r.", "r..R..r", "r.RRR.r", "r..R..r", ".r...r.", "..rrr.."]
-
-SHADE_LOW = {"id": "shade_low", "op": "gradient", "axis": "y", "amount": 0.6}
-styles = {
-    "obsidian": obsidian(),
-    "slab_face": obsidian(3.2, tears=0.25, layers=[SHADE_LOW], stamps=FACE_STAMPS),
-    "slab_flank": obsidian(3.4, tears=0.3, layers=[SHADE_LOW],
-                           stamps=[{"faces": ["left", "right"], "at": [1, 4], "art": FLANK_COL, "key": RUNE_KEY}]),
-    "slab_back": obsidian(3.0, tears=0.6),
-    "slab_dark": obsidian(2.6),
-    "slab_lower": obsidian(3.0, tears=0.4, layers=[SHADE_LOW]),
-    "slab_point": obsidian(3.0, tears=0.7, layers=[SHADE_LOW]),
-    "slab_chunk": obsidian(3.2),
-    "crown_band": obsidian(3.0, tears=0.2),
-    "gold_trim": skin("gold", 4.2, grain=0.6, lip=1.6, shade=-1.4, clusters=False, dark_low=0, layers=[
-        {"id": "studs", "op": "stripes", "axis": "x", "period": 4.0, "width": 0.25, "shift": 1.6}]),
-    "spike": obsidian(3.6, layers=[{"id": "rise", "op": "gradient", "axis": "y", "amount": 0.6}]),
-    "spike_tip": obsidian(4.4, streaks=False, layers=[{"id": "rise", "op": "gradient", "axis": "y", "amount": 0.8}]),
-    "brow": obsidian(3.4, layers=[{"id": "under", "op": "fill", "ramp": "crying", "tone": 1.4, "faces": ["bottom"]}]),
-    # the eye: enderman violet, brightest in the middle row, darker at its ends
-    "pupil": {"ramp": "eyeglow", "tone": 6, "light": 0, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
-              "art_key": {"W": "eyeglow:6", "w": "eyeglow:5"}},
-    "lid": {"ramp": "obsidian", "tone": 4, "light": 0, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
-            "art_key": {"L": "obsidian:5"}},
-    "shard": obsidian(3.2),
-    "shard_vein": obsidian(3.0, tears=1.0),
-    "rubble_end": skin("endstone", 5.0, grain=1.0, lip=1.2, shade=-1.0, dark_low=0,
-                       layers=[{"id": "pits", "op": "spots", "count": 4, "radius": [0.4, 0.7], "shift": -1.4}]),
-    "rubble_purpur": skin("purpur", 4.6, grain=0.6, lip=1.2, shade=-1.0, dark_low=0,
-                          layers=[{"id": "bricks", "op": "stripes", "axis": "y", "period": 2.0, "width": 0.3,
-                                   "shift": -1.4}]),
-    # the hands: weathered grey-violet stone, armoured in obsidian
-    "stone_palm": skin("stone", 5.0, grain=1.0, lip=1.4, shade=-1.0, layers=[
-        {"id": "cracks", "op": "cracks", "scale": 3.0, "width": 0.05, "shift": -1.6},
-        {"id": "lines", "op": "cracks", "scale": 4.0, "width": 0.06, "threshold": 0.55, "ramp": "crying",
-         "tone": 2.6, "seed": 6, "faces": ["bottom"]}]),
-    "finger": skin("stone", 5.2, grain=0.9, lip=1.4, shade=-1.0, layers=[
-        {"id": "creases", "op": "stripes", "axis": "z", "period": 4.0, "width": 0.2, "shift": -1.4,
-         "faces": ["bottom", "left", "right"]}]),
-    "finger_plate": obsidian(3.6, streaks=False),
-    "hand_plate": obsidian(3.4, stamps=[{"face": "top", "at": "center", "art": HAND_RUNE, "key": RUNE_KEY}]),
-    "knuckle_plate": obsidian(3.2),
-    "claw": obsidian(4.2, streaks=False, layers=[{"id": "edge", "op": "gradient", "axis": "z", "amount": 0.8}]),
-    "cuff": obsidian(3.0, tears=0.4),
-    "cuff_spike": obsidian(4.0, streaks=False),
-    "stump": skin("crying", 4.0, grain=0.8, light=0.2, lip=0.8, shade=-0.8, clusters=False, dark_low=0, layers=[
-        {"id": "core", "op": "spots", "count": 3, "radius": [0.8, 1.4], "ramp": "crying", "tone": 6.2,
-         "faces": ["back"]}]),
-}
-for k, (x, y, w, h, _, lid_h, slant) in enumerate(EYES):
-    # the eye behind the socket: a violet slit, white-hot along its middle row, deep violet at its ends and edges
-    ew, eh = w + 2, h + 2
-    rows = []
-    for j in range(eh):
-        row = ""
-        for i in range(ew):
-            edge = i in (0, ew - 1) or j in (0, eh - 1)
-            end = i in (1, ew - 2)
-            mid = j == eh // 2 + (0 if eh % 2 else -1) or j == eh // 2
-            row += "a" if edge else ("b" if end else ("d" if mid else "c"))
-        rows.append(row)
-    styles[f"eye_ball_{k}"] = {
-        "ramp": "eyeglow", "tone": 2, "light": 0, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
-        "stamps": [{"face": "front", "at": "top-left", "art": rows,
-                    "key": {"a": "eyeglow:0", "b": "eyeglow:2", "c": "eyeglow:3", "d": "eyeglow:4"}}]}
-
 # ======================================================================= clips
-# Poses are dicts of offsets from the rest pose ({part: {"r"|"p"|"s": [x, y, z]}}) keyed on timelines (hex_kit).
-# Hand positions are model-space offsets of the hand roots; x is written "outward", so one pose serves both hands.
-HANDS = (1, -1)
-EYE_IDS = [f"eye_{k}" for k in range(3)]
+EYES = range(4)
+LEN_IDLE = 6.0
 
 
-def hn(s):
-    return "l" if s > 0 else "r"
+def eye_scale(k, sy, sx=0.0):
+    return {f"eye_{k}": {"s": [sx, sy, 0]}}
 
 
-def hpos(s, x=0, y=0, z=0):
-    return {f"hand_{hn(s)}": {"p": [s * x, y, z]}}
-
-
-def hrot(s, x=0, y=0, z=0):
-    return {f"hand_{hn(s)}": {"r": [x, s * y, s * z]}}
-
-
-def hscale(s, x=0, y=0, z=0):
-    return {f"hand_{hn(s)}": {"s": [x, y, z]}}
-
-
-def digits(s, curl=0.0, tip=None, spread=0.0, thumb=0.0, thumb_in=0.0):
-    """One hand's fingers: `curl` degrees at the knuckles (+ toward the palm), `tip` at the middle joints, `spread`
-    fans them apart (degrees at the outer fingers), `thumb` curls the thumb, `thumb_in` swings it across the palm."""
-    n = hn(s)
-    tip = curl if tip is None else tip
-    p = {}
-    for k in range(4):
-        fan = spread * (-1.0, -0.35, 0.35, 1.0)[k]
-        p[f"finger_{n}_{k}"] = {"r": [curl + (k - 1.5) * 0.04 * abs(curl), s * fan, 0]}
-        p[f"finger_{n}_{k}_tip"] = {"r": [tip, 0, 0]}
-    p[f"thumb_{n}"] = {"r": [thumb, s * -thumb_in, 0]}
-    p[f"thumb_{n}_tip"] = {"r": [thumb * 0.8, 0, 0]}
-    return p
-
-
-def fist(s, tight=0.0):
-    return digits(s, 68 + tight, 80 + tight, thumb=26 + tight * 0.5, thumb_in=34)
-
-
-def open_hand(s, amt=1.0):
-    return digits(s, -24 * amt, -14 * amt, spread=16 * amt, thumb=-12 * amt, thumb_in=-22 * amt)
-
-
-def body(x=0, y=0, z=0, px=0, py=0, pz=0):
-    return {"body": {"r": [x, y, z], "p": [px, py, pz]}}
-
-
-def eyes(sx, sy=None, which=EYE_IDS):
-    sy = sx if sy is None else sy
-    return {e: {"s": [sx, sy, 0]} for e in which}
-
-
-def pupils(sx):
-    """The irises tighten (sx < 0) or widen, staying round."""
-    return {f"{e}_pupil": {"s": [sx, sx, 0]} for e in EYE_IDS}
-
-
-def both(fn, *a, **kw):
-    return add(*[fn(s, *a, **kw) for s in HANDS])
-
-
-def lid_shut(k):
-    """The y-scale offset that drops eye_k's upper lid over the whole opening (a little more for a slanted lid)."""
-    x, y, w, h, iris, lid_h, slant = EYES[k]
-    return round((h + 0.5 + (1.0 if slant else 0.0)) / lid_h - 1.0, 3)
-
-
-def blink(k, t, dur=0.18, length=6.0):
-    """eye_k's upper lid drops shut and lifts again."""
-    shut = lid_shut(k)
-    return {"part": f"eye_{k}_lid", "channel": "scale", "ease": "ease",
-            "keys": [[0, [0, 0, 0]], [round(t, 3), [0, 0, 0]], [round(t + dur * 0.4, 3), [0, shut, 0]],
-                     [round(t + dur * 0.6, 3), [0, shut, 0]], [round(t + dur, 3), [0, 0, 0]], [length, [0, 0, 0]]]}
-
-
-def const(part_, v, length, ch="rotation"):
-    return {"part": part_, "channel": ch, "keys": [[0, list(v)], [length, list(v)]], "ease": "linear"}
+def blink(k, t, length, dur=0.22):
+    return {"part": f"eye_{k}", "channel": "scale", "ease": "ease",
+            "keys": [[0, [0, 0, 0]], [round(t, 3), [0, 0, 0]], [round(t + dur * 0.4, 3), [0, -0.92, 0]],
+                     [round(t + dur * 0.6, 3), [0, -0.92, 0]], [round(t + dur, 3), [0, 0, 0]], [length, [0, 0, 0]]]}
 
 
 ANIM = {}
-
-# ---- idle (6 s loop): the slab breathes up and down and sways; the hands drift on their own beat, fingers flexing
-# in a wave; the eyes blink now and then and the pupils wander; the debris ring turns once and every shard bobs and
-# tumbles.
-L = 6.0
-tr = [spin("shards", L, 1.0),
-      osc("body", None, [0, 1.5, 0], 2, ch="position"), osc("body", "x", 1.0, 1, 0.1), osc("body", "z", 1.2, 1, 0.35),
-      blink(0, 2.1, length=L), blink(1, 4.6, length=L), blink(2, 4.62, length=L)]
-for k in range(3):
-    tr.append(osc(f"eye_{k}_pupil", None, [0.6, 0.2, 0], 1, 0.15 * k, ch="position"))
-for s, ph in ((1, 0.0), (-1, 0.42)):
-    n = hn(s)
-    tr += [osc(f"hand_{n}", None, [0.8 * s, 2.4, 1.0], 2, ph + 0.1, ch="position"),
-           osc(f"hand_{n}", "z", 4 * s, 1, ph + 0.2), osc(f"hand_{n}", "x", 3, 1, ph + 0.55),
-           osc(f"thumb_{n}", "x", 6, 1, ph + 0.3)]
-    for k in range(4):
-        tr += [osc(f"finger_{n}_{k}", "x", 7, 1, ph + 0.07 * k), osc(f"finger_{n}_{k}_tip", "x", 9, 1, ph + 0.07 * k + 0.06)]
+# ---- idle: the irises roam, the eyes blink out of step, the chunks drift round and bob
+tr = [spin("shards", LEN_IDLE, 1.0)]
+for k, t in zip(EYES, (1.3, 4.1, 2.6, 5.0)):
+    tr.append(blink(k, t, LEN_IDLE))
+    tr.append(osc(f"iris_{k}", None, [2.4, 0.6, 0], 1, 0.23 * k, ch="position"))
 for sid, a, rad, y in SHARDS:
     h = sum(map(ord, sid))
-    tr += [osc(sid, None, [0, 1.3, 0], 2 + h % 2, (h % 10) / 10.0, ch="position"),
-           osc(sid, "x", 14, 1, (h % 7) / 7.0), osc(sid, "z", 11, 1, (h % 5) / 5.0)]
-ANIM["idle"] = {"length": L, "loop": True, "tracks": tr}
+    tr += [osc(sid, None, [0, 2.0, 0], 2, (h % 10) / 10.0, ch="position"), osc(sid, "x", 18, 1, (h % 7) / 7.0),
+           osc(sid, "z", 14, 1, (h % 5) / 5.0)]
+ANIM["idle"] = {"length": LEN_IDLE, "loop": True, "tracks": tr}
 
-# ---- stare (2 s loop, an overlay on idle): it leans in over its prey, the eyes bulge and throb, the lids lift off
-# the irises and the irises tighten into a glare, the hands lift a little and curl into claws, the debris trembles.
-L = 2.0
-tr = [const("body", [5, 0, 0], L), osc("body", "x", 0.8, 2),
-      const("body", [0, -1.0, 2.0], L, ch="position")]
-for k in range(3):
-    tr += [const(f"eye_{k}", [0.16, 0.24, 0], L, ch="scale"), osc(f"eye_{k}", None, [0.05, 0.07, 0], 2, 0.1 * k, ch="scale"),
-           const(f"eye_{k}", [0, 0, 0.2], L, ch="position"),
-           const(f"eye_{k}_pupil", [-0.2, -0.2, 0], L, ch="scale"),
-           const(f"eye_{k}_lid", [0, -0.4, 0], L, ch="scale")]
-for s in HANDS:
-    n = hn(s)
-    tr += [const(f"hand_{n}", [s * -2.0, 3.0, 4.0], L, ch="position"), const(f"hand_{n}", [-6, 0, 0], L)]
-    for k in range(4):
-        tr += [const(f"finger_{n}_{k}", [14, 0, 0], L), const(f"finger_{n}_{k}_tip", [22, 0, 0], L),
-               osc(f"finger_{n}_{k}", "x", 4, 2, 0.1 * k + (0 if s > 0 else 0.5))]
+# ---- sleep: the eyes narrowed to glowing slits, the chunks settled low and still
+L = 4.0
+tr = [{"part": f"eye_{k}", "channel": "scale", "ease": "linear", "keys": [[0, [0, -0.86, 0]], [L, [0, -0.86, 0]]]}
+      for k in EYES]
+tr += [{"part": f"iris_{k}", "channel": "scale", "ease": "linear", "keys": [[0, [-0.4, 0, 0]], [L, [-0.4, 0, 0]]]}
+       for k in EYES]
+tr.append({"part": "shards", "channel": "position", "ease": "linear", "keys": [[0, [0, -10, 0]], [L, [0, -10, 0]]]})
+tr.append(osc("shards", "y", 4, 1))
 for sid, a, rad, y in SHARDS:
-    tr.append(osc(sid, None, [0.25, 0.35, 0.25], 4, (sum(map(ord, sid)) % 9) / 9.0, ch="position"))
-ANIM["stare"] = {"length": L, "loop": True, "tracks": tr}
+    tr.append(osc(sid, None, [0, 0.8, 0], 1, (sum(map(ord, sid)) % 9) / 9.0, ch="position"))
+ANIM["sleep"] = {"length": L, "loop": True, "tracks": tr}
 
+# ---- wake: the eyes snap open one by one (overshoot, then settle), the chunks lift, the stone shudders
+L = 2.0
+tr = []
+for k, t0 in zip(EYES, (0.2, 0.45, 0.7, 0.95)):
+    tr.append({"part": f"eye_{k}", "channel": "scale", "ease": "ease", "keys": [
+        [0, [0, -0.86, 0]], [t0, [0, -0.86, 0]], [t0 + 0.12, [0.06, 0.28, 0], "out"], [t0 + 0.3, [0, -0.08, 0]],
+        [t0 + 0.45, [0, 0, 0]], [L, [0, 0, 0]]]})
+    tr.append({"part": f"iris_{k}", "channel": "scale", "ease": "ease", "keys": [
+        [0, [-0.4, 0, 0]], [t0, [-0.4, 0, 0]], [t0 + 0.2, [-0.3, -0.3, 0]], [t0 + 0.6, [0, 0, 0]], [L, [0, 0, 0]]]})
+tr.append({"part": "shards", "channel": "position", "ease": "ease",
+           "keys": [[0, [0, -10, 0]], [0.3, [0, -11, 0]], [1.3, [0, 3, 0], "out"], [L, [0, 0, 0]]]})
+tr.append(keys("shards", "y", [[0, 0], [0.4, 0], [2.0, 160]]))
+tr.append(shake("body", 0.1, 1.2, [0.5, 0, 0.6], freq=14))
+ANIM["wake"] = {"length": L, "loop": False, "tracks": tr}
 
-# ---- slam_l / slam_r (1.2 s): a dip, then the hand flies up high and clenches into a fist, cocked back and
-# trembling over its target (the shadow telegraph), then drives down knuckles-first and crunches into the floor at
-# 0.9 s 2.3 blocks ahead; the slab leans into the blow; the fist springs back to its place.
-def slam(s):
-    n = hn(s)
-    RAISED = add(hpos(s, -6, 36, 9), hrot(s, -58, 8, 10), fist(s))
-    HIT = add(hpos(s, -13, -36, 25), hrot(s, 80, 0, 4), fist(s, 6))
-    keys_ = [
-        (0.0, {}, None),
-        (0.14, add(hpos(s, 3, -3, -3), hrot(s, 10, 0, 0), digits(s, -12, -8, spread=8), body(-1.5, 0, s * 1.0)), "ease"),
-        (0.42, add(RAISED, body(-3, 0, s * -2.5), eyes(0.14)), "out"),
-        (0.72, add(RAISED, hpos(s, -1, 2, 0), hrot(s, -6, 0, 0), body(-3.5, 0, s * -3), eyes(0.18)), "ease"),
-        (0.9, add(HIT, body(4.5, 0, s * -4, py=-2.0), eyes(0.08)), "in"),
-        (0.98, add(HIT, hscale(s, 0.08, -0.1, 0.08), body(5.0, 0, s * -4.5, py=-2.5)), "out"),
-        (1.2, {}, "ease"),
-    ]
-    return timeline(1.2, keys_, lock=False, extra=[
-        jitter(f"hand_{n}", 0.46, 0.74, 3.0, step=0.04, axis=2, seed=3 + s),
-        jitter(f"hand_{n}", 0.48, 0.74, 2.0, step=0.05, axis=0, seed=5 + s),
-        shake("body", 0.9, 1.15, [0.8, 0, 1.4], freq=12)])
+# ---- stare_k: that eye flares wide, its pupil tightens to a needle, it trembles
+for k in EYES:
+    L = 1.0
+    ANIM[f"stare_{k}"] = {"length": L, "loop": True, "tracks": [
+        {"part": f"eye_{k}", "channel": "scale", "ease": "linear", "keys": [[0, [0.1, 0.32, 0]], [L, [0.1, 0.32, 0]]]},
+        osc(f"eye_{k}", None, [0.03, 0.06, 0], 4, 0.0, ch="scale"),
+        {"part": f"iris_{k}", "channel": "scale", "ease": "linear", "keys": [[0, [-0.22, -0.1, 0]], [L, [-0.22, -0.1, 0]]]},
+        osc(f"iris_{k}", None, [0.3, 0.2, 0], 6, 0.0, ch="position")]}
 
+# ---- shudder: the whole stack trembles (hurt, the shrug that throws you off its ledges), the chunks jitter
+L = 0.8
+ANIM["shudder"] = {"length": L, "loop": False, "tracks": [
+    shake("body", 0.0, 0.7, [0.8, 0, 0.9], freq=16),
+    jitter("shards", 0.0, 0.7, 2.0, step=0.05, axis=1, ch="position", seed=4)]}
 
-ANIM["slam_l"] = slam(1)
-ANIM["slam_r"] = slam(-1)
+# ---- summon: every eye blazes wide, the chunks whirl out and up, the stone grinds
+L = 2.0
+tr = [shake("body", 0.3, 1.6, [0.6, 0, 0.7], freq=12),
+      keys("shards", "y", [[0, 0], [0.3, 0], [1.6, 540, "inout_back"], [2.0, 540]]),
+      {"part": "shards", "channel": "position", "ease": "ease",
+       "keys": [[0, [0, 0, 0]], [0.5, [0, 6, 0]], [1.4, [0, 14, 0]], [2.0, [0, 0, 0]]]}]
+for k in EYES:
+    tr.append({"part": f"eye_{k}", "channel": "scale", "ease": "ease", "keys": [
+        [0, [0, 0, 0]], [0.25, [0, -0.6, 0]], [0.6, [0.14, 0.4, 0], "out"], [1.5, [0.14, 0.4, 0]], [2.0, [0, 0, 0]]]})
+    tr.append({"part": f"iris_{k}", "channel": "scale", "ease": "ease", "keys": [
+        [0, [0, 0, 0]], [0.6, [-0.3, -0.15, 0]], [1.5, [-0.3, -0.15, 0]], [2.0, [0, 0, 0]]]})
+for sid, a, rad, y in SHARDS:
+    tr.append({"part": sid, "channel": "position", "ease": "ease", "keys": [
+        [0, [0, 0, 0]], [1.0, [10 * math.sin(math.radians(a)), 4, 10 * math.cos(math.radians(a))], "out"],
+        [1.5, [12 * math.sin(math.radians(a)), 6, 12 * math.cos(math.radians(a))]], [2.0, [0, 0, 0]]]})
+ANIM["summon"] = {"length": L, "loop": False, "tracks": tr}
 
-# ---- grab (1.0 s, the right hand; ends holding): it rears back with the fingers splayed, lunges low 2.2 blocks
-# ahead, snaps shut, squeezes, and lifts its catch up before its eyes, still crushing. Hold the last frame while the
-# victim is held; blend back to idle when it throws.
-s = -1
-CAUGHT = add(hpos(s, -29, -33, 24), hrot(s, 30, 15, 10))
-HELD = add(hpos(s, -31, 18, 17), hrot(s, -14, 34, 4))
-ANIM["grab"] = timeline(1.0, [
-    (0.0, {}, None),
-    (0.16, add(hpos(s, 4, 8, -6), hrot(s, -25, 0, 0), open_hand(s, 1.2), body(-2, 0, 0), eyes(0.1)), "ease"),
-    (0.4, add(hpos(s, -29, -34, 24), hrot(s, 36, 15, 10), open_hand(s, 1.0), body(5, 0, 2), eyes(0.2)), "out"),
-    (0.5, add(CAUGHT, fist(s), body(5, 0, 2), eyes(0.2)), "in"),
-    (0.6, add(CAUGHT, hpos(s, 0, 2, 0), fist(s, 8), hscale(s, 0.06, -0.06, 0.06), body(4, 0, 2), eyes(0.2)), "ease"),
-    (0.88, add(HELD, fist(s, 6), body(-3, 0, 0), eyes(0.24), pupils(-0.22)), "out"),
-    (1.0, add(HELD, hpos(s, 0, -1, 0), fist(s, 10), hscale(s, 0.06, -0.06, 0.06), body(-3, 0, 0), eyes(0.26),
-              pupils(-0.26)), "ease"),
-], lock=False, extra=[jitter("hand_r", 0.88, 1.0, 2.5, step=0.03, axis=2, seed=9)])
-
-# ---- clap (1.2 s): both hands swing up and out, turning their palms in, then rush together low in front and clap at
-# 0.62 s (the floor shockwave), shudder against each other, and float back.
-CLAP_OPEN = lambda s: digits(s, -20, -16, spread=4, thumb=-8, thumb_in=-14)    # noqa: E731
-ANIM["clap"] = timeline(1.2, [
-    (0.0, {}, None),
-    (0.12, add(both(hpos, 2, -3, -2), both(digits, -8, -5), body(-1, py=-1.5)), "ease"),
-    (0.45, add(both(hpos, 16, 20, 10), both(hrot, -10, -22, -74), *[CLAP_OPEN(s) for s in HANDS], body(-4, py=3),
-               eyes(0.16)), "out"),
-    (0.62, add(both(hpos, -33, -33, 21), both(hrot, 0, -4, -74), *[CLAP_OPEN(s) for s in HANDS], body(5, py=-2.5),
-               eyes(0.1)), "in"),
-    (0.7, add(both(hpos, -33, -33, 21), both(hrot, 0, -4, -74), both(hscale, -0.06, 0.05, 0.04),
-              *[CLAP_OPEN(s) for s in HANDS], body(5.5, py=-3)), "out"),
-    (0.86, add(both(hpos, -32.5, -32, 21), both(hrot, 0, -4, -74), *[CLAP_OPEN(s) for s in HANDS], body(4, py=-2)),
-     "ease"),
-    (1.2, {}, "ease"),
-], lock=False, extra=[shake("hand_l", 0.62, 0.86, [0, 0, 3], freq=14), shake("hand_r", 0.62, 0.86, [0, 0, -3], freq=14),
-                      shake("body", 0.62, 0.9, [1.0, 0, 1.2], freq=12)])
-
-
-# ---- summon (2.0 s): it crouches, then rises tall and leans back, flinging both hands up to the sky with the fingers
-# splayed while its eyes blaze and the debris whirls round once and lifts outward; at 1.4 s it drives both hands down
-# flat against the floor (the Obolisks rise), and settles.
-def shard_out(dist, dy):
-    out = {}
-    for sid, a, rad, y in SHARDS:
-        out[sid] = {"p": [dist * math.sin(math.radians(a)), dy, dist * math.cos(math.radians(a))]}
-    return out
-
-
-RAISE = lambda s, up=0: add(hpos(s, 6, 40 + up, -4), hrot(s, -100, 0, -10), digits(s, -18, 8, spread=20, thumb=-10, thumb_in=-25))  # noqa: E731
-DOWN = lambda s: add(hpos(s, -6, -38, 10), hrot(s, 14, 0, 0), digits(s, -16, -10, spread=16, thumb=-10, thumb_in=-20))  # noqa: E731
-ANIM["summon"] = timeline(2.0, [
-    (0.0, {}, None),
-    (0.22, add(body(3, py=-3), both(hpos, 1, -5, 0), both(digits, 20, 25), shard_out(-2, -2)), "ease"),
-    (0.7, add(body(-7, py=7), *[RAISE(s) for s in HANDS], eyes(0.24), shard_out(6, 6)), "out"),
-    (1.2, add(body(-8, py=8), *[RAISE(s, 3) for s in HANDS], eyes(0.3), shard_out(8, 8)), "ease"),
-    (1.4, add(body(7, py=-5), *[DOWN(s) for s in HANDS], eyes(0.12), shard_out(2, -3)), "in"),
-    (1.52, add(body(7.5, py=-5.5), *[DOWN(s) for s in HANDS], both(hscale, 0.06, -0.08, 0.06), eyes(0.1),
-               shard_out(0, -2)), "out"),
-    (2.0, {}, "ease"),
-], lock=False, extra=[
-    keys("shards", "y", [[0, 0], [0.3, 0], [1.45, 360, "inout_back"], [2.0, 360]], ease="ease"),
-    jitter("body", 0.72, 1.2, 1.2, step=0.05, axis=2, seed=12),
-    jitter("hand_l", 0.72, 1.2, 3.0, step=0.04, axis=1, seed=13), jitter("hand_r", 0.72, 1.2, 3.0, step=0.04, axis=1, seed=14),
-    shake("body", 1.4, 1.65, [1.2, 0, 1.0], freq=12)])
-
-# ---- death (3.0 s, alone): the slab convulses and its eyes flicker and gutter out one by one; the hands spasm,
-# claw, then drop like stones and bounce; the debris rains down; the slab sinks onto its point and keels over with
-# a crash that snaps two spikes off its crown. Ends collapsed.
-HAND_DROP = lambda s, b=0: add(hpos(s, 5, -40 + b, 4), hrot(s, 12, 18, 38), digits(s, 8, 12, spread=12, thumb=-6, thumb_in=-10))  # noqa: E731
-death_keys = [
-    (0.0, {}, None),
-    (0.3, add(body(-3, 0, 2, py=2), both(hpos, 3, 5, 0), both(hrot, -10, 0, 12), both(open_hand, 1.3)), "out"),
-    (0.6, add(body(-4, 0, -2, py=3), both(hpos, 2, 7, 2), both(hrot, -4, 0, 6), both(fist, -20)), "ease"),
-    (0.95, add(body(-3, 0, 1, py=3.5), both(hpos, 2, 6, 2), both(digits, 30, 40)), "ease"),
-    (1.45, add(body(0, 0, 0, py=0), *[HAND_DROP(s) for s in HANDS]), "in"),
-    (1.58, add(body(1, 0, -0.5, py=-1), *[HAND_DROP(s, 3) for s in HANDS]), "out"),
-    (1.7, add(body(2, 0, -1, py=-2), *[HAND_DROP(s) for s in HANDS]), "in"),
-    (2.3, add(body(16, 0, -7, py=-11), *[HAND_DROP(s) for s in HANDS]), "in"),
-    (2.42, add(body(14, 0, -6, py=-9.5), *[HAND_DROP(s) for s in HANDS]), "out"),
-    (2.56, add(body(16, 0, -7, py=-11), *[HAND_DROP(s) for s in HANDS]), "in"),
-    (3.0, add(body(16, 0, -7, py=-11), *[HAND_DROP(s) for s in HANDS]), "ease"),
-]
-extra = [shake("body", 0.0, 0.95, [1.5, 0, 2.5], freq=11)]
-for k, t_out in ((1, 0.7), (2, 1.0), (0, 1.35)):     # the eyes start wide, flutter, then the lids fall shut
-    shut = lid_shut(k)
+# ---- death (4 s): the eyes flicker and gutter out to slits, the chunks rain down, then the stack breaks: the cap
+# topples off backwards, the eye stone slides forward off the middle mass and crashes down in front, the middle and
+# lower masses lurch and settle askew. Ends in a heap.
+L = 4.0
+extra = [shake("body", 0.0, 1.2, [0.8, 0, 1.0], freq=12)]
+for k, t_out in zip(EYES, (0.8, 1.05, 1.3, 1.5)):
     extra.append({"part": f"eye_{k}", "channel": "scale", "ease": "ease", "keys": [
-        [0, [0, 0, 0]], [0.1, [0.2, 0.2, 0]], [0.26, [0.12, 0.1, 0]], [t_out - 0.2, [0, 0, 0]], [3.0, [0, 0, 0]]]})
-    extra.append({"part": f"eye_{k}_lid", "channel": "scale", "ease": "ease", "keys": [
-        [0, [0, 0, 0]], [0.1, [0, -0.4, 0]], [0.18, [0, shut * 0.6, 0]], [0.26, [0, -0.2, 0]],
-        [t_out - 0.2, [0, 0, 0]], [t_out - 0.12, [0, shut * 0.8, 0]], [t_out - 0.06, [0, shut * 0.25, 0]],
-        [t_out, [0, shut, 0]], [3.0, [0, shut, 0]]]})
+        [0, [0, 0, 0]], [0.12, [0.1, 0.3, 0]], [0.3, [0, -0.5, 0]], [0.42, [0, 0.1, 0]], [t_out - 0.2, [0, -0.3, 0]],
+        [t_out - 0.1, [0, 0.0, 0]], [t_out, [0, -0.97, 0]], [L, [0, -0.97, 0]]]})
 rng_d = random.Random(4)
 for j, (sid, a, rad, y) in enumerate(SHARDS):
-    t0 = 0.95 + 0.08 * j + rng_d.uniform(0, 0.1)
-    drop = SHARD_Y + y - 2.0
-    tumble = rng_d.choice((-1, 1)) * rng_d.uniform(70, 140)
+    t0 = 0.3 + 0.1 * j + rng_d.uniform(0, 0.1)
+    drop = 200 + y - 3
+    tumble = rng_d.choice((-1, 1)) * rng_d.uniform(70, 160)
     extra.append({"part": sid, "channel": "position", "ease": "ease", "keys": [
-        [0, [0, 0, 0]], [round(t0, 3), [0, 0.6, 0]], [round(t0 + 0.32, 3), [0, -drop, 0], "in"],
-        [round(t0 + 0.42, 3), [0, -drop + 1.5, 0], "out"], [round(t0 + 0.52, 3), [0, -drop, 0], "in"], [3.0, [0, -drop, 0]]]})
+        [0, [0, 0, 0]], [round(t0, 3), [0, 1, 0]], [round(t0 + 0.55, 3), [0, -drop, 0], "in"],
+        [round(t0 + 0.65, 3), [0, -drop + 3, 0], "out"], [round(t0 + 0.75, 3), [0, -drop, 0], "in"], [L, [0, -drop, 0]]]})
     extra.append({"part": sid, "channel": "rotation", "ease": "ease", "keys": [
-        [0, [0, 0, 0]], [round(t0, 3), [0, 0, 0]], [round(t0 + 0.32, 3), [tumble * 0.3, 0, tumble], "in"],
-        [3.0, [tumble * 0.3, 0, tumble]]]})
-extra.append(keys("shards", "y", [[0, 0], [1.0, 40, "out"], [3.0, 40]], ease="ease"))
-for sp, dx, tz in (("spike_3", -10, 95), ("spike_4", 9, -100)):   # the two outer front spikes snap off and fall
-    extra.append({"part": sp, "channel": "position", "ease": "ease", "keys": [
-        [0, [0, 0, 0]], [2.3, [0, 0, 0]], [2.36, [dx * 0.1, 1.5, 1.0], "out"], [2.85, [dx, -80, 6], "in"], [3.0, [dx, -80, 6]]]})
-    extra.append({"part": sp, "channel": "rotation", "ease": "ease", "keys": [
-        [0, [0, 0, 0]], [2.32, [0, 0, 0]], [2.85, [40, 0, tz], "in"], [3.0, [40, 0, tz]]]})
-ANIM["death"] = timeline(3.0, death_keys, lock=False, extra=extra)
+        [0, [0, 0, 0]], [round(t0, 3), [0, 0, 0]], [round(t0 + 0.55, 3), [tumble * 0.4, 0, tumble], "in"],
+        [L, [tumble * 0.4, 0, tumble]]]})
 
 
-# ---- contacts: put the fists and palms exactly on the floor (and the clapping palms exactly together)
-def _hand_ids(s):
-    root = f"hand_{hn(s)}"
-    kids, ids = {root}, []
-    for p_ in R.P:
-        if p_["id"] == root or p_.get("parent") in kids:
-            kids.add(p_["id"])
-            ids.append(p_["id"])
-    return ids
+def fall(part_, t0, t1, pos_end, rot_end, bounce=3.0, lift=2.0, wobble=None):
+    """A mass lurches (a small lift at t0), falls to its end pose by t1 (accelerating), bounces once and settles."""
+    pe, re = list(pos_end), list(rot_end)
+    pb = [pe[0], pe[1] + bounce, pe[2]]
+    rb = [r_ * 0.94 for r_ in re]
+    ks_p = [[0, [0, 0, 0]], [t0, [0, 0, 0]], [t0 + 0.12, [0, lift, 0], "out"], [t1, pe, "in"],
+            [t1 + 0.1, pb, "out"], [t1 + 0.2, pe, "in"], [L, pe]]
+    ks_r = [[0, [0, 0, 0]], [t0, [0, 0, 0]], [t0 + 0.12, wobble or [0, 0, 0]], [t1, re, "in"], [t1 + 0.1, rb, "out"],
+            [t1 + 0.2, re, "in"], [L, re]]
+    return [{"part": part_, "channel": "position", "ease": "ease", "keys": ks_p},
+            {"part": part_, "channel": "rotation", "ease": "ease", "keys": ks_r}]
 
 
-def _extent(clip, t, ids, axis, lo=True):
-    sys.path.insert(0, ROOT)
-    from lowpix.anim import Animator
-    from lowpix.geometry import expand_instances
-    from lowpix.mathutil import transform_points
+# lowpix positions are offsets in the parent's frame; every mass hangs off body, so these are world-ish offsets
+extra += fall("cap", 1.7, 2.35, (-6, -220, -66), (-95, 25, 10), bounce=4)      # off backwards to the floor
+extra += fall("head", 2.0, 2.75, (10, -136, 60), (68, -8, -12), bounce=5, wobble=[4, 0, -3])   # forward, face down
+extra += fall("middle", 2.3, 2.85, (6, -40, 10), (14, 12, 18), bounce=2)
+extra += fall("lower", 2.55, 3.0, (-3, -10, 2), (-6, -6, 8), bounce=1.5, lift=1.0)
+for st, dx, tz in (("spire_1", 30, 80), ("spire_4", -24, -95)):
+    extra.append({"part": st, "channel": "rotation", "ease": "ease", "keys": [
+        [0, [0, 0, 0]], [1.5, [0, 0, 0]], [2.0, [40, 0, tz], "in"], [L, [40, 0, tz]]]})
+ANIM["death"] = timeline(L, [(0.0, {}, None), (L, {}, None)], lock=False, extra=extra)
 
-    class _M:
-        pass
-    m = _M()
-    m.instances = expand_instances(R.P, float(D))
-    m.spec = {"animations": {clip: ANIM[clip]}}
-    W = Animator(m).world_matrices(clip, t)
-    vals = [transform_points(W[i.id], f.pts)[:, axis] for i in m.instances if i.id in ids for f in i.faces]
-    return float(min(v.min() for v in vals)) if lo else float(max(v.max() for v in vals))
-
-
-def _nudge(clip, part_, times, axis, delta):
-    for track in ANIM[clip]["tracks"]:
-        if track["part"] == part_ and track.get("channel") == "position":
-            for k in track["keys"]:
-                if any(abs(k[0] - t) < 1e-6 for t in times):
-                    k[1][axis] = round(k[1][axis] + delta, 3)
-
-
-def floor(clip, s, t, times, y=0.0):
-    _nudge(clip, f"hand_{hn(s)}", times, 1, y - _extent(clip, t, _hand_ids(s), 1))
-
-
-floor("slam_l", 1, 0.9, (0.9, 0.98))
-floor("slam_r", -1, 0.9, (0.9, 0.98))
-floor("grab", -1, 0.5, (0.4, 0.5, 0.6), 0.5)       # the snatch skims the floor without biting into it
-for s in HANDS:
-    floor("summon", s, 1.4, (1.4, 1.52))
-    floor("death", s, 1.45, (1.45, 1.7, 2.3, 2.42, 2.56, 3.0))
-    floor("death", s, 1.58, (1.58,), 3.0)
-    # palms meet in the middle (x = 0), the lower edges just above the floor
-    gap = _extent("clap", 0.62, _hand_ids(s), 0, lo=s > 0)
-    _nudge("clap", f"hand_{hn(s)}", (0.62, 0.7, 0.86), 0, -gap + s * 0.25)
-    floor("clap", s, 0.62, (0.62, 0.7, 0.86), 1.0)
-
-GLOW = [f"eye_{k}_pupil" for k in range(3)] + [f"eye_{k}_ball" for k in range(3)]
+GLOW = [f"eye_{k}" for k in EYES] + [f"iris_{k}" for k in EYES]
 spec = {
     "name": "Monolith",
-    "description": "The Winterworks Monolith: a towering living block of obsidian and crying obsidian, a boss with a "
-                   "crown of blocky spikes, three flat glowing violet eyes with bright pupils under heavy lids and "
-                   "angry brows, crying-obsidian tears and rune columns, a ring of floating debris and two giant "
-                   "floating stone-and-obsidian hands. Minecraft pixel units, density 1.",
+    "description": "The Winterworks Monolith: a 16-block pillar of stacked obsidian masses, offset into ledges, painted "
+                   "at block resolution like obsidian and crying obsidian, with four big flat glowing violet eyes "
+                   "(one on each side of the eye stone, iris and slit pupil painted flat) under heavy carved brows, "
+                   "rune bands, glowing fissures, tears, a crown of glassy spires and a ring of drifting chunks. "
+                   "Minecraft pixel units, density 1.",
     "author": "lowpix example", "license": "CC0-1.0",
     "density": D,
     "grounded": False,
-    "budget": {"tris": 2000, "colors": 72},
-    "light": dict(LIGHT, gradient=0.25, ao=0.0),
+    "budget": {"tris": 1200, "colors": 48},
+    "light": {"dir": [-0.45, 1.0, 0.6], "strength": 0.35, "gradient": 0.0, "ao": 0.0},
     "minecraft": {"fps": 20, "glow_parts": GLOW, "glow_ramps": ["crying", "eyeglow"]},
-    "render": {"background": "#2a2735", "hero": [-32, 14], "shadow": 0.4},
-    "palette": {"ramps": RAMPS},
+    "render": {"background": "#2a2735", "hero": [-34, 12], "shadow": 0.4},
+    "palette": {"ramps": {"obsidian": OBSIDIAN, "crying": CRYING, "eyeglow": EYEGLOW}},
     "styles": styles,
     "parts": R.P,
     "animations": ANIM,

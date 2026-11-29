@@ -15,14 +15,6 @@ public final class EndSounds {
     public static final SoundEvent ENDERFLY_DEATH = reg("entity.enderfly.death");
     public static final SoundEvent ENDERFLY_TELEPORT = reg("entity.enderfly.teleport");
     public static final SoundEvent ENDERFLY_DIVE = reg("entity.enderfly.dive");
-    // Endling
-    public static final SoundEvent ENDLING_AMBIENT = reg("entity.endling.ambient");
-    public static final SoundEvent ENDLING_HURT = reg("entity.endling.hurt");
-    public static final SoundEvent ENDLING_DEATH = reg("entity.endling.death");
-    public static final SoundEvent ENDLING_HAPPY = reg("entity.endling.happy");
-    public static final SoundEvent ENDLING_SCARED = reg("entity.endling.scared");
-    public static final SoundEvent ENDLING_TELEPORT = reg("entity.endling.teleport");
-    public static final SoundEvent ENDLING_SACRIFICE = reg("entity.endling.sacrifice");
     // Gucker
     public static final SoundEvent GUCKER_AMBIENT = reg("entity.gucker.ambient");
     public static final SoundEvent GUCKER_HURT = reg("entity.gucker.hurt");
@@ -51,6 +43,10 @@ public final class EndSounds {
     public static final SoundEvent MONOLITH_SUMMON = reg("entity.monolith.summon");
     public static final SoundEvent MONOLITH_HURT = reg("entity.monolith.hurt");
     public static final SoundEvent MONOLITH_DEATH = reg("entity.monolith.death");
+    public static final SoundEvent MONOLITH_ERUPT = reg("entity.monolith.erupt");
+    public static final SoundEvent MONOLITH_SWEEP = reg("entity.monolith.sweep");
+    public static final SoundEvent MONOLITH_RUMBLE = reg("entity.monolith.rumble");
+    public static final SoundEvent MONOLITH_SHRUG = reg("entity.monolith.shrug");
     // Dragonling and the egg
     public static final SoundEvent DRAGONLING_AMBIENT = reg("entity.dragonling.ambient");
     public static final SoundEvent DRAGONLING_HURT = reg("entity.dragonling.hurt");
@@ -72,6 +68,10 @@ public final class EndSounds {
     public static final SoundEvent GLIDER_FLAP = reg("item.end_glider.flap");
     public static final SoundEvent GLIDER_JET = reg("item.end_glider.jet");
     public static final SoundEvent GLIDER_BOOST = reg("item.end_glider.boost");
+    public static final SoundEvent GLIDER_OVERHEAT = reg("item.end_glider.overheat");
+    public static final SoundEvent GLIDER_COOLED = reg("item.end_glider.cooled");
+    public static final SoundEvent GLIDER_EMPTY = reg("item.end_glider.empty");
+    public static final SoundEvent GLIDER_RECHARGE = reg("item.end_glider.recharge");
     public static final SoundEvent SHIELD_REFLECT = reg("item.obsidian_shield.reflect");
     public static final SoundEvent SHIELD_SHOCKWAVE = reg("item.obsidian_shield.shockwave");
     public static final SoundEvent WAND_PETRIFY = reg("item.monolith_wand.petrify");

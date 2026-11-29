@@ -3,8 +3,6 @@ package dev.lowpix.winterworks.client.endboss;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endboss.DragonRework;
 import dev.lowpix.winterworks.endboss.EclipseState;
-import dev.lowpix.winterworks.endboss.Monolith;
-import dev.lowpix.winterworks.registry.EndEntities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -19,10 +17,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
-import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -39,14 +35,12 @@ import org.jetbrains.annotations.Nullable;
  * Dev-only screenshots of the bosses: with -Dwinterworks.endbossshots=true (e.g. in JAVA_TOOL_OPTIONS for
  * ./gradlew runClient under xvfb-run) the client makes a fresh world, goes to the End as a spectator (a free camera)
  * and saves screenshots/winterworks_endboss_*.png: the island before and during an eclipse, the enraged dragon (four
- * wings) firing a light beam, and the Monolith on an obsidian arena staring at a villager, slamming, clapping, grabbing
- * and summoning. Then it quits.
+ * wings) firing a light beam. Then it quits. (The Monolith has its own harness, MonolithShots.)
  */
 final class EndBossShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.endbossshots");
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
-    private static final BlockPos ARENA = new BlockPos(300, 90, 40);
     private static final List<String> PENDING = new ArrayList<>();
     private static final List<Integer> PENDING_FRAME = new ArrayList<>();
     private static boolean created, stopWhenDone;
@@ -55,8 +49,6 @@ final class EndBossShots {
     private static volatile int frames, settleUntil;
     /** The island vantage point (set on the server thread once the chunks are there). */
     private static volatile Vec3 view = new Vec3(88.5, 90, 25.5), dragonAt = Vec3.ZERO;
-    @Nullable
-    private static Villager victim;
 
     private EndBossShots() {}
 
@@ -129,122 +121,7 @@ final class EndBossShots {
         at(t += 16, () -> shot("dragon_beam_warning"));
         at(t += 20, () -> shot("dragon_beam"));
         at(t += 6, () -> shot("dragon_beam_late"));
-        // the Monolith on an obsidian arena out over the void, a villager before it, the camera off to the side
-        at(t += 10, () -> server(srv -> {   // go there first, so its chunks stay loaded with what is put in them
-            for (EnderDragon d : end(srv).getDragons()) {
-                d.discard();
-            }
-            look(srv, side(), focus());
-        }));
-        at(t += 30, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            BlockPos c = ARENA;
-            for (int x = -13; x <= 13; x++) {
-                for (int z = -13; z <= 13; z++) {
-                    if (x * x + z * z <= 13 * 13) {
-                        end.setBlockAndUpdate(c.offset(x, -1, z), (x * 7 + z * 3) % 11 == 0 ? Blocks.CRYING_OBSIDIAN.defaultBlockState()
-                                : Blocks.OBSIDIAN.defaultBlockState());
-                    }
-                }
-            }
-            for (int[] pl : new int[][]{{8, 5}, {-8, 5}, {-9, -5}, {10, -2}}) {
-                for (int y = 0; y < 4; y++) {
-                    end.setBlockAndUpdate(c.offset(pl[0], y, pl[1]), Blocks.OBSIDIAN.defaultBlockState());
-                }
-            }
-            Monolith m = EndEntities.MONOLITH.create(end);
-            m.moveTo(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 180f, 0f);
-            m.setPersistenceRequired();
-            end.addFreshEntity(m);
-            victim = villager(end, c.getX() + 0.5, c.getZ() - 8.5);
-        }));
-        at(t += 60, () -> server(srv -> {
-            Monolith m = monolith(end(srv));
-            if (m != null && victim != null) {
-                m.wakeFor(victim);
-                m.holdActions(100000);
-            }
-        }));
-        at(t += 40, () -> shot("monolith_awake"));
-        at(t += 2, () -> server(srv -> {
-            Monolith m = monolith(end(srv));
-            if (m != null && victim != null) {
-                m.startStare(victim);
-            }
-        }));
-        at(t += 30, () -> server(srv -> {
-            Monolith m = monolith(end(srv));
-            if (m != null && victim != null) {
-                m.startStare(victim);
-                m.startSlam(true, victim, victim.position().add(3.4, 0, 1.5));
-                m.startSlam(false, victim, victim.position().add(-3.4, 0, 0.5));
-            }
-        }));
-        at(t += 13, () -> shot("monolith_stare_slam"));
-        at(t += 6, () -> shot("monolith_slam_fall"));
-        at(t += 3, () -> shot("monolith_slam_impact"));
-        at(t += 60, () -> server(srv -> {
-            Monolith m = monolith(end(srv));
-            if (m != null) {
-                m.startClap(end(srv));
-            }
-            look(srv, side().add(0, 2.5, -2), focus());
-        }));
-        at(t += 14, () -> shot("monolith_clap"));
-        at(t += 16, () -> shot("monolith_ring"));
-        at(t += 40, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            Monolith m = monolith(end);
-            Villager v = villager(end, ARENA.getX() - 1.5, ARENA.getZ() - 6.5);
-            if (m != null) {
-                m.wakeFor(v);
-                m.startGrab(false, v);
-            }
-            look(srv, side(), focus());
-        }));
-        at(t += 20, () -> shot("monolith_grab"));
-        at(t += 16, () -> shot("monolith_grab_hold"));
-        at(t += 40, () -> server(srv -> {
-            Monolith m = monolith(end(srv));
-            if (m != null) {
-                m.startSummon(end(srv));
-            }
-        }));
-        at(t += 18, () -> shot("monolith_summon_raise"));
-        at(t += 12, () -> shot("monolith_summon"));
-        at(t += 30, () -> server(srv -> {
-            Minecraft.getInstance().options.hideGui = false;
-            BlockPos c = ARENA;
-            ServerLevel end = end(srv);
-            end.getEntities(EntityType.VILLAGER, v -> true).forEach(v -> v.discard());
-            look(srv, new Vec3(c.getX() + 0.5, c.getY() + 1.62, c.getZ() - 10.5), new Vec3(c.getX() + 0.5, c.getY() + 4.4, c.getZ() + 0.5));
-            Monolith m = monolith(end);
-            Villager v = villager(end, c.getX() - 4.5, c.getZ() - 7.5);
-            if (m != null) {
-                m.wakeFor(v);
-                m.startStare(v);
-            }
-        }));
-        at(t += 50, () -> shot("monolith_hud"));
         at(t += 5, () -> stopWhenDone = true);
-    }
-
-    /** The Monolith shots' camera: off its left shoulder, looking past it towards its victim. */
-    private static Vec3 side() {
-        return new Vec3(ARENA.getX() + 7.0, ARENA.getY() + 3.0, ARENA.getZ() - 11.0);
-    }
-
-    private static Vec3 focus() {
-        return new Vec3(ARENA.getX() + 0.5, ARENA.getY() + 4.8, ARENA.getZ() - 3.5);
-    }
-
-    private static Villager villager(ServerLevel end, double x, double z) {
-        Villager v = EntityType.VILLAGER.create(end);
-        v.moveTo(x, ARENA.getY(), z, 0f, 0f);
-        v.setNoAi(true);
-        v.setPersistenceRequired();
-        end.addFreshEntity(v);
-        return v;
     }
 
     private static ServerLevel end(MinecraftServer srv) {
@@ -282,16 +159,6 @@ final class EndBossShots {
         return ds.isEmpty() ? null : ds.get(0);
     }
 
-    @Nullable
-    private static Monolith monolith(ServerLevel end) {
-        for (var e : end.getAllEntities()) {
-            if (e instanceof Monolith m && m.isAlive()) {
-                return m;
-            }
-        }
-        return null;
-    }
-
     private static void at(int tick, Runnable r) {
         AT.add(tick);
         PLAN.add(r);
@@ -319,8 +186,7 @@ final class EndBossShots {
             String name = PENDING.remove(0);
             PENDING_FRAME.remove(0);
             Screenshot.grab(mc.gameDirectory, "winterworks_endboss_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
-            Monolith m = mc.level == null ? null : mc.level.getEntitiesOfClass(Monolith.class, mc.player.getBoundingBox().inflate(40)).stream().findFirst().orElse(null);
-            Winterworks.LOG.info("endbossshots: {}{}", name, m == null ? "" : " (stare " + m.stareTarget() + " at " + m.stareProgress() + ", hands " + m.handState(true) + "/" + m.handState(false) + ")");
+            Winterworks.LOG.info("endbossshots: {}", name);
         }
     }
 
