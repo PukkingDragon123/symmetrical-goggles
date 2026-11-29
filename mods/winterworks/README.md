@@ -248,6 +248,17 @@ harsher cold in four levels.
 * The End Glider runs on momentum; End Glow gives off real light; cursed and hexed books look like enchanted books, and
   the soul glint is soul-fire teal with three souls.
 
+## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
+
+* **The End Glider is an asteroid glider**: wings of floating meteorite fragments held together by glowing violet
+  energy, leaving a trail of tumbling rock chips, violet sparks and, at speed, ember streaks. It runs on **charge** (a
+  pulsing purple bar; it never breaks) that refills only in the End, slowly, or by a quarter when you eat an End Bulb;
+  its wings fade, drift apart and flicker as it runs down. Fly too fast and it heats up (a gauge by the hotbar, red-hot
+  wings) until it **overheats**: it cuts out and sets you on fire until it cools. Screenshots: `docs/screenshots/glider_v2_*`.
+* **End Blooms** are now weird alien root blooms (a tangle of pale roots round a violet bulb that splits open on a
+  glowing heart of pollen); shearing an open one also gives **End Pollen**, which makes the **Stew of Eclipse**: a
+  boss-fight feast when eaten under an End Eclipse, a thin broth otherwise.
+
 ## Building and testing
 
 ```bash
