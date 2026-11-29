@@ -275,11 +275,14 @@ contract for the Java side.
   hide `eye_fire` when unlit; idle 2 s loop); a renderer like FrostMaulerSkullRenderer.
 * **Soul bar**: `gui/soul_bar.png` 182x25: background at v=0, full-bar frames at v=5,10,15,20 (182x5 each; frame
   (ticks/3)%4, width cropped to 182*soul/max); `gui/soul_bar_icon.png` 9x36 (4 frames at v=9i) drawn at (barX-10, barY-2).
-* **Soul glint**: `misc/soul_glint_item.png`, `misc/soul_glint_entity.png` (128x128 RGB, additive like vanilla's glint,
-  three souls per tile). `SoulGlint` scales the item one so a whole tile covers a 16 px item (atlas uv x 64 on the
-  1024-wide atlas) and the entity one by 2 (a tile = 32 x 16 armour px); the glint only translates (souls rise, sway).
-* **Cursed books**: `item/cursed_book`, `item/cursed_book_sin` (item/generated); enchanted books carrying a curse use them
-  via a model override. `item/wither_bone`.
+* **Soul glint** (pixel art since Round 2, docs/ROUND_2.md section 1): `misc/soul_glint_item.png` 16x16 and
+  `misc/soul_glint_entity.png` 32x16 (RGB, additive like vanilla's glint, three souls per tile, sampled nearest).
+  `SoulGlint` scales item uvs by atlas size / 16 (read from the item atlas at runtime), so one glint texel is one pixel
+  of a 16 px item; sprites bigger than 16 px get their glint uvs scaled by 16 / size, so the souls keep their size.
+  The entity one is scaled by 2 (a texel = one pixel of a 64 x 32 armour texture). The glint only translates, in whole
+  texels (souls rise a pixel at a time, sway a pixel each way).
+* **Cursed books**: `item/cursed_book`, `item/cursed_book_sin` (item/generated, 32x32 and animated since Round 2);
+  enchanted books carrying a curse use them via a model override. `item/wither_bone`.
 * **Switch Rail**: models `block/switch_rail_{right,left}{,_on}` drawn toe-south (straight runs north; `_right`
   branches east, `_left` west); blockstate y: toe south 0, west 90, north 180, east 270. `item/switch_rail.json` exists.
   Add it to the rail colour providers (block tint 0 = RailPaint.tint; item 0xFF8A6B47) and the cutout layer.
