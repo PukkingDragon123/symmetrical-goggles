@@ -100,6 +100,24 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   iron, toughness 1; underwater swim speed +10% per piece.
 * (Round 2: the **Retreat** was removed, with its closed-shell model and sound. The chestplate is the remodelled 3D
   `turtle_shell_armor`, read from its export at runtime.)
+* **Round 3: the diving set** ("more like diving gear and prismarine"): green and brown shell, teal prismarine, a little
+  brass. Every piece is 3D (one lowpix model, `turtle_shell_armor`, section 11) over flat layers where they help:
+  * `turtle_shell_helmet` (new): a turtle-shell diving helmet: a domed cap of green scutes on polished hawksbill walls, a
+    round glass porthole in a prismarine rim with prismarine bolts (the face shows through the glass), barred side
+    ports, a prismarine collar with brass bolts, a little air hose from a brass port at the back. Recipe `SSS` / `PGP`
+    (S shell shard, P prismarine shard, G glass pane). Like vanilla's Turtle Shell it tops up Water Breathing to 10 s
+    while your head is out of water (`TurtleShell.helmetTick`, from `Player.turtleHelmetTick`), and it counts toward the
+    set; vanilla's Turtle Shell still counts too. Armour 2, toughness 1, durability 275, mended with turtle scutes.
+  * the chestplate: a carapace dive-tank harness on the back (green scutes in a ring of prismarine marginal plates, a
+    prismarine air tank down the spine with brass bands, valve and handwheel), a cream plastron in front, leather
+    straps and brass buckles, a belt, two shell plates on each shoulder; under it the diving suit (layer 1).
+  * the leggings: shell-plated thighs (layer 2) with 3D prismarine knee guards (a shell boss, a brass rivet) and shell
+    hip plates.
+  * the boots: weighted diving boots: leather uppers with a shell shin plate, a brass ankle band and buckle, shell toe
+    caps, thick prismarine soles with brass weights.
+  * Icons: four 32 x 32 originals (the objects themselves, not vanilla's armour shapes recoloured), outlines in each
+    material's own darkest shades, never black.
+  * Still no retreat; the swim bonus stays.
 
 ## 6. Ocean monuments and the Elder Guardian boss
 * Monuments are reworked after they generate: lit wings (sea lanterns, prismarine variants), treasure rooms with chests
@@ -199,7 +217,7 @@ to 60); use gunpowder to load (up to 4 shots); a redstone pulse or sneak-use fir
 ## 10. Ids
 Blocks: section 2. Items (besides block items): `raw_anglerfish`, `cooked_anglerfish`, `angler_lure`,
 `anglerfish_bucket`, `lionfish`, `cooked_lionfish`, `lionfish_dart`, `turtle_shell_shard`, `turtle_shell_chestplate`,
-`turtle_shell_leggings`, `turtle_shell_boots`, `guardian_scale`, `elder_guardian_eye`, `ambergris`, `nautilus_horn`
+`turtle_shell_leggings`, `turtle_shell_boots`, `turtle_shell_helmet` (round 3), `guardian_scale`, `elder_guardian_eye`, `ambergris`, `nautilus_horn`
 (block item), spawn eggs `anglerfish_`, `lionfish_`, `whale_spawn_egg`. Effect `calm_seas`; potions `calm_seas`,
 `long_calm_seas`, `strong_calm_seas`. Entities: `anglerfish`, `lionfish`, `whale`, `lionfish_dart`, `cannonball`,
 `elder_bubble`. Structure piece `monument_courtyard`. (Removed in round 2: `nautilus`, `nautilus_spawn_egg`.) Biomes: `volcanic_depths`, `abyssal_trench`.
@@ -213,9 +231,15 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
   * `whale_lure`: `frame` -> `stalk` (`stalk_0..2`) -> `bulb` (glow); `idle` 3 s loop.
   * `eye_of_the_ocean`: `cage` -> `scales`; `eye` (centre (0,8,0), looks +Z) -> `pupil` (glow card); `idle` 4 s loop.
   * `cannon`: `base` -> `yoke` (yaw: `yoke.yRot`) -> `barrel` (pitch: `barrel.xRot = -pitch`); clip `fire` 0.6 s.
-  * `turtle_shell_armor` (`carapace`, `plastron` at the body pivot): a Fabric `ArmorRenderer` for the chestplate:
-    `contextModel.body.translateAndRotate(pose)`, render with `RenderType.armorCutoutNoCull(winterworks:textures/entity/
-    turtle_shell_armor.png)` (+ glint when enchanted). Layers: `turtle_shell_layer_1` (boots only), `_layer_2` (legs).
+  * `turtle_shell_armor` (round 3: the whole diving set, density 2, texture 256 x 256): one root bone per piece, each
+    built at the vanilla player part it rides on: `helmet` (head, pivot (0, 24, 0); its porthole glass is the bone
+    `glass` with the translucent cards `glass_pane` and `glass_glint`), `carapace`, `plastron`, `harness` (body,
+    (0, 24, 0)), `pauldron_r`/`_l` (arms, (-5, 22, 0) / (5, 22, 0)), `knee_r`/`_l` and `boot_r`/`_l` (legs,
+    (-1.9, 12, 0) / (1.9, 12, 0)). One Fabric `ArmorRenderer` per item (`client.oceangear.TurtleShellRenderers`) copies
+    the wearer's part pose onto its bones (`ModelPart.copyFrom`) and draws them with `RenderType.armorCutoutNoCull(
+    winterworks:textures/entity/turtle_shell_armor.png)` (+ glint when enchanted); the helmet draws `glass` last with
+    `RenderType.entityTranslucent`; baby humanoids get vanilla's baby scaling. Layers on the vanilla armour models:
+    `turtle_shell_layer_1` (the diving suit: body and sleeves, drawn by the chestplate), `_layer_2` (the leggings).
   * `cannonball` (`ball`, `spin` 1 s): translate up 0.2, scale -1,-1,1.
 * Blocks: `tube_worms` (cutout; blockstate on `extended`, random turns), `hydrothermal_vent` (solid; wrap
   `block/hydrothermal_vent_glow` in an emissive model like `client/endmob/BloomGlowModel` for a full-bright mouth),

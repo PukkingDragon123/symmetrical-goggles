@@ -74,10 +74,12 @@
     "oceanmob.TurtleLayEggGoalMixin",
     "oceanmob.NightVisionBrewingMixin",
     "oceangear.ElderGuardianMixin",
-    "oceangear.ShellLivingEntityMixin"
+    "oceangear.ShellLivingEntityMixin",
+    "oceangear.ShellPlayerMixin"
   ],
   "client": [
     "client.GameRendererMixin",
+    "client.icons.CreativeScreenAccessor",
     "client.EngineerClothesMixin",
     "client.CurseMouseHandlerMixin",
     "client.PotItemGlowMixin",

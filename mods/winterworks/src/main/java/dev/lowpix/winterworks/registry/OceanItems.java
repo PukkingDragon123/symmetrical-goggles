@@ -66,6 +66,8 @@ public final class OceanItems {
             .nutrition(6).saturationModifier(0.8f).build())));
     public static final Item LIONFISH_DART = reg("lionfish_dart", new dev.lowpix.winterworks.oceangear.LionfishDartItem(new Item.Properties()));
     public static final Item TURTLE_SHELL_SHARD = reg("turtle_shell_shard", new Item(new Item.Properties()));
+    /** The diving helmet (round 3): counts toward the set like vanilla's Turtle Shell and breathes like it. */
+    public static final Item TURTLE_SHELL_HELMET = reg("turtle_shell_helmet", shell(ArmorItem.Type.HELMET));
     public static final Item TURTLE_SHELL_CHESTPLATE = reg("turtle_shell_chestplate", shell(ArmorItem.Type.CHESTPLATE));
     public static final Item TURTLE_SHELL_LEGGINGS = reg("turtle_shell_leggings", shell(ArmorItem.Type.LEGGINGS));
     public static final Item TURTLE_SHELL_BOOTS = reg("turtle_shell_boots", shell(ArmorItem.Type.BOOTS));
@@ -77,7 +79,7 @@ public final class OceanItems {
     public static final Item NAUTILUS_HORN = reg("nautilus_horn", new dev.lowpix.winterworks.whale.NautilusHornItem(OceanBlocks.NAUTILUS_HORN,
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item ANGLERFISH_SPAWN_EGG = reg("anglerfish_spawn_egg",
-            new SpawnEggItem(OceanEntities.ANGLERFISH, 0x1E2230, 0x7FE8F0, new Item.Properties()));
+            new SpawnEggItem(OceanEntities.ANGLERFISH, 0x3C4470, 0x7FE8F0, new Item.Properties()));
     public static final Item LIONFISH_SPAWN_EGG = reg("lionfish_spawn_egg",
             new SpawnEggItem(OceanEntities.LIONFISH, 0xE85A3A, 0xF4E9D8, new Item.Properties()));
     public static final Item WHALE_SPAWN_EGG = reg("whale_spawn_egg",
