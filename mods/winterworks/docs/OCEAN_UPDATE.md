@@ -352,8 +352,9 @@ shaded sides, darker undersides, crisp lit edges and darker, never black, shaded
 painted bevel); the male anglerfish is a small anglerfish in the female's style (no more blob fish); the sea
 turtles are a new design from scratch. Shapes, sizes, render scales, bones, clips and locators are otherwise
 unchanged (the whales' `deck`, `spout` and `mouth` included). Eyes are painted flat on the head, never a box
-sticking out (`eye_l`/`eye_r` are empty bones at the painted eyes): the anglerfish have alive eyes (a glossy dark
-pupil filling most of the eye, a thin dull-gold iris ring, one bright highlight texel); the whales small, dark, calm
+sticking out (`eye_l`/`eye_r` are empty bones at the painted eyes): the anglerfish have pure white blind eyes (the
+user: "the anglerfish eyes need to be pure white": a flat white disc, a very light grey edge texel, no pupil, iris or
+highlight); the whales small, dark, calm
 eyes low and far back just above the corner of the mouth (in a slightly darker patch with a lid crease, one tiny
 highlight; `sea_detail_kit.whale_eye`); the turtles small amber side eyes. The turtles' `lid_l/r` are lids hidden
 just inside the head that a blink pushes out over the eye. Every part name of the earlier models still
@@ -378,7 +379,7 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   `Anglerfish.MALE_PIVOT_Y` (read from the export), drawn at 0.3): the female's construction at 0.32 of her size
   (`body`, `rump`, `head`, `crown`, `face`, `snout`, warts, brows) with her paint (`sea_detail_kit.angler_look`):
   dark velvet skin, warts, pale freckles, a lateral line; an underbite jaw with glassy hooked fangs (`teeth_front`,
-  `teeth_l/r`, `teeth_up`); her live eyes painted flat (bigger for his size); ragged fins and a fan tail; a
+  `teeth_l/r`, `teeth_up`); her pure white eyes painted flat (bigger for his size); ragged fins and a fan tail; a
   tiny stubby lure (`stalk`, `lure`, `lure_bulb`: a dull bulb, no glow). Bones body, head, jaw, teeth, fin_l/r,
   fin_top, fin_anal, tail, tail_fin, eye_l/r, stalk, lure; locator `bite` (0,2.6,5.1), the top of the lower jaw's
   tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops: clamped on by the jaw, the body trailing back and down about

@@ -1290,14 +1290,14 @@
       "face": "left",
       "at": "top-left",
       "art": [
-       "....kkkk...",
-       "...kiiiik..",
-       "..kiippiik.",
-       "..kIpppWIk.",
-       "..kIppwpIk.",
-       "..kJJppJJk.",
-       "...kJJJJk..",
-       "....kkkk...",
+       "....eeee...",
+       "...eWWWWe..",
+       "..eWWWWWWe.",
+       "..eWWWWWWe.",
+       "..eWWWWWWe.",
+       "..eWWWWWWe.",
+       "...eWWWWe..",
+       "....eeee...",
        "...........",
        "...........",
        "...........",
@@ -1306,27 +1306,22 @@
        "..........."
       ],
       "key": {
-       "k": "abyss:1",
-       "i": "amber:2",
-       "I": "amber:3",
-       "J": "amber:5",
-       "p": "pupil:0",
-       "w": "pupil:1",
-       "W": "milk:7"
+       "W": "tooth:6",
+       "e": "tooth:4"
       }
      },
      {
       "face": "right",
       "at": "top-left",
       "art": [
-       "...kkkk....",
-       "..kiiiik...",
-       ".kiippiik..",
-       ".kIWpppIk..",
-       ".kIpwppIk..",
-       ".kJJppJJk..",
-       "..kJJJJk...",
-       "...kkkk....",
+       "...eeee....",
+       "..eWWWWe...",
+       ".eWWWWWWe..",
+       ".eWWWWWWe..",
+       ".eWWWWWWe..",
+       ".eWWWWWWe..",
+       "..eWWWWe...",
+       "...eeee....",
        "...........",
        "...........",
        "...........",
@@ -1335,13 +1330,8 @@
        "..........."
       ],
       "key": {
-       "k": "abyss:1",
-       "i": "amber:2",
-       "I": "amber:3",
-       "J": "amber:5",
-       "p": "pupil:0",
-       "w": "pupil:1",
-       "W": "milk:7"
+       "W": "tooth:6",
+       "e": "tooth:4"
       }
      }
     ]
