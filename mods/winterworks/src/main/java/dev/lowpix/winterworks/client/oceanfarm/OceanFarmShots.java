@@ -5,6 +5,7 @@ import dev.lowpix.winterworks.oceanfarm.HermitCrab;
 import dev.lowpix.winterworks.oceanfarm.OysterClusterBlock;
 import dev.lowpix.winterworks.oceanfarm.PearlSprinklerBlock;
 import dev.lowpix.winterworks.oceanfarm.SeaGlassBlock;
+import dev.lowpix.winterworks.oceanfarm.ShellBlock;
 import dev.lowpix.winterworks.registry.OceanFarmBlocks;
 import dev.lowpix.winterworks.registry.OceanFarmEntities;
 import dev.lowpix.winterworks.registry.OceanFarmItems;
@@ -49,10 +50,14 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run, with -Dwinterworks.ocean=true) the client makes a flat
  * world, builds the scenes and saves screenshots/winterworks_oceanfarm_*.png, then quits: an oyster reef, an oyster bed
  * over hoppers, a sprinkler-watered field misting, a greenhouse in the snow, tamed crabs carrying items to a chest, a
- * beach with sea glass, and the new icons in the hotbar.
+ * beach with sea glass, and the new icons in the hotbar. With -Dwinterworks.oceanfarmshots2=true instead (the round-4
+ * shots, docs/screenshots/ocean_more_v2_*.png): hermit crabs close up in their four shells, crabs wearing blocks beside
+ * a naked one and the shell decorations, a Heart Crab glowing under water at night, and pearl oysters stacked 1-4
+ * glowing under water.
  */
 final class OceanFarmShots {
-    private static final boolean ENABLED = Boolean.getBoolean("winterworks.oceanfarmshots");
+    private static final boolean V2 = Boolean.getBoolean("winterworks.oceanfarmshots2");
+    private static final boolean ENABLED = Boolean.getBoolean("winterworks.oceanfarmshots") || V2;
     private static final int Y = -60;   // standing height in the flat world
     private static final List<Step> PLAN = new ArrayList<>();
     private static boolean created;
@@ -79,6 +84,10 @@ final class OceanFarmShots {
             mc.options.hideGui = true;
             mc.options.pauseOnLostFocus = false;
         });
+        if (V2) {
+            planV2(t);
+            return;
+        }
         at(t + 5, () -> server(OceanFarmShots::build));
         t += 220;   // let every scene's chunks load and mesh (they all lie within a few chunks of spawn)
         t = shot(t, "reef", new double[]{-25.5, Y + 2.2, -30.5}, new double[]{-25.5, Y + 0.2, -25.0}, 400);
@@ -109,6 +118,89 @@ final class OceanFarmShots {
                 OceanFarmBlocks.FROSTED_SEA_GLASS.get("aqua").asItem(), OceanFarmItems.HERMIT_CRAB_SPAWN_EGG));
         at(t + 85, () -> grab("icons_blocks"));
         at(t + 95, () -> Minecraft.getInstance().stop());
+    }
+
+    /** The round-4 shots: crabs close up, crabs in blocks, the Heart Crab, the glowing oysters. */
+    private static void planV2(int t) {
+        at(t + 5, () -> server(OceanFarmShots::buildV2));
+        t += 220;
+        t = shot(t, "v2_crabs", new double[]{3.75, Y + 1.15, -0.6}, new double[]{3.75, Y + 0.15, 2.7}, 0);
+        t = shot(t, "v2_crab_blocks", new double[]{23.75, Y + 1.4, -0.9}, new double[]{23.75, Y + 0.2, 2.8}, 0);
+        at(t, () -> cmd("time set 18000"));
+        t = shot(t + 10, "v2_heart_crab", new double[]{44.5, Y + 1.5, -0.2}, new double[]{44.5, Y + 0.1, 3.5}, 400);
+        t = shot(t, "v2_oysters_glow", new double[]{64.5, Y + 1.9, -0.9}, new double[]{64.5, Y - 0.2, 2.6}, 400);
+        at(t, () -> cmd("time set 6000"));
+        t = shot(t + 10, "v2_oysters_day", new double[]{64.5, Y + 1.4, 0.0}, new double[]{64.5, Y - 0.3, 2.6}, 400);
+        at(t + 10, () -> Minecraft.getInstance().stop());
+    }
+
+    private static HermitCrab crabAt(ServerLevel level, double x, double z, float yaw) {
+        HermitCrab c = OceanFarmEntities.HERMIT_CRAB.create(level);
+        c.moveTo(x, Y, z + Z0, yaw, 0);
+        c.setYHeadRot(yaw);
+        c.setYBodyRot(yaw);
+        c.setNoAi(true);
+        c.insomnia = true;
+        c.setPersistenceRequired();
+        return c;
+    }
+
+    private static void buildV2(ServerLevel level) {
+        Z0 = 0;
+        // crabs close up on the sand: a moon shell, a whelk, a green turban, a nautilus
+        fill(level, -3, Y - 1, -3, 10, Y - 1, 7, Blocks.SAND.defaultBlockState());
+        int[] shells = {HermitCrab.MOON, HermitCrab.CONCH, HermitCrab.TURBAN, HermitCrab.NAUTILUS};
+        for (int i = 0; i < 4; i++) {
+            HermitCrab c = crabAt(level, 1.6 + i * 1.45, 2.6 + (i % 2) * 0.35, 165f + i * 12f);
+            c.setShell(shells[i]);
+            level.addFreshEntity(c);
+        }
+        set(level, 7, Y, 5, Blocks.SEAGRASS.defaultBlockState());
+        set(level, 0, Y, 5, OceanFarmBlocks.SEA_GLASS.get("aqua").defaultBlockState().setValue(SeaGlassBlock.PEBBLES, 2));
+        // crabs wearing blocks, a naked one, and the shells it lost as decorations
+        fill(level, 17, Y - 1, -3, 30, Y - 1, 7, Blocks.SAND.defaultBlockState());
+        Item[] worn = {Items.LANTERN, Items.DECORATED_POT, Items.FLOWER_POT};
+        for (int i = 0; i < worn.length; i++) {
+            HermitCrab c = crabAt(level, 21.3 + i * 1.6, 2.8 + (i % 2) * 0.3, 170f + i * 10f);
+            c.setShell(HermitCrab.NONE);
+            c.wear(HermitCrab.BLOCK, new ItemStack(worn[i]));
+            level.addFreshEntity(c);
+        }
+        HermitCrab bare = crabAt(level, 26.1, 2.2, 200f);
+        bare.setShell(HermitCrab.NONE);
+        level.addFreshEntity(bare);
+        set(level, 20, Y, 4, OceanFarmBlocks.MOON_SHELL.defaultBlockState().setValue(ShellBlock.FACING, Direction.NORTH));
+        set(level, 25, Y, 4, OceanFarmBlocks.CONCH_SHELL.defaultBlockState().setValue(ShellBlock.FACING, Direction.NORTH));
+        set(level, 27, Y, 4, OceanFarmBlocks.TURBAN_SHELL.defaultBlockState().setValue(ShellBlock.FACING, Direction.WEST));
+        // the Heart Crab under water at night, and pearl oysters stacked 1-4, glowing
+        for (int x0 : new int[]{40, 60}) {
+            fill(level, x0 - 3, Y - 1, -3, x0 + 12, Y - 1, 9, Blocks.SAND.defaultBlockState());
+            fill(level, x0 - 3, Y, -3, x0 + 12, Y + 3, 9, Blocks.GLASS.defaultBlockState());
+            fill(level, x0 - 2, Y, -2, x0 + 11, Y + 3, 8, Blocks.WATER.defaultBlockState());
+        }
+        HermitCrab heart = crabAt(level, 44.5, 3.2, 180f);
+        heart.setShell(HermitCrab.NONE);
+        heart.wear(HermitCrab.HEART, new ItemStack(Items.HEART_OF_THE_SEA));
+        level.addFreshEntity(heart);
+        HermitCrab mate = crabAt(level, 46.3, 4.6, 215f);
+        mate.setShell(HermitCrab.TURBAN);
+        level.addFreshEntity(mate);
+        for (int[] q : new int[][]{{41, 5}, {43, 6}, {47, 6}, {48, 3}, {41, 2}}) {
+            set(level, q[0], Y, q[1], Blocks.SEAGRASS.defaultBlockState());
+        }
+        set(level, 46, Y, 6, Blocks.TUBE_CORAL.defaultBlockState());
+        set(level, 42, Y, 4, oysterN(2, 1));
+        for (int n = 1; n <= 4; n++) {   // front row: 1-4 oysters with ripe pearls; behind them every stage
+            set(level, 61 + n, Y, 2, oysterN(n, 3));
+            set(level, 61 + n, Y, 4, oysterN(5 - n, n - 1));
+        }
+        set(level, 61, Y, 3, Blocks.SEAGRASS.defaultBlockState());
+        set(level, 67, Y, 3, Blocks.SEAGRASS.defaultBlockState());
+        set(level, 60, Y, 5, Blocks.BRAIN_CORAL.defaultBlockState());
+    }
+
+    private static BlockState oysterN(int n, int pearl) {
+        return oyster(pearl).setValue(OysterClusterBlock.OYSTERS, n);
     }
 
     /** A shot from `eye` looking at `target`, `wet` ticks of underwater sight (0: in the air). */

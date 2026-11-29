@@ -62,15 +62,13 @@ part("rostrum", "body", [0.75, 0.5, 0.5], "shield", centre=(0, 3.35, 3.55))
 part("face", "body", [1.75, 0.75, 0.5], "mouthparts", centre=(0, 2.25, 3.5))
 part("maxilliped", "body", [1.25, 0.5, 0.5], "mouthparts", centre=(0, 1.75, 3.55))
 
-# stalked eyes: a long orange stalk, a pale collar, a small glossy black eye
+# stalked eyes: a long orange stalk, a pale collar, a slightly thicker tip with a small flat black eye painted on it
 for s in (1, -1):
     n = LR(s)
     bone(f"eye_{n}", "body", at=(s * 0.6, 3.6, 3.2), rot=(14, 0, -s * 12))
     part(f"stalk_{n}", f"eye_{n}", [0.5, 2.25, 0.5], "stalk", rel=(0, 0, 0), offset=(0, 1.125, 0))
     part(f"collar_{n}", f"eye_{n}", [0.75, 0.5, 0.75], "collar", rel=(0, 2.1, 0))
-    part(f"eyeball_{n}", f"eye_{n}", [0.75, 0.75, 1.0], "eye", rel=(0, 2.6, 0.05))
-    part(f"eyeball_{n}_y", f"eyeball_{n}", [0.5, 1.0, 0.75], "eye", rel=(0, 0, 0))
-    part(f"eyeball_{n}_x", f"eyeball_{n}", [1.0, 0.5, 0.75], "eye", rel=(0, 0, 0))
+    part(f"eyetip_{n}", f"eye_{n}", [0.75, 0.75, 0.75], "stalk", rel=(0, 2.6, 0.05))
     # antennules: short, forked, between the eyes
     bone(f"antennule_{n}", "body", at=(s * 0.2, 3.1, 3.7), rot=(38, 0, -s * 14))
     part(f"antennule_{n}_base", f"antennule_{n}", [0.25, 1.25, 0.25], "antennule", rel=(0, 0, 0), offset=(0, 0.625, 0))
@@ -144,14 +142,14 @@ part("telson", "abdomen_end", [0.75, 0.5, 0.5], "abdomen_tip", rel=(0, 0, -1.0),
 bone("shell", "crab", at=(0, 2.6, 0.85))
 SHELLS = {
     # bone: (tilt of the axis above level, yaw, roll, body-whorl slices [(width, from, to)], spire whorls, style)
-    "shell_nautilus": (20, 10, -5, [(4.0, 0.0, 0.75), (5.5, 0.5, 1.5), (6.5, 1.25, 2.5), (7.0, 2.25, 3.75), (6.5, 3.5, 4.75),
+    "shell_moon": (20, 10, -5, [(4.0, 0.0, 0.75), (5.5, 0.5, 1.5), (6.5, 1.25, 2.5), (7.0, 2.25, 3.75), (6.5, 3.5, 4.75),
                                     (5.25, 4.5, 5.5)],
                        [(3.75, 5.25, 6.25), (2.25, 6.0, 6.75), (1.0, 6.5, 7.0)], "moon"),
     "shell_conch": (24, 9, -6, [(3.5, 0.0, 1.0), (4.75, 0.75, 1.75), (5.5, 1.5, 2.75), (6.0, 2.5, 3.75), (5.5, 3.5, 4.25),
                                 (4.5, 4.0, 4.75)],
                     [(4.25, 4.5, 5.75), (3.25, 5.5, 6.75), (2.5, 6.5, 7.5), (1.75, 7.25, 8.25), (1.0, 8.0, 8.75),
                      (0.5, 8.5, 9.25)], "conch"),
-    "shell_turtle": (26, -8, 5, [(4.5, 0.0, 0.75), (5.75, 0.5, 1.5), (6.5, 1.25, 2.75), (6.5, 2.5, 3.5), (5.75, 3.25, 4.25),
+    "shell_turban": (26, -8, 5, [(4.5, 0.0, 0.75), (5.75, 0.5, 1.5), (6.5, 1.25, 2.75), (6.5, 2.5, 3.5), (5.75, 3.25, 4.25),
                                  (5.0, 4.0, 4.75)],
                      [(4.5, 4.5, 5.75), (3.25, 5.5, 6.75), (2.25, 6.5, 7.5), (1.25, 7.25, 8.0), (0.5, 7.75, 8.25)], "turban"),
 }
@@ -201,6 +199,25 @@ for sid, (tilt, yaw, roll, body_sl, spire, st) in SHELLS.items():
         part("moon_callus", sid, [1.5, 0.75, 3.0], "moon_callus", rel=(2.1, 0.3, 0.5))
         ids.append("moon_callus")
     SHELL_PARTS[sid] = ids
+# the chambered nautilus (a Nautilus Shell given to the crab): a fat disc coiled round a sideways axis, turned on a
+# lathe along x: plus-shaped slices round x, the coil's edge painted on its flanks, tiger stripes over the older whorl
+NAUT_C, NAUT_R = (0.0, 4.6, -2.6), 4.25          # the disc's centre (world) and radius
+bone("shell_nautilus", "shell", at=(0, 2.6, 0.85))
+NAUT_PARTS = []
+for i, (w, x0, x1) in enumerate(((6.5, -2.5, -1.75), (8.0, -2.0, -0.75), (8.5, -1.0, 1.0), (8.0, 0.75, 2.0), (6.5, 1.75, 2.5))):
+    q = lambda v: max(0.25, round(v * 4) / 4)  # noqa: E731
+    c = (NAUT_C[0] + (x0 + x1) / 2, NAUT_C[1], NAUT_C[2])
+    for j, turn in enumerate((0.0, 45.0)):   # two crossing bars at 0 and 45 degrees: a near-round disc
+        nid = f"naut_s{i}_{j}"
+        dx = q(x1 - x0 - 0.25 * j) if x1 - x0 > 0.5 else q(x1 - x0)
+        part(nid, "shell_nautilus", [dx, q(w * 0.42), q(w)], "nautilus", at=c, rot=(turn, 0, 0))
+        part(nid + "_x", nid, [dx, q(w), q(w * 0.42)], "nautilus", rel=(0, 0, 0))
+        NAUT_PARTS += [nid, nid + "_x"]
+# the hood of the aperture: a lip where the crab sits, low at the front
+part("naut_lip", "shell_nautilus", [4.0, 3.0, 0.5], "nautilus", centre=(0, 2.6, 1.55), rot=(-20, 0, 0))
+NAUT_PARTS.append("naut_lip")
+# the seat of a borrowed block or a Heart of the Sea: the bottom centre of what the renderer draws on the crab's back
+bone("shell_seat", "shell", at=(0, 1.4, -2.2), rot=(-8, 0, 0))
 SHELL_TOPS = {sid: [v[3][-1][2]] + [h1 for _, _, h1 in v[4][:-1]] for sid, v in SHELLS.items()}
 SHELL_HEIGHTS = {sid: [v[3][-1][2]] + [h1 - h0 for _, h0, h1 in v[4]] for sid, v in SHELLS.items()}
 
@@ -272,6 +289,8 @@ styles = {
         {"id": "wrinkle", "op": "stripes", "axis": "z", "period": 0.5, "width": 0.3, "shift": -0.9, "wobble": 0.3}]},
     "abdomen_tip": {"ramp": "crab", "tone": 4.6, "rim": RIM, "brush": {"off": True}},
     # shells: the base paint here; the spiral sutures, bands, flames and the aperture are painted below
+    "nautilus": {"ramp": "cream", "tone": 5.6, "rim": RIM, "brush": {"off": True}, "layers": [
+        {"id": "grain", "op": "noise", "scale": 0.9, "amount": 0.3}]},
     "moon": {"ramp": "cream", "tone": 5.0, "rim": RIM, "brush": {"off": True}, "layers": [
         {"id": "grain", "op": "noise", "scale": 0.9, "amount": 0.35}]},
     "moon_lip": {"ramp": "cream", "tone": 6.0, "rim": RIM, "brush": {"off": True}},
@@ -287,7 +306,7 @@ styles = {
 KEY = {}
 for ramp, chars in (("cream", "abcdefgh"), ("rust", "ABCDEF"), ("sand", "ijklmnop"), ("umber", "IJKLM"),
                     ("olive", "qrstuvwxy"), ("tort", "QRSTU"), ("rose", "0123456"), ("nacre", "789!@#$"),
-                    ("hole", "%^&*"), ("glint", "W+")):
+                    ("hole", "%^&*"), ("glint", "W+"), ("eye", "Z")):
     for i, ch in enumerate(chars):
         KEY[ch] = f"{ramp}:{i}"
 CH = {"cream": "abcdefgh", "rust": "ABCDEF", "sand": "ijklmnop", "umber": "IJKLM", "olive": "qrstuvwxy", "tort": "QRSTU",
@@ -382,18 +401,74 @@ def aperture(pid, ramp, inner_ramp, lip_tone):
 
 for sid in SHELLS:
     shell_paint(sid)
-aperture("nautilus_lip", "cream", "cream", 6.2)
+
+
+def nautilus_paint(pid):
+    Rw = R.F[pid][0]
+
+    def fn(x, y, z, face):
+        n = Rw @ np.array(FACE_N[face], float)
+        L = float(n @ LIGHT)
+        dy, dz = y - NAUT_C[1], z - NAUT_C[2]
+        r, phi = math.hypot(dy, dz) / NAUT_R, math.atan2(dy, dz)     # phi 0 at the front, +pi/2 on top
+        if pid == "naut_lip":
+            if face == "front":
+                return CH["hole"][1] if abs(x) < 1.5 and y < 3.6 else tone_ch("cream", 6.4, 0.0)
+            return "."
+        if n[2] > 0.6 and dy < -0.6 and abs(x) < 1.75:
+            return CH["hole"][0 if dy < -2.0 else 1]                   # the aperture, the crab inside
+        if abs(n[0]) > 0.6:                                           # the flanks: umbilicus and the coil's edge
+            if r < 0.13:
+                return tone_ch("rust", 0.8, 0.0)
+            u = ((math.pi - phi) % (2 * math.pi)) / (2 * math.pi)       # 0 at the back, round over the top
+            edge = 0.4 + 0.18 * u
+            if abs(r - edge) < 0.045 and 0.1 < u < 0.6:
+                return tone_ch("rust", 1.6, 0.0)
+        # tiger flames over the top and back, fading toward the mouth
+        back = -dz / NAUT_R
+        if back > -0.35 or dy > 0.5:
+            f = (phi / (2 * math.pi)) * 13 + 0.35 * math.sin(r * 6.0 + phi * 2.0)
+            if (f % 1.0) < 0.36 * min(1.0, (back + 0.6) * 1.2) and r > 0.3:
+                return tone_ch("rust", 3.8, L)
+        return "."
+    return fn
+
+
+for pid in NAUT_PARTS:
+    marks(R, pid, nautilus_paint(pid), KEY)
+aperture("moon_lip", "cream", "cream", 6.2)
 aperture("conch_lip", "rose", "rose", 4.8)
-aperture("turtle_lip", "nacre", "nacre", 5.0)
+aperture("turban_lip", "nacre", "nacre", 5.0)
 # the conch's flared outer lip: rosy on the inside
 local_marks(R, "conch_flare", lambda u, v, f, W, H: tone_ch("rose", 4.4 + 0.8 * (v < H / 2) - 0.8 * (u > W - 3), 0.0),
             KEY, faces=("right",))
 # the moon shell's umbilicus: a dark pit beside the callus
 local_marks(R, "moon_callus", lambda u, v, f, W, H: ("%" if (u - W + 2) ** 2 + (v - H * 0.5) ** 2 < 2.5 else ".")
             if f in ("left", "right") else ".", KEY, faces=("left", "right"))
-# one tiny highlight on each glossy black eye
-for n in ("l", "r"):
-    local_marks(R, f"eyeball_{n}", lambda u, v, f, W, H: "W" if (u, v) == (1, 1) else ".", KEY, faces=("front",))
+# the eyes: a 2 x 2 texel black square at each stalk tip (front, outer side and top), one highlight texel
+
+
+def eye_px(s):
+    outer = "right" if s > 0 else "left"
+
+    def fn(u, v, f, W, H):
+        if f == "front":
+            c0 = W - 2 if s > 0 else 0
+            if v < 2 and c0 <= u < c0 + 2:
+                return "W" if (u, v) == (c0, 0) else "Z"
+        elif f == outer:
+            if v < 2 and u >= W - 2:
+                return "Z"
+        elif f == "top":
+            c0 = W - 2 if s > 0 else 0
+            if v >= H - 1 and c0 <= u < c0 + 2:
+                return "Z"
+        return "."
+    return fn
+
+
+for s_, n in ((1, "l"), (-1, "r")):
+    local_marks(R, f"eyetip_{n}", eye_px(s_), KEY, faces=("front", "top", "right" if s_ > 0 else "left"))
 
 # ======================================================================= animation
 REST = {}
@@ -469,11 +544,12 @@ spec = {
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "examples", "hermit_crab.json")
-    only = os.environ.get("HERMIT_SHELL")   # previews: keep one shell (nautilus, conch or turtle)
+    only = os.environ.get("HERMIT_SHELL")   # previews: keep one shell (moon, conch, turban or nautilus; "none")
     if only:
         def under(pid, root):
             p = next(q for q in R.P if q["id"] == pid)
             return pid == root or ("parent" in p and under(p["parent"], root))
-        spec["parts"] = [p for p in R.P if not any(under(p["id"], s) for s in SHELLS if s != "shell_" + only)]
+        spec["parts"] = [p for p in R.P if not any(under(p["id"], s) for s in list(SHELLS) + ["shell_nautilus"]
+                                                   if s != "shell_" + only)]
     rest_on_ground(spec["parts"], DENSITY)
     dump(spec, out)

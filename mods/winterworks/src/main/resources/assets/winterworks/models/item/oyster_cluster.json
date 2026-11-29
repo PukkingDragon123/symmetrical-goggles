@@ -1,5 +1,5 @@
 {
-  "parent": "winterworks:block/oyster_cluster_3",
+  "parent": "winterworks:block/oyster_cluster_1_3",
   "display": {
     "gui": {
       "rotation": [
@@ -9,13 +9,13 @@
       ],
       "translation": [
         0,
-        2.5,
+        3.0,
         0
       ],
       "scale": [
-        1.0,
-        1.0,
-        1.0
+        1.2,
+        1.2,
+        1.2
       ]
     },
     "ground": {
@@ -30,9 +30,9 @@
         0
       ],
       "scale": [
-        0.4,
-        0.4,
-        0.4
+        0.5,
+        0.5,
+        0.5
       ]
     },
     "fixed": {
@@ -47,9 +47,9 @@
         0
       ],
       "scale": [
-        0.8,
-        0.8,
-        0.8
+        1.0,
+        1.0,
+        1.0
       ]
     },
     "head": {

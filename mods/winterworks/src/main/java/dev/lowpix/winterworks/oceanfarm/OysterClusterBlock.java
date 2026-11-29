@@ -1,7 +1,6 @@
 package dev.lowpix.winterworks.oceanfarm;
 
 import com.mojang.serialization.MapCodec;
-import dev.lowpix.winterworks.registry.OceanFarmBlocks;
 import dev.lowpix.winterworks.registry.OceanFarmItems;
 import dev.lowpix.winterworks.registry.OceanFarmParticles;
 import dev.lowpix.winterworks.registry.OceanFarmSounds;
@@ -42,27 +41,37 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * An oyster cluster (docs/OCEAN_UPDATE.md section 13): a clump of rough pearl oysters on the sea floor. Underwater on a
- * bed (sand, red sand, gravel or ash sand: {@code #winterworks:oyster_beds}) it slowly grows a pearl in four visible
- * stages ({@link #PEARL} 0-3, a random tick has a 1 in {@link #GROW_CHANCE} chance to move it on: about 17 minutes from
- * shut to ripe). Shears open a ripe one for a pearl (sometimes two) and it starts again. A ripe pearl also sinks
- * through the bed into a hopper or dropper right under it ({@link #deposit}), so a row of oysters on sand over hoppers
- * is a pearl farm. It filters the water round it (OysterFilter). Everything runs on random ticks: no block entity.
+ * Pearl oysters (docs/OCEAN_UPDATE.md section 13), placed like sea pickles or candles: 1 to 4 oysters to a block
+ * ({@link #OYSTERS}; use an oyster on one to add another), each its own little model, sitting straight on whatever is
+ * under them (no bed). Waterlogged they glow softly like sea pickles ({@link #light}: 6, 9, 12, 15) and grow a pearl
+ * together in four visible stages ({@link #PEARL} 0-3; a random tick has a 1 in {@link #GROW_CHANCE} chance to move it
+ * on: about 17 minutes from shut to ripe). Shears open ripe oysters for a pearl each (one in eight gives two) and they
+ * start again; a ripe pearl also sinks into a hopper or dropper right under the oysters ({@link #deposit}), so a row of
+ * oysters on hoppers is a pearl farm. They filter the water round them (OysterFilter). Everything runs on random
+ * ticks: no block entity.
  */
 public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock {
     public static final MapCodec<OysterClusterBlock> CODEC = simpleCodec(OysterClusterBlock::new);
+    public static final int MAX_OYSTERS = 4;
+    public static final IntegerProperty OYSTERS = IntegerProperty.create("oysters", 1, MAX_OYSTERS);
     public static final IntegerProperty PEARL = IntegerProperty.create("pearl", 0, 3);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
     public static final int RIPE = 3;
     /** A random tick moves a growing pearl on one stage with this chance (1 in n). */
     public static final int GROW_CHANCE = 5;
-    /** One shearing in this many gives two pearls. */
+    /** One pearl in this many comes out as two. */
     public static final int TWO_PEARLS = 8;
-    private static final VoxelShape SHAPE = box(1, 0, 1, 15, 7, 15);
+    private static final VoxelShape[] SHAPES = {box(5, 0, 5, 11, 4, 11), box(2, 0, 3, 14, 4, 13), box(2, 0, 2, 14, 4, 14),
+            box(2, 0, 2, 14, 5, 14)};
 
     public OysterClusterBlock(Properties p) {
         super(p);
-        registerDefaultState(stateDefinition.any().setValue(PEARL, 0).setValue(WATERLOGGED, true));
+        registerDefaultState(stateDefinition.any().setValue(OYSTERS, 1).setValue(PEARL, 0).setValue(WATERLOGGED, true));
+    }
+
+    /** The glow of a block of oysters: soft under water, brighter the more there are (like sea pickles); none dry. */
+    public static int light(BlockState s) {
+        return s.getValue(WATERLOGGED) ? 3 + 3 * s.getValue(OYSTERS) : 0;
     }
 
     @Override
@@ -72,12 +81,23 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) {
-        b.add(PEARL, WATERLOGGED);
+        b.add(OYSTERS, PEARL, WATERLOGGED);
+    }
+
+    /** One more oyster on a block of them (up to 4), or a new one. */
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        BlockState here = ctx.getLevel().getBlockState(ctx.getClickedPos());
+        if (here.is(this)) {
+            return here.setValue(OYSTERS, Math.min(MAX_OYSTERS, here.getValue(OYSTERS) + 1));
+        }
+        return defaultBlockState().setValue(WATERLOGGED, ctx.getLevel().getFluidState(ctx.getClickedPos()).getType() == Fluids.WATER);
     }
 
     @Override
-    public BlockState getStateForPlacement(BlockPlaceContext ctx) {
-        return defaultBlockState().setValue(WATERLOGGED, ctx.getLevel().getFluidState(ctx.getClickedPos()).getType() == Fluids.WATER);
+    protected boolean canBeReplaced(BlockState state, BlockPlaceContext ctx) {
+        return !ctx.isSecondaryUseActive() && ctx.getItemInHand().is(asItem()) && state.getValue(OYSTERS) < MAX_OYSTERS
+                || super.canBeReplaced(state, ctx);
     }
 
     @Override
@@ -85,10 +105,12 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
     }
 
+    /** Like a sea pickle: on any block with a top to sit on (a hopper's rim too). */
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos below = pos.below();
-        return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
+        BlockState b = level.getBlockState(below);
+        return !b.getCollisionShape(level, below).getFaceShape(Direction.UP).isEmpty() || b.isFaceSturdy(level, below, Direction.UP);
     }
 
     @Override
@@ -104,12 +126,7 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
-        return SHAPE;
-    }
-
-    /** Underwater on a bed: it grows its pearl, and a ripe one sinks into a collector. */
-    public static boolean onBed(LevelReader level, BlockPos pos) {
-        return level.getBlockState(pos.below()).is(OceanFarmBlocks.OYSTER_BEDS);
+        return SHAPES[state.getValue(OYSTERS) - 1];
     }
 
     @Override
@@ -122,9 +139,9 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         grow(state, level, pos, random, false);
     }
 
-    /** One growth step (a random tick, or `force` for the tests): grows the pearl, or hands a ripe one to a collector. */
+    /** One growth step (a random tick, or `force` for the tests): grows the pearl, or hands ripe ones to a collector. */
     public static void grow(BlockState state, ServerLevel level, BlockPos pos, RandomSource random, boolean force) {
-        if (!state.getValue(WATERLOGGED) || !onBed(level, pos)) {
+        if (!state.getValue(WATERLOGGED)) {
             return;
         }
         int p = state.getValue(PEARL);
@@ -142,28 +159,37 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         }
     }
 
-    /** The collector of a bed oyster: a hopper or dropper right under its bed block, or null. */
+    /** The oysters' collector: a hopper or dropper right under them, or null. */
     public static Container collector(Level level, BlockPos pos) {
-        BlockEntity be = level.getBlockEntity(pos.below(2));
+        BlockEntity be = level.getBlockEntity(pos.below());
         return be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity ? (Container) be : null;
     }
 
-    /** A ripe pearl sinks through the bed into the collector under it (if it has room); the oyster starts a new one. */
+    /** The pearls a block of ripe oysters gives: one an oyster, one in eight of them two. */
+    public static int pearls(BlockState state, RandomSource random) {
+        int n = 0;
+        for (int i = 0; i < state.getValue(OYSTERS); i++) {
+            n += random.nextInt(TWO_PEARLS) == 0 ? 2 : 1;
+        }
+        return n;
+    }
+
+    /** Ripe pearls sink into the collector under the oysters (if it has room); the oysters start new ones. */
     public static boolean deposit(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (state.getValue(PEARL) < RIPE || !onBed(level, pos)) {
+        if (state.getValue(PEARL) < RIPE) {
             return false;
         }
         Container c = collector(level, pos);
         if (c == null) {
             return false;
         }
-        ItemStack pearls = new ItemStack(OceanFarmItems.PEARL, random.nextInt(TWO_PEARLS) == 0 ? 2 : 1);
+        ItemStack pearls = new ItemStack(OceanFarmItems.PEARL, pearls(state, random));
         ItemStack left = HopperBlockEntity.addItem(null, c, pearls.copy(), Direction.UP);
         if (left.getCount() == pearls.getCount()) {
             return false;
         }
         c.setChanged();
-        if (!left.isEmpty()) {   // the second pearl didn't fit: it floats up out of the oyster
+        if (!left.isEmpty()) {   // what didn't fit floats up out of the oysters
             Block.popResourceFromFace(level, pos, Direction.UP, left);
         }
         level.setBlock(pos, state.setValue(PEARL, 0), Block.UPDATE_CLIENTS);
@@ -171,7 +197,7 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         return true;
     }
 
-    /** Shears open a ripe oyster: a pearl (one time in eight two), then it starts growing a new one. */
+    /** Shears open ripe oysters: a pearl each (one in eight two), then they start growing new ones. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                               BlockHitResult hit) {
@@ -188,16 +214,15 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Opens a ripe oyster (shears): pops its pearl(s) out of the top and resets it. */
+    /** Opens ripe oysters (shears): pops their pearls out of the top and resets them. */
     public static void shear(BlockState state, Level level, BlockPos pos, Player player) {
-        int n = level.random.nextInt(TWO_PEARLS) == 0 ? 2 : 1;
-        Block.popResourceFromFace(level, pos, Direction.UP, new ItemStack(OceanFarmItems.PEARL, n));
+        Block.popResourceFromFace(level, pos, Direction.UP, new ItemStack(OceanFarmItems.PEARL, pearls(state, level.random)));
         level.setBlock(pos, state.setValue(PEARL, 0), Block.UPDATE_ALL);
         level.playSound(null, pos, OceanFarmSounds.OYSTER_OPEN, SoundSource.BLOCKS, 1f, 0.9f + level.random.nextFloat() * 0.2f);
         level.gameEvent(player, GameEvent.SHEAR, pos);
     }
 
-    /** Filtered water: a few clear glints drift round it; a ripe pearl glimmers. */
+    /** Filtered water: a few clear glints drift round them; ripe pearls glimmer. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource r) {
         if (!state.getValue(WATERLOGGED)) {
@@ -211,8 +236,8 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
             }
         }
         if (state.getValue(PEARL) == RIPE && r.nextInt(3) == 0) {
-            level.addParticle(OceanFarmParticles.FILTERED_WATER, pos.getX() + 0.5 + (r.nextDouble() - 0.5) * 0.3, pos.getY() + 0.35,
-                    pos.getZ() + 0.5 + (r.nextDouble() - 0.5) * 0.3, 0, 0.01, 0);
+            level.addParticle(OceanFarmParticles.FILTERED_WATER, pos.getX() + 0.5 + (r.nextDouble() - 0.5) * 0.6, pos.getY() + 0.3,
+                    pos.getZ() + 0.5 + (r.nextDouble() - 0.5) * 0.6, 0, 0.01, 0);
         }
     }
 

@@ -4,6 +4,7 @@ import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.oceanfarm.CrabBurrowBlock;
 import dev.lowpix.winterworks.oceanfarm.EnrichedFarmlandBlock;
 import dev.lowpix.winterworks.oceanfarm.OysterClusterBlock;
+import dev.lowpix.winterworks.oceanfarm.ShellBlock;
 import dev.lowpix.winterworks.oceanfarm.PearlSprinklerBlock;
 import dev.lowpix.winterworks.oceanfarm.SeaGlassBlock;
 import java.util.ArrayList;
@@ -35,7 +36,7 @@ import net.minecraft.world.level.material.PushReaction;
 
 /**
  * Blocks of the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13), and the three points of interest
- * that let them find each other cheaply: oysters (the water they filter, the beds), Pearl Sprinklers (the farmland they
+ * that let them find each other cheaply: oysters (the water they filter), Pearl Sprinklers (the farmland they
  * keep wet) and Crab Burrows (a tamed crab's home). Vanilla's POI index is kept up to date on every block change and
  * chunk load, so nothing here ever scans an area for these blocks.
  */
@@ -49,7 +50,8 @@ public final class OceanFarmBlocks {
             MapColor.COLOR_ORANGE, "white", MapColor.SNOW);
 
     public static final Block OYSTER_CLUSTER = reg("oyster_cluster", new OysterClusterBlock(Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
-            .strength(0.6f).sound(SoundType.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)));
+            .strength(0.6f).sound(SoundType.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)
+            .lightLevel(OysterClusterBlock::light)));
     public static final Block PEARL_SPRINKLER = reg("pearl_sprinkler", new PearlSprinklerBlock(Properties.of().mapColor(MapColor.COLOR_ORANGE)
             .strength(2.0f, 6f).sound(SoundType.COPPER).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final Block POLISHED_NACRE = reg("polished_nacre", new Block(nacre()));
@@ -62,6 +64,10 @@ public final class OceanFarmBlocks {
     public static final Block NACRE_BRICK_WALL = reg("nacre_brick_wall", new WallBlock(nacre().forceSolidOn()));
     public static final Block CRAB_BURROW = reg("crab_burrow", new CrabBurrowBlock(Properties.of().mapColor(MapColor.SAND).strength(0.6f)
             .sound(SoundType.SAND).noOcclusion()));
+    /** A hermit crab's three sea shells as decorations (what shears take off a crab). */
+    public static final Block MOON_SHELL = reg("moon_shell", new ShellBlock(shell(MapColor.SNOW)));
+    public static final Block CONCH_SHELL = reg("conch_shell", new ShellBlock(shell(MapColor.SAND)));
+    public static final Block TURBAN_SHELL = reg("turban_shell", new ShellBlock(shell(MapColor.COLOR_GREEN)));
     public static final Block ENRICHED_FARMLAND = reg("enriched_farmland", new EnrichedFarmlandBlock(Properties.ofFullCopy(Blocks.FARMLAND)));
     /** Sea glass pebbles, by colour (the items are their block items). */
     public static final Map<String, Block> SEA_GLASS = new LinkedHashMap<>();
@@ -92,7 +98,7 @@ public final class OceanFarmBlocks {
     public static final ResourceKey<PoiType> BURROW_POI = poi("crab_burrow");
 
     // ---- tags
-    /** What oysters grow on (a bed): sand, red sand, gravel, ash sand. */
+    /** Where oyster patches generate: sand, red sand, gravel, ash sand (placed oysters sit on anything). */
     public static final TagKey<Block> OYSTER_BEDS = TagKey.create(Registries.BLOCK, Winterworks.id("oyster_beds"));
     /** Greenhouse glass, the block and its pane. */
     public static final TagKey<Block> GREENHOUSE = TagKey.create(Registries.BLOCK, Winterworks.id("greenhouse_glass"));
@@ -108,6 +114,10 @@ public final class OceanFarmBlocks {
     private static Properties nacre() {
         return Properties.ofFullCopy(Blocks.CALCITE).mapColor(MapColor.QUARTZ).strength(1.5f, 6f).requiresCorrectToolForDrops()
                 .sound(SoundType.CALCITE);
+    }
+
+    private static Properties shell(MapColor c) {
+        return Properties.of().mapColor(c).strength(0.4f).sound(SoundType.BONE_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY);
     }
 
     private static Block reg(String name, Block b) {

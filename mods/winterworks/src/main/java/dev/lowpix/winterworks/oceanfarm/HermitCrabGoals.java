@@ -53,6 +53,78 @@ final class HermitCrabGoals {
         }
     }
 
+    /** A naked crab looks for a shell lying near it (a sea shell, a nautilus, a turtle shell shard, a Heart of the
+     * Sea) every second and a half, walks to it and moves in. */
+    static final class FindShell extends Goal {
+        private final HermitCrab crab;
+        private ItemEntity target;
+        private int cooldown, timeout;
+
+        FindShell(HermitCrab crab) {
+            this.crab = crab;
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!crab.isNaked() || crab.isBaby() || --cooldown > 0) {
+                return false;
+            }
+            cooldown = 30;
+            target = null;
+            double bestD = Double.MAX_VALUE;
+            for (ItemEntity e : crab.level().getEntitiesOfClass(ItemEntity.class, crab.getBoundingBox().inflate(HermitCrab.RANGE, 3, HermitCrab.RANGE),
+                    e -> e.isAlive() && !e.hasPickUpDelay() && HermitCrab.shellFor(e.getItem()) >= 0)) {
+                double d = e.distanceToSqr(crab);
+                if (d < bestD) {
+                    bestD = d;
+                    target = e;
+                }
+            }
+            return target != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return crab.isNaked() && target != null && target.isAlive() && !target.getItem().isEmpty() && timeout > 0;
+        }
+
+        @Override
+        public void start() {
+            timeout = 200;
+            crab.getNavigation().moveTo(target, 1.2);
+        }
+
+        @Override
+        public void stop() {
+            target = null;
+        }
+
+        @Override
+        public void tick() {
+            timeout--;
+            crab.getLookControl().setLookAt(target);
+            if (crab.distanceToSqr(target) < 1.5) {
+                take(crab, target);
+                return;
+            }
+            if (crab.getNavigation().isDone()) {
+                crab.getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1.2);
+            } else if (timeout % 20 == 0) {
+                crab.getNavigation().moveTo(target, 1.2);
+            }
+        }
+    }
+
+    /** A naked crab moves into the shell lying at its claws. */
+    static void take(HermitCrab crab, ItemEntity e) {
+        ItemStack one = e.getItem().split(1);
+        if (e.getItem().isEmpty()) {
+            e.discard();
+        }
+        crab.wear(HermitCrab.shellFor(one), one);
+    }
+
     /** Walks to the nearest collectable item near its burrow and picks one of it up. */
     static final class Collect extends Goal {
         private final HermitCrab crab;

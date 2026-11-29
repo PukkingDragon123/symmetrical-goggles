@@ -417,19 +417,25 @@ models still exists (names no longer drawn are empty bones).
 Farm tech from the sea. Registries `registry/OceanFarm{Blocks,Items,Entities,Sounds,Particles}.java`, feature
 `oceanfarm.OceanFarmFeature`, data `tools/data_ocean_farm.py`, art `examples/src/ocean_farm_blocks.py` (block models),
 `hermit_crab.py` (entity) and `winterworks_ocean_farm_art.py` (32 x 32 icons, 16 x 16 block textures, particles), tests
-`test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`). Everything
+`test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`) and
+`ocean_more_v2_*.png` (`-Dwinterworks.oceanfarmshots2=true`: the round-4 oysters and crabs). Everything
 is efficient: random ticks, scheduled ticks and vanilla's POI index (oysters, sprinklers and burrows are points of
 interest); nothing scans an area every tick.
 
-**Pearl oysters**
-* `oyster_cluster` (waterloggable, `pearl` 0-3: shut, ajar with nacre showing, a small pearl, gaping over a big one).
-  Generates in patches of 3-8 on sand or gravel on warm and lukewarm reefs (2 a chunk) and the temperate ocean's
-  shallow shelf (1 in 3 chunks), y 38 to sea level - 3. Underwater on a bed (`#winterworks:oyster_beds`: sand, red
-  sand, gravel, ash sand) a random tick moves its pearl on a stage 1 time in 5 (about 17 minutes shut to ripe).
-  **Shears** open a ripe one: 1 pearl (1 in 8: 2), back to stage 0, regrowing. Broken ripe, it drops its pearl too.
-* **The oyster bed**: a ripe pearl sinks through the bed into a **hopper or dropper directly under the bed block**
-  (the moment it ripens, or its next random tick) and the oyster starts over: rows of oysters on sand over hoppers
-  make a pearl farm.
+**Pearl oysters** (round 4: "placed like candles, can stack a lot, like sea lanterns, and just a block")
+* `oyster_cluster` ("Pearl Oyster") is placed like sea pickles or candles: **1-4 oysters in one block space**
+  (`oysters` 1-4; use an oyster on oysters to add one), each its own little model, sitting straight on whatever block
+  is under them (any block with a top, a hopper's rim too; **no sand bed** in the model). Waterloggable; `pearl` 0-3
+  (shut, ajar with the pearly lip showing, a small pearl, gaping over a big pearl) is shared by the block's oysters.
+  **They glow like sea pickles**: light 6, 9, 12, 15 for 1-4 oysters under water, none dry.
+* Underwater a random tick moves the pearls on a stage 1 time in 5 (about 17 minutes shut to ripe), on any block.
+  **Shears** open ripe oysters: **a pearl each** (each 1 in 8: 2), back to stage 0, regrowing. Broken, the block drops
+  every oyster, and a pearl each if they were ripe.
+* **Pearl farms**: ripe pearls sink into a **hopper or dropper directly under the oysters** (the moment they ripen, or
+  their next random tick; one per oyster) and the oysters start over: rows of stacked oysters on hoppers under water.
+* Worldgen: patches of 3-8 spots (1-4 oysters each, most often 2 or 3) on sand or gravel (`#winterworks:oyster_beds`)
+  on warm and lukewarm reefs (2 a chunk) and the temperate ocean's shallow shelf (1 in 3 chunks), y 38 to sea level -
+  3; they glow softly on the sea floor.
 * **Filtered water** (`OysterFilter`): within 6 blocks of a waterlogged oyster, `#winterworks:filter_breeders`
   (turtles, axolotls, frogs, hermit crabs) get over their breeding cooldown and grow up twice as fast, and schooling
   fish (cod, salmon, tropical fish) multiply: a filtered fish with a mate of its kind within 6 blocks now and then
@@ -452,11 +458,23 @@ interest); nothing scans an area every tick.
 
 **Hermit crabs and sea glass**
 * `hermit_crab` (creature, 8 health, armour 2; breathes underwater, walks the sea floor; spawns 2-4 on beaches and 1-3
-  on the floor of warm and lukewarm shallows, on sand or gravel near sea level) wears a shell (`shell` 0 nautilus,
-  1 conch, 2 turtle-shell scrap) and scuttles sideways (the renderer turns it side-on as it walks). Hurt, it pulls into
-  its shell for 3-5 s and takes half damage there; at night it sleeps in its shell. Every 1-2 days a grown crab
-  **outgrows its shell**: it drops the old one as 1-2 `shell_fragments` and moves into another; a Nautilus Shell or a
-  Turtle Shell Shard given to it is taken at once. **Breeds with seagrass.**
+  on the floor of warm and lukewarm shallows, on sand or gravel near sea level) wears a shell (`Shell` 0 moon shell,
+  1 whelk, 2 green turban, 3 nautilus, 4 a block, 5 a Heart of the Sea, 6 none; `ShellItem` the block or heart) and
+  scuttles sideways (the renderer turns it side-on as it walks). Hurt, it pulls into its shell for 3-5 s and takes half
+  damage there; at night it sleeps in its shell. Every 1-2 days a grown crab **outgrows its sea shell**: it drops the
+  old one as 1-2 `shell_fragments` and moves into another (it never outgrows a borrowed one). **Breeds with seagrass.**
+* **Shells** (round 4). **Shears** pop it out of its shell: the shell drops (a sea shell as its decoration block
+  `moon_shell` / `conch_shell` / `turban_shell`, a placeable, waterloggable little spiral shell; a borrowed block, the
+  nautilus or the heart as itself). The naked crab is skittish: it flees players within 6 blocks and panics when hurt
+  (it can't hide), until it is given a shell or finds one (a shell item lying within 8 blocks, or after 2 minutes a sea
+  shell of its own). Given a sea shell block, a **Nautilus Shell** (worn as a real chambered nautilus), a Turtle Shell
+  Shard (a turban) or a Heart of the Sea, it moves in at once; **any block item** (but kelp, seagrass and what it
+  collects) becomes its shell too, drawn as that block on its back (block models and block-entity looks: pots,
+  skulls, lanterns...); the shell it wore drops (fragments for a sea shell, anything else as itself). Saved, synced.
+* **The Heart Crab** (in a Heart of the Sea): glows (drawn full-bright, glow particles) and works as a little conduit,
+  checking every 2 s: **Conduit Power** for players in water or rain within 16 blocks, a 4-damage sting for hostile
+  mobs (drowned, guardians) in the water within 8 blocks (a line of nautilus glints to each), and every 10 s a **beam of
+  glints toward the nearest sunken treasure** (the Pearl Compass's search, run again only after it moves 64 blocks).
 * **Tamed with kelp** (1 in 3; kelp heals it, an empty hand makes it sit), it takes the nearest free `crab_burrow`
   within 16 blocks as home (one crab a burrow: a POI ticket), collects dropped `#winterworks:hermit_crab_collects`
   (seeds, crops, saplings, kelp...) within 8 blocks of it one at a time, held in its big claw, and carries each to the
@@ -478,11 +496,17 @@ interest); nothing scans an area every tick.
 * **Loot**: pearls in buried treasure (with sea glass, rarely a necklace), shipwreck treasure, sunken treasure and deep
   shipwreck treasure (rarely a necklace); sea glass and shell grit in shipwreck and deep shipwreck supplies.
   Advancements `husbandry/pearl_diver`, `husbandry/treasure_sense`, `husbandry/crab_crew`.
-* **Art**: block items show their 3D models. The oyster, sprinkler, burrow and pebble models are density-2 lowpix block
-  models; `hermit_crab` is a density-2 entity model (texture 128 x 256) with three shell bones (`shell_nautilus`,
-  `shell_conch`, `shell_turtle`), dot eyes on stalks and an `item` locator in the big claw; clips idle 2.0, walk 0.5
-  (loops), hide 0.5 (hold), swap 1.2, pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
-* Ids: blocks `oyster_cluster`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
+* **Art**: block items show their 3D models. The oyster, shell, sprinkler, burrow and pebble models are density-2
+  lowpix block models (the oysters: one rough, layered pearl oyster per pearl stage and facing, with a cupped lower
+  valve whose rim is the pearly lip, put together into the 16 models `oyster_cluster_<oysters>_<stage>` on one
+  texture; the shells: the crab's three gastropods standing on their bases). `hermit_crab` is a density-4 entity model
+  (texture 512 x 256): a real hermit crab (an orange shield, small flat black pixel eyes on stalk tips, antennules and
+  long banded antennae, a big and a small jointed claw, four banded walking legs with pointed tips, a soft curled
+  abdomen) with four shell bones (`shell_moon`, `shell_conch`, `shell_turban`: lathe-turned gastropods with helical
+  sutures and an aperture; `shell_nautilus`: a chambered nautilus), a `shell_seat` locator for a borrowed block or a
+  Heart of the Sea and an `item` locator in the big claw; clips idle 2.0, walk 0.5 (loops), hide 0.5 (hold), swap 1.2,
+  pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
+* Ids: blocks `oyster_cluster`, `moon_shell`, `conch_shell`, `turban_shell`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
   `nacre_brick_stairs`/`_slab`/`_wall`, `crab_burrow`, `enriched_farmland`, `<colour>_sea_glass`,
   `<colour>_frosted_sea_glass`(`_pane`), `greenhouse_glass`(`_pane`); items `pearl`, `pearl_compass`, `pearl_necklace`,
   `shell_fragments`, `shell_grit`, `hermit_crab_spawn_egg`; entity `hermit_crab`; POIs `oyster_cluster`,
