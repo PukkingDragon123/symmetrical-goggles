@@ -69,6 +69,8 @@ def run(ctx):
         "message.winterworks.harvester.order.follow": "The Harvester follows you",
         "message.winterworks.harvester.order.sit": "The Harvester sits",
         "message.winterworks.harvester.order.harvest": "The Harvester stays and crops the fields here",
+        "tooltip.winterworks.torchflower": "Burns whoever walks into it (sneak past it)",
+        "tooltip.winterworks.pitcher_plant": "Its sweet scent makes crops within 4 blocks grow twice as fast",
     })
 
 

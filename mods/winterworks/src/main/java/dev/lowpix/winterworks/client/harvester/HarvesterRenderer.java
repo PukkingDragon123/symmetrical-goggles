@@ -54,6 +54,9 @@ public class HarvesterRenderer extends MobRenderer<HarvesterEntity, HarvesterRen
             show("saddle", e.isSaddled());
             show("chest_l", e.hasChest());
             show("chest_r", e.hasChest());
+            // the two spine feathers under the seat would poke through the saddle
+            show("spine_0", !e.isSaddled());
+            show("spine_1", !e.isSaddled());
             float size = Math.max(0.25f, e.getAgeScale());   // a baby takes shorter strides
             if (e.isSitting()) {
                 play(e.sitState, "sit", age, 1f);
@@ -73,15 +76,16 @@ public class HarvesterRenderer extends MobRenderer<HarvesterEntity, HarvesterRen
             play(e.rakeState, "rake", age, 1f);
             play(e.shoveState, "shove", age, 1f);
             play(e.threatState, "threat", age, 1f);
-            // it looks where it looks, mostly with its long neck
+            // it looks where it looks, mostly with its long neck. Each neck bone's own Y runs along the bone, so the
+            // turn goes where an axis is upright: the neck's base turns about the torso's Y, and the head (on the
+            // forward-leaning top segment) about that segment's Z leaned back by its slope (0.91 Z - 0.41 Y). Turning
+            // neck_1 or the head about their Y would counter-turn the neck and roll the head over (as it did before).
             float yaw = Mth.clamp(headYaw, -50f, 50f) * Mth.DEG_TO_RAD, pitch = Mth.clamp(headPitch, -30f, 30f) * Mth.DEG_TO_RAD;
-            get("neck_0").ifPresent(p -> p.yRot += yaw * 0.3f);
-            get("neck_1").ifPresent(p -> {
-                p.yRot += yaw * 0.35f;
-                p.xRot += pitch * 0.3f;
-            });
+            get("neck_0").ifPresent(p -> p.yRot += yaw * 0.45f);
+            get("neck_1").ifPresent(p -> p.xRot += pitch * 0.3f);
             get("head").ifPresent(p -> {
-                p.yRot += yaw * 0.35f;
+                p.zRot += yaw * 0.364f;
+                p.yRot -= yaw * 0.164f;
                 p.xRot += pitch * 0.5f;
             });
         }

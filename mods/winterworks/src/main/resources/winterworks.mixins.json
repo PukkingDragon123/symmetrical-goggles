@@ -59,6 +59,8 @@
     "FortressCommanderMixin",
     "harvester.BlockStateLightAccessor",
     "harvester.PlantAnimateTickMixin",
+    "harvester.PlantDefenceMixin",
+    "harvester.PitcherCropScentMixin",
     "harvester.SnifferWaterMixin",
     "ocean.OceanBiomeBuilderMixin",
     "ocean.MonumentBuildingMixin",
