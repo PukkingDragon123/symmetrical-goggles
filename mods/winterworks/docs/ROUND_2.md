@@ -181,6 +181,8 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 ## 8. Round 3 corrections (the user's verdicts)
 
 * No black outlines on any icon or sprite, anywhere.
+* No sawtooth, zigzag or row-of-triangles ("teeth saw") patterns or serrated trims on any model, texture or effect.
+* Bosses read as majestic, not creepy: stylised gem-like eyes, no fleshy or veiny details.
 * The vanilla icon pack is withdrawn. Our own 2D icons are vanilla's icons restyled: derived at runtime from vanilla
   textures (paletted_permutations), or redrawn strictly in vanilla style.
 * The ocean creatures use the old detailed high-res designs (the Elder Guardian is the old model made cooler), and the
