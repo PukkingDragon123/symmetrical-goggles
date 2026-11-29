@@ -12,6 +12,7 @@ import net.minecraft.network.protocol.game.ClientboundRemoveMobEffectPacket;
 import net.minecraft.network.protocol.game.ClientboundUpdateMobEffectPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -30,8 +31,9 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Frozen entities don't move, turn, act or think (no AI, no input; see mixin.endgear), can't be pushed, and with an
  * invulnerable shell take no damage but /kill and the void. Bosses ({@link #IMMUNE}) can't be petrified. The effect is
- * sent to every client tracking the entity, so the shell (client.endgear.PetrifyShell) shows round mobs and other
- * players too; it shatters into obsidian_crack particles when the effect ends.
+ * sent to every client tracking the entity, so the crust (client.endgear.PetrifyShell: an obsidian crust that spreads up
+ * over the body in a second, with glowing cracks and crystal shards) shows on mobs and other players too; it shatters
+ * into obsidian chips and obsidian_crack particles, with a glassy crack, when the effect ends.
  */
 public final class Petrify {
     /** Bosses: the Ender Dragon, the Wither, the Warden, the Monolith, the Frost Mauler. */
@@ -114,6 +116,8 @@ public final class Petrify {
         level.getChunkSource().broadcast(entity, new ClientboundRemoveMobEffectPacket(entity.getId(), EndEffects.PETRIFIED));
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), EndSounds.PETRIFY_SHATTER, SoundSource.NEUTRAL, 1.0f,
                 0.9f + entity.getRandom().nextFloat() * 0.2f);
+        level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), SoundEvents.GLASS_BREAK, SoundSource.NEUTRAL, 0.9f,
+                1.25f + entity.getRandom().nextFloat() * 0.2f);   // the glassy ring of the crust cracking apart
         burst(level, entity, 26 + (int) (entity.getBbWidth() * entity.getBbHeight() * 10), true);
     }
 

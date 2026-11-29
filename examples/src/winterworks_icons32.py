@@ -320,43 +320,6 @@ ICONS["cooked_anglerfish"] = anglerfish({
     "shift": 16})
 
 
-# ---------------------------------------------------------------- Gucker meat, from our Gucker (examples/src/gucker.py,
-# textures/entity/gucker.png): a thick cut of its tail lying on its side, the mottled grey-violet salamander skin round
-# it with the violet bars of its back and the cream of its belly, the cut face showing pale pink-violet flesh in rings
-# round the tail's vertebra. Raw, and cooked.
-def gucker_cut(c):
-    return spec([
-        {"type": "polygon", "points": [[5, 14], [9, 8], [17, 5], [26, 5], [30, 10], [29, 18], [23, 23], [14, 26],
-                                       [7, 24]],
-         "material": "skin", "form": "pillow", "bevel": 3, "part": "skin", "z": 1},
-        {"type": "stroke", "points": [[17, 5.5], [22, 12]], "width": 1.8, "material": "bar", "form": "flat",
-         "part": "bar1", "z": 1.5, "clip": ["skin"]},
-        {"type": "stroke", "points": [[24, 5.5], [28, 12]], "width": 1.8, "material": "bar", "form": "flat",
-         "part": "bar2", "z": 1.5, "clip": ["skin"]},
-        {"type": "stroke", "points": [[16, 26], [24, 22], [29, 17]], "width": 2.2, "material": "belly",
-         "form": "cylinder", "part": "belly", "z": 1.6, "clip": ["skin"]},
-        {"type": "ellipse", "center": [12, 17.5], "radii": [7.2, 7.8], "angle": -15, "material": "flesh",
-         "form": "dome", "part": "cut", "z": 2},
-        {"type": "ellipse", "center": [12, 17.5], "radii": [4.6, 5.0], "angle": -15, "material": "ring",
-         "form": "flat", "part": "ring", "z": 2.5},
-        {"type": "ellipse", "center": [12, 17.5], "radii": [3.6, 4.0], "angle": -15, "material": "flesh",
-         "form": "dome", "part": "inner", "z": 2.6},
-        {"type": "ellipse", "center": [12, 17.5], "radii": [1.5, 1.5], "material": "vert", "form": "dome",
-         "part": "vert", "z": 3},
-    ], {"skin": {"base": c["skin"], "steps": 7, "hue_shift": 18, "contrast": 1.3, "texture": "organic", "noise": 0.35},
-        "flesh": {"base": c["flesh"], "steps": 6, "hue_shift": -12, "contrast": 1.15, "texture": "organic"},
-        "ring": {"base": c["ring"], "steps": 3},
-        "belly": {"base": c["belly"], "steps": 5, "hue_shift": 10},
-        "bar": {"base": c["bar"], "steps": 3},
-        "vert": {"base": c["vert"], "steps": 4}}, seed=13)
-
-
-ICONS["gucker_meat"] = gucker_cut({"skin": "#9c94a4", "flesh": "#cf96b6", "ring": "#e2b4cc", "belly": "#c8c4b1",
-                                   "bar": "#6a3a5e", "vert": "#ece6d8"})
-ICONS["cooked_gucker_meat"] = gucker_cut({"skin": "#86644e", "flesh": "#b67a56", "ring": "#cc966a", "belly": "#a88a60",
-                                          "bar": "#4e2e2a", "vert": "#e6d6b8"})
-
-
 # ---------------------------------------------------------------- the End
 # Obsidian shard: a knapped blade of obsidian, glassy violet-black, a sharp lit edge and a violet sheen
 ICONS["obsidian_shard"] = spec([
@@ -397,17 +360,6 @@ ICONS["enderfly_wing"] = spec([
 ], {"membrane": {"base": "#b8a6d6", "steps": 7, "hue_shift": 18, "contrast": 1.3, "spec": 0.5},
     "vein": {"base": "#6a5288", "steps": 3},
     "spot": {"base": "#e06ab8", "steps": 4, "hue_shift": 12}}, seed=71)
-
-# Gucker gland: a glossy sac from the Gucker's throat, the pink-violet of its mouth, a short curled duct, a wet glint
-ICONS["gucker_gland"] = spec([
-    {"type": "stroke", "points": [[19, 11], [22, 6], [25, 4], [27, 6]], "width": 2.4, "material": "duct",
-     "form": "cylinder", "part": "duct", "z": 0},
-    {"type": "ellipse", "center": [14, 19], "radii": [10, 8.5], "angle": -20, "material": "sac", "form": "dome",
-     "part": "sac", "z": 1},
-    {"type": "pixels", "at": [8, 13], "art": [".WW", "Ww.", "w.."], "key": {"W": "#fbeef6", "w": "#ecc6dc"}},
-], {"sac": {"base": "#c07aa4", "steps": 7, "hue_shift": -14, "contrast": 1.35, "spec": 0.8, "texture": "organic"},
-    "duct": {"base": "#9a5f86", "steps": 5, "hue_shift": -10},
-    "vein": {"base": "#8a4a74", "steps": 2}}, seed=73)
 
 # End Pollen: a little heap of glowing golden pollen off an End Bloom, a few grains drifting up, glinting violet
 ICONS["end_pollen"] = spec([
@@ -583,7 +535,7 @@ ICONS["amberwood_bloom"] = spec([
 ], {"stem": {"base": "#7a8c5c", "steps": 6, "hue_shift": 16, "contrast": 1.3, "texture": "organic"},
     "petal": {"ramp": ["#b89a80", "#d8c0a6", "#efe0cc", "#fff4e6", "#ffffff"]}}, seed=139)
 
-SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "gucker_meat", "monolith_eye", "heavy_shears"]
+SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "obsidian_shard", "monolith_eye", "heavy_shears"]
 
 
 # ====================================================================== output

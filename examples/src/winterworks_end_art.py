@@ -723,43 +723,6 @@ def eclipse_mote():
     particle("eclipse_mote", frames)
 
 
-BLIND = ["#6c6679", "#8e899b", "#aeaab8", "#ccc9d2", "#e6e4e8", "#fbfaf8"]
-BREATH = ["#3b3446", "#554d60", "#71697a", "#8d8696", "#aaa3b0"]
-
-
-def blinding_dust():
-    """Gucker spit: a dense pale puff that billows out and thins (6 frames)."""
-    r = rng_for("blinding_dust")
-    frames = []
-    for k in range(6):
-        s = 0.55 + 0.13 * k
-        circles = [(8 + dx * s, 8 + dy * s, rr * s) for dx, dy, rr in
-                   ((0, 0.5, 4.0), (-3.0, 1.5, 3.2), (3.0, 1.2, 3.4), (-1.5, -2.2, 3.0), (2.0, -2.5, 2.8),
-                    (0.5, 3.5, 2.8))]
-        alpha = (0.95, 0.95, 0.9, 0.8, 0.62, 0.42)[k]
-        frames.append(puff_frame(circles, BLIND, alpha, base=3.2, gain=5.0, ragged=(0, 0, 0, 3, 6, 9)[k],
-                                 sd_=seed("blinding_dust", k)))
-    particle("blinding_dust", frames)
-
-
-def gucker_breath():
-    """Breath from a gucker's vents: a small dusty puff with a faint teal glow at birth, rising and fading."""
-    frames = []
-    for k in range(5):
-        s = 0.5 + 0.14 * k
-        circles = [(8 + dx * s, 9 - k * 0.6 + dy * s, rr * s) for dx, dy, rr in
-                   ((0, 0, 3.8), (-2.6, 1.0, 2.8), (2.4, 0.8, 3.0), (0.6, -2.6, 2.8))]
-        alpha = (0.9, 0.85, 0.75, 0.55, 0.35)[k]
-        A = puff_frame(circles, BREATH, alpha, base=2.3, gain=4.5)
-        if k <= 1:                                                    # the vent's glow, still in the puff
-            cy = int(9 - k * 0.6 + 1)
-            for x, y, c in ((7, cy, TEAL[5]), (8, cy, TEAL[4]), (7, cy + 1, TEAL[3]), (8, cy - 1, TEAL[3])):
-                if A[y, x, 3]:
-                    A[y, x] = ca(c, alpha if k == 0 else alpha * 0.7)
-        frames.append(A)
-    particle("gucker_breath", frames)
-
-
 def enderfly_scale():
     """A shimmering wing scale tumbling: broad lilac, edge-on glint, broad teal, edge-on (4 frames)."""
     flat = """
@@ -859,8 +822,6 @@ def meteor_spark():
 end_spore()
 end_dust()
 eclipse_mote()
-blinding_dust()
-gucker_breath()
 enderfly_scale()
 obsidian_crack()
 meteor_spark()

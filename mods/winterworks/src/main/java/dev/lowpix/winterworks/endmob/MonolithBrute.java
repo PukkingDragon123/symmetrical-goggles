@@ -69,8 +69,8 @@ import org.jetbrains.annotations.Nullable;
  * gauntlets, sparks off the debris ring while it fights, arcs leaking when it is hurt, the barrier's shards.
  *
  * <p>It guards the Monolith's tower and the Obsidian Ruins, is rare in the Dead End, and joins the Monolith's fight in
- * its second phase. Drops 2-3 Monolith Plates, its Monolith Crest (the Bulwark's smithing template) and sometimes a
- * Monolith Eye (loot table); 120 XP.
+ * its second phase. Drops 2-3 Monolith Plates and sometimes a Monolith Eye (loot table); 120 XP. (The Monolith Crest,
+ * the Bulwark's template, drops only from the Monolith: docs/END_UPDATE.md section 19.)
  */
 public class MonolithBrute extends Monster {
     public enum Act { IDLE, GUARD, PUNCH, BASH, SLAM, GRAB, HOLD, THROW, STAGGER }

@@ -1,5 +1,6 @@
 package dev.lowpix.winterworks.endmob;
 
+import dev.lowpix.winterworks.RegistryAliases;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.end.Eclipse;
 import dev.lowpix.winterworks.registry.EndBlocks;
@@ -14,6 +15,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -46,12 +48,15 @@ public final class EndMobFeature {
     public static void init() {
         SpawnPlacements.register(EndEntities.ENDERFLY, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules);
-        SpawnPlacements.register(EndEntities.GUCKER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Monster::checkMonsterSpawnRules);
         SpawnPlacements.register(EndEntities.OBOLISK, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules);
         SpawnPlacements.register(EndEntities.MONOLITH_BRUTE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules);
+        // item aliases for the removed salamander (round 4): old saves' meat and glands load as pork and End Pollen
+        RegistryAliases.add(Registries.ITEM, Winterworks.id("gucker_meat"), ResourceLocation.withDefaultNamespace("porkchop"));
+        RegistryAliases.add(Registries.ITEM, Winterworks.id("cooked_gucker_meat"),
+                ResourceLocation.withDefaultNamespace("cooked_porkchop"));
+        RegistryAliases.add(Registries.ITEM, Winterworks.id("gucker_gland"), Winterworks.id("end_pollen"));
         FabricBrewingRecipeRegistryBuilder.BUILD.register(b -> b.addMix(Potions.AWKWARD, EndItems.ENDERFLY_WING, EndEffects.RECALL_POTION));
         ServerTickEvents.END_WORLD_TICK.register(EndMobFeature::worldTick);
     }
@@ -151,7 +156,7 @@ public final class EndMobFeature {
         return best;
     }
 
-    /** Survival or adventure, not a spectator: who an Obolisk notices and what Guckers react to. */
+    /** Survival or adventure, not a spectator: who an Obolisk notices. */
     public static boolean isSurvivalLike(Player p) {
         return p.isAlive() && !p.isSpectator() && !p.getAbilities().instabuild;
     }

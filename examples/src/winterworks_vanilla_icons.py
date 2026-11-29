@@ -282,8 +282,8 @@ REPLACED = ([f"textures/item/{n}.png" for n in ICONS] + [f"textures/block/{n}.pn
 # the 32 x 32 icons drawn by examples/src/winterworks_icons32.py (its ICONS; tests check the two lists agree)
 DRAWN32 = ("fur_coat", "amber_shard", "frost_crystal", "monolith_eye", "heavy_shears", "icicle",
            "cobble_ball", "polar_bear_fur", "mauler_fang", "wither_bone", "fur_hood", "fur_leggings", "fur_boots",
-           "raw_anglerfish", "cooked_anglerfish", "gucker_meat", "cooked_gucker_meat", "obsidian_shard", "void_rod",
-           "enderfly_wing", "gucker_gland", "end_pollen", "end_bulb", "stew_of_eclipse", "angler_lure",
+           "raw_anglerfish", "cooked_anglerfish", "obsidian_shard", "void_rod",
+           "enderfly_wing", "end_pollen", "end_bulb", "stew_of_eclipse", "angler_lure",
            "anglerfish_bucket", "lionfish", "cooked_lionfish", "elder_guardian_eye", "guardian_scale",
            "turtle_shell_shard",
            "amberwood_bloom")

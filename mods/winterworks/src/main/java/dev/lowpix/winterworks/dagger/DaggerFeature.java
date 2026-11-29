@@ -68,7 +68,7 @@ import org.jetbrains.annotations.Nullable;
  * The client hears about fatigue through {@link DaggerStatePayload}.
  */
 public final class DaggerFeature {
-    public static final float FRENZY_DAMAGE = 3f, POUNCE_DAMAGE = 3f, FANG_CRIT_MULTIPLIER = 2f;
+    public static final float FRENZY_DAMAGE = 2.7f, POUNCE_DAMAGE = 2.7f, FANG_CRIT_MULTIPLIER = 2f;
     public static final float FATIGUE_PER_HIT = 0.12f, POUNCE_FATIGUE = 0.35f, DRAIN_PER_TICK = 0.01f;
     public static final int MIN_GAP = 2, MAX_GAP = 10, DRAIN_DELAY = 20, BUFFER_TICKS = 6;
     public static final double POUNCE_SPEED = 1.3, POUNCE_UP = 0.42;

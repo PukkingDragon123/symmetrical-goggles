@@ -29,8 +29,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * straight down while falling it is the Plunge. All the mechanics live in {@link Javelin}.
  */
 public class WitheredJavelinItem extends Item {
-    /** The jab: 9 damage (like a trident's), slow. */
-    public static final double DAMAGE = 8.0, SPEED = -2.9;
+    /** The jab: 7.7 damage (a trident's 9, less 15%), slow. */
+    public static final double DAMAGE = 6.7, SPEED = -2.9;
     /** Ticks of charge: a throw needs MIN_CHARGE, a full (spending) throw FULL_CHARGE. */
     public static final int MIN_CHARGE = 6, FULL_CHARGE = 16;
 

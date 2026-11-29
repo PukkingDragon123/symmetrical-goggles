@@ -93,7 +93,7 @@ public final class Javelin {
     public static final float SPEED_MIN = 1.8f, SPEED_MAX = 3.2f, PLUNGE_SPEED = 3.0f, PLUNGE_PITCH = 55f;
     /** The 3-stack burst: radius and damage at its heart (Pyre adds per level); soul fire it lights. */
     public static final double BURST_RADIUS = 3.0, BURST_PYRE_RADIUS = 1.0;
-    public static final float BURST_DAMAGE = 8f, BURST_PYRE_DAMAGE = 2f;
+    public static final float BURST_DAMAGE = 6.8f, BURST_PYRE_DAMAGE = 1.7f;
     public static final int BURST_FIRE = 80;
     /** Vault: how far the stuck javelin may be and how fast you go (per level I, II). */
     public static final double[] VAULT_RANGE = {0, 24, 40}, VAULT_SPEED = {0, 1.5, 2.1};
@@ -410,9 +410,12 @@ public final class Javelin {
         return Mth.clamp(2.5 + fall * 0.3, 2.5, 8.0);
     }
 
+    /** (Round 4's nerf: 85% of the first release's 4 + 1.5 a block, then 0.5 a block past 8, at most 30.) */
     public static float shockDamage(float fall) {
-        return Math.min(30f, 4f + (fall <= 8f ? 1.5f * fall : 12f + 0.5f * (fall - 8f)));
+        return SHOCK_SCALE * Math.min(30f, 4f + (fall <= 8f ? 1.5f * fall : 12f + 0.5f * (fall - 8f)));
     }
+
+    public static final float SHOCK_SCALE = 0.85f;
 
     /** The plunge lands: a shockwave round `p` (mace-like), scaled by how far it fell. */
     public static void shockwave(ServerPlayer p, float fall) {

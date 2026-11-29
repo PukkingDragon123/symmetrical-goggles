@@ -78,7 +78,8 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
 * **Lionfish** (`lionfish`, warm reefs and shipwrecks): striped, frilled with venomous spines; hunts smaller fish
   (cod, tropical fish); touching it poisons (Poison 4 s). **Shears** collect 2-3 `lionfish_dart` (it regrows them in
   5 min); killed it drops `lionfish` (food; cooked `cooked_lionfish`). **Darts** are ammunition for bows and crossbows
-  that fly straight and fast **underwater** (no drag) and poison (5 s); thrown by hand too (weaker). Bones: `body`,
+  that fly straight and fast **underwater** (no drag) and poison (5 s); 1.44 base damage from a bow (an arrow's 2);
+  thrown by hand too (weaker, 1.12). Bones: `body`,
   `fins`, `spines`, `tail`; clips `swim`, `hunt` (0.5 s), `flare` (spines out, 0.8 s).
 * **Turtles** (vanilla turtles, overhauled in behaviour only): surfacing to breathe, basking on beaches; clutches of
   2-6 eggs (was 1-4) and more common spawns on beaches. Killing one drops 1-3 `turtle_shell_shard`; 9 shards craft a
