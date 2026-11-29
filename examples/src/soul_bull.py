@@ -1,5 +1,5 @@
 """Builds examples/soul_bull.json, its texture variants examples/variants/soul_bull_armor_{iron,gold,diamond}.json
-(horse armour) and examples/variants/soul_bull_armored.json (the wild bull's own armour), and the skull block
+(riveted horse-armour plates) and examples/variants/soul_bull_armored.json (the wild bull's own armour), and the skull block
 examples/soul_bull_skull.json (Winterworks 0.4, mods/winterworks/docs/FIXES_0_4.md "The Soul Bull").
 
     python examples/src/soul_bull.py
@@ -21,8 +21,9 @@ picked by eye along the gradient of vanilla's soul_fire and soul_torch textures,
   down to the breastbone, stirrups. The renderer shows or hides it.
 * `rider` (a locator bone, no geometry): where a Wither Skeleton or the player sits, on the seat.
 * Horse armour shells (`armor_head`, `armor_neck`, `armor_chest`, `armor_flank_l/r`, `armor_rump`) are transparent in
-  the plain texture; each armour variant paints them (iron: riveted plate; gold: engraved plate with a soul gem;
-  diamond: cut crystal facets in a harlequin lattice with sparkles), so the renderer only swaps the texture.
+  the plain texture; each armour variant paints them as vanilla-style horse armour (riveted plates, seams, a ridge,
+  top-left light; iron, gold and diamond in the same pattern, "armour variants" below), so the renderer only swaps the
+  texture.
 * The wild bull's own armour (`plate_*` shells: skull, snout, neck, chest, flanks, hips, rump, with gold-capped spikes
   and chains slung along the flanks) is transparent in every texture but `soul_bull_armored`: blackened, gilded
   blackstone bolted onto the bones. That texture is the plain one plus the plates.
@@ -866,44 +867,6 @@ def animate(spec):
     spec["animations"] = A
 
 
-# ======================================================================= armour variants
-def armor_style(metal):
-    """Horse armour plates over the shells. Iron: polished plate, a recessed groove, rivets, wear chips. Gold: warm
-    engraved plate with a filigree border and a soul gem. Diamond: cut crystal, a harlequin lattice of bevelled
-    facets, glints and sparkles, no rivets (distinct at a glance)."""
-    tone = {"iron": 5.6, "gold": 6.0, "diamond": 6.2}[metal]
-    layers = [{"id": "sky", "op": "gradient", "axis": "y", "amount": -1.0},
-              {"id": "temper", "op": "noise", "scale": 2.0, "amount": 0.35}]
-    if metal == "diamond":
-        layers += [{"id": "lattice", "op": "stripes", "axis": [1, 0, 1], "period": 3.5, "width": 0.16, "shift": -2.2},
-                   {"id": "lattice_b", "op": "stripes", "axis": [-1, 0, 1], "period": 3.5, "width": 0.16,
-                    "shift": -2.2},
-                   {"id": "facets", "op": "patches", "scale": 1.6, "threshold": 0.5, "shift": 1.6,
-                    "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.6, "highlight_shift": 2.0}},
-                   {"id": "sparkle", "op": "gloss", "post": True, "dash": False, "density": 0.25, "shift": 3.0}]
-    else:
-        layers += [{"id": "groove", "op": "panel", "inset": 2, "shift": -1.8, "highlight": 1.8, "shadow": -1.8,
-                    "min_size": 6}]
-        if metal == "iron":
-            layers += [{"id": "rivets", "op": "rivets", "inset": 1, "spacing": 6, "highlight": 2.6, "shadow": -2.6,
-                        "min_size": 5},
-                       {"id": "chips", "op": "wear", "width": 1, "density": 0.12, "shift": -2.4}]
-        else:
-            layers += [{"id": "engrave", "op": "cracks", "scale": 1.4, "width": 0.05, "shift": -1.6},
-                       {"id": "studs", "op": "rivets", "inset": 1, "spacing": 5, "highlight": 2.4, "shadow": -2.0,
-                        "min_size": 5}]
-    layers.append({"id": "gloss", "op": "gloss", "post": True, "dash": True, "length": 3, "inset": 1, "density": 0.8,
-                   "shift": 2.6})
-    return {"ramp": metal, "tone": tone, "light": 0.9, "dither": 0.0,
-            "rim": {"light": 1, "dark": 1, "light_shift": 2.6, "dark_shift": -2.0, "outline": "dark"},
-            "brush": {"off": True}, "layers": layers}
-
-
-# a cut soul gem set in the gold chanfron and peytral
-GEM = ["..ab..", ".abBc.", "abBBcc", "bBBccc", ".cccc.", "..cc.."]
-GEM_KEY = {"a": "soul:7", "b": "soul:5", "B": "soul:6", "c": "soul:3"}
-
-
 def plate_styles():
     """The natural armour: blackstone plates in bevelled bricks with gilded veins, gold bolts and a dark outline;
     gold-capped blackstone spikes; dark iron chains."""
@@ -934,15 +897,169 @@ def armored_spec(spec):
     return out
 
 
-def variant_spec(spec, metal):
+# ======================================================================= armour variants
+# Horse armour for the bull (round 3, the user: "like a real horse-armour texture, more like a Minecraft item texture"):
+# riveted metal plates in vanilla horse armour's simple shading language, studied from vanilla's iron, gold and diamond
+# horse armour for style only (no pixel copied). Seven flat tones per metal, light from the top left: each plate has a
+# lit top and left edge, a shaded bottom and right edge, dark seams between plates (a darker shade of the metal, never
+# black), a pale ridge down the big plates, round rivets at the plate corners and a soft light streak. Painted in 2 x 2
+# texel clusters (one Minecraft pixel: the model is density 2), so it reads at vanilla's resolution; only the rivets use
+# single texels. Each shell is cut to its place: a chanfron with a ridge down the face (armor_head), a crinet of
+# overlapping lames down the neck (armor_neck), a peytral over the breast (armor_chest), flank plates in upright lames
+# (armor_flank_l/r) and a crupper over the rump (armor_rump).
+ARMOR_RAMPS = {
+    "plate_iron": ["#2f3236", "#4a4e54", "#6b7077", "#8e939a", "#b4b8bd", "#d6d9dc", "#f4f5f6"],
+    "plate_gold": ["#4a2304", "#7c3f08", "#b0650c", "#dc9a17", "#f4c434", "#fde46d", "#fffbd0"],
+    "plate_diamond": ["#073436", "#0f5c5e", "#178a89", "#2bb8b0", "#4fdcd1", "#9cf2ea", "#e6fffb"],
+}
+ARMOR_LIGHT = np.array((-0.45, 1.0, 0.6)) / np.linalg.norm((-0.45, 1.0, 0.6))
+_FACE_N = {"front": (0, 0, 1), "back": (0, 0, -1), "right": (1, 0, 0), "left": (-1, 0, 0), "top": (0, 1, 0),
+           "bottom": (0, -1, 0)}
+_KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+
+def _face_dims(size, face):
+    w, h, d = (int(round(s * DENSITY)) for s in size)
+    if face in ("front", "back"):
+        return w, h
+    if face in ("left", "right"):
+        return d, h
+    return w, d
+
+
+def _cuts(n, step):
+    """Plate boundaries (pixel indices of seams) splitting n pixels into plates about `step` wide, centred."""
+    k = max(1, round(n / step))
+    return sorted({round(n * i / k) for i in range(1, k)})
+
+
+# per shell and face: (seams across u, seams across v, a ridge down the middle along v) in plate pixels
+def _layout(pid, face, W, H):
+    big = face in ("top", "front") if pid in ("armor_head", "armor_neck", "armor_rump", "armor_chest") else \
+        face in ("left", "right")
+    if not big:
+        return [], [], False
+    if pid == "armor_head":
+        return [], _cuts(H, 5), True                    # chanfron: a ridge down the face, three plates
+    if pid == "armor_neck":
+        return [], _cuts(H, 3), False                   # crinet: lames down the neck
+    if pid == "armor_chest":
+        return [W // 2], _cuts(H, 6), False             # peytral: two halves, two rows
+    if pid == "armor_rump":
+        return [W // 2], _cuts(H, 5), False             # crupper: two halves, three rows
+    return _cuts(W, 5), [], False                       # flanks: upright lames
+
+
+def armor_face(pid, face, size, Rw, metal):
+    """The stamp rows and key of one face of an armour shell."""
+    W, H = _face_dims(size, face)
+    Wp, Hp = (W + 1) // 2, (H + 1) // 2
+    su, sv, ridge = _layout(pid, face, Wp, Hp)
+    n = Rw @ np.array(_FACE_N[face], float)
+    lit = float(n @ ARMOR_LIGHT)
+    base = 3 + (1 if lit > 0.45 else (-1 if lit < -0.3 else 0))
+    rng = random.Random(f"armor/{metal}/{pid}/{face}")
+    wear = {(rng.randrange(Wp), rng.randrange(Hp)) for _ in range(max(1, Wp * Hp // 40))} if metal == "iron" else set()
+    big = bool(su or sv or ridge)
+
+    def plate_of(x, cuts):
+        lo, hi = 0, None
+        for c in cuts:
+            if x >= c:
+                lo = c
+            elif hi is None:
+                hi = c
+        return lo, (hi if hi is not None else (Wp if cuts is su else Hp))
+
+    def px_tone(x, y):
+        if not big:   # a shell's thin edge: one shade down, lit along its top
+            return base - 1 + (1 if y == 0 else 0) - (1 if y == Hp - 1 and Hp > 2 else 0)
+        if x in su or y in sv:
+            return 1                                    # the seam between two plates
+        x0, x1 = plate_of(x, su)
+        y0, y1 = plate_of(y, sv)
+        x0, y0 = x0 + (1 if x0 else 0), y0 + (1 if y0 else 0)
+        t = base
+        if y == y0 or x == x0:
+            t += 1                                      # the plate's lit top and left edges
+        if y == y1 - 1 or x == x1 - 1:
+            t -= 1                                      # its shaded bottom and right edges
+        if y == 0 or x == 0:
+            t += 1                                      # the shell's rolled rim
+        if y == Hp - 1 or x == Wp - 1:
+            t -= 1
+        if ridge and Wp >= 5:
+            mid = Wp // 2
+            if x == mid - 1:
+                t += 2                                  # the ridge's lit flank
+            elif x == mid:
+                t -= 1
+        interior = x0 < x < x1 - 1 and y0 < y < y1 - 1
+        if interior and (x - y) % 7 == 3 and metal != "iron":
+            t += 1                                      # a soft light streak (polished gold and diamond)
+        if interior and (x, y) in wear:
+            t -= 1                                      # a worn dent in the iron
+        return t
+
+    def rivets():
+        out = set()
+        if not big:
+            return out
+        xs = [0] + su + [Wp]
+        ys = [0] + sv + [Hp]
+        for i in range(len(xs) - 1):
+            for j in range(len(ys) - 1):
+                a0, a1 = xs[i] + (1 if i else 0), xs[i + 1] - 1
+                b0, b1 = ys[j] + (1 if j else 0), ys[j + 1] - 1
+                if a1 - a0 < 3 or b1 - b0 < 2:
+                    continue
+                corners = ((a0 + 1, b0 + 1), (a1 - 1, b0 + 1), (a0 + 1, b1 - 1), (a1 - 1, b1 - 1))
+                if pid.startswith("armor_flank"):
+                    corners = corners[:2]                       # the flank lames: a pair of rivets along the top
+                for x, y in corners:
+                    if metal != "diamond" or (x, y) == (a0 + 1, b0 + 1):
+                        out.add((x, y))
+        return out
+
+    riv = rivets()
+    key, back, rows = {}, {}, []
+    for v in range(H):
+        row = ""
+        for u in range(W):
+            x, y = u // 2, v // 2
+            if (x, y) in riv:   # a round rivet: a bright top-left texel, a dark bottom-right one
+                t = {(0, 0): 6, (1, 1): 1}.get((u % 2, v % 2), 4)
+                if metal == "diamond":
+                    t = {(0, 0): 6, (1, 1): 3}.get((u % 2, v % 2), 5)   # diamond: a sparkle, not a rivet
+            else:
+                t = px_tone(x, y)
+            t = max(0, min(6, t))
+            k = f"plate_{metal}:{t}"
+            if k not in back:
+                back[k] = _KEYS[len(back)]
+                key[back[k]] = k
+            row += back[k]
+        rows.append(row)
+    return rows, key
+
+
+ARMOR_SHELLS = ("armor_head", "armor_neck", "armor_chest", "armor_flank_l", "armor_flank_r", "armor_rump")
+
+
+def variant_spec(spec, metal, R):
     out = copy.deepcopy(spec)
     out["name"] = f"Soul Bull Armor {metal.title()}"
-    out["styles"]["armor"] = armor_style(metal)
-    if metal == "gold":
-        for p in out["parts"]:
-            if p["id"] in ("armor_chest", "armor_head"):
-                p["paint"] = {"stamps": [{"face": "front" if p["id"] == "armor_chest" else "top", "at": "center",
-                                          "art": GEM, "key": GEM_KEY}]}
+    out["palette"]["ramps"].update({f"plate_{metal}": ARMOR_RAMPS[f"plate_{metal}"]})
+    out["styles"]["armor"] = {"ramp": f"plate_{metal}", "tone": 3, "light": 0, "dither": 0.0, "brush": {"off": True},
+                              "rim": {"light": 0, "dark": 0}}
+    for p in out["parts"]:
+        if p["id"] in ARMOR_SHELLS:
+            Rw = R.F[p["id"]][0]
+            stamps = []
+            for f in ("front", "back", "right", "left", "top", "bottom"):
+                rows, key = armor_face(p["id"], f, p["size"], Rw, metal)
+                stamps.append({"face": f, "at": "top-left", "art": rows, "key": key})
+            p["paint"] = {"stamps": stamps}
     return out
 
 
@@ -1009,6 +1126,6 @@ if __name__ == "__main__":
     vdir = os.path.join(out_dir, "variants")
     os.makedirs(vdir, exist_ok=True)
     for metal in ("iron", "gold", "diamond"):
-        dump(variant_spec(spec, metal), os.path.join(vdir, f"soul_bull_armor_{metal}.json"))
+        dump(variant_spec(spec, metal, R), os.path.join(vdir, f"soul_bull_armor_{metal}.json"))
     dump(armored_spec(spec), os.path.join(vdir, "soul_bull_armored.json"))
     dump(build_block(), os.path.join(out_dir, "soul_bull_skull.json"))

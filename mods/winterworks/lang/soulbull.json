@@ -6,5 +6,11 @@
   "message.winterworks.soul_bull_skull.cold": "The skull is cold. Set it on soul sand with soul fire burning on all four sides.",
   "message.winterworks.soul_bull_skull.bones": "The bones gather round the skull: %s of %s",
   "message.winterworks.soul_bull.milk_refused": "Its soul fire burns too low to spare a drop",
-  "message.winterworks.soul_bull.ram_weak": "Not enough soul energy to ram"
+  "message.winterworks.soul_bull.ram_weak": "Not enough soul energy to ram",
+  "message.winterworks.soul_bull.rises": "The Soul Bull rises",
+  "message.winterworks.soul_bull.elixir_full": "Its soul fire is already full",
+  "message.winterworks.soul_bull.soul_low": "Its soul fire gutters low: feed it soul",
+  "item.winterworks.iron_soul_bull_armor": "Iron Soul Bull Armor",
+  "item.winterworks.golden_soul_bull_armor": "Golden Soul Bull Armor",
+  "item.winterworks.diamond_soul_bull_armor": "Diamond Soul Bull Armor"
 }

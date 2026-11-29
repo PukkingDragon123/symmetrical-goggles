@@ -25,8 +25,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -55,15 +53,9 @@ public class SoulBullRenderer extends MobRenderer<SoulBull, SoulBullRenderer.Mod
     }
 
     static String skin(SoulBull e) {
-        ItemStack armor = e.getBodyArmorItem();
-        if (armor.is(Items.IRON_HORSE_ARMOR)) {
-            return "soul_bull_armor_iron";
-        }
-        if (armor.is(Items.GOLDEN_HORSE_ARMOR)) {
-            return "soul_bull_armor_gold";
-        }
-        if (armor.is(Items.DIAMOND_HORSE_ARMOR)) {
-            return "soul_bull_armor_diamond";
+        String metal = SoulBull.armorMetal(e.getBodyArmorItem());   // its own armour or vanilla horse armour
+        if (metal != null) {
+            return "soul_bull_armor_" + metal;
         }
         return e.isArmored() ? "soul_bull_armored" : "soul_bull";
     }
