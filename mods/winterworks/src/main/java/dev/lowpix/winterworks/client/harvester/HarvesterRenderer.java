@@ -10,13 +10,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * The Harvester (lowpix `harvester`, client.lowpix.HarvesterModel; vanilla style, density 1: texture 256x256 on
- * 256x256 UVs, drawn entityCutoutNoCull). Clips: idle, walk, run (by speed), sit, and graze / chomp / shove on cue. The saddle and the two
+ * The Harvester (lowpix `harvester`, client.lowpix.HarvesterModel: a two-legged therizinosaur-like plant eater, density
+ * 2: texture 512x512 on 256x256 UVs, drawn entityCutoutNoCull for its feather cards). Clips: idle, walk and run (by
+ * speed, in step with its stride), sit, graze (eating), and rake / shove / threat / preen on cue. The saddle and the two
  * chests show when it wears them. Babies are drawn half size.
  */
 public class HarvesterRenderer extends MobRenderer<HarvesterEntity, HarvesterRenderer.Model> {
     public HarvesterRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new Model(ctx.bakeLayer(HarvesterClient.HARVESTER)), 1.5f);
+        super(ctx, new Model(ctx.bakeLayer(HarvesterClient.HARVESTER)), 1.3f);
     }
 
     @Override
@@ -36,6 +37,13 @@ public class HarvesterRenderer extends MobRenderer<HarvesterEntity, HarvesterRen
     }
 
     public static class Model extends WWModel<HarvesterEntity> {
+        /**
+         * Clip time per unit of limbSwing, so the planted feet keep pace with the ground: limbSwing grows ~4 per block,
+         * vanilla's walk time is limbSwing x 50 x scale ms, and a cycle covers the stride / duty (spec: walk 18 px at
+         * 0.6 over 1.4 s, run 30 px at 0.42 over 0.8 s).
+         */
+        private static final float WALK_SCALE = 80f * 1.4f * 0.6f / 18f, RUN_SCALE = 80f * 0.8f * 0.42f / 30f;
+
         Model(ModelPart root) {
             super(root, "harvester");
         }
@@ -46,6 +54,7 @@ public class HarvesterRenderer extends MobRenderer<HarvesterEntity, HarvesterRen
             show("saddle", e.isSaddled());
             show("chest_l", e.hasChest());
             show("chest_r", e.hasChest());
+            float size = Math.max(0.25f, e.getAgeScale());   // a baby takes shorter strides
             if (e.isSitting()) {
                 play(e.sitState, "sit", age, 1f);
             } else {
@@ -53,23 +62,27 @@ public class HarvesterRenderer extends MobRenderer<HarvesterEntity, HarvesterRen
                     play(e.idleState, "idle", age, 1f);
                 }
                 if (limbAmount > 0.7f) {
-                    walk("run", limbSwing, limbAmount, 2.0f, 2.0f);
+                    walk("run", limbSwing, limbAmount, 2.0f, RUN_SCALE / size);
                 } else {
-                    walk("walk", limbSwing, limbAmount, 2.6f, 2.5f);
+                    walk("walk", limbSwing, limbAmount, 2.6f, WALK_SCALE / size);
                 }
                 play(e.grazeState, "graze", age, 1f);
+                play(e.eatState, "graze", age, 1f);
+                play(e.preenState, "preen", age, 1f);
             }
-            play(e.chompState, "chomp", age, 1f);
+            play(e.rakeState, "rake", age, 1f);
             play(e.shoveState, "shove", age, 1f);
+            play(e.threatState, "threat", age, 1f);
             // it looks where it looks, mostly with its long neck
-            float yaw = Mth.clamp(headYaw, -40f, 40f) * Mth.DEG_TO_RAD, pitch = Mth.clamp(headPitch, -25f, 25f) * Mth.DEG_TO_RAD;
-            get("neck").ifPresent(p -> {
-                p.yRot += yaw * 0.6f;
-                p.xRot += pitch * 0.4f;
+            float yaw = Mth.clamp(headYaw, -50f, 50f) * Mth.DEG_TO_RAD, pitch = Mth.clamp(headPitch, -30f, 30f) * Mth.DEG_TO_RAD;
+            get("neck_0").ifPresent(p -> p.yRot += yaw * 0.3f);
+            get("neck_1").ifPresent(p -> {
+                p.yRot += yaw * 0.35f;
+                p.xRot += pitch * 0.3f;
             });
             get("head").ifPresent(p -> {
-                p.yRot += yaw * 0.4f;
-                p.xRot += pitch * 0.4f;
+                p.yRot += yaw * 0.35f;
+                p.xRot += pitch * 0.5f;
             });
         }
     }

@@ -261,5 +261,8 @@
   "subtitles.winterworks.entity.withered_commander.war_cry": "Withered Commander roars",
   "subtitles.winterworks.entity.piglin_witch.cast": "Piglin Witch casts a spell",
   "subtitles.winterworks.entity.piglin_witch.blink": "Piglin Witch vanishes",
-  "subtitles.winterworks.entity.piglin_witch.summon": "Piglin Witch summons"
+  "subtitles.winterworks.entity.piglin_witch.summon": "Piglin Witch summons",
+  "subtitles.winterworks.entity.harvester.threat": "Harvester threatens",
+  "subtitles.winterworks.entity.harvester.rake": "Harvester rakes the crop",
+  "subtitles.winterworks.entity.harvester.preen": "Harvester preens"
 }

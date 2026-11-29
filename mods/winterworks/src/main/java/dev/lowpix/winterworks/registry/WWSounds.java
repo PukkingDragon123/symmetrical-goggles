@@ -197,6 +197,9 @@ public final class WWSounds {
     public static final SoundEvent HARVESTER_CHOMP = reg("entity.harvester.chomp");
     public static final SoundEvent HARVESTER_SHOVE = reg("entity.harvester.shove");
     public static final SoundEvent HARVESTER_STEP = reg("entity.harvester.step");
+    public static final SoundEvent HARVESTER_THREAT = reg("entity.harvester.threat");
+    public static final SoundEvent HARVESTER_RAKE = reg("entity.harvester.rake");
+    public static final SoundEvent HARVESTER_PREEN = reg("entity.harvester.preen");
     public static final SoundEvent SNIFFER_SNEEZE = reg("entity.sniffer.sneeze");
     // ---- end 0.4 fixes: Harvester
 

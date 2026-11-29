@@ -1,6 +1,6 @@
 {
  "name": "Amber Egg",
- "description": "A small Harvester egg sealed in amber: stacked into an egg shape, mustard yellow speckled and blotched in dark green, a hairline crack near the top. Drawn in 3D inside amber blocks. Minecraft pixel units, density 2: exports 1:1 to a vanilla entity model.",
+ "description": "A small Harvester egg sealed in amber: stacked into an egg shape, pale lavender blue speckled and blotched in indigo and violet, a hairline crack near the top. Drawn in 3D inside amber blocks. Minecraft pixel units, density 2: exports 1:1 to a vanilla entity model.",
  "author": "lowpix example",
  "license": "CC0-1.0",
  "density": 2,
@@ -43,26 +43,26 @@
  "palette": {
   "ramps": {
    "shell": [
-    "#5a380b",
-    "#7c5110",
-    "#9c6913",
-    "#ba8217",
-    "#d39b1f",
-    "#e5b02a",
-    "#f2c63b",
-    "#fbdb5e",
-    "#fff0a0"
+    "#26214b",
+    "#342e64",
+    "#453f7e",
+    "#585497",
+    "#6c6bae",
+    "#8486c3",
+    "#9fa4d5",
+    "#bdc3e5",
+    "#dfe4f5"
    ],
    "moss": [
-    "#0a2119",
-    "#0e3024",
-    "#14412f",
-    "#1b543a",
-    "#236845"
+    "#160c2e",
+    "#24124a",
+    "#36196a",
+    "#4b2389",
+    "#6230a2"
    ],
    "crack": [
-    "#2b1a08",
-    "#fde98e"
+    "#120c26",
+    "#eef0fb"
    ]
   }
  },

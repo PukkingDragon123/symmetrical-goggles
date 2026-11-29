@@ -19,6 +19,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
@@ -38,6 +40,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -48,8 +51,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Harvester (docs/FIXES_0_4.md "The Harvester"): a big, gentle prehistoric herbivore with a huge hammerhead of a
- * head lined with cropping teeth. Extinct: it only comes from {@link HarvesterEggBlock}s (no natural spawns).
+ * The Harvester (docs/FIXES_0_4.md "The Harvester", redesigned in docs/ROUND_2.md section 6): a big two-legged plant
+ * eater like a therizinosaur, with a harvester for a face and long arms ending in huge sickle claws fanned like a
+ * harvester's reel. Extinct: it only comes from {@link HarvesterEggBlock}s (no natural spawns).
  *
  * <p>Built on vanilla's chested horses, so it wears a saddle (and is ridden like one: it walks and jumps 1.5 blocks) and
  * a donkey-style chest (15 slots, the horse screen). Tamed with pitcher plants (1 in 3), or born tame to a player
@@ -59,9 +63,13 @@ import org.jetbrains.annotations.Nullable;
  * chest, cycles the order too;</li>
  * <li>getting off it leaves it to harvest where you got off;</li>
  * <li>harvesting: it crops every ripe crop within {@link #WORK_RADIUS} blocks of where it was left (see
- * {@link HarvesterCrops}), a mouthful at a time with its whole wide head (`chomp`), replants them, and puts the harvest
- * in its chest (or drops it when it has none or it's full);</li>
- * <li>herding: while ridden its head shoves the animals in front of it along the way it walks (`shove`).</li>
+ * {@link HarvesterCrops}), an armful at a time, reeling the crop in with its claws (`rake`), replants them, and puts
+ * the harvest in its chest (or drops it when it has none or it's full);</li>
+ * <li>herding: while ridden its lowered claws plough the animals in front of it along the way it walks (`shove`);</li>
+ * <li>the threat display (`threat`): hurt by anything but its owner, or with a monster close by, it rears up with its
+ * arms flung wide and its crest raised and roars; the monsters in front of it are thrown back and cowed for a moment
+ * (slowed and weakened);</li>
+ * <li>left idle it preens now and then (`preen`).</li>
  * </ul>
  */
 public class HarvesterEntity extends AbstractChestedHorse {
@@ -83,19 +91,29 @@ public class HarvesterEntity extends AbstractChestedHorse {
     }
 
     private static final EntityDataAccessor<Byte> ORDER = SynchedEntityData.defineId(HarvesterEntity.class, EntityDataSerializers.BYTE);
-    public static final byte EV_CHOMP = 70, EV_SHOVE = 71;
+    public static final byte EV_RAKE = 70, EV_SHOVE = 71, EV_THREAT = 72, EV_PREEN = 73, EV_EAT = 74;
     /** Its crops: within this many blocks (horizontally) of where it was left. */
     public static final int WORK_RADIUS = 16, WORK_HEIGHT = 4;
-    /** From its middle to the middle of its head (blocks, adult). The head is ~3 blocks wide. */
-    public static final double HEAD_REACH = 2.2, HEAD_HALF_WIDTH = 1.6;
-    public static final int CHOMP_TICKS = 16, CHOMP_BITE = 8, SHOVE_COOLDOWN = 16;
+    /**
+     * From its middle to the middle of the ground its claws sweep (blocks, adult), and half the sweep's width: the arms
+     * reach about 1.1 to 2.1 blocks ahead and the blades span about 1.5 blocks.
+     */
+    public static final double REACH = 1.6, REACH_HALF_WIDTH = 1.3;
+    /** The rake clip (1 s): the blades come down through the crop half way through. */
+    public static final int RAKE_TICKS = 20, RAKE_CUT = 10, SHOVE_COOLDOWN = 16;
+    /** The threat display: the clip (2 s), the rear's peak (when it strikes), how long before another, how near. */
+    public static final int THREAT_TICKS = 40, THREAT_PEAK = 11, THREAT_COOLDOWN = 200;
+    public static final double THREAT_RANGE = 6.0;
 
     // client animation state (clips in assets/winterworks/lowpix/harvester.anim.json)
     public final AnimationState idleState = new AnimationState();
     public final AnimationState sitState = new AnimationState();
     public final AnimationState grazeState = new AnimationState();
-    public final AnimationState chompState = new AnimationState();
+    public final AnimationState eatState = new AnimationState();
+    public final AnimationState rakeState = new AnimationState();
     public final AnimationState shoveState = new AnimationState();
+    public final AnimationState threatState = new AnimationState();
+    public final AnimationState preenState = new AnimationState();
 
     @Nullable
     private BlockPos home;
@@ -104,6 +122,8 @@ public class HarvesterEntity extends AbstractChestedHorse {
     private boolean herdInit;
     /** Busy cropping: no grazing on the way. */
     private boolean harvesting;
+    /** Ticks left of the threat display (standing its ground), and before it may display again. */
+    private int threatTicks, threatCooldown;
 
     public HarvesterEntity(EntityType<? extends AbstractChestedHorse> type, Level level) {
         super(type, level);
@@ -133,7 +153,7 @@ public class HarvesterEntity extends AbstractChestedHorse {
         goalSelector.addGoal(1, new PanicGoal(this, 1.3) {
             @Override
             public boolean canUse() {
-                return getOrder() != Order.SIT && super.canUse();
+                return getOrder() != Order.SIT && threatTicks <= 0 && super.canUse();
             }
         });
         goalSelector.addGoal(2, new SitGoal());
@@ -279,7 +299,7 @@ public class HarvesterEntity extends AbstractChestedHorse {
     private void tryTame(Player player, ItemStack stack) {
         stack.consume(1, player);
         playSound(WWSounds.HARVESTER_CHOMP, 1.0f, getVoicePitch());
-        level().broadcastEntityEvent(this, EV_CHOMP);
+        level().broadcastEntityEvent(this, EV_EAT);
         if (random.nextInt(3) == 0) {
             tameWithName(player);   // vanilla's hearts (event 7)
             navigation.stop();
@@ -296,7 +316,7 @@ public class HarvesterEntity extends AbstractChestedHorse {
         }
         stack.consume(1, player);
         playSound(WWSounds.HARVESTER_CHOMP, 1.0f, getVoicePitch());
-        level().broadcastEntityEvent(this, EV_CHOMP);
+        level().broadcastEntityEvent(this, EV_EAT);
         if (level() instanceof ServerLevel sl) {
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY() + getBbHeight(), getZ(), 5, 0.6, 0.3, 0.6, 0.0);
         }
@@ -336,7 +356,7 @@ public class HarvesterEntity extends AbstractChestedHorse {
 
     @Override
     public boolean isImmobile() {
-        return super.isImmobile() || isSitting();
+        return super.isImmobile() || isSitting() || (threatTicks > 0 && !isVehicle());
     }
 
     // --------------------------------------------------------------------------------------- the chest
@@ -375,7 +395,7 @@ public class HarvesterEntity extends AbstractChestedHorse {
         return n;
     }
 
-    // --------------------------------------------------------------------------------------- its head
+    // --------------------------------------------------------------------------------------- its claws
 
     /** Its size: babies are half size. */
     public float bodyScale() {
@@ -387,29 +407,29 @@ public class HarvesterEntity extends AbstractChestedHorse {
         return Vec3.directionFromRotation(0f, getYRot());
     }
 
-    /** The middle of its head, at its feet's height. */
-    public Vec3 headPoint() {
-        return position().add(forward().scale(HEAD_REACH * bodyScale()));
+    /** The middle of the ground its claws sweep, in front of it, at its feet's height. */
+    public Vec3 reachPoint() {
+        return position().add(forward().scale(REACH * bodyScale()));
     }
 
-    /** Is `p` under its head: within the wide head's footprint (3 wide, ~2 deep) and its height? */
-    public boolean underHead(Vec3 p) {
+    /** Is `p` within its claws' sweep (about 2.6 wide and 2 deep, in front of it) and their height? */
+    public boolean inReach(Vec3 p) {
         Vec3 f = forward();
-        Vec3 rel = p.subtract(headPoint());
+        Vec3 rel = p.subtract(reachPoint());
         double along = rel.x * f.x + rel.z * f.z, across = rel.x * -f.z + rel.z * f.x;
-        return Math.abs(along) <= 1.2 * bodyScale() && Math.abs(across) <= HEAD_HALF_WIDTH * bodyScale() && rel.y > -1.6 && rel.y < 2.2;
+        return Math.abs(along) <= 1.0 * bodyScale() && Math.abs(across) <= REACH_HALF_WIDTH * bodyScale() && rel.y > -1.6 && rel.y < 2.2;
     }
 
-    /** Crops every ripe plant under its head; the harvest goes into its chest or drops. Returns the number cropped. */
-    public int chompAhead() {
+    /** Rakes in every ripe plant within its claws' sweep; the harvest goes into its chest or drops. Returns the number. */
+    public int rakeAhead() {
         if (!(level() instanceof ServerLevel level)) {
             return 0;
         }
-        Vec3 h = headPoint();
+        Vec3 h = reachPoint();
         BlockPos c = BlockPos.containing(h);
         int n = 0;
         for (BlockPos p : BlockPos.betweenClosed(c.offset(-2, -1, -2), c.offset(2, 2, 2))) {
-            if (!underHead(Vec3.atBottomCenterOf(p)) || !HarvesterCrops.isRipe(level, p)) {
+            if (!inReach(Vec3.atBottomCenterOf(p)) || !HarvesterCrops.isRipe(level, p)) {
                 continue;
             }
             BlockPos at = p.immutable();
@@ -439,6 +459,12 @@ public class HarvesterEntity extends AbstractChestedHorse {
         if (shoveCooldown > 0) {
             shoveCooldown--;
         }
+        tickThreat();
+        if (!isVehicle() && !isSitting() && !harvesting && threatTicks <= 0 && !isEating() && navigation.isDone()
+                && random.nextInt(900) == 0) {
+            level().broadcastEntityEvent(this, EV_PREEN);   // combs its flight feathers now and then
+            playSound(WWSounds.HARVESTER_PREEN, 0.7f, getVoicePitch());
+        }
         double dx = getX() - herdX, dz = getZ() - herdZ;
         herdX = getX();
         herdZ = getZ();
@@ -458,7 +484,7 @@ public class HarvesterEntity extends AbstractChestedHorse {
             return 0;
         }
         Vec3 dir = new Vec3(motion.x / speed, 0, motion.z / speed);
-        Vec3 h = headPoint();
+        Vec3 h = reachPoint();
         AABB box = new AABB(h, h).inflate(2.6, 0.5, 2.6).expandTowards(0, 2.0, 0);
         List<Animal> herd = level().getEntitiesOfClass(Animal.class, box, a -> a != this && a.isAlive() && !(a instanceof HarvesterEntity)
                 && !a.isPassenger() && !hasPassenger(a) && inShoveReach(a));
@@ -483,13 +509,101 @@ public class HarvesterEntity extends AbstractChestedHorse {
         return herd.size();
     }
 
-    /** In front of the head, within its width (a little wider than the head: it sweeps). */
+    /** In front of its lowered claws, within their span (a little wider: the arms sweep). */
     private boolean inShoveReach(Entity e) {
         Vec3 f = forward();
-        Vec3 rel = e.position().subtract(headPoint());
+        Vec3 rel = e.position().subtract(reachPoint());
         double along = rel.x * f.x + rel.z * f.z, across = rel.x * -f.z + rel.z * f.x;
-        double half = HEAD_HALF_WIDTH * bodyScale() + e.getBbWidth() * 0.5 + 0.2;
+        double half = REACH_HALF_WIDTH * bodyScale() + e.getBbWidth() * 0.5 + 0.2;
         return along > -1.4 && along < 1.4 + e.getBbWidth() * 0.5 && Math.abs(across) <= half && Math.abs(rel.y) < 2.0;
+    }
+
+    // --------------------------------------------------------------------------------------- the threat display
+
+    /** Ticks left of the threat display (0 when it isn't displaying). */
+    public int threatTicks() {
+        return threatTicks;
+    }
+
+    /** Hurt by anything but its owner: it stands its ground and displays. */
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && !level().isClientSide && isAlive() && source.getEntity() instanceof LivingEntity attacker && attacker != this
+                && !(attacker instanceof Player p && isOwnedBy(p))) {
+            threaten(attacker);
+        }
+        return hurt;
+    }
+
+    /**
+     * Rears up with its arms flung wide, crest raised, and roars (the `threat` clip). Does nothing while it is ridden,
+     * sitting, a baby, or displayed only a little while ago. Returns whether it displays.
+     */
+    public boolean threaten(@Nullable LivingEntity at) {
+        if (threatCooldown > 0 || isBaby() || isVehicle() || isSitting() || !isAlive()) {
+            return false;
+        }
+        threatTicks = THREAT_TICKS;
+        threatCooldown = THREAT_COOLDOWN;
+        navigation.stop();
+        setEating(false);
+        if (at != null) {
+            getLookControl().setLookAt(at, 30f, 30f);
+            float yaw = (float) (Mth.atan2(at.getZ() - getZ(), at.getX() - getX()) * Mth.RAD_TO_DEG) - 90f;
+            setYRot(yaw);
+            setYBodyRot(yaw);
+            setYHeadRot(yaw);
+        }
+        level().broadcastEntityEvent(this, EV_THREAT);
+        playSound(WWSounds.HARVESTER_THREAT, 1.6f, getVoicePitch());
+        return true;
+    }
+
+    /** Counts the display down (striking at its peak) and, once a second, looks round for monsters coming close. */
+    private void tickThreat() {
+        if (threatCooldown > 0) {
+            threatCooldown--;
+        }
+        if (threatTicks > 0) {
+            navigation.stop();
+            if (--threatTicks == THREAT_TICKS - THREAT_PEAK) {
+                cowMonsters();
+            }
+            return;
+        }
+        if (threatCooldown > 0 || (tickCount + getId()) % 20 != 0 || isBaby() || isVehicle() || isSitting()) {
+            return;
+        }
+        List<Monster> near = level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(THREAT_RANGE, 2.0, THREAT_RANGE),
+                m -> m.isAlive() && !m.isInvisible() && hasLineOfSight(m));
+        if (!near.isEmpty()) {
+            Monster closest = near.get(0);
+            for (Monster m : near) {
+                if (m.distanceToSqr(this) < closest.distanceToSqr(this)) {
+                    closest = m;
+                }
+            }
+            threaten(closest);
+        }
+    }
+
+    /** The display's strike: monsters within reach are thrown back and cowed (slowed and weakened) for a few seconds. */
+    public int cowMonsters() {
+        double r = 4.5 * bodyScale();
+        List<Monster> near = level().getEntitiesOfClass(Monster.class, getBoundingBox().inflate(r, 2.0, r), LivingEntity::isAlive);
+        for (Monster m : near) {
+            double dx = m.getX() - getX(), dz = m.getZ() - getZ();
+            double d = Math.max(0.1, Math.sqrt(dx * dx + dz * dz));
+            m.knockback(1.4, -dx / d, -dz / d);
+            m.hurtMarked = true;
+            m.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+            m.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 80, 0));
+        }
+        if (level() instanceof ServerLevel sl) {
+            sl.sendParticles(ParticleTypes.SWEEP_ATTACK, getX() + forward().x * 1.5, getY() + 2.0, getZ() + forward().z * 1.5, 3, 1.0, 0.4, 1.0, 0.0);
+        }
+        return near.size();
     }
 
     // --------------------------------------------------------------------------------------- client events
@@ -497,8 +611,11 @@ public class HarvesterEntity extends AbstractChestedHorse {
     @Override
     public void handleEntityEvent(byte id) {
         switch (id) {
-            case EV_CHOMP -> chompState.start(tickCount);
+            case EV_RAKE -> rakeState.start(tickCount);
             case EV_SHOVE -> shoveState.start(tickCount);
+            case EV_THREAT -> threatState.start(tickCount);
+            case EV_PREEN -> preenState.start(tickCount);
+            case EV_EAT -> eatState.start(tickCount);
             default -> super.handleEntityEvent(id);
         }
     }
@@ -668,8 +785,8 @@ public class HarvesterEntity extends AbstractChestedHorse {
     }
 
     /**
-     * Left to harvest: walks to the nearest ripe crop within {@link #WORK_RADIUS} of home, stops with its head over it and
-     * chomps (crops everything ripe under the head, replants it, stashes the harvest).
+     * Left to harvest: walks to the nearest ripe crop within {@link #WORK_RADIUS} of home, stops with it in its claws'
+     * reach and rakes (reels in everything ripe there, replants it, stashes the harvest).
      */
     class HarvestGoal extends Goal {
         @Nullable
@@ -737,13 +854,13 @@ public class HarvesterEntity extends AbstractChestedHorse {
             target = null;
         }
 
-        /** Walks to where its body must stand for its head to be over the crop (on the line from the crop to it). */
+        /** Walks to where its body must stand for the crop to be in its claws' reach (on the line from the crop to it). */
         private void approach() {
             Vec3 t = Vec3.atBottomCenterOf(target);
             Vec3 from = position().subtract(t);
             double d = from.horizontalDistance();
             Vec3 dir = d < 1e-3 ? forward().scale(-1) : new Vec3(from.x / d, 0, from.z / d);
-            stand = t.add(dir.scale(HEAD_REACH * bodyScale()));
+            stand = t.add(dir.scale(REACH * bodyScale()));
             navigation.moveTo(stand.x, t.y, stand.z, 1.0);
         }
 
@@ -756,26 +873,26 @@ public class HarvesterEntity extends AbstractChestedHorse {
             Vec3 t = Vec3.atBottomCenterOf(target);
             if (chomp > 0) {
                 getLookControl().setLookAt(t.x, t.y, t.z, 20f, 20f);
-                if (--chomp == CHOMP_TICKS - CHOMP_BITE) {
-                    chompAhead();
+                if (--chomp == RAKE_TICKS - RAKE_CUT) {
+                    rakeAhead();
                 }
                 if (chomp == 0) {
                     target = null;   // done: look for the next
                 }
                 return;
             }
-            if (underHead(t)) {
+            if (inReach(t)) {
                 navigation.stop();
                 getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0.0);
-                chomp = CHOMP_TICKS;
-                level().broadcastEntityEvent(HarvesterEntity.this, EV_CHOMP);
-                playSound(WWSounds.HARVESTER_CHOMP, 1.0f, getVoicePitch());
+                chomp = RAKE_TICKS;
+                level().broadcastEntityEvent(HarvesterEntity.this, EV_RAKE);
+                playSound(WWSounds.HARVESTER_RAKE, 1.0f, getVoicePitch());
                 return;
             }
             double sx = stand.x - getX(), sz = stand.z - getZ();
             boolean there = sx * sx + sz * sz < 0.35 * 0.35;
             if (there) {
-                faceTowards(t);   // standing in the right spot: turn the head onto it
+                faceTowards(t);   // standing in the right spot: turn to face it
                 if (++fine > 40) {
                     giveUp();
                 }
