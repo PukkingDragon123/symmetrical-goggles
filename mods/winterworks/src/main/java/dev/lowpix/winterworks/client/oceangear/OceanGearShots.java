@@ -20,14 +20,12 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.ElderGuardian;
@@ -45,16 +43,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.entity.BrewingStandBlockEntity;
+import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import dev.lowpix.winterworks.registry.OceanEffects;
 
 /**
  * Dev-only screenshots of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): with
  * -Dwinterworks.oceangearshots=all (with -Dwinterworks.ocean=true, in JAVA_TOOL_OPTIONS for ./gradlew runClient under
  * xvfb-run) the client makes a flat world and saves screenshots/winterworks_oceangear_*.png: the Elder Guardian boss in
  * a flooded prismarine arena (idle, the stare's lock-on and beam, the beam stopped by a pillar, the bubble barrage and a
- * drowned caught in a bubble, the tail whip, the roar and summons with the boss bar, its death), Turtle Shell armour worn (front and
- * back) and retreated (and struck), lionfish darts fired underwater beside an arrow, and the Eye of the Ocean underwater
+ * drowned caught in a bubble, the tail whip, the roar and summons with the boss bar, its death), Turtle Shell armour worn (front, side and
+ * back), lionfish darts fired underwater beside an arrow, and the Eye of the Ocean underwater
  * and on land. Then it quits. Fixed views come from a client-side armour stand set as the camera; people in the armour
- * shots are client-side players. A comma list instead of all (boss,armor,darts,eye) runs only those scenes.
+ * shots are client-side players. Round 2 adds the Potion of Calm Seas brewing from ambergris in a brewing stand (its
+ * screen, mid-brew and brewed). A comma list instead of all (boss,armor,darts,eye,calm) runs only those scenes.
  */
 final class OceanGearShots {
     private static final String MODE = System.getProperty("winterworks.oceangearshots", "");
@@ -89,6 +93,7 @@ final class OceanGearShots {
             }
             Minecraft.getInstance().options.renderDistance().set(8);
             Minecraft.getInstance().options.hideGui = true;
+            Minecraft.getInstance().getWindow().setWindowed(1280, 720);
         });
         t += 10;
         if (on("boss")) {
@@ -102,6 +107,9 @@ final class OceanGearShots {
         }
         if (on("eye")) {
             t = eye(t);
+        }
+        if (on("calm")) {
+            t = calm(t);
         }
         at(t + 10, () -> Minecraft.getInstance().stop());
     }
@@ -266,21 +274,14 @@ final class OceanGearShots {
         });
         at(t += 5, () -> {
             tp(x0, Y, z0 - 9);
-            mannequin(x0 - 1.3, Y, z0 + 0.6, 200f, false);   // wearing it, facing the camera
-            mannequin(x0 + 0.3, Y, z0 + 1.3, 35f, false);   // its back: the carapace
-            mannequin(x0 + 1.8, Y, z0 + 0.2, 150f, true);   // retreated into the shell
+            mannequin(x0 - 1.3, Y, z0 + 0.6, 200f);   // wearing it, facing the camera
+            mannequin(x0 + 0.3, Y, z0 + 1.3, 35f);   // its back: the carapace
+            mannequin(x0 + 1.8, Y, z0 + 0.2, 105f);   // side on: the dome over the back
         });
         at(t += 4, () -> cam(x0 + 0.3, Y + 1.7, z0 - 3.3, x0 + 0.2, Y + 0.85, z0 + 0.8));
         at(t += 20, () -> shot("armor_worn"));
-        at(t += 2, () -> cam(x0 + 1.4, Y + 1.25, z0 - 1.2, x0 + 2.0, Y + 0.3, z0 + 0.3));
-        at(t += 6, () -> shot("armor_retreat"));
-        at(t += 2, () -> {
-            if (mannequins.size() > 2 && mannequins.get(2) instanceof LivingEntity l) {
-                l.animateHurt(0f);
-                l.hurtTime = l.hurtDuration = 10;
-            }
-        });
-        at(t += 3, () -> shot("armor_retreat_hit"));
+        at(t += 2, () -> cam(x0 + 1.5, Y + 1.5, z0 - 1.6, x0 + 1.8, Y + 1.0, z0 + 0.2));
+        at(t += 6, () -> shot("armor_side"));
         at(t += 2, () -> cam(x0 + 2.6, Y + 1.6, z0 + 4.4, x0 + 0.2, Y + 1.0, z0 + 1.0));
         at(t += 6, () -> shot("armor_back"));
         at(t += 2, () -> {
@@ -292,8 +293,8 @@ final class OceanGearShots {
         return t + 5;
     }
 
-    /** A client-side player wearing the full set (sneaking: retreated). */
-    private static void mannequin(double x, double y, double z, float yaw, boolean retreat) {
+    /** A client-side player wearing the full set. */
+    private static void mannequin(double x, double y, double z, float yaw) {
         Minecraft mc = Minecraft.getInstance();
         RemotePlayer p = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), "Shell" + mannequins.size()));
         p.moveTo(x, y, z, yaw, 0f);
@@ -305,10 +306,6 @@ final class OceanGearShots {
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(OceanItems.TURTLE_SHELL_CHESTPLATE));
         p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(OceanItems.TURTLE_SHELL_LEGGINGS));
         p.setItemSlot(EquipmentSlot.FEET, new ItemStack(OceanItems.TURTLE_SHELL_BOOTS));
-        if (retreat) {
-            p.setShiftKeyDown(true);
-            p.setPose(Pose.CROUCHING);
-        }
         mc.level.addEntity(p);
         mannequins.add(p);
     }
@@ -436,6 +433,75 @@ final class OceanGearShots {
         });
         at(t += 40, () -> shot("eye_land"));
         return t + 5;
+    }
+
+    // --------------------------------------------------------------------------------------- Calm Seas
+
+    private static final BlockPos STAND = new BlockPos(120, Y, 0);
+
+    /** A brewing stand on a prismarine floor brewing three awkward potions with ambergris: its screen mid-brew and brewed. */
+    private static int calm(int t) {
+        int x0 = STAND.getX(), z0 = STAND.getZ();
+        at(t, () -> server(level -> {
+            clear(level, x0 - 6, z0 - 6, x0 + 6, z0 + 6);
+            for (int x = x0 - 3; x <= x0 + 3; x++) {
+                for (int z = z0 - 3; z <= z0 + 3; z++) {
+                    set(level, x, Y - 1, z, (x + z) % 2 == 0 ? Blocks.PRISMARINE_BRICKS.defaultBlockState() : Blocks.DARK_PRISMARINE.defaultBlockState());
+                }
+            }
+            set(level, x0 + 2, Y, z0 + 1, Blocks.SEA_LANTERN.defaultBlockState());
+            set(level, x0, Y, z0, Blocks.BREWING_STAND.defaultBlockState());
+            if (level.getBlockEntity(STAND) instanceof BrewingStandBlockEntity be) {
+                for (int i = 0; i < 3; i++) {
+                    be.setItem(i, PotionContents.createItemStack(Items.POTION, Potions.AWKWARD));
+                }
+                be.setItem(3, new ItemStack(OceanItems.AMBERGRIS, 3));
+                be.setItem(4, new ItemStack(Items.BLAZE_POWDER, 16));
+            }
+        }));
+        at(t += 3, () -> tp(x0 + 0.5, Y, z0 - 2.5));
+        at(t += 2, () -> cam(x0 + 2.2, Y + 1.8, z0 - 2.2, x0 + 0.5, Y + 0.4, z0 + 0.5));
+        at(t += 10, () -> server(level -> {
+            if (level.getBlockEntity(STAND) instanceof BrewingStandBlockEntity be) {
+                level.getServer().getPlayerList().getPlayers().get(0).openMenu(be);
+            }
+        }));
+        at(t += 60, () -> {
+            hover(1);
+            shot("calm_brewing");
+        });
+        // a brew takes 20 s
+        when(t += 360, () -> Minecraft.getInstance().player.containerMenu instanceof BrewingStandMenu m
+                && m.getSlot(1).getItem().has(net.minecraft.core.component.DataComponents.POTION_CONTENTS)
+                && m.getSlot(1).getItem().get(net.minecraft.core.component.DataComponents.POTION_CONTENTS).is(OceanEffects.CALM_SEAS_POTION), () -> {});
+        at(t += 20, () -> hover(1));
+        at(t += 10, () -> shot("calm_brewed"));
+        at(t += 2, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.player.closeContainer();
+            mc.setCameraEntity(mc.player);
+        });
+        return t + 5;
+    }
+
+    /** Puts the mouse over bottle slot `slot` (0-2) of the open brewing stand screen, so its tooltip shows. */
+    private static void hover(int slot) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.screen == null) {
+            return;
+        }
+        int[][] at = {{56, 51}, {79, 58}, {102, 51}};
+        double gx = (mc.screen.width - 176) / 2.0 + at[slot][0] + 8, gy = (mc.screen.height - 166) / 2.0 + at[slot][1] + 8;
+        double scale = mc.getWindow().getGuiScale();
+        try {
+            for (String[] f : new String[][]{{"xpos", String.valueOf(gx * scale)}, {"ypos", String.valueOf(gy * scale)}}) {
+                java.lang.reflect.Field fd = net.minecraft.client.MouseHandler.class.getDeclaredField(f[0]);
+                fd.setAccessible(true);
+                fd.setDouble(mc.mouseHandler, Double.parseDouble(f[1]));
+            }
+        } catch (ReflectiveOperationException e) {
+            Winterworks.LOG.warn("oceangearshots: can't move the mouse: {}", e.toString());
+        }
     }
 
     // --------------------------------------------------------------------------------------- helpers

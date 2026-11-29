@@ -39,25 +39,36 @@ unbreakable, respects spawn protection, adventure mode and land-claim mods (bloc
 **Winter Express.** Coaster rails are 3D roller-coaster track (keep momentum, faster, dive down slopes) that hang in
 mid-air with nothing under them, straight, sloped or curved. Booster rails run only on a **redstone block** (beside the
 rail or under it; levers, torches and dust do nothing): then they push 3x as hard as a powered rail, up to 3x the vanilla
-speed limit; unpowered, they brake. Chain lift rails haul carts uphill, faster when powered. The **Coaster Loop**
-(8 coaster rails round an iron block) is a full vertical loop of track, radius 3, rising from where you place it in line
-with coaster rails: a cart that comes in at about 0.8 blocks a tick (off boosters) rides all the way round, upside down
-at the top with its rider (the view turns with you), and leaves at the speed it came in; a slower one rolls back out.
-Whole trains loop car after car. The **Switch Rail** (6 iron + a rail + a redstone torch -> 2) is a Y-junction: place it
+speed limit; unpowered, they brake. Chain lift rails haul carts uphill, faster when powered. The **Switch Rail** (6 iron + a rail + a redstone torch -> 8) is a Y-junction: place it
 facing the fork (its branch goes toward a rail already beside it, else to the half of the block you click); unpowered,
 carts run straight on, powered they take the branch, and a train's cars all follow its first car's route. Rails are
-cheaper: the vanilla rail recipe gives 32, powered rails 12. Paint rail sleepers with any dye (a sponge washes it off).
+cheap: the vanilla rail recipe gives 32, powered rails 12, and every Winterworks rail recipe gives 4x what it did in 0.4
+(coaster rails: a stack of 64 from 3 iron). Paint rail sleepers with any dye (a sponge washes it off).
 **Trap Rail** (redstone): while powered, its jaws clamp any cart and hold it still; cut the power and it lets go with a
 launch. Use it for coaster stations, brakes and launches. **Drop Rail** (redstone): it hangs in mid-air without
 support; power it and it springs open like a trapdoor, so the cart falls to the track below (coaster drops, trap pits).
 It closes again a moment after the power goes.
 Couple any minecarts into trains with a chain (click the front cart, then the one behind; sneak + click with an empty
-hand to uncouple). The Iron Locomotive and the Dragon-Head Locomotive burn coal, from your hand or from a chest
+hand to uncouple); one chain makes two couplings. The Iron Locomotive and the Dragon-Head Locomotive burn coal, from your hand or from a chest
 minecart coupled behind them, or run on a **furnace minecart** coupled into the train while it burns (stoke it with coal
 or charcoal as usual; a stopped train sets off); sneak + right-click cycles stop / forward / reverse; longer trains are
 heavier and slower. A burning furnace minecart also pulls a train of minecarts on its own. Fox and zombie carts; any
 vanilla minecart (plain, chest, hopper, furnace, TNT) couples into a train too. Right-click carts with dye to paint the
-trim and with wool to change the seat.
+trim and with wool to change the seat. Train parts are cheap: a locomotive is a minecart shape round a furnace
+(4 iron + a furnace), the fox and zombie carts are built on 2 iron.
+
+**Minecarts, remade.** Every vanilla minecart (plain, chest, furnace, hopper, TNT, command block, spawner) has a new 3D
+model: a riveted steel tub with a red-oxide band, spring buffers and spoked iron wheels that turn with the distance
+rolled. The tub bounces on the rail joints, sways gently and rolls out through curves, and the wheels throw sparks under
+hard braking. Each carries its cargo: a padded bench, a banded oak chest (its lid rattles), a stone firebox with a
+glowing grate and a smoking stack when lit, a hopper funnel, a crate of dynamite (its fuse glows and the cart flashes
+when primed), a copper command console with screens and a blinking lamp, a spawner cage round a turning soul core.
+
+**The Locomotive Engineer.** A villager profession whose job site is a plain rail: an unemployed villager that finds a
+placed rail claims it. He wears a railway cap with goggles, a red neckerchief, overalls and soot (dressed for every
+biome type, with his own level badges) and taps his rail at work. He buys coal and charcoal and sells rails of every
+kind, minecarts and furnace minecarts, coaster, booster, lift and switch rails, chains, fox and zombie carts, and at
+master level a locomotive.
 
 **Snow Globe.** Glass + snowballs. Right-click to shake it: it wobbles and tiny flakes swirl around the little snowy
 cabin, then slowly settle.
@@ -274,6 +285,14 @@ few small marks of our own sit on top. No icon has a black outline. See docs/ROU
 * **End Blooms** are now weird alien root blooms (a tangle of pale roots round a violet bulb that splits open on a
   glowing heart of pollen); shearing an open one also gives **End Pollen**, which makes the **Stew of Eclipse**: a
   boss-fight feast when eaten under an End Eclipse, a thin broth otherwise.
+* **Every weapon is a 3D model** in the hands, on the ground and in item frames, with a 16 x 16 pixel-art icon in
+  slots. New: the **Lionfish Dart** (a banded venomous spine with a barbed head, a glowing venom sac and striped fin
+  fletching; after a throw the next one twirls up into the hand, and it flies as the same model). Remade: the **Fang
+  Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
+  of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
+  **Obsidian Shield** (obsidian masonry with glowing seams, a riveted frame, a crown of shards; it slams forward with its
+  shockwave). The Netherite Spear trembles when charged and drives forward on the thrust. Screenshots:
+  `docs/screenshots/weapons_3d_*`.
 
 ## Building and testing
 
@@ -319,3 +338,5 @@ Screenshots taken by `runShowcase` (the real client, software-rendered):
 | ![The threat display](docs/screenshots/harvester_v3_threat.png) | ![A baby, its parent and the eggs](docs/screenshots/harvester_v3_baby.png) |
 | ![Glowing torchflowers and pitcher plants](docs/screenshots/amber_plants_glow_close.png) | ![A mosquito burnt by a torchflower](docs/screenshots/amber_mosquito_torchflower_burning.png) |
 | ![A mosquito sipping Amberwood resin](docs/screenshots/amber_mosquito_resin.png) | ![A sniffer sneezing over crops](docs/screenshots/amber_sniffer_sneeze.png) |
+| ![The 3D weapons and their icons: Fang Daggers](docs/screenshots/weapons_3d_fang_dagger_first_person.png) | ![The Monolith Wand fires](docs/screenshots/weapons_3d_monolith_wand_fire.png) |
+| ![The Obsidian Shield](docs/screenshots/weapons_3d_obsidian_shield_third_person.png) | ![A Lionfish Dart](docs/screenshots/weapons_3d_lionfish_dart_first_person.png) |

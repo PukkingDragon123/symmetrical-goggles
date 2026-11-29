@@ -49,8 +49,6 @@
     "SoulBullSpawnsAccessor",
     "TrailerCartRemovalMixin",
     "MinecartFurnaceMixin",
-    "LoopRiderMixin",
-    "LoopPlayerMixin",
     "RailStateMixin",
     "RailStateAccessor",
     "DaggerSwingMixin",
@@ -67,6 +65,9 @@
     "ocean.MonumentPieceMixin",
     "ocean.WingRoomAccessor",
     "ocean.DeepOceanStructureMixin",
+    "ocean.MonumentStructureMixin",
+    "ocean.CalmSeasMixin",
+    "ocean.CalmSplashMixin",
     "oceanmob.TurtleMixin",
     "oceanmob.TurtleLayEggGoalMixin",
     "oceanmob.NightVisionBrewingMixin",
@@ -76,6 +77,7 @@
   "client": [
     "client.GameRendererMixin",
     "client.icons.CreativeScreenAccessor",
+    "client.EngineerClothesMixin",
     "client.CurseMouseHandlerMixin",
     "client.PotItemGlowMixin",
     "client.hex.SoulFlameMixin",
@@ -99,9 +101,6 @@
     "client.endboss.EndFogMixin",
     "client.endboss.EclipseLightMixin",
     "endmob.EndGlowLightMixin",
-    "client.LoopMinecartRendererMixin",
-    "client.LoopLivingRendererMixin",
-    "client.LoopCameraMixin",
     "client.DaggerMinecraftMixin",
     "client.DaggerHandRendererMixin",
     "client.DaggerItemInHandLayerMixin",
@@ -111,8 +110,7 @@
     "client.SoulBarGuiMixin",
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
-    "oceanmob.client.GrabbedRiderPoseMixin",
-    "oceangear.client.ShellPlayerRendererMixin"
+    "oceanmob.client.GrabbedRiderPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

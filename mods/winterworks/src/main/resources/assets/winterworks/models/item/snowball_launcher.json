@@ -2,7 +2,7 @@
   "parent": "minecraft:builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "minecraft:block/iron_block"
+    "particle": "winterworks:item/snowball_launcher"
   },
   "display": {
     "gui": {

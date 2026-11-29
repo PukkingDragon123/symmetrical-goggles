@@ -3100,66 +3100,6 @@
     ],
     "subtitle": "subtitles.winterworks.entity.lionfish.flop"
   },
-  "entity.nautilus.ambient": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/ambient1",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "winterworks:nautilus/ambient2",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "winterworks:nautilus/ambient3",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "winterworks:nautilus/ambient4",
-        "attenuation_distance": 12
-      }
-    ],
-    "subtitle": "subtitles.winterworks.entity.nautilus.ambient"
-  },
-  "entity.nautilus.hurt": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/hurt1"
-      },
-      {
-        "name": "winterworks:nautilus/hurt2"
-      },
-      {
-        "name": "winterworks:nautilus/hurt3"
-      }
-    ],
-    "subtitle": "subtitles.winterworks.entity.nautilus.hurt"
-  },
-  "entity.nautilus.death": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/death1"
-      },
-      {
-        "name": "winterworks:nautilus/death2"
-      }
-    ],
-    "subtitle": "subtitles.winterworks.entity.nautilus.death"
-  },
-  "entity.nautilus.dash": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/dash1"
-      },
-      {
-        "name": "winterworks:nautilus/dash2"
-      },
-      {
-        "name": "winterworks:nautilus/dash3"
-      }
-    ],
-    "subtitle": "subtitles.winterworks.entity.nautilus.dash"
-  },
   "entity.whale.song": {
     "sounds": [
       {
@@ -3588,20 +3528,6 @@
       }
     ],
     "subtitle": "subtitles.winterworks.entity.cannonball.burst"
-  },
-  "item.turtle_shell.retreat": {
-    "sounds": [
-      {
-        "name": "winterworks:turtle_shell/retreat1"
-      },
-      {
-        "name": "winterworks:turtle_shell/retreat2"
-      },
-      {
-        "name": "winterworks:turtle_shell/retreat3"
-      }
-    ],
-    "subtitle": "subtitles.winterworks.item.turtle_shell.retreat"
   },
   "block.barnacles.break": {
     "sounds": [
@@ -4189,6 +4115,20 @@
       }
     ],
     "subtitle": "subtitles.winterworks.entity.harvester.preen"
+  },
+  "entity.villager.work_locomotive_engineer": {
+    "sounds": [
+      {
+        "name": "winterworks:villager/work_locomotive_engineer1"
+      },
+      {
+        "name": "winterworks:villager/work_locomotive_engineer2"
+      },
+      {
+        "name": "winterworks:villager/work_locomotive_engineer3"
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.villager.work_locomotive_engineer"
   },
   "item.end_glider.overheat": {
     "sounds": [

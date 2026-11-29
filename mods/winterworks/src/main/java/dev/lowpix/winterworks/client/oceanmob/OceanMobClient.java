@@ -11,14 +11,13 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * Client side of the Tides & Treasures creatures (docs/OCEAN_UPDATE.md sections 3, 4, 12): the anglerfish, lionfish and
- * nautilus renderers, the overhauled turtles' renderer (every vanilla turtle), and the dev-only screenshot harness.
+ * Client side of the Tides & Treasures creatures (docs/OCEAN_UPDATE.md sections 3, 4, 12): the anglerfish and lionfish
+ * renderers, the overhauled turtles' renderer (every vanilla turtle), and the dev-only screenshot harness.
  */
 public final class OceanMobClient {
     public static final ModelLayerLocation ANGLERFISH = layer("anglerfish");
     public static final ModelLayerLocation ANGLERFISH_MALE = layer("anglerfish_male");
     public static final ModelLayerLocation LIONFISH = layer("lionfish");
-    public static final ModelLayerLocation NAUTILUS = layer("nautilus");
     public static final ModelLayerLocation SEA_TURTLE = layer("sea_turtle");
     public static final ModelLayerLocation SEA_TURTLE_BABY = layer("sea_turtle_baby");
 
@@ -27,7 +26,6 @@ public final class OceanMobClient {
     public static void init() {
         EntityRendererRegistry.register(OceanEntities.ANGLERFISH, AnglerfishRenderer::new);
         EntityRendererRegistry.register(OceanEntities.LIONFISH, LionfishRenderer::new);
-        EntityRendererRegistry.register(OceanEntities.NAUTILUS, NautilusRenderer::new);
         EntityRendererRegistry.register(EntityType.TURTLE, SeaTurtleRenderer::new);
         OceanMobShots.init();
     }

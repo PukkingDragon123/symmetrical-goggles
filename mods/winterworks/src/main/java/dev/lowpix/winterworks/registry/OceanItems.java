@@ -70,6 +70,8 @@ public final class OceanItems {
     public static final Item TURTLE_SHELL_LEGGINGS = reg("turtle_shell_leggings", shell(ArmorItem.Type.LEGGINGS));
     public static final Item TURTLE_SHELL_BOOTS = reg("turtle_shell_boots", shell(ArmorItem.Type.BOOTS));
     public static final Item GUARDIAN_SCALE = reg("guardian_scale", new Item(new Item.Properties()));
+    /** A rare waxy lump from whales (whale/ drops it): brewed into the Potion of Calm Seas (ocean.CalmSeas). */
+    public static final Item AMBERGRIS = reg("ambergris", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item ELDER_GUARDIAN_EYE = reg("elder_guardian_eye", new Item(new Item.Properties().rarity(Rarity.EPIC)
             .fireResistant()));
     public static final Item NAUTILUS_HORN = reg("nautilus_horn", new dev.lowpix.winterworks.whale.NautilusHornItem(OceanBlocks.NAUTILUS_HORN,
@@ -78,8 +80,6 @@ public final class OceanItems {
             new SpawnEggItem(OceanEntities.ANGLERFISH, 0x3C4470, 0x7FE8F0, new Item.Properties()));
     public static final Item LIONFISH_SPAWN_EGG = reg("lionfish_spawn_egg",
             new SpawnEggItem(OceanEntities.LIONFISH, 0xE85A3A, 0xF4E9D8, new Item.Properties()));
-    public static final Item NAUTILUS_SPAWN_EGG = reg("nautilus_spawn_egg",
-            new SpawnEggItem(OceanEntities.NAUTILUS, 0xEDE1CC, 0xB0553A, new Item.Properties()));
     public static final Item WHALE_SPAWN_EGG = reg("whale_spawn_egg",
             new SpawnEggItem(OceanEntities.WHALE, 0x3C5A78, 0xC9D6DE, new Item.Properties()));
 
@@ -89,7 +89,14 @@ public final class OceanItems {
     public static final CreativeModeTab TAB = READY ? Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Winterworks.id("ocean"),
             FabricItemGroup.builder().title(Component.translatable("itemGroup.winterworks.ocean"))
                     .icon(() -> new ItemStack(ANGLER_LURE))
-                    .displayItems((params, out) -> TAB_ITEMS.forEach(out::accept)).build()) : null;
+                    .displayItems((params, out) -> {
+                        TAB_ITEMS.forEach(out::accept);
+                        for (Item form : List.of(Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW)) {
+                            for (var potion : OceanEffects.CALM_SEAS_POTIONS) {
+                                out.accept(net.minecraft.world.item.alchemy.PotionContents.createItemStack(form, potion));
+                            }
+                        }
+                    }).build()) : null;
 
     private OceanItems() {}
 

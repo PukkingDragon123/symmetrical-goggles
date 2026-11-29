@@ -1,18 +1,18 @@
 {
   "name": "Obsidian Shield",
-  "parts": 23,
-  "instances": 23,
-  "faces": 105,
-  "triangles": 210,
-  "vertices_flat": 420,
-  "vertices_unique": 136,
+  "parts": 33,
+  "instances": 33,
+  "faces": 159,
+  "triangles": 318,
+  "vertices_flat": 636,
+  "vertices_unique": 220,
   "atlas": [
-    64,
-    64
+    128,
+    128
   ],
-  "atlas_fill": 0.831,
-  "texel_density": 1.0,
-  "colors_used": 38,
+  "atlas_fill": 0.616,
+  "texel_density": 2.0,
+  "colors_used": 44,
   "palette": {
     "obsidian": [
       "#06040a",
@@ -78,18 +78,18 @@
   },
   "bounds": {
     "min": [
-      -6.0,
-      12.0,
+      -7.4,
+      10.982,
       -5.0
     ],
     "max": [
-      6.0,
-      37.0,
+      7.4,
+      39.957,
       4.12
     ],
     "size": [
-      12.0,
-      25.0,
+      14.8,
+      28.975,
       9.12
     ]
   },
@@ -108,8 +108,18 @@
     "cap_1",
     "cap_2",
     "cap_3",
+    "waist_l",
+    "waist_l_spike",
+    "waist_r",
+    "waist_r_spike",
     "crest",
-    "crest_tip",
+    "crest_base",
+    "crest_0",
+    "crest_0_tip",
+    "crest_1",
+    "crest_1_tip",
+    "crest_2",
+    "crest_2_tip",
     "foot",
     "boss_ring",
     "boss",
@@ -128,7 +138,7 @@
     "obsidian_shield.mtl": "examples/output/obsidian_shield.mtl",
     "obsidian_shield.bbmodel": "examples/output/obsidian_shield.bbmodel",
     "obsidian_shield_texture.png": "examples/output/obsidian_shield_texture.png",
-    "obsidian_shield_texture_x16.png": "examples/output/obsidian_shield_texture_x16.png",
+    "obsidian_shield_texture_x8.png": "examples/output/obsidian_shield_texture_x8.png",
     "obsidian_shield_hero.png": "examples/output/obsidian_shield_hero.png",
     "obsidian_shield_sheet.png": "examples/output/obsidian_shield_sheet.png",
     "obsidian_shield_turntable.gif": "examples/output/obsidian_shield_turntable.gif",

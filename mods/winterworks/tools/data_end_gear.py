@@ -1,11 +1,10 @@
 """Data for the gear (docs/END_UPDATE.md sections 9, 11-13): End Glider, Obsidian Shield, Monolith Wand, petrification,
 Dragon Egg cracking, Dragonling. Called by gen_data.py with ctx = gen_data.Ctx.
 
-Item models (the shield, wand and glider are 3D everywhere, drawn by client.endgear's BuiltinItemRenderers; the shield
-uses vanilla shield.json / shield_blocking.json transforms, the wand vanilla item/handheld's, the glider identity), the
-cracked Dragon Egg item models and the override on minecraft:dragon_egg, recipes, the petrify_immune entity tag,
-enchantability tags, placeholder sounds for any gear event sounds.json doesn't map yet, and
-lang/end_gear.json.
+Item models (the glider is 3D everywhere, drawn by client.endgear's BuiltinItemRenderer with identity transforms; the
+shield's and the wand's are in data_weapons.py with the other weapons), the cracked Dragon Egg item models and the
+override on minecraft:dragon_egg, recipes, the petrify_immune entity tag, enchantability tags, placeholder sounds for
+any gear event sounds.json doesn't map yet, and lang/end_gear.json.
 """
 import json
 import os
@@ -45,34 +44,6 @@ PLACEHOLDER_SOUNDS = {
                               "Dragon Egg cracks"),
 }
 
-# vanilla shield.json and shield_blocking.json
-SHIELD = {
-    "thirdperson_righthand": {"rotation": [0, 90, 0], "translation": [10, 6, -4], "scale": [1, 1, 1]},
-    "thirdperson_lefthand": {"rotation": [0, 90, 0], "translation": [10, 6, 12], "scale": [1, 1, 1]},
-    "firstperson_righthand": {"rotation": [0, 180, 5], "translation": [-10, 2, -10], "scale": [1.25, 1.25, 1.25]},
-    "firstperson_lefthand": {"rotation": [0, 180, 5], "translation": [10, 0, -10], "scale": [1.25, 1.25, 1.25]},
-    "gui": {"rotation": [15, -25, -5], "translation": [2, 3, 0], "scale": [0.65, 0.65, 0.65]},
-    "fixed": {"rotation": [0, 180, 0], "translation": [-4.5, 4.5, -5], "scale": [0.55, 0.55, 0.55]},
-    "ground": {"rotation": [0, 0, 0], "translation": [2, 4, 2], "scale": [0.25, 0.25, 0.25]},
-}
-SHIELD_BLOCKING = {
-    "thirdperson_righthand": {"rotation": [45, 155, 0], "translation": [-3.49, 11, -2], "scale": [1, 1, 1]},
-    "thirdperson_lefthand": {"rotation": [45, 155, 0], "translation": [11.51, 7, 2.5], "scale": [1, 1, 1]},
-    "firstperson_righthand": {"rotation": [0, 180, -5], "translation": [-15, 5, -11], "scale": [1.25, 1.25, 1.25]},
-    "firstperson_lefthand": {"rotation": [0, 180, -5], "translation": [5, 5, -11], "scale": [1.25, 1.25, 1.25]},
-    "gui": {"rotation": [15, -25, -5], "translation": [2, 3, 0], "scale": [0.65, 0.65, 0.65]},
-}
-# vanilla item/handheld (+ item/generated): the wand is laid along the sprite diagonal (client.endgear.MonolithWandRenderer)
-HANDHELD = {
-    "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
-    "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5, 0.5, 0.5]},
-    "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
-    "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
-    "thirdperson_righthand": {"rotation": [0, -90, 55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]},
-    "thirdperson_lefthand": {"rotation": [0, 90, -55], "translation": [0, 4.0, 0.5], "scale": [0.85, 0.85, 0.85]},
-    "firstperson_righthand": {"rotation": [0, -90, 25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-    "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68, 0.68, 0.68]},
-}
 IDENTITY = {k: {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]}
             for k in ("gui", "ground", "fixed", "head", "thirdperson_righthand", "thirdperson_lefthand",
                       "firstperson_righthand", "firstperson_lefthand")}
@@ -89,13 +60,7 @@ def item_models(ctx):
     def item(name, obj):
         ctx.write(os.path.join(models, name + ".json"), obj)
 
-    item("obsidian_shield", {"parent": "minecraft:builtin/entity", "gui_light": "front",
-                             "textures": {"particle": "minecraft:block/obsidian"}, "display": SHIELD,
-                             "overrides": [{"predicate": {"minecraft:blocking": 1}, "model": f"{M}:item/obsidian_shield_blocking"}]})
-    item("obsidian_shield_blocking", {"parent": "minecraft:builtin/entity", "gui_light": "front",
-                                      "textures": {"particle": "minecraft:block/obsidian"}, "display": SHIELD_BLOCKING})
-    item("monolith_wand", {"parent": "minecraft:builtin/entity", "gui_light": "front",
-                           "textures": {"particle": "minecraft:block/crying_obsidian"}, "display": HANDHELD})
+    # (the Obsidian Shield's and the Monolith Wand's item models: data_weapons.py)
     item("end_glider", {"parent": "minecraft:builtin/entity", "gui_light": "front",
                         "textures": {"particle": "minecraft:item/phantom_membrane"}, "display": IDENTITY})
     item("dragonling_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})

@@ -1,10 +1,8 @@
 {
   "entity.winterworks.anglerfish": "Anglerfish",
   "entity.winterworks.lionfish": "Lionfish",
-  "entity.winterworks.nautilus": "Nautilus",
   "item.winterworks.anglerfish_spawn_egg": "Anglerfish Spawn Egg",
   "item.winterworks.lionfish_spawn_egg": "Lionfish Spawn Egg",
-  "item.winterworks.nautilus_spawn_egg": "Nautilus Spawn Egg",
   "item.winterworks.raw_anglerfish": "Raw Anglerfish",
   "item.winterworks.cooked_anglerfish": "Cooked Anglerfish",
   "item.winterworks.angler_lure": "Angler Lure",

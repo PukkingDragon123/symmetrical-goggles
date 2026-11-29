@@ -188,23 +188,7 @@ def item_models():
     write(os.path.join(A, "models", "item", "heavy_shears.json"),
           {"parent": "minecraft:item/handheld", "textures": {"layer0": f"{M}:item/heavy_shears"}})
     write(os.path.join(A, "models", "item", "icebreaker_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
-    write(os.path.join(A, "models", "item", "snowball_launcher_icon.json"),
-          {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/snowball_launcher"}})
-    # the 3D launcher (drawn by LauncherItemRenderer): identity in the GUI so the 2D icon sits right; held much bigger
-    # (0.4 fixes): a heavy gun in both first and third person
-    write(os.path.join(A, "models", "item", "snowball_launcher.json"), {
-        "parent": "minecraft:builtin/entity", "gui_light": "front",
-        "textures": {"particle": "minecraft:block/iron_block"},
-        "display": {
-            "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
-            "ground": {"rotation": [0, 0, 0], "translation": [0, 3, 0], "scale": [0.5, 0.5, 0.5]},
-            "fixed": {"rotation": [0, 90, 0], "translation": [0, 0, 0], "scale": [0.8, 0.8, 0.8]},
-            "thirdperson_righthand": {"rotation": [90, 0, 0], "translation": [0, 3, -2], "scale": [0.78, 0.78, 0.78]},
-            "thirdperson_lefthand": {"rotation": [90, 0, 0], "translation": [0, 3, -2], "scale": [0.78, 0.78, 0.78]},
-            "firstperson_righthand": {"rotation": [0, -6, 0], "translation": [-1.0, 6.0, -1.5], "scale": [0.66, 0.66, 0.66]},
-            "firstperson_lefthand": {"rotation": [0, 6, 0], "translation": [1.0, 6.0, -1.5], "scale": [0.66, 0.66, 0.66]},
-            "head": {"rotation": [0, 180, 0], "translation": [0, 8, 0], "scale": [1, 1, 1]},
-        }})
+    # (the Snowball Launcher's item models: data_weapons.py)
     write(os.path.join(A, "models", "item", "snow_globe.json"), {
         "parent": "minecraft:builtin/entity", "gui_light": "side",
         "textures": {"particle": "minecraft:block/glass"},
@@ -292,12 +276,7 @@ def rail_models():
     for rail in ("powered_rail", "detector_rail", "activator_rail"):
         write(os.path.join(V, "blockstates", rail + ".json"), track_blockstate(f"{M}:block/track_{rail}"))
         write(os.path.join(V, "models", "item", rail + ".json"), rail_item(f"{M}:block/track_{rail}_straight"))
-    # ---- 0.4 fixes: rails
-    # Coaster Loop: no block model of its own (client/express/CoasterLoopRenderer draws the loop), only break particles
-    write(os.path.join(A, "models", "block", "coaster_loop.json"), {"textures": {"particle": f"{M}:block/coaster_track_rail"}})
-    write(os.path.join(A, "blockstates", "coaster_loop.json"), {"variants": {
-        "shape=north_south": m("coaster_loop"), "shape=east_west": m("coaster_loop", 90)}})
-    write(os.path.join(A, "models", "item", "coaster_loop.json"), builtin_3d(f"{M}:block/coaster_track_rail", 0.95, (15, 120, 0)))
+    # ---- 0.4 fixes: rails (the Coaster Loop was removed in round 2: docs/ROUND_2.md section 4)
     # Switch Rail: the art's models are drawn toe-south (y 0); FACING points from the toe to the fork. The points
     # (SHAPE: straight on, or the curve onto the branch) pick the model: _on is set to the branch, lamp lit.
     # Multipart, so the shapes a switch can never take (express/SwitchRailBlock keeps them consistent) draw nothing.
@@ -343,40 +322,42 @@ def recipes():
     shapeless("cobble_ball", ["minecraft:cobblestone"], f"{M}:cobble_ball", 2)
     shaped("heavy_shears", [" D ", "BSB", " D "], {"D": "minecraft:diamond", "B": "minecraft:iron_block",
            "S": "minecraft:shears"}, f"{M}:heavy_shears")
-    shaped("coaster_rail", ["IGI", "ISI", "IGI"], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_nugget",
-           "S": "minecraft:stick"}, f"{M}:coaster_rail", 32)
+    # round 2 (docs/ROUND_2.md section 4): every Winterworks rail recipe yields 4x what it did in 0.4. The coaster rail
+    # would make 128, over a stack, so it makes a full stack (64) from half the old materials instead.
+    shaped("coaster_rail", ["I I", "GSG", " I "], {"I": "minecraft:iron_ingot", "G": "minecraft:gold_nugget",
+           "S": "minecraft:stick"}, f"{M}:coaster_rail", 64)
     shaped("booster_rail", ["GRG", "GSG", "GRG"], {"G": "minecraft:gold_ingot", "R": "minecraft:redstone",
-           "S": "minecraft:stick"}, f"{M}:booster_rail", 12)
+           "S": "minecraft:stick"}, f"{M}:booster_rail", 48)
     shaped("lift_rail", ["ICI", "IRI", "ICI"], {"I": "minecraft:iron_ingot", "C": "minecraft:chain",
-           "R": "minecraft:redstone"}, f"{M}:lift_rail", 12)
+           "R": "minecraft:redstone"}, f"{M}:lift_rail", 48)
     # cheaper vanilla rails (data-pack override of the vanilla recipes)
     shaped("rail", ["I I", "ISI", "I I"], {"I": "minecraft:iron_ingot", "S": "minecraft:stick"}, "minecraft:rail", 32, "minecraft")
     shaped("powered_rail", ["G G", "GSG", "GRG"], {"G": "minecraft:gold_ingot", "S": "minecraft:stick",
            "R": "minecraft:redstone"}, "minecraft:powered_rail", 12, "minecraft")
     shaped("trap_rail", ["IPI", "ISI", "IRI"], {"I": "minecraft:iron_ingot", "P": "minecraft:sticky_piston",
-           "S": "minecraft:stick", "R": "minecraft:redstone"}, f"{M}:trap_rail", 6)
+           "S": "minecraft:stick", "R": "minecraft:redstone"}, f"{M}:trap_rail", 24)
     shaped("drop_rail", ["ITI", "ISI", "IRI"], {"I": "minecraft:iron_ingot", "T": "minecraft:iron_trapdoor",
-           "S": "minecraft:stick", "R": "minecraft:redstone"}, f"{M}:drop_rail", 6)
-    shaped("locomotive", ["I  ", "FMF", "III"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace",
-           "M": "minecraft:minecart"}, f"{M}:locomotive")
-    shapeless("dragon_locomotive", [f"{M}:locomotive", "minecraft:blaze_powder", "minecraft:gold_ingot",
-              "minecraft:fire_charge"], f"{M}:dragon_locomotive")
-    shapeless("fox_cart", ["minecraft:minecart", "minecraft:orange_wool", "minecraft:white_wool", "minecraft:sweet_berries"],
-              f"{M}:fox_cart")
-    shapeless("zombie_cart", ["minecraft:minecart", "minecraft:rotten_flesh", "minecraft:rotten_flesh", "minecraft:rotten_flesh"],
-              f"{M}:zombie_cart")
+           "S": "minecraft:stick", "R": "minecraft:redstone"}, f"{M}:drop_rail", 24)
+    # train parts cost about half what they did in 0.4 (a minecart is 5 iron): the locomotive is a minecart with a
+    # furnace in its floor (4 iron + a furnace, was 9 iron + 2 furnaces), the wagons are built on 2 iron instead of a
+    # whole minecart, and the dragon head drops its gold ingot. Couplings: one chain makes two (express/Couplings).
+    shaped("locomotive", ["I I", "IFI"], {"I": "minecraft:iron_ingot", "F": "minecraft:furnace"}, f"{M}:locomotive")
+    shapeless("dragon_locomotive", [f"{M}:locomotive", "minecraft:blaze_powder", "minecraft:fire_charge"],
+              f"{M}:dragon_locomotive")
+    shaped("fox_cart", ["O W", "IBI"], {"O": "minecraft:orange_wool", "W": "minecraft:white_wool",
+           "I": "minecraft:iron_ingot", "B": "minecraft:sweet_berries"}, f"{M}:fox_cart")
+    shaped("zombie_cart", ["R R", "IRI"], {"R": "minecraft:rotten_flesh", "I": "minecraft:iron_ingot"}, f"{M}:zombie_cart")
     shaped("snow_globe", ["GGG", "GSG", "SSS"], {"G": "minecraft:glass", "S": "minecraft:snowball"}, f"{M}:snow_globe")
     # ---- 0.4 fixes: rails
-    shaped("coaster_loop", ["CCC", "CIC", "CCC"], {"C": f"{M}:coaster_rail", "I": "minecraft:iron_block"}, f"{M}:coaster_loop")
     shaped("switch_rail", ["I I", "IRI", "ITI"], {"I": "minecraft:iron_ingot", "R": "minecraft:rail",
-           "T": "minecraft:redstone_torch"}, f"{M}:switch_rail", 2)
+           "T": "minecraft:redstone_torch"}, f"{M}:switch_rail", 8)
 
 
 def loot():
     write(os.path.join(D, M, "loot_table", "blocks", "drop_rail_open.json"), {"type": "minecraft:block", "pools": [{
         "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:drop_rail"}],
         "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
-    for b in ("coaster_rail", "booster_rail", "lift_rail", "trap_rail", "drop_rail", "snow_globe", "coaster_loop", "switch_rail"):
+    for b in ("coaster_rail", "booster_rail", "lift_rail", "trap_rail", "drop_rail", "snow_globe", "switch_rail"):
         write(os.path.join(D, M, "loot_table", "blocks", b + ".json"), {"type": "minecraft:block", "pools": [{
             "rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:{b}"}],
             "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
@@ -393,7 +374,7 @@ def loot():
 
 def tags():
     rails = [f"{M}:coaster_rail", f"{M}:booster_rail", f"{M}:lift_rail", f"{M}:trap_rail", f"{M}:drop_rail",
-             f"{M}:coaster_loop", f"{M}:switch_rail"]
+             f"{M}:switch_rail"]
     write(os.path.join(D, "minecraft", "tags", "block", "rails.json"), {"replace": False, "values": rails})
     write(os.path.join(D, "minecraft", "tags", "item", "rails.json"), {"replace": False, "values": rails})
     write(os.path.join(D, "minecraft", "tags", "block", "mineable", "pickaxe.json"),
@@ -443,7 +424,6 @@ def lang(subtitles):
         "block.winterworks.trap_rail": "Trap Rail",
         "block.winterworks.drop_rail": "Drop Rail",
         "block.winterworks.drop_rail_open": "Open Drop Rail",
-        "block.winterworks.coaster_loop": "Coaster Loop",
         "block.winterworks.switch_rail": "Switch Rail",
         "message.winterworks.couple.first": "Now click the cart behind it",
         "message.winterworks.couple.too_far": "Too far apart to couple",
@@ -470,7 +450,7 @@ def areas():
     for name in ("data_cold", "data_boss", "data_bear", "data_dagger", "data_archaeology", "data_amber", "data_golem", "data_hex", "data_curses", "data_nether",
                  "data_end_world", "data_end_mobs", "data_end_gear", "data_end_boss", "data_end_meteor",
                  "data_ocean_world", "data_ocean_mobs", "data_ocean_gear", "data_whale",
-                 "data_soulbull", "data_harvester",
+                 "data_soulbull", "data_harvester", "data_rails", "data_weapons",
                  "data_icons"):     # last: our 2D icons as vanilla's restyled (they replace models written above)
         importlib.import_module(name).run(Ctx)
 

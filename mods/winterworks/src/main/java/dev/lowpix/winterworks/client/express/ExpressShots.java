@@ -1,10 +1,8 @@
 package dev.lowpix.winterworks.client.express;
 
 import dev.lowpix.winterworks.Winterworks;
-import dev.lowpix.winterworks.express.CoasterLoop;
 import dev.lowpix.winterworks.express.Couplings;
 import dev.lowpix.winterworks.express.LocomotiveCart;
-import dev.lowpix.winterworks.express.LoopMotion;
 import dev.lowpix.winterworks.registry.WWItems;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,11 +16,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.npc.Villager;
-import net.minecraft.world.entity.npc.VillagerProfession;
-import net.minecraft.world.entity.npc.VillagerType;
 import net.minecraft.world.entity.vehicle.Minecart;
 import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
@@ -38,8 +31,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Dev-only screenshots of the Winter Express 0.4 fixes: with -Dwinterworks.expressshots=true (in JAVA_TOOL_OPTIONS for
  * ./gradlew runClient under xvfb-run) the client makes a flat world and saves screenshots/winterworks_express_*.png:
- * a floating coaster with a Coaster Loop, a cart with a rider upside down at the top of it (and the view from a seat
- * at the top), Switch Rail junctions set straight and to the branch, a locomotive pulling a train of vanilla
+ * a floating coaster, Switch Rail junctions set straight and to the branch, a locomotive pulling a train of vanilla
  * minecarts on a furnace cart's fire, and the 3D icons in the hotbar. Then it quits.
  */
 final class ExpressShots {
@@ -68,12 +60,11 @@ final class ExpressShots {
                 cmd(c);
             }
         });
-        // ---- a floating coaster: boosters, a loop, a sloped curve, brakes at the end, all six blocks up in the air
+        // ---- a floating coaster: boosters, a sloped curve, brakes at the end, all six blocks up in the air
         then(10, () -> {
             cmd("fill -12 -54 0 40 -54 0 winterworks:coaster_rail[shape=east_west]");
             cmd("fill -7 -55 0 -2 -55 0 minecraft:redstone_block");
             cmd("fill -7 -54 0 -2 -54 0 winterworks:booster_rail[shape=east_west]");
-            cmd("setblock 12 -54 0 winterworks:coaster_loop[shape=east_west]");
             cmd("fill 34 -55 0 40 -55 0 minecraft:smooth_stone");
             cmd("fill 34 -54 0 40 -54 0 winterworks:booster_rail[shape=east_west]");
             for (int x = -4; x <= 1; x++) {   // a decorative run that climbs and turns, hanging free
@@ -87,55 +78,7 @@ final class ExpressShots {
             }
             cmd("tp @s 4.5 -49 -11.5 facing 12.5 -51 1.5");
         });
-        then(80, () -> shot("coaster_loop"));
-        // a cart with a villager in it, launched off the boosters: freeze it upside down at the top of the loop
-        then(2, () -> server(level -> {
-            Minecart cart = new Minecart(level, -10.5, -53.9375, 0.5);
-            level.addFreshEntity(cart);
-            Villager v = EntityType.VILLAGER.create(level);
-            v.moveTo(-10.5, -53.8, 0.5);
-            v.setNoAi(true);
-            v.setVillagerData(v.getVillagerData().setType(VillagerType.SNOW).setProfession(VillagerProfession.LIBRARIAN));
-            level.addFreshEntity(v);
-            v.startRiding(cart, true);
-            cart.setDeltaMovement(0.5, 0, 0);
-        }));
-        until(() -> atTop(0.03), 200, () -> cmd("tick freeze"));
-        then(2, () -> cmd("tp @s 6.5 -48.5 -6.5 facing 12.5 -49.5 0.5"));
-        then(25, () -> shot("loop_rider_upside_down"));
-        then(2, () -> cmd("tp @s 12.5 -51.5 -7.5 facing 12.5 -49 0.5"));
-        then(20, () -> shot("loop_rider_side"));
-        then(2, () -> cmd("tick unfreeze"));
-        // the view from the seat: ride a cart round yourself, frozen at the top
-        then(80, () -> {
-            cmd("kill @e[type=minecraft:minecart]");
-            cmd("kill @e[type=minecraft:villager]");
-            cmd("gamemode creative");
-            cmd("summon minecraft:minecart -10.5 -53.9 0.5");
-        });
-        then(5, () -> server(level -> {
-            ServerPlayer p = level.getServer().getPlayerList().getPlayers().get(0);
-            carts(level, new AABB(-14, -56, -1, -8, -50, 2)).forEach(c -> {
-                p.teleportTo(c.getX(), c.getY(), c.getZ());
-                p.startRiding(c, true);
-                p.setYRot(-90f);
-                p.setXRot(10f);
-                c.setDeltaMovement(0.5, 0, 0);
-            });
-        }));
-        then(2, () -> {   // the player's view is the client's: face along the track
-            Minecraft mc = Minecraft.getInstance();
-            mc.player.setYRot(-90f);
-            mc.player.setXRot(8f);
-        });
-        // (a cart with a player in it never freezes: shoot on the fly)
-        until(() -> atTop(-1.2), 200, () -> shot("loop_seat_climbing"));
-        until(() -> atTop(0.0), 60, () -> shot("loop_seat_top"));
-        until(() -> atTop(1.0), 60, () -> shot("loop_seat_coming_down"));
-        then(80, () -> {
-            cmd("kill @e[type=minecraft:minecart]");
-            cmd("gamemode spectator");
-        });
+        then(80, () -> shot("floating_coaster"));
         // ---- Switch Rails on the ground: one unpowered (straight on), one powered by a lever (onto the branch)
         then(5, () -> {
             cmd("fill -10 -61 20 30 -61 50 minecraft:smooth_stone");
@@ -207,7 +150,7 @@ final class ExpressShots {
                 ServerPlayer p = level.getServer().getPlayerList().getPlayers().get(0);
                 p.getInventory().clearContent();
                 ItemStack[] bar = {new ItemStack(WWItems.LOCOMOTIVE), new ItemStack(WWItems.DRAGON_LOCOMOTIVE), new ItemStack(WWItems.FOX_CART),
-                        new ItemStack(WWItems.ZOMBIE_CART), new ItemStack(WWItems.SNOW_GLOBE), new ItemStack(WWItems.COASTER_LOOP),
+                        new ItemStack(WWItems.ZOMBIE_CART), new ItemStack(WWItems.SNOW_GLOBE), new ItemStack(WWItems.LIFT_RAIL),
                         new ItemStack(WWItems.SWITCH_RAIL), new ItemStack(WWItems.COASTER_RAIL), new ItemStack(WWItems.BOOSTER_RAIL)};
                 for (int i = 0; i < bar.length; i++) {
                     p.getInventory().setItem(i, bar[i]);
@@ -221,23 +164,8 @@ final class ExpressShots {
         then(30, () -> shot("hotbar_icons"));
         then(2, () -> cmd("gamemode creative"));
         then(2, () -> Minecraft.getInstance().player.getInventory().selected = 5);   // the selected slot is the client's
-        then(15, () -> shot("hotbar_held_loop"));
+        then(15, () -> shot("hotbar_held_rail"));
         then(5, () -> Minecraft.getInstance().stop());
-    }
-
-    /** A cart (client) is going round the loop at angle pi + offset (up to 0.8 rad past it). */
-    private static boolean atTop(double offset) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null) {
-            return false;
-        }
-        for (Entity e : mc.level.entitiesForRendering()) {
-            LoopMotion m = CoasterLoop.motion(e);
-            if (m != null && m.full && m.theta >= Math.PI + offset && m.theta <= Math.PI + offset + 0.8) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static List<AbstractMinecart> carts(ServerLevel level, AABB box) {

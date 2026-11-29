@@ -79,7 +79,7 @@ final class OceanShots {
         ClientTickEvents.END_CLIENT_TICK.register(OceanShots::tick);
         // stand-in (invisible) renderers for the sea's new mobs: their own client code, registered after this, replaces them
         for (var type : List.of(dev.lowpix.winterworks.registry.OceanEntities.ANGLERFISH, dev.lowpix.winterworks.registry.OceanEntities.LIONFISH,
-                dev.lowpix.winterworks.registry.OceanEntities.NAUTILUS, dev.lowpix.winterworks.registry.OceanEntities.WHALE)) {
+                dev.lowpix.winterworks.registry.OceanEntities.WHALE)) {
             net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type, net.minecraft.client.renderer.entity.NoopRenderer::new);
         }
         wait(40);
@@ -163,6 +163,10 @@ final class OceanShots {
             server(OceanShots::monumentViews);
             visit("monument", 200);
             shot("monument");
+            for (String v : new String[]{"monument_front", "monument_fallen", "monument_far", "monument_courtyard"}) {
+                visit(v, 160);
+                shot(v);
+            }
             visit("monument_core", 120);
             shot("monument_core");
             visit("monument_wing", 120);
@@ -608,6 +612,18 @@ final class OceanShots {
                 }
             }
         }
+        // round 2's outside: the entrance and its kelp-hung arches, the fallen wing, the whole ruin from further off, the
+        // courtyard; each from the first of a few spots (in the building's frame) with open water round the camera and a clear line
+        boolean left = dev.lowpix.winterworks.ocean.MonumentExterior.leftWingCollapsed(main);
+        double cx = left ? 4 : 53, side = left ? -1 : 1;
+        exteriorView(level, main, "monument_front", new double[]{28.5, 5, 14},
+                new double[][]{{28.5, 14, -16}, {28.5, 18, -12}, {20, 18, -14}, {37, 18, -14}, {28.5, 21, -8}});
+        exteriorView(level, main, "monument_fallen", new double[]{cx, 3, 8},
+                new double[][]{{cx + side * 12, 17, -10}, {cx + side * 8, 19, -8}, {cx + side * 14, 20, -4}, {cx, 20, -12}, {cx - side * 6, 21, -10}});
+        exteriorView(level, main, "monument_far", new double[]{29, 8, 29},
+                new double[][]{{cx + side * 30, 20, -20}, {cx + side * 24, 21, -24}, {29, 21, -32}, {-24, 21, 29}, {82, 21, 29}, {29, 21, 90}});
+        exteriorView(level, main, "monument_courtyard", new double[]{left ? 44 : 14, 2, 2},
+                new double[][]{{left ? 66 : -8, 6, -7}, {left ? 64 : -6, 9, -6}, {left ? 60 : -2, 10, -9}, {29, 9, -10}});
         List<StructurePiece> treasure = MonumentRework.treasureRooms(main, building.ww$rooms());
         for (StructurePiece p : building.ww$rooms()) {
             if (p instanceof OceanMonumentPieces.OceanMonumentCoreRoom) {
@@ -632,6 +648,27 @@ final class OceanShots {
             VIEWS.put("monument_treasure", new Vec3[]{MonumentRework.worldVec(t, 5.6, 2.6, 2.4), MonumentRework.worldVec(t, 1.5, 1.2, 5.5)});
         }
         Winterworks.LOG.info("oceanshots: monument at {}, views {}", box, VIEWS.keySet());
+    }
+
+    /** A view of the monument from outside: the first spot (building frame) that is open water with a clear line to `at`. */
+    private static void exteriorView(ServerLevel level, StructurePiece main, String name, double[] at, double[][] spots) {
+        Vec3 look = MonumentRework.worldVec(main, at[0], at[1], at[2]);
+        Vec3 first = null;
+        for (double[] sp : spots) {
+            Vec3 eye = MonumentRework.worldVec(main, sp[0], sp[1], sp[2]);
+            if (eye.y > level.getSeaLevel() - 2) {
+                eye = new Vec3(eye.x, level.getSeaLevel() - 2, eye.z);
+            }
+            if (first == null) {
+                first = eye;
+            }
+            if (clearView(level, eye, look)) {
+                VIEWS.put(name, new Vec3[]{eye, look});
+                return;
+            }
+        }
+        Winterworks.LOG.warn("oceanshots: no clear view for {}", name);
+        VIEWS.put(name, new Vec3[]{first, look});
     }
 
     // ------------------------------------------------------------------------------------------ steps

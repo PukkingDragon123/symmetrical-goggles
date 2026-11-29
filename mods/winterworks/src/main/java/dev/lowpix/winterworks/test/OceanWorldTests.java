@@ -3,6 +3,8 @@ package dev.lowpix.winterworks.test;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.ocean.DepthCarver;
 import dev.lowpix.winterworks.ocean.HydrothermalVentBlock;
+import dev.lowpix.winterworks.ocean.MonumentCourtyard;
+import dev.lowpix.winterworks.ocean.MonumentExterior;
 import dev.lowpix.winterworks.ocean.MonumentRework;
 import dev.lowpix.winterworks.ocean.OceanDepths;
 import dev.lowpix.winterworks.ocean.OceanLoot;
@@ -114,7 +116,8 @@ public class OceanWorldTests implements FabricGameTest {
         var abyss = registries.registryOrThrow(Registries.BIOME).getOrThrow(OceanWorldgen.ABYSSAL_TRENCH);
         var water = abyss.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.WATER_CREATURE).unwrap();
         h.assertTrue(water.stream().anyMatch(e -> e.type == OceanEntities.ANGLERFISH), "anglerfish live in the abyssal trench");
-        h.assertTrue(water.stream().anyMatch(e -> e.type == OceanEntities.NAUTILUS), "... and nautiluses");
+        h.assertTrue(water.stream().noneMatch(e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.type).getPath().equals("nautilus")),
+                "no nautilus (removed)");
         h.assertTrue(abyss.getAmbientParticle().isPresent() && abyss.getAmbientParticle().get().getOptions().getType() == OceanParticles.BIOLUMINESCENCE,
                 "glowing motes in the abyss");
         h.succeed();
@@ -533,6 +536,120 @@ public class OceanWorldTests implements FabricGameTest {
         } finally {
             elders.forEach(Entity::discard);
             guardians.forEach(Entity::discard);
+        }
+        h.succeed();
+    }
+
+
+    /**
+     * Round 2: the outside reads as a ruin: coral crusts the roofs, kelp rises, windows glow on the outer walls, one
+     * wing has fallen in, the corner towers stand broken; round it the sunken courtyard (its own piece) is paved and
+     * rimmed with lantern posts; a monument saved with a courtyard keeps it when vanilla rebuilds its pieces on load.
+     * Built far off in the sea (water filled in first: the test world is a dry flat).
+     */
+    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 600)
+    public void monumentLooksRuinedFromOutside(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        BlockPos c = farAway(h, 1200);
+        var building = new OceanMonumentPieces.MonumentBuilding(RandomSource.create(77L), c.getX(), c.getZ(), Direction.NORTH);
+        BoundingBox bb = building.getBoundingBox();
+        MonumentCourtyard yard = new MonumentCourtyard(bb);
+        BoundingBox all = yard.getBoundingBox();
+        int sea = bb.minY() + 24;   // the test world's sea is far below: fill our own up to the monument's top
+        BlockState water = Blocks.WATER.defaultBlockState(), sand = Blocks.SAND.defaultBlockState();
+        for (int x = all.minX() - 2; x <= all.maxX() + 2; x++) {
+            for (int z = all.minZ() - 2; z <= all.maxZ() + 2; z++) {
+                for (int y = bb.minY() - 8; y <= sea; y++) {
+                    level.setBlock(new BlockPos(x, y, z), y <= bb.minY() - 5 ? sand : water, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
+            }
+        }
+        MonumentRework.testSeaLevel = sea;
+        for (int cx = all.minX() >> 4; cx <= all.maxX() >> 4; cx++) {
+            for (int cz = all.minZ() >> 4; cz <= all.maxZ() >> 4; cz++) {
+                BoundingBox chunk = new BoundingBox(cx << 4, level.getMinBuildHeight(), cz << 4, (cx << 4) + 15, level.getMaxBuildHeight() - 1, (cz << 4) + 15);
+                var cp = new net.minecraft.world.level.ChunkPos(cx, cz);
+                if (bb.intersects(chunk)) {
+                    building.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(cx * 31L + cz),
+                            chunk, cp, bb.getCenter());
+                }
+                yard.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), RandomSource.create(cx * 17L + cz),
+                        chunk, cp, bb.getCenter());
+            }
+        }
+        MonumentRework.testSeaLevel = Integer.MIN_VALUE;
+        AABB area = AABB.of(all).inflate(4);
+        try {
+            int coral = 0, kelp = 0, lanterns = 0, fans = 0;
+            for (BlockPos p : BlockPos.betweenClosed(bb.minX(), bb.minY(), bb.minZ(), bb.maxX(), bb.maxY() + 2, bb.maxZ())) {
+                BlockState s = level.getBlockState(p);
+                coral += s.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS) ? 1 : 0;
+                fans += s.is(net.minecraft.tags.BlockTags.WALL_CORALS) ? 1 : 0;
+                kelp += s.is(Blocks.KELP) ? 1 : 0;
+                lanterns += s.is(Blocks.SEA_LANTERN) ? 1 : 0;
+            }
+            h.assertTrue(coral > 300, "coral crusts the roofs and ledges: " + coral);
+            h.assertTrue(fans > 10, "coral fans grow out of the walls: " + fans);
+            h.assertTrue(kelp > 15, "kelp rises from the arches and ledges: " + kelp);
+            h.assertTrue(lanterns > 120, "glowing windows (and the reworked rooms' lights): " + lanterns);
+            // the fallen wing: far less of it stands than of the other
+            boolean left = MonumentExterior.leftWingCollapsed(building);
+            int[] standing = new int[2];
+            for (int side = 0; side < 2; side++) {
+                for (int x = 0; x <= 10; x++) {
+                    for (int z = 0; z <= 10; z++) {
+                        if (x <= 4 && z <= 4) {
+                            continue;   // the corner tower (whole or a stump) and its rubble
+                        }
+                        for (int y = 3; y <= 12; y++) {
+                            int lx = side == 0 ? x : 57 - x;
+                            BlockState s = level.getBlockState(MonumentRework.worldPos(building, lx, y, z));
+                            standing[side] += s.is(Blocks.PRISMARINE) || s.is(Blocks.PRISMARINE_BRICKS) || s.is(Blocks.DARK_PRISMARINE)
+                                    || s.is(net.minecraft.tags.BlockTags.CORAL_BLOCKS) ? 1 : 0;
+                        }
+                    }
+                }
+            }
+            int fallen = standing[left ? 0 : 1], whole = standing[left ? 1 : 0];
+            h.assertTrue(fallen * 2 < whole, "one wing's outer corner has fallen in: " + fallen + " blocks left vs " + whole);
+            // the towers: the two at the back stand tall, banded and lit
+            for (int i = 2; i < 4; i++) {
+                int tx = MonumentExterior.TOWERS[i][0], tz = MonumentExterior.TOWERS[i][1];
+                BlockState s = level.getBlockState(MonumentRework.worldPos(building, tx + 1, 10, tz));
+                h.assertTrue(!s.is(Blocks.WATER), "back tower " + i + " stands 10 high: " + s);
+            }
+            // the courtyard: paved at the monument's foot, lantern posts on its rim, the floor dug out over it
+            int paved = 0, ring = 0, posts = 0;
+            for (int x = all.minX(); x <= all.maxX(); x++) {
+                for (int z = all.minZ(); z <= all.maxZ(); z++) {
+                    int d = yard.ring(x, z);
+                    if (d >= 2 && d <= MonumentCourtyard.RING - 3) {
+                        ring++;
+                        BlockState f = level.getBlockState(new BlockPos(x, yard.floorY(), z));
+                        paved += f.is(Blocks.PRISMARINE_BRICKS) || f.is(Blocks.PRISMARINE) || f.is(Blocks.DARK_PRISMARINE) || f.is(Blocks.SEA_LANTERN) ? 1 : 0;
+                        h.assertTrue(!level.getBlockState(new BlockPos(x, yard.floorY() + 3, z)).is(Blocks.SAND), "dug out over the paving");
+                    }
+                    if (d == MonumentCourtyard.RING - 1) {
+                        posts += level.getBlockState(new BlockPos(x, yard.floorY() + 3, z)).is(Blocks.SEA_LANTERN) ? 1 : 0;
+                    }
+                }
+            }
+            h.assertTrue(paved > ring * 0.85, "the courtyard is paved: " + paved + " of " + ring);
+            h.assertTrue(posts >= 16, "lantern posts round its rim: " + posts);
+            // saved with its courtyard, a monument keeps it when vanilla rebuilds its pieces on load; an old one gets none
+            var ctx = net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext.fromLevel(level);
+            var saved = new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(building, yard));
+            var loaded = net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer.load((net.minecraft.nbt.ListTag) saved.save(ctx), ctx);
+            h.assertTrue(loaded.pieces().size() == 2 && loaded.pieces().get(1) instanceof MonumentCourtyard y2
+                    && y2.getBoundingBox().equals(yard.getBoundingBox()), "the courtyard saves and loads");
+            var rebuilt = net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure.regeneratePiecesAfterLoad(
+                    new net.minecraft.world.level.ChunkPos(c), 77L, loaded);
+            h.assertTrue(rebuilt.pieces().size() == 2 && rebuilt.pieces().get(1) instanceof MonumentCourtyard, "and survives the rebuild on load");
+            var old = net.minecraft.world.level.levelgen.structure.structures.OceanMonumentStructure.regeneratePiecesAfterLoad(
+                    new net.minecraft.world.level.ChunkPos(c), 77L, new net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer(List.of(building)));
+            h.assertTrue(old.pieces().size() == 1, "an old monument (saved without one) gets none");
+        } finally {
+            level.getEntitiesOfClass(Entity.class, area, e -> !(e instanceof net.minecraft.world.entity.player.Player)).forEach(Entity::discard);
         }
         h.succeed();
     }

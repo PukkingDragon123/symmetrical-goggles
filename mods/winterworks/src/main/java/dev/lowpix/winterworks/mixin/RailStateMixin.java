@@ -14,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Vanilla rail auto-connection never reshapes a FixedRail (Coaster Loop, Switch Rail), and neighbouring rails turn to
+ * Vanilla rail auto-connection never reshapes a FixedRail (the Switch Rail), and neighbouring rails turn to
  * meet it only along its legs.
  */
 @Mixin(RailState.class)

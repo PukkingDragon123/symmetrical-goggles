@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.client.oceanmob;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.oceanmob.Anglerfish;
 import dev.lowpix.winterworks.oceanmob.Lionfish;
-import dev.lowpix.winterworks.oceanmob.Nautilus;
 import dev.lowpix.winterworks.oceanmob.TurtleGoals;
 import dev.lowpix.winterworks.registry.OceanEntities;
 import java.util.ArrayList;
@@ -32,8 +31,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.Turtle;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -48,14 +45,18 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.monster.Zombie;
+import dev.lowpix.winterworks.oceanmob.SeaTurtle;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Dev-only screenshots of the Tides & Treasures creatures: with -Dwinterworks.oceanmobshots=all (e.g. in JAVA_TOOL_OPTIONS
  * for ./gradlew runClient under xvfb-run) the client makes a flat world, builds the scenes and saves
  * screenshots/winterworks_oceanmob_*.png, then quits: a female anglerfish's lure lighting a dark, roofed tank (no night
- * vision), a male, the female grabbing the player, lionfish on a coral reef (one flaring, one sheared), riding a nautilus
- * (gliding, from the front, dashing), and the new turtles basking on a beach, a nest hatching, and turtles swimming. A
- * comma list instead of all (angler,grab,lionfish,nautilus,turtles) runs only those scenes.
+ * vision), a male, the female grabbing the player, lionfish on a coral reef (one flaring, one sheared),
+ * and the new turtles basking on a beach, a nest hatching, and turtles swimming. A
+ * comma list instead of all (angler,grab,latch,lionfish,turtles) runs only those scenes.
  * <p>
  * The camera is the player itself, flying in creative (so the underwater fog is a player's, with a short look of fresh
  * eyes: the player leaves the water between shots), or the player's own third-person camera where the player is in the
@@ -68,7 +69,7 @@ final class OceanMobShots {
     private static final int Y = -60;   // standing height in the flat world
     private static boolean created;
     private static int ticks, step, waitStart = -1;
-    private static volatile int femaleId = -1, maleId = -1, mountId = -1;
+    private static volatile int femaleId = -1, maleId = -1, zombieId = -1;
     private static final int[] FISH = new int[4], TURTLES = new int[8];
 
     private record Step(int tick, Runnable job, BooleanSupplier until, int timeout) {}
@@ -103,11 +104,11 @@ final class OceanMobShots {
         if (on("grab")) {
             t = grab(t);
         }
+        if (on("latch")) {
+            t = latch(t);
+        }
         if (on("lionfish")) {
             t = reef(t);
-        }
-        if (on("nautilus")) {
-            t = nautilus(t);
         }
         if (on("turtles")) {
             t = turtles(t);
@@ -249,86 +250,61 @@ final class OceanMobShots {
         return t;
     }
 
-    /** A deep pool with a kelp forest: the player rides a tamed, saddled nautilus, swims, glides and dashes. */
-    private static int nautilus(int t) {
-        int x0 = 260, z0 = 80;
-        at(t, () -> {
-            cmd("time set 6000");
-            tp(x0 + 0.5, Y + 24, z0 + 0.5);
-        });
+    /** Round 2: three pale males latched on a female (her flanks and belly), and a little group of free males nearby. */
+    private static int latch(int t) {
+        int x0 = TANK_X, z0 = TANK_Z;
+        at(t, () -> tp(x0 + 0.5, Y + 20, z0 + 0.5));
         at(t += 40, () -> {
-            cmd(String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d minecraft:deep_ocean", x0 - 38, Y - 4, z0 - 38, x0 + 38, Y + 20, z0 + 38));
+            cmd("time set 18000");
             server(level -> {
-                pool(level, x0, z0, 36, 16, Blocks.GRAVEL.defaultBlockState(), Blocks.DARK_PRISMARINE.defaultBlockState());
-                RandomSource r = level.random;
-                for (int i = 0; i < 160; i++) {   // kelp forest
-                    int x = x0 - 34 + r.nextInt(69), z = z0 - 34 + r.nextInt(69);
-                    if (Math.abs(x - x0) < 3) {
-                        continue;   // a clear lane down the middle
-                    }
-                    int h = 3 + r.nextInt(11);
-                    for (int y = 1; y <= h; y++) {
-                        level.setBlock(new BlockPos(x, Y + y, z), y == h ? Blocks.KELP.defaultBlockState() : Blocks.KELP_PLANT.defaultBlockState(),
-                                Block.UPDATE_CLIENTS);
-                    }
+                tank(level, x0, z0, TANK_R, 14);
+                for (Anglerfish a : level.getEntitiesOfClass(Anglerfish.class, new AABB(x0 - 30, Y - 5, z0 - 30, x0 + 30, Y + 20, z0 + 30))) {
+                    a.discard();
                 }
-                for (int i = 0; i < 120; i++) {
-                    BlockPos p = new BlockPos(x0 - 34 + r.nextInt(69), Y + 1, z0 - 34 + r.nextInt(69));
-                    if (level.getBlockState(p).is(Blocks.WATER)) {
-                        level.setBlock(p, Blocks.SEAGRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    }
+                Anglerfish f = angler(level, x0 + 0.5, Y + 3.5, z0 + 2.5, 120f, true);
+                f.setNoAi(true);
+                femaleId = f.getId();
+                for (int slot = 0; slot < 3; slot++) {
+                    Anglerfish m = angler(level, x0 + 0.5, Y + 3.5, z0 + 2.5, 0f, false);
+                    m.setNoAi(true);
+                    m.latchOn(f, slot);
                 }
-                Nautilus n = OceanEntities.NAUTILUS.create(level);
-                n.moveTo(x0 + 0.5, Y + 10, z0 - 28.5, 0f, 0f);
-                n.tame(player(level));
-                n.equipSaddle(new ItemStack(Items.SADDLE), null);
-                level.addFreshEntity(n);
-                mountId = n.getId();
-                ServerPlayer p = player(level);
-                p.setGameMode(GameType.SURVIVAL);
-                p.connection.teleport(x0 + 0.5, Y + 12, z0 - 28.5, 0f, 0f);
-                p.startRiding(n, true);
+                for (int i = 0; i < 3; i++) {   // a little group still looking
+                    Anglerfish m = angler(level, x0 - 5.5 + i * 0.8, Y + 6.0 + (i % 2) * 0.4, z0 + 7.5 - i * 0.6, 160f + i * 6f, false);
+                    m.setNoAi(true);
+                }
             });
         });
-        at(t += 90, () -> riderView(0f, 10f, CameraType.THIRD_PERSON_BACK));
-        at(t += 2, () -> Minecraft.getInstance().options.keyUp.setDown(true));
-        // swim on, then let it glide and look round at it (it holds its heading without input)
-        at(t += 30, () -> {
-            Minecraft.getInstance().options.keyUp.setDown(false);
-            setLook(-125f, 18f);
+        at(t + 40, () -> {
+            Minecraft.getInstance().options.gamma().set(0.5);
+            cmd("effect give @s minecraft:night_vision 120 0 true");   // the pale males in the dark, lit
         });
-        at(t += 30, () -> shot("nautilus_ride"));
-        at(t += 2, () -> setLook(150f, 22f));
-        at(t += 30, () -> shot("nautilus_ride_back"));
-        at(t += 2, () -> riderView(10f, -18f, CameraType.THIRD_PERSON_FRONT));
-        at(t += 30, () -> shot("nautilus_ride_front"));
-        // swim on, glide, look to the side, then dash (the jet goes the way the shell faces)
-        at(t += 2, () -> {
-            riderView(0f, 0f, CameraType.THIRD_PERSON_BACK);
-            Minecraft.getInstance().options.keyUp.setDown(true);
+        // from her left, a little below: both flank males and the one on her belly
+        t = underwaterShot(t + 50, "angler_latched", 400, () -> femaleView(new Vec3(68, 9, 10), new Vec3(0, 12, -4)));
+        t = underwaterShot(t, "angler_latched_close", 400, () -> femaleView(new Vec3(34, 4, -22), new Vec3(5, 9, -6)));
+        t = underwaterShot(t, "angler_latched_group", 400, () -> look(x0 + 1.5, Y + 7.5, z0 - 2.5, x0 - 3.0, Y + 5.0, z0 + 5.5));
+        at(t, () -> cmd("effect clear @s minecraft:night_vision"));
+        return t + 2;
+    }
+
+    /** The shot's zombie swings and lands a blow on the turtle it stands at (server). */
+    private static void zombieHits() {
+        server(level -> {
+            if (level.getEntity(zombieId) instanceof Zombie z && level.getEntity(TURTLES[1]) instanceof Turtle tt) {
+                z.swing(net.minecraft.world.InteractionHand.MAIN_HAND);
+                tt.invulnerableTime = 0;
+                z.doHurtTarget(tt);
+                tt.setHealth(tt.getMaxHealth());   // it may take a beating, but the picture needs it alive
+            }
         });
-        at(t += 25, () -> {
-            Minecraft.getInstance().options.keyUp.setDown(false);
-            setLook(-75f, 14f);
-        });
-        at(t += 30, () -> Minecraft.getInstance().options.keyJump.setDown(true));
-        at(t += 3, () -> Minecraft.getInstance().options.keyJump.setDown(false));
-        at(t += 3, () -> shot("nautilus_dash"));
-        at(t += 30, () -> shot("nautilus_dash_after"));
-        at(t += 2, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.options.keyUp.setDown(false);
-            mc.options.setCameraType(CameraType.FIRST_PERSON);
-            mc.options.fov().set(70);
-            server(level -> {
-                ServerPlayer p = player(level);
-                p.stopRiding();
-                p.setGameMode(GameType.CREATIVE);
-                p.removeAllEffects();
-                p.connection.teleport(x0 + 0.5, Y + 24, z0 + 0.5, 0f, 0f);
-            });
-        });
-        return t + 10;
+    }
+
+    /** The camera at a point given in the female's model pixels, looking at another. */
+    private static void femaleView(Vec3 eyePx, Vec3 atPx) {
+        if (Minecraft.getInstance().level.getEntity(femaleId) instanceof Anglerfish f) {
+            Vec3 e = f.modelPoint(eyePx, 1f), a = f.modelPoint(atPx, 1f);
+            look(e.x, e.y, e.z, a.x, a.y, a.z);
+        }
     }
 
     /** A beach into warm water: turtles basking on the sand, a nest hatching, and turtles swimming. */
@@ -371,6 +347,49 @@ final class OceanMobShots {
             }
         });
         at(t += 40, () -> shot("turtles_basking"));
+        // round 2: a zombie comes for the basking turtle and beats on it; it pulls into its shell and shrugs off the blows
+        at(t += 2, () -> server(level -> {
+            if (level.getEntity(TURTLES[1]) instanceof Turtle tt) {
+                Zombie z = EntityType.ZOMBIE.create(level);
+                Vec3 at = tt.position().add(-1.15, 0, -0.25);
+                float yaw = (float) (Mth.atan2(tt.getZ() - at.z, tt.getX() - at.x) * Mth.RAD_TO_DEG) - 90f;
+                z.moveTo(at.x, at.y, at.z, yaw, 20f);
+                z.setYHeadRot(yaw);
+                z.setYBodyRot(yaw);
+                z.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));   // no burning
+                z.setNoAi(true);
+                z.setPersistenceRequired();
+                level.addFreshEntity(z);
+                zombieId = z.getId();
+                Winterworks.LOG.info("oceanmobshots: a zombie {} at the turtle {}", z.getId(), tt.getId());
+            } else {
+                Winterworks.LOG.warn("oceanmobshots: no turtle {} for the zombie", TURTLES[1]);
+            }
+        }));
+        for (int k = 0; k < 6; k++) {   // a blow every 14 ticks
+            at(t += 14, OceanMobShots::zombieHits);
+        }
+        at(t += 1, () -> {
+            Entity b = Minecraft.getInstance().level.getEntity(TURTLES[1]);
+            if (b != null) {
+                look(b.getX() - 0.5, b.getY() + 1.8, b.getZ() - 3.6, b.getX() - 0.5, b.getY() + 0.7, b.getZ());
+            }
+        });
+        at(t += 13, OceanMobShots::zombieHits);
+        at(t += 3, () -> shot("turtle_hidden"));
+        at(t += 1, () -> {
+            Entity b = Minecraft.getInstance().level.getEntity(TURTLES[1]);
+            if (b != null) {
+                look(b.getX() + 1.6, b.getY() + 1.3, b.getZ() - 2.4, b.getX() - 0.4, b.getY() + 0.6, b.getZ() + 0.1);
+            }
+        });
+        at(t += 13, OceanMobShots::zombieHits);
+        at(t += 3, () -> shot("turtle_hidden_2"));
+        at(t += 4, () -> server(level -> {
+            if (level.getEntity(zombieId) != null) {
+                level.getEntity(zombieId).discard();
+            }
+        }));
         at(t += 2, () -> look(x0 - 14.6, BEACH + 2.8, z0 + 5.2, x0 - 11.6, BEACH + 0.8, z0 + 7.4));
         at(t += 40, () -> shot("turtles_hatching"));
         t = underwaterShot(t + 2, "turtles_swimming", 320, () -> trackLook(TURTLES[3], 2.4, 2.4, 0.5));

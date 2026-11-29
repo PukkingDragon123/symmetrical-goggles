@@ -10,7 +10,9 @@ import dev.lowpix.winterworks.oceangear.EyeOfTheOceanBlockEntity;
 import dev.lowpix.winterworks.oceangear.LionfishDart;
 import dev.lowpix.winterworks.oceangear.LionfishDartItem;
 import dev.lowpix.winterworks.oceangear.TrustData;
+import dev.lowpix.winterworks.ocean.CalmSeas;
 import dev.lowpix.winterworks.oceangear.TurtleShell;
+import dev.lowpix.winterworks.registry.OceanEffects;
 import dev.lowpix.winterworks.registry.OceanBlocks;
 import dev.lowpix.winterworks.registry.OceanItems;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -62,7 +64,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GameTests for Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): lionfish darts underwater, the
- * Turtle Shell retreat, guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
+ * Turtle Shell (swim bonus, no retreat), guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
  * the Ocean, and trust. The boss tests each run in a batch of their own (its beam reaches 32 blocks, its aura 50).
  */
 public class OceanGearTests implements FabricGameTest {
@@ -225,58 +227,31 @@ public class OceanGearTests implements FabricGameTest {
 
     // ------------------------------------------------------------------------------------------- the Turtle Shell
 
+    /** Round 2: the full set swims faster but no longer retreats (sneaking in it is just sneaking: hits, knockback, fighting). */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60, batch = "oceangear_shell")
-    public void retreatCutsFrontAndBackDamageAndWearsTheShell(GameTestHelper h) {
+    public void shellSwimsFastButHasNoRetreat(GameTestHelper h) {
         ServerPlayer p = player(h, new Vec3(4, 2, 4), 0f);   // facing +z
-        Zombie front = h.spawn(EntityType.ZOMBIE, new Vec3(4, 2, 6.5)), back = h.spawn(EntityType.ZOMBIE, new Vec3(4, 2, 1.5));
-        front.setNoAi(true);
+        Zombie back = h.spawn(EntityType.ZOMBIE, new Vec3(4, 2, 1.5));
         back.setNoAi(true);
-        h.assertFalse(TurtleShell.isRetreating(p), "no shell, no retreat");
-        p.setShiftKeyDown(true);
-        h.assertFalse(TurtleShell.isRetreating(p), "sneaking alone isn't a retreat");
+        h.assertTrue(TurtleShell.pieces(p) == 0 && TurtleShell.swimFactor(p) == 1f, "no shell, no bonus");
         wearShell(p);
         h.assertTrue(TurtleShell.pieces(p) == 4 && TurtleShell.swimFactor(p) > 1.39f, "four pieces swim 40% faster");
-        h.assertTrue(TurtleShell.isRetreating(p), "the full set and sneaking: in the shell");
+        p.setShiftKeyDown(true);
         ServerLevel level = h.getLevel();
-        // the cut itself: 60% from the front, 90% from behind and from above
-        h.assertTrue(Math.abs(TurtleShell.shellDamage(p, level.damageSources().mobAttack(front), 10f) - 4f) < 1.0E-4, "front: 60% off");
-        h.assertTrue(Math.abs(TurtleShell.shellDamage(p, level.damageSources().mobAttack(back), 10f) - 1f) < 1.0E-4, "back: 90% off");
-        front.moveTo(p.getX(), p.getY() + 4, p.getZ() + 0.5);
-        h.assertTrue(Math.abs(TurtleShell.shellDamage(p, level.damageSources().mobAttack(front), 10f) - 1f) < 1.0E-4, "above: 90% off");
-        front.moveTo(p.getX(), p.getY(), p.getZ() + 2.5, 180f, 0f);
-        h.assertTrue(TurtleShell.shellDamage(p, level.damageSources().fall(), 10f) == 10f, "falling isn't stopped by a shell");
-        // real hits: front, then back
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        p.setDeltaMovement(Vec3.ZERO);
-        float hp = p.getHealth();
-        p.hurt(level.damageSources().mobAttack(front), 10f);
-        float lostFront = hp - p.getHealth();
-        h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() < 1.0E-8, "no knockback in the shell");
         int worn = chest.getDamageValue();
-        h.assertTrue(worn > 0, "a blocked hit wears the carapace");
-        p.invulnerableTime = 0;
-        hp = p.getHealth();
-        p.hurt(level.damageSources().mobAttack(back), 10f);
-        float lostBack = hp - p.getHealth();
-        h.assertTrue(lostFront > 0 && lostBack > 0, "some gets through either way");
-        h.assertTrue(lostFront > lostBack * 2.5f, "far more from the front than the back: " + lostFront + " vs " + lostBack);
-        h.assertTrue(chest.getDamageValue() > worn, "and every blocked hit costs durability");
-        // no attacking from inside
-        h.assertTrue(AttackEntityCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, front, null) == InteractionResult.FAIL,
-                "no attacking while retreated");
-        h.assertTrue(AttackBlockCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, p.blockPosition().below(), Direction.UP)
-                == InteractionResult.FAIL, "or digging");
-        // out of the shell: knockback and the full hit again
-        p.setShiftKeyDown(false);
-        h.assertFalse(TurtleShell.isRetreating(p), "standing up leaves the shell");
-        p.invulnerableTime = 0;
-        p.setHealth(20f);
         p.setDeltaMovement(Vec3.ZERO);
+        p.setHealth(20f);
         p.hurt(level.damageSources().mobAttack(back), 10f);
-        h.assertTrue(20f - p.getHealth() > lostFront, "unshelled it hurts more than even a front hit in the shell");
+        float lost = 20f - p.getHealth();
+        // armour like iron (2+6+5+2 = 15 points, toughness 1) takes a good part of a 10 hit, but nothing like a 90% shell
+        h.assertTrue(lost > 3f, "sneaking in the full set is no retreat: the hit lands, lost " + lost);
         h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4, "and knocks you back");
-        h.assertTrue(AttackEntityCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, front, null) == InteractionResult.PASS,
-                "and you can fight again");
+        h.assertTrue(AttackEntityCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, back, null) == InteractionResult.PASS,
+                "you can fight while sneaking");
+        h.assertTrue(AttackBlockCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, p.blockPosition().below(), Direction.UP)
+                == InteractionResult.PASS, "and dig");
+        h.assertTrue(chest.getDamageValue() <= worn + 3, "armour wears as usual (no shield-like wear)");
         leave(p);
         h.succeed();
     }
@@ -527,5 +502,96 @@ public class OceanGearTests implements FabricGameTest {
         h.assertTrue(dispatcher.execute("winterworks untrust " + name, src) == 0, "untrusting twice does nothing");
         leave(a, b);
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------- Calm Seas
+
+    /** The last Calm Seas event the tests saw (target, source, splash). */
+    private static volatile Object[] lastCalm;
+    private static boolean calmListening;
+
+    private static void listenCalm() {
+        if (!calmListening) {
+            calmListening = true;
+            CalmSeas.CALMED.register((target, source, splash) -> lastCalm = new Object[]{target, source, splash});
+        }
+    }
+
+    private static boolean isCalmSeas(ItemStack stack, Item form, net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion> potion) {
+        var c = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        return stack.is(form) && c != null && c.is(potion);
+    }
+
+    /** Awkward potion + ambergris brews Calm Seas; redstone, glowstone, gunpowder, dragon's breath and arrows make every form. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20, batch = "oceangear_calm")
+    public void calmSeasBrewsInEveryForm(GameTestHelper h) {
+        var brewing = h.getLevel().potionBrewing();
+        ItemStack awkward = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, net.minecraft.world.item.alchemy.Potions.AWKWARD);
+        ItemStack amber = new ItemStack(OceanItems.AMBERGRIS);
+        h.assertTrue(brewing.isIngredient(amber) && brewing.hasMix(awkward, amber), "ambergris brews into an awkward potion");
+        ItemStack calm = brewing.mix(amber, awkward);
+        h.assertTrue(isCalmSeas(calm, Items.POTION, OceanEffects.CALM_SEAS_POTION), "a Potion of Calm Seas");
+        ItemStack lng = brewing.mix(new ItemStack(Items.REDSTONE), calm);
+        h.assertTrue(isCalmSeas(lng, Items.POTION, OceanEffects.LONG_CALM_SEAS_POTION), "redstone: longer");
+        ItemStack strong = brewing.mix(new ItemStack(Items.GLOWSTONE_DUST), calm);
+        h.assertTrue(isCalmSeas(strong, Items.POTION, OceanEffects.STRONG_CALM_SEAS_POTION), "glowstone: stronger");
+        for (var potion : OceanEffects.CALM_SEAS_POTIONS) {
+            ItemStack drink = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, potion);
+            ItemStack splash = brewing.mix(new ItemStack(Items.GUNPOWDER), drink);
+            h.assertTrue(isCalmSeas(splash, Items.SPLASH_POTION, potion), "gunpowder: splash " + potion.getRegisteredName());
+            ItemStack lingering = brewing.mix(new ItemStack(Items.DRAGON_BREATH), splash);
+            h.assertTrue(isCalmSeas(lingering, Items.LINGERING_POTION, potion), "dragon's breath: lingering " + potion.getRegisteredName());
+            java.util.List<ItemStack> grid = new ArrayList<>();
+            for (int i = 0; i < 9; i++) {
+                grid.add(i == 4 ? lingering.copy() : new ItemStack(Items.ARROW));
+            }
+            var input = net.minecraft.world.item.crafting.CraftingInput.of(3, 3, grid);
+            var arrows = new net.minecraft.world.item.crafting.TippedArrowRecipe(net.minecraft.world.item.crafting.CraftingBookCategory.MISC);
+            h.assertTrue(arrows.matches(input, h.getLevel()), "a lingering potion round arrows: tipped arrows");
+            ItemStack tipped = arrows.assemble(input, h.getLevel().registryAccess());
+            h.assertTrue(isCalmSeas(tipped, Items.TIPPED_ARROW, potion) && tipped.getCount() == 8, "8 Arrows of Calm Seas");
+        }
+        var strongEffect = strong.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS).getAllEffects().iterator().next();
+        h.assertTrue(strongEffect.getAmplifier() == 1 && strongEffect.is(OceanEffects.CALM_SEAS), "Calm Seas II");
+        h.assertTrue(OceanEffects.CALM_SEAS.value().getColor() == CalmSeas.COLOR, "sea-foam teal");
+        h.succeed();
+    }
+
+    /** Drinking it makes you calm (CalmSeas.isCalm, the whale's check); the event says it was no splash. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40, batch = "oceangear_calm")
+    public void calmSeasDrunk(GameTestHelper h) {
+        listenCalm();
+        ServerPlayer p = player(h, new Vec3(2, 2, 2), 0f);
+        h.assertFalse(CalmSeas.isCalm(p), "not calm yet");
+        lastCalm = null;
+        ItemStack drink = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION, OceanEffects.CALM_SEAS_POTION);
+        drink.getItem().finishUsingItem(drink, h.getLevel(), p);
+        h.assertTrue(CalmSeas.isCalm(p), "drunk: calm");
+        h.assertTrue(p.getEffect(OceanEffects.CALM_SEAS).getDuration() >= CalmSeas.DURATION - 1, "for 3 minutes");
+        Object[] ev = lastCalm;
+        h.assertTrue(ev != null && ev[0] == p && Boolean.FALSE.equals(ev[2]), "the calm event fires, no splash");
+        leave(p);
+        h.succeed();
+    }
+
+    /** A splash of it hitting a mob calms it, and tells the mob (CalmSeas.Calmable) and the event that it was a splash. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100, batch = "oceangear_calm")
+    public void calmSeasSplashCalmsWhatItHits(GameTestHelper h) {
+        listenCalm();
+        ServerLevel level = h.getLevel();
+        Zombie z = h.spawn(EntityType.ZOMBIE, new Vec3(4.5, 2, 4.5));
+        z.setNoAi(true);
+        lastCalm = null;
+        Vec3 above = h.absoluteVec(new Vec3(4.5, 5.5, 4.5));
+        var thrown = new net.minecraft.world.entity.projectile.ThrownPotion(level, above.x, above.y, above.z);
+        thrown.setItem(net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.SPLASH_POTION, OceanEffects.CALM_SEAS_POTION));
+        thrown.setDeltaMovement(0, -0.6, 0);
+        level.addFreshEntity(thrown);
+        h.succeedWhen(() -> {
+            h.assertTrue(CalmSeas.isCalm(z), "the splash calms the zombie");
+            Object[] ev = lastCalm;
+            h.assertTrue(ev != null && ev[0] == z && Boolean.TRUE.equals(ev[2]), "the event says: a splash hit");
+            z.discard();
+        });
     }
 }

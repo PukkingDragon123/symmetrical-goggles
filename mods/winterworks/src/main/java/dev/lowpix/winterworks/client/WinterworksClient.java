@@ -13,7 +13,6 @@ import dev.lowpix.winterworks.registry.WWItems;
 import dev.lowpix.winterworks.registry.WWParticles;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
@@ -38,7 +37,6 @@ public final class WinterworksClient implements ClientModInitializer {
         LauncherItemRenderer launcher = new LauncherItemRenderer();
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.SNOWBALL_LAUNCHER, launcher);
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.SNOW_GLOBE, new SnowGlobeRenderer.Item());
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(LauncherItemRenderer.ICON_MODEL));
 
         LauncherEffects.init();
         ParticleFactoryRegistry.getInstance().register(WWParticles.GLOBE_SNOW, GlobeSnowParticle.Provider::new);
@@ -80,6 +78,8 @@ public final class WinterworksClient implements ClientModInitializer {
         // ---- Round 2 section 1: our 2D icons are vanilla's, restyled at atlas build time (docs/ROUND_2.md)
         dev.lowpix.winterworks.client.icons.OverlaySource.register();
         dev.lowpix.winterworks.client.icons.ModIconShots.init();   // dev only: -Dwinterworks.modiconshots=true
+        // ---- round 2: the 3D weapons and their icons (docs/ROUND_2.md section 2)
+        dev.lowpix.winterworks.client.weapons.WeaponsClient.init();
         ShowcaseDirector.init();
     }
 }
