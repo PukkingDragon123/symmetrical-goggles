@@ -127,7 +127,7 @@ public final class WWEntities {
         FabricDefaultAttributeRegistry.register(MOSQUITO, dev.lowpix.winterworks.amber.MosquitoEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(POT_GOLEM, dev.lowpix.winterworks.golem.PotGolemEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ZOMBIE_POLAR_BEAR, dev.lowpix.winterworks.bear.ZombiePolarBear.createAttributes());
-        SpawnPlacements.register(ICEBREAKER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+        SpawnPlacements.register(ICEBREAKER, IcebreakerEntity.ON_ICE_OR_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 IcebreakerEntity::checkIcebreakerSpawnRules);
         // frozen lakes, rivers and coasts
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.FROZEN_RIVER, Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES,

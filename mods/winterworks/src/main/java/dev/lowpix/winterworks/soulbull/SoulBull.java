@@ -361,6 +361,15 @@ public class SoulBull extends AbstractHorse {
         return out;
     }
 
+    /**
+     * A Nether beast: it likes its soul ground and minds no darkness. (Animal's value is the light level, below zero in
+     * the dark Nether, so every natural spawn failed there: a mob's checkSpawnRules wants it at least 0.)
+     */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, net.minecraft.world.level.LevelReader level) {
+        return level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.SOUL_FIRE_BASE_BLOCKS) ? 10.0f : 0.0f;
+    }
+
     @Override
     public boolean removeWhenFarAway(double distance) {
         return !isTamed() && !isSaddled();

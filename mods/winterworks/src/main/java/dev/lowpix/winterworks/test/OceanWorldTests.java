@@ -115,7 +115,8 @@ public class OceanWorldTests implements FabricGameTest {
         // spawns from the depth table; the abyss's bioluminescence
         var abyss = registries.registryOrThrow(Registries.BIOME).getOrThrow(OceanWorldgen.ABYSSAL_TRENCH);
         var water = abyss.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.WATER_CREATURE).unwrap();
-        h.assertTrue(water.stream().anyMatch(e -> e.type == OceanEntities.ANGLERFISH), "anglerfish live in the abyssal trench");
+        var deepDark = abyss.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.UNDERGROUND_WATER_CREATURE).unwrap();
+        h.assertTrue(deepDark.stream().anyMatch(e -> e.type == OceanEntities.ANGLERFISH), "anglerfish live in the abyssal trench (deep-dark water)");
         h.assertTrue(water.stream().noneMatch(e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.type).getPath().equals("nautilus")),
                 "no nautilus (removed)");
         h.assertTrue(abyss.getAmbientParticle().isPresent() && abyss.getAmbientParticle().get().getOptions().getType() == OceanParticles.BIOLUMINESCENCE,

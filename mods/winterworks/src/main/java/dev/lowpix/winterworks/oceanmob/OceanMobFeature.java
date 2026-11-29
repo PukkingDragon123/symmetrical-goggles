@@ -42,6 +42,8 @@ public final class OceanMobFeature {
             Winterworks.id("entities/anglerfish_female"));
     /** Beach turtle spawn weight (vanilla 5). */
     public static final int BEACH_TURTLE_WEIGHT = 14;
+    /** Natural spawn weights: anglerfish in the deep oceans (deep-dark water, beside the glow squid's 10), lionfish. */
+    public static final int ANGLER_DEEP_WEIGHT = 10, LIONFISH_WARM_WEIGHT = 15, LIONFISH_LUKEWARM_WEIGHT = 5;
 
     private OceanMobFeature() {}
 
@@ -54,11 +56,16 @@ public final class OceanMobFeature {
                 Lionfish::checkSpawnRules);
         var deep = BiomeSelectors.includeByKey(Biomes.DEEP_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.DEEP_FROZEN_OCEAN);
         var shallow = BiomeSelectors.includeByKey(Biomes.OCEAN, Biomes.COLD_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.WARM_OCEAN, Biomes.FROZEN_OCEAN);
-        BiomeModifications.addSpawn(deep, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 10, 2, 4);   // groups of males
-        BiomeModifications.addSpawn(shallow, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 2, 2, 3);
-        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.WARM_OCEAN), MobCategory.WATER_AMBIENT, OceanEntities.LIONFISH, 10, 1, 3);
+        // anglerfish are deep-dark water creatures, counted with the glow squid (UNDERGROUND_WATER_CREATURE, cap 5):
+        // in the water-creature cap their tall deep band won nearly every slot, so deep oceans looked empty from the
+        // surface (no squid, dolphins or whales) while the anglerfish swam far below
+        BiomeModifications.addSpawn(deep, MobCategory.UNDERGROUND_WATER_CREATURE, OceanEntities.ANGLERFISH, ANGLER_DEEP_WEIGHT, 2, 4);   // groups of males
+        BiomeModifications.addSpawn(shallow, MobCategory.UNDERGROUND_WATER_CREATURE, OceanEntities.ANGLERFISH, 2, 2, 3);
+        // lionfish: reef fish beside the pufferfish (vanilla warm ocean: pufferfish 15, tropical fish 25)
+        BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.WARM_OCEAN), MobCategory.WATER_AMBIENT, OceanEntities.LIONFISH,
+                LIONFISH_WARM_WEIGHT, 1, 3);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN), MobCategory.WATER_AMBIENT,
-                OceanEntities.LIONFISH, 3, 1, 2);
+                OceanEntities.LIONFISH, LIONFISH_LUKEWARM_WEIGHT, 1, 2);
         // turtles: more of them on beaches
         BiomeModifications.create(Winterworks.id("beach_turtles")).add(ModificationPhase.REPLACEMENTS, BiomeSelectors.includeByKey(Biomes.BEACH),
                 ctx -> {

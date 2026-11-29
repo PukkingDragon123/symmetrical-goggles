@@ -508,7 +508,7 @@ public class OceanMobTests implements FabricGameTest {
         // the deep oceans list them in groups, often enough to meet
         var deep = level.registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.BIOME)
                 .getOrThrow(net.minecraft.world.level.biome.Biomes.DEEP_OCEAN);
-        var entry = deep.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.WATER_CREATURE).unwrap().stream()
+        var entry = deep.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.UNDERGROUND_WATER_CREATURE).unwrap().stream()
                 .filter(e -> e.type == OceanEntities.ANGLERFISH).findFirst();
         h.assertTrue(entry.isPresent() && entry.get().minCount >= 2 && entry.get().getWeight().asInt() >= 10,
                 "deep oceans spawn them in groups, often");

@@ -630,17 +630,24 @@ public class HermitCrab extends TamableAnimal {
         return baby;
     }
 
-    /** Natural spawns: on sand or gravel at the shore, in the air (lit) or in shallow water (y within a few of sea level). */
+    /** Under water they walk the floor of the shallows down to this many blocks under sea level (warm reefs lie ~y 45-55). */
+    public static final int SHALLOWS_DEPTH = 16;
+
+    /**
+     * Natural spawns: on sand or gravel at the shore, in the air (lit, up to 4 over sea level and 5 under it) or on the
+     * floor of the shallows (down to {@link #SHALLOWS_DEPTH} under sea level: it was 5, deeper than nearly every warm and
+     * lukewarm ocean floor, so the ocean spawn entries never found a spot).
+     */
     public static boolean checkSpawnRules(EntityType<HermitCrab> type, LevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource r) {
         if (!level.getBlockState(pos.below()).is(OceanFarmBlocks.CRAB_SPAWNABLE_ON)) {
             return false;
         }
         int sea = level instanceof ServerLevelAccessor s ? s.getLevel().getSeaLevel() : 63;
-        if (pos.getY() < sea - 5 || pos.getY() > sea + 4) {
-            return false;
-        }
         BlockState at = level.getBlockState(pos);
         boolean water = level.getFluidState(pos).is(FluidTags.WATER);
+        if (pos.getY() < sea - (water ? SHALLOWS_DEPTH : 5) || pos.getY() > sea + 4) {
+            return false;
+        }
         return water ? at.getCollisionShape(level, pos).isEmpty() : at.isAir() && level.getRawBrightness(pos, 0) > 8;
     }
 
