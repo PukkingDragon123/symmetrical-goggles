@@ -1,0 +1,158 @@
+{
+  "name": "Whale Calf",
+  "parts": 37,
+  "instances": 37,
+  "faces": 150,
+  "triangles": 300,
+  "vertices_flat": 600,
+  "vertices_unique": 200,
+  "atlas": [
+    256,
+    512
+  ],
+  "atlas_fill": 0.495,
+  "texel_density": 1.0,
+  "colors_used": 18,
+  "palette": {
+    "gum": [
+      "#6b3a43",
+      "#7d4650",
+      "#90535d"
+    ],
+    "tooth": [
+      "#8d918a",
+      "#b3b6ac",
+      "#d6d7cc",
+      "#eeeee4"
+    ],
+    "ink": [
+      "#0e0c10",
+      "#1a171d",
+      "#2a262e"
+    ],
+    "glint": [
+      "#9a9aa4",
+      "#d9d9df"
+    ],
+    "barn": [
+      "#3a3a36",
+      "#6e6c64",
+      "#9d9a8e",
+      "#c4c0b2",
+      "#e2dfd2"
+    ],
+    "whaleglow": [
+      "#1b5b6e",
+      "#2b8aa0",
+      "#59c0cf",
+      "#a8ecf0"
+    ],
+    "whale": [
+      "#34373e",
+      "#3d4148",
+      "#464a52",
+      "#50545c",
+      "#5a5f67",
+      "#656a72",
+      "#71767e"
+    ],
+    "belly": [
+      "#7a7e86",
+      "#888c93",
+      "#969aa0",
+      "#a5a8ad",
+      "#b4b7bb"
+    ],
+    "scarp": [
+      "#8a8f96",
+      "#a6aab0",
+      "#c2c5c9"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -44.977,
+      -2.167,
+      -111.58
+    ],
+    "max": [
+      44.977,
+      39.243,
+      72.0
+    ],
+    "size": [
+      89.953,
+      41.41,
+      183.58
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "swim": 2.4,
+    "idle": 6.0,
+    "breathe": 2.0,
+    "mouth_open": 1.0,
+    "mouth_close": 0.5,
+    "lunge": 1.5,
+    "shake": 2.0,
+    "sing": 8.0
+  },
+  "joints": [
+    "body",
+    "torso",
+    "torso_b",
+    "torso_m",
+    "flank_l",
+    "flank_r",
+    "throat",
+    "head",
+    "skull",
+    "rostrum",
+    "snout",
+    "brow_bevel",
+    "chin_bevel",
+    "blowhole",
+    "spout",
+    "eye_l",
+    "eye_r",
+    "jaw",
+    "jaw_bone",
+    "mouth",
+    "fin_l",
+    "fin_l_tip",
+    "fin_r",
+    "fin_r_tip",
+    "tail_0",
+    "stock",
+    "tail_1",
+    "peduncle",
+    "dorsal",
+    "tail_2",
+    "tail_stem",
+    "fluke",
+    "fluke_root",
+    "fluke_l",
+    "fluke_l_tip",
+    "fluke_r",
+    "fluke_r_tip"
+  ],
+  "files": {
+    "whale_calf.glb": "examples/output/whale_calf.glb",
+    "whale_calf.obj": "examples/output/whale_calf.obj",
+    "whale_calf.mtl": "examples/output/whale_calf.mtl",
+    "whale_calf.bbmodel": "examples/output/whale_calf.bbmodel",
+    "whale_calf_texture.png": "examples/output/whale_calf_texture.png",
+    "whale_calf_texture_x2.png": "examples/output/whale_calf_texture_x2.png",
+    "whale_calf_hero.png": "examples/output/whale_calf_hero.png",
+    "whale_calf_sheet.png": "examples/output/whale_calf_sheet.png",
+    "whale_calf_turntable.gif": "examples/output/whale_calf_turntable.gif",
+    "whale_calf_swim.gif": "examples/output/whale_calf_swim.gif",
+    "whale_calf_idle.gif": "examples/output/whale_calf_idle.gif",
+    "whale_calf_breathe.gif": "examples/output/whale_calf_breathe.gif",
+    "whale_calf_mouth_open.gif": "examples/output/whale_calf_mouth_open.gif",
+    "whale_calf_mouth_close.gif": "examples/output/whale_calf_mouth_close.gif",
+    "whale_calf_lunge.gif": "examples/output/whale_calf_lunge.gif",
+    "whale_calf_shake.gif": "examples/output/whale_calf_shake.gif",
+    "whale_calf_sing.gif": "examples/output/whale_calf_sing.gif"
+  }
+}

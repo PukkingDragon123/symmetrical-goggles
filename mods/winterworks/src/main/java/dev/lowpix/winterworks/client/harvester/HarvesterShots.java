@@ -58,8 +58,9 @@ import net.minecraft.world.phys.Vec3;
  * the harvest), one with saddle and chests and ridden, herding sheep, eggs hatching underwater, glowing torchflowers
  * and pitcher plants at night, a mosquito burning by a torchflower, a mosquito sipping resin beside a survival player,
  * and a sniffer sneezing over crops. Then it quits. The views come from a fixed camera (a client-side armour stand
- * set as the camera entity). A comma list instead of all (harvest,gear,herd,eggs,glow,mosquito,resin,sneeze) runs only
- * those scenes.
+ * set as the camera entity). A comma list instead of all (v3,harvest,gear,herd,eggs,glow,mosquito,resin,sneeze) runs
+ * only those scenes. `v3` is the round 2 redesign's portraits (docs/ROUND_2.md section 6): standing idle, walking, the
+ * threat display (a husk comes close), and a baby beside its parent and the eggs.
  */
 final class HarvesterShots {
     private static final String MODE = System.getProperty("winterworks.harvestershots", "");
@@ -68,7 +69,9 @@ final class HarvesterShots {
     private static final int Y = -60;   // standing height in the flat world
     private static boolean created;
     private static int ticks, step, waitStart = -1;
-    private static volatile int harvesterId = -1, mountId = -1, snifferId = -1, mosquitoId = -1;
+    private static volatile int harvesterId = -1, mountId = -1, snifferId = -1, mosquitoId = -1, walkerId = -1;
+    /** While set, the (AI-less) walker walks this way (blocks per tick) up to `walkUntilX`. */
+    private static volatile double walkSpeed, walkUntilX;
     /** While set, the ridden Harvester walks this way (blocks per tick) up to `driveUntilX`. */
     private static double driveSpeed, driveUntilX;
     private static ArmorStand camera;
@@ -97,6 +100,9 @@ final class HarvesterShots {
             Minecraft.getInstance().options.hideGui = true;
         });
         t += 10;
+        if (on("v3")) {
+            t = v3(t);
+        }
         if (on("harvest")) {
             t = harvest(t);
         }
@@ -126,7 +132,105 @@ final class HarvesterShots {
 
     // --------------------------------------------------------------------------------------- scenes
 
-    /** A farm of ripe crops and a tamed Harvester with chests left beside it: it crops them a head-wide mouthful at a time. */
+    /** The redesign: idle, side-on, walking, the threat display against a husk, and a baby with its parent and the eggs. */
+    private static int v3(int t) {
+        int x0 = -60, z0 = 0;
+        at(t, () -> server(level -> {
+            clear(level, x0 - 16, z0 - 14, x0 + 22, z0 + 14);
+            for (int i = 0; i < 18; i++) {   // a meadow
+                BlockPos g = new BlockPos(x0 - 8 + (i * 7) % 19, Y, z0 - 6 + (i * 5) % 13);
+                level.setBlockAndUpdate(g, (i % 4 == 0 ? Blocks.CORNFLOWER : i % 4 == 1 ? Blocks.ALLIUM : Blocks.SHORT_GRASS).defaultBlockState());
+            }
+            HarvesterEntity h = spawnHarvester(level, x0 + 0.5, z0 + 0.5, -60f, false, false);
+            h.setNoAi(true);
+            walkerId = h.getId();
+        }));
+        at(t += 3, () -> tp(x0 - 10.5, Y, z0 + 12.5));
+        at(t += 2, () -> cam(x0 + 4.4, Y + 2.5, z0 + 3.9, x0 + 0.4, Y + 1.8, z0 + 0.7));
+        at(t += 45, () -> shot("v3_idle"));
+        at(t += 2, () -> server(level -> {
+            if (level.getEntity(walkerId) instanceof HarvesterEntity h) {
+                face(h, -90f);
+            }
+        }));
+        at(t += 2, () -> cam(x0 + 0.4, Y + 2.0, z0 + 6.0, x0 + 0.4, Y + 1.8, z0 + 0.5));
+        at(t += 30, () -> shot("v3_side"));
+        at(t += 2, () -> {   // it walks off along +x, the camera ahead of it and to one side
+            walkSpeed = 0.11;
+            walkUntilX = x0 + 18;
+            cam(x0 + 8.4, Y + 2.3, z0 + 4.6, x0 + 4.4, Y + 1.7, z0 + 0.5);
+        });
+        at(t += 34, () -> shot("v3_walk"));
+        at(t += 7, () -> shot("v3_walk_2"));
+        at(t += 30, () -> {
+            walkSpeed = 0;
+            server(level -> {
+                if (level.getEntity(walkerId) instanceof HarvesterEntity h) {   // back, AI on, to meet a husk
+                    h.setNoAi(false);
+                    h.moveTo(x0 + 0.5, Y, z0 + 0.5, 90f, 0f);
+                    face(h, 90f);
+                    h.setOrder(HarvesterEntity.Order.HARVEST);
+                }
+            });
+        });
+        at(t += 10, () -> server(level -> {
+            var husk = EntityType.HUSK.create(level);
+            husk.moveTo(x0 - 4.0, Y, z0 + 0.5, -90f, 0f);
+            husk.setNoAi(true);
+            level.addFreshEntity(husk);
+            if (level.getEntity(walkerId) instanceof HarvesterEntity h) {
+                h.threaten(husk);
+            }
+        }));
+        at(t += 1, () -> cam(x0 + 2.0, Y + 2.3, z0 + 6.4, x0 - 0.9, Y + 2.1, z0 + 0.5));
+        t += 1;
+        when(t, () -> threatening(walkerId, 650, 1300), 200, () -> {});
+        at(t += 1, () -> shot("v3_threat"));
+        at(t += 8, () -> shot("v3_threat_2"));
+        at(t += 50, () -> server(level -> {
+            level.getEntities(EntityType.HUSK, e -> true).forEach(Entity::discard);
+            if (level.getEntity(walkerId) instanceof HarvesterEntity h) {   // a parent resting by its eggs and a baby
+                h.setNoAi(true);
+                h.moveTo(x0 + 0.5, Y, z0 + 0.5, 20f, 0f);
+                face(h, 20f);
+                h.setOrder(HarvesterEntity.Order.SIT);
+                h.setNoAi(false);
+            }
+            HarvesterEntity baby = WWEntities.HARVESTER.create(level);
+            baby.setAge(-24000);
+            baby.moveTo(x0 + 3.6, Y, z0 + 2.8, 60f, 0f);
+            face(baby, 60f);
+            baby.setNoAi(true);
+            level.addFreshEntity(baby);
+            for (int x = x0 + 4; x <= x0 + 6; x++) {   // a little pool with eggs in it
+                for (int z = z0 - 1; z <= z0 + 1; z++) {
+                    level.setBlockAndUpdate(new BlockPos(x, Y - 1, z), Blocks.WATER.defaultBlockState());
+                }
+            }
+            level.setBlockAndUpdate(new BlockPos(x0 + 5, Y - 2, z0), Blocks.MOSS_BLOCK.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(x0 + 5, Y - 1, z0), WWBlocks.HARVESTER_EGG.defaultBlockState()
+                    .setValue(HarvesterEggBlock.HATCH, 1).setValue(HarvesterEggBlock.WATERLOGGED, true));
+            level.setBlockAndUpdate(new BlockPos(x0 + 3, Y, z0 - 1), WWBlocks.HARVESTER_EGG.defaultBlockState());
+            level.setBlockAndUpdate(new BlockPos(x0 + 2, Y, z0 + 4), WWBlocks.HARVESTER_EGG.defaultBlockState().setValue(HarvesterEggBlock.HATCH, 2));
+        }));
+        at(t += 3, () -> cam(x0 + 6.2, Y + 2.0, z0 + 5.2, x0 + 2.4, Y + 0.9, z0 + 1.4));
+        at(t += 40, () -> shot("v3_baby"));
+        at(t += 2, () -> server(level -> {
+            discard(level, walkerId);
+            level.getEntitiesOfClass(HarvesterEntity.class, new net.minecraft.world.phys.AABB(x0 - 16, Y - 5, z0 - 14, x0 + 22, Y + 10, z0 + 14))
+                    .forEach(Entity::discard);
+        }));
+        return t + 5;
+    }
+
+    private static void face(HarvesterEntity h, float yaw) {
+        h.setYRot(yaw);
+        h.yRotO = yaw;
+        h.setYHeadRot(yaw);
+        h.setYBodyRot(yaw);
+    }
+
+    /** A farm of ripe crops and a tamed Harvester with chests left beside it: it rakes them in an armful at a time. */
     private static int harvest(int t) {
         int x0 = 0, z0 = 30;
         at(t, () -> server(level -> {
@@ -159,12 +263,12 @@ final class HarvesterShots {
         at(t += 2, () -> cam(x0 - 9, Y + 5.0, z0 - 7.5, x0 - 3, Y, z0 + 0.5));
         at(t += 40, () -> shot("harvest_overview"));
         t += 1;
-        when(t, () -> chomping(harvesterId), 600, () -> sideOn(harvesterId, 7.0, 2.6));
-        at(t += 2, () -> shot("harvest_chomp"));
+        when(t, () -> raking(harvesterId), 600, () -> sideOn(harvesterId, 5.0, 2.4));
+        at(t += 2, () -> shot("harvest_rake"));
         at(t += 40, () -> {});
         t += 1;
-        when(t, () -> chomping(harvesterId), 600, () -> frontOn(harvesterId));
-        at(t += 2, () -> shot("harvest_chomp_front"));
+        when(t, () -> raking(harvesterId), 600, () -> frontOn(harvesterId));
+        at(t += 2, () -> shot("harvest_rake_front"));
         at(t += 500, () -> cam(x0 - 7.5, Y + 6.0, z0 - 8.5, x0, Y, z0 + 0.5));
         at(t += 10, () -> shot("harvest_later"));
         at(t += 2, () -> {   // its chest, full of the harvest (the owner opens it, standing by it)
@@ -222,7 +326,7 @@ final class HarvesterShots {
                 p.startRiding(m, true);
             }
         }));
-        at(t += 5, () -> riderView(-60f, -22f, true));   // in front of the rider, from above
+        at(t += 5, () -> riderView(-50f, -30f, true));   // in front of the rider, from above
         at(t += 30, () -> shot("ridden"));
         at(t += 2, () -> riderView(-120f, 24f, false));    // behind the rider
         at(t += 15, () -> shot("ridden_back"));
@@ -236,7 +340,7 @@ final class HarvesterShots {
         return t + 5;
     }
 
-    /** Riding a Harvester into a flock of sheep: its head shoves them ahead along the way it walks. */
+    /** Riding a Harvester into a flock of sheep: its lowered claws plough them ahead along the way it walks. */
     private static int herd(int t) {
         int x0 = 120, z0 = 0;
         at(t, () -> server(level -> {
@@ -506,30 +610,36 @@ final class HarvesterShots {
         cam(from.x, from.y, from.z, to.x, to.y, to.z);
     }
 
-    /** The camera beside the Harvester, square to it, looking at its head. */
+    /** The camera beside the Harvester, square to it, looking at its body and claws. */
     private static void sideOn(int id, double dist, double height) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level.getEntity(id) instanceof HarvesterEntity h) {
             Vec3 f = Vec3.directionFromRotation(0f, h.yBodyRot), right = new Vec3(-f.z, 0, f.x);
-            Vec3 head = h.position().add(f.scale(HarvesterEntity.HEAD_REACH));
-            cam(head.add(f.scale(-1.6)).add(right.scale(dist)).add(0, height, 0), head.add(f.scale(-1.4)).add(0, 0.7, 0));
+            Vec3 reach = h.position().add(f.scale(HarvesterEntity.REACH));
+            cam(reach.add(f.scale(-1.4)).add(right.scale(dist)).add(0, height, 0), reach.add(f.scale(-1.2)).add(0, 1.4, 0));
         }
     }
 
-    /** The camera in front of the Harvester and a little to one side, looking at its head and teeth. */
+    /** The camera in front of the Harvester and a little to one side, looking at its face and claws. */
     private static void frontOn(int id) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level.getEntity(id) instanceof HarvesterEntity h) {
             Vec3 f = Vec3.directionFromRotation(0f, h.yBodyRot), right = new Vec3(-f.z, 0, f.x);
-            Vec3 head = h.position().add(f.scale(HarvesterEntity.HEAD_REACH));
-            cam(head.add(f.scale(4.0)).add(right.scale(2.6)).add(0, 2.2, 0), head.add(0, 0.5, 0));
+            Vec3 reach = h.position().add(f.scale(HarvesterEntity.REACH));
+            cam(reach.add(f.scale(4.0)).add(right.scale(2.8)).add(0, 2.8, 0), reach.add(0, 1.2, 0));
         }
     }
 
-    private static boolean chomping(int id) {
+    private static boolean raking(int id) {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && mc.level.getEntity(id) instanceof HarvesterEntity h && h.chompState.isStarted()
-                && h.chompState.getAccumulatedTime() > 200 && h.chompState.getAccumulatedTime() < 500;
+        return mc.level != null && mc.level.getEntity(id) instanceof HarvesterEntity h && h.rakeState.isStarted()
+                && h.rakeState.getAccumulatedTime() > 300 && h.rakeState.getAccumulatedTime() < 600;
+    }
+
+    private static boolean threatening(int id, long from, long to) {
+        Minecraft mc = Minecraft.getInstance();
+        return mc.level != null && mc.level.getEntity(id) instanceof HarvesterEntity h && h.threatState.isStarted()
+                && h.threatState.getAccumulatedTime() > from && h.threatState.getAccumulatedTime() < to;
     }
 
     private static boolean shoving(int id) {
@@ -611,7 +721,7 @@ final class HarvesterShots {
         Minecraft mc = Minecraft.getInstance();
         mc.setCameraEntity(mc.player);
         mc.options.setCameraType(front ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.THIRD_PERSON_BACK);
-        mc.options.fov().set(85);
+        mc.options.fov().set(front ? 100 : 85);
         float yaw = heading;
         mc.player.setYRot(yaw);
         mc.player.yRotO = yaw;
@@ -635,6 +745,20 @@ final class HarvesterShots {
         }
     }
 
+    /** The AI-less walker walks on by itself, straight ahead along +x (moved on the server; the client sees it walk). */
+    private static void walkOn() {
+        if (walkSpeed <= 0) {
+            return;
+        }
+        double speed = walkSpeed, until = walkUntilX;
+        server(level -> {
+            if (level.getEntity(walkerId) instanceof HarvesterEntity h && h.getX() < until) {
+                h.setPos(h.getX() + speed, h.getY(), h.getZ());
+                face(h, -90f);
+            }
+        });
+    }
+
     private static void tick(Minecraft mc) {
         if (!created && mc.level == null && mc.screen != null && mc.getOverlay() == null) {
             mc.options.onboardAccessibility = false;
@@ -653,6 +777,7 @@ final class HarvesterShots {
         }
         ticks++;
         drive(mc);
+        walkOn();
         mc.gui.getChat().clearMessages(false);
         mc.getToasts().clear();
         while (step < PLAN.size() && ticks >= PLAN.get(step).tick()) {

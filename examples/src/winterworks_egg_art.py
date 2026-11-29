@@ -5,9 +5,10 @@
     python examples/src/winterworks_egg_art.py --preview DIR    # also write a contact sheet to DIR
 
 A block like the vanilla sniffer egg, in the same model style (one 14 x 16 x 12 box, its own texture on each face) and
-in the Harvester's colours: a big mustard-yellow egg, lighter at the top and towards the middle of each face, darker
-round its edges and underneath, speckled all over in dark green (fine flecks, a few bigger blotches, like a reptile's
-egg), and cracking in three stages (dark cracks with a lit lip, more and longer each stage, a chipped hole at the end).
+in the Harvester's colours (round 2: blue and purple): a big pale lavender-blue egg, lighter at the top and towards the
+middle of each face, darker round its edges and underneath, speckled all over in indigo and violet (fine flecks, a few
+bigger blotches, like a bird's egg), and cracking in three stages (dark cracks with a lit lip, more and longer each
+stage, a chipped hole at the end).
 The speckles and cracks are seeded, so every run draws the same egg.
 
 Writes (namespace winterworks):
@@ -34,10 +35,10 @@ from winterworks_art import ASSETS, rgba  # noqa: E402  (no side effects)
 OUT: dict[str, Image.Image] = {}
 JSON: dict[str, dict] = {}
 
-# the Harvester's mustard yellow (dark -> light), its dark moss green, crack colours
-YELLOW = ["#5a380b", "#7c5110", "#9c6913", "#ba8217", "#d39b1f", "#e5b02a", "#f2c63b", "#fbdb5e", "#fff0a0"]
-GREEN = ["#0a2119", "#0e3024", "#14412f", "#1b543a", "#236845"]
-CRACK, LIP, HOLE = "#2b1a08", "#fde98e", "#140c05"
+# the shell's pale lavender blue (dark -> light), the indigo-violet speckles, crack colours
+YELLOW = ["#26214b", "#342e64", "#453f7e", "#585497", "#6c6bae", "#8486c3", "#9fa4d5", "#bdc3e5", "#dfe4f5"]
+GREEN = ["#160c2e", "#24124a", "#36196a", "#4b2389", "#6230a2"]
+CRACK, LIP, HOLE = "#120c26", "#d3d8f2", "#0a0618"
 STAGES = ("not_cracked", "slightly_cracked", "very_cracked")
 FACES = {"north": (14, 16), "south": (14, 16), "east": (12, 16), "west": (12, 16), "top": (14, 12),
          "bottom": (14, 12)}
@@ -62,7 +63,7 @@ def shade(face, w, h):
 
 
 def speckles(face, w, h, rnd):
-    """Dark green flecks: mostly single texels and pairs, a few bigger blotches; fewer underneath."""
+    """Indigo and violet flecks: mostly single texels and pairs, a few bigger blotches; fewer underneath."""
     marks = []
     n = {"bottom": 6}.get(face, int(w * h * 0.08))
     blob = [(1, 0), (2, 0), (0, 1), (1, 1), (2, 1), (3, 1), (0, 2), (1, 2), (2, 2), (3, 2), (1, 3), (2, 3)]
@@ -153,7 +154,7 @@ JSON["models/block/harvester_egg.json"] = {
 
 
 def item_icon():
-    """An upright egg: lit top-left, a darker outline, the same dark green speckles."""
+    """An upright egg: lit top-left, a darker outline, the same indigo-violet speckles."""
     im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
     px = im.load()
     cx, cy, rx, ry = 7.5, 8.3, 5.6, 7.2

@@ -133,14 +133,16 @@ them up for you; sniffer digging also turns up amber, Amberwood Blooms, bones an
 a tamed sniffer with water nearby drinks, walks over to the farmland by you and **sneezes** a spray over it: the
 farmland gets fully moist and the crops grow a stage.
 
-**The Harvester.** A big, gentle, extinct herbivore with a hammerhead of a head lined with cropping teeth. Its eggs are
+**The Harvester.** A big, gentle, extinct two-legged dinosaur like a therizinosaur: blue and purple plumage, a long
+neck, a face like a harvester's scoop and long arms ending in huge sickle claws fanned like a reel. Its eggs are
 super rare: brushed out of suspicious sand and gravel, or sealed in the amber of Dig Sites. An egg only develops
 underwater (about 20 minutes, faster on moss) and hatches a baby that is tame to whoever is nearby; wild ones are tamed
 with pitcher plants. Saddle it and ride it (it jumps 1.5 blocks), give it a chest (15 slots), sneak + use to make it
 follow, sit or harvest. Get off it by your farm and it crops everything ripe within 16 blocks (wheat, carrots,
-potatoes, beetroots, nether wart, melons, pumpkins, sweet berries, torchflowers, pitcher plants) a whole head-wide
-mouthful at a time, replants it and puts the harvest in its chest. Ridden, its head shoves animals along ahead of it:
-herd them into a pen.
+potatoes, beetroots, nether wart, melons, pumpkins, sweet berries, torchflowers, pitcher plants), reeling it in with
+its claws an armful at a time, replants it and puts the harvest in its chest. Ridden, its lowered claws plough animals
+along ahead of it: herd them into a pen. Hurt it, or let a monster come close, and it rears up in a threat display,
+arms flung wide, and throws the monsters back.
 
 **The Pot Golem.** Four amber blocks in a T and a decorated pot on top (any way round, in any order, like an iron
 golem): a muscular, jelly-like amber golem that follows you and fights. Its pot is its head, and a pot with the same
@@ -296,8 +298,8 @@ Screenshots taken by `runShowcase` (the real client, software-rendered):
 | ![The witch's quarters](docs/screenshots/hex_fortress_witch.png) | ![Hexing Table, Soul Tank, Elixir Jars](docs/screenshots/hexing_table.png) |
 | ![Elixir Jars: Cursed brewing, Greed, Soul](docs/screenshots/elixir_jars.png) | ![The Hexing screen](docs/screenshots/hexing_screen.png) |
 | ![Hexed Books, elixirs, the Hex Core, 3D icons](docs/screenshots/hex_hotbar.png) | |
-| ![A Harvester cropping a farm](docs/screenshots/harvester_cropping.png) | ![Its chest full of the harvest](docs/screenshots/harvester_chest_harvest.png) |
-| ![Ridden, saddled](docs/screenshots/harvester_ridden.png) | ![Herding sheep](docs/screenshots/harvester_herding.png) |
-| ![Harvester eggs underwater](docs/screenshots/harvester_eggs_underwater.png) | ![A Harvester hatching](docs/screenshots/harvester_egg_hatching.png) |
+| ![The Harvester](docs/screenshots/harvester_v3_idle.png) | ![Walking](docs/screenshots/harvester_v3_walk.png) |
+| ![Raking in a farm](docs/screenshots/harvester_v3_harvest.png) | ![Ridden, saddled](docs/screenshots/harvester_v3_ridden.png) |
+| ![The threat display](docs/screenshots/harvester_v3_threat.png) | ![A baby, its parent and the eggs](docs/screenshots/harvester_v3_baby.png) |
 | ![Glowing torchflowers and pitcher plants](docs/screenshots/amber_plants_glow_close.png) | ![A mosquito burnt by a torchflower](docs/screenshots/amber_mosquito_torchflower_burning.png) |
 | ![A mosquito sipping Amberwood resin](docs/screenshots/amber_mosquito_resin.png) | ![A sniffer sneezing over crops](docs/screenshots/amber_sniffer_sneeze.png) |

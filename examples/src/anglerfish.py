@@ -8,8 +8,8 @@ upper lip) lined with simple white fang cards; small flat dot eyes high on the h
 the crown over the face to the `lure`, a simple glowing bulb. Darker blotches on the back, a lighter belly, a wine-red
 mouth inside. Flat cards only for the fins and the teeth.
 
-One model for both sexes. It is drawn at the **female's** size (about 26 x 39 x 52 px with the stalk: about 3.2 blocks
-long); the renderer draws a male at 1/7 of that (MALE_SCALE = 1/7), so the female is the male at 7x.
+This is the **female** (about 26 x 39 x 52 px with the stalk: about 3.2 blocks long, drawn at 1.0). The male is its
+own model (anglerfish_male.py).
 
 Units are Minecraft pixels (16 per block) at **density 1** (vanilla texel size): every box is whole pixels, so the
 model exports 1:1 to a vanilla entity model:
@@ -22,7 +22,9 @@ Faces +Z, the lowest point (the jaw's keel) at y = 0, "left" is +X; the root (bo
 Contract (mods/winterworks/docs/OCEAN_UPDATE.md section 3): bones body, head, jaw, teeth, stalk, stalk_tip, lure
 (glow), fin_l, fin_r, fin_top, tail. Extra joints: stalk_1, stalk_2 (the arch's middle), stalk_tip_1 (its end),
 tail_fin, eye_l, eye_r (the painted eyes' spots), and the locators `mouth` (a bone in the jaw, where a grabbed player is
-held: (0, 10, 12)) and `lure` (the bulb's top, where the moving light goes: (0, 32.8, 19.5)). Clips: swim 1.6, idle 4.0,
+held: (0, 10, 12)) and `lure` (the bulb's top, where the moving light goes: (0, 32.8, 19.5)), and `latch_l`,
+`latch_r`, `latch_belly` (on the flanks and under the belly: where latched males hang on by their `bite` locator, see
+anglerfish_male.py). Clips: swim 1.6, idle 4.0,
 hold 1.0 (loops), lunge 0.6, bite 0.5, lure_flash 0.8. Glow: every texel of ramp `lureglow` (the bulb and the halo).
 The halo cards (`lure_halo_*`) are exported at 5% alpha: the cutout base pass discards them and the additive eyes pass
 (RenderType.eyes ignores alpha) draws them as a soft bloom. Part names from the earlier design that are no longer
@@ -99,6 +101,11 @@ for s in (1, -1):
 card("fin_top", "body", [".e........", ".mme......", "emrmme....", "mrmmrmme..", "rmmrmmrmee", "mmmmmmmmmm"],
      "fin", at=(0, 24, -4), offset=(0, 3, -5), plane="yz")
 card("fin_anal", "tail", ["mmmmmm", ".mrmme", "..eee."], "fin", at=(0, 10, -12), offset=(0, -1.5, -3), plane="yz")
+
+# where latched males hang on: the flanks behind the head and under the belly (a male's `bite` locator goes here)
+bone("latch_l", "body", at=(9, 12, -6))
+bone("latch_r", "body", at=(-9, 12, -6))
+bone("latch_belly", "body", at=(0, 6, -8))
 
 # names of the earlier design that are not drawn any more (kept as empty bones for the mod's code)
 keep_names(R, {"body_y": "body", "body_z": "body", "body_m": "body", "rump_z": "rump", "wart_l0": "body",

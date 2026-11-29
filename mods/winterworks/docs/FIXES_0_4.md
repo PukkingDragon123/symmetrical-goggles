@@ -92,8 +92,10 @@ contract for the Java side.
   radius becomes fully moist and crops there get a growth tick. About once a minute.
 
 ## The Harvester (a new dinosaur, Amber Age)
-* `harvester`: a big, gentle prehistoric herbivore with a huge, wide **hammerhead-shark-like head** lined with rows of
-  teeth for cropping plants, and a broad nose. It is extinct: it does **not** spawn naturally.
+* `harvester`: a big, gentle prehistoric herbivore. Redesigned in round 2 (docs/ROUND_2.md section 6): a **two-legged
+  dinosaur like a therizinosaur**, blue and purple plumage, a deep body carried tipped up on two strong legs, a long
+  neck, a small head whose face is a harvester (a broad scoop of a beak with comb ridges and horn tines), and long arms
+  ending in huge sickle claws fanned like a harvester's reel. It is extinct: it does **not** spawn naturally.
 * **Reviving it**: find a **Harvester Egg** (`harvester_egg`, a block like the sniffer egg). They are super rare:
   brushed out of suspicious sand and gravel (about 1 in 150 brushes) and sealed inside the amber blocks of Dig Sites
   (about 1 in 40 of those, as a new `egg` inclusion that drops the egg when the amber breaks). A placed egg only
@@ -104,12 +106,25 @@ contract for the Java side.
 * **Harvests crops**: a tamed Harvester left near farmland (not sitting, not ridden) crops mature wheat, carrots,
   potatoes, beetroots, nether wart, melons, pumpkins, sweet berries, torchflowers and pitcher plants within 16 blocks of
   where it was left, replants them, and puts the harvest into its chest (or drops it when it has none or it's full).
-* **Herds animals**: while ridden, its massive head shoves animals in front of it along the way it walks, so you can
-  drive herds into pens.
-* Drops nothing special (leather 1-3). Bones: `body`, `neck`, `head` (the wide hammer head), `jaw`, `teeth_upper`,
-  `teeth_lower`, `tail_0..2`, `leg_fl`, `leg_fr`, `leg_bl`, `leg_br`, `chest_l`, `chest_r` (shown with a chest),
-  `saddle` (shown when saddled). Clips: `idle`, `walk`, `run`, `graze` (1.5 s), `chomp` (0.8 s, harvesting), `shove`
-  (0.8 s, herding), `sit`.
+  It rakes the crop in with its claws, an armful at a time (`rake`): everything ripe within its claws' sweep, about
+  2.6 blocks wide, 1.1 to 2.1 blocks in front of it.
+* **Herds animals**: while ridden, its lowered claws plough the animals in front of it along the way it walks, so you
+  can drive herds into pens.
+* **Threat display**: hurt by anything but its owner, or with a monster within 6 blocks (checked once a second), an
+  adult that isn't ridden or sitting rears up with its arms flung wide, crest raised, and roars (2 s, standing its
+  ground); at the peak the monsters within ~4.5 blocks are thrown back and cowed (Slowness II and Weakness, 4 s). Not
+  again for 10 s. Babies flee instead.
+* **Preening**: left idle it combs its flight feathers now and then.
+* Drops nothing special (leather 1-3). Model (round 2): density 2, texture 512 x 512 (256 units), cards for the
+  feathers, ruffs and the comb (draw `entityCutoutNoCull`). About 3.7 blocks to the top of the head, 4.4 to the crest
+  tip; hitbox 1.8 x 2.8, eye height 2.6, the rider's seat at y 2.6, 0.31 back (the `rider` locator). Bones: `body`
+  (root, the pelvis), `torso` (tipped up 16 degrees; rearing turns it), `neck_0..2`, `head`, `bill`, `jaw`, `crest`,
+  `eye_l/r` (flat eye cards, squashed to blink), `arm_l/r`, `forearm_l/r`, `hand_l/r`, `claw_{l,r}{0,1,2}_{0..3}` (the
+  blades), `thigh_l/r`, `shin_l/r`, `tarsus_l/r`, `foot_l/r`, `tail_0..2`, `chest_l`, `chest_r` (shown with a chest),
+  `saddle` (shown when saddled), `rider`. Clips: `idle` (4 s), `walk` (1.4 s, feet planted by IK: an 18 px stride),
+  `run` (0.8 s, 30 px), `graze` (1.5 s, also when fed), `rake` (1.0 s, harvesting), `shove` (0.8 s, herding),
+  `threat` (2.0 s), `preen` (3.0 s), `sit` (resting on its belly, looped). Sounds: `entity.harvester.threat|rake|preen`
+  join the old ones.
 
 ## Blood in hexing (Hexes & Havoc)
 * The **Elixir of Greed** needs blood: the Elixir Jar brews it from a gold block only after a Potion of Blood has been
@@ -241,11 +256,7 @@ contract for the Java side.
   `charge` (loop) holds the head low with the horn levelled; `ram` (0.8 s) thrusts and returns to rest. Don't play
   `ram` on top of `charge` (skip it while charging).
 * **Frost Mauler / skull**: new eye glow parts already in the export; no Java changes needed.
-* **Harvester**: `HarvesterModel` (remade in the vanilla mob style at density 1: texture 256x256, draw
-  `entityCutoutNoCull`; cards for the short fringes and the teeth; the eyes are flat 2 x 2 cards that the clips squash
-  to blink). Hitbox 2.0 x 1.9 fits; the head is ~3 blocks wide, nose to tail ~4.6. Toggle `saddle`, `chest_l`, `chest_r`. Rider seat
-  top at y 35 px (~2.2 blocks). Clips: `idle` 4.0 loop, `walk` 1.6 loop, `run` 0.8 loop, `graze` 1.5, `chomp` 0.8,
-  `shove` 0.8 (sweeps toward its left), `sit` 3.0 loop.
+* **Harvester**: `HarvesterModel`, redesigned in round 2 (see "The Harvester" above for the model, bones and clips).
 * **Harvester Egg**: block models `harvester_egg_{not_cracked,slightly_cracked,very_cracked}` (sniffer-egg box) and
   `item/harvester_egg`; the blockstate (hatch 0-2) and item model are still to write. Amber egg inclusion:
   `AmberEggModel` + `entity/amber_egg.png` (register an `AMBER_EGG` layer in AmberClient and an `EGG` case in
