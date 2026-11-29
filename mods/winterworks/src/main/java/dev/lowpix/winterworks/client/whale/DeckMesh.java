@@ -81,7 +81,7 @@ final class DeckMesh {
             pos.set(x, y, z);
             BakedModel model = br.getBlockModel(s);
             RenderType type = ItemBlockRenderTypes.getRenderType(s, true);
-            float fx = (float) (WhaleDeck.X0 + x), fy = (float) (WhaleDeck.Y0 + y), fz = (float) (WhaleDeck.Z0 + z);
+            float fx = (float) (deck.x0 + x), fy = (float) (deck.y0 + y), fz = (float) (deck.z0 + z);
             for (Direction d : Direction.values()) {
                 if (!Block.shouldRenderFace(s, view, pos, d, pos.relative(d))) {
                     continue;
@@ -135,7 +135,7 @@ final class DeckMesh {
                 continue;
             }
             pose.pushPose();
-            corner(pose, c[0]);
+            corner(pose, deck, c[0]);
             float rot = s.hasProperty(ChestBlock.FACING) ? 180f - s.getValue(ChestBlock.FACING).toYRot() : 0f;
             pose.translate(0.5, 0, 0.5);
             pose.mulPose(Axis.YP.rotationDegrees(rot));
@@ -147,7 +147,7 @@ final class DeckMesh {
         for (int[] c : cannons) {
             if (deck.data(c[0]) instanceof WhaleDeck.Cannon cn) {
                 pose.pushPose();
-                corner(pose, c[0]);
+                corner(pose, deck, c[0]);
                 CannonRenderer.draw(pose, buffers, light, cn.yaw, cn.pitch, (now - cn.fired + partial) / 20f);
                 pose.popPose();
             }
@@ -157,7 +157,7 @@ final class DeckMesh {
             BlockState s = deck.get(m.x(), m.y(), m.z());
             if (s != null && s.getRenderShape() == RenderShape.MODEL) {
                 pose.pushPose();
-                pose.translate(WhaleDeck.X0 + m.x(), WhaleDeck.Y0 + m.y(), WhaleDeck.Z0 + m.z());
+                pose.translate(deck.x0 + m.x(), deck.y0 + m.y(), deck.z0 + m.z());
                 VertexConsumer crack = new SheetedDecalTextureGenerator(buffers.getBuffer(ModelBakery.DESTROY_TYPES.get(m.stage())), pose.last(), 1f);
                 BakedModel model = br.getBlockModel(s);
                 RandomSource rand = RandomSource.create();
@@ -172,8 +172,8 @@ final class DeckMesh {
         }
     }
 
-    private static void corner(PoseStack pose, int i) {
-        pose.translate(WhaleDeck.X0 + WhaleDeck.ix(i), WhaleDeck.Y0 + WhaleDeck.iy(i), WhaleDeck.Z0 + WhaleDeck.iz(i));
+    private static void corner(PoseStack pose, WhaleDeck deck, int i) {
+        pose.translate(deck.x0 + WhaleDeck.ix(i), deck.y0 + WhaleDeck.iy(i), deck.z0 + WhaleDeck.iz(i));
     }
 
     static void forget(Whale w) {

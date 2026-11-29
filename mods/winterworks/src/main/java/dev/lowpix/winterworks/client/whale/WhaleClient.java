@@ -28,8 +28,11 @@ import net.minecraft.sounds.SoundSource;
  * belly's ambient loop, and the dev-only screenshot harness (WhaleShots).
  */
 public final class WhaleClient {
+    private static final java.util.Map<String, ModelLayerLocation> LAYERS = new java.util.HashMap<>();
     public static final ModelLayerLocation WHALE = layer("whale");
     public static final ModelLayerLocation WHALE_CALF = layer("whale_calf");
+    public static final ModelLayerLocation SPERM_WHALE = layer("sperm_whale");
+    public static final ModelLayerLocation SPERM_WHALE_CALF = layer("sperm_whale_calf");
     public static final ModelLayerLocation CANNON = layer("cannon");
     public static final ModelLayerLocation CANNONBALL = layer("cannonball");
     public static final ModelLayerLocation WHALE_LURE = layer("whale_lure");
@@ -87,9 +90,23 @@ public final class WhaleClient {
         }
     }
 
+    /** Is there a lowpix export of this model? */
+    static boolean hasExport(String name) {
+        return WhaleClient.class.getResource("/assets/" + Winterworks.MOD_ID + "/lowpix/" + name + ".geo.json") != null;
+    }
+
     /** A model layer straight from its lowpix export (assets/winterworks/lowpix/<name>.geo.json), so re-exports just work. */
-    private static ModelLayerLocation layer(String name) {
+    static ModelLayerLocation layer(String name) {
+        ModelLayerLocation have = LAYERS.get(name);
+        if (have != null) {
+            return have;
+        }
         ModelLayerLocation loc = new ModelLayerLocation(Winterworks.id(name), "main");
+        LAYERS.put(name, loc);
+        if (!hasExport(name)) {
+            EntityModelLayerRegistry.registerModelLayer(loc, () -> LayerDefinition.create(new MeshDefinition(), 16, 16));
+            return loc;   // not exported (yet): never drawn (WhaleShape borrows another export)
+        }
         EntityModelLayerRegistry.registerModelLayer(loc, () -> {
             try {
                 return LowpixGeometry.layer(Winterworks.MOD_ID, name);

@@ -64,6 +64,7 @@ public final class WhaleSpawns {
             return null;
         }
         calf.setCalf(true);
+        calf.setSpecies(mother.species());
         calf.setVariant(mother.getVariant());
         calf.setMother(mother.getUUID());
         var at = mother.frame().toWorld(7.5, 1.5, -1.0);

@@ -72,8 +72,6 @@ import org.jetbrains.annotations.Nullable;
  */
 public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     // ---------------------------------------------------------------------------------------------- the art's points
-    /** The calf's hitbox scale against the adult's 9 x 6 (it is drawn at its own size): its height against the adult's. */
-    public static final float CALF_SCALE = (float) Mth.clamp(WhaleShape.CALF.maxY / Math.max(1, WhaleShape.ADULT.maxY), 0.25, 0.7);
     /** How far in front of the mouth the lunge's current reaches, and the throat where things are swallowed. */
     public static final double SUCTION_RANGE = 12, SWALLOW_RADIUS = 3.2;
 
@@ -83,6 +81,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     // ---------------------------------------------------------------------------------------------- synced state
     private static final EntityDataAccessor<Byte> VARIANT = SynchedEntityData.defineId(Whale.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(Whale.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Byte> SPECIES = SynchedEntityData.defineId(Whale.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<CompoundTag> DECK_SYNC = SynchedEntityData.defineId(Whale.class, EntityDataSerializers.COMPOUND_TAG);
     private static final int F_CALF = 1, F_MOUTH = 2, F_SING = 4, F_TAMED = 8, F_ANGRY = 16;
     /** Entity events (client animations). */
@@ -105,7 +104,9 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     private boolean wasMouthOpen;
 
     // ---------------------------------------------------------------------------------------------- server state
-    public final WhaleDeck deck = new WhaleDeck();
+    public final WhaleDeck deck = new WhaleDeck(WhaleSpecies.BLUE.shape(false).deck);
+    /** The shape the parts were made for. */
+    private WhaleShape partsShape;
     private WhalePart[] parts;
     private boolean deckDirty, registered, inTick;
     private int syncedVersion = -1;
@@ -135,7 +136,8 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     public Whale(EntityType<? extends WaterAnimal> type, Level level) {
         super(type, level);
         noCulling = true;
-        parts = makeParts(WhaleShape.ADULT);
+        parts = makeParts(WhaleSpecies.BLUE.shape(false));
+        partsShape = WhaleSpecies.BLUE.shape(false);
     }
 
     private WhalePart[] makeParts(WhaleShape shape) {
@@ -157,6 +159,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         super.defineSynchedData(b);
         b.define(VARIANT, (byte) 0);
         b.define(FLAGS, (byte) 0);
+        b.define(SPECIES, (byte) 0);
         b.define(DECK_SYNC, new CompoundTag());
     }
 
@@ -193,13 +196,36 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         matchParts();
     }
 
-    /** Matches the part boxes to the adult's or the calf's body. */
+    /** Matches the part boxes and the deck to the species' and age's body. */
     private void matchParts() {
         WhaleShape want = shape();
-        if (parts == null || !parts[0].name.startsWith(want.model + "_")) {
+        if (parts == null || partsShape != want) {
             parts = makeParts(want);
+            partsShape = want;
             reach = null;
         }
+        deck.setOrigin(species().shape(false).deck);
+    }
+
+    public WhaleSpecies species() {
+        return WhaleSpecies.byIndex(entityData.get(SPECIES));
+    }
+
+    public void setSpecies(WhaleSpecies s) {
+        entityData.set(SPECIES, (byte) s.ordinal());
+        refreshDimensions();
+        matchParts();
+    }
+
+    /** A calf's hitbox against the adult's 9 x 6 (it is drawn at its own size): its height against its mother's. */
+    public float calfScale() {
+        WhaleSpecies s = species();
+        return (float) Mth.clamp(s.shape(true).maxY / Math.max(1, s.shape(false).maxY), 0.25, 0.7);
+    }
+
+    /** How long it holds its breath (a sperm whale dives deep and long). */
+    public int maxBreath() {
+        return species() == WhaleSpecies.SPERM ? MAX_BREATH * 2 : MAX_BREATH;
     }
 
     @Override
@@ -209,7 +235,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
 
     @Override
     public float getAgeScale() {
-        return isCalf() ? CALF_SCALE : 1f;
+        return isCalf() ? calfScale() : 1f;
     }
 
     public boolean isMouthOpen() {
@@ -276,7 +302,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     }
 
     public void setBreath(int b) {
-        breath = Mth.clamp(b, 0, MAX_BREATH);
+        breath = Mth.clamp(b, 0, maxBreath());
     }
 
     public Mode mode() {
@@ -299,7 +325,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
 
     /** The body shape and the art's points for this whale (the calf's model is its own). */
     public WhaleShape shape() {
-        return isCalf() ? WhaleShape.CALF : WhaleShape.ADULT;
+        return species().shape(isCalf());
     }
 
     Vec3 pivot() {
@@ -358,7 +384,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
             r = r.minmax(p.getBoundingBox());
         }
         if (!isCalf()) {
-            r = r.minmax(f.toWorld(WhaleDeck.localBounds()));
+            r = r.minmax(f.toWorld(deck.localBounds()));
         }
         reach = r;
     }
@@ -377,8 +403,8 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         if (!isCalf()) {
             WhaleFrame f = frame();
             Vec3 l = f.toLocal(eye);
-            Vec3 c = new Vec3(Mth.clamp(l.x, WhaleDeck.X0, WhaleDeck.X0 + WhaleDeck.W), Mth.clamp(l.y, WhaleDeck.Y0 - 1, WhaleDeck.Y0 + WhaleDeck.H),
-                    Mth.clamp(l.z, WhaleDeck.Z0, WhaleDeck.Z0 + WhaleDeck.L));
+            Vec3 c = new Vec3(Mth.clamp(l.x, deck.x0, deck.x0 + WhaleDeck.W), Mth.clamp(l.y, deck.y0 - 1, deck.y0 + WhaleDeck.H),
+                    Mth.clamp(l.z, deck.z0, deck.z0 + WhaleDeck.L));
             Vec3 w = f.toWorld(c);
             if (w.distanceToSqr(eye) < d) {
                 best = new AABB(w, w).inflate(0.5);
@@ -416,8 +442,15 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         RandomSource r = level.getRandom();
         if (data instanceof Pod pod) {
             setVariant(pod.variant);
+            setSpecies(pod.species);
         } else {
-            setVariant(rollVariant(r));
+            BlockPos at = blockPosition();
+            int floor = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, at.getX(), at.getZ());
+            int surface = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, at.getX(), at.getZ());
+            boolean trench = level.getBiome(at).is(dev.lowpix.winterworks.ocean.OceanWorldgen.ABYSSAL_TRENCH);
+            setSpecies(WhaleSpecies.forDepth(surface - floor, trench, r));
+            setVariant(species().variants ? rollVariant(r) : SLATE);
+            data = new Pod(getVariant(), species());
         }
         wanderYaw = getYRot();
         age = r.nextInt(GROW_TICKS / 2);
@@ -448,7 +481,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         return n < 40 ? SLATE : n < 70 ? BLUE : n < 97 ? DUSK : WHITE;
     }
 
-    record Pod(int variant) implements SpawnGroupData {}
+    record Pod(int variant, WhaleSpecies species) implements SpawnGroupData {}
 
     @Override
     public boolean removeWhenFarAway(double d) {
@@ -654,7 +687,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     /** Feet height that puts the back (the deck plate) just above the water. */
     public double surfaceY() {
         double top = Double.isNaN(surfaceTop) ? getY() + 6 : surfaceTop;
-        return top + 0.05 - (isCalf() ? WhaleShape.CALF.maxY - 0.1 : WhaleDeck.Y0);
+        return top + 0.05 - (isCalf() ? shape().maxY - 0.1 : deck.y0);
     }
 
     double cruiseY() {
@@ -662,7 +695,8 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         if (Double.isNaN(floorY)) {
             return s - 8;
         }
-        return Mth.clamp(s - (isCalf() ? 6 : 10), floorY + 2.5, s);
+        double depth = isCalf() ? 6 : species() == WhaleSpecies.SPERM ? 24 : 10;   // sperm whales cruise deep
+        return Mth.clamp(s - depth, floorY + 2.5, s);
     }
 
     public boolean atSurface() {
@@ -687,7 +721,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
             want = Mode.ANGRY;
         } else if (song != null) {
             want = Mode.SONG;
-        } else if (decked() || breath < 400 || (mode == Mode.SURFACE && (breath < MAX_BREATH || surfaceTicks < SURFACE_STAY))) {
+        } else if (decked() || breath < 400 || (mode == Mode.SURFACE && (breath < maxBreath() || surfaceTicks < SURFACE_STAY))) {
             want = isCalf() ? Mode.FOLLOW : Mode.SURFACE;
             if (decked() && isTamed()) {
                 want = now < commandUntil ? Mode.COMMAND : Mode.HOLD;
@@ -955,7 +989,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         boolean up = atSurface();
         if (up) {
             surfaceTicks++;
-            breath = Math.min(MAX_BREATH, breath + 30);
+            breath = Math.min(maxBreath(), breath + 30);
             if (--spoutTimer <= 0) {
                 spoutTimer = decked() || isTamed() ? 900 + random.nextInt(900) : 110 + random.nextInt(60);
                 spout(sl);
@@ -1663,7 +1697,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         if (level().isClientSide && DECK_SYNC.equals(key)) {
             deck.readSync(entityData.get(DECK_SYNC));
         }
-        if (FLAGS.equals(key) && parts != null) {
+        if ((FLAGS.equals(key) || SPECIES.equals(key)) && parts != null) {
             refreshDimensions();
             matchParts();
         }
@@ -1707,6 +1741,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
     @Override
     public void addAdditionalSaveData(CompoundTag t) {
         super.addAdditionalSaveData(t);
+        t.putString("Species", species().id);
         t.putByte("Variant", (byte) getVariant());
         t.putBoolean("Calf", isCalf());
         t.putBoolean("Tamed", isTamed());
@@ -1745,6 +1780,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         super.readAdditionalSaveData(t);
         setVariant(t.getByte("Variant"));
         flag(F_CALF, t.getBoolean("Calf"));
+        entityData.set(SPECIES, (byte) WhaleSpecies.byId(t.getString("Species")).ordinal());
         matchParts();
         flag(F_TAMED, t.getBoolean("Tamed"));
         age = t.getInt("Age");
@@ -1754,7 +1790,7 @@ public class Whale extends WaterAnimal implements CalmSeas.Calmable {
         irritation = t.getFloat("Irritation");
         hunger = t.contains("Hunger") ? t.getFloat("Hunger") : 20f;
         dirt = t.getFloat("Dirt");
-        breath = t.contains("Breath") ? t.getInt("Breath") : MAX_BREATH;
+        breath = t.contains("Breath") ? t.getInt("Breath") : maxBreath();
         if (t.contains("BarnacleTimer")) {
             barnacleTimer = t.getInt("BarnacleTimer");
             ambergrisTimer = t.getInt("AmbergrisTimer");

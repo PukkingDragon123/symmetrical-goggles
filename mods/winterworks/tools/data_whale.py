@@ -16,6 +16,7 @@ def models(ctx):
         ctx.write(os.path.join(A, "blockstates", b + ".json"), {"variants": {"": [
             {"model": f"{M}:block/{b}"}, {"model": f"{M}:block/{b}", "y": 90}, {"model": f"{M}:block/{b}", "y": 180},
             {"model": f"{M}:block/{b}", "y": 270}]}})
+    ctx.write(os.path.join(A, "models", "item", "whale_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
 
 
 def dimension(ctx):

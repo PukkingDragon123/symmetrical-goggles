@@ -78,7 +78,7 @@ public final class WhaleDeckActions {
     }
 
     static boolean reachable(Player p, Whale w, int x, int y, int z) {
-        Vec3 c = WhaleDeck.cellCentre(w.frame(), x, y, z);
+        Vec3 c = w.deck.cellCentre(w.frame(), x, y, z);
         double r = p.blockInteractionRange() + 2;
         return p.getEyePosition().distanceToSqr(c) < r * r && w.isAlive() && !w.isCalf();
     }
@@ -134,7 +134,7 @@ public final class WhaleDeckActions {
             w.deck.set(tx, ty, tz, WhaleDeck.normalise(want));
             connectAround(w, tx, ty, tz);
             w.markDeckDirty();
-            Vec3 c = WhaleDeck.cellCentre(w.frame(), tx, ty, tz);
+            Vec3 c = w.deck.cellCentre(w.frame(), tx, ty, tz);
             var sound = want.getSoundType();
             sl.playSound(null, c.x, c.y, c.z, sound.getPlaceSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8f);
             p.swing(hand, true);
@@ -158,8 +158,8 @@ public final class WhaleDeckActions {
         if (s.getCollisionShape(w.deck.view(), new BlockPos(x, y, z)).isEmpty()) {
             return false;
         }
-        AABB cell = w.frame().toWorld(new AABB(WhaleDeck.X0 + x, WhaleDeck.Y0 + y, WhaleDeck.Z0 + z,
-                WhaleDeck.X0 + x + 1, WhaleDeck.Y0 + y + 1, WhaleDeck.Z0 + z + 1)).deflate(0.02);
+        AABB cell = w.frame().toWorld(new AABB(w.deck.x0 + x, w.deck.y0 + y, w.deck.z0 + z,
+                w.deck.x0 + x + 1, w.deck.y0 + y + 1, w.deck.z0 + z + 1)).deflate(0.02);
         return !w.level().getEntities(w, cell, e -> e.isAlive() && !e.isSpectator() && !(e instanceof ItemEntity) && !(e instanceof WhalePart)
                 && !(e instanceof Whale)).isEmpty();
     }
@@ -253,7 +253,7 @@ public final class WhaleDeckActions {
     private static boolean interact(ServerPlayer p, Whale w, int x, int y, int z, BlockState s, InteractionHand hand, ItemStack held, boolean sneak) {
         int i = WhaleDeck.idx(x, y, z);
         ServerLevel sl = p.serverLevel();
-        Vec3 c = WhaleDeck.cellCentre(w.frame(), x, y, z);
+        Vec3 c = w.deck.cellCentre(w.frame(), x, y, z);
         Object data = w.deck.data(i);
         if (data instanceof WhaleDeck.Storage st) {
             boolean barrel = s.getBlock() instanceof BarrelBlock;
@@ -307,7 +307,7 @@ public final class WhaleDeckActions {
     public static boolean fireDeckCannon(ServerLevel sl, Whale w, int i, @Nullable Entity shooter) {
         if (!(w.deck.data(i) instanceof WhaleDeck.Cannon cn) || cn.ammo <= 0) {
             if (w.deck.data(i) instanceof WhaleDeck.Cannon) {
-                Vec3 c = WhaleDeck.cellCentre(w.frame(), WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i));
+                Vec3 c = w.deck.cellCentre(w.frame(), WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i));
                 sl.playSound(null, c.x, c.y, c.z, SoundEvents.DISPENSER_FAIL, SoundSource.BLOCKS, 1f, 1.2f);
             }
             return false;
@@ -315,7 +315,7 @@ public final class WhaleDeckActions {
         cn.ammo--;
         cn.fired = sl.getGameTime();
         WhaleFrame f = w.frame();
-        Vec3 base = f.toWorld(WhaleDeck.X0 + WhaleDeck.ix(i) + 0.5, WhaleDeck.Y0 + WhaleDeck.iy(i), WhaleDeck.Z0 + WhaleDeck.iz(i) + 0.5);
+        Vec3 base = f.toWorld(w.deck.x0 + WhaleDeck.ix(i) + 0.5, w.deck.y0 + WhaleDeck.iy(i), w.deck.z0 + WhaleDeck.iz(i) + 0.5);
         Cannonball.fire(sl, base, w.getYRot() + cn.yaw, cn.pitch, shooter, w, w.getDeltaMovement());
         w.deck.version++;
         w.markDeckDirty();
@@ -336,7 +336,7 @@ public final class WhaleDeckActions {
         ServerLevel sl = p.serverLevel();
         ItemStack tool = p.getMainHandItem();
         int i = WhaleDeck.idx(x, y, z);
-        Vec3 c = WhaleDeck.cellCentre(w.frame(), x, y, z);
+        Vec3 c = w.deck.cellCentre(w.frame(), x, y, z);
         boolean drops = !p.getAbilities().instabuild && (!s.requiresCorrectToolForDrops() || tool.isCorrectToolForDrops(s));
         dropCell(sl, w, i, drops ? p : null, drops ? tool : ItemStack.EMPTY);
         if (!p.getAbilities().instabuild) {
@@ -361,7 +361,7 @@ public final class WhaleDeckActions {
         }
         Object data = w.deck.data(i);
         int x = WhaleDeck.ix(i), y = WhaleDeck.iy(i), z = WhaleDeck.iz(i);
-        Vec3 c = WhaleDeck.cellCentre(w.frame(), x, y, z);
+        Vec3 c = w.deck.cellCentre(w.frame(), x, y, z);
         w.deck.set(x, y, z, null);
         connectAround(w, x, y, z);
         w.markDeckDirty();
@@ -465,7 +465,7 @@ public final class WhaleDeckActions {
         @Override
         public boolean stillValid(Player p) {
             return w.isAlive() && !w.isRemoved() && w.deck.data(i) == st
-                    && p.distanceToSqr(WhaleDeck.cellCentre(w.frame(), WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i))) < 64;
+                    && p.distanceToSqr(w.deck.cellCentre(w.frame(), WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i))) < 64;
         }
 
         @Override

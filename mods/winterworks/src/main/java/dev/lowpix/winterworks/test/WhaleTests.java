@@ -17,6 +17,7 @@ import dev.lowpix.winterworks.whale.WhaleFrame;
 import dev.lowpix.winterworks.whale.WhaleLureBlockEntity;
 import dev.lowpix.winterworks.whale.WhalePart;
 import dev.lowpix.winterworks.whale.WhaleShape;
+import dev.lowpix.winterworks.whale.WhaleSpecies;
 import dev.lowpix.winterworks.whale.WhaleSpawns;
 import java.util.ArrayList;
 import java.util.List;
@@ -111,9 +112,38 @@ public class WhaleTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE)
     public void registered(GameTestHelper h) {
         h.assertTrue(OceanEntities.WHALE != null && OceanEntities.CANNONBALL != null, "registered");
-        h.assertTrue(WhaleShape.ADULT.length() > 30 && WhaleShape.ADULT.slices.length >= 5, "whale body read from its export: " + WhaleShape.ADULT.length());
-        h.assertTrue(WhaleShape.CALF.length() > 6 && WhaleShape.CALF.length() < WhaleShape.ADULT.length() * 0.6, "calf body read: " + WhaleShape.CALF.length());
+        h.assertTrue(WhaleSpecies.BLUE.shape(false).length() > 30 && WhaleSpecies.BLUE.shape(false).slices.length >= 5, "whale body read from its export: " + WhaleSpecies.BLUE.shape(false).length());
+        h.assertTrue(WhaleSpecies.BLUE.shape(true).length() > 6 && WhaleSpecies.BLUE.shape(true).length() < WhaleSpecies.BLUE.shape(false).length() * 0.6, "calf body read: " + WhaleSpecies.BLUE.shape(true).length());
         h.succeed();
+    }
+
+    @GameTest(template = SEA, batch = "whale")
+    public void twoSpecies(GameTestHelper h) {
+        for (WhaleSpecies s : WhaleSpecies.values()) {
+            WhaleShape adult = s.shape(false), calf = s.shape(true);
+            h.assertTrue(adult.length() > 20 && calf.length() < adult.length() * 0.7, s.id + ": adult and calf bodies read");
+            h.assertTrue(adult.deck.y > adult.maxY * 0.6, s.id + ": the deck sits on the back: " + adult.deck);
+        }
+        List<Entity> gone = new ArrayList<>();
+        for (WhaleSpecies s : WhaleSpecies.values()) {
+            Whale w = whale(h, new Vec3(24, 6, 24), false);
+            gone.add(w);
+            w.setSpecies(s);
+            h.assertTrue(Math.abs(w.deck.y0 - s.shape(false).deck.y) < 1e-6, "the deck follows the species' deck locator");
+            CompoundTag t = w.saveWithoutId(new CompoundTag());
+            Whale back = OceanEntities.WHALE.create(h.getLevel());
+            back.load(t);
+            h.assertTrue(back.species() == s, "species saved: " + s.id);
+            h.assertTrue(back.shape() == s.shape(false) && back.deck.y0 == w.deck.y0, "its body and deck come back with it");
+        }
+        RandomSource r = RandomSource.create(11);
+        int deep = 0, shallow = 0;
+        for (int i = 0; i < 1000; i++) {
+            deep += WhaleSpecies.forDepth(70, false, r) == WhaleSpecies.SPERM ? 1 : 0;
+            shallow += WhaleSpecies.forDepth(30, false, r) == WhaleSpecies.SPERM ? 1 : 0;
+        }
+        h.assertTrue(deep > 600 && shallow < 250, "sperm whales in the deeper water (" + deep + " deep, " + shallow + " shallower of 1000)");
+        done(h, gone.toArray(new Entity[0]));
     }
 
     @GameTest(template = SEA, batch = "whale")
@@ -195,8 +225,8 @@ public class WhaleTests implements FabricGameTest {
             AABB reach = w.reach();
             h.assertTrue(reach.getZsize() > 30, "the parts cover the whale's length: " + reach.getZsize());
             WhaleFrame f = w.frame();
-            Vec3 tail = f.toWorld(0, WhaleShape.ADULT.maxY * 0.7, WhaleShape.ADULT.minZ + 4);
-            Vec3 head = f.toWorld(0, WhaleShape.ADULT.maxY * 0.5, WhaleShape.ADULT.maxZ - 2);
+            Vec3 tail = f.toWorld(0, WhaleSpecies.BLUE.shape(false).maxY * 0.7, WhaleSpecies.BLUE.shape(false).minZ + 4);
+            Vec3 head = f.toWorld(0, WhaleSpecies.BLUE.shape(false).maxY * 0.5, WhaleSpecies.BLUE.shape(false).maxZ - 2);
             List<Entity> atTail = h.getLevel().getEntities((Entity) null, new AABB(tail, tail).inflate(0.2), e -> e instanceof WhalePart);
             List<Entity> atHead = h.getLevel().getEntities((Entity) null, new AABB(head, head).inflate(0.2), e -> e instanceof WhalePart);
             h.assertTrue(!atTail.isEmpty() && !atHead.isEmpty(), "the tail and the head are solid and hittable");
@@ -215,10 +245,10 @@ public class WhaleTests implements FabricGameTest {
     @GameTest(template = SEA, batch = "whale", timeoutTicks = 200)
     public void deckCarriesWhatStandsOnIt(GameTestHelper h) {
         Whale w = whale(h, new Vec3(24, 4, 24), false);
-        Vec3 onDeck = w.frame().toWorld(1.5, WhaleDeck.Y0 + 1.5, WhaleDeck.Z0 + 10);
+        Vec3 onDeck = w.frame().toWorld(1.5, w.deck.y0 + 1.5, w.deck.z0 + 10);
         ArmorStand s = stand(h, onDeck);
         h.runAfterDelay(30, () -> {
-            double top = w.getY() + WhaleDeck.Y0;
+            double top = w.getY() + w.deck.y0;
             h.assertTrue(Math.abs(s.getY() - top) < 0.08, "it stands on the invisible deck at " + top + ": " + s.getY());
             Vec3 rel = w.frame().toLocal(s.position());
             w.setDeltaMovement(0.12, 0, 0.05);
@@ -239,17 +269,17 @@ public class WhaleTests implements FabricGameTest {
         h.assertTrue(WhaleDeckActions.place(w, 4, 0, 10, Blocks.OAK_PLANKS.defaultBlockState()), "placed");
         h.assertTrue(Math.abs(w.getYRot() % 90f) < 0.01f, "the first deck block squares the whale up: " + w.getYRot());
         h.assertTrue(w.decked(), "decked");
-        Vec3 c = WhaleDeck.cellCentre(w.frame(), 4, 0, 10);
+        Vec3 c = w.deck.cellCentre(w.frame(), 4, 0, 10);
         List<VoxelShape> shapes = new ArrayList<>();
         w.deckCollisions(new AABB(c, c).inflate(0.3), shapes);
         h.assertTrue(shapes.stream().anyMatch(sh -> sh.bounds().contains(c)), "the block collides where it is drawn");
         ArmorStand s = stand(h, c.add(0, 2, 0));
         h.runAfterDelay(30, () -> {
-            h.assertTrue(Math.abs(s.getY() - (w.getY() + WhaleDeck.Y0 + 1)) < 0.08, "it stands on the deck block: " + s.getY());
+            h.assertTrue(Math.abs(s.getY() - (w.getY() + w.deck.y0 + 1)) < 0.08, "it stands on the deck block: " + s.getY());
             w.setDeltaMovement(0, 0, 0.1);
             h.runAfterDelay(30, () -> {
                 w.setDeltaMovement(Vec3.ZERO);
-                Vec3 c2 = WhaleDeck.cellCentre(w.frame(), 4, 0, 10);
+                Vec3 c2 = w.deck.cellCentre(w.frame(), 4, 0, 10);
                 h.assertTrue(c2.distanceTo(c) > 1.5, "the block moved with the whale: " + c + " -> " + c2 + ", whale at " + w.position() + " moving " + w.getDeltaMovement());
                 h.assertTrue(Math.abs(s.getX() - c2.x) < 0.3 && Math.abs(s.getZ() - c2.z) < 0.3, "and so did whoever stood on it");
                 done(h, w, s);
@@ -261,12 +291,12 @@ public class WhaleTests implements FabricGameTest {
     public void deckTurnsInRightAngles(GameTestHelper h) {
         Whale w = whale(h, new Vec3(24, 4, 24), false);
         WhaleDeckActions.place(w, 0, 0, 0, Blocks.STONE.defaultBlockState());
-        ArmorStand s = stand(h, WhaleDeck.cellCentre(w.frame(), 0, 1, 0).add(0, -0.5, 0));
+        ArmorStand s = stand(h, w.deck.cellCentre(w.frame(), 0, 1, 0).add(0, -0.5, 0));
         h.runAfterDelay(20, () -> {
             Vec3 local = w.frame().toLocal(s.position());
-            Vec3 before = WhaleDeck.cellCentre(w.frame(), 0, 0, 0);
+            Vec3 before = w.deck.cellCentre(w.frame(), 0, 0, 0);
             w.turnBy(90f);
-            Vec3 after = WhaleDeck.cellCentre(w.frame(), 0, 0, 0);
+            Vec3 after = w.deck.cellCentre(w.frame(), 0, 0, 0);
             h.assertTrue(Math.abs(w.getYRot() % 90f) < 0.01f, "still square: " + w.getYRot());
             double r0 = Math.hypot(before.x - w.getX(), before.z - w.getZ()), r1 = Math.hypot(after.x - w.getX(), after.z - w.getZ());
             h.assertTrue(Math.abs(r0 - r1) < 0.01 && before.distanceTo(after) > 5, "the grid turned with the whale");
@@ -290,7 +320,7 @@ public class WhaleTests implements FabricGameTest {
         h.assertTrue(((WhaleDeck.Storage) back.deck.data(WhaleDeck.idx(2, 0, 2))).getItem(4).is(Items.DIAMOND), "a deck chest's items saved");
         h.assertTrue(((WhaleDeck.Cannon) back.deck.data(WhaleDeck.idx(3, 0, 2))).ammo == 2, "a deck cannon's powder saved");
         h.assertTrue(!w.deck.syncTag().toString().contains("diamond"), "clients get the blocks, never the items");
-        WhaleDeck client = new WhaleDeck();
+        WhaleDeck client = new WhaleDeck(w.species().shape(false).deck);
         client.readSync(w.deck.syncTag());
         h.assertTrue(client.get(2, 0, 2) != null && client.built() == 3, "the sync tag rebuilds the grid");
         done(h, w);
@@ -299,14 +329,14 @@ public class WhaleTests implements FabricGameTest {
     @GameTest(template = SEA, batch = "whale", timeoutTicks = 100)
     public void playersPlaceAndMineDeckBlocks(GameTestHelper h) {
         Whale w = whale(h, new Vec3(24, 4, 24), false);
-        Vec3 stand = w.frame().toWorld(0, WhaleDeck.Y0 + 0.01, WhaleDeck.Z0 + 4);
+        Vec3 stand = w.frame().toWorld(0, w.deck.y0 + 0.01, w.deck.z0 + 4);
         ServerPlayer p = player(h, stand, GameType.SURVIVAL);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_STAIRS, 4));
-        WhaleDeckActions.use(p, w, 4, -1, 8, Direction.UP, new Vec3(0, WhaleDeck.Y0, 0), InteractionHand.MAIN_HAND);
+        WhaleDeckActions.use(p, w, 4, -1, 8, Direction.UP, new Vec3(0, w.deck.y0, 0), InteractionHand.MAIN_HAND);
         BlockState placed = w.deck.get(4, 0, 8);
         h.assertTrue(placed != null && placed.is(Blocks.OAK_STAIRS), "a block placed on the plate");
         h.assertTrue(p.getMainHandItem().getCount() == 3, "and taken from the hand");
-        WhaleDeckActions.use(p, w, 4, 0, 8, Direction.UP, new Vec3(0, WhaleDeck.Y0 + 1, 0), InteractionHand.MAIN_HAND);
+        WhaleDeckActions.use(p, w, 4, 0, 8, Direction.UP, new Vec3(0, w.deck.y0 + 1, 0), InteractionHand.MAIN_HAND);
         h.assertTrue(w.deck.get(4, 1, 8) != null, "and on top of a deck block");
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_AXE));
         WhaleDeckActions.breakCell(p, w, 4, 1, 8);
@@ -417,7 +447,7 @@ public class WhaleTests implements FabricGameTest {
         }
         float irritated = w.irritation();
         h.assertTrue(irritated > 15f, "barnacles irritate it: " + irritated);
-        ServerPlayer p = player(h, w.frame().toWorld(0, WhaleDeck.Y0, 0), GameType.SURVIVAL);
+        ServerPlayer p = player(h, w.frame().toWorld(0, w.deck.y0, 0), GameType.SURVIVAL);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
         int i = w.deck.filled().get(0);
         WhaleDeckActions.breakCell(p, w, WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i));
@@ -432,7 +462,7 @@ public class WhaleTests implements FabricGameTest {
         for (int x = 0; x < 3; x++) {
             WhaleDeckActions.place(w, x, 0, 3, Blocks.OAK_PLANKS.defaultBlockState());
         }
-        ArmorStand s = stand(h, w.frame().toWorld(2, WhaleDeck.Y0 + 0.5, WhaleDeck.Z0 + 15));
+        ArmorStand s = stand(h, w.frame().toWorld(2, w.deck.y0 + 0.5, w.deck.z0 + 15));
         h.runAfterDelay(20, () -> {
             w.setIrritation(90f);
             w.shakeOff(h.getLevel());
@@ -605,9 +635,9 @@ public class WhaleTests implements FabricGameTest {
         Whale w = whale(h, new Vec3(24, 4, 24), false);
         WhaleDeckActions.place(w, 4, 0, 18, OceanBlocks.CANNON.defaultBlockState());
         int i = WhaleDeck.idx(4, 0, 18);
-        ServerPlayer p = player(h, WhaleDeck.cellCentre(w.frame(), 4, 0, 16), GameType.SURVIVAL);
+        ServerPlayer p = player(h, w.deck.cellCentre(w.frame(), 4, 0, 16), GameType.SURVIVAL);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.GUNPOWDER, 2));
-        WhaleDeckActions.use(p, w, 4, 0, 18, Direction.UP, new Vec3(0, WhaleDeck.Y0 + 1, 0), InteractionHand.MAIN_HAND);
+        WhaleDeckActions.use(p, w, 4, 0, 18, Direction.UP, new Vec3(0, w.deck.y0 + 1, 0), InteractionHand.MAIN_HAND);
         h.assertTrue(((WhaleDeck.Cannon) w.deck.data(i)).ammo == 1, "loaded on the deck");
         h.assertTrue(WhaleDeckActions.fireDeckCannon(h.getLevel(), w, i, p), "fired");
         List<Cannonball> balls = h.getLevel().getEntitiesOfClass(Cannonball.class, w.reach().inflate(6), e -> true);

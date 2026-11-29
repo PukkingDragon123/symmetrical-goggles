@@ -1,6 +1,5 @@
 package dev.lowpix.winterworks.whale;
 
-import dev.lowpix.winterworks.ocean.ModelPoints;
 import dev.lowpix.winterworks.registry.OceanBlocks;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
@@ -48,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The whale's deck (docs/OCEAN_UPDATE.md section 8): a block grid 9 wide, 6 high and 21 long over the flat plate on
  * its back ({@code deck_plate}, top at the {@code deck} locator's height), axis-aligned with the whale. Cells are in
- * whale-local block units: cell (x, y, z) spans local x {@link #X0}+x.., y {@link #Y0}+y.., z {@link #Z0}+z..; y -1
+ * whale-local block units: cell (x, y, z) spans local x {@link #x0}+x.., y {@link #y0}+y.., z {@link #z0}+z..; y -1
  * is the plate itself. Blocks here are not in the level: they are drawn from a cached mesh (client.whale.DeckMesh),
  * collide through {@link #collect} (mixin.whale.DeckCollisionMixin), are picked by {@link #raycast} and saved with the
  * whale. Chests and barrels keep their items here ({@link Storage}), cannons their aim and powder ({@link Cannon}).
@@ -58,19 +57,26 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class WhaleDeck {
     public static final int W = 9, H = 6, L = 21, N = W * H * L;
-    /** The deck's corner in whale-local blocks (from the {@code deck} locator: its centre, on the plate's top). */
-    public static final double X0, Y0, Z0;
     /** The plate's thickness under the cells (collision only). */
     public static final double PLATE = 0.5;
-
-    static {
-        Vec3 d = ModelPoints.get("whale", "deck", new Vec3(0, 96, 20)).scale(1 / 16.0);
-        X0 = d.x - W / 2.0;
-        Y0 = d.y;
-        Z0 = d.z - L / 2.0;
-    }
+    /**
+     * The deck's corner in whale-local blocks, from its species' {@code deck} locator (the deck's centre, on its plane:
+     * an invisible flat surface just above the back). Set by the whale ({@link #setOrigin}).
+     */
+    public double x0, y0, z0;
 
     private final BlockState[] cells = new BlockState[N];
+
+    public WhaleDeck(Vec3 centre) {
+        setOrigin(centre);
+    }
+
+    /** Puts the deck's centre (on its plane) at `centre` (whale-local blocks). */
+    public void setOrigin(Vec3 centre) {
+        x0 = centre.x - W / 2.0;
+        y0 = centre.y;
+        z0 = centre.z - L / 2.0;
+    }
     private final Int2ObjectMap<Object> data = new Int2ObjectOpenHashMap<>();
     @SuppressWarnings("unchecked")
     private final List<AABB>[] shapes = new List[N];
@@ -237,8 +243,8 @@ public final class WhaleDeck {
     }
 
     /** Local (whale-local blocks) bounds of the whole grid, plate included. */
-    public static AABB localBounds() {
-        return new AABB(X0, Y0 - PLATE, Z0, X0 + W, Y0 + H, Z0 + L);
+    public AABB localBounds() {
+        return new AABB(x0, y0 - PLATE, z0, x0 + W, y0 + H, z0 + L);
     }
 
     /**
@@ -249,22 +255,23 @@ public final class WhaleDeck {
     public void collect(WhaleFrame f, AABB query, List<VoxelShape> out, boolean plate) {
         AABB lq = f.toLocal(query);
         boolean exact = f.aligned();
-        int x0 = Math.max(0, (int) Math.floor(lq.minX - X0 - (exact ? 0 : 1))), x1 = Math.min(W - 1, (int) Math.floor(lq.maxX - X0 + (exact ? 0 : 1)));
-        int z0 = Math.max(0, (int) Math.floor(lq.minZ - Z0 - (exact ? 0 : 1))), z1 = Math.min(L - 1, (int) Math.floor(lq.maxZ - Z0 + (exact ? 0 : 1)));
-        int y0 = Math.max(0, (int) Math.floor(lq.minY - Y0 - 1)), y1 = Math.min(H - 1, (int) Math.floor(lq.maxY - Y0 + 1));
-        if (x0 > x1 || z0 > z1) {
+        int m = exact ? 0 : 1;
+        int xa = Math.max(0, (int) Math.floor(lq.minX - x0 - m)), xb = Math.min(W - 1, (int) Math.floor(lq.maxX - x0 + m));
+        int za = Math.max(0, (int) Math.floor(lq.minZ - z0 - m)), zb = Math.min(L - 1, (int) Math.floor(lq.maxZ - z0 + m));
+        int ya = Math.max(0, (int) Math.floor(lq.minY - y0 - 1)), yb = Math.min(H - 1, (int) Math.floor(lq.maxY - y0 + 1));
+        if (xa > xb || za > zb) {
             return;
         }
-        if (plate && lq.minY < Y0 + 0.5 && lq.maxY > Y0 - PLATE - 1) {
+        if (plate && lq.minY < y0 + 0.5 && lq.maxY > y0 - PLATE - 1) {
             if (exact) {
-                AABB w = f.toWorld(new AABB(X0, Y0 - PLATE, Z0, X0 + W, Y0, Z0 + L));
+                AABB w = f.toWorld(new AABB(x0, y0 - PLATE, z0, x0 + W, y0, z0 + L));
                 if (w.intersects(query)) {
                     out.add(Shapes.create(w));
                 }
             } else {
-                for (int x = x0; x <= x1; x++) {
-                    for (int z = z0; z <= z1; z++) {
-                        AABB w = f.centred(X0 + x + 0.5, Y0 - PLATE / 2, Z0 + z + 0.5, 0.5, PLATE / 2, 0.5);
+                for (int x = xa; x <= xb; x++) {
+                    for (int z = za; z <= zb; z++) {
+                        AABB w = f.centred(x0 + x + 0.5, y0 - PLATE / 2, z0 + z + 0.5, 0.5, PLATE / 2, 0.5);
                         if (w.intersects(query)) {
                             out.add(Shapes.create(w));
                         }
@@ -275,9 +282,9 @@ public final class WhaleDeck {
         if (isEmpty()) {
             return;
         }
-        for (int y = y0; y <= y1; y++) {
-            for (int z = z0; z <= z1; z++) {
-                for (int x = x0; x <= x1; x++) {
+        for (int y = ya; y <= yb; y++) {
+            for (int z = za; z <= zb; z++) {
+                for (int x = xa; x <= xb; x++) {
                     int i = idx(x, y, z);
                     if (cells[i] == null) {
                         continue;
@@ -285,10 +292,10 @@ public final class WhaleDeck {
                     for (AABB b : cellShapes(i)) {
                         AABB w;
                         if (exact) {
-                            w = f.toWorld(b.move(X0 + x, Y0 + y, Z0 + z));
+                            w = f.toWorld(b.move(x0 + x, y0 + y, z0 + z));
                         } else {
                             double hy = (b.maxY - b.minY) / 2;
-                            w = f.centred(X0 + x + 0.5, Y0 + y + (b.minY + b.maxY) / 2, Z0 + z + 0.5, 0.5, hy, 0.5);
+                            w = f.centred(x0 + x + 0.5, y0 + y + (b.minY + b.maxY) / 2, z0 + z + 0.5, 0.5, hy, 0.5);
                         }
                         if (w.intersects(query)) {
                             out.add(Shapes.create(w));
@@ -312,7 +319,7 @@ public final class WhaleDeck {
     @Nullable
     public Hit raycast(WhaleFrame f, Vec3 from, Vec3 to) {
         // into deck-cell units: (0,0,0) is the corner of cell (0,0,0)
-        Vec3 off = new Vec3(X0, Y0, Z0);
+        Vec3 off = new Vec3(x0, y0, z0);
         Vec3 a = f.toLocal(from).subtract(off), b = f.toLocal(to).subtract(off);
         AABB grid = new AABB(0, -PLATE, 0, W, H, L);
         if (grid.clip(a, b).isEmpty() && !grid.contains(a)) {
@@ -348,8 +355,8 @@ public final class WhaleDeck {
     }
 
     /** World centre of a cell. */
-    public static Vec3 cellCentre(WhaleFrame f, int x, int y, int z) {
-        return f.toWorld(X0 + x + 0.5, Y0 + y + 0.5, Z0 + z + 0.5);
+    public Vec3 cellCentre(WhaleFrame f, int x, int y, int z) {
+        return f.toWorld(x0 + x + 0.5, y0 + y + 0.5, z0 + z + 0.5);
     }
 
     // ------------------------------------------------------------------------------------------ saving and syncing

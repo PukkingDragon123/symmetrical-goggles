@@ -170,7 +170,7 @@ public final class WhaleDeckClient {
         float now = m.progress + step;
         mining = new Mining(m.whale, m.x, m.y, m.z, now, Math.min(9, (int) (now * 10)));
         p.swing(InteractionHand.MAIN_HAND);
-        Vec3 c = WhaleDeck.cellCentre(m.whale.frame(), m.x, m.y, m.z);
+        Vec3 c = m.whale.deck.cellCentre(m.whale.frame(), m.x, m.y, m.z);
         if (p.tickCount % 4 == 0) {
             var sound = s.getSoundType();
             mc.level.playLocalSound(c.x, c.y, c.z, sound.getHitSound(), SoundSource.BLOCKS, (sound.getVolume() + 1) / 8f, sound.getPitch() * 0.5f, false);
@@ -252,7 +252,7 @@ public final class WhaleDeckClient {
             pose.mulPose(Axis.XP.rotationDegrees(f.pitchDeg()));
             pose.translate(0, -f.pivotY(), -f.pivotZ());
         }
-        pose.translate(WhaleDeck.X0 + t.hit.x(), WhaleDeck.Y0 + t.hit.y(), WhaleDeck.Z0 + t.hit.z());
+        pose.translate(t.whale.deck.x0 + t.hit.x(), t.whale.deck.y0 + t.hit.y(), t.whale.deck.z0 + t.hit.z());
         VertexConsumer vc = ctx.consumers().getBuffer(RenderType.lines());
         VoxelShape shape = s.getShape(t.whale.deck.view(), new BlockPos(t.hit.x(), t.hit.y(), t.hit.z()));
         List<AABB> boxes = shape.isEmpty() ? List.of(new AABB(0, 0, 0, 1, 1, 1)) : shape.toAabbs();
