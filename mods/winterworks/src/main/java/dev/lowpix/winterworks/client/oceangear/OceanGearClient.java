@@ -19,7 +19,7 @@ import net.minecraft.world.entity.EntityType;
 
 /**
  * Client side of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6, 11-12): the Elder Guardian boss
- * renderer (replacing vanilla's), its bubbles and their particle, the Turtle Shell chestplate, the Eye of the Ocean,
+ * renderer (replacing vanilla's), its bubbles and their particle, the Turtle Shell diving set, the Eye of the Ocean,
  * and the dev-only screenshot harness (OceanGearShots). Lionfish darts in flight are the 3D weapon model
  * (client.weapons.LionfishDartRenderer).
  */
@@ -40,7 +40,10 @@ public final class OceanGearClient {
                 dev.lowpix.winterworks.client.weapons.LionfishDartRenderer.Projectile::new);
         BlockEntityRenderers.register(OceanBlocks.EYE_OF_THE_OCEAN_BE, EyeOfTheOceanRenderer::new);
         BuiltinItemRendererRegistry.INSTANCE.register(OceanBlocks.EYE_OF_THE_OCEAN.asItem(), new EyeOfTheOceanRenderer.Item());
+        ArmorRenderer.register(new TurtleShellRenderers.Helmet(), OceanItems.TURTLE_SHELL_HELMET);
         ArmorRenderer.register(new TurtleShellRenderers.Chestplate(), OceanItems.TURTLE_SHELL_CHESTPLATE);
+        ArmorRenderer.register(new TurtleShellRenderers.Leggings(), OceanItems.TURTLE_SHELL_LEGGINGS);
+        ArmorRenderer.register(new TurtleShellRenderers.Boots(), OceanItems.TURTLE_SHELL_BOOTS);
         ParticleFactoryRegistry.getInstance().register(WWParticles.ELDER_BUBBLE, ElderBubbleParticle.Provider::new);
         OceanGearShots.init();
     }
