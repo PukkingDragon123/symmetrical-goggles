@@ -2,13 +2,13 @@
   "parent": "minecraft:husbandry/root",
   "display": {
     "icon": {
-      "id": "winterworks:pearl"
+      "id": "winterworks:raw_oyster"
     },
     "title": {
-      "translate": "advancements.winterworks.pearl_diver.title"
+      "translate": "advancements.winterworks.shucked.title"
     },
     "description": {
-      "translate": "advancements.winterworks.pearl_diver.description"
+      "translate": "advancements.winterworks.shucked.description"
     },
     "frame": "task",
     "show_toast": true,
@@ -16,12 +16,12 @@
     "hidden": false
   },
   "criteria": {
-    "pearl": {
+    "oyster": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "winterworks:pearl"
+            "items": "winterworks:raw_oyster"
           }
         ]
       }
@@ -29,7 +29,7 @@
   },
   "requirements": [
     [
-      "pearl"
+      "oyster"
     ]
   ]
 }

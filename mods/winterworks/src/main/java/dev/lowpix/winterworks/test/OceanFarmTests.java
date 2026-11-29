@@ -7,8 +7,6 @@ import dev.lowpix.winterworks.oceanfarm.HermitCrab;
 import dev.lowpix.winterworks.oceanfarm.OceanFarmWorldgen;
 import dev.lowpix.winterworks.oceanfarm.OysterClusterBlock;
 import dev.lowpix.winterworks.oceanfarm.OysterFilter;
-import dev.lowpix.winterworks.oceanfarm.PearlCompassItem;
-import dev.lowpix.winterworks.oceanfarm.PearlSprinklerBlock;
 import dev.lowpix.winterworks.oceanfarm.SeaGlassBlock;
 import dev.lowpix.winterworks.registry.OceanFarmBlocks;
 import dev.lowpix.winterworks.registry.OceanFarmEntities;
@@ -28,6 +26,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -65,10 +64,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * GameTests for the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13): oysters stacking 1-4 like
+ * GameTests for the oysters, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13): oysters stacking 1-4 like
  * sea pickles, glowing, growing, shearing and regrowing; ripe oysters filling a hopper and a dropper under them;
- * filtered water (breeding, fish); the Pearl Compass's target; the Pearl Sprinkler's watering and mist; the nacre set
- * and the other recipes; hermit crabs swapping shells, sheared out of them, wearing blocks, a nautilus and a Heart of
+ * filtered water (breeding, fish); Raw and Cooked Oysters (food, cooking) and the removed pearl things' aliases; the
+ * nacre set and the other recipes; hermit crabs swapping shells, sheared out of them, wearing blocks, a nautilus and a Heart of
  * the Sea (the Heart Crab's conduit power and stings), finding a shell, saving it, being tamed, sleeping and carrying
  * items to a chest; Shell Grit on farmland and underwater; Enriched Farmland's
  * harvest and trampling; Greenhouse Glass growth and frost; sea glass piles and the worldgen; the loot.
@@ -187,29 +186,29 @@ public class OceanFarmTests implements FabricGameTest {
         h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 0 && p.getMainHandItem().getDamageValue() == 1,
                 "unripe oysters won't open");
         OysterClusterBlock.grow(h.getBlockState(at), level, abs, level.random, true);
-        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 1, "and start new pearls");
+        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 1, "and start again");
         // no sand needed: on stone they grow too; out of water nothing grows
         h.setBlock(new BlockPos(2, 0, 2), Blocks.STONE);
         h.setBlock(new BlockPos(2, 1, 2), oyster(0, true));
         BlockPos onStone = h.absolutePos(new BlockPos(2, 1, 2));
         OysterClusterBlock.grow(level.getBlockState(onStone), level, onStone, level.random, true);
-        h.assertTrue(h.getBlockState(new BlockPos(2, 1, 2)).getValue(OysterClusterBlock.PEARL) == 1, "on stone it grows a pearl too");
+        h.assertTrue(h.getBlockState(new BlockPos(2, 1, 2)).getValue(OysterClusterBlock.PEARL) == 1, "on stone it grows too");
         h.assertFalse(oysters(2, 0, false).isRandomlyTicking(), "out of water it doesn't even tick");
-        h.assertTrue(OysterClusterBlock.GROW_CHANCE == 5, "a random tick moves a pearl on 1 time in 5 (about 17 minutes to ripen)");
-        // more oysters, more pearls; breaking them gives every oyster back
+        h.assertTrue(OysterClusterBlock.GROW_CHANCE == 5, "a random tick moves it on 1 time in 5 (about 17 minutes to ripen)");
+        // more oysters, more Raw Oysters; breaking them gives every oyster back
         int got = 0;
         for (int i = 0; i < 20; i++) {
-            got += OysterClusterBlock.pearls(oysters(3, 3, true), level.random);
+            got += OysterClusterBlock.harvest(oysters(3, 3, true), level.random);
         }
-        h.assertTrue(got >= 60 && got <= 120, "three ripe oysters give three pearls (sometimes more): " + got);
+        h.assertTrue(got >= 60 && got <= 120, "three ripe oysters give three Raw Oysters (sometimes more): " + got);
         int back = 0;
         for (ItemStack st : Block.getDrops(oysters(3, 3, true), level, abs, null)) {
-            back += st.is(OceanFarmBlocks.OYSTER_CLUSTER.asItem()) ? st.getCount() * 100 : st.is(OceanFarmItems.PEARL) ? st.getCount() : 0;
+            back += st.is(OceanFarmBlocks.OYSTER_CLUSTER.asItem()) ? st.getCount() * 100 : st.is(OceanFarmItems.RAW_OYSTER) ? st.getCount() : 0;
         }
-        h.assertTrue(back == 303, "broken, three ripe oysters drop all three and a pearl each: " + back);
+        h.assertTrue(back == 303, "broken, three ripe oysters drop all three and a Raw Oyster each: " + back);
         h.startSequence().thenExecuteAfter(3, () -> {
-            int pearls = items(h, OceanFarmItems.PEARL, at, 3);
-            h.assertTrue(pearls >= 4 && pearls <= 8, "four ripe oysters popped a pearl each (sometimes two), got " + pearls);
+            int raw = items(h, OceanFarmItems.RAW_OYSTER, at, 3);
+            h.assertTrue(raw >= 4 && raw <= 8, "four ripe oysters popped a Raw Oyster each (sometimes two), got " + raw);
             cleanup(h, p);
         }).thenSucceed();
     }
@@ -240,17 +239,17 @@ public class OceanFarmTests implements FabricGameTest {
             OysterClusterBlock.grow(level.getBlockState(a), level, a, level.random, true);
         }
         Container hc = (Container) level.getBlockEntity(h.absolutePos(hopper)), dc = (Container) level.getBlockEntity(h.absolutePos(dropper));
-        h.assertTrue(count(hc, OceanFarmItems.PEARL) >= 2, "two ripe oysters on a hopper: two pearls (or more) in it");
-        h.assertTrue(count(dc, OceanFarmItems.PEARL) >= 1, "and one in the dropper");
+        h.assertTrue(count(hc, OceanFarmItems.RAW_OYSTER) >= 2, "two ripe oysters on a hopper: two Raw Oysters (or more) in it");
+        h.assertTrue(count(dc, OceanFarmItems.RAW_OYSTER) >= 1, "and one in the dropper");
         h.assertTrue(h.getBlockState(o1).getValue(OysterClusterBlock.PEARL) == 0 && h.getBlockState(o2).getValue(OysterClusterBlock.PEARL) == 0,
                 "the oysters over collectors start over");
         h.assertTrue(h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == OysterClusterBlock.RIPE, "with stone under them they stay ripe");
-        // a collector put under ripe oysters later gets their pearls on their next random tick
+        // a collector put under ripe oysters later gets their Raw Oysters on their next random tick
         h.setBlock(new BlockPos(4, 1, 2), Blocks.HOPPER);
         BlockPos a3 = h.absolutePos(o3);
         level.getBlockState(a3).randomTick(level, a3, level.random);
         Container late = (Container) level.getBlockEntity(h.absolutePos(new BlockPos(4, 1, 2)));
-        h.assertTrue(count(late, OceanFarmItems.PEARL) >= 3 && h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == 0,
+        h.assertTrue(count(late, OceanFarmItems.RAW_OYSTER) >= 3 && h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == 0,
                 "a ripe oyster block's next random tick fills a hopper put under it");
         h.succeed();
     }
@@ -285,123 +284,99 @@ public class OceanFarmTests implements FabricGameTest {
         }).thenSucceed();
     }
 
-    // ------------------------------------------------------------------------------------------ the compass
+    // ------------------------------------------------------------------------------------------ raw and cooked oysters
 
-    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_compass", timeoutTicks = 100)
-    public void pearlCompassFindsTheChest(GameTestHelper h) {
+    /** Raw Oysters are a small raw snack (now and then Hunger or Nausea); cooked in a furnace, smoker or campfire, better food. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_raw_oyster", timeoutTicks = 40)
+    public void rawOystersAreFoodAndCook(GameTestHelper h) {
         ServerLevel level = h.getLevel();
-        BlockPos base = farAway(h, 0);
-        for (BlockPos corner : List.of(base, base.offset(12, 0, 0), base.offset(0, 0, 12), base.offset(12, 0, 12))) {
-            level.getChunk(corner);   // the wreck's whole box loaded, wherever the chunk borders fall
+        var raw = OceanFarmItems.RAW_OYSTER.components().get(net.minecraft.core.component.DataComponents.FOOD);
+        var cooked = OceanFarmItems.COOKED_OYSTER.components().get(net.minecraft.core.component.DataComponents.FOOD);
+        h.assertTrue(raw != null && raw.nutrition() == 2 && raw.saturation() <= 0.6f, "a raw oyster: 2 hunger, little saturation");
+        h.assertTrue(raw.effects().size() == 2 && raw.effects().stream().allMatch(e -> e.probability() <= 0.2f
+                && e.effect().getDuration() <= 20 * 20), "a small chance of a short Hunger or Nausea");
+        h.assertTrue(cooked != null && cooked.nutrition() > raw.nutrition() + 2 && cooked.saturation() > raw.saturation() * 4
+                && cooked.effects().isEmpty(), "a cooked oyster is better food, and safe");
+        // eaten: hunger filled, and the raw food's risk now and then
+        ServerPlayer p = survivor(h, 4.5, 1, 4.5, ItemStack.EMPTY);
+        p.getFoodData().setFoodLevel(2);
+        p.eat(level, new ItemStack(OceanFarmItems.RAW_OYSTER), raw);
+        h.assertTrue(p.getFoodData().getFoodLevel() == 4, "two hunger points: " + p.getFoodData().getFoodLevel());
+        int hunger = 0, nausea = 0, n = 300;
+        for (int i = 0; i < n; i++) {
+            p.removeAllEffects();
+            p.eat(level, new ItemStack(OceanFarmItems.RAW_OYSTER), raw);
+            hunger += p.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER) ? 1 : 0;
+            nausea += p.hasEffect(net.minecraft.world.effect.MobEffects.CONFUSION) ? 1 : 0;
         }
-        BlockPos chestA = base.offset(2, 1, 2), chestB = base.offset(9, 1, 3);
-        for (BlockPos c : List.of(chestA, chestB)) {
-            level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
-            level.setBlock(c, Blocks.CHEST.defaultBlockState(), Block.UPDATE_ALL);
-            ((ChestBlockEntity) level.getBlockEntity(c)).setLootTable(
-                    ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.parse("winterworks:chests/sunken_treasure")), 7L);
+        h.assertTrue(hunger > n / 20 && hunger < n / 3, "Hunger about 1 time in 7: " + hunger + " of " + n);
+        h.assertTrue(nausea > n / 40 && nausea < n / 4, "Nausea about 1 time in 10: " + nausea + " of " + n);
+        p.removeAllEffects();
+        for (int i = 0; i < 40; i++) {
+            p.eat(level, new ItemStack(OceanFarmItems.COOKED_OYSTER), cooked);
         }
-        @SuppressWarnings("removal")
-        ServerPlayer p = h.makeMockServerPlayerInLevel();
-        p.moveTo(base.getX() + 8.5, base.getY() + 1, base.getZ() + 3.5, 0f, 0f);
-        ItemStack compass = new ItemStack(OceanFarmItems.PEARL_COMPASS);
-        long start = 12345L;
-        compass.set(OceanFarmItems.PEARL_TARGET, new PearlCompassItem.Target(Optional.of(GlobalPos.of(level.dimension(), base)),
-                GlobalPos.of(level.dimension(), p.blockPosition()), base, base.offset(12, 6, 12), start, List.of()));
-        PearlCompassItem.update(compass, level, p, true);
-        h.assertTrue(base.offset(9, 1, 3).equals(PearlCompassItem.aim(compass).pos()), "near the wreck it points at the nearest unopened chest: "
-                + PearlCompassItem.aim(compass));
-        ((ChestBlockEntity) level.getBlockEntity(chestB)).setLootTable(null);
-        PearlCompassItem.update(compass, level, p, true);
-        h.assertTrue(chestA.equals(PearlCompassItem.aim(compass).pos()), "that one opened, the next");
-        ((ChestBlockEntity) level.getBlockEntity(chestA)).setLootTable(null);
-        PearlCompassItem.update(compass, level, p, true);
-        PearlCompassItem.Target t = compass.get(OceanFarmItems.PEARL_TARGET);
-        h.assertTrue(t.found().contains(start), "every chest opened: it remembers the wreck as found");
-        h.assertTrue(t.target().isEmpty() || t.start() != start, "and never points back at it");
-        // this flat test world has no deep sea: the search finds nothing (and the needle spins)
-        h.assertTrue(PearlCompassItem.find(level, base, Set.of(), PearlCompassItem.RADIUS).isEmpty(), "no wrecks in a flat world");
-        h.assertTrue(PearlCompassItem.TREASURES.size() == 2, "it seeks sunken treasure and deep shipwrecks");
+        h.assertTrue(p.getActiveEffects().isEmpty(), "cooked ones never make you ill");
+        // furnace, smoker and campfire
+        for (var type : List.of(RecipeType.SMELTING, RecipeType.SMOKING, RecipeType.CAMPFIRE_COOKING)) {
+            var r = level.getRecipeManager().getRecipeFor(type, new SingleRecipeInput(new ItemStack(OceanFarmItems.RAW_OYSTER)), level);
+            h.assertTrue(r.isPresent() && r.get().value().getResultItem(level.registryAccess()).is(OceanFarmItems.COOKED_OYSTER),
+                    "a raw oyster cooks in the " + type);
+        }
+        // in the creative tab beside the oysters
+        List<Item> tab = OceanFarmItems.tabOrder();
+        h.assertTrue(tab.indexOf(OceanFarmItems.RAW_OYSTER) == tab.indexOf(OceanFarmBlocks.OYSTER_CLUSTER.asItem()) + 1
+                && tab.indexOf(OceanFarmItems.COOKED_OYSTER) == tab.indexOf(OceanFarmItems.RAW_OYSTER) + 1, "next to the oysters in the tab");
+        // the oysters' advancement is for their meat now
+        var advancements = level.getServer().getAdvancements();
+        h.assertTrue(advancements.get(dev.lowpix.winterworks.Winterworks.id("husbandry/shucked")) != null, "the Shucked advancement");
         cleanup(h, p);
         h.succeed();
     }
 
-    // ------------------------------------------------------------------------------------------ the sprinkler
-
-    private static void field(GameTestHelper h) {
-        floor(h, Blocks.STONE);
-        for (int x = 0; x < 9; x++) {
-            for (int z = 0; z < 9; z++) {
-                h.setBlock(new BlockPos(x, 1, z), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 3));
-            }
+    /**
+     * The pearl things are gone (the pearl, Pearl Compass, Pearl Necklace and Pearl Sprinkler): nothing of them is
+     * registered, and an old save's pearl items load as Raw Oysters (a compass's saved target too), the sprinkler's item
+     * as copper and its block as air.
+     */
+    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_raw_oyster", timeoutTicks = 20)
+    public void removedPearlThingsLoadAsRawOysters(GameTestHelper h) {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        var blocks = net.minecraft.core.registries.BuiltInRegistries.BLOCK;
+        for (String old : List.of("pearl", "pearl_compass", "pearl_necklace")) {
+            ResourceLocation id = dev.lowpix.winterworks.Winterworks.id(old);
+            h.assertFalse(items.keySet().contains(id), old + " is no item of its own any more");
+            h.assertTrue(items.get(id) == OceanFarmItems.RAW_OYSTER, "an old " + old + " loads as a Raw Oyster");
         }
-        h.setBlock(new BlockPos(1, 1, 1), Blocks.STONE);
-        h.setBlock(new BlockPos(1, 2, 1), OceanFarmBlocks.PEARL_SPRINKLER);
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_sprinkler", timeoutTicks = 100)
-    public void sprinklerKeepsFarmlandWet(GameTestHelper h) {
-        field(h);
-        ServerLevel level = h.getLevel();
-        h.startSequence().thenExecuteAfter(2, () -> {
-            BlockPos inside = new BlockPos(5, 1, 4), outside = new BlockPos(7, 1, 7);
-            for (BlockPos f : List.of(inside, outside)) {
-                BlockPos a = h.absolutePos(f);
-                level.getBlockState(a).randomTick(level, a, level.random);
-            }
-            h.assertTrue(h.getBlockState(inside).getValue(FarmBlock.MOISTURE) == FarmBlock.MAX_MOISTURE,
-                    "farmland 4 blocks from a sprinkler is soaked, with no water anywhere");
-            h.assertTrue(h.getBlockState(outside).getValue(FarmBlock.MOISTURE) == 2, "6 blocks off it dries as usual");
-            h.assertTrue(PearlSprinklerBlock.waters(level, h.absolutePos(new BlockPos(1, 1, 5))), "the square reaches 4 each way");
-            h.assertFalse(PearlSprinklerBlock.waters(level, h.absolutePos(new BlockPos(1, 3, 5))), "nothing over it");
-        }).thenSucceed();
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_mist", timeoutTicks = 200)
-    public void sprinklerMistPutsOutFireAndGrowsCrops(GameTestHelper h) {
-        field(h);
-        ServerLevel level = h.getLevel();
-        // a permanent fire on netherrack, a burning pig and a field of wheat in the mist's square
-        h.setBlock(new BlockPos(3, 1, 1), Blocks.NETHERRACK);
-        h.setBlock(new BlockPos(3, 2, 1), BaseFireBlock.getState(level, h.absolutePos(new BlockPos(3, 2, 1))));
-        Pig z = h.spawn(EntityType.PIG, new Vec3(2.5, 2, 3.5));
-        z.setNoAi(true);
-        z.setRemainingFireTicks(400);
-        List<BlockPos> wheat = new ArrayList<>();
-        for (int x = 2; x <= 5; x++) {
-            for (int zz = 2; zz <= 5; zz++) {
-                BlockPos c = new BlockPos(x, 2, zz);
-                if (!(x == 2 && zz == 3)) {
-                    h.setBlock(c, Blocks.WHEAT);
-                    wheat.add(c);
-                }
-            }
-        }
-        BlockPos sprinkler = new BlockPos(1, 2, 1);
-        h.setBlock(new BlockPos(1, 2, 0), Blocks.REDSTONE_BLOCK);   // the pulse
-        h.startSequence().thenExecuteAfter(1, () -> {
-            h.assertTrue(h.getBlockState(sprinkler).getValue(PearlSprinklerBlock.MIST) >= 1, "a redstone pulse starts the mist");
-        }).thenExecuteAfter(35, () -> {
-            h.assertTrue(h.getBlockState(new BlockPos(3, 2, 1)).isAir(), "the mist put the fire out");
-            h.assertFalse(z.isOnFire(), "and the burning pig");
-            h.assertTrue(h.getBlockState(sprinkler).getValue(PearlSprinklerBlock.MIST) == 4, "then it rests");
-            // repowering while it rests does nothing
-            h.setBlock(new BlockPos(1, 2, 0), Blocks.AIR);
-        }).thenExecuteAfter(2, () -> h.setBlock(new BlockPos(1, 2, 0), Blocks.REDSTONE_BLOCK)).thenExecuteAfter(2, () -> {
-            h.assertTrue(h.getBlockState(sprinkler).getValue(PearlSprinklerBlock.MIST) == 4, "no new mist while it rests");
-            h.assertTrue(PearlSprinklerBlock.COOLDOWN == 600, "it rests 30 seconds");
-            // the last burst gives each crop a 1 in 4 chance of a growth tick: over many bursts the field grows
-            BlockPos a = h.absolutePos(sprinkler);
-            for (int i = 0; i < 80; i++) {
-                PearlSprinklerBlock.mist(level, a, level.getBlockState(a), 3, level.random);
-            }
-            int grown = 0;
-            for (BlockPos c : wheat) {
-                grown += ((CropBlock) Blocks.WHEAT).getAge(h.getBlockState(c));
-            }
-            h.assertTrue(grown > 0, "the mist gave the crops extra growth ticks: " + grown + " stages");
-            cleanup(h);
-        }).thenSucceed();
+        ResourceLocation sprinkler = dev.lowpix.winterworks.Winterworks.id("pearl_sprinkler");
+        h.assertFalse(blocks.keySet().contains(sprinkler) || items.keySet().contains(sprinkler), "the sprinkler is gone");
+        h.assertTrue(blocks.get(sprinkler) == Blocks.AIR, "an old sprinkler block loads as air");
+        h.assertTrue(items.get(sprinkler) == Items.COPPER_INGOT, "its item as copper");
+        h.assertFalse(net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE.keySet().contains(
+                dev.lowpix.winterworks.Winterworks.id("pearl_target")), "no compass target component");
+        h.assertFalse(net.minecraft.core.registries.BuiltInRegistries.POINT_OF_INTEREST_TYPE.keySet().contains(sprinkler), "no sprinkler POI");
+        // an old compass with its saved target, from a save
+        CompoundTag target = new CompoundTag();
+        CompoundTag from = new CompoundTag();
+        from.putString("dimension", "minecraft:overworld");
+        from.putIntArray("pos", new int[]{10, 60, -4});
+        target.put("searched_from", from);
+        target.putIntArray("box_min", new int[]{0, 0, 0});
+        target.putIntArray("box_max", new int[]{0, 0, 0});
+        target.putLong("start", Long.MIN_VALUE);
+        CompoundTag components = new CompoundTag();
+        components.put("winterworks:pearl_target", target);
+        CompoundTag tag = new CompoundTag();
+        tag.putString("id", "winterworks:pearl_compass");
+        tag.putInt("count", 1);
+        tag.put("components", components);
+        ItemStack loaded = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
+        h.assertTrue(loaded.is(OceanFarmItems.RAW_OYSTER), "an old Pearl Compass loads as a Raw Oyster: " + loaded);
+        CompoundTag pearls = new CompoundTag();
+        pearls.putString("id", "winterworks:pearl");
+        pearls.putInt("count", 12);
+        ItemStack stack = ItemStack.parseOptional(h.getLevel().registryAccess(), pearls);
+        h.assertTrue(stack.is(OceanFarmItems.RAW_OYSTER) && stack.getCount() == 12, "twelve old pearls, twelve Raw Oysters: " + stack);
+        h.succeed();
     }
 
     // ------------------------------------------------------------------------------------------ recipes
@@ -418,9 +393,9 @@ public class OceanFarmTests implements FabricGameTest {
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_recipes", timeoutTicks = 40)
     public void nacreAndTheOtherRecipes(GameTestHelper h) {
-        Item c = Items.CALCITE, p = OceanFarmItems.PEARL, polished = OceanFarmBlocks.POLISHED_NACRE.asItem();
+        Item c = Items.CALCITE, p = OceanFarmItems.SHELL_FRAGMENTS, polished = OceanFarmBlocks.POLISHED_NACRE.asItem();
         ItemStack nacre = craft(h, 3, 3, null, c, null, c, p, c, null, c, null);
-        h.assertTrue(nacre.is(polished) && nacre.getCount() == 4, "a pearl in four calcite makes four polished nacre: " + nacre);
+        h.assertTrue(nacre.is(polished) && nacre.getCount() == 4, "shell fragments in four calcite make four polished nacre: " + nacre);
         ItemStack bricks = craft(h, 2, 2, polished, polished, polished, polished);
         h.assertTrue(bricks.is(OceanFarmBlocks.NACRE_BRICKS.asItem()) && bricks.getCount() == 4, "four polished make four bricks");
         ServerLevel level = h.getLevel();
@@ -433,13 +408,6 @@ public class OceanFarmTests implements FabricGameTest {
         h.assertTrue(slab.is(OceanFarmBlocks.POLISHED_NACRE_SLAB.asItem()) && slab.getCount() == 6, "polished nacre slabs");
         ItemStack wall = craft(h, 3, 2, b, b, b, b, b, b);
         h.assertTrue(wall.is(OceanFarmBlocks.NACRE_BRICK_WALL.asItem()) && wall.getCount() == 6, "nacre brick walls");
-        // the rest of the set
-        h.assertTrue(craft(h, 3, 3, null, p, null, p, Items.COMPASS, p, null, p, null).is(OceanFarmItems.PEARL_COMPASS), "the Pearl Compass");
-        Item cu = Items.COPPER_INGOT;
-        h.assertTrue(craft(h, 3, 3, null, p, null, cu, Items.BUCKET, cu, null, cu, null).is(OceanFarmBlocks.PEARL_SPRINKLER.asItem()),
-                "the Pearl Sprinkler: a pearl, copper and a bucket");
-        Item s = Items.STRING;
-        h.assertTrue(craft(h, 3, 3, s, null, s, p, null, p, p, p, p).is(OceanFarmItems.PEARL_NECKLACE), "the Pearl Necklace");
         h.assertTrue(craft(h, 1, 1, OceanFarmItems.SHELL_FRAGMENTS).is(OceanFarmItems.SHELL_GRIT), "shell fragments crush into shell grit");
         var grit = level.getRecipeManager().getRecipeFor(RecipeType.STONECUTTING, new SingleRecipeInput(new ItemStack(OceanFarmItems.SHELL_FRAGMENTS)), level);
         h.assertTrue(grit.isPresent() && grit.get().value().getResultItem(level.registryAccess()).getCount() == 2, "the stonecutter grinds two");
@@ -816,11 +784,11 @@ public class OceanFarmTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_loot", timeoutTicks = 60)
-    public void pearlsAndSeaGlassInTheTreasure(GameTestHelper h) {
-        Item pearl = OceanFarmItems.PEARL;
+    public void seaGlassInTheTreasure(GameTestHelper h) {
         for (String t : List.of("minecraft:chests/buried_treasure", "minecraft:chests/shipwreck_treasure", "winterworks:chests/sunken_treasure",
                 "winterworks:chests/deep_shipwreck_treasure")) {
-            h.assertTrue(roll(h, t, 60).getOrDefault(pearl, 0) > 0, "pearls in " + t);
+            Map<Item, Integer> got = roll(h, t, 60);
+            h.assertTrue(OceanFarmBlocks.SEA_GLASS.values().stream().anyMatch(b -> got.getOrDefault(b.asItem(), 0) > 0), "sea glass in " + t);
         }
         Map<Item, Integer> supply = roll(h, "minecraft:chests/shipwreck_supply", 80);
         h.assertTrue(OceanFarmBlocks.SEA_GLASS.values().stream().anyMatch(b -> supply.getOrDefault(b.asItem(), 0) > 0), "sea glass in shipwreck supplies");

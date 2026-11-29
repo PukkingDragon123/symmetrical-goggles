@@ -3,15 +3,15 @@
   "category": "building",
   "pattern": [
     " C ",
-    "CPC",
+    "CFC",
     " C "
   ],
   "key": {
     "C": {
       "item": "minecraft:calcite"
     },
-    "P": {
-      "item": "winterworks:pearl"
+    "F": {
+      "item": "winterworks:shell_fragments"
     }
   },
   "result": {

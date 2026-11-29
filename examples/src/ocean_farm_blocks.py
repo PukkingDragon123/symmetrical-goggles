@@ -1,6 +1,6 @@
-"""Builds the Winterworks pearl and shell blocks (Tides & Treasures, mods/winterworks/docs/OCEAN_UPDATE.md section 13):
-examples/oyster_cluster.json (the oyster block's 16 looks), pearl_sprinkler.json, crab_burrow.json and
-sea_glass_pebbles.json, and with --mod their block models and textures.
+"""Builds the Winterworks oyster and shell blocks (Tides & Treasures, mods/winterworks/docs/OCEAN_UPDATE.md section 13):
+examples/oyster_cluster.json (the oyster block's 16 looks), crab_burrow.json and sea_glass_pebbles.json, and with --mod
+their block models and textures. (The Pearl Sprinkler was removed in 0.5.1.)
 
     python examples/src/ocean_farm_blocks.py                          # the specs
     python examples/src/ocean_farm_blocks.py --mod mods/winterworks   # + block models, textures
@@ -12,8 +12,6 @@ sea_glass_pebbles.json, and with --mod their block models and textures.
   with its pearly lip showing (1), ajar with a small pearl (2), gaping over a big pearl (3).
 * **Shell decorations** (`moon_shell`, `conch_shell`, `turban_shell`, written to examples/hermit_crab_shells.json): the
   hermit crab's three shells as blocks, lying on their sides, the mouth to the south (what shears take off a crab).
-* **Pearl Sprinkler** (two roots: standing, hanging): a copper sprinkler with verdigris in its seams, a squat head with
-  four nozzles and a pearl set in a four-pronged crown.
 * **Crab Burrow**: a low dome of damp packed sand with a dark entrance at the front, shell bits pressed into it and a
   little starfish on top.
 * **Sea glass** (three roots: 1-3 pebbles): smooth frosted pebbles; one texture per colour (green, aqua, amber, white)
@@ -47,9 +45,6 @@ RAMPS = {
     "hole": ["#120c08", "#1d140d", "#2a1e14", "#3a2b1d"],
     "shellbit": ["#7d5f55", "#a07e70", "#c49f8d", "#dfc0ab", "#f2dccb", "#fff2e6"],
     "star": ["#6e2418", "#93321e", "#b84a28", "#d66a38", "#ea8f52", "#f6b47a"],
-    # copper and its verdigris
-    "copper": ["#33170e", "#532614", "#783a1c", "#9b5026", "#b96732", "#d38443", "#e6a463", "#f2c48f"],
-    "verdigris": ["#1d3934", "#2b554b", "#3f7868", "#5a9d87", "#80bfa6"],
 }
 GLASS = {   # frosted sea glass ramps (dark -> light): soft, milky, never saturated
     "green": ["#20402e", "#2f5c40", "#457a55", "#61986c", "#82b487", "#a7cda4", "#cde5c8"],
@@ -440,63 +435,6 @@ def shells():
     return R, roots, sp
 
 
-# ======================================================================= pearl sprinkler
-def sprinkler():
-    R = Rig(density=2, bone_style="copper")
-    part, bone = R.part, R.bone
-    roots = {"standing": (-10.0, 0.0), "hanging": (10.0, 0.0)}
-
-    def head(root, x0, y, down):
-        """The sprinkler head round height y (its drum's bottom), the pearl crown above it (or below, hanging)."""
-        p = lambda n: f"{root}_{n}"  # noqa: E731
-        part(p("drum"), root, [7, 2, 7], "copper", centre=(x0, y + 1.0, 0))
-        part(p("drum_cap"), root, [5.5, 0.5, 5.5], "copper_bright", centre=(x0, y - 0.25 if down else y + 2.25, 0))
-        for k, (dx, dz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
-            size = [2.5, 1, 1] if dx else [1, 1, 2.5]
-            part(p(f"nozzle{k}"), root, size, "nozzle", centre=(x0 + dx * 4.25, y + 1.0, dz * 4.25))
-        s = -1 if down else 1
-        cy = y - 2.0 if down else y + 4.0
-        part(p("pearl"), root, [2, 2, 2], "pearl", centre=(x0, cy, 0))
-        for k, (dx, dz) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
-            part(p(f"prong{k}"), root, [0.5, 1.5, 0.5], "copper_bright", centre=(x0 + dx * 1.0, cy - s * 0.5, dz * 1.0))
-        part(p("seat"), root, [3, 0.5, 3], "copper_dark", centre=(x0, y - 0.75 if down else y + 2.75, 0))
-
-    x0 = roots["standing"][0]
-    bone("standing", None, at=(x0, 0, 0))
-    part("standing_base", "standing", [8, 1.5, 8], "copper_dark", centre=(x0, 0.75, 0))
-    part("standing_foot", "standing", [6, 1, 6], "copper", centre=(x0, 2.0, 0))
-    part("standing_pipe", "standing", [2.5, 6.5, 2.5], "pipe", centre=(x0, 5.75, 0))
-    part("standing_collar", "standing", [4, 1, 4], "copper_bright", centre=(x0, 8.5, 0))
-    head("standing", x0, 9.0, False)
-    x1 = roots["hanging"][0]
-    bone("hanging", None, at=(x1, 0, 0))
-    part("hanging_mount", "hanging", [6, 1, 6], "copper_dark", centre=(x1, 15.5, 0))
-    part("hanging_pipe", "hanging", [2.5, 4, 2.5], "pipe", centre=(x1, 13.0, 0))
-    part("hanging_collar", "hanging", [4, 1, 4], "copper_bright", centre=(x1, 10.5, 0))
-    head("hanging", x1, 8.0, True)
-    patina = {"id": "patina", "op": "patches", "scale": 0.7, "threshold": 0.7, "ramp": "verdigris", "tone": 2.6,
-              "bevel": {"shadow": 1, "highlight": 0}}
-    styles = {
-        "copper": {"ramp": "copper", "tone": 4.6, "rim": RIM, "layers": [patina,
-                                                                       {"id": "grain", "op": "noise", "scale": 1.0, "amount": 0.5}]},
-        "copper_dark": {"ramp": "copper", "tone": 3.6, "rim": RIM, "layers": [dict(patina, threshold=0.64),
-                                                                            {"id": "panel", "op": "panel", "inset": 1, "shift": -0.8,
-                                                                             "highlight": 0.8, "shadow": -0.8, "min_size": 5}]},
-        "copper_bright": {"ramp": "copper", "tone": 5.6, "rim": RIM},
-        "pipe": {"ramp": "copper", "tone": 4.2, "rim": RIM, "layers": [
-            {"id": "bands", "op": "stripes", "axis": "y", "period": 2.0, "width": 0.18, "shift": 1.2, "faces": ["sides"]},
-            dict(patina, threshold=0.72)]},
-        "nozzle": {"ramp": "copper", "tone": 5.0, "rim": RIM, "layers": [
-            {"id": "hole", "op": "rect", "rect": [0.25, 0.25, 0.75, 0.75], "ramp": "verdigris", "tone": 0.4,
-             "faces": ["front", "back", "left", "right"]}]},
-        "pearl": {"ramp": "pearl", "tone": 3.6, "rim": {"light": 1, "dark": 1, "light_shift": 1.5, "dark_shift": -1.2},
-                  "brush": {"off": True}},
-    }
-    return R, roots, spec("Pearl Sprinkler", "Winterworks Pearl Sprinkler: a copper sprinkler with four nozzles and a "
-                          "pearl in a pronged crown, standing and hanging (block models, density 2).", R, styles,
-                          {k: RAMPS[k] for k in ("copper", "verdigris", "pearl")})
-
-
 # ======================================================================= crab burrow
 STAR = ["...s...", "..sSs..", "sssSsss", ".sSSSs.", "..sSs..", ".ss.ss.", "ss...ss"]
 
@@ -574,8 +512,6 @@ if __name__ == "__main__":
     dump(csp, os.path.join(ex, "oyster_cluster.json"))
     R, hroots, hsp = shells()
     dump(hsp, os.path.join(ex, "hermit_crab_shells.json"))
-    R, sroots, ssp = sprinkler()
-    dump(ssp, os.path.join(ex, "pearl_sprinkler.json"))
     R, broots, bsp = burrow()
     dump(bsp, os.path.join(ex, "crab_burrow.json"))
     R, proots, psp = pebbles("green")
@@ -589,7 +525,6 @@ if __name__ == "__main__":
             write_json(os.path.join(res, "models", "block", name + ".json"), model, compact=True)
         print("oyster_cluster", tex.size, {k: len(v["elements"]) for k, v in omodels.items()})
         export(hsp, hroots, "hermit_crab_shells", "hermit_crab_shells", res, {k: f"{k}_shell" for k in SHELL_KINDS})
-        export(ssp, sroots, "pearl_sprinkler", "pearl_sprinkler", res, {"standing": "pearl_sprinkler", "hanging": "pearl_sprinkler_hanging"})
         export(bsp, broots, "crab_burrow", "crab_burrow", res, {"burrow": "crab_burrow"})
         for c in GLASS:
             _, roots, sp = pebbles(c)

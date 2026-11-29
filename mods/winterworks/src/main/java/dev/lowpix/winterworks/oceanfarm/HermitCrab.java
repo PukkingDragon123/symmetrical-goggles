@@ -532,12 +532,12 @@ public class HermitCrab extends TamableAnimal {
                 || e.level().getFluidState(BlockPos.containing(e.getEyePosition())).is(FluidTags.WATER);
     }
 
-    /** A beam of glints toward the nearest sunken treasure (the search, the Pearl Compass's, runs again only after the
+    /** A beam of glints toward the nearest sunken treasure (TreasureSearch, run again only after the
      * crab moves 64 blocks). */
     public void treasureBeam(ServerLevel level) {
-        if (searchedFrom == null || !searchedFrom.closerThan(blockPosition(), PearlCompassItem.RESEARCH)) {
+        if (searchedFrom == null || !searchedFrom.closerThan(blockPosition(), TreasureSearch.RESEARCH)) {
             searchedFrom = blockPosition();
-            treasure = PearlCompassItem.find(level, blockPosition(), Set.of(), PearlCompassItem.RADIUS)
+            treasure = TreasureSearch.find(level, blockPosition(), Set.of(), TreasureSearch.RADIUS)
                     .map(f -> f.box().getCenter()).orElse(null);
         }
         if (treasure == null) {

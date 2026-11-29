@@ -2,7 +2,6 @@ package dev.lowpix.winterworks.client.oceanfarm;
 
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.client.lowpix.LowpixGeometry;
-import dev.lowpix.winterworks.oceanfarm.PearlCompassItem;
 import dev.lowpix.winterworks.registry.OceanFarmBlocks;
 import dev.lowpix.winterworks.registry.OceanFarmEntities;
 import dev.lowpix.winterworks.registry.OceanFarmItems;
@@ -10,7 +9,6 @@ import dev.lowpix.winterworks.registry.OceanFarmParticles;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.ChatFormatting;
@@ -18,17 +16,13 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.item.CompassItemPropertyFunction;
-import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 /**
- * Client side of the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13): the crab's renderer, the
- * Pearl Compass's needle (vanilla's compass angle, aimed at its target), the necklace worn, the render layers (cut-out
- * models, translucent frosted glass, the enriched farmland's speckled overlay), the particles, the item tips and the
- * dev screenshot harness (OceanFarmShots).
+ * Client side of the oysters, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13): the crab's renderer, the
+ * render layers (cut-out models, translucent frosted glass, the enriched farmland's speckled overlay), the particles,
+ * the item tips and the dev screenshot harness (OceanFarmShots).
  */
 public final class OceanFarmClient {
     public static final ModelLayerLocation HERMIT_CRAB = layer("hermit_crab");
@@ -37,11 +31,8 @@ public final class OceanFarmClient {
 
     public static void init() {
         EntityRendererRegistry.register(OceanFarmEntities.HERMIT_CRAB, HermitCrabRenderer::new);
-        ItemProperties.register(OceanFarmItems.PEARL_COMPASS, ResourceLocation.withDefaultNamespace("angle"),
-                new CompassItemPropertyFunction((level, stack, entity) -> PearlCompassItem.aim(stack)));
-        ArmorRenderer.register(new NecklaceRenderer(), OceanFarmItems.PEARL_NECKLACE);
         BlockRenderLayerMap map = BlockRenderLayerMap.INSTANCE;
-        for (Block b : new Block[]{OceanFarmBlocks.OYSTER_CLUSTER, OceanFarmBlocks.PEARL_SPRINKLER, OceanFarmBlocks.CRAB_BURROW,
+        for (Block b : new Block[]{OceanFarmBlocks.OYSTER_CLUSTER, OceanFarmBlocks.CRAB_BURROW,
                 OceanFarmBlocks.MOON_SHELL, OceanFarmBlocks.CONCH_SHELL, OceanFarmBlocks.TURBAN_SHELL}) {
             map.putBlock(b, RenderType.cutout());
         }
@@ -53,8 +44,6 @@ public final class OceanFarmClient {
         map.putBlock(OceanFarmBlocks.GREENHOUSE_GLASS_PANE, RenderType.translucent());
         ParticleFactoryRegistry particles = ParticleFactoryRegistry.getInstance();
         particles.register(OceanFarmParticles.FILTERED_WATER, s -> new OceanFarmParticle.Provider(s, OceanFarmParticle.Kind.GLINT));
-        particles.register(OceanFarmParticles.SPRINKLER_MIST, s -> new OceanFarmParticle.Provider(s, OceanFarmParticle.Kind.MIST));
-        particles.register(OceanFarmParticles.SPRINKLER_DROP, s -> new OceanFarmParticle.Provider(s, OceanFarmParticle.Kind.DROP));
         // a grey line of what it does under the names of the new things (lang: <item or block key>.tip)
         java.util.Set<net.minecraft.world.item.Item> ours = java.util.Set.copyOf(OceanFarmItems.tabOrder());
         ItemTooltipCallback.EVENT.register((stack, ctx, type, lines) -> {

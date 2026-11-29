@@ -7,15 +7,13 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * Sound events of the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13). Re-pitched vanilla sounds,
+ * Sound events of the oysters, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13). Re-pitched vanilla sounds,
  * written into sounds.json by tools/data_ocean_farm.py.
  */
 public final class OceanFarmSounds {
     public static final SoundEvent OYSTER_OPEN = reg("block.oyster_cluster.open");
     public static final SoundEvent OYSTER_RIPEN = reg("block.oyster_cluster.ripen");
     public static final SoundEvent OYSTER_DEPOSIT = reg("block.oyster_cluster.deposit");
-    public static final SoundEvent SPRINKLER_MIST = reg("block.pearl_sprinkler.mist");
-    public static final SoundEvent SPRINKLER_DRIP = reg("block.pearl_sprinkler.drip");
     public static final SoundEvent SHELL_GRIT_USE = reg("item.shell_grit.use");
     public static final SoundEvent CRAB_AMBIENT = reg("entity.hermit_crab.ambient");
     public static final SoundEvent CRAB_HURT = reg("entity.hermit_crab.hurt");
