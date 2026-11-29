@@ -183,7 +183,8 @@ and 16 Soul Elixir), elixir bottles, soul sand, wart, ghast tears and crying obs
 over heat (fire, soul fire, a campfire, lava or magma): soul sand makes **Soul Elixir** (the Hexing Table's fuel), a
 Potion of Blood poured in and then a gold block make **Elixir of Greed** (drop it near Piglins and they fight to the
 death for it), and soul sand in a jar of Greed makes **Cursed Elixir** (a Piglin that drinks it turns golden and never
-zombifies).
+zombifies). The elixirs are round gold-banded flasks in 3D, glowing and sloshing inside see-through glass; you can drink
+one too (Night Vision, Luck, or Fire Resistance at the price of being hexed) and keep the bottle.
 
 **The Soul Tank and the Hexing Table.** A Soul Tank holds 1000 souls: mobs that die within 8 blocks drift in (10
 each), and Soul Elixir adds 50. The **Hexing Table** (netherite, an enchanting table, the Hex Core, crying obsidian)
@@ -265,6 +266,13 @@ harsher cold in four levels.
 
 The soul glint is pixel art (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32
 and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
+
+## Our icons
+
+Every Winterworks item icon is an original 32 x 32 design, detailed in a Minecraft pixel-art spirit (creature drops
+drawn from our own mobs); only the Amberwood wood set keeps vanilla's oak icons, recoloured as the game loads its
+textures; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md section 1.4,
+`docs/screenshots/icons32_sample.png` and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
 
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 

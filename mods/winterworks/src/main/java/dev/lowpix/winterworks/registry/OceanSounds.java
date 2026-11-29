@@ -37,6 +37,21 @@ public final class OceanSounds {
     public static final SoundEvent ELDER_LASER = reg("entity.elder_guardian.laser");
     public static final SoundEvent ELDER_TAIL_WHIP = reg("entity.elder_guardian.tail_whip");
     public static final SoundEvent ELDER_ROAR = reg("entity.elder_guardian.roar");
+    // the harder fight (re-pitched vanilla files, tools/gen_data.py)
+    public static final SoundEvent ELDER_WINDUP = reg("entity.elder_guardian.windup");
+    public static final SoundEvent ELDER_CHARGE = reg("entity.elder_guardian.charge");
+    public static final SoundEvent ELDER_RAM = reg("entity.elder_guardian.ram");
+    public static final SoundEvent ELDER_VOLLEY_CHARGE = reg("entity.elder_guardian.volley_charge");
+    public static final SoundEvent ELDER_VOLLEY = reg("entity.elder_guardian.volley");
+    public static final SoundEvent ELDER_SHARD_STICK = reg("entity.elder_shard.stick");
+    public static final SoundEvent ELDER_SHARD_FUSE = reg("entity.elder_shard.fuse");
+    public static final SoundEvent ELDER_SHARD_BURST = reg("entity.elder_shard.burst");
+    public static final SoundEvent ELDER_PULSE_CHARGE = reg("entity.elder_guardian.pulse_charge");
+    public static final SoundEvent ELDER_PULSE = reg("entity.elder_guardian.pulse");
+    public static final SoundEvent ELDER_MARK = reg("entity.elder_guardian.mark");
+    public static final SoundEvent ELDER_COLUMN = reg("entity.elder_guardian.column");
+    public static final SoundEvent ELDER_LINK = reg("entity.elder_guardian.link");
+    public static final SoundEvent ELDER_VORTEX = reg("entity.elder_guardian.vortex");
     public static final SoundEvent VENT_LOOP = reg("block.hydrothermal_vent.loop");
     public static final SoundEvent TUBE_WORMS_RETRACT = reg("block.tube_worms.retract");
     public static final SoundEvent TUBE_WORMS_EXTEND = reg("block.tube_worms.extend");

@@ -72,7 +72,9 @@
     "oceanmob.TurtleLayEggGoalMixin",
     "oceanmob.NightVisionBrewingMixin",
     "oceangear.ElderGuardianMixin",
+    "oceangear.GuardianMixin",
     "oceangear.ShellLivingEntityMixin",
+    "oceangear.ShellPlayerMixin",
     "oceanfarm.FarmBlockMixin",
     "oceanfarm.CropGrowthMixin",
     "oceanfarm.StemFarmlandMixin",
@@ -83,6 +85,7 @@
   ],
   "client": [
     "client.GameRendererMixin",
+    "client.icons.CreativeScreenAccessor",
     "client.EngineerClothesMixin",
     "client.CurseMouseHandlerMixin",
     "client.PotItemGlowMixin",
@@ -116,7 +119,8 @@
     "client.SoulBarGuiMixin",
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
-    "oceanmob.client.GrabbedRiderPoseMixin"
+    "oceanmob.client.GrabbedRiderPoseMixin",
+    "oceangear.client.GuardianRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

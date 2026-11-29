@@ -25,6 +25,36 @@
       "min_saturation": 0.15,
       "min_value": 0.35,
       "boost": 1.15
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/oak_boat",
+        "minecraft:item/oak_chest_boat",
+        "minecraft:item/oak_sign",
+        "minecraft:item/oak_hanging_sign",
+        "minecraft:item/oak_door",
+        "minecraft:block/oak_door_top",
+        "minecraft:block/oak_door_bottom",
+        "minecraft:block/oak_trapdoor"
+      ],
+      "palette_key": "winterworks:palette/icons/oak_key",
+      "permutations": {
+        "winterworks_amberwood": "winterworks:palette/icons/oak_amberwood"
+      }
+    },
+    {
+      "type": "winterworks:overlay",
+      "sprites": {
+        "winterworks:block/dragon_egg_cracked_1": [
+          "minecraft:block/dragon_egg",
+          "winterworks:icon_marks/dragon_egg_cracks_1"
+        ],
+        "winterworks:block/dragon_egg_cracked_2": [
+          "minecraft:block/dragon_egg",
+          "winterworks:icon_marks/dragon_egg_cracks_2"
+        ]
+      }
     }
   ]
 }

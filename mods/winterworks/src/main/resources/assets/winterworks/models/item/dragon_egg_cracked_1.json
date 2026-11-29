@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:block/dragon_egg",
   "textures": {
-    "layer0": "winterworks:item/dragon_egg_cracked_1"
+    "all": "winterworks:block/dragon_egg_cracked_1",
+    "particle": "winterworks:block/dragon_egg_cracked_1"
   }
 }

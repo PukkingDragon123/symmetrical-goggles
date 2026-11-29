@@ -32,6 +32,13 @@ PLACEHOLDER_SOUNDS = {
                             "Sniffer is tamed"),
 }
 
+# Block textures that are vanilla's own, recoloured when the game builds its atlas (paletted_permutations sources
+# written by examples/src/winterworks_vanilla_icons.py, BLOCKS): the door and trapdoor are vanilla's oak ones in
+# Amberwood's colours (the wood set is vanilla's oak set in another wood)
+DERIVED = {"amberwood_door_top": "minecraft:block/oak_door_top_winterworks_amberwood",
+           "amberwood_door_bottom": "minecraft:block/oak_door_bottom_winterworks_amberwood",
+           "amberwood_trapdoor": "minecraft:block/oak_trapdoor_winterworks_amberwood"}
+
 # the Amberwood wood set (docs/FIXES_0_4.md): id -> English name, in vanilla's creative order
 WOOD_SET = {
     "amberwood_log": "Amberwood Log", "amberwood_wood": "Amberwood Wood", "stripped_amberwood_log": "Stripped Amberwood Log",
@@ -145,9 +152,7 @@ def run(ctx):
     wood_set_models(ctx, block_model, blockstate, ref)
 
     # ---------------------------------------------------------------------------------------- item models
-    for name in ("amber_shard", "amberwood_bloom", "amberwood_door", "amberwood_sign", "amberwood_hanging_sign", "amberwood_boat",
-                 "amberwood_chest_boat"):
-        item_model(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{name}"}})
+    # (amber_shard, the Amberwood bloom, door, signs and boats: their item models are tools/data_icons.py's)
     item_model("mosquito_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
     for item, model in (("amber_block", "amber_block"), ("amber_fossil", "amber_fossil_0"), ("amber_sand", "amber_sand_0"),
                         ("amber_gravel", "amber_gravel_0"), ("petrified_log", "petrified_log"), ("amberwood_log", "amberwood_log"),
@@ -342,7 +347,7 @@ def run(ctx):
 def wood_set_models(ctx, block_model, blockstate, ref):
     """The Amberwood wood set's models and blockstates, variant for variant as vanilla's (BlockModelGenerators)."""
     M = ctx.M
-    T = lambda n: f"{M}:block/{n}"  # noqa: E731
+    T = lambda n: DERIVED.get(n, f"{M}:block/{n}")  # noqa: E731
     planks = T("amberwood_planks")
 
     def tmpl(name, parent, **textures):
