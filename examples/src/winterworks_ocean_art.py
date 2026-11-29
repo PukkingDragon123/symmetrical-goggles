@@ -7,7 +7,8 @@
 Sizes follow the update's rules: blocks that sit beside vanilla's own sand and stone (Ash Sand and the ashstone set)
 are 16 x 16 in vanilla's style; the special new blocks (barnacles, whale flesh and hide, the Angler Light) are
 32 x 32; item icons are vanilla-style 16 x 16 sprites (dark hue-shifted outline, light from the top-left); particles
-are 16 x 16 frame sequences; the Turtle Shell leggings and boots are vanilla 64 x 32 armour layers.
+are 16 x 16 frame sequences; the Turtle Shell diving set's icons are detailed 32 x 32 originals (round 3); its diving
+suit (layer 1) and leggings (layer 2) are vanilla 64 x 32 armour layers.
 
 Block textures tile evenly: every noise, cell and stroke field here is periodic over the tile, features are spread
 on jittered grids, and `clean` merges every patch of one tone smaller than four pixels into its neighbours, so a
@@ -750,61 +751,184 @@ o543 3222 2222 21o.
 .... .ooo o... ....
 """)
 
-TS = {"o": "#18260f", "1": "#2a421b", "2": "#3a5c25", "3": "#4c772f", "4": "#62933a", "5": "#80ae48",
-      "y": "#b3a04a", "Y": "#d8c676", "p": "#cdbd86", "P": "#e9dcae"}
-icon("turtle_shell_chestplate", TS, """
-.... .... .... ....
-.ooo o... ...o ooo.
-o554 4o.. ..o4 435o
-o544 3Yoo ooY3 342o
-o443 Y4PP PP4Y 321o
-.oo3 YPPP PPPY 3oo.
-..o4 YPpP PpPY 2o..
-..o4 YYYY YYYY 2o..
-..o3 YPPp pPPY 2o..
-..o3 YPpP PpPY 1o..
-..o3 YYYY YYYY 1o..
-..o3 YPPp pPPY 1o..
-..o2 YPpP PpPY 1o..
-..o2 3YYY YYY2 1o..
-...o oooo oooo o...
-.... .... .... ....
+# ---------------------------------------- the Turtle Shell diving set (round 3): four 32 x 32 icons, original designs
+# rather than vanilla's armour shapes recoloured: green scutes, polished hawksbill, prismarine teal and a little brass,
+# drawn as the objects themselves in three-quarter view or profile, light from the top left. Never black: every
+# outline pixel is one of the two darkest shades of the material it edges (the lighter one on the lit top-left side),
+# and the darkest steps of each ramp are lifted well clear of black. One character per pixel ('.' transparent).
+
+
+def icon32(name, palette, grid):
+    item_img(name, draw(parse(grid), {".": None, **palette}, (32, 32), name))
+
+
+TSG32 = {
+    # shell
+    "a": "#14301a", "b": "#1b3a1c", "c": "#20451e", "d": "#2b5723", "e": "#386a28", "f": "#477d2d", "g": "#579033",
+    "h": "#6aa23a", "i": "#80b544", "j": "#9cc756", "k": "#bcdb72",
+    # hawk
+    "l": "#2e1a0c", "m": "#3a210e", "n": "#422610", "o": "#553114", "p": "#6a3d18", "q": "#7f4b1d", "r": "#965b24",
+    "s": "#ad6d2c", "t": "#c48538", "u": "#d9a04c", "v": "#e9bb68",
+    # prism
+    "A": "#0e2d2a", "B": "#13372f", "C": "#153d38", "D": "#1b4b45", "E": "#225a52", "F": "#2a6a60", "G": "#337b6e",
+    "H": "#3e8d7e", "I": "#4b9f8e", "J": "#5cb19f", "K": "#77c5b2", "L": "#a0dccb", "M": "#c9f0e2",
+    # brass
+    "N": "#40260a", "O": "#4f300b", "P": "#5c370c", "Q": "#784a11", "R": "#935f17", "S": "#ae781f", "T": "#c7932b",
+    "U": "#dcae41", "V": "#ebc867", "W": "#f7e19b",
+    # leather
+    "0": "#2c180e", "1": "#371e11", "2": "#3e2414", "3": "#4a2c18", "4": "#58351e", "5": "#673f24", "6": "#784b2b",
+    "7": "#895834", "8": "#9a673e", "9": "#ab784b",
+    # glass
+    "X": "#0e2836", "Y": "#123444", "Z": "#174355", "!": "#1f586c", "#": "#2b7084", "$": "#3f8c9f", "%": "#5eaebc",
+    "&": "#8dd0d9", "*": "#c4eef0", "@": "#f2fffb",
+    # rubber
+    "+": "#15261f", "-": "#1b2f29", ":": "#223832", ";": "#2a433d", "=": "#334f49", "?": "#3d5c55", "^": "#4a6c64",
+}
+# the diving helmet, three-quarter view: a dome of green scutes (gold areolas) over polished hawksbill walls, the
+# round porthole (a prismarine rim with bolts, glass with two streaks of light), a barred side port, a brass hose
+# port and the hose curling down to the prismarine collar with its brass bolts
+icon32("turtle_shell_helmet", TSG32, """
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ....bbbb bba..... ........
+........ ..bbdddi dddba... ........
+........ bbvjjddi iiddima. ........
+.......b jvvjddji uuiddhta ........
+......bj jjjjddii uuihdhhh a.......
+......bk jjjjdjii iiihddhh fN......
+.....mpi iiFEijjj jjjiiggg UVN.....
+.....mvv ELEFFLFg hoooooos UUTN....
+.....mtE EE$*#EHG sttntsut oTSRN...
+....moEE $$**#!FH Hqrnrqqt GFOON+..
+....mEL$ $**#!!ZG Lqrrnqqq GYl+::+.
+....mEE$ **#!!!ZY GprqnqqG ZYA.-;+.
+....lFF* *#&!!ZZ# HIlnnnnF YYA.+;+.
+.....BF* !&!ZZZ#I Hrsssssl EA...-+.
+.....mLE Z!ZZZ$#I Jpqqqqpm FA...-+.
+.....lFH FYYY##IJ Jpqttppm nl..-;+.
+......mG HGHHIIJJ lpqttppm l...-=+.
+......mp HJIIIJJl pqqpppmo l...-+..
+......Bl plppppom qppppoml A...++..
+....BBll lnnnnmmm mmmmmmmm lBA.....
+...BJllm mllmmmmm mmmmlmmm mlHA....
+...BKKKK KJJJJJJJ JIIIIIII IHHA....
+...BIKKK KJJJJJJJ JIIIIIII IHHA....
+...AIIVI KJJJJJJJ JIIIIIII GFFA....
+....AIII IHHVHHHH HVHGGGGT GFA.....
+.....AAA AHHHHHHH HHHGGGAA AA......
+........ .AAAAAAA AAAAAA.. ........
+........ ........ ........ ........
 """)
-icon("turtle_shell_leggings", TS, """
-.... .... .... ....
-..oo oooo oooo oo..
-..oY YYYY YYYY Yo..
-..o4 455Y Y543 2o..
-..o4 54Y4 4Y32 2o..
-..o4 4Y33 33Y2 1o..
-..o3 Y3oo oo2Y 1o..
-..o4 43o. .o32 1o..
-..o4 32o. .o32 1o..
-..oY Y2o. .oYY 1o..
-..o4 32o. .o32 1o..
-..o3 32o. .o21 1o..
-..o3 21o. .o21 1o..
-..oo ooo. .ooo oo..
-.... .... .... ....
-.... .... .... ....
+# the chestplate, from behind: the carapace dive-tank harness: green scutes trimmed with a ring of prismarine
+# plates, the prismarine air tank down the spine with two brass bands, the brass valve and handwheel, leather
+# shoulder straps and the waist strap with brass buckles
+icon32("turtle_shell_chestplate", TSG32, """
+........ ........ ....ON.. ........
+........ 110..... ...OUUO0 ........
+........ 155111OO OOOU55TN ........
+.......1 655555VV USRT56SR 0.......
+......17 650004UU TR4NTSR5 50......
+......17 60...BIH HFA.ON06 60......
+......17 0..BBJJJ IHFBA..1 60......
+......17 6BBKKJJJ IHFHJBB7 60......
+......17 6JKLeJJJ IHFcKII7 60......
+......17 6JLeVVVU UTSQcJI7 60......
+......17 75diVVVU UTSQgd76 60......
+......17 75siUUUU TSSQgr66 60......
+.....BJ7 6chihIIH HGEgghb6 5FA.....
+.....BKK ccdddJJJ IHFbddcb GGA.....
+.....BFe djjjjJJJ IHFghhhc dDA.....
+.....BLe djjjjJJJ IHFghhhc dHA.....
+....BKLj djjjjJJJ IHFghhhc gHGA....
+....BJKj djjiiJJJ IHFghhgc fHGA....
+....AJKj usiiiJJJ IHFfhgrs fHFA....
+.....BKe diiiVVVU UTSQfggc cHA.....
+.....BEd ddddUUUU TSSQbccc cCA.....
+.....BId dhhhbIIH HGEbeffc cFA.....
+.....OUT bhhhhJJJ IHFeffec VUN.....
+...11U2S 46666JJJ IHF45555 U2S10...
+...00U2S 35555JJJ IHF34444 U2S00...
+.....NNN CHbbeJJJ IHFdbaEA NNN.....
+........ AHHIdJJJ IHFbGFEA ........
+........ .AGGHBII HGBFFEA. ........
+........ ..AAACEE EDBAAA.. ........
+........ .....AAA AAA..... ........
+........ ........ ........ ........
+........ ........ ........ ........
 """)
-icon("turtle_shell_boots", TS, """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-..oo oooo ..oo oooo
-..oY YYYo ..oY YYYo
-..o4 432o ..o4 432o
-..o4 321o ..o4 321o
-..o4 321o ..o4 321o
-.oo4 321o .oo4 321o
-o554 321o o554 321o
-o543 221o o543 221o
-o433 211o o433 211o
-.ooo oooo .ooo oooo
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
+# the leggings: a leather belt with a brass buckle, shell tassets on the hips, rows of green scutes down the
+# thighs, domed prismarine knee guards with a shell boss and a brass rivet, rubber shins with prismarine hems
+icon32("turtle_shell_leggings", TSG32, """
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ .....OOO OON..... ........
+....1111 11111UUU UTS11111 1110....
+....1666 66666UU3 3TS45555 5550....
+....1666 66666UT3 3TS45555 5550....
+....1665 55555TSN NSR34444 4440....
+....bhgg eggffea. .bggggfh hhga....
+....bith gsuhhga. .biihuuh isha....
+....bhhg hhihhga. .biihhhf hhha....
+....bhgf cdddhga. .biidddd hgga....
+....affe hiihdca. .bddiihh ffea....
+.....bhh huuhhga. .biiiuuh fea.....
+.....bji iiihhga. .biiiihh gga.....
+.....bji KKIbhga. .aiidKKI fga.....
+.....adK KKJIGa.. ..bKKKKJ Hba.....
+......BK KigGGa.. ..bKKjhH IA......
+......BK iVgGGA.. ..BKJiUf FA......
+......BJ ggfFGA.. ..BJJgfe FA......
+......BI GGFFEa.. ..bHIGFF EA......
+......-G GFFE;+.. ..-=GFFE D+......
+......+= =;;;;+.. ..-?=;;; ;+......
+.......- ????=+.. ..-????? +.......
+.......- ????=+.. ..-????? +.......
+.......- ????=+.. ..-????? +.......
+.......B JJJIIA.. ..AKJJJI A.......
+.......B IIIHA... ...BIIIH A.......
+.......A AAAAA... ...AAAAA A.......
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+""")
+# the boots, a pair in profile: weighted diving boots: leather uppers with a rolled cuff and a prismarine trim, a
+# shell shin plate, a brass ankle band and buckle, a domed shell toe cap, thick prismarine soles with brass weights
+icon32("turtle_shell_boots", TSG32, """
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ .....111 1110....
+........ ........ .....155 55550...
+........ ........ .....155 55550...
+........ .....111 11111DFF FEEEA...
+........ .....177 76665333 33220...
+........ .....177 766665gg f3430...
+........ .....BGG GGGGFFfg e3430...
+........ .....155 444331ef e3430...
+........ .....bji g45543de d3430...
+........ .....bii g4554333 b3430...
+........ .....bhh f4554335 TSR20...
+........ ....1ggf e45543QR SPRPN...
+........ ...16555 455543PQ SSRON...
+........ .11TTTTT TUTTRR33 33220...
+.....bbb bh4TSSSS STTTQR35 54430...
+...bbjji ihhf4555 4TTT3135 54430...
+..bjjiii hhhge566 64433335 54430...
+.biiiith hhgfe566 66554335 54430...
+.biiihhh ggffd566 665543FH HHHHHA..
+.ahhhhgg gffec566 665543DF EUUTDA..
+..bggggf feedc566 665543DF ERRRDA..
+.BJJJJJJ JJJJJIII IIIIIHAA AAAAAA..
+.BHHHHVV UFGGVVUE GVVUEA.. ........
+.AHHHHSS SFGGSSSE GSSSEA.. ........
+..AAAAAA AAAAAAAA AAAAAA.. ........
+........ ........ ........ ........
+........ ........ ........ ........
+........ ........ ........ ........
 """)
 
 
@@ -1128,14 +1252,21 @@ entity_textures()
 
 
 # ====================================================================== Turtle Shell armour layers (64 x 32)
-# Vanilla layout. Layer 1 (helmet, chestplate, boots) paints only the boots, on the lower legs; its head, body and
-# arm boxes stay transparent, because the vanilla Turtle Shell is the helmet and the chestplate is a 3D carapace
-# drawn by its own renderer (so a vanilla pass over it draws nothing). Layer 2 (leggings) paints the waist and legs.
-# Box faces (u, v, w, h, d): top, bottom, then right, front, left, back in a row under them.
-TSKIN = ramp("#1a2614", "#26361c", "#334824", "#425c2c", "#527135", "#658741", "#7c9e50", "#96b766")
-SCUTE = ramp("#18240f", "#263c19", "#344f21", "#43662a", "#567f33", "#6c973e", "#86ae4c")
-SEAM = ramp("#7d6f34", "#a8974a", "#cbbb6c", "#e4d796")
-PLAST = ramp("#8a7a4c", "#b0a06a", "#cfc08a", "#e6dab0")
+# Vanilla layout; the set's 3D pieces (lowpix turtle_shell_armor, client.oceangear.TurtleShellRenderers) are drawn
+# over these. Layer 1 is the diving suit under the chestplate: the body (mostly under the plastron and the carapace)
+# and the sleeves (shell scales at the shoulder, a prismarine cuff with a brass rivet, the hands bare); its head and
+# leg boxes stay transparent (the helmet and boots are wholly 3D). Layer 2 is the leggings: a row of shell scutes
+# round each thigh, a prismarine knee band behind the 3D knee guard, rubber shins with a prismarine hem, and a belt of
+# shell tassets round the hips. Same ramps as the 3D model (examples/src/turtle_shell_armor.py), light from the top
+# left. Box faces (u, v, w, h, d): top, bottom, then right, front, left, back in a row under them.
+SHELL_G = ramp("#0f2414", "#17331a", "#21431e", "#2c5422", "#386526", "#46772b", "#558a31", "#679c38", "#7caf42",
+               "#97c352", "#b7d86d")
+PRISM_T = ramp("#0a2422", "#10302d", "#163e3a", "#1c4c46", "#235c54", "#2a6c62", "#337d70", "#3e8f7f", "#4ba190",
+               "#5cb3a0", "#78c8b4", "#a3e1cd")
+BRASS_Y = ramp("#46290a", "#7a4c12", "#b07a21", "#deb143", "#f8e39c")
+LEATHER = ramp("#1c100a", "#28170e", "#352013", "#432918", "#52331e", "#623d24", "#73492b", "#855633")
+RUBBER = ramp("#0e1716", "#152120", "#1c2c2a", "#243835", "#2d4541", "#38544f")
+TORT_A = ramp("#6b3e17", "#965c23", "#c48638")
 
 
 def box_faces(u, v, w, h, d):
@@ -1146,124 +1277,118 @@ def box_faces(u, v, w, h, d):
 SIDE_LIGHT = {"front": 0.6, "left": 0.0, "right": 0.8, "back": -0.6, "top": 1.0, "bottom": -1.0}
 
 
-def skin_scales(fw, fh, face, x0=0, y0=0):
-    """Scaly turtle skin: offset rows of small round scales, each lit at its top-left and shaded at its base."""
-    T = np.full((fh, fw), 3.4 + SIDE_LIGHT[face])
-    for y in range(fh):
-        for x in range(fw):
-            gy = y + y0
-            off = 1 if (gy // 2) % 2 else 0
-            u = (x + x0 + off) % 3
-            vv = gy % 2
-            if vv == 1:
-                T[y, x] -= 1.0
-            elif u == 0:
-                T[y, x] += 1.0
-            if u == 2 and vv == 1:
-                T[y, x] -= 0.6
-    return quant(T, len(TSKIN), 0, 7)
+def tone(rmp, i):
+    return rmp[int(max(0, min(len(rmp) - 1, round(i))))]
 
 
-def shield_skin(fw, fh, face, x0=0, y0=0):
-    """Flipper skin (round 2): dark green shields in offset rows, each outlined by a pale seam on its lower and right
-    edges (light from the top-left), a lighter top-left texel."""
+def scute_rows(fw, fh, face, rows, x0=0):
+    """Shell scutes in rows down a face: each row of plates `rows[k]` texels tall, plates 2-3 wide staggered, a dark seam
+    at each plate's foot and right side, a lit lip along its top, a gold-brown fleck in some."""
     out = np.zeros((fh, fw, 4), np.uint8)
-    base = 3 + (1 if face in ("front", "right") else 0) - (1 if face == "back" else 0)
-    for y in range(fh):
-        for x in range(fw):
-            gy = y + y0
-            row = gy // 3
-            gx = x + x0 + (1 if row % 2 else 0)
-            u, v = gx % 3, gy % 3
-            if v == 2 or u == 2:
-                c = SEAM[1] if (v == 2 and u != 2) else SEAM[0]
-            elif u == 0 and v == 0:
-                c = TSKIN[min(7, base + 2)]
-            else:
-                c = TSKIN[base]
-            out[y, x] = c
+    lit = SIDE_LIGHT[face]
+    y = 0
+    for k, rh in enumerate(rows):
+        for yy in range(rh):
+            for x in range(fw):
+                gx = x + x0 + (1 if k % 2 else 0)
+                u = gx % 3
+                base = 6.0 + lit * 1.4 - k * 0.4 + (0.5 if (gx // 3 + k) % 2 else 0.0)
+                if yy == rh - 1:
+                    c = tone(SHELL_G, 1.5)
+                elif u == 2:
+                    c = tone(SHELL_G, base - 2.6)
+                elif yy == 0:
+                    c = tone(SHELL_G, base + 2.0)
+                elif u == 0 and yy == 1 and rh >= 4 and (gx // 3 + k) % 3 == 0:
+                    c = TORT_A[2]
+                else:
+                    c = tone(SHELL_G, base)
+                if y + yy < fh:
+                    out[y + yy, x] = c
+        y += rh
     return out
 
 
-def scute_band(fw, fh, face, flame=0):
-    """A shell scute across a face: a dark seam round it, a lit top lip, a growth ring one texel in, a pale-green flame."""
-    lit = 1 if face in ("front", "right") else (-1 if face == "back" else 0)
-    T = np.full((fh, fw), 4.0 + lit * 0.6)
-    T[1:-1, 1:-1] += 0.4
-    if fh > 4 and fw > 3:
-        T[2:-2, 1] -= 0.8
-        T[2:-2, -2] -= 0.8
-        T[-3, 1:-1] -= 0.8
-    T[0, :] = 6.0
-    T[-1, :] = 1.0
-    T[:, 0] = np.minimum(T[:, 0], 2.0)
-    T[:, -1] = np.minimum(T[:, -1], 2.0)
-    I = quant(T, len(SCUTE), 1, 6)
-    C = paint(I, SCUTE)
-    if fh > 3 and fw > 2:
-        fx = 1 + (flame % max(1, fw - 2))
-        C[1, fx] = rgba(SEAM[3])
-        C[2, fx] = rgba(SEAM[2])
-    return C
+def prism_band(fw, face, rows=2, rivet=False, x0=0):
+    """A prismarine band `rows` tall: a lit top row, mottled below, a brass rivet in the middle of the front."""
+    lit = SIDE_LIGHT[face]
+    out = np.zeros((rows, fw, 4), np.uint8)
+    for y in range(rows):
+        for x in range(fw):
+            i = 7.5 + lit * 1.5 - y * 1.6 + (0.8 if (x + x0 + y) % 3 == 0 else 0.0)
+            if y == 0:
+                i += 1.5
+            out[y, x] = tone(PRISM_T, i)
+    if rivet and face == "front":
+        out[rows // 2, fw // 2 - 1] = BRASS_Y[3]
+        out[rows // 2, fw // 2] = BRASS_Y[1]
+    return out
+
+
+def rubber(fw, fh, face, seam_x=None):
+    """Rubberised suit canvas: dark sea green, a lit top row, a stitched seam."""
+    lit = SIDE_LIGHT[face]
+    out = np.zeros((fh, fw, 4), np.uint8)
+    for y in range(fh):
+        for x in range(fw):
+            i = 3.0 + lit * 1.2 + (0.6 if y == 0 else 0.0) - (0.5 if (x + y) % 5 == 0 else 0.0)
+            if seam_x is not None and x == seam_x:
+                i = 1.0 if y % 2 else 4.5
+            out[y, x] = tone(RUBBER, i)
+    return out
 
 
 def armor_layers():
-    """Round 2: richer leggings and boots. Leggings: a shell scute over each thigh (seam, lit lip, growth ring, a
-    pale-green flame), a pale seam under it, shield-scaled skin below; a plastron belt round the waist in segments with
-    a scute buckle in front. Boots: shield-scaled flipper skin, a two-row scute cuff with a lit lip, a dark toe with
-    two pale claws, a pale plastron sole."""
     A1 = np.zeros((32, 64, 4), np.uint8)
     A2 = np.zeros((32, 64, 4), np.uint8)
-    # ---------------------------------------------------------------- boots (layer 1, lower 7 rows of the legs)
+    # ---------------------------------------------------------------- layer 1: the suit's body (under the plastron)
+    for face, (fx, fy, fw, fh) in box_faces(16, 16, 8, 12, 4).items():
+        if face == "bottom":
+            continue
+        if face == "top":
+            A1[fy:fy + fh, fx:fx + fw] = rubber(fw, fh, "top")
+            continue
+        C = rubber(fw, fh, face, seam_x=fw // 2 if face in ("left", "right") else None)
+        C[fh - 1] = tone(RUBBER, 1.0)
+        A1[fy:fy + fh, fx:fx + fw] = C
+    # ---------------------------------------------------------------- layer 1: the sleeves
+    for face, (fx, fy, fw, fh) in box_faces(40, 16, 4, 12, 4).items():
+        if face == "bottom":
+            continue
+        if face == "top":   # the shoulder, under the shell plates
+            A1[fy:fy + fh, fx:fx + fw] = scute_rows(fw, fh, "top", (2, 2))
+            continue
+        C = np.zeros((fh, fw, 4), np.uint8)
+        C[0:6] = scute_rows(fw, 6, face, (3, 3), x0=fx)
+        C[6:8] = rubber(fw, 2, face)
+        C[8:10] = prism_band(fw, face, 2, rivet=True, x0=fx)
+        C[10] = tone(PRISM_T, 2.0)                  # the cuff's dark lower lip; the hand stays bare
+        A1[fy:fy + fh, fx:fx + fw] = C
+    # ---------------------------------------------------------------- layer 2: the legs
     for face, (fx, fy, fw, fh) in box_faces(0, 16, 4, 12, 4).items():
         if face == "top":
             continue
-        if face == "bottom":                      # the sole: pale plastron, a seam down it
-            S = np.full((fh, fw), 2)
-            S[:, fw // 2] = 1
-            S[0, :] = 3
-            A1[fy:fy + fh, fx:fx + fw] = paint(S, PLAST)
+        if face == "bottom":
+            A2[fy:fy + fh, fx:fx + fw] = tone(RUBBER, 1.0)
             continue
-        rows = 7
-        C = shield_skin(fw, rows, face, fx, 0)
-        C[0:2] = scute_band(fw, 2, face)
-        C[0] = paint(np.full(fw, 6), SCUTE)
-        C[2] = paint(np.full(fw, 1), SEAM)
-        if face == "front":                       # the flipper toe: darker, two pale claws at its tip
-            C[rows - 1] = paint(np.full(fw, 1), TSKIN)
-            C[rows - 1, 0] = rgba(PLAST[3])
-            C[rows - 1, fw - 1] = rgba(PLAST[3])
-            C[rows - 2, 0] = rgba(PLAST[1])
-            C[rows - 2, fw - 1] = rgba(PLAST[1])
-        else:
-            C[rows - 1] = paint(np.full(fw, 1), TSKIN)
-        A1[fy + fh - rows:fy + fh, fx:fx + fw] = C
-    # ---------------------------------------------------------------- leggings (layer 2)
-    for face, (fx, fy, fw, fh) in box_faces(0, 16, 4, 12, 4).items():
-        if face in ("top", "bottom"):
-            continue
-        C = shield_skin(fw, fh, face, fx + 1, 1)
-        if face in ("front", "right", "left"):   # the thigh scute
-            ph = 7
-            C[0:ph] = scute_band(fw, ph, face, flame=fx)
-            C[ph] = paint(np.full(fw, 1), SEAM)
-        else:
-            C[0:3] = scute_band(fw, 3, face)
+        C = np.zeros((fh, fw, 4), np.uint8)
+        C[0:3] = scute_rows(fw, 3, face, (3,), x0=fx)          # the thigh (the 3D hip plate hangs over its side)
+        C[3:6] = prism_band(fw, face, 3, x0=fx)                # the knee, behind the 3D knee guard (y 6..9)
+        C[6:11] = rubber(fw, 5, face, seam_x=1 if face in ("left", "right") else None)
+        C[11] = prism_band(fw, face, 1, x0=fx)[0]              # the hem (the 3D boots cover the shin to y 5)
         A2[fy:fy + fh, fx:fx + fw] = C
-    # the waist: the plastron's rim as a belt round the hips (body box, lower 4 rows), a scute buckle in front
+    # ---------------------------------------------------------------- layer 2: the hips (lower body box)
     for face, (fx, fy, fw, fh) in box_faces(16, 16, 8, 12, 4).items():
         if face in ("top", "bottom"):
             continue
         rows = 4
-        P = np.full((rows, fw), 2.0 + SIDE_LIGHT[face] * 0.5)
-        P[0, :] += 1.2
-        P[rows - 1, :] -= 1.0
-        Q = quant(P, len(PLAST), 0, 5)
-        C = paint(Q, PLAST)
-        for x in range(0, fw, 3 if fw >= 8 else 2):
-            C[1:rows, x] = rgba(SEAM[1])
-        if face == "front":
-            C[0:rows, 3:5] = scute_band(2, rows, face)
+        C = np.zeros((rows, fw, 4), np.uint8)
+        for x in range(fw):     # a leather band, stitched
+            C[0, x] = tone(LEATHER, 4.5 + SIDE_LIGHT[face] + (1.5 if x % 2 == 0 else 0.0))
+        C[1:4] = scute_rows(fw, 3, face, (3,), x0=fx + 1)
+        if face == "front":     # a brass buckle in the middle of the band
+            C[0, fw // 2 - 1] = BRASS_Y[4]
+            C[0, fw // 2] = BRASS_Y[2]
         A2[fy + fh - rows:fy + fh, fx:fx + fw] = C
     put("textures/models/armor/turtle_shell_layer_1.png", A1)
     put("textures/models/armor/turtle_shell_layer_2.png", A2)
@@ -1408,7 +1533,10 @@ def check_tiles():
 
 # ====================================================================== output
 def write_all(root=ASSETS):
+    from winterworks_vanilla_icons import OWNED   # now vanilla's icons restyled: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)

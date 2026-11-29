@@ -1976,7 +1976,10 @@ def skin_mockup(base, overlays=(), size=64, scale=8):
 
 # ====================================================================== output
 def write_all():
+    from winterworks_vanilla_icons import OWNED   # now vanilla's icons restyled: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)
