@@ -17,6 +17,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -29,6 +30,8 @@ import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
@@ -49,9 +52,14 @@ import net.minecraft.world.phys.Vec3;
  * the hotbar beside a vanilla trident, a throw in flight on its soul-fire trail, a three-stack burst, a Skewer pin, the
  * recall chain, the plunge's shockwave, the enchanting table offering its enchantments and the Withered Commander
  * dropping its spearhead. Slow tick rates catch the fast moments. Then it quits.
+ *
+ * <p>With -Dwinterworks.javelinshots.v2=true instead, a short session for the javelin's own model (round 3), into
+ * screenshots/javelin_v2_*.png: the icons in the hotbar, held in first person cold and with three stacks of Soul Heat,
+ * held in third person, a throw in flight, and the javelin in item frames, dropped and stuck in the ground at night.
  */
 final class JavelinShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.javelinshots");
+    private static final boolean V2 = Boolean.getBoolean("winterworks.javelinshots.v2");
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
     private static int lastAt, ticks, frames, step, ticksAtStep, framesAtStep;
@@ -60,30 +68,17 @@ final class JavelinShots {
     private JavelinShots() {}
 
     static void init() {
-        if (!ENABLED) {
+        if (!ENABLED && !V2) {
             return;
         }
         ClientTickEvents.END_CLIENT_TICK.register(JavelinShots::tick);
         WorldRenderEvents.LAST.register(ctx -> frames++);
         int t = 40;
-        at(t, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.options.renderDistance().set(6);
-            mc.options.simulationDistance().set(5);
-            mc.options.bobView().set(false);
-            for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false",
-                    "gamerule sendCommandFeedback false", "gamerule doImmediateRespawn true", "time set 13000", "weather clear",
-                    "difficulty easy",
-                    // a nether-ish yard: blackstone and soul soil, a basalt wall, soul lanterns
-                    "fill -14 -61 -8 14 -61 30 minecraft:blackstone", "fill -4 -61 -8 4 -61 30 minecraft:soul_soil",
-                    "fill -14 -60 28 14 -55 28 minecraft:polished_blackstone_bricks",
-                    "fill -14 -54 28 14 -54 28 minecraft:polished_blackstone_brick_slab",
-                    "setblock -6 -60 26 minecraft:soul_lantern", "setblock 6 -60 26 minecraft:soul_lantern",
-                    "setblock -10 -60 6 minecraft:soul_lantern", "setblock 10 -60 6 minecraft:soul_lantern",
-                    "tp @s 0.5 -60 0.5 0 5"}) {
-                cmd(c);
-            }
-        });
+        at(t, JavelinShots::yard);
+        if (V2) {
+            v2(t);
+            return;
+        }
         // 1. held: the icons in the hotbar beside a vanilla trident, first person, a hot one, charged
         at(t += 10, () -> server((level, p) -> {
             p.getInventory().clearContent();
@@ -279,6 +274,106 @@ final class JavelinShots {
         at(t += 5, () -> Minecraft.getInstance().stop());
     }
 
+    /** A nether-ish yard: blackstone and soul soil, a blackstone-brick wall, soul lanterns; night, no mobs. */
+    private static void yard() {
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.renderDistance().set(6);
+        mc.options.simulationDistance().set(5);
+        mc.options.bobView().set(false);
+        for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false",
+                "gamerule sendCommandFeedback false", "gamerule doImmediateRespawn true", "time set 13000", "weather clear",
+                "difficulty easy",
+                // a nether-ish yard: blackstone and soul soil, a basalt wall, soul lanterns
+                "fill -14 -61 -8 14 -61 30 minecraft:blackstone", "fill -4 -61 -8 4 -61 30 minecraft:soul_soil",
+                "fill -14 -60 28 14 -55 28 minecraft:polished_blackstone_bricks",
+                "fill -14 -54 28 14 -54 28 minecraft:polished_blackstone_brick_slab",
+                "setblock -6 -60 26 minecraft:soul_lantern", "setblock 6 -60 26 minecraft:soul_lantern",
+                "setblock -10 -60 6 minecraft:soul_lantern", "setblock 10 -60 6 minecraft:soul_lantern",
+                "tp @s 0.5 -60 0.5 0 5"}) {
+            cmd(c);
+        }
+    }
+
+    /** The round-3 model: the hotbar, held (first person cold and hot, third person), thrown, framed and on the ground. */
+    private static void v2(int t) {
+        at(t += 10, () -> server((level, p) -> {
+            p.getInventory().clearContent();
+            p.getInventory().setItem(0, new ItemStack(WWItems.WITHERED_JAVELIN));
+            for (int s = 1; s <= 3; s++) {
+                p.getInventory().setItem(s, hot(s));
+            }
+            p.getInventory().setItem(4, new ItemStack(WWItems.WITHERED_SPEARHEAD));
+            p.getInventory().setItem(5, new ItemStack(WWItems.GILDED_BINDING));
+            p.getInventory().setItem(6, new ItemStack(Items.TRIDENT));
+            p.getInventory().setItem(7, new ItemStack(Items.BLAZE_ROD));
+            p.getInventory().setItem(8, new ItemStack(Items.MACE));
+        }));
+        at(t += 5, () -> select(0));
+        at(t += 30, () -> shot("v2_hotbar"));
+        at(t += 2, () -> select(3));
+        at(t += 20, () -> shot("v2_held_first_person_hot"));
+        at(t += 2, () -> {
+            Minecraft.getInstance().options.hideGui = true;   // (it hides the first-person hand too)
+            select(0);
+            camera(CameraType.THIRD_PERSON_FRONT);
+            Minecraft.getInstance().options.fov().set(40);
+            look(-150f, 12f, -40f);
+        });
+        at(t += 25, () -> shot("v2_held_third_person"));
+        at(t += 2, () -> {
+            select(3);
+            look(-120f, 8f, -40f);
+        });
+        at(t += 20, () -> shot("v2_held_third_person_hot"));
+        // two javelins in flight across the yard, seen from the side (a cold one, and one hot with three stacks), slowed
+        at(t += 2, () -> {
+            camera(CameraType.FIRST_PERSON);
+            Minecraft.getInstance().options.fov().set(50);
+            look(0f, 6f);
+        });
+        at(t += 10, () -> cmd("tick rate 2"));
+        at(t += 2, () -> server((level, p) -> {
+            p.teleportTo(level, 0.5, -60, 0.5, 0f, 6f);
+            for (int i = 0; i < 2; i++) {
+                ThrownJavelin j = new ThrownJavelin(level, p, i == 0 ? new ItemStack(WWItems.WITHERED_JAVELIN) : hot(3));
+                j.moveTo(2.6 + 0.8 * i, -58.1 - 0.9 * i, 5.0 + 0.6 * i, 0f, 0f);
+                j.setDeltaMovement(-0.6, 0.04, 0.0);
+                level.addFreshEntity(j);
+            }
+        }));
+        at(t += 3, () -> shot("v2_thrown"));
+        at(t += 2, () -> shot("v2_thrown_2"));
+        at(t += 2, () -> cmd("tick rate 20"));
+        // in item frames on the wall (cold, hot, turned), one dropped and one stuck in the ground before them
+        at(t += 30, () -> server((level, p) -> {
+            killAll(level);
+            for (int i = 0; i < 3; i++) {
+                ItemFrame frame = new ItemFrame(level, new BlockPos(-1 + i, -58, 27), Direction.NORTH);
+                frame.setItem(i == 1 ? hot(3) : new ItemStack(WWItems.WITHERED_JAVELIN));
+                frame.setRotation(i == 2 ? 1 : 0);
+                level.addFreshEntity(frame);
+            }
+            ItemEntity drop = new ItemEntity(level, -0.6, -59.9, 24.2, new ItemStack(WWItems.WITHERED_JAVELIN));
+            drop.setPickUpDelay(32767);
+            drop.setDeltaMovement(0, 0, 0);
+            level.addFreshEntity(drop);
+            ThrownJavelin stuck = new ThrownJavelin(level, p, new ItemStack(WWItems.WITHERED_JAVELIN));
+            stuck.moveTo(1.9, -58.6, 24.6, 0f, 0f);
+            stuck.setDeltaMovement(0.15, -1.2, 0.25);
+            level.addFreshEntity(stuck);
+            p.getInventory().setItem(p.getInventory().selected, ItemStack.EMPTY);
+            p.teleportTo(level, 0.5, -60, 21.6, 0f, 4f);
+        }));
+        at(t += 40, () -> shot("v2_frames_and_ground"));
+        at(t += 5, () -> Minecraft.getInstance().stop());
+    }
+
+    private static ItemStack hot(int stacks) {
+        ItemStack hot = new ItemStack(WWItems.WITHERED_JAVELIN);
+        hot.set(Javelin.SOUL_HEAT, new SoulHeat(stacks, Long.MAX_VALUE / 2));
+        return hot;
+    }
+
     private static boolean ours(ServerLevel level, int clue) {
         if (clue < 0) {
             return false;
@@ -295,11 +390,13 @@ final class JavelinShots {
     }
 
     private static void killAll(ServerLevel level) {
+        List<net.minecraft.world.entity.Entity> doomed = new ArrayList<>();   // not while iterating the level's entities
         for (var e : level.getAllEntities()) {
-            if (!(e instanceof ServerPlayer) && e.isAlive()) {
-                e.discard();
+            if (e != null && !(e instanceof ServerPlayer) && e.isAlive()) {
+                doomed.add(e);
             }
         }
+        doomed.forEach(net.minecraft.world.entity.Entity::discard);
     }
 
     private static void at(int tick, Runnable r) {

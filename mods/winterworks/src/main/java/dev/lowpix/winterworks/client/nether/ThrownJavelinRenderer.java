@@ -20,18 +20,18 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 /**
- * A thrown Withered Javelin: the same 3D model as in the hand, about two blocks long, flying point first (vanilla
- * ArrowRenderer's frame), quivering when it sticks, its point sunk a little into whatever it hit. It burns with soul
- * fire when it carries spent Soul Heat (the whole javelin glows) and its head glows with unspent heat. While it is
- * recalled a chain of soul fire runs from it to the thrower's hand (additive links, flickering), and soul flames drift
- * off it (ThrownJavelin#tick).
+ * A thrown Withered Javelin: the same 3D model as in the hand (its blaze rod and soul fire glowing, the ribbons
+ * streaming), about two blocks long, flying point first (vanilla ArrowRenderer's frame), quivering when it sticks, its
+ * point sunk a little into whatever it hit. It burns with soul fire when it carries spent Soul Heat (the whole javelin
+ * glows) and its head glows with unspent heat. While it is recalled a chain of soul fire runs from it to the thrower's
+ * hand (additive links, flickering), and soul flames drift off it (ThrownJavelin#tick).
  */
 public class ThrownJavelinRenderer extends EntityRenderer<ThrownJavelin> {
-    private static final ResourceLocation TEXTURE = Winterworks.id("textures/entity/netherite_spear.png");
+    private static final ResourceLocation TEXTURE = Winterworks.id("textures/entity/withered_javelin.png");
     /** Blocks per model pixel (the 42 px javelin flies about 1.9 blocks long). */
     private static final float SIZE = 0.72f;
     /** Model pixels from the grip to the point. */
-    private static final float POINT = 25f;
+    private static final float POINT = 26.5f;
     private static final float LINK = 0.28f;
 
     public ThrownJavelinRenderer(EntityRendererProvider.Context ctx) {
@@ -47,8 +47,11 @@ public class ThrownJavelinRenderer extends EntityRenderer<ThrownJavelin> {
     public void render(ThrownJavelin j, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         WWModel<Entity> m = WitheredJavelinRenderer.model();
         float time = j.tickCount + partial;
-        m.reset();
-        m.clip("idle", (time / 20f * (j.stuck() ? 1f : 3f)) % 2f);
+        int heat = Minecraft.getInstance().level == null ? 0 : Javelin.heat(j.syncedStack(), Minecraft.getInstance().level);
+        boolean burning = j.spend() > 0 && !j.stuck();
+        int hot = Math.max(heat, burning ? j.spend() : 0);
+        float pulse = burning ? 1f : 0f;
+        WitheredJavelinRenderer.pose(m, (time / 20f * (j.stuck() ? 1f : 3f)) % 2f, hot, pulse, time);
         pose.pushPose();
         pose.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partial, j.yRotO, j.getYRot()) - 90f));
         pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, j.xRotO, j.getXRot())));
@@ -60,11 +63,10 @@ public class ThrownJavelinRenderer extends EntityRenderer<ThrownJavelin> {
         pose.translate(-(POINT * SIZE / 16f - 0.3f), 0f, 0f);   // the point a little ahead, so a stuck javelin sinks in
         pose.mulPose(Axis.ZP.rotationDegrees(90f));   // the model's point (-Y) along +X
         pose.scale(SIZE, SIZE, SIZE);
-        int heat = Minecraft.getInstance().level == null ? 0 : Javelin.heat(j.syncedStack(), Minecraft.getInstance().level);
-        boolean burning = j.spend() > 0 && !j.stuck();
         RenderType base = RenderType.entityCutoutNoCull(m.texture);
         m.renderToBuffer(pose, buffers.getBuffer(base), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        WitheredJavelinRenderer.glow(m, pose, buffers, Math.max(heat, burning ? j.spend() : 0), burning ? 1f : 0f, time, burning);
+        WitheredJavelinRenderer.emissive(m, pose, buffers, hot, pulse, time);
+        WitheredJavelinRenderer.glow(m, pose, buffers, hot, pulse, time, burning);
         pose.popPose();
         if (j.recalling() && j.getOwner() != null) {
             chain(j, j.getOwner(), partial, pose, buffers);

@@ -42,7 +42,9 @@ class JavelinIconsTest(unittest.TestCase):
         for s in range(4):
             name = "withered_javelin_icon" + (f"_heat_{s}" if s else "")
             teal.append(sum(1 for r, g, b, a in pixels(ims[name]) if a and g > r + 40 and b > r + 40))
-        self.assertEqual(teal[0], 0, "a cold javelin has no soul fire")
+        # cold, it already burns a little (the blade's soul-fire edge glow, its runes, the caged flame: the 3D model's
+        # look); every Soul Heat stack adds more
+        self.assertGreater(teal[0], 0, "a cold javelin keeps its soul-fire glow")
         self.assertTrue(teal[0] < teal[1] < teal[2] < teal[3], teal)
 
 

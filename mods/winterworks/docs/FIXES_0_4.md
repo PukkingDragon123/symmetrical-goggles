@@ -368,12 +368,19 @@ with its own way of fighting, like the mace: thrown, combo-driven, with a unique
 (the mechanics), `WitheredJavelinItem`, `ThrownJavelin`; client: `client.nether.JavelinClient`,
 `WitheredJavelinRenderer`, `ThrownJavelinRenderer`; tests: `test.JavelinTests`.
 
-* **Look.** The 3D model is the old spear from the Commander's art round, unchanged (`examples/src/netherite_spear.py`,
-  model `netherite_spear`): blackened netherite and gold, a leaf blade, a crimson pennant. It is used in the hand, in
-  flight, stuck in the ground or a wall, dropped and in item frames; the Commander keeps wielding it. In slots it is a
-  32 x 32 icon of our own (`examples/src/withered_javelin_icons.py`): a blackened-netherite blade with a gold inlay, gold
-  fittings and lugs, a blaze-rod haft with a crimson grip wound in gold wire, and the little pennant. The Withered
-  Spearhead and the Gilded Binding (a crimson sleeve wound with gold wire) are 32 x 32 icons too. No black outlines.
+* **Look.** Its own 3D model (round 3: `examples/src/withered_javelin.py`, model `withered_javelin`, density 4), about
+  the old spear's length (42 px) but slimmer and lighter, in blaze, the Commander's wither-black netherite and gold, and
+  soul fire: a **blaze-rod haft** glowing golden-orange down its core, with ember bands and tiny ember specks floating
+  in its texture (emissive), wrapped at the grip in the **Gilded Binding** (crimson wound with gold wire); a **caged
+  soul flame** between head and haft (a teal flame in a gold cage, emissive) trailing two gold-edged crimson ribbons;
+  and the **Withered Spearhead**: a wither-skull socket with gem-like soul-fire eyes and small gold horns, and a
+  slender wither-black netherite blade with gold trim, a channel of soul-fire runes and a soul-fire edge glow
+  (emissive). Soul Heat makes the soul fire burn brighter and the caged flame swell, and lights the head teal. It is
+  used in the hand, in flight, stuck in the ground or a wall, dropped and in item frames; the Commander keeps its own
+  spear (part of its model). In slots it is a 32 x 32 icon of our own (`examples/src/withered_javelin_icons.py`), drawn
+  to match: the blaze haft and binding, the caged flame and ribbons, the skull and the black-gold blade with teal
+  runes, hotter per stack. The Withered Spearhead (skull socket and blade) and the Gilded Binding (a crimson sleeve
+  wound with gold wire) are 32 x 32 icons too. No black outlines, no sawtooth.
 * **Getting one.** Killing the Withered Commander always drops **one Withered Spearhead** (and still 1-3 Ancient
   Debris). Bastion remnant chests can hold a **Gilded Binding** (25% of treasure-room chests, 10% of the others: bridge,
   hoglin stable, other; added by loot table modification). Craft spearhead over binding over blaze rod, in one column.
@@ -402,7 +409,7 @@ with its own way of fighting, like the mace: thrown, combo-driven, with a unique
   damage a level; Soul Heat lasts 2 s longer a level), **Vault** I-II (sneak-jump to dash to your stuck javelin, up to 24
   or 40 blocks, no fall damage on the way; exclusive with Tether: `#winterworks:exclusive_set/javelin_return`). Plus
   vanilla Unbreaking and Mending.
-* **Animations.** First person: the charge draws it back (vanilla's spear pose), it trembles and its pennant streams
+* **Animations.** First person: the charge draws it back (vanilla's spear pose), it trembles and its ribbons stream
   when full, the jab thrusts it straight out, the empty hand reaches down after a plunge and is held out trembling
   during a recall, and a caught javelin spins into the hand. Third person (synced, everyone sees them): raised over
   the shoulder point-first while charging, the throw's follow-through, the jab, the plunge (one arm reaching down after
@@ -412,6 +419,8 @@ with its own way of fighting, like the mace: thrown, combo-driven, with a unique
   by `tools/data_nether.py`. Particles are vanilla's soul fire, soul and smoke.
 * **Compatibility.** The item is `winterworks:withered_javelin`; the old id `winterworks:netherite_spear` is an alias
   (`RegistryAliases`, a lookup-only mixin on MappedRegistry), so old saves keep their spears as javelins.
-* Screenshots: `docs/screenshots/javelin_*.png` (held, charged, thrown with its trail, a 3-stack burst, a plunge's
+* Screenshots: `docs/screenshots/javelin_v2_*.png` (the round-3 model: the hotbar, held in first and third
+  person, cold and with three stacks, thrown, in item frames, dropped and stuck in the ground) and the earlier
+  `docs/screenshots/javelin_*.png` (held, charged, thrown with its trail, a 3-stack burst, a plunge's
   shockwave, the recall chain, the enchanting table offering the javelin's enchantments, the icons in the hotbar
   beside a vanilla trident, the Commander dropping its spearhead).
