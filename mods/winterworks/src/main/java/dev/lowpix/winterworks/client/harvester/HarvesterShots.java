@@ -248,7 +248,10 @@ final class HarvesterShots {
             }
         }));
         at(t += 3, () -> tp(x0 - 10.5, Y, z0 + 12.5));
-        at(t += 2, () -> {
+        t += 2;   // far from the other scenes: wait until the client has it (and its chunks drawn) before it sets off
+        when(t, () -> Minecraft.getInstance().level != null && Minecraft.getInstance().level.getEntity(walkerId) != null, 600, () -> {});
+        if (!SCENES.contains("rakeonly")) {   // joints,rakeonly: just the rake
+        at(t += 60, () -> {
             walkSpeed = 0.11;
             walkUntilX = x0 + 12;
         });
@@ -266,6 +269,7 @@ final class HarvesterShots {
         at(t += 1, () -> shot("fixed_run_legs"));
         at(t += 3, () -> follow(walkerId, 3.4, -2.4, 2.2, 0.9, 1.4));
         at(t += 1, () -> shot("fixed_run_arms"));
+        }
         at(t += 8, () -> {
             walkSpeed = 0;
             server(level -> {
@@ -278,7 +282,7 @@ final class HarvesterShots {
             });
         });
         t += 2;
-        when(t, () -> raking(walkerId), 600, () -> follow(walkerId, 3.0, 2.2, 1.5, 1.6, 0.8));
+        when(t, () -> raking(walkerId), 1600, () -> follow(walkerId, 3.0, 2.2, 1.5, 1.6, 0.8));
         at(t += 1, () -> shot("fixed_rake_claws"));
         at(t += 30, () -> {});
         t += 1;
