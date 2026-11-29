@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
@@ -95,6 +96,7 @@ public final class Couplings {
             return InteractionResult.PASS;
         });
         ServerTickEvents.END_WORLD_TICK.register(Couplings::physics);
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> track(entity, link(entity)));
         EntityTrackingEvents.START_TRACKING.register((entity, player) -> {
             if (entity instanceof AbstractMinecart cart && entity.level() instanceof ServerLevel sl) {
                 link(cart).back().map(sl::getEntity).ifPresent(b ->
@@ -120,6 +122,23 @@ public final class Couplings {
             e.removeAttached(LINK);
         } else {
             e.setAttached(LINK, l);
+        }
+        track(e, l);
+    }
+
+    /**
+     * The carts pulling a coupled cart behind them, so the physics only visits those instead of every loaded entity.
+     * Weak: a cart that unloads or is removed drops out by itself; one that loads with a saved link joins on load.
+     */
+    private static final java.util.Set<AbstractMinecart> FRONTS = java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private static void track(Entity e, Link l) {
+        if (e instanceof AbstractMinecart cart && !cart.level().isClientSide) {
+            if (l.back().isPresent()) {
+                FRONTS.add(cart);
+            } else {
+                FRONTS.remove(cart);
+            }
         }
     }
 
@@ -253,8 +272,14 @@ public final class Couplings {
 
     /** Spring + damper between every coupled pair, run after the carts have moved this tick. */
     private static void physics(ServerLevel level) {
-        for (Entity e : level.getAllEntities()) {
-            if (!(e instanceof AbstractMinecart front) || front.isRemoved()) {
+        if (FRONTS.isEmpty()) {
+            return;
+        }
+        for (AbstractMinecart front : new ArrayList<>(FRONTS)) {
+            if (front.isRemoved() || front.level() != level) {
+                if (front.isRemoved()) {
+                    FRONTS.remove(front);
+                }
                 continue;
             }
             Optional<UUID> backId = link(front).back();
