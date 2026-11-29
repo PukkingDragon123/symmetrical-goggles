@@ -100,47 +100,7 @@ ICONS["frost_crystal"] = spec([
     "rime": {"base": "#c8dcea", "steps": 5, "hue_shift": 20, "texture": "stone"}},
     effects={"sparkle": "auto"}, seed=7)
 
-# ---------------------------------------------------------------- raw anglerfish: a round dark fish, one fang above and
-# one below, a pale belly, and its lure glowing on a stalk over its mouth
-ICONS["raw_anglerfish"] = spec([
-    {"type": "polygon", "points": [[23, 13], [30, 8], [30, 24], [23, 19]], "material": "skin", "form": "bevel",
-     "bevel": 1.5, "part": "tail", "z": 0, "bias": -0.1},
-    {"type": "ellipse", "center": [15, 17], "radii": [11, 9], "material": "skin", "form": "dome", "part": "body", "z": 1},
-    {"type": "ellipse", "center": [13, 22], "radii": [8, 3.5], "material": "belly", "form": "dome", "part": "belly",
-     "z": 2, "clip": ["body"]},
-    {"type": "polygon", "points": [[3, 17], [11, 19], [11, 21], [4, 24]], "material": "mouth", "form": "flat",
-     "part": "mouth", "z": 3},
-    {"type": "stroke", "points": [[12, 9], [10, 4], [5, 3], [3, 7]], "width": 1.2, "material": "skin", "form": "cylinder",
-     "part": "stalk", "z": 2},
-    {"type": "pixels", "at": [1, 7], "art": [".ccc.", "cWwcc", "cwccC", "ccccC", ".CCC."],
-     "key": {"c": "#6fe6ee", "W": "#ffffff", "w": "#c8fbff", "C": "#2aa8b8"}},
-    {"type": "pixels", "at": [9, 12], "art": ["oo", "Ww", "wo"], "key": {"o": "#2a2232", "W": "#f6eea0", "w": "#c8b048"}},
-    {"type": "pixels", "at": [5, 18], "art": ["t.", "t."], "key": {"t": "#ece6d8"}},
-    {"type": "pixels", "at": [8, 21], "art": ["t", "t"], "key": {"t": "#d8d0c0"}},
-], {"skin": {"base": "#5a4c62", "steps": 7, "hue_shift": -16, "contrast": 1.3, "texture": "organic"},
-    "belly": {"base": "#9a8c96", "steps": 5, "hue_shift": -10},
-    "mouth": {"base": "#4a1a28", "steps": 3},
-    "lure": {"base": "#6fe6ee", "steps": 5, "emissive": 1.0, "hue_shift": 12}},
-    effects={"glow": {"color": "#6fe6ee", "radius": 2.5, "alpha": 0.45}}, seed=11)
 
-# ---------------------------------------------------------------- raw Gucker meat: a thick violet steak, a cap of pale
-# fat and marbling
-ICONS["gucker_meat"] = spec([
-    {"type": "stroke", "points": [[18, 13], [24, 7], [27, 4]], "width": 2.4, "material": "bone", "form": "cylinder",
-     "part": "bone", "z": 0},
-    {"type": "ellipse", "center": [27.5, 3.8], "radii": [2.4, 2.0], "material": "bone", "form": "dome", "part": "knob1",
-     "z": 0.5},
-    {"type": "ellipse", "center": [29, 5.5], "radii": [1.8, 1.8], "material": "bone", "form": "dome", "part": "knob2",
-     "z": 0.4, "bias": -0.1},
-    {"type": "polygon", "points": [[4, 18], [6, 12], [11, 8], [18, 8], [23, 12], [24, 18], [21, 24], [14, 28], [8, 27],
-                                   [5, 23]],
-     "material": "flesh", "form": "pillow", "bevel": 3.5, "part": "meat", "z": 1},
-    {"type": "polygon", "points": [[4, 18], [6, 12], [11, 8], [18, 8], [23, 12], [21, 13], [17, 11], [11, 11], [7, 14],
-                                   [6, 18]],
-     "material": "fat", "form": "pillow", "bevel": 1.2, "part": "fat", "z": 2},
-], {"flesh": {"base": "#b04c8e", "steps": 7, "hue_shift": -14, "contrast": 1.3, "texture": "organic"},
-    "fat": {"base": "#f2dcea", "steps": 5, "hue_shift": -10},
-    "bone": {"base": "#e8e0cc", "steps": 5, "hue_shift": 10}}, seed=13)
 
 # ---------------------------------------------------------------- Monolith Eye: a chip of the Monolith's obsidian with one
 # of its gem-like violet eyes still glowing in it
@@ -192,12 +152,262 @@ ICONS["icebreaker_horn"] = spec([
     "ring": {"base": "#4c7298", "steps": 3},
     "cut": {"base": "#cfe2ee", "steps": 4}}, seed=23)
 
-SAMPLE = list(ICONS)
+# ---------------------------------------------------------------- shared materials of the cold set
+FUR = {"base": "#eeebe6", "steps": 7, "hue_shift": 24, "contrast": 1.3, "texture": "fur"}
+FURSHADE = {"base": "#b8b4bc", "steps": 4, "hue_shift": 24}
+LEATHER = {"base": "#7a4c2c", "steps": 6, "hue_shift": 14, "texture": "leather"}
+BONE = {"base": "#e8e0cc", "steps": 6, "hue_shift": 10}
+TOGGLE = {"b": "#f4ecd8", "B": "#bfae8c", "l": "#6a4428"}
+
+# ---------------------------------------------------------------- icicle: a long spike of clear ice hanging from a
+# frosted lump, a white glint down its lit edge
+ICONS["icicle"] = spec([
+    {"type": "polygon", "points": [[9, 5], [21, 4], [19, 12], [17, 20], [15, 30], [13, 21], [11, 12]],
+     "material": "ice", "form": "ridge", "part": "spike"},
+    {"type": "polygon", "points": [[20, 6], [24, 8], [22, 13], [21, 17], [19, 11]], "material": "ice", "form": "ridge",
+     "part": "spike2", "z": 0.5, "bias": -0.15},
+    {"type": "ellipse", "center": [15.5, 4.5], "radii": [8, 3], "material": "rime", "form": "dome", "part": "cap", "z": 2},
+    {"type": "stroke", "points": [[12, 7], [13, 15], [14.5, 25]], "width": 0.8, "material": "glint", "form": "flat",
+     "part": "glint", "z": 3},
+], {"ice": {"base": "#86c6ee", "steps": 8, "hue_shift": 28, "spec": 1.0, "spec_threshold": 0.9, "contrast": 1.5,
+            "rim": 1.2, "texture": "crystal"},
+    "rime": {"base": "#e2eef6", "steps": 5, "hue_shift": 20, "texture": "stone"},
+    "glint": {"base": "#f4fcff", "steps": 2}}, seed=29)
+
+# ---------------------------------------------------------------- Cobblestone Ball: cobbles packed hard into a ball,
+# grey stones bedded in darker mortar, lit from the top left
+COBBLES = [([11, 9], [4.2, 3.4], 0.12), ([20, 8], [4, 3.2], 0.05), ([7, 16], [3.4, 4], 0.08), ([15, 16], [4.4, 3.8], 0.0),
+           ([24, 15], [3.6, 4.2], -0.12), ([10, 23], [4.2, 3.4], -0.06), ([19, 23], [4.4, 3.6], -0.16), ([26, 22], [2.6, 3], -0.2)]
+ICONS["cobble_ball"] = spec([
+    {"type": "ellipse", "center": [16, 16], "radii": [13, 13], "material": "mortar", "form": "dome", "part": "ball"}] + [
+    {"type": "ellipse", "center": c, "radii": r, "material": "stone", "form": "bevel", "bevel": 1.2, "part": f"cob{i}",
+     "z": 2, "bias": b, "clip": ["ball"]} for i, (c, r, b) in enumerate(COBBLES)], {
+    "mortar": {"base": "#5a5960", "steps": 5, "hue_shift": 20, "texture": "stone"},
+    "stone": {"base": "#9a979a", "steps": 7, "hue_shift": 18, "contrast": 1.3, "texture": "stone"}}, seed=31)
+
+# ---------------------------------------------------------------- polar bear fur: a polar bear's pelt laid flat: head and
+# round ears at the top, four paws spread with dark claws, thick white fur
+ICONS["polar_bear_fur"] = spec([
+    {"type": "ellipse", "center": [16, 18], "radii": [9, 9.5], "material": "fur", "form": "pillow", "part": "body"},
+    {"type": "ellipse", "center": [6, 11], "radii": [4.2, 2.6], "angle": -35, "material": "fur", "form": "dome",
+     "part": "paw1", "z": 0.5, "bias": 0.06},
+    {"type": "ellipse", "center": [26, 11], "radii": [4.2, 2.6], "angle": 35, "material": "fur", "form": "dome",
+     "part": "paw2", "z": 0.5},
+    {"type": "ellipse", "center": [6, 26], "radii": [4.2, 2.6], "angle": 35, "material": "fur", "form": "dome",
+     "part": "paw3", "z": 0.5, "bias": -0.04},
+    {"type": "ellipse", "center": [26, 26], "radii": [4.2, 2.6], "angle": -35, "material": "fur", "form": "dome",
+     "part": "paw4", "z": 0.5, "bias": -0.1},
+    {"type": "ellipse", "center": [16, 7], "radii": [5, 4.4], "material": "fur", "form": "dome", "part": "head", "z": 2,
+     "bias": 0.08},
+    {"type": "ellipse", "center": [12, 3.6], "radii": [1.8, 1.6], "material": "fur", "form": "dome", "part": "ear1", "z": 1.5},
+    {"type": "ellipse", "center": [20, 3.6], "radii": [1.8, 1.6], "material": "fur", "form": "dome", "part": "ear2", "z": 1.5},
+    {"type": "pixels", "at": [14, 7], "art": ["k..k", ".nn.", ".nn."], "key": {"k": "#3e3846", "n": "#4a4452"}},
+    {"type": "pixels", "at": [2, 9], "art": ["c.", ".c"], "key": {"c": "#5a5262"}},
+    {"type": "pixels", "at": [28, 9], "art": [".c", "c."], "key": {"c": "#5a5262"}},
+    {"type": "pixels", "at": [2, 27], "art": [".c", "c."], "key": {"c": "#5a5262"}},
+    {"type": "pixels", "at": [28, 27], "art": ["c.", ".c"], "key": {"c": "#5a5262"}},
+], {"fur": FUR}, seed=37)
+
+# ---------------------------------------------------------------- Frost Mauler fang: a great curved ivory fang, its root
+# rimed with blue frost, a glint along its lit side
+ICONS["mauler_fang"] = spec([
+    {"type": "stroke", "points": [[7, 27], [10, 21], [15, 15], [20, 10], [24, 6], [26, 3]],
+     "width": [6.2, 5.6, 4.6, 3.4, 2.0, 0.7], "material": "ivory", "form": "cylinder", "part": "fang"},
+    {"type": "stroke", "points": [[4.5, 25], [9.5, 29]], "width": 2.4, "material": "frost", "form": "cylinder",
+     "part": "root", "z": 2, "clip": ["fang"]},
+    {"type": "stroke", "points": [[9, 21], [14, 15], [19, 10]], "width": 0.7, "material": "glint", "form": "flat",
+     "part": "glint", "z": 3},
+], {"ivory": {"base": "#e2dac2", "steps": 7, "hue_shift": 12, "contrast": 1.35, "spec": 0.6},
+    "frost": {"base": "#8fb0c8", "steps": 5, "hue_shift": 20, "texture": "crystal"},
+    "glint": {"base": "#fbf8ec", "steps": 2}}, seed=41)
+
+# ---------------------------------------------------------------- Wither bone: a charred thigh bone, coal-black and ash
+# grey, embers still glowing in its cracks
+ICONS["wither_bone"] = spec([
+    {"type": "stroke", "points": [[8, 24], [16, 16], [24, 8]], "width": 3.4, "material": "char", "form": "cylinder",
+     "part": "shaft"},
+    {"type": "ellipse", "center": [5.5, 24.5], "radii": [2.6, 2.6], "material": "char", "form": "dome", "part": "k1", "z": 1},
+    {"type": "ellipse", "center": [7.5, 27], "radii": [2.6, 2.6], "material": "char", "form": "dome", "part": "k2", "z": 0.9,
+     "bias": -0.1},
+    {"type": "ellipse", "center": [24.5, 5], "radii": [2.6, 2.6], "material": "char", "form": "dome", "part": "k3", "z": 1,
+     "bias": 0.1},
+    {"type": "ellipse", "center": [27, 7.5], "radii": [2.6, 2.6], "material": "char", "form": "dome", "part": "k4", "z": 0.9},
+    {"type": "pixels", "at": [12, 18], "art": ["..e", ".E.", "e.."], "key": {"e": "#c0501e", "E": "#f09040"}},
+    {"type": "pixels", "at": [19, 11], "art": [".e", "E."], "key": {"e": "#c0501e", "E": "#f09040"}},
+], {"char": {"base": "#5e5a62", "steps": 7, "hue_shift": 18, "contrast": 1.4, "texture": "stone"}}, seed=43)
+
+# ---------------------------------------------------------------- fur hood: a deep hood of white fur, a fluffy rim round
+# the face, tied under the chin with a leather strap and a bone toggle
+ICONS["fur_hood"] = spec([
+    {"type": "polygon", "points": [[5, 26], [4, 15], [8, 6], [16, 3], [24, 6], [28, 15], [27, 26], [21, 24], [11, 24]],
+     "material": "fur", "form": "pillow", "bevel": 4, "part": "hood"},
+    {"type": "ellipse", "center": [16, 17], "radii": [7, 7.5], "material": "face", "form": "flat", "part": "opening",
+     "z": 1},
+    {"type": "ellipse", "center": [16, 16.5], "radii": [8.6, 9], "material": "fur", "form": "dome", "part": "rim", "z": 0.8,
+     "bias": 0.12},
+    {"type": "polygon", "points": [[9, 24], [23, 24], [22, 27], [10, 27]], "material": "leather", "form": "pillow",
+     "bevel": 1, "part": "strap", "z": 2},
+    {"type": "pixels", "at": [14, 24], "art": ["lbbBl", "lbbBl"], "key": TOGGLE},
+], {"fur": FUR, "face": {"base": "#4a4452", "steps": 4, "hue_shift": 20}, "leather": LEATHER}, seed=47)
+
+# ---------------------------------------------------------------- fur leggings: white fur breeches, a leather belt with a
+# bone toggle, fluffy cuffs
+ICONS["fur_leggings"] = spec([
+    {"type": "polygon", "points": [[7, 6], [25, 6], [26, 27], [19, 27], [17, 13], [15, 13], [13, 27], [6, 27]],
+     "material": "fur", "form": "pillow", "bevel": 3, "part": "legs"},
+    {"type": "polygon", "points": [[6.5, 4], [25.5, 4], [25.5, 8], [6.5, 8]], "material": "leather", "form": "pillow",
+     "bevel": 1, "part": "belt", "z": 2},
+    {"type": "ellipse", "center": [9.5, 27], "radii": [4.4, 2.4], "material": "fur", "form": "dome", "part": "cuff1", "z": 2,
+     "bias": 0.12},
+    {"type": "ellipse", "center": [22.5, 27], "radii": [4.4, 2.4], "material": "fur", "form": "dome", "part": "cuff2",
+     "z": 2, "bias": 0.0},
+    {"type": "pixels", "at": [14, 5], "art": ["lbbBl", "lbbBl"], "key": TOGGLE},
+], {"fur": FUR, "leather": LEATHER}, seed=53)
+
+# ---------------------------------------------------------------- fur boots: a pair of white fur boots on leather soles,
+# laced with leather, fluffy at the top
+ICONS["fur_boots"] = spec([
+    {"type": "polygon", "points": [[3, 9], [12, 9], [12, 21], [14, 23], [14, 27], [3, 27]], "material": "fur",
+     "form": "pillow", "bevel": 2.5, "part": "boot1"},
+    {"type": "polygon", "points": [[18, 9], [27, 9], [27, 21], [29, 23], [29, 27], [18, 27]], "material": "fur",
+     "form": "pillow", "bevel": 2.5, "part": "boot2", "bias": -0.08},
+    {"type": "ellipse", "center": [7.5, 9], "radii": [5.4, 2.6], "material": "fur", "form": "dome", "part": "cuff1", "z": 2,
+     "bias": 0.14},
+    {"type": "ellipse", "center": [22.5, 9], "radii": [5.4, 2.6], "material": "fur", "form": "dome", "part": "cuff2",
+     "z": 2, "bias": 0.04},
+    {"type": "polygon", "points": [[2.5, 26], [14.5, 26], [14.5, 29], [2.5, 29]], "material": "leather", "form": "pillow",
+     "bevel": 1, "part": "sole1", "z": 2},
+    {"type": "polygon", "points": [[17.5, 26], [29.5, 26], [29.5, 29], [17.5, 29]], "material": "leather",
+     "form": "pillow", "bevel": 1, "part": "sole2", "z": 2},
+    {"type": "stroke", "points": [[4, 17], [11, 15]], "width": 1.3, "material": "leather", "form": "cylinder",
+     "part": "lace1", "z": 3},
+    {"type": "stroke", "points": [[19, 17], [26, 15]], "width": 1.3, "material": "leather", "form": "cylinder",
+     "part": "lace2", "z": 3},
+], {"fur": FUR, "leather": LEATHER}, seed=59)
+
+# ---------------------------------------------------------------- the anglerfish, from our female anglerfish model
+# (examples/src/anglerfish.py, textures/entity/anglerfish.png): a boxy dark maroon head, a wide gape with the lower jaw
+# jutting past the upper, red gums and a few long pale needle teeth, one small pale eye, a stalk arching forward from
+# its brow to a glowing cyan bulb, two dorsal spines and a fan tail. Raw, and cooked (browned, the lure gone dull).
+def anglerfish(c):
+    return spec([
+        {"type": "polygon", "points": [[25, 12], [31, 7], [31, 23], [25, 19]], "material": "skin", "form": "bevel",
+         "bevel": 1.5, "part": "tail", "z": 0, "bias": -0.15},
+        {"type": "stroke", "points": [[19, 8], [20, 3]], "width": 1.4, "material": "skin", "form": "cylinder",
+         "part": "spine1", "z": 0.2},
+        {"type": "stroke", "points": [[22, 9], [25, 5]], "width": 1.3, "material": "skin", "form": "cylinder",
+         "part": "spine2", "z": 0.2, "bias": -0.08},
+        {"type": "polygon", "points": [[6, 7], [16, 5], [24, 7], [27, 12], [27, 19], [23, 23], [12, 24], [6, 20]],
+         "material": "skin", "form": "pillow", "bevel": 3, "part": "body", "z": 1},
+        {"type": "polygon", "points": [[1, 17], [13, 18], [14, 21], [12, 25], [4, 26], [1, 22]], "material": "skin",
+         "form": "pillow", "bevel": 1.6, "part": "jaw", "z": 2, "bias": -0.06},
+        {"type": "polygon", "points": [[2, 9], [13, 11.5], [13, 18], [1, 17]], "material": "maw", "form": "flat",
+         "part": "maw", "z": 2.5},
+        {"type": "stroke", "points": [[2, 9], [13, 11.5]], "width": 1.4, "material": "gum", "form": "cylinder",
+         "part": "gum1", "z": 3},
+        {"type": "stroke", "points": [[1, 17], [13, 18]], "width": 1.4, "material": "gum", "form": "cylinder",
+         "part": "gum2", "z": 3},
+        {"type": "polygon", "points": [[19, 16], [24, 19], [22, 23], [17, 20]], "material": "skin", "form": "bevel",
+         "bevel": 1, "part": "fin", "z": 3, "bias": 0.14},
+        {"type": "stroke", "points": [[14, 6], [13, 2.5], [9, 1.5], [6, 3]], "width": 1.7, "material": "stalk",
+         "form": "cylinder", "part": "stalk", "z": 2},
+        {"type": "pixels", "at": [3, 10], "art": ["t..t..t...", "t..t..t...", "...t......", "..........", "..........",
+                                               ".T..T..T..", ".T..T.TT.."],
+         "key": {"t": c["tooth"], "T": c["tooth2"]}},
+        {"type": "pixels", "at": [15, 9], "art": ["eE"], "key": {"e": c["eye"], "E": c["eye2"]}},
+        {"type": "pixels", "at": [2, 2], "art": [".bbb.", "bWwbb", "bwbbB", "bbbbB", ".BBB."],
+         "key": {"b": c["bulb"], "W": c["bulbW"], "w": c["bulbw"], "B": c["bulbB"]}},
+    ], {"skin": {"base": c["skin"], "steps": 7, "hue_shift": c.get("shift", 12), "contrast": 1.35, "texture": "organic"},
+        "maw": {"base": c["maw"], "steps": 3},
+        "gum": {"base": c["gum"], "steps": 4, "hue_shift": 10},
+        "stalk": {"base": c["stalk"], "steps": 4, "hue_shift": 10}}, seed=11)
+
+
+ICONS["raw_anglerfish"] = anglerfish({
+    "skin": "#5a343c", "maw": "#3a0e1a", "gum": "#8a3044", "stalk": "#72484b", "tooth": "#eef4f2", "tooth2": "#c8d2d0",
+    "eye": "#d2dcdb", "eye2": "#7b878d", "bulb": "#5ad8de", "bulbW": "#ffffff", "bulbw": "#c8fbff", "bulbB": "#19a3ac"})
+ICONS["cooked_anglerfish"] = anglerfish({
+    "skin": "#8a5a36", "maw": "#4a2818", "gum": "#a0583a", "stalk": "#8a5a3a", "tooth": "#f2e8d0", "tooth2": "#d8c8a8",
+    "eye": "#f0e6cc", "eye2": "#b09a78", "bulb": "#b08858", "bulbW": "#f0dcb0", "bulbw": "#d8bc88", "bulbB": "#86643c",
+    "shift": 16})
+
+
+# ---------------------------------------------------------------- Gucker meat, from our Gucker (examples/src/gucker.py,
+# textures/entity/gucker.png): a thick cut of its tail lying on its side, the mottled grey-violet salamander skin round
+# it with the violet bars of its back and the cream of its belly, the cut face showing pale pink-violet flesh in rings
+# round the tail's vertebra. Raw, and cooked.
+def gucker_cut(c):
+    return spec([
+        {"type": "polygon", "points": [[5, 14], [9, 8], [17, 5], [26, 5], [30, 10], [29, 18], [23, 23], [14, 26],
+                                       [7, 24]],
+         "material": "skin", "form": "pillow", "bevel": 3, "part": "skin", "z": 1},
+        {"type": "stroke", "points": [[17, 5.5], [22, 12]], "width": 1.8, "material": "bar", "form": "flat",
+         "part": "bar1", "z": 1.5, "clip": ["skin"]},
+        {"type": "stroke", "points": [[24, 5.5], [28, 12]], "width": 1.8, "material": "bar", "form": "flat",
+         "part": "bar2", "z": 1.5, "clip": ["skin"]},
+        {"type": "stroke", "points": [[16, 26], [24, 22], [29, 17]], "width": 2.2, "material": "belly",
+         "form": "cylinder", "part": "belly", "z": 1.6, "clip": ["skin"]},
+        {"type": "ellipse", "center": [12, 17.5], "radii": [7.2, 7.8], "angle": -15, "material": "flesh",
+         "form": "dome", "part": "cut", "z": 2},
+        {"type": "ellipse", "center": [12, 17.5], "radii": [4.6, 5.0], "angle": -15, "material": "ring",
+         "form": "flat", "part": "ring", "z": 2.5},
+        {"type": "ellipse", "center": [12, 17.5], "radii": [3.6, 4.0], "angle": -15, "material": "flesh",
+         "form": "dome", "part": "inner", "z": 2.6},
+        {"type": "ellipse", "center": [12, 17.5], "radii": [1.5, 1.5], "material": "vert", "form": "dome",
+         "part": "vert", "z": 3},
+    ], {"skin": {"base": c["skin"], "steps": 7, "hue_shift": 18, "contrast": 1.3, "texture": "organic", "noise": 0.35},
+        "flesh": {"base": c["flesh"], "steps": 6, "hue_shift": -12, "contrast": 1.15, "texture": "organic"},
+        "ring": {"base": c["ring"], "steps": 3},
+        "belly": {"base": c["belly"], "steps": 5, "hue_shift": 10},
+        "bar": {"base": c["bar"], "steps": 3},
+        "vert": {"base": c["vert"], "steps": 4}}, seed=13)
+
+
+ICONS["gucker_meat"] = gucker_cut({"skin": "#9c94a4", "flesh": "#cf96b6", "ring": "#e2b4cc", "belly": "#c8c4b1",
+                                   "bar": "#6a3a5e", "vert": "#ece6d8"})
+ICONS["cooked_gucker_meat"] = gucker_cut({"skin": "#86644e", "flesh": "#b67a56", "ring": "#cc966a", "belly": "#a88a60",
+                                          "bar": "#4e2e2a", "vert": "#e6d6b8"})
+
+SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "gucker_meat", "monolith_eye", "heavy_shears",
+          "icebreaker_horn"]
 
 
 # ====================================================================== output
+RIM_FLOOR = 56          # the darkest an outline pixel may be (max channel, about 22 % value): never black
+
+
+def lift_rim(im):
+    """No black outlines: a silhouette pixel darker than RIM_FLOOR becomes a darker shade of the colour inside it (the
+    nearest opaque inner neighbour), scaled so its brightest channel is RIM_FLOOR."""
+    im = im.copy()
+    px = im.load()
+    w, h = im.size
+
+    def opaque(x, y):
+        return 0 <= x < w and 0 <= y < h and px[x, y][3] > 0
+
+    def edge(x, y):
+        return any(not opaque(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+    fixes = {}
+    for y in range(h):
+        for x in range(w):
+            p = px[x, y]
+            if p[3] == 0 or max(p[:3]) >= RIM_FLOOR or not edge(x, y):
+                continue
+            inner = [px[x + dx, y + dy] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                     if (dx or dy) and opaque(x + dx, y + dy) and not edge(x + dx, y + dy)]
+            src = max(inner, key=lambda c: max(c[:3])) if inner else p
+            m = max(src[:3]) or 1
+            fixes[x, y] = tuple(min(255, round(c * RIM_FLOOR / m)) if max(src[:3]) else RIM_FLOOR // 2
+                                for c in src[:3]) + (255,)
+    for xy, c in fixes.items():
+        px[xy] = c
+    return im
+
+
 def render(name):
-    return render_sprite(ICONS[name], seed=ICONS[name].get("seed", 0)).convert("RGBA")
+    return lift_rim(render_sprite(ICONS[name], seed=ICONS[name].get("seed", 0)).convert("RGBA"))
 
 
 def write_all(names):
