@@ -451,7 +451,7 @@ public class OceanFarmTests implements FabricGameTest {
         ItemStack house = craft(h, 3, 3, g, g, g, green, amber, green, g, g, g);
         h.assertTrue(house.is(OceanFarmBlocks.GREENHOUSE_GLASS.asItem()) && house.getCount() == 6, "greenhouse glass from any sea glass");
         Item sand = Items.SAND, frag = OceanFarmItems.SHELL_FRAGMENTS;
-        h.assertTrue(craft(h, 3, 2, sand, frag, sand, sand, sand, sand).is(OceanFarmBlocks.CRAB_BURROW.asItem()), "the Crab Burrow");
+        h.assertTrue(craft(h, 3, 2, sand, frag, sand, sand, sand, sand).isEmpty(), "the Crab Burrow's recipe is gone");
         h.succeed();
     }
 
@@ -616,7 +616,6 @@ public class OceanFarmTests implements FabricGameTest {
                 }
             }
         }
-        h.setBlock(new BlockPos(2, 1, 2), OceanFarmBlocks.CRAB_BURROW);
         h.setBlock(new BlockPos(6, 1, 6), Blocks.CHEST);
         HermitCrab c = crab(h, 3.5, 1, 3.5);
         ServerPlayer p = survivor(h, 4.5, 1, 4.5, ItemStack.EMPTY);
@@ -628,7 +627,7 @@ public class OceanFarmTests implements FabricGameTest {
         stone.setNoPickUpDelay();
         Container chest = (Container) h.getLevel().getBlockEntity(h.absolutePos(new BlockPos(6, 1, 6)));
         h.succeedWhen(() -> {
-            h.assertTrue(c.home() != null, "it took the burrow as its home");
+            h.assertTrue(h.absolutePos(new BlockPos(3, 1, 3)).equals(c.home()), "home is where it was tamed: " + c.home());
             h.assertTrue(count(chest, Items.WHEAT_SEEDS) == 2, "it carried both seeds to the chest, one at a time: " + count(chest, Items.WHEAT_SEEDS)
                     + " (carrying " + c.carried() + " at " + c.blockPosition() + ", seeds left " + items(h, Items.WHEAT_SEEDS, new BlockPos(4, 1, 4), 6)
                     + ", goals " + c.runningGoals() + ")");
@@ -636,6 +635,36 @@ public class OceanFarmTests implements FabricGameTest {
             h.assertTrue(c.carried().isEmpty(), "its claws are empty again");
             cleanup(h, p);
         });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_collect", timeoutTicks = 40)
+    public void crabStaysWhereItsOwnerSays(GameTestHelper h) {
+        floor(h, Blocks.SAND);
+        HermitCrab c = crab(h, 1.5, 1, 1.5);
+        ServerPlayer p = survivor(h, 4.5, 1, 4.5, ItemStack.EMPTY);
+        c.tame(p);
+        h.assertTrue(h.absolutePos(new BlockPos(1, 1, 1)).equals(c.home()), "tamed, its home is the spot it was tamed on: " + c.home());
+        c.setOrderedToSit(true);
+        Vec3 there = h.absoluteVec(new Vec3(6.5, 1, 6.5));
+        c.moveTo(there.x, there.y, there.z, 0f, 0f);
+        p.setShiftKeyDown(true);
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(h.absolutePos(new BlockPos(6, 1, 6)).equals(c.home()), "sneak-use by its owner: home is here now: " + c.home());
+        h.assertFalse(c.isOrderedToSit(), "and it gets up to work from there");
+        p.setShiftKeyDown(false);
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(c.isOrderedToSit() && h.absolutePos(new BlockPos(6, 1, 6)).equals(c.home()), "a plain use still makes it sit, home kept");
+        // old worlds: a placed Crab Burrow loads as air
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("Name", "winterworks:crab_burrow");
+        var props = new net.minecraft.nbt.CompoundTag();
+        props.putString("facing", "north");
+        props.putString("waterlogged", "true");
+        tag.put("Properties", props);
+        BlockState old = BlockState.CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, tag).result().orElse(null);
+        h.assertTrue(old != null && old.isAir(), "an old Crab Burrow becomes air: " + old);
+        cleanup(h, p);
+        h.succeed();
     }
 
     // ------------------------------------------------------------------------------------------ shell grit, farmland

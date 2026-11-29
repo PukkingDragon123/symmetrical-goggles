@@ -21,9 +21,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * The hermit crab's goals (docs/OCEAN_UPDATE.md section 13): staying in its shell while it hides or sleeps, and the
- * tamed crab's errands round its burrow: collect one dropped item at a time, deliver it to the nearest chest, barrel or
+ * tamed crab's errands round its home: collect one dropped item at a time, deliver it to the nearest chest, barrel or
  * hopper, go home when it strays or at night. Searches run only when a goal starts, a few seconds apart: items through
- * an entity query of the burrow's square, containers through the block entities of the few chunks round it.
+ * an entity query of the square round home, containers through the block entities of the few chunks round it.
  */
 final class HermitCrabGoals {
     private HermitCrabGoals() {}
@@ -125,7 +125,7 @@ final class HermitCrabGoals {
         crab.wear(HermitCrab.shellFor(one), one);
     }
 
-    /** Walks to the nearest collectable item near its burrow and picks one of it up. */
+    /** Walks to the nearest collectable item near its home and picks one of it up. */
     static final class Collect extends Goal {
         private final HermitCrab crab;
         private ItemEntity target;
@@ -329,7 +329,7 @@ final class HermitCrabGoals {
         return false;
     }
 
-    /** Goes back to its burrow when it strays more than RANGE + 4 away, or at night to sleep there. */
+    /** Goes back home when it strays more than RANGE + 4 away, or at night to sleep there. */
     static final class GoHome extends Goal {
         private final HermitCrab crab;
 

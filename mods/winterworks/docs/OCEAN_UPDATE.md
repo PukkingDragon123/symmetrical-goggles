@@ -469,7 +469,7 @@ Farm tech from the sea. Registries `registry/OceanFarm{Blocks,Items,Entities,Sou
 `hermit_crab.py` (entity) and `winterworks_ocean_farm_art.py` (32 x 32 icons, 16 x 16 block textures, particles), tests
 `test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`) and
 `ocean_more_v2_*.png` (`-Dwinterworks.oceanfarmshots2=true`: the round-4 oysters and crabs). Everything
-is efficient: random ticks, scheduled ticks and vanilla's POI index (oysters, sprinklers and burrows are points of
+is efficient: random ticks, scheduled ticks and vanilla's POI index (oysters and sprinklers are points of
 interest); nothing scans an area every tick.
 
 **Pearl oysters** (round 4: "placed like candles, can stack a lot, like sea lanterns, and just a block")
@@ -525,11 +525,12 @@ interest); nothing scans an area every tick.
   checking every 2 s: **Conduit Power** for players in water or rain within 16 blocks, a 4-damage sting for hostile
   mobs (drowned, guardians) in the water within 8 blocks (a line of nautilus glints to each), and every 10 s a **beam of
   glints toward the nearest sunken treasure** (the Pearl Compass's search, run again only after it moves 64 blocks).
-* **Tamed with kelp** (1 in 3; kelp heals it, an empty hand makes it sit), it takes the nearest free `crab_burrow`
-  within 16 blocks as home (one crab a burrow: a POI ticket), collects dropped `#winterworks:hermit_crab_collects`
-  (seeds, crops, saplings, kelp...) within 8 blocks of it one at a time, held in its big claw, and carries each to the
-  nearest chest, barrel or hopper within 8 blocks of home; at night it goes home and sleeps. With no burrow it follows
-  its owner.
+* **Tamed with kelp** (1 in 3; kelp heals it, an empty hand makes it sit), its home is the spot where it was tamed,
+  or where its owner last told it to stay (sneak-use with an empty hand: it gets up and works from there). It
+  collects dropped `#winterworks:hermit_crab_collects` (seeds, crops, saplings, kelp...) within 8 blocks of home one
+  at a time, held in its big claw, and carries each to the nearest chest, barrel or hopper within 8 blocks of home; at
+  night it goes home and sleeps. (Round 5 removed the Crab Burrow block: in old worlds a placed burrow loads as air,
+  via a registry alias to `minecraft:air`, and its item is dropped; a crab tamed before keeps its old home spot.)
 * `shell_grit` (1 shell fragments; 2 in a stonecutter): on farmland, or a crop on it, makes `enriched_farmland`
   (vanilla's farmland with pale grit speckled over it): a ripe crop on it drops one more of its produce, it never
   turns to dirt from trampling, crops and stems grow on it as on farmland. Underwater it is bone meal for the sea: it
@@ -546,7 +547,7 @@ interest); nothing scans an area every tick.
 * **Loot**: pearls in buried treasure (with sea glass, rarely a necklace), shipwreck treasure, sunken treasure and deep
   shipwreck treasure (rarely a necklace); sea glass and shell grit in shipwreck and deep shipwreck supplies.
   Advancements `husbandry/pearl_diver`, `husbandry/treasure_sense`, `husbandry/crab_crew`.
-* **Art**: block items show their 3D models. The oyster, shell, sprinkler, burrow and pebble models are density-2
+* **Art**: block items show their 3D models. The oyster, shell, sprinkler and pebble models are density-2
   lowpix block models (the oysters: one rough, layered pearl oyster per pearl stage and facing, with a cupped lower
   valve whose rim is the pearly lip, put together into the 16 models `oyster_cluster_<oysters>_<stage>` on one
   texture; the shells: the crab's three gastropods standing on their bases). `hermit_crab` is a density-4 entity model
@@ -557,7 +558,7 @@ interest); nothing scans an area every tick.
   Heart of the Sea and an `item` locator in the big claw; clips idle 2.0, walk 0.5 (loops), hide 0.5 (hold), swap 1.2,
   pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
 * Ids: blocks `oyster_cluster`, `moon_shell`, `conch_shell`, `turban_shell`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
-  `nacre_brick_stairs`/`_slab`/`_wall`, `crab_burrow`, `enriched_farmland`, `<colour>_sea_glass`,
+  `nacre_brick_stairs`/`_slab`/`_wall`, `enriched_farmland`, `<colour>_sea_glass`,
   `<colour>_frosted_sea_glass`(`_pane`), `greenhouse_glass`(`_pane`); items `pearl`, `pearl_compass`, `pearl_necklace`,
   `shell_fragments`, `shell_grit`, `hermit_crab_spawn_egg`; entity `hermit_crab`; POIs `oyster_cluster`,
-  `pearl_sprinkler`, `crab_burrow`; particles `filtered_water`, `sprinkler_mist`, `sprinkler_drop`.
+  `pearl_sprinkler`; particles `filtered_water`, `sprinkler_mist`, `sprinkler_drop`.

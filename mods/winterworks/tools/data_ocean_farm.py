@@ -1,7 +1,7 @@
 """Data for the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13). Called by gen_data.py with
 ctx = gen_data.Ctx.
 
-Blockstates and item models (the oysters, the shells, the sprinkler, the burrow and the sea glass piles are lowpix block
+Blockstates and item models (the oysters, the shells, the sprinkler and the sea glass piles are lowpix block
 models written by examples/src/ocean_farm_blocks.py; the
 2D icons and the 16 x 16 block textures by examples/src/winterworks_ocean_farm_art.py), block loot, recipes, tags, the
 placed features, the crab's loot and the beach's suspicious sand, three advancements, re-pitched vanilla sounds for
@@ -117,10 +117,6 @@ def run(ctx):
     bs("pearl_sprinkler", {"variants": {f"hanging={h}": ref("pearl_sprinkler_hanging" if h == "true" else "pearl_sprinkler")
                                         for h in ("true", "false")}})
     im("pearl_sprinkler", {"parent": f"{M}:block/pearl_sprinkler", "display": display(0.9, 0.5, 0.35, 0.7)})
-    # the burrow: faces where you placed it from
-    bs("crab_burrow", {"variants": {f"facing={f}": (ref("crab_burrow", y=y) if y else ref("crab_burrow"))
-                                    for f, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
-    im("crab_burrow", {"parent": f"{M}:block/crab_burrow", "display": display(0.8, 2.0, 0.35, 0.7)})
     # sea glass: 1-3 pebbles (the art's models, one texture per colour), in four turns; 2D icons
     for c in COLOURS:
         bs(f"{c}_sea_glass", {"variants": {f"pebbles={n}": turns(f"{c}_sea_glass_{n}") for n in (1, 2, 3)}})
@@ -249,7 +245,7 @@ def run(ctx):
         loot("blocks/" + name, {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [
             {"type": "minecraft:item", "name": item or f"{M}:{name}"}], "conditions": survives}]})
 
-    solid = list(NACRE) + [p + s for p in NACRE.values() for s in ("_stairs", "_wall")] + ["pearl_sprinkler", "crab_burrow"] \
+    solid = list(NACRE) + [p + s for p in NACRE.values() for s in ("_stairs", "_wall")] + ["pearl_sprinkler"] \
         + [f"{k}_shell" for k in SHELLS]
     for b in solid:
         drops(b)
@@ -335,7 +331,6 @@ def run(ctx):
     shaped("pearl_sprinkler", [" P ", "CBC", " C "], {"P": pearl, "C": "minecraft:copper_ingot", "B": "minecraft:bucket"},
            f"{M}:pearl_sprinkler", 1, "redstone")
     shaped("pearl_necklace", ["S S", "P P", "PPP"], {"S": "minecraft:string", "P": pearl}, f"{M}:pearl_necklace", 1, "equipment")
-    shaped("crab_burrow", ["SFS", "SSS"], {"S": "minecraft:sand", "F": f"{M}:shell_fragments"}, f"{M}:crab_burrow", 1, "misc")
     recipe("shell_grit", {"type": "minecraft:crafting_shapeless", "category": "misc",
                           "ingredients": [{"item": f"{M}:shell_fragments"}], "result": {"id": f"{M}:shell_grit", "count": 1}})
     cutting(f"{M}:shell_fragments", f"{M}:shell_grit", 2)
@@ -358,7 +353,7 @@ def run(ctx):
         tag(["minecraft", "tags", kind, "slabs"], ids([p + "_slab" for p in NACRE.values()]))
         tag(["minecraft", "tags", kind, "walls"], ids([p + "_wall" for p in NACRE.values()]))
     tag(["minecraft", "tags", "block", "mineable", "pickaxe"], ids(nacre_blocks + ["pearl_sprinkler", "oyster_cluster"]))
-    tag(["minecraft", "tags", "block", "mineable", "shovel"], ids(["crab_burrow", "enriched_farmland"]))
+    tag(["minecraft", "tags", "block", "mineable", "shovel"], ids(["enriched_farmland"]))
     glass_blocks = ids([f"{c}_frosted_sea_glass" for c in COLOURS] + ["greenhouse_glass"])
     tag(["minecraft", "tags", "block", "impermeable"], glass_blocks)
     tag([M, "tags", "block", "oyster_beds"], ["minecraft:sand", "minecraft:red_sand", "minecraft:gravel", f"{M}:ash_sand"])
@@ -395,13 +390,13 @@ def run(ctx):
         {"pearl": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"{M}:pearl"}]}}})
     adv("treasure_sense", f"{M}:husbandry/pearl_diver", f"{M}:pearl_compass",
         {"compass": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": f"{M}:pearl_compass"}]}}})
-    adv("crab_crew", "minecraft:husbandry/root", f"{M}:crab_burrow",
+    adv("crab_crew", "minecraft:husbandry/root", f"{M}:moon_shell",
         {"crab": {"trigger": "minecraft:tame_animal", "conditions": {"entity": {"type": f"{M}:hermit_crab"}}}})
 
     # ---------------------------------------------------------------------------------------- sounds, lang
     subs = sounds(ctx)
     lang = {"entity.winterworks.hermit_crab": "Hermit Crab"}
-    blocks = {"oyster_cluster": "Pearl Oyster", "pearl_sprinkler": "Pearl Sprinkler", "crab_burrow": "Crab Burrow",
+    blocks = {"oyster_cluster": "Pearl Oyster", "pearl_sprinkler": "Pearl Sprinkler",
               "enriched_farmland": "Enriched Farmland", "greenhouse_glass": "Greenhouse Glass",
               "greenhouse_glass_pane": "Greenhouse Glass Pane"}
     for base, prefix in NACRE.items():
@@ -430,7 +425,6 @@ def run(ctx):
             "block.winterworks.conch_shell.tip": "A hermit crab's shell: give it back to a crab",
             "block.winterworks.turban_shell.tip": "A hermit crab's shell: give it back to a crab",
             "block.winterworks.pearl_sprinkler.tip": "Waters farmland 4 blocks round; a redstone pulse makes a growing mist",
-            "block.winterworks.crab_burrow.tip": "A home for a tamed hermit crab",
             "block.winterworks.enriched_farmland.tip": "Ripe crops drop one more; never trampled",
             "block.winterworks.greenhouse_glass.tip": "Crops under it grow faster and are safe from frost",
             "block.winterworks.greenhouse_glass_pane.tip": "Crops under it grow faster and are safe from frost"}

@@ -2,7 +2,7 @@
   "parent": "minecraft:husbandry/root",
   "display": {
     "icon": {
-      "id": "winterworks:crab_burrow"
+      "id": "winterworks:moon_shell"
     },
     "title": {
       "translate": "advancements.winterworks.crab_crew.title"

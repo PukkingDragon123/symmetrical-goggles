@@ -41,7 +41,7 @@ public final class OceanFarmClient {
                 new CompassItemPropertyFunction((level, stack, entity) -> PearlCompassItem.aim(stack)));
         ArmorRenderer.register(new NecklaceRenderer(), OceanFarmItems.PEARL_NECKLACE);
         BlockRenderLayerMap map = BlockRenderLayerMap.INSTANCE;
-        for (Block b : new Block[]{OceanFarmBlocks.OYSTER_CLUSTER, OceanFarmBlocks.PEARL_SPRINKLER, OceanFarmBlocks.CRAB_BURROW,
+        for (Block b : new Block[]{OceanFarmBlocks.OYSTER_CLUSTER, OceanFarmBlocks.PEARL_SPRINKLER,
                 OceanFarmBlocks.MOON_SHELL, OceanFarmBlocks.CONCH_SHELL, OceanFarmBlocks.TURBAN_SHELL}) {
             map.putBlock(b, RenderType.cutout());
         }

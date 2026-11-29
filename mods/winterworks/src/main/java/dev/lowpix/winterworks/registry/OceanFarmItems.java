@@ -62,7 +62,7 @@ public final class OceanFarmItems {
                 OceanFarmBlocks.NACRE_BRICK_SLAB, OceanFarmBlocks.NACRE_BRICK_WALL)) {
             out.add(b.asItem());
         }
-        out.addAll(List.of(HERMIT_CRAB_SPAWN_EGG, OceanFarmBlocks.CRAB_BURROW.asItem(), OceanFarmBlocks.MOON_SHELL.asItem(),
+        out.addAll(List.of(HERMIT_CRAB_SPAWN_EGG, OceanFarmBlocks.MOON_SHELL.asItem(),
                 OceanFarmBlocks.CONCH_SHELL.asItem(), OceanFarmBlocks.TURBAN_SHELL.asItem(), SHELL_FRAGMENTS, SHELL_GRIT,
                 OceanFarmBlocks.ENRICHED_FARMLAND.asItem()));
         OceanFarmBlocks.SEA_GLASS.values().forEach(b -> out.add(b.asItem()));

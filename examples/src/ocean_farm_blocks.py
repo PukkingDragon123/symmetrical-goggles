@@ -1,5 +1,5 @@
 """Builds the Winterworks pearl and shell blocks (Tides & Treasures, mods/winterworks/docs/OCEAN_UPDATE.md section 13):
-examples/oyster_cluster.json (the oyster block's 16 looks), pearl_sprinkler.json, crab_burrow.json and
+examples/oyster_cluster.json (the oyster block's 16 looks), pearl_sprinkler.json and
 sea_glass_pebbles.json, and with --mod their block models and textures.
 
     python examples/src/ocean_farm_blocks.py                          # the specs
@@ -14,8 +14,6 @@ sea_glass_pebbles.json, and with --mod their block models and textures.
   hermit crab's three shells as blocks, lying on their sides, the mouth to the south (what shears take off a crab).
 * **Pearl Sprinkler** (two roots: standing, hanging): a copper sprinkler with verdigris in its seams, a squat head with
   four nozzles and a pearl set in a four-pronged crown.
-* **Crab Burrow**: a low dome of damp packed sand with a dark entrance at the front, shell bits pressed into it and a
-  little starfish on top.
 * **Sea glass** (three roots: 1-3 pebbles): smooth frosted pebbles; one texture per colour (green, aqua, amber, white)
   on the same layout.
 
@@ -497,43 +495,6 @@ def sprinkler():
                           {k: RAMPS[k] for k in ("copper", "verdigris", "pearl")})
 
 
-# ======================================================================= crab burrow
-STAR = ["...s...", "..sSs..", "sssSsss", ".sSSSs.", "..sSs..", ".ss.ss.", "ss...ss"]
-
-
-def burrow():
-    R = Rig(density=2, bone_style="sand")
-    part, bone, card = R.part, R.bone, R.card
-    bone("burrow", None, at=(0, 0, 0))
-    # a low dome of packed sand: nested boxes (a stepped chamfer all round, no stairs)
-    part("mound", "burrow", [14, 3, 13], "sand", centre=(0, 1.5, -0.5))
-    part("mound_y", "burrow", [11, 5, 10], "sand", centre=(0, 2.5, -1.0))
-    part("mound_z", "burrow", [12, 4, 12], "sand_wet", centre=(0, 2.0, -0.5))
-    part("crown", "burrow", [7, 6, 6], "sand", centre=(0, 3.0, -1.5))
-    # the entrance: a dark mouth in the front, a lip of sand over it
-    part("mouth", "burrow", [5, 3, 1], "hole", centre=(0, 1.5, 5.6))
-    part("lip", "burrow", [6.5, 1, 2], "sand_wet", centre=(0, 3.5, 5.25))
-    part("ramp", "burrow", [5, 0.5, 2.5], "sand_wet", centre=(0, 0.25, 7.0))
-    for k, (x, y, z, r) in enumerate(((4.5, 3.25, 1.5, 22.5), (-5.0, 2.75, -2.0, 45), (2.0, 5.25, -3.5, 0),
-                                      (-3.0, 4.25, 2.5, 22.5))):
-        part(f"bit{k}", "burrow", [1.5, 0.5, 1], "bit", centre=(x, y, z), rot=(0, r, 0))
-    card("star", "burrow", STAR, "star", plane="xz", at=(-1.5, 6.05, -2.0))
-    styles = {
-        "sand": {"ramp": "sand", "tone": 3.8, "rim": RIM, "layers": [
-            {"id": "grain", "op": "noise", "scale": 0.6, "amount": 1.0},
-            {"id": "flecks", "op": "patches", "scale": 0.5, "threshold": 0.66, "ramp": "shellbit", "tone": 4.2}]},
-        "sand_wet": {"ramp": "sand", "tone": 3.0, "rim": RIM, "layers": [
-            {"id": "grain", "op": "noise", "scale": 0.6, "amount": 1.0},
-            {"id": "damp", "op": "gradient", "axis": "y", "amount": 1.0}]},
-        "hole": {"ramp": "hole", "tone": 1.0, "light": 0.3, "brush": {"off": True}},
-        "bit": {"ramp": "shellbit", "tone": 3.8, "rim": RIM},
-        "star": {"ramp": "star", "tone": 3, "light": 0.3, "brush": {"off": True}, "art_key": {"s": "star:3", "S": "star:5"}},
-    }
-    return R, {"burrow": (0.0, 0.0)}, spec("Crab Burrow", "Winterworks Crab Burrow: a low dome of packed sand with a dark "
-                                           "entrance, shell bits and a starfish (block model, density 2).", R, styles,
-                                           {k: RAMPS[k] for k in ("sand", "hole", "shellbit", "star")})
-
-
 # ======================================================================= sea glass
 def pebbles(colour="green"):
     R = Rig(density=2, bone_style="glass")
@@ -576,8 +537,6 @@ if __name__ == "__main__":
     dump(hsp, os.path.join(ex, "hermit_crab_shells.json"))
     R, sroots, ssp = sprinkler()
     dump(ssp, os.path.join(ex, "pearl_sprinkler.json"))
-    R, broots, bsp = burrow()
-    dump(bsp, os.path.join(ex, "crab_burrow.json"))
     R, proots, psp = pebbles("green")
     dump(psp, os.path.join(ex, "sea_glass_pebbles.json"))
     if mod:
@@ -590,7 +549,6 @@ if __name__ == "__main__":
         print("oyster_cluster", tex.size, {k: len(v["elements"]) for k, v in omodels.items()})
         export(hsp, hroots, "hermit_crab_shells", "hermit_crab_shells", res, {k: f"{k}_shell" for k in SHELL_KINDS})
         export(ssp, sroots, "pearl_sprinkler", "pearl_sprinkler", res, {"standing": "pearl_sprinkler", "hanging": "pearl_sprinkler_hanging"})
-        export(bsp, broots, "crab_burrow", "crab_burrow", res, {"burrow": "crab_burrow"})
         for c in GLASS:
             _, roots, sp = pebbles(c)
             export(sp, roots, f"{c}_sea_glass", f"{c}_sea_glass_pebbles", res, {f"pile{n}": f"{c}_sea_glass_{n}" for n in (1, 2, 3)})

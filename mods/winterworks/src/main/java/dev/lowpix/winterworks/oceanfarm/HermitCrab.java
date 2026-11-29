@@ -6,7 +6,6 @@ import dev.lowpix.winterworks.registry.OceanFarmItems;
 import dev.lowpix.winterworks.registry.OceanFarmSounds;
 import dev.lowpix.winterworks.registry.OceanItems;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -46,7 +45,6 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.SitWhenOrderedToGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
-import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -75,10 +73,10 @@ import org.jetbrains.annotations.Nullable;
  * it gives Conduit Power to players within 16 blocks who are in water or rain, hurts hostile mobs in the water within 8
  * blocks, and now and then shines a beam of glints toward the nearest sunken treasure (searched rarely and cached).
  * <p>
- * Tamed with kelp (one in three), it is a farm helper: it takes the nearest free Crab Burrow within 16 blocks as its
- * home, and then gathers dropped seeds, crops, saplings and kelp ({@code #winterworks:hermit_crab_collects}) within
- * {@link #RANGE} blocks of it, one at a time, and carries each to the nearest chest, barrel or hopper within RANGE
- * of home (HermitCrabGoals). Use it with an empty hand to make it sit. With no burrow it follows its owner.
+ * Tamed with kelp (one in three), it is a farm helper: home is the spot where it was tamed, or where its owner last
+ * told it to stay (sneak-use with an empty hand), and it gathers dropped seeds, crops, saplings and kelp
+ * ({@code #winterworks:hermit_crab_collects}) within {@link #RANGE} blocks of home, one at a time, and carries each to
+ * the nearest chest, barrel or hopper within RANGE of home (HermitCrabGoals). Use it with an empty hand to make it sit.
  */
 public class HermitCrab extends TamableAnimal {
     /** Shells: the three sea shells (it outgrows these), a nautilus, a block, a Heart of the Sea, none. */
@@ -431,6 +429,12 @@ public class HermitCrab extends TamableAnimal {
                 return InteractionResult.sidedSuccess(level().isClientSide);
             }
         }
+        if (isTame() && isOwnedBy(player) && stack.isEmpty() && player.isSecondaryUseActive()) {
+            if (!level().isClientSide) {
+                stayHere();
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         InteractionResult r = super.mobInteract(player, hand);
         if (!r.consumesAction() && isTame() && isOwnedBy(player) && stack.isEmpty()) {
             if (!level().isClientSide) {
@@ -486,7 +490,7 @@ public class HermitCrab extends TamableAnimal {
             sleepCheck(!level().isDay() && !insomnia);
         }
         if ((tickCount + getId()) % 100 == 0 && isTame()) {
-            homeCheck((ServerLevel) level());
+            homeCheck();
         }
     }
 
@@ -566,25 +570,30 @@ public class HermitCrab extends TamableAnimal {
         }
     }
 
-    /** A tamed crab finds a free burrow (takes its one place), and forgets a burrow that's gone. */
-    private void homeCheck(ServerLevel level) {
-        PoiManager poi = level.getPoiManager();
-        if (home != null) {
-            if (!poi.exists(home, h -> h.is(OceanFarmBlocks.BURROW_POI))) {
-                setHome(null);
-            }
-            return;
+    /** A tamed crab with no home (one tamed before homes were spots) makes its home where it is. */
+    private void homeCheck() {
+        if (home == null) {
+            setHome(blockPosition());
         }
-        Optional<BlockPos> got = poi.take(h -> h.is(OceanFarmBlocks.BURROW_POI), (h, p) -> true, blockPosition(), 16);
-        got.ifPresent(this::setHome);
     }
 
+    /** Tamed: home is the spot it was tamed on. */
     @Override
-    public void remove(RemovalReason reason) {
-        if (!level().isClientSide && home != null && reason.shouldDestroy()) {
-            ((ServerLevel) level()).getPoiManager().release(home);
+    public void tame(Player player) {
+        super.tame(player);
+        if (!level().isClientSide) {
+            setHome(blockPosition());
         }
-        super.remove(reason);
+    }
+
+    /** Its owner's sneak-use: home is here now, and it gets up and works from here. */
+    public void stayHere() {
+        setHome(blockPosition());
+        setOrderedToSit(false);
+        setSleeping(false);
+        navigation.stop();
+        playSound(OceanFarmSounds.CRAB_EAT, 0.6f, 1.5f);
+        level().broadcastEntityEvent(this, (byte) 7);
     }
 
     @Override

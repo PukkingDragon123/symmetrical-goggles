@@ -113,7 +113,7 @@ final class OceanFarmShots {
         });
         at(t + 40, () -> grab("icons_items"));
         at(t + 45, () -> hotbar(OceanFarmBlocks.OYSTER_CLUSTER.asItem(), OceanFarmBlocks.PEARL_SPRINKLER.asItem(),
-                OceanFarmBlocks.CRAB_BURROW.asItem(), OceanFarmBlocks.POLISHED_NACRE.asItem(), OceanFarmBlocks.NACRE_BRICKS.asItem(),
+                OceanFarmBlocks.MOON_SHELL.asItem(), OceanFarmBlocks.POLISHED_NACRE.asItem(), OceanFarmBlocks.NACRE_BRICKS.asItem(),
                 OceanFarmBlocks.ENRICHED_FARMLAND.asItem(), OceanFarmBlocks.GREENHOUSE_GLASS.asItem(),
                 OceanFarmBlocks.FROSTED_SEA_GLASS.get("aqua").asItem(), OceanFarmItems.HERMIT_CRAB_SPAWN_EGG));
         at(t + 85, () -> grab("icons_blocks"));
@@ -371,12 +371,9 @@ final class OceanFarmShots {
         set(level, x0 + 4, Y + 3, 4, OceanFarmBlocks.PEARL_SPRINKLER.defaultBlockState().setValue(PearlSprinklerBlock.HANGING, true));
     }
 
-    /** Tamed hermit crabs carrying seeds and crops from a harvested patch to a chest by their burrows. */
+    /** Tamed hermit crabs carrying seeds and crops from a harvested patch to a chest near home. */
     private static void crabs(ServerLevel level, int x0, RandomSource r) {
         fill(level, x0 - 4, Y - 1, -4, x0 + 12, Y - 1, 12, Blocks.SAND.defaultBlockState());
-        set(level, x0 + 3, Y, 6, OceanFarmBlocks.CRAB_BURROW.defaultBlockState().setValue(net.minecraft.world.level.block.HorizontalDirectionalBlock.FACING,
-                Direction.NORTH));
-        set(level, x0 + 7, Y, 7, OceanFarmBlocks.CRAB_BURROW.defaultBlockState());
         set(level, x0 + 5, Y, 8, Blocks.CHEST.defaultBlockState());
         set(level, x0 + 9, Y, 3, OceanFarmBlocks.SEA_GLASS.get("green").defaultBlockState().setValue(SeaGlassBlock.PEBBLES, 2));
         set(level, x0 + 1, Y, 2, OceanFarmBlocks.SEA_GLASS.get("aqua").defaultBlockState());
