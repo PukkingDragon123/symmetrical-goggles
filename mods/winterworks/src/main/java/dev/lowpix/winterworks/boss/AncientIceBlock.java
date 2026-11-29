@@ -31,7 +31,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Ancient ice (docs/COLD_UPDATE.md section 6): bitterly cold. Standing on it, walking into it or punching it gives
- * Frostbite; breaking it makes it burst and frostbite everything around, the breaker included. Only Silk Touch
+ * Frostbite; breaking it makes it burst and frostbite everything around, the breaker included, and shakes icicles
+ * loose from the ceiling over and around it (ROUND_2.md 5). Only Silk Touch
  * keeps it whole (see its loot table). A Nether Star used on ice that encases a Frost Mauler skull starts the revival.
  */
 public class AncientIceBlock extends HalfTransparentBlock {
@@ -41,6 +42,8 @@ public class AncientIceBlock extends HalfTransparentBlock {
     /** Breaking: Frostbite II for 10 s within 3.5 blocks. */
     public static final double BURST_RADIUS = 3.5;
     public static final int BURST_SECONDS = 10, BURST_AMPLIFIER = 1;
+    /** Breaking it shakes this many icicles loose from the ceiling over it. */
+    public static final int LOOSE_MIN = 2, LOOSE_MAX = 4;
     /**
      * The sides are a hair inside the block, so whatever walks into it overlaps its cell and gets {@link #entityInside}
      * (the honey block trick). The top stays flush so it is flat to walk (and slide) on.
@@ -128,6 +131,16 @@ public class AncientIceBlock extends HalfTransparentBlock {
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, WWBlocks.ANCIENT_ICE.defaultBlockState()), c.x, c.y, c.z,
                 30, 0.4, 0.4, 0.4, 0.15);
         level.playSound(null, pos, WWSounds.ANCIENT_ICE_BURST, SoundSource.BLOCKS, 1.4f, 0.9f + level.random.nextFloat() * 0.2f);
+        shakeLoose(level, pos);
+    }
+
+    /**
+     * The burst shakes the ceiling: {@link #LOOSE_MIN}-{@link #LOOSE_MAX} icicles fall from the ceiling over and around the
+     * broken block (only where there is a ceiling), each telegraphed by dripping a moment first.
+     */
+    public static int shakeLoose(ServerLevel level, BlockPos pos) {
+        int n = LOOSE_MIN + level.random.nextInt(LOOSE_MAX - LOOSE_MIN + 1);
+        return IcicleFalls.around(level, Vec3.atCenterOf(pos), n, 0.8, 3.2, 30, 4, -1, null);
     }
 
     // --------------------------------------------------------------------------------------- the revival

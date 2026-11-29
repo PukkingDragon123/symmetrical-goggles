@@ -1,13 +1,13 @@
 {
  "name": "End Glider",
- "description": "The Winterworks End Glider in vanilla style: a glowing magic wing glider: a light moonsilver control bar with silk grips and an A-frame of struts under a pair of simple glowing violet wings (flat translucent enderfly membranes with glowing rims, a few clean glowing veins and small rose eye-spots), a turning rune sigil at each wing root whose flare blazes when boosting. Minecraft pixel units, density 1.",
+ "description": "The Winterworks End Glider, the asteroid glider: wings of floating meteorite fragments held together by glowing violet energy membranes, under a rocky handle bar with hide-bound grips and a keel of asteroid with a glowing core crystal; at each wing root a turning energy vent whose plume blazes when boosting. Minecraft pixel units, density 2.",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 1,
+ "density": 2,
  "grounded": false,
  "budget": {
-  "tris": 300,
-  "colors": 64
+  "tris": 700,
+  "colors": 72
  },
  "light": {
   "dir": [
@@ -22,16 +22,20 @@
  },
  "minecraft": {
   "fps": 24,
+  "glow_parts": [
+   "vent_l",
+   "vent_r",
+   "core"
+  ],
   "glow_ramps": [
    "vein",
-   "spot",
    "crying"
   ],
   "alpha_parts": {
-   "fore_l": 0.62,
-   "fore_r": 0.62,
-   "hind_l_m": 0.62,
-   "hind_r_m": 0.62
+   "fore_l": 0.6,
+   "fore_r": 0.6,
+   "hind_l_m": 0.6,
+   "hind_r_m": 0.6
   }
  },
  "render": {
@@ -54,27 +58,28 @@
     "#e8c2ff",
     "#fbefff"
    ],
-   "gold": [
-    "#3a1d14",
-    "#5e3016",
-    "#874b17",
-    "#b06c1b",
-    "#d18f24",
-    "#e8b23a",
-    "#f6d35e",
-    "#fdf09a"
+   "meteor": [
+    "#0d0909",
+    "#161011",
+    "#201819",
+    "#2b2222",
+    "#372d2c",
+    "#453938",
+    "#554846",
+    "#6a5d5a",
+    "#857a76"
    ],
-   "membrane": [
-    "#1c0f33",
-    "#28154a",
-    "#371d62",
-    "#46277a",
-    "#583291",
-    "#6b40a6",
-    "#8156ba",
-    "#9a71cc",
-    "#b590dc",
-    "#d2b5ec"
+   "energy": [
+    "#13072a",
+    "#1f0c42",
+    "#2d125c",
+    "#3d1977",
+    "#4f2392",
+    "#6230ab",
+    "#7843c2",
+    "#9160d6",
+    "#ad83e6",
+    "#cfb0f3"
    ],
    "vein": [
     "#5d2bbf",
@@ -84,39 +89,20 @@
     "#e3cdff",
     "#faf3ff"
    ],
-   "spot": [
-    "#640f52",
-    "#9c1f7c",
-    "#d33da0",
-    "#f26bc0",
-    "#ff9fd8",
-    "#ffd2ee"
-   ],
-   "silver": [
-    "#25202e",
-    "#3a3346",
-    "#534a62",
-    "#6f667f",
-    "#8e859e",
-    "#aea6bd",
-    "#cfc9da",
-    "#ece9f2"
-   ],
-   "silk": [
-    "#1b0f2a",
-    "#2b1840",
-    "#3e2458",
-    "#533271",
-    "#6a428b",
-    "#8558a6",
-    "#a173c0"
+   "hide": [
+    "#120b10",
+    "#1c1218",
+    "#281a22",
+    "#35232d",
+    "#433039",
+    "#533e47"
    ]
   }
  },
  "styles": {
-  "silver": {
-   "ramp": "silver",
-   "tone": 4.6,
+  "crust": {
+   "ramp": "meteor",
+   "tone": 3.9,
    "light": 1.0,
    "brush": {
     "off": true
@@ -125,56 +111,74 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4,
+    "light_shift": 1.8,
+    "dark_shift": -1.3,
     "threshold": 0.2
    },
    "layers": [
     {
      "id": "grain",
      "op": "noise",
-     "scale": 0.7,
-     "amount": 0.4,
-     "octaves": 2
-    }
-   ]
-  },
-  "keel": {
-   "ramp": "silver",
-   "tone": 3.6,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.55,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.4,
-    "dark_shift": -1.2,
-    "threshold": 0.2
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.4,
+     "scale": 1.0,
+     "amount": 0.7,
      "octaves": 2
     },
     {
-     "id": "joints",
+     "id": "mottle",
+     "op": "noise",
+     "scale": 2.6,
+     "amount": 0.42,
+     "octaves": 1
+    },
+    {
+     "id": "dark_low",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.6
+    },
+    {
+     "id": "scorch",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.62,
+     "shift": -0.9
+    },
+    {
+     "id": "pits",
+     "op": "speckle",
+     "density": 0.06,
+     "shift": -1.6
+    },
+    {
+     "id": "glints",
+     "op": "speckle",
+     "density": 0.03,
+     "shift": 2.2
+    },
+    {
+     "id": "crack_2.0",
      "op": "stripes",
-     "axis": "z",
-     "period": 2.0,
-     "width": 0.5,
-     "shift": -1.0
+     "axis": [
+      1,
+      0.3,
+      0.2
+     ],
+     "period": 9.0,
+     "width": 0.07,
+     "phase": 2.0,
+     "zigzag": [
+      0.9,
+      1.5
+     ],
+     "zig_axis": "around",
+     "ramp": "crying",
+     "tone": 3.0
     }
    ]
   },
-  "gold": {
-   "ramp": "gold",
-   "tone": 4.6,
+  "rock": {
+   "ramp": "meteor",
+   "tone": 4.2,
    "light": 1.0,
    "brush": {
     "off": true
@@ -183,49 +187,227 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4,
+    "light_shift": 1.8,
+    "dark_shift": -1.3,
     "threshold": 0.2
    },
    "layers": [
     {
      "id": "grain",
      "op": "noise",
-     "scale": 0.7,
-     "amount": 0.4,
+     "scale": 1.0,
+     "amount": 0.7,
      "octaves": 2
+    },
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 2.6,
+     "amount": 0.42,
+     "octaves": 1
+    },
+    {
+     "id": "dark_low",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.6
+    },
+    {
+     "id": "scorch",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.62,
+     "shift": -0.9
+    },
+    {
+     "id": "pits",
+     "op": "speckle",
+     "density": 0.06,
+     "shift": -1.6
+    },
+    {
+     "id": "glints",
+     "op": "speckle",
+     "density": 0.03,
+     "shift": 2.2
+    },
+    {
+     "id": "crack_3.0",
+     "op": "stripes",
+     "axis": [
+      1,
+      0.5,
+      0.3
+     ],
+     "period": 9.0,
+     "width": 0.07,
+     "phase": 3.0,
+     "zigzag": [
+      0.9,
+      1.5
+     ],
+     "zig_axis": "around",
+     "ramp": "crying",
+     "tone": 3.6
     }
    ]
   },
-  "heart": {
-   "ramp": "vein",
-   "tone": 3.0,
+  "rock_seam": {
+   "ramp": "meteor",
+   "tone": 4.0,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.55,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.3,
+    "threshold": 0.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 1.0,
+     "amount": 0.7,
+     "octaves": 2
+    },
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 2.6,
+     "amount": 0.42,
+     "octaves": 1
+    },
+    {
+     "id": "dark_low",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.6
+    },
+    {
+     "id": "scorch",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.62,
+     "shift": -0.9
+    },
+    {
+     "id": "pits",
+     "op": "speckle",
+     "density": 0.06,
+     "shift": -1.6
+    },
+    {
+     "id": "glints",
+     "op": "speckle",
+     "density": 0.03,
+     "shift": 2.2
+    },
+    {
+     "id": "crack_4.5",
+     "op": "stripes",
+     "axis": [
+      0.3,
+      1,
+      0.2
+     ],
+     "period": 9.0,
+     "width": 0.07,
+     "phase": 4.5,
+     "zigzag": [
+      0.9,
+      1.5
+     ],
+     "zig_axis": "around",
+     "ramp": "crying",
+     "tone": 3.8
+    },
+    {
+     "id": "crack_1.0",
+     "op": "stripes",
+     "axis": [
+      1,
+      -0.4,
+      0.5
+     ],
+     "period": 9.0,
+     "width": 0.07,
+     "phase": 1.0,
+     "zigzag": [
+      0.7,
+      1.2
+     ],
+     "zig_axis": "around",
+     "ramp": "crying",
+     "tone": 3.2
+    }
+   ]
+  },
+  "strut": {
+   "ramp": "meteor",
+   "tone": 3.4,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.55,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.3,
+    "threshold": 0.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 1.0,
+     "amount": 0.7,
+     "octaves": 2
+    },
+    {
+     "id": "mottle",
+     "op": "noise",
+     "scale": 2.6,
+     "amount": 0.42,
+     "octaves": 1
+    },
+    {
+     "id": "dark_low",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.6
+    },
+    {
+     "id": "pits",
+     "op": "speckle",
+     "density": 0.06,
+     "shift": -1.6
+    },
+    {
+     "id": "seam",
+     "op": "band",
+     "axis": "x",
+     "from": -0.15,
+     "to": 0.15,
+     "ramp": "crying",
+     "tone": 3.0,
+     "faces": [
+      "front",
+      "back"
+     ]
+    }
+   ]
+  },
+  "band": {
+   "ramp": "crying",
+   "tone": 4.0,
    "light": 0.3,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.55,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.0,
-    "threshold": 0.2
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.4,
-     "octaves": 2
-    }
-   ]
-  },
-  "grip": {
-   "ramp": "silk",
-   "tone": 3.8,
-   "light": 1.0,
    "brush": {
     "off": true
    },
@@ -244,29 +426,80 @@
      "scale": 0.7,
      "amount": 0.4,
      "octaves": 2
+    }
+   ]
+  },
+  "grip": {
+   "ramp": "hide",
+   "tone": 3.0,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.55,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.2,
+    "dark_shift": -1.0,
+    "threshold": 0.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.7,
+     "amount": 0.6,
+     "octaves": 2
     },
     {
      "id": "wrap",
      "op": "stripes",
      "axis": [
       1,
-      0.5,
+      0.6,
       0
      ],
      "period": 1.5,
-     "width": 0.5,
-     "shift": -1.2
+     "width": 0.35,
+     "ramp": "crying",
+     "tone": 3.6
+    }
+   ]
+  },
+  "core": {
+   "ramp": "crying",
+   "tone": 4.8,
+   "light": 0.3,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.55,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.6,
+    "threshold": 0.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.7,
+     "amount": 0.5,
+     "octaves": 2
     }
    ]
   },
   "membrane_l": {
-   "ramp": "membrane",
-   "tone": 5.0,
-   "light": 0.3,
+   "ramp": "energy",
+   "tone": 3.0,
+   "light": 0.2,
    "brush": {
     "off": true
    },
-   "dither": 0.2,
+   "dither": 0.3,
    "rim": {
     "light": 0,
     "dark": 0
@@ -276,33 +509,46 @@
      "id": "grain",
      "op": "noise",
      "scale": 0.8,
-     "amount": 0.3,
+     "amount": 0.6,
      "octaves": 2
     },
     {
-     "id": "root_deep",
+     "id": "root_glow",
      "op": "gradient",
      "axis": "x",
-     "amount": 1.6
+     "amount": -0.8
+    },
+    {
+     "id": "swirl",
+     "op": "patches",
+     "scale": 1.2,
+     "threshold": 0.6,
+     "shift": 1.4
+    },
+    {
+     "id": "swirl_deep",
+     "op": "patches",
+     "scale": 0.9,
+     "threshold": 0.66,
+     "shift": -1.2
     }
    ],
    "art_key": {
-    "r": "vein:1",
-    "v": "vein:3",
-    "V": "vein:5",
-    "o": "vein:2",
-    "k": "membrane:1",
-    "S": "spot:4"
+    "r": "vein:3",
+    "R": "vein:5",
+    "e": "vein:3",
+    "E": "vein:5",
+    "s": "vein:4"
    }
   },
   "membrane_r": {
-   "ramp": "membrane",
-   "tone": 5.0,
-   "light": 0.3,
+   "ramp": "energy",
+   "tone": 3.0,
+   "light": 0.2,
    "brush": {
     "off": true
    },
-   "dither": 0.2,
+   "dither": 0.3,
    "rim": {
     "light": 0,
     "dark": 0
@@ -312,26 +558,39 @@
      "id": "grain",
      "op": "noise",
      "scale": 0.8,
-     "amount": 0.3,
+     "amount": 0.6,
      "octaves": 2
     },
     {
-     "id": "root_deep",
+     "id": "root_glow",
      "op": "gradient",
      "axis": "x",
-     "amount": -1.6
+     "amount": 0.8
+    },
+    {
+     "id": "swirl",
+     "op": "patches",
+     "scale": 1.2,
+     "threshold": 0.6,
+     "shift": 1.4
+    },
+    {
+     "id": "swirl_deep",
+     "op": "patches",
+     "scale": 0.9,
+     "threshold": 0.66,
+     "shift": -1.2
     }
    ],
    "art_key": {
-    "r": "vein:1",
-    "v": "vein:3",
-    "V": "vein:5",
-    "o": "vein:2",
-    "k": "membrane:1",
-    "S": "spot:4"
+    "r": "vein:3",
+    "R": "vein:5",
+    "e": "vein:3",
+    "E": "vein:5",
+    "s": "vein:4"
    }
   },
-  "sigil": {
+  "ring": {
    "ramp": "crying",
    "tone": 4,
    "light": 0,
@@ -353,9 +612,8 @@
     }
    ],
    "art_key": {
-    "a": "crying:4",
-    "b": "crying:5",
-    "d": "crying:7"
+    "a": "crying:3",
+    "b": "crying:6"
    }
   },
   "flare": {
@@ -381,8 +639,8 @@
    ],
    "art_key": {
     "a": "crying:2",
-    "b": "crying:3",
-    "c": "crying:5",
+    "b": "crying:4",
+    "c": "crying:6",
     "d": "crying:7"
    }
   }
@@ -396,7 +654,7 @@
     24.0,
     0.0
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "handle",
@@ -407,203 +665,344 @@
     0.0,
     0.0
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "bar",
    "shape": "box",
    "parent": "handle",
    "size": [
-    12,
-    1,
-    1
+    12.0,
+    2.0,
+    2.0
    ],
    "pivot": [
     0.0,
     0.0,
     0.0
    ],
-   "style": "silver"
+   "style": "crust"
+  },
+  {
+   "id": "bar_lump",
+   "shape": "box",
+   "parent": "bar",
+   "size": [
+    3.0,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    0.5,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    8.0,
+    14.0,
+    -6.0
+   ],
+   "style": "crust"
   },
   {
    "id": "grip_l",
    "shape": "box",
    "parent": "handle",
    "size": [
-    3,
-    2,
-    2
+    3.0,
+    2.5,
+    2.5
    ],
    "pivot": [
-    4.5,
+    4.0,
     0.0,
     0.0
    ],
    "style": "grip"
   },
   {
-   "id": "cuff_l",
+   "id": "knuckle_l",
    "shape": "box",
    "parent": "bar",
    "size": [
-    1,
-    2,
-    2
+    2.5,
+    3.0,
+    3.0
    ],
    "pivot": [
     6.5,
-    0.0,
-    0.0
+    0.2,
+    0.1
    ],
-   "style": "gold"
+   "rotation": [
+    18.0,
+    30.0,
+    12.0
+   ],
+   "style": "crust"
   },
   {
    "id": "strut_l",
    "shape": "box",
    "parent": "handle",
    "size": [
-    1,
-    9,
-    1
+    1.5,
+    7.5,
+    1.5
    ],
    "pivot": [
-    3.0,
-    0.5,
+    2.5,
+    1.0,
     0.0
    ],
    "offset": [
     0.0,
-    4.5,
+    3.75,
     0.0
    ],
    "rotation": [
     0.0,
     0.0,
-    15.524
+    11.31
    ],
-   "style": "silver"
+   "style": "strut"
+  },
+  {
+   "id": "strut_band_l",
+   "shape": "box",
+   "parent": "strut_l",
+   "size": [
+    2.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    3.75,
+    0.0
+   ],
+   "style": "band"
   },
   {
    "id": "grip_r",
    "shape": "box",
    "parent": "handle",
    "size": [
-    3,
-    2,
-    2
+    3.0,
+    2.5,
+    2.5
    ],
    "pivot": [
-    -4.5,
+    -4.0,
     0.0,
     0.0
    ],
    "style": "grip"
   },
   {
-   "id": "cuff_r",
+   "id": "knuckle_r",
    "shape": "box",
    "parent": "bar",
    "size": [
-    1,
-    2,
-    2
+    2.5,
+    3.0,
+    3.0
    ],
    "pivot": [
     -6.5,
-    0.0,
-    0.0
+    0.2,
+    0.1
    ],
-   "style": "gold"
+   "rotation": [
+    18.0,
+    -30.0,
+    -12.0
+   ],
+   "style": "crust"
   },
   {
    "id": "strut_r",
    "shape": "box",
    "parent": "handle",
    "size": [
-    1,
-    9,
-    1
+    1.5,
+    7.5,
+    1.5
    ],
    "pivot": [
-    -3.0,
-    0.5,
+    -2.5,
+    1.0,
     0.0
    ],
    "offset": [
     0.0,
-    4.5,
+    3.75,
     0.0
    ],
    "rotation": [
     0.0,
     0.0,
-    -15.524
+    -11.31
    ],
-   "style": "silver"
+   "style": "strut"
+  },
+  {
+   "id": "strut_band_r",
+   "shape": "box",
+   "parent": "strut_r",
+   "size": [
+    2.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    -0.0,
+    3.75,
+    0.0
+   ],
+   "style": "band"
   },
   {
    "id": "keel",
    "shape": "box",
    "parent": "frame",
    "size": [
-    1,
-    1,
-    8
+    3.5,
+    2.5,
+    8.0
    ],
    "pivot": [
     0.0,
     10.0,
     -0.5
    ],
-   "style": "keel"
+   "rotation": [
+    4.0,
+    0.0,
+    3.0
+   ],
+   "style": "crust"
   },
   {
-   "id": "hub",
+   "id": "keel_cap",
    "shape": "box",
    "parent": "keel",
    "size": [
-    2,
-    1,
-    2
+    2.5,
+    2.0,
+    3.0
    ],
    "pivot": [
-    0.0,
-    -0.5,
-    1.0
+    0.3729,
+    1.3093,
+    -1.094
    ],
-   "style": "gold"
+   "rotation": [
+    -6.0,
+    18.0,
+    -10.0
+   ],
+   "style": "crust"
   },
   {
-   "id": "heart",
+   "id": "keel_tail",
    "shape": "box",
    "parent": "keel",
    "size": [
-    2,
-    2,
-    2
+    2.0,
+    2.0,
+    3.0
    ],
    "pivot": [
-    0.0,
-    0.5,
-    4.5
+    -0.2102,
+    -0.5027,
+    -4.4758
    ],
-   "style": "heart"
+   "rotation": [
+    12.0,
+    -20.0,
+    8.0
+   ],
+   "style": "crust"
+  },
+  {
+   "id": "core",
+   "shape": "box",
+   "parent": "keel",
+   "size": [
+    2.0,
+    2.0,
+    2.0
+   ],
+   "pivot": [
+    0.0262,
+    0.7841,
+    4.0552
+   ],
+   "rotation": [
+    35.264,
+    45.0,
+    0.0
+   ],
+   "style": "core"
+  },
+  {
+   "id": "core_chip",
+   "shape": "box",
+   "parent": "keel",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.3353,
+    -1.0244,
+    3.5802
+   ],
+   "rotation": [
+    30.0,
+    20.0,
+    40.0
+   ],
+   "style": "crust"
+  },
+  {
+   "id": "keel_chip",
+   "shape": "box",
+   "parent": "keel",
+   "size": [
+    1.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    -1.4456,
+    1.1791,
+    1.4212
+   ],
+   "rotation": [
+    -25.0,
+    40.0,
+    15.0
+   ],
+   "style": "crust"
   },
   {
    "id": "wing_l",
    "shape": "bone",
    "parent": "keel",
    "pivot": [
-    0.5,
-    0.5,
-    2.0
+    1.5293,
+    0.624,
+    1.46
    ],
    "rotation": [
     0.0,
     0.0,
-    12.0
+    10.0
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "fore_l",
@@ -615,40 +1014,350 @@
     0.0
    ],
    "offset": [
-    9.0,
+    11.0,
     0.0,
-    -1.5
+    0.5
    ],
    "style": "membrane_l",
    "plane": "xz",
    "art": [
-    ".........rrrrr....",
-    ".....rrrrmmmmmrr..",
-    "...rrmmmmmmmmmmmr.",
-    "..rmmmmvmmmmmmmmmr",
-    ".rooommmvmmmvvmkkr",
-    "ro...ommmvvvmmkSSr",
-    "o.....oVvmmmmmkSSr",
-    "o.....oVVvvvvvmkkr",
-    "ro...ommmmmmmmvvrr",
-    ".rooorrrrrrrrrrr.."
+    "............................................",
+    "............................................",
+    ".......RRRR.................................",
+    ".....rRmEER.................................",
+    "....rmmmEEER...............RR...............",
+    "...rmmmmEEER..............REER..............",
+    ".rrmmmmeemmmr...RRRR.....REEEER.............",
+    ".rmmmmeemmmmr...REEmR....ReEEmsr............",
+    "rmmmmeemmmmmr..REEEER...rmmmmmmmr...........",
+    "rmmmeemmmmmeer.RmEEmmRrrmmmmmmmmmr..........",
+    "rmmemmmeeeeemmrmmmmmmmmmmmmmmmmmmerRRRRR....",
+    "EEEmeeeemmmmmsmmmmmmmmmmmmmmmmmmeemmmEEmRr..",
+    "EEEeeeeeeemmmmmmemmmmmmmmmmmmmeeeeeeEEEEmR..",
+    "EEEeeemeeeeeeeeeeeeeeeeeeeeeeeememmmeEEmR...",
+    "EEEeeeeeemmmmsmmemeeeeeemmmmmmmeemeemmmR....",
+    "rmemmmeeeemmmmmeemmmmmmeeeeemmEEeeemmmR.....",
+    "rmmemmmmeeeemmmemmmmmmmmmmmmeeEEEmmmrr......",
+    "RmmmeEEmmmmeeeeeemmmmmmEEmmeeeEEEmRr........",
+    "RmmmEEEEmmmmmeEEmeeeeeEEEeeemmmmRR..........",
+    "RmmmmEEeeeeeeeEEEeeeeeEEEmmmmmRR............",
+    "rmmmmmmmmmmmmmEEEmmmmmmmmmRRrr..............",
+    ".RmmmmmmmmmmmmmmmmmmmmRRRR..................",
+    "..RRRRRRRRrRRRRRRRRRrR......................",
+    "............................................",
+    "............................................",
+    "............................................"
    ]
+  },
+  {
+   "id": "frag_l_0",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    4.5,
+    2.5,
+    3.0
+   ],
+   "pivot": [
+    3.0,
+    0.4,
+    3.4
+   ],
+   "rotation": [
+    14.0,
+    8.0,
+    -10.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "frag_l_0_chip",
+   "shape": "box",
+   "parent": "frag_l_0",
+   "size": [
+    2.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.6,
+    1.0,
+    -0.8
+   ],
+   "rotation": [
+    30.0,
+    40.0,
+    20.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_1",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    4.0,
+    2.0,
+    2.5
+   ],
+   "pivot": [
+    7.6,
+    0.3,
+    3.9
+   ],
+   "rotation": [
+    -12.0,
+    -14.0,
+    8.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_1_chip",
+   "shape": "box",
+   "parent": "frag_l_1",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.4,
+    -0.8,
+    0.9
+   ],
+   "rotation": [
+    40.0,
+    15.0,
+    35.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_2",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    3.5,
+    2.0,
+    2.0
+   ],
+   "pivot": [
+    11.8,
+    0.1,
+    3.4
+   ],
+   "rotation": [
+    18.0,
+    -22.0,
+    14.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_2_chip",
+   "shape": "box",
+   "parent": "frag_l_2",
+   "size": [
+    1.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    1.2,
+    0.8,
+    0.6
+   ],
+   "rotation": [
+    -30.0,
+    30.0,
+    25.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_3",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    3.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    15.6,
+    0.0,
+    2.3
+   ],
+   "rotation": [
+    -16.0,
+    -32.0,
+    -12.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "frag_l_3_chip",
+   "shape": "box",
+   "parent": "frag_l_3",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -0.9,
+    -0.6,
+    -0.7
+   ],
+   "rotation": [
+    25.0,
+    45.0,
+    40.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_4",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    2.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    19.0,
+    -0.1,
+    0.4
+   ],
+   "rotation": [
+    28.0,
+    -48.0,
+    22.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_5",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    2.5,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    9.0,
+    0.1,
+    -1.8
+   ],
+   "rotation": [
+    36.0,
+    24.0,
+    12.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_5_chip",
+   "shape": "box",
+   "parent": "frag_l_5",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.9,
+    0.6,
+    0.5
+   ],
+   "rotation": [
+    45.0,
+    30.0,
+    10.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_6",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    2.0,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    14.0,
+    0.0,
+    -2.6
+   ],
+   "rotation": [
+    22.0,
+    52.0,
+    34.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "frag_l_7",
+   "shape": "box",
+   "parent": "wing_l",
+   "size": [
+    2.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    4.6,
+    0.1,
+    -3.6
+   ],
+   "rotation": [
+    -24.0,
+    64.0,
+    16.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_l_7_chip",
+   "shape": "box",
+   "parent": "frag_l_7",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -1.0,
+    0.5,
+    -0.4
+   ],
+   "rotation": [
+    20.0,
+    50.0,
+    35.0
+   ],
+   "style": "rock"
   },
   {
    "id": "hind_l",
    "shape": "bone",
    "parent": "wing_l",
    "pivot": [
-    -0.0,
+    0.5,
     -0.3,
     -3.0
    ],
    "rotation": [
     0.0,
-    10.0,
-    -5.0
+    8.0,
+    -4.0
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "hind_l_m",
@@ -660,42 +1369,117 @@
     0.0
    ],
    "offset": [
-    7.0,
+    6.5,
     0.0,
-    -3.0
+    -4.0
    ],
    "style": "membrane_l",
    "plane": "xz",
    "art": [
-    "...........rr.",
-    "..........rmr.",
-    ".........rmmr.",
-    "....rrrrrmmr..",
-    "..rrmmmmmmmmr.",
-    ".rmmmmvmmmmmmr",
-    "rmmmmvmmkkmmmr",
-    "mmmmvmmkSSkmmr",
-    "VVvvmvvkSSkmr.",
-    "mmVvmmmmkkmmr.",
-    "mmmmvvvvmmrr..",
-    "rrrrrrrrrr...."
+    "..........................",
+    "..........................",
+    ".....................RRr..",
+    "....................REmR..",
+    "...................REEEmr.",
+    ".................rreEEEmr.",
+    "...............rrmmemmmmr.",
+    ".............rrmmmeemmmmr.",
+    "...........rremmeeemmmmr..",
+    ".........rrmmmemeemmmmmr..",
+    "........rmmmmmEEmmmmmmmr..",
+    "......rrmmmmmEEEEmmmmmr...",
+    "....rrmmmmeeeeEEmmmmmmr...",
+    "...rmmmmeeeeemmmmmmmmr....",
+    "..rmmmmeeeeemmmmmmmmr.....",
+    "..rmmEEeeemmmmmmmmmr......",
+    ".rmmEEEEemmmmmmmmmmr......",
+    ".rmmeEEmmmmmmmmmmrr.......",
+    "rmeeeemmmmmmmmmmr.........",
+    "EEEemmmmmmmmmmrr..........",
+    "EEEmmmmmmmmmrr............",
+    "EEEmmmmmrrrr..............",
+    ".EErrrrr..................",
+    ".........................."
    ]
+  },
+  {
+   "id": "hfrag_l_0",
+   "shape": "box",
+   "parent": "hind_l",
+   "size": [
+    2.5,
+    2.0,
+    2.0
+   ],
+   "pivot": [
+    3.0,
+    0.2,
+    -1.6
+   ],
+   "rotation": [
+    15.0,
+    30.0,
+    -12.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "hfrag_l_1",
+   "shape": "box",
+   "parent": "hind_l",
+   "size": [
+    2.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    7.5,
+    0.1,
+    -4.4
+   ],
+   "rotation": [
+    -25.0,
+    15.0,
+    20.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "hfrag_l_2",
+   "shape": "box",
+   "parent": "hind_l",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    10.6,
+    -0.0,
+    -7.6
+   ],
+   "rotation": [
+    35.0,
+    40.0,
+    10.0
+   ],
+   "style": "rock"
   },
   {
    "id": "wing_r",
    "shape": "bone",
    "parent": "keel",
    "pivot": [
-    -0.5,
-    0.5,
-    2.0
+    -1.4665,
+    0.7807,
+    1.4491
    ],
    "rotation": [
     0.0,
     0.0,
-    -12.0
+    -10.0
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "fore_r",
@@ -707,40 +1491,350 @@
     0.0
    ],
    "offset": [
-    -9.0,
+    -11.0,
     0.0,
-    -1.5
+    0.5
    ],
    "style": "membrane_r",
    "plane": "xz",
    "art": [
-    "....rrrrr.........",
-    "..rrmmmmmrrrr.....",
-    ".rmmmmmmmmmmmrr...",
-    "rmmmmmmmmmvmmmmr..",
-    "rkkmvvmmmvmmmooor.",
-    "rSSkmmvvvmmmo...or",
-    "rSSkmmmmmvVo.....o",
-    "rkkmvvvvvVVo.....o",
-    "rrvvmmmmmmmmo...or",
-    "..rrrrrrrrrrrooor."
+    "............................................",
+    "............................................",
+    ".................................RRRR.......",
+    ".................................REEmRr.....",
+    "...............RR...............REEEmmmr....",
+    "..............REER..............REEEmmmmr...",
+    ".............REEEER.....RRRR...rmmmeemmmmrr.",
+    "............rsmEEeR....RmEER...rmmmmeemmmmr.",
+    "...........rmmmmmmmr...REEEER..rmmmmmeemmmmr",
+    "..........rmmmmmmmmmrrRmmEEmR.reemmmmmeemmmr",
+    "....RRRRRremmmmmmmmmmmmmmmmmmrmmeeeeemmmemmr",
+    "..rRmEEmmmeemmmmmmmmmmmmmmmmmmsmmmmmeeeemEEE",
+    "..RmEEEEeeeeeemmmmmmmmmmmmmemmmmmmeeeeeeeEEE",
+    "...RmEEemmmemeeeeeeeeeeeeeeeeeeeeeeeemeeeEEE",
+    "....RmmmeemeemmmmmmmeeeeeememmsmmmmeeeeeeEEE",
+    ".....RmmmeeeEEmmeeeeemmmmmmeemmmmmeeeemmmemr",
+    "......rrmmmEEEeemmmmmmmmmmmmemmmeeeemmmmemmr",
+    "........rRmEEEeeemmEEmmmmmmeeeeeemmmmEEemmmR",
+    "..........RRmmmmeeeEEEeeeeemEEemmmmmEEEEmmmR",
+    "............RRmmmmmEEEeeeeeEEEeeeeeeeEEmmmmR",
+    "..............rrRRmmmmmmmmmEEEmmmmmmmmmmmmmr",
+    "..................RRRRmmmmmmmmmmmmmmmmmmmmR.",
+    "......................RrRRRRRRRRRrRRRRRRRR..",
+    "............................................",
+    "............................................",
+    "............................................"
    ]
+  },
+  {
+   "id": "frag_r_0",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    4.5,
+    2.5,
+    3.0
+   ],
+   "pivot": [
+    -3.0,
+    0.4,
+    3.4
+   ],
+   "rotation": [
+    14.0,
+    -8.0,
+    10.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "frag_r_0_chip",
+   "shape": "box",
+   "parent": "frag_r_0",
+   "size": [
+    2.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.6,
+    1.0,
+    -0.8
+   ],
+   "rotation": [
+    30.0,
+    -40.0,
+    -20.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_1",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    4.0,
+    2.0,
+    2.5
+   ],
+   "pivot": [
+    -7.6,
+    0.3,
+    3.9
+   ],
+   "rotation": [
+    -12.0,
+    14.0,
+    -8.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_1_chip",
+   "shape": "box",
+   "parent": "frag_r_1",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.4,
+    -0.8,
+    0.9
+   ],
+   "rotation": [
+    40.0,
+    -15.0,
+    -35.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_2",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    3.5,
+    2.0,
+    2.0
+   ],
+   "pivot": [
+    -11.8,
+    0.1,
+    3.4
+   ],
+   "rotation": [
+    18.0,
+    22.0,
+    -14.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_2_chip",
+   "shape": "box",
+   "parent": "frag_r_2",
+   "size": [
+    1.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    -1.2,
+    0.8,
+    0.6
+   ],
+   "rotation": [
+    -30.0,
+    -30.0,
+    -25.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_3",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    3.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    -15.6,
+    0.0,
+    2.3
+   ],
+   "rotation": [
+    -16.0,
+    32.0,
+    12.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "frag_r_3_chip",
+   "shape": "box",
+   "parent": "frag_r_3",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.9,
+    -0.6,
+    -0.7
+   ],
+   "rotation": [
+    25.0,
+    -45.0,
+    -40.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_4",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    2.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -19.0,
+    -0.1,
+    0.4
+   ],
+   "rotation": [
+    28.0,
+    48.0,
+    -22.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_5",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    2.5,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    -9.0,
+    0.1,
+    -1.8
+   ],
+   "rotation": [
+    36.0,
+    -24.0,
+    -12.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_5_chip",
+   "shape": "box",
+   "parent": "frag_r_5",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -0.9,
+    0.6,
+    0.5
+   ],
+   "rotation": [
+    45.0,
+    -30.0,
+    -10.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_6",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    2.0,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    -14.0,
+    -0.0,
+    -2.6
+   ],
+   "rotation": [
+    22.0,
+    -52.0,
+    -34.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "frag_r_7",
+   "shape": "box",
+   "parent": "wing_r",
+   "size": [
+    2.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -4.6,
+    0.1,
+    -3.6
+   ],
+   "rotation": [
+    -24.0,
+    -64.0,
+    -16.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "frag_r_7_chip",
+   "shape": "box",
+   "parent": "frag_r_7",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    1.0,
+    0.5,
+    -0.4
+   ],
+   "rotation": [
+    20.0,
+    -50.0,
+    -35.0
+   ],
+   "style": "rock"
   },
   {
    "id": "hind_r",
    "shape": "bone",
    "parent": "wing_r",
    "pivot": [
-    0.0,
+    -0.5,
     -0.3,
     -3.0
    ],
    "rotation": [
     0.0,
-    -10.0,
-    5.0
+    -8.0,
+    4.0
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "hind_r_m",
@@ -752,40 +1846,136 @@
     0.0
    ],
    "offset": [
-    -7.0,
+    -6.5,
     0.0,
-    -3.0
+    -4.0
    ],
    "style": "membrane_r",
    "plane": "xz",
    "art": [
-    ".rr...........",
-    ".rmr..........",
-    ".rmmr.........",
-    "..rmmrrrrr....",
-    ".rmmmmmmmmrr..",
-    "rmmmmmmvmmmmr.",
-    "rmmmkkmmvmmmmr",
-    "rmmkSSkmmvmmmm",
-    ".rmkSSkvvmvvVV",
-    ".rmmkkmmmmvVmm",
-    "..rrmmvvvvmmmm",
-    "....rrrrrrrrrr"
+    "..........................",
+    "..........................",
+    "..rRR.....................",
+    "..RmER....................",
+    ".rmEEER...................",
+    ".rmEEEerr.................",
+    ".rmmmmemmrr...............",
+    ".rmmmmeemmmrr.............",
+    "..rmmmmeeemmerr...........",
+    "..rmmmmmeememmmrr.........",
+    "..rmmmmmmmEEmmmmmr........",
+    "...rmmmmmEEEEmmmmmrr......",
+    "...rmmmmmmEEeeeemmmmrr....",
+    "....rmmmmmmmmeeeeemmmmr...",
+    ".....rmmmmmmmmeeeeemmmmr..",
+    "......rmmmmmmmmmeeeEEmmr..",
+    "......rmmmmmmmmmmeEEEEmmr.",
+    ".......rrmmmmmmmmmmEEemmr.",
+    ".........rmmmmmmmmmmeeeemr",
+    "..........rrmmmmmmmmmmeEEE",
+    "............rrmmmmmmmmmEEE",
+    "..............rrrrmmmmmEEE",
+    "..................rrrrrEE.",
+    ".........................."
    ]
+  },
+  {
+   "id": "hfrag_r_0",
+   "shape": "box",
+   "parent": "hind_r",
+   "size": [
+    2.5,
+    2.0,
+    2.0
+   ],
+   "pivot": [
+    -3.0,
+    0.2,
+    -1.6
+   ],
+   "rotation": [
+    15.0,
+    -30.0,
+    12.0
+   ],
+   "style": "rock_seam"
+  },
+  {
+   "id": "hfrag_r_1",
+   "shape": "box",
+   "parent": "hind_r",
+   "size": [
+    2.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    -7.5,
+    0.1,
+    -4.4
+   ],
+   "rotation": [
+    -25.0,
+    -15.0,
+    -20.0
+   ],
+   "style": "rock"
+  },
+  {
+   "id": "hfrag_r_2",
+   "shape": "box",
+   "parent": "hind_r",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -10.6,
+    -0.0,
+    -7.6
+   ],
+   "rotation": [
+    35.0,
+    -40.0,
+    -10.0
+   ],
+   "style": "rock"
   },
   {
    "id": "jet_l",
    "shape": "bone",
    "parent": "wing_l",
    "pivot": [
-    3.5,
-    -0.0,
-    0.0
+    2.6,
+    0.9,
+    1.2
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
-   "id": "sigil_l",
+   "id": "vent_l",
+   "shape": "box",
+   "parent": "jet_l",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    35.264,
+    45.0,
+    0.0
+   ],
+   "style": "core"
+  },
+  {
+   "id": "ring_l",
    "shape": "card",
    "parent": "jet_l",
    "pivot": [
@@ -793,15 +1983,17 @@
     0.0,
     0.0
    ],
-   "style": "sigil",
+   "style": "ring",
    "plane": "xz",
    "art": [
-    "..aa..",
-    ".abba.",
-    "abddba",
-    "abddba",
-    ".abba.",
-    "..aa.."
+    "..aaaa..",
+    ".abbbba.",
+    "ab....ba",
+    "ab....ba",
+    "ab....ba",
+    "ab....ba",
+    ".abbbba.",
+    "..aaaa.."
    ]
   },
   {
@@ -809,11 +2001,11 @@
    "shape": "bone",
    "parent": "wing_l",
    "pivot": [
-    3.5,
-    -0.0,
-    0.0
+    2.6,
+    0.9,
+    1.2
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "flare_l",
@@ -821,19 +2013,26 @@
    "parent": "jet_flame_l",
    "pivot": [
     0.0,
-    0.15,
-    0.0
+    0.2,
+    -0.0
    ],
    "style": "flare",
    "plane": "xz",
    "art": [
-    "...b...",
-    ".a...a.",
-    ".......",
-    "b.....b",
-    ".......",
-    ".a...a.",
-    "...b..."
+    "......bb......",
+    "......bb......",
+    "..aa......aa..",
+    "..aa......aa..",
+    "..............",
+    "..............",
+    "bb..........bb",
+    "bb..........bb",
+    "..............",
+    "..............",
+    "..aa......aa..",
+    "..aa......aa..",
+    "......bb......",
+    "......bb......"
    ]
   },
   {
@@ -842,8 +2041,8 @@
    "parent": "jet_flame_l",
    "pivot": [
     0.0,
-    0.195,
-    0.0
+    0.26,
+    -0.0
    ],
    "offset": [
     0.0,
@@ -853,11 +2052,18 @@
    "style": "flare",
    "plane": "xz",
    "art": [
-    ".a.",
-    ".a.",
-    "aba",
-    "bcb",
-    "cdc"
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "aabbaa",
+    "aabbaa",
+    "bbccbb",
+    "bbccbb",
+    "ccddcc",
+    "ccddcc"
    ]
   },
   {
@@ -866,19 +2072,26 @@
    "parent": "jet_flame_l",
    "pivot": [
     -0.0,
-    -0.15,
+    -0.2,
     0.0
    ],
    "style": "flare",
    "plane": "xz",
    "art": [
-    "...b...",
-    ".a...a.",
-    ".......",
-    "b.....b",
-    ".......",
-    ".a...a.",
-    "...b..."
+    "......bb......",
+    "......bb......",
+    "..aa......aa..",
+    "..aa......aa..",
+    "..............",
+    "..............",
+    "bb..........bb",
+    "bb..........bb",
+    "..............",
+    "..............",
+    "..aa......aa..",
+    "..aa......aa..",
+    "......bb......",
+    "......bb......"
    ]
   },
   {
@@ -887,7 +2100,7 @@
    "parent": "jet_flame_l",
    "pivot": [
     -0.0,
-    -0.195,
+    -0.26,
     0.0
    ],
    "offset": [
@@ -898,11 +2111,18 @@
    "style": "flare",
    "plane": "xz",
    "art": [
-    ".a.",
-    ".a.",
-    "aba",
-    "bcb",
-    "cdc"
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "aabbaa",
+    "aabbaa",
+    "bbccbb",
+    "bbccbb",
+    "ccddcc",
+    "ccddcc"
    ]
   },
   {
@@ -922,9 +2142,12 @@
    "style": "flare",
    "plane": "yz",
    "art": [
-    "cba..",
-    "dcbaa",
-    "cba.."
+    "ccbbaa......",
+    "ccbbaa......",
+    "ddccbbaaaaaa",
+    "ddccbbaaaaaa",
+    "ccbbaa......",
+    "ccbbaa......"
    ]
   },
   {
@@ -932,14 +2155,35 @@
    "shape": "bone",
    "parent": "wing_r",
    "pivot": [
-    -3.5,
-    -0.0,
-    0.0
+    -2.6,
+    0.9,
+    1.2
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
-   "id": "sigil_r",
+   "id": "vent_r",
+   "shape": "box",
+   "parent": "jet_r",
+   "size": [
+    1.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    35.264,
+    45.0,
+    0.0
+   ],
+   "style": "core"
+  },
+  {
+   "id": "ring_r",
    "shape": "card",
    "parent": "jet_r",
    "pivot": [
@@ -947,15 +2191,17 @@
     0.0,
     0.0
    ],
-   "style": "sigil",
+   "style": "ring",
    "plane": "xz",
    "art": [
-    "..aa..",
-    ".abba.",
-    "abddba",
-    "abddba",
-    ".abba.",
-    "..aa.."
+    "..aaaa..",
+    ".abbbba.",
+    "ab....ba",
+    "ab....ba",
+    "ab....ba",
+    "ab....ba",
+    ".abbbba.",
+    "..aaaa.."
    ]
   },
   {
@@ -963,31 +2209,38 @@
    "shape": "bone",
    "parent": "wing_r",
    "pivot": [
-    -3.5,
-    -0.0,
-    0.0
+    -2.6,
+    0.9,
+    1.2
    ],
-   "style": "silver"
+   "style": "crust"
   },
   {
    "id": "flare_r",
    "shape": "card",
    "parent": "jet_flame_r",
    "pivot": [
-    -0.0,
-    0.15,
+    0.0,
+    0.2,
     0.0
    ],
    "style": "flare",
    "plane": "xz",
    "art": [
-    "...b...",
-    ".a...a.",
-    ".......",
-    "b.....b",
-    ".......",
-    ".a...a.",
-    "...b..."
+    "......bb......",
+    "......bb......",
+    "..aa......aa..",
+    "..aa......aa..",
+    "..............",
+    "..............",
+    "bb..........bb",
+    "bb..........bb",
+    "..............",
+    "..............",
+    "..aa......aa..",
+    "..aa......aa..",
+    "......bb......",
+    "......bb......"
    ]
   },
   {
@@ -996,8 +2249,8 @@
    "parent": "jet_flame_r",
    "pivot": [
     -0.0,
-    0.195,
-    0.0
+    0.26,
+    -0.0
    ],
    "offset": [
     0.0,
@@ -1007,11 +2260,18 @@
    "style": "flare",
    "plane": "xz",
    "art": [
-    ".a.",
-    ".a.",
-    "aba",
-    "bcb",
-    "cdc"
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "aabbaa",
+    "aabbaa",
+    "bbccbb",
+    "bbccbb",
+    "ccddcc",
+    "ccddcc"
    ]
   },
   {
@@ -1019,20 +2279,27 @@
    "shape": "card",
    "parent": "jet_flame_r",
    "pivot": [
-    0.0,
-    -0.15,
-    0.0
+    -0.0,
+    -0.2,
+    -0.0
    ],
    "style": "flare",
    "plane": "xz",
    "art": [
-    "...b...",
-    ".a...a.",
-    ".......",
-    "b.....b",
-    ".......",
-    ".a...a.",
-    "...b..."
+    "......bb......",
+    "......bb......",
+    "..aa......aa..",
+    "..aa......aa..",
+    "..............",
+    "..............",
+    "bb..........bb",
+    "bb..........bb",
+    "..............",
+    "..............",
+    "..aa......aa..",
+    "..aa......aa..",
+    "......bb......",
+    "......bb......"
    ]
   },
   {
@@ -1041,7 +2308,7 @@
    "parent": "jet_flame_r",
    "pivot": [
     0.0,
-    -0.195,
+    -0.26,
     0.0
    ],
    "offset": [
@@ -1052,11 +2319,18 @@
    "style": "flare",
    "plane": "xz",
    "art": [
-    ".a.",
-    ".a.",
-    "aba",
-    "bcb",
-    "cdc"
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "..aa..",
+    "aabbaa",
+    "aabbaa",
+    "bbccbb",
+    "bbccbb",
+    "ccddcc",
+    "ccddcc"
    ]
   },
   {
@@ -1076,9 +2350,12 @@
    "style": "flare",
    "plane": "yz",
    "art": [
-    "cba..",
-    "dcbaa",
-    "cba.."
+    "ccbbaa......",
+    "ccbbaa......",
+    "ddccbbaaaaaa",
+    "ddccbbaaaaaa",
+    "ccbbaa......",
+    "ccbbaa......"
    ]
   }
  ],
@@ -1097,7 +2374,7 @@
        [
         0,
         0,
-        14
+        13
        ]
       ],
       [
@@ -1105,7 +2382,7 @@
        [
         0,
         0,
-        -12
+        -11
        ]
       ],
       [
@@ -1113,7 +2390,7 @@
        [
         0,
         0,
-        14
+        13
        ]
       ]
      ]
@@ -1155,7 +2432,7 @@
        [
         0,
         0,
-        -14
+        -13
        ]
       ],
       [
@@ -1163,7 +2440,7 @@
        [
         0,
         0,
-        12
+        11
        ]
       ],
       [
@@ -1171,7 +2448,7 @@
        [
         0,
         0,
-        -14
+        -13
        ]
       ]
      ]
@@ -1368,6 +2645,556 @@
      "channel": "scale"
     },
     {
+     "part": "frag_l_0",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_0",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.25
+     }
+    },
+    {
+     "part": "frag_l_1",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.37
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_1",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.62
+     }
+    },
+    {
+     "part": "frag_l_2",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.74
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_2",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.99
+     }
+    },
+    {
+     "part": "frag_l_3",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.10999999999999988
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_3",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.3599999999999999
+     }
+    },
+    {
+     "part": "frag_l_4",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.48
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_4",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.73
+     }
+    },
+    {
+     "part": "frag_l_5",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.8500000000000001
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_5",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.10000000000000009
+     }
+    },
+    {
+     "part": "frag_l_6",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.21999999999999975
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_6",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.46999999999999975
+     }
+    },
+    {
+     "part": "frag_l_7",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.5899999999999999
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_7",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.8399999999999999
+     }
+    },
+    {
+     "part": "frag_r_0",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_0",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.25
+     }
+    },
+    {
+     "part": "frag_r_1",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.37
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_1",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.62
+     }
+    },
+    {
+     "part": "frag_r_2",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.74
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_2",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.99
+     }
+    },
+    {
+     "part": "frag_r_3",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.10999999999999988
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_3",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.3599999999999999
+     }
+    },
+    {
+     "part": "frag_r_4",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.48
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_4",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.73
+     }
+    },
+    {
+     "part": "frag_r_5",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.8500000000000001
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_5",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.10000000000000009
+     }
+    },
+    {
+     "part": "frag_r_6",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.21999999999999975
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_6",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.46999999999999975
+     }
+    },
+    {
+     "part": "frag_r_7",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.5899999999999999
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_7",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.8399999999999999
+     }
+    },
+    {
+     "part": "hfrag_l_0",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.96
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_l_0",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.20999999999999996
+     }
+    },
+    {
+     "part": "hfrag_l_1",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.33000000000000007
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_l_1",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.5800000000000001
+     }
+    },
+    {
+     "part": "hfrag_l_2",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.7000000000000002
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_l_2",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.9500000000000002
+     }
+    },
+    {
+     "part": "hfrag_r_0",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.96
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_r_0",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.20999999999999996
+     }
+    },
+    {
+     "part": "hfrag_r_1",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.33000000000000007
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_r_1",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.5800000000000001
+     }
+    },
+    {
+     "part": "hfrag_r_2",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.7000000000000002
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_r_2",
+     "osc": {
+      "amp": [
+       1.7999999999999998,
+       2.6999999999999997,
+       1.5
+      ],
+      "cycles": 1,
+      "phase": 0.9500000000000002
+     }
+    },
+    {
      "part": "jet_l",
      "axis": "y",
      "keys": [
@@ -1435,12 +3262,12 @@
      "channel": "position"
     },
     {
-     "part": "heart",
+     "part": "core",
      "osc": {
       "amp": [
-       0.06,
-       0.06,
-       0.06
+       0.08,
+       0.08,
+       0.08
       ],
       "cycles": 2,
       "phase": 0.0
@@ -1764,6 +3591,556 @@
      "channel": "scale"
     },
     {
+     "part": "frag_l_0",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_0",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.25
+     }
+    },
+    {
+     "part": "frag_l_1",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.37
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_1",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.62
+     }
+    },
+    {
+     "part": "frag_l_2",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.74
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_2",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.99
+     }
+    },
+    {
+     "part": "frag_l_3",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.10999999999999988
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_3",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.3599999999999999
+     }
+    },
+    {
+     "part": "frag_l_4",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.48
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_4",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.73
+     }
+    },
+    {
+     "part": "frag_l_5",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.8500000000000001
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_5",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.10000000000000009
+     }
+    },
+    {
+     "part": "frag_l_6",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.21999999999999975
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_6",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.46999999999999975
+     }
+    },
+    {
+     "part": "frag_l_7",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.5899999999999999
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_l_7",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.8399999999999999
+     }
+    },
+    {
+     "part": "frag_r_0",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_0",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.25
+     }
+    },
+    {
+     "part": "frag_r_1",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.37
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_1",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.62
+     }
+    },
+    {
+     "part": "frag_r_2",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.74
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_2",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.99
+     }
+    },
+    {
+     "part": "frag_r_3",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.10999999999999988
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_3",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.3599999999999999
+     }
+    },
+    {
+     "part": "frag_r_4",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.48
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_4",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.73
+     }
+    },
+    {
+     "part": "frag_r_5",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.8500000000000001
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_5",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.10000000000000009
+     }
+    },
+    {
+     "part": "frag_r_6",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.21999999999999975
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_6",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.46999999999999975
+     }
+    },
+    {
+     "part": "frag_r_7",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.5899999999999999
+     },
+     "channel": "position"
+    },
+    {
+     "part": "frag_r_7",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.8399999999999999
+     }
+    },
+    {
+     "part": "hfrag_l_0",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.96
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_l_0",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.20999999999999996
+     }
+    },
+    {
+     "part": "hfrag_l_1",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.33000000000000007
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_l_1",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.5800000000000001
+     }
+    },
+    {
+     "part": "hfrag_l_2",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.7000000000000002
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_l_2",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.9500000000000002
+     }
+    },
+    {
+     "part": "hfrag_r_0",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.96
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_r_0",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.20999999999999996
+     }
+    },
+    {
+     "part": "hfrag_r_1",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.33000000000000007
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_r_1",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.5800000000000001
+     }
+    },
+    {
+     "part": "hfrag_r_2",
+     "osc": {
+      "amp": [
+       0,
+       0.1,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.7000000000000002
+     },
+     "channel": "position"
+    },
+    {
+     "part": "hfrag_r_2",
+     "osc": {
+      "amp": [
+       0.6000000000000001,
+       0.9,
+       0.5
+      ],
+      "cycles": 1,
+      "phase": 0.9500000000000002
+     }
+    },
+    {
      "part": "jet_l",
      "axis": "y",
      "keys": [
@@ -1829,6 +4206,19 @@
       "phase": 0.55
      },
      "channel": "position"
+    },
+    {
+     "part": "core",
+     "osc": {
+      "amp": [
+       0.15,
+       0.15,
+       0.15
+      ],
+      "cycles": 2,
+      "phase": 0.0
+     },
+     "channel": "scale"
     }
    ]
   }

@@ -33,9 +33,15 @@ public final class EndItems {
         }
     }
 
-    public static final Item END_BULB = reg("end_bulb", new Item(new Item.Properties().food(new FoodProperties.Builder()
-            .nutrition(2).saturationModifier(0.3f).alwaysEdible().effect(new MobEffectInstance(EndEffects.END_GLOW, 9600), 1f)
-            .build())));
+    public static final Item END_BULB = reg("end_bulb", new dev.lowpix.winterworks.endmob.EndBulbItem(new Item.Properties()
+            .food(new FoodProperties.Builder().nutrition(2).saturationModifier(0.3f).alwaysEdible()
+                    .effect(new MobEffectInstance(EndEffects.END_GLOW, 9600), 1f).build())));
+    /** Shorn from an open End Bloom with its bulb (1-2); not food. */
+    public static final Item END_POLLEN = reg("end_pollen", new Item(new Item.Properties()));
+    /** End Pollen + chorus fruit + bowl: a boss-fight feast during an eclipse, a weak stew otherwise. */
+    public static final Item STEW_OF_ECLIPSE = reg("stew_of_eclipse", new dev.lowpix.winterworks.endgear.EclipseStewItem(
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).food(new FoodProperties.Builder().nutrition(6)
+                    .saturationModifier(0.6f).alwaysEdible().usingConvertsTo(Items.BOWL).build())));
     public static final Item ENDERFLY_WING = reg("enderfly_wing", new Item(new Item.Properties()));
     public static final Item GUCKER_MEAT = reg("gucker_meat", new Item(new Item.Properties().food(new FoodProperties.Builder()
             .nutrition(3).saturationModifier(0.3f).build())));
@@ -46,15 +52,14 @@ public final class EndItems {
     public static final Item OBSIDIAN_SHIELD = reg("obsidian_shield", new dev.lowpix.winterworks.endgear.ObsidianShieldItem(
             new Item.Properties().durability(1008).rarity(Rarity.UNCOMMON).fireResistant()));
     public static final Item END_GLIDER = reg("end_glider", new dev.lowpix.winterworks.endgear.EndGliderItem(
-            new Item.Properties().durability(432).rarity(Rarity.RARE)));
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
+                    .component(EndEffects.GLIDER_CHARGE, dev.lowpix.winterworks.endgear.EndGlider.MAX_CHARGE)));
     public static final Item MONOLITH_EYE = reg("monolith_eye", new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final Item VOID_ROD = reg("void_rod", new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item MONOLITH_WAND = reg("monolith_wand", new dev.lowpix.winterworks.endgear.MonolithWandItem(
             new Item.Properties().durability(128).rarity(Rarity.EPIC).fireResistant()));
     public static final Item ENDERFLY_SPAWN_EGG = reg("enderfly_spawn_egg",
             new SpawnEggItem(EndEntities.ENDERFLY, 0x2A1838, 0xC86BF0, new Item.Properties()));
-    public static final Item ENDLING_SPAWN_EGG = reg("endling_spawn_egg",
-            new SpawnEggItem(EndEntities.ENDLING, 0x141018, 0xD58CFF, new Item.Properties()));
     public static final Item GUCKER_SPAWN_EGG = reg("gucker_spawn_egg",
             new SpawnEggItem(EndEntities.GUCKER, 0x8C8A6E, 0x5B3E6E, new Item.Properties()));
     public static final Item OBOLISK_SPAWN_EGG = reg("obolisk_spawn_egg",

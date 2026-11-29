@@ -43,6 +43,7 @@
     "end.ChorusFlowerSoilMixin",
     "end.LongBurnFurnaceMixin",
     "endboss.EnderDragonMixin",
+    "endboss.MonolithPartsMixin",
     "endmob.EffectParticlesAccessor",
     "SoulBullNaturalSpawnerMixin",
     "SoulBullSpawnsAccessor",

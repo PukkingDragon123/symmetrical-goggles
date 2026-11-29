@@ -18,21 +18,26 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
  */
 public final class EndBossClient {
     public static final ModelLayerLocation MONOLITH_LAYER = new ModelLayerLocation(Winterworks.id("monolith"), "main");
+    public static final ModelLayerLocation MONOLITH_HAND_LAYER = new ModelLayerLocation(Winterworks.id("monolith_hand"), "main");
 
     private EndBossClient() {}
 
     public static void init() {
-        EntityModelLayerRegistry.registerModelLayer(MONOLITH_LAYER, () -> {
-            try {
-                return LowpixGeometry.layer(Winterworks.MOD_ID, "monolith");
-            } catch (RuntimeException e) {   // the model isn't exported yet: MonolithRenderer draws its stand-in
-                return LayerDefinition.create(new MeshDefinition(), 16, 16);
-            }
-        });
+        for (ModelLayerLocation layer : new ModelLayerLocation[]{MONOLITH_LAYER, MONOLITH_HAND_LAYER}) {
+            EntityModelLayerRegistry.registerModelLayer(layer, () -> {
+                try {
+                    return LowpixGeometry.layer(Winterworks.MOD_ID, layer.getModel().getPath());
+                } catch (RuntimeException e) {   // the model isn't exported: the renderers draw nothing (and say so)
+                    return LayerDefinition.create(new MeshDefinition(), 16, 16);
+                }
+            });
+        }
         EntityRendererRegistry.register(EndEntities.MONOLITH, MonolithRenderer::new);
+        EntityRendererRegistry.register(EndEntities.MONOLITH_HAND, MonolithHandRenderer::new);
         EntityRendererRegistry.register(EndEntities.DRAGON_LIGHT_BEAM, DragonLightBeamRenderer::new);
         ParticleFactoryRegistry.getInstance().register(EndParticles.ECLIPSE_MOTE, EclipseMoteParticle.Provider::new);
         EclipseClient.init();
         EndBossShots.init();
+        MonolithShots.init();
     }
 }

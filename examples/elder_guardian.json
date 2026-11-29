@@ -1,13 +1,13 @@
 {
  "name": "Elder Guardian",
- "description": "The Winterworks Elder Guardian boss in the vanilla mob style: a big boxy body of pale, aged prismarine plates crusted with moss, one simple flat glowing eye under a heavy stone brow, a crown of twelve tapering spikes that slide out, flat armoured fins and a stepped tail ending in a fan. Minecraft pixel units, density 1: exports 1:1 to a vanilla entity model.",
+ "description": "The Winterworks Elder Guardian boss: an ancient armoured guardian of weathered prismarine plates carved with glowing runes and split by glowing cracks, moss-hung, barnacled and scarred, one huge stylised eye (a glowing iris of teal and molten gold rings round a black slit pupil) under a heavy brow, a crown of twelve extendable spikes with glowing crystal tips, armoured fins and a tail of four segments ending in a torn fan. Minecraft pixel units, density 2: exports 1:1 to a vanilla entity model.",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 1,
+ "density": 2,
  "grounded": false,
  "budget": {
-  "tris": 800,
-  "colors": 48
+  "tris": 1600,
+  "colors": 112
  },
  "light": {
   "dir": [
@@ -15,19 +15,34 @@
    1.0,
    0.6
   ],
-  "strength": 0.9,
-  "gradient": 0.6,
-  "ao": 0.4,
+  "strength": 0.8,
+  "gradient": 0.5,
+  "ao": 0.5,
   "ao_height": 6.0
+ },
+ "brush": {
+  "flow": "horizontal",
+  "length": 2.0,
+  "width": 0.8,
+  "rough": 0.55,
+  "overshoot": 0.25,
+  "textures": {
+   "elder": "stone",
+   "mauve": "stone",
+   "barnacle": "stone",
+   "algae": "moss",
+   "prismarine": "stone"
+  }
  },
  "minecraft": {
   "fps": 20,
   "glow_ramps": [
-   "prism"
+   "prism",
+   "sungold"
   ]
  },
  "render": {
-  "background": "#173a40",
+  "background": "#0f2a30",
   "hero": [
    34,
    16
@@ -37,75 +52,262 @@
  "palette": {
   "ramps": {
    "elder": [
-    "#6f7a73",
-    "#7b8780",
-    "#88948c",
-    "#96a199",
-    "#a4aea5",
-    "#b2bbb1",
-    "#c0c8bd",
-    "#cfd5ca"
-   ],
-   "moss": [
-    "#3f5a3a",
-    "#4a6843",
-    "#56764c",
-    "#638456"
+    "#11171a",
+    "#1a2326",
+    "#253033",
+    "#313e40",
+    "#3e4d4d",
+    "#4d5c5b",
+    "#5e6d6a",
+    "#717f7a",
+    "#86938c",
+    "#9da8a0",
+    "#b5beb4",
+    "#cdd4c9",
+    "#e4e8de"
    ],
    "mauve": [
-    "#6e5a6c",
-    "#7c6779",
-    "#8b7587",
-    "#9a8395"
+    "#1f1420",
+    "#2f1e31",
+    "#412a43",
+    "#553857",
+    "#6b4a6c",
+    "#835e83",
+    "#9c769b",
+    "#b591b3",
+    "#cdaecb"
    ],
-   "tooth": [
-    "#8d918a",
-    "#b3b6ac",
-    "#d6d7cc",
-    "#eeeee4"
+   "algae": [
+    "#0b1610",
+    "#122218",
+    "#1a3021",
+    "#233f2b",
+    "#2e4f35",
+    "#3a6040",
+    "#47714b"
    ],
-   "ink": [
-    "#0e0c10",
-    "#1a171d",
-    "#2a262e"
+   "barnacle": [
+    "#24211c",
+    "#3a362e",
+    "#545045",
+    "#706b5e",
+    "#8f8978",
+    "#ada793",
+    "#c9c3ae",
+    "#e1dccb",
+    "#f2efe3"
+   ],
+   "pupil": [
+    "#040406",
+    "#0a0a0e",
+    "#131318"
+   ],
+   "prismarine": [
+    "#071012",
+    "#0b191b",
+    "#102326",
+    "#162e31",
+    "#1d3b3d",
+    "#25494a",
+    "#2f5858",
+    "#3a6867",
+    "#477978"
+   ],
+   "abyss": [
+    "#030607",
+    "#060c0e",
+    "#0a1316",
+    "#0f1b1f",
+    "#152429"
+   ],
+   "scar": [
+    "#5c6560",
+    "#8a948c",
+    "#b9c2b7",
+    "#e1e7dc"
    ],
    "prism": [
-    "#1f6b5f",
-    "#2d8f7c",
-    "#43b39a",
-    "#74d6bb",
-    "#b6f2df"
+    "#0b3b33",
+    "#0f5a4b",
+    "#167c65",
+    "#21a184",
+    "#3cc4a2",
+    "#6fe2c2",
+    "#b0f6e2",
+    "#eafff9"
+   ],
+   "sungold": [
+    "#5c2c06",
+    "#8a470b",
+    "#b86a12",
+    "#e0951f",
+    "#f7c03c",
+    "#ffdf73",
+    "#fff2b4",
+    "#fffbe8"
    ]
   }
  },
  "styles": {
   "armor": {
    "ramp": "elder",
-   "tone": 3.6,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+   "tone": 6.4,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.0,
+    "dark_shift": -1.8
    },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 1.2
-    },
-    {
-     "id": "falloff",
+     "id": "dark_low",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0,
+     "amount": 1.4
+    },
+    {
+     "id": "plates",
+     "op": "scales",
+     "shape": "square",
+     "along": "z",
+     "size": [
+      4.0,
+      3.0
+     ],
+     "gap": 0.5,
+     "highlight": 1.4,
+     "gradient": 1.4,
+     "shadow": -2.4,
+     "jitter": 0.8,
      "faces": [
+      "top",
+      "sides"
+     ]
+    },
+    {
+     "id": "teal",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.66,
+     "ramp": "prismarine",
+     "tone": 6.4,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_ramp": "prismarine",
+      "shadow_shift": -2.0,
+      "highlight_shift": 0.8
+     }
+    },
+    {
+     "id": "mauve",
+     "op": "patches",
+     "scale": 3.5,
+     "threshold": 0.74,
+     "ramp": "mauve",
+     "tone": 4.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.0,
+      "highlight_shift": 0.8
+     }
+    },
+    {
+     "id": "rimwear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "ramp": "mauve",
+     "tone": 5.0
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 5.0,
+     "width": 0.035,
+     "threshold": 0.55,
+     "shift": -2.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.2
+     }
+    },
+    {
+     "id": "specks",
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.3,
+      0.6
+     ],
+     "ramp": "barnacle",
+     "tone": 6.5,
+     "min_gap": 1.5,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.0
+     }
+    },
+    {
+     "id": "chips",
+     "op": "wear",
+     "width": 1,
+     "density": 0.22,
+     "shift": -2.6
+    },
+    {
+     "id": "moss",
+     "op": "drip",
+     "ramp": "algae",
+     "tone": 3.4,
+     "depth": 0.12,
+     "length": 0.3,
+     "width": 0.6,
+     "scale": 3.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.4
+     }
+    },
+    {
+     "id": "growth",
+     "op": "patches",
+     "scale": 2.2,
+     "threshold": 0.78,
+     "ramp": "algae",
+     "tone": 3.8,
+     "faces": [
+      "top"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.4
+     }
+    },
+    {
+     "id": "seams",
+     "op": "cracks",
+     "scale": 10.0,
+     "width": 0.013,
+     "threshold": 0.76,
+     "ramp": "prism",
+     "tone": 3.6,
+     "seed": 5,
+     "post": true,
+     "faces": [
+      "front",
       "sides"
      ]
     }
@@ -113,307 +315,698 @@
   },
   "plate": {
    "ramp": "elder",
-   "tone": 4.4,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+   "tone": 7.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.6,
+    "dark_shift": -1.8
    },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 1.2
+     "id": "groove",
+     "op": "panel",
+     "inset": 1,
+     "shift": -2.2,
+     "highlight": 1.2,
+     "min_size": 5
     },
     {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
+     "id": "teal",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.66,
+     "ramp": "prismarine",
+     "tone": 6.4,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_ramp": "prismarine",
+      "shadow_shift": -2.0,
+      "highlight_shift": 0.8
+     },
+     "seed": 3
+    },
+    {
+     "id": "mauve",
+     "op": "patches",
+     "scale": 3.5,
+     "threshold": 0.74,
+     "ramp": "mauve",
+     "tone": 4.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.0,
+      "highlight_shift": 0.8
+     },
+     "seed": 3
+    },
+    {
+     "id": "rimwear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "ramp": "mauve",
+     "tone": 5.0
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 5.0,
+     "width": 0.035,
+     "threshold": 0.55,
+     "shift": -2.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.2
+     },
+     "seed": 4
+    },
+    {
+     "id": "specks",
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.3,
+      0.6
+     ],
+     "ramp": "barnacle",
+     "tone": 6.5,
+     "min_gap": 1.5,
      "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.0
+     }
+    },
+    {
+     "id": "chips",
+     "op": "wear",
+     "width": 1,
+     "density": 0.22,
+     "shift": -2.6
+    },
+    {
+     "id": "moss",
+     "op": "drip",
+     "ramp": "algae",
+     "tone": 3.4,
+     "depth": 0.12,
+     "length": 0.3,
+     "width": 0.6,
+     "scale": 3.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.4
+     },
+     "seed": 6
+    },
+    {
+     "id": "growth",
+     "op": "patches",
+     "scale": 2.2,
+     "threshold": 0.74,
+     "ramp": "algae",
+     "tone": 3.8,
+     "faces": [
+      "top"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.4
+     }
+    },
+    {
+     "id": "seams",
+     "op": "cracks",
+     "scale": 10.0,
+     "width": 0.013,
+     "threshold": 0.76,
+     "ramp": "prism",
+     "tone": 3.6,
+     "seed": 9,
+     "post": true,
+     "faces": [
+      "front",
       "sides"
      ]
+    }
+   ]
+  },
+  "plate_top": {
+   "ramp": "elder",
+   "tone": 7.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.8
+   },
+   "layers": [
+    {
+     "id": "groove",
+     "op": "panel",
+     "inset": 1,
+     "shift": -2.2,
+     "highlight": 1.2,
+     "min_size": 5
+    },
+    {
+     "id": "teal",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.66,
+     "ramp": "prismarine",
+     "tone": 6.4,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_ramp": "prismarine",
+      "shadow_shift": -2.0,
+      "highlight_shift": 0.8
+     },
+     "seed": 7
+    },
+    {
+     "id": "rimwear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "ramp": "mauve",
+     "tone": 5.0
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 5.0,
+     "width": 0.035,
+     "threshold": 0.55,
+     "shift": -2.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.2
+     },
+     "seed": 8
+    },
+    {
+     "id": "specks",
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.3,
+      0.6
+     ],
+     "ramp": "barnacle",
+     "tone": 6.5,
+     "min_gap": 1.5,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.0
+     }
+    },
+    {
+     "id": "chips",
+     "op": "wear",
+     "width": 1,
+     "density": 0.22,
+     "shift": -2.6
+    },
+    {
+     "id": "growth",
+     "op": "patches",
+     "scale": 2.2,
+     "threshold": 0.68,
+     "ramp": "algae",
+     "tone": 3.8,
+     "faces": [
+      "top"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.4
+     }
+    },
+    {
+     "id": "moss",
+     "op": "drip",
+     "ramp": "algae",
+     "tone": 3.4,
+     "depth": 0.12,
+     "length": 0.45,
+     "width": 0.6,
+     "scale": 3.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.4
+     },
+     "seed": 2
     }
    ]
   },
   "brow": {
    "ramp": "elder",
-   "tone": 3.2,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+   "tone": 6.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.8,
+    "dark_shift": -1.8
    },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 1.2
-    },
-    {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
-     "faces": [
-      "sides"
-     ]
-    }
-   ]
-  },
-  "tail": {
-   "ramp": "elder",
-   "tone": 3.8,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 1.2
-    },
-    {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
-     "faces": [
-      "sides"
-     ]
-    }
-   ]
-  },
-  "fin": {
-   "ramp": "elder",
-   "tone": 4.0,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 1.2
-    },
-    {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
-     "faces": [
-      "sides"
-     ]
-    },
-    {
-     "id": "web",
-     "op": "stripes",
-     "axis": "x",
-     "period": 2.0,
-     "width": 0.5,
-     "shift": -1.0,
+     "id": "plates",
+     "op": "scales",
+     "shape": "square",
+     "along": "z",
+     "size": [
+      3.0,
+      2.0
+     ],
+     "gap": 0.5,
+     "highlight": 1.4,
+     "gradient": 1.4,
+     "shadow": -2.4,
+     "jitter": 0.8,
      "faces": [
       "top",
+      "sides"
+     ]
+    },
+    {
+     "id": "teal",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.66,
+     "ramp": "prismarine",
+     "tone": 6.4,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_ramp": "prismarine",
+      "shadow_shift": -2.0,
+      "highlight_shift": 0.8
+     },
+     "seed": 11
+    },
+    {
+     "id": "rimwear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "ramp": "mauve",
+     "tone": 5.0
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 5.0,
+     "width": 0.035,
+     "threshold": 0.55,
+     "shift": -2.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.2
+     },
+     "seed": 14
+    },
+    {
+     "id": "shade",
+     "op": "fill",
+     "ramp": "prismarine",
+     "tone": 1.0,
+     "faces": [
       "bottom"
      ]
     }
    ]
   },
-  "mouth": {
-   "ramp": "ink",
-   "tone": 1.0,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+  "socket": {
+   "ramp": "prismarine",
+   "tone": 2.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.0,
+    "dark_shift": -1.0
    },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.3
-    },
-    {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
-     "faces": [
-      "sides"
-     ]
-    }
-   ]
-  },
-  "barnacle": {
-   "ramp": "tooth",
-   "tone": 1.4,
-   "light": 1.0,
    "brush": {
     "off": true
    },
-   "dither": 0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
-   },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.5
-    },
-    {
-     "id": "falloff",
-     "op": "gradient",
+     "id": "glow_ring",
+     "op": "band",
      "axis": "y",
-     "amount": 1.0,
+     "from": -1.01,
+     "to": -0.2,
+     "ramp": "prism",
+     "tone": 1.0,
      "faces": [
       "sides"
-     ]
-    },
-    {
-     "id": "hole",
-     "op": "fill",
-     "ramp": "elder",
-     "tone": 0.4,
-     "faces": [
-      "top"
      ]
     }
    ]
   },
   "spike_base": {
    "ramp": "mauve",
-   "tone": 1.6,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+   "tone": 2.4,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.0,
+    "dark_shift": -1.8
+   },
+   "brush": {
+    "flow": "y"
    },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.6
+     "id": "rings",
+     "op": "stripes",
+     "axis": "y",
+     "period": 1.0,
+     "width": 0.3,
+     "shift": -1.2
     },
     {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
-     "faces": [
-      "sides"
-     ]
+     "id": "chips",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "shift": -2.6
     }
    ]
   },
   "spike_mid": {
    "ramp": "elder",
-   "tone": 4.6,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+   "tone": 6.4,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.0,
+    "dark_shift": -1.8
+   },
+   "brush": {
+    "off": true
    },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.6
-    },
+     "id": "rings",
+     "op": "stripes",
+     "axis": "y",
+     "period": 1.5,
+     "width": 0.25,
+     "ramp": "prism",
+     "tone": 2.4
+    }
+   ]
+  },
+  "spike_tip": {
+   "ramp": "prism",
+   "tone": 5.0,
+   "light": 0.6,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.4
+   },
+   "layers": [
     {
-     "id": "falloff",
+     "id": "hot",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0,
+     "amount": -1.6
+    }
+   ]
+  },
+  "mouth": {
+   "ramp": "abyss",
+   "tone": 1.0,
+   "light": 0.2,
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "glow",
+     "op": "band",
+     "axis": "y",
+     "from": -0.3,
+     "to": 0.3,
+     "ramp": "prism",
+     "tone": 3.0,
      "faces": [
+      "front"
+     ]
+    }
+   ]
+  },
+  "tail": {
+   "ramp": "elder",
+   "tone": 6.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.0,
+    "dark_shift": -1.8
+   },
+   "brush": {
+    "flow": "z"
+   },
+   "layers": [
+    {
+     "id": "dark_low",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.4
+    },
+    {
+     "id": "plates",
+     "op": "scales",
+     "shape": "square",
+     "along": "z",
+     "size": [
+      3.0,
+      2.0
+     ],
+     "gap": 0.5,
+     "highlight": 1.4,
+     "gradient": 1.4,
+     "shadow": -2.4,
+     "jitter": 0.8,
+     "faces": [
+      "top",
+      "sides"
+     ]
+    },
+    {
+     "id": "teal",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.66,
+     "ramp": "prismarine",
+     "tone": 6.4,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_ramp": "prismarine",
+      "shadow_shift": -2.0,
+      "highlight_shift": 0.8
+     },
+     "seed": 21
+    },
+    {
+     "id": "mauve",
+     "op": "patches",
+     "scale": 3.5,
+     "threshold": 0.74,
+     "ramp": "mauve",
+     "tone": 4.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.0,
+      "highlight_shift": 0.8
+     }
+    },
+    {
+     "id": "rimwear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "ramp": "mauve",
+     "tone": 5.0
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 5.0,
+     "width": 0.035,
+     "threshold": 0.55,
+     "shift": -2.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.2
+     },
+     "seed": 8
+    },
+    {
+     "id": "specks",
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.3,
+      0.6
+     ],
+     "ramp": "barnacle",
+     "tone": 6.5,
+     "min_gap": 1.5,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_ramp": "elder",
+      "shadow_shift": -2.0
+     }
+    },
+    {
+     "id": "chips",
+     "op": "wear",
+     "width": 1,
+     "density": 0.22,
+     "shift": -2.6
+    },
+    {
+     "id": "seams",
+     "op": "cracks",
+     "scale": 10.0,
+     "width": 0.013,
+     "threshold": 0.74,
+     "ramp": "prism",
+     "tone": 3.6,
+     "seed": 12,
+     "post": true,
+     "faces": [
+      "front",
       "sides"
      ]
     }
    ]
   },
-  "spike_tip": {
-   "ramp": "tooth",
-   "tone": 2.4,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
+  "band": {
+   "ramp": "mauve",
+   "tone": 3.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -0.9
+    "light_shift": 2.0,
+    "dark_shift": -1.8
+   },
+   "brush": {
+    "off": true
    },
    "layers": [
     {
-     "id": "grain",
+     "id": "studs",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 3,
+     "highlight": 1.4,
+     "shadow": -1.4,
+     "min_size": 3,
+     "ramp": "prism",
+     "tone": 4.0
+    }
+   ]
+  },
+  "fin": {
+   "ramp": "mauve",
+   "tone": 4.2,
+   "light": 0.3,
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "veil",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.3
+     "scale": 1.5,
+     "amount": 0.6
+    }
+   ],
+   "art_key": {
+    "r": "elder:9",
+    "t": "prism:5",
+    "e": "mauve:6",
+    "m": "mauve:5",
+    "f": "mauve:3"
+   }
+  },
+  "barnacle": {
+   "ramp": "barnacle",
+   "tone": 5.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.6
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "hole",
+     "op": "spots",
+     "count": 1,
+     "radius": [
+      0.35,
+      0.45
+     ],
+     "ramp": "barnacle",
+     "tone": 0.6,
+     "faces": [
+      "top"
+     ]
     },
     {
-     "id": "falloff",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0,
+     "id": "ridges",
+     "op": "stripes",
+     "axis": "x",
+     "period": 1.0,
+     "width": 0.5,
+     "shift": -1.0,
      "faces": [
       "sides"
      ]
@@ -421,87 +1014,96 @@
    ]
   },
   "eye": {
-   "ramp": "prism",
-   "tone": 2.4,
+   "ramp": "abyss",
+   "tone": 2.0,
    "light": 0,
    "brush": {
     "off": true
    },
-   "dither": 0,
    "rim": {
     "light": 0,
     "dark": 0
+   }
+  },
+  "iris": {
+   "ramp": "prism",
+   "tone": 3.0,
+   "light": 0,
+   "brush": {
+    "off": true
    },
-   "stamps": [
-    {
-     "face": "front",
-     "at": "top-left",
-     "art": [
-      "12222221",
-      "23333332",
-      "23444332",
-      "23433332",
-      "23333332",
-      "12222221"
-     ],
-     "key": {
-      "1": "prism:0",
-      "2": "prism:1",
-      "3": "prism:2",
-      "4": "prism:4"
-     }
-    }
-   ]
+   "art_key": {
+    "k": "pupil:0",
+    "0": "prism:0",
+    "1": "prism:2",
+    "2": "prism:3",
+    "3": "prism:4",
+    "4": "prism:6",
+    "t": "prism:7",
+    "5": "sungold:2",
+    "6": "sungold:3",
+    "7": "sungold:4",
+    "8": "sungold:6"
+   }
   },
   "pupil": {
-   "ramp": "ink",
+   "ramp": "pupil",
    "tone": 0,
    "light": 0,
    "brush": {
     "off": true
    },
-   "dither": 0,
-   "rim": {
-    "light": 0,
-    "dark": 0
-   },
    "art_key": {
-    "p": "ink:0"
+    "p": "pupil:0",
+    "q": "sungold:0"
    }
   },
   "lids": {
    "ramp": "elder",
-   "tone": 1,
-   "light": 0,
+   "tone": 6.4,
+   "light": 0.3,
    "brush": {
     "off": true
    },
-   "dither": 0,
-   "rim": {
-    "light": 0,
-    "dark": 0
-   },
+   "layers": [
+    {
+     "id": "plates",
+     "op": "scales",
+     "shape": "square",
+     "along": "z",
+     "size": [
+      4.0,
+      3.0
+     ],
+     "gap": 0.5,
+     "highlight": 1.4,
+     "gradient": 1.4,
+     "shadow": -2.4,
+     "jitter": 0.8,
+     "faces": [
+      "all"
+     ]
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 5.0,
+     "width": 0.035,
+     "threshold": 0.55,
+     "shift": -2.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.2
+     },
+     "seed": 12
+    }
+   ],
    "art_key": {
-    "o": "elder:2",
-    "k": "elder:0"
-   }
-  },
-  "fin_card": {
-   "ramp": "elder",
-   "tone": 4,
-   "light": 0.25,
-   "brush": {
-    "off": true
-   },
-   "dither": 0,
-   "rim": {
-    "light": 0,
-    "dark": 0
-   },
-   "art_key": {
-    "f": "elder:6",
-    "m": "elder:4",
-    "r": "elder:2"
+    "k": "abyss:0",
+    "l": "prism:2",
+    "F": "elder:2",
+    "M": "elder:10"
    }
   }
  },
@@ -510,1325 +1112,627 @@
    "id": "body",
    "shape": "box",
    "size": [
-    26,
-    24,
-    26
+    26.0,
+    12.0,
+    20.5
    ],
    "pivot": [
     0.0,
-    17.4407,
+    20.2421,
     0.0
    ],
-   "style": "armor",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "GggcsggGggGgg.G..g..s.Gggc",
-       "Gg..sggGggGgg.G..gG.s.G...",
-       "GGc.sggggg.gs....gG.s.G...",
-       "GG..s...GGcgs...gg.gg.gg..",
-       "GGssgsssGGssssssgssGgssgss",
-       "sGc.gg..GG.....gg..Gg..gs.",
-       "sG...G..sG......s..Gg...s.",
-       "sG...G..s.......s.......s.",
-       "s....c.kkkkkkkkkkkk.....s.",
-       "s......kkkkkkkkkkkk.....s.",
-       "ssssssskkkkkkkkkkkksssssss",
-       "....s..kkkkkkkkkkkk.s.....",
-       "....s..kkkkkkkkkkkk.s.....",
-       "....s.ckkkkkkkkkkkk.s.....",
-       "....s..kkkkkkkkkkkk.s.....",
-       "....sc.kkkkkkkkkkkk.s.....",
-       "ssssssskkkkkkkkkkkksssssss",
-       "s...c..kkkkkkkkkkkk.....s.",
-       "s..cc...s.......c.......s.",
-       "s.cc...cc.......cc......s.",
-       "s.c.....s..c....scc.....s.",
-       "s.......s...c...s...ccccs.",
-       "scsssssssssscsssssssssssss",
-       "....s.......c.......s....."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "..GG.sgg..GG.gg..g...gg.gc",
-       "...G.sgg..GG..g......gg..c",
-       "...G.sg...G.........cg...c",
-       ".....s....G.........cs...c",
-       "ssssssssssssssssssssscsscs",
-       ".s.......s.......s.......s",
-       ".s.......s.......s.......s",
-       ".c.......s.......s.......s",
-       ".scc.....s.....ccc.......s",
-       ".s....c..s..c....s.c.....s",
-       "scssssssccssssssssssssssss",
-       ".....s..............cs....",
-       "..c..s...............s....",
-       "...ccccc.c...........s....",
-       ".....s...............s....",
-       ".....s...............s....",
-       "ssssssssssssssssssssssssss",
-       ".s.c.....s....c..s.......s",
-       ".sc......s.....c.sc......s",
-       ".c...c...s.......s.......s",
-       ".s.......s.......s.......s",
-       ".s....c..s.......s.......s",
-       "ssssssssssssssssssssssssss",
-       ".....s...............s...."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "...GG.gggg..ggg.c...gggg.G",
-       "c.G.s.......sg..c...gggg..",
-       "c...s.......s...c...gggg..",
-       "c...s.......s...c...Gggg..",
-       "ssssssggssssssggscssGGgsss",
-       "sgc....gs.....ggs..cG...s.",
-       "sg..cc..s......gs...c...s.",
-       "sg....c.s.......s...c...s.",
-       "s.......s.......s.......s.",
-       "s.......s.......s..c....s.",
-       "sssssscssssssssssscsssssss",
-       "....s.c.....s....c..s.....",
-       "....s.c.....s...c...s.....",
-       "....s.c.....s.c.....s.....",
-       "....s...ccccs.......s.....",
-       "....s.......s.......s.....",
-       "ssssssssssssssssssssssssss",
-       "s.......s.......s.......s.",
-       "s.......s.......s.......s.",
-       "s.......s.......s.c.....s.",
-       "s.......s.......s.......s.",
-       "s.......s.....c.s.......s.",
-       "ssssssssssssssssssssssssss",
-       "....s.......s.......s....."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       ".cGGGs...GG..g.......s....",
-       "..GG.s....GGgg..g.c..s....",
-       "..GG.c....GGgg..ggggcs....",
-       "..Ggggc...GG.g..gggg.c..gg",
-       "sssgggsscsGGssssgsggssscgg",
-       ".s...g...sGG.....sgg....gs",
-       ".s...g...s.Gc....s.......s",
-       ".s.......s.....ccs.......s",
-       ".s.......s.......s..cc...s",
-       ".s.......s.......s......cc",
-       "ssssssssssssssssssssssssss",
-       ".....s...............s....",
-       ".....s...............s....",
-       ".....s...............s....",
-       ".....s...............s....",
-       ".....s...............s....",
-       "ssssssssssssssssssssssssss",
-       ".s.......s.......s.......s",
-       ".s.......s.......s.......s",
-       ".s.......s.......s.......s",
-       ".s.......s.......s.......s",
-       ".s..cc...s.......s.......s",
-       "sssssssscsssssssssssssssss",
-       ".....s....c..........s...."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       "cggggGGggggggsGGgggGggGGss",
-       "..ggggGGggggg..GgggGgggG..",
-       "...Ggggggggggg..G..GGgg...",
-       "g..Gggg.gggggggg.G.GGgg...",
-       "GggGggg..GGggggggG..sgg...",
-       "GGgGggg...ggggggg...s.....",
-       "GGggGggsssggggGgggssssGGss",
-       "GGggGgggssssssGGggssssGGss",
-       "g..ggGgGg.....GGgg....GGs.",
-       "g...gGggGgg....Gg..G..ggs.",
-       "g....gggGgggG...s..GG..gs.",
-       "g....ggggGgGG...G..GG...s.",
-       "gGGssssssGggGGssGgssGsssGs",
-       "gGGcs....GggGG..GG..G...GG",
-       "ggG.sG...G.gsG..GGg.sG..GG",
-       "ggg.ggG..G.gsGG.gGggsG..GG",
-       "gg..ggGG..ggs.G..GGggG...G",
-       "....sgGG.gGgg.G...GggGgg..",
-       "sssssgGGsgGGggGsssGGsGGggs",
-       "gg.G.ggcs.gGgg..s..G..Ggg.",
-       "ggGGGgg.s.gGGgg.s..G..ggg.",
-       "gggGGgggsc.GGgggggg....gsG",
-       "ggggggggs..gggggGGg...ggsG",
-       "ggggggggGG..ggggGGg...gggG",
-       "GggggggggGcsggsssGgsssgggs",
-       "Gg..ggGgggGgggG..g..s.Gggg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       ".c..s.......c.......s.....",
-       "ssssssssssssssssssssccssss",
-       "s.c.....s.......s..c..c.s.",
-       "s.......s.......s.......s.",
-       "s.......s.......s.c....cs.",
-       "s.......s.......s.c.....s.",
-       "s..c....s.......s.......s.",
-       "sssssssssssssssssssssssscs",
-       "....s.......s.......s.....",
-       "....s.......s.......s.....",
-       "....s.......s.......s....c",
-       "....s.......s.......s.....",
-       "....s.......c.......s.....",
-       "sLLcLLLLsLLLcLLLscLLLLLLsL",
-       "cc......s....c..sc......s.",
-       "s.......s.....cccc......s.",
-       "s.......s.......sccc....s.",
-       "s.......s.......s.cccc..s.",
-       "s.......s.......s.c...c.s.",
-       "sssssssssssssssssscsssssss",
-       "....s.......s.....c.s.....",
-       "....s.......s.....c.s.....",
-       "....s.......s.....c.s.....",
-       "....s.......s.......s...c.",
-       "....s.......s.......s.....",
-       "ssssssssssssssssssssssssss"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "offset": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "style": "armor"
   },
   {
-   "id": "plate_top",
+   "id": "body_y",
    "shape": "box",
    "parent": "body",
    "size": [
-    20,
-    2,
-    20
+    19.0,
+    24.0,
+    14.0
    ],
    "pivot": [
     0.0,
+    0.0,
+    -1.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "body_z",
+   "shape": "box",
+   "parent": "body",
+   "size": [
     13.0,
-    -1.0
-   ],
-   "style": "plate",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "gsscsGssssssGssggsss",
-       "GG.g..c..sgg..gg.s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "ggsGggGcssgGggggggsG",
-       "gggGggg...gggggggggG"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "ssgsgggssssgggssGGGg",
-       "ggg.ggg...s.gg....GG"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "ssssssscsssgggGGGsss",
-       "gsggg....s.ggGGG.sg."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       ".s..gGgggg.c.Gg.Gs.g",
-       ".s...GGggg.c.GGg.s..",
-       ".s...GGgggg.cggg.s..",
-       "gggg...gggG..ggggsGG",
-       "ggggssssggGGsgggggGG",
-       "gGgGGs..gg.GGsgggggG",
-       "gGgGGs.ggggGGs.GGggg",
-       "gGggGg.gGgg.Gs.GG.gg",
-       ".GgggG..GGg..s..GG.g",
-       ".GgggG..GGgg.G..GG..",
-       "cGgggGGssGggsGsssGss",
-       "ggGggGG..GG..Gg..s..",
-       "ggGgg.G..sG..GGg.s..",
-       ".sGGggG..sG..GGg.sc.",
-       ".sGGggG..sGG..G..cG.",
-       ".s.Ggg.G.s.....G.GG.",
-       "GssssssGGssssssGsGGs",
-       "G....s.GG....s....G.",
-       "GG...s..G....s.c....",
-       "GG.ccs......GG.gg..."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       ".....sc......sc.....",
-       "..c..s.......s......",
-       "...ccs.......s......",
-       "ssssssssssssssssssss",
-       ".s.......s.....c.s..",
-       ".s.......s.......s..",
-       ".s.......s.......s..",
-       ".s.......s.......sc.",
-       "cs.......s.......s..",
-       "ssssssssssssssssssss",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".c...s.......s......",
-       ".c...s.......s......",
-       ".....s.......s......",
-       "ssssssssssssssssssss",
-       ".s.......s.......s..",
-       ".s.......s.......s..",
-       ".s.......s.......s..",
-       ".s.......s.......s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "id": "keel",
-   "shape": "box",
-   "parent": "plate_top",
-   "size": [
-    4,
-    2,
-    12
+    18.0,
+    28.0
    ],
    "pivot": [
     0.0,
-    2.0,
+    0.0,
     -1.0
    ],
-   "style": "plate",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "..G.",
-       "..G."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       ".G..",
-       "c.gg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "...GGGG....s",
-       "g.ggGG.....s"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "s.gggg..GGG.",
-       "s..ggg..GGGc"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       ".sGG",
-       "ssGG",
-       "...G",
-       "G..G",
-       "Ggg.",
-       "Gggg",
-       "GGgg",
-       "sGgg",
-       ".Ggg",
-       ".GGg",
-       ".sGg",
-       ".sGg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       ".s..",
-       ".s..",
-       ".s..",
-       ".s..",
-       "ssss",
-       "....",
-       "....",
-       "....",
-       "....",
-       "....",
-       "ssss",
-       ".s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "style": "armor"
   },
   {
-   "id": "plate_low",
+   "id": "body_m",
    "shape": "box",
    "parent": "body",
    "size": [
-    20,
-    2,
-    20
+    23.0,
+    21.5,
+    25.0
    ],
    "pivot": [
     0.0,
-    -13.0,
-    -1.0
-   ],
-   "style": "plate",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       ".s.......s.......s..",
-       ".s.......s......cs.c"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "..s.......s.......s.",
-       "..s.......s..cc...s."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "..s......cs.......sc",
-       "..s.....c.s......cs."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "cs.......s....c..s..",
-       "cccc.....s..cc...s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       ".gGgggggGG..ggggGGgg",
-       ".gGggggggG..gGggGGgg",
-       ".ggggggggG..gGgggGgg",
-       ".gg..gGggggggGGg.ggg",
-       "gggssGGgggGggGGgssgs",
-       "gggG.sGgggGgggGg..Gc",
-       "gggG.sGGggGGggGgggGG",
-       "gggGgsgGggGGgggGcgGG",
-       "GggGgggGGggGcgcG..GG",
-       "GGggggggGggGGscG..gG",
-       "GgggggggGggsGscGGssg",
-       ".ggggGggggggGG..Gs..",
-       ".ggggGG.ggg.gGG..s..",
-       ".ggggGG..s..ggg..s..",
-       ".gggg....sG..ggg.sGG",
-       ".ggggg...sGG..gg.sGG",
-       "ssgGggggssGGssggsssG",
-       "GG.GGgggg..GGs.G....",
-       ".G..Gs.gGg..Gs.GG...",
-       ".G..GG.gGg..Gs.GG..."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       ".....s.......s..c..c",
-       ".....s.......s..c..c",
-       ".....s...c...s......",
-       "ssssssssscssssssssss",
-       ".s.......s.......s..",
-       "cs.......s.....c.s..",
-       ".s.......sc....c.s..",
-       ".s.......s.c...c.s..",
-       ".s.......s..cccc.s.c",
-       "scsssssssssssssssssc",
-       ".c...s.......s...ccc",
-       ".cc..s.......s..cc..",
-       "cccccc.......s..c...",
-       ".c...sc......s..c...",
-       ".....s.......s..c...",
-       "sscssssssssssssscsss",
-       ".s.....c.s.......s..",
-       ".s.....c.s.......s..",
-       ".s.c...c.s.......s..",
-       ".s.......s.......s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "id": "plate_l",
-   "shape": "box",
-   "parent": "body",
-   "size": [
-    2,
-    18,
-    20
-   ],
-   "pivot": [
-    14.0,
     0.0,
     -1.0
    ],
-   "style": "plate",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       ".c"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       ".c",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       ".."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "..c.gggg..g.GG...cgg",
-       "csssggsgssssGGscssgg",
-       "....ggs.....GGs...g.",
-       "......s....cG.s...g.",
-       "......scc.....s.....",
-       "..cc..s.......s.....",
-       "......s.......s.....",
-       "ssssssssssssssssssss",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "ssssssssssssssssssss",
-       "......s.......s.....",
-       "......s.......s.....",
-       "......s.......s.....",
-       "......s.......s....."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       ".s.......GGGG....GG.",
-       "sssscsssssGGgssssGGs",
-       "....gc.......s....G.",
-       "....gc.......s......",
-       ".....s.......s......",
-       ".....c.......s......",
-       ".....c.......s......",
-       "sssscssssssssssccsss",
-       ".s..c....s...c...s..",
-       ".s..c....s..c....s..",
-       ".s..c....s..c....s..",
-       ".s...c...s.cc....s..",
-       ".s.....ccccc.....s..",
-       "ssssssssssssssssssss",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".cc..s.......s......"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       "gG",
-       "gG",
-       "gg",
-       "gg",
-       "gg",
-       "gg",
-       "gg",
-       "gG",
-       "gG",
-       "gg",
-       "gg",
-       "gg",
-       "gg",
-       "Gg",
-       "G.",
-       "G.",
-       "sc",
-       "c.",
-       "gg",
-       "gg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       "c.",
-       "c.",
-       "..",
-       "sc",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       ".."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "id": "plate_r",
-   "shape": "box",
-   "parent": "body",
-   "size": [
-    2,
-    18,
-    20
-   ],
-   "pivot": [
-    -14.0,
-    0.0,
-    -1.0
-   ],
-   "style": "plate",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       ".."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "G.",
-       "cs",
-       "g.",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       ".."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       ".gg.g..G..g....gggg.",
-       "sgGssssssggssssggsgs",
-       "..G...s...g...sg....",
-       "..G...s...g...s.....",
-       "......s.......s.....",
-       "......s.......s.....",
-       "......s.......s.....",
-       "ssssssssssssssssssss",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "ssssssssssssssssssss",
-       "......s.......s.....",
-       "......s.......s.....",
-       "......s.......s....c",
-       "......s.......s.c..."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "gG...c...s.......s..",
-       "GGsscsggssssssggssss",
-       ".Gc..sgg.....sg....c",
-       ".c...sg......s..cc..",
-       ".c...s.......s.c....",
-       ".....s.......s......",
-       "..c..s.......s......",
-       "ssscssssssssssscssss",
-       ".s..c....s.....c.s..",
-       ".s...c...s.....c.s..",
-       ".s.....c.s.....c.s..",
-       ".s.......scccc...s..",
-       ".s.......s.......s..",
-       "ssssssssssssssssssss",
-       ".....s.......s......",
-       ".....s.......s......",
-       "...c.s.......s......",
-       ".....s.......s......"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       ".G",
-       "gG",
-       "g.",
-       "g.",
-       "gg",
-       "..",
-       "..",
-       "G.",
-       "GG",
-       "GG",
-       "GG",
-       "g.",
-       "gg",
-       "g.",
-       ".c",
-       "g.",
-       "GG",
-       "GG",
-       "gG",
-       "gg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "c.",
-       ".c",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       "..",
-       "..",
-       "ss",
-       "..",
-       "..",
-       "..",
-       ".."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "style": "armor"
   },
   {
    "id": "hind",
    "shape": "box",
    "parent": "body",
    "size": [
-    20,
-    18,
-    6
+    19.0,
+    12.0,
+    6.5
    ],
    "pivot": [
     0.0,
-    0.0,
-    -16.0
+    -0.5,
+    -15.0
    ],
    "style": "armor",
    "paint": {
     "stamps": [
      {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       ".sc......s..G....s..",
-       "scssssssssssssssssss",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".....ccc.....s.....c",
-       "...c.s....c..s..c...",
-       "sssssssssssssccsssss",
-       ".sc......s.......s..",
-       ".s.......s.......s..",
-       ".s.......s...c.ccccc",
-       ".s.......s.......s..",
-       ".s.......s.......s..",
-       "ssssssssssssssssssss",
-       ".....s..c....s.....c",
-       "....cs.c.....s......",
-       ".....s.......s...c..",
-       ".....s.......s......"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "GGs.g...G.sG...G.csG",
-       "GsssgsssGssGsssGscsG",
-       "......s.......s.....",
-       "......s.......s.....",
-       "......s.......s.c...",
-       "......s.......s.....",
-       "......s.......s.....",
-       "ssssssssssssssssssss",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s.......s.......s.",
-       "..s..c.c..s.......s.",
-       "..s..ccc..s.......s.",
-       "sssscsscssssssssscss",
-       "...c..s.c.....s..c..",
-       "..c...s..c....s..c..",
-       "......s.......s.....",
-       "......s......cc....."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       ".gg.c.",
-       "sggssc",
-       ".g....",
-       "......",
-       "......",
-       "......",
-       "......",
-       "ssssss",
-       "..s...",
-       "..s...",
-       "..s...",
-       "..s...",
-       "..s...",
-       "ssssss",
-       "......",
-       "......",
-       "......",
-       "......"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "GG.s..",
-       "Gsssss",
-       ".g....",
-       ".g....",
-       "......",
-       "c...cc",
-       "......",
-       "ssssss",
-       "...s..",
-       "...s..",
-       "c..s..",
-       "...s..",
-       ".c.s..",
-       "scssss",
-       "cc....",
-       "......",
-       "......",
-       "......"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
       "face": "top",
-      "at": "top-left",
+      "at": "top-right",
       "art": [
-       "GGssGggsGssGGssgggss",
-       "gGc.Gggg.....s.Gggg.",
-       "gGc..Ggg.....s.GGg..",
-       "gccccGG...g..s.GGg..",
-       "g.c..sGG..gg.s..Gg.G",
-       "g.c..s....ggGs...ggG"
+       "............",
+       "............",
+       ".........BB.",
+       "..B.....BBbb",
+       ".Bob..BBBbbr",
+       "..b..BBbbbr.",
+       ".....Bbbr...",
+       "......br...."
       ],
       "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       ".....s.......s......",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".....s.......s......",
-       ".....s.......s...c..",
-       "ssssssssssssssssssss"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
+       "b": "barnacle:5",
+       "B": "barnacle:7",
+       "o": "barnacle:1",
+       "r": "barnacle:3"
       }
      }
     ]
    }
   },
   {
+   "id": "hind_y",
+   "shape": "box",
+   "parent": "hind",
+   "size": [
+    15.0,
+    17.0,
+    5.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "hind_z",
+   "shape": "box",
+   "parent": "hind",
+   "size": [
+    13.5,
+    13.5,
+    8.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "plate_top",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    22.0,
+    2.5,
+    18.0
+   ],
+   "pivot": [
+    0.0,
+    12.5,
+    -1.0
+   ],
+   "style": "plate_top",
+   "paint": {
+    "stamps": [
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc.............",
+       "...........ccGGgcccgcccGc.ccGcc............."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "plate_top_z",
+   "shape": "box",
+   "parent": "plate_top",
+   "size": [
+    17.5,
+    2.5,
+    22.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "plate_top"
+  },
+  {
+   "id": "keel",
+   "shape": "box",
+   "parent": "plate_top",
+   "size": [
+    3.0,
+    2.0,
+    16.0
+   ],
+   "pivot": [
+    0.0,
+    2.0,
+    -1.0
+   ],
+   "style": "plate"
+  },
+  {
+   "id": "plate_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.0,
+    15.0,
+    17.0
+   ],
+   "pivot": [
+    13.5,
+    1.0,
+    -1.0
+   ],
+   "style": "plate",
+   "paint": {
+    "stamps": [
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "...ccc..ccc.ccccccccc.............",
+       "..ccGcc.cgcccGccgGGgc.............",
+       ".ccGgGccccGcGcccGccGc.............",
+       ".cGcGcgc.ccGcc.cGccGc.............",
+       ".cccGccc..cGc..cgGGgc.............",
+       "..ccgcc...cgc..cGcgcc.............",
+       ".ccgcGcc.ccGcc.cGccGcc............",
+       ".cgcccGc.cGGgc.cgcccGc............",
+       ".ccc.ccc.ccccc.ccc.ccc............",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       ".................................."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..............S...................",
+       "..............dSS.................",
+       "...............ddSSS..............",
+       ".................dddSSS...........",
+       "................S...dddSS.........",
+       "................dS.....ddS........",
+       ".................dSSSSS..dSSS.....",
+       "..................dddddSS.dddSSSS.",
+       "..................S....ddS...ddddS",
+       "..................dS.....dSS.....d",
+       "...................dSSSSS.ddSSSS..",
+       "....................dddddSS.ddddS.",
+       ".........................ddS....d.",
+       "...........................dSS....",
+       "............................ddSS..",
+       "..............................dd..",
+       ".................................."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     },
+     {
+      "face": "right",
+      "at": "bottom-left",
+      "art": [
+       "............",
+       "............",
+       ".........BB.",
+       "..B.....BBbb",
+       ".Bob..BBBbbr",
+       "..b..BBbbbr.",
+       ".....Bbbr...",
+       "......br...."
+      ],
+      "key": {
+       "b": "barnacle:5",
+       "B": "barnacle:7",
+       "o": "barnacle:1",
+       "r": "barnacle:3"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "plate_l_z",
+   "shape": "box",
+   "parent": "plate_l",
+   "size": [
+    2.5,
+    15.0,
+    20.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "plate"
+  },
+  {
+   "id": "cheek_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.0,
+    12.0,
+    6.0
+   ],
+   "pivot": [
+    10.0,
+    -3.0,
+    11.5
+   ],
+   "rotation": [
+    0.0,
+    -20.0,
+    0.0
+   ],
+   "style": "plate"
+  },
+  {
+   "id": "plate_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.0,
+    15.0,
+    17.0
+   ],
+   "pivot": [
+    -13.5,
+    1.0,
+    -1.0
+   ],
+   "style": "plate",
+   "paint": {
+    "stamps": [
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "c....ccccccc..ccc.................",
+       "cc...cgcGcGc.ccGcc................",
+       "Gcc..cGcgcGcccGcGcc...............",
+       "cGcc.ccgGGcccGcccgc...............",
+       "ccgc..ccGcc.ccGcgcc...............",
+       "cgcc.ccGgGcc.ccgcc................",
+       "gcc..cGcGcgc..cGc.................",
+       "cc...cgcGcGc..cGc.................",
+       "c....ccccccc..ccc.................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       ".................................."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       "..................................",
+       ".........ss.......................",
+       ".....s...sss......................",
+       "....ssdddddd......................",
+       ".....dddDDddds....................",
+       ".....ddDDDDddss...................",
+       ".....dDDDDDDdss...................",
+       ".....dDDDDDDdss...................",
+       ".....ddDDDDddss...................",
+       ".....dddDDddds....................",
+       "....ssdddddd......................",
+       ".....s...sss......................",
+       ".........ss.......................",
+       "..................................",
+       ".................................."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "bottom-left",
+      "art": [
+       "............",
+       "............",
+       ".........BB.",
+       "..B.....BBbb",
+       ".Bob..BBBbbr",
+       "..b..BBbbbr.",
+       ".....Bbbr...",
+       "......br...."
+      ],
+      "key": {
+       "b": "barnacle:5",
+       "B": "barnacle:7",
+       "o": "barnacle:1",
+       "r": "barnacle:3"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "plate_r_z",
+   "shape": "box",
+   "parent": "plate_r",
+   "size": [
+    2.5,
+    15.0,
+    20.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "plate"
+  },
+  {
+   "id": "cheek_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.0,
+    12.0,
+    6.0
+   ],
+   "pivot": [
+    -10.0,
+    -3.0,
+    11.5
+   ],
+   "rotation": [
+    0.0,
+    20.0,
+    0.0
+   ],
+   "style": "plate"
+  },
+  {
+   "id": "plate_low",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    20.0,
+    3.0,
+    20.0
+   ],
+   "pivot": [
+    0.0,
+    -12.5,
+    -1.0
+   ],
+   "style": "plate"
+  },
+  {
    "id": "eye",
    "shape": "box",
    "parent": "body",
    "size": [
-    8,
-    6,
-    1
+    15.0,
+    15.0,
+    1.0
    ],
    "pivot": [
     0.0,
-    -1.0,
+    1.0,
     13.0
    ],
    "offset": [
@@ -1836,7 +1740,98 @@
     0.0,
     0.5
    ],
-   "style": "eye"
+   "style": "eye",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "..........................vv..",
+       "........v.EEEEEEEEEE.vv...vv..",
+       "........vvEeeeeeeeeEEvv....v..",
+       "......EEEeeeeeeeeVeeeEEE......",
+       ".....EEeeeeeeeeeeVeeeeeEE.....",
+       "....EEeeeeeeeeeeeeeeeeeeEE....",
+       "...EEeeeVeeeeeeeeeeeeeeeeEE...",
+       "...EeeeeeeeeeeeeeeeeeeeeeeE...",
+       "..EEeeeeeeeeeeeeeeeeeeeeeeEE..",
+       "..EeeeeeeeeeeeeeeeeeeeeeeeeE..",
+       ".EEeeeeeeeeeeeeeeeeeeeeeeVeEE.",
+       ".EeeeeeeeeeeeeeeeeeeeeeeeeeeE.",
+       ".vVeeeeeeeeeeeeeeeeeeeeeeeeeEv",
+       ".EeeeeeeeeeeeeeeeeeeeeeeeeeeEv",
+       ".EeeeeeeeeeeeeeeeeeeeeeeeeeeE.",
+       ".EeeVeeeeeeeeeeeeeeeeeeeeeeeE.",
+       ".EeeeeeeeeeeeeeeeeeeeeeeeeeeE.",
+       ".EeeeeeeeeeeeeeeeeeeeeeeeeeeE.",
+       ".EeeeeeeeeeeeeeeeeeeeeeeeeeeE.",
+       ".EEeeeeeeeeeeeeeeeeeeeeeeeeEE.",
+       "..EeeeeeeeeeeeeeeeeeeeeeeeeE..",
+       "..EEeeeeeeeeeeeeeeeeeeeeVVEE..",
+       "v..EeeeeeeeeeeeeeeeeeeeeeeE...",
+       "v..EEVeeeVeeeeeeeeeeeeeeeEE...",
+       "....EveeeeeeeeeeeeeeeeeeEE....",
+       ".....EEeeeeeeeeeeeeeeeeEEvv...",
+       "......EEEeeeeeeeeeeeeEEE.vv...",
+       "........EEEeeeeVVeeEEE........",
+       "..........EEEEEEEEEE..........",
+       ".............................."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "iris",
+   "shape": "card",
+   "parent": "eye",
+   "pivot": [
+    0.0,
+    0.0,
+    1.05
+   ],
+   "style": "iris",
+   "plane": "xy",
+   "art": [
+    ".........kkkkkk.........",
+    "......kkk112122kkk......",
+    ".....kk1222323411kk.....",
+    "....k22243232432311k....",
+    "...k1243300tt0033232k...",
+    "..k2223t0056670002431k..",
+    ".kk1320t66666766t0321kk.",
+    ".k122tt5777777757tt331k.",
+    ".k24306668888768660321k.",
+    "k1230067788888878600232k",
+    "k1220668888888866660331k",
+    "k133t66788888888766t221k",
+    "k1220557888888888770442k",
+    "k1330777788888877650231k",
+    "k2430068688888886600221k",
+    ".k12306577788777760232k.",
+    ".k233tt6686687666tt221k.",
+    ".kk122tt66657666tt341kk.",
+    "..k1233t00657600t3232k..",
+    "...k2324300t00022331k...",
+    "....k12422324333212k....",
+    ".....kk2132243221kk.....",
+    "......kkk111221kkk......",
+    ".........kkkkkk........."
+   ]
   },
   {
    "id": "pupil",
@@ -1850,8 +1845,24 @@
    "style": "pupil",
    "plane": "xy",
    "art": [
-    "pp",
-    "pp"
+    "..p..",
+    ".qpq.",
+    ".ppp.",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    "qpppq",
+    ".ppp.",
+    ".qpq.",
+    "..p.."
    ]
   },
   {
@@ -1871,22 +1882,48 @@
    "parent": "body",
    "pivot": [
     0.0,
-    -1.0,
+    1.0,
     14.3
    ],
    "style": "lids",
    "plane": "xy",
    "art": [
-    "oooooooooooo",
-    "okkkkkkkkkko",
-    "ok........ko",
-    "ok........ko",
-    "ok........ko",
-    "ok........ko",
-    "ok........ko",
-    "ok........ko",
-    "okkkkkkkkkko",
-    "oooooooooooo"
+    "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    "LLLLLLLLLLLLMMMMMMMMMMMMLLLLLLLLLLLL",
+    "LLLLLLLLLLMMFFFFFFFFFFFFMMLLLLLLLLLL",
+    "LLLLLLLLMMFFFFFFFFFFFFFFFFMMLLLLLLLL",
+    "LLLLLLLMMFFFFFkkkkkkkkFFFFFMMLLLLLLL",
+    "LLLLLLMFFFFkkk........kkkFFFFMLLLLLL",
+    "LLLLLMFFFFkk............kkFFFFMLLLLL",
+    "LLLLMMFFkk................kkFFMMLLLL",
+    "LLLMMFFkk..................kkFFMMLLL",
+    "LLLMFFkk....................kkFFMLLL",
+    "LLMMFFk......................kFFMMLL",
+    "LLMFFk........................kFFMLL",
+    "LLMFkk........................kkFMLL",
+    "LLLLk..........................kLLLL",
+    "LLLLk..........................kLLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLk............................kLLL",
+    "LLLLk..........................kLLLL",
+    "LLLLk..........................kLLLL",
+    "LLLLll........................llLLLL",
+    "LLLLLl........................lLLLLL",
+    "LLLLLLl......................lLLLLLL",
+    "LLLLLLll....................llLLLLLL",
+    "LLLLLLLll..................llLLLLLLL",
+    "LLLLLLLLll................llLLLLLLLL",
+    "LLLLLLLLLLll............llLLLLLLLLLL",
+    "LLLLLLLLLLLlll........lllLLLLLLLLLLL",
+    "LLLLLLLLLLLLLLllllllllLLLLLLLLLLLLLL",
+    "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL",
+    "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL"
    ]
   },
   {
@@ -1894,19 +1931,24 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    14,
-    7,
-    3
+    20.0,
+    4.0,
+    4.0
    ],
    "pivot": [
     0.0,
-    5.5,
+    9.0,
     13.0
    ],
    "offset": [
     0.0,
+    -0.7876,
+    1.0919
+   ],
+   "rotation": [
+    -14.0,
     0.0,
-    1.5
+    0.0
    ],
    "style": "brow",
    "paint": {
@@ -1915,80 +1957,54 @@
       "face": "front",
       "at": "top-left",
       "art": [
-       "....gg..gG.g..",
-       "ssssggssgGsgss",
-       "....gg..g.....",
-       ".g..g.........",
-       "ssssssssssssss",
-       "..............",
-       ".............."
+       "....S...................................",
+       "....SSS.................................",
+       "......SSSS..............................",
+       "........SSSS............................",
+       "..........SSSS..........................",
+       "............SSSS........................",
+       "..............SSSS......................",
+       "................SSSS...................."
       ],
       "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "g.gg....g.GG..",
-       "G..g......GG..",
-       "G..gg.....GG..",
-       "G.........G...",
-       "..............",
-       "..............",
-       ".............."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "..g",
-       "..g",
-       "..g",
-       "...",
-       "...",
-       "...",
-       "..."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
       }
      },
      {
       "face": "top",
       "at": "top-left",
       "art": [
-       "..GgGG.....gGg",
-       "...ggGg..G....",
-       "....ggGg.G.g.."
+       "....SSSS................................",
+       "....SSSS................................",
+       "....SSS.................................",
+       "....SSS.................................",
+       "....SS..................................",
+       "....S...................................",
+       "....S...................................",
+       "........................................"
       ],
       "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
       }
      }
     ]
@@ -1999,16 +2015,43 @@
    "shape": "box",
    "parent": "brow",
    "size": [
-    10,
-    2,
-    2
+    16.0,
+    2.0,
+    3.0
    ],
    "pivot": [
     0.0,
-    2.5,
-    1.0
+    1.5771,
+    0.9085
    ],
-   "style": "brow"
+   "style": "brow",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "................................",
+       "................................",
+       "................................",
+       "SSS............................."
+      ],
+      "key": {
+       "G": "prism:5",
+       "g": "prism:3",
+       "c": "prismarine:0",
+       "S": "scar:2",
+       "s": "scar:1",
+       "d": "prismarine:1",
+       "D": "prismarine:0",
+       "V": "prism:2",
+       "v": "prism:1",
+       "e": "abyss:3",
+       "E": "abyss:1"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "jaw",
@@ -2016,8 +2059,8 @@
    "parent": "body",
    "pivot": [
     0.0,
-    -7.0,
-    12.0
+    -8.5,
+    10.0
    ],
    "style": "armor"
   },
@@ -2026,14 +2069,14 @@
    "shape": "box",
    "parent": "jaw",
    "size": [
-    10,
-    3,
-    3
+    14.0,
+    3.0,
+    4.0
    ],
    "pivot": [
     0.0,
-    -0.5,
-    1.5
+    -1.0,
+    2.5
    ],
    "style": "plate"
   },
@@ -2042,14 +2085,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    8,
-    1,
-    1
+    12.0,
+    1.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    -5.5,
-    13.5
+    -7.75,
+    13.3
    ],
    "style": "mouth"
   },
@@ -2059,7 +2102,7 @@
    "parent": "body",
    "pivot": [
     0.0,
-    -7.0,
+    -9.0,
     15.0
    ],
    "style": "armor"
@@ -2080,18 +2123,18 @@
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
-    -8.1827,
-    12.1837,
-    5.8184
+    -8.387,
+    11.6378,
+    5.8638
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2106,18 +2149,18 @@
    "shape": "box",
    "parent": "spike_0",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -3.0,
+    -5.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2127,39 +2170,60 @@
    "shape": "box",
    "parent": "spike_0_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    -2.0,
+    -3.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.5,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_0",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    -8.8365,
+    12.6367,
+    5.9637
+   ],
+   "rotation": [
+    5.211,
+    -0.0,
+    24.228
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_1",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
-    -4.1078,
-    13.0388,
-    6.0
+    -4.2058,
+    12.5291,
+    7.0
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2174,18 +2238,18 @@
    "shape": "box",
    "parent": "spike_1",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -3.0,
+    -5.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2195,13 +2259,13 @@
    "shape": "box",
    "parent": "spike_1_mid",
    "size": [
-    1,
-    4,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    -2.0,
+    -3.5,
     0.0
    ],
    "offset": [
@@ -2212,22 +2276,43 @@
    "style": "spike_tip"
   },
   {
+   "id": "socket_1",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    -4.4216,
+    13.6078,
+    7.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    11.31
+   ],
+   "style": "socket"
+  },
+  {
    "id": "spike_2",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    7,
-    3
+    2.5,
+    6.0,
+    2.5
    ],
    "pivot": [
     0.0,
-    14.0025,
-    3.9001
+    14.0019,
+    6.9251
    ],
    "offset": [
     0.0,
-    -2.0,
+    -2.375,
     0.0
    ],
    "rotation": [
@@ -2242,18 +2327,18 @@
    "shape": "box",
    "parent": "spike_2",
    "size": [
-    2,
-    5,
-    2
+    1.5,
+    4.0,
+    1.5
    ],
    "pivot": [
     0.0,
-    -4.0,
+    -6.0,
     -0.0
    ],
    "offset": [
     0.0,
-    -1.5,
+    -1.625,
     0.0
    ],
    "style": "spike_mid"
@@ -2263,39 +2348,60 @@
    "shape": "box",
    "parent": "spike_2_mid",
    "size": [
-    1,
-    4,
-    1
+    1.0,
+    4.0,
+    1.0
    ],
    "pivot": [
     0.0,
-    -3.0,
+    -4.0,
     -0.0
    ],
    "offset": [
     0.0,
-    -1.5,
+    -1.75,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_2",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    15.1005,
+    6.98
+   ],
+   "rotation": [
+    2.862,
+    -0.0,
+    0.0
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_3",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
-    4.1078,
-    13.0388,
-    6.0
+    4.2058,
+    12.5291,
+    7.0
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2310,18 +2416,18 @@
    "shape": "box",
    "parent": "spike_3",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     -0.0,
-    -3.0,
+    -5.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2331,13 +2437,13 @@
    "shape": "box",
    "parent": "spike_3_mid",
    "size": [
-    1,
-    4,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     -0.0,
-    -2.0,
+    -3.5,
     0.0
    ],
    "offset": [
@@ -2348,22 +2454,43 @@
    "style": "spike_tip"
   },
   {
+   "id": "socket_3",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    4.4216,
+    13.6078,
+    7.0
+   ],
+   "rotation": [
+    0.0,
+    -0.0,
+    -11.31
+   ],
+   "style": "socket"
+  },
+  {
    "id": "spike_4",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
-    8.1827,
-    12.1837,
-    5.8184
+    8.387,
+    11.6378,
+    5.8638
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2378,18 +2505,18 @@
    "shape": "box",
    "parent": "spike_4",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     -0.0,
-    -3.0,
+    -5.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2399,39 +2526,60 @@
    "shape": "box",
    "parent": "spike_4_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     -0.0,
-    -2.0,
+    -3.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.5,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_4",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    8.8365,
+    12.6367,
+    5.9637
+   ],
+   "rotation": [
+    5.211,
+    -0.0,
+    -24.228
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_5",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
-    13.145,
-    6.3508,
-    2.371
+    13.6088,
+    6.5131,
+    0.2782
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2446,18 +2594,18 @@
    "shape": "box",
    "parent": "spike_5",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     -0.0,
-    -3.0,
+    -5.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2467,39 +2615,60 @@
    "shape": "box",
    "parent": "spike_5_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     -0.0,
-    -2.0,
+    -3.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.5,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_5",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    14.629,
+    6.8702,
+    0.0742
+   ],
+   "rotation": [
+    -10.69,
+    -0.0,
+    -70.71
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_6",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.0,
+    2.5
    ],
    "pivot": [
-    13.1589,
-    -6.4477,
-    -1.4477
+    13.6191,
+    -5.5857,
+    -1.5857
    ],
    "offset": [
     0.0,
-    -1.5,
+    -1.875,
     0.0
    ],
    "rotation": [
@@ -2514,18 +2683,18 @@
    "shape": "box",
    "parent": "spike_6",
    "size": [
-    2,
-    3,
-    2
+    1.5,
+    3.0,
+    1.5
    ],
    "pivot": [
     -0.0,
-    -3.0,
+    -5.0,
     0.0
    ],
    "offset": [
     0.0,
-    -0.5,
+    -1.125,
     0.0
    ],
    "style": "spike_mid"
@@ -2535,39 +2704,60 @@
    "shape": "box",
    "parent": "spike_6_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.0,
+    1.0
    ],
    "pivot": [
     -0.0,
-    -1.0,
+    -3.0,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.25,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_6",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    14.6318,
+    -5.8895,
+    -1.8895
+   ],
+   "rotation": [
+    -163.968,
+    -0.0,
+    73.301
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_7",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
-    -13.145,
-    6.3508,
-    2.371
+    -13.6088,
+    6.5131,
+    0.2782
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2582,18 +2772,18 @@
    "shape": "box",
    "parent": "spike_7",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -3.0,
+    -5.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2603,39 +2793,60 @@
    "shape": "box",
    "parent": "spike_7_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    -2.0,
+    -3.5,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.5,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_7",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    -14.629,
+    6.8702,
+    0.0742
+   ],
+   "rotation": [
+    -10.69,
+    -0.0,
+    70.71
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_8",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.0,
+    2.5
    ],
    "pivot": [
-    -13.1589,
-    -6.4477,
-    -1.4477
+    -13.6191,
+    -5.5857,
+    -1.5857
    ],
    "offset": [
     0.0,
-    -1.5,
+    -1.875,
     0.0
    ],
    "rotation": [
@@ -2650,18 +2861,18 @@
    "shape": "box",
    "parent": "spike_8",
    "size": [
-    2,
-    3,
-    2
+    1.5,
+    3.0,
+    1.5
    ],
    "pivot": [
     0.0,
-    -3.0,
+    -5.0,
     0.0
    ],
    "offset": [
     0.0,
-    -0.5,
+    -1.125,
     0.0
    ],
    "style": "spike_mid"
@@ -2671,39 +2882,60 @@
    "shape": "box",
    "parent": "spike_8_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.0,
+    1.0
    ],
    "pivot": [
     0.0,
-    -1.0,
+    -3.0,
     0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.25,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_8",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    -14.6318,
+    -5.8895,
+    -1.8895
+   ],
+   "rotation": [
+    -163.968,
+    -0.0,
+    -73.301
+   ],
+   "style": "socket"
   },
   {
    "id": "spike_9",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    5,
-    3
+    2.5,
+    4.5,
+    2.5
    ],
    "pivot": [
-    -6.2845,
-    -12.2111,
-    -2.4633
+    -6.4633,
+    -11.6584,
+    -2.5975
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.625,
     0.0
    ],
    "rotation": [
@@ -2718,18 +2950,18 @@
    "shape": "box",
    "parent": "spike_9",
    "size": [
-    2,
-    3,
-    2
+    1.5,
+    2.5,
+    1.5
    ],
    "pivot": [
     -0.0,
-    -2.0,
+    -4.5,
     0.0
    ],
    "offset": [
     0.0,
-    -0.5,
+    -0.875,
     0.0
    ],
    "style": "spike_mid"
@@ -2739,13 +2971,13 @@
    "shape": "box",
    "parent": "spike_9_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    2.5,
+    1.0
    ],
    "pivot": [
     -0.0,
-    -1.0,
+    -2.5,
     0.0
    ],
    "offset": [
@@ -2756,22 +2988,43 @@
    "style": "spike_tip"
   },
   {
+   "id": "socket_9",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    -6.8569,
+    -12.6422,
+    -2.8927
+   ],
+   "rotation": [
+    -164.435,
+    -0.0,
+    -21.801
+   ],
+   "style": "socket"
+  },
+  {
    "id": "spike_10",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    5,
-    3
+    2.5,
+    4.5,
+    2.5
    ],
    "pivot": [
-    6.2845,
-    -12.2111,
-    -2.4633
+    6.4633,
+    -11.6584,
+    -2.5975
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.625,
     0.0
    ],
    "rotation": [
@@ -2786,18 +3039,18 @@
    "shape": "box",
    "parent": "spike_10",
    "size": [
-    2,
-    3,
-    2
+    1.5,
+    2.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -2.0,
+    -4.5,
     0.0
    ],
    "offset": [
     0.0,
-    -0.5,
+    -0.875,
     0.0
    ],
    "style": "spike_mid"
@@ -2807,13 +3060,13 @@
    "shape": "box",
    "parent": "spike_10_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    2.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    -1.0,
+    -2.5,
     0.0
    ],
    "offset": [
@@ -2824,22 +3077,43 @@
    "style": "spike_tip"
   },
   {
+   "id": "socket_10",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    6.8569,
+    -12.6422,
+    -2.8927
+   ],
+   "rotation": [
+    -164.435,
+    -0.0,
+    21.801
+   ],
+   "style": "socket"
+  },
+  {
    "id": "spike_11",
    "shape": "box",
    "parent": "spikes",
    "size": [
-    3,
-    6,
-    3
+    2.5,
+    5.5,
+    2.5
    ],
    "pivot": [
     0.0,
-    8.8531,
-    -11.3615
+    9.1398,
+    -10.7712
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.125,
     0.0
    ],
    "rotation": [
@@ -2854,18 +3128,18 @@
    "shape": "box",
    "parent": "spike_11",
    "size": [
-    2,
-    4,
-    2
+    1.5,
+    3.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -3.0,
+    -5.5,
     -0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.375,
     0.0
    ],
    "style": "spike_mid"
@@ -2875,82 +3149,181 @@
    "shape": "box",
    "parent": "spike_11_mid",
    "size": [
-    1,
-    3,
-    1
+    1.0,
+    3.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    -2.0,
+    -3.5,
     -0.0
    ],
    "offset": [
     0.0,
-    -1.0,
+    -1.5,
     0.0
    ],
    "style": "spike_tip"
+  },
+  {
+   "id": "socket_11",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    9.7706,
+    -11.6723
+   ],
+   "rotation": [
+    -55.008,
+    -0.0,
+    0.0
+   ],
+   "style": "socket"
   },
   {
    "id": "fin_l",
    "shape": "box",
    "parent": "body",
    "size": [
-    10,
-    1,
-    7
+    8.0,
+    2.0,
+    5.0
    ],
    "pivot": [
-    15.0,
+    14.5,
     -8.0,
     4.0
    ],
    "offset": [
-    5.0,
+    4.0,
     0.0,
-    -1.5
+    -1.0
    ],
    "rotation": [
     0.0,
     -35.0,
     -20.0
    ],
-   "style": "fin"
+   "style": "plate"
+  },
+  {
+   "id": "fin_l_web",
+   "shape": "card",
+   "parent": "fin_l",
+   "pivot": [
+    6.0,
+    0.0,
+    -1.0
+   ],
+   "offset": [
+    5.5,
+    0.0,
+    -3.5
+   ],
+   "style": "fin",
+   "plane": "xz",
+   "art": [
+    ".......rt.............",
+    ".eeerrrrrrrrrrt.......",
+    "rrrrrmmmeeeee.........",
+    "rrrrrrmmme............",
+    "rrrrrrrrrrrrrrrrrrrt..",
+    ".rrmrrrrrmmmmme.......",
+    ".rmrmrrrrrrrrmmee.....",
+    ".rrmrmmrrme.rrrrree...",
+    "..rmrrmmmrree...rrrrrr",
+    "..rrmrrmmmmrree......t",
+    "...rmmrrmmmmrrree.....",
+    "...remmrrmmmeerrre....",
+    "....rmmermme..eerre...",
+    "....ree.erme.....err..",
+    ".....re..rre........t.",
+    ".....re...rre.........",
+    "......re...rr.........",
+    "......re....rr........",
+    ".......r.....rt.......",
+    ".......rt............."
+   ]
   },
   {
    "id": "fin_r",
    "shape": "box",
    "parent": "body",
    "size": [
-    10,
-    1,
-    7
+    8.0,
+    2.0,
+    5.0
    ],
    "pivot": [
-    -15.0,
+    -14.5,
     -8.0,
     4.0
    ],
    "offset": [
-    -5.0,
+    -4.0,
     0.0,
-    -1.5
+    -1.0
    ],
    "rotation": [
     0.0,
     35.0,
     20.0
    ],
-   "style": "fin"
+   "style": "plate"
+  },
+  {
+   "id": "fin_r_web",
+   "shape": "card",
+   "parent": "fin_r",
+   "pivot": [
+    -6.0,
+    0.0,
+    -1.0
+   ],
+   "offset": [
+    -5.5,
+    0.0,
+    -3.5
+   ],
+   "style": "fin",
+   "plane": "xz",
+   "art": [
+    ".............trrr.....",
+    ".......trrrrree.rrrre.",
+    ".........eeerrrrrrrrrr",
+    "......rrrrrrrrrrrrrrrr",
+    "..trrrreee..emmmrrrrr.",
+    "........emeemmrrrrrrr.",
+    ".....eeemmrrrrmmrrrr..",
+    "...eemrrrrrmmmrrrrre..",
+    "rrrrrrrmmmmmmrrrrmre..",
+    "t.....emmmmrrmrrmre...",
+    ".....emmmrrmmrrmrre...",
+    "....emmrreemmrmere....",
+    "...errree..erme.re....",
+    ".rrrr......rme.rr.....",
+    ".t........rre..re.....",
+    "..........re...r......",
+    ".........re...rr......",
+    "........rr....r.......",
+    ".......tr.....r.......",
+    ".............tr......."
+   ]
   },
   {
    "id": "barnacle_0",
    "shape": "box",
    "parent": "plate_top",
    "size": [
-    3,
-    2,
-    3
+    2.0,
+    1.5,
+    2.0
    ],
    "pivot": [
     6.0,
@@ -2964,14 +3337,14 @@
    "shape": "box",
    "parent": "plate_top",
    "size": [
-    2,
-    1,
-    2
+    1.5,
+    1.0,
+    1.5
    ],
    "pivot": [
-    -7.0,
-    1.5,
-    4.0
+    7.5,
+    2.0,
+    -3.5
    ],
    "style": "barnacle"
   },
@@ -2980,14 +3353,14 @@
    "shape": "box",
    "parent": "plate_top",
    "size": [
-    2,
-    1,
-    2
+    1.5,
+    1.5,
+    1.5
    ],
    "pivot": [
-    -2.0,
-    1.5,
-    -7.0
+    5.0,
+    2.0,
+    -2.5
    ],
    "style": "barnacle"
   },
@@ -2996,14 +3369,158 @@
    "shape": "box",
    "parent": "plate_top",
    "size": [
-    2,
-    1,
-    2
+    2.0,
+    1.0,
+    2.0
    ],
    "pivot": [
-    8.0,
+    -7.0,
+    2.0,
+    3.0
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_4",
+   "shape": "box",
+   "parent": "plate_top",
+   "size": [
     1.5,
-    5.0
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -8.0,
+    2.0,
+    1.5
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_5",
+   "shape": "box",
+   "parent": "plate_top",
+   "size": [
+    1.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    -2.0,
+    2.0,
+    -8.0
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_6",
+   "shape": "box",
+   "parent": "plate_top",
+   "size": [
+    2.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    -0.5,
+    2.0,
+    -9.0
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_l0",
+   "shape": "box",
+   "parent": "plate_l",
+   "size": [
+    1.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.75,
+    4.0,
+    -8.0
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_l1",
+   "shape": "box",
+   "parent": "plate_l",
+   "size": [
+    1.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.75,
+    2.5,
+    -9.5
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_l2",
+   "shape": "box",
+   "parent": "plate_l",
+   "size": [
+    1.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.75,
+    -5.0,
+    6.0
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_r0",
+   "shape": "box",
+   "parent": "plate_r",
+   "size": [
+    1.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.75,
+    4.0,
+    -8.0
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_r1",
+   "shape": "box",
+   "parent": "plate_r",
+   "size": [
+    1.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.75,
+    2.5,
+    -9.5
+   ],
+   "style": "barnacle"
+  },
+  {
+   "id": "barnacle_r2",
+   "shape": "box",
+   "parent": "plate_r",
+   "size": [
+    1.0,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.75,
+    -5.0,
+    6.0
    ],
    "style": "barnacle"
   },
@@ -3012,187 +3529,76 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    12,
-    12,
-    8
+    13.0,
+    12.0,
+    8.0
    ],
    "pivot": [
     0.0,
-    0.0,
-    -18.0
+    -0.5,
+    -17.5
    ],
    "offset": [
     0.0,
     0.0,
-    -3.0
+    -3.5
    ],
    "rotation": [
     -4.0,
     0.0,
     0.0
    ],
-   "style": "tail",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       ".s....g..sg.",
-       ".s.......sg.",
-       ".s.......s..",
-       ".s.......s..",
-       "ssssssssssss",
-       "LLLLLsLLLLLL",
-       ".....s......",
-       ".....s......",
-       ".....s......",
-       ".....s......",
-       "ssssssssssss",
-       "LsLLLLLLLsLL"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "g.s.G...g.s.",
-       "..s.......s.",
-       "..s.......s.",
-       "ssssssssssss",
-       "LLLLLLsLLLLL",
-       "......s.....",
-       "......s.....",
-       "......s.....",
-       "......s.....",
-       "ssssssssssss",
-       "LLsLLLLLLLsL",
-       "..s.......s."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       ".....s..",
-       ".....s..",
-       ".....s..",
-       "sssssss.",
-       "LsLLLLLs",
-       ".s.....L",
-       "s.......",
-       "s.......",
-       "s.......",
-       "sssssss.",
-       "LLLLsLLs",
-       "....s..L"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "..g.....",
-       "..G.....",
-       "..s.....",
-       ".sssssss",
-       "sLLLLLsL",
-       "L.....s.",
-       ".......s",
-       ".......s",
-       ".......s",
-       ".sssssss",
-       "sLLsLLLL",
-       "L..s...."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       "gggggLGGLsGg",
-       "gggGggsGssGG",
-       "..gGgg.G..GG",
-       "...GGgg....G",
-       "G..GGgg.G..G",
-       "G...Ggg.G..g",
-       "GGLLLggLGLLg",
-       "GGsssGgsGGsg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       ".s.......s..",
-       "ssssssssssss",
-       "LLLLLsLLLLLL",
-       ".....s......",
-       ".....s......",
-       ".....s......",
-       ".....s......",
-       "ssssssssssss"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "style": "tail"
+  },
+  {
+   "id": "tail_0_band",
+   "shape": "box",
+   "parent": "tail_0",
+   "size": [
+    14.0,
+    13.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    -0.75
+   ],
+   "style": "band"
+  },
+  {
+   "id": "tail_0_fin",
+   "shape": "card",
+   "parent": "tail_0",
+   "pivot": [
+    0.0,
+    6.0,
+    -3.5
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "......t.........",
+    "......m...t.t..t",
+    ".t....f...m.m..m",
+    ".m.t..fff.f.f..f",
+    "ffff.fffffffffff",
+    "ffffffffffffffff"
+   ]
   },
   {
    "id": "tail_1",
    "shape": "box",
    "parent": "tail_0",
    "size": [
-    9,
-    9,
-    8
+    10.0,
+    9.0,
+    8.0
    ],
    "pivot": [
     0.0,
@@ -3202,163 +3608,64 @@
    "offset": [
     0.0,
     0.0,
-    -3.0
+    -3.5
    ],
    "rotation": [
     3.0,
     0.0,
     0.0
    ],
-   "style": "tail",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "s.......s",
-       "s.......s",
-       "sssssssss",
-       "LLLLsLLLL",
-       "....s....",
-       "....s....",
-       "....s....",
-       "....s....",
-       "sssssssss"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "s.......s",
-       "sssssssss",
-       "LLLLsLLLL",
-       "....s....",
-       "....s....",
-       "....s....",
-       "....s....",
-       "sssssssss",
-       "sLLLLLLLs"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "....s...",
-       "ssssss..",
-       "sLLLLLss",
-       "......LL",
-       ".......s",
-       ".......s",
-       ".......s",
-       "ssssss.s",
-       "LLLsLLss"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "...s....",
-       "..ssssss",
-       "ssLLLLLs",
-       "LL......",
-       "s.......",
-       "s.......",
-       "s.......",
-       "s.ssssss",
-       "ssLLsLLL"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       "....sG.gg",
-       "gggLsLLgg",
-       "sGGssssgg",
-       "sGGg...gG",
-       "sGgg...gg",
-       "s.gg.G.gg",
-       "s.gg.GGgg",
-       "sgggLGGgg"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       "sssssssss",
-       "sLLLLLLLs",
-       "s.......s",
-       "s.......s",
-       "s.......s",
-       "s.......s",
-       "sssssssss",
-       "LLLLsLLLL"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "style": "tail"
+  },
+  {
+   "id": "tail_1_band",
+   "shape": "box",
+   "parent": "tail_1",
+   "size": [
+    11.0,
+    10.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    -0.75
+   ],
+   "style": "band"
+  },
+  {
+   "id": "tail_1_fin",
+   "shape": "card",
+   "parent": "tail_1",
+   "pivot": [
+    0.0,
+    4.5,
+    -3.5
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "................",
+    ".........t...t..",
+    "...t.t.t.m...m.t",
+    ".t.m.m.m.f.t.f.m",
+    ".fffffffffffffff",
+    "ffffffffffffffff"
+   ]
   },
   {
    "id": "tail_2",
    "shape": "box",
    "parent": "tail_1",
    "size": [
-    6,
-    6,
-    8
+    7.0,
+    6.5,
+    8.0
    ],
    "pivot": [
     0.0,
@@ -3368,151 +3675,64 @@
    "offset": [
     0.0,
     0.0,
-    -3.0
+    -3.5
    ],
    "rotation": [
     3.0,
     0.0,
     0.0
    ],
-   "style": "tail",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "ssssss",
-       "LLsLLL",
-       "..s...",
-       "..s...",
-       "..s...",
-       "..s..."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "ssssss",
-       "LLLsLL",
-       "...s..",
-       "...s..",
-       "...s..",
-       "...s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "ssssssss",
-       "LLLLLLsL",
-       "......s.",
-       "......s.",
-       ".......s",
-       ".......s"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "ssssssss",
-       "LsLLLLLL",
-       ".s......",
-       ".s......",
-       "s.......",
-       "s......."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       "......",
-       "LLLLLL",
-       "ssssgg",
-       "..s.gg",
-       "..sGgg",
-       "..sGGg",
-       "..sGGg",
-       "LLsGGL"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       "..s...",
-       "..s...",
-       "..s...",
-       "..s...",
-       "ssssss",
-       "LLLLLL",
-       "......",
-       "......"
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "style": "tail"
+  },
+  {
+   "id": "tail_2_band",
+   "shape": "box",
+   "parent": "tail_2",
+   "size": [
+    8.0,
+    7.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    -0.75
+   ],
+   "style": "band"
+  },
+  {
+   "id": "tail_2_fin",
+   "shape": "card",
+   "parent": "tail_2",
+   "pivot": [
+    0.0,
+    3.25,
+    -3.5
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "................",
+    ".............t..",
+    "...t.........m..",
+    ".t.m..ff..t..f.t",
+    ".ffffffff.f.ffff",
+    "ffffffffffffffff"
+   ]
   },
   {
    "id": "tail_3",
    "shape": "box",
    "parent": "tail_2",
    "size": [
-    4,
-    4,
-    7
+    5.0,
+    4.5,
+    7.5
    ],
    "pivot": [
     0.0,
@@ -3522,132 +3742,55 @@
    "offset": [
     0.0,
     0.0,
-    -2.5
+    -3.25
    ],
    "rotation": [
     3.0,
     0.0,
     0.0
    ],
-   "style": "tail",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top-left",
-      "art": [
-       "LsLL",
-       ".s..",
-       ".s..",
-       ".s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "back",
-      "at": "top-left",
-      "art": [
-       "ssss",
-       "LLsL",
-       "..s.",
-       "..s."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "left",
-      "at": "top-left",
-      "art": [
-       "ssLLsLL",
-       "LL..s..",
-       ".....s.",
-       ".....s."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "right",
-      "at": "top-left",
-      "art": [
-       "LLsLLss",
-       "..s..LL",
-       ".s.....",
-       ".s....."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "top",
-      "at": "top-left",
-      "art": [
-       "gs..",
-       "LggL",
-       "sGgg",
-       ".GG.",
-       ".GG.",
-       "..G.",
-       "...."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     },
-     {
-      "face": "bottom",
-      "at": "top-left",
-      "art": [
-       "....",
-       "....",
-       "....",
-       "ssss",
-       "LsLL",
-       ".s..",
-       ".s.."
-      ],
-      "key": {
-       "s": "elder:1",
-       "L": "elder:6",
-       "g": "moss:2",
-       "G": "moss:1",
-       "c": "elder:0",
-       "k": "elder:0"
-      }
-     }
-    ]
-   }
+   "style": "tail"
+  },
+  {
+   "id": "tail_3_band",
+   "shape": "box",
+   "parent": "tail_3",
+   "size": [
+    6.0,
+    5.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -0.75
+   ],
+   "style": "band"
+  },
+  {
+   "id": "tail_3_fin",
+   "shape": "card",
+   "parent": "tail_3",
+   "pivot": [
+    0.0,
+    2.25,
+    -3.25
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "...............",
+    "....t.......t.t",
+    ".t..m.......m.m",
+    ".m..f..t.t..f.f",
+    "ffffff.f.f.ffff",
+    "fffffffffffffff"
+   ]
   },
   {
    "id": "tail_fin",
@@ -3655,32 +3798,128 @@
    "parent": "tail_3",
    "pivot": [
     0.0,
-    0.0,
-    -6.0
+    -0.0,
+    -7.0
    ],
    "offset": [
     0.0,
     0.0,
-    -4.5
+    -5.5
    ],
-   "style": "fin_card",
+   "style": "fin",
    "plane": "yz",
    "art": [
-    "..ff.....",
-    ".fmmf....",
-    "fmmmmf...",
-    "fmrmmmf..",
-    "fmmrmmmff",
-    "rrrrrrrrr",
-    "fmmrmmmff",
-    "fmrmmmf..",
-    "fmmmmf...",
-    ".fmmf....",
-    "..ff....."
+    ".........r............",
+    "........rt............",
+    "........r......rt.....",
+    ".......re.....rr......",
+    "......ere...rrr.......",
+    ".....erme..rree.......",
+    "....errmmerre.........",
+    "....ermmmrre..........",
+    "...errmmrme.ee..rrrrt.",
+    "..emrmrrmmmemrrrre....",
+    "..ermrrmmmrrrrmee.....",
+    ".errrrmmrrrmmme.......",
+    ".rrrmrrrmmmmme........",
+    ".rrrrrmrrrrrrrr.......",
+    "rrrrrrrrmmmmmmrrrrrrrr",
+    "rrrrmmmmmmmmmmmmmmeeet",
+    ".rrmrrrmmmmmmmmmee....",
+    ".errrmmrrrrmmmme......",
+    ".emrrrmmmmrrrmme......",
+    "..errrrrmmmmmrrre.....",
+    "..emrmmrrmmmmmmrrre...",
+    "...emrmmrrmmmmeeeerrr.",
+    "....errmmrrmme......t.",
+    "....emrmmerrme........",
+    ".....erre..rrre.......",
+    "......ere....rr.......",
+    ".......rme....rr......",
+    "........re.....rt.....",
+    "........re............",
+    ".........t............"
    ]
   },
   {
-   "id": "body_y",
+   "id": "cheek_horn_l",
+   "shape": "bone",
+   "parent": "cheek_l",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "cheek_horn_r",
+   "shape": "bone",
+   "parent": "cheek_r",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "chin",
+   "shape": "bone",
+   "parent": "jaw",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "teeth",
+   "shape": "bone",
+   "parent": "jaw",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "teeth_front",
+   "shape": "bone",
+   "parent": "teeth",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "teeth_l",
+   "shape": "bone",
+   "parent": "teeth",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "teeth_r",
+   "shape": "bone",
+   "parent": "teeth",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "plate_top_0",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3691,7 +3930,7 @@
    "style": "armor"
   },
   {
-   "id": "body_z",
+   "id": "plate_top_1",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3702,7 +3941,7 @@
    "style": "armor"
   },
   {
-   "id": "body_m",
+   "id": "plate_top_2",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3713,51 +3952,7 @@
    "style": "armor"
   },
   {
-   "id": "hind_y",
-   "shape": "bone",
-   "parent": "hind",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "hind_z",
-   "shape": "bone",
-   "parent": "hind",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "plate_top_z",
-   "shape": "bone",
-   "parent": "plate_top",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "plate_l_z",
-   "shape": "bone",
-   "parent": "plate_l",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "cheek_l",
+   "id": "plate_top_3",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3768,18 +3963,7 @@
    "style": "armor"
   },
   {
-   "id": "plate_r_z",
-   "shape": "bone",
-   "parent": "plate_r",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "cheek_r",
+   "id": "plate_l0",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3790,7 +3974,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_0",
+   "id": "plate_l1",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3801,7 +3985,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_1",
+   "id": "plate_l2",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3812,7 +3996,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_2",
+   "id": "plate_r0",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3823,7 +4007,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_3",
+   "id": "plate_r1",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3834,7 +4018,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_4",
+   "id": "plate_r2",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3845,7 +4029,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_5",
+   "id": "plate_low_0",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3856,7 +4040,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_6",
+   "id": "plate_low_1",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3867,7 +4051,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_7",
+   "id": "plate_low_2",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3878,7 +4062,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_8",
+   "id": "crest",
    "shape": "bone",
    "parent": "body",
    "pivot": [
@@ -3889,40 +4073,7 @@
    "style": "armor"
   },
   {
-   "id": "socket_9",
-   "shape": "bone",
-   "parent": "body",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "socket_10",
-   "shape": "bone",
-   "parent": "body",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "socket_11",
-   "shape": "bone",
-   "parent": "body",
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "armor"
-  },
-  {
-   "id": "fin_l_web",
+   "id": "fin_l_spine",
    "shape": "bone",
    "parent": "fin_l",
    "pivot": [
@@ -3933,7 +4084,7 @@
    "style": "armor"
   },
   {
-   "id": "fin_r_web",
+   "id": "fin_r_spine",
    "shape": "bone",
    "parent": "fin_r",
    "pivot": [
@@ -3944,9 +4095,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_4",
+   "id": "barnacle_0_0",
    "shape": "bone",
-   "parent": "plate_top",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -3955,9 +4106,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_5",
+   "id": "barnacle_0_1",
    "shape": "bone",
-   "parent": "plate_top",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -3966,9 +4117,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_6",
+   "id": "barnacle_0_2",
    "shape": "bone",
-   "parent": "plate_top",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -3977,9 +4128,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_l0",
+   "id": "barnacle_0_3",
    "shape": "bone",
-   "parent": "plate_l",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -3988,9 +4139,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_l1",
+   "id": "barnacle_0_4",
    "shape": "bone",
-   "parent": "plate_l",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -3999,9 +4150,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_l2",
+   "id": "barnacle_1_0",
    "shape": "bone",
-   "parent": "plate_l",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4010,9 +4161,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_r0",
+   "id": "barnacle_1_1",
    "shape": "bone",
-   "parent": "plate_r",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4021,9 +4172,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_r1",
+   "id": "barnacle_1_2",
    "shape": "bone",
-   "parent": "plate_r",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4032,9 +4183,9 @@
    "style": "armor"
   },
   {
-   "id": "barnacle_r2",
+   "id": "barnacle_1_3",
    "shape": "bone",
-   "parent": "plate_r",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4043,9 +4194,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_0_band",
+   "id": "barnacle_2_0",
    "shape": "bone",
-   "parent": "tail_0",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4054,9 +4205,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_1_band",
+   "id": "barnacle_2_1",
    "shape": "bone",
-   "parent": "tail_1",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4065,9 +4216,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_2_band",
+   "id": "barnacle_2_2",
    "shape": "bone",
-   "parent": "tail_2",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4076,9 +4227,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_3_band",
+   "id": "barnacle_2_3",
    "shape": "bone",
-   "parent": "tail_3",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4087,9 +4238,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_0_fin",
+   "id": "barnacle_2_4",
    "shape": "bone",
-   "parent": "tail_0",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4098,9 +4249,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_1_fin",
+   "id": "barnacle_2_5",
    "shape": "bone",
-   "parent": "tail_1",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4109,9 +4260,9 @@
    "style": "armor"
   },
   {
-   "id": "tail_2_fin",
+   "id": "barnacle_2_6",
    "shape": "bone",
-   "parent": "tail_2",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4120,9 +4271,64 @@
    "style": "armor"
   },
   {
-   "id": "tail_3_fin",
+   "id": "barnacle_3_0",
    "shape": "bone",
-   "parent": "tail_3",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "barnacle_3_1",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "barnacle_3_2",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "barnacle_4_0",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "barnacle_4_1",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "armor"
+  },
+  {
+   "id": "barnacle_4_2",
+   "shape": "bone",
+   "parent": "body",
    "pivot": [
     0.0,
     0.0,
@@ -4152,7 +4358,7 @@
     {
      "part": "body",
      "osc": {
-      "amp": 2,
+      "amp": 4,
       "cycles": 1,
       "phase": 0.3
      },
@@ -4161,11 +4367,20 @@
     {
      "part": "body",
      "osc": {
-      "amp": -1.5,
+      "amp": -2,
       "cycles": 1,
       "phase": 0.1
      },
      "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.55
+     },
+     "axis": "y"
     },
     {
      "parts": [
@@ -4177,7 +4392,7 @@
      ],
      "wave": {
       "axis": "y",
-      "amp": 9,
+      "amp": 11,
       "cycles": 1,
       "lag": 0.12,
       "growth": 1.25,
@@ -4394,6 +4609,433 @@
      "channel": "position"
     },
     {
+     "part": "spike_0",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_0",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_0_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.12
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_1",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.08333333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_1",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.3333333333333333
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_1_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.2033333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_2",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.16666666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_2",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.41666666666666663
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_2_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.2866666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_3",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_3",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.5
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_3_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.37
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_4",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.3333333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_4",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.5833333333333333
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_4_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.4533333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_5",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.4166666666666667
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_5",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.6666666666666667
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_5_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.5366666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_6",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.5
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_6",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.75
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_6_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.62
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_7",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.5833333333333334
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_7",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.8333333333333334
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_7_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.7033333333333334
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_8",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.6666666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_8",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 0.9166666666666666
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_8_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.7866666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_9",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.75
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_9",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 1.0
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_9_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.87
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_10",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.8333333333333334
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_10",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 1.0833333333333335
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_10_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 0.9533333333333334
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_11",
+     "osc": {
+      "amp": 4.2,
+      "cycles": 1,
+      "phase": 0.9166666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_11",
+     "osc": {
+      "amp": 3.0,
+      "cycles": 1,
+      "phase": 1.1666666666666665
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_11_tip",
+     "osc": {
+      "amp": 5.3999999999999995,
+      "cycles": 1,
+      "phase": 1.0366666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "iris",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.4,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.62,
+       [
+        -1.53,
+        1.68,
+        0
+       ]
+      ],
+      [
+       0.84,
+       [
+        -2.47,
+        0.64,
+        0
+       ]
+      ],
+      [
+       1.06,
+       [
+        -2.47,
+        -0.64,
+        0
+       ]
+      ],
+      [
+       1.28,
+       [
+        -1.53,
+        -1.68,
+        0
+       ]
+      ],
+      [
+       1.5,
+       [
+        -0.0,
+        -2.08,
+        0
+       ]
+      ],
+      [
+       1.72,
+       [
+        1.53,
+        -1.68,
+        0
+       ]
+      ],
+      [
+       1.94,
+       [
+        2.47,
+        -0.64,
+        0
+       ]
+      ],
+      [
+       2.16,
+       [
+        2.47,
+        0.64,
+        0
+       ]
+      ],
+      [
+       2.38,
+       [
+        1.53,
+        1.68,
+        0
+       ]
+      ],
+      [
+       2.6,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "ease",
+     "channel": "position"
+    },
+    {
      "part": "pupil",
      "keys": [
       [
@@ -4405,7 +5047,7 @@
        ]
       ],
       [
-       0.6,
+       0.4,
        [
         0,
         0,
@@ -4413,39 +5055,79 @@
        ]
       ],
       [
-       0.8,
+       0.62,
        [
-        2.5,
-        0.5,
+        -1.53,
+        1.68,
         0
        ]
       ],
       [
-       1.6,
+       0.84,
        [
-        2.5,
-        0.5,
+        -2.47,
+        0.64,
         0
        ]
       ],
       [
-       1.8,
+       1.06,
        [
-        -2.0,
-        -1.0,
+        -2.47,
+        -0.64,
+        0
+       ]
+      ],
+      [
+       1.28,
+       [
+        -1.53,
+        -1.68,
+        0
+       ]
+      ],
+      [
+       1.5,
+       [
+        -0.0,
+        -2.08,
+        0
+       ]
+      ],
+      [
+       1.72,
+       [
+        1.53,
+        -1.68,
+        0
+       ]
+      ],
+      [
+       1.94,
+       [
+        2.47,
+        -0.64,
+        0
+       ]
+      ],
+      [
+       2.16,
+       [
+        2.47,
+        0.64,
+        0
+       ]
+      ],
+      [
+       2.38,
+       [
+        1.53,
+        1.68,
         0
        ]
       ],
       [
        2.6,
-       [
-        -2.0,
-        -1.0,
-        0
-       ]
-      ],
-      [
-       2.8,
        [
         0,
         0,
@@ -4461,6 +5143,38 @@
      "keys": [
       [
        0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.4,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.9,
+       [
+        0,
+        -2.2,
+        0.3
+       ]
+      ],
+      [
+       2.2,
+       [
+        0,
+        -2.2,
+        0.3
+       ]
+      ],
+      [
+       2.7,
        [
         0,
         0,
@@ -4510,6 +5224,116 @@
      ],
      "ease": "ease",
      "channel": "position"
+    },
+    {
+     "part": "iris",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.2,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.5,
+       [
+        -0.06,
+        -0.06,
+        0
+       ]
+      ],
+      [
+       2.2,
+       [
+        -0.06,
+        -0.06,
+        0
+       ]
+      ],
+      [
+       2.6,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       4.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "ease",
+     "channel": "scale"
+    },
+    {
+     "part": "pupil",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.2,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.5,
+       [
+        -0.35,
+        0.05,
+        0
+       ]
+      ],
+      [
+       2.2,
+       [
+        -0.35,
+        0.05,
+        0
+       ]
+      ],
+      [
+       2.6,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       4.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "ease",
+     "channel": "scale"
     },
     {
      "part": "jaw",
@@ -4889,7 +5713,344 @@
      "channel": "position"
     },
     {
+     "part": "spike_0",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.3
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_0",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.55
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_0_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.42
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_1",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.3833333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_1",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.6333333333333333
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_1_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.5033333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_2",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.4666666666666667
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_2",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.7166666666666667
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_2_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.5866666666666667
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_3",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.55
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_3",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.8
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_3_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.67
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_4",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.6333333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_4",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.8833333333333333
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_4_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.7533333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_5",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.7166666666666667
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_5",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.9666666666666667
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_5_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.8366666666666667
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_6",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.8
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_6",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 1.05
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_6_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 0.92
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_7",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.8833333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_7",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 1.1333333333333333
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_7_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 1.0033333333333334
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_8",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 0.9666666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_8",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 1.2166666666666666
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_8_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 1.0866666666666664
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_9",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 1.05
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_9",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 1.3
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_9_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 1.17
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_10",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 1.1333333333333333
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_10",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 1.3833333333333333
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_10_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 1.2533333333333334
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_11",
+     "osc": {
+      "amp": 3.5,
+      "cycles": 1,
+      "phase": 1.2166666666666666
+     },
+     "axis": "x"
+    },
+    {
+     "part": "spike_11",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 1.4666666666666666
+     },
+     "axis": "z"
+    },
+    {
+     "part": "spike_11_tip",
+     "osc": {
+      "amp": 4.5,
+      "cycles": 1,
+      "phase": 1.3366666666666664
+     },
+     "axis": "x"
+    },
+    {
      "part": "pupil",
+     "osc": {
+      "amp": [
+       0.8,
+       0.4,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.3
+     },
+     "channel": "position"
+    },
+    {
+     "part": "iris",
      "osc": {
       "amp": [
        0.8,
@@ -5220,6 +6381,83 @@
      ]
     },
     {
+     "part": "iris",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.35,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.45,
+       [
+        0.08,
+        0.08,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.53,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.6,
+       [
+        0.08,
+        0.08,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.68,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        0.08,
+        0.08,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
      "part": "jaw",
      "channel": "rotation",
      "keys": [
@@ -5280,6 +6518,83 @@
        0.75,
        [
         28.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "pupil",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.35,
+       [
+        -0.3,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.45,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.53,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.6,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.68,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        0.0,
         0.0,
         0.0
        ],
@@ -7022,6 +8337,74 @@
      ]
     },
     {
+     "part": "iris",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.5,
+       [
+        0.06,
+        0.06,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.95,
+       [
+        0.06,
+        0.06,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.05,
+       [
+        0.06,
+        0.06,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       2.2,
+       [
+        0.06,
+        0.06,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.5,
+       [
+        0.06,
+        0.06,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
      "part": "jaw",
      "channel": "rotation",
      "keys": [
@@ -7104,8 +8487,8 @@
       [
        0.4,
        [
-        0.1,
-        0.1,
+        0.2,
+        0.0,
         0.0
        ],
        "ease"
@@ -7113,8 +8496,8 @@
       [
        1.5,
        [
-        -0.35,
-        -0.35,
+        -0.5,
+        0.05,
         0.0
        ],
        "ease"
@@ -7122,8 +8505,8 @@
       [
        1.95,
        [
-        -0.35,
-        -0.35,
+        -0.5,
+        0.05,
         0.0
        ],
        "ease"
@@ -7131,8 +8514,8 @@
       [
        2.05,
        [
-        -0.45,
-        -0.45,
+        -0.6,
+        0.05,
         0.0
        ],
        "out"
@@ -7140,8 +8523,8 @@
       [
        2.2,
        [
-        -0.45,
-        -0.45,
+        -0.6,
+        0.05,
         0.0
        ],
        "ease"
@@ -7149,8 +8532,8 @@
       [
        2.5,
        [
-        -0.45,
-        -0.45,
+        -0.6,
+        0.05,
         0.0
        ],
        "ease"
@@ -9000,6 +10383,45 @@
      ],
      "ease": "ease",
      "channel": "position"
+    },
+    {
+     "part": "iris",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.3,
+       [
+        1.5,
+        0.5,
+        0
+       ]
+      ],
+      [
+       0.6,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       2.5,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "ease",
+     "channel": "position"
     }
    ],
    "_lock": {
@@ -9129,6 +10551,106 @@
         0.0,
         0.0,
         -24.0
+       ],
+       "in_back"
+      ],
+      [
+       0.62,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.75,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "iris",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.4,
+       [
+        -2.5,
+        0.0,
+        0.0
+       ],
+       "in_back"
+      ],
+      [
+       0.62,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.75,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "pupil",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.4,
+       [
+        -2.5,
+        0.0,
+        0.0
        ],
        "in_back"
       ],
@@ -10078,38 +11600,47 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -12.0,
+        -14.0,
         0.0,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        10.0,
-        20.0,
-        195.0
+        -6.0,
+        -10.0,
+        18.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        10.0,
-        20.0,
-        175.0
+        12.0,
+        24.0,
+        196.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        12.0,
+        24.0,
+        166.0
        ],
        "ease"
       ],
       [
        2.0,
        [
-        10.0,
-        20.0,
-        175.0
+        12.0,
+        24.0,
+        172.0
        ],
        "ease"
       ]
@@ -10128,7 +11659,7 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
         0.0,
@@ -10137,19 +11668,28 @@
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
         0.0,
-        -6.0,
+        0.0,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
         0.0,
-        -6.0,
+        -5.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        -7.0,
         0.0
        ],
        "ease"
@@ -10158,7 +11698,7 @@
        2.0,
        [
         0.0,
-        -6.0,
+        -7.0,
         0.0
        ],
        "ease"
@@ -10178,16 +11718,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
-        1.5,
-        0.0
+        2.5,
+        -0.3
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        0.0,
+        2.5,
+        -0.3
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         0.0,
         -7.0,
@@ -10196,7 +11745,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         0.0,
         -7.0,
@@ -10228,16 +11777,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.15,
-        0.15,
+        0.2,
+        0.2,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        0.2,
+        0.2,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         0.0,
         0.0,
@@ -10246,7 +11804,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         0.0,
         0.0,
@@ -10278,29 +11836,38 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
         0.0,
-        0.0
+        30.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
         0.0,
         0.0,
-        40.0
+        30.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
         0.0,
         0.0,
-        40.0
+        44.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        0.0,
+        44.0
        ],
        "ease"
       ],
@@ -10309,7 +11876,7 @@
        [
         0.0,
         0.0,
-        40.0
+        44.0
        ],
        "ease"
       ]
@@ -10328,29 +11895,38 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
         0.0,
-        0.0
+        -30.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
         0.0,
         0.0,
-        -40.0
+        -30.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
         0.0,
         0.0,
-        -40.0
+        -44.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        0.0,
+        -44.0
        ],
        "ease"
       ],
@@ -10359,7 +11935,125 @@
        [
         0.0,
         0.0,
-        -40.0
+        -44.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "iris",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "iris",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.18,
+        0.18,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.18,
+        0.18,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10378,27 +12072,36 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.0,
+        24.0,
         0.0,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        18.0,
+        24.0,
         0.0,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        18.0,
+        22.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        22.0,
         0.0,
         0.0
        ],
@@ -10407,7 +12110,66 @@
       [
        2.0,
        [
-        18.0,
+        22.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "pupil",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        1.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
         0.0,
         0.0
        ],
@@ -10428,28 +12190,37 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -0.3,
-        -0.3,
+        1.6,
+        0.1,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        0.3,
-        0.3,
+        1.6,
+        0.1,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        0.3,
-        0.3,
+        1.2,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        1.2,
+        0.0,
         0.0
        ],
        "ease"
@@ -10457,8 +12228,8 @@
       [
        2.0,
        [
-        0.3,
-        0.3,
+        1.2,
+        0.0,
         0.0
        ],
        "ease"
@@ -10478,16 +12249,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -0.613,
-        1.362,
-        0.136
+        -1.635,
+        3.633,
+        0.363
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        -1.635,
+        3.633,
+        0.363
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         1.226,
         -2.724,
@@ -10496,7 +12276,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         1.226,
         -2.724,
@@ -10516,6 +12296,65 @@
      ]
     },
     {
+     "part": "spike_0_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
      "part": "spike_1",
      "channel": "position",
      "keys": [
@@ -10528,16 +12367,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -0.294,
-        1.471,
+        -0.784,
+        3.922,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        -0.784,
+        3.922,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         0.588,
         -2.942,
@@ -10546,7 +12394,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         0.588,
         -2.942,
@@ -10578,16 +12426,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.537,
-        -1.342,
-        -0.402
+        1.431,
+        -3.578,
+        -1.073
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        1.431,
+        -3.578,
+        -1.073
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         -1.073,
         2.683,
@@ -10596,7 +12453,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         -1.073,
         2.683,
@@ -10610,6 +12467,65 @@
         -1.073,
         2.683,
         0.805
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_10_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10628,16 +12544,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
-        0.86,
-        -1.229
+        2.294,
+        -3.277
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        0.0,
+        2.294,
+        -3.277
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         0.0,
         -1.72,
@@ -10646,7 +12571,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         0.0,
         -1.72,
@@ -10660,6 +12585,124 @@
         0.0,
         -1.72,
         2.458
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_11_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_1_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10678,16 +12721,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
-        1.498,
-        0.075
+        3.995,
+        0.2
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        0.0,
+        3.995,
+        0.2
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         0.0,
         -2.996,
@@ -10696,7 +12748,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         0.0,
         -2.996,
@@ -10716,6 +12768,65 @@
      ]
     },
     {
+     "part": "spike_2_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
      "part": "spike_3",
      "channel": "position",
      "keys": [
@@ -10728,16 +12839,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.294,
-        1.471,
+        0.784,
+        3.922,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        0.784,
+        3.922,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         -0.588,
         -2.942,
@@ -10746,7 +12866,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         -0.588,
         -2.942,
@@ -10759,6 +12879,65 @@
        [
         -0.588,
         -2.942,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_3_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
         0.0
        ],
        "ease"
@@ -10778,16 +12957,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.613,
-        1.362,
-        0.136
+        1.635,
+        3.633,
+        0.363
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        1.635,
+        3.633,
+        0.363
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         -1.226,
         -2.724,
@@ -10796,7 +12984,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         -1.226,
         -2.724,
@@ -10810,6 +12998,65 @@
         -1.226,
         -2.724,
         -0.272
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_4_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10828,16 +13075,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        1.391,
-        0.487,
-        -0.278
+        3.71,
+        1.298,
+        -0.742
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        3.71,
+        1.298,
+        -0.742
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         -2.782,
         -0.974,
@@ -10846,7 +13102,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         -2.782,
         -0.974,
@@ -10860,6 +13116,65 @@
         -2.782,
         -0.974,
         0.556
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_5_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10878,16 +13193,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        1.381,
-        -0.414,
-        -0.414
+        3.682,
+        -1.105,
+        -1.105
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        3.682,
+        -1.105,
+        -1.105
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         -2.762,
         0.829,
@@ -10896,7 +13220,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         -2.762,
         0.829,
@@ -10910,6 +13234,65 @@
         -2.762,
         0.829,
         0.829
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_6_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10928,16 +13311,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -1.391,
-        0.487,
-        -0.278
+        -3.71,
+        1.298,
+        -0.742
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        -3.71,
+        1.298,
+        -0.742
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         2.782,
         -0.974,
@@ -10946,7 +13338,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         2.782,
         -0.974,
@@ -10960,6 +13352,65 @@
         2.782,
         -0.974,
         0.556
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_7_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -10978,16 +13429,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -1.381,
-        -0.414,
-        -0.414
+        -3.682,
+        -1.105,
+        -1.105
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        -3.682,
+        -1.105,
+        -1.105
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         2.762,
         0.829,
@@ -10996,7 +13456,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         2.762,
         0.829,
@@ -11010,6 +13470,65 @@
         2.762,
         0.829,
         0.829
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "spike_8_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
        ],
        "ease"
       ]
@@ -11028,16 +13547,25 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        -0.537,
-        -1.342,
-        -0.402
+        -1.431,
+        -3.578,
+        -1.073
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
+       [
+        -1.431,
+        -3.578,
+        -1.073
+       ],
+       "ease"
+      ],
+      [
+       1.15,
        [
         1.073,
         2.683,
@@ -11046,7 +13574,7 @@
        "ease"
       ],
       [
-       1.5,
+       1.55,
        [
         1.073,
         2.683,
@@ -11066,6 +13594,65 @@
      ]
     },
     {
+     "part": "spike_9_tip",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.15,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
      "part": "tail_0",
      "channel": "rotation",
      "keys": [
@@ -11078,27 +13665,36 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.0,
+        -16.0,
         0.0,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        20.0,
+        -16.0,
         0.0,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        20.0,
+        22.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        22.0,
         0.0,
         0.0
        ],
@@ -11107,7 +13703,7 @@
       [
        2.0,
        [
-        20.0,
+        22.0,
         0.0,
         0.0
        ],
@@ -11128,27 +13724,36 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
-        0.0,
+        -14.0,
         0.0,
         0.0
        ],
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        24.0,
+        -14.0,
         0.0,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        24.0,
+        26.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        26.0,
         0.0,
         0.0
        ],
@@ -11157,7 +13762,7 @@
       [
        2.0,
        [
-        24.0,
+        26.0,
         0.0,
         0.0
        ],
@@ -11178,7 +13783,7 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
         0.0,
@@ -11187,18 +13792,27 @@
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        26.0,
+        0.0,
         0.0,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        26.0,
+        28.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        28.0,
         0.0,
         0.0
        ],
@@ -11207,7 +13821,7 @@
       [
        2.0,
        [
-        26.0,
+        28.0,
         0.0,
         0.0
        ],
@@ -11228,7 +13842,7 @@
        ]
       ],
       [
-       0.3,
+       0.25,
        [
         0.0,
         0.0,
@@ -11237,18 +13851,27 @@
        "out"
       ],
       [
-       1.1,
+       0.55,
        [
-        22.0,
+        0.0,
         0.0,
         0.0
        ],
        "ease"
       ],
       [
-       1.5,
+       1.15,
        [
-        22.0,
+        24.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.55,
+       [
+        24.0,
         0.0,
         0.0
        ],
@@ -11257,7 +13880,7 @@
       [
        2.0,
        [
-        22.0,
+        24.0,
         0.0,
         0.0
        ],
@@ -11282,7 +13905,7 @@
        [
         0,
         0,
-        2.83
+        3.018
        ]
       ],
       [
@@ -11290,7 +13913,7 @@
        [
         0,
         0,
-        -3.952
+        -4.231
        ]
       ],
       [
@@ -11298,7 +13921,7 @@
        [
         0,
         0,
-        4.738
+        5.106
        ]
       ],
       [
@@ -11306,7 +13929,7 @@
        [
         0,
         0,
-        -5.305
+        -5.773
        ]
       ],
       [
@@ -11314,7 +13937,7 @@
        [
         0,
         0,
-        5.695
+        6.279
        ]
       ],
       [
@@ -11322,7 +13945,7 @@
        [
         0,
         0,
-        -5.924
+        -6.644
        ]
       ],
       [
@@ -11330,7 +13953,7 @@
        [
         0,
         0,
-        6.0
+        6.88
        ]
       ],
       [
@@ -11338,7 +13961,7 @@
        [
         0,
         0,
-        -5.924
+        -6.99
        ]
       ],
       [
@@ -11346,7 +13969,7 @@
        [
         0,
         0,
-        5.695
+        6.978
        ]
       ],
       [
@@ -11354,7 +13977,7 @@
        [
         0,
         0,
-        -5.305
+        -6.843
        ]
       ],
       [
@@ -11362,7 +13985,7 @@
        [
         0,
         0,
-        4.738
+        6.582
        ]
       ],
       [
@@ -11370,7 +13993,7 @@
        [
         0,
         0,
-        -3.952
+        -6.189
        ]
       ],
       [
@@ -11378,11 +14001,162 @@
        [
         0,
         0,
-        2.83
+        5.654
        ]
       ],
       [
        0.5,
+       [
+        0,
+        0,
+        -4.95
+       ]
+      ],
+      [
+       0.5357,
+       [
+        0,
+        0,
+        4.023
+       ]
+      ],
+      [
+       0.5714,
+       [
+        0,
+        0,
+        -2.702
+       ]
+      ],
+      [
+       0.6,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.3056,
+       [
+        1.921,
+        0,
+        0
+       ]
+      ],
+      [
+       0.3611,
+       [
+        -2.68,
+        0,
+        0
+       ]
+      ],
+      [
+       0.4167,
+       [
+        3.207,
+        0,
+        0
+       ]
+      ],
+      [
+       0.4722,
+       [
+        -3.582,
+        0,
+        0
+       ]
+      ],
+      [
+       0.5278,
+       [
+        3.833,
+        0,
+        0
+       ]
+      ],
+      [
+       0.5833,
+       [
+        -3.969,
+        0,
+        0
+       ]
+      ],
+      [
+       0.6389,
+       [
+        3.997,
+        0,
+        0
+       ]
+      ],
+      [
+       0.6944,
+       [
+        -3.915,
+        0,
+        0
+       ]
+      ],
+      [
+       0.75,
+       [
+        3.722,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8056,
+       [
+        -3.411,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8611,
+       [
+        2.965,
+        0,
+        0
+       ]
+      ],
+      [
+       0.9167,
+       [
+        -2.339,
+        0,
+        0
+       ]
+      ],
+      [
+       1.0,
        [
         0,
         0,
@@ -11407,7 +14181,7 @@
       [
        0.0417,
        [
-        1.861,
+        2.018,
         0,
         0
        ]
@@ -11415,7 +14189,7 @@
       [
        0.0833,
        [
-        -2.6,
+        -2.835,
         0,
         0
        ]
@@ -11423,7 +14197,7 @@
       [
        0.125,
        [
-        3.121,
+        3.433,
         0,
         0
        ]
@@ -11431,7 +14205,7 @@
       [
        0.1667,
        [
-        -3.501,
+        -3.901,
         0,
         0
        ]
@@ -11439,7 +14213,7 @@
       [
        0.2083,
        [
-        3.767,
+        4.272,
         0,
         0
        ]
@@ -11447,7 +14221,7 @@
       [
        0.25,
        [
-        -3.931,
+        -4.559,
         0,
         0
        ]
@@ -11455,7 +14229,7 @@
       [
        0.2917,
        [
-        3.998,
+        4.772,
         0,
         0
        ]
@@ -11463,7 +14237,7 @@
       [
        0.3333,
        [
-        -3.969,
+        -4.914,
         0,
         0
        ]
@@ -11471,7 +14245,7 @@
       [
        0.375,
        [
-        3.845,
+        4.988,
         0,
         0
        ]
@@ -11479,7 +14253,7 @@
       [
        0.4167,
        [
-        -3.62,
+        -4.995,
         0,
         0
        ]
@@ -11487,7 +14261,7 @@
       [
        0.4583,
        [
-        3.288,
+        4.934,
         0,
         0
        ]
@@ -11495,7 +14269,7 @@
       [
        0.5,
        [
-        -2.828,
+        -4.806,
         0,
         0
        ]
@@ -11503,13 +14277,196 @@
       [
        0.5417,
        [
-        2.193,
+        4.608,
         0,
         0
        ]
       ],
       [
-       0.6,
+       0.5833,
+       [
+        -4.335,
+        0,
+        0
+       ]
+      ],
+      [
+       0.625,
+       [
+        3.982,
+        0,
+        0
+       ]
+      ],
+      [
+       0.6667,
+       [
+        -3.536,
+        0,
+        0
+       ]
+      ],
+      [
+       0.7083,
+       [
+        2.968,
+        0,
+        0
+       ]
+      ],
+      [
+       0.75,
+       [
+        -2.208,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "eye",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.0312,
+       [
+        0.027,
+        0.027,
+        0.0
+       ]
+      ],
+      [
+       0.0625,
+       [
+        -0.037,
+        -0.037,
+        -0.0
+       ]
+      ],
+      [
+       0.0938,
+       [
+        0.045,
+        0.045,
+        0.0
+       ]
+      ],
+      [
+       0.125,
+       [
+        -0.05,
+        -0.05,
+        -0.0
+       ]
+      ],
+      [
+       0.1562,
+       [
+        0.055,
+        0.055,
+        0.0
+       ]
+      ],
+      [
+       0.1875,
+       [
+        -0.058,
+        -0.058,
+        -0.0
+       ]
+      ],
+      [
+       0.2188,
+       [
+        0.059,
+        0.059,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        -0.06,
+        -0.06,
+        -0.0
+       ]
+      ],
+      [
+       0.2812,
+       [
+        0.059,
+        0.059,
+        0.0
+       ]
+      ],
+      [
+       0.3125,
+       [
+        -0.058,
+        -0.058,
+        -0.0
+       ]
+      ],
+      [
+       0.3438,
+       [
+        0.055,
+        0.055,
+        0.0
+       ]
+      ],
+      [
+       0.375,
+       [
+        -0.05,
+        -0.05,
+        -0.0
+       ]
+      ],
+      [
+       0.4062,
+       [
+        0.045,
+        0.045,
+        0.0
+       ]
+      ],
+      [
+       0.4375,
+       [
+        -0.037,
+        -0.037,
+        -0.0
+       ]
+      ],
+      [
+       0.4688,
+       [
+        0.027,
+        0.027,
+        0.0
+       ]
+      ],
+      [
+       0.5,
        [
         0,
         0,
@@ -11532,7 +14489,7 @@
        ]
       ],
       [
-       1.1,
+       1.15,
        [
         0,
         0,
@@ -11540,47 +14497,173 @@
        ]
       ],
       [
-       1.225,
+       1.275,
        [
-        8.491,
+        9.704,
         0,
         0
        ]
       ],
       [
-       1.35,
+       1.4,
        [
-        -5.15,
+        -5.886,
         0,
         0
        ]
       ],
       [
-       1.475,
+       1.525,
        [
-        3.124,
+        3.57,
         0,
         0
        ]
       ],
       [
-       1.6,
+       1.65,
        [
-        -1.895,
+        -2.165,
         0,
         0
        ]
       ],
       [
-       1.725,
+       1.775,
        [
-        1.149,
+        1.313,
         0,
         0
        ]
       ],
       [
-       1.85,
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.15,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.3167,
+       [
+        0,
+        0,
+        6.161
+       ]
+      ],
+      [
+       1.4833,
+       [
+        0,
+        0,
+        -3.163
+       ]
+      ],
+      [
+       1.65,
+       [
+        0,
+        0,
+        1.624
+       ]
+      ],
+      [
+       1.8167,
+       [
+        0,
+        0,
+        -0.834
+       ]
+      ],
+      [
+       1.9833,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.15,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.3167,
+       [
+        0,
+        0,
+        -6.161
+       ]
+      ],
+      [
+       1.4833,
+       [
+        0,
+        0,
+        3.163
+       ]
+      ],
+      [
+       1.65,
+       [
+        0,
+        0,
+        -1.624
+       ]
+      ],
+      [
+       1.8167,
+       [
+        0,
+        0,
+        0.834
+       ]
+      ],
+      [
+       1.9833,
        [
         0,
         0,

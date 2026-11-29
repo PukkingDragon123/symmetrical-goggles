@@ -1,0 +1,139 @@
+{
+  "name": "Monolith Hand",
+  "parts": 41,
+  "instances": 41,
+  "faces": 223,
+  "triangles": 446,
+  "vertices_flat": 892,
+  "vertices_unique": 300,
+  "atlas": [
+    256,
+    256
+  ],
+  "atlas_fill": 0.672,
+  "texel_density": 1.0,
+  "colors_used": 13,
+  "palette": {
+    "obsidian": [
+      "#050309",
+      "#0c0815",
+      "#150e24",
+      "#211636",
+      "#33244f",
+      "#4c3a70",
+      "#6f5c97",
+      "#a597c8"
+    ],
+    "crying": [
+      "#3c0b78",
+      "#5a14a8",
+      "#7b23d3",
+      "#9a3bf0",
+      "#b65efd",
+      "#d08eff",
+      "#e8c2ff",
+      "#fbefff"
+    ],
+    "eyeglow": [
+      "#5b1a87",
+      "#8a2bc0",
+      "#b244e6",
+      "#cf6ef7",
+      "#e49cfb",
+      "#f4cdfd",
+      "#fdf1ff"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -32.0,
+      -8.0,
+      -32.0
+    ],
+    "max": [
+      36.25,
+      133.89,
+      32.0
+    ],
+    "size": [
+      68.25,
+      141.89,
+      64.0
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "telegraph": 1.0,
+    "rise": 0.6,
+    "idle": 2.0,
+    "slam": 1.2,
+    "sweep": 1.0,
+    "grab": 0.5,
+    "hold": 1.0,
+    "throw": 0.6,
+    "sink": 0.8
+  },
+  "joints": [
+    "crater",
+    "crack",
+    "slab_0",
+    "slab_1",
+    "slab_2",
+    "slab_3",
+    "slab_4",
+    "slab_5",
+    "slab_6",
+    "slab_7",
+    "rubble_0",
+    "rubble_1",
+    "rubble_2",
+    "rubble_3",
+    "rubble_4",
+    "rubble_5",
+    "arm",
+    "forearm",
+    "spike_0",
+    "spike_1",
+    "spike_2",
+    "cuff",
+    "wrist",
+    "palm",
+    "hand_back",
+    "knuckles",
+    "finger_0",
+    "finger_0_tip",
+    "finger_0_claw",
+    "finger_1",
+    "finger_1_tip",
+    "finger_1_claw",
+    "finger_2",
+    "finger_2_tip",
+    "finger_2_claw",
+    "finger_3",
+    "finger_3_tip",
+    "finger_3_claw",
+    "thumb",
+    "thumb_tip",
+    "thumb_claw"
+  ],
+  "files": {
+    "monolith_hand.glb": "examples/output/monolith_hand.glb",
+    "monolith_hand.obj": "examples/output/monolith_hand.obj",
+    "monolith_hand.mtl": "examples/output/monolith_hand.mtl",
+    "monolith_hand.bbmodel": "examples/output/monolith_hand.bbmodel",
+    "monolith_hand_texture.png": "examples/output/monolith_hand_texture.png",
+    "monolith_hand_texture_x4.png": "examples/output/monolith_hand_texture_x4.png",
+    "monolith_hand_hero.png": "examples/output/monolith_hand_hero.png",
+    "monolith_hand_sheet.png": "examples/output/monolith_hand_sheet.png",
+    "monolith_hand_turntable.gif": "examples/output/monolith_hand_turntable.gif",
+    "monolith_hand_telegraph.gif": "examples/output/monolith_hand_telegraph.gif",
+    "monolith_hand_rise.gif": "examples/output/monolith_hand_rise.gif",
+    "monolith_hand_idle.gif": "examples/output/monolith_hand_idle.gif",
+    "monolith_hand_slam.gif": "examples/output/monolith_hand_slam.gif",
+    "monolith_hand_sweep.gif": "examples/output/monolith_hand_sweep.gif",
+    "monolith_hand_grab.gif": "examples/output/monolith_hand_grab.gif",
+    "monolith_hand_hold.gif": "examples/output/monolith_hand_hold.gif",
+    "monolith_hand_throw.gif": "examples/output/monolith_hand_throw.gif",
+    "monolith_hand_sink.gif": "examples/output/monolith_hand_sink.gif"
+  }
+}

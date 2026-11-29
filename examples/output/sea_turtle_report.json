@@ -1,92 +1,108 @@
 {
   "name": "Sea Turtle",
-  "parts": 35,
-  "instances": 35,
-  "faces": 144,
-  "triangles": 288,
-  "vertices_flat": 576,
-  "vertices_unique": 192,
+  "parts": 86,
+  "instances": 86,
+  "faces": 171,
+  "triangles": 342,
+  "vertices_flat": 684,
+  "vertices_unique": 236,
   "atlas": [
-    128,
-    128
+    256,
+    256
   ],
-  "atlas_fill": 0.572,
-  "texel_density": 1.0,
-  "colors_used": 26,
+  "atlas_fill": 0.521,
+  "texel_density": 2.0,
+  "colors_used": 42,
   "palette": {
     "olive": [
-      "#3a4329",
-      "#45502f",
-      "#515d36",
-      "#5d6b3e",
-      "#6a7946",
-      "#78874f",
-      "#879558"
+      "#0e110b",
+      "#191d13",
+      "#252b1b",
+      "#333b25",
+      "#424b2f",
+      "#535d3a",
+      "#657047",
+      "#798456",
+      "#8e9868",
+      "#a5ad7e",
+      "#bcc297"
     ],
-    "shell": [
-      "#3d3220",
-      "#4a3d26",
-      "#57482c",
-      "#655433",
-      "#73613b",
-      "#826f44",
-      "#917d4e"
+    "tortoise": [
+      "#110a04",
+      "#1f1308",
+      "#311e0c",
+      "#452a10",
+      "#5b3815",
+      "#72481b",
+      "#8a5a22",
+      "#a26d2c",
+      "#b98239",
+      "#cd984b",
+      "#dfb064",
+      "#edc985"
     ],
     "straw": [
-      "#9c9265",
-      "#b0a674",
-      "#c2b884",
-      "#d2c994",
-      "#e0d8a6"
+      "#3d3520",
+      "#5a4f2e",
+      "#7a6d3f",
+      "#9a8d53",
+      "#b8ac6b",
+      "#d1c687",
+      "#e5dca7",
+      "#f3edc9"
     ],
     "horn": [
-      "#3f3524",
-      "#53462f",
-      "#685a3c",
-      "#7e6e4a",
-      "#958459"
+      "#0f0d08",
+      "#1d1910",
+      "#2d2718",
+      "#403722",
+      "#55492e",
+      "#6c5d3c",
+      "#85744c",
+      "#9f8c5f"
     ],
-    "slate": [
-      "#262a2c",
-      "#2e3335",
-      "#373d3f",
-      "#41484a",
-      "#4c5456",
-      "#586062",
-      "#656e70",
-      "#737c7e"
+    "amber": [
+      "#1d1004",
+      "#352008",
+      "#52330c",
+      "#714a12",
+      "#92651b",
+      "#b38328",
+      "#cfa13d",
+      "#e6c15e",
+      "#f6df8e"
     ],
-    "ink": [
-      "#0e0c10",
-      "#1a171d",
-      "#2a262e"
+    "pupil": [
+      "#040406",
+      "#0a0a0e",
+      "#131318"
     ],
-    "glint": [
-      "#9a9aa4",
-      "#d9d9df"
-    ],
-    "ash": [
-      "#7d8582",
-      "#8f9794",
-      "#a2a9a6",
-      "#b5bbb8"
+    "cream": [
+      "#4a3e33",
+      "#6b5d4e",
+      "#8d7e6c",
+      "#ae9f8b",
+      "#cbbea9",
+      "#e2d8c5",
+      "#f2ecdd",
+      "#fcf9f0"
     ]
   },
   "bounds": {
     "min": [
-      -24.468,
-      -0.0,
-      -15.905
+      -20.803,
+      0.0,
+      -15.252
     ],
     "max": [
-      24.468,
-      10.828,
-      21.975
+      20.803,
+      9.5,
+      23.5
     ],
     "size": [
-      48.936,
-      10.828,
-      37.88
+      41.605,
+      9.5,
+      38.752
     ]
   },
   "warnings": [],
@@ -95,7 +111,10 @@
     "walk": 1.6,
     "swim": 2.0,
     "bask": 5.0,
-    "dig": 2.0
+    "dig": 2.0,
+    "hide": 0.5,
+    "hidden": 3.0,
+    "peek": 1.8
   },
   "joints": [
     "body",
@@ -107,19 +126,70 @@
     "shell_3",
     "shell_4",
     "shell_serration",
+    "core_0_0",
+    "core_0_1",
+    "core_0_2",
+    "core_1_0",
+    "core_1_1",
+    "core_1_2",
+    "core_2_0",
+    "core_2_1",
+    "core_2_2",
+    "vertebral_0",
+    "vertebral_1",
+    "vertebral_2",
+    "vertebral_3",
+    "vertebral_4",
+    "costal_l0",
+    "costal_l1",
+    "costal_l2",
+    "costal_l3",
+    "costal_r0",
+    "costal_r1",
+    "costal_r2",
+    "costal_r3",
+    "marginal_0",
+    "marginal_1",
+    "marginal_2",
+    "marginal_3",
+    "marginal_4",
+    "marginal_5",
+    "marginal_6",
+    "marginal_7",
+    "marginal_8",
+    "marginal_9",
+    "marginal_10",
+    "marginal_11",
+    "marginal_12",
+    "marginal_13",
+    "marginal_14",
+    "marginal_15",
+    "marginal_16",
+    "marginal_17",
+    "marginal_18",
+    "marginal_19",
+    "marginal_20",
+    "marginal_21",
+    "marginal_22",
+    "marginal_23",
+    "marginal_24",
+    "marginal_25",
     "neck",
     "head",
+    "head_y",
+    "head_z",
+    "head_m",
     "beak",
     "beak_hook",
     "jaw",
     "jaw_plate",
+    "chin",
     "eye_l",
     "lid_l",
     "eye_r",
     "lid_r",
-    "head_y",
-    "head_z",
-    "head_m",
+    "crown",
+    "snout",
     "flipper_fl",
     "flipper_fl_tip",
     "flipper_fl_end",
@@ -140,7 +210,7 @@
     "sea_turtle.mtl": "examples/output/sea_turtle.mtl",
     "sea_turtle.bbmodel": "examples/output/sea_turtle.bbmodel",
     "sea_turtle_texture.png": "examples/output/sea_turtle_texture.png",
-    "sea_turtle_texture_x8.png": "examples/output/sea_turtle_texture_x8.png",
+    "sea_turtle_texture_x4.png": "examples/output/sea_turtle_texture_x4.png",
     "sea_turtle_hero.png": "examples/output/sea_turtle_hero.png",
     "sea_turtle_sheet.png": "examples/output/sea_turtle_sheet.png",
     "sea_turtle_turntable.gif": "examples/output/sea_turtle_turntable.gif",
@@ -148,6 +218,9 @@
     "sea_turtle_walk.gif": "examples/output/sea_turtle_walk.gif",
     "sea_turtle_swim.gif": "examples/output/sea_turtle_swim.gif",
     "sea_turtle_bask.gif": "examples/output/sea_turtle_bask.gif",
-    "sea_turtle_dig.gif": "examples/output/sea_turtle_dig.gif"
+    "sea_turtle_dig.gif": "examples/output/sea_turtle_dig.gif",
+    "sea_turtle_hide.gif": "examples/output/sea_turtle_hide.gif",
+    "sea_turtle_hidden.gif": "examples/output/sea_turtle_hidden.gif",
+    "sea_turtle_peek.gif": "examples/output/sea_turtle_peek.gif"
   }
 }

@@ -11,5 +11,12 @@
   "message.winterworks.skull.ignite": "The skull's eye flares with a cold blue light...",
   "message.winterworks.tomb.awakening": "The ancient ice groans. Something inside it is waking up!",
   "message.winterworks.tomb.built": "Built a frozen tomb at %s, %s, %s",
-  "message.winterworks.mauler.sealed": "It is sealed in ancient ice. Break the ice around it to wake it..."
+  "message.winterworks.mauler.sealed": "It is sealed in ancient ice. Break the ice around it to wake it...",
+  "item.winterworks.frost_crystal": "Frost Crystal",
+  "item.winterworks.frost_crystal.tip": "Use it on a Frost Mauler that is badly hurt or stunned to tame it",
+  "message.winterworks.mauler.tamed": "The Frost Mauler bows its head to you",
+  "message.winterworks.mauler.too_strong": "It is too wild: wear it down below a quarter of its health, or stun it",
+  "message.winterworks.mauler.sit": "Your Frost Mauler stays",
+  "message.winterworks.mauler.follow": "Your Frost Mauler follows you",
+  "message.winterworks.den.trap": "The ice overhead groans and cracks..."
 }

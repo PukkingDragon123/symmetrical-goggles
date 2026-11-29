@@ -21,14 +21,7 @@
     }
   },
   "spawners": {
-    "creature": [
-      {
-        "type": "winterworks:endling",
-        "weight": 10,
-        "minCount": 2,
-        "maxCount": 4
-      }
-    ],
+    "creature": [],
     "monster": [
       {
         "type": "winterworks:enderfly",

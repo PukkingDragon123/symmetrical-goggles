@@ -29,6 +29,20 @@ public final class EndEffects {
             Winterworks.id("egg_cracks"), DataComponentType.<Integer>builder()
                     .persistent(com.mojang.serialization.Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
+    /** The End Glider's charge (0..endgear.EndGlider.MAX_CHARGE; flight drains it, the End refills it). */
+    public static final DataComponentType<Integer> GLIDER_CHARGE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Winterworks.id("glider_charge"), DataComponentType.<Integer>builder()
+                    .persistent(com.mojang.serialization.Codec.intRange(0, dev.lowpix.winterworks.endgear.EndGlider.MAX_CHARGE))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** The End Glider's heat in thousandths (0..1000); flying fast builds it. */
+    public static final DataComponentType<Integer> GLIDER_HEAT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Winterworks.id("glider_heat"), DataComponentType.<Integer>builder()
+                    .persistent(com.mojang.serialization.Codec.intRange(0, 1000)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** Set while an overheated End Glider cools down to 40% (it can't be used till then). */
+    public static final DataComponentType<Boolean> GLIDER_OVERHEATED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Winterworks.id("glider_overheated"), DataComponentType.<Boolean>builder()
+                    .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+
     private EndEffects() {}
 
     public static void init() {}

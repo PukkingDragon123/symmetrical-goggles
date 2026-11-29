@@ -85,17 +85,37 @@ exported with `python -m lowpix mc export`. lowpix space: Y up, ground y=0, the 
   powder snow pools) and `winterworks:icicle_cluster` (hanging icicles). Ambient: drifting snow
   (`blizzard_flake`), cold mist, wind loop `ambient.ice_caves.loop`.
 * Spawns: Frost Zombie 80, Stray 50, Zombie Polar Bear 12, Skeleton 20, Creeper 30.
-* Structure `winterworks:frozen_tomb`, only in the Ice Caves (spacing 28, separation 10 chunks): a domed
-  chamber with a huge block of ancient ice with ice spikes; the Frost Mauler is frozen inside.
-  The chamber is built by `boss.FrozenTomb#build(WorldGenLevel level, BlockPos centre, RandomSource random)`.
+* Structure `winterworks:frozen_tomb`, only in the Ice Caves (spacing 28, separation 10 chunks): the frozen den
+  (round 2), built by `boss.FrozenTomb#build(WorldGenLevel level, BlockPos centre, RandomSource random)`, everything
+  within `FrozenTomb.REACH` (23) blocks of `centre`, laid out along a random compass direction `u`:
+  * the **boss chamber** (a dome ~29 x 32, 10-11 high, centred 6 blocks behind `centre`): ice-coated, icicles, ice
+    spikes, two standing pillars of old stone and two collapsed ones (a stump, its drums lying in the snow), the huge
+    block of ancient ice with spikes radiating out of it and the Frost Mauler frozen inside; the **den chest** against
+    the far wall (loot table `winterworks:chests/frozen_den`), bones heaped beside it;
+  * the **ice cavern antechamber** in front (~18 x 24, 7-8 high), joined by a wide arch: a thicket of spikes and
+    icicles, and the tunnel out to the caves;
+  * a tall **grotto** with a **frozen waterfall** (ice pouring down its back wall into a frozen pool) and a low
+    **bone niche**; bone blocks and skulls everywhere.
+  The floor is over three times the old single chamber's (~1000+ blocks against ~330).
+* **The den chest** (`boss.DenChest`) is a trap: the first time a player opens it (its loot is still unrolled) the ice
+  cracks: a groan and a rumble, cracks spread outward across the ceiling blocks within 6 of the chest for 2 s
+  (`CRACK_TICKS` 40; vanilla breaking overlay, crack sounds, grit sifting down), then 7 icicles break off and fall
+  around the player (and 2 round the chest), each telegraphed like the Mauler's icicle rain. Loot: bones, fur, ice,
+  ingots, a few gems, an enchanted book, and a **Frost Crystal** in about one chest in four.
 
 ## 6. Ancient Ice (`ancient_ice`) and icicles (`icicle`)
 
 * Ancient ice: translucent, slippery (0.989), hardness 25, best tool axe (`#minecraft:mineable/axe`); a
   netherite axe takes ~4 s per block, hands take minutes. Touching it (standing on it, walking into it, punching
   it) gives Frostbite for 5 s. Breaking it makes it burst: Frostbite 10 s (amplifier 1) to everything within
-  3.5 blocks, the breaker included, ice shards, `block.ancient_ice.burst`. Drops itself only with Silk Touch.
-  Great for traps.
+  3.5 blocks, the breaker included, ice shards, `block.ancient_ice.burst`, and it shakes 2-4 icicles loose from the
+  ceiling over and around it (only where there is a ceiling), each telegraphed. Drops itself only with Silk Touch.
+  Great for traps. Texture (round 2): deep blue to cyan glacier ice, tilted strata, pale frozen streaks, trapped
+  bubbles; every pattern repeats in 16 both ways so walls tile evenly; a slow diagonal shimmer (`.mcmeta`).
+* **Telegraphed icicle drops** (`boss.IcicleFalls`, shared by the Mauler's rain, the den chest and ancient ice): meltwater
+  drips and frost sifts from the spot on the ceiling, the ground under it cracks, a frost ring marks it, the ice
+  creaks; then an icicle hanging there breaks off, or a new one shears off the ceiling (the Mauler's may also form
+  in open air). A drop may spare one entity and what it owns.
 * Icicle: hangs from ceilings (property `tip`: true on the bottom block). Breaks into a falling icicle if its
   support goes. `falling_icicle` entity: falls, deals 6 damage to what it hits, shatters (`block.icicle.shatter`,
   ice shards).
@@ -118,11 +138,21 @@ exported with `python -m lowpix mc export`. lowpix space: Y up, ground y=0, the 
   Below 35% health it roars twice as often and moves faster.
 * Death: explodes (no block damage, big knockback), drops `frost_mauler_skull`, 2 `mauler_fang`, 0-6 bones,
   and a 35% chance of 1-3 `ancient_ice`.
-* Model `frost_mauler`. Bones (exact): `body`, `chest`, `hips`, `neck`, `head`, `jaw`, `fang_l`, `fang_r`,
-  `eye_l`, `eye_r` (glow), `front_leg_l`, `front_leg_r`, `front_paw_l`, `front_paw_r`, `back_leg_l`,
+* Model `frost_mauler` (round 2: density 2, texture 512 x 1024; layered frost-tipped fur painted by lowpix's `fur`
+  op, bigger shoulders, a heavier jaw with tusks and a chin of icicles, scars, icicles growing from its back, the left
+  side of the skull still furred, glowing eyes painted flat). Bones (exact): `body`, `chest`, `hips`, `neck`, `head`,
+  `jaw`, `fang_l`, `fang_r`, `eye_l`, `eye_r` (glow: flat cards on the face, no flame cards; the soul-fire is
+  particles from them), `front_leg_l`, `front_leg_r`, `front_paw_l`, `front_paw_r`, `back_leg_l`,
   `back_leg_r`, `back_paw_l`, `back_paw_r`, `tail`, `tail_tip`. Clips: `idle`, `walk`, `run`, `roar` (2.0 s),
   `claw_l` (0.8 s), `claw_r` (0.8 s), `fury` (0.5 s loop: lunge, bite, bounce), `stunned` (1.5 s loop),
-  `wake` (3.0 s: frozen pose, falls, rises, shakes off ice), `frozen` (a held pose: mid-roar), `death` (2.0 s).
+  `wake` (3.0 s: frozen pose, falls, rises, shakes off ice), `frozen` (a held pose: mid-roar), `sit` (3.0 s loop:
+  tamed, on its haunches), `death` (2.0 s).
+* **Taming** (round 2): the **Frost Crystal** (`frost_crystal`, rare: about one den chest in four) used on a Mauler
+  below 25% health or stunned (recharging) tames it (used up; hearts and frost; a healthy one shrugs it off). Tamed:
+  no boss bar, never despawns, follows its owner (starts past 10 blocks, stops at 5, catches up past 24), sits and
+  stands on its owner's sneak-use, defends its owner (whatever hurt them, then whatever they attack, then whatever
+  hurts it), regenerates 1 health a second, keeps every attack (claws, roar, icicle rain, hurls, fury), none of which
+  touch its owner or the owner's pets; its roar breaks no blocks. Saved: `Owner`, `Sitting`.
 
 ## 8. The skull and the revival
 
@@ -156,7 +186,7 @@ exported with `python -m lowpix mc export`. lowpix space: Y up, ground y=0, the 
 
 ## 11. Items and blocks (ids)
 
-Items: `polar_bear_fur`, `fur_hood`, `fur_coat`, `fur_leggings`, `fur_boots`, `mauler_fang`, `fang_dagger`,
+Items: `polar_bear_fur`, `fur_hood`, `fur_coat`, `fur_leggings`, `fur_boots`, `mauler_fang`, `frost_crystal`, `fang_dagger`,
 `frost_mauler_spawn_egg`, `frost_zombie_spawn_egg`, `zombie_polar_bear_spawn_egg`.
 Blocks (with items): `ancient_ice`, `icicle`, `frost_mauler_skull`.
 Entities: `frost_mauler`, `frost_zombie`, `zombie_polar_bear`, `falling_icicle`.

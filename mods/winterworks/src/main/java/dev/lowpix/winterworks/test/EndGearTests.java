@@ -1,22 +1,29 @@
 package dev.lowpix.winterworks.test;
 
+import dev.lowpix.winterworks.end.Eclipse;
 import dev.lowpix.winterworks.end.Petrify;
 import dev.lowpix.winterworks.endgear.DragonEggs;
 import dev.lowpix.winterworks.endgear.Dragonling;
 import dev.lowpix.winterworks.endgear.EndGlider;
 import dev.lowpix.winterworks.endgear.MonolithWandItem;
 import dev.lowpix.winterworks.endgear.ObsidianShieldItem;
+import dev.lowpix.winterworks.endmob.EndBloomBlock;
+import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEffects;
 import dev.lowpix.winterworks.registry.EndEntities;
 import dev.lowpix.winterworks.registry.EndItems;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -29,9 +36,12 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -296,15 +306,16 @@ public class EndGearTests implements FabricGameTest {
         EndItems.END_GLIDER.use(h.getLevel(), p, InteractionHand.OFF_HAND);
         h.assertTrue(Math.abs(p.getDeltaMovement().length() - before - EndGlider.BEAT) < 1e-3, "a beat pushes " + EndGlider.BEAT);
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.END_GLIDER), "then the wings need a moment");
-        h.assertTrue(p.getOffhandItem().getDamageValue() >= 1, "a beat wears it, " + p.getOffhandItem().getDamageValue());
+        h.assertTrue(EndGlider.charge(p.getOffhandItem()) == EndGlider.MAX_CHARGE - EndGlider.BEAT_COST,
+                "a beat spends charge, " + EndGlider.charge(p.getOffhandItem()));
         h.assertTrue(EndGlider.boosting(p), "the beat shows (sigils flare)");
         h.assertFalse(EndGlider.travel(p), "free flight is the Elytra's own physics");
         Vec3 fast = EndGlider.beat(new Vec3(0, 0, 1.1), new Vec3(0, 0, 1));
         h.assertTrue(Math.abs(fast.length() - EndGlider.BEAT_CAP) < 1e-6, "beats can't push past " + EndGlider.BEAT_CAP);
         Vec3 dive = EndGlider.beat(new Vec3(0, -2.0, 0), new Vec3(0, 0, 1));
         h.assertTrue(dive.length() >= 2.0 - 1e-6, "a beat never slows a faster dive");
-        h.assertTrue(EndItems.END_GLIDER.isValidRepairItem(p.getOffhandItem(), new ItemStack(Items.PHANTOM_MEMBRANE)),
-                "repaired with phantom membrane");
+        h.assertFalse(EndItems.END_GLIDER.isValidRepairItem(p.getOffhandItem(), new ItemStack(Items.PHANTOM_MEMBRANE)),
+                "no repair with phantom membrane: it runs on charge");
 
         // hang-gliding: momentum. Level flight settles slow (about 0.32 blocks/tick, a 5:1 glide), far below the old 0.6
         Vec3 level = new Vec3(0, 0, 0), look0 = new Vec3(0, 0, 1);
@@ -337,6 +348,201 @@ public class EndGearTests implements FabricGameTest {
             turn = EndGlider.glide(turn, new Vec3(1, 0, 0));
         }
         h.assertTrue(turn.x > 0.02 && turn.z > turn.x, "turns gradually: " + turn);
+        leave(h, p);
+        h.succeed();
+    }
+
+    /** A survival mock player in the air at (3.5, 4, 3.5) with a fresh glider in the main hand. */
+    private static ServerPlayer glider(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(3.5, 4, 3.5));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setOnGround(false);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.END_GLIDER));
+        return p;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
+    public void gliderRunsOnChargeAndRechargesOnlyInTheEnd(GameTestHelper h) {
+        ServerPlayer p = glider(h);
+        ItemStack g = p.getMainHandItem();
+        h.assertTrue(EndGlider.charge(g) == EndGlider.MAX_CHARGE, "a new glider is fully charged");
+        h.assertFalse(g.isDamageableItem(), "no durability: it never breaks");
+        h.assertTrue(g.getItem().isBarVisible(g) && g.getItem().getBarWidth(g) == 13, "a full charge bar");
+        int color = g.getItem().getBarColor(g);
+        h.assertTrue((color & 0xFF) > ((color >> 8) & 0xFF) && ((color >> 16) & 0xFF) > ((color >> 8) & 0xFF),
+                "the bar is purple, " + Integer.toHexString(color));
+        // gliding drains it
+        EndItems.END_GLIDER.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(EndGlider.hangGliding(p), "gliding");
+        EndGlider.update(p, g, 20, 0.3);
+        h.assertTrue(EndGlider.charge(g) == EndGlider.MAX_CHARGE - 20 * EndGlider.HANG_DRAIN, "a second of gliding drains it, "
+                + EndGlider.charge(g));
+        h.assertTrue(EndGlider.MAX_CHARGE / EndGlider.HANG_DRAIN / 20 / 60.0 > 7, "minutes of flight from a full charge");
+        // not carrying, outside the End: no recharge
+        p.stopUsingItem();
+        int before = EndGlider.charge(g);
+        EndGlider.update(p, g, 200, 0.0);
+        h.assertTrue(EndGlider.charge(g) == before, "no recharge outside the End");
+        // flat: no gliding, and the bar is empty
+        EndGlider.setCharge(g, 0);
+        h.assertFalse(EndGlider.canHangGlide(p), "at 0 charge it can't glide");
+        EndItems.END_GLIDER.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertFalse(EndGlider.hangGliding(p), "use does nothing when flat");
+        h.assertTrue(g.getItem().getBarWidth(g) == 0 && !g.isEmpty(), "an empty bar, and the glider is still there");
+        p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+        p.startFallFlying();
+        h.assertFalse(EndGlider.freeFlight(p), "flat: no wing beats on an Elytra either");
+        p.stopFallFlying();
+        p.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        leave(h, p);
+
+        // in the End, in the inventory: empty to full in about 30 minutes (36000 ticks)
+        ServerLevel end = h.getLevel().getServer().getLevel(Level.END);
+        h.assertTrue(end != null, "the End is loaded");
+        ServerPlayer q = glider(h);   // (the End's level is passed in: mock players don't change dimension)
+        ItemStack e = q.getMainHandItem();
+        EndGlider.setCharge(e, 0);
+        q.getInventory().setItem(5, e.copy());
+        q.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        ItemStack bag = q.getInventory().getItem(5);
+        EndGlider.update(q, bag, end, 18000, 0.0);
+        h.assertTrue(Math.abs(EndGlider.chargeFraction(bag) - 0.5f) < 0.01f, "half charged after 15 minutes, " + EndGlider.chargeFraction(bag));
+        EndGlider.update(q, bag, end, 18000, 0.0);
+        h.assertTrue(EndGlider.charge(bag) == EndGlider.MAX_CHARGE, "full after 30 minutes");
+        // through the item's own inventory tick (every STEP ticks of game time)
+        EndGlider.setCharge(bag, 100);
+        h.succeedWhen(() -> {
+            bag.inventoryTick(end, q, 5, false);
+            h.assertTrue(EndGlider.charge(bag) >= 100 + EndGlider.STEP, "the inventory tick recharges it, " + EndGlider.charge(bag));
+            leave(h, q);
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
+    public void gliderOverheatsWhenFlownTooFast(GameTestHelper h) {
+        // the heat rules: only above the line, faster builds more, cools slower or landed
+        h.assertTrue(EndGlider.heatStep(0f, 0.40, true, false, false) == 0f, "below 0.45 alone: no heat");
+        float slow = EndGlider.heatStep(0f, 0.55, true, false, false), fast = EndGlider.heatStep(0f, 0.75, true, false, false);
+        h.assertTrue(slow > 0f && fast > slow, "faster builds more, " + slow + " < " + fast);
+        h.assertTrue(EndGlider.heatStep(0f, 0.9, true, true, false) == 0f, "on an Elytra the line is 1.0");
+        h.assertTrue(EndGlider.heatStep(0f, 1.3, true, true, false) > 0f, "an Elytra over 1.0 heats");
+        h.assertTrue(EndGlider.heatStep(0.5f, 0.9, false, false, false) < 0.5f, "not carrying: it cools");
+        h.assertTrue(EndGlider.heatStep(0.5f, 0.0, false, false, true) < EndGlider.heatStep(0.5f, 0.0, false, false, false),
+                "landed cools faster");
+        int ticks = 0;
+        for (float heat = 0f; heat < 1f && ticks < 2000; ticks++) {
+            heat = EndGlider.heatStep(heat, EndGlider.MAX_GLIDE, true, false, false);
+        }
+        h.assertTrue(ticks > 60 && ticks < 200, "a flat-out dive overheats in a few seconds, took " + ticks + " ticks");
+
+        ServerPlayer p = glider(h);
+        ItemStack g = p.getMainHandItem();
+        EndItems.END_GLIDER.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(EndGlider.hangGliding(p), "gliding");
+        EndGlider.update(p, g, 20, 0.3);
+        h.assertTrue(EndGlider.heat(g) == 0f, "a gentle glide stays cool");
+        EndGlider.update(p, g, 40, 0.7);
+        h.assertTrue(EndGlider.heat(g) > 0.2f && !EndGlider.overheated(g), "a fast dive warms it, " + EndGlider.heat(g));
+        EndGlider.update(p, g, 200, 0.7);
+        h.assertTrue(EndGlider.overheated(g) && EndGlider.heat(g) >= 1f, "100%: overheated");
+        h.assertTrue(p.isOnFire() && p.getRemainingFireTicks() >= 60, "and you burn, " + p.getRemainingFireTicks());
+        h.assertFalse(p.isUsingItem() || EndGlider.inUse(p), "the glider cuts out");
+        h.assertFalse(EndGlider.canHangGlide(p), "it can't be used while overheated");
+        EndGlider.update(p, g, 100, 0.0);
+        h.assertTrue(EndGlider.overheated(g) && EndGlider.heat(g) > EndGlider.COOLED, "still cooling, " + EndGlider.heat(g));
+        p.setOnGround(true);
+        EndGlider.update(p, g, 200, 0.0);
+        h.assertFalse(EndGlider.overheated(g), "usable again at 40%, " + EndGlider.heat(g));
+        p.setOnGround(false);
+        h.assertTrue(EndGlider.canHangGlide(p), "and it glides again");
+        p.clearFire();
+        leave(h, p);
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
+    public void endBulbRechargesEveryGlider(GameTestHelper h) {
+        ServerPlayer p = glider(h);
+        EndGlider.setCharge(p.getMainHandItem(), 0);
+        ItemStack second = new ItemStack(EndItems.END_GLIDER);
+        EndGlider.setCharge(second, EndGlider.MAX_CHARGE - 1000);
+        p.getInventory().setItem(7, second);
+        ItemStack bulb = new ItemStack(EndItems.END_BULB);
+        bulb.finishUsingItem(h.getLevel(), p);
+        h.assertTrue(Math.abs(EndGlider.chargeFraction(p.getMainHandItem()) - 0.25f) < 1e-3f, "a quarter, anywhere, "
+                + EndGlider.chargeFraction(p.getMainHandItem()));
+        h.assertTrue(EndGlider.charge(p.getInventory().getItem(7)) == EndGlider.MAX_CHARGE, "every glider, capped at full");
+        h.assertTrue(p.hasEffect(EndEffects.END_GLOW), "and it still glows");
+        leave(h, p);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ pollen and stew
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void shearingAnOpenBloomDropsPollen(GameTestHelper h) {
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                h.setBlock(new BlockPos(x, 0, z), EndBlocks.END_GRASS_BLOCK);
+            }
+        }
+        ServerLevel level = h.getLevel();
+        BlockPos at = new BlockPos(4, 1, 4), abs = h.absolutePos(at);
+        ServerPlayer p = player(h, new Vec3(4.5, 1, 2.5));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(abs), Direction.UP, abs, false);
+        level.setBlockAndUpdate(abs, EndBlocks.END_BLOOM.defaultBlockState().setValue(EndBloomBlock.OPEN, true)
+                .setValue(EndBloomBlock.BULB, true));
+        level.getBlockState(abs).useItemOn(p.getMainHandItem(), level, p, InteractionHand.MAIN_HAND, hit);
+        h.assertFalse(EndItems.END_POLLEN.components().has(DataComponents.FOOD), "End Pollen can't be eaten");
+        h.succeedWhen(() -> {
+            int pollen = 0, bulbs = 0;
+            for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2))) {
+                pollen += it.getItem().is(EndItems.END_POLLEN) ? it.getItem().getCount() : 0;
+                bulbs += it.getItem().is(EndItems.END_BULB) ? it.getItem().getCount() : 0;
+            }
+            h.assertTrue(pollen >= 1 && pollen <= 2 && bulbs == 1, "a bulb and 1-2 pollen, got " + bulbs + " / " + pollen);
+            for (ItemEntity it : level.getEntitiesOfClass(ItemEntity.class, new AABB(abs).inflate(2))) {
+                it.discard();
+            }
+            leave(h, p);
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20, batch = "endgear_stew")
+    public void stewOfEclipseFeastsOnlyUnderTheEclipse(GameTestHelper h) {
+        ServerLevel level = h.getLevel(), end = level.getServer().getLevel(Level.END);
+        h.assertTrue(end != null, "the End is loaded");
+        RecipeHolder<?> recipe = level.getRecipeManager().byKey(dev.lowpix.winterworks.Winterworks.id("stew_of_eclipse")).orElse(null);
+        h.assertTrue(recipe != null && recipe.value().getResultItem(level.registryAccess()).is(EndItems.STEW_OF_ECLIPSE),
+                "a shapeless recipe for the stew");
+        h.assertTrue(recipe.value().getIngredients().size() == 3, "pollen, chorus fruit and a bowl");
+        // a weak stew outside an eclipse: Regeneration I for 5 s, the bowl back
+        Eclipse.stop(level);
+        ServerPlayer p = player(h, new Vec3(3.5, 1, 3.5));
+        p.setGameMode(GameType.SURVIVAL);
+        ItemStack left = new ItemStack(EndItems.STEW_OF_ECLIPSE).finishUsingItem(end, p);
+        h.assertTrue(left.is(Items.BOWL), "the bowl comes back, " + left);
+        MobEffectInstance regen = p.getEffect(MobEffects.REGENERATION);
+        h.assertTrue(regen != null && regen.getAmplifier() == 0 && regen.getDuration() <= 100, "Regeneration I for 5 s");
+        h.assertFalse(p.hasEffect(MobEffects.DAMAGE_BOOST), "no feast outside the eclipse");
+        var food = EndItems.STEW_OF_ECLIPSE.components().get(DataComponents.FOOD);
+        h.assertTrue(food != null && food.nutrition() == 6 && food.canAlwaysEat(), "a stew: 6 hunger, always edible");
+        p.removeAllEffects();
+        // under the eclipse: the boss-fight feast for 3 minutes
+        Eclipse.start(level, 1000);
+        left = new ItemStack(EndItems.STEW_OF_ECLIPSE).finishUsingItem(end, p);
+        Eclipse.stop(level);
+        h.assertTrue(left.is(Items.BOWL), "the bowl comes back");
+        Object[][] want = {{MobEffects.DAMAGE_BOOST, 1}, {MobEffects.DAMAGE_RESISTANCE, 1}, {MobEffects.REGENERATION, 1},
+                {MobEffects.MOVEMENT_SPEED, 1}, {MobEffects.JUMP, 1}, {MobEffects.ABSORPTION, 3}, {MobEffects.FIRE_RESISTANCE, 0}};
+        for (Object[] w : want) {
+            @SuppressWarnings("unchecked")
+            MobEffectInstance e = p.getEffect((net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>) w[0]);
+            h.assertTrue(e != null && e.getAmplifier() == (int) w[1] && e.getDuration() > 3500, "feast: " + w[0] + " " + e);
+        }
+        h.assertTrue(p.getAbsorptionAmount() >= 15f, "Absorption IV: 16 extra hearts' worth, " + p.getAbsorptionAmount());
         leave(h, p);
         h.succeed();
     }

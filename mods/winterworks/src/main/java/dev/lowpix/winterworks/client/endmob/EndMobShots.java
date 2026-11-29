@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.client.endmob;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endmob.ChorusCocoonBlock;
 import dev.lowpix.winterworks.endmob.EndBloomBlock;
-import dev.lowpix.winterworks.endmob.Endling;
 import dev.lowpix.winterworks.endmob.Enderfly;
 import dev.lowpix.winterworks.endmob.Gucker;
 import dev.lowpix.winterworks.endmob.GuckerSpit;
@@ -31,8 +30,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -92,7 +89,6 @@ final class EndMobShots {
         shot("obolisks", X - 6, Y + 3.2, Z - 13, X - 6, Y + 2, Z - 4.5);
         shot("guckers", X + 3.5, Y + 3.2, Z - 5.0, X + 8, Y + 1, Z + 2);
         shot("gucker_face", X + 5.0, Y + 2.7, Z - 3.1, X + 6.3, Y + 1.3, Z - 0.8);
-        shot("endlings", X + 0.5, Y + 2.7, Z - 5.3, X + 0.3, Y + 1.4, Z - 1.8);
         shot("enderflies", X + 4.5, Y + 3.4, Z - 0.5, X + 2.6, Y + 2.6, Z + 2.6);
         then(2, () -> end(EndMobShots::blooms));
         shot("blocks", X - 1.5, Y + 3.0, Z - 2.5, X - 4.5, Y + 2.0, Z + 2.5);
@@ -228,14 +224,6 @@ final class EndMobShots {
         // the Guckers: one out, one burrowed in the sand
         mob(level, EndEntities.GUCKER, X + 6.5, Z - 0.5, 150f);
         mob(level, EndEntities.GUCKER, X + 9.5, Z + 4.5, 200f).setPhase(Gucker.Phase.BURROWED);
-        // Endlings: plain, with an End Bloom, with a poppy, one sitting with End grass
-        mob(level, EndEntities.ENDLING, X - 0.5, Z - 2.5, 200f);
-        mob(level, EndEntities.ENDLING, X + 1.0, Z - 2.0, 165f).setHeadPlant(new ItemStack(EndBlocks.END_BLOOM));
-        mob(level, EndEntities.ENDLING, X + 2.3, Z - 1.0, 150f).setHeadPlant(new ItemStack(Items.POPPY));
-        Endling sitting = mob(level, EndEntities.ENDLING, X - 1.8, Z - 1.2, 215f);
-        sitting.setHeadPlant(new ItemStack(Items.FERN));
-        sitting.setInSittingPose(true);
-        sitting.setOrderedToSit(true);
         // Enderflies round the open bloom
         for (int i = 0; i < 3; i++) {
             Enderfly f = mob(level, EndEntities.ENDERFLY, X + 1.5 + i * 1.1, Z + 2.0 + (i % 2) * 1.2, 120f + i * 50f);
@@ -248,9 +236,6 @@ final class EndMobShots {
         T m = type.create(level);
         m.moveTo(x, Y + 1, z, yaw, 0f);
         m.finalizeSpawn(level, level.getCurrentDifficultyAt(m.blockPosition()), MobSpawnType.COMMAND, null);
-        if (m instanceof Endling e) {
-            e.setHeadPlant(ItemStack.EMPTY);
-        }
         level.addFreshEntity(m);
         hold(m, yaw);
         return m;

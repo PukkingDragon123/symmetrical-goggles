@@ -28,6 +28,8 @@ public final class BossFeature {
     public static void init() {
         PayloadTypeRegistry.playS2C().register(CameraShakePayload.TYPE, CameraShakePayload.CODEC);
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> registerCommands(dispatcher));
+        IcicleFalls.init();
+        DenChest.init();
     }
 
     /** `/winterworks tomb`: builds a frozen tomb (with a dormant Frost Mauler) in front of you. For testing and screenshots. */
