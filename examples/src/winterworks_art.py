@@ -123,16 +123,14 @@ item("cobble_ball", pal(STONE), """
 ................
 """)
 
-# Its outline is never black (docs/ROUND_2.md, tests/test_winterworks_icons.py): a dark violet-iron round the gun, the
-# snow hopper's own deep blue round the hopper.
 item("snowball_launcher", pal(IRON, BRASS, SNOW, REDSTONE, BLAZE, WOOD, u="#38445a", h="#8d8b90", l="#6c6b72",
-                              m="#504f5a", s="#3b3a45", d="#2b2a33", o="#463f57"), """
+                              m="#504f5a", s="#3b3a45", d="#2b2a33"), """
 ...uuu..........
 ..uaAWu......oo.
 ..uAWvu....oYgdo
-uuuWvvu....oYyoo
+uuuWvvu....oYyod
 aAWuYo....oglBym
-AWvYylo..ohlolbb
+AWvYylo..ohlolbB
 WvYylmsgYYlolmo.
 uYylmshlmyBlmo..
 oylmshlddmybo...

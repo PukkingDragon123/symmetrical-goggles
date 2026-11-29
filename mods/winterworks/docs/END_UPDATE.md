@@ -141,7 +141,7 @@ It breathes, glares, treads heavily, and rears high before it slams.
   reflects 50% of blocked damage back at the attacker, and when you start blocking while sneaking, releases a knockback
   shockwave (radius 4.5, 4 damage, no block damage; 5 s cooldown). The high-resolution 3D model (density 4, vanilla
   shield size and layout: fitted obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with
-  the Obolisk's eye) in the hands, on the ground and in frames; a 16 x 16 icon in slots. Bones: `shield`, `handle`,
+  the Obolisk's eye) in the hands, on the ground and in frames; a 32 x 32 icon in slots. Bones: `shield`, `handle`,
   `eye`, `crest`.
 
 ## 10. The Ender Dragon, harder

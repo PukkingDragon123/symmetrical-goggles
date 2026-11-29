@@ -17,7 +17,7 @@ import org.jetbrains.annotations.Nullable;
  * The Obsidian Shield, the lowpix model {@code obsidian_shield} (examples/src/obsidian_shield.py, density 4: fitted
  * obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with the Obolisk's eye; bones
  * shield, handle, eye, and the iron crest on top; the {@code idle} clip lets the iris glance about and the lid blink),
- * in 3D in the hands, on the ground and in item frames, and its 16 x 16 icon in slots (client.weapons.WeaponIcons,
+ * in 3D in the hands, on the ground and in item frames, and its 32 x 32 icon in slots (client.weapons.WeaponIcons,
  * docs/ROUND_2.md section 2). The model is the size of vanilla's shield and authored on the vanilla ShieldModel's
  * layout (plate front at z -2 px, handle from z -1 to 5), so it is drawn exactly where vanilla's BEWLR draws the
  * shield, and the item model's display transforms, vanilla shield.json's and shield_blocking.json's (the "blocking"
@@ -41,7 +41,7 @@ public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.Dynam
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (mode == ItemDisplayContext.GUI) {   // the 16 x 16 icon in slots (docs/ROUND_2.md section 2)
+        if (mode == ItemDisplayContext.GUI) {   // the 32 x 32 icon in slots (docs/ROUND_2.md sections 2 and 8)
             WeaponIcons.draw(WeaponIcons.OBSIDIAN_SHIELD, stack, mode, pose, buffers, light, overlay);
             return;
         }

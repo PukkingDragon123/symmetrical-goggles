@@ -1,5 +1,6 @@
-"""16 x 16 pixel-art icons for the Winterworks weapons (mods/winterworks/docs/ROUND_2.md section 2: every weapon is a 3D
-model in the hands and a flat 16 x 16 icon in slots, the vanilla trident approach).
+"""Pixel-art icons for the Winterworks weapons (mods/winterworks/docs/ROUND_2.md section 2: every weapon is a 3D model
+in the hands and a flat icon in slots, the vanilla trident approach): 16 x 16, or 32 x 32 for the detailed ones
+(section 8: higher resolution, more detail, original, never Minecraft's icons copied).
 
 Used by lionfish_dart.py, monolith_wand.py, obsidian_shield.py and netherite_spear.py (all in this folder). An icon is
 a hand-drawn grid, one character per pixel ('.' empty), and a key from characters to colours. Light from the top left,
@@ -59,32 +60,33 @@ def shade(c, k, floor=OUTLINE_FLOOR):
 
 
 def icon(grid, key, outline=True, overrides=None):
-    """The icon image from `grid` (16 strings of 16 characters) and `key` (character -> '#rrggbb').
+    """The icon image from `grid` (N strings of N characters, N = 16 or 32) and `key` (character -> '#rrggbb').
 
     outline: True adds the shaded outline round the silhouette (False: the grid draws its own edges; a '#rrggbb'
     string, the older form, draws the whole outline in that one colour).
     overrides: character -> outline colour, for an outline bordering that character (else it is shaded from it).
     Characters already in the grid are never overwritten."""
     g = [list(row) for row in grid]
-    assert len(g) == 16 and all(len(r) == 16 for r in g), [len(r) for r in g]
+    n = len(g)
+    assert n in (16, 32) and all(len(r) == n for r in g), [len(r) for r in g]
     fixed = outline if isinstance(outline, str) else None
     overrides = overrides or {}
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    im = Image.new("RGBA", (n, n), (0, 0, 0, 0))
     for y, row in enumerate(g):
         for x, ch in enumerate(row):
             if ch != ".":
                 im.putpixel((x, y), rgba(key[ch]))
     if not outline:
         return im
-    for y in range(16):
-        for x in range(16):
+    for y in range(n):
+        for x in range(n):
             if g[y][x] != ".":
                 continue
             # the filled neighbours: right of / below this pixel means it lies on the shape's lit top-left edge
             near = []
             for dx, dy, lit in ((1, 0, True), (0, 1, True), (-1, 0, False), (0, -1, False)):
                 xx, yy = x + dx, y + dy
-                if 0 <= xx < 16 and 0 <= yy < 16 and g[yy][xx] != ".":
+                if 0 <= xx < n and 0 <= yy < n and g[yy][xx] != ".":
                     near.append((g[yy][xx], lit))
             if not near:
                 continue
@@ -116,7 +118,7 @@ def dark_edges(im, limit=NEAR_BLACK):
 
 
 def save(im, name, item_dir=ITEM_DIR, preview=None, background=(139, 139, 139, 255)):
-    """Writes textures/item/<name>.png (and an 8x preview on a slot-grey ground into `preview`, if given); returns the
+    """Writes textures/item/<name>.png (and a 256 px preview on a slot-grey ground into `preview`, if given); returns the
     path."""
     os.makedirs(item_dir, exist_ok=True)
     path = os.path.join(item_dir, name + ".png")
@@ -124,7 +126,7 @@ def save(im, name, item_dir=ITEM_DIR, preview=None, background=(139, 139, 139, 2
     print(path)
     if preview:
         os.makedirs(preview, exist_ok=True)
-        sheet = Image.new("RGBA", (160, 160), background)
-        sheet.alpha_composite(im.resize((128, 128), Image.NEAREST), (16, 16))
+        sheet = Image.new("RGBA", (288, 288), background)
+        sheet.alpha_composite(im.resize((256, 256), Image.NEAREST), (16, 16))
         sheet.save(os.path.join(preview, name + "_x8.png"))
     return path

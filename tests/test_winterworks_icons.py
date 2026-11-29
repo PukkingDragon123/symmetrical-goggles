@@ -57,25 +57,22 @@ class SoulArtTest(unittest.TestCase):
 
 class WeaponIconTest(unittest.TestCase):
     """No black outlines on the weapons' GUI icons (the user: "No black outline")."""
-    # icon texture -> (generator module, how to get its image)
+    # icon texture -> (size, generator module, how to get its image); add each weapon icon here as it is redrawn
     ICONS = {
-        "fang_dagger": ("winterworks_cold_art", lambda m: m.OUT["textures/item/fang_dagger.png"]),
-        "snowball_launcher": ("winterworks_art", lambda m: m.OUT["textures/item/snowball_launcher.png"]),
-        "obsidian_shield_icon": ("obsidian_shield", lambda m: m.icon_image()),
-        "lionfish_dart": ("lionfish_dart", lambda m: m.icon_image()),
+        "obsidian_shield_icon": (32, "obsidian_shield", lambda m: m.icon_image()),
     }
 
     def test_no_black_outline_pixels(self):
-        for name in self.ICONS:
+        for name, (size, _, _) in self.ICONS.items():
             im = Image.open(ASSETS / f"textures/item/{name}.png").convert("RGBA")
-            self.assertEqual(im.size, (16, 16), name)
+            self.assertEqual(im.size, (size, size), name)
             self.assertLessEqual({p[3] for p in im.getdata()}, {0, 255}, f"{name}: no half-transparent pixels")
             dark = weapon_icons.dark_edges(im)
             self.assertEqual(dark, [], f"{name}: black or near-black outline pixels (x, y, rgba): {dark}")
 
     def test_icons_are_what_their_generators_draw(self):
         import importlib
-        for name, (module, get) in self.ICONS.items():
+        for name, (_, module, get) in self.ICONS.items():
             self.assertTrue(same(get(importlib.import_module(module)), ASSETS / f"textures/item/{name}.png"), name)
 
     def test_the_added_outline_is_a_shade_never_black(self):

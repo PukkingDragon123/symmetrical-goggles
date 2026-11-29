@@ -22,6 +22,7 @@ blinks). Glow: the iris and every crying-obsidian texel (the seams, the socket's
 glances about and blinks). The eye looks out through a see-through socket and its iris is a card: draw the shield
 with a cutout render type (entityCutoutNoCull), not the vanilla shield's entitySolid.
 """
+import math
 import os
 import sys
 
@@ -194,46 +195,162 @@ spec = {
     "animations": ANIM,
 }
 
-# ======================================================================= the 16 x 16 icon
-# The shield face-on, as the vanilla items are drawn: the iron frame with its four riveted corner caps, the crest on
-# top and the foot below, the obsidian plates with their lit upper edges and the two glowing crying-obsidian seams,
-# and the round gold-ringed boss with the violet eye (pupil and catch-light). Light from the top left: the frame's
-# left and top edges are lit, its right and bottom edges shaded. The outline is added by weapon_icons (a darker shade
-# of the iron, never black).
-ICON = [
-    "......HWI.......",
-    "..WHIIIIIIIWH...",
-    "..HiQQRQQQqHi...",
-    "..IPOROOOOOoj...",
-    "..IsSsYYYsSsj...",
-    "..WPPYMMmGooI...",
-    "..IPYzcEezGoj...",
-    "..IOyzEpezGoj...",
-    "..IOyxeeexgoj...",
-    "..WOOGxxxgooI...",
-    "..IsSsgggsSsj...",
-    "..IQQRQQQQqoj...",
-    "..IOOvOOooooj...",
-    "..HiOOOooooHi...",
-    "..IjiiiiiiiIj...",
-    "......iIj.......",
-]
+# ======================================================================= the 32 x 32 icon
+# The shield face-on, drawn at 32 x 32 (docs/ROUND_2.md section 8: higher resolution, detailed, original). A bevelled
+# iron rim (lit on its outer top and left edges, shaded on the right and bottom) studded with rivets, a riveted cap on
+# each corner standing proud of the rim, the crest on top and the foot below; inside, three glassy obsidian plates,
+# each in the rim's shadow along its top, then a lit upper edge, a face shading away from the top-left light, a few
+# long diagonal glints and a fine crying-obsidian crack; between them the two seams glow crying-obsidian violet, hot
+# in the middle. In the middle the boss: a thick gold ring (bright where the light catches it top-left, bronze at the
+# bottom right), a domed obsidian rim inside it and the eye: a pale shaded eyeball, a round violet iris lit low, the
+# pupil, a catch-light, and the heavy obsidian lid across the top of it. The outline is added by weapon_icons (a
+# darker shade of the iron, never black).
 ICON_KEY = {
-    # iron: highlight, light, mid, shade, deep shade
-    "W": RAMPS["iron"][7], "H": RAMPS["iron"][6], "I": RAMPS["iron"][5], "i": RAMPS["iron"][4], "j": RAMPS["iron"][3],
-    # obsidian plates: the lit upper edge, a glint, the face, its shaded side
-    "Q": RAMPS["obsidian"][7], "R": RAMPS["obsidian"][8], "P": RAMPS["obsidian"][6], "O": RAMPS["obsidian"][5],
-    "o": RAMPS["obsidian"][4], "q": RAMPS["obsidian"][6],
-    # the eye in the boss: the heavy obsidian upper lid (a lit margin), the pale eyeball round the iris, shaded
-    # toward the bottom
-    "M": RAMPS["obsidian"][7], "m": RAMPS["obsidian"][6], "z": RAMPS["sclera"][4], "x": RAMPS["sclera"][3],
-    # the seams and a vein: crying obsidian, hot in the middle
-    "S": RAMPS["crying"][4], "s": RAMPS["crying"][3], "v": RAMPS["crying"][2],
-    # the boss's gold ring, lit at the top left
-    "Y": RAMPS["gold"][6], "y": RAMPS["gold"][5], "G": RAMPS["gold"][4], "g": RAMPS["gold"][3],
-    # the eye: iris, its lit rim, pupil, catch-light
-    "e": RAMPS["eye"][2], "E": RAMPS["eye"][4], "p": RAMPS["eye"][0], "c": RAMPS["eye"][7],
+    # iron, dark to light
+    "1": RAMPS["iron"][2], "2": RAMPS["iron"][3], "3": RAMPS["iron"][4], "4": RAMPS["iron"][5], "5": RAMPS["iron"][6],
+    "6": RAMPS["iron"][7],
+    # obsidian, dark to light
+    "a": RAMPS["obsidian"][2], "b": RAMPS["obsidian"][3], "c": RAMPS["obsidian"][4], "d": RAMPS["obsidian"][5],
+    "e": RAMPS["obsidian"][6], "f": RAMPS["obsidian"][7], "g": RAMPS["obsidian"][8],
+    # crying obsidian: the seams and cracks
+    "p": RAMPS["crying"][2], "q": RAMPS["crying"][3], "r": RAMPS["crying"][4], "s": RAMPS["crying"][5],
+    "t": RAMPS["crying"][6],
+    # gold, dark to light
+    "h": RAMPS["gold"][2], "i": RAMPS["gold"][3], "j": RAMPS["gold"][4], "k": RAMPS["gold"][5], "l": RAMPS["gold"][6],
+    "m": RAMPS["gold"][7],
+    # the eye: iris (dark to light), pupil, catch-lights; the eyeball, shaded to lit
+    "u": RAMPS["eye"][0], "v": RAMPS["eye"][2], "w": RAMPS["eye"][3], "x": RAMPS["eye"][4], "y": RAMPS["eye"][6],
+    "z": RAMPS["eye"][7], "A": RAMPS["sclera"][3], "B": RAMPS["sclera"][4], "C": RAMPS["sclera"][5],
+    "D": RAMPS["sclera"][6],
 }
+OBS = "abcdefg"                       # obsidian chars, dark to light (ramp entries 2..8)
+GOLD = "hijklm"
+
+
+def icon_grid():
+    """The 32 x 32 grid (characters of ICON_KEY, '.' empty)."""
+    N = 32
+    g = [["."] * N for _ in range(N)]
+
+    def put(x, y, c):
+        g[y][x] = c
+
+    X0, X1, Y0, Y1 = 7, 24, 2, 29                     # the shield's body (the rim's outer edge)
+    CX, CY = 16.0, 16.0                               # the boss's centre (between pixels 15 and 16)
+    # ---- the plates: rim shadow along the top, a lit upper edge, the face shading away from the top-left light
+    for y0, y1 in ((4, 8), (10, 21), (23, 27)):
+        for y in range(y0, y1 + 1):
+            for x in range(9, 23):
+                t = 3.6 - (x - 9) / 13.0 * 1.4 - (y - y0) / max(1, y1 - y0) * 0.8
+                if y == y0:
+                    t = 1.0                            # in the shadow of the rim or the seam's lip
+                elif y == y0 + 1:
+                    t += 1.6                           # the plate's lit upper edge
+                put(x, y, OBS[max(0, min(6, int(round(t))))])
+        # the plate's left edge catches the light, its right edge falls into shadow
+        for y in range(y0 + 1, y1 + 1):
+            put(9, y, OBS[min(6, OBS.index(g[y][9]) + 1)])
+            put(22, y, OBS[max(0, OBS.index(g[y][22]) - 1)])
+    # long diagonal glints on the glassy plates
+    for x, y, n in ((11, 7, 3), (19, 8, 2), (11, 26, 3), (18, 26, 2), (10, 13, 2), (10, 19, 2)):
+        for k in range(n):
+            if g[y - k][x + k] in OBS:
+                put(x + k, y - k, "g" if k < n - 1 else "f")
+    # fine crying-obsidian cracks: a smooth, branching hairline in the top and the bottom plate
+    for x, y in ((16, 6), (17, 6), (18, 7), (19, 7), (20, 8), (13, 24), (14, 25), (15, 25), (16, 25), (17, 26),
+                 (14, 26), (13, 27)):
+        put(x, y, "p")
+    put(17, 6, "q")
+    put(15, 25, "q")
+    # ---- the seams between the plates: crying obsidian, hot in the middle
+    for y in (9, 22):
+        for x in range(9, 23):
+            d = abs(x + 0.5 - CX)
+            put(x, y, "t" if d < 1.5 else ("s" if d < 4 else ("r" if d < 6 else "q")))
+    # ---- the boss: a thick gold ring round a domed obsidian rim
+    for y in range(9, 23):
+        for x in range(8, 24):
+            dx, dy = x + 0.5 - CX, y + 0.5 - CY
+            r = math.hypot(dx, dy)
+            light = (-dx - dy) / (r * math.sqrt(2)) if r > 0 else 0.0   # 1 where it faces the top-left light
+            if 4.4 <= r < 6.4:
+                t = 2.6 + 2.0 * light - (0.9 if r < 5.0 else 0.0)        # its inner edge falls away into shadow
+                put(x, y, GOLD[max(0, min(5, int(round(t))))])
+            elif r < 4.4:
+                t = 2.6 + 1.6 * light * min(1.0, r / 3.0)
+                put(x, y, OBS[max(0, min(6, int(round(t))))])
+    # the ring's catch-light: a short bright arc high on the left
+    for x, y in ((11, 12), (12, 11), (13, 10)):
+        put(x, y, "m")
+    # the eye: the opening (an oval), the eyeball shaded at its rim and under the lid, lit low on the left
+    ex, ey = 16.0, 16.6
+    for y in range(12, 22):
+        for x in range(11, 22):
+            u, v = (x + 0.5 - ex) / 3.4, (y + 0.5 - ey) / 2.8
+            q = u * u + v * v
+            if q <= 1.0:
+                put(x, y, "A" if (q > 0.7 or v < -0.35) else ("D" if v > 0.25 and u < 0.0 else "C"))
+    # the iris: violet, its rim dark, lit low where the light pools; the pupil; catch-lights
+    ix, iy = 16.0, 16.8
+    for y in range(13, 21):
+        for x in range(13, 20):
+            r = math.hypot(x + 0.5 - ix, y + 0.5 - iy)
+            if r <= 2.4:
+                put(x, y, "v" if r > 1.8 else ("x" if y + 0.5 > iy + 0.4 else "w"))
+            if r <= 1.0:
+                put(x, y, "u")
+    put(14, 15, "z")
+    put(17, 18, "y")
+    # the heavy upper lid across the top of the eye: obsidian with a lit margin, a dark lash line under it
+    for x in range(12, 20):
+        put(x, 14, "b")
+    for x in range(13, 19):
+        put(x, 13, "e")
+    for x in range(14, 18):
+        put(x, 12, "f")
+    # ---- the iron rim, 2 px, bevelled; rivets along it
+    for y in range(Y0, Y1 + 1):
+        put(X0, y, "4")
+        put(X0 + 1, y, "3")
+        put(X1 - 1, y, "3")
+        put(X1, y, "2")
+    for x in range(X0, X1 + 1):
+        put(x, Y0, "5")
+        put(x, Y0 + 1, "4")
+        put(x, Y1 - 1, "3")
+        put(x, Y1, "2")
+    for y in (8, 12, 16, 20, 24):                       # rivets: a bright head with a shadow under it
+        put(X0, y, "6")
+        put(X0, y + 1, "2")
+        put(X1, y, "4")
+        put(X1, y + 1, "1")
+    for x in (11, 15, 19):
+        put(x, Y0, "6")
+        put(x + 1, Y0 + 1, "2")
+        put(x, Y1 - 1, "4")
+        put(x + 1, Y1, "1")
+    # ---- the corner caps: 4 x 4, standing proud of the rim, a bolt in each
+    for cx, cy in ((6, 1), (22, 1), (6, 27), (22, 27)):
+        for y in range(cy, cy + 4):
+            for x in range(cx, cx + 4):
+                put(x, y, "5" if (x == cx or y == cy) else ("2" if (x == cx + 3 or y == cy + 3) else "4"))
+        put(cx + 1, cy + 1, "6")
+        put(cx + 2, cy + 1, "4")
+        put(cx + 1, cy + 2, "3")
+        put(cx + 2, cy + 2, "1")
+    # ---- the crest on top and the foot below
+    for x, c in zip(range(13, 19), "455443"):
+        put(x, 1, c)
+    for x, c in zip(range(14, 18), "6543"):
+        put(x, 0, c)
+    for x, c in zip(range(13, 19), "443322"):
+        put(x, 30, c)
+    for x, c in zip(range(14, 18), "3221"):
+        put(x, 31, c)
+    return ["".join(row) for row in g]
+
+
+ICON = icon_grid()
 
 
 def icon_image():
