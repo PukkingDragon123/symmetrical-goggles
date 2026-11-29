@@ -18,9 +18,11 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -28,14 +30,14 @@ import org.joml.Vector3f;
 /**
  * Client-side effects of the gear: the Monolith Wand's beam (a crackling ray, violet from the eye turning to meteor fire, with
  * a white core, spitting meteor sparks, a flash at the eye and a hot flash and burst of sparks where it strikes), and the End
- * Glider's shimmer for everyone it carries (luminous motes shed by the wings, sparks at the wing-root sigils that flare
+ * Glider's asteroid trail for everyone it carries (tumbling rock chips, violet sparks, ember streaks at speed, smoke as it
+ * heats; the vents flare
  * while boosting, wingbeat and boost sounds).
  */
 public final class GearEffects {
     private static final List<Beam> BEAMS = new ArrayList<>();
     private static final int BEAM_TICKS = 14;
     private static final DustParticleOptions GREY = new DustParticleOptions(new Vector3f(0.45f, 0.42f, 0.5f), 1.0f);
-    private static final DustParticleOptions WING_MOTE = new DustParticleOptions(new Vector3f(0.78f, 0.5f, 1.0f), 0.7f);
 
     private record Beam(Vec3 from, Vec3 to, boolean resisted, long born) {}
 
@@ -188,14 +190,28 @@ public final class GearEffects {
 
     // ------------------------------------------------------------------------------------------------ glider
 
-    /** Every client tick: shimmer, sigil sparks and wingbeats for everyone carried by an End Glider. */
+    /**
+     * Every client tick, for everyone an End Glider carries: the asteroid trail (tumbling rock chips shed by the wings,
+     * violet sparks off the energy, and at high speed ember streaks), the vents' flare while boosting, smoke and flame
+     * as it heats, wingbeat and boost sounds. A glider cooling off an overheat smokes in the hand. Particle counts scale
+     * with speed and charge, and only players within 64 blocks are looked at.
+     */
     static void tickGliders(Minecraft mc) {
         ClientLevel level = mc.level;
-        if (level == null || mc.isPaused()) {
+        if (level == null || mc.isPaused() || mc.player == null) {
             return;
         }
         for (AbstractClientPlayer p : level.players()) {
+            if (p.distanceToSqr(mc.player) > 64 * 64) {
+                continue;
+            }
+            ItemStack held = EndGlider.held(p);
             if (!EndGlider.inUse(p)) {
+                if (!held.isEmpty() && EndGlider.overheated(held) && p.tickCount % 3 == 0) {   // smoking in the hand
+                    RandomSource r = p.getRandom();
+                    Vec3 at = p.position().add(0, p.getBbHeight() * 0.55, 0);
+                    level.addParticle(ParticleTypes.SMOKE, at.x + r.nextGaussian() * 0.25, at.y, at.z + r.nextGaussian() * 0.25, 0, 0.04, 0);
+                }
                 continue;
             }
             boolean flight = EndGlider.freeFlight(p), boost = EndGlider.boosting(p);
@@ -212,20 +228,42 @@ public final class GearEffects {
             Vec3 bar = firstPerson ? p.getEyePosition().add(look.scale(1.15)).add(up.scale(0.35))
                     : flight ? p.position().add(look.scale(2.0)).add(up.scale(0.1))
                     : p.position().add(0, p.getBbHeight() + 0.25, 0).add(forward.scale(0.1));
-            Vec3 vel = p.getDeltaMovement();
+            Vec3 vel = self ? p.getDeltaMovement() : new Vec3(p.getX() - p.xo, p.getY() - p.yo, p.getZ() - p.zo);
+            double speed = vel.length();
+            float charge = EndGlider.chargeFraction(held), heat = EndGlider.heat(held);
+            double hot = flight ? EndGlider.HOT_ELYTRA : EndGlider.HOT_ALONE;
             for (int side = -1; side <= 1; side += 2) {
-                // luminous motes shed along the wings
-                if (r.nextInt(boost ? 1 : 2) == 0) {
-                    Vec3 at = bar.add(up.scale(0.55 + r.nextDouble() * 0.2)).add(right.scale(side * (0.25 + r.nextDouble() * 0.85)))
-                            .subtract(forward.scale(r.nextDouble() * 0.3));
-                    Vec3 v = vel.scale(0.9).subtract(forward.scale(0.02)).add(0, -0.01, 0);
-                    level.addParticle(r.nextInt(5) == 0 ? ParticleTypes.END_ROD : WING_MOTE, at.x, at.y, at.z, v.x, v.y, v.z);
+                // somewhere along this wing (0 root .. 1 tip), a little behind its leading edge
+                double along = 0.2 + r.nextDouble() * 0.85;
+                Vec3 wing = bar.add(up.scale(0.55 + r.nextDouble() * 0.15)).add(right.scale(side * along * 1.25))
+                        .subtract(forward.scale(0.1 + r.nextDouble() * 0.35));
+                // rock chips: tumbling away behind, more with speed (a few even when slow)
+                if (r.nextFloat() < 0.08f + Math.min(0.5, speed * 0.6) * (0.4f + 0.6f * charge)) {
+                    Vec3 v = vel.scale(0.35).subtract(forward.scale(0.04 + r.nextDouble() * 0.05))
+                            .add(r.nextGaussian() * 0.02, 0.01 + r.nextDouble() * 0.03, r.nextGaussian() * 0.02);
+                    level.addParticle(EndParticles.GLIDER_ROCK, wing.x, wing.y, wing.z, v.x, v.y, v.z);
                 }
-                // the sigils at the wing roots flare while boosting
+                // violet sparks off the energy (sputtering when the charge is low)
+                if (r.nextFloat() < (boost ? 0.9f : 0.35f) * (charge < EndGlider.LOW ? 0.4f : 1f)) {
+                    Vec3 v = vel.scale(0.8).add(r.nextGaussian() * 0.04, r.nextGaussian() * 0.04, r.nextGaussian() * 0.04);
+                    level.addParticle(EndParticles.GLIDER_SPARK, wing.x, wing.y, wing.z, v.x, v.y, v.z);
+                }
+                // ember streaks at high speed: from the leading-edge rocks, streaming back hot
+                if (speed > hot * 0.8 && r.nextFloat() < Math.min(1.0, (speed - hot * 0.8) * 3.0 + heat * 0.5)) {
+                    Vec3 v = vel.scale(0.55).add(r.nextGaussian() * 0.03, r.nextGaussian() * 0.03, r.nextGaussian() * 0.03);
+                    Vec3 at = wing.add(forward.scale(0.3));
+                    level.addParticle(EndParticles.GLIDER_EMBER, at.x, at.y, at.z, v.x, v.y, v.z);
+                }
+                // the vents flare while boosting
                 if (boost || r.nextInt(8) == 0) {
                     Vec3 at = bar.add(up.scale(0.5)).add(right.scale(side * 0.38));
                     Vec3 v = vel.subtract(forward.scale(boost ? 0.1 : 0.02));
-                    level.addParticle(boost ? ParticleTypes.REVERSE_PORTAL : ParticleTypes.END_ROD, at.x, at.y, at.z, v.x, v.y, v.z);
+                    level.addParticle(boost ? ParticleTypes.REVERSE_PORTAL : EndParticles.GLIDER_SPARK, at.x, at.y, at.z, v.x, v.y, v.z);
+                }
+                // heat: wisps of smoke, then licks of flame off the rocks
+                if (heat > 0.45f && r.nextFloat() < (heat - 0.45f) * 1.2f) {
+                    level.addParticle(heat > 0.8f && r.nextInt(3) == 0 ? ParticleTypes.SMALL_FLAME : ParticleTypes.SMOKE,
+                            wing.x, wing.y + 0.1, wing.z, vel.x * 0.6, vel.y * 0.6 + 0.02, vel.z * 0.6);
                 }
             }
             float vol = self ? 0.55f : 0.8f;
@@ -236,6 +274,10 @@ public final class GearEffects {
             } else if (!boost && t % (flight ? 14 : 20) == 0) {
                 level.playLocalSound(p.getX(), p.getY(), p.getZ(), EndSounds.GLIDER_FLAP, SoundSource.PLAYERS, vol,
                         1.0f + Mth.randomBetween(r, -0.08f, 0.08f), false);
+            }
+            if (heat > 0.8f && t % 10 == 0) {   // a warning hiss before it overheats
+                level.playLocalSound(p.getX(), p.getY(), p.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, vol * 0.35f,
+                        1.6f + heat * 0.3f, false);
             }
         }
     }

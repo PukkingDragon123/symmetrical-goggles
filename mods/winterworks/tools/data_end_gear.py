@@ -100,7 +100,8 @@ def item_models(ctx):
                         "textures": {"particle": "minecraft:item/phantom_membrane"}, "display": IDENTITY})
     item("dragonling_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
     # End Pollen and the Stew of Eclipse: 16 x 16 icons (examples/src/winterworks_end_pixels.py)
-    for name, fallback in (("end_pollen", "minecraft:item/glowstone_dust"), ("stew_of_eclipse", "minecraft:item/beetroot_soup")):
+    for name, fallback in (("end_pollen", "minecraft:item/glowstone_dust"), ("stew_of_eclipse", "minecraft:item/beetroot_soup"),
+                           ("void_rod", "minecraft:item/blaze_rod")):
         tex = f"{M}:item/{name}" if has_texture(ctx, f"item/{name}") else fallback
         item(name, {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
     # the cracked Dragon Egg: 2D icons (the uncracked egg stays the vanilla 3D block item)
