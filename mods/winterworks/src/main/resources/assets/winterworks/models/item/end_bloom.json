@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:block/allium_winterworks_end_bloom"
+    "layer0": "winterworks:item/end_bloom"
   }
 }

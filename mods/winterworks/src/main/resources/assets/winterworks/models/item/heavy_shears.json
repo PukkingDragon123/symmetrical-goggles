@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "minecraft:item/shears_winterworks_heavy_shears"
+    "layer0": "winterworks:item/heavy_shears"
   }
 }

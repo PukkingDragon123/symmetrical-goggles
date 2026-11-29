@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/chorus_fruit_winterworks_end_bulb",
-    "layer1": "winterworks:item/icon_marks/end_pollen_specks"
+    "layer0": "winterworks:item/end_bulb"
   }
 }

@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/cod_winterworks_anglerfish",
-    "layer1": "winterworks:item/icon_marks/anglerfish_lure"
+    "layer0": "winterworks:item/raw_anglerfish"
   }
 }

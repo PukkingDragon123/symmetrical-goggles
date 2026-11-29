@@ -1,7 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/tropical_fish_winterworks_lionfish",
-    "layer1": "winterworks:item/icon_marks/lionfish_spines"
+    "layer0": "winterworks:item/lionfish"
   }
 }

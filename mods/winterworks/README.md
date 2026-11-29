@@ -266,14 +266,13 @@ harsher cold in four levels.
 The soul glint is pixel art (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32
 and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
 
-## Our icons are vanilla's
+## Our icons
 
-Every Winterworks 2D icon with a vanilla counterpart is that vanilla icon in our colours: the Amberwood boat, signs,
-door, trapdoor and bloom are vanilla's oak ones and the cherry sapling, the Icicle is pointed dripstone, the elixirs are
-honey bottles, the fur armour is leather armour, the anglerfish a cod with a lure, and so on. They are recoloured when
-the game loads its textures (vanilla's `paletted_permutations` atlas source), so no Mojang pixel ships in the jar; a
-few small marks of our own sit on top. No icon has a black outline. See docs/ROUND_2.md section 1.4 and
-`docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
+Where a Winterworks item is vanilla's item in another material, its icon is vanilla's, recoloured as the game loads
+its textures (vanilla's `paletted_permutations` atlas source, so no Mojang pixel ships): the Amberwood boat, chest boat,
+signs, door, trapdoor and bloom, the fur and turtle shell armour, the End's dry bush and grasses. Every other 2D icon is
+our own, drawn in vanilla's style; blocks show their 3D models in slots; no icon has a black outline. See
+docs/ROUND_2.md section 1.4 and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
 
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 

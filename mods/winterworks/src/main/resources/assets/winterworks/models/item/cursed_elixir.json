@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/honey_bottle_winterworks_cursed_elixir"
+    "layer0": "winterworks:item/cursed_elixir"
   }
 }
