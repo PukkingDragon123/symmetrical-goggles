@@ -28,9 +28,9 @@ import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client side of the Living End's gear (docs/END_UPDATE.md sections 9, 11-13): the 3D Obsidian Shield, Monolith Wand and
- * End Glider (GUI included), the Dragonling renderer, the petrification shell, the obsidian_crack particle, the wand
- * beam, the glider's jets, the cracked-egg item models and the dragon breath key.
+ * Client side of the Living End's gear (docs/END_UPDATE.md sections 9, 11-13): the 3D Obsidian Shield and Monolith Wand
+ * (with 16 x 16 icons in slots) and End Glider (3D in slots too), the Dragonling renderer, the petrification shell, the
+ * obsidian_crack particle, the wand beam, the glider's jets, the cracked-egg item models and the dragon breath key.
  */
 public final class EndGearClient {
     public static final KeyMapping DRAGON_BREATH = new KeyMapping("key.winterworks.dragon_breath", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R,

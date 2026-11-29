@@ -12,7 +12,6 @@ import dev.lowpix.winterworks.registry.WWItems;
 import dev.lowpix.winterworks.registry.WWSounds;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
-import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
@@ -72,7 +71,6 @@ public final class DaggerClient {
     public static void init() {
         layer(FANG_DAGGER, "fang_dagger");
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.FANG_DAGGER, new FangDaggerRenderer());
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(FangDaggerRenderer.ICON_MODEL));
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             if (isFur(stack)) {
                 lines.add(Math.min(1, lines.size()), Component.translatable("item.winterworks.fur.tip").withStyle(ChatFormatting.GRAY));

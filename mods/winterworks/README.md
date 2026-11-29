@@ -276,6 +276,14 @@ and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
 * **End Blooms** are now weird alien root blooms (a tangle of pale roots round a violet bulb that splits open on a
   glowing heart of pollen); shearing an open one also gives **End Pollen**, which makes the **Stew of Eclipse**: a
   boss-fight feast when eaten under an End Eclipse, a thin broth otherwise.
+* **Every weapon is a 3D model** in the hands, on the ground and in item frames, with a 16 x 16 pixel-art icon in
+  slots. New: the **Lionfish Dart** (a banded venomous spine with a barbed head, a glowing venom sac and striped fin
+  fletching; after a throw the next one twirls up into the hand, and it flies as the same model). Remade: the **Fang
+  Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
+  of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
+  **Obsidian Shield** (obsidian masonry with glowing seams, a riveted frame, a crown of shards; it slams forward with its
+  shockwave). The Netherite Spear trembles when charged and drives forward on the thrust. Screenshots:
+  `docs/screenshots/weapons_3d_*`.
 
 ## Building and testing
 
@@ -321,3 +329,5 @@ Screenshots taken by `runShowcase` (the real client, software-rendered):
 | ![The threat display](docs/screenshots/harvester_v3_threat.png) | ![A baby, its parent and the eggs](docs/screenshots/harvester_v3_baby.png) |
 | ![Glowing torchflowers and pitcher plants](docs/screenshots/amber_plants_glow_close.png) | ![A mosquito burnt by a torchflower](docs/screenshots/amber_mosquito_torchflower_burning.png) |
 | ![A mosquito sipping Amberwood resin](docs/screenshots/amber_mosquito_resin.png) | ![A sniffer sneezing over crops](docs/screenshots/amber_sniffer_sneeze.png) |
+| ![The 3D weapons and their icons: Fang Daggers](docs/screenshots/weapons_3d_fang_dagger_first_person.png) | ![The Monolith Wand fires](docs/screenshots/weapons_3d_monolith_wand_fire.png) |
+| ![The Obsidian Shield](docs/screenshots/weapons_3d_obsidian_shield_third_person.png) | ![A Lionfish Dart](docs/screenshots/weapons_3d_lionfish_dart_first_person.png) |
