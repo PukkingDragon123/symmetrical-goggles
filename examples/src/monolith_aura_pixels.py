@@ -4,7 +4,7 @@
 
 * `particle/monolith_mote_0..4`: a rising violet mote of crying-obsidian light, a white-violet core in a violet halo;
   the frames swell and shrink as it twinkles (MonolithAuraParticle.Mote plays them over its life).
-* `particle/monolith_haze_0..3`: a soft puff of dark violet haze, four shapes (each Haze particle keeps one): stepped
+* `particle/monolith_haze_0..3`: a soft puff of luminous violet haze, four shapes (each Haze particle keeps one): stepped
   alpha rings round a darker heart, wisps at the edge. The game tints and fades them (MonolithAuraParticle.Haze).
 
 Pixel art: hard texel edges, a few tones of the Monolith's ramps (monolith_kit.py), no blur.
@@ -51,7 +51,7 @@ def mote(k):
     return img
 
 
-HAZE = [hexc("#21123a"), hexc("#2e1950"), hexc("#3d2268"), hexc("#4f2c84"), hexc("#6a3fa6")]
+HAZE = [hexc("#3b2470"), hexc("#4d2f8e"), hexc("#6340ad"), hexc("#7b55c8"), hexc("#9a78de")]
 
 
 def haze(seed):

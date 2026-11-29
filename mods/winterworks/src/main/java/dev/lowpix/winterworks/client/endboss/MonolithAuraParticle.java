@@ -83,7 +83,7 @@ public final class MonolithAuraParticle {
             hasPhysics = false;
             friction = 0.975f;
             gravity = 0f;
-            maxAlpha = 0.5f + random.nextFloat() * 0.2f;
+            maxAlpha = 0.3f + random.nextFloat() * 0.15f;
             spin = (random.nextFloat() - 0.5f) * 0.02f;
             roll = random.nextFloat() * Mth.TWO_PI;
             oRoll = roll;

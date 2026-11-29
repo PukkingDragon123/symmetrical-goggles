@@ -2,13 +2,13 @@
 
 Glassy obsidian the way the first Monolith (git 7593339) painted it, richer: conchoidal facets bevelled by the light,
 fine dark fractures with lit lips, worn and chipped glassy edges, a few hair-thin crying-obsidian seams, and wet glints
-along the lit edges (the lowpix layer ops below). Over that go the hand-placed carvings, as stamps (one character per
-texel; the keys are below): engraved glowing runes, great glowing fissures with black lips, crying-obsidian veins and
-tear trails, the eye sockets, and the flat-painted eyes themselves (an almond of violet fire under a heavy lid, a
-glowing iris with a slit pupil).
+along the lit edges (the lowpix layer ops below); meteorite with magma seams; gold. Over that go the hand-placed
+carvings, as stamps (one character per texel; the keys are below): engraved glowing runes, smooth inlay bands of gold
+and crystal, great glowing fissures with black lips, crying-obsidian veins, the eye sockets, the gem eyes' irises, the
+End-crystal cages and the serpents' eyes.
 
-Every crying-obsidian and eye texel is in a glow ramp (`crying`, `eye`), so it also goes into the model's _glow
-texture: the game draws it at full brightness and pulses it.
+Every crying-obsidian, eye, magma and crystal texel is in a glow ramp (GLOW_RAMPS), so it also goes into the model's
+_glow texture: the game draws it at full brightness and pulses it.
 
 Units are Minecraft pixels; density 2 (two texels per pixel), so every stamp coordinate here is in texels.
 """
@@ -25,7 +25,15 @@ CRYING = RAMPS["crying"]            # runes, veins, cracks, seams (glow)
 EYE = RAMPS["eye"]                  # the eyes (glow)
 ENDSTONE = RAMPS["endstone"]
 PURPUR = RAMPS["purpur"]
-PALETTE = {"obsidian": OBSIDIAN, "crying": CRYING, "eye": EYE, "endstone": ENDSTONE, "purpur": PURPUR}
+# meteorite (as the End blocks, winterworks_end_art.py): a scorched crust and its molten glow, violet to gold
+METEOR = RAMPS["meteor"]
+MOLTEN = RAMPS["molten"]            # seams in the meteorite (glow)
+IRON = RAMPS["iron"]                # the End-crystal cages
+# the End crystals' glowing hearts: the vanilla crystal's magenta-violet (glow)
+CRYSTAL = ["#3e0c55", "#6c1a86", "#a12fb4", "#cf55d8", "#ee8ef0", "#ffc6fb", "#fff2fe"]
+PALETTE = {"obsidian": OBSIDIAN, "crying": CRYING, "eye": EYE, "endstone": ENDSTONE, "purpur": PURPUR,
+           "meteor": METEOR, "molten": MOLTEN, "iron": IRON, "crystal": CRYSTAL, "gold": RAMPS["gold"]}
+GLOW_RAMPS = ["crying", "eye", "molten", "crystal"]
 
 # ======================================================================= paint layers
 OBS_RIM = {"light": 1, "dark": 1, "light_shift": 2.4, "dark_shift": -1.0, "outline": "dark"}
@@ -145,29 +153,6 @@ def fissure(w, h, seed, x0=None, branches=2, width=2, hot=6, cool=2, rise=False)
     return rows[::-1] if rise else rows
 
 
-def tear(h, seed, width=2):
-    """Crying obsidian running down: a bright head, a trail that thins and breaks up, a drop at its end (w = width + 2
-    texels; a dark wet shadow on its right). Keys: CRACK_KEY."""
-    rng = random.Random(seed)
-    w = width + 3
-    g = [["."] * w for _ in range(h)]
-    x = 1
-    for y in range(h - 2):
-        t = y / max(1, h - 3)
-        if t > 0.25 and rng.random() < 0.12:
-            continue                                    # a break in the trail
-        v = 6 if y < 2 else 5 if t < 0.2 else 4 if t < 0.55 else 3 if t < 0.8 else 2
-        wd = width if t < 0.6 else 1
-        for dx in range(wd):
-            g[y][x + dx] = str(v - dx)
-        g[y][x + wd] = "k"
-        if y % 6 == 5 and rng.random() < 0.4:
-            x = max(1, min(w - wd - 2, x + rng.choice((-1, 1))))
-    g[h - 2][x] = "5"
-    g[h - 1][x] = "4"
-    return ["".join(r) for r in g]
-
-
 def veins(w, h, seed, n=3, hot=4):
     """A web of thin glowing veins over a w x h stamp (branching walks from the bottom up). Keys: CRACK_KEY."""
     rng = random.Random(seed)
@@ -194,88 +179,6 @@ def veins(w, h, seed, n=3, hot=4):
 
 
 # ======================================================================= the eyes
-def eye_art(W, H, dip=0.26):
-    """W x H texels: an almond of violet fire under a heavy lid. The upper edge dips in the middle (a glare), a dark
-    crease all round, the top darkened in the lid's shadow, hottest low in the middle, a lit lower rim, the corners
-    sunk. Keys: k crease, l m lid shadow, s S T body (T hottest), L lower rim; all but k in the `eye` ramp."""
-    rows = []
-    for y in range(H):
-        row = []
-        for x in range(W):
-            u = (x + 0.5 - W / 2) / (W / 2)
-            v = (y + 0.5 - H / 2) / (H / 2)
-            lim = (1.0 - min(1.0, abs(u)) ** 1.55) ** 0.85 if abs(u) < 1 else 0.0
-            top = -lim + dip * max(0.0, 1.0 - abs(u) * 1.25) * lim
-            bot = lim * 0.94
-            if v < top or v > bot:
-                row.append(".")
-                continue
-            span = max(bot - top, 1e-6)
-            f = (v - top) / span                                   # 0 at the lid, 1 at the lower edge
-            edge = min(v - top, bot - v) * H / 2                     # texels from the outline
-            if edge < 1.0 or abs(u) > 0.94:
-                row.append("k")
-            elif f < 0.2:
-                row.append("l")
-            elif f < 0.34 or abs(u) > 0.8:
-                row.append("m")
-            elif edge < 2.0 and f > 0.7:
-                row.append("L")
-            elif abs(u) > 0.55 or f < 0.48:
-                row.append("s")
-            elif abs(u) > 0.3:
-                row.append("S")
-            else:
-                row.append("T")
-        rows.append("".join(row))
-    return rows
-
-
-EYE_KEY = {"k": "obsidian:0", "l": "eye:1", "m": "eye:2", "s": "eye:3", "S": "eye:4", "T": "eye:5", "L": "eye:6"}
-
-
-def iris_art(D):
-    """D x D texels: a glowing iris disc: a dark limbal ring, fibred violet, a hot collarette, a black slit pupil with
-    a white-hot rim, a catch-light up and to the left. Keys: o i j J c h p W (eye ramp, pupil obsidian)."""
-    rows = []
-    c = D / 2.0
-    R = D / 2.0
-    for y in range(D):
-        row = []
-        for x in range(D):
-            dx, dy = x + 0.5 - c, y + 0.5 - c
-            d = math.hypot(dx, dy) / R
-            if d > 1.0:
-                row.append(".")
-                continue
-            ny = abs(dy) / (R * 0.86)
-            half = 0.0 if ny >= 1 else (D * 0.07) * (1.0 - ny ** 2) ** 0.6
-            if abs(dx) < half:
-                row.append("p")
-            elif abs(dx) < half + 1.4 and ny < 1.04:
-                row.append("h")
-            elif d > 0.88:
-                row.append("o")
-            elif d > 0.66:
-                sector = int((math.atan2(dy, dx) + math.pi) / (2 * math.pi) * D * 1.4)
-                row.append("j" if sector % 2 else "i")
-            elif d > 0.4 or dy < 0:
-                row.append("J")
-            else:
-                row.append("c")
-        rows.append(row)
-    # the catch-light: a 3 x 3 soft blob over the pupil's upper left
-    gx, gy = int(c - D * 0.2), int(c - D * 0.26)
-    for ox, oy, ch in ((0, 0, "W"), (1, 0, "W"), (0, 1, "W"), (1, 1, "w"), (2, 0, "w"), (0, 2, "w")):
-        if rows[gy + oy][gx + ox] not in ".p":
-            rows[gy + oy][gx + ox] = ch
-    return ["".join(r) for r in rows]
-
-
-IRIS_KEY = {"o": "eye:0", "i": "eye:2", "j": "eye:3", "J": "eye:4", "c": "eye:5", "h": "eye:6", "p": "obsidian:0",
-            "W": "eye:7", "w": "eye:6"}
-
-
 def socket_art(W, H):
     """The carved socket round an eye: a dark hollow stepping in, its lower rim bleeding violet light, a lit ridge
     over the top. W x H texels, transparent outside the oval. Keys: k K hollow, d dim rim, 1 2 glow rim, M lit ridge."""
@@ -326,3 +229,120 @@ def glyph_card(k, scale=3):
 
 
 GLYPH_KEY = {"R": "crying:6", "r": "crying:4", "h": "crying:1"}
+
+
+# ======================================================================= meteorite, the eyeballs, the End-crystal cages
+CRUST = {"id": "crust", "op": "patches", "scale": 4.0, "threshold": 0.55, "shift": 1.0,
+         "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.2, "highlight_shift": 1.6}}
+PITS = {"id": "pits", "op": "spots", "count": 7, "radius": [0.08, 0.2], "shift": -1.6,
+        "bevel": {"shadow": 0, "highlight": 1, "highlight_shift": 1.4}}
+MAGMA = {"id": "magma", "op": "cracks", "scale": 9.0, "width": 0.028, "threshold": 0.42, "ramp": "molten", "tone": 1.4,
+         "seed": 31, "bevel": {"shadow": 1, "highlight": 0, "shadow_shift": -1.6}}
+MAGMA_HOT = {"id": "magma_hot", "op": "cracks", "scale": 9.0, "width": 0.009, "threshold": 0.55, "ramp": "molten",
+             "tone": 5.6, "seed": 31}
+IRON_GLINT = {"id": "glint", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 0, "density": 0.4,
+              "shift": 2.0, "ramps": ["meteor"]}
+
+
+def meteorite(tone=3.6, extra=(), stamps=None, small=False, **kw):
+    """A paint style: meteorite fused into the obsidian: a scorched, pitted crust split by glowing magma seams
+    (violet and rose, white-hot where they are narrowest)."""
+    d = {"ramp": "meteor", "tone": tone, "rim": {"light": 1, "dark": 1, "light_shift": 1.8, "dark_shift": -1.0,
+                                                  "outline": "dark"},
+         "layers": [CRUST, PITS, FRACTURES] + ([dict(MAGMA, scale=3.5), dict(MAGMA_HOT, scale=3.5)] if small
+                                              else [MAGMA, MAGMA_HOT]) + list(extra) + [IRON_GLINT]}
+    if stamps:
+        d["stamps"] = stamps
+    d.update(kw)
+    return d
+
+
+def frame_art(n, bar=2):
+    """An n x n face of an End-crystal cage: an iron-dark frame `bar` texels wide (lit on its top and left edge, dark
+    on its inner lip), the middle punched out ('_')."""
+    rows = []
+    for y in range(n):
+        row = []
+        for x in range(n):
+            d = min(x, y, n - 1 - x, n - 1 - y)
+            if d >= bar:
+                row.append("_")
+            elif d == bar - 1:
+                row.append("i")                    # the inner lip
+            elif x == 0 or y == 0:
+                row.append("L")                    # the lit outer edge
+            elif d == 1:
+                row.append("m")
+            else:
+                row.append("F")
+        rows.append("".join(row))
+    return rows
+
+
+FRAME_KEY = {"F": "iron:2", "L": "iron:5", "i": "obsidian:1", "m": "iron:3"}
+
+
+def snake_eye(w, h, x0, y0):
+    """Stamp rows for a snake's eye on a head side face: a glowing slit (crying) under a dark brow ridge."""
+    rows = [["."] * w for _ in range(h)]
+    for dx in range(-1, 4):
+        if 0 <= x0 + dx < w and 0 <= y0 - 1 < h:
+            rows[y0 - 1][x0 + dx] = "k"
+    for dx, dy, ch in ((0, 0, "6"), (1, 0, "5"), (2, 0, "4"), (0, 1, "4"), (1, 1, "k"), (2, 1, "3")):
+        if 0 <= x0 + dx < w and 0 <= y0 + dy < h:
+            rows[y0 + dy][x0 + dx] = ch
+    return ["".join(r) for r in rows]
+
+
+def gem_iris(D):
+    """D x D texels: the iris of a gem eye: a clean glowing disc, lighter towards a soft ring round a simple dark slit,
+    a thin darker rim, a polished highlight up and to the left. Keys: o J c h p W w (eye ramp; the slit obsidian)."""
+    rows = []
+    c = D / 2.0
+    for y in range(D):
+        row = []
+        for x in range(D):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            d = math.hypot(dx, dy) / c
+            if d > 1.0:
+                row.append(".")
+                continue
+            ny = abs(dy) / (c * 0.8)
+            half = 0.0 if ny >= 1 else (D * 0.06) * (1.0 - ny ** 2) ** 0.5
+            if abs(dx) < half:
+                row.append("p")
+            elif d > 0.9:
+                row.append("o")
+            elif abs(dx) < half + 1.5 and ny < 1.05:
+                row.append("h")
+            elif d < 0.55:
+                row.append("c")
+            else:
+                row.append("J")
+        rows.append(row)
+    gx, gy = int(c - D * 0.32), int(c - D * 0.34)
+    for ox, oy, ch in ((0, 0, "W"), (1, 0, "W"), (2, 0, "w"), (0, 1, "W"), (1, 1, "w"), (0, 2, "w")):
+        if rows[gy + oy][gx + ox] not in ".p":
+            rows[gy + oy][gx + ox] = ch
+    return ["".join(r) for r in rows]
+
+
+GEM_IRIS_KEY = {"o": "eye:2", "J": "eye:4", "c": "eye:5", "h": "eye:6", "p": "obsidian:0", "W": "eye:7", "w": "eye:6"}
+
+
+def inlay_band(W, runes=0, seed=0):
+    """A smooth carved band W texels wide: gold trims either side of a glowing crystal line (with `runes` engraved
+    glyphs between two lines when asked), a lit lip under it. No teeth, no zigzags. Keys: k K G Y 5 6 L and the rune
+    keys (r R g w)."""
+    top = ["k" * W, "G" * W, "Y" * W, "6" * W, "k" * W]
+    mid = []
+    if runes:
+        r = rune_row(runes, seed=seed, scale=1, gap=4)
+        pad = (W - len(r[0])) // 2
+        mid = [("K" * pad + row.replace(".", "K") + "K" * W)[:W] for row in r]
+        mid += ["k" * W, "6" * W, "Y" * W, "G" * W]
+    return top + mid + ["k" * W, "L" * W]
+
+
+INLAY_KEY = {"k": "obsidian:0", "K": "obsidian:1", "G": "gold:5", "Y": "gold:3", "g": "obsidian:0", "5": "crying:5", "6": "crying:6",
+             "L": "obsidian:7", "r": "crying:4", "R": "crying:6", "w": "obsidian:1"}

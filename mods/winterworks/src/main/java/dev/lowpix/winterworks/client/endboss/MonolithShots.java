@@ -41,8 +41,10 @@ import org.jetbrains.annotations.Nullable;
  * Dev-only screenshots of the Monolith (docs/END_UPDATE.md section 11): with -Dwinterworks.monolithshots=true (in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a fresh world, goes to the End, raises a
  * Monolith Tower on the main island (/place structure) and saves screenshots/winterworks_monolith_*.png, first in the
- * End's normal light (no night vision) and then during an eclipse: the whole boss on its tower, a close-up of an eye,
- * a hand erupting, an eye locking on, its aura in phase 3 and the quake's four hands erupting. Then it quits.
+ * End's normal light (no night vision) and then during an eclipse: the whole boss on its tower, its face, an eye turning
+ * in its socket to follow the camera (square on, left, right, from below), the crown of cobras, Medusa's face, the
+ * crown-bearers, a hand
+ * erupting, an eye locking on, its aura in phase 3 and the quake's four hands erupting. Then it quits.
  */
 final class MonolithShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.monolithshots");
@@ -106,7 +108,7 @@ final class MonolithShots {
                 }
             }
         }));
-        t = round(t, "normal");
+        t = round(t, "normal", true);
         at(t += 20, () -> server(srv -> {   // the eclipse, and a fresh Monolith (it is back in phase 1)
             ServerLevel end = end(srv);
             EclipseState.get(end).forceFull(end, 30000);
@@ -120,12 +122,12 @@ final class MonolithShots {
             end.addFreshEntity(m);
             look(srv, mono.add(12.5, 6.5, 11), mono.add(0, 9, 0));
         }));
-        t = round(t + 100, "eclipse");
+        t = round(t + 100, "eclipse", false);
         at(t += 5, () -> stopWhenDone = true);
     }
 
     /** One round of shots (`p`: the file prefix): the whole boss, an eye, a hand erupting, a stare, phase 3, the quake. */
-    private static int round(int t, String p) {
+    private static int round(int t, String p, boolean full) {
         at(t += 2, () -> server(srv -> {
             ServerLevel end = end(srv);
             clear(end);
@@ -138,8 +140,27 @@ final class MonolithShots {
             look(srv, mono.add(12.5, 6.5, 11), mono.add(0, 9, 0));
         }));
         at(t += 70, () -> shot(p + "_whole"));
-        at(t += 2, () -> server(srv -> look(srv, mono.add(7.0, 12.4, 2.2), mono.add(2.6, 11.5, 0))));
-        at(t += 30, () -> shot(p + "_eye"));
+        if (full) {   // the close-ups only in the first round (a short session)
+            // its east eye, close: the face square on, then the eye turning in its socket to follow the camera
+            at(t += 2, () -> server(srv -> look(srv, mono.add(10.5, 12.6, 0.0), mono.add(3.0, 12.2, 0))));
+            at(t += 30, () -> shot(p + "_face"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.6, 11.6, 0.6), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.0, 11.6, 4.6), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye_left"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.0, 11.6, -4.6), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye_right"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.2, 7.6, 1.0), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye_down"));
+            // the crown of cobras round the great End crystal, and a coiled serpent rearing under the eye stone
+            at(t += 2, () -> server(srv -> look(srv, mono.add(9.5, 20.5, 6.5), mono.add(0, 17.0, 0))));
+            at(t += 40, () -> shot(p + "_snakes"));
+            // Medusa's face between the crown-bearers, and the bearers holding up the crown
+            at(t += 2, () -> server(srv -> look(srv, mono.add(0.4, 8.6, 9.0), mono.add(0, 8.0, 2.0))));
+            at(t += 30, () -> shot(p + "_medusa"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.5, 9.0, 6.0), mono.add(2.4, 8.2, 1.6))));
+            at(t += 30, () -> shot(p + "_bearers"));
+        }
         // (the camera moves first and settles; the move starts after, so the shot lands on the moment)
         at(t += 2, () -> server(srv -> look(srv, mono.add(12, 6.5, -13.5), mono.add(5, 3.5, -2))));
         at(t += 5, () -> server(srv -> {   // a slam bursting up between a villager and the pole
