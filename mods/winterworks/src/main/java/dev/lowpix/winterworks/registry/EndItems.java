@@ -59,15 +59,15 @@ public final class EndItems {
     public static final Item MONOLITH_WAND = reg("monolith_wand", new dev.lowpix.winterworks.endgear.MonolithWandItem(
             new Item.Properties().durability(128).rarity(Rarity.EPIC).fireResistant()));
     public static final Item ENDERFLY_SPAWN_EGG = reg("enderfly_spawn_egg",
-            new SpawnEggItem(EndEntities.ENDERFLY, 0x2A1838, 0xC86BF0, new Item.Properties()));
+            new SpawnEggItem(EndEntities.ENDERFLY, 0x563272, 0xC86BF0, new Item.Properties()));
     public static final Item GUCKER_SPAWN_EGG = reg("gucker_spawn_egg",
             new SpawnEggItem(EndEntities.GUCKER, 0x8C8A6E, 0x5B3E6E, new Item.Properties()));
     public static final Item OBOLISK_SPAWN_EGG = reg("obolisk_spawn_egg",
-            new SpawnEggItem(EndEntities.OBOLISK, 0x140C22, 0x9B4DFF, new Item.Properties()));
+            new SpawnEggItem(EndEntities.OBOLISK, 0x40286E, 0x9B4DFF, new Item.Properties()));
     public static final Item DRAGONLING_SPAWN_EGG = reg("dragonling_spawn_egg",
-            new SpawnEggItem(EndEntities.DRAGONLING, 0x1C1424, 0xB070D8, new Item.Properties()));
+            new SpawnEggItem(EndEntities.DRAGONLING, 0x4A3870, 0xB070D8, new Item.Properties()));
     public static final Item MONOLITH_SPAWN_EGG = reg("monolith_spawn_egg",
-            new SpawnEggItem(EndEntities.MONOLITH, 0x0E0A16, 0x7B3BFF, new Item.Properties()));
+            new SpawnEggItem(EndEntities.MONOLITH, 0x3C2E70, 0x7B3BFF, new Item.Properties()));
 
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Winterworks.id("end"),
             FabricItemGroup.builder().title(Component.translatable("itemGroup.winterworks.end"))

@@ -1111,6 +1111,188 @@
     ],
     "subtitle": "subtitles.winterworks.block.frost_mauler_skull.revive"
   },
+  "entity.elder_guardian.windup": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/guardian/elder_idle1",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/guardian/elder_idle3",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.windup"
+  },
+  "entity.elder_guardian.charge": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.charge"
+  },
+  "entity.elder_guardian.ram": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/ground_impact1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact3",
+        "pitch": 0.55
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.ram"
+  },
+  "entity.elder_guardian.volley_charge": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.volley_charge"
+  },
+  "entity.elder_guardian.volley": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.volley"
+  },
+  "entity.elder_shard.stick": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/pierce1",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:item/trident/pierce2",
+        "pitch": 1.35
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_shard.stick"
+  },
+  "entity.elder_shard.fuse": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/shimmer",
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_shard.fuse"
+  },
+  "entity.elder_shard.burst": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst_cluster/break1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break3",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_shard.burst"
+  },
+  "entity.elder_guardian.pulse_charge": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.pulse_charge"
+  },
+  "entity.elder_guardian.pulse": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_boom1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom2",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.pulse"
+  },
+  "entity.elder_guardian.mark": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/guardian/curse",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.mark"
+  },
+  "entity.elder_guardian.column": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient1",
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient2",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.column"
+  },
+  "entity.elder_guardian.link": {
+    "sounds": [
+      {
+        "name": "minecraft:block/conduit/activate",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/beacon/power1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.link"
+  },
+  "entity.elder_guardian.vortex": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bubble_column/whirlpool_inside",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/bubble_column/whirlpool_ambient1",
+        "pitch": 0.55
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.vortex"
+  },
   "entity.mosquito.buzz": {
     "sounds": [
       {

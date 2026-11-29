@@ -1,7 +1,7 @@
 """Shared palettes, card-art generators and pattern stamps for the detailed Winterworks "Tides & Treasures" creatures
 (round 3: the detailed density-2 designs, restored from the first Tides & Treasures models and extended).
 
-Used by anglerfish.py, anglerfish_male.py, lionfish.py, sea_turtle.py, elder_guardian.py and whale.py (all in this
+Used by anglerfish.py, anglerfish_male.py, lionfish.py, sea_turtle.py and whale.py (all in this
 folder). Builds on end_kit.py (the Rig, pose timelines, curve canvas, round-eye generators) and sea_life_kit.py
 (markings in world space: `marks`, `keep_names`).
 

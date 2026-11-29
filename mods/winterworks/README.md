@@ -266,6 +266,13 @@ harsher cold in four levels.
 The soul glint is pixel art (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32
 and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
 
+## Our icons
+
+Every Winterworks item icon is an original 32 x 32 design, detailed in a Minecraft pixel-art spirit (creature drops
+drawn from our own mobs); only the Amberwood wood set keeps vanilla's oak icons, recoloured as the game loads its
+textures; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md section 1.4,
+`docs/screenshots/icons32_sample.png` and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
+
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 
 * **The End Glider is an asteroid glider**: wings of floating meteorite fragments held together by glowing violet

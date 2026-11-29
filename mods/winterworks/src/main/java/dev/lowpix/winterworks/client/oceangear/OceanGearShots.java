@@ -52,13 +52,13 @@ import dev.lowpix.winterworks.registry.OceanEffects;
 /**
  * Dev-only screenshots of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): with
  * -Dwinterworks.oceangearshots=all (with -Dwinterworks.ocean=true, in JAVA_TOOL_OPTIONS for ./gradlew runClient under
- * xvfb-run) the client makes a flat world and saves screenshots/winterworks_oceangear_*.png: the Elder Guardian boss in
- * a flooded prismarine arena (idle, the stare's lock-on and beam, the beam stopped by a pillar, the bubble barrage and a
- * drowned caught in a bubble, the tail whip, the roar and summons with the boss bar, its death), Turtle Shell armour worn (front, side and
- * back), lionfish darts fired underwater beside an arrow, and the Eye of the Ocean underwater
- * and on land. Then it quits. Fixed views come from a client-side armour stand set as the camera; people in the armour
+ * xvfb-run) the client makes a flat world and saves screenshots/winterworks_oceangear_*.png: the Elder Guardian boss
+ * (vanilla's look) in a flooded prismarine arena through its three phases and every attack (the elder_v3_* shots, see
+ * {@link #boss}), the Turtle Shell diving set worn (front, back, side, the set, underwater) and its icons in the
+ * hotbar, lionfish darts fired underwater beside an arrow, and the Eye of the Ocean underwater and on land. Then it
+ * quits. Fixed views come from a client-side armour stand set as the camera; people in the armour
  * shots are client-side players. Round 2 adds the Potion of Calm Seas brewing from ambergris in a brewing stand (its
- * screen, mid-brew and brewed). A comma list instead of all (boss,armor,darts,eye,calm) runs only those scenes.
+ * screen, mid-brew and brewed). A comma list instead of all (boss,turtle,darts,eye,calm) runs only those scenes.
  */
 final class OceanGearShots {
     private static final String MODE = System.getProperty("winterworks.oceangearshots", "");
@@ -99,8 +99,8 @@ final class OceanGearShots {
         if (on("boss")) {
             t = boss(t);
         }
-        if (on("armor")) {
-            t = armor(t);
+        if (on("turtle")) {
+            t = turtle(t);
         }
         if (on("darts")) {
             t = darts(t);
@@ -116,7 +116,13 @@ final class OceanGearShots {
 
     // --------------------------------------------------------------------------------------- the boss
 
-    /** A flooded prismarine arena with pillars and sea lanterns, the boss in the middle and a drowned to aim at. */
+    /**
+     * A flooded prismarine arena with pillars and sea lanterns, the boss (vanilla's look) in the middle and a drowned to
+     * aim at. Phase 1 (the stare's telegraph is vanilla's own laser, with the boss bar), the burning beam, the bubbles,
+     * the Riptide Charge (lane and rush), the Prismarine Volley (flying, then stuck), the tail whip; phase 2 (the roar's
+     * guardians linked, firing at the drowned), the Abyssal Pulse, the Drowning Mark; phase 3 (the frenzy: the vortex,
+     * chained attacks). Shots are saved as winterworks_oceangear_elder_v3_*.png.
+     */
     private static int boss(int t) {
         int x0 = 0, z0 = 40;
         at(t, () -> server(level -> {
@@ -137,90 +143,126 @@ final class OceanGearShots {
             targetId = d.getId();
         }));
         at(t += 3, () -> tp(x0 - 9.5, Y + 4, z0 + 2.5));
-        at(t += 2, () -> cam(x0 - 3.5, Y + 5.6, z0 - 10.0, x0 + 0.5, Y + 3.4, z0 - 3.5));
-        at(t += 50, () -> shot("boss"));
-        at(t += 2, () -> cam(x0 + 2.5, Y + 4.4, z0 + 2.5, x0 + 0.5, Y + 3.9, z0 - 3.5));
-        at(t += 6, () -> shot("boss_face"));
-        // the stare: side on
+        at(t += 2, () -> cam(x0 + 3.0, Y + 4.6, z0 + 3.0, x0 + 0.5, Y + 4.0, z0 - 3.5));
+        at(t += 50, () -> shot("elder_v3_vanilla_look"));
+        // phase 1, with the boss bar: the stare's telegraph is vanilla's own charging laser, then the burning beam
         at(t += 2, () -> {
-            cam(x0 - 9.5, Y + 4.5, z0 + 2.5, x0 + 0.5, Y + 3.0, z0 + 2.0);
+            hud(true);
+            cam(x0 - 9.0, Y + 5.2, z0 + 6.0, x0 + 0.5, Y + 3.0, z0 + 1.0);
             attack(ElderBoss.STARE);
         });
-        at(t += 26, () -> shot("boss_stare_telegraph"));
-        at(t += 28, () -> shot("boss_stare_beam"));
-        at(t += 40, () -> {});
-        // the beam stopped by a pillar between it and its target
-        at(t += 2, () -> server(level -> {
-            for (int y = Y; y <= Y + 9; y++) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    level.setBlockAndUpdate(new BlockPos(x0 + dx, y, z0 + 3), Blocks.PRISMARINE_BRICKS.defaultBlockState());
-                }
-            }
-        }));
-        at(t += 4, () -> attack(ElderBoss.STARE));
-        at(t += 55, () -> shot("boss_stare_blocked"));
-        at(t += 40, () -> server(level -> {
-            for (int y = Y; y <= Y + 9; y++) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    level.setBlockAndUpdate(new BlockPos(x0 + dx, y, z0 + 3), Blocks.WATER.defaultBlockState());
-                }
-            }
-        }));
-        // the bubble barrage, and a drowned caught in one
-        at(t += 4, () -> {
+        at(t += 32, () -> shot("elder_v3_phase1"));
+        at(t += 2, () -> hud(false));
+        at(t += 14, () -> shot("elder_v3_stare_beam"));
+        at(t += 46, () -> {});
+        // the bubble barrage: fans of bubbles from its lower face
+        at(t += 2, () -> {
             cam(x0 - 8.5, Y + 4.5, z0 + 1.5, x0 + 0.5, Y + 2.8, z0 + 2.0);
             attack(ElderBoss.BUBBLE);
         });
-        at(t += 17, () -> shot("boss_bubbles"));
-        at(t += 24, () -> shot("boss_bubble_trap"));
+        at(t += 17, () -> shot("elder_v3_bubbles"));
         at(t += 50, () -> {});
-        // the tail whip: the drowned brought close
+        // the Riptide Charge: the lane it will rush along, then the rush and its wake
+        at(t += 2, () -> {
+            cam(x0 + 7.5, Y + 5.5, z0 - 7.5, x0 + 0.5, Y + 2.5, z0 + 3.0);
+            attack(ElderBoss.CHARGE);
+        });
+        at(t += 15, () -> shot("elder_v3_riptide_lane"));
+        at(t += 1, () -> cam(x0 - 9.5, Y + 4.8, z0 + 2.5, x0 + 0.5, Y + 2.8, z0 + 3.0));
+        at(t += 12, () -> shot("elder_v3_riptide_charge"));
+        at(t += 40, () -> home(x0, z0));
+        // the Prismarine Volley: shards in flight, then stuck in the pillars and walls, glinting
+        at(t += 4, () -> {
+            cam(x0 - 8.5, Y + 4.8, z0 - 1.0, x0 + 0.5, Y + 3.0, z0 + 3.5);
+            attack(ElderBoss.VOLLEY);
+        });
+        at(t += 22, () -> shot("elder_v3_prismarine_volley"));
+        at(t += 2, () -> cam(x0 - 5.5, Y + 4.5, z0 + 2.5, x0 + 2.0, Y + 3.2, z0 + 11.0));
+        at(t += 16, () -> shot("elder_v3_volley_stuck"));
+        at(t += 40, () -> {});
+        // the tail whip: the drowned brought close; its reach while it winds up, then the spin
         at(t += 2, () -> server(level -> {
             if (level.getEntity(targetId) instanceof LivingEntity d) {
                 d.teleportTo(x0 + 0.5, Y + 2, z0 + 0.5);
             }
         }));
         at(t += 4, () -> {
-            cam(x0 + 6.0, Y + 5.0, z0 - 1.0, x0 + 0.2, Y + 3.0, z0 - 2.0);
+            cam(x0 + 7.5, Y + 6.0, z0 - 1.0, x0 + 0.2, Y + 2.8, z0 - 2.0);
             attack(ElderBoss.TAIL_WHIP);
         });
-        at(t += 13, () -> shot("boss_tail_whip"));
+        at(t += 5, () -> shot("elder_v3_tail_whip_windup"));
+        at(t += 6, () -> shot("elder_v3_tail_whip"));
         at(t += 30, () -> server(level -> {
             if (level.getEntity(targetId) instanceof LivingEntity d) {
                 d.teleportTo(x0 + 0.5, Y + 1, z0 + 7.5);
             }
         }));
-        // the roar and the summons, with the boss bar
+        // phase 2: the roar, four guardians, linked (they glow, tethered to it) and firing their beams at its target
         at(t += 4, () -> {
-            cmd("gamemode spectator");   // the boss bar, without a hand in view
-            Minecraft.getInstance().options.hideGui = false;
-            cam(x0 - 6.5, Y + 6.5, z0 + 6.5, x0 + 0.5, Y + 3.0, z0 - 3.0);
-            server(level -> {
-                if (level.getEntity(bossId) instanceof ElderGuardian eg) {
-                    eg.setHealth(ElderBoss.MAX_HEALTH * 0.48f);
-                }
-            });
+            hud(true);
+            cam(x0 - 7.5, Y + 6.5, z0 + 7.5, x0 + 0.5, Y + 3.0, z0 - 2.0);
+            health(0.55f);
         });
-        at(t += 20, () -> shot("boss_roar"));
+        at(t += 90, () -> shot("elder_v3_phase2"));
+        at(t += 2, () -> hud(false));
+        at(t += 20, () -> shot("elder_v3_guardian_link"));
+        // the Abyssal Pulse: a pressure ring at its target's height, from above
         at(t += 2, () -> {
-            Minecraft.getInstance().options.hideGui = true;
-            cmd("gamemode creative");
+            cam(x0 - 6.5, Y + 9.5, z0 - 9.5, x0 + 0.5, Y + 1.5, z0 + 1.0);
+            attack(ElderBoss.PULSE);
         });
-        // its death: the death clip, the eye dropped
-        at(t += 30, () -> {
-            cam(x0 + 3.5, Y + 4.5, z0 + 1.5, x0 + 0.5, Y + 2.5, z0 - 3.5);
-            server(level -> {
-                for (var g : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Guardian.class,
-                        new net.minecraft.world.phys.AABB(x0 - 12, Y - 2, z0 - 12, x0 + 12, Y + 12, z0 + 12), g -> !(g instanceof ElderGuardian))) {
-                    g.discard();
-                }
-                if (level.getEntity(bossId) instanceof ElderGuardian eg) {
-                    eg.hurt(level.damageSources().genericKill(), 1000f);
-                }
-            });
+        at(t += 31, () -> shot("elder_v3_abyssal_pulse"));
+        at(t += 36, () -> {});
+        // the Drowning Mark: the drowned's air streams out; the air column stands elsewhere in the arena
+        at(t += 2, () -> {
+            cam(x0 - 10.0, Y + 6.5, z0 - 9.5, x0 + 0.5, Y + 2.5, z0 + 2.0);
+            attack(ElderBoss.MARK);
         });
-        at(t += 24, () -> shot("boss_death"));
+        at(t += 34, () -> shot("elder_v3_drowning_mark"));
+        // phase 3: the frenzy: another roar and more guardians, the Abyss Vortex, attacks chained while it turns
+        at(t += 2, () -> {
+            hud(true);
+            cam(x0 - 8.0, Y + 7.5, z0 + 8.0, x0 + 0.5, Y + 2.5, z0 - 2.0);
+            health(0.2f);
+        });
+        at(t += 64, () -> attack(ElderBoss.BUBBLE));
+        at(t += 14, () -> shot("elder_v3_phase3"));
+        at(t += 2, () -> {
+            hud(false);
+            attack(ElderBoss.VOLLEY);
+        });
+        at(t += 20, () -> shot("elder_v3_abyss_vortex"));
+        at(t += 2, () -> server(level -> {   // tidy up: the boss and its guardians
+            for (var g : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Guardian.class,
+                    new net.minecraft.world.phys.AABB(x0 - 14, Y - 2, z0 - 14, x0 + 14, Y + 14, z0 + 14))) {
+                g.discard();
+            }
+        }));
         return t + 5;
+    }
+
+    private static void hud(boolean on) {
+        cmd(on ? "gamemode spectator" : "gamemode creative");   // spectator: the boss bar without a hand in view
+        Minecraft.getInstance().options.hideGui = !on;
+    }
+
+    private static void health(float frac) {
+        server(level -> {
+            if (level.getEntity(bossId) instanceof ElderGuardian eg) {
+                eg.setHealth(ElderBoss.MAX_HEALTH * frac);
+            }
+        });
+    }
+
+    /** Puts the boss back on its spot, facing the drowned (after the charge). */
+    private static void home(int x0, int z0) {
+        server(level -> {
+            if (level.getEntity(bossId) instanceof ElderGuardian eg) {
+                eg.moveTo(x0 + 0.5, Y + 3, z0 - 3.5, 0f, 0f);
+                eg.yBodyRot = 0f;
+                eg.yHeadRot = 0f;
+            }
+        });
     }
 
     private static void attack(byte attack) {
@@ -258,33 +300,82 @@ final class OceanGearShots {
         }
     }
 
-    // --------------------------------------------------------------------------------------- Turtle Shell armour
+    // --------------------------------------------------------------------------------------- the Turtle Shell diving set
 
-    private static int armor(int t) {
+    /**
+     * Round 3: the diving set worn on a beach (front, back and side close-ups), in a prismarine pool underwater, and its
+     * four icons in the hotbar (GUI scale 2, so the 32 x 32 icons draw one texel to a pixel). Saved as
+     * winterworks_oceangear_turtle_gear_*.png.
+     */
+    private static int turtle(int t) {
         int x0 = 60, z0 = 0;
-        at(t, () -> {
-            server(level -> {
-                clear(level, x0 - 10, z0 - 10, x0 + 10, z0 + 10);
-                for (int x = x0 - 6; x <= x0 + 6; x++) {   // a sandy beach with a pool behind
-                    for (int z = z0 - 3; z <= z0 + 6; z++) {
-                        set(level, x, Y - 1, z, z > z0 + 3 ? Blocks.WATER.defaultBlockState() : Blocks.SAND.defaultBlockState());
+        at(t, () -> server(level -> {
+            clear(level, x0 - 12, z0 - 12, x0 + 12, z0 + 20);
+            for (int x = x0 - 8; x <= x0 + 8; x++) {   // a sandy beach
+                for (int z = z0 - 6; z <= z0 + 4; z++) {
+                    set(level, x, Y - 1, z, Blocks.SAND.defaultBlockState());
+                }
+            }
+            // a prismarine pool behind it, seagrass, coral and lanterns, water up to the brim
+            for (int x = x0 - 6; x <= x0 + 6; x++) {
+                for (int z = z0 + 6; z <= z0 + 18; z++) {
+                    boolean wall = Math.abs(x - x0) == 6 || z == z0 + 6 || z == z0 + 18;
+                    set(level, x, Y - 4, z, (x + z) % 5 == 0 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.DARK_PRISMARINE.defaultBlockState());
+                    for (int y = Y - 3; y <= Y + 4; y++) {
+                        BlockState s = wall ? (y == Y + 4 ? Blocks.PRISMARINE_BRICKS.defaultBlockState()
+                                : y % 3 == 0 ? Blocks.SEA_LANTERN.defaultBlockState() : Blocks.PRISMARINE.defaultBlockState())
+                                : Blocks.WATER.defaultBlockState();
+                        set(level, x, y, z, s);
+                    }
+                    int h = Math.floorMod(x * 31 + z * 17, 13);
+                    if (!wall && Math.abs(x - x0) > 1 && (h < 2 || h == 7)) {
+                        set(level, x, Y - 3, z, h == 0 ? Blocks.TUBE_CORAL.defaultBlockState()
+                                : h == 1 ? Blocks.SEAGRASS.defaultBlockState() : Blocks.BRAIN_CORAL.defaultBlockState());
                     }
                 }
-            });
-        });
+            }
+        }));
         at(t += 5, () -> {
-            tp(x0, Y, z0 - 9);
-            mannequin(x0 - 1.3, Y, z0 + 0.6, 200f);   // wearing it, facing the camera
-            mannequin(x0 + 0.3, Y, z0 + 1.3, 35f);   // its back: the carapace
-            mannequin(x0 + 1.8, Y, z0 + 0.2, 105f);   // side on: the dome over the back
+            tp(x0 - 5, Y, z0 - 9);
+            mannequin(x0 - 2.0, Y, z0 - 1.0, 200f);   // facing the camera: the porthole and the plastron
+            mannequin(x0 + 0.2, Y, z0 - 1.0, 165f);   // its back to the next camera: the carapace dive tank
+            mannequin(x0 + 2.4, Y, z0 - 1.0, 90f);    // side on
+            mannequin(x0 + 0.5, Y - 3, z0 + 12.5, 150f);   // underwater, in the pool
         });
-        at(t += 4, () -> cam(x0 + 0.3, Y + 1.7, z0 - 3.3, x0 + 0.2, Y + 0.85, z0 + 0.8));
-        at(t += 20, () -> shot("armor_worn"));
-        at(t += 2, () -> cam(x0 + 1.5, Y + 1.5, z0 - 1.6, x0 + 1.8, Y + 1.0, z0 + 0.2));
-        at(t += 6, () -> shot("armor_side"));
-        at(t += 2, () -> cam(x0 + 2.6, Y + 1.6, z0 + 4.4, x0 + 0.2, Y + 1.0, z0 + 1.0));
-        at(t += 6, () -> shot("armor_back"));
+        at(t += 4, () -> cam(x0 - 2.3, Y + 1.75, z0 - 3.6, x0 - 2.0, Y + 1.05, z0 - 1.0));
+        at(t += 25, () -> shot("turtle_gear_front"));
+        at(t += 2, () -> cam(x0 + 0.2, Y + 1.8, z0 + 1.7, x0 + 0.2, Y + 1.0, z0 - 1.0));
+        at(t += 6, () -> shot("turtle_gear_back"));
+        at(t += 2, () -> cam(x0 + 2.6, Y + 1.7, z0 - 3.8, x0 + 2.4, Y + 1.0, z0 - 1.0));
+        at(t += 6, () -> shot("turtle_gear_side"));
+        at(t += 2, () -> cam(x0 + 1.6, Y + 2.0, z0 - 4.6, x0 + 0.2, Y + 0.9, z0 - 1.0));
+        at(t += 6, () -> shot("turtle_gear_set"));
+        at(t += 2, () -> cam(x0 - 1.4, Y - 0.6, z0 + 9.2, x0 + 0.5, Y - 2.0, z0 + 12.5));
+        at(t += 10, () -> shot("turtle_gear_underwater"));
+        // the hotbar: the four icons, the helmet in hand
         at(t += 2, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            cmd("gamemode survival");
+            String[] items = {"turtle_shell_helmet", "turtle_shell_chestplate", "turtle_shell_leggings", "turtle_shell_boots"};
+            for (int i = 0; i < 9; i++) {
+                cmd("item replace entity @s hotbar." + i + " with " + (i < 4 ? "winterworks:" + items[i] : "air"));
+            }
+            mc.player.getInventory().selected = 0;
+            tp(x0 + 0.3, Y, z0 - 5.0);
+            mc.setCameraEntity(mc.player);
+            mc.options.hideGui = false;
+            mc.options.guiScale().set(2);
+            mc.resizeDisplay();
+        });
+        at(t += 4, () -> cmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", x0 + 0.3, (double) Y, z0 - 5.0,
+                x0 + 0.2, Y + 0.9, z0 - 1.0)));
+        at(t += 20, () -> shot("turtle_gear_hotbar"));
+        at(t += 2, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.hideGui = true;
+            mc.options.guiScale().set(0);
+            mc.resizeDisplay();
+            cmd("gamemode creative");
             for (Entity e : mannequins) {
                 e.discard();
             }
@@ -293,16 +384,16 @@ final class OceanGearShots {
         return t + 5;
     }
 
-    /** A client-side player wearing the full set. */
+    /** A client-side player wearing the full diving set. */
     private static void mannequin(double x, double y, double z, float yaw) {
         Minecraft mc = Minecraft.getInstance();
-        RemotePlayer p = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), "Shell" + mannequins.size()));
+        RemotePlayer p = new RemotePlayer(mc.level, new GameProfile(UUID.randomUUID(), "Diver" + mannequins.size()));
         p.moveTo(x, y, z, yaw, 0f);
         p.setYHeadRot(yaw);
         p.yBodyRot = yaw;
         p.yBodyRotO = yaw;
         p.yHeadRotO = yaw;
-        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.TURTLE_HELMET));
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(OceanItems.TURTLE_SHELL_CHESTPLATE));
         p.setItemSlot(EquipmentSlot.LEGS, new ItemStack(OceanItems.TURTLE_SHELL_LEGGINGS));
         p.setItemSlot(EquipmentSlot.FEET, new ItemStack(OceanItems.TURTLE_SHELL_BOOTS));

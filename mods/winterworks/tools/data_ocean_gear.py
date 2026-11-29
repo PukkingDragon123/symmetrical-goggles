@@ -1,9 +1,10 @@
 """Data for the gear and the Elder Guardian boss (docs/OCEAN_UPDATE.md sections 4-6). Called by gen_data.py with
 ctx = gen_data.Ctx.
 
-Recipes (Turtle Shell armour, the Eye of the Ocean), the Eye's block loot and tool tag, lionfish darts in
+Recipes (the Turtle Shell diving set, the Eye of the Ocean), the Eye's block loot and tool tag, lionfish darts in
 #minecraft:arrows (bows and crossbows pick them as ammunition), the armour in the vanilla armour tags (enchanting,
-Unbreaking, Mending), the Elder Guardian's stare damage type, and lang/ocean_gear.json. Guardian scales and the Elder
+Unbreaking, Mending), the Elder Guardian's stare and pressure damage types (both through armour), and
+lang/ocean_gear.json. Guardian scales and the Elder
 Guardian Eye are added to the vanilla loot tables in Java (oceangear.OceanGearFeature).
 """
 import os
@@ -19,6 +20,8 @@ def recipe(ctx, name, pattern, key, count=1, category="equipment"):
 def recipes(ctx):
     M = ctx.M
     shard, prism, shell = f"{M}:turtle_shell_shard", "minecraft:prismarine_shard", "minecraft:turtle_helmet"
+    # the diving helmet: a shell cap of shards over a glass porthole set in prismarine
+    recipe(ctx, "turtle_shell_helmet", ["SSS", "PGP"], {"S": shard, "P": prism, "G": "minecraft:glass_pane"})
     # the carapace is a whole Turtle Shell, bound with shards and prismarine
     recipe(ctx, "turtle_shell_chestplate", ["S S", "PTP", "SSS"], {"S": shard, "P": prism, "T": shell})
     recipe(ctx, "turtle_shell_leggings", ["SPS", "S S", "P P"], {"S": shard, "P": prism})
@@ -40,6 +43,7 @@ def tags(ctx):
     M = ctx.M
     t = os.path.join(ctx.D, "minecraft", "tags", "item")
     ctx.write(os.path.join(t, "arrows.json"), {"replace": False, "values": [f"{M}:lionfish_dart"]})
+    ctx.write(os.path.join(t, "head_armor.json"), {"replace": False, "values": [f"{M}:turtle_shell_helmet"]})
     ctx.write(os.path.join(t, "chest_armor.json"), {"replace": False, "values": [f"{M}:turtle_shell_chestplate"]})
     ctx.write(os.path.join(t, "leg_armor.json"), {"replace": False, "values": [f"{M}:turtle_shell_leggings"]})
     ctx.write(os.path.join(t, "foot_armor.json"), {"replace": False, "values": [f"{M}:turtle_shell_boots"]})
@@ -49,9 +53,15 @@ def damage(ctx):
     M = ctx.M
     ctx.write(os.path.join(ctx.D, M, "damage_type", "elder_stare.json"),
               {"message_id": f"{M}.elder_stare", "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1})
+    # the Abyssal Pulse's pressure ring (it shoves in code)
+    ctx.write(os.path.join(ctx.D, M, "damage_type", "elder_pressure.json"),
+              {"message_id": f"{M}.elder_pressure", "scaling": "when_caused_by_living_non_player", "exhaustion": 0.1})
     # a held beam: it burns, it doesn't shove
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "damage_type", "no_knockback.json"),
-              {"replace": False, "values": [f"{M}:elder_stare"]})
+              {"replace": False, "values": [f"{M}:elder_stare", f"{M}:elder_pressure"]})
+    # the boss is tough on full diamond: its stare and its pressure ring go through armour (enchantments still help)
+    ctx.write(os.path.join(ctx.D, "minecraft", "tags", "damage_type", "bypasses_armor.json"),
+              {"replace": False, "values": [f"{M}:elder_stare", f"{M}:elder_pressure"]})
 
 
 def lang(ctx):
@@ -59,6 +69,8 @@ def lang(ctx):
         "item.winterworks.lionfish_dart": "Lionfish Dart",
         "item.winterworks.lionfish_dart.tip": "Bow and crossbow ammunition: straight and fast underwater, poisons. Use to throw.",
         "entity.winterworks.lionfish_dart": "Lionfish Dart",
+        "item.winterworks.turtle_shell_helmet": "Turtle Shell Helmet",
+        "item.winterworks.turtle_shell_helmet.air": "Holds 10 s of air when you dive",
         "item.winterworks.turtle_shell_chestplate": "Turtle Shell Chestplate",
         "item.winterworks.turtle_shell_leggings": "Turtle Shell Leggings",
         "item.winterworks.turtle_shell_boots": "Turtle Shell Boots",
@@ -69,6 +81,9 @@ def lang(ctx):
         "entity.winterworks.elder_bubble": "Elder Guardian Bubble",
         "death.attack.winterworks.elder_stare": "%1$s was disintegrated by %2$s's stare",
         "death.attack.winterworks.elder_stare.player": "%1$s was disintegrated by %2$s's stare while fighting %3$s",
+        "death.attack.winterworks.elder_pressure": "%1$s was crushed by %2$s's pressure wave",
+        "death.attack.winterworks.elder_pressure.player": "%1$s was crushed by %2$s's pressure wave while fighting %3$s",
+        "entity.winterworks.elder_shard": "Prismarine Shard",
         "commands.winterworks.trust.added": "You now trust %s: they can use your Eye of the Ocean and Nautilus Horn",
         "commands.winterworks.trust.already": "You already trust %s",
         "commands.winterworks.trust.removed": "You no longer trust %s",
