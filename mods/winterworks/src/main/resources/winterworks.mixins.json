@@ -130,6 +130,7 @@
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
     "oceanmob.client.GrabbedRiderPoseMixin",
+    "oceanmob.client.TurtleModelMixin",
     "oceangear.client.GuardianRendererMixin",
     "whale.client.DeckPickMixin",
     "whale.client.DeckInputMixin"

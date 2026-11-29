@@ -13,9 +13,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Turtles hide in their shells (docs/OCEAN_UPDATE.md section 4, round 2), a lot: when hurt, or when a hostile mob or a
- * player sprinting (or swimming fast) at them comes near, they pull in head and flippers for 3-6 s (the `hide` clip,
- * then `hidden`), keep still, and take only {@link #DAMAGE_TAKEN} of every hit (and little knockback), so they are hard
- * to kill. While the danger stays near they stay in; then they peek out (`peek`, 1.8 s) and carry on. Every turtle
+ * player sprinting (or swimming fast) at them comes near, they pull in head and flippers for 3-6 s (on vanilla's model:
+ * mixin.oceanmob.client.TurtleModelMixin), keep still, and take only {@link #DAMAGE_TAKEN} of every hit (and little
+ * knockback), so they are hard to kill. While the danger stays near they stay in; then they peek out (1.8 s, still
+ * keeping still, head half out) and carry on. Every turtle
  * checks its surroundings only every {@link #SCAN_EVERY} ticks, in a small box. Driven by mixin.oceanmob.TurtleMixin.
  */
 public final class TurtleHiding {
@@ -23,7 +24,7 @@ public final class TurtleHiding {
     public static final float DAMAGE_TAKEN = 0.2f;
     /** The share of knockback a hidden turtle takes (a closed shell sits heavy). */
     public static final float KNOCKBACK_TAKEN = 0.15f;
-    /** Hidden for 3-6 s; the peek back out takes the clip's 1.8 s. */
+    /** Hidden for 3-6 s; the peek back out takes 1.8 s. */
     public static final int MIN_HIDE = 60, MAX_HIDE = 120, PEEK_TICKS = 36;
     /** While danger is near, a hidden turtle stays in at least this long more. */
     public static final int STAY_IN = 40;

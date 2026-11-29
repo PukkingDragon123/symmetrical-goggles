@@ -278,5 +278,46 @@ class NoBlackOutlineTest(unittest.TestCase):
         self.assertGreater(found, 10)
 
 
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+class TurtleVanillaTest(unittest.TestCase):
+    """Turtles keep vanilla's look, and the Turtle Shell diving set is drawn in the vanilla turtle's palette with no brass
+    (mods/winterworks/docs/OCEAN_UPDATE.md sections 4 and 5)."""
+
+    def test_vanilla_draws_turtles(self):
+        java = ROOT / "mods/winterworks/src/main/java/dev/lowpix/winterworks"
+        self.assertNotIn("EntityType.TURTLE", (java / "client/oceanmob/OceanMobClient.java").read_text())
+        self.assertFalse(list(java.rglob("SeaTurtle*Model*.java")) + list(java.rglob("SeaTurtleRenderer.java")))
+        self.assertFalse(list(ASSETS.rglob("sea_turtle*")))
+        self.assertFalse(list((ROOT / "examples").rglob("sea_turtle*")))
+        mixins = json.loads((ROOT / "mods/winterworks/src/main/resources/winterworks.mixins.json").read_text())
+        self.assertIn("oceanmob.client.TurtleModelMixin", mixins["client"])     # the hide tuck on vanilla's model
+
+    def test_gear_icons_and_layers_in_the_vanilla_turtle_palette(self):
+        import winterworks_ocean_art as ocean
+        allowed = {rgb(h) for h in ocean.TSG32.values()}
+        for piece in ("helmet", "chestplate", "leggings", "boots"):
+            rel = f"textures/item/turtle_shell_{piece}.png"
+            im = ocean.OUT[rel].convert("RGBA")
+            self.assertEqual(im.size, (32, 32), rel)
+            self.assertTrue(same(im, ASSETS / rel), rel)
+            colours = {p[:3] for p in im.getdata() if p[3]}
+            self.assertLessEqual(colours, allowed, rel)
+            green = sum(1 for p in im.getdata() if p[3] and p[1] > p[0] + 25 and p[1] > p[2])
+            self.assertGreater(green, 0.4 * sum(1 for p in im.getdata() if p[3]), f"{rel}: mostly turtle green")
+        for n in (1, 2):
+            rel = f"textures/models/armor/turtle_shell_layer_{n}.png"
+            self.assertTrue(same(ocean.OUT[rel], ASSETS / rel), rel)
+
+    def test_gear_model_texture_has_no_brass(self):
+        import turtle_shell_armor as gear
+        self.assertNotIn("brass", gear.RAMPS)
+        allowed = {rgb(h) for ramp in gear.RAMPS.values() for h in ramp}
+        im = Image.open(ASSETS / "textures/entity/turtle_shell_armor.png").convert("RGBA")
+        self.assertLessEqual({p[:3] for p in im.getdata() if p[3]}, allowed)
+
+
 if __name__ == "__main__":
     unittest.main()

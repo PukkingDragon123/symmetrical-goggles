@@ -223,3 +223,8 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 * The Netherite Spear duplicated a vanilla item: it becomes the **Withered Javelin** (the user's later design, which
   replaces the "Withered Glaive"): see FIXES_0_4.md "The Withered Javelin".
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.
+* **Turtles** (later verdict: "Keep the turtle vanilla, and make the armour look like the vanilla turtle"): turtles are
+  drawn by vanilla's renderer, model and texture again (this replaces 7.4's new models; the hiding, clutches, basking,
+  surfacing and shard drops stay; hidden, vanilla's head and flippers tuck in). The Turtle Shell diving set keeps its
+  construction in the vanilla turtle's greens and simple scutes, vanilla-teal prismarine and no brass; its four icons
+  stay 32 x 32 originals in that palette. See OCEAN_UPDATE.md sections 4 and 5.

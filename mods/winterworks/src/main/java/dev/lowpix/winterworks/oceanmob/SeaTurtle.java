@@ -2,8 +2,9 @@ package dev.lowpix.winterworks.oceanmob;
 
 /**
  * Duck interface for the overhauled vanilla turtle (implemented by mixin.oceanmob.TurtleMixin on every {@code Turtle}):
- * the synced basking, surfacing, hidden and peeking flags that the renderer turns into the `bask`, `hide` / `hidden`
- * and `peek` clips and a head held up for air.
+ * the synced basking, surfacing, hidden and peeking flags. Turtles keep vanilla's look; on the client the hidden and
+ * peeking flags ease {@link #ww$tuck} in and out, which tucks vanilla's head and flippers into the shell
+ * (mixin.oceanmob.client.TurtleModelMixin).
  */
 public interface SeaTurtle {
     boolean ww$isBasking();
@@ -25,4 +26,7 @@ public interface SeaTurtle {
 
     /** Server: the hiding timers. */
     TurtleHiding.State ww$hiding();
+
+    /** Client: how far head and flippers are pulled into the shell (0 out .. 1 hidden), at `partial` of a tick. */
+    float ww$tuck(float partial);
 }

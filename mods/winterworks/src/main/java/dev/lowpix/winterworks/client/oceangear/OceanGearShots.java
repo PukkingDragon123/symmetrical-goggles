@@ -29,6 +29,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Drowned;
 import net.minecraft.world.entity.monster.ElderGuardian;
+import net.minecraft.world.entity.animal.Turtle;
+import dev.lowpix.winterworks.oceanmob.TurtleHiding;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -57,7 +59,7 @@ import dev.lowpix.winterworks.registry.OceanEffects;
  * {@link #boss}), the Turtle Shell diving set worn (front, back, side, the set, underwater) and its icons in the
  * hotbar, lionfish darts fired underwater beside an arrow, and the Eye of the Ocean underwater and on land. Then it
  * quits. Fixed views come from a client-side armour stand set as the camera; people in the armour
- * shots are client-side players. Round 2 adds the Potion of Calm Seas brewing from ambergris in a brewing stand (its
+ * shots are client-side players; the turtle scene adds vanilla turtles, one hidden in its shell. Round 2 adds the Potion of Calm Seas brewing from ambergris in a brewing stand (its
  * screen, mid-brew and brewed). A comma list instead of all (boss,turtle,darts,eye,calm) runs only those scenes.
  */
 final class OceanGearShots {
@@ -73,6 +75,7 @@ final class OceanGearShots {
     private static volatile int bossId = -1, targetId = -1;
     private static ArmorStand camera;
     private static final List<Entity> mannequins = new ArrayList<>();
+    private static final List<Entity> turtles = new ArrayList<>();   // server-side
 
     private OceanGearShots() {}
 
@@ -303,9 +306,10 @@ final class OceanGearShots {
     // --------------------------------------------------------------------------------------- the Turtle Shell diving set
 
     /**
-     * Round 3: the diving set worn on a beach (front, back and side close-ups), in a prismarine pool underwater, and its
-     * four icons in the hotbar (GUI scale 2, so the 32 x 32 icons draw one texel to a pixel). Saved as
-     * winterworks_oceangear_turtle_gear_*.png.
+     * The diving set (round 6: in the vanilla turtle's look) worn on a beach (front, back and side close-ups), in a
+     * prismarine pool underwater; vanilla turtles on the sand in front of the divers, one hidden in its shell (wide and
+     * close); and the four icons in the hotbar beside vanilla's Turtle Shell and scute (GUI scale 2, so the 32 x 32
+     * icons draw one texel to a pixel). Saved as winterworks_oceangear_turtle_vanilla_*.png.
      */
     private static int turtle(int t) {
         int x0 = 60, z0 = 0;
@@ -343,22 +347,54 @@ final class OceanGearShots {
             mannequin(x0 + 0.5, Y - 3, z0 + 12.5, 150f);   // underwater, in the pool
         });
         at(t += 4, () -> cam(x0 - 2.3, Y + 1.75, z0 - 3.6, x0 - 2.0, Y + 1.05, z0 - 1.0));
-        at(t += 25, () -> shot("turtle_gear_front"));
+        at(t += 25, () -> shot("turtle_vanilla_armor_front"));
         at(t += 2, () -> cam(x0 + 0.2, Y + 1.8, z0 + 1.7, x0 + 0.2, Y + 1.0, z0 - 1.0));
-        at(t += 6, () -> shot("turtle_gear_back"));
+        at(t += 6, () -> shot("turtle_vanilla_armor_back"));
         at(t += 2, () -> cam(x0 + 2.6, Y + 1.7, z0 - 3.8, x0 + 2.4, Y + 1.0, z0 - 1.0));
-        at(t += 6, () -> shot("turtle_gear_side"));
+        at(t += 6, () -> shot("turtle_vanilla_armor_side"));
         at(t += 2, () -> cam(x0 + 1.6, Y + 2.0, z0 - 4.6, x0 + 0.2, Y + 0.9, z0 - 1.0));
-        at(t += 6, () -> shot("turtle_gear_set"));
+        at(t += 6, () -> shot("turtle_vanilla_armor_set"));
         at(t += 2, () -> cam(x0 - 1.4, Y - 0.6, z0 + 9.2, x0 + 0.5, Y - 2.0, z0 + 12.5));
-        at(t += 10, () -> shot("turtle_gear_underwater"));
-        // the hotbar: the four icons, the helmet in hand
+        at(t += 10, () -> shot("turtle_vanilla_armor_underwater"));
+        // vanilla turtles on the sand in front of the divers (still, for the picture); the middle one hides in its shell
+        at(t += 2, () -> server(level -> {
+            double[][] at = {{-3.6, -3.2, 160}, {0.2, -3.0, 145}, {2.6, -4.2, 205}, {4.4, -2.4, 230}};
+            for (int i = 0; i < at.length; i++) {
+                Turtle tt = EntityType.TURTLE.create(level);
+                float yaw = (float) at[i][2];
+                tt.moveTo(x0 + at[i][0], Y, z0 + at[i][1], yaw, 0f);
+                tt.setYBodyRot(yaw);
+                tt.setYHeadRot(yaw);
+                tt.setNoAi(true);
+                if (i == 2) {
+                    tt.setAge(-24000);   // a hatchling
+                }
+                tt.setPersistenceRequired();
+                level.addFreshEntity(tt);
+                turtles.add(tt);
+                if (i == 1) {
+                    TurtleHiding.hide(tt, 400);
+                }
+            }
+        }));
+        at(t += 3, () -> cam(x0 + 0.4, Y + 2.1, z0 - 8.6, x0 + 0.4, Y + 0.5, z0 - 2.6));
+        at(t += 30, () -> shot("turtle_vanilla_turtles"));
+        at(t += 2, () -> cam(x0 - 1.0, Y + 0.95, z0 - 4.9, x0 + 0.2, Y + 0.25, z0 - 3.0));
+        at(t += 8, () -> shot("turtle_vanilla_hidden"));
+        // the hotbar: the four icons (the helmet in hand), then vanilla's Turtle Shell and scute for comparison
         at(t += 2, () -> {
             Minecraft mc = Minecraft.getInstance();
+            server(level -> {
+                for (Entity e : turtles) {
+                    e.discard();
+                }
+                turtles.clear();
+            });
             cmd("gamemode survival");
-            String[] items = {"turtle_shell_helmet", "turtle_shell_chestplate", "turtle_shell_leggings", "turtle_shell_boots"};
+            String[] items = {"winterworks:turtle_shell_helmet", "winterworks:turtle_shell_chestplate", "winterworks:turtle_shell_leggings",
+                    "winterworks:turtle_shell_boots", "air", "minecraft:turtle_helmet", "minecraft:turtle_scute", "air", "air"};
             for (int i = 0; i < 9; i++) {
-                cmd("item replace entity @s hotbar." + i + " with " + (i < 4 ? "winterworks:" + items[i] : "air"));
+                cmd("item replace entity @s hotbar." + i + " with " + items[i]);
             }
             mc.player.getInventory().selected = 0;
             tp(x0 + 0.3, Y, z0 - 5.0);
@@ -369,7 +405,7 @@ final class OceanGearShots {
         });
         at(t += 4, () -> cmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", x0 + 0.3, (double) Y, z0 - 5.0,
                 x0 + 0.2, Y + 0.9, z0 - 1.0)));
-        at(t += 20, () -> shot("turtle_gear_hotbar"));
+        at(t += 20, () -> shot("turtle_vanilla_icons_hotbar"));
         at(t += 2, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.hideGui = true;
