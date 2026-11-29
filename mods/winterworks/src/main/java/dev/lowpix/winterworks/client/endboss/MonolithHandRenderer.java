@@ -84,8 +84,9 @@ public class MonolithHandRenderer extends EntityRenderer<MonolithHand> {
         }
         pose.popPose();
         telegraph(e, pose, buffers, st, age, yaw);
-        if (st == MonolithHand.S_RISE && age < ERUPT_FLASH) {
-            erupt(e, pose, buffers, age / ERUPT_FLASH, partial);
+        float since = e.tickCount + partial - e.riseAt;
+        if (since >= 0 && since < ERUPT_FLASH && st != MonolithHand.S_SINK) {
+            erupt(e, pose, buffers, since / ERUPT_FLASH, partial);
         }
         super.render(e, entityYaw, partial, pose, buffers, light);
     }

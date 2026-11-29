@@ -40,7 +40,7 @@ import org.joml.Vector3f;
  * towards whoever it stares at (or the player watching). The rings of shards and runes turn at their own slow pace,
  * faster as it weakens; its scars (scar_0..5) split open with the phases.
  *
- * <p>Its aura: the stone is lit from within (it never drops below a block light of 11 asleep, 14-15 awake, so it reads
+ * <p>Its aura: the stone is lit from within (it never drops below a block light of 11 asleep, 15 awake, so it reads
  * in the End's dark), the {@code _glow} texture burns in passes: a pulse of light climbs its veins band by band, the
  * runes shimmer, the scars throb, and the eyes burn with a soft halo; all of it brighter by phase. When an eye locks on
  * it flares, when a hand bursts out of the floor a surge of light climbs the stone and a ring runs out over the floor,
@@ -121,7 +121,7 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
     }
 
     static int lightFloor(Monolith e) {
-        return e.isDeadOrDying() ? Math.max(6, 14 - e.deathTime / 8) : !e.isAwake() ? 11 : e.phase() >= 2 ? 15 : 14;
+        return e.isDeadOrDying() ? Math.max(6, 15 - e.deathTime / 8) : !e.isAwake() ? 11 : 15;
     }
 
     @Override

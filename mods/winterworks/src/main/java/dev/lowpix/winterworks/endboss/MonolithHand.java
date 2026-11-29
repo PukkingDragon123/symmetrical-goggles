@@ -84,6 +84,8 @@ public class MonolithHand extends Entity {
 
     // ---- client
     public int clientSince;
+    /** Client: when it last burst out of the floor (its flash outlasts the short rise). */
+    public int riseAt = -1000;
     public byte clientState = -1;
     /** The pose the hand was in before it began to sink (0 upright, 1 flat, 2 a fist). */
     public int sinkFrom;
@@ -142,8 +144,9 @@ public class MonolithHand extends Entity {
         return victim;
     }
 
+    /** The floor it rose from (it never leaves it: on the client, where floorY isn't synced, that is its own height). */
     public double floorY() {
-        return floorY;
+        return level().isClientSide ? getY() : floorY;
     }
 
     private void set(byte s) {
@@ -571,6 +574,9 @@ public class MonolithHand extends Entity {
             if (s == S_SINK) {
                 sinkFrom = clientState == S_DOWN || clientState == S_SWEEP || clientState == S_STRIKE ? 1
                         : clientState == S_HOLD || clientState == S_CLOSE ? 2 : 0;
+            }
+            if (s == S_RISE) {
+                riseAt = tickCount;
             }
             clientState = s;
             clientSince = tickCount;

@@ -1268,7 +1268,7 @@ public class Monolith extends Monster {
     // ------------------------------------------------------------------------------------------------ client
 
     private void clientTick() {
-        if (!isDeadOrDying() && level().hasNearbyAlivePlayer(getX(), getY() + 8, getZ(), AURA_RANGE)) {
+        if (!isDeadOrDying() && playerNear(AURA_RANGE)) {
             aura();
         }
         int k = stareEye();
@@ -1280,6 +1280,16 @@ public class Monolith extends Monster {
                 level().addParticle(EndParticles.ECLIPSE_MOTE, eye.x, eye.y, eye.z, d.x, d.y, d.z);
             }
         }
+    }
+
+    /** Is any player (spectators too: they watch) within `range` of its middle? */
+    private boolean playerNear(double range) {
+        for (Player p : level().players()) {
+            if (p.distanceToSqr(getX(), getY() + 8, getZ()) < range * range) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

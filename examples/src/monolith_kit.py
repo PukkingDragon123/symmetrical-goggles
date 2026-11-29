@@ -19,8 +19,8 @@ from obsidian_kit import GLYPHS, RAMPS, engrave
 
 # ======================================================================= ramps (darkest first)
 # obsidian a touch lifted from the block (so it reads in the End's dim light), plus a pale glassy glint at the top
-OBSIDIAN = ["#07040d", "#0e0819", "#170f28", "#211637", "#2c1f47", "#3a2959", "#4a366e", "#5d4785", "#735c9c",
-            "#9682c0"]
+OBSIDIAN = ["#07040d", "#100a1c", "#1a112d", "#25193d", "#31234f", "#402e63", "#513c79", "#654e90", "#7c64a8",
+            "#9e8ac8"]
 CRYING = RAMPS["crying"]            # runes, veins, cracks, seams (glow)
 EYE = RAMPS["eye"]                  # the eyes (glow)
 ENDSTONE = RAMPS["endstone"]
