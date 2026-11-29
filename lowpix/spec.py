@@ -20,7 +20,7 @@ PART_KEYS = {"id", "parent", "shape", "size", "pivot", "offset", "rotation", "mi
 PAINT_KEYS = {"ramp", "tone", "light", "dither", "rim", "layers", "stamps", "art_key", "brush"}
 SHAPES = {"box", "taper", "prism", "card", "loft", "bone"}
 OPS = {"fill", "band", "stripes", "spots", "patches", "speckle", "gradient", "noise", "gloss",
-       "rect", "panel", "rivets", "wear", "grille", "scales", "drip", "cracks", "photo"}
+       "rect", "panel", "rivets", "wear", "grille", "scales", "fur", "drip", "cracks", "photo"}
 FACE_TAGS = {"all", "*", "sides", "flanks", "ends", "caps", "up", "down", "level", "lit", "shaded",
              "local_up", "local_down", "front", "back", "left", "right", "top", "bottom",
              "start", "end", "bevels", "bevel_tl", "bevel_tr", "bevel_bl", "bevel_br"}
