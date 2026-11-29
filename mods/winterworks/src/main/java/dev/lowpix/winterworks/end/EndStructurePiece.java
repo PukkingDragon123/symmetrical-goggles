@@ -189,7 +189,7 @@ public class EndStructurePiece extends StructurePiece {
             }
         }
 
-        /** The Monolith, persistent, floating over (x, y, z): only from the chunk it is in. */
+        /** The Monolith, persistent, standing on (x, y, z) (it never turns): only from the chunk it is in. */
         void monolith(int x, int y, int z) {
             BlockPos p = at(x, y, z);
             if (!in(p)) {

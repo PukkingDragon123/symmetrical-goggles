@@ -4,7 +4,6 @@ import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endmob.ChorusCocoonBlock;
 import dev.lowpix.winterworks.endmob.EndBloomBlock;
 import dev.lowpix.winterworks.endmob.EndMobFeature;
-import dev.lowpix.winterworks.endmob.Endling;
 import dev.lowpix.winterworks.endmob.Enderfly;
 import dev.lowpix.winterworks.endmob.GlowLightBlock;
 import dev.lowpix.winterworks.endmob.Gucker;
@@ -32,6 +31,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Endermite;
@@ -348,82 +348,6 @@ public class EndMobTests implements FabricGameTest {
         h.succeed();
     }
 
-    // ------------------------------------------------------------------------------------------ the Endling
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_endling", timeoutTicks = 60)
-    public void endlingsAreTamedWithChorusFruit(GameTestHelper h) {
-        floor(h, EndBlocks.END_GRASS_BLOCK.defaultBlockState());
-        Endling e = h.spawn(EndEntities.ENDLING, new BlockPos(4, 1, 4));
-        e.setNoAi(true);
-        ServerPlayer p = survivor(h, 4.5, 3.0, new ItemStack(Items.CHORUS_FRUIT, 64));
-        int fed = 0;
-        while (!e.isTame() && fed < 60) {
-            e.interact(p, InteractionHand.MAIN_HAND);
-            fed++;
-        }
-        h.assertTrue(e.isTame() && e.isOwnedBy(p), "chorus fruit should tame it (1 in 3) within 60 tries");
-        h.assertTrue(p.getMainHandItem().getCount() == 64 - fed, "each try eats a chorus fruit");
-        // sneak + use: sit and stand
-        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        p.setShiftKeyDown(true);
-        e.interact(p, InteractionHand.MAIN_HAND);
-        h.assertTrue(e.isOrderedToSit(), "sneak + use should sit it");
-        e.interact(p, InteractionHand.MAIN_HAND);
-        h.assertFalse(e.isOrderedToSit(), "and again should stand it up");
-        p.setShiftKeyDown(false);
-        // a plant on its head, and shears to take it off
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.POPPY));
-        e.interact(p, InteractionHand.MAIN_HAND);
-        h.assertTrue(e.getHeadPlant().is(Items.POPPY), "a poppy (#winterworks:endling_head_plants) should go on its head");
-        Endling copy = EndEntities.ENDLING.create(h.getLevel());
-        copy.load(e.saveWithoutId(new net.minecraft.nbt.CompoundTag()));
-        h.assertTrue(copy.getHeadPlant().is(Items.POPPY), "the head plant should be saved");
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
-        e.interact(p, InteractionHand.MAIN_HAND);
-        h.assertTrue(e.getHeadPlant().isEmpty(), "shears should take the plant off");
-        h.succeedWhen(() -> {
-            h.assertTrue(items(h, Items.POPPY, new BlockPos(4, 1, 4), 3) == 1, "the sheared poppy should drop");
-            cleanup(h, p);
-        });
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_endling", timeoutTicks = 100)
-    public void tamedEndlingSavesItsOwnerFromTheVoid(GameTestHelper h) {
-        floor(h, EndBlocks.END_GRASS_BLOCK.defaultBlockState());
-        ServerLevel level = h.getLevel();
-        ServerPlayer p = survivor(h, 1.5, 1.5, ItemStack.EMPTY);
-        Endling e = h.spawn(EndEntities.ENDLING, new BlockPos(6, 1, 6));
-        e.setNoAi(true);
-        e.tame(p);
-        Vec3 home = e.position();
-        Vec3 drop = h.absoluteVec(new Vec3(1.5, 0, 1.5));
-        p.teleportTo(level, drop.x, level.getMinBuildHeight() - EndMobFeature.VOID_DEPTH - 3, drop.z, 0f, 0f);
-        h.succeedWhen(() -> {
-            h.assertTrue(p.position().distanceTo(home) < 1.0, "the player should be brought to the Endling, is at " + p.position());
-            h.assertTrue(p.hasEffect(MobEffects.SLOW_FALLING), "with Slow Falling");
-            h.assertTrue(e.isRemoved(), "the Endling should vanish (it gave itself up)");
-            cleanup(h, p);
-        });
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_endling", timeoutTicks = 40)
-    public void wildEndlingsDontRescueAnyone(GameTestHelper h) {
-        floor(h, EndBlocks.END_GRASS_BLOCK.defaultBlockState());
-        ServerLevel level = h.getLevel();
-        ServerPlayer p = survivor(h, 1.5, 1.5, ItemStack.EMPTY);
-        Endling wild = h.spawn(EndEntities.ENDLING, new BlockPos(6, 1, 6));
-        wild.setNoAi(true);
-        Vec3 drop = h.absoluteVec(new Vec3(1.5, 0, 1.5));
-        double y = level.getMinBuildHeight() - EndMobFeature.VOID_DEPTH - 3;
-        p.teleportTo(level, drop.x, y, drop.z, 0f, 0f);
-        h.runAfterDelay(10, () -> {
-            h.assertTrue(p.getY() < level.getMinBuildHeight() - EndMobFeature.VOID_DEPTH, "a wild Endling shouldn't save you");
-            h.assertFalse(wild.isRemoved(), "and it stays");
-            cleanup(h, p);
-            h.succeed();
-        });
-    }
-
     // ------------------------------------------------------------------------------------------ the Gucker
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_gucker", timeoutTicks = 100)
@@ -458,15 +382,14 @@ public class EndMobTests implements FabricGameTest {
             h.assertTrue(g.isBurrowed() && g.getBbHeight() < 0.5f, "burrowed, only its back is out");
         });
         h.runAfterDelay(15, () -> {
-            Endling prey = h.spawn(EndEntities.ENDLING, new BlockPos(7, 1, 7));
+            EnderMan prey = h.spawn(EntityType.ENDERMAN, new BlockPos(7, 1, 7));
             prey.setNoAi(true);
         });
-        h.runAfterDelay(30, () -> {
-            h.assertFalse(g.isBurrowed(), "an Endling within 7 blocks should make it burst out");
-            h.assertTrue(g.getTarget() instanceof Endling, "and go for the Endling");
+        h.runAfterDelay(16, () -> h.succeedWhen(() -> {
+            h.assertFalse(g.isBurrowed(), "an Enderman within 7 blocks should make it burst out");
+            h.assertTrue(g.getTarget() instanceof EnderMan, "and go for the Enderman");
             cleanup(h);
-            h.succeed();
-        });
+        }));
     }
 
     // ------------------------------------------------------------------------------------------ the Enderfly

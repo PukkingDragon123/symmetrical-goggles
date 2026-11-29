@@ -105,10 +105,15 @@ public class IcicleBlock extends Block {
 
     /** This icicle and every icicle hanging below it fall. */
     public static void breakOff(ServerLevel level, BlockPos pos) {
+        breakOff(level, pos, null);
+    }
+
+    /** This icicle and every icicle hanging below it fall, sparing `spare` (and what it owns). */
+    public static void breakOff(ServerLevel level, BlockPos pos, @Nullable java.util.UUID spare) {
         BlockPos.MutableBlockPos p = pos.mutable();
         boolean any = false;
         while (level.getBlockState(p).is(WWBlocks.ICICLE)) {
-            FallingIcicleEntity.fall(level, p.immutable(), level.getBlockState(p));
+            FallingIcicleEntity.fall(level, p.immutable(), level.getBlockState(p)).spare(spare);
             any = true;
             p.move(Direction.DOWN);
         }

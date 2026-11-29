@@ -696,6 +696,29 @@ def item(name, palette, grid):
     put(f"textures/item/{name}.png", draw(parse(grid), palette, (16, 16), name))
 
 
+# The Frost Crystal (tames a Frost Mauler): a long ice crystal standing up to the right out of a broken base, a small
+# shard beside it. Three facets in the crystal's own blues (lit upper left, mid, shaded lower right), a white glint
+# under the tip, a 1-px outline in its darkest blue.
+item("frost_crystal", pal(CRYSTAL), """
+................
+...........11...
+.........17851..
+.......1778531..
+......1778551...
+.....17776531...
+....177655331...
+..1.176563331...
+.17166555331....
+.1766655331.....
+1766644221......
+166644221.......
+166442221.......
+16444221........
+.1111111........
+................
+""")
+
+
 # A rolled pelt, fur outwards, tied with two hide straps; the spiral end faces us.
 item("polar_bear_fur", pal(FUR, HIDE), """
 .........oooo...
@@ -908,36 +931,36 @@ def block(name, palette, grid):
     put(f"textures/block/{name}.png", draw(parse(grid), palette, (16, 16), name))
 
 
-# Ancient ice: deep layered glacier ice, translucent so the frozen Mauler shows through. It tiles like vanilla ice:
-# gently tilted strata of cobalt and blue that run on across the edges, the same depth everywhere (no lighter or
-# darker band to stripe a wall), and a few short, soft fractures, only a step or two paler than the ice round them
-# (no white glints, bubbles or lone dark pockets to dot a wall). Animated (`.mcmeta`, interpolated): a slow band
-# of cold light sweeps diagonally through the ice, then it rests; the band wraps round the block (x + y taken
-# modulo 16), so across a wall it is one set of even diagonal stripes.
-DEEP_ICE = pal(**{"0": "#0a0f3aa4", "1": "#111d5c98", "2": "#18307e90", "3": "#20499e90", "4": "#2c68bc98",
-                  "5": "#3c86d4a4", "6": "#66b2e6b8", "7": "#a8e2f8cc", "8": "#ecfcffe4", "w": "#f4fdffe6",
-                  "b": "#7ec0ecbc"})
+# Ancient ice: deep glacier ice, blue to cyan, translucent so the frozen Mauler shows through. Gently tilted strata of
+# deep cobalt and cyan run on across the edges (every pattern repeats in 16 both ways, so a wall tiles evenly, with no
+# band or seam), pale frozen streaks lie along the strata, and air is trapped in it: two round bubbles (a bright rim
+# at the upper left, a dark one at the lower right, a white glint) and a few pin-prick bubbles. Animated (`.mcmeta`,
+# interpolated): a slow band of cold light sweeps diagonally through the ice, then it rests; the band wraps round the
+# block (x + y taken modulo 16), so across a wall it is one set of even diagonal stripes.
+DEEP_ICE = pal(**{"0": "#071d45d0", "1": "#0b2c5fc8", "2": "#0f3d78c0", "3": "#14508ebc", "4": "#1b66a6bc",
+                  "5": "#2681bcc0", "6": "#3ea2d2c8", "7": "#74c8e6d4", "8": "#c4eef8e4", "w": "#effcffec",
+                  "b": "#58b2dcb0", "B": "#8fd6eec0"})
 ANCIENT_ICE = """
-2333 2223 2324 3321
-4311 5122 1351 3223
-1225 1134 4511 1122
-4351 4422 3122 3123
-4415 4321 1211 3333
-5132 2221 1233 3234
-1232 1233 3121 2122
-3213 4422 3322 3223
-3343 3321 5222 3322
-4322 2225 1233 4333
-2232 1251 3121 3223
-3223 4512 3223 4325
-3455 4121 1222 4451
-5322 2221 1244 4513
-2332 2134 3222 2131
-2112 3323 3333 3113
+4336 5432 1222 5123
+4653 3321 8152 2234
+5332 2221 1223 3334
+3321 1222 2234 4853
+222w 7233 3336 5122
+1257 b134 4653 3221
+5233 1346 5322 2211
+2344 3354 3211 2221
+3346 3333 2211 2222
+3654 3222 2211 2333
+5333 2111 522w 7446
+2222 2152 3337 b153
+2182 2222 3446 1333
+1112 3333 4643 2222
+2223 4436 5332 1122
+3333 4653 2222 1152
 """
 # the shimmer: one frame per row of the strip; a 3 px band ((x + y - c) mod 16 in [0, 2]) is one tone brighter
-SHIMMER_UP = {"0": "1", "1": "2", "2": "3", "3": "4", "4": "5", "5": "6", "6": "7", "7": "8", "8": "w", "b": "7",
-              "w": "w"}
+SHIMMER_UP = {"0": "1", "1": "2", "2": "3", "3": "4", "4": "5", "5": "6", "6": "7", "7": "8", "8": "w", "b": "B",
+              "B": "7", "w": "w"}
 
 
 def shimmer(grid, centre):

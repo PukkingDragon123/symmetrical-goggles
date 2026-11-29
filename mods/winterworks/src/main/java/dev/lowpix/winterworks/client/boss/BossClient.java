@@ -41,6 +41,7 @@ public final class BossClient {
 
         ClientPlayNetworking.registerGlobalReceiver(CameraShakePayload.TYPE, (payload, ctx) -> CameraShake.add(payload.strength(), payload.ticks()));
         ClientTickEvents.END_CLIENT_TICK.register(mc -> CameraShake.tick());
+        MaulerShots.init();   // dev only: -Dwinterworks.maulershots=true
         ClientPlayConnectionEvents.DISCONNECT.register((handler, mc) -> CameraShake.clear());
 
         ItemTooltipCallback.EVENT.register((stack, context, type, lines) -> {

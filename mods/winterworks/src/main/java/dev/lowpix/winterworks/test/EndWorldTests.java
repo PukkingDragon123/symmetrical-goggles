@@ -581,6 +581,13 @@ public class EndWorldTests implements FabricGameTest {
         var m = monoliths.get(0);
         h.assertTrue(m.isPersistenceRequired() && m.getY() > at.getY() + 64 && m.distanceToSqr(Vec3.atBottomCenterOf(at.above(65))) < 4,
                 "persistent, at the arena centre: " + m.position());
+        for (int dx = -2; dx <= 2; dx++) {   // its 5 x 5 footing stands on solid floor, not over the stairwell
+            for (int dz = -2; dz <= 2; dz++) {
+                BlockPos under = BlockPos.containing(m.getX() + dx, m.getY() - 0.5, m.getZ() + dz);
+                h.assertTrue(level.getBlockState(under).isFaceSturdy(level, under, net.minecraft.core.Direction.UP),
+                        "floor under the Monolith at " + dx + ", " + dz);
+            }
+        }
         h.assertTrue(EndGuards.pending(level) - guards >= 4, "disguised Obolisks on the floors and at the door");
         clearEntities(level, box);
         h.succeed();

@@ -13,9 +13,6 @@ public final class EndEntities {
     public static final EntityType<dev.lowpix.winterworks.endmob.Enderfly> ENDERFLY = reg("enderfly",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Enderfly::new, MobCategory.MONSTER).sized(0.7f, 0.6f)
                     .clientTrackingRange(8));
-    public static final EntityType<dev.lowpix.winterworks.endmob.Endling> ENDLING = reg("endling",
-            EntityType.Builder.of(dev.lowpix.winterworks.endmob.Endling::new, MobCategory.CREATURE).sized(0.5f, 0.9f)
-                    .clientTrackingRange(8));
     public static final EntityType<dev.lowpix.winterworks.endmob.Gucker> GUCKER = reg("gucker",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Gucker::new, MobCategory.MONSTER).sized(1.6f, 0.9f)
                     .clientTrackingRange(10));
@@ -26,8 +23,11 @@ public final class EndEntities {
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Obolisk::new, MobCategory.MONSTER).sized(2.0f, 4.0f)
                     .eyeHeight(2.8f).fireImmune().clientTrackingRange(10));   // the 2 x 4 block; eyes carved at 45 px
     public static final EntityType<dev.lowpix.winterworks.endboss.Monolith> MONOLITH = reg("monolith",
-            EntityType.Builder.of(dev.lowpix.winterworks.endboss.Monolith::new, MobCategory.MONSTER).sized(3.0f, 7.0f)
-                    .fireImmune().clientTrackingRange(16));
+            EntityType.Builder.of(dev.lowpix.winterworks.endboss.Monolith::new, MobCategory.MONSTER).sized(7.5f, 17.5f)
+                    .eyeHeight(11.5f).fireImmune().clientTrackingRange(16));   // the box round all its masses (MonolithPart)
+    public static final EntityType<dev.lowpix.winterworks.endboss.MonolithHand> MONOLITH_HAND = reg("monolith_hand",
+            EntityType.Builder.<dev.lowpix.winterworks.endboss.MonolithHand>of(dev.lowpix.winterworks.endboss.MonolithHand::new,
+                    MobCategory.MISC).sized(2.4f, 7.0f).fireImmune().noSave().clientTrackingRange(10).updateInterval(1));
     public static final EntityType<dev.lowpix.winterworks.endboss.DragonLightBeam> DRAGON_LIGHT_BEAM = reg("dragon_light_beam",
             EntityType.Builder.<dev.lowpix.winterworks.endboss.DragonLightBeam>of(dev.lowpix.winterworks.endboss.DragonLightBeam::new,
                     MobCategory.MISC).sized(0.5f, 0.5f).fireImmune().clientTrackingRange(16).updateInterval(1));
@@ -47,7 +47,6 @@ public final class EndEntities {
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(ENDERFLY, dev.lowpix.winterworks.endmob.Enderfly.createAttributes());
-        FabricDefaultAttributeRegistry.register(ENDLING, dev.lowpix.winterworks.endmob.Endling.createAttributes());
         FabricDefaultAttributeRegistry.register(GUCKER, dev.lowpix.winterworks.endmob.Gucker.createAttributes());
         FabricDefaultAttributeRegistry.register(OBOLISK, dev.lowpix.winterworks.endmob.Obolisk.createAttributes());
         FabricDefaultAttributeRegistry.register(MONOLITH, dev.lowpix.winterworks.endboss.Monolith.createAttributes());

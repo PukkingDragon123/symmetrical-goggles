@@ -219,13 +219,15 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   rocks, cliffs and alien arches, rings and spires. Phantoms live out here too.
 * **Enderflies** hatch from chorus cocoons, teleport, dodge arrows and dive into you to teleport you; their wings brew the
   Potion of Recall. **End Eclipses**: a giant moon, violet-gold light, blooms open (shear them for glowing End Bulbs).
-* **Guckers** burrow and spit blinding dust; **Endlings** can be tamed, wear flowers and save you from the void;
+* **Guckers** burrow and spit blinding dust;
   **Obolisks** disguise themselves as rock and only fear pickaxes (their shards make the Obsidian Shield).
 * **The End Glider** (momentum and skill: dive for speed, pull up to climb, stall if too slow; with an Elytra, press use
   for a wing beat), **End Bulbs** (eat one to shine like a torch), **Dragonlings** (throw the egg into the void three
   times; tame, grow, saddle, armour and ride them, with fire breath), a **harder Ender Dragon** (dives, grabs, a
   second phase with an eclipse, four wings, light beams, regrowing crystals, rising towers and Obolisks), and **the
-  Monolith**, a boss atop its tower with a petrifying stare and giant hands; its eyes make the Monolith Wand.
+  Monolith**, a 16-block living pillar of obsidian atop its tower: solid, with ledges to climb, an eye on every side
+  (whichever eyes see you stare to petrify you, so circle it) and four giant hands that burst from the floor to slam,
+  sweep, grab and quake; its eyes make the Monolith Wand.
 * Obsidian and meteorite building sets, Obsidian Ruins and End Shrines.
 
 ## 0.4 fixes
@@ -247,6 +249,22 @@ harsher cold in four levels.
 * Vanilla-style art across the End, the Harvester and the Obolisk (now a living obsidian block with a grumpy face).
 * The End Glider runs on momentum; End Glow gives off real light; cursed and hexed books look like enchanted books, and
   the soul glint is soul-fire teal with three souls.
+
+## Soul glint and books
+
+The soul glint is pixel art (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32
+and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
+
+## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
+
+* **The End Glider is an asteroid glider**: wings of floating meteorite fragments held together by glowing violet
+  energy, leaving a trail of tumbling rock chips, violet sparks and, at speed, ember streaks. It runs on **charge** (a
+  pulsing purple bar; it never breaks) that refills only in the End, slowly, or by a quarter when you eat an End Bulb;
+  its wings fade, drift apart and flicker as it runs down. Fly too fast and it heats up (a gauge by the hotbar, red-hot
+  wings) until it **overheats**: it cuts out and sets you on fire until it cools. Screenshots: `docs/screenshots/glider_v2_*`.
+* **End Blooms** are now weird alien root blooms (a tangle of pale roots round a violet bulb that splits open on a
+  glowing heart of pollen); shearing an open one also gives **End Pollen**, which makes the **Stew of Eclipse**: a
+  boss-fight feast when eaten under an End Eclipse, a thin broth otherwise.
 
 ## Building and testing
 

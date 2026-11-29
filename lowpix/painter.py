@@ -527,6 +527,9 @@ class Painter:
             mask = self._scales(ctx, layer, seed, rid, tone)
             if mask is None:
                 return
+        elif op == "fur":
+            self._fur(ctx, layer, seed, rid, tone)
+            return
         elif op == "photo":
             self._photo_layer(ctx, layer, rid, tone)
             return
@@ -773,6 +776,95 @@ class Painter:
         tone[m & rim] += float(layer.get("rim", -1.0)) if shape == "round" else float(layer.get("highlight", 0.8))
         tone[m & under] += float(layer.get("shadow", -1.6))
         tone[m] += float(layer.get("jitter", 0.6)) * (r[m] - 0.5) * 2
+        return None
+
+    def _fur(self, ctx, layer, seed, rid, tone):
+        """Layered fur: staggered rows of pointed locks hanging along `flow`, in pattern space (continuous across a
+        part's faces). Each lock darkens at the root and lightens toward its tip, carries fine strands along its
+        length and may end in a frost-pale tip (`tip_ramp`); the tips of one row lie over the roots of the next and
+        cast a short shadow on them; the gaps between tips show the dark undercoat."""
+        world = layer.get("space", "local") == "world"
+        P = ctx.P_world if world else ctx.P_src
+        n = np.asarray(ctx.n_world if world else ctx.n_local, float)
+
+        def project(vec):
+            vec = np.asarray(vec, float)
+            vec = vec / max(float(np.linalg.norm(vec)), 1e-9)
+            return vec - n * float(np.dot(vec, n))
+
+        f = project(layer.get("flow", [0, -1, 0]))
+        if np.linalg.norm(f) < 0.35:   # the flow runs into this face (a top or a cap): lie along `flow_cap`
+            f = project(layer.get("flow_cap", [0, 0, -1]))
+            if np.linalg.norm(f) < 0.35:
+                f = project([0, 1, 0] if abs(n[1]) < 0.9 else [1, 0, 0])
+        f = f / np.linalg.norm(f)
+        across = np.cross(n, f)
+        across = across / max(float(np.linalg.norm(across)), 1e-9)
+        sa, sb = (float(x) for x in layer.get("size", [2.0, 3.0]))   # lock width, row spacing (units)
+        length = float(layer.get("length", 1.45))                    # lock length in rows (> 1: overlaps the next row)
+        jl = float(layer.get("length_jitter", 0.35))
+        taper0 = float(layer.get("taper", 0.15))                      # where along the lock it starts to narrow
+        curl = float(layer.get("curl", 0.35))                         # sideways sway of the tips (lock widths)
+        u = (P @ across) / sa
+        v = (P @ f) / sb
+
+        def lock(R, dv=0.0):
+            shift = np.mod(R, 2) * 0.5 + (hash3(R, np.zeros_like(R), np.full_like(R, 9), seed) - 0.5) * 0.3
+            uu = u + shift
+            C = np.floor(uu).astype(np.int64)
+            r1 = hash3(C, R, np.full_like(R, 1), seed)
+            r2 = hash3(C, R, np.full_like(R, 2), seed)
+            r3 = hash3(C, R, np.full_like(R, 3), seed)
+            L = length * (1 - jl / 2 + jl * r1)
+            t = (v + dv - R) / L
+            sway = curl * (r2 - 0.5) * np.clip(t, 0, 1) ** 2
+            s = (uu - C - 0.5 - (r3 - 0.5) * 0.2 - sway) / 0.5
+            prof = (1.0 + 0.12 * (r3 - 0.5)) * (1 - np.clip((t - taper0) / (1 - taper0), 0, 1) ** float(layer.get("point", 1.0)))
+            inside = (t >= 0) & (t <= 1) & (np.abs(s) <= prof)
+            return inside, t, s, C * 7919 + R, r1, r3, prof
+
+        R0 = np.floor(v).astype(np.int64)
+        inA, tA, sA, idA, jA, mA, pA = lock(R0 - 1)
+        inB, tB, sB, idB, jB, mB, pB = lock(R0)
+        dens = self.density
+        d = float(layer.get("shadow_px", 1.5)) / dens / sb
+        inA2 = lock(R0 - 1, -d)[0]
+        if "ramp" in layer:
+            rid[...] = self.ramp_id(layer["ramp"])
+            tone[...] = float(layer.get("tone", self.pal.mid(layer["ramp"])))
+        cov = inA | inB
+        t = np.where(inA, tA, tB)
+        s = np.where(inA, sA, sB)
+        lid = np.where(inA, idA, idB)
+        jit = np.where(inA, jA, jB)
+        mat = np.where(inA, mA, mB)
+        prof = np.where(inA, pA, pB)
+        k = cov
+        tone[k] += float(layer.get("gradient", 1.4)) * (t[k] - 0.45)
+        tone[k] -= float(layer.get("edge", 0.7)) * s[k] ** 2
+        tone[k] -= float(layer.get("side", 0.5)) * s[k]          # each lock is rounded: one side lit, one shaded
+        # a dark line along each lock's outline (about a texel wide) keeps neighbouring locks apart
+        rim_w = 2.0 / (sa * dens)
+        tone[k & (np.abs(s) > prof - rim_w) & (s > -0.2)] += float(layer.get("outline", -0.9))
+        tone[k] += float(layer.get("jitter", 0.5)) * (jit[k] - 0.5) * 2
+        tone[k & (mat < float(layer.get("matted", 0.15)))] += float(layer.get("matted_shift", -0.7))
+        # strands: 1-texel lines along each lock (their tone keyed on the lock, so neighbours don't line up)
+        sw = max(1.0, float(layer.get("strand_px", 1.0)))
+        strand = np.floor(u * sa * dens / sw).astype(np.int64)
+        rs = hash3(strand, lid, np.full_like(lid, 5), seed)
+        amt = float(layer.get("strands", 0.55))
+        tone[k] += np.where(rs[k] < 0.33, -amt, np.where(rs[k] > 0.72, amt * 0.8, 0.0))
+        # the shadow an upper lock casts just below its outline, and the undercoat in the gaps
+        tone[~inA & inB & inA2] += float(layer.get("shadow", -1.3))
+        tone[~cov] += float(layer.get("under", -2.0))
+        tip_from = float(layer.get("tip_from", 0.74))
+        tip = k & (t > tip_from)
+        if layer.get("tip_ramp"):
+            rid[tip] = self.ramp_id(layer["tip_ramp"])
+            tone[tip] = float(layer.get("tip_tone", 6.0)) + float(layer.get("tip_gradient", 1.2)) * (t[tip] - tip_from) / (1 - tip_from) \
+                - float(layer.get("edge", 0.7)) * 0.6 * s[tip] ** 2 + np.where(rs[tip] < 0.33, -amt * 0.6, 0.0)
+        elif layer.get("tip_shift"):
+            tone[tip] += float(layer["tip_shift"])
         return None
 
     def _drip(self, ctx, layer, seed):
