@@ -78,16 +78,16 @@ SHIELD_BLOCKING = dict(SHIELD, **{
     "firstperson_lefthand": disp((0, 180, -5), (5, 5, -11), 1.25),
 })
 
-# The Monolith Bulwark: the Obsidian Shield's layout, a tower shield (a little smaller in first person, so it doesn't
-# fill the view)
+# The Monolith Bulwark: the Obsidian Shield's layout, a tower shield (drawn at about vanilla-shield size in first
+# person, so it doesn't fill the view)
 BULWARK = dict(SHIELD, **{
-    "firstperson_righthand": disp((0, 180, 5), (-10, 2, -10), 1.1),
-    "firstperson_lefthand": disp((0, 180, 5), (10, 0, -10), 1.1),
+    "firstperson_righthand": disp((0, 180, 5), (-12, -1, -10), 0.75),
+    "firstperson_lefthand": disp((0, 180, 5), (12, -3, -10), 0.75),
     "fixed": disp((0, 180, 0), (-4.5, 4.5, -5), 0.48),
 })
 BULWARK_BLOCKING = dict(SHIELD_BLOCKING, **{
-    "firstperson_righthand": disp((0, 180, -5), (-15, 5, -11), 1.1),
-    "firstperson_lefthand": disp((0, 180, -5), (5, 5, -11), 1.1),
+    "firstperson_righthand": disp((0, 180, -5), (-16, 2, -11), 0.75),
+    "firstperson_lefthand": disp((0, 180, -5), (6, 2, -11), 0.75),
     "fixed": BULWARK["fixed"],
 })
 
