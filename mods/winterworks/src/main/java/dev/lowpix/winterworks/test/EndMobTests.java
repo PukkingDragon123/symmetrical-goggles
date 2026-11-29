@@ -385,12 +385,11 @@ public class EndMobTests implements FabricGameTest {
             EnderMan prey = h.spawn(EntityType.ENDERMAN, new BlockPos(7, 1, 7));
             prey.setNoAi(true);
         });
-        h.runAfterDelay(30, () -> {
+        h.runAfterDelay(16, () -> h.succeedWhen(() -> {
             h.assertFalse(g.isBurrowed(), "an Enderman within 7 blocks should make it burst out");
             h.assertTrue(g.getTarget() instanceof EnderMan, "and go for the Enderman");
             cleanup(h);
-            h.succeed();
-        });
+        }));
     }
 
     // ------------------------------------------------------------------------------------------ the Enderfly

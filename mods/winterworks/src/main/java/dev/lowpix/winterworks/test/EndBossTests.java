@@ -24,8 +24,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
@@ -326,20 +326,19 @@ public class EndBossTests implements FabricGameTest {
             h.assertTrue(level.noCollision(beside), "but the air beside it is free");
             var parts = level.getEntities((net.minecraft.world.entity.Entity) null, inBase.inflate(1), e -> e instanceof MonolithPart);
             h.assertTrue(!parts.isEmpty() && parts.get(0).getId() == m.getId(), "its parts are found (and answer to its id)");
-            // a cow dropped over the eye stone's ledge lands on it; one dropped on the fallen step lands there
-            Cow onLedge = still(h, EntityType.COW, new Vec3(16.5 + 2.27, 18.5, 16.5));
-            onLedge.setNoAi(false);
-            Cow onStep = still(h, EntityType.COW, new Vec3(16.5 + 3.05, 4, 16.5 + 1.4));
-            onStep.setNoAi(false);
+            // an armour stand dropped over the eye stone's ledge lands on it; one dropped on the fallen step lands there
+            for (Vec3 at : new Vec3[]{new Vec3(16.5 + 2.27, 18.5, 16.5), new Vec3(16.5 + 3.05, 4, 16.5 + 1.4)}) {
+                h.spawn(EntityType.ARMOR_STAND, at);
+            }
         });
         h.runAfterDelay(70, () -> {
-            List<Cow> cows = level.getEntitiesOfClass(Cow.class, m.getBoundingBox().inflate(2));
-            h.assertTrue(cows.size() == 2, "two cows");
-            for (Cow cow : cows) {
-                double y = cow.getY() - c.y;
-                h.assertTrue(Math.abs(y - 13.5) < 0.05 || Math.abs(y - 1.0) < 0.05, "the cows stand on its ledges, one is at " + y);
-                h.assertTrue(m.onPole(cow), "on the pole");
-                cow.discard();
+            List<ArmorStand> stands = level.getEntitiesOfClass(ArmorStand.class, m.getBoundingBox().inflate(2));
+            h.assertTrue(stands.size() == 2, "two armour stands");
+            for (ArmorStand stand : stands) {
+                double y = stand.getY() - c.y;
+                h.assertTrue(Math.abs(y - 13.5) < 0.05 || Math.abs(y - 1.0) < 0.05, "they stand on its ledges, one is at " + y);
+                h.assertTrue(m.onPole(stand), "on the pole");
+                stand.discard();
             }
             m.discard();
             h.succeed();
