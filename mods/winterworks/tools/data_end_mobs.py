@@ -197,7 +197,7 @@ def loot(ctx):
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:gucker_gland", "functions": [_count(0, 1), _looting(0, 1)]}]}])
     _loot(ctx, "entities/obolisk", "minecraft:entity", [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:obsidian_shard", "functions": [_count(2, 4), _looting(0, 1)]}]}])
-    # the Monolith Brute (END_UPDATE.md section 17): 2-3 Monolith Plates, its crest (always: the Bulwark's smithing
+    # the Monolith Brute (END_UPDATE.md section 18): 2-3 Monolith Plates, its crest (always: the Bulwark's smithing
     # template), and now and then one of its gem eyes
     _loot(ctx, "entities/monolith_brute", "minecraft:entity", [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:monolith_plate", "functions": [_count(2, 3), _looting(0, 1)]}]},

@@ -11,8 +11,8 @@ import net.minecraft.util.Mth;
  * The Monolith Brute (lowpix model `monolith_brute`, examples/src/monolith_brute.py: a giant golem built from the first
  * Monolith, density 2): `idle` always (or its lumbering `walk`), and over it the clip of what it is doing: `guard` (the
  * tower shield raised before it), `block` when a blow rings off the shield, `stagger` when an axe knocks it open,
- * `punch`, `bash`, `slam`, `grab`, `hold`, `throw`; `death` alone (it sinks to its knees and crashes down). Its gem eyes, seams, runes,
- * claw tips and crystal hearts glow; staggered, the glow gutters.
+ * `punch`, `bash`, `slam`, `grab`, `hold`, `throw`; `death` alone (it sinks to its knees and crashes down). Its gem
+ * eyes, seams, runes, claw tips and crystals glow; staggered, the glow gutters.
  */
 public class MonolithBruteRenderer extends EndMobRenderer<MonolithBrute> {
     public MonolithBruteRenderer(EntityRendererProvider.Context ctx) {

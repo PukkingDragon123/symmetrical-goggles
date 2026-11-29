@@ -1,0 +1,222 @@
+{
+  "name": "Monolith Bulwark",
+  "parts": 59,
+  "instances": 59,
+  "faces": 313,
+  "triangles": 626,
+  "vertices_flat": 1252,
+  "vertices_unique": 420,
+  "atlas": [
+    128,
+    256
+  ],
+  "atlas_fill": 0.618,
+  "texel_density": 2.0,
+  "colors_used": 55,
+  "palette": {
+    "obsidian": [
+      "#07040d",
+      "#100a1c",
+      "#1a112d",
+      "#25193d",
+      "#31234f",
+      "#402e63",
+      "#513c79",
+      "#654e90",
+      "#7c64a8",
+      "#9e8ac8"
+    ],
+    "crying": [
+      "#3a0b6e",
+      "#5a12a0",
+      "#7a1fd0",
+      "#9a3cf0",
+      "#b866ff",
+      "#d397ff",
+      "#ecc9ff",
+      "#fbf0ff"
+    ],
+    "eye": [
+      "#46075a",
+      "#6e0e86",
+      "#9a1fb4",
+      "#c13ddb",
+      "#de6cf2",
+      "#f0a6fb",
+      "#fcdcff",
+      "#ffffff"
+    ],
+    "endstone": [
+      "#4f4a35",
+      "#6d6a48",
+      "#8f8c5e",
+      "#b0ae78",
+      "#cdcc93",
+      "#e3e3ae",
+      "#f3f3cc"
+    ],
+    "purpur": [
+      "#3a2140",
+      "#55335c",
+      "#74497c",
+      "#93649b",
+      "#ae82b5",
+      "#c7a1cc",
+      "#ddc1e0"
+    ],
+    "meteor": [
+      "#0b0708",
+      "#130e0f",
+      "#1c1617",
+      "#262021",
+      "#312a2a",
+      "#3e3535",
+      "#4d4343",
+      "#625857",
+      "#867e7c",
+      "#bab4b0"
+    ],
+    "molten": [
+      "#3a0c5c",
+      "#6c1585",
+      "#a8237f",
+      "#e04a5a",
+      "#ff7d2a",
+      "#ffad35",
+      "#ffd76a",
+      "#fff4c2",
+      "#fffdf2"
+    ],
+    "iron": [
+      "#1e1d24",
+      "#33323b",
+      "#4b4a54",
+      "#65646e",
+      "#82818a",
+      "#a2a1a8",
+      "#c4c3c8",
+      "#e6e5e8"
+    ],
+    "crystal": [
+      "#3e0c55",
+      "#6c1a86",
+      "#a12fb4",
+      "#cf55d8",
+      "#ee8ef0",
+      "#ffc6fb",
+      "#fff2fe"
+    ],
+    "gold": [
+      "#2b1233",
+      "#4b1f3e",
+      "#73343f",
+      "#9c5441",
+      "#c27f4a",
+      "#dfac5e",
+      "#f2d27f",
+      "#fdf0b8"
+    ],
+    "leather": [
+      "#1c1016",
+      "#2c1a20",
+      "#3f262b",
+      "#553536",
+      "#6d4743",
+      "#875c52"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -7.907,
+      6.0,
+      -5.0
+    ],
+    "max": [
+      7.907,
+      40.828,
+      4.0
+    ],
+    "size": [
+      15.814,
+      34.828,
+      9.0
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "idle": 4.0
+  },
+  "joints": [
+    "shield",
+    "plate",
+    "rim_l",
+    "rim_r",
+    "rim_top",
+    "rim_bot",
+    "cap_0",
+    "cap_1",
+    "cap_2",
+    "cap_3",
+    "foot",
+    "foot_tip",
+    "crest",
+    "crest_plate",
+    "crest_ring",
+    "gem",
+    "gem_stone",
+    "gem_iris",
+    "seam",
+    "gauntlet_l",
+    "glow_l",
+    "back_l",
+    "cuff_l",
+    "band_l",
+    "knuckles_l",
+    "stud_l_0",
+    "stud_l_1",
+    "finger_l_0",
+    "finger_l_0_claw",
+    "finger_l_1",
+    "finger_l_1_claw",
+    "finger_l_2",
+    "finger_l_2_claw",
+    "finger_l_3",
+    "finger_l_3_claw",
+    "thumb_l",
+    "thumb_l_claw",
+    "gauntlet_r",
+    "glow_r",
+    "back_r",
+    "cuff_r",
+    "band_r",
+    "knuckles_r",
+    "stud_r_0",
+    "stud_r_1",
+    "finger_r_0",
+    "finger_r_0_claw",
+    "finger_r_1",
+    "finger_r_1_claw",
+    "finger_r_2",
+    "finger_r_2_claw",
+    "finger_r_3",
+    "finger_r_3_claw",
+    "thumb_r",
+    "thumb_r_claw",
+    "handle",
+    "grip",
+    "bracket_top",
+    "bracket_bot"
+  ],
+  "files": {
+    "monolith_bulwark.glb": "examples/output/monolith_bulwark.glb",
+    "monolith_bulwark.obj": "examples/output/monolith_bulwark.obj",
+    "monolith_bulwark.mtl": "examples/output/monolith_bulwark.mtl",
+    "monolith_bulwark.bbmodel": "examples/output/monolith_bulwark.bbmodel",
+    "monolith_bulwark_texture.png": "examples/output/monolith_bulwark_texture.png",
+    "monolith_bulwark_texture_x4.png": "examples/output/monolith_bulwark_texture_x4.png",
+    "monolith_bulwark_hero.png": "examples/output/monolith_bulwark_hero.png",
+    "monolith_bulwark_sheet.png": "examples/output/monolith_bulwark_sheet.png",
+    "monolith_bulwark_turntable.gif": "examples/output/monolith_bulwark_turntable.gif",
+    "monolith_bulwark_idle.gif": "examples/output/monolith_bulwark_idle.gif"
+  }
+}

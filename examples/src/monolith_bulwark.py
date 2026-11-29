@@ -1,5 +1,5 @@
 """Builds examples/monolith_bulwark.json: the Monolith Bulwark, a tower shield made from the Obsidian Shield and the
-Monolith Brute's plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md section 17), and the 32 x 32
+Monolith Brute's plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md section 18), and the 32 x 32
 icons of the Bulwark, the Monolith Plate and the Monolith Crest.
 
     python examples/src/monolith_bulwark.py examples/monolith_bulwark.json [--preview DIR]
@@ -15,7 +15,7 @@ Laid out like the vanilla ShieldModel in Minecraft model space, as obsidian_shie
 (0, 24, 0) = Minecraft (0, 0, 0); the plate at Minecraft z -2..-1; the grip behind it), so the vanilla shield's item
 display transforms hold it, a little bigger. Units are Minecraft pixels, density 2.
 
-Contract (END_UPDATE.md section 17). Bones: shield (root), handle, gauntlet_l, gauntlet_r (each with fingers
+Contract (END_UPDATE.md section 18). Bones: shield (root), handle, gauntlet_l, gauntlet_r (each with fingers
 finger_<n>_0..3), gem (the crest's gem eye: gem, gem_iris), crest. Clip: idle (4 s loop: the claws flex, the gem's iris
 glances about). Glow: the gem's iris and every crying-obsidian, eye, crystal and molten texel.
 """

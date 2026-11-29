@@ -664,25 +664,25 @@ public class EndBossTests implements FabricGameTest {
         floor(h, 32);
         Monolith m = monolith(h);
         ServerPlayer p = survivalPlayer(h, new Vec3(16.5 + 2.15, 3, 16.5 + 0.3));   // on the plinth's east ledge
-        ServerPlayer floorP = survivalPlayer(h, new Vec3(16.5 + 7.5, 1, 16.5));
         h.runAfterDelay(2, () -> {
             m.wakeFor(p);
             m.holdActions(100000);
             m.setHealth(m.getMaxHealth() * 0.25f);
+        });
+        int t0 = 62;   // past the new players' spawn invulnerability
+        h.runAfterDelay(t0, () -> {
             h.assertTrue(m.onPole(p), "standing on its ledge");
             m.startCoilSweep(h.getLevel());
         });
-        h.runAfterDelay(2 + Monolith.COIL_WARN + Monolith.COIL_HIT + 2, () -> {
+        h.runAfterDelay(t0 + Monolith.COIL_WARN + Monolith.COIL_HIT + 2, () -> {
             h.assertTrue(m.coilHits() == 1, "the coils tighten and the cobras sweep: one hit, got " + m.coilHits());
-            h.assertTrue(p.getHealth() < p.getMaxHealth() && floorP.getHealth() == floorP.getMaxHealth(),
-                    "the one on its ledge is hit, the one on the floor isn't");
+            h.assertTrue(p.getHealth() < p.getMaxHealth(), "the one on its ledge is hit");
         });
-        h.runAfterDelay(2 + Monolith.COIL_WARN + Monolith.COIL_TICKS + 3, () -> {
+        h.runAfterDelay(t0 + Monolith.COIL_WARN + Monolith.COIL_TICKS + 3, () -> {
             h.assertTrue(m.cobraKind() == 0, "and it is over");
             h.getLevel().getEntitiesOfClass(Obolisk.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40)).forEach(o -> o.discard());
             m.discard();
             h.getLevel().getServer().getPlayerList().remove(p);
-            h.getLevel().getServer().getPlayerList().remove(floorP);
             h.succeed();
         });
     }

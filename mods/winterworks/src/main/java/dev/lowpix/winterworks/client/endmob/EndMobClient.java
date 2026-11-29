@@ -19,7 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Client side of the Living End's creatures (docs/END_UPDATE.md sections 2, 4, 6-9, 17): the Enderfly, Gucker, Obolisk
+ * Client side of the Living End's creatures (docs/END_UPDATE.md sections 2, 4, 6-9, 18): the Enderfly, Gucker, Obolisk
  * and Monolith Brute renderers (lowpix exports when the mod has them, else {@link StandIns}), the spit, the three particles, the End
  * Bloom's glow overlay and cutout layers, End Glow's full-bright rendering (mixin.endmob.EndGlowLightMixin) and the End
  * Bulb's tooltip. Dev screenshots: {@link EndMobShots}.

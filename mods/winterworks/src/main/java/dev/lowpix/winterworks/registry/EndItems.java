@@ -51,11 +51,11 @@ public final class EndItems {
     public static final Item OBSIDIAN_SHARD = reg("obsidian_shard", new Item(new Item.Properties()));
     public static final Item OBSIDIAN_SHIELD = reg("obsidian_shield", new dev.lowpix.winterworks.endgear.ObsidianShieldItem(
             new Item.Properties().durability(1008).rarity(Rarity.UNCOMMON).fireResistant()));
-    /** The Monolith Brute's armour plate (section 17): the Obsidian Shield's second recipe and the Bulwark's upgrade. */
+    /** The Monolith Brute's armour plate (section 18): the Obsidian Shield's second recipe and the Bulwark's upgrade. */
     public static final Item MONOLITH_PLATE = reg("monolith_plate", new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
-    /** The crest of the Monolith Brute's shield (section 17; it always drops one): the Bulwark's smithing template. */
+    /** The crest of the Monolith Brute's shield (section 18; it always drops one): the Bulwark's smithing template. */
     public static final Item MONOLITH_CREST = reg("monolith_crest", new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
-    /** The Monolith Bulwark (section 17): a tower shield from the Obsidian Shield and Monolith Plates (smithing). */
+    /** The Monolith Bulwark (section 18): a tower shield from the Obsidian Shield and Monolith Plates (smithing). */
     public static final Item MONOLITH_BULWARK = reg("monolith_bulwark", new dev.lowpix.winterworks.endgear.MonolithBulwarkItem(
             new Item.Properties().durability(1680).rarity(Rarity.RARE).fireResistant()));
     public static final Item END_GLIDER = reg("end_glider", new dev.lowpix.winterworks.endgear.EndGliderItem(
@@ -72,7 +72,7 @@ public final class EndItems {
     public static final Item OBOLISK_SPAWN_EGG = reg("obolisk_spawn_egg",
             new SpawnEggItem(EndEntities.OBOLISK, 0x40286E, 0x9B4DFF, new Item.Properties()));
     public static final Item MONOLITH_BRUTE_SPAWN_EGG = reg("monolith_brute_spawn_egg",
-            new SpawnEggItem(EndEntities.MONOLITH_BRUTE, 0x2A1D44, 0xC13DDB, new Item.Properties()));
+            new SpawnEggItem(EndEntities.MONOLITH_BRUTE, 0x6A5296, 0xE08CF0, new Item.Properties()));
     public static final Item DRAGONLING_SPAWN_EGG = reg("dragonling_spawn_egg",
             new SpawnEggItem(EndEntities.DRAGONLING, 0x4A3870, 0xB070D8, new Item.Properties()));
     public static final Item MONOLITH_SPAWN_EGG = reg("monolith_spawn_egg",

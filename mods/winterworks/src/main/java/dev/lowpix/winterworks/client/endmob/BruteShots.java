@@ -43,7 +43,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Dev-only screenshots of the Monolith Brute, the Monolith Bulwark and the Monolith's serpents (docs/END_UPDATE.md
- * sections 11 and 17): with -Dwinterworks.bruteshots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under
+ * sections 11 and 18): with -Dwinterworks.bruteshots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under
  * xvfb-run) the client makes a fresh world, goes to the End, raises a Monolith Tower and saves
  * screenshots/winterworks_brute_*.png in the End's normal light: the whole tower with its great serpent, a cobra
  * striking at a villager at its foot, a cobra spitting venom, then on the arena the Brute from four sides, close on

@@ -44,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Monolith Brute (docs/END_UPDATE.md section 17): a giant golem mini-boss built from the first Monolith, 2.5 x 5
+ * The Monolith Brute (docs/END_UPDATE.md section 18): a giant golem mini-boss built from the first Monolith, 2.5 x 5
  * blocks: a slab chest and head with three gem eyes, giant arms ending in stone gauntlets, stubby legs, and a huge
  * obsidian tower shield on its left arm. 240 health, armour 16, a purple boss bar while it fights.
  *
@@ -330,7 +330,7 @@ public class MonolithBrute extends Monster {
             grabCooldown--;
         }
         LivingEntity t = getTarget();
-        boolean has = t != null && t.isAlive() && !(t instanceof Player p && (p.isSpectator() || p.isCreative()));
+        boolean has = t != null && t.isAlive() && !t.isSpectator() && t.canBeSeenAsEnemy();
         tickBossBar(has);
         switch (act()) {
             case IDLE -> {
@@ -496,7 +496,7 @@ public class MonolithBrute extends Monster {
         sl.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.3, at.z, 1, 0, 0, 0, 0);
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SLAM_RADIUS + 1.5, 1.5, SLAM_RADIUS + 1.5),
                 e -> e != this && e.isAlive() && !(e instanceof MonolithBrute) && !(e instanceof Obolisk)
-                        && !(e instanceof Player p && (p.isSpectator() || p.isCreative())))) {
+                        && !(e instanceof Player p && (p.isSpectator() || p.getAbilities().invulnerable)))) {
             double dx = e.getX() - at.x, dz = e.getZ() - at.z;
             double d = Math.sqrt(dx * dx + dz * dz);
             if (d > SLAM_RADIUS || e.getY() > at.y + 1.6 || e.getY() < at.y - 1.5) {

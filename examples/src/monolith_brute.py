@@ -1,5 +1,5 @@
 """Builds examples/monolith_brute.json: the Monolith Brute, the giant golem mini-boss of the Winterworks "Living End"
-(mods/winterworks/docs/END_UPDATE.md section 17).
+(mods/winterworks/docs/END_UPDATE.md section 18).
 
     python examples/src/monolith_brute.py examples/monolith_brute.json
 
@@ -23,7 +23,7 @@ eye on the crest). No fleshy eyes, no sawtooth trims.
 Units are Minecraft pixels (16 per block), density 2, every box size a multiple of 0.5. Faces +Z, "left" is +X; its
 feet on y = 0.
 
-Contract (END_UPDATE.md section 17). Bones: body (root, the hips), leg_l/r > shin_l/r > foot_l/r, waist > chest (the
+Contract (END_UPDATE.md section 18). Bones: body (root, the hips), leg_l/r > shin_l/r > foot_l/r, waist > chest (the
 torso) > head (eye_0 top, eye_1 lower left, eye_2 lower right, each with eye_k_gem, _gem2, _gem3 and the iris card
 iris_k; brow_0..2; crown with spire_*), shoulder_l/r (pauldrons, crystal_<n>_0..2) > arm_l/r > forearm_l/r > hand_l/r
 (palm_<n>, back_<n>, seam_<n>, knuckles_<n>, knuckle_<n>_0..3 with stud_<n>_0..3, finger_<n>_0..3 with _plate, _tip,
@@ -198,7 +198,7 @@ for s, n in ((1, "l"), (-1, "r")):   # the two gauntlets in relief, backs out, l
     part(f"shield_cuff_{n}", "shield", [9.5, 4, 1.5], "gold", rel=(gx, -10, 2.25))
     part(f"shield_knuckles_{n}", "shield", [10, 3, 2], "knuckle_bar", rel=(gx, 10.5, 2.75))
     for j, x in enumerate((-2.5, 2.5)):
-        part(f"shield_stud_{n}_{j}", f"shield_knuckles_{n}", [1.5, 1.5, 1], "stud", rel=(gx + x, 10.5, 4.0), rot=(0, 0, 45))
+        part(f"shield_stud_{n}_{j}", f"shield_knuckles_{n}", [1.5, 1.5, 1], "stud", rel=(x, 0, 1.25), rot=(0, 0, 45))
     for k in range(4):
         x = gx + s * (-3.6 + 2.4 * k)
         f = part(f"shield_finger_{n}_{k}", "shield", [2, 3.5, 2], "finger", rel=(x, 12.0, 2.75), offset=(0, 1.75, 0),

@@ -241,9 +241,16 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   for a wing beat), **End Bulbs** (eat one to shine like a torch), **Dragonlings** (throw the egg into the void three
   times; tame, grow, saddle, armour and ride them, with fire breath), a **harder Ender Dragon** (dives, grabs, a
   second phase with an eclipse, four wings, light beams, regrowing crystals, rising towers and Obolisks), and **the
-  Monolith**, a 16-block living pillar of obsidian atop its tower: solid, with ledges to climb, an eye on every side
+  Monolith**, a 16-block living pillar of obsidian atop its tower, a great obsidian serpent coiled round it: solid,
+  with ledges to climb, an eye on every side
   (whichever eyes see you stare to petrify you, so circle it) and four giant hands that burst from the floor to slam,
-  sweep, grab and quake; its eyes make the Monolith Wand.
+  sweep, grab and quake; its crown cobras and the great serpent strike at you on or near the pillar, spit venom across
+  the arena and, at the end, sweep you off its ledges; its eyes make the Monolith Wand. Its second phase calls a
+  **Monolith Brute**: a giant obsidian golem (2.5 x 5 blocks, a boss bar) with three gem eyes, giant arms ending in
+  stone gauntlets and a tower shield that blocks everything from the front until an axe staggers it or you flank it;
+  it punches, shield-bashes, slams the ground, grabs and throws. Brutes also guard the tower and the Obsidian Ruins.
+  Their **Monolith Plates** make the Obsidian Shield, and their **Monolith Crest**, an Obsidian Shield and a plate make
+  the **Monolith Bulwark**, a tower shield that blocks a wider arc with a stronger shockwave.
 * Obsidian and meteorite building sets, Obsidian Ruins and End Shrines.
 
 ## 0.4 fixes
@@ -319,6 +326,34 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 | ![The Obolisk awake](docs/screenshots/round3_fix_obolisk_awake.png) | ![An Obolisk disguised as rock](docs/screenshots/round3_fix_obolisk_disguised.png) |
 | ![The Obolisk rears to slam](docs/screenshots/round3_fix_obolisk_slam_rear.png) | ![It rises with a blazing stare](docs/screenshots/round3_fix_obolisk_rise.png) |
 
+## The Monolith Brute, the Monolith Bulwark and the Monolith's serpents ([docs/END_UPDATE.md](docs/END_UPDATE.md) sections 11 and 18)
+
+* **The Monolith Brute**: a giant golem mini-boss (2.5 x 5 blocks, 240 health, a boss bar) built from the first
+  Monolith: a slab chest with a meteorite heart, a slab head with three gem eyes under heavy lids, crystal-spiked
+  pauldrons, giant arms ending in stone gauntlets (knuckle plates, glowing seams, meteorite studs, crystal claws),
+  stubby legs and a tower shield. It raises the shield (frontal blows and arrows are blocked; flank it, or knock it
+  aside with an axe) and punishes: punches, shield bashes, fist slams with a shockwave, grabs and throws. It keeps the
+  Monolith Tower's door and the Obsidian Ruins, roams the Dead End, and joins the Monolith's second phase. It drops
+  Monolith Plates (a new Obsidian Shield recipe), always its Monolith Crest, and sometimes a Monolith Eye.
+* **The Monolith Bulwark** (Monolith Crest + Obsidian Shield + Monolith Plate in a smithing table): a tower shield with
+  the Brute's guard on its face; it blocks a wider arc and its shockwave is stronger.
+* **The Monolith** lost Medusa and the crown-bearers: one great obsidian serpent now coils round the pillar from the
+  plinth to the crown, its head rearing among the cobras. The serpents attack: the **Cobra Strike** (on or near the
+  pillar), the **Venom Spit** (across the arena) and, in the last phase, the **Coil Sweep** (off its ledges).
+
+![The golem from four sides (lowpix)](docs/screenshots/brute_model_four_sides.png)
+![A gauntlet and the shield, close (lowpix)](docs/screenshots/brute_model_gauntlet_and_shield.png)
+
+| | |
+|---|---|
+| ![The Monolith Brute, front](docs/screenshots/brute_side_front.png) | ![Its left side, the shield](docs/screenshots/brute_side_left.png) |
+| ![Its back](docs/screenshots/brute_side_back.png) | ![Its right side](docs/screenshots/brute_side_right.png) |
+| ![Its gauntlet](docs/screenshots/brute_hands.png) | ![Its shield](docs/screenshots/brute_shield.png) |
+| ![In its guard](docs/screenshots/brute_guard.png) | ![Punching](docs/screenshots/brute_punch.png) |
+| ![The Bulwark held](docs/screenshots/brute_bulwark_held.png) | ![Blocking with the Bulwark](docs/screenshots/brute_bulwark_blocking.png) |
+| ![The Monolith and its great serpent](docs/screenshots/brute_monolith_serpent.png) | ![A cobra flares its hood](docs/screenshots/brute_cobra_warn.png) |
+| ![The Cobra Strike](docs/screenshots/brute_cobra_strike.png) | ![The Venom Spit](docs/screenshots/brute_cobra_venom_spit.png) |
+
 ## The Withered Javelin
 
 The Netherite Spear is gone (vanilla has its own spear now); the Withered Commander's weapon comes back as the
@@ -343,7 +378,7 @@ The Netherite Spear is gone (vanilla has its own spear now); the Withered Comman
 
 ```bash
 ./gradlew build                 # the mod jar in build/libs
-./gradlew runGametest           # headless GameTests (392)
+./gradlew runGametest           # headless GameTests (454)
 xvfb-run -a ./gradlew runShowcase       # boots the client, builds scenes, saves in-game screenshots to run/showcase/screenshots
 xvfb-run -a ./gradlew runShowcase -PshowcaseMode=hex   # only the Amber Age and Hexes & Havoc scenes
 xvfb-run -a ./gradlew runShowcaseCold   # a real generated world: finds and photographs Ice Caves, a frozen tomb, Dead Caves, a Dig Site

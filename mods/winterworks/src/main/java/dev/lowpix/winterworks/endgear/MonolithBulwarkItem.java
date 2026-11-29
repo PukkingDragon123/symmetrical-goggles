@@ -13,7 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Monolith Bulwark (docs/END_UPDATE.md section 17): a tower shield made in a smithing table from the Obsidian Shield
+ * The Monolith Bulwark (docs/END_UPDATE.md section 18): a tower shield made in a smithing table from the Obsidian Shield
  * and Monolith Plates. Everything the Obsidian Shield does (half of every blocked hit thrown back, the sneak-block
  * shockwave, wear, axes knock it down), and more: it covers a wider arc (blows from up to 120 degrees off where you
  * face, the vanilla shield's 90; mixin.endgear.EndGearLivingEntityMixin) and its shockwave is stronger (radius 6, 6

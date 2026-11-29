@@ -29,7 +29,7 @@ public final class EndEntities {
     public static final EntityType<dev.lowpix.winterworks.endboss.MonolithHand> MONOLITH_HAND = reg("monolith_hand",
             EntityType.Builder.<dev.lowpix.winterworks.endboss.MonolithHand>of(dev.lowpix.winterworks.endboss.MonolithHand::new,
                     MobCategory.MISC).sized(2.4f, 7.0f).fireImmune().noSave().clientTrackingRange(10).updateInterval(1));
-    /** The Monolith Brute (section 17): the golem 2.5 x 5 (its arms and shield reach a little past the box). */
+    /** The Monolith Brute (section 18): the golem 2.5 x 5 (its arms and shield reach a little past the box). */
     public static final EntityType<dev.lowpix.winterworks.endmob.MonolithBrute> MONOLITH_BRUTE = reg("monolith_brute",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.MonolithBrute::new, MobCategory.MONSTER).sized(2.5f, 5.0f)
                     .eyeHeight(3.75f).fireImmune().clientTrackingRange(12));

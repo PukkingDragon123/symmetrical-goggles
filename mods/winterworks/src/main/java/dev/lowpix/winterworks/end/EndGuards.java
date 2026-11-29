@@ -18,7 +18,7 @@ import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * The disguised Obolisks and the Monolith Brutes that guard the Living End's structures (docs/END_UPDATE.md sections 3
- * and 17). Structures are built
+ * and 18). Structures are built
  * on world-generation threads, where nothing may be added to the level, so each piece queues its guards' spots
  * here; on the server thread they are saved with the level and spawned through {@code Obolisk.spawnDisguised} once
  * their chunk is loaded and ticking (they stand on the ground found there). Until the mobs land spawnDisguised

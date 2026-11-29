@@ -138,7 +138,8 @@ It breathes, glares, treads heavily, and rears high before it slams.
   `brow_l/r`, `shoulder_l/r`, `crown` (spires `crown_4`, `crown_5`), `shard_*`, `spine_*`, `foot_*`. Clips: `disguised`
   (loop), `rise` (2.0 s), `idle`, `walk`, `slam` (1.2 s, the impact at 0.68 s), `settle` (1.5 s). Glow: the iris and
   every crying-obsidian texel.
-* **Obsidian Shield** (`obsidian_shield`; 6 shards + 1 iron ingot, shield shape; 1008 durability): a shield that
+* **Obsidian Shield** (`obsidian_shield`; 6 shards + 1 iron ingot, shield shape, or `SPS` / `SPS` / ` S ` with
+  S obsidian_shard and P `monolith_plate` (section 18); 1008 durability, repaired with shards or plates): a shield that
   reflects 50% of blocked damage back at the attacker, and when you start blocking while sneaking, releases a knockback
   shockwave (radius 4.5, 4 damage, no block damage; 5 s cooldown). The high-resolution 3D model (density 4, vanilla
   shield size and layout: fitted obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with
@@ -194,7 +195,25 @@ No legs, no floating body: it is the pillar.
   everyone off (4 damage, flung outward). The hands don't reach you up there.
 * **Weak spots**: a hit on an open eye (an arrow, or a blade aimed at it) does double damage and makes that eye flinch
   shut for 3 s (ending its stare). Other projectiles do half.
-* **Summons** 2 Obolisks at 66% and 33% and every 45 s below 66% (at most 4).
+* **Summons** 2 Obolisks at 66% and 33% and every 45 s below 66% (at most 4 summons alive); in its second phase a
+  Monolith Brute (section 18) comes in place of one of them (one Brute at a time).
+* **Its serpents attack** (round 4). The four crown cobras and the great serpent (below) each sit at a fixed place
+  (`Monolith.SNAKE_ROOT` / `SNAKE_HEAD`, from the model's bones: examples/src/monolith.py `LOCATORS`). Every attack is
+  telegraphed: the attacker's hood flares and it rears (clip `rear_k`), a hiss, violet motes and crying-obsidian drops
+  at its jaws. One serpent attack at a time, on its own timer (held by `holdActions`):
+  * **Cobra Strike**: when its prey is on or near the pillar (its ledges, more than 2.5 blocks up within 12 of it, or
+    within 5.5 of its axis at its foot) and within 16 blocks of a serpent's root, the nearest serpent that reaches strikes
+    (from the second phase the great serpent's head can lead it). 1.1 s of warning (it follows you, then locks on
+    0.3 s before the lunge), a 0.25 s lunge: the renderer drives it, the segments flying out along an arc onto the target,
+    coming apart and held together by bands of violet light; the bite: 12 damage within 1.8 blocks and a hard knock away
+    from the stone; then it snaps back. Every 4 / 3 / 2.25 s by phase.
+  * **Venom Spit**: prey out on the arena (more than 6 blocks from its axis) in sight of a cobra: the nearest cobra
+    rears, then spits 1 / 2 / 3 arcing globs (`monolith_venom`, 0.3 s apart) at where you will be: 3 damage, Poison II
+    for 5 s and Slowness II for 2 s to whoever it hits and anyone within 2.25 blocks of the splash. Every 6 / 4.5 / 3.5 s.
+  * **Coil Sweep** (last phase, when someone is on its ledges or up round its crown): every hood flares (1.2 s, light
+    runs up the coils), then the great serpent's coils tighten round the stone, a swell running up its body, while the
+    four cobras lean out and sweep round the crown (clip `coil`, 1.6 s): everyone on its ledges or within 7 blocks of
+    its axis above 12.5 blocks takes 8 and is flung off. 5 s before the next.
 * Phases: 100-66% stares, slams and sweeps, one hand at a time; 66-33% plus grabs and summons, two hands, faster;
   below 33% plus the quake, four hands, faster stares, fastest.
 * It sleeps (eyes narrowed to glowing slits) until a player comes within 22 blocks in sight of an eye or within 7
@@ -210,7 +229,19 @@ No legs, no floating body: it is the pillar.
   gilded neckline, a belt of gold and crystal and a hem band, her shoulders and sleeved arms cradling a caged End
   crystal before her breast; her head on the middle mass, a calm face (closed eyes glowing softly under arched
   brows, a carved nose, full lips) framed by carved hair and a gold fillet, four small serpent locks curling from her
-  hair to her shoulders. Round her neck a gilded ring (inlaid with a crystal line) bears **ten atlantes**, spaced
+  hair to her shoulders. **Round 4 (the user: "remove the Medusa and the men's faces, and add a snake wrapping around
+  instead")**: Medusa and the ten atlantes are gone (and the ring they stood on); their stone keeps carved bands of
+  gold, crystal and runes, the crystal she held floats in a gilded niche on the front of the lower mass, and **one great
+  obsidian serpent** coils round the pillar: its tail along the plinth's north ledge, its body winding twice round the
+  lower and middle masses (rising and dipping as it goes, riding over each step), up the eye stone's north face between
+  its eye and the north-east pilaster, over the ledge under the cap, and its neck rearing up behind the crown, its head
+  over the great End crystal among the cobras, looking out across the arena. A smooth chain of angled segments, each
+  rounded by a diamond along it into an octagon: stylised scales, a ribbed meteorite belly, a glowing dorsal line, gold
+  bands and meteorite and crystal inlays on the side that faces out; the head with a crest, gold scutes, two fangs and
+  glowing gem eyes on its brow, no fleshy details. It breathes (a slow swell runs up its coils, in `idle`). It is
+  visual only: the collision is the masses' as before; its body segments hang from the mass they lie on (so they fall
+  with it), its neck from the cap. The paragraph below describes round 3; where it speaks of Medusa and the bearers,
+  read the great serpent. Round her neck a gilded ring (inlaid with a crystal line) bears **ten atlantes**, spaced
   evenly with a gap before her face and behind her: men of polished obsidian standing with their backs to her, heads
   bowed, arms raised, holding up the crown on their hands, muscles shaded, veins of crying obsidian pulsing in their
   limbs. The **crown** is the eye stone and the cap: gilded pilasters, rune columns, a diadem of runes between inlaid
@@ -239,7 +270,10 @@ No legs, no floating body: it is the pillar.
   every 4, 3, 2 ticks by phase, a whisper of it asleep. When an eye locks on it flares (a white-violet burst, ender
   light pulled into it); when a hand erupts the hand throws up a column of violet light, a flash and a ring over the
   floor, and a surge of light climbs the Monolith's veins (`EVENT_ERUPT`) with a burst of motes.
-* Model `monolith` (examples/src/monolith.py, density 2): bones `body`, the masses `base` (`plinth_step`,
+* Model `monolith` (round 4 replaces Medusa's and the bearers' bones with the great serpent: `serpent_0..N` (body
+  segments, each with `_r`, under the mass they lie on), `serpent_neck_0..6` (a chain from `cap`), `serpent_head` with
+  `serpent_snout`, `serpent_jaw`, `serpent_crest`, `serpent_eye_l/r`, `serpent_scute_l/r`; the niche `niche`,
+  `niche_back`; new clips `rear_0..4` (1.0 s, held: 0..3 the cobras, 4 the great serpent) and `coil` (1.6 s)) (examples/src/monolith.py, density 2): bones `body`, the masses `base` (`plinth_step`,
   `corner_0..3`), `step`, `lower` (her robe: `neck`, `shoulder_l/r`, `arm_l/r` > `forearm_l/r` > `hand_l/r`, and the
   `stylobate` ring holding `atlas_0..9`, each with `_leg_l/r`, `_hips`, `_waist`, `_torso`, `_neck`, `_head`,
   `_arm_l/r` > `_forearm_l/r`), `middle` (her head: `face` with `nose`, `brow`, `lips`; `hair_l/r`; the serpent locks
@@ -334,7 +368,8 @@ Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_sp
 `blinding_dust`, `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`. Key: `key.winterworks.dragon_breath`.
 Round 2 adds the items `end_pollen` and `stew_of_eclipse`, the components `glider_charge`, `glider_heat` and
 `glider_overheated`, and the particles `glider_rock`, `glider_spark`, `glider_ember` and `end_pollen`. Round 3 adds
-the Monolith's aura particles `monolith_mote` and `monolith_haze`.
+the Monolith's aura particles `monolith_mote` and `monolith_haze`. Round 4 adds the entities `monolith_brute` and
+`monolith_venom`, the items `monolith_plate`, `monolith_crest`, `monolith_bulwark` and `monolith_brute_spawn_egg`.
 
 ## 15. Art files (exact paths under `assets/winterworks/textures/`)
 * Blocks (16 x 16, vanilla style): `block/end_grass_block_top`, `block/end_grass_block_side`, `block/end_grass`,
@@ -433,3 +468,58 @@ charge and meteorite; section 11's petrifying use stays.
   (`-Dwinterworks.wandshots=true`: screenshots `docs/screenshots/wand_v3_*.png`), mixins `WandHolderMixin`,
   `WandArmsMixin`; sounds synthesised in `tools/sounds/recipes.json`; particle art `examples/src/monolith_wand_fx.py`.
   GameTests `EndGearTests.wandChargeTimingAndEarlyRelease`, `wandSummonsMeteoriteOnTarget`.
+
+## 18. The Monolith Brute (`monolith_brute`), Monolith Plates and the Monolith Bulwark (round 4)
+The user: "Use the old Monolith model, the one with hands, and make it a brute version with really cool hands ... it
+uses shields", then "Make it better, with giant arms too, more humanoid, not a tower: a giant golem boss with a shield."
+* **Look** (examples/src/monolith_brute.py, density 2): a humanoid golem 2.5 x 5 blocks (entity box 2.5 x 5, eye height
+  3.75) built from the first Monolith (git 7593339): its slab is a broad chest of glassy obsidian with a fused lump of
+  meteorite at its heart (gold-rimmed), rune channels and glowing seams; a slab-like head sits low between its shoulders
+  with the three gem eyes (faceted violet gems with a clean glowing iris, in carved sockets) under heavy gold-edged lids,
+  a crown band with a few crystal-hearted spires; massive pauldrons trimmed in gold with a cluster of crystal spikes on
+  each; two giant arms (upper arm, banded forearm) ending in the gauntlets: meteorite-stone palms armoured in obsidian,
+  a glowing violet seam round each hand, a back plate with a glowing rune ring, a knuckle bar with four knuckle plates
+  each set with a meteorite stud, armoured fingers with crystal claws (burning tips), a thumb, a gold-banded bracer;
+  thick, stubby legs (knee plates, gold-banded shins, broad meteorite feet). On its left arm a huge tower shield in the
+  Bulwark's look (banded meteorite rim, gold corner caps, a field of obsidian with two gauntlets in relief, a glowing
+  seam where their little fingers meet, a gem eye on the crest). No fleshy eyes, no sawtooth trims.
+  Bones: `body` (hips) > `leg_l/r` > `shin_l/r` > `foot_l/r`; `waist` > `chest` > `head` (`eye_0..2` with `eye_k_gem`,
+  `_gem2`, `_gem3`, `iris_k`; `brow_0..2`; `crown`, `spire_*`), `shoulder_l/r` (`crystal_<n>_0..2`) > `arm_l/r` >
+  `forearm_l/r` > `hand_l/r` (`palm_`, `back_`, `seam_`, `knuckles_`, `knuckle_<n>_0..3`, `stud_<n>_0..3`,
+  `finger_<n>_0..3` with `_plate`, `_tip`, `_claw`, `_claw_tip`, `thumb_<n>` with `_plate`, `_tip`, `_claw`, `cuff_`,
+  `band_`); `shield` (on `forearm_l`). Clips: `idle` (4 s), `walk` (1.6 s, a lumbering stride: it drops onto each
+  footfall and rolls over the planted leg), `guard` (the shield raised square before it, its eyes over the rim, its
+  right fist drawn back), `block` (0.4 s), `stagger` (1.4 s), `punch` (1.0 s, a twisting wind-up, lands at 0.55 s),
+  `bash` (1.0 s, the shield smashed forward at 0.55 s), `slam` (1.4 s, the fist raised high and brought down at 0.9 s),
+  `grab` (0.7 s), `hold` (loop), `throw` (0.9 s, lets go at 0.5 s), `death` (3.0 s: the shield slips, it sinks to its
+  knees, sways and crashes forward). Glow: irises, gems, seams, runes, claw tips, crystals, magma.
+* **Stats**: 240 health, armour 16 (toughness 6), knockback resistance 0.95, fire immune, 120 XP; a purple boss bar
+  for the players within 32 blocks while it fights. Its gem eyes and crystals glow; it is lit from within a little
+  (block light 7 at least).
+* **Guard and punish.** With a target within 16 blocks it raises its shield (`guard`, up to 4 s): it lumbers forward
+  and turns slowly behind it (4 degrees a tick: circle it). Every blow and projectile from the front (within 70 degrees
+  of where it faces) is blocked the vanilla way (arrows bounce off, a melee attacker is pushed back); piercing arrows and
+  blows nothing blocks get through, and so does everything from the sides and back. An axe blow on the shield (vanilla's
+  rule) or any blocked blow of 10 or more breaks its guard: it staggers for 1.4 s, open and taking 1.5 times the damage,
+  and can't raise its shield for 5 s. Having blocked two blows with you in reach it answers with a shield bash. When its
+  guard drops it punishes, each blow after a heavy wind-up: a **punch** (12; then often a bash), a **shield bash**
+  (9 and a hard shove), a **slam** of its fist that shakes the floor (14 within 4 blocks of the impact and knocked up),
+  or a **grab** from close in front: held up in its fist and crushed (3 every half second for 1.5 s), then thrown (6).
+* **Spawns**: a Brute keeps the Monolith Tower's door and the Obsidian Ruins (`end.EndGuards`, queued like the Obolisk
+  guards, persistent), rare in the Dead End (weight 1 of the monsters), and one joins the Monolith's second phase.
+* **Drops** (`entities/monolith_brute`): 2-3 `monolith_plate` (+Looting), always one `monolith_crest`, and a
+  `monolith_eye` 12% of the time (15% +3% per Looting level).
+* **Monolith Plate** (`monolith_plate`): a thick faceted obsidian armour plate with a glowing rune, gold trim and
+  meteorite studs (32 x 32 icon). The Obsidian Shield's second recipe; the Bulwark's upgrade material; repairs both.
+* **Monolith Crest** (`monolith_crest`): the gem eye from the crest of its shield in its gold setting (32 x 32 icon):
+  the Bulwark's smithing template.
+* **Monolith Bulwark** (`monolith_bulwark`; smithing table: `monolith_crest` + `obsidian_shield` + `monolith_plate`,
+  keeping the shield's enchantments and wear; 1680 durability, rare, fire resistant; Unbreaking and Mending): a tower
+  shield that does all the Obsidian Shield does (half of every blocked hit thrown back, wear, axes knock it down) and
+  more: it covers a wider arc (blows from up to 120 degrees off where you face; vanilla's shield 90;
+  `mixin.endgear.EndGearLivingEntityMixin`) and its sneak-block shockwave is stronger (radius 6, 6 damage, a harder
+  shove; 5 s cooldown). The 3D model (examples/src/monolith_bulwark.py, density 2, the vanilla shield's layout, 14 x 28
+  px): the Brute's guard on a tower shield, two stone gauntlets in relief, backs out, little fingers meeting over a
+  glowing seam, knuckle bars with meteorite studs, crystal claw tips, a banded meteorite rim with gold corner caps, a
+  gem eye on the crest, a pointed foot, the grip behind (bones `shield`, `handle`, `gauntlet_l/r`, `gem`, `crest`;
+  clip `idle`: the claws flex, the gem glances about); the 32 x 32 icon in slots.

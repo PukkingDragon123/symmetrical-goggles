@@ -26,7 +26,7 @@ import org.jetbrains.annotations.Nullable;
  * override), hold it like a shield: at the side, raised when blocking (covering as much of the view as vanilla's),
  * in either hand.
  *
- * <p>The Monolith Bulwark (docs/END_UPDATE.md section 17) is drawn the same way from its own model and icon.
+ * <p>The Monolith Bulwark (docs/END_UPDATE.md section 18) is drawn the same way from its own model and icon.
  *
  * <p>When its cooldown starts (the sneak-use shockwave, or an axe knocking the guard down) the shield in first person
  * slams forward and springs back, the eye wide and blazing, and the crest shudders.

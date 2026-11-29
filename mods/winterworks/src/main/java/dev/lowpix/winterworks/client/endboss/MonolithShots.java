@@ -42,8 +42,8 @@ import org.jetbrains.annotations.Nullable;
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a fresh world, goes to the End, raises a
  * Monolith Tower on the main island (/place structure) and saves screenshots/winterworks_monolith_*.png, first in the
  * End's normal light (no night vision) and then during an eclipse: the whole boss on its tower, its face, an eye turning
- * in its socket to follow the camera (square on, left, right, from below), the crown of cobras, Medusa's face, the
- * crown-bearers, a hand
+ * in its socket to follow the camera (square on, left, right, from below), the crown of cobras, the great serpent's
+ * head over the crown, its coils round the stone, a hand
  * erupting, an eye locking on, its aura in phase 3 and the quake's four hands erupting. Then it quits.
  */
 final class MonolithShots {
@@ -155,11 +155,11 @@ final class MonolithShots {
             // the crown of cobras round the great End crystal, and a coiled serpent rearing under the eye stone
             at(t += 2, () -> server(srv -> look(srv, mono.add(9.5, 20.5, 6.5), mono.add(0, 17.0, 0))));
             at(t += 40, () -> shot(p + "_snakes"));
-            // Medusa's face between the crown-bearers, and the bearers holding up the crown
-            at(t += 2, () -> server(srv -> look(srv, mono.add(0.4, 8.6, 9.0), mono.add(0, 8.0, 2.0))));
-            at(t += 30, () -> shot(p + "_medusa"));
-            at(t += 2, () -> server(srv -> look(srv, mono.add(7.5, 9.0, 6.0), mono.add(2.4, 8.2, 1.6))));
-            at(t += 30, () -> shot(p + "_bearers"));
+            // the great serpent's head rearing over the crown, and its coils round the stone
+            at(t += 2, () -> server(srv -> look(srv, mono.add(2.0, 22.5, 9.5), mono.add(0, 20.0, 0.5))));
+            at(t += 30, () -> shot(p + "_serpent"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(9.5, 7.5, 9.0), mono.add(1.5, 6.5, 1.0))));
+            at(t += 30, () -> shot(p + "_coils"));
         }
         // (the camera moves first and settles; the move starts after, so the shot lands on the moment)
         at(t += 2, () -> server(srv -> look(srv, mono.add(12, 6.5, -13.5), mono.add(5, 3.5, -2))));
