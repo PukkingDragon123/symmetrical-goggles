@@ -226,5 +226,6 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 * **Turtles** (later verdict: "Keep the turtle vanilla, and make the armour look like the vanilla turtle"): turtles are
   drawn by vanilla's renderer, model and texture again (this replaces 7.4's new models; the hiding, clutches, basking,
   surfacing and shard drops stay; hidden, vanilla's head and flippers tuck in). The Turtle Shell diving set keeps its
-  construction in the vanilla turtle's greens and simple scutes, vanilla-teal prismarine and no brass; its four icons
-  stay 32 x 32 originals in that palette. See OCEAN_UPDATE.md sections 4 and 5.
+  construction, made of textured turtle ("a lot more like a turtle, a lot more textured"): real scutes (seams, raised
+  bevels, growth rings, worn chips) in the vanilla turtle's greens, a cream plastron, olive and green skin scales,
+  prismarine only as small teal accents, no brass; its four icons stay 32 x 32 originals in that look. See OCEAN_UPDATE.md sections 4 and 5.

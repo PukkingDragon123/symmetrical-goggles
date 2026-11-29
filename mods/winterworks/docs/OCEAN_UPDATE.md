@@ -106,32 +106,37 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
 * (Round 2: the **Retreat** was removed, with its closed-shell model and sound. The chestplate is the remodelled 3D
   `turtle_shell_armor`, read from its export at runtime.)
 * **Round 3: the diving set** ("more like diving gear and prismarine"). **Round 6** (the user: "make the armour look
-  like the vanilla turtle"): the same construction, restyled as if made from vanilla turtles: the vanilla turtle's and
-  Turtle Shell's greens and simple scutes (a flat fill, a dark one-texel seam, a lit lip; no rings, areolas, flames
-  or tortoiseshell), the turtle's pale olive belly for the plastron, vanilla prismarine's light teal for the
-  fittings, the Turtle Shell's little brown straps, and **no brass** (pale prismarine studs and buckles, green shell
-  bands). Colours studied from vanilla's `turtle` and `turtle_layer_1` textures (in a scratch folder only); every
-  pixel is our own. Every piece is 3D (one lowpix model, `turtle_shell_armor`, section 11) over flat layers where they
-  help:
-  * `turtle_shell_helmet` (new): a turtle-shell diving helmet: a domed cap of light green scutes on walls of darker
-    green side scutes, a round glass porthole in a prismarine rim with pale prismarine studs (the face shows through
-    the glass), barred side ports, a prismarine collar with pale studs, a little green hose from a prismarine port at
-    the back. Recipe `SSS` / `PGP`
+  like the vanilla turtle", then "a lot more like a turtle, a lot more textured"): the same construction and part
+  layout, made of turtle. Every shell part (the helmet's dome and walls, the carapace and its spine, the shoulder
+  plates, knee guards, hip plates, shin plates and toe caps) is **real turtle shell**: distinct scutes with a dark
+  seam, a raised bevel (lit along the edges facing the light, shaded along the others), lighter growth-ring bands
+  round a pale areola and a few worn chips, in the vanilla turtle's greens. The plastron is **cream scutes** with seam
+  lines. Straps, belt, collar, hose, suit, gloves, leg wraps and boots are **turtle skin**: small scales in patches of
+  the vanilla turtle's olive and green. Prismarine is only **small teal accents** (the porthole rim and studs, bolts,
+  buckles, the valve and handwheel); no brass. Everything is textured (pixel clusters, top light, darker undersides;
+  no flat areas). Colours studied from vanilla's `turtle` and `turtle_layer_1` textures (in a scratch folder only);
+  every pixel is our own. Every piece is 3D (one lowpix model, `turtle_shell_armor`, section 11) over flat layers
+  where they help:
+  * `turtle_shell_helmet` (new): a turtle-shell diving helmet: a domed cap of scutes on walls of staggered side
+    scutes, a round glass porthole in a prismarine rim with pale studs (the face shows through the glass), barred side
+    ports, a collar of turtle skin with teal studs, a little scaled hose from a prismarine port at the back. Recipe
+    `SSS` / `PGP`
     (S shell shard, P prismarine shard, G glass pane). Like vanilla's Turtle Shell it tops up Water Breathing to 10 s
     while your head is out of water (`TurtleShell.helmetTick`, from `Player.turtleHelmetTick`), and it counts toward the
     set; vanilla's Turtle Shell still counts too. Armour 2, toughness 1, durability 275, mended with turtle scutes.
-  * the chestplate: a turtle's carapace on the back (green costal and nuchal scutes in a ring of darker marginal
-    scutes) with a prismarine air tank down the spine (green shell bands, a prismarine valve and pale handwheel), the
-    belly's pale olive plastron in front, brown straps with pale prismarine buckles, a brown belt, two green shell
-    plates on each shoulder; under it the diving suit (layer 1: the turtle's darker green skin, scute sleeves,
-    prismarine cuffs).
-  * the leggings: green scute thighs (layer 2) with 3D prismarine knee guards (a green scute boss, a pale stud) and
-    green shell hip plates; green skin shins, prismarine hems, a brown belt over scute tassets.
-  * the boots: diving boots of green turtle skin with a darker rolled cuff, a scute shin plate and toe cap, a brown
-    ankle strap with a pale prismarine buckle, thick prismarine soles with darker prismarine weights.
-  * Icons: four 32 x 32 originals in the same vanilla-turtle palette (the objects themselves, not vanilla's armour
+  * the chestplate: a turtle's carapace on the back (costal and nuchal scutes in a ring of darker marginals) with a
+    ridge of vertebral scutes down the spine where the round-3 air tank was (raised dark shell bands, a small
+    prismarine valve and handwheel on top), the cream plastron in front, skin straps with pale prismarine buckles, a
+    skin belt, two shell plates on each shoulder; under it the diving suit (layer 1: turtle skin, scute shoulders,
+    scaled gloves with a darker cuff and a teal stud).
+  * the leggings: scute thighs (layer 2) with 3D shell knee guards (a scute plate, a raised scute boss, a teal bolt,
+    shell wings) and shell hip plates; a shell knee band, scaled skin leg wraps with a darker hem, a skin belt with a
+    teal stud over scute tassets.
+  * the boots: diving boots of scaled turtle skin with a darker rolled cuff and an ankle wrap, a scute shin plate and
+    toe cap, a teal buckle, thick soles of dark horn with teal bolts.
+  * Icons: four 32 x 32 originals in the same textured turtle look (the objects themselves, not vanilla's armour
     shapes recoloured; `examples/src/winterworks_ocean_art.py`), outlines in each material's own darkest shades, never
-    black. Screenshots: `docs/screenshots/turtle_vanilla_armor_*.png`, `turtle_vanilla_icons.png`.
+    black. Screenshots: `docs/screenshots/turtle_vanilla_armor_v2_{front,back,side,icons}.png`.
   * Still no retreat; the swim bonus stays.
 
 ## 6. Ocean monuments and the Elder Guardian boss
@@ -332,8 +337,8 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
   * `whale_lure`: `frame` -> `stalk` (`stalk_0..2`) -> `bulb` (glow); `idle` 3 s loop.
   * `eye_of_the_ocean`: `cage` -> `scales`; `eye` (centre (0,8,0), looks +Z) -> `pupil` (glow card); `idle` 4 s loop.
   * `cannon`: `base` -> `yoke` (yaw: `yoke.yRot`) -> `barrel` (pitch: `barrel.xRot = -pitch`); clip `fire` 0.6 s.
-  * `turtle_shell_armor` (round 3: the whole diving set, density 2, texture 256 x 256; round 6: repainted in the
-    vanilla turtle's look, the same parts and UV layout): one root bone per piece, each
+  * `turtle_shell_armor` (round 3: the whole diving set, density 2, texture 256 x 256; round 6: repainted as textured
+    turtle shell and skin, the same parts and UV layout): one root bone per piece, each
     built at the vanilla player part it rides on: `helmet` (head, pivot (0, 24, 0); its porthole glass is the bone
     `glass` with the translucent cards `glass_pane` and `glass_glint`), `carapace`, `plastron`, `harness` (body,
     (0, 24, 0)), `pauldron_r`/`_l` (arms, (-5, 22, 0) / (5, 22, 0)), `knee_r`/`_l` and `boot_r`/`_l` (legs,
