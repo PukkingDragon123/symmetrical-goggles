@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "winterworks:block/whale_hide"
+      },
+      {
+        "model": "winterworks:block/whale_hide",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/whale_hide",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/whale_hide",
+        "y": 270
+      }
+    ]
+  }
+}
