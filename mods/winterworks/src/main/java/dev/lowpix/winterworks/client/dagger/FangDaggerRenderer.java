@@ -2,8 +2,8 @@ package dev.lowpix.winterworks.client.dagger;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.client.render.WWModel;
+import dev.lowpix.winterworks.client.weapons.WeaponIcons;
 import dev.lowpix.winterworks.dagger.FangDaggerItem;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,8 +15,6 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -30,9 +28,9 @@ import org.joml.Vector3f;
 import org.joml.Vector4f;
 
 /**
- * The Fang Dagger: the lowpix model {@code fang_dagger} (bone {@code dagger}) everywhere: in first and third person
- * (the pair draws one in each hand: mixin.client.DaggerHandRendererMixin), on the ground, in item frames and as the
- * inventory icon.
+ * The Fang Dagger: the lowpix model {@code fang_dagger} (bone {@code dagger}) in first and third person (the pair draws
+ * one in each hand: mixin.client.DaggerHandRendererMixin), on the ground and in item frames; in slots its 16 x 16 icon
+ * (client.weapons.WeaponIcons, docs/ROUND_2.md section 2).
  *
  * <p>The model is fitted to the vanilla handheld layout, so the item model's display transforms (vanilla
  * {@code item/handheld}'s) hold it like a sword in either hand: its long axis is laid along the sprite diagonal with
@@ -40,10 +38,9 @@ import org.joml.Vector4f;
  * is found from parts named grip/handle/hilt (else pommel, else the lower end of the model); the blade's curve stays
  * in the sprite plane. In first person each strike snaps that hand's dagger through a cut, and while the frenzy is
  * ready a faint frost shimmer plays over both daggers (brighter for a moment when they recharge). If the model is
- * missing, the flat icon is held instead.
+ * missing, the flat icon is drawn instead.
  */
 public class FangDaggerRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
-    public static final ResourceLocation ICON_MODEL = Winterworks.id("item/fang_dagger_icon");
     /** Where the grip sits in item space (a vanilla sword's handle). */
     private static final Vector3f GRIP_AT = new Vector3f(3f / 16f, 3f / 16f, 8f / 16f);
     private static final float LENGTH = 17f / 16f;
@@ -69,10 +66,9 @@ public class FangDaggerRenderer implements BuiltinItemRendererRegistry.DynamicIt
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft mc = Minecraft.getInstance();
-        boolean gui = mode == ItemDisplayContext.GUI;
         WWModel<Entity> m = model();
-        if (fit == null) {   // no 3D model: hold the flat icon like a sword
-            icon(mc, stack, mode.firstPerson() ? mode : ItemDisplayContext.NONE, pose, buffers, light, overlay);
+        if (mode == ItemDisplayContext.GUI || fit == null) {   // the 16 x 16 icon in slots (and if the 3D model is missing)
+            WeaponIcons.draw(WeaponIcons.FANG_DAGGER, stack, mode, pose, buffers, light, overlay);
             return;
         }
         float partial = mc.getTimer().getGameTimeDeltaPartialTick(false);
@@ -93,13 +89,6 @@ public class FangDaggerRenderer implements BuiltinItemRendererRegistry.DynamicIt
         }
 
         pose.pushPose();
-        if (gui) {   // the inventory icon is the 3D dagger itself, along the sword diagonal, turned a little for depth
-            pose.translate(0.5f, 0.5f, 0.5f);
-            pose.mulPose(Axis.YP.rotationDegrees(-28f));
-            pose.mulPose(Axis.XP.rotationDegrees(12f));
-            pose.scale(0.92f, 0.92f, 0.92f);
-            pose.translate(-0.5f, -0.5f, -0.5f);
-        }
         pose.translate(GRIP_AT.x, GRIP_AT.y, GRIP_AT.z);
         if (cut > 0f) {   // in item space: the blade sweeps across (sprite plane) and its edge rolls into the cut
             pose.mulPose(Axis.XP.rotationDegrees(-cut * 25f));
@@ -127,15 +116,6 @@ public class FangDaggerRenderer implements BuiltinItemRendererRegistry.DynamicIt
             m.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(m.texture)), 0xF000F0, OverlayTexture.NO_OVERLAY,
                     0xFF000000 | (r << 16) | (g << 8) | b);
         }
-        pose.popPose();
-    }
-
-    private static void icon(Minecraft mc, ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers,
-                             int light, int overlay) {
-        BakedModel icon = mc.getModelManager().getModel(ICON_MODEL);
-        pose.pushPose();
-        pose.translate(0.5f, 0.5f, 0.5f);
-        mc.getItemRenderer().render(stack, mode, false, pose, buffers, light, overlay, icon);
         pose.popPose();
     }
 

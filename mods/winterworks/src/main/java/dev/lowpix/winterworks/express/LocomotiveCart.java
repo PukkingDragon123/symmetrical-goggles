@@ -134,9 +134,6 @@ public class LocomotiveCart extends WWCart {
             clientEffects();
             return;
         }
-        if (CoasterLoop.looping(this)) {
-            return;   // the loop carries it round
-        }
         int n = Couplings.trainLength(this);
         boolean furnace = FurnacePower.furnaceBurning(this);   // a burning furnace minecart in the train fires it
         if (fuel < 400 && !furnace) {

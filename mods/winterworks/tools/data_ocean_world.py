@@ -339,15 +339,15 @@ def run(ctx):
             "features": features})
 
     # what lives where (section 1): anglerfish in the deep and the abyss (their spawn rules sort males from
-    # females by depth), nautiluses in deep oceans; whales come in through the whale's own spawn settings
+    # females by depth, in groups of males); whales come in through the whale's own spawn settings
     # down in the dark and the heat hardly anything grows: no kelp, only a little seagrass where the floor was cut
     biome("volcanic_depths", 0.8, 0x3A5550, 0x14211E,
-          [spawn("minecraft:squid", 6, 1, 4), spawn("minecraft:dolphin", 1, 1, 2), spawn(f"{M}:nautilus", 2, 1, 1),
-           spawn(f"{M}:anglerfish", 5, 1, 2)],
+          [spawn("minecraft:squid", 6, 1, 4), spawn("minecraft:dolphin", 1, 1, 2),
+           spawn(f"{M}:anglerfish", 8, 2, 4)],
           [spawn("minecraft:tropical_fish", 20, 8, 8), spawn("minecraft:pufferfish", 5, 1, 3), spawn("minecraft:cod", 8, 3, 6)],
           ocean_features(["minecraft:seagrass_simple"], [f"{M}:volcanic_vents"]))
     biome("abyssal_trench", 0.5, 0x1F3A66, 0x02060F,
-          [spawn("minecraft:squid", 4, 1, 4), spawn(f"{M}:anglerfish", 6, 1, 2), spawn(f"{M}:nautilus", 2, 1, 1)],
+          [spawn("minecraft:squid", 4, 1, 4), spawn(f"{M}:anglerfish", 10, 2, 4)],
           [spawn("minecraft:cod", 10, 3, 6), spawn("minecraft:salmon", 5, 1, 5)],
           ocean_features(["minecraft:seagrass_simple"]),
           {"options": {"type": f"{M}:bioluminescence"}, "probability": 0.004})

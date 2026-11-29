@@ -21,10 +21,7 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
-import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
-import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -36,15 +33,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ProjectileWeaponItem;
-import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.storage.loot.LootPool;
@@ -57,8 +49,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Tides & Treasures: the gear and the boss (docs/OCEAN_UPDATE.md sections 4-6). Lionfish darts from dispensers;
- * guardian scales and the Elder Guardian Eye in the vanilla loot; the Turtle Shell retreat's rules (no attacking, no
- * digging, no drawing a bow; the sound); the Eye of the Ocean's guard on block breaking; the trust commands. The
+ * guardian scales and the Elder Guardian Eye in the vanilla loot; the Eye of the Ocean's guard on block breaking; the trust commands. The
  * Elder Guardian boss runs from mixin.oceangear.ElderGuardianMixin (ElderBoss).
  */
 public final class OceanGearFeature {
@@ -71,9 +62,10 @@ public final class OceanGearFeature {
     private OceanGearFeature() {}
 
     public static void init() {
+        dev.lowpix.winterworks.registry.OceanEffects.init();
+        dev.lowpix.winterworks.ocean.CalmSeas.init();
         DispenserBlock.registerProjectileBehavior(OceanItems.LIONFISH_DART);
         loot();
-        retreat();
         eyes();
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, env) -> commands(dispatcher));
         CommandRegistrationCallback.EVENT.addPhaseOrdering(Event.DEFAULT_PHASE, LATE);
@@ -97,27 +89,6 @@ public final class OceanGearFeature {
         });
     }
 
-    // ------------------------------------------------------------------------------------------- the shell
-
-    private static void retreat() {
-        AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) ->
-                TurtleShell.isRetreating(player) ? InteractionResult.FAIL : InteractionResult.PASS);
-        UseItemCallback.EVENT.register((player, level, hand) -> {
-            ItemStack stack = player.getItemInHand(hand);
-            if (TurtleShell.isRetreating(player) && (stack.getItem() instanceof ProjectileWeaponItem || stack.getItem() instanceof TridentItem
-                    || stack.getUseAnimation() == UseAnim.BOW || stack.getUseAnimation() == UseAnim.CROSSBOW
-                    || stack.getUseAnimation() == UseAnim.SPEAR || stack.is(OceanItems.LIONFISH_DART))) {
-                return InteractionResultHolder.fail(stack);
-            }
-            return InteractionResultHolder.pass(stack);
-        });
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (ServerPlayer p : server.getPlayerList().getPlayers()) {
-                TurtleShell.tickPlayer(p);
-            }
-        });
-    }
-
     // ------------------------------------------------------------------------------------------- the Eye of the Ocean
 
     private static void eyes() {
@@ -135,9 +106,6 @@ public final class OceanGearFeature {
             }
         });
         AttackBlockCallback.EVENT.register((player, level, hand, pos, dir) -> {
-            if (TurtleShell.isRetreating(player)) {
-                return InteractionResult.FAIL;
-            }
             if (!level.isClientSide) {
                 guard(player, level, pos);
             }

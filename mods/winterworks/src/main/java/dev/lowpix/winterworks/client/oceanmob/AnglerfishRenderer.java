@@ -26,8 +26,6 @@ import net.minecraft.util.Mth;
 public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRenderer.Model> {
     static final Set<String> HALOS = Set.of("lure_halo_xy", "lure_halo_yz", "lure_halo_xz");
 
-    /** The male model's body pivot height (model pixels). */
-    static final float MALE_PIVOT_Y = 5.5f;
     private final Model female, male;
 
     public AnglerfishRenderer(EntityRendererProvider.Context ctx) {
@@ -57,6 +55,9 @@ public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRender
 
     @Override
     protected void setupRotations(Anglerfish e, PoseStack pose, float bob, float yaw, float partial, float scale) {
+        if (e.isLatched()) {   // a rider's body is drawn turned with its mount: a latched male faces into her skin instead
+            yaw = Mth.rotLerp(partial, e.yBodyRotO, e.yBodyRot);
+        }
         super.setupRotations(e, pose, bob, yaw, partial, scale);
         float s = e.modelScale();
         if (!e.isInWater() && e.deathTime <= 0) {   // flopping on its side
@@ -65,7 +66,7 @@ public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRender
             return;
         }
         float pitch = Mth.lerp(partial, e.xRotO, e.getXRot());
-        float pivot = (float) ((e.isFemale() ? Anglerfish.PIVOT_Y : MALE_PIVOT_Y) / 16.0) * s;
+        float pivot = (float) ((e.isFemale() ? Anglerfish.PIVOT_Y : Anglerfish.MALE_PIVOT_Y) / 16.0) * s;
         pose.translate(0f, pivot, 0f);
         pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.translate(0f, -pivot, 0f);
@@ -114,9 +115,14 @@ public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRender
             float t = age / 20f;
             float partial = age - e.tickCount;
             float sw = Mth.lerp(partial, e.swimBlendO, e.swimBlend);
-            if (!e.isFemale()) {   // the male: idle and swim (the `latched` clip is for riding a female)
-                blend("idle", t, 1f - sw);
-                blend("swim", t * 1.5f, sw);
+            if (!e.isFemale()) {   // the male: idle and swim, or hanging on a female (`latched`; `bite` as it latches on)
+                if (e.isLatched()) {
+                    blend("latched", t + (e.getId() % 7) * 0.31f, 1f);
+                } else {
+                    blend("idle", t, 1f - sw);
+                    blend("swim", t * 1.5f, sw);
+                }
+                oneShot(e.biteState, "bite", age);
                 brightness = 0f;
                 return;
             }

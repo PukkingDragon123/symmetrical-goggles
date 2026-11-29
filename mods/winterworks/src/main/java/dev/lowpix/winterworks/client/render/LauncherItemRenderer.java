@@ -2,8 +2,8 @@ package dev.lowpix.winterworks.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.client.WWLayers;
+import dev.lowpix.winterworks.client.weapons.WeaponIcons;
 import dev.lowpix.winterworks.launcher.SnowballLauncherItem;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
@@ -11,8 +11,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -26,7 +24,6 @@ import net.minecraft.world.item.ItemStack;
  * and the whole thing judders when it overheats. In inventory slots it shows the 2D pixel-art icon.
  */
 public class LauncherItemRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
-    public static final ResourceLocation ICON_MODEL = Winterworks.id("item/snowball_launcher_icon");
     private static final int SNOW_BALLS = 6, COBBLE_BALLS = 3;
     private WWModel<Entity> model;
     private float drumAngle, drumSpeed;
@@ -48,6 +45,10 @@ public class LauncherItemRenderer implements BuiltinItemRendererRegistry.Dynamic
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
+        if (mode == ItemDisplayContext.GUI) {   // the 16 x 16 icon in slots (docs/ROUND_2.md section 2)
+            WeaponIcons.draw(WeaponIcons.SNOWBALL_LAUNCHER, stack, mode, pose, buffers, light, overlay);
+            return;
+        }
         Minecraft mc = Minecraft.getInstance();
 
         WWModel<Entity> m = model();
@@ -145,13 +146,6 @@ public class LauncherItemRenderer implements BuiltinItemRendererRegistry.Dynamic
         }
         if (over) {
             pose.translate(Mth.sin(t * 3.7f) * 0.006f, Mth.cos(t * 4.3f) * 0.006f, 0);
-        }
-        if (mode == ItemDisplayContext.GUI) {   // the inventory icon is the 3D launcher, three-quarter view
-            pose.translate(0.5f, 0.5f, 0.5f);
-            pose.mulPose(Axis.XP.rotationDegrees(25f));
-            pose.mulPose(Axis.YP.rotationDegrees(-135f));
-            pose.scale(0.55f, 0.55f, 0.55f);
-            pose.translate(-0.5f, -0.5f, -0.5f);
         }
         pose.translate(0.5f, 1.5f, 0.5f);
         pose.scale(-1f, -1f, 1f);

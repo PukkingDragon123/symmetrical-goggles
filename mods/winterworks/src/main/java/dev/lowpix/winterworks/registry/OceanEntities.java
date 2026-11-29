@@ -16,9 +16,6 @@ public final class OceanEntities {
     public static final EntityType<dev.lowpix.winterworks.oceanmob.Lionfish> LIONFISH = reg("lionfish",
             EntityType.Builder.of(dev.lowpix.winterworks.oceanmob.Lionfish::new, MobCategory.WATER_AMBIENT).sized(0.6f, 0.5f)
                     .clientTrackingRange(6));
-    public static final EntityType<dev.lowpix.winterworks.oceanmob.Nautilus> NAUTILUS = reg("nautilus",
-            EntityType.Builder.of(dev.lowpix.winterworks.oceanmob.Nautilus::new, MobCategory.WATER_CREATURE).sized(1.4f, 1.2f)
-                    .clientTrackingRange(10));
     public static final EntityType<dev.lowpix.winterworks.whale.Whale> WHALE = reg("whale",
             EntityType.Builder.of(dev.lowpix.winterworks.whale.Whale::new, MobCategory.WATER_CREATURE).sized(9f, 6f)
                     .clientTrackingRange(16).updateInterval(1));
@@ -41,7 +38,6 @@ public final class OceanEntities {
     public static void init() {
         FabricDefaultAttributeRegistry.register(ANGLERFISH, dev.lowpix.winterworks.oceanmob.Anglerfish.createAttributes());
         FabricDefaultAttributeRegistry.register(LIONFISH, dev.lowpix.winterworks.oceanmob.Lionfish.createAttributes());
-        FabricDefaultAttributeRegistry.register(NAUTILUS, dev.lowpix.winterworks.oceanmob.Nautilus.createAttributes());
         FabricDefaultAttributeRegistry.register(WHALE, dev.lowpix.winterworks.whale.Whale.createAttributes());
     }
 }

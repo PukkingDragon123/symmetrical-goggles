@@ -34,7 +34,7 @@ import net.minecraft.world.phys.Vec3;
  * Held, it hits hard and slowly and reaches {@link #EXTRA_REACH} blocks further (the entity interaction range
  * attribute). Hold use to draw it back (like a trident), let go for a thrust: a short spring forward and a stab that
  * reaches {@link #THRUST_REACH} blocks, {@link #THRUST_MULTIPLIER} times its blow, with heavy knockback; then a short
- * cooldown. Drawn in 3D from the lowpix model in hand and in slots (client.nether.NetheriteSpearRenderer).
+ * cooldown. Drawn in 3D from the lowpix model in hand, its 16 x 16 icon in slots (client.nether.NetheriteSpearRenderer).
  */
 public class NetheriteSpearItem extends Item {
     public static final double DAMAGE = 9.0, SPEED = -2.9, EXTRA_REACH = 1.5, THRUST_REACH = 6.0;

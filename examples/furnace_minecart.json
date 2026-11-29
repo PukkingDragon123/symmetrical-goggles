@@ -1,0 +1,2517 @@
+{
+ "name": "Furnace Minecart",
+ "description": "A Winterworks minecart (round 2): carrying a stone firebox with a glowing grate, a brass-banded stack and a heap of coal, on spoked wheels and sprung buffers. Minecraft pixel units, density 2.",
+ "author": "lowpix example",
+ "license": "CC0-1.0",
+ "density": 2,
+ "budget": {
+  "tris": 900,
+  "colors": 72
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.8,
+  "gradient": 0.4,
+  "ao": 0.6,
+  "ao_height": 5.0
+ },
+ "brush": {
+  "flow": "horizontal",
+  "length": 1.5,
+  "width": 0.5,
+  "rough": 0.45,
+  "overshoot": 0.3,
+  "textures": {
+   "oak": "wood",
+   "steel": "metal",
+   "iron": "metal",
+   "brass": "metal",
+   "copper": "metal",
+   "stone": "stone",
+   "leather": "leather",
+   "cage": "metal",
+   "oxide": "metal"
+  }
+ },
+ "minecraft": {
+  "fps": 12,
+  "glow_parts": [
+   "fire",
+   "fire_r"
+  ]
+ },
+ "anim_ground_tolerance": 1.5,
+ "render": {
+  "background": "#1b2026",
+  "hero": [
+   -38,
+   20
+  ],
+  "shadow": 0.5
+ },
+ "palette": {
+  "ramps": {
+   "steel": [
+    "#111318",
+    "#191c23",
+    "#22262f",
+    "#2c313c",
+    "#383e4b",
+    "#464d5b",
+    "#57606e",
+    "#6b7482",
+    "#848c98",
+    "#a3a9b2"
+   ],
+   "iron": [
+    "#0e0e11",
+    "#17171b",
+    "#212126",
+    "#2c2c32",
+    "#38383f",
+    "#46464e",
+    "#56565f",
+    "#6a6a72",
+    "#83838a"
+   ],
+   "oxide": [
+    "#1e0b08",
+    "#33120c",
+    "#4a1a10",
+    "#632414",
+    "#7d311a",
+    "#974222",
+    "#ae562c",
+    "#c26e3a"
+   ],
+   "rust": [
+    "#2a1408",
+    "#43200c",
+    "#5e2f12",
+    "#7a421a",
+    "#955824",
+    "#ad7032"
+   ],
+   "oak": [
+    "#1c120b",
+    "#2a1b10",
+    "#3a2716",
+    "#4d351e",
+    "#614427",
+    "#775532",
+    "#8e683e",
+    "#a57d4c"
+   ],
+   "brass": [
+    "#3b2408",
+    "#5e3c0e",
+    "#855a18",
+    "#ab7d26",
+    "#cda040",
+    "#e8c66a",
+    "#faeaa6"
+   ],
+   "stone": [
+    "#1d1d20",
+    "#2a2a2e",
+    "#38383d",
+    "#47474c",
+    "#57575c",
+    "#68686d",
+    "#7b7b7f",
+    "#909094",
+    "#a7a7aa"
+   ],
+   "coal": [
+    "#09090b",
+    "#111114",
+    "#1a1a1e",
+    "#24242a",
+    "#303037",
+    "#3e3e46"
+   ],
+   "fire": [
+    "#3a0a06",
+    "#6e1508",
+    "#a8260a",
+    "#d8440e",
+    "#f2701c",
+    "#ffa13a",
+    "#ffd06a",
+    "#fff1b8"
+   ]
+  }
+ },
+ "styles": {
+  "frame": {
+   "ramp": "iron",
+   "tone": 3.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "long",
+    "length": 2.0,
+    "rough": 0.4
+   },
+   "layers": [
+    {
+     "id": "bolts",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 5,
+     "highlight": 1.8,
+     "shadow": -0.9,
+     "min_size": 4,
+     "faces": [
+      "left",
+      "right"
+     ]
+    }
+   ]
+  },
+  "axle": {
+   "ramp": "iron",
+   "tone": 2.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "tyre": {
+   "ramp": "steel",
+   "tone": 5.5,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 0,
+    "dark": 0
+   }
+  },
+  "hub": {
+   "ramp": "brass",
+   "tone": 3.6,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "beam": {
+   "ramp": "oxide",
+   "tone": 4.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "long",
+    "length": 2.0,
+    "rough": 0.4
+   },
+   "layers": [
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.4,
+     "ramp": "iron",
+     "tone": 2.5
+    },
+    {
+     "id": "bolts",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 4,
+     "highlight": 1.6,
+     "shadow": -0.8,
+     "min_size": 3,
+     "faces": [
+      "front",
+      "back"
+     ]
+    }
+   ]
+  },
+  "buffer": {
+   "ramp": "steel",
+   "tone": 6.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "face",
+     "op": "panel",
+     "inset": 0,
+     "shift": -0.8,
+     "highlight": 1.4,
+     "shadow": -0.6,
+     "min_size": 3,
+     "faces": [
+      "front",
+      "back"
+     ]
+    }
+   ]
+  },
+  "hook": {
+   "ramp": "iron",
+   "tone": 4.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "hull": {
+   "ramp": "steel",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "long",
+    "length": 2.0,
+    "rough": 0.4
+   },
+   "layers": [
+    {
+     "id": "seam",
+     "op": "stripes",
+     "axis": "z",
+     "period": 6.0,
+     "width": 0.09,
+     "phase": 0.5,
+     "shift": -1.2,
+     "faces": [
+      "left",
+      "right",
+      "bottom"
+     ]
+    },
+    {
+     "id": "bolts",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 3,
+     "highlight": 1.6,
+     "shadow": -0.8,
+     "faces": [
+      "left",
+      "right"
+     ]
+    }
+   ]
+  },
+  "plate": {
+   "ramp": "steel",
+   "tone": 5.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "long",
+    "length": 2.0,
+    "rough": 0.4
+   },
+   "layers": [
+    {
+     "id": "panels",
+     "op": "stripes",
+     "axis": "z",
+     "period": 6.67,
+     "width": 0.08,
+     "phase": 0.5,
+     "shift": -1.6,
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "panel_lip",
+     "op": "stripes",
+     "axis": "z",
+     "period": 6.67,
+     "width": 0.08,
+     "phase": 0.58,
+     "shift": 1.0,
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "ends",
+     "op": "stripes",
+     "axis": "x",
+     "period": 6.0,
+     "width": 0.09,
+     "phase": 0.5,
+     "shift": -1.6,
+     "faces": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "id": "stain",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.72,
+     "ramp": "rust",
+     "tone": 2.6,
+     "space": "world",
+     "max_light": 0.3
+    },
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.3,
+     "scratches": 0.03,
+     "shift": 1.2
+    },
+    {
+     "id": "grime",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.4
+    }
+   ]
+  },
+  "floor": {
+   "ramp": "oak",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -1.0
+   },
+   "brush": {
+    "flow": "z",
+    "length": 3.0,
+    "rough": 0.5
+   },
+   "layers": [
+    {
+     "id": "planks",
+     "op": "stripes",
+     "axis": "x",
+     "period": 2.6,
+     "width": 0.2,
+     "shift": -1.4,
+     "faces": [
+      "top"
+     ]
+    },
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.7,
+     "amount": 0.5
+    },
+    {
+     "id": "nails",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 5,
+     "highlight": 1.4,
+     "shadow": 0,
+     "faces": [
+      "top"
+     ]
+    }
+   ]
+  },
+  "lip": {
+   "ramp": "steel",
+   "tone": 7.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "bolts",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 4,
+     "highlight": 1.6,
+     "shadow": -1.0,
+     "min_size": 2,
+     "faces": [
+      "top"
+     ]
+    },
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.45,
+     "shift": 1.4
+    }
+   ]
+  },
+  "post": {
+   "ramp": "steel",
+   "tone": 5.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "bolts",
+     "op": "rivets",
+     "inset": 0,
+     "spacing": 3,
+     "highlight": 1.8,
+     "shadow": -0.9,
+     "min_size": 2,
+     "faces": [
+      "front",
+      "back",
+      "left",
+      "right"
+     ]
+    }
+   ]
+  },
+  "band": {
+   "ramp": "oxide",
+   "tone": 4.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "long",
+    "length": 2.0,
+    "rough": 0.4
+   },
+   "layers": [
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 1,
+     "density": 0.35,
+     "ramp": "steel",
+     "tone": 3.0
+    }
+   ]
+  },
+  "plaque": {
+   "ramp": "brass",
+   "tone": 4.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "rim",
+     "op": "panel",
+     "inset": 0,
+     "shift": -1.0,
+     "highlight": 1.2,
+     "shadow": -0.8,
+     "min_size": 3
+    }
+   ]
+  },
+  "firebox": {
+   "ramp": "stone",
+   "tone": 4.6,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "x",
+    "length": 1.5,
+    "rough": 0.5
+   },
+   "layers": [
+    {
+     "id": "bricks",
+     "op": "scales",
+     "along": "x",
+     "size": [
+      3.0,
+      1.5
+     ],
+     "shape": "square",
+     "gap": 0.25,
+     "highlight": 1.0,
+     "shadow": -1.2,
+     "jitter": 0.5
+    },
+    {
+     "id": "soot",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -1.6
+    }
+   ]
+  },
+  "firecap": {
+   "ramp": "iron",
+   "tone": 3.6,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "bolts",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 4,
+     "highlight": 1.8,
+     "shadow": -0.8,
+     "min_size": 2
+    }
+   ]
+  },
+  "door": {
+   "ramp": "iron",
+   "tone": 4.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "rivet",
+     "op": "rivets",
+     "inset": 0,
+     "spacing": 0,
+     "highlight": 2.0,
+     "shadow": -0.8,
+     "min_size": 2
+    }
+   ]
+  },
+  "grate": {
+   "ramp": "iron",
+   "tone": 1.6,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "fire": {
+   "ramp": "fire",
+   "tone": 5.0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   },
+   "light": 0
+  },
+  "stack": {
+   "ramp": "iron",
+   "tone": 3.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "flow": "long",
+    "length": 2.0,
+    "rough": 0.4
+   },
+   "layers": [
+    {
+     "id": "soot",
+     "op": "gradient",
+     "axis": "y",
+     "amount": -1.2
+    }
+   ]
+  },
+  "brass_band": {
+   "ramp": "brass",
+   "tone": 4.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.3,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "coal": {
+   "ramp": "coal",
+   "tone": 2.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.2,
+    "dark_shift": -1.0
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "glint",
+     "op": "speckle",
+     "density": 0.08,
+     "shift": 2.6
+    }
+   ]
+  }
+ },
+ "parts": [
+  {
+   "id": "cart",
+   "shape": "bone",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "axle"
+  },
+  {
+   "id": "sole_l",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.5,
+    2.0,
+    17.0
+   ],
+   "pivot": [
+    3.0,
+    4.0,
+    0.0
+   ],
+   "style": "frame"
+  },
+  {
+   "id": "sole_r",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.5,
+    2.0,
+    17.0
+   ],
+   "pivot": [
+    -3.0,
+    4.0,
+    0.0
+   ],
+   "style": "frame"
+  },
+  {
+   "id": "axle_0",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    9.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -6.0
+   ],
+   "style": "axle",
+   "hide": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "id": "axle_1",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    9.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    6.0
+   ],
+   "style": "axle",
+   "hide": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "id": "wheel_fl",
+   "shape": "bone",
+   "parent": "cart",
+   "pivot": [
+    4.75,
+    3.5,
+    6.0
+   ],
+   "style": "axle"
+  },
+  {
+   "id": "wheel_fl_rim",
+   "shape": "box",
+   "parent": "wheel_fl",
+   "size": [
+    1.5,
+    7.0,
+    7.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "tyre",
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "left",
+       "right"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "____UUUUUU____",
+       "___UuuuuuuU___",
+       "__UuRRRRRRuU__",
+       "_UuRooSSooRuT_",
+       "UuRoSoSSosoRtT",
+       "UuRooSRRsooRtT",
+       "UuRSSRhHRssRtT",
+       "UuRSSRHHRssRtT",
+       "UuRoosRRsooRtT",
+       "UuRosossosoRtT",
+       "_UuRoossooRtT_",
+       "__UuRRRRRRtT__",
+       "___TttttttT___",
+       "____TTTTTT____"
+      ],
+      "key": {
+       "T": "steel:3",
+       "U": "steel:6",
+       "t": "steel:5",
+       "u": "steel:8",
+       "R": "iron:3",
+       "S": "iron:7",
+       "s": "iron:5",
+       "o": "iron:0",
+       "H": "brass:3",
+       "h": "brass:6"
+      }
+     },
+     {
+      "faces": [
+       "top",
+       "bottom",
+       "front",
+       "back"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "___",
+       "___",
+       "___",
+       "___",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "___",
+       "___",
+       "___",
+       "___"
+      ],
+      "key": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "wheel_fl_hub",
+   "shape": "box",
+   "parent": "wheel_fl",
+   "size": [
+    0.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "style": "hub"
+  },
+  {
+   "id": "wheel_fr",
+   "shape": "bone",
+   "parent": "cart",
+   "pivot": [
+    -4.75,
+    3.5,
+    6.0
+   ],
+   "style": "axle"
+  },
+  {
+   "id": "wheel_fr_rim",
+   "shape": "box",
+   "parent": "wheel_fr",
+   "size": [
+    1.5,
+    7.0,
+    7.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "tyre",
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "left",
+       "right"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "____UUUUUU____",
+       "___UuuuuuuU___",
+       "__UuRRRRRRuU__",
+       "_UuRooSSooRuT_",
+       "UuRoSoSSosoRtT",
+       "UuRooSRRsooRtT",
+       "UuRSSRhHRssRtT",
+       "UuRSSRHHRssRtT",
+       "UuRoosRRsooRtT",
+       "UuRosossosoRtT",
+       "_UuRoossooRtT_",
+       "__UuRRRRRRtT__",
+       "___TttttttT___",
+       "____TTTTTT____"
+      ],
+      "key": {
+       "T": "steel:3",
+       "U": "steel:6",
+       "t": "steel:5",
+       "u": "steel:8",
+       "R": "iron:3",
+       "S": "iron:7",
+       "s": "iron:5",
+       "o": "iron:0",
+       "H": "brass:3",
+       "h": "brass:6"
+      }
+     },
+     {
+      "faces": [
+       "top",
+       "bottom",
+       "front",
+       "back"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "___",
+       "___",
+       "___",
+       "___",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "___",
+       "___",
+       "___",
+       "___"
+      ],
+      "key": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "wheel_fr_hub",
+   "shape": "box",
+   "parent": "wheel_fr",
+   "size": [
+    0.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "style": "hub"
+  },
+  {
+   "id": "wheel_bl",
+   "shape": "bone",
+   "parent": "cart",
+   "pivot": [
+    4.75,
+    3.5,
+    -6.0
+   ],
+   "style": "axle"
+  },
+  {
+   "id": "wheel_bl_rim",
+   "shape": "box",
+   "parent": "wheel_bl",
+   "size": [
+    1.5,
+    7.0,
+    7.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "tyre",
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "left",
+       "right"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "____UUUUUU____",
+       "___UuuuuuuU___",
+       "__UuRRRRRRuU__",
+       "_UuRooSSooRuT_",
+       "UuRoSoSSosoRtT",
+       "UuRooSRRsooRtT",
+       "UuRSSRhHRssRtT",
+       "UuRSSRHHRssRtT",
+       "UuRoosRRsooRtT",
+       "UuRosossosoRtT",
+       "_UuRoossooRtT_",
+       "__UuRRRRRRtT__",
+       "___TttttttT___",
+       "____TTTTTT____"
+      ],
+      "key": {
+       "T": "steel:3",
+       "U": "steel:6",
+       "t": "steel:5",
+       "u": "steel:8",
+       "R": "iron:3",
+       "S": "iron:7",
+       "s": "iron:5",
+       "o": "iron:0",
+       "H": "brass:3",
+       "h": "brass:6"
+      }
+     },
+     {
+      "faces": [
+       "top",
+       "bottom",
+       "front",
+       "back"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "___",
+       "___",
+       "___",
+       "___",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "___",
+       "___",
+       "___",
+       "___"
+      ],
+      "key": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "wheel_bl_hub",
+   "shape": "box",
+   "parent": "wheel_bl",
+   "size": [
+    0.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "style": "hub"
+  },
+  {
+   "id": "wheel_br",
+   "shape": "bone",
+   "parent": "cart",
+   "pivot": [
+    -4.75,
+    3.5,
+    -6.0
+   ],
+   "style": "axle"
+  },
+  {
+   "id": "wheel_br_rim",
+   "shape": "box",
+   "parent": "wheel_br",
+   "size": [
+    1.5,
+    7.0,
+    7.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "tyre",
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "left",
+       "right"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "____UUUUUU____",
+       "___UuuuuuuU___",
+       "__UuRRRRRRuU__",
+       "_UuRooSSooRuT_",
+       "UuRoSoSSosoRtT",
+       "UuRooSRRsooRtT",
+       "UuRSSRhHRssRtT",
+       "UuRSSRHHRssRtT",
+       "UuRoosRRsooRtT",
+       "UuRosossosoRtT",
+       "_UuRoossooRtT_",
+       "__UuRRRRRRtT__",
+       "___TttttttT___",
+       "____TTTTTT____"
+      ],
+      "key": {
+       "T": "steel:3",
+       "U": "steel:6",
+       "t": "steel:5",
+       "u": "steel:8",
+       "R": "iron:3",
+       "S": "iron:7",
+       "s": "iron:5",
+       "o": "iron:0",
+       "H": "brass:3",
+       "h": "brass:6"
+      }
+     },
+     {
+      "faces": [
+       "top",
+       "bottom",
+       "front",
+       "back"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "___",
+       "___",
+       "___",
+       "___",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "...",
+       "___",
+       "___",
+       "___",
+       "___"
+      ],
+      "key": {}
+     }
+    ]
+   }
+  },
+  {
+   "id": "wheel_br_hub",
+   "shape": "box",
+   "parent": "wheel_br",
+   "size": [
+    0.5,
+    1.5,
+    1.5
+   ],
+   "pivot": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "style": "hub"
+  },
+  {
+   "id": "beam_f",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    11.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    4.5,
+    9.5
+   ],
+   "style": "beam"
+  },
+  {
+   "id": "buffer_fl",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
+    3.75,
+    4.5,
+    10.5
+   ],
+   "style": "buffer"
+  },
+  {
+   "id": "buffer_fl_stem",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.0,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    3.75,
+    4.5,
+    10.25
+   ],
+   "style": "hook"
+  },
+  {
+   "id": "buffer_fr",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
+    -3.75,
+    4.5,
+    10.5
+   ],
+   "style": "buffer"
+  },
+  {
+   "id": "buffer_fr_stem",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.0,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    -3.75,
+    4.5,
+    10.25
+   ],
+   "style": "hook"
+  },
+  {
+   "id": "hook_f",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.0,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    4.5,
+    10.75
+   ],
+   "style": "hook"
+  },
+  {
+   "id": "beam_b",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    11.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    4.5,
+    -9.5
+   ],
+   "style": "beam"
+  },
+  {
+   "id": "buffer_bl",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
+    3.75,
+    4.5,
+    -10.5
+   ],
+   "style": "buffer"
+  },
+  {
+   "id": "buffer_bl_stem",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.0,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    3.75,
+    4.5,
+    -10.25
+   ],
+   "style": "hook"
+  },
+  {
+   "id": "buffer_br",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
+    -3.75,
+    4.5,
+    -10.5
+   ],
+   "style": "buffer"
+  },
+  {
+   "id": "buffer_br_stem",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.0,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    -3.75,
+    4.5,
+    -10.25
+   ],
+   "style": "hook"
+  },
+  {
+   "id": "hook_b",
+   "shape": "box",
+   "parent": "cart",
+   "size": [
+    1.0,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    4.5,
+    -10.75
+   ],
+   "style": "hook"
+  },
+  {
+   "id": "body",
+   "shape": "bone",
+   "parent": "cart",
+   "pivot": [
+    0.0,
+    5.0,
+    0.0
+   ],
+   "style": "axle"
+  },
+  {
+   "id": "hull",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    7.0,
+    2.0,
+    18.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "hull",
+   "hide": [
+    "top"
+   ]
+  },
+  {
+   "id": "floor",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    1.0,
+    18.0
+   ],
+   "pivot": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "style": "floor",
+   "hide": [
+    "bottom"
+   ]
+  },
+  {
+   "id": "wall_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    1.0,
+    7.0,
+    20.0
+   ],
+   "pivot": [
+    6.5,
+    4.5,
+    0.0
+   ],
+   "style": "plate",
+   "paint": {
+    "layers": [
+     {
+      "id": "inner",
+      "op": "fill",
+      "ramp": "steel",
+      "tone": 2.4,
+      "faces": [
+       "left"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "lip_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    2.0,
+    1.0,
+    21.0
+   ],
+   "pivot": [
+    6.76,
+    8.5,
+    0.0
+   ],
+   "style": "lip"
+  },
+  {
+   "id": "band_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    20.0
+   ],
+   "pivot": [
+    7.25,
+    4.75,
+    0.0
+   ],
+   "style": "band",
+   "hide": [
+    "left"
+   ]
+  },
+  {
+   "id": "wall_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    1.0,
+    7.0,
+    20.0
+   ],
+   "pivot": [
+    -6.5,
+    4.5,
+    0.0
+   ],
+   "style": "plate",
+   "paint": {
+    "layers": [
+     {
+      "id": "inner",
+      "op": "fill",
+      "ramp": "steel",
+      "tone": 2.4,
+      "faces": [
+       "right"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "lip_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    2.0,
+    1.0,
+    21.0
+   ],
+   "pivot": [
+    -6.76,
+    8.5,
+    0.0
+   ],
+   "style": "lip"
+  },
+  {
+   "id": "band_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    20.0
+   ],
+   "pivot": [
+    -7.25,
+    4.75,
+    0.0
+   ],
+   "style": "band",
+   "hide": [
+    "right"
+   ]
+  },
+  {
+   "id": "end_f",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    7.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    4.5,
+    9.5
+   ],
+   "style": "plate",
+   "hide": [
+    "left",
+    "right"
+   ],
+   "paint": {
+    "layers": [
+     {
+      "id": "inner",
+      "op": "fill",
+      "ramp": "steel",
+      "tone": 2.4,
+      "faces": [
+       "back"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "lip_f",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    8.5,
+    9.747
+   ],
+   "style": "lip",
+   "hide": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "id": "bandend_f",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    1.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    4.75,
+    10.25
+   ],
+   "style": "band",
+   "hide": [
+    "back",
+    "left",
+    "right"
+   ]
+  },
+  {
+   "id": "end_b",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    7.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    4.5,
+    -9.5
+   ],
+   "style": "plate",
+   "hide": [
+    "left",
+    "right"
+   ],
+   "paint": {
+    "layers": [
+     {
+      "id": "inner",
+      "op": "fill",
+      "ramp": "steel",
+      "tone": 2.4,
+      "faces": [
+       "front"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "lip_b",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    8.5,
+    -9.747
+   ],
+   "style": "lip",
+   "hide": [
+    "left",
+    "right"
+   ]
+  },
+  {
+   "id": "bandend_b",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    12.0,
+    1.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    4.75,
+    -10.25
+   ],
+   "style": "band",
+   "hide": [
+    "front",
+    "left",
+    "right"
+   ]
+  },
+  {
+   "id": "post_0",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    1.5,
+    8.5,
+    1.5
+   ],
+   "pivot": [
+    7.0,
+    4.75,
+    10.0
+   ],
+   "style": "post"
+  },
+  {
+   "id": "post_1",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    1.5,
+    8.5,
+    1.5
+   ],
+   "pivot": [
+    -7.0,
+    4.75,
+    10.0
+   ],
+   "style": "post"
+  },
+  {
+   "id": "post_2",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    1.5,
+    8.5,
+    1.5
+   ],
+   "pivot": [
+    7.0,
+    4.75,
+    -10.0
+   ],
+   "style": "post"
+  },
+  {
+   "id": "post_3",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    1.5,
+    8.5,
+    1.5
+   ],
+   "pivot": [
+    -7.0,
+    4.75,
+    -10.0
+   ],
+   "style": "post"
+  },
+  {
+   "id": "plaque_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    3.0
+   ],
+   "pivot": [
+    7.25,
+    6.75,
+    0.0
+   ],
+   "style": "plaque",
+   "hide": [
+    "left"
+   ]
+  },
+  {
+   "id": "plaque_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    3.0
+   ],
+   "pivot": [
+    -7.25,
+    6.75,
+    0.0
+   ],
+   "style": "plaque",
+   "hide": [
+    "right"
+   ]
+  },
+  {
+   "id": "firebox",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    9.0,
+    10.0,
+    9.0
+   ],
+   "pivot": [
+    0.0,
+    7.0,
+    2.5
+   ],
+   "style": "firebox"
+  },
+  {
+   "id": "firebox_cap",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    10.0,
+    1.0,
+    10.0
+   ],
+   "pivot": [
+    0.0,
+    12.5,
+    2.5
+   ],
+   "style": "firecap"
+  },
+  {
+   "id": "door",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    2.0,
+    4.0
+   ],
+   "pivot": [
+    4.75,
+    11.0,
+    2.5
+   ],
+   "style": "door",
+   "hide": [
+    "left"
+   ]
+  },
+  {
+   "id": "grate",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    4.0
+   ],
+   "pivot": [
+    4.75,
+    9.25,
+    2.5
+   ],
+   "style": "grate",
+   "hide": [
+    "left"
+   ],
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "right"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "babababa",
+       "abababab",
+       "babababa"
+      ],
+      "key": {
+       "a": "iron:3",
+       "b": "iron:0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    4.0
+   ],
+   "pivot": [
+    4.8,
+    9.25,
+    2.5
+   ],
+   "style": "fire",
+   "hide": [
+    "left"
+   ],
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "right"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "babcbabc",
+       "cbcdcbcd",
+       "bdcdbdcd"
+      ],
+      "key": {
+       "a": "iron:1",
+       "b": "fire:4",
+       "c": "fire:6",
+       "d": "fire:7"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "door_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    2.0,
+    4.0
+   ],
+   "pivot": [
+    -4.75,
+    11.0,
+    2.5
+   ],
+   "style": "door",
+   "hide": [
+    "right"
+   ]
+  },
+  {
+   "id": "grate_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    4.0
+   ],
+   "pivot": [
+    -4.75,
+    9.25,
+    2.5
+   ],
+   "style": "grate",
+   "hide": [
+    "right"
+   ],
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "left"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "babababa",
+       "abababab",
+       "babababa"
+      ],
+      "key": {
+       "a": "iron:3",
+       "b": "iron:0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "fire_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    0.5,
+    1.5,
+    4.0
+   ],
+   "pivot": [
+    -4.8,
+    9.25,
+    2.5
+   ],
+   "style": "fire",
+   "hide": [
+    "right"
+   ],
+   "paint": {
+    "stamps": [
+     {
+      "faces": [
+       "left"
+      ],
+      "at": [
+       0,
+       0
+      ],
+      "art": [
+       "babcbabc",
+       "cbcdcbcd",
+       "bdcdbdcd"
+      ],
+      "key": {
+       "a": "iron:1",
+       "b": "fire:4",
+       "c": "fire:6",
+       "d": "fire:7"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "stack",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.5,
+    5.0,
+    3.5
+   ],
+   "pivot": [
+    0.0,
+    15.5,
+    3.5
+   ],
+   "style": "stack"
+  },
+  {
+   "id": "stack_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.0,
+    5.0,
+    3.0
+   ],
+   "pivot": [
+    0.0,
+    15.5,
+    3.5
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "stack"
+  },
+  {
+   "id": "stack_band",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    16.5,
+    3.5
+   ],
+   "style": "brass_band"
+  },
+  {
+   "id": "stack_lip",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.5,
+    1.0,
+    4.5
+   ],
+   "pivot": [
+    0.0,
+    18.5,
+    3.5
+   ],
+   "style": "stack"
+  },
+  {
+   "id": "stack_lip_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    18.5,
+    3.5
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "stack"
+  },
+  {
+   "id": "coal0",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.0,
+    3.5,
+    4.0
+   ],
+   "pivot": [
+    2.0,
+    6.0,
+    -5.5
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -8.0
+   ],
+   "style": "coal"
+  },
+  {
+   "id": "coal1",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4.5,
+    4.0,
+    4.5
+   ],
+   "pivot": [
+    -2.0,
+    6.0,
+    -5.0
+   ],
+   "rotation": [
+    0.0,
+    25.0,
+    0.0
+   ],
+   "style": "coal"
+  },
+  {
+   "id": "coal2",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.5,
+    3.0,
+    3.5
+   ],
+   "pivot": [
+    0.0,
+    8.0,
+    -5.5
+   ],
+   "rotation": [
+    0.0,
+    50.0,
+    8.0
+   ],
+   "style": "coal"
+  },
+  {
+   "id": "coal3",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    3.5,
+    6.5,
+    -7.5
+   ],
+   "rotation": [
+    0.0,
+    75.0,
+    -8.0
+   ],
+   "style": "coal"
+  },
+  {
+   "id": "coal4",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    -3.5,
+    6.5,
+    -7.5
+   ],
+   "rotation": [
+    0.0,
+    100.0,
+    0.0
+   ],
+   "style": "coal"
+  },
+  {
+   "id": "coal5",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.0,
+    2.5,
+    3.0
+   ],
+   "pivot": [
+    0.5,
+    6.0,
+    -8.0
+   ],
+   "rotation": [
+    0.0,
+    125.0,
+    8.0
+   ],
+   "style": "coal"
+  },
+  {
+   "id": "coal6",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    8.0,
+    6.5,
+    8.0
+   ],
+   "pivot": [
+    0.0,
+    4.0,
+    -6.5
+   ],
+   "rotation": [
+    0.0,
+    150.0,
+    -8.0
+   ],
+   "style": "coal"
+  }
+ ],
+ "animations": {
+  "run": {
+   "length": 1.0,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "wheel_fl",
+     "axis": "x",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       1.0,
+       360
+      ]
+     ],
+     "ease": "linear"
+    },
+    {
+     "part": "wheel_fr",
+     "axis": "x",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       1.0,
+       360
+      ]
+     ],
+     "ease": "linear"
+    },
+    {
+     "part": "wheel_bl",
+     "axis": "x",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       1.0,
+       360
+      ]
+     ],
+     "ease": "linear"
+    },
+    {
+     "part": "wheel_br",
+     "axis": "x",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       1.0,
+       360
+      ]
+     ],
+     "ease": "linear"
+    },
+    {
+     "part": "body",
+     "channel": "position",
+     "osc": {
+      "amp": [
+       0,
+       0.25,
+       0
+      ],
+      "cycles": 4,
+      "shape": "bounce"
+     }
+    },
+    {
+     "part": "body",
+     "axis": "z",
+     "osc": {
+      "amp": 1.2,
+      "cycles": 1
+     }
+    }
+   ]
+  },
+  "idle": {
+   "length": 2.0,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "body",
+     "axis": "z",
+     "osc": {
+      "amp": 0.4,
+      "cycles": 1
+     }
+    }
+   ]
+  }
+ }
+}

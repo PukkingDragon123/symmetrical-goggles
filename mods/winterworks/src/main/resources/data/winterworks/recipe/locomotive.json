@@ -2,9 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "I  ",
-    "FMF",
-    "III"
+    "I I",
+    "IFI"
   ],
   "key": {
     "I": {
@@ -12,9 +11,6 @@
     },
     "F": {
       "item": "minecraft:furnace"
-    },
-    "M": {
-      "item": "minecraft:minecart"
     }
   },
   "result": {

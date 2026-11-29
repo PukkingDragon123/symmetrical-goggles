@@ -2,11 +2,8 @@ package dev.lowpix.winterworks.test;
 
 import dev.lowpix.winterworks.express.BoosterRailBlock;
 import dev.lowpix.winterworks.express.CartSpeed;
-import dev.lowpix.winterworks.express.CoasterLoop;
-import dev.lowpix.winterworks.express.CoasterLoopBlock;
 import dev.lowpix.winterworks.express.Couplings;
 import dev.lowpix.winterworks.express.LocomotiveCart;
-import dev.lowpix.winterworks.express.LoopMotion;
 import dev.lowpix.winterworks.express.RailPhysics;
 import dev.lowpix.winterworks.express.SwitchRailBlock;
 import dev.lowpix.winterworks.registry.WWBlocks;
@@ -202,112 +199,6 @@ public class ExpressTests implements FabricGameTest {
         });
     }
 
-    // ------------------------------------------------------------------------------------------------ coaster loop
-
-    private static void loopTrack(GameTestHelper h) {
-        coasterLine(h, 2, 5, 0, 23);
-        h.setBlock(new BlockPos(11, 2, 5), WWBlocks.COASTER_LOOP.defaultBlockState().setValue(CoasterLoopBlock.SHAPE, RailShape.EAST_WEST));
-    }
-
-    @GameTest(template = TRACK, timeoutTicks = 200)
-    public void fastCartRidesTheLoopAndComesOut(GameTestHelper h) {
-        loopTrack(h);
-        AbstractMinecart cart = h.spawn(EntityType.MINECART, new Vec3(8.5, 2.1, 5.5));
-        Villager rider = h.spawn(EntityType.VILLAGER, new Vec3(8.5, 2.5, 5.5));
-        rider.setNoAi(true);
-        rider.startRiding(cart, true);
-        ((CartSpeed) cart).ww$setSpeedFactor(RailPhysics.BOOST_FACTOR);   // as if off booster rails
-        cart.setDeltaMovement(1.0, 0, 0);
-        double baseY = cart.getY();
-        double[] peak = {baseY};
-        boolean[] upsideDown = {false}, looped = {false};
-        h.onEachTick(() -> {
-            peak[0] = Math.max(peak[0], cart.getY());
-            LoopMotion m = CoasterLoop.motion(cart);
-            if (m != null) {
-                looped[0] |= m.full;
-                // at the top the cart (and the rider it carries, in its seat) hangs head-down
-                if (Math.abs(m.theta - Math.PI) < 0.4 && m.up(m.theta).y < -0.9 && CoasterLoop.vehicleMotion(rider) == m
-                        && rider.distanceTo(cart) < 1.0) {
-                    upsideDown[0] = true;
-                }
-            }
-        });
-        h.succeedWhen(() -> {
-            h.assertTrue(looped[0], "the cart should go into a full loop");
-            h.assertTrue(peak[0] > baseY + 5.5, "it should reach the top of the loop, peak " + (peak[0] - baseY));
-            h.assertTrue(upsideDown[0], "the rider should be carried round, upside down at the top");
-            h.assertTrue(!CoasterLoop.looping(cart) && relX(h, cart) > 14, "it should come out the far side, x=" + relX(h, cart));
-            h.assertTrue(cart.getDeltaMovement().x > 0.6, "it should leave in the same direction near its speed, v=" + cart.getDeltaMovement());
-            h.assertTrue(Math.abs(cart.getY() - baseY) < 0.1 && rider.getVehicle() == cart, "back on the track, rider still aboard");
-        });
-    }
-
-    @GameTest(template = TRACK, timeoutTicks = 200)
-    public void aCartLaunchedOffBoostersLoops(GameTestHelper h) {
-        for (int x = 0; x <= 5; x++) {   // floating: boosters on redstone blocks, then coaster rails, then the loop
-            h.setBlock(new BlockPos(x, 1, 5), Blocks.REDSTONE_BLOCK);
-            h.setBlock(new BlockPos(x, 2, 5), WWBlocks.BOOSTER_RAIL.defaultBlockState().setValue(PoweredRailBlock.SHAPE, RailShape.EAST_WEST));
-        }
-        coasterLine(h, 2, 5, 6, 23);
-        h.setBlock(new BlockPos(19, 2, 5), WWBlocks.COASTER_LOOP.defaultBlockState().setValue(CoasterLoopBlock.SHAPE, RailShape.EAST_WEST));
-        AbstractMinecart cart = h.spawn(EntityType.MINECART, new Vec3(0.5, 2.1, 5.5));
-        Villager rider = h.spawn(EntityType.VILLAGER, new Vec3(0.5, 2.5, 5.5));
-        rider.setNoAi(true);
-        rider.startRiding(cart, true);
-        cart.setDeltaMovement(0.5, 0, 0);
-        boolean[] looped = {false};
-        h.onEachTick(() -> looped[0] |= CoasterLoop.motion(cart) != null && CoasterLoop.motion(cart).full);
-        h.succeedWhen(() -> h.assertTrue(looped[0] && !CoasterLoop.looping(cart) && relX(h, cart) > 21,
-                "a cart off the boosters should loop and come out, x=" + relX(h, cart) + " looped=" + looped[0]));
-    }
-
-    @GameTest(template = TRACK, timeoutTicks = 200)
-    public void slowCartFallsBackOutOfTheLoop(GameTestHelper h) {
-        loopTrack(h);
-        AbstractMinecart cart = h.spawn(EntityType.MINECART, new Vec3(9.5, 2.1, 5.5));
-        cart.setDeltaMovement(0.45, 0, 0);
-        double baseY = cart.getY();
-        double[] peak = {baseY};
-        boolean[] entered = {false};
-        h.onEachTick(() -> {
-            peak[0] = Math.max(peak[0], cart.getY());
-            entered[0] |= CoasterLoop.looping(cart);
-        });
-        h.succeedWhen(() -> {
-            h.assertTrue(entered[0], "the cart should roll into the loop");
-            h.assertTrue(peak[0] > baseY + 0.5 && peak[0] < baseY + 4.0, "it should climb part of the way only, peak " + (peak[0] - baseY));
-            h.assertTrue(!CoasterLoop.looping(cart) && relX(h, cart) < 10.5, "it should fall back out the way it came, x=" + relX(h, cart));
-            h.assertTrue(cart.getDeltaMovement().x < -0.1, "rolling back, v=" + cart.getDeltaMovement());
-        });
-    }
-
-    @GameTest(template = TRACK, timeoutTicks = 240)
-    public void aCoupledTrainLoopsCarAfterCar(GameTestHelper h) {
-        loopTrack(h);
-        AbstractMinecart[] cars = {h.spawn(EntityType.MINECART, new Vec3(8.5, 2.1, 5.5)), h.spawn(EntityType.MINECART, new Vec3(6.95, 2.1, 5.5)),
-                h.spawn(EntityType.CHEST_MINECART, new Vec3(5.4, 2.1, 5.5))};
-        h.assertTrue(Couplings.couple(cars[0], cars[1]) && Couplings.couple(cars[1], cars[2]), "coupling failed");
-        double baseY = cars[0].getY();
-        double[] peak = new double[3];
-        for (AbstractMinecart c : cars) {
-            ((CartSpeed) c).ww$setSpeedFactor(RailPhysics.BOOST_FACTOR);
-            c.setDeltaMovement(1.3, 0, 0);
-        }
-        h.onEachTick(() -> {
-            for (int i = 0; i < 3; i++) {
-                peak[i] = Math.max(peak[i], cars[i].getY() - baseY);
-            }
-        });
-        h.succeedWhen(() -> {
-            for (int i = 0; i < 3; i++) {
-                h.assertTrue(peak[i] > 5.5, "car " + i + " should go all the way round, peak " + peak[i]);
-                h.assertTrue(!CoasterLoop.looping(cars[i]) && relX(h, cars[i]) > 13, "car " + i + " should come out, x=" + relX(h, cars[i]));
-            }
-            h.assertTrue(Couplings.trainLength(cars[0]) == 3, "the train should still be coupled, length " + Couplings.trainLength(cars[0]));
-        });
-    }
-
     // ------------------------------------------------------------------------------------------------ booster
 
     @GameTest(template = TRACK, timeoutTicks = 100)
@@ -449,16 +340,6 @@ public class ExpressTests implements FabricGameTest {
         old.putInt("Trim", 3);
         Entity e = EntityType.create(old, h.getLevel()).orElse(null);
         h.assertTrue(e instanceof Minecart, "an old trailer should load as a minecart, got " + e);
-        h.succeed();
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE)
-    public void railRecipesLoaded(GameTestHelper h) {
-        var rm = h.getLevel().getRecipeManager();
-        var loop = rm.byKey(ResourceLocation.fromNamespaceAndPath("winterworks", "coaster_loop")).orElseThrow();
-        h.assertTrue(loop.value().getResultItem(h.getLevel().registryAccess()).is(WWItems.COASTER_LOOP), "coaster loop recipe");
-        var sw = rm.byKey(ResourceLocation.fromNamespaceAndPath("winterworks", "switch_rail")).orElseThrow();
-        h.assertTrue(sw.value().getResultItem(h.getLevel().registryAccess()).getCount() == 2, "the switch rail recipe makes 2");
         h.succeed();
     }
 }

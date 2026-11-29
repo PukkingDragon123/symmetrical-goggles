@@ -94,16 +94,10 @@
         "maxCount": 2
       },
       {
-        "type": "winterworks:nautilus",
-        "weight": 2,
-        "minCount": 1,
-        "maxCount": 1
-      },
-      {
         "type": "winterworks:anglerfish",
-        "weight": 5,
-        "minCount": 1,
-        "maxCount": 2
+        "weight": 8,
+        "minCount": 2,
+        "maxCount": 4
       }
     ],
     "water_ambient": [

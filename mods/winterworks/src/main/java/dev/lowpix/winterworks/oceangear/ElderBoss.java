@@ -65,8 +65,11 @@ public final class ElderBoss {
             STARE_PULSE = 10, WHIP_TICKS = 20, WHIP_FROM = 8, WHIP_TO = 15, ROAR_TICKS = 34, ROAR_SUMMON = 16, SUMMONS = 3;
     public static final int[] BUBBLE_SHOTS = {9, 12, 15};
     public static final double WHIP_RADIUS = 4.5, STARE_RANGE = 32, BEAM_RADIUS = 0.35, AGGRO_RANGE = 24, LEASH = 40;
-    /** The `mouth` and `laser` locators (lowpix pixels: up, forward). */
-    public static final double MOUTH_UP = 10.4 / 16, MOUTH_FWD = 15 / 16.0, LASER_UP = 16.4 / 16, LASER_FWD = 14.2 / 16;
+    /** The `mouth` and `laser` locators (in blocks: up, forward), read from the model's export (ocean.ModelPoints). */
+    private static final net.minecraft.world.phys.Vec3 MOUTH_PX = dev.lowpix.winterworks.ocean.ModelPoints.get("elder_guardian", "mouth",
+            new net.minecraft.world.phys.Vec3(0, 11.2, 15)), LASER_PX = dev.lowpix.winterworks.ocean.ModelPoints.get("elder_guardian", "laser",
+            new net.minecraft.world.phys.Vec3(0, 21.2, 14.2));
+    public static final double MOUTH_UP = MOUTH_PX.y / 16, MOUTH_FWD = MOUTH_PX.z / 16, LASER_UP = LASER_PX.y / 16, LASER_FWD = LASER_PX.z / 16;
     public static final ResourceKey<DamageType> STARE_DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, Winterworks.id("elder_stare"));
 
     private ElderBoss() {}
@@ -448,9 +451,7 @@ public final class ElderBoss {
             s.whipped.add(e.getId());
             if (e.hurt(eg.damageSources().mobAttack(eg), WHIP_DAMAGE)) {
                 e.knockback(1.7, -dx, -dz);
-                if (!TurtleShell.isRetreating(e)) {
-                    e.setDeltaMovement(e.getDeltaMovement().add(0, 0.35, 0));
-                }
+                e.setDeltaMovement(e.getDeltaMovement().add(0, 0.35, 0));
                 e.hurtMarked = true;
             }
         }

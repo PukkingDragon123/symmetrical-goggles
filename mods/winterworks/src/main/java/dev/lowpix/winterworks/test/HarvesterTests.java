@@ -478,6 +478,9 @@ public class HarvesterTests implements FabricGameTest {
         SnifferTaming.tame(s, (TamedSniffer) s, UUID.randomUUID());   // an owner who is not around
         ((TamedSniffer) s).ww$job().cooldown = 100000;   // no digging
         ((WateringSniffer) s).ww$watering().cooldown = 1;
+        // vanilla's own sniffing and digging would keep interrupting the errand on a busy test server
+        s.getBrain().setMemoryWithExpiry(net.minecraft.world.entity.ai.memory.MemoryModuleType.SNIFF_COOLDOWN,
+                net.minecraft.util.Unit.INSTANCE, 100000L);
         // any watered plot will do: the sniffer is heavy and may trample a block or two of farmland on its way in
         h.succeedWhen(() -> {
             int watered = 0;

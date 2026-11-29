@@ -45,6 +45,19 @@ public final class MonumentRework {
 
     private MonumentRework() {}
 
+    /** GameTests: the sea level to build to (the test world's own sea is far below its monuments); MIN_VALUE: the world's. */
+    public static int testSeaLevel = Integer.MIN_VALUE;
+
+    /** The sea level the rework builds to: under it cleared blocks become water, over it air. */
+    public static int seaLevel(net.minecraft.world.level.LevelReader level) {
+        return testSeaLevel != Integer.MIN_VALUE ? testSeaLevel : level.getSeaLevel();
+    }
+
+    /** Open to the sea: water, or air where the sea is (a cleared monument room over the test world's low sea). */
+    static boolean open(BlockState s) {
+        return s.is(Blocks.WATER) || s.isAir();
+    }
+
     /** A monument's building piece (mixin.ocean.MonumentBuildingMixin): its rooms. */
     public interface Building {
         List<? extends StructurePiece> ww$rooms();
@@ -91,6 +104,11 @@ public final class MonumentRework {
             }
         }
         return out;
+    }
+
+    /** A block in a monument piece's own frame, in the world. */
+    public static BlockPos worldPos(StructurePiece piece, int x, int y, int z) {
+        return new P(piece, null, null).at(x, y, z);
     }
 
     /** A point in a monument piece's own frame, in the world (for cameras). */
@@ -235,10 +253,6 @@ public final class MonumentRework {
         return s.is(Blocks.PRISMARINE) || s.is(Blocks.PRISMARINE_BRICKS) || s.is(Blocks.DARK_PRISMARINE);
     }
 
-    private static boolean open(BlockState s) {
-        return s.is(Blocks.WATER) || s.isAir();
-    }
-
     // ============================================================================================ the elders
 
     /**
@@ -325,7 +339,12 @@ public final class MonumentRework {
         /** Water below the sea, air above it (as vanilla's monument water boxes). */
         void clear(int x, int y, int z) {
             BlockPos q = at(x, y, z);
-            set(x, y, z, q.getY() < level.getSeaLevel() ? WATER : Blocks.AIR.defaultBlockState());
+            set(x, y, z, q.getY() < seaLevel(level) ? WATER : Blocks.AIR.defaultBlockState());
+        }
+
+        /** Is (x, y, z) under the sea (where cleared blocks become water)? */
+        boolean wet(int x, int y, int z) {
+            return at(x, y, z).getY() < seaLevel(level);
         }
 
         /** A waterlogged chest facing the middle of the piece. */

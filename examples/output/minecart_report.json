@@ -1,0 +1,177 @@
+{
+  "name": "Minecart",
+  "parts": 54,
+  "instances": 54,
+  "faces": 264,
+  "triangles": 528,
+  "vertices_flat": 1056,
+  "vertices_unique": 372,
+  "atlas": [
+    128,
+    256
+  ],
+  "atlas_fill": 0.777,
+  "texel_density": 2.0,
+  "colors_used": 49,
+  "palette": {
+    "steel": [
+      "#111318",
+      "#191c23",
+      "#22262f",
+      "#2c313c",
+      "#383e4b",
+      "#464d5b",
+      "#57606e",
+      "#6b7482",
+      "#848c98",
+      "#a3a9b2"
+    ],
+    "iron": [
+      "#0e0e11",
+      "#17171b",
+      "#212126",
+      "#2c2c32",
+      "#38383f",
+      "#46464e",
+      "#56565f",
+      "#6a6a72",
+      "#83838a"
+    ],
+    "oxide": [
+      "#1e0b08",
+      "#33120c",
+      "#4a1a10",
+      "#632414",
+      "#7d311a",
+      "#974222",
+      "#ae562c",
+      "#c26e3a"
+    ],
+    "rust": [
+      "#2a1408",
+      "#43200c",
+      "#5e2f12",
+      "#7a421a",
+      "#955824",
+      "#ad7032"
+    ],
+    "oak": [
+      "#1c120b",
+      "#2a1b10",
+      "#3a2716",
+      "#4d351e",
+      "#614427",
+      "#775532",
+      "#8e683e",
+      "#a57d4c"
+    ],
+    "brass": [
+      "#3b2408",
+      "#5e3c0e",
+      "#855a18",
+      "#ab7d26",
+      "#cda040",
+      "#e8c66a",
+      "#faeaa6"
+    ],
+    "leather": [
+      "#1f110b",
+      "#311b10",
+      "#462716",
+      "#5c351d",
+      "#744526",
+      "#8d5a32"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -7.76,
+      0.0,
+      -11.5
+    ],
+    "max": [
+      7.76,
+      14.0,
+      11.5
+    ],
+    "size": [
+      15.52,
+      14.0,
+      23.0
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "run": 1.0,
+    "idle": 2.0
+  },
+  "joints": [
+    "cart",
+    "sole_l",
+    "sole_r",
+    "axle_0",
+    "axle_1",
+    "wheel_fl",
+    "wheel_fl_rim",
+    "wheel_fl_hub",
+    "wheel_fr",
+    "wheel_fr_rim",
+    "wheel_fr_hub",
+    "wheel_bl",
+    "wheel_bl_rim",
+    "wheel_bl_hub",
+    "wheel_br",
+    "wheel_br_rim",
+    "wheel_br_hub",
+    "beam_f",
+    "buffer_fl",
+    "buffer_fl_stem",
+    "buffer_fr",
+    "buffer_fr_stem",
+    "hook_f",
+    "beam_b",
+    "buffer_bl",
+    "buffer_bl_stem",
+    "buffer_br",
+    "buffer_br_stem",
+    "hook_b",
+    "body",
+    "hull",
+    "floor",
+    "wall_l",
+    "lip_l",
+    "band_l",
+    "wall_r",
+    "lip_r",
+    "band_r",
+    "end_f",
+    "lip_f",
+    "bandend_f",
+    "end_b",
+    "lip_b",
+    "bandend_b",
+    "post_0",
+    "post_1",
+    "post_2",
+    "post_3",
+    "plaque_l",
+    "plaque_r",
+    "bench",
+    "bench_back",
+    "bench_leg_l",
+    "bench_leg_r"
+  ],
+  "files": {
+    "minecart.glb": "examples/output/minecart.glb",
+    "minecart.obj": "examples/output/minecart.obj",
+    "minecart.mtl": "examples/output/minecart.mtl",
+    "minecart.bbmodel": "examples/output/minecart.bbmodel",
+    "minecart_texture.png": "examples/output/minecart_texture.png",
+    "minecart_texture_x4.png": "examples/output/minecart_texture_x4.png",
+    "minecart_hero.png": "examples/output/minecart_hero.png",
+    "minecart_sheet.png": "examples/output/minecart_sheet.png",
+    "minecart_turntable.gif": "examples/output/minecart_turntable.gif",
+    "minecart_run.gif": "examples/output/minecart_run.gif",
+    "minecart_idle.gif": "examples/output/minecart_idle.gif"
+  }
+}

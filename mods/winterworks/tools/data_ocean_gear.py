@@ -63,7 +63,6 @@ def lang(ctx):
         "item.winterworks.turtle_shell_leggings": "Turtle Shell Leggings",
         "item.winterworks.turtle_shell_boots": "Turtle Shell Boots",
         "item.winterworks.turtle_shell_armor.swim": "+10% swim speed",
-        "item.winterworks.turtle_shell_armor.retreat": "Full set with a Turtle Shell: sneak to retreat into your shell",
         "item.winterworks.guardian_scale": "Guardian Scale",
         "item.winterworks.elder_guardian_eye": "Elder Guardian Eye",
         "block.winterworks.eye_of_the_ocean": "Eye of the Ocean",
@@ -78,6 +77,13 @@ def lang(ctx):
         "commands.winterworks.trust.unknown": "There is no player called %s",
         "commands.winterworks.trust.list": "You trust: %s",
         "commands.winterworks.trust.none": "You don't trust anyone yet. Use /winterworks trust <player>",
+        # round 2: ambergris and the Potion of Calm Seas (ocean.CalmSeas)
+        "item.winterworks.ambergris": "Ambergris",
+        "effect.winterworks.calm_seas": "Calm Seas",
+        "item.minecraft.potion.effect.calm_seas": "Potion of Calm Seas",
+        "item.minecraft.splash_potion.effect.calm_seas": "Splash Potion of Calm Seas",
+        "item.minecraft.lingering_potion.effect.calm_seas": "Lingering Potion of Calm Seas",
+        "item.minecraft.tipped_arrow.effect.calm_seas": "Arrow of Calm Seas",
     })
 
 

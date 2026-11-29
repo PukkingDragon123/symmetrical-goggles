@@ -1,13 +1,13 @@
 {
  "name": "Fang Dagger",
- "description": "A Winterworks dagger whose blade is one huge curved Frost Mauler fang: ivory with a frost-blue cutting edge, a guard of ice crystals, a grip wound in white polar-bear fur, a bone pommel. Minecraft pixel units, density 2; oriented like the Snowball Launcher (blade toward +Z).",
+ "description": "A Winterworks dagger whose blade is one huge curved Frost Mauler fang: old ivory with enamel lines and a frost-blue rimed cutting edge, a crossguard of jagged ice crystals, a horn grip wound in white polar-bear fur, a bone knuckle pommel. Minecraft pixel units, density 4; oriented like the Snowball Launcher (blade toward +Z).",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 2,
+ "density": 4,
  "grounded": false,
  "budget": {
-  "tris": 500,
-  "colors": 48
+  "tris": 700,
+  "colors": 64
  },
  "light": {
   "dir": [
@@ -15,22 +15,9 @@
    1.0,
    0.45
   ],
-  "strength": 1.0,
-  "gradient": 0.8,
+  "strength": 0.7,
+  "gradient": 0.3,
   "ao": 0.0
- },
- "brush": {
-  "flow": "long",
-  "length": 2.4,
-  "width": 0.5,
-  "rough": 0.6,
-  "overshoot": 0.3,
-  "textures": {
-   "bone": "organic",
-   "ice": "crystal",
-   "white": "fur",
-   "horn": "wood"
-  }
  },
  "minecraft": {
   "fps": 20
@@ -46,12 +33,16 @@
  "palette": {
   "ramps": {
    "bone": [
-    "#3a2618",
+    "#2a1a10",
+    "#46301e",
     "#6a4a2c",
-    "#9c7a45",
-    "#c6a65e",
-    "#e4cd8a",
-    "#fbf0c6"
+    "#8e6c40",
+    "#b08c56",
+    "#c9a868",
+    "#dfc488",
+    "#efdcaa",
+    "#fbf0cf",
+    "#fffaea"
    ],
    "ice": [
     "#151446",
@@ -65,79 +56,110 @@
     "#ffffff"
    ],
    "white": [
-    "#3b3446",
-    "#625a6c",
-    "#8f8686",
+    "#2e2a38",
+    "#4a4452",
+    "#6e6670",
+    "#968c88",
     "#bdb096",
-    "#ddd0ae",
-    "#f1e7cc",
+    "#d8cbaa",
+    "#ebe0c4",
+    "#f6efdb",
     "#fffbee"
    ],
    "horn": [
+    "#140d09",
     "#1d130d",
     "#2a1c13",
-    "#3b3446",
-    "#473222",
-    "#593f2b"
+    "#3a2819",
+    "#4d3622",
+    "#62462d"
    ]
   }
  },
  "styles": {
-  "fur": {
-   "ramp": "white",
-   "tone": 4.0
-  },
   "fang": {
    "ramp": "bone",
-   "tone": 3.9,
-   "rim": {
-    "light_shift": 1.2,
-    "dark_shift": -1.2,
-    "outline": "dark"
-   },
+   "tone": 5.0,
    "brush": {
     "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 0,
+    "dark": 1,
+    "light_shift": 0.0,
+    "dark_shift": -1.2,
+    "outline": "dark"
    },
    "layers": [
     {
      "id": "spine",
      "op": "band",
      "axis": "y",
-     "from": 0.45,
+     "from": 0.5,
      "to": 1.01,
-     "shift": 1.0,
+     "shift": 1.2,
      "faces": [
       "left",
       "right"
      ]
     },
     {
-     "id": "grain",
+     "id": "enamel",
      "op": "stripes",
      "axis": "y",
-     "period": 1.0,
-     "width": 0.25,
-     "shift": -0.8,
+     "period": 0.75,
+     "width": 0.2,
+     "shift": -1.3,
+     "wobble": 0.15,
      "faces": [
       "left",
-      "right",
-      "top"
+      "right"
      ]
     },
     {
-     "id": "root",
-     "op": "gradient",
-     "axis": "z",
+     "id": "mottle",
+     "op": "noise",
+     "scale": 1.2,
      "amount": 0.6
+    },
+    {
+     "id": "enamel_hi",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.75,
+     "width": 0.12,
+     "phase": 0.4,
+     "shift": 0.6,
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "chips",
+     "op": "spots",
+     "count": 2,
+     "radius": [
+      0.15,
+      0.3
+     ],
+     "shift": -2.2,
+     "where": {
+      "y": [
+       0.6,
+       1.0
+      ]
+     }
     },
     {
      "id": "edge",
      "op": "band",
      "axis": "y",
      "from": -1.01,
-     "to": -0.5,
+     "to": -0.45,
      "ramp": "ice",
-     "tone": 5.4,
+     "tone": 5.2,
      "faces": [
       "left",
       "right",
@@ -146,13 +168,47 @@
      ]
     },
     {
+     "id": "edge_dark",
+     "op": "band",
+     "axis": "y",
+     "from": -0.52,
+     "to": -0.42,
+     "ramp": "ice",
+     "tone": 2.6,
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "rime",
+     "op": "spots",
+     "count": 3,
+     "radius": [
+      0.12,
+      0.25
+     ],
+     "ramp": "ice",
+     "tone": 7.0,
+     "where": {
+      "y": [
+       -0.45,
+       -0.1
+      ]
+     },
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
      "id": "edge_glint",
      "op": "band",
      "axis": "y",
-     "from": -0.62,
-     "to": -0.42,
+     "from": -0.8,
+     "to": -0.66,
      "ramp": "ice",
-     "tone": 7,
+     "tone": 8,
      "faces": [
       "left",
       "right"
@@ -163,63 +219,85 @@
   },
   "fang_tip": {
    "ramp": "ice",
-   "tone": 6.4,
+   "tone": 6.6,
    "brush": {
     "off": true
    },
+   "dither": 0.0,
    "rim": {
-    "light_shift": 1.2,
-    "dark_shift": -1.0
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.2,
+    "outline": "dark"
    }
   },
   "bone": {
    "ramp": "bone",
-   "tone": 3.6,
-   "rim": {
-    "light_shift": 1.2,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
+   "tone": 5.4,
    "brush": {
     "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.6,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.8,
+     "amount": 0.7
+    },
+    {
+     "id": "cracks",
+     "op": "cracks",
+     "scale": 0.7,
+     "width": 0.05,
+     "threshold": 0.6,
+     "shift": -1.6
+    }
+   ]
+  },
+  "bone_dark": {
+   "ramp": "bone",
+   "tone": 4.2,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.4,
+    "outline": "dark"
    },
    "layers": [
     {
      "id": "grain",
      "op": "noise",
      "scale": 0.6,
-     "amount": 0.5
+     "amount": 0.6
     }
    ]
   },
-  "bone_dark": {
-   "ramp": "bone",
-   "tone": 2.8,
-   "rim": {
-    "light_shift": 1.0,
-    "dark_shift": -1.2,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   }
-  },
-  "bone_card": {
-   "ramp": "bone",
-   "tone": 4.2,
-   "brush": {
-    "off": true
-   }
-  },
   "horn": {
    "ramp": "horn",
-   "tone": 2.0,
-   "rim": {
-    "light_shift": 1.0,
-    "dark_shift": -1.0
-   },
+   "tone": 3.0,
    "brush": {
     "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.2,
+    "dark_shift": -1.0
    },
    "layers": [
     {
@@ -227,83 +305,99 @@
      "op": "stripes",
      "axis": "z",
      "period": 0.5,
-     "width": 0.4,
+     "width": 0.35,
      "shift": -1.0
     }
    ]
   },
-  "fur_white": {
+  "fur_wrap": {
    "ramp": "white",
-   "tone": 5.0,
-   "rim": {
-    "light_shift": 1.0,
-    "dark_shift": -1.6,
-    "outline": "dark"
-   },
+   "tone": 6.4,
    "brush": {
     "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -1.4,
+    "outline": "dark"
    },
    "layers": [
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "z",
-     "period": 0.5,
-     "width": 0.35,
-     "shift": -1.2,
-     "faces": [
-      "left",
-      "right",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      0,
+      -1
+     ],
+     "flow_cap": [
+      0,
+      -1,
+      0
+     ],
+     "size": [
+      1.0,
+      1.0
+     ],
+     "length": 1.4,
+     "length_jitter": 0.2,
+     "curl": 0.25,
+     "gradient": 1.8,
+     "edge": 0.7,
+     "side": 0.4,
+     "strands": 0.2,
+     "jitter": 0.15,
+     "under": -1.6,
+     "shadow": -1.0,
+     "tip_from": 0.7,
+     "tip_shift": 1.2
     },
     {
      "id": "under",
      "op": "gradient",
      "axis": "y",
-     "amount": 0.8
+     "amount": 1.0
     }
    ]
   },
-  "fur_white_card": {
+  "fur_card": {
    "ramp": "white",
-   "tone": 4.8,
+   "tone": 6.0,
    "brush": {
     "off": true
    },
    "art_key": {
-    "t": "white:6"
-   },
-   "layers": [
-    {
-     "id": "root",
-     "op": "gradient",
-     "axis": "y",
-     "amount": -1.2
-    }
-   ]
+    "t": "white:8",
+    "m": "white:6",
+    "f": "white:5",
+    "d": "white:3"
+   }
   },
   "ice_plate": {
    "ramp": "ice",
-   "tone": 4.6,
+   "tone": 4.4,
    "light": 0.8,
    "brush": {
     "off": true
    },
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.0,
-    "dark_shift": -1.0
+    "dark_shift": -1.0,
+    "outline": "dark"
    },
    "layers": [
     {
      "id": "cracks",
      "op": "cracks",
-     "scale": 1.0,
+     "scale": 0.9,
      "width": 0.06,
-     "shift": 1.6
+     "shift": 1.8
     }
    ]
   },
@@ -314,6 +408,7 @@
    "brush": {
     "off": true
    },
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
@@ -325,9 +420,9 @@
      "id": "core",
      "op": "band",
      "axis": "x",
-     "from": -0.4,
-     "to": 0.4,
-     "shift": -2.0,
+     "from": -0.3,
+     "to": 0.3,
+     "shift": -2.2,
      "faces": [
       "front",
       "back"
@@ -337,9 +432,9 @@
      "id": "core_s",
      "op": "band",
      "axis": "z",
-     "from": -0.4,
-     "to": 0.4,
-     "shift": -2.0,
+     "from": -0.3,
+     "to": 0.3,
+     "shift": -2.2,
      "faces": [
       "left",
       "right"
@@ -349,17 +444,28 @@
      "id": "base",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.2
+     "amount": 1.4
+    },
+    {
+     "id": "facet",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 1,
+     "density": 0.5,
+     "shift": 2.0
     }
    ]
   },
   "crystal_b": {
    "ramp": "ice",
-   "tone": 6.4,
+   "tone": 6.2,
    "light": 0.6,
    "brush": {
     "off": true
    },
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
@@ -371,8 +477,8 @@
      "id": "core",
      "op": "band",
      "axis": "x",
-     "from": -0.35,
-     "to": 0.35,
+     "from": -0.3,
+     "to": 0.3,
      "shift": -1.8,
      "faces": [
       "front",
@@ -383,9 +489,24 @@
      "id": "base",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0
+     "amount": 1.2
     }
    ]
+  },
+  "crystal_tip": {
+   "ramp": "ice",
+   "tone": 7.2,
+   "light": 0.4,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -1.2
+   }
   }
  },
  "parts": [
@@ -394,18 +515,18 @@
    "shape": "bone",
    "pivot": [
     0.0,
-    3.5276,
+    3.5545,
     -3.75
    ],
-   "style": "fur"
+   "style": "horn"
   },
   {
    "id": "grip",
    "shape": "box",
    "parent": "dagger",
    "size": [
-    2,
-    2,
+    1.75,
+    1.75,
     4.5
    ],
    "pivot": [
@@ -420,63 +541,63 @@
    "shape": "box",
    "parent": "grip",
    "size": [
-    2.5,
-    2.5,
-    1
+    2.25,
+    2.25,
+    1.0
    ],
    "pivot": [
     0.0,
     0.0,
-    -1.65
+    -1.6
    ],
    "rotation": [
     -4.0,
     0.0,
     8.0
    ],
-   "style": "fur_white"
+   "style": "fur_wrap"
   },
   {
    "id": "wrap1",
    "shape": "box",
    "parent": "grip",
    "size": [
-    2.5,
-    2.5,
-    1
+    2.25,
+    2.25,
+    1.0
    ],
    "pivot": [
     0.0,
     0.0,
-    -0.35
+    -0.25
    ],
    "rotation": [
     0.0,
     0.0,
     -10.0
    ],
-   "style": "fur_white"
+   "style": "fur_wrap"
   },
   {
    "id": "wrap2",
    "shape": "box",
    "parent": "grip",
    "size": [
-    2.5,
-    2.5,
-    1
+    2.25,
+    2.25,
+    1.0
    ],
    "pivot": [
     0.0,
     0.0,
-    0.95
+    1.1
    ],
    "rotation": [
     4.0,
     0.0,
     6.0
    ],
-   "style": "fur_white"
+   "style": "fur_wrap"
   },
   {
    "id": "fur_tuft0",
@@ -485,11 +606,11 @@
    "pivot": [
     0.0,
     0.0,
-    -1.0
+    -0.95
    ],
    "offset": [
     0.0,
-    1.9,
+    1.85,
     0.0
    ],
    "rotation": [
@@ -497,12 +618,16 @@
     0.0,
     30.0
    ],
-   "style": "fur_white_card",
+   "style": "fur_card",
    "plane": "xy",
    "art": [
-    "......",
-    "t.t.tt",
-    "ftftff"
+    ".t........",
+    "tmt.t.tt..",
+    "mmmtmtmmtt",
+    "mfmmmmmmmm",
+    "fffmfmffmm",
+    "ffffffffff",
+    "dddddddddd"
    ]
   },
   {
@@ -512,11 +637,11 @@
    "pivot": [
     0.0,
     0.0,
-    0.3
+    0.4
    ],
    "offset": [
     0.0,
-    1.9,
+    1.85,
     0.0
    ],
    "rotation": [
@@ -524,12 +649,16 @@
     0.0,
     -40.0
    ],
-   "style": "fur_white_card",
+   "style": "fur_card",
    "plane": "xy",
    "art": [
-    ".t...",
-    ".f.t.",
-    "tftft"
+    "........",
+    "........",
+    "tt......",
+    "mm.t....",
+    "mmtmt.t.",
+    "ffmmmtmt",
+    "ddmdmmmm"
    ]
   },
   {
@@ -539,11 +668,11 @@
    "pivot": [
     0.0,
     0.0,
-    1.6
+    1.75
    ],
    "offset": [
     0.0,
-    1.9,
+    1.85,
     0.0
    ],
    "rotation": [
@@ -551,12 +680,47 @@
     0.0,
     150.0
    ],
-   "style": "fur_white_card",
+   "style": "fur_card",
    "plane": "xy",
    "art": [
-    "...t..",
-    "tt.f.t",
-    "fftftf"
+    "..........",
+    ".t........",
+    "tmt.......",
+    "mmm.t....t",
+    "mfmtmt.t.m",
+    "fffmmmtmtm",
+    "dddmdmmmmd"
+   ]
+  },
+  {
+   "id": "fur_tuft3",
+   "shape": "card",
+   "parent": "grip",
+   "pivot": [
+    0.0,
+    0.0,
+    -0.25
+   ],
+   "offset": [
+    0.0,
+    1.85,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    200.0
+   ],
+   "style": "fur_card",
+   "plane": "xy",
+   "art": [
+    "........",
+    "........",
+    "....t.tt",
+    "...tmtmm",
+    ".t.mmmmm",
+    "tmtmfmff",
+    "mmmddddd"
    ]
   },
   {
@@ -566,26 +730,35 @@
    "pivot": [
     0.0,
     -0.8,
-    -2.25
+    -2.35
    ],
    "offset": [
     0.0,
-    -1.25,
+    -1.75,
     0.0
    ],
    "rotation": [
-    30.0,
+    35.0,
     0.0,
     180.0
    ],
-   "style": "fur_white_card",
+   "style": "fur_card",
    "plane": "yz",
    "art": [
-    ".....",
-    ".tt..",
-    ".fft.",
-    "tffft",
-    "fffff"
+    "dddddddddd",
+    "ffffffffff",
+    "ffffffffff",
+    "ffffffffff",
+    "ffffffffff",
+    "ffffffffff",
+    "ffffffffff",
+    "mmmfmfffff",
+    "mmmmmfffff",
+    "tttmtmfmmf",
+    "...t.mmmmm",
+    ".....tmttm",
+    "......t..t",
+    ".........."
    ]
   },
   {
@@ -593,8 +766,8 @@
    "shape": "box",
    "parent": "grip",
    "size": [
-    3,
-    3,
+    2.5,
+    2.5,
     1.5
    ],
    "pivot": [
@@ -614,9 +787,9 @@
    "shape": "box",
    "parent": "pommel",
    "size": [
-    2,
-    2,
-    1
+    1.75,
+    1.75,
+    1.0
    ],
    "pivot": [
     0.0,
@@ -626,40 +799,44 @@
    "style": "bone_dark"
   },
   {
-   "id": "pommel_spike",
-   "shape": "card",
+   "id": "pommel_spur",
+   "shape": "box",
    "parent": "pommel_cap",
+   "size": [
+    0.75,
+    0.75,
+    1.25
+   ],
    "pivot": [
     0.0,
     0.0,
-    -0.5
+    -0.85
    ],
-   "offset": [
+   "rotation": [
     0.0,
     0.0,
-    -0.75
+    45.0
    ],
-   "style": "bone_card",
-   "plane": "xz",
-   "art": [
-    "..b..",
-    ".bbb.",
-    "bbbbb"
-   ]
+   "style": "bone"
   },
   {
    "id": "guard",
    "shape": "box",
    "parent": "dagger",
    "size": [
-    4,
+    3.5,
     2.5,
-    1.5
+    1.25
    ],
    "pivot": [
     0.0,
     0.0,
     3.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
    ],
    "style": "ice_plate"
   },
@@ -669,25 +846,51 @@
    "parent": "guard",
    "size": [
     1.0,
-    3.5,
+    3.25,
     1.0
    ],
    "pivot": [
-    1.5,
-    0.5,
+    1.0,
+    0.4,
     0.0
    ],
    "offset": [
     0.0,
-    1.75,
+    1.625,
     0.0
    ],
    "rotation": [
     14.0,
     0.0,
-    -62.0
+    -66.0
    ],
    "style": "crystal"
+  },
+  {
+   "id": "guard_crystal0_tip",
+   "shape": "box",
+   "parent": "guard_crystal0",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    3.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
   },
   {
    "id": "guard_crystal1",
@@ -695,43 +898,69 @@
    "parent": "guard",
    "size": [
     1.0,
-    3.0,
+    2.75,
     1.0
    ],
    "pivot": [
-    -1.5,
+    -1.0,
     0.3,
     0.0
    ],
    "offset": [
     0.0,
-    1.5,
+    1.375,
     0.0
    ],
    "rotation": [
     10.0,
     0.0,
-    70.0
+    72.0
    ],
    "style": "crystal_b"
+  },
+  {
+   "id": "guard_crystal1_tip",
+   "shape": "box",
+   "parent": "guard_crystal1",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    2.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
   },
   {
    "id": "guard_crystal2",
    "shape": "box",
    "parent": "guard",
    "size": [
-    1.0,
-    2.0,
-    1.0
+    0.75,
+    1.5,
+    0.75
    ],
    "pivot": [
-    0.8,
+    0.6,
     1.0,
     0.2
    ],
    "offset": [
     0.0,
-    1.0,
+    0.75,
     0.0
    ],
    "rotation": [
@@ -742,22 +971,48 @@
    "style": "crystal"
   },
   {
+   "id": "guard_crystal2_tip",
+   "shape": "box",
+   "parent": "guard_crystal2",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    1.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
+  },
+  {
    "id": "guard_crystal3",
    "shape": "box",
    "parent": "guard",
    "size": [
-    1.0,
-    2.5,
-    1.0
+    0.75,
+    2.0,
+    0.75
    ],
    "pivot": [
-    -0.6,
+    -0.5,
     -1.0,
     0.0
    ],
    "offset": [
     0.0,
-    1.25,
+    1.0,
     0.0
    ],
    "rotation": [
@@ -768,22 +1023,48 @@
    "style": "crystal_b"
   },
   {
+   "id": "guard_crystal3_tip",
+   "shape": "box",
+   "parent": "guard_crystal3",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    2.0,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
+  },
+  {
    "id": "guard_crystal4",
    "shape": "box",
    "parent": "guard",
    "size": [
-    1.0,
-    1.5,
-    1.0
+    0.75,
+    1.25,
+    0.75
    ],
    "pivot": [
-    1.2,
+    1.0,
     -0.8,
     0.2
    ],
    "offset": [
     0.0,
-    0.75,
+    0.625,
     0.0
    ],
    "rotation": [
@@ -794,22 +1075,48 @@
    "style": "crystal"
   },
   {
+   "id": "guard_crystal4_tip",
+   "shape": "box",
+   "parent": "guard_crystal4",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
+  },
+  {
    "id": "guard_crystal5",
    "shape": "box",
    "parent": "guard",
    "size": [
-    1.0,
-    1.5,
-    1.0
+    0.5,
+    1.25,
+    0.5
    ],
    "pivot": [
-    -1.0,
+    -0.8,
     1.0,
     0.3
    ],
    "offset": [
     0.0,
-    0.75,
+    0.625,
     0.0
    ],
    "rotation": [
@@ -820,13 +1127,91 @@
    "style": "crystal_b"
   },
   {
+   "id": "guard_crystal5_tip",
+   "shape": "box",
+   "parent": "guard_crystal5",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    1.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
+  },
+  {
+   "id": "guard_crystal6",
+   "shape": "box",
+   "parent": "guard",
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    0.2,
+    -1.1,
+    0.1
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "rotation": [
+    -175.0,
+    0.0,
+    18.0
+   ],
+   "style": "crystal"
+  },
+  {
+   "id": "guard_crystal6_tip",
+   "shape": "box",
+   "parent": "guard_crystal6",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "crystal_tip"
+  },
+  {
    "id": "blade",
    "shape": "box",
    "parent": "dagger",
    "size": [
-    2.5,
-    3.5,
-    3
+    2.0,
+    3.25,
+    1.75
    ],
    "pivot": [
     0.0,
@@ -835,8 +1220,8 @@
    ],
    "offset": [
     0.0,
-    1.75,
-    1.5
+    1.625,
+    0.875
    ],
    "rotation": [
     -2.0,
@@ -850,22 +1235,22 @@
    "shape": "box",
    "parent": "blade",
    "size": [
-    2,
-    3,
-    2.5
+    1.75,
+    3.0,
+    1.75
    ],
    "pivot": [
     0.0,
-    0.0,
-    2.75
+    -0.0,
+    1.5
    ],
    "offset": [
     0.0,
     1.5,
-    1.25
+    0.875
    ],
    "rotation": [
-    -10.0,
+    -5.0,
     0.0,
     0.0
    ],
@@ -877,21 +1262,21 @@
    "parent": "blade1",
    "size": [
     1.5,
-    2.5,
-    2.0
+    2.75,
+    1.75
    ],
    "pivot": [
     0.0,
-    0.0,
-    2.25
+    -0.0,
+    1.5
    ],
    "offset": [
     0.0,
-    1.25,
-    1.0
+    1.375,
+    0.875
    ],
    "rotation": [
-    -13.0,
+    -6.0,
     0.0,
     0.0
    ],
@@ -902,14 +1287,40 @@
    "shape": "box",
    "parent": "blade2",
    "size": [
-    1,
-    2,
+    1.25,
+    2.5,
     1.5
    ],
    "pivot": [
     0.0,
     -0.0,
-    1.75
+    1.5
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.75
+   ],
+   "rotation": [
+    -7.0,
+    0.0,
+    0.0
+   ],
+   "style": "fang"
+  },
+  {
+   "id": "blade4",
+   "shape": "box",
+   "parent": "blade3",
+   "size": [
+    1.0,
+    2.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.25
    ],
    "offset": [
     0.0,
@@ -917,7 +1328,59 @@
     0.75
    ],
    "rotation": [
-    -16.0,
+    -8.0,
+    0.0,
+    0.0
+   ],
+   "style": "fang"
+  },
+  {
+   "id": "blade5",
+   "shape": "box",
+   "parent": "blade4",
+   "size": [
+    0.75,
+    1.75,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "offset": [
+    0.0,
+    0.875,
+    0.75
+   ],
+   "rotation": [
+    -9.0,
+    0.0,
+    0.0
+   ],
+   "style": "fang"
+  },
+  {
+   "id": "blade6",
+   "shape": "box",
+   "parent": "blade5",
+   "size": [
+    0.5,
+    1.25,
+    1.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.625
+   ],
+   "rotation": [
+    -10.0,
     0.0,
     0.0
    ],
@@ -926,24 +1389,24 @@
   {
    "id": "blade_tip",
    "shape": "box",
-   "parent": "blade3",
+   "parent": "blade6",
    "size": [
-    0.5,
-    1,
-    1.5
+    0.25,
+    0.75,
+    1.25
    ],
    "pivot": [
     0.0,
     -0.0,
-    1.25
+    1.0
    ],
    "offset": [
     0.0,
-    0.5,
-    0.75
+    0.375,
+    0.625
    ],
    "rotation": [
-    -20.0,
+    -12.0,
     0.0,
     0.0
    ],
