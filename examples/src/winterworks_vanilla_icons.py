@@ -96,6 +96,10 @@ VANILLA = {
     "item/iron_leggings": "191919 2d2d2d 6b6b6b 969696 c6c6c6 d8d8d8 ffffff",
     "item/iron_boots": "191919 2d2d2d 6b6b6b 969696 c6c6c6 d8d8d8 ffffff",
     "item/nautilus_shell": "413c2d 80411f 6d533f ae4635 8a6a53 ca7548 a6846a d48080 baad96 d4ccc3",
+    "block/dead_bush": "513d24 67502c 946428 b17a36",
+    "block/short_grass": "6c6c6c 767776 838183 919191 a0a0a0 b8b7b8",
+    "block/tall_grass_top": "676967 737573 838183 949194 acaaac",
+    "block/tall_grass_bottom": "676967 737573 838183 949194 acaaac",
     "item/glass_bottle": "973716 a94725 5d8fc2 d46d49 8badd0 ccafa5 b3cfec d4e5f7",
     "item/honey_bottle": "973716 a94725 ba5f1b d76f18 5d8fc2 d46d49 ff9116 8badd0 ccafa5 b3cfec ffd32d d4e5f7",
 }
@@ -288,6 +292,15 @@ FAMILIES = [
     Family("turtle_egg", ["item/turtle_egg"], {
         "harvester_egg": [ramp("3a382c 5f563c 928c5e b7be85 eae0bb fff3cc fffef9", "3a382c>24124a b7be85>6c6bae fffef9>dfe4f5"),
                           ramp("30705f 347967 40967f 4baf95 59d1b1", "30705f>36196a 59d1b1>9a5ae0")]}),
+    # the End's plants: vanilla's dead bush and (untinted, greyscale) grasses in the End's violet and ash
+    Family("dead_bush", ["block/dead_bush"], {
+        "dry_end_bush": [Ramp(VANILLA["block/dead_bush"], VANILLA["block/dead_bush"], "4a4252 5e5668 7a7084 9a90a2")]}),
+    Family("short_grass", ["block/short_grass"], {
+        "end_grass": [Ramp(VANILLA["block/short_grass"], VANILLA["block/short_grass"],
+                           "4a2470 56307e 6c3c98 7e4cab 9462bc b48ad6")]}),
+    Family("tall_grass", ["block/tall_grass_top", "block/tall_grass_bottom"], {
+        "tall_end_grass": [Ramp(VANILLA["block/tall_grass_top"], VANILLA["block/tall_grass_top"],
+                                "4a2470 5a2e84 6c3c98 8452b0 a878cc")]}),
     # ---------------------------------------------------------------- Tides & Treasures (the ocean)
     Family("clay_ball", ["item/clay_ball"], {
         "ambergris": [ramp(VANILLA["item/clay_ball"], "373944>3a3228 757d90>7e7260 afb9d6>c8c0a8")]}),
@@ -569,6 +582,9 @@ ICONS = {
     "end_bulb": [S("chorus_fruit", "item/chorus_fruit", "end_bulb"), f"{M}:item/mark/end_pollen_specks"],
     "stew_of_eclipse": [S("beetroot_soup", "item/beetroot_soup", "stew_of_eclipse"), f"{M}:item/mark/eclipse"],
     "harvester_egg": [S("turtle_egg", "item/turtle_egg", "harvester_egg")],
+    "dry_end_bush": [S("dead_bush", "block/dead_bush", "dry_end_bush")],
+    "end_grass": [S("short_grass", "block/short_grass", "end_grass")],
+    "tall_end_grass": [S("tall_grass", "block/tall_grass_top", "tall_end_grass")],
     "ambergris": [S("clay_ball", "item/clay_ball", "ambergris")],
     "angler_lure": [S("spider_eye", "item/spider_eye", "angler_lure")],
     "raw_anglerfish": [S("cod", "item/cod", "anglerfish"), f"{M}:item/mark/anglerfish_lure"],
@@ -590,8 +606,13 @@ ICONS = {
 }
 HANDHELD = {"heavy_shears", "void_rod"}          # held like a tool (vanilla's shears are generated; ours are heavy)
 
-# block textures the Amberwood set takes from vanilla's oak (data_amber.py points its models at these)
+# block textures that are vanilla's restyled: the Amberwood set's oak door and trapdoor and its bloom (data_amber.py
+# points its models at these), the End's plants (data_end_world.py)
 BLOCKS = {
+    "dry_end_bush": S("dead_bush", "block/dead_bush", "dry_end_bush"),
+    "end_grass": S("short_grass", "block/short_grass", "end_grass"),
+    "tall_end_grass_top": S("tall_grass", "block/tall_grass_top", "tall_end_grass"),
+    "tall_end_grass_bottom": S("tall_grass", "block/tall_grass_bottom", "tall_end_grass"),
     "amberwood_door_top": S("oak", "block/oak_door_top", "amberwood"),
     "amberwood_door_bottom": S("oak", "block/oak_door_bottom", "amberwood"),
     "amberwood_trapdoor": S("oak", "block/oak_trapdoor", "amberwood"),

@@ -271,6 +271,37 @@
     {
       "type": "paletted_permutations",
       "textures": [
+        "minecraft:block/dead_bush"
+      ],
+      "palette_key": "winterworks:palette/dead_bush_key",
+      "permutations": {
+        "winterworks_dry_end_bush": "winterworks:palette/dead_bush_dry_end_bush"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:block/short_grass"
+      ],
+      "palette_key": "winterworks:palette/short_grass_key",
+      "permutations": {
+        "winterworks_end_grass": "winterworks:palette/short_grass_end_grass"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:block/tall_grass_top",
+        "minecraft:block/tall_grass_bottom"
+      ],
+      "palette_key": "winterworks:palette/tall_grass_key",
+      "permutations": {
+        "winterworks_tall_end_grass": "winterworks:palette/tall_grass_tall_end_grass"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
         "minecraft:item/clay_ball"
       ],
       "palette_key": "winterworks:palette/clay_ball_key",

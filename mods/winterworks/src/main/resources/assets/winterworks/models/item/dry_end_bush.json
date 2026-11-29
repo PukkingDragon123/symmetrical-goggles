@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:block/dry_end_bush"
+    "layer0": "minecraft:block/dead_bush_winterworks_dry_end_bush"
   }
 }

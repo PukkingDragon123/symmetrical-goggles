@@ -60,6 +60,7 @@ public final class ModIconShots {
             {"monolith_eye", "ender_eye"}, {"enderfly_wing", "phantom_membrane"}, {"gucker_meat", "beef"},
             {"cooked_gucker_meat", "cooked_beef"}, {"gucker_gland", "ink_sac"}, {"end_pollen", "glowstone_dust"},
             {"end_bulb", "chorus_fruit"}, {"stew_of_eclipse", "beetroot_soup"}, {"harvester_egg", "turtle_egg"},
+            {"dry_end_bush", "dead_bush"}, {"end_grass", "short_grass"}, {"tall_end_grass", "tall_grass"},
             {"minecraft:dragon_egg+1", "dragon_egg"}, {"minecraft:dragon_egg+2", "dragon_egg"},
             {"elixir_bottle", "glass_bottle"}, {"soul_elixir", "honey_bottle"}, {"elixir_of_greed", "honey_bottle"},
             {"cursed_elixir", "potion"},
