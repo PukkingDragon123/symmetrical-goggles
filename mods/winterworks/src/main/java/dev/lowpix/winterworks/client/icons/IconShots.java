@@ -66,9 +66,11 @@ public final class IconShots {
         t = creative(t, CreativeModeTabs.INGREDIENTS, null, Items.COAL, "creative_ingredients");
         // the soul glint on cursed books (32 px, animated) and cursed gear, beside plain enchanted ones
         at(t += 5, () -> {
-            Minecraft.getInstance().setScreen(null);
+            Minecraft.getInstance().player.closeContainer();   // back to the inventory menu, or slot updates land in the creative one
             cmd("clear @s");
             cmd("gamemode survival");
+        });
+        at(t += 20, () -> {
             String book = "winterworks:hexed_book[minecraft:stored_enchantments={levels:{%s}},winterworks:hex={tier:%s%s}]";
             for (String g : new String[]{
                     "enchanted_book[stored_enchantments={levels:{\"minecraft:vanishing_curse\":1}}]",
@@ -99,7 +101,7 @@ public final class IconShots {
         }
         at(t += 5, () -> Minecraft.getInstance().setScreen(null));
         at(t += 5, () -> cmd("item replace entity @s weapon.mainhand with diamond_sword[enchantments={levels:{\"minecraft:vanishing_curse\":1}}]"));
-        at(t += 20, () -> shot("cursed_sword_held"));
+        at(t += 80, () -> shot("cursed_sword_held"));
         at(t += 5, () -> Minecraft.getInstance().stop());
     }
 
@@ -149,8 +151,32 @@ public final class IconShots {
         PLAN.add(r);
     }
 
+    /** Run a command as the player on the integrated server (not through chat, so a burst of them isn't throttled). */
     private static void cmd(String c) {
-        Minecraft.getInstance().player.connection.sendCommand(c);
+        var srv = Minecraft.getInstance().getSingleplayerServer();
+        if (srv != null) {
+            srv.execute(() -> {
+                var players = srv.getPlayerList().getPlayers();
+                if (!players.isEmpty()) {
+                    srv.getCommands().performPrefixedCommand(players.get(0).createCommandSourceStack(), c);
+                }
+            });
+        }
+    }
+
+    /** Park the mouse in the top-left corner, off every slot, so no tooltip covers the icons. */
+    private static void parkMouse() {
+        Minecraft mc = Minecraft.getInstance();
+        try {
+            var fx = net.minecraft.client.MouseHandler.class.getDeclaredField("xpos");
+            var fy = net.minecraft.client.MouseHandler.class.getDeclaredField("ypos");
+            fx.setAccessible(true);
+            fy.setAccessible(true);
+            fx.setDouble(mc.mouseHandler, 2);
+            fy.setDouble(mc.mouseHandler, 2);
+        } catch (ReflectiveOperationException e) {
+            Winterworks.LOG.warn("iconshots: can't move the mouse", e);
+        }
     }
 
     private static void shot(String name) {
@@ -176,6 +202,7 @@ public final class IconShots {
             return;
         }
         ticks++;
+        parkMouse();
         mc.gui.getChat().clearMessages(false);
         mc.getToasts().clear();
         while (step < PLAN.size() && ticks >= AT.get(step)) {

@@ -246,6 +246,16 @@ harsher cold in four levels.
 * The End Glider runs on momentum; End Glow gives off real light; cursed and hexed books look like enchanted books, and
   the soul glint is soul-fire teal with three souls.
 
+## Winterworks Icons
+
+A built-in resource pack, on by default (switch it off in Options > Resource Packs): our own 16 x 16 pixel-art icons
+for 248 vanilla textures: every book, boat and raft, sapling, azalea and flower, then food, tools, armour, potions,
+buckets, music discs, dyes, ores and ingots, and mob drops. Drawn by `examples/src/winterworks_icon_pack.py`. The soul
+glint is pixel art too (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32 and
+animated (`winterworks_soul_art.py`, `winterworks_hex_art.py`).
+
+![creative inventory with the pack](docs/screenshots/icons_creative_boats.png)
+
 ## Building and testing
 
 ```bash
@@ -255,6 +265,7 @@ xvfb-run -a ./gradlew runShowcase       # boots the client, builds scenes, saves
 xvfb-run -a ./gradlew runShowcase -PshowcaseMode=hex   # only the Amber Age and Hexes & Havoc scenes
 xvfb-run -a ./gradlew runShowcaseCold   # a real generated world: finds and photographs Ice Caves, a frozen tomb, Dead Caves, a Dig Site
 JAVA_TOOL_OPTIONS=-Dwinterworks.harvestershots=all xvfb-run -a ./gradlew runClient   # the Harvester, glowing plants, mosquitoes, the sneezing sniffer: run/client/screenshots
+JAVA_TOOL_OPTIONS=-Dwinterworks.iconshots=true xvfb-run -a ./gradlew runShowcase -PshowcaseMode=false   # the icon pack in the creative inventory, the soul glint
 python3 tools/gen_data.py       # regenerate sounds, models, blockstates, recipes, loot, tags, lang fragments
 ```
 
