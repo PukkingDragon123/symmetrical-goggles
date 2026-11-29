@@ -38,11 +38,10 @@ import org.jetbrains.annotations.Nullable;
  * recalled javelin spins into the hand as it is caught.
  */
 public class WitheredJavelinRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
-    /** The parts that take Soul Heat's teal light. */
-    static final Set<String> HEAD = Set.of("blade", "midrib", "skull", "horn_l", "horn_l_tip", "horn_r", "horn_r_tip",
-            "collar_hi", "soul_core", "flame_a", "flame_b");
     /** The parts whose glow is soul fire (the rest of the glow layer is the blaze rod's). */
     static final Set<String> SOUL = Set.of("blade", "midrib", "skull", "soul_core", "flame_a", "flame_b");
+    /** The parts that take Soul Heat's teal light (no gold: teal light over gold reads green). */
+    static final Set<String> HEAD = Set.of("blade", "midrib", "soul_core", "flame_a", "flame_b");
     private static final int FULL_BRIGHT = 0xF000F0;
     @Nullable private static WWModel<Entity> model;
 

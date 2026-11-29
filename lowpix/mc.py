@@ -424,6 +424,9 @@ def from_model(model: Model, fps: float = 12.0, glow_parts=(), glow_ramps=(), ti
                 m &= img[..., 3] > 0
                 g[m] = img[m]
                 glow_tex[Y0:Y0 + H, X0:X0 + W] = g
+    # cut-out texels carry no colour: additive passes (RenderType.eyes over the base texture) ignore alpha
+    tex[tex[..., 3] == 0] = 0
+    tint_tex[tint_tex[..., 3] == 0] = 0
     glow = Image.fromarray(glow_tex, "RGBA") if glow_tex[..., 3].any() else None
     tint = Image.fromarray(tint_tex, "RGBA") if tint_tex[..., 3].any() else None
 
