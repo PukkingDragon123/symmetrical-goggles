@@ -226,7 +226,7 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
 A massive, neutral mob that behaves like a moving block structure.
 * **Body** (round 4): two species on the same bones, clips and locators: a **blue whale** (`whale`, the default; 6.8
   wide at its widest, 6 tall, 41.9 long with the flukes, 13.6 across the flippers; whale.py) and the **sperm whale**
-  (`sperm_whale`, the first box-built whale design kept as a second species; 26.9 long; sperm_whale.py); hitbox 9 x 6;
+  (`sperm_whale`, the first box-built whale design kept as a second species; 26.9 long; sperm_whale.py); hitbox 9 x 5.5 (kept just under the deck plane);
   600 health; damage from outside is cut 90% (it's mostly blubber). Swims deep
   oceans, surfaces to breathe (a blowhole spout), dives, eats fish schools and food items in the water.
 * **The deck**: a block grid over its back (9 wide, 6 high, 21 long), axis-aligned. Players can walk on its back, place

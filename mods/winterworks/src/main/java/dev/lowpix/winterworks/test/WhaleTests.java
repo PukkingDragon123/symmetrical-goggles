@@ -447,9 +447,11 @@ public class WhaleTests implements FabricGameTest {
         }
         float irritated = w.irritation();
         h.assertTrue(irritated > 15f, "barnacles irritate it: " + irritated);
-        ServerPlayer p = player(h, w.frame().toWorld(0, w.deck.y0, 0), GameType.SURVIVAL);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
         int i = w.deck.filled().get(0);
+        // stand right by the barnacle: the deck's extent follows the whale model, so a fixed spot may be out of reach
+        ServerPlayer p = player(h, w.deck.cellCentre(w.frame(), WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i)).add(0, 0.5, 0),
+                GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.IRON_PICKAXE));
         WhaleDeckActions.breakCell(p, w, WhaleDeck.ix(i), WhaleDeck.iy(i), WhaleDeck.iz(i));
         h.assertTrue(w.deck.barnacles() == 23, "mined off");
         h.assertTrue(w.irritation() < irritated, "cleaning calms it");

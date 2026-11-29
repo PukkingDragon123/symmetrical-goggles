@@ -17,7 +17,7 @@ public final class OceanEntities {
             EntityType.Builder.of(dev.lowpix.winterworks.oceanmob.Lionfish::new, MobCategory.WATER_AMBIENT).sized(0.6f, 0.5f)
                     .clientTrackingRange(6));
     public static final EntityType<dev.lowpix.winterworks.whale.Whale> WHALE = reg("whale",
-            EntityType.Builder.of(dev.lowpix.winterworks.whale.Whale::new, MobCategory.WATER_CREATURE).sized(9f, 6f)
+            EntityType.Builder.of(dev.lowpix.winterworks.whale.Whale::new, MobCategory.WATER_CREATURE).sized(9f, 5.5f)
                     .clientTrackingRange(16).updateInterval(1));
     public static final EntityType<dev.lowpix.winterworks.oceangear.LionfishDart> LIONFISH_DART = reg("lionfish_dart",
             EntityType.Builder.<dev.lowpix.winterworks.oceangear.LionfishDart>of(dev.lowpix.winterworks.oceangear.LionfishDart::new,
