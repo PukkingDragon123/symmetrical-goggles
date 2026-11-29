@@ -61,6 +61,35 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
      bottles, buckets, music discs, dyes, ores and ingots, mob drops.
    Where a texture is both an item icon and a block in the world (saplings, flowers), the world look changes too:
    that is fine, keep it vanilla-readable.
+4. **Our icons (round 3; what the user meant by 3).** The user's final rules: "higher res, more detailed, and don't copy
+   Minecraft 1:1"; recolour vanilla only for true variants ("just boats"); "some items can use 3D models, like most
+   blocks and cores"; "NO black outline"; creature drops "based a lot more on the real models and animals". So:
+   * **32 x 32 original icons** for every 2D Winterworks item (36 of them, `examples/src/winterworks_icons32.py`): lowpix
+     sprite specs (shapes, hue-shifted material ramps, form-following strokes, the outline in a darker shade of the local
+     colour) with hand pixels for details, and a rim pass that keeps every outline above ~22 % value. Creature drops come
+     from our own mobs' models and colours: the anglerfish (its maroon head, gape of needle teeth, single pale eye and
+     cyan lure), the Gucker (a cut of its mottled grey-violet tail with violet back bars and a vertebra), the lionfish
+     (red and cream bars, banded spines, gold eye), the Enderfly's lavender wing, the Elder Guardian's amber eye, the
+     Icebreaker's pale spiral horn, the Frost Mauler's ivory fang. The fur and turtle shell armour are our own designs
+     (thick white fur with bone toggles and leather straps; green scute plating), not vanilla armour recoloured.
+     docs/screenshots/icons32_sample.png is the approved sample.
+   * **Recoloured variants only for the Amberwood wood set** (vanilla's oak set in another wood): the boat, chest boat,
+     sign, hanging sign and door icons and the door and trapdoor block textures, recoloured by vanilla's own
+     `paletted_permutations` atlas source as the atlas is built (a palette key of vanilla colour values and our palette
+     in `textures/palette/icons/`), so no Mojang pixel ships. The cracked dragon eggs are vanilla's 3D egg with our calm
+     violet cracks stacked on its texture (`winterworks:overlay`, client.icons.OverlaySource).
+   * **3D**: block items show their block's own model in slots with vanilla's block display (the Harvester Egg, Tube
+     Worms and the Nautilus Horn moved from flat to 3D; the hex blocks, Hex Core, skulls and snow globe were 3D already).
+     Plants (the Amberwood Bloom's block, End grasses and dry bush, the End Bloom) keep their own art.
+   * **No black outlines** anywhere (tests/test_winterworks_icons.py checks every icon, animation frame and spawn egg);
+     dark spawn egg colours are lifted so vanilla's tinted rim stays a colour. **No sawtooth** rows of teeth or spines.
+   * **The book emblems lie on the cover** (the 32 px animated cursed and hexed books): each emblem is laid onto the
+     slanted cover like a decal (`decal` in winterworks_hex_art.py), every frame alike; their outlines are a dark tone of
+     the cover.
+   * Not ours: the elixirs (their owner restores their first design), weapon icons, the javelin, spearhead and Gilded
+     Binding. `tools/data_icons.py` writes our atlas entries and item models last in gen_data.py, keeping every other
+     area's atlas sources; the older art scripts still draw their old icons for their previews but no longer write them.
+     In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/mod_icons_*.png.
 
 ## 2. 3D weapons (owner: WEAPONS)
 
@@ -187,8 +216,9 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
   hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
   models in the inventory.
-* The ocean creatures use the old detailed high-res designs (the Elder Guardian is the old model made cooler), and the
-  whale is a natural-looking whale with a calf.
+* The ocean creatures use the old detailed high-res designs, and the whale is a natural-looking whale with a calf.
+  (Round 4: the Elder Guardian looks exactly like vanilla's again and only its fight changed, much harder: see
+  OCEAN_UPDATE.md section 6. This replaces 7.3 and "the old model made cooler".)
 * The Obsidian Shield and the Obolisk go back to their old high-resolution models.
 * The Netherite Spear duplicated a vanilla item: it becomes the Withered Glaive.
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.

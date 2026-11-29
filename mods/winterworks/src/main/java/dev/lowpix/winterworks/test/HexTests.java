@@ -181,6 +181,24 @@ public class HexTests implements FabricGameTest {
         h.succeed();
     }
 
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void drinkingAnElixirLeavesTheBottle(GameTestHelper h) {
+        ServerPlayer p = survivor(h);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(WWItems.CURSED_ELIXIR, 2));
+        ItemStack held = p.getMainHandItem();
+        h.assertTrue(held.getUseDuration(p) == dev.lowpix.winterworks.hex.ElixirItem.DRINK_TICKS
+                && held.getUseAnimation() == net.minecraft.world.item.UseAnim.DRINK, "elixirs are drunk in a short sip");
+        ItemStack left = held.finishUsingItem(h.getLevel(), p);
+        h.assertTrue(left.is(WWItems.CURSED_ELIXIR) && left.getCount() == 1, "one dose should be drunk, left " + left);
+        h.assertTrue(p.getInventory().countItem(WWItems.ELIXIR_BOTTLE) == 1, "the empty Elixir Bottle comes back");
+        h.assertTrue(p.hasEffect(MobEffects.FIRE_RESISTANCE) && p.hasEffect(WWEffects.HEXED),
+                "the Cursed Elixir gives Fire Resistance and its price, hexed");
+        ItemStack last = new ItemStack(WWItems.SOUL_ELIXIR);
+        h.assertTrue(last.finishUsingItem(h.getLevel(), p).is(WWItems.ELIXIR_BOTTLE), "the last dose leaves the bottle in hand");
+        h.assertTrue(p.hasEffect(MobEffects.NIGHT_VISION), "the Soul Elixir gives Night Vision");
+        h.succeed();
+    }
+
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
     public void tankFillsFromNearbyDeathsAndElixir(GameTestHelper h) {
         h.setBlock(TANK, WWBlocks.SOUL_TANK);

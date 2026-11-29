@@ -72,7 +72,9 @@
     "oceanmob.TurtleLayEggGoalMixin",
     "oceanmob.NightVisionBrewingMixin",
     "oceangear.ElderGuardianMixin",
+    "oceangear.GuardianMixin",
     "oceangear.ShellLivingEntityMixin",
+    "oceangear.ShellPlayerMixin",
     "whale.WhalePartsMixin",
     "whale.DeckCollisionMixin",
     "whale.WhaleReachMixin",
@@ -80,6 +82,7 @@
   ],
   "client": [
     "client.GameRendererMixin",
+    "client.icons.CreativeScreenAccessor",
     "client.EngineerClothesMixin",
     "client.CurseMouseHandlerMixin",
     "client.PotItemGlowMixin",
@@ -114,6 +117,7 @@
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
     "oceanmob.client.GrabbedRiderPoseMixin",
+    "oceangear.client.GuardianRendererMixin",
     "whale.client.DeckPickMixin",
     "whale.client.DeckInputMixin"
   ],

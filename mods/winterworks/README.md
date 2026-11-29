@@ -183,7 +183,8 @@ and 16 Soul Elixir), elixir bottles, soul sand, wart, ghast tears and crying obs
 over heat (fire, soul fire, a campfire, lava or magma): soul sand makes **Soul Elixir** (the Hexing Table's fuel), a
 Potion of Blood poured in and then a gold block make **Elixir of Greed** (drop it near Piglins and they fight to the
 death for it), and soul sand in a jar of Greed makes **Cursed Elixir** (a Piglin that drinks it turns golden and never
-zombifies).
+zombifies). The elixirs are round gold-banded flasks in 3D, glowing and sloshing inside see-through glass; you can drink
+one too (Night Vision, Luck, or Fire Resistance at the price of being hexed) and keep the bottle.
 
 **The Soul Tank and the Hexing Table.** A Soul Tank holds 1000 souls: mobs that die within 8 blocks drift in (10
 each), and Soul Elixir adds 50. The **Hexing Table** (netherite, an enchanting table, the Hex Core, crying obsidian)
@@ -257,7 +258,7 @@ harsher cold in four levels.
   spellbook: hex bolts, soul ring, hexes, potion barrages, summons, blinks) and her piglin and brute crew, Soul Bull
   pens and golden experiments; brutes love the elixirs and gild faster; hoglin jockeys; and the **Withered Commander**,
   a mini-boss of vanilla Nether fortresses with a netherite spear, riding a Soul Bull and fighting on when it dies.
-* Vanilla-style art across the End, the Harvester and the Obolisk (now a living obsidian block with a grumpy face).
+* Vanilla-style art across the End and the Harvester.
 * The End Glider runs on momentum; End Glow gives off real light; cursed and hexed books look like enchanted books, and
   the soul glint is soul-fire teal with three souls.
 
@@ -265,6 +266,13 @@ harsher cold in four levels.
 
 The soul glint is pixel art (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32
 and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
+
+## Our icons
+
+Every Winterworks item icon is an original 32 x 32 design, detailed in a Minecraft pixel-art spirit (creature drops
+drawn from our own mobs); only the Amberwood wood set keeps vanilla's oak icons, recoloured as the game loads its
+textures; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md section 1.4,
+`docs/screenshots/icons32_sample.png` and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
 
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 
@@ -281,9 +289,31 @@ and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
   fletching; after a throw the next one twirls up into the hand, and it flies as the same model). Remade: the **Fang
   Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
   of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
-  **Obsidian Shield** (obsidian masonry with glowing seams, a riveted frame, a crown of shards; it slams forward with its
-  shockwave). The Netherite Spear trembles when charged and drives forward on the thrust. Screenshots:
-  `docs/screenshots/weapons_3d_*`.
+  **Obsidian Shield** (it slams forward with its shockwave; round 3 brought back its high-resolution model). The
+  Netherite Spear trembles when charged and drives forward on the thrust. Screenshots: `docs/screenshots/weapons_3d_*`.
+
+## Round 3 fixes ([docs/ROUND_2.md](docs/ROUND_2.md) section 8)
+
+* **The Obsidian Shield** is its old high-resolution model again: fitted obsidian plates with glowing crying-obsidian
+  seams in a riveted iron rim, a round gold-ringed boss with the Obolisk's eye (the iris glances about, the lid
+  blinks). It is vanilla's shield in size and layout, so held and blocking it fills the view exactly like vanilla's;
+  it still slams forward with its shockwave or when an axe knocks it down.
+* **The Obolisk** is the old high-resolution one-eyed monolith, made a boss: massive shoulders and a crown bristling
+  with crystals that burn violet, a ridge of crystal spines, a frowning brow over one big eye like a glowing violet gem,
+  crying-obsidian veins, specks and tears glowing through it, thick clawed legs. It breathes and glares, treads heavily,
+  rises with a rumble and rears high before it slams. Hitbox 1.8 x 3.6.
+* **The shield's icon** is redrawn at 32 x 32, detailed and our own, with **no black outline**: outlines are a darker
+  shade of the colour they border (`examples/src/weapon_icons.py`; `tests/test_winterworks_icons.py` fails on black or
+  near-black outline pixels).
+
+![The hotbar: the shield's 32 x 32 icon in the fourth slot](docs/screenshots/round3_fix_hotbar_icons_zoom.png)
+
+| | |
+|---|---|
+| ![The Obsidian Shield held](docs/screenshots/round3_fix_shield_first_person.png) | ![The shield's slam with its shockwave](docs/screenshots/round3_fix_shield_slam.png) |
+| ![Blocking with the Obsidian Shield](docs/screenshots/round3_fix_shield_blocking.png) | ![Blocking with vanilla's shield, for size](docs/screenshots/round3_fix_shield_blocking_vanilla.png) |
+| ![The Obolisk awake](docs/screenshots/round3_fix_obolisk_awake.png) | ![An Obolisk disguised as rock](docs/screenshots/round3_fix_obolisk_disguised.png) |
+| ![The Obolisk rears to slam](docs/screenshots/round3_fix_obolisk_slam_rear.png) | ![It rises with a blazing stare](docs/screenshots/round3_fix_obolisk_rise.png) |
 
 ## Building and testing
 

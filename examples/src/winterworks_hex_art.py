@@ -67,6 +67,7 @@ from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from winterworks_art import ASSETS, checker, draw, pal, parse, rgba  # noqa: E402  (no side effects)
+import elixir_icons  # noqa: E402  (the elixirs' 32 x 32 icons, for the mockups; no side effects)
 
 OUT: dict[str, Image.Image] = {}      # relative path -> image
 JSON: dict[str, dict] = {}            # relative path -> json body
@@ -168,118 +169,32 @@ GLYPHS = [g.split("|") for g in GLYPHS]          # 16 glyphs, each 7 rows of 5
 
 
 # ====================================================================== items (16x16)
-# --- the elixirs: vanilla-style potion bottles (a cork, a see-through neck, round shoulders and belly, pale blue
-# glass lit from the left with a white streak inside, no outline) marked as elixirs by gold wire: a collar round the
-# cork and a ring wound round the neck. Liquid zones 1-4 (shadow -> lit) are filled per elixir.
+# --- the elixir flask: the first version's design (a soul-gem finial on a gold cap, a glass neck, a gold collar, a
+# round glass belly with a gold band set with a soul gem, a gold foot). The elixirs' own icons are 32 x 32 now, drawn
+# from this design by elixir_icons.py (and their 3D models by elixir_flasks.py); this 16 x 16 grid is kept for the
+# Hexing Table's empty elixir slot, whose ghost is its silhouette.
 FLASK = """
-.... .... .... ....
-.... .... .... ....
-.... ...k kk.. ....
-.... ..kk KKq. ....
-.... ..gy GGg. ....
-.... ...l .m.. ....
-.... ...g yG.. ....
-.... ..a. ..m. ....
-.... .ah3 333m ....
-.... ah43 3332 m...
-.... ah43 3322 m...
-.... l443 32a1 n...
-.... l333 22a1 n...
-.... .m32 211n ....
-.... ..mn nnn. ....
-.... .... .... ....
+.... ...o o... ....
+.... ..ow vo.. ....
+.... .ogf edo. ....
+.... .odc cbo. ....
+.... ..oz 6o.. ....
+.... ..oz 5o.. ....
+.... .ogf edo. ....
+.... ozf5 5c6o ....
+...o z443 3322 o...
+..oz 4433 3322 1o..
+..og ffew vdcc bo..
+..oz 4433 3221 1o..
+...o 3433 2211 o...
+.... o332 214o ....
+.... .ogf edo. ....
+.... .ooo ooo. ....
 """
-# glass (a lit edge, body, shade, deep shade, the white streak), cork, gold wire
 GLASS = {"5": "#d2e4f03c", "6": "#9ab4c834", "z": "#eef8ff", "Z": "#ffffff"}      # the Elixir Jar's glass
-BOTTLE = {"a": "#d8ecfa", "l": "#a9cbe8", "m": "#7aa2cc", "n": "#58779f", "h": "#ffffff",
-          "k": "#c99a6b", "K": "#9b6a42", "q": "#6a4429",
-          "g": "#a8701a", "G": "#e9b636", "y": "#fff0a0"}
-FLASK_PAL = pal(BOTTLE)
-EMPTY = """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-"""
-# the empty elixir bottle: clear glass, a faint blue back wall
-item("elixir_bottle", pal(FLASK_PAL, {"4": "#dceaf240", "3": "#b2c8da38", "2": "#86a0b834", "1": "#5f789040"}), FLASK)
-# soul elixir: soul-blue, a little soul rising inside (a white head with two dark eyes, a curling cyan tail)
-item("soul_elixir", pal(FLASK_PAL, {"1": "#1d4f8a", "2": "#2f7fc0", "3": "#4fb4e6", "4": "#9de4f7",
-                                    "W": "#ffffff", "x": "#dcfffa", "e": "#173f6e", "u": "#7ff0ec"}),
-     over(FLASK, """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... ...x Wx.. ....
-.... ...e We.. ....
-.... ...x W... ....
-.... .... u... ....
-.... ...u .... ....
-.... .... .... ....
-.... .... .... ....
-"""))
-# elixir of greed: molten gold, a bright skin on top and a slow bubble
-item("elixir_of_greed", pal(FLASK_PAL, {"1": "#8a3c0c", "2": "#c97316", "3": "#f0ad2a", "4": "#ffda62",
-                                        "x": "#fff6c8", "u": "#ffe68c"}), over(FLASK, """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... ..xu uu.. ....
-.... .... .... ....
-.... .... .x.. ....
-.... .... x... ....
-.... ..u. .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-"""))
-# cursed elixir: molten gold with a vein of soul blue twisting through it, shoulder to foot
-item("cursed_elixir", pal(FLASK_PAL, {"1": "#8a3c0c", "2": "#c97316", "3": "#f0ad2a", "4": "#ffda62",
-                                      "t": SOUL["t"], "u": SOUL["u"], "x": SOUL["v"], "Y": SOUL["w"]}),
-     over(FLASK, """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... Yx.. ....
-.... ...x u... ....
-.... ..Yu .... ....
-.... ...x u... ....
-.... .... xu.. ....
-.... ...t u... ....
-.... .... .... ....
-.... .... .... ....
-"""))
 
 # --- the hex core: a hexagon of dark netherite rimmed in gold, a window of swirling souls (the 3D item's fallback)
-item("hex_core", pal(NETH, GOLD, SOUL, o="#120c12"), """
+item("hex_core", pal(NETH, GOLD, SOUL, o="#3b1608"), """
 .... ...o o... ....
 .... .oog eoo. ....
 ...o ogf6 5dco o...
@@ -303,7 +218,7 @@ item("hex_core", pal(NETH, GOLD, SOUL, o="#120c12"), """
 # --- block item fallbacks (the real ones are 3D)
 BRASS = {"A": "#2e1a10", "B": "#553018", "C": "#7f5026", "D": "#a87a3a", "E": "#cfa65a", "F": "#ecd28e"}
 # the Elixir Jar: a lantern-sized brass-and-glass jar, a ring on the lid, brass straps, soul elixir glowing inside
-item("elixir_jar", pal(BRASS, GLASS, o="#1e1210", **{"1": "#164a6e", "2": "#1f7896", "3": "#33a9bf",
+item("elixir_jar", pal(BRASS, GLASS, o="#3a2212", **{"1": "#164a6e", "2": "#1f7896", "3": "#33a9bf",
                                                      "4": "#6fd6dc", "w": SOUL["w"]}), """
 .... ..oo oo.. ....
 .... .oFE EDo. ....
@@ -324,7 +239,7 @@ item("elixir_jar", pal(BRASS, GLASS, o="#1e1210", **{"1": "#164a6e", "2": "#1f78
 """)
 # the Soul Tank: a netherite cap and base with gold rivets, reinforced glass; the souls glow below their meniscus,
 # one rising, the empty glass above dark with a glint
-item("soul_tank", pal(NETH, SOUL, z="#d8f4ff70", o="#0b080d", O="#1a141c", e=GOLD["e"], c=GOLD["c"],
+item("soul_tank", pal(NETH, SOUL, z="#d8f4ff70", o="#352a38", O="#1a141c", e=GOLD["e"], c=GOLD["c"],
                       g=GOLD["g"]), """
 ................
 .oooooooooooooo.
@@ -345,7 +260,7 @@ item("soul_tank", pal(NETH, SOUL, z="#d8f4ff70", o="#0b080d", O="#1a141c", e=GOL
 """)
 # the Hexing Table: a netherite slab trimmed in gold on crying obsidian, a hexed book (the trident burning on its
 # cover) floating over it among soul sparks
-item("hexing_table", pal(NETH, GOLD, SOUL, PAGE, o="#0b080d", S="#3c3a63", s="#24203f", j="#0e0b1a",
+item("hexing_table", pal(NETH, GOLD, SOUL, PAGE, o="#352a38", S="#3c3a63", s="#24203f", j="#0e0b1a",
                          **{"4": "#2a2848"}, x="#170a24", X="#2a1442", y="#4a2378", Y="#9b5cf0"), """
 ....ooooooo...w.
 ...oSj44444o..v.
@@ -577,8 +492,8 @@ def mix(c1, c2, t):
 def cover(o, e, s2, s3, s4, s5, pages=BOOK_PAGES):
     """A 16 px book palette from the cover ramp (outline, edge, shade, body, lit, spine ridge) and the pages: the
     spine groove is the edge tone, the back cover's edge sits between edge and shade, the underside is the outline
-    darkened."""
-    return pal(pages, o=o, e=e, r=e, n=mix(e, s2, 0.5), u=mix(o, "#000000", 0.35),
+    a shade darker (never black: the user's rule, no black outlines)."""
+    return pal(pages, o=o, e=e, r=e, n=mix(e, s2, 0.5), u=mix(o, "#000000", 0.15),
                **{"2": s2, "3": s3, "4": s4, "5": s5})
 
 
@@ -703,12 +618,12 @@ def cover32(o, e, s2, s3, s4, s5, metal, pages=BOOK_PAGES):
 
 SILVER = {"k": "#4b4c5e", "m": "#8b8ea0", "M": "#c6c9d4", "h": "#f5f7fb"}
 GOLD_CAP = {"k": "#6b3a12", "m": "#b27b25", "M": "#e4b64a", "h": "#fff1b2"}
-IRON_CAP = {"k": "#141219", "m": "#34303e", "M": "#575069", "h": "#8c84a3"}
+IRON_CAP = {"k": "#2e2938", "m": "#403a4c", "M": "#5e5672", "h": "#8c84a3"}
 VIOLET32 = cover32("#24183c", "#352858", "#43356f", "#524387", "#6655a1", "#8573c2", SILVER)
-INDIGO32 = cover32("#121532", "#1b2149", "#232b5e", "#2d3876", "#3a4791", "#5263b4", SILVER)
+INDIGO32 = cover32("#1c2048", "#222a58", "#283268", "#2f3a7a", "#3a4791", "#5263b4", SILVER)
 CRIMSON32 = cover32("#38070f", "#520c18", "#691220", "#821a2b", "#9f2536", "#c4404a", GOLD_CAP)
-BLOOD32 = cover32("#29040d", "#3f0915", "#550e1d", "#6c1526", "#891e30", "#ad3341", GOLD_CAP)
-BLACK32 = cover32("#060409", "#0e0b14", "#15111d", "#1c1726", "#251e33", "#3a2f52", IRON_CAP,
+BLOOD32 = cover32("#3c0a16", "#4a0c1a", "#5a0f20", "#6c1526", "#891e30", "#ad3341", GOLD_CAP)
+BLACK32 = cover32("#2a2238", "#302740", "#362c48", "#3d3252", "#463a5e", "#5a4b78", IRON_CAP,
                   pages={"W": "#9a90a6", "Q": "#7c728a", "P": "#5f566d"})
 
 # --- emblems (drawn for 32 px, centred on the cover at about (16, 11))
@@ -741,52 +656,56 @@ FLAME32_FLICK = """
 ..abbccba
 ...aabba.
 """
-FLAME_AT = (11, 7)
-# the horned eye: G/y gold (lit/shade) lids and horns, F/f ember iris (light/dark), x the slit pupil
+FLAME_AT = (16.5, 11.5)
+# the horned eye: G/y gold (lit/shade) lids and horns, F/f ember iris (light/dark), x the slit pupil. Drawn for the
+# cover's slant: bold horns and lids, so they stay whole once laid on the cover
 EYE32 = """
 G.........y
 GG.......yy
 .GG.....yy.
-..GGGGyyy..
-.GFFFxFFfy.
-GfFFFxFFfyy
-.GfFFxFffy.
+.GGGGyyyyy.
+GFFFFxFFFfy
+GFFFFxFFffy
+GfFFFxFFffy
+.yfffffffy.
 ..yyyyyyy..
 """
 EYE32_HALF = """
 G.........y
 GG.......yy
 .GG.....yy.
-..GGGGyyy..
 .GGGGyyyyy.
-GfFFFxFFfyy
-.yyyyyyyyy.
+GGGGGyyyyyy
+GGGGGyyyyyy
+GfFFFxFFffy
+.yfffffffy.
 ..yyyyyyy..
 """
 EYE32_SHUT = """
 G.........y
 GG.......yy
 .GG.....yy.
-..GGGGyyy..
-.GGGGGyyyy.
-GyyyyyyyyyY
+.GGGGyyyyy.
+GGGGGyyyyyy
+GGGGGyyyyyy
+GGGGyyyyyyy
 .yyyyyyyyy.
 ..YYYYYYY..
 """
-EYE_AT = (11, 7)
-# the hidden sigil: i its lines, j the spark at its heart
+EYE_AT = (16.5, 11.5)
+# the hidden sigil: i its lines, j the spark at its heart: a square rune whose strokes run along the cover's own edges
 SIGIL32 = """
-....i....
-...i.i...
-..i...i..
-.i..j..i.
-i..jjj..i
-.i..j..i.
-..i...i..
-...i.i...
-....i....
+iiii.iiii
+i.......i
+i..iii..i
+i.i...i.i
+..i.j.i..
+i.i...i.i
+i..iii..i
+i.......i
+iiii.iiii
 """
-SIGIL_AT = (12, 7)
+SIGIL_AT = (16.5, 11.5)
 FLAME32_LEVELS = [dict(a="#0a5862", b="#13878f", c="#33bdbd", d="#7ee6df"),
                   dict(a="#0c6c75", b="#1caeb5", c="#5be9e4", d="#d4fffa"),
                   dict(a="#10858e", b="#2cc9cf", c="#84f7f2", d="#ffffff"),
@@ -799,14 +718,51 @@ SIGIL32_LEVELS = [dict(i="#2a2140", j="#30264a"), dict(i="#3f3162", j="#54417f")
                   dict(i="#5a4590", j="#8063c8"), dict(i="#7759b4", j="#c2a6f6")]
 WISP = {"v": "#9af3ee", "V": "#2f9ea4"}           # soul wisps (cursed_book)
 PAGE_GLOW = [{}, {}, {"W": "#d9f1e9", "w": "#b9dcd5"}, {"W": "#bdf6ee", "w": "#8fe0db", "Q": "#a9d8d0"}]
-SHADOW = {"S": "#000000", "z": "#33285a", "Z": "#7a62c0"}   # the creeping shadow, its smoky rim and its tip (hidden)
+SHADOW = {"S": "#120d1b", "z": "#33285a", "Z": "#7a62c0"}   # the creeping shadow, its smoky rim and its tip (hidden)
 CLASP = {"K": "#5a300e", "A": "#c48a2c", "B": "#f2cc62"}
 
 
+# The emblem lies ON the cover like a decal, in the cover's own 3/4 perspective: drawn upright above, it is laid onto
+# the cover plane with its right along the cover's 1:1 edges (toward the fore-edge) and its up along the spine's 2:1
+# edges (toward the book's head), foreshortened as the cover is. One emblem column steps DECAL_RIGHT on the 32 px
+# book, one row DECAL_DOWN; `at` is the emblem's centre on the cover.
+DECAL_RIGHT = (0.85, 0.85)
+DECAL_DOWN = (-1.1, 0.55)
+
+
+def decal(grid, at):
+    """{(x, y): ch}: the emblem as the cover shows it. Each cover pixel takes the emblem pixel most of it falls on (3 x 3
+    samples; an edge pixel half covered keeps the emblem's rim, so 1 px lines survive the slant)."""
+    rows = parse(grid)
+    h, w = len(rows), len(rows[0])
+    (ax, ay), (bx, by) = DECAL_RIGHT, DECAL_DOWN
+    det = ax * by - ay * bx
+    cx, cy = at
+    out = {}
+    for y in range(32):
+        for x in range(32):
+            votes = {}
+            for sy in (-1 / 3, 0, 1 / 3):
+                for sx in (-1 / 3, 0, 1 / 3):
+                    dx, dy = x + sx - cx, y + sy - cy
+                    i = round((dx * by - dy * bx) / det + (w - 1) / 2)
+                    j = round((ax * dy - ay * dx) / det + (h - 1) / 2)
+                    ch = rows[j][i] if 0 <= i < w and 0 <= j < h else "."
+                    votes[ch] = votes.get(ch, 0) + 1
+            ink = {k: v for k, v in votes.items() if k != "."}
+            if ink and (votes.get(".", 0) < 6 or len(ink) == 1 and max(ink.values()) >= 4):
+                out[(x, y)] = max(sorted(ink), key=lambda k: ink[k])
+    return out
+
+
 def book32(name, palette, emblem, at, extra=()):
-    """One 32 px book frame: the base, an embossed emblem, then extra (x, y, ch) pixels (wisps, clasp, shadow)."""
+    """One 32 px book frame: the base, the emblem laid on the cover and embossed, then extra (x, y, ch) pixels
+    (wisps, clasp, shadow)."""
     g = book32_base()
-    emboss(g, stamp(g, emblem, *at))
+    cells = decal(emblem, at)
+    for (x, y), ch in cells.items():
+        g[y][x] = ch
+    emboss(g, set(cells))
     for x, y, ch in extra:
         g[y][x] = ch
     return img("\n".join("".join(r) for r in g), palette, (32, 32), name)
@@ -814,8 +770,8 @@ def book32(name, palette, emblem, at, extra=()):
 
 # cursed_book: two soul wisps peel off the flame's tip, curl up over the top corner and fade (head v, tail V); the
 # flame's tip flicks every other beat. 12 frames.
-WISP_A = [(19, 6), (20, 5), (20, 4), (19, 3), (18, 2), (18, 1)]
-WISP_B = [(12, 9), (11, 8), (11, 7), (12, 6), (13, 5), (13, 4)]
+WISP_A = [(24, 10), (25, 9), (25, 8), (24, 7), (24, 6), (25, 5)]
+WISP_B = [(22, 9), (22, 8), (21, 7), (21, 6), (22, 5), (22, 4)]
 
 
 def wisps(f):
@@ -1693,7 +1649,10 @@ put("textures/gui/hexing_table.png", GUI_SHEET)
 
 # ====================================================================== output
 def write_all():
+    from winterworks_vanilla_icons import OWNED   # now vanilla's icons restyled: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)
@@ -1833,7 +1792,10 @@ def blit(dst, x, y, name, u=0, v=0, w=None, h=None):
 
 
 def item_at(dst, x, y, rel, count=None, frame=0):
-    im = ANIM[rel][frame] if rel in ANIM else OUT[rel]
+    if rel in elixir_icons.ANIM:
+        im = elixir_icons.ANIM[rel][frame % len(elixir_icons.ANIM[rel])]
+    else:
+        im = ANIM[rel][frame] if rel in ANIM else OUT[rel]
     if im.width > 16:            # a 32 px item (the cursed and hexed books) shows at 16 px in a slot
         im = im.resize((16, 16), Image.NEAREST)
     dst.alpha_composite(im, (x, y))
