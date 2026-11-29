@@ -44,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
 public class BossTests implements FabricGameTest {
     /** A 32x20x32 empty structure (data/winterworks/gametest/structure/boss_arena.snbt): room for a whole tomb. */
     private static final String ARENA = "winterworks:boss_arena";
+    /** A 48x24x48 empty structure (data/winterworks/gametest/structure/den_arena.snbt): room for a whole frozen den. */
+    static final String DEN_ARENA = "winterworks:den_arena";
 
     private static void floor(GameTestHelper h, int size) {
         for (int x = 0; x < size; x++) {
@@ -361,21 +363,25 @@ public class BossTests implements FabricGameTest {
 
     // ------------------------------------------------------------------------------------------- the tomb
 
-    /** Fills the arena with stone (the tomb is carved out of rock) and builds a tomb in the middle. */
-    private static BlockPos buildTomb(GameTestHelper h) {
+    /** Fills the den arena with stone (the den is carved out of rock) and builds a den in the middle (seeded). */
+    static BlockPos buildTomb(GameTestHelper h) {
+        return buildTomb(h, 42);
+    }
+
+    static BlockPos buildTomb(GameTestHelper h, long seed) {
         ServerLevel level = h.getLevel();
         BlockPos o = h.absolutePos(BlockPos.ZERO);
-        for (BlockPos p : BlockPos.betweenClosed(o.offset(0, 0, 0), o.offset(31, 18, 31))) {
+        for (BlockPos p : BlockPos.betweenClosed(o.offset(0, 0, 0), o.offset(47, 22, 47))) {
             level.setBlock(p, Blocks.STONE.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        BlockPos centre = new BlockPos(16, 4, 16);
-        FrozenTomb.build(level, h.absolutePos(centre), RandomSource.create(42));
+        BlockPos centre = new BlockPos(24, 4, 24);
+        FrozenTomb.build(level, h.absolutePos(centre), RandomSource.create(seed));
         return centre;
     }
 
-    private static List<FrostMaulerEntity> maulers(GameTestHelper h) {
+    static List<FrostMaulerEntity> maulers(GameTestHelper h) {
         return h.getLevel().getEntitiesOfClass(FrostMaulerEntity.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(0)
-                .expandTowards(32, 20, 32));
+                .expandTowards(48, 24, 48));
     }
 
     private static int countAncientIce(GameTestHelper h, BlockPos centre, int radius) {
@@ -388,7 +394,7 @@ public class BossTests implements FabricGameTest {
         return n;
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 100, batch = "boss_tomb_build")
+    @GameTest(template = DEN_ARENA, timeoutTicks = 100, batch = "boss_tomb_build")
     public void frozenTombHoldsADormantMauler(GameTestHelper h) {
         BlockPos centre = buildTomb(h);
         List<FrostMaulerEntity> ms = maulers(h);
@@ -398,10 +404,10 @@ public class BossTests implements FabricGameTest {
         int ice = countAncientIce(h, m.blockPosition(), FrostMaulerEntity.TOMB_RADIUS);
         h.assertTrue(ice >= 60, "the tomb should have a big block of ancient ice, found " + ice);
         h.assertTrue(m.tombIce() == ice, "the Mauler should know its tomb ice: " + m.tombIce() + " vs " + ice);
-        h.assertBlockPresent(Blocks.AIR, centre.above(2));   // hollowed out for it
+        h.assertTrue(h.getLevel().getBlockState(m.blockPosition().above()).isAir(), "hollowed out for it");
         // the chamber: a big hollow in the rock, an ice skin, icicles under the roof
         int icicles = 0, coat = 0, air = 0;
-        for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(1, 1, 1)), h.absolutePos(new BlockPos(30, 17, 30)))) {
+        for (BlockPos p : BlockPos.betweenClosed(h.absolutePos(new BlockPos(1, 1, 1)), h.absolutePos(new BlockPos(46, 21, 46)))) {
             var s = h.getLevel().getBlockState(p);
             if (s.is(WWBlocks.ICICLE)) {
                 icicles++;
@@ -424,7 +430,7 @@ public class BossTests implements FabricGameTest {
         });
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 300, batch = "boss_tomb_wake")
+    @GameTest(template = DEN_ARENA, timeoutTicks = 300, batch = "boss_tomb_wake")
     public void breakingSixTombBlocksWakesTheMauler(GameTestHelper h) {
         buildTomb(h);
         FrostMaulerEntity m = maulers(h).get(0);

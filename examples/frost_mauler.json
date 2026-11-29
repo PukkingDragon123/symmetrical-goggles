@@ -3,7 +3,7 @@
  "description": "The Winterworks Cold Zone boss: a huge indigo-furred beast between a dire wolf and a giant bear, half dead and half frozen: a pale mane, ice crystal clusters erupting from its back and left shoulder, an ice-sheathed foreleg and tail club, half its skull bare bone round a glowing socket, a cage of bare ribs over a frost core on its right flank, two massive sabre fangs. Minecraft pixel units, density 1: exports 1:1 to a vanilla entity model (fur fringes are cards).",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 1,
+ "density": 2,
  "budget": {
   "tris": 4000,
   "colors": 96
@@ -42,13 +42,7 @@
   "glow_parts": [
    "eye_l",
    "eye_r",
-   "frost_core",
-   "eye_l_flame",
-   "eye_r_flame",
-   "eye_l_wisp",
-   "eye_r_wisp",
-   "eye_l_glow",
-   "eye_r_glow"
+   "frost_core"
   ]
  },
  "anim_ground_tolerance": 0.5,
@@ -185,48 +179,58 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.6,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      -0.55
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      4.5,
+      3.5
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2,
+     "tip_ramp": "fur",
+     "tip_tone": 9.4,
+     "tip_gradient": 2.0
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.5,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "z",
-     "period": 5.2,
-     "width": 0.36,
+     "period": 6.5,
+     "width": 0.3,
      "wobble": 1.5,
      "wobble_scale": 2.5,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.3,
      "faces": [
       "left",
       "right",
@@ -254,17 +258,7 @@
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 11.4,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true
     },
     {
      "id": "under",
@@ -280,7 +274,14 @@
       "back"
      ]
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "fur_torn": {
    "ramp": "fur",
@@ -295,48 +296,58 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.6,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      -0.55
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      4.5,
+      3.5
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2,
+     "tip_ramp": "fur",
+     "tip_tone": 9.4,
+     "tip_gradient": 2.0
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.5,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "z",
-     "period": 5.2,
-     "width": 0.36,
+     "period": 6.5,
+     "width": 0.3,
      "wobble": 1.5,
      "wobble_scale": 2.5,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.3,
      "faces": [
       "right",
       "top"
@@ -345,17 +356,7 @@
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 11.4,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true
     },
     {
      "id": "under",
@@ -394,7 +395,14 @@
       "left"
      ]
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "fur_neck": {
    "ramp": "fur",
@@ -409,48 +417,58 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.6,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -0.7,
+      -1
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      4.5,
+      3.5
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2,
+     "tip_ramp": "fur",
+     "tip_tone": 9.4,
+     "tip_gradient": 2.0
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.5,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "z",
      "period": 4.0,
-     "width": 0.36,
+     "width": 0.3,
      "wobble": 1.5,
      "wobble_scale": 2.5,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.3,
      "faces": [
       "left",
       "right",
@@ -460,17 +478,7 @@
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 11.4,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true
     },
     {
      "id": "frostbite",
@@ -525,10 +533,10 @@
        1.7600000000000002
       ]
      ],
-     "roughness": 0.55,
+     "roughness": 0.8,
+     "rough_scale": 1.2,
      "ramp": "bitten",
-     "tone": 2.6,
-     "post": true
+     "tone": 3.0
     },
     {
      "id": "frostbite_bruise",
@@ -538,55 +546,54 @@
        5,
        4,
        15,
-       1.35
+       1.2000000000000002
       ],
       [
        -4.5,
        6,
        14.5,
-       1.1700000000000002
+       1.04
       ],
       [
        6.5,
        -3,
        13,
-       1.26
+       1.1199999999999999
       ],
       [
        -6,
        -3,
        14.5,
-       1.35
+       1.2000000000000002
       ],
       [
        0,
        7,
        12,
-       1.08
+       0.96
       ],
       [
        1.5,
        -6.5,
        14,
-       1.08
+       0.96
       ],
       [
        8,
        3,
        9,
-       1.08
+       0.96
       ],
       [
        -8,
        2,
        10,
-       0.9900000000000001
+       0.8800000000000001
       ]
      ],
-     "roughness": 0.55,
+     "roughness": 0.8,
      "ramp": "bitten",
-     "tone": 1.0,
-     "post": true
+     "tone": 1.4
     },
     {
      "id": "rime_crust",
@@ -596,59 +603,65 @@
        5,
        4,
        15,
-       3.0
+       2.8499999999999996
       ],
       [
        -4.5,
        6,
        14.5,
-       2.6
+       2.4699999999999998
       ],
       [
        6.5,
        -3,
        13,
-       2.8
+       2.6599999999999997
       ],
       [
        -6,
        -3,
        14.5,
-       3.0
+       2.8499999999999996
       ],
       [
        0,
        7,
        12,
-       2.4
+       2.28
       ],
       [
        1.5,
        -6.5,
        14,
-       2.4
+       2.28
       ],
       [
        8,
        3,
        9,
-       2.4
+       2.28
       ],
       [
        -8,
        2,
        10,
-       2.2
+       2.09
       ]
      ],
-     "roughness": 0.55,
-     "ring": 0.7,
-     "gaps": 0.0,
+     "roughness": 0.9,
+     "ring": 0.85,
+     "gaps": 0.6,
      "ramp": "mane",
-     "tone": 11,
-     "post": true
+     "tone": 8.5
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "fur_bitten": {
    "ramp": "fur",
@@ -657,51 +670,53 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.4,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      -0.55
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      4.5,
+      3.5
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2,
+     "shift": -1.4
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.4,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true,
+     "shift": -1.4
     },
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 10.4,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true,
+     "tone": 10.4
     },
     {
      "id": "frostbite",
@@ -732,10 +747,10 @@
        1.7600000000000002
       ]
      ],
-     "roughness": 0.55,
+     "roughness": 0.8,
+     "rough_scale": 1.2,
      "ramp": "bitten",
-     "tone": 2.6,
-     "post": true
+     "tone": 3.0
     },
     {
      "id": "frostbite_bruise",
@@ -745,31 +760,30 @@
        -3,
        0.5,
        -9,
-       1.35
+       1.2000000000000002
       ],
       [
        -3,
        -1,
        2,
-       1.26
+       1.1199999999999999
       ],
       [
        -2.5,
        1,
        9,
-       1.1700000000000002
+       1.04
       ],
       [
        -3,
        -1.5,
        -3,
-       0.9900000000000001
+       0.8800000000000001
       ]
      ],
-     "roughness": 0.55,
+     "roughness": 0.8,
      "ramp": "bitten",
-     "tone": 1.0,
-     "post": true
+     "tone": 1.4
     },
     {
      "id": "rime_crust",
@@ -779,35 +793,41 @@
        -3,
        0.5,
        -9,
-       3.0
+       2.8499999999999996
       ],
       [
        -3,
        -1,
        2,
-       2.8
+       2.6599999999999997
       ],
       [
        -2.5,
        1,
        9,
-       2.6
+       2.4699999999999998
       ],
       [
        -3,
        -1.5,
        -3,
-       2.2
+       2.09
       ]
      ],
-     "roughness": 0.55,
-     "ring": 0.7,
-     "gaps": 0.0,
+     "roughness": 0.9,
+     "ring": 0.85,
+     "gaps": 0.6,
      "ramp": "mane",
-     "tone": 11,
-     "post": true
+     "tone": 8.5
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "fur_tail": {
    "ramp": "fur",
@@ -822,48 +842,55 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.6,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -0.5,
+      -1
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      3.0,
+      2.5
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.5,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "z",
      "period": 3.0,
-     "width": 0.36,
+     "width": 0.3,
      "wobble": 1.5,
      "wobble_scale": 2.5,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.3,
      "faces": [
       "left",
       "right",
@@ -873,17 +900,7 @@
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 11.4,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true
     },
     {
      "id": "frostbite",
@@ -914,10 +931,10 @@
        1.7600000000000002
       ]
      ],
-     "roughness": 0.55,
+     "roughness": 0.8,
+     "rough_scale": 1.2,
      "ramp": "bitten",
-     "tone": 2.6,
-     "post": true
+     "tone": 3.0
     },
     {
      "id": "frostbite_bruise",
@@ -927,31 +944,30 @@
        2,
        3.5,
        -3,
-       1.35
+       1.2000000000000002
       ],
       [
        -3.5,
        -1,
        -4.5,
-       1.26
+       1.1199999999999999
       ],
       [
        1,
        -3.5,
        -1,
-       1.08
+       0.96
       ],
       [
        3.5,
        0,
        -1.5,
-       0.9900000000000001
+       0.8800000000000001
       ]
      ],
-     "roughness": 0.55,
+     "roughness": 0.8,
      "ramp": "bitten",
-     "tone": 1.0,
-     "post": true
+     "tone": 1.4
     },
     {
      "id": "rime_crust",
@@ -961,35 +977,41 @@
        2,
        3.5,
        -3,
-       3.0
+       2.8499999999999996
       ],
       [
        -3.5,
        -1,
        -4.5,
-       2.8
+       2.6599999999999997
       ],
       [
        1,
        -3.5,
        -1,
-       2.4
+       2.28
       ],
       [
        3.5,
        0,
        -1.5,
-       2.2
+       2.09
       ]
      ],
-     "roughness": 0.55,
-     "ring": 0.7,
-     "gaps": 0.0,
+     "roughness": 0.9,
+     "ring": 0.85,
+     "gaps": 0.6,
      "ramp": "mane",
-     "tone": 11,
-     "post": true
+     "tone": 8.5
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "fur": {
    "ramp": "fur",
@@ -1004,48 +1026,58 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.6,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      -0.55
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      4.5,
+      3.5
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2,
+     "tip_ramp": "fur",
+     "tip_tone": 9.4,
+     "tip_gradient": 2.0
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.5,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "z",
      "period": 4.0,
-     "width": 0.36,
+     "width": 0.3,
      "wobble": 1.5,
      "wobble_scale": 2.5,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.3,
      "faces": [
       "left",
       "right",
@@ -1055,25 +1087,22 @@
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 11.4,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "fur_leg": {
    "ramp": "fur",
    "tone": 5.4,
    "brush": {
-    "flow": "y"
+    "off": true
    },
    "layers": [
     {
@@ -1085,47 +1114,54 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.3,
-     "width": 0.3,
-     "shift": -1.6,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      0.1
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      3.0,
+      2.6
+     ],
+     "length": 1.6,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 2.8,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.3,
+     "jitter": 0.3,
+     "under": -1.8,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 1.2
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.4,
-     "width": 0.3,
-     "shift": -1.5,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "op": "fill",
+     "off": true
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "y",
-     "period": 4.2,
-     "width": 0.34,
+     "period": 5.0,
+     "width": 0.3,
      "wobble": 1.0,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.2,
      "faces": [
       "left",
       "right",
@@ -1136,19 +1172,14 @@
     {
      "id": "frost_tips",
      "op": "drip",
-     "ramp": "fur",
-     "tone": 10.6,
-     "depth": 0.35,
-     "length": 1.2,
-     "width": 0.4,
-     "scale": 1.3,
-     "faces": [
-      "sides",
-      "back",
-      "front"
-     ]
+     "off": true,
+     "tone": 10.6
     }
-   ]
+   ],
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "paw": {
    "ramp": "fur",
@@ -1157,19 +1188,17 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "y",
      "period": 3.4,
-     "width": 0.34,
+     "width": 0.3,
      "wobble": 1.0,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.2,
      "faces": [
       "left",
       "right"
@@ -1202,7 +1231,14 @@
       "shadow": 0
      }
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "horn_spike": {
    "ramp": "horn",
@@ -1268,29 +1304,29 @@
     {
      "id": "grain",
      "op": "noise",
-     "scale": 0.6,
-     "amount": 0.8
+     "scale": 1.6,
+     "amount": 0.4
     },
     {
      "id": "stain",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.6,
-     "shift": -1.6
+     "scale": 2.6,
+     "threshold": 0.66,
+     "shift": -1.0
     },
     {
      "id": "sutures",
      "op": "cracks",
-     "scale": 2.4,
-     "width": 0.05,
-     "shift": -3.6
+     "scale": 3.4,
+     "width": 0.03,
+     "shift": -2.6
     },
     {
      "id": "cracks",
      "op": "cracks",
-     "scale": 3.4,
-     "width": 0.09,
-     "shift": -6.0,
+     "scale": 4.4,
+     "width": 0.05,
+     "shift": -5.0,
      "seed": 5,
      "bevel": {
       "shadow": 0,
@@ -1301,8 +1337,8 @@
     {
      "id": "frost_cracks",
      "op": "cracks",
-     "scale": 2.6,
-     "width": 0.05,
+     "scale": 3.6,
+     "width": 0.03,
      "ramp": "ice",
      "tone": 8.6,
      "seed": 11
@@ -1475,7 +1511,7 @@
   },
   "mane": {
    "ramp": "mane",
-   "tone": 6.0,
+   "tone": 5.4,
    "layers": [
     {
      "id": "dark_root",
@@ -1486,40 +1522,56 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.1,
-     "width": 0.35,
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      -0.55
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      5.0,
+      4.0
+     ],
+     "length": 1.7,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 3.0,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.45,
+     "jitter": 0.3,
+     "under": -2.4,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 2.0,
      "shift": -2.2,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "period": 1.1,
+     "width": 0.35
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.1,
-     "width": 0.35,
+     "op": "fill",
+     "off": true,
      "shift": -2.2,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "period": 1.1,
+     "width": 0.35
     },
     {
      "id": "white_tips",
      "op": "drip",
+     "off": true,
      "ramp": "mane",
      "tone": 10.6,
      "depth": 0.5,
@@ -1532,49 +1584,72 @@
       "front"
      ]
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "mane_dark": {
    "ramp": "mane",
-   "tone": 4.4,
+   "tone": 4.0,
    "layers": [
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "strands",
-     "op": "stripes",
-     "axis": "x",
-     "period": 1.0,
-     "width": 0.35,
+     "op": "fur",
+     "flow": [
+      0,
+      -1,
+      -0.55
+     ],
+     "flow_cap": [
+      0,
+      0,
+      -1
+     ],
+     "size": [
+      5.0,
+      4.0
+     ],
+     "length": 1.7,
+     "length_jitter": 0.2,
+     "curl": 0.3,
+     "gradient": 3.0,
+     "edge": 0.9,
+     "side": 0.6,
+     "strands": 0.45,
+     "jitter": 0.3,
+     "under": -2.4,
+     "shadow": -1.2,
+     "matted": 0.18,
+     "matted_shift": -0.6,
+     "tip_from": 0.7,
+     "tip_shift": 2.0,
      "shift": -2.2,
-     "wobble": 0.7,
-     "faces": [
-      "front",
-      "back",
-      "top",
-      "bottom"
-     ]
+     "period": 1.0,
+     "width": 0.35
     },
     {
      "id": "strands_z",
-     "op": "stripes",
-     "axis": "z",
-     "period": 1.0,
-     "width": 0.35,
+     "op": "fill",
+     "off": true,
      "shift": -2.2,
-     "wobble": 0.8,
-     "faces": [
-      "left",
-      "right"
-     ]
+     "period": 1.0,
+     "width": 0.35
     },
     {
      "id": "white_tips",
      "op": "drip",
+     "off": true,
      "ramp": "mane",
      "tone": 9.6,
      "depth": 0.5,
@@ -1587,7 +1662,14 @@
       "front"
      ]
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "mane_fringe": {
    "ramp": "mane",
@@ -1908,11 +1990,16 @@
      "face": "front",
      "at": "top-left",
      "art": [
-      "bd.db",
-      "d...d",
-      ".....",
-      "s...s",
-      "bsssb"
+      "bbdd..ddbb",
+      "bbdd..ddbb",
+      "dd......dd",
+      "dd......dd",
+      "..........",
+      "..........",
+      "ss......ss",
+      "ss......ss",
+      "bbssssssbb",
+      "bbssssssbb"
      ],
      "key": {
       "b": "bone:5",
@@ -2011,19 +2098,17 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "y",
      "period": 3.4,
-     "width": 0.34,
+     "width": 0.3,
      "wobble": 1.0,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.2,
      "faces": [
       "left",
       "right"
@@ -2055,112 +2140,15 @@
       "highlight": 1,
       "shadow": 0
      }
-    },
-    {
-     "id": "frostbite",
-     "op": "spots",
-     "centers": [
-      [
-       3,
-       1.0,
-       3.5,
-       2.5600000000000005
-      ],
-      [
-       -3,
-       1.0,
-       -0.5,
-       2.2399999999999998
-      ],
-      [
-       -6,
-       -1,
-       5,
-       1.92
-      ],
-      [
-       6,
-       -1,
-       1,
-       1.7600000000000002
-      ]
-     ],
-     "roughness": 0.55,
-     "ramp": "bitten",
-     "tone": 2.6,
-     "post": true
-    },
-    {
-     "id": "frostbite_bruise",
-     "op": "spots",
-     "centers": [
-      [
-       3,
-       1.0,
-       3.5,
-       1.4400000000000002
-      ],
-      [
-       -3,
-       1.0,
-       -0.5,
-       1.26
-      ],
-      [
-       -6,
-       -1,
-       5,
-       1.08
-      ],
-      [
-       6,
-       -1,
-       1,
-       0.9900000000000001
-      ]
-     ],
-     "roughness": 0.55,
-     "ramp": "bitten",
-     "tone": 1.0,
-     "post": true
-    },
-    {
-     "id": "rime_crust",
-     "op": "spots",
-     "centers": [
-      [
-       3,
-       1.0,
-       3.5,
-       3.2
-      ],
-      [
-       -3,
-       1.0,
-       -0.5,
-       2.8
-      ],
-      [
-       -6,
-       -1,
-       5,
-       2.4
-      ],
-      [
-       6,
-       -1,
-       1,
-       2.2
-      ]
-     ],
-     "roughness": 0.55,
-     "ring": 0.7,
-     "gaps": 0.0,
-     "ramp": "mane",
-     "tone": 11,
-     "post": true
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   },
   "paw_back": {
    "ramp": "fur",
@@ -2169,19 +2157,17 @@
     {
      "id": "clumps",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.45
+     "scale": 2.4,
+     "amount": 0.3
     },
     {
      "id": "stripes",
      "op": "stripes",
      "axis": "y",
      "period": 3.4,
-     "width": 0.34,
+     "width": 0.3,
      "wobble": 1.0,
-     "ramp": "fur",
-     "tone": 0.4,
-     "post": true,
+     "shift": -1.2,
      "faces": [
       "left",
       "right"
@@ -2213,94 +2199,15 @@
       "highlight": 1,
       "shadow": 0
      }
-    },
-    {
-     "id": "frostbite",
-     "op": "spots",
-     "centers": [
-      [
-       2,
-       2.0,
-       0.5,
-       2.4000000000000004
-      ],
-      [
-       -3,
-       1.5,
-       -3,
-       1.92
-      ],
-      [
-       -5,
-       -0.5,
-       3,
-       1.6
-      ]
-     ],
-     "roughness": 0.55,
-     "ramp": "bitten",
-     "tone": 2.6,
-     "post": true
-    },
-    {
-     "id": "frostbite_bruise",
-     "op": "spots",
-     "centers": [
-      [
-       2,
-       2.0,
-       0.5,
-       1.35
-      ],
-      [
-       -3,
-       1.5,
-       -3,
-       1.08
-      ],
-      [
-       -5,
-       -0.5,
-       3,
-       0.9
-      ]
-     ],
-     "roughness": 0.55,
-     "ramp": "bitten",
-     "tone": 1.0,
-     "post": true
-    },
-    {
-     "id": "rime_crust",
-     "op": "spots",
-     "centers": [
-      [
-       2,
-       2.0,
-       0.5,
-       3.0
-      ],
-      [
-       -3,
-       1.5,
-       -3,
-       2.4
-      ],
-      [
-       -5,
-       -0.5,
-       3,
-       2.0
-      ]
-     ],
-     "roughness": 0.55,
-     "ring": 0.7,
-     "gaps": 0.0,
-     "ramp": "mane",
-     "tone": 11,
-     "post": true
     }
-   ]
+   ],
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light_shift": 0.6,
+    "dark_shift": -0.8
+   }
   }
  },
  "parts": [
@@ -2409,17 +2316,28 @@
    "style": "rib",
    "plane": "yz",
    "art": [
-    "bb...",
-    ".bb..",
-    ".bbb.",
-    "..bb.",
-    "..bbb",
-    "...bb",
-    "...bb",
-    "..bbb",
-    "..bb.",
-    ".bbb.",
-    ".bb.."
+    "bbbb......",
+    "bbbb......",
+    "..bbbb....",
+    "..bbbb....",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "....bbbb..",
+    "....bbbb..",
+    "....bbbbbb",
+    "....bbbbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "....bbbbbb",
+    "....bbbbbb",
+    "....bbbb..",
+    "....bbbb..",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "..bbbb....",
+    "..bbbb...."
    ]
   },
   {
@@ -2444,19 +2362,32 @@
    "style": "rib",
    "plane": "yz",
    "art": [
-    "bb...",
-    ".bb..",
-    ".bbb.",
-    "..bb.",
-    "..bbb",
-    "...bb",
-    "...bb",
-    "..bbb",
-    "..bb.",
-    ".bbb.",
-    ".bb..",
-    "bb...",
-    "b...."
+    "bbbb......",
+    "bbbb......",
+    "..bbbb....",
+    "..bbbb....",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "....bbbb..",
+    "....bbbb..",
+    "....bbbbbb",
+    "....bbbbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "....bbbbbb",
+    "....bbbbbb",
+    "....bbbb..",
+    "....bbbb..",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "..bbbb....",
+    "..bbbb....",
+    "bbbb......",
+    "bbbb......",
+    "bb........",
+    "bb........"
    ]
   },
   {
@@ -2481,19 +2412,32 @@
    "style": "rib",
    "plane": "yz",
    "art": [
-    "bb...",
-    ".bb..",
-    ".bbb.",
-    "..bb.",
-    "..bbb",
-    "...bb",
-    "...bb",
-    "..bbb",
-    "..bb.",
-    ".bbb.",
-    ".bb..",
-    "bb...",
-    "b...."
+    "bbbb......",
+    "bbbb......",
+    "..bbbb....",
+    "..bbbb....",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "....bbbb..",
+    "....bbbb..",
+    "....bbbbbb",
+    "....bbbbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "....bbbbbb",
+    "....bbbbbb",
+    "....bbbb..",
+    "....bbbb..",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "..bbbb....",
+    "..bbbb....",
+    "bbbb......",
+    "bbbb......",
+    "bb........",
+    "bb........"
    ]
   },
   {
@@ -2518,19 +2462,32 @@
    "style": "rib",
    "plane": "yz",
    "art": [
-    "bb...",
-    ".bb..",
-    ".bbb.",
-    "..bb.",
-    "..bbb",
-    "...bb",
-    "...bb",
-    "..bbb",
-    "..bb.",
-    ".bbb.",
-    ".bb..",
-    "bb...",
-    "b...."
+    "bbbb......",
+    "bbbb......",
+    "..bbbb....",
+    "..bbbb....",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "....bbbb..",
+    "....bbbb..",
+    "....bbbbbb",
+    "....bbbbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "....bbbbbb",
+    "....bbbbbb",
+    "....bbbb..",
+    "....bbbb..",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "..bbbb....",
+    "..bbbb....",
+    "bbbb......",
+    "bbbb......",
+    "bb........",
+    "bb........"
    ]
   },
   {
@@ -2555,19 +2512,32 @@
    "style": "rib",
    "plane": "yz",
    "art": [
-    "bb...",
-    ".bb..",
-    ".bbb.",
-    "..bb.",
-    "..bbb",
-    "...bb",
-    "...bb",
-    "..bbb",
-    "..bb.",
-    ".bbb.",
-    ".bb..",
-    "bb...",
-    "b...."
+    "bbbb......",
+    "bbbb......",
+    "..bbbb....",
+    "..bbbb....",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "....bbbb..",
+    "....bbbb..",
+    "....bbbbbb",
+    "....bbbbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "....bbbbbb",
+    "....bbbbbb",
+    "....bbbb..",
+    "....bbbb..",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "..bbbb....",
+    "..bbbb....",
+    "bbbb......",
+    "bbbb......",
+    "bb........",
+    "bb........"
    ]
   },
   {
@@ -2592,17 +2562,28 @@
    "style": "rib",
    "plane": "yz",
    "art": [
-    "bb...",
-    ".bb..",
-    ".bbb.",
-    "..bb.",
-    "..bbb",
-    "...bb",
-    "...bb",
-    "..bbb",
-    "..bb.",
-    ".bbb.",
-    ".bb.."
+    "bbbb......",
+    "bbbb......",
+    "..bbbb....",
+    "..bbbb....",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "....bbbb..",
+    "....bbbb..",
+    "....bbbbbb",
+    "....bbbbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "......bbbb",
+    "....bbbbbb",
+    "....bbbbbb",
+    "....bbbb..",
+    "....bbbb..",
+    "..bbbbbb..",
+    "..bbbbbb..",
+    "..bbbb....",
+    "..bbbb...."
    ]
   },
   {
@@ -2627,12 +2608,18 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffffffffffffffffffffffff",
-    "ffffffffffffffffffffftfff",
-    "tffmtmmtmffttmtttmfmt.tmm",
-    ".mmt.tt.tmm..t...tmt...tt",
-    ".tt......tt.......t......",
-    "........................."
+    "fddddddddfdddddftfffffdffdddddfdtfdfddddtddfdfdddf",
+    "fddddddddtdddddtttfftfdftdddddfdttdfddddtddfdtdddt",
+    "tffffmffmtmfffmt.tttttfttmfffmtf.tmtffff.mftmtmfft",
+    "tfffmmmfm.mmffm...tt.tmt.mffmmtt..mttfft.mttm.mfm.",
+    ".mffmtmft.tmmmt.......m..tmmmt.t..t.tmmt.tt.t.tmm.",
+    ".mfmtttmt.ttmmt.......t..tmmtt....t..mm..t..t.tmt.",
+    ".tfmt.tm...ttt........t...ttt........tt........tt.",
+    ".tmt...t....tt............tt.........tt........t..",
+    "..mt...t..........................................",
+    "..t...............................................",
+    "..t...............................................",
+    ".................................................."
    ]
   },
   {
@@ -2657,11 +2644,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffff...fffffftf",
-    "tffttffttfff...ffffff.t",
-    ".tt..tt..tmt...mfttmt..",
-    "..........t....tm..t...",
-    "................t......"
+    "fdddffddftfdddffdddftdddfdddfddf.....dddfddddd",
+    "fdddtfddftfdddffdddftdddtdddtddt.....dddfddddd",
+    "tfffttfmt.tffmttfmft.ffftmfftfft.....ffmtmffff",
+    "ttmt.ttmt.ttmmtttmtt.mfm.mfm.tf......tfmtmfffm",
+    ".tmt..tt...tmt..ttt..mmm.tmm.tm......tft.tffmm",
+    "..t....t....tt...t...tmt.tmt..m.......ft.tmmmt",
+    "..t.........t........ttt..tt..t.......m...mmtt",
+    "......................t...t...t.......m...ttt.",
+    "......................................t...tt..",
+    "......................................t......."
    ]
   },
   {
@@ -2686,10 +2678,14 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffff..fffffffffff",
-    "ffftfftftttt..ffftffttttf",
-    "tmt.tt.t......tmt.tt....t",
-    ".t.............t........."
+    "fdddtdddfddttfff...fdddtdddtfdfffddfffdddffddddddd",
+    "tdddtdddfddttfft...tdddtdddtfdfffddftfdddtfddddddd",
+    "tmff.fmftff..ttt...tmff.fmf.tftttfftttfffttfffmffm",
+    ".mmt.tmtttt..tt.....mmt.tmt.tttttttt.ttmt.ttmmmttm",
+    ".tmt.ttt.tt.........tmt.ttt..t...tt...tmt..tmmtttt",
+    ".tt...t.............tt...t.............t....ttt..t",
+    "..t..................t.................t....tt....",
+    ".................................................."
    ]
   },
   {
@@ -2764,19 +2760,24 @@
      {
       "face": "right",
       "at": [
-       5,
-       5
+       8,
+       12
       ],
       "art": [
-       "s.s.s....",
-       "ds.s.s...",
-       ".ds.s.s..",
-       "..ds.s.s.",
-       "...ds.s.s",
-       "....d.d.d"
+       "ss.......ss.......ss.....",
+       "Sss.......ss.......ss....",
+       ".dss.......Sss......ss...",
+       "..dss......dss......Sss..",
+       "...dss......dss......dss.",
+       "....dSs......dss......ds.",
+       ".....dss......dSs......d.",
+       "......dss......dss.......",
+       ".......dd.......dss......",
+       "................dd......."
       ],
       "key": {
-       "s": "mane:9",
+       "s": "mane:7",
+       "S": "mane:9",
        "d": "fur:1"
       }
      }
@@ -2826,14 +2827,22 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "fff...fffffffffff",
-    "fff...fffftttffff",
-    "mft...tffm...fffm",
-    "tm.....mmt...mfft",
-    ".t.....tt....tfm.",
-    "..............mt.",
-    "..............t..",
-    "................."
+    "dddf....dddddtfdfdddddfdddffdftfdd",
+    "dddf....dddddtfdfdddddtdddtfdftfdd",
+    "mfft....mfffm.tftffffmtfffttft.tff",
+    "mfft....mfffm.tttffffm.mff.ttt.tff",
+    "tmm.....tmfmt..t.fffft.mfm..t...mf",
+    "tmm.....tmfmt....mffft.tmm......mf",
+    ".tt......tft.....mffm..tmt......tf",
+    ".tt......tmt.....tffm...tt......tf",
+    "..........m......tmft...t........m",
+    "..........t.......mft............m",
+    "..........t.......tm.............t",
+    "..................tm.............t",
+    "...................t..............",
+    "...................t..............",
+    "..................................",
+    ".................................."
    ]
   },
   {
@@ -2858,12 +2867,18 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffffff...tfftff",
-    "fffffff....tt.tf",
-    "tmtmfff........t",
-    ".t.tmfm.........",
-    "....tmt.........",
-    ".....t.........."
+    "ddddfdddddfdddddtffffdddddfdddfd",
+    "ddddfdddddfddddd.tfttdddddtdddfd",
+    "fffftffffftfffff.ttttfmfmftffftf",
+    "tfmttffmftttmfmt..t..tmmmt.tfftt",
+    "tmmt.fmmft.tmmmt.....ttmtt.tfm.t",
+    ".mt..fmtf...tmt.......ttt...fm..",
+    ".tt..fttf...ttt........t....ft..",
+    ".t...mt.f....t..............mt..",
+    ".....m..m...................m...",
+    ".....t..m...................t...",
+    ".....t..t...................t...",
+    "........t......................."
    ]
   },
   {
@@ -2888,12 +2903,18 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffffffff",
-    "ttttffttftfffftt",
-    "....tt..t.fffm..",
-    "..........fmmt..",
-    "..........mtt...",
-    "..........t....."
+    "tffffdddffddfddddddtftdddd....dd",
+    "tffttdddftddtddddddtftdddd....dd",
+    ".ttttfffttfftfffmff.t.fffm....fm",
+    ".tt..tmtt.tt.mfmmft.t.mffm....tm",
+    ".....tmt..tt.mfmtft...mfft....tt",
+    "......t......tfttf....tfft.....t",
+    "......t......tft.m....tmm.......",
+    "..............f..m.....mm.......",
+    "..............m..t.....tt.......",
+    "..............m..t.....tt.......",
+    "..............t.................",
+    "..............t................."
    ]
   },
   {
@@ -2926,19 +2947,24 @@
      {
       "face": "left",
       "at": [
-       3,
-       4
+       4,
+       8
       ],
       "art": [
-       "s.s.s....",
-       "ds.s.s...",
-       ".ds.s.s..",
-       "..ds.s.s.",
-       "...ds.s.s",
-       "....d.d.d"
+       "ss.......ss.......ss.....",
+       "Sss.......ss.......ss....",
+       ".dss.......Sss......ss...",
+       "..dss......dss......Sss..",
+       "...dss......dss......dss.",
+       "....dSs......dss......ds.",
+       ".....dss......dSs......d.",
+       "......dss......dss.......",
+       ".......dd.......dss......",
+       "................dd......."
       ],
       "key": {
-       "s": "mane:9",
+       "s": "mane:7",
+       "S": "mane:9",
        "d": "fur:1"
       }
      }
@@ -2988,12 +3014,18 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "ffffffffff...fff",
-    "ffttffffff...fff",
-    "fm..tfmtfm...mft",
-    "mt...mt.mt...tm.",
-    "t....t..t.....t.",
-    "................"
+    "ddffdtdddddddd....fddfddffddffff",
+    "ddftdtdddddddd....fddfddttddtttf",
+    "ffttf.fffmffff....tfftmfttfftttt",
+    "mft.t.tffmtfft....tfmtmt..tt...t",
+    "mf..t.tmfttmmt.....fm.tt..tt....",
+    "tf.....mmt.mm......ft.t.........",
+    "tm.....tm..tt......mt...........",
+    ".m.....tt..tt......m............",
+    ".t......t..........t............",
+    ".t.................t............",
+    "................................",
+    "................................"
    ]
   },
   {
@@ -3018,11 +3050,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "..fffffttftfff",
-    "..fffff..t.tff",
-    "..mfttt.....tt",
-    "..tm..........",
-    "...t.........."
+    "...ddddtdddddddddddddfddf...",
+    "...ddddtdddddddddddddtddt...",
+    "...ffff.ffmfffffmfffftmft...",
+    "...tfft.mtmmffmtmmfmt.mf....",
+    "...tmmt.mttmffmttmmmt.tm....",
+    "....mm..t.ttmmt.ttmt..tm....",
+    "....tt..t..tmmt..ttt...t....",
+    "....tt......tt....t....t....",
+    "............tt..............",
+    "............................"
    ]
   },
   {
@@ -3047,11 +3084,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fff......fffff",
-    "fff......fffft",
-    "tmt......tmft.",
-    ".t........tm..",
-    "...........t.."
+    "tffffffdddd..............tff",
+    "ttfffttdddd..............ttf",
+    ".ttttttmfff...............tt",
+    "..ttt..mffm................t",
+    ".......tfmm.................",
+    ".......tmmt.................",
+    "........mtt.................",
+    "........tt..................",
+    "........t...................",
+    "............................"
    ]
   },
   {
@@ -3092,9 +3134,12 @@
    "style": "bone",
    "plane": "yz",
    "art": [
-    "b.",
-    "bb",
-    "bb"
+    "bb..",
+    "bb..",
+    "bbbb",
+    "bbbb",
+    "bbbb",
+    "bbbb"
    ]
   },
   {
@@ -3135,9 +3180,12 @@
    "style": "bone",
    "plane": "yz",
    "art": [
-    "b.",
-    "bb",
-    "bb"
+    "bb..",
+    "bb..",
+    "bbbb",
+    "bbbb",
+    "bbbb",
+    "bbbb"
    ]
   },
   {
@@ -3178,10 +3226,83 @@
    "style": "bone",
    "plane": "yz",
    "art": [
-    "b.",
-    "bb",
-    "bb"
+    "bb..",
+    "bb..",
+    "bbbb",
+    "bbbb",
+    "bbbb",
+    "bbbb"
    ]
+  },
+  {
+   "id": "shoulder_l",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    8,
+    13,
+    15
+   ],
+   "pivot": [
+    12.016,
+    4.8928,
+    9.2026
+   ],
+   "rotation": [
+    -8.0,
+    0.0,
+    14.0
+   ],
+   "style": "fur_body"
+  },
+  {
+   "id": "shoulder_r",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    8,
+    13,
+    15
+   ],
+   "pivot": [
+    -13.1409,
+    4.3746,
+    7.8224
+   ],
+   "rotation": [
+    -8.0,
+    0.0,
+    -14.0
+   ],
+   "style": "fur_body",
+   "paint": {
+    "stamps": [
+     {
+      "face": "right",
+      "at": [
+       3,
+       4
+      ],
+      "art": [
+       "ss.......ss.......ss.....",
+       "Sss.......ss.......ss....",
+       ".dss.......Sss......ss...",
+       "..dss......dss......Sss..",
+       "...dss......dss......dss.",
+       "....dSs......dss......ds.",
+       ".....dss......dSs......d.",
+       "......dss......dss.......",
+       ".......dd.......dss......",
+       "................dd......."
+      ],
+      "key": {
+       "s": "mane:7",
+       "S": "mane:9",
+       "d": "fur:1"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "mane",
@@ -3394,14 +3515,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffff",
-    "ffffffffff",
-    "mffttmttff",
-    "tmm..t..mm",
-    ".tt.....tt",
-    "..........",
-    "..........",
-    ".........."
+    "dddddfdddddddddddddf",
+    "dddddtdddddddddddddf",
+    "ffffftffmfffffffmfft",
+    "mffft.mfmtfffmmfmfft",
+    "mffmt.mmttmffmmftff.",
+    "tmfm..tmt.mfmttftmf.",
+    "tmft..tt..tfmttf.mf.",
+    ".tmt...t..tmt..f.tf.",
+    ".tm........mt..m.tm.",
+    "..t........t...m..m.",
+    "..t........t...t..t.",
+    "...............t..t.",
+    "....................",
+    "....................",
+    "....................",
+    "...................."
    ]
   },
   {
@@ -3426,11 +3555,16 @@
    "style": "mane_spikes",
    "plane": "yz",
    "art": [
-    ".......",
-    "..t....",
-    "..m...t",
-    ".ffff.f",
-    "fffffff"
+    ".............t",
+    "....t........t",
+    "....t........m",
+    "....m........m",
+    "....m....t...f",
+    ".t.fff...t...f",
+    ".t.fff..mmm.ff",
+    ".f.fff..mmm.ff",
+    "ffffffffffffff",
+    "ffffffffffffff"
    ]
   },
   {
@@ -3455,14 +3589,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffff",
-    "ffffffffff",
-    "ffffmffmff",
-    "mffftfftmf",
-    "tffm.mm.tf",
-    ".mft.tt..m",
-    ".tm......t",
-    "..t......."
+    "ddddddddddddddfdddd.",
+    "ddddddddddddddfdddd.",
+    "mffffffffffffftffff.",
+    "mffffmfffmfffftfffm.",
+    "tffffmfffmffff.mffm.",
+    "tfffftffftfffm.mfft.",
+    ".fffftmfmtfffm.tfft.",
+    ".mfff.mfm.mfft.tff..",
+    ".mffm.tft.mmft..mm..",
+    ".tffm.tmt.tmm...mm..",
+    ".tfmt..m..ttm...tt..",
+    "..fmt..t...tt...tt..",
+    "..mt...t....t.......",
+    "..mt................",
+    "..t.................",
+    "..t................."
    ]
   },
   {
@@ -3487,11 +3629,16 @@
    "style": "mane_spikes",
    "plane": "yz",
    "art": [
-    ".......",
-    ".t.....",
-    ".m...ff",
-    "fffffff",
-    "fffffff"
+    "..............",
+    "..t...........",
+    "..t...........",
+    "..m...........",
+    "..m...........",
+    ".fff..........",
+    ".fff..tt..tt..",
+    ".fff..ff..ff..",
+    "ffffffffffffff",
+    "ffffffffffffff"
    ]
   },
   {
@@ -3516,14 +3663,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffff",
-    "fffftfftff",
-    "mtff.tt.ff",
-    "t.ff....mf",
-    "..fm....tm",
-    "..mt.....t",
-    "..t.......",
-    ".........."
+    "ddfdddfddftfddddfddd",
+    "ddtdddfddfttddddfddd",
+    "fftffftfmt.tfmmftmff",
+    "tf.fftttmt..tmmttmff",
+    "tm.fft.tt...tttt.tmf",
+    ".m.ff...t....tt..tmm",
+    ".t.ff.............tm",
+    ".t.mf.............tt",
+    "...mf..............t",
+    "...tf...............",
+    "...tf...............",
+    "....m...............",
+    "....m...............",
+    "....t...............",
+    "....t...............",
+    "...................."
    ]
   },
   {
@@ -3548,14 +3703,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffff",
-    "ffffffffft",
-    "ffffftffm.",
-    "mfmfm.mmt.",
-    "tftft.tt..",
-    ".m.m......",
-    ".t.t......",
-    ".........."
+    "fdddddddddddddddddfd",
+    "fdddddddddddddddddfd",
+    "tffffffffffmfffffftf",
+    "tfffffmtfffmtmfffmtt",
+    ".ffmffmtmfmttmfffm.t",
+    ".ffmfft.mfmt.tffmt..",
+    ".fmtfft.tft..tmmmt..",
+    ".fmtff..tmt...mmt...",
+    ".ft.mm...m....ttt...",
+    ".mt.mm...t....tt....",
+    ".m..tt...t..........",
+    ".t..tt..............",
+    ".t..................",
+    "....................",
+    "....................",
+    "...................."
    ]
   },
   {
@@ -3580,13 +3743,20 @@
    "style": "mane_fringe",
    "plane": "xy",
    "art": [
-    "ffffffftfff",
-    "ffffttt.fff",
-    "mfft....fft",
-    "tfm.....mf.",
-    ".mt.....tm.",
-    ".t.......t.",
-    "..........."
+    "ddddffffftddddddfdddff",
+    "ddddftffttddddddfdddtf",
+    "ffffttttt.fffffftffmtt",
+    "fffft.tt..tfftmmttmm.t",
+    "mffm......tfmtmm.tmt..",
+    "mffm.......fm.tt..tt..",
+    "tmft.......ft.tt..t...",
+    "tmmt.......ft.........",
+    ".tm........m..........",
+    ".tt........m..........",
+    "..t........t..........",
+    "...........t..........",
+    "......................",
+    "......................"
    ]
   },
   {
@@ -3611,14 +3781,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "fffff..ff",
-    "ffftt..ft",
-    "tmt....t.",
-    ".t.......",
-    ".........",
-    ".........",
-    ".........",
-    "........."
+    "dddffdt...fdtddddd",
+    "dddttdt...fdtddddd",
+    "ffmttf....tm.mffff",
+    "tmm..t....tm.mffft",
+    "tmt..t.....t.tffft",
+    ".tt........t.tffm.",
+    ".t............ffm.",
+    "..............fft.",
+    "..............mft.",
+    "..............mm..",
+    "..............tm..",
+    "..............tt..",
+    "...............t..",
+    "..................",
+    "..................",
+    ".................."
    ]
   },
   {
@@ -3643,11 +3821,16 @@
    "style": "mane_spikes",
    "plane": "yz",
    "art": [
-    ".t.....",
-    ".m....t",
-    ".f....m",
-    "ffft.ff",
-    "fffffff"
+    "..............",
+    ".........t....",
+    ".........t....",
+    ".mm......m....",
+    ".ff......m....",
+    ".ff.....fff..f",
+    ".ff.tt..fff..f",
+    "ffffff..fff..f",
+    "ffffffffffffff",
+    "ffffffffffffff"
    ]
   },
   {
@@ -3672,14 +3855,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "fffffffff",
-    "fftffffff",
-    "ff.ttfftt",
-    "mf...mf..",
-    "tm...tf..",
-    ".t....m..",
-    "......t..",
-    "........."
+    "fddfddfdddtddddddd",
+    "fddtddfdddtddddddd",
+    "tfftfmtfff.mffffff",
+    "tff.tmtmff.mttffff",
+    ".fm.tt.mfm.tttmfff",
+    ".fm..t.tfm.t..mfff",
+    ".ft....tft....tffm",
+    ".mt.....ft....tmfm",
+    ".m......f......mmt",
+    ".t......f......tmt",
+    ".t......m......tt.",
+    "........m.......t.",
+    "........t.........",
+    "........t.........",
+    "..................",
+    ".................."
    ]
   },
   {
@@ -3704,11 +3895,16 @@
    "style": "mane_spikes",
    "plane": "yz",
    "art": [
-    ".......",
-    ".......",
-    ".....ff",
-    "fffffff",
-    "fffffff"
+    ".........t....",
+    ".........t....",
+    ".........m....",
+    ".........m..mm",
+    ".......t.f..mm",
+    ".t..t..t.f..ff",
+    ".t..t..mfff.ff",
+    ".f..f..mffffff",
+    "ffffffffffffff",
+    "ffffffffffffff"
    ]
   },
   {
@@ -3733,13 +3929,20 @@
    "style": "mane_fringe",
    "plane": "xy",
    "art": [
-    "fffffffffftfff",
-    "ffffffffff.ttt",
-    "tfmtmtfffm....",
-    ".mt.t.mfft....",
-    ".t....tfm.....",
-    ".......mt.....",
-    ".......t......"
+    "dddddddfddddftfffffddffddffd",
+    "dddddddtddddfttffttddftddffd",
+    "fffmmfmtfffft.tttttfmttmmttf",
+    "tffmmmm.fffft..tt..tmt.mmttf",
+    "tmmttmt.ffff.......tt..tt..m",
+    ".mmtttt.fffm........t..tt..m",
+    ".tt..t..fffm...............t",
+    ".tt.....mfft...............t",
+    "........mmft................",
+    "........tmf.................",
+    "........ttm.................",
+    ".........tm.................",
+    "..........t.................",
+    "..........t................."
    ]
   },
   {
@@ -3764,13 +3967,20 @@
    "style": "mane_spikes",
    "plane": "yz",
    "art": [
-    "......t...........",
-    "......m..t.......t",
-    "......f..m..t....m",
-    "...t..f..f..m....f",
-    "fffm.fff.f..f..fff",
-    "ffffffffffffffffff",
-    "ffffffffffffffffff"
+    "............t.................t.....",
+    ".t..........t.................t.....",
+    ".t..........m.................m.....",
+    ".m..........m....t............m.....",
+    ".m..........f....t.......ff...f..t..",
+    ".f..........f....m.......ff...f..t.m",
+    ".f..t..t...fff...m...mm..ff..fff.m.f",
+    ".f..t..t...fff..fff..ff..ff..fff.m.f",
+    ".f..m..m...fff..fff..ff..ff..fff.f.f",
+    "fff.m.mmm..fff..fff..ff..ff..fff.f.f",
+    "fff.f.fff..fff..fff..ff.ffff.fffffff",
+    "fffffffff.ffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffffffff"
    ]
   },
   {
@@ -3795,7 +4005,7 @@
    "parent": "ice_back0",
    "size": [
     5,
-    21,
+    9.5,
     5
    ],
    "pivot": [
@@ -3805,7 +4015,7 @@
    ],
    "offset": [
     0.0,
-    10.5,
+    4.75,
     0.0
    ],
    "rotation": [
@@ -3821,23 +4031,49 @@
    "parent": "ice_back0_0",
    "size": [
     3,
-    10,
+    7,
     3
    ],
    "pivot": [
-    2.0,
-    11.55,
+    -0.0,
+    9.25,
     -0.0
    ],
    "offset": [
     0.0,
-    5.25,
+    3.5,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back0_0_needle",
+   "shape": "box",
+   "parent": "ice_back0_0_tip",
+   "size": [
+    1.5,
+    5.5,
+    1.5
+   ],
+   "pivot": [
+    -0.0,
+    6.75,
+    -0.0
+   ],
+   "offset": [
     0.0,
-    -24.0
+    2.75,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -3847,7 +4083,7 @@
    "parent": "ice_back0",
    "size": [
     4,
-    15,
+    7,
     4
    ],
    "pivot": [
@@ -3857,7 +4093,7 @@
    ],
    "offset": [
     0.0,
-    7.5,
+    3.5,
     0.0
    ],
    "rotation": [
@@ -3872,24 +4108,50 @@
    "shape": "box",
    "parent": "ice_back0_1",
    "size": [
-    2,
-    7,
-    2
+    2.5,
+    5,
+    2.5
    ],
    "pivot": [
-    1.5,
-    8.25,
-    0.0
+    -0.0,
+    6.75,
+    -0.0
    ],
    "offset": [
     0.0,
-    3.75,
+    2.5,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back0_1_needle",
+   "shape": "box",
+   "parent": "ice_back0_1_tip",
+   "size": [
+    1,
+    4,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    4.75,
+    -0.0
+   ],
+   "offset": [
     0.0,
-    -24.0
+    2.0,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -3899,7 +4161,7 @@
    "parent": "ice_back0",
    "size": [
     3,
-    13,
+    6,
     3
    ],
    "pivot": [
@@ -3909,7 +4171,7 @@
    ],
    "offset": [
     0.0,
-    6.5,
+    3.0,
     0.0
    ],
    "rotation": [
@@ -3924,24 +4186,50 @@
    "shape": "box",
    "parent": "ice_back0_2",
    "size": [
-    1,
-    6,
-    1
+    2,
+    4.5,
+    2
    ],
    "pivot": [
-    1.0,
-    7.15,
-    -0.0
+    -0.0,
+    5.75,
+    0.0
    ],
    "offset": [
     0.0,
-    3.25,
+    2.25,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back0_2_needle",
+   "shape": "box",
+   "parent": "ice_back0_2_tip",
+   "size": [
+    1,
+    3.5,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    4.25,
+    0.0
+   ],
+   "offset": [
     0.0,
-    -24.0
+    1.75,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -3951,7 +4239,7 @@
    "parent": "ice_back0",
    "size": [
     3,
-    9,
+    4,
     3
    ],
    "pivot": [
@@ -3961,7 +4249,7 @@
    ],
    "offset": [
     0.0,
-    4.5,
+    2.0,
     0.0
    ],
    "rotation": [
@@ -3976,24 +4264,50 @@
    "shape": "box",
    "parent": "ice_back0_3",
    "size": [
+    2,
+    3,
+    2
+   ],
+   "pivot": [
+    -0.0,
+    3.75,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back0_3_needle",
+   "shape": "box",
+   "parent": "ice_back0_3_tip",
+   "size": [
     1,
-    4,
+    2.5,
     1
    ],
    "pivot": [
-    1.0,
-    4.95,
+    0.0,
+    2.75,
     0.0
    ],
    "offset": [
     0.0,
-    2.25,
+    1.25,
     0.0
    ],
    "rotation": [
+    -6.0,
     0.0,
-    0.0,
-    -24.0
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4003,7 +4317,7 @@
    "parent": "ice_back0",
    "size": [
     2,
-    7,
+    3,
     2
    ],
    "pivot": [
@@ -4013,7 +4327,7 @@
    ],
    "offset": [
     0.0,
-    3.5,
+    1.5,
     0.0
    ],
    "rotation": [
@@ -4022,6 +4336,58 @@
     30.0
    ],
    "style": "crystal"
+  },
+  {
+   "id": "ice_back0_4_tip",
+   "shape": "box",
+   "parent": "ice_back0_4",
+   "size": [
+    1,
+    2.5,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    2.75,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back0_4_needle",
+   "shape": "box",
+   "parent": "ice_back0_4_tip",
+   "size": [
+    0.5,
+    2,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    2.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
+   ],
+   "style": "crystal_b"
   },
   {
    "id": "ice_back1",
@@ -4040,7 +4406,7 @@
    "parent": "ice_back1",
    "size": [
     5,
-    17,
+    8,
     5
    ],
    "pivot": [
@@ -4050,7 +4416,7 @@
    ],
    "offset": [
     0.0,
-    8.5,
+    4.0,
     0.0
    ],
    "rotation": [
@@ -4066,23 +4432,49 @@
    "parent": "ice_back1_0",
    "size": [
     3,
-    8,
+    6,
     3
    ],
    "pivot": [
-    2.0,
-    9.35,
-    -0.0
+    -0.0,
+    7.75,
+    0.0
    ],
    "offset": [
     0.0,
-    4.25,
+    3.0,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back1_0_needle",
+   "shape": "box",
+   "parent": "ice_back1_0_tip",
+   "size": [
+    1.5,
+    4.5,
+    1.5
+   ],
+   "pivot": [
+    -0.0,
+    5.75,
+    0.0
+   ],
+   "offset": [
     0.0,
-    -24.0
+    2.25,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4092,7 +4484,7 @@
    "parent": "ice_back1",
    "size": [
     3,
-    11,
+    5,
     3
    ],
    "pivot": [
@@ -4102,7 +4494,7 @@
    ],
    "offset": [
     0.0,
-    5.5,
+    2.5,
     0.0
    ],
    "rotation": [
@@ -4117,24 +4509,50 @@
    "shape": "box",
    "parent": "ice_back1_1",
    "size": [
+    2,
+    3.5,
+    2
+   ],
+   "pivot": [
+    0.0,
+    4.75,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back1_1_needle",
+   "shape": "box",
+   "parent": "ice_back1_1_tip",
+   "size": [
     1,
-    5,
+    3,
     1
    ],
    "pivot": [
-    1.0,
-    6.05,
+    0.0,
+    3.25,
     0.0
    ],
    "offset": [
     0.0,
-    2.75,
+    1.5,
     0.0
    ],
    "rotation": [
+    -6.0,
     0.0,
-    0.0,
-    -24.0
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4144,7 +4562,7 @@
    "parent": "ice_back1",
    "size": [
     3,
-    9,
+    4,
     3
    ],
    "pivot": [
@@ -4154,7 +4572,7 @@
    ],
    "offset": [
     0.0,
-    4.5,
+    2.0,
     0.0
    ],
    "rotation": [
@@ -4169,24 +4587,50 @@
    "shape": "box",
    "parent": "ice_back1_2",
    "size": [
+    2,
+    3,
+    2
+   ],
+   "pivot": [
+    -0.0,
+    3.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back1_2_needle",
+   "shape": "box",
+   "parent": "ice_back1_2_tip",
+   "size": [
     1,
-    4,
+    2.5,
     1
    ],
    "pivot": [
-    1.0,
-    4.95,
+    0.0,
+    2.75,
     -0.0
    ],
    "offset": [
     0.0,
-    2.25,
+    1.25,
     0.0
    ],
    "rotation": [
+    -6.0,
     0.0,
-    0.0,
-    -24.0
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4212,7 +4656,7 @@
    "parent": "ice_back2",
    "size": [
     4,
-    12,
+    5.5,
     4
    ],
    "pivot": [
@@ -4222,7 +4666,7 @@
    ],
    "offset": [
     0.0,
-    6.0,
+    2.75,
     0.0
    ],
    "rotation": [
@@ -4237,24 +4681,50 @@
    "shape": "box",
    "parent": "ice_back2_0",
    "size": [
-    2,
-    6,
-    2
+    2.5,
+    4,
+    2.5
    ],
    "pivot": [
-    1.5,
-    6.6,
+    -0.0,
+    5.25,
     -0.0
    ],
    "offset": [
     0.0,
-    3.0,
+    2.0,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back2_0_needle",
+   "shape": "box",
+   "parent": "ice_back2_0_tip",
+   "size": [
+    1,
+    3,
+    1
+   ],
+   "pivot": [
     0.0,
-    -24.0
+    3.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4264,7 +4734,7 @@
    "parent": "ice_back2",
    "size": [
     3,
-    8,
+    3.5,
     3
    ],
    "pivot": [
@@ -4274,7 +4744,7 @@
    ],
    "offset": [
     0.0,
-    4.0,
+    1.75,
     0.0
    ],
    "rotation": [
@@ -4285,12 +4755,64 @@
    "style": "crystal_b"
   },
   {
+   "id": "ice_back2_1_tip",
+   "shape": "box",
+   "parent": "ice_back2_1",
+   "size": [
+    2,
+    2.5,
+    2
+   ],
+   "pivot": [
+    -0.0,
+    3.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_back2_1_needle",
+   "shape": "box",
+   "parent": "ice_back2_1_tip",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "pivot": [
+    0.0,
+    2.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
+   ],
+   "style": "crystal_b"
+  },
+  {
    "id": "ice_back2_2",
    "shape": "box",
    "parent": "ice_back2",
    "size": [
     2,
-    6,
+    3,
     2
    ],
    "pivot": [
@@ -4300,7 +4822,7 @@
    ],
    "offset": [
     0.0,
-    3.0,
+    1.5,
     0.0
    ],
    "rotation": [
@@ -4309,6 +4831,32 @@
     -22.0
    ],
    "style": "crystal"
+  },
+  {
+   "id": "ice_back2_2_tip",
+   "shape": "box",
+   "parent": "ice_back2_2",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    2.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
   },
   {
    "id": "spine_spike0",
@@ -4462,11 +5010,16 @@
    "style": "fur_spikes",
    "plane": "yz",
    "art": [
-    "................",
-    ".......t.t...t..",
-    ".t.t.t.m.m.t.m.t",
-    ".f.f.fffffffffff",
-    "ffffffffffffffff"
+    "................................",
+    "................................",
+    ".................t..............",
+    "........t..t.....t.........mm...",
+    "........t..t..t..m...t.....mm...",
+    "........m..m..t.mmm..t..t..ff..m",
+    ".tt.mm..m..m..m.fff..m..t..ff..m",
+    ".ff.mm.ffffff.m.fff..m..f.ffff.f",
+    "ffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffff"
    ]
   },
   {
@@ -4491,10 +5044,14 @@
    "style": "fur_spikes",
    "plane": "yz",
    "art": [
-    "............",
-    "............",
-    ".t.t.fff..t.",
-    "ffffffffffff"
+    "........................",
+    "......................t.",
+    "...................t..t.",
+    "...................t..m.",
+    "..t..tt.....t...t..m..m.",
+    "..t..ff..tt.t...t..m.fff",
+    ".fffffff.fffff.fffffffff",
+    "ffffffffffffffffffffffff"
    ]
   },
   {
@@ -4519,12 +5076,18 @@
    "style": "fur_spikes",
    "plane": "yz",
    "art": [
-    "............",
-    "............",
-    "............",
-    ".......ff.tf",
-    "fffffffff.ff",
-    "ffffffffffff"
+    "..............t.........",
+    "..............t........t",
+    "..............m........t",
+    "..............m........m",
+    ".t.........t..f..mm....m",
+    ".t......t..t..f..ff....f",
+    ".m......t..m..f..ff..t.f",
+    ".m..mm..m..m..f..ff..t.f",
+    ".f..mm..m..f.fff.ff..mff",
+    "fff.ff.fffffffffffff.mff",
+    "ffffffffffffffffffffffff",
+    "ffffffffffffffffffffffff"
    ]
   },
   {
@@ -4570,7 +5133,7 @@
    "parent": "ice_shoulder_c",
    "size": [
     4,
-    14,
+    6.5,
     4
    ],
    "pivot": [
@@ -4580,7 +5143,7 @@
    ],
    "offset": [
     0.0,
-    7.0,
+    3.25,
     0.0
    ],
    "rotation": [
@@ -4595,24 +5158,50 @@
    "shape": "box",
    "parent": "ice_shoulder_c_0",
    "size": [
-    2,
-    7,
-    2
+    2.5,
+    5,
+    2.5
    ],
    "pivot": [
-    1.5,
-    7.7,
+    0.0,
+    6.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_shoulder_c_0_needle",
+   "shape": "box",
+   "parent": "ice_shoulder_c_0_tip",
+   "size": [
+    1,
+    3.5,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    4.75,
     0.0
    ],
    "offset": [
     0.0,
-    3.5,
+    1.75,
     0.0
    ],
    "rotation": [
+    -6.0,
     0.0,
-    0.0,
-    -24.0
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4622,7 +5211,7 @@
    "parent": "ice_shoulder_c",
    "size": [
     3,
-    10,
+    4.5,
     3
    ],
    "pivot": [
@@ -4632,7 +5221,7 @@
    ],
    "offset": [
     0.0,
-    5.0,
+    2.25,
     0.0
    ],
    "rotation": [
@@ -4647,24 +5236,50 @@
    "shape": "box",
    "parent": "ice_shoulder_c_1",
    "size": [
-    1,
-    5,
-    1
+    2,
+    3.5,
+    2
    ],
    "pivot": [
-    1.0,
-    5.5,
+    -0.0,
+    4.25,
     -0.0
    ],
    "offset": [
     0.0,
-    2.5,
+    1.75,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_shoulder_c_1_needle",
+   "shape": "box",
+   "parent": "ice_shoulder_c_1_tip",
+   "size": [
+    1,
+    2.5,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    3.25,
+    0.0
+   ],
+   "offset": [
     0.0,
-    -24.0
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -4674,7 +5289,7 @@
    "parent": "ice_shoulder_c",
    "size": [
     3,
-    8,
+    3.5,
     3
    ],
    "pivot": [
@@ -4684,7 +5299,7 @@
    ],
    "offset": [
     0.0,
-    4.0,
+    1.75,
     0.0
    ],
    "rotation": [
@@ -4695,13 +5310,65 @@
    "style": "crystal"
   },
   {
+   "id": "ice_shoulder_c_2_tip",
+   "shape": "box",
+   "parent": "ice_shoulder_c_2",
+   "size": [
+    2,
+    2.5,
+    2
+   ],
+   "pivot": [
+    -0.0,
+    3.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "ice_shoulder_c_2_needle",
+   "shape": "box",
+   "parent": "ice_shoulder_c_2_tip",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "pivot": [
+    0.0,
+    2.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
+   ],
+   "style": "crystal_b"
+  },
+  {
    "id": "front_leg_l",
    "shape": "box",
    "parent": "chest",
    "size": [
-    11,
-    16,
-    13
+    12,
+    17,
+    14
    ],
    "pivot": [
     12.0076,
@@ -5028,12 +5695,18 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "ffffffff",
-    "ffffffff",
-    "mfmffmtf",
-    "tmtmft.m",
-    ".t.tm..t",
-    "....t..."
+    "dddddddddddddddd",
+    "dddddddddddddddd",
+    "ffffffffffffffff",
+    "mfftfffttffttmff",
+    "mfftmffttmmttmff",
+    "tfm.mff..mm..tff",
+    "tmm.tfm..tt..tmm",
+    ".mt.tmm..tt...mm",
+    ".tt..mt.......tt",
+    ".t...tt.......tt",
+    ".....t..........",
+    "................"
    ]
   },
   {
@@ -5058,10 +5731,14 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffffftttf",
-    "tfttft...f",
-    ".t..t....t",
-    ".........."
+    "fdftffffttttfdfttftt",
+    "fdfttfft.tt.tdttttt.",
+    "tft.tttt....tmt..t..",
+    "ttt..tt......m......",
+    ".t...........t......",
+    ".............t......",
+    "....................",
+    "...................."
    ]
   },
   {
@@ -5086,13 +5763,20 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffffff.....",
-    "fffffff.....",
-    "mfmfftm.....",
-    "tmtfm.t.....",
-    ".t.ft.......",
-    "...m........",
-    "...t........"
+    "ddddddd......dddd.......",
+    "ddddddd......dddd.......",
+    "mfffffm......ffff.......",
+    "mfftffm......tfff.......",
+    "tfftmft......tffm.......",
+    "tmm.mft.......ffm.......",
+    ".mm.tf........mmt.......",
+    ".tt.tf........mmt.......",
+    ".tt..f........tt........",
+    ".....m........tt........",
+    ".....m..................",
+    ".....t..................",
+    ".....t..................",
+    "........................"
    ]
   },
   {
@@ -5117,11 +5801,16 @@
    "style": "fur_spikes",
    "plane": "yz",
    "art": [
-    ".........",
-    "....t..t.",
-    ".t..m..m.",
-    ".f.ffffff",
-    "fffffffff"
+    "..................",
+    "......t.........t.",
+    "......t....t....t.",
+    "......m....t....m.",
+    "......m....m....m.",
+    ".....fff..mmm..fff",
+    ".mm..fff..fff..fff",
+    ".mm..fff..fff..fff",
+    "ffffffffffffffffff",
+    "ffffffffffffffffff"
    ]
   },
   {
@@ -5129,9 +5818,9 @@
    "shape": "box",
    "parent": "chest",
    "size": [
-    11,
-    16,
-    13
+    12,
+    17,
+    14
    ],
    "pivot": [
     -12.9496,
@@ -5458,12 +6147,18 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "ff...fff",
-    "ff...fff",
-    "tm...tmm",
-    ".t....tt",
-    "........",
-    "........"
+    "fdf....ddddddddd",
+    "tdf....ddddddddd",
+    "tft....mffffmfff",
+    ".mt....mffffmtmf",
+    ".m.....tmffmttmf",
+    ".t.....tmffmt.tm",
+    ".t......tmmt..tm",
+    "........tmmt...t",
+    ".........tt....t",
+    ".........tt.....",
+    "................",
+    "................"
    ]
   },
   {
@@ -5488,10 +6183,14 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffffffff.",
-    "fftffftft.",
-    "tt.tmt.t..",
-    "....t....."
+    "dddfdddffddffdddddtt",
+    "dddtdddttddttddddd.t",
+    "fmmtffmttffttfmfmf..",
+    "tmm.tmm..tt..tmmmt..",
+    "ttt.tmt..tt..ttmtt..",
+    ".tt..tt.......ttt...",
+    ".....t.........t....",
+    "...................."
    ]
   },
   {
@@ -5516,13 +6215,20 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffff",
-    "ffffffffffff",
-    "ffftmfttmffm",
-    "mfm.tm..tmft",
-    "tft..t...tm.",
-    ".m........t.",
-    ".t.........."
+    "dddddffddddfdddddddddddf",
+    "dddddtfddddfdddddddddddt",
+    "ffffmttmffftffffffmfffft",
+    "ffffm.tmffmtftffftmmfmt.",
+    "mffft..tfmm.mtfffttmmmt.",
+    "mmfmt..tmmt.m.mff.ttmt..",
+    "tmmm....mtt.t.mfm..ttt..",
+    "ttmt....tt..t.tmm...t...",
+    ".ttt....t.....tmt.......",
+    "..t............tt.......",
+    "...............t........",
+    "........................",
+    "........................",
+    "........................"
    ]
   },
   {
@@ -5547,11 +6253,16 @@
    "style": "fur_spikes",
    "plane": "yz",
    "art": [
-    ".........",
-    ".........",
-    ".t.t...t.",
-    ".f.f.fff.",
-    "fffffffff"
+    "..................",
+    "..................",
+    "..................",
+    ".....t.mm.........",
+    ".....t.mm.mm......",
+    ".mm..m.ff.mm..t...",
+    ".mm..m.ff.ff..t...",
+    ".ff.ffffffff.fff..",
+    "ffffffffffffffff.f",
+    "ffffffffffffffffff"
    ]
   },
   {
@@ -5899,11 +6610,16 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "ffffff",
-    "ffftff",
-    "tmt.tm",
-    ".t...t",
-    "......"
+    "fddddffddfff",
+    "fddddftddftt",
+    "tfmmfttfmttt",
+    "ttmmtt.tmt..",
+    ".tttt..tt...",
+    "..tt....t...",
+    "............",
+    "............",
+    "............",
+    "............"
    ]
   },
   {
@@ -5928,11 +6644,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffffffffffff",
-    "tfftfffffffff",
-    ".tt.mtmfttmtm",
-    "....t.tm..t.t",
-    ".......t....."
+    "dddftddfdddddddddddfddftfd",
+    "dddftddtdddddddddddtddftfd",
+    "ffmt.fftmfffffffffftfft.tm",
+    "ttmt.tf.mffttmmtfff.tft.tm",
+    "ttt..tm.tfmttmmtmfm.tm...t",
+    "..t...m.tmm..tt.mmm..m...t",
+    "......t..mt..tt.tmt..t....",
+    "......t..tt.....ttt..t....",
+    ".........t.......t........",
+    ".........................."
    ]
   },
   {
@@ -6280,11 +7001,16 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "ffffff",
-    "ffftff",
-    "tmt.tt",
-    ".t....",
-    "......"
+    "dddfddddffdd",
+    "dddtddddttdd",
+    "ffmtfmffttfm",
+    "tmm.tmmt..tm",
+    "tmt.ttmt..tt",
+    ".tt..tt....t",
+    ".t....t.....",
+    "............",
+    "............",
+    "............"
    ]
   },
   {
@@ -6309,11 +7035,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffff..fffff",
-    "tffttf..tttff",
-    ".tt..t.....tm",
-    "............t",
-    "............."
+    "ffddfftfffttfddffffftddddd",
+    "tfddftttfttttddfttft.ddddd",
+    "ttfftt.ttt..tffttttt.fffff",
+    ".tttt...t....ttt..t..tmffm",
+    "..tt.........tt......tmmmm",
+    "......................tmmt",
+    "......................tttt",
+    ".......................tt.",
+    "..........................",
+    ".........................."
    ]
   },
   {
@@ -6338,12 +7069,18 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffftffffffffffffffffftff",
-    "fff.ttffffftftfffffff.tt",
-    "tmt...ttmfm.t.fmmfmmf...",
-    ".t......tmt...mttmttm...",
-    ".........t....t..t..t...",
-    "........................"
+    "ddddtfffdddfdddfdft......dddfdddfddtffffdddfttfd",
+    "dddd.fttdddfdddfdft......dddtdddfdd.tfftdddfttfd",
+    "ffff.tttfmftffftft.......mfftffftfm.ttttffmt..tf",
+    "tmmt.t..tmttfffttt.......mft.ffftfm..tt.ttmt..tt",
+    "tmmt....ttt.mfm.t........tft.mfm.ft.....ttt....t",
+    ".tt......t..mfm..........tf..mmm.ft.......t.....",
+    ".tt.........tmt...........m..tmt.m..............",
+    "............tmt...........m..ttt.m..............",
+    ".............t............t...t..t..............",
+    ".............t............t......t..............",
+    "................................................",
+    "................................................"
    ]
   },
   {
@@ -6368,11 +7105,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "fffftfft...",
-    "tfft.tt....",
-    ".tt........",
-    "...........",
-    "..........."
+    "tffftttffttftfdddffddd",
+    "tttttttttttttfdddtfddd",
+    ".ttt...tt..t.tfffttmmf",
+    ".............tffm.tmmt",
+    "..............mfm..ttt",
+    "..............mmt..tt.",
+    "..............tmt.....",
+    "..............tt......",
+    "...............t......",
+    "......................"
    ]
   },
   {
@@ -6397,11 +7139,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffff...f",
-    "ftffff...t",
-    "t.tmmt....",
-    "...tt.....",
-    ".........."
+    "fdtfddddtfdddffdddff",
+    "fdttddddtfdddftdddtf",
+    "tf.tmfff.tfffttfmftt",
+    "tt..mffm.ttttt.tmt.t",
+    ".t..tfmm..ttt..ttt..",
+    "....tmmt........t...",
+    ".....mtt............",
+    ".....tt.............",
+    ".....t..............",
+    "...................."
    ]
   },
   {
@@ -6604,13 +7351,20 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffff",
-    "fffffftfffff",
-    "mffftt.fmtff",
-    "tffm...mt.mm",
-    ".mft...t..tt",
-    ".tm.........",
-    "..t........."
+    "dddddfddfddddddddtfdddfd",
+    "dddddfddtddddddddtfdddfd",
+    "ffffftmmtmffffffm.tffftf",
+    "mfffftmm.mfttfffm.tttttt",
+    "mfffm.tt.tfttmfft..ttt.t",
+    "tfffm.tt.tf..mfmt.......",
+    "tmfft.....m..tfm........",
+    ".mfmt.....m..tmt........",
+    ".tfm......t...mt........",
+    ".tft......t...t.........",
+    "..mt..........t.........",
+    "..m.....................",
+    "..t.....................",
+    "..t....................."
    ]
   },
   {
@@ -6635,13 +7389,20 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffff",
-    "ffffftfttfft",
-    "mtfmt.t..tt.",
-    "t.mt........",
-    "..t.........",
-    "............",
-    "............"
+    "ddfdddfdffdfddddffdddffd",
+    "ddtdddtdttdtddddtfdddtfd",
+    "mftmfftfttmtfmffttmffttf",
+    "mf.mft.t..m.tmmt.tmmt.tt",
+    "tm.tft.t..t.ttmt..tmt..t",
+    "tm.tf.....t..tt...tt....",
+    ".t..m.........t....t....",
+    ".t..m...................",
+    "....t...................",
+    "....t...................",
+    "........................",
+    "........................",
+    "........................",
+    "........................"
    ]
   },
   {
@@ -6666,14 +7427,22 @@
    "style": "mane_fringe",
    "plane": "xy",
    "art": [
-    "ff....ffffff",
-    "ff....ffffff",
-    "ff....fffmtm",
-    "ff....mfft.t",
-    "mf....tfm...",
-    "tf.....mt...",
-    ".m.....t....",
-    ".t.........."
+    "ddd.....dddddddddddtddfd",
+    "ddd.....dddddddddddtddfd",
+    "fff.....ffffmfffffm.fftf",
+    "mff.....ffffmfffffm.tttm",
+    "mff.....fffftffffft.tt.m",
+    "tff.....fffftffffmt....t",
+    "tfm.....mffm.mfffm.....t",
+    ".fm.....mffm.mmfft......",
+    ".ft.....tmft.tmfmt......",
+    ".ft.....tmft.ttmm.......",
+    ".f.......tm...tmt.......",
+    ".f.......tm....tt.......",
+    ".m........t....t........",
+    ".m........t.............",
+    ".t......................",
+    ".t......................"
    ]
   },
   {
@@ -6719,14 +7488,22 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "ffffffffffffff",
-    "ffffffffffffff",
-    "tffmfffmffffft",
-    ".mmtmfftmfmfm.",
-    ".tt.tfm.tmtmt.",
-    ".....ft..t.t..",
-    ".....m........",
-    ".....t........"
+    "fddddddddfddddfddddddddddddd",
+    "fddddddddfddddfddddddddddddd",
+    "tfffffffftfffftfffffffffmfff",
+    "tffffmffftfmfftffttfffffmfff",
+    ".mffmmfff.fmff.ffttmfffmtfff",
+    ".mfmmtfff.ftmf.mf..mffmmtfff",
+    ".tfmttffm.mtmf.mf..tmfmt.mff",
+    ".tmtt.ffm.m.tf.tf..tmmtt.mfm",
+    "..mt..fft.t.tm.tm...tmt..tfm",
+    "..t...mft.t..m..m...tt...tft",
+    "..t...mm.....t..t....t....mt",
+    "......tm.....t..t.........m.",
+    "......tt..................t.",
+    ".......t..................t.",
+    "............................",
+    "............................"
    ]
   },
   {
@@ -6751,12 +7528,18 @@
    "style": "mane_fringe",
    "plane": "yz",
    "art": [
-    "....fffffftf",
-    "....tttttt.f",
-    "...........f",
-    "...........m",
-    "...........t",
-    "............"
+    ".....ffftffdftfddddd....",
+    ".....tfttffdttfddddd....",
+    ".....ttt.ttft.tmffff....",
+    "......t..ttt..tmfffm....",
+    "...........t...tmfmm....",
+    "...............tmmmt....",
+    "................tmtt....",
+    "................ttt.....",
+    ".................t......",
+    "........................",
+    "........................",
+    "........................"
    ]
   },
   {
@@ -6781,12 +7564,18 @@
    "style": "mane_spikes",
    "plane": "yz",
    "art": [
-    "................",
-    ".........t......",
-    "....t.t..m....t.",
-    ".t..m.m..f..t.m.",
-    ".f.ffffffff.ffff",
-    "ffffffffffffffff"
+    "................................",
+    "................................",
+    "................................",
+    "..........t.....................",
+    "..........t............t...mm...",
+    "..t.......m...mm.......t...ff...",
+    "..t...mm..m...mm...t...m...ff...",
+    "..m...mm.fff..ff...t..mmm..ff...",
+    ".mmm..ff.fff..ff..mmm.fff..ff..m",
+    ".fff..ff.fff.ffff.mmm.fff.ffff.m",
+    "ffffffffffffffffffffffffffffffff",
+    "ffffffffffffffffffffffffffffffff"
    ]
   },
   {
@@ -6937,11 +7726,16 @@
    "style": "fringe",
    "plane": "xy",
    "art": [
-    "..........fffff",
-    "..........tftff",
-    "...........t.tf",
-    "..............m",
-    "..............t"
+    "tfdddd.....fddtfdddfdddtfdf...",
+    "tfdddd.....fddttdddfdddtfdf...",
+    ".tmmmf.....tff.tffftfff.tft...",
+    ".tmmmt.....ttt..ffmtmmt.ttt...",
+    "..tttt......tt..mfm.mmt..t....",
+    "..ttt...........mmt.tt........",
+    "................tmt.tt........",
+    "................tt............",
+    ".................t............",
+    ".............................."
    ]
   },
   {
@@ -6966,11 +7760,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffff",
-    "fffttt",
-    "tmt...",
-    ".t....",
-    "......"
+    "fddddddddftf",
+    "tddddddddf.t",
+    "tffmmfffmt.t",
+    ".mfmmmffmt..",
+    ".mmttmfmt...",
+    ".tmtttmmt...",
+    ".tt..tmt....",
+    "..t...tt....",
+    "......t.....",
+    "............"
    ]
   },
   {
@@ -7032,11 +7831,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "......",
-    "......",
-    "......",
-    "......",
-    "......"
+    "tfdddd.....f",
+    "ttdddd.....f",
+    ".tfmff.....t",
+    "..tmtt.....t",
+    "..tttt......",
+    "...t........",
+    "............",
+    "............",
+    "............",
+    "............"
    ]
   },
   {
@@ -7098,18 +7902,18 @@
    "parent": "head",
    "size": [
     7,
-    3,
+    3.5,
     5
    ],
    "pivot": [
     4.3,
-    8.3,
+    8.4,
     11.6
    ],
    "rotation": [
     -14.0,
     6.0,
-    17.0
+    19.0
    ],
    "style": "skull"
   },
@@ -7157,102 +7961,22 @@
   },
   {
    "id": "eye_l",
-   "shape": "box",
+   "shape": "card",
    "parent": "head",
-   "size": [
-    3,
-    2,
-    1
-   ],
    "pivot": [
     4.4,
-    4.2,
-    12.1
-   ],
-   "style": "eye"
-  },
-  {
-   "id": "eye_l_glow",
-   "shape": "card",
-   "parent": "eye_l",
-   "pivot": [
-    0.0,
-    0.6,
-    -0.05
+    4.3,
+    12.06
    ],
    "style": "flame",
    "plane": "xy",
    "art": [
-    "e.e.e",
-    "eEeEe",
-    "EEEEE",
-    "EEwEE",
-    "eEWEe"
-   ]
-  },
-  {
-   "id": "eye_l_flame",
-   "shape": "card",
-   "parent": "eye_l",
-   "pivot": [
-    2.2,
-    1.2,
-    0.7
-   ],
-   "offset": [
-    0.0,
-    4.5,
-    0.0
-   ],
-   "rotation": [
-    -18.0,
-    0.0,
-    -20.0
-   ],
-   "style": "flame",
-   "plane": "xy",
-   "art": [
-    ".e...e.",
-    ".E..eE.",
-    "eEe.EE.",
-    "EwE.Ewe",
-    "EwEeEwE",
-    "EwWEwWE",
-    "eWwWWwE",
-    ".EWWWEe",
-    "..eWe..",
-    "...W..."
-   ]
-  },
-  {
-   "id": "eye_l_wisp",
-   "shape": "card",
-   "parent": "eye_l",
-   "pivot": [
-    3.6,
-    2.4,
-    -1.2
-   ],
-   "offset": [
-    0.0,
-    1.5,
-    -6.0
-   ],
-   "rotation": [
-    0.0,
-    14.0,
-    -8.0
-   ],
-   "style": "flame",
-   "plane": "yz",
-   "art": [
-    "...eEe........",
-    "..eEwEEe......",
-    ".eEwfwwEEee.e.",
-    "eEwWWWwwEEEe..",
-    ".eEwfwEEee....",
-    "..eEwEe.......",
-    "...ee........."
+    "......eEe.",
+    "...eeEEwEe",
+    ".eEEwwWWEe",
+    "eEwwWWWwEe",
+    ".eEEwwwEe.",
+    "...eeEe..."
    ]
   },
   {
@@ -7298,18 +8022,18 @@
    "parent": "head",
    "size": [
     7,
-    3,
+    3.5,
     5
    ],
    "pivot": [
     -4.3,
-    8.3,
+    8.4,
     11.6
    ],
    "rotation": [
     -14.0,
     -6.0,
-    -17.0
+    -19.0
    ],
    "style": "skull"
   },
@@ -7357,102 +8081,22 @@
   },
   {
    "id": "eye_r",
-   "shape": "box",
+   "shape": "card",
    "parent": "head",
-   "size": [
-    3,
-    2,
-    1
-   ],
    "pivot": [
     -4.4,
-    4.2,
-    12.1
-   ],
-   "style": "eye"
-  },
-  {
-   "id": "eye_r_glow",
-   "shape": "card",
-   "parent": "eye_r",
-   "pivot": [
-    0.0,
-    0.6,
-    -0.05
+    4.3,
+    12.06
    ],
    "style": "flame",
    "plane": "xy",
    "art": [
-    "e.e.e",
-    "eEeEe",
-    "EEEEE",
-    "EEwEE",
-    "eEWEe"
-   ]
-  },
-  {
-   "id": "eye_r_flame",
-   "shape": "card",
-   "parent": "eye_r",
-   "pivot": [
-    -2.2,
-    1.2,
-    0.7
-   ],
-   "offset": [
-    0.0,
-    4.5,
-    0.0
-   ],
-   "rotation": [
-    -18.0,
-    0.0,
-    20.0
-   ],
-   "style": "flame",
-   "plane": "xy",
-   "art": [
-    ".e...e.",
-    ".E..eE.",
-    "eEe.EE.",
-    "EwE.Ewe",
-    "EwEeEwE",
-    "EwWEwWE",
-    "eWwWWwE",
-    ".EWWWEe",
-    "..eWe..",
-    "...W..."
-   ]
-  },
-  {
-   "id": "eye_r_wisp",
-   "shape": "card",
-   "parent": "eye_r",
-   "pivot": [
-    -3.6,
-    2.4,
-    -1.2
-   ],
-   "offset": [
-    0.0,
-    1.5,
-    -6.0
-   ],
-   "rotation": [
-    0.0,
-    -14.0,
-    8.0
-   ],
-   "style": "flame",
-   "plane": "yz",
-   "art": [
-    "...eEe........",
-    "..eEwEEe......",
-    ".eEwfwwEEee.e.",
-    "eEwWWWwwEEEe..",
-    ".eEwfwEEee....",
-    "..eEwEe.......",
-    "...ee........."
+    ".eEe......",
+    "eEwEEee...",
+    "eEWWwwEEe.",
+    "eEwWWWwwEe",
+    ".eEwwwEEe.",
+    "...eEee..."
    ]
   },
   {
@@ -7475,6 +8119,119 @@
     6.0
    ],
    "style": "skull"
+  },
+  {
+   "id": "ruff_l",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    3.5,
+    9,
+    9.5
+   ],
+   "pivot": [
+    8.4,
+    3.8,
+    3.2
+   ],
+   "rotation": [
+    0.0,
+    4.0,
+    -8.0
+   ],
+   "style": "fur_bitten",
+   "paint": {
+    "stamps": [
+     {
+      "face": "left",
+      "at": [
+       2,
+       3
+      ],
+      "art": [
+       "s....s....s..",
+       "ds....s....s.",
+       ".ds....s....s",
+       "..ds....s....",
+       "...ds....s...",
+       "....d.....s..",
+       ".........d.s.",
+       "..........d.."
+      ],
+      "key": {
+       "s": "mane:7",
+       "S": "mane:9",
+       "d": "fur:1"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "ruff_l_fringe",
+   "shape": "card",
+   "parent": "ruff_l",
+   "pivot": [
+    1.9,
+    -3.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    -2.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    12.0
+   ],
+   "style": "fringe",
+   "plane": "yz",
+   "art": [
+    "fdddfdddd......dddtf",
+    "fdddtdddd......dddtt",
+    "tmfftmfff......fmf.t",
+    "tmmt.mffm......tmt..",
+    ".tmt.tfmm......ttt..",
+    ".tt..tmmt.......t...",
+    "..t...mtt...........",
+    "......tt............",
+    "......t.............",
+    "...................."
+   ]
+  },
+  {
+   "id": "ruff_l_spikes",
+   "shape": "card",
+   "parent": "ruff_l",
+   "pivot": [
+    0.5,
+    4.5,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    2.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "style": "fur_spikes",
+   "plane": "yz",
+   "art": [
+    ".t................",
+    ".t................",
+    ".m........t......t",
+    ".m...t....t......t",
+    ".f...t...mmm..t..m",
+    "fff.fff..mmm..t..m",
+    "fff.fff.ffffffffff",
+    "ffffffffffffffffff"
+   ]
   },
   {
    "id": "glabella",
@@ -7591,10 +8348,14 @@
       "face": "front",
       "at": "top-left",
       "art": [
-       "d..d",
-       "....",
-       "....",
-       "d..d"
+       "dd....dd",
+       "dd....dd",
+       "........",
+       "........",
+       "........",
+       "........",
+       "dd....dd",
+       "dd....dd"
       ],
       "key": {
        "d": "bone:5"
@@ -7629,7 +8390,7 @@
     3
    ],
    "pivot": [
-    4.7,
+    5.0,
     -2.6,
     4.0
    ],
@@ -7666,7 +8427,7 @@
     3
    ],
    "pivot": [
-    -4.7,
+    -5.0,
     -2.6,
     4.0
    ],
@@ -7694,10 +8455,14 @@
    "style": "teeth",
    "plane": "yz",
    "art": [
-    "yyyyyy",
-    "yyyyyy",
-    "y.yy.y",
-    "..y..."
+    "yyyyyyyyyyyy",
+    "yyyyyyyyyyyy",
+    "yyyyyyyyyyyy",
+    "yy.yyyy.yyyy",
+    "y..yyy..yyy.",
+    "y...y...yy..",
+    "....y....y..",
+    "....y......."
    ]
   },
   {
@@ -7717,10 +8482,14 @@
    "style": "teeth",
    "plane": "yz",
    "art": [
-    "yyyyyy",
-    "yyyyyy",
-    "y.yy.y",
-    "..y..."
+    "yyyyyyyyyyyy",
+    "yyyyyyyyyyyy",
+    "yyyyyyyyyyyy",
+    "yy.yyyy.yyyy",
+    "y..yyy..yyy.",
+    "y...y...yy..",
+    "....y....y..",
+    "....y......."
    ]
   },
   {
@@ -7734,15 +8503,17 @@
    ],
    "offset": [
     0.0,
-    -1.5,
+    -1.25,
     0.0
    ],
    "style": "teeth",
    "plane": "xy",
    "art": [
-    "yyyyyyyy",
-    "y.yy.yy.",
-    "y.y..y.."
+    "yyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyy",
+    "yy.yyy.yyy.yyy.y",
+    "y..yy..yy..yy..y",
+    "y...y...y...y..."
    ]
   },
   {
@@ -7750,8 +8521,8 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    7,
-    3,
+    9,
+    4.5,
     15
    ],
    "pivot": [
@@ -7761,7 +8532,7 @@
    ],
    "offset": [
     0.0,
-    -1.5,
+    -2.25,
     7.5
    ],
    "rotation": [
@@ -7772,53 +8543,160 @@
    "style": "skull"
   },
   {
+   "id": "chin",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    8,
+    2.5,
+    5
+   ],
+   "pivot": [
+    -0.0,
+    -4.6,
+    12.0
+   ],
+   "rotation": [
+    -10.0,
+    0.0,
+    0.0
+   ],
+   "style": "skull"
+  },
+  {
    "id": "jaw_flange_l",
    "shape": "box",
    "parent": "jaw",
    "size": [
-    1,
-    4,
-    3
+    1.5,
+    5,
+    3.5
    ],
    "pivot": [
-    3.0,
-    -3.5,
-    13.5
+    3.9,
+    -4.0,
+    13.0
    ],
    "style": "skull"
+  },
+  {
+   "id": "jaw_ridge_l",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    1,
+    3,
+    11
+   ],
+   "pivot": [
+    4.6,
+    -2.5,
+    6.5
+   ],
+   "style": "skull_dark"
+  },
+  {
+   "id": "tusk_l",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    1.5,
+    3,
+    1.5
+   ],
+   "pivot": [
+    3.4,
+    0.2,
+    13.9
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "rotation": [
+    -8.0,
+    0.0,
+    -6.0
+   ],
+   "style": "fang"
   },
   {
    "id": "jaw_flange_r",
    "shape": "box",
    "parent": "jaw",
    "size": [
-    1,
-    4,
-    3
+    1.5,
+    5,
+    3.5
    ],
    "pivot": [
-    -3.0,
-    -3.5,
-    13.5
+    -3.9,
+    -4.0,
+    13.0
    ],
    "style": "skull"
+  },
+  {
+   "id": "jaw_ridge_r",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    1,
+    3,
+    11
+   ],
+   "pivot": [
+    -4.6,
+    -2.5,
+    6.5
+   ],
+   "style": "skull_dark"
+  },
+  {
+   "id": "tusk_r",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    1.5,
+    3,
+    1.5
+   ],
+   "pivot": [
+    -3.4,
+    0.2,
+    13.9
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "rotation": [
+    -8.0,
+    0.0,
+    6.0
+   ],
+   "style": "fang"
   },
   {
    "id": "teeth_lo_l",
    "shape": "card",
    "parent": "jaw",
    "pivot": [
-    3.4,
-    0.9,
-    7.5
+    4.3,
+    1.2,
+    7.0
    ],
    "style": "teeth",
    "plane": "yz",
    "art": [
-    ".y...y...y....",
-    "yy.yyy.yyy.yyy",
-    "yyyyyyyyyyyyyy",
-    "yyyyyyyyyyyyyy"
+    "..y....y....y.....y...",
+    ".yy...yyy..yyy...yyy..",
+    "yyyy.yyyyyyyyyy.yyyyy.",
+    "yyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyy"
    ]
   },
   {
@@ -7826,17 +8704,19 @@
    "shape": "card",
    "parent": "jaw",
    "pivot": [
-    -3.4,
-    0.9,
-    7.5
+    -4.3,
+    1.2,
+    7.0
    ],
    "style": "teeth",
    "plane": "yz",
    "art": [
-    ".y...y...y....",
-    "yy.yyy.yyy.yyy",
-    "yyyyyyyyyyyyyy",
-    "yyyyyyyyyyyyyy"
+    "..y....y....y.....y...",
+    ".yy...yyy..yyy...yyy..",
+    "yyyy.yyyyyyyyyy.yyyyy.",
+    "yyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyy",
+    "yyyyyyyyyyyyyyyyyyyyyy"
    ]
   },
   {
@@ -7845,15 +8725,205 @@
    "parent": "jaw",
    "pivot": [
     -0.0,
-    0.9,
+    0.95,
     15.1
    ],
    "style": "teeth",
    "plane": "xy",
    "art": [
-    ".y..y.",
-    "yyyyyy"
+    "..y..yy..y..",
+    ".yyyyyyyyyy.",
+    "yyyyyyyyyyyy"
    ]
+  },
+  {
+   "id": "chin_icicle0_root",
+   "shape": "bone",
+   "parent": "chin",
+   "pivot": [
+    -2.5,
+    -1.0,
+    1.0
+   ],
+   "rotation": [
+    -172.0,
+    0.001,
+    -7.5
+   ],
+   "style": "fur"
+  },
+  {
+   "id": "chin_icicle0",
+   "shape": "box",
+   "parent": "chin_icicle0_root",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "chin_icicle0_tip",
+   "shape": "box",
+   "parent": "chin_icicle0",
+   "size": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    1.75,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "chin_icicle1_root",
+   "shape": "bone",
+   "parent": "chin",
+   "pivot": [
+    -0.0,
+    -1.0,
+    1.0
+   ],
+   "rotation": [
+    -172.0,
+    0.0,
+    0.0
+   ],
+   "style": "fur"
+  },
+  {
+   "id": "chin_icicle1",
+   "shape": "box",
+   "parent": "chin_icicle1_root",
+   "size": [
+    1,
+    3,
+    1
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    0.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "chin_icicle1_tip",
+   "shape": "box",
+   "parent": "chin_icicle1",
+   "size": [
+    0.5,
+    2,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    2.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "chin_icicle2_root",
+   "shape": "bone",
+   "parent": "chin",
+   "pivot": [
+    2.5,
+    -1.0,
+    1.0
+   ],
+   "rotation": [
+    -172.0,
+    0.0,
+    7.5
+   ],
+   "style": "fur"
+  },
+  {
+   "id": "chin_icicle2",
+   "shape": "box",
+   "parent": "chin_icicle2_root",
+   "size": [
+    1,
+    1.5,
+    1
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "chin_icicle2_tip",
+   "shape": "box",
+   "parent": "chin_icicle2",
+   "size": [
+    0.5,
+    1,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
   },
   {
    "id": "skull_ice0",
@@ -7877,7 +8947,7 @@
    "parent": "skull_ice0",
    "size": [
     3,
-    9,
+    4,
     3
    ],
    "pivot": [
@@ -7887,7 +8957,7 @@
    ],
    "offset": [
     0.0,
-    4.5,
+    2.0,
     0.0
    ],
    "rotation": [
@@ -7902,24 +8972,50 @@
    "shape": "box",
    "parent": "skull_ice0_0",
    "size": [
-    1,
-    4,
-    1
+    2,
+    3,
+    2
    ],
    "pivot": [
-    1.0,
-    4.95,
+    0.0,
+    3.75,
     0.0
    ],
    "offset": [
     0.0,
-    2.25,
+    1.5,
     0.0
    ],
    "rotation": [
+    -5.0,
     0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "skull_ice0_0_needle",
+   "shape": "box",
+   "parent": "skull_ice0_0_tip",
+   "size": [
+    1,
+    2.5,
+    1
+   ],
+   "pivot": [
     0.0,
-    -24.0
+    2.75,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
    ],
    "style": "crystal_b"
   },
@@ -7929,7 +9025,7 @@
    "parent": "skull_ice0",
    "size": [
     2,
-    6,
+    3,
     2
    ],
    "pivot": [
@@ -7939,7 +9035,7 @@
    ],
    "offset": [
     0.0,
-    3.0,
+    1.5,
     0.0
    ],
    "rotation": [
@@ -7950,12 +9046,38 @@
    "style": "crystal_b"
   },
   {
+   "id": "skull_ice0_1_tip",
+   "shape": "box",
+   "parent": "skull_ice0_1",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "pivot": [
+    0.0,
+    2.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
    "id": "skull_ice0_2",
    "shape": "box",
    "parent": "skull_ice0",
    "size": [
     2,
-    5,
+    2.5,
     2
    ],
    "pivot": [
@@ -7965,7 +9087,7 @@
    ],
    "offset": [
     0.0,
-    2.5,
+    1.25,
     0.0
    ],
    "rotation": [
@@ -7974,6 +9096,32 @@
     -14.0
    ],
    "style": "crystal"
+  },
+  {
+   "id": "skull_ice0_2_tip",
+   "shape": "box",
+   "parent": "skull_ice0_2",
+   "size": [
+    1,
+    1.5,
+    1
+   ],
+   "pivot": [
+    0.0,
+    2.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
   },
   {
    "id": "skull_ice1",
@@ -7997,7 +9145,7 @@
    "parent": "skull_ice1",
    "size": [
     2,
-    7,
+    3,
     2
    ],
    "pivot": [
@@ -8007,7 +9155,7 @@
    ],
    "offset": [
     0.0,
-    3.5,
+    1.5,
     0.0
    ],
    "rotation": [
@@ -8018,12 +9166,64 @@
    "style": "crystal"
   },
   {
+   "id": "skull_ice1_0_tip",
+   "shape": "box",
+   "parent": "skull_ice1_0",
+   "size": [
+    1,
+    2.5,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    2.75,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "skull_ice1_0_needle",
+   "shape": "box",
+   "parent": "skull_ice1_0_tip",
+   "size": [
+    0.5,
+    2,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    2.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    4.0
+   ],
+   "style": "crystal_b"
+  },
+  {
    "id": "skull_ice1_1",
    "shape": "box",
    "parent": "skull_ice1",
    "size": [
     2,
-    5,
+    2.5,
     2
    ],
    "pivot": [
@@ -8033,7 +9233,7 @@
    ],
    "offset": [
     0.0,
-    2.5,
+    1.25,
     0.0
    ],
    "rotation": [
@@ -8044,12 +9244,38 @@
    "style": "crystal_b"
   },
   {
+   "id": "skull_ice1_1_tip",
+   "shape": "box",
+   "parent": "skull_ice1_1",
+   "size": [
+    1,
+    1.5,
+    1
+   ],
+   "pivot": [
+    -0.0,
+    2.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
    "id": "skull_ice1_2",
    "shape": "box",
    "parent": "skull_ice1",
    "size": [
     1,
-    4,
+    2,
     1
    ],
    "pivot": [
@@ -8059,7 +9285,7 @@
    ],
    "offset": [
     0.0,
-    2.0,
+    1.0,
     0.0
    ],
    "rotation": [
@@ -8068,6 +9294,32 @@
     56.0
    ],
    "style": "crystal"
+  },
+  {
+   "id": "skull_ice1_2_tip",
+   "shape": "box",
+   "parent": "skull_ice1_2",
+   "size": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    1.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
   },
   {
    "id": "skull_ice2",
@@ -8091,7 +9343,7 @@
    "parent": "skull_ice2",
    "size": [
     2,
-    5,
+    2.5,
     2
    ],
    "pivot": [
@@ -8101,7 +9353,7 @@
    ],
    "offset": [
     0.0,
-    2.5,
+    1.25,
     0.0
    ],
    "rotation": [
@@ -8112,12 +9364,38 @@
    "style": "crystal"
   },
   {
+   "id": "skull_ice2_0_tip",
+   "shape": "box",
+   "parent": "skull_ice2_0",
+   "size": [
+    1,
+    1.5,
+    1
+   ],
+   "pivot": [
+    0.0,
+    2.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
+   ],
+   "style": "crystal_b"
+  },
+  {
    "id": "skull_ice2_1",
    "shape": "box",
    "parent": "skull_ice2",
    "size": [
     1,
-    4,
+    2,
     1
    ],
    "pivot": [
@@ -8127,13 +9405,39 @@
    ],
    "offset": [
     0.0,
-    2.0,
+    1.0,
     0.0
    ],
    "rotation": [
     -10.0,
     12.0,
     -10.0
+   ],
+   "style": "crystal_b"
+  },
+  {
+   "id": "skull_ice2_1_tip",
+   "shape": "box",
+   "parent": "skull_ice2_1",
+   "size": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    1.75,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -5.0,
+    0.0,
+    3.0
    ],
    "style": "crystal_b"
   },
@@ -8147,7 +9451,7 @@
     4
    ],
    "pivot": [
-    4.6,
+    5.4,
     -5.0,
     14.5
    ],
@@ -8173,7 +9477,7 @@
     3
    ],
    "pivot": [
-    -0.0,
+    0.0,
     -9.0,
     -0.2
    ],
@@ -8225,7 +9529,7 @@
     4
    ],
    "pivot": [
-    -4.6,
+    -5.4,
     -5.0,
     14.5
    ],
@@ -8341,11 +9645,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "ffffffff",
-    "ffffftff",
-    "mtttt.tf",
-    "t......m",
-    ".......t"
+    "ddffdffdffdddttf",
+    "ddffdttdtfddd.tt",
+    "mfttfttfttffm..t",
+    "mfttm..t.tffm...",
+    "tm..m..t..mmt...",
+    "tm..t.....mmt...",
+    ".t..t.....tt....",
+    ".t........tt....",
+    "................",
+    "................"
    ]
   },
   {
@@ -8370,11 +9679,16 @@
    "style": "fringe",
    "plane": "yz",
    "art": [
-    "tffffff.",
-    ".tttftt.",
-    "....t...",
-    "........",
-    "........"
+    "tffffddff.....fd",
+    ".tftfddft.....fd",
+    ".ttttfmtt.....tf",
+    "..t.ttmt......tt",
+    ".....tt........t",
+    "......t.........",
+    "................",
+    "................",
+    "................",
+    "................"
    ]
   },
   {
@@ -8394,10 +9708,14 @@
    "style": "fur_spikes",
    "plane": "yz",
    "art": [
-    ".....t.",
-    ".....m.",
-    ".t.ffff",
-    "fffffff"
+    ".............t",
+    "......t......t",
+    "......t.mm...m",
+    "..t...m.mm..mm",
+    "..t...m.ff..ff",
+    ".fff.fffff..ff",
+    ".fff.fffffffff",
+    "ffffffffffffff"
    ]
   },
   {
@@ -8459,9 +9777,12 @@
    "style": "bone",
    "plane": "yz",
    "art": [
-    "b..",
-    "bb.",
-    "bbb"
+    "bb....",
+    "bb....",
+    "bbbb..",
+    "bbbb..",
+    "bbbbbb",
+    "bbbbbb"
    ]
   },
   {
@@ -9022,94 +10343,6 @@
       "amp": 5,
       "cycles": 3,
       "phase": 0.5
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 21,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 13,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 21,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 13,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 21,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 13,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 21,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 13,
-      "phase": 0.69
      }
     },
     {
@@ -11262,94 +12495,6 @@
      }
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 11,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 7,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 11,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 7,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 11,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 7,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 11,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 7,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -12813,130 +13958,6 @@
      }
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.20800000000000002,
-       0.41600000000000004,
-       0
-      ],
-      "cycles": 5,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 11.700000000000001,
-      "cycles": 3,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.20800000000000002,
-       0.41600000000000004,
-       0
-      ],
-      "cycles": 5,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 11.700000000000001,
-      "cycles": 3,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.39,
-       0.36400000000000005
-      ],
-      "cycles": 5,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 9.1,
-      "cycles": 3,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.39,
-       0.36400000000000005
-      ],
-      "cycles": 5,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 9.1,
-      "cycles": 3,
-      "phase": 0.69
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "x",
-     "osc": {
-      "amp": 0,
-      "cycles": 1,
-      "bias": -20
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "x",
-     "osc": {
-      "amp": 0,
-      "cycles": 1,
-      "bias": -20
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 0,
-      "cycles": 1,
-      "bias": 0
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 0,
-      "cycles": 1,
-      "bias": 0
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -13168,7 +14189,7 @@
        0.4667,
        [
         0.0,
-        8.337,
+        8.346,
         0.0
        ]
       ],
@@ -13176,7 +14197,7 @@
        0.4833,
        [
         0.0,
-        9.098,
+        9.107,
         0.0
        ]
       ],
@@ -13184,7 +14205,7 @@
        0.5,
        [
         0.0,
-        9.556,
+        9.566,
         0.0
        ]
       ],
@@ -13192,7 +14213,7 @@
        0.5167,
        [
         0.0,
-        10.909,
+        10.919,
         0.0
        ]
       ],
@@ -13200,7 +14221,7 @@
        0.5333,
        [
         0.0,
-        11.848,
+        11.857,
         0.0
        ]
       ],
@@ -13208,7 +14229,7 @@
        0.55,
        [
         0.0,
-        12.277,
+        12.285,
         0.0
        ]
       ],
@@ -13216,7 +14237,7 @@
        0.5667,
        [
         0.0,
-        12.122,
+        12.129,
         0.0
        ]
       ],
@@ -13224,7 +14245,7 @@
        0.5833,
        [
         0.0,
-        11.335,
+        11.342,
         0.0
        ]
       ],
@@ -13232,7 +14253,7 @@
        0.6,
        [
         0.0,
-        9.828,
+        9.833,
         0.0
        ]
       ],
@@ -13240,7 +14261,7 @@
        0.6167,
        [
         0.0,
-        7.405,
+        7.409,
         0.0
        ]
       ],
@@ -13248,7 +14269,7 @@
        0.6333,
        [
         0.0,
-        4.459,
+        4.462,
         0.0
        ]
       ],
@@ -13256,7 +14277,7 @@
        0.65,
        [
         0.0,
-        1.572,
+        1.573,
         0.0
        ]
       ],
@@ -13942,278 +14963,6 @@
         4.0,
         0.0,
         0.0
-       ],
-       "in"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.3,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.6,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out_back"
-      ],
-      [
-       1.15,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "ease"
-      ],
-      [
-       1.38,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.3,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.6,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out_back"
-      ],
-      [
-       1.15,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "ease"
-      ],
-      [
-       1.38,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.3,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.6,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out_back"
-      ],
-      [
-       1.15,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "ease"
-      ],
-      [
-       1.38,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.3,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.6,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out_back"
-      ],
-      [
-       1.15,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "ease"
-      ],
-      [
-       1.38,
-       [
-        0.2,
-        0.4,
-        0.3
        ],
        "in"
       ],
@@ -15591,94 +16340,6 @@
      "ease": "ease"
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.192,
-       0.384,
-       0
-      ],
-      "cycles": 14,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 10.799999999999999,
-      "cycles": 8,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.192,
-       0.384,
-       0
-      ],
-      "cycles": 14,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 10.799999999999999,
-      "cycles": 8,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.36,
-       0.336
-      ],
-      "cycles": 14,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 8.4,
-      "cycles": 8,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.36,
-       0.336
-      ],
-      "cycles": 14,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 8.4,
-      "cycles": 8,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -15814,7 +16475,7 @@
        0.2667,
        [
         0.0,
-        4.021,
+        4.026,
         0.0
        ]
       ],
@@ -15822,7 +16483,7 @@
        0.2833,
        [
         0.0,
-        4.207,
+        4.212,
         0.0
        ]
       ],
@@ -15830,7 +16491,7 @@
        0.3,
        [
         0.0,
-        4.269,
+        4.274,
         0.0
        ]
       ],
@@ -16342,7 +17003,7 @@
        1.3667,
        [
         0.0,
-        1.028,
+        1.03,
         -0.182
        ]
       ],
@@ -16350,7 +17011,7 @@
        1.3833,
        [
         0.0,
-        4.846,
+        4.849,
         0.0
        ]
       ],
@@ -16358,7 +17019,7 @@
        1.4,
        [
         0.0,
-        3.504,
+        3.506,
         0.0
        ]
       ],
@@ -16875,94 +17536,6 @@
         -6.0,
         0.0,
         0.0
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       1.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       1.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       1.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       1.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
        ]
       ]
      ]
@@ -17909,242 +18482,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
      "part": "front_fore_l",
      "channel": "rotation",
      "keys": [
@@ -18735,94 +19072,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 6,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 3,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 6,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 3,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 6,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 3,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 6,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 3,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -19331,242 +19580,6 @@
         6.0,
         26.0,
         3.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.8,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.2,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "out"
-      ],
-      [
-       0.28,
-       [
-        0.1,
-        0.2,
-        0.2
-       ],
-       "ease"
-      ],
-      [
-       0.36,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.48,
-       [
-        0.0,
-        0.0,
-        0.0
        ],
        "out"
       ],
@@ -20170,94 +20183,6 @@
        "back"
       ]
      ]
-    },
-    {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 6,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 3,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 6,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 3,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 6,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 3,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 6,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 3,
-      "phase": 0.69
-     }
     },
     {
      "part": "body",
@@ -21065,206 +20990,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.13,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.21,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.32,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.5,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.13,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.21,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.32,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.5,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.13,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.21,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.32,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.5,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.13,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.21,
-       [
-        0.2,
-        0.4,
-        0.3
-       ],
-       "in"
-      ],
-      [
-       0.32,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       0.5,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ]
-     ]
-    },
-    {
      "part": "front_fore_l",
      "channel": "rotation",
      "keys": [
@@ -21829,94 +21554,6 @@
      }
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.192,
-       0.384,
-       0
-      ],
-      "cycles": 4,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 10.799999999999999,
-      "cycles": 2,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.192,
-       0.384,
-       0
-      ],
-      "cycles": 4,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 10.799999999999999,
-      "cycles": 2,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.36,
-       0.336
-      ],
-      "cycles": 4,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 8.4,
-      "cycles": 2,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.36,
-       0.336
-      ],
-      "cycles": 4,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 8.4,
-      "cycles": 2,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -21924,7 +21561,7 @@
        0.0,
        [
         0.0,
-        4.376,
+        4.381,
         -1.5
        ]
       ],
@@ -22036,7 +21673,7 @@
        0.2333,
        [
         0.0,
-        6.868,
+        6.869,
         5.028
        ]
       ],
@@ -22044,7 +21681,7 @@
        0.25,
        [
         0.0,
-        7.543,
+        7.545,
         4.067
        ]
       ],
@@ -22060,7 +21697,7 @@
        0.2833,
        [
         0.0,
-        7.25,
+        7.253,
         2.603
        ]
       ],
@@ -22068,7 +21705,7 @@
        0.3,
        [
         0.0,
-        6.443,
+        6.447,
         2.182
        ]
       ],
@@ -22076,7 +21713,7 @@
        0.3167,
        [
         0.0,
-        6.642,
+        6.645,
         2.005
        ]
       ],
@@ -22084,7 +21721,7 @@
        0.3333,
        [
         0.0,
-        6.62,
+        6.623,
         1.953
        ]
       ],
@@ -22092,7 +21729,7 @@
        0.35,
        [
         0.0,
-        6.509,
+        6.513,
         1.766
        ]
       ],
@@ -22100,7 +21737,7 @@
        0.3667,
        [
         0.0,
-        6.321,
+        6.325,
         1.451
        ]
       ],
@@ -22108,7 +21745,7 @@
        0.3833,
        [
         0.0,
-        6.066,
+        6.07,
         1.035
        ]
       ],
@@ -22116,7 +21753,7 @@
        0.4,
        [
         0.0,
-        5.763,
+        5.767,
         0.554
        ]
       ],
@@ -22124,7 +21761,7 @@
        0.4167,
        [
         0.0,
-        5.435,
+        5.439,
         0.047
        ]
       ],
@@ -22132,7 +21769,7 @@
        0.4333,
        [
         0.0,
-        5.109,
+        5.113,
         -0.443
        ]
       ],
@@ -22140,7 +21777,7 @@
        0.45,
        [
         0.0,
-        4.814,
+        4.819,
         -0.875
        ]
       ],
@@ -22148,7 +21785,7 @@
        0.4667,
        [
         0.0,
-        4.58,
+        4.584,
         -1.212
        ]
       ],
@@ -22156,7 +21793,7 @@
        0.4833,
        [
         0.0,
-        4.428,
+        4.433,
         -1.426
        ]
       ]
@@ -22346,50 +21983,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ],
-      [
-       1.5,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ],
-      [
-       1.5,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ]
-     ]
-    },
-    {
      "part": "eye_r",
      "channel": "scale",
      "keys": [
@@ -22407,50 +22000,6 @@
         0.0,
         -0.45,
         0.0
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ],
-      [
-       1.5,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.5,
-        -0.4
-       ]
-      ],
-      [
-       1.5,
-       [
-        -0.4,
-        -0.5,
-        -0.4
        ]
       ]
      ]
@@ -22796,94 +22345,6 @@
      }
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.128,
-       0.256,
-       0
-      ],
-      "cycles": 6,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 7.2,
-      "cycles": 4,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.128,
-       0.256,
-       0
-      ],
-      "cycles": 6,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 7.2,
-      "cycles": 4,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.24,
-       0.22400000000000003
-      ],
-      "cycles": 6,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 5.6000000000000005,
-      "cycles": 4,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.24,
-       0.22400000000000003
-      ],
-      "cycles": 6,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 5.6000000000000005,
-      "cycles": 4,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -22891,7 +22352,7 @@
        0.0,
        [
         0.0,
-        2.986,
+        3.105,
         0.0
        ]
       ],
@@ -22899,7 +22360,7 @@
        0.0167,
        [
         0.0,
-        2.984,
+        3.104,
         0.0
        ]
       ],
@@ -22907,7 +22368,7 @@
        0.0333,
        [
         0.0,
-        2.975,
+        3.096,
         0.0
        ]
       ],
@@ -22915,7 +22376,7 @@
        0.05,
        [
         0.0,
-        2.958,
+        3.079,
         0.0
        ]
       ],
@@ -22923,7 +22384,7 @@
        0.0667,
        [
         0.0,
-        2.934,
+        3.055,
         0.0
        ]
       ],
@@ -22931,7 +22392,7 @@
        0.0833,
        [
         0.0,
-        2.903,
+        3.023,
         0.0
        ]
       ],
@@ -22939,7 +22400,7 @@
        0.1,
        [
         0.0,
-        2.865,
+        2.984,
         0.0
        ]
       ],
@@ -22947,7 +22408,7 @@
        0.1167,
        [
         0.0,
-        2.819,
+        2.936,
         0.0
        ]
       ],
@@ -22955,7 +22416,7 @@
        0.1333,
        [
         0.0,
-        2.766,
+        2.88,
         0.0
        ]
       ],
@@ -22963,7 +22424,7 @@
        0.15,
        [
         0.0,
-        2.705,
+        2.817,
         0.0
        ]
       ],
@@ -22971,7 +22432,7 @@
        0.1667,
        [
         0.0,
-        2.637,
+        2.745,
         0.0
        ]
       ],
@@ -22979,7 +22440,7 @@
        0.1833,
        [
         0.0,
-        2.586,
+        2.665,
         0.0
        ]
       ],
@@ -23179,7 +22640,7 @@
        0.6,
        [
         0.0,
-        2.654,
+        2.677,
         0.0
        ]
       ],
@@ -23187,7 +22648,7 @@
        0.6167,
        [
         0.0,
-        2.676,
+        2.767,
         0.0
        ]
       ],
@@ -23195,7 +22656,7 @@
        0.6333,
        [
         0.0,
-        2.75,
+        2.846,
         0.0
        ]
       ],
@@ -23203,7 +22664,7 @@
        0.65,
        [
         0.0,
-        2.814,
+        2.914,
         0.0
        ]
       ],
@@ -23211,7 +22672,7 @@
        0.6667,
        [
         0.0,
-        2.867,
+        2.971,
         0.0
        ]
       ],
@@ -23219,7 +22680,7 @@
        0.6833,
        [
         0.0,
-        2.91,
+        3.018,
         0.0
        ]
       ],
@@ -23227,7 +22688,7 @@
        0.7,
        [
         0.0,
-        2.942,
+        3.054,
         0.0
        ]
       ],
@@ -23235,7 +22696,7 @@
        0.7167,
        [
         0.0,
-        2.966,
+        3.08,
         0.0
        ]
       ],
@@ -23243,7 +22704,7 @@
        0.7333,
        [
         0.0,
-        2.98,
+        3.097,
         0.0
        ]
       ],
@@ -23251,7 +22712,7 @@
        0.75,
        [
         0.0,
-        2.986,
+        3.105,
         0.0
        ]
       ],
@@ -23259,7 +22720,7 @@
        0.7667,
        [
         0.0,
-        2.984,
+        3.104,
         0.0
        ]
       ],
@@ -23267,7 +22728,7 @@
        0.7833,
        [
         0.0,
-        2.975,
+        3.096,
         0.0
        ]
       ],
@@ -23275,7 +22736,7 @@
        0.8,
        [
         0.0,
-        2.958,
+        3.079,
         0.0
        ]
       ],
@@ -23283,7 +22744,7 @@
        0.8167,
        [
         0.0,
-        2.934,
+        3.055,
         0.0
        ]
       ],
@@ -23291,7 +22752,7 @@
        0.8333,
        [
         0.0,
-        2.903,
+        3.023,
         0.0
        ]
       ],
@@ -23299,7 +22760,7 @@
        0.85,
        [
         0.0,
-        2.865,
+        2.984,
         0.0
        ]
       ],
@@ -23307,7 +22768,7 @@
        0.8667,
        [
         0.0,
-        2.819,
+        2.936,
         0.0
        ]
       ],
@@ -23315,7 +22776,7 @@
        0.8833,
        [
         0.0,
-        2.766,
+        2.88,
         0.0
        ]
       ],
@@ -23323,7 +22784,7 @@
        0.9,
        [
         0.0,
-        2.812,
+        2.817,
         0.0
        ]
       ],
@@ -23563,7 +23024,7 @@
        1.4,
        [
         0.0,
-        2.814,
+        2.914,
         0.0
        ]
       ],
@@ -23571,7 +23032,7 @@
        1.4167,
        [
         0.0,
-        2.867,
+        2.971,
         0.0
        ]
       ],
@@ -23579,7 +23040,7 @@
        1.4333,
        [
         0.0,
-        2.91,
+        3.018,
         0.0
        ]
       ],
@@ -23587,7 +23048,7 @@
        1.45,
        [
         0.0,
-        2.942,
+        3.054,
         0.0
        ]
       ],
@@ -23595,7 +23056,7 @@
        1.4667,
        [
         0.0,
-        2.966,
+        3.08,
         0.0
        ]
       ],
@@ -23603,7 +23064,7 @@
        1.4833,
        [
         0.0,
-        2.98,
+        3.097,
         0.0
        ]
       ]
@@ -26321,706 +25782,6 @@
         0.0,
         0.0,
         -75.0
-       ],
-       "ease"
-      ],
-      [
-       1.95,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.15,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.24,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.33,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.51,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.6,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.69,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.78,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       3.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.3,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.58,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "in"
-      ],
-      [
-       0.78,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "out"
-      ],
-      [
-       0.9,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.3,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.45,
-       [
-        0.4,
-        0.8,
-        0.6
-       ],
-       "out_back"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.7,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.95,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.15,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.24,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.33,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.51,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.6,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.69,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.78,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       3.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.3,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.58,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "in"
-      ],
-      [
-       0.78,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "out"
-      ],
-      [
-       0.9,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.3,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.45,
-       [
-        0.4,
-        0.8,
-        0.6
-       ],
-       "out_back"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.7,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.95,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.15,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.24,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.33,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.51,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.6,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.69,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.78,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       3.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.3,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.58,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "in"
-      ],
-      [
-       0.78,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "out"
-      ],
-      [
-       0.9,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.3,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.45,
-       [
-        0.4,
-        0.8,
-        0.6
-       ],
-       "out_back"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.7,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.95,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "out"
-      ],
-      [
-       2.15,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.24,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.33,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.51,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.6,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.69,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       2.78,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       3.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "back"
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.3,
-       [
-        -0.4,
-        -0.3,
-        -0.3
-       ]
-      ],
-      [
-       0.58,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "in"
-      ],
-      [
-       0.78,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "out"
-      ],
-      [
-       0.9,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.3,
-       [
-        -0.7,
-        -0.9,
-        -0.8
-       ],
-       "ease"
-      ],
-      [
-       1.45,
-       [
-        0.4,
-        0.8,
-        0.6
-       ],
-       "out_back"
-      ],
-      [
-       1.55,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       1.7,
-       [
-        0.0,
-        0.0,
-        0.0
        ],
        "ease"
       ],
@@ -30922,94 +29683,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 21,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 13,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.16,
-       0.32,
-       0
-      ],
-      "cycles": 21,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 9.0,
-      "cycles": 13,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 21,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 13,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.3,
-       0.28
-      ],
-      "cycles": 21,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 7.0,
-      "cycles": 13,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -31281,7 +29954,7 @@
        0.55,
        [
         0.0,
-        1.581,
+        1.583,
         -0.335
        ]
       ],
@@ -31289,7 +29962,7 @@
        0.5667,
        [
         0.0,
-        6.545,
+        6.548,
         -0.149
        ]
       ],
@@ -31297,7 +29970,7 @@
        0.5833,
        [
         0.0,
-        9.65,
+        9.679,
         0.0
        ]
       ],
@@ -31305,7 +29978,7 @@
        0.6,
        [
         0.0,
-        9.072,
+        9.233,
         0.0
        ]
       ],
@@ -31313,7 +29986,7 @@
        0.6167,
        [
         0.0,
-        7.6,
+        7.888,
         0.0
        ]
       ],
@@ -31321,7 +29994,7 @@
        0.6333,
        [
         0.0,
-        5.319,
+        5.723,
         0.0
        ]
       ],
@@ -31329,7 +30002,7 @@
        0.65,
        [
         0.0,
-        2.4,
+        2.905,
         0.0
        ]
       ],
@@ -31337,7 +30010,7 @@
        0.6667,
        [
         0.0,
-        -0.925,
+        -0.337,
         0.0
        ]
       ],
@@ -31345,7 +30018,7 @@
        0.6833,
        [
         0.0,
-        -4.395,
+        -3.742,
         0.0
        ]
       ],
@@ -31353,7 +30026,7 @@
        0.7,
        [
         0.0,
-        -7.751,
+        -7.05,
         0.0
        ]
       ],
@@ -32458,6 +31131,2064 @@
        [
         0.0,
         0.0,
+        0.0
+       ]
+      ]
+     ],
+     "ease": "linear"
+    }
+   ]
+  },
+  "sit": {
+   "length": 3.0,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "back_leg_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -60.0,
+        0.0,
+        6.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -60.0,
+        0.0,
+        6.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "back_leg_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -60.0,
+        0.0,
+        -6.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -60.0,
+        0.0,
+        -6.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "back_paw_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -30.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -30.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "back_paw_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -30.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -30.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "back_shin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        104.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        104.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "back_shin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        104.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        104.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -18.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -18.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "chest",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        4.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        4.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "front_fore_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "front_fore_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "front_leg_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "front_leg_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        18.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "front_paw_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        4.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        4.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "front_paw_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        4.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        4.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        6.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        6.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        6.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        6.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "neck",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        8.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        8.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "tail",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -16.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -16.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "tail_mid",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -8.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       3.0,
+       [
+        -8.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "chest",
+     "channel": "scale",
+     "osc": {
+      "amp": [
+       0.025,
+       0,
+       0.012
+      ],
+      "cycles": 2
+     }
+    },
+    {
+     "part": "mane",
+     "channel": "scale",
+     "osc": {
+      "amp": [
+       0.03,
+       0.05,
+       0.03
+      ],
+      "cycles": 2,
+      "phase": 0.1
+     }
+    },
+    {
+     "part": "neck",
+     "axis": "y",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.8,
+       14
+      ],
+      [
+       1.5,
+       14
+      ],
+      [
+       2.1,
+       -10
+      ],
+      [
+       2.6,
+       -10
+      ],
+      [
+       3.0,
+       0
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "head",
+     "axis": "z",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.9,
+       -5
+      ],
+      [
+       1.4,
+       -5
+      ],
+      [
+       2.2,
+       4
+      ],
+      [
+       2.6,
+       4
+      ],
+      [
+       3.0,
+       0
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "jaw",
+     "axis": "x",
+     "osc": {
+      "amp": 2,
+      "cycles": 2,
+      "phase": 0.5,
+      "bias": 2
+     }
+    },
+    {
+     "part": "eye_l",
+     "channel": "scale",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       2.0,
+       [
+        0,
+        -0.85,
+        0
+       ]
+      ],
+      [
+       2.15,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "eye_r",
+     "channel": "scale",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       2.0,
+       [
+        0,
+        -0.85,
+        0
+       ]
+      ],
+      [
+       2.15,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ]
+    },
+    {
+     "parts": [
+      "tail",
+      "tail_mid",
+      "tail_tip"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 6,
+      "cycles": 2,
+      "lag": 0.16,
+      "growth": 1.3
+     }
+    },
+    {
+     "part": "body",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        -3.57,
+        0.0
+       ]
+      ],
+      [
+       0.0167,
+       [
+        0.0,
+        -3.559,
+        0.0
+       ]
+      ],
+      [
+       0.0333,
+       [
+        0.0,
+        -3.548,
+        0.0
+       ]
+      ],
+      [
+       0.05,
+       [
+        0.0,
+        -3.537,
+        0.0
+       ]
+      ],
+      [
+       0.0667,
+       [
+        0.0,
+        -3.525,
+        0.0
+       ]
+      ],
+      [
+       0.0833,
+       [
+        0.0,
+        -3.515,
+        0.0
+       ]
+      ],
+      [
+       0.1,
+       [
+        0.0,
+        -3.506,
+        0.0
+       ]
+      ],
+      [
+       0.1167,
+       [
+        0.0,
+        -3.498,
+        0.0
+       ]
+      ],
+      [
+       0.1333,
+       [
+        0.0,
+        -3.493,
+        0.0
+       ]
+      ],
+      [
+       0.15,
+       [
+        0.0,
+        -3.491,
+        0.0
+       ]
+      ],
+      [
+       0.1667,
+       [
+        0.0,
+        -3.492,
+        0.0
+       ]
+      ],
+      [
+       0.1833,
+       [
+        0.0,
+        -3.496,
+        0.0
+       ]
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        -3.504,
+        0.0
+       ]
+      ],
+      [
+       0.2167,
+       [
+        0.0,
+        -3.517,
+        0.0
+       ]
+      ],
+      [
+       0.2333,
+       [
+        0.0,
+        -3.534,
+        0.0
+       ]
+      ],
+      [
+       0.25,
+       [
+        0.0,
+        -3.556,
+        0.0
+       ]
+      ],
+      [
+       0.2667,
+       [
+        0.0,
+        -3.582,
+        0.0
+       ]
+      ],
+      [
+       0.2833,
+       [
+        0.0,
+        -3.595,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        -3.591,
+        0.0
+       ]
+      ],
+      [
+       0.3167,
+       [
+        0.0,
+        -3.591,
+        0.0
+       ]
+      ],
+      [
+       0.3333,
+       [
+        0.0,
+        -3.596,
+        0.0
+       ]
+      ],
+      [
+       0.35,
+       [
+        0.0,
+        -3.604,
+        0.0
+       ]
+      ],
+      [
+       0.3667,
+       [
+        0.0,
+        -3.615,
+        0.0
+       ]
+      ],
+      [
+       0.3833,
+       [
+        0.0,
+        -3.63,
+        0.0
+       ]
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        -3.648,
+        0.0
+       ]
+      ],
+      [
+       0.4167,
+       [
+        0.0,
+        -3.668,
+        0.0
+       ]
+      ],
+      [
+       0.4333,
+       [
+        0.0,
+        -3.69,
+        0.0
+       ]
+      ],
+      [
+       0.45,
+       [
+        0.0,
+        -3.713,
+        0.0
+       ]
+      ],
+      [
+       0.4667,
+       [
+        0.0,
+        -3.737,
+        0.0
+       ]
+      ],
+      [
+       0.4833,
+       [
+        0.0,
+        -3.761,
+        0.0
+       ]
+      ],
+      [
+       0.5,
+       [
+        0.0,
+        -3.785,
+        0.0
+       ]
+      ],
+      [
+       0.5167,
+       [
+        0.0,
+        -3.807,
+        0.0
+       ]
+      ],
+      [
+       0.5333,
+       [
+        0.0,
+        -3.828,
+        0.0
+       ]
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        -3.847,
+        0.0
+       ]
+      ],
+      [
+       0.5667,
+       [
+        0.0,
+        -3.864,
+        0.0
+       ]
+      ],
+      [
+       0.5833,
+       [
+        0.0,
+        -3.877,
+        0.0
+       ]
+      ],
+      [
+       0.6,
+       [
+        0.0,
+        -3.887,
+        0.0
+       ]
+      ],
+      [
+       0.6167,
+       [
+        0.0,
+        -3.893,
+        0.0
+       ]
+      ],
+      [
+       0.6333,
+       [
+        0.0,
+        -3.896,
+        0.0
+       ]
+      ],
+      [
+       0.65,
+       [
+        0.0,
+        -3.895,
+        0.0
+       ]
+      ],
+      [
+       0.6667,
+       [
+        0.0,
+        -3.889,
+        0.0
+       ]
+      ],
+      [
+       0.6833,
+       [
+        0.0,
+        -3.88,
+        0.0
+       ]
+      ],
+      [
+       0.7,
+       [
+        0.0,
+        -3.866,
+        0.0
+       ]
+      ],
+      [
+       0.7167,
+       [
+        0.0,
+        -3.849,
+        0.0
+       ]
+      ],
+      [
+       0.7333,
+       [
+        0.0,
+        -3.829,
+        0.0
+       ]
+      ],
+      [
+       0.75,
+       [
+        0.0,
+        -3.805,
+        0.0
+       ]
+      ],
+      [
+       0.7667,
+       [
+        0.0,
+        -3.779,
+        0.0
+       ]
+      ],
+      [
+       0.7833,
+       [
+        0.0,
+        -3.751,
+        0.0
+       ]
+      ],
+      [
+       0.8,
+       [
+        0.0,
+        -3.721,
+        0.0
+       ]
+      ],
+      [
+       0.8167,
+       [
+        0.0,
+        -3.69,
+        0.0
+       ]
+      ],
+      [
+       0.8333,
+       [
+        0.0,
+        -3.658,
+        0.0
+       ]
+      ],
+      [
+       0.85,
+       [
+        0.0,
+        -3.627,
+        0.0
+       ]
+      ],
+      [
+       0.8667,
+       [
+        0.0,
+        -3.596,
+        0.0
+       ]
+      ],
+      [
+       0.8833,
+       [
+        0.0,
+        -3.567,
+        0.0
+       ]
+      ],
+      [
+       0.9,
+       [
+        0.0,
+        -3.539,
+        0.0
+       ]
+      ],
+      [
+       0.9167,
+       [
+        0.0,
+        -3.514,
+        0.0
+       ]
+      ],
+      [
+       0.9333,
+       [
+        0.0,
+        -3.493,
+        0.0
+       ]
+      ],
+      [
+       0.95,
+       [
+        0.0,
+        -3.474,
+        0.0
+       ]
+      ],
+      [
+       0.9667,
+       [
+        0.0,
+        -3.46,
+        0.0
+       ]
+      ],
+      [
+       0.9833,
+       [
+        0.0,
+        -3.45,
+        0.0
+       ]
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        -3.445,
+        0.0
+       ]
+      ],
+      [
+       1.0167,
+       [
+        0.0,
+        -3.444,
+        0.0
+       ]
+      ],
+      [
+       1.0333,
+       [
+        0.0,
+        -3.448,
+        0.0
+       ]
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        -3.457,
+        0.0
+       ]
+      ],
+      [
+       1.0667,
+       [
+        0.0,
+        -3.471,
+        0.0
+       ]
+      ],
+      [
+       1.0833,
+       [
+        0.0,
+        -3.49,
+        0.0
+       ]
+      ],
+      [
+       1.1,
+       [
+        0.0,
+        -3.51,
+        0.0
+       ]
+      ],
+      [
+       1.1167,
+       [
+        0.0,
+        -3.498,
+        0.0
+       ]
+      ],
+      [
+       1.1333,
+       [
+        0.0,
+        -3.49,
+        0.0
+       ]
+      ],
+      [
+       1.15,
+       [
+        0.0,
+        -3.487,
+        0.0
+       ]
+      ],
+      [
+       1.1667,
+       [
+        0.0,
+        -3.487,
+        0.0
+       ]
+      ],
+      [
+       1.1833,
+       [
+        0.0,
+        -3.49,
+        0.0
+       ]
+      ],
+      [
+       1.2,
+       [
+        0.0,
+        -3.495,
+        0.0
+       ]
+      ],
+      [
+       1.2167,
+       [
+        0.0,
+        -3.503,
+        0.0
+       ]
+      ],
+      [
+       1.2333,
+       [
+        0.0,
+        -3.513,
+        0.0
+       ]
+      ],
+      [
+       1.25,
+       [
+        0.0,
+        -3.524,
+        0.0
+       ]
+      ],
+      [
+       1.2667,
+       [
+        0.0,
+        -3.536,
+        0.0
+       ]
+      ],
+      [
+       1.2833,
+       [
+        0.0,
+        -3.547,
+        0.0
+       ]
+      ],
+      [
+       1.3,
+       [
+        0.0,
+        -3.559,
+        0.0
+       ]
+      ],
+      [
+       1.3167,
+       [
+        0.0,
+        -3.57,
+        0.0
+       ]
+      ],
+      [
+       1.3333,
+       [
+        0.0,
+        -3.579,
+        0.0
+       ]
+      ],
+      [
+       1.35,
+       [
+        0.0,
+        -3.587,
+        0.0
+       ]
+      ],
+      [
+       1.3667,
+       [
+        0.0,
+        -3.593,
+        0.0
+       ]
+      ],
+      [
+       1.3833,
+       [
+        0.0,
+        -3.598,
+        0.0
+       ]
+      ],
+      [
+       1.4,
+       [
+        0.0,
+        -3.6,
+        0.0
+       ]
+      ],
+      [
+       1.4167,
+       [
+        0.0,
+        -3.6,
+        0.0
+       ]
+      ],
+      [
+       1.4333,
+       [
+        0.0,
+        -3.598,
+        0.0
+       ]
+      ],
+      [
+       1.45,
+       [
+        0.0,
+        -3.593,
+        0.0
+       ]
+      ],
+      [
+       1.4667,
+       [
+        0.0,
+        -3.587,
+        0.0
+       ]
+      ],
+      [
+       1.4833,
+       [
+        0.0,
+        -3.579,
+        0.0
+       ]
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        -3.57,
+        0.0
+       ]
+      ],
+      [
+       1.5167,
+       [
+        0.0,
+        -3.559,
+        0.0
+       ]
+      ],
+      [
+       1.5333,
+       [
+        0.0,
+        -3.548,
+        0.0
+       ]
+      ],
+      [
+       1.55,
+       [
+        0.0,
+        -3.537,
+        0.0
+       ]
+      ],
+      [
+       1.5667,
+       [
+        0.0,
+        -3.525,
+        0.0
+       ]
+      ],
+      [
+       1.5833,
+       [
+        0.0,
+        -3.515,
+        0.0
+       ]
+      ],
+      [
+       1.6,
+       [
+        0.0,
+        -3.506,
+        0.0
+       ]
+      ],
+      [
+       1.6167,
+       [
+        0.0,
+        -3.498,
+        0.0
+       ]
+      ],
+      [
+       1.6333,
+       [
+        0.0,
+        -3.493,
+        0.0
+       ]
+      ],
+      [
+       1.65,
+       [
+        0.0,
+        -3.491,
+        0.0
+       ]
+      ],
+      [
+       1.6667,
+       [
+        0.0,
+        -3.492,
+        0.0
+       ]
+      ],
+      [
+       1.6833,
+       [
+        0.0,
+        -3.496,
+        0.0
+       ]
+      ],
+      [
+       1.7,
+       [
+        0.0,
+        -3.504,
+        0.0
+       ]
+      ],
+      [
+       1.7167,
+       [
+        0.0,
+        -3.517,
+        0.0
+       ]
+      ],
+      [
+       1.7333,
+       [
+        0.0,
+        -3.534,
+        0.0
+       ]
+      ],
+      [
+       1.75,
+       [
+        0.0,
+        -3.556,
+        0.0
+       ]
+      ],
+      [
+       1.7667,
+       [
+        0.0,
+        -3.582,
+        0.0
+       ]
+      ],
+      [
+       1.7833,
+       [
+        0.0,
+        -3.595,
+        0.0
+       ]
+      ],
+      [
+       1.8,
+       [
+        0.0,
+        -3.591,
+        0.0
+       ]
+      ],
+      [
+       1.8167,
+       [
+        0.0,
+        -3.591,
+        0.0
+       ]
+      ],
+      [
+       1.8333,
+       [
+        0.0,
+        -3.596,
+        0.0
+       ]
+      ],
+      [
+       1.85,
+       [
+        0.0,
+        -3.604,
+        0.0
+       ]
+      ],
+      [
+       1.8667,
+       [
+        0.0,
+        -3.615,
+        0.0
+       ]
+      ],
+      [
+       1.8833,
+       [
+        0.0,
+        -3.63,
+        0.0
+       ]
+      ],
+      [
+       1.9,
+       [
+        0.0,
+        -3.648,
+        0.0
+       ]
+      ],
+      [
+       1.9167,
+       [
+        0.0,
+        -3.668,
+        0.0
+       ]
+      ],
+      [
+       1.9333,
+       [
+        0.0,
+        -3.69,
+        0.0
+       ]
+      ],
+      [
+       1.95,
+       [
+        0.0,
+        -3.713,
+        0.0
+       ]
+      ],
+      [
+       1.9667,
+       [
+        0.0,
+        -3.737,
+        0.0
+       ]
+      ],
+      [
+       1.9833,
+       [
+        0.0,
+        -3.761,
+        0.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        -3.785,
+        0.0
+       ]
+      ],
+      [
+       2.0167,
+       [
+        0.0,
+        -3.807,
+        0.0
+       ]
+      ],
+      [
+       2.0333,
+       [
+        0.0,
+        -3.828,
+        0.0
+       ]
+      ],
+      [
+       2.05,
+       [
+        0.0,
+        -3.847,
+        0.0
+       ]
+      ],
+      [
+       2.0667,
+       [
+        0.0,
+        -3.864,
+        0.0
+       ]
+      ],
+      [
+       2.0833,
+       [
+        0.0,
+        -3.877,
+        0.0
+       ]
+      ],
+      [
+       2.1,
+       [
+        0.0,
+        -3.887,
+        0.0
+       ]
+      ],
+      [
+       2.1167,
+       [
+        0.0,
+        -3.893,
+        0.0
+       ]
+      ],
+      [
+       2.1333,
+       [
+        0.0,
+        -3.896,
+        0.0
+       ]
+      ],
+      [
+       2.15,
+       [
+        0.0,
+        -3.895,
+        0.0
+       ]
+      ],
+      [
+       2.1667,
+       [
+        0.0,
+        -3.889,
+        0.0
+       ]
+      ],
+      [
+       2.1833,
+       [
+        0.0,
+        -3.88,
+        0.0
+       ]
+      ],
+      [
+       2.2,
+       [
+        0.0,
+        -3.866,
+        0.0
+       ]
+      ],
+      [
+       2.2167,
+       [
+        0.0,
+        -3.849,
+        0.0
+       ]
+      ],
+      [
+       2.2333,
+       [
+        0.0,
+        -3.829,
+        0.0
+       ]
+      ],
+      [
+       2.25,
+       [
+        0.0,
+        -3.805,
+        0.0
+       ]
+      ],
+      [
+       2.2667,
+       [
+        0.0,
+        -3.779,
+        0.0
+       ]
+      ],
+      [
+       2.2833,
+       [
+        0.0,
+        -3.751,
+        0.0
+       ]
+      ],
+      [
+       2.3,
+       [
+        0.0,
+        -3.721,
+        0.0
+       ]
+      ],
+      [
+       2.3167,
+       [
+        0.0,
+        -3.69,
+        0.0
+       ]
+      ],
+      [
+       2.3333,
+       [
+        0.0,
+        -3.658,
+        0.0
+       ]
+      ],
+      [
+       2.35,
+       [
+        0.0,
+        -3.627,
+        0.0
+       ]
+      ],
+      [
+       2.3667,
+       [
+        0.0,
+        -3.596,
+        0.0
+       ]
+      ],
+      [
+       2.3833,
+       [
+        0.0,
+        -3.567,
+        0.0
+       ]
+      ],
+      [
+       2.4,
+       [
+        0.0,
+        -3.539,
+        0.0
+       ]
+      ],
+      [
+       2.4167,
+       [
+        0.0,
+        -3.514,
+        0.0
+       ]
+      ],
+      [
+       2.4333,
+       [
+        0.0,
+        -3.493,
+        0.0
+       ]
+      ],
+      [
+       2.45,
+       [
+        0.0,
+        -3.474,
+        0.0
+       ]
+      ],
+      [
+       2.4667,
+       [
+        0.0,
+        -3.46,
+        0.0
+       ]
+      ],
+      [
+       2.4833,
+       [
+        0.0,
+        -3.45,
+        0.0
+       ]
+      ],
+      [
+       2.5,
+       [
+        0.0,
+        -3.445,
+        0.0
+       ]
+      ],
+      [
+       2.5167,
+       [
+        0.0,
+        -3.444,
+        0.0
+       ]
+      ],
+      [
+       2.5333,
+       [
+        0.0,
+        -3.448,
+        0.0
+       ]
+      ],
+      [
+       2.55,
+       [
+        0.0,
+        -3.457,
+        0.0
+       ]
+      ],
+      [
+       2.5667,
+       [
+        0.0,
+        -3.471,
+        0.0
+       ]
+      ],
+      [
+       2.5833,
+       [
+        0.0,
+        -3.49,
+        0.0
+       ]
+      ],
+      [
+       2.6,
+       [
+        0.0,
+        -3.51,
+        0.0
+       ]
+      ],
+      [
+       2.6167,
+       [
+        0.0,
+        -3.498,
+        0.0
+       ]
+      ],
+      [
+       2.6333,
+       [
+        0.0,
+        -3.49,
+        0.0
+       ]
+      ],
+      [
+       2.65,
+       [
+        0.0,
+        -3.487,
+        0.0
+       ]
+      ],
+      [
+       2.6667,
+       [
+        0.0,
+        -3.487,
+        0.0
+       ]
+      ],
+      [
+       2.6833,
+       [
+        0.0,
+        -3.49,
+        0.0
+       ]
+      ],
+      [
+       2.7,
+       [
+        0.0,
+        -3.495,
+        0.0
+       ]
+      ],
+      [
+       2.7167,
+       [
+        0.0,
+        -3.503,
+        0.0
+       ]
+      ],
+      [
+       2.7333,
+       [
+        0.0,
+        -3.513,
+        0.0
+       ]
+      ],
+      [
+       2.75,
+       [
+        0.0,
+        -3.524,
+        0.0
+       ]
+      ],
+      [
+       2.7667,
+       [
+        0.0,
+        -3.536,
+        0.0
+       ]
+      ],
+      [
+       2.7833,
+       [
+        0.0,
+        -3.547,
+        0.0
+       ]
+      ],
+      [
+       2.8,
+       [
+        0.0,
+        -3.559,
+        0.0
+       ]
+      ],
+      [
+       2.8167,
+       [
+        0.0,
+        -3.57,
+        0.0
+       ]
+      ],
+      [
+       2.8333,
+       [
+        0.0,
+        -3.579,
+        0.0
+       ]
+      ],
+      [
+       2.85,
+       [
+        0.0,
+        -3.587,
+        0.0
+       ]
+      ],
+      [
+       2.8667,
+       [
+        0.0,
+        -3.593,
+        0.0
+       ]
+      ],
+      [
+       2.8833,
+       [
+        0.0,
+        -3.598,
+        0.0
+       ]
+      ],
+      [
+       2.9,
+       [
+        0.0,
+        -3.6,
+        0.0
+       ]
+      ],
+      [
+       2.9167,
+       [
+        0.0,
+        -3.6,
+        0.0
+       ]
+      ],
+      [
+       2.9333,
+       [
+        0.0,
+        -3.598,
+        0.0
+       ]
+      ],
+      [
+       2.95,
+       [
+        0.0,
+        -3.593,
+        0.0
+       ]
+      ],
+      [
+       2.9667,
+       [
+        0.0,
+        -3.587,
+        0.0
+       ]
+      ],
+      [
+       2.9833,
+       [
+        0.0,
+        -3.579,
         0.0
        ]
       ]
@@ -33831,176 +34562,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.12,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.72,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "in"
-      ],
-      [
-       0.86,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "out"
-      ],
-      [
-       1.18,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "in"
-      ],
-      [
-       1.32,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "out"
-      ],
-      [
-       1.7,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ],
-       "ease"
-      ],
-      [
-       2.0,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.12,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.72,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "in"
-      ],
-      [
-       0.86,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "out"
-      ],
-      [
-       1.18,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "in"
-      ],
-      [
-       1.32,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "out"
-      ],
-      [
-       1.7,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ],
-       "ease"
-      ],
-      [
-       2.0,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ]
-      ]
-     ]
-    },
-    {
      "part": "eye_r",
      "channel": "scale",
      "keys": [
@@ -34081,176 +34642,6 @@
         0.0,
         -0.85,
         0.0
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.12,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.72,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "in"
-      ],
-      [
-       0.86,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "out"
-      ],
-      [
-       1.18,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "in"
-      ],
-      [
-       1.32,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "out"
-      ],
-      [
-       1.7,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ],
-       "ease"
-      ],
-      [
-       2.0,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "keys": [
-      [
-       0.0,
-       [
-        0.0,
-        0.0,
-        0.0
-       ]
-      ],
-      [
-       0.12,
-       [
-        0.3,
-        0.6,
-        0.5
-       ],
-       "out"
-      ],
-      [
-       0.42,
-       [
-        0.0,
-        0.0,
-        0.0
-       ],
-       "ease"
-      ],
-      [
-       0.72,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "in"
-      ],
-      [
-       0.86,
-       [
-        -0.3,
-        -0.4,
-        -0.3
-       ],
-       "out"
-      ],
-      [
-       1.18,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "in"
-      ],
-      [
-       1.32,
-       [
-        -0.6,
-        -0.7,
-        -0.6
-       ],
-       "out"
-      ],
-      [
-       1.7,
-       [
-        -0.95,
-        -0.98,
-        -0.98
-       ],
-       "ease"
-      ],
-      [
-       2.0,
-       [
-        -0.95,
-        -0.98,
-        -0.98
        ]
       ]
      ]
@@ -35701,94 +36092,6 @@
      ]
     },
     {
-     "part": "eye_l_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.096,
-       0.192,
-       0
-      ],
-      "cycles": 10,
-      "phase": 0.0
-     }
-    },
-    {
-     "part": "eye_l_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 5.3999999999999995,
-      "cycles": 6,
-      "phase": 0.25
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0.096,
-       0.192,
-       0
-      ],
-      "cycles": 10,
-      "phase": 0.13
-     }
-    },
-    {
-     "part": "eye_r_flame",
-     "axis": "z",
-     "osc": {
-      "amp": 5.3999999999999995,
-      "cycles": 6,
-      "phase": 0.38
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.18,
-       0.168
-      ],
-      "cycles": 10,
-      "phase": 0.26
-     }
-    },
-    {
-     "part": "eye_l_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 4.2,
-      "cycles": 6,
-      "phase": 0.56
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "channel": "scale",
-     "osc": {
-      "amp": [
-       0,
-       0.18,
-       0.168
-      ],
-      "cycles": 10,
-      "phase": 0.39
-     }
-    },
-    {
-     "part": "eye_r_wisp",
-     "axis": "y",
-     "osc": {
-      "amp": 4.2,
-      "cycles": 6,
-      "phase": 0.69
-     }
-    },
-    {
      "part": "body",
      "channel": "position",
      "keys": [
@@ -36092,7 +36395,7 @@
        0.6167,
        [
         0.0,
-        2.947,
+        3.171,
         0.0
        ]
       ],
@@ -36100,7 +36403,7 @@
        0.6333,
        [
         0.0,
-        3.622,
+        3.883,
         0.0
        ]
       ],
@@ -36108,7 +36411,7 @@
        0.65,
        [
         0.0,
-        4.24,
+        4.538,
         0.0
        ]
       ],
@@ -36116,7 +36419,7 @@
        0.6667,
        [
         0.0,
-        4.788,
+        5.123,
         0.0
        ]
       ],
@@ -36124,7 +36427,7 @@
        0.6833,
        [
         0.0,
-        5.261,
+        5.631,
         0.0
        ]
       ],
@@ -36132,7 +36435,7 @@
        0.7,
        [
         0.0,
-        5.653,
+        6.057,
         0.0
        ]
       ],
@@ -36140,7 +36443,7 @@
        0.7167,
        [
         0.0,
-        5.965,
+        6.4,
         0.0
        ]
       ],
@@ -36148,7 +36451,7 @@
        0.7333,
        [
         0.0,
-        5.85,
+        6.294,
         0.0
        ]
       ],
@@ -36156,7 +36459,7 @@
        0.75,
        [
         0.0,
-        5.608,
+        6.057,
         0.0
        ]
       ],
@@ -36164,7 +36467,7 @@
        0.7667,
        [
         0.0,
-        5.344,
+        5.797,
         0.0
        ]
       ],
@@ -36172,7 +36475,7 @@
        0.7833,
        [
         0.0,
-        5.077,
+        5.533,
         0.0
        ]
       ],
@@ -36180,7 +36483,7 @@
        0.8,
        [
         0.0,
-        4.826,
+        5.285,
         0.0
        ]
       ],
@@ -36188,7 +36491,7 @@
        0.8167,
        [
         0.0,
-        4.614,
+        5.075,
         0.0
        ]
       ],
@@ -36196,7 +36499,7 @@
        0.8333,
        [
         0.0,
-        4.458,
+        4.92,
         0.0
        ]
       ],
@@ -36204,7 +36507,7 @@
        0.85,
        [
         0.0,
-        4.372,
+        4.835,
         0.0
        ]
       ],
@@ -36212,7 +36515,7 @@
        0.8667,
        [
         0.0,
-        4.349,
+        4.812,
         0.0
        ]
       ],
@@ -36220,7 +36523,7 @@
        0.8833,
        [
         0.0,
-        4.245,
+        4.712,
         0.0
        ]
       ],
@@ -36228,7 +36531,7 @@
        0.9,
        [
         0.0,
-        4.027,
+        4.501,
         0.0
        ]
       ],
@@ -36236,7 +36539,7 @@
        0.9167,
        [
         0.0,
-        3.691,
+        4.176,
         0.0
        ]
       ],
@@ -36244,7 +36547,7 @@
        0.9333,
        [
         0.0,
-        3.652,
+        3.736,
         0.0
        ]
       ],
