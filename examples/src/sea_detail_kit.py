@@ -504,6 +504,17 @@ def flat_eye(R, pid, centre, art, key, inner=None, faces=("left", "right")):
     return marks(R, pid, fn, key, faces=faces)
 
 
+def dot_eye(shine=False, dot="p", glint="W", size=1):
+    """The round-4 eye (the user's words: "just single-pixel dot eyes"): one dark dot (`dot`, `size` x `size` texels:
+    one pixel at the eye's scale on a high-density model), and optionally one texel of shine (`glint`) touching it at
+    the upper front corner. No ring, iris, white, lid or brow. For flat_eye: column 0 is the eye's front, so the shine
+    sits up and forward of the dot."""
+    rows = [dot * size for _ in range(size)]
+    if not shine:
+        return rows
+    return [glint + "." * size] + ["." + row for row in rows]
+
+
 def disc_eye(d, iris=None, pupil=None, ring="k", outer="i", mid="I", lit="J", hole="p", glint="W", soft="w",
              rim=None, slit=False, look=(0.0, 0.0)):
     """A round eye d texels across, transparent ('.') outside: a dark lid ring (`ring`), an optional lighter rim of
@@ -546,3 +557,174 @@ def disc_eye(d, iris=None, pupil=None, ring="k", outer="i", mid="I", lit="J", ho
         if gy + 1 < D and gx + 1 < D and rows[gy + 1][gx + 1] == hole and pp >= 3:
             rows[gy + 1][gx + 1] = soft
     return ["".join(r) for r in rows]
+
+
+# ======================================================================= smooth hulls from tilted plates (round 4)
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def hull_plate(R, id, parent, a0, b0, a1, b1, T, style, over=(1.0, 1.0), min_w=None, fit="avg", **kw):
+    """A cuboid whose outer face runs from the edge a0-b0 (one ring station) to a1-b1 (the next), so a chain of them
+    makes a smooth hull with no steps or stacked slabs: local x along the edge, local y outward, local z along the
+    hull; `T` thick (inward); lengthened by `over` at each end so neighbouring rings overlap and a bent joint never
+    opens a gap. Its width is the two edges' mean (`fit` "avg") or the wider one ("max": neighbours always overlap,
+    so no gap opens at the wide end of a tapering segment). Sizes snap to whole texels (R.density). The edges must
+    run counter-clockwise round the hull seen from the front (+Z), x right and y up. Returns the part, or None for a
+    degenerate edge."""
+    a0, b0, a1, b1 = (np.asarray(v, float) for v in (a0, b0, a1, b1))
+    d = R.density
+    w0, w1 = np.linalg.norm(b0 - a0), np.linalg.norm(b1 - a1)
+    if max(w0, w1) < (min_w if min_w is not None else 1.0 / d):
+        return None
+    e = _unit((b0 - a0) + (b1 - a1)) if w0 + w1 > 1e-6 else np.array((1.0, 0, 0))
+    m0, m1 = (a0 + b0) / 2, (a1 + b1) / 2
+    ln = m1 - m0
+    L = float(np.linalg.norm(ln))
+    lz = _unit(ln - e * float(ln @ e))
+    n = np.cross(lz, e)
+    if n @ np.array((e[1], -e[0], 0)) < 0:          # the outward normal of a counter-clockwise edge is (dy, -dx)
+        e = -e
+        n = np.cross(lz, e)
+    W = max(1.0 / d, round(((w0 + w1) / 2 if fit == "avg" else max(w0, w1)) * d) / d)
+    Lt = max(1.0 / d, round((L + over[0] + over[1]) * d) / d)
+    c = (m0 + m1) / 2 + lz * (over[1] - over[0]) / 2 - n * T / 2
+    rot = euler(np.stack([e, n, lz], axis=1))
+    return R.part(id, parent, [W, T, Lt], style, centre=c, wrot=rot, **kw)
+
+
+def hull_ring(st, sides, p=2.0, phase=0.0):
+    """The vertices (x, y) of a ring station, counter-clockwise from the right (x right, y up): `st` = (cx, cy, rx,
+    ry_up, ry_down[, p_up[, p_down]]): a superellipse of exponent p (2 an ellipse, higher boxier), optionally another
+    exponent for the upper and the lower half (a broad flat-topped head, a flat-bottomed rostrum)."""
+    cx, cy, rx, ru, rd = st[:5]
+    pu = st[5] if len(st) > 5 else p
+    pd = st[6] if len(st) > 6 else pu if len(st) > 5 else p
+    out = []
+    for k in range(sides):
+        a = 2 * math.pi * (k + phase) / sides
+        c, s = math.cos(a), math.sin(a)
+        e = pu if s > 0 else pd
+        x = cx + rx * math.copysign(abs(c) ** (2.0 / e), c)
+        y = cy + (ru if s > 0 else rd) * math.copysign(abs(s) ** (2.0 / e), s)
+        out.append((x, y))
+    return out
+
+
+def ring_hull(R, prefix, stations, sides, T, style_of, parent_of, p=2.0, phase=0.5, over=(1.0, 1.0), skip=None,
+              hide_edges=False, fit="avg"):
+    """A smooth closed-ish hull through ring stations [(z, (cx, cy, rx, ry_up, ry_down[, p_up[, p_down]])), ...]
+    (any order along z): one tilted plate per ring edge per segment, named `<prefix>_<i>_<k>` (segment i, edge k
+    counted counter-clockwise from the right). `style_of(i, k, mid)` and `parent_of(i, k, mid)` pick each plate's
+    style and parent (mid: the plate's mid point); `skip(i, k)` leaves plates out; `over` may be a function of the
+    segment index (the plates of a hull's tip segment should not overshoot the tip); `hide_edges` drops the plates'
+    thin edge faces; `fit` as in hull_plate. Returns the made part ids."""
+    made = []
+    over_of = over if callable(over) else (lambda i: over)
+    for i in range(len(stations) - 1):
+        (za, sa), (zb, sb) = stations[i], stations[i + 1]
+        V0, V1 = hull_ring(sa, sides, p, phase), hull_ring(sb, sides, p, phase)
+        for k in range(sides):
+            if skip and skip(i, k):
+                continue
+            a0 = (V0[k][0], V0[k][1], za)
+            b0 = (V0[(k + 1) % sides][0], V0[(k + 1) % sides][1], za)
+            a1 = (V1[k][0], V1[k][1], zb)
+            b1 = (V1[(k + 1) % sides][0], V1[(k + 1) % sides][1], zb)
+            if za < zb:                     # keep each plate's local z running front to back consistently
+                a0, b0, a1, b1 = a1, b1, a0, b0
+            mid = tuple((np.array(a0) + b0 + a1 + b1) / 4)
+            pl = hull_plate(R, f"{prefix}_{i}_{k}", parent_of(i, k, mid), a0, b0, a1, b1, T, style_of(i, k, mid),
+                            over=over_of(i), fit=fit,
+                            **({"hide": ["left", "right", "front", "back"]} if hide_edges else {}))
+            if pl is not None:
+                made.append(pl["id"])
+    return made
+
+
+def dot_marks(R, pids, dots, key, faces=("top",)):
+    """Paint single texels at world points (rest pose): `dots` is [(point, char), ...]; each lands on the texel
+    nearest its point among the given faces of parts `pids` (one point, one texel: a dot eye, its shine).
+    Returns {char: (part id, face, row, col)}."""
+    best = {}
+    for pid in pids:
+        p = next(q for q in R.P if q["id"] == pid)
+        if p.get("shape") != "box":
+            continue
+        Rw, at = R.F[pid]
+        off = np.array(p.get("offset", (0, 0, 0)), float)
+        for f in faces:
+            G = face_grid(p["size"], f, R.density)
+            Wp = at + (G + off) @ Rw.T
+            for pt, ch in dots:
+                d = np.linalg.norm(Wp - np.asarray(pt, float), axis=2)
+                i = np.unravel_index(int(np.argmin(d)), d.shape)
+                if ch not in best or d[i] < best[ch][0]:
+                    best[ch] = (float(d[i]), pid, f, int(i[0]), int(i[1]), d.shape)
+    taken = set()
+    out = {}
+    for ch, (_, pid, f, row, col, shape) in sorted(best.items(), key=lambda kv: kv[1][0]):
+        if (pid, f, row, col) in taken:
+            continue
+        taken.add((pid, f, row, col))
+        art = [["."] * shape[1] for _ in range(shape[0])]
+        art[row][col] = ch
+        p = next(q for q in R.P if q["id"] == pid)
+        p.setdefault("paint", {}).setdefault("stamps", []).append(
+            {"face": f, "at": "top-left", "art": ["".join(r_) for r_ in art], "key": key})
+        out[ch] = (pid, f, row, col)
+    return out
+
+
+def dot_eye_at(R, pids, point, key, n=2, dot="p", shine="W", toward=(0.0, 1.0, 0.6), out=None):
+    """A dot eye at a world point on a hull of overlapping plates (round 4): an n x n block of `dot` texels on the
+    top face of the plate that is outermost at the point (a ray from outside along `out`, default from the body's
+    axis through the point, so a neighbouring plate never covers or smears it), and one `shine` texel touching the
+    block on the side that points most `toward` (up and forward by default). Returns the part id painted."""
+    pt = np.asarray(point, float)
+    o = _unit(out if out is not None else (pt[0], 0.0, 0.0))
+    best = None
+    for pid in pids:
+        p = next(q for q in R.P if q["id"] == pid)
+        if p.get("shape") != "box":
+            continue
+        Rw, at = R.F[pid]
+        off = np.array(p.get("offset", (0, 0, 0)), float)
+        w, h, d_ = (float(v) for v in p["size"])
+        ct = at + Rw @ (off + (0, h / 2, 0))
+        npl = Rw[:, 1]
+        den = float(o @ npl)
+        if den < 0.2:
+            continue
+        t = float((ct - pt) @ npl) / den
+        hit = pt + o * t
+        u, v = float((hit - ct) @ Rw[:, 0]), float((hit - ct) @ Rw[:, 2])
+        margin = min(w / 2 - abs(u), d_ / 2 - abs(v) - 0.25)         # plates overlap the next ring a little
+        if margin < 0:
+            continue
+        # prefer the outermost plate with the dot well inside it (overlapping neighbours cover a plate's edges)
+        score = t + (0.0 if margin > (n + 2.0) / R.density else -10.0 + margin)
+        if best is None or score > best[0]:
+            Wp = at + (face_grid(p["size"], "top", R.density) + off) @ Rw.T
+            best = (score, p, "top", Wp, hit)
+    _, p, f, Wp, pt = best
+    H, Wd = Wp.shape[:2]
+    # the block whose centre is nearest the point
+    cands = [(np.linalg.norm(Wp[r0:r0 + n, c0:c0 + n].reshape(-1, 3).mean(0) - pt), r0, c0)
+             for r0 in range(0, H - n + 1) for c0 in range(0, Wd - n + 1)]
+    _, r0, c0 = min(cands)
+    art = [["."] * Wd for _ in range(H)]
+    for r_ in range(r0, r0 + n):
+        for c_ in range(c0, c0 + n):
+            art[r_][c_] = dot
+    if shine:
+        ctr = Wp[r0:r0 + n, c0:c0 + n].reshape(-1, 3).mean(0)
+        tw = np.asarray(toward, float)
+        ring_ = [(r_, c_) for r_ in range(r0 - 1, r0 + n + 1) for c_ in range(c0 - 1, c0 + n + 1)
+                 if 0 <= r_ < H and 0 <= c_ < Wd and not (r0 <= r_ < r0 + n and c0 <= c_ < c0 + n)]
+        r_, c_ = max(ring_, key=lambda rc: float((Wp[rc[0], rc[1]] - ctr) @ tw))
+        art[r_][c_] = shine
+    p.setdefault("paint", {}).setdefault("stamps", []).append(
+        {"face": f, "at": "top-left", "art": ["".join(r_) for r_ in art], "key": key})
+    return p["id"]

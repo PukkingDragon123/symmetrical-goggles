@@ -1,45 +1,23 @@
 {
   "name": "Sea Turtle Baby",
-  "parts": 86,
-  "instances": 86,
-  "faces": 151,
-  "triangles": 302,
-  "vertices_flat": 604,
-  "vertices_unique": 204,
+  "parts": 97,
+  "instances": 97,
+  "faces": 222,
+  "triangles": 444,
+  "vertices_flat": 888,
+  "vertices_unique": 296,
   "atlas": [
-    128,
-    256
+    256,
+    512
   ],
-  "atlas_fill": 0.468,
-  "texel_density": 2.0,
-  "colors_used": 39,
+  "atlas_fill": 0.658,
+  "texel_density": 4.0,
+  "colors_used": 38,
   "palette": {
-    "olive": [
-      "#0e110b",
-      "#191d13",
-      "#252b1b",
-      "#333b25",
-      "#424b2f",
-      "#535d3a",
-      "#657047",
-      "#798456",
-      "#8e9868",
-      "#a5ad7e",
-      "#bcc297"
-    ],
-    "tortoise": [
-      "#110a04",
-      "#1f1308",
-      "#311e0c",
-      "#452a10",
-      "#5b3815",
-      "#72481b",
-      "#8a5a22",
-      "#a26d2c",
-      "#b98239",
-      "#cd984b",
-      "#dfb064",
-      "#edc985"
+    "pupil": [
+      "#040406",
+      "#0a0a0e",
+      "#131318"
     ],
     "straw": [
       "#3d3520",
@@ -72,11 +50,6 @@
       "#e6c15e",
       "#f6df8e"
     ],
-    "pupil": [
-      "#040406",
-      "#0a0a0e",
-      "#131318"
-    ],
     "cream": [
       "#4a3e33",
       "#6b5d4e",
@@ -86,23 +59,51 @@
       "#e2d8c5",
       "#f2ecdd",
       "#fcf9f0"
+    ],
+    "scute": [
+      "#1c0e06",
+      "#2c170a",
+      "#3e220e",
+      "#523014",
+      "#683f1a",
+      "#7e5021",
+      "#94622a",
+      "#a97634",
+      "#bd8b41",
+      "#cfa253",
+      "#dfba6b",
+      "#ecd18c"
+    ],
+    "skin": [
+      "#191a10",
+      "#262718",
+      "#343521",
+      "#43442b",
+      "#535435",
+      "#64653f",
+      "#76764b",
+      "#898858",
+      "#9d9b68",
+      "#b2af7c",
+      "#c7c495",
+      "#dad7b0"
     ]
   },
   "bounds": {
     "min": [
-      -11.817,
+      -14.476,
       0.0,
-      -8.612
+      -8.451
     ],
     "max": [
-      11.817,
-      6.5,
-      13.0
+      14.476,
+      7.0,
+      14.359
     ],
     "size": [
-      23.634,
-      6.5,
-      21.612
+      28.952,
+      7.0,
+      22.809
     ]
   },
   "warnings": [],
@@ -121,11 +122,17 @@
     "skin_band",
     "shell",
     "shell_0",
+    "shell_0_z",
+    "shell_0_m",
     "shell_1",
+    "shell_1_z",
+    "shell_1_m",
     "shell_2",
+    "shell_2_z",
+    "shell_2_m",
     "shell_3",
-    "shell_4",
-    "shell_serration",
+    "shell_3_z",
+    "shell_3_m",
     "core_0_0",
     "core_0_1",
     "core_0_2",
@@ -174,11 +181,17 @@
     "marginal_23",
     "marginal_24",
     "marginal_25",
+    "shell_4",
+    "shell_serration",
     "neck",
     "head",
     "head_y",
     "head_z",
     "head_m",
+    "snout",
+    "snout_y",
+    "snout_z",
+    "face",
     "beak",
     "beak_hook",
     "jaw",
@@ -189,7 +202,6 @@
     "eye_r",
     "lid_r",
     "crown",
-    "snout",
     "flipper_fl",
     "flipper_fl_tip",
     "flipper_fl_end",
@@ -210,7 +222,7 @@
     "sea_turtle_baby.mtl": "examples/output/sea_turtle_baby.mtl",
     "sea_turtle_baby.bbmodel": "examples/output/sea_turtle_baby.bbmodel",
     "sea_turtle_baby_texture.png": "examples/output/sea_turtle_baby_texture.png",
-    "sea_turtle_baby_texture_x4.png": "examples/output/sea_turtle_baby_texture_x4.png",
+    "sea_turtle_baby_texture_x2.png": "examples/output/sea_turtle_baby_texture_x2.png",
     "sea_turtle_baby_hero.png": "examples/output/sea_turtle_baby_hero.png",
     "sea_turtle_baby_sheet.png": "examples/output/sea_turtle_baby_sheet.png",
     "sea_turtle_baby_turntable.gif": "examples/output/sea_turtle_baby_turntable.gif",
