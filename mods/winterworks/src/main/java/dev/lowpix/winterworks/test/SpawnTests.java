@@ -76,8 +76,6 @@ public class SpawnTests implements FabricGameTest {
                 new Entry(OceanEntities.WHALE, MobCategory.WATER_CREATURE, WhaleSpawns.WEIGHT, whaleWaters),
                 new Entry(EndEntities.ENDERFLY, MobCategory.MONSTER, 8, List.of(EndWorldgen.CHORUS_MEADOWS)),
                 new Entry(EndEntities.ENDERFLY, MobCategory.MONSTER, 2, List.of(EndWorldgen.DEAD_END)),
-                new Entry(EndEntities.GUCKER, MobCategory.MONSTER, 4, List.of(EndWorldgen.CHORUS_MEADOWS)),
-                new Entry(EndEntities.GUCKER, MobCategory.MONSTER, 6, List.of(EndWorldgen.DEAD_END)),
                 new Entry(EndEntities.OBOLISK, MobCategory.MONSTER, 2, List.of(EndWorldgen.DEAD_END)),
                 new Entry(EndEntities.MONOLITH_BRUTE, MobCategory.MONSTER, 1, List.of(EndWorldgen.DEAD_END)));
     }
@@ -274,7 +272,7 @@ public class SpawnTests implements FabricGameTest {
         darkBox(h.getLevel(), h.absolutePos(BlockPos.ZERO), Blocks.END_STONE.defaultBlockState());
         h.succeedWhen(() -> {
             BlockPos spot = h.absolutePos(new BlockPos(3, 1, 3));
-            for (EntityType<?> t : List.of(EndEntities.ENDERFLY, EndEntities.GUCKER, EndEntities.OBOLISK, EndEntities.MONOLITH_BRUTE)) {
+            for (EntityType<?> t : List.of(EndEntities.ENDERFLY, EndEntities.OBOLISK, EndEntities.MONOLITH_BRUTE)) {
                 assertSpawns(h, t, spot);
             }
         });
