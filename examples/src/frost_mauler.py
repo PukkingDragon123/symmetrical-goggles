@@ -74,8 +74,8 @@ def part(id, parent, size, style=None, at=None, rel=None, centre=None, offset=No
     if parent:
         d["parent"] = parent
     if shape == "box":
-        assert all(abs(s - round(s)) < 1e-9 for s in size), f"{id}: size {size} is not whole pixels"
-        d["size"] = [int(round(s)) for s in size]
+        assert all(abs(s * D - round(s * D)) < 1e-9 for s in size), f"{id}: size {size} x density {D} is not whole texels"
+        d["size"] = [int(s) if float(s).is_integer() else float(s) for s in size]
     d["pivot"] = [round(float(v), 4) for v in Rp.T @ (at - tp)]
     if offset is not None and np.abs(offset).max() > 1e-9:
         d["offset"] = [round(float(v), 4) for v in offset]
@@ -114,51 +114,65 @@ def MR(r, s):
 
 
 # ----------------------------------------------------------------------- card art: shaggy pixel-cut fur
+D = 2   # texels per Minecraft pixel (density 2: card art and stamps are drawn at twice the resolution)
+
+
+def up(art, k=D):
+    """Scale pixel art up k times (nearest), so hand-drawn density-1 art keeps its size at density 2."""
+    return ["".join(ch * k for ch in row) for row in art for _ in range(k)]
+
+
 def locks(w, h, seed, up=False, fill=0.9, min_len=0.3, tip="t", mid="m"):
-    """Hanging (or, with up, standing) fur: pointed locks of random length, frosted at the tips."""
+    """Hanging (or, with up, standing) fur, w x h model pixels: pointed locks of random length, frosted at the tips,
+    a dark parting between some of them. Drawn at D texels per pixel."""
     rng = random.Random(seed)
+    w, h = int(round(w * D)), int(round(h * D))
     lens = [0] * w
     x = 0
     while x < w:
-        lw = rng.choice((2, 3, 3, 4))
+        lw = rng.choice((3, 4, 4, 5, 6))
         if rng.random() < fill:
             L = rng.uniform(min_len, 1.0) * h
-            prof = {2: [0.8, 1.0], 3: [0.7, 1.0, 0.8], 4: [0.6, 0.9, 1.0, 0.7]}[lw]
-            if rng.random() < 0.5:
-                prof = prof[::-1]
+            c = (lw - 1) / 2
+            prof = [1.0 - 0.45 * abs(k - c) / max(c, 1) for k in range(lw)]
+            skew = rng.uniform(-0.25, 0.25)
             for k in range(lw):
                 if x + k < w:
-                    lens[x + k] = max(1, int(round(L * prof[k])))
+                    lens[x + k] = max(1, int(round(L * min(1.0, prof[k] + skew * (k - c) / max(c, 1)))))
         x += lw
     rows = [["."] * w for _ in range(h)]
     for cx, L in enumerate(lens):
         for k in range(L):
-            ch = tip if k == L - 1 else (mid if k == L - 2 and L > 3 else "f")
+            ch = tip if k >= L - 2 else (mid if k >= L - 4 and L > 5 else ("d" if k < 2 and L > 4 else "f"))
             rows[(h - 1 - k) if up else k][cx] = ch
     return ["".join(r) for r in rows]
 
 
 def spikes(w, h, seed, tip="t", mid="m"):
-    """Standing jagged spines (a crest): narrow triangles of random height."""
+    """Standing jagged spines (a crest), w x h model pixels: narrow triangles of random height."""
     rng = random.Random(seed)
+    w, h = int(round(w * D)), int(round(h * D))
     rows = [["."] * w for _ in range(h)]
     x = 0
     while x < w:
-        sw = rng.choice((2, 3, 3))
+        sw = rng.choice((3, 4, 5))
         H = int(round(rng.uniform(0.45, 1.0) * h))
         for k in range(H):
             frac = k / max(H - 1, 1)
             half = (sw / 2) * (1 - frac)
             for cx in range(x, min(w, x + sw)):
                 if abs(cx - (x + (sw - 1) / 2)) <= half + 0.01:
-                    rows[h - 1 - k][cx] = tip if k >= H - 1 else (mid if k >= H - 2 and H > 3 else "f")
-        x += sw - 1 + rng.choice((0, 1))
+                    rows[h - 1 - k][cx] = tip if k >= H - 2 else (mid if k >= H - 4 and H > 5 else "f")
+        x += sw - 1 + rng.choice((0, 1, 1))
     return ["".join(r) for r in rows]
 
 
 # old claw scars: three pale parallel rakes with a dark lip
-SCAR = ["s.s.s....", "ds.s.s...", ".ds.s.s..", "..ds.s.s.", "...ds.s.s", "....d.d.d"]
-SCAR_KEY = {"s": "mane:9", "d": "fur:1"}
+SCAR = ["ss.......ss.......ss.....", "Sss.......ss.......ss....", ".dss.......Sss......ss...",
+        "..dss......dss......Sss..", "...dss......dss......dss.", "....dSs......dss......ds.",
+        ".....dss......dSs......d.", "......dss......dss.......", ".......dd.......dss......",
+        "................dd......."]
+SCAR_KEY = {"s": "mane:7", "S": "mane:9", "d": "fur:1"}
 
 
 # ======================================================================= torso: body (root), chest, hips
@@ -173,7 +187,7 @@ for k, z in enumerate((-16.5, -12.6, -8.7, -4.8, -0.9, 3.0)):
     h = 13 if 0 < k < 5 else 11
     art = ["bb...", ".bb..", ".bbb.", "..bb.", "..bbb", "...bb", "...bb", "..bbb", "..bb.", ".bbb.", ".bb..",
            "bb...", "b...."][:h]
-    card(f"rib{k}", "body", art, "rib", at=(-11.7, 27.6, z), offset=(0, -h / 2 + 0.5, 0),
+    card(f"rib{k}", "body", up(art), "rib", at=(-11.7, 27.6, z), offset=(0, -h / 2 + 0.5, 0),
          rot=(0, 180 + (6 if k % 2 else -6), -7))
 card("belly_fringe_l", "body", locks(25, 6, 11), "fringe", at=(11.6, 14.5, -6), offset=(0, -2.5, 0), rot=(0, 0, 8))
 card("belly_fringe_r", "body", locks(23, 5, 12), "fringe", at=(-11.1, 14.0, -6), offset=(0, -2, 0), rot=(0, 0, -8))
@@ -184,7 +198,7 @@ part("shag_body_b", "body", [12, 3, 10], "fur", at=(4, 30.0, -13), rot=(-10, 5, 
 
 # chest: deep and barrel-shaped, the shoulders standing high over the heavy forelegs
 part("chest", "body", [24, 24, 20], "fur_body", at=(0, 23, 5), centre=(0, 23, 14), rot=(-6, 3, -1.5),
-     paint={"stamps": [{"face": "right", "at": [5, 5], "art": SCAR, "key": SCAR_KEY}]})
+     paint={"stamps": [{"face": "right", "at": [8, 12], "art": SCAR, "key": SCAR_KEY}]})
 part("brisket", "chest", [16, 6, 9], "mane_dark", centre=(0, 12.5, 19), rot=(22, 0, 0))
 card("brisket_fringe", "brisket", locks(17, 8, 21), "fringe", rel=(0, -2.6, 4.65), offset=(0, -3.5, 0),
      plane="xy", rot=(-16, 0, 0))
@@ -193,7 +207,7 @@ card("chest_fringe_r", "chest", locks(16, 6, 23), "fringe", at=(-12.1, 12.5, 14)
 
 # hips: lower haunches, sloping down to a short bobbed tail
 part("hips", "body", [20, 17, 16], "fur_body", at=(0, 23, -18), centre=(0, 21.5, -26), rot=(-9, -4, 1.5),
-     paint={"stamps": [{"face": "left", "at": [3, 4], "art": SCAR, "key": SCAR_KEY}]})
+     paint={"stamps": [{"face": "left", "at": [4, 8], "art": SCAR, "key": SCAR_KEY}]})
 part("shag_hips", "hips", [13, 3, 10], "fur", at=(0, 29.5, -26), rot=(-14, 0, 0))
 card("rump_fringe", "hips", locks(16, 6, 31), "fringe", at=(0, 19, -34.2), offset=(0, -2.5, 0), plane="xy",
      rot=(-12, 0, 0))
@@ -201,7 +215,12 @@ card("hip_fringe_l", "hips", locks(14, 5, 32), "fringe", at=(10.1, 14.5, -26), o
 card("hip_fringe_r", "hips", locks(14, 5, 33), "fringe", at=(-10.1, 14.5, -26), offset=(0, -2, 0), rot=(0, 0, -8))
 for k, z in enumerate((-20.5, -24.5, -28.5)):     # the bare spine over the right haunch
     part(f"vert_hip{k}", "hips", [3, 2, 3], "bone", centre=(-3.5, 30.4 - k * 0.7, z), rot=(-9, 0, 0))
-    card(f"vert_hip{k}_spine", f"vert_hip{k}", ["b.", "bb", "bb"], "bone", rel=(0, 2.4, 0), plane="yz", rot=(-25, 0, 0))
+    card(f"vert_hip{k}_spine", f"vert_hip{k}", up(["b.", "bb", "bb"]), "bone", rel=(0, 2.4, 0), plane="yz", rot=(-25, 0, 0))
+
+# the shoulders: a heavy hump of muscle over each foreleg, standing above the line of the back; an old scar on the right
+part("shoulder_l", "chest", [8, 13, 15], "fur_body", centre=(12.6, 28.5, 13), rot=(-8, 0, 14))
+part("shoulder_r", "chest", [8, 13, 15], "fur_body", centre=(-12.6, 28.5, 13), rot=(-8, 0, -14),
+     paint={"stamps": [{"face": "right", "at": [3, 4], "art": SCAR, "key": SCAR_KEY}]})
 
 # ======================================================================= the ruff: pale shaggy fur over neck and shoulders
 part("mane", "chest", [22, 6, 13], "mane_dark", centre=(0, 34.5, 12), rot=(-14, 0, 0))
@@ -228,16 +247,34 @@ card("mane_crest", "mane", spikes(18, 7, 51), "mane_spikes", rel=(0, 2.9, -3), o
 
 
 # ======================================================================= ice: big crystal clusters erupting from the back
+def h2(v):
+    """Round to the half pixel (whole texels at density 2)."""
+    return max(0.5, round(v * 2) / 2)
+
+
+def icicle(cid, parent, w, h, style="crystal", **kw):
+    """An icicle growing out of a joint along its local +y: a thick root, a narrower shaft and a needle tip, each
+    segment a separate cube riding on the one before (no stair steps: each one tilts on a little more)."""
+    part(cid, parent, [h2(w), h2(h * 0.46), h2(w)], style, offset=(0, h2(h * 0.46) / 2, 0), **kw)
+    part(f"{cid}_tip", cid, [h2(w * 0.62), h2(h * 0.34), h2(w * 0.62)], "crystal_b", rel=(0, h2(h * 0.46) - 0.25, 0),
+         offset=(0, h2(h * 0.34) / 2, 0), rot=(-5, 0, 3))
+    if h >= 7:
+        part(f"{cid}_needle", f"{cid}_tip", [h2(w * 0.3), h2(h * 0.26), h2(w * 0.3)], "crystal_b",
+             rel=(0, h2(h * 0.34) - 0.25, 0), offset=(0, h2(h * 0.26) / 2, 0), rot=(-6, 0, 4))
+
+
 def cluster(name, parent, at, crystals, wrot_base=(0, 0, 0)):
-    """crystals: [(dx, dz, w, h, rx, rz)] tall prisms fanning out of one root."""
+    """crystals: [(dx, dz, w, h, rx, rz)] icicles fanning out of one root."""
     bone(name, parent, at=at, wrot=wrot_base)
     for k, (dx, dz, w, h, rx, rz) in enumerate(crystals):
-        cid = f"{name}_{k}"
-        part(cid, name, [w, h, w], "crystal" if k % 2 == 0 else "crystal_b", rel=(dx, -1.5, dz), offset=(0, h / 2, 0),
-             rot=(rx, (k * 37) % 50 - 25, rz))
-        if h >= 9:   # a smaller tip crystal riding up the side of the big ones
-            part(f"{cid}_tip", cid, [max(1, w - 2), h // 2, max(1, w - 2)], "crystal_b",
-                 rel=(w / 2 - 0.5, h * 0.55, 0), offset=(0, h / 4, 0), rot=(0, 0, -24))
+        icicle(f"{name}_{k}", name, w, h, "crystal" if k % 2 == 0 else "crystal_b", rel=(dx, -1.5, dz),
+               rot=(rx, (k * 37) % 50 - 25, rz))
+
+
+def hanging(cid, parent, at, h, w=1.5, rot=(0, 0, 0)):
+    """An icicle hanging down from `at` (world)."""
+    bone(cid + "_root", parent, at=at, wrot=(180 + rot[0], rot[1], rot[2]))
+    icicle(cid, cid + "_root", w, h, "crystal_b")
 
 
 cluster("ice_back0", "chest", (2, 36.5, 2), [(0, 0, 5, 21, -22, 4), (-3.5, 1, 4, 15, -16, 24), (3.5, -1, 3, 13, -32, -20),
@@ -264,7 +301,7 @@ FRONT_BOTTOM = []     # the front paws' soles: the hind legs are sized to stand 
 
 def front_leg(s):
     n = "l" if s > 0 else "r"
-    up = part(f"front_leg_{n}", "chest", [11, 16, 13], "fur_leg", at=M((12.5, 23, 14), s), offset=(0, -5.5, 0),
+    up = part(f"front_leg_{n}", "chest", [12, 17, 14], "fur_leg", at=M((12.5, 23, 14), s), offset=(0, -5.5, 0),
               rot=MR((14, 0, 3), s))
     elbow = wpos(up["id"], (0, -12, 0))
     part(f"front_fore_{n}", up["id"], [10, 12, 10], "fur_leg", at=elbow, offset=(0, -5, 0.5), wrot=MR((-12, 0, 2), s))
@@ -366,52 +403,61 @@ for s in (1, -1):
     # rotting sinew at the jaw hinge, and the dark temporal hollow behind the orbit
     part(f"sinew_{n}", "head", [2, 4, 4], "flesh", rel=(s * 7.6, -1.0, 2.0), rot=(0, 0, s * 8))
     part(f"temple_{n}", "head", [1, 3, 5], "hollow", rel=(s * 8.1, 4.5, 5.0))
-# soul eyes: blue soul-fire burning deep in each orbit (a white-hot eye, the orbit lit round it), flames licking up
-# beside the brows, a wisp streaming back along each temple
-SOUL = [".e...e.", ".E..eE.", "eEe.EE.", "EwE.Ewe", "EwEeEwE", "EwWEwWE", "eWwWWwE", ".EWWWEe", "..eWe..",
-        "...W..."]
-WISP = ["...eEe........", "..eEwEEe......", ".eEwfwwEEee.e.", "eEwWWWwwEEEe..", ".eEwfwEEee....", "..eEwEe.......",
-        "...ee........."]
-GLOW_RING = ["e.e.e", "eEeEe", "EEEEE", "EEwEE", "eEWEe"]
+# the eyes: soul-fire glowing flat in the dark of each orbit (painted on, not a ball): an angry slant, a white-hot
+# core, the glow licking out to the outer corner. The left side of the braincase is still furred: a ragged frostbitten
+# ruff over the temple and cheek, an old claw scar raked across it.
+EYE_L = ["......eEe.", "...eeEEwEe", ".eEEwwWWEe", "eEwwWWWwEe", ".eEEwwwEe.", "...eeEe..."]
 for s in (1, -1):
     n = "l" if s > 0 else "r"
     part(f"socket_{n}", "head", [5, 5, 2], "socket", rel=(s * 4.4, 4.6, 11.0))
-    part(f"brow_{n}", "head", [7, 3, 5], "skull", rel=(s * 4.3, 8.3, 11.6), rot=(-14, s * 6, s * 17))
+    part(f"brow_{n}", "head", [7, 3.5, 5], "skull", rel=(s * 4.3, 8.4, 11.6), rot=(-14, s * 6, s * 19))
     part(f"orbit_{n}", "head", [2, 6, 3], "skull", rel=(s * 7.6, 4.4, 11.0), rot=(0, -s * 10, -s * 4))
     part(f"cheek_{n}", "head", [6, 2, 3], "skull", rel=(s * 4.6, 1.4, 11.6), rot=(8, 0, -s * 6))
-    part(f"eye_{n}", "head", [3, 2, 1], "eye", rel=(s * 4.4, 4.2, 12.1))
-    card(f"eye_{n}_glow", f"eye_{n}", GLOW_RING, "flame", rel=(0, 0.6, -0.05), plane="xy")
-    # the fire licks up out of the orbit's outer corner, beside the brow, flaring outward like burning horns
-    card(f"eye_{n}_flame", f"eye_{n}", SOUL, "flame", rel=(s * 2.2, 1.2, 0.7), offset=(0, 4.5, 0), plane="xy",
-         rot=(-18, 0, -s * 20))
-    card(f"eye_{n}_wisp", f"eye_{n}", WISP, "flame", rel=(s * 3.6, 2.4, -1.2), offset=(0, 1.5, -6.0),
-         rot=(0, s * 14, -s * 8))
+    card(f"eye_{n}", "head", EYE_L if s > 0 else [r[::-1] for r in EYE_L], "flame", rel=(s * 4.4, 4.3, 12.06),
+         plane="xy")
     part(f"zygo_{n}", "head", [3, 4, 11], "skull", rel=(s * 9.4, 1.2, 5.5), rot=(0, -s * 8, -s * 6))
+CLAW = ["s....s....s..", "ds....s....s.", ".ds....s....s", "..ds....s....", "...ds....s...", "....d.....s..",
+        ".........d.s.", "..........d.."]
+part("ruff_l", "head", [3.5, 9, 9.5], "fur_bitten", rel=(8.4, 3.8, 3.2), rot=(0, 4, -8),
+     paint={"stamps": [{"face": "left", "at": [2, 3], "art": up(CLAW, 1), "key": SCAR_KEY}]})
+card("ruff_l_fringe", "ruff_l", locks(10, 5, 177, min_len=0.5), "fringe", rel=(1.9, -3.5, 0), offset=(0, -2.5, 0),
+     rot=(0, 0, 12))
+card("ruff_l_spikes", "ruff_l", spikes(9, 4, 178), "fur_spikes", rel=(0.5, 4.5, 0), offset=(0, 2, 0), rot=(0, 0, -20))
 part("glabella", "head", [4, 3, 3], "skull", rel=(0, 7.2, 12.0), rot=(-10, 0, 0))
 # the muzzle: short and broad bone, the nasal aperture, the tooth rows bare to the roots
 part("snout", "head", [12, 7, 6], "skull", rel=(0, -1, 10.5), offset=(0, -0.5, 3), rot=(6, 0, 0))
 part("nasal_bridge", "snout", [6, 2, 7], "skull", rel=(0, 3.0, 2.5), rot=(-8, 0, 0))
 part("snout_tip", "snout", [10, 5, 3], "skull", rel=(0, -1.2, 5.5), offset=(0, -0.3, 1.5), rot=(4, 0, 0))
 part("nasal", "snout_tip", [4, 4, 2], "hollow", rel=(0, 1.2, 2.6),
-     paint={"stamps": [{"face": "front", "at": "top-left", "art": ["d..d", "....", "....", "d..d"],
+     paint={"stamps": [{"face": "front", "at": "top-left", "art": up(["d..d", "....", "....", "d..d"]),
                         "key": {"d": "bone:5"}}]})
 for s in (1, -1):
     part(f"maxilla_{'l' if s > 0 else 'r'}", "snout", [1, 6, 6], "skull_dark", rel=(s * 6.1, -1.0, 3))
-    part(f"sabre_root_{'l' if s > 0 else 'r'}", "snout", [3, 4, 3], "skull", rel=(s * 4.7, -2.6, 4.0),
+    part(f"sabre_root_{'l' if s > 0 else 'r'}", "snout", [3, 4, 3], "skull", rel=(s * 5.0, -2.6, 4.0),
          rot=(0, 0, s * 6))
-card("teeth_up_l", "snout", ["yyyyyy", "yyyyyy", "y.yy.y", "..y..."], "teeth", rel=(5.5, -4.0, 3), offset=(0, -2, 0))
-card("teeth_up_r", "snout", ["yyyyyy", "yyyyyy", "y.yy.y", "..y..."], "teeth", rel=(-5.5, -4.0, 3), offset=(0, -2, 0))
-card("teeth_up_f", "snout_tip", ["yyyyyyyy", "y.yy.yy.", "y.y..y.."], "teeth", rel=(0, -2.8, 2.8), offset=(0, -1.5, 0),
-     plane="xy")
-# the lower jaw: hinged far back so it can gape very wide, a bony flange at the chin sheathing the sabres
-part("jaw", "head", [7, 3, 15], "skull", rel=(0, -3.5, 3.5), offset=(0, -1.5, 7.5), rot=(6, 0, 0))
+TEETH_UP = ["yyyyyyyyyyyy", "yyyyyyyyyyyy", "yyyyyyyyyyyy", "yy.yyyy.yyyy", "y..yyy..yyy.", "y...y...yy..",
+            "....y....y..", "....y......."]
+card("teeth_up_l", "snout", TEETH_UP, "teeth", rel=(5.5, -4.0, 3), offset=(0, -2, 0))
+card("teeth_up_r", "snout", TEETH_UP, "teeth", rel=(-5.5, -4.0, 3), offset=(0, -2, 0))
+card("teeth_up_f", "snout_tip", ["yyyyyyyyyyyyyyyy", "yyyyyyyyyyyyyyyy", "yy.yyy.yyy.yyy.y", "y..yy..yy..yy..y",
+                                 "y...y...y...y..."], "teeth", rel=(0, -2.8, 2.8), offset=(0, -1.25, 0), plane="xy")
+# the lower jaw: massive, hinged far back so it can gape very wide, a heavy chin with bony flanges sheathing the
+# sabres, a row of hooked teeth and a tusk-like canine at each corner
+part("jaw", "head", [9, 4.5, 15], "skull", rel=(0, -3.5, 3.5), offset=(0, -2.25, 7.5), rot=(6, 0, 0))
+part("chin", "jaw", [8, 2.5, 5], "skull", rel=(0, -4.6, 12.0), rot=(-10, 0, 0))
 for s in (1, -1):
-    part(f"jaw_flange_{'l' if s > 0 else 'r'}", "jaw", [1, 4, 3], "skull", rel=(s * 3.0, -3.5, 13.5))
-card("teeth_lo_l", "jaw", [".y...y...y....", "yy.yyy.yyy.yyy", "yyyyyyyyyyyyyy", "yyyyyyyyyyyyyy"], "teeth",
-     rel=(3.4, 0.9, 7.5))
-card("teeth_lo_r", "jaw", [".y...y...y....", "yy.yyy.yyy.yyy", "yyyyyyyyyyyyyy", "yyyyyyyyyyyyyy"], "teeth",
-     rel=(-3.4, 0.9, 7.5))
-card("teeth_lo_f", "jaw", [".y..y.", "yyyyyy"], "teeth", rel=(0, 0.9, 15.1), plane="xy")
+    n = "l" if s > 0 else "r"
+    part(f"jaw_flange_{n}", "jaw", [1.5, 5, 3.5], "skull", rel=(s * 3.9, -4.0, 13.0))
+    part(f"jaw_ridge_{n}", "jaw", [1, 3, 11], "skull_dark", rel=(s * 4.6, -2.5, 6.5))
+    part(f"tusk_{n}", "jaw", [1.5, 3, 1.5], "fang", rel=(s * 3.4, 0.2, 13.9), offset=(0, 1.5, 0), rot=(-8, 0, -s * 6))
+TEETH_LO = ["..y....y....y.....y...", ".yy...yyy..yyy...yyy..", "yyyy.yyyyyyyyyy.yyyyy.",
+            "yyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyyyyyyyyyyyyyyyy", "yyyyyyyyyyyyyyyyyyyyyy"]
+card("teeth_lo_l", "jaw", TEETH_LO, "teeth", rel=(4.3, 1.2, 7.0))
+card("teeth_lo_r", "jaw", TEETH_LO, "teeth", rel=(-4.3, 1.2, 7.0))
+card("teeth_lo_f", "jaw", ["..y..yy..y..", ".yyyyyyyyyy.", "yyyyyyyyyyyy"], "teeth", rel=(0, 0.95, 15.1), plane="xy")
+# frost hanging from the chin: a beard of short icicles
+for k, (dx, h) in enumerate(((-2.5, 4), (0.0, 6), (2.5, 3.5))):
+    hanging(f"chin_icicle{k}", "chin", wpos("chin", (dx, -1.0, 1.0)), h, w=1.0, rot=(8, 0, dx * 3))
 # ice growing out of the bone: crystals bursting from the crown, a cheekbone and the brow
 cluster("skull_ice0", "head", wpos("head", (5.0, 10.0, 1.5)), [(0, 0, 3, 9, -26, -30), (1.5, 2, 2, 6, -8, -50),
                                                                 (-1, -1.5, 2, 5, -50, -14)])
@@ -422,7 +468,7 @@ cluster("skull_ice2", "head", wpos("head", (-3.2, 10.0, 8.5)), [(0, 0, 2, 5, 18,
 # the sabres: two enormous flattened blades curving back, reaching almost to the knees
 for s in (1, -1):
     n = "l" if s > 0 else "r"
-    part(f"fang_{n}", "head", [2, 9, 4], "fang", rel=(s * 4.6, -5.0, 14.5), offset=(0, -4.5, 0), rot=MR((-4, 0, 2), s))
+    part(f"fang_{n}", "head", [2, 9, 4], "fang", rel=(s * 5.4, -5.0, 14.5), offset=(0, -4.5, 0), rot=MR((-4, 0, 2), s))
     part(f"fang_{n}_mid", f"fang_{n}", [2, 6, 3], "fang", rel=(0, -9, -0.2), offset=(0, -3, 0), rot=(12, 0, 0))
     part(f"fang_{n}_tip", f"fang_{n}_mid", [1, 5, 2], "fang_tip", rel=(0, -6, -0.2), offset=(0, -2.5, 0), rot=(16, 0, 0))
 
@@ -433,7 +479,7 @@ card("tail_fringe_r", "tail", locks(8, 5, 124), "fringe", rel=(-3.65, -1.5, -3),
 card("tail_crest", "tail", spikes(7, 4, 122), "fur_spikes", rel=(0, 3.6, -3), offset=(0, 2, 0))
 part("tail_mid", "tail", [4, 4, 5], "bone", rel=(0, 0, -6), offset=(0, 0, -2.5), rot=(-12, 0, 0))
 part("vert0", "tail_mid", [5, 4, 1], "bone", rel=(0, 0, -2))
-card("vert0_spine", "vert0", ["b..", "bb.", "bbb"], "bone", rel=(0, 3.4, 0), plane="yz", rot=(-30, 0, 0))
+card("vert0_spine", "vert0", up(["b..", "bb.", "bbb"]), "bone", rel=(0, 3.4, 0), plane="yz", rot=(-30, 0, 0))
 part("tail_tip", "tail_mid", [6, 6, 6], "ice_club", rel=(0, 0, -5), offset=(0, 0, -2.5), rot=(-10, 0, 0))
 for k, (rx, rz, h) in enumerate(((-60, 0, 7), (-40, 70, 6), (-40, -70, 6), (-120, 30, 5), (-110, -40, 5))):
     part(f"tail_spike{k}", "tail_tip", [2, h, 2], "crystal" if k % 2 == 0 else "crystal_b", rel=(0, 0, -3),
@@ -463,26 +509,33 @@ brush = {"flow": "z", "length": 3.4, "width": 1.0, "rough": 0.55, "overshoot": 0
          "flows": {"ice": "y", "bone": "long"},
          "textures": {"fur": "fur", "mane": "fur", "bone": "organic", "ice": "crystal", "horn": "wood"}}
 
-FROST = {"id": "frost_tips", "op": "drip", "ramp": "fur", "tone": 11.4, "depth": 0.35, "length": 1.2, "width": 0.4,
-         "scale": 1.3, "faces": ["sides", "back", "front"]}
-STRANDS = {"id": "strands", "op": "stripes", "axis": "x", "period": 1.3, "width": 0.3, "shift": -1.6, "wobble": 0.7,
-           "faces": ["front", "back", "top", "bottom"]}
-STRANDS_Z = {"id": "strands_z", "op": "stripes", "axis": "z", "period": 1.4, "width": 0.3, "shift": -1.5, "wobble": 0.8,
-             "faces": ["left", "right"]}
-NOISE = {"id": "clumps", "op": "noise", "scale": 0.9, "amount": 0.45}
-STRIPES = {"id": "stripes", "op": "stripes", "axis": "z", "period": 5.2, "width": 0.36, "wobble": 1.5,
-           "wobble_scale": 2.5, "ramp": "fur", "tone": 0.4, "post": True, "faces": ["left", "right", "top"]}
-LEG_STRIPES = {"id": "stripes", "op": "stripes", "axis": "y", "period": 4.2, "width": 0.34, "wobble": 1.0,
-               "ramp": "fur", "tone": 0.4, "post": True, "faces": ["left", "right", "front", "back"]}
-def frostbite(centers, rough=0.55):
-    """Frostbite: ragged patches of blackened dead flesh, each crusted round with white rime and ice.
-    centers: [(x, y, z, r)] in the part's own coordinates (the flesh and its rime share them)."""
+# rime on the upper edges: frost caught in the fur along the top of each part
+FROST = {"id": "frost_tips", "op": "drip", "off": True}
+# the fur itself: rows of pointed locks lying down and back, dark at the roots, strands along them, frost-pale tips,
+# the dark undercoat showing in the partings (lowpix painter op `fur`)
+STRANDS = {"id": "strands", "op": "fur", "flow": [0, -1, -0.55], "flow_cap": [0, 0, -1], "size": [4.5, 3.5],
+           "length": 1.6, "length_jitter": 0.2, "curl": 0.3, "gradient": 2.8, "edge": 0.9, "side": 0.6,
+           "strands": 0.3, "jitter": 0.3, "under": -1.8, "shadow": -1.2, "matted": 0.18, "matted_shift": -0.6,
+           "tip_from": 0.7, "tip_shift": 1.2}
+FUR_FROST = dict(STRANDS, tip_ramp="fur", tip_tone=9.4, tip_gradient=2.0)
+STRANDS_Z = {"id": "strands_z", "op": "fill", "off": True}
+NOISE = {"id": "clumps", "op": "noise", "scale": 2.4, "amount": 0.3}
+# faint dark bands across the back and flanks (a predator's broken pattern under the fur)
+STRIPES = {"id": "stripes", "op": "stripes", "axis": "z", "period": 6.5, "width": 0.3, "wobble": 1.5,
+           "wobble_scale": 2.5, "shift": -1.3, "faces": ["left", "right", "top"]}
+LEG_STRIPES = {"id": "stripes", "op": "stripes", "axis": "y", "period": 5.0, "width": 0.3, "wobble": 1.0,
+               "shift": -1.2, "faces": ["left", "right", "front", "back"]}
+def frostbite(centers, rough=0.8):
+    """Frostbite: ragged patches of blackened dead flesh, bruised darker at the heart, flecked with rime at the edge.
+    centers: [(x, y, z, r)] in the part's own coordinates."""
     return [{"id": "frostbite", "op": "spots", "centers": [[x, y, z, r * 0.8] for x, y, z, r in centers],
-             "roughness": rough, "ramp": "bitten", "tone": 2.6, "post": True},
-            {"id": "frostbite_bruise", "op": "spots", "centers": [[x, y, z, r * 0.45] for x, y, z, r in centers],
-             "roughness": rough, "ramp": "bitten", "tone": 1.0, "post": True},
-            {"id": "rime_crust", "op": "spots", "centers": [list(c) for c in centers], "roughness": rough, "ring": 0.7,
-             "gaps": 0.0, "ramp": "mane", "tone": 11, "post": True}]
+             "roughness": rough, "rough_scale": 1.2, "ramp": "bitten", "tone": 3.0},
+            {"id": "frostbite_bruise", "op": "spots", "centers": [[x, y, z, r * 0.4] for x, y, z, r in centers],
+             "roughness": rough, "ramp": "bitten", "tone": 1.4},
+            {"id": "rime_crust", "op": "spots", "centers": [[x, y, z, r * 0.95] for x, y, z, r in centers],
+             "roughness": 0.9, "ring": 0.85, "gaps": 0.6, "ramp": "mane", "tone": 8.5}]
+
+
 FRINGE_KEY = {"t": "fur:11", "m": "fur:9"}
 MANE_KEY = {"t": "mane:11", "m": "mane:9"}
 
@@ -542,13 +595,13 @@ styles = {
     # the skull: bone white and ivory, sutures and deep cracks, old stains, rime on the upper edges, dark outlines
     "skull": {"ramp": "bone", "tone": 8.6, "rim": {"light_shift": 1.4, "dark_shift": -1.8, "outline": "dark"},
               "brush": {"off": True},
-              "layers": [{"id": "grain", "op": "noise", "scale": 0.6, "amount": 0.8},
-                         {"id": "stain", "op": "patches", "scale": 1.6, "threshold": 0.6, "shift": -1.6},
-                         {"id": "sutures", "op": "cracks", "scale": 2.4, "width": 0.05, "shift": -3.6},
-                         {"id": "cracks", "op": "cracks", "scale": 3.4, "width": 0.09, "shift": -6.0, "seed": 5,
+              "layers": [{"id": "grain", "op": "noise", "scale": 1.6, "amount": 0.4},
+                         {"id": "stain", "op": "patches", "scale": 2.6, "threshold": 0.66, "shift": -1.0},
+                         {"id": "sutures", "op": "cracks", "scale": 3.4, "width": 0.03, "shift": -2.6},
+                         {"id": "cracks", "op": "cracks", "scale": 4.4, "width": 0.05, "shift": -5.0, "seed": 5,
                           "bevel": {"shadow": 0, "highlight": 1, "highlight_shift": 1.0}},
                          # frost-cracked: hairline cracks packed with pale blue ice
-                         {"id": "frost_cracks", "op": "cracks", "scale": 2.6, "width": 0.05, "ramp": "ice",
+                         {"id": "frost_cracks", "op": "cracks", "scale": 3.6, "width": 0.03, "ramp": "ice",
                           "tone": 8.6, "seed": 11},
                          {"id": "under", "op": "gradient", "axis": "y", "amount": 1.2},
                          {"id": "rime", "op": "drip", "ramp": "ice", "tone": 10.4, "depth": 0.22, "length": 0.8,
@@ -575,11 +628,11 @@ styles = {
     "mane": {"ramp": "mane", "tone": 6.0, "layers": [
         {"id": "dark_root", "op": "gradient", "axis": "y", "amount": 1.6}, NOISE,
         dict(STRANDS, shift=-2.2, period=1.1, width=0.35), dict(STRANDS_Z, shift=-2.2, period=1.1, width=0.35),
-        {"id": "white_tips", "op": "drip", "ramp": "mane", "tone": 10.6, "depth": 0.5, "length": 1.6, "width": 0.4,
+        {"id": "white_tips", "op": "drip", "off": True, "ramp": "mane", "tone": 10.6, "depth": 0.5, "length": 1.6, "width": 0.4,
          "scale": 1.2, "faces": ["sides", "back", "front"]}]},
     "mane_dark": {"ramp": "mane", "tone": 4.4, "layers": [NOISE, dict(STRANDS, shift=-2.2, period=1.0, width=0.35),
                                                           dict(STRANDS_Z, shift=-2.2, period=1.0, width=0.35),
-                                                          {"id": "white_tips", "op": "drip", "ramp": "mane",
+                                                          {"id": "white_tips", "op": "drip", "off": True, "ramp": "mane",
                                                            "tone": 9.6, "depth": 0.5, "length": 1.4, "width": 0.4,
                                                            "scale": 1.2, "faces": ["sides", "back", "front"]}]},
     "mane_fringe": {"ramp": "mane", "tone": 6.4, "art_key": MANE_KEY, "brush": {"off": True},
@@ -627,7 +680,7 @@ styles = {
     "hollow": {"ramp": "cavity", "tone": 1.0, "light": 0.2, "brush": {"off": True}},
     # a deep orbit: near-black, a bone lip at the corners, the lower inner edge lit cold blue by the fire inside
     "socket": {"ramp": "cavity", "tone": 0.6, "light": 0.2, "brush": {"off": True},
-               "stamps": [{"face": "front", "at": "top-left", "art": ["bd.db", "d...d", ".....", "s...s", "bsssb"],
+               "stamps": [{"face": "front", "at": "top-left", "art": up(["bd.db", "d...d", ".....", "s...s", "bsssb"]),
                            "key": {"b": "bone:5", "d": "cavity:3", "s": "soul:2"}}]},
     "teeth": {"ramp": "bone", "tone": 9.4, "art_key": {}, "brush": {"off": True},
               "layers": [{"id": "root", "op": "gradient", "axis": "y", "amount": 1.6}]},
@@ -642,11 +695,28 @@ styles = {
                         "key": {"w": "soul:8", "b": "soul:7", "d": "soul:5"}}]},
 }
 
-# the paws: frostbite on the tops of the front paws and the hind feet (the toes stay plain)
-styles["paw_front"] = dict(styles["paw"], layers=styles["paw"]["layers"] + frostbite(
-    [(3, 1.0, 3.5, 3.2), (-3, 1.0, -0.5, 2.8), (-6, -1, 5, 2.4), (6, -1, 1, 2.2)]))
-styles["paw_back"] = dict(styles["paw"], layers=styles["paw"]["layers"] + frostbite(
-    [(2, 2.0, 0.5, 3.0), (-3, 1.5, -3, 2.4), (-5, -0.5, 3, 2.0)]))
+# fur is painted by the `fur` op: the brush would smear its locks; the big body masses get frost-pale tips
+for _n in ("fur_body", "fur_torn", "fur_neck", "fur_bitten", "fur_tail", "fur", "fur_leg", "paw", "mane", "mane_dark"):
+    styles[_n]["brush"] = {"off": True}
+    styles[_n]["rim"] = {"light_shift": 0.6, "dark_shift": -0.8}
+styles["mane"]["tone"] = 5.4
+styles["mane_dark"]["tone"] = 4.0
+for _n in ("fur_body", "fur_torn", "fur_neck", "fur"):
+    styles[_n]["layers"] = [FUR_FROST if l is STRANDS else l for l in styles[_n]["layers"]]
+styles["fur_leg"]["layers"] = [dict(l, flow=[0, -1, 0.1], size=[3.0, 2.6]) if l.get("op") == "fur" else l
+                               for l in styles["fur_leg"]["layers"]]
+styles["fur_tail"]["layers"] = [dict(l, flow=[0, -0.5, -1], size=[3.0, 2.5]) if l.get("op") == "fur" else l
+                                for l in styles["fur_tail"]["layers"]]
+styles["fur_neck"]["layers"] = [dict(l, flow=[0, -0.7, -1]) if l.get("op") == "fur" else l
+                                for l in styles["fur_neck"]["layers"]]
+for _n in ("mane", "mane_dark"):
+    styles[_n]["layers"] = [dict(l, size=[5.0, 4.0], length=1.7, gradient=3.0, tip_shift=2.0, under=-2.4,
+                                 strands=0.45)
+                            if l.get("op") == "fur" else l for l in styles[_n]["layers"]]
+
+# the paws stay clean dark fur (frostbite spots there read as eyes)
+styles["paw_front"] = styles["paw"]
+styles["paw_back"] = styles["paw"]
 
 # ======================================================================= animation: pose timelines + ground lock
 LEGS_F = ("front_leg", "front_fore", "front_paw")
@@ -768,25 +838,13 @@ FLAMES = ("eye_l_flame", "eye_r_flame", "eye_l_wisp", "eye_r_wisp")
 
 
 def flames(sx=0.0, sy=0.0, sz=0.0):
-    """Scale all four eye flames (offsets from 1)."""
-    return {f: {"s": [sx, sy, sz]} for f in FLAMES}
+    """The eyes are painted flat now (no flame cards): their glow is the renderer's (brighter when enraged)."""
+    return {}
 
 
 def flicker(length, rate=7.0, amp=1.0):
-    """Ice-fire flicker: the flames stretch, shrink and lick sideways, each on its own beat."""
-    c, c2 = max(1, round(length * rate)), max(1, round(length * rate * 0.6))
-    out = []
-    for k, f in enumerate(FLAMES):
-        ph = 0.13 * k
-        if "wisp" in f:
-            out.append({"part": f, "channel": "scale", "osc": {"amp": [0, 0.3 * amp, 0.28 * amp], "cycles": c,
-                                                               "phase": ph}})
-            out.append({"part": f, "axis": "y", "osc": {"amp": 7 * amp, "cycles": c2, "phase": ph + 0.3}})
-        else:
-            out.append({"part": f, "channel": "scale", "osc": {"amp": [0.16 * amp, 0.32 * amp, 0], "cycles": c,
-                                                               "phase": ph}})
-            out.append({"part": f, "axis": "z", "osc": {"amp": 9 * amp, "cycles": c2, "phase": ph + 0.25}})
-    return out
+    """No flame cards any more: the soul fire is particles from the eyes (client.boss.FrostMaulerRenderer)."""
+    return []
 
 
 # rearing roar: the body pitches up about the hip joints, the hind legs stay planted, the forelegs rake the air with
@@ -896,8 +954,7 @@ ANIM["run"] = {"length": L, "loop": True, "tracks": (
         {"part": "mane_neck", "channel": "scale", "osc": {"amp": [0.03, 0.08, 0.03], "cycles": 1, "phase": 0.65}},
         {"part": "throat_fringe", "axis": "x", "osc": {"amp": -14, "cycles": 1, "phase": 0.6, "bias": -10}},
         {"part": "brisket_fringe", "axis": "x", "osc": {"amp": -14, "cycles": 1, "phase": 0.6, "bias": -10}},
-    ] + flicker(L, amp=1.3) + [{"part": f, "axis": "y" if "wisp" in f else "x",
-                                "osc": {"amp": 0, "cycles": 1, "bias": -20 if "wisp" not in f else 0}} for f in FLAMES]),
+    ] + flicker(L, amp=1.3)),
     "_lock": {"lift": [[0, 0], [0.2, 0], [0.25, 1.6, "out"], [0.29, 0, "in"], [0.5, 0], [0.59, 4.2, "out"],
                        [0.66, 1.4], [0.7, 0, "in"]]}}
 
@@ -992,6 +1049,19 @@ ANIM["wake"] = timeline(3.0, [
            {"part": "front_paw_l", "axis": "x", "keys": [[0, 0], [1.05, 0], [1.12, -18, "out"], [1.25, 0]]}]
     + flicker(3.0))
 
+# sit: tamed and told to stay: down on its haunches, forelegs braced, breathing slowly, looking about, the bobtail
+# twitching, a slow blink
+ANIM["sit"] = timeline(3.0, [(0.0, add(SIT, r("jaw", -8)), None), (3.0, add(SIT, r("jaw", -8)), None)], loop=True, extra=[
+    {"part": "chest", "channel": "scale", "osc": {"amp": [0.025, 0, 0.012], "cycles": 2}},
+    {"part": "mane", "channel": "scale", "osc": {"amp": [0.03, 0.05, 0.03], "cycles": 2, "phase": 0.1}},
+    {"part": "neck", "axis": "y", "keys": [[0, 0], [0.8, 14], [1.5, 14], [2.1, -10], [2.6, -10], [3.0, 0]], "ease": "smooth"},
+    {"part": "head", "axis": "z", "keys": [[0, 0], [0.9, -5], [1.4, -5], [2.2, 4], [2.6, 4], [3.0, 0]], "ease": "smooth"},
+    {"part": "jaw", "axis": "x", "osc": {"amp": 2, "cycles": 2, "phase": 0.5, "bias": 2}},
+    {"part": "eye_l", "channel": "scale", "keys": [[0, [0, 0, 0]], [1.9, [0, 0, 0]], [2.0, [0, -0.85, 0]], [2.15, [0, 0, 0]]]},
+    {"part": "eye_r", "channel": "scale", "keys": [[0, [0, 0, 0]], [1.9, [0, 0, 0]], [2.0, [0, -0.85, 0]], [2.15, [0, 0, 0]]]},
+    {"parts": ["tail", "tail_mid", "tail_tip"], "wave": {"axis": "y", "amp": 6, "cycles": 2, "lag": 0.16, "growth": 1.3}},
+])
+
 # death: hit, a last gaping howl, staggers, the forelegs give, crashes down, rolls onto its left flank (the bare ribs
 # and the skull face up), a last breath; the eye-fire gutters out
 DEATH_HOWL = add(r("body", -6), r("chest", -4), r("neck", -24), r("head", -14), r("jaw", 62),
@@ -1066,12 +1136,11 @@ spec = {
                    "a cage of bare ribs over a frost core on its right flank, two massive sabre fangs. "
                    "Minecraft pixel units, density 1: exports 1:1 to a vanilla entity model (fur fringes are cards).",
     "author": "lowpix example", "license": "CC0-1.0",
-    "density": 1,
+    "density": D,
     "budget": {"tris": 4000, "colors": 96},
     "light": light,
     "brush": brush,
-    "minecraft": {"fps": 20, "glow_parts": ["eye_l", "eye_r", "frost_core", "eye_l_flame", "eye_r_flame", "eye_l_wisp",
-                                            "eye_r_wisp", "eye_l_glow", "eye_r_glow"]},
+    "minecraft": {"fps": 20, "glow_parts": ["eye_l", "eye_r", "frost_core"]},
     "anim_ground_tolerance": 0.5,
     "render": {"background": "#232838", "hero": [-40, 16], "shadow": 0.5},
     "palette": {"ramps": ramps},
@@ -1086,7 +1155,7 @@ if __name__ == "__main__":
     sys.path.insert(0, ROOT)
     from lowpix.geometry import expand_instances
     from lowpix.mathutil import transform_points
-    lo = min(float(transform_points(i.world, f.pts)[:, 1].min()) for i in expand_instances(P, 1.0) for f in i.faces)
+    lo = min(float(transform_points(i.world, f.pts)[:, 1].min()) for i in expand_instances(P, float(D)) for f in i.faces)
     P[0]["pivot"][1] = round(P[0]["pivot"][1] - lo, 4)
     ground_lock(spec)
     with open(out, "w") as fh:
