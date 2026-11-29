@@ -1,12 +1,16 @@
 package dev.lowpix.winterworks.endgear;
 
+import dev.lowpix.winterworks.end.FallingMeteorite;
 import dev.lowpix.winterworks.end.Petrify;
 import dev.lowpix.winterworks.registry.EndSounds;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -21,24 +25,42 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Monolith Wand (docs/END_UPDATE.md section 11): use it on a living entity within 24 blocks (in sight) to petrify
- * it for 10 s in an invulnerable obsidian shell (end.Petrify). The shot is a crackling beam from the eye, violet turning to
- * meteor fire, spitting meteor sparks, that strikes with a hot flash, a burst of sparks and a hiss (client.endgear.GearEffects;
- * section 16). 3 s cooldown, 1 durability per petrification; bosses (winterworks:petrify_immune) shrug it off (the beam
- * fizzles grey: cooldown, no wear).
+ * The Monolith Wand (docs/END_UPDATE.md sections 11, 16 and 17).
+ *
+ * <p><b>Use</b> it on a living entity within 24 blocks (in sight) to petrify it for 10 s in an invulnerable obsidian
+ * shell (end.Petrify): a crackling beam from the eye, violet turning to meteor fire, the crown's serpents lunging
+ * (client.endgear.GearEffects, MonolithWandRenderer). 3 s cooldown, 1 durability per petrification; bosses
+ * (winterworks:petrify_immune) shrug it off (the beam fizzles grey: cooldown, no wear).
+ *
+ * <p><b>Sneak and hold use</b> to charge it with the Monolith's violet energy ({@link #CHARGE_TICKS}, 3 s): energy streams
+ * spiral in from all round into the crystal, the serpents rear back and hiss, the eye blazes, a hum rises and a ring
+ * round the crosshair fills (client.endgear.WandFx). Let go at full charge to <b>summon a meteorite</b> onto the block
+ * you look at, up to {@link #METEOR_RANGE} blocks away: a ring of violet runes lights up there, and a burning meteorite
+ * (end.FallingMeteorite, the wand kind) streaks down onto it and blasts everything near but you
+ * (end.MeteorImpact.wandImpact). {@link #METEOR_COOLDOWN} ticks of cooldown and {@link #METEOR_WEAR} durability. Let go
+ * early, or with nothing in reach, and the charge fizzles (no cooldown, no wear).
  */
 public class MonolithWandItem extends Item {
     public static final double RANGE = 24.0;
     public static final int PETRIFY_TICKS = 200, COOLDOWN = 60;
+    /** Ticks of charging to summon a meteorite. */
+    public static final int CHARGE_TICKS = 60;
+    /** How far the meteorite can be called (blocks), its cooldown (ticks) and what it costs the wand. */
+    public static final double METEOR_RANGE = 48.0;
+    public static final int METEOR_COOLDOWN = 240, METEOR_WEAR = 4;
+    private static final int USE_DURATION = 72000;
 
     public MonolithWandItem(Properties p) {
         super(p);
@@ -47,6 +69,14 @@ public class MonolithWandItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (player.isShiftKeyDown()) {   // the charge
+            player.startUsingItem(hand);
+            if (!level.isClientSide) {
+                level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), EndSounds.WAND_HISS, SoundSource.PLAYERS, 0.55f,
+                        1.15f + level.random.nextFloat() * 0.1f);
+            }
+            return InteractionResultHolder.consume(stack);
+        }
         LivingEntity target = target(player);
         if (target == null) {
             return InteractionResultHolder.pass(stack);
@@ -57,6 +87,132 @@ public class MonolithWandItem extends Item {
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return USE_DURATION;
+    }
+
+    @Override
+    public UseAnim getUseAnimation(ItemStack stack) {
+        return UseAnim.NONE;   // the arms and the first-person staff are posed by client.endgear (WandPoses, MonolithWandRenderer)
+    }
+
+    /** While charging: the serpents hiss as the charge builds, a chime at full charge, and the wand lights its holder. */
+    @Override
+    public void onUseTick(Level level, LivingEntity entity, ItemStack stack, int remaining) {
+        if (!(level instanceof ServerLevel sl)) {
+            return;
+        }
+        int t = USE_DURATION - remaining;
+        double x = entity.getX(), y = entity.getEyeY(), z = entity.getZ();
+        if (t == 14 || t == 36) {
+            level.playSound(null, x, y, z, EndSounds.WAND_HISS, SoundSource.PLAYERS, 0.5f + t / 120f, 0.95f + level.random.nextFloat() * 0.15f);
+        }
+        if (t == CHARGE_TICKS) {
+            level.playSound(null, x, y, z, EndSounds.WAND_CHARGED, SoundSource.PLAYERS, 1.0f, 1.0f);
+            level.playSound(null, x, y, z, EndSounds.WAND_HISS, SoundSource.PLAYERS, 0.8f, 0.85f);
+        }
+        if (t >= CHARGE_TICKS / 2 && t % 4 == 0) {   // the crystal's glow lights the holder (a flash that fades by itself)
+            ImpactLightBlock.flash(sl, BlockPos.containing(x, y + 0.3, z), 6 + Math.min(8, (t - CHARGE_TICKS / 2) / 4));
+        }
+    }
+
+    @Override
+    public void releaseUsing(ItemStack stack, Level level, LivingEntity entity, int timeLeft) {
+        if (!(level instanceof ServerLevel sl) || !(entity instanceof Player player)) {
+            return;
+        }
+        int t = USE_DURATION - timeLeft;
+        InteractionHand hand = entity.getUsedItemHand();
+        if (t < CHARGE_TICKS || !summon(sl, player, hand)) {
+            fizzle(sl, player);
+        }
+    }
+
+    /** How long `e` has been charging a Monolith Wand (ticks), or 0. Both sides. */
+    public static int chargeTicks(LivingEntity e) {
+        return e.isUsingItem() && e.getUseItem().getItem() instanceof MonolithWandItem ? e.getTicksUsingItem() : 0;
+    }
+
+    /** The charge, 0..1 (1 = ready to summon). */
+    public static float charge(LivingEntity e, float partial) {
+        int t = chargeTicks(e);
+        return t <= 0 ? 0f : Math.min(1f, (t + partial) / CHARGE_TICKS);
+    }
+
+    // ------------------------------------------------------------------------------------------------ the meteorite
+
+    /**
+     * Calls a meteorite down where `player` is looking (within METEOR_RANGE): the ring of runes, the meteor, sounds,
+     * cooldown and wear. False (and nothing happens) if there is nothing in reach to strike.
+     */
+    public static boolean summon(ServerLevel level, Player player, InteractionHand hand) {
+        BlockHitResult hit = aim(player);
+        if (hit.getType() == HitResult.Type.MISS) {
+            return false;
+        }
+        Vec3 target = landing(level, hit);
+        FallingMeteorite m = FallingMeteorite.summon(level, player, target, level.random.nextLong());
+        int eta = FallingMeteorite.flightTicks(m.position(), target);
+        send(player, new EndGearPayloads.WandSummon(player.getId(), target, eta));
+        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), EndSounds.WAND_SUMMON, SoundSource.PLAYERS, 1.2f, 1.0f);
+        level.playSound(null, target.x, target.y, target.z, EndSounds.WAND_RUNES, SoundSource.PLAYERS, 1.5f, 1.0f);
+        ItemStack stack = player.getItemInHand(hand);
+        player.getCooldowns().addCooldown(stack.getItem(), METEOR_COOLDOWN);
+        player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+        stack.hurtAndBreak(METEOR_WEAR, player, LivingEntity.getSlotForHand(hand));
+        player.swing(hand, true);
+        return true;
+    }
+
+    /** The charge comes to nothing: a sputter and a fizzle (no cooldown, no wear). */
+    public static void fizzle(ServerLevel level, Player player) {
+        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), EndSounds.WAND_FIZZLE, SoundSource.PLAYERS, 0.9f,
+                0.95f + level.random.nextFloat() * 0.1f);
+        send(player, new EndGearPayloads.WandFizzle(player.getId()));
+    }
+
+    /** What `player` is aiming the meteorite at: the first block (or fluid surface) along their view, within range. */
+    public static BlockHitResult aim(Player player) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 end = eye.add(player.getViewVector(1f).scale(METEOR_RANGE));
+        return player.level().clip(new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, player));
+    }
+
+    /**
+     * Where the meteorite lands for an aim that hit something: on the top it hit, or, for the side of a wall or the
+     * underside of a ledge, on the ground in front of it (up to 16 blocks below).
+     */
+    public static Vec3 landing(Level level, BlockHitResult hit) {
+        if (hit.getDirection() == Direction.UP) {
+            return hit.getLocation();
+        }
+        BlockPos air = hit.getBlockPos().relative(hit.getDirection());
+        for (int dy = 0; dy > -16; dy--) {
+            BlockPos p = air.offset(0, dy, 0), below = p.below();
+            VoxelShape shape = level.getBlockState(below).getCollisionShape(level, below);
+            if (!shape.isEmpty()) {
+                return new Vec3(p.getX() + 0.5, below.getY() + shape.max(Direction.Axis.Y), p.getZ() + 0.5);
+            }
+            if (!level.getFluidState(below).isEmpty()) {
+                return new Vec3(p.getX() + 0.5, below.getY() + level.getFluidState(below).getHeight(level, below), p.getZ() + 0.5);
+            }
+        }
+        return hit.getLocation();
+    }
+
+    /** Sends a wand effect to everyone who sees `player`, and to them. */
+    private static void send(Player player, CustomPacketPayload payload) {
+        for (ServerPlayer p : PlayerLookup.tracking(player)) {
+            ServerPlayNetworking.send(p, payload);
+        }
+        if (player instanceof ServerPlayer self && !PlayerLookup.tracking(player).contains(self)) {
+            ServerPlayNetworking.send(self, payload);
+        }
+    }
+
+    // ------------------------------------------------------------------------------------------------ petrification
+
     /** Petrifies `target` (unless it's a boss), with beam, sound, cooldown and wear. Returns true if it was petrified. */
     public static boolean fire(ServerLevel level, Player player, InteractionHand hand, LivingEntity target) {
         ItemStack stack = player.getItemInHand(hand);
@@ -66,15 +222,11 @@ public class MonolithWandItem extends Item {
         }
         Vec3 from = player.getEyePosition().add(player.getViewVector(1f).scale(1.1)).add(0, -0.3, 0);   // the wand's tip
         Vec3 to = target.getBoundingBox().getCenter();
-        EndGearPayloads.WandBeam beam = new EndGearPayloads.WandBeam(from, to, resisted);
-        for (ServerPlayer p : PlayerLookup.tracking(player)) {
-            ServerPlayNetworking.send(p, beam);
-        }
-        if (player instanceof ServerPlayer self && !PlayerLookup.tracking(player).contains(self)) {
-            ServerPlayNetworking.send(self, beam);
-        }
+        send(player, new EndGearPayloads.WandBeam(player.getId(), from, to, resisted));
         level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), EndSounds.WAND_PETRIFY, SoundSource.PLAYERS, 1.0f,
                 resisted ? 0.6f : 0.95f + level.random.nextFloat() * 0.1f);
+        level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), EndSounds.WAND_HISS, SoundSource.PLAYERS, 0.6f,
+                1.3f + level.random.nextFloat() * 0.1f);
         if (resisted) {
             level.playSound(null, target.getX(), target.getEyeY(), target.getZ(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.8f, 0.6f);
         } else {   // the hot strike: a crack of meteor fire
@@ -109,5 +261,6 @@ public class MonolithWandItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("item.winterworks.monolith_wand.tip").withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("item.winterworks.monolith_wand.tip2").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -2,6 +2,7 @@ package dev.lowpix.winterworks.end;
 
 import dev.lowpix.winterworks.registry.EndEntities;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
@@ -30,6 +32,10 @@ import org.joml.Vector3f;
  * crater's source of smoke, then goes. Its {@code seed} picks the crater's shape and whether it has a core. Made by
  * {@link #launch} (MeteorShower, {@code /winterworks meteor}). Drawn by client.end.FallingMeteoriteRenderer; its trail,
  * whistle, flash and smoke are client.end.MeteorClient's.
+ *
+ * <p>A meteor summoned by the Monolith Wand ({@link #summon}, docs/END_UPDATE.md section 17) is the {@link #WAND} kind: it
+ * comes down steeply in front of its caster onto the block they aimed at, trails violet as well as fire, and lands with
+ * MeteorImpact.wandImpact (a smaller blast that spares its caster, a scorched crater only where mobGriefing allows).
  */
 public class FallingMeteorite extends Entity {
     /** Blocks a tick as it enters the sky, and its top speed (it speeds up 1.5% a tick). */
@@ -39,15 +45,24 @@ public class FallingMeteorite extends Entity {
     /** Ticks the crater smokes after the crash. */
     public static final int SMOULDER = 600;
     public static final byte FLYING = 0, CRASHED = 1, BURST = 2;
+    /** Kinds: a meteor from the sky (MeteorShower), or one summoned by the Monolith Wand. */
+    public static final byte SKY = 0, WAND = 1;
+    /** Ticks a wand meteor's little crater smokes. */
+    public static final int WAND_SMOULDER = 160;
+    /** How high over its target a wand meteor starts (less under a roof). */
+    public static final double WAND_HEIGHT = 52.0;
 
     private static final EntityDataAccessor<Byte> STATE = SynchedEntityData.defineId(FallingMeteorite.class, EntityDataSerializers.BYTE);
     /** Where it hit (so every client flashes at the same spot). */
     private static final EntityDataAccessor<Vector3f> IMPACT = SynchedEntityData.defineId(FallingMeteorite.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Byte> KIND = SynchedEntityData.defineId(FallingMeteorite.class, EntityDataSerializers.BYTE);
 
     /** Client hooks (client.end.MeteorClient): every client tick, and once when it crashes. */
     public static Consumer<FallingMeteorite> clientTick = m -> {}, clientImpact = m -> {};
 
     private long seed;
+    /** Who summoned it (a wand meteor), server side. */
+    @Nullable private UUID owner;
     /** Ticks since the crash (server and client). */
     private int sinceImpact;
     /** Client: it was seen in flight (so a late-loaded smouldering one doesn't flash), and its crash was seen. */
@@ -65,14 +80,65 @@ public class FallingMeteorite extends Entity {
      * core, MeteorImpact.hasCore). Returns it, in the level.
      */
     public static FallingMeteorite launch(ServerLevel level, Vec3 from, Vec3 target, long seed) {
+        FallingMeteorite m = create(level, from, target, seed);
+        level.addFreshEntity(m);
+        return m;
+    }
+
+    private static FallingMeteorite create(ServerLevel level, Vec3 from, Vec3 target, long seed) {
         FallingMeteorite m = new FallingMeteorite(EndEntities.FALLING_METEORITE, level);
         Vec3 dir = target.subtract(from);
         dir = dir.lengthSqr() < 1e-6 ? new Vec3(0, -1, 0) : dir.normalize();
         m.seed = seed;
         m.moveTo(from.x, from.y, from.z, (float) (Mth.atan2(dir.x, dir.z) * Mth.RAD_TO_DEG), (float) (Mth.atan2(dir.y, dir.horizontalDistance()) * Mth.RAD_TO_DEG));
         m.setDeltaMovement(dir.scale(SPEED));
+        return m;
+    }
+
+    /**
+     * The Monolith Wand's meteor: summoned by `owner` onto `target` (the point they aimed at), it starts high over it
+     * and off to the far side, so the caster sees it streak down the whole way ({@link #wandStart}). Returns it, in the
+     * level.
+     */
+    public static FallingMeteorite summon(ServerLevel level, @Nullable Entity owner, Vec3 target, long seed) {
+        Vec3 from = wandStart(level, owner == null ? null : owner.position(), target, level.random);
+        FallingMeteorite m = create(level, from, target, seed);
+        m.entityData.set(KIND, WAND);
+        m.owner = owner == null ? null : owner.getUUID();
         level.addFreshEntity(m);
         return m;
+    }
+
+    /**
+     * Where a wand meteor aimed at `target` starts: {@link #WAND_HEIGHT} over it, 18 blocks further from the caster and
+     * a little to one side (steep, coming in toward them), with a clear line down to the target; failing that straight
+     * over it, under any roof.
+     */
+    public static Vec3 wandStart(ServerLevel level, @Nullable Vec3 caster, Vec3 target, RandomSource r) {
+        Vec3 away = caster == null ? new Vec3(1, 0, 0) : new Vec3(target.x - caster.x, 0, target.z - caster.z);
+        away = away.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : away.normalize();
+        Vec3 side = new Vec3(-away.z, 0, away.x).scale(r.nextBoolean() ? 1 : -1);
+        Vec3 aimed = target.add(away.scale(18)).add(side.scale(6 + r.nextDouble() * 4)).add(0, WAND_HEIGHT, 0);
+        Vec3 near = target.add(0, 0.6, 0);
+        if (level.clip(new ClipContext(aimed, near, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()))
+                .getType() == HitResult.Type.MISS) {
+            return aimed;
+        }
+        BlockHitResult roof = level.clip(new ClipContext(near, near.add(0, WAND_HEIGHT, 0), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, CollisionContext.empty()));
+        return roof.getType() == HitResult.Type.MISS ? near.add(0, WAND_HEIGHT, 0) : roof.getLocation().subtract(0, 0.6, 0);
+    }
+
+    /** Ticks a meteor flying from `from` to `to` takes (it speeds up 1.5% a tick to MAX_SPEED). */
+    public static int flightTicks(Vec3 from, Vec3 to) {
+        double left = from.distanceTo(to), v = SPEED;
+        int t = 0;
+        while (left > 0 && t < MAX_FLIGHT) {
+            left -= v;
+            v = Math.min(MAX_SPEED, v * 1.015);
+            t++;
+        }
+        return t;
     }
 
     /**
@@ -92,6 +158,22 @@ public class FallingMeteorite extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(STATE, FLYING);
         builder.define(IMPACT, new Vector3f());
+        builder.define(KIND, SKY);
+    }
+
+    public byte kind() {
+        return entityData.get(KIND);
+    }
+
+    /** Summoned by the Monolith Wand. */
+    public boolean wand() {
+        return kind() == WAND;
+    }
+
+    /** Its summoner, if a wand meteor whose summoner is in this level. */
+    @Nullable
+    public Entity owner() {
+        return owner != null && level() instanceof ServerLevel sl ? sl.getEntity(owner) : null;
     }
 
     public byte state() {
@@ -141,7 +223,7 @@ public class FallingMeteorite extends Entity {
             }
         } else {
             sinceImpact++;
-            if (!level().isClientSide && sinceImpact > SMOULDER) {
+            if (!level().isClientSide && sinceImpact > (wand() ? WAND_SMOULDER : SMOULDER)) {
                 discard();
             }
         }
@@ -152,13 +234,17 @@ public class FallingMeteorite extends Entity {
 
     /** Crashes at `at`, having hit the block `hit`: the flash, shockwave and crater (MeteorImpact), then it smoulders. */
     public void crash(ServerLevel level, Vec3 at, BlockPos hit) {
-        boolean safe = MeteorImpact.safe(level, hit);
+        boolean safe = !wand() && MeteorImpact.safe(level, hit);
         setPos(at);
         setDeltaMovement(Vec3.ZERO);
         entityData.set(IMPACT, new Vector3f((float) at.x, (float) at.y, (float) at.z));
         entityData.set(STATE, safe ? BURST : CRASHED);
         sinceImpact = 0;
-        MeteorImpact.impact(level, at, hit, seed, safe, this);
+        if (wand()) {
+            MeteorImpact.wandImpact(level, at, hit, owner(), this);
+        } else {
+            MeteorImpact.impact(level, at, hit, seed, safe, this);
+        }
     }
 
     /** Client: the crash arrives with its impact point (both values are set before this runs). */
@@ -213,6 +299,8 @@ public class FallingMeteorite extends Entity {
         entityData.set(STATE, tag.getByte("state"));
         sinceImpact = tag.getInt("since_impact");
         entityData.set(IMPACT, new Vector3f(tag.getFloat("impact_x"), tag.getFloat("impact_y"), tag.getFloat("impact_z")));
+        entityData.set(KIND, tag.getByte("kind"));
+        owner = tag.hasUUID("owner") ? tag.getUUID("owner") : null;
     }
 
     @Override
@@ -224,5 +312,9 @@ public class FallingMeteorite extends Entity {
         tag.putFloat("impact_x", (float) at.x);
         tag.putFloat("impact_y", (float) at.y);
         tag.putFloat("impact_z", (float) at.z);
+        tag.putByte("kind", kind());
+        if (owner != null) {
+            tag.putUUID("owner", owner);
+        }
     }
 }

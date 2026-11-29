@@ -4130,6 +4130,68 @@
     ],
     "subtitle": "subtitles.winterworks.entity.villager.work_locomotive_engineer"
   },
+  "item.monolith_wand.charge": {
+    "sounds": [
+      {
+        "name": "winterworks:monolith_wand/charge1",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.monolith_wand.charge"
+  },
+  "item.monolith_wand.charged": {
+    "sounds": [
+      {
+        "name": "winterworks:monolith_wand/charged1",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.monolith_wand.charged"
+  },
+  "item.monolith_wand.hiss": {
+    "sounds": [
+      {
+        "name": "winterworks:monolith_wand/hiss1",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "winterworks:monolith_wand/hiss2",
+        "attenuation_distance": 16
+      },
+      {
+        "name": "winterworks:monolith_wand/hiss3",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.monolith_wand.hiss"
+  },
+  "item.monolith_wand.fizzle": {
+    "sounds": [
+      {
+        "name": "winterworks:monolith_wand/fizzle1",
+        "attenuation_distance": 16
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.monolith_wand.fizzle"
+  },
+  "item.monolith_wand.summon": {
+    "sounds": [
+      {
+        "name": "winterworks:monolith_wand/summon1",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.monolith_wand.summon"
+  },
+  "item.monolith_wand.runes": {
+    "sounds": [
+      {
+        "name": "winterworks:monolith_wand/runes1",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.monolith_wand.runes"
+  },
   "item.end_glider.overheat": {
     "sounds": [
       {

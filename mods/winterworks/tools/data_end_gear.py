@@ -132,6 +132,8 @@ def lang(ctx, subtitles):
         "item.winterworks.obsidian_shield.tip2": "Sneak as you raise it: a knockback shockwave (5 s cooldown)",
         "item.winterworks.monolith_wand": "Monolith Wand",
         "item.winterworks.monolith_wand.tip": "Petrifies a creature in obsidian for 10 s. Bosses resist",
+        "item.winterworks.monolith_wand.tip2": "Sneak and hold use to charge it, then let go: a meteorite falls where you look",
+        "block.winterworks.impact_light": "Meteor Flash",
         "item.winterworks.end_glider": "End Glider",
         "item.winterworks.end_glider.tip": "Hold use while falling to glide: dive for speed, pull up to climb",
         "item.winterworks.end_glider.tip2": "With an Elytra: press use to beat the wings",
@@ -158,8 +160,19 @@ def lang(ctx, subtitles):
     ctx.write(os.path.join(ctx.L, "end_gear.json"), L)
 
 
+def wand_fx(ctx):
+    """The Monolith Wand's particles (textures: examples/src/monolith_wand_fx.py) and its meteor's flash of light, an
+    invisible block like vanilla's light (endgear.ImpactLightBlock: levels 0-15, waterlogged or not)."""
+    M = ctx.M
+    for name, n in (("wand_mote", 4), ("wand_rune", 8)):
+        ctx.write(os.path.join(ctx.A, "particles", name + ".json"), {"textures": [f"{M}:{name}_{k}" for k in range(n)]})
+    ctx.write(os.path.join(ctx.A, "blockstates", "impact_light.json"), {"variants": {"": {"model": f"{M}:block/impact_light"}}})
+    ctx.write(os.path.join(ctx.A, "models", "block", "impact_light.json"), {"textures": {"particle": "minecraft:item/light_15"}})
+
+
 def run(ctx):
     item_models(ctx)
     recipes(ctx)
     tags(ctx)
+    wand_fx(ctx)
     lang(ctx, placeholder_sounds(ctx))

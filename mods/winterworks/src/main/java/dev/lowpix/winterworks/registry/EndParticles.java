@@ -24,6 +24,9 @@ public final class EndParticles {
     public static final SimpleParticleType GLIDER_SPARK = reg("glider_spark");
     public static final SimpleParticleType GLIDER_EMBER = reg("glider_ember");
     public static final SimpleParticleType END_POLLEN = reg("end_pollen");
+    // the Monolith Wand's charge (client.endgear.WandParticle): violet energy motes drawn into the crystal, rune glyphs
+    public static final SimpleParticleType WAND_MOTE = reg("wand_mote");
+    public static final SimpleParticleType WAND_RUNE = reg("wand_rune");
 
     private EndParticles() {}
 
