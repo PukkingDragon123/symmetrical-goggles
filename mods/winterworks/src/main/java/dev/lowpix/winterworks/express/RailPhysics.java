@@ -116,7 +116,6 @@ public final class RailPhysics {
             factor = Math.max(target, factor - 0.04);
         }
         sp.ww$setSpeedFactor(factor);
-        CoasterLoop.checkEntry(cart, level);
     }
 
     /** Horizontal direction going up an ascending rail, or null for flat rails. */

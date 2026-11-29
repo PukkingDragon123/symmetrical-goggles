@@ -1,20 +1,24 @@
 {
-  "type": "minecraft:crafting_shapeless",
+  "type": "minecraft:crafting_shaped",
   "category": "misc",
-  "ingredients": [
-    {
-      "item": "minecraft:minecart"
-    },
-    {
+  "pattern": [
+    "O W",
+    "IBI"
+  ],
+  "key": {
+    "O": {
       "item": "minecraft:orange_wool"
     },
-    {
+    "W": {
       "item": "minecraft:white_wool"
     },
-    {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
       "item": "minecraft:sweet_berries"
     }
-  ],
+  },
   "result": {
     "id": "winterworks:fox_cart",
     "count": 1

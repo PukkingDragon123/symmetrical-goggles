@@ -7862,6 +7862,31 @@
     {"synth": "noise", "d": 3.6, "color": "pink", "bp": [400, 2500], "env": [[0, -30], [0.12, 0], [2.9, -2], [3.6, -30]], "gain": -18},
     {"src": "bsb_1049", "t": 0.04, "d": 1.3, "pitch": 0.5288, "lp": 2500, "gain": -10}
    ]}
+  ]},
+  "entity.villager.work_locomotive_engineer": {"group": "villager", "name": "work_locomotive_engineer", "subtitle": "Locomotive Engineer works", "loud": -16, "variants": [
+   {"fx": [{"t": "reverb", "rt": 0.6, "mix": 0.12, "lp": 6000, "pre": 0.01}], "len": 1.3, "layers": [
+    {"synth": "chime", "d": 0.9, "at": 0.0, "notes": [1480], "decay": 0.35, "ratios": [1.0, 2.32, 4.25, 6.63], "gain": 0.0, "hp": 300},
+    {"synth": "thump", "d": 0.12, "at": 0.0, "f": 220, "f1": 90, "decay": 0.03, "click": 0.9, "gain": -8.0},
+    {"synth": "chime", "d": 0.9, "at": 0.24, "notes": [1520], "decay": 0.35, "ratios": [1.0, 2.32, 4.25, 6.63], "gain": -2, "hp": 300},
+    {"synth": "thump", "d": 0.12, "at": 0.24, "f": 220, "f1": 90, "decay": 0.03, "click": 0.9, "gain": -10},
+    {"synth": "noise", "d": 0.55, "at": 0.55, "color": "white", "bp": [1800, 9000], "env": [[0, -40], [0.03, 0], [0.33, -3], [0.55, -40]], "gain": -10.0}
+   ]},
+   {"fx": [{"t": "reverb", "rt": 0.6, "mix": 0.12, "lp": 6000, "pre": 0.01}], "len": 1.2, "layers": [
+    {"synth": "chime", "d": 0.9, "at": 0.0, "notes": [1390], "decay": 0.35, "ratios": [1.0, 2.32, 4.25, 6.63], "gain": 0.0, "hp": 300},
+    {"synth": "thump", "d": 0.12, "at": 0.0, "f": 220, "f1": 90, "decay": 0.03, "click": 0.9, "gain": -8.0},
+    {"synth": "tone", "d": 0.32, "at": 0.35, "f": 740, "partials": [[1, 1.0], [2, 0.35], [3, 0.12]], "vib": [6.0, 0.003], "env": [[0, -40], [0.04, 0], [0.24, -2], [0.32, -40]], "lp": 5000, "gain": -8.0},
+    {"synth": "tone", "d": 0.32, "at": 0.35, "f": 932.4, "partials": [[1, 0.8], [2, 0.25]], "env": [[0, -40], [0.04, 0], [0.24, -2], [0.32, -40]], "lp": 5000, "gain": -10.0},
+    {"synth": "noise", "d": 0.32, "at": 0.35, "color": "pink", "bp": [592.0, 2220], "env": [[0, -40], [0.04, 0], [0.24, -2], [0.32, -40]], "gain": -22.0}
+   ]},
+   {"fx": [{"t": "reverb", "rt": 0.6, "mix": 0.12, "lp": 6000, "pre": 0.01}], "len": 1.3, "layers": [
+    {"synth": "noise", "d": 0.45, "at": 0.0, "color": "white", "bp": [1800, 9000], "env": [[0, -40], [0.03, 0], [0.27, -3], [0.45, -40]], "gain": -9},
+    {"synth": "chime", "d": 0.9, "at": 0.42, "notes": [1560], "decay": 0.35, "ratios": [1.0, 2.32, 4.25, 6.63], "gain": 0.0, "hp": 300},
+    {"synth": "thump", "d": 0.12, "at": 0.42, "f": 220, "f1": 90, "decay": 0.03, "click": 0.9, "gain": -8.0},
+    {"synth": "chime", "d": 0.9, "at": 0.62, "notes": [1500], "decay": 0.35, "ratios": [1.0, 2.32, 4.25, 6.63], "gain": -3, "hp": 300},
+    {"synth": "thump", "d": 0.12, "at": 0.62, "f": 220, "f1": 90, "decay": 0.03, "click": 0.9, "gain": -11},
+    {"synth": "chime", "d": 0.9, "at": 0.82, "notes": [1540], "decay": 0.35, "ratios": [1.0, 2.32, 4.25, 6.63], "gain": -5, "hp": 300},
+    {"synth": "thump", "d": 0.12, "at": 0.82, "f": 220, "f1": 90, "decay": 0.03, "click": 0.9, "gain": -13}
+   ]}
   ]}
  }
 }

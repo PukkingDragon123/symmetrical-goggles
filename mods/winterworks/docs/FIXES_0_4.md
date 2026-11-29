@@ -143,9 +143,9 @@ contract for the Java side.
   the speed gain, up to the cart's top speed).
 * **Switch Rail** (`switch_rail`, new): a Y-junction for splitting paths. Placed where a track forks, it sends carts
   straight on when unpowered and onto the branch (left or right, set by where you place it) when powered. Whole trains
-  follow their leader's route. Recipe: 6 iron + a rail + a redstone torch -> 2.
+  follow their leader's route. Recipe: 6 iron + a rail + a redstone torch -> 2 (8 since round 2).
 
-* **Coaster Loop** (`coaster_loop`, new): a full **360-degree vertical loop**. Placed in line with coaster rails, it
+* **Coaster Loop** (removed in round 2, docs/ROUND_2.md section 4; old loops load as air): a full **360-degree vertical loop**. Placed in line with coaster rails, it
   shows a complete 3D loop of coaster track (radius 3 blocks, made of the 3D coaster rail pieces, rendered by the block)
   rising from it. A cart that enters fast enough (about 0.8 blocks/tick, e.g. off Booster Rails) rides all the way
   round, upside down at the top with its rider, and comes out the far side at the same speed; too slow and it falls back
@@ -158,7 +158,7 @@ contract for the Java side.
   * **Detector Rail**: a sensor plate between the rails with a lamp that lights when a cart is on it.
   * **Activator Rail**: red-trimmed ties with a fork that flips and lights when powered.
   * The Winterworks rails get matching 3D versions: Booster (its redstone-block plate), Lift, Trap, Drop (and open),
-    Switch, Coaster Loop entry. The Coaster Rail stays the free-floating coaster piece.
+    Switch. The Coaster Rail stays the free-floating coaster piece.
   * Item icons show the 3D pieces. Behaviour is unchanged; only the look.
 
 ## 3D icons

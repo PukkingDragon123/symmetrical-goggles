@@ -16,10 +16,8 @@ Shapes (vanilla RailShape values; the blockstate rotates these three models):
                                                                   ascending_south (y 180), ascending_west (y 270)
   coaster_rail_corner     joins the south and east edges         south_east (y 0), south_west (y 90),
                                                                   north_west (y 180), north_east (y 270)
-  coaster_rail_loop_segment  for the Coaster Loop: 19.6 px of track centred on (8, 8, 8), running along z, the ride
-                              surface (rail tops) in the plane y = 8 facing +y; turn +y toward the loop's centre
 The ties carry tintindex 0 (the rail's paint colour, oak brown when unpainted: express/RailPaint#tint). Every box is
-closed (end caps, undersides), so the pieces read from any side, upside down at the top of a loop included.
+closed (end caps, undersides), so the pieces read from any side.
 
 Textures are hand-placed ASCII grids like winterworks_art.py ('.' never occurs: they are opaque).
 """
@@ -211,13 +209,6 @@ def model(elements):
 
 
 MODELS["coaster_rail_straight"] = model(straight_elements())
-# a loop segment for the Coaster Loop (a vertical loop drawn from ~16 of these round a circle): 19.6 px of rail
-# (1.225 blocks), centred on the model's centre (8, 8, 8), running along z; the rail tops (the ride surface) lie in
-# the plane y = 8 and face +y (turn +y toward the loop's centre: the rails are on the inside face), the girder below.
-# The girder is longer (22.4 px) than the rails so the outside of a loop closes up without wedge gaps.
-LOOP_RAIL = 19.6
-MODELS["coaster_rail_loop_segment"] = model(straight_elements(
-    yoff=8.0 - RAIL_Y[1], zlen=LOOP_RAIL, spine_len=22.4, ties=[8 + d for d in (-8, -4, 0, 4, 8)]))
 # ascending: the straight piece lifted 8 px and stretched to the slope length (16 * sqrt 2), then turned 45 degrees
 # about x round its middle (8, 10, 8), so the rail tops run from 2 px at the south edge to 18 px at the north
 SLOPE = 16 * math.sqrt(2)
@@ -364,7 +355,7 @@ def preview(dst, scenes):
 
         for item in items:
             name, yrot, (bx, by, bz), tint = item[:4]
-            # optional: (x rotation about the model centre, then a pixel offset), e.g. a loop segment
+            # optional: (x rotation about the model centre, then a pixel offset)
             xrot, (dx, dy, dz) = item[4] if len(item) > 4 else (0, (0, 0, 0))
             spin = {"origin": [8, 8, 8], "axis": "x", "angle": xrot} if xrot else None
             for e in MODELS[name]["elements"]:
@@ -459,11 +450,6 @@ def main():
             ("straight, corner, ascending, straight (floating)", track),
             ("painted red", [(n, r, o, red) for n, r, o, _ in track]),
             ("one straight piece", [("coaster_rail_straight", 0, (0, 0, 0), oak)]),
-            # a vertical loop of radius 3 blocks to the ride surface: 16 loop segments, +y turned to the centre
-            ("loop: 16 loop segments, radius 3", [
-                ("coaster_rail_loop_segment", 0, (0, -2, 0), red, (-22.5 * k, (0, 48 * (1 - math.cos(math.radians(
-                    22.5 * k))), 48 * math.sin(math.radians(22.5 * k))))) for k in range(16)],
-             {"scale": 2.6, "cy": 0.6, "lift": 0}),
         ]))
 
 
