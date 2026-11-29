@@ -4,26 +4,24 @@ import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endboss.EclipseState;
 import dev.lowpix.winterworks.endboss.Monolith;
 import dev.lowpix.winterworks.endboss.MonolithHand;
+import dev.lowpix.winterworks.endmob.Obolisk;
+import dev.lowpix.winterworks.registry.EndEntities;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
-import net.minecraft.core.BlockPos;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.level.GameRules;
@@ -31,6 +29,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -41,9 +40,11 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Dev-only screenshots of the Monolith (docs/END_UPDATE.md section 11): with -Dwinterworks.monolithshots=true (in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a fresh world, goes to the End, raises a
- * Monolith Tower on the main island (/place structure) and saves screenshots/winterworks_monolith_*.png: the Monolith
- * on its tower, its hands erupting, slamming, sweeping, grabbing and the quake, a stare from its east eye, and the
- * player standing on its ledge (third person). Then it quits.
+ * Monolith Tower on the main island (/place structure) and saves screenshots/winterworks_monolith_*.png, first in the
+ * End's normal light (no night vision) and then during an eclipse: the whole boss on its tower, its face, an eye turning
+ * in its socket to follow the camera (square on, left, right, from below), the crown of cobras, Medusa's face, the
+ * crown-bearers, a hand
+ * erupting, an eye locking on, its aura in phase 3 and the quake's four hands erupting. Then it quits.
  */
 final class MonolithShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.monolithshots");
@@ -87,27 +88,16 @@ final class MonolithShots {
             tower = new Vec3(64.5, g, 64.5);
             srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withLevel(end).withPosition(tower).withPermission(4),
                     "place structure winterworks:monolith_tower 64 " + g + " 64");
-            // an eclipse lights the End (violet-gold), and the camera's night vision shows the obsidian's texels
-            EclipseState.get(end).forceFull(end, 30000);
-            player(srv).addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 1000000, 0, false, false));
             look(srv, tower.add(36, 58, 30), tower.add(0, 66, 0));
         }));
         at(t += 160, () -> server(srv -> {
-            Monolith m = monolith(end(srv));
+            ServerLevel end = end(srv);
+            Monolith m = monolith(end);
             if (m != null) {
                 mono = m.position();
-                m.holdActions(100000);
             }
             Winterworks.LOG.info("monolithshots: tower at {}, monolith {}", tower, m == null ? "missing" : m.position());
-            look(srv, mono.add(34, -8, 30), mono.add(0, -14, 0));
-        }));
-        at(t += 60, () -> shot("tower"));
-        at(t += 2, () -> server(srv -> look(srv, mono.add(13, 10, -13), mono.add(0, 6, 0))));
-        at(t += 40, () -> shot("arena"));
-        // the action shots: the cover pillars come down so the camera sees the floor
-        at(t += 2, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            BlockPos c = BlockPos.containing(mono);
+            BlockPos c = BlockPos.containing(mono);   // the cover pillars come down so the camera sees the floor
             for (int x = -11; x <= 11; x++) {
                 for (int z = -11; z <= 11; z++) {
                     if (x * x + z * z < 11 * 11 && (Math.abs(x) > 3 || Math.abs(z) > 3)) {
@@ -118,9 +108,64 @@ final class MonolithShots {
                 }
             }
         }));
-        // a slam bursting up beside a villager
-        at(t += 10, () -> server(srv -> {
+        t = round(t, "normal", true);
+        at(t += 20, () -> server(srv -> {   // the eclipse, and a fresh Monolith (it is back in phase 1)
             ServerLevel end = end(srv);
+            EclipseState.get(end).forceFull(end, 30000);
+            Monolith old = monolith(end);
+            if (old != null) {
+                old.discard();
+            }
+            clear(end);
+            Monolith m = EndEntities.MONOLITH.create(end);
+            m.moveTo(mono.x, mono.y, mono.z, 0f, 0f);
+            end.addFreshEntity(m);
+            look(srv, mono.add(12.5, 6.5, 11), mono.add(0, 9, 0));
+        }));
+        t = round(t + 100, "eclipse", false);
+        at(t += 5, () -> stopWhenDone = true);
+    }
+
+    /** One round of shots (`p`: the file prefix): the whole boss, an eye, a hand erupting, a stare, phase 3, the quake. */
+    private static int round(int t, String p, boolean full) {
+        at(t += 2, () -> server(srv -> {
+            ServerLevel end = end(srv);
+            clear(end);
+            Monolith m = monolith(end);
+            Villager v = villager(end, mono.add(9.5, 0, 7.5));
+            if (m != null) {
+                m.wakeFor(v);
+                m.holdActions(100000);
+            }
+            look(srv, mono.add(12.5, 6.5, 11), mono.add(0, 9, 0));
+        }));
+        at(t += 70, () -> shot(p + "_whole"));
+        if (full) {   // the close-ups only in the first round (a short session)
+            // its east eye, close: the face square on, then the eye turning in its socket to follow the camera
+            at(t += 2, () -> server(srv -> look(srv, mono.add(10.5, 12.6, 0.0), mono.add(3.0, 12.2, 0))));
+            at(t += 30, () -> shot(p + "_face"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.6, 11.6, 0.6), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.0, 11.6, 4.6), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye_left"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.0, 11.6, -4.6), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye_right"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.2, 7.6, 1.0), mono.add(3.3, 11.5, 0))));
+            at(t += 30, () -> shot(p + "_eye_down"));
+            // the crown of cobras round the great End crystal, and a coiled serpent rearing under the eye stone
+            at(t += 2, () -> server(srv -> look(srv, mono.add(9.5, 20.5, 6.5), mono.add(0, 17.0, 0))));
+            at(t += 40, () -> shot(p + "_snakes"));
+            // Medusa's face between the crown-bearers, and the bearers holding up the crown
+            at(t += 2, () -> server(srv -> look(srv, mono.add(0.4, 8.6, 9.0), mono.add(0, 8.0, 2.0))));
+            at(t += 30, () -> shot(p + "_medusa"));
+            at(t += 2, () -> server(srv -> look(srv, mono.add(7.5, 9.0, 6.0), mono.add(2.4, 8.2, 1.6))));
+            at(t += 30, () -> shot(p + "_bearers"));
+        }
+        // (the camera moves first and settles; the move starts after, so the shot lands on the moment)
+        at(t += 2, () -> server(srv -> look(srv, mono.add(12, 6.5, -13.5), mono.add(5, 3.5, -2))));
+        at(t += 5, () -> server(srv -> {   // a slam bursting up between a villager and the pole
+            ServerLevel end = end(srv);
+            clear(end);
             Monolith m = monolith(end);
             Villager v = villager(end, mono.add(9.5, 0, -3.5));
             if (m != null) {
@@ -128,55 +173,14 @@ final class MonolithShots {
                 m.holdActions(100000);
                 m.startSlam(end, v);
             }
-            look(srv, mono.add(13, 6.5, -15), mono.add(6, 2.5, -2));
         }));
-        at(t += MonolithHand.TELEGRAPH - 4, () -> shot("cracks"));
-        at(t += 9, () -> shot("erupt"));
-        at(t += 4, () -> shot("erupt_late"));
-        at(t += 10, () -> shot("slam_fall"));
-        at(t += 6, () -> shot("slam_impact"));
+        at(t += MonolithHand.TELEGRAPH + 3, () -> shot(p + "_erupt"));
         at(t += 40, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
-            Monolith m = monolith(end);
-            Villager v = villager(end, mono.add(7.5, 0, 4.5));
-            if (m != null) {
-                m.wakeFor(v);
-                m.startGrab(end, v);
-            }
-            look(srv, mono.add(15, 4, 13), mono.add(7, 3.5, 4));
+            clear(end(srv));
+            look(srv, mono.add(9.5, 9.5, 11.5), mono.add(3.5, 9.5, 0));
         }));
-        at(t += MonolithHand.GRAB_TELEGRAPH - 6, () -> shot("grab_cracks"));
-        at(t += 12, () -> shot("grab_rise"));
-        at(t += 24, () -> shot("grab_hold"));
-        at(t += 60, () -> server(srv -> {
+        at(t += 5, () -> server(srv -> {   // its east eye locks on a villager to the east, the camera off to the side
             ServerLevel end = end(srv);
-            clear(end);
-            Monolith m = monolith(end);
-            Villager v = villager(end, mono.add(-7.5, 0, -5.5));
-            if (m != null) {
-                m.wakeFor(v);
-                m.startSweep(end, v);
-            }
-            look(srv, mono.add(-9, 11, -15), mono.add(-2, 0, -2));
-        }));
-        at(t += MonolithHand.TELEGRAPH + MonolithHand.RISE + 10, () -> shot("sweep_fall"));
-        at(t += 30, () -> shot("sweep"));
-        at(t += 60, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
-            Monolith m = monolith(end);
-            if (m != null) {
-                m.startQuake(end);
-            }
-            look(srv, mono.add(15, 11, -15), mono.add(0, 3, 0));
-        }));
-        at(t += MonolithHand.TELEGRAPH + MonolithHand.RISE - 2, () -> shot("quake_rise"));
-        at(t += MonolithHand.STRIKE_HIT + 8, () -> shot("quake_ring"));
-        // a stare from its east eye at a villager to the east, the camera off to the side
-        at(t += 60, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
             Monolith m = monolith(end);
             Villager v = villager(end, mono.add(9.5, 0, 1.5));
             if (m != null) {
@@ -184,39 +188,55 @@ final class MonolithShots {
                 m.holdActions(100000);
                 m.startStare(1, v);
             }
-            look(srv, mono.add(8.5, 7.5, 12.5), mono.add(3.5, 8.5, 0));
         }));
-        at(t += 45, () -> shot("stare_side"));
-        at(t += 2, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            Monolith m = monolith(end);
-            List<Villager> vs = end.getEntitiesOfClass(Villager.class, new AABB(mono, mono).inflate(14));
-            if (m != null && !vs.isEmpty()) {
-                m.startStare(1, vs.get(0));   // again, from the start
-            }
-            look(srv, mono.add(8, 9.5, -6), mono.add(2.6, 11.3, 0));
-        }));
-        at(t += 40, () -> shot("stare_eye"));
-        // the player standing on the eye stone's ledge (third person, looking back at the stone)
-        at(t += 30, () -> server(srv -> {
+        at(t += 4, () -> shot(p + "_stare"));
+        at(t += 30, () -> server(srv -> {   // a quarter of its health left: phase 3
             ServerLevel end = end(srv);
             clear(end);
-            ServerPlayer p = player(srv);
-            p.setGameMode(GameType.CREATIVE);
-            p.getAbilities().flying = false;
-            p.onUpdateAbilities();
-            p.teleportTo(end, mono.x + 2.2, mono.y + 13.5, mono.z + 0.3, -75f, 12f);
+            Monolith m = monolith(end);
+            Villager v = villager(end, mono.add(9.5, 0, 7.5));
+            if (m != null) {
+                m.wakeFor(v);
+                m.holdActions(100000);
+                m.setHealth(Monolith.MAX_HEALTH * 0.25f);
+            }
+            look(srv, mono.add(12.5, 6.5, 11), mono.add(0, 9, 0));
         }));
-        at(t += 10, () -> Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-        at(t += 40, () -> shot("ledge"));
-        at(t += 2, () -> server(srv -> player(srv).teleportTo(end(srv), mono.x + 2.2, mono.y + 2.0, mono.z - 0.6, -110f, 10f)));
-        at(t += 40, () -> shot("ledge_low"));
-        at(t += 5, () -> stopWhenDone = true);
+        at(t += 60, () -> server(srv -> calm(end(srv))));
+        at(t += 40, () -> server(srv -> calm(end(srv))));
+        at(t += 20, () -> shot(p + "_phase3"));
+        at(t += 2, () -> server(srv -> {
+            calm(end(srv));
+            look(srv, mono.add(13, 10, -13), mono.add(0, 4.5, 0));
+        }));
+        at(t += 5, () -> server(srv -> {
+            ServerLevel end = end(srv);
+            Monolith m = monolith(end);
+            if (m != null) {
+                m.startQuake(end);
+            }
+        }));
+        at(t += MonolithHand.TELEGRAPH + 2, () -> shot(p + "_quake"));
+        return t + 40;
+    }
+
+    /** No Obolisks (it summons them as it reaches phase 3), no stares of its own: a clear view of its aura. */
+    private static void calm(ServerLevel end) {
+        obolisks(end);
+        Monolith m = monolith(end);
+        if (m != null) {
+            m.holdActions(100000);
+        }
+    }
+
+    private static void obolisks(ServerLevel end) {
+        end.getEntitiesOfClass(Obolisk.class, new AABB(mono, mono).inflate(30)).forEach(o -> o.discard());
     }
 
     private static void clear(ServerLevel end) {
         end.getEntities(EntityType.VILLAGER, v -> true).forEach(v -> v.discard());
         end.getEntitiesOfClass(MonolithHand.class, new AABB(mono, mono).inflate(30)).forEach(h -> h.discard());
+        obolisks(end);
     }
 
     private static Villager villager(ServerLevel end, Vec3 at) {
@@ -283,8 +303,8 @@ final class MonolithShots {
             Screenshot.grab(mc.gameDirectory, "winterworks_monolith_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
             Monolith m = mc.level == null ? null : mc.level.getEntitiesOfClass(Monolith.class, mc.player.getBoundingBox().inflate(40)).stream()
                     .findFirst().orElse(null);
-            Winterworks.LOG.info("monolithshots: {}{}", name, m == null ? " (no monolith in view)" : " (awake " + m.isAwake() + ", stare eye "
-                    + m.stareEye() + " at " + m.stareProgress() + ")");
+            Winterworks.LOG.info("monolithshots: {}{}", name, m == null ? " (no monolith in view)" : " (awake " + m.isAwake() + ", phase "
+                    + m.phase() + ", stare eye " + m.stareEye() + " at " + m.stareProgress() + ")");
         }
     }
 
