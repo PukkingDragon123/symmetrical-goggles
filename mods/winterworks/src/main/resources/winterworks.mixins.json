@@ -72,6 +72,7 @@
   ],
   "client": [
     "client.GameRendererMixin",
+    "client.EngineerClothesMixin",
     "client.CurseMouseHandlerMixin",
     "client.PotItemGlowMixin",
     "client.hex.SoulFlameMixin",

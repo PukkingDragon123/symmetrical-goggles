@@ -4286,5 +4286,19 @@
       }
     ],
     "subtitle": "subtitles.winterworks.entity.harvester.preen"
+  },
+  "entity.villager.work_locomotive_engineer": {
+    "sounds": [
+      {
+        "name": "winterworks:villager/work_locomotive_engineer1"
+      },
+      {
+        "name": "winterworks:villager/work_locomotive_engineer2"
+      },
+      {
+        "name": "winterworks:villager/work_locomotive_engineer3"
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.villager.work_locomotive_engineer"
   }
 }

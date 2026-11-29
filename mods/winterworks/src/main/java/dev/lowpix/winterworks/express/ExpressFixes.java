@@ -15,5 +15,6 @@ public final class ExpressFixes {
     public static void init() {
         ItemGroupEvents.modifyEntriesEvent(BuiltInRegistries.CREATIVE_MODE_TAB.getResourceKey(WWItems.TAB).orElseThrow())
                 .register(entries -> entries.addAfter(WWItems.DROP_RAIL, WWItems.SWITCH_RAIL));
+        LocomotiveEngineer.init();   // round 2: the Locomotive Engineer villager profession
     }
 }

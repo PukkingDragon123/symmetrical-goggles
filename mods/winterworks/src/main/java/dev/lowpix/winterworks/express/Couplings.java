@@ -36,15 +36,16 @@ import org.jetbrains.annotations.Nullable;
  * Chains between minecarts (any minecart, vanilla ones too): right-click the front cart with a chain, then the cart
  * behind it. Sneak + right-click a cart with an empty hand to uncouple it (the chain drops). Coupled carts are held at
  * a fixed spacing by a damped spring, so a locomotive pulls the whole train and heavier trains accelerate slower.
- * Couplings cost half a chain (round 2): the first coupling uses a chain and leaves the player a spare link, the next
- * one uses the spare. A link made from a spare gives nothing back when it comes apart, so chains never duplicate.
+ * Couplings cost half a chain (round 2): a chain makes two. The first coupling only uses half of the chain in hand
+ * (the player remembers it), the second one uses the chain up. The first link of each pair gives nothing back when it
+ * comes apart and the second gives its chain back, so chains never duplicate.
  */
 public final class Couplings {
     public static final double SPACING = 1.55;
     public static final double BREAK_DISTANCE = 6.0;
     public static final int MAX_TRAIN = 16;
 
-    /** A cart's couplers. `spare`: the link to its front was made with a spare half chain (it drops no chain). */
+    /** A cart's couplers. `spare`: the link to its front was made with half a chain (it drops no chain). */
     public record Link(Optional<UUID> front, Optional<UUID> back, boolean spare) {
         public static final Codec<Link> CODEC = RecordCodecBuilder.create(i -> i.group(
                 UUIDUtil.CODEC.optionalFieldOf("front").forGetter(Link::front),
@@ -64,7 +65,7 @@ public final class Couplings {
     public static final AttachmentType<Link> LINK = AttachmentRegistry.<Link>builder()
             .persistent(Link.CODEC).initializer(() -> Link.NONE).buildAndRegister(Winterworks.id("coupling"));
 
-    /** On a player: they hold the spare half of the last chain they coupled with. */
+    /** On a player: half of their next chain is already used (their last coupling took only half a chain). */
     public static final AttachmentType<Boolean> SPARE_LINK = AttachmentRegistry.<Boolean>builder()
             .persistent(Codec.BOOL).copyOnDeath().buildAndRegister(Winterworks.id("spare_coupling"));
 
@@ -145,17 +146,18 @@ public final class Couplings {
             return;
         }
         boolean free = player.getAbilities().instabuild;
-        boolean spare = !free && Boolean.TRUE.equals(player.getAttached(SPARE_LINK));
+        boolean half = !free && Boolean.TRUE.equals(player.getAttached(SPARE_LINK));
         set(f, link(f).withBack(Optional.of(cart.getUUID())));
-        set(cart, link(cart).withFront(Optional.of(f.getUUID()), spare || free));
-        if (spare) {
+        set(cart, link(cart).withFront(Optional.of(f.getUUID()), free || !half));
+        if (half) {   // the second half: the chain is used up now, and this link gives it back when it comes apart
+            chain.shrink(1);
             player.removeAttached(SPARE_LINK);
         } else if (!free) {
-            chain.shrink(1);
             player.setAttached(SPARE_LINK, true);
         }
         level.playSound(null, cart.blockPosition(), WWSounds.COUPLE, SoundSource.PLAYERS, 1.0f, 1.0f);
-        player.displayClientMessage(Component.translatable("message.winterworks.couple.done", trainLength(cart)), true);
+        String msg = Boolean.TRUE.equals(player.getAttached(SPARE_LINK)) ? "message.winterworks.couple.spare" : "message.winterworks.couple.done";
+        player.displayClientMessage(Component.translatable(msg, trainLength(cart)), true);
         broadcast(f, cart, true);
     }
 
