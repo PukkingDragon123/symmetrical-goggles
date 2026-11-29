@@ -29,8 +29,8 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
   detail or fur; cubes may be rotated (any axis, any angle) to build beautiful advanced shapes; no odd stacked slabs
   or "stairs" of parts. Every texel shaded with intent (light from above, shaded undersides, edge highlights, fur
   strands, scales, scars). Eyes are painted flat on the face, never a separate eye block sticking out, unless this
-  file says otherwise. Item and block sprites are 16 x 16 vanilla-quality pixel art: clean silhouette, 1-px outline
-  in a darker shade of the item's own colour, top-left light, no blur, no anti-aliasing, no noise soup.
+  file says otherwise. Item and block sprites are 16 x 16 vanilla-quality pixel art: clean silhouette, **never a black outline** (outline pixels, where
+  vanilla would have them, are a darker shade of the neighbouring colour), top-left light, no blur, no anti-aliasing, no noise soup.
 * Efficiency is a user requirement: nothing scans big areas each tick; heavy logic only near players; cache.
 * Registries: add what you need in the registry class of your area. If you touch a shared file
   (`winterworks.mixins.json`, tags, `tools/gen_data.py` areas, lang), add your lines without disturbing others'.
@@ -177,3 +177,18 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 10. **The whale's gameplay** (section 8 of OCEAN_UPDATE.md: deck, belly, barnacles, irritation, feeding, lure and song
    taming, Nautilus Horn, cannons) is still to be built (the first attempt was lost). The WHALE owner builds it on the
    new model, with variants, the calf and Calm Seas.
+
+## 8. Round 3 corrections (the user's verdicts)
+
+* No black outlines on any icon or sprite, anywhere.
+* No sawtooth, zigzag or row-of-triangles ("teeth saw") patterns or serrated trims on any model, texture or effect.
+* Bosses read as majestic, not creepy: stylised gem-like eyes, no fleshy or veiny details.
+* The vanilla icon pack is withdrawn. **Mod item icons are 32 x 32, detailed, original designs** with a crisp
+  Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
+  hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
+  models in the inventory.
+* The ocean creatures use the old detailed high-res designs (the Elder Guardian is the old model made cooler), and the
+  whale is a natural-looking whale with a calf.
+* The Obsidian Shield and the Obolisk go back to their old high-resolution models.
+* The Netherite Spear duplicated a vanilla item: it becomes the Withered Glaive.
+* The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.

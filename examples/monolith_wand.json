@@ -1,13 +1,13 @@
 {
  "name": "Monolith Wand",
- "description": "The Winterworks Monolith Wand in vanilla style: a starry void-rod shaft banded with molten-seamed meteorite, a glowing meteorite-core pommel, and a crown of blocky meteorite shards with white-hot tips round a small obsidian block bearing the Monolith's flat glowing violet eye, amid orbiting embers. Minecraft pixel units, density 1.",
+ "description": "The Winterworks Monolith Wand: a starry void-rod shaft with a chorus-cord grip and molten-seamed meteorite bands, a glowing meteorite-core pommel, and a cage of four white-hot meteorite talons holding a floating splinter of the Monolith, a stepped obsidian block with a glowing violet eye on each face, amid orbiting embers. Minecraft pixel units, density 2.",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 1,
+ "density": 2,
  "grounded": false,
  "budget": {
-  "tris": 400,
-  "colors": 48
+  "tris": 700,
+  "colors": 64
  },
  "light": {
   "dir": [
@@ -16,9 +16,8 @@
    0.6
   ],
   "strength": 0.9,
-  "gradient": 0.3,
-  "ao": 0.0,
-  "ao_height": 4.0
+  "gradient": 0.35,
+  "ao": 0.0
  },
  "minecraft": {
   "fps": 20,
@@ -27,7 +26,11 @@
    "ember_0",
    "ember_1",
    "ember_3",
-   "ember_4"
+   "ember_4",
+   "claw_0_tip",
+   "claw_1_tip",
+   "claw_2_tip",
+   "claw_3_tip"
   ],
   "glow_ramps": [
    "eyeglow",
@@ -111,153 +114,179 @@
     "#ffcb57",
     "#fff09a",
     "#fffbe0"
+   ],
+   "chorus": [
+    "#24132d",
+    "#371d44",
+    "#4c295c",
+    "#623674",
+    "#79468b",
+    "#9059a1",
+    "#a774b6",
+    "#bf93ca",
+    "#d6b5dd",
+    "#ead6ee"
    ]
   }
  },
  "styles": {
   "crust": {
    "ramp": "meteor",
-   "tone": 3.6,
+   "tone": 3.8,
    "light": 1.0,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
+    "light_shift": 1.2,
     "dark_shift": -1.0,
-    "threshold": 0.2
+    "outline": "dark"
    },
    "layers": [
     {
-     "id": "grain",
+     "id": "clumps",
      "op": "noise",
-     "scale": 0.6,
+     "scale": 1.2,
      "amount": 0.9,
      "octaves": 2
     },
     {
-     "id": "mottle",
-     "op": "noise",
-     "scale": 2.6,
-     "amount": 0.54,
-     "octaves": 1
-    },
-    {
      "id": "pits",
-     "op": "speckle",
-     "density": 0.15,
+     "op": "spots",
+     "count": 3,
+     "radius": [
+      0.3,
+      0.45
+     ],
      "shift": -1.4
     },
     {
      "id": "seam",
      "op": "band",
      "axis": "y",
-     "from": -0.2,
-     "to": 0.2,
+     "from": -0.25,
+     "to": 0.25,
      "ramp": "molten",
-     "tone": 3.6,
+     "tone": 3.4,
      "faces": [
       "sides"
-     ]
+     ],
+     "wobble": 0.3,
+     "wobble_scale": 1.5
     }
    ]
   },
   "crust_band": {
    "ramp": "meteor",
-   "tone": 3.8,
+   "tone": 4.2,
    "light": 1.0,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
+    "light_shift": 1.2,
     "dark_shift": -1.0,
-    "threshold": 0.2
+    "outline": "dark"
    },
    "layers": [
     {
-     "id": "grain",
+     "id": "clumps",
      "op": "noise",
-     "scale": 0.6,
+     "scale": 1.2,
      "amount": 0.9,
      "octaves": 2
     },
     {
-     "id": "mottle",
-     "op": "noise",
-     "scale": 2.6,
-     "amount": 0.54,
-     "octaves": 1
-    },
-    {
      "id": "pits",
-     "op": "speckle",
-     "density": 0.15,
+     "op": "spots",
+     "count": 3,
+     "radius": [
+      0.3,
+      0.45
+     ],
      "shift": -1.4
     },
     {
      "id": "seam",
-     "op": "patches",
-     "scale": 0.9,
-     "threshold": 0.6,
+     "op": "cracks",
+     "scale": 0.6,
+     "width": 0.12,
+     "threshold": 0.5,
      "ramp": "molten",
-     "tone": 3.4,
+     "tone": 3.8,
      "faces": [
-      "sides"
+      "sides",
+      "top"
      ]
     }
    ]
   },
-  "shard": {
+  "crust_ring": {
    "ramp": "meteor",
-   "tone": 3.8,
+   "tone": 5.0,
    "light": 1.0,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 1.6,
     "dark_shift": -1.0,
-    "threshold": 0.2
+    "outline": "dark"
    },
    "layers": [
     {
-     "id": "grain",
+     "id": "clumps",
      "op": "noise",
-     "scale": 0.6,
-     "amount": 0.9,
-     "octaves": 2
-    },
-    {
-     "id": "mottle",
-     "op": "noise",
-     "scale": 2.6,
-     "amount": 0.54,
-     "octaves": 1
-    },
+     "scale": 1.0,
+     "amount": 0.6
+    }
+   ]
+  },
+  "talon": {
+   "ramp": "meteor",
+   "tone": 4.4,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.2,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
     {
      "id": "rise",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0
+     "amount": 1.2
+    },
+    {
+     "id": "clumps",
+     "op": "noise",
+     "scale": 1.0,
+     "amount": 0.6
     },
     {
      "id": "crack",
      "op": "band",
      "axis": "x",
-     "from": -0.2,
-     "to": 0.2,
+     "from": -0.25,
+     "to": 0.25,
      "ramp": "molten",
-     "tone": 2.6,
+     "tone": 2.8,
      "faces": [
       "front",
       "back"
@@ -265,61 +294,42 @@
     }
    ]
   },
-  "shard_tip": {
+  "talon_tip": {
    "ramp": "molten",
-   "tone": 4.6,
+   "tone": 4.8,
    "light": 0.3,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
-    "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -1.6,
-    "threshold": 0.2
+    "dark": 0
    },
    "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.3,
-     "octaves": 2
-    },
     {
      "id": "heat",
      "op": "gradient",
      "axis": "y",
-     "amount": 2.0
+     "amount": 2.4
     }
    ]
   },
   "core": {
    "ramp": "molten",
-   "tone": 5.4,
-   "light": 0.2,
+   "tone": 5.2,
+   "light": 0.3,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.0,
-    "dark_shift": -1.6,
-    "threshold": 0.2
+    "light_shift": 1.2,
+    "dark_shift": -1.8
    },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.6,
-     "octaves": 2
-    }
-   ]
+   "layers": []
   },
   "ember": {
    "ramp": "molten",
@@ -328,23 +338,12 @@
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
-    "dark": 1,
-    "light_shift": 1.2,
-    "dark_shift": -1.8,
-    "threshold": 0.2
+    "dark": 0
    },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.3,
-     "octaves": 2
-    }
-   ]
+   "layers": []
   },
   "cinder": {
    "ramp": "meteor",
@@ -353,60 +352,46 @@
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 1.6,
     "dark_shift": -1.0,
-    "threshold": 0.2
+    "outline": "dark"
    },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.5,
-     "octaves": 2
-    }
-   ]
+   "layers": []
   },
   "void": {
    "ramp": "void",
    "tone": 2.6,
-   "light": 0.6,
+   "light": 0.7,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.4,
+    "light_shift": 1.2,
     "dark_shift": -1.0,
-    "threshold": 0.2
+    "outline": "dark"
    },
    "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.7,
-     "amount": 0.8,
-     "octaves": 2
-    },
-    {
-     "id": "mottle",
-     "op": "noise",
-     "scale": 2.6,
-     "amount": 0.48,
-     "octaves": 1
-    },
     {
      "id": "nebula",
      "op": "patches",
      "scale": 1.6,
-     "threshold": 0.55,
-     "shift": 1.4
+     "threshold": 0.5,
+     "shift": 1.6
+    },
+    {
+     "id": "nebula_core",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.68,
+     "ramp": "chorus",
+     "tone": 3.0
     }
    ],
    "stamps": [
@@ -419,22 +404,45 @@
       0
      ],
      "art": [
-      "..",
-      ".s",
-      "ss",
-      "ss",
-      "..",
-      "ts",
-      "..",
-      "..",
-      "..",
-      "..",
-      "..",
-      "..",
-      "..",
-      "..",
-      "..",
-      ".."
+      "...",
+      "...",
+      ".S.",
+      "...",
+      "...",
+      "...",
+      "s..",
+      "...",
+      "...",
+      "...",
+      "...",
+      "..s",
+      "...",
+      "...",
+      "...",
+      ".t.",
+      ".s.",
+      "...",
+      "...",
+      "...",
+      "...",
+      "s..",
+      "...",
+      "...",
+      "...",
+      "..S",
+      "...",
+      "...",
+      "...",
+      ".s.",
+      "...",
+      "...",
+      "...",
+      "S..",
+      "...",
+      "...",
+      "..s",
+      "...",
+      "..."
      ],
      "key": {
       "s": "star:1",
@@ -444,92 +452,141 @@
     }
    ]
   },
-  "eye_block": {
-   "ramp": "obsidian",
-   "tone": 3.4,
+  "cord": {
+   "ramp": "chorus",
+   "tone": 2.4,
    "light": 1.0,
    "brush": {
     "off": true
    },
-   "dither": 0.55,
+   "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 1.4,
-    "dark_shift": -0.8,
-    "threshold": 0.2
+    "dark_shift": -1.0,
+    "outline": "dark"
    },
    "layers": [
     {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.8,
-     "amount": 1.1,
-     "octaves": 2
+     "id": "turns",
+     "op": "stripes",
+     "axis": [
+      0.5,
+      1.0,
+      0.0
+     ],
+     "period": 1.0,
+     "width": 0.45,
+     "shift": -1.4,
+     "faces": [
+      "sides"
+     ]
     },
     {
-     "id": "mottle",
-     "op": "noise",
-     "scale": 2.6,
-     "amount": 0.66,
-     "octaves": 1
-    },
-    {
-     "id": "dark_low",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 0.6
-    },
+     "id": "sheen",
+     "op": "stripes",
+     "axis": [
+      0.5,
+      1.0,
+      0.0
+     ],
+     "period": 1.0,
+     "width": 0.15,
+     "phase": 0.55,
+     "shift": 1.4,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "monolith": {
+   "ramp": "obsidian",
+   "tone": 3.6,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
     {
      "id": "streaks",
      "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.66,
-     "octaves": 2,
-     "shift": 2.2
+     "scale": 1.4,
+     "threshold": 0.62,
+     "shift": 1.8
     },
     {
-     "id": "glints",
-     "op": "speckle",
-     "density": 0.035,
-     "shift": 3.0
-    },
-    {
-     "id": "tears",
-     "op": "patches",
-     "scale": 1.3,
-     "threshold": 0.872,
-     "octaves": 2,
+     "id": "veins",
+     "op": "cracks",
+     "scale": 0.8,
+     "width": 0.07,
+     "threshold": 0.6,
      "ramp": "crying",
-     "tone": 3.2
-    },
-    {
-     "id": "tear_core",
-     "op": "patches",
-     "scale": 1.3,
-     "threshold": 0.9359999999999999,
-     "octaves": 2,
-     "ramp": "crying",
-     "tone": 5.4
+     "tone": 4.0,
+     "faces": [
+      "sides"
+     ]
     }
    ],
    "stamps": [
     {
-     "face": "front",
-     "at": "top-left",
+     "faces": [
+      "sides"
+     ],
+     "at": [
+      0,
+      2
+     ],
      "art": [
-      "kkkk",
-      "aWwa",
-      "abba",
-      ".kk."
+      ".kkkkk.",
+      "kkaaakk",
+      "kabWbak",
+      "kbcpcbk",
+      ".kbpbk.",
+      "..kkk.."
      ],
      "key": {
       "k": "obsidian:0",
       "a": "eyeglow:1",
       "b": "eyeglow:3",
+      "c": "eyeglow:5",
       "W": "eyeglow:6",
-      "w": "eyeglow:5"
+      "p": "void:0"
      }
+    }
+   ]
+  },
+  "monolith_cap": {
+   "ramp": "obsidian",
+   "tone": 4.2,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.0,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "streaks",
+     "op": "patches",
+     "scale": 1.2,
+     "threshold": 0.6,
+     "shift": 1.6
     }
    ]
   }
@@ -550,29 +607,82 @@
    "shape": "box",
    "parent": "rod",
    "size": [
-    2,
-    16,
-    2
+    1.5,
+    19.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    1.0,
+    1.25,
     0.0
    ],
    "style": "void"
+  },
+  {
+   "id": "grip",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    2.0,
+    5.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "style": "cord"
+  },
+  {
+   "id": "grip_ring_0",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    2.5,
+    0.5,
+    2.5
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "style": "crust_ring"
+  },
+  {
+   "id": "grip_ring_1",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    2.5,
+    0.5,
+    2.5
+   ],
+   "pivot": [
+    0.0,
+    -3.5,
+    0.0
+   ],
+   "style": "crust_ring"
   },
   {
    "id": "band_0",
    "shape": "box",
    "parent": "rod",
    "size": [
-    3,
-    1,
-    3
+    2.5,
+    1.5,
+    2.5
    ],
    "pivot": [
     0.0,
-    2.5,
+    6.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
     0.0
    ],
    "style": "crust_band"
@@ -582,61 +692,61 @@
    "shape": "box",
    "parent": "rod",
    "size": [
-    3,
-    1,
-    3
+    2.0,
+    0.5,
+    2.0
    ],
    "pivot": [
     0.0,
-    -3.5,
+    8.5,
     0.0
    ],
-   "style": "crust_band"
-  },
-  {
-   "id": "band_2",
-   "shape": "box",
-   "parent": "rod",
-   "size": [
-    3,
-    1,
-    3
-   ],
-   "pivot": [
-    0.0,
-    6.5,
-    0.0
-   ],
-   "style": "crust_band"
+   "style": "crust_ring"
   },
   {
    "id": "pommel",
    "shape": "box",
    "parent": "rod",
    "size": [
-    3,
-    2,
-    3
+    2.5,
+    1.5,
+    2.5
    ],
    "pivot": [
     0.0,
-    -8.0,
+    -7.5,
     0.0
    ],
    "style": "crust"
+  },
+  {
+   "id": "pommel_lip",
+   "shape": "box",
+   "parent": "pommel",
+   "size": [
+    3.0,
+    0.5,
+    3.0
+   ],
+   "pivot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "style": "crust_ring"
   },
   {
    "id": "pommel_tip",
    "shape": "box",
    "parent": "pommel",
    "size": [
-    2,
-    2,
-    2
+    1.5,
+    1.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -2.2,
+    -1.6,
     0.0
    ],
    "rotation": [
@@ -652,19 +762,19 @@
    "parent": "rod",
    "pivot": [
     0.0,
-    9.0,
+    11.0,
     0.0
    ],
    "style": "crust"
   },
   {
-   "id": "collar",
+   "id": "cup",
    "shape": "box",
    "parent": "head",
    "size": [
-    4,
-    1,
-    4
+    3.0,
+    1.0,
+    3.0
    ],
    "pivot": [
     0.0,
@@ -674,13 +784,13 @@
    "style": "crust_band"
   },
   {
-   "id": "collar_top",
+   "id": "cup_rim",
    "shape": "box",
-   "parent": "collar",
+   "parent": "cup",
    "size": [
-    5,
-    1,
-    5
+    4.0,
+    1.0,
+    4.0
    ],
    "pivot": [
     0.0,
@@ -690,43 +800,64 @@
    "style": "crust"
   },
   {
-   "id": "shard_0",
+   "id": "cup_lip",
    "shape": "box",
-   "parent": "head",
+   "parent": "cup_rim",
    "size": [
-    2,
-    6,
-    2
+    4.5,
+    0.5,
+    4.5
    ],
    "pivot": [
     0.0,
-    2.0,
-    -2.5
-   ],
-   "offset": [
-    0.0,
-    3.0,
+    0.75,
     0.0
    ],
    "rotation": [
-    -16.731,
-    43.761,
-    -11.745
+    0.0,
+    45.0,
+    0.0
    ],
-   "style": "shard"
+   "style": "crust_ring"
   },
   {
-   "id": "shard_0_tip",
+   "id": "claw_0",
    "shape": "box",
-   "parent": "shard_0",
+   "parent": "head",
    "size": [
-    1,
-    2,
-    1
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    1.3435,
+    2.0,
+    1.3435
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    26.982,
+    41.706,
+    -1.087
+   ],
+   "style": "talon"
+  },
+  {
+   "id": "claw_0_mid",
+   "shape": "box",
+   "parent": "claw_0",
+   "size": [
+    1.0,
+    2.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    5.7,
+    2.25,
     -0.0
    ],
    "offset": [
@@ -735,155 +866,51 @@
     0.0
    ],
    "rotation": [
-    7.054,
-    -0.435,
-    7.053
+    -31.749,
+    3.228,
+    -0.778
    ],
-   "style": "shard_tip"
+   "style": "talon"
   },
   {
-   "id": "shard_1",
+   "id": "claw_0_tip",
    "shape": "box",
-   "parent": "head",
+   "parent": "claw_0_mid",
    "size": [
-    2,
-    5,
-    2
-   ],
-   "pivot": [
-    2.0479,
+    0.5,
     2.0,
-    -1.4339
-   ],
-   "offset": [
-    0.0,
-    2.5,
-    0.0
-   ],
-   "rotation": [
-    -14.447,
-    44.08,
-    -24.905
-   ],
-   "style": "shard"
-  },
-  {
-   "id": "shard_1_tip",
-   "shape": "box",
-   "parent": "shard_1",
-   "size": [
-    1,
-    2,
-    1
-   ],
-   "pivot": [
-    0.0,
-    4.7,
-    0.0
-   ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    -1.779,
-    -0.913,
-    9.81
-   ],
-   "style": "shard_tip"
-  },
-  {
-   "id": "shard_2",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    2,
-    5,
-    2
-   ],
-   "pivot": [
-    -2.0479,
-    2.0,
-    -1.4339
-   ],
-   "offset": [
-    0.0,
-    2.5,
-    0.0
-   ],
-   "rotation": [
-    -14.447,
-    44.08,
-    4.584
-   ],
-   "style": "shard"
-  },
-  {
-   "id": "shard_2_tip",
-   "shape": "box",
-   "parent": "shard_2",
-   "size": [
-    1,
-    2,
-    1
-   ],
-   "pivot": [
-    0.0,
-    4.7,
-    0.0
-   ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    9.78,
-    1.203,
-    -1.598
-   ],
-   "style": "shard_tip"
-  },
-  {
-   "id": "shard_3",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    2,
-    4,
-    2
-   ],
-   "pivot": [
-    2.3492,
-    2.0,
-    0.8551
-   ],
-   "offset": [
-    0.0,
-    2.0,
-    0.0
-   ],
-   "rotation": [
-    12.477,
-    44.315,
-    -15.645
-   ],
-   "style": "shard"
-  },
-  {
-   "id": "shard_3_tip",
-   "shape": "box",
-   "parent": "shard_3",
-   "size": [
-    1,
-    2,
-    1
+    0.5
    ],
    "pivot": [
     -0.0,
-    3.7,
+    2.25,
     0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    -29.564,
+    -4.779,
+    1.104
+   ],
+   "style": "talon_tip"
+  },
+  {
+   "id": "claw_1",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    1.3435,
+    2.0,
+    -1.3435
    ],
    "offset": [
     0.0,
@@ -891,77 +918,77 @@
     0.0
    ],
    "rotation": [
-    -8.957,
-    1.497,
-    4.072
+    -26.982,
+    41.706,
+    -38.511
    ],
-   "style": "shard_tip"
+   "style": "talon"
   },
   {
-   "id": "shard_4",
+   "id": "claw_1_mid",
    "shape": "box",
-   "parent": "head",
+   "parent": "claw_1",
    "size": [
-    2,
-    4,
-    2
+    1.0,
+    2.5,
+    1.0
    ],
    "pivot": [
-    -2.3492,
-    2.0,
-    0.8551
+    0.0,
+    2.25,
+    -0.0
    ],
    "offset": [
     0.0,
-    2.0,
+    1.0,
     0.0
    ],
    "rotation": [
-    12.477,
-    44.315,
-    33.219
+    -1.037,
+    -3.155,
+    31.754
    ],
-   "style": "shard"
+   "style": "talon"
   },
   {
-   "id": "shard_4_tip",
+   "id": "claw_1_tip",
    "shape": "box",
-   "parent": "shard_4",
+   "parent": "claw_1_mid",
    "size": [
-    1,
-    2,
-    1
+    0.5,
+    2.0,
+    0.5
    ],
    "pivot": [
     -0.0,
-    3.7,
+    2.25,
     0.0
    ],
    "offset": [
     0.0,
-    1.0,
+    0.75,
     0.0
    ],
    "rotation": [
-    4.255,
-    -0.841,
-    -9.042
+    1.4,
+    4.701,
+    29.577
    ],
-   "style": "shard_tip"
+   "style": "talon_tip"
   },
   {
-   "id": "shard_5",
+   "id": "claw_2",
    "shape": "box",
    "parent": "head",
    "size": [
-    2,
-    2,
-    2
+    1.0,
+    2.5,
+    1.0
    ],
    "pivot": [
-    0.8551,
+    -1.3435,
     2.0,
-    2.3492
+    -1.3435
    ],
    "offset": [
     0.0,
@@ -969,24 +996,102 @@
     0.0
    ],
    "rotation": [
-    47.429,
-    34.078,
-    17.701
+    -26.982,
+    41.706,
+    1.087
    ],
-   "style": "shard"
+   "style": "talon"
   },
   {
-   "id": "shard_5_tip",
+   "id": "claw_2_mid",
    "shape": "box",
-   "parent": "shard_5",
+   "parent": "claw_2",
    "size": [
-    1,
-    2,
-    1
+    1.0,
+    2.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    1.7,
+    2.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    31.749,
+    3.228,
+    0.778
+   ],
+   "style": "talon"
+  },
+  {
+   "id": "claw_2_tip",
+   "shape": "box",
+   "parent": "claw_2_mid",
+   "size": [
+    0.5,
+    2.0,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    2.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.75,
+    0.0
+   ],
+   "rotation": [
+    29.564,
+    -4.779,
+    -1.104
+   ],
+   "style": "talon_tip"
+  },
+  {
+   "id": "claw_3",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    -1.3435,
+    2.0,
+    1.3435
+   ],
+   "offset": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "rotation": [
+    26.982,
+    41.706,
+    38.511
+   ],
+   "style": "talon"
+  },
+  {
+   "id": "claw_3_mid",
+   "shape": "box",
+   "parent": "claw_3",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    -0.0,
+    2.25,
     -0.0
    ],
    "offset": [
@@ -995,63 +1100,37 @@
     0.0
    ],
    "rotation": [
-    -8.743,
-    1.502,
-    -4.733
+    1.037,
+    -3.155,
+    -31.754
    ],
-   "style": "shard_tip"
+   "style": "talon"
   },
   {
-   "id": "shard_6",
+   "id": "claw_3_tip",
    "shape": "box",
-   "parent": "head",
+   "parent": "claw_3_mid",
    "size": [
-    2,
-    2,
-    2
-   ],
-   "pivot": [
-    -0.8551,
+    0.5,
     2.0,
-    2.3492
-   ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    47.429,
-    34.078,
-    45.063
-   ],
-   "style": "shard"
-  },
-  {
-   "id": "shard_6_tip",
-   "shape": "box",
-   "parent": "shard_6",
-   "size": [
-    1,
-    2,
-    1
+    0.5
    ],
    "pivot": [
     0.0,
-    1.7,
+    2.25,
     -0.0
    ],
    "offset": [
     0.0,
-    1.0,
+    0.75,
     0.0
    ],
    "rotation": [
-    -4.453,
-    -2.199,
-    -8.596
+    -1.4,
+    4.701,
+    -29.577
    ],
-   "style": "shard_tip"
+   "style": "talon_tip"
   },
   {
    "id": "eye",
@@ -1059,7 +1138,7 @@
    "parent": "head",
    "pivot": [
     0.0,
-    5.0,
+    6.0,
     0.0
    ],
    "style": "crust"
@@ -1069,16 +1148,64 @@
    "shape": "box",
    "parent": "eye",
    "size": [
-    4,
-    4,
-    4
+    3.5,
+    5.0,
+    3.5
    ],
    "pivot": [
     0.0,
     0.0,
     0.0
    ],
-   "style": "eye_block"
+   "style": "monolith"
+  },
+  {
+   "id": "eye_cap",
+   "shape": "box",
+   "parent": "eye_ball",
+   "size": [
+    2.5,
+    1.0,
+    2.5
+   ],
+   "pivot": [
+    0.0,
+    3.0,
+    0.0
+   ],
+   "style": "monolith_cap"
+  },
+  {
+   "id": "eye_peak",
+   "shape": "box",
+   "parent": "eye_cap",
+   "size": [
+    1.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "style": "monolith_cap"
+  },
+  {
+   "id": "eye_base",
+   "shape": "box",
+   "parent": "eye_ball",
+   "size": [
+    2.5,
+    0.5,
+    2.5
+   ],
+   "pivot": [
+    0.0,
+    -2.75,
+    0.0
+   ],
+   "style": "monolith_cap"
   },
   {
    "id": "embers",
@@ -1086,7 +1213,7 @@
    "parent": "head",
    "pivot": [
     0.0,
-    5.0,
+    6.0,
     0.0
    ],
    "style": "crust"
@@ -1096,14 +1223,14 @@
    "shape": "box",
    "parent": "embers",
    "size": [
-    1,
-    1,
-    1
+    1.0,
+    1.0,
+    1.0
    ],
    "pivot": [
-    1.9018,
+    1.6905,
     1.5,
-    4.0784
+    3.6252
    ],
    "rotation": [
     35.0,
@@ -1117,9 +1244,9 @@
    "shape": "box",
    "parent": "embers",
    "size": [
-    1,
-    1,
-    1
+    0.5,
+    0.5,
+    0.5
    ],
    "pivot": [
     4.4829,
@@ -1138,14 +1265,14 @@
    "shape": "box",
    "parent": "embers",
    "size": [
-    1,
-    1,
-    1
+    1.0,
+    1.0,
+    1.0
    ],
    "pivot": [
-    2.5811,
+    2.2943,
     0.5,
-    -3.6862
+    -3.2766
    ],
    "rotation": [
     75.0,
@@ -1159,14 +1286,14 @@
    "shape": "box",
    "parent": "embers",
    "size": [
-    1,
-    1,
-    1
+    1.0,
+    1.0,
+    1.0
    ],
    "pivot": [
-    -2.1131,
+    -1.9018,
     -2.0,
-    -4.5315
+    -4.0784
    ],
    "rotation": [
     95.0,
@@ -1180,14 +1307,14 @@
    "shape": "box",
    "parent": "embers",
    "size": [
-    1,
-    1,
-    1
+    0.5,
+    0.5,
+    0.5
    ],
    "pivot": [
-    -4.4829,
+    -3.9848,
     2.5,
-    -0.3922
+    -0.3486
    ],
    "rotation": [
     115.0,
@@ -1201,14 +1328,14 @@
    "shape": "box",
    "parent": "embers",
    "size": [
-    1,
-    1,
-    1
+    0.5,
+    0.5,
+    0.5
    ],
    "pivot": [
-    -2.8679,
+    -2.5811,
     0.0,
-    4.0958
+    3.6862
    ],
    "rotation": [
     135.0,
@@ -1220,7 +1347,7 @@
  ],
  "animations": {
   "idle": {
-   "length": 3.0,
+   "length": 4.0,
    "loop": true,
    "tracks": [
     {
@@ -1232,35 +1359,35 @@
        0.0
       ],
       [
-       0.375,
+       0.5,
        45.0
       ],
       [
-       0.75,
+       1.0,
        90.0
       ],
       [
-       1.125,
+       1.5,
        135.0
       ],
       [
-       1.5,
+       2.0,
        180.0
       ],
       [
-       1.875,
+       2.5,
        225.0
       ],
       [
-       2.25,
+       3.0,
        270.0
       ],
       [
-       2.625,
+       3.5,
        315.0
       ],
       [
-       3.0,
+       4.0,
        360.0
       ]
      ],
@@ -1268,10 +1395,53 @@
     },
     {
      "part": "eye",
+     "axis": "y",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.7,
+       0.0
+      ],
+      [
+       1.0,
+       90.0
+      ],
+      [
+       1.7,
+       90.0
+      ],
+      [
+       2.0,
+       180.0
+      ],
+      [
+       2.7,
+       180.0
+      ],
+      [
+       3.0,
+       270.0
+      ],
+      [
+       3.7,
+       270.0
+      ],
+      [
+       4.0,
+       360.0
+      ]
+     ],
+     "ease": "ease"
+    },
+    {
+     "part": "eye",
      "osc": {
       "amp": [
        0,
-       0.3,
+       0.35,
        0
       ],
       "cycles": 1,
@@ -1283,23 +1453,14 @@
      "part": "eye",
      "osc": {
       "amp": [
-       0.08,
-       0.08,
-       0.08
+       0.06,
+       0.06,
+       0.06
       ],
       "cycles": 2,
       "phase": 0.2
      },
      "channel": "scale"
-    },
-    {
-     "part": "eye",
-     "osc": {
-      "amp": 8,
-      "cycles": 1,
-      "phase": 0.5
-     },
-     "axis": "y"
     },
     {
      "part": "embers",
@@ -1313,6 +1474,42 @@
       "phase": 0.3
      },
      "channel": "position"
+    },
+    {
+     "part": "claw_0",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "axis": "x"
+    },
+    {
+     "part": "claw_1",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "x"
+    },
+    {
+     "part": "claw_2",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.5
+     },
+     "axis": "x"
+    },
+    {
+     "part": "claw_3",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.75
+     },
+     "axis": "x"
     },
     {
      "part": "ember_0",

@@ -881,37 +881,8 @@ EYEP = {"o": "#231a26", "1": "#6e6574", "2": "#948b97", "3": "#b7afb6", "4": "#d
 item_img("elder_guardian_eye", draw(elder_eye(), {".": None, **EYEP}, (16, 16), "eye"))
 
 
-def dart():
-    """A lionfish spine dart: a long banded spine from the fletching tuft (bottom-left) to the tip (top-right)."""
-    n = 16
-    rows = [["."] * n for _ in range(n)]
-    for x in range(n):
-        for y in range(n):
-            s_ = x + y
-            u = x - y            # along the shaft, -13 (base) .. 13 (tip)
-            if 2 <= x <= 14 and 1 <= y <= 13 and s_ in (15, 16):
-                if u >= 12 and s_ == 16:
-                    continue
-                band = ((u + 20) // 3) % 2
-                rows[y][x] = ("C" if band else "R") if s_ == 15 else ("c" if band else "r")
-    # the tuft of fin membrane at the base
-    for x, y, ch in ((1, 12, "F"), (2, 12, "f"), (1, 13, "f"), (2, 14, "F"), (3, 13, "F"), (0, 13, "F"),
-                     (1, 14, "F"), (3, 14, "f"), (2, 15, "F"), (0, 12, "f"), (1, 11, "F")):
-        rows[y][x] = ch
-    # outline
-    out = [r[:] for r in rows]
-    for y in range(n):
-        for x in range(n):
-            if rows[y][x] == "." and any(0 <= y + dy < n and 0 <= x + dx < n and rows[y + dy][x + dx] != "."
-                                         for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y][x] = "o"
-    out[0][15] = "W" if out[0][15] == "o" else out[0][15]
-    return ["".join(r) for r in out]
-
-
-DARTP = {"o": "#2a0d10", "R": "#c84a34", "r": "#8e2620", "C": "#f8ead6", "c": "#d9bfa4", "F": "#e8c3b0",
-         "f": "#b5392c", "W": "#ffffff"}
-item_img("lionfish_dart", draw(dart(), {".": None, **DARTP}, (16, 16), "dart"))
+# (the Lionfish Dart is a 3D weapon now: its 16 x 16 icon and item models come from examples/src/lionfish_dart.py and
+# mods/winterworks/tools/data_weapons.py)
 
 
 # ====================================================================== particles (16 x 16, frame 0 = birth)

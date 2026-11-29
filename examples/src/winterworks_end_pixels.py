@@ -1178,7 +1178,6 @@ SCLERA = ["#6d6279", "#9e93aa", "#cbc3d3", "#ede8f1"]
 IRIS = ["#2a0a4a", "#4f1790", "#7f2fd6", "#ad6cf5", "#d8b6ff"]
 VOID = ["#0b0916", "#151127", "#211a3b", "#30264f", "#433768", "#5d4f87"]
 EGG = ["#06040a", "#0e0915", "#170f22", "#221631", "#2f1f44", "#43305e", "#5b4479"]
-IRON = ["#2c2a33", "#47444f", "#66636d", "#8b8790", "#b4afb4", "#dcd6d6"]
 
 
 def key(**ramps):
@@ -1323,26 +1322,6 @@ MEMBRANE = ["#1c0f33", "#2b174d", "#3d2268", "#523084", "#6a42a0", "#8259b8", "#
 VEIN = ["#7d45e0", "#a06df5", "#c39bff", "#e3cdff"]
 SILVER = ["#25202e", "#3a3346", "#534a62", "#6f667f", "#8e859e", "#aea6bd", "#cfc9da", "#ece9f2"]
 
-OBSIDIAN_SHIELD_ICON = ("""
-................
-.oooooooooooooo.
-.oJIIIIIIIIIIio.
-.oI4432c33322io.
-.oI432oooo322io.
-.oI43oSSSso32io.
-.oI3oSWbbSo22io.
-.oIcoSbpbSoc1io.
-.oI3oSabcSo21io.
-.oI32osSSo321io.
-.oi332oooo321io.
-..oi3322c3321o..
-..oii332c321io..
-...oii3222iio...
-....ooiiiiioo...
-......oooo......
-""", key(o="#0c0912", I=IRON[3], J=IRON[5], i=IRON[1], **{str(k): OBS[k + 1] for k in range(1, 5)}, c=CRY[3],
-         S=SCLERA[2], s=SCLERA[1], a=IRIS[1], b=IRIS[2], p="#0b0614", W="#ffffff"))
-
 # the End Glider from above, drawn as its left half and mirrored: a pair of moth wings each side of a silver keel,
 # glowing veins and a round eye-spot on each forewing, the grip bar below
 GLIDER_HALF = """
@@ -1373,27 +1352,6 @@ def glider_icon():
     A = grid(rows, GLIDER_KEY, name="end_glider_icon")
     A[4:12, 8] = rgba(SILVER[3])                    # the keel's shaded right side
     return A
-
-
-MONOLITH_WAND_ICON = ("""
-..........y.....
-.......y..rro.y.
-........rroooyr.
-......y.rosSSor.
-.......rosaWbSor
-.......roSbpbSo.
-......yroSabcso.
-.......rrossso..
-......omrrooorr.
-.....o3mo..y.r..
-....o32o........
-...o3w1o........
-..omm1o.........
-.oc3mo..........
-.occo...........
-..oo............
-""", key(o="#0b0610", r=ROCK[4], y=HEAT[4], m=HEAT[2], c=HEAT[5], S=SCLERA[2], s=SCLERA[1], a=IRIS[1], b=IRIS[2],
-         p="#0b0614", W="#ffffff", w="#e2c4ff", **{str(k): VOID[k + 1] for k in range(4)}))
 
 
 def outline4(A, col):
@@ -1442,8 +1400,8 @@ def items():
     item("monolith_eye", grid(*MONOLITH_EYE, name="monolith_eye"))
     void_rod_item()
     dragon_egg_items()
-    item("obsidian_shield_icon", grid(*OBSIDIAN_SHIELD_ICON, name="obsidian_shield_icon"))
-    item("monolith_wand_icon", grid(*MONOLITH_WAND_ICON, name="monolith_wand_icon"))
+    # (the Monolith Wand's and the Obsidian Shield's icons come with their 3D models: examples/src/monolith_wand.py and
+    # obsidian_shield.py)
 
 
 # ====================================================================== the Chorus Cocoon (a block model, like cocoa)

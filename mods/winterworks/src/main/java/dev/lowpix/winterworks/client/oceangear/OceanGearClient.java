@@ -2,7 +2,6 @@ package dev.lowpix.winterworks.client.oceangear;
 
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.client.lowpix.LowpixGeometry;
-import dev.lowpix.winterworks.oceangear.LionfishDart;
 import dev.lowpix.winterworks.registry.OceanBlocks;
 import dev.lowpix.winterworks.registry.OceanEntities;
 import dev.lowpix.winterworks.registry.OceanItems;
@@ -12,25 +11,17 @@ import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.util.Mth;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
-import net.minecraft.client.renderer.entity.ArrowRenderer;
-import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 
 /**
  * Client side of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6, 11-12): the Elder Guardian boss
- * renderer (replacing vanilla's), its bubbles and their particle, lionfish darts, the Turtle Shell chestplate,
- * the Eye of the Ocean, and the dev-only screenshot harness (OceanGearShots).
+ * renderer (replacing vanilla's), its bubbles and their particle, the Turtle Shell chestplate, the Eye of the Ocean,
+ * and the dev-only screenshot harness (OceanGearShots). Lionfish darts in flight are the 3D weapon model
+ * (client.weapons.LionfishDartRenderer).
  */
 public final class OceanGearClient {
     public static final ModelLayerLocation ELDER_GUARDIAN = new ModelLayerLocation(Winterworks.id("elder_guardian"), "main");
@@ -45,7 +36,8 @@ public final class OceanGearClient {
         layer(TURTLE_SHELL_ARMOR, "turtle_shell_armor");
         EntityRendererRegistry.register(EntityType.ELDER_GUARDIAN, ElderGuardianBossRenderer::new);
         EntityRendererRegistry.register(OceanEntities.ELDER_BUBBLE, ElderBubbleRenderer::new);
-        EntityRendererRegistry.register(OceanEntities.LIONFISH_DART, DartRenderer::new);
+        EntityRendererRegistry.register(OceanEntities.LIONFISH_DART,   // the 3D dart (docs/ROUND_2.md section 2)
+                dev.lowpix.winterworks.client.weapons.LionfishDartRenderer.Projectile::new);
         BlockEntityRenderers.register(OceanBlocks.EYE_OF_THE_OCEAN_BE, EyeOfTheOceanRenderer::new);
         BuiltinItemRendererRegistry.INSTANCE.register(OceanBlocks.EYE_OF_THE_OCEAN.asItem(), new EyeOfTheOceanRenderer.Item());
         ArmorRenderer.register(new TurtleShellRenderers.Chestplate(), OceanItems.TURTLE_SHELL_CHESTPLATE);
@@ -63,54 +55,5 @@ public final class OceanGearClient {
                 return LayerDefinition.create(new MeshDefinition(), 16, 16);
             }
         });
-    }
-
-    /**
-     * Lionfish darts: vanilla's arrow geometry with the dart's own texture (arrow layout), its cross-section half as thick
-     * again so the needle-thin spine reads at a distance.
-     */
-    static final class DartRenderer extends ArrowRenderer<LionfishDart> {
-        static final ResourceLocation TEXTURE = Winterworks.id("textures/entity/projectiles/lionfish_dart.png");
-
-        DartRenderer(EntityRendererProvider.Context ctx) {
-            super(ctx);
-        }
-
-        @Override
-        public ResourceLocation getTextureLocation(LionfishDart e) {
-            return TEXTURE;
-        }
-
-        @Override
-        public void render(LionfishDart d, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
-            pose.pushPose();
-            pose.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partial, d.yRotO, d.getYRot()) - 90f));
-            pose.mulPose(Axis.ZP.rotationDegrees(Mth.lerp(partial, d.xRotO, d.getXRot())));
-            float shake = d.shakeTime - partial;
-            if (shake > 0) {
-                pose.mulPose(Axis.ZP.rotationDegrees(-Mth.sin(shake * 3f) * shake));
-            }
-            pose.mulPose(Axis.XP.rotationDegrees(45f));
-            pose.scale(0.05625f, 0.05625f * 1.5f, 0.05625f * 1.5f);
-            pose.translate(-4f, 0f, 0f);
-            VertexConsumer vc = buffers.getBuffer(RenderType.entityCutout(TEXTURE));
-            PoseStack.Pose p = pose.last();
-            vertex(p, vc, -7, -2, -2, 0f, 0.15625f, -1, 0, 0, light);
-            vertex(p, vc, -7, -2, 2, 0.15625f, 0.15625f, -1, 0, 0, light);
-            vertex(p, vc, -7, 2, 2, 0.15625f, 0.3125f, -1, 0, 0, light);
-            vertex(p, vc, -7, 2, -2, 0f, 0.3125f, -1, 0, 0, light);
-            vertex(p, vc, -7, 2, -2, 0f, 0.15625f, 1, 0, 0, light);
-            vertex(p, vc, -7, 2, 2, 0.15625f, 0.15625f, 1, 0, 0, light);
-            vertex(p, vc, -7, -2, 2, 0.15625f, 0.3125f, 1, 0, 0, light);
-            vertex(p, vc, -7, -2, -2, 0f, 0.3125f, 1, 0, 0, light);
-            for (int i = 0; i < 4; i++) {
-                pose.mulPose(Axis.XP.rotationDegrees(90f));
-                vertex(p, vc, -8, -2, 0, 0f, 0f, 0, 1, 0, light);
-                vertex(p, vc, 8, -2, 0, 0.5f, 0f, 0, 1, 0, light);
-                vertex(p, vc, 8, 2, 0, 0.5f, 0.15625f, 0, 1, 0, light);
-                vertex(p, vc, -8, 2, 0, 0f, 0.15625f, 0, 1, 0, light);
-            }
-            pose.popPose();
-        }
     }
 }

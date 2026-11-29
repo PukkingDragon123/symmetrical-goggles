@@ -35,6 +35,8 @@ public final class WWSounds {
     public static final SoundEvent CHAIN_LIFT = reg("block.lift_rail.clank");
     public static final SoundEvent BOOSTER = reg("block.booster_rail.boost");
     public static final SoundEvent COUPLE = reg("entity.minecart.couple");
+    /** The Locomotive Engineer at his rail (docs/ROUND_2.md section 4). */
+    public static final SoundEvent ENGINEER_WORK = reg("entity.villager.work_locomotive_engineer");
     public static final SoundEvent GLOBE_SHAKE = reg("block.snow_globe.shake");
 
     // ---- Cold Zone update (docs/COLD_UPDATE.md)

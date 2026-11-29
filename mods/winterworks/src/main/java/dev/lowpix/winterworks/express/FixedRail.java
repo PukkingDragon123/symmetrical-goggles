@@ -4,7 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * A rail whose shape is set by its own logic (Coaster Loop, Switch Rail), not by its neighbours: vanilla's rail
+ * A rail whose shape is set by its own logic (the Switch Rail), not by its neighbours: vanilla's rail
  * auto-connection (RailState, patched by mixin.RailStateMixin) never reshapes it, and neighbours connect to it only
  * along its legs.
  */

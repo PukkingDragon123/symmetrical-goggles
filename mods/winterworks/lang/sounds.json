@@ -252,5 +252,6 @@
   "subtitles.winterworks.entity.piglin_witch.summon": "Piglin Witch summons",
   "subtitles.winterworks.entity.harvester.threat": "Harvester threatens",
   "subtitles.winterworks.entity.harvester.rake": "Harvester rakes the crop",
-  "subtitles.winterworks.entity.harvester.preen": "Harvester preens"
+  "subtitles.winterworks.entity.harvester.preen": "Harvester preens",
+  "subtitles.winterworks.entity.villager.work_locomotive_engineer": "Locomotive Engineer works"
 }

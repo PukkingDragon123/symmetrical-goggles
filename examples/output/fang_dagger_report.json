@@ -1,26 +1,30 @@
 {
   "name": "Fang Dagger",
-  "parts": 24,
-  "instances": 24,
-  "faces": 113,
-  "triangles": 226,
-  "vertices_flat": 452,
-  "vertices_unique": 164,
+  "parts": 36,
+  "instances": 36,
+  "faces": 185,
+  "triangles": 370,
+  "vertices_flat": 740,
+  "vertices_unique": 260,
   "atlas": [
-    64,
+    128,
     128
   ],
-  "atlas_fill": 0.475,
-  "texel_density": 2.0,
-  "colors_used": 22,
+  "atlas_fill": 0.674,
+  "texel_density": 4.0,
+  "colors_used": 32,
   "palette": {
     "bone": [
-      "#3a2618",
+      "#2a1a10",
+      "#46301e",
       "#6a4a2c",
-      "#9c7a45",
-      "#c6a65e",
-      "#e4cd8a",
-      "#fbf0c6"
+      "#8e6c40",
+      "#b08c56",
+      "#c9a868",
+      "#dfc488",
+      "#efdcaa",
+      "#fbf0cf",
+      "#fffaea"
     ],
     "ice": [
       "#151446",
@@ -34,37 +38,40 @@
       "#ffffff"
     ],
     "white": [
-      "#3b3446",
-      "#625a6c",
-      "#8f8686",
+      "#2e2a38",
+      "#4a4452",
+      "#6e6670",
+      "#968c88",
       "#bdb096",
-      "#ddd0ae",
-      "#f1e7cc",
+      "#d8cbaa",
+      "#ebe0c4",
+      "#f6efdb",
       "#fffbee"
     ],
     "horn": [
+      "#140d09",
       "#1d130d",
       "#2a1c13",
-      "#3b3446",
-      "#473222",
-      "#593f2b"
+      "#3a2819",
+      "#4d3622",
+      "#62462d"
     ]
   },
   "bounds": {
     "min": [
-      -4.529,
+      -4.041,
       -0.0,
-      -9.75
+      -9.225
     ],
     "max": [
-      4.84,
-      6.618,
-      7.956
+      3.148,
+      8.181,
+      8.802
     ],
     "size": [
-      9.369,
-      6.618,
-      17.706
+      7.19,
+      8.181,
+      18.027
     ]
   },
   "warnings": [],
@@ -80,21 +87,33 @@
     "fur_tuft0",
     "fur_tuft1",
     "fur_tuft2",
+    "fur_tuft3",
     "fur_tail",
     "pommel",
     "pommel_cap",
-    "pommel_spike",
+    "pommel_spur",
     "guard",
     "guard_crystal0",
+    "guard_crystal0_tip",
     "guard_crystal1",
+    "guard_crystal1_tip",
     "guard_crystal2",
+    "guard_crystal2_tip",
     "guard_crystal3",
+    "guard_crystal3_tip",
     "guard_crystal4",
+    "guard_crystal4_tip",
     "guard_crystal5",
+    "guard_crystal5_tip",
+    "guard_crystal6",
+    "guard_crystal6_tip",
     "blade",
     "blade1",
     "blade2",
     "blade3",
+    "blade4",
+    "blade5",
+    "blade6",
     "blade_tip"
   ],
   "files": {
