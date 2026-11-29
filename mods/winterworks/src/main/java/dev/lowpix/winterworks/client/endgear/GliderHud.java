@@ -20,6 +20,7 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class GliderHud {
     private static float shown, fade;
+    private static long last;
 
     private GliderHud() {}
 
@@ -32,9 +33,12 @@ public final class GliderHud {
         ItemStack stack = EndGlider.held(p);
         float heat = stack.isEmpty() ? 0f : EndGlider.heat(stack);
         boolean over = !stack.isEmpty() && EndGlider.overheated(stack);
-        shown += (heat - shown) * 0.15f;
+        long now = Util.getMillis();
+        float dt = Mth.clamp((now - last) / 1000f, 0f, 0.25f);   // eased by real time, whatever the frame rate
+        last = now;
+        shown += (heat - shown) * (1f - (float) Math.exp(-dt * 6f));
         boolean want = !stack.isEmpty() && (heat > 0.01f || over);
-        fade = Mth.clamp(fade + (want ? 0.08f : -0.04f), 0f, 1f);
+        fade = Mth.clamp(fade + (want ? dt * 4f : -dt * 2f), 0f, 1f);
         if (fade <= 0f) {
             shown = heat;
             return;

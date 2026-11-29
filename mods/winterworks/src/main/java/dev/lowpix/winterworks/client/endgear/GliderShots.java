@@ -84,31 +84,11 @@ final class GliderShots {
         at(t += 20, () -> shot("hotbar"));
         at(t += 2, () -> guiScale(0));
 
-        // ---- the End Bloom's stages on End grass, at night, pollen drifting off the open one
-        at(t += 5, () -> server((level, p) -> {
-            for (int x = -3; x <= 3; x++) {
-                for (int z = 6; z <= 9; z++) {
-                    level.setBlockAndUpdate(new BlockPos(x, -61, z), EndBlocks.END_GRASS_BLOCK.defaultBlockState());
-                }
-            }
-            BlockState bloom = EndBlocks.END_BLOOM.defaultBlockState();
-            level.setBlockAndUpdate(new BlockPos(-2, -60, 7), bloom.setValue(EndBloomBlock.OPEN, false).setValue(EndBloomBlock.BULB, true));
-            level.setBlockAndUpdate(new BlockPos(0, -60, 7), bloom.setValue(EndBloomBlock.OPEN, true).setValue(EndBloomBlock.BULB, true));
-            level.setBlockAndUpdate(new BlockPos(2, -60, 7), bloom.setValue(EndBloomBlock.OPEN, true).setValue(EndBloomBlock.BULB, false));
-            level.setBlockAndUpdate(new BlockPos(-1, -60, 8), bloom.setValue(EndBloomBlock.OPEN, true).setValue(EndBloomBlock.BULB, true));
-            level.setBlockAndUpdate(new BlockPos(1, -60, 9), bloom.setValue(EndBloomBlock.OPEN, false).setValue(EndBloomBlock.BULB, true));
-            p.teleportTo(level, 0.5, -60, 4.3, 0f, 32f);
-        }));
-        at(t += 3, () -> Minecraft.getInstance().options.hideGui = true);
-        at(t += 60, () -> shot("bloom"));
-        at(t += 2, () -> cmd("tp @s 0.2 -59.9 5.4 8 22"));
-        at(t += 30, () -> shot("bloom_close"));
-        at(t += 2, () -> Minecraft.getInstance().options.hideGui = false);
-
         // ---- hang-gliding in a dive: the asteroid trail
         at(t += 5, () -> {
-            cmd("time set 6000");
-            server((level, p) -> {
+            server((ow, p) -> {
+                ServerLevel level = p.server.overworld();
+                level.setDayTime(6000);
                 p.setGameMode(GameType.SURVIVAL);
                 p.getInventory().setItem(0, new ItemStack(EndItems.END_GLIDER));
                 p.teleportTo(level, 0.5, 40, -30.5, 0f, 28f);
@@ -133,7 +113,7 @@ final class GliderShots {
             pinHeat = 0.9f;
             camera(CameraType.THIRD_PERSON_FRONT);
         });
-        at(t += 12, () -> shot("overheat_glow"));
+        at(t += 30, () -> shot("overheat_glow"));
         at(t += 2, () -> camera(CameraType.FIRST_PERSON));
         at(t += 8, () -> shot("overheat_first_person"));
         // ---- low charge: dim, see-through, flickering wings, the fragments drifting apart
@@ -164,6 +144,41 @@ final class GliderShots {
             Minecraft.getInstance().options.keyUse.setDown(false);
             cmd("gamemode creative");
         });
+        // ---- the End Bloom's stages on End grass in the End, under an eclipse (so the open ones stay open), shedding pollen
+        at(t += 5, () -> cmd("winterworks eclipse start 900"));
+        at(t += 2, () -> server((ow, p) -> {
+            ServerLevel level = p.server.getLevel(net.minecraft.world.level.Level.END);
+            for (int x = 95; x <= 106; x++) {
+                for (int z = 100; z <= 112; z++) {
+                    level.setBlockAndUpdate(new BlockPos(x, 69, z), net.minecraft.world.level.block.Blocks.END_STONE.defaultBlockState());
+                    level.setBlockAndUpdate(new BlockPos(x, 70, z), EndBlocks.END_GRASS_BLOCK.defaultBlockState());
+                }
+            }
+            BlockState bloom = EndBlocks.END_BLOOM.defaultBlockState();
+            level.setBlockAndUpdate(new BlockPos(98, 71, 107), bloom.setValue(EndBloomBlock.OPEN, false).setValue(EndBloomBlock.BULB, true));
+            level.setBlockAndUpdate(new BlockPos(100, 71, 107), bloom.setValue(EndBloomBlock.OPEN, true).setValue(EndBloomBlock.BULB, true));
+            level.setBlockAndUpdate(new BlockPos(102, 71, 107), bloom.setValue(EndBloomBlock.OPEN, true).setValue(EndBloomBlock.BULB, false));
+            level.setBlockAndUpdate(new BlockPos(99, 71, 108), bloom.setValue(EndBloomBlock.OPEN, true).setValue(EndBloomBlock.BULB, true));
+            level.setBlockAndUpdate(new BlockPos(101, 71, 109), bloom.setValue(EndBloomBlock.OPEN, false).setValue(EndBloomBlock.BULB, true));
+            p.clearFire();
+            p.getInventory().clearContent();
+            p.getAbilities().flying = true;
+            p.onUpdateAbilities();
+            p.teleportTo(level, 100.5, 71.6, 104.3, 0f, 32f);
+        }));
+        at(t += 3, () -> {
+            camera(CameraType.FIRST_PERSON);
+            Minecraft.getInstance().options.hideGui = true;
+        });
+        at(t += 60, () -> server((ow, p) -> {
+            p.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+            p.teleportTo(p.serverLevel(), 100.5, 71.6, 104.3, 0f, 32f);
+        }));
+        at(t += 40, () -> shot("bloom"));
+        at(t += 2, () -> server((ow, p) -> p.teleportTo(p.serverLevel(), 100.5, 71.5, 105.5, 8f, 30f)));
+        at(t += 40, () -> shot("bloom_close"));
+        at(t += 2, () -> Minecraft.getInstance().options.hideGui = false);
+
         at(t += 40, () -> Minecraft.getInstance().stop());
     }
 

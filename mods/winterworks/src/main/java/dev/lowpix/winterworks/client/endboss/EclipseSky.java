@@ -160,7 +160,7 @@ public final class EclipseSky {
                     vertex(bb, m, rot, i + 1, j, f, base, moon, dir, col, grain);
                 }
             }
-            BufferUploader.drawWithShader(bb.buildOrThrow());
+            drawIfAny(bb);
             pose.popPose();
         }
     }
@@ -238,7 +238,7 @@ public final class EclipseSky {
         BufferBuilder bb = tess.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
         float pulse = 0.85f + 0.15f * Mth.sin(t * 0.031f);
         fan(bb, m, moon, MOON_RADIUS * 0.9f, MOON_RADIUS * 5.2f, 64, 220, 140, 255, (int) (95 * f * pulse), 120, 40, 170, 0, 0f, 0f);
-        BufferUploader.drawWithShader(bb.buildOrThrow());
+        drawIfAny(bb);
     }
 
     /** A ring (fan between two radii) on the sky round `dir`, colour fading from inner to outer; with optional rays. */
@@ -293,7 +293,7 @@ public final class EclipseSky {
             framedQuad(bb, m, moon, size, Math.floorMod(frame + 1, CORONA_FRAMES), 255, 255, 255, a1);
             // a faint, larger echo turning slowly: the outer streamers drift
             framedQuad(bb, m, moon, size * 1.18f, Math.floorMod(frame + 4, CORONA_FRAMES), 255, 200, 255, (int) (70 * f * breathe));
-            BufferUploader.drawWithShader(bb.buildOrThrow());
+            drawIfAny(bb);
         } else {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             BufferBuilder bb = tess.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
@@ -302,7 +302,7 @@ public final class EclipseSky {
             fan(bb, m, moon, MOON_RADIUS * 0.96f, MOON_RADIUS * 2.6f, 96, 230, 120, 255, (int) (a * 0.55f), 120, 40, 200, 0, 1.2f,
                     -t * 0.0019f + 1.1f);
             fan(bb, m, moon, MOON_RADIUS * 0.98f, MOON_RADIUS * 1.12f, 96, 255, 240, 200, (int) (255 * f), 255, 160, 90, 0, 0f, 0f);
-            BufferUploader.drawWithShader(bb.buildOrThrow());
+            drawIfAny(bb);
         }
     }
 
@@ -314,13 +314,13 @@ public final class EclipseSky {
             RenderSystem.setShaderTexture(0, MOON);
             BufferBuilder bb = tess.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
             quad(bb, m, moon, MOON_RADIUS / MOON_DISC, 0f, 255, 255, 255, (int) (255 * Math.min(1f, f * 1.4f)));
-            BufferUploader.drawWithShader(bb.buildOrThrow());
+            drawIfAny(bb);
         } else {
             RenderSystem.setShader(GameRenderer::getPositionColorShader);
             BufferBuilder bb = tess.begin(VertexFormat.Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR);
             int a = (int) (255 * Math.min(1f, f * 1.4f));
             fan(bb, m, moon, 0f, MOON_RADIUS * 0.98f, 96, 10, 4, 18, a, 26, 10, 40, a, 0f, 0f);
-            BufferUploader.drawWithShader(bb.buildOrThrow());
+            drawIfAny(bb);
         }
     }
 
@@ -339,5 +339,13 @@ public final class EclipseSky {
         }
         float ease = f * f * (3 - 2 * f);
         return vanilla.lerp(new Vec3(0.34, 0.09, 0.34), ease);
+    }
+
+    /** Draws what the builder holds; nothing at all (an eclipse just starting, every alpha 0) is not an error. */
+    private static void drawIfAny(BufferBuilder bb) {
+        com.mojang.blaze3d.vertex.MeshData mesh = bb.build();
+        if (mesh != null) {
+            BufferUploader.drawWithShader(mesh);
+        }
     }
 }

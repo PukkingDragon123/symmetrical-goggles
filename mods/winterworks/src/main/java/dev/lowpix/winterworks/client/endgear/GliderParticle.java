@@ -38,7 +38,7 @@ public class GliderParticle extends TextureSheetParticle {
         switch (kind) {
             case ROCK -> {
                 lifetime = 26 + random.nextInt(20);
-                baseSize = 0.06f + random.nextFloat() * 0.06f;
+                baseSize = 0.08f + random.nextFloat() * 0.08f;
                 gravity = 0.35f;
                 friction = 0.96f;
                 hasPhysics = true;
