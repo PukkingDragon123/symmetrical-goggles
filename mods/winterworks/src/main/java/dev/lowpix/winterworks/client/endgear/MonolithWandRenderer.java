@@ -145,7 +145,8 @@ public class MonolithWandRenderer implements BuiltinItemRendererRegistry.Dynamic
             }
         }
         pose.mulPose(Axis.ZP.rotationDegrees(diag));
-        pose.scale(SCALE, -SCALE, -SCALE);
+        float s = mode.firstPerson() ? SCALE * 0.86f : SCALE;   // a touch smaller in first person: the crown stays in view
+        pose.scale(s, -s, -s);
 
         // ---- the eye looks where its holder aims; tell WandFx where the crystal is
         Camera camera = mc.gameRenderer.getMainCamera();

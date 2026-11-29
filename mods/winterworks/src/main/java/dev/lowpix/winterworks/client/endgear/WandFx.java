@@ -211,7 +211,9 @@ public final class WandFx {
             level.addParticle(EndParticles.WAND_RUNE, true, e.getX() + Math.cos(a) * 1.2, e.getY() + 0.1, e.getZ() + Math.sin(a) * 1.2,
                     Math.cos(a) * 0.05, 0.05, Math.sin(a) * 0.05);
         }
-        level.addParticle(ParticleTypes.FLASH, true, c.x, c.y, c.z, 0, 0, 0);
+        if (!(e == mc.player && mc.options.getCameraType().isFirstPerson())) {   // not a white-out in your own face
+            level.addParticle(ParticleTypes.FLASH, true, c.x, c.y, c.z, 0, 0, 0);
+        }
     }
 
     static void onFizzle(EndGearPayloads.WandFizzle f) {
@@ -429,7 +431,8 @@ public final class WandFx {
             }
             float since = sinceRelease(p, partial);
             if (since < 14f) {
-                pillar(vc, m, cam, crystal(p, partial), p.position(), since);
+                boolean own = p == mc.player && mc.options.getCameraType().isFirstPerson();
+                pillar(vc, m, cam, crystal(p, partial), p.position(), since, own ? 0.35f : 1f);
             }
         }
         for (Ring ring : RINGS) {
@@ -473,8 +476,8 @@ public final class WandFx {
     }
 
     /** The release: a pillar of violet light from the crystal up into the sky, and a ring bursting out round the feet. */
-    private static void pillar(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 crystal, Vec3 feet, float since) {
-        float k = 1f - since / 14f;
+    private static void pillar(VertexConsumer vc, Matrix4f m, Vec3 cam, Vec3 crystal, Vec3 feet, float since, float width) {
+        float k = (1f - since / 14f) * width;
         float k2 = k * k;
         Vec3[] pts = {crystal, crystal.add(0, 4, 0), crystal.add(0, 16, 0), crystal.add(0, 60, 0)};
         MeteorGlow.ribbon(vc, m, cam, pts, new float[]{0.9f * k, 1.3f * k, 1.0f * k, 0.4f * k}, new int[]{PALE, LILAC, VIOLET, DEEP},

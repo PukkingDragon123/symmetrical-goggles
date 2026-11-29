@@ -100,15 +100,13 @@ final class WandShots {
         at(t += 2, () -> {
             camera(CameraType.FIRST_PERSON);
             mc.options.fov().set(75);
-            look(0f, 8f);
+            look(0f, 6f);
             cmd("tick rate 5");
         });
-        at(t += 6, () -> {
-            mc.options.keyShift.setDown(true);
-            mc.options.keyUse.setDown(true);
-        });
-        at(t += 2, () -> mc.options.keyShift.setDown(false));
-        for (int[] s : new int[][]{{10, 1}, {16, 2}, {16, 3}, {18, 4}, {8, 5}}) {   // charge ticks 10, 26, 42, 60, 68
+        at(t += 4, () -> mc.options.keyShift.setDown(true));
+        at(t += 3, () -> mc.options.keyUse.setDown(true));
+        at(t += 6, () -> mc.options.keyShift.setDown(false));
+        for (int[] s : new int[][]{{4, 1}, {16, 2}, {16, 3}, {18, 4}, {8, 5}}) {   // charge ticks about 10, 26, 42, 60, 68
             int d = s[0], n = s[1];
             at(t += d, () -> shot("charge_" + n));
         }
@@ -129,7 +127,7 @@ final class WandShots {
         at(t += 2, () -> {
             camera(CameraType.FIRST_PERSON);
             mc.options.fov().set(85);
-            look(0f, 4f);
+            look(0f, 6f);
         });
         at(t += 6, () -> mc.options.keyUse.setDown(false));
         at(t += 2, () -> shot("release"));
@@ -147,15 +145,13 @@ final class WandShots {
             server((level, p) -> p.getCooldowns().removeCooldown(EndItems.MONOLITH_WAND));
             camera(CameraType.THIRD_PERSON_BACK);
             mc.options.fov().set(80);
-            look(-25f, 2f);
+            look(-25f, 6f);
             cmd("tick rate 5");
         });
-        at(t += 6, () -> {
-            mc.options.keyShift.setDown(true);
-            mc.options.keyUse.setDown(true);
-        });
-        at(t += 2, () -> mc.options.keyShift.setDown(false));
-        at(t += 66, () -> mc.options.keyUse.setDown(false));
+        at(t += 4, () -> mc.options.keyShift.setDown(true));
+        at(t += 3, () -> mc.options.keyUse.setDown(true));
+        at(t += 6, () -> mc.options.keyShift.setDown(false));
+        at(t += 62, () -> mc.options.keyUse.setDown(false));
         at(t += 6, () -> shot("ring_side"));
         at(t += 12, () -> shot("meteor_side_1"));
         at(t += 6, () -> shot("meteor_side_2"));
