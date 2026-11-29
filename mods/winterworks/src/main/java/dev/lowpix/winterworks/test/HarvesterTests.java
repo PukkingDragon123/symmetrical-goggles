@@ -24,11 +24,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.entity.animal.Sheep;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.animal.sniffer.Sniffer;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Husk;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -247,11 +249,11 @@ public class HarvesterTests implements FabricGameTest {
         floor(h, 8, Blocks.FARMLAND);
         HarvesterEntity e = harvester(h, new Vec3(1.5, 1, 3.5), -90f);
         e.setTamed(true);
-        BlockPos head = BlockPos.containing(e.headPoint()).atY(h.absolutePos(BlockPos.ZERO).getY() + 1);
-        BlockPos rel = head.subtract(h.absolutePos(BlockPos.ZERO));   // (relativePos isn't absolutePos's inverse in 1.21.1)
+        BlockPos reach = BlockPos.containing(e.reachPoint()).atY(h.absolutePos(BlockPos.ZERO).getY() + 1);
+        BlockPos rel = reach.subtract(h.absolutePos(BlockPos.ZERO));   // (relativePos isn't absolutePos's inverse in 1.21.1)
         h.setBlock(rel, ((CropBlock) Blocks.POTATOES).getStateForAge(7));
-        int n = e.chompAhead();
-        h.assertTrue(n == 1, "the crop under its head should be cropped, cropped " + n);
+        int n = e.rakeAhead();
+        h.assertTrue(n == 1, "the crop in its claws' reach should be raked in, raked " + n);
         h.assertBlockProperty(rel, CropBlock.AGE, 0);
         h.assertTrue(items(h, Items.POTATO, rel, 4.0) >= 1, "with no chest the harvest drops");
         e.discard();
@@ -281,6 +283,52 @@ public class HarvesterTests implements FabricGameTest {
             p.stopRiding();
             e.discard();
             sheep.discard();
+        });
+    }
+
+    @GameTest(template = FIELD, timeoutTicks = 120)
+    public void aMonsterCloseByMeetsTheThreatDisplay(GameTestHelper h) {
+        floor(h, 20, Blocks.GRASS_BLOCK);
+        HarvesterEntity e = harvester(h, new Vec3(6.5, 1, 10.5), -90f);   // facing +x
+        e.setTamed(true);
+        e.setOwnerUUID(UUID.randomUUID());
+        e.leaveAt(e.blockPosition());
+        Husk husk = h.spawn(EntityType.HUSK, new Vec3(10.5, 1, 10.5));
+        husk.setNoAi(true);   // it stands where it is; the display's strike still cows it
+        boolean[] seen = {false};
+        h.onEachTick(() -> seen[0] |= e.threatTicks() > 0);
+        h.succeedWhen(() -> {
+            h.assertTrue(seen[0], "a monster within " + HarvesterEntity.THREAT_RANGE + " blocks should set off the threat display");
+            h.assertTrue(husk.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && husk.hasEffect(MobEffects.WEAKNESS),
+                    "the display's strike cows the monster (slowed and weakened)");
+            h.assertTrue(e.threaten(husk) == false, "and it doesn't display again at once");
+            e.discard();
+            husk.discard();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 80)
+    public void hurtItRearsUpAndStandsItsGround(GameTestHelper h) {
+        floor(h, 8, Blocks.STONE);
+        HarvesterEntity wild = harvester(h, new Vec3(4.5, 1, 4.5), 0f);
+        ServerPlayer p = player(h, new Vec3(1.5, 1, 1.5));
+        wild.hurt(h.getLevel().damageSources().playerAttack(p), 1.0f);
+        h.assertTrue(wild.threatTicks() > 0, "hurt by a stranger, it rears up in its threat display");
+        h.assertTrue(wild.isImmobile(), "and stands its ground while it displays");
+        HarvesterEntity pet = harvester(h, new Vec3(4.5, 1, 1.5), 0f);
+        pet.tameWithName(p);
+        pet.hurt(h.getLevel().damageSources().playerAttack(p), 1.0f);
+        h.assertTrue(pet.threatTicks() == 0, "but never at its owner");
+        HarvesterEntity baby = harvester(h, new Vec3(1.5, 1, 4.5), 0f);
+        baby.setAge(-24000);
+        baby.hurt(h.getLevel().damageSources().playerAttack(p), 1.0f);
+        h.assertTrue(baby.threatTicks() == 0, "and a baby only flees");
+        h.runAfterDelay(HarvesterEntity.THREAT_TICKS + 2, () -> {
+            h.assertTrue(wild.threatTicks() == 0 && !wild.isImmobile(), "the display ends after " + HarvesterEntity.THREAT_TICKS + " ticks");
+            wild.discard();
+            pet.discard();
+            baby.discard();
+            h.succeed();
         });
     }
 

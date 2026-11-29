@@ -86,6 +86,9 @@ public final class AnglerfishModel {
     public static final String FIN_L = "fin_l";
     public static final String FIN_R = "fin_r";
     public static final String FIN_TOP = "fin_top";
+    public static final String LATCH_L = "latch_l";
+    public static final String LATCH_R = "latch_r";
+    public static final String LATCH_BELLY = "latch_belly";
     public static final String BODY_Y = "body_y";
     public static final String BODY_Z = "body_z";
     public static final String BODY_M = "body_m";
@@ -174,6 +177,9 @@ public final class AnglerfishModel {
         PartDefinition p_fin_l = p_body.addOrReplaceChild("fin_l", CubeListBuilder.create().texOffs(112, 133).addBox(0F, -3.5F, 0F, 0F, 7F, 6F, CubeDeformation.NONE), PartPose.offsetAndRotation(9F, 4F, 0F, 0F, 0.6109F, 0.1745F));
         PartDefinition p_fin_r = p_body.addOrReplaceChild("fin_r", CubeListBuilder.create().texOffs(0, 147).addBox(0F, -3.5F, 0F, 0F, 7F, 6F, CubeDeformation.NONE), PartPose.offsetAndRotation(-9F, 4F, 0F, 0F, -0.6109F, -0.1745F));
         PartDefinition p_fin_top = p_body.addOrReplaceChild("fin_top", CubeListBuilder.create().texOffs(64, 114).addBox(0F, -6F, 0F, 0F, 6F, 10F, CubeDeformation.NONE), PartPose.offset(0F, -8F, 2F));
+        PartDefinition p_latch_l = p_body.addOrReplaceChild("latch_l", CubeListBuilder.create(), PartPose.offset(9F, 4F, 4F));
+        PartDefinition p_latch_r = p_body.addOrReplaceChild("latch_r", CubeListBuilder.create(), PartPose.offset(-9F, 4F, 4F));
+        PartDefinition p_latch_belly = p_body.addOrReplaceChild("latch_belly", CubeListBuilder.create(), PartPose.offset(0F, 10F, 6F));
         PartDefinition p_body_y = p_body.addOrReplaceChild("body_y", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
         PartDefinition p_body_z = p_body.addOrReplaceChild("body_z", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
         PartDefinition p_body_m = p_body.addOrReplaceChild("body_m", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));

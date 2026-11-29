@@ -16,7 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * The anglerfish (lowpix `anglerfish`, built at the female's size: females drawn at 1.0, males at 1/7). The body pitches
+ * The anglerfish: females are lowpix `anglerfish` (drawn at 1.0), males their own small, pale, big-eyed model
+ * `anglerfish_male` (drawn at {@link Anglerfish#MALE_SCALE}; it has `latched` and `bite` clips for riding a female,
+ * its `bite` locator goes on her `latch_l` / `latch_r` / `latch_belly`). The body pitches
  * with its swimming; idle and swim loops blend by speed, `hold` while it has a player in its jaws, and `lunge`, `bite`,
  * `lure_flash` play on cue. The lure's glow (the `_glow` layer, full-bright, with the halo cards that only the glow pass
  * draws) breathes slowly, flickers now and then, and flares when she hunts.
@@ -24,18 +26,25 @@ import net.minecraft.util.Mth;
 public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRenderer.Model> {
     static final Set<String> HALOS = Set.of("lure_halo_xy", "lure_halo_yz", "lure_halo_xz");
 
+    /** The male model's body pivot height (model pixels). */
+    static final float MALE_PIVOT_Y = 5.5f;
+    private final Model female, male;
+
     public AnglerfishRenderer(EntityRendererProvider.Context ctx) {
-        super(ctx, new Model(ctx.bakeLayer(OceanMobClient.ANGLERFISH)), 1.0f);
+        super(ctx, new Model(ctx.bakeLayer(OceanMobClient.ANGLERFISH), "anglerfish"), 1.0f);
+        female = model;
+        male = new Model(ctx.bakeLayer(OceanMobClient.ANGLERFISH_MALE), "anglerfish_male");
         addLayer(new LureGlow(this));
     }
 
     @Override
     public ResourceLocation getTextureLocation(Anglerfish e) {
-        return model.texture;
+        return (e.isFemale() ? female : male).texture;
     }
 
     @Override
     public void render(Anglerfish e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        model = e.isFemale() ? female : male;
         shadowRadius = e.isFemale() ? 1.1f : 0.12f;
         super.render(e, yaw, partial, pose, buffers, light);
     }
@@ -56,7 +65,7 @@ public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRender
             return;
         }
         float pitch = Mth.lerp(partial, e.xRotO, e.getXRot());
-        float pivot = (float) (Anglerfish.PIVOT_Y / 16.0) * s;
+        float pivot = (float) ((e.isFemale() ? Anglerfish.PIVOT_Y : MALE_PIVOT_Y) / 16.0) * s;
         pose.translate(0f, pivot, 0f);
         pose.mulPose(Axis.XP.rotationDegrees(-pitch));
         pose.translate(0f, -pivot, 0f);
@@ -94,8 +103,8 @@ public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRender
         /** The lure's glow layer is there (no part is flagged glow in the export: the whole model draws it, black elsewhere). */
         private final boolean lureGlow;
 
-        Model(ModelPart root) {
-            super(root, "anglerfish");
+        Model(ModelPart root, String name) {
+            super(root, name);
             lureGlow = net.minecraft.client.Minecraft.getInstance().getResourceManager().getResource(glowTexture).isPresent();
         }
 
@@ -105,11 +114,17 @@ public class AnglerfishRenderer extends MobRenderer<Anglerfish, AnglerfishRender
             float t = age / 20f;
             float partial = age - e.tickCount;
             float sw = Mth.lerp(partial, e.swimBlendO, e.swimBlend);
+            if (!e.isFemale()) {   // the male: idle and swim (the `latched` clip is for riding a female)
+                blend("idle", t, 1f - sw);
+                blend("swim", t * 1.5f, sw);
+                brightness = 0f;
+                return;
+            }
             if (e.isHolding()) {
                 blend("hold", t, 1f);
             } else {
                 blend("idle", t, 1f - sw);
-                blend("swim", t * (e.isFemale() ? 1f : 1.5f), sw);
+                blend("swim", t, sw);
             }
             oneShot(e.lungeState, "lunge", age);
             oneShot(e.biteState, "bite", age);

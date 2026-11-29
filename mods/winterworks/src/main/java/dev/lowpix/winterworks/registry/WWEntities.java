@@ -104,8 +104,8 @@ public final class WWEntities {
 
     // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester"; attributes in harvester.HarvesterFeature; no natural spawns)
     public static final EntityType<dev.lowpix.winterworks.harvester.HarvesterEntity> HARVESTER = reg("harvester",
-            EntityType.Builder.of(dev.lowpix.winterworks.harvester.HarvesterEntity::new, MobCategory.CREATURE).sized(2.0f, 1.9f)
-                    .eyeHeight(1.7f).passengerAttachments(new net.minecraft.world.phys.Vec3(0.0, 2.19, 0.22)).clientTrackingRange(10));
+            EntityType.Builder.of(dev.lowpix.winterworks.harvester.HarvesterEntity::new, MobCategory.CREATURE).sized(1.8f, 2.8f)
+                    .eyeHeight(2.6f).passengerAttachments(new net.minecraft.world.phys.Vec3(0.0, 2.6, -0.31)).clientTrackingRange(10));
     // ---- end 0.4 fixes: Harvester
 
     private WWEntities() {}

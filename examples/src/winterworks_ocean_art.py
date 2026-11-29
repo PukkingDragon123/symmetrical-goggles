@@ -681,6 +681,54 @@ icon("turtle_shell_shard", SHELL, """
 .... .... .... ....
 """)
 
+# ---------------------------------------- ambergris: a waxy, lumpy, marbled grey-cream lump (round 2, section 7.8)
+AMBERGRIS = {"o": "#3f392f", "1": "#5f574a", "2": "#7d7464", "3": "#9d9481", "4": "#bdb49e", "5": "#d8d0b9",
+             "w": "#f0ead6", "d": "#4f473b", "a": "#b08a4c", "A": "#d0ac68"}
+icon("ambergris", AMBERGRIS, """
+.... .... .... ....
+.... .... .... ....
+.... .ooo o... ....
+.... o45w 4oo. ....
+...o 45w5 4A3o o...
+..o4 5w44 3a43 3o..
+..o4 4433 d332 3o..
+.o44 3a33 dd33 22o.
+.o43 3Ad3 3333 d2o.
+.o33 d333 33a3 21o.
+.o32 3332 2Ad2 21o.
+..o2 2dd2 2221 1o..
+..o1 2222 1d21 o...
+...o o111 111o ....
+.... .ooo ooo. ....
+.... .... .... ....
+""")
+# the Potion of Calm Seas (normal, splash, lingering) uses vanilla's potion sprites tinted CALM_SEAS_COLOUR: a soft
+# sea-foam teal, between Water Breathing's blue and Luck's green; its effect icon (18 x 18) is a whale's fluke over
+# still water
+CALM_SEAS_COLOUR = 0x5FC9B8
+CALM = {"o": "#173a4a", "1": "#1f5266", "2": "#2a6d84", "3": "#3f8ea3", "4": "#62b3c1", "5": "#93d8d9",
+        "w": "#d4f4ee", "f": "#20384a", "F": "#2f5a70", "h": "#4d84a0"}
+put("textures/mob_effect/calm_seas.png", draw(parse("""
+.... .... .... .... ..
+.... .... .... .... ..
+.o.. .... .... ..o. ..
+.oFo .... .... .oFo ..
+..oF o... .... oFho ..
+..oF Fo.. ..oo Fho. ..
+...o FFoo ooFF ho.. ..
+.... oFFF FFFh o... ..
+.... .ooF Fho. .... ..
+.... ...o Fo.. .... ..
+.... ...o Fo.. .... ..
+.ooo oooo Fooo oooo o.
+o554 4444 FF44 4445 5o
+o433 3333 3333 3333 4o
+.o22 2w22 2222 w222 o.
+..o1 1111 1111 1111 o.
+...o oooo oooo oooo ..
+.... .... .... .... ..
+"""), {".": None, **CALM}, (18, 18), "calm_seas"))
+
 SCALE = {"o": "#0e2628", "1": "#1d4746", "2": "#2b6660", "3": "#3c867a", "4": "#55a591", "5": "#78c3aa",
          "6": "#b3e5cf", "s": "#8a3d18", "S": "#c96d27", "T": "#f0a64c"}
 icon("guardian_scale", SCALE, """
@@ -1145,59 +1193,106 @@ def skin_scales(fw, fh, face, x0=0, y0=0):
     return quant(T, len(TSKIN), 0, 7)
 
 
+def shield_skin(fw, fh, face, x0=0, y0=0):
+    """Flipper skin (round 2): dark green shields in offset rows, each outlined by a pale seam on its lower and right
+    edges (light from the top-left), a lighter top-left texel."""
+    out = np.zeros((fh, fw, 4), np.uint8)
+    base = 3 + (1 if face in ("front", "right") else 0) - (1 if face == "back" else 0)
+    for y in range(fh):
+        for x in range(fw):
+            gy = y + y0
+            row = gy // 3
+            gx = x + x0 + (1 if row % 2 else 0)
+            u, v = gx % 3, gy % 3
+            if v == 2 or u == 2:
+                c = SEAM[1] if (v == 2 and u != 2) else SEAM[0]
+            elif u == 0 and v == 0:
+                c = TSKIN[min(7, base + 2)]
+            else:
+                c = TSKIN[base]
+            out[y, x] = c
+    return out
+
+
+def scute_band(fw, fh, face, flame=0):
+    """A shell scute across a face: a dark seam round it, a lit top lip, a growth ring one texel in, a pale-green flame."""
+    lit = 1 if face in ("front", "right") else (-1 if face == "back" else 0)
+    T = np.full((fh, fw), 4.0 + lit * 0.6)
+    T[1:-1, 1:-1] += 0.4
+    if fh > 4 and fw > 3:
+        T[2:-2, 1] -= 0.8
+        T[2:-2, -2] -= 0.8
+        T[-3, 1:-1] -= 0.8
+    T[0, :] = 6.0
+    T[-1, :] = 1.0
+    T[:, 0] = np.minimum(T[:, 0], 2.0)
+    T[:, -1] = np.minimum(T[:, -1], 2.0)
+    I = quant(T, len(SCUTE), 1, 6)
+    C = paint(I, SCUTE)
+    if fh > 3 and fw > 2:
+        fx = 1 + (flame % max(1, fw - 2))
+        C[1, fx] = rgba(SEAM[3])
+        C[2, fx] = rgba(SEAM[2])
+    return C
+
+
 def armor_layers():
+    """Round 2: richer leggings and boots. Leggings: a shell scute over each thigh (seam, lit lip, growth ring, a
+    pale-green flame), a pale seam under it, shield-scaled skin below; a plastron belt round the waist in segments with
+    a scute buckle in front. Boots: shield-scaled flipper skin, a two-row scute cuff with a lit lip, a dark toe with
+    two pale claws, a pale plastron sole."""
     A1 = np.zeros((32, 64, 4), np.uint8)
     A2 = np.zeros((32, 64, 4), np.uint8)
     # ---------------------------------------------------------------- boots (layer 1, lower 7 rows of the legs)
     for face, (fx, fy, fw, fh) in box_faces(0, 16, 4, 12, 4).items():
         if face == "top":
             continue
-        if face == "bottom":                      # the sole: pale plastron with a seam
+        if face == "bottom":                      # the sole: pale plastron, a seam down it
             S = np.full((fh, fw), 2)
             S[:, fw // 2] = 1
+            S[0, :] = 3
             A1[fy:fy + fh, fx:fx + fw] = paint(S, PLAST)
             continue
         rows = 7
-        I = skin_scales(fw, rows, face, fx)
-        C = paint(I, TSKIN)
-        # the cuff: a band of shell scute with a pale seam over it
-        cuff = np.full((2, fw), 4 + (1 if face in ("front", "right") else 0))
-        C[0:2] = paint(cuff, SCUTE)
-        C[0] = paint(np.full(fw, 2), SEAM)
-        if face == "front":                       # the flipper toe: darker, two pale claws at the tip
-            C[rows - 2:rows] = paint(np.full((2, fw), 2), TSKIN)
+        C = shield_skin(fw, rows, face, fx, 0)
+        C[0:2] = scute_band(fw, 2, face)
+        C[0] = paint(np.full(fw, 6), SCUTE)
+        C[2] = paint(np.full(fw, 1), SEAM)
+        if face == "front":                       # the flipper toe: darker, two pale claws at its tip
+            C[rows - 1] = paint(np.full(fw, 1), TSKIN)
             C[rows - 1, 0] = rgba(PLAST[3])
             C[rows - 1, fw - 1] = rgba(PLAST[3])
-        C[rows - 1] = np.where(C[rows - 1, :, 3:4] > 0, C[rows - 1], C[rows - 1])
+            C[rows - 2, 0] = rgba(PLAST[1])
+            C[rows - 2, fw - 1] = rgba(PLAST[1])
+        else:
+            C[rows - 1] = paint(np.full(fw, 1), TSKIN)
         A1[fy + fh - rows:fy + fh, fx:fx + fw] = C
     # ---------------------------------------------------------------- leggings (layer 2)
     for face, (fx, fy, fw, fh) in box_faces(0, 16, 4, 12, 4).items():
         if face in ("top", "bottom"):
             continue
-        I = skin_scales(fw, fh, face, fx + 1, 1)
-        C = paint(I, TSKIN)
-        if face in ("front", "right", "left"):   # a shell plate over the thigh: scute with a pale seam rim
-            ph = 6
-            P = np.full((ph, fw), 4.0 + SIDE_LIGHT[face] * 0.6)
-            P[0, :] += 1.0
-            P[:, 0] += 0.6
-            P[ph - 1, :] -= 1.2
-            Q = quant(P, len(SCUTE), 1, 6)
-            C[0:ph] = paint(Q, SCUTE)
+        C = shield_skin(fw, fh, face, fx + 1, 1)
+        if face in ("front", "right", "left"):   # the thigh scute
+            ph = 7
+            C[0:ph] = scute_band(fw, ph, face, flame=fx)
             C[ph] = paint(np.full(fw, 1), SEAM)
+        else:
+            C[0:3] = scute_band(fw, 3, face)
         A2[fy:fy + fh, fx:fx + fw] = C
-    # the waist: the plastron's lower edge as a belt round the hips (body box, lower 4 rows)
+    # the waist: the plastron's rim as a belt round the hips (body box, lower 4 rows), a scute buckle in front
     for face, (fx, fy, fw, fh) in box_faces(16, 16, 8, 12, 4).items():
         if face in ("top", "bottom"):
             continue
         rows = 4
         P = np.full((rows, fw), 2.0 + SIDE_LIGHT[face] * 0.5)
-        P[0, :] += 1.0
+        P[0, :] += 1.2
         P[rows - 1, :] -= 1.0
-        Q = quant(P, len(PLAST), 0, 3)
+        Q = quant(P, len(PLAST), 0, 5)
         C = paint(Q, PLAST)
-        for x in range(0, fw, 4 if fw >= 8 else 2):
+        for x in range(0, fw, 3 if fw >= 8 else 2):
             C[1:rows, x] = rgba(SEAM[1])
+        if face == "front":
+            C[0:rows, 3:5] = scute_band(2, rows, face)
         A2[fy + fh - rows:fy + fh, fx:fx + fw] = C
     put("textures/models/armor/turtle_shell_layer_1.png", A1)
     put("textures/models/armor/turtle_shell_layer_2.png", A2)

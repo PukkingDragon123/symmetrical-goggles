@@ -3,7 +3,7 @@
     python examples/src/lionfish.py examples/lionfish.json
 
 A reef lionfish in the vanilla mob style: a deep, boxy orange-red body with clean cream stripes (they slant back
-round the head, a thin dark line runs through each coral band), a cream chin and belly, small flat dot eyes under a
+round the head, a thin dark line runs through each coral band), a cream chin and belly, vanilla-like flat eyes under a
 fierce brow, a crest of six striped spine cards with torn pale flags (`spines`), big striped pectoral fans (`fins`)
 spread to the sides, little pelvic fins, a soft dorsal and anal fin at the back and a striped tail fan.
 
@@ -26,7 +26,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from sea_life_kit import (LIGHT, LR, M, ROOT, Rig, add, banded_fan, card_style, combine, dump, flat, keep_names,  # noqa
-                       marks, osc, pos, r, ramps, rest_on_ground, ring, sc, shake, side_eye, timeline, wave)
+                       marks, osc, pos, r, ramps, rest_on_ground, ring, sc, shake, side_eye, timeline, vanilla_eye, wave)
 
 DENSITY = 1
 R = Rig(density=DENSITY, bone_style="red")
@@ -79,7 +79,7 @@ keep_names(R, {"body_y": "body", "body_z": "body", "head_z": "head", "lip": "hea
                "brow_r": "head", "cheek_frill_l": "jaw", "cheek_frill_r": "jaw"})
 
 # ======================================================================= palette and paint
-RAMPS = ramps("coral", "cream", "veil", "ink", "glint")
+RAMPS = ramps("coral", "cream", "veil", "ink", "glint", "eyewhite")
 styles = {
     "red": flat("coral", 3.6, grain=1.0),
     "head": flat("coral", 3.8, grain=1.0),
@@ -113,10 +113,12 @@ def face(x, y, z, f):
     return "."
 
 
-KEY = {"c": "cream:3", "d": "coral:1", "k": "ink:0", "h": "glint:1", "b": "coral:0", "l": "coral:1"}
+KEY = {"c": "cream:3", "d": "coral:1", "k": "ink:0", "h": "glint:1", "b": "coral:0", "l": "coral:0",
+       "W": "eyewhite:2", "w": "eyewhite:1"}
 for pid in ("body", "tail", "belly"):
     marks(R, pid, stripes, KEY)
-marks(R, "head", combine(side_eye(12, 7, w=2, h=2, brow="angry", gap=1), face, stripes), KEY)
+# a vanilla-like eye: a black pupil at the front, the white behind it, a dark lid line over it
+marks(R, "head", combine(vanilla_eye(12, 7, w=2, h=2, pupil=1, lid=True), face, stripes), KEY)
 marks(R, "snout", combine(face, stripes), KEY)
 
 # ======================================================================= animation

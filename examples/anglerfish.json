@@ -1625,6 +1625,39 @@
    ]
   },
   {
+   "id": "latch_l",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    9.0,
+    -4.0,
+    -4.0
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "latch_r",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    -9.0,
+    -4.0,
+    -4.0
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "latch_belly",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    -10.0,
+    -6.0
+   ],
+   "style": "skin"
+  },
+  {
    "id": "body_y",
    "shape": "bone",
    "parent": "body",
