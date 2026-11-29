@@ -229,3 +229,14 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   construction, made of textured turtle ("a lot more like a turtle, a lot more textured"): real scutes (seams, raised
   bevels, growth rings, worn chips) in the vanilla turtle's greens, a cream plastron, olive and green skin scales,
   prismarine only as small teal accents, no brass; its four icons stay 32 x 32 originals in that look. See OCEAN_UPDATE.md sections 4 and 5.
+
+## 9. Round 5: blocks (owner: BLOCKS)
+
+* The Crab Burrow is gone (OCEAN_UPDATE.md section 13: a tamed crab's home is where it was tamed or told to stay).
+* Every block texture is redrawn 16 x 16 a face in vanilla's own construction by `examples/src/winterworks_blocks16.py`
+  (toolkit `winterworks_blocks16_kit.py`): clustered stone and sand on a torus (seamless), masonry layouts, vanilla
+  plank and log builds, hand-placed stamps for features; 4-8 colours a texture, top-left light, no outlines, no
+  sawtooth. It runs after, and overrides, the older art scripts' block textures; a full run also writes the small
+  decorative blocks' 3D models (oysters, shells, sea glass, tube worms, the vent, the Nautilus Horn) and the
+  Icebreaker Horn icon. Sheets: docs/screenshots/blocks16_*.png (in game: `-Dwinterworks.blockwallshots=true`).
+

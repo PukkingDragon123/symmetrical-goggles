@@ -547,10 +547,12 @@ interest); nothing scans an area every tick.
 * **Loot**: pearls in buried treasure (with sea glass, rarely a necklace), shipwreck treasure, sunken treasure and deep
   shipwreck treasure (rarely a necklace); sea glass and shell grit in shipwreck and deep shipwreck supplies.
   Advancements `husbandry/pearl_diver`, `husbandry/treasure_sense`, `husbandry/crab_crew`.
-* **Art**: block items show their 3D models. The oyster, shell, sprinkler and pebble models are density-2
-  lowpix block models (the oysters: one rough, layered pearl oyster per pearl stage and facing, with a cupped lower
-  valve whose rim is the pearly lip, put together into the 16 models `oyster_cluster_<oysters>_<stage>` on one
-  texture; the shells: the crab's three gastropods standing on their bases). `hermit_crab` is a density-4 entity model
+* **Art**: block items show their 3D models. Round 5: the oyster, shell and pebble models (and the tube worms,
+  the hydrothermal vent and the Nautilus Horn) are vanilla-style element models at 16 x 16 texels a face, like the
+  lantern and the sea pickle, written by examples/src/winterworks_blocks16.py (the oysters: a lower valve and a
+  hinged upper valve that opens 22.5 then 45 degrees as the pearl grows, a pearl inside, 1-4 to a block in the 16
+  models `oyster_cluster_<oysters>_<stage>`; the shells: the crab's three gastropods lying on their sides, mouth to
+  the south, each on its own texture `moon_shell`, `conch_shell`, `turban_shell`). `hermit_crab` is a density-4 entity model
   (texture 512 x 256): a real hermit crab (an orange shield, small flat black pixel eyes on stalk tips, antennules and
   long banded antennae, a big and a small jointed claw, four banded walking legs with pointed tips, a soft curled
   abdomen) with four shell bones (`shell_moon`, `shell_conch`, `shell_turban`: lathe-turned gastropods with helical
