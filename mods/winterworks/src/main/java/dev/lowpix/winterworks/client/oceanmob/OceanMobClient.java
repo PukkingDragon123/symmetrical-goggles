@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
  */
 public final class OceanMobClient {
     public static final ModelLayerLocation ANGLERFISH = layer("anglerfish");
+    public static final ModelLayerLocation ANGLERFISH_MALE = layer("anglerfish_male");
     public static final ModelLayerLocation LIONFISH = layer("lionfish");
     public static final ModelLayerLocation NAUTILUS = layer("nautilus");
     public static final ModelLayerLocation SEA_TURTLE = layer("sea_turtle");

@@ -1,14 +1,18 @@
 """Shared palettes, paint presets and card-art generators for the Winterworks "Tides & Treasures" creatures.
 
-Used by anglerfish.py, lionfish.py, nautilus.py, sea_turtle.py, whale.py and elder_guardian.py (all in this folder).
+Used by anglerfish.py, anglerfish_male.py, lionfish.py, nautilus.py, sea_turtle.py, whale.py, elder_guardian.py and
+turtle_shell_armor.py (all in this folder).
 Builds on end_kit.py (the Rig and the pose timelines).
 
 **The vanilla mob look.** Every creature is built at vanilla resolution (`density: 1`: one texel per Minecraft pixel)
 from simple, chunky boxes with a clear silhouette; cards only for real fins, spines and teeth. Textures are clean and
 readable at a glance: big areas of a few close tones with soft grain (`flat`), gentle top-lit shading, simple markings
 (stripes, mottling, a lighter belly) placed in the creature's own coordinates (`marks`) so they line up across boxes.
-Eyes are flat and small, painted on the face: a near-black dot (1 x 1 to 2 x 2), at most one lighter pixel, sometimes
-a 1-px lid line (`side_eye`, `front_eye`). No eyeballs, irises or catch-light rings.
+Eyes are painted flat on the face, never a box sticking out: a near-black dot (1 x 1 to 2 x 2), at most one lighter
+pixel, sometimes a 1-px lid line (`side_eye`, `front_eye`), or a vanilla-like eye (a black pupil with the white
+behind it, `vanilla_eye`: the turtles, the lionfish, the male anglerfish). The Elder Guardian's one giant eye is the
+exception that proves the rule: a flat glowing iris set in a socket. Plates laid on a curved surface (a turtle's
+dome of scutes) use `frame_from`; per-box patterns (a scute's growth rings) use `local_marks`.
 
 Units are Minecraft pixels (16 per block). lowpix axes: Y up, the model faces +Z, ground at y = 0, "left" is +X.
 Box face images (lowpix.geometry.BOX_FACES): `front` (+Z) image-right is +X; `right` (+X) image-right is -Z; `left`
@@ -71,6 +75,8 @@ OCEAN_RAMPS = {
     # flat dot eyes: near-black, and the one lighter pixel
     "ink": ["#0e0c10", "#1a171d", "#2a262e"],
     "glint": ["#9a9aa4", "#d9d9df"],
+    # vanilla-like eyes: the white beside the pupil, a shaded lower white
+    "eyewhite": ["#a9aca6", "#d4d6cf", "#f1f1ea"],
 }
 # glow ramps are kept apart from every body ramp: the exporter puts exactly the texels of a glow ramp's colours into
 # <name>_glow.png
@@ -242,6 +248,65 @@ def front_eye(cx, top, w=2, h=2, glint=True, lid=False, brow=None, gap=0):
         # u runs outward from the middle: the inner edge is the "front"
         return _eye(-abs(x), y, -cx, top, w, h, glint, lid, brow, gap)
     return fn
+
+
+def vanilla_eye(top, front, w=2, h=2, pupil=1, lid=True, under=False, inner=None):
+    """A vanilla-mob eye on a ±X face (like a cow's or a cod's): a w x h block whose top-front corner is (top, front)
+    (y, z); its front `pupil` columns near-black 'k', the rest white ('W' on the top row, a shaded 'w' below);
+    `lid`: a 1-px lid line 'l' along its top; `under`: a 1-px darker line 'u' under it. `inner`: only faces with
+    |x| >= inner."""
+    def fn(x, y, z, face):
+        if face not in ("left", "right") or (inner is not None and abs(x) < inner):
+            return "."
+        du, dv = front - z, y - top                 # du > 0 behind the front edge, dv < 0 below the top edge
+        if 0 < du < w and -h < dv < 0:
+            if du < pupil:
+                return "k"
+            return "W" if dv > -1 else "w"
+        if lid and -0.5 < du < w + 0.5 and 0 < dv < 1:
+            return "l"
+        if under and 0 < du < w and -h - 1 < dv < -h:
+            return "u"
+        return "."
+    return fn
+
+
+def local_marks(R, pid, fn, key, faces=ALL_FACES):
+    """Like `marks`, but fn(u, v, face, W, H) gets the texel's (column, row) on the face image (row 0 at the top) and
+    the face's size in texels: patterns that follow one box (a scute's growth rings, a plate's rim)."""
+    p = next(q for q in R.P if q["id"] == pid)
+    w, h, d = (float(s) for s in p["size"])
+    stamps = []
+    for f in faces:
+        if f in ("front", "back"):
+            W, H = int(round(w * R.density)), int(round(h * R.density))
+        elif f in ("left", "right"):
+            W, H = int(round(d * R.density)), int(round(h * R.density))
+        else:
+            W, H = int(round(w * R.density)), int(round(d * R.density))
+        rows = ["".join(fn(u, v, f, W, H) for u in range(W)) for v in range(H)]
+        if any(ch != "." for row in rows for ch in row):
+            stamps.append({"face": f, "at": "top-left", "art": rows, "key": key})
+    if stamps:
+        p.setdefault("paint", {}).setdefault("stamps", []).extend(stamps)
+    return stamps
+
+
+def frame_from(normal, forward=(0.0, 0.0, 1.0)):
+    """Euler degrees (lowpix order) of a frame whose local +Y is `normal` and local +Z leans toward `forward`: lays a
+    plate flat on a curved surface (a dome of scutes, a row of armour plates)."""
+    from hex_kit import euler as _euler
+    n = np.array(normal, float)
+    n /= np.linalg.norm(n)
+    f = np.array(forward, float)
+    f = f - n * float(f @ n)
+    if np.linalg.norm(f) < 1e-6:
+        f = np.array((0.0, 0.0, 1.0)) - n * n[2]
+        if np.linalg.norm(f) < 1e-6:
+            f = np.array((1.0, 0.0, 0.0))
+    f /= np.linalg.norm(f)
+    x = np.cross(n, f)
+    return _euler(np.stack([x, n, f], axis=1))
 
 
 def combine(*fns):

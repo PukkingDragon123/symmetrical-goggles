@@ -19,6 +19,8 @@ public class ElderGuardianBossModel extends LowpixEntityModel<ElderGuardian> {
     private static final float[][] SPIKE_DIRS = {{-.41f, -.91f, -.09f}, {-.2f, -.98f, 0}, {0, -1, -.05f}, {.2f, -.98f, 0},
             {.41f, -.91f, -.09f}, {.93f, -.33f, .19f}, {.92f, .28f, .28f}, {-.93f, -.33f, .19f}, {-.92f, .28f, .28f},
             {-.36f, .89f, .27f}, {.36f, .89f, .27f}, {0, -.57f, .82f}};
+    /** The eye's height (px): the brow slides down this far to shut it. */
+    static final float EYE_H = 10f;
     final ModelPart body, eye, pupil, laser, brow, jaw;
     private final ModelPart[] spikes = new ModelPart[12];
     /** Smoothed spike extension (px), per boss would be nicer; one model draws many bosses, so it is eased per entity id. */
@@ -84,13 +86,13 @@ public class ElderGuardianBossModel extends LowpixEntityModel<ElderGuardian> {
             spikes[i].z += SPIKE_DIRS[i][2] * x;
         }
         // the pupil: a glance where it looks; tight while it stares
-        pupil.x += Mth.clamp(-netHeadYaw / 40f, -1f, 1f) * 1.5f;   // the eye is 8 x 6 px, the pupil 2 x 2
-        pupil.y += Mth.clamp(headPitch / 40f, -1f, 1f) * 1.0f;
+        pupil.x += Mth.clamp(-netHeadYaw / 40f, -1f, 1f) * 3.5f;   // the eye is 16 x 10 px, the slit pupil 2 x 9
+        pupil.y += Mth.clamp(headPitch / 40f, -1f, 1f) * 0.8f;
         if (attack == ElderBoss.STARE) {
             float k = Math.min(1f, stareT / ElderBoss.STARE_TELEGRAPH);
             float sc = stareT < ElderBoss.STARE_TELEGRAPH ? 1f - 0.45f * k : 0.5f + 0.05f * Mth.sin(age * 2.1f);
-            pupil.xScale *= sc;
-            pupil.yScale *= sc;
+            pupil.xScale *= sc;   // the slit narrows
+            pupil.yScale *= 0.9f + 0.1f * sc;
         }
         // the roar: jaw wide, brow up, a shudder
         if (attack == ElderBoss.ROAR) {
@@ -101,10 +103,10 @@ public class ElderGuardianBossModel extends LowpixEntityModel<ElderGuardian> {
             body.zRot += Mth.sin(age * 2.6f) * 0.05f * env;
             body.y += Mth.sin(age * 3.1f) * 0.4f * env;
         }
-        // a blink now and then (the brow slides down 7 px to shut), and a wince when hurt
+        // a blink now and then (the forehead plate slides down EYE_H px to shut the eye), and a wince when hurt
         int cycle = (e.getId() * 37 + e.tickCount) % 110;
         if (cycle < 5 && attack != ElderBoss.STARE) {
-            brow.y += 7f * Mth.sin((cycle + partial) / 5f * Mth.PI);
+            brow.y += EYE_H * Mth.sin((cycle + partial) / 5f * Mth.PI);
         }
         if (e.hurtTime > 0) {
             brow.y += 3f * (e.hurtTime - partial) / 10f;

@@ -75,7 +75,8 @@ import org.jetbrains.annotations.Nullable;
  */
 public class Anglerfish extends WaterAnimal implements Bucketable {
     /** The model is built at the female's size; males are drawn this much smaller. */
-    public static final float MALE_SCALE = 1f / 7f;
+    /** The male's own model (lowpix anglerfish_male, built at about 3x) is drawn at this scale. */
+    public static final float MALE_SCALE = 0.3f;
     public static final EntityDimensions FEMALE_SIZE = EntityDimensions.scalable(3.0f, 2.0f).withEyeHeight(1.1f);
     public static final EntityDimensions MALE_SIZE = EntityDimensions.scalable(0.4f, 0.35f).withEyeHeight(0.2f);
     /** Locators in model pixels at the female's size (lowpix: y up, +z forward, feet at y 0). */
