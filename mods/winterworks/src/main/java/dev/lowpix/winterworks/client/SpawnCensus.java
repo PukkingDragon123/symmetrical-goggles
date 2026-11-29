@@ -168,7 +168,7 @@ final class SpawnCensus {
         });
         add(mc -> {
             if (found != null) {
-                cmd(String.format(Locale.ROOT, "tp @s %d %d %d -90 15", found.getX(), found.getY(), found.getZ()));
+                cmd(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @s %d %d %d -90 15", found.getX(), found.getY(), found.getZ()));
                 cmd("effect give @s minecraft:night_vision 600 0 true");
                 cmd("effect give @s minecraft:water_breathing 600 0 true");
                 mc.options.hideGui = true;
