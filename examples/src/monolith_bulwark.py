@@ -158,7 +158,12 @@ styles = {
              "layers": [{"id": "glow", "op": "fill", "ramp": "crying", "tone": 3.2, "faces": ["front"]},
                         {"id": "hot", "op": "stripes", "axis": "x", "period": 2.0, "width": 0.25, "ramp": "crying",
                          "tone": 5.0, "faces": ["front"]},
-                        {"id": "straps", "op": "stripes", "axis": "y", "period": 7.0, "width": 0.25, "phase": 2.0,
+                        # the back, the side you see in first person: violet energy in channels between banded
+                        # meteorite straps, so its pulses, surges and flashes show from behind too
+                        {"id": "back_glow", "op": "fill", "ramp": "crying", "tone": 2.0, "faces": ["back"]},
+                        {"id": "back_hot", "op": "stripes", "axis": "x", "period": 3.0, "width": 0.18, "ramp": "crying",
+                         "tone": 3.8, "faces": ["back"]},
+                        {"id": "straps", "op": "stripes", "axis": "y", "period": 3.5, "width": 0.42, "phase": 1.0,
                          "ramp": "meteor", "tone": 4.0, "faces": ["back"], "bevel": {"shadow": 1, "highlight": 1}}]},
     # the plates: the Obsidian Shield's glassy obsidian (facets, fractures, fine violet veins, glints, a sheen)
     "slab": {"ramp": "obsidian", "tone": 3.4, "rim": MASONRY_RIM, "brush": {"off": True},

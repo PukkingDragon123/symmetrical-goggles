@@ -110,7 +110,11 @@ public class ObsidianShieldItem extends ShieldItem {
             level.sendParticles(EndParticles.OBSIDIAN_CRACK, player.getX() + cx * 1.2, player.getY() + 0.4, player.getZ() + cz * 1.2, 0,
                     cx, 0.15, cz, 0.45);
         }
-        level.sendParticles(ParticleTypes.EXPLOSION, player.getX(), player.getY() + 0.5, player.getZ(), 3, 1.0, 0.1, 1.0, 0);
+        for (int i = 0; i < 3; i++) {   // puffs out on the ring, never over the holder's own eyes
+            double a = level.random.nextDouble() * Mth.TWO_PI;
+            level.sendParticles(ParticleTypes.EXPLOSION, player.getX() + Math.cos(a) * 2.4, player.getY() + 0.3,
+                    player.getZ() + Math.sin(a) * 2.4, 1, 0, 0, 0, 0);
+        }
         return hit.size();
     }
 

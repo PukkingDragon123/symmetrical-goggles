@@ -80,16 +80,16 @@ final class BruteShots {
                 cmd(c);
             }
         });
-        at(t += 10, () -> server(srv -> player(srv).teleportTo(end(srv), 40.5, 90, 20.5, 0f, 0f)));
+        at(t += 10, () -> server(srv -> player(srv).teleportTo(end(srv), 22.5, 90, -12.5, 0f, 0f)));
         at(t += 120, () -> server(srv -> {   // a spot on the main island, clear of the dragon
             ServerLevel end = end(srv);
             for (EnderDragon d : end.getDragons()) {
                 d.discard();
             }
-            mono = new Vec3(40.5, ground(end, 40, 20), 20.5);
+            mono = new Vec3(22.5, ground(end, 22, -13), -12.5);   // open ground between the portal and the pillars
             Winterworks.LOG.info("bruteshots: at {}", mono);
             MonolithBrute b = brute(end, mono, 0f);   // facing south (+z), the camera before it
-            look(srv, mono.add(-2.2, 3.0, 7.4), mono.add(0, 2.2, 0));
+            look(srv, mono.add(2.0, 2.8, 6.0), mono.add(0, 2.0, 0));
         }));
         at(t += 60, () -> shot("idle"));
         at(t += 2, () -> server(srv -> {
@@ -117,11 +117,14 @@ final class BruteShots {
             ServerPlayer p = player(srv);
             p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
+            ItemStack bulwark = new ItemStack(EndItems.MONOLITH_BULWARK);
+            bulwark.set(net.minecraft.core.component.DataComponents.UNBREAKABLE, new net.minecraft.world.item.component.Unbreakable(false));
+            p.setItemInHand(InteractionHand.MAIN_HAND, bulwark);   // unbreakable: no re-equip bob when a blow chips it
             p.teleportTo(end, mono.x, mono.y, mono.z, 0f, 5f);
         }));
         at(t += 10, () -> {
             Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
+            Minecraft.getInstance().options.hideGui = false;   // F1 hides the hand too
             var lp = Minecraft.getInstance().player;
             lp.setYRot(0f);
             lp.setXRot(5f);

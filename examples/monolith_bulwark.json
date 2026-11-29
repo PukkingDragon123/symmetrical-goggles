@@ -214,12 +214,33 @@
      ]
     },
     {
+     "id": "back_glow",
+     "op": "fill",
+     "ramp": "crying",
+     "tone": 2.0,
+     "faces": [
+      "back"
+     ]
+    },
+    {
+     "id": "back_hot",
+     "op": "stripes",
+     "axis": "x",
+     "period": 3.0,
+     "width": 0.18,
+     "ramp": "crying",
+     "tone": 3.8,
+     "faces": [
+      "back"
+     ]
+    },
+    {
      "id": "straps",
      "op": "stripes",
      "axis": "y",
-     "period": 7.0,
-     "width": 0.25,
-     "phase": 2.0,
+     "period": 3.5,
+     "width": 0.42,
+     "phase": 1.0,
      "ramp": "meteor",
      "tone": 4.0,
      "faces": [

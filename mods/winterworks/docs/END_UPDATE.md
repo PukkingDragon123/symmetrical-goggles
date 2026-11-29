@@ -537,8 +537,9 @@ of the End update you pushed, but make it 100x cooler" and "make it run on purpl
   up, a banded meteorite rim with gold bands and rivets, gold corner caps, ten crystal studs round the edge, two stone
   gauntlets in relief gripping the rim (wrists meeting over the eye, armoured fingers curling round the rim's edges,
   crystal claws, knuckle bars with meteorite studs, a glowing seam under each), a crest with a crystal, a pointed foot,
-  the grip behind bones `shield`, `handle`, `block_0..7`, `seam_0..4`, `stud_0..9`, `gauntlet_l/r`, `eye` with `eye_ball`, `eye_iris`,
-  `eye_lid`, `crest`).
+  and behind, the side you see in first person, the grip and violet energy in channels between banded meteorite straps,
+  so the pulses, surges and flashes show from behind too (bones `shield`, `handle`, `block_0..7`, `seam_0..4`,
+  `stud_0..9`, `gauntlet_l/r`, `eye` with `eye_ball`, `eye_iris`, `eye_lid`, `crest`).
   It is alive in the hand (client.endgear.ObsidianShieldRenderer, from the holder's state): idle, the eye looks about
   and blinks slowly, the seams breathe violet energy course by course and the studs shimmer (clip `idle`); raised to
   block, energy surges through the seams, the gauntlets clench round the rim and the eye opens wide and blazes

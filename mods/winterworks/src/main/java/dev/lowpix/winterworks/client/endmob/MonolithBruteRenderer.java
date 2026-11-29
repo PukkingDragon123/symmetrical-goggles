@@ -144,7 +144,7 @@ public class MonolithBruteRenderer extends EndMobRenderer<MonolithBrute> {
             float s = t / 7f;
             Vector3f p = new Vector3f(at).add(0, 0.5f, 0);
             DragonLightBeamRenderer.flare(g, m, p, cam, 1.4f + 2.6f * s, ER, EG, EB, (int) (220 * (1 - s)));
-            DragonLightBeamRenderer.flare(g, m, p, cam, 0.6f + 1.2f * s, 255, 240, 255, (int) (240 * (1 - s)));
+            DragonLightBeamRenderer.flare(g, m, p, cam, 0.5f + 0.9f * s, 255, 230, 255, (int) (150 * (1 - s)));
         }
     }
 
@@ -308,7 +308,7 @@ public class MonolithBruteRenderer extends EndMobRenderer<MonolithBrute> {
                         float edge = Math.max(Math.abs(x), Math.abs(y)), rr = Mth.sqrt(x * x + y * y);
                         float corner = Math.max(0f, (Math.abs(x) - 0.8f) * 5f) * Math.max(0f, (Math.abs(y) - 0.8f) * 5f);
                         float bow = 0.18f * (1 - x * x);   // it bows outward in the middle
-                        float a = 0.16f + 0.55f * Mth.clamp((edge - 0.78f) * 4.5f, 0f, 1f)
+                        float a = 0.12f + 0.85f * Mth.clamp((edge - 0.8f) * 5f, 0f, 1f)
                                 + 0.12f * Mth.sin(rr * 9f - age * 0.35f) + 0.1f * Mth.sin(x * 5f + age * 0.2f) * Mth.sin(y * 4f - age * 0.15f);
                         if (hit > 0) {
                             a += 1.2f * hit * Math.max(0f, 1f - Math.abs(rr - ring) * 3f) + 0.35f * hit;

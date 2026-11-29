@@ -221,6 +221,8 @@ public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.Dynam
         Vector3f eyeAt = new Vector3f(0f, -0.09f, 0.24f);
         DragonLightBeamRenderer.flare(vc, m, eyeAt, cam, 0.25f + 0.9f * burst, 230, 150, 255, (int) (230 * fade));
         DragonLightBeamRenderer.flare(vc, m, eyeAt, cam, 0.12f + 0.3f * burst, 255, 240, 255, (int) (220 * fade));
+        Vector3f back = new Vector3f(0f, -0.09f, -0.14f), camBack = new Vector3f(0f, 0f, -10f);   // and behind it, seen in first person
+        DragonLightBeamRenderer.flare(vc, m, back, camBack, 0.2f + 0.6f * burst, 230, 150, 255, (int) (200 * fade));
         for (int i = 0; i < 8; i++) {   // shafts of light out along the seams
             float a = i * Mth.TWO_PI / 8 + now * 0.02f, r = 0.15f + 0.55f * burst;
             Vector3f p = new Vector3f(Mth.cos(a) * r * 0.5f, -0.09f + Mth.sin(a) * r, 0.2f);
