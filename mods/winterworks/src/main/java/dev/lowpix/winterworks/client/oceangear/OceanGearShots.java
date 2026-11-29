@@ -347,15 +347,15 @@ final class OceanGearShots {
             mannequin(x0 + 0.5, Y - 3, z0 + 12.5, 150f);   // underwater, in the pool
         });
         at(t += 4, () -> cam(x0 - 2.3, Y + 1.75, z0 - 3.6, x0 - 2.0, Y + 1.05, z0 - 1.0));
-        at(t += 25, () -> shot("turtle_vanilla_armor_front"));
+        at(t += 25, () -> shot("turtle_vanilla_armor_v2_front"));
         at(t += 2, () -> cam(x0 + 0.2, Y + 1.8, z0 + 1.7, x0 + 0.2, Y + 1.0, z0 - 1.0));
-        at(t += 6, () -> shot("turtle_vanilla_armor_back"));
+        at(t += 6, () -> shot("turtle_vanilla_armor_v2_back"));
         at(t += 2, () -> cam(x0 + 2.6, Y + 1.7, z0 - 3.8, x0 + 2.4, Y + 1.0, z0 - 1.0));
-        at(t += 6, () -> shot("turtle_vanilla_armor_side"));
+        at(t += 6, () -> shot("turtle_vanilla_armor_v2_side"));
         at(t += 2, () -> cam(x0 + 1.6, Y + 2.0, z0 - 4.6, x0 + 0.2, Y + 0.9, z0 - 1.0));
-        at(t += 6, () -> shot("turtle_vanilla_armor_set"));
+        at(t += 6, () -> shot("turtle_vanilla_armor_v2_set"));
         at(t += 2, () -> cam(x0 - 1.4, Y - 0.6, z0 + 9.2, x0 + 0.5, Y - 2.0, z0 + 12.5));
-        at(t += 10, () -> shot("turtle_vanilla_armor_underwater"));
+        at(t += 10, () -> shot("turtle_vanilla_armor_v2_underwater"));
         // vanilla turtles on the sand in front of the divers (still, for the picture); the middle one hides in its shell
         at(t += 2, () -> server(level -> {
             double[][] at = {{-3.6, -3.2, 160}, {0.2, -3.0, 145}, {2.6, -4.2, 205}, {4.4, -2.4, 230}};
@@ -405,7 +405,7 @@ final class OceanGearShots {
         });
         at(t += 4, () -> cmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %.2f %.2f facing %.2f %.2f %.2f", x0 + 0.3, (double) Y, z0 - 5.0,
                 x0 + 0.2, Y + 0.9, z0 - 1.0)));
-        at(t += 20, () -> shot("turtle_vanilla_icons_hotbar"));
+        at(t += 20, () -> shot("turtle_vanilla_armor_v2_icons_hotbar"));
         at(t += 2, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.options.hideGui = true;
