@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/fur_boots"
+    "layer0": "minecraft:item/leather_boots_winterworks_fur",
+    "layer1": "minecraft:item/leather_boots_overlay_winterworks_fur"
   }
 }

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/icebreaker_horn"
+    "layer0": "minecraft:item/goat_horn_winterworks_icebreaker_horn"
   }
 }

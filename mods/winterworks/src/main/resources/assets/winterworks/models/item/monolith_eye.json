@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/monolith_eye"
+    "layer0": "minecraft:item/ender_eye_winterworks_monolith_eye"
   }
 }

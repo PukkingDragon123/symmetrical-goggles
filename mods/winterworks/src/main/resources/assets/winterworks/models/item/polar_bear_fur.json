@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/polar_bear_fur"
+    "layer0": "minecraft:item/leather_winterworks_polar_bear_fur"
   }
 }

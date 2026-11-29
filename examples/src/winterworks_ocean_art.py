@@ -1437,7 +1437,10 @@ def check_tiles():
 
 # ====================================================================== output
 def write_all(root=ASSETS):
+    from winterworks_vanilla_icons import OWNED   # now vanilla's icons restyled: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = root / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)

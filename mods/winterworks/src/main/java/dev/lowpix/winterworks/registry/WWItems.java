@@ -71,7 +71,7 @@ public final class WWItems {
     public static final Item AMBERWOOD_LOG = reg("amberwood_log", new BlockItem(WWBlocks.AMBERWOOD_LOG, new Item.Properties()));
     public static final Item AMBERWOOD_PLANKS = reg("amberwood_planks", new BlockItem(WWBlocks.AMBERWOOD_PLANKS, new Item.Properties()));
     public static final Item MOSQUITO_SPAWN_EGG = reg("mosquito_spawn_egg",
-            new SpawnEggItem(WWEntities.MOSQUITO, 0xC8902E, 0x3A1F1A, new Item.Properties()));
+            new SpawnEggItem(WWEntities.MOSQUITO, 0xC8902E, 0x70402E, new Item.Properties()));
     public static final Item POT_GOLEM_SPAWN_EGG = reg("pot_golem_spawn_egg",
             new SpawnEggItem(WWEntities.POT_GOLEM, 0xE39A2D, 0x8E5A3A, new Item.Properties()));
     public static final Item AMBERWOOD_BLOOM = reg("amberwood_bloom", new BlockItem(WWBlocks.AMBERWOOD_BLOOM, new Item.Properties()));
@@ -135,14 +135,14 @@ public final class WWItems {
     public static final Item SOUL_BULL_SKULL = reg("soul_bull_skull", new BlockItem(WWBlocks.SOUL_BULL_SKULL,
             new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item SOUL_BULL_SPAWN_EGG = reg("soul_bull_spawn_egg",
-            new SpawnEggItem(WWEntities.SOUL_BULL, 0x2F2E33, 0x46D2F2, new Item.Properties()));
+            new SpawnEggItem(WWEntities.SOUL_BULL, 0x62606E, 0x46D2F2, new Item.Properties()));
 
     // ---- 0.4 fixes: Nether (docs/FIXES_0_4.md "Piglins, hoglins and the Withered Commander"; creative tab entries: nether.NetherFeature)
     public static final Item NETHERITE_SPEAR = reg("netherite_spear", new dev.lowpix.winterworks.nether.NetheriteSpearItem(
             new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.EPIC).fireResistant()
                     .attributes(dev.lowpix.winterworks.nether.NetheriteSpearItem.createAttributes())));
     public static final Item WITHERED_COMMANDER_SPAWN_EGG = reg("withered_commander_spawn_egg",
-            new SpawnEggItem(WWEntities.WITHERED_COMMANDER, 0x1F1C21, 0x6B5A70, new Item.Properties()));
+            new SpawnEggItem(WWEntities.WITHERED_COMMANDER, 0x66606C, 0x6B5A70, new Item.Properties()));
     // ---- end 0.4 fixes: Nether
 
     // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester"; creative tab entries: harvester.HarvesterFeature)

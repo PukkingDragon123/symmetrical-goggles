@@ -61,6 +61,27 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
      bottles, buckets, music discs, dyes, ores and ingots, mob drops.
    Where a texture is both an item icon and a block in the world (saplings, flowers), the world look changes too:
    that is fine, keep it vanilla-readable.
+4. **Our icons are vanilla's, restyled (round 3; what the user meant by 3).** Every 2D icon of ours that has a vanilla
+   counterpart IS that vanilla icon, recoloured as the game builds its atlas, "as if Mojang drew it":
+   * Vanilla's own `paletted_permutations` atlas source (assets/minecraft/atlases/blocks.json, beside the Harvester's
+     `winterworks:glow_mask`): a palette key strip (vanilla colour values only) and our palette strip per item
+     (`textures/palette/`), mapped by luminance onto hue-shifted ramps so vanilla's shading survives tone for tone.
+     Sprites are `minecraft:<texture>_winterworks_<name>`; colours not in a key (a chest, chains, a bucket, hinges) stay
+     vanilla. No Mojang pixel ships in the jar.
+   * Small extra marks we draw (an anglerfish lure, lionfish spines, a guardian spike, a brass mouthpiece, an eclipse,
+     pollen) are the item model's layer1 (`textures/item/mark/`). The cracked dragon eggs are vanilla's 3D egg with our
+     cracks stacked over its texture (`winterworks:overlay`, client.icons.OverlaySource; `textures/mark/`).
+   * The Amberwood door and trapdoor blocks are vanilla's oak ones in Amberwood colours, and the Amberwood Bloom's
+     plant is the cherry sapling in cream and amber, so blocks and icons match.
+   * No counterpart: the Frost Mauler fang is redrawn in vanilla's manner. Untouched: the 32 px animated cursed and
+     hexed books, spawn eggs (vanilla's template), block-model items, the 3D items' GUI icons (hex core, elixir jar,
+     hexing table, soul tank, snowball launcher, fang dagger), the End Bloom and End grasses (their blocks' own art),
+     tube worms.
+   * The table (item -> vanilla texture, palettes, marks) is `examples/src/winterworks_vanilla_icons.py`
+     (`--preview DIR` simulates every icon against the game's textures from the Gradle cache, to study);
+     `tools/data_icons.py` writes the atlas sources and item models last in gen_data.py. The other art scripts still
+     draw the old icons for their previews but no longer write them. In-game check:
+     `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/mod_icons_*.png.
 
 ## 2. 3D weapons (owner: WEAPONS)
 

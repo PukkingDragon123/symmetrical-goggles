@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/harvester_egg"
+    "layer0": "minecraft:item/turtle_egg_winterworks_harvester_egg"
   }
 }

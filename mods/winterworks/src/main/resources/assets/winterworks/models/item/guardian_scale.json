@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/guardian_scale"
+    "layer0": "minecraft:item/armadillo_scute_winterworks_guardian_scale",
+    "layer1": "winterworks:item/mark/guardian_spike"
   }
 }

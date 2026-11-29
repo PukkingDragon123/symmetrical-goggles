@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/stew_of_eclipse"
+    "layer0": "minecraft:item/beetroot_soup_winterworks_stew_of_eclipse",
+    "layer1": "winterworks:item/mark/eclipse"
   }
 }

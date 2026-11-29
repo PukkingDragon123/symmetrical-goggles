@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/nautilus_horn"
+    "layer0": "minecraft:item/nautilus_shell_winterworks_nautilus_horn",
+    "layer1": "winterworks:item/mark/nautilus_mouthpiece"
   }
 }

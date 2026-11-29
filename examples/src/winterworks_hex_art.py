@@ -279,7 +279,7 @@ item("cursed_elixir", pal(FLASK_PAL, {"1": "#8a3c0c", "2": "#c97316", "3": "#f0a
 """))
 
 # --- the hex core: a hexagon of dark netherite rimmed in gold, a window of swirling souls (the 3D item's fallback)
-item("hex_core", pal(NETH, GOLD, SOUL, o="#120c12"), """
+item("hex_core", pal(NETH, GOLD, SOUL, o="#3b1608"), """
 .... ...o o... ....
 .... .oog eoo. ....
 ...o ogf6 5dco o...
@@ -303,7 +303,7 @@ item("hex_core", pal(NETH, GOLD, SOUL, o="#120c12"), """
 # --- block item fallbacks (the real ones are 3D)
 BRASS = {"A": "#2e1a10", "B": "#553018", "C": "#7f5026", "D": "#a87a3a", "E": "#cfa65a", "F": "#ecd28e"}
 # the Elixir Jar: a lantern-sized brass-and-glass jar, a ring on the lid, brass straps, soul elixir glowing inside
-item("elixir_jar", pal(BRASS, GLASS, o="#1e1210", **{"1": "#164a6e", "2": "#1f7896", "3": "#33a9bf",
+item("elixir_jar", pal(BRASS, GLASS, o="#3a2212", **{"1": "#164a6e", "2": "#1f7896", "3": "#33a9bf",
                                                      "4": "#6fd6dc", "w": SOUL["w"]}), """
 .... ..oo oo.. ....
 .... .oFE EDo. ....
@@ -324,7 +324,7 @@ item("elixir_jar", pal(BRASS, GLASS, o="#1e1210", **{"1": "#164a6e", "2": "#1f78
 """)
 # the Soul Tank: a netherite cap and base with gold rivets, reinforced glass; the souls glow below their meniscus,
 # one rising, the empty glass above dark with a glint
-item("soul_tank", pal(NETH, SOUL, z="#d8f4ff70", o="#0b080d", O="#1a141c", e=GOLD["e"], c=GOLD["c"],
+item("soul_tank", pal(NETH, SOUL, z="#d8f4ff70", o="#352a38", O="#1a141c", e=GOLD["e"], c=GOLD["c"],
                       g=GOLD["g"]), """
 ................
 .oooooooooooooo.
@@ -345,7 +345,7 @@ item("soul_tank", pal(NETH, SOUL, z="#d8f4ff70", o="#0b080d", O="#1a141c", e=GOL
 """)
 # the Hexing Table: a netherite slab trimmed in gold on crying obsidian, a hexed book (the trident burning on its
 # cover) floating over it among soul sparks
-item("hexing_table", pal(NETH, GOLD, SOUL, PAGE, o="#0b080d", S="#3c3a63", s="#24203f", j="#0e0b1a",
+item("hexing_table", pal(NETH, GOLD, SOUL, PAGE, o="#352a38", S="#3c3a63", s="#24203f", j="#0e0b1a",
                          **{"4": "#2a2848"}, x="#170a24", X="#2a1442", y="#4a2378", Y="#9b5cf0"), """
 ....ooooooo...w.
 ...oSj44444o..v.
@@ -577,8 +577,8 @@ def mix(c1, c2, t):
 def cover(o, e, s2, s3, s4, s5, pages=BOOK_PAGES):
     """A 16 px book palette from the cover ramp (outline, edge, shade, body, lit, spine ridge) and the pages: the
     spine groove is the edge tone, the back cover's edge sits between edge and shade, the underside is the outline
-    darkened."""
-    return pal(pages, o=o, e=e, r=e, n=mix(e, s2, 0.5), u=mix(o, "#000000", 0.35),
+    a shade darker (never black: the user's rule, no black outlines)."""
+    return pal(pages, o=o, e=e, r=e, n=mix(e, s2, 0.5), u=mix(o, "#000000", 0.15),
                **{"2": s2, "3": s3, "4": s4, "5": s5})
 
 
@@ -703,12 +703,12 @@ def cover32(o, e, s2, s3, s4, s5, metal, pages=BOOK_PAGES):
 
 SILVER = {"k": "#4b4c5e", "m": "#8b8ea0", "M": "#c6c9d4", "h": "#f5f7fb"}
 GOLD_CAP = {"k": "#6b3a12", "m": "#b27b25", "M": "#e4b64a", "h": "#fff1b2"}
-IRON_CAP = {"k": "#141219", "m": "#34303e", "M": "#575069", "h": "#8c84a3"}
+IRON_CAP = {"k": "#2e2938", "m": "#403a4c", "M": "#5e5672", "h": "#8c84a3"}
 VIOLET32 = cover32("#24183c", "#352858", "#43356f", "#524387", "#6655a1", "#8573c2", SILVER)
-INDIGO32 = cover32("#121532", "#1b2149", "#232b5e", "#2d3876", "#3a4791", "#5263b4", SILVER)
+INDIGO32 = cover32("#1c2048", "#222a58", "#283268", "#2f3a7a", "#3a4791", "#5263b4", SILVER)
 CRIMSON32 = cover32("#38070f", "#520c18", "#691220", "#821a2b", "#9f2536", "#c4404a", GOLD_CAP)
-BLOOD32 = cover32("#29040d", "#3f0915", "#550e1d", "#6c1526", "#891e30", "#ad3341", GOLD_CAP)
-BLACK32 = cover32("#060409", "#0e0b14", "#15111d", "#1c1726", "#251e33", "#3a2f52", IRON_CAP,
+BLOOD32 = cover32("#3c0a16", "#4a0c1a", "#5a0f20", "#6c1526", "#891e30", "#ad3341", GOLD_CAP)
+BLACK32 = cover32("#2a2238", "#302740", "#362c48", "#3d3252", "#463a5e", "#5a4b78", IRON_CAP,
                   pages={"W": "#9a90a6", "Q": "#7c728a", "P": "#5f566d"})
 
 # --- emblems (drawn for 32 px, centred on the cover at about (16, 11))
@@ -1693,7 +1693,10 @@ put("textures/gui/hexing_table.png", GUI_SHEET)
 
 # ====================================================================== output
 def write_all():
+    from winterworks_vanilla_icons import OWNED   # now vanilla's icons restyled: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)

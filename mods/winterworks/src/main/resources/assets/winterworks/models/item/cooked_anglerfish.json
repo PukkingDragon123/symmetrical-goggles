@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/cooked_anglerfish"
+    "layer0": "minecraft:item/cooked_cod_winterworks_anglerfish"
   }
 }

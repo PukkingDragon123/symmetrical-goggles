@@ -75,7 +75,7 @@ public final class OceanItems {
     public static final Item NAUTILUS_HORN = reg("nautilus_horn", new dev.lowpix.winterworks.whale.NautilusHornItem(OceanBlocks.NAUTILUS_HORN,
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item ANGLERFISH_SPAWN_EGG = reg("anglerfish_spawn_egg",
-            new SpawnEggItem(OceanEntities.ANGLERFISH, 0x1E2230, 0x7FE8F0, new Item.Properties()));
+            new SpawnEggItem(OceanEntities.ANGLERFISH, 0x3C4470, 0x7FE8F0, new Item.Properties()));
     public static final Item LIONFISH_SPAWN_EGG = reg("lionfish_spawn_egg",
             new SpawnEggItem(OceanEntities.LIONFISH, 0xE85A3A, 0xF4E9D8, new Item.Properties()));
     public static final Item NAUTILUS_SPAWN_EGG = reg("nautilus_spawn_egg",

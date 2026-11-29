@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/end_pollen"
+    "layer0": "minecraft:item/glowstone_dust_winterworks_end_pollen"
   }
 }

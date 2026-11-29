@@ -25,6 +25,387 @@
       "min_saturation": 0.15,
       "min_value": 0.35,
       "boost": 1.15
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/oak_boat",
+        "minecraft:item/oak_chest_boat",
+        "minecraft:item/oak_sign",
+        "minecraft:item/oak_hanging_sign",
+        "minecraft:item/oak_door",
+        "minecraft:block/oak_door_top",
+        "minecraft:block/oak_door_bottom",
+        "minecraft:block/oak_trapdoor"
+      ],
+      "palette_key": "winterworks:palette/oak_key",
+      "permutations": {
+        "winterworks_amberwood": "winterworks:palette/oak_amberwood"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:block/cherry_sapling"
+      ],
+      "palette_key": "winterworks:palette/cherry_sapling_key",
+      "permutations": {
+        "winterworks_amberwood_bloom": "winterworks:palette/cherry_sapling_amberwood_bloom"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/amethyst_shard"
+      ],
+      "palette_key": "winterworks:palette/amethyst_shard_key",
+      "permutations": {
+        "winterworks_amber_shard": "winterworks:palette/amethyst_shard_amber_shard"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/pointed_dripstone"
+      ],
+      "palette_key": "winterworks:palette/pointed_dripstone_key",
+      "permutations": {
+        "winterworks_icicle": "winterworks:palette/pointed_dripstone_icicle"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/prismarine_crystals"
+      ],
+      "palette_key": "winterworks:palette/prismarine_crystals_key",
+      "permutations": {
+        "winterworks_frost_crystal": "winterworks:palette/prismarine_crystals_frost_crystal"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/goat_horn"
+      ],
+      "palette_key": "winterworks:palette/goat_horn_key",
+      "permutations": {
+        "winterworks_icebreaker_horn": "winterworks:palette/goat_horn_icebreaker_horn"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/shears"
+      ],
+      "palette_key": "winterworks:palette/shears_key",
+      "permutations": {
+        "winterworks_heavy_shears": "winterworks:palette/shears_heavy_shears"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/fire_charge"
+      ],
+      "palette_key": "winterworks:palette/fire_charge_key",
+      "permutations": {
+        "winterworks_cobble_ball": "winterworks:palette/fire_charge_cobble_ball"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/leather"
+      ],
+      "palette_key": "winterworks:palette/leather_key",
+      "permutations": {
+        "winterworks_polar_bear_fur": "winterworks:palette/leather_polar_bear_fur"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/leather_helmet",
+        "minecraft:item/leather_chestplate",
+        "minecraft:item/leather_leggings",
+        "minecraft:item/leather_boots"
+      ],
+      "palette_key": "winterworks:palette/leather_armour_key",
+      "permutations": {
+        "winterworks_fur": "winterworks:palette/leather_armour_fur"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/leather_leggings_overlay",
+        "minecraft:item/leather_boots_overlay"
+      ],
+      "palette_key": "winterworks:palette/leather_overlay_key",
+      "permutations": {
+        "winterworks_fur": "winterworks:palette/leather_overlay_fur"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/bone"
+      ],
+      "palette_key": "winterworks:palette/bone_key",
+      "permutations": {
+        "winterworks_wither_bone": "winterworks:palette/bone_wither_bone"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/echo_shard"
+      ],
+      "palette_key": "winterworks:palette/echo_shard_key",
+      "permutations": {
+        "winterworks_obsidian_shard": "winterworks:palette/echo_shard_obsidian_shard"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/breeze_rod"
+      ],
+      "palette_key": "winterworks:palette/breeze_rod_key",
+      "permutations": {
+        "winterworks_void_rod": "winterworks:palette/breeze_rod_void_rod"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/ender_eye"
+      ],
+      "palette_key": "winterworks:palette/ender_eye_key",
+      "permutations": {
+        "winterworks_monolith_eye": "winterworks:palette/ender_eye_monolith_eye",
+        "winterworks_elder_guardian_eye": "winterworks:palette/ender_eye_elder_guardian_eye"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/phantom_membrane"
+      ],
+      "palette_key": "winterworks:palette/phantom_membrane_key",
+      "permutations": {
+        "winterworks_enderfly_wing": "winterworks:palette/phantom_membrane_enderfly_wing"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/beef"
+      ],
+      "palette_key": "winterworks:palette/beef_key",
+      "permutations": {
+        "winterworks_gucker_meat": "winterworks:palette/beef_gucker_meat"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/cooked_beef"
+      ],
+      "palette_key": "winterworks:palette/cooked_beef_key",
+      "permutations": {
+        "winterworks_cooked_gucker_meat": "winterworks:palette/cooked_beef_cooked_gucker_meat"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/ink_sac"
+      ],
+      "palette_key": "winterworks:palette/ink_sac_key",
+      "permutations": {
+        "winterworks_gucker_gland": "winterworks:palette/ink_sac_gucker_gland"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/glowstone_dust"
+      ],
+      "palette_key": "winterworks:palette/glowstone_dust_key",
+      "permutations": {
+        "winterworks_end_pollen": "winterworks:palette/glowstone_dust_end_pollen"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/chorus_fruit"
+      ],
+      "palette_key": "winterworks:palette/chorus_fruit_key",
+      "permutations": {
+        "winterworks_end_bulb": "winterworks:palette/chorus_fruit_end_bulb"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/beetroot_soup"
+      ],
+      "palette_key": "winterworks:palette/beetroot_soup_key",
+      "permutations": {
+        "winterworks_stew_of_eclipse": "winterworks:palette/beetroot_soup_stew_of_eclipse"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/turtle_egg"
+      ],
+      "palette_key": "winterworks:palette/turtle_egg_key",
+      "permutations": {
+        "winterworks_harvester_egg": "winterworks:palette/turtle_egg_harvester_egg"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/clay_ball"
+      ],
+      "palette_key": "winterworks:palette/clay_ball_key",
+      "permutations": {
+        "winterworks_ambergris": "winterworks:palette/clay_ball_ambergris"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/spider_eye"
+      ],
+      "palette_key": "winterworks:palette/spider_eye_key",
+      "permutations": {
+        "winterworks_angler_lure": "winterworks:palette/spider_eye_angler_lure"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/cod",
+        "minecraft:item/cod_bucket"
+      ],
+      "palette_key": "winterworks:palette/cod_key",
+      "permutations": {
+        "winterworks_anglerfish": "winterworks:palette/cod_anglerfish"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/cooked_cod"
+      ],
+      "palette_key": "winterworks:palette/cooked_cod_key",
+      "permutations": {
+        "winterworks_anglerfish": "winterworks:palette/cooked_cod_anglerfish"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/tropical_fish"
+      ],
+      "palette_key": "winterworks:palette/tropical_fish_key",
+      "permutations": {
+        "winterworks_lionfish": "winterworks:palette/tropical_fish_lionfish",
+        "winterworks_cooked_lionfish": "winterworks:palette/tropical_fish_cooked_lionfish"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/arrow"
+      ],
+      "palette_key": "winterworks:palette/arrow_key",
+      "permutations": {
+        "winterworks_lionfish_dart": "winterworks:palette/arrow_lionfish_dart"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/armadillo_scute"
+      ],
+      "palette_key": "winterworks:palette/armadillo_scute_key",
+      "permutations": {
+        "winterworks_guardian_scale": "winterworks:palette/armadillo_scute_guardian_scale"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/turtle_scute"
+      ],
+      "palette_key": "winterworks:palette/turtle_scute_key",
+      "permutations": {
+        "winterworks_turtle_shell_shard": "winterworks:palette/turtle_scute_turtle_shell_shard"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/iron_chestplate",
+        "minecraft:item/iron_leggings",
+        "minecraft:item/iron_boots"
+      ],
+      "palette_key": "winterworks:palette/iron_armour_key",
+      "permutations": {
+        "winterworks_turtle_shell": "winterworks:palette/iron_armour_turtle_shell"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/nautilus_shell"
+      ],
+      "palette_key": "winterworks:palette/nautilus_shell_key",
+      "permutations": {
+        "winterworks_nautilus_horn": "winterworks:palette/nautilus_shell_nautilus_horn"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/glass_bottle"
+      ],
+      "palette_key": "winterworks:palette/glass_bottle_key",
+      "permutations": {
+        "winterworks_elixir_bottle": "winterworks:palette/glass_bottle_elixir_bottle"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/honey_bottle"
+      ],
+      "palette_key": "winterworks:palette/honey_bottle_key",
+      "permutations": {
+        "winterworks_soul_elixir": "winterworks:palette/honey_bottle_soul_elixir",
+        "winterworks_elixir_of_greed": "winterworks:palette/honey_bottle_elixir_of_greed",
+        "winterworks_cursed_elixir": "winterworks:palette/honey_bottle_cursed_elixir"
+      }
+    },
+    {
+      "type": "winterworks:overlay",
+      "sprites": {
+        "winterworks:block/dragon_egg_cracked_1": [
+          "minecraft:block/dragon_egg",
+          "winterworks:mark/dragon_egg_cracks_1"
+        ],
+        "winterworks:block/dragon_egg_cracked_2": [
+          "minecraft:block/dragon_egg",
+          "winterworks:mark/dragon_egg_cracks_2"
+        ]
+      }
     }
   ]
 }

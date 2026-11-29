@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/cooked_gucker_meat"
+    "layer0": "minecraft:item/cooked_beef_winterworks_cooked_gucker_meat"
   }
 }
