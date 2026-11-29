@@ -13,9 +13,6 @@ public final class EndEntities {
     public static final EntityType<dev.lowpix.winterworks.endmob.Enderfly> ENDERFLY = reg("enderfly",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Enderfly::new, MobCategory.MONSTER).sized(0.7f, 0.6f)
                     .clientTrackingRange(8));
-    public static final EntityType<dev.lowpix.winterworks.endmob.Endling> ENDLING = reg("endling",
-            EntityType.Builder.of(dev.lowpix.winterworks.endmob.Endling::new, MobCategory.CREATURE).sized(0.5f, 0.9f)
-                    .clientTrackingRange(8));
     public static final EntityType<dev.lowpix.winterworks.endmob.Gucker> GUCKER = reg("gucker",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Gucker::new, MobCategory.MONSTER).sized(1.6f, 0.9f)
                     .clientTrackingRange(10));
@@ -47,7 +44,6 @@ public final class EndEntities {
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(ENDERFLY, dev.lowpix.winterworks.endmob.Enderfly.createAttributes());
-        FabricDefaultAttributeRegistry.register(ENDLING, dev.lowpix.winterworks.endmob.Endling.createAttributes());
         FabricDefaultAttributeRegistry.register(GUCKER, dev.lowpix.winterworks.endmob.Gucker.createAttributes());
         FabricDefaultAttributeRegistry.register(OBOLISK, dev.lowpix.winterworks.endmob.Obolisk.createAttributes());
         FabricDefaultAttributeRegistry.register(MONOLITH, dev.lowpix.winterworks.endboss.Monolith.createAttributes());

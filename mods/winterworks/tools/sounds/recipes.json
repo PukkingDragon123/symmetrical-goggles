@@ -2667,28 +2667,6 @@
    "license_check": "page marks it 'License CC0 (public domain): Free and royalty-free'",
    "sha256": "bb3e704ba55c9b023b67df80013c498875cd55db61a0e16fd43f9fe259cca3ad"
   },
-  "bsb_0231": {
-   "site": "bigsoundbank.com",
-   "title": "Baby amused #1",
-   "author": "Joseph Sardin",
-   "page": "https://bigsoundbank.com/baby-amused-1-s0231.html",
-   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0231.wav",
-   "license": "CC0 1.0",
-   "desc": "Cries of a amused baby.",
-   "license_check": "page marks it 'License CC0 (public domain): Free and royalty-free'",
-   "sha256": "d7182a3f96cf10f5ec9bc31a944ac7bd81d9100eb7cb3ef623d0f8f44127648b"
-  },
-  "bsb_0390": {
-   "site": "bigsoundbank.com",
-   "title": "Mewing kitten 3 weeks",
-   "author": "Joseph Sardin",
-   "page": "https://bigsoundbank.com/mewing-kitten-3-weeks-s0390.html",
-   "url": "https://bigsoundbank.com/UPLOAD/flac/0390.flac",
-   "license": "CC0 1.0",
-   "desc": "Kitten (name: Agata) about 3 weeks meowing (cry?) 7 times. The environment is very noisy, I had to extract the meowing to ax;)",
-   "license_check": "page marks it 'License CC0 (public domain): Free and royalty-free'",
-   "sha256": "46b3fc502d07bb757c564570ed1dfe3f452bf24ee55ea4736c6afff2927b4e49"
-  },
   "bsb_0399": {
    "site": "bigsoundbank.com",
    "title": "Tent or curtain shower",
@@ -2721,17 +2699,6 @@
    "desc": "Peeping sounds from “Nugget’s” (that’s his name), my friend’s little chick. He’s a bantam chick and is 3 weeks old. A chick peeps like this when it’s alone, calling for its mother or another chick to keep it company.",
    "license_check": "page marks it 'License CC0 (public domain): Free and royalty-free'",
    "sha256": "d570275167fe0474c4fcc5c96e1abe8f925b1f67d106f1b53ab60a09dffd942e"
-  },
-  "bsb_0494": {
-   "site": "bigsoundbank.com",
-   "title": "Little Meow of a Cat #1",
-   "author": "Joseph Sardin",
-   "page": "https://bigsoundbank.com/little-meow-of-a-cat-s0494.html",
-   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0494.wav",
-   "license": "CC0 1.0",
-   "desc": "A single small cat meow.",
-   "license_check": "page marks it 'License CC0 (public domain): Free and royalty-free'",
-   "sha256": "a3af64f8c9dd921343f076d7ed3bcfc9d0f7db49b84e6a81c84fae72d1c8b38d"
   },
   "bsb_0495": {
    "site": "bigsoundbank.com",
@@ -5966,120 +5933,6 @@
     {"synth": "tone", "d": 0.5, "f": 2000, "f1": 2900, "partials": [[1, 1], [2, 0.5], [3, 0.3]], "vib": [34, 0.05], "env": [[0, -30], [0.35, 0], [0.5, -20]], "gain": -12, "at": 0.2},
     {"src": "bsb_1020", "t": 5.31, "d": 0.15, "pitch": 1.0, "gain": -6, "at": 0.4},
     {"src": "bsb_1796", "t": 0.17, "d": 0.55, "pitch": 1.2, "gain": -6}
-   ]}
-  ]},
-  "entity.endling.ambient": {"group": "endling", "name": "ambient", "subtitle": "Endling coos", "loud": -15, "variants": [
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "bsb_0231", "t": 0.27, "d": 0.72, "pitch": 1.8, "warble": [7, 0.05], "hp": 400},
-    {"src": "oga_rd_creature/cute_05.ogg", "pitch": 1.25, "warble": [9, 0.04], "gain": -8, "at": 0.05}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "bsb_0231", "t": 2.71, "d": 0.45, "pitch": 1.9, "warble": [8, 0.06], "hp": 400},
-    {"src": "oga_rd_creature/cute_09.ogg", "pitch": 1.35, "warble": [8, 0.04], "gain": -8, "at": 0.1}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "bsb_0231", "t": 7.01, "d": 0.6, "pitch": 1.7, "rev": true, "warble": [6, 0.05], "hp": 400, "fi": 0.05},
-    {"src": "oga_rd_creature/cute_02.ogg", "pitch": 1.2, "warble": [7, 0.05], "gain": -6, "at": 0.18}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "bsb_0231", "t": 17.43, "d": 0.4, "pitch": 1.85, "warble": [7.5, 0.05], "hp": 400},
-    {"src": "bsb_0231", "t": 18.19, "d": 0.5, "pitch": 2.0, "rev": true, "warble": [7, 0.06], "hp": 400, "gain": -3, "at": 0.22}
-   ]}
-  ]},
-  "entity.endling.hurt": {"group": "endling", "name": "hurt", "subtitle": "Endling hurts", "loud": -15, "variants": [
-   {"len": 0.5, "layers": [
-    {"src": "oga_rd_creature/cute_04.ogg", "pitch": 1.7, "warble": [15, 0.07]},
-    {"src": "bsb_0494", "t": 0.04, "d": 0.3, "pitch": 1.9, "gain": -4}
-   ]},
-   {"len": 0.5, "layers": [
-    {"src": "bsb_0390", "t": 5.85, "d": 0.35, "pitch": 1.8, "warble": [14, 0.06], "hp": 500, "fo": 0.05},
-    {"src": "oga_rd_creature/cute_07.ogg", "pitch": 1.6, "gain": -6}
-   ]},
-   {"len": 0.5, "layers": [
-    {"src": "bsb_0231", "t": 10.41, "d": 0.3, "pitch": 2.1, "warble": [16, 0.08], "hp": 400},
-    {"src": "bsb_0494", "t": 0.04, "d": 0.3, "pitch": 2.2, "gain": -6}
-   ]}
-  ]},
-  "entity.endling.death": {"group": "endling", "name": "death", "subtitle": "Endling dies", "loud": -15, "variants": [
-   {"fx": [{"t": "reverb", "rt": 1.4, "mix": 0.25, "lp": 8000}], "len": 1.6, "lenfade": 0.5, "layers": [
-    {"src": "bsb_0390", "t": 2.47, "d": 0.7, "pitch": 1.5, "warble": [10, 0.06], "fo": 0.2, "hp": 400},
-    {"synth": "tone", "d": 0.6, "f": 1500, "f1": 600, "partials": [[1, 1], [2, 0.3]], "vib": [9, 0.04], "env": [[0, -6], [0.6, -30]], "gain": -12, "at": 0.2},
-    {"synth": "chime", "d": 1.2, "notes": [1760, 1319, 1047], "spread": 0.12, "decay": 0.8, "gain": -12, "at": 0.45},
-    {"synth": "noise", "d": 0.6, "color": "pink", "hp": 5000, "env": [[0, -30], [0.15, 0], [0.6, -30]], "gain": -20, "at": 0.4}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 1.4, "mix": 0.25, "lp": 8000}], "len": 1.6, "lenfade": 0.5, "layers": [
-    {"src": "bsb_0390", "t": 0.08, "d": 0.6, "pitch": 1.6, "warble": [11, 0.06], "fo": 0.2, "hp": 400},
-    {"synth": "tone", "d": 0.6, "f": 1400, "f1": 550, "partials": [[1, 1], [2, 0.3]], "vib": [9, 0.04], "env": [[0, -6], [0.6, -30]], "gain": -12, "at": 0.2},
-    {"synth": "chime", "d": 1.2, "notes": [1568, 1175, 988], "spread": 0.12, "decay": 0.8, "gain": -12, "at": 0.4},
-    {"synth": "noise", "d": 0.6, "color": "pink", "hp": 5000, "env": [[0, -30], [0.15, 0], [0.6, -30]], "gain": -20, "at": 0.35}
-   ]}
-  ]},
-  "entity.endling.happy": {"group": "endling", "name": "happy", "subtitle": "Endling trills", "loud": -15, "variants": [
-   {"fx": [{"t": "reverb", "rt": 0.8, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "bsb_0231", "t": 8.51, "d": 0.8, "pitch": 1.9, "warble": [13, 0.08], "hp": 400},
-    {"src": "oga_rd_creature/cute_07.ogg", "pitch": 1.5, "gain": -6, "at": 0.3},
-    {"synth": "chime", "d": 0.6, "notes": [2093, 2637, 3136], "spread": 0.06, "decay": 0.25, "gain": -18, "at": 0.2}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.8, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "bsb_0231", "t": 15.85, "d": 0.9, "pitch": 1.85, "warble": [12, 0.07], "hp": 400},
-    {"src": "oga_rd_creature/cute_08.ogg", "pitch": 1.6, "gain": -6, "at": 0.25},
-    {"synth": "chime", "d": 0.6, "notes": [1976, 2489, 2960], "spread": 0.06, "decay": 0.25, "gain": -18, "at": 0.25}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.8, "mix": 0.15, "lp": 8000}], "layers": [
-    {"src": "oga_rd_creature/cute_01.ogg", "pitch": 1.5, "warble": [12, 0.06]},
-    {"src": "oga_rd_creature/cute_08.ogg", "pitch": 1.7, "warble": [12, 0.06], "at": 0.12},
-    {"src": "oga_rd_creature/cute_06.ogg", "pitch": 1.9, "warble": [12, 0.06], "at": 0.24},
-    {"synth": "chime", "d": 0.6, "notes": [2349, 2960], "spread": 0.08, "decay": 0.25, "gain": -18, "at": 0.3}
-   ]}
-  ]},
-  "entity.endling.scared": {"group": "endling", "name": "scared", "subtitle": "Endling squeals", "loud": -15, "variants": [
-   {"len": 0.6, "layers": [
-    {"src": "bsb_0390", "t": 0.08, "d": 0.6, "pitch": 2.0, "warble": [16, 0.08], "hp": 600, "fo": 0.05},
-    {"synth": "tone", "d": 0.25, "f": 1200, "f1": 2000, "partials": [[1, 1], [2, 0.4]], "vib": [16, 0.05], "env": [[0, -10], [0.25, -30]], "gain": -14}
-   ]},
-   {"len": 0.6, "layers": [
-    {"src": "bsb_0494", "t": 0.04, "d": 0.4, "pitch": 2.2, "warble": [15, 0.07], "hp": 600},
-    {"src": "bsb_0390", "t": 7.14, "d": 0.32, "pitch": 1.9, "warble": [14, 0.06], "hp": 500, "gain": -3, "at": 0.15}
-   ]},
-   {"len": 0.6, "layers": [
-    {"src": "bsb_0390", "t": 1.52, "d": 0.4, "pitch": 2.0, "warble": [16, 0.07], "hp": 500},
-    {"src": "oga_rd_creature/cute_04.ogg", "pitch": 2.0, "warble": [15, 0.06], "gain": -5, "at": 0.1}
-   ]}
-  ]},
-  "entity.endling.teleport": {"group": "endling", "name": "teleport", "subtitle": "Endling teleports", "loud": -15, "variants": [
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "len": 0.8, "layers": [
-    {"src": "oga_rd_creature/cute_06.ogg", "pitch": 1.8, "rev": true, "warble": [10, 0.06], "gain": -6},
-    {"synth": "tone", "d": 0.22, "f": 2400, "f1": 720.0, "partials": [[1, 1], [2, 0.3], [3, 0.12]], "vib": [25, 0.05], "env": [[0, -20], [0.03, 0], [0.22, -30]], "at": 0.18},
-    {"synth": "whoosh", "d": 0.25, "f": 3000, "f1": 800, "peak": 0.3, "q": 3, "gain": -12, "at": 0.15},
-    {"synth": "chime", "d": 0.5, "notes": [2637], "decay": 0.25, "gain": -16, "at": 0.3}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "len": 0.8, "layers": [
-    {"src": "oga_rd_creature/cute_10.ogg", "pitch": 1.8, "rev": true, "warble": [10, 0.06], "gain": -6},
-    {"synth": "tone", "d": 0.22, "f": 2200, "f1": 660.0, "partials": [[1, 1], [2, 0.3], [3, 0.12]], "vib": [25, 0.05], "env": [[0, -20], [0.03, 0], [0.22, -30]], "at": 0.18},
-    {"synth": "whoosh", "d": 0.25, "f": 3000, "f1": 800, "peak": 0.3, "q": 3, "gain": -12, "at": 0.15},
-    {"synth": "chime", "d": 0.5, "notes": [2349], "decay": 0.25, "gain": -16, "at": 0.3}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 0.7, "mix": 0.15, "lp": 8000}], "len": 0.8, "layers": [
-    {"src": "oga_rd_creature/cute_01.ogg", "pitch": 1.8, "rev": true, "warble": [10, 0.06], "gain": -6},
-    {"synth": "tone", "d": 0.22, "f": 2600, "f1": 780.0, "partials": [[1, 1], [2, 0.3], [3, 0.12]], "vib": [25, 0.05], "env": [[0, -20], [0.03, 0], [0.22, -30]], "at": 0.18},
-    {"synth": "whoosh", "d": 0.25, "f": 3000, "f1": 800, "peak": 0.3, "q": 3, "gain": -12, "at": 0.15},
-    {"synth": "chime", "d": 0.5, "notes": [2960], "decay": 0.25, "gain": -16, "at": 0.3}
-   ]}
-  ]},
-  "entity.endling.sacrifice": {"group": "endling", "name": "sacrifice", "subtitle": "Endling sacrifices itself", "loud": -15, "entry": {"attenuation_distance": 32}, "variants": [
-   {"fx": [{"t": "reverb", "rt": 3.0, "mix": 0.35, "lp": 8000}], "len": 4.5, "lenfade": 1.5, "layers": [
-    {"src": "bsb_0231", "t": 5.02, "d": 0.53, "pitch": 1.6, "warble": [6, 0.05], "gain": -8, "fo": 0.3, "hp": 400},
-    {"src": "bsb_1110", "t": 0.05, "d": 5.0, "pitch": 1.5, "gain": -4, "fo": 2.0, "at": 0.25},
-    {"synth": "chime", "d": 3.5, "notes": [1319, 1047, 880, 659], "spread": 0.35, "decay": 2.2, "gain": -8, "at": 0.3},
-    {"synth": "noise", "d": 2.0, "color": "pink", "hp": 4000, "env": [[0, -30], [0.5, 0], [2.0, -35]], "gain": -20, "at": 0.4},
-    {"synth": "whoosh", "d": 1.0, "f": 600, "f1": 5000, "peak": 0.4, "q": 2, "gain": -12, "at": 0.35}
-   ]},
-   {"fx": [{"t": "reverb", "rt": 3.0, "mix": 0.35, "lp": 8000}], "len": 4.5, "lenfade": 1.5, "layers": [
-    {"src": "bsb_0231", "t": 13.21, "d": 0.6, "pitch": 1.6, "warble": [6, 0.05], "gain": -8, "fo": 0.3, "hp": 400},
-    {"src": "bsb_2553", "t": 0.0, "d": 5.0, "pitch": 1.4, "gain": 0, "fo": 2.0, "at": 0.25},
-    {"synth": "chime", "d": 3.5, "notes": [1175, 988, 784, 587], "spread": 0.35, "decay": 2.2, "gain": -8, "at": 0.3},
-    {"synth": "noise", "d": 2.0, "color": "pink", "hp": 4000, "env": [[0, -30], [0.5, 0], [2.0, -35]], "gain": -20, "at": 0.4},
-    {"synth": "whoosh", "d": 1.0, "f": 600, "f1": 5000, "peak": 0.4, "q": 2, "gain": -12, "at": 0.35}
    ]}
   ]},
   "entity.gucker.ambient": {"group": "gucker", "name": "ambient", "subtitle": "Gucker croaks", "entry": {"attenuation_distance": 20}, "variants": [

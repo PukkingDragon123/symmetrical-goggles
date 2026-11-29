@@ -4,7 +4,7 @@ import static dev.lowpix.winterworks.client.endmob.StandIn.box;
 import static dev.lowpix.winterworks.client.endmob.StandIn.k;
 
 /**
- * Box stand-ins for the four mobs until their lowpix models land (docs/END_UPDATE.md section 15): the contract's bones
+ * Box stand-ins for the three mobs until their lowpix models land (docs/END_UPDATE.md section 15): the contract's bones
  * (plus a few extra coloured parts), sized to the hitboxes, with simple versions of the contract's clips.
  */
 final class StandIns {
@@ -13,7 +13,6 @@ final class StandIns {
     static StandIn forModel(String name) {
         return switch (name) {
             case "enderfly" -> enderfly();
-            case "endling" -> endling();
             case "gucker" -> gucker();
             case "obolisk" -> obolisk();
             default -> throw new IllegalArgumentException(name);
@@ -70,57 +69,6 @@ final class StandIns {
                 .done()
                 .clip("teleport", 0.3f, false)
                 .scale("body", k(0, 1, 1, 1), k(0.1f, 0.3f, 1.7f, 0.3f), k(0.3f, 1, 1, 1))
-                .done();
-        return s;
-    }
-
-    /** A tiny Enderman: two long legs, a small body, a big head with violet eyes; the plant sits on top of the head. */
-    static StandIn endling() {
-        int black = 0x17121E, dark = 0x241C30, eye = 0xD58CFF, mouth = 0x0B0810;
-        StandIn s = new StandIn()
-                .part("body", null, 0, 17, 0, dark, box(-2, -4, -1.5f, 4, 4.5f, 3))
-                .part("leg_l", "body", 1.1f, 0, 0, black, box(-0.75f, 0, -0.75f, 1.5f, 7, 1.5f))
-                .part("leg_r", "body", -1.1f, 0, 0, black, box(-0.75f, 0, -0.75f, 1.5f, 7, 1.5f))
-                .part("head", "body", 0, -4, 0, black, box(-3.5f, -6, -3.5f, 7, 6, 7))
-                .part("jaw", "head", 0, -0.6f, -0.4f, mouth, box(-3, 0, -3.3f, 6, 1.2f, 6))
-                .part("eyes", "head", 0, 0, 0, eye, box(0.6f, -3.9f, -3.7f, 2.1f, 1.1f, 0.4f), box(-2.7f, -3.9f, -3.7f, 2.1f, 1.1f, 0.4f))
-                .glow("eyes", eye)
-                .bone("head_plant", "head", 0, -6, 0);
-        s.clip("idle", 2.4f, true)
-                .rot("head", k(0, 0, 0, 0), k(1.2f, -4, 0, 3), k(2.4f, 0, 0, 0))
-                .rot("jaw", k(0, 0, 0, 0), k(1.8f, 0, 0, 0), k(2.0f, 8, 0, 0), k(2.4f, 0, 0, 0))
-                .done()
-                .clip("walk", 0.8f, true)
-                .rot("leg_l", k(0, 30, 0, 0), k(0.4f, -30, 0, 0), k(0.8f, 30, 0, 0))
-                .rot("leg_r", k(0, -30, 0, 0), k(0.4f, 30, 0, 0), k(0.8f, -30, 0, 0))
-                .pos("body", k(0, 0, 0, 0), k(0.2f, 0, -0.6f, 0), k(0.4f, 0, 0, 0), k(0.6f, 0, -0.6f, 0), k(0.8f, 0, 0, 0))
-                .rot("head", k(0, 0, 0, -4), k(0.4f, 0, 0, 4), k(0.8f, 0, 0, -4))
-                .done()
-                .clip("run", 0.5f, true)
-                .rot("leg_l", k(0, 50, 0, 0), k(0.25f, -50, 0, 0), k(0.5f, 50, 0, 0))
-                .rot("leg_r", k(0, -50, 0, 0), k(0.25f, 50, 0, 0), k(0.5f, -50, 0, 0))
-                .rot("body", k(0, 12, 0, 0), k(0.5f, 12, 0, 0))
-                .pos("body", k(0, 0, 0, 0), k(0.125f, 0, -1, 0), k(0.25f, 0, 0, 0), k(0.375f, 0, -1, 0), k(0.5f, 0, 0, 0))
-                .done()
-                .clip("hop", 0.5f, false)
-                .pos("body", k(0, 0, 0, 0), k(0.2f, 0, -4, 0), k(0.5f, 0, 0, 0))
-                .rot("leg_l", k(0, 0, 0, 0), k(0.2f, 0, 0, -15), k(0.5f, 0, 0, 0))
-                .rot("leg_r", k(0, 0, 0, 0), k(0.2f, 0, 0, 15), k(0.5f, 0, 0, 0))
-                .rot("jaw", k(0, 0, 0, 0), k(0.2f, 15, 0, 0), k(0.5f, 0, 0, 0))
-                .done()
-                .clip("sit", 1.0f, true)
-                .pos("body", k(0, 0, 5.5f, 0), k(1, 0, 5.5f, 0))
-                .rot("leg_l", k(0, -85, 0, -8), k(1, -85, 0, -8))
-                .rot("leg_r", k(0, -85, 0, 8), k(1, -85, 0, 8))
-                .done()
-                .clip("teleport", 0.4f, false)
-                .scale("body", k(0, 1, 1, 1), k(0.15f, 0.35f, 1.6f, 0.35f), k(0.4f, 1, 1, 1))
-                .done()
-                .clip("sacrifice", 1.2f, false)
-                .pos("body", k(0, 0, 0, 0), k(1.2f, 0, -10, 0))
-                .rot("body", k(0, 0, 0, 0), k(1.2f, 0, 540, 0))
-                .scale("body", k(0, 1, 1, 1), k(0.8f, 1.15f, 1.15f, 1.15f), k(1.2f, 0.05f, 0.05f, 0.05f))
-                .rot("head", k(0, 0, 0, 0), k(0.6f, -25, 0, 0), k(1.2f, -25, 0, 0))
                 .done();
         return s;
     }

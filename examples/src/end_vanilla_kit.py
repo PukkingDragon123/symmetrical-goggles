@@ -1,6 +1,6 @@
 """Vanilla-style paint and helpers for the Winterworks "Living End" entity and 3D-item models.
 
-Used by enderfly.py, endling.py, gucker.py, dragonling.py, chorus_cocoon.py, monolith.py, end_glider.py,
+Used by enderfly.py, gucker.py, dragonling.py, chorus_cocoon.py, monolith.py, end_glider.py,
 monolith_wand.py, obsidian_shield.py and falling_meteorite.py (all in this folder).
 
 The End's creatures and gear are drawn the way Mojang draws mobs: density 1 (one texel per Minecraft pixel), chunky

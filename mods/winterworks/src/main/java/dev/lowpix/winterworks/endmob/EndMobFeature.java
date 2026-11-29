@@ -22,7 +22,6 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -34,17 +33,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Living End's creatures (docs/END_UPDATE.md sections 2, 4, 6-9): spawn rules, the Potion of Recall, the End Blooms
- * following the eclipse, and the Endlings' void rescue. Biome spawn entries are the world area's (its biome files).
+ * following the eclipse. Biome spawn entries are the world area's (its biome files).
  */
 public final class EndMobFeature {
-    /** Plants an Endling can wear on its head (flowers, saplings, mushrooms, ferns, grass, End plants). */
-    public static final TagKey<Item> ENDLING_HEAD_PLANTS = TagKey.create(Registries.ITEM, Winterworks.id("endling_head_plants"));
     /** Blocks an Obolisk's slam never breaks (besides anything with hardness 50 or more). */
     public static final TagKey<Block> OBOLISK_UNBREAKABLE = TagKey.create(Registries.BLOCK, Winterworks.id("obolisk_unbreakable"));
-
-    /** Below the world's floor by this much, a tamed Endling within {@link #RESCUE_RANGE} saves you. */
-    public static final int VOID_DEPTH = 10;
-    public static final double RESCUE_RANGE = 128.0;
 
     private static final Map<ResourceKey<Level>, Boolean> ECLIPSE_SEEN = new HashMap<>();
 
@@ -53,8 +46,6 @@ public final class EndMobFeature {
     public static void init() {
         SpawnPlacements.register(EndEntities.ENDERFLY, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules);
-        SpawnPlacements.register(EndEntities.ENDLING, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Endling::checkEndlingSpawnRules);
         SpawnPlacements.register(EndEntities.GUCKER, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules);
         SpawnPlacements.register(EndEntities.OBOLISK, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
@@ -64,7 +55,6 @@ public final class EndMobFeature {
     }
 
     private static void worldTick(ServerLevel level) {
-        voidRescue(level);
         if (level.getGameTime() % 20 == 0) {
             boolean eclipse = Eclipse.isActive(level);
             Boolean before = ECLIPSE_SEEN.put(level.dimension(), eclipse);
@@ -159,32 +149,7 @@ public final class EndMobFeature {
         return best;
     }
 
-    // ----------------------------------------------------------------------------------------- void rescue
-
-    /** A player who fell below the floor - 10 is saved by the nearest tamed Endling of theirs within 128 blocks. */
-    private static void voidRescue(ServerLevel level) {
-        double floor = level.getMinBuildHeight() - VOID_DEPTH;
-        for (ServerPlayer p : level.players()) {
-            if (p.getY() >= floor || !p.isAlive() || p.isSpectator()) {
-                continue;
-            }
-            Endling best = null;
-            double bestD = RESCUE_RANGE * RESCUE_RANGE;
-            for (Endling e : level.getEntitiesOfClass(Endling.class, p.getBoundingBox().inflate(RESCUE_RANGE),
-                    e -> e.isAlive() && e.isTame() && e.isOwnedBy(p) && !e.isSacrificing())) {
-                double d = e.distanceToSqr(p);
-                if (d <= bestD) {
-                    bestD = d;
-                    best = e;
-                }
-            }
-            if (best != null) {
-                best.sacrifice(p);
-            }
-        }
-    }
-
-    /** Survival or adventure, not a spectator: who an Obolisk notices and what Guckers and Endlings react to. */
+    /** Survival or adventure, not a spectator: who an Obolisk notices and what Guckers react to. */
     public static boolean isSurvivalLike(Player p) {
         return p.isAlive() && !p.isSpectator() && !p.getAbilities().instabuild;
     }
