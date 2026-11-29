@@ -35,6 +35,9 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -64,7 +67,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GameTests for Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): lionfish darts underwater, the
- * Turtle Shell (swim bonus, no retreat), guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
+ * Turtle Shell diving set (swim bonus, the helmet's air, no retreat), guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
  * the Ocean, and trust. The boss tests each run in a batch of their own (its beam reaches 32 blocks, its aura 50).
  */
 public class OceanGearTests implements FabricGameTest {
@@ -254,6 +257,110 @@ public class OceanGearTests implements FabricGameTest {
         h.assertTrue(chest.getDamageValue() <= worn + 3, "armour wears as usual (no shield-like wear)");
         leave(p);
         h.succeed();
+    }
+
+    /** Round 3: the full diving set with our own helmet. */
+    private static void wearDivingSet(ServerPlayer p) {
+        wearShell(p);
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
+    }
+
+    /** Round 3: the diving helmet is a real helmet of the set, and either helmet counts toward the swim bonus. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60, batch = "oceangear_shell")
+    public void divingSetCountsEitherHelmet(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(4, 2, 4), 0f);
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
+        h.assertTrue(TurtleShell.pieces(p) == 1 && Math.abs(TurtleShell.swimFactor(p) - 1.1f) < 1e-4,
+                "the diving helmet is a piece of the set: +10% swim speed");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.TURTLE_HELMET));
+        h.assertTrue(TurtleShell.pieces(p) == 1, "and so is vanilla's Turtle Shell");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        h.assertTrue(TurtleShell.pieces(p) == 0, "but not an iron helmet");
+        wearDivingSet(p);
+        h.assertTrue(TurtleShell.pieces(p) == 4 && Math.abs(TurtleShell.swimFactor(p) - 1.4f) < 1e-4, "the whole set: +40%");
+        p.doTick();   // equipment attributes update on the entity tick
+        h.assertTrue(p.getArmorValue() == 15, "armour like iron: 2 + 6 + 5 + 2 = 15, got " + p.getArmorValue());
+        h.assertTrue(Math.abs(p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - 4.0) < 1e-3, "toughness 1 a piece");
+        ItemStack helm = new ItemStack(OceanItems.TURTLE_SHELL_HELMET);
+        h.assertTrue(helm.getItem() instanceof ArmorItem a && a.getEquipmentSlot() == EquipmentSlot.HEAD, "worn on the head");
+        h.assertTrue(helm.is(ItemTags.HEAD_ARMOR) && helm.is(ItemTags.HEAD_ARMOR_ENCHANTABLE), "enchantable like any helmet");
+        h.assertTrue(helm.getItem().isValidRepairItem(helm, new ItemStack(Items.TURTLE_SCUTE)), "mended with turtle scutes");
+        h.assertTrue(helm.getMaxDamage() == new ItemStack(Items.TURTLE_HELMET).getMaxDamage(), "as durable as vanilla's (275)");
+        for (Item piece : List.of(OceanItems.TURTLE_SHELL_CHESTPLATE, OceanItems.TURTLE_SHELL_LEGGINGS, OceanItems.TURTLE_SHELL_BOOTS)) {
+            h.assertTrue(piece instanceof ArmorItem, "a piece of armour: " + piece);
+        }
+        leave(p);
+        h.succeed();
+    }
+
+    /** Round 3: the diving helmet keeps 10 s of air ready while your head is out of water, exactly like vanilla's. */
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "oceangear_diving")
+    public void divingHelmetHoldsTenSecondsOfAir(GameTestHelper h) {
+        water(h, 2, 1, 2, 4, 5, 4);   // a well to dive into
+        ServerPlayer diver = player(h, new Vec3(12.5, 1, 12.5), 0f), vanilla = player(h, new Vec3(16.5, 1, 12.5), 0f);
+        ServerPlayer bare = player(h, new Vec3(20.5, 1, 12.5), 0f);
+        diver.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
+        vanilla.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.TURTLE_HELMET));
+        for (ServerPlayer p : List.of(diver, vanilla, bare)) {
+            p.doTick();
+        }
+        MobEffectInstance air = diver.getEffect(MobEffects.WATER_BREATHING), theirs = vanilla.getEffect(MobEffects.WATER_BREATHING);
+        h.assertTrue(air != null && air.getDuration() == TurtleShell.AIR_TICKS, "out of water the helmet keeps 10 s of air ready");
+        h.assertTrue(!air.isAmbient() && !air.isVisible() && air.showIcon(), "no particles, just the icon");
+        h.assertTrue(theirs != null && theirs.getDuration() == air.getDuration() && theirs.isVisible() == air.isVisible()
+                && theirs.showIcon() == air.showIcon(), "the same as vanilla's Turtle Shell");
+        h.assertFalse(bare.hasEffect(MobEffects.WATER_BREATHING), "no helmet, no air");
+        // dive: the air runs down and isn't topped up while the head is under
+        Vec3 well = h.absoluteVec(new Vec3(3.5, 1, 3.5));
+        diver.moveTo(well.x, well.y, well.z, 0f, 0f);
+        for (int i = 0; i < 40; i++) {
+            diver.doTick();
+        }
+        air = diver.getEffect(MobEffects.WATER_BREATHING);
+        h.assertTrue(diver.isEyeInFluid(FluidTags.WATER), "the diver's head is under");
+        h.assertTrue(air != null && Math.abs(air.getDuration() - (TurtleShell.AIR_TICKS - 40)) <= 1,
+                "underwater the air runs down: " + (air == null ? "none" : air.getDuration()));
+        h.assertTrue(diver.getAirSupply() == diver.getMaxAirSupply(), "while it lasts the diver doesn't use their own breath");
+        // surface: full again
+        Vec3 land = h.absoluteVec(new Vec3(12.5, 1, 12.5));
+        diver.moveTo(land.x, land.y, land.z, 0f, 0f);
+        diver.doTick();
+        air = diver.getEffect(MobEffects.WATER_BREATHING);
+        h.assertTrue(air != null && air.getDuration() == TurtleShell.AIR_TICKS, "back in the air it is topped up again");
+        diver.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        diver.removeEffect(MobEffects.WATER_BREATHING);
+        diver.doTick();
+        h.assertFalse(diver.hasEffect(MobEffects.WATER_BREATHING), "and taking it off stops it");
+        leave(diver, vanilla, bare);
+        h.succeed();
+    }
+
+    /** Round 3: the set really swims faster: one stroke of the same swimmer, with and without the four pieces. */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "oceangear_diving")
+    public void divingSetStrokesFurther(GameTestHelper h) {
+        water(h, 2, 1, 8, 6, 5, 12);
+        ServerPlayer p = player(h, new Vec3(4.5, 2, 10.5), 0f);
+        p.doTick();   // notices the water
+        h.assertTrue(p.isInWater(), "in the water");
+        double plain = stroke(p), diving;
+        wearDivingSet(p);
+        diving = stroke(p);
+        h.assertTrue(plain > 0, "a stroke moves you");
+        h.assertTrue(Math.abs(diving / plain - 1.4) < 0.02, String.format("the set's stroke is 40%% stronger: %.4f vs %.4f", diving, plain));
+        leave(p);
+        h.succeed();
+    }
+
+    /** The speed one swim stroke (LivingEntity.travel, the water branch) gives from rest, facing +z. */
+    private static double stroke(ServerPlayer p) {
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setSprinting(false);
+        Vec3 before = p.position();
+        p.travel(new Vec3(0, 0, 1));
+        double d = p.getDeltaMovement().horizontalDistance();
+        p.moveTo(before.x, before.y, before.z, 0f, 0f);
+        p.setDeltaMovement(Vec3.ZERO);
+        return d;
     }
 
     // ------------------------------------------------------------------------------------------- guardian scales
@@ -469,6 +576,9 @@ public class OceanGearTests implements FabricGameTest {
                 "a Turtle Shell bound with shards and prismarine: the chestplate");
         h.assertTrue(craft(h, List.of(s, p, s, s, e, s, p, e, p)).is(OceanItems.TURTLE_SHELL_LEGGINGS), "the leggings");
         h.assertTrue(craft(h, List.of(s, e, s, p, e, p, e, e, e)).is(OceanItems.TURTLE_SHELL_BOOTS), "the boots");
+        ItemStack g = new ItemStack(Items.GLASS_PANE);
+        h.assertTrue(craft(h, List.of(s, s, s, p, g, p, e, e, e)).is(OceanItems.TURTLE_SHELL_HELMET),
+                "a shell cap over a glass porthole set in prismarine: the diving helmet");
         h.succeed();
     }
 

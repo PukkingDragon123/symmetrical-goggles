@@ -66,6 +66,8 @@ public final class OceanItems {
             .nutrition(6).saturationModifier(0.8f).build())));
     public static final Item LIONFISH_DART = reg("lionfish_dart", new dev.lowpix.winterworks.oceangear.LionfishDartItem(new Item.Properties()));
     public static final Item TURTLE_SHELL_SHARD = reg("turtle_shell_shard", new Item(new Item.Properties()));
+    /** The diving helmet (round 3): counts toward the set like vanilla's Turtle Shell and breathes like it. */
+    public static final Item TURTLE_SHELL_HELMET = reg("turtle_shell_helmet", shell(ArmorItem.Type.HELMET));
     public static final Item TURTLE_SHELL_CHESTPLATE = reg("turtle_shell_chestplate", shell(ArmorItem.Type.CHESTPLATE));
     public static final Item TURTLE_SHELL_LEGGINGS = reg("turtle_shell_leggings", shell(ArmorItem.Type.LEGGINGS));
     public static final Item TURTLE_SHELL_BOOTS = reg("turtle_shell_boots", shell(ArmorItem.Type.BOOTS));
