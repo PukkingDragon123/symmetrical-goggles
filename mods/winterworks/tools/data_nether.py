@@ -1,9 +1,11 @@
 """Data for the nether area of Hexes & Havoc (docs/HEXES_UPDATE.md sections 1, 6, 7 and 8) and its 0.4 fixes
 (docs/FIXES_0_4.md "The Hex Fortress, reworked", "Piglins, hoglins and the Withered Commander"): the Hex Fortress
 (structure, structure set, biome tag, chest and experiments loot), the Piglin Witch (her stash), the Golden Piglin
-(entity loot, golden piglin bartering), the Withered Commander (its loot, spawn egg) and the Netherite Spear (its 3D
-item model, enchantable tags), Cursed Elixir in #minecraft:piglin_loved, placeholder sounds and the gold glint
-particle when no art or sound map provides them, and lang/nether.json. Called by gen_data.py with ctx = gen_data.Ctx."""
+(entity loot, golden piglin bartering), the Withered Commander (its loot, spawn egg) and the Withered Javelin (its
+recipe, its parts' item models, its four enchantments and their tags, its sounds; its own item models: data_weapons.py;
+the bastion loot is added in Java: nether.Javelin), Cursed Elixir in #minecraft:piglin_loved, placeholder sounds and
+the gold glint particle when no art or sound map provides them, and lang/nether.json. Called by gen_data.py with
+ctx = gen_data.Ctx."""
 import json
 import os
 
@@ -48,7 +50,70 @@ SOUNDS = {
                                    "Golden Piglin creaks"),
     "entity.golden_piglin.hurt": ([("mob/piglin/hurt1", 0.55), ("item/armor/equip_gold2", 0.7)], "Golden Piglin hurts"),
     "entity.golden_piglin.death": ([("mob/piglin/death2", 0.5), ("random/anvil_land", 1.4)], "Golden Piglin crumbles"),
+    # the Withered Javelin (docs/FIXES_0_4.md "The Withered Javelin"): re-pitched vanilla sounds
+    "item.withered_javelin.throw": ([("item/trident/throw1", 0.75), ("item/trident/throw2", 0.8), ("mob/blaze/breathe1", 1.6)],
+                                    "Javelin flies"),
+    "item.withered_javelin.charge": ([("item/crossbow/loading_end", 0.7), ("fire/ignite", 1.5)], "Javelin charged"),
+    "item.withered_javelin.hit": ([("item/trident/pierce1", 0.8), ("item/trident/pierce2", 0.75), ("item/trident/pierce3", 0.85)],
+                                  "Javelin pierces"),
+    "item.withered_javelin.stick": ([("item/trident/ground_impact1", 0.7), ("item/trident/ground_impact2", 0.72),
+                                     ("item/trident/ground_impact3", 0.68), ("item/trident/ground_impact4", 0.7)], "Javelin sticks"),
+    "item.withered_javelin.heat": ([("enchant/soulspeed/soulspeed3", 1.4), ("enchant/soulspeed/soulspeed7", 1.5)], "Soul Heat builds"),
+    "item.withered_javelin.ignite": ([("fire/ignite", 0.7), ("mob/blaze/breathe2", 0.8)], "Javelin ignites"),
+    "item.withered_javelin.burst": ([("random/explode1", 1.3), ("random/explode3", 1.25), ("entity/wind_charge/wind_burst1", 0.7)],
+                                    "Soul fire bursts"),
+    "item.withered_javelin.plunge": ([("item/mace/smash_ground_heavy", 0.75)], "Plunge lands"),
+    "item.withered_javelin.recall": ([("item/trident/return1", 0.7), ("item/trident/return2", 0.75), ("block/chain/break1", 0.6)],
+                                     "Javelin recalled"),
+    "item.withered_javelin.catch": ([("item/armor/equip_netherite1", 1.2), ("item/armor/equip_netherite2", 1.3)], "Javelin caught"),
+    "item.withered_javelin.vault": ([("item/trident/riptide1", 1.2), ("item/trident/riptide2", 1.25)], "Vault"),
 }
+
+
+# the javelin's enchantments (javelin-only, from the enchanting table and books): name -> (max level, weight, anvil cost,
+# min cost (base, per level), max cost (base, per level), name, description)
+JAVELIN_ENCHANTMENTS = {
+    "tether": (3, 5, 2, (12, 7), (50, 0), "Tether",
+               "The recall chain pulls faster and hits harder; at III the javelin comes home by itself after a hit."),
+    "skewer": (3, 10, 1, (1, 10), (50, 0), "Skewer",
+               "Thrown, the javelin pierces one more target per level and pins the last in place."),
+    "pyre": (3, 2, 4, (10, 20), (60, 20), "Pyre",
+             "Bigger soul-fire bursts, and Soul Heat burns longer between hits."),
+    "vault": (2, 2, 4, (17, 7), (50, 0), "Vault",
+              "Sneak-jump to dash to your stuck javelin. Not with Tether."),
+}
+
+
+def javelin(ctx):
+    """The Withered Javelin's data (docs/FIXES_0_4.md "The Withered Javelin")."""
+    M = ctx.M
+    T = os.path.join(ctx.D, M, "tags")
+    ctx.write(os.path.join(T, "item", "enchantable", "withered_javelin.json"), {"replace": False, "values": [f"{M}:withered_javelin"]})
+    # Unbreaking and Mending
+    ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "enchantable", "durability.json"),
+              {"replace": False, "values": [f"{M}:withered_javelin"]})
+    for name, (top, weight, anvil, lo, hi, _, _) in JAVELIN_ENCHANTMENTS.items():
+        e = {"description": {"translate": f"enchantment.{M}.{name}"},
+             "supported_items": f"#{M}:enchantable/withered_javelin",
+             "primary_items": f"#{M}:enchantable/withered_javelin",
+             "weight": weight, "max_level": top,
+             "min_cost": {"base": lo[0], "per_level_above_first": lo[1]},
+             "max_cost": {"base": hi[0], "per_level_above_first": hi[1]},
+             "anvil_cost": anvil, "slots": ["mainhand"]}
+        if name in ("tether", "vault"):
+            e["exclusive_set"] = f"#{M}:exclusive_set/javelin_return"
+        ctx.write(os.path.join(ctx.D, M, "enchantment", name + ".json"), e)
+    ctx.write(os.path.join(T, "enchantment", "exclusive_set", "javelin_return.json"),
+              {"replace": False, "values": [f"{M}:tether", f"{M}:vault"]})
+    for tag in ("in_enchanting_table", "non_treasure", "tradeable", "on_random_loot"):
+        ctx.write(os.path.join(ctx.D, "minecraft", "tags", "enchantment", tag + ".json"),
+                  {"replace": False, "values": [f"{M}:{n}" for n in JAVELIN_ENCHANTMENTS]})
+    # spearhead over binding over blaze rod, in one column
+    ctx.shaped("withered_javelin", ["S", "B", "R"], {"S": f"{M}:withered_spearhead", "B": f"{M}:gilded_binding",
+                                                    "R": "minecraft:blaze_rod"}, f"{M}:withered_javelin")
+    for item in ("withered_spearhead", "gilded_binding"):   # 32 x 32 icons: examples/src/withered_javelin_icons.py
+        ctx.write(os.path.join(ctx.A, "models", "item", item + ".json"),
+                  {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{item}"}})
 
 
 def sounds(ctx):
@@ -125,16 +190,12 @@ def run(ctx):
             item(f"{M}:soul_elixir", 6, (1, 3)), item(f"{M}:elixir_of_greed", 3), item(f"{M}:cursed_elixir", 2),
             item(f"{M}:elixir_bottle", 4, (1, 2)), item("minecraft:ghast_tear", 3, (1, 2)), item("minecraft:crying_obsidian", 3, (1, 3)),
             item("minecraft:golden_carrot", 3, (2, 5)), item("minecraft:blaze_powder", 3, (2, 4))]}])
-    # the Withered Commander: 1-3 Ancient Debris, wither bones, its spear sometimes (XP from the Java side)
-    spear_chance = {"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
-                    "unenchanted_chance": 0.25, "enchanted_chance": {"type": "minecraft:linear", "base": 0.33, "per_level_above_first": 0.08}}
+    # the Withered Commander: 1-3 Ancient Debris, always its Withered Spearhead, wither bones (XP from the Java side)
     loot(ctx, "entities/withered_commander", "minecraft:entity", [
         {"rolls": 1, "entries": [item("minecraft:ancient_debris", 1, (1, 3))]},
         {"rolls": 1, "entries": [item(f"{M}:wither_bone", 1, (2, 4), [looting(0, 1)])]},
         {"rolls": 1, "entries": [item("minecraft:bone", 1, (1, 4), [looting(0, 1)])]},
-        {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"}, spear_chance],
-         "entries": [item(f"{M}:netherite_spear", 1, functions=[{"function": "minecraft:set_damage",
-                                                                   "damage": {"type": "minecraft:uniform", "min": 0.3, "max": 0.8}}])]},
+        {"rolls": 1, "entries": [item(f"{M}:withered_spearhead", 1)]},
         {"rolls": 1, "conditions": [{"condition": "minecraft:killed_by_player"},
                                     {"condition": "minecraft:random_chance", "chance": 0.1}],
          "entries": [item("minecraft:wither_skeleton_skull", 1)]}])
@@ -152,10 +213,8 @@ def run(ctx):
     for egg in ("piglin_witch_spawn_egg", "golden_piglin_spawn_egg", "withered_commander_spawn_egg"):
         ctx.write(os.path.join(ctx.A, "models", "item", egg + ".json"), {"parent": "minecraft:item/template_spawn_egg"})
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "piglin_loved.json"), {"replace": False, "values": [f"{M}:cursed_elixir"]})
-    # ---- the Netherite Spear (its item models: data_weapons.py)
-    for t in ("sword", "sharp_weapon", "weapon", "durability", "fire_aspect"):
-        ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "enchantable", t + ".json"),
-                  {"replace": False, "values": [f"{M}:netherite_spear"]})
+    # ---- the Withered Javelin (its item models: data_weapons.py)
+    javelin(ctx)
     # ---- assets nobody else provides yet
     subs = sounds(ctx)
     particles(ctx)
@@ -172,9 +231,16 @@ def run(ctx):
         # ---- 0.4 fixes: Nether
         "entity.winterworks.withered_commander": "Withered Commander",
         "entity.winterworks.hex_bolt": "Hex Bolt",
-        "item.winterworks.netherite_spear": "Netherite Spear",
-        "item.winterworks.netherite_spear.tip": "Long reach. Hold use to draw it back, let go to thrust",
+        "item.winterworks.withered_javelin": "Withered Javelin",
+        "item.winterworks.withered_javelin.tip": "Hold use to charge, let go to throw. Hits build Soul Heat; a full charge spends it",
+        "item.winterworks.withered_javelin.tip2": "Throw it down while falling to plunge. Sneak-use with an empty hand to recall",
+        "item.winterworks.withered_spearhead": "Withered Spearhead",
+        "item.winterworks.gilded_binding": "Gilded Binding",
+        "entity.winterworks.withered_javelin": "Withered Javelin",
         "item.winterworks.withered_commander_spawn_egg": "Withered Commander Spawn Egg",
     }
+    for name, (*_, title, desc) in JAVELIN_ENCHANTMENTS.items():
+        lang[f"enchantment.winterworks.{name}"] = title
+        lang[f"enchantment.winterworks.{name}.desc"] = desc
     lang.update(subs)
     ctx.write(os.path.join(ctx.L, "nether.json"), lang)

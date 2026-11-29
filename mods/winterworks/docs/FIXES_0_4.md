@@ -329,8 +329,64 @@ contract for the Java side.
   * Very strong: 150 health, armour 12, a boss bar; spear **lunges** (long reach, knockback, Wither II), a **sweeping
     spin**, and a **war cry** that rallies wither skeletons and blazes nearby (Strength I). Charges on its bull.
   * **When its bull dies it fights on** on foot (faster, angrier).
-  * Drops 1-3 **Ancient Debris**, its spear sometimes (a usable `netherite_spear`: long-reach melee weapon, thrust
-    attack), wither bones and XP 150.
+  * Drops 1-3 **Ancient Debris**, always its **Withered Spearhead** (the head of the Withered Javelin, below), wither
+    bones and XP 150. (Until 0.4.2 it sometimes dropped a long-reach `netherite_spear`; that duplicated vanilla's
+    newer spear and is gone: old saves' spears load as Withered Javelins.)
   * Model `withered_commander` (bones `body`, `head`, `helm`, `cape`, `arm_l`, `arm_r`, `spear` (in `arm_r`),
     `leg_l`, `leg_r`, `pauldron_l`, `pauldron_r`; clips `idle`, `walk`, `ride`, `lunge` (0.8 s), `spin` (1.2 s),
-    `war_cry` (1.5 s), `death` (1.5 s)); item model `netherite_spear` (3D in hand and GUI).
+    `war_cry` (1.5 s), `death` (1.5 s)). It still wields the old spear (its own `spear` bone).
+
+## The Withered Javelin (round 3: the Netherite Spear's replacement)
+
+The Netherite Spear duplicated vanilla's newer spear. In its place the Withered Commander's weapon becomes a **javelin**
+with its own way of fighting, like the mace: thrown, combo-driven, with a unique ability. Code: `nether.Javelin`
+(the mechanics), `WitheredJavelinItem`, `ThrownJavelin`; client: `client.nether.JavelinClient`,
+`WitheredJavelinRenderer`, `ThrownJavelinRenderer`; tests: `test.JavelinTests`.
+
+* **Look.** The 3D model is the old spear from the Commander's art round, unchanged (`examples/src/netherite_spear.py`,
+  model `netherite_spear`): blackened netherite and gold, a leaf blade, a crimson pennant. It is used in the hand, in
+  flight, stuck in the ground or a wall, dropped and in item frames; the Commander keeps wielding it. In slots it is a
+  32 x 32 icon of our own (`examples/src/withered_javelin_icons.py`): a blackened-netherite blade with a gold inlay, gold
+  fittings and lugs, a blaze-rod haft with a crimson grip wound in gold wire, and the little pennant. The Withered
+  Spearhead and the Gilded Binding (a crimson sleeve wound with gold wire) are 32 x 32 icons too. No black outlines.
+* **Getting one.** Killing the Withered Commander always drops **one Withered Spearhead** (and still 1-3 Ancient
+  Debris). Bastion remnant chests can hold a **Gilded Binding** (25% of treasure-room chests, 10% of the others: bridge,
+  hoglin stable, other; added by loot table modification). Craft spearhead over binding over blaze rod, in one column.
+  It repairs with blaze rods.
+* **Throw.** Hold use to charge (0.3 s for a throw, 0.8 s for a full charge, which rings and trembles), let go to throw.
+  It flies fast and flat (up to 3.2 blocks a tick, a fifth of an arrow's drop) on a soul-fire trail and sticks where it
+  lands; only its thrower can pick it up, and it never despawns while it waits. Thrown hits deal 10 (less on a short
+  charge); a melee jab deals 9 and drives the javelin straight out (no sword arc).
+* **Soul Heat (the combo).** Each hit (a strong jab or a thrown hit) within 4 s of the last adds a stack, up to 3,
+  shown on the item (its icon and its 3D head glow soul-fire teal, hotter per stack) and as three small HUD pips under
+  the crosshair (they pulse when a full charge is ready to spend them and blink in the window's last second). A
+  **full-charge throw spends them all**: 1 sets the javelin and what it hits alight with soul fire; 2 also pierces
+  through to a second target; 3 also detonates a **soul-fire burst** where it stops (up to 8 damage in 3 blocks,
+  soul fire, knockback; never the thrower, their allies or pets; no block damage). A spending throw builds no heat.
+* **The Plunge (its unique ability).** Throw it while airborne, looking steeply down: it drives straight down, you are
+  pulled down after it, and you land in a **shockwave** scaled by the fall (4 damage plus 1.5 a block, up to 30;
+  2.5 to 8 blocks across; knockback, the mace's dust, a ring of soul fire). That landing takes no fall damage, and you
+  land on your javelin.
+* **Recall.** Sneak-use with an empty main hand pulls every javelin of yours within 64 blocks home along a **chain of
+  soul fire**; on the way it hurts (4) and sets alight each mob in its path once, then flies into your hand. Without
+  Tether, pick it up or recall it.
+* **Enchantments** (data-driven, javelin-only, `#winterworks:enchantable/withered_javelin`; from the enchanting table,
+  books, trades and loot): **Tether** I-III (the recall is faster, +0.5 blocks a tick, and harder, +2 a level; at III
+  it comes home by itself after a hit), **Skewer** I-III (every throw pierces one more target per level and pins the
+  last in place for 1-2 s: no walking or jumping, the javelin stuck in it), **Pyre** I-III (bursts +1 block and +2
+  damage a level; Soul Heat lasts 2 s longer a level), **Vault** I-II (sneak-jump to dash to your stuck javelin, up to 24
+  or 40 blocks, no fall damage on the way; exclusive with Tether: `#winterworks:exclusive_set/javelin_return`). Plus
+  vanilla Unbreaking and Mending.
+* **Animations.** First person: the charge draws it back (vanilla's spear pose), it trembles and its pennant streams
+  when full, the jab thrusts it straight out, the empty hand reaches down after a plunge and is held out trembling
+  during a recall, and a caught javelin spins into the hand. Third person (synced, everyone sees them): raised over
+  the shoulder point-first while charging, the throw's follow-through, the jab, the plunge (one arm reaching down after
+  it, the other flung up), the recall's outstretched arm, the catch, the vault.
+* **Sounds**: re-pitched vanilla (trident throw, pierce, ground impact and return; the mace's heavy smash; explosions
+  and wind bursts; soul speed; chains; netherite equip; fire and blaze breath), mapped in `assets/winterworks/sounds.json`
+  by `tools/data_nether.py`. Particles are vanilla's soul fire, soul and smoke.
+* **Compatibility.** The item is `winterworks:withered_javelin`; the old id `winterworks:netherite_spear` is an alias
+  (`RegistryAliases`, a lookup-only mixin on MappedRegistry), so old saves keep their spears as javelins.
+* Screenshots: `docs/screenshots/javelin_*.png` (held, charged, thrown with its trail, a 3-stack burst, a plunge's
+  shockwave, the recall chain, the enchanting table offering the javelin's enchantments, the icons in the hotbar
+  beside a vanilla trident, the Commander dropping its spearhead).

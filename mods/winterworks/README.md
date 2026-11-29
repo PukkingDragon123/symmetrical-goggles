@@ -282,8 +282,25 @@ and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
   Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
   of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
   **Obsidian Shield** (obsidian masonry with glowing seams, a riveted frame, a crown of shards; it slams forward with its
-  shockwave). The Netherite Spear trembles when charged and drives forward on the thrust. Screenshots:
-  `docs/screenshots/weapons_3d_*`.
+  shockwave). Screenshots: `docs/screenshots/weapons_3d_*`.
+
+## The Withered Javelin
+
+The Netherite Spear is gone (vanilla has its own spear now); the Withered Commander's weapon comes back as the
+**Withered Javelin**, a thrown weapon with its own play style, like the mace ([docs/FIXES_0_4.md](docs/FIXES_0_4.md),
+"The Withered Javelin"):
+
+* **Getting it**: the Commander always drops its **Withered Spearhead**; bastion chests hold **Gilded Bindings** (a
+  quarter of treasure-room chests, a tenth of the rest); craft spearhead over binding over blaze rod.
+* **Throw** it (hold use, let go): fast, flat, on a soul-fire trail, and it sticks. Jab with it too.
+* **Soul Heat**: hits within 4 s build up to three stacks (the javelin glows, three pips under the crosshair); a full
+  charge spends them: soul fire, then a pierce through to a second target, then a soul-fire burst.
+* **The Plunge**: thrown straight down while falling, it drags you down after it into a shockwave scaled by the fall,
+  with no fall damage.
+* **Recall**: sneak-use with an empty hand pulls it home along a chain of soul fire that burns what it passes.
+* Its own enchantments: **Tether**, **Skewer**, **Pyre** and **Vault** (with Unbreaking and Mending).
+* The 3D model is the Commander's old spear; the icons are 32 x 32 pixel art. Old worlds' spears load as javelins.
+  Screenshots: `docs/screenshots/javelin_*`.
 
 ## Building and testing
 

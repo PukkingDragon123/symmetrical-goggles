@@ -57,6 +57,7 @@
     "PiglinBruteAiMixin",
     "StructurePieceAccessor",
     "FortressCommanderMixin",
+    "RegistryAliasMixin",
     "harvester.BlockStateLightAccessor",
     "harvester.PlantAnimateTickMixin",
     "harvester.SnifferWaterMixin",
@@ -107,6 +108,9 @@
     "client.RamPoseMixin",
     "client.RamHandMixin",
     "client.SoulBarGuiMixin",
+    "client.JavelinMinecraftMixin",
+    "client.JavelinHandMixin",
+    "client.JavelinPoseMixin",
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
     "oceanmob.client.GrabbedRiderPoseMixin"

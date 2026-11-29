@@ -70,11 +70,13 @@ public final class NetherFeature {
         WitchCrew.init();
         HoglinJockeys.init();
         WitheredCommander.init();
+        Javelin.init();   // the Withered Javelin (docs/FIXES_0_4.md "The Withered Javelin")
         net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry.register(
                 dev.lowpix.winterworks.registry.WWEntities.WITHERED_COMMANDER, WitheredCommander.createAttributes());
         net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents.modifyEntriesEvent(ResourceKey.create(Registries.CREATIVE_MODE_TAB,
                 Winterworks.id("main"))).register(entries -> {
-                    for (net.minecraft.world.item.Item i : new net.minecraft.world.item.Item[]{dev.lowpix.winterworks.registry.WWItems.NETHERITE_SPEAR,
+                    for (net.minecraft.world.item.Item i : new net.minecraft.world.item.Item[]{dev.lowpix.winterworks.registry.WWItems.WITHERED_JAVELIN,
+                            dev.lowpix.winterworks.registry.WWItems.WITHERED_SPEARHEAD, dev.lowpix.winterworks.registry.WWItems.GILDED_BINDING,
                             dev.lowpix.winterworks.registry.WWItems.WITHERED_COMMANDER_SPAWN_EGG}) {
                         if (entries.getDisplayStacks().stream().noneMatch(st -> st.is(i))) {
                             entries.accept(i);

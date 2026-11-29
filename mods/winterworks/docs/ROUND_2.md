@@ -186,5 +186,6 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 * The ocean creatures use the old detailed high-res designs (the Elder Guardian is the old model made cooler), and the
   whale is a natural-looking whale with a calf.
 * The Obsidian Shield and the Obolisk go back to their old high-resolution models.
-* The Netherite Spear duplicated a vanilla item: it becomes the Withered Glaive.
+* The Netherite Spear duplicated a vanilla item: it becomes the **Withered Javelin** (the user's later design, which
+  replaces the "Withered Glaive"): see FIXES_0_4.md "The Withered Javelin".
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.

@@ -190,6 +190,18 @@ public final class WWSounds {
     public static final SoundEvent PIGLIN_WITCH_CAST = reg("entity.piglin_witch.cast");
     public static final SoundEvent PIGLIN_WITCH_BLINK = reg("entity.piglin_witch.blink");
     public static final SoundEvent PIGLIN_WITCH_SUMMON = reg("entity.piglin_witch.summon");
+    /** The Withered Javelin (docs/FIXES_0_4.md "The Withered Javelin"; re-pitched vanilla sounds, tools/data_nether.py). */
+    public static final SoundEvent JAVELIN_THROW = reg("item.withered_javelin.throw");
+    public static final SoundEvent JAVELIN_CHARGE = reg("item.withered_javelin.charge");
+    public static final SoundEvent JAVELIN_HIT = reg("item.withered_javelin.hit");
+    public static final SoundEvent JAVELIN_STICK = reg("item.withered_javelin.stick");
+    public static final SoundEvent JAVELIN_HEAT = reg("item.withered_javelin.heat");
+    public static final SoundEvent JAVELIN_IGNITE = reg("item.withered_javelin.ignite");
+    public static final SoundEvent JAVELIN_BURST = reg("item.withered_javelin.burst");
+    public static final SoundEvent JAVELIN_PLUNGE = reg("item.withered_javelin.plunge");
+    public static final SoundEvent JAVELIN_RECALL = reg("item.withered_javelin.recall");
+    public static final SoundEvent JAVELIN_CATCH = reg("item.withered_javelin.catch");
+    public static final SoundEvent JAVELIN_VAULT = reg("item.withered_javelin.vault");
     // ---- end 0.4 fixes: Nether
 
     // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester"; with the Amber Age plants' sniffer sneeze)

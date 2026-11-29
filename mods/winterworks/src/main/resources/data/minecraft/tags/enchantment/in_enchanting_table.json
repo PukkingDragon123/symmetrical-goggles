@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "winterworks:tether",
+    "winterworks:skewer",
+    "winterworks:pyre",
+    "winterworks:vault"
+  ]
+}

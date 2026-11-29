@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "winterworks:item/withered_javelin_icon_heat_3"
+  }
+}

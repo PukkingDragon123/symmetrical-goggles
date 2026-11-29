@@ -137,9 +137,16 @@ public final class WWItems {
             new SpawnEggItem(WWEntities.SOUL_BULL, 0x2F2E33, 0x46D2F2, new Item.Properties()));
 
     // ---- 0.4 fixes: Nether (docs/FIXES_0_4.md "Piglins, hoglins and the Withered Commander"; creative tab entries: nether.NetherFeature)
-    public static final Item NETHERITE_SPEAR = reg("netherite_spear", new dev.lowpix.winterworks.nether.NetheriteSpearItem(
-            new Item.Properties().stacksTo(1).durability(2031).rarity(Rarity.EPIC).fireResistant()
-                    .attributes(dev.lowpix.winterworks.nether.NetheriteSpearItem.createAttributes())));
+    /** The Withered Javelin (docs/FIXES_0_4.md "The Withered Javelin"); old saves' `netherite_spear` loads as this. */
+    public static final Item WITHERED_JAVELIN = reg("withered_javelin", new dev.lowpix.winterworks.nether.WitheredJavelinItem(
+            new Item.Properties().stacksTo(1).durability(750).rarity(Rarity.EPIC).fireResistant()
+                    .attributes(dev.lowpix.winterworks.nether.WitheredJavelinItem.createAttributes())
+                    .component(DataComponents.TOOL, net.minecraft.world.item.TridentItem.createToolProperties())));
+    /** The Withered Commander's spearhead (always dropped): the head of a Withered Javelin. */
+    public static final Item WITHERED_SPEARHEAD = reg("withered_spearhead", new Item(new Item.Properties().stacksTo(16)
+            .rarity(Rarity.RARE).fireResistant()));
+    /** Gold-wire grip wrapping from bastion chests: the javelin's binding. */
+    public static final Item GILDED_BINDING = reg("gilded_binding", new Item(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item WITHERED_COMMANDER_SPAWN_EGG = reg("withered_commander_spawn_egg",
             new SpawnEggItem(WWEntities.WITHERED_COMMANDER, 0x1F1C21, 0x6B5A70, new Item.Properties()));
     // ---- end 0.4 fixes: Nether

@@ -1,7 +1,7 @@
 """16 x 16 pixel-art icons for the Winterworks weapons (mods/winterworks/docs/ROUND_2.md section 2: every weapon is a 3D
 model in the hands and a flat 16 x 16 icon in slots, the vanilla trident approach).
 
-Used by lionfish_dart.py, netherite_spear.py, monolith_wand.py and obsidian_shield.py (all in this folder). An icon is
+Used by lionfish_dart.py, monolith_wand.py and obsidian_shield.py (all in this folder). An icon is
 a hand-drawn grid, one character per pixel ('.' empty), and a key from characters to colours; a 1 px outline in a dark
 shade of the weapon's own colour is added round everything (4-neighbour, so diagonal steps stay crisp). Light from the
 top left, no anti-aliasing.

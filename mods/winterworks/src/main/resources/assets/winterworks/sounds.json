@@ -4130,6 +4130,169 @@
     ],
     "subtitle": "subtitles.winterworks.entity.villager.work_locomotive_engineer"
   },
+  "item.withered_javelin.throw": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:mob/blaze/breathe1",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.throw"
+  },
+  "item.withered_javelin.charge": {
+    "sounds": [
+      {
+        "name": "minecraft:item/crossbow/loading_end",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:fire/ignite",
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.charge"
+  },
+  "item.withered_javelin.hit": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/pierce1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:item/trident/pierce2",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:item/trident/pierce3",
+        "pitch": 0.85
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.hit"
+  },
+  "item.withered_javelin.stick": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/ground_impact1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact2",
+        "pitch": 0.72
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact3",
+        "pitch": 0.68
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact4",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.stick"
+  },
+  "item.withered_javelin.heat": {
+    "sounds": [
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed3",
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:enchant/soulspeed/soulspeed7",
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.heat"
+  },
+  "item.withered_javelin.ignite": {
+    "sounds": [
+      {
+        "name": "minecraft:fire/ignite",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/blaze/breathe2",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.ignite"
+  },
+  "item.withered_javelin.burst": {
+    "sounds": [
+      {
+        "name": "minecraft:random/explode1",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:random/explode3",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst1",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.burst"
+  },
+  "item.withered_javelin.plunge": {
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground_heavy",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.plunge"
+  },
+  "item.withered_javelin.recall": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/return1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:item/trident/return2",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/chain/break1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.recall"
+  },
+  "item.withered_javelin.catch": {
+    "sounds": [
+      {
+        "name": "minecraft:item/armor/equip_netherite1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:item/armor/equip_netherite2",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.catch"
+  },
+  "item.withered_javelin.vault": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 1.25
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.withered_javelin.vault"
+  },
   "item.end_glider.overheat": {
     "sounds": [
       {

@@ -1,0 +1,22 @@
+{
+  "description": {
+    "translate": "enchantment.winterworks.tether"
+  },
+  "supported_items": "#winterworks:enchantable/withered_javelin",
+  "primary_items": "#winterworks:enchantable/withered_javelin",
+  "weight": 5,
+  "max_level": 3,
+  "min_cost": {
+    "base": 12,
+    "per_level_above_first": 7
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 2,
+  "slots": [
+    "mainhand"
+  ],
+  "exclusive_set": "#winterworks:exclusive_set/javelin_return"
+}
