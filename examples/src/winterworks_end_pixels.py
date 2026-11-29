@@ -17,9 +17,10 @@ from hand-placed crack lines, and the chorus fruit block from hand-placed lobed 
 crease where they meet). Plants, items and small motifs are hand-placed ASCII grids: one character per pixel, '.'
 transparent.
 
-The fruits are End designs, not round fruit with a highlight. The End Bulb is the End Bloom's pale papery husk split
-into three curling petals round its cluster of glowing violet seeds (the bloom shows the same husk closed, open and
-emptied). The chorus fruit block is a heap of crumpled, lobed chorus fruit with pale buds on the sides and their
+The fruits are End designs, not round fruit with a highlight. The End Bloom (every stage and its glow), the End Bulb,
+End Pollen, the Stew of Eclipse, the End Glider's icon and the glider and pollen particles are drawn by
+winterworks_end_gear_pixels.py (round 2: the weird alien root bloom) and written with the rest; the round-1 bloom
+and bulb grids below stay only for the candidate sheet. The chorus fruit block is a heap of crumpled, lobed chorus fruit with pale buds on the sides and their
 star-shaped stem ends on top. `--preview` also draws the rejected candidates.
 Animated textures (meteorite, meteorite_core, end_bloom_glow) are vertical strips of 16 x 16 frames + `.mcmeta`.
 
@@ -1433,9 +1434,6 @@ def dragon_egg_items():
 
 
 def items():
-    item("end_bulb", bulb_split())
-    candidate("end_bulb_lantern", grid(BULB_LANTERN, ITEM_KEY, name="lantern"))
-    candidate("end_bulb_cluster", grid(BULB_CLUSTER, ITEM_KEY, name="cluster"))
     item("enderfly_wing", grid(*ENDERFLY_WING, name="enderfly_wing"))
     item("gucker_meat", grid(*GUCKER_MEAT, name="gucker_meat"))
     item("cooked_gucker_meat", grid(*COOKED_GUCKER_MEAT, name="cooked_gucker_meat"))
@@ -1445,7 +1443,6 @@ def items():
     void_rod_item()
     dragon_egg_items()
     item("obsidian_shield_icon", grid(*OBSIDIAN_SHIELD_ICON, name="obsidian_shield_icon"))
-    item("end_glider_icon", glider_icon())
     item("monolith_wand_icon", grid(*MONOLITH_WAND_ICON, name="monolith_wand_icon"))
 
 
@@ -1530,6 +1527,15 @@ def cocoon_ages():
     ]
 
 
+def gear_pixels():
+    """Round 2 (ROUND_2.md 3.3-3.4): the End Bloom (all stages and its glow), End Bulb, End Pollen, Stew of Eclipse,
+    the asteroid glider icon and the glider and pollen particles come from winterworks_end_gear_pixels.py."""
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import winterworks_end_gear_pixels
+    winterworks_end_gear_pixels.register(sys.modules[__name__])
+
+
 # ====================================================================== run
 def build():
     """Draw every End block and item texture (and the cocoon's block models) into OUT / JSON."""
@@ -1548,7 +1554,7 @@ def build():
     chorus_roots()
     chorus_fruit_block()
     end_grass_plants()
-    end_bloom()
+    gear_pixels()
     dry_end_bush()
     suspicious_end_sand()
     chorus_cocoon()
@@ -1596,7 +1602,7 @@ def fruit_candidate_sheet():
         cells.append((f"fruit block top, star ends {k}{tag}", tile3(EXTRA[f"cf_top_{k}"])))
     for label, A in others.items():
         cells.append((label, tile3(to_img(A))))
-    for label, A in (("End Bulb: split husk, glowing seeds (CHOSEN)", bulb_split()),
+    for label, A in (("End Bulb, round 1: split husk, glowing seeds (replaced by the root bloom)", bulb_split()),
                      ("End Bulb: lit paper lantern", grid(BULB_LANTERN, ITEM_KEY)),
                      ("End Bulb: seed cluster in a calyx", grid(BULB_CLUSTER, ITEM_KEY))):
         cells.append((label, show("item", to_img(A), 12)))
