@@ -163,9 +163,7 @@
       15.679
     ]
   },
-  "warnings": [
-    "triangle count 2340 exceeds budget 2200"
-  ],
+  "warnings": [],
   "animations": {
     "idle": 2.0,
     "walk": 0.5,

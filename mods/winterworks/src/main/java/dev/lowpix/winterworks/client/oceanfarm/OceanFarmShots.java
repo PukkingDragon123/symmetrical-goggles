@@ -123,14 +123,17 @@ final class OceanFarmShots {
     /** The round-4 shots: crabs close up, crabs in blocks, the Heart Crab, the glowing oysters. */
     private static void planV2(int t) {
         at(t + 5, () -> server(OceanFarmShots::buildV2));
+        // a spectator's camera can sit low for close-ups, and the Heart Crab gives a spectator no Conduit Power (whose
+        // underwater night vision would light up the night shots)
+        at(t + 6, () -> cmd("gamemode spectator"));
         t += 220;
-        t = shot(t, "v2_crabs", new double[]{3.75, Y + 1.15, -0.6}, new double[]{3.75, Y + 0.15, 2.7}, 0);
-        t = shot(t, "v2_crab_blocks", new double[]{23.75, Y + 1.4, -0.9}, new double[]{23.75, Y + 0.2, 2.8}, 0);
+        t = shot(t, "v2_crabs", new double[]{3.9, Y + 0.95, 0.55}, new double[]{3.9, Y + 0.25, 2.85}, 0);
+        t = shot(t, "v2_crab_blocks", new double[]{23.6, Y + 1.15, 0.2}, new double[]{23.6, Y + 0.3, 3.3}, 0);
         at(t, () -> cmd("time set 18000"));
-        t = shot(t + 10, "v2_heart_crab", new double[]{44.5, Y + 1.5, -0.2}, new double[]{44.5, Y + 0.1, 3.5}, 400);
-        t = shot(t, "v2_oysters_glow", new double[]{64.5, Y + 1.9, -0.9}, new double[]{64.5, Y - 0.2, 2.6}, 400);
+        t = shot(t + 10, "v2_heart_crab", new double[]{44.5, Y + 0.95, 0.9}, new double[]{44.5, Y + 0.25, 3.3}, 400);
+        t = shot(t, "v2_oysters_glow", new double[]{64.0, Y + 1.25, 0.3}, new double[]{64.0, Y + 0.05, 3.0}, 400);
         at(t, () -> cmd("time set 6000"));
-        t = shot(t + 10, "v2_oysters_day", new double[]{64.5, Y + 1.4, 0.0}, new double[]{64.5, Y - 0.3, 2.6}, 400);
+        t = shot(t + 10, "v2_oysters_day", new double[]{64.0, Y + 0.95, 0.9}, new double[]{64.0, Y + 0.05, 3.0}, 400);
         at(t + 10, () -> Minecraft.getInstance().stop());
     }
 
@@ -151,11 +154,11 @@ final class OceanFarmShots {
         fill(level, -3, Y - 1, -3, 10, Y - 1, 7, Blocks.SAND.defaultBlockState());
         int[] shells = {HermitCrab.MOON, HermitCrab.CONCH, HermitCrab.TURBAN, HermitCrab.NAUTILUS};
         for (int i = 0; i < 4; i++) {
-            HermitCrab c = crabAt(level, 1.6 + i * 1.45, 2.6 + (i % 2) * 0.35, 165f + i * 12f);
+            HermitCrab c = crabAt(level, 2.0 + i * 1.3, 2.7 + (i % 2) * 0.3, 165f + i * 12f);
             c.setShell(shells[i]);
             level.addFreshEntity(c);
         }
-        set(level, 7, Y, 5, Blocks.SEAGRASS.defaultBlockState());
+        set(level, 7, Y, 5, Blocks.DEAD_BUSH.defaultBlockState());
         set(level, 0, Y, 5, OceanFarmBlocks.SEA_GLASS.get("aqua").defaultBlockState().setValue(SeaGlassBlock.PEBBLES, 2));
         // crabs wearing blocks, a naked one, and the shells it lost as decorations
         fill(level, 17, Y - 1, -3, 30, Y - 1, 7, Blocks.SAND.defaultBlockState());

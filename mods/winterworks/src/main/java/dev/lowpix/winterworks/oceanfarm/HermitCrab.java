@@ -16,7 +16,6 @@ import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -334,10 +333,11 @@ public class HermitCrab extends TamableAnimal {
         return s.is(OceanFarmBlocks.MOON_SHELL.asItem()) ? MOON : s.is(OceanFarmBlocks.CONCH_SHELL.asItem()) ? CONCH : -1;
     }
 
-    /** A block it would wear as a shell: any visible block item but its food, kelp and what it collects. */
+    /** A block it would wear as a shell: any block item that shows (block models and block-entity looks alike) but its
+     * food, kelp and what it collects. */
     public boolean adoptable(ItemStack s) {
-        return s.getItem() instanceof BlockItem bi && !s.is(Items.KELP) && !isFood(s) && !s.is(OceanFarmBlocks.CRAB_COLLECTS)
-                && bi.getBlock().defaultBlockState().getRenderShape() != RenderShape.INVISIBLE;
+        return s.getItem() instanceof BlockItem bi && !bi.getBlock().defaultBlockState().isAir() && !s.is(Items.BARRIER)
+                && !s.is(Items.LIGHT) && !s.is(Items.STRUCTURE_VOID) && !s.is(Items.KELP) && !isFood(s) && !s.is(OceanFarmBlocks.CRAB_COLLECTS);
     }
 
     /** What its shell is as an item: a sea shell's decoration block, the nautilus, the block, the heart; empty if none. */

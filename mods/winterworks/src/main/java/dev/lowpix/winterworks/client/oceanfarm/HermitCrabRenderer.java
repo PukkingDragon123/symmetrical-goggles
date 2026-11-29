@@ -129,8 +129,15 @@ public class HermitCrabRenderer extends MobRenderer<HermitCrab, HermitCrabRender
                             e.getId());
                 } else if (shell.getItem() instanceof net.minecraft.world.item.BlockItem bi) {
                     pose.scale(0.45f, 0.45f, 0.45f);
-                    pose.translate(-0.5, 0, -0.5);
-                    blocks.renderSingleBlock(bi.getBlock().defaultBlockState(), pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                    var state = bi.getBlock().defaultBlockState();
+                    if (state.getRenderShape() == net.minecraft.world.level.block.RenderShape.MODEL) {
+                        pose.translate(-0.5, 0, -0.5);
+                        blocks.renderSingleBlock(state, pose, buffers, light, OverlayTexture.NO_OVERLAY);
+                    } else {   // drawn by a block-entity renderer (pots, skulls, chests): its item, block-sized
+                        pose.translate(0, 0.5, 0);
+                        items.renderStatic(e, shell, ItemDisplayContext.NONE, false, pose, buffers, e.level(), light, OverlayTexture.NO_OVERLAY,
+                                e.getId());
+                    }
                 }
             }
             pose.popPose();

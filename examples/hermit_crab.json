@@ -6,7 +6,7 @@
  "density": 4,
  "grounded": false,
  "budget": {
-  "tris": 2200,
+  "tris": 2600,
   "colors": 96
  },
  "light": {

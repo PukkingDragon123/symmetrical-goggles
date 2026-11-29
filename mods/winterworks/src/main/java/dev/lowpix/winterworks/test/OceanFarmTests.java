@@ -291,7 +291,9 @@ public class OceanFarmTests implements FabricGameTest {
     public void pearlCompassFindsTheChest(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = farAway(h, 0);
-        level.getChunk(base);
+        for (BlockPos corner : List.of(base, base.offset(12, 0, 0), base.offset(0, 0, 12), base.offset(12, 0, 12))) {
+            level.getChunk(corner);   // the wreck's whole box loaded, wherever the chunk borders fall
+        }
         BlockPos chestA = base.offset(2, 1, 2), chestB = base.offset(9, 1, 3);
         for (BlockPos c : List.of(chestA, chestB)) {
             level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);

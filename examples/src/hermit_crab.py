@@ -531,7 +531,7 @@ spec = {
     "author": "lowpix example", "license": "CC0-1.0",
     "density": DENSITY,
     "grounded": False,
-    "budget": {"tris": 2200, "colors": 96},
+    "budget": {"tris": 2600, "colors": 96},   # four shells in the model, one shown at a time
     "light": {"dir": [-0.45, 1.0, 0.6], "strength": 0.8, "gradient": 0.5, "ao": 0.5, "ao_height": 4.0},
     "brush": {"flow": "vertical", "length": 0.8, "width": 0.4, "rough": 0.4, "overshoot": 0.2},
     "minecraft": {"fps": 20},
