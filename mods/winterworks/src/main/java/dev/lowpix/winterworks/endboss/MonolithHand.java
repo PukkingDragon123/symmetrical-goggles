@@ -349,6 +349,11 @@ public class MonolithHand extends Entity {
         dust(sl, 70, 1.1);
         sl.sendParticles(ParticleTypes.EXPLOSION, getX(), floorY + 0.5, getZ(), 2, 0.6, 0.2, 0.6, 0);
         sl.sendParticles(EndParticles.ECLIPSE_MOTE, getX(), floorY + 1, getZ(), 10, 1.0, 0.6, 1.0, 0.06);
+        sl.sendParticles(EndParticles.MONOLITH_MOTE, getX(), floorY + 1.5, getZ(), 24, 0.9, 1.2, 0.9, 0.08);   // the flare
+        sl.sendParticles(ParticleTypes.REVERSE_PORTAL, getX(), floorY + 0.5, getZ(), 30, 0.8, 0.4, 0.8, 0.12);
+        if (owner != null) {
+            owner.handErupted();
+        }
         sl.playSound(null, getX(), floorY, getZ(), EndSounds.MONOLITH_ERUPT, SoundSource.HOSTILE, 3.5f, 0.8f + random.nextFloat() * 0.2f);
         Monolith.shake(sl, position(), 20, 1.0f, 10);
         if (kind() == GRAB) {

@@ -11,8 +11,10 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -25,6 +27,9 @@ import org.joml.Vector3f;
  *
  * <p>Telegraphs: the cracks glow and pulse brighter as it comes; before a slam lands, the strip it will cover darkens
  * on the floor, edged in violet; a grab's ring of cracks is ringed in violet at its reach.
+ *
+ * <p>Like the Monolith it is lit from within (never below block light 11) and its veins pulse; as it bursts out of
+ * the floor it flares: a column of violet light, a flash and a ring running out over the floor.
  */
 public class MonolithHandRenderer extends EntityRenderer<MonolithHand> {
     @Nullable
@@ -48,6 +53,11 @@ public class MonolithHandRenderer extends EntityRenderer<MonolithHand> {
     }
 
     @Override
+    protected int getBlockLightLevel(MonolithHand e, BlockPos pos) {
+        return Math.max(super.getBlockLightLevel(e, pos), 11);
+    }
+
+    @Override
     public void render(MonolithHand e, float entityYaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         if (model == null || model.get("arm").isEmpty()) {
             return;
@@ -63,14 +73,37 @@ public class MonolithHandRenderer extends EntityRenderer<MonolithHand> {
         model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(model.texture)), light, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
         if (model.hasGlow) {
             float g = st == MonolithHand.S_TELEGRAPH ? 0.5f + 0.5f * Mth.clamp(age / e.telegraphTicks(), 0f, 1f) * (0.75f + 0.25f * Mth.sin(age * 1.2f))
-                    : st == MonolithHand.S_SINK ? Math.max(0f, 1f - age / MonolithHand.SINK) : 0.9f + 0.1f * Mth.sin(age * 0.3f);
-            int c = (int) (Mth.clamp(g, 0f, 1f) * 255);
-            model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(model.glowTexture)), 0xF000F0, OverlayTexture.NO_OVERLAY,
-                    0xFF000000 | c << 16 | c << 8 | c);
+                    : st == MonolithHand.S_SINK ? Math.max(0f, 1f - age / MonolithHand.SINK)
+                    : st == MonolithHand.S_RISE ? 1.8f - 0.8f * Mth.clamp(age / MonolithHand.RISE, 0f, 1f)
+                    : 0.78f + 0.22f * Mth.sin(age * 0.22f);
+            VertexConsumer glow = buffers.getBuffer(RenderType.eyes(model.glowTexture));
+            for (float left = g; left > 0.01f; left -= 1f) {   // above 1: drawn again, hotter
+                int c = (int) (Mth.clamp(left, 0f, 1f) * 255);
+                model.renderToBuffer(pose, glow, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFF000000 | c << 16 | c << 8 | c);
+            }
         }
         pose.popPose();
         telegraph(e, pose, buffers, st, age, yaw);
+        if (st == MonolithHand.S_RISE && age < ERUPT_FLASH) {
+            erupt(e, pose, buffers, age / ERUPT_FLASH, partial);
+        }
         super.render(e, entityYaw, partial, pose, buffers, light);
+    }
+
+    private static final float ERUPT_FLASH = 20f;
+
+    /** It bursts out of the floor (t 0..1): a column of violet light, a flash over the break and a ring running out. */
+    private void erupt(MonolithHand e, PoseStack pose, MultiBufferSource buffers, float t, float partial) {
+        VertexConsumer g = buffers.getBuffer(RenderType.dragonRays());
+        Matrix4f m = pose.last().pose();
+        Vec3 cv = entityRenderDispatcher.camera.getPosition().subtract(e.getPosition(partial));
+        Vector3f cam = new Vector3f((float) cv.x, (float) cv.y, (float) cv.z);
+        float y = (float) (e.floorY() - e.getY()) + 0.05f, f = 1f - t;
+        DragonLightBeamRenderer.ring(g, m, new Vector3f(0, y, 0), 0.5f + 4.5f * t, 1.2f, 225, 150, 255, (int) (230 * f));
+        DragonLightBeamRenderer.ring(g, m, new Vector3f(0, y, 0), 0f, 1.8f + 1.5f * t, 190, 90, 255, (int) (160 * f));
+        DragonLightBeamRenderer.ribbon(g, m, new Vector3f(0, y, 0), new Vector3f(0, y + 3f + 7f * t, 0), cam, 0.5f + 1.1f * f,
+                215, 130, 255, (int) (200 * f));
+        DragonLightBeamRenderer.flare(g, m, new Vector3f(0, y + 1f + 2.5f * t, 0), cam, 2.4f + 2.4f * t, 235, 165, 255, (int) (230 * f));
     }
 
     private static void pose(MonolithHand e, WWModel<MonolithHand> m, byte st, float age) {
