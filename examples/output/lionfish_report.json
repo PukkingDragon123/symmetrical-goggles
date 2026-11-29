@@ -12,7 +12,7 @@
   ],
   "atlas_fill": 0.569,
   "texel_density": 1.0,
-  "colors_used": 16,
+  "colors_used": 17,
   "palette": {
     "coral": [
       "#5e1b12",
@@ -45,6 +45,11 @@
     "glint": [
       "#9a9aa4",
       "#d9d9df"
+    ],
+    "eyewhite": [
+      "#a9aca6",
+      "#d4d6cf",
+      "#f1f1ea"
     ]
   },
   "bounds": {

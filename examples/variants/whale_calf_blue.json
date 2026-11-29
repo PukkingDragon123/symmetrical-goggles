@@ -1,0 +1,7249 @@
+{
+ "name": "Whale Calf (blue)",
+ "description": "The Winterworks whale calf: a baby sperm whale of big blocks: a big round head, a short body, a stubby toothless jaw, soft flippers and flukes, a fresh unscarred hide with faintly glowing freckles. Colour variant: blue. Minecraft pixel units at density 1.",
+ "author": "lowpix example",
+ "license": "CC0-1.0",
+ "density": 1,
+ "grounded": false,
+ "budget": {
+  "tris": 500,
+  "colors": 48
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.9,
+  "gradient": 0.6,
+  "ao": 0.4,
+  "ao_height": 10.0
+ },
+ "minecraft": {
+  "fps": 12,
+  "glow_ramps": [
+   "whaleglow"
+  ]
+ },
+ "render": {
+  "background": "#1a4a63",
+  "hero": [
+   36,
+   9
+  ],
+  "shadow": 0.4
+ },
+ "palette": {
+  "ramps": {
+   "gum": [
+    "#6b3a43",
+    "#7d4650",
+    "#90535d"
+   ],
+   "tooth": [
+    "#8d918a",
+    "#b3b6ac",
+    "#d6d7cc",
+    "#eeeee4"
+   ],
+   "ink": [
+    "#0e0c10",
+    "#1a171d",
+    "#2a262e"
+   ],
+   "glint": [
+    "#9a9aa4",
+    "#d9d9df"
+   ],
+   "barn": [
+    "#3a3a36",
+    "#6e6c64",
+    "#9d9a8e",
+    "#c4c0b2",
+    "#e2dfd2"
+   ],
+   "whaleglow": [
+    "#1b5b6e",
+    "#2b8aa0",
+    "#59c0cf",
+    "#a8ecf0"
+   ],
+   "whale": [
+    "#1d2a3f",
+    "#23324a",
+    "#2a3b56",
+    "#314563",
+    "#394f70",
+    "#425a7d",
+    "#4c668a"
+   ],
+   "belly": [
+    "#66798f",
+    "#7689a0",
+    "#879ab0",
+    "#99abc0",
+    "#acbdd0"
+   ],
+   "scarp": [
+    "#7f93ab",
+    "#9db0c6",
+    "#bccde0"
+   ]
+  }
+ },
+ "styles": {
+  "hide": {
+   "ramp": "whale",
+   "tone": 4.0,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "ramp": "whale",
+   "tone": 4.2,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "pale_low",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.6,
+     "ramp": "belly",
+     "tone": 2.0,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "belly": {
+   "ramp": "belly",
+   "tone": 2.0,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "hide_low": {
+   "ramp": "whale",
+   "tone": 3.8,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "pale_under",
+     "op": "fill",
+     "ramp": "belly",
+     "tone": 1.6,
+     "faces": [
+      "bottom"
+     ]
+    },
+    {
+     "id": "pale_low",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.2,
+     "ramp": "belly",
+     "tone": 1.8,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "throat": {
+   "ramp": "belly",
+   "tone": 2.2,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "jaw": {
+   "ramp": "belly",
+   "tone": 2.6,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "gums",
+     "op": "fill",
+     "ramp": "gum",
+     "tone": 1.2,
+     "faces": [
+      "top"
+     ]
+    }
+   ]
+  },
+  "fin": {
+   "ramp": "whale",
+   "tone": 3.6,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "pale_under",
+     "op": "fill",
+     "ramp": "belly",
+     "tone": 1.6,
+     "faces": [
+      "bottom"
+     ]
+    }
+   ]
+  },
+  "fluke": {
+   "ramp": "whale",
+   "tone": 3.6,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 1.2
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "pale_under",
+     "op": "fill",
+     "ramp": "belly",
+     "tone": 1.4,
+     "faces": [
+      "bottom"
+     ]
+    }
+   ]
+  },
+  "blowhole": {
+   "ramp": "whale",
+   "tone": 2.0,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.5
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "teeth": {
+   "ramp": "tooth",
+   "tone": 2,
+   "light": 0.1,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "art_key": {
+    "t": "tooth:3",
+    "T": "tooth:1"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "body",
+   "shape": "bone",
+   "pivot": [
+    0.0,
+    20.0,
+    0.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "torso",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    48,
+    16,
+    72
+   ],
+   "pivot": [
+    0.0,
+    10.0,
+    -6.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "pppppp.................PPPPP..................ww",
+       "ppppp.................PPPPP...............wwww..",
+       "ppppp................PPPPPP..............w......",
+       "pppp.wwww...........PPPPPP......................",
+       "pwwww.............PPPPPPP.......................",
+       "wpp...............PPPPPPP......................p",
+       ".................PPPPPPP....................wwww",
+       ".................PPPPPPP.....wwww.....wwwwww.ppp",
+       ".......ww.......PPPPPPPP.........wwwww.....ppppp",
+       "...wwww.........PPPPPPPP.........ppp.....ppppppp",
+       "www.............PPPPPPPP........pppppppppppppppp",
+       "................PPPPPPPP........pppppppppppppwww",
+       "................PPPPPPPP....www.pppppppppwwwwppp",
+       "..........w.....PPPPPPPP.......wwwwwwwwwwpppppp.",
+       "....wwwwww......PPPPPPPP............pppppppppp..",
+       "wwww...........PPPPPPPPPP............pppppppp..."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "wwpppppppppppp.........PPPPPPPPPPP..............",
+       ".pwwwwpppppppp....w....PPPPPPPPPPPP.............",
+       ".pppppwwwwwwwwwwww.....PPPPPPPPPPPP.............",
+       "..ppppppppppppp........PPPPPPPPPPPPP............",
+       "..ppppppppppppp........PPPPPPPPPPPPPP...........",
+       "..ppppppppppppp........PPPPPPPPPPPPPPP.....PPPPP",
+       "wwwwppppppppppp........PPPPPPPPPPPPPPPPPPPPPPPPP",
+       "..ppwwwwwwpppppwww......PPPPPPPPPPPPPPPPPPPPPPPP",
+       "..ppppppppwwwww..........PPPPPPPPPPPPPPPPPPPPPPP",
+       "..ppppppppppppp...........PPPPPPPPPPPPPPPPPPPPPP",
+       "...pppppppppppp............PPPPPPPPPPPPPPPPPPPPP",
+       "wwwpppppppppppp..............PPPPPPPPPPPPPPPPPPP",
+       "...wwwwpppppppp..ww............PPPPPPPPPPPPPPPPP",
+       "....pppwwwwwwwwww...............PPPPPPPPPP......",
+       "......pppppppp...................PPPPPPPP.......",
+       ".......ppppppp.....................PPPPP........"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "..........PPPPPPPP..........wwww...pppwwppppppp.............pppppppwwppp",
+       "........PPPPPPPPPP................ppppppwwpppppp.............ppppwwppppp",
+       ".......PPPPPPPPPPP................ppppppppwwppp......wwwwwwwwwwwwppppppp",
+       ".....PPPPPPPPPPPPP................ppppppppppwwwwwwwww.........pppppppppw",
+       "...PPPPPPPPPPPPPP.................wwpppppppppp.................pppppppwp",
+       "PPPPPPPPPPPPPPPPP........wwwwwwwww.pwwwwppppp...................ppppwwpp",
+       "PPPPPPPPPPPPPPPP........................ww.......................pwwppp.",
+       "PPPPPPPPPPPPPPP...........................w.................wwwwww.ppp..",
+       "PPPPPPPPPPPP...............................www........HHH...HHH...HHH...",
+       "PPPP......................................HHH...HGH...HGH...HGH...HGH.ww",
+       "HGH...HH.......................wHwwwHGH...HGH...HGH...HGH...HGH...HGHw..",
+       "HGH...HGH...HGH...HGH...HGH...HGH...HGH...HGH...HHH................ww...",
+       "HHH...HGH...HGH...HGH...HGH...HGH...HHH...........................w.....",
+       "........H...HHH...HHH...HHH...HH........................................",
+       ".................................HHH...HHH...HHH.......................w",
+       ".....................HHH...HGH...HGH...HGH...HGH...HGH...HHH.........ww."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "...ww......PPPPPPPPP............ww......www.............................",
+       ".....w.....PPPPPPPPP..........ww......................................ww",
+       "............PPPPPPPP.........w.....................................www..",
+       "w............PPPPPP..........................................wwwwww.....",
+       ".w.............P....................ww..................................",
+       "p.ww............................wwww..wwwwww............................",
+       "ppp.ww.........................w.......................................w",
+       "ppp...www..................................................w........www.",
+       "pppHHH...HHH...HHH.........ww...............................wwwwwwww....",
+       "wwpHGH...HGH...HGH...HGHww.HHH..........................................",
+       "ppwHGH...HGH...HGH...HGH...HGH...HGHwwwH........................HH...HGH",
+       "pppww................HHH...HGH.wwHGH...HGH...HGH...HGH...HGH...HGH...HGH",
+       "p....www.....................ww..HHH...HGH...HGHPPPHGHP..HGH...HGH...HHH",
+       "........wwwwwwwwwwww.......ww...........HH...HHHPPPHHHPP.HHH...H........",
+       "w...................wwwwHHH...HHH...HHH........PPPPPPPPPP...............",
+       ".ww.........HHH...HGH...HGH...HGH..wHGH...HGH..PHHHPPPPPPP.............."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "..............PPPPPPPPPPP....w....wppppwpppppwpp",
+       "...............PPPPPPPPPP.........wppppwpppppwpp",
+       "...............PPPPPPPPPPP........w.pppwppppwppp",
+       "................PPPPPPPPPP........w..ppwppppwppp",
+       ".................PPPPPPPPP.......w.....wppppwppp",
+       ".................PPPPPPPPP.......w.....wppppwpp.",
+       "..................PPPPPPPP.............w..ppwp..",
+       "............w......PPPPPPP.............w....w...",
+       "............w........PPPPP.............w....w...",
+       "............w.........PPP..............w....w...",
+       "PP..........w...............................w...",
+       "PPP.........w................................w..",
+       "PPPP........w...................................",
+       "PPPP........w.....w.............................",
+       "PPPPP........w....w.............................",
+       "PPPPP........w....w.............................",
+       "PPPPP........w....w.............................",
+       "PPPPP........w.....w............................",
+       "PPPPP........w.....w............................",
+       ".PPPP.........w....w...............PPP..........",
+       "..PPP.........w....w..............PPPPP.........",
+       "...PP.........w....w.............PPPPPP.........",
+       "..............w.....w............PPPPPPP........",
+       "..............w.....w...........PPPPPPPP........",
+       "..............w.....w...........PPPPPPPPP.......",
+       "...............w....w...........PPPPPPPPP.......",
+       "...............w....w...........PPPPPPPPP.......",
+       "...............w....w...........PPPPPPPPP.......",
+       "...............w....w............PPPPPPPP.......",
+       "...............w....w............PPPPPPPP.......",
+       "..............w.....w............PPPPPPPP......w",
+       "..............w.....w.............PPPPPPP......w",
+       "....................w.............PPPPPPP......w",
+       "...................w...............PPPPPP.......",
+       "...w...............................PPPPPP.......",
+       "...w................................PPPPP.......",
+       "p.w.................................PPPPP.......",
+       "ppw..................................PPPP.......",
+       "ppw..................................PPPP.......",
+       "pwp..................................PPPP.......",
+       "pwp...w..............................PPPP.......",
+       "pwpp..w....w.....w....................PPPP......",
+       "wppp..w....w....w.....................PPPP......",
+       "wppp.w.....w....w.....................PPPPP.....",
+       "wppp.w....w.....w....w................PPPPP.....",
+       "pppp.w....w....w.....w....w...........PPPPPP....",
+       "ppppw.....w....w....w.....w...........PPPPPP....",
+       ".p..w....w.....w....w.....w....w......PPPPPPP...",
+       "....w....w...ppwpp..w....w.....w......PPPPPPPP..",
+       "....w....w...pwpppp.w....w.....w......PPPPPPPPP.",
+       "...w.....w...pwpppppw....w....w.......PPPPPPPPP.",
+       "...w.....w...pwppppwp....w....w.......PPPPPPPPPP",
+       "...w.....w...pwppppwpp...w....w........PPPPPPPPP",
+       "...w.....w....wppppwppp..w....w........PPPPPPPPP",
+       "...w.....w....wppppwppp..w....w........PPPPPPPPP",
+       "...w.....w....w.pppwpp...w.pppw.........PPPPPPPP",
+       "...w..........w....w.....w.pppwp....w....PPPPPPP",
+       "...w..........w.....w....w..ppwpp...w....PPPPPPP",
+       "....w.........w.....w....w...ppwpp..w.....PPPPPP",
+       "....w..........w....w....w....pwpp..w......PPPPP",
+       "....w..........w....w.....w....wpp..w........PPP",
+       "pp..w...............w.....w....wpp...w..........",
+       "ppp..w....................w.....w....w..........",
+       "pppp.w..........................w....w..........",
+       "wppp.w..........................w.....w.........",
+       "wpppp.w..........................w....w.........",
+       "pwppp.w..........................w....w.....w...",
+       "pwppppw..........................w.....w....w...",
+       "pwpppp.w................PP........w....w.....w..",
+       "ppwppp.w...............PPPP.......w....w.....w..",
+       "ppwppp.w...............PPPPP............w....w..",
+       "ppwppp..w..............PPPPP............w.....w."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "torso_b",
+   "shape": "box",
+   "parent": "torso",
+   "size": [
+    40,
+    12,
+    64
+   ],
+   "pivot": [
+    0.0,
+    -14.0,
+    2.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "..........PPPPPPPPPP.............pppppp.",
+       "..........PPPPPPPPPPP..................w",
+       ".........PPPPPPPPPPPP.......wwwwwwwwwww.",
+       ".........PPPPPPPPPPPPP..................",
+       ".........PPPPPPPPPPPPP..................",
+       "........PPPPPPPPPPPPPPP.................",
+       "........PPPPPPPPPPPPPPPP................",
+       "........PPPPPPPPPPPPPPPPP...........ww..",
+       "........PPPPPPPPPPPPPPPPP..........w....",
+       "www.....PPPPPPPPP.......................",
+       ".........PPPPPP.........................",
+       "..........PPP..........................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "........................................",
+       "........................................",
+       "........................................",
+       "..........................wwwwwwwwwwww..",
+       ".......................www............ww",
+       "........................................",
+       "........................................",
+       "............ww..........................",
+       ".....wwwwwww................wwwwwwww....",
+       "........................wwwwppppppp.wwww",
+       ".....................www..pppppppppp....",
+       "..................w.w....ppppppppppp...."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "...HHHpppHGH...HGH...HGH...HGH...HGH...HGH...HGH...HGH...HGH...H",
+       "..pHGHppwHGH...HGH...HHH.....................HHH...HGH...HGH...H",
+       ".ppHGHwwpHHH.............................................HHH...H",
+       "wwwwwppppp......................................................",
+       ".ppppppppp......................................................",
+       ".ppppppppp.wwwww................................................",
+       ".pppppppwww.....................................................",
+       ".pppppwwppp.....................................................",
+       "w.pwwwppppp.....................................................",
+       ".wwpppppppp.....................................................",
+       "..ppppppppp.wwww...............................................w",
+       "...ppppppwww.................................................ww."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "Hw..HGH...HGH...HGH...HGH...HGHwwpHGHwwwHGH..PHGHPPPHGHPPPHHH...",
+       "H.wwHGH...HGH...HHH.........wwpppppp....HHH...HGHPPPHGHPPPHGH...",
+       "H...HHH...................ww.pppppppp.........PPPPPPHHHPPPHGH...",
+       ".......................www....pppppppp.........PPPPPPPPPPPPPP...",
+       "..............................pppppppp.........PPPPPPPPPPPPPP...",
+       "...............................wwwwwwwwww.......PPPPPPPPPPPP....",
+       ".........PPPPPPPP............wwppppppppp.ww.......PPPPPP........",
+       ".......PPPPPPPPPPPP........ww...pppppppp........................",
+       ".......PPPPPPPPPPPPPP...........pppppppp........................",
+       ".......PPPPPPPPPPPPPPP...........ppppppp........................",
+       ".......PPPPPPPPPPPPPPP..........wwwwwwpp......w.................",
+       "........PPPPPPPPPPPPPPP.......ww.pppppwwwwwwww......www........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "..w................................w....",
+       "..w.....w....w..........................",
+       ".pwp....w....w..........................",
+       "ppwppp..w....w...........PPPPP..........",
+       "pppwppppw....w...........PPPPPPP........",
+       "pppwppppwppp..w....w....PPPPPPPPPPPP....",
+       "pppwppppwpppppw....w....PPPPPPPPPPPPPPPP",
+       "pppwppppwpppppwp...w....PPPPPPPPPPPPPPPP",
+       "pppwpppppwppppwp...w....PPPPPPPPPPPPPPPP",
+       "pppwpppppwppppwpp...w....PPPPPPPPPPPPPPP",
+       ".pppwppppwppppwpp...w....PPPPPPPPPPPPPPP",
+       ".pppwppppwpppppwp...w....PPPPPPPPPPPPPPP",
+       "..ppwppppwpppppwp...w....PPPPPPPPPPPPPPP",
+       "...pwpppppwppppwp...w.....PPPPPPPPPPPPPP",
+       "....wpppppwppppw..........PPPPPPPPPPPPPP",
+       ".....w....w....w..........PPPPPPPPPPPPPP",
+       ".....w....w.....w.........PPPPPPPPPPPPPP",
+       "w....w....w.....w..........PPPPPPPPPPPPP",
+       "w....w....w.....w..........PPPP........P",
+       ".....w.....w....w.......................",
+       ".....w.....w....w.......................",
+       ".....w..................................",
+       "........................................",
+       "......................................w.",
+       ".....................................w..",
+       ".....................................w..",
+       ".....................................w..",
+       ".....................................w..",
+       ".....................................w..",
+       "....................................w...",
+       "....................................w...",
+       "....................................w...",
+       "...................................w....",
+       "...................w...............w....",
+       "...................w...............w....",
+       "..................w...............w.....",
+       "..................w....w..........w....w",
+       ".................w.....w..........w....w",
+       ".................w.....w.........w.....w",
+       ".................w....w..........w....w.",
+       "................w.....w....w.....w....w.",
+       "................w...ppw....w..........w.",
+       "................w...pwpp...w..........w.",
+       "................w..ppwppp..w.........w..",
+       "................w..ppwppp.w.....w....w..",
+       "...............w...ppwppppw.....w....w..",
+       "...............w...ppwppppw.....w....w..",
+       "...............w...ppwppppw.....w....w..",
+       "...................ppwppppw.....w....w..",
+       "...................ppwppppwp....w.......",
+       "...................ppwppppwp....w.......",
+       "................w..ppwppppwpp...w.......",
+       "....................pwpppppwp...w....w..",
+       "....................pwpppppwpp..w.......",
+       "..........PP.........pwppppwpp..w.....w.",
+       ".........PPPPP.......pwppppwppp..w....w.",
+       ".........PPPPPP.......wpppppwppp.w....w.",
+       "........PPPPPPP.......wpppppwppp.w.....w",
+       "........PPPPPPPP.......wppppwpppppw....w",
+       "........PPPPPPPPP......wpppppwppppw....w",
+       ".........PPPPPPPPP......w.pppwppppwp....",
+       ".........PPPPPPPPP......w..ppwpppppwp...",
+       ".........PPPPPPPPPP.....w....pwppppwpp..",
+       "..........PPPPPPPPPP.....w....wppppwppp."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "torso_m",
+   "shape": "box",
+   "parent": "torso",
+   "size": [
+    28,
+    6,
+    46
+   ],
+   "pivot": [
+    0.0,
+    -23.0,
+    8.0
+   ],
+   "style": "belly",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ.",
+       ".Qq..Qq..Qq..QQ..qQ..qQ..qQ."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "flank_l",
+   "shape": "box",
+   "parent": "torso",
+   "size": [
+    10,
+    10,
+    64
+   ],
+   "pivot": [
+    19.0,
+    -8.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "ppppwppppp",
+       "pppppwwppp",
+       ".pppppwwpp",
+       "..ppppppww",
+       "ww.......p",
+       ".ww.......",
+       "...ww.....",
+       "....ww....",
+       "..........",
+       ".........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "pppppwpp..",
+       "pppwwpp...",
+       "ppwwpp....",
+       "wwp.......",
+       "........ww",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       ".....PP..."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       ".....HHHPPPHGHPPPHGH...HGH...HGH...HGH...HGH...HGH...HGH...HGHpp",
+       "GH...HGHPPPHGHPPPHGH...HGH...HHH...HHH...HHH...HGH...HGH...HGHpw",
+       "GH...HGHPPPHGHPPPHHH.................w...........H...HHH...HGHw.",
+       "GH...HGHPPPHHHPPPPP...................ww...........wwwwwwwwHHH..",
+       "HH...H.PPPPPPPPPPPP....................www......................",
+       ".......PPPPPPPPPPP.......................wwww...................",
+       ".......PPPPPPPPPPP...........ppp................................",
+       ".......PPPPPPPPPPP........wwwwwwwww.............................",
+       "........PPPPPPPPP.....wwwwwwppppppww............................",
+       ".........PPPPPPP...........ppppppp..ww.........................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "GH...HGH...HGH...HGHwwwH...................................wwppp",
+       "GH...HGH...HGH...HGH...HGH...HHwww.........................ppppp",
+       "HH...HHH...HGH...HGH...HGH...HGHwwwHHH.....................HHHpp",
+       "w................HHH...HGH.wwHGH...HGH...HGH..PHHH...HGH...HGHpp",
+       "ww.....................HHHww.HGH...HGH...HGHPPPHGHP..HGH...HGH..",
+       "..wwwwwwwwwww............ww..HHH...HGH...HGHPPPHGHPP.HGH...HGH..",
+       "....wwwwwwwwwwww.......ww............H...HHHPPPHHHPP.HHH........",
+       "..............wwwwwwwwww...................PPPPPPPPP............",
+       "..............HHHwwwHGH...HGH...HGH...HHH..PPPPPPPPP............",
+       "....H...HHH...HGH...HGH...HGH.wwHGHw..HGH...HGHPPPHH............"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "...pwwpppp",
+       "....wppppp",
+       "....wppppp",
+       "....w.pppp",
+       "....w...pp",
+       ".....w....",
+       "..........",
+       "PP........",
+       "PPP.......",
+       "PPPPP.....",
+       "PPPPPP....",
+       "PPPPPP....",
+       "PPPPPPP...",
+       "PPPPPPP...",
+       "PPPPPPPP..",
+       "PPPPPPPP..",
+       "PPPPPPPP..",
+       "PPPPPPPP..",
+       "PPPPPPP...",
+       "PPPPPP....",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "......w...",
+       ".....ww...",
+       ".....w....",
+       "....ww....",
+       "....w.....",
+       "...ww.....",
+       "...w......",
+       "...w......",
+       "..........",
+       ".........w",
+       ".........w",
+       "........w.",
+       "..........",
+       "..........",
+       "..........",
+       "w.........",
+       "w.........",
+       "w.........",
+       "w.........",
+       "w.........",
+       "w.........",
+       "w.........",
+       "w.........",
+       "ww........",
+       ".w......w.",
+       ".w.......w",
+       ".ww......w",
+       "ppw.......",
+       "ppww......",
+       "pppwpp....",
+       "pppwwpp...",
+       "ppppwpppp."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "flank_r",
+   "shape": "box",
+   "parent": "torso",
+   "size": [
+    10,
+    10,
+    64
+   ],
+   "pivot": [
+    -19.0,
+    -8.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "w........w",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       ".........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "..........",
+       "..........",
+       ".......w..",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "........ww",
+       "......ww..",
+       ".....ww..."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       ".....HHH...HGH...HGH...HGH...HGH...HGH...HGH...HGH...HGH...HGH..",
+       "GH...HGH...HGH...HGH...HGH...HHH...HHH...HHH...HGH...HGH...HGH..",
+       "GH...HGH...HGH...HHH.............................H...HHH...HGH..",
+       "GH...HGHww.HHH.............................................HHH..",
+       "HHwwwHww........................................................",
+       "..wwww..........................................................",
+       "....ppppp.......................................................",
+       "...pppppppp..wwwww..............................................",
+       "...ppppppppwww..................................................",
+       "...pppppppwwp..................................................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "GH...HGH.PPHGH...HGH...H........................................",
+       "GH...HGHPPPHGH...HGH...HGH...HHwww............www...............",
+       "HH...HHHPPPHGH...HGH...HGH...HGHwwwHHHw..wwwwwwwwww........HHH..",
+       ".......PPP.......HHH...HGH...HGH...HGHwwwHGH...HHH.wwHGH...HGH..",
+       ".......................HHH...HGH...HGH...HGH...HGHppwHGH...HGH..",
+       ".............................HHH...HGH...HGH..pHGHpppHGHp..HGH..",
+       ".....................................H...HHH..pHHHpppHHHww......",
+       "..............................................pppppppppppwwwww..",
+       "..............HHH...HGH...HGH...HGH...HHH......ppppppppppp......",
+       "....H...HHH...HGH...HGH...HGH...HGH...HGH...HGHwwwHHpppppp......"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "........w.",
+       "........w.",
+       "........w.",
+       "........w.",
+       "........ww",
+       "........ww",
+       "........ww",
+       "........ww",
+       "........ww",
+       "........ww",
+       "........w.",
+       "........w.",
+       "........w.",
+       "........w.",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "..........",
+       "....ww...."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "throat",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    32,
+    6,
+    14
+   ],
+   "pivot": [
+    0.0,
+    -10.0,
+    32.0
+   ],
+   "offset": [
+    0.0,
+    -3.0,
+    0.0
+   ],
+   "style": "throat",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ",
+       "QQQQQQQQQQQQQQ"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q",
+       "q..Qq..Qq..Qq..QQ..qQ..qQ..qQ..q"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "head",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    2.0,
+    30.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "skull",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    50,
+    30,
+    36
+   ],
+   "pivot": [
+    0.0,
+    1.0,
+    18.0
+   ],
+   "style": "head",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "...........................PPPPPPPPPPP............",
+       "...............ppppp.......PPPPPPPPPPPP...........",
+       "..............ppppppp......PPPPPPPPPPPPPP.........",
+       "......wwwwwwwwwwwwwwp......PPPPPPPPPPPPPPPP.......",
+       "..wwww.......pppppppwww....PPPPPPPPPPPPPPPPP......",
+       "ww..........ppppppppp..w...PPPPPPPPPPPPPPPPPP.....",
+       "ppppppp....pppppppppp......PPPPPPPPPPPPPPPPPP.....",
+       "pppppppp...ppppppppp.......PPPPPPPPPPPPPPPPPP.....",
+       "ppppppppwwwwwwwwwwpp.......PPPPPPPPPPPPPPPPPPP....",
+       "ppppwwww..ppppppppwwww.....PPPPPPPPPPPPPPPPPPP....",
+       "wwwwppp...pppppppp.........PPPPPPPPPPPPPPPPPP.....",
+       "..pp......ppppppp..........PPPPPPPPPPPPPPPPPP....w",
+       "..........ppppppp..........PPPPPPPPPPPPPPPPPP.....",
+       "..........pwwwww...........PPPPPPPPPPPPPPPPP......",
+       ".....wwwwwwpppppwwww.......PPPPPPPPPPPPPPPP.......",
+       ".wwww.....pppppp............PPPPPPPPPPPPPP........",
+       "w........ppppppp.............PPPPPPPPPPPP.......ww",
+       ".........ppppppp..............PPPPPPPPPP.....www..",
+       ".........pppppppp.............PPPPPPPPP...........",
+       ".......wwwwwwwwwwww...........PPPPPPPP............",
+       "....www.ppppppppp..w..........PPPPPPPP............",
+       "........ppppppppp............PPPPPPPP.............",
+       "........ppppppppp............PPPPPPPP.........wwww",
+       "........ppppppppp............PPPPPPPP.....wwww....",
+       "........pwwwwwwww...........PPPPPPPPP.............",
+       "....wwwwwppppppppwwww.......PPPPPPPPP.............",
+       "...w.....ppppppp.....ww.....PPPPPPPPP.............",
+       "..........pppp..............PPPPPPPPP..........www",
+       "............................PPPPPPPPP......wwww...",
+       ".............................PPPPPPPP....ww......."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "www..................PPPPP.................ppppppp",
+       "...wwww...............PPPPP.................pppppp",
+       ".......w..............PPPPPP................pppppp",
+       ".......................PPPPPP...........wwww.ppppp",
+       "........................PPPPPPP.............wwwwpp",
+       "wp......................PPPPPPP...............ppww",
+       "pwwww....................PPPPPPP..................",
+       "pppp.wwwwww.....wwww.....PPPPPPP..................",
+       "pppppp.....wwwww.........PPPPPPPP.......ww........",
+       "pppppppp.....ppp.........PPPPPPPP.........wwww....",
+       "ppppppppppppppppp........PPPPPPPP.............wwww",
+       "wwwwppppppppppppp........PPPPPPPP.................",
+       "ppppwwwwppppppppp.www....PPPPPPPP.................",
+       "..ppppppwwwwwwwwww.......PPPPPPPP.....w...........",
+       "...pppppppppp............PPPPPPPP......wwwwww.....",
+       "....pppppppp............PPPPPPPPPP...........wwww.",
+       "ww....pppp..............PPPPPPPPPP...............w",
+       "..wwww.................PPPPPPPPPPP................",
+       "......wwwwwwww........PPPPPPPPPPPPP...............",
+       ".....................PPPPPPPPPPPPPP......ww.......",
+       "....................PPPPPPPPPPPPPPPP.......wwww...",
+       "..................PPPPPPPPPPPPPPPPPP...........www",
+       "..................PPPPPPPPPPPPPPPPPP..............",
+       "......www........PPPPPPPPPPPPPPPPPPP..............",
+       ".........w........PPPPPPPPPPPPPPPPPP..............",
+       "...................PPPPPPPPPPPPPPPPP.....wwwww....",
+       ".............................PPPPPP..........pwwww",
+       "................................PP..........pppppp",
+       "...........................................ppppppp",
+       "..........wwww............................pppppppp"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "p..........PPPPPPPPPPPPPPPPPPPPPPP..",
+       "p..ww.....PPPPPPPPPPPPPPPPPPPPP.....",
+       "pww......PPPPPPPPPPPPPPPPPPP........",
+       "w........PPPPPPPPPPPPPPP............",
+       ".........PPPPPPPPPPPP...............",
+       "........PPPPPPPPPPP.................",
+       "........PPPPPPPPPP...........wwwwwww",
+       "..w.....PPPPPPPPP..................p",
+       "ww......PPPPPPPP.......w..........pp",
+       "........PPPPPPPP........ww.......ppp",
+       "........PPPPPPPP..........ww......pp",
+       "........PPPPPPP.............ww......",
+       "........PPPPPPP...............wwwwww",
+       "w.......PPPPPPP.......w.............",
+       "........PPPPPPPP.......ww...........",
+       ".........PPPPPPP.........ww.........",
+       ".......eeeeeePPP...........ww.......",
+       ".......eeeeeePPP.............wwwwwww",
+       ".w.....eekkeePPP....................",
+       "w......eekkeePPP.......ww...........",
+       ".......eeeeeePPP.........w..........",
+       ".......eeeeee.............ww........",
+       "............................www....w",
+       "..wwwww........................wwww.",
+       "ww....................ww............",
+       "........................ww..........",
+       "ppp.......................ww........",
+       "ppppp.......................ww......",
+       "pppwwwdddddddddddddddddddddddddddddd",
+       "pwwpppdddddddddddddddddddddddddddddd"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "....................................",
+       ".............................wwww...",
+       ".................................ww.",
+       "...................................w",
+       "...................................p",
+       ".................................ppp",
+       ".....ww..........................ppp",
+       "...........................wwwwwwwpp",
+       "................................ppww",
+       "..........w.....................pppp",
+       "........ww.......................ppp",
+       "......ww.........................ppp",
+       "wwwwww......................wwwww...",
+       ".................................www",
+       "...................PP...............",
+       ".........ww.......PPPP..............",
+       ".......ww.........PPPP.eeeeee.......",
+       "wwwwwww..........PPPPPPeeeeee.......",
+       ".................PPPPPPeekkee.......",
+       ".................PPPPPPeekkee.......",
+       "................PPPPPPPeeeeee.......",
+       "........w......PPPPPPPPeeeeee.......",
+       "w....www.......PPPPPPPP.............",
+       ".wwww.........PPPPPPPPP.............",
+       ".............PPPPPPPPPP.............",
+       "............PPPPPPPPPPPP............",
+       "............PPPPPPPPPPPP............",
+       "...........PPPPPPPPPPPPP............",
+       "dddddddddddddddddddddddddddddd......",
+       "dddddddddddddddddddddddddddddd......"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "ppppwpp..w...............PPPP.............w....w..",
+       "ppppwp...w................PP...................w..",
+       "....w..........................................w..",
+       "....w...........................................w.",
+       ".....w..........................................w.",
+       ".....w..........................................w.",
+       ".....................................w............",
+       "................................w....w............",
+       "................................w.....w...........",
+       "..........PPPPP.................w.....w...........",
+       "........PPPPPPPP................w....w............",
+       "P......PPPPPPPPPP...............w.pppw............",
+       "PP....PPPPPPPPPPPP.........w....wppppwp....w......",
+       "PPP..PPPPPPPPPPPPPP.............wppppwpp...w......",
+       "PPPPPPPPPPPPPPPPPPP.............wppppwppp.w.......",
+       "PPPPPPPPPPPPPPPPPPPP...........wpppppwppppw.......",
+       "PPPPPPPPPPPPPPPPPPPP...........wpppppwppppw.......",
+       "PPPPPPPPPPPPPPPPPPPP...........wppppwpppppw.......",
+       "PPPPPPPPPPPPPPPPPPPP...........w.pppwpppppw.......",
+       "PPPPPP..PPPPPPPPPPP............w.pppwppppwp.......",
+       "PPPPP......PPPPPP.............w...ppwppppwp.......",
+       "PPPPP..............................pwppppw....w...",
+       "PPPP...............................wpppppw....w...",
+       "PPPP...............................w.ppppw....w...",
+       "PPPP...............................w....w.....w...",
+       "PPPP...............................w....w.........",
+       "PPPP...............................w....w.........",
+       "PPPP.........w....w.....................w.........",
+       "PPP..........w....w..........P..........w.........",
+       "PPP..........w....w.........PPPP..................",
+       "PPP..........w....w.........PPPPP.................",
+       "PP...........w....w.........PPPPPP................",
+       "PP......w....w....w.........PPPPPPP...............",
+       "P.......w....w.....w.......PPPPPPPPP..............",
+       "........w....w.....w.......PPPPPPPPPP.............",
+       "........w....w.....w.......PPPPPPPPPPP............"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "................gggggggggggggggggg................",
+       "..................................................",
+       "..................................................",
+       "..................................................",
+       "..................................................",
+       "..................................................",
+       "..................................................",
+       "..................................................",
+       ".................................................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "rostrum",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "snout",
+   "shape": "box",
+   "parent": "rostrum",
+   "size": [
+    46,
+    16,
+    6
+   ],
+   "pivot": [
+    0.0,
+    3.0,
+    39.0
+   ],
+   "style": "head",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "pppp.....................PPPPPPPPPPPPPPPPPP...",
+       "pppp.....................PPPPPPPPPPPPPPPPPP...",
+       "pppp.....................PPPPPPPPPPPPPPPPPP...",
+       "ppp...wwwwwwwwww.........PPPPPPPPPPPPPPPPPP...",
+       "ppwwww..........ww.......PPPPPPPPPPPPPPPPPP...",
+       "ww........................PPPPPPPPPPPPPPPPP...",
+       ".................................PPPPPPPPP....",
+       "....................................PPPP......",
+       ".........wwwww................................",
+       ".......ww.....wwww............................",
+       "..............................................",
+       "..............................................",
+       "..........................................wwww",
+       ".......................................www....",
+       "........wwwwwwwww.............................",
+       ".................wwww........................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "...PPPPPPPPPPPPPPPPPP...w..ppppppppp..........",
+       "...PPPPPPPPPPPPPPPPPP......pppppppppp....ppppp",
+       "...PPPPPPPPPPPPPPPPPP.......ppppppppp...pppppp",
+       "..PPPPPPPPPPPPPPPPPPP.......ppwwwwwwwwwwpppppp",
+       "..PPPPPPPPPPPPPPPPPPP.....wwwwpppppppp..wwwwpp",
+       "...PPPPPPPPPPPPPPPPPP.........pppppppp...pppww",
+       "...PPPPPPPPPPPPPPPPPP..........ppppppp......pp",
+       "...PPPPPPPPPPPPPPPPPP..........ppppppp........",
+       "....PPPPPPPPPPPPPPPPP...........wwwwwp........",
+       ".....PPPPPPPPPPPPPPPP.......wwwwpppppwwwwww...",
+       "......PPPPPPPPPPPPPP............pppppp.....www",
+       ".......PPPPPPPPPPPP.............ppppppp.......",
+       "www.....PPPPPPPPPP..............ppppppp.......",
+       ".........PPPPPPPPP.............pppppppp.......",
+       "..........PPPPPPPP...........wwwwwwwwwwww.....",
+       "..........PPPPPPPP..........w..ppppppppp.www.."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       ".pwwww",
+       "wwpppp",
+       "pppppp",
+       "pppppp",
+       "pppppp",
+       "ppppww",
+       "wwww..",
+       "......",
+       "......",
+       "......",
+       "......",
+       ".w....",
+       "w.....",
+       "......",
+       "......",
+       "......"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......",
+       "wwwww.",
+       ".....w",
+       "......",
+       "......",
+       "......"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       ".w....w....pwppppwp......PPPPPPPPPPPPPPPPPP...",
+       "pwp...w.....wppppw.......PPPPPPPPPPPPPPPPPP...",
+       "pwpp...w....wppppw.......PPPPPPPPPPPPPPPPPP...",
+       "ppwp...w....w.....w......PPPPPPPPPPPPPPPPPP...",
+       "ppwp...w.....w....w......PPPPPPPPPPPPPPPPPP...",
+       "ppwp...w.....w....w......PPPPPPPPPPPPPPPPPP..."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "brow_bevel",
+   "shape": "box",
+   "parent": "rostrum",
+   "size": [
+    46,
+    6,
+    6
+   ],
+   "pivot": [
+    0.0,
+    13.0,
+    37.0
+   ],
+   "rotation": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "style": "head",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       ".....wwwwwwwwwwww........PPPPPPPPPPPPPPPP.....",
+       "ppwwww..........wwww.....PPPPPPPPPPPPPPPPP....",
+       "wwwp...............www...PPPPPPPPPPPPPPPPPP...",
+       "ppppp.........ppp....w...PPPPPPPPPPPPPPPPPP...",
+       "ppppp.......pppppp.......PPPPPPPPPPPPPPPPPP...",
+       "ppppp......ppppppp.......PPPPPPPPPPPPPPPPPPP.."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "..........PPPPPPPPPPP....www..................",
+       "..........PPPPPPPPPPP...ww....................",
+       "..........PPPPPPPPPPP.........................",
+       "..........PPPPPPPPPPP.......ppppp.............",
+       "..........PPPPPPPPPPP.......pppppp............",
+       "..........PPPPPPPPPPP.......pppppwwww........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "......",
+       "......",
+       ".....p",
+       ".....p",
+       ".....w",
+       "....pw"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "......w.....w....w.......PPPPPPPPPPP..........",
+       ".......w....w....w.......PPPPPPPPPPPP.........",
+       ".......w....w.....w......PPPPPPPPPPPPP........",
+       "..w....w....w.....w......PPPPPPPPPPPPPP.......",
+       "..w....w.....w....w......PPPPPPPPPPPPPPP......",
+       "..w....w.....w....w......PPPPPPPPPPPPPPPP....."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "chin_bevel",
+   "shape": "box",
+   "parent": "rostrum",
+   "size": [
+    46,
+    6,
+    6
+   ],
+   "pivot": [
+    0.0,
+    -7.0,
+    37.0
+   ],
+   "rotation": [
+    45.0,
+    0.0,
+    0.0
+   ],
+   "style": "head",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "........................................wwww..",
+       "........................................w.....",
+       "......wwwwwwwwwww.............PPPPP...........",
+       "......w........wwww..........PPPPPP...........",
+       "..................www.......PPPPPPPP..........",
+       ".....................w.....PPPPPPPPP.........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "..........PPPPPP...............wwwwwwww.......",
+       "..........PPPPPPPP..........wwwwwppppwwwww....",
+       "..........PPPPPPPPPP........w..ppppppppp.wwww.",
+       "...........PPPPPPPPPP..........pppppppppp...ww",
+       "...........PPPPPPPPPPP..........pppppppppp....",
+       "www........PPPPPPPPPPP..........pppppppppp...."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "......",
+       "......",
+       "......",
+       "......",
+       ".w....",
+       "w....."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       ".ww...",
+       "..w...",
+       "...w..",
+       "...w..",
+       "....w.",
+       ".....w"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "......w.ppppwpp..w..............PPP.........w.",
+       ".......w.pppwpp..w..........................w.",
+       ".......w.pppwpp...w..........................w",
+       ".......w...pwp....w..........................w",
+       ".......w.....w....w.....................w....w",
+       ".............w....w....w................w....w"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "blowhole",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    6,
+    1,
+    3
+   ],
+   "pivot": [
+    6.0,
+    11.0,
+    39.0
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "style": "blowhole",
+   "paint": {
+    "stamps": [
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       ".kk...",
+       ".kkkk.",
+       "...kk."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "spout",
+   "shape": "bone",
+   "parent": "blowhole",
+   "pivot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "eye_l",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    25.0,
+    -3.0,
+    10.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "eye_r",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    -25.0,
+    -3.0,
+    10.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "jaw",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    -14.0,
+    12.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "jaw_bone",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    12,
+    4,
+    30
+   ],
+   "pivot": [
+    0.0,
+    -2.0,
+    15.0
+   ],
+   "style": "jaw"
+  },
+  {
+   "id": "mouth",
+   "shape": "bone",
+   "parent": "jaw",
+   "pivot": [
+    0.0,
+    1.0,
+    16.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "fin_l",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    18,
+    3,
+    11
+   ],
+   "pivot": [
+    22.0,
+    -9.0,
+    22.0
+   ],
+   "offset": [
+    9.0,
+    0.0,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    -30.0,
+    -28.0
+   ],
+   "style": "fin"
+  },
+  {
+   "id": "fin_l_tip",
+   "shape": "box",
+   "parent": "fin_l",
+   "size": [
+    9,
+    3,
+    7
+   ],
+   "pivot": [
+    18.0,
+    -0.0,
+    -2.0
+   ],
+   "offset": [
+    4.0,
+    0.0,
+    -1.0
+   ],
+   "rotation": [
+    0.0,
+    -24.0,
+    0.0
+   ],
+   "style": "fin"
+  },
+  {
+   "id": "fin_r",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    18,
+    3,
+    11
+   ],
+   "pivot": [
+    -22.0,
+    -9.0,
+    22.0
+   ],
+   "offset": [
+    -9.0,
+    0.0,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    30.0,
+    28.0
+   ],
+   "style": "fin"
+  },
+  {
+   "id": "fin_r_tip",
+   "shape": "box",
+   "parent": "fin_r",
+   "size": [
+    9,
+    3,
+    7
+   ],
+   "pivot": [
+    -18.0,
+    -0.0,
+    -2.0
+   ],
+   "offset": [
+    -4.0,
+    0.0,
+    -1.0
+   ],
+   "rotation": [
+    0.0,
+    24.0,
+    0.0
+   ],
+   "style": "fin"
+  },
+  {
+   "id": "tail_0",
+   "shape": "bone",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    6.0,
+    -42.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "stock",
+   "shape": "box",
+   "parent": "tail_0",
+   "size": [
+    34,
+    18,
+    18
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -9.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       ".....PPPPPPPPPPPPP........pppppppp",
+       "....PPPPPPPPPPPPPP........pppppppp",
+       "...PPPPPPPPPPPPPPP........pppppppp",
+       "PPPPPPPPPPPPPPPPPP........pppppppp",
+       "PPPPPPPPPPPPPPPPP......wwwpppppwww",
+       "PPPPPPPPPPPPPPPP..........wwwwwppp",
+       "PPPPPPPPPPPPPPP...........pppppppp",
+       "PPPPPPPPPPPPPP............pppppppp",
+       "PPPPPPPPPPPP..............pppppppp",
+       "PPPPPPPPPP............ww..pppppppp",
+       "PPPPPPPPP...............wwwwwwwwww",
+       "PPPPPPPP...................ppppppp",
+       ".PPPPP.....................ppppppp",
+       "...PP...........www.........pppp..",
+       "...................www............",
+       "......................wwwwwwwwwwww",
+       "..................................",
+       "...........wwww..................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "..........................wwwwwwww",
+       "..............................pppp",
+       "...............................ppp",
+       ".........PPPPPPPPPPPPPPPP.......pp",
+       "........PPPPPPPPPPPPPPPPPP.......p",
+       "........PPPPPPPPPPPPPPPPPPP....www",
+       "........PPPPPPPPPPPPPPPPPPPP......",
+       ".........PPPPPPPPPPPPPPPPPPP......",
+       ".........PPPPPPPPPPPPPPPPPPP......",
+       ".........PPPPPPPPPPPPPPPPPPP......",
+       "wwwww....PPPPPPPPPPPPPPPPPPP......",
+       "..........PPPPPPPPPPPPPPPPPP....ww",
+       "..........PPPPPPPPPPPPPPPPPP......",
+       "..........PPPPPPPPPPPPPPPPP.......",
+       "...........PPPPPPPPPPPPPPP........",
+       "wwwwwww....PPPPPPPPPPPPPP.........",
+       "...........PPPPPPPPPPPPPP.......ww",
+       "............PPPPPPPPPPPP.........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "pppww.............",
+       "pppp.ww...........",
+       "pppp...w..........",
+       "ppp..........PPPPP",
+       "wwp.........PPPPPP",
+       "ppww.......PPPPPPP",
+       "p...ww.....PPPPPPP",
+       "...........PPPPPPP",
+       "...........PPPPPPP",
+       "ww.........PPPPPPP",
+       "..w........PPPPPPP",
+       "...ww.......PPPPPP",
+       ".....w......PPPPP.",
+       "..............PP..",
+       "w.................",
+       ".ww...............",
+       "...w..............",
+       "....ww............"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "pppppp............",
+       "pppppp............",
+       "pppppp...ww.......",
+       "wwwwwwwww.........",
+       "ppppppp...........",
+       "ppppppp.......ww..",
+       "ppppppp.....ww....",
+       "pppppppp..ww......",
+       "pwwwwwwwww........",
+       "wpppppp.........ww",
+       "ppppppp........w..",
+       "ppppp........ww...",
+       "p..........ww.....",
+       "........www.......",
+       "wwwwwwww.........w",
+       "...............ww.",
+       "..............w...",
+       "............ww...."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "ppppw.............................",
+       "ppppw.............................",
+       "ppppw.............................",
+       "ppppw.............................",
+       "pp..w.............................",
+       "....w.............................",
+       "...w..............................",
+       "...w..............................",
+       "...................w....w.....w...",
+       ".........PPPP......w....w.....w...",
+       ".......PPPPPPP..........w....w....",
+       "......PPPPPPPPP.........w....w....",
+       ".....PPPPPPPPPP........w.....wpppp",
+       ".....PPPPPPPPPPP.......w...pwppppp",
+       ".....PPPPPPPPPPPP......w..ppwppppw",
+       ".....PPPPPPPPPPPP.....w...ppwppppw",
+       ".....PPPPPPPPPPPP.....w...pwpppppw",
+       ".....PPPPPPPPPPPPP....w...pwpppppw"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tail_1",
+   "shape": "bone",
+   "parent": "tail_0",
+   "pivot": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "peduncle",
+   "shape": "box",
+   "parent": "tail_1",
+   "size": [
+    22,
+    12,
+    18
+   ],
+   "pivot": [
+    0.0,
+    1.0,
+    -9.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "......................",
+       "...PPPPPPPPPPPPPPPP...",
+       "..PPPPPPPPPPPPPPPPPP..",
+       ".PPPPPPPPPPPPPPPPPPP..",
+       "PPPPPPPPPPPPPPPPPPPP..",
+       "PPPPPPPPPPPPPPPPPPP...",
+       "PPPPPPPPPPPPPPPPPPP...",
+       "PPPPPPPPPPPPPPPPPPP...",
+       "PPPPPPPPPPPPPPPPPPP...",
+       "PPPPPPPPPPPPPPPPPP....",
+       "PPPPPPPPPPPPPPPPPP....",
+       ".PPPPPPPPPPPPPPPPP...."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       ".pppppppppwwwpppppp...",
+       "..pppppwwwppppppppp...",
+       "..wwwwwpppppppppppp...",
+       "ww...pppppppppppppwwww",
+       ".......pppppppwwww....",
+       "........pppwwwppp.....",
+       "........wwwpppppp.....",
+       "....wwww..pppppp......",
+       "......................",
+       "...............wwww...",
+       "............www.......",
+       ".........www.........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "..................",
+       "..................",
+       "..................",
+       "..................",
+       "........PPPPPPPPP.",
+       ".......PPPPPPPPPPP",
+       "......PPPPPPPPPPPP",
+       ".....PPPPPPPPPPPPP",
+       ".....PPPPPPPPPPPPP",
+       "......PPPPPPPPPPPP",
+       ".......PPPPPPPPPP.",
+       "........PPPPPPP..."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "..................",
+       "..................",
+       ".........w........",
+       "...........wwwwwww",
+       "..................",
+       "..................",
+       "..................",
+       "..................",
+       "..................",
+       "..................",
+       "..................",
+       ".................."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "...pwppppwpppppwppppwp",
+       "...pwpppppwppppwppppwp",
+       "....pwppppwppppwpppppw",
+       "w...pwppppwpppppwppppw",
+       "w....wpppppwppppwppp..",
+       "......wppppwpppppwpp..",
+       "......wpppppwppppw....",
+       ".......wppppwppppw....",
+       ".......w..ppwp....w...",
+       ".......w.....w....w...",
+       "........w....w....w...",
+       "........w....w........",
+       "......................",
+       "......................",
+       "......................",
+       "......................",
+       "......................",
+       "......................"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "dorsal",
+   "shape": "box",
+   "parent": "tail_1",
+   "size": [
+    8,
+    4,
+    12
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    -6.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "wwpppppp",
+       "pppppppp",
+       "pppppppp",
+       "ppppppww"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "p...wwww..w.",
+       "wwww........",
+       "p...........",
+       "p..........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "....wwwwpppp",
+       "........wwww",
+       ".........ppp",
+       ".........ppp"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "pppppwpp",
+       "wppppwpp",
+       "w.pppwpp",
+       "w...ppwp",
+       ".w....w.",
+       ".w....w.",
+       ".w.....w",
+       ".w.....w",
+       "..w.....",
+       "..w.....",
+       "..w.....",
+       "........"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tail_2",
+   "shape": "bone",
+   "parent": "tail_1",
+   "pivot": [
+    0.0,
+    1.0,
+    -18.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "tail_stem",
+   "shape": "box",
+   "parent": "tail_2",
+   "size": [
+    14,
+    8,
+    10
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -5.0
+   ],
+   "style": "hide",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "pppppppppppwww",
+       "ppppppppppppp.",
+       "wwwwppppppp...",
+       ".pppwwwppp....",
+       ".ppppppwww....",
+       "..pppppp..wwww",
+       "..............",
+       "www..........."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "wwwppppppppp..",
+       "...pppppppppp.",
+       "....ppppppwwww",
+       ".....ppwwwpppp",
+       "....wwwppppppp",
+       "wwww..pppppppp",
+       "......pppppppp",
+       ".......ppppwww"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "w.pppppppp",
+       "..pppppwww",
+       ".ppppwwppp",
+       "pppwwpppp.",
+       "ppwpppp...",
+       "wwppp.....",
+       "ppp.....ww",
+       "p.....ww.."
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "pppppppppw",
+       "www.......",
+       "...ww.....",
+       ".....ww...",
+       ".......w..",
+       "........ww",
+       "ww........",
+       "..ww......"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       ".ppwpppppwpppp",
+       ".ppwpppppwpppp",
+       "pppwpppppwpppp",
+       "pppwpppppwpppp",
+       "ppppwppppwpppp",
+       "ppppwppppwpppp",
+       "ppppwppppwpppp",
+       "ppppwpppppwppp",
+       "pppppwppppwppp",
+       "wppppwppppwppp"
+      ],
+      "key": {
+       "w": "whale:1",
+       "p": "whale:2",
+       "P": "whale:5",
+       "c": "scarp:2",
+       "C": "scarp:0",
+       "e": "belly:1",
+       "g": "gum:0",
+       "d": "whale:1",
+       "k": "ink:0",
+       "h": "glint:1",
+       "b": "ink:2",
+       "l": "whale:1",
+       "q": "belly:4",
+       "Q": "belly:0",
+       "G": "whaleglow:3",
+       "H": "whaleglow:1",
+       "B": "barn:3",
+       "o": "barn:1",
+       "O": "barn:4"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "fluke",
+   "shape": "bone",
+   "parent": "tail_2",
+   "pivot": [
+    0.0,
+    0.0,
+    -10.0
+   ],
+   "style": "hide"
+  },
+  {
+   "id": "fluke_root",
+   "shape": "box",
+   "parent": "fluke",
+   "size": [
+    16,
+    3,
+    8
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -4.0
+   ],
+   "style": "fluke"
+  },
+  {
+   "id": "fluke_l",
+   "shape": "box",
+   "parent": "fluke",
+   "size": [
+    26,
+    3,
+    14
+   ],
+   "pivot": [
+    8.0,
+    0.0,
+    -1.0
+   ],
+   "offset": [
+    13.0,
+    0.0,
+    -5.0
+   ],
+   "rotation": [
+    0.0,
+    14.0,
+    0.0
+   ],
+   "style": "fluke"
+  },
+  {
+   "id": "fluke_l_tip",
+   "shape": "box",
+   "parent": "fluke_l",
+   "size": [
+    10,
+    3,
+    7
+   ],
+   "pivot": [
+    25.0,
+    0.0,
+    -7.0
+   ],
+   "offset": [
+    4.0,
+    0.0,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    22.0,
+    0.0
+   ],
+   "style": "fluke"
+  },
+  {
+   "id": "fluke_r",
+   "shape": "box",
+   "parent": "fluke",
+   "size": [
+    26,
+    3,
+    14
+   ],
+   "pivot": [
+    -8.0,
+    0.0,
+    -1.0
+   ],
+   "offset": [
+    -13.0,
+    0.0,
+    -5.0
+   ],
+   "rotation": [
+    0.0,
+    -14.0,
+    0.0
+   ],
+   "style": "fluke"
+  },
+  {
+   "id": "fluke_r_tip",
+   "shape": "box",
+   "parent": "fluke_r",
+   "size": [
+    10,
+    3,
+    7
+   ],
+   "pivot": [
+    -25.0,
+    0.0,
+    -7.0
+   ],
+   "offset": [
+    -4.0,
+    0.0,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    -22.0,
+    0.0
+   ],
+   "style": "fluke"
+  }
+ ],
+ "animations": {
+  "swim": {
+   "length": 2.4,
+   "loop": true,
+   "tracks": [
+    {
+     "parts": [
+      "tail_0",
+      "tail_1",
+      "tail_2",
+      "fluke"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 11.200000000000001,
+      "cycles": 1,
+      "lag": 0.14,
+      "growth": 1.4,
+      "phase": 0.0
+     }
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": -1.92,
+      "cycles": 1,
+      "phase": 0.1
+     },
+     "axis": "x"
+    },
+    {
+     "part": "head",
+     "osc": {
+      "amp": 1.2800000000000002,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": [
+       0,
+       0.6719999999999999,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.35
+     },
+     "channel": "position"
+    },
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": -6,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": 6,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": 4,
+      "cycles": 1,
+      "phase": 0.45
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": -4,
+      "cycles": 1,
+      "phase": 0.45
+     },
+     "axis": "y"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 1.0,
+      "cycles": 1,
+      "phase": 0.5
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fluke_l",
+     "osc": {
+      "amp": 4,
+      "cycles": 1,
+      "phase": 0.3
+     },
+     "axis": "x"
+    },
+    {
+     "part": "fluke_r",
+     "osc": {
+      "amp": 4,
+      "cycles": 1,
+      "phase": 0.3
+     },
+     "axis": "x"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "idle": {
+   "length": 6.0,
+   "loop": true,
+   "tracks": [
+    {
+     "parts": [
+      "tail_0",
+      "tail_1",
+      "tail_2",
+      "fluke"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.4499999999999997,
+      "cycles": 1,
+      "lag": 0.14,
+      "growth": 1.4,
+      "phase": 0.0
+     }
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": -0.42,
+      "cycles": 1,
+      "phase": 0.1
+     },
+     "axis": "x"
+    },
+    {
+     "part": "head",
+     "osc": {
+      "amp": 0.27999999999999997,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": [
+       0,
+       0.147,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.35
+     },
+     "channel": "position"
+    },
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": 6,
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "axis": "x"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": 6,
+      "cycles": 1,
+      "phase": 0.5
+     },
+     "axis": "x"
+    },
+    {
+     "part": "fin_l_tip",
+     "osc": {
+      "amp": -5,
+      "cycles": 1,
+      "phase": 0.15
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_r_tip",
+     "osc": {
+      "amp": 5,
+      "cycles": 1,
+      "phase": 0.65
+     },
+     "axis": "z"
+    },
+    {
+     "part": "jaw",
+     "osc": {
+      "amp": 1.5,
+      "cycles": 2,
+      "phase": 0.3,
+      "bias": 0.8
+     },
+     "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 0.8,
+      "cycles": 1,
+      "phase": 0.1
+     },
+     "axis": "z"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "breathe": {
+   "length": 2.0,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "blowhole",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.45,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.55,
+       [
+        0.5,
+        0.0,
+        0.6
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.5,
+        0.0,
+        0.6
+       ],
+       "ease"
+      ],
+      [
+       1.25,
+       [
+        -0.15,
+        0.0,
+        -0.15
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.45,
+       [
+        -1.5,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.55,
+       [
+        -2.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        -2.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.45,
+       [
+        0.0,
+        1.225,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.55,
+       [
+        0.0,
+        1.4,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        1.4,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.25,
+       [
+        0.0,
+        0.7,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fluke",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.45,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.55,
+       [
+        6.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        6.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "tail_0",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.45,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.55,
+       [
+        3.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        3.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.25,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "blowhole",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.5,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.5417,
+       [
+        0.041,
+        0.0,
+        0.041
+       ]
+      ],
+      [
+       0.5833,
+       [
+        -0.057,
+        -0.0,
+        -0.057
+       ]
+      ],
+      [
+       0.625,
+       [
+        0.067,
+        0.0,
+        0.067
+       ]
+      ],
+      [
+       0.6667,
+       [
+        -0.074,
+        -0.0,
+        -0.074
+       ]
+      ],
+      [
+       0.7083,
+       [
+        0.079,
+        0.0,
+        0.079
+       ]
+      ],
+      [
+       0.75,
+       [
+        -0.08,
+        -0.0,
+        -0.08
+       ]
+      ],
+      [
+       0.7917,
+       [
+        0.079,
+        0.0,
+        0.079
+       ]
+      ],
+      [
+       0.8333,
+       [
+        -0.074,
+        -0.0,
+        -0.074
+       ]
+      ],
+      [
+       0.875,
+       [
+        0.067,
+        0.0,
+        0.067
+       ]
+      ],
+      [
+       0.9167,
+       [
+        -0.057,
+        -0.0,
+        -0.057
+       ]
+      ],
+      [
+       0.9583,
+       [
+        0.041,
+        0.0,
+        0.041
+       ]
+      ],
+      [
+       1.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "mouth_open": {
+   "length": 1.0,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.15,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        0.0,
+        0.0,
+        6.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.0,
+        6.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.15,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        0.0,
+        0.0,
+        -6.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.0,
+        -6.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.15,
+       [
+        1.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        -3.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        -3.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.15,
+       [
+        -2.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        41.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        38.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "throat",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.15,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.75,
+       [
+        0.0,
+        0.25,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        0.25,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "mouth_close": {
+   "length": 0.5,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        6.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        -6.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -3.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        1.5,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        38.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        -3.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        1.5,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "throat",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.25,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "lunge": {
+   "length": 1.5,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        2.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        -3.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        -3.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        2.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        -2.1
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        0.0,
+        0.35,
+        6.3
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        0.0,
+        0.35,
+        6.3
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.175,
+        7.7
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        0.0,
+        10.0,
+        20.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        0.0,
+        10.0,
+        20.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        0.0,
+        -10.0,
+        -20.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        0.0,
+        -10.0,
+        -20.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fluke",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        -16.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        14.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        14.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        -6.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        -6.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        60.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        60.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "tail_0",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        -6.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        5.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        5.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "tail_1",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        -8.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        8.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        8.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "throat",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       0.7,
+       [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.85,
+       [
+        0.0,
+        0.5,
+        0.0
+       ],
+       "ease"
+      ],
+      [
+       1.05,
+       [
+        0.0,
+        0.7,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       1.5,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fluke",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.7,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8667,
+       [
+        6.065,
+        0,
+        0
+       ]
+      ],
+      [
+       1.0333,
+       [
+        -3.679,
+        0,
+        0
+       ]
+      ],
+      [
+       1.2,
+       [
+        2.231,
+        0,
+        0
+       ]
+      ],
+      [
+       1.3667,
+       [
+        -1.353,
+        0,
+        0
+       ]
+      ],
+      [
+       1.5,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "shake": {
+   "length": 2.0,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.05,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2423,
+       [
+        0,
+        0,
+        12.461
+       ]
+      ],
+      [
+       0.4346,
+       [
+        0,
+        0,
+        -17.15
+       ]
+      ],
+      [
+       0.6269,
+       [
+        0,
+        0,
+        20.047
+       ]
+      ],
+      [
+       0.8192,
+       [
+        0,
+        0,
+        -21.614
+       ]
+      ],
+      [
+       1.0115,
+       [
+        0,
+        0,
+        21.979
+       ]
+      ],
+      [
+       1.2038,
+       [
+        0,
+        0,
+        -21.164
+       ]
+      ],
+      [
+       1.3962,
+       [
+        0,
+        0,
+        19.116
+       ]
+      ],
+      [
+       1.5885,
+       [
+        0,
+        0,
+        -15.629
+       ]
+      ],
+      [
+       1.7808,
+       [
+        0,
+        0,
+        9.866
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.1,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2471,
+       [
+        0,
+        3.109,
+        0
+       ]
+      ],
+      [
+       0.3941,
+       [
+        0,
+        -4.315,
+        0
+       ]
+      ],
+      [
+       0.5412,
+       [
+        0,
+        5.119,
+        0
+       ]
+      ],
+      [
+       0.6882,
+       [
+        0,
+        -5.645,
+        0
+       ]
+      ],
+      [
+       0.8353,
+       [
+        0,
+        5.932,
+        0
+       ]
+      ],
+      [
+       0.9824,
+       [
+        0,
+        -5.995,
+        0
+       ]
+      ],
+      [
+       1.1294,
+       [
+        0,
+        5.834,
+        0
+       ]
+      ],
+      [
+       1.2765,
+       [
+        0,
+        -5.445,
+        0
+       ]
+      ],
+      [
+       1.4235,
+       [
+        0,
+        4.804,
+        0
+       ]
+      ],
+      [
+       1.5706,
+       [
+        0,
+        -3.848,
+        0
+       ]
+      ],
+      [
+       1.7176,
+       [
+        0,
+        2.336,
+        0
+       ]
+      ],
+      [
+       1.8,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.15,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2971,
+       [
+        0,
+        -4.206,
+        0
+       ]
+      ],
+      [
+       0.4441,
+       [
+        0,
+        5.831,
+        0
+       ]
+      ],
+      [
+       0.5912,
+       [
+        0,
+        -6.903,
+        0
+       ]
+      ],
+      [
+       0.7382,
+       [
+        0,
+        7.59,
+        0
+       ]
+      ],
+      [
+       0.8853,
+       [
+        0,
+        -7.942,
+        0
+       ]
+      ],
+      [
+       1.0324,
+       [
+        0,
+        7.976,
+        0
+       ]
+      ],
+      [
+       1.1794,
+       [
+        0,
+        -7.695,
+        0
+       ]
+      ],
+      [
+       1.3265,
+       [
+        0,
+        7.085,
+        0
+       ]
+      ],
+      [
+       1.4735,
+       [
+        0,
+        -6.105,
+        0
+       ]
+      ],
+      [
+       1.6206,
+       [
+        0,
+        4.63,
+        0
+       ]
+      ],
+      [
+       1.8,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "tail_0",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.1,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2667,
+       [
+        0,
+        5.355,
+        0
+       ]
+      ],
+      [
+       0.4333,
+       [
+        0,
+        -7.413,
+        0
+       ]
+      ],
+      [
+       0.6,
+       [
+        0,
+        8.752,
+        0
+       ]
+      ],
+      [
+       0.7667,
+       [
+        0,
+        -9.582,
+        0
+       ]
+      ],
+      [
+       0.9333,
+       [
+        0,
+        9.966,
+        0
+       ]
+      ],
+      [
+       1.1,
+       [
+        0,
+        -9.924,
+        0
+       ]
+      ],
+      [
+       1.2667,
+       [
+        0,
+        9.453,
+        0
+       ]
+      ],
+      [
+       1.4333,
+       [
+        0,
+        -8.529,
+        0
+       ]
+      ],
+      [
+       1.6,
+       [
+        0,
+        7.071,
+        0
+       ]
+      ],
+      [
+       1.7667,
+       [
+        0,
+        -4.802,
+        0
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "tail_1",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.15,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.3167,
+       [
+        0,
+        7.498,
+        0
+       ]
+      ],
+      [
+       0.4833,
+       [
+        0,
+        -10.378,
+        0
+       ]
+      ],
+      [
+       0.65,
+       [
+        0,
+        12.253,
+        0
+       ]
+      ],
+      [
+       0.8167,
+       [
+        0,
+        -13.415,
+        0
+       ]
+      ],
+      [
+       0.9833,
+       [
+        0,
+        13.953,
+        0
+       ]
+      ],
+      [
+       1.15,
+       [
+        0,
+        -13.893,
+        0
+       ]
+      ],
+      [
+       1.3167,
+       [
+        0,
+        13.235,
+        0
+       ]
+      ],
+      [
+       1.4833,
+       [
+        0,
+        -11.94,
+        0
+       ]
+      ],
+      [
+       1.65,
+       [
+        0,
+        9.899,
+        0
+       ]
+      ],
+      [
+       1.8167,
+       [
+        0,
+        -6.723,
+        0
+       ]
+      ],
+      [
+       1.95,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "fluke",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.3667,
+       [
+        8.687,
+        0,
+        0
+       ]
+      ],
+      [
+       0.5333,
+       [
+        -12.009,
+        0,
+        0
+       ]
+      ],
+      [
+       0.7,
+       [
+        14.147,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8667,
+       [
+        -15.437,
+        0,
+        0
+       ]
+      ],
+      [
+       1.0333,
+       [
+        15.978,
+        0,
+        0
+       ]
+      ],
+      [
+       1.2,
+       [
+        -15.798,
+        0,
+        0
+       ]
+      ],
+      [
+       1.3667,
+       [
+        14.89,
+        0,
+        0
+       ]
+      ],
+      [
+       1.5333,
+       [
+        -13.196,
+        0,
+        0
+       ]
+      ],
+      [
+       1.7,
+       [
+        10.539,
+        0,
+        0
+       ]
+      ],
+      [
+       1.95,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.1,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2667,
+       [
+        0,
+        0,
+        12.853
+       ]
+      ],
+      [
+       0.4333,
+       [
+        0,
+        0,
+        -17.791
+       ]
+      ],
+      [
+       0.6,
+       [
+        0,
+        0,
+        21.006
+       ]
+      ],
+      [
+       0.7667,
+       [
+        0,
+        0,
+        -22.998
+       ]
+      ],
+      [
+       0.9333,
+       [
+        0,
+        0,
+        23.919
+       ]
+      ],
+      [
+       1.1,
+       [
+        0,
+        0,
+        -23.817
+       ]
+      ],
+      [
+       1.2667,
+       [
+        0,
+        0,
+        22.688
+       ]
+      ],
+      [
+       1.4333,
+       [
+        0,
+        0,
+        -20.469
+       ]
+      ],
+      [
+       1.6,
+       [
+        0,
+        0,
+        16.971
+       ]
+      ],
+      [
+       1.7667,
+       [
+        0,
+        0,
+        -11.525
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.1,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2667,
+       [
+        0,
+        0,
+        -12.853
+       ]
+      ],
+      [
+       0.4333,
+       [
+        0,
+        0,
+        17.791
+       ]
+      ],
+      [
+       0.6,
+       [
+        0,
+        0,
+        -21.006
+       ]
+      ],
+      [
+       0.7667,
+       [
+        0,
+        0,
+        22.998
+       ]
+      ],
+      [
+       0.9333,
+       [
+        0,
+        0,
+        -23.919
+       ]
+      ],
+      [
+       1.1,
+       [
+        0,
+        0,
+        23.817
+       ]
+      ],
+      [
+       1.2667,
+       [
+        0,
+        0,
+        -22.688
+       ]
+      ],
+      [
+       1.4333,
+       [
+        0,
+        0,
+        20.469
+       ]
+      ],
+      [
+       1.6,
+       [
+        0,
+        0,
+        -16.971
+       ]
+      ],
+      [
+       1.7667,
+       [
+        0,
+        0,
+        11.525
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.425,
+       [
+        4.364,
+        0,
+        0
+       ]
+      ],
+      [
+       0.55,
+       [
+        -6.03,
+        0,
+        0
+       ]
+      ],
+      [
+       0.675,
+       [
+        7.098,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8,
+       [
+        -7.736,
+        0,
+        0
+       ]
+      ],
+      [
+       0.925,
+       [
+        7.993,
+        0,
+        0
+       ]
+      ],
+      [
+       1.05,
+       [
+        -7.883,
+        0,
+        0
+       ]
+      ],
+      [
+       1.175,
+       [
+        7.401,
+        0,
+        0
+       ]
+      ],
+      [
+       1.3,
+       [
+        -6.515,
+        0,
+        0
+       ]
+      ],
+      [
+       1.425,
+       [
+        5.125,
+        0,
+        0
+       ]
+      ],
+      [
+       1.6,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    },
+    {
+     "part": "body",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.05,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.1462,
+       [
+        0.0,
+        0.423,
+        0.0
+       ]
+      ],
+      [
+       0.2423,
+       [
+        -0.0,
+        -0.595,
+        -0.0
+       ]
+      ],
+      [
+       0.3385,
+       [
+        0.0,
+        0.72,
+        0.0
+       ]
+      ],
+      [
+       0.4346,
+       [
+        -0.0,
+        -0.819,
+        -0.0
+       ]
+      ],
+      [
+       0.5308,
+       [
+        0.0,
+        0.896,
+        0.0
+       ]
+      ],
+      [
+       0.6269,
+       [
+        -0.0,
+        -0.957,
+        -0.0
+       ]
+      ],
+      [
+       0.7231,
+       [
+        0.0,
+        1.002,
+        0.0
+       ]
+      ],
+      [
+       0.8192,
+       [
+        -0.0,
+        -1.032,
+        -0.0
+       ]
+      ],
+      [
+       0.9154,
+       [
+        0.0,
+        1.047,
+        0.0
+       ]
+      ],
+      [
+       1.0115,
+       [
+        -0.0,
+        -1.049,
+        -0.0
+       ]
+      ],
+      [
+       1.1077,
+       [
+        0.0,
+        1.037,
+        0.0
+       ]
+      ],
+      [
+       1.2038,
+       [
+        -0.0,
+        -1.01,
+        -0.0
+       ]
+      ],
+      [
+       1.3,
+       [
+        0.0,
+        0.969,
+        0.0
+       ]
+      ],
+      [
+       1.3962,
+       [
+        -0.0,
+        -0.912,
+        -0.0
+       ]
+      ],
+      [
+       1.4923,
+       [
+        0.0,
+        0.839,
+        0.0
+       ]
+      ],
+      [
+       1.5885,
+       [
+        -0.0,
+        -0.746,
+        -0.0
+       ]
+      ],
+      [
+       1.6846,
+       [
+        0.0,
+        0.628,
+        0.0
+       ]
+      ],
+      [
+       1.7808,
+       [
+        -0.0,
+        -0.471,
+        -0.0
+       ]
+      ],
+      [
+       1.9,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "sing": {
+   "length": 8.0,
+   "loop": true,
+   "tracks": [
+    {
+     "parts": [
+      "tail_0",
+      "tail_1",
+      "tail_2",
+      "fluke"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.1,
+      "cycles": 1,
+      "lag": 0.14,
+      "growth": 1.4,
+      "phase": 0.2
+     }
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": -0.36,
+      "cycles": 1,
+      "phase": 0.30000000000000004
+     },
+     "axis": "x"
+    },
+    {
+     "part": "head",
+     "osc": {
+      "amp": 0.24,
+      "cycles": 1,
+      "phase": 0.4
+     },
+     "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": [
+       0,
+       0.126,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.55
+     },
+     "channel": "position"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": -3.0,
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "axis": "x"
+    },
+    {
+     "part": "head",
+     "osc": {
+      "amp": -2.5,
+      "cycles": 2,
+      "phase": 0.1
+     },
+     "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 2.5,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": -16,
+      "cycles": 2,
+      "phase": 0.0
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": 16,
+      "cycles": 2,
+      "phase": 0.0
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": 10,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": -10,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_l_tip",
+     "osc": {
+      "amp": -10,
+      "cycles": 2,
+      "phase": 0.1
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_r_tip",
+     "osc": {
+      "amp": 10,
+      "cycles": 2,
+      "phase": 0.1
+     },
+     "axis": "z"
+    },
+    {
+     "part": "jaw",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       0.8,
+       0
+      ],
+      [
+       1.4,
+       9
+      ],
+      [
+       2.2,
+       9
+      ],
+      [
+       2.8,
+       1
+      ],
+      [
+       4.0,
+       0
+      ],
+      [
+       4.6,
+       12
+      ],
+      [
+       5.6,
+       12
+      ],
+      [
+       6.4,
+       2
+      ],
+      [
+       7.2,
+       0
+      ],
+      [
+       8.0,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "throat",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.8,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       1.4,
+       [
+        0,
+        0.2,
+        0
+       ]
+      ],
+      [
+       2.2,
+       [
+        0,
+        0.22,
+        0
+       ]
+      ],
+      [
+       2.8,
+       [
+        0,
+        0.03,
+        0
+       ]
+      ],
+      [
+       4.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       4.6,
+       [
+        0,
+        0.28,
+        0
+       ]
+      ],
+      [
+       5.6,
+       [
+        0,
+        0.3,
+        0
+       ]
+      ],
+      [
+       6.4,
+       [
+        0,
+        0.05,
+        0
+       ]
+      ],
+      [
+       7.2,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       8.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "ease",
+     "channel": "scale"
+    },
+    {
+     "part": "fluke_l",
+     "osc": {
+      "amp": 6,
+      "cycles": 2,
+      "phase": 0.3
+     },
+     "axis": "x"
+    },
+    {
+     "part": "fluke_r",
+     "osc": {
+      "amp": 6,
+      "cycles": 2,
+      "phase": 0.3
+     },
+     "axis": "x"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  }
+ }
+}

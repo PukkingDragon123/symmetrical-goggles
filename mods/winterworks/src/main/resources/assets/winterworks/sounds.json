@@ -4232,6 +4232,61 @@
     ],
     "subtitle": "subtitles.winterworks.entity.piglin_witch.summon"
   },
+  "entity.harvester.threat": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/roar1",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:mob/ravager/roar2",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:mob/hoglin/angry1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.harvester.threat"
+  },
+  "entity.harvester.rake": {
+    "sounds": [
+      {
+        "name": "minecraft:block/sweet_berry_bush/break1",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/sweet_berry_bush/break3",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:mob/sheep/shear",
+        "pitch": 0.7,
+        "volume": 0.8
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.harvester.rake"
+  },
+  "entity.harvester.preen": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/idle1",
+        "pitch": 0.55,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:mob/parrot/idle3",
+        "pitch": 0.5,
+        "volume": 0.5
+      },
+      {
+        "name": "minecraft:mob/chicken/say2",
+        "pitch": 0.6,
+        "volume": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.harvester.preen"
+  },
   "item.end_glider.overheat": {
     "sounds": [
       {
