@@ -1,0 +1,211 @@
+{
+  "name": "Command Block Minecart",
+  "parts": 60,
+  "instances": 60,
+  "faces": 300,
+  "triangles": 600,
+  "vertices_flat": 1200,
+  "vertices_unique": 420,
+  "atlas": [
+    256,
+    256
+  ],
+  "atlas_fill": 0.463,
+  "texel_density": 2.0,
+  "colors_used": 64,
+  "palette": {
+    "steel": [
+      "#111318",
+      "#191c23",
+      "#22262f",
+      "#2c313c",
+      "#383e4b",
+      "#464d5b",
+      "#57606e",
+      "#6b7482",
+      "#848c98",
+      "#a3a9b2"
+    ],
+    "iron": [
+      "#0e0e11",
+      "#17171b",
+      "#212126",
+      "#2c2c32",
+      "#38383f",
+      "#46464e",
+      "#56565f",
+      "#6a6a72",
+      "#83838a"
+    ],
+    "oxide": [
+      "#1e0b08",
+      "#33120c",
+      "#4a1a10",
+      "#632414",
+      "#7d311a",
+      "#974222",
+      "#ae562c",
+      "#c26e3a"
+    ],
+    "rust": [
+      "#2a1408",
+      "#43200c",
+      "#5e2f12",
+      "#7a421a",
+      "#955824",
+      "#ad7032"
+    ],
+    "oak": [
+      "#1c120b",
+      "#2a1b10",
+      "#3a2716",
+      "#4d351e",
+      "#614427",
+      "#775532",
+      "#8e683e",
+      "#a57d4c"
+    ],
+    "brass": [
+      "#3b2408",
+      "#5e3c0e",
+      "#855a18",
+      "#ab7d26",
+      "#cda040",
+      "#e8c66a",
+      "#faeaa6"
+    ],
+    "fire": [
+      "#3a0a06",
+      "#6e1508",
+      "#a8260a",
+      "#d8440e",
+      "#f2701c",
+      "#ffa13a",
+      "#ffd06a",
+      "#fff1b8"
+    ],
+    "copper": [
+      "#2a1209",
+      "#43200f",
+      "#5e2f16",
+      "#7c421e",
+      "#9b5828",
+      "#b97034",
+      "#d38c46",
+      "#e8ad66"
+    ],
+    "verdigris": [
+      "#173029",
+      "#24493d",
+      "#346452",
+      "#4a8169"
+    ],
+    "screen": [
+      "#04161a",
+      "#073038",
+      "#0b5560",
+      "#12808a",
+      "#22aeb2",
+      "#52d8d2",
+      "#a6f4ec",
+      "#effffd"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -7.76,
+      0.0,
+      -11.5
+    ],
+    "max": [
+      7.76,
+      23.0,
+      11.5
+    ],
+    "size": [
+      15.52,
+      23.0,
+      23.0
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "run": 1.0,
+    "idle": 2.0
+  },
+  "joints": [
+    "cart",
+    "sole_l",
+    "sole_r",
+    "axle_0",
+    "axle_1",
+    "wheel_fl",
+    "wheel_fl_rim",
+    "wheel_fl_hub",
+    "wheel_fr",
+    "wheel_fr_rim",
+    "wheel_fr_hub",
+    "wheel_bl",
+    "wheel_bl_rim",
+    "wheel_bl_hub",
+    "wheel_br",
+    "wheel_br_rim",
+    "wheel_br_hub",
+    "beam_f",
+    "buffer_fl",
+    "buffer_fl_stem",
+    "buffer_fr",
+    "buffer_fr_stem",
+    "hook_f",
+    "beam_b",
+    "buffer_bl",
+    "buffer_bl_stem",
+    "buffer_br",
+    "buffer_br_stem",
+    "hook_b",
+    "body",
+    "hull",
+    "floor",
+    "wall_l",
+    "lip_l",
+    "band_l",
+    "wall_r",
+    "lip_r",
+    "band_r",
+    "end_f",
+    "lip_f",
+    "bandend_f",
+    "end_b",
+    "lip_b",
+    "bandend_b",
+    "post_0",
+    "post_1",
+    "post_2",
+    "post_3",
+    "plaque_l",
+    "plaque_r",
+    "console",
+    "console_top",
+    "screen",
+    "screen_r",
+    "screen_f",
+    "mast",
+    "lamp",
+    "knob0",
+    "knob1",
+    "vent"
+  ],
+  "files": {
+    "command_block_minecart.glb": "examples/output/command_block_minecart.glb",
+    "command_block_minecart.obj": "examples/output/command_block_minecart.obj",
+    "command_block_minecart.mtl": "examples/output/command_block_minecart.mtl",
+    "command_block_minecart.bbmodel": "examples/output/command_block_minecart.bbmodel",
+    "command_block_minecart_texture.png": "examples/output/command_block_minecart_texture.png",
+    "command_block_minecart_texture_x4.png": "examples/output/command_block_minecart_texture_x4.png",
+    "command_block_minecart_hero.png": "examples/output/command_block_minecart_hero.png",
+    "command_block_minecart_sheet.png": "examples/output/command_block_minecart_sheet.png",
+    "command_block_minecart_turntable.gif": "examples/output/command_block_minecart_turntable.gif",
+    "command_block_minecart_run.gif": "examples/output/command_block_minecart_run.gif",
+    "command_block_minecart_idle.gif": "examples/output/command_block_minecart_idle.gif"
+  }
+}

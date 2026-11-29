@@ -25,7 +25,9 @@ public final class ExpressClient {
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.DRAGON_LOCOMOTIVE, new CartItemRenderer(CartKind.DRAGON_LOCOMOTIVE));
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.FOX_CART, new CartItemRenderer(CartKind.FOX_CART));
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.ZOMBIE_CART, new CartItemRenderer(CartKind.ZOMBIE_CART));
+        MinecartModels.init();   // round 2: the new minecarts
         ExpressShots.init();
         RailShots.init();
+        RailsV2Shots.init();
     }
 }

@@ -9,6 +9,9 @@ examples/src/winterworks_minecarts.py (python -m lowpix mc export).
 
 def run(ctx):
     import os
+    # the brake spark (textures: examples/src/winterworks_minecarts.py)
+    ctx.write(os.path.join(ctx.A, "particles", "rail_spark.json"),
+              {"textures": [f"{ctx.M}:rail_spark_{i}" for i in range(4)]})
     # a plain rail is a job site any unemployed villager may claim
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "point_of_interest_type", "acquirable_job_site.json"),
               {"replace": False, "values": [f"{ctx.M}:locomotive_engineer"]})
