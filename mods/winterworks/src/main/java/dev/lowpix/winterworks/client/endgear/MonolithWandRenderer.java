@@ -28,8 +28,8 @@ import org.joml.Vector3f;
 /**
  * The Monolith Wand (docs/END_UPDATE.md section 17): the lowpix model {@code monolith_wand} (examples/src/monolith_wand.py:
  * a staff of obsidian and meteorite wound by two carved serpents, a Medusa crown of six serpents round a caged, turning
- * End crystal holding the Monolith's eye) in 3D in the hands, on the ground and in item frames, and its 32 x 32 icon in
- * slots (client.weapons.WeaponIcons). The grip is the model's origin and the crown points up (-Y), laid along the vanilla
+ * End crystal holding the Monolith's eye) in 3D in the hands, on the ground, in item frames and in slots (turned
+ * three-quarters there: client.weapons.WeaponIcons#gui). The grip is the model's origin and the crown points up (-Y), laid along the vanilla
  * sprite diagonal like a sword (grip at item (3, 3, 8) px); the item model's display transforms are item/handheld's.
  *
  * <p>Posed every frame from what its holder is doing (WandFx keeps the timings):
@@ -60,8 +60,11 @@ public class MonolithWandRenderer implements BuiltinItemRendererRegistry.Dynamic
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (mode == ItemDisplayContext.GUI) {   // the icon in slots
-            WeaponIcons.draw(WeaponIcons.MONOLITH_WAND, stack, mode, pose, buffers, light, overlay);
+        if (mode == ItemDisplayContext.GUI) {   // the 3D wand in slots too, turned three-quarters
+            if (!WeaponIcons.gui("monolith_wand", WeaponIcons.BLADE, 1.0f, pose, buffers,
+                    (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+                WeaponIcons.draw(WeaponIcons.MONOLITH_WAND, stack, mode, pose, buffers, light, overlay);
+            }
             return;
         }
         GearModel m = model();

@@ -1,6 +1,6 @@
 {
  "name": "Eye of the Ocean",
- "description": "The Winterworks Eye of the Ocean: the Elder Guardian's round eye floating in a lattice cage of dark prismarine with a guardian scale and orange spike on every corner, like a conduit. Minecraft pixel units, density 2.",
+ "description": "The Winterworks Eye of the Ocean: the Elder Guardian's cube-ish eye (pale, ridged, an orange-red iris round a rectangular pupil) floating in a lattice cage of dark prismarine with a guardian scale and orange spike on every corner, like a conduit. Minecraft pixel units, density 2.",
  "author": "lowpix example",
  "license": "CC0-1.0",
  "density": 2,
@@ -80,30 +80,23 @@
     "#f8cf86"
    ],
    "sclera": [
-    "#3c3440",
-    "#5a5260",
-    "#7a7280",
-    "#9e96a0",
-    "#c1bbbf",
-    "#dcd7d6",
-    "#efebe8",
-    "#fbf9f6"
+    "#4a4440",
+    "#6a625a",
+    "#8a8278",
+    "#a89f94",
+    "#c4bcb0",
+    "#dcd5ca",
+    "#ece6dc",
+    "#f8f4ee"
    ],
    "iris": [
-    "#2a0c04",
-    "#5a2108",
-    "#a0420e",
-    "#d8701c",
-    "#f5ae3e",
-    "#ffd88a",
-    "#ffffff"
-   ],
-   "tissue": [
-    "#3a1820",
-    "#5e2a36",
-    "#8a4552",
-    "#b56a76",
-    "#d998a0"
+    "#2e1e1c",
+    "#6e2010",
+    "#a83818",
+    "#d85a24",
+    "#f28a3e",
+    "#ffc48a",
+    "#fff4e6"
    ]
   }
  },
@@ -224,15 +217,20 @@
    },
    "layers": [
     {
-     "id": "veins",
+     "id": "ridge_hi",
      "op": "band",
-     "axis": "z",
-     "from": -1.01,
-     "to": -0.4,
-     "ramp": "tissue",
-     "tone": 2.6,
-     "wobble": 0.5,
-     "wobble_scale": 2.0
+     "axis": "y",
+     "from": 0.42,
+     "to": 0.62,
+     "shift": -1.2
+    },
+    {
+     "id": "ridge_lo",
+     "op": "band",
+     "axis": "y",
+     "from": -0.62,
+     "to": -0.42,
+     "shift": -1.2
     },
     {
      "id": "shade",
@@ -256,15 +254,20 @@
    },
    "layers": [
     {
-     "id": "veins",
+     "id": "ridge_hi",
      "op": "band",
-     "axis": "z",
-     "from": -1.01,
-     "to": -0.5,
-     "ramp": "tissue",
-     "tone": 2.6,
-     "wobble": 0.5,
-     "wobble_scale": 2.0
+     "axis": "y",
+     "from": 0.42,
+     "to": 0.62,
+     "shift": -1.2
+    },
+    {
+     "id": "ridge_lo",
+     "op": "band",
+     "axis": "y",
+     "from": -0.62,
+     "to": -0.42,
+     "shift": -1.2
     }
    ]
   },
@@ -1052,16 +1055,16 @@
    "style": "iris",
    "plane": "xy",
    "art": [
-    "...oooo...",
-    ".ooiiIioo.",
-    ".oWWwIiIo.",
-    "owWWwpIIIo",
-    "oIwppppIIo",
-    "oIcppppcJo",
-    "oJIcppcJJo",
-    ".oIJccJwo.",
-    ".ooJJJJoo.",
-    "...oooo..."
+    ".oooooooo.",
+    "oiiiiiiiio",
+    "oiWIJJIIio",
+    "oiIoppoIio",
+    "oiJoppoJio",
+    "oiJoppoJio",
+    "oiIoppoIio",
+    "oiIIJJIIio",
+    "oiiiiiiiio",
+    ".oooooooo."
    ]
   }
  ],

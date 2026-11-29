@@ -4,7 +4,7 @@ END_UPDATE.md section 17).
 
     python examples/src/monolith_wand.py [examples/monolith_wand.json] [--preview DIR]
 
-writes the spec and the 32 x 32 icon textures/item/monolith_wand_icon.png (an 8x preview in DIR).
+writes the spec and an 8x preview of the older 32 x 32 icon in DIR (the 16 x 16 one is winterworks_icons16.py's).
 
 Exported into the mod with a fixed hash seed (PYTHONHASHSEED=0):
 
@@ -651,10 +651,11 @@ def icon_image():
 
 def save_icon(preview=None):
     im = icon_image()
-    os.makedirs(weapon_icons.ITEM_DIR, exist_ok=True)
     path = os.path.join(weapon_icons.ITEM_DIR, "monolith_wand_icon.png")
-    im.save(path)
-    print(path)
+    if not weapon_icons.owned_by_icons16("monolith_wand_icon"):   # the 16 x 16 icon is winterworks_icons16.py's
+        os.makedirs(weapon_icons.ITEM_DIR, exist_ok=True)
+        im.save(path)
+        print(path)
     if preview:
         from PIL import Image
         os.makedirs(preview, exist_ok=True)

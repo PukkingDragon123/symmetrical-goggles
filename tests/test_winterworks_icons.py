@@ -1,7 +1,9 @@
-"""The soul glint and the cursed / hexed books (mods/winterworks/docs/ROUND_2.md section 1) and the weapons' 16 x 16
-icons (section 2): the committed textures are exactly what their generators draw, and they keep the pixel-art rules
-(the weapon icons: no black or near-black outline, vanilla's darker shade of the bordering colour instead)."""
+"""The Winterworks icons (mods/winterworks/docs/ROUND_2.md sections 1 and 9): every item icon is 16 x 16 in exact
+vanilla style (examples/src/winterworks_icons16.py), never with a black outline (vanilla's darker shade of the
+bordering colour instead), the committed textures are exactly what their generators draw, weapons and the elixirs show
+their 3D models in slots, and the soul glint keeps its pixel-art rules."""
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -12,8 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/src"))
 
 import weapon_icons  # noqa: E402
-import elixir_icons  # noqa: E402
-import winterworks_hex_art as hex_art  # noqa: E402
+import winterworks_icons16 as icons16  # noqa: E402
 import winterworks_soul_art as soul_art  # noqa: E402
 
 ASSETS = ROOT / "mods/winterworks/src/main/resources/assets/winterworks"
@@ -36,48 +37,61 @@ class SoulArtTest(unittest.TestCase):
             self.assertLessEqual(len(set(im.getdata())), 5, f"{rel}: black + 4 soul tones only")
             self.assertTrue(same(im, ASSETS / rel), rel)
 
-    def test_books_are_32px_and_animated(self):
+    def test_books_are_16px_with_a_subtle_animation(self):
         for name in BOOKS:
             rel = f"textures/item/{name}.png"
-            frames = hex_art.ANIM[rel]
+            frames = icons16.frames(name)
             self.assertTrue(8 <= len(frames) <= 16, name)
             for f in frames:
-                self.assertEqual(f.size, (32, 32), name)
+                self.assertEqual(f.size, (16, 16), name)
                 self.assertLessEqual({p[3] for p in f.getdata()}, {0, 255}, name)
-            self.assertTrue(same(hex_art.OUT[rel], ASSETS / rel), rel)
+            self.assertTrue(same(icons16.image(name), ASSETS / rel), rel)
             anim = json.loads((ASSETS / f"{rel}.mcmeta").read_text())["animation"]
             self.assertTrue(2 <= anim["frametime"] <= 4, name)
             self.assertFalse(anim.get("interpolate", False), name)
-            # every frame keeps the book's silhouette except where its own motion leaves it (cursed_book's wisps)
-            base = {i for i, p in enumerate(frames[0].getdata()) if p[3]}
+            # one silhouette; only the emblem glows up and down (a few pixels change, never the shape)
+            base = list(frames[0].getdata())
             for f in frames[1:]:
-                mask = {i for i, p in enumerate(f.getdata()) if p[3]}
-                self.assertLessEqual(len(base ^ mask), 8, name)
-
+                self.assertEqual({i for i, p in enumerate(f.getdata()) if p[3]}, {i for i, p in enumerate(base) if p[3]},
+                                 name)
+                self.assertLessEqual(sum(1 for a, b in zip(base, f.getdata()) if a != b), 10, name)
 
 
 class WeaponIconTest(unittest.TestCase):
-    """No black outlines on the weapons' GUI icons (the user: "No black outline")."""
-    # icon texture -> (size, generator module, how to get its image); add each weapon icon here as it is redrawn
-    ICONS = {
-        "obsidian_shield_icon": (32, "obsidian_shield", lambda m: m.icon_image()),
-        "monolith_bulwark_icon": (32, "monolith_bulwark", lambda m: m.icon_image()),
-        "monolith_plate": (32, "monolith_bulwark", lambda m: m.plate_icon_image()),
-        "monolith_crest": (32, "monolith_bulwark", lambda m: m.crest_icon_image()),
-    }
+    """Weapons, shields, the launcher, the glider and the elixirs draw their 3D models in slots; their 16 x 16 textures
+    are the particles and the fallback while a model is missing."""
+    PARTICLES = ["withered_javelin_icon", "monolith_wand_icon", "obsidian_shield_icon", "monolith_bulwark_icon",
+                 "snowball_launcher", "end_glider_icon", "elixir_bottle", "soul_elixir", "elixir_of_greed",
+                 "cursed_elixir"]
+    JAVA = ROOT / "mods/winterworks/src/main/java/dev/lowpix/winterworks/client"
+    RENDERERS = {"dagger/FangDaggerRenderer.java": "BLADE", "nether/WitheredJavelinRenderer.java": "SPEAR",
+                 "endgear/MonolithWandRenderer.java": "BLADE", "endgear/ObsidianShieldRenderer.java": "SHIELD",
+                 "render/LauncherItemRenderer.java": "GUN", "weapons/LionfishDartRenderer.java": "BLADE",
+                 "hex/ElixirFlaskRenderer.java": "BOTTLE"}
 
-    def test_no_black_outline_pixels(self):
-        for name, (size, _, _) in self.ICONS.items():
+    def test_particles_are_16px_and_never_black_edged(self):
+        for name in self.PARTICLES:
             im = Image.open(ASSETS / f"textures/item/{name}.png").convert("RGBA")
-            self.assertEqual(im.size, (size, size), name)
-            self.assertLessEqual({p[3] for p in im.getdata()}, {0, 255}, f"{name}: no half-transparent pixels")
-            dark = weapon_icons.dark_edges(im)
-            self.assertEqual(dark, [], f"{name}: black or near-black outline pixels (x, y, rgba): {dark}")
+            self.assertEqual(im.size, (16, 16), name)
+            self.assertFalse((ASSETS / f"textures/item/{name}.png.mcmeta").exists(), name)
+            self.assertTrue(same(icons16.image(name), ASSETS / f"textures/item/{name}.png"), name)
+            self.assertEqual(weapon_icons.dark_edges(im), [], name)
 
-    def test_icons_are_what_their_generators_draw(self):
-        import importlib
-        for name, (_, module, get) in self.ICONS.items():
-            self.assertTrue(same(get(importlib.import_module(module)), ASSETS / f"textures/item/{name}.png"), name)
+    def test_weapons_show_their_3d_models_in_slots(self):
+        for rel, view in self.RENDERERS.items():
+            src = (self.JAVA / rel).read_text()
+            gui = src[src.index("ItemDisplayContext.GUI"):]
+            self.assertIn(f"WeaponIcons.gui(", gui[:400], rel)          # the GUI branch draws the 3D model ...
+            self.assertIn(f"WeaponIcons.{view}", gui[:400], rel)        # ... turned three-quarters
+        models = ASSETS / "models/item"
+        for name in ("fang_dagger", "withered_javelin", "monolith_wand", "obsidian_shield", "monolith_bulwark",
+                     "snowball_launcher", "lionfish_dart", "elixir_bottle", "soul_elixir", "elixir_of_greed",
+                     "cursed_elixir", "end_glider"):
+            m = json.loads((models / f"{name}.json").read_text())
+            self.assertEqual(m["parent"], "minecraft:builtin/entity", name)
+            if name != "end_glider":
+                self.assertEqual(m["gui_light"], "side", f"{name}: lit like a block in the GUI")
+        self.assertFalse(list(models.glob("withered_javelin_icon_heat_*.json")))     # the 3D javelin shows its heat
 
     def test_the_added_outline_is_a_shade_never_black(self):
         grid = ["." * 16] * 6 + ["......" + "kk" + "WW" + "......"] * 4 + ["." * 16] * 6
@@ -91,24 +105,6 @@ class WeaponIconTest(unittest.TestCase):
         # and the lit top-left side is lighter than the shaded bottom-right side
         im = weapon_icons.icon(grid, {"k": "#a2a1a8", "W": "#a2a1a8"})
         self.assertGreater(weapon_icons.luma(im.getpixel((7, 5))), weapon_icons.luma(im.getpixel((7, 10))))
-class ElixirIconTest(unittest.TestCase):
-    def test_elixirs_are_32px_first_version_flasks(self):
-        for name in ("elixir_bottle", "soul_elixir", "elixir_of_greed", "cursed_elixir"):
-            rel = f"textures/item/{name}.png"
-            frames = elixir_icons.ANIM[rel]
-            self.assertTrue(same(elixir_icons.OUT[rel], ASSETS / rel), rel)
-            meta = ASSETS / f"{rel}.mcmeta"
-            self.assertEqual(meta.exists(), len(frames) > 1, name)      # the filled ones shimmer, the empty one is still
-            if len(frames) > 1:
-                self.assertTrue(2 <= json.loads(meta.read_text())["animation"]["frametime"] <= 4, name)
-            for f in frames:
-                self.assertEqual(f.size, (32, 32), name)
-                # no black outline: every opaque pixel is a colour of its own material, never near-black
-                dark = [p for p in f.getdata() if p[3] == 255 and max(p[:3]) < 40]
-                self.assertEqual(dark, [], name)
-            base = {i for i, p in enumerate(frames[0].getdata()) if p[3]}
-            for f in frames[1:]:
-                self.assertEqual({i for i, p in enumerate(f.getdata()) if p[3]}, base, name)   # one silhouette
 
 
 class VanillaIconsTest(unittest.TestCase):
@@ -146,7 +142,7 @@ class VanillaIconsTest(unittest.TestCase):
 
     def test_item_models_point_at_sprites_that_will_exist(self):
         sprites = {f.sprite(t, p) for f in self.icons.FAMILIES for t in f.textures for p in f.perms}
-        for name in [*self.icons.ICONS, *self.icons.EGGS, *self.icons.DRAWN32]:
+        for name in [*self.icons.ICONS, *self.icons.EGGS, *self.icons.DRAWN]:
             model = json.loads((ASSETS / f"models/item/{name}.json").read_text())
             for tex in model["textures"].values():
                 ns, path = tex.split(":")
@@ -169,7 +165,7 @@ class VanillaIconsTest(unittest.TestCase):
             self.assertIn("gui", model["display"], name)
             self.assertFalse((ASSETS / f"textures/item/{name}.png").exists(), name)
 
-    def test_other_art_scripts_no_longer_write_them(self):   # (the 32 px icons and the recoloured ones)
+    def test_other_art_scripts_no_longer_write_them(self):   # (the 16 px icons and the recoloured ones)
         import tempfile
         import winterworks_ocean_art as ocean
         self.assertIn("textures/item/raw_anglerfish.png", ocean.OUT)          # still drawn, for its own previews
@@ -180,29 +176,54 @@ class VanillaIconsTest(unittest.TestCase):
             self.assertTrue(any(Path(tmp).rglob("*.png")))                       # the rest is still written
 
 
-class Icons32Test(unittest.TestCase):
-    """Every other icon is an original 32 x 32 design (examples/src/winterworks_icons32.py)."""
+class Icons16Test(unittest.TestCase):
+    """Every item icon is 16 x 16 in exact vanilla style (examples/src/winterworks_icons16.py)."""
+    # textures other areas own (the pearls and the Gucker's drops are being removed, the oysters added, by their owners)
+    OTHERS = re.compile(r"^(pearl.*|raw_oyster|cooked_oyster|gucker_.*|cooked_gucker_.*)$")
 
     @classmethod
     def setUpClass(cls):
-        import winterworks_icons32 as icons32
         import winterworks_vanilla_icons as icons
-        cls.icons32, cls.icons = icons32, icons
+        cls.icons = icons
 
     def test_the_two_scripts_agree_on_the_list(self):
-        self.assertEqual(set(self.icons32.ICONS), set(self.icons.DRAWN32))
+        self.assertEqual(set(self.icons.DRAWN), set(icons16.MODELS) | set(icons16.LEGACY))
+        self.assertLessEqual(set(icons16.MODELS), set(icons16.ICONS))
 
-    def test_committed_icons_match_the_specs(self):
-        for name in self.icons32.ICONS:
-            im = self.icons32.render(name)
-            self.assertEqual(im.size, (32, 32), name)
-            self.assertLessEqual({p[3] for p in im.getdata()}, {0, 255}, name)   # crisp: no soft edges
-            self.assertTrue(same(im, ASSETS / f"textures/item/{name}.png"), name)
+    def test_committed_icons_match_the_grids(self):
+        for name in icons16.ICONS:
+            self.assertTrue(same(icons16.image(name), ASSETS / f"textures/item/{name}.png"), name)
+            meta = ASSETS / f"textures/item/{name}.png.mcmeta"
+            want = icons16.mcmeta(name)
+            self.assertEqual(json.loads(meta.read_text()) if meta.exists() else None, want, name)
+        for name in icons16.MODELS:
             model = json.loads((ASSETS / f"models/item/{name}.json").read_text())
             self.assertEqual(model["textures"]["layer0"], f"winterworks:item/{name}", name)
+            parent = "minecraft:item/handheld" if name in icons16.HANDHELD else "minecraft:item/generated"
+            self.assertEqual(model["parent"], parent, name)
+        for name in icons16.STALE:
+            self.assertFalse((ASSETS / f"textures/item/{name}.png").exists(), name)
 
-    def test_no_elixirs(self):     # their own owner draws those
-        self.assertFalse({"soul_elixir", "elixir_of_greed", "cursed_elixir", "elixir_bottle"} & set(self.icons32.ICONS))
+    def test_vanilla_rules(self):
+        """16 x 16, hard edges, a vanilla-sized silhouette, a small palette (4-7 tones a material), never black."""
+        for name in icons16.ICONS:
+            for f in icons16.frames(name):
+                self.assertEqual(f.size, (16, 16), name)
+                px = list(f.getdata())
+                self.assertLessEqual({p[3] for p in px}, {0, 255}, f"{name}: no soft alpha")
+                opaque = [p for p in px if p[3]]
+                self.assertGreater(len(opaque), 40, f"{name}: a real silhouette")
+                self.assertLessEqual(len({p[:3] for p in opaque}), 24, f"{name}: a small palette, no noise")
+                self.assertEqual(weapon_icons.dark_edges(f), [], f"{name}: a black or near-black outline")
+
+    def test_every_item_texture_is_16px(self):
+        for path in sorted((ASSETS / "textures/item").glob("*.png")):
+            if self.OTHERS.match(path.stem):
+                continue
+            im = Image.open(path)
+            self.assertEqual(im.width, 16, path.name)
+            self.assertEqual(im.height % 16, 0, path.name)
+            self.assertEqual(im.height > 16, (path.parent / (path.name + ".mcmeta")).exists(), path.name)
 
 
 def dark_edge_pixels(im, limit=38):
@@ -225,11 +246,8 @@ def dark_edge_pixels(im, limit=38):
 
 class NoBlackOutlineTest(unittest.TestCase):
     """The user's rule: no icon in the mod has a black or near-black outline."""
-    # weapon icons (being redone by the weapons owner) and particle-only textures of 3D items (never a GUI icon)
-    ELSEWHERE = {"fang_dagger", "snowball_launcher", "netherite_spear_icon", "monolith_wand_icon",
-                 "obsidian_shield_icon", "end_glider_icon", "lionfish_dart", "withered_glaive", "locomotive",
-                 "dragon_locomotive", "fox_cart",
-                 "zombie_cart"}
+    # particle-only textures of the trains and carts (3D in every slot; never a GUI icon)
+    ELSEWHERE = {"locomotive", "dragon_locomotive", "fox_cart", "zombie_cart"}
 
     def test_drawn_icons(self):
         for path in sorted((ASSETS / "textures/item").rglob("*.png")):
@@ -301,12 +319,13 @@ class TurtleVanillaTest(unittest.TestCase):
     def test_gear_icons_and_layers_in_the_vanilla_turtle_palette(self):
         import winterworks_ocean_art as ocean
         import turtle_shell_armor as gear
-        allowed = {rgb(h) for h in ocean.TSG32.values()}
-        prism = {rgb(h) for h in gear.RAMPS["prism"]}
+        key, _, _ = icons16.ICONS["turtle_shell_helmet"]
+        allowed = {rgb(h) for h in key.values()}
+        prism = {rgb(key["p"])}
         for piece in ("helmet", "chestplate", "leggings", "boots"):
             rel = f"textures/item/turtle_shell_{piece}.png"
-            im = ocean.OUT[rel].convert("RGBA")
-            self.assertEqual(im.size, (32, 32), rel)
+            im = icons16.frames(f"turtle_shell_{piece}")[0]
+            self.assertEqual(im.size, (16, 16), rel)
             self.assertTrue(same(im, ASSETS / rel), rel)
             colours = {p[:3] for p in im.getdata() if p[3]}
             self.assertLessEqual(colours, allowed, rel)
@@ -314,8 +333,9 @@ class TurtleVanillaTest(unittest.TestCase):
             green = sum(1 for p in px if p[1] > p[0] + 10 and p[1] > p[2])
             self.assertGreater(green, 0.5 * len(px), f"{rel}: mostly turtle green and olive")
             teal = sum(1 for p in px if p in prism)
-            self.assertLess(teal, (0.25 if piece == "helmet" else 0.08) * len(px), f"{rel}: prismarine accents only")
-            self.assertGreaterEqual(len(colours), 18, f"{rel}: textured, not flat")
+            self.assertLess(teal, 0.08 * len(px), f"{rel}: prismarine accents only")
+            self.assertGreaterEqual(len(colours), 7, f"{rel}: textured, not flat")
+        prism = {rgb(h) for h in gear.RAMPS["prism"]}
         for n in (1, 2):
             rel = f"textures/models/armor/turtle_shell_layer_{n}.png"
             self.assertTrue(same(ocean.OUT[rel], ASSETS / rel), rel)

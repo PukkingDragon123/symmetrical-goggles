@@ -212,7 +212,8 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
     * **The roar**, at each phase change (1.7 s): bubbles burst from it and the guardians arrive at 0.8 s.
   * It dies as vanilla's does (vanilla's one-second death).
 * Drops the **Elder Guardian Eye** (`elder_guardian_eye`). Guardians drop 1-3 **Guardian Scales** (`guardian_scale`).
-* **Eye of the Ocean** (`eye_of_the_ocean`): the Elder Guardian Eye in the centre of 8 Guardian Scales (a crafting
+* **Eye of the Ocean** (`eye_of_the_ocean`; its eye is the elder guardian's own, pale and ridged with an orange-red
+  iris round a rectangular pupil: ROUND_2.md section 9): the Elder Guardian Eye in the centre of 8 Guardian Scales (a crafting
   grid holds 9). A placeable magical block like a Conduit (an animated floating eye in a cage of scales) that works
   underwater **and on land**: its owner and trusted players within 32 blocks get Conduit Power; anyone else who tries to
   break blocks in that range gets Mining Fatigue III. Placing it makes you its owner.

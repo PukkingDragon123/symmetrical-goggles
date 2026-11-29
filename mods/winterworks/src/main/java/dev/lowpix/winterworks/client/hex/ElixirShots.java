@@ -32,7 +32,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 /**
  * Dev-only screenshots of the elixirs (client.hex.ElixirFlaskRenderer): with -Dwinterworks.elixirshots=true (e.g. in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a flat world with a nether-brick wall, puts
- * the elixirs in the hotbar (their 32 x 32 icons), holds the Soul Elixir in first person, drinks it (in slow motion, so
+ * the elixirs in the hotbar (their 3D flasks), holds the Soul Elixir in first person, drinks it (in slow motion, so
  * the tipped flask is caught), shows it in third person, then all four in item frames and on the ground. It saves
  * screenshots/elixirs_v3_*.png and quits.
  */

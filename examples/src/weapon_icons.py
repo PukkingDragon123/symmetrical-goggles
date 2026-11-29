@@ -117,13 +117,24 @@ def dark_edges(im, limit=NEAR_BLACK):
     return out
 
 
+def owned_by_icons16(name):
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import winterworks_icons16
+    return name in winterworks_icons16.ICONS
+
+
 def save(im, name, item_dir=ITEM_DIR, preview=None, background=(139, 139, 139, 255)):
     """Writes textures/item/<name>.png (and a 256 px preview on a slot-grey ground into `preview`, if given); returns the
-    path."""
-    os.makedirs(item_dir, exist_ok=True)
+    path. An icon examples/src/winterworks_icons16.py owns (the 16 x 16 icons in vanilla's style) is not written: the
+    older 32 x 32 drawings stay previews."""
     path = os.path.join(item_dir, name + ".png")
-    im.save(path)
-    print(path)
+    if item_dir == ITEM_DIR and owned_by_icons16(name):
+        print("skipped (winterworks_icons16.py draws it):", name)
+    else:
+        os.makedirs(item_dir, exist_ok=True)
+        im.save(path)
+        print(path)
     if preview:
         os.makedirs(preview, exist_ok=True)
         sheet = Image.new("RGBA", (288, 288), background)

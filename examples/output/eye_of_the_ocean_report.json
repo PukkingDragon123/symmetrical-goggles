@@ -12,7 +12,7 @@
   ],
   "atlas_fill": 0.75,
   "texel_density": 2.0,
-  "colors_used": 40,
+  "colors_used": 34,
   "palette": {
     "prismarine": [
       "#10221f",
@@ -49,30 +49,23 @@
       "#f8cf86"
     ],
     "sclera": [
-      "#3c3440",
-      "#5a5260",
-      "#7a7280",
-      "#9e96a0",
-      "#c1bbbf",
-      "#dcd7d6",
-      "#efebe8",
-      "#fbf9f6"
+      "#4a4440",
+      "#6a625a",
+      "#8a8278",
+      "#a89f94",
+      "#c4bcb0",
+      "#dcd5ca",
+      "#ece6dc",
+      "#f8f4ee"
     ],
     "iris": [
-      "#2a0c04",
-      "#5a2108",
-      "#a0420e",
-      "#d8701c",
-      "#f5ae3e",
-      "#ffd88a",
-      "#ffffff"
-    ],
-    "tissue": [
-      "#3a1820",
-      "#5e2a36",
-      "#8a4552",
-      "#b56a76",
-      "#d998a0"
+      "#2e1e1c",
+      "#6e2010",
+      "#a83818",
+      "#d85a24",
+      "#f28a3e",
+      "#ffc48a",
+      "#fff4e6"
     ]
   },
   "bounds": {

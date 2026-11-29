@@ -212,7 +212,7 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 * No black outlines on any icon or sprite, anywhere.
 * No sawtooth, zigzag or row-of-triangles ("teeth saw") patterns or serrated trims on any model, texture or effect.
 * Bosses read as majestic, not creepy: stylised gem-like eyes, no fleshy or veiny details.
-* The vanilla icon pack is withdrawn. **Mod item icons are 32 x 32, detailed, original designs** with a crisp
+* The vanilla icon pack is withdrawn. (Superseded by section 9: 16 x 16 in exact vanilla style.) ~~**Mod item icons are 32 x 32, detailed, original designs**~~ with a crisp
   Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
   hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
   models in the inventory.
@@ -228,4 +228,33 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   surfacing and shard drops stay; hidden, vanilla's head and flippers tuck in). The Turtle Shell diving set keeps its
   construction, made of textured turtle ("a lot more like a turtle, a lot more textured"): real scutes (seams, raised
   bevels, growth rings, worn chips) in the vanilla turtle's greens, a cream plastron, olive and green skin scales,
-  prismarine only as small teal accents, no brass; its four icons stay 32 x 32 originals in that look. See OCEAN_UPDATE.md sections 4 and 5.
+  prismarine only as small teal accents, no brass; its four icons are 16 x 16 originals in that look (section 9). See OCEAN_UPDATE.md sections 4 and 5.
+
+## 9. Round 4: every icon 16 x 16 in exact vanilla style; weapons 3D in slots (owner: ICONS)
+
+The user's final direction (it overrides the 32 x 32 rule of sections 1.4 and 8): "Remake ALL icons in exact Minecraft
+style. Weapons etc. use 3D models. No slop, no lazy."
+
+* **Every flat item icon is 16 x 16, exactly vanilla's size and style**, drawn pixel by pixel as grid strings in
+  `examples/src/winterworks_icons16.py` (no procedural noise). Each was drawn after studying the 3-5 most similar vanilla
+  icons side by side (scratchpad only; no Mojang pixel is copied or shipped): the same silhouette scale in the frame,
+  4-7 tones a material, light from the top left, a 1 px outline in a darker shade of the colour it borders (never black:
+  every silhouette pixel keeps a luma of at least 44), vanilla's sparse dithering. The cursed and hexed books are 16 x 16
+  too, on vanilla's book build, their one emblem glowing up and down (8 frames). The Amberwood wood set stays vanilla's
+  oak recoloured; block items keep their block models; plants (the End Bloom, End grasses) keep their own art.
+* **Weapons and the like show their 3D models in slots too**: the Fang Dagger, Withered Javelin, Monolith Wand, Lionfish
+  Dart, Obsidian Shield, Monolith Bulwark, Snowball Launcher and the four elixirs (the End Glider, hex blocks, carts,
+  skulls and the Eye of the Ocean already were). `client.weapons.WeaponIcons#gui` measures the renderer's own layout once
+  (its vertices, through a bounds-only vertex consumer) in a three-quarter view (blades and the javelin turned like a
+  presented sword, shields at vanilla's shield angle, the launcher side on, flasks from above) and scales and centres it
+  so it fills the slot; the item models are lit from the side (`gui_light: side`). The flat 16 x 16 textures of these
+  items are only their particles and the fallback while a model is missing. The javelin's Soul Heat shows on its model,
+  so the heat icons are gone.
+* **The Elder Guardian Eye** is vanilla's elder guardian eye: a cube-ish pale cream-grey eye with ridges, an orange-red
+  iris band and a dark rectangular pupil in a fragment of its pale prismarine body. The **Eye of the Ocean** holds the
+  same eye (its texture and glow repainted: examples/src/eye_of_the_ocean.py, exported with `--texture-only`).
+* The Gucker Dust request was dropped (the Gucker and its drops are being removed in another change); the Pearl items
+  and oysters are their owners'. Those textures are left as they are.
+* Tests: tests/test_winterworks_icons.py (`Icons16Test`: every item texture 16 px wide, the grids match the committed
+  textures and .mcmeta, small palettes, hard alpha, no black outline; the weapons draw `WeaponIcons.gui` in the GUI).
+  Screenshots: docs/screenshots/icons16_*.png (`-Dwinterworks.modiconshots=true`, client.icons.ModIconShots).

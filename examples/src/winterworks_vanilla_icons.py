@@ -7,7 +7,7 @@
 
 The user's rules: only the Amberwood wood set, which IS vanilla's oak set in another wood, keeps vanilla's icons and
 door and trapdoor textures recoloured as the game builds its block/item atlas (so no Mojang pixel ships in our jar);
-every other icon is an original 32 x 32 design (examples/src/winterworks_icons32.py), and block items show their 3D
+every other icon is an original 16 x 16 design in vanilla's style (examples/src/winterworks_icons16.py), and block items show their 3D
 block models (`THREE_D` here). Vanilla's own `paletted_permutations` atlas source does the recolouring (the source armour
 trims use; assets/minecraft/atlases/blocks.json): for every texture of a *family* it reads a palette key (a strip of the
 vanilla colours we recolour) and, per permutation, our palette strip of the same length, and adds the sprite
@@ -255,7 +255,6 @@ ICONS = {
     "amberwood_hanging_sign": [S("oak", "item/oak_hanging_sign", "amberwood")],
     "amberwood_door": [S("oak", "item/oak_door", "amberwood")],
 }
-HANDHELD = {"heavy_shears", "void_rod"}          # held like a tool (vanilla's shears are generated; ours are heavy)
 # block items whose flat icon gave way to the block's own 3D model (vanilla's block display: gui 30/225/0, 0.625)
 BLOCK_DISPLAY = {
     "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
@@ -279,15 +278,13 @@ BLOCKS = {
 REPLACED = ([f"textures/item/{n}.png" for n in ICONS] + [f"textures/block/{n}.png" for n in BLOCKS]
             + [f"textures/item/{n}.png" for n in [*EGGS, *THREE_D]])
 # what the other art scripts must not write any more (winterworks_*_art.py, *_pixels.py skip these)
-# the 32 x 32 icons drawn by examples/src/winterworks_icons32.py (its ICONS; tests check the two lists agree)
-DRAWN32 = ("fur_coat", "amber_shard", "frost_crystal", "monolith_eye", "heavy_shears", "icebreaker_horn", "icicle",
-           "cobble_ball", "polar_bear_fur", "mauler_fang", "wither_bone", "fur_hood", "fur_leggings", "fur_boots",
-           "raw_anglerfish", "cooked_anglerfish", "gucker_meat", "cooked_gucker_meat", "obsidian_shard", "void_rod",
-           "enderfly_wing", "gucker_gland", "end_pollen", "end_bulb", "stew_of_eclipse", "angler_lure",
-           "anglerfish_bucket", "lionfish", "cooked_lionfish", "elder_guardian_eye", "guardian_scale",
-           "turtle_shell_shard",
-           "amberwood_bloom")
-OWNED = set(REPLACED) | {f"textures/item/{n}.png" for n in [*REDRAWN, *DRAWN32]}
+# the 16 x 16 icons drawn by examples/src/winterworks_icons16.py: DRAWN are those whose plain item model we write here,
+# ICONS16 every texture that script owns (books, armour, the 3D items' particles too)
+import winterworks_icons16 as _icons16  # noqa: E402  (no side effects)
+DRAWN = tuple(_icons16.MODELS) + tuple(_icons16.LEGACY)
+ICONS16 = tuple(_icons16.ICONS)
+HANDHELD = set(_icons16.HANDHELD)
+OWNED = set(REPLACED) | {f"textures/item/{n}.png" for n in [*REDRAWN, *ICONS16, *_icons16.LEGACY, *_icons16.STALE]}
 
 
 # ====================================================================== writing
@@ -321,7 +318,7 @@ def item_model(name):
         return {"parent": "minecraft:block/dragon_egg", "textures": {"all": tex, "particle": tex}}
     if name in THREE_D:     # with vanilla's block display, as some of these block models have no block/block parent
         return {"parent": THREE_D[name], "display": BLOCK_DISPLAY}
-    if name in REDRAWN or name in DRAWN32:
+    if name in REDRAWN or name in DRAWN:
         parent = "minecraft:item/handheld" if name in HANDHELD else "minecraft:item/generated"
         return {"parent": parent, "textures": {"layer0": f"{M}:item/{name}"}}
     layers = ICONS[name]
@@ -353,7 +350,7 @@ def write_data(write=None):
             fh.write("\n")
     write = write or default
     write(str(ATLAS), atlas())
-    for name in [*ICONS, *EGGS, *REDRAWN, *THREE_D, *DRAWN32]:
+    for name in [*ICONS, *EGGS, *REDRAWN, *THREE_D, *DRAWN]:
         write(str(ASSETS / "models/item" / f"{name}.json"), item_model(name))
 
 

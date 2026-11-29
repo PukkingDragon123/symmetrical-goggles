@@ -23,7 +23,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The Lionfish Dart, the lowpix model {@code lionfish_dart} (bones dart, fins; clip idle: the fins ripple), in 3D in the
- * hands, on the ground, in item frames and in flight, and its 16 x 16 icon in slots (WeaponIcons).
+ * hands, on the ground, in item frames, in flight and in slots (WeaponIcons#gui).
  *
  * <p>The model's root joint is the grip, the point up (Minecraft model -Y). In the item it is laid along the sprite
  * diagonal like a sword (in third person the grip at item (3.5, 3.5, 8) px, where a sword's handle is; in first person
@@ -54,8 +54,11 @@ public class LionfishDartRenderer implements BuiltinItemRendererRegistry.Dynamic
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (mode == ItemDisplayContext.GUI) {
-            WeaponIcons.draw(WeaponIcons.LIONFISH_DART, stack, mode, pose, buffers, light, overlay);
+        if (mode == ItemDisplayContext.GUI) {   // the 3D dart in slots too, turned three-quarters
+            if (!WeaponIcons.gui("lionfish_dart", WeaponIcons.BLADE, 1.0f, pose, buffers,
+                    (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+                WeaponIcons.draw(WeaponIcons.LIONFISH_DART, stack, mode, pose, buffers, light, overlay);
+            }
             return;
         }
         Minecraft mc = Minecraft.getInstance();
