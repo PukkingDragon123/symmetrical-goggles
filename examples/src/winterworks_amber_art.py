@@ -700,12 +700,33 @@ paint_box(chest_boat, CHESTP, 0, 59, 2, 4, 1, top=["LI"], bottom=["Ii"], right=[
           left=["I", "I", "i", "i"], front=["LI", "Ii", "Ii", "ii"], back=["LI", "Ii", "Ii", "ii"])
 put("textures/entity/chest_boat/amberwood.png", chest_boat)
 
-# amberwood_bloom: the Amberwood's flower, planted as its sapling and worn as the crown of flowers on every trunk
-# and arm top. Its plant (the cross) is vanilla's cherry sapling recoloured (winterworks_vanilla_icons.py); these are
-# its colours, for the flat crown in its block model.
+# amberwood_bloom: the Amberwood's flower, planted as its sapling (it grows into the tree) and worn as the crown of
+# flowers on every trunk and arm top. Drawn like a vanilla sapling (no outline, a few tones, lit from the top-left):
+# a fleshy sage stem that forks into three waxy cup flowers, pale cream petals blushing dusty apricot in the shade, a
+# yellow heart of stamens, a few pale spines and a little leaf on the stem.
 BLOOM = {"p": "#b0846e", "P": "#cc9f84", "q": "#e4c2a2", "Q": "#f3dec4", "h": "#fff6e6",      # petals
          "c": "#f3d36c", "C": "#c6913a", "k": "#8a5a3c",                                    # heart, throat
          "t": "#3f4c33", "T": "#596a45", "u": "#788c5c", "U": "#9db07c", "x": "#ece6cf"}      # stem, spines
+BLOOM_PLANT = """
+.... .... .... ....
+.... ..hQ Qh.. ....
+.... .hQq qQh. ....
+.... qQcc ccQq ....
+.... pqcC Ckqp ....
+.hQ. .pqk kqp. ....
+hQqQ h.pP Pp.. hQh.
+qcCq Q..u T..h QqQq
+pkCq p.uU Tt.q cCcq
+.pqp ..uU Tt.p kCqp
+..ux ..uU Tt.. pqp.
+..UT u.uU Ttu. Tu..
+...U Tu.U TuT. x...
+.... UTuU TtT. ....
+.... .UuU Tt.. ....
+.... .tuT Tt.. ....
+"""
+block("amberwood_bloom", pal(BLOOM), BLOOM_PLANT)
+item("amberwood_bloom", pal(BLOOM), BLOOM_PLANT)
 # seen from above (the flat crown in the bloom's block model, 12 px up): the three open cups of the plant with
 # buds and sage bracts between them, kept to the middle so it suits a planted bloom and a tree crown alike
 block("amberwood_bloom_top", pal(BLOOM), """
@@ -875,7 +896,10 @@ frames("cave_dust", DUST, ["""
 
 # ====================================================================== output
 def write_all():
+    from winterworks_vanilla_icons import OWNED   # now drawn elsewhere: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cross",
   "textures": {
-    "cross": "minecraft:block/short_grass_winterworks_end_grass"
+    "cross": "winterworks:block/end_grass"
   }
 }

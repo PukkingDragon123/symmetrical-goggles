@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "minecraft:item/leather_chestplate_winterworks_fur"
+    "layer0": "winterworks:item/fur_coat"
   }
 }

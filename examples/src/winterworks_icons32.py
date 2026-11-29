@@ -148,8 +148,8 @@ ICONS["icebreaker_horn"] = spec([
      "part": "ring3", "z": 2, "clip": ["horn"]},
     {"type": "ellipse", "center": [6, 26], "radii": [3.2, 2.4], "angle": -35, "material": "cut", "form": "flat",
      "part": "cut", "z": 3},
-], {"horn": {"base": "#8fb8d8", "steps": 8, "hue_shift": 18, "contrast": 1.4, "spec": 0.7, "texture": "stone"},
-    "ring": {"base": "#4c7298", "steps": 3},
+], {"horn": {"base": "#d4d8e2", "steps": 8, "hue_shift": 22, "contrast": 1.4, "spec": 0.7, "texture": "stone"},
+    "ring": {"base": "#8a98b0", "steps": 3},
     "cut": {"base": "#cfe2ee", "steps": 4}}, seed=23)
 
 # ---------------------------------------------------------------- shared materials of the cold set
@@ -188,24 +188,27 @@ ICONS["cobble_ball"] = spec([
 # ---------------------------------------------------------------- polar bear fur: a polar bear's pelt laid flat: head and
 # round ears at the top, four paws spread with dark claws, thick white fur
 ICONS["polar_bear_fur"] = spec([
-    {"type": "ellipse", "center": [16, 18], "radii": [9, 9.5], "material": "fur", "form": "pillow", "part": "body"},
-    {"type": "ellipse", "center": [6, 11], "radii": [4.2, 2.6], "angle": -35, "material": "fur", "form": "dome",
-     "part": "paw1", "z": 0.5, "bias": 0.06},
-    {"type": "ellipse", "center": [26, 11], "radii": [4.2, 2.6], "angle": 35, "material": "fur", "form": "dome",
-     "part": "paw2", "z": 0.5},
-    {"type": "ellipse", "center": [6, 26], "radii": [4.2, 2.6], "angle": 35, "material": "fur", "form": "dome",
-     "part": "paw3", "z": 0.5, "bias": -0.04},
-    {"type": "ellipse", "center": [26, 26], "radii": [4.2, 2.6], "angle": -35, "material": "fur", "form": "dome",
-     "part": "paw4", "z": 0.5, "bias": -0.1},
-    {"type": "ellipse", "center": [16, 7], "radii": [5, 4.4], "material": "fur", "form": "dome", "part": "head", "z": 2,
-     "bias": 0.08},
-    {"type": "ellipse", "center": [12, 3.6], "radii": [1.8, 1.6], "material": "fur", "form": "dome", "part": "ear1", "z": 1.5},
-    {"type": "ellipse", "center": [20, 3.6], "radii": [1.8, 1.6], "material": "fur", "form": "dome", "part": "ear2", "z": 1.5},
-    {"type": "pixels", "at": [14, 7], "art": ["k..k", ".nn.", ".nn."], "key": {"k": "#3e3846", "n": "#4a4452"}},
-    {"type": "pixels", "at": [2, 9], "art": ["c.", ".c"], "key": {"c": "#5a5262"}},
-    {"type": "pixels", "at": [28, 9], "art": [".c", "c."], "key": {"c": "#5a5262"}},
-    {"type": "pixels", "at": [2, 27], "art": [".c", "c."], "key": {"c": "#5a5262"}},
-    {"type": "pixels", "at": [28, 27], "art": ["c.", ".c"], "key": {"c": "#5a5262"}},
+    {"type": "ellipse", "center": [16, 18], "radii": [8, 10.5], "material": "fur", "form": "bevel", "bevel": 1.5,
+     "part": "body"},
+    {"type": "polygon", "points": [[10, 11], [3, 7], [1, 10], [7, 15]], "material": "fur", "form": "bevel", "bevel": 1,
+     "part": "leg1", "z": 0.5, "bias": 0.06},
+    {"type": "polygon", "points": [[22, 11], [29, 7], [31, 10], [25, 15]], "material": "fur", "form": "bevel",
+     "bevel": 1, "part": "leg2", "z": 0.5},
+    {"type": "polygon", "points": [[10, 24], [3, 29], [1, 26], [7, 21]], "material": "fur", "form": "bevel", "bevel": 1,
+     "part": "leg3", "z": 0.5, "bias": -0.04},
+    {"type": "polygon", "points": [[22, 24], [29, 29], [31, 26], [25, 21]], "material": "fur", "form": "bevel",
+     "bevel": 1, "part": "leg4", "z": 0.5, "bias": -0.1},
+    {"type": "ellipse", "center": [16, 6.5], "radii": [3.8, 3.4], "material": "fur", "form": "bevel", "bevel": 1,
+     "part": "head", "z": 2, "bias": 0.06},
+    {"type": "ellipse", "center": [12.6, 3.8], "radii": [1.4, 1.3], "material": "fur", "form": "flat", "part": "ear1",
+     "z": 1.5},
+    {"type": "ellipse", "center": [19.4, 3.8], "radii": [1.4, 1.3], "material": "fur", "form": "flat", "part": "ear2",
+     "z": 1.5},
+    {"type": "pixels", "at": [14, 6], "art": ["k..k", ".nn."], "key": {"k": "#3e3846", "n": "#4a4452"}},
+    {"type": "pixels", "at": [1, 9], "art": ["c.", ".c"], "key": {"c": "#5a5262"}},
+    {"type": "pixels", "at": [29, 9], "art": [".c", "c."], "key": {"c": "#5a5262"}},
+    {"type": "pixels", "at": [1, 26], "art": [".c", "c."], "key": {"c": "#5a5262"}},
+    {"type": "pixels", "at": [29, 26], "art": ["c.", ".c"], "key": {"c": "#5a5262"}},
 ], {"fur": FUR}, seed=37)
 
 # ---------------------------------------------------------------- Frost Mauler fang: a great curved ivory fang, its root
@@ -217,7 +220,7 @@ ICONS["mauler_fang"] = spec([
      "part": "root", "z": 2, "clip": ["fang"]},
     {"type": "stroke", "points": [[9, 21], [14, 15], [19, 10]], "width": 0.7, "material": "glint", "form": "flat",
      "part": "glint", "z": 3},
-], {"ivory": {"base": "#e2dac2", "steps": 7, "hue_shift": 12, "contrast": 1.35, "spec": 0.6},
+], {"ivory": {"ramp": ["#8a8274", "#aca492", "#cac4b2", "#e2dccc", "#f2eee4", "#fdfbf6"], "spec": 0.6},
     "frost": {"base": "#8fb0c8", "steps": 5, "hue_shift": 20, "texture": "crystal"},
     "glint": {"base": "#fbf8ec", "steps": 2}}, seed=41)
 
@@ -367,6 +370,269 @@ ICONS["gucker_meat"] = gucker_cut({"skin": "#9c94a4", "flesh": "#cf96b6", "ring"
                                    "bar": "#6a3a5e", "vert": "#ece6d8"})
 ICONS["cooked_gucker_meat"] = gucker_cut({"skin": "#86644e", "flesh": "#b67a56", "ring": "#cc966a", "belly": "#a88a60",
                                           "bar": "#4e2e2a", "vert": "#e6d6b8"})
+
+
+# ---------------------------------------------------------------- the End
+# Obsidian shard: a knapped blade of obsidian, glassy violet-black, a sharp lit edge and a violet sheen
+ICONS["obsidian_shard"] = spec([
+    {"type": "polygon", "points": [[5, 28], [9, 19], [15, 11], [22, 5], [27, 3], [26, 8], [21, 16], [14, 23], [8, 28]],
+     "material": "obsidian", "form": "ridge", "part": "blade"},
+    {"type": "polygon", "points": [[9, 22], [14, 15], [20, 9], [17, 15], [12, 21]], "material": "obsidian",
+     "form": "flat", "part": "facet", "z": 2, "bias": 0.25},
+], {"obsidian": {"base": "#4a3a68", "steps": 8, "hue_shift": 24, "spec": 1.0, "spec_threshold": 0.9, "contrast": 1.6,
+                 "rim": 1.0, "texture": "crystal"}}, seed=61)
+
+# Void Rod: a rod of void crystal in four joints, violet light leaking from the seams between them
+ICONS["void_rod"] = spec([
+    {"type": "stroke", "points": [[5, 27], [27, 5]], "width": 3.6, "material": "void", "form": "cylinder", "part": "rod",
+     "stripes": {"from": [5, 27], "to": [27, 5], "period": 7.5, "duty": 0.16, "amount": 0.55}},
+    {"type": "ellipse", "center": [27, 5], "radii": [2.4, 2.4], "material": "void", "form": "dome", "part": "tip", "z": 2,
+     "bias": 0.15},
+    {"type": "ellipse", "center": [5, 27], "radii": [2.2, 2.2], "material": "void", "form": "dome", "part": "butt", "z": 2,
+     "bias": -0.15},
+    {"type": "pixels", "at": [10, 20], "art": [".S", "S."], "key": {"S": "#e8ccff"}},
+    {"type": "pixels", "at": [15, 15], "art": [".S", "S."], "key": {"S": "#e8ccff"}},
+    {"type": "pixels", "at": [20, 10], "art": [".S", "S."], "key": {"S": "#e8ccff"}},
+], {"void": {"base": "#5a3c8e", "steps": 8, "hue_shift": 26, "spec": 1.0, "contrast": 1.6, "texture": "crystal"}},
+    seed=67)
+
+# Enderfly wing: a long insect wing from our Enderfly, lavender membrane between darker veins, its pink spot near the tip
+ICONS["enderfly_wing"] = spec([
+    {"type": "polygon", "points": [[4, 27], [7, 20], [13, 12], [20, 6], [26, 3], [29, 5], [27, 11], [21, 18], [13, 24],
+                                   [7, 28]],
+     "material": "membrane", "form": "pillow", "bevel": 2, "part": "wing"},
+    {"type": "stroke", "points": [[5, 26], [14, 17], [27, 5]], "width": 1.0, "material": "vein", "form": "flat",
+     "part": "v1", "z": 2, "clip": ["wing"]},
+    {"type": "stroke", "points": [[9, 23], [17, 19], [24, 12]], "width": 0.8, "material": "vein", "form": "flat",
+     "part": "v2", "z": 2, "clip": ["wing"]},
+    {"type": "stroke", "points": [[8, 21], [13, 13], [19, 8]], "width": 0.8, "material": "vein", "form": "flat",
+     "part": "v3", "z": 2, "clip": ["wing"]},
+    {"type": "ellipse", "center": [23.5, 8.5], "radii": [2.6, 2.0], "angle": -40, "material": "spot", "form": "dome",
+     "part": "spot", "z": 3},
+], {"membrane": {"base": "#b8a6d6", "steps": 7, "hue_shift": 18, "contrast": 1.3, "spec": 0.5},
+    "vein": {"base": "#6a5288", "steps": 3},
+    "spot": {"base": "#e06ab8", "steps": 4, "hue_shift": 12}}, seed=71)
+
+# Gucker gland: a glossy sac from the Gucker's throat, the pink-violet of its mouth, a short curled duct, a wet glint
+ICONS["gucker_gland"] = spec([
+    {"type": "stroke", "points": [[19, 11], [22, 6], [25, 4], [27, 6]], "width": 2.4, "material": "duct",
+     "form": "cylinder", "part": "duct", "z": 0},
+    {"type": "ellipse", "center": [14, 19], "radii": [10, 8.5], "angle": -20, "material": "sac", "form": "dome",
+     "part": "sac", "z": 1},
+    {"type": "pixels", "at": [8, 13], "art": [".WW", "Ww.", "w.."], "key": {"W": "#fbeef6", "w": "#ecc6dc"}},
+], {"sac": {"base": "#c07aa4", "steps": 7, "hue_shift": -14, "contrast": 1.35, "spec": 0.8, "texture": "organic"},
+    "duct": {"base": "#9a5f86", "steps": 5, "hue_shift": -10},
+    "vein": {"base": "#8a4a74", "steps": 2}}, seed=73)
+
+# End Pollen: a little heap of glowing golden pollen off an End Bloom, a few grains drifting up, glinting violet
+ICONS["end_pollen"] = spec([
+    {"type": "ellipse", "center": [16, 24], "radii": [12, 6], "material": "pollen", "form": "dome", "part": "heap"},
+    {"type": "ellipse", "center": [15, 20], "radii": [7, 5], "material": "pollen", "form": "dome", "part": "top", "z": 1,
+     "bias": 0.12},
+    {"type": "pixels", "at": [6, 5], "art": ["....v.........", "...vVv.....g..", "....v..g......", "..........v...",
+                                          ".g.....v..vVv.", "...........v..", ".....g........", "..............",
+                                          "........g....."],
+     "key": {"v": "#c8a0ff", "V": "#f2e8ff", "g": "#ffe68a"}},
+], {"pollen": {"base": "#eec24a", "steps": 7, "hue_shift": 22, "contrast": 1.3, "texture": "stone", "emissive": 0.4}},
+    seed=79)
+
+# End Bulb: the End Bloom's fat violet bulb in a tangle of pale roots, a curled tendril on top, dusted with pollen
+ICONS["end_bulb"] = spec([
+    {"type": "ellipse", "center": [16, 13], "radii": [9.5, 8.5], "material": "bulb", "form": "dome", "part": "bulb",
+     "z": 1},
+    {"type": "stroke", "points": [[8, 15], [9, 20], [13, 23], [18, 22]], "width": 1.6, "material": "root",
+     "form": "cylinder", "part": "r1", "z": 2},
+    {"type": "stroke", "points": [[24, 14], [23, 19], [19, 23], [15, 25], [11, 25]], "width": 1.5, "material": "root",
+     "form": "cylinder", "part": "r2", "z": 2.1, "bias": -0.08},
+    {"type": "stroke", "points": [[14, 23], [12, 27], [9, 28]], "width": 1.4, "material": "root", "form": "cylinder",
+     "part": "r3", "z": 2},
+    {"type": "stroke", "points": [[19, 23], [21, 27], [24, 28]], "width": 1.3, "material": "root", "form": "cylinder",
+     "part": "r4", "z": 2},
+    {"type": "stroke", "points": [[16, 5], [17, 2.5], [21, 1.5], [23, 3]], "width": 1.4, "material": "root",
+     "form": "cylinder", "part": "tendril", "z": 2},
+    {"type": "pixels", "at": [10, 8], "art": ["P.......", "......p.", "........", "...P....", ".......P", "p......."],
+     "key": {"P": "#ffe68a", "p": "#f6c84c"}},
+], {"bulb": {"base": "#8e3ec6", "steps": 7, "hue_shift": 22, "contrast": 1.35, "spec": 0.6, "texture": "organic"},
+    "root": {"base": "#cfc2bc", "steps": 5, "hue_shift": 10}}, seed=83)
+
+# Stew of Eclipse: a wooden bowl of dark violet stew, a golden eclipse ring floating on it
+ICONS["stew_of_eclipse"] = spec([
+    {"type": "polygon", "points": [[3, 15], [29, 15], [26, 24], [20, 28], [12, 28], [6, 24]], "material": "wood",
+     "form": "pillow", "bevel": 3, "part": "bowl"},
+    {"type": "ellipse", "center": [16, 15], "radii": [13, 4.6], "material": "wood", "form": "flat", "part": "rim", "z": 1,
+     "bias": 0.15},
+    {"type": "ellipse", "center": [16, 15], "radii": [11.5, 3.4], "material": "stew", "form": "dome", "part": "stew",
+     "z": 2},
+    {"type": "ellipse", "center": [16, 14.5], "radii": [4.4, 2.2], "material": "gold", "form": "flat", "part": "ring",
+     "z": 3},
+    {"type": "ellipse", "center": [16, 14.5], "radii": [3.0, 1.4], "material": "dark", "form": "flat", "part": "disc",
+     "z": 4},
+], {"wood": {"base": "#8a6232", "steps": 7, "hue_shift": 14, "contrast": 1.3, "texture": "wood"},
+    "stew": {"base": "#4a1a6a", "steps": 5, "hue_shift": 20, "texture": "liquid"},
+    "gold": {"base": "#f0c050", "steps": 4, "emissive": 1.0},
+    "dark": {"base": "#1c0c2a", "steps": 2}}, seed=89)
+
+# ---------------------------------------------------------------- the sea
+# Angler Lure: the anglerfish's lure, cut free: its curled maroon stalk ending in a glowing cyan bulb
+ICONS["angler_lure"] = spec([
+    {"type": "stroke", "points": [[6, 29], [7, 23], [12, 19], [16, 17], [17, 13]], "width": 2.0, "material": "stalk",
+     "form": "cylinder", "part": "stalk"},
+    {"type": "ellipse", "center": [19, 9], "radii": [6, 6], "material": "bulb", "form": "dome", "part": "bulb", "z": 2},
+    {"type": "pixels", "at": [15, 5], "art": ["WW.", "Ww.", "w.."], "key": {"W": "#ffffff", "w": "#c8fbff"}},
+    {"type": "pixels", "at": [23, 2], "art": ["..f", ".f.", "..."], "key": {"f": "#9af6f2"}},
+], {"stalk": {"base": "#72484b", "steps": 6, "hue_shift": 12, "texture": "organic"},
+    "bulb": {"base": "#5ad8de", "steps": 7, "hue_shift": 18, "emissive": 1.0, "spec": 1.0}}, seed=97)
+
+# Bucket of Anglerfish: an iron bucket of sea water, our anglerfish's toothy head and glowing lure poking out
+ICONS["anglerfish_bucket"] = spec([
+    {"type": "polygon", "points": [[5, 13], [27, 13], [25, 29], [7, 29]], "material": "iron", "form": "pillow",
+     "bevel": 3, "part": "bucket"},
+    {"type": "ellipse", "center": [16, 13], "radii": [11.5, 3.6], "material": "iron", "form": "flat", "part": "rim",
+     "z": 1, "bias": 0.18},
+    {"type": "ellipse", "center": [16, 13], "radii": [10, 2.6], "material": "water", "form": "dome", "part": "water",
+     "z": 2},
+    {"type": "polygon", "points": [[9, 13], [12, 6], [20, 5], [24, 9], [23, 13]], "material": "skin", "form": "pillow",
+     "bevel": 2, "part": "head", "z": 3},
+    {"type": "polygon", "points": [[10, 11], [16, 9], [16, 13], [10, 13]], "material": "maw", "form": "flat",
+     "part": "maw", "z": 4},
+    {"type": "pixels", "at": [11, 10], "art": ["t.t..", ".....", "T..T."], "key": {"t": "#eef4f2", "T": "#c8d2d0"}},
+    {"type": "pixels", "at": [18, 7], "art": ["e"], "key": {"e": "#d2dcdb"}},
+    {"type": "stroke", "points": [[17, 5], [16, 2], [12, 1.5]], "width": 1.3, "material": "skin", "form": "cylinder",
+     "part": "stalk", "z": 3},
+    {"type": "pixels", "at": [8, 0], "art": [".bb.", "bWbB", ".BB."], "key": {"b": "#5ad8de", "W": "#ffffff", "B": "#19a3ac"}},
+], {"iron": {"base": "#a8adb6", "steps": 7, "hue_shift": 16, "spec": 0.9, "contrast": 1.4, "texture": "metal"},
+    "water": {"base": "#3a6ad0", "steps": 5, "hue_shift": 16, "texture": "liquid"},
+    "skin": {"base": "#5a343c", "steps": 6, "hue_shift": 12, "texture": "organic"},
+    "maw": {"base": "#3a0e1a", "steps": 2}}, seed=101)
+
+
+# the lionfish, from our lionfish model (examples/src/lionfish.py, textures/entity/lionfish.png): a red body barred with
+# cream, a big gold eye, long banded spines fanned up from its back and down from its chest. Raw, and cooked.
+def lionfish(c):
+    spines = [([10, 12], [5, 3]), ([13, 11], [11, 1]), ([16, 11], [17, 1]), ([19, 12], [23, 3]), ([21, 14], [28, 7]),
+              ([11, 21], [6, 30]), ([15, 22], [14, 31]), ([18, 22], [22, 30])]
+    bars = [([8, 11], [7, 23]), ([12, 10], [11, 24]), ([16, 10], [16, 24]), ([20, 12], [20, 22])]
+    return spec([
+        {"type": "polygon", "points": [[22, 14], [30, 9], [30, 25], [22, 20]], "material": "fin", "form": "bevel",
+         "bevel": 1.2, "part": "tail", "z": 0, "bias": -0.1},
+        *[{"type": "stroke", "points": [a, b], "width": 1.6, "material": "spine", "form": "cylinder", "part": f"sp{i}",
+           "z": 0.5, "stripes": {"from": a, "to": b, "period": 2.6, "duty": 0.5, "amount": -0.9}}
+          for i, (a, b) in enumerate(spines)],
+        {"type": "ellipse", "center": [14, 17], "radii": [9.5, 6.8], "material": "body", "form": "dome", "part": "body",
+         "z": 1},
+        *[{"type": "stroke", "points": [a, b], "width": 1.5, "material": "bar", "form": "flat", "part": f"bar{i}",
+           "z": 2, "clip": ["body"]} for i, (a, b) in enumerate(bars)],
+        {"type": "pixels", "at": [7, 13], "art": [".gg.", "gGkg", "gkkg", ".gg."],
+         "key": {"g": c["eye"], "G": c["eyeW"], "k": c["pupil"]}},
+    ], {"body": {"base": c["body"], "steps": 7, "hue_shift": 14, "contrast": 1.35, "texture": "scales"},
+        "bar": {"base": c["bar"], "steps": 4, "hue_shift": 10},
+        "spine": {"base": c["spine"], "steps": 5, "hue_shift": 12},
+        "fin": {"base": c["fin"], "steps": 5, "hue_shift": 12}}, seed=103)
+
+ICONS["lionfish"] = lionfish({"body": "#c0442a", "bar": "#f2ecdd", "spine": "#e8d8c4", "fin": "#d8b8a0", "eye": "#e6c15e",
+                              "eyeW": "#fff2b0", "pupil": "#3a0b10"})
+ICONS["cooked_lionfish"] = lionfish({"body": "#a8683c", "bar": "#e0c49a", "spine": "#d8c4a0", "fin": "#c0a078",
+                                     "eye": "#f0e6cc",
+                                     "eyeW": "#fff8e8", "pupil": "#6a4a32"})
+
+# Elder Guardian eye: the elder guardian's great eye, gem-like: an amber iris with a dark slit pupil in a teal-green rim
+ICONS["elder_guardian_eye"] = spec([
+    {"type": "ellipse", "center": [16, 16], "radii": [12, 12], "material": "rim", "form": "dome", "part": "orb"},
+    {"type": "ellipse", "center": [16, 16], "radii": [9, 9], "material": "iris", "form": "dome", "part": "iris", "z": 2},
+    {"type": "ellipse", "center": [16, 16], "radii": [1.6, 6.5], "material": "pupil", "form": "flat", "part": "pupil",
+     "z": 3},
+    {"type": "pixels", "at": [10, 9], "art": ["WW.", "Ww.", "w.."], "key": {"W": "#fff6d8", "w": "#ffe0a0"}},
+], {"rim": {"base": "#3c8a74", "steps": 7, "hue_shift": 20, "contrast": 1.35, "spec": 0.8, "texture": "crystal"},
+    "iris": {"base": "#e0a032", "steps": 7, "hue_shift": 22, "spec": 1.0, "contrast": 1.5},
+    "pupil": {"base": "#2a1408", "steps": 2}}, seed=107)
+
+# Guardian scale: a plate off the elder guardian's mossy teal hide, layered, a short teal spike at its crown
+ICONS["guardian_scale"] = spec([
+    {"type": "stroke", "points": [[16, 9], [17, 2]], "width": [3.0, 0.8], "material": "spike", "form": "cylinder",
+     "part": "spike", "z": 0},
+    {"type": "polygon", "points": [[16, 7], [25, 11], [27, 19], [22, 27], [16, 29], [10, 27], [5, 19], [7, 11]],
+     "material": "plate", "form": "pillow", "bevel": 3, "part": "plate", "z": 1},
+    {"type": "polygon", "points": [[16, 13], [22, 16], [21, 23], [16, 26], [11, 23], [10, 16]], "material": "plate",
+     "form": "pillow", "bevel": 2, "part": "inner", "z": 2, "bias": 0.12},
+], {"plate": {"base": "#5a8a72", "steps": 7, "hue_shift": 20, "contrast": 1.35, "texture": "scales"},
+    "spike": {"base": "#6ac8b4", "steps": 5, "hue_shift": 18, "spec": 1.0}}, seed=109)
+
+
+# ---------------------------------------------------------------- turtle shell: green scute plating
+def scutes(points, part, z=2):
+    return {"type": "polygon", "points": points, "material": "scute", "form": "pillow", "bevel": 1.2, "part": part,
+            "z": z, "clip": ["shell"]}
+
+
+SHELL = {"shell": {"base": "#3e7a32", "steps": 7, "hue_shift": 18, "contrast": 1.35, "texture": "scales"},
+         "scute": {"base": "#6aa848", "steps": 6, "hue_shift": 16, "contrast": 1.25},
+         "strap": {"base": "#c8b070", "steps": 5, "hue_shift": 12, "texture": "leather"}}
+
+# Turtle shell shard: a curved piece of green turtle shell, two scute plates on it, its broken edge cream
+ICONS["turtle_shell_shard"] = spec([
+    {"type": "polygon", "points": [[4, 18], [8, 9], [16, 6], [25, 8], [29, 15], [26, 22], [16, 25], [7, 24]],
+     "material": "shell", "form": "dome", "part": "shell"},
+    scutes([[9, 12], [15, 9], [17, 16], [11, 19]], "s1"),
+    scutes([[18, 10], [24, 11], [25, 18], [19, 18]], "s2"),
+    {"type": "stroke", "points": [[6, 23], [16, 25], [26, 22]], "width": 1.6, "material": "strap", "form": "cylinder",
+     "part": "edge", "z": 3},
+], SHELL, seed=113)
+
+# turtle shell armour: green shell plating with scutes on our own armour shapes, cream leather straps
+ICONS["turtle_shell_chestplate"] = spec([
+    {"type": "polygon", "points": [[9, 5], [13, 4], [19, 4], [23, 5], [28, 9], [29, 16], [25, 17], [24, 14], [24, 28],
+                                   [8, 28], [8, 14], [7, 17], [3, 16], [4, 9]],
+     "material": "shell", "form": "pillow", "bevel": 3, "part": "shell"},
+    scutes([[10, 9], [15, 8], [15, 14], [10, 15]], "s1"),
+    scutes([[17, 8], [22, 9], [22, 15], [17, 14]], "s2"),
+    scutes([[10, 17], [15, 16], [15, 22], [10, 23]], "s3"),
+    scutes([[17, 16], [22, 17], [22, 23], [17, 22]], "s4"),
+    {"type": "polygon", "points": [[8, 24], [24, 24], [24, 26.5], [8, 26.5]], "material": "strap", "form": "pillow",
+     "bevel": 1, "part": "belt", "z": 3},
+], SHELL, seed=127)
+ICONS["turtle_shell_leggings"] = spec([
+    {"type": "polygon", "points": [[7, 5], [25, 5], [26, 28], [19, 28], [17, 13], [15, 13], [13, 28], [6, 28]],
+     "material": "shell", "form": "pillow", "bevel": 3, "part": "shell"},
+    scutes([[8, 9], [14, 9], [13, 17], [8, 17]], "s1"),
+    scutes([[18, 9], [24, 9], [24, 17], [19, 17]], "s2"),
+    scutes([[7, 19], [12, 19], [12, 26], [7, 26]], "s3"),
+    scutes([[20, 19], [25, 19], [25, 26], [20, 26]], "s4"),
+    {"type": "polygon", "points": [[6.5, 4], [25.5, 4], [25.5, 7.5], [6.5, 7.5]], "material": "strap",
+     "form": "pillow", "bevel": 1, "part": "belt", "z": 3},
+], SHELL, seed=131)
+ICONS["turtle_shell_boots"] = spec([
+    {"type": "polygon", "points": [[3, 9], [12, 9], [12, 21], [14, 23], [14, 28], [3, 28]], "material": "shell",
+     "form": "pillow", "bevel": 2.5, "part": "shell"},
+    {"type": "polygon", "points": [[18, 9], [27, 9], [27, 21], [29, 23], [29, 28], [18, 28]], "material": "shell",
+     "form": "pillow", "bevel": 2.5, "part": "shell2", "bias": -0.08},
+    scutes([[4, 12], [11, 12], [11, 19], [4, 19]], "s1"),
+    {"type": "polygon", "points": [[19, 12], [26, 12], [26, 19], [19, 19]], "material": "scute", "form": "pillow",
+     "bevel": 1.2, "part": "s2", "z": 2, "clip": ["shell2"]},
+    {"type": "polygon", "points": [[2.5, 26], [14.5, 26], [14.5, 29], [2.5, 29]], "material": "strap", "form": "pillow",
+     "bevel": 1, "part": "sole1", "z": 3},
+    {"type": "polygon", "points": [[17.5, 26], [29.5, 26], [29.5, 29], [17.5, 29]], "material": "strap",
+     "form": "pillow", "bevel": 1, "part": "sole2", "z": 3},
+], SHELL, seed=137)
+
+# ---------------------------------------------------------------- Amberwood Bloom: the Amberwood's sapling, a little
+# saguaro sprout of sage-green stem with three waxy cream blooms, amber at their hearts
+ICONS["amberwood_bloom"] = spec([
+    {"type": "stroke", "points": [[16, 30], [16, 20], [16, 12]], "width": 3.6, "material": "stem", "form": "cylinder",
+     "part": "stem"},
+    {"type": "stroke", "points": [[16, 23], [10, 21], [8, 17]], "width": 2.6, "material": "stem", "form": "cylinder",
+     "part": "arm1", "z": 0.5, "bias": -0.05},
+    {"type": "stroke", "points": [[16, 20], [22, 18], [24, 14]], "width": 2.6, "material": "stem", "form": "cylinder",
+     "part": "arm2", "z": 0.5, "bias": -0.1},
+    {"type": "ellipse", "center": [16, 8], "radii": [3.8, 3.2], "material": "petal", "form": "dome", "part": "b1", "z": 2},
+    {"type": "ellipse", "center": [7.5, 14], "radii": [3.2, 2.6], "material": "petal", "form": "dome", "part": "b2",
+     "z": 2, "bias": 0.04},
+    {"type": "ellipse", "center": [24.5, 11], "radii": [3.2, 2.6], "material": "petal", "form": "dome", "part": "b3",
+     "z": 2, "bias": -0.06},
+    {"type": "pixels", "at": [15, 7], "art": ["aA", "Aa"], "key": {"a": "#e8a030", "A": "#c47818"}},
+    {"type": "pixels", "at": [7, 13], "art": ["aA"], "key": {"a": "#e8a030", "A": "#c47818"}},
+    {"type": "pixels", "at": [24, 10], "art": ["aA"], "key": {"a": "#e8a030", "A": "#c47818"}},
+], {"stem": {"base": "#7a8c5c", "steps": 6, "hue_shift": 16, "contrast": 1.3, "texture": "organic"},
+    "petal": {"ramp": ["#b89a80", "#d8c0a6", "#efe0cc", "#fff4e6", "#ffffff"]}}, seed=139)
 
 SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "gucker_meat", "monolith_eye", "heavy_shears",
           "icebreaker_horn"]

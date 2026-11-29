@@ -1,8 +1,8 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/cherry_sapling_winterworks_amberwood_bloom",
-    "cross": "minecraft:block/cherry_sapling_winterworks_amberwood_bloom",
+    "particle": "winterworks:block/amberwood_bloom",
+    "cross": "winterworks:block/amberwood_bloom",
     "top": "winterworks:block/amberwood_bloom_top"
   },
   "elements": [

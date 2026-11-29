@@ -34,11 +34,10 @@ PLACEHOLDER_SOUNDS = {
 
 # Block textures that are vanilla's own, recoloured when the game builds its atlas (paletted_permutations sources
 # written by examples/src/winterworks_vanilla_icons.py, BLOCKS): the door and trapdoor are vanilla's oak ones in
-# Amberwood's colours, the bloom's plant is the cherry sapling in cream and amber
+# Amberwood's colours (the wood set is vanilla's oak set in another wood)
 DERIVED = {"amberwood_door_top": "minecraft:block/oak_door_top_winterworks_amberwood",
            "amberwood_door_bottom": "minecraft:block/oak_door_bottom_winterworks_amberwood",
-           "amberwood_trapdoor": "minecraft:block/oak_trapdoor_winterworks_amberwood",
-           "amberwood_bloom": "minecraft:block/cherry_sapling_winterworks_amberwood_bloom"}
+           "amberwood_trapdoor": "minecraft:block/oak_trapdoor_winterworks_amberwood"}
 
 # the Amberwood wood set (docs/FIXES_0_4.md): id -> English name, in vanilla's creative order
 WOOD_SET = {
@@ -130,14 +129,14 @@ def run(ctx):
                                     "faces": {f: {"uv": [0, 0, 16, 16], "texture": "#cross"} for f in faces}}
     block_model("amberwood_bloom", {
         "ambientocclusion": False,
-        "textures": {"particle": DERIVED["amberwood_bloom"], "cross": DERIVED["amberwood_bloom"],
+        "textures": {"particle": f"{M}:block/amberwood_bloom", "cross": f"{M}:block/amberwood_bloom",
                      "top": f"{M}:block/amberwood_bloom_top"},
         "elements": [cross([0.8, 0, 8], [15.2, 16, 8], ("north", "south")), cross([8, 0, 0.8], [8, 16, 15.2], ("west", "east")),
                      {"from": [1, 12, 1], "to": [15, 12, 15], "shade": False, "faces": {
                          "up": {"uv": [0, 0, 16, 16], "texture": "#top"}, "down": {"uv": [0, 16, 16, 0], "texture": "#top"}}}]})
     blockstate("amberwood_bloom", {"variants": {f"stage={s}": ref("amberwood_bloom") for s in (0, 1)}})
     block_model("potted_amberwood_bloom", {"parent": "minecraft:block/flower_pot_cross",
-                                           "textures": {"plant": DERIVED["amberwood_bloom"]}})
+                                           "textures": {"plant": f"{M}:block/amberwood_bloom"}})
     blockstate("potted_amberwood_bloom", {"variants": {"": ref("potted_amberwood_bloom")}})
 
     # blood stain: a single face just above the floor, turned at random
@@ -153,7 +152,7 @@ def run(ctx):
     wood_set_models(ctx, block_model, blockstate, ref)
 
     # ---------------------------------------------------------------------------------------- item models
-    # (amber_shard and the Amberwood bloom, door, signs and boats: vanilla's icons restyled, tools/data_icons.py)
+    # (amber_shard, the Amberwood bloom, door, signs and boats: their item models are tools/data_icons.py's)
     item_model("mosquito_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
     for item, model in (("amber_block", "amber_block"), ("amber_fossil", "amber_fossil_0"), ("amber_sand", "amber_sand_0"),
                         ("amber_gravel", "amber_gravel_0"), ("petrified_log", "petrified_log"), ("amberwood_log", "amberwood_log"),

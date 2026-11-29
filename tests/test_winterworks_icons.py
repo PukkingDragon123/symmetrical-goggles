@@ -53,7 +53,7 @@ class SoulArtTest(unittest.TestCase):
 
 
 class VanillaIconsTest(unittest.TestCase):
-    """Our 2D icons are vanilla's, recoloured at atlas build time (examples/src/winterworks_vanilla_icons.py)."""
+    """The Amberwood wood set is vanilla's oak set recoloured at atlas build time (winterworks_vanilla_icons.py)."""
 
     @classmethod
     def setUpClass(cls):
@@ -87,7 +87,7 @@ class VanillaIconsTest(unittest.TestCase):
 
     def test_item_models_point_at_sprites_that_will_exist(self):
         sprites = {f.sprite(t, p) for f in self.icons.FAMILIES for t in f.textures for p in f.perms}
-        for name in [*self.icons.ICONS, *self.icons.EGGS, *self.icons.REDRAWN]:
+        for name in [*self.icons.ICONS, *self.icons.EGGS, *self.icons.DRAWN32]:
             model = json.loads((ASSETS / f"models/item/{name}.json").read_text())
             for tex in model["textures"].values():
                 ns, path = tex.split(":")
@@ -98,13 +98,19 @@ class VanillaIconsTest(unittest.TestCase):
             self.assertFalse((ASSETS / f"textures/item/{name}.png").exists() and name in self.icons.ICONS,
                              f"{name}: the old drawn icon is still there")
 
-    def test_marks_are_crisp_pixel_art(self):
-        for rel, im in self.icons.images().items():
-            if "icon_marks/" in rel or rel.split("/")[-1][:-4] in self.icons.REDRAWN:
-                self.assertEqual(im.size, (16, 16), rel)
-                self.assertLessEqual({p[3] for p in im.getdata()}, {0, 255}, rel)
+    def test_only_the_wood_set_is_recoloured(self):
+        self.assertEqual(set(self.icons.ICONS), {"amberwood_boat", "amberwood_chest_boat", "amberwood_sign",
+                                                 "amberwood_hanging_sign", "amberwood_door"})
+        self.assertEqual([f.name for f in self.icons.FAMILIES], ["oak"])
 
-    def test_other_art_scripts_no_longer_write_them(self):
+    def test_block_items_show_their_3d_models(self):
+        for name, parent in self.icons.THREE_D.items():
+            model = json.loads((ASSETS / f"models/item/{name}.json").read_text())
+            self.assertEqual(model["parent"], parent, name)
+            self.assertIn("gui", model["display"], name)
+            self.assertFalse((ASSETS / f"textures/item/{name}.png").exists(), name)
+
+    def test_other_art_scripts_no_longer_write_them(self):   # (the 32 px icons and the recoloured ones)
         import tempfile
         import winterworks_ocean_art as ocean
         self.assertIn("textures/item/raw_anglerfish.png", ocean.OUT)          # still drawn, for its own previews
@@ -113,6 +119,31 @@ class VanillaIconsTest(unittest.TestCase):
             for rel in self.icons.OWNED:
                 self.assertFalse((Path(tmp) / rel).exists(), rel)
             self.assertTrue(any(Path(tmp).rglob("*.png")))                       # the rest is still written
+
+
+class Icons32Test(unittest.TestCase):
+    """Every other icon is an original 32 x 32 design (examples/src/winterworks_icons32.py)."""
+
+    @classmethod
+    def setUpClass(cls):
+        import winterworks_icons32 as icons32
+        import winterworks_vanilla_icons as icons
+        cls.icons32, cls.icons = icons32, icons
+
+    def test_the_two_scripts_agree_on_the_list(self):
+        self.assertEqual(set(self.icons32.ICONS), set(self.icons.DRAWN32))
+
+    def test_committed_icons_match_the_specs(self):
+        for name in self.icons32.ICONS:
+            im = self.icons32.render(name)
+            self.assertEqual(im.size, (32, 32), name)
+            self.assertLessEqual({p[3] for p in im.getdata()}, {0, 255}, name)   # crisp: no soft edges
+            self.assertTrue(same(im, ASSETS / f"textures/item/{name}.png"), name)
+            model = json.loads((ASSETS / f"models/item/{name}.json").read_text())
+            self.assertEqual(model["textures"]["layer0"], f"winterworks:item/{name}", name)
+
+    def test_no_elixirs(self):     # their own owner draws those
+        self.assertFalse({"soul_elixir", "elixir_of_greed", "cursed_elixir", "elixir_bottle"} & set(self.icons32.ICONS))
 
 
 def dark_edge_pixels(im, limit=38):

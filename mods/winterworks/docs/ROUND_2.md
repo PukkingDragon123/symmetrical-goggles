@@ -61,41 +61,35 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
      bottles, buckets, music discs, dyes, ores and ingots, mob drops.
    Where a texture is both an item icon and a block in the world (saplings, flowers), the world look changes too:
    that is fine, keep it vanilla-readable.
-4. **Our icons (round 3; what the user meant by 3).** The user's rules, in their words: recolour vanilla "just [for]
-   boats, but in the same style"; "draw new ones in your own style" for everything else; "some items can use 3D models,
-   like most blocks and cores"; "NO black outline". So every Winterworks icon is one of three kinds:
-   * **A recoloured variant**, only where our item IS vanilla's item in another material: the Amberwood boat, chest
-     boat, sign, hanging sign and door (vanilla's oak ones), the Amberwood Bloom (the cherry sapling), the fur armour
-     (leather armour, its soles and buttons too) and the turtle shell armour (iron armour's pieces), and the End's Dry
-     End Bush, End Grass and Tall End Grass (dead bush, short and tall grass). Vanilla's own `paletted_permutations`
-     atlas source recolours them as the atlas is built (assets/minecraft/atlases/blocks.json; a palette key of vanilla
-     colour values and our palette per item in `textures/palette/icons/`, mapped by luminance onto hue-shifted ramps),
-     so no Mojang pixel ships. The Amberwood door and trapdoor blocks and the End plants' blocks use the same sprites, so
-     blocks and icons match. The cracked dragon eggs are vanilla's 3D egg with our cracks stacked on its texture
-     (`winterworks:overlay`, client.icons.OverlaySource).
-   * **Hand-drawn, new**: every other 2D icon (32 of them: shards, crystals, horns, fangs, meats, the gland, wing, pelt,
-     pollen, bulb, stew, fish, the fish bucket, lure, eyes, scales, the elixir flasks...), each an original design drawn
-     pixel by pixel in vanilla's manner after studying 3-4 similar vanilla icons: a clean silhouette, a 1 px outline in a
-     darker shade of the item's own colour, light from the top left, 4-7 tones a material, no noise
-     (`REDRAWN` in examples/src/winterworks_vanilla_icons.py). The 32 px animated cursed and hexed books keep their own art.
-   * **3D**: block items show their block's own model in slots, with vanilla's block display (the Harvester Egg, Tube
-     Worms and the Nautilus Horn moved from flat to 3D; the hex blocks, Hex Core, skulls, snow globe and the rest were
-     3D already). Flat icons stay only for what vanilla draws flat: materials, food, tools, potions, books, doors,
-     saplings and plants.
-   * **No black outlines**: outlines are darker shades of the colour they rim, never below ~15 % value (vanilla's own
-     near-black rims on the leather overlays are lifted too); the books and the hex fallback icons outline in a dark
-     tone of their own colour; dark spawn egg colours are lifted so the tinted rim stays a colour.
-     tests/test_winterworks_icons.py checks every icon, animation frame and spawn egg.
-   * **The book emblems lie on the cover** (the 32 px books): each emblem is drawn upright and laid onto the slanted
-     cover plane like a decal (its right along the cover's 1:1 edges, its up along the spine's 2:1 edges toward the
-     book's head; `decal` in winterworks_hex_art.py), every animation frame alike.
-   * `examples/src/winterworks_vanilla_icons.py` holds it all (`--preview DIR` simulates the variants against the game's
-     textures from the Gradle cache, to study); `tools/data_icons.py` writes the atlas entries and item models last in
-     gen_data.py. Our atlas entries are only those with palette keys under `winterworks:palette/icons/` plus the eggs'
-     overlay: other areas' sources are kept as they are. The older art scripts still draw their old icons for their
-     own previews but no longer write them. Weapon icons (and the javelin, spearhead and Gilded Binding) are other
-     owners'. In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) ->
-     docs/screenshots/mod_icons_*.png.
+4. **Our icons (round 3; what the user meant by 3).** The user's final rules: "higher res, more detailed, and don't copy
+   Minecraft 1:1"; recolour vanilla only for true variants ("just boats"); "some items can use 3D models, like most
+   blocks and cores"; "NO black outline"; creature drops "based a lot more on the real models and animals". So:
+   * **32 x 32 original icons** for every 2D Winterworks item (36 of them, `examples/src/winterworks_icons32.py`): lowpix
+     sprite specs (shapes, hue-shifted material ramps, form-following strokes, the outline in a darker shade of the local
+     colour) with hand pixels for details, and a rim pass that keeps every outline above ~22 % value. Creature drops come
+     from our own mobs' models and colours: the anglerfish (its maroon head, gape of needle teeth, single pale eye and
+     cyan lure), the Gucker (a cut of its mottled grey-violet tail with violet back bars and a vertebra), the lionfish
+     (red and cream bars, banded spines, gold eye), the Enderfly's lavender wing, the Elder Guardian's amber eye, the
+     Icebreaker's pale spiral horn, the Frost Mauler's ivory fang. The fur and turtle shell armour are our own designs
+     (thick white fur with bone toggles and leather straps; green scute plating), not vanilla armour recoloured.
+     docs/screenshots/icons32_sample.png is the approved sample.
+   * **Recoloured variants only for the Amberwood wood set** (vanilla's oak set in another wood): the boat, chest boat,
+     sign, hanging sign and door icons and the door and trapdoor block textures, recoloured by vanilla's own
+     `paletted_permutations` atlas source as the atlas is built (a palette key of vanilla colour values and our palette
+     in `textures/palette/icons/`), so no Mojang pixel ships. The cracked dragon eggs are vanilla's 3D egg with our calm
+     violet cracks stacked on its texture (`winterworks:overlay`, client.icons.OverlaySource).
+   * **3D**: block items show their block's own model in slots with vanilla's block display (the Harvester Egg, Tube
+     Worms and the Nautilus Horn moved from flat to 3D; the hex blocks, Hex Core, skulls and snow globe were 3D already).
+     Plants (the Amberwood Bloom's block, End grasses and dry bush, the End Bloom) keep their own art.
+   * **No black outlines** anywhere (tests/test_winterworks_icons.py checks every icon, animation frame and spawn egg);
+     dark spawn egg colours are lifted so vanilla's tinted rim stays a colour. **No sawtooth** rows of teeth or spines.
+   * **The book emblems lie on the cover** (the 32 px animated cursed and hexed books): each emblem is laid onto the
+     slanted cover like a decal (`decal` in winterworks_hex_art.py), every frame alike; their outlines are a dark tone of
+     the cover.
+   * Not ours: the elixirs (their owner restores their first design), weapon icons, the javelin, spearhead and Gilded
+     Binding. `tools/data_icons.py` writes our atlas entries and item models last in gen_data.py, keeping every other
+     area's atlas sources; the older art scripts still draw their old icons for their previews but no longer write them.
+     In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/mod_icons_*.png.
 
 ## 2. 3D weapons (owner: WEAPONS)
 

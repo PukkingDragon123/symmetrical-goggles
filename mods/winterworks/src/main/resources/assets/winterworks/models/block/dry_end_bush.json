@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cross",
   "textures": {
-    "cross": "minecraft:block/dead_bush_winterworks_dry_end_bush"
+    "cross": "winterworks:block/dry_end_bush"
   }
 }

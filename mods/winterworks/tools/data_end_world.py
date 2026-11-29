@@ -94,15 +94,8 @@ def run(ctx):
     def im(name, obj):
         w(os.path.join(A, "models", "item", name + ".json"), obj)
 
-    # the plants are vanilla's dead bush and grasses recoloured at atlas build time
-    # (examples/src/winterworks_vanilla_icons.py, BLOCKS)
-    derived = {"dry_end_bush": "minecraft:block/dead_bush_winterworks_dry_end_bush",
-               "end_grass": "minecraft:block/short_grass_winterworks_end_grass",
-               "tall_end_grass_top": "minecraft:block/tall_grass_top_winterworks_tall_end_grass",
-               "tall_end_grass_bottom": "minecraft:block/tall_grass_bottom_winterworks_tall_end_grass"}
-
     def tex(name):
-        return derived.get(name, f"{M}:block/{name}")
+        return f"{M}:block/{name}"
 
     def ref(model, **kw):
         return dict({"model": f"{M}:block/{model}"}, **kw)

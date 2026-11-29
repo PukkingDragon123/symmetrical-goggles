@@ -268,11 +268,10 @@ and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
 
 ## Our icons
 
-Where a Winterworks item is vanilla's item in another material, its icon is vanilla's, recoloured as the game loads
-its textures (vanilla's `paletted_permutations` atlas source, so no Mojang pixel ships): the Amberwood boat, chest boat,
-signs, door, trapdoor and bloom, the fur and turtle shell armour, the End's dry bush and grasses. Every other 2D icon is
-our own, drawn in vanilla's style; blocks show their 3D models in slots; no icon has a black outline. See
-docs/ROUND_2.md section 1.4 and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
+Every Winterworks item icon is an original 32 x 32 design, detailed in a Minecraft pixel-art spirit (creature drops
+drawn from our own mobs); only the Amberwood wood set keeps vanilla's oak icons, recoloured as the game loads its
+textures; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md section 1.4,
+`docs/screenshots/icons32_sample.png` and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
 
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 
