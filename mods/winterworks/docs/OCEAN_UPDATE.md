@@ -416,7 +416,8 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
 * **Lionfish** (`lionfish`, round 5: the round-3 model at density 4 (cards redrawn at twice the texels), crisp
   coral and cream bands with a bevel and a dark hairline, banded rays over a pale spotted membrane; 22.8 x 20.8 x 18
   px with the fans and spines, texture 256x256, body pivot y 8.5): `fins` (fin_l/r), `spines` (spine_0..5), jaw, tail, tail_fin, fin_pelvic_l/r, fin_soft, fin_anal,
-  eye_l/r. Clips swim 2.0 (loop), hunt 0.5, flare 0.8.
+  eye_l/r. Clips swim 2.0 (loop), hunt 0.5, flare 0.8. Eyes (0.5.1): simple dot eyes, one dark pixel of the model
+  (4 x 4 texels) painted flat on each cheek, like vanilla's fish.
 * **Sea turtles**: round 6 removed our `sea_turtle` / `sea_turtle_baby` models (the round-5 design); turtles are drawn
   by vanilla's renderer, model and texture, with the hide tuck of section 4.
 * **Elder Guardian** (round 4: vanilla's own look; there is no model, texture or renderer of ours). Its effects start on
