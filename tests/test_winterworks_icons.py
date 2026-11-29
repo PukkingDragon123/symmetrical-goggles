@@ -10,6 +10,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "examples/src"))
 
+import elixir_icons  # noqa: E402
 import winterworks_hex_art as hex_art  # noqa: E402
 import winterworks_soul_art as soul_art  # noqa: E402
 
@@ -50,6 +51,26 @@ class SoulArtTest(unittest.TestCase):
             for f in frames[1:]:
                 mask = {i for i, p in enumerate(f.getdata()) if p[3]}
                 self.assertLessEqual(len(base ^ mask), 8, name)
+
+
+class ElixirIconTest(unittest.TestCase):
+    def test_elixirs_are_32px_first_version_flasks(self):
+        for name in ("elixir_bottle", "soul_elixir", "elixir_of_greed", "cursed_elixir"):
+            rel = f"textures/item/{name}.png"
+            frames = elixir_icons.ANIM[rel]
+            self.assertTrue(same(elixir_icons.OUT[rel], ASSETS / rel), rel)
+            meta = ASSETS / f"{rel}.mcmeta"
+            self.assertEqual(meta.exists(), len(frames) > 1, name)      # the filled ones shimmer, the empty one is still
+            if len(frames) > 1:
+                self.assertTrue(2 <= json.loads(meta.read_text())["animation"]["frametime"] <= 4, name)
+            for f in frames:
+                self.assertEqual(f.size, (32, 32), name)
+                # no black outline: every opaque pixel is a colour of its own material, never near-black
+                dark = [p for p in f.getdata() if p[3] == 255 and max(p[:3]) < 40]
+                self.assertEqual(dark, [], name)
+            base = {i for i, p in enumerate(frames[0].getdata()) if p[3]}
+            for f in frames[1:]:
+                self.assertEqual({i for i, p in enumerate(f.getdata()) if p[3]}, base, name)   # one silhouette
 
 
 if __name__ == "__main__":

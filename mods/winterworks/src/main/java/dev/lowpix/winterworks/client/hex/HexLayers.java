@@ -13,6 +13,11 @@ public final class HexLayers {
     public static final ModelLayerLocation SOUL_TANK = layer("soul_tank");
     public static final ModelLayerLocation HEXING_TABLE = layer("hexing_table");
     public static final ModelLayerLocation HEX_CORE = layer("hex_core");
+    /** The elixirs in 3D (ElixirFlaskRenderer). */
+    public static final ModelLayerLocation ELIXIR_BOTTLE = layer("elixir_bottle");
+    public static final ModelLayerLocation SOUL_ELIXIR = layer("soul_elixir");
+    public static final ModelLayerLocation ELIXIR_OF_GREED = layer("elixir_of_greed");
+    public static final ModelLayerLocation CURSED_ELIXIR = layer("cursed_elixir");
 
     private HexLayers() {}
 
@@ -25,6 +30,10 @@ public final class HexLayers {
         reg(SOUL_TANK, "soul_tank");
         reg(HEXING_TABLE, "hexing_table");
         reg(HEX_CORE, "hex_core");
+        reg(ELIXIR_BOTTLE, "elixir_bottle");
+        reg(SOUL_ELIXIR, "soul_elixir");
+        reg(ELIXIR_OF_GREED, "elixir_of_greed");
+        reg(CURSED_ELIXIR, "cursed_elixir");
     }
 
     private static void reg(ModelLayerLocation layer, String name) {
