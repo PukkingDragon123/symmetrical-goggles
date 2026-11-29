@@ -11,9 +11,7 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
 * Commit messages end with exactly these two lines and never name an AI model:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and
   `Claude-Session: https://claude.ai/code/session_016xGrUtxvg6MUjyoz7Uxi84`.
-* Before every commit this prints nothing: `grep -rniE "palmy|13be9c04|ecologysalaya|Tnpv@" --exclude-dir=.git
-  --exclude-dir=out --exclude-dir=.gradle --exclude-dir=build --exclude-dir=run --exclude-dir=__pycache__
-  --exclude-dir=worktrees .`
+* Before every commit, run the private-strings check from your brief; it must print nothing.
 * Original art only. Never copy or trace anyone's models, textures or sprites, Mojang's included (look at vanilla for
   style and proportions only; never ship a Mojang texture). The user's reference images
   (`/tmp/claude-0/-home-user-symmetrical-goggles/4e2a9742-8eab-5c71-b027-2e2945c3194a/images/9.jpg`..`12.jpg`) are
