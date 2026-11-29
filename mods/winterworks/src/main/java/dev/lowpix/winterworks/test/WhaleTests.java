@@ -156,7 +156,7 @@ public class WhaleTests implements FabricGameTest {
         w.hurtFromInside(null, 20f);
         h.assertTrue(Math.abs(w.getHealth() - 575f) < 0.01f, "inside damage not cut: " + w.getHealth());
         h.assertTrue(w.isInvulnerableTo(h.getLevel().damageSources().drown()), "doesn't drown");
-        h.assertTrue(w.getBbWidth() == 9f && w.getBbHeight() == 6f, "hitbox 9 x 6");
+        h.assertTrue(w.getBbWidth() == 9f && w.getBbHeight() == 5.5f, "hitbox 9 x 5.5 (just under the deck)");
         done(h, w);
     }
 
