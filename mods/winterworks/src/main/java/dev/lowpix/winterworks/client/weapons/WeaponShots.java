@@ -122,19 +122,22 @@ final class WeaponShots {
                 select(slot);
             });
             at(t += 20, () -> shot(w.name() + "_first_person"));
+            // in use, in slow motion (a quarter of the tick rate), so a slow software-GL client catches the moment
+            at(t += 2, () -> cmd("tick rate 5"));
             t = use(w, t);
-            // third person: from the front with the body turned a little (the right hand toward us), then from behind
+            at(t += 2, () -> cmd("tick rate 20"));
+            // third person, zoomed in: from the front with the body turned a little (the right hand toward us), then
+            // the same from high above
             at(t += 2, () -> {
                 release();
                 camera(CameraType.THIRD_PERSON_FRONT);
-                look(-160f, 14f, -45f);
+                Minecraft.getInstance().options.fov().set(40);
+                look(-160f, 16f, -48f);
             });
             at(t += 25, () -> shot(w.name() + "_third_person"));
-            at(t += 2, () -> {
-                camera(CameraType.THIRD_PERSON_BACK);
-                look(-125f, 12f, 0f);
-            });
-            at(t += 15, () -> shot(w.name() + "_third_person_back"));
+            at(t += 2, () -> look(-160f, 50f, -48f));
+            at(t += 15, () -> shot(w.name() + "_third_person_above"));
+            at(t += 2, () -> Minecraft.getInstance().options.fov().set(70));
         }
         // the weapons in item frames on the wall and dropped on the path
         at(t += 2, () -> {
@@ -196,6 +199,11 @@ final class WeaponShots {
             case "obsidian_shield" -> {
                 at(t += 2, () -> mc.options.keyUse.setDown(true));
                 at(t += 10, () -> shot(w.name() + "_blocking"));
+                at(t += 1, WeaponShots::release);
+                at(t += 10, () -> mc.options.keyShift.setDown(true));   // sneak + use: the shockwave
+                at(t += 2, () -> KeyMapping.click(mc.options.keyUse.getDefaultKey()));
+                at(t += 2, () -> shot(w.name() + "_shockwave"));
+                at(t += 1, () -> mc.options.keyShift.setDown(false));
             }
             case "snowball_launcher" -> {
                 at(t += 2, () -> mc.options.keyUse.setDown(true));

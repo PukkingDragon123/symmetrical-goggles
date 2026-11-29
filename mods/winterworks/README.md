@@ -258,6 +258,14 @@ harsher cold in four levels.
 * **End Blooms** are now weird alien root blooms (a tangle of pale roots round a violet bulb that splits open on a
   glowing heart of pollen); shearing an open one also gives **End Pollen**, which makes the **Stew of Eclipse**: a
   boss-fight feast when eaten under an End Eclipse, a thin broth otherwise.
+* **Every weapon is a 3D model** in the hands, on the ground and in item frames, with a 16 x 16 pixel-art icon in
+  slots. New: the **Lionfish Dart** (a banded venomous spine with a barbed head, a glowing venom sac and striped fin
+  fletching; after a throw the next one twirls up into the hand, and it flies as the same model). Remade: the **Fang
+  Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
+  of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
+  **Obsidian Shield** (obsidian masonry with glowing seams, a riveted frame, a crown of shards; it slams forward with its
+  shockwave). The Netherite Spear trembles when charged and drives forward on the thrust. Screenshots:
+  `docs/screenshots/weapons_3d_*`.
 
 ## Building and testing
 

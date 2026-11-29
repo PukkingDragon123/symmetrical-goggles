@@ -1,18 +1,18 @@
 {
   "name": "Monolith Wand",
-  "parts": 33,
-  "instances": 33,
-  "faces": 174,
-  "triangles": 348,
-  "vertices_flat": 696,
-  "vertices_unique": 232,
+  "parts": 38,
+  "instances": 38,
+  "faces": 204,
+  "triangles": 408,
+  "vertices_flat": 816,
+  "vertices_unique": 272,
   "atlas": [
-    64,
-    64
+    128,
+    128
   ],
-  "atlas_fill": 0.757,
-  "texel_density": 1.0,
-  "colors_used": 38,
+  "atlas_fill": 0.406,
+  "texel_density": 2.0,
+  "colors_used": 50,
   "palette": {
     "eyeglow": [
       "#5b1a87",
@@ -79,56 +79,73 @@
       "#ffcb57",
       "#fff09a",
       "#fffbe0"
+    ],
+    "chorus": [
+      "#24132d",
+      "#371d44",
+      "#4c295c",
+      "#623674",
+      "#79468b",
+      "#9059a1",
+      "#a774b6",
+      "#bf93ca",
+      "#d6b5dd",
+      "#ead6ee"
     ]
   },
   "bounds": {
     "min": [
-      -5.278,
-      12.406,
-      -5.131
+      -4.382,
+      13.855,
+      -4.578
     ],
     "max": [
-      5.271,
-      42.599,
-      4.958
+      4.86,
+      45.5,
+      4.322
     ],
     "size": [
-      10.549,
-      30.193,
-      10.089
+      9.243,
+      31.645,
+      8.9
     ]
   },
   "warnings": [],
   "animations": {
-    "idle": 3.0
+    "idle": 4.0
   },
   "joints": [
     "rod",
     "shaft",
+    "grip",
+    "grip_ring_0",
+    "grip_ring_1",
     "band_0",
     "band_1",
-    "band_2",
     "pommel",
+    "pommel_lip",
     "pommel_tip",
     "head",
-    "collar",
-    "collar_top",
-    "shard_0",
-    "shard_0_tip",
-    "shard_1",
-    "shard_1_tip",
-    "shard_2",
-    "shard_2_tip",
-    "shard_3",
-    "shard_3_tip",
-    "shard_4",
-    "shard_4_tip",
-    "shard_5",
-    "shard_5_tip",
-    "shard_6",
-    "shard_6_tip",
+    "cup",
+    "cup_rim",
+    "cup_lip",
+    "claw_0",
+    "claw_0_mid",
+    "claw_0_tip",
+    "claw_1",
+    "claw_1_mid",
+    "claw_1_tip",
+    "claw_2",
+    "claw_2_mid",
+    "claw_2_tip",
+    "claw_3",
+    "claw_3_mid",
+    "claw_3_tip",
     "eye",
     "eye_ball",
+    "eye_cap",
+    "eye_peak",
+    "eye_base",
     "embers",
     "ember_0",
     "ember_1",
@@ -143,7 +160,7 @@
     "monolith_wand.mtl": "examples/output/monolith_wand.mtl",
     "monolith_wand.bbmodel": "examples/output/monolith_wand.bbmodel",
     "monolith_wand_texture.png": "examples/output/monolith_wand_texture.png",
-    "monolith_wand_texture_x16.png": "examples/output/monolith_wand_texture_x16.png",
+    "monolith_wand_texture_x8.png": "examples/output/monolith_wand_texture_x8.png",
     "monolith_wand_hero.png": "examples/output/monolith_wand_hero.png",
     "monolith_wand_sheet.png": "examples/output/monolith_wand_sheet.png",
     "monolith_wand_turntable.gif": "examples/output/monolith_wand_turntable.gif",

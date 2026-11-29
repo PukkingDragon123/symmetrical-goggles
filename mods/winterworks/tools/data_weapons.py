@@ -89,7 +89,7 @@ WEAPONS = {
     "monolith_wand": ("item/monolith_wand_icon", "minecraft:item/handheld", handheld(3.2)),
     "obsidian_shield": ("item/obsidian_shield_icon", "minecraft:item/generated", SHIELD),
     "snowball_launcher": ("item/snowball_launcher", "minecraft:item/generated", LAUNCHER),
-    "lionfish_dart": ("item/lionfish_dart", "minecraft:item/handheld", handheld(3.2)),
+    "lionfish_dart": ("item/lionfish_dart", "minecraft:item/handheld", handheld(5.6)),
 }
 
 

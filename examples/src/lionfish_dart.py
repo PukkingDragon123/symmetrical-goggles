@@ -27,13 +27,10 @@ import os
 import random
 import sys
 
-from PIL import Image
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hex_kit import ROOT, Rig, dump, osc  # noqa: E402
+import weapon_icons  # noqa: E402
 
-ITEM_DIR = os.path.join(ROOT, "mods", "winterworks", "src", "main", "resources", "assets", "winterworks", "textures",
-                        "item")
 
 # ======================================================================= palette
 RAMPS = {
@@ -249,10 +246,6 @@ spec = {
 
 
 # ======================================================================= the 16 x 16 icon
-def hexrgb(c):
-    return tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
-
-
 def C(ref):
     ramp, i = ref.split(":")
     return RAMPS[ramp][int(i)]
@@ -291,46 +284,17 @@ ICON_KEY = {
 }
 
 
-def icon_grid():
-    g = [list(row) for row in GRID]
-    assert len(g) == 16 and all(len(r) == 16 for r in g)
-    out = [r[:] for r in g]
-    for y in range(16):
-        for x in range(16):
-            if g[y][x] == "." and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and g[y + dy][x + dx] != "."
-                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y][x] = "o"
-    return ["".join(r) for r in out]
-
-
 def icon_image():
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(icon_grid()):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                im.putpixel((x, y), hexrgb(C(ICON_KEY[ch])) + (255,))
-    return im
+    return weapon_icons.icon(GRID, {ch: C(ref) for ch, ref in ICON_KEY.items()}, C(ICON_KEY["o"]))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default=os.path.join(ROOT, "examples", "lionfish_dart.json"))
     ap.add_argument("--preview", default=None)
-    ap.add_argument("--icon-dir", default=ITEM_DIR)
     a = ap.parse_args()
     dump(spec, a.out)
-    im = icon_image()
-    os.makedirs(a.icon_dir, exist_ok=True)
-    path = os.path.join(a.icon_dir, "lionfish_dart.png")
-    im.save(path)
-    print(path)
-    if a.preview:
-        os.makedirs(a.preview, exist_ok=True)
-        big = im.resize((128, 128), Image.NEAREST)
-        sheet = Image.new("RGBA", (160, 160), (30, 58, 68, 255))
-        sheet.alpha_composite(big, (16, 16))
-        sheet.save(os.path.join(a.preview, "lionfish_dart_icon_x8.png"))
-        print(os.path.join(a.preview, "lionfish_dart_icon_x8.png"))
+    weapon_icons.save(icon_image(), "lionfish_dart", preview=a.preview)
 
 
 if __name__ == "__main__":

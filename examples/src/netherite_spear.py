@@ -35,14 +35,11 @@ import copy
 import os
 import sys
 
-from PIL import Image
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hex_kit import ROOT, Rig, dump, osc  # noqa: E402
 from withered_commander import RAMPS, SPEAR_STYLES, STYLES, leaf_blade, pennant  # noqa: E402
+import weapon_icons  # noqa: E402
 
-ITEM_DIR = os.path.join(ROOT, "mods", "winterworks", "src", "main", "resources", "assets", "winterworks", "textures",
-                        "item")
 
 # ======================================================================= the 3D spear
 R = Rig(density=4, bone_style="spear_shaft")
@@ -153,42 +150,16 @@ KEY = {
 
 
 def icon():
-    g = [list(row) for row in GRID]
-    assert len(g) == 16 and all(len(r) == 16 for r in g)
-    out = [r[:] for r in g]
-    for y in range(16):
-        for x in range(16):
-            if g[y][x] == "." and any(0 <= x + dx < 16 and 0 <= y + dy < 16 and g[y + dy][x + dx] != "."
-                                      for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
-                out[y][x] = "o"
-    im = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    for y, row in enumerate(out):
-        for x, ch in enumerate(row):
-            if ch != ".":
-                c = C(OUTLINE if ch == "o" else KEY[ch])
-                im.putpixel((x, y), tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
-    return im
+    return weapon_icons.icon(GRID, {ch: C(ref) for ch, ref in KEY.items()}, C(OUTLINE))
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default=os.path.join(ROOT, "examples", "netherite_spear.json"))
     ap.add_argument("--preview", default=None)
-    ap.add_argument("--icon-dir", default=ITEM_DIR)
     a = ap.parse_args()
     dump(spec, a.out)
-    im = icon()
-    os.makedirs(a.icon_dir, exist_ok=True)
-    path = os.path.join(a.icon_dir, "netherite_spear_icon.png")
-    im.save(path)
-    print(path)
-    if a.preview:
-        os.makedirs(a.preview, exist_ok=True)
-        big = im.resize((128, 128), Image.NEAREST)
-        sheet = Image.new("RGBA", (160, 160), (58, 42, 46, 255))
-        sheet.alpha_composite(big, (16, 16))
-        sheet.save(os.path.join(a.preview, "netherite_spear_icon_x8.png"))
-        print(os.path.join(a.preview, "netherite_spear_icon_x8.png"))
+    weapon_icons.save(icon(), "netherite_spear_icon", preview=a.preview)
 
 
 if __name__ == "__main__":
