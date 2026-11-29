@@ -59,7 +59,7 @@ import net.minecraft.world.phys.Vec3;
  * and pitcher plants at night, a mosquito burning by a torchflower, a mosquito sipping resin beside a survival player,
  * and a sniffer sneezing over crops. Then it quits. The views come from a fixed camera (a client-side armour stand
  * set as the camera entity). A comma list instead of all (v3,harvest,gear,herd,eggs,glow,mosquito,resin,sneeze) runs
- * only those scenes. `v3` is the round 2 redesign's portraits (docs/ROUND_2.md section 6): standing idle, walking, the
+ * only those scenes (`joints`: the round 3 close-ups of every joint walking, running and raking). `v3` is the round 2 redesign's portraits (docs/ROUND_2.md section 6): standing idle, walking, the
  * threat display (a husk comes close), and a baby beside its parent and the eggs.
  */
 final class HarvesterShots {
@@ -102,6 +102,9 @@ final class HarvesterShots {
         t += 10;
         if (on("v3")) {
             t = v3(t);
+        }
+        if (on("joints")) {
+            t = joints(t);
         }
         if (on("harvest")) {
             t = harvest(t);
@@ -221,6 +224,78 @@ final class HarvesterShots {
                     .forEach(Entity::discard);
         }));
         return t + 5;
+    }
+
+    /**
+     * The round 3 joint pass, up close (docs/screenshots/harvester_v3_fixed_*.png): legs, arms and neck while it walks,
+     * legs and arms while it runs, the claws and the whole side while it rakes a little wheat field.
+     */
+    private static int joints(int t) {
+        int x0 = 200, z0 = 0;
+        at(t, () -> server(level -> {
+            clear(level, x0 - 16, z0 - 14, x0 + 44, z0 + 14);
+            HarvesterEntity h = spawnHarvester(level, x0 + 0.5, z0 + 0.5, -90f, false, false);
+            h.setNoAi(true);
+            walkerId = h.getId();
+            for (int x = x0 + 30; x <= x0 + 36; x++) {   // ripe wheat to rake at the end of the walk
+                for (int z = z0 - 3; z <= z0 + 3; z++) {
+                    BlockPos soil = new BlockPos(x, Y - 1, z);
+                    level.setBlockAndUpdate(soil, z == z0 ? Blocks.WATER.defaultBlockState() : Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
+                    if (z != z0) {
+                        level.setBlockAndUpdate(soil.above(), ((CropBlock) Blocks.WHEAT).getStateForAge(7));
+                    }
+                }
+            }
+        }));
+        at(t += 3, () -> tp(x0 - 10.5, Y, z0 + 12.5));
+        at(t += 2, () -> {
+            walkSpeed = 0.11;
+            walkUntilX = x0 + 12;
+        });
+        at(t += 28, () -> follow(walkerId, 0.4, 3.0, 0.9, 0.2, 0.75));
+        at(t += 1, () -> shot("fixed_walk_legs"));
+        at(t += 3, () -> follow(walkerId, 3.2, 2.2, 2.0, 0.9, 1.5));
+        at(t += 1, () -> shot("fixed_walk_arms"));
+        at(t += 3, () -> follow(walkerId, 1.6, -3.4, 3.0, 0.6, 2.7));
+        at(t += 1, () -> shot("fixed_walk_neck"));
+        at(t += 2, () -> {
+            walkSpeed = 0.36;
+            walkUntilX = x0 + 26;
+        });
+        at(t += 14, () -> follow(walkerId, 0.6, 3.2, 1.0, 0.2, 0.8));
+        at(t += 1, () -> shot("fixed_run_legs"));
+        at(t += 3, () -> follow(walkerId, 3.4, -2.4, 2.2, 0.9, 1.4));
+        at(t += 1, () -> shot("fixed_run_arms"));
+        at(t += 8, () -> {
+            walkSpeed = 0;
+            server(level -> {
+                if (level.getEntity(walkerId) instanceof HarvesterEntity h) {   // left at the field's edge to crop it
+                    h.moveTo(x0 + 27.5, Y, z0 + 0.5, -90f, 0f);
+                    face(h, -90f);
+                    h.setNoAi(false);
+                    h.leaveAt(h.blockPosition());
+                }
+            });
+        });
+        t += 2;
+        when(t, () -> raking(walkerId), 600, () -> follow(walkerId, 3.0, 2.2, 1.5, 1.6, 0.8));
+        at(t += 1, () -> shot("fixed_rake_claws"));
+        at(t += 30, () -> {});
+        t += 1;
+        when(t, () -> raking(walkerId), 600, () -> follow(walkerId, 0.6, -4.6, 1.8, 0.6, 1.4));
+        at(t += 1, () -> shot("fixed_rake_side"));
+        at(t += 2, () -> server(level -> discard(level, walkerId)));
+        return t + 5;
+    }
+
+    /** The camera `side` blocks to the Harvester's right (negative: left) and `ahead` in front of it at `height`, looking at
+     * the point `lookAhead` in front of it at `lookHeight`. */
+    private static void follow(int id, double ahead, double side, double height, double lookAhead, double lookHeight) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level.getEntity(id) instanceof HarvesterEntity h) {
+            Vec3 f = Vec3.directionFromRotation(0f, h.yBodyRot), right = new Vec3(-f.z, 0, f.x), p = h.position();
+            cam(p.add(f.scale(ahead)).add(right.scale(side)).add(0, height, 0), p.add(f.scale(lookAhead)).add(0, lookHeight, 0));
+        }
     }
 
     private static void face(HarvesterEntity h, float yaw) {
