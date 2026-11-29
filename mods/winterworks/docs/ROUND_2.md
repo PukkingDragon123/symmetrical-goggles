@@ -216,8 +216,9 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
   hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
   models in the inventory.
-* The ocean creatures use the old detailed high-res designs (the Elder Guardian is the old model made cooler), and the
-  whale is a natural-looking whale with a calf.
+* The ocean creatures use the old detailed high-res designs, and the whale is a natural-looking whale with a calf.
+  (Round 4: the Elder Guardian looks exactly like vanilla's again and only its fight changed, much harder: see
+  OCEAN_UPDATE.md section 6. This replaces 7.3 and "the old model made cooler".)
 * The Obsidian Shield and the Obolisk go back to their old high-resolution models.
 * The Netherite Spear duplicated a vanilla item: it becomes the Withered Glaive.
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.

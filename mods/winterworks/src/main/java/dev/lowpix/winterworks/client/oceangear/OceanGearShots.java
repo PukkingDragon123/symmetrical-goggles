@@ -52,11 +52,11 @@ import dev.lowpix.winterworks.registry.OceanEffects;
 /**
  * Dev-only screenshots of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): with
  * -Dwinterworks.oceangearshots=all (with -Dwinterworks.ocean=true, in JAVA_TOOL_OPTIONS for ./gradlew runClient under
- * xvfb-run) the client makes a flat world and saves screenshots/winterworks_oceangear_*.png: the Elder Guardian boss in
- * a flooded prismarine arena (idle, the stare's lock-on and beam, the beam stopped by a pillar, the bubble barrage and a
- * drowned caught in a bubble, the tail whip, the roar and summons with the boss bar, its death), the Turtle Shell
- * diving set worn (front, back, side, the set, underwater) and its icons in the hotbar, lionfish darts fired underwater
- * beside an arrow, and the Eye of the Ocean underwater and on land. Then it quits. Fixed views come from a client-side armour stand set as the camera; people in the armour
+ * xvfb-run) the client makes a flat world and saves screenshots/winterworks_oceangear_*.png: the Elder Guardian boss
+ * (vanilla's look) in a flooded prismarine arena through its three phases and every attack (the elder_v3_* shots, see
+ * {@link #boss}), the Turtle Shell diving set worn (front, back, side, the set, underwater) and its icons in the
+ * hotbar, lionfish darts fired underwater beside an arrow, and the Eye of the Ocean underwater and on land. Then it
+ * quits. Fixed views come from a client-side armour stand set as the camera; people in the armour
  * shots are client-side players. Round 2 adds the Potion of Calm Seas brewing from ambergris in a brewing stand (its
  * screen, mid-brew and brewed). A comma list instead of all (boss,turtle,darts,eye,calm) runs only those scenes.
  */
@@ -116,7 +116,13 @@ final class OceanGearShots {
 
     // --------------------------------------------------------------------------------------- the boss
 
-    /** A flooded prismarine arena with pillars and sea lanterns, the boss in the middle and a drowned to aim at. */
+    /**
+     * A flooded prismarine arena with pillars and sea lanterns, the boss (vanilla's look) in the middle and a drowned to
+     * aim at. Phase 1 (the stare's telegraph is vanilla's own laser, with the boss bar), the burning beam, the bubbles,
+     * the Riptide Charge (lane and rush), the Prismarine Volley (flying, then stuck), the tail whip; phase 2 (the roar's
+     * guardians linked, firing at the drowned), the Abyssal Pulse, the Drowning Mark; phase 3 (the frenzy: the vortex,
+     * chained attacks). Shots are saved as winterworks_oceangear_elder_v3_*.png.
+     */
     private static int boss(int t) {
         int x0 = 0, z0 = 40;
         at(t, () -> server(level -> {
@@ -137,90 +143,126 @@ final class OceanGearShots {
             targetId = d.getId();
         }));
         at(t += 3, () -> tp(x0 - 9.5, Y + 4, z0 + 2.5));
-        at(t += 2, () -> cam(x0 - 3.5, Y + 5.6, z0 - 10.0, x0 + 0.5, Y + 3.4, z0 - 3.5));
-        at(t += 50, () -> shot("boss"));
-        at(t += 2, () -> cam(x0 + 2.5, Y + 4.4, z0 + 2.5, x0 + 0.5, Y + 3.9, z0 - 3.5));
-        at(t += 6, () -> shot("boss_face"));
-        // the stare: side on
+        at(t += 2, () -> cam(x0 + 3.0, Y + 4.6, z0 + 3.0, x0 + 0.5, Y + 4.0, z0 - 3.5));
+        at(t += 50, () -> shot("elder_v3_vanilla_look"));
+        // phase 1, with the boss bar: the stare's telegraph is vanilla's own charging laser, then the burning beam
         at(t += 2, () -> {
-            cam(x0 - 9.5, Y + 4.5, z0 + 2.5, x0 + 0.5, Y + 3.0, z0 + 2.0);
+            hud(true);
+            cam(x0 - 9.0, Y + 5.2, z0 + 6.0, x0 + 0.5, Y + 3.0, z0 + 1.0);
             attack(ElderBoss.STARE);
         });
-        at(t += 26, () -> shot("boss_stare_telegraph"));
-        at(t += 28, () -> shot("boss_stare_beam"));
-        at(t += 40, () -> {});
-        // the beam stopped by a pillar between it and its target
-        at(t += 2, () -> server(level -> {
-            for (int y = Y; y <= Y + 9; y++) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    level.setBlockAndUpdate(new BlockPos(x0 + dx, y, z0 + 3), Blocks.PRISMARINE_BRICKS.defaultBlockState());
-                }
-            }
-        }));
-        at(t += 4, () -> attack(ElderBoss.STARE));
-        at(t += 55, () -> shot("boss_stare_blocked"));
-        at(t += 40, () -> server(level -> {
-            for (int y = Y; y <= Y + 9; y++) {
-                for (int dx = -1; dx <= 1; dx++) {
-                    level.setBlockAndUpdate(new BlockPos(x0 + dx, y, z0 + 3), Blocks.WATER.defaultBlockState());
-                }
-            }
-        }));
-        // the bubble barrage, and a drowned caught in one
-        at(t += 4, () -> {
+        at(t += 32, () -> shot("elder_v3_phase1"));
+        at(t += 2, () -> hud(false));
+        at(t += 14, () -> shot("elder_v3_stare_beam"));
+        at(t += 46, () -> {});
+        // the bubble barrage: fans of bubbles from its lower face
+        at(t += 2, () -> {
             cam(x0 - 8.5, Y + 4.5, z0 + 1.5, x0 + 0.5, Y + 2.8, z0 + 2.0);
             attack(ElderBoss.BUBBLE);
         });
-        at(t += 17, () -> shot("boss_bubbles"));
-        at(t += 24, () -> shot("boss_bubble_trap"));
+        at(t += 17, () -> shot("elder_v3_bubbles"));
         at(t += 50, () -> {});
-        // the tail whip: the drowned brought close
+        // the Riptide Charge: the lane it will rush along, then the rush and its wake
+        at(t += 2, () -> {
+            cam(x0 + 7.5, Y + 5.5, z0 - 7.5, x0 + 0.5, Y + 2.5, z0 + 3.0);
+            attack(ElderBoss.CHARGE);
+        });
+        at(t += 15, () -> shot("elder_v3_riptide_lane"));
+        at(t += 1, () -> cam(x0 - 9.5, Y + 4.8, z0 + 2.5, x0 + 0.5, Y + 2.8, z0 + 3.0));
+        at(t += 12, () -> shot("elder_v3_riptide_charge"));
+        at(t += 40, () -> home(x0, z0));
+        // the Prismarine Volley: shards in flight, then stuck in the pillars and walls, glinting
+        at(t += 4, () -> {
+            cam(x0 - 8.5, Y + 4.8, z0 - 1.0, x0 + 0.5, Y + 3.0, z0 + 3.5);
+            attack(ElderBoss.VOLLEY);
+        });
+        at(t += 22, () -> shot("elder_v3_prismarine_volley"));
+        at(t += 2, () -> cam(x0 - 5.5, Y + 4.5, z0 + 2.5, x0 + 2.0, Y + 3.2, z0 + 11.0));
+        at(t += 16, () -> shot("elder_v3_volley_stuck"));
+        at(t += 40, () -> {});
+        // the tail whip: the drowned brought close; its reach while it winds up, then the spin
         at(t += 2, () -> server(level -> {
             if (level.getEntity(targetId) instanceof LivingEntity d) {
                 d.teleportTo(x0 + 0.5, Y + 2, z0 + 0.5);
             }
         }));
         at(t += 4, () -> {
-            cam(x0 + 6.0, Y + 5.0, z0 - 1.0, x0 + 0.2, Y + 3.0, z0 - 2.0);
+            cam(x0 + 7.5, Y + 6.0, z0 - 1.0, x0 + 0.2, Y + 2.8, z0 - 2.0);
             attack(ElderBoss.TAIL_WHIP);
         });
-        at(t += 13, () -> shot("boss_tail_whip"));
+        at(t += 5, () -> shot("elder_v3_tail_whip_windup"));
+        at(t += 6, () -> shot("elder_v3_tail_whip"));
         at(t += 30, () -> server(level -> {
             if (level.getEntity(targetId) instanceof LivingEntity d) {
                 d.teleportTo(x0 + 0.5, Y + 1, z0 + 7.5);
             }
         }));
-        // the roar and the summons, with the boss bar
+        // phase 2: the roar, four guardians, linked (they glow, tethered to it) and firing their beams at its target
         at(t += 4, () -> {
-            cmd("gamemode spectator");   // the boss bar, without a hand in view
-            Minecraft.getInstance().options.hideGui = false;
-            cam(x0 - 6.5, Y + 6.5, z0 + 6.5, x0 + 0.5, Y + 3.0, z0 - 3.0);
-            server(level -> {
-                if (level.getEntity(bossId) instanceof ElderGuardian eg) {
-                    eg.setHealth(ElderBoss.MAX_HEALTH * 0.48f);
-                }
-            });
+            hud(true);
+            cam(x0 - 7.5, Y + 6.5, z0 + 7.5, x0 + 0.5, Y + 3.0, z0 - 2.0);
+            health(0.55f);
         });
-        at(t += 20, () -> shot("boss_roar"));
+        at(t += 90, () -> shot("elder_v3_phase2"));
+        at(t += 2, () -> hud(false));
+        at(t += 20, () -> shot("elder_v3_guardian_link"));
+        // the Abyssal Pulse: a pressure ring at its target's height, from above
         at(t += 2, () -> {
-            Minecraft.getInstance().options.hideGui = true;
-            cmd("gamemode creative");
+            cam(x0 - 6.5, Y + 9.5, z0 - 9.5, x0 + 0.5, Y + 1.5, z0 + 1.0);
+            attack(ElderBoss.PULSE);
         });
-        // its death: the death clip, the eye dropped
-        at(t += 30, () -> {
-            cam(x0 + 3.5, Y + 4.5, z0 + 1.5, x0 + 0.5, Y + 2.5, z0 - 3.5);
-            server(level -> {
-                for (var g : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Guardian.class,
-                        new net.minecraft.world.phys.AABB(x0 - 12, Y - 2, z0 - 12, x0 + 12, Y + 12, z0 + 12), g -> !(g instanceof ElderGuardian))) {
-                    g.discard();
-                }
-                if (level.getEntity(bossId) instanceof ElderGuardian eg) {
-                    eg.hurt(level.damageSources().genericKill(), 1000f);
-                }
-            });
+        at(t += 31, () -> shot("elder_v3_abyssal_pulse"));
+        at(t += 36, () -> {});
+        // the Drowning Mark: the drowned's air streams out; the air column stands elsewhere in the arena
+        at(t += 2, () -> {
+            cam(x0 - 10.0, Y + 6.5, z0 - 9.5, x0 + 0.5, Y + 2.5, z0 + 2.0);
+            attack(ElderBoss.MARK);
         });
-        at(t += 24, () -> shot("boss_death"));
+        at(t += 34, () -> shot("elder_v3_drowning_mark"));
+        // phase 3: the frenzy: another roar and more guardians, the Abyss Vortex, attacks chained while it turns
+        at(t += 2, () -> {
+            hud(true);
+            cam(x0 - 8.0, Y + 7.5, z0 + 8.0, x0 + 0.5, Y + 2.5, z0 - 2.0);
+            health(0.2f);
+        });
+        at(t += 64, () -> attack(ElderBoss.BUBBLE));
+        at(t += 14, () -> shot("elder_v3_phase3"));
+        at(t += 2, () -> {
+            hud(false);
+            attack(ElderBoss.VOLLEY);
+        });
+        at(t += 20, () -> shot("elder_v3_abyss_vortex"));
+        at(t += 2, () -> server(level -> {   // tidy up: the boss and its guardians
+            for (var g : level.getEntitiesOfClass(net.minecraft.world.entity.monster.Guardian.class,
+                    new net.minecraft.world.phys.AABB(x0 - 14, Y - 2, z0 - 14, x0 + 14, Y + 14, z0 + 14))) {
+                g.discard();
+            }
+        }));
         return t + 5;
+    }
+
+    private static void hud(boolean on) {
+        cmd(on ? "gamemode spectator" : "gamemode creative");   // spectator: the boss bar without a hand in view
+        Minecraft.getInstance().options.hideGui = !on;
+    }
+
+    private static void health(float frac) {
+        server(level -> {
+            if (level.getEntity(bossId) instanceof ElderGuardian eg) {
+                eg.setHealth(ElderBoss.MAX_HEALTH * frac);
+            }
+        });
+    }
+
+    /** Puts the boss back on its spot, facing the drowned (after the charge). */
+    private static void home(int x0, int z0) {
+        server(level -> {
+            if (level.getEntity(bossId) instanceof ElderGuardian eg) {
+                eg.moveTo(x0 + 0.5, Y + 3, z0 - 3.5, 0f, 0f);
+                eg.yBodyRot = 0f;
+                eg.yHeadRot = 0f;
+            }
+        });
     }
 
     private static void attack(byte attack) {

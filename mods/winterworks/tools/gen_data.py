@@ -121,6 +121,27 @@ S = {
     "item.fang_dagger.ready": ([("block/amethyst/shimmer", 1.6)], "Daggers ready"),
     "block.frost_mauler_skull.ignite": ([("block/beacon/activate", 0.7)], "Skull eye glows"),
     "block.frost_mauler_skull.revive": ([("random/explode3", 0.7), ("mob/ravager/roar1", 0.5)], "The Frost Mauler returns"),
+    # ---- the Elder Guardian boss's harder fight (docs/OCEAN_UPDATE.md section 6): every attack's telegraph has a sound
+    "entity.elder_guardian.windup": ([("mob/guardian/elder_idle1", 1.35), ("mob/guardian/elder_idle3", 1.3)], "Elder Guardian tenses"),
+    "entity.elder_guardian.charge": ([("item/trident/riptide1", 0.65), ("item/trident/riptide2", 0.65), ("item/trident/riptide3", 0.6)],
+                                     "Elder Guardian rushes"),
+    "entity.elder_guardian.ram": ([("item/trident/ground_impact1", 0.55), ("item/trident/ground_impact3", 0.55)], "Elder Guardian rams"),
+    "entity.elder_guardian.volley_charge": ([("block/amethyst/resonate1", 0.7), ("block/amethyst/resonate3", 0.75)],
+                                            "Prismarine shards gather"),
+    "entity.elder_guardian.volley": ([("item/trident/throw1", 1.25), ("item/trident/throw2", 1.3)], "Elder Guardian fires shards"),
+    "entity.elder_shard.stick": ([("item/trident/pierce1", 1.3), ("item/trident/pierce2", 1.35)], "Shard sticks"),
+    "entity.elder_shard.fuse": ([("block/amethyst/shimmer", 1.5)], "Shard hums"),
+    "entity.elder_shard.burst": ([("block/amethyst_cluster/break1", 0.75), ("block/amethyst_cluster/break2", 0.8),
+                                  ("block/amethyst_cluster/break3", 0.7)], "Shard bursts"),
+    "entity.elder_guardian.pulse_charge": ([("mob/warden/sonic_charge1", 0.6), ("mob/warden/sonic_charge2", 0.6)],
+                                           "Elder Guardian gathers pressure"),
+    "entity.elder_guardian.pulse": ([("mob/warden/sonic_boom1", 0.5), ("mob/warden/sonic_boom2", 0.5)], "Pressure wave"),
+    "entity.elder_guardian.mark": ([("mob/guardian/curse", 0.75)], "Elder Guardian marks its prey"),
+    "entity.elder_guardian.column": ([("block/bubble_column/upwards_ambient1", 0.9), ("block/bubble_column/upwards_ambient2", 0.9)],
+                                     "Air column bubbles"),
+    "entity.elder_guardian.link": ([("block/conduit/activate", 0.75), ("block/beacon/power1", 0.6)], "Elder Guardian empowers guardians"),
+    "entity.elder_guardian.vortex": ([("block/bubble_column/whirlpool_inside", 0.6), ("block/bubble_column/whirlpool_ambient1", 0.55)],
+                                     "Abyss vortex churns"),
 }
 
 
