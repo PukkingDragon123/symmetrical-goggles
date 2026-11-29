@@ -68,7 +68,7 @@ public final class SnifferWatering {
             if (--j.cooldown > 0) {
                 return false;
             }
-            j.cooldown = INTERVAL + s.getRandom().nextInt(INTERVAL_SPREAD);
+            j.cooldown = RETRY;   // until an errand succeeds, it keeps looking every RETRY ticks
             if (t.ww$state() != Sniffer.State.IDLING || !s.onGround()) {
                 j.cooldown = 100;
                 return false;
@@ -76,8 +76,7 @@ public final class SnifferWatering {
             BlockPos farm = findFarm(level, s, owner);
             BlockPos water = farm == null ? null : findWater(level, s);
             if (farm == null || water == null) {
-                j.cooldown = RETRY;   // nothing in reach from here: look again soon (it wanders)
-                return false;
+                return false;   // nothing in reach from here: look again soon (it wanders)
             }
             start(level, s, t, j, water, farm);
             return true;
@@ -131,7 +130,6 @@ public final class SnifferWatering {
                     s.transitionTo(Sniffer.State.SNIFFING);   // nose down to the water
                 } else if (j.ticks > WALK_LIMIT || j.repaths > 10) {
                     stop(s, t, j);
-                    j.cooldown = Math.min(j.cooldown, RETRY);   // blocked on the way: try again soon
                 } else if (s.getNavigation().isDone()) {
                     j.repaths++;
                     walk(s, j.water);
@@ -180,6 +178,7 @@ public final class SnifferWatering {
                 if (j.ticks >= SNEEZE_TICKS) {
                     stop(s, t, j);
                     s.getBrain().setMemory(MemoryModuleType.SNIFFER_HAPPY, true);
+                    j.cooldown = INTERVAL + s.getRandom().nextInt(INTERVAL_SPREAD);   // watered: rest a while
                 }
             }
             default -> stop(s, t, j);
