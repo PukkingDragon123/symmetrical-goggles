@@ -181,8 +181,12 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 ## 8. Round 3 corrections (the user's verdicts)
 
 * No black outlines on any icon or sprite, anywhere.
-* The vanilla icon pack is withdrawn. Our own 2D icons are vanilla's icons restyled: derived at runtime from vanilla
-  textures (paletted_permutations), or redrawn strictly in vanilla style.
+* No sawtooth, zigzag or row-of-triangles ("teeth saw") patterns or serrated trims on any model, texture or effect.
+* Bosses read as majestic, not creepy: stylised gem-like eyes, no fleshy or veiny details.
+* The vanilla icon pack is withdrawn. **Mod item icons are 32 x 32, detailed, original designs** with a crisp
+  Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
+  hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
+  models in the inventory.
 * The ocean creatures use the old detailed high-res designs, and the whale is a natural-looking whale with a calf.
   (Round 4: the Elder Guardian looks exactly like vanilla's again and only its fight changed, much harder: see
   OCEAN_UPDATE.md section 6. This replaces 7.3 and "the old model made cooler".)
