@@ -1,35 +1,33 @@
 """Builds examples/withered_commander.json: the Withered Commander (Winterworks 0.4, mods/winterworks/docs/FIXES_0_4.md
-"Piglins, hoglins and the Withered Commander").
+"Piglins, hoglins and the Withered Commander"; redrawn in round 3 as "a wither skeleton in a suit, with scars").
 
     python examples/src/withered_commander.py
 
-A towering wither-skeleton officer, about 1.3 times a Wither Skeleton (50 px, three blocks, to the top of the helm; 54
-to the tips of its crest): charred dark-grey bones in a Wither Skeleton's charcoal greys, a heavy skull with deep round
-eye sockets where a faint ember glows, a jaw full of teeth. It wears blackened netherite plate: a crested helm (a comb
-of gold-tipped spikes, a crimson horsehair plume, cheek guards, a neck guard and a raised visor with a slit), huge
-layered pauldrons bristling with gold-tipped spikes, a breastplate over the ribcage (the ribs bare at its flanks, the
-lowest ribs and the spine bare beneath it, embers smouldering inside), a gorget, a war belt with a gold buckle,
-tassets, vambraces and gauntlets, knee cops, greaves and sabatons with gold spurs. All of it is trimmed in gold and
-split by glowing ember cracks. A torn crimson banner cape with a gold border and a gold winged-spear sigil hangs from
-its shoulders. In its right fist it holds a long netherite spear upright: a leaf blade with a gold inlay beside its
-midrib, gold lugs and socket, a crimson pennant, gold bands and a gold butt spike.
+A Wither Skeleton officer, about 1.3 times a Wither Skeleton (50 px, just over three blocks, to the top of the skull),
+built on a Wither Skeleton's proportions: a big cubic skull, a narrow ribcage, a bare spine at the waist and long thin
+bone limbs, all in a Wither Skeleton's charcoal greys. The skull has square hollow eye sockets (recessed, rounded at
+the corners) with a small ember glinting in each, a nose hole and a row of square teeth on the upper jaw and on the
+hinged lower jaw. It wears a commander's suit of blackened netherite trimmed in gold: a gold circlet tied with
+crimson ribbons, a gorget, a cuirass over the upper ribs (the lower ribs, the flanks of the ribcage and the spine bare),
+rounded layered pauldrons, a leather war belt with a gold buckle and a crimson tabard, vambraces over the wrists and
+short greaves and sabatons; its upper arms, elbows, hands, thighs, knees and shins are bare bone. A crimson cape with a
+gold border and a gold winged-spear sigil hangs from its shoulders, torn at the hem. Scars: cracks and gouges across
+the skull and the bones, chips and nicks on the armour. In its right fist it holds a long netherite spear upright: a
+leaf blade with a gold inlay beside its midrib, gold lugs and socket, a crimson pennant, gold bands and a butt spike.
 
-The rest pose holds the spear upright in front of the right hip: the grip (bone `spear`) at (-7.54, 22.9, 7.82) and
-the blade's tip at (-7.54, 54.4, 7.82) = Minecraft model (-7.54, -30.4, -7.82), 31.5 px up the spear's local +Y from
-the grip (Minecraft: local -Y). The lunge's thrust reaches about 60 px (3.7 blocks) ahead. In the `ride` pose the hips
-(the bottom of the pelvis and belt) sit at y = 17.55 (the hip joint at 19.24): put that on the Soul Bull's `rider`
-locator (the top of its saddle, y = 35.25 in the bull's model), i.e. the commander's feet origin 17.55 px (1.1 blocks)
-below the seat.
+The rest pose holds the spear upright in front of the right hip (the grip, bone `spear`, in the right fist). In the
+`ride` pose the bottom of the pelvis sits at y = 17.5 or so: the Soul Bull's `rider` locator (the top of its saddle,
+y = 35.25 in the bull's model) and the entity's riding offset (-1.15 blocks) put the feet origin 18.4 px below the seat.
 
 Units are Minecraft pixels (16 per block), density 2: every box is a whole number of texels, so the model exports 1:1
 to a vanilla entity model (python -m lowpix mc export). Faces +Z, ground at y = 0, "left" is +X.
 
-Contract bones: body (root, pivot between the hips), head, helm (in head), cape, arm_l, arm_r, spear (in arm_r, held in
-the right fist: arm_r > forearm_r > spear), leg_l, leg_r, pauldron_l, pauldron_r. Extra joints: chest (the torso, on
-body), jaw, plume (the horsehair on the helm's crest), cape_1 (the cape's lower half), forearm_l/r, fist_l/r, shin_l/r,
-foot_l/r, eye_l/r (the ember in each socket; glow), pennant (on the spear). Clips: idle, walk, ride (sitting on a Soul
-Bull: the hips on the saddle), lunge (0.8 s), spin (1.2 s), war_cry (1.5 s), death (1.5 s, ends lying on the ground).
-Glow: the eyes and every ember texel (ramp `ember`: the cracks in the armour, the embers in the ribcage).
+Contract bones: body (root, pivot between the hips), head, helm (in head: the circlet), cape, arm_l, arm_r, spear (in
+arm_r, held in the right fist: arm_r > forearm_r > fist_r > spear), leg_l, leg_r, pauldron_l, pauldron_r. Extra joints:
+chest (the torso, on body), jaw, plume (the circlet's ribbon tails), cape_1 (the cape's lower half), tabard,
+forearm_l/r, fist_l/r, shin_l/r, foot_l/r, eye_l/r (each socket's floor with its ember glint; glow), pennant (on the
+spear). Clips: idle, walk, ride (sitting on a Soul Bull: the hips on the saddle), lunge (0.8 s), spin (1.2 s),
+war_cry (1.5 s), death (1.5 s, ends lying on the ground). Glow: the ember glints in the sockets (ramp `ember`).
 
 Exported into the mod with a fixed hash seed:
 
@@ -39,34 +37,33 @@ Exported into the mod with a fixed hash seed:
 import copy
 import math
 import os
-import random
 import sys
 import types
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from end_kit import (DENSITY, LR, ROOT, Rig, add, dump, euler, ground_lock, keys, limb, locks, osc, pos,  # noqa: E402
+from end_kit import (DENSITY, LR, ROOT, Rig, add, dump, euler, ground_lock, keys, osc, pos,  # noqa: E402
                      r, rest_on_ground, ring, rot_matrix, sc, shake, tatters, timeline, wave)
 from hex_kit import side  # noqa: E402
 
 # ======================================================================= palette
 RAMPS = {
-    # wither bone: dark charcoal greys (a Wither Skeleton's, as on the Soul Bull it rides), lighter worn edges
+    # wither bone: a Wither Skeleton's charcoal greys (as on the Soul Bull it rides), lighter worn edges
     "bone": ["#0b0b0c", "#111112", "#171718", "#1d1d1e", "#232424", "#2a2b2b", "#323333", "#3b3d3d", "#464949",
              "#525656", "#606464", "#727675"],
     # the inside of sockets, the nose and the ribcage
     "void": ["#020103", "#050307", "#09060c", "#0e0a12"],
-    # blackened netherite: violet-brown blacks, a cool grey sheen on the edges
+    # blackened netherite: warm violet-brown greys, a cool sheen on the edges
     "netherite": ["#09070a", "#100d10", "#171316", "#1f191d", "#282025", "#31292e", "#3c3238", "#493e45", "#574b53",
                   "#675b63", "#7a6e76", "#8f848b"],
     "gold": ["#2c1503", "#4a2405", "#6e3706", "#94500a", "#b86b0e", "#d68b12", "#eaa91c", "#f6c934", "#fde35c",
              "#fff399"],
-    # embers (glow): soot red -> orange -> white-hot yellow
+    # the ember glints in the sockets (glow): soot red -> orange -> white-hot yellow
     "ember": ["#2e0805", "#4f1006", "#7d1b07", "#ad300a", "#d84e10", "#f5781d", "#ffa83c", "#ffd77a", "#fff4c8"],
-    # the banner cape and the plume: deep crimson
+    # the cape, the tabard, the ribbons: deep crimson
     "crimson": ["#16040a", "#25060f", "#370a16", "#4c0e1d", "#631426", "#7c1b2f", "#962539", "#b03243", "#c9444f"],
-    # the spear's grip wrap
+    # the belt, the straps, the spear's grip wrap
     "leather": ["#120a08", "#1d110c", "#2a1912", "#382218", "#472c1f", "#583827", "#6a4530"],
 }
 LIGHT = {"dir": [-0.45, 1.0, 0.6], "strength": 0.75, "gradient": 0.45, "ao": 0.5, "ao_height": 6.0}
@@ -74,21 +71,21 @@ BRUSH = {"flow": "long", "length": 1.6, "width": 0.6, "rough": 0.55, "overshoot"
          "textures": {"bone": "organic", "netherite": "metal", "gold": "metal", "crimson": "cloth",
                       "leather": "leather"}}
 
+# bone: charred, sooty, pitted; scars are thin dark cracks with a lit lip
 RIM = {"light": 1, "dark": 1, "light_shift": 2.6, "dark_shift": -1.2}
 GRAIN = {"id": "grain", "op": "noise", "scale": 0.6, "amount": 0.7}
 SOOT = {"id": "soot", "op": "patches", "scale": 1.1, "threshold": 0.55, "shift": -1.2}
-PITS = {"id": "pits", "op": "spots", "count": 3, "radius": [0.3, 0.5], "shift": -1.6}
+PITS = {"id": "pits", "op": "spots", "count": 2, "radius": [0.3, 0.5], "shift": -1.6}
 SHEEN = {"id": "sheen", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 1, "density": 0.4,
          "shift": 2.0}
 UNDER = {"id": "under", "op": "gradient", "axis": "y", "amount": 0.8}
+SCARS = {"id": "scars", "op": "cracks", "scale": 0.9, "width": 0.05, "threshold": 0.74, "shift": -3.0,
+         "bevel": {"shadow": 0, "highlight": 1, "highlight_shift": 1.6}}
 
-# netherite plate: hammered, a polished cool edge, dark outline, sparse bright scuffs, glowing ember cracks
-PLATE_RIM = {"light": 1, "dark": 1, "light_shift": 2.8, "dark_shift": -1.4, "outline": "dark"}
+# netherite plate: hammered, a polished edge (no outline), sparse bright chips and nicks
+PLATE_RIM = {"light": 1, "dark": 1, "light_shift": 2.8, "dark_shift": -1.4}
 HAMMER = {"id": "hammer", "op": "noise", "scale": 0.9, "amount": 0.55}
-EMBERS = {"id": "embers", "op": "cracks", "scale": 0.55, "width": 0.03, "threshold": 0.6, "ramp": "ember",
-          "tone": 3.0, "faces": ["front", "sides", "top"],
-          "bevel": {"shadow": 1, "highlight": 0, "shadow_shift": -1.8}}
-SCUFF = {"id": "scuff", "op": "wear", "width": 1, "density": 0.12, "shift": 1.8}
+SCUFF = {"id": "scuff", "op": "wear", "width": 1, "density": 0.1, "shift": 1.8}
 PGLOSS = {"id": "gloss", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 1, "density": 0.6,
           "shift": 2.4, "ramps": ["netherite"]}
 
@@ -99,52 +96,89 @@ def trim(lo=-1.01, hi=-0.7, axis="y", faces=("sides",), tone=5.4, id="trim"):
             "faces": list(faces), "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.6, "highlight_shift": 1.6}}
 
 
-def plate(tone=4.2, *extra, embers=True, gloss=True):
-    layers = [HAMMER] + ([EMBERS] if embers else []) + list(extra) + [SCUFF] + ([PGLOSS] if gloss else [])
+def plate(tone=4.2, *extra, embers=False, gloss=True):
+    """Netherite plate: hammered, chipped at the edges (`embers` is kept for the spear's old call and ignored)."""
+    layers = [HAMMER] + list(extra) + [SCUFF] + ([PGLOSS] if gloss else [])
     return {"ramp": "netherite", "tone": tone, "rim": PLATE_RIM, "brush": {"off": True}, "dither": 0.0,
             "layers": layers}
 
 
-GOLD_RIM = {"light": 1, "dark": 1, "light_shift": 2.2, "dark_shift": -1.8, "outline": "dark"}
+def gouge(n, lit="l", dark="d", core="c", slope=1):
+    """A diagonal gouge `n` texels long: a dark cut, darkest in the middle of its run, with a lit lip under it (a cut
+    into a surface lit from above). slope 1 runs down to the right, -1 down to the left."""
+    w = n
+    rows = [["."] * w for _ in range(n + 1)]
+    for k in range(n):
+        x = k if slope > 0 else w - 1 - k
+        rows[k][x] = core if 0 < k < n - 1 else dark
+        rows[k + 1][x] = lit
+    return ["".join(r) for r in rows]
+
+
+def nick(lit="l", dark="d"):
+    """A small V-shaped nick in a plate's edge: a dark cut with a lit lip."""
+    return [dark + "." + dark, "." + dark + ".", "." + lit + "."]
+
+
+GOLD_RIM = {"light": 1, "dark": 1, "light_shift": 2.2, "dark_shift": -1.8}
 GGLOSS = {"id": "ggloss", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 0, "density": 0.7,
           "shift": 2.0, "ramps": ["gold"]}
+BONE_SCAR_KEY = {"d": "bone:1", "c": "bone:0", "l": "bone:8"}
+PLATE_NICK_KEY = {"d": "netherite:1", "c": "netherite:0", "l": "netherite:10"}
+
+
+def bone_style(tone=4.6, *extra, scars=True, sheen=True, flow=None):
+    layers = [GRAIN, SOOT, PITS, UNDER] + ([SCARS] if scars else []) + list(extra) + ([SHEEN] if sheen else [])
+    st = {"ramp": "bone", "tone": tone, "rim": RIM, "layers": layers}
+    if flow:
+        st["brush"] = {"flow": flow}
+    return st
+
+
+def teeth_row(w, tooth=2):
+    """A row of square teeth `w` texels wide (two rows): each tooth `tooth` texels, a dark gap between them; the lower
+    row a shade darker so they read rounded. Square teeth, never pointed."""
+    top, bot = [], []
+    x, j = 0, 0
+    lead = (w - ((w + 1) // (tooth + 1)) * (tooth + 1) + 1) // 2
+    while x < w:
+        if x < lead or (x - lead) % (tooth + 1) == tooth:
+            top.append("v")
+            bot.append("v")
+        else:
+            lit = (x - lead) % (tooth + 1) == 0
+            top.append("T" if lit else "t")
+            bot.append("t" if lit else "r")
+        x += 1
+    return ["".join(top), "".join(bot)]
+
+
+TEETH_KEY = {"t": "bone:9", "T": "bone:11", "r": "bone:7", "v": "void:1"}
 
 STYLES = {
     # ---------------------------------------------------------------- bones
-    "bone": {"ramp": "bone", "tone": 4.6, "rim": RIM, "layers": [GRAIN, SOOT, PITS, UNDER, SHEEN]},
-    "bone_dark": {"ramp": "bone", "tone": 3.2, "rim": RIM, "layers": [GRAIN, SOOT, UNDER]},
-    "rib": {"ramp": "bone", "tone": 4.8, "rim": dict(RIM, light_shift=2.8), "brush": {"flow": "long"},
-            "layers": [GRAIN, {"id": "rib_edge", "op": "gradient", "axis": "y", "amount": -0.6}, SHEEN]},
-    "skull": {"ramp": "bone", "tone": 5.2, "rim": dict(RIM, light_shift=2.8),
-              "layers": [GRAIN, SOOT, PITS, {"id": "sutures", "op": "cracks", "scale": 1.6, "width": 0.04,
-                                             "shift": -2.0}, SHEEN]},
-    "brow": {"ramp": "bone", "tone": 5.8, "rim": dict(RIM, light_shift=3.0), "brush": {"flow": "x"},
-             "layers": [GRAIN, SOOT, SHEEN]},
-    "jaw": {"ramp": "bone", "tone": 4.8, "rim": dict(RIM, light_shift=2.6),
-            "layers": [GRAIN, SOOT, PITS, SHEEN],
-            "stamps": [{"face": "front", "at": "top", "art": ["tTtTtvtTtTvtTtTt"],
-                        "key": {"t": "bone:9", "T": "bone:11", "v": "void:1"}}]},
+    "bone": bone_style(3.8),
+    "bone_dark": bone_style(2.8, scars=False, sheen=False),
+    "joint": {"ramp": "bone", "tone": 3.4, "rim": dict(RIM, light_shift=2.2), "layers": [GRAIN, SOOT, UNDER]},
+    "rib": {"ramp": "bone", "tone": 5.2, "rim": dict(RIM, light_shift=2.8), "brush": {"flow": "horizontal"},
+            "layers": [GRAIN, {"id": "rib_edge", "op": "gradient", "axis": "y", "amount": -0.6}, SCARS, SHEEN]},
+    "skull": {"ramp": "bone", "tone": 4.0, "rim": dict(RIM, light_shift=2.8),
+              "layers": [GRAIN, SOOT, PITS, dict(SCARS, threshold=0.7), SHEEN]},
+    "face": {"ramp": "bone", "tone": 4.4, "rim": dict(RIM, light_shift=2.6), "brush": {"off": True},
+             "layers": [GRAIN, {"id": "face_soot", "op": "patches", "scale": 1.4, "threshold": 0.62, "shift": -1.0}]},
+    "socket_wall": {"ramp": "bone", "tone": 2.0, "light": 0.3, "brush": {"off": True},
+                    "rim": {"light": 0, "dark": 0}},
     "void": {"ramp": "void", "tone": 1.0, "light": 0.2, "brush": {"off": True}, "rim": {"light": 0, "dark": 0}},
-    "teeth": {"ramp": "bone", "tone": 9.0, "light": 0.3, "brush": {"off": True},
-              "art_key": {"t": "bone:9", "T": "bone:11", "r": "bone:5", "g": "gold:6"}},
     # ---------------------------------------------------------------- netherite plate
-    "plate": plate(4.2),
-    "plate_dark": plate(3.0, embers=False),
-    "plate_plain": plate(4.4, embers=False),
-    "plate_trim": plate(4.2, trim()),
-    "plate_trim_top": plate(4.2, trim(0.7, 1.01, id="trim_top")),
-    "spike": {"ramp": "netherite", "tone": 4.6, "rim": dict(PLATE_RIM, light_shift=3.0), "brush": {"off": True},
-              "layers": [{"id": "rise", "op": "gradient", "axis": "y", "amount": 1.2}, PGLOSS]},
+    "plate": plate(4.6),
+    "plate_dark": plate(3.6),
     "gold": {"ramp": "gold", "tone": 5.2, "rim": GOLD_RIM, "brush": {"off": True}, "layers": [GGLOSS]},
     "gold_dark": {"ramp": "gold", "tone": 3.8, "rim": GOLD_RIM, "brush": {"off": True}},
     "gold_tip": {"ramp": "gold", "tone": 6.6, "rim": {"light": 1, "dark": 1, "light_shift": 2.0, "dark_shift": -2.0},
                  "brush": {"off": True}},
-    # embers smouldering inside the ribcage (glow)
-    "ember_core": {"ramp": "ember", "tone": 1.2, "light": 0.1, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
-                   "layers": [{"id": "hot", "op": "patches", "scale": 0.7, "threshold": 0.6, "shift": 2.2},
-                              {"id": "heat", "op": "gradient", "axis": "y", "amount": -0.8}]},
+    "strap": {"ramp": "leather", "tone": 3.0, "rim": RIM, "brush": {"off": True}},
     # ---------------------------------------------------------------- cloth
-    "cape": {"ramp": "crimson", "tone": 4.6, "rim": dict(RIM, outline="dark"), "brush": {"flow": "y"},
+    "cape": {"ramp": "crimson", "tone": 4.6, "rim": RIM, "brush": {"flow": "y"},
              "layers": [{"id": "folds", "op": "stripes", "axis": "x", "period": 2.5, "width": 0.35, "shift": -1.0,
                          "wobble": 0.3},
                         {"id": "stain", "op": "patches", "scale": 1.0, "threshold": 0.6, "shift": -1.0},
@@ -156,9 +190,8 @@ STYLES = {
     "cape_card": {"ramp": "crimson", "tone": 4.4, "brush": {"off": True},
                   "art_key": {"t": "crimson:2", "m": "crimson:3"},
                   "layers": [{"id": "fray", "op": "gradient", "axis": "y", "amount": 1.4}]},
-    "plume": {"ramp": "crimson", "tone": 5.0, "brush": {"off": True},
-              "art_key": {"t": "crimson:8", "m": "crimson:6", "k": "crimson:2"},
-              "layers": [{"id": "root", "op": "gradient", "axis": "y", "amount": 1.0}]},
+    "ribbon": {"ramp": "crimson", "tone": 5.0, "brush": {"off": True}, "light": 0.5,
+               "art_key": {"c": "crimson:6", "C": "crimson:7", "k": "crimson:3", "g": "gold:6"}},
     "grip": {"ramp": "leather", "tone": 3.6, "rim": RIM, "brush": {"off": True},
              "layers": [{"id": "wrap", "op": "stripes", "axis": [0, 1, 0.6], "period": 1.0, "width": 0.35,
                          "shift": -1.4}]},
@@ -166,98 +199,27 @@ STYLES = {
 
 
 # ======================================================================= card art
-def comb_art(w, h, teeth=5):
-    """The helm's crest seen from the side (a yz card: image left = the front): a gold rail along the bottom and a
-    row of blade spikes swept back, the middle ones tallest. Characters: 't' gold tip, 'm' lit edge, 'f' netherite,
-    'g' the gold rail."""
+def ribbons(w, h):
+    """The circlet's two ribbon tails hanging from the knot at the back of the skull (image top = the knot): two strips
+    splaying a little apart, each ending in a forked (swallow-tail) cut, a gold edge stripe. Characters: 'c' cloth,
+    'C' lit cloth, 'k' shade, 'g' the gold edge."""
     rows = [["."] * w for _ in range(h)]
-    for x in range(w):
-        rows[h - 1][x] = "g"
-    pitch = (w - 1) / teeth
-    for j in range(teeth):
-        x0 = int(round(0.5 + j * pitch))
-        sw = max(3, int(round(pitch)))
-        H = int(round((h - 1) * (0.62 + 0.38 * math.sin(math.pi * (j + 0.5) / teeth))))
-        for k in range(H):
-            frac = k / max(H - 1, 1)
-            lo = x0 + (sw - 1) * frac            # the front edge slopes back, the back edge stays upright
-            for cx in range(x0, x0 + sw):
-                if lo - 0.35 <= cx < w:
-                    ch = "t" if k >= H - 1 else ("m" if cx < lo + 0.65 else "f")
-                    rows[h - 2 - k][cx] = ch
+    sw = 4
+    for s in (-1, 1):
+        for y in range(h):
+            u = y / (h - 1)
+            cx = (w - 1) / 2 + s * (1.2 + 3.0 * u)
+            x0 = int(round(cx - sw / 2 + 0.5))
+            for k in range(sw):
+                x = x0 + k
+                if not 0 <= x < w:
+                    continue
+                if u > 0.82 and k in (1, 2) and y >= h - 2:
+                    continue                                  # the forked end
+                edge = k == (0 if s < 0 else sw - 1)
+                rows[y][x] = "g" if edge else ("C" if k == (1 if s < 0 else 2) and y < h * 0.4 else
+                                               ("k" if k == (2 if s < 0 else 1) else "c"))
     return ["".join(r) for r in rows]
-
-
-def horsetail(w, h, seed=0):
-    """The crimson horsehair plume from the side (a yz card: image left = the front): it springs from the crest at
-    the top left, arches back and falls in a thick tail down the back, its strands fanning and fraying at the ends.
-    Characters: 't' lit strands, 'm' highlight, 'f' the hair (painted), 'k' the shaded underside."""
-    rng = random.Random(seed)
-    ctrl = [(1.0, 2.5), (0.35 * w, 0.8), (0.68 * w, 2.6), (0.86 * w, 0.32 * h), (0.9 * w, 0.66 * h),
-            (0.86 * w, h - 0.5)]
-    P = [np.array(c, float) for c in ctrl]
-    P = [P[0]] + P + [P[-1]]
-    pts = []
-    for i in range(1, len(P) - 2):
-        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
-        for k in range(24):
-            u = k / 24
-            pts.append(0.5 * ((2 * p1) + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u
-                              + (-p0 + 3 * p1 - 3 * p2 + p3) * u ** 3))
-    pts.append(P[-2])
-    pts = np.array(pts)
-    seg = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pts, axis=0), axis=1))]
-    T = seg / seg[-1]
-    yy, xx = np.mgrid[0:h, 0:w]
-    X, Y = xx + 0.5, yy + 0.5
-    d = np.full((h, w), 1e9)
-    t = np.zeros((h, w))
-    side = np.zeros((h, w))
-    for k in range(len(pts) - 1):
-        a, b = pts[k], pts[k + 1]
-        ab = b - a
-        L2 = max(float(ab @ ab), 1e-9)
-        u = np.clip(((X - a[0]) * ab[0] + (Y - a[1]) * ab[1]) / L2, 0, 1)
-        qx, qy = a[0] + u * ab[0], a[1] + u * ab[1]
-        dk = np.hypot(X - qx, Y - qy)
-        better = dk < d
-        d = np.where(better, dk, d)
-        t = np.where(better, T[k] + u * (T[k + 1] - T[k]), t)
-        side = np.where(better, ab[0] * (Y - qy) - ab[1] * (X - qx), side)   # > 0: below / outside the arch
-    width = 3.2 + 2.6 * np.sin(np.clip(t, 0, 1) * math.pi * 0.8) + 1.4 * t
-    inside = d <= width / 2
-    # frayed ends: strands of random length past 80% of the tail
-    cut = np.zeros((h, w), bool)
-    for x in range(w):
-        if rng.random() < 0.35:
-            cut[:, x] = t[:, x] > rng.uniform(0.86, 0.97)
-    inside &= ~cut
-    rows = [["."] * w for _ in range(h)]
-    for y in range(h):
-        for x in range(w):
-            if not inside[y, x]:
-                continue
-            ch = "f"
-            if side[y, x] > 0.45 * width[y, x]:
-                ch = "k"
-            elif side[y, x] < -0.25 * width[y, x]:
-                ch = "m"
-            if (x * 3 + y * 2 + int(t[y, x] * 40)) % 7 == 0 and ch == "f":
-                ch = "m"
-            rows[y][x] = ch
-    # the lit crest of the arch and the strand tips
-    for x in range(w):
-        col = [y for y in range(h) if rows[y][x] != "."]
-        if col and t[col[0], x] < 0.6:
-            rows[col[0]][x] = "t"
-        if col and t[col[-1], x] > 0.85:
-            rows[col[-1]][x] = "t"
-    return ["".join(r) for r in rows]
-
-
-def rowel():
-    """A spur's star rowel (gold), 5 x 5 texels."""
-    return ["s.s.s", ".sss.", "ss.ss", ".sss.", "s.s.s"]
 
 
 def leaf_blade(w, h, inlay=1.5):
@@ -383,258 +345,232 @@ SPEAR_STYLES = {
 }
 
 
+
 # ======================================================================= the commander
 HIP_Y = 20.0
 
 
 def build():
     R = Rig(density=DENSITY, bone_style="bone")
-    part, bone, card, wpos = R.part, R.bone, R.card, R.wpos
+    part, bone, card = R.part, R.bone, R.card
     glow = []
 
-    # ---------------------------------------------------------------- hips: pelvis, war belt, buckle
+    # ---------------------------------------------------------------- hips: pelvis, war belt, tabard
     bone("body", None, at=(0, HIP_Y, 0))
-    part("pelvis", "body", [5, 2.5, 3.5], "bone_dark", centre=(0, 19.75, -0.5))
+    part("pelvis", "body", [6, 2.5, 3.5], "bone_dark", centre=(0, 19.75, -0.6))
     for s in (1, -1):
-        n = LR(s)
-        part(f"ilium_{n}", "pelvis", [2, 3.5, 3], "bone", centre=(s * 2.7, 20.6, -0.8), wrot=(0, 0, -s * 16))
-    part("belt", "body", [10, 2, 6.5], "belt", centre=(0, 21.6, -0.4))
-    part("buckle", "belt", [3, 2.5, 1], "buckle", centre=(0, 21.6, 3.2))
+        part(f"ilium_{LR(s)}", "pelvis", [2, 3.5, 3], "bone", centre=(s * 2.9, 20.4, -0.8), wrot=(0, 0, -s * 16))
+    part("belt", "body", [9.5, 2, 5.5], "belt", centre=(0, 21.6, -0.6))
+    part("buckle", "belt", [3, 2.5, 0.5], "buckle", centre=(0, 21.6, 2.4))
+    bone("tabard", "belt", at=(0, 21.0, 2.45))
+    part("tabard_cloth", "tabard", [3, 7, 0.5], "tabard", rel=(0, 0, 0), offset=(0, -3.5, 0))
     # the lumbar spine, bare between the belt and the ribs
-    part("spine_lo", "body", [1.5, 4.5, 1.5], "bone", centre=(0, 24.0, -1.6))
-    for j, y in enumerate((23.2, 24.8)):
-        part(f"vert_{j}", "spine_lo", [3, 1, 2], "bone_dark", centre=(0, y, -1.7))
+    part("spine_lo", "body", [2, 4.5, 2], "bone", centre=(0, 24.6, -1.4))
+    for j, y in enumerate((23.6, 25.4)):
+        part(f"vert_{j}", "spine_lo", [3, 1, 2.5], "joint", centre=(0, y, -1.5))
 
-    # ---------------------------------------------------------------- the torso
+    # ---------------------------------------------------------------- the torso: a ribcage of hoops round a dark hollow
     bone("chest", "body", at=(0, 25.0, -1.0))
-    part("spine_up", "chest", [1.5, 4, 1.5], "bone", centre=(0, 27.0, -2.6))
-    # the lowest ribs, bare under the breastplate: two pairs of curved hoops from the spine to the front
-    for j, y in enumerate((27.2, 25.6)):
-        for s in (1, -1):
-            n = LR(s)
-            w = 4.2 - j * 0.4
-            e = limb(R, f"rib_{j}{n}", "chest", (s * 0.8, y, -2.4), (s * w, y - 0.6, -0.2), 1, "rib", depth=1)
-            limb(R, f"rib_{j}{n}_lo", f"rib_{j}{n}", e, (s * (w - 1.6), y - 1.4, 2.2), 1, "rib", depth=1)
-    # embers smouldering in the hollow of the ribs
-    part("ember_heart", "chest", [4, 2.5, 3], "ember_core", centre=(0, 26.6, -0.6))
-    # the ribcage (bare at the flanks), the breastplate strapped over its front, a lower plate (plackart), the
-    # backplate, a gold medallion
-    part("ribcage", "chest", [8, 8.5, 5.5], "ribcage", centre=(0, 32.6, -0.8), wrot=(-4, 0, 0))
-    part("breastplate", "chest", [10, 8, 2.5], "breastplate", centre=(0, 32.8, 2.1), wrot=(-4, 0, 0))
-    part("plackart", "breastplate", [9, 2.5, 2.5], "plate_trim", centre=(0, 29.2, 2.2), wrot=(8, 0, 0))
-    part("medallion", "breastplate", [2.5, 2.5, 0.5], "medallion", centre=(0, 33.4, 3.55), wrot=(-4, 0, 45))
-    part("backplate", "chest", [9, 7, 1], "plate", centre=(0, 33.0, -3.6), wrot=(-4, 0, 0))
+    part("ribcage", "chest", [7.5, 10, 4], "void", centre=(0, 31.5, -1.0))
+    part("spine_up", "chest", [2, 11, 2], "bone", centre=(0, 31.5, -3.4))
+    # five ribs, each a hoop (its top and bottom left open) sloping down to the front, the cage widest at the middle
+    for j, (y, w, d) in enumerate(((27.0, 8.5, 5.0), (28.8, 10.0, 5.5), (30.6, 11.0, 6.0), (32.4, 11.0, 6.0),
+                                   (34.2, 10.5, 5.5))):
+        part(f"rib_{j}", "chest", [w, 1, d], "rib", centre=(0, y, -0.9), wrot=(9, 0, 0), hide=["top", "bottom"])
+    part("sternum", "chest", [1.5, 6, 1], "bone_dark", centre=(0, 31.0, 2.0), wrot=(-6, 0, 0))
+    # the cuirass over the upper ribs (the two lowest ribs bare), a gold keel and medallion; leather straps over the
+    # shoulders to the back
+    part("breastplate", "chest", [11.5, 6.5, 2], "breastplate", centre=(0, 34.0, 2.3), wrot=(-5, 0, 0))
+    part("plackart", "breastplate", [9, 1.5, 1.5], "plackart", centre=(0, 30.6, 2.5), wrot=(6, 0, 0))
+    part("medallion", "breastplate", [2.5, 2.5, 0.5], "medallion", centre=(0, 34.6, 3.45), wrot=(-5, 0, 45))
     for s in (1, -1):
-        part(f"strap_{LR(s)}", "chest", [1.5, 1, 7], "strap", centre=(s * 3.2, 36.6, -0.6))
-    part("gorget", "chest", [7, 2, 6], "plate_trim_top", centre=(0, 37.4, -0.7))
-    # the neck, bare vertebrae
-    part("neck", "chest", [2, 2.5, 2], "bone", centre=(0, 38.6, -1.2))
-    part("neck_knob", "neck", [3, 1, 2], "bone_dark", centre=(0, 38.8, -1.6))
+        part(f"strap_{LR(s)}", "chest", [1.5, 1, 7], "strap", centre=(s * 3.6, 37.2, -0.7))
+    part("gorget", "chest", [7.5, 1.5, 6], "gorget", centre=(0, 37.6, -0.6))
+    part("neck", "chest", [2, 2.5, 2], "bone", centre=(0, 38.6, -1.0))
 
-    # ---------------------------------------------------------------- the head: a heavy skull, round deep sockets
-    HEAD = (0, 39.0, -0.6)
-    bone("head", "chest", at=HEAD)
-    # head frame (rel): skull from y 0.5 to 9.5, the face at z 4.5
-    part("skull", "head", [10.5, 8, 7], "skull", rel=(0, 5.5, -1.0), hide=["front"])
-    part("forehead", "head", [10.5, 2, 2], "skull", rel=(0, 8.5, 3.5))
-    part("brow", "head", [10.5, 1.5, 2.5], "brow", rel=(0, 6.75, 3.5))
-    part("nasal_bridge", "head", [1.5, 3.5, 2], "skull", rel=(0, 4.25, 3.5))
+    # ---------------------------------------------------------------- the head: a Wither Skeleton's cubic skull
+    bone("head", "chest", at=(0, 38.75, -0.5))
+    # head frame (rel): the skull from y 0 (the jaw's underside) to 11.5, the face plane at z 5.5
+    part("skull", "head", [12, 9.5, 10.5], "skull", rel=(0, 6.75, -0.75), hide=["front"])
+    part("brow", "head", [12, 2.5, 1], "brow", rel=(0, 10.25, 5.0))
+    part("nasal_bridge", "head", [2, 3.5, 1], "face", rel=(0, 7.25, 5.0))
     for s in (1, -1):
         n = LR(s)
-        part(f"temple_{n}", "head", [1, 3.5, 2], "skull", rel=(s * 4.75, 4.25, 3.5))
-        # the socket floor, 1.5 px deep: near-black, the corners stamped bone so the hole reads round, a faint
-        # ember glow pooled in its bottom and a pin of fire at the centre (eye_l/r, glow)
-        part(f"socket_{n}", "head", [3.5, 3.5, 0.5], "socket", rel=(s * 2.5, 4.25, 2.75))
-        for j, (cx, cy) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
-            part(f"socket_{n}_c{j}", "head", [1.5, 1.5, 1.5], "socket_rim",
-                 rel=(s * 2.5 + cx * 1.75, 4.25 + cy * 1.75, 3.75), rot=(0, 0, 45))
-        bone(f"eye_{n}", "head", rel=(s * 2.5, 4.0, 3.05))
-        part(f"eye_{n}_ember", f"eye_{n}", [1, 1, 0.5], "eye_ember", rel=(0, 0, 0))
+        part(f"temple_{n}", "head", [1.5, 3.5, 1], "face", rel=(s * 5.25, 7.25, 5.0))
+        # the socket, 1 px deep: a near-black floor, a small ember glint painted flat on it (eye_l/r, glow)
+        part(f"socket_{n}", "head", [3.5, 3.5, 0.5], "socket", rel=(s * 2.75, 7.25, 4.25))
+        bone(f"eye_{n}", "head", rel=(s * 2.75, 7.0, 4.52))
+        card(f"eye_{n}_ember", f"eye_{n}", ["aE" if s > 0 else "Ea", "ba" if s > 0 else "ab"], "eye_ember",
+             rel=(0, 0, 0), plane="xy")
         glow.append(f"eye_{n}_ember")
-        part(f"cheekbone_{n}", "head", [1.5, 2, 3.5], "brow", rel=(s * 5.1, 1.5, 2.4), rot=(0, s * 8, -s * 6))
-    # the upper jaw: the nasal hole, a row of teeth along its lower edge; fangs hang inside (seen when the jaw drops)
-    part("maxilla", "head", [8.5, 2, 2.5], "skull", rel=(0, 1.5, 3.25),
-         paint={"stamps": [{"face": "front", "at": "top", "art": ["vVVv", "vVVv", ".vv."],
-                            "key": {"v": "void:3", "V": "void:0"}},
-                           {"face": "front", "at": "bottom", "art": ["tTtTvtTtTtTvtTtTt"],
-                            "key": {"t": "bone:9", "T": "bone:11", "v": "void:1"}}]})
-    part("palate", "head", [7, 1, 5], "void", rel=(0, 1.0, -0.5))
-    card("fangs_up", "maxilla", ["tTtTtTtTtTtTtT", "t.T.tt.Tt.tT.t"], "teeth", rel=(0, -1.0, 0.75),
-         offset=(0, -0.5, 0), plane="xy")
-    # the jaw, hinged under the back of the skull, teeth along its front edge
-    part("jaw", "head", [8, 1.5, 6], "jaw", rel=(0, 0.6, -1.5), offset=(0, -0.75, 3.0))
-    card("fangs_lo", "jaw", ["t.T.tt.Tt.tT", "tTtTtTtTtTtT"], "teeth", rel=(0, 0, 5.4), offset=(0, 0.5, 0),
-         plane="xy")
-    for s in (1, -1):
-        part(f"jaw_ramus_{LR(s)}", "jaw", [1, 3, 2], "bone_dark", rel=(s * 3.6, 0.8, 0.6))
+        # the socket's corners filled so the hole reads rounded
+        for j, (cx, cy) in enumerate(((1, 1), (-1, 1), (1, -1), (-1, -1))):
+            part(f"socket_{n}_c{j}", "head", [0.5, 0.5, 1], "socket_wall",
+                 rel=(s * 2.75 + cx * 1.5, 7.25 + cy * 1.5, 5.0))
+    part("cheeks", "head", [12, 2, 1], "cheeks", rel=(0, 4.5, 5.0))
+    part("maxilla", "head", [11, 1.5, 1], "maxilla", rel=(0, 2.75, 5.0))
+    # the jaw, hinged under the back of the skull, square teeth along its front
+    part("jaw", "head", [11.5, 2, 11], "jaw", rel=(0, 2.0, -5.0), offset=(0, -1.0, 4.75))
 
-    # ---------------------------------------------------------------- the helm
-    bone("helm", "head", rel=(0, 8.5, -0.5))
-    part("helm_dome", "helm", [11.5, 2.5, 11], "helm", rel=(0, 0.75, 0))
-    part("helm_dome_1", "helm_dome", [10, 1, 9.5], "helm_top", rel=(0, 1.75, -0.25))
-    part("helm_dome_2", "helm_dome_1", [7.5, 0.5, 7], "helm_top", rel=(0, 0.75, 0))
-    part("helm_rim", "helm_dome", [12, 0.5, 11.5], "gold", rel=(0, -1.25, 0))
-    part("helm_neckguard", "helm", [11.5, 4.5, 1], "plate_plain", rel=(0, -1.4, -5.9), offset=(0, -0.6, 0),
-         rot=(16, 0, 0))
-    part("helm_neckguard_rim", "helm_neckguard", [12, 0.5, 1.5], "gold_dark", rel=(0, -2.85, 0))
-    for s in (1, -1):
-        n = LR(s)
-        g = part(f"helm_cheek_{n}", "helm", [1, 5.5, 6], "helm_cheek", rel=(s * 5.9, -2.8, 0.6),
-                 rot=(0, -s * 6, s * 4))
-        part(f"helm_cheek_{n}_stud", g["id"], [0.5, 1, 1], "gold", rel=(s * 0.6, 1.4, -1.6))
-    # the raised visor: a plate with a slit across it, swung up off the face onto the brow of the helm
-    part("helm_visor", "helm", [11, 3, 1], "visor", rel=(0, 0.2, 5.9), offset=(0, 1.0, 0), rot=(-34, 0, 0))
-    for s in (1, -1):
-        part(f"helm_visor_pin_{LR(s)}", "helm", [1, 1, 1], "gold", rel=(s * 5.7, 0.4, 4.6))
-    # the crest: a netherite comb crowned with gold-tipped spikes, a crimson horsehair plume streaming back
-    part("helm_comb", "helm_dome_2", [1, 1, 8.5], "plate_plain", rel=(0, 0.75, 0))
-    card("helm_spikes", "helm_comb", comb_art(17, 6, teeth=5), "crest_spikes", rel=(0, 0.5, 0),
-         offset=(0, 1.5, 0), plane="yz")
-    # the plume springs from the back of the comb: a side card (the arch and the fall) and a back card (the fall)
-    bone("plume", "helm_comb", rel=(0, 0.8, -3.6))
-    card("plume_hair", "plume", horsetail(18, 24, seed=3), "plume", rel=(0, 0, 0), offset=(-0, -5.0, -3.8),
-         plane="yz")
-    card("plume_fall", "plume", locks(6, 14, 35, up=False, fill=1.0, min_len=0.6, tip="t", mid="m", body="f"),
-         "plume", rel=(0, -3.0, -7.2), offset=(0, -3.5, 0), plane="xy", rot=(12, 0, 0))
+    # ---------------------------------------------------------------- the circlet (helm) and its ribbons (plume)
+    bone("helm", "head", rel=(0, 10.0, -0.5))
+    part("circlet", "helm", [12.5, 1, 12], "gold", rel=(0, 0, 0.25))
+    part("circlet_crest", "helm", [3, 2, 0.5], "crest", rel=(0, 0.5, 6.25))
+    bone("plume", "helm", rel=(0, 0, -6.4))
+    part("ribbon_knot", "plume", [2, 1.5, 0.5], "ribbon_knot", rel=(0, -0.25, 0))
+    card("ribbon_tails", "plume", ribbons(14, 16), "ribbon", rel=(0, -0.5, -0.05), offset=(0, -4.0, 0), plane="xy",
+         rot=(14, 0, 0))
 
-    # ---------------------------------------------------------------- pauldrons: layered plates, gold-tipped spikes
+    # ---------------------------------------------------------------- pauldrons: rounded layered plates, gold trim
     for s in (1, -1):
         n = LR(s)
         pid = f"pauldron_{n}"
-        bone(pid, "chest", at=(s * 6.4, 37.0, -0.8))
-        top = part(f"{pid}_plate", pid, [6.5, 3, 7.5], "pauldron", rel=(s * 0.9, -0.4, 0), rot=(0, 0, -s * 22))
-        part(f"{pid}_lame_0", pid, [6, 1.5, 7], "pauldron_lame", rel=(s * 2.8, -2.6, 0), rot=(0, 0, -s * 38))
-        part(f"{pid}_lame_1", pid, [5.5, 1.5, 6.5], "pauldron_lame_trim", rel=(s * 3.9, -4.0, 0), rot=(0, 0, -s * 52))
-        part(f"{pid}_rivet", top["id"], [1, 1, 1], "gold", rel=(s * 1.6, 1.4, 2.6))
-        # three spikes along the top of the shoulder, sweeping up and out; the middle one tallest
-        for j, (z, h, lean) in enumerate(((-2.4, 3.0, 26), (0.2, 4.5, 30), (2.6, 2.5, 22))):
-            sid = f"{pid}_spike_{j}"
-            sp = part(sid, top["id"], [1.5, h, 1.5], "spike", rel=(s * 0.8, 1.2, z), offset=(0, h / 2, 0),
-                      rot=(-z * 4, 0, -s * lean + s * 22))
-            part(f"{sid}_tip", sp["id"], [1, 1.5, 1], "spike", rel=(0, h + 0.6, 0), rot=(0, 0, -s * 8))
-            part(f"{sid}_cap", f"{sid}_tip", [0.5, 1, 0.5], "gold_tip", rel=(0, 1.1, 0), rot=(0, 0, -s * 6))
+        bone(pid, "chest", at=(s * 6.9, 37.6, -0.9))
+        top = part(f"{pid}_plate", pid, [5.5, 2.5, 6.5], "pauldron", rel=(s * 0.6, -0.2, 0), rot=(0, 0, -s * 20))
+        part(f"{pid}_ridge", top["id"], [3.5, 1, 1], "gold", rel=(s * 0.4, 1.5, 0))
+        part(f"{pid}_lame_0", pid, [5, 1.5, 6], "pauldron_lame", rel=(s * 2.5, -2.3, 0), rot=(0, 0, -s * 38))
+        part(f"{pid}_lame_1", pid, [4.5, 1.5, 5.5], "pauldron_lame_trim", rel=(s * 3.4, -3.6, 0),
+             rot=(0, 0, -s * 52))
+        part(f"{pid}_rivet", top["id"], [1, 1, 0.5], "gold", rel=(s * 0.8, 0, 3.3))
 
-    # ---------------------------------------------------------------- arms
+    # ---------------------------------------------------------------- arms: long bare bones, vambraces, bony hands
     for s in (1, -1):
         n = LR(s)
         aid = f"arm_{n}"
-        part(aid, "chest", [3, 3, 3], "bone_dark", at=(s * 6.6, 35.2, -0.8), rot=(0, 0, s * 6))
-        part(f"humerus_{n}", aid, [2, 8, 2], "bone", rel=(0, -4.6, 0))
-        part(f"elbow_{n}", aid, [2.5, 2, 2.5], "bone_dark", rel=(0, -8.8, 0))
-        fa_rot = (-72, 0, -s * 6) if s < 0 else (-14, 0, -s * 4)
-        fa = part(f"forearm_{n}", aid, [3, 6, 3], "vambrace", rel=(0, -9.0, 0), offset=(0, -3.6, 0), rot=fa_rot)
-        part(f"couter_{n}", fa["id"], [2.5, 2.5, 1], "plate_dark", rel=(0, -0.4, -1.6), rot=(-20, 0, 0))
-        part(f"cuff_{n}", fa["id"], [3.5, 1, 3.5], "gold", rel=(0, -6.6, 0))
-        fist = part(f"fist_{n}", fa["id"], [3, 3.5, 3], "gauntlet", rel=(0, -7.4, 0), offset=(0, -1.6, 0.2))
-        part(f"knuckles_{n}", fist["id"], [3.5, 1, 1], "gold_dark", rel=(0, -2.4, 1.4))
+        part(aid, "chest", [3, 3, 3], "joint", at=(s * 7.25, 35.5, -0.9), rot=(0, 0, s * 4))
+        part(f"humerus_{n}", aid, [3, 8, 3], f"long_bone_{n}", rel=(0, -3.4, 0))
+        part(f"elbow_{n}", aid, [3.5, 2, 3.5], "joint", rel=(0, -7.6, -0.2))
+        fa_rot = (-72, 0, -s * 4) if s < 0 else (-12, 0, -s * 3)
+        fa = part(f"forearm_{n}", aid, [2.5, 7, 2.5], "bone", rel=(0, -7.8, 0), offset=(0, -3.4, 0), rot=fa_rot)
+        part(f"vambrace_{n}", fa["id"], [3.5, 3.5, 3.5], "vambrace", rel=(0, -5.0, 0))
+        part(f"cuff_{n}", fa["id"], [4, 1, 4], "gold", rel=(0, -3.0, 0))
+        fist = part(f"fist_{n}", fa["id"], [3, 3.5, 3], "hand", rel=(0, -7.0, 0), offset=(0, -1.6, 0.2))
+        part(f"knuckles_{n}", fist["id"], [3.5, 1, 1], "joint", rel=(0, -2.4, 1.3))
 
     # ---------------------------------------------------------------- the spear in the right fist, upright
     grip = R.wpos("fist_r", (0, -1.6, 0.2))
     tip = build_spear(R, "fist_r", at=grip)
 
-    # ---------------------------------------------------------------- legs
+    # ---------------------------------------------------------------- legs: bare femurs and knees, greaves, sabatons
     feet = []
     for s in (1, -1):
         n = LR(s)
         lid = f"leg_{n}"
-        part(lid, "body", [2.5, 2.5, 2.5], "bone_dark", at=(s * 2.8, HIP_Y - 0.4, -0.2), rot=(0, 0, s * 3))
-        part(f"femur_{n}", lid, [2, 8, 2], "bone", rel=(0, -4.6, 0))
-        # tassets: two lames hanging over the front and outside of the thigh
-        t0 = part(f"tasset_{n}", lid, [4, 3.5, 1], "tasset", rel=(s * 0.8, 0.8, 1.7), offset=(0, -1.75, 0),
-                  rot=(-10, -s * 20, s * 8))
-        part(f"tasset_{n}_1", t0["id"], [3.5, 2.5, 1], "tasset_low", rel=(0, -3.2, 0.3), offset=(0, -1.1, 0),
-             rot=(-4, 0, 0))
+        part(lid, "body", [3.5, 2.5, 3.5], "joint", at=(s * 3.25, HIP_Y - 0.5, -0.4), rot=(0, 0, s * 2))
+        part(f"femur_{n}", lid, [3, 7.5, 3], f"long_bone_{'r' if s > 0 else 'l'}", rel=(0, -4.4, 0))
         sid = f"shin_{n}"
-        part(sid, lid, [3.5, 3, 3.5], "poleyn", rel=(0, -9.0, 0.3), rot=(0, 0, -s * 3))
-        part(f"poleyn_spike_{n}", sid, [1, 1.5, 1], "gold_tip", rel=(0, 0.4, 2.0), rot=(60, 0, 0))
-        part(f"greave_{n}", sid, [3.5, 6.5, 3.5], "greave", rel=(0, -4.6, 0))
-        part(f"greave_{n}_rim", sid, [4, 1, 4], "gold", rel=(0, -7.6, 0))
+        part(sid, lid, [3.5, 2.5, 3.5], "joint", rel=(0, -8.5, 0.2), rot=(0, 0, -s * 2))
+        part(f"tibia_{n}", sid, [2.5, 4, 2.5], "bone", rel=(0, -2.8, 0))
+        part(f"greave_{n}", sid, [3.5, 4.5, 3.5], "greave", rel=(0, -6.5, 0))
+        part(f"greave_{n}_rim", sid, [4, 1, 4], "gold", rel=(0, -4.4, 0))
         fid = f"foot_{n}"
-        part(fid, sid, [4, 2.5, 6], "sabaton", at=R.wpos(sid, (0, -8.0, 0)), centre=R.wpos(sid, (0, -8.6, 1.2)),
+        part(fid, sid, [4, 2.5, 6], "sabaton", at=R.wpos(sid, (0, -8.2, 0)), centre=R.wpos(sid, (0, -9.0, 1.2)),
              wrot=(0, s * 4, 0))
         part(f"toe_{n}", fid, [3, 1.5, 1.5], "sabaton", rel=(0, -0.8, 3.6))
-        # a gold spur at the heel, its star rowel
-        part(f"spur_{n}", fid, [0.5, 0.5, 2], "gold", rel=(0, -0.2, -2.6))
-        card(f"rowel_{n}", f"spur_{n}", rowel(), "rowel", rel=(0, 0, -1.2), plane="yz")
-        feet += [fid, f"toe_{n}", f"spur_{n}", f"rowel_{n}"]
+        feet += [fid, f"toe_{n}"]
 
     # ---------------------------------------------------------------- the torn banner cape
-    bone("cape", "chest", at=(0, 36.6, -4.2), rot=(6, 0, 0))
+    bone("cape", "chest", at=(0, 37.4, -4.7), rot=(6, 0, 0))
     part("cape_top", "cape", [11, 13, 0.5], "cape_upper", rel=(0, 0, 0), offset=(0, -6.5, 0))
     part("cape_clasp_l", "cape", [1.5, 1.5, 0.5], "gold", rel=(4.6, -0.6, 0.4))
     part("cape_clasp_r", "cape", [1.5, 1.5, 0.5], "gold", rel=(-4.6, -0.6, 0.4))
     bone("cape_1", "cape", rel=(0, -13.0, 0), rot=(4, 0, 0))
     part("cape_low", "cape_1", [11.5, 8, 0.5], "cape_lower", rel=(0, 0, 0), offset=(0, -4.0, 0))
-    card("cape_hem", "cape_1", tatters(23, 9, 17, min_len=0.25, holes=0.04), "cape_card", rel=(0, -8.0, 0),
-         offset=(0, -2.25, 0), plane="xy")
+    card("cape_hem", "cape_1", tatters(23, 7, 17, min_len=0.3, holes=0.03), "cape_card", rel=(0, -8.0, 0),
+         offset=(0, -1.75, 0), plane="xy")
 
     # ---------------------------------------------------------------- styles
+    G = lambda n, **kw: dict(face=kw.pop("face", "front"), art=gouge(n, slope=kw.pop("slope", 1)),  # noqa: E731
+                             key=BONE_SCAR_KEY, **kw)
+    N = lambda **kw: dict(face=kw.pop("face", "front"), art=nick(), key=PLATE_NICK_KEY, **kw)  # noqa: E731
     styles = copy.deepcopy(STYLES)
     styles.update(copy.deepcopy(SPEAR_STYLES))
     styles.update({
-        "belt": plate(3.6, embers=False),
-        "buckle": {"ramp": "gold", "tone": 5.6, "rim": GOLD_RIM, "brush": {"off": True}, "layers": [GGLOSS],
-                   "stamps": [{"face": "front", "at": "center", "art": ["vbbv", "bvvb", "bbbb", ".vv.", "b.b."][:5],
-                               "key": {"v": "netherite:1", "b": "gold:3"}}]},
-        "breastplate": plate(4.4, trim(0.78, 1.01, id="neck_trim", faces=("front", "sides")),
-                             {"id": "keel", "op": "band", "axis": "x", "from": -0.07, "to": 0.07, "ramp": "gold",
-                              "tone": 5.0, "faces": ["front"], "bevel": {"shadow": 1, "highlight": 1}},
-                             {"id": "plates", "op": "scales", "shape": "square", "along": "x", "size": [5.0, 2.5],
-                              "gap": 0.5, "highlight": 1.0, "shadow": -1.2, "jitter": 0.3,
-                              "faces": ["sides", "back"]}),
-        "medallion": {"ramp": "gold", "tone": 5.8, "rim": GOLD_RIM, "brush": {"off": True},
-                      "stamps": [{"face": "front", "at": "center", "art": [".ee.", "eEEe", "eEEe", ".ee."],
-                                  "key": {"e": "ember:4", "E": "ember:6"}}]},
-        "helm": plate(4.4),
-        "helm_top": plate(4.8, embers=False),
-        "helm_cheek": plate(4.0, embers=False),
-        "visor": dict(plate(4.8, trim(0.72, 1.01, faces=("front", "sides"), id="visor_trim", tone=4.6),
-                            embers=False),
-                      stamps=[{"face": "front", "at": [2, 3], "art": ["v" * 18, "l" * 18],
-                               "key": {"v": "void:0", "l": "netherite:8"}}]),
-        "tasset": plate(4.0, {"id": "lame", "op": "stripes", "axis": "y", "period": 1.75, "width": 0.18,
-                              "shift": -1.6, "faces": ["front", "flanks"]}, embers=False),
-        "tasset_low": plate(3.8, trim(-1.01, -0.6, faces=("sides",), id="tasset_trim", tone=4.4), embers=False),
-        "strap": {"ramp": "leather", "tone": 3.0, "rim": RIM, "brush": {"off": True}},
-        "socket_rim": {"ramp": "bone", "tone": 5.4, "rim": dict(RIM, light_shift=2.4), "brush": {"off": True},
-                       "layers": [GRAIN]},
-        "ribcage": {"ramp": "bone", "tone": 4.8, "rim": RIM, "brush": {"flow": "horizontal"},
-                    "layers": [GRAIN,
-                               {"id": "gaps", "op": "stripes", "axis": "y", "period": 1.5, "width": 0.36,
-                                "ramp": "void", "tone": 2.0, "faces": ["sides", "back"],
-                                "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.4,
-                                          "highlight_shift": 1.6}},
-                               {"id": "spine", "op": "band", "axis": "x", "from": -0.12, "to": 0.12, "ramp": "bone",
-                                "tone": 5.4, "faces": ["back"]}, SHEEN]},
-        "crest_spikes": {"ramp": "netherite", "tone": 5.0, "brush": {"off": True},
-                         "art_key": {"t": "gold:8", "m": "gold:5", "f": "netherite:6", "g": "gold:4"}},
-        "pauldron": plate(4.6, trim(-1.01, -0.62, faces=("sides",), id="pauldron_trim"),
-                          {"id": "ribs", "op": "stripes", "axis": "z", "period": 2.5, "width": 0.15, "shift": -1.4,
-                           "faces": ["top"]}),
-        "pauldron_lame": plate(4.0, embers=False),
-        "pauldron_lame_trim": plate(3.8, trim(-1.01, -0.3, faces=("sides",), id="lame_trim", tone=4.8),
-                                    embers=False),
-        "vambrace": plate(4.2, {"id": "ridge", "op": "band", "axis": "x", "from": -0.15, "to": 0.15, "shift": 1.4,
-                                "faces": ["front", "back"]}),
-        "gauntlet": plate(3.8, {"id": "fingers", "op": "stripes", "axis": "x", "period": 0.75, "width": 0.3,
-                                "shift": -1.6, "faces": ["front", "bottom"]}, embers=False),
-        "poleyn": plate(4.8, embers=False),
-        "greave": plate(4.2, {"id": "ridge", "op": "band", "axis": "x", "from": -0.12, "to": 0.12, "shift": 1.6,
-                              "faces": ["front"]}),
-        "sabaton": plate(3.8, {"id": "lames", "op": "stripes", "axis": "z", "period": 1.5, "width": 0.2,
-                               "shift": -1.6, "faces": ["top", "flanks"]}, embers=False),
+        # bones with their own scars: gouges across the thighs and the upper arms
+        "skull": dict(styles["skull"], stamps=[
+            # three parallel claw gouges across the crown, a long gouge down the left side, a crack at the back
+            G(5, face="top", at=[3, 4]), G(6, face="top", at=[8, 3]), G(5, face="top", at=[13, 4]),
+            G(9, face="left", at=[5, 3], slope=-1), G(4, face="right", at=[12, 9]),
+            G(5, face="back", at=[15, 5], slope=-1)]),
+        "brow": {"ramp": "bone", "tone": 4.6, "rim": dict(RIM, light_shift=3.0), "brush": {"flow": "x"},
+                 "layers": [GRAIN, SOOT, SHEEN],
+                 # a crack splitting the brow over the left socket (image right = the skull's left)
+                 "stamps": [{"face": "front", "at": [15, 0], "art": ["l.d..", ".dc..", ".dcl.", "..dc.", "..dcl"],
+                             "key": BONE_SCAR_KEY},
+                            {"face": "top", "at": [16, 18], "art": ["..d", ".dc", "dcl"], "key": BONE_SCAR_KEY}]},
+        "cheeks": dict(copy.deepcopy(STYLES["face"]), stamps=[
+            # the nose hole between the sockets
+            {"face": "front", "at": [10, 0], "art": ["vVVv", ".VV."], "key": {"v": "void:3", "V": "void:0"}},
+            {"face": "front", "at": [3, 0], "art": ["dc", ".l"], "key": BONE_SCAR_KEY}]),
+        "maxilla": {"ramp": "bone", "tone": 4.0, "rim": {"light": 0, "dark": 0}, "brush": {"off": True},
+                    "layers": [GRAIN],
+                    "stamps": [{"face": "front", "at": "bottom", "art": teeth_row(22), "key": TEETH_KEY}]},
+        "jaw": dict(bone_style(3.8, sheen=True), stamps=[
+            {"face": "front", "at": "top", "art": teeth_row(23), "key": TEETH_KEY},
+            G(3, face="left", at=[14, 0])]),
         "socket": {"ramp": "void", "tone": 0.6, "light": 0.1, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
-                   # deep and dark; a faint ember glow in a ring round the eye and pooled low in the socket
-                   "stamps": [{"face": "front", "at": "top-left",
-                               "art": [".......", "..ccc..", ".c...c.", ".c...c.", ".a...a.", "..aaa..", "......."],
-                               "key": {"a": "ember:1", "c": "ember:0"}}]},
-        "eye_ember": {"ramp": "ember", "tone": 2.0, "light": 0, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
-                      "stamps": [{"face": "front", "at": "top-left", "art": ["ab", "bc"],
-                                  "key": {"a": "ember:4", "b": "ember:2", "c": "ember:1"}}]},
-        "rowel": {"ramp": "gold", "tone": 5, "light": 0.3, "brush": {"off": True}, "art_key": {"s": "gold:6"}},
+                   "layers": [{"id": "depth", "op": "gradient", "axis": "y", "amount": 0.8}]},
+        "eye_ember": {"ramp": "ember", "tone": 4, "light": 0, "brush": {"off": True},
+                      "art_key": {"a": "ember:3", "E": "ember:7", "b": "ember:1"}},
+        "belt": {"ramp": "leather", "tone": 3.4, "rim": RIM, "brush": {"flow": "x"},
+                 "layers": [{"id": "stitch", "op": "band", "axis": "y", "from": 0.55, "to": 0.75, "shift": 1.2,
+                             "faces": ["sides"]},
+                            {"id": "studs", "op": "rivets", "inset": 1, "spacing": 3, "ramp": "gold", "tone": 5.0,
+                             "faces": ["sides"]}]},
+        "buckle": {"ramp": "gold", "tone": 5.6, "rim": GOLD_RIM, "brush": {"off": True}, "layers": [GGLOSS],
+                   "stamps": [{"face": "front", "at": "center", "art": ["bbbb", "bvvb", "bbbb"],
+                               "key": {"v": "leather:1", "b": "gold:4"}}]},
+        "tabard": {"ramp": "crimson", "tone": 4.8, "rim": RIM, "brush": {"flow": "y"},
+                   "layers": [{"id": "fold", "op": "stripes", "axis": "x", "period": 1.5, "width": 0.3, "shift": -0.8},
+                              {"id": "hem", "op": "band", "axis": "y", "from": -1.01, "to": -0.8, "ramp": "gold",
+                               "tone": 4.8, "faces": ["front", "back", "sides"]},
+                              {"id": "edge", "op": "band", "axis": "x", "from": -1.01, "to": -0.62, "ramp": "gold",
+                               "tone": 4.2, "faces": ["front", "back"]},
+                              {"id": "edge2", "op": "band", "axis": "x", "from": 0.62, "to": 1.01, "ramp": "gold",
+                               "tone": 4.2, "faces": ["front", "back"]}],
+                   "stamps": [{"face": "front", "at": [2, 3], "art": [".G", "GG", ".g", ".g"],
+                               "key": {"G": "gold:7", "g": "gold:4"}}]},
+        "breastplate": plate(4.8, trim(0.7, 1.01, id="neck_trim", faces=("front", "sides")),
+                             trim(-1.01, -0.78, id="waist_trim", faces=("front", "sides"), tone=4.6),
+                             {"id": "keel", "op": "band", "axis": "x", "from": -0.06, "to": 0.06, "ramp": "gold",
+                              "tone": 5.0, "faces": ["front"], "bevel": {"shadow": 1, "highlight": 1}}),
+        "plackart": plate(4.2, trim(-1.01, -0.3, id="plackart_trim", faces=("front", "sides"), tone=4.4)),
+        "medallion": {"ramp": "gold", "tone": 5.8, "rim": GOLD_RIM, "brush": {"off": True},
+                      "stamps": [{"face": "front", "at": "center", "art": [".cc.", "cCCc", "cCkc", ".cc."],
+                                  "key": {"c": "crimson:5", "C": "crimson:8", "k": "crimson:3"}}]},
+        "gorget": plate(4.4, trim(0.3, 1.01, id="gorget_trim", faces=("sides",))),
+        "crest": {"ramp": "gold", "tone": 5.8, "rim": GOLD_RIM, "brush": {"off": True},
+                  "stamps": [{"face": "front", "at": "center", "art": ["..cc..", ".cCCc.", ".ckkc.", "..cc.."],
+                              "key": {"c": "crimson:5", "C": "crimson:8", "k": "crimson:3"}}]},
+        "ribbon_knot": {"ramp": "crimson", "tone": 5.0, "rim": RIM, "brush": {"off": True}},
+        "pauldron": plate(5.0, trim(-1.01, -0.6, faces=("sides",), id="pauldron_trim"),
+                          {"id": "bands", "op": "stripes", "axis": "z", "period": 3.0, "width": 0.12, "shift": -1.2,
+                           "faces": ["top"]}),
+        "pauldron_lame": plate(4.4),
+        "pauldron_lame_trim": plate(4.2, trim(-1.01, -0.3, faces=("sides",), id="lame_trim", tone=4.8)),
+        "vambrace": plate(4.6, trim(-1.01, -0.72, faces=("sides",), id="vambrace_trim", tone=4.6),
+                          {"id": "ridge", "op": "band", "axis": "x", "from": -0.15, "to": 0.15, "shift": 1.4,
+                           "faces": ["front", "back"]}),
+        "hand": bone_style(3.6, {"id": "fingers", "op": "stripes", "axis": "x", "period": 0.75, "width": 0.3,
+                                 "ramp": "void", "tone": 2.0, "faces": ["front", "bottom"]}, scars=False),
+        "greave": plate(4.6, {"id": "ridge", "op": "band", "axis": "x", "from": -0.12, "to": 0.12, "shift": 1.6,
+                              "faces": ["front"]}),
+        "sabaton": plate(4.0, {"id": "lames", "op": "stripes", "axis": "z", "period": 1.5, "width": 0.2,
+                               "shift": -1.6, "faces": ["top", "flanks"]}),
         "cape_upper": copy.deepcopy(STYLES["cape"]),
         "cape_lower": copy.deepcopy(STYLES["cape"]),
     })
+    # battle-worn nicks on the armour's edges, gouges across the long bones
+    styles["breastplate"]["stamps"] = [{"face": "front", "at": [15, 4], "art": ["dl...", ".dl..", "..dl.", "...dl"],
+                                        "key": PLATE_NICK_KEY},
+                                       {"face": "front", "at": [3, 6], "art": ["..ld", ".ld.", "ld.."],
+                                        "key": PLATE_NICK_KEY},
+                                       N(face="left", at=[4, 1])]
+    styles["pauldron"]["stamps"] = [N(face="left", at=[5, 1]), N(face="right", at=[7, 1])]
+    styles["greave"]["stamps"] = [N(at=[2, 4])]
+    for n, st in (("l", [G(3, at=[1, 4]), G(4, face="left", at=[0, 9], slope=-1)]),
+                  ("r", [G(4, at=[0, 8], slope=-1), G(3, face="right", at=[1, 3])])):
+        styles[f"long_bone_{n}"] = dict(copy.deepcopy(styles["bone"]), stamps=st)
     styles.pop("cape")
     styles["cape_upper"]["layers"].append({"id": "border_top", "op": "band", "axis": "y", "from": 0.86, "to": 0.97,
                                            "ramp": "gold", "tone": 4.6, "faces": ["back"]})
@@ -645,12 +581,13 @@ def build():
 
     spec = {
         "name": "Withered Commander",
-        "description": "The Winterworks Withered Commander: a towering wither-skeleton officer, charcoal-grey bones "
-                       "with deep round ember-lit eye sockets, in blackened netherite plate trimmed in gold and split "
-                       "by glowing ember cracks (a crested, plumed helm with a raised slit visor, huge spiked "
-                       "pauldrons, a breastplate over the ribs, greaves and spurred sabatons) under a torn crimson "
-                       "banner cape, holding a long netherite spear with a leaf blade. Minecraft pixel units, "
-                       "density 2: exports 1:1 to a vanilla entity model.",
+        "description": "The Winterworks Withered Commander: a Wither Skeleton officer in a commander's suit. A Wither "
+                       "Skeleton's proportions and charcoal bones (a cubic skull with square hollow sockets, each with "
+                       "a small ember glint, a bare ribcage and spine, long thin limbs), scarred with cracks and "
+                       "gouges; blackened netherite trimmed in gold (a circlet, a gorget, a cuirass, layered "
+                       "pauldrons, vambraces, greaves and sabatons), a leather war belt and crimson tabard, a torn "
+                       "crimson cape with a gold sigil, and a long netherite spear with a leaf blade. Minecraft pixel "
+                       "units, density 2: exports 1:1 to a vanilla entity model.",
         "author": "lowpix example", "license": "CC0-1.0",
         "density": DENSITY,
         "budget": {"tris": 2600, "colors": 128},
@@ -693,11 +630,12 @@ def cloth(L, amp=1.0, cycles=1, phase=0.0, bias=0.0):
             osc("cape", "z", 1.5 * amp, cycles, phase + 0.3),
             osc("cape_hem", "x", 6 * amp, cycles * 2, phase + 0.4),
             osc("plume", "x", 6 * amp, cycles, phase + 0.2), osc("plume", "z", 4 * amp, cycles, phase + 0.45),
-            osc("pennant", "y", 14 * amp, cycles * 2, phase + 0.1)]
+            osc("pennant", "y", 14 * amp, cycles * 2, phase + 0.1),
+            osc("tabard", "x", 4 * amp, cycles, phase + 0.25)]
 
 
 def embers(L, k=1.0, fast=1.0):
-    """The embers in the sockets breathe and flicker."""
+    """The ember glints in the sockets breathe and flicker."""
     c = lambda n: max(1, int(round(n * L * fast)))  # noqa: E731
     return [osc("eye_l", None, [0.25 * k, 0.25 * k, 0], c(2), 0.1, ch="scale"),
             osc("eye_r", None, [0.25 * k, 0.25 * k, 0], c(2), 0.55, ch="scale")]
@@ -792,7 +730,7 @@ def animate(spec):
     SEAT = add(leg(1, -30, 30, -10, 68, 6), leg(-1, -30, 30, -10, 68, 6), side("shin", 1, 0, 0, -44),
                side("shin", -1, 0, 0, -44), r("body", -4), r("chest", 3),
                arm(1, -34, 8, 0, -38, 0), arm(-1, -6, 0, 0, -4, 0),
-               r("cape", 60), r("cape_1", -36), r("tasset_l", -14, 0, 10), r("tasset_r", -14, 0, -10),
+               r("cape", 60), r("cape_1", -36), r("tabard", -62),
                paul(1, 3), paul(-1, 3))
     SEAT = spear(SEAT, (0, 1, 0.12))
     A["ride"] = timeline(L, [(0.0, SEAT, None), (L, SEAT, None)], loop=True, lock=False, extra=[
