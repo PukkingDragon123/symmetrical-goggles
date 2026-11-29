@@ -5,7 +5,7 @@ here are exact, every registration already exists in `registry/End*.java`, and n
 
 **Eyes.** On the entity and 3D-item models eyes are flat pixels painted on the face, the vanilla way: a small eye
 (1 x 1 to 2 x 2 px; the teen Dragonling's 3 x 2) under a darker lid or brow line, glowing enderman violet on the End's
-creatures and gear (the Gucker's glow yellow), no 3D eyeballs, big round irises or catch-lights. Eye motifs on 2D
+creatures and gear, no 3D eyeballs, big round irises or catch-lights. Eye motifs on 2D
 textures (the Monolith Eye item, chiseled obsidian) stay round; the Monolith's four eyes are the exception: 3D gem orbs
 that turn in their sockets (round 3, section 11). Exception (round 3, the user's call): the Obolisk and the Obsidian
 Shield are back to their high-resolution designs (density 2 and 4) with one big round glowing eye each (section 9).
@@ -22,7 +22,7 @@ textures 256 x 256.
 
 Java packages and owners (one agent each; other agents only call the public API named here):
 * `end/` **world**: biomes, terrain features, structures, the new blocks' behaviour, End City loot.
-* `endmob/` **mobs**: Enderfly, Gucker, Obolisk, Chorus Cocoon, End Bloom, End Bulb, `end_glow`, Recall potion.
+* `endmob/` **mobs**: Enderfly, Obolisk, Chorus Cocoon, End Bloom, End Bulb, `end_glow`, Recall potion.
 * `endgear/` **gear**: End Glider, Obsidian Shield, Monolith Wand, petrification (`end/Petrify` API), Dragon Egg cracking, Dragonling.
 * `endboss/` **bosses**: the eclipse (`end/Eclipse` API, sky, lighting), the Ender Dragon rework, the Monolith.
 
@@ -38,7 +38,7 @@ Two new End biomes, added with Fabric's `TheEndBiomes` as highlands (their midla
 * In both: **floating islands** at different heights (y 70-150, radius 4-14, their own surface and vegetation) with big
   `chorus_roots` hanging under them, small **floating rocks**, terraced **cliffs** and overhangs at island edges, and
   **alien formations** (arches, rings and twisted spires of end stone, purpur and obsidian).
-* Spawns. Chorus Meadows: enderfly (monster 8, 1-3), gucker (monster 4, 1), enderman (monster 10, 1-4). Dead End: gucker (monster 6, 1-2), obolisk (monster 2, 1; spawns disguised), enderfly
+* Spawns. Chorus Meadows: enderfly (monster 8, 1-3), enderman (monster 10, 1-4). Dead End: obolisk (monster 2, 1; spawns disguised), enderfly
   (monster 2, 1-2), enderman (monster 10, 1-4).
 
 ## 2. Blocks
@@ -106,17 +106,9 @@ grants a boss-fight feast for 3 minutes: Strength II, Resistance II, Regeneratio
 Absorption IV and Fire Resistance. Outside an eclipse it is just a weak stew: 6 hunger and Regeneration I for 5 s.
 Its tooltip hints that its power wakes only beneath an eclipse.
 
-## 7. Guckers (`gucker`)
-Big salamander-like predators, 1.6 x 0.9, 40 health, with breathing holes along the back.
-* Idle, they **burrow** into end stone, end sand or end grass: only the back shows, the holes puffing dust. Prey within
-  7 blocks (Endermen, players) makes them burst out and lunge (bite 8).
-* At 6-14 blocks they **inflate** (1.2 s) and **spit** a ball of blinding dust (`gucker_spit`): a dust cloud that
-  gives Blindness 4 s.
-* Drop `gucker_meat` 1-3 (cooked if burning; cook it to `cooked_gucker_meat`: 3 / 8 hunger) and `gucker_gland` 0-1
-  (+Looting).
-* Bones: `body`, `head`, `jaw`, `throat` (the sac, scaled when inflating), `vents` (the breathing holes), `tail_0`,
-  `tail_1`, `tail_2`, `leg_fl`, `leg_fr`, `leg_bl`, `leg_br`. Clips: `idle`, `walk`, `run`, `burrowed` (loop),
-  `emerge` (0.8 s), `bite` (0.5 s), `inflate` (1.2 s), `spit` (0.5 s). Glow: eyes, a faint glow in the vents.
+## 7. (removed: the salamander)
+Removed in round 4 at the user's wish, with its spit, its particles, sounds, drops and spawns. Old saves drop its
+entities; its meat loads as porkchops (raw and cooked) and its gland as End Pollen (item aliases, endmob.EndMobFeature).
 
 ## 8. (removed: the Endling)
 The Endling is gone (ROUND_2.md section 3.1). Old worlds drop saved Endlings and their eggs.
@@ -303,7 +295,7 @@ No legs, no floating body: it is the pillar.
   API: `Petrify.freeze(LivingEntity, int ticks, boolean invulnerable)`, `Petrify.isFrozen(Entity)`.
 
 ## 12. The End Glider (the asteroid glider, remade in round 2)
-`end_glider`: recipe `WSW` / `GMG` / `PSP` (W enderfly_wing, S shulker_shell, G gucker_gland, M meteorite,
+`end_glider`: recipe `WSW` / `GMG` / `PSP` (W enderfly_wing, S shulker_shell, G end_pollen (round 4), M meteorite,
 P phantom_membrane). No durability: it runs on **charge**, its End Power (section 19; ROUND_2.md section 3.3).
 * An **asteroid glider**: wings of floating asteroid and meteorite fragments (a chain of them along each leading edge,
   a few scattered behind, each cracked with glowing violet seams) held together by translucent, glowing violet energy
@@ -361,13 +353,13 @@ P phantom_membrane). No durability: it runs on **charge**, its End Power (sectio
   `breath` (1.0 s), `sit`; baby also `hatch` (1.5 s).
 
 ## 14. Ids
-Blocks: section 2. Items (besides block items): `end_bulb`, `enderfly_wing`, `gucker_meat`, `cooked_gucker_meat`,
-`gucker_gland`, `obsidian_shard`, `obsidian_shield`, `end_glider`, `monolith_eye`, `void_rod`, `monolith_wand`, spawn
-eggs `enderfly_`, `gucker_`, `obolisk_`, `dragonling_`, `monolith_spawn_egg`. Entities: `enderfly`,
-`gucker`, `gucker_spit`, `obolisk`, `monolith`, `monolith_hand`, `dragonling`, `dragon_light_beam`. Effects: `end_glow`,
+Blocks: section 2. Items (besides block items): `end_bulb`, `enderfly_wing`, `obsidian_shard`, `obsidian_shield`,
+`end_glider`, `monolith_eye`, `void_rod`, `monolith_wand`, spawn eggs `enderfly_`, `obolisk_`, `dragonling_`,
+`monolith_spawn_egg`. Entities: `enderfly`, `obolisk`, `monolith`, `monolith_hand`, `dragonling`, `dragon_light_beam`.
+Effects: `end_glow`,
 `petrified`, `recall` (instant). Potion: `recall`. Component: `egg_cracks`. Biomes: `chorus_meadows`, `dead_end`.
 Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_spore`, `end_dust`, `eclipse_mote`,
-`blinding_dust`, `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`. Key: `key.winterworks.dragon_breath`.
+`enderfly_scale`, `obsidian_crack`, `meteor_spark`. Key: `key.winterworks.dragon_breath`.
 Round 2 adds the items `end_pollen` and `stew_of_eclipse`, the components `glider_charge`, `glider_heat` and
 `glider_overheated`, and the particles `glider_rock`, `glider_spark`, `glider_ember` and `end_pollen`. Round 3 adds
 the Monolith's aura particles `monolith_mote` and `monolith_haze`. Round 4 adds the entities `monolith_brute` and
@@ -385,16 +377,14 @@ and the components `end_power` and `end_depleted` (section 19; `glider_charge` s
   `block/cracked_obsidian_tiles`, `block/chiseled_obsidian`, `block/chiseled_obsidian_top`. The Chorus Cocoon is a
   vanilla-style block model like cocoa (`models/block/chorus_cocoon_age0..3`: a few boxes over the one 16 x 16
   `block/chorus_cocoon`), written by winterworks_end_pixels.py.
-* Items (16 x 16, vanilla style): `item/end_bulb`, `item/enderfly_wing`, `item/gucker_meat`, `item/cooked_gucker_meat`,
-  `item/gucker_gland`, `item/obsidian_shard`, `item/monolith_eye`, `item/void_rod`, `item/dragon_egg_cracked_1`,
+* Items (16 x 16, vanilla style): `item/end_bulb`, `item/enderfly_wing`, `item/obsidian_shard`, `item/monolith_eye`, `item/void_rod`, `item/dragon_egg_cracked_1`,
   `item/dragon_egg_cracked_2`, `item/end_bloom` (the flower's inventory icon). The shield, glider and wand are 3D
   models everywhere (GUI included), with 16 x 16 2D icons `item/obsidian_shield_icon`, `item/end_glider_icon`,
   `item/monolith_wand_icon` for first person if a renderer wants them. Round 2: `item/end_pollen`,
   `item/stew_of_eclipse`, and the End Bloom (every stage, its glow and icon), End Bulb and glider icon redrawn as the
   alien root bloom and the asteroid glider, all by `examples/src/winterworks_end_gear_pixels.py`. The glider also has
   `entity/end_glider_heat` (its red-hot overlay, drawn from its texture by `end_glider.py --heat`).
-* Particles (16 x 16, frames `_0.._n`): `particle/end_spore`, `end_dust`, `eclipse_mote`, `blinding_dust`,
-  `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`; round 2: `glider_rock`, `glider_spark`,
+* Particles (16 x 16, frames `_0.._n`): `particle/end_spore`, `end_dust`, `eclipse_mote`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`; round 2: `glider_rock`, `glider_spark`,
   `glider_ember`, `end_pollen`; round 3: `monolith_mote_0..4`, `monolith_haze_0..3` (examples/src/monolith_aura_pixels.py).
 * Sky (256 x 256): `environment/eclipse_moon` (the dark disc with its lit rim), `environment/eclipse_corona` (the glow
   round it, additive).
@@ -402,7 +392,7 @@ and the components `end_power` and `end_depleted` (section 19; `glider_charge` s
   obsidian crust with crying-obsidian cracks, for petrified entities), `mob_effect/end_glow`, `mob_effect/petrified`,
   `mob_effect/recall` (18 x 18 effect icons).
 * Entity models (lowpix specs in `examples/src/`, exported with `python -m lowpix mc export` to
-  `client/lowpix/<Name>Model.java` and `entity/<name>.png` + `_glow` / `_tint`): `enderfly`, `gucker`,
+  `client/lowpix/<Name>Model.java` and `entity/<name>.png` + `_glow` / `_tint`): `enderfly`,
   `obolisk`, `dragonling_baby`, `dragonling_teen` (+ `dragonling_teen_armor_iron|gold|diamond` texture variants),
   `monolith`, `monolith_hand`, `end_glider`, `obsidian_shield`, `monolith_wand`.
 

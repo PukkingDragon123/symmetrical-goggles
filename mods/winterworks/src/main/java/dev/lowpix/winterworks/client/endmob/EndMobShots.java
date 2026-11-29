@@ -4,8 +4,6 @@ import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endmob.ChorusCocoonBlock;
 import dev.lowpix.winterworks.endmob.EndBloomBlock;
 import dev.lowpix.winterworks.endmob.Enderfly;
-import dev.lowpix.winterworks.endmob.Gucker;
-import dev.lowpix.winterworks.endmob.GuckerSpit;
 import dev.lowpix.winterworks.endmob.Obolisk;
 import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEntities;
@@ -87,8 +85,6 @@ final class EndMobShots {
         then(40, () -> end(EndMobShots::blooms));
         shot("overview", X + 0.5, Y + 4.5, Z - 13, X - 1, Y + 1.5, Z + 1);
         shot("obolisks", X - 6, Y + 3.2, Z - 13, X - 6, Y + 2, Z - 4.5);
-        shot("guckers", X + 3.5, Y + 3.2, Z - 5.0, X + 8, Y + 1, Z + 2);
-        shot("gucker_face", X + 5.0, Y + 2.7, Z - 3.1, X + 6.3, Y + 1.3, Z - 0.8);
         shot("enderflies", X + 4.5, Y + 3.4, Z - 0.5, X + 2.6, Y + 2.6, Z + 2.6);
         then(2, () -> end(EndMobShots::blooms));
         shot("blocks", X - 1.5, Y + 3.0, Z - 2.5, X - 4.5, Y + 2.0, Z + 2.5);
@@ -105,26 +101,6 @@ final class EndMobShots {
                 () -> grab("obolisk_slam"));
         until(() -> client(Obolisk.class).stream().anyMatch(o -> o.phase() == Obolisk.Phase.RISING && since(o) >= 20),
                 () -> grab("obolisk_rise"));
-        // the burrowed Gucker bursts out; the other inflates and spits
-        then(2, () -> look(X + 6.5, Y + 3.0, Z + 1.2, X + 9.5, Y + 0.8, Z + 4.5));
-        then(3, () -> end(level -> cast(level, Gucker.class).forEach(g -> {
-            if (g.isBurrowed()) {
-                g.emerge(null);
-            }
-        })));
-        until(() -> client(Gucker.class).stream().anyMatch(g -> g.phase() == Gucker.Phase.EMERGING && since(g) >= 7), () -> grab("gucker_emerge"));
-        then(2, () -> look(X + 5.0, Y + 2.7, Z - 3.1, X + 6.3, Y + 1.3, Z - 0.8));
-        then(3, () -> end(level -> cast(level, Gucker.class).forEach(g -> g.setPhase(Gucker.Phase.INFLATING))));
-        until(() -> client(Gucker.class).stream().anyMatch(g -> g.phase() == Gucker.Phase.INFLATING && since(g) >= 22),
-                () -> grab("gucker_inflating"));
-        then(2, () -> end(level -> {
-            GuckerSpit spit = new GuckerSpit(EndEntities.GUCKER_SPIT, level);
-            spit.setPos(X + 5.7, Y + 1.6, Z - 1.9);
-            spit.setDeltaMovement(-0.005, 0.0, -0.005);
-            spit.setNoGravity(true);
-            level.addFreshEntity(spit);
-        }));
-        then(12, () -> grab("gucker_spit"));
         // End Glow: the player from the front, without and with it
         then(2, () -> {
             view(X + 0.5, Y + 1.0, Z - 8.5, 0, 10);
@@ -221,9 +197,6 @@ final class EndMobShots {
         // the Obolisks: a rock and a risen one
         hold(Obolisk.spawnDisguised(level, new BlockPos(X - 8, Y + 1, Z - 4)), 180f);
         hold(Obolisk.spawnAwake(level, new BlockPos(X - 4, Y + 1, Z - 5), null), 180f);
-        // the Guckers: one out, one burrowed in the sand
-        mob(level, EndEntities.GUCKER, X + 6.5, Z - 0.5, 150f);
-        mob(level, EndEntities.GUCKER, X + 9.5, Z + 4.5, 200f).setPhase(Gucker.Phase.BURROWED);
         // Enderflies round the open bloom
         for (int i = 0; i < 3; i++) {
             Enderfly f = mob(level, EndEntities.ENDERFLY, X + 1.5 + i * 1.1, Z + 2.0 + (i % 2) * 1.2, 120f + i * 50f);
@@ -277,7 +250,7 @@ final class EndMobShots {
     }
 
     private static int since(Entity e) {
-        return e instanceof Obolisk o ? o.tickCount - o.phaseStartTick : e instanceof Gucker g ? g.tickCount - g.phaseStartTick : 0;
+        return e instanceof Obolisk o ? o.tickCount - o.phaseStartTick : 0;
     }
 
     // -------------------------------------------------------------------------------------------- plumbing

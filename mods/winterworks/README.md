@@ -235,8 +235,7 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   rocks, cliffs and alien arches, rings and spires. Phantoms live out here too.
 * **Enderflies** hatch from chorus cocoons, teleport, dodge arrows and dive into you to teleport you; their wings brew the
   Potion of Recall. **End Eclipses**: a giant moon, violet-gold light, blooms open (shear them for glowing End Bulbs).
-* **Guckers** burrow and spit blinding dust;
-  **Obolisks** disguise themselves as rock and only fear pickaxes (their shards make the Obsidian Shield).
+* **Obolisks** disguise themselves as rock and only fear pickaxes (their shards make the Obsidian Shield).
 * **The End Glider** (momentum and skill: dive for speed, pull up to climb, stall if too slow; with an Elytra, press use
   for a wing beat), **End Bulbs** (eat one to shine like a torch), **Dragonlings** (throw the egg into the void three
   times; tame, grow, saddle, armour and ride them, with fire breath), a **harder Ender Dragon** (dives, grabs, a

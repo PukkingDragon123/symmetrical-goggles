@@ -1,6 +1,6 @@
-"""Data for the mobs of The Living End (docs/END_UPDATE.md sections 2, 4, 6-9): the Enderfly, Gucker and Obolisk
+"""Data for the mobs of The Living End (docs/END_UPDATE.md sections 2, 4, 6, 9, 18): the Enderfly, Obolisk and Brute
 (loot, spawn egg models), the Chorus Cocoon and End Bloom (blockstates, models, loot), the End Bulb and the other
-drops (item models, cooking), the Recall potion, the obolisk_unbreakable tag, placeholder sounds
+drops (item models), the Recall potion, the obolisk_unbreakable tag, placeholder sounds
 where the sound map doesn't provide them yet, and lang/end_mobs.json. Called by gen_data.py with
 ctx = gen_data.Ctx.
 
@@ -25,16 +25,6 @@ SOUNDS = {
     "entity.enderfly.death": ([("mob/silverfish/kill", 1.3), ("mob/bat/death", 1.2)], "Enderfly dies"),
     "entity.enderfly.teleport": ([("mob/endermen/portal", 1.7), ("mob/endermen/portal2", 1.8)], "Enderfly blinks away"),
     "entity.enderfly.dive": ([("mob/phantom/swoop1", 1.7), ("mob/phantom/swoop3", 1.8)], "Enderfly dives"),
-    "entity.gucker.ambient": ([("mob/hoglin/idle3", 0.6), ("mob/hoglin/idle7", 0.55), ("mob/frog/idle2", 0.5)], "Gucker croaks"),
-    "entity.gucker.hurt": ([("mob/hoglin/hurt1", 0.6), ("mob/hoglin/hurt3", 0.6)], "Gucker hurts"),
-    "entity.gucker.death": ([("mob/hoglin/death1", 0.55), ("mob/hoglin/death3", 0.55)], "Gucker dies"),
-    "entity.gucker.breathe": ([("mob/warden/sniff_1", 1.3), ("mob/warden/sniff_3", 1.4)], "Gucker breathes"),
-    "entity.gucker.burrow": ([("mob/warden/dig", 1.4)], "Gucker burrows"),
-    "entity.gucker.emerge": ([("mob/warden/emerge", 1.5)], "Gucker bursts out"),
-    "entity.gucker.inflate": ([("mob/frog/idle5", 0.4), ("item/bottle/fill_dragonbreath1", 0.5)], "Gucker swells"),
-    "entity.gucker.spit": ([("mob/llama/spit1", 0.6), ("mob/llama/spit2", 0.6)], "Gucker spits"),
-    "entity.gucker.bite": ([("mob/ravager/bite1", 1.1), ("mob/ravager/bite2", 1.1)], "Gucker bites"),
-    "entity.gucker.step": ([("mob/hoglin/step1", 0.8), ("mob/hoglin/step3", 0.8)], None),
     "entity.obolisk.ambient": ([("mob/guardian/elder_idle1", 0.5), ("mob/guardian/elder_idle3", 0.5)], "Obolisk hums"),
     "entity.obolisk.rise": ([("block/basalt/break1", 0.5), ("mob/warden/emerge", 0.7)], "Obolisk rises"),
     "entity.obolisk.settle": ([("block/basalt/break3", 0.5), ("dig/stone2", 0.5)], "Obolisk settles"),
@@ -82,9 +72,6 @@ def sounds(ctx):
 ITEMS = {   # item -> vanilla stand-in texture until the 16 x 16 icon lands
     "end_bulb": "minecraft:item/chorus_fruit",
     "enderfly_wing": "minecraft:item/phantom_membrane",
-    "gucker_meat": "minecraft:item/mutton",
-    "cooked_gucker_meat": "minecraft:item/cooked_mutton",
-    "gucker_gland": "minecraft:item/slime_ball",
     "obsidian_shard": "minecraft:item/amethyst_shard",
     "monolith_plate": "minecraft:item/netherite_scrap",
     "monolith_crest": "minecraft:item/heart_of_the_sea",
@@ -96,7 +83,7 @@ def item_models(ctx):
     for name, fallback in ITEMS.items():
         ctx.write(os.path.join(ctx.A, "models", "item", name + ".json"),
                   {"parent": "minecraft:item/generated", "textures": {"layer0": _tex(ctx, "item", name, fallback)}})
-    for egg in ("enderfly", "gucker", "obolisk", "monolith_brute"):
+    for egg in ("enderfly", "obolisk", "monolith_brute"):
         ctx.write(os.path.join(ctx.A, "models", "item", egg + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
     # the End Bloom's inventory icon
     ctx.write(os.path.join(ctx.A, "models", "item", "end_bloom.json"), {"parent": "minecraft:item/generated", "textures": {
@@ -190,11 +177,6 @@ def loot(ctx):
         "conditions": [{"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
                         "unenchanted_chance": 0.25,
                         "enchanted_chance": {"type": "minecraft:linear", "base": 0.30, "per_level_above_first": 0.05}}]}])
-    on_fire = {"condition": "minecraft:entity_properties", "entity": "this", "predicate": {"flags": {"is_on_fire": True}}}
-    _loot(ctx, "entities/gucker", "minecraft:entity", [
-        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:gucker_meat", "functions": [
-            _count(1, 3), {"function": "minecraft:furnace_smelt", "conditions": [on_fire]}, _looting(0, 1)]}]},
-        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:gucker_gland", "functions": [_count(0, 1), _looting(0, 1)]}]}])
     _loot(ctx, "entities/obolisk", "minecraft:entity", [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:obsidian_shard", "functions": [_count(2, 4), _looting(0, 1)]}]}])
     # the Monolith Brute (END_UPDATE.md section 18): 2-3 Monolith Plates and now and then one of its gem eyes (the
@@ -205,14 +187,6 @@ def loot(ctx):
          "conditions": [{"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
                          "unenchanted_chance": 0.12,
                          "enchanted_chance": {"type": "minecraft:linear", "base": 0.15, "per_level_above_first": 0.03}}]}])
-
-
-def recipes(ctx):
-    M = ctx.M
-    for kind, time, suffix in (("smelting", 200, ""), ("smoking", 100, "_from_smoking"), ("campfire_cooking", 600, "_from_campfire_cooking")):
-        ctx.write(os.path.join(ctx.D, M, "recipe", "cooked_gucker_meat" + suffix + ".json"), {
-            "type": "minecraft:" + kind, "category": "food", "cookingtime": time, "experience": 0.35,
-            "ingredient": {"item": f"{M}:gucker_meat"}, "result": {"id": f"{M}:cooked_gucker_meat"}})
 
 
 def tags(ctx):
@@ -232,24 +206,18 @@ def lang(ctx, subs):
     M = ctx.M
     L = {
         "entity.winterworks.enderfly": "Enderfly",
-        "entity.winterworks.gucker": "Gucker",
-        "entity.winterworks.gucker_spit": "Gucker Spit",
         "entity.winterworks.obolisk": "Obolisk",
         "entity.winterworks.monolith_brute": "Monolith Brute",
         "item.winterworks.monolith_brute_spawn_egg": "Monolith Brute Spawn Egg",
         "item.winterworks.monolith_plate": "Monolith Plate",
         "item.winterworks.monolith_crest": "Monolith Crest",
         "item.winterworks.enderfly_spawn_egg": "Enderfly Spawn Egg",
-        "item.winterworks.gucker_spawn_egg": "Gucker Spawn Egg",
         "item.winterworks.obolisk_spawn_egg": "Obolisk Spawn Egg",
         "block.winterworks.end_bloom": "End Bloom",
         "block.winterworks.chorus_cocoon": "Chorus Cocoon",
         "item.winterworks.end_bulb": "End Bulb",
         "item.winterworks.end_bulb.tip": "Eat it to glow softly for a while",
         "item.winterworks.enderfly_wing": "Enderfly Wing",
-        "item.winterworks.gucker_meat": "Raw Gucker",
-        "item.winterworks.cooked_gucker_meat": "Cooked Gucker",
-        "item.winterworks.gucker_gland": "Gucker Gland",
         "item.winterworks.obsidian_shard": "Obsidian Shard",
         "effect.winterworks.end_glow": "End Glow",
         "block.winterworks.glow_light": "End Glow Light",
@@ -277,6 +245,5 @@ def run(ctx):
     bloom(ctx)
     cocoon(ctx)
     loot(ctx)
-    recipes(ctx)
     tags(ctx)
     lang(ctx, subs)

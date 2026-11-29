@@ -43,11 +43,6 @@ public final class EndItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).food(new FoodProperties.Builder().nutrition(6)
                     .saturationModifier(0.6f).alwaysEdible().usingConvertsTo(Items.BOWL).build())));
     public static final Item ENDERFLY_WING = reg("enderfly_wing", new Item(new Item.Properties()));
-    public static final Item GUCKER_MEAT = reg("gucker_meat", new Item(new Item.Properties().food(new FoodProperties.Builder()
-            .nutrition(3).saturationModifier(0.3f).build())));
-    public static final Item COOKED_GUCKER_MEAT = reg("cooked_gucker_meat", new Item(new Item.Properties()
-            .food(new FoodProperties.Builder().nutrition(8).saturationModifier(0.8f).build())));
-    public static final Item GUCKER_GLAND = reg("gucker_gland", new Item(new Item.Properties()));
     public static final Item OBSIDIAN_SHARD = reg("obsidian_shard", new Item(new Item.Properties()));
     public static final Item OBSIDIAN_SHIELD = reg("obsidian_shield", new dev.lowpix.winterworks.endgear.ObsidianShieldItem(
             new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
@@ -66,8 +61,6 @@ public final class EndItems {
             new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final Item ENDERFLY_SPAWN_EGG = reg("enderfly_spawn_egg",
             new SpawnEggItem(EndEntities.ENDERFLY, 0x563272, 0xC86BF0, new Item.Properties()));
-    public static final Item GUCKER_SPAWN_EGG = reg("gucker_spawn_egg",
-            new SpawnEggItem(EndEntities.GUCKER, 0x8C8A6E, 0x5B3E6E, new Item.Properties()));
     public static final Item OBOLISK_SPAWN_EGG = reg("obolisk_spawn_egg",
             new SpawnEggItem(EndEntities.OBOLISK, 0x40286E, 0x9B4DFF, new Item.Properties()));
     public static final Item MONOLITH_BRUTE_SPAWN_EGG = reg("monolith_brute_spawn_egg",

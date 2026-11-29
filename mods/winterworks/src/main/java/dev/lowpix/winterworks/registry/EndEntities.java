@@ -13,12 +13,6 @@ public final class EndEntities {
     public static final EntityType<dev.lowpix.winterworks.endmob.Enderfly> ENDERFLY = reg("enderfly",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Enderfly::new, MobCategory.MONSTER).sized(0.7f, 0.6f)
                     .clientTrackingRange(8));
-    public static final EntityType<dev.lowpix.winterworks.endmob.Gucker> GUCKER = reg("gucker",
-            EntityType.Builder.of(dev.lowpix.winterworks.endmob.Gucker::new, MobCategory.MONSTER).sized(1.6f, 0.9f)
-                    .clientTrackingRange(10));
-    public static final EntityType<dev.lowpix.winterworks.endmob.GuckerSpit> GUCKER_SPIT = reg("gucker_spit",
-            EntityType.Builder.<dev.lowpix.winterworks.endmob.GuckerSpit>of(dev.lowpix.winterworks.endmob.GuckerSpit::new,
-                    MobCategory.MISC).sized(0.4f, 0.4f).clientTrackingRange(6).updateInterval(2));
     public static final EntityType<dev.lowpix.winterworks.endmob.Obolisk> OBOLISK = reg("obolisk",
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Obolisk::new, MobCategory.MONSTER).sized(1.8f, 3.6f)
                     .eyeHeight(2.25f).fireImmune().clientTrackingRange(10));   // the slab and its side plates (28 px wide) up
@@ -56,7 +50,6 @@ public final class EndEntities {
 
     public static void init() {
         FabricDefaultAttributeRegistry.register(ENDERFLY, dev.lowpix.winterworks.endmob.Enderfly.createAttributes());
-        FabricDefaultAttributeRegistry.register(GUCKER, dev.lowpix.winterworks.endmob.Gucker.createAttributes());
         FabricDefaultAttributeRegistry.register(OBOLISK, dev.lowpix.winterworks.endmob.Obolisk.createAttributes());
         FabricDefaultAttributeRegistry.register(MONOLITH, dev.lowpix.winterworks.endboss.Monolith.createAttributes());
         FabricDefaultAttributeRegistry.register(MONOLITH_BRUTE, dev.lowpix.winterworks.endmob.MonolithBrute.createAttributes());

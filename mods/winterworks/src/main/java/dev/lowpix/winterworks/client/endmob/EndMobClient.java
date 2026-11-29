@@ -19,35 +19,30 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 
 /**
- * Client side of the Living End's creatures (docs/END_UPDATE.md sections 2, 4, 6-9, 18): the Enderfly, Gucker, Obolisk
- * and Monolith Brute renderers (lowpix exports when the mod has them, else {@link StandIns}), the spit, the three particles, the End
+ * Client side of the Living End's creatures (docs/END_UPDATE.md sections 2, 4, 6, 9, 18): the Enderfly, Obolisk
+ * and Monolith Brute renderers (lowpix exports when the mod has them, else {@link StandIns}), the Enderfly's scales, the End
  * Bloom's glow overlay and cutout layers, End Glow's full-bright rendering (mixin.endmob.EndGlowLightMixin) and the End
  * Bulb's tooltip. Dev screenshots: {@link EndMobShots}.
  */
 public final class EndMobClient {
     public static final ModelLayerLocation ENDERFLY = layer("enderfly");
-    public static final ModelLayerLocation GUCKER = layer("gucker");
     public static final ModelLayerLocation OBOLISK = layer("obolisk");
     public static final ModelLayerLocation MONOLITH_BRUTE = layer("monolith_brute");
 
     private EndMobClient() {}
 
     public static void init() {
-        for (String name : new String[]{"enderfly", "gucker", "obolisk", "monolith_brute"}) {
+        for (String name : new String[]{"enderfly", "obolisk", "monolith_brute"}) {
             EntityModelLayerRegistry.registerModelLayer(layer(name), () -> EndMobModel.layer(name));
             if (!EndMobModel.isExported(name)) {
                 Winterworks.LOG.info("lowpix model {} isn't in the mod yet: drawing its stand-in", name);
             }
         }
         EntityRendererRegistry.register(EndEntities.ENDERFLY, EnderflyRenderer::new);
-        EntityRendererRegistry.register(EndEntities.GUCKER, GuckerRenderer::new);
         EntityRendererRegistry.register(EndEntities.OBOLISK, OboliskRenderer::new);
         EntityRendererRegistry.register(EndEntities.MONOLITH_BRUTE, MonolithBruteRenderer::new);
-        EntityRendererRegistry.register(EndEntities.GUCKER_SPIT, GuckerSpitRenderer::new);
 
         ParticleFactoryRegistry pf = ParticleFactoryRegistry.getInstance();
-        pf.register(EndParticles.BLINDING_DUST, s -> new EndMobParticles.Provider(s, EndMobParticles.Kind.BLINDING_DUST));
-        pf.register(EndParticles.GUCKER_BREATH, s -> new EndMobParticles.Provider(s, EndMobParticles.Kind.GUCKER_BREATH));
         pf.register(EndParticles.ENDERFLY_SCALE, s -> new EndMobParticles.Provider(s, EndMobParticles.Kind.ENDERFLY_SCALE));
 
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderType.cutout(), EndBlocks.END_BLOOM, EndBlocks.CHORUS_COCOON);

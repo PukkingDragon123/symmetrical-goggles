@@ -94,7 +94,7 @@ def recipes(ctx):
     recipe(ctx, "monolith_wand", [" E ", "OCO", " R "], {"E": f"{M}:monolith_eye", "O": "minecraft:obsidian",
                                                           "C": f"{M}:meteorite_core", "R": f"{M}:void_rod"})
     recipe(ctx, "end_glider", ["WSW", "GMG", "PSP"], {"W": f"{M}:enderfly_wing", "S": "minecraft:shulker_shell",
-                                                      "G": f"{M}:gucker_gland", "M": f"{M}:meteorite",
+                                                      "G": f"{M}:end_pollen", "M": f"{M}:meteorite",
                                                       "P": "minecraft:phantom_membrane"})
     ctx.write(os.path.join(ctx.D, M, "recipe", "stew_of_eclipse.json"), {
         "type": "minecraft:crafting_shapeless", "category": "misc",
