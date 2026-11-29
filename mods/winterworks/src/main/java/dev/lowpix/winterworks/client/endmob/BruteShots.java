@@ -26,6 +26,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
@@ -42,13 +43,11 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Dev-only screenshots of the Monolith Brute, the Monolith Bulwark and the Monolith's serpents (docs/END_UPDATE.md
- * sections 11 and 18): with -Dwinterworks.bruteshots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under
- * xvfb-run) the client makes a fresh world, goes to the End, raises a Monolith Tower and saves
- * screenshots/winterworks_brute_*.png in the End's normal light: the whole tower with its great serpent, a cobra
- * striking at a villager at its foot, a cobra spitting venom, then on the arena the Brute from four sides, close on
- * its gauntlets and its shield, in its guard and punching, and the player holding the Bulwark and blocking with it.
- * Then it quits.
+ * Dev-only screenshots of the Monolith Brute and the Monolith Bulwark (docs/END_UPDATE.md section 18): with
+ * -Dwinterworks.bruteshots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a fresh
+ * world, goes to the End and saves screenshots/winterworks_brute_*.png in the End's normal light: the Brute idle, in its
+ * guard and slamming, then the Bulwark in first person idle, raised, taking a blow and releasing its shockwave. Then
+ * it quits.
  */
 final class BruteShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.bruteshots");
@@ -73,7 +72,7 @@ final class BruteShots {
         int t = 40;
         at(t, () -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.options.renderDistance().set(8);
+            mc.options.renderDistance().set(6);
             mc.options.hideGui = true;
             mc.getWindow().setWindowed(1280, 720);
             for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doWeatherCycle false",
@@ -81,121 +80,18 @@ final class BruteShots {
                 cmd(c);
             }
         });
-        at(t += 10, () -> server(srv -> player(srv).teleportTo(end(srv), 64.5, 120, 64.5, 0f, 0f)));
-        at(t += 120, () -> server(srv -> {
+        at(t += 10, () -> server(srv -> player(srv).teleportTo(end(srv), 40.5, 90, 20.5, 0f, 0f)));
+        at(t += 120, () -> server(srv -> {   // a spot on the main island, clear of the dragon
             ServerLevel end = end(srv);
             for (EnderDragon d : end.getDragons()) {
                 d.discard();
             }
-            int g = ground(end, 64, 64);
-            tower = new Vec3(64.5, g, 64.5);
-            srv.getCommands().performPrefixedCommand(srv.createCommandSourceStack().withLevel(end).withPosition(tower).withPermission(4),
-                    "place structure winterworks:monolith_tower 64 " + g + " 64");
-            look(srv, tower.add(36, 58, 30), tower.add(0, 66, 0));
+            mono = new Vec3(40.5, ground(end, 40, 20), 20.5);
+            Winterworks.LOG.info("bruteshots: at {}", mono);
+            MonolithBrute b = brute(end, mono, 0f);   // facing south (+z), the camera before it
+            look(srv, mono.add(-2.2, 3.0, 7.4), mono.add(0, 2.2, 0));
         }));
-        at(t += 160, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            Monolith m = monolith(end);
-            if (m != null) {
-                mono = m.position();
-            }
-            Winterworks.LOG.info("bruteshots: tower at {}, monolith {}", tower, m == null ? "missing" : m.position());
-            BlockPos c = BlockPos.containing(mono);   // the cover pillars come down so the camera sees the floor
-            for (int x = -11; x <= 11; x++) {
-                for (int z = -11; z <= 11; z++) {
-                    if (x * x + z * z < 11 * 11 && (Math.abs(x) > 3 || Math.abs(z) > 3)) {
-                        for (int y = 0; y < 8; y++) {
-                            end.setBlockAndUpdate(c.offset(x, y, z), Blocks.AIR.defaultBlockState());
-                        }
-                    }
-                }
-            }
-            clear(end);
-            if (m != null) {
-                m.wakeFor(villager(end, mono.add(9.5, 0, 7.5)));
-                m.holdActions(100000);
-            }
-            look(srv, mono.add(23, 9, 20), mono.add(0, 10.5, 0));
-        }));
-        at(t += 80, () -> shot("monolith_serpent"));
-        // ---- a cobra strikes at a villager at its foot (the south-east cobra; camera off to the side)
-        at(t += 2, () -> server(srv -> look(srv, mono.add(14, 10, 12), mono.add(2.8, 8.5, 1.8))));
-        at(t += 5, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
-            Monolith m = monolith(end);
-            Villager v = villager(end, mono.add(3.9, 0, 1.4));
-            if (m != null) {
-                m.wakeFor(v);
-                m.holdActions(100000);
-                m.startCobraStrike(end, 0, v);
-            }
-        }));
-        at(t += 10, () -> shot("cobra_warn"));
-        at(t += Monolith.STRIKE_WARN + Monolith.STRIKE_LUNGE - 10, () -> shot("cobra_strike"));
-        // ---- a cobra spits venom at a villager out on the arena
-        at(t += 40, () -> server(srv -> look(srv, mono.add(16, 9, -5), mono.add(6, 10, 3.5))));
-        at(t += 5, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
-            Monolith m = monolith(end);
-            Villager v = villager(end, mono.add(10.5, 0, 5.5));
-            if (m != null) {
-                m.wakeFor(v);
-                m.holdActions(100000);
-                m.startVenomSpit(end, 0, v);
-            }
-        }));
-        at(t += Monolith.SPIT_WARN + 8, () -> shot("cobra_venom_spit"));
-        // ---- the Brute on the arena: from four sides, its gauntlets and its shield close up, idle, its guard, a punch
-        at(t += 40, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
-            Monolith m = monolith(end);
-            if (m != null) {
-                m.holdActions(100000);
-            }
-            brute(end, mono.add(7.5, 0, -6.5), 225f);
-        }));
-        String[] sides = {"front", "left", "back", "right"};
-        for (int i = 0; i < 4; i++) {
-            float around = 225f + 90f * i;
-            String side = sides[i];
-            at(t += 6, () -> server(srv -> {
-                MonolithBrute b = theBrute(end(srv));
-                if (b != null) {
-                    Vec3 f = Vec3.directionFromRotation(0, around);
-                    look(srv, b.position().add(f.scale(8.5)).add(0, 3.2, 0), b.position().add(0, 2.6, 0));
-                }
-            }));
-            at(t += 24, () -> shot("side_" + side));
-        }
-        at(t += 2, () -> server(srv -> {   // the right gauntlet, close
-            MonolithBrute b = theBrute(end(srv));
-            if (b != null) {
-                Vec3 f = Vec3.directionFromRotation(0, b.getYRot()), right = new Vec3(-f.z, 0, f.x);
-                Vec3 hand = b.position().add(right.scale(1.3)).add(0, 1.2, 0);
-                look(srv, hand.add(f.scale(3.0)).add(right.scale(1.6)).add(0, 0.8, 0), hand);
-            }
-        }));
-        at(t += 24, () -> shot("hands"));
-        at(t += 2, () -> server(srv -> {   // its shield, close
-            MonolithBrute b = theBrute(end(srv));
-            if (b != null) {
-                Vec3 f = Vec3.directionFromRotation(0, b.getYRot()), left = new Vec3(f.z, 0, -f.x);
-                Vec3 shield = b.position().add(left.scale(1.9)).add(0, 1.9, 0);
-                look(srv, shield.add(left.scale(4.2)).add(f.scale(1.2)).add(0, 0.6, 0), shield);
-            }
-        }));
-        at(t += 24, () -> shot("shield"));
-        at(t += 2, () -> server(srv -> {
-            MonolithBrute b = theBrute(end(srv));
-            if (b != null) {
-                Vec3 f = Vec3.directionFromRotation(0, b.getYRot());
-                look(srv, b.position().add(f.scale(7.5)).add(new Vec3(-f.z, 0, f.x).scale(2.8)).add(0, 3.0, 0), b.position().add(0, 2.5, 0));
-            }
-        }));
-        at(t += 24, () -> shot("idle"));
+        at(t += 60, () -> shot("idle"));
         at(t += 2, () -> server(srv -> {
             MonolithBrute b = theBrute(end(srv));
             if (b != null) {
@@ -204,39 +100,54 @@ final class BruteShots {
         }));
         at(t += 30, () -> shot("guard"));
         at(t += 2, () -> server(srv -> {
+            MonolithBrute b = theBrute(end(srv));
+            if (b != null) {
+                b.holdActions(1000);
+                b.startSlam();
+            }
+        }));
+        at(t += MonolithBrute.SLAM_HIT + 3, () -> shot("slam"));   // the flash, the cracks, the shockwave
+        // ---- the Bulwark in first person: idle, raised, taking a blow, the shockwave
+        at(t += 40, () -> server(srv -> {
             ServerLevel end = end(srv);
             MonolithBrute b = theBrute(end);
             if (b != null) {
-                b.holdActions(1000);
-                Vec3 f = Vec3.directionFromRotation(0, b.getYRot());
-                Villager v = villager(end, b.position().add(f.scale(3.6)).add(new Vec3(-f.z, 0, f.x).scale(0.6)));
-                b.setTarget(v);
-                b.startPunch();
+                b.discard();
             }
-        }));
-        at(t += MonolithBrute.PUNCH_HIT - 1, () -> shot("punch"));
-        // ---- the Bulwark: held, then raised
-        at(t += 30, () -> server(srv -> {
-            ServerLevel end = end(srv);
-            clear(end);
             ServerPlayer p = player(srv);
-            p.setGameMode(GameType.CREATIVE);
+            p.setGameMode(GameType.SURVIVAL);
             p.getInventory().clearContent();
-            p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
-            Vec3 at = mono.add(-6.5, 0, 7.5);
-            p.teleportTo(end, at.x, at.y, at.z, -150f, 10f);
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
+            p.teleportTo(end, mono.x, mono.y, mono.z, 0f, 5f);
         }));
         at(t += 10, () -> {
-            Minecraft.getInstance().options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+            Minecraft.getInstance().options.setCameraType(CameraType.FIRST_PERSON);
             var lp = Minecraft.getInstance().player;
-            lp.setYRot(-150f);
-            lp.setXRot(10f);
-            lp.setYHeadRot(-150f);
+            lp.setYRot(0f);
+            lp.setXRot(5f);
         });
-        at(t += 20, () -> shot("bulwark_held"));
+        at(t += 30, () -> shot("bulwark_fp_idle"));
         at(t += 2, () -> Minecraft.getInstance().options.keyUse.setDown(true));
-        at(t += 14, () -> shot("bulwark_blocking"));
-        at(t += 2, () -> Minecraft.getInstance().options.keyUse.setDown(false));
+        at(t += 14, () -> shot("bulwark_fp_blocking"));
+        at(t += 2, () -> server(srv -> {   // a blow on the raised shield
+            ServerLevel end = end(srv);
+            ServerPlayer p = player(srv);
+            Zombie z = EntityType.ZOMBIE.create(end);
+            z.moveTo(mono.x, mono.y, mono.z + 2.0, 180f, 0f);
+            z.setNoAi(true);
+            end.addFreshEntity(z);
+            p.hurt(end.damageSources().mobAttack(z), 4f);
+            z.discard();
+        }));
+        at(t += 3, () -> shot("bulwark_fp_hit"));
+        at(t += 20, () -> Minecraft.getInstance().options.keyUse.setDown(false));
+        at(t += 10, () -> Minecraft.getInstance().options.keyShift.setDown(true));
+        at(t += 4, () -> Minecraft.getInstance().options.keyUse.setDown(true));
+        at(t += 4, () -> shot("bulwark_fp_shockwave"));
+        at(t += 10, () -> {
+            Minecraft.getInstance().options.keyUse.setDown(false);
+            Minecraft.getInstance().options.keyShift.setDown(false);
+        });
         at(t += 10, () -> stopWhenDone = true);
     }
 

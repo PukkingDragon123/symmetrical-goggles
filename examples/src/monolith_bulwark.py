@@ -1,34 +1,43 @@
-"""Builds examples/monolith_bulwark.json: the Monolith Bulwark, a tower shield made from the Obsidian Shield and the
-Monolith Brute's plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md section 18), and the 32 x 32
-icons of the Bulwark, the Monolith Plate and the Monolith Crest.
+"""Builds examples/monolith_bulwark.json: the Monolith Bulwark, a tower shield made from the Obsidian Shield, the
+Monolith Brute's crest and its plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md section 18),
+and the 32 x 32 icons of the Bulwark, the Monolith Plate and the Monolith Crest.
 
     python examples/src/monolith_bulwark.py examples/monolith_bulwark.json [--preview DIR]
 
-A tower shield 14 x 28 px (the vanilla shield is 12 x 22), its face the Brute's guard: two stone gauntlets in relief
-side by side, fingers up and armoured backs out, their little fingers meeting in the middle over a glowing seam, each
-with a back plate carved with a glowing rune ring, a knuckle bar set with meteorite studs, short armoured fingers
-curling over with crystal claw tips, a thumb on the outer side and a gold-banded bracer at the foot; round them a
-field of glassy obsidian with hairline violet seams in a banded meteorite rim with gold corner caps; on the crest a
-gem eye in a gold setting; a pointed foot. On the back, meteorite straps and a leather-wrapped grip.
+A tower shield 14 x 28 px (the vanilla shield is 12 x 22), density 4, grown from the Obsidian Shield of the first
+release (git 2ab4d5c, examples/src/obsidian_shield.py): its fitted mosaic of glassy obsidian plates (here eight, two
+set with a meteorite inlay with a molten heart) with violet energy burning in the seams between them, and in the
+middle its round domed boss in a violet-gold ring with the round eye looking out through a socket (eyeball, a round
+glowing violet iris, a heavy obsidian lid that blinks). Grown up: a banded meteorite rim with gold bands and rivets,
+gold corner caps, ten crystal studs round the edge, and two stone gauntlets in relief gripping the rim, one each side,
+their wrists meeting over the eye, their armoured fingers reaching out over the rim and curling round its edge,
+crystal claws at their tips, knuckle bars set with meteorite studs, a glowing seam under each. A crest with a crystal
+on top, a pointed foot, the grip behind.
 
 Laid out like the vanilla ShieldModel in Minecraft model space, as obsidian_shield.py is (the root at lowpix
 (0, 24, 0) = Minecraft (0, 0, 0); the plate at Minecraft z -2..-1; the grip behind it), so the vanilla shield's item
-display transforms hold it, a little bigger. Units are Minecraft pixels, density 2.
+display transforms hold it. Units are Minecraft pixels, density 4 (every size a multiple of 0.25).
 
-Contract (END_UPDATE.md section 18). Bones: shield (root), handle, gauntlet_l, gauntlet_r (each with fingers
-finger_<n>_0..3), gem (the crest's gem eye: gem, gem_iris), crest. Clip: idle (4 s loop: the claws flex, the gem's iris
-glances about). Glow: the gem's iris and every crying-obsidian, eye, crystal and molten texel.
+Contract (END_UPDATE.md section 18). Bones: shield (root), handle, block_0..7 (the plates), seam_0..4 (the glowing
+energy behind them, top to bottom), stud_0..9, gauntlet_l / gauntlet_r (finger_<n>_0..3 with _tip, _claw; thumb_<n>),
+eye (eye_ball, eye_iris, eye_lid: the lid's pivot is its top edge, scaling it in y blinks), crest. Clips, all played by
+client.endgear.ObsidianShieldRenderer over idle: idle (4 s loop: the eye looks about and blinks slowly, the fingers
+stir), block (0.3 s, held: the gauntlets clench, the eye opens wide), flex (0.5 s: a blow lands: the gauntlets flare
+and clench again), burst (0.6 s: the shockwave: the plates part and close). Glow: the iris, seams, studs, claws and
+every crying-obsidian, eye and molten texel; the renderer pulses the seams, ripples a flash down them on a hit, surges
+them on the block and the shockwave, makes the studs shimmer and the eye blaze when raised.
 """
 import math
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hex_kit import ROOT, Rig, dump, keys, osc  # noqa: E402
-from monolith_kit import FLAT_RIM, GEM_IRIS_KEY, GLOW_RAMPS, PALETTE, RUNE_KEY, gem_iris, meteorite, obsidian  # noqa: E402
+from hex_kit import ROOT, Rig, add, dump, keys, osc, timeline  # noqa: E402
+from monolith_kit import FLAT_RIM, GLOW_RAMPS, PALETTE, RUNE_KEY, meteorite, obsidian  # noqa: E402
+from obsidian_kit import RAMPS as OBS_RAMPS, eye_hole, eyeball, iris_card  # noqa: E402
 import weapon_icons  # noqa: E402
 
-D = 2
+D = 4
 R = Rig(density=D, bone_style="pivot")
 part, bone, card = R.part, R.bone, R.card
 
@@ -38,44 +47,83 @@ def st(face, at, art, key):
 
 
 C = 24.0
+EYE_Y = 22.5
 bone("shield", None, at=(0, C, 0))
-# ======================================================================= the plate, the rim, the foot and the crest
-part("plate", "shield", [14, 26, 1], "plate", centre=(0, 23, 1.5))                       # y 10..36
+# ======================================================================= the glowing core behind the masonry
+SEAM_ROWS = [(31.5, 37.0), (26.5, 31.5), (18.5, 26.5), (13.5, 18.5), (9.0, 13.5)]   # top to bottom
+for k, (y0, y1) in enumerate(SEAM_ROWS):
+    part(f"seam_{k}", "shield", [13, y1 - y0, 1], "core", centre=(0, (y0 + y1) / 2, 1.5))
+# ======================================================================= the obsidian plates (the Obsidian Shield's mosaic)
+# (x0, x1, y0, y1, z-rotation, inlay): the gaps between them are the glowing seams
+PLATES = [(-5.25, 5.25, 31.75, 35.0, 1.5, False), (-5.25, -0.25, 26.75, 31.25, -1.0, False),
+          (0.25, 5.25, 26.75, 31.25, 1.0, False), (-5.25, -0.5, 17.75, 26.25, -1.0, False),
+          (0.5, 5.25, 17.5, 26.25, 1.0, False), (-5.25, -0.25, 13.75, 17.25, 1.0, True),
+          (0.25, 5.25, 13.75, 17.25, -1.0, True), (-5.25, 5.25, 11.0, 13.25, -1.5, False)]
+BLOCKS = []
+for k, (x0, x1, y0, y1, rz, inlay) in enumerate(PLATES):
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    part(f"block_{k}", "shield", [x1 - x0, y1 - y0, 0.75], "slab_inlay" if inlay else "slab", centre=(cx, cy, 2.375),
+         rot=(0, 0, rz))
+    BLOCKS.append((f"block_{k}", cx, cy))
+# ======================================================================= the rim, caps, crest, foot
 for s, n in ((1, "l"), (-1, "r")):
-    part(f"rim_{n}", "shield", [1.5, 26, 2], "rim", centre=(s * 6.75, 23, 1.75))
-for n, y in (("top", 35.25), ("bot", 10.75)):
+    part(f"rim_{n}", "shield", [1.5, 27.5, 2], "rim_side", centre=(s * 6.25, 23, 1.75))
+for n, y in (("top", 36.0), ("bot", 10.0)):
     part(f"rim_{n}", "shield", [11, 1.5, 2], "rim", centre=(0, y, 1.75))
-for k, (x, y) in enumerate([(6.5, 35.5), (-6.5, 35.5), (-6.5, 10.5), (6.5, 10.5)]):
-    part(f"cap_{k}", "shield", [2.5, 2.5, 2.5], "cap", centre=(x, y, 1.75))
-part("foot", "shield", [9, 2, 1.5], "rim", centre=(0, 9, 1.75))
-part("foot_tip", "foot", [4, 2, 1.5], "rim", centre=(0, 7, 1.75))
-bone("crest", "shield", at=(0, 36, 1.75))
-part("crest_plate", "crest", [8, 2.5, 1.5], "rim", centre=(0, 37.25, 1.75))
-part("crest_ring", "crest", [4, 4, 1], "cap", centre=(0, 38, 2.5), rot=(0, 0, 45))
-bone("gem", "crest", at=(0, 38, 3.0))
-part("gem_stone", "gem", [2.5, 2.5, 1], "gem", rel=(0, 0, 0), rot=(0, 0, 45))
-card("gem_iris", "gem", gem_iris(6), "iris", rel=(0, 0, 0.55))
+for j, (x, y) in enumerate([(6.25, 36.0), (-6.25, 36.0), (-6.25, 10.0), (6.25, 10.0)]):
+    part(f"cap_{j}", "shield", [2.25, 2.25, 2.5], "gold", centre=(x, y, 1.75))
+bone("crest", "shield", at=(0, 37, 1.75))
+part("crest_plate", "crest", [6, 1.5, 1.75], "rim", centre=(0, 37.5, 1.75))
+part("crest_gem", "crest", [1.75, 1.75, 1.0], "crystal", centre=(0, 38.5, 2.0), rot=(0, 0, 45))
+part("foot", "shield", [6, 1.5, 1.75], "rim", centre=(0, 8.5, 1.75))
+part("foot_tip", "foot", [3, 1, 1.5], "rim", centre=(0, 7.25, 1.75))
+# ten crystal studs round the edge
+STUDS = [(s * 6.25, y) for s in (1, -1) for y in (31.0, 26.25, 19.25, 14.5)] + [(-3.0, 36.0), (3.0, 36.0)]
+for j, (x, y) in enumerate(STUDS):
+    part(f"stud_{j}", "shield", [1, 1, 0.75], "crystal", centre=(x, y, 3.0), rot=(0, 0, 45))
 
-# ======================================================================= the two gauntlets in relief
-# fingers up, backs out, little fingers meeting over the seam in the middle; x is outward for gauntlet_<n>
-part("seam", "shield", [1, 18, 0.5], "seam", centre=(0, 22, 2.25))
+# ======================================================================= the gauntlets gripping the rim
+GY = 29.25
 for s, n in ((1, "l"), (-1, "r")):
-    g = bone(f"gauntlet_{n}", "shield", at=(s * 3.25, 21, 2.5))
-    part(f"glow_{n}", g["id"], [5.5, 11, 0.5], "seam", centre=(s * 3.25, 21.5, 2.25))
-    part(f"back_{n}", g["id"], [5, 10, 1], "back", centre=(s * 3.25, 21.5, 2.75))
-    part(f"cuff_{n}", g["id"], [5, 3.5, 1], "cuff", centre=(s * 3.25, 14.75, 2.5))
-    part(f"band_{n}", g["id"], [5.5, 1, 1.5], "band", centre=(s * 3.25, 16.5, 2.5))
-    part(f"knuckles_{n}", g["id"], [5.5, 2, 1.5], "knuckles", centre=(s * 3.25, 27.5, 2.75))
-    for j, x in enumerate((1.75, 4.75)):
-        part(f"stud_{n}_{j}", f"knuckles_{n}", [1, 1, 1], "stud", centre=(s * x, 27.5, 3.5), rot=(0, 0, 45))
-    for k in range(4):   # index finger (0) on the inner side (the middle) to the little finger (3) outside...
-        x = s * (0.85 + 1.3 * k + 0.25)
-        f = part(f"finger_{n}_{k}", g["id"], [1, 2.5, 1], "finger", at=(x, 28.5, 2.75), offset=(0, 1.25, 0),
-                 rot=(-12 - 4 * (k % 2), 0, 0))
-        part(f"finger_{n}_{k}_claw", f["id"], [1, 1, 1], "claw", rel=(0, 2.5, 0.0), offset=(0, 0.4, 0.25), rot=(-25, 0, 0))
-    th = part(f"thumb_{n}", g["id"], [1.5, 3.5, 1], "finger", at=(s * 6.0, 19.0, 2.75), offset=(0, 1.75, 0),
-              rot=(0, 0, s * -18))
-    part(f"thumb_{n}_claw", th["id"], [1, 1, 1], "claw", rel=(0, 3.5, 0), offset=(0, 0.4, 0.25), rot=(-25, 0, 0))
+    g = bone(f"gauntlet_{n}", "shield", at=(s * 3.0, GY, 3.0))
+    part(f"seam_g_{n}", g["id"], [3.5, 5.0, 0.25], "glowline", centre=(s * 3.0, GY, 2.875))
+    part(f"back_{n}", g["id"], [3.0, 4.5, 0.75], "relief_back", centre=(s * 3.0, GY, 3.375))
+    part(f"cuff_{n}", g["id"], [1.5, 3.5, 1.0], "gold", centre=(s * 0.875, GY, 3.25))
+    kb = part(f"knuckles_{n}", g["id"], [0.75, 4.5, 1.0], "knuckle_bar", centre=(s * 4.625, GY, 3.5))
+    for j, y in enumerate((GY + 1.25, GY - 1.25)):
+        part(f"kstud_{n}_{j}", kb["id"], [0.5, 0.5, 0.5], "stud", centre=(s * 4.625, y, 4.1), rot=(0, 0, 45))
+    for f_ in range(4):
+        y = GY + 1.5 - f_ * 1.0
+        f = part(f"finger_{n}_{f_}", g["id"], [1.75, 0.75, 0.75], "finger", at=(s * 4.75, y, 3.5),
+                 offset=(s * 0.875, 0, 0), rot=(0, s * 8, 0))
+        t = part(f"finger_{n}_{f_}_tip", f["id"], [1.25, 0.75, 0.75], "finger", rel=(s * 1.75, 0, 0),
+                 offset=(s * 0.625, 0, 0), rot=(0, s * 62, 0))
+        part(f"finger_{n}_{f_}_claw", t["id"], [0.75, 0.5, 0.5], "claw", rel=(s * 1.25, 0, 0), offset=(s * 0.375, 0, 0),
+             rot=(0, s * 30, 0))
+    th = part(f"thumb_{n}", g["id"], [0.75, 1.75, 0.75], "finger", at=(s * 3.75, GY - 2.25, 3.5), offset=(0, -0.875, 0),
+              rot=(0, 0, s * -20))
+    part(f"thumb_{n}_claw", th["id"], [0.5, 0.75, 0.5], "claw", rel=(0, -1.75, 0), offset=(0, -0.375, 0))
+
+
+# ======================================================================= the boss and the eye (the Obsidian Shield's, grown)
+def disc(id_, parent, r, z_front, style, depth=0.5):
+    """A stepped disc of radius r px (four boxes; the second, the one that holds the eye socket, frontmost)."""
+    q = lambda v: round(v * 4) / 4      # noqa: E731  (whole texels)
+    boxes = [(q(2 * r), q(2 * r * 0.46)), (q(2 * r * 0.85), q(2 * r * 0.69)), (q(2 * r * 0.69), q(2 * r * 0.85)),
+             (q(2 * r * 0.46), q(2 * r))]
+    fronts = [z_front - 0.05, z_front, z_front - 0.05, z_front - 0.1]
+    ids = [id_, f"{id_}_b", f"{id_}_c", f"{id_}_d"]
+    for k, ((w, h), zf) in enumerate(zip(boxes, fronts)):
+        d = depth if k != 1 else depth + 0.25
+        part(ids[k], parent if k == 0 else id_, [w, h, d], style, centre=(0, EYE_Y, zf - d / 2))
+
+
+disc("boss_ring", "shield", 4.25, 3.0, "gold_ring")
+disc("boss", "shield", 3.75, 3.5, "boss")
+bone("eye", "shield", at=(0, EYE_Y, 3.5))
+part("eye_ball", "eye", [5.5, 5.0, 0.5], "eye_ball", rel=(0, 0, -0.7))
+card("eye_iris", "eye", iris_card(12), "iris", rel=(0, -0.25, -0.4))
+part("eye_lid", "eye", [6.0, 1.25, 0.25], "eye_lid", rel=(0, 2.25, -0.35), offset=(0, -0.625, 0))
 
 # ======================================================================= the back: grip and brackets
 bone("handle", "shield", at=(0, C, -1.5))
@@ -84,63 +132,140 @@ for n, y in (("top", 27.5), ("bot", 20.5)):
     part(f"bracket_{n}", "handle", [2, 1, 4], "rim", centre=(0, y, -2.5))
 
 # ======================================================================= paint
-HAND_RUNE = [".rr.", "rRRr", "rRRr", ".rr."]
 ramps = dict(PALETTE)
+ramps["sclera"] = OBS_RAMPS["sclera"]
 ramps["leather"] = ["#1c1016", "#2c1a20", "#3f262b", "#553536", "#6d4743", "#875c52"]
 GOLD_RIM = {"light": 1, "dark": 1, "light_shift": 1.8, "dark_shift": -1.4, "outline": "dark"}
+MASONRY_RIM = {"light": 1, "dark": 1, "light_shift": 2.4, "dark_shift": -1.4, "outline": "dark"}
+HAND_RUNE = ["..rr..", ".r..r.", "r.RR.r", "r.RR.r", ".r..r.", "..rr.."]
+INLAY = [".GGGG.", "GmMMmG", "GMnnMG", "GMnnMG", "GmMMmG", ".GGGG."]
+INLAY_KEY = {"G": "gold:4", "m": "meteor:4", "M": "meteor:6", "n": "molten:5"}
+GOLD_BANDS = [{"id": "bands", "op": "stripes", "axis": "y", "period": 5.0, "width": 0.14, "ramp": "gold", "tone": 4.6,
+               "faces": ["front", "left", "right"]}]
+FACETS = {"id": "facets", "op": "patches", "scale": 1.4, "threshold": 0.55, "shift": 1.1,
+          "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.0, "highlight_shift": 2.0}}
+FRACTURES = {"id": "fractures", "op": "cracks", "scale": 2.4, "width": 0.025, "shift": -1.6,
+             "bevel": {"shadow": 0, "highlight": 1, "highlight_shift": 1.4}}
+VEINS = {"id": "veins", "op": "cracks", "scale": 3.0, "width": 0.02, "threshold": 0.6, "ramp": "crying", "tone": 3.2,
+         "seed": 4, "faces": ["front"]}
+GLINT = {"id": "glint", "op": "gloss", "post": True, "dash": True, "length": 3, "inset": 1, "density": 0.45,
+         "shift": 2.4, "ramps": ["obsidian"]}
+RIVETS = {"id": "rivets", "op": "rivets", "inset": 2, "spacing": 8, "ramp": "gold", "tone": 5.4, "shadow": -1.8,
+          "min_size": 5, "faces": ["front"]}
 styles = {
     "pivot": {"ramp": "obsidian"},
-    "plate": obsidian(3.2, extra=[{"id": "sheen", "op": "gradient", "axis": [-1, 1, 0], "amount": 0.6},
-                                  {"id": "straps", "op": "stripes", "axis": "y", "period": 8.0, "width": 0.2,
-                                   "phase": 2.0, "ramp": "meteor", "tone": 4.0, "faces": ["back"],
-                                   "bevel": {"shadow": 1, "highlight": 1}}]),
-    "rim": meteorite(3.8, small=True, brush={"off": True}),
-    "cap": {"ramp": "gold", "tone": 4.4, "rim": GOLD_RIM, "brush": {"off": True},
-            "layers": [{"id": "lit", "op": "gradient", "axis": [-1, 1, 0], "amount": 1.0},
-                       {"id": "gloss", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 0,
-                        "density": 0.6, "shift": 2.0}]},
-    "seam": {"ramp": "crying", "tone": 4.6, "light": 0.2, "rim": FLAT_RIM, "brush": {"off": True}},
-    "back": obsidian(3.8, seams=False, brush={"off": True}, stamps=[st("front", "center", HAND_RUNE, RUNE_KEY)],
-                     extra=[{"id": "sheen", "op": "gradient", "axis": [-1, 1, 0], "amount": 0.8}]),
-    "cuff": obsidian(3.0, seams=False, brush={"off": True}),
-    "band": {"ramp": "gold", "tone": 4.0, "rim": GOLD_RIM, "brush": {"off": True}},
-    "knuckles": obsidian(4.2, seams=False, brush={"off": True}),
+    "core": {"ramp": "obsidian", "tone": 3.0, "rim": FLAT_RIM, "brush": {"off": True},
+             "layers": [{"id": "glow", "op": "fill", "ramp": "crying", "tone": 3.2, "faces": ["front"]},
+                        {"id": "hot", "op": "stripes", "axis": "x", "period": 2.0, "width": 0.25, "ramp": "crying",
+                         "tone": 5.0, "faces": ["front"]},
+                        {"id": "straps", "op": "stripes", "axis": "y", "period": 7.0, "width": 0.25, "phase": 2.0,
+                         "ramp": "meteor", "tone": 4.0, "faces": ["back"], "bevel": {"shadow": 1, "highlight": 1}}]},
+    # the plates: the Obsidian Shield's glassy obsidian (facets, fractures, fine violet veins, glints, a sheen)
+    "slab": {"ramp": "obsidian", "tone": 3.4, "rim": MASONRY_RIM, "brush": {"off": True},
+             "layers": [FACETS, FRACTURES, VEINS, GLINT, {"id": "sheen", "op": "gradient", "axis": [-1, 1, 0],
+                                                          "amount": 0.7}]},
+    "slab_inlay": {"ramp": "obsidian", "tone": 3.3, "rim": MASONRY_RIM, "brush": {"off": True},
+                   "layers": [FACETS, FRACTURES, GLINT, {"id": "sheen", "op": "gradient", "axis": [-1, 1, 0],
+                                                         "amount": 0.7}],
+                   "stamps": [st("front", "center", INLAY, INLAY_KEY)]},
+    "rim": meteorite(3.8, small=True, brush={"off": True}, extra=[RIVETS]),
+    "rim_side": meteorite(3.8, small=True, brush={"off": True}, extra=GOLD_BANDS),
+    "gold": {"ramp": "gold", "tone": 4.4, "rim": GOLD_RIM, "brush": {"off": True},
+             "layers": [{"id": "lit", "op": "gradient", "axis": [-1, 1, 0], "amount": 1.0},
+                        {"id": "gloss", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 0,
+                         "density": 0.6, "shift": 2.0}]},
+    "gold_ring": {"ramp": "gold", "tone": 4.6, "rim": FLAT_RIM, "brush": {"off": True},
+                  "layers": [{"id": "lit", "op": "gradient", "axis": [-1, 1, 0], "amount": 1.2}]},
+    # the domed boss: one round disc (no rims between its boxes), the round socket cut through every front face
+    "boss": {"ramp": "obsidian", "tone": 3.6, "rim": FLAT_RIM, "brush": {"off": True},
+             "layers": [FACETS, GLINT, {"id": "dome", "op": "gradient", "axis": [-1, 1, 0], "amount": 0.6,
+                                        "faces": ["front"]}],
+             "stamps": [st("front", "center", eye_hole(18, 16, pad=2),
+                           {"k": "obsidian:0", "l": "obsidian:7", "S": "crying:3", "s": "crying:2"})]},
+    "eye_ball": {"ramp": "sclera", "tone": 1.0, "light": 0.2, "brush": {"off": True}, "rim": FLAT_RIM,
+                 "stamps": [st("front", "center", eyeball(22, 20, 18, 16, lid_shade=5),
+                               {"L": "sclera:1", "k": "sclera:1", "l": "sclera:1", "u": "sclera:1", "d": "sclera:2",
+                                "s": "sclera:4", "S": "sclera:5"})]},
+    "eye_lid": {"ramp": "obsidian", "tone": 4.0, "light": 0.4, "rim": FLAT_RIM, "brush": {"off": True},
+                "layers": [{"id": "round", "op": "gradient", "axis": "y", "amount": -1.2}],
+                "stamps": [st("front", "bottom-left", ["M" * 24, "u" * 24], {"M": "obsidian:7", "u": "obsidian:0"})]},
+    "glowline": {"ramp": "crying", "tone": 4.8, "light": 0.2, "rim": FLAT_RIM, "brush": {"off": True}},
+    "relief_back": obsidian(3.9, seams=False, brush={"off": True}, stamps=[st("front", "center", HAND_RUNE, RUNE_KEY)],
+                            extra=[{"id": "sheen", "op": "gradient", "axis": [-1, 1, 0], "amount": 0.8}]),
+    "knuckle_bar": obsidian(4.2, seams=False, brush={"off": True}),
     "stud": {"ramp": "molten", "tone": 4.6, "light": 0.4, "rim": FLAT_RIM, "brush": {"off": True}},
-    "finger": meteorite(3.6, small=True, brush={"off": True}),
-    "claw": {"ramp": "crystal", "tone": 4.6, "light": 0.5, "rim": FLAT_RIM, "brush": {"off": True}},
-    "gem": {"ramp": "eye", "tone": 2.0, "light": 0.8, "rim": {"light": 1, "dark": 1, "light_shift": 1.2, "dark_shift": -0.8},
-            "brush": {"off": True}},
-    "iris": {"ramp": "eye", "tone": 3, "light": 0, "rim": FLAT_RIM, "brush": {"off": True}, "art_key": GEM_IRIS_KEY},
+    "finger": meteorite(3.8, small=True, brush={"off": True}),
+    "claw": {"ramp": "crystal", "tone": 4.8, "light": 0.5, "rim": FLAT_RIM, "brush": {"off": True}},
+    "crystal": {"ramp": "crystal", "tone": 4.2, "light": 0.8, "rim": {"light": 1, "dark": 1, "light_shift": 1.4,
+                                                                   "dark_shift": -1.0},
+                "brush": {"off": True}, "layers": [{"id": "lit", "op": "gradient", "axis": [-1, 1, 0], "amount": 1.2}]},
+    "iris": {"ramp": "eye", "tone": 3.0, "light": 0, "brush": {"off": True},
+             "art_key": {"o": "eye:0", "i": "eye:2", "I": "eye:3", "J": "eye:4", "c": "eye:5", "p": "obsidian:0",
+                         "W": "eye:7", "w": "eye:6"}},
     "grip": {"ramp": "leather", "tone": 3.0, "rim": {"light": 1, "dark": 1, "light_shift": 1.2, "dark_shift": -1.2},
              "brush": {"off": True},
              "layers": [{"id": "wrap", "op": "stripes", "axis": [0, 1, 0.4], "period": 1.0, "width": 0.3,
                          "shift": -1.2}]},
 }
 
-# ======================================================================= clip: idle (the claws flex, the gem glances)
+
+# ======================================================================= clips
+def fingers(curl=0.0, tip=0.0):
+    """Both gauntlets' fingers: `curl` more round the rim at the knuckles (+: tighter), `tip` at the tips."""
+    p = {}
+    for s, n in ((1, "l"), (-1, "r")):
+        for f_ in range(4):
+            p[f"finger_{n}_{f_}"] = {"r": [0, s * curl, 0]}
+            p[f"finger_{n}_{f_}_tip"] = {"r": [0, s * tip, 0]}
+        p[f"thumb_{n}"] = {"r": [0, 0, s * -curl * 0.6]}
+    return p
+
+
+SHUT = 2.4                        # the 1.25 px lid stretched over the whole opening
+ANIM = {}
 L = 4.0
-tr = [keys("gem_iris", None, [[0, [0, 0, 0]], [0.6, [-0.3, 0, 0]], [1.5, [-0.3, 0, 0]], [1.8, [0.3, 0.05, 0]],
-                              [2.7, [0.3, 0.05, 0]], [3.1, [0, 0, 0]], [L, [0, 0, 0]]], ease="ease", ch="position")]
+BLINK = [[0, [0, 0, 0]], [2.5, [0, 0, 0]], [2.62, [0, SHUT, 0]], [2.8, [0, SHUT, 0]], [3.0, [0, 0, 0]], [L, [0, 0, 0]]]
+tr = [keys("eye_iris", None, [[0, [0, 0, 0]], [0.6, [-0.9, 0.1, 0]], [1.4, [-0.9, 0.1, 0]], [1.8, [0.9, -0.1, 0]],
+                              [2.4, [0.9, -0.1, 0]], [3.4, [0, 0.2, 0]], [L, [0, 0, 0]]], ease="ease", ch="position"),
+      {"part": "eye_lid", "channel": "scale", "keys": BLINK, "ease": "ease"}]
 for s, n in ((1, "l"), (-1, "r")):
-    for k in range(4):
-        tr.append(osc(f"finger_{n}_{k}", "x", 8, 1, 0.08 * k + (0 if s > 0 else 0.5)))
-ANIM = {"idle": {"length": L, "loop": True, "tracks": tr}}
+    for f_ in range(4):
+        tr.append(osc(f"finger_{n}_{f_}_tip", "y", 5 * s, 1, 0.1 * f_ + (0 if s > 0 else 0.5)))
+ANIM["idle"] = {"length": L, "loop": True, "tracks": tr}
+# block: raised: the gauntlets clench round the rim, the eye opens wide (the lids draw back, the gem swells)
+WIDE = add(fingers(16, 22), {"eye_lid": {"p": [0, 0.75, 0]}, "eye": {"s": [0.12, 0.12, 0.0]}})
+ANIM["block"] = timeline(0.3, [(0.0, {}, None), (0.3, WIDE, "out")], lock=False)
+# flex: a blow lands: the gauntlets jolt, their fingers flare off the rim and clench back
+ANIM["flex"] = timeline(0.5, [
+    (0.0, {}, None),
+    (0.08, add(fingers(-26, -30), {"gauntlet_l": {"p": [0.25, 0, -0.25]}, "gauntlet_r": {"p": [-0.25, 0, -0.25]}}), "out"),
+    (0.25, add(fingers(10, 14)), "ease"),
+    (0.5, {}, "ease"),
+], lock=False)
+# burst: the shockwave: the plates part (each out from the eye and forward), violet energy pours out, they close
+PART = {}
+for bid, cx, cy in BLOCKS:
+    dx, dy = cx, cy - EYE_Y
+    d = max(1e-6, math.hypot(dx, dy))
+    PART[bid] = {"p": [round(dx / d * 0.9, 3), round(dy / d * 0.9, 3), 0.6]}
+ANIM["burst"] = timeline(0.6, [(0.0, {}, None), (0.1, add(PART, fingers(-20, -24)), "out"), (0.3, add(PART, fingers(-10, -10)), "ease"),
+                               (0.6, {}, "ease")], lock=False)
 
 spec = {
     "name": "Monolith Bulwark",
-    "description": "The Winterworks Monolith Bulwark: a tower shield whose face is the Monolith Brute's guard: two stone "
-                   "gauntlets in relief, backs out, little fingers meeting over a glowing seam, knuckle studs of "
-                   "meteorite and crystal claw tips, in a field of glassy obsidian with a banded meteorite rim, gold "
-                   "corner caps and a gem eye on the crest. Vanilla shield layout, larger; Minecraft pixel units, "
-                   "density 2.",
+    "description": "The Winterworks Monolith Bulwark, grown from the Obsidian Shield: fitted obsidian plates (two "
+                   "with meteorite inlays) with violet energy in the seams, a banded meteorite rim with gold bands and "
+                   "rivets, gold corner caps and crystal studs round the edge, two stone gauntlets gripping the rim, and "
+                   "the round eye in a gold-ringed domed boss. Vanilla shield layout, larger; Minecraft pixel units, "
+                   "density 4.",
     "author": "lowpix example", "license": "CC0-1.0",
     "density": D,
     "grounded": False,
-    "budget": {"tris": 800, "colors": 72},
+    "budget": {"tris": 1400, "colors": 80},
     "light": {"dir": [-0.45, 1.0, 0.6], "strength": 0.9, "gradient": 0.3, "ao": 0.0},
-    "brush": {"flow": "horizontal", "length": 1.2, "width": 0.4, "rough": 0.45, "overshoot": 0.3,
+    "brush": {"flow": "horizontal", "length": 1.2, "width": 0.25, "rough": 0.45, "overshoot": 0.3,
               "textures": {"obsidian": "crystal", "meteor": "stone", "gold": "metal", "leather": "leather"}},
-    "minecraft": {"fps": 20, "glow_parts": ["gem_iris"], "glow_ramps": GLOW_RAMPS},
+    "minecraft": {"fps": 20, "glow_parts": ["eye_iris"], "glow_ramps": GLOW_RAMPS},
     "render": {"background": "#2a2735", "hero": [-28, 12], "shadow": 0.3},
     "palette": {"ramps": ramps},
     "styles": styles,
@@ -402,13 +527,65 @@ def crest_grid():
     return _rows(g)
 
 
-ICON = bulwark_grid()
+# ---- the Bulwark's icon, grown from the Obsidian Shield's (the first release's design, examples/src/obsidian_shield.py):
+# its plates, glowing seams, gold-ringed boss and round eye kept as they are; the iron rim turned to banded meteorite
+# with gold rivets, gold corner caps, crystal studs down the rim, a crystal on the crest, and the two gauntlets gripping
+# the rim at the top, their claws over its edge and a glowing rune on each back.
+def bulwark_icon():
+    import obsidian_shield
+    key = dict(obsidian_shield.ICON_KEY)
+    key.update({"1": M_[4], "2": M_[5], "3": M_[6], "4": M_[7], "5": M_[8], "6": G_[6],
+                "E": X_[2], "F": X_[4], "H": X_[5], "K": M_[4], "L": M_[7]})
+    g = [list(r) for r in obsidian_shield.icon_grid()]
+
+    def put(x, y, c):
+        g[y][x] = c
+    X0, X1 = 7, 24
+    for y in (10, 16, 22):                               # gold bands across the side rims
+        for x, c in ((X0, "k"), (X0 + 1, "j"), (X1 - 1, "i"), (X1, "h")):
+            put(x, y, c)
+    for y in (6, 13, 19, 25):                            # crystal studs down the rims
+        for x0 in (X0, X1 - 1):
+            put(x0, y, "H")
+            put(x0 + 1, y, "F")
+            put(x0, y + 1, "F")
+            put(x0 + 1, y + 1, "E")
+    for cx, cy in ((6, 1), (22, 1), (6, 27), (22, 27)):  # gold corner caps, a bolt in each
+        for y in range(cy, cy + 4):
+            for x in range(cx, cx + 4):
+                put(x, y, "l" if (x == cx or y == cy) else ("h" if (x == cx + 3 or y == cy + 3) else "j"))
+        put(cx + 1, cy + 1, "m")
+        put(cx + 2, cy + 2, "i")
+    for x, c in ((15, "H"), (16, "F")):                  # the crest's crystal
+        put(x, 0, c)
+    for s in (1, -1):                                    # the gauntlets gripping the rim, wrists toward the middle
+        def px(x):
+            return x if s > 0 else 31 - x
+        for y in range(4, 9):                            # the armoured back, a glowing rune ring on it
+            for x in range(11, 15):
+                put(px(x), y, "e" if y == 4 else ("b" if y == 8 else ("d" if x < 13 else "c")))
+        put(px(12), 6, "s")
+        put(px(13), 6, "r")
+        put(px(12), 5, "r")
+        put(px(13), 7, "q")
+        for y in range(4, 9):                            # the knuckle bar
+            put(px(10), y, "L" if y % 2 == 0 else "K")
+        for y in (4, 6, 8):                              # fingers over the rim, claws at its outer edge
+            put(px(9), y, "4")
+            put(px(8), y, "3")
+            put(px(7), y, "F")
+        put(px(7), 5, "2")
+        put(px(7), 7, "2")
+    return ["".join(r) for r in g], key
+
+
+ICON, BULWARK_KEY = bulwark_icon()
 PLATE = plate_grid()
 CREST = crest_grid()
 
 
 def icon_image():
-    return weapon_icons.icon(ICON, ICON_KEY)
+    return weapon_icons.icon(ICON, BULWARK_KEY)
 
 
 def plate_icon_image():

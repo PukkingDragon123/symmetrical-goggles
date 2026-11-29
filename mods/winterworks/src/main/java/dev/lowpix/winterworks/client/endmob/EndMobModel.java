@@ -175,6 +175,32 @@ public abstract class EndMobModel<T extends Entity> extends LowpixEntityModel<T>
         unmask();
     }
 
+    /** An extra emissive pass over only the parts `keep` picks (their glow texels; a stand-in's glowing parts). */
+    public void renderGlowParts(PoseStack pose, MultiBufferSource buffers, int color, Predicate<String> keep) {
+        if (!hasGlow) {
+            return;
+        }
+        if (exported) {
+            mask(keep);
+            root.render(pose, buffers.getBuffer(RenderType.eyes(glowTexture)), 0xF000F0, OverlayTexture.NO_OVERLAY, color);
+            unmask();
+            return;
+        }
+        renderGlow(pose, buffers, color, keep.negate());
+    }
+
+    /** Where a point given in `bone`'s own frame (Minecraft pixels) is now, in model space (blocks); null if missing. */
+    @org.jetbrains.annotations.Nullable
+    public org.joml.Vector3f locate(String bone, float x, float y, float z) {
+        List<ModelPart> c = chain(bone);
+        if (c.isEmpty()) {
+            return null;
+        }
+        PoseStack ps = new PoseStack();
+        applyChain(c, ps);
+        return ps.last().pose().transformPosition(x / 16f, y / 16f, z / 16f, new org.joml.Vector3f());
+    }
+
     /** The emissive pass: the export's _glow layer, or the stand-in's glowing parts. `skip` hides glow parts by name. */
     public void renderGlow(PoseStack pose, MultiBufferSource buffers, int color, Predicate<String> skip) {
         if (!hasGlow) {

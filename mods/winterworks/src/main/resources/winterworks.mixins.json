@@ -114,6 +114,7 @@
     "endgear.client.EndGearItemInHandLayerMixin",
     "endgear.client.WandHolderMixin",
     "endgear.client.WandArmsMixin",
+    "endgear.client.ShieldHitMixin",
     "client.endboss.DragonModelMixin",
     "client.endboss.EndSkyMixin",
     "client.endboss.EndFogMixin",

@@ -532,7 +532,7 @@ public class EndMobTests implements FabricGameTest {
                 behind = stillZombie(h, new Vec3(4.5, 1, 0.5));
         h.runAfterDelay(2, () -> {
             h.assertTrue(b.getMaxHealth() == MonolithBrute.MAX_HEALTH && b.getArmorValue() >= 16, "a mini-boss: 240 health, armour 16");
-            h.assertTrue(b.getBbWidth() == 2.5f && b.getBbHeight() == 5.0f, "a giant golem, 2.5 x 5");
+            h.assertTrue(b.getBbWidth() == 2.0f && b.getBbHeight() == 4.0f, "the slab, 2 x 4");
             b.holdGuard(200);
             h.assertTrue(b.guarding(), "it raises its shield");
             float hp = b.getHealth();

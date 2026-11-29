@@ -471,39 +471,52 @@ charge and meteorite; section 11's petrifying use stays.
 
 ## 18. The Monolith Brute (`monolith_brute`), Monolith Plates and the Monolith Bulwark (round 4)
 The user: "Use the old Monolith model, the one with hands, and make it a brute version with really cool hands ... it
-uses shields", then "Make it better, with giant arms too, more humanoid, not a tower: a giant golem boss with a shield."
-* **Look** (examples/src/monolith_brute.py, density 2): a humanoid golem 2.5 x 5 blocks (entity box 2.5 x 5, eye height
-  3.75) built from the first Monolith (git 7593339): its slab is a broad chest of glassy obsidian with a fused lump of
-  meteorite at its heart (gold-rimmed), rune channels and glowing seams; a slab-like head sits low between its shoulders
-  with the three gem eyes (faceted violet gems with a clean glowing iris, in carved sockets) under heavy gold-edged lids,
-  a crown band with a few crystal-hearted spires; massive pauldrons trimmed in gold with a cluster of crystal spikes on
-  each; two giant arms (upper arm, banded forearm) ending in the gauntlets: meteorite-stone palms armoured in obsidian,
-  a glowing violet seam round each hand, a back plate with a glowing rune ring, a knuckle bar with four knuckle plates
-  each set with a meteorite stud, armoured fingers with crystal claws (burning tips), a thumb, a gold-banded bracer;
-  thick, stubby legs (knee plates, gold-banded shins, broad meteorite feet). On its left arm a huge tower shield in the
-  Bulwark's look (banded meteorite rim, gold corner caps, a field of obsidian with two gauntlets in relief, a glowing
-  seam where their little fingers meet, a gem eye on the crest). No fleshy eyes, no sawtooth trims.
-  Bones: `body` (hips) > `leg_l/r` > `shin_l/r` > `foot_l/r`; `waist` > `chest` > `head` (`eye_0..2` with `eye_k_gem`,
-  `_gem2`, `_gem3`, `iris_k`; `brow_0..2`; `crown`, `spire_*`), `shoulder_l/r` (`crystal_<n>_0..2`) > `arm_l/r` >
-  `forearm_l/r` > `hand_l/r` (`palm_`, `back_`, `seam_`, `knuckles_`, `knuckle_<n>_0..3`, `stud_<n>_0..3`,
-  `finger_<n>_0..3` with `_plate`, `_tip`, `_claw`, `_claw_tip`, `thumb_<n>` with `_plate`, `_tip`, `_claw`, `cuff_`,
-  `band_`); `shield` (on `forearm_l`). Clips: `idle` (4 s), `walk` (1.6 s, a lumbering stride: it drops onto each
-  footfall and rolls over the planted leg), `guard` (the shield raised square before it, its eyes over the rim, its
-  right fist drawn back), `block` (0.4 s), `stagger` (1.4 s), `punch` (1.0 s, a twisting wind-up, lands at 0.55 s),
-  `bash` (1.0 s, the shield smashed forward at 0.55 s), `slam` (1.4 s, the fist raised high and brought down at 0.9 s),
-  `grab` (0.7 s), `hold` (loop), `throw` (0.9 s, lets go at 0.5 s), `death` (3.0 s: the shield slips, it sinks to its
-  knees, sways and crashes forward). Glow: irises, gems, seams, runes, claw tips, crystals, magma.
+uses shields"; after a humanoid golem was tried: "the old one is better" ... "use the old one, from the first version
+of the End update you pushed, but make it 100x cooler" and "make it run on purple energy too".
+* **Look** (examples/src/monolith_brute.py, density 2): the first Monolith (git 7593339) restored and grown to about
+  2 x 4 blocks (entity box 2 x 4, eye height 3): a hovering slab of glassy obsidian on a jagged point, stepped bevelled
+  flanks, a gold-trimmed brow band under a crown of obsidian spires with crystal hearts, a lump of meteorite fused into
+  its chest in a gold setting, rune columns and a great glowing crack, three gem eyes (faceted violet gems with a clean
+  glowing iris, in carved sockets) under heavy gold-edged lids, and a ring of floating shards of obsidian, meteorite and
+  crystal. In its chest its energy core: a cracked shell in a gold setting with violet energy pouring through the
+  cracks, and bright veins running from it across the face and along the flanks toward the hands. Beside it float its
+  two great stone gauntlets (1.2 times the first brute's, a ring of debris orbiting each wrist): meteorite-stone palms
+  armoured in obsidian, a glowing violet
+  seam round each hand, a back plate carved with a glowing rune ring, a knuckle bar with four knuckle plates each set
+  with a meteorite stud, armoured fingers with crystal claws (burning tips), a thumb, a banded bracer with a glowing
+  torn stump. No sawtooth trims. Bones: `body` (the slab, crown, chest core, eyes `eye_0..2` with
+  `eye_k_gem`, `_gem2`, `_gem3`, `iris_k`), `crown` (`spire_*`), `hand_l/r` (roots: `palm_`, `back_`, `seam_`,
+  `knuckles_`, `knuckle_<n>_0..3`, `stud_<n>_0..3`, `finger_<n>_0..3` with `_plate`, `_tip`, `_claw`, `_claw_tip`,
+  `thumb_<n>` with `_plate`, `_tip`, `_claw`, `cuff_`, `band_`, `stump_`, `orbit_<n>` with `orbit_<n>_0..3`), `shards`
+  (root, `shard_0..10`; it and the wrists' rings spin three times as fast while it fights). Clips: `idle` (4 s), `walk` (1.6 s, a heavy hovering glide), `guard` (the gauntlets
+  locked before it as a shield wall, backs out, little fingers meeting, its top eye over the knuckles), `block` (0.4 s),
+  `bash` (0.9 s, the wall rams forward at 0.45 s), `stagger` (1.2 s), `punch` (0.8 s, a wind-up, lands at 0.42 s),
+  `slam` (1.2 s, both fists raised high and driven into the floor at 0.75 s, the slab rearing and tilting into it),
+  `grab` (0.6 s), `hold` (loop), `throw` (0.8 s, lets go at 0.42 s), `death` (2.5 s: the gauntlets drop like stones,
+  the shards rain down, the slab keels over). Glow: irises, gems, core, veins, seams, runes, stumps, claw tips,
+  crystals, magma.
+* **Purple energy** (client.endmob.MonolithBruteRenderer; the violet of the Monolith's aura and the wand). Over the glow
+  pass its core beats like a heart, its veins and gem eyes glow and the crown's crystals flicker each to their own beat;
+  its gem eyes follow you (the irises slide, the gems turn). Arcs of energy crackle from its flanks to the gauntlets'
+  stumps. On every wind-up (punch, bash, slam, grab, throw) the core, veins, eyes and arcs surge, peaking as the blow
+  lands. In its guard an energy barrier spans the locked gauntlets, bowed and rippling; a blow on it sends a flash
+  rippling out across it, and an axe that breaks the guard shatters it (its cells fly apart, glass shards and sparks).
+  Hurt or staggered, its energy sputters and leaks out in arcs of sparks; dying, the core overloads in a growing flare
+  as the hands drop and it collapses. Every slam cracks the floor: glowing cracks run out from the impact and cool
+  over 3 s, under a flash and a shockwave ring running out to its reach, with energy bursting up out of the cracks.
+  Particles (client, only near players): wisps trailing the gauntlets, sparks thrown off the debris ring while it
+  fights, the leaks, the barrier's shards, the slam's burst.
 * **Stats**: 240 health, armour 16 (toughness 6), knockback resistance 0.95, fire immune, 120 XP; a purple boss bar
   for the players within 32 blocks while it fights. Its gem eyes and crystals glow; it is lit from within a little
   (block light 7 at least).
-* **Guard and punish.** With a target within 16 blocks it raises its shield (`guard`, up to 4 s): it lumbers forward
-  and turns slowly behind it (4 degrees a tick: circle it). Every blow and projectile from the front (within 70 degrees
+* **Guard and punish.** With a target within 16 blocks it locks its gauntlets before it as a shield wall (`guard`, up
+  to 4 s): it glides forward and turns slowly behind it (4 degrees a tick: circle it). Every blow and projectile from the front (within 70 degrees
   of where it faces) is blocked the vanilla way (arrows bounce off, a melee attacker is pushed back); piercing arrows and
   blows nothing blocks get through, and so does everything from the sides and back. An axe blow on the shield (vanilla's
-  rule) or any blocked blow of 10 or more breaks its guard: it staggers for 1.4 s, open and taking 1.5 times the damage,
-  and can't raise its shield for 5 s. Having blocked two blows with you in reach it answers with a shield bash. When its
-  guard drops it punishes, each blow after a heavy wind-up: a **punch** (12; then often a bash), a **shield bash**
-  (9 and a hard shove), a **slam** of its fist that shakes the floor (14 within 4 blocks of the impact and knocked up),
+  rule) or any blocked blow of 10 or more breaks its guard: it staggers for 1.2 s, open and taking 1.5 times the damage,
+  and can't raise its guard for 5 s. Having blocked two blows with you in reach it answers with a bash. When its guard
+  drops it punishes, each blow after a heavy wind-up: a **punch** (12; then often a bash), a **bash** of the locked
+  gauntlets (9 and a hard shove), a **slam** of both fists that shakes the floor (14 within 4 blocks and knocked up),
   or a **grab** from close in front: held up in its fist and crushed (3 every half second for 1.5 s), then thrown (6).
 * **Spawns**: a Brute keeps the Monolith Tower's door and the Obsidian Ruins (`end.EndGuards`, queued like the Obolisk
   guards, persistent), rare in the Dead End (weight 1 of the monsters), and one joins the Monolith's second phase.
@@ -511,15 +524,26 @@ uses shields", then "Make it better, with giant arms too, more humanoid, not a t
   `monolith_eye` 12% of the time (15% +3% per Looting level).
 * **Monolith Plate** (`monolith_plate`): a thick faceted obsidian armour plate with a glowing rune, gold trim and
   meteorite studs (32 x 32 icon). The Obsidian Shield's second recipe; the Bulwark's upgrade material; repairs both.
-* **Monolith Crest** (`monolith_crest`): the gem eye from the crest of its shield in its gold setting (32 x 32 icon):
-  the Bulwark's smithing template.
+* **Monolith Crest** (`monolith_crest`): a gem eye in a gold setting (32 x 32 icon): the Bulwark's smithing template.
 * **Monolith Bulwark** (`monolith_bulwark`; smithing table: `monolith_crest` + `obsidian_shield` + `monolith_plate`,
   keeping the shield's enchantments and wear; 1680 durability, rare, fire resistant; Unbreaking and Mending): a tower
   shield that does all the Obsidian Shield does (half of every blocked hit thrown back, wear, axes knock it down) and
   more: it covers a wider arc (blows from up to 120 degrees off where you face; vanilla's shield 90;
   `mixin.endgear.EndGearLivingEntityMixin`) and its sneak-block shockwave is stronger (radius 6, 6 damage, a harder
-  shove; 5 s cooldown). The 3D model (examples/src/monolith_bulwark.py, density 2, the vanilla shield's layout, 14 x 28
-  px): the Brute's guard on a tower shield, two stone gauntlets in relief, backs out, little fingers meeting over a
-  glowing seam, knuckle bars with meteorite studs, crystal claw tips, a banded meteorite rim with gold corner caps, a
-  gem eye on the crest, a pointed foot, the grip behind (bones `shield`, `handle`, `gauntlet_l/r`, `gem`, `crest`;
-  clip `idle`: the claws flex, the gem glances about); the 32 x 32 icon in slots.
+  shove; 5 s cooldown). The 3D model (examples/src/monolith_bulwark.py, density 4, the vanilla shield's layout, 14 x 28
+  px) is grown from the Obsidian Shield of the first release (git 2ab4d5c): its fitted mosaic of glassy obsidian plates
+  (eight, two with a meteorite inlay with a molten heart) with violet energy burning in the seams, its round domed boss
+  in a violet-gold ring with the round eye looking out (eyeball, a round glowing iris, a heavy obsidian lid), and, grown
+  up, a banded meteorite rim with gold bands and rivets, gold corner caps, ten crystal studs round the edge, two stone
+  gauntlets in relief gripping the rim (wrists meeting over the eye, armoured fingers curling round the rim's edges,
+  crystal claws, knuckle bars with meteorite studs, a glowing seam under each), a crest with a crystal, a pointed foot,
+  the grip behind bones `shield`, `handle`, `block_0..7`, `seam_0..4`, `stud_0..9`, `gauntlet_l/r`, `eye` with `eye_ball`, `eye_iris`,
+  `eye_lid`, `crest`).
+  It is alive in the hand (client.endgear.ObsidianShieldRenderer, from the holder's state): idle, the eye looks about
+  and blinks slowly, the seams breathe violet energy course by course and the studs shimmer (clip `idle`); raised to
+  block, energy surges through the seams, the gauntlets clench round the rim and the eye opens wide and blazes
+  (`block`); taking a blow (the holder's hurt time, or a blow its shield stopped: entity event 29,
+  `mixin.endgear.client.ShieldHitMixin`), a flash ripples down the seams and the gauntlets flare and clench (`flex`);
+  the shockwave, the plates part and violet energy bursts out (`burst`). The Obsidian Shield gets the light version:
+  its idle eye glances and blinks, its seams breathe, and the same energy surges through them on the block, a blow and
+  the shockwave. The 32 x 32 icon in slots, grown from the Obsidian Shield's.

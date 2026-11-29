@@ -1,6 +1,7 @@
 package dev.lowpix.winterworks.endmob;
 
 import dev.lowpix.winterworks.registry.EndEntities;
+import dev.lowpix.winterworks.registry.EndParticles;
 import dev.lowpix.winterworks.registry.EndSounds;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -44,19 +45,28 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * The Monolith Brute (docs/END_UPDATE.md section 18): a giant golem mini-boss built from the first Monolith, 2.5 x 5
- * blocks: a slab chest and head with three gem eyes, giant arms ending in stone gauntlets, stubby legs, and a huge
- * obsidian tower shield on its left arm. 240 health, armour 16, a purple boss bar while it fights.
+ * The Monolith Brute (docs/END_UPDATE.md section 18): the first Monolith restored as a mini-boss, about 2 x 4 blocks:
+ * a hovering obsidian slab with three gem eyes under heavy lids, a crown of spires, a ring of floating debris that
+ * whirls faster while it fights, and two great floating stone gauntlets. 240 health, armour 16, a purple boss bar
+ * while it fights.
  *
- * <p>Its fight alternates guard and punish. In its <b>guard</b> it raises the shield before it: it lumbers forward,
+ * <p>Its fight alternates guard and punish. In its <b>guard</b> its gauntlets lock together before it as a shield
+ * wall: it glides forward,
  * turning slowly (circle it), and every hit and projectile from the front (within 70 degrees of where it faces) is
  * blocked (arrows bounce off; melee attackers are pushed back). Hits from the sides or the back get through. The guard
- * breaks like a vanilla shield: an axe blow (or any blow of 10 or more) staggers it for 1.4 s, open and taking half
- * again as much damage, and it can't raise its shield for 5 s. Its guard also drops on its own after 4 s, or when it has
- * blocked two blows and you are in reach (it answers with a shield bash). Then it <b>punishes</b>, each blow after a
- * heavy wind-up: a punch (12), a shield bash (9 and a hard shove), a slam of its fist that sends a shockwave over the
- * floor (14, radius 4, knocks you up), or a grab (from close in front): it crushes you in its fist (3 every half
- * second) and throws you away (6).
+ * breaks like a vanilla shield: an axe blow (or any blow of 10 or more) staggers it for 1.2 s, open and taking half
+ * again as much damage, and it can't raise its guard for 5 s. Its guard also drops on its own after 4 s, or when it has
+ * blocked two blows and you are in reach (the wall rams forward: a bash). Then it <b>punishes</b>, each blow after a
+ * heavy wind-up: a punch (12), a bash of the locked gauntlets (9 and a hard shove), a slam of both fists that sends a
+ * shockwave over the floor (14, radius 4, knocks you up), or a grab (from close in front): it crushes you in its fist
+ * (3 every half second) and throws you away (6).
+ *
+ * <p>It runs on violet energy (client.endmob.MonolithBruteRenderer draws it): a core pulsing in its chest, veins to its
+ * flanks, arcs of energy from them to the floating gauntlets, an energy barrier between the gauntlets in its guard
+ * (it flickers when struck and shatters when an axe breaks the guard), the core and veins surging on every wind-up,
+ * sputtering and leaking arcs when it is hurt, overloading in a flare when it dies. Each slam cracks the floor with a
+ * glowing decal under a flash and a shockwave ring. Particles (client, only where a player sees it): wisps trailing the
+ * gauntlets, sparks off the debris ring while it fights, arcs leaking when it is hurt, the barrier's shards.
  *
  * <p>It guards the Monolith's tower and the Obsidian Ruins, is rare in the Dead End, and joins the Monolith's fight in
  * its second phase. Drops 2-3 Monolith Plates, its Monolith Crest (the Bulwark's smithing template) and sometimes a
@@ -66,20 +76,30 @@ public class MonolithBrute extends Monster {
     public enum Act { IDLE, GUARD, PUNCH, BASH, SLAM, GRAB, HOLD, THROW, STAGGER }
 
     private static final EntityDataAccessor<Byte> ACT = SynchedEntityData.defineId(MonolithBrute.class, EntityDataSerializers.BYTE);
+    /** Fighting: its debris ring whirls faster. */
+    private static final EntityDataAccessor<Boolean> ANGRY = SynchedEntityData.defineId(MonolithBrute.class, EntityDataSerializers.BOOLEAN);
     public static final float MAX_HEALTH = 240f, PUNCH_DAMAGE = 12f, BASH_DAMAGE = 9f, SLAM_DAMAGE = 14f, CRUSH_DAMAGE = 3f,
             THROW_DAMAGE = 6f, HEAVY_HIT = 10f, STAGGER_TAKES = 1.5f, GUARD_TURN = 4f;
     public static final double PUNCH_RANGE = 4.0, SLAM_RADIUS = 4.0, GRAB_RANGE = 3.4, GUARD_RANGE = 16, GUARD_COS = 0.34,
             BOSS_BAR_RANGE = 32;
-    public static final int GUARD_TICKS = 80, OPEN_TICKS = 40, STAGGER_TICKS = 28, BROKEN_TICKS = 100, PUNCH_TICKS = 20, PUNCH_HIT = 11,
-            BASH_TICKS = 20, BASH_HIT = 11, SLAM_TICKS = 28, SLAM_HIT = 18, GRAB_TICKS = 14, GRAB_CATCH = 9, HOLD_TICKS = 30,
-            THROW_TICKS = 18, THROW_RELEASE = 10, DEATH_TICKS = 60, XP = 120;
+    // (in step with the clips of examples/src/monolith_brute.py)
+    public static final int GUARD_TICKS = 80, OPEN_TICKS = 40, STAGGER_TICKS = 24, BROKEN_TICKS = 100, PUNCH_TICKS = 16, PUNCH_HIT = 8,
+            BASH_TICKS = 18, BASH_HIT = 9, SLAM_TICKS = 24, SLAM_HIT = 15, GRAB_TICKS = 12, GRAB_CATCH = 8, HOLD_TICKS = 30,
+            THROW_TICKS = 16, THROW_RELEASE = 8, DEATH_TICKS = 50, XP = 120;
     public static final byte EVENT_BLOCK = 90, EVENT_BREAK = 91, EVENT_SLAM = 92;
 
     // ---- client animation (clips in assets/winterworks/lowpix/monolith_brute.anim.json)
     public final AnimationState actState = new AnimationState();
     public final AnimationState blockState = new AnimationState();
-    /** Client: the act whose clip actState plays. */
+    /** Client: the act whose clip actState plays, and the tick it started. */
     public Act shownAct = Act.IDLE;
+    public int actStart;
+    /** Client: where its gauntlets were last drawn (world; the renderer sets them) and when, for their wisps. */
+    public final Vec3[] handAt = new Vec3[2];
+    public int handAtTick = -100;
+    /** Client: its last guard blow, broken guard and slam (ticks), and where the slam landed. */
+    public int blockTick = -100, breakTick = -100, slamTick = -100;
+    public Vec3 slamAt = Vec3.ZERO;
 
     private int actTicks, guardCooldown = 10, attackCooldown, grabCooldown = 60, blocked, punches, guardHold;
     private final ServerBossEvent bossEvent = (ServerBossEvent) new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.PURPLE,
@@ -146,10 +166,15 @@ public class MonolithBrute extends Monster {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ACT, (byte) Act.IDLE.ordinal());
+        builder.define(ANGRY, false);
     }
 
     public Act act() {
         return Act.values()[Mth.clamp(entityData.get(ACT), 0, Act.values().length - 1)];
+    }
+
+    public boolean angry() {
+        return entityData.get(ANGRY);
     }
 
     public boolean guarding() {
@@ -205,6 +230,7 @@ public class MonolithBrute extends Monster {
             Act a = act();
             if (a != shownAct) {
                 shownAct = a;
+                actStart = tickCount;
                 actState.start(tickCount);
             }
         }
@@ -271,7 +297,7 @@ public class MonolithBrute extends Monster {
         punches++;
     }
 
-    /** It smashes its shield forward. */
+    /** Its locked gauntlets ram forward. */
     public void startBash() {
         getNavigation().stop();
         setAct(Act.BASH);
@@ -332,6 +358,9 @@ public class MonolithBrute extends Monster {
         LivingEntity t = getTarget();
         boolean has = t != null && t.isAlive() && !t.isSpectator() && t.canBeSeenAsEnemy();
         tickBossBar(has);
+        if (angry() != has) {
+            entityData.set(ANGRY, has);
+        }
         switch (act()) {
             case IDLE -> {
                 if (!has) {
@@ -476,10 +505,9 @@ public class MonolithBrute extends Monster {
         }
     }
 
-    /** Where its fist lands: in front of it, a little to its right. */
+    /** Where its fists land: in front of it. */
     public Vec3 slamPoint() {
-        Vec3 f = Vec3.directionFromRotation(0, getYRot());
-        return position().add(f.scale(1.9)).add(new Vec3(-f.z, 0, f.x).scale(0.5));
+        return position().add(Vec3.directionFromRotation(0, getYRot()).scale(1.25));
     }
 
     private void slamHit() {
@@ -494,6 +522,7 @@ public class MonolithBrute extends Monster {
         sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor.isAir() ? Blocks.OBSIDIAN.defaultBlockState() : floor),
                 at.x, at.y + 0.2, at.z, 50, 1.4, 0.1, 1.4, 0.2);
         sl.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + 0.3, at.z, 1, 0, 0, 0, 0);
+        sl.sendParticles(EndParticles.OBSIDIAN_CRACK, at.x, at.y + 0.15, at.z, 16, 1.2, 0.05, 1.2, 0.05);
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SLAM_RADIUS + 1.5, 1.5, SLAM_RADIUS + 1.5),
                 e -> e != this && e.isAlive() && !(e instanceof MonolithBrute) && !(e instanceof Obolisk)
                         && !(e instanceof Player p && (p.isSpectator() || p.getAbilities().invulnerable)))) {
@@ -511,11 +540,11 @@ public class MonolithBrute extends Monster {
         }
     }
 
-    /** Its right fist, where it holds a catch: up before its face, to its right. */
+    /** Its right fist, where it holds a catch: up before its eyes, a little to its right. */
     public Vec3 fist() {
         Vec3 f = Vec3.directionFromRotation(0, getYRot());
         Vec3 right = new Vec3(-f.z, 0, f.x);
-        return position().add(f.scale(2.0)).add(right.scale(1.0)).add(0, 3.6, 0);
+        return position().add(f.scale(1.2)).add(right.scale(0.6)).add(0, 2.9, 0);
     }
 
     private void hold(LivingEntity v) {
@@ -642,10 +671,44 @@ public class MonolithBrute extends Monster {
     // ------------------------------------------------------------------------------------------------ client
 
     private void clientTick() {
+        Level l = level();
         if (random.nextInt(4) == 0) {   // its stumps and gems smoulder
-            level().addParticle(ParticleTypes.PORTAL, getX() + (random.nextDouble() - 0.5) * 1.6, getY() + 0.6 + random.nextDouble() * 2.6,
+            l.addParticle(ParticleTypes.PORTAL, getX() + (random.nextDouble() - 0.5) * 1.6, getY() + 0.6 + random.nextDouble() * 2.6,
                     getZ() + (random.nextDouble() - 0.5) * 1.6, (random.nextDouble() - 0.5) * 0.4, -0.1, (random.nextDouble() - 0.5) * 0.4);
         }
+        if (handAtTick < tickCount - 2) {   // not drawn (out of sight): no more
+            return;
+        }
+        for (Vec3 h : handAt) {   // violet wisps trailing off the gauntlets (they hang where the hand was)
+            if (h != null && random.nextInt(isDeadOrDying() ? 4 : 2) == 0) {
+                l.addParticle(EndParticles.MONOLITH_MOTE, h.x + (random.nextDouble() - 0.5) * 0.5, h.y + (random.nextDouble() - 0.5) * 0.4,
+                        h.z + (random.nextDouble() - 0.5) * 0.5, 0, 0.012, 0);
+            }
+        }
+        if (angry() && random.nextInt(3) == 0) {   // the debris ring throws off sparks as it whirls
+            double a = random.nextDouble() * Mth.TWO_PI, r = 0.95 + random.nextDouble() * 0.2;
+            l.addParticle(EndParticles.GLIDER_SPARK, getX() + Math.cos(a) * r, getY() + 0.8 + random.nextDouble() * 0.5, getZ() + Math.sin(a) * r,
+                    -Math.sin(a) * 0.18, 0.04, Math.cos(a) * 0.18);
+        }
+        if ((hurtTime > 0 || act() == Act.STAGGER) && random.nextInt(2) == 0) {   // hurt, energy leaks out in arcs
+            double a = random.nextDouble() * Mth.TWO_PI;
+            for (int i = 0; i < 3; i++) {
+                l.addParticle(EndParticles.GLIDER_SPARK, getX() + Math.cos(a) * 0.7, getY() + 1.4 + random.nextDouble() * 1.8, getZ() + Math.sin(a) * 0.7,
+                        Math.cos(a) * 0.25 + (random.nextDouble() - 0.5) * 0.1, 0.08, Math.sin(a) * 0.25 + (random.nextDouble() - 0.5) * 0.1);
+            }
+        }
+        if (isDeadOrDying() && deathTime < DEATH_TICKS - 8) {   // the core overloads
+            Vec3 c = core();
+            for (int i = 0; i < 1 + deathTime / 12; i++) {
+                l.addParticle(EndParticles.WAND_MOTE, c.x, c.y, c.z, (random.nextDouble() - 0.5) * 0.3, random.nextDouble() * 0.2,
+                        (random.nextDouble() - 0.5) * 0.3);
+            }
+        }
+    }
+
+    /** Its energy core, in its chest (world). */
+    public Vec3 core() {
+        return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(0.45)).add(0, 2.1, 0);
     }
 
     @Override
@@ -653,6 +716,7 @@ public class MonolithBrute extends Monster {
         switch (id) {
             case EVENT_BLOCK -> {
                 blockState.start(tickCount);
+                blockTick = tickCount;
                 Vec3 f = Vec3.directionFromRotation(0, getYRot());
                 for (int i = 0; i < 10; i++) {
                     level().addParticle(ParticleTypes.CRIT, getX() + f.x * 1.1, getY() + 1.6 + random.nextDouble(), getZ() + f.z * 1.1,
@@ -660,6 +724,14 @@ public class MonolithBrute extends Monster {
                 }
             }
             case EVENT_BREAK -> {
+                breakTick = tickCount;
+                Vec3 f = Vec3.directionFromRotation(0, getYRot()), w = position().add(f.scale(1.3)).add(0, 1.9, 0);
+                for (int i = 0; i < 40; i++) {   // the energy barrier shatters
+                    Vec3 v = new Vec3(random.nextDouble() - 0.5, random.nextDouble() - 0.3, random.nextDouble() - 0.5).scale(0.6).add(f.scale(0.25));
+                    l(i % 3 == 0 ? new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PURPLE_STAINED_GLASS.defaultBlockState())
+                            : i % 3 == 1 ? EndParticles.WAND_MOTE : EndParticles.GLIDER_SPARK,
+                            w.x + (random.nextDouble() - 0.5) * 2.2, w.y + (random.nextDouble() - 0.5) * 2.0, w.z + (random.nextDouble() - 0.5) * 0.6, v);
+                }
                 for (int i = 0; i < 24; i++) {
                     level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OBSIDIAN.defaultBlockState()),
                             getX() + (random.nextDouble() - 0.5) * 1.6, getY() + 1 + random.nextDouble() * 2, getZ() + (random.nextDouble() - 0.5) * 1.6,
@@ -669,6 +741,13 @@ public class MonolithBrute extends Monster {
             }
             case EVENT_SLAM -> {
                 Vec3 at = slamPoint();
+                slamTick = tickCount;
+                slamAt = at;
+                for (int i = 0; i < 24; i++) {   // energy bursting up out of the cracks
+                    double a = random.nextDouble() * Mth.TWO_PI, r = random.nextDouble() * 3.0;
+                    l(i % 2 == 0 ? EndParticles.WAND_MOTE : EndParticles.GLIDER_SPARK, at.x + Math.cos(a) * r, at.y + 0.1, at.z + Math.sin(a) * r,
+                            new Vec3(Math.cos(a) * 0.05, 0.12 + random.nextDouble() * 0.2, Math.sin(a) * 0.05));
+                }
                 for (int i = 0; i < 36; i++) {
                     double a = i * Mth.TWO_PI / 36;
                     level().addParticle(ParticleTypes.REVERSE_PORTAL, at.x + Math.cos(a) * 0.8, at.y + 0.2, at.z + Math.sin(a) * 0.8,
@@ -677,6 +756,10 @@ public class MonolithBrute extends Monster {
             }
             default -> super.handleEntityEvent(id);
         }
+    }
+
+    private void l(net.minecraft.core.particles.ParticleOptions p, double x, double y, double z, Vec3 v) {
+        level().addParticle(p, x, y, z, v.x, v.y, v.z);
     }
 
     // ------------------------------------------------------------------------------------------------ goals

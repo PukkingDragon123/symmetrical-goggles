@@ -328,29 +328,28 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 
 ## The Monolith Brute, the Monolith Bulwark and the Monolith's serpents ([docs/END_UPDATE.md](docs/END_UPDATE.md) sections 11 and 18)
 
-* **The Monolith Brute**: a giant golem mini-boss (2.5 x 5 blocks, 240 health, a boss bar) built from the first
-  Monolith: a slab chest with a meteorite heart, a slab head with three gem eyes under heavy lids, crystal-spiked
-  pauldrons, giant arms ending in stone gauntlets (knuckle plates, glowing seams, meteorite studs, crystal claws),
-  stubby legs and a tower shield. It raises the shield (frontal blows and arrows are blocked; flank it, or knock it
-  aside with an axe) and punishes: punches, shield bashes, fist slams with a shockwave, grabs and throws. It keeps the
+* **The Monolith Brute**: the first Monolith restored as a mini-boss (about 2 x 4 blocks, 240 health, a boss bar): a
+  hovering obsidian slab with three gem eyes that follow you, a crown of flickering crystals, a debris ring that whirls
+  and sparks as it fights, and two great floating stone gauntlets trailing violet wisps, debris orbiting their wrists.
+  It runs on purple energy: a core beating in its chest, veins to its flanks, arcs crackling out to its hands, surging
+  on every wind-up. Its gauntlets lock before it as a shield wall with an energy barrier between them (frontal blows and
+  arrows are blocked; flank it, or shatter it with an axe), and it punishes: punches, bashes, grabs and throws, and
+  two-fisted slams that crack the floor with a flash and a shockwave. It keeps the
   Monolith Tower's door and the Obsidian Ruins, roams the Dead End, and joins the Monolith's second phase. It drops
   Monolith Plates (a new Obsidian Shield recipe), always its Monolith Crest, and sometimes a Monolith Eye.
-* **The Monolith Bulwark** (Monolith Crest + Obsidian Shield + Monolith Plate in a smithing table): a tower shield with
-  the Brute's guard on its face; it blocks a wider arc and its shockwave is stronger.
+* **The Monolith Bulwark** (Monolith Crest + Obsidian Shield + Monolith Plate in a smithing table): the Obsidian Shield
+  grown into a tower shield: its obsidian plates and round eye in a meteorite and gold rim with crystal studs, two
+  gauntlets gripping it, purple energy in the seams; alive in the hand (it looks about and blinks, clenches and glares
+  when raised, flashes and flexes when struck, bursts open on its shockwave, the energy surging each time); it blocks a
+  wider arc and its shockwave is stronger. The Obsidian Shield's eye glances and blinks and its seams breathe and surge.
 * **The Monolith** lost Medusa and the crown-bearers: one great obsidian serpent now coils round the pillar from the
   plinth to the crown, its head rearing among the cobras. The serpents attack: the **Cobra Strike** (on or near the
   pillar), the **Venom Spit** (across the arena) and, in the last phase, the **Coil Sweep** (off its ledges).
 
-![The golem from four sides (lowpix)](docs/screenshots/brute_model_four_sides.png)
-![A gauntlet and the shield, close (lowpix)](docs/screenshots/brute_model_gauntlet_and_shield.png)
+![The Brute idle, in its guard, slamming; the Bulwark in first person: idle, raised, struck, its shockwave](docs/screenshots/brute_contact_sheet.png)
 
 | | |
 |---|---|
-| ![The Monolith Brute, front](docs/screenshots/brute_side_front.png) | ![Its left side, the shield](docs/screenshots/brute_side_left.png) |
-| ![Idle by the Monolith](docs/screenshots/brute_idle.png) | ![Its right side](docs/screenshots/brute_side_right.png) |
-| ![Its gauntlet](docs/screenshots/brute_hands.png) | ![Its shield](docs/screenshots/brute_shield.png) |
-| ![In its guard](docs/screenshots/brute_guard.png) | ![Punching](docs/screenshots/brute_punch.png) |
-| ![The Bulwark held](docs/screenshots/brute_bulwark_held.png) | ![Blocking with the Bulwark](docs/screenshots/brute_bulwark_blocking.png) |
 | ![The Monolith and its great serpent](docs/screenshots/brute_monolith_serpent.png) | ![A cobra flares its hood](docs/screenshots/brute_cobra_warn.png) |
 | ![The Cobra Strike](docs/screenshots/brute_cobra_strike.png) | ![The Venom Spit](docs/screenshots/brute_cobra_venom_spit.png) |
 

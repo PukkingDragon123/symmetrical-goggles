@@ -43,7 +43,7 @@ public final class EndGearClient {
         GearLayers.init();
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.OBSIDIAN_SHIELD, new ObsidianShieldRenderer());
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.MONOLITH_BULWARK, new ObsidianShieldRenderer(GearLayers.MONOLITH_BULWARK,
-                "monolith_bulwark", WeaponIcons.MONOLITH_BULWARK, "gem"));
+                "monolith_bulwark", WeaponIcons.MONOLITH_BULWARK, "eye"));
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.MONOLITH_WAND, new MonolithWandRenderer());
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.END_GLIDER, new EndGliderRenderer());
         EntityRendererRegistry.register(EndEntities.DRAGONLING, DragonlingRenderer::new);

@@ -98,7 +98,7 @@ public class DragonLightBeamRenderer extends EntityRenderer<DragonLightBeam> {
     }
 
     /** A soft ribbon (bright down the middle, fading to the edges) from a to b, `w` either side; additive vertex colours. */
-    static void ribbon(VertexConsumer vc, Matrix4f m, Vector3f a, Vector3f b, Vector3f cam, float w, int r, int g, int bl, int al) {
+    public static void ribbon(VertexConsumer vc, Matrix4f m, Vector3f a, Vector3f b, Vector3f cam, float w, int r, int g, int bl, int al) {
         Vector3f dir = new Vector3f(b).sub(a).normalize();
         Vector3f sa = side(a, dir, cam).mul(w), sb = side(b, dir, cam).mul(w);
         int edge = 0;
@@ -109,7 +109,7 @@ public class DragonLightBeamRenderer extends EntityRenderer<DragonLightBeam> {
         tri(vc, m, a.x, a.y, a.z, r, g, bl, al, b.x + sb.x, b.y + sb.y, b.z + sb.z, r, g, bl, edge, b.x, b.y, b.z, r, g, bl, al);
     }
 
-    private static void tri(VertexConsumer vc, Matrix4f m, float x0, float y0, float z0, int r0, int g0, int b0, int a0,
+    public static void tri(VertexConsumer vc, Matrix4f m, float x0, float y0, float z0, int r0, int g0, int b0, int a0,
                             float x1, float y1, float z1, int r1, int g1, int b1, int a1,
                             float x2, float y2, float z2, int r2, int g2, int b2, int a2) {
         vc.addVertex(m, x0, y0, z0).setColor(r0, g0, b0, a0);
@@ -121,7 +121,7 @@ public class DragonLightBeamRenderer extends EntityRenderer<DragonLightBeam> {
     }
 
     /** A flat ring on the ground round `c` (inner radius, width), soft on both edges. */
-    static void ring(VertexConsumer vc, Matrix4f m, Vector3f c, float inner, float width, int r, int g, int b, int a) {
+    public static void ring(VertexConsumer vc, Matrix4f m, Vector3f c, float inner, float width, int r, int g, int b, int a) {
         int n = 40;
         float mid = inner + width * 0.5f, outer = inner + width, y = c.y + 0.06f;
         for (int i = 0; i < n; i++) {
@@ -138,7 +138,7 @@ public class DragonLightBeamRenderer extends EntityRenderer<DragonLightBeam> {
     }
 
     /** A soft camera-facing glow at `p`. */
-    static void flare(VertexConsumer vc, Matrix4f m, Vector3f p, Vector3f cam, float size, int r, int g, int b, int a) {
+    public static void flare(VertexConsumer vc, Matrix4f m, Vector3f p, Vector3f cam, float size, int r, int g, int b, int a) {
         Vector3f toCam = new Vector3f(cam).sub(p).normalize();
         Vector3f up = Math.abs(toCam.y) > 0.95f ? new Vector3f(1, 0, 0) : new Vector3f(0, 1, 0);
         Vector3f right = new Vector3f(toCam).cross(up).normalize(), top = new Vector3f(right).cross(toCam).normalize();
