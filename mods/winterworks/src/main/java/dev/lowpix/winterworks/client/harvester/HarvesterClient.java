@@ -39,6 +39,16 @@ public final class HarvesterClient {
         ParticleFactoryRegistry.getInstance().register(WWParticles.SWEET_SCENT, SweetScentParticle.Provider::new);
         GlowMaskSource.register();
         GlowPlantModel.register();
+        // hints for the round 3 plant powers (harvester.PlantDefence)
+        net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
+            String key = stack.is(net.minecraft.world.item.Items.TORCHFLOWER) || stack.is(net.minecraft.world.item.Items.TORCHFLOWER_SEEDS)
+                    ? "tooltip.winterworks.torchflower"
+                    : stack.is(net.minecraft.world.item.Items.PITCHER_PLANT) || stack.is(net.minecraft.world.item.Items.PITCHER_POD)
+                    ? "tooltip.winterworks.pitcher_plant" : null;
+            if (key != null) {
+                lines.add(net.minecraft.network.chat.Component.translatable(key).withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+        });
         HarvesterShots.init();
     }
 }

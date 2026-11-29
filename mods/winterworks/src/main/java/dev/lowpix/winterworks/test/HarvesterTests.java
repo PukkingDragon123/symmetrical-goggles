@@ -10,6 +10,13 @@ import dev.lowpix.winterworks.amber.WateringSniffer;
 import dev.lowpix.winterworks.harvester.GlowPlants;
 import dev.lowpix.winterworks.harvester.HarvesterEggBlock;
 import dev.lowpix.winterworks.harvester.HarvesterEntity;
+import dev.lowpix.winterworks.harvester.PlantDefence;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.animal.Bee;
+import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.npc.Villager;
+import net.minecraft.world.level.GameType;
 import dev.lowpix.winterworks.registry.WWBlocks;
 import dev.lowpix.winterworks.registry.WWEntities;
 import dev.lowpix.winterworks.registry.WWItems;
@@ -459,6 +466,127 @@ public class HarvesterTests implements FabricGameTest {
         h.assertTrue(Blocks.PITCHER_PLANT.defaultBlockState().is(BlockTags.FLOWERS), "pitcher plants too");
         h.assertTrue(Blocks.PITCHER_CROP.defaultBlockState().is(BlockTags.BEE_GROWABLES), "and bees pollinate the crop");
         h.succeed();
+    }
+
+    @GameTest(template = FIELD, timeoutTicks = 120)
+    public void pitcherPlantsSpeedUpNearbyCrops(GameTestHelper h) {
+        for (int x = 0; x < 20; x++) {
+            for (int z = 0; z < 20; z++) {
+                h.setBlock(new BlockPos(x, 0, z), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
+            }
+        }
+        BlockPos pitcher = new BlockPos(5, 1, 5), young = new BlockPos(12, 1, 12), mature = new BlockPos(12, 1, 16);
+        h.setBlock(pitcher, Blocks.PITCHER_PLANT);
+        h.setBlock(pitcher.above(), Blocks.PITCHER_PLANT.defaultBlockState().setValue(PitcherCropBlock.HALF, DoubleBlockHalf.UPPER));
+        h.setBlock(young, Blocks.PITCHER_CROP);
+        h.setBlock(mature, Blocks.PITCHER_CROP.defaultBlockState().setValue(PitcherCropBlock.AGE, 4));
+        h.setBlock(mature.above(), Blocks.PITCHER_CROP.defaultBlockState().setValue(PitcherCropBlock.AGE, 4)
+                .setValue(PitcherCropBlock.HALF, DoubleBlockHalf.UPPER));
+        for (int x = 1; x <= 18; x++) {   // wheat round the pitcher (within 4) and a far row (x 15..18) it can't reach
+            for (int z = 1; z <= 9; z++) {
+                if ((x <= 9 || x >= 15) && !(x == 5 && z == 5)) {
+                    h.setBlock(new BlockPos(x, 1, z), Blocks.WHEAT);
+                }
+            }
+        }
+        ServerLevel level = h.getLevel();
+        BlockPos abs = h.absolutePos(pitcher);
+        h.assertTrue(level.getBlockTicks().hasScheduledTick(abs, Blocks.PITCHER_PLANT), "a placed pitcher plant starts its scent tick");
+        h.assertTrue(level.getBlockTicks().hasScheduledTick(h.absolutePos(mature), Blocks.PITCHER_CROP), "so does a grown pitcher crop");
+        h.assertFalse(level.getBlockTicks().hasScheduledTick(h.absolutePos(young), Blocks.PITCHER_CROP), "a young one has no scent yet");
+        // 300 scent ticks at the default randomTickSpeed (3): about 2.5 minutes of extra growth
+        RandomSource r = RandomSource.create(7);
+        for (int i = 0; i < 300; i++) {
+            PlantDefence.feed(level, abs, r, PlantDefence.picks(50, 3, r));
+        }
+        int near = 0, far = 0;
+        for (int x = 1; x <= 18; x++) {
+            for (int z = 1; z <= 9; z++) {
+                BlockState s = h.getBlockState(new BlockPos(x, 1, z));
+                if (s.is(Blocks.WHEAT)) {
+                    int age = s.getValue(CropBlock.AGE);
+                    if (Math.abs(x - 5) <= PlantDefence.RADIUS && Math.abs(z - 5) <= PlantDefence.RADIUS) {
+                        near += age;
+                    } else if (x >= 15) {
+                        far += age;
+                    }
+                }
+            }
+        }
+        h.assertTrue(near >= 20, "wheat within 4 blocks should grow from the scent, grew " + near + " stages");
+        h.assertTrue(far == 0, "wheat further off gets nothing, grew " + far);
+        h.assertTrue(PlantDefence.picks(50, 0, r) == 0, "randomTickSpeed 0: no growth, as in vanilla");
+        // the tick chain keeps itself going (no player near: it just waits and looks again)
+        h.runAfterDelay(70, () -> {
+            h.assertTrue(level.getBlockTicks().hasScheduledTick(abs, Blocks.PITCHER_PLANT), "the scent tick comes back");
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void torchflowersBurnTrespassersButNotFarmers(GameTestHelper h) {
+        floor(h, 8, Blocks.GRASS_BLOCK);
+        // one torchflower per glass pen, one visitor each
+        BlockPos pig = new BlockPos(1, 1, 1), husk = new BlockPos(3, 1, 1), villager = new BlockPos(5, 1, 1),
+                wolf = new BlockPos(1, 1, 4), bee = new BlockPos(3, 1, 4), item = new BlockPos(5, 1, 4), seedling = new BlockPos(6, 1, 6);
+        for (BlockPos c : new BlockPos[]{pig, husk, villager, wolf, bee, item, seedling}) {
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    for (int y = 1; y <= 3; y++) {
+                        if (dx != 0 || dz != 0 || y == 3) {
+                            h.setBlock(c.offset(dx, y - 1, dz), Blocks.GLASS);
+                        }
+                    }
+                }
+            }
+        }
+        for (BlockPos c : new BlockPos[]{husk, seedling}) {
+            h.setBlock(c.below(), Blocks.FARMLAND);
+        }
+        for (BlockPos c : new BlockPos[]{pig, villager, wolf, bee, item}) {
+            h.setBlock(c, Blocks.TORCHFLOWER);
+        }
+        h.setBlock(husk, Blocks.TORCHFLOWER_CROP.defaultBlockState().setValue(TorchflowerCropBlock.AGE, 1));   // its flame bud is out
+        h.setBlock(seedling, Blocks.TORCHFLOWER_CROP);                                                       // a seedling: harmless
+        Pig p = h.spawn(EntityType.PIG, Vec3.atBottomCenterOf(pig));
+        Husk k = h.spawn(EntityType.HUSK, Vec3.atBottomCenterOf(husk));
+        k.setNoAi(false);
+        Villager v = h.spawn(EntityType.VILLAGER, Vec3.atBottomCenterOf(villager));
+        Wolf w = h.spawn(EntityType.WOLF, Vec3.atBottomCenterOf(wolf));
+        w.setOwnerUUID(UUID.randomUUID());
+        w.setTame(true, false);
+        Bee b = h.spawn(EntityType.BEE, Vec3.atBottomCenterOf(bee));
+        ItemEntity it = h.spawnItem(Items.WHEAT, Vec3.atBottomCenterOf(item).add(0, 0.1, 0));
+        Pig safe = h.spawn(EntityType.PIG, Vec3.atBottomCenterOf(seedling));
+        // players walking into one (the move packet runs entityInside): burnt, unless sneaking or fire resistant
+        ServerLevel level = h.getLevel();
+        BlockPos flower = h.absolutePos(pig);
+        ServerPlayer walker = player(h, new Vec3(1.5, 1, 1.5)), sneaker = player(h, new Vec3(1.5, 1, 1.5)),
+                resistant = player(h, new Vec3(1.5, 1, 1.5));
+        for (ServerPlayer pl : new ServerPlayer[]{walker, sneaker, resistant}) {
+            pl.setGameMode(GameType.SURVIVAL);
+        }
+        sneaker.setShiftKeyDown(true);
+        resistant.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 400));
+        for (ServerPlayer pl : new ServerPlayer[]{walker, sneaker, resistant}) {
+            level.getBlockState(flower).entityInside(level, flower, pl);
+        }
+        h.assertTrue(walker.isOnFire() && walker.getRemainingFireTicks() >= PlantDefence.BURN_TICKS - 1, "a player walking in burns for 3 s");
+        h.assertFalse(sneaker.isOnFire(), "a sneaking player passes safely");
+        h.assertFalse(resistant.isOnFire(), "Fire Resistance protects");
+        h.runAfterDelay(8, () -> {
+            h.assertTrue(p.isOnFire(), "a pig that wanders into a torchflower catches fire");
+            h.assertTrue(k.isOnFire(), "a flowering torchflower crop burns a husk");
+            h.assertFalse(v.isOnFire(), "villagers (the farmers) are spared");
+            h.assertFalse(w.isOnFire(), "tamed pets are spared");
+            h.assertFalse(b.isOnFire(), "bees pollinate it unharmed");
+            h.assertFalse(it.isOnFire() || it.isRemoved(), "dropped items are left alone");
+            h.assertFalse(safe.isOnFire(), "a torchflower seedling doesn't burn yet");
+            for (net.minecraft.world.entity.Entity e : new net.minecraft.world.entity.Entity[]{p, k, v, w, b, it, safe, walker, sneaker, resistant}) {
+                e.discard();
+            }
+            h.succeed();
+        });
     }
 
     // --------------------------------------------------------------------------------------- sniffers, amber

@@ -137,7 +137,11 @@ effect can touch you.
 **Torchflowers and pitcher plants glow.** Every growth stage gives a little more light (a grown torchflower shines like
 a torch, a pitcher plant at 12) and their flame petals and pitchers are drawn full-bright, from the game's own
 textures. Use a grown one with an empty hand to pick it: 1-3 seeds or pods drop and it goes back to a young crop.
-Pitcher plants give off a sweet scent and count as flowers for bees.
+Pitcher plants give off a sweet scent and count as flowers for bees. **The scent feeds your farm**: every 2-3 seconds a
+grown pitcher plant (or a mature pitcher crop) puffs it out, and crops within 4 blocks grow about twice as fast.
+**Torchflowers guard it**: anything that walks into a torchflower (or a torchflower crop with its flame bud out) burns
+for 3 seconds, players too unless they sneak or have Fire Resistance. Villagers, tamed pets, bees and dropped items
+pass safely.
 
 **Sniffers.** Tame one with pitcher pods: it follows you, sniffs out suspicious sand, gravel and amber fossils and digs
 them up for you; sniffer digging also turns up amber, Amberwood Blooms, bones and (rarely) sherds. About once a minute
