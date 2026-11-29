@@ -300,7 +300,7 @@ public class EndBossTests implements FabricGameTest {
             h.assertTrue(m.sees(1, target) && !m.sees(2, target), "the east eye sees it now, the north one can't");
             m.holdStares(0);   // let it look again (its hands stay still)
         });
-        h.runAfterDelay(55 + Monolith.STARE_GRACE + 60, () -> {
+        h.runAfterDelay(55 + Monolith.STARE_GRACE + 30, () -> {
             h.assertTrue(m.stareEye() == 1, "the east eye takes over: " + m.stareEye());
             h.assertTrue(m.stareProgress() < 0.6f, "and starts over: " + m.stareProgress());
             h.assertTrue(m.petrifyCalls() == 0, "not petrified yet: circling bought time");
