@@ -537,176 +537,367 @@ block("hexing_table_particle", pal(NETH, GOLD, x="#170a24", X="#2a1442", y="#4a2
 """)
 
 
-# ====================================================================== cursed and hexed books (16x16)
-# Every cursed and hexed book has the form of vanilla's book / enchanted book: a closed book lying flat in 3/4 view,
-# the cover on top, the rounded spine along its back (upper-left) edge, the page block showing along the two near
-# edges. Our own drawing of that silhouette: a 1 px outline in the darkest shade of the cover, light from the top-left
-# (a lit spine ridge, a lighter band under it, the body, a shade toward the fore edge), the front cover's thickness as
-# a dark line over the pages, aged cream pages (lighter on the left face, which faces the light).
-# Zones: o outline, 5 spine ridge, 4 lit, 3 body, 2 shade, e cover edge, W Q P pages (lit -> shade).
-# The kinds differ by cover colour and a small emblem on the cover: lesser = a soul flame (cursed_book violet,
-# hexed_book_lesser indigo), sin = a horned gold eye (crimson), hidden = a faint violet sigil (near-black).
-# The hexed books animate only their emblem (a slow pulse); the soul glint over them adds the shimmer.
+# ====================================================================== the book form (16x16), shared
+# Every book in Winterworks has exactly the silhouette and proportions of vanilla's book / enchanted book: a closed
+# book lying flat in 3/4 view, the cover on top (its far edges climb at 1:2 and 1:1, its near-left edge drops at 45
+# degrees), the page block showing as a band along the two near faces, the back cover's edge and a dark underside
+# below. BOOK is that form at vanilla's 16 x 16, used by the Hexing Table screen (the ghost book, the book on the
+# panel).
+# Our own pixels: a rounded spine along the far-left edge (a lit ridge 5 and a groove r under it), the cover lit from
+# the top-left (4 lit, 3 body, 2 shade toward the right corner), the front cover's thickness as a dark edge line e
+# over the pages, cream pages (W lit on the left face, Q/P on the right face, which faces away from the light), the
+# back cover's edge n and a 1 px outline (o on the cover, u under the book) in the darkest shade of the cover colour.
 BOOK = """
 .... .... .... ....
-.... .... oo.. ....
-.... ..oo 55o. ....
-.... oo55 444o ....
-..oo 5544 3334 o...
-oo55 4433 3333 4o..
-o544 3333 3333 34o.
-oe33 3333 3333 22eo
-oWe3 3333 3322 eeQo
-oQWe 3333 22ee QQPo
-.oQW e322 eeQQ PPoo
-..oQ Weee QQPP oo..
-...o QWQQ PPoo ....
-.... oQPP oo.. ....
-.... .ooo .... ....
+.... .... ooo. ....
+.... ..oo 554o ....
+.... oo55 rr44 o...
+..oo 55rr 4443 3o..
+oo55 rr44 4333 33o.
+o5rr 4443 3333 322o
+oe44 3333 3332 2eP.
+onWe 4333 32ee QQP.
+unWW e322 eeQQ QPnu
+.unW Weee QQPP nnuu
+..un WWQQ PPnn uu..
+...u nWQP nnuu ....
+.... unnn uu.. ....
+.... .uuu .... ....
 .... .... .... ....
 """
-BOOK_PAGES = {"W": "#ece2c6", "Q": "#cbbd9c", "P": "#a39274"}
+BOOK_PAGES = {"W": "#eee6d2", "Q": "#cdc2aa", "P": "#a99d87"}
+
+
+def mix(c1, c2, t):
+    """Blend two hex colours (t = 0 -> c1, 1 -> c2)."""
+    a, b = rgba(c1), rgba(c2)
+    return "#%02x%02x%02x" % tuple(round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
 def cover(o, e, s2, s3, s4, s5, pages=BOOK_PAGES):
-    """A book palette: the cover ramp (outline, edge, shade, body, lit, spine ridge) and the pages."""
-    return pal(pages, o=o, e=e, **{"2": s2, "3": s3, "4": s4, "5": s5})
+    """A 16 px book palette from the cover ramp (outline, edge, shade, body, lit, spine ridge) and the pages: the
+    spine groove is the edge tone, the back cover's edge sits between edge and shade, the underside is the outline
+    darkened."""
+    return pal(pages, o=o, e=e, r=e, n=mix(e, s2, 0.5), u=mix(o, "#000000", 0.35),
+               **{"2": s2, "3": s3, "4": s4, "5": s5})
 
 
-VIOLET_COVER = cover("#261b40", "#33285a", "#403370", "#514389", "#6655a3", "#8673c4")       # cursed_book
-INDIGO_COVER = cover("#131634", "#1b214c", "#232b60", "#2d3878", "#3a4793", "#5263b6")       # hexed lesser
-CRIMSON_COVER = cover("#3b0812", "#500c18", "#681121", "#82192b", "#a02536", "#c6414a")      # cursed_book_sin
-BLOOD_COVER = cover("#2c0510", "#400916", "#560e1e", "#6e1527", "#8b1e31", "#b03442")        # hexed sin
-BLACK_COVER = cover("#050308", "#0c0a12", "#120f1a", "#181422", "#201a2d", "#312845",      # hidden: dim pages
-                    pages={"W": "#9a90a6", "Q": "#7c728a", "P": "#5f566d"})
+# ====================================================================== cursed and hexed books (32x32, animated)
+# The five cursed and hexed books are drawn at 32 x 32, twice vanilla's resolution, in the same form (BOOK scaled 2x,
+# its stair steps redrawn as clean 1:1 and 2:1 lines, so the silhouette and proportions are vanilla's book), with the
+# detail the extra pixels allow: a two-tone spine ridge (6 highlight, 5 ridge) over its groove r, metal corner caps
+# (k m M h, dark -> glint) on all four corners, sparse leather grain (g pits, s sheen) laid along the cover's grain,
+# a cover edge with a lit lip E over its dark side e, page edges ruled into leaves (W/w on the lit left face, Q/q on
+# the right face, P the bottom leaf), the back cover n and a 1 px outline (o, u). The emblem in the middle of the cover
+# is embossed: it is raised, so it casts a 1 px shadow D on the leather to its lower right.
+# Kinds, by cover, metal and emblem; each has its own animation (an .mcmeta strip, 12-16 frames, 3 ticks a frame):
+#   cursed_book        violet, silver, soul flame     soul wisps curl up off the flame and fade; the flame flickers
+#   cursed_book_sin    crimson, gold, horned eye      the eye glows, then blinks
+#   hexed_book_lesser  indigo, silver, soul flame     the flame breathes light, the page edges glow teal with it
+#   hexed_book_sin     blood, gold, horned eye        a gold clasp over the pages rattles; the pupil glances about
+#   hexed_book_hidden  near-black, iron, sigil        a shadow creeps from the spine to the sigil, which wakes
+# client.hex.SoulGlint scales the glint uvs of a 32 px item by 1/2, so the soul glint shows its three souls at the same
+# size as on a 16 px item, each glint pixel covering 2 x 2 of the book's.
+def _cover_run(n, lit=3, shade=2, deep=1):
+    """n cover pixels across a row: lit 4s, body 3s, shade 2s, a deep 1 at the right end."""
+    return "4" * lit + "3" * (n - lit - shade - deep) + "2" * shade + "1" * deep
 
-# lesser: a soul flame leaning into a flick (a rim, b body, c light, d white core); t = its glow on the cover
-SOUL_FLAME = """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... a... ....
-.... ...a b... ....
-.... ..ab ca.. ....
-.... ..bd db.. ....
-.... ...b b... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
+
+# row -> (first column, the row's pixels left to right), hand-placed run by run
+BOOK32_ROWS = {
+    2: (17, "oooo"),
+    3: (15, "oo6655oo"),
+    4: (13, "oo6655rr4o"),
+    5: (11, "oo6655rr4443oo"),
+    6: (9, "oo6655rr" + _cover_run(7, 4, 1, 0) + "o"),
+    7: (7, "oo6655rr" + _cover_run(10, 5, 1, 0) + "oo"),
+    8: (5, "oo6655rr" + _cover_run(13, 5, 1, 0) + "o"),
+    9: (3, "oo6655rr" + _cover_run(16, 6, 2, 0) + "oo"),
+    10: (1, "oo6655rr" + _cover_run(19, 6, 2, 0) + "o"),
+    11: (0, "o6655rr" + _cover_run(22, 7, 3, 0) + "oo"),
+    12: (0, "o655rr" + _cover_run(25, 8, 3, 1) + "o"),
+    13: (0, "o5rr" + _cover_run(26, 8, 3, 1) + "oo"),
+    14: (0, "oEEe" + _cover_run(23, 4, 3, 1) + "eQu"),
+    15: (0, "onEEe" + _cover_run(20, 3, 3, 1) + "eeQQu"),
+    16: (0, "unWWEe" + _cover_run(17, 3, 2, 1) + "eeQQQQu"),
+    17: (0, "unWWWEe" + _cover_run(14, 2, 2, 1) + "eeQQQQQQu"),
+    18: (0, "unnWWWEe" + _cover_run(11, 2, 2, 1) + "eeQQQQQQQQnu"),
+    19: (1, "unnWWWEe" + _cover_run(8, 1, 2, 1) + "eeQQQQQQQQnnnnu"),
+    20: (1, "uunnWWWEe" + _cover_run(5, 0, 2, 1) + "eeQQQQQQQQnnnnnnu"),
+    21: (3, "unnWWWEEeeeeQQQQQQQQnnnnnnuu"),
+    22: (3, "uunnWWWWEQQQQQQQQQnnnnnnnnuu"),
+    23: (5, "unnWWWQQQQQQQnnnnnnnuu"),
+    24: (5, "uunnWWQQQQQnnnnnnnuu"),
+    25: (7, "unnnWQQnnnnnnnnuu"),
+    26: (7, "uunnnnnnnnnnuu"),
+    27: (9, "unnnnnnnuu"),
+    28: (9, "uunnnnuu"),
+    29: (11, "uuuu"),
+}
+# the metal corner caps: the spine's two ends (top and left corners) and the cover's free corners (right and front)
+BOOK32_CAPS = [(17, 3, "h"), (18, 3, "M"), (19, 3, "M"), (20, 3, "m"), (18, 4, "m"), (19, 4, "k"),
+               (1, 12, "h"), (2, 12, "M"), (1, 13, "M"), (2, 13, "m"), (3, 13, "k"), (1, 14, "m"), (2, 14, "k"),
+               (27, 11, "M"), (28, 11, "m"), (27, 12, "h"), (28, 12, "M"), (29, 12, "m"), (30, 12, "k"),
+               (28, 13, "m"), (29, 13, "k"),
+               (11, 19, "M"), (12, 19, "m"), (10, 20, "h"), (11, 20, "M"), (12, 20, "m"), (13, 20, "k"), (14, 20, "k")]
+# leather grain: short pits g along the grain (the 2:1 lie of the cover) and a few sheen flecks s in the light
+BOOK32_GRAIN = [(9, 9, "s"), (10, 9, "s"), (5, 12, "s"), (18, 5, "s"), (14, 7, "s"),
+                (22, 8, "g"), (23, 8, "g"), (25, 10, "g"), (8, 13, "g"), (9, 13, "g"), (24, 13, "g"),
+                (25, 13, "g"), (19, 16, "g"), (20, 16, "g"), (9, 16, "g"), (14, 18, "g"), (6, 11, "g")]
+
+
+def book32_base():
+    """BOOK32 as a mutable grid: the rows, the page leaves ruled in, the caps and the grain."""
+    g = [["."] * 32 for _ in range(32)]
+    for y, (x0, run) in BOOK32_ROWS.items():
+        for i, ch in enumerate(run):
+            g[y][x0 + i] = ch
+    for y in range(32):
+        for x in range(32):
+            if g[y][x] == "W":            # left face: leaves run at 45 degrees, so rule by the offset across the band
+                k = 0
+                while g[y][x - 1 - k] == "W":
+                    k += 1
+                g[y][x] = "Ww"[k % 2] if g[y][x + 1] == "W" else "W"
+            elif g[y][x] == "Q":          # right face: leaves run at 2:1, so rule by the depth below the cover edge
+                k = 0
+                while g[y - 1 - k][x] in "Qq":
+                    k += 1
+                below = g[y + 1][x] if y + 1 < 32 else "."
+                g[y][x] = "P" if below in "nu" else ("Q" if k % 2 == 0 else "q")
+    for x, y, ch in BOOK32_CAPS + BOOK32_GRAIN:
+        g[y][x] = ch
+    return g
+
+
+def stamp(g, grid, x0, y0):
+    """Put a small hand-drawn grid on g at (x0, y0) ('.' leaves g alone); returns the cells it covered."""
+    cells = set()
+    for j, row in enumerate(parse(grid)):
+        for i, ch in enumerate(row):
+            if ch != ".":
+                g[y0 + j][x0 + i] = ch
+                cells.add((x0 + i, y0 + j))
+    return cells
+
+
+def emboss(g, cells):
+    """The raised emblem's 1 px shadow on the leather, down and to the right of it."""
+    for x, y in sorted(cells):
+        for dx, dy in ((1, 0), (0, 1), (1, 1)):
+            xx, yy = x + dx, y + dy
+            if (xx, yy) not in cells and g[yy][xx] in "4321gs":
+                g[yy][xx] = "D"
+
+
+def cover32(o, e, s2, s3, s4, s5, metal, pages=BOOK_PAGES):
+    """A 32 px book palette: the 16 px cover ramp, extended (6 ridge highlight, 1 deep shade, E edge lip, D emblem
+    shadow, g/s grain), ruled pages (w, q leaf lines) and a metal ramp for the caps (k m M h)."""
+    p = cover(o, e, s2, s3, s4, s5, pages)
+    p.update({"6": mix(s5, "#ffffff", 0.22), "1": mix(s2, e, 0.5), "E": mix(e, s3, 0.55), "D": mix(s2, e, 0.75),
+              "g": mix(s3, s2, 0.6), "s": mix(s4, s5, 0.6), "w": mix(pages["W"], pages["Q"], 0.6),
+              "q": mix(pages["Q"], pages["P"], 0.6)})
+    p.update(metal)
+    return p
+
+
+SILVER = {"k": "#4b4c5e", "m": "#8b8ea0", "M": "#c6c9d4", "h": "#f5f7fb"}
+GOLD_CAP = {"k": "#6b3a12", "m": "#b27b25", "M": "#e4b64a", "h": "#fff1b2"}
+IRON_CAP = {"k": "#141219", "m": "#34303e", "M": "#575069", "h": "#8c84a3"}
+VIOLET32 = cover32("#24183c", "#352858", "#43356f", "#524387", "#6655a1", "#8573c2", SILVER)
+INDIGO32 = cover32("#121532", "#1b2149", "#232b5e", "#2d3876", "#3a4791", "#5263b4", SILVER)
+CRIMSON32 = cover32("#38070f", "#520c18", "#691220", "#821a2b", "#9f2536", "#c4404a", GOLD_CAP)
+BLOOD32 = cover32("#29040d", "#3f0915", "#550e1d", "#6c1526", "#891e30", "#ad3341", GOLD_CAP)
+BLACK32 = cover32("#060409", "#0e0b14", "#15111d", "#1c1726", "#251e33", "#3a2f52", IRON_CAP,
+                  pages={"W": "#9a90a6", "Q": "#7c728a", "P": "#5f566d"})
+
+# --- emblems (drawn for 32 px, centred on the cover at about (16, 11))
+# the soul flame: a rim, b body, c light, d white core; its tip curls to the right
+FLAME32 = """
+.......a.
+......ab.
+.....abba
+...a.abca
+..abaabca
+..abbbcba
+.abccccba
+.abcddcba
+.abcdddcb
+..abcdcba
+..abbccba
+...aabba.
 """
-FLAME_GLOW = """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... t... ....
-.... ...t .t.. ....
-.... ..t. .t.. ....
-.... .t.. ..t. ....
-.... .t.. ..t. ....
-.... ..t. .t.. ....
-.... ...t t... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
+FLAME32_FLICK = """
+......a..
+......ba.
+.....abba
+...a.abca
+..abaabca
+..abbbcba
+.abccccba
+.abcddcba
+.abcdddcb
+..abcdcba
+..abbccba
+...aabba.
 """
-# sin: a horned eye in gold (G lit, g shade), an ember iris E round a dark pupil k
-SIN_EYE = """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .G.. .g.. ....
-.... ..GG g... ....
-.... .GEk Eg.. ....
-.... ..gg g... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
+FLAME_AT = (11, 7)
+# the horned eye: G/y gold (lit/shade) lids and horns, F/f ember iris (light/dark), x the slit pupil
+EYE32 = """
+G.........y
+GG.......yy
+.GG.....yy.
+..GGGGyyy..
+.GFFFxFFfy.
+GfFFFxFFfyy
+.GfFFxFffy.
+..yyyyyyy..
 """
-SIN_EYE_SHUT = """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .G.. .g.. ....
-.... .... .... ....
-.... .gGG gg.. ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
+EYE32_HALF = """
+G.........y
+GG.......yy
+.GG.....yy.
+..GGGGyyy..
+.GGGGyyyyy.
+GfFFFxFFfyy
+.yyyyyyyyy.
+..yyyyyyy..
 """
-# hidden: a hollow diamond sigil (g) with a spark at its heart (h)
-HIDDEN_SIGIL = """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... ...g .... ....
-.... ..g. g... ....
-.... .g.h .g.. ....
-.... ..g. g... ....
-.... ...g .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
+EYE32_SHUT = """
+G.........y
+GG.......yy
+.GG.....yy.
+..GGGGyyy..
+.GGGGGyyyy.
+GyyyyyyyyyY
+.yyyyyyyyy.
+..YYYYYYY..
 """
-# emblem brightness levels 0 (dim) .. 3 (peak); the static cursed books wear level 1 (lesser) and 2 (sin)
-FLAME_LEVELS = [dict(a="#08505a", b="#12878f", c="#36c4c2", d="#8eeee6"),
-                dict(a="#0b6b74", b="#1caeb5", c="#5be9e4", d="#dcfffa"),
-                dict(a="#0f8790", b="#2cc9cf", c="#84f7f2", d="#ffffff"),
-                dict(a="#139aa2", b="#3fd8dc", c="#a6fffa", d="#ffffff")]
-EYE_LEVELS = [dict(G="#c98a2a", g="#9a5f1c", E="#c43a22", k="#2a0509"),
-              dict(G="#e9b23c", g="#c07a22", E="#ee5a2a", k="#2a0509"),
-              dict(G="#ffd45e", g="#e09a2e", E="#ff8a3a", k="#2a0509"),
-              dict(G="#fff0a8", g="#f2b846", E="#ffc070", k="#3a0a0c")]
-SIGIL_LEVELS = [dict(g="#251d35", h="#2c2342"), dict(g="#3a2d58", h="#4c3b78"),
-                dict(g="#56428a", h="#7d5fc4"), dict(g="#7458b0", h="#b89af2")]
+EYE_AT = (11, 7)
+# the hidden sigil: i its lines, j the spark at its heart
+SIGIL32 = """
+....i....
+...i.i...
+..i...i..
+.i..j..i.
+i..jjj..i
+.i..j..i.
+..i...i..
+...i.i...
+....i....
+"""
+SIGIL_AT = (12, 7)
+FLAME32_LEVELS = [dict(a="#0a5862", b="#13878f", c="#33bdbd", d="#7ee6df"),
+                  dict(a="#0c6c75", b="#1caeb5", c="#5be9e4", d="#d4fffa"),
+                  dict(a="#10858e", b="#2cc9cf", c="#84f7f2", d="#ffffff"),
+                  dict(a="#149aa3", b="#41d9dd", c="#a8fffa", d="#ffffff")]
+EYE32_LEVELS = [dict(G="#c98a2a", y="#93581b", Y="#6e3d12", F="#c43a22", f="#7e1a14", x="#22040a"),
+                dict(G="#e9b23c", y="#b8741f", Y="#7f4614", F="#ee5a2a", f="#a32618", x="#22040a"),
+                dict(G="#ffd45e", y="#d9922b", Y="#8f5216", F="#ff8a3a", f="#c63a1c", x="#22040a"),
+                dict(G="#fff0a8", y="#f0b446", Y="#a66419", F="#ffc070", f="#e2582a", x="#36080c")]
+SIGIL32_LEVELS = [dict(i="#2a2140", j="#30264a"), dict(i="#3f3162", j="#54417f"),
+                  dict(i="#5a4590", j="#8063c8"), dict(i="#7759b4", j="#c2a6f6")]
+WISP = {"v": "#9af3ee", "V": "#2f9ea4"}           # soul wisps (cursed_book)
+PAGE_GLOW = [{}, {}, {"W": "#d9f1e9", "w": "#b9dcd5"}, {"W": "#bdf6ee", "w": "#8fe0db", "Q": "#a9d8d0"}]
+SHADOW = {"S": "#000000", "z": "#33285a", "Z": "#7a62c0"}   # the creeping shadow, its smoky rim and its tip (hidden)
+CLASP = {"K": "#5a300e", "A": "#c48a2c", "B": "#f2cc62"}
 
 
-def book(name, palette, emblem, glow=None):
-    grid = over(BOOK, glow) if glow else BOOK
-    return img(over(grid, emblem), palette, (16, 16), name)
+def book32(name, palette, emblem, at, extra=()):
+    """One 32 px book frame: the base, an embossed emblem, then extra (x, y, ch) pixels (wisps, clasp, shadow)."""
+    g = book32_base()
+    emboss(g, stamp(g, emblem, *at))
+    for x, y, ch in extra:
+        g[y][x] = ch
+    return img("\n".join("".join(r) for r in g), palette, (32, 32), name)
 
 
-# the cursed books: enchanted books carrying a curse (client.hex.CursedBooks swaps them in), static
-item("cursed_book", pal(VIOLET_COVER, FLAME_LEVELS[1]), over(BOOK, SOUL_FLAME))
-item("cursed_book_sin", pal(CRIMSON_COVER, EYE_LEVELS[2]), over(BOOK, SIN_EYE))
+# cursed_book: two soul wisps peel off the flame's tip, curl up over the top corner and fade (head v, tail V); the
+# flame's tip flicks every other beat. 12 frames.
+WISP_A = [(19, 6), (20, 5), (20, 4), (19, 3), (18, 2), (18, 1)]
+WISP_B = [(12, 9), (11, 8), (11, 7), (12, 6), (13, 5), (13, 4)]
 
-# the hexed books: the emblem breathes; lesser also casts a faint teal glow on its cover at the peak, sin blinks once
+
+def wisps(f):
+    px = []
+    for path, start in ((WISP_A, 0), (WISP_B, 6)):
+        k = (f - start) % 12
+        if k < len(path):
+            px.append((*path[k], "v"))
+            if k > 0:
+                px.append((*path[k - 1], "V"))
+    return px
+
+
+animated("textures/item/cursed_book.png",
+         [book32(f"cursed_book#{f}", pal(VIOLET32, FLAME32_LEVELS[1 + (f % 4 == 1)], WISP),
+                 FLAME32_FLICK if f % 4 in (1, 2) else FLAME32, FLAME_AT, wisps(f)) for f in range(12)],
+         frametime=3)
+
+# cursed_book_sin: the eye smoulders up to a glow, dims, then blinks (half, shut, half). 12 frames.
+SIN_BLINK = [(EYE32, 1), (EYE32, 2), (EYE32, 3), (EYE32, 3), (EYE32, 2), (EYE32, 1), (EYE32, 1), (EYE32_HALF, 1),
+             (EYE32_SHUT, 1), (EYE32_HALF, 1), (EYE32, 1), (EYE32, 0)]
+animated("textures/item/cursed_book_sin.png",
+         [book32(f"cursed_book_sin#{f}", pal(CRIMSON32, EYE32_LEVELS[lv]), eye, EYE_AT)
+          for f, (eye, lv) in enumerate(SIN_BLINK)], frametime=3)
+
+# hexed_book_lesser: the flame breathes in and out; at its brightest the page edges take its teal light. 12 frames.
+BREATH = [0, 0, 1, 2, 3, 3, 3, 2, 1, 1, 0, 0]
 animated("textures/item/hexed_book_lesser.png",
-         [book(f"hexed_book_lesser#{i}", pal(INDIGO_COVER, FLAME_LEVELS[i], t="#2c5f8a"), SOUL_FLAME,
-               FLAME_GLOW if i == 3 else None) for i in range(4)],
-         frametime=3, order=[0, 0, 1, 1, 2, 3, 3, 2, 1, 1, 0, 0])
+         [book32(f"hexed_book_lesser#{f}", pal(INDIGO32, FLAME32_LEVELS[lv], PAGE_GLOW[lv]), FLAME32, FLAME_AT)
+          for f, lv in enumerate(BREATH)], frametime=3)
+
+
+# hexed_book_sin: a gold clasp strap hangs over the right page face and rattles (two quick jolts, then still); the
+# pupil glances left, back, right, back. 12 frames.
+def clasp(dy):
+    strap = [(24, 13, "K"), (24, 14, "A"), (25, 14, "K"), (24, 15, "A"), (25, 15, "K"), (24, 16, "A"), (25, 16, "K")]
+    buckle = [(23, 17, "K"), (24, 17, "B"), (25, 17, "A"), (26, 17, "K"), (24, 18, "A"), (25, 18, "K")]
+    return [(x, y + (dy if y >= 16 else 0), ch) for x, y, ch in strap + buckle]
+
+
+def glance(eye, dx):
+    if dx == 0:
+        return eye
+    rows = parse(eye)
+    out = []
+    for j, row in enumerate(rows):
+        if j in (4, 5, 6):            # move the pupil inside the iris
+            core = row[2:9].replace("x", "F")
+            pupil = [i for i, ch in enumerate(row) if ch == "x"]
+            r = list(row[:2] + core + row[9:])
+            for i in pupil:
+                r[i + dx] = "x"
+            row = "".join(r)
+        out.append(row)
+    return "\n".join(out)
+
+
+RATTLE = [0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+GLANCE = [0, 0, 0, 0, -1, -1, -1, 0, 1, 1, 1, 0]
 animated("textures/item/hexed_book_sin.png",
-         [book(f"hexed_book_sin#{i}", pal(BLOOD_COVER, EYE_LEVELS[i]), SIN_EYE) for i in range(4)]
-         + [book("hexed_book_sin#shut", pal(BLOOD_COVER, EYE_LEVELS[1]), SIN_EYE_SHUT)],
-         frametime=3, order=[1, 1, 2, 3, 3, 2, 1, 1, 0, 0, 4, 0, 0, 0, 1, 1])
+         [book32(f"hexed_book_sin#{f}", pal(BLOOD32, EYE32_LEVELS[2], CLASP), glance(EYE32, GLANCE[f]), EYE_AT,
+                 clasp(RATTLE[f])) for f in range(12)], frametime=3)
+
+# hexed_book_hidden: a shadow tendril creeps out of the spine across the cover to the sigil (S, a smoky violet rim z
+# and a bright tip Z); the sigil wakes as it arrives, flares, and the shadow draws back. 16 frames.
+CREEP = [(5, 12), (6, 12), (7, 12), (8, 12), (9, 11), (10, 11), (11, 11), (12, 12)]
+REACH = [0, 1, 2, 3, 4, 5, 6, 7, 8, 8, 8, 6, 4, 2, 0, 0]
+WAKE = [0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 2, 1, 1, 0, 0, 0]
+
+
+def creep(n):
+    px = [(x, y - 1, "z") for x, y in CREEP[:max(0, n - 1)]]          # a smoky violet rim along its top
+    px += [(x, y, "S") for x, y in CREEP[:n]]
+    px += [(x, y + 1, "S") for x, y in CREEP[:max(0, n - 3)]]        # it thickens behind its tip
+    if n:
+        px.append((*CREEP[n - 1], "Z"))
+    return px
+
+
 animated("textures/item/hexed_book_hidden.png",
-         [book(f"hexed_book_hidden#{i}", pal(BLACK_COVER, SIGIL_LEVELS[i]), HIDDEN_SIGIL) for i in range(4)],
-         frametime=3, order=[0, 0, 0, 0, 0, 1, 1, 2, 3, 3, 2, 1, 1, 0, 0, 0])
+         [book32(f"hexed_book_hidden#{f}", pal(BLACK32, SIGIL32_LEVELS[WAKE[f]], SHADOW), SIGIL32, SIGIL_AT,
+                 creep(REACH[f])) for f in range(16)], frametime=3)
 
 
 def cells(grid):
@@ -1328,7 +1519,7 @@ for n in (1, 2, 3):
 
 # --- ghost icons for the empty slots: the hexed book and the flask as flat silhouettes
 def ghost(grid):
-    g = "\n".join("".join("." if c == "." else ("b" if c in "oO" else "a") for c in row) for row in parse(grid))
+    g = "\n".join("".join("." if c == "." else ("b" if c in "oOu" else "a") for c in row) for row in parse(grid))
     return img(g, pal(a="#5f515370", b="#7a6a668c"), (16, 16), "ghost")
 
 
@@ -1643,6 +1834,8 @@ def blit(dst, x, y, name, u=0, v=0, w=None, h=None):
 
 def item_at(dst, x, y, rel, count=None, frame=0):
     im = ANIM[rel][frame] if rel in ANIM else OUT[rel]
+    if im.width > 16:            # a 32 px item (the cursed and hexed books) shows at 16 px in a slot
+        im = im.resize((16, 16), Image.NEAREST)
     dst.alpha_composite(im, (x, y))
     if count:
         text(dst, x + 17 - 6 * len(str(count)), y + 9, str(count), "#ffffff")

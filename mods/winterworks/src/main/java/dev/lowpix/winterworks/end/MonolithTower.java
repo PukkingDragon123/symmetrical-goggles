@@ -10,13 +10,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * stair winds round a glowing core through floors at 16, 32 and 48 (each with chests and a disguised Obolisk) and the
  * treasure vault at 57, under the arena. At the top the tower flares out like a chalice into the open arena (radius
  * 12): rings of obsidian tiles crossed by glowing spokes, obsidian pillars for cover, a broken rim, and the Monolith
- * floating at its centre. Canonical frame: ground floor surface at y=0, the door towards +z.
+ * standing at its centre (its 5 x 5 footing on solid floor; the stair comes up beside it). Canonical frame: ground floor surface at y=0, the door towards +z.
  */
 final class MonolithTower {
     static final double WALL_IN = 6.5, WALL_OUT = 8.5, CORE = 1.5, STAIR_OUT = 4.5, ARENA_R = 12.5;
     /** Rise per turn of the stair, the floors (block y; you stand one higher), the vault and the arena floor. */
     static final int PITCH = 16, VAULT = 57, ARENA = 64, FLARE_FROM = 54;
     static final int[] FLOORS = {16, 32, 48};
+    /** The Monolith's footing covers the arena blocks -POLE..POLE round the centre (it is 5 x 5). */
+    static final int POLE = 2;
 
     private MonolithTower() {}
 
@@ -216,8 +218,9 @@ final class MonolithTower {
                 if (r > ARENA_R) {
                     continue;
                 }
-                if (r < STAIR_OUT && r >= CORE && stairwell(ARENA, a)) {
-                    w.set(x, y, z, SB.AIR);   // where the stair comes up
+                boolean underPole = Math.abs(x) <= POLE && Math.abs(z) <= POLE;
+                if (r < STAIR_OUT && r >= CORE && stairwell(ARENA, a) && !underPole) {
+                    w.set(x, y, z, SB.AIR);   // where the stair comes up (beside the Monolith's footing)
                     continue;
                 }
                 double spoke = Math.abs(Math.atan2(Math.sin(a * 4), Math.cos(a * 4))) * r / 4;

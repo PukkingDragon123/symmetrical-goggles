@@ -44,7 +44,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The Gucker (docs/END_UPDATE.md section 7): a big salamander-like predator with breathing holes along its back. Idle, it
  * burrows into End stone, End sand or End grass (only its back shows, the vents puffing dust); prey within 7 blocks
- * (Endermen, Endlings, players) makes it burst out and lunge (bite 8). At 6-14 blocks it inflates its throat for 1.2 s and
+ * (Endermen, players) makes it burst out and lunge (bite 8). At 6-14 blocks it inflates its throat for 1.2 s and
  * spits a ball of blinding dust ({@link GuckerSpit}).
  */
 public class Gucker extends Monster {
@@ -104,7 +104,6 @@ public class Gucker extends Monster {
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         targetSelector.addGoal(1, new HurtByTargetGoal(this));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Endling.class, true));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, EnderMan.class, 10, true, false, e -> true));
     }
 
@@ -163,9 +162,9 @@ public class Gucker extends Monster {
         return s.is(Blocks.END_STONE) || s.is(EndBlocks.END_SAND) || s.is(EndBlocks.END_GRASS_BLOCK);
     }
 
-    /** Prey it ambushes: Endermen, Endlings and survival players. */
+    /** Prey it ambushes: Endermen and survival players. */
     public static boolean isPrey(Entity e) {
-        return e.isAlive() && (e instanceof EnderMan || e instanceof Endling || e instanceof Player p && EndMobFeature.isSurvivalLike(p));
+        return e.isAlive() && (e instanceof EnderMan || e instanceof Player p && EndMobFeature.isSurvivalLike(p));
     }
 
     /** Digs in where it stands (if the ground is right). */

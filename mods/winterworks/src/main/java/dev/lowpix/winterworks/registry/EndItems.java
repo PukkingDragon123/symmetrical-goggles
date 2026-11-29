@@ -60,8 +60,6 @@ public final class EndItems {
             new Item.Properties().durability(128).rarity(Rarity.EPIC).fireResistant()));
     public static final Item ENDERFLY_SPAWN_EGG = reg("enderfly_spawn_egg",
             new SpawnEggItem(EndEntities.ENDERFLY, 0x2A1838, 0xC86BF0, new Item.Properties()));
-    public static final Item ENDLING_SPAWN_EGG = reg("endling_spawn_egg",
-            new SpawnEggItem(EndEntities.ENDLING, 0x141018, 0xD58CFF, new Item.Properties()));
     public static final Item GUCKER_SPAWN_EGG = reg("gucker_spawn_egg",
             new SpawnEggItem(EndEntities.GUCKER, 0x8C8A6E, 0x5B3E6E, new Item.Properties()));
     public static final Item OBOLISK_SPAWN_EGG = reg("obolisk_spawn_egg",

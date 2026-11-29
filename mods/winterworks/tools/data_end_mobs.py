@@ -1,6 +1,6 @@
-"""Data for the mobs of The Living End (docs/END_UPDATE.md sections 2, 4, 6-9): the Enderfly, Endling, Gucker and
-Obolisk (loot, spawn egg models), the Chorus Cocoon and End Bloom (blockstates, models, loot), the End Bulb and the other
-drops (item models, cooking), the Recall potion, the endling_head_plants and obolisk_unbreakable tags, placeholder sounds
+"""Data for the mobs of The Living End (docs/END_UPDATE.md sections 2, 4, 6-9): the Enderfly, Gucker and Obolisk
+(loot, spawn egg models), the Chorus Cocoon and End Bloom (blockstates, models, loot), the End Bulb and the other
+drops (item models, cooking), the Recall potion, the obolisk_unbreakable tag, placeholder sounds
 where the sound map doesn't provide them yet, and lang/end_mobs.json. Called by gen_data.py with
 ctx = gen_data.Ctx.
 
@@ -25,14 +25,6 @@ SOUNDS = {
     "entity.enderfly.death": ([("mob/silverfish/kill", 1.3), ("mob/bat/death", 1.2)], "Enderfly dies"),
     "entity.enderfly.teleport": ([("mob/endermen/portal", 1.7), ("mob/endermen/portal2", 1.8)], "Enderfly blinks away"),
     "entity.enderfly.dive": ([("mob/phantom/swoop1", 1.7), ("mob/phantom/swoop3", 1.8)], "Enderfly dives"),
-    "entity.endling.ambient": ([("mob/endermen/idle1", 1.9), ("mob/endermen/idle3", 2.0), ("mob/allay/idle_without_item2", 1.3)],
-                               "Endling warbles"),
-    "entity.endling.hurt": ([("mob/endermen/hit1", 1.9), ("mob/endermen/hit3", 2.0)], "Endling hurts"),
-    "entity.endling.death": ([("mob/endermen/death", 1.9)], "Endling dies"),
-    "entity.endling.happy": ([("mob/allay/idle_with_item1", 1.4), ("mob/allay/idle_with_item3", 1.5)], "Endling chirps happily"),
-    "entity.endling.scared": ([("mob/endermen/scream1", 2.0), ("mob/endermen/scream3", 2.0)], "Endling squeaks"),
-    "entity.endling.teleport": ([("mob/endermen/portal", 1.8), ("mob/endermen/portal2", 1.9)], "Endling hops away"),
-    "entity.endling.sacrifice": ([("block/beacon/activate", 1.4), ("block/respawn_anchor/set_spawn1", 1.2)], "Endling gives itself up"),
     "entity.gucker.ambient": ([("mob/hoglin/idle3", 0.6), ("mob/hoglin/idle7", 0.55), ("mob/frog/idle2", 0.5)], "Gucker croaks"),
     "entity.gucker.hurt": ([("mob/hoglin/hurt1", 0.6), ("mob/hoglin/hurt3", 0.6)], "Gucker hurts"),
     "entity.gucker.death": ([("mob/hoglin/death1", 0.55), ("mob/hoglin/death3", 0.55)], "Gucker dies"),
@@ -92,7 +84,7 @@ def item_models(ctx):
     for name, fallback in ITEMS.items():
         ctx.write(os.path.join(ctx.A, "models", "item", name + ".json"),
                   {"parent": "minecraft:item/generated", "textures": {"layer0": _tex(ctx, "item", name, fallback)}})
-    for egg in ("enderfly", "endling", "gucker", "obolisk"):
+    for egg in ("enderfly", "gucker", "obolisk"):
         ctx.write(os.path.join(ctx.A, "models", "item", egg + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
     # the End Bloom's inventory icon
     ctx.write(os.path.join(ctx.A, "models", "item", "end_bloom.json"), {"parent": "minecraft:item/generated", "textures": {
@@ -206,11 +198,6 @@ def recipes(ctx):
 def tags(ctx):
     M = ctx.M
     T = os.path.join(ctx.D, M, "tags")
-    ctx.write(os.path.join(T, "item", "endling_head_plants.json"), {"replace": False, "values": [
-        "#minecraft:small_flowers", "#minecraft:saplings", "minecraft:red_mushroom", "minecraft:brown_mushroom",
-        "minecraft:crimson_fungus", "minecraft:warped_fungus", "minecraft:crimson_roots", "minecraft:warped_roots",
-        "minecraft:fern", "minecraft:short_grass", "minecraft:dead_bush", "minecraft:chorus_flower",
-        f"{M}:end_bloom", f"{M}:end_grass", f"{M}:dry_end_bush"]})
     ctx.write(os.path.join(T, "block", "obolisk_unbreakable.json"), {"replace": False, "values": [
         "#minecraft:wither_immune", "#minecraft:dragon_immune", "#minecraft:shulker_boxes", "minecraft:chest",
         "minecraft:trapped_chest", "minecraft:ender_chest", "minecraft:barrel", "minecraft:spawner", "minecraft:trial_spawner",
@@ -225,12 +212,10 @@ def lang(ctx, subs):
     M = ctx.M
     L = {
         "entity.winterworks.enderfly": "Enderfly",
-        "entity.winterworks.endling": "Endling",
         "entity.winterworks.gucker": "Gucker",
         "entity.winterworks.gucker_spit": "Gucker Spit",
         "entity.winterworks.obolisk": "Obolisk",
         "item.winterworks.enderfly_spawn_egg": "Enderfly Spawn Egg",
-        "item.winterworks.endling_spawn_egg": "Endling Spawn Egg",
         "item.winterworks.gucker_spawn_egg": "Gucker Spawn Egg",
         "item.winterworks.obolisk_spawn_egg": "Obolisk Spawn Egg",
         "block.winterworks.end_bloom": "End Bloom",

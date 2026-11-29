@@ -49,7 +49,7 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
    "looks bad". Match the proportions and silhouette of vanilla's book / enchanted book exactly (study them side by
    side at 1x and 8x, in the scratchpad only), redrawn with our own pixels: cover colour and one small clean emblem per
    kind; nothing else differs. Subtle animation only on the emblem.
-3. **The Winterworks icon pack.** Restyled 2D pixel-art icons for vanilla things, as a built-in resource pack that is
+3. **(Withdrawn: the user did not want vanilla icons remade; the pack was removed.)** ~~The Winterworks icon pack.~~ Restyled 2D pixel-art icons for vanilla things, as a built-in resource pack that is
    ON by default and can be switched off in the Resource Packs screen
    (`ResourceManagerHelper.registerBuiltinResourcePack(..., ResourcePackActivationType.DEFAULT_ENABLED)`, folder
    `resourcepacks/winterworks_icons`). Our own drawings, 16 x 16, overriding vanilla texture paths. At least:

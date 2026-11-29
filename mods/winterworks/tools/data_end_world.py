@@ -405,7 +405,7 @@ def run(ctx):
     # phantoms are locals in the outer End: small flocks, insomnia or not (docs/FIXES_0_4.md; the vanilla highlands and
     # midlands get them through end.EndWorldFeature's biome modification, with the same PHANTOM_* numbers)
     phantoms = spawn("minecraft:phantom", PHANTOM_WEIGHT, 2, 4)
-    biome("chorus_meadows", "end_spore", 0.004, [spawn(f"{M}:endling", 10, 2, 4)],
+    biome("chorus_meadows", "end_spore", 0.004, [],
           [spawn(f"{M}:enderfly", 8, 1, 3), spawn(f"{M}:gucker", 4, 1, 1), spawn("minecraft:enderman", 10, 1, 4), phantoms])
     biome("dead_end", "end_dust", 0.007, [],
           [spawn(f"{M}:gucker", 6, 1, 2), spawn(f"{M}:obolisk", 2, 1, 1), spawn(f"{M}:enderfly", 2, 1, 2),

@@ -1,6 +1,6 @@
 """Shared rig helpers, End palettes and procedural card art for the Winterworks Living End creatures.
 
-Used by enderfly.py, endling.py, gucker.py, obolisk.py and dragonling.py (all in this folder). Builds on hex_kit.py
+Used by enderfly.py, gucker.py, obolisk.py and dragonling.py (all in this folder). Builds on hex_kit.py
 (the Rig, pose timelines and ground lock). The End creatures are density 2: two texels per Minecraft pixel, so every
 box size is a multiple of 0.5 px and card art is drawn one character per texel.
 
