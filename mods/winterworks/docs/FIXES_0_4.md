@@ -220,15 +220,28 @@ contract for the Java side.
   (1 in 3). Or **revive** one: place a Soul Bull Skull on soul sand in the middle of lit soul fire (soul fire on the
   4 sides at least); its eye sockets ignite. Then use 10-15 Wither Bones on it (the number is rolled per skull; each adds
   bones round it); the last one rebuilds the bull, alive and tamed to you.
+* **Rising text** (round 3): whenever a bull rises (the skull ritual, or a summon such as the Piglin Witch's) every player
+  within 32 blocks sees "The Soul Bull rises" on the action bar in soul-fire teal (`SoulBull.startRevive`). Before this,
+  the ritual's last bone showed nothing at all (the bone counter returned early) and summons had no text.
 * Tamed: it takes **horse armour** and a **saddle** and can be ridden. While riding, a **soul bar** replaces the
   experience bar and shows its soul energy (= its health). Its **ram** (the jump key, charged like a horse jump) charges
   forward, pinning and soul-burning what it hits, and costs a lot of soul energy.
+* **Riding burns soul** (round 3): a ridden bull loses soul energy all the time, faster on the move: standing still a
+  full bar lasts about 90 s, walking or galloping about 50 s (1.8x), charging, ramming or pinning about 20 s (4.5x, on top
+  of the ram's own cost). It never drains below 5% (the rider is warned once: "Its soul fire gutters low").
+* **Soul Bull armour** (round 3): Iron, Golden and Diamond Soul Bull Armor (armour 5, 7, 11), shapeless from the
+  matching horse armour and two Wither Bones; vanilla horse armour still fits and looks the same. Worn, it is riveted
+  plate in vanilla horse armour's shading language (a chanfron with a ridge, a crinet of lames, a peytral, upright flank
+  lames and a crupper: examples/src/soul_bull.py "armour variants"); the icons are 16 x 16 originals in the manner of
+  vanilla's horse armour icons (examples/src/soul_bull_armor_icons.py).
 * **Armoured variant**: blackened, gilded blackstone plates bolted to its bones (more armour, +50% health). Armoured
   bulls are seen with **piglins**: round bastion remnants and in Hex Fortress pens (sometimes a piglin or brute rides
   one). The **unarmoured** wild bulls of the Soul Sand Valleys are the ones **Wither Skeletons** ride. The bones of every Soul Bull are the colour of
   a Wither Skeleton's (dark charcoal greys), not pure black.
 * **Milking**: use an Elixir Bottle on a tamed Soul Bull to draw a **Soul Elixir** from its soul fire; it costs a
   quarter of its soul energy (it refuses below a quarter).
+* **Soul bottles** (round 3): use a Soul Elixir (the mod's soul bottle) on your tamed Soul Bull to pour it back: 40% of
+  its soul energy, soul flames and souls, a pouring sound, and the empty Elixir Bottle comes back. A full bull refuses.
 * **Recharging**: use a soul torch, soul lantern or soul campfire on it (big refills), or let it suck the souls out of
   soul fire, soul torches, soul lanterns and soul campfires near it, which breaks or puts them out (soul fire gives a
   little, the others a lot more).

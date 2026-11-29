@@ -51,6 +51,8 @@ import net.minecraft.world.phys.Vec3;
  */
 final class SoulBullShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.soulbullshots");
+    /** -Dwinterworks.soulbullshots=armor: a short session for the Soul Bull armour (worn and as icons) and the rise text. */
+    private static final boolean ARMOR = "armor".equals(System.getProperty("winterworks.soulbullshots"));
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
     /** The room: floor blocks at y=89 (stand at y=90), x and z within +-20, ceiling at 111. */
@@ -68,11 +70,15 @@ final class SoulBullShots {
     private SoulBullShots() {}
 
     static void init() {
-        if (!ENABLED) {
+        if (!ENABLED && !ARMOR) {
             return;
         }
         ClientTickEvents.END_CLIENT_TICK.register(SoulBullShots::tick);
         WorldRenderEvents.END.register(ctx -> frames++);
+        if (ARMOR) {
+            armorPlan();
+            return;
+        }
         int t = 40;
         at(t, () -> {
             Minecraft mc = Minecraft.getInstance();
@@ -261,6 +267,79 @@ final class SoulBullShots {
             ridden.openCustomInventoryScreen(sp);
         }));
         at(t += 20, () -> shot("inventory"));
+        at(t += 5, () -> Minecraft.getInstance().stop());
+    }
+
+    /** The three Soul Bull armours worn (front and back three-quarter views), their icons, and the rise text. */
+    private static void armorPlan() {
+        int t = 40;
+        at(t, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.hideGui = true;
+            mc.options.renderDistance().set(6);
+            mc.options.simulationDistance().set(6);
+            mc.options.gamma().set(1.0);
+            for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "gamerule doFireTick false",
+                    "gamerule commandModificationBlockLimit 500000", "gamerule sendCommandFeedback false", "difficulty normal",
+                    "gamemode spectator", "execute in minecraft:the_nether run tp @s 0.5 95 0.5"}) {
+                cmd(c);
+            }
+        });
+        at(t += 80, () -> nether(SoulBullShots::buildRoom));
+        at(t += 20, () -> cmd("fillbiome -24 80 -24 24 120 24 minecraft:soul_sand_valley"));
+        at(t += 20, () -> nether(level -> {
+            net.minecraft.world.item.Item[] armour = {dev.lowpix.winterworks.registry.WWItems.IRON_SOUL_BULL_ARMOR,
+                    dev.lowpix.winterworks.registry.WWItems.GOLDEN_SOUL_BULL_ARMOR, dev.lowpix.winterworks.registry.WWItems.DIAMOND_SOUL_BULL_ARMOR};
+            ServerPlayer sp = player(level);
+            for (int i = 0; i < 3; i++) {
+                SoulBull b = bull(level, -4.0 + i * 4.0, 2.0 - i * 1.5, 0f);
+                b.tame(sp);
+                b.setBodyArmorItem(new ItemStack(armour[i]));
+                if (i == 1) {
+                    b.equipSaddle(new ItemStack(Items.SADDLE), null);
+                }
+            }
+        }));
+        at(t += 10, () -> tpFacing(new Vec3(7.5, 93.6, 10.5), new Vec3(0.0, 91.0, 1.0)));
+        at(t += 40, () -> shot("armor_v2_front"));
+        at(t += 2, () -> tpFacing(new Vec3(-8.5, 93.4, -9.0), new Vec3(0.0, 91.0, 0.5)));
+        at(t += 15, () -> shot("armor_v2_back"));
+        at(t += 2, () -> tpFacing(new Vec3(-9.5, 92.0, 1.5), new Vec3(-4.0, 91.0, 2.0)));
+        at(t += 15, () -> shot("armor_v2_side"));
+        // the icons: in the hotbar, and the diamond-armoured bull's inventory (its armour slot)
+        at(t += 2, () -> {
+            cmd("gamemode creative");
+            cmd("tp @s 0.5 90 -6.5 0 25");
+            cmd("clear @s");
+            for (String i : new String[]{"winterworks:iron_soul_bull_armor", "winterworks:golden_soul_bull_armor",
+                    "winterworks:diamond_soul_bull_armor", "winterworks:soul_elixir", "winterworks:elixir_bottle", "minecraft:saddle"}) {
+                cmd("give @s " + i);
+            }
+        });
+        at(t += 20, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.options.hideGui = false;
+            mc.player.getInventory().selected = 2;
+        });
+        at(t += 10, () -> shot("armor_v2_hotbar"));
+        at(t += 2, () -> nether(level -> {
+            List<SoulBull> bulls = level.getEntitiesOfClass(SoulBull.class, new AABB(-10, 85, -10, 10, 100, 10));
+            bulls.stream().filter(b -> b.getBodyArmorItem().is(dev.lowpix.winterworks.registry.WWItems.DIAMOND_SOUL_BULL_ARMOR))
+                    .findFirst().ifPresent(b -> b.openCustomInventoryScreen(player(level)));
+        }));
+        at(t += 20, () -> shot("armor_v2_inventory"));
+        // a bull rises: the action-bar text in soul-fire teal
+        at(t += 2, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.player.closeContainer();
+            cmd("tp @s 0.5 90 -12.5 0 20");
+        });
+        at(t += 10, () -> nether(level -> {
+            SoulBull b = bull(level, 0.5, -6.5, 180f);
+            b.tame(player(level));
+            b.startRevive();
+        }));
+        at(t += 4, () -> shot("armor_v2_rise", false));   // unfrozen and soon: the action bar fades after 3 s
         at(t += 5, () -> Minecraft.getInstance().stop());
     }
 

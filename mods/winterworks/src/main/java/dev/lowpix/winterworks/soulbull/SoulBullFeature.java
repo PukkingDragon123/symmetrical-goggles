@@ -103,7 +103,8 @@ public final class SoulBullFeature {
         });
         ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Winterworks.id("main"));
         ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> {
-            for (Item i : new Item[]{WWItems.SOUL_BULL_SKULL, WWItems.SOUL_BULL_SPAWN_EGG}) {
+            for (Item i : new Item[]{WWItems.SOUL_BULL_SKULL, WWItems.SOUL_BULL_SPAWN_EGG, WWItems.IRON_SOUL_BULL_ARMOR,
+                    WWItems.GOLDEN_SOUL_BULL_ARMOR, WWItems.DIAMOND_SOUL_BULL_ARMOR}) {
                 if (entries.getDisplayStacks().stream().noneMatch(s -> s.is(i))) {
                     entries.accept(i);
                 }
