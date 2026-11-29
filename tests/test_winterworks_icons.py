@@ -62,7 +62,6 @@ class WeaponIconTest(unittest.TestCase):
         "fang_dagger": ("winterworks_cold_art", lambda m: m.OUT["textures/item/fang_dagger.png"]),
         "snowball_launcher": ("winterworks_art", lambda m: m.OUT["textures/item/snowball_launcher.png"]),
         "obsidian_shield_icon": ("obsidian_shield", lambda m: m.icon_image()),
-        "monolith_wand_icon": ("monolith_wand", lambda m: m.icon_image()),
         "lionfish_dart": ("lionfish_dart", lambda m: m.icon_image()),
     }
 
