@@ -2,6 +2,7 @@ package dev.lowpix.winterworks.client.endgear;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endgear.EndGlider;
 import dev.lowpix.winterworks.registry.EndItems;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
@@ -10,6 +11,9 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -22,8 +26,10 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
 /**
- * The End Glider, the lowpix model {@code end_glider} (bones frame, handle, wing_l/r, jet_l/r, jet_flame_l/r; clips
- * flap and boost), in 3D everywhere, the GUI included.
+ * The End Glider, the asteroid glider: the lowpix model {@code end_glider} (bones frame, handle, wing_l/r, jet_l/r,
+ * jet_flame_l/r, fragments frag_*, hfrag_*; clips
+ * flap and boost), in 3D everywhere, the GUI included, drawn as its charge and heat say ({@link #drawGlider}: drifting
+ * fragments, fading and flickering membranes, the red-hot overlay).
  * <ul>
  * <li>Gliding or flying with it (endgear.EndGlider): held overhead in both hands, the arms raised (poseArms), the
  * wings beating ({@code flap}), {@code boost} while boosting on an Elytra. Hang-gliding the player is upright and the
@@ -72,6 +78,106 @@ public class EndGliderRenderer implements BuiltinItemRendererRegistry.DynamicIte
         }
     }
 
+    // ------------------------------------------------------------------------------------------------ charge and heat
+
+    private static final ResourceLocation HEAT = Winterworks.id("textures/entity/end_glider_heat.png");
+    @Nullable private static Boolean hasHeat;
+
+    private static boolean membrane(String part) {
+        return part.startsWith("fore_") || part.startsWith("hind_") && part.endsWith("_m");
+    }
+
+    /** 0..1 flicker of failing wings below {@link EndGlider#LOW} charge (1 = steady). */
+    static float flicker(float charge, float t, int seed) {
+        if (charge >= EndGlider.LOW) {
+            return 1f;
+        }
+        float k = 1f - charge / EndGlider.LOW;                                   // 0 at 15%, 1 when flat
+        int tick = (int) (t * 0.5f) + seed * 31;
+        boolean drop = Math.floorMod(tick * 1103515245 + 12345 >> 7, 7) < Math.round(1 + 3 * k);
+        return drop ? 0.25f + 0.25f * (1 - k) : 0.85f + 0.15f * Mth.sin(t * 1.7f + seed);
+    }
+
+    /**
+     * Draws the glider (pose in lowpix space, already animated) as its charge and heat say (docs/ROUND_2.md 3.3): the
+     * fragments drift apart as the charge runs down, the membranes turn dim and see-through (and flicker below 15%), the
+     * violet glow fades with them, and the red-hot overlay rises with the heat.
+     */
+    static void drawGlider(GearModel m, PoseStack pose, MultiBufferSource buffers, int light, int overlay, ItemStack stack, float t,
+                           int seed) {
+        if (m.standIn) {
+            m.draw(pose, buffers, light, overlay, stack.hasFoil(), 0xFFB08CD8);
+            return;
+        }
+        float charge = stack.is(EndItems.END_GLIDER) ? EndGlider.chargeFraction(stack) : 1f;
+        float heat = stack.is(EndItems.END_GLIDER) ? EndGlider.heat(stack) : 0f;
+        float flick = flicker(charge, t, seed);
+        drift(m, 1f - charge, t);
+        float alpha = Mth.clamp((0.18f + 0.82f * charge) * flick, 0.08f, 1f);
+        float glow = Mth.clamp((0.15f + 0.85f * charge) * flick, 0f, 1f);
+        pose.pushPose();
+        pose.translate(0f, 1.5f, 0f);   // lowpix space -> Minecraft model space (Y down, ground at 24 px)
+        pose.scale(1f, -1f, -1f);
+        GearModel.Model model = m.model;
+        RenderType solid = RenderType.entityCutoutNoCull(m.texture);
+        model.mask(n -> !membrane(n));
+        model.renderToBuffer(pose, stack.hasFoil() ? ItemRenderer.getFoilBufferDirect(buffers, solid, false, true) : buffers.getBuffer(solid),
+                light, overlay, 0xFFFFFFFF);
+        model.mask(EndGliderRenderer::membrane);
+        model.renderToBuffer(pose, buffers.getBuffer(RenderType.entityTranslucent(m.texture)), light, overlay,
+                ((int) (alpha * 255f) << 24) | 0xFFFFFF);
+        model.unmask();
+        if (m.glow != null && glow > 0.01f) {
+            int g = (int) (glow * 255f);
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(m.glow)), 0xF000F0, OverlayTexture.NO_OVERLAY,
+                    0xFF000000 | g << 16 | g << 8 | g);
+        }
+        if (heat > 0.02f && heatTexture()) {
+            float h = (float) Math.pow(heat, 1.4) * (0.9f + 0.1f * Mth.sin(t * 0.6f + seed));
+            if (EndGlider.overheated(stack)) {
+                h = Math.max(h, 0.5f + 0.2f * Mth.sin(t * 0.9f));   // still smouldering while it cools
+            }
+            int r = (int) (Mth.clamp(h, 0f, 1f) * 255f), gg = (int) (Mth.clamp(h, 0f, 1f) * 200f), b = (int) (Mth.clamp(h, 0f, 1f) * 160f);
+            model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(HEAT)), 0xF000F0, OverlayTexture.NO_OVERLAY,
+                    0xFF000000 | r << 16 | gg << 8 | b);
+        }
+        pose.popPose();
+    }
+
+    private static boolean heatTexture() {
+        if (hasHeat == null) {
+            hasHeat = Minecraft.getInstance().getResourceManager().getResource(HEAT).isPresent();
+        }
+        return hasHeat;
+    }
+
+    /**
+     * Moves every wing fragment (frag_*, hfrag_*: pivots at their centres) away from its wing joint by `loose` (0 bound
+     * tight .. 1 flat): out along the wing, a little up or down, slowly turning, as the energy holding them gives out.
+     */
+    private static void drift(GearModel m, float loose, float t) {
+        if (loose <= 0.01f) {
+            return;
+        }
+        float k = (float) Math.pow(loose, 1.3);
+        for (int side = 0; side < 2; side++) {
+            for (int i = 0; i < 11; i++) {
+                String name = (i < 8 ? "frag_" : "hfrag_") + (side == 0 ? "l_" : "r_") + (i < 8 ? i : i - 8);
+                int idx = i;
+                m.model.get(name).ifPresent(p -> {
+                    float hx = p.x, hz = p.z;
+                    float len = Math.max(0.5f, Mth.sqrt(hx * hx + hz * hz));
+                    float reach = k * (1.6f + 0.9f * (idx % 3)) * (1f + 0.12f * Mth.sin(t * 0.05f + idx * 1.7f));
+                    p.x += hx / len * reach;
+                    p.z += hz / len * reach * 0.6f;
+                    p.y += k * ((idx & 1) == 0 ? -1.2f : 1.0f) * (1f + 0.3f * Mth.sin(t * 0.07f + idx));
+                    p.xRot += k * 0.5f * Mth.sin(t * 0.03f + idx * 2.1f);
+                    p.zRot += k * 0.4f * Mth.cos(t * 0.025f + idx * 1.3f);
+                });
+            }
+        }
+    }
+
     // ------------------------------------------------------------------------------------------------ item renderer
 
     @Override
@@ -81,7 +187,6 @@ public class EndGliderRenderer implements BuiltinItemRendererRegistry.DynamicIte
         LocalPlayer player = mc.player;
         float t = now();
         Vector3f c = m.center(), grip = grip(m), size = m.size();
-        int tint = m.standIn ? 0xFFB08CD8 : 0xFFFFFFFF;
         pose.pushPose();
         pose.translate(0.5f, 0.5f, 0.5f);   // undo the item renderer's corner offset: the origin is the item's centre
         switch (mode) {
@@ -149,7 +254,7 @@ public class EndGliderRenderer implements BuiltinItemRendererRegistry.DynamicIte
                 animate(m, false, false, t);
             }
         }
-        m.draw(pose, buffers, light, overlay, stack.hasFoil(), tint);
+        drawGlider(m, pose, buffers, light, overlay, stack, t, 0);
         pose.popPose();
     }
 
@@ -207,7 +312,7 @@ public class EndGliderRenderer implements BuiltinItemRendererRegistry.DynamicIte
         pose.scale(s, s, s);
         pose.translate(-grip.x, -grip.y, -grip.z);
         animate(m, true, EndGlider.boosting(p), t + p.getId() * 7);
-        m.draw(pose, buffers, light, OverlayTexture.NO_OVERLAY, stack.hasFoil(), m.standIn ? 0xFFB08CD8 : 0xFFFFFFFF);
+        drawGlider(m, pose, buffers, light, OverlayTexture.NO_OVERLAY, stack, t, p.getId());
         pose.popPose();
         return true;
     }

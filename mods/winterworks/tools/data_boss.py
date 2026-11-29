@@ -53,6 +53,7 @@ def models(ctx):
     if os.path.exists(stale):
         os.remove(stale)
     ctx.write(itm("frost_mauler_spawn_egg"), {"parent": "minecraft:item/template_spawn_egg"})
+    ctx.write(itm("frost_crystal"), {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/frost_crystal"}})
 
 
 def loot(ctx):
@@ -79,6 +80,22 @@ def loot(ctx):
          "entries": [{"type": "minecraft:item", "name": f"{M}:ancient_ice",
                       "functions": [{"function": "minecraft:set_count", "count": uniform(1, 3)}]}]}],
         "random_sequence": f"{M}:entities/frost_mauler"})
+    # the den chest (boss.DenChest): a Mauler's hoard of its victims' things; a Frost Crystal in about one chest in four
+    item = lambda n, w, lo=1, hi=1: {"type": "minecraft:item", "name": n, "weight": w, "functions": [  # noqa: E731
+        {"function": "minecraft:set_count", "count": uniform(lo, hi)}]}
+    ctx.write(lt("chests", "frozen_den"), {"type": "minecraft:chest", "pools": [
+        {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.25}],
+         "entries": [{"type": "minecraft:item", "name": f"{M}:frost_crystal"}]},
+        {"rolls": uniform(4, 7), "entries": [
+            item("minecraft:bone", 20, 2, 7), item(f"{M}:polar_bear_fur", 12, 1, 3), item("minecraft:packed_ice", 10, 2, 6),
+            item("minecraft:blue_ice", 6, 1, 3), item("minecraft:iron_ingot", 10, 2, 5), item("minecraft:gold_ingot", 7, 1, 4),
+            item("minecraft:diamond", 3, 1, 2), item("minecraft:emerald", 5, 1, 3), item("minecraft:snowball", 8, 4, 12),
+            item("minecraft:skeleton_skull", 2), item(f"{M}:ancient_ice", 3, 1, 2), item(f"{M}:icicle", 6, 2, 5),
+            {"type": "minecraft:item", "name": "minecraft:book", "weight": 4, "functions": [
+                {"function": "minecraft:enchant_randomly"}]},
+            {"type": "minecraft:item", "name": "minecraft:iron_axe", "weight": 3, "functions": [
+                {"function": "minecraft:set_damage", "damage": uniform(0.2, 0.6)}]}]}],
+        "random_sequence": f"{M}:chests/frozen_den"})
 
 
 def tags(ctx):
@@ -91,6 +108,16 @@ def gametest_arena(ctx):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
         fh.write('{\n    DataVersion: 3955,\n    size: [32, 20, 32],\n    data: [\n'
+                 '        {pos: [0, 0, 0], state: "minecraft:air"}\n    ],\n    entities: [],\n'
+                 '    palette: [\n        "minecraft:air"\n    ]\n}\n')
+
+
+def den_arena(ctx):
+    """An empty 48x24x48 GameTest structure: room for a whole frozen den (test.DenTests, test.BossTests)."""
+    path = os.path.join(ctx.D, ctx.M, "gametest", "structure", "den_arena.snbt")
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write('{\n    DataVersion: 3955,\n    size: [48, 24, 48],\n    data: [\n'
                  '        {pos: [0, 0, 0], state: "minecraft:air"}\n    ],\n    entities: [],\n'
                  '    palette: [\n        "minecraft:air"\n    ]\n}\n')
 
@@ -111,6 +138,13 @@ def lang(ctx):
         "message.winterworks.tomb.awakening": "The ancient ice groans. Something inside it is waking up!",
         "message.winterworks.tomb.built": "Built a frozen tomb at %s, %s, %s",
         "message.winterworks.mauler.sealed": "It is sealed in ancient ice. Break the ice around it to wake it...",
+        "item.winterworks.frost_crystal": "Frost Crystal",
+        "item.winterworks.frost_crystal.tip": "Use it on a Frost Mauler that is badly hurt or stunned to tame it",
+        "message.winterworks.mauler.tamed": "The Frost Mauler bows its head to you",
+        "message.winterworks.mauler.too_strong": "It is too wild: wear it down below a quarter of its health, or stun it",
+        "message.winterworks.mauler.sit": "Your Frost Mauler stays",
+        "message.winterworks.mauler.follow": "Your Frost Mauler follows you",
+        "message.winterworks.den.trap": "The ice overhead groans and cracks...",
     })
 
 
@@ -119,4 +153,5 @@ def run(ctx):
     loot(ctx)
     tags(ctx)
     gametest_arena(ctx)
+    den_arena(ctx)
     lang(ctx)

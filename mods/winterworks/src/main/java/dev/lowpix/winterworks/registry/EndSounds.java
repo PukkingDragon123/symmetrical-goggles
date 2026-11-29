@@ -68,6 +68,10 @@ public final class EndSounds {
     public static final SoundEvent GLIDER_FLAP = reg("item.end_glider.flap");
     public static final SoundEvent GLIDER_JET = reg("item.end_glider.jet");
     public static final SoundEvent GLIDER_BOOST = reg("item.end_glider.boost");
+    public static final SoundEvent GLIDER_OVERHEAT = reg("item.end_glider.overheat");
+    public static final SoundEvent GLIDER_COOLED = reg("item.end_glider.cooled");
+    public static final SoundEvent GLIDER_EMPTY = reg("item.end_glider.empty");
+    public static final SoundEvent GLIDER_RECHARGE = reg("item.end_glider.recharge");
     public static final SoundEvent SHIELD_REFLECT = reg("item.obsidian_shield.reflect");
     public static final SoundEvent SHIELD_SHOCKWAVE = reg("item.obsidian_shield.shockwave");
     public static final SoundEvent WAND_PETRIFY = reg("item.monolith_wand.petrify");

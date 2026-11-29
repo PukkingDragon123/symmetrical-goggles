@@ -45,7 +45,7 @@ Two new End biomes, added with Fabric's `TheEndBiomes` as highlands (their midla
 | `end_grass_block` | purple grass on end stone; spreads to end stone next to it, turns back to end stone under a full block; bone meal grows `end_grass`, `tall_end_grass` and (rarely) `end_bloom` round it |
 | `end_grass`, `tall_end_grass` | plants (shears to collect); `end_grass` -> 1 purple dye, `tall_end_grass` -> 2 |
 | `end_moss_block`, `end_moss_carpet` | alien moss; bone meal spreads it over end stone like moss |
-| `end_bloom` | an End flower; states `open` (bool), `bulb` (bool). Opens only during an eclipse. Shearing an open bloom with a bulb gives an `end_bulb` and clears `bulb`; the bulb regrows (random tick) when no eclipse is on |
+| `end_bloom` | an End flower; states `open` (bool), `bulb` (bool). Opens only during an eclipse. Shearing an open bloom with a bulb gives an `end_bulb` and 1-2 `end_pollen` and clears `bulb`; the bulb regrows (random tick) when no eclipse is on |
 | `chorus_stem` | thick chorus-tree trunk (pillar, axis) |
 | `chorus_roots` | big hanging roots under floating islands (pillar, axis) |
 | `chorus_cocoon` | hangs under chorus stems and chorus plants; `age` 0-3 (random ticks). Broken before maturity: an angry Endermite jumps out at the breaker. Mature (3): hatches into an Enderfly by itself or when broken. Drops 1-2 chorus fruit; silk touch drops the cocoon |
@@ -94,7 +94,15 @@ Moth-like evolutions of Endermites, 0.7 x 0.6, flying, 10 health. Born from matu
 `end_bulb`: food (2 hunger, always edible). Eating it gives `end_glow` for 8 minutes: you **shine like a held torch**
 (real block light 14 from an invisible, replaceable `glow_light` block that follows your head, in air or water, and
 removes itself within half a second once nobody glowing is beside it), are drawn at full brightness, and violet motes
-and sparks drift round you. Its tooltip only mentions the glow; secretly, Enderflies are drawn to you.
+and sparks drift round you. Its tooltip mentions the glow, and that it tops up End Gliders (eating one anywhere adds a
+quarter of a full charge to every glider in your inventory, section 12); secretly, Enderflies are drawn to you.
+
+**End Pollen** (`end_pollen`, round 2): glowing gold pollen shorn from an open End Bloom along with its bulb (1-2);
+not food. Open blooms shed it as drifting particles (`end_pollen`). **Stew of Eclipse** (`stew_of_eclipse`, shapeless:
+end_pollen + chorus_fruit + bowl; stacks to 1; always edible, the bowl comes back): eaten **during an End Eclipse** it
+grants a boss-fight feast for 3 minutes: Strength II, Resistance II, Regeneration II, Speed II, Jump Boost II,
+Absorption IV and Fire Resistance. Outside an eclipse it is just a weak stew: 6 hunger and Regeneration I for 5 s.
+Its tooltip hints that its power wakes only beneath an eclipse.
 
 ## 7. Guckers (`gucker`)
 Big salamander-like predators, 1.6 x 0.9, 40 health, with breathing holes along the back.
@@ -205,25 +213,47 @@ No legs, no floating body: it is the pillar.
   bounding box) that shatters when it ends. Amplifier 0 = invulnerable (the wand), 1 = vulnerable (the Monolith).
   API: `Petrify.freeze(LivingEntity, int ticks, boolean invulnerable)`, `Petrify.isFrozen(Entity)`.
 
-## 12. The End Glider
+## 12. The End Glider (the asteroid glider, remade in round 2)
 `end_glider`: recipe `WSW` / `GMG` / `PSP` (W enderfly_wing, S shulker_shell, G gucker_gland, M meteorite,
-P phantom_membrane); 432 durability (1 per second of flight), repaired with phantom membrane.
-* A **glowing magic wing glider**: a light handle under a pair of luminous, translucent violet wings (enderfly-like
-  membranes with glowing veins and soft round eye-spots) that shimmer and beat gently. No machinery.
-* **Momentum and skill, not an engine.**
+P phantom_membrane). No durability: it runs on **charge** and never breaks (ROUND_2.md section 3.3).
+* An **asteroid glider**: wings of floating asteroid and meteorite fragments (a chain of them along each leading edge,
+  a few scattered behind, each cracked with glowing violet seams) held together by translucent, glowing violet energy
+  membranes threaded with filaments, a smaller hindwing lobe trailing each wing; a rocky handle bar with hide-bound
+  grips, two crusted struts and a keel of asteroid with a glowing core crystal. At each wing root an energy vent (a
+  crystal in a turning ring) whose plume flares when boosting. Density 2.
+* **Momentum and skill, not an engine** (unchanged from 0.4.1).
 * **Alone**: hold it while falling and hold use to **hang-glide**. Elytra-like physics, slower and draggier: level flight
   settles near 0.32 blocks/tick sinking 0.064 (about 5:1); looking down trades height for speed (at most 0.75), pulling
   up trades speed for a zoom climb of a few blocks; below 0.18 the wings stall until you dive again. Steady glides take
   no fall damage; a steep dive (sinking faster than 0.5) into the ground does.
 * **With an Elytra** (fall-flying with it in hand): ordinary Elytra physics plus a **wing beat** on each press of use: a
   push of 0.32 blocks/tick along your look that can't take you past 1.2 (never slowing a faster dive), then a 1.4 s
-  cooldown. Timed beats on a gentle climb hold your height; diving and zooming between beats gains it. No fireworks
-  needed, but nothing like the old free cruise.
-* Wear: 1 durability per second of hang-gliding, 1 per beat. `boosting` (the sigils flare, the `boost` clip) shows for
-  half a second after a beat.
-* Held overhead in both hands while gliding or flying. Bones: `frame`, `handle`, `wing_l`, `wing_r`, and `jet_l`,
-  `jet_r`, `jet_flame_l`, `jet_flame_r` (now glowing rune sigils at the wing roots that flare when boosting). Clips:
-  `flap` (loop), `boost` (loop). Glow: wing veins, eye-spots, sigils.
+  cooldown. Timed beats on a gentle climb hold your height; diving and zooming between beats gains it.
+* **Charge** (component `winterworks:glider_charge`, 0..36000; a new glider is full): hang-gliding drains 4 a tick
+  (7.5 minutes of flight from full), flying on an Elytra with it 2 a tick, a wing beat 80. At 0 it won't glide or beat.
+  The item bar is the charge: a glowing purple that pulses (faster and dimmer below 15%; ember red while overheated).
+  It **recharges only in the End**, 1 a tick while it is anywhere in your inventory and not carrying you (empty to full
+  in 30 minutes). **Eating an End Bulb** anywhere tops up every glider in your inventory by a quarter. No repair, no
+  Unbreaking or Mending.
+* **Heat** (`winterworks:glider_heat`, thousandths): while it carries you faster than 0.45 blocks/tick alone (1.0 on an
+  Elytra) it warms by 0.004 a tick plus 0.02 per block/tick over the line (a flat-out dive overheats it in about 5
+  s); otherwise it cools 0.003 a tick in the air and 0.006 landed. A heat gauge (an upright thermometer beside the
+  hotbar, ember red to white-hot, a notch at 40%) shows while the glider in your hand is warm, and the wings glow
+  red-hot as it rises (an additive overlay, `entity/end_glider_heat`). At 100% it **overheats**
+  (`winterworks:glider_overheated`): you are set on fire for 4 s, the glider cuts out (smoke and flame burst off it),
+  and it can't be used until it has cooled to 40%; it smokes in your hand meanwhile.
+* **Fading wings**: as the charge drops the membranes get dimmer and more see-through, the glow fades, and the
+  fragments drift apart (out along the wing, up and down, slowly turning); below 15% the wings flicker.
+* **The asteroid trail**: in flight the wings shed small tumbling chips of meteorite (`glider_rock`) and violet sparks
+  (`glider_spark`); near and above the heat line, hot embers stream off as streaks (`glider_ember`); hot gliders smoke and
+  spit flame. The server updates charge and heat every 4 ticks (EndGliderItem.inventoryTick) from the player's speed,
+  which it tracks cheaply from their movement.
+* `boosting` (the vents flare, the `boost` clip) shows for half a second after a beat.
+* Held overhead in both hands while gliding or flying. Bones: `frame`, `handle`, `wing_l`, `wing_r` (each with its
+  membrane `fore_*`, fragments `frag_*_0..7` and the `hind_*` joint with `hind_*_m` and `hfrag_*_0..2`), and `jet_l`,
+  `jet_r`, `jet_flame_l`, `jet_flame_r` (the vents and their plumes). Clips: `flap` (loop: the beat, the fragments
+  bobbing), `boost` (loop). Glow: membrane filaments and rims, the rock's seams, the core crystal, vents and plumes.
+* Sounds: `item.end_glider.overheat`, `.cooled`, `.empty` (ran flat), `.recharge` (full again, or a bulb eaten).
 
 ## 13. Dragonlings
 * **Hatching**: throw the Dragon Egg into the void in the End. It comes back (falling onto whoever threw it, else onto
@@ -248,6 +278,8 @@ eggs `enderfly_`, `gucker_`, `obolisk_`, `dragonling_`, `monolith_spawn_egg`. En
 `petrified`, `recall` (instant). Potion: `recall`. Component: `egg_cracks`. Biomes: `chorus_meadows`, `dead_end`.
 Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_spore`, `end_dust`, `eclipse_mote`,
 `blinding_dust`, `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`. Key: `key.winterworks.dragon_breath`.
+Round 2 adds the items `end_pollen` and `stew_of_eclipse`, the components `glider_charge`, `glider_heat` and
+`glider_overheated`, and the particles `glider_rock`, `glider_spark`, `glider_ember` and `end_pollen`.
 
 ## 15. Art files (exact paths under `assets/winterworks/textures/`)
 * Blocks (16 x 16, vanilla style): `block/end_grass_block_top`, `block/end_grass_block_side`, `block/end_grass`,
@@ -264,9 +296,13 @@ Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_sp
   `item/gucker_gland`, `item/obsidian_shard`, `item/monolith_eye`, `item/void_rod`, `item/dragon_egg_cracked_1`,
   `item/dragon_egg_cracked_2`, `item/end_bloom` (the flower's inventory icon). The shield, glider and wand are 3D
   models everywhere (GUI included), with 16 x 16 2D icons `item/obsidian_shield_icon`, `item/end_glider_icon`,
-  `item/monolith_wand_icon` for first person if a renderer wants them.
+  `item/monolith_wand_icon` for first person if a renderer wants them. Round 2: `item/end_pollen`,
+  `item/stew_of_eclipse`, and the End Bloom (every stage, its glow and icon), End Bulb and glider icon redrawn as the
+  alien root bloom and the asteroid glider, all by `examples/src/winterworks_end_gear_pixels.py`. The glider also has
+  `entity/end_glider_heat` (its red-hot overlay, drawn from its texture by `end_glider.py --heat`).
 * Particles (16 x 16, frames `_0.._n`): `particle/end_spore`, `end_dust`, `eclipse_mote`, `blinding_dust`,
-  `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`.
+  `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`; round 2: `glider_rock`, `glider_spark`,
+  `glider_ember`, `end_pollen`.
 * Sky (256 x 256): `environment/eclipse_moon` (the dark disc with its lit rim), `environment/eclipse_corona` (the glow
   round it, additive).
 * Effects: `entity/dragon_light_beam` (a vertical strip for the beam), `entity/obsidian_shell` (32 x 32 tileable

@@ -19,6 +19,11 @@ public final class EndParticles {
     public static final SimpleParticleType ENDERFLY_SCALE = reg("enderfly_scale");
     public static final SimpleParticleType OBSIDIAN_CRACK = reg("obsidian_crack");
     public static final SimpleParticleType METEOR_SPARK = reg("meteor_spark");
+    // the asteroid glider's trail (client.endgear.GliderParticle) and the End Bloom's pollen
+    public static final SimpleParticleType GLIDER_ROCK = reg("glider_rock");
+    public static final SimpleParticleType GLIDER_SPARK = reg("glider_spark");
+    public static final SimpleParticleType GLIDER_EMBER = reg("glider_ember");
+    public static final SimpleParticleType END_POLLEN = reg("end_pollen");
 
     private EndParticles() {}
 

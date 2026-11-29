@@ -3,12 +3,14 @@ package dev.lowpix.winterworks.boss;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.registry.WWBlocks;
 import dev.lowpix.winterworks.registry.WWEffects;
+import dev.lowpix.winterworks.registry.WWItems;
 import dev.lowpix.winterworks.registry.WWParticles;
 import dev.lowpix.winterworks.registry.WWSounds;
 import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -30,6 +32,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -38,6 +42,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -50,9 +55,12 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.TargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
@@ -87,19 +95,28 @@ import org.jetbrains.annotations.Nullable;
  * Below 35% health it is enraged: faster, roaring twice as often, recovering faster, its eye flames flaring. Freezing
  * can't hurt it, fire hurts 1.5x. On death it thrashes for 2 s and bursts in a frost explosion that throws everything
  * back (no block damage), then drops its loot.
+ *
+ * <p><b>Taming</b> (ROUND_2.md 5): a Frost Crystal used on it while it is below 25% health or stunned (recharging) tames
+ * it. A tamed Mauler follows its owner (and catches up when left far behind), sits when its owner sneak-uses it, fights
+ * whatever hurts its owner or what its owner attacks, regenerates slowly, and keeps its claws, roars, icicle rain,
+ * hurls and fury, none of which ever touch its owner or the owner's pets. It shows no boss bar and breaks no ice.
  */
 public class FrostMaulerEntity extends Monster {
     private static final EntityDataAccessor<Boolean> DORMANT = SynchedEntityData.defineId(FrostMaulerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(FrostMaulerEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> ENRAGED = SynchedEntityData.defineId(FrostMaulerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> FATIGUE = SynchedEntityData.defineId(FrostMaulerEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Optional<UUID>> OWNER = SynchedEntityData.defineId(FrostMaulerEntity.class,
+            EntityDataSerializers.OPTIONAL_UUID);
+    private static final EntityDataAccessor<Boolean> SITTING = SynchedEntityData.defineId(FrostMaulerEntity.class, EntityDataSerializers.BOOLEAN);
 
     // modes (synced): what the whole body is doing. STUNNED is the recharge: winded, panting, open to punishment.
     public static final byte MODE_NONE = 0, MODE_FURY_WINDUP = 1, MODE_FURY_CHARGE = 2, MODE_FURY_BITE = 3, MODE_STUNNED = 4,
             MODE_WAKING = 5, MODE_AWAKENING = 6;
     // one-shot actions (server; the client hears about them through entity events)
     private static final int ACT_NONE = 0, ACT_ROAR = 1, ACT_CLAW_L = 2, ACT_CLAW_R = 3, ACT_SNAP = 4, ACT_SLAM = 5, ACT_HURL = 6;
-    public static final byte EVENT_ROAR = 70, EVENT_WAKE = 73, EVENT_FURY = 74, EVENT_BITE = 75, EVENT_ROAR_BLAST = 76;
+    public static final byte EVENT_ROAR = 70, EVENT_WAKE = 73, EVENT_FURY = 74, EVENT_BITE = 75, EVENT_ROAR_BLAST = 76,
+            EVENT_TAMED = 77, EVENT_TAME_FAILED = 78;
     /** Claws and combo bites carry their clip speed in the event id: base + bucket, speed 0.75 + 0.25 * bucket. */
     public static final byte EVENT_CLAW_L = 80, EVENT_CLAW_R = 90, EVENT_SNAP = 100, EVENT_SLAM = 110, EVENT_HURL_L = 111, EVENT_HURL_R = 112;
 
@@ -116,6 +133,10 @@ public class FrostMaulerEntity extends Monster {
     public static final double ROAR_RADIUS = 8, ROAR_BREAK_RADIUS = 5;
     /** The tomb: ancient ice within this many blocks (a cube) is its tomb; breaking {@link #TOMB_BREAKS} wakes it. */
     public static final int TOMB_RADIUS = 6, TOMB_BREAKS = 6;
+    /** A Frost Crystal tames it below this share of its health (or while it is stunned). */
+    public static final float TAME_HEALTH = 0.25f;
+    /** Tamed, it heals 1 health every this many ticks. A tamed Mauler catches up with its owner past {@link #FOLLOW_TELEPORT}. */
+    public static final int REGEN_TICKS = 20, FOLLOW_START = 10, FOLLOW_STOP = 5, FOLLOW_TELEPORT = 24;
     public static final int BITE_MISS = 0, BITE_HIT = 1, BITE_BLOCKED = 2;
     private static final net.minecraft.resources.ResourceLocation ENRAGED_SPEED = Winterworks.id("frost_mauler_enraged");
 
@@ -130,6 +151,7 @@ public class FrostMaulerEntity extends Monster {
     public final AnimationState furyState = new AnimationState();
     public final AnimationState stunnedState = new AnimationState();
     public final AnimationState deathState = new AnimationState();
+    public final AnimationState sitState = new AnimationState();
     /** Client: playback speeds of the one-shots (they follow the combo's pace). */
     public float clawLSpeed = 1f, clawRSpeed = 1f, snapSpeed = 1f;
     private int roarStart = -1000, clawLStart = -1000, clawRStart = -1000, snapStart = -1000, wakeStart = -1000, roarBlastTick = -1000;
@@ -151,31 +173,9 @@ public class FrostMaulerEntity extends Monster {
     private boolean wasOnGround = true;
     private int tombIce = -1, awakenTicks, crackStage = -1, sealedHint;
     private final List<BlockPos> cracking = new ArrayList<>();
-    private final List<PendingIcicle> pendingIcicles = new ArrayList<>();
     @Nullable
     private DamageSource pendingLoot;
     private boolean lootPending;
-
-    /** An icicle about to drop: it warns for {@link #RAIN_WARNING} ticks (frost sifting, the ground cracking) first. */
-    private static final class PendingIcicle {
-        final BlockPos from;
-        final boolean existing;
-        final double x, z, groundY;
-        final BlockState ground;
-        final int fallTicks;
-        int left;
-
-        PendingIcicle(BlockPos from, boolean existing, double x, double z, double groundY, BlockState ground, int fallTicks, int left) {
-            this.from = from;
-            this.existing = existing;
-            this.x = x;
-            this.z = z;
-            this.groundY = groundY;
-            this.ground = ground;
-            this.fallTicks = fallTicks;
-            this.left = left;
-        }
-    }
 
     public FrostMaulerEntity(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -196,18 +196,31 @@ public class FrostMaulerEntity extends Monster {
         builder.define(MODE, MODE_NONE);
         builder.define(ENRAGED, false);
         builder.define(FATIGUE, 0f);
+        builder.define(OWNER, Optional.empty());
+        builder.define(SITTING, false);
     }
 
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new ChaseGoal());
-        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6));
+        goalSelector.addGoal(1, new SitGoal());
+        goalSelector.addGoal(2, new ChaseGoal());
+        goalSelector.addGoal(3, new FollowOwnerGoal());
+        goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.6) {
+            @Override
+            public boolean canUse() {
+                return !isSitting() && super.canUse();
+            }
+        });
         goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16f));
         goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        // tamed: it takes on whatever hurts its owner, then whatever its owner attacks, then whatever hurts it
+        targetSelector.addGoal(1, new DefendOwnerGoal(true));
+        targetSelector.addGoal(2, new DefendOwnerGoal(false));
+        targetSelector.addGoal(3, new HurtByTargetGoal(this));
+        // wild: every player, and iron golems
+        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, e -> !isTamed()));
+        targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, IronGolem.class, 10, true, false, e -> !isTamed()));
     }
 
     // --------------------------------------------------------------------------------------- state
@@ -279,6 +292,149 @@ public class FrostMaulerEntity extends Monster {
         level().broadcastEntityEvent(this, EVENT_WAKE);
     }
 
+    // --------------------------------------------------------------------------------------- taming
+
+    public boolean isTamed() {
+        return entityData.get(OWNER).isPresent();
+    }
+
+    @Nullable
+    public UUID ownerId() {
+        return entityData.get(OWNER).orElse(null);
+    }
+
+    /** Its owner, when that owner is in this level (a player, normally). */
+    @Nullable
+    public LivingEntity getOwner() {
+        UUID id = ownerId();
+        if (id == null) {
+            return null;
+        }
+        Player p = level().getPlayerByUUID(id);
+        if (p != null) {
+            return p;
+        }
+        return level() instanceof ServerLevel sl && sl.getEntity(id) instanceof LivingEntity le ? le : null;
+    }
+
+    public boolean isSitting() {
+        return entityData.get(SITTING);
+    }
+
+    public void setSitting(boolean sitting) {
+        entityData.set(SITTING, sitting);
+        if (sitting) {
+            getNavigation().stop();
+            setTarget(null);
+        }
+    }
+
+    /** Its owner, the owner's pets and the owner's other Maulers: never targeted, never hurt by anything it does. */
+    public boolean isFriend(@Nullable Entity e) {
+        UUID o = ownerId();
+        if (o == null || e == null) {
+            return false;
+        }
+        if (o.equals(e.getUUID())) {
+            return true;
+        }
+        if (e instanceof OwnableEntity pet && o.equals(pet.getOwnerUUID())) {
+            return true;
+        }
+        return e instanceof FrostMaulerEntity m && o.equals(m.ownerId());
+    }
+
+    /** Whether a Frost Crystal would tame it now: awake, wild, and below 25% health or stunned. */
+    public boolean canBeTamed() {
+        return !isTamed() && !isDormant() && isAlive() && (getHealth() < getMaxHealth() * TAME_HEALTH || isStunned());
+    }
+
+    /** Tames it for `owner`: it calms at once, drops its target and boss bar, and follows `owner` from now on. */
+    public void tame(Player owner) {
+        entityData.set(OWNER, Optional.of(owner.getUUID()));
+        setSitting(false);
+        setTarget(null);
+        setLastHurtByMob(null);
+        action = ACT_NONE;
+        setMode(MODE_NONE);
+        setFatigue(0f);
+        setPersistenceRequired();
+        bossEvent.removeAllPlayers();
+        if (level() instanceof ServerLevel sl) {
+            IcicleFalls.cancel(sl, getId());
+            sl.playSound(null, getX(), getY(), getZ(), WWSounds.MAULER_AMBIENT, getSoundSource(), 1.6f, 1.25f);
+            sl.playSound(null, getX(), getY(), getZ(), WWSounds.ANCIENT_ICE_CRACK, getSoundSource(), 1.0f, 1.4f);
+        }
+        level().broadcastEntityEvent(this, EVENT_TAMED);
+    }
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (isDormant()) {
+            return super.mobInteract(player, hand);
+        }
+        if (!isTamed() && stack.is(WWItems.FROST_CRYSTAL)) {
+            if (level().isClientSide) {
+                return InteractionResult.CONSUME;
+            }
+            if (canBeTamed()) {
+                stack.consume(1, player);
+                tame(player);
+                player.displayClientMessage(Component.translatable("message.winterworks.mauler.tamed"), true);
+                return InteractionResult.SUCCESS;
+            }
+            level().broadcastEntityEvent(this, EVENT_TAME_FAILED);
+            player.displayClientMessage(Component.translatable("message.winterworks.mauler.too_strong"), true);
+            return InteractionResult.CONSUME;
+        }
+        if (isTamed() && player.getUUID().equals(ownerId()) && player.isSecondaryUseActive()) {
+            if (!level().isClientSide) {
+                setSitting(!isSitting());
+                player.displayClientMessage(Component.translatable(isSitting() ? "message.winterworks.mauler.sit"
+                        : "message.winterworks.mauler.follow"), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return !isFriend(target) && super.canAttack(target);
+    }
+
+    @Override
+    public boolean isAlliedTo(Entity other) {
+        return isFriend(other) || super.isAlliedTo(other);
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target != null && (isFriend(target) || isSitting())) {
+            return;   // never its owner or the owner's pets; and a sitting Mauler stays put
+        }
+        super.setTarget(target);
+    }
+
+    @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return !isTamed();
+    }
+
+    @Override
+    public boolean isPreventingPlayerRest(Player player) {
+        return !isTamed() && super.isPreventingPlayerRest(player);
+    }
+
+    /** Spent at once: it stands recharging, stunned (for tests and the screenshot harness). */
+    public void exhaust() {
+        if (level() instanceof ServerLevel sl && !isDormant()) {
+            setFatigue(1f);
+            recharge(sl);
+        }
+    }
+
     /** For tests: hold back roars, icicle rain, fury and hurls (the combo still runs). */
     public void holdSpecialAttacks(int ticks) {
         roarCooldown = furyCooldown = rainCooldown = hurlCooldown = ticks;
@@ -294,7 +450,7 @@ public class FrostMaulerEntity extends Monster {
             return;
         }
         bossEvent.setProgress(getHealth() / getMaxHealth());
-        bossEvent.setVisible(!isDormant());
+        bossEvent.setVisible(!isDormant() && !isTamed());
         if (tickCount % 10 == 0 && level() instanceof ServerLevel sl) {
             updateBossBarPlayers(sl);
         }
@@ -304,7 +460,7 @@ public class FrostMaulerEntity extends Monster {
     private void updateBossBarPlayers(ServerLevel sl) {
         double r2 = 48 * 48;
         for (ServerPlayer p : sl.players()) {
-            boolean near = !isDormant() && isAlive() && p.distanceToSqr(this) < r2;
+            boolean near = !isDormant() && !isTamed() && isAlive() && p.distanceToSqr(this) < r2;
             if (near && !bossEvent.getPlayers().contains(p)) {
                 bossEvent.addPlayer(p);
             } else if (!near && bossEvent.getPlayers().contains(p)) {
@@ -321,7 +477,6 @@ public class FrostMaulerEntity extends Monster {
             } else {
                 tickBrain(sl);
             }
-            tickPendingIcicles(sl);
         }
         super.aiStep();
     }
@@ -332,7 +487,8 @@ public class FrostMaulerEntity extends Monster {
             return true;
         }
         byte m = mode();
-        return action != ACT_NONE || m == MODE_FURY_WINDUP || m == MODE_FURY_BITE || m == MODE_STUNNED || m == MODE_WAKING;
+        return action != ACT_NONE || m == MODE_FURY_WINDUP || m == MODE_FURY_BITE || m == MODE_STUNNED || m == MODE_WAKING
+                || isSitting();
     }
 
     // --------------------------------------------------------------------------------------- the tomb
@@ -466,9 +622,13 @@ public class FrostMaulerEntity extends Monster {
 
     private void tickBrain(ServerLevel sl) {
         LivingEntity target = getTarget();
-        if (target != null && (!target.isAlive() || target instanceof Player p && (p.isSpectator() || p.isCreative()))) {
-            setTarget(null);
+        if (target != null && (!target.isAlive() || isFriend(target) || isSitting()
+                || target instanceof Player p && (p.isSpectator() || p.isCreative()))) {
+            super.setTarget(null);
             target = null;
+        }
+        if (isTamed() && tickCount % REGEN_TICKS == 0 && getHealth() < getMaxHealth()) {
+            heal(1f);   // tamed, it regenerates slowly
         }
         roarCooldown = Math.max(0, roarCooldown - 1);
         furyCooldown = Math.max(0, furyCooldown - 1);
@@ -732,7 +892,7 @@ public class FrostMaulerEntity extends Monster {
         sl.sendParticles(WWParticles.ROAR_WAVE, getX(), getY() + 0.3, getZ(), 0, ROAR_RADIUS * 1.6, 0, 0, 1.0);
         BossFeature.groundRing(sl, WWParticles.SNOW_PUFF, position(), 18, 0.45);
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(ROAR_RADIUS),
-                e -> e != this && e.isAlive() && !(e instanceof FrostMaulerEntity))) {
+                e -> e != this && e.isAlive() && !(e instanceof FrostMaulerEntity) && !isFriend(e))) {
             if (e instanceof Player p && (p.isSpectator() || p.getAbilities().instabuild)) {
                 continue;
             }
@@ -764,7 +924,7 @@ public class FrostMaulerEntity extends Monster {
 
     /** Ice, packed ice and snow within 5 blocks shatter (from its feet up: the floor it stands on holds). */
     private void breakIce(ServerLevel sl) {
-        if (!sl.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!sl.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING) || isTamed()) {
             return;
         }
         BlockPos c = blockPosition();
@@ -805,7 +965,7 @@ public class FrostMaulerEntity extends Monster {
         BossFeature.groundRing(sl, WWParticles.SNOW_PUFF, new Vec3(c.x, getY(), c.z), 16, 0.5);
         BossFeature.shake(sl, c, 20, 1.3f, 14);
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, new AABB(c, c).inflate(5, 2, 5),
-                e -> e != this && e.isAlive() && e.onGround() && !(e instanceof FrostMaulerEntity))) {
+                e -> e != this && e.isAlive() && e.onGround() && !(e instanceof FrostMaulerEntity) && !isFriend(e))) {
             if (e instanceof Player p && (p.isSpectator() || p.getAbilities().instabuild)) {
                 continue;
             }
@@ -828,9 +988,11 @@ public class FrostMaulerEntity extends Monster {
         if (t != null && t.isAlive()) {
             marks.add(t);
         }
-        for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(18), p -> !p.isSpectator() && p.isAlive())) {
-            if (p != t) {
-                marks.add(p);
+        if (!isTamed()) {   // wild, it brings the ceiling down on every player near; tame, only on its target
+            for (Player p : sl.getEntitiesOfClass(Player.class, getBoundingBox().inflate(18), p -> !p.isSpectator() && p.isAlive())) {
+                if (p != t) {
+                    marks.add(p);
+                }
             }
         }
         for (int i = 0; i < n; i++) {
@@ -847,93 +1009,14 @@ public class FrostMaulerEntity extends Monster {
         }
     }
 
-    /** Finds where an icicle over `at` would fall from (a ceiling, an icicle already hanging there, or the open air). */
+    /** An icicle over `at` (from a ceiling, an icicle already hanging there, or the open air), telegraphed first. */
     private void scheduleIcicle(ServerLevel sl, Vec3 at, int landIn) {
-        BlockPos.MutableBlockPos q = BlockPos.containing(at.x, at.y + 0.5, at.z).mutable();
-        int down = 0;
-        while (down < 8 && !sl.isOutsideBuildHeight(q) && sl.getBlockState(q).getCollisionShape(sl, q).isEmpty()) {
-            q.move(Direction.DOWN);
-            down++;
-        }
-        BlockState ground = sl.getBlockState(q);
-        if (ground.getCollisionShape(sl, q).isEmpty()) {
-            return;   // nothing to land on
-        }
-        double groundY = q.getY() + ground.getCollisionShape(sl, q).max(Direction.Axis.Y);
-        BlockPos.MutableBlockPos u = q.above().mutable();
-        BlockPos from = null;
-        boolean existing = false;
-        for (int up = 0; up < 16 && !sl.isOutsideBuildHeight(u); up++, u.move(Direction.UP)) {
-            BlockState s = sl.getBlockState(u);
-            if (s.is(WWBlocks.ICICLE)) {
-                BlockPos top = u.immutable();
-                while (sl.getBlockState(top.above()).is(WWBlocks.ICICLE)) {
-                    top = top.above();
-                }
-                from = top;
-                existing = true;
-                at = new Vec3(u.getX() + 0.5, at.y, u.getZ() + 0.5);
-                break;
-            }
-            if (!s.getCollisionShape(sl, u).isEmpty()) {
-                if (up >= 2) {
-                    from = u.below().immutable();
-                }
-                break;
-            }
-            if (up == 12) {
-                from = u.immutable();   // open air: it forms out of the cold, 12 blocks up
-                break;
-            }
-        }
-        if (from == null) {
-            return;
-        }
-        double fall = Math.max(0.5, (existing ? u.getY() : from.getY()) - groundY);
-        int fallTicks = (int) Math.ceil(Math.sqrt(2 * fall / FallingIcicleEntity.GRAVITY));
-        pendingIcicles.add(new PendingIcicle(from, existing, at.x, at.z, groundY, ground, fallTicks, Math.max(landIn, fallTicks + 1)));
-    }
-
-    private void tickPendingIcicles(ServerLevel sl) {
-        for (Iterator<PendingIcicle> it = pendingIcicles.iterator(); it.hasNext(); ) {
-            PendingIcicle pi = it.next();
-            pi.left--;
-            double top = pi.from.getY() + (pi.existing ? 0.2 : 0.95);
-            if (pi.left > pi.fallTicks - 2 && pi.left % 2 == 0) {
-                // the warning: frost sifting down the column and the ground under it cracking
-                double h = top - pi.groundY;
-                for (int k = 0; k < 2; k++) {
-                    sl.sendParticles(ParticleTypes.SNOWFLAKE, pi.x + (random.nextDouble() - 0.5) * 0.3, top - random.nextDouble() * h * 0.6,
-                            pi.z + (random.nextDouble() - 0.5) * 0.3, 0, 0, -1, 0, 0.18);
-                }
-                sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, pi.ground), pi.x, pi.groundY + 0.05, pi.z, 3, 0.25, 0.0, 0.25, 0.05);
-                sl.sendParticles(WWParticles.ICE_SHARD, pi.x, pi.groundY + 0.1, pi.z, 1, 0.2, 0.0, 0.2, 0.05);
-            }
-            if (pi.left > 0 && pi.left % 6 == 0) {
-                sl.sendParticles(WWParticles.FROST_BURST, pi.x, pi.groundY + 0.08, pi.z, 0, 1.4, 0, 0, 1.0);   // a frost ring marks the spot
-            }
-            if (pi.left == 12) {
-                sl.playSound(null, pi.from, WWSounds.ICE_CRACK, SoundSource.BLOCKS, 0.8f, 1.3f + random.nextFloat() * 0.3f);
-            }
-            if (pi.left == pi.fallTicks) {
-                if (pi.existing) {
-                    if (sl.getBlockState(pi.from).is(WWBlocks.ICICLE)) {
-                        IcicleBlock.breakOff(sl, pi.from);
-                    }
-                } else if (sl.getBlockState(pi.from).isAir()) {
-                    FallingIcicleEntity.spawn(sl, pi.x, pi.from.getY(), pi.z, true);
-                    sl.playSound(null, pi.from, WWSounds.ICICLE_FALL, SoundSource.BLOCKS, 1.0f, 0.9f + random.nextFloat() * 0.3f);
-                }
-            }
-            if (pi.left <= 0) {
-                it.remove();
-            }
-        }
+        IcicleFalls.schedule(sl, at, landIn, true, getId(), ownerId());
     }
 
     /** Icicles waiting to drop (warning or falling). */
     public int pendingIcicles() {
-        return pendingIcicles.size();
+        return level() instanceof ServerLevel sl ? IcicleFalls.count(sl, getId()) : 0;
     }
 
     // --------------------------------------------------------------------------------------- hurling
@@ -1007,7 +1090,7 @@ public class FrostMaulerEntity extends Monster {
         playSound(WWSounds.MAULER_CLAW, 1.6f, 0.7f);
         sl.playSound(null, from.x, from.y, from.z, WWSounds.ICICLE_FALL, SoundSource.HOSTILE, 1.2f, 1.3f);
         sl.sendParticles(WWParticles.ICE_SHARD, from.x, from.y, from.z, 6, 0.2, 0.2, 0.2, 0.1);
-        return FallingIcicleEntity.throwAt(sl, from, aim, this);
+        return FallingIcicleEntity.throwAt(sl, from, aim, this).spare(ownerId());
     }
 
     // --------------------------------------------------------------------------------------- the combo
@@ -1070,7 +1153,8 @@ public class FrostMaulerEntity extends Monster {
         AABB box = new AABB(c, c).inflate(1.9, 1.4, 1.9);
         boolean any = false;
         DamageSource src = damageSources().mobAttack(this);
-        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive() && !(e instanceof FrostMaulerEntity))) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, e -> e != this && e.isAlive() && !(e instanceof FrostMaulerEntity)
+                && !isFriend(e))) {
             Vec3 to = e.position().subtract(position()).multiply(1, 0, 1);
             if (to.lengthSqr() > 1e-4 && to.normalize().dot(f) < -0.1) {
                 continue;   // behind it
@@ -1150,7 +1234,7 @@ public class FrostMaulerEntity extends Monster {
             BossFeature.shake(sl, position(), 10, 0.5f, 6);
         }
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3),
-                e -> e != this && e != target && e.isAlive() && !(e instanceof FrostMaulerEntity))) {
+                e -> e != this && e != target && e.isAlive() && !(e instanceof FrostMaulerEntity) && !isFriend(e))) {
             Vec3 d = e.position().subtract(position()).multiply(1, 0, 1);
             Vec3 n = d.lengthSqr() < 1e-4 ? chargeDir : d.normalize();
             e.push(n.x * 0.8, 0.3, n.z * 0.8);   // bowled aside
@@ -1253,7 +1337,7 @@ public class FrostMaulerEntity extends Monster {
 
         private boolean free() {
             LivingEntity t = getTarget();
-            return !isDormant() && mode() == MODE_NONE && action == ACT_NONE && t != null && t.isAlive();
+            return !isDormant() && !isSitting() && mode() == MODE_NONE && action == ACT_NONE && t != null && t.isAlive();
         }
 
         @Override
@@ -1294,6 +1378,135 @@ public class FrostMaulerEntity extends Monster {
                 repath = 4 + random.nextInt(5);
                 getNavigation().moveTo(t, 1.0);
             }
+        }
+    }
+
+    /** Tamed and told to sit: it stays where it is (it still turns its head). */
+    private final class SitGoal extends Goal {
+        SitGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return isSitting() && !isDormant();
+        }
+
+        @Override
+        public void start() {
+            getNavigation().stop();
+        }
+    }
+
+    /** Tamed: keeps near its owner, and catches up (appears beside them) when left far behind. */
+    private final class FollowOwnerGoal extends Goal {
+        private int repath;
+
+        FollowOwnerGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        private boolean free(double minDist) {
+            LivingEntity o = getOwner();
+            return isTamed() && !isSitting() && !isDormant() && mode() == MODE_NONE && action == ACT_NONE && getTarget() == null
+                    && o != null && o.isAlive() && !o.isSpectator() && distanceToSqr(o) > minDist * minDist;
+        }
+
+        @Override
+        public boolean canUse() {
+            return free(FOLLOW_START);
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return free(FOLLOW_STOP);
+        }
+
+        @Override
+        public void start() {
+            repath = 0;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity o = getOwner();
+            if (o == null) {
+                return;
+            }
+            getLookControl().setLookAt(o, 30f, 30f);
+            if (--repath > 0) {
+                return;
+            }
+            repath = 10;
+            if (distanceToSqr(o) > FOLLOW_TELEPORT * FOLLOW_TELEPORT && catchUp(o)) {
+                return;
+            }
+            getNavigation().moveTo(o, 1.15);
+        }
+    }
+
+    /** Appears on open ground 3-5 blocks from `o` (like a wolf catching up). Returns whether it found room. */
+    public boolean catchUp(LivingEntity o) {
+        RandomSource r = random;
+        for (int i = 0; i < 16; i++) {
+            double a = r.nextDouble() * Math.PI * 2, d = 3 + r.nextDouble() * 2;
+            BlockPos p = BlockPos.containing(o.getX() + Math.cos(a) * d, o.getY(), o.getZ() + Math.sin(a) * d);
+            for (int dy = 1; dy >= -2; dy--) {
+                BlockPos q = p.above(dy);
+                if (!level().getBlockState(q.below()).isFaceSturdy(level(), q.below(), Direction.UP)) {
+                    continue;
+                }
+                AABB box = getDimensions(getPose()).makeBoundingBox(q.getX() + 0.5, q.getY(), q.getZ() + 0.5);
+                if (level().noCollision(this, box) && !level().containsAnyLiquid(box)) {
+                    moveTo(q.getX() + 0.5, q.getY(), q.getZ() + 0.5, getYRot(), getXRot());
+                    getNavigation().stop();
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** Tamed: `attackers` takes on whatever last hurt its owner, otherwise whatever its owner last attacked. */
+    private final class DefendOwnerGoal extends TargetGoal {
+        private final boolean attackers;
+        private int lastStamp = Integer.MIN_VALUE;
+        @Nullable
+        private LivingEntity pick;
+
+        DefendOwnerGoal(boolean attackers) {
+            super(FrostMaulerEntity.this, false);
+            this.attackers = attackers;
+            setFlags(EnumSet.of(Flag.TARGET));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (!isTamed() || isSitting() || isDormant()) {
+                return false;
+            }
+            LivingEntity o = getOwner();
+            if (o == null) {
+                return false;
+            }
+            pick = attackers ? o.getLastHurtByMob() : o.getLastHurtMob();
+            int stamp = attackers ? o.getLastHurtByMobTimestamp() : o.getLastHurtMobTimestamp();
+            return stamp != lastStamp && pick != null && pick != FrostMaulerEntity.this && canAttack(pick, TargetingConditions.DEFAULT);
+        }
+
+        @Override
+        public void start() {
+            LivingEntity o = getOwner();
+            if (o != null) {
+                lastStamp = attackers ? o.getLastHurtByMobTimestamp() : o.getLastHurtMobTimestamp();
+            }
+            mob.setTarget(pick);
+            super.start();
         }
     }
 
@@ -1401,7 +1614,7 @@ public class FrostMaulerEntity extends Monster {
         if (deathTime == 1) {
             bossEvent.setProgress(0f);
             BossFeature.shake(sl, position(), 24, 1.2f, 20);
-            pendingIcicles.clear();
+            IcicleFalls.cancel(sl, getId());
         }
         if (deathTime % 5 == 0 && deathTime < DEATH_TICKS) {   // it cracks apart
             sl.sendParticles(WWParticles.ICE_SHARD, getX(), getY() + getBbHeight() * 0.5, getZ(), 6, getBbWidth() * 0.4, 0.5,
@@ -1468,7 +1681,8 @@ public class FrostMaulerEntity extends Monster {
         deathState.animateWhen(dying, tickCount);
         stunnedState.animateWhen(!dying && !dormant && m == MODE_STUNNED, tickCount);
         furyState.animateWhen(!dying && !dormant && (m == MODE_FURY_CHARGE || m == MODE_FURY_BITE), tickCount);
-        idleState.animateWhen(!dying && !dormant && !moving && m == MODE_NONE, tickCount);
+        idleState.animateWhen(!dying && !dormant && !moving && m == MODE_NONE && !isSitting(), tickCount);
+        sitState.animateWhen(!dying && !dormant && m == MODE_NONE && isSitting(), tickCount);
         if (tickCount - roarStart > ROAR_TICKS || dying) {
             roarState.stop();
         }
@@ -1589,6 +1803,18 @@ public class FrostMaulerEntity extends Monster {
                 }
             }
             case EVENT_FURY -> furyStart = tickCount;
+            case EVENT_TAMED -> {   // calmed: hearts and a shower of frost
+                for (int i = 0; i < 14; i++) {
+                    level().addParticle(ParticleTypes.HEART, getRandomX(1.0), getY() + getBbHeight() * (0.6 + random.nextDouble() * 0.5),
+                            getRandomZ(1.0), 0, 0.05, 0);
+                    level().addParticle(ParticleTypes.SNOWFLAKE, getRandomX(1.2), getRandomY(), getRandomZ(1.2), 0, 0.03, 0);
+                }
+            }
+            case EVENT_TAME_FAILED -> {   // still too wild: it shrugs the crystal off
+                for (int i = 0; i < 8; i++) {
+                    level().addParticle(ParticleTypes.SMOKE, getRandomX(0.8), getY() + getBbHeight() * 0.9, getRandomZ(0.8), 0, 0.04, 0);
+                }
+            }
             case EVENT_BITE -> {
                 Vec3 f = Vec3.directionFromRotation(0, yHeadRot);
                 Vec3 mouth = position().add(f.scale(getBbWidth() * 0.5 + 0.9)).add(0, getBbHeight() * 0.6, 0);
@@ -1668,6 +1894,11 @@ public class FrostMaulerEntity extends Monster {
         tag.putInt("RainCooldown", rainCooldown);
         tag.putInt("HurlCooldown", hurlCooldown);
         tag.putBoolean("LootPending", lootPending);
+        UUID owner = ownerId();
+        if (owner != null) {
+            tag.putUUID("Owner", owner);
+        }
+        tag.putBoolean("Sitting", isSitting());
     }
 
     @Override
@@ -1687,6 +1918,8 @@ public class FrostMaulerEntity extends Monster {
         rainCooldown = tag.contains("RainCooldown") ? tag.getInt("RainCooldown") : 160;
         hurlCooldown = tag.contains("HurlCooldown") ? tag.getInt("HurlCooldown") : 100;
         lootPending = tag.getBoolean("LootPending");
+        entityData.set(OWNER, tag.hasUUID("Owner") ? Optional.of(tag.getUUID("Owner")) : Optional.empty());
+        entityData.set(SITTING, tag.getBoolean("Sitting"));
         if (isDormant()) {
             setNoAi(true);
             setNoGravity(true);

@@ -16,6 +16,11 @@ PLACEHOLDER_SOUNDS = {
     "item.end_glider.flap": ([("mob/phantom/flap1", 0.9), ("mob/phantom/flap2", 1.0), ("mob/phantom/flap3", 0.95)],
                              "Glider wings beat"),
     "item.end_glider.jet": ([("fire/fire", 1.6), ("fire/ignite", 1.8), ("mob/blaze/breathe1", 1.4)], "Glider jets roar"),
+    "item.end_glider.overheat": ([("random/fizz", 0.6), ("mob/ghast/fireball4", 0.7), ("liquid/lavapop", 0.6)],
+                                 "Glider overheats"),
+    "item.end_glider.cooled": ([("block/amethyst/resonate1", 1.6), ("random/fizz", 1.6)], "Glider cools"),
+    "item.end_glider.empty": ([("block/beacon/deactivate", 1.4), ("block/respawn_anchor/deplete1", 1.5)], "Glider runs flat"),
+    "item.end_glider.recharge": ([("block/beacon/activate", 1.7), ("block/amethyst/resonate3", 1.3)], "Glider charges"),
     "item.end_glider.boost": ([("fireworks/launch1", 0.8), ("mob/breeze/shoot", 0.7)], "Glider boosts"),
     "item.obsidian_shield.reflect": ([("random/anvil_land", 1.6), ("random/glass1", 0.6)], "Shield reflects"),
     "item.obsidian_shield.shockwave": ([("random/explode1", 1.4), ("mob/warden/sonic_boom1", 1.6)], "Shield shockwave"),
@@ -94,6 +99,11 @@ def item_models(ctx):
     item("end_glider", {"parent": "minecraft:builtin/entity", "gui_light": "front",
                         "textures": {"particle": "minecraft:item/phantom_membrane"}, "display": IDENTITY})
     item("dragonling_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
+    # End Pollen and the Stew of Eclipse: 16 x 16 icons (examples/src/winterworks_end_pixels.py)
+    for name, fallback in (("end_pollen", "minecraft:item/glowstone_dust"), ("stew_of_eclipse", "minecraft:item/beetroot_soup"),
+                           ("void_rod", "minecraft:item/blaze_rod")):
+        tex = f"{M}:item/{name}" if has_texture(ctx, f"item/{name}") else fallback
+        item(name, {"parent": "minecraft:item/generated", "textures": {"layer0": tex}})
     # the cracked Dragon Egg: 2D icons (the uncracked egg stays the vanilla 3D block item)
     for n in (1, 2):
         tex = f"{M}:item/dragon_egg_cracked_{n}" if has_texture(ctx, f"item/dragon_egg_cracked_{n}") else "minecraft:block/dragon_egg"
@@ -119,15 +129,19 @@ def recipes(ctx):
     recipe(ctx, "end_glider", ["WSW", "GMG", "PSP"], {"W": f"{M}:enderfly_wing", "S": "minecraft:shulker_shell",
                                                       "G": f"{M}:gucker_gland", "M": f"{M}:meteorite",
                                                       "P": "minecraft:phantom_membrane"})
+    ctx.write(os.path.join(ctx.D, M, "recipe", "stew_of_eclipse.json"), {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [{"item": f"{M}:end_pollen"}, {"item": "minecraft:chorus_fruit"}, {"item": "minecraft:bowl"}],
+        "result": {"id": f"{M}:stew_of_eclipse", "count": 1}})
 
 
 def tags(ctx):
     M = ctx.M
     ctx.write(os.path.join(ctx.D, M, "tags", "entity_type", "petrify_immune.json"), {"replace": False, "values": [
         "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", f"{M}:monolith", f"{M}:frost_mauler"]})
-    # Unbreaking and Mending
+    # Unbreaking and Mending (not the End Glider: it runs on charge, not durability)
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "enchantable", "durability.json"),
-              {"replace": False, "values": [f"{M}:obsidian_shield", f"{M}:monolith_wand", f"{M}:end_glider"]})
+              {"replace": False, "values": [f"{M}:obsidian_shield", f"{M}:monolith_wand"]})
 
 
 def placeholder_sounds(ctx):
@@ -156,6 +170,17 @@ def lang(ctx, subtitles):
         "item.winterworks.end_glider": "End Glider",
         "item.winterworks.end_glider.tip": "Hold use while falling to glide: dive for speed, pull up to climb",
         "item.winterworks.end_glider.tip2": "With an Elytra: press use to beat the wings",
+        "item.winterworks.end_glider.tip3": "Recharges only in the End (slowly), or eat an End Bulb",
+        "item.winterworks.end_glider.tip4": "Flying too fast overheats it: it cuts out and burns you",
+        "item.winterworks.end_glider.charge": "Charge: %s%%",
+        "item.winterworks.end_glider.heat": "Heat: %s%%",
+        "item.winterworks.end_glider.overheated": "Overheated! Cooling down...",
+        "item.winterworks.end_bulb.tip2": "Tops up the charge of End Gliders you carry",
+        "item.winterworks.end_pollen": "End Pollen",
+        "item.winterworks.end_pollen.tip": "Shorn from an open End Bloom",
+        "item.winterworks.stew_of_eclipse": "Stew of Eclipse",
+        "item.winterworks.stew_of_eclipse.tip": "Its power wakes only beneath an End Eclipse",
+        "item.winterworks.stew_of_eclipse.tip2": "Otherwise, just a thin violet broth",
         "item.winterworks.dragonling_spawn_egg": "Dragonling Spawn Egg",
         "entity.winterworks.dragonling": "Dragonling",
         "effect.winterworks.petrified": "Petrified",

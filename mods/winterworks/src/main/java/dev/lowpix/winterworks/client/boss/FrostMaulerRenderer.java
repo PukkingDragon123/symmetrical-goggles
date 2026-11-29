@@ -230,6 +230,10 @@ public class FrostMaulerRenderer extends MobRenderer<FrostMaulerEntity, FrostMau
                 case FrostMaulerEntity.MODE_FURY_CHARGE -> play(e.furyState, "fury", age, 1.25f);
                 case FrostMaulerEntity.MODE_FURY_BITE -> play(e.furyState, "fury", age, 1.6f - 0.6f * e.fatigue());   // slows as it tires
                 default -> {
+                    if (e.isSitting()) {   // tamed and told to stay
+                        play(e.sitState, "sit", age, 1f);
+                        break;
+                    }
                     // walk blends into run as it speeds up
                     float run = Mth.clamp((limbAmount - 0.55f) / 0.35f, 0f, 1f);
                     walk("walk", limbSwing, limbAmount * (1f - run), 1.6f, 2.0f);

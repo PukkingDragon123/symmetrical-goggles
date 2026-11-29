@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import dev.lowpix.winterworks.end.Eclipse;
 import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndItems;
+import dev.lowpix.winterworks.registry.EndParticles;
 import dev.lowpix.winterworks.registry.EndSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -108,6 +109,19 @@ public class EndBloomBlock extends BushBlock {
         }
     }
 
+    /** Client: an open bloom with its bulb sheds glowing pollen that drifts up and away (a closed one now and then). */
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource r) {
+        boolean open = state.getValue(OPEN) && state.getValue(BULB);
+        if (r.nextInt(open ? 3 : 24) != 0) {
+            return;
+        }
+        Vec3 off = state.getOffset(level, pos);
+        level.addParticle(EndParticles.END_POLLEN, pos.getX() + 0.5 + off.x + (r.nextDouble() - 0.5) * 0.5,
+                pos.getY() + (open ? 0.45 : 0.3) + r.nextDouble() * 0.3, pos.getZ() + 0.5 + off.z + (r.nextDouble() - 0.5) * 0.5,
+                0, 0, 0);
+    }
+
     // ------------------------------------------------------------------------------------------ the bulb
 
     public static boolean isShears(ItemStack stack) {
@@ -126,6 +140,7 @@ public class EndBloomBlock extends BushBlock {
         if (!level.isClientSide) {
             level.setBlock(pos, state.setValue(BULB, false), Block.UPDATE_ALL);
             popResource(level, pos, new ItemStack(EndItems.END_BULB));
+            popResource(level, pos, new ItemStack(EndItems.END_POLLEN, 1 + level.random.nextInt(2)));   // and its pollen
             level.playSound(null, pos, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 1.0f, 1.3f);
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             level.gameEvent(player, GameEvent.SHEAR, pos);

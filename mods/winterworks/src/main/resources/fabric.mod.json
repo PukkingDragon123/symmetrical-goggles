@@ -22,6 +22,7 @@
       "dev.lowpix.winterworks.test.ExpressTests",
       "dev.lowpix.winterworks.test.ColdTests",
       "dev.lowpix.winterworks.test.BossTests",
+      "dev.lowpix.winterworks.test.DenTests",
       "dev.lowpix.winterworks.test.BearTests",
       "dev.lowpix.winterworks.test.DaggerTests",
       "dev.lowpix.winterworks.test.AmberTests",

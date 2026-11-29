@@ -10,6 +10,7 @@ import dev.lowpix.winterworks.registry.EndEntities;
 import dev.lowpix.winterworks.registry.EndItems;
 import dev.lowpix.winterworks.registry.EndParticles;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
@@ -17,9 +18,11 @@ import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
@@ -41,7 +44,18 @@ public final class EndGearClient {
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.MONOLITH_WAND, new MonolithWandRenderer());
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.END_GLIDER, new EndGliderRenderer());
         EntityRendererRegistry.register(EndEntities.DRAGONLING, DragonlingRenderer::new);
-        ParticleFactoryRegistry.getInstance().register(EndParticles.OBSIDIAN_CRACK, ObsidianCrackParticle.Provider::new);
+        ParticleFactoryRegistry pf = ParticleFactoryRegistry.getInstance();
+        pf.register(EndParticles.OBSIDIAN_CRACK, ObsidianCrackParticle.Provider::new);
+        pf.register(EndParticles.GLIDER_ROCK, s -> new GliderParticle.Provider(s, GliderParticle.Kind.ROCK));
+        pf.register(EndParticles.GLIDER_SPARK, s -> new GliderParticle.Provider(s, GliderParticle.Kind.SPARK));
+        pf.register(EndParticles.GLIDER_EMBER, s -> new GliderParticle.Provider(s, GliderParticle.Kind.EMBER));
+        pf.register(EndParticles.END_POLLEN, s -> new GliderParticle.Provider(s, GliderParticle.Kind.POLLEN));
+        HudRenderCallback.EVENT.register(GliderHud::render);
+        ItemTooltipCallback.EVENT.register((stack, ctx, type, lines) -> {
+            if (stack.is(EndItems.END_POLLEN)) {
+                lines.add(Component.translatable("item.winterworks.end_pollen.tip").withStyle(ChatFormatting.GRAY));
+            }
+        });
 
         // item model overrides: the shield's blocking pose; the cracked dragon eggs (item/dragon_egg_cracked_1, _2)
         ItemProperties.register(EndItems.OBSIDIAN_SHIELD, ResourceLocation.withDefaultNamespace("blocking"),
@@ -78,6 +92,7 @@ public final class EndGearClient {
             }
         });
         EndGearShots.init();
+        GliderShots.init();
     }
 
     /** The local player is petrified: no turning, no input, no attacking or using. */
