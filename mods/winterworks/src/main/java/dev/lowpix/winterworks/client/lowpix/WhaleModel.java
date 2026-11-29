@@ -262,8 +262,8 @@ public final class WhaleModel {
         PartDefinition p_splash_guard_lip = p_splash_guard.addOrReplaceChild("splash_guard_lip", CubeListBuilder.create().texOffs(792, 1497).addBox(-7F, -1F, -3F, 14F, 2F, 6F, CubeDeformation.NONE), PartPose.offset(0F, -2.5F, 1F));
         PartDefinition p_blowhole = p_head.addOrReplaceChild("blowhole", CubeListBuilder.create().texOffs(626, 1497).addBox(-8F, -1F, -5F, 16F, 1F, 10F, CubeDeformation.NONE), PartPose.offset(0F, -32F, -30F));
         PartDefinition p_spout = p_blowhole.addOrReplaceChild("spout", CubeListBuilder.create(), PartPose.offset(0F, -1F, 0F));
-        PartDefinition p_eye_l = p_head.addOrReplaceChild("eye_l", CubeListBuilder.create(), PartPose.offset(54.5F, -0.1579F, 4F));
-        PartDefinition p_eye_r = p_head.addOrReplaceChild("eye_r", CubeListBuilder.create(), PartPose.offset(-54.5F, -0.1579F, 4F));
+        PartDefinition p_eye_l = p_head.addOrReplaceChild("eye_l", CubeListBuilder.create(), PartPose.offset(54.5F, 2.5F, 12F));
+        PartDefinition p_eye_r = p_head.addOrReplaceChild("eye_r", CubeListBuilder.create(), PartPose.offset(-54.5F, 2.5F, 12F));
         PartDefinition p_skull = p_head.addOrReplaceChild("skull", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
         PartDefinition p_skull_b = p_head.addOrReplaceChild("skull_b", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));
         PartDefinition p_lip_up = p_head.addOrReplaceChild("lip_up", CubeListBuilder.create(), PartPose.offset(0F, 0F, 0F));

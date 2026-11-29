@@ -763,10 +763,10 @@ def bevelled(layer, shadow=-1.2, highlight=0.8, sh=1, hl=1, **kw):
 def angler_look(k=1.0):
     """The anglerfish paint, shared by the female (k = 1) and the male (k: his size against hers): the female's ramps
     (warm brown-black velvet skin, plum shadows, a dusty-rose sheen; wine-red maw; glassy ivory fangs; milky eyes),
-    and styles: lit backs, shaded flanks, dark bellies; pale freckle pores and raised warts with a bevel, darker
+    and styles: lit backs, shaded flanks, dark bellies; live eyes (a glossy pupil in a thin dull-gold iris); pale freckle pores and raised warts with a bevel, darker
     mottling, a lit lip on every edge facing the light, ribbed fins with pale torn edges. Returns
     (ramps, brush, styles, eye_art, eye_key)."""
-    R_ = ramps("maw", "tooth", "milk", "lureglow", "pupil",
+    R_ = ramps("maw", "tooth", "milk", "lureglow", "pupil", "amber",
                abyss=["#060407", "#0c070c", "#140b12", "#1c1018", "#25151d", "#2f1b23", "#3a2229", "#462a30",
                       "#533338", "#623d41", "#72484b", "#845557", "#986465"])
     brush = finish_brush(k)
@@ -848,13 +848,11 @@ def angler_look(k=1.0):
                  "art_key": {"1": "lureglow:1", "2": "lureglow:1", "3": "lureglow:2", "4": "lureglow:3",
                              "5": "lureglow:4", "6": "lureglow:5"}},
     }
-    # the eyes: small, milky and round, a round dark pupil and a catch-light, in a dark lid ring (the first models'
-    # high-res eye)
-    eye_art = eyeball(8, 8, 6, 6, iris=4, lid_shade=1)
-    eye_art[3] = eye_art[3][:3] + "W" + eye_art[3][4:]
-    eye_key = {"L": "abyss:4", "k": "abyss:1", "u": "abyss:0", "l": "abyss:7", "d": "milk:3", "s": "milk:5",
-               "S": "milk:6", "o": "milk:1", "i": "milk:2", "I": "milk:3", "J": "milk:4", "c": "milk:5",
-               "p": "pupil:0", "q": "milk:1", "W": "milk:7", "w": "milk:6"}
+    # the eyes (round 5, the user: "the anglerfish is blind"): alive, glossy eyes: a dark pupil filling most of the
+    # eye, a thin ring of dull gold iris (darker under the lid, lit low), one bright highlight texel, in a dark lid ring
+    eye_art = disc_eye(8, iris=6, pupil=4)
+    eye_key = {"k": "abyss:1", "i": "amber:2", "I": "amber:3", "J": "amber:5", "p": "pupil:0", "w": "pupil:1",
+               "W": "milk:7"}
     return R_, brush, styles, eye_art, eye_key
 
 
@@ -963,3 +961,27 @@ class Cells:
         i1, i2 = np.argsort(d)[:2]
         c = C[i1]
         return float(d[i1]), float(d[i2] - d[i1]), int(c[0] * 73856093) ^ int(c[1] * 19349663) ^ int(c[2] * 83492791)
+
+
+def whale_eye(eye_w=4, eye_h=3):
+    """A whale's eye for flat_eye (round 5, the user: "the whale eyes look weird"): small, dark and calm, set in a
+    slightly darker patch of skin: 'd' the patch, 'c' a subtle lid crease over the eye, 'p' the eye (dark brown-black,
+    an almond: its corners trimmed), 'W' one tiny highlight texel at its upper front, 'l' a faint lower lid. Column 0
+    is the eye's front. No ring, no light iris."""
+    W, H = eye_w + 4, eye_h + 4
+    rows = [["."] * W for _ in range(H)]
+    for y in range(H):
+        for x in range(W):
+            u, v = (x + 0.5 - W / 2) / (W / 2), (y + 0.5 - H / 2) / (H / 2)
+            if u * u + v * v <= 1.15:
+                rows[y][x] = "d"
+    for x in range(1, W - 1):
+        rows[1][x] = "c"
+    for k in range(eye_h):
+        for j in range(eye_w):
+            corner = (k in (0, eye_h - 1)) and (j == eye_w - 1) and eye_w >= 3
+            rows[2 + k][2 + j] = "d" if corner else "p"
+    rows[2][3 if eye_w >= 3 else 2] = "W"
+    for j in range(eye_w):
+        rows[2 + eye_h][2 + j] = "l"
+    return ["".join(r_) for r_ in rows]

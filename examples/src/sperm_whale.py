@@ -43,7 +43,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (FINISH_LIGHT, LIGHT, bevelled, finish_brush, finish_rim, LR, M, ROOT, Rig, add, barnacle_cluster, dump, flat_eye, keep_names,  # noqa
+from sea_detail_kit import (FINISH_LIGHT, LIGHT, whale_eye, bevelled, finish_brush, finish_rim, LR, M, ROOT, Rig, add, barnacle_cluster, dump, flat_eye, keep_names,  # noqa
                             keys, osc, pos, r, ramps, ring, round_eye, sc, shake, spikes, timeline, wave)
 
 DENSITY = 1
@@ -101,8 +101,7 @@ part("blowhole", "head", [16, 1, 12], "blowhole", at=(0, 96, 139), centre=(0, 96
 bone("spout", "blowhole", at=(0, 97, 139))
 for s in (1, -1):
     n = LR(s)
-    bone(f"eye_{n}", "head", at=M((51, 49, 112), s))           # the eye is painted flat on its patch (below)
-    part(f"eye_patch_{n}", "head", [1, 16, 20], "hide_head", centre=M((50.5, 50, 114), s))
+    bone(f"eye_{n}", "head", at=M((50, 55, 106), s))           # the eye is painted flat on the skull (below)
     # baleen: a comb of plates hanging inside the upper jaw (seen when the mouth opens)
     card(f"baleen_{n}", "head", BALEEN, "baleen", at=M((40, 42, 150), s), offset=(0, -3.0, 0), plane="yz",
          rot=(0, s * -6, 0))
@@ -234,12 +233,13 @@ styles = {
                              "key": {"b": "barnacle:5", "B": "barnacle:7", "o": "barnacle:1", "r": "barnacle:3"}}]},
 }
 
-# the eyes: the same small round eye, painted flat on each eye patch's outer face (no box sticking out)
-EYE_KEY = {"k": "whale:1", "i": "baleen:3", "I": "baleen:4", "J": "baleen:6", "p": "pupil:0", "W": "cream:7"}
-for s in (1, -1):
-    flat_eye(R, f"eye_patch_{LR(s)}", (51, 49, 112), round_eye(10, pupil=4), EYE_KEY)
+# the eyes (round 5): small, dark and calm, low and far back on the skull's side just above the jaw line, in a
+# slightly darker patch of skin with a subtle lid crease, one tiny highlight; painted flat (no patch box any more)
+EYE_KEY = {"d": "whale:3", "c": "whale:1", "p": "pupil:1", "W": "belly:3", "l": "whale:4"}
+flat_eye(R, "skull", (50, 55, 106), whale_eye(4, 3), EYE_KEY)
 # the blue whale's bone names, so the gameplay code drives both whales the same way
-keep_names(R, {"tail_2": "tail_1", **{f"chin_barnacles_{k}": "chin" for k in range(3)}})
+keep_names(R, {"tail_2": "tail_1", "eye_patch_l": "head", "eye_patch_r": "head",
+               **{f"chin_barnacles_{k}": "chin" for k in range(3)}})
 # barnacle crusts on the chin's front and the jaw's front corners
 for pid, face, at, w, h, seed in (("chin", "front", "center", 30, 9, 21),
                                   ("jaw_front", "right", "bottom-left", 14, 7, 22),

@@ -85,6 +85,17 @@
     "#0a0a0e",
     "#131318"
    ],
+   "amber": [
+    "#1d1004",
+    "#352008",
+    "#52330c",
+    "#714a12",
+    "#92651b",
+    "#b38328",
+    "#cfa13d",
+    "#e6c15e",
+    "#f6df8e"
+   ],
    "abyss": [
     "#060407",
     "#0c070c",
@@ -1279,14 +1290,14 @@
       "face": "left",
       "at": "top-left",
       "art": [
-       "..kkLLLLkk.",
-       "..kLuuuuLk.",
-       "..LusiisuL.",
-       "..LsIpWisL.",
-       "..LsIppIsL.",
-       "..LdsJJsdL.",
-       "..kldssdlk.",
-       "..kkllllkk.",
+       "....kkkk...",
+       "...kiiiik..",
+       "..kiippiik.",
+       "..kIpppWIk.",
+       "..kIppwpIk.",
+       "..kJJppJJk.",
+       "...kJJJJk..",
+       "....kkkk...",
        "...........",
        "...........",
        "...........",
@@ -1295,36 +1306,27 @@
        "..........."
       ],
       "key": {
-       "L": "abyss:4",
        "k": "abyss:1",
-       "u": "abyss:0",
-       "l": "abyss:7",
-       "d": "milk:3",
-       "s": "milk:5",
-       "S": "milk:6",
-       "o": "milk:1",
-       "i": "milk:2",
-       "I": "milk:3",
-       "J": "milk:4",
-       "c": "milk:5",
+       "i": "amber:2",
+       "I": "amber:3",
+       "J": "amber:5",
        "p": "pupil:0",
-       "q": "milk:1",
-       "W": "milk:7",
-       "w": "milk:6"
+       "w": "pupil:1",
+       "W": "milk:7"
       }
      },
      {
       "face": "right",
       "at": "top-left",
       "art": [
-       ".kkLLLLkk..",
-       ".kLuuuuLk..",
-       ".LusiisuL..",
-       ".LsiWpIsL..",
-       ".LsIppIsL..",
-       ".LdsJJsdL..",
-       ".kldssdlk..",
-       ".kkllllkk..",
+       "...kkkk....",
+       "..kiiiik...",
+       ".kiippiik..",
+       ".kIWpppIk..",
+       ".kIpwppIk..",
+       ".kJJppJJk..",
+       "..kJJJJk...",
+       "...kkkk....",
        "...........",
        "...........",
        "...........",
@@ -1333,22 +1335,13 @@
        "..........."
       ],
       "key": {
-       "L": "abyss:4",
        "k": "abyss:1",
-       "u": "abyss:0",
-       "l": "abyss:7",
-       "d": "milk:3",
-       "s": "milk:5",
-       "S": "milk:6",
-       "o": "milk:1",
-       "i": "milk:2",
-       "I": "milk:3",
-       "J": "milk:4",
-       "c": "milk:5",
+       "i": "amber:2",
+       "I": "amber:3",
+       "J": "amber:5",
        "p": "pupil:0",
-       "q": "milk:1",
-       "W": "milk:7",
-       "w": "milk:6"
+       "w": "pupil:1",
+       "W": "milk:7"
       }
      }
     ]

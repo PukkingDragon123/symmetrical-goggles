@@ -12,7 +12,7 @@
   ],
   "atlas_fill": 0.661,
   "texel_density": 1.0,
-  "colors_used": 27,
+  "colors_used": 25,
   "palette": {
     "pupil": [
       "#040406",
@@ -46,6 +46,10 @@
     "glint": [
       "#9fa4a8",
       "#e9ecee"
+    ],
+    "eyeb": [
+      "#140d0a",
+      "#241811"
     ],
     "whale": [
       "#151c24",

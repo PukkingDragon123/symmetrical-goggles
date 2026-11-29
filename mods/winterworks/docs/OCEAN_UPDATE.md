@@ -345,15 +345,18 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
 Lowpix coordinates (Y up, front +Z, feet at y=0); MC model space is (x, 24-y, -z). Draw every creature with
 `entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. **Round 5** (the
 user: "Remove the blob fish, and the turtle more like the old design... make all models polished, detailed, high
-quality, not lazy ugly texturing"; then "the turtle matches the armour"): every ocean creature repainted to one
+quality, not lazy ugly texturing"; then "Turtle: start from 0", "the anglerfish is blind", "the whale eyes look
+weird"): every ocean creature repainted to one
 finish (`sea_detail_kit`: clean stroke clusters, no noise layers, one light from the top left and front, lit tops,
 shaded sides, darker undersides, crisp lit edges and darker, never black, shaded ones, purposeful markings with a
-painted bevel); the male anglerfish is a small anglerfish in the female's style (no more blob fish); the sea turtles
-are built and painted like the Turtle Shell diving gear's carapace (the same scute painter and palette: the gear is
-made from this turtle's shell). Shapes, sizes, render scales, bones, clips and locators are otherwise unchanged
-(the whales' `deck`, `spout` and `mouth` included). Eyes are the first models' high-res round eyes, painted flat on
-the head, never a box sticking out (`eye_l`/`eye_r` are empty bones at the painted eyes); the turtles' `lid_l/r` are
-lids hidden just inside the head that a blink pushes out over the eye. Every part name of the earlier models still
+painted bevel); the male anglerfish is a small anglerfish in the female's style (no more blob fish); the sea
+turtles are a new design from scratch. Shapes, sizes, render scales, bones, clips and locators are otherwise
+unchanged (the whales' `deck`, `spout` and `mouth` included). Eyes are painted flat on the head, never a box
+sticking out (`eye_l`/`eye_r` are empty bones at the painted eyes): the anglerfish have alive eyes (a glossy dark
+pupil filling most of the eye, a thin dull-gold iris ring, one bright highlight texel); the whales small, dark, calm
+eyes low and far back just above the corner of the mouth (in a slightly darker patch with a lid crease, one tiny
+highlight; `sea_detail_kit.whale_eye`); the turtles small amber side eyes. The turtles' `lid_l/r` are lids hidden
+just inside the head that a blink pushes out over the eye. Every part name of the earlier models still
 exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots/ocean_round5_art.png`.
 * Texture sizes below are the exported PNGs (at density 2 the PNG is twice the model's UV size,
   `<Name>Model.TEXTURE_WIDTH/HEIGHT`).
@@ -375,7 +378,7 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   `Anglerfish.MALE_PIVOT_Y` (read from the export), drawn at 0.3): the female's construction at 0.32 of her size
   (`body`, `rump`, `head`, `crown`, `face`, `snout`, warts, brows) with her paint (`sea_detail_kit.angler_look`):
   dark velvet skin, warts, pale freckles, a lateral line; an underbite jaw with glassy hooked fangs (`teeth_front`,
-  `teeth_l/r`, `teeth_up`); her milky round eyes painted flat (bigger for his size); ragged fins and a fan tail; a
+  `teeth_l/r`, `teeth_up`); her live eyes painted flat (bigger for his size); ragged fins and a fan tail; a
   tiny stubby lure (`stalk`, `lure`, `lure_bulb`: a dull bulb, no glow). Bones body, head, jaw, teeth, fin_l/r,
   fin_top, fin_anal, tail, tail_fin, eye_l/r, stalk, lure; locator `bite` (0,2.6,5.1), the top of the lower jaw's
   tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops: clamped on by the jaw, the body trailing back and down about
@@ -385,28 +388,29 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   coral and cream bands with a bevel and a dark hairline, banded rays over a pale spotted membrane; 22.8 x 20.8 x 18
   px with the fans and spines, texture 256x256, body pivot y 8.5): `fins` (fin_l/r), `spines` (spine_0..5), jaw, tail, tail_fin, fin_pelvic_l/r, fin_soft, fin_anal,
   eye_l/r. Clips swim 2.0 (loop), hunt 0.5, flare 0.8.
-* **Sea turtles** (round 5, the user: "the turtle matches the armour": the turtle the Turtle Shell diving gear's
-  carapace comes from; `sea_turtle` density 2, 41.6 x 10.3 x 38.5 px with the flippers spread (a 21 x 25 px shell),
-  texture 256x256, body pivot y 2.5; `sea_turtle_baby` density 2 built at 2x, 23.6 x 6.7 x 21.6 px, texture
-  128x256): the carapace is built and painted the gear's way (`turtle_shell_armor.py`'s `scute` painter and palette):
-  a dome of rotated scute plates on an ellipsoid, all on `shell`: `vertebral_0..4` (baby 0..3), `costal_l0..3` /
-  `costal_r0..3` (baby 0..2), `nuchal`, green with dark seams, lit lips, growth rings, gold-brown areolas and
-  tortoiseshell flames; a ring of `marginal_*` plates (22, baby 16) tilted out over the rim and trimmed in
-  prismarine; a dark `shell_core_0..3` under them showing in the seams. The plastron is `body` (cream horn plates);
-  `skin_band` between. The head (`neck`->`head` with `_y`, `_z`, `_m`) is olive skin in crisp rows of scales with a
-  pale reticulation, a pale chin, a heavy green brow plate over each eye (`brow_l/r`), a hooked beak of polished
-  tortoiseshell horn with a pale cutting edge (`beak`, `beak_hook` on the adult), `jaw` (`jaw_plate`); long
-  two-jointed front flippers (`flipper_f?`, `_tip`, `_end`, a `claw_f?` card on the adult) and short hind ones
-  (`flipper_b?`, `_end` on the adult) in dark-outlined scales with a pale leading edge and pale undersides; `tail`.
-  Every texel is painted (stamps; the spec's light is 0, as on the gear). Eyes: the first models' round amber eyes
-  painted flat (eye_l/r empty bones at (+-3.25,4.75,18.5), the baby's (+-3.5,3.5,10)); `lid_l/r` are lids hidden one
-  texel inside the head: scale x up by 0.236 (the baby's 0.217) to push them out over the eye (a closed-eye line).
-  The other designs' names (`shell_0..4`, `shell_serration`, `core_*`, `crown`, `snout`, `face`, `chin`,
-  `flipper_f?_point`, ...) are empty bones. Clips idle 4.0, walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig
-  2.0, hide 0.5 (one-shot: hold its last frame while hidden), hidden 3.0 (loop: the hidden pose breathing, a nervous
-  shiver), peek 1.8 (from hidden: the head creeps out, looks left and right, then everything comes out to the rest
-  pose). Hidden, the neck is pulled back 10.5 px (the baby's 6) and down so only the beak shows under the front rim;
-  the flippers fold back.
+* **Sea turtles** (round 5, the user: "Turtle: start from 0": a new design; `sea_turtle` density 2, 42.7 x 8.2 x
+  35.9 px with the flippers spread (about a 24 x 27 px shell), texture 256x256, body pivot y 1.8; `sea_turtle_baby`
+  density 2 built at 2x, 26.4 x 5.4 x 21.3 px, texture 128x256): a green sea turtle in a Minecraft style (three
+  silhouette candidates tried, a faceted box shell, a rounded box shell and this ringed dome). The carapace, all on
+  `shell`: a low, wide, gently domed ring of facets laid on a superellipse dome (`shell_top`, `shell_0_*` (8),
+  `shell_1_*` (14, the baby 12), each turned along the outline: a rounded teardrop plan) over a dark core
+  (`shell_core`, `shell_core_hi`); the scutes painted over it in plan (five vertebrals, four costals a side, twenty
+  marginals; the baby 4, 3, 16): warm brown tortoiseshell with olive and amber streaks radiating from each growth
+  centre, dark seams with a lit lip, a light highlight along each facet's lit edge. The plastron is `body` (cream
+  paired plates; its edge shows at the sides under the rim), `skin_band` over it. The head (`neck`->`head`, a bone:
+  `head_skull`, `head_top`, `head_face`) tapers to a hooked beak of dark horn with a pale cutting edge (`beak`,
+  `beak_hook` on the adult, `jaw` with `jaw_plate`); olive-brown head plates outlined in pale olive, a pale chin;
+  small amber side eyes (a dark round pupil, a catch-light) painted flat (eye_l/r empty bones at (+-2.5,4.2,15),
+  the baby's (+-2.25,2.8,8)). Broad paddle front flippers in three tapering segments (`flipper_f?`, `_tip`, `_end`,
+  a `claw_f?` card on the adult), short rounded rear flippers (`flipper_b?`, `_end` on the adult), a short `tail`,
+  all in rows of dark-outlined scales with a pale leading edge and pale undersides. Every texel is painted (stamps;
+  the spec's light is 0). `lid_l/r` are lids hidden one texel inside the skull: scale x up by 0.325 (the baby's
+  0.371) to push them out over the eye (a closed-eye line). Earlier names (`vertebral_*`, `costal_*`, `marginal_*`,
+  `nuchal`, `shell_serration`, `core_*`, `crown`, `snout`, `chin`, `brow_l/r`, ...) are empty bones. Clips idle 4.0,
+  walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0, hide 0.5 (one-shot: hold its last frame while hidden),
+  hidden 3.0 (loop: the hidden pose breathing, a nervous shiver), peek 1.8 (from hidden: the head creeps out, looks
+  left and right, then everything comes out to the rest pose). Hidden, the neck is pulled back 9.1 px (the baby's
+  6.6) and down so only the beak shows under the front rim; the flippers fold back.
 * **Elder Guardian** (round 4: vanilla's own look; there is no model, texture or renderer of ours). Its effects start on
   vanilla's model (GuardianModel at `ElderGuardian.ELDER_SIZE_SCALE`, 2.35). The body turns with the head about a pivot
   1.501 x 2.35 = 3.53 blocks above its feet and hangs 16 model px below it. The **eye** is on the front face at the
@@ -427,14 +431,14 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   jaw (`jaw_<i>`), a splash guard before twin blowholes, the throat's pleats on a pleated pouch (`throat_<i>`, under
   the chest: scale `throat` in y to balloon it), long slim pointed flippers (`fin_l/r`, `_tip`, `_point`), a small
   dorsal fin far back, broad notched flukes; mottled blue-grey skin with light speckles, a paler belly, a few pale
-  scars and barnacles; a small round eye painted flat. **No deck plate**: the back is shaped naturally; gameplay
+  scars and barnacles; a small dark eye painted flat low on the jaw line (round 5). **No deck plate**: the back is shaped naturally; gameplay
   makes the 9 x 21 deck an invisible flat surface at `deck` (0,92,-2) = MC (0,-68,2), on the centreline at the top
   of the back, spanning z 166..-170 (between the blowholes in front and the dorsal fin behind). The back's top under
   each of the 21 block rows, front to back (centre z: top y): 158: 78, 142: 84.5, 126: 84.5, 110-78: 88.5,
   62-30: 91, 14 to -18: 92, -34 to -66: 91, -82 to -114: 88.5, -130 to -162: 85.5 (at most 14 px, under a block,
   below the deck; 4-8 px over most of it). Locators `spout` (0,79,180) (the blowholes' top), `mouth` (0,28,230)
   (inside the mouth, on the jaw). Bones body (0,46,0), head (0,46,150), rostrum, jaw (hinge (0,39,146)), jaw_bone,
-  blowhole, throat, eye_l/r ((+-54.5,46.2,146)), fin_l/r (+`_tip`), dorsal, tail_0 (z -148), tail_1 (-200), tail_2
+  blowhole, throat, eye_l/r ((+-54.5,43.5,138)), fin_l/r (+`_tip`), dorsal, tail_0 (z -148), tail_1 (-200), tail_2
   (-250), fluke (-292), fluke_l/r (+`_tip`), baleen_l/r (cards inside the mouth). Four colour variants on the one
   model: `whale_{slate,blue,dusk,white}.png` (`whale.png` is slate; dusk has the yellowish "sulphur-bottom" belly,
   white is the rare pale one). No glow. Clips (unchanged names and timings): swim 4.0, idle 6.0, sing 8.0 (loops),
@@ -449,9 +453,10 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   repainted (clean strokes, bevelled pale mottles, darker blotches over the belly's wavy edge, long pale scars, the
   chin's barnacles painted as crusts (`chin_barnacles_*` are empty bones now), a smooth nicked fluke edge in place
   of the serrated one); density 1, texture 1024x2048; 183.2 x 102.4 x 428.1 px = 11.5 x 6.4 x 26.8 blocks, the lowest
-  point at y 0): the box-built dark blue-grey whale with the flat back (y 96 over x -42..42, z -36..152), its round
-  eyes painted flat on the eye patches. Locators `deck` (0,96,20), `spout` (0,97,139), `mouth` (0,46,176). Bones body (pivot (0,52,30)),
-  head (0,56,98), rostrum, jaw (hinge (0,40,98)), jaw_bone, blowhole, throat, eye_l/r (empty, (+-51,49,112)),
+  point at y 0): the box-built dark blue-grey whale with the flat back (y 96 over x -42..42, z -36..152), its small
+  dark eyes painted flat on the skull's sides just above the jaw line (the eye patch boxes are gone: `eye_patch_l/r`
+  are empty bones). Locators `deck` (0,96,20), `spout` (0,97,139), `mouth` (0,46,176). Bones body (pivot (0,52,30)),
+  head (0,56,98), rostrum, jaw (hinge (0,40,98)), jaw_bone, blowhole, throat, eye_l/r (empty, (+-50,55,106)),
   fin_l/r (+`_tip`), dorsal, tail_0 (z -36), tail_1 (-122), tail_2 (empty, for the blue whale's name), fluke (-166),
   fluke_l/r (+`_tip`), baleen_l/r. The same clips as the whale. One texture (`sperm_whale.png`), no variants.
 * **Calm Seas** (round 2): potion colour `0x5FC9B8` (a soft sea-foam teal); effect icon

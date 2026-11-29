@@ -1,30 +1,30 @@
 """Builds examples/sea_turtle.json and examples/sea_turtle_baby.json: the sea turtles (Winterworks, Tides & Treasures;
-round 5: the turtle the Turtle Shell diving gear comes from).
+round 5, designed from scratch: the user's "Turtle: start from 0").
 
     python examples/src/sea_turtle.py
 
-The user (round 5): "the turtle matches the armour". The shell is built and painted exactly the way the Turtle Shell
-diving gear's carapace is (turtle_shell_armor.py), by the same painter in the same palette, so the gear reads as made
-from this turtle's shell:
+A green sea turtle in a Minecraft style, proportioned after real green turtles and vanilla's turtle (three silhouette
+candidates were tried: a faceted box shell, a rounded box shell and this ringed dome; the ringed dome won: a rounded,
+teardrop plan and a gentle dome without stacked slabs):
 
-* **The carapace**: a dome of scute plates, each a rotated box laid flat on an ellipsoid (sea_life_kit.frame_from):
-  five vertebrals down the ridge and four costals a side (the hatchling: four and three), green scutes with a dark seam,
-  a lip lit on the edges facing the light, growth rings, a gold-brown areola and tortoiseshell flames (the gear's
-  `scute` painter); a ring of marginal plates round the rim trimmed in prismarine (the gear's trim), a nuchal plate
-  over the neck; under the plates a dark shell core that shows only in the seams.
-* **The plastron**: the gear's cream horn in paired plates, a seam down the midline, lips lit on the light's side.
-* **The head**: a chunky, beaked skull of nested boxes: olive plates outlined in pale cream (a sea turtle's
-  reticulated head scales), a heavy brow plate over each eye, a pale chin and throat, a hooked beak of polished cream
-  horn with a pale cutting edge; the first models' round amber eyes painted flat on its sides (`eye_l/r` are empty
-  bones there) and `lid_l/r` lids hidden one texel inside the head (a blink scales them out along x by LID_SHUT).
-* **The flippers**: long two-jointed front flippers (a claw on the leading edge) and short hind ones, in the same
-  plated skin with a pale leading edge and pale undersides.
+* **Shell**: a low, wide, gently domed carapace of facets laid on a superellipse dome, a top facet, a ring of eight
+  and a rim ring of fourteen (the hatchling twelve), each turned to run along the outline, so the plan is a rounded
+  teardrop, a little narrower behind; a dark core under them shows only in the joins. The scutes are painted over the
+  facets in plan: five vertebrals, four costals a side and a ring of twenty marginals (the hatchling four, three,
+  sixteen), warm brown tortoiseshell with olive and amber streaks radiating from each scute's growth centre, dark
+  olive seams with a lit lip, the marginals more olive; every facet edge has a light highlight on its lit side.
+* **Plastron**: cream, paired plates either side of a midline seam; its edge shows at the sides under the rim.
+* **Head**: tapered: a rounded skull (a stepped top), a narrower face and a hooked beak of dark horn with a pale
+  cutting edge; olive-brown head plates outlined in pale cream (a green turtle's head scales), a pale chin; small
+  side eyes (an amber iris, a dark round pupil, a catch-light) painted flat; lids `lid_l/r` hidden one texel inside
+  the head, scaled out along x by LID_SHUT to close the eyes.
+* **Flippers**: broad paddle front flippers in three tapering segments (a claw on the leading edge), short rounded
+  rear flippers, all in rows of pale-edged scales with a pale leading edge and pale undersides; a short tail.
+* **Baby** (`sea_turtle_baby`): the cute hatchling: the same build with a relatively bigger head, eyes and flippers,
+  made at twice its in-game size (drawn at 0.5).
 
-Every texel is painted here (the gear's way: light from the top left and front, lit and shaded edges per face).
-**Adult**: a 21 x 25 px shell, about 40 px from beak to tail, flippers spread about 42 px. **Baby** (`sea_turtle_baby`,
-made at twice its in-game size, drawn at 0.5): the same build with a hatchling's big head and oversized flippers.
-
-Units are Minecraft pixels (16 per block), density 2 (the gear's): every box is a whole number of texels, so both
+Every texel is painted here (light from the top left and front, lit and shaded edges per face; no outlines, no
+sawtooth). Units are Minecraft pixels (16 per block), density 2: every box is a whole number of texels, so both
 models export 1:1 to vanilla entity models:
 
     PYTHONHASHSEED=0 python -m lowpix mc export examples/sea_turtle.json --mod mods/winterworks --modid winterworks \
@@ -39,8 +39,8 @@ flipper_fl_end / flipper_fr_end, claw_fl / claw_fr, flipper_bl_end / flipper_br_
 4.0, walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0 (laying eggs; for the baby, digging out of the nest),
 **hide** 0.5 (head and flippers drawn in under the shell: hold its last frame while hidden), **hidden** 3.0 (loop:
 the hidden pose, breathing, a nervous shiver now and then), **peek** 1.8 (from hidden: the head creeps out, looks
-left and right, then everything comes back out to the rest pose). No glow. Part names from the other designs that
-this one does not draw stay as empty bones.
+left and right, then everything comes back out to the rest pose). No glow. Part names of the earlier designs stay
+as empty bones.
 """
 import math
 import os
@@ -49,282 +49,342 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (LR, M, ROOT, Rig, add, dump, flat_eye, ground_lock, keep_names, keys,  # noqa
-                            lit_shade, osc, pos, r, ramps, rest_on_ground, ring, round_eye, rounded, sc, shake,
-                            texel_paint, timeline)
+from sea_detail_kit import (LR, M, ROOT, Rig, add, dump, flat_eye, ground_lock, keep_names, keys, lit_shade,  # noqa
+                            osc, pos, r, ramps, rest_on_ground, ring, sc, shake, texel_paint, timeline)
 from sea_life_kit import frame_from  # noqa: E402
-from turtle_shell_armor import RAMPS as GEAR, scute  # noqa: E402  (the gear's palette and painters)
 
 DENSITY = 2
-RAMPS = dict(ramps("horn", "amber", "pupil"),
-             # the gear's green scutes, tortoiseshell, prismarine and cream horn
-             shell=GEAR["shell"], tort=GEAR["tort"], prism=GEAR["prism"], cream=GEAR["cream"],
-             # the skin: olive leather, a little warmer than the scutes' green
-             skin=["#121709", "#1a210d", "#232c12", "#2d3817", "#38441c", "#445122", "#515f29", "#5f6e31",
-                   "#6e7d3a", "#7f8d45", "#93a052", "#a9b363"])
+RAMPS = dict(ramps("amber", "pupil"),
+             # warm brown tortoiseshell
+             shell=["#170d07", "#24140a", "#33200f", "#452c14", "#583a1a", "#6c4920", "#805a28", "#956c31",
+                    "#aa7f3c", "#bf9449", "#d3aa5b", "#e5c272"],
+             # olive: the skin, the scutes' olive streaks and seams
+             olive=["#12160b", "#1b2110", "#252d16", "#30391c", "#3c4622", "#495429", "#576231", "#66723a",
+                    "#768244", "#88934f", "#9ba45d", "#b0b66e"],
+             # cream: the plastron, the skin's pale edges and undersides
+             cream=["#3d3420", "#54482b", "#6c5e38", "#857546", "#9e8d56", "#b6a568", "#cbbc7d", "#ddd095",
+                    "#ece2b0", "#f7f0d0"],
+             # the beak: dark horn
+             horn=["#14110b", "#211c12", "#30291a", "#413724", "#53472f", "#67593b", "#7c6c49", "#938058"])
 SIZES = {k_: len(v) for k_, v in RAMPS.items()}
-# the eyes: the first models' round amber eyes, painted flat on the head
-EYE_ART = {False: round_eye(6, pupil=2), True: round_eye(7, pupil=3)}
-EYE_KEY = {"k": "skin:1", "i": "amber:1", "I": "amber:2", "J": "amber:4", "p": "pupil:0", "W": "cream:10"}
-# the pale chin and throat start below this height (build coordinates): adult, baby
-CHIN_Y = {False: 3.25, True: 2.5}
+EYE_KEY = {"k": "olive:1", "i": "amber:3", "I": "amber:5", "J": "amber:7", "p": "pupil:0", "W": "cream:9"}
 # how far the hidden lids (lid_l/r) scale out along x to cover the eyes: adult, baby (set in build)
 LID_SHUT = {False: 0.0, True: 0.0}
-
-# the other designs' part names: empty bones here, so the mod's code still finds them
 OLD_NAMES = {**{f"core_{i}_{j}": "shell" for i in range(3) for j in range(3)},
              **{f"vertebral_{k}": "shell" for k in range(5)},
              **{f"costal_{n}{k}": "shell" for n in "lr" for k in range(4)},
              **{f"marginal_{k}": "shell" for k in range(26)},
-             **{f"shell_{k}": "shell" for k in range(5)}, "shell_serration": "shell",
-             "crown": "head", "snout": "head", "face": "head", "chin": "jaw", "flipper_bl_end": "flipper_bl",
+             **{f"shell_{k}": "shell" for k in range(5)}, "shell_serration": "shell", "nuchal": "shell",
+             "crown": "head", "snout": "head", "chin": "jaw", "flipper_bl_end": "flipper_bl",
              "flipper_br_end": "flipper_br", "beak_hook": "beak", "claw_fl": "flipper_fl_tip",
              "claw_fr": "flipper_fr_tip", "flipper_fl_end": "flipper_fl_tip", "flipper_fr_end": "flipper_fr_tip",
-             "flipper_fl_point": "flipper_fl_end", "flipper_fr_point": "flipper_fr_end"}
+             "flipper_fl_point": "flipper_fl_end", "flipper_fr_point": "flipper_fr_end", "brow_l": "head",
+             "brow_r": "head"}
 
-# the carapace (the shell's plan and dome) and its scutes: half width A, half length B, dome height HD over the rim
-# at y RIM, centred at z ZC; the plates: (x, z) in units of A and B, size [w, thickness, length]
-SHELL = {
-    False: {"A": 10.5, "B": 12.5, "HD": 6.0, "RIM": 4.25, "ZC": -0.5, "n_m": 22, "m_size": [3.5, 1, 3],
-            "vert": [((0, z), [5, 1, 5]) for z in (0.62, 0.31, 0.0, -0.31, -0.62)],
-            "cost": [((0.6, z), [6, 1, 6]) for z in (0.45, 0.15, -0.15, -0.45)],
-            "nuchal": ((0, 0.9), [4, 1, 2.5])},
-    True: {"A": 6.0, "B": 7.0, "HD": 4.0, "RIM": 3.25, "ZC": -0.5, "n_m": 16, "m_size": [2.5, 1, 2],
-           "vert": [((0, z), [3, 1, 3]) for z in (0.55, 0.18, -0.18, -0.55)],
-           "cost": [((0.6, z), [3.5, 1, 4]) for z in (0.36, 0.0, -0.36)],
-           "nuchal": ((0, 0.88), [2.5, 1, 1.5])},
-}
+# the builds: the shell's dome (half width A, half length B, height H over the rim at RIM, centred at z ZC, the
+# back BACK as long as the front, superellipse exponent P) and its facets: (count, radius, [width, length])
+ADULT = {"A": 11.0, "B": 12.5, "H": 5.0, "RIM": 3.5, "ZC": -0.5, "BACK": 0.9, "P": 2.2,
+         "top": [9, 12], "rings": [(8, 0.56, [7, 7.5]), (14, 0.88, [4.5, 6.5])],
+         "scutes": (5, 4, 20)}
+BABY = {"A": 6.25, "B": 7.0, "H": 3.25, "RIM": 2.75, "ZC": -0.5, "BACK": 0.9, "P": 2.2,
+        "top": [5, 6.5], "rings": [(8, 0.56, [4, 4.5]), (12, 0.88, [2.5, 4])],
+        "scutes": (4, 3, 16)}
 
 
-def scaly(cw, ch, base, chin=None, edge=False, folds=False, seam=("skin", 2.2)):
-    """The skin's painter, the gear's way: crisp rows of rounded scales laid out on each face (offset rows of cw x ch
-    texels): a one-texel seam round each scale (dark olive, or `seam`: the head's pale yellow-olive reticulation;
-    olive on the pale undersides), a lit lip along each scale's top, a shaded one along its foot, a tone a little
-    different per scale, the whole face lit by its direction with lit and shaded edges. `chin`: below this height
-    (build coordinates) the skin turns pale cream; `edge`: a flipper's leading edge is a pale stripe; `folds`: the
-    neck's skin folds (every other row darker)."""
+def turtle_eye(w, h):
+    """A small turtle eye w x h texels (column 0 at the front): a dark lid ring, an amber iris (darker under the lid,
+    lit low), a dark round pupil and a catch-light at its upper front."""
+    rows = [["."] * w for _ in range(h)]
+    cx, cy = w / 2.0, h / 2.0
+    for y in range(h):
+        for x in range(w):
+            dx, dy = (x + 0.5 - cx) / (w / 2.0), (y + 0.5 - cy) / (h / 2.0)
+            d = dx * dx + dy * dy
+            if d > 1.05:
+                continue
+            if d > 0.5:
+                rows[y][x] = "k"
+            elif abs(x + 0.5 - cx) < max(1.0, w * 0.2) and abs(y + 0.5 - cy) < max(1.0, h * 0.28):
+                rows[y][x] = "p"
+            else:
+                rows[y][x] = "i" if dy < -0.2 else ("J" if dy > 0.2 else "I")
+    holes = [(y, x) for y in range(h) for x in range(w) if rows[y][x] == "p"]
+    gy, gx = min(holes)
+    rows[gy][gx] = "W"
+    return ["".join(r_) for r_ in rows]
+
+
+def scute_centres(C):
+    """The scutes' growth centres in plan (x, z, kind)."""
+    A, B, ZC, BACK = C["A"], C["B"], C["ZC"], C["BACK"]
+    nv, nc, nm = C["scutes"]
+
+    def zb(v):
+        return ZC + v * (B if v >= 0 else B * BACK)
+    pts = [(0.0, zb(0.56 - 1.12 * k / (nv - 1)), "v") for k in range(nv)]
+    for s in (1, -1):
+        pts += [(s * A * 0.5, zb(0.44 - 0.88 * k / (nc - 1)), "c") for k in range(nc)]
+    for k in range(nm):
+        a = 2 * math.pi * (k + 0.5) / nm
+        pts.append((math.sin(a) * A * 0.9, zb(math.cos(a) * 0.9), "m"))
+    return pts
+
+
+def shell_paint(C):
+    """The carapace's painter: the scutes in plan over the facets: warm brown tortoiseshell with olive and amber
+    streaks radiating from each scute's growth centre (set toward its back), the marginals more olive; a dark olive
+    seam, a lip one texel wide lit on the side facing the light; on the facets' edges a dark side with a light
+    highlight along the edge that faces the light; undersides dark."""
+    pts = scute_centres(C)
+    P_ = np.array([(x, z) for x, z, _ in pts])
+    kinds = [k_ for _, _, k_ in pts]
+    LXZ = np.array((-0.5, 0.7)) / math.hypot(0.5, 0.7)
+    phase = [(i * 2.399) % (2 * math.pi) for i in range(len(pts))]
+    tone = [6.0 + ((i * 7) % 5 - 2) * 0.25 for i in range(len(pts))]
+
     def fn(t):
-        pale = t.face == "bottom" or (chin is not None and float(t.p[1]) < chin)
-        if edge and t.face != "bottom" and float(t.q[2]) > float(t.size[2]) / 2 - 0.55:
-            return ("cream", lit_shade(t, 7.2, 1.4, 1.0))       # a flipper's pale leading edge
-        row = t.v // ch
-        off = (row % 2) * (cw // 2)
-        col = (t.u + off) // cw
-        lu, lv = (t.u + off) % cw, t.v % ch
-        var = (((col * 7 + row * 13 + len(t.face)) % 5) - 2) * 0.25
-        corner = lu == 1 and lv == 1
-        if lu == 0 or lv == 0 or corner:
-            if pale:
-                return ("skin", lit_shade(t, 5.6, 1.2, 0.6))
-            return (seam[0], lit_shade(t, seam[1], 1.2 if seam[1] < 4 else 1.4, 0.6))
-        ramp, b0 = ("cream", 6.8) if pale else ("skin", base)
-        if folds and not pale and row % 2:
-            b0 -= 1.0
-        i = lit_shade(t, b0 + var, 2.4, 1.2)
-        if lv == 1:
-            i += 1.3                                            # the scale's lit top
-        elif lv == ch - 1 and ch > 2:
-            i -= 0.9                                            # its shaded foot
-        return (ramp, i)
+        if t.face == "bottom":
+            return ("shell", 1.5)
+        if t.face != "top":
+            # a facet's edge: dark, a light highlight along the edge facing the light
+            return ("shell", 7.5) if t.edge > 0.25 else ("shell", lit_shade(t, 3.0, 1.2, 0.6))
+        x, z = float(t.p[0]), float(t.p[2])
+        d = np.hypot(P_[:, 0] - x, P_[:, 1] - z)
+        i1, i2 = (int(i) for i in np.argsort(d)[:2])
+        c1, c2 = P_[i1], P_[i2]
+        border = (d[i2] ** 2 - d[i1] ** 2) / (2 * max(float(np.linalg.norm(c2 - c1)), 1e-6))
+        kind = kinds[i1]
+        if border < 0.45:
+            return ("shell", lit_shade(t, 1.6, 1.0, 0.6))                          # the seam
+        tn = tone[i1] - (0.8 if kind == "m" else 0.0)
+        if border < 0.95:
+            lit_side = float((c2 - c1) @ LXZ) > 0
+            return ("shell", lit_shade(t, tn + (1.8 if lit_side else -1.0), 1.6, 0.8))
+        # the streaks radiate from a growth centre set toward the scute's back
+        gx, gz = c1[0], c1[1] - (0.9 if kind != "m" else 0.0)
+        ang = math.atan2(z - gz, x - gx)
+        w = math.sin(ang * 4 + phase[i1]) + 0.3 * math.sin(ang * 9 + phase[i1] * 2)
+        rr = math.hypot(x - gx, z - gz)
+        if kind != "m" and rr < 0.75:
+            return ("shell", lit_shade(t, 8.4, 1.4, 0.6))                          # the pale growth centre
+        if w > 1.0 and rr > 0.6:
+            return ("shell", lit_shade(t, tn + 2.2, 1.6, 0.8))                     # an amber streak
+        if w < -1.05 and rr > 0.9:
+            return ("olive", lit_shade(t, 5.2, 1.6, 0.8))                          # an olive streak
+        return ("shell", lit_shade(t, tn, 1.8, 0.9))
     return fn
 
 
-def horn(base=5.0, lo_edge=False, mouth=False):
-    """The beak: polished tortoiseshell horn (the gear's helmet walls): lit edges, a pale cream cutting edge along
-    its lower rim, the mouth dark inside."""
+def skin_paint(cw, ch, base, seam=("olive", 2.6), chin=None, edge=False, folds=False):
+    """The skin's painter: rows of plates cw x ch texels (offset every other row), olive-brown with a pale cream
+    outline (a green turtle's head and flipper scales), a lit lip along each plate's top, a shaded one along its foot,
+    the face lit by its direction (`seam`: dark olive on the flippers and neck, pale cream on the head); pale cream
+    undersides outlined in olive; `chin`: pale below this height; `edge`: a
+    pale leading edge (a flipper's +z edge); `folds`: every other row darker (the neck's folds)."""
+    def fn(t):
+        pale = t.face == "bottom" or (chin is not None and float(t.p[1]) < chin)
+        if edge and t.face != "bottom" and float(t.q[2]) > float(t.size[2]) / 2 - 0.55:
+            return ("cream", lit_shade(t, 7.0, 1.4, 1.0))
+        row = t.v // ch
+        off = (row % 2) * (cw // 2)
+        lu, lv = (t.u + off) % cw, t.v % ch
+        col = (t.u + off) // cw
+        var = (((col * 7 + row * 13) % 5) - 2) * 0.22
+        if lu == 0 or lv == 0:
+            if pale:
+                return ("olive", lit_shade(t, 6.0, 1.2, 0.6))
+            return (seam[0], lit_shade(t, seam[1], 1.4, 0.8))
+        if pale:
+            return ("cream", lit_shade(t, 6.6 + var * 0.5 + (0.8 if lv == 1 else 0.0), 1.4, 0.8))
+        b0 = base - (1.0 if folds and row % 2 else 0.0)
+        i = lit_shade(t, b0 + var, 2.2, 1.2)
+        if lv == 1:
+            i += 1.2
+        elif lv == ch - 1 and ch > 2:
+            i -= 0.8
+        return ("olive", i)
+    return fn
+
+
+def horn_paint(base=4.6, mouth=False):
+    """The beak: dark horn with lit edges and a pale cream cutting edge along its lower rim; the mouth dark."""
     def fn(t):
         if mouth and t.face == "top":
-            return ("horn", 0.8)
-        if lo_edge and t.face in ("front", "left", "right") and t.v == t.H - 1:
-            return ("cream", lit_shade(t, 7.0, 1.4, 1.0))
-        return ("tort", lit_shade(t, base, 2.2, 1.6))
+            return ("horn", 0.6)
+        if t.face in ("front", "left", "right") and t.v == t.H - 1:
+            return ("cream", lit_shade(t, 6.6, 1.2, 0.8))
+        return ("horn", lit_shade(t, base, 2.0, 1.4))
+    return fn
+
+
+def plastron_paint(bz0, bd):
+    """The plastron: cream plates in pairs either side of a midline seam (five cross seams), a lit lip after each
+    seam; its sides (the edge seen under the rim) cream with a lit top edge."""
+    cuts = [bz0 + bd * f for f in (0.13, 0.3, 0.5, 0.7, 0.87)]
+
+    def fn(t):
+        x, z = float(t.p[0]), float(t.p[2])
+        if t.face == "bottom":
+            if abs(x) < 0.3 or any(abs(z - c_) < 0.26 for c_ in cuts):
+                return ("cream", 2.8)
+            if abs(x) < 0.8 or any(0.25 < z - c_ < 0.75 for c_ in cuts):
+                return ("cream", 7.6)
+            return ("cream", 5.6)
+        return ("cream", lit_shade(t, 6.2, 1.8, 1.2))
     return fn
 
 
 def build(baby):
+    C = BABY if baby else ADULT
     R = Rig(density=DENSITY, bone_style="skin")
     part, bone, card = R.part, R.bone, R.card
-    S = 0.55 if baby else 1.0          # overall proportions of the baby's body against the adult's
-    C = SHELL[baby]
-    A, B, HD, RIM, ZC = C["A"], C["B"], C["HD"], C["RIM"], C["ZC"]
+    A, B, H, RIM, ZC, BACK, P = (C[k_] for k_ in ("A", "B", "H", "RIM", "ZC", "BACK", "P"))
     painters = []
 
-    def q(v):
-        return max(0.5, round(v * 2) / 2)
-
-    def box(id, parent, size, style, fn, **kw):
-        p_ = part(id, parent, size, style, **kw)
+    def box(id, parent, size, fn, **kw):
+        p_ = part(id, parent, size, "base", **kw)
         painters.append((id, fn))
         return p_
 
-    # ---------------------------------------------------------------- body: the plastron and the skin round it
-    W, D = (q(11), q(13)) if baby else (20.0, 24.0)
-    bz0, bd = -0.5 - q(D * 0.78) / 2, q(D * 0.78)
-    cuts = [bz0 + bd * f for f in (0.12, 0.29, 0.5, 0.71, 0.88)]
+    # ---------------------------------------------------------------- the plastron and the skin over it
+    if not baby:
+        PL, hz = [16, 2.5, 20], 9.5
+        box("body", None, PL, plastron_paint(-10.5, 20), at=(0, 2.5, 0), centre=(0, 2.0, -0.5))
+        box("skin_band", "body", [14, 1, 18], skin_paint(4, 3, 4.4), centre=(0, 3.5, -0.5), hide=["bottom"])
+    else:
+        PL, hz = [9, 1.5, 11], 5.0
+        box("body", None, PL, plastron_paint(-6.0, 11), at=(0, 2.0, 0), centre=(0, 1.75, -0.5))
+        box("skin_band", "body", [8, 1, 10], skin_paint(4, 3, 4.4), centre=(0, 2.75, -0.5), hide=["bottom"])
 
-    def plastron(t):
-        x, z = float(t.p[0]), float(t.p[2])
-        if t.face == "bottom":
-            if abs(x) < 0.3 or any(abs(z - c_) < 0.26 for c_ in cuts):
-                return ("cream", 2.5)
-            if abs(x) < 0.8 or any(0.25 < z - c_ < 0.75 for c_ in cuts):
-                return ("cream", 9.0)
-            return ("cream", 6.4)
-        if t.border and t.edge > 0:
-            return ("prism", 7.5)
-        return ("cream", lit_shade(t, 6.0, 1.8, 1.2))
-    box("body", None, [q(W * 0.7), q(2.5 * S + 0.5), q(D * 0.78)], "plastron", plastron, at=(0, 3.0, 0),
-        centre=(0, 2.0, -0.5))
-    k_ = 0.8 if baby else 1.0
-    box("skin_band", "body", [q(W * 0.8), q(1.5 * S + 0.5), q(D * 0.86)], "skin", scaly(4, 3, 4.4),
-        centre=(0, 3.5, -0.5), hide=["bottom"])
+    # ---------------------------------------------------------------- the shell: a ringed dome of facets
+    bone("shell", "body", at=(0, RIM, ZC))
 
-    # ---------------------------------------------------------------- the carapace (the gear's construction)
-    bone("shell", "body", at=(0, 4.0 if not baby else 3.0, -0.5))
+    def half(z):
+        return A, (B if z >= ZC else B * BACK)
+
+    def dome_y(x, z):
+        a, b = half(z)
+        s_ = max(0.0, 1 - abs(x / a) ** P - abs((z - ZC) / b) ** P)
+        return RIM + H * s_ ** 0.5
 
     def dome(x, z):
-        s = max(0.0, 1 - (x / A) ** 2 - ((z - ZC) / B) ** 2)
-        y = RIM + HD * math.sqrt(s)
-        n = np.array((x / A ** 2, max(y - RIM, 0.25 * HD) / HD ** 2, (z - ZC) / B ** 2))
-        return np.array((x, y, z)), n / np.linalg.norm(n)
+        e = 1e-3
+        gx = (dome_y(x + e, z) - dome_y(x - e, z)) / (2 * e)
+        gz = (dome_y(x, z + e) - dome_y(x, z - e)) / (2 * e)
+        n = np.array((-gx, 1.0, -gz))
+        return np.array((x, dome_y(x, z), z)), n / np.linalg.norm(n)
 
-    def plate(id, x, z, size, fn, sink=0.4, fwd=(0, 0, 1)):
-        pt, n = dome(x, z)
-        c = pt - n * (size[1] / 2 - sink)
-        box(id, "shell", size, "carapace", fn, at=c, centre=c, wrot=frame_from(n, fwd))
+    SP = shell_paint(C)
+    core = lambda t: ("shell", 1.2 + 0.8 * t.lit)   # noqa: E731
+    box("shell_core", "shell", [A * 2 - (8 if not baby else 4.5), 2.5 if not baby else 1.5,
+                                B * 2 - (10 if not baby else 5)], core, centre=(0, RIM + (1.5 if not baby else 1.0), ZC))
+    box("shell_core_hi", "shell", [round((A - 1) * 2) / 2, 2 if not baby else 1.5, round((B - 1) * 2) / 2], core,
+        centre=(0, RIM + (3.25 if not baby else 2.0), ZC))
+    pt, n = dome(0.0, ZC)
+    w, l = C["top"]
+    box("shell_top", "shell", [w, 1, l], SP, at=pt - n * 0.25, centre=pt - n * 0.25, wrot=frame_from(n, (0, 0, 1)))
+    for ri, (nn, rr, (w, l)) in enumerate(C["rings"]):
+        for j in range(nn):
+            th = 2 * math.pi * j / nn
+            a, b = half(ZC + math.cos(th))
+            x, z = math.sin(th) * a * rr, ZC + math.cos(th) * b * rr
+            pt, n = dome(x, z)
+            tang = np.array((math.cos(th) * a, 0.0, -math.sin(th) * b))
+            box(f"shell_{ri}_{j}", "shell", [w, 1, l], SP, at=pt - n * 0.25, centre=pt - n * 0.25,
+                wrot=frame_from(n, tang))
 
-    # the dark shell under the plates (it shows only in the seams)
-    core = lambda t: ("shell", 1.2 + t.lit * 0.8)   # noqa: E731
-    # (boxes whose top corners stay under the dome, below the plates)
-    for k, (a, b) in enumerate(((0.8, 0.45), (0.45, 0.8), (0.64, 0.64), (0.42, 0.42))):
-        top = RIM + HD * math.sqrt(max(0.0, 1 - a * a - b * b)) - 0.75
-        bot = RIM - 0.5
-        box(f"shell_core_{k}", "shell", [q(2 * A * a), q(top - bot), q(2 * B * b)], "carapace", core,
-            centre=(0, bot + q(top - bot) / 2, ZC))
-    for k, ((u, v), size) in enumerate(C["vert"]):
-        plate(f"vertebral_{k}", 0.0, ZC + v * B, size, scute(f"tv{baby}{k}", "top", base=6.2))
-    for sd, nm in ((1, "l"), (-1, "r")):
-        for k, ((u, v), size) in enumerate(C["cost"]):
-            plate(f"costal_{nm}{k}", sd * u * A, ZC + v * B, size, scute(f"tc{baby}{nm}{k}", "top", base=6.0))
-    (u, v), size = C["nuchal"]
-    plate("nuchal", 0.0, ZC + v * B, size, scute(f"tn{baby}", "top", base=6.0, ring=False, flames=1))
-    # the marginal ring, trimmed in prismarine (the gear's trim), tilted out over the rim
-    n_m = C["n_m"]
-    for k in range(n_m):
-        th = 2 * math.pi * (k + 0.5) / n_m
-        ox, oz = math.sin(th), math.cos(th)
-        x, z = ox * A * 0.97, ZC + oz * B * 0.97
-        out = np.array((ox / A, 0.0, oz / B))
-        out /= np.linalg.norm(out)
-        n = out * 0.6 + np.array((0, 0.8, 0))
-        n /= np.linalg.norm(n)
-        c = np.array((x, RIM + 0.4, z)) + out * 0.25 - n * 0.25
-        box(f"marginal_{k}", "shell", C["m_size"], "carapace",
-            scute(f"tm{baby}{k}", "top", trim=True, base=6.0, ring=False, areola=False, flames=0),
-            at=c, centre=c, wrot=frame_from(n, out))
-
-    # ---------------------------------------------------------------- neck and head
-    hz = D / 2 - 0.5
-    box("neck", "body", [q(5.5 * S + (1.0 if baby else 0)), q(4 * S + 0.5), q(5 * S)], "skin",
-        scaly(4, 2, 4.6, folds=True), at=(0, 4.0 if not baby else 3.0, hz - 1.0),
-        centre=(0, 4.0 if not baby else 3.0, hz + 1.0 * S))
+    # ---------------------------------------------------------------- neck and head: tapered, a hooked beak
     if not baby:
-        HC = (0, 5.0, hz + 6.0)
-        W_HEAD = 6.5
-        rounded(R, "head", "neck", [W_HEAD, 5.5, 7.0], "head", centre=HC, at=(0, 4.5, hz + 2.5), cut=(0.72, 0.8),
-                steps=4)
-        box("beak", "head", [4.0, 2.0, 2.5], "beak", horn(4.6, lo_edge=True), centre=(0, 4.25, hz + 10.25))
-        box("beak_hook", "beak", [2.0, 2.0, 1.0], "beak", horn(5.0, lo_edge=True), centre=(0, 3.25, hz + 11.25))
-        bone("jaw", "head", at=(0, 3.25, hz + 4.0))
-        box("jaw_plate", "jaw", [4.5, 1.5, 5.5], "beak", horn(3.6, mouth=True), centre=(0, 2.75, hz + 8.0))
-        EYE = (W_HEAD / 2, 5.25, hz + 7.0)
-        tip = hz + 11.75
+        box("neck", "body", [4.5, 3, 4.5], skin_paint(4, 2, 4.6, folds=True), at=(0, 3.5, hz - 1.5),
+            centre=(0, 3.5, hz + 0.5))
+        bone("head", "neck", at=(0, 4.0, hz + 2.5))
+        HEAD = [("head_skull", [5, 3.5, 4.5], (0, 4.5, hz + 4.75)), ("head_top", [4, 1, 3.5], (0, 6.5, hz + 4.75)),
+                ("head_face", [4, 3, 2.5], (0, 4.5, hz + 8.0))]
+        for pid, size, c in HEAD:
+            box(pid, "head", size, skin_paint(6, 4, 4.2, seam=("olive", 8.6), chin=3.2), centre=c)
+        box("beak", "head", [3, 2, 2], horn_paint(4.6), centre=(0, 3.75, hz + 9.75))
+        box("beak_hook", "beak", [2, 1.5, 1], horn_paint(4.8), centre=(0, 3.0, hz + 11.0))
+        bone("jaw", "head", at=(0, 3.0, hz + 4.0))
+        box("jaw_plate", "jaw", [3.5, 1, 5], horn_paint(3.8, mouth=True), centre=(0, 2.5, hz + 7.5))
+        W_HEAD, EYE, art = 5.0, (2.5, 4.9, hz + 5.5), turtle_eye(6, 4)
+        tip = hz + 11.5
     else:
-        HC = (0, 4.5, hz + 3.5)
-        W_HEAD = 7.0
-        rounded(R, "head", "neck", [W_HEAD, 6.0, 6.0], "head", centre=HC, at=(0, 3.5, hz + 0.5), cut=(0.62, 0.75),
-                steps=4)
-        box("beak", "head", [3.0, 1.5, 1.0], "beak", horn(4.8, lo_edge=True), centre=(0, 3.25, hz + 6.5))
-        bone("jaw", "head", at=(0, 2.5, hz + 2.0))
-        box("jaw_plate", "jaw", [3.5, 0.5, 3.5], "beak", horn(3.6, mouth=True), centre=(0, 2.25, hz + 4.75))
-        EYE = (W_HEAD / 2, 4.5, hz + 4.0)
-        tip = hz + 7.0
-    for pid in [p["id"] for p in R.P if p["id"].startswith("head") and p.get("shape") == "box"]:
-        painters.append((pid, scaly(7, 5, 5.4, chin=CHIN_Y[baby], seam=("skin", 9.0))))
-    # the eyes, painted flat on the head's sides (eye_l/r are empty bones there); a heavy brow plate over each; a
-    # hidden lid just inside the head that a blink scales out over the eye
-    art = EYE_ART[baby]
+        box("neck", "body", [3, 2, 2.5], skin_paint(3, 2, 4.6, folds=True), at=(0, 2.75, hz - 1.0),
+            centre=(0, 2.75, hz + 0.25))
+        bone("head", "neck", at=(0, 3.0, hz + 1.25))
+        HEAD = [("head_skull", [4.5, 3.5, 4], (0, 3.75, hz + 3.0)), ("head_top", [3.5, 1, 3], (0, 5.75, hz + 3.0)),
+                ("head_face", [3.5, 2.5, 2], (0, 3.5, hz + 5.75))]
+        for pid, size, c in HEAD:
+            box(pid, "head", size, skin_paint(5, 3, 4.2, seam=("olive", 8.6), chin=2.6), centre=c)
+        box("beak", "head", [2.5, 1.5, 1.5], horn_paint(4.6), centre=(0, 3.0, hz + 7.25))
+        bone("jaw", "head", at=(0, 2.25, hz + 2.5))
+        box("jaw_plate", "jaw", [3, 0.5, 4], horn_paint(3.8, mouth=True), centre=(0, 2.0, hz + 5.25))
+        W_HEAD, EYE, art = 4.5, (2.25, 3.75, hz + 3.0), turtle_eye(6, 5)
+        tip = hz + 8.0
+    # the eyes, painted flat on the skull's sides (eye_l/r are empty bones there); a lid hidden just inside the skull
     lid_w = 2.0
-    inner = W_HEAD / 2 - 1.0 / DENSITY             # the lid's outer face, one texel inside the head's side
+    inner = W_HEAD / 2 - 1.0 / DENSITY
     LID_SHUT[baby] = round((W_HEAD / 2 + 0.15) / inner - 1.0, 3)
     eh, ew = len(art), len(art[0])
     e_top = math.floor((EYE[1] + eh / (2.0 * DENSITY)) * DENSITY + 0.5) / DENSITY
     e_front = math.floor((EYE[2] + ew / (2.0 * DENSITY)) * DENSITY + 0.5) / DENSITY
     for s in (1, -1):
-        n = LR(s)
-        bone(f"eye_{n}", "head", at=M(EYE, s))
-        box(f"brow_{n}", "head", [1.0, 1.0, ew / DENSITY + 1.0], "head",
-            scute(f"brow{baby}{n}", "top", base=5.6, ring=False, areola=False, flames=0, ramp="shell"),
-            centre=M((W_HEAD / 2 - 0.25, e_top + 0.5, e_front - ew / (2.0 * DENSITY) + 0.25), s))
-        box(f"lid_{n}", f"eye_{n}", [lid_w, eh / DENSITY, ew / DENSITY], "lid", scaly(7, 5, 5.4, seam=("skin", 9.0)),
-            at=(0, EYE[1], EYE[2]),
+        n_ = LR(s)
+        bone(f"eye_{n_}", "head", at=M(EYE, s))
+        box(f"lid_{n_}", f"eye_{n_}", [lid_w, eh / DENSITY, ew / DENSITY],
+            skin_paint(6, 4, 4.2, seam=("olive", 8.6)), at=(0, EYE[1], EYE[2]),
             centre=M((inner - lid_w / 2, e_top - eh / (2.0 * DENSITY), e_front - ew / (2.0 * DENSITY)), s))
 
-    # ---------------------------------------------------------------- flippers
-    FL = scaly(4, 3, 5.2, edge=True)
+    # ---------------------------------------------------------------- flippers: broad paddles, small rear ones
+    FL = skin_paint(4, 3, 5.0, edge=True)
     for s in (1, -1):
-        n = LR(s)
-        sh = M((W * 0.36, 3.5 if not baby else 2.75, D * 0.3), s)
+        n_ = LR(s)
         if not baby:
-            box(f"flipper_f{n}", "body", [6, 1.5, 3.5], "flipper", FL, at=sh, offset=(s * 3.0, 0, 0),
-                rot=(0, s * -28, s * -8))
-            tip_at = R.wpos(f"flipper_f{n}", (s * 6.0, 0, 0))
-            box(f"flipper_f{n}_tip", f"flipper_f{n}", [8, 1, 4.5], "flipper", FL, at=tip_at,
-                offset=(s * 4.0, 0, -0.5), rot=(0, s * -22, 0))
-            box(f"flipper_f{n}_end", f"flipper_f{n}_tip", [6, 0.5, 2.5], "flipper", FL, rel=(s * 8.0, 0, 0.5),
-                offset=(s * 2.75, 0, 0), rot=(0, s * -14, 0))
-            card(f"claw_f{n}", f"flipper_f{n}_tip", ["c", "C"], "claw", rel=(s * 3.0, 0, 1.6), offset=(0, 0, 0.25),
-                 plane="xz")
-            bh = M((W * 0.3, 3.0, -D * 0.33), s)
-            box(f"flipper_b{n}", "body", [5, 1, 5], "flipper", FL, at=bh, offset=(s * 2.5, 0, -1.5),
-                rot=(0, s * 38, s * -6))
-            box(f"flipper_b{n}_end", f"flipper_b{n}", [3, 0.5, 3.5], "flipper", FL, rel=(s * 5.0, 0, -1.5),
-                offset=(s * 1.25, 0, 0))
+            box(f"flipper_f{n_}", "body", [5, 1.5, 4], FL, at=(s * 7, 3.0, 6.0), offset=(s * 2.5, 0, 0),
+                rot=(0, s * -30, s * -8))
+            t_at = R.wpos(f"flipper_f{n_}", (s * 4.5, 0, 0))
+            box(f"flipper_f{n_}_tip", f"flipper_f{n_}", [8, 1, 6], FL, at=t_at, offset=(s * 4.0, 0, -0.5),
+                rot=(0, s * -16, 0))
+            box(f"flipper_f{n_}_end", f"flipper_f{n_}_tip", [6, 0.5, 3.5], FL, rel=(s * 7.5, 0, -0.75),
+                offset=(s * 3.0, 0, -0.5), rot=(0, s * -16, 0))
+            card(f"claw_f{n_}", f"flipper_f{n_}_tip", ["c", "C"], "claw", rel=(s * 2.5, 0, 2.5),
+                 offset=(0, 0, 0.5), plane="xz")
+            box(f"flipper_b{n_}", "body", [4, 1, 4.5], FL, at=(s * 5.5, 2.5, -9.0), offset=(s * 2.0, 0, -1.0),
+                rot=(0, s * 35, 0))
+            box(f"flipper_b{n_}_end", f"flipper_b{n_}", [2.5, 0.5, 3], FL, rel=(s * 4.0, 0, -1.0),
+                offset=(s * 0.75, 0, -0.5))
         else:
-            box(f"flipper_f{n}", "body", [3.5, 1, 2.5], "flipper", FL, at=sh, offset=(s * 1.75, 0, 0),
-                rot=(0, s * -28, s * -8))
-            tip_at = R.wpos(f"flipper_f{n}", (s * 3.5, 0, 0))
-            box(f"flipper_f{n}_tip", f"flipper_f{n}", [4.5, 0.5, 3.5], "flipper", FL, at=tip_at,
-                offset=(s * 2.25, 0, -0.5), rot=(0, s * -24, 0))
-            box(f"flipper_f{n}_end", f"flipper_f{n}_tip", [3.5, 0.5, 2.0], "flipper", FL, rel=(s * 4.5, 0, 0.25),
-                offset=(s * 1.5, 0, 0), rot=(0, s * -14, 0))
-            bh = M((W * 0.3, 2.5, -D * 0.33), s)
-            box(f"flipper_b{n}", "body", [3.5, 0.5, 3.5], "flipper", FL, at=bh, offset=(s * 1.75, 0, -1.0),
-                rot=(0, s * 38, s * -6))
-    box("tail", "body", [q(2 * S + 0.5), 1.0, q(3.5 * S)], "skin", scaly(4, 3, 4.8), at=(0, 2.5, -D * 0.38),
-        centre=(0, 2.5, -D * 0.38 - 1.5 * S))
+            box(f"flipper_f{n_}", "body", [3, 1, 2.5], FL, at=(s * 4.0, 2.5, 3.25), offset=(s * 1.5, 0, 0),
+                rot=(0, s * -30, s * -8))
+            t_at = R.wpos(f"flipper_f{n_}", (s * 2.75, 0, 0))
+            box(f"flipper_f{n_}_tip", f"flipper_f{n_}", [5, 0.5, 4], FL, at=t_at, offset=(s * 2.5, 0, -0.25),
+                rot=(0, s * -16, 0))
+            box(f"flipper_f{n_}_end", f"flipper_f{n_}_tip", [4, 0.5, 2.5], FL, rel=(s * 4.75, 0, -0.5),
+                offset=(s * 2.0, 0, -0.25), rot=(0, s * -16, 0))
+            box(f"flipper_b{n_}", "body", [2.5, 0.5, 3], FL, at=(s * 3.25, 2.0, -5.0), offset=(s * 1.25, 0, -0.75),
+                rot=(0, s * 35, 0))
+    if not baby:
+        box("tail", "body", [2, 1, 3], skin_paint(4, 3, 4.8), at=(0, 2.25, -10.0), centre=(0, 2.25, -11.5))
+    else:
+        box("tail", "body", [1, 0.5, 2], skin_paint(3, 2, 4.8), at=(0, 2.0, -5.5), centre=(0, 2.0, -6.5))
     keep_names(R, OLD_NAMES)
 
-    # ---------------------------------------------------------------- paint: every texel, the gear's way
+    # ---------------------------------------------------------------- paint: every texel
     for pid, fn in painters:
         texel_paint(R, pid, fn, SIZES)
     base = {"light": 0, "brush": {"off": True}, "dither": 0, "rim": {"light": 0, "dark": 0}}
-    styles = {k: dict(base, ramp=r_, tone=4) for k, r_ in (("carapace", "shell"), ("plastron", "cream"),
-                                                            ("skin", "skin"), ("head", "skin"), ("beak", "cream"),
-                                                            ("lid", "skin"), ("flipper", "skin"))}
-    styles["claw"] = dict(base, ramp="cream", tone=4, art_key={"c": "cream:8", "C": "cream:4"})
-    # the eyes: the first models' round amber eyes, flat on the head's sides (over the painted skin)
-    flat_eye(R, "head", EYE, art, EYE_KEY)
-    # a blink: the lid shows the head's skin with a closed-eye line across it
+    styles = {"base": dict(base, ramp="olive", tone=5), "skin": dict(base, ramp="olive", tone=5),
+              "claw": dict(base, ramp="horn", tone=4, art_key={"c": "horn:7", "C": "horn:4"})}
+    flat_eye(R, "head_skull", EYE, art, EYE_KEY)
     closed = ["." * ew] * (eh * 5 // 8) + ["." + "k" * (ew - 2) + "."] + ["." * ew] * (eh - eh * 5 // 8 - 1)
     for s in (1, -1):
-        p = next(q_ for q_ in R.P if q_["id"] == f"lid_{LR(s)}")
-        p["paint"]["stamps"].append({"face": "right" if s > 0 else "left", "at": "top-left", "art": closed,
-                                     "key": {"k": "skin:1"}})
+        p_ = next(q_ for q_ in R.P if q_["id"] == f"lid_{LR(s)}")
+        p_["paint"]["stamps"].append({"face": "right" if s > 0 else "left", "at": "top-left", "art": closed,
+                                      "key": {"k": "olive:1"}})
     # hiding: how far the neck pulls back (the beak's tip to just under the shell's front rim)
-    front_rim = ZC + B
-    G = {"neck_back": round(tip - front_rim - (0.75 if not baby else 0.5), 2),
-         "head_tuck": (0, 0, 0) if not baby else (-0.2, -0.25, -0.2)}
+    front_rim = ZC + B * 0.95
+    G = {"neck_back": round(tip - front_rim - (0.5 if not baby else 0.25), 2),
+         "head_tuck": (0, 0, 0) if not baby else (-0.15, -0.2, -0.15)}
     return R, styles, G
 
 
@@ -458,19 +518,19 @@ def make(baby):
     name = "Sea Turtle Baby" if baby else "Sea Turtle"
     spec = {
         "name": name,
-        "description": ("The Winterworks sea turtle hatchling: the adult's build with a big head, round amber "
-                        "eyes and oversized flippers. Made at twice its in-game size (draw at 0.5)."
+        "description": ("The Winterworks sea turtle hatchling: the adult's build with a relatively bigger head, eyes "
+                        "and flippers. Made at twice its in-game size (draw at 0.5)."
                         if baby else
-                        "The Winterworks sea turtle, the turtle the Turtle Shell diving gear comes from: a dome of "
-                        "green scute plates (dark seams, lit lips, growth rings, gold-brown areolas, tortoiseshell "
-                        "flames) ringed by prismarine-trimmed marginals, a cream horn plastron, a chunky olive head "
-                        "of pale-outlined plates with heavy brows, a hooked horn beak and round amber eyes, long "
-                        "plated flippers.")
-                       + " Every texel painted the gear's way. Minecraft pixel units, density 2.",
+                        "The Winterworks sea turtle, a green sea turtle in a Minecraft style: a low, wide, gently "
+                        "domed shell of facets painted with warm brown tortoiseshell scutes (olive and amber streaks "
+                        "radiating from each growth centre, dark olive seams with lit lips), a cream plastron, a "
+                        "tapered head with a hooked horn beak and small amber side eyes, broad paddle front "
+                        "flippers and small rounded rear ones in pale-edged scales.")
+                       + " Every texel painted. Minecraft pixel units, density 2.",
         "author": "lowpix example", "license": "CC0-1.0",
         "density": DENSITY,
         "defaults": {"paint": {"dither": 0, "brush": {"off": True}, "light": 0}},
-        "budget": {"tris": 1400, "colors": 96},
+        "budget": {"tris": 1200, "colors": 80},
         "light": {"dir": [-0.5, 1.0, 0.7], "strength": 0.0, "gradient": 0.0, "ao": 0.0},
         "minecraft": {"fps": 20},
         "anim_ground_tolerance": 0.4,

@@ -56,7 +56,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (FINISH_LIGHT, LIGHT, LR, M, ROOT, Rig, add, barnacle_cluster, dump, euler, flat_eye,  # noqa
+from sea_detail_kit import (FINISH_LIGHT, LIGHT, whale_eye, LR, M, ROOT, Rig, add, barnacle_cluster, dump, euler, flat_eye,  # noqa
                             keep_names, keys, marks, osc, pos, r, ramps, ring, round_eye, sc, shake, timeline, wave)
 
 DENSITY = 1
@@ -95,7 +95,9 @@ BASE_RAMPS = ramps("pupil",
                    baleen=["#0d0d0f", "#18181b", "#252428", "#353338", "#5c5850", "#8c8677"],
                    # barnacle crusts: chalky off-white over a dark base
                    barn=["#2e2d2a", "#4e4c46", "#73705f", "#9c9886", "#c4bfad", "#e2ded0"],
-                   glint=["#9fa4a8", "#e9ecee"])
+                   glint=["#9fa4a8", "#e9ecee"],
+                   # the eyes: dark brown-black
+                   eyeb=["#140d0a", "#241811"])
 
 
 def ramp_set(variant):
@@ -250,8 +252,9 @@ def build(calf):
 
     # ------------------------------------------------ eyes: small, just above and behind the corner of the mouth,
     # painted flat on the side of the section there
-    se = sect_at(Z(146))
-    EYE = (q(2 * se[4]) / 2.0, interp(mouth, Z(150)) + S(8), Z(146))     # on the core box's side face
+    # (round 5: small and low, just above and behind the corner of the mouth, on the jaw line)
+    se = sect_at(Z(138))
+    EYE = (q(2 * se[4]) / 2.0, interp(mouth, Z(146)) + max(S(4.5), 3.0), Z(138))     # on the core box's side
     EYE_PART = se[5]
     for s in (1, -1):
         bone(f"eye_{LR(s)}", "head", at=M(EYE, s))
@@ -478,10 +481,10 @@ def paint(R, G, calf):
                                               else scars(x, y, z, f)), KEY, faces=("left", "right", "top", "bottom"))
         if pid == "blowhole":
             marks(R, pid, blow, KEY, faces=("top",))
-    # the eye: a small round eye (a dark ring, a dark brown iris, a black pupil, a catch-light) painted flat on the
-    # side of the head just above and behind the corner of the mouth
-    flat_eye(R, G["eye_part"], (ex, ey, ez), round_eye(8, pupil=3),
-             {"k": "whale:1", "i": "baleen:3", "I": "baleen:4", "J": "baleen:5", "p": "pupil:0", "W": "glint:1"})
+    # the eye (round 5): small, dark and calm, set low and far back just above the corner of the mouth, in a slightly
+    # darker patch of skin with a subtle lid crease, one tiny highlight; painted flat
+    flat_eye(R, G["eye_part"], (ex, ey, ez), whale_eye(4, 3) if not calf else whale_eye(3, 2),
+             {"d": "whale:3", "c": "whale:1", "p": "eyeb:0", "W": "glint:0", "l": "whale:4"})
     # barnacle crusts (adult): the chin, a flipper and the flukes' trailing edges
     if not calf:
         CRUST = [("jaw_0", "front", "center", 12, 5), ("fin_l_tip", "top", "top-right", 10, 5),
