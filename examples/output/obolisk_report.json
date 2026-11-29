@@ -12,7 +12,7 @@
   ],
   "atlas_fill": 0.854,
   "texel_density": 2.0,
-  "colors_used": 30,
+  "colors_used": 25,
   "palette": {
     "eyeglow": [
       "#3d0f63",
@@ -31,17 +31,6 @@
       "#b47dff",
       "#dab8ff",
       "#f6ecff"
-    ],
-    "sclera": [
-      "#2b2136",
-      "#3f3350",
-      "#58496b",
-      "#736587",
-      "#9183a3",
-      "#afa3bf",
-      "#cbc2d8",
-      "#e4def0",
-      "#f6f3fb"
     ],
     "obsidian": [
       "#04030a",

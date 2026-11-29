@@ -2,15 +2,16 @@
 model in the hands and a flat 16 x 16 icon in slots, the vanilla trident approach).
 
 Used by lionfish_dart.py, monolith_wand.py, obsidian_shield.py and netherite_spear.py (all in this folder). An icon is
-a hand-drawn grid,
-one character per pixel ('.' empty), and a key from characters to colours. Light from the top left, no anti-aliasing.
+a hand-drawn grid, one character per pixel ('.' empty), and a key from characters to colours. Light from the top left,
+no anti-aliasing.
 
 Outlines work like vanilla's: never black. `icon()` adds a 1 px outline round the silhouette (4-neighbour, so diagonal
 steps stay crisp) in which every pixel is a darker shade of the colour it borders, of the same hue: lighter along the
 lit top and left, deeper along the shaded bottom and right (vanilla's spyglass and trident), and never darker than
-OUTLINE_FLOOR (HSV value), so it reads as the material's own dark edge and not as a black line. A grid may also draw
-its own edge in its materials' darker tones (vanilla's blaze rod has no separate outline) and switch the outline off.
-`dark_edges()` lists silhouette pixels that are black or near-black (tests/test_winterworks_icons.py).
+OUTLINE_FLOOR (luma), so it reads as the material's own dark edge and not as a black line. A grid may also draw its
+own edge in its materials' darker tones (vanilla's blaze rod has no separate outline) and switch the outline off.
+`dark_edges()` lists silhouette pixels that are black or near-black (tests/test_winterworks_icons.py). (Passing one
+fixed outline colour, the older form, is still accepted.)
 """
 import colorsys
 import os

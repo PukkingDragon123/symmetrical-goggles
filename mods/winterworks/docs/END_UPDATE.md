@@ -122,10 +122,10 @@ The Endling is gone (ROUND_2.md section 3.1). Old worlds drop saved Endlings and
 
 ## 9. Obolisks (`obolisk`) and the Obsidian Shield
 Giant one-eyed obsidian monoliths on four thick clawed legs, 1.8 x 3.6 (eye height 2.25), 100 health, armour 15: the
-high-resolution design (density 2) made into a boss of a mob (round 3): glassy faceted plates, massive sloping
-shoulders and a jagged crown bristling with crystals that burn violet at the core, a ridge of crystal spines, a frowning
-brow over one big round blazing eye, crying-obsidian veins, specks and tears glowing through every face. It breathes,
-glares, treads heavily, and rears high before it slams.
+high-resolution design (density 2) made into a boss of a mob (round 3): glassy faceted plates, massive sloping shoulders
+and a jagged crown bristling with crystals that burn violet at the core, a ridge of crystal spines, a frowning brow over
+one big round eye (a glowing violet gem, not flesh), crying-obsidian veins, specks and tears glowing through every face.
+It breathes, glares, treads heavily, and rears high before it slams.
 * They **disguise** themselves as obsidian rock (legs folded out, shoulders slumped, eye shut, motionless) and **rise**
   (2 s) when a survival player comes within 6 blocks or they are hit. After 30 s without a target they settle back down.
 * **Slam**: rears up and slams (range 3.5): 14 damage, heavy knockback, and breaks blocks in radius 2 round the impact

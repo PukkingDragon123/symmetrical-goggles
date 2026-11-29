@@ -10,9 +10,9 @@ it is broad and top-heavy, a mountain leaning over you. It stands on a broad pli
 each foot a slab with three obsidian claws. Crying-obsidian veins glow violet through every face, crying obsidian
 weeps in glowing specks and pools, the crystals burn violet at their cores, and tears of it run down from the eye.
 
-The single eye is round and glows: a shaded eyeball deep in a socket whose rim bleeds violet light, framed by obsidian
-lids with a round opening, and a big round blazing violet iris with a round pupil and a soft catch-light that roves
-about; the heavy obsidian hood of the upper lid hangs low over it (and slides down to shut it), and over that two
+The single eye is round and glows, a stylised gem rather than flesh: a deep violet crystal orb lit from within, set in
+a socket whose rim bleeds violet light and framed by obsidian lids with a round opening, with a big round blazing
+violet core (a round dark heart, a bright catch-light) that roves about; the heavy obsidian hood of the upper lid hangs low over it (and slides down to shut it), and over that two
 slabs of brow meet in a frown. In the `disguised` clip the legs fold out flat like boulders round the base, the body
 sinks and leans, the shoulders slump, the shards splay and the eye shuts: an obsidian rock formation.
 
@@ -125,7 +125,7 @@ for k, z in (("f", 5.5), ("b", -5.5)):
 
 # ======================================================================= palette and paint
 RAMPS = ramps(
-    "eyeglow", "crying", "sclera",
+    "eyeglow", "crying",
     # glassy obsidian: blue-black body, violet facets, cold lavender glints
     obsidian=["#04030a", "#090614", "#0f0b1e", "#161029", "#1e1635", "#271d43", "#312552", "#3d2f63", "#4b3a76",
               "#5e4c8c", "#7b6aa8", "#a497c9"],
@@ -185,12 +185,12 @@ styles = {
                            "tone": 1.4, "faces": ["front"]},
                           {"id": "rim_glow_x2", "op": "band", "axis": "x", "from": -1.01, "to": -0.82,
                            "ramp": "crying", "tone": 1.4, "faces": ["front"]}]},
-    # the eyeball: glassy, shaded deep at the rim and under the hood, faintly veined
-    "eye": {"ramp": "sclera", "tone": 1.0, "light": 0.2, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
+    # the eye is a gem, not flesh: a deep violet crystal orb glowing from within, darker at its rim and under the hood
+    "eye": {"ramp": "crying", "tone": 1.0, "light": 0.2, "brush": {"off": True}, "rim": {"light": 0, "dark": 0},
             "stamps": [{"face": "front", "at": "top-left", "art": eyeball(24, 20, 22, 18, lid_shade=7),
-                        "key": {"L": "sclera:0", "k": "sclera:0", "l": "sclera:0", "u": "sclera:0", "d": "sclera:2",
-                                "s": "sclera:4", "S": "sclera:5"}}]},
-    # the iris card: a big round blazing violet iris, fine fibres, a round pupil, a soft catch-light
+                        "key": {"L": "obsidian:1", "k": "obsidian:0", "l": "obsidian:1", "u": "obsidian:1",
+                                "d": "crying:0", "s": "crying:1", "S": "crying:2"}}]},
+    # the iris card: a big round blazing violet core in the gem, a round dark heart, a bright catch-light
     "iris": {"ramp": "eyeglow", "tone": 3.0, "light": 0, "brush": {"off": True},
              "art_key": {"o": "eyeglow:1", "i": "eyeglow:2", "I": "eyeglow:3", "J": "eyeglow:4", "c": "eyeglow:5",
                          "p": "obsidian:0", "W": "eyeglow:6", "w": "eyeglow:5"}},

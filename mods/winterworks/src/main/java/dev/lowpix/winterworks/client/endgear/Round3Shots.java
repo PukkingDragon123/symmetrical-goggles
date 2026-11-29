@@ -45,11 +45,14 @@ import net.minecraft.world.phys.Vec3;
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a flat world and saves
  * screenshots/round3_fix_*.png, then quits: the weapons' hotbar icons; the high-resolution Obsidian Shield held, blocking
  * (and vanilla's shield blocking, for size), slamming with its shockwave and from the front; then out in the End the
- * Obolisk disguised as a rock, awake, rearing to slam and rising. Each step waits its ticks and a few rendered frames,
- * and a camera move waits until the player is there, so a slow software-GL client keeps up.
+ * Obolisk disguised as a rock, awake, rearing to slam and rising (only these with -Dwinterworks.round3shots.only=obolisk).
+ * Each step waits its ticks and a few rendered frames, and a camera move waits until the player is there, so a slow
+ * software-GL client keeps up.
  */
 final class Round3Shots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.round3shots");
+    /** "obolisk": only the Obolisk shots (-Dwinterworks.round3shots.only=obolisk). */
+    private static final String ONLY = System.getProperty("winterworks.round3shots.only", "");
     private static final int X = 300, Y = 80, Z = 300;
     private static final int SHIELD_SLOT = 3;
     private static final List<Runnable> PLAN = new ArrayList<>();
@@ -83,6 +86,47 @@ final class Round3Shots {
                 cmd(c);
             }
         });
+        if (!ONLY.equals("obolisk")) {
+            t = shield(t);
+        }
+        // the Obolisks, out in the End: build a platform, fly there, set out a rock and a risen one
+        at(t += 2, () -> {
+            camera(CameraType.FIRST_PERSON);
+            Minecraft.getInstance().options.hideGui = true;
+            Minecraft.getInstance().options.gamma().set(1.0);   // "Bright": the End is dark
+        });
+        at(t += 5, () -> end(level -> {
+            arena(level);
+            fly();
+        }));
+        at(t += 10, () -> look(X + 0.5, Y + 4, Z - 12, X, Y + 2, Z));
+        at(t += 30, () -> end(Round3Shots::cast));
+        at(t += 40, () -> look(X - 2.2, Y + 2.3, Z - 4.6, X - 3.5, Y + 1.1, Z + 0.5));
+        at(t += 10, () -> shot("obolisk_disguised"));
+        at(t += 2, () -> look(X + 2.9, Y + 1.5, Z - 3.4, X + 3.5, Y + 2.5, Z + 0.5));
+        at(t += 10, () -> shot("obolisk_awake"));
+        at(t += 2, () -> look(X + 0.5, Y + 2.8, Z - 8.5, X + 0.5, Y + 2.0, Z + 0.5));
+        at(t += 10, () -> shot("obolisks"));
+        at(t += 2, () -> look(X + 6.3, Y + 1.6, Z - 2.6, X + 3.5, Y + 2.4, Z + 0.5));
+        at(t += 5, () -> end(level -> obolisks(level).forEach(o -> {
+            if (!o.isDisguised()) {
+                o.startSlam();
+            }
+        })));
+        at(t += 9, () -> shot("obolisk_slam_rear"));
+        at(t += 5, () -> shot("obolisk_slam"));
+        at(t += 2, () -> look(X - 1.4, Y + 1.8, Z - 3.6, X - 3.5, Y + 2.2, Z + 0.5));
+        at(t += 5, () -> end(level -> obolisks(level).forEach(o -> {
+            if (o.isDisguised()) {
+                o.wake(null);
+            }
+        })));
+        at(t += 34, () -> shot("obolisk_rise"));
+        at(t += 5, () -> Minecraft.getInstance().stop());
+    }
+
+    /** The hotbar icons and the Obsidian Shield in first and third person; returns the plan's tick after them. */
+    private static int shield(int t) {
         at(t += 10, () -> server((level, p) -> {
             p.getInventory().clearContent();
             ItemStack[] bar = {new ItemStack(WWItems.FANG_DAGGER), new ItemStack(WWItems.NETHERITE_SPEAR), new ItemStack(EndItems.MONOLITH_WAND),
@@ -96,16 +140,9 @@ final class Round3Shots {
             dummy.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.CARVED_PUMPKIN));
             level.addFreshEntity(dummy);
         }));
-        // the hotbar at the largest GUI scale, so the 16 x 16 icons are big
-        at(t += 5, () -> {
-            select(SHIELD_SLOT);
-            Minecraft.getInstance().options.guiScale().set(3);
-            Minecraft.getInstance().resizeDisplay();
-        });
+        at(t += 5, () -> select(SHIELD_SLOT));
         at(t += 30, () -> shot("hotbar_icons"));
         at(t += 2, () -> {
-            Minecraft.getInstance().options.guiScale().set(0);
-            Minecraft.getInstance().resizeDisplay();
             camera(CameraType.FIRST_PERSON);
             look(0f, 8f);
         });
@@ -136,39 +173,9 @@ final class Round3Shots {
         at(t += 25, () -> shot("shield_third_person"));
         at(t += 2, () -> {
             release();
-            camera(CameraType.FIRST_PERSON);
             Minecraft.getInstance().options.fov().set(70);
-            Minecraft.getInstance().options.hideGui = true;
         });
-        // the Obolisks, out in the End: build a platform, fly there, set out a rock and a risen one
-        at(t += 5, () -> end(level -> {
-            arena(level);
-            fly();
-        }));
-        at(t += 10, () -> look(X + 0.5, Y + 4, Z - 12, X, Y + 2, Z));
-        at(t += 30, () -> end(Round3Shots::cast));
-        at(t += 40, () -> look(X - 3.5, Y + 2.6, Z - 6.5, X - 3.5, Y + 1.0, Z + 0.5));
-        at(t += 10, () -> shot("obolisk_disguised"));
-        at(t += 2, () -> look(X + 3.5, Y + 1.6, Z - 6.0, X + 3.5, Y + 2.6, Z + 0.5));
-        at(t += 10, () -> shot("obolisk_awake"));
-        at(t += 2, () -> look(X + 0.5, Y + 3.0, Z - 11.5, X + 0.5, Y + 2.0, Z + 0.5));
-        at(t += 10, () -> shot("obolisks"));
-        at(t += 2, () -> look(X + 6.5, Y + 2.0, Z - 5.0, X + 3.5, Y + 2.4, Z + 0.5));
-        at(t += 5, () -> end(level -> obolisks(level).forEach(o -> {
-            if (!o.isDisguised()) {
-                o.startSlam();
-            }
-        })));
-        at(t += 9, () -> shot("obolisk_slam_rear"));
-        at(t += 5, () -> shot("obolisk_slam"));
-        at(t += 2, () -> look(X - 0.5, Y + 2.2, Z - 6.5, X - 3.5, Y + 2.0, Z + 0.5));
-        at(t += 5, () -> end(level -> obolisks(level).forEach(o -> {
-            if (o.isDisguised()) {
-                o.wake(null);
-            }
-        })));
-        at(t += 34, () -> shot("obolisk_rise"));
-        at(t += 5, () -> Minecraft.getInstance().stop());
+        return t;
     }
 
     // -------------------------------------------------------------------------------------------- the End set

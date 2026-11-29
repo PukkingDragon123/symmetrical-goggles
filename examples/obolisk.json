@@ -65,17 +65,6 @@
     "#dab8ff",
     "#f6ecff"
    ],
-   "sclera": [
-    "#2b2136",
-    "#3f3350",
-    "#58496b",
-    "#736587",
-    "#9183a3",
-    "#afa3bf",
-    "#cbc2d8",
-    "#e4def0",
-    "#f6f3fb"
-   ],
    "obsidian": [
     "#04030a",
     "#090614",
@@ -666,7 +655,7 @@
    ]
   },
   "eye": {
-   "ramp": "sclera",
+   "ramp": "crying",
    "tone": 1.0,
    "light": 0.2,
    "brush": {
@@ -703,13 +692,13 @@
       "kkkkkkLLllllllllLLkkkkkk"
      ],
      "key": {
-      "L": "sclera:0",
-      "k": "sclera:0",
-      "l": "sclera:0",
-      "u": "sclera:0",
-      "d": "sclera:2",
-      "s": "sclera:4",
-      "S": "sclera:5"
+      "L": "obsidian:1",
+      "k": "obsidian:0",
+      "l": "obsidian:1",
+      "u": "obsidian:1",
+      "d": "crying:0",
+      "s": "crying:1",
+      "S": "crying:2"
      }
     }
    ]
