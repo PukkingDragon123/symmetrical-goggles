@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "winterworks:item/netherite_spear_icon"
+    "layer0": "winterworks:item/withered_javelin_icon_heat_1"
   }
 }

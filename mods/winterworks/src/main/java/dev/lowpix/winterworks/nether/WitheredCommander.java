@@ -83,7 +83,7 @@ import org.joml.Vector3f;
  * <li>on its bull it sets the bull on its foe and has it charge (SoulBull#startRam);</li>
  * <li>when the bull dies it fights on on foot, faster and harder hitting.</li>
  * </ul>
- * 150 health, armour 12, a boss bar. Drops (its loot table) 1-3 Ancient Debris, its spear sometimes, Wither Bones,
+ * 150 health, armour 12, a boss bar. Drops (its loot table) 1-3 Ancient Debris, always its Withered Spearhead, Wither Bones,
  * and 150 XP. Moves are synced ({@link #move()}) for the lowpix clips (client.nether.WitheredCommanderRenderer); the
  * death clip plays out in full (1.5 s).
  */
@@ -93,8 +93,8 @@ public class WitheredCommander extends WitherSkeleton {
     public static final int LUNGE_TICKS = 16, LUNGE_HIT = 8, SPIN_TICKS = 24, WAR_CRY_TICKS = 30, WAR_CRY_AT = 12, DEATH_TICKS = 30;
     public static final double LUNGE_REACH = 3.7, SPIN_REACH = 3.4, MOUNTED_BONUS = 0.9;
     public static final double MAX_HEALTH = 150, ARMOR = 12;
-    /** Its own blow; the spear in its hand adds its +9 (a jab 12, the lunge 15.6, the sweep 10.2; +3 on foot). */
-    public static final double BASE_DAMAGE = 3;
+    /** Its own blow; the javelin in its hand adds its +8 (a jab 12, the lunge 15.6, the sweep 10.2; +3 on foot). */
+    public static final double BASE_DAMAGE = 4;
     public static final int XP = 150, WAR_CRY_COOLDOWN = 400, WAR_CRY_RADIUS = 16;
     private static final EntityDataAccessor<Byte> DATA_MOVE = SynchedEntityData.defineId(WitheredCommander.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<Boolean> DATA_ON_FOOT = SynchedEntityData.defineId(WitheredCommander.class,
@@ -120,7 +120,7 @@ public class WitheredCommander extends WitherSkeleton {
     public WitheredCommander(EntityType<? extends WitherSkeleton> type, Level level) {
         super(type, level);
         xpReward = XP;
-        setDropChance(EquipmentSlot.MAINHAND, 0f);   // the loot table drops the spear (sometimes)
+        setDropChance(EquipmentSlot.MAINHAND, 0f);   // the loot table drops its spearhead
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -182,7 +182,7 @@ public class WitheredCommander extends WitherSkeleton {
 
     @Override
     protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) {
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.NETHERITE_SPEAR));
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.WITHERED_JAVELIN));
     }
 
     @Nullable
@@ -192,10 +192,10 @@ public class WitheredCommander extends WitherSkeleton {
         SpawnGroupData out = super.finalizeSpawn(level, difficulty, type, data);
         AttributeInstance dmg = getAttribute(Attributes.ATTACK_DAMAGE);
         if (dmg != null) {
-            dmg.setBaseValue(BASE_DAMAGE);   // a wither skeleton's finalizeSpawn sets 4
+            dmg.setBaseValue(BASE_DAMAGE);   // as a wither skeleton's finalizeSpawn sets it
         }
         setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);   // no Halloween pumpkin over the crested helm
-        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.NETHERITE_SPEAR));
+        setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.WITHERED_JAVELIN));
         setCanPickUpLoot(false);
         if (type != MobSpawnType.STRUCTURE && type != MobSpawnType.JOCKEY && !isPassenger() && level instanceof ServerLevel sl) {
             SoulBull bull = SoulBull.createPenBull(sl, getX(), getY(), getZ(), getYRot(), false);   // a spawn egg, a command: its bull too

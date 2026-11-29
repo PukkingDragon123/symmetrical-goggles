@@ -629,7 +629,7 @@ public class NetherFixTests implements FabricGameTest {
         h.assertTrue(found.size() == 1, "one Withered Commander per fortress, " + found.size());
         WitheredCommander c = found.get(0);
         h.assertTrue(c.getVehicle() instanceof SoulBull bull && !bull.isArmored(), "riding an unarmoured Soul Bull");
-        h.assertTrue(c.isPersistenceRequired() && c.getMainHandItem().is(WWItems.NETHERITE_SPEAR), "persistent, with its netherite spear");
+        h.assertTrue(c.isPersistenceRequired() && c.getMainHandItem().is(WWItems.WITHERED_JAVELIN), "persistent, with its javelin");
         h.assertTrue(c.getMaxHealth() == 150f && c.getAttributeValue(Attributes.ARMOR) >= 12, "150 health, armour 12");
         h.assertTrue(level.getBlockState(c.getVehicle().blockPosition().below()).is(Blocks.NETHER_BRICKS), "on the bridge crossing");
         for (Entity e : level.getEntities((Entity) null, around, e -> !(e instanceof ServerPlayer))) {
@@ -643,7 +643,7 @@ public class NetherFixTests implements FabricGameTest {
                 h.absolutePos(new BlockPos(4, 1, 4)).getY(), h.absolutePos(new BlockPos(4, 1, 4)).getZ() + 0.5, 0f, false);
         h.getLevel().addFreshEntity(bull);
         WitheredCommander c = h.spawn(WWEntities.WITHERED_COMMANDER, new BlockPos(4, 1, 4));
-        c.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.NETHERITE_SPEAR));
+        c.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.WITHERED_JAVELIN));
         c.startRiding(bull, true);
         return c;
     }
@@ -680,6 +680,8 @@ public class NetherFixTests implements FabricGameTest {
             int debris = items(h, Items.ANCIENT_DEBRIS, 6);
             h.assertTrue(debris >= 1 && debris <= 3, "1-3 Ancient Debris, " + debris);
             h.assertTrue(items(h, WWItems.WITHER_BONE, 6) >= 2, "wither bones");
+            h.assertTrue(items(h, WWItems.WITHERED_SPEARHEAD, 6) == 1, "always one Withered Spearhead");
+            h.assertTrue(items(h, WWItems.WITHERED_JAVELIN, 6) == 0, "never the javelin itself");
             int xp = 0;
             for (ExperienceOrb orb : h.getLevel().getEntitiesOfClass(ExperienceOrb.class, h.getBounds().inflate(6))) {
                 xp += orb.getValue();
@@ -693,7 +695,7 @@ public class NetherFixTests implements FabricGameTest {
     public void commanderLungeWithers(GameTestHelper h) {
         floor(h, 4);
         WitheredCommander c = h.spawn(WWEntities.WITHERED_COMMANDER, new BlockPos(4, 1, 4));
-        c.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.NETHERITE_SPEAR));
+        c.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.WITHERED_JAVELIN));
         IronGolem foe = dummy(h, 4, 7);
         float hp = foe.getHealth();
         c.setTarget(foe);
@@ -704,23 +706,5 @@ public class NetherFixTests implements FabricGameTest {
             h.assertTrue(foe.hasEffect(MobEffects.WITHER) && foe.getEffect(MobEffects.WITHER).getAmplifier() == 1, "Wither II");
             cleanup(h, 8);
         });
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH)
-    public void netheriteSpearReachesFurther(GameTestHelper h) {
-        ItemStack spear = new ItemStack(WWItems.NETHERITE_SPEAR);
-        double[] reach = {0}, damage = {0};
-        spear.getOrDefault(net.minecraft.core.component.DataComponents.ATTRIBUTE_MODIFIERS,
-                net.minecraft.world.item.component.ItemAttributeModifiers.EMPTY).forEach(EquipmentSlot.MAINHAND, (attr, mod) -> {
-                    if (attr.is(Attributes.ENTITY_INTERACTION_RANGE)) {
-                        reach[0] += mod.amount();
-                    } else if (attr.is(Attributes.ATTACK_DAMAGE)) {
-                        damage[0] += mod.amount();
-                    }
-                });
-        h.assertTrue(reach[0] >= 1.5, "the spear reaches further, +" + reach[0]);
-        h.assertTrue(damage[0] >= 9, "... and hits hard, +" + damage[0]);
-        h.assertTrue(spear.isDamageableItem() && spear.getMaxDamage() == 2031, "netherite durability");
-        h.succeed();
     }
 }

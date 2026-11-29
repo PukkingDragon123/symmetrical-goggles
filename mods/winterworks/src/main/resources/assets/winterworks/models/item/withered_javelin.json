@@ -2,7 +2,7 @@
   "parent": "minecraft:builtin/entity",
   "gui_light": "front",
   "textures": {
-    "particle": "winterworks:item/netherite_spear_icon"
+    "particle": "winterworks:item/withered_javelin_icon"
   },
   "display": {
     "gui": {
@@ -141,5 +141,13 @@
         1
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "winterworks:throwing": 1
+      },
+      "model": "winterworks:item/withered_javelin_throwing"
+    }
+  ]
 }

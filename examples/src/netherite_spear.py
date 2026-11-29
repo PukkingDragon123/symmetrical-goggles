@@ -1,8 +1,8 @@
-"""Builds examples/netherite_spear.json (the Netherite Spear held in 3D, Winterworks 0.4, mods/winterworks/docs/
-FIXES_0_4.md "Piglins, hoglins and the Withered Commander") and its 16 x 16 icon item/netherite_spear_icon.png.
+"""Builds examples/netherite_spear.json: the Withered Commander's spear as a player holds it, the 3D model of the
+Withered Javelin (Winterworks, mods/winterworks/docs/FIXES_0_4.md "The Withered Javelin"; the design is the Withered
+Commander art round's, unchanged). Its 32 x 32 icons are drawn by withered_javelin_icons.py.
 
-    python examples/src/netherite_spear.py                   # the spec and the icon (written into the mod)
-    python examples/src/netherite_spear.py --preview DIR     # also the icon at 8x in DIR
+    python examples/src/netherite_spear.py                   # the spec
 
 The Withered Commander's spear, as the player holds it: a long shaft of blackened netherite with gold bands and a
 crimson-leather grip between two gold rings, a gold ferrule and butt spike, a gold collar and a netherite socket with
@@ -38,7 +38,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hex_kit import ROOT, Rig, dump, osc  # noqa: E402
 from withered_commander import RAMPS, SPEAR_STYLES, STYLES, leaf_blade, pennant  # noqa: E402
-import weapon_icons  # noqa: E402
 
 
 # ======================================================================= the 3D spear
@@ -108,58 +107,11 @@ spec = {
 }
 
 
-# ======================================================================= the 16 x 16 icon
-OUTLINE = "netherite:0"
-
-
-def C(ref):
-    ramp, i = ref.split(":")
-    return RAMPS[ramp][int(i)]
-
-
-# Hand-placed on the vanilla tool diagonal, the butt spike at the bottom left, the blade at the top right: a leaf blade
-# with a honed lit edge, a gold midline and a dark lower half; gold lugs and collar; a little crimson swallow-tailed
-# pennant with a gold hem and mark hanging under the collar; the shaft (lit upper-left pixel, shaded right), a gold
-# band, the crimson-leather grip between gold rings, the gold ferrule and spike. Light from the top left; an outline in
-# the darkest netherite goes round it all ('.' empty: the outline is added).
-GRID = [
-    "...............E",
-    "..............ED",
-    "............EBDk",
-    "...........EGDk.",
-    "..........YNnY..",
-    "..........Yy....",
-    ".........NnYYY..",
-    "........Nn.CcK..",
-    ".......Yy..CHK..",
-    "......Ll...C.K..",
-    ".....Ll.........",
-    "....Yy..........",
-    "...Nn...........",
-    "..Nn............",
-    ".Yy.............",
-    "Y...............",
-]
-KEY = {
-    "E": "netherite:11", "B": "netherite:9", "D": "netherite:5", "k": "netherite:2", "G": "gold:7",   # the blade
-    "N": "netherite:7", "n": "netherite:3",                                          # the shaft and socket
-    "Y": "gold:7", "y": "gold:4", "H": "gold:8",                                     # gold: lugs, collar, bands, the mark
-    "C": "crimson:7", "c": "crimson:5", "K": "crimson:3",                            # the pennant
-    "L": "leather:6", "l": "leather:3",                                              # the grip
-}
-
-
-def icon():
-    return weapon_icons.icon(GRID, {ch: C(ref) for ch, ref in KEY.items()}, C(OUTLINE))
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default=os.path.join(ROOT, "examples", "netherite_spear.json"))
-    ap.add_argument("--preview", default=None)
     a = ap.parse_args()
     dump(spec, a.out)
-    weapon_icons.save(icon(), "netherite_spear_icon", preview=a.preview)
 
 
 if __name__ == "__main__":

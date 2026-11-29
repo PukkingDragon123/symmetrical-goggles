@@ -220,5 +220,6 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   (Round 4: the Elder Guardian looks exactly like vanilla's again and only its fight changed, much harder: see
   OCEAN_UPDATE.md section 6. This replaces 7.3 and "the old model made cooler".)
 * The Obsidian Shield and the Obolisk go back to their old high-resolution models.
-* The Netherite Spear duplicated a vanilla item: it becomes the Withered Glaive.
+* The Netherite Spear duplicated a vanilla item: it becomes the **Withered Javelin** (the user's later design, which
+  replaces the "Withered Glaive"): see FIXES_0_4.md "The Withered Javelin".
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.

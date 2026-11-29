@@ -224,12 +224,12 @@ final class NetherShots {
         }));
         at(t += 2, () -> tpFacing(new Vec3(0.5, 81.8, 26.0), new Vec3(0.5, 81.0, 30.5)));
         at(t += 30, () -> shot("gilding"));
-        // 6. the Netherite Spear in hand
+        // 6. the Withered Javelin in hand
         at(t += 2, () -> {
             cmd("gamemode creative");
             cmd("tp @s -3.5 80 33.5 180 10");   // beside the deck, clear of the lunge's dummy
             cmd("clear @s");
-            cmd("give @s winterworks:netherite_spear");
+            cmd("give @s winterworks:withered_javelin");
             cmd("give @s winterworks:withered_commander_spawn_egg");
             cmd("give @s winterworks:cursed_elixir 4");
         });
@@ -290,7 +290,7 @@ final class NetherShots {
         commander = WWEntities.WITHERED_COMMANDER.create(level);
         commander.moveTo(0.5, 80, 38.5, 180f, 0f);
         face(commander, 180f);
-        commander.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.NETHERITE_SPEAR));
+        commander.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(WWItems.WITHERED_JAVELIN));
         commander.setPersistenceRequired();
         level.addFreshEntity(commander);
         commander.startRiding(bull, true);

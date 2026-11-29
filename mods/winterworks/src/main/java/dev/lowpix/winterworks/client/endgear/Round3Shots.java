@@ -129,7 +129,7 @@ final class Round3Shots {
     private static int shield(int t) {
         at(t += 10, () -> server((level, p) -> {
             p.getInventory().clearContent();
-            ItemStack[] bar = {new ItemStack(WWItems.FANG_DAGGER), new ItemStack(WWItems.NETHERITE_SPEAR), new ItemStack(EndItems.MONOLITH_WAND),
+            ItemStack[] bar = {new ItemStack(WWItems.FANG_DAGGER), new ItemStack(WWItems.WITHERED_JAVELIN), new ItemStack(EndItems.MONOLITH_WAND),
                     new ItemStack(EndItems.OBSIDIAN_SHIELD), new ItemStack(WWItems.SNOWBALL_LAUNCHER), new ItemStack(OceanItems.LIONFISH_DART, 16),
                     new ItemStack(Items.SHIELD), new ItemStack(Items.TRIDENT), new ItemStack(Items.BLAZE_ROD)};
             for (int i = 0; i < bar.length; i++) {
