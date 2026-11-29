@@ -2,95 +2,107 @@
   "name": "Sea Turtle",
   "parts": 86,
   "instances": 86,
-  "faces": 420,
-  "triangles": 840,
-  "vertices_flat": 1680,
-  "vertices_unique": 560,
+  "faces": 171,
+  "triangles": 342,
+  "vertices_flat": 684,
+  "vertices_unique": 236,
   "atlas": [
     256,
-    512
+    256
   ],
-  "atlas_fill": 0.533,
+  "atlas_fill": 0.521,
   "texel_density": 2.0,
-  "colors_used": 33,
+  "colors_used": 42,
   "palette": {
-    "shell": [
-      "#3d3220",
-      "#4a3d26",
-      "#57482c",
-      "#655433",
-      "#73613b",
-      "#826f44",
-      "#917d4e"
+    "olive": [
+      "#0e110b",
+      "#191d13",
+      "#252b1b",
+      "#333b25",
+      "#424b2f",
+      "#535d3a",
+      "#657047",
+      "#798456",
+      "#8e9868",
+      "#a5ad7e",
+      "#bcc297"
+    ],
+    "tortoise": [
+      "#110a04",
+      "#1f1308",
+      "#311e0c",
+      "#452a10",
+      "#5b3815",
+      "#72481b",
+      "#8a5a22",
+      "#a26d2c",
+      "#b98239",
+      "#cd984b",
+      "#dfb064",
+      "#edc985"
     ],
     "straw": [
-      "#9c9265",
-      "#b0a674",
-      "#c2b884",
-      "#d2c994",
-      "#e0d8a6"
+      "#3d3520",
+      "#5a4f2e",
+      "#7a6d3f",
+      "#9a8d53",
+      "#b8ac6b",
+      "#d1c687",
+      "#e5dca7",
+      "#f3edc9"
     ],
     "horn": [
-      "#3f3524",
-      "#53462f",
-      "#685a3c",
-      "#7e6e4a",
-      "#958459"
-    ],
-    "ink": [
-      "#0e0c10",
-      "#1a171d",
-      "#2a262e"
-    ],
-    "glint": [
-      "#9a9aa4",
-      "#d9d9df"
-    ],
-    "eyewhite": [
-      "#a9aca6",
-      "#d4d6cf",
-      "#f1f1ea"
+      "#0f0d08",
+      "#1d1910",
+      "#2d2718",
+      "#403722",
+      "#55492e",
+      "#6c5d3c",
+      "#85744c",
+      "#9f8c5f"
     ],
     "amber": [
-      "#6e4a1f",
-      "#8a5f28",
-      "#a77834",
-      "#c39343",
-      "#d8ad5a"
+      "#1d1004",
+      "#352008",
+      "#52330c",
+      "#714a12",
+      "#92651b",
+      "#b38328",
+      "#cfa13d",
+      "#e6c15e",
+      "#f6df8e"
     ],
-    "olive": [
-      "#33322a",
-      "#403e33",
-      "#4e4b3d",
-      "#5d5947",
-      "#6c6852",
-      "#7c775e",
-      "#8d876b"
+    "pupil": [
+      "#040406",
+      "#0a0a0e",
+      "#131318"
     ],
-    "hscale": [
-      "#2c2216",
-      "#3a2d1c",
-      "#4a3a24",
-      "#5b482d",
-      "#6d5737",
-      "#806742"
+    "cream": [
+      "#4a3e33",
+      "#6b5d4e",
+      "#8d7e6c",
+      "#ae9f8b",
+      "#cbbea9",
+      "#e2d8c5",
+      "#f2ecdd",
+      "#fcf9f0"
     ]
   },
   "bounds": {
     "min": [
-      -31.737,
+      -20.803,
       0.0,
-      -20.885
+      -15.252
     ],
     "max": [
-      31.737,
-      15.329,
-      29.842
+      20.803,
+      9.5,
+      23.5
     ],
     "size": [
-      63.473,
-      15.329,
-      50.727
+      41.605,
+      9.5,
+      38.752
     ]
   },
   "warnings": [],
@@ -106,7 +118,14 @@
   },
   "joints": [
     "body",
+    "skin_band",
     "shell",
+    "shell_0",
+    "shell_1",
+    "shell_2",
+    "shell_3",
+    "shell_4",
+    "shell_serration",
     "core_0_0",
     "core_0_1",
     "core_0_2",
@@ -155,16 +174,11 @@
     "marginal_23",
     "marginal_24",
     "marginal_25",
-    "shell_0",
-    "shell_1",
-    "shell_2",
-    "shell_3",
-    "shell_4",
-    "shell_serration",
     "neck",
     "head",
-    "crown",
-    "snout",
+    "head_y",
+    "head_z",
+    "head_m",
     "beak",
     "beak_hook",
     "jaw",
@@ -174,9 +188,8 @@
     "lid_l",
     "eye_r",
     "lid_r",
-    "head_y",
-    "head_z",
-    "head_m",
+    "crown",
+    "snout",
     "flipper_fl",
     "flipper_fl_tip",
     "flipper_fl_end",
@@ -189,8 +202,7 @@
     "claw_fr",
     "flipper_br",
     "flipper_br_end",
-    "tail",
-    "skin_band"
+    "tail"
   ],
   "files": {
     "sea_turtle.glb": "examples/output/sea_turtle.glb",
@@ -198,7 +210,7 @@
     "sea_turtle.mtl": "examples/output/sea_turtle.mtl",
     "sea_turtle.bbmodel": "examples/output/sea_turtle.bbmodel",
     "sea_turtle_texture.png": "examples/output/sea_turtle_texture.png",
-    "sea_turtle_texture_x2.png": "examples/output/sea_turtle_texture_x2.png",
+    "sea_turtle_texture_x4.png": "examples/output/sea_turtle_texture_x4.png",
     "sea_turtle_hero.png": "examples/output/sea_turtle_hero.png",
     "sea_turtle_sheet.png": "examples/output/sea_turtle_sheet.png",
     "sea_turtle_turntable.gif": "examples/output/sea_turtle_turntable.gif",
