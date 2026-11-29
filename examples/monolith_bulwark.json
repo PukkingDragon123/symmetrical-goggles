@@ -1,0 +1,2165 @@
+{
+ "name": "Monolith Bulwark",
+ "description": "The Winterworks Monolith Bulwark: a tower shield whose face is the Monolith Brute's guard: two stone gauntlets in relief, backs out, little fingers meeting over a glowing seam, knuckle studs of meteorite and crystal claw tips, in a field of glassy obsidian with a banded meteorite rim, gold corner caps and a gem eye on the crest. Vanilla shield layout, larger; Minecraft pixel units, density 2.",
+ "author": "lowpix example",
+ "license": "CC0-1.0",
+ "density": 2,
+ "grounded": false,
+ "budget": {
+  "tris": 800,
+  "colors": 72
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.9,
+  "gradient": 0.3,
+  "ao": 0.0
+ },
+ "brush": {
+  "flow": "horizontal",
+  "length": 1.2,
+  "width": 0.4,
+  "rough": 0.45,
+  "overshoot": 0.3,
+  "textures": {
+   "obsidian": "crystal",
+   "meteor": "stone",
+   "gold": "metal",
+   "leather": "leather"
+  }
+ },
+ "minecraft": {
+  "fps": 20,
+  "glow_parts": [
+   "gem_iris"
+  ],
+  "glow_ramps": [
+   "crying",
+   "eye",
+   "molten",
+   "crystal"
+  ]
+ },
+ "render": {
+  "background": "#2a2735",
+  "hero": [
+   -28,
+   12
+  ],
+  "shadow": 0.3
+ },
+ "palette": {
+  "ramps": {
+   "obsidian": [
+    "#07040d",
+    "#100a1c",
+    "#1a112d",
+    "#25193d",
+    "#31234f",
+    "#402e63",
+    "#513c79",
+    "#654e90",
+    "#7c64a8",
+    "#9e8ac8"
+   ],
+   "crying": [
+    "#3a0b6e",
+    "#5a12a0",
+    "#7a1fd0",
+    "#9a3cf0",
+    "#b866ff",
+    "#d397ff",
+    "#ecc9ff",
+    "#fbf0ff"
+   ],
+   "eye": [
+    "#46075a",
+    "#6e0e86",
+    "#9a1fb4",
+    "#c13ddb",
+    "#de6cf2",
+    "#f0a6fb",
+    "#fcdcff",
+    "#ffffff"
+   ],
+   "endstone": [
+    "#4f4a35",
+    "#6d6a48",
+    "#8f8c5e",
+    "#b0ae78",
+    "#cdcc93",
+    "#e3e3ae",
+    "#f3f3cc"
+   ],
+   "purpur": [
+    "#3a2140",
+    "#55335c",
+    "#74497c",
+    "#93649b",
+    "#ae82b5",
+    "#c7a1cc",
+    "#ddc1e0"
+   ],
+   "meteor": [
+    "#0b0708",
+    "#130e0f",
+    "#1c1617",
+    "#262021",
+    "#312a2a",
+    "#3e3535",
+    "#4d4343",
+    "#625857",
+    "#867e7c",
+    "#bab4b0"
+   ],
+   "molten": [
+    "#3a0c5c",
+    "#6c1585",
+    "#a8237f",
+    "#e04a5a",
+    "#ff7d2a",
+    "#ffad35",
+    "#ffd76a",
+    "#fff4c2",
+    "#fffdf2"
+   ],
+   "iron": [
+    "#1e1d24",
+    "#33323b",
+    "#4b4a54",
+    "#65646e",
+    "#82818a",
+    "#a2a1a8",
+    "#c4c3c8",
+    "#e6e5e8"
+   ],
+   "crystal": [
+    "#3e0c55",
+    "#6c1a86",
+    "#a12fb4",
+    "#cf55d8",
+    "#ee8ef0",
+    "#ffc6fb",
+    "#fff2fe"
+   ],
+   "gold": [
+    "#2b1233",
+    "#4b1f3e",
+    "#73343f",
+    "#9c5441",
+    "#c27f4a",
+    "#dfac5e",
+    "#f2d27f",
+    "#fdf0b8"
+   ],
+   "leather": [
+    "#1c1016",
+    "#2c1a20",
+    "#3f262b",
+    "#553536",
+    "#6d4743",
+    "#875c52"
+   ]
+  }
+ },
+ "styles": {
+  "pivot": {
+   "ramp": "obsidian"
+  },
+  "plate": {
+   "ramp": "obsidian",
+   "tone": 3.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.4,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "facets",
+     "op": "patches",
+     "scale": 5.5,
+     "threshold": 0.56,
+     "shift": 1.1,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.2,
+      "highlight_shift": 2.6
+     }
+    },
+    {
+     "id": "facets2",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.63,
+     "shift": -0.7,
+     "seed": 5,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "fractures",
+     "op": "cracks",
+     "scale": 7.0,
+     "width": 0.02,
+     "shift": -1.9,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.5
+     }
+    },
+    {
+     "id": "seams",
+     "op": "cracks",
+     "scale": 13.0,
+     "width": 0.014,
+     "threshold": 0.66,
+     "ramp": "crying",
+     "tone": 3.0,
+     "seed": 9,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -1.5
+     }
+    },
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 2,
+     "density": 0.3,
+     "shift": 2.2
+    },
+    {
+     "id": "sheen",
+     "op": "gradient",
+     "axis": [
+      -1,
+      1,
+      0
+     ],
+     "amount": 0.6
+    },
+    {
+     "id": "straps",
+     "op": "stripes",
+     "axis": "y",
+     "period": 8.0,
+     "width": 0.2,
+     "phase": 2.0,
+     "ramp": "meteor",
+     "tone": 4.0,
+     "faces": [
+      "back"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1
+     }
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 3,
+     "inset": 1,
+     "density": 0.55,
+     "shift": 3.0,
+     "ramps": [
+      "obsidian"
+     ]
+    }
+   ]
+  },
+  "rim": {
+   "ramp": "meteor",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "crust",
+     "op": "patches",
+     "scale": 4.0,
+     "threshold": 0.55,
+     "shift": 1.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.2,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 7,
+     "radius": [
+      0.08,
+      0.2
+     ],
+     "shift": -1.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.4
+     }
+    },
+    {
+     "id": "fractures",
+     "op": "cracks",
+     "scale": 7.0,
+     "width": 0.02,
+     "shift": -1.9,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.5
+     }
+    },
+    {
+     "id": "magma",
+     "op": "cracks",
+     "scale": 3.5,
+     "width": 0.028,
+     "threshold": 0.42,
+     "ramp": "molten",
+     "tone": 1.4,
+     "seed": 31,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -1.6
+     }
+    },
+    {
+     "id": "magma_hot",
+     "op": "cracks",
+     "scale": 3.5,
+     "width": 0.009,
+     "threshold": 0.55,
+     "ramp": "molten",
+     "tone": 5.6,
+     "seed": 31
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 0,
+     "density": 0.4,
+     "shift": 2.0,
+     "ramps": [
+      "meteor"
+     ]
+    }
+   ],
+   "brush": {
+    "off": true
+   }
+  },
+  "cap": {
+   "ramp": "gold",
+   "tone": 4.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.4,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "lit",
+     "op": "gradient",
+     "axis": [
+      -1,
+      1,
+      0
+     ],
+     "amount": 1.0
+    },
+    {
+     "id": "gloss",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 0,
+     "density": 0.6,
+     "shift": 2.0
+    }
+   ]
+  },
+  "seam": {
+   "ramp": "crying",
+   "tone": 4.6,
+   "light": 0.2,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "back": {
+   "ramp": "obsidian",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.4,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "facets",
+     "op": "patches",
+     "scale": 5.5,
+     "threshold": 0.56,
+     "shift": 1.1,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.2,
+      "highlight_shift": 2.6
+     }
+    },
+    {
+     "id": "facets2",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.63,
+     "shift": -0.7,
+     "seed": 5,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "fractures",
+     "op": "cracks",
+     "scale": 7.0,
+     "width": 0.02,
+     "shift": -1.9,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.5
+     }
+    },
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 2,
+     "density": 0.3,
+     "shift": 2.2
+    },
+    {
+     "id": "sheen",
+     "op": "gradient",
+     "axis": [
+      -1,
+      1,
+      0
+     ],
+     "amount": 0.8
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 3,
+     "inset": 1,
+     "density": 0.55,
+     "shift": 3.0,
+     "ramps": [
+      "obsidian"
+     ]
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": "center",
+     "art": [
+      ".rr.",
+      "rRRr",
+      "rRRr",
+      ".rr."
+     ],
+     "key": {
+      "r": "crying:3",
+      "R": "crying:5",
+      "g": "obsidian:0",
+      "w": "obsidian:1"
+     }
+    }
+   ],
+   "brush": {
+    "off": true
+   }
+  },
+  "cuff": {
+   "ramp": "obsidian",
+   "tone": 3.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.4,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "facets",
+     "op": "patches",
+     "scale": 5.5,
+     "threshold": 0.56,
+     "shift": 1.1,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.2,
+      "highlight_shift": 2.6
+     }
+    },
+    {
+     "id": "facets2",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.63,
+     "shift": -0.7,
+     "seed": 5,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "fractures",
+     "op": "cracks",
+     "scale": 7.0,
+     "width": 0.02,
+     "shift": -1.9,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.5
+     }
+    },
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 2,
+     "density": 0.3,
+     "shift": 2.2
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 3,
+     "inset": 1,
+     "density": 0.55,
+     "shift": 3.0,
+     "ramps": [
+      "obsidian"
+     ]
+    }
+   ],
+   "brush": {
+    "off": true
+   }
+  },
+  "band": {
+   "ramp": "gold",
+   "tone": 4.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.4,
+    "outline": "dark"
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "knuckles": {
+   "ramp": "obsidian",
+   "tone": 4.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.4,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "facets",
+     "op": "patches",
+     "scale": 5.5,
+     "threshold": 0.56,
+     "shift": 1.1,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.2,
+      "highlight_shift": 2.6
+     }
+    },
+    {
+     "id": "facets2",
+     "op": "patches",
+     "scale": 2.6,
+     "threshold": 0.63,
+     "shift": -0.7,
+     "seed": 5,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "fractures",
+     "op": "cracks",
+     "scale": 7.0,
+     "width": 0.02,
+     "shift": -1.9,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.5
+     }
+    },
+    {
+     "id": "wear",
+     "op": "wear",
+     "width": 2,
+     "density": 0.3,
+     "shift": 2.2
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 3,
+     "inset": 1,
+     "density": 0.55,
+     "shift": 3.0,
+     "ramps": [
+      "obsidian"
+     ]
+    }
+   ],
+   "brush": {
+    "off": true
+   }
+  },
+  "stud": {
+   "ramp": "molten",
+   "tone": 4.6,
+   "light": 0.4,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "finger": {
+   "ramp": "meteor",
+   "tone": 3.6,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.0,
+    "outline": "dark"
+   },
+   "layers": [
+    {
+     "id": "crust",
+     "op": "patches",
+     "scale": 4.0,
+     "threshold": 0.55,
+     "shift": 1.0,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.2,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 7,
+     "radius": [
+      0.08,
+      0.2
+     ],
+     "shift": -1.6,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.4
+     }
+    },
+    {
+     "id": "fractures",
+     "op": "cracks",
+     "scale": 7.0,
+     "width": 0.02,
+     "shift": -1.9,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.5
+     }
+    },
+    {
+     "id": "magma",
+     "op": "cracks",
+     "scale": 3.5,
+     "width": 0.028,
+     "threshold": 0.42,
+     "ramp": "molten",
+     "tone": 1.4,
+     "seed": 31,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -1.6
+     }
+    },
+    {
+     "id": "magma_hot",
+     "op": "cracks",
+     "scale": 3.5,
+     "width": 0.009,
+     "threshold": 0.55,
+     "ramp": "molten",
+     "tone": 5.6,
+     "seed": 31
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 0,
+     "density": 0.4,
+     "shift": 2.0,
+     "ramps": [
+      "meteor"
+     ]
+    }
+   ],
+   "brush": {
+    "off": true
+   }
+  },
+  "claw": {
+   "ramp": "crystal",
+   "tone": 4.6,
+   "light": 0.5,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "gem": {
+   "ramp": "eye",
+   "tone": 2.0,
+   "light": 0.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.2,
+    "dark_shift": -0.8
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "iris": {
+   "ramp": "eye",
+   "tone": 3,
+   "light": 0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   },
+   "art_key": {
+    "o": "eye:2",
+    "J": "eye:4",
+    "c": "eye:5",
+    "h": "eye:6",
+    "p": "obsidian:0",
+    "W": "eye:7",
+    "w": "eye:6"
+   }
+  },
+  "grip": {
+   "ramp": "leather",
+   "tone": 3.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.2,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "wrap",
+     "op": "stripes",
+     "axis": [
+      0,
+      1,
+      0.4
+     ],
+     "period": 1.0,
+     "width": 0.3,
+     "shift": -1.2
+    }
+   ]
+  }
+ },
+ "parts": [
+  {
+   "id": "shield",
+   "shape": "bone",
+   "pivot": [
+    0.0,
+    24.0,
+    0.0
+   ],
+   "style": "pivot"
+  },
+  {
+   "id": "plate",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    14.0,
+    26.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    -1.0,
+    1.5
+   ],
+   "style": "plate"
+  },
+  {
+   "id": "rim_l",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    1.5,
+    26.0,
+    2.0
+   ],
+   "pivot": [
+    6.75,
+    -1.0,
+    1.75
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "rim_r",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    1.5,
+    26.0,
+    2.0
+   ],
+   "pivot": [
+    -6.75,
+    -1.0,
+    1.75
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "rim_top",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    11.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    11.25,
+    1.75
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "rim_bot",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    11.0,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    -13.25,
+    1.75
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "cap_0",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    6.5,
+    11.5,
+    1.75
+   ],
+   "style": "cap"
+  },
+  {
+   "id": "cap_1",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    -6.5,
+    11.5,
+    1.75
+   ],
+   "style": "cap"
+  },
+  {
+   "id": "cap_2",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    -6.5,
+    -13.5,
+    1.75
+   ],
+   "style": "cap"
+  },
+  {
+   "id": "cap_3",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    2.5,
+    2.5,
+    2.5
+   ],
+   "pivot": [
+    6.5,
+    -13.5,
+    1.75
+   ],
+   "style": "cap"
+  },
+  {
+   "id": "foot",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    9.0,
+    2.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -15.0,
+    1.75
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "foot_tip",
+   "shape": "box",
+   "parent": "foot",
+   "size": [
+    4.0,
+    2.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -2.0,
+    0.0
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "crest",
+   "shape": "bone",
+   "parent": "shield",
+   "pivot": [
+    0.0,
+    12.0,
+    1.75
+   ],
+   "style": "pivot"
+  },
+  {
+   "id": "crest_plate",
+   "shape": "box",
+   "parent": "crest",
+   "size": [
+    8.0,
+    2.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "crest_ring",
+   "shape": "box",
+   "parent": "crest",
+   "size": [
+    4.0,
+    4.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.0,
+    0.75
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "cap"
+  },
+  {
+   "id": "gem",
+   "shape": "bone",
+   "parent": "crest",
+   "pivot": [
+    0.0,
+    2.0,
+    1.25
+   ],
+   "style": "pivot"
+  },
+  {
+   "id": "gem_stone",
+   "shape": "box",
+   "parent": "gem",
+   "size": [
+    2.5,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "gem"
+  },
+  {
+   "id": "gem_iris",
+   "shape": "card",
+   "parent": "gem",
+   "pivot": [
+    0.0,
+    0.0,
+    0.55
+   ],
+   "style": "iris",
+   "plane": "xy",
+   "art": [
+    ".WWwo.",
+    "oWwhho",
+    "JwhhhJ",
+    "JhhhhJ",
+    "ohhhho",
+    ".ohho."
+   ]
+  },
+  {
+   "id": "seam",
+   "shape": "box",
+   "parent": "shield",
+   "size": [
+    1.0,
+    18.0,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    -2.0,
+    2.25
+   ],
+   "style": "seam"
+  },
+  {
+   "id": "gauntlet_l",
+   "shape": "bone",
+   "parent": "shield",
+   "pivot": [
+    3.25,
+    -3.0,
+    2.5
+   ],
+   "style": "pivot"
+  },
+  {
+   "id": "glow_l",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    5.5,
+    11.0,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    0.5,
+    -0.25
+   ],
+   "style": "seam"
+  },
+  {
+   "id": "back_l",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    5.0,
+    10.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    0.5,
+    0.25
+   ],
+   "style": "back"
+  },
+  {
+   "id": "cuff_l",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    5.0,
+    3.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    -6.25,
+    0.0
+   ],
+   "style": "cuff"
+  },
+  {
+   "id": "band_l",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    5.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -4.5,
+    0.0
+   ],
+   "style": "band"
+  },
+  {
+   "id": "knuckles_l",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    5.5,
+    2.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    6.5,
+    0.25
+   ],
+   "style": "knuckles"
+  },
+  {
+   "id": "stud_l_0",
+   "shape": "box",
+   "parent": "knuckles_l",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -1.5,
+    0.0,
+    0.75
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "stud"
+  },
+  {
+   "id": "stud_l_1",
+   "shape": "box",
+   "parent": "knuckles_l",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    1.5,
+    0.0,
+    0.75
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "stud"
+  },
+  {
+   "id": "finger_l_0",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    -2.15,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -12.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_l_0_claw",
+   "shape": "box",
+   "parent": "finger_l_0",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "finger_l_1",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    -0.85,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_l_1_claw",
+   "shape": "box",
+   "parent": "finger_l_1",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "finger_l_2",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    0.45,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -12.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_l_2_claw",
+   "shape": "box",
+   "parent": "finger_l_2",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "finger_l_3",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    1.75,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_l_3_claw",
+   "shape": "box",
+   "parent": "finger_l_3",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "thumb_l",
+   "shape": "box",
+   "parent": "gauntlet_l",
+   "size": [
+    1.5,
+    3.5,
+    1.0
+   ],
+   "pivot": [
+    2.75,
+    -2.0,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "thumb_l_claw",
+   "shape": "box",
+   "parent": "thumb_l",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -0.0,
+    3.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "gauntlet_r",
+   "shape": "bone",
+   "parent": "shield",
+   "pivot": [
+    -3.25,
+    -3.0,
+    2.5
+   ],
+   "style": "pivot"
+  },
+  {
+   "id": "glow_r",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    5.5,
+    11.0,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    0.5,
+    -0.25
+   ],
+   "style": "seam"
+  },
+  {
+   "id": "back_r",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    5.0,
+    10.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    0.5,
+    0.25
+   ],
+   "style": "back"
+  },
+  {
+   "id": "cuff_r",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    5.0,
+    3.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    -6.25,
+    0.0
+   ],
+   "style": "cuff"
+  },
+  {
+   "id": "band_r",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    5.5,
+    1.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -4.5,
+    0.0
+   ],
+   "style": "band"
+  },
+  {
+   "id": "knuckles_r",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    5.5,
+    2.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    6.5,
+    0.25
+   ],
+   "style": "knuckles"
+  },
+  {
+   "id": "stud_r_0",
+   "shape": "box",
+   "parent": "knuckles_r",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    1.5,
+    0.0,
+    0.75
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "stud"
+  },
+  {
+   "id": "stud_r_1",
+   "shape": "box",
+   "parent": "knuckles_r",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -1.5,
+    0.0,
+    0.75
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "style": "stud"
+  },
+  {
+   "id": "finger_r_0",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    2.15,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -12.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_r_0_claw",
+   "shape": "box",
+   "parent": "finger_r_0",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "finger_r_1",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    0.85,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_r_1_claw",
+   "shape": "box",
+   "parent": "finger_r_1",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "finger_r_2",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    -0.45,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -12.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_r_2_claw",
+   "shape": "box",
+   "parent": "finger_r_2",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "finger_r_3",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    1.0,
+    2.5,
+    1.0
+   ],
+   "pivot": [
+    -1.75,
+    7.5,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "rotation": [
+    -16.0,
+    0.0,
+    0.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "finger_r_3_claw",
+   "shape": "box",
+   "parent": "finger_r_3",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    2.5,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "thumb_r",
+   "shape": "box",
+   "parent": "gauntlet_r",
+   "size": [
+    1.5,
+    3.5,
+    1.0
+   ],
+   "pivot": [
+    -2.75,
+    -2.0,
+    0.25
+   ],
+   "offset": [
+    0.0,
+    1.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    18.0
+   ],
+   "style": "finger"
+  },
+  {
+   "id": "thumb_r_claw",
+   "shape": "box",
+   "parent": "thumb_r",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.4,
+    0.25
+   ],
+   "rotation": [
+    -25.0,
+    0.0,
+    0.0
+   ],
+   "style": "claw"
+  },
+  {
+   "id": "handle",
+   "shape": "bone",
+   "parent": "shield",
+   "pivot": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "style": "pivot"
+  },
+  {
+   "id": "grip",
+   "shape": "box",
+   "parent": "handle",
+   "size": [
+    1.5,
+    6.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -2.75
+   ],
+   "style": "grip"
+  },
+  {
+   "id": "bracket_top",
+   "shape": "box",
+   "parent": "handle",
+   "size": [
+    2.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -1.0
+   ],
+   "style": "rim"
+  },
+  {
+   "id": "bracket_bot",
+   "shape": "box",
+   "parent": "handle",
+   "size": [
+    2.0,
+    1.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    -3.5,
+    -1.0
+   ],
+   "style": "rim"
+  }
+ ],
+ "animations": {
+  "idle": {
+   "length": 4.0,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "gem_iris",
+     "keys": [
+      [
+       0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.6,
+       [
+        -0.3,
+        0,
+        0
+       ]
+      ],
+      [
+       1.5,
+       [
+        -0.3,
+        0,
+        0
+       ]
+      ],
+      [
+       1.8,
+       [
+        0.3,
+        0.05,
+        0
+       ]
+      ],
+      [
+       2.7,
+       [
+        0.3,
+        0.05,
+        0
+       ]
+      ],
+      [
+       3.1,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       4.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "ease",
+     "channel": "position"
+    },
+    {
+     "part": "finger_l_0",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_l_1",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.08
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_l_2",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.16
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_l_3",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.24
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_r_0",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.5
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_r_1",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.58
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_r_2",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.66
+     },
+     "axis": "x"
+    },
+    {
+     "part": "finger_r_3",
+     "osc": {
+      "amp": 8,
+      "cycles": 1,
+      "phase": 0.74
+     },
+     "axis": "x"
+    }
+   ]
+  }
+ }
+}

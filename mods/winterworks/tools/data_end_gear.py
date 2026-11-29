@@ -82,6 +82,15 @@ def recipe(ctx, name, pattern, key):
 def recipes(ctx):
     M = ctx.M
     recipe(ctx, "obsidian_shield", ["SIS", "SSS", " S "], {"S": f"{M}:obsidian_shard", "I": "minecraft:iron_ingot"})
+    # the Monolith Brute's plates (section 17): a second way to the Obsidian Shield, and its upgrade, the Bulwark
+    ctx.write(os.path.join(ctx.D, M, "recipe", "obsidian_shield_from_plates.json"), {
+        "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["SPS", "SPS", " S "],
+        "key": {"S": {"item": f"{M}:obsidian_shard"}, "P": {"item": f"{M}:monolith_plate"}},
+        "result": {"id": f"{M}:obsidian_shield", "count": 1}})
+    ctx.write(os.path.join(ctx.D, M, "recipe", "monolith_bulwark_smithing.json"), {
+        "type": "minecraft:smithing_transform", "template": {"item": f"{M}:monolith_crest"},
+        "base": {"item": f"{M}:obsidian_shield"}, "addition": {"item": f"{M}:monolith_plate"},
+        "result": {"id": f"{M}:monolith_bulwark", "count": 1}})
     recipe(ctx, "monolith_wand", [" E ", "OCO", " R "], {"E": f"{M}:monolith_eye", "O": "minecraft:obsidian",
                                                           "C": f"{M}:meteorite_core", "R": f"{M}:void_rod"})
     recipe(ctx, "end_glider", ["WSW", "GMG", "PSP"], {"W": f"{M}:enderfly_wing", "S": "minecraft:shulker_shell",
@@ -99,7 +108,7 @@ def tags(ctx):
         "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", f"{M}:monolith", f"{M}:frost_mauler"]})
     # Unbreaking and Mending (not the End Glider: it runs on charge, not durability)
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "enchantable", "durability.json"),
-              {"replace": False, "values": [f"{M}:obsidian_shield", f"{M}:monolith_wand"]})
+              {"replace": False, "values": [f"{M}:obsidian_shield", f"{M}:monolith_wand", f"{M}:monolith_bulwark"]})
 
 
 def placeholder_sounds(ctx):
@@ -123,6 +132,9 @@ def lang(ctx, subtitles):
         "item.winterworks.obsidian_shield": "Obsidian Shield",
         "item.winterworks.obsidian_shield.tip": "Throws half of every blocked hit back at the attacker",
         "item.winterworks.obsidian_shield.tip2": "Sneak as you raise it: a knockback shockwave (5 s cooldown)",
+        "item.winterworks.monolith_bulwark": "Monolith Bulwark",
+        "item.winterworks.monolith_bulwark.tip": "A tower shield: it stops blows from wider round you",
+        "item.winterworks.monolith_bulwark.tip2": "Sneak as you raise it: a mighty shockwave (5 s cooldown)",
         "item.winterworks.monolith_wand": "Monolith Wand",
         "item.winterworks.monolith_wand.tip": "Petrifies a creature in obsidian for 10 s. Bosses resist",
         "item.winterworks.end_glider": "End Glider",

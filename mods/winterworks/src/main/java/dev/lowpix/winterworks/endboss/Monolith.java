@@ -1,6 +1,7 @@
 package dev.lowpix.winterworks.endboss;
 
 import dev.lowpix.winterworks.end.Petrify;
+import dev.lowpix.winterworks.endmob.MonolithBrute;
 import dev.lowpix.winterworks.endmob.Obolisk;
 import dev.lowpix.winterworks.net.CameraShakePayload;
 import dev.lowpix.winterworks.registry.EndBlocks;
@@ -82,7 +83,16 @@ import org.joml.Vector3f;
  *     cracks under your feet; stay and you are caught, crushed and thrown) and, below 33%, the quake: four hands rise
  *     on its four sides, topple outward together and a shockwave runs out across the floor (jump it).</li>
  * <li><b>The shrug</b>: stand on its ledges too long and it shudders and throws you off (4 damage).</li>
- * <li><b>Summons</b>: 2 Obolisks at 66% and 33% and every 45 s below 66% (at most 4 alive).</li>
+ * <li><b>Summons</b>: 2 Obolisks at 66% and 33% and every 45 s below 66% (at most 4 alive); in its second phase a
+ *     Monolith Brute comes in place of one of them (one Brute at a time).</li>
+ * <li><b>Its serpents</b> (the four cobras of its crown and the great serpent coiled round it; {@link #SNAKE_ROOT}): each
+ *     attack is telegraphed (the hood flares, a hiss, motes and drops at the jaws). The <b>Cobra Strike</b>: the
+ *     nearest serpent lunges at you when you are on or near the pillar (its ledges, up on a pillar of the arena, at its
+ *     foot) and within its reach: 12 damage and a hard knock away from the stone (sidestep after the hood flares; it
+ *     locks on 0.3 s before it lunges); the great serpent's head can lead it from the second phase. The <b>Venom
+ *     Spit</b>: a cobra spits arcing globs of venom (1 / 2 / 3 by phase, {@link MonolithVenom}) at you from range. The
+ *     <b>Coil Sweep</b> (last phase): the great serpent's coils tighten and pulse and all four cobras sweep round the
+ *     crown: everyone on its ledges or up round its crown takes 8 and is flung off.</li>
  * </ul>
  * Its eyes are its weak spots: a hit on an open eye (arrow or blade) does double damage and makes it flinch shut.
  * Other projectiles do half. Dying it convulses, its eyes gutter out and the stack breaks apart and falls (4 s); then
@@ -101,6 +111,9 @@ public class Monolith extends Monster {
     private static final EntityDataAccessor<Byte> EYES_SHUT = SynchedEntityData.defineId(Monolith.class, EntityDataSerializers.BYTE);
     /** The quake's shockwave centre (relative to the body, on the floor). */
     private static final EntityDataAccessor<Vector3f> RING = SynchedEntityData.defineId(Monolith.class, EntityDataSerializers.VECTOR3);
+    /** The serpents' attack: kind * 8 + the serpent (0 none; kinds COBRA_STRIKE, COBRA_SPIT, COBRA_COIL), and where it strikes. */
+    private static final EntityDataAccessor<Byte> COBRA = SynchedEntityData.defineId(Monolith.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Vector3f> COBRA_AT = SynchedEntityData.defineId(Monolith.class, EntityDataSerializers.VECTOR3);
 
     public static final float MAX_HEALTH = 600f, QUAKE_DAMAGE = 10f, SHRUG_DAMAGE = 4f, EYE_HEIGHT = 11.5f;
     public static final double STARE_RANGE = 32, AGGRO_RANGE = 22, LEASH = 40, ARENA = 11.5, RING_START = 3.8, RING_SPEED = 0.55,
@@ -125,6 +138,21 @@ public class Monolith extends Monster {
     public static final int[] EYE_X = {0, 1, 0, -1}, EYE_Z = {1, 0, -1, 0};
     /** How far round from straight out an eye still sees you (cosine). */
     public static final double EYE_COS = 0.6;
+    /**
+     * The serpents (blocks from its feet, world axes; examples/src/monolith.py LOCATORS): 0..3 the cobras rising from the
+     * cap's corners (south-east, north-east, north-west, south-west), {@link #GREAT} the great serpent's neck; where each
+     * rises from, and where its head is at rest.
+     */
+    public static final Vec3[] SNAKE_ROOT = {new Vec3(0.928, 15.375, 0.928), new Vec3(0.928, 15.375, -0.928),
+            new Vec3(-0.928, 15.375, -0.928), new Vec3(-0.928, 15.375, 0.928), new Vec3(0.0, 17.227, -2.315)};
+    public static final Vec3[] SNAKE_HEAD = {new Vec3(3.136, 19.767, 3.136), new Vec3(3.136, 19.767, -3.136),
+            new Vec3(-3.136, 19.767, -3.136), new Vec3(-3.136, 19.767, 3.136), new Vec3(0.0, 20.625, 0.849)};
+    public static final int GREAT = 4, COBRA_STRIKE = 1, COBRA_SPIT = 2, COBRA_COIL = 3;
+    public static final float STRIKE_DAMAGE = 12f, COIL_DAMAGE = 8f;
+    public static final double STRIKE_REACH = 16, STRIKE_RADIUS = 1.8, NEAR_POLE = 5.5, CROWN_REACH = 7.0;
+    /** The strike: hood flared (it locks on {@link #STRIKE_LOCK} before it lunges), the lunge, the bite, the recoil. */
+    public static final int STRIKE_WARN = 22, STRIKE_LOCK = 6, STRIKE_LUNGE = 5, STRIKE_HOLD = 6, STRIKE_BACK = 10, SPIT_WARN = 16,
+            SPIT_GAP = 6, COIL_WARN = 24, COIL_TICKS = 32, COIL_HIT = 14;
 
     // ---- client animation
     public final AnimationState wakeState = new AnimationState();
@@ -156,7 +184,7 @@ public class Monolith extends Monster {
     private LivingEntity staring, crushNext;
     private Vec3 ringCentre = Vec3.ZERO;
     private final Set<Integer> ringHit = new HashSet<>();
-    private final List<UUID> obolisks = new ArrayList<>();
+    private final List<UUID> obolisks = new ArrayList<>();   // its summons, Obolisks and Brutes
     private final List<MonolithHand> hands = new ArrayList<>();
     private final Map<UUID, Integer> standing = new HashMap<>();
     private int summonAt = -1;
@@ -165,6 +193,13 @@ public class Monolith extends Monster {
     private boolean lootPending;
     /** Tests: how often it petrified, asked for Obolisks, sent each kind of hand, and was hit in the eye. */
     private int petrifyCalls, summonCalls, eyeHits, shrugs;
+    // ---- the serpents' attacks (server): which, by whom, how far in, at whom and where; and the tests' counters
+    private int cobraKind, cobraSnake, cobraTicks, cobraCooldown = 60, strikeHits, spits, coilHits;
+    @Nullable
+    private LivingEntity cobraTarget;
+    private Vec3 cobraPoint = Vec3.ZERO;
+    /** Client: when the serpents' current attack began. */
+    public int cobraStart = -1000;
     private final int[] handCalls = new int[4];
 
     public Monolith(EntityType<? extends Monster> type, Level level) {
@@ -195,6 +230,8 @@ public class Monolith extends Monster {
         builder.define(STARE_PROGRESS, (byte) 0);
         builder.define(EYES_SHUT, (byte) 0);
         builder.define(RING, new Vector3f());
+        builder.define(COBRA, (byte) 0);
+        builder.define(COBRA_AT, new Vector3f());
     }
 
     // ------------------------------------------------------------------------------------------------ synced views
@@ -223,6 +260,34 @@ public class Monolith extends Monster {
 
     public boolean eyeShut(int k) {
         return level().isClientSide ? (entityData.get(EYES_SHUT) >> k & 1) != 0 : eyeRest[k] > 0;
+    }
+
+    /** The serpents' attack now (0 none, COBRA_STRIKE, COBRA_SPIT, COBRA_COIL). */
+    public int cobraKind() {
+        return level().isClientSide ? entityData.get(COBRA) >> 3 : cobraKind;
+    }
+
+    /** The serpent attacking (0..3 a cobra, GREAT the great serpent). */
+    public int cobraSnake() {
+        return level().isClientSide ? entityData.get(COBRA) & 7 : cobraSnake;
+    }
+
+    /** Where the strike lands (relative to its feet). */
+    public Vec3 cobraPointOffset() {
+        Vector3f v = entityData.get(COBRA_AT);
+        return new Vec3(v.x, v.y, v.z);
+    }
+
+    public int strikeHits() {
+        return strikeHits;
+    }
+
+    public int spits() {
+        return spits;
+    }
+
+    public int coilHits() {
+        return coilHits;
     }
 
     public Vec3 ringCentreOffset() {
@@ -465,12 +530,13 @@ public class Monolith extends Monster {
         }
         tickStare(sl);
         tickSummon(sl);
+        tickCobras(sl);
         chooseAction(sl);
     }
 
     static boolean valid(@Nullable LivingEntity e) {
         return e != null && e.isAlive() && !e.isRemoved() && !e.isSpectator() && e.canBeSeenAsEnemy() && !(e instanceof Monolith)
-                && !(e instanceof Obolisk);
+                && !(e instanceof Obolisk) && !(e instanceof MonolithBrute);
     }
 
     private void updateTarget(ServerLevel sl) {
@@ -513,6 +579,7 @@ public class Monolith extends Monster {
     public void holdActions(int ticks) {
         actionCooldown = ticks;
         stareCooldown = ticks;
+        cobraCooldown = ticks;
         summonTimer = Math.max(summonTimer, ticks);
     }
 
@@ -548,6 +615,7 @@ public class Monolith extends Monster {
     }
 
     private void sleep() {
+        endCobra(0);
         entityData.set(AWAKE, false);
         endStare(false);
         sleepTicks = 0;
@@ -1022,6 +1090,7 @@ public class Monolith extends Monster {
             return e == null || !e.isAlive();
         });
         int n = Math.min(2, MAX_OBOLISKS - obolisks.size());
+        boolean brute = reachedPhase == 2 && obolisks.stream().noneMatch(id -> sl.getEntity(id) instanceof MonolithBrute);
         for (int i = 0; i < n; i++) {
             BlockPos at = summonSpot(sl);
             if (at == null) {
@@ -1031,9 +1100,10 @@ public class Monolith extends Monster {
             sl.sendParticles(ParticleTypes.REVERSE_PORTAL, at.getX() + 0.5, at.getY() + 1, at.getZ() + 0.5, 50, 0.7, 1.4, 0.7, 0.1);
             sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CRYING_OBSIDIAN.defaultBlockState()), at.getX() + 0.5,
                     at.getY() + 0.2, at.getZ() + 0.5, 30, 0.8, 0.1, 0.8, 0.2);
-            Obolisk o = Obolisk.spawnAwake(sl, at, valid(target) ? target : null);
-            if (o != null) {
-                obolisks.add(o.getUUID());
+            Entity minion = brute && i == 0 ? MonolithBrute.spawnAwake(sl, at, valid(target) ? target : null)
+                    : Obolisk.spawnAwake(sl, at, valid(target) ? target : null);
+            if (minion != null) {
+                obolisks.add(minion.getUUID());
             }
         }
     }
@@ -1051,6 +1121,286 @@ public class Monolith extends Monster {
             }
         }
         return null;
+    }
+
+    // ------------------------------------------------------------------------------------------------ the serpents
+
+    /** Is `t` on or near the pillar, where a serpent strikes: its ledges, up off the floor round it, or at its foot? */
+    public boolean nearPole(LivingEntity t) {
+        if (home == null || Double.isNaN(floorY)) {
+            return false;
+        }
+        double dx = t.getX() - home.x, dz = t.getZ() - home.z;
+        return onPole(t) || Math.max(Math.abs(dx), Math.abs(dz)) < NEAR_POLE || t.getY() > floorY + 2.5 && dx * dx + dz * dz < 12 * 12;
+    }
+
+    /** World position of serpent k's root and its head at rest. */
+    public Vec3 snakeRoot(int k) {
+        return position().add(SNAKE_ROOT[k]);
+    }
+
+    public Vec3 snakeHead(int k) {
+        return position().add(SNAKE_HEAD[k]);
+    }
+
+    /** The serpent that strikes `t` (the nearest one that reaches; the great serpent only from the second phase), or -1. */
+    public int strikerFor(LivingEntity t) {
+        int best = -1;
+        double bd = Double.MAX_VALUE;
+        Vec3 at = t.position().add(0, t.getBbHeight() * 0.5, 0);
+        for (int k = 0; k <= GREAT; k++) {
+            if (k == GREAT && reachedPhase < 2) {
+                continue;
+            }
+            double reach = snakeRoot(k).distanceTo(at);
+            double d = snakeHead(k).distanceToSqr(at) * (k == GREAT ? 0.8 : 1.0);   // the great serpent likes to lead
+            if (reach <= STRIKE_REACH && d < bd) {
+                bd = d;
+                best = k;
+            }
+        }
+        return best;
+    }
+
+    /** The cobra whose head is nearest `t` (it spits). */
+    private int spitterFor(LivingEntity t) {
+        int best = 0;
+        double bd = Double.MAX_VALUE;
+        for (int k = 0; k < GREAT; k++) {
+            double d = snakeHead(k).distanceToSqr(t.position());
+            if (d < bd) {
+                bd = d;
+                best = k;
+            }
+        }
+        return best;
+    }
+
+    private boolean anyoneUp(ServerLevel sl) {
+        for (ServerPlayer p : sl.players()) {
+            if (valid(p) && (onPole(p) || aroundCrown(p))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Up round its crown, where the cobras sweep. */
+    public boolean aroundCrown(LivingEntity e) {
+        if (home == null) {
+            return false;
+        }
+        double dx = e.getX() - home.x, dz = e.getZ() - home.z;
+        return e.getY() > floorY + 12.5 && dx * dx + dz * dz < CROWN_REACH * CROWN_REACH;
+    }
+
+    private void tickCobras(ServerLevel sl) {
+        if (cobraKind != 0) {
+            tickCobraAttack(sl);
+            return;
+        }
+        if (--cobraCooldown > 0 || !valid(target)) {
+            return;
+        }
+        LivingEntity t = target;
+        if (reachedPhase >= 3 && anyoneUp(sl) && random.nextInt(2) == 0) {
+            startCoilSweep(sl);
+            return;
+        }
+        int k = nearPole(t) ? strikerFor(t) : -1;
+        if (k >= 0) {
+            startCobraStrike(sl, k, t);
+            return;
+        }
+        double dx = t.getX() - home.x, dz = t.getZ() - home.z;
+        if (dx * dx + dz * dz > 6 * 6 && hasLineOfSightFrom(snakeHead(spitterFor(t)), t)) {
+            startVenomSpit(sl, spitterFor(t), t);
+        } else {
+            cobraCooldown = 20;
+        }
+    }
+
+    private boolean hasLineOfSightFrom(Vec3 from, LivingEntity t) {
+        return level().clip(new ClipContext(from, t.getEyePosition(), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                CollisionContext.empty())).getType() == HitResult.Type.MISS;
+    }
+
+    private void setCobra(int kind, int snake, Vec3 point) {
+        cobraKind = kind;
+        cobraSnake = snake;
+        cobraTicks = 0;
+        cobraPoint = point;
+        entityData.set(COBRA_AT, new Vector3f((float) (point.x - getX()), (float) (point.y - getY()), (float) (point.z - getZ())));
+        entityData.set(COBRA, (byte) (kind << 3 | snake));
+    }
+
+    private void aim(Vec3 point) {
+        cobraPoint = point;
+        entityData.set(COBRA_AT, new Vector3f((float) (point.x - getX()), (float) (point.y - getY()), (float) (point.z - getZ())));
+    }
+
+    private void endCobra(int cooldown) {
+        cobraKind = 0;
+        cobraTarget = null;
+        cobraCooldown = Math.max(cobraCooldown, cooldown);
+        entityData.set(COBRA, (byte) 0);
+    }
+
+    /** Serpent k flares its hood and strikes at `t` (tests and the harness can force it). */
+    public void startCobraStrike(ServerLevel sl, int k, LivingEntity t) {
+        cobraTarget = t;
+        setCobra(COBRA_STRIKE, k, t.position());
+        Vec3 h = snakeHead(k);
+        sl.playSound(null, h.x, h.y, h.z, EndSounds.COBRA_HISS, SoundSource.HOSTILE, 3f, k == GREAT ? 0.6f : 0.9f);
+    }
+
+    /** Cobra k flares its hood and spits venom at `t`. */
+    public void startVenomSpit(ServerLevel sl, int k, LivingEntity t) {
+        cobraTarget = t;
+        setCobra(COBRA_SPIT, k, t.position());
+        Vec3 h = snakeHead(k);
+        sl.playSound(null, h.x, h.y, h.z, EndSounds.COBRA_HISS, SoundSource.HOSTILE, 3f, 1.1f);
+    }
+
+    /** All its serpents flare at once; then the coils tighten and the cobras sweep the crown. */
+    public void startCoilSweep(ServerLevel sl) {
+        setCobra(COBRA_COIL, 0, position());
+        sl.playSound(null, getX(), getY() + 16, getZ(), EndSounds.COBRA_HISS, SoundSource.HOSTILE, 5f, 0.5f);
+        sl.playSound(null, getX(), getY() + 8, getZ(), EndSounds.MONOLITH_RUMBLE, SoundSource.HOSTILE, 4f, 0.7f);
+    }
+
+    private void tickCobraAttack(ServerLevel sl) {
+        cobraTicks++;
+        int k = cobraSnake;
+        Vec3 head = snakeHead(Math.min(k, GREAT));
+        if (cobraKind != COBRA_COIL && cobraTicks % 3 == 0 && cobraTicks < (cobraKind == COBRA_STRIKE ? STRIKE_WARN : SPIT_WARN)) {
+            sl.sendParticles(EndParticles.MONOLITH_MOTE, head.x, head.y, head.z, 3, 0.4, 0.3, 0.4, 0.02);
+            sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.CRYING_OBSIDIAN.defaultBlockState()), head.x, head.y - 0.3,
+                    head.z, 2, 0.2, 0.1, 0.2, 0.0);
+        }
+        switch (cobraKind) {
+            case COBRA_STRIKE -> {
+                LivingEntity t = cobraTarget;
+                if (cobraTicks <= STRIKE_WARN - STRIKE_LOCK && valid(t)) {   // it follows you until it locks on
+                    aim(t.position());
+                }
+                if (cobraTicks == STRIKE_WARN) {
+                    sl.playSound(null, head.x, head.y, head.z, EndSounds.COBRA_STRIKE, SoundSource.HOSTILE, 3f, k == GREAT ? 0.7f : 1f);
+                }
+                if (cobraTicks == STRIKE_WARN + STRIKE_LUNGE) {
+                    strikeLands(sl);
+                }
+                if (cobraTicks >= STRIKE_WARN + STRIKE_LUNGE + STRIKE_HOLD + STRIKE_BACK) {
+                    endCobra(switch (reachedPhase) {
+                        case 1 -> 80;
+                        case 2 -> 60;
+                        default -> 45;
+                    });
+                }
+            }
+            case COBRA_SPIT -> {
+                int globs = reachedPhase;
+                int n = cobraTicks - SPIT_WARN;
+                if (n >= 0 && n % SPIT_GAP == 0 && n / SPIT_GAP < globs && valid(cobraTarget)) {
+                    spit(sl, k, cobraTarget);
+                }
+                if (n >= SPIT_GAP * globs + 8) {
+                    endCobra(switch (reachedPhase) {
+                        case 1 -> 120;
+                        case 2 -> 90;
+                        default -> 70;
+                    });
+                }
+            }
+            case COBRA_COIL -> {
+                if (cobraTicks == COIL_WARN) {
+                    sl.playSound(null, getX(), getY() + 14, getZ(), EndSounds.COIL_SWEEP, SoundSource.HOSTILE, 5f, 0.8f);
+                    shake(sl, position(), 32, 1.6f, 20);
+                }
+                if (cobraTicks < COIL_WARN && cobraTicks % 4 == 0) {   // light runs up its coils
+                    double y = getY() + 2 + cobraTicks / (double) COIL_WARN * 12;
+                    for (int i = 0; i < 8; i++) {
+                        double a = random.nextDouble() * Math.PI * 2;
+                        sl.sendParticles(EndParticles.MONOLITH_MOTE, getX() + Math.cos(a) * 3, y, getZ() + Math.sin(a) * 3, 1, 0, 0.05, 0, 0.02);
+                    }
+                }
+                if (cobraTicks == COIL_WARN + COIL_HIT) {
+                    coilHits(sl);
+                }
+                if (cobraTicks >= COIL_WARN + COIL_TICKS) {
+                    endCobra(100);
+                }
+            }
+            default -> endCobra(20);
+        }
+    }
+
+    /** The bite: everyone within STRIKE_RADIUS of where it struck takes 12 and is knocked hard away from the stone. */
+    private void strikeLands(ServerLevel sl) {
+        Vec3 at = cobraPoint;
+        sl.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.OBSIDIAN.defaultBlockState()), at.x, at.y + 0.5, at.z, 30, 0.6,
+                0.4, 0.6, 0.2);
+        sl.sendParticles(ParticleTypes.CRIT, at.x, at.y + 1, at.z, 16, 0.5, 0.5, 0.5, 0.3);
+        sl.sendParticles(EndParticles.MONOLITH_MOTE, at.x, at.y + 0.6, at.z, 12, 0.6, 0.4, 0.6, 0.06);
+        shake(sl, at, 16, 0.8f, 8);
+        AABB box = new AABB(at, at).inflate(STRIKE_RADIUS + 1, 2.5, STRIKE_RADIUS + 1);
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, e -> valid(e) || e instanceof Player && e.isAlive())) {
+            if (e instanceof Player p && p.getAbilities().invulnerable) {
+                continue;
+            }
+            Vec3 c = e.position().add(0, e.getBbHeight() * 0.5, 0);
+            double dx = c.x - at.x, dz = c.z - at.z, dy = c.y - (at.y + 0.9);
+            if (dx * dx + dz * dz > STRIKE_RADIUS * STRIKE_RADIUS || Math.abs(dy) > 2.0) {
+                continue;
+            }
+            e.invulnerableTime = 0;
+            if (e.hurt(damageSources().mobAttack(this), STRIKE_DAMAGE)) {
+                strikeHits++;
+                Vec3 away = new Vec3(e.getX() - getX(), 0, e.getZ() - getZ());
+                away = away.lengthSqr() < 1.0E-3 ? new Vec3(1, 0, 0) : away.normalize();
+                e.setDeltaMovement(away.x * 1.3, 0.55, away.z * 1.3);
+                e.hurtMarked = true;
+                e.hasImpulse = true;
+            }
+        }
+    }
+
+    /** A glob of venom from cobra k's jaws, lobbed to land on `t`. */
+    private void spit(ServerLevel sl, int k, LivingEntity t) {
+        MonolithVenom v = EndEntities.MONOLITH_VENOM.create(sl);
+        if (v == null) {
+            return;
+        }
+        spits++;
+        Vec3 from = snakeHead(k);
+        Vec3 to = t.position().add(t.getDeltaMovement().scale(10)).add((random.nextDouble() - 0.5) * 0.8, 0.4, (random.nextDouble() - 0.5) * 0.8);
+        double g = 0.05, flat = Math.sqrt((to.x - from.x) * (to.x - from.x) + (to.z - from.z) * (to.z - from.z));
+        double T = Mth.clamp(flat / 0.9, 14, 40);
+        Vec3 vel = new Vec3((to.x - from.x) / T, (to.y - from.y + 0.5 * g * T * T) / T, (to.z - from.z) / T).scale(1.06);
+        v.setOwner(this);
+        v.moveTo(from.x, from.y, from.z, 0f, 0f);
+        v.setDeltaMovement(vel);
+        sl.addFreshEntity(v);
+        sl.playSound(null, from.x, from.y, from.z, EndSounds.COBRA_SPIT, SoundSource.HOSTILE, 2.5f, 0.9f + random.nextFloat() * 0.2f);
+    }
+
+    /** The sweep: everyone on its ledges or up round its crown takes 8 and is flung off. */
+    private void coilHits(ServerLevel sl) {
+        for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(4, 4, 4),
+                e -> (valid(e) || e instanceof Player && e.isAlive()) && (onPole(e) || aroundCrown(e)))) {
+            if (e instanceof Player p && p.getAbilities().invulnerable) {
+                continue;
+            }
+            Vec3 away = new Vec3(e.getX() - getX(), 0, e.getZ() - getZ());
+            away = away.lengthSqr() < 1.0E-3 ? new Vec3(1, 0, 0) : away.normalize();
+            e.invulnerableTime = 0;
+            if (e.hurt(damageSources().mobAttack(this), COIL_DAMAGE)) {
+                coilHits++;
+            }
+            e.setDeltaMovement(away.x * 1.6, 0.6, away.z * 1.6);
+            e.hurtMarked = true;
+            e.hasImpulse = true;
+        }
     }
 
     static void shake(ServerLevel sl, Vec3 at, double radius, float strength, int ticks) {
@@ -1149,6 +1499,7 @@ public class Monolith extends Monster {
     @Override
     public void die(DamageSource source) {
         endStare(false);
+        endCobra(0);
         ringAge = -1;
         super.die(source);
     }
@@ -1335,6 +1686,19 @@ public class Monolith extends Monster {
             }
         }
     }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (COBRA.equals(key) && level().isClientSide) {
+            if (entityData.get(COBRA) != 0 && cobraKindSeen != entityData.get(COBRA)) {
+                cobraStart = tickCount;
+            }
+            cobraKindSeen = entityData.get(COBRA);
+        }
+    }
+
+    private byte cobraKindSeen;
 
     @Override
     public void handleEntityEvent(byte id) {

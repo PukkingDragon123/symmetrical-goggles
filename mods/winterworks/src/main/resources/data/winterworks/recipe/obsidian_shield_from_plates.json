@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "SPS",
+    "SPS",
+    " S "
+  ],
+  "key": {
+    "S": {
+      "item": "winterworks:obsidian_shard"
+    },
+    "P": {
+      "item": "winterworks:monolith_plate"
+    }
+  },
+  "result": {
+    "id": "winterworks:obsidian_shield",
+    "count": 1
+  }
+}

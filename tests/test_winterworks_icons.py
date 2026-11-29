@@ -61,6 +61,9 @@ class WeaponIconTest(unittest.TestCase):
     # icon texture -> (size, generator module, how to get its image); add each weapon icon here as it is redrawn
     ICONS = {
         "obsidian_shield_icon": (32, "obsidian_shield", lambda m: m.icon_image()),
+        "monolith_bulwark_icon": (32, "monolith_bulwark", lambda m: m.icon_image()),
+        "monolith_plate": (32, "monolith_bulwark", lambda m: m.plate_icon_image()),
+        "monolith_crest": (32, "monolith_bulwark", lambda m: m.crest_icon_image()),
     }
 
     def test_no_black_outline_pixels(self):

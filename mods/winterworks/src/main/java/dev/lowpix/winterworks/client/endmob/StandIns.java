@@ -14,7 +14,7 @@ final class StandIns {
         return switch (name) {
             case "enderfly" -> enderfly();
             case "gucker" -> gucker();
-            case "obolisk" -> obolisk();
+            case "obolisk", "monolith_brute" -> obolisk();
             default -> throw new IllegalArgumentException(name);
         };
     }

@@ -8,6 +8,7 @@ import dev.lowpix.winterworks.endboss.EclipseState;
 import dev.lowpix.winterworks.endboss.Monolith;
 import dev.lowpix.winterworks.endboss.MonolithHand;
 import dev.lowpix.winterworks.endboss.MonolithPart;
+import dev.lowpix.winterworks.endmob.MonolithBrute;
 import dev.lowpix.winterworks.endmob.Obolisk;
 import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEntities;
@@ -566,6 +567,11 @@ public class EndBossTests implements FabricGameTest {
         return h.getLevel().getEntitiesOfClass(Obolisk.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40), Obolisk::isAlive).size();
     }
 
+    private static int brutes(GameTestHelper h) {
+        return h.getLevel().getEntitiesOfClass(MonolithBrute.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40),
+                MonolithBrute::isAlive).size();
+    }
+
     @GameTest(template = ARENA, timeoutTicks = 400, batch = "endboss_summon")
     public void monolithSummonsAtItsThresholds(GameTestHelper h) {
         floor(h, 32);
@@ -579,9 +585,10 @@ public class EndBossTests implements FabricGameTest {
                     "below 66%: " + m.getHealth());
         });
         h.runAfterDelay(2 + Monolith.SUMMON_AT + 12, () -> {
-            h.assertTrue(m.summonCalls() == 2, "2 Obolisks at 66%, asked for " + m.summonCalls());
-            if (obolisks(h) > 0) {
-                h.assertTrue(obolisks(h) == 2, "and they come: " + obolisks(h));
+            h.assertTrue(m.summonCalls() == 2, "2 at 66%, asked for " + m.summonCalls());
+            if (obolisks(h) + brutes(h) > 0) {
+                h.assertTrue(obolisks(h) == 1 && brutes(h) == 1, "an Obolisk and, in place of the other, a Monolith Brute: "
+                        + obolisks(h) + " / " + brutes(h));
             }
             m.invulnerableTime = 0;
             m.hurt(m.damageSources().playerAttack(p), 300f);
@@ -589,12 +596,93 @@ public class EndBossTests implements FabricGameTest {
         });
         h.runAfterDelay(2 + Monolith.SUMMON_AT + 12 + Monolith.SUMMON_TICKS + Monolith.SUMMON_AT + 12, () -> {
             h.assertTrue(m.summonCalls() == 4, "2 more at 33%, asked for " + m.summonCalls());
-            if (obolisks(h) > 0) {
-                h.assertTrue(obolisks(h) == 4, "4 alive: " + obolisks(h));
+            if (obolisks(h) + brutes(h) > 0) {
+                h.assertTrue(obolisks(h) == 3 && brutes(h) == 1, "2 more Obolisks (the Brute is its second phase's): "
+                        + obolisks(h) + " / " + brutes(h));
             }
             h.assertTrue(m.phase() == 3, "its last phase");
             m.discard();
             h.getLevel().getEntitiesOfClass(Obolisk.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40)).forEach(o -> o.discard());
+            h.getLevel().getEntitiesOfClass(MonolithBrute.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40)).forEach(o -> o.discard());
+            h.succeed();
+        });
+    }
+
+    // ------------------------------------------------------------------------------------------- its serpents
+
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "endboss_cobra_strike")
+    public void monolithCobraStrikesAtItsFoot(GameTestHelper h) {
+        floor(h, 32);
+        Monolith m = monolith(h);
+        IronGolem g = still(h, EntityType.IRON_GOLEM, new Vec3(16.5 + 3.9, 1, 16.5 + 1.4));
+        h.runAfterDelay(2, () -> {
+            m.wakeFor(g);
+            m.holdActions(100000);
+            h.assertTrue(m.nearPole(g), "right at its foot");
+            int k = m.strikerFor(g);
+            h.assertTrue(k >= 0 && k < Monolith.GREAT, "a cobra reaches it (in the first phase the great serpent doesn't lead): " + k);
+            m.startCobraStrike(h.getLevel(), k, g);
+            h.assertTrue(m.cobraKind() == Monolith.COBRA_STRIKE, "the strike begins");
+        });
+        h.runAfterDelay(2 + Monolith.STRIKE_WARN, () ->
+                h.assertTrue(g.getHealth() == g.getMaxHealth(), "the hood flares first: no bite yet"));
+        h.runAfterDelay(2 + Monolith.STRIKE_WARN + Monolith.STRIKE_LUNGE + 2, () -> {
+            h.assertTrue(m.strikeHits() == 1, "the cobra bites");
+            h.assertTrue(g.getMaxHealth() - g.getHealth() >= Monolith.STRIKE_DAMAGE - 0.01f, "hard: " + (g.getMaxHealth() - g.getHealth()));
+        });
+        h.runAfterDelay(2 + Monolith.STRIKE_WARN + Monolith.STRIKE_LUNGE + Monolith.STRIKE_HOLD + Monolith.STRIKE_BACK + 3, () -> {
+            h.assertTrue(m.cobraKind() == 0, "then it draws back");
+            m.discard();
+            g.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "endboss_cobra_spit")
+    public void monolithCobraSpitsVenom(GameTestHelper h) {
+        floor(h, 32);
+        Monolith m = monolith(h);
+        Pig target = still(h, EntityType.PIG, new Vec3(16.5 + 9.5, 1, 16.5 + 5.5));
+        h.runAfterDelay(2, () -> {
+            m.wakeFor(target);
+            m.holdActions(100000);
+            h.assertFalse(m.nearPole(target), "out on the arena, beyond a strike");
+            m.startVenomSpit(h.getLevel(), 0, target);
+        });
+        h.runAfterDelay(2 + Monolith.SPIT_WARN + 50, () -> {
+            h.assertTrue(m.spits() == 1, "one glob in its first phase, spat " + m.spits());
+            h.assertTrue(target.hasEffect(MobEffects.POISON) && target.hasEffect(MobEffects.MOVEMENT_SLOWDOWN),
+                    "the venom poisons and slows");
+            m.discard();
+            target.discard();
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 200, batch = "endboss_cobra_coil")
+    public void monolithCoilSweepThrowsYouOffItsLedges(GameTestHelper h) {
+        floor(h, 32);
+        Monolith m = monolith(h);
+        ServerPlayer p = survivalPlayer(h, new Vec3(16.5 + 2.15, 3, 16.5 + 0.3));   // on the plinth's east ledge
+        ServerPlayer floorP = survivalPlayer(h, new Vec3(16.5 + 7.5, 1, 16.5));
+        h.runAfterDelay(2, () -> {
+            m.wakeFor(p);
+            m.holdActions(100000);
+            m.setHealth(m.getMaxHealth() * 0.25f);
+            h.assertTrue(m.onPole(p), "standing on its ledge");
+            m.startCoilSweep(h.getLevel());
+        });
+        h.runAfterDelay(2 + Monolith.COIL_WARN + Monolith.COIL_HIT + 2, () -> {
+            h.assertTrue(m.coilHits() == 1, "the coils tighten and the cobras sweep: one hit, got " + m.coilHits());
+            h.assertTrue(p.getHealth() < p.getMaxHealth() && floorP.getHealth() == floorP.getMaxHealth(),
+                    "the one on its ledge is hit, the one on the floor isn't");
+        });
+        h.runAfterDelay(2 + Monolith.COIL_WARN + Monolith.COIL_TICKS + 3, () -> {
+            h.assertTrue(m.cobraKind() == 0, "and it is over");
+            h.getLevel().getEntitiesOfClass(Obolisk.class, new AABB(h.absolutePos(BlockPos.ZERO)).inflate(40)).forEach(o -> o.discard());
+            m.discard();
+            h.getLevel().getServer().getPlayerList().remove(p);
+            h.getLevel().getServer().getPlayerList().remove(floorP);
             h.succeed();
         });
     }

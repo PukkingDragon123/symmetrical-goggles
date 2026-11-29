@@ -4475,6 +4475,136 @@
     ],
     "subtitle": "subtitles.winterworks.item.withered_javelin.vault"
   },
+  "entity.monolith_brute.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:block/respawn_anchor/ambient2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/guardian/elder_idle2",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.ambient"
+  },
+  "entity.monolith_brute.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:block/ancient_debris/break2",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/irongolem/damage2",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.hurt"
+  },
+  "entity.monolith_brute.death": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/irongolem/death",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/deepslate/break3",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.death"
+  },
+  "entity.monolith_brute.guard": {
+    "sounds": [
+      {
+        "name": "minecraft:block/deepslate/place1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:item/armor/equip_netherite1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.guard"
+  },
+  "entity.monolith_brute.block": {
+    "sounds": [
+      {
+        "name": "minecraft:item/shield/block1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:random/anvil_land",
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.block"
+  },
+  "entity.monolith_brute.guard_break": {
+    "sounds": [
+      {
+        "name": "minecraft:item/shield/break",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/deepslate/break1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.guard_break"
+  },
+  "entity.monolith_brute.punch": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/irongolem/hit1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/strong1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.punch"
+  },
+  "entity.monolith_brute.slam": {
+    "sounds": [
+      {
+        "name": "minecraft:item/mace/smash_ground_heavy",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:random/explode2",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.slam"
+  },
+  "entity.monolith_brute.grab": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/irongolem/throw",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/deepslate/break2",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.grab"
+  },
+  "entity.monolith_brute.throw": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/irongolem/throw",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/breeze/shoot",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith_brute.throw"
+  },
   "item.end_glider.overheat": {
     "sounds": [
       {
@@ -4590,6 +4720,75 @@
       }
     ],
     "subtitle": "subtitles.winterworks.entity.monolith.shrug"
+  },
+  "entity.monolith.cobra_hiss": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/cat/hiss1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/cat/hiss2",
+        "pitch": 0.45
+      },
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 0.4
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith.cobra_hiss"
+  },
+  "entity.monolith.cobra_strike": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/ravager/bite1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:entity/player/attack/sweep1",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith.cobra_strike"
+  },
+  "entity.monolith.cobra_spit": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/llama/spit1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/llama/spit2",
+        "pitch": 0.45
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith.cobra_spit"
+  },
+  "entity.monolith.venom_splash": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/slime/squish1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 0.8
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith.venom_splash"
+  },
+  "entity.monolith.coil_sweep": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 0.4
+      },
+      {
+        "name": "minecraft:block/deepslate/break2",
+        "pitch": 0.35
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.monolith.coil_sweep"
   },
   "block.oyster_cluster.open": {
     "sounds": [

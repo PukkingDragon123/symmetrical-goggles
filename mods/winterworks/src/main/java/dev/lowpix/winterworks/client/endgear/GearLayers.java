@@ -19,6 +19,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
  */
 public final class GearLayers {
     public static final ModelLayerLocation OBSIDIAN_SHIELD = layer("obsidian_shield");
+    public static final ModelLayerLocation MONOLITH_BULWARK = layer("monolith_bulwark");
     public static final ModelLayerLocation END_GLIDER = layer("end_glider");
     public static final ModelLayerLocation MONOLITH_WAND = layer("monolith_wand");
     public static final ModelLayerLocation DRAGONLING_BABY = layer("dragonling_baby");
@@ -36,6 +37,7 @@ public final class GearLayers {
 
     static void init() {
         reg(OBSIDIAN_SHIELD, "obsidian_shield", GearLayers::empty);
+        reg(MONOLITH_BULWARK, "monolith_bulwark", GearLayers::empty);
         reg(END_GLIDER, "end_glider", GearLayers::empty);
         reg(MONOLITH_WAND, "monolith_wand", GearLayers::empty);
         reg(DRAGONLING_BABY, "dragonling_baby", () -> dragonlingStandIn(1f, false));

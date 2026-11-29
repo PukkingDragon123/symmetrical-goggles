@@ -408,7 +408,8 @@ def run(ctx):
     biome("chorus_meadows", "end_spore", 0.004, [],
           [spawn(f"{M}:enderfly", 8, 1, 3), spawn(f"{M}:gucker", 4, 1, 1), spawn("minecraft:enderman", 10, 1, 4), phantoms])
     biome("dead_end", "end_dust", 0.007, [],
-          [spawn(f"{M}:gucker", 6, 1, 2), spawn(f"{M}:obolisk", 2, 1, 1), spawn(f"{M}:enderfly", 2, 1, 2),
+          [spawn(f"{M}:gucker", 6, 1, 2), spawn(f"{M}:obolisk", 2, 1, 1), spawn(f"{M}:monolith_brute", 1, 1, 1),
+           spawn(f"{M}:enderfly", 2, 1, 2),
            spawn("minecraft:enderman", 10, 1, 4), phantoms])
     both = [f"{M}:chorus_meadows", f"{M}:dead_end"]
     tag(["minecraft", "tags", "worldgen", "biome", "is_end"], both)

@@ -22,6 +22,7 @@ public final class WeaponIcons {
             Winterworks.id("item/withered_javelin_icon_heat_2"), Winterworks.id("item/withered_javelin_icon_heat_3")};
     public static final ResourceLocation MONOLITH_WAND = icon("monolith_wand");
     public static final ResourceLocation OBSIDIAN_SHIELD = icon("obsidian_shield");
+    public static final ResourceLocation MONOLITH_BULWARK = icon("monolith_bulwark");
     public static final ResourceLocation SNOWBALL_LAUNCHER = icon("snowball_launcher");
     public static final ResourceLocation LIONFISH_DART = icon("lionfish_dart");
 
@@ -33,7 +34,7 @@ public final class WeaponIcons {
 
     static void init() {
         ModelLoadingPlugin.register(ctx -> {
-            ctx.addModels(FANG_DAGGER, MONOLITH_WAND, OBSIDIAN_SHIELD, SNOWBALL_LAUNCHER, LIONFISH_DART);
+            ctx.addModels(FANG_DAGGER, MONOLITH_WAND, OBSIDIAN_SHIELD, MONOLITH_BULWARK, SNOWBALL_LAUNCHER, LIONFISH_DART);
             ctx.addModels(WITHERED_JAVELIN);
         });
     }

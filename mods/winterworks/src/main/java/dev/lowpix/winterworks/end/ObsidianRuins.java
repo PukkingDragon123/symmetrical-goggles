@@ -165,9 +165,7 @@ final class ObsidianRuins {
         }
         // 9. guards outside the walls
         w.guard(12, 2, -6);
-        if (w.rnd(0, 0, 0, 11) < 0.5) {
-            w.guard(-12, 2, 7);
-        }
+        w.brute(-12, 2, 7);   // and a Monolith Brute
     }
 
     static BlockState brick(EndStructurePiece.W w, int x, int y, int z) {

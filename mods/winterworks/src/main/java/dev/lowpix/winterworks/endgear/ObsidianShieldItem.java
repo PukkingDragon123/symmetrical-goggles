@@ -45,15 +45,28 @@ public class ObsidianShieldItem extends ShieldItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (level instanceof ServerLevel server && player.isSecondaryUseActive() && !player.getCooldowns().isOnCooldown(this)) {
-            shockwave(server, player);
+            shockwave(server, player, shockwaveRadius(), shockwaveDamage(), shockwaveStrength());
             player.getCooldowns().addCooldown(this, SHOCKWAVE_COOLDOWN);
         }
         return result;
     }
 
+    /** The shockwave's reach, damage and shove (the Monolith Bulwark's are bigger). */
+    public double shockwaveRadius() {
+        return SHOCKWAVE_RADIUS;
+    }
+
+    public float shockwaveDamage() {
+        return SHOCKWAVE_DAMAGE;
+    }
+
+    public double shockwaveStrength() {
+        return 1.8;
+    }
+
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(EndItems.OBSIDIAN_SHARD);
+        return repair.is(EndItems.OBSIDIAN_SHARD) || repair.is(EndItems.MONOLITH_PLATE);
     }
 
     @Override
@@ -65,16 +78,20 @@ public class ObsidianShieldItem extends ShieldItem {
 
     /** Knocks everything round `player` away: 4 damage each, strong knockback, no block damage. Returns how many were hit. */
     public static int shockwave(ServerLevel level, Player player) {
-        double r = SHOCKWAVE_RADIUS;
+        return shockwave(level, player, SHOCKWAVE_RADIUS, SHOCKWAVE_DAMAGE, 1.8);
+    }
+
+    /** The shockwave with its own reach, damage and shove (the Bulwark's). Returns how many were hit. */
+    public static int shockwave(ServerLevel level, Player player, double r, float damage, double shove) {
         List<LivingEntity> hit = level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(r, 2.0, r),
                 e -> e != player && e.isAlive() && !e.isSpectator() && e.distanceToSqr(player) <= r * r && !e.isAlliedTo(player)
                         && !(e instanceof OwnableEntity pet && player.getUUID().equals(pet.getOwnerUUID())));
         DamageSource src = level.damageSources().playerAttack(player);
         for (LivingEntity e : hit) {
-            e.hurt(src, SHOCKWAVE_DAMAGE);
+            e.hurt(src, damage);
             double dx = e.getX() - player.getX(), dz = e.getZ() - player.getZ();
             double d = Math.max(0.3, Math.sqrt(dx * dx + dz * dz));
-            double strength = 1.8 * (1.0 - 0.4 * Math.min(1.0, d / r));
+            double strength = shove * (1.0 - 0.4 * Math.min(1.0, d / r));
             e.knockback(strength, -dx / d, -dz / d);
             e.setDeltaMovement(e.getDeltaMovement().add(0, 0.35, 0));
             e.hurtMarked = true;
@@ -99,7 +116,7 @@ public class ObsidianShieldItem extends ShieldItem {
 
     /** A hit blocked with the Obsidian Shield: half of it goes back to a living attacker (as thorns). */
     public static void afterDamage(LivingEntity defender, DamageSource source, float baseDamage, float taken, boolean blocked) {
-        if (!blocked || baseDamage <= 0 || !defender.getUseItem().is(EndItems.OBSIDIAN_SHIELD) || source.is(DamageTypes.THORNS)) {
+        if (!blocked || baseDamage <= 0 || !(defender.getUseItem().getItem() instanceof ObsidianShieldItem) || source.is(DamageTypes.THORNS)) {
             return;
         }
         if (!(source.getEntity() instanceof LivingEntity attacker) || attacker == defender || !attacker.isAlive()) {

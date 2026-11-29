@@ -189,6 +189,14 @@ public class EndStructurePiece extends StructurePiece {
             }
         }
 
+        /** A Monolith Brute standing guard at (x, y, z): queued from the chunk it stands in (EndGuards). */
+        void brute(int x, int y, int z) {
+            BlockPos p = at(x, y, z);
+            if (in(p)) {
+                EndGuards.queueBrute(level.getLevel(), p);
+            }
+        }
+
         /** The Monolith, persistent, standing on (x, y, z) (it never turns): only from the chunk it is in. */
         void monolith(int x, int y, int z) {
             BlockPos p = at(x, y, z);

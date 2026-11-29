@@ -77,6 +77,19 @@ SHIELD_BLOCKING = dict(SHIELD, **{
     "firstperson_lefthand": disp((0, 180, -5), (5, 5, -11), 1.25),
 })
 
+# The Monolith Bulwark: the Obsidian Shield's layout, a tower shield (a little smaller in first person, so it doesn't
+# fill the view)
+BULWARK = dict(SHIELD, **{
+    "firstperson_righthand": disp((0, 180, 5), (-10, 2, -10), 1.1),
+    "firstperson_lefthand": disp((0, 180, 5), (10, 0, -10), 1.1),
+    "fixed": disp((0, 180, 0), (-4.5, 4.5, -5), 0.48),
+})
+BULWARK_BLOCKING = dict(SHIELD_BLOCKING, **{
+    "firstperson_righthand": disp((0, 180, -5), (-15, 5, -11), 1.1),
+    "firstperson_lefthand": disp((0, 180, -5), (5, 5, -11), 1.1),
+    "fixed": BULWARK["fixed"],
+})
+
 # The Snowball Launcher: a heavy gun in both first and third person (0.4 fixes)
 LAUNCHER = {
     "gui": IDENTITY,
@@ -95,6 +108,7 @@ WEAPONS = {
     "withered_javelin": ("item/withered_javelin_icon", "minecraft:item/handheld", SPEAR),
     "monolith_wand": ("item/monolith_wand_icon", "minecraft:item/handheld", handheld(3.2)),
     "obsidian_shield": ("item/obsidian_shield_icon", "minecraft:item/generated", SHIELD),
+    "monolith_bulwark": ("item/monolith_bulwark_icon", "minecraft:item/generated", BULWARK),
     "snowball_launcher": ("item/snowball_launcher", "minecraft:item/generated", LAUNCHER),
     "lionfish_dart": ("item/lionfish_dart", "minecraft:item/handheld", handheld(5.6)),
 }
@@ -106,8 +120,8 @@ def item_models(ctx):
     for name, (icon, parent, display) in WEAPONS.items():
         model = {"parent": "minecraft:builtin/entity", "gui_light": "front",
                  "textures": {"particle": f"{M}:{icon}"}, "display": display}
-        if name == "obsidian_shield":
-            model["overrides"] = [{"predicate": {"minecraft:blocking": 1}, "model": f"{M}:item/obsidian_shield_blocking"}]
+        if name in ("obsidian_shield", "monolith_bulwark"):
+            model["overrides"] = [{"predicate": {"minecraft:blocking": 1}, "model": f"{M}:item/{name}_blocking"}]
         if name == "withered_javelin":
             model["overrides"] = [{"predicate": {f"{M}:throwing": 1}, "model": f"{M}:item/withered_javelin_throwing"}]
         ctx.write(os.path.join(models, name + ".json"), model)
@@ -121,6 +135,9 @@ def item_models(ctx):
     ctx.write(os.path.join(models, "obsidian_shield_blocking.json"), {
         "parent": "minecraft:builtin/entity", "gui_light": "front",
         "textures": {"particle": f"{M}:item/obsidian_shield_icon"}, "display": SHIELD_BLOCKING})
+    ctx.write(os.path.join(models, "monolith_bulwark_blocking.json"), {
+        "parent": "minecraft:builtin/entity", "gui_light": "front",
+        "textures": {"particle": f"{M}:item/monolith_bulwark_icon"}, "display": BULWARK_BLOCKING})
 
 
 def run(ctx):

@@ -35,6 +35,7 @@ public final class EndBossClient {
         EntityRendererRegistry.register(EndEntities.MONOLITH, MonolithRenderer::new);
         EntityRendererRegistry.register(EndEntities.MONOLITH_HAND, MonolithHandRenderer::new);
         EntityRendererRegistry.register(EndEntities.DRAGON_LIGHT_BEAM, DragonLightBeamRenderer::new);
+        EntityRendererRegistry.register(EndEntities.MONOLITH_VENOM, MonolithVenomRenderer::new);
         ParticleFactoryRegistry.getInstance().register(EndParticles.ECLIPSE_MOTE, EclipseMoteParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(EndParticles.MONOLITH_MOTE, MonolithAuraParticle.MoteProvider::new);
         ParticleFactoryRegistry.getInstance().register(EndParticles.MONOLITH_HAZE, MonolithAuraParticle.HazeProvider::new);

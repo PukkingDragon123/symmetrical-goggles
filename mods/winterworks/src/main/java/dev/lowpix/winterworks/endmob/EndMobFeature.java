@@ -50,6 +50,8 @@ public final class EndMobFeature {
                 Monster::checkMonsterSpawnRules);
         SpawnPlacements.register(EndEntities.OBOLISK, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Monster::checkMonsterSpawnRules);
+        SpawnPlacements.register(EndEntities.MONOLITH_BRUTE, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Monster::checkMonsterSpawnRules);
         FabricBrewingRecipeRegistryBuilder.BUILD.register(b -> b.addMix(Potions.AWKWARD, EndItems.ENDERFLY_WING, EndEffects.RECALL_POTION));
         ServerTickEvents.END_WORLD_TICK.register(EndMobFeature::worldTick);
     }

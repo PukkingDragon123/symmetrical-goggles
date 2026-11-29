@@ -50,7 +50,7 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hex_kit import ROOT, Rig, dump, jitter, osc, shake, spin, timeline, wave  # noqa: E402
+from hex_kit import ROOT, Rig, dump, euler, jitter, osc, rot_matrix, shake, spin, timeline, wave  # noqa: E402
 from hex_kit import keys as _keys  # noqa: E402
 from monolith_kit import (CRACK_KEY, FLAT_RIM, FRAME_KEY, GEM_IRIS_KEY, GLOW_RAMPS, GLYPH_KEY, INLAY_KEY,  # noqa: E402
                           PALETTE, RUNE_KEY, SHADE_LOW, SOCKET_KEY, fissure, frame_art, gem_iris, glyph_card,
@@ -114,7 +114,7 @@ def base_stamps(size):
 
 
 def lower_stamps(size):
-    """Her robe: a gilded neckline, a belt of gold and crystal under her breast, a hem band at the foot."""
+    """The lower mass: carved bands of gold and crystal at its top, a third of the way down and at its foot."""
     out = []
     for k, f in enumerate(SIDES):
         W, H = dims(size, f)
@@ -125,11 +125,13 @@ def lower_stamps(size):
 
 
 def middle_stamps(size):
-    """Her head: a gold fillet round her hair."""
+    """The middle mass: an inscription band of runes between inlay lines, and fissures low on its faces."""
     out = []
     for k, f in enumerate(SIDES):
         W, H = dims(size, f)
-        out.append(st(f, (0, 6), ["G" * W, "Y" * W, "k" * W], INLAY_KEY))
+        out.append(st(f, (0, 6), inlay_band(W, runes=7, seed=80 + k), INLAY_KEY))
+        out.append(st(f, (W // 3, H - 34), fissure(18, 32, seed=120 + k, x0=9, branches=2, width=2, hot=5, rise=True),
+                      CRACK_KEY))
     return out
 
 
@@ -159,11 +161,6 @@ def cap_stamps(size):
 STAMPS = {"base": base_stamps, "lower": lower_stamps, "middle": middle_stamps, "head": head_stamps,
           "cap": cap_stamps}
 TONE = {"base": 2.8, "step": 3.4, "lower": 3.2, "middle": 3.4, "head": 3.2, "cap": 3.1}
-# her robe falls in deep vertical folds; her hair flows down in carved strands
-FOLDS = {"id": "folds", "op": "stripes", "axis": [1, 0, 1], "period": 7, "width": 0.38, "shift": -1.1, "wobble": 0.15,
-         "faces": ["sides"], "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -0.8, "highlight_shift": 1.4}}
-HAIR = {"id": "hair", "op": "stripes", "axis": [1, 0, 1], "period": 3.5, "width": 0.3, "shift": -1.0, "wobble": 0.35,
-        "faces": ["sides"], "bevel": {"shadow": 0, "highlight": 1, "highlight_shift": 1.4}}
 styles = {"pivot": {"ramp": "obsidian"}}
 bone("body", None, at=(0, 0, 0))
 for nm, (x0, x1, y0, y1, z0, z1) in MASSES.items():
@@ -171,10 +168,6 @@ for nm, (x0, x1, y0, y1, z0, z1) in MASSES.items():
     stamps = STAMPS[nm](size) if nm in STAMPS else None
     if nm == "step":                        # the fallen chunk is scorched meteorite
         styles[nm] = meteorite(TONE[nm], extra=[SHADE_LOW], stamps=stamps)
-    elif nm == "lower":                     # her robe
-        styles[nm] = obsidian(TONE[nm], extra=[FOLDS, SHADE_LOW], stamps=stamps, seams=False)
-    elif nm == "middle":                    # her head: hair all round her face
-        styles[nm] = obsidian(TONE[nm], extra=[HAIR], stamps=stamps, seams=False)
     else:
         styles[nm] = obsidian(TONE[nm], extra=[SHADE_LOW], stamps=stamps)
     kw = {"hide": ["bottom"]} if nm in ("base", "lower", "cap") else {}
@@ -206,11 +199,6 @@ for k, (sx, sz) in enumerate(((1, 1), (1, -1), (-1, -1), (-1, 1))):
 styles["plinth_step"] = meteorite(3.4, stamps=[st(f, (0, 0), ["G" * 176, "Y" * 176], INLAY_KEY)
                                                for f in ("front", "back", "left", "right")])
 part("plinth_step", "base", [88, 6, 88], "plinth_step", centre=(0, 3, 0))
-# the ring the crown-bearers stand on, round her neck: gilded, a crystal line round it
-styles["stylobate"] = obsidian(3.0, seams=False, stamps=[st(f, (0, 0), ["G" * 208, "Y" * 208, "k" * 208, "6" * 208,
-                                                                         "k" * 208, "Y" * 208, "G" * 208, "L" * 208][:12],
-                                                          INLAY_KEY) for f in ("front", "back", "left", "right")])
-part("stylobate", "lower", [104, 6, 104], "stylobate", centre=(0, 102, 0))
 # the eye stone's corners: gilded pilasters framing each face
 styles["pilaster"] = obsidian(3.4, seams=False, extra=[SHADE_LOW], stamps=[
     st(f, (0, 0), ["G" * 20, "Y" * 20, "k" * 20], INLAY_KEY) for f in ("front", "back", "left", "right")] + [
@@ -235,9 +223,13 @@ styles["plinth"] = obsidian(3.6, seams=False, stamps=[st(f, (0, 0), groove_row(4
 # (where, parent, core px, cage px, outer cage px or 0)
 CRYSTALS = [((0, 286, 0), "cap", 14, 22, 28)]
 CRYSTALS += [((sx * 39, 36, sz * 39), "base", 6, 12, 0) for sx, sz in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
-CRYSTALS += [((0, 66, 45), "lower", 8, 14, 0)]                        # cradled in her hands
+CRYSTALS += [((0, 70, 46), "lower", 8, 14, 0)]                        # in a gilded niche on the front
 CRYSTALS += [((sx * 35, 226, sz * 35), "head", 6, 12, 0) for sx, sz in ((1, 1), (1, -1), (-1, -1), (-1, 1))]
 part("plinth", "cap", [20, 6, 20], "plinth", centre=(0, 251, 0), rot=(0, 45, 0))
+styles["niche"] = obsidian(3.4, seams=False, stamps=[st(f, (0, 0), ["G" * 40, "Y" * 40, "k" * 40], INLAY_KEY)
+                                                     for f in ("front", "left", "right")])
+part("niche", "lower", [20, 4, 10], "niche", centre=(0, 59, 41))                   # the shelf the crystal floats over
+part("niche_back", "niche", [16, 22, 2], "pilaster", centre=(0, 72, 37))
 part("plinth_post", "plinth", [10, 14, 10], "stone", centre=(0, 261, 0), rot=(0, 45, 0))
 for k, (at, parent, core, cage, outer) in enumerate(CRYSTALS):
     cid = f"endcrystal_{k}"
@@ -428,175 +420,200 @@ for k in range(4):
 
 COILS = []
 
-# ======================================================================= Medusa: a serene goddess bust in her robe
-styles["skin"] = {"ramp": "obsidian", "tone": 5.4, "light": 1.0,
-                  "rim": {"light": 1, "dark": 1, "light_shift": 1.4, "dark_shift": -1.0}, "brush": {"off": True},
-                  "layers": [{"id": "soft", "op": "noise", "scale": 3.0, "amount": 0.25},
-                             {"id": "polish", "op": "gloss", "post": True, "dash": True, "length": 2, "inset": 1,
-                              "density": 0.35, "shift": 1.6, "ramps": ["obsidian"]}]}
+# ======================================================================= the great serpent
+# One great obsidian serpent coils up round the pillar from the plinth to the crown: its tail lies along the north
+# ledge of the plinth, its body winds twice round the lower and middle masses (riding over each step), climbs the
+# north face of the eye stone between its eye and the north-east pilaster, crosses the ledge under the cap and rears
+# up behind the crown, its head over the great End crystal looking out across the arena among the cobras. A smooth
+# chain of angled segments: stylised scales, a ribbed belly, gold bands, meteorite and crystal inlays on the side that
+# faces out; glowing gem eyes. It is drawn over the stone (the collision is the masses'): each body segment hangs from
+# the mass it lies on (so it falls with it), the neck from the cap.
+def mass_frame(y):
+    """(centre x, centre z, half x, half z) of the stone at height y, blended across the steps between masses."""
+    def box(n):
+        x0, x1, y0, y1, z0, z1 = MASSES[n]
+        return np.array([(x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2])
+
+    def ss(a, b, v):
+        t = min(1.0, max(0.0, (v - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    f = box("lower") + (box("middle") - box("lower")) * ss(96, 112, y)
+    return f + (box("head") - f) * ss(140, 154, y)
 
 
-def face_art(W, H):
-    """Her face (W x H texels, row 0 at the top): a gold fillet in her hairline, arched brows, closed eyes (a lit lid
-    over a dark lash line glowing softly violet), a shadow under the nose, calm full lips, the jaw and cheeks rounding
-    away into shadow."""
-    g = [["."] * W for _ in range(H)]
-
-    def put(x, y, ch):
-        if 0 <= x < W and 0 <= y < H:
-            g[y][x] = ch
-    cx = W / 2.0
-    for y in range(H):                                     # the face rounds away: cheeks and jaw in shadow
-        for x in range(W):
-            u = abs(x + 0.5 - cx) / cx
-            jaw = 1.0 if y < 60 else 1.0 - ((y - 60) / (H - 60)) ** 1.6 * 0.55
-            if u > jaw:
-                put(x, y, "D")
-            elif u > jaw - 0.12:
-                put(x, y, "d")
-    for y in range(0, 10):
-        for x in range(W):
-            put(x, y, "G" if y in (5, 6) else "h")
-    for sgn in (-1, 1):
-        ex = int(cx) + sgn * 15
-        for i in range(-10, 11):                           # the brows: soft arches, two texels thick
-            yb = 23 - int(round(3.0 * (1 - (i / 10.0) ** 2)))
-            put(ex + i, yb, "b")
-            put(ex + i, yb + 1, "b" if abs(i) < 8 else ".")
-        for i in range(-9, 10):                            # closed eyes: a lit lid, the lash line, a soft glow under
-            ye = 31 + int(round(2.5 * (1 - (i / 9.0) ** 2)))
-            put(ex + i, ye - 2, "c")
-            put(ex + i, ye - 1, "c")
-            put(ex + i, ye, "k")
-            put(ex + i, ye + 1, "e" if abs(i) < 7 else "k")
-            put(ex + i, ye + 2, "d" if abs(i) < 5 else ".")
-        for dy in range(5):                                # light on the cheekbones
-            for i in range(-5, 5):
-                if g[42 + dy][ex + i] == ".":
-                    put(ex + i, 42 + dy, "c")
-    xc = int(cx)
-    for i in range(-4, 4):                                 # the shadow under the nose
-        put(xc + i, 60, "d")
-        put(xc + i, 61, "d" if abs(i) < 3 else ".")
-    for i in range(-11, 11):                               # the lips
-        t = (i + 0.5) / 11.0
-        top = 66 - int(round(1.5 * (1 - abs(t)))) + (1 if abs(i) < 2 else 0)
-        put(xc + i, top, "u")
-        put(xc + i, top + 1, "u")
-        put(xc + i, 68, "k")
-        if abs(i) < 9:
-            put(xc + i, 69, "l")
-            put(xc + i, 70, "l")
-        if abs(i) < 6:
-            put(xc + i, 71, "d")
-    return ["".join(r) for r in g]
+def around(az, y, r):
+    """The point at azimuth `az` (degrees from +z towards +x) and height y on a rounded square hugging the stone, `r`
+    out from its faces."""
+    cx, cz, hx, hz = mass_frame(y)
+    d = np.array([math.sin(math.radians(az)), math.cos(math.radians(az))])
+    n = 10.0
+    rho = (abs(d[0] / (hx + r)) ** n + abs(d[1] / (hz + r)) ** n) ** (-1.0 / n)
+    return np.array([cx + rho * d[0], y, cz + rho * d[1]])
 
 
-FACE_KEY = {"h": "obsidian:3", "G": "gold:5", "b": "obsidian:1", "c": "obsidian:8", "k": "obsidian:0",
-            "e": "crying:4", "u": "obsidian:3", "l": "obsidian:7", "d": "obsidian:4", "D": "obsidian:3"}
-styles["face"] = dict(styles["skin"], stamps=[st("front", "top-left", face_art(80, 92), FACE_KEY)])
-styles["nose"] = dict(styles["skin"], tone=5.8)
-styles["robe"] = obsidian(3.6, extra=[FOLDS, SHADE_LOW], seams=False)
-styles["lips"] = dict(styles["skin"], tone=4.4)
-part("face", "middle", [40, 46, 6], "face", centre=(0, 129, 30.5))
-part("nose", "face", [6, 12, 4], "nose", centre=(0, 128, 35.5))
-part("brow", "face", [32, 3, 2], "nose", centre=(0, 140.5, 34.5))
-part("lips", "face", [12, 3, 1.5], "lips", centre=(0, 117.5, 34.25))
-part("neck", "lower", [18, 10, 16], "skin", centre=(0, 104, 24))
-for sgn, side in ((1, "l"), (-1, "r")):                    # her hair falls either side of her face
-    part(f"hair_{side}", "middle", [10, 44, 8], "middle", centre=(sgn * 24.5, 128, 30), rot=(0, 0, sgn * 3))
+def catmull(pts, step=1.0):
+    """A dense Catmull-Rom polyline through `pts`."""
+    P = [np.array(p, float) for p in pts]
+    P = [P[0] * 2 - P[1]] + P + [P[-1] * 2 - P[-2]]
+    out = []
+    for i in range(1, len(P) - 2):
+        p0, p1, p2, p3 = P[i - 1], P[i], P[i + 1], P[i + 2]
+        n = max(2, int(np.linalg.norm(p2 - p1) / step))
+        for k in range(n):
+            t = k / n
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                              + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    out.append(P[-2])
+    return out
 
 
-def limb(id_, parent, a, b, w, h, style, extra=0.0):
-    """A box from a to b (world), w x h across, its length rounded to whole texels, pivot at a."""
-    d = np.array(b, float) - np.array(a, float)
-    L = round((float(np.linalg.norm(d)) + extra) * 2) / 2
-    return part(id_, parent, [w, h, L], style, at=tuple(a), offset=(0, 0, L / 2), wrot=aim_rot(d / np.linalg.norm(d)))
+def resample(poly, step):
+    """Points every `step` px along the polyline."""
+    d = [0.0]
+    for a, b in zip(poly, poly[1:]):
+        d.append(d[-1] + float(np.linalg.norm(b - a)))
+    out, s, j = [], 0.0, 0
+    while s <= d[-1] + 1e-6:
+        while j < len(d) - 2 and d[j + 1] < s:
+            j += 1
+        t = (s - d[j]) / max(1e-9, d[j + 1] - d[j])
+        out.append(poly[j] + (poly[j + 1] - poly[j]) * t)
+        s += step
+    return out
 
 
-# her shoulders, her arms in their sleeves, her hands cradling the crystal before her breast
-for sgn, side in ((1, "l"), (-1, "r")):
-    part(f"shoulder_{side}", "lower", [20, 10, 26], "robe", centre=(sgn * 38, 97, 4), rot=(0, 0, sgn * -16))
-    limb(f"arm_{side}", "lower", (sgn * 44, 96, 8), (sgn * 45, 72, 14), 11, 11, "robe", extra=3)
-    limb(f"forearm_{side}", f"arm_{side}", (sgn * 45, 72, 14), (sgn * 12, 64, 40), 10, 9, "robe", extra=2)
-    limb(f"hand_{side}", f"forearm_{side}", (sgn * 12, 64, 40), (sgn * 5, 66, 46), 7, 5, "skin", extra=2)
-
-# serpent locks: four small serpents among her hair, curling down to her shoulders
-LOCKS = []
-for j, (sgn, side) in enumerate(((1, "l"), (-1, "r"), (1, "l2"), (-1, "r2"))):
-    back = j >= 2
-    root = (sgn * 27, 146, 24 if back else 33)
-    out = 90 * sgn if not back else 90 * sgn + sgn * 40
-    pts = path(root, out, [-40, -70, -60, -20], [10, 10, 9, 8], [0, -8 * sgn, -16 * sgn, -24 * sgn])
-    lb = bone(f"lock_{side}", "middle", at=root, wrot=(0, 0, 0))
-    par, ids = lb["id"], []
-    for i in range(len(pts) - 1):
-        par = segment(f"lock_{side}_{i}", par, pts[i], pts[i + 1], 6 - 0.5 * i)
-        ids.append(par)
-    head(f"lock_{side}", par, pts[-1], unit(pts[-1] - pts[-2] + np.array([0, 0.6, 0])), 6, 4, 7)
-    LOCKS.append((ids, f"lock_{side}_head", f"lock_{side}_jaw"))
-
-# ======================================================================= the ten crown-bearers (atlantes)
-# kneeling under no load but the crown's: standing round her on the gilded ring, backs to her, arms raised, bearing
-# the crown (the eye stone) on their hands; their heads bowed; veins of crying obsidian pulse down their limbs
-BEARER_VEINS = {"id": "veins", "op": "cracks", "scale": 5.0, "width": 0.018, "threshold": 0.62, "ramp": "crying",
-                "tone": 3.4, "seed": 41}
-MUSCLE = {"id": "muscle", "op": "noise", "scale": 1.6, "amount": 0.45}
+R_COIL = 7.5
+# the tail along the plinth's north ledge, heading west
+TAIL = [(30, 34.5, -34), (18, 35, -34.5), (4, 36, -34.5)]
+# round the lower and middle masses: (azimuth, height) knots, climbing steeply off the plinth, then steadily
+COIL = [(185, 40), (205, 52), (225, 66), (270, 80), (315, 90), (360, 98), (405, 105), (450, 111), (495, 117),
+        (540, 123), (585, 128), (630, 133), (675, 138), (720, 143), (765, 147), (810, 150.5), (848, 153.5)]
+# up the eye stone's north face beside its eye, over the edge onto the ledge under the cap, and the neck rearing up
+# behind the crown to the head over the great crystal
+CLIMB = [(30.5, 163, -46.5), (29.5, 180, -46.5), (29.5, 198, -46.5), (28.5, 212, -45), (24, 220, -38.5),
+         (14, 222, -35), (4, 224, -34.5)]
+NECK = [(0, 237, -36), (0, 256, -37.5), (0, 276, -37), (0, 296, -33), (0, 314, -25), (0, 329, -14), (0, 339, -1)]
+# (the body rises and dips a little as it goes, so it slithers rather than lying in flat bands)
+ctrl = [np.array(p, float) for p in TAIL] + \
+       [around(a, y + 5.0 * math.sin(math.radians(a - 185) * 2.0) * min(1.0, (a - 185) / 60.0) * min(1.0, (848 - a) / 60.0),
+               R_COIL) for a, y in COIL] + \
+       [np.array(p, float) for p in CLIMB + NECK]
+SP = resample(catmull(ctrl), 10.0)
+N_NECK = 7
+N_BODY = len(SP) - 1 - N_NECK
 
 
-def bearer_style(name, stamps=None, tone=3.8):
-    styles[name] = {"ramp": "obsidian", "tone": tone, "light": 1.0,
-                    "rim": {"light": 1, "dark": 1, "light_shift": 1.6, "dark_shift": -1.2, "outline": "dark"},
-                    "brush": {"off": True}, "layers": [MUSCLE, BEARER_VEINS,
-                                                       {"id": "polish", "op": "gloss", "post": True, "dash": True,
-                                                        "length": 2, "inset": 0, "density": 0.4, "shift": 1.6,
-                                                        "ramps": ["obsidian"]}]}
-    if stamps:
-        styles[name]["stamps"] = stamps
+def width(i):
+    """The body's width at segment i: a slim tail swelling to its girth, tapering again up the neck."""
+    u = i / (len(SP) - 2)
+    w = 4.5 + 11.0 * min(1.0, u / 0.22) ** 0.8 if u < 0.22 else 15.5 - 3.5 * max(0.0, (u - 0.72) / 0.28)
+    return round(w * 2) / 2
+
+
+def frame(u, up):
+    """World rotation (degrees) turning +z along u with +y as near `up` as it can be."""
+    y = np.array(up, float) - np.dot(up, u) * u
+    if np.linalg.norm(y) < 1e-6:
+        y = np.array([0.0, 0.0, -1.0])
+    y /= np.linalg.norm(y)
+    x = np.cross(y, u)
+    return euler(np.column_stack([x, y, u]))
+
+
+def outward(p):
+    v = np.array([p[0], 0.0, p[2]])
+    return v / max(1e-6, np.linalg.norm(v))
+
+
+def mass_of(p):
+    y = p[1]
+    return "base" if y < 38 else "lower" if y < 104 else "middle" if y < 152 else "head" if y < 216 else "cap"
+
+
+GOLD_BAND = {"id": "gold", "op": "band", "axis": "z", "from": 0.74, "to": 0.94, "ramp": "gold", "tone": 4.4}
+SCALES = {"id": "scales", "op": "scales", "along": "z", "size": [3.0, 2.4], "shape": "round", "gap": 0.3,
+          "highlight": 1.3, "shadow": -1.5, "jitter": 0.08}
+BELLY = {"id": "belly", "op": "stripes", "axis": "z", "period": 2.5, "width": 0.3, "ramp": "meteor", "tone": 4.6,
+         "faces": ["bottom"], "bevel": {"shadow": 1, "highlight": 1}}
+DORSAL = {"id": "dorsal", "op": "band", "axis": "x", "from": -0.14, "to": 0.14, "ramp": "crying", "tone": 3.6,
+          "faces": ["top"]}
+SERPENT_RIM = {"light": 1, "dark": 1, "light_shift": 2.2, "dark_shift": -1.6, "outline": "dark"}
+INLAY_ART = {"crystal": ["..G..", ".G6G.", "G656G", ".G6G.", "..G.."],
+             "meteor": [".GGG.", "GmMmG", "GMnMG", "GmMmG", ".GGG."]}
+INLAY_KEYS = {"crystal": {"G": "gold:5", "6": "crystal:6", "5": "crystal:4"},
+              "meteor": {"G": "gold:4", "m": "meteor:4", "M": "meteor:6", "n": "molten:5"}}
+FACE_OF = {(0, 1): "left", (0, -1): "right", (1, 1): "top", (1, -1): "bottom"}
+
+
+def serpent_style(kind, face, band):
+    """Scaled obsidian; `kind` an inlay (crystal or meteorite) on `face` (the side looking out), `band` a gold band."""
+    name = f"serpent_{kind}_{face}_{int(band)}"
+    if name not in styles:
+        extra = [SCALES, BELLY, DORSAL] + ([GOLD_BAND] if band else [])
+        stamps = [st(face, "center", INLAY_ART[kind], INLAY_KEYS[kind])] if kind in INLAY_ART else None
+        styles[name] = obsidian(4.8, seams=False, brush={"off": True}, extra=extra, stamps=stamps, rim=SERPENT_RIM)
     return name
 
 
-TORSO = ["........................",
-         "...cMMMMMc....cMMMMMc...",
-         "..cMMMMMMMc..cMMMMMMMc..",
-         "..cmmmmmmmm..mmmmmmmmc..",
-         "...kkkkkkk....kkkkkkk...",
-         "........................",
-         "........................"]
-ABS = ["....cMc..cMc....",
-       "....kmk..kmk....",
-       "....cMc..cMc....",
-       "....kmk..kmk....",
-       "................"]
-MUSCLE_KEY = {"c": "obsidian:5", "M": "obsidian:7", "m": "obsidian:6", "k": "obsidian:1"}
-bearer_style("atlas", stamps=[st("front", "top", TORSO, MUSCLE_KEY)])
-bearer_style("atlas_waist", stamps=[st("front", "top", ABS, MUSCLE_KEY)])
-bearer_style("atlas_legs")
-bearer_style("atlas_limb")
-bearer_style("atlas_cloth", tone=3.0, stamps=[st(f, (0, 0), ["G" * 26, "Y" * 26], INLAY_KEY)
-                                              for f in ("front", "back", "left", "right")])
-BEARERS = []
-for k in range(10):
-    th = 18 + 36 * k                                       # a gap before her face (south) and behind her
-    tr = math.radians(th)
-    base_at = (50 * math.sin(tr), 105, 50 * math.cos(tr))
-    bid = f"atlas_{k}"
-    bone(bid, "stylobate", at=base_at, wrot=(0, th, 0))
-    for sgn, side in ((1, "l"), (-1, "r")):
-        part(f"{bid}_leg_{side}", bid, [3.5, 17, 4.5], "atlas_legs", rel=(sgn * 2.2, 8.5, 0), rot=(0, 0, sgn * -3))
-    part(bid + "_hips", bid, [9.5, 5, 6.5], "atlas_cloth", rel=(0, 18.5, 0))
-    part(bid + "_waist", bid, [8.5, 5, 5.5], "atlas_waist", rel=(0, 23, 0.2))
-    part(bid + "_torso", bid, [12, 8, 6.5], "atlas", rel=(0, 29.5, 0.4), rot=(4, 0, 0))
-    part(bid + "_neck", bid, [3.5, 2.5, 3.5], "atlas_limb", rel=(0, 34.5, 0.6))
-    part(bid + "_head", bid, [5.5, 6, 5.5], "atlas_limb", rel=(0, 37.5, 1.4), rot=(22, 0, 0))
-    for sgn, side in ((1, "l"), (-1, "r")):
-        # shoulder -> elbow (out and up) -> hands flat under the crown (local y 47)
-        sh, el, ha = np.array([sgn * 6.5, 32.5, 0.0]), np.array([sgn * 10.5, 39.5, -3.0]), np.array([sgn * 6.0, 46.5, -7.5])
-        Rb = np.array([[math.cos(tr), 0, math.sin(tr)], [0, 1, 0], [-math.sin(tr), 0, math.cos(tr)]])
-        w = lambda v: tuple(np.array(base_at) + Rb @ v)    # noqa: E731
-        limb(bid + "_arm_" + side, bid, w(sh), w(el), 3.5, 3.5, "atlas_limb", extra=1.5)
-        limb(bid + "_forearm_" + side, bid + "_arm_" + side, w(el), w(ha), 3.0, 3.0, "atlas_limb", extra=1.5)
-    BEARERS.append(bid)
+for band in (0, 1):
+    styles[f"serpent_round_{band}"] = obsidian(4.4, seams=False, brush={"off": True}, rim=SERPENT_RIM,
+                                               extra=[SCALES] + ([GOLD_BAND] if band else []))
+SERPENT = []         # body segment ids, tail first
+NECK_IDS = []
+par = None
+for i in range(len(SP) - 1):
+    a, b = SP[i], SP[i + 1]
+    d = b - a
+    L = float(np.linalg.norm(d))
+    u = d / L
+    w = width(i)
+    h = round(w * 0.86 * 2) / 2
+    up = np.array([0.0, 1.0, 0.0]) * (1 - abs(u[1])) + outward(a) * abs(u[1])
+    rot = frame(u, up)
+    # which local face looks out: +-x ("left"/"right") or +-y ("top"/"bottom")
+    o = rot_matrix(rot).T @ outward(a)
+    ax = 0 if abs(o[0]) >= abs(o[1]) else 1
+    face = FACE_OF[(ax, 1 if o[ax] > 0 else -1)]
+    kind = "crystal" if i % 4 == 2 else "meteor" if i % 4 == 0 and i > 2 else "plain"
+    Lb = round((L + w * 0.35) * 2) / 2
+    neck = i >= N_BODY
+    sid = f"serpent_neck_{i - N_BODY}" if neck else f"serpent_{i}"
+    parent = (par if i > N_BODY else "cap") if neck else mass_of(a)
+    part(sid, parent, [w, h, Lb], serpent_style(kind, face, i % 3 == 1), at=tuple(a),
+         offset=(0, 0, Lb / 2 - w * 0.18), wrot=rot)
+    dw = round(w * 0.72 * 2) / 2           # a diamond along it rounds the body into an octagon
+    part(sid + "_r", sid, [dw, dw, Lb - 0.5], "serpent_round_" + str(int(i % 3 == 1)), rel=(0, 0, 0),
+         offset=(0, 0, Lb / 2 - w * 0.18), rot=(0, 0, 45))
+    (NECK_IDS if neck else SERPENT).append(sid)
+    par = sid
+# the head: a broad scaled skull over a long snout and a hinged jaw, glowing gem eyes, gold scutes behind them and a
+# crest with a crystal inlay; it looks out over the arena, a little down
+styles["serpent_head"] = obsidian(4.0, seams=False, brush={"off": True}, extra=[
+    dict(SCALES, size=[2.6, 2.0]), {"id": "brow", "op": "band", "axis": "y", "from": 0.65, "to": 1.01, "shift": 1.0}])
+FANG = {"F": "obsidian:9", "f": "obsidian:7", "k": "obsidian:0"}
+styles["serpent_snout"] = obsidian(4.2, seams=False, brush={"off": True}, extra=[dict(SCALES, size=[2.2, 1.8])], stamps=[
+    st("front", "bottom-left", ["." * 4 + "FF" + "." * 16 + "FF" + "." * 4, "." * 4 + "ff" + "k" * 16 + "ff" + "." * 4],
+       FANG)])
+styles["serpent_jaw"] = obsidian(3.6, seams=False, brush={"off": True},
+                                 extra=[{"id": "belly", "op": "band", "axis": "y", "from": -1.01, "to": -0.3, "shift": 1.2}],
+                                 stamps=[st("top", "top-left", ["1" * 33] * 2, {"1": "crying:2"})])
+styles["serpent_crest"] = meteorite(3.8, small=True, stamps=[st("top", "center", INLAY_ART["crystal"],
+                                                                INLAY_KEYS["crystal"])])
+styles["serpent_scute"] = {"ramp": "gold", "tone": 4.0,
+                           "rim": {"light": 1, "dark": 1, "light_shift": 1.6, "dark_shift": -1.4}, "brush": {"off": True}}
+HEAD_AT = SP[-1]
+HEAD_DIR = unit(np.array([0.0, -0.3, 1.0]))
+part("serpent_head", NECK_IDS[-1], [20, 10.5, 18], "serpent_head", at=tuple(HEAD_AT), offset=(0, 0.75, 7.0),
+     wrot=frame(HEAD_DIR, (0, 1, 0)))
+part("serpent_snout", "serpent_head", [14, 7.5, 10], "serpent_snout", rel=(0, -0.5, 15.5), offset=(0, 0, 4.0))
+part("serpent_jaw", "serpent_head", [16.5, 3.5, 23], "serpent_jaw", rel=(0, -4.5, 1.0), offset=(0, -1.25, 10.5),
+     rot=(12, 0, 0))
+part("serpent_crest", "serpent_head", [7, 2.5, 15], "serpent_crest", rel=(0, 6.0, 5.0), rot=(-6, 0, 0))
+for sgn, side in ((1, "l"), (-1, "r")):
+    # gem eyes on the brow's front corners, so they burn out at you from the front and the sides
+    part(f"serpent_eye_{side}", "serpent_head", [3, 3, 3], "gem", rel=(sgn * 8.0, 4.25, 14.5), rot=(0, sgn * 45, 45))
+    part(f"serpent_scute_{side}", "serpent_head", [1.5, 7, 9], "serpent_scute", rel=(sgn * 10.25, 0.5, 3.0),
+         rot=(0, sgn * -8, 0))
 
 # ======================================================================= the glowing scars (shown as it weakens)
 styles["scar"] = {"ramp": "crying", "tone": 3, "light": 0, "rim": FLAT_RIM, "brush": {"off": True},
@@ -706,8 +723,7 @@ def snake_pose(ids, head_, jaw, seg, hd, jw, yaw=0.0):
 def all_snakes():
     for nm, ids, hd, jw, a in SNAKES:
         yield ids, hd, jw
-    for ids, hd, jw in LOCKS:
-        yield ids, hd, jw
+    yield NECK_IDS, "serpent_head", "serpent_jaw"
 
 
 ANIM = {}
@@ -732,6 +748,9 @@ for cid, ring, a in RUNE_CARDS:
     tr.append(osc(cid, None, [0, 1.4, 0], 1, (h % 11) / 11.0, ch="position"))
 tr.append(osc("endcrystal_0", None, [0, 2.0, 0], 1, 0.0, ch="position"))
 tr.append(osc("endcrystal_0_outer", None, [0, 2.0, 0], 1, 0.0, ch="position"))
+# the great serpent breathes: a slow swell runs up its coils from the tail to the neck, twice a loop
+tr.append({"parts": SERPENT + NECK_IDS, "channel": "scale",
+           "wave": {"axis": "x", "amp": [0.06, 0.06, 0], "cycles": 2, "lag": 0.022, "growth": 1.0, "phase": 0.0}})
 ANIM["idle"] = {"length": LEN_IDLE, "loop": True, "tracks": tr}
 
 # ---- sleep: the lids shut, the serpents sunk down onto the stone and still but for a slow breath, the runes gone
@@ -797,6 +816,66 @@ for ids, hd, jw in all_snakes():
     LUNGE.update(snake_pose(ids, hd, jw, 9, 16, 40))
 ANIM["strike"] = timeline(L, [(0.0, {}, None), (0.35, REAR, "out"), (0.55, LUNGE, "in"), (0.85, LUNGE, "ease"),
                               (L, {}, "ease")], lock=False)
+
+# ---- rear_k (1.0 s, held at its end; k 0..3 the cobras, 4 the great serpent): the telegraph of a strike or a spit:
+# that serpent draws back, its hood flares wide and its jaws gape (the game then drives the lunge itself)
+for k, (ids, hd, jw) in enumerate(all_snakes()):
+    L = 1.0
+    REARK = snake_pose(ids, hd, jw, -16, -30, 34)
+    tr = []
+    for nm, p in REARK.items():
+        tr.append({"part": nm, "channel": "rotation", "ease": "ease", "keys": [[0, [0, 0, 0]], [0.55, p["r"], "out"],
+                                                                               [L, p["r"]]]})
+    for hood in ((f"snake_{k}_hood", f"snake_{k}_hood2") if k < 4 else ("serpent_scute_l", "serpent_scute_r")):
+        tr.append({"part": hood, "channel": "scale", "ease": "ease",
+                   "keys": [[0, [0, 0, 0]], [0.45, [0.7, 0.1, 0.25], "out"], [L, [0.6, 0.1, 0.2]]]})
+    tr.append(jitter(hd, 0.55, L, 3.0, step=0.04, axis=1, seed=30 + k))
+    ANIM[f"rear_{k}"] = {"length": L, "loop": False, "tracks": tr}
+
+
+# ---- coil (1.6 s): the Coil Sweep. The great serpent's coils tighten round the stone (a swell runs up its body and
+# every coil pulls in hard) while the four cobras lean out over the ledges and sweep round the crown together, hoods
+# spread and jaws wide, and its neck rears and swings its head round with them
+def lean(az, deg):
+    """A world rotation leaning a cobra standing at azimuth `az` outward by `deg` degrees."""
+    ax = np.array([math.cos(math.radians(az)), 0.0, -math.sin(math.radians(az))])
+    c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    K = np.array([[0, -ax[2], ax[1]], [ax[2], 0, -ax[0]], [-ax[1], ax[0], 0]])
+    return np.eye(3) + s_ * K + (1 - c) * K @ K
+
+
+L = 1.6
+tr = [shake("body", 0.2, 1.3, [0.4, 0, 0.5], freq=14)]
+for nm, ids, hd, jw, az in SNAKES:
+    ks = []
+    for t, yaw, out in ((0.0, 0, 0), (0.35, -40, 14), (0.55, -48, 30), (1.0, 62, 34), (1.3, 70, 20), (L, 0, 0)):
+        ks.append([t, euler(rot_matrix((0, yaw, 0)) @ lean(az, out))])
+    tr.append({"part": nm, "channel": "rotation", "ease": "ease", "keys": ks})
+    for p_nm, p in snake_pose(ids, hd, jw, 6, 10, 38).items():
+        tr.append({"part": p_nm, "channel": "rotation", "ease": "ease",
+                   "keys": [[0, [0, 0, 0]], [0.4, [-x for x in p["r"]]], [0.6, p["r"], "out"], [1.25, p["r"]],
+                            [L, [0, 0, 0]]]})
+    for hood in (f"{nm}_hood", f"{nm}_hood2"):
+        tr.append({"part": hood, "channel": "scale", "ease": "ease",
+                   "keys": [[0, [0, 0, 0]], [0.35, [0.7, 0.1, 0.25]], [1.3, [0.7, 0.1, 0.25]], [L, [0, 0, 0]]]})
+n_all = len(SERPENT)
+for i, sid in enumerate(SERPENT):
+    a_ = np.array(R.F[sid][1])
+    inward = -outward(a_) * 2.2
+    t0 = 0.15 + 0.75 * i / n_all
+    iv = [round(float(inward[0]), 3), 0, round(float(inward[2]), 3)]
+    tr.append({"part": sid, "channel": "position", "ease": "ease", "keys": [
+        [0, [0, 0, 0]], [round(t0, 3), [0, 0, 0]], [round(t0 + 0.12, 3), iv, "out"],
+        [round(t0 + 0.45, 3), [v * 0.6 for v in iv]], [L, [0, 0, 0]]]})
+    tr.append({"part": sid, "channel": "scale", "ease": "ease", "keys": [
+        [0, [0, 0, 0]], [round(t0, 3), [0, 0, 0]], [round(t0 + 0.1, 3), [0.18, 0.18, 0]],
+        [round(t0 + 0.3, 3), [0.04, 0.04, 0]], [L, [0, 0, 0]]]})
+for p_nm, p in snake_pose(NECK_IDS, "serpent_head", "serpent_jaw", -10, -14, 34).items():
+    tr.append({"part": p_nm, "channel": "rotation", "ease": "ease",
+               "keys": [[0, [0, 0, 0]], [0.5, p["r"], "out"], [1.3, p["r"]], [L, [0, 0, 0]]]})
+tr.append({"part": NECK_IDS[0], "channel": "rotation", "ease": "ease",
+           "keys": [[0, [0, 0, 0]], [0.55, [0, -40, 0]], [1.05, [0, 45, 0], "inout"], [1.35, [0, 50, 0]], [L, [0, 0, 0]]]})
+ANIM["coil"] = {"length": L, "loop": False, "tracks": tr}
 
 # ---- shudder: the whole stack trembles (hurt, the shrug that throws you off its ledges), the shards jitter
 L = 0.8
@@ -883,20 +962,29 @@ extra += fall("middle", 2.3, 2.85, (6, -40, 10), (14, 12, 18), bounce=2)
 extra += fall("lower", 2.55, 3.0, (-3, -10, 2), (-6, -6, 8), bounce=1.5, lift=1.0)
 ANIM["death"] = timeline(L, [(0.0, {}, None), (L, {}, None)], lock=False, extra=extra)
 
+# where the serpents are (blocks from its feet, world axes: it never turns), for the game's attacks (endboss.Monolith
+# SNAKE_ROOT / SNAKE_HEAD; k 0..3 the cobras, 4 the great serpent's neck and head)
+LOCATORS = {"root": [], "head": []}
+for k, (ids, hd, jw) in enumerate(all_snakes()):
+    rt = R.F[f"snake_{k}" if k < 4 else NECK_IDS[0]][1]
+    hp = R.wpos(hd, (0, 0, 12 if k < 4 else 20))
+    LOCATORS["root"].append([round(float(v) / 16, 3) for v in rt])
+    LOCATORS["head"].append([round(float(v) / 16, 3) for v in hp])
+
 GLOW = ([f"iris_{k}" for k in EYES] + [c for c, _, _ in RUNE_CARDS] + [f"scar_{k}" for k in range(len(SCARS))]
         + [f"endcrystal_{k}_core" for k in range(len(CRYSTALS))])
 spec = {
     "name": "Monolith",
-    "description": "The Winterworks Monolith: a temple statue 16 blocks tall in glassy obsidian, gold and meteorite: a "
-                   "serene Medusa in a draped robe, eyes closed, serpent locks in her hair, cradling a caged End "
-                   "crystal; ten atlantes standing round her on a gilded ring, arms raised, bearing the crown on their "
-                   "hands; the crown set with four glowing gem eyes that turn in their sockets, caged crystals at its "
-                   "corners, four cobras rising from it round a great End crystal; a stepped plinth of runes, a ring of "
-                   "floating shards, a halo and two circling rings of glowing runes. Minecraft pixel units, density 2.",
+    "description": "The Winterworks Monolith: a temple pillar 16 blocks tall in glassy obsidian, gold and meteorite, "
+                   "wrapped by one great obsidian serpent coiling up from the plinth to the crown (stylised scales, "
+                   "gold bands, meteorite and crystal inlays, glowing gem eyes), its head rearing over the crown among "
+                   "four cobras round a great End crystal; the crown set with four glowing gem eyes that turn in their "
+                   "sockets and caged crystals at its corners; a stepped plinth of runes, a ring of floating shards, a "
+                   "halo and two circling rings of glowing runes. Minecraft pixel units, density 2.",
     "author": "lowpix example", "license": "CC0-1.0",
     "density": D,
     "grounded": False,
-    "budget": {"tris": 4000, "colors": 96},
+    "budget": {"tris": 5200, "colors": 96},
     "light": {"dir": [-0.45, 1.0, 0.6], "strength": 0.7, "gradient": 0.2, "ao": 0.0},
     "brush": {"flow": "horizontal", "length": 2.0, "width": 0.5, "rough": 0.45, "overshoot": 0.3,
               "textures": {"obsidian": "crystal", "meteor": "stone"}},
@@ -911,3 +999,4 @@ spec = {
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "examples", "monolith.json")
     dump(spec, out)
+    print("serpent locators (blocks):", LOCATORS)

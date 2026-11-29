@@ -8,6 +8,7 @@ import dev.lowpix.winterworks.endmob.Enderfly;
 import dev.lowpix.winterworks.endmob.GlowLightBlock;
 import dev.lowpix.winterworks.endmob.Gucker;
 import dev.lowpix.winterworks.endmob.GuckerSpit;
+import dev.lowpix.winterworks.endmob.MonolithBrute;
 import dev.lowpix.winterworks.endmob.Obolisk;
 import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEffects;
@@ -33,9 +34,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.animal.Cow;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.monster.Husk;
+import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -502,5 +505,120 @@ public class EndMobTests implements FabricGameTest {
         h.assertTrue(Enderfly.glows(p), "and Enderflies notice");
         cleanup(h, p);
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the Monolith Brute
+    // It stands at (4.5, 1, 4.5) facing south (+z): its shield covers what is south of it.
+
+    private static MonolithBrute brute(GameTestHelper h) {
+        MonolithBrute b = h.spawn(EndEntities.MONOLITH_BRUTE, new Vec3(4.5, 1, 4.5));
+        b.setNoAi(true);
+        b.setYRot(0f);
+        b.yBodyRot = b.yHeadRot = 0f;
+        return b;
+    }
+
+    private static Zombie stillZombie(GameTestHelper h, Vec3 at) {
+        Zombie z = h.spawn(EntityType.ZOMBIE, at);
+        z.setNoAi(true);
+        return z;
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void bruteShieldBlocksTheFrontOnly(GameTestHelper h) {
+        floor(h, Blocks.STONE.defaultBlockState());
+        MonolithBrute b = brute(h);
+        Zombie front = stillZombie(h, new Vec3(4.5, 1, 8.5)), side = stillZombie(h, new Vec3(8.5, 1, 4.5)),
+                behind = stillZombie(h, new Vec3(4.5, 1, 0.5));
+        h.runAfterDelay(2, () -> {
+            h.assertTrue(b.getMaxHealth() == MonolithBrute.MAX_HEALTH && b.getArmorValue() >= 16, "a mini-boss: 240 health, armour 16");
+            h.assertTrue(b.getBbWidth() == 2.5f && b.getBbHeight() == 5.0f, "a giant golem, 2.5 x 5");
+            b.holdGuard(200);
+            h.assertTrue(b.guarding(), "it raises its shield");
+            float hp = b.getHealth();
+            b.hurt(b.damageSources().mobAttack(front), 8f);
+            h.assertTrue(b.getHealth() == hp && b.blocks() == 1, "a blow from the front rings off the shield, health " + b.getHealth());
+            Arrow arrow = EntityType.ARROW.create(h.getLevel());
+            Vec3 at = h.absoluteVec(new Vec3(4.5, 3, 7.0));
+            arrow.moveTo(at.x, at.y, at.z, 0f, 0f);
+            b.invulnerableTime = 0;
+            b.hurt(b.damageSources().arrow(arrow, null), 6f);
+            h.assertTrue(b.getHealth() == hp && b.blocks() == 2, "and so does an arrow from the front");
+            b.invulnerableTime = 0;
+            b.hurt(b.damageSources().mobAttack(side), 8f);
+            float hp2 = b.getHealth();
+            h.assertTrue(hp2 < hp, "a blow from the side gets through");
+            b.invulnerableTime = 0;
+            b.hurt(b.damageSources().mobAttack(behind), 8f);
+            h.assertTrue(b.getHealth() < hp2, "and one from behind");
+            h.assertTrue(b.guarding(), "still guarding");
+            cleanup(h);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void bruteGuardBrokenByAnAxe(GameTestHelper h) {
+        floor(h, Blocks.STONE.defaultBlockState());
+        MonolithBrute b = brute(h);
+        ServerPlayer p = survivor(h, 4.5, 8.5, new ItemStack(Items.DIAMOND_AXE));
+        h.runAfterDelay(2, () -> {
+            b.holdGuard(200);
+            float hp = b.getHealth();
+            b.hurt(b.damageSources().playerAttack(p), 6f);
+            h.assertTrue(b.getHealth() == hp, "the axe blow itself is blocked");
+            h.assertTrue(b.act() == MonolithBrute.Act.STAGGER && b.breaks() == 1, "but it knocks the shield aside: it staggers, " + b.act());
+            b.invulnerableTime = 0;
+            b.hurt(b.damageSources().playerAttack(p), 10f);
+            h.assertTrue(b.getHealth() < hp, "open, it takes blows from the front");
+        });
+        h.runAfterDelay(4 + MonolithBrute.STAGGER_TICKS, () -> {
+            h.assertTrue(b.act() == MonolithBrute.Act.IDLE, "then it gathers itself, " + b.act());
+            cleanup(h, p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void bruteFightsWithABossBar(GameTestHelper h) {
+        floor(h, Blocks.STONE.defaultBlockState());
+        MonolithBrute b = brute(h);
+        ServerPlayer p = survivor(h, 4.5, 8.5, ItemStack.EMPTY);
+        b.setTarget(p);
+        h.runAfterDelay(22, () -> {
+            h.assertTrue(b.bossBar().getPlayers().contains(p), "its boss bar shows while it fights");
+            b.setTarget(null);
+        });
+        h.runAfterDelay(44, () -> {
+            h.assertFalse(b.bossBar().getPlayers().contains(p), "and goes when it stops");
+            cleanup(h, p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 120)
+    public void bruteDropsPlatesAndItsCrest(GameTestHelper h) {
+        floor(h, Blocks.STONE.defaultBlockState());
+        MonolithBrute b = brute(h);
+        ServerPlayer p = survivor(h, 4.5, 8.5, ItemStack.EMPTY);
+        h.runAfterDelay(2, () -> {
+            b.hurt(b.damageSources().playerAttack(p), 5000f);
+            h.assertTrue(b.isDeadOrDying(), "dead");
+        });
+        h.runAfterDelay(4 + MonolithBrute.DEATH_TICKS, () -> {
+            h.assertTrue(b.isRemoved(), "it has collapsed");
+            AABB around = new AABB(h.absolutePos(new BlockPos(4, 1, 4))).inflate(6);
+            int plates = 0, crests = 0;
+            for (ItemEntity it : h.getLevel().getEntitiesOfClass(ItemEntity.class, around)) {
+                plates += it.getItem().is(EndItems.MONOLITH_PLATE) ? it.getItem().getCount() : 0;
+                crests += it.getItem().is(EndItems.MONOLITH_CREST) ? it.getItem().getCount() : 0;
+            }
+            h.assertTrue(plates >= 2 && plates <= 3, "2-3 Monolith Plates, got " + plates);
+            h.assertTrue(crests == 1, "always its Monolith Crest, got " + crests);
+            int xp = h.getLevel().getEntitiesOfClass(ExperienceOrb.class, around).stream().mapToInt(ExperienceOrb::getValue).sum();
+            h.assertTrue(xp == MonolithBrute.XP, "120 XP, got " + xp);
+            cleanup(h, p);
+            h.succeed();
+        });
     }
 }

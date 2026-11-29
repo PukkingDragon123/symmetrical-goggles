@@ -5,6 +5,8 @@ import dev.lowpix.winterworks.end.Petrify;
 import dev.lowpix.winterworks.endgear.DragonEggs;
 import dev.lowpix.winterworks.endgear.Dragonling;
 import dev.lowpix.winterworks.endgear.EndGlider;
+import dev.lowpix.winterworks.Winterworks;
+import dev.lowpix.winterworks.endgear.MonolithBulwarkItem;
 import dev.lowpix.winterworks.endgear.MonolithWandItem;
 import dev.lowpix.winterworks.endgear.ObsidianShieldItem;
 import dev.lowpix.winterworks.endmob.EndBloomBlock;
@@ -36,7 +38,11 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -259,6 +265,71 @@ public class EndGearTests implements FabricGameTest {
         h.assertTrue(far.getHealth() == farHp, "a pig 7 blocks away is out of range");
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.OBSIDIAN_SHIELD), "5 s cooldown");
         h.assertBlockPresent(Blocks.DIRT, new BlockPos(3, 1, 5));
+        leave(h, p);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the Bulwark
+
+    @SuppressWarnings("unchecked")
+    private static <I extends net.minecraft.world.item.crafting.RecipeInput> Recipe<I> recipe(GameTestHelper h, String id) {
+        RecipeHolder<?> r = h.getLevel().getRecipeManager().byKey(Winterworks.id(id)).orElse(null);
+        h.assertTrue(r != null, "recipe " + id);
+        return (Recipe<I>) r.value();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void monolithPlatesMakeTheShields(GameTestHelper h) {
+        ItemStack s = new ItemStack(EndItems.OBSIDIAN_SHARD), p = new ItemStack(EndItems.MONOLITH_PLATE), e = ItemStack.EMPTY;
+        Recipe<CraftingInput> shield = recipe(h, "obsidian_shield_from_plates");
+        CraftingInput grid = CraftingInput.of(3, 3, List.of(s, p, s, s, p, s, e, s, e));
+        h.assertTrue(shield.matches(grid, h.getLevel()), "plates and shards make an Obsidian Shield");
+        h.assertTrue(shield.assemble(grid, h.getLevel().registryAccess()).is(EndItems.OBSIDIAN_SHIELD), "an Obsidian Shield");
+        Recipe<SmithingRecipeInput> bulwark = recipe(h, "monolith_bulwark_smithing");
+        ItemStack worn = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        worn.setDamageValue(40);
+        SmithingRecipeInput in = new SmithingRecipeInput(new ItemStack(EndItems.MONOLITH_CREST), worn, p.copy());
+        h.assertTrue(bulwark.matches(in, h.getLevel()), "the Brute's crest, the shield and a plate in a smithing table");
+        ItemStack out = bulwark.assemble(in, h.getLevel().registryAccess());
+        h.assertTrue(out.is(EndItems.MONOLITH_BULWARK) && out.getDamageValue() == 40, "make the Bulwark (keeping the shield's wear)");
+        h.assertFalse(bulwark.matches(new SmithingRecipeInput(p.copy(), worn, p.copy()), h.getLevel()), "not without the crest");
+        h.succeed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60)
+    public void bulwarkBlocksAWiderArcAndShovesHarder(GameTestHelper h) {
+        floor(h);
+        ServerPlayer p = player(h, new Vec3(3.5, 1, 3.5));   // facing +x
+        p.setGameMode(GameType.SURVIVAL);
+        Zombie flank = zombie(h, new BlockPos(2, 1, 6)), back = zombie(h, new BlockPos(0, 1, 3));   // ~117 degrees, behind
+        flank.setNoAi(true);
+        back.setNoAi(true);
+        Pig pig = h.spawn(EntityType.PIG, new Vec3(3.5, 1, 3.5 + 5.3));
+        pig.setNoAi(true);
+        DamageSource fromFlank = h.getLevel().damageSources().mobAttack(flank), fromBack = h.getLevel().damageSources().mobAttack(back);
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.OBSIDIAN_SHIELD));
+        p.startUsingItem(InteractionHand.OFF_HAND);
+        for (int i = 0; i < 6; i++) {
+            p.doTick();
+        }
+        h.assertTrue(p.isBlocking(), "blocking with the Obsidian Shield");
+        h.assertFalse(p.isDamageSourceBlocked(fromFlank), "the Obsidian Shield doesn't cover a blow from 117 degrees round");
+        p.stopUsingItem();
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
+        p.startUsingItem(InteractionHand.OFF_HAND);
+        for (int i = 0; i < 6; i++) {
+            p.doTick();
+        }
+        h.assertTrue(p.isBlocking(), "blocking with the Bulwark");
+        h.assertTrue(p.isDamageSourceBlocked(fromFlank), "the Bulwark does");
+        h.assertFalse(p.isDamageSourceBlocked(fromBack), "but not one from straight behind");
+        p.stopUsingItem();
+        float hp = pig.getHealth();
+        p.setShiftKeyDown(true);
+        EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.OFF_HAND);
+        h.assertTrue(Math.abs(hp - pig.getHealth() - MonolithBulwarkItem.DAMAGE) < 0.01f,
+                "its shockwave reaches 5.3 blocks (the Obsidian Shield's 4.5 doesn't) and deals 6: lost " + (hp - pig.getHealth()));
+        h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_BULWARK), "5 s cooldown");
         leave(h, p);
         h.succeed();
     }

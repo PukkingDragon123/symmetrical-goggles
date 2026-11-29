@@ -7,7 +7,9 @@ import dev.lowpix.winterworks.endgear.ObsidianShieldItem;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -24,17 +26,35 @@ import org.jetbrains.annotations.Nullable;
  * override), hold it like a shield: at the side, raised when blocking (covering as much of the view as vanilla's),
  * in either hand.
  *
+ * <p>The Monolith Bulwark (docs/END_UPDATE.md section 17) is drawn the same way from its own model and icon.
+ *
  * <p>When its cooldown starts (the sneak-use shockwave, or an axe knocking the guard down) the shield in first person
  * slams forward and springs back, the eye wide and blazing, and the crest shudders.
  */
 public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
     /** Ticks of the slam. */
     private static final float SLAM = 10f;
+    private final ModelLayerLocation layer;
+    private final String name, eye;
+    private final ResourceLocation icon;
     @Nullable private GearModel model;
+
+    /** The Obsidian Shield. */
+    public ObsidianShieldRenderer() {
+        this(GearLayers.OBSIDIAN_SHIELD, "obsidian_shield", WeaponIcons.OBSIDIAN_SHIELD, "eye");
+    }
+
+    /** A shield on the same layout (the Monolith Bulwark: model monolith_bulwark, its gem eye `gem`). */
+    public ObsidianShieldRenderer(ModelLayerLocation layer, String name, ResourceLocation icon, String eye) {
+        this.layer = layer;
+        this.name = name;
+        this.icon = icon;
+        this.eye = eye;
+    }
 
     private GearModel model() {
         if (model == null) {
-            model = new GearModel(GearLayers.OBSIDIAN_SHIELD, "obsidian_shield", GearModel.vanilla("textures/block/obsidian.png"));
+            model = new GearModel(layer, name, GearModel.vanilla("textures/block/obsidian.png"));
         }
         return model;
     }
@@ -42,7 +62,7 @@ public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.Dynam
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         if (mode == ItemDisplayContext.GUI) {   // the 32 x 32 icon in slots (docs/ROUND_2.md sections 2 and 8)
-            WeaponIcons.draw(WeaponIcons.OBSIDIAN_SHIELD, stack, mode, pose, buffers, light, overlay);
+            WeaponIcons.draw(icon, stack, mode, pose, buffers, light, overlay);
             return;
         }
         GearModel m = model();
@@ -63,7 +83,7 @@ public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.Dynam
         m.loop("idle", now / 20f);
         if (slam != 0f) {
             float wide = 1f + 0.5f * Math.abs(slam);
-            m.model.get("eye").ifPresent(p -> {
+            m.model.get(eye).ifPresent(p -> {
                 p.xScale *= wide;
                 p.yScale *= wide;
             });

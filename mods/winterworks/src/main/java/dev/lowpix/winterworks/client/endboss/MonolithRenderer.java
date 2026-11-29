@@ -9,10 +9,15 @@ import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.client.lowpix.LowpixGeometry;
 import dev.lowpix.winterworks.client.render.WWModel;
 import dev.lowpix.winterworks.endboss.Monolith;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.WeakHashMap;
+import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -25,19 +30,26 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
- * Draws the Monolith from its lowpix model {@code monolith} (client/lowpix/MonolithModel): a temple statue: a serene
- * Medusa in her robe cradling a caged End crystal, ten atlantes round her bearing the crown, the crown with its four gem
- * eyes (eye_0..3) in carved sockets and caged crystals, four cobras rising from it round a great End crystal, the ring
- * of shards round its foot, the halo round its crown and its two rings of runes. It never turns: eye_0 looks south,
- * eye_1 east, eye_2 north, eye_3 west.
+ * Draws the Monolith from its lowpix model {@code monolith} (client/lowpix/MonolithModel): a temple pillar wrapped by a
+ * great obsidian serpent (serpent_*: its coils from the plinth to the crown, its neck and head rearing over the crown),
+ * the crown with its four gem eyes (eye_0..3) in carved sockets and caged crystals, four cobras rising from it round a
+ * great End crystal, the ring of shards round its foot, the halo round its crown and its two rings of runes. It never
+ * turns: eye_0 looks south, eye_1 east, eye_2 north, eye_3 west.
  *
- * <p>Clips: sleep (lids shut, serpents sunk down) or idle under everything, wake / shudder / summon as overlays when the
- * server says so, stare_k on the eye that stares, strike (every serpent rears and lunges) as an eye locks on or a hand
- * erupts, death alone. Each eye turns in its socket (yaw and pitch, clamped): the staring eye locks on its prey, an eye
+ * <p>Clips: sleep (lids shut, serpents sunk down) or idle (the serpents sway, the great serpent breathes) under
+ * everything, wake / shudder / summon as overlays when the server says so, stare_k on the eye that stares, strike
+ * (every serpent rears and lunges) as an eye locks on or a hand erupts, death alone. The serpents' attacks (the
+ * server's cobraKind): rear_k flares the attacker's hood while it warns, then for the Cobra Strike the renderer drives
+ * the lunge itself: the serpent's segments fly out along an arc to where it strikes, coming apart and held together by
+ * bands of violet light, the head on the target with its jaws wide, and snap back; for the Venom Spit the head jerks as
+ * each glob leaves its jaws; the Coil Sweep flares every hood, then plays coil (the coils tighten and pulse, the cobras
+ * sweep the crown) while light surges up the serpent. Each eye turns in its socket (yaw and pitch, clamped): the staring eye locks on its prey, an eye
  * with the watching player in front of it follows them, the others dart about; its lids close with the server's
  * resting eyes (the ones that lost you, or that you hit) and narrow as a stare nears petrification. The cobras turn
  * slowly towards its prey (or the player watching). The rings of shards and runes and the crystals' cages turn at their
@@ -53,7 +65,7 @@ import org.joml.Vector3f;
  */
 public class MonolithRenderer extends EntityRenderer<Monolith> {
     /** Glow groups: 0..4 the stone from its foot to its crown (the pulse climbs them), the eyes, runes, scars, crystals. */
-    static final int BANDS = 5, EYES = 10, RUNES = 11, SCARS = 12, CRYSTALS = 13, BEARERS = 14;
+    static final int BANDS = 5, EYES = 10, RUNES = 11, SCARS = 12, CRYSTALS = 13, SERPENT = 14;
     /** The bones that turn round it at the game's pace, and the seconds a turn takes in phase 1 (sign: which way). */
     private static final String[] RINGS = {"shards", "halo", "runes_0", "runes_1", "endcrystal_0", "endcrystal_0_outer",
             "endcrystal_1", "endcrystal_2", "endcrystal_3", "endcrystal_4", "endcrystal_5", "endcrystal_6", "endcrystal_7",
@@ -73,6 +85,9 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
     @Nullable
     private final WWModel<Monolith> model;
     private final Map<String, Integer> group = new HashMap<>();
+    private final Map<String, String> parent = new HashMap<>();
+    /** This frame's bands of light bridging a lunging serpent's segments (model space, blocks: x0 y0 z0 x1 y1 z1 width). */
+    private final List<float[]> bridges = new ArrayList<>();
     private boolean warned;
 
     public MonolithRenderer(EntityRendererProvider.Context ctx) {
@@ -91,7 +106,6 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
 
     /** Which glow group each part is in: by its name (eyes, runes, scars), else the mass (or ring) it hangs from. */
     private void readGroups() {
-        Map<String, String> parent = new HashMap<>();
         for (JsonElement el : LowpixGeometry.read(Winterworks.MOD_ID, "monolith").getAsJsonArray("parts")) {
             JsonObject p = el.getAsJsonObject();
             parent.put(p.get("name").getAsString(), p.get("parent").isJsonNull() ? null : p.get("parent").getAsString());
@@ -106,8 +120,8 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
                 g = SCARS;
             } else if (name.startsWith("endcrystal_") && name.endsWith("_core")) {
                 g = CRYSTALS;
-            } else if (name.startsWith("atlas_")) {
-                g = BEARERS;
+            } else if (name.startsWith("serpent_")) {
+                g = SERPENT;
             } else {
                 g = 0;
                 for (String n = name; n != null; n = parent.get(n)) {
@@ -173,6 +187,9 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
         if (model.hasGlow) {
             glow(e, pose, buffers.getBuffer(RenderType.eyes(model.glowTexture)), age);
         }
+        if (!bridges.isEmpty()) {
+            strikeLight(e, pose, buffers, age, partial);
+        }
         pose.popPose();
         if (!dying) {
             aura(e, pose, buffers, age, partial);
@@ -215,8 +232,10 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
         pass(vc, pose, RUNES, (awake ? 0.75f + 0.1f * ph : base) * shimmer);
         pass(vc, pose, SCARS, base * (0.75f + 0.25f * Mth.sin(age * 0.3f * ph)) + (awake ? 0.15f : 0f));
         pass(vc, pose, CRYSTALS, (awake ? 0.85f + 0.05f * ph : 0.55f) + 0.15f * Mth.sin(age * 0.09f));
-        // the crown-bearers' veins: a slow pulse round the ring, one bearer after another
-        pass(vc, pose, BEARERS, base * (0.6f + 0.4f * Mth.sin(age * (0.06f + 0.02f * ph))) + (awake ? 0.1f : 0f));
+        // the great serpent's inlays and dorsal line: a slow breath of light, a surge while its coils tighten
+        float coil = e.cobraKind() == Monolith.COBRA_COIL ? Mth.clamp((age - e.cobraStart) / Monolith.COIL_WARN, 0f, 1.6f) : 0f;
+        pass(vc, pose, SERPENT, base * (0.7f + 0.3f * Mth.sin(age * (0.05f + 0.02f * ph))) + (awake ? 0.1f : 0f)
+                + coil * (0.6f + 0.4f * Mth.sin(age * 0.9f)));
         int stare = e.stareEye();
         float flare = Math.max(0f, 1f - (age - e.stareFlareAt) / 20f);
         for (int k = 0; k < 4; k++) {
@@ -286,8 +305,22 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
             m.clip("stare_" + stare, age / 20f);
         }
         float strike = Math.min(age - e.stareFlareAt, age - e.eruptFlareAt);
-        if (awake && strike >= 0 && strike < 24) {   // an eye locks on, a hand erupts: the serpents strike
+        int cobra = e.cobraKind();
+        if (awake && cobra == 0 && strike >= 0 && strike < 24) {   // an eye locks on, a hand erupts: the serpents strike
             m.clip("strike", strike / 20f);
+        }
+        bridges.clear();
+        float since = age - e.cobraStart;
+        if (awake && cobra == Monolith.COBRA_COIL) {   // every hood flares; then the coils tighten and the cobras sweep
+            if (since < Monolith.COIL_WARN) {
+                for (int k = 0; k <= Monolith.GREAT; k++) {
+                    m.clip("rear_" + k, since / 20f);
+                }
+            } else {
+                m.clip("coil", (since - Monolith.COIL_WARN) / 20f);
+            }
+        } else if (awake && (cobra == Monolith.COBRA_STRIKE || cobra == Monolith.COBRA_SPIT)) {
+            m.clip("rear_" + e.cobraSnake(), Math.min(since, 20f) / 20f);
         }
         float dt = Float.isNaN(st.last) ? 0f : Mth.clamp(age - st.last, 0f, 20f);
         st.last = age;
@@ -358,6 +391,188 @@ public class MonolithRenderer extends EntityRenderer<Monolith> {
                 p.yRot -= yaw;     // model yaw and pitch are the eye's, mirrored by the export's flip
                 p.xRot -= pitch;
             });
+        }
+        if (awake) {
+            serpentAttack(e, m, age);
+        }
+    }
+
+    /** After the rest of the posing: the striking serpent's lunge, or the spitting cobra's jerk. */
+    private void serpentAttack(Monolith e, WWModel<Monolith> m, float age) {
+        int cobra = e.cobraKind(), k = e.cobraSnake();
+        float t = age - e.cobraStart;
+        if (cobra == Monolith.COBRA_SPIT) {
+            float n = t - Monolith.SPIT_WARN;
+            if (n >= 0 && n < Monolith.SPIT_GAP * e.phase()) {
+                float j = 1f - (n % Monolith.SPIT_GAP) / 3f;
+                if (j > 0) {
+                    String head = k == Monolith.GREAT ? "serpent_head" : "snake_" + k + "_head";
+                    String jaw = k == Monolith.GREAT ? "serpent_jaw" : "snake_" + k + "_jaw";
+                    m.get(head).ifPresent(p -> p.xRot += 0.35f * j);   // the head jerks down and forward
+                    m.get(jaw).ifPresent(p -> p.xRot += 0.5f * j);
+                }
+            }
+            return;
+        }
+        if (cobra != Monolith.COBRA_STRIKE) {
+            return;
+        }
+        float l = t - Monolith.STRIKE_WARN;
+        float u;
+        if (l < 0) {
+            return;
+        } else if (l < Monolith.STRIKE_LUNGE) {
+            float x = l / Monolith.STRIKE_LUNGE;
+            u = x * x;   // it accelerates into the bite
+        } else if (l < Monolith.STRIKE_LUNGE + Monolith.STRIKE_HOLD) {
+            u = 1f;
+        } else {
+            float x = Math.min(1f, (l - Monolith.STRIKE_LUNGE - Monolith.STRIKE_HOLD) / Monolith.STRIKE_BACK);
+            u = 1f - x * x * (3 - 2 * x);
+        }
+        if (u <= 0.001f) {
+            return;
+        }
+        Vec3 w = e.cobraPointOffset().add(0, 0.9, 0);
+        lunge(m, k, new Vector3f((float) w.x, (float) (1.501 - w.y), (float) -w.z), u,
+                l >= Monolith.STRIKE_LUNGE - 1 && l < Monolith.STRIKE_LUNGE + Monolith.STRIKE_HOLD);
+    }
+
+    /** The parts of serpent k, root first: its segments, then its head. */
+    private static List<String> chainOf(int k) {
+        List<String> out = new ArrayList<>();
+        if (k == Monolith.GREAT) {
+            for (int i = 0; i < 7; i++) {
+                out.add("serpent_neck_" + i);
+            }
+            out.add("serpent_head");
+        } else {
+            for (int i = 0; i < 6; i++) {
+                out.add("snake_" + k + "_" + i);
+            }
+            out.add("snake_" + k + "_head");
+        }
+        return out;
+    }
+
+    /** A part's frame in model space (blocks), as posed now; null if the model lacks it. */
+    private Matrix4f frame(WWModel<Monolith> m, String name) {
+        List<ModelPart> path = new ArrayList<>();
+        for (String n = name; n != null; n = parent.get(n)) {
+            Optional<ModelPart> p = m.get(n);
+            if (p.isEmpty()) {
+                return null;
+            }
+            path.add(0, p.get());
+        }
+        PoseStack ps = new PoseStack();
+        m.root().translateAndRotate(ps);
+        for (ModelPart p : path) {
+            p.translateAndRotate(ps);
+        }
+        return new Matrix4f(ps.last().pose());
+    }
+
+    /**
+     * Serpent k lunges `u` of the way (0 its posed self, 1 fully out) to `target` (model space, blocks): its pivots move
+     * onto an arc from its root to the target, each segment turned along the arc; where they come apart a band of light
+     * holds them together. The head ends on the target, its jaws wide while it `bites`.
+     */
+    private void lunge(WWModel<Monolith> m, int k, Vector3f target, float u, boolean bites) {
+        List<String> names = chainOf(k);
+        int n = names.size();
+        Matrix4f[] fr = new Matrix4f[n];
+        Vector3f[] p = new Vector3f[n], rest = new Vector3f[n];
+        for (int i = 0; i < n; i++) {
+            fr[i] = frame(m, names.get(i));
+            if (fr[i] == null) {
+                return;
+            }
+            p[i] = fr[i].getTranslation(new Vector3f());
+            rest[i] = fr[i].transformDirection(new Vector3f(0, 0, -1)).normalize();
+        }
+        Matrix4f par = frame(m, parent.get(names.get(0)));
+        if (par == null) {
+            return;
+        }
+        float[] len = new float[n];
+        for (int i = 0; i < n - 1; i++) {
+            len[i] = p[i].distance(p[i + 1]);
+        }
+        // the arc: out along the serpent's own rise, over and down onto the target
+        Vector3f p0 = p[0];
+        float d = p0.distance(target);
+        Vector3f back = new Vector3f(p0).sub(target).normalize();
+        Vector3f c1 = new Vector3f(rest[0]).mul(0.4f * d).add(p0);
+        Vector3f c2 = new Vector3f(back).mul(0.25f * d).add(0, -0.3f * d, 0).add(target);
+        Vector3f in = new Vector3f(target).sub(c2).normalize();
+        Vector3f c3 = new Vector3f(in).mul(-0.7f).add(target);
+        Vector3f[] r = new Vector3f[n];
+        for (int i = 0; i < n; i++) {
+            float s = i / (float) (n - 1), a = 1 - s;
+            Vector3f q = new Vector3f(p0).mul(a * a * a).add(new Vector3f(c1).mul(3 * a * a * s)).add(new Vector3f(c2).mul(3 * a * s * s))
+                    .add(new Vector3f(c3).mul(s * s * s));
+            r[i] = new Vector3f(p[i]).lerp(q, u);
+        }
+        for (int i = 0; i < n; i++) {
+            ModelPart part = m.get(names.get(i)).orElse(null);
+            if (part == null) {
+                return;
+            }
+            Vector3f want = i < n - 1 ? new Vector3f(r[i + 1]).sub(r[i]) : new Vector3f(target).sub(r[i]);
+            if (want.lengthSquared() < 1.0E-6) {
+                want.set(rest[i]);
+            }
+            Vector3f dir = new Vector3f(rest[i]).lerp(want.normalize(), u).normalize();
+            Vector3f z = new Vector3f(dir).negate();
+            Vector3f y = new Vector3f(0, 1, 0).sub(new Vector3f(z).mul(z.y));
+            if (y.lengthSquared() < 1.0E-4) {
+                y.set(0, 0, 1);
+            }
+            y.normalize();
+            Vector3f x = new Vector3f(y).cross(z).normalize();
+            Matrix3f wantRot = new Matrix3f(x, y, z);
+            Matrix3f parRot = new Matrix3f(par.transformDirection(new Vector3f(1, 0, 0)).normalize(),
+                    par.transformDirection(new Vector3f(0, 1, 0)).normalize(), par.transformDirection(new Vector3f(0, 0, 1)).normalize());
+            Vector3f eul = new Matrix3f(parRot).transpose().mul(wantRot).getEulerAnglesZYX(new Vector3f());
+            Vector3f lp = new Matrix4f(par).invert().transformPosition(new Vector3f(r[i]));
+            part.x = lp.x * 16f;
+            part.y = lp.y * 16f;
+            part.z = lp.z * 16f;
+            part.xRot = eul.x;
+            part.yRot = eul.y;
+            part.zRot = eul.z;
+            par = new Matrix4f(par).translate(lp).rotate(new Quaternionf().rotationZYX(eul.z, eul.y, eul.x))
+                    .scale(part.xScale, part.yScale, part.zScale);
+            if (i < n - 1) {
+                Vector3f tip = new Vector3f(dir).mul(len[i]).add(r[i]);
+                float gap = tip.distance(r[i + 1]);
+                if (gap > 0.08f) {
+                    bridges.add(new float[]{tip.x, tip.y, tip.z, r[i + 1].x, r[i + 1].y, r[i + 1].z, Math.min(0.35f, 0.12f + gap * 0.08f)});
+                }
+            }
+        }
+        if (bites) {   // the jaws wide on the bite
+            String jaw = k == Monolith.GREAT ? "serpent_jaw" : "snake_" + k + "_jaw";
+            m.get(jaw).ifPresent(j -> j.xRot += 0.6f);
+            bridges.add(new float[]{target.x, target.y, target.z, target.x, target.y, target.z, -1f});
+        }
+    }
+
+    /** The bands of light holding a lunging serpent together, and the flash of its bite (model space). */
+    private void strikeLight(Monolith e, PoseStack pose, MultiBufferSource buffers, float age, float partial) {
+        Vec3 c = entityRenderDispatcher.camera.getPosition().subtract(e.getPosition(partial));
+        Vector3f cam = new Vector3f((float) c.x, (float) (1.501 - c.y), (float) -c.z);
+        VertexConsumer g = buffers.getBuffer(RenderType.dragonRays());
+        Matrix4f mat = pose.last().pose();
+        for (float[] b : bridges) {
+            Vector3f a = new Vector3f(b[0], b[1], b[2]), z = new Vector3f(b[3], b[4], b[5]);
+            if (b[6] < 0) {
+                DragonLightBeamRenderer.flare(g, mat, a, cam, 1.6f + 0.3f * Mth.sin(age), 240, 170, 255, 200);
+                continue;
+            }
+            DragonLightBeamRenderer.ribbon(g, mat, a, z, cam, b[6], 225, 140, 255, 210);
+            DragonLightBeamRenderer.flare(g, mat, z, cam, b[6] * 3f, 205, 110, 255, 120);
         }
     }
 

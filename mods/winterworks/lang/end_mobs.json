@@ -3,6 +3,10 @@
   "entity.winterworks.gucker": "Gucker",
   "entity.winterworks.gucker_spit": "Gucker Spit",
   "entity.winterworks.obolisk": "Obolisk",
+  "entity.winterworks.monolith_brute": "Monolith Brute",
+  "item.winterworks.monolith_brute_spawn_egg": "Monolith Brute Spawn Egg",
+  "item.winterworks.monolith_plate": "Monolith Plate",
+  "item.winterworks.monolith_crest": "Monolith Crest",
   "item.winterworks.enderfly_spawn_egg": "Enderfly Spawn Egg",
   "item.winterworks.gucker_spawn_egg": "Gucker Spawn Egg",
   "item.winterworks.obolisk_spawn_egg": "Obolisk Spawn Egg",
@@ -21,5 +25,15 @@
   "item.minecraft.potion.effect.recall": "Potion of Recall",
   "item.minecraft.splash_potion.effect.recall": "Splash Potion of Recall",
   "item.minecraft.lingering_potion.effect.recall": "Lingering Potion of Recall",
-  "item.minecraft.tipped_arrow.effect.recall": "Arrow of Recall"
+  "item.minecraft.tipped_arrow.effect.recall": "Arrow of Recall",
+  "subtitles.winterworks.entity.monolith_brute.ambient": "Monolith Brute hums",
+  "subtitles.winterworks.entity.monolith_brute.hurt": "Monolith Brute cracks",
+  "subtitles.winterworks.entity.monolith_brute.death": "Monolith Brute crumbles",
+  "subtitles.winterworks.entity.monolith_brute.guard": "Monolith Brute raises its guard",
+  "subtitles.winterworks.entity.monolith_brute.block": "Monolith Brute blocks",
+  "subtitles.winterworks.entity.monolith_brute.guard_break": "Monolith Brute's guard breaks",
+  "subtitles.winterworks.entity.monolith_brute.punch": "Monolith Brute punches",
+  "subtitles.winterworks.entity.monolith_brute.slam": "Monolith Brute slams",
+  "subtitles.winterworks.entity.monolith_brute.grab": "Monolith Brute grabs",
+  "subtitles.winterworks.entity.monolith_brute.throw": "Monolith Brute throws"
 }

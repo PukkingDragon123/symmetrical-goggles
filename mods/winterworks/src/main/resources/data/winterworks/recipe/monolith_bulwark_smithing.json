@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:smithing_transform",
+  "template": {
+    "item": "winterworks:monolith_crest"
+  },
+  "base": {
+    "item": "winterworks:obsidian_shield"
+  },
+  "addition": {
+    "item": "winterworks:monolith_plate"
+  },
+  "result": {
+    "id": "winterworks:monolith_bulwark",
+    "count": 1
+  }
+}

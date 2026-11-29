@@ -1,6 +1,7 @@
 {
   "item.winterworks.monolith_eye": "Monolith Eye",
   "entity.winterworks.monolith": "The Monolith",
+  "entity.winterworks.monolith_venom": "Cobra Venom",
   "entity.winterworks.monolith_hand": "Monolith Hand",
   "entity.winterworks.dragon_light_beam": "Light Beam",
   "item.winterworks.monolith_spawn_egg": "Monolith Spawn Egg",
@@ -10,5 +11,10 @@
   "subtitles.winterworks.entity.monolith.erupt": "A stone hand bursts from the floor",
   "subtitles.winterworks.entity.monolith.sweep": "A stone hand sweeps the floor",
   "subtitles.winterworks.entity.monolith.rumble": "The floor cracks",
-  "subtitles.winterworks.entity.monolith.shrug": "The Monolith shrugs"
+  "subtitles.winterworks.entity.monolith.shrug": "The Monolith shrugs",
+  "subtitles.winterworks.entity.monolith.cobra_hiss": "A stone cobra hisses",
+  "subtitles.winterworks.entity.monolith.cobra_strike": "A stone cobra strikes",
+  "subtitles.winterworks.entity.monolith.cobra_spit": "A stone cobra spits venom",
+  "subtitles.winterworks.entity.monolith.venom_splash": "Venom splashes",
+  "subtitles.winterworks.entity.monolith.coil_sweep": "The great serpent's coils tighten"
 }

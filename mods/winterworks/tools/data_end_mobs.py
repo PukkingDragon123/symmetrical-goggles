@@ -42,6 +42,16 @@ SOUNDS = {
     "entity.obolisk.step": ([("mob/irongolem/walk1", 0.6), ("mob/irongolem/walk3", 0.6)], None),
     "entity.obolisk.hurt": ([("mob/irongolem/hit1", 0.6), ("block/basalt/break2", 0.7)], "Obolisk cracks"),
     "entity.obolisk.death": ([("mob/irongolem/death", 0.5), ("random/explode3", 0.8)], "Obolisk crumbles"),
+    "entity.monolith_brute.ambient": ([("block/respawn_anchor/ambient2", 0.7), ("mob/guardian/elder_idle2", 0.6)], "Monolith Brute hums"),
+    "entity.monolith_brute.hurt": ([("block/ancient_debris/break2", 0.7), ("mob/irongolem/damage2", 0.6)], "Monolith Brute cracks"),
+    "entity.monolith_brute.death": ([("mob/irongolem/death", 0.6), ("block/deepslate/break3", 0.5)], "Monolith Brute crumbles"),
+    "entity.monolith_brute.guard": ([("block/deepslate/place1", 0.6), ("item/armor/equip_netherite1", 0.6)], "Monolith Brute raises its guard"),
+    "entity.monolith_brute.block": ([("item/shield/block1", 0.6), ("random/anvil_land", 1.4)], "Monolith Brute blocks"),
+    "entity.monolith_brute.guard_break": ([("item/shield/break", 0.6), ("block/deepslate/break1", 0.6)], "Monolith Brute's guard breaks"),
+    "entity.monolith_brute.punch": ([("mob/irongolem/hit1", 0.6), ("entity/player/attack/strong1", 0.6)], "Monolith Brute punches"),
+    "entity.monolith_brute.slam": ([("item/mace/smash_ground_heavy", 0.8), ("random/explode2", 0.8)], "Monolith Brute slams"),
+    "entity.monolith_brute.grab": ([("mob/irongolem/throw", 0.7), ("block/deepslate/break2", 0.7)], "Monolith Brute grabs"),
+    "entity.monolith_brute.throw": ([("mob/irongolem/throw", 0.5), ("mob/breeze/shoot", 0.6)], "Monolith Brute throws"),
     "block.end_bloom.open": ([("block/amethyst/resonate1", 1.4), ("block/amethyst/resonate3", 1.5)], "End Bloom opens"),
     "block.chorus_cocoon.crack": ([("mob/turtle/egg/egg_crack1", 0.8), ("mob/turtle/egg/egg_crack3", 0.8)], "Cocoon cracks"),
     "block.chorus_cocoon.hatch": ([("mob/turtle/egg/egg_break1", 0.9), ("block/chorus_flower/death2", 1.3)], "Cocoon hatches"),
@@ -76,6 +86,8 @@ ITEMS = {   # item -> vanilla stand-in texture until the 16 x 16 icon lands
     "cooked_gucker_meat": "minecraft:item/cooked_mutton",
     "gucker_gland": "minecraft:item/slime_ball",
     "obsidian_shard": "minecraft:item/amethyst_shard",
+    "monolith_plate": "minecraft:item/netherite_scrap",
+    "monolith_crest": "minecraft:item/heart_of_the_sea",
 }
 
 
@@ -84,7 +96,7 @@ def item_models(ctx):
     for name, fallback in ITEMS.items():
         ctx.write(os.path.join(ctx.A, "models", "item", name + ".json"),
                   {"parent": "minecraft:item/generated", "textures": {"layer0": _tex(ctx, "item", name, fallback)}})
-    for egg in ("enderfly", "gucker", "obolisk"):
+    for egg in ("enderfly", "gucker", "obolisk", "monolith_brute"):
         ctx.write(os.path.join(ctx.A, "models", "item", egg + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
     # the End Bloom's inventory icon
     ctx.write(os.path.join(ctx.A, "models", "item", "end_bloom.json"), {"parent": "minecraft:item/generated", "textures": {
@@ -185,6 +197,15 @@ def loot(ctx):
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:gucker_gland", "functions": [_count(0, 1), _looting(0, 1)]}]}])
     _loot(ctx, "entities/obolisk", "minecraft:entity", [
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:obsidian_shard", "functions": [_count(2, 4), _looting(0, 1)]}]}])
+    # the Monolith Brute (END_UPDATE.md section 17): 2-3 Monolith Plates, its crest (always: the Bulwark's smithing
+    # template), and now and then one of its gem eyes
+    _loot(ctx, "entities/monolith_brute", "minecraft:entity", [
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:monolith_plate", "functions": [_count(2, 3), _looting(0, 1)]}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:monolith_crest"}]},
+        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:monolith_eye"}],
+         "conditions": [{"condition": "minecraft:random_chance_with_enchanted_bonus", "enchantment": "minecraft:looting",
+                         "unenchanted_chance": 0.12,
+                         "enchanted_chance": {"type": "minecraft:linear", "base": 0.15, "per_level_above_first": 0.03}}]}])
 
 
 def recipes(ctx):
@@ -215,6 +236,10 @@ def lang(ctx, subs):
         "entity.winterworks.gucker": "Gucker",
         "entity.winterworks.gucker_spit": "Gucker Spit",
         "entity.winterworks.obolisk": "Obolisk",
+        "entity.winterworks.monolith_brute": "Monolith Brute",
+        "item.winterworks.monolith_brute_spawn_egg": "Monolith Brute Spawn Egg",
+        "item.winterworks.monolith_plate": "Monolith Plate",
+        "item.winterworks.monolith_crest": "Monolith Crest",
         "item.winterworks.enderfly_spawn_egg": "Enderfly Spawn Egg",
         "item.winterworks.gucker_spawn_egg": "Gucker Spawn Egg",
         "item.winterworks.obolisk_spawn_egg": "Obolisk Spawn Egg",

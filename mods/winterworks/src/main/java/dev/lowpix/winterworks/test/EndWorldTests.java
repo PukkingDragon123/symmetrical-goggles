@@ -514,13 +514,14 @@ public class EndWorldTests implements FabricGameTest {
     public void obsidianRuinsBuild(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = structureSite(h, 300).below();
-        int guards = EndGuards.pending(level);
+        int guards = EndGuards.pending(level), brutes = EndGuards.pendingBrutes(level);
         BoundingBox box = EndStructure.build(level, EndStructure.Kind.OBSIDIAN_RUINS, at, Rotation.CLOCKWISE_90, 2026L);
         Found f = scan(level, box, EndLoot.RUINS_CHEST, null);
         h.assertTrue(f.chests() >= 1 && f.lootedRight() == f.chests(), "a chest with chests/obsidian_ruins loot, " + f);
         h.assertTrue(f.suspicious() >= 3 && f.suspiciousLooted() == f.suspicious(), "suspicious end sand with archaeology/obsidian_ruins, " + f);
         h.assertTrue(f.blocks() > 100, "built of obsidian bricks and tiles, " + f);
-        h.assertTrue(EndGuards.pending(level) - guards >= 1, "1-2 disguised Obolisk guards queued");
+        h.assertTrue(EndGuards.pending(level) - guards >= 2, "a disguised Obolisk and a Monolith Brute queued as guards");
+        h.assertTrue(EndGuards.pendingBrutes(level) - brutes == 1, "one Monolith Brute");
         clearEntities(level, box);
         h.succeed();
     }
@@ -552,7 +553,7 @@ public class EndWorldTests implements FabricGameTest {
     public void monolithTowerBuilds(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos at = structureSite(h, 500);
-        int guards = EndGuards.pending(level);
+        int guards = EndGuards.pending(level), brutes = EndGuards.pendingBrutes(level);
         BoundingBox box = EndStructure.build(level, EndStructure.Kind.MONOLITH_TOWER, at, Rotation.COUNTERCLOCKWISE_90, 5L);
         Found f = scan(level, box, EndLoot.TOWER_CHEST, EndLoot.TOWER_TREASURE);
         h.assertTrue(f.chests() >= 5 && f.lootedRight() == f.chests(), "chests on the floors, " + f);
@@ -589,6 +590,7 @@ public class EndWorldTests implements FabricGameTest {
             }
         }
         h.assertTrue(EndGuards.pending(level) - guards >= 4, "disguised Obolisks on the floors and at the door");
+        h.assertTrue(EndGuards.pendingBrutes(level) - brutes == 1, "and a Monolith Brute keeping the door");
         clearEntities(level, box);
         h.succeed();
     }

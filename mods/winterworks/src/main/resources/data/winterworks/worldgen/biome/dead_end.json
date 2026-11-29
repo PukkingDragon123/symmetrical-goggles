@@ -36,6 +36,12 @@
         "maxCount": 1
       },
       {
+        "type": "winterworks:monolith_brute",
+        "weight": 1,
+        "minCount": 1,
+        "maxCount": 1
+      },
+      {
         "type": "winterworks:enderfly",
         "weight": 2,
         "minCount": 1,

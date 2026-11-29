@@ -34,6 +34,23 @@ public final class EndSounds {
     public static final SoundEvent OBOLISK_STEP = reg("entity.obolisk.step");
     public static final SoundEvent OBOLISK_HURT = reg("entity.obolisk.hurt");
     public static final SoundEvent OBOLISK_DEATH = reg("entity.obolisk.death");
+    // the Monolith Brute
+    public static final SoundEvent BRUTE_AMBIENT = reg("entity.monolith_brute.ambient");
+    public static final SoundEvent BRUTE_HURT = reg("entity.monolith_brute.hurt");
+    public static final SoundEvent BRUTE_DEATH = reg("entity.monolith_brute.death");
+    public static final SoundEvent BRUTE_GUARD = reg("entity.monolith_brute.guard");
+    public static final SoundEvent BRUTE_BLOCK = reg("entity.monolith_brute.block");
+    public static final SoundEvent BRUTE_BREAK = reg("entity.monolith_brute.guard_break");
+    public static final SoundEvent BRUTE_PUNCH = reg("entity.monolith_brute.punch");
+    public static final SoundEvent BRUTE_SLAM = reg("entity.monolith_brute.slam");
+    public static final SoundEvent BRUTE_GRAB = reg("entity.monolith_brute.grab");
+    public static final SoundEvent BRUTE_THROW = reg("entity.monolith_brute.throw");
+    // the Monolith's serpents
+    public static final SoundEvent COBRA_HISS = reg("entity.monolith.cobra_hiss");
+    public static final SoundEvent COBRA_STRIKE = reg("entity.monolith.cobra_strike");
+    public static final SoundEvent COBRA_SPIT = reg("entity.monolith.cobra_spit");
+    public static final SoundEvent VENOM_SPLASH = reg("entity.monolith.venom_splash");
+    public static final SoundEvent COIL_SWEEP = reg("entity.monolith.coil_sweep");
     // the Monolith
     public static final SoundEvent MONOLITH_AMBIENT = reg("entity.monolith.ambient");
     public static final SoundEvent MONOLITH_STARE = reg("entity.monolith.stare");

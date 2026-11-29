@@ -204,9 +204,7 @@ final class MonolithTower {
             }
         }
         w.guard(5, 0, 12);
-        if (w.rnd(0, 0, 0, 40) < 0.5) {
-            w.guard(-6, 0, 11);
-        }
+        w.brute(-6, 0, 11);   // a Monolith Brute keeps the door
     }
 
     /** The arena on top: rings, glowing spokes, pillars for cover, a broken rim, and the Monolith. */
