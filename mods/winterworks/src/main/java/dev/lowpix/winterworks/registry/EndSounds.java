@@ -43,6 +43,10 @@ public final class EndSounds {
     public static final SoundEvent MONOLITH_SUMMON = reg("entity.monolith.summon");
     public static final SoundEvent MONOLITH_HURT = reg("entity.monolith.hurt");
     public static final SoundEvent MONOLITH_DEATH = reg("entity.monolith.death");
+    public static final SoundEvent MONOLITH_ERUPT = reg("entity.monolith.erupt");
+    public static final SoundEvent MONOLITH_SWEEP = reg("entity.monolith.sweep");
+    public static final SoundEvent MONOLITH_RUMBLE = reg("entity.monolith.rumble");
+    public static final SoundEvent MONOLITH_SHRUG = reg("entity.monolith.shrug");
     // Dragonling and the egg
     public static final SoundEvent DRAGONLING_AMBIENT = reg("entity.dragonling.ambient");
     public static final SoundEvent DRAGONLING_HURT = reg("entity.dragonling.hurt");

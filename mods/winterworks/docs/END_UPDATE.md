@@ -6,7 +6,8 @@ here are exact, every registration already exists in `registry/End*.java`, and n
 **Eyes.** On the entity and 3D-item models eyes are flat pixels painted on the face, the vanilla way: a small eye
 (1 x 1 to 2 x 2 px; the teen Dragonling's 3 x 2) under a darker lid or brow line, glowing enderman violet on the End's
 creatures and gear (the Gucker's glow yellow), no 3D eyeballs, big round irises or catch-lights. Eye motifs on 2D
-textures (the Monolith Eye item, chiseled obsidian) stay round. The Obolisk is in the same vanilla mob style (section 9).
+textures (the Monolith Eye item, chiseled obsidian) stay round; the Monolith's four eyes are big flat-painted almonds with slit
+pupils (section 11). The Obolisk is in the same vanilla mob style (section 9).
 
 **Resolution.** Entity and 3D-item models (the lowpix specs of section 15) are vanilla resolution: `density: 1` (one
 texel per Minecraft pixel), chunky boxes sized so every face has room for its texture, cards only for wings and
@@ -19,7 +20,7 @@ textures 256 x 256.
 
 Java packages and owners (one agent each; other agents only call the public API named here):
 * `end/` **world**: biomes, terrain features, structures, the new blocks' behaviour, End City loot.
-* `endmob/` **mobs**: Enderfly, Endling, Gucker, Obolisk, Chorus Cocoon, End Bloom, End Bulb, `end_glow`, Recall potion.
+* `endmob/` **mobs**: Enderfly, Gucker, Obolisk, Chorus Cocoon, End Bloom, End Bulb, `end_glow`, Recall potion.
 * `endgear/` **gear**: End Glider, Obsidian Shield, Monolith Wand, petrification (`end/Petrify` API), Dragon Egg cracking, Dragonling.
 * `endboss/` **bosses**: the eclipse (`end/Eclipse` API, sky, lighting), the Ender Dragon rework, the Monolith.
 
@@ -35,8 +36,7 @@ Two new End biomes, added with Fabric's `TheEndBiomes` as highlands (their midla
 * In both: **floating islands** at different heights (y 70-150, radius 4-14, their own surface and vegetation) with big
   `chorus_roots` hanging under them, small **floating rocks**, terraced **cliffs** and overhangs at island edges, and
   **alien formations** (arches, rings and twisted spires of end stone, purpur and obsidian).
-* Spawns. Chorus Meadows: endling (creature 10, 2-4), enderfly (monster 8, 1-3), gucker (monster 4, 1), enderman
-  (monster 10, 1-4). Dead End: gucker (monster 6, 1-2), obolisk (monster 2, 1; spawns disguised), enderfly
+* Spawns. Chorus Meadows: enderfly (monster 8, 1-3), gucker (monster 4, 1), enderman (monster 10, 1-4). Dead End: gucker (monster 6, 1-2), obolisk (monster 2, 1; spawns disguised), enderfly
   (monster 2, 1-2), enderman (monster 10, 1-4).
 
 ## 2. Blocks
@@ -65,7 +65,7 @@ Two new End biomes, added with Fabric's `TheEndBiomes` as highlands (their midla
   end moss and blooms, a chest on an altar, guarded by 2-3 disguised Obolisks.
 * `monolith_tower` (Dead End; spacing 48, separation 20): a 60+ block obsidian-brick tower, spiral stairs inside,
   floors with chests and disguised Obolisks, and on top an open arena (radius 12) with obsidian pillars for cover, where
-  the Monolith floats. A treasure chest (`chests/monolith_tower_treasure`) under the arena.
+  the Monolith stands at the centre on solid floor (the stair comes up beside its footing). A treasure chest (`chests/monolith_tower_treasure`) under the arena.
 * The `void_rod` (the wand's rod) is found in `obsidian_ruins` (25%), `monolith_tower` (50%) and End City (5%) chests.
   End City chests also gain obsidian shards and meteorites.
 
@@ -99,7 +99,7 @@ and sparks drift round you. Its tooltip only mentions the glow; secretly, Enderf
 ## 7. Guckers (`gucker`)
 Big salamander-like predators, 1.6 x 0.9, 40 health, with breathing holes along the back.
 * Idle, they **burrow** into end stone, end sand or end grass: only the back shows, the holes puffing dust. Prey within
-  7 blocks (Endermen, Endlings, players) makes them burst out and lunge (bite 8).
+  7 blocks (Endermen, players) makes them burst out and lunge (bite 8).
 * At 6-14 blocks they **inflate** (1.2 s) and **spit** a ball of blinding dust (`gucker_spit`): a dust cloud that
   gives Blindness 4 s.
 * Drop `gucker_meat` 1-3 (cooked if burning; cook it to `cooked_gucker_meat`: 3 / 8 hunger) and `gucker_gland` 0-1
@@ -108,18 +108,8 @@ Big salamander-like predators, 1.6 x 0.9, 40 health, with breathing holes along 
   `tail_1`, `tail_2`, `leg_fl`, `leg_fr`, `leg_bl`, `leg_br`. Clips: `idle`, `walk`, `run`, `burrowed` (loop),
   `emerge` (0.8 s), `bite` (0.5 s), `inflate` (1.2 s), `spit` (0.5 s). Glow: eyes, a faint glow in the vents.
 
-## 8. Endlings (`endling`)
-Tiny, cute Enderman-like creatures, 0.5 x 0.9, 8 health: two long legs, no arms, a big head, violet eyes.
-* Wild ones flee players (unless the player sneaks holding chorus fruit), teleport short hops when hurt, and are
-  hunted by Guckers. A quarter of the wild ones have a flower (an End Bloom or End grass) growing on the head.
-* Tame with chorus fruit (1 in 3). Tamed: follow, sit (sneak + use). Use a plant (tag
-  `winterworks:endling_head_plants`: flowers, saplings, mushrooms, ferns, grass, End plants) on one to put it on its
-  head (shears take it off).
-* **Void rescue**: if you fall into the void (below the world's floor - 10) and a tamed Endling of yours is loaded within
-  128 blocks in that dimension, it sacrifices itself: you are teleported to it with Slow Falling, and it vanishes in a
-  burst of light.
-* Bones: `body`, `head`, `jaw`, `leg_l`, `leg_r`, `head_plant` (locator: the plant renders here). Clips: `idle`,
-  `walk`, `run`, `hop` (0.5 s, happy), `sit` (loop), `teleport` (0.4 s), `sacrifice` (1.2 s). Glow: eyes.
+## 8. (removed: the Endling)
+The Endling is gone (ROUND_2.md section 3.1). Old worlds drop saved Endlings and their eggs.
 
 ## 9. Obolisks (`obolisk`) and the Obsidian Shield
 Living blocks of obsidian: each is one tall 2 x 4 block pillar (hitbox 2.0 x 4.0, eye height 2.8), 100 health,
@@ -155,19 +145,59 @@ and a frowning crack of a mouth. No visible legs: it walks by rocking from edge 
   * it **summons Obolisks** (2 at once, then 1 every 60 s, at most 4 alive).
 
 ## 11. The Monolith (`monolith`) and the Monolith Wand
-A giant obsidian boss (3 x 7, hovering) with three glowing eyes and two giant floating hands, on top of the Monolith
-Tower. 600 health, armour 20, immune to knockback and fire, a purple boss bar.
-* **Stare**: while it sees you (32 blocks) its eyes lock on: Slowness builds over 3 s, and after 4 s of unbroken stare
-  you are **petrified** in obsidian for 3 s (vulnerable: its hands can crush you). Break line of sight to escape.
-* **Hand slam** (a 1 s shadow telegraph, radius 3, 14 damage, knockback), **grab** (lifts and crushes a player, 4
-  damage a second for 2 s, then hurls them), **clap** (a shockwave ring along the floor, jump it; 10 damage).
-* **Summons** 2 Obolisks at 66% and 33% health and every 45 s (at most 4).
-* Phases: 100-66% stare and slams; 66-33% plus grabs and summons, faster; below 33% plus claps, both hands, fastest.
-  Only the body takes damage; projectiles do half.
-* Drops 3 `monolith_eye`, a `meteorite_core`, and `winterworks:entities/monolith` loot; 500 XP.
-* Bones: `body`, `eye_0`, `eye_1`, `eye_2`, `hand_l`, `hand_r` (each with `thumb_*` and `finger_*_0..3`), `shards`
-  (a floating ring of debris). Clips: `idle`, `stare`, `slam_l`, `slam_r` (1.2 s), `grab` (1.0 s), `clap` (1.2 s),
-  `summon` (2.0 s), `death` (3.0 s). Glow: eyes, runes.
+A living pillar of obsidian on top of the Monolith Tower (remade in Round 2, ROUND_2.md section 3.2): about 5 x 5 blocks
+and 16 tall, a stack of great block masses, each set off the one below so their edges make ledges. It stands on the
+arena floor, never moves and never turns. 600 health, armour 20, immune to knockback and fire, a purple boss bar.
+No legs, no floating body: it is the pillar.
+* **Solid.** Every mass is a solid box (`endboss.MonolithPart`, the boat/shulker way plus the Ender Dragon's multi-part
+  trick: `mixin.endboss.MonolithPartsMixin` adds them to `Level.getEntities`): players and mobs collide with it, stand on
+  its ledges and hit it anywhere. Masses (blocks, from its feet at the block centre): footing x/z +-2.5, y 0-2; a fallen
+  step x 2.5..3.625, z 0.75..2, y 0-1 (the first step up); lower x -2.25..1.75, z -1.75..2.25, y 2-6.5; middle
+  x -1.75..2.25, z -2.25..1.75, y 6.5-9.5; the eye stone x/z +-2.5, y 9.5-13.5; the cap x/z +-1.75, y 13.5-15.5. Its
+  entity box (7.5 x 17.5) holds them all but neither collides nor is picked. Dead, it stops being solid.
+* **Four eyes, one per side** of the eye stone (centre 11.5 up): `eye_0` south, `eye_1` east, `eye_2` north, `eye_3`
+  west. Each is a big glowing violet eye painted flat on the stone (an almond of light in a dark crease, the iris a
+  second flush card with violet rings and a black slit pupil that slides to follow its prey), under a heavy carved brow.
+  An eye sees you when you are in front of its face, within 53 degrees of straight out (seen from above), not right
+  under it hugging the stone, within 32 blocks and in sight.
+* **Stare**: an open eye that sees you locks on: Slowness builds (a step a second) and 4 s of unbroken stare from that
+  eye (3 s below 33%) petrifies you for 3 s (vulnerable), then a hand comes for the statue. If that eye loses you for
+  0.4 s (cover, or you circle round the corner) the stare breaks; after a stare the eye shuts to rest for 5 s, so
+  circling to a resting eye's side buys time. One stare at a time.
+* **The hands** (`monolith_hand`, entities, not saved; at most 1 / 2 / 4 at once by phase) burst out of the floor with
+  cracks and debris, do one move and sink back:
+  * **slam**: the floor cracks for 1 s, the hand rises 6 blocks from you (preferably between you and the pole), rears
+    back while it turns to follow you, then topples forward and claps flat: 14 damage and knockback over the strip
+    3.4-8.7 blocks out (a violet strip shows where);
+  * **sweep**: it rises at the pole's foot, falls flat outward (8 damage under it) and sweeps round the pole like a
+    clock hand through where you are, a knee-high bar (0.85) from the pole to the arena's edge: 10 damage and flung
+    along. Jump it, or be on a pillar or a ledge;
+  * **grab** (from 66%): a ring of cracks (radius 1.7) under your feet for 1.2 s: step out. Still on it, you are caught,
+    lifted 5.5 blocks in the fist, crushed (2 every half second for 2 s) and hurled away from the pole. Three hits on
+    the hand make it let go;
+  * **quake** (below 33%, when no hand is up): four hands rise on its four sides, topple outward together, and a
+    shockwave ring runs out over the floor from the pole (10 damage; jump it; anyone a block up is safe).
+* **The shrug**: stand on its ledges for 5 s (3.5 s from 66%, 2.5 s below 33%) and it shudders (0.8 s), then throws
+  everyone off (4 damage, flung outward). The hands don't reach you up there.
+* **Weak spots**: a hit on an open eye (an arrow, or a blade aimed at it) does double damage and makes that eye flinch
+  shut for 3 s (ending its stare). Other projectiles do half.
+* **Summons** 2 Obolisks at 66% and 33% and every 45 s below 66% (at most 4).
+* Phases: 100-66% stares, slams and sweeps, one hand at a time; 66-33% plus grabs and summons, two hands, faster;
+  below 33% plus the quake, four hands, faster stares, fastest.
+* It sleeps (eyes narrowed to glowing slits) until a player comes within 22 blocks in sight of an eye or within 7
+  blocks, or hits it; it wakes with its eyes opening one by one (2 s).
+* **Death** (4 s): the eyes gutter out, the chunks rain down, the stack breaks apart: the cap topples off, the eye stone
+  slides off and crashes down, the rest lurches into a heap. Then it drops 4 `monolith_eye`, a `meteorite_core`, and
+  `winterworks:entities/monolith` loot; 500 XP.
+* Model `monolith` (examples/src/monolith.py, density 1, block-resolution obsidian and crying obsidian): bones `body`,
+  the masses `base`, `step`, `lower`, `middle`, `head`, `cap`, `spire_0..4`, `face_0..3` holding `eye_k` (card) with
+  `iris_k` (card) and `brow_k_l`, `brow_k_r`, and `shards` (a ring of chunks `shard_0..7`). Clips: `idle` (6 s loop),
+  `sleep` (loop), `wake` (2.0 s), `stare_0`..`stare_3` (1.0 s loops), `shudder` (0.8 s), `summon` (2.0 s), `death`
+  (4.0 s). Glow: eyes, irises, crying obsidian.
+* Model `monolith_hand` (examples/src/monolith_hand.py): bones `crater` (`crack` card, `slab_0..7`, `rubble_0..5`),
+  `arm` (forearm, cuff, spikes), `wrist`, `palm`, `finger_0..3` (+ `_tip`, `_claw`), `thumb` (+ `_tip`, `_claw`). Clips:
+  `telegraph` (1.0 s), `rise` (0.6 s), `idle` (loop), `slam` (1.2 s, lands at 0.8 s, ends flat), `sweep` (loop, over
+  slam's end), `grab` (0.5 s), `hold` (loop), `throw` (0.6 s, opens at 0.38 s), `sink` (0.8 s). Glow: crying obsidian.
 * **Monolith Wand** (`monolith_wand`; recipe ` E ` / `OCO` / ` R ` with E monolith_eye, O obsidian, C meteorite_core,
   R void_rod; 128 durability, 3 s cooldown): use it on a mob within 24 blocks to petrify it for 10 s. Petrified mobs
   can't move, act or be damaged. Bosses are immune (`winterworks:petrify_immune`). Bones: `rod`, `head`, `eye`.
@@ -213,8 +243,8 @@ P phantom_membrane); 432 durability (1 per second of flight), repaired with phan
 ## 14. Ids
 Blocks: section 2. Items (besides block items): `end_bulb`, `enderfly_wing`, `gucker_meat`, `cooked_gucker_meat`,
 `gucker_gland`, `obsidian_shard`, `obsidian_shield`, `end_glider`, `monolith_eye`, `void_rod`, `monolith_wand`, spawn
-eggs `enderfly_`, `endling_`, `gucker_`, `obolisk_`, `dragonling_`, `monolith_spawn_egg`. Entities: `enderfly`,
-`endling`, `gucker`, `gucker_spit`, `obolisk`, `monolith`, `dragonling`, `dragon_light_beam`. Effects: `end_glow`,
+eggs `enderfly_`, `gucker_`, `obolisk_`, `dragonling_`, `monolith_spawn_egg`. Entities: `enderfly`,
+`gucker`, `gucker_spit`, `obolisk`, `monolith`, `monolith_hand`, `dragonling`, `dragon_light_beam`. Effects: `end_glow`,
 `petrified`, `recall` (instant). Potion: `recall`. Component: `egg_cracks`. Biomes: `chorus_meadows`, `dead_end`.
 Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_spore`, `end_dust`, `eclipse_mote`,
 `blinding_dust`, `gucker_breath`, `enderfly_scale`, `obsidian_crack`, `meteor_spark`. Key: `key.winterworks.dragon_breath`.
@@ -243,9 +273,9 @@ Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_sp
   obsidian crust with crying-obsidian cracks, for petrified entities), `mob_effect/end_glow`, `mob_effect/petrified`,
   `mob_effect/recall` (18 x 18 effect icons).
 * Entity models (lowpix specs in `examples/src/`, exported with `python -m lowpix mc export` to
-  `client/lowpix/<Name>Model.java` and `entity/<name>.png` + `_glow` / `_tint`): `enderfly`, `endling`, `gucker`,
+  `client/lowpix/<Name>Model.java` and `entity/<name>.png` + `_glow` / `_tint`): `enderfly`, `gucker`,
   `obolisk`, `dragonling_baby`, `dragonling_teen` (+ `dragonling_teen_armor_iron|gold|diamond` texture variants),
-  `monolith`, `end_glider`, `obsidian_shield`, `monolith_wand`.
+  `monolith`, `monolith_hand`, `end_glider`, `obsidian_shield`, `monolith_wand`.
 
 ## 16. Additions after review
 * **The Monolith Wand, cooler and more meteorite**: a remade 3D model: the round Monolith eye held in a crown of jagged,

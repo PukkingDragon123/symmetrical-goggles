@@ -223,7 +223,9 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   for a wing beat), **End Bulbs** (eat one to shine like a torch), **Dragonlings** (throw the egg into the void three
   times; tame, grow, saddle, armour and ride them, with fire breath), a **harder Ender Dragon** (dives, grabs, a
   second phase with an eclipse, four wings, light beams, regrowing crystals, rising towers and Obolisks), and **the
-  Monolith**, a boss atop its tower with a petrifying stare and giant hands; its eyes make the Monolith Wand.
+  Monolith**, a 16-block living pillar of obsidian atop its tower: solid, with ledges to climb, an eye on every side
+  (whichever eyes see you stare to petrify you, so circle it) and four giant hands that burst from the floor to slam,
+  sweep, grab and quake; its eyes make the Monolith Wand.
 * Obsidian and meteorite building sets, Obsidian Ruins and End Shrines.
 
 ## 0.4 fixes

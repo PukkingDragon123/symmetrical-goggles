@@ -1,6 +1,6 @@
 """Data for the bosses (sections 5, 10, 11): the eclipse, the Ender Dragon rework, the Monolith. Called by gen_data.py with ctx = gen_data.Ctx.
 
-Writes: the Monolith's loot table (entities/monolith; its 3 Monolith Eyes and Meteorite Core drop from code), its spawn
+Writes: the Monolith's loot table (entities/monolith; its 4 Monolith Eyes and Meteorite Core drop from code), its spawn
 egg model, the eclipse_mote particle (the art's frames when they exist, else vanilla glitter), placeholder sounds for the
 eclipse, the Monolith and the dragon rework when nothing else (gen_data's list, the sound map) defines them, the
 Monolith and the Ender Dragon in #winterworks:petrify_immune, and lang/end_boss.json.
@@ -41,6 +41,12 @@ SOUNDS = {
     "entity.monolith.hurt": ([("block/ancient_debris/break1", 0.5), ("block/ancient_debris/break3", 0.45),
                               ("mob/irongolem/damage1", 0.45)], "The Monolith cracks"),
     "entity.monolith.death": ([("mob/warden/sonic_boom2", 0.5), ("random/explode3", 0.4)], "The Monolith crumbles"),
+    "entity.monolith.erupt": ([("item/mace/smash_ground_heavy", 0.5), ("block/deepslate/break1", 0.45), ("random/explode1", 0.6)],
+                              "A stone hand bursts from the floor"),
+    "entity.monolith.sweep": ([("entity/player/attack/sweep2", 0.35), ("item/trident/riptide1", 0.45)], "A stone hand sweeps the floor"),
+    "entity.monolith.rumble": ([("ambient/cave/cave10", 0.6), ("block/deepslate/break3", 0.4), ("block/basalt/break1", 0.4)],
+                               "The floor cracks"),
+    "entity.monolith.shrug": ([("mob/irongolem/throw", 0.45), ("block/deepslate/break4", 0.5)], "The Monolith shrugs"),
     "entity.ender_dragon.grab": ([("mob/enderdragon/growl3", 1.2), ("mob/enderdragon/hit2", 0.8)], "Ender Dragon grabs"),
     "entity.ender_dragon.throw": ([("mob/enderdragon/wings4", 0.7), ("mob/enderdragon/growl1", 1.1)], "Ender Dragon throws"),
     "entity.ender_dragon.beam_charge": ([("block/beacon/power2", 0.7), ("mob/warden/sonic_charge2", 1.2)], "Dragon gathers light"),
@@ -99,6 +105,7 @@ def run(ctx):
     lang = {
         "item.winterworks.monolith_eye": "Monolith Eye",
         "entity.winterworks.monolith": "The Monolith",
+        "entity.winterworks.monolith_hand": "Monolith Hand",
         "entity.winterworks.dragon_light_beam": "Light Beam",
         "item.winterworks.monolith_spawn_egg": "Monolith Spawn Egg",
         "commands.winterworks.eclipse.start": "An eclipse rises over the End (%s s)",

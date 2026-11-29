@@ -1,9 +1,14 @@
 {
   "item.winterworks.monolith_eye": "Monolith Eye",
   "entity.winterworks.monolith": "The Monolith",
+  "entity.winterworks.monolith_hand": "Monolith Hand",
   "entity.winterworks.dragon_light_beam": "Light Beam",
   "item.winterworks.monolith_spawn_egg": "Monolith Spawn Egg",
   "commands.winterworks.eclipse.start": "An eclipse rises over the End (%s s)",
   "commands.winterworks.eclipse.stop": "The eclipse is over",
-  "commands.winterworks.eclipse.no_end": "This world has no End"
+  "commands.winterworks.eclipse.no_end": "This world has no End",
+  "subtitles.winterworks.entity.monolith.erupt": "A stone hand bursts from the floor",
+  "subtitles.winterworks.entity.monolith.sweep": "A stone hand sweeps the floor",
+  "subtitles.winterworks.entity.monolith.rumble": "The floor cracks",
+  "subtitles.winterworks.entity.monolith.shrug": "The Monolith shrugs"
 }

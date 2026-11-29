@@ -23,8 +23,11 @@ public final class EndEntities {
             EntityType.Builder.of(dev.lowpix.winterworks.endmob.Obolisk::new, MobCategory.MONSTER).sized(2.0f, 4.0f)
                     .eyeHeight(2.8f).fireImmune().clientTrackingRange(10));   // the 2 x 4 block; eyes carved at 45 px
     public static final EntityType<dev.lowpix.winterworks.endboss.Monolith> MONOLITH = reg("monolith",
-            EntityType.Builder.of(dev.lowpix.winterworks.endboss.Monolith::new, MobCategory.MONSTER).sized(3.0f, 7.0f)
-                    .fireImmune().clientTrackingRange(16));
+            EntityType.Builder.of(dev.lowpix.winterworks.endboss.Monolith::new, MobCategory.MONSTER).sized(7.5f, 17.5f)
+                    .eyeHeight(11.5f).fireImmune().clientTrackingRange(16));   // the box round all its masses (MonolithPart)
+    public static final EntityType<dev.lowpix.winterworks.endboss.MonolithHand> MONOLITH_HAND = reg("monolith_hand",
+            EntityType.Builder.<dev.lowpix.winterworks.endboss.MonolithHand>of(dev.lowpix.winterworks.endboss.MonolithHand::new,
+                    MobCategory.MISC).sized(2.4f, 7.0f).fireImmune().noSave().clientTrackingRange(10).updateInterval(1));
     public static final EntityType<dev.lowpix.winterworks.endboss.DragonLightBeam> DRAGON_LIGHT_BEAM = reg("dragon_light_beam",
             EntityType.Builder.<dev.lowpix.winterworks.endboss.DragonLightBeam>of(dev.lowpix.winterworks.endboss.DragonLightBeam::new,
                     MobCategory.MISC).sized(0.5f, 0.5f).fireImmune().clientTrackingRange(16).updateInterval(1));
