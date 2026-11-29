@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "winterworks:nacre_bricks"
+    }
+  },
+  "result": {
+    "id": "winterworks:nacre_brick_wall",
+    "count": 6
+  }
+}

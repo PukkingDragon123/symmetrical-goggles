@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "winterworks:polished_nacre"
+  },
+  "result": {
+    "id": "winterworks:polished_nacre_wall",
+    "count": 1
+  }
+}

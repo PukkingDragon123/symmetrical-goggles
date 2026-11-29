@@ -1,0 +1,97 @@
+{
+  "name": "Crab Burrow",
+  "parts": 13,
+  "instances": 13,
+  "faces": 67,
+  "triangles": 134,
+  "vertices_flat": 268,
+  "vertices_unique": 92,
+  "atlas": [
+    128,
+    128
+  ],
+  "atlas_fill": 0.603,
+  "texel_density": 2.0,
+  "colors_used": 19,
+  "palette": {
+    "sand": [
+      "#6a5638",
+      "#86704a",
+      "#a28b5d",
+      "#baa472",
+      "#d0bc88",
+      "#e2d1a0",
+      "#efe3bf"
+    ],
+    "hole": [
+      "#120c08",
+      "#1d140d",
+      "#2a1e14",
+      "#3a2b1d"
+    ],
+    "shellbit": [
+      "#7d5f55",
+      "#a07e70",
+      "#c49f8d",
+      "#dfc0ab",
+      "#f2dccb",
+      "#fff2e6"
+    ],
+    "star": [
+      "#6e2418",
+      "#93321e",
+      "#b84a28",
+      "#d66a38",
+      "#ea8f52",
+      "#f6b47a"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -7.0,
+      0.0,
+      -7.0
+    ],
+    "max": [
+      7.0,
+      6.05,
+      8.25
+    ],
+    "size": [
+      14.0,
+      6.05,
+      15.25
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "idle": 1.0
+  },
+  "joints": [
+    "burrow",
+    "mound",
+    "mound_y",
+    "mound_z",
+    "crown",
+    "mouth",
+    "lip",
+    "ramp",
+    "bit0",
+    "bit1",
+    "bit2",
+    "bit3",
+    "star"
+  ],
+  "files": {
+    "crab_burrow.glb": "examples/output/crab_burrow.glb",
+    "crab_burrow.obj": "examples/output/crab_burrow.obj",
+    "crab_burrow.mtl": "examples/output/crab_burrow.mtl",
+    "crab_burrow.bbmodel": "examples/output/crab_burrow.bbmodel",
+    "crab_burrow_texture.png": "examples/output/crab_burrow_texture.png",
+    "crab_burrow_texture_x8.png": "examples/output/crab_burrow_texture_x8.png",
+    "crab_burrow_hero.png": "examples/output/crab_burrow_hero.png",
+    "crab_burrow_sheet.png": "examples/output/crab_burrow_sheet.png",
+    "crab_burrow_turntable.gif": "examples/output/crab_burrow_turntable.gif",
+    "crab_burrow_idle.gif": "examples/output/crab_burrow_idle.gif"
+  }
+}

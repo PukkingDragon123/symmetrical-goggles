@@ -72,7 +72,14 @@
     "oceanmob.TurtleLayEggGoalMixin",
     "oceanmob.NightVisionBrewingMixin",
     "oceangear.ElderGuardianMixin",
-    "oceangear.ShellLivingEntityMixin"
+    "oceangear.ShellLivingEntityMixin",
+    "oceanfarm.FarmBlockMixin",
+    "oceanfarm.CropGrowthMixin",
+    "oceanfarm.StemFarmlandMixin",
+    "oceanfarm.CropBonusDropMixin",
+    "oceanfarm.FilterMobMixin",
+    "oceanfarm.FilterFishMixin",
+    "oceanfarm.CropBlockAccessor"
   ],
   "client": [
     "client.GameRendererMixin",

@@ -1,0 +1,111 @@
+{
+  "name": "Pearl Sprinkler",
+  "parts": 33,
+  "instances": 33,
+  "faces": 186,
+  "triangles": 372,
+  "vertices_flat": 744,
+  "vertices_unique": 248,
+  "atlas": [
+    128,
+    128
+  ],
+  "atlas_fill": 0.567,
+  "texel_density": 2.0,
+  "colors_used": 19,
+  "palette": {
+    "copper": [
+      "#33170e",
+      "#532614",
+      "#783a1c",
+      "#9b5026",
+      "#b96732",
+      "#d38443",
+      "#e6a463",
+      "#f2c48f"
+    ],
+    "verdigris": [
+      "#1d3934",
+      "#2b554b",
+      "#3f7868",
+      "#5a9d87",
+      "#80bfa6"
+    ],
+    "pearl": [
+      "#8a87a1",
+      "#b1afc5",
+      "#d3d3e2",
+      "#eaebf1",
+      "#f8f7f4",
+      "#fffffd"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -15.5,
+      0.0,
+      -5.5
+    ],
+    "max": [
+      15.5,
+      16.0,
+      5.5
+    ],
+    "size": [
+      31.0,
+      16.0,
+      11.0
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "idle": 1.0
+  },
+  "joints": [
+    "standing",
+    "standing_base",
+    "standing_foot",
+    "standing_pipe",
+    "standing_collar",
+    "standing_drum",
+    "standing_drum_cap",
+    "standing_nozzle0",
+    "standing_nozzle1",
+    "standing_nozzle2",
+    "standing_nozzle3",
+    "standing_pearl",
+    "standing_prong0",
+    "standing_prong1",
+    "standing_prong2",
+    "standing_prong3",
+    "standing_seat",
+    "hanging",
+    "hanging_mount",
+    "hanging_pipe",
+    "hanging_collar",
+    "hanging_drum",
+    "hanging_drum_cap",
+    "hanging_nozzle0",
+    "hanging_nozzle1",
+    "hanging_nozzle2",
+    "hanging_nozzle3",
+    "hanging_pearl",
+    "hanging_prong0",
+    "hanging_prong1",
+    "hanging_prong2",
+    "hanging_prong3",
+    "hanging_seat"
+  ],
+  "files": {
+    "pearl_sprinkler.glb": "examples/output/pearl_sprinkler.glb",
+    "pearl_sprinkler.obj": "examples/output/pearl_sprinkler.obj",
+    "pearl_sprinkler.mtl": "examples/output/pearl_sprinkler.mtl",
+    "pearl_sprinkler.bbmodel": "examples/output/pearl_sprinkler.bbmodel",
+    "pearl_sprinkler_texture.png": "examples/output/pearl_sprinkler_texture.png",
+    "pearl_sprinkler_texture_x8.png": "examples/output/pearl_sprinkler_texture_x8.png",
+    "pearl_sprinkler_hero.png": "examples/output/pearl_sprinkler_hero.png",
+    "pearl_sprinkler_sheet.png": "examples/output/pearl_sprinkler_sheet.png",
+    "pearl_sprinkler_turntable.gif": "examples/output/pearl_sprinkler_turntable.gif",
+    "pearl_sprinkler_idle.gif": "examples/output/pearl_sprinkler_idle.gif"
+  }
+}
