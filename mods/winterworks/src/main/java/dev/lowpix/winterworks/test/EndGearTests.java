@@ -347,6 +347,10 @@ public class EndGearTests implements FabricGameTest {
             Vec3 t2 = MonolithWandItem.landing(level, aim2);
             BlockPos h2 = BlockPos.containing(t2.x, t2.y - 0.5, t2.z);
             h.assertTrue(level.getBlockState(h2).is(Blocks.STONE), "aimed at untouched stone, " + level.getBlockState(h2));
+            java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = new java.util.HashMap<>();
+            for (BlockPos q : BlockPos.betweenClosed(h2.offset(-2, -1, -2), h2.offset(2, 0, 2))) {
+                before.put(q.immutable(), level.getBlockState(q));
+            }
             h.assertTrue(MonolithWandItem.summon(level, p, InteractionHand.MAIN_HAND), "a second meteorite");
             FallingMeteorite m2 = wandMeteors(h, t2, 120).stream().filter(FallingMeteorite::flying).findFirst().orElseThrow();
             for (int i = 0; i < 300 && m2.flying(); i++) {
@@ -354,8 +358,8 @@ public class EndGearTests implements FabricGameTest {
             }
             h.assertFalse(m2.flying(), "the second lands too");
             int changed = 0;
-            for (BlockPos q : BlockPos.betweenClosed(h2.offset(-2, -1, -2), h2.offset(2, 0, 2))) {
-                changed += level.getBlockState(q).is(Blocks.STONE) ? 0 : 1;
+            for (var e : before.entrySet()) {
+                changed += level.getBlockState(e.getKey()) == e.getValue() ? 0 : 1;
             }
             h.assertTrue(changed == 0, "without mobGriefing no blocks change, " + changed);
         } finally {
