@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/soul_tank"
+    "layer0": "minecraft:item/soul_lantern_winterworks_soul_tank"
   }
 }

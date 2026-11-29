@@ -67,13 +67,13 @@ class VanillaIconsTest(unittest.TestCase):
 
     def test_palettes_line_up_with_their_keys(self):
         for f in self.icons.FAMILIES:
-            key = Image.open(ASSETS / f"textures/palette/{f.name}_key.png").convert("RGBA")
+            key = Image.open(ASSETS / f"textures/{self.icons.PALETTES}/{f.name}_key.png").convert("RGBA")
             self.assertEqual(key.height, 1, f.name)
             colours = [p[:3] for p in key.getdata()]
             self.assertEqual(len(set(colours)), len(colours), f"{f.name}: a key colour twice")
             self.assertTrue(all(p[3] == 255 for p in key.getdata()), f.name)
             for p in f.perms:
-                pal = Image.open(ASSETS / f"textures/palette/{f.name}_{p}.png")
+                pal = Image.open(ASSETS / f"textures/{self.icons.PALETTES}/{f.name}_{p}.png")
                 self.assertEqual(pal.size, key.size, f"{f.name}_{p}")
 
     def test_atlas_holds_every_family_and_keeps_the_others(self):
@@ -83,7 +83,7 @@ class VanillaIconsTest(unittest.TestCase):
         self.assertIn("winterworks:overlay", types)              # the cracked eggs
         keys = {s.get("palette_key") for s in body["sources"]}
         for f in self.icons.FAMILIES:
-            self.assertIn(f"winterworks:palette/{f.name}_key", keys)
+            self.assertIn(f"winterworks:{self.icons.PALETTES}/{f.name}_key", keys)
 
     def test_item_models_point_at_sprites_that_will_exist(self):
         sprites = {f.sprite(t, p) for f in self.icons.FAMILIES for t in f.textures for p in f.perms}
@@ -100,7 +100,7 @@ class VanillaIconsTest(unittest.TestCase):
 
     def test_marks_are_crisp_pixel_art(self):
         for rel, im in self.icons.images().items():
-            if "/mark/" in rel or rel.split("/")[-1][:-4] in self.icons.REDRAWN:
+            if "icon_marks/" in rel or rel.split("/")[-1][:-4] in self.icons.REDRAWN:
                 self.assertEqual(im.size, (16, 16), rel)
                 self.assertLessEqual({p[3] for p in im.getdata()}, {0, 255}, rel)
 
@@ -112,7 +112,7 @@ class VanillaIconsTest(unittest.TestCase):
             ocean.write_all(Path(tmp))
             for rel in self.icons.OWNED:
                 self.assertFalse((Path(tmp) / rel).exists(), rel)
-            self.assertTrue((Path(tmp) / "textures/item/tube_worms.png").exists())
+            self.assertTrue(any(Path(tmp).rglob("*.png")))                       # the rest is still written
 
 
 def dark_edge_pixels(im, limit=38):
@@ -142,7 +142,7 @@ class NoBlackOutlineTest(unittest.TestCase):
 
     def test_drawn_icons(self):
         for path in sorted((ASSETS / "textures/item").rglob("*.png")):
-            if "mark" in path.parts or path.stem in self.ELSEWHERE:
+            if "icon_marks" in path.parts or path.stem in self.ELSEWHERE:
                 continue                     # marks are layers: checked on the finished icons below
             im = Image.open(path).convert("RGBA")
             w = im.width

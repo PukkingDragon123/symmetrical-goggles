@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/tube_worms"
+    "layer0": "minecraft:item/candle_winterworks_tube_worms",
+    "layer1": "winterworks:item/icon_marks/tube_worm_plume"
   }
 }

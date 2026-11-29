@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/mauler_fang"
+    "layer0": "minecraft:item/pointed_dripstone_winterworks_mauler_fang"
   }
 }

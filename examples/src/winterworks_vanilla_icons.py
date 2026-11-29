@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Winterworks' 2D item icons as Mojang's own icons, restyled (mods/winterworks/docs/ROUND_3.md, "Icons").
+"""Winterworks' 2D item icons as Mojang's own icons, restyled (mods/winterworks/docs/ROUND_2.md, section 1.4).
 
     python examples/src/winterworks_vanilla_icons.py                 # palettes, marks, atlas sources, item models
     python examples/src/winterworks_vanilla_icons.py --preview DIR   # also simulate the icons against the game's
                                                                      # own textures (Gradle cache) into DIR, to study
 
-Where a Winterworks item has a vanilla counterpart (a boat, a sign, a sapling, a shard, a fish, a bottle ...), its icon
+Where a Winterworks item has a vanilla counterpart, even a loose one (a boat, a sign, a sapling, a shard, a fish, a
+bottle, a lantern ...), its icon
 IS the vanilla icon, recoloured when the game builds its block/item atlas, so it sits in the inventory as if Mojang drew
 it and no Mojang pixel ships in our jar. Vanilla's own `paletted_permutations` atlas source does the work (the source
 armour trims use; assets/minecraft/atlases/blocks.json): for every texture of a *family* it reads a palette key (a strip
@@ -17,10 +18,15 @@ other colours makes our sprite fall back to its pixels unrecoloured, as vanilla'
 
 Our palettes are hue-shifted ramps mapped by luminance (`Ramp`): each vanilla colour goes where its brightness falls
 between a few vanilla anchor colours, at the same place between our anchors, so vanilla's shading, outline and light
-direction survive exactly. Where an item needs a small extra mark (an anglerfish's lure, a guardian spike, a fur
-trim), we draw it as a second layer of the item model (`MARKS`, textures/item/mark/*.png, our own pixels). The cracked
-dragon eggs are vanilla's 3D egg with our cracks composited over its texture (`winterworks:overlay`, client
-icons.OverlaySource). Items without a vanilla counterpart keep their own art (see `UNTOUCHED`).
+direction survive exactly, and no outline is ever black (dark outline tones are lifted to a dark shade of their own
+colour). Where an item needs a small extra mark (an anglerfish's lure, a guardian spike, a plume), we draw it as a second
+layer of the item model (`MARKS`, textures/item/icon_marks/*.png, our own pixels). The cracked dragon eggs are vanilla's
+3D egg with our cracks composited over its texture (`winterworks:overlay`, client icons.OverlaySource). An item with no
+vanilla base at all would be redrawn in vanilla's manner (`REDRAWN`; none is left).
+
+This script owns textures/palette/icons, textures/item/icon_marks and textures/icon_marks, and in
+assets/minecraft/atlases/blocks.json only the entries whose palette keys live in palette/icons (plus the eggs' overlay):
+every other area's sources are kept as they are.
 """
 from __future__ import annotations
 
@@ -42,6 +48,9 @@ RES = ASSETS.parent.parent                      # src/main/resources
 ATLAS = RES / "assets/minecraft/atlases/blocks.json"
 M = "winterworks"
 SUFFIX = "winterworks_"                         # permutation names (and so sprite suffixes) start with this
+PALETTES = "palette/icons"                      # textures/palette/icons: our palette keys and palettes
+MARKS_DIR = "item/icon_marks"                   # textures/item/icon_marks: the marks we layer on icons (block atlas)
+CRACKS_DIR = "icon_marks"                       # textures/icon_marks: overlay-source inputs (in no atlas)
 
 
 # ====================================================================== the game's colours (palette keys come from these)
@@ -100,6 +109,11 @@ VANILLA = {
     "block/short_grass": "6c6c6c 767776 838183 919191 a0a0a0 b8b7b8",
     "block/tall_grass_top": "676967 737573 838183 949194 acaaac",
     "block/tall_grass_bottom": "676967 737573 838183 949194 acaaac",
+    "item/soul_lantern": "3e4453 495065 03969a 2ac9cf 74f1f5 cffdff ffffff",
+    "item/lantern": "3e4453 814023 495065 8b5230 c36322 f09149 f9c966 fdfd8b ffffd5",
+    "item/heart_of_the_sea": "082054 0b3a4d 0d485f 0f5875 1d6d8d 2180a1 1f96b1 1dc2d1",
+    "block/allium": "177c04 7b4ea0 4a8f28 529a2e a65ee1 55ab2d b878ed d2a6f6 e8cffe",
+    "item/candle": "212034 333065 ac7a38 d1ad64 e4cd82 fde4ab feeec8 fff7e6",
     "item/glass_bottle": "973716 a94725 5d8fc2 d46d49 8badd0 ccafa5 b3cfec d4e5f7",
     "item/honey_bottle": "973716 a94725 ba5f1b d76f18 5d8fc2 d46d49 ff9116 8badd0 ccafa5 b3cfec ffd32d d4e5f7",
 }
@@ -202,8 +216,8 @@ class Family:
     def source(self):
         return {"type": "paletted_permutations",
                 "textures": [f"minecraft:{t}" for t in self.textures],
-                "palette_key": f"{M}:palette/{self.name}_key",
-                "permutations": {SUFFIX + p: f"{M}:palette/{self.name}_{p}" for p in self.perms}}
+                "palette_key": f"{M}:{PALETTES}/{self.name}_key",
+                "permutations": {SUFFIX + p: f"{M}:{PALETTES}/{self.name}_{p}" for p in self.perms}}
 
 
 # ====================================================================== our ramps (dark -> light, hue-shifted)
@@ -235,7 +249,9 @@ FAMILIES = [
                              "54398a>7a2e0c 8d6acc>cd6614 cfa0f3>f2a634 fffdd5>fff2c0")]}),
     # ---------------------------------------------------------------- the Cold Zone
     Family("pointed_dripstone", ["item/pointed_dripstone"], {
-        "icicle": [ramp(VANILLA["item/pointed_dripstone"], "735450>3a74c8 a08d71>dcf6fe")]}),
+        "icicle": [ramp(VANILLA["item/pointed_dripstone"], "735450>3a74c8 a08d71>dcf6fe")],
+        # the Frost Mauler's fang: the dripstone's point in old ivory
+        "mauler_fang": [ramp(VANILLA["item/pointed_dripstone"], "735450>857b63 a08d71>eee8d6")]}),
     Family("prismarine_crystals", ["item/prismarine_crystals"], {
         "frost_crystal": [ramp(VANILLA["item/prismarine_crystals"],
                                "49645c>22468f 72a498>3d86d0 b4d8ca>9fdcf6 dfe9dc>f0fcff")]}),
@@ -272,6 +288,11 @@ FAMILIES = [
     Family("phantom_membrane", ["item/phantom_membrane"], {
         "enderfly_wing": [ramp("6f516c 7e627b 826d72 8e7f7a", "6f516c>2a1838 8e7f7a>5e4272"),
                           ramp("958c79 9c8a83 a99b87 c3b9a1 dcd9c0", "958c79>8a76a6 dcd9c0>e4dcf2")]}),
+    # the End Bloom (the plant you place): an allium, its globe a violet bloom tipped with gold pollen, its stem a pale root
+    Family("allium", ["block/allium"], {
+        "end_bloom": [ramp("7b4ea0 a65ee1 b878ed d2a6f6", "7b4ea0>3c1462 a65ee1>7128a8 d2a6f6>cb91ec"),
+                      Pairs("e8cffe:f6c84c"),
+                      ramp("177c04 4a8f28 529a2e 55ab2d", "177c04>6f5e63 55ab2d>ddd0c8")]}),
     Family("beef", ["item/beef"], {
         "gucker_meat": [Ramp(VANILLA["item/beef"], VANILLA["item/beef"],
                              "3e1432 5e1c48 8a3070 a65084 b45c90 c472a0 cc80aa dc9cbe")]}),
@@ -302,6 +323,11 @@ FAMILIES = [
         "tall_end_grass": [Ramp(VANILLA["block/tall_grass_top"], VANILLA["block/tall_grass_top"],
                                 "4a2470 5a2e84 6c3c98 8452b0 a878cc")]}),
     # ---------------------------------------------------------------- Tides & Treasures (the ocean)
+    # tube worms: a candle's white tube with a red plume for a wick (plus a few plume tufts we draw)
+    Family("candle", ["item/candle"], {
+        "tube_worms": [Ramp("ac7a38 d1ad64 e4cd82 fde4ab feeec8 fff7e6", "ac7a38 d1ad64 e4cd82 fde4ab feeec8 fff7e6",
+                            "9a8e86 c8bcb2 ddd4ca eee8e0 f6f2ec fffcf8"),
+                       Pairs("212034:7a1a1c 333065:c03030")]}),
     Family("clay_ball", ["item/clay_ball"], {
         "ambergris": [ramp(VANILLA["item/clay_ball"], "373944>3a3228 757d90>7e7260 afb9d6>c8c0a8")]}),
     Family("spider_eye", ["item/spider_eye"], {
@@ -331,6 +357,16 @@ FAMILIES = [
         "nautilus_horn": [ramp("80411f ae4635 ca7548 d48080", "80411f>1f5a6a d48080>6ac4c8"),
                           ramp("baad96 d4ccc3", "baad96>d8dcec d4ccc3>f2f0fa"),
                           ramp("413c2d 6d533f 8a6a53 a6846a", "413c2d>2a2a3a a6846a>9696b0")]}),
+    # ---------------------------------------------------------------- Hexes & Havoc: the 3D items' slot icons
+    # the Soul Tank: a soul lantern in netherite; the Elixir Jar: a lantern in brass, glowing with
+    # soul elixir instead of flame; the Hex Core: a heart of the sea turned to netherite round a soul-fire core
+    Family("soul_lantern", ["item/soul_lantern"], {
+        "soul_tank": [Pairs("3e4453:3b2f3e 495065:65546c")]}),
+    Family("lantern", ["item/lantern"], {
+        "elixir_jar": [Pairs("3e4453:553018 495065:a87a3a 814023:6a4420 8b5230:cfa65a"),
+                       ramp("c36322 f09149 f9c966 fdfd8b ffffd5", "c36322>1f7896 f9c966>6fd6dc ffffd5>f4fffd")]}),
+    Family("heart_of_the_sea", ["item/heart_of_the_sea"], {
+        "hex_core": [ramp(VANILLA["item/heart_of_the_sea"], "082054>2a1f3a 0f5875>4a3552 1d6d8d>6a4a78 1dc2d1>4fe3e0")]}),
     # ---------------------------------------------------------------- Hexes & Havoc: elixirs
     Family("glass_bottle", ["item/glass_bottle"], {
         "elixir_bottle": [ramp("973716 a94725 d46d49 ccafa5", "973716>7a4a0c d46d49>e9b636 ccafa5>fff0a0")]}),
@@ -462,6 +498,24 @@ MARKS: dict[str, tuple[dict, str]] = {
         ................
         ................
         ................"""),
+    # tube worms: red plume tufts round the wick-plume
+    "tube_worm_plume": ({".": None, "r": "#8a1e22", "R": "#d04a3a"}, """
+        ................
+        .......r.r......
+        ......rR.Rr.....
+        .......R.R......
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................"""),
     # End Bulb: glowing pollen on the bloom
     "end_pollen_specks": ({".": None, "P": "#ffe68a", "p": "#f6c84c"}, """
         ................
@@ -527,27 +581,7 @@ EGGS = {"dragon_egg_cracked_1": "dragon_egg_cracks_1", "dragon_egg_cracked_2": "
 # ====================================================================== redrawn: no vanilla counterpart
 # Drawn in vanilla's manner (studied beside bone, goat horn and the like): a 1 px outline in a darker shade of the
 # item's own colour, light from the top-left, a highlight edge and a shadow edge, 4-6 tones, no noise.
-REDRAWN: dict[str, tuple[dict, str]] = {
-    # the Frost Mauler's fang: a curved ivory fang, its root dark with old blood, a glint of frost at the tip
-    "mauler_fang": ({".": None, "o": "#5e5848", "d": "#a39b7f", "m": "#cbc4a4", "l": "#e4dfc8", "h": "#fbf8ec",
-                     "r": "#5a2a22", "R": "#8a4836", "i": "#cfeaf4"}, """
-        ................
-        ............o...
-        ...........oio..
-        ...........ohdo.
-        ..........ohldo.
-        ..........ohmdo.
-        .........ohlmdo.
-        ........ohlmdo..
-        .......ohlmmdo..
-        ......ohlmmdo...
-        .....ohlmmddo...
-        ....ohlmmddo....
-        ...oRRlmmdo.....
-        ...orRRmdo......
-        ...orrRdo.......
-        ....oooo........"""),
-}
+REDRAWN: dict[str, tuple[dict, str]] = {}
 
 
 # ====================================================================== which item gets which layers
@@ -579,30 +613,37 @@ ICONS = {
     "cooked_gucker_meat": [S("cooked_beef", "item/cooked_beef", "cooked_gucker_meat")],
     "gucker_gland": [S("ink_sac", "item/ink_sac", "gucker_gland")],
     "end_pollen": [S("glowstone_dust", "item/glowstone_dust", "end_pollen")],
-    "end_bulb": [S("chorus_fruit", "item/chorus_fruit", "end_bulb"), f"{M}:item/mark/end_pollen_specks"],
-    "stew_of_eclipse": [S("beetroot_soup", "item/beetroot_soup", "stew_of_eclipse"), f"{M}:item/mark/eclipse"],
+    "end_bulb": [S("chorus_fruit", "item/chorus_fruit", "end_bulb"), f"{M}:{MARKS_DIR}/end_pollen_specks"],
+    "stew_of_eclipse": [S("beetroot_soup", "item/beetroot_soup", "stew_of_eclipse"), f"{M}:{MARKS_DIR}/eclipse"],
     "harvester_egg": [S("turtle_egg", "item/turtle_egg", "harvester_egg")],
     "dry_end_bush": [S("dead_bush", "block/dead_bush", "dry_end_bush")],
     "end_grass": [S("short_grass", "block/short_grass", "end_grass")],
     "tall_end_grass": [S("tall_grass", "block/tall_grass_top", "tall_end_grass")],
     "ambergris": [S("clay_ball", "item/clay_ball", "ambergris")],
     "angler_lure": [S("spider_eye", "item/spider_eye", "angler_lure")],
-    "raw_anglerfish": [S("cod", "item/cod", "anglerfish"), f"{M}:item/mark/anglerfish_lure"],
-    "anglerfish_bucket": [S("cod", "item/cod_bucket", "anglerfish"), f"{M}:item/mark/anglerfish_bucket_lure"],
+    "raw_anglerfish": [S("cod", "item/cod", "anglerfish"), f"{M}:{MARKS_DIR}/anglerfish_lure"],
+    "anglerfish_bucket": [S("cod", "item/cod_bucket", "anglerfish"), f"{M}:{MARKS_DIR}/anglerfish_bucket_lure"],
     "cooked_anglerfish": [S("cooked_cod", "item/cooked_cod", "anglerfish")],
-    "lionfish": [S("tropical_fish", "item/tropical_fish", "lionfish"), f"{M}:item/mark/lionfish_spines"],
+    "lionfish": [S("tropical_fish", "item/tropical_fish", "lionfish"), f"{M}:{MARKS_DIR}/lionfish_spines"],
     "cooked_lionfish": [S("tropical_fish", "item/tropical_fish", "cooked_lionfish")],
     "elder_guardian_eye": [S("ender_eye", "item/ender_eye", "elder_guardian_eye")],
-    "guardian_scale": [S("armadillo_scute", "item/armadillo_scute", "guardian_scale"), f"{M}:item/mark/guardian_spike"],
+    "guardian_scale": [S("armadillo_scute", "item/armadillo_scute", "guardian_scale"), f"{M}:{MARKS_DIR}/guardian_spike"],
     "turtle_shell_shard": [S("turtle_scute", "item/turtle_scute", "turtle_shell_shard")],
     "turtle_shell_chestplate": [S("iron_armour", "item/iron_chestplate", "turtle_shell")],
     "turtle_shell_leggings": [S("iron_armour", "item/iron_leggings", "turtle_shell")],
     "turtle_shell_boots": [S("iron_armour", "item/iron_boots", "turtle_shell")],
-    "nautilus_horn": [S("nautilus_shell", "item/nautilus_shell", "nautilus_horn"), f"{M}:item/mark/nautilus_mouthpiece"],
+    "nautilus_horn": [S("nautilus_shell", "item/nautilus_shell", "nautilus_horn"), f"{M}:{MARKS_DIR}/nautilus_mouthpiece"],
     "elixir_bottle": [S("glass_bottle", "item/glass_bottle", "elixir_bottle")],
     "soul_elixir": [S("honey_bottle", "item/honey_bottle", "soul_elixir")],
     "elixir_of_greed": [S("honey_bottle", "item/honey_bottle", "elixir_of_greed")],
     "cursed_elixir": [S("honey_bottle", "item/honey_bottle", "cursed_elixir")],
+    "mauler_fang": [S("pointed_dripstone", "item/pointed_dripstone", "mauler_fang")],
+    "end_bloom": [S("allium", "block/allium", "end_bloom")],
+    "tube_worms": [S("candle", "item/candle", "tube_worms"), f"{M}:{MARKS_DIR}/tube_worm_plume"],
+    # the slot icons of 3D items (their models are *_icon; the drawn textures stay as the items' particles)
+    "soul_tank_icon": [S("soul_lantern", "item/soul_lantern", "soul_tank")],
+    "elixir_jar_icon": [S("lantern", "item/lantern", "elixir_jar")],
+    "hex_core_icon": [S("heart_of_the_sea", "item/heart_of_the_sea", "hex_core")],
 }
 HANDHELD = {"heavy_shears", "void_rod"}          # held like a tool (vanilla's shears are generated; ours are heavy)
 
@@ -620,7 +661,8 @@ BLOCKS = {
 }
 
 # our old drawings these replace (removed from the generators that drew them)
-REPLACED = ([f"textures/item/{n}.png" for n in ICONS] + [f"textures/block/{n}.png" for n in BLOCKS]
+REPLACED = ([f"textures/item/{n}.png" for n in ICONS if not n.endswith("_icon")]
+            + [f"textures/block/{n}.png" for n in BLOCKS]
             + [f"textures/item/{n}.png" for n in EGGS])
 # what the other art scripts must not write any more (winterworks_*_art.py, *_pixels.py skip these)
 OWNED = set(REPLACED) | {f"textures/item/{n}.png" for n in REDRAWN}
@@ -639,13 +681,13 @@ def images():
     """Relative path (under assets/winterworks) -> image, for every PNG this script owns."""
     out = {}
     for f in FAMILIES:
-        out[f"textures/palette/{f.name}_key.png"] = strip(f.key)
+        out[f"textures/{PALETTES}/{f.name}_key.png"] = strip(f.key)
         for p in f.perms:
-            out[f"textures/palette/{f.name}_{p}.png"] = strip(f.palette(p))
+            out[f"textures/{PALETTES}/{f.name}_{p}.png"] = strip(f.palette(p))
     for name, (palette, grid) in MARKS.items():
-        out[f"textures/item/mark/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
+        out[f"textures/{MARKS_DIR}/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
     for name, (palette, grid) in CRACKS.items():
-        out[f"textures/mark/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
+        out[f"textures/{CRACKS_DIR}/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
     for name, (palette, grid) in REDRAWN.items():
         out[f"textures/item/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
     return out
@@ -665,12 +707,14 @@ def item_model(name):
 def atlas():
     """assets/minecraft/atlases/blocks.json: everyone else's sources as they are, then ours."""
     body = json.loads(ATLAS.read_text()) if ATLAS.exists() else {"sources": []}
-    ours = [s for s in body["sources"] if (s.get("type") == "paletted_permutations"
-                                           and str(s.get("palette_key", "")).startswith(f"{M}:palette/"))
-            or s.get("type") == f"{M}:overlay"]
-    rest = [s for s in body["sources"] if s not in ours]
+
+    def ours(src):          # only our own entries: our palette folder, or our cracked eggs' overlay
+        key = str(src.get("palette_key", ""))
+        return (src.get("type") == "paletted_permutations" and key.startswith(f"{M}:{PALETTES}/")) or (
+            src.get("type") == f"{M}:overlay" and set(src.get("sprites", {})) <= {f"{M}:block/{e}" for e in EGGS})
+    rest = [s for s in body["sources"] if not ours(s)]
     overlay = {"type": f"{M}:overlay",
-               "sprites": {f"{M}:block/{egg}": ["minecraft:block/dragon_egg", f"{M}:mark/{cracks}"]
+               "sprites": {f"{M}:block/{egg}": ["minecraft:block/dragon_egg", f"{M}:{CRACKS_DIR}/{cracks}"]
                            for egg, cracks in EGGS.items()}}
     return {"sources": rest + [f.source() for f in FAMILIES] + [overlay]}
 
@@ -698,7 +742,7 @@ def write_all():
         if p.exists():
             p.unlink()
     owned = set(images())
-    for folder in ("textures/palette", "textures/item/mark", "textures/mark"):   # these folders are ours alone
+    for folder in (f"textures/{PALETTES}", f"textures/{MARKS_DIR}", f"textures/{CRACKS_DIR}"):   # ours alone
         for p in (ASSETS / folder).glob("*.png"):
             if f"{folder}/{p.name}" not in owned:
                 p.unlink()
@@ -735,11 +779,11 @@ class Game:
             path = base.split(":")[1]
             fam = next(f for f in FAMILIES if path in f.textures and perm in f.perms)
             return paletted(self.tex(base), fam.key, fam.palette(perm))
-        if ident.startswith(f"{M}:item/mark/"):
-            return images()[f"textures/item/mark/{ident.split('/')[-1]}.png"]
+        if ident.startswith(f"{M}:{MARKS_DIR}/"):
+            return images()[f"textures/{MARKS_DIR}/{ident.split('/')[-1]}.png"]
         if ident.startswith(f"{M}:block/dragon_egg_cracked_"):
             im = self.tex("block/dragon_egg")
-            im.alpha_composite(images()[f"textures/mark/{EGGS[ident.split('/')[-1]]}.png"])
+            im.alpha_composite(images()[f"textures/{CRACKS_DIR}/{EGGS[ident.split('/')[-1]]}.png"])
             return im
         if ident.split(":")[-1].split("/")[-1] in REDRAWN:
             return images()[f"textures/item/{ident.split('/')[-1]}.png"]

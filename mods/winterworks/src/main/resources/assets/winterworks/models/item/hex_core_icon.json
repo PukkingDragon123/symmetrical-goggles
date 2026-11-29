@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/hex_core"
+    "layer0": "minecraft:item/heart_of_the_sea_winterworks_hex_core"
   }
 }
