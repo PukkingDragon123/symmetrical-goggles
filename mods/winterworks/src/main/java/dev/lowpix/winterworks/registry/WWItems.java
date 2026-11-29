@@ -149,7 +149,7 @@ public final class WWItems {
     public static final Item HARVESTER_EGG = reg("harvester_egg", new BlockItem(WWBlocks.HARVESTER_EGG,
             new Item.Properties().rarity(Rarity.RARE)));
     public static final Item HARVESTER_SPAWN_EGG = reg("harvester_spawn_egg",
-            new SpawnEggItem(WWEntities.HARVESTER, 0x6F8A4E, 0xD8B25A, new Item.Properties()));
+            new SpawnEggItem(WWEntities.HARVESTER, 0x2E4597, 0x8A56C6, new Item.Properties()));
     // ---- end 0.4 fixes: Harvester
 
     public static final CreativeModeTab TAB = Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Winterworks.id("main"),

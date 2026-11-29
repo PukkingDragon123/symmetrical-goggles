@@ -3,8 +3,9 @@
     python examples/src/amber_egg.py examples/amber_egg.json
 
 The `egg` inclusion of Dig Site amber (mods/winterworks/docs/FIXES_0_4.md, "Reviving it"): a small Harvester egg,
-about 5 x 7 x 5 Minecraft pixels, stacked into an egg shape (narrow top, round belly, a flat little foot), mustard
-yellow speckled and blotched in dark green like the Harvester Egg block, with one hairline crack near the top.
+about 5 x 7 x 5 Minecraft pixels, stacked into an egg shape (narrow top, round belly, a flat little foot), pale
+lavender blue speckled and blotched in indigo and violet like the Harvester Egg block, with one hairline crack near the
+top.
 
 Units are Minecraft pixels (16 per block), density 2 (seen up close through the amber): every box is a whole number of
 texels, so it exports 1:1 to a vanilla entity model (python -m lowpix mc export). The game's amber block-entity
@@ -39,9 +40,9 @@ part("shoulder", "egg", [3, 1, 3], "shell_crack", 3.25)
 part("tip", "egg", [2, 0.5, 2], "shell_top", 4.0)
 
 ramps = {
-    "shell": ["#5a380b", "#7c5110", "#9c6913", "#ba8217", "#d39b1f", "#e5b02a", "#f2c63b", "#fbdb5e", "#fff0a0"],
-    "moss": ["#0a2119", "#0e3024", "#14412f", "#1b543a", "#236845"],
-    "crack": ["#2b1a08", "#fde98e"],
+    "shell": ["#26214b", "#342e64", "#453f7e", "#585497", "#6c6bae", "#8486c3", "#9fa4d5", "#bdc3e5", "#dfe4f5"],
+    "moss": ["#160c2e", "#24124a", "#36196a", "#4b2389", "#6230a2"],
+    "crack": ["#120c26", "#eef0fb"],
 }
 light = {"dir": [-0.45, 1.0, 0.6], "strength": 0.6, "gradient": 0.5, "ao": 0.4, "ao_height": 3.0}
 brush = {"flow": "y", "length": 1.0, "width": 0.4, "rough": 0.4, "overshoot": 0.2, "textures": {"shell": "organic"}}
@@ -61,8 +62,8 @@ styles = {
 
 spec = {
     "name": "Amber Egg",
-    "description": "A small Harvester egg sealed in amber: stacked into an egg shape, mustard yellow speckled and "
-                   "blotched in dark green, a hairline crack near the top. Drawn in 3D inside amber blocks. Minecraft "
+    "description": "A small Harvester egg sealed in amber: stacked into an egg shape, pale lavender blue speckled "
+                   "and blotched in indigo and violet, a hairline crack near the top. Drawn in 3D inside amber blocks. Minecraft "
                    "pixel units, density 2: exports 1:1 to a vanilla entity model.",
     "author": "lowpix example", "license": "CC0-1.0",
     "density": DENSITY,

@@ -1,0 +1,108 @@
+{
+  "name": "Anglerfish Male",
+  "parts": 17,
+  "instances": 17,
+  "faces": 42,
+  "triangles": 84,
+  "vertices_flat": 168,
+  "vertices_unique": 72,
+  "atlas": [
+    64,
+    64
+  ],
+  "atlas_fill": 0.474,
+  "texel_density": 1.0,
+  "colors_used": 15,
+  "palette": {
+    "ink": [
+      "#0e0c10",
+      "#1a171d",
+      "#2a262e"
+    ],
+    "glint": [
+      "#9a9aa4",
+      "#d9d9df"
+    ],
+    "eyewhite": [
+      "#a9aca6",
+      "#d4d6cf",
+      "#f1f1ea"
+    ],
+    "pallid": [
+      "#5e504e",
+      "#776764",
+      "#91807b",
+      "#ab9991",
+      "#c3b1a7",
+      "#d8c8bd",
+      "#ebdfd5"
+    ],
+    "blush": [
+      "#8e5e60",
+      "#a9767a",
+      "#c39294"
+    ],
+    "tooth": [
+      "#a8a59b",
+      "#e6e2d6"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -6.035,
+      0.0,
+      -14.0
+    ],
+    "max": [
+      6.035,
+      12.0,
+      11.55
+    ],
+    "size": [
+      12.069,
+      12.0,
+      25.55
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "swim": 1.0,
+    "idle": 2.5,
+    "latched": 2.0,
+    "bite": 0.4
+  },
+  "joints": [
+    "body",
+    "belly",
+    "head",
+    "snout",
+    "jaw",
+    "jaw_plate",
+    "teeth",
+    "teeth_front",
+    "bite",
+    "eye_l",
+    "eye_r",
+    "tail",
+    "tail_fin",
+    "fin_l",
+    "fin_r",
+    "fin_top",
+    "fin_anal"
+  ],
+  "files": {
+    "anglerfish_male.glb": "examples/output/anglerfish_male.glb",
+    "anglerfish_male.obj": "examples/output/anglerfish_male.obj",
+    "anglerfish_male.mtl": "examples/output/anglerfish_male.mtl",
+    "anglerfish_male.bbmodel": "examples/output/anglerfish_male.bbmodel",
+    "anglerfish_male_texture.png": "examples/output/anglerfish_male_texture.png",
+    "anglerfish_male_texture_x16.png": "examples/output/anglerfish_male_texture_x16.png",
+    "anglerfish_male_hero.png": "examples/output/anglerfish_male_hero.png",
+    "anglerfish_male_sheet.png": "examples/output/anglerfish_male_sheet.png",
+    "anglerfish_male_turntable.gif": "examples/output/anglerfish_male_turntable.gif",
+    "anglerfish_male_swim.gif": "examples/output/anglerfish_male_swim.gif",
+    "anglerfish_male_idle.gif": "examples/output/anglerfish_male_idle.gif",
+    "anglerfish_male_latched.gif": "examples/output/anglerfish_male_latched.gif",
+    "anglerfish_male_bite.gif": "examples/output/anglerfish_male_bite.gif"
+  }
+}

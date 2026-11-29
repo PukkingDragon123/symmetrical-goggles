@@ -1,38 +1,37 @@
-"""Builds examples/harvester.json: the Harvester, a big gentle prehistoric herbivore (Winterworks Amber Age).
+"""Builds examples/harvester.json: the Harvester (Winterworks Amber Age; mods/winterworks/docs/ROUND_2.md section 6).
 
     python examples/src/harvester.py examples/harvester.json
 
-Sniffer-scale (about 2.0 x 1.9 blocks without head and tail), sturdy and slow, made in the vanilla Minecraft mob
-style: a deep barrel body on four thick legs, a heavy tapering tail, and a huge, wide hammerhead-shark-like head
-carried low on a short thick neck. Simple chunky boxes with clear silhouettes. The eyes sit at the very ends of the
-hammer: small flat dark dots painted on, under a little dark green brow. A broad sniffer-like nose with two dark
-nostrils sits over the mouth. The broad shovel mouth rests closed in a soft smile; its blunt cropping teeth (an upper
-row under the lip, a lower one behind the square chin, cheek teeth along the sides) only show when it opens to graze
-or chomp.
+A big, two-legged plant-eating dinosaur in the spirit of a therizinosaur, with a Monster Hunter monster's presence: a
+deep, pot-bellied body carried tipped up like a chicken's on two strong, feathered legs, a long S-curved neck, a small
+head whose face is a harvester (a broad flat scoop of a beak with comb-like ridges and a comb of horn tines along its
+front edge), and long arms ending in huge curved sickle claws, three per hand, flat as blades and fanned like the bats
+of a harvester's reel. Blue and purple plumage, painted feather by feather: rows of overlapping contour feathers with
+lit tips, dark shafts and shadowed roots that flow down and back over the body; a violet mantle and back, a pale
+lavender breast and belly, indigo flight feathers banded in violet hanging from the arms, shaggy down on the thighs and
+a ruff down the neck, a tall violet crest and a fan of long banded tail feathers. Scaly slate-blue shins and toes,
+ivory horn claws and beak, amber eyes painted flat on the head.
 
-A scaly, reptilian hide in two colours and a small palette, rich but readable like a vanilla mob texture: every face
-of the hide is generated texel by texel (hide_face): warm mustard yellow in simple two-tone rows of scales with soft
-clusters of noise and the odd glossy scale, a lighter belly crossed by pale scutes, a dark green back of plated scutes
-running down the upper flanks with a wobbly, dark-edged border, dark green bands tapering down the flanks and ringing
-the tail, a ridge of square dark green scutes down the spine and tail; light painted in per face. A short chunky mossy fringe along the back's edges and a short mane are the
-only cards besides the teeth. The hammer head is kept clean (yellow, a dark green top) so it stays a clear silhouette.
+Silhouettes: three proportion studies were drawn first (A: torso tipped up, tall neck, claws hanging forward;
+B: a level, long, low grazer; C: a hunched giant with dragging arms). A read most clearly as a therizinosaur and is the
+one built here.
 
-Units are Minecraft pixels (16 per block), density 1 (vanilla texel size): every box is a whole number of pixels, so
-the model exports 1:1 to a vanilla entity model. Faces +Z, ground at y=0, "right" is -X. Fringes and teeth are cards
-(zero-thickness cubes in Minecraft: draw with entityCutoutNoCull). Exported into the mod with a fixed hash seed
-(PYTHONHASHSEED=0):
+Units are Minecraft pixels (16 per block), density 2 (two texels per pixel): every box is a whole number of texels,
+so the model exports 1:1 to a vanilla entity model. Faces +Z, ground at y = 0, "left" is +X. Feathers, ruffs and the
+comb are cards (zero-thickness cubes in Minecraft: draw with entityCutoutNoCull). Exported into the mod with a fixed
+hash seed:
 
-    python -m lowpix mc export examples/harvester.json --mod mods/winterworks --modid winterworks \\
+    PYTHONHASHSEED=0 python -m lowpix mc export examples/harvester.json --mod mods/winterworks --modid winterworks \\
         --package dev.lowpix.winterworks.client.lowpix -o out/harvester
 
-Contract (mods/winterworks/docs/FIXES_0_4.md, "The Harvester"): bones body, neck, head (the wide hammer head), jaw,
-teeth_upper, teeth_lower, tail_0..2, leg_fl, leg_fr, leg_bl, leg_br, chest_l, chest_r (the saddlebag chests: show only
-when it carries a chest), saddle (show only when saddled; the seat's top is at y 35, z 3.5). Extra joints: shin_*
-(knees), foot_*, eye_l/r (the flat eye dots: the clips squash them flat to blink), belly (breathes), back_fur_l/r and
-mane_l/r (the fringes, swaying). Clips: idle, walk, run, graze (1.5 s), chomp (0.8 s, harvesting), shove (0.8 s, a
-sideways head sweep that pushes animals), sit (lying down, looped).
+Contract (the mod's HarvesterRenderer / HarvesterEntity): bones body (root), torso, neck_0..2, head, bill, jaw,
+crest, eye_l/r (flat eye cards: the clips squash them to blink), arm_l/r, forearm_l/r, hand_l/r, claw_{l,r}{0,1,2}_
+{0,1,2} (the blades), thigh_l/r, shin_l/r, tarsus_l/r, foot_l/r, tail_0..2, saddle (show only when saddled),
+chest_l/r (the saddlebag chests: show only with a chest), rider (a locator: the top of the seat). Clips: idle (4 s
+loop), walk (1.4 s), run (0.8 s), graze (1.5 s), rake (1.0 s: the arms reel the crops in, harvesting), shove (0.8 s:
+both arms sweep to its left, herding), threat (2.0 s: rears up, arms spread wide, crest raised, beak open), preen
+(3.0 s), sit (resting on its belly, looped).
 """
-import json
 import math
 import os
 import random
@@ -41,228 +40,363 @@ import zlib
 
 import numpy as np
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
-DENSITY = 1
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from end_kit import (DENSITY, ROOT, Canvas, Rig, add, aim, chain_pose, euler, finish, keys, limb, osc, pos, r,  # noqa: E402
+                     rot_matrix, sc, timeline, wave)
 
-P = []
-FRAMES = {}     # part id -> (world rotation, world pivot)
-BOXES = {}      # box part id -> (size, centre offset, world rotation, world pivot): the hide painter's frames
-
-
-def _rot(deg):
-    rx, ry, rz = (math.radians(float(a)) for a in deg)
-    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
-    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
-    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
-    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
-    return Rz @ Ry @ Rx
-
-
-def _euler(R):
-    """Inverse of _rot: degrees (x, y, z) with R = Rz Ry Rx."""
-    ry = math.asin(max(-1.0, min(1.0, -R[2, 0])))
-    rx = math.atan2(R[2, 1], R[2, 2])
-    rz = math.atan2(R[1, 0], R[0, 0])
-    return [round(math.degrees(a), 3) for a in (rx, ry, rz)]
-
-
-def part(id, parent, size, style=None, at=None, rel=None, centre=None, offset=None, rot=None, wrot=None,
-         shape="box", **kw):
-    """Add a part. The joint goes at `at` (world) or `rel` (in the parent's rotated frame); the box centre at
-    `centre` (world) or `offset` (in the part's own rotated frame; default: on the joint). `rot` is local, `wrot` a
-    world rotation (converted to local)."""
-    Rp, tp = FRAMES[parent] if parent else (np.eye(3), np.zeros(3))
-    if at is None and rel is None and centre is not None:
-        at = centre
-    if at is None:
-        at = tp + Rp @ np.array(rel if rel is not None else (0, 0, 0), float)
-    at = np.array(at, float)
-    if wrot is not None:
-        rot = _euler(Rp.T @ _rot(wrot))
-    Rw = Rp @ _rot(rot or (0, 0, 0))
-    if centre is not None:
-        offset = Rw.T @ (np.array(centre, float) - at)
-    d = {"id": id, "shape": shape}
-    if parent:
-        d["parent"] = parent
-    if shape == "box":
-        assert all(abs(s * DENSITY - round(s * DENSITY)) < 1e-9 for s in size), f"{id}: size {size} not whole texels"
-        d["size"] = [int(round(s)) for s in size]
-    d["pivot"] = [round(float(v), 4) for v in Rp.T @ (at - tp)]
-    if offset is not None and np.abs(offset).max() > 1e-9:
-        d["offset"] = [round(float(v), 4) for v in offset]
-    if rot is not None and any(abs(float(a)) > 1e-9 for a in rot):
-        d["rotation"] = [round(float(a), 3) for a in rot]
-    if style:
-        d["style"] = style
-    d.update(kw)
-    P.append(d)
-    FRAMES[id] = (Rw, at)
-    if shape == "box":
-        BOXES[id] = (list(size), np.array(offset if offset is not None else (0, 0, 0), float), Rw, at)
-    return d
-
-
-def bone(id, parent, **kw):
-    return part(id, parent, None, "scaly", shape="bone", **kw)
-
-
-def card(id, parent, art, style, plane="xy", **kw):
-    return part(id, parent, None, style, shape="card", plane=plane, art=art, **kw)
-
-
-def hang(id, parent, art, style, plane, **kw):
-    """A fringe card hanging from its top edge: the joint is the top edge, the card hangs below it."""
-    return card(id, parent, art, style, plane=plane, offset=(0, -len(art) / (2 * DENSITY), 0), **kw)
-
-
+R = Rig(DENSITY, bone_style="plume")
 SIDES = ((1, "l"), (-1, "r"))
+BOXINFO = {}      # box id -> (size, offset, world rotation, world pivot)
 
-
-# ======================================================================= card art
-def teeth_row(width_px, down=True, shift=0):
-    """One row of blunt square pegs, 2 px wide and 2 px tall with a 1 px gap (plane xy, facing forward; plane yz for
-    cheek rows): the root in shadow at the gum, the tip lit on its left. Upper rows hang down, lower rows stand up."""
-    w = int(round(width_px * DENSITY))
-    rows = ["".join("." if (x + shift) % 3 == 2 else "g" for x in range(w)),
-            "".join("." if (x + shift) % 3 == 2 else ("T" if (x + shift) % 3 == 0 else "t") for x in range(w))]
-    return rows if down else rows[::-1]
-
-
-def fringe(length_px, seed=1, depth=4):
-    """A short chunky mossy fringe hanging off an edge (image top = attached): square locks 2-3 px wide, each 2 to
-    `depth` px long, two flat alternating greens, the top row in the shade of the edge."""
-    rnd = random.Random(seed)
-    w = int(round(length_px * DENSITY))
-    lens, tones = [], []
-    k = 0
-    while len(lens) < w:
-        L, n = rnd.randint(2, depth), rnd.randint(2, 3)
-        lens += [L] * n
-        tones += ["fh"[k % 2]] * n
-        k += 1
-    lens, tones = lens[:w], tones[:w]
-    return ["".join("." if y >= lens[x] else ("F" if y == 0 else tones[x]) for x in range(w)) for y in range(depth)]
-
-
-# ======================================================================= body: a deep barrel, rounded front and back
-part("body", None, [26, 15, 28], "scaly_body", at=(0, 20.5, 0))
-part("under", "body", [24, 2, 24], "scaly_low", centre=(0, 12.0, 0.0))
-part("belly", "body", [20, 1, 20], "belly", centre=(0, 10.5, 0.0))
-part("chest", "body", [22, 12, 2], "scaly_body", centre=(0, 20.0, 15.0))
-part("rump", "body", [22, 12, 2], "scaly_body", centre=(0, 21.0, -15.0))
-# the back: dark green plated hide, a ridge of square scutes down the spine, a short mossy fringe along its edges
-part("back", "body", [24, 3, 26], "back", centre=(0, 29.5, -0.5))
-for k, z in enumerate((10.0, 4.0, -2.0, -8.0)):
-    part(f"scute{k}", "back", [4, 2, 3], "scute", centre=(0, 32.0, z))
-for s, n in SIDES:
-    hang(f"back_fur_{n}", "back", fringe(24, seed=11 + (s < 0) * 7, depth=4), "fur_card", "yz",
-         at=(s * 12.05, 29.0, -0.5), rot=(0, 0, s * 8))
-
-# ======================================================================= neck (scutes, a short mane) and the hammer head
-part("neck", "body", [14, 11, 10], "scaly_neck", at=(0, 23.0, 11.5), centre=(0, 19.5, 17.0), wrot=(28, 0, 0))
-part("neck_scute0", "neck", [4, 2, 3], "scute", rel=(0, 6.0, -1.0))
-for s, n in SIDES:
-    hang(f"mane_{n}", "neck", fringe(10, seed=31 + (s < 0), depth=4), "fur_card", "yz",
-         rel=(s * 7.05, 5.0, 0.0), rot=(0, 0, s * 8))
-# The head IS the hammer: a flat, wide plate (the centre `head` plus a lobe and a rounded tip each side, swept back and
-# drooping a little) over a deep muzzle that carries the mouth. The eyes look forward from the ends of the hammer.
-part("head", "neck", [18, 5, 12], "hammer", at=(0, 16.5, 21.0), offset=(0, 2.5, 6.0), wrot=(4, 0, 0))
-part("muzzle", "head", [16, 4, 11], "scaly", rel=(0, -2.0, 6.0))
-for s, n in SIDES:
-    part(f"hammer_{n}", "head", [8, 5, 10], "hammer", rel=(s * 9.0, 2.5, 6.5), offset=(s * 4.0, 0, 0),
-         rot=(0, s * -8, s * -5))
-    part(f"hammer_tip_{n}", f"hammer_{n}", [5, 4, 9], "hammer", rel=(s * 8.0, -0.5, 0.0),
-         offset=(s * 2.5, 0, 0), rot=(0, s * -7, s * -4))
-    part(f"hammer_cap_{n}", f"hammer_tip_{n}", [1, 3, 7], "hammer", rel=(s * 5.5, 0.0, 0.0))     # a rounded end
-    # a flat 2 x 2 eye dot on the front of each tip (texel aligned), and a little dark green brow over it
-    card(f"eye_{n}", f"hammer_tip_{n}", ["kk", "kl"] if s > 0 else ["kk", "lk"], "eye", rel=(s * 3.0, 0.0, 4.55))
-    part(f"brow_{n}", f"hammer_tip_{n}", [4, 1, 2], "brow", rel=(s * 3.0, 2.0, 4.5), rot=(0, 0, s * 7))
-# a broad, sniffer-like nose over the mouth, two dark nostrils
-part("nose", "head", [12, 3, 2], "nose", rel=(0, 0.0, 13.0))
-# The broad shovel mouth, closed at rest in a soft smile: the teeth sit behind the lips (the upper row under the lip,
-# the lower one behind the chin) and only show when the jaw opens (graze, chomp).
-part("snout", "head", [22, 3, 3], "snout", rel=(0, -2.5, 12.0))
-part("throat", "head", [14, 4, 1], "mouth", rel=(0, -2.5, 3.0))
-bone("teeth_upper", "snout", rel=(0, -1.5, 0.5))
-card("teeth_upper_0", "teeth_upper", teeth_row(20, True), "teeth", rel=(0, 0, 0), offset=(0, -1.0, 0))
-for s, n in SIDES:
-    card(f"teeth_upper_side_{n}", "teeth_upper", teeth_row(6, True, shift=1), "teeth", plane="yz",
-         rel=(s * 9.0, 0.0, -4.5), offset=(0, -1.0, 0))
-part("jaw", "head", [20, 3, 11], "jaw", rel=(0, -4.0, 2.0), offset=(0, -1.5, 5.5))
-part("chin", "jaw", [22, 3, 3], "jaw", rel=(0, -1.5, 11.0))
-part("tongue", "jaw", [12, 1, 7], "tongue", rel=(0, 0.0, 5.0))
-bone("teeth_lower", "jaw", rel=(0, 0.0, 10.5))
-card("teeth_lower_0", "teeth_lower", teeth_row(19, False, shift=1), "teeth", rel=(0, 0, 0), offset=(0, 1.0, 0))
-for s, n in SIDES:
-    card(f"teeth_lower_side_{n}", "teeth_lower", teeth_row(6, False, shift=2), "teeth", plane="yz",
-         rel=(s * 8.6, 0.0, -4.5), offset=(0, 1.0, 0))
-
-# ======================================================================= tail: banded, square scutes along the top
-part("tail_0", "body", [13, 10, 8], "scaly_tail", at=(0, 23.5, -15.5), offset=(0, 0, -4.0), wrot=(-14, 0, 0))
-part("tail_1", "tail_0", [9, 7, 8], "scaly_tail", rel=(0, -0.3, -7.5), offset=(0, 0, -4.0), rot=(-8, 0, 0))
-part("tail_2", "tail_1", [6, 5, 7], "scaly_tail", rel=(0, -0.3, -7.5), offset=(0, 0, -3.5), rot=(-6, 0, 0))
-part("tail_tip", "tail_2", [4, 3, 3], "scaly_tail", rel=(0, -0.2, -6.5), offset=(0, 0, -1.5))
-for k, (seg, y, z, w) in enumerate([("tail_0", 5.5, -4.0, 3), ("tail_1", 4.0, -4.0, 3), ("tail_2", 3.0, -3.5, 2)]):
-    part(f"tail_scute{k}", seg, [w, 2, 3], "scute", rel=(0, y, z))
-
-# ======================================================================= legs: thick scaly pillars, broad feet
-LEGS = {"fl": (9.5, 15.0, 8.5), "fr": (-9.5, 15.0, 8.5), "bl": (9.5, 16.0, -8.0), "br": (-9.5, 16.0, -8.0)}
-for k, (x, y, z) in LEGS.items():
-    front = k[0] == "f"
-    w, h, d = (9, 10, 9) if front else (10, 11, 10)
-    part(f"leg_{k}", "body", [w, h, d], "scaly_leg", at=(x, y, z), centre=(x, y - h / 2 + 0.5, z))
-    part(f"shin_{k}", f"leg_{k}", [8, 6, 8], "scaly_shin", at=(x, 7.5, z), centre=(x, 4.5, z))
-    part(f"foot_{k}", f"shin_{k}", [9, 2, 10], "foot", at=(x, 2.0, z), centre=(x, 1.0, z + 1.0))
-
-# ======================================================================= saddle (shown only when saddled)
-bone("saddle", "body", at=(0, 32.0, 4.0))
-part("saddle_pad", "saddle", [22, 1, 13], "blanket_top", centre=(0, 32.5, 4.0))
-for s, n in SIDES:
-    part(f"saddle_drape_{n}", "saddle", [2, 2, 13], "blanket_top", centre=(s * 12.5, 31.0, 4.0))
-    part(f"saddle_skirt_{n}", "saddle", [1, 8, 13], "blanket", centre=(s * 14.0, 27.0, 4.0))
-    part(f"girth_{n}", "saddle", [1, 11, 2], "strap", centre=(s * 14.0, 17.5, 5.0))
-    part(f"stirrup_strap_{n}", "saddle", [1, 6, 1], "strap", centre=(s * 15.0, 23.5, 7.0))
-    part(f"stirrup_{n}", "saddle", [1, 2, 3], "iron", centre=(s * 15.0, 20.0, 7.0))
-part("girth_belly", "saddle", [20, 1, 2], "strap", centre=(0, 9.5, 5.0))
-part("seat", "saddle", [12, 2, 11], "leather", centre=(0, 34.0, 3.5))                     # top at y 35: the rider
-part("pommel", "saddle", [6, 3, 2], "leather", centre=(0, 35.5, 9.5), rot=(-10, 0, 0))
-part("cantle", "saddle", [12, 3, 2], "leather", centre=(0, 35.5, -2.5), rot=(12, 0, 0))
-
-# ======================================================================= saddlebag chests (shown only with a chest)
-for s, n in SIDES:
-    part(f"chest_{n}", "body", [4, 8, 10], "chest_box", at=(s * 16.5, 20.5, -7.5))
-    part(f"chest_lid_{n}", f"chest_{n}", [5, 2, 11], "chest_lid", rel=(0, 4.0, 0))
-    part(f"chest_latch_{n}", f"chest_{n}", [1, 2, 2], "iron", rel=(s * 2.5, 2.0, 0))
-    part(f"chest_strap_{n}0", f"chest_{n}", [1, 7, 2], "strap", centre=(s * 13.5, 28.0, -7.5))
-    part(f"chest_strap_top_{n}0", f"chest_{n}", [3, 1, 2], "strap", centre=(s * 12.5, 31.5, -7.5))
-
-# ======================================================================= palette and paint
-# A small palette, like a vanilla mob: a mustard ramp and a dark green one carry the whole animal.
-ramps = {
-    "fur": ["#5c3c0c", "#7f5512", "#a5721a", "#c88e20", "#e0aa2c", "#f0c544", "#f8db74", "#fdeeb0"],
-    "moss": ["#08201a", "#0d2d22", "#13402c", "#1b5337", "#246743", "#317c4f", "#46945d"],
-    "dark": ["#1b130d", "#33251a"],
-    "teeth": ["#a3967a", "#ddd3b8", "#f6f0de"],
-    "mouth": ["#3f1311", "#62211c", "#86342b", "#a84b3c"],
-    "leather": ["#2a160c", "#432513", "#5e351c", "#7a4626", "#955a32"],
-    "blanket": ["#132b2f", "#1d4043", "#285657", "#356d6b", "#4a8783"],
+RAMPS = {
+    "blue": ["#0c0f2c", "#141a45", "#1c2760", "#24357c", "#2e4597", "#3a58b0", "#4c70c6", "#6890d9", "#8db1e8",
+             "#b8d0f2"],
+    "violet": ["#170b2c", "#241245", "#341b62", "#46247f", "#5a2f9a", "#7140b2", "#8a56c6", "#a674d8", "#c49ce6",
+               "#e0c6f2"],
+    "pale": ["#2f3160", "#45497f", "#5d649c", "#7881b6", "#959fcc", "#b4bde0", "#d2d8ee", "#ecf0fa"],
+    "skin": ["#0d1020", "#171c33", "#222a48", "#2f3a5e", "#3e4c74", "#52628c", "#6b7ca4"],
+    "blade": ["#121220", "#1e1f31", "#2d2f45", "#40435c", "#575b75", "#727790", "#9297ad", "#b6bacb", "#dcdfea",
+              "#f6f7fb"],
+    "horn": ["#211d26", "#3a3440", "#575060", "#7a7280", "#a29aa2", "#c8c0c0", "#e6e0da", "#faf6ee"],
+    "ink": ["#07060f", "#1c1630"],
+    "eye": ["#3d2205", "#8a5508", "#d79a18", "#f6cf4c", "#fff6c4"],
+    "mouth": ["#2a0d22", "#4a1736", "#6d2448", "#8f365c"],
+    "leather": ["#2a160c", "#432513", "#5e351c", "#7a4626", "#955a32", "#b07040"],
+    "blanket": ["#2a0a12", "#45111e", "#62192a", "#802437", "#9d3346", "#b84a58"],
     "trim": ["#8f5f17", "#c18e2c", "#e8c25a"],
     "wood": ["#33200f", "#4b3018", "#664222", "#83582e", "#a0703c"],
     "iron": ["#2e3036", "#53575d", "#80858a", "#b4b8b8"],
 }
-# the light (for the painted ops on the small parts; the hide is generated texel by texel below)
-light = {"dir": [-0.45, 1.0, 0.6], "strength": 0.5, "gradient": 0.3, "ao": 0.5, "ao_height": 6.0}
+
+
+def unit(v):
+    v = np.array(v, float)
+    return v / np.linalg.norm(v)
+
+
+def box(id, parent, size, style, **kw):
+    d = R.part(id, parent, size, style, **kw)
+    BOXINFO[id] = (list(size), np.array(d.get("offset", (0, 0, 0)), float), *R.F[id])
+    return d
+
+
+def blimb(id, parent, start, end, thick, style, depth=None, **kw):
+    e = limb(R, id, parent, start, end, thick, style, depth=depth, **kw)
+    d = R.P[-1]
+    BOXINFO[id] = (list(d["size"]), np.array(d.get("offset", (0, 0, 0)), float), *R.F[id])
+    return e
+
+
+# ======================================================================= card art
+def card_art(grid):
+    """grid: rows of (ramp, tone) or None -> (art rows, art_key)."""
+    alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    keymap, art = {}, []
+    for row in grid:
+        s = ""
+        for c in row:
+            if c is None:
+                s += "."
+                continue
+            ref = f"{c[0]}:{c[1]}"
+            if ref not in keymap:
+                keymap[ref] = alphabet[len(keymap)]
+            s += keymap[ref]
+        art.append(s)
+    return art, {v: k for k, v in keymap.items()}
+
+
+def feather_card(w, h, seed, ramp="blue", tone=4, sweep=0.35, widths=(3, 4, 5), min_len=0.55, band=None,
+                 band_ramp="violet", tip=None, layers=2, flip=False):
+    """Hanging feathers (image top = the root edge): pointed vanes, each lit on its left edge and shaded on its right,
+    a dark shaft down the middle, the tip paler (or `tip` = (ramp, tone)), swept back by `sweep` texels per row.
+    `band`: every `band` rows a darker band in `band_ramp` (barred flight and tail feathers). Long feathers are drawn
+    first and shorter ones over them (`layers` rows of overlap), so they read as layered plumage."""
+    rng = random.Random(seed)
+    g = [[None] * w for _ in range(h)]
+    for layer in range(layers):
+        x = -rng.randint(0, 2) + layer * 2
+        while x < w:
+            fw = rng.choice(widths)
+            L = int(round(h * rng.uniform(min_len, 1.0) * (1.0 - 0.28 * layer)))
+            t0 = tone + rng.choice((-1, 0, 0, 1)) + layer
+            for j in range(L):
+                u = (j + 0.5) / L
+                half = fw / 2 * (math.sin(math.pi * min(1.0, 0.25 + u * 0.85)) ** 0.6 if u > 0.6 else 1.0)
+                cx = x + fw / 2 + sweep * j
+                for i in range(int(math.floor(cx - half)), int(math.ceil(cx + half))):
+                    if not 0 <= i < w:
+                        continue
+                    dx = (i + 0.5) - cx
+                    if abs(dx) > half:
+                        continue
+                    t = t0
+                    if dx < -half + 1.0:
+                        t += 1                                   # lit leading edge
+                    elif dx > half - 1.0:
+                        t -= 1                                   # shaded trailing edge
+                    if abs(dx) < 0.5 and j < L - 2:
+                        t -= 1                                   # the shaft
+                    rr = ramp
+                    if band and (j // band) % 2 == 1 and j < L - 1:
+                        rr, t = band_ramp, t - 1
+                    if j >= L - 1 or (u > 0.85 and abs(dx) > half - 1.0):
+                        if tip:
+                            rr, t = tip
+                        else:
+                            t += 1
+                    if j == 0:
+                        t -= 1                                   # tucked under the edge it hangs from
+                    g[j][i] = (rr, t)
+            x += max(2, fw - 1)
+    out = []
+    for row in g:
+        out.append([None if c is None else (c[0], max(0, min(len(RAMPS[c[0]]) - 1, c[1]))) for c in row])
+    if flip:
+        out = [row[::-1] for row in out]
+    return card_art(out)
+
+
+def tuft_card(w, h, seed, ramp="pale", tone=3, up=False):
+    """Shaggy down (thighs, neck ruff): narrow 1-2 texel strands of random length, lit tips, darker roots."""
+    rng = random.Random(seed)
+    g = [[None] * w for _ in range(h)]
+    for i in range(w):
+        if rng.random() < 0.12:
+            continue
+        L = max(2, int(round(h * rng.uniform(0.45, 1.0))))
+        t0 = tone + rng.choice((-1, 0, 0, 1))
+        for j in range(L):
+            t = t0 - (1 if j < L * 0.35 else 0) + (1 if j >= L - 2 else 0)
+            g[(h - 1 - j) if up else j][i] = (ramp, t)
+    out = [[None if c is None else (c[0], max(0, min(len(RAMPS[c[0]]) - 1, c[1]))) for c in row] for row in g]
+    return card_art(out)
+
+
+def fcard(id, parent, plane, art_key, style="feather", hang=True, **kw):
+    art, key = art_key
+    if hang and "offset" not in kw:
+        kw["offset"] = {"xy": (0, -len(art) / (2 * DENSITY), 0), "yz": (0, -len(art) / (2 * DENSITY), 0),
+                        "xz": (0, 0, len(art) / (2 * DENSITY))}[plane]
+    d = R.card(id, parent, art, style, plane=plane, **kw)
+    d["paint"] = {"art_key": key}
+    return d
+
+
+# ======================================================================= the body
+P0 = np.array([0.0, 26.0, -3.0])         # the pelvis (lifted onto the ground at the end)
+PITCH = 16.0                              # the torso is carried tipped up, like a chicken's
+Rt = rot_matrix((-PITCH, 0, 0))
+
+
+def tw(v):
+    """Torso-frame point -> world."""
+    return P0 + Rt @ np.array(v, float)
+
+
+def hang(id, parent, art_key, at, down=(0, -1.0, 0), splay=0.0, s=1, style="feather", up=False):
+    """A yz card (faces +-X) hanging from its top edge at world point `at`, its feathers running along the world
+    direction `down`, the bottom splayed out from the body by `splay` degrees on side s. With `up`, it stands up
+    from its bottom edge instead (the art's last row is the root)."""
+    d = unit(down)
+    th = math.degrees(math.atan2(-d[2], -d[1]))
+    art = art_key[0]
+    off = (0, (len(art) if up else -len(art)) / (2 * DENSITY), 0)
+    return fcard(id, parent, "yz", art_key, style=style, hang=False, at=at, wrot=(th, 0, s * splay), offset=off)
+
+
+R.bone("body", None, at=P0)
+box("hips", "body", [18, 12, 13], "plume_back", centre=P0 + np.array([0, 0.5, -1.5]))
+box("torso", "body", [17, 18, 24], "plume_body", at=P0, wrot=(-PITCH, 0, 0), offset=(0, 1.5, 7.0))
+box("belly", "torso", [14, 6, 16], "plume_belly", centre=tw((0, -9.0, 5.0)), wrot=(-PITCH + 6, 0, 0))
+box("breast", "torso", [14, 11, 6], "plume_breast", centre=tw((0, -3.0, 17.0)), wrot=(-PITCH - 10, 0, 0))
+box("rump", "hips", [14, 4, 8], "plume_back", centre=P0 + np.array([0, 7.5, -5.5]), wrot=(10, 0, 0))
+
+# layered plumage: two capes of long feathers hanging down each flank from the back, a short one off the mantle
+for s, n in SIDES:
+    hang(f"cape_{n}", "torso", feather_card(46, 18, 11 + (s < 0), "blue", 4, sweep=0.45, widths=(4, 5, 6),
+                                           min_len=0.6, tip=("blue", 7)),
+         tw((s * 8.55, 8.0, 5.0)), (0, -1.0, -0.12), 7, s)
+    hang(f"mantle_fringe_{n}", "torso", feather_card(22, 12, 31 + (s < 0), "violet", 4, sweep=0.3, widths=(3, 4),
+                                                     tip=("violet", 7)),
+         tw((s * 8.55, 9.0, 13.0)), (0, -1.0, -0.15), 10, s)
+    hang(f"hip_fringe_{n}", "hips", feather_card(26, 13, 41 + (s < 0), "violet", 3, sweep=0.5, widths=(4, 5),
+                                                tip=("violet", 6)),
+         P0 + np.array([s * 9.05, 6.0, -1.5]), (0, -1.0, -0.2), 7, s)
+# a ridge of violet feathers standing along the spine, swept back
+for k, z in enumerate((-3.0, 3.0, 9.0, 15.0)):
+    art = feather_card(10, 8 - k % 2, 51 + k, "violet", 5, sweep=-0.5, widths=(3, 4), layers=1, tip=("violet", 8))
+    hang(f"spine_{k}", "torso", ([row for row in reversed(art[0])], art[1]), tw((0, 10.0 if z < 9 else 12.5, z)),
+         (0, -1.0, 0.25), 0, 1, up=True)
+
+# ======================================================================= the neck: an S-curve, a mane and a ruff
+NECK_BASE = tw((0, 6.5, 15.0))
+NECK = (((0, 0.85, 0.55), 8.0, 9.0), ((0, 1.0, 0.1), 7.5, 7.5), ((0, 0.45, 1.0), 6.0, 6.5))
+q, par = NECK_BASE, "torso"
+for k, (d, L, th) in enumerate(NECK):
+    q0 = q
+    q = blimb(f"neck_{k}", par, q, q + unit(d) * L, th, "plume_neck", depth=th + 0.5)
+    par = f"neck_{k}"
+    dn = unit(d)
+    back = unit(np.cross(dn, (1, 0, 0)))          # the back of the neck (dorsal side)
+    if back[1] < 0:
+        back = -back
+    mid = (q0 + q) / 2
+    art = feather_card(int(2 * L) + 2, 9 - k * 2, 141 + k, "violet", 5, sweep=-0.4, widths=(3, 4), layers=1,
+                       tip=("violet", 8))
+    hang(f"mane_{k}", par, ([row for row in reversed(art[0])], art[1]), mid + back * (th / 2 - 0.5),
+         -(back * 0.6 - dn * 0.8) if k < 2 else (0, -1.0, 0.6), 0, 1, up=True)
+    if k > 0:
+        hang(f"ruff_{k}", par, tuft_card(int(2 * L) + 2, 8 - k * 2, 61 + k, "pale", 3 - k),
+             mid - back * (th / 2 - 0.5), (0, -1.0, -0.1), 0, 1)
+HEAD_AT = q
+
+# ======================================================================= the head: a harvester for a face
+box("head", "neck_2", [7, 6.5, 8], "plume_head", at=HEAD_AT, wrot=(12, 0, 0), offset=(0, 1.0, 2.5))
+box("brow", "head", [7.5, 1.5, 4], "plume_brow", rel=(0, 4.0, 3.0))
+box("cheek", "head", [8, 3, 4], "plume_neck", rel=(0, -1.0, 1.0))
+# the bill: a broad flat scoop, wider at the front, its edges turned up, a comb of horn tines along the front
+box("bill", "head", [8, 2, 5], "beak", rel=(0, -0.5, 6.0), offset=(0, 0, 2.0), rot=(8, 0, 0))
+box("bill_front", "bill", [12, 1.5, 4], "beak_top", rel=(0, -0.25, 4.0), offset=(0, 0, 1.5))
+for s, n in SIDES:
+    box(f"bill_lip_{n}", "bill_front", [1, 2, 6], "beak", rel=(s * 6.0, 0.5, -0.5), rot=(0, s * 6, s * -18))
+comb = Canvas(24, 5)
+for x in range(24):
+    L = 5 if x % 3 == 1 else (3 if x % 3 == 0 else 0)
+    for y in range(L):
+        comb.put(x, y, "c" if y < L - 1 else "t")
+    if L:
+        comb.put(x, 0, "g")
+fcard("comb", "bill_front", "xy", (comb.rows(), {"g": "horn:2", "c": "horn:4", "t": "horn:6"}), style="feather",
+      rel=(0, -0.5, 3.55), rot=(-25, 0, 0))
+box("jaw", "head", [7, 1.5, 6], "beak", rel=(0, -2.75, 4.0), offset=(0, 0, 2.5), rot=(6, 0, 0))
+box("mouth", "head", [6, 1.5, 4], "mouth", rel=(0, -1.75, 4.5), offset=(0, 0, 1.5))
+# the eyes, painted flat on cards just proud of the head's sides (squashed to blink)
+EYE = Canvas(6, 6)
+EYE.disc(3, 3, 2.9, "k")
+EYE.disc(3, 3, 2.1, "a")
+EYE.put(2, 2, "A")
+EYE.put(3, 1, "A")
+for y in range(1, 5):
+    EYE.put(3, y, "p")
+EYE.put(2, 1, "w")
+for s, n in SIDES:
+    fcard(f"eye_{n}", "head", "yz", (EYE.rows(), {"k": "ink:0", "a": "eye:2", "A": "eye:3", "p": "ink:0",
+                                                  "w": "eye:4"}), style="feather", hang=False,
+          rel=(s * 3.55, 2.0, 4.0))
+# the crest: tall violet plumes fanning up and back off the crown
+R.bone("crest", "head", rel=(0, 4.5, 1.5))
+for k, (h, rx) in enumerate(((24, -28), (19, -52), (14, -76))):
+    art = feather_card(9, h, 71 + k, "violet", 5, sweep=0.0, widths=(5, 6), layers=1, min_len=0.95,
+                       tip=("violet", 8), band=4, band_ramp="blue")
+    fcard(f"crest_plume_{k}", "crest", "yz", ([row for row in reversed(art[0])], art[1]), hang=False,
+          rel=(0, 0, -k * 0.8), rot=(rx, 0, 0), offset=(0, h / 4.0, 0))
+
+# ======================================================================= the arms: long, feathered, sickle-clawed
+SHOULDER = {s: tw((s * 7.0, 4.5, 13.5)) for s, _ in SIDES}
+CLAWS = ((6.0, -48), (5.5, -84), (5.0, -120), (4.5, -156))
+for s, n in SIDES:
+    S = SHOULDER[s]
+    E = S + np.array([s * 2.0, -10.5, 4.0])
+    Wr = E + np.array([s * 0.5, -4.0, 10.0])
+    box(f"shoulder_{n}", "torso", [6, 7.5, 7.5], "plume_back", centre=S + np.array([s * 0.5, 0.5, -0.5]))
+    blimb(f"arm_{n}", "torso", S, E, 5.5, "plume_arm", depth=6)
+    blimb(f"forearm_{n}", f"arm_{n}", E, Wr, 4.5, "plume_arm", depth=5)
+    # long banded flight feathers hanging from the back of the forearm and the upper arm, like a folded wing
+    hang(f"remiges_{n}", f"forearm_{n}", feather_card(22, 22, 81 + (s < 0), "blue", 3, sweep=0.3, widths=(4, 5),
+                                                     min_len=0.7, band=3, band_ramp="violet", tip=("violet", 7)),
+         (E + Wr) / 2 + np.array([s * 0.5, -1.0, -1.5]), (0, -1.0, -0.45), 8, s)
+    hang(f"coverts_{n}", f"arm_{n}", feather_card(14, 14, 91 + (s < 0), "violet", 4, sweep=0.3, widths=(3, 4),
+                                                 tip=("violet", 7)),
+         (S + E) / 2 + np.array([s * 3.0, 1.0, -1.0]), (0, -1.0, -0.3), 10, s)
+    box(f"hand_{n}", f"forearm_{n}", [5, 3.5, 4], "skin", at=Wr, centre=Wr + np.array([0, -0.5, 0.5]))
+    # three flat sickle blades, fanned like the bats of a reel: each a little further round the wrist than the last
+    for c, (dx, dp) in enumerate(((-1.75, 16), (0.0, 0), (1.75, -16))):
+        q = Wr + np.array([s * dx, -1.0, 1.5])
+        par = f"hand_{n}"
+        for k, (Lk, a0) in enumerate(CLAWS):
+            a = math.radians(a0 + dp * (1 + 0.25 * k))
+            d = np.array([0, math.sin(a), math.cos(a)])
+            cid = f"claw_{n}{c}_{k}"
+            box(cid, par, [1.0, Lk + 1.0, (3.5, 3.0, 2.5, 1.5)[k]], f"claw{k}", at=q, wrot=aim(d),
+                offset=(0, -(Lk + 1.0) / 2 + 1.0, 0))
+            q = q + d * Lk
+            par = cid
+
+# ======================================================================= the legs: thick feathered thighs, scaly shins
+for s, n in SIDES:
+    Hp = P0 + np.array([s * 7.5, -1.0, 0.0])
+    K = Hp + np.array([s * 1.0, -10.0, 5.0])
+    A = K + np.array([0.0, -9.0, -6.5])
+    T = A + np.array([0.0, -5.0, 2.5])
+    blimb(f"thigh_{n}", "body", Hp, K, 8.5, "plume_thigh", depth=10)
+    hang(f"trousers_{n}", f"thigh_{n}", tuft_card(22, 9, 101 + (s < 0), "blue", 4),
+         K + np.array([s * 4.3, 2.0, 0.0]), (0, -1.0, -0.2), 8, s)
+    fcard(f"trousers_b{n}", f"thigh_{n}", "xy", tuft_card(18, 8, 111 + (s < 0), "blue", 4), hang=False,
+          at=K + np.array([0, 1.0, -5.05]), offset=(0, -2.0, 0))
+    blimb(f"shin_{n}", f"thigh_{n}", K, A, 6.0, "scales", depth=6.5)
+    blimb(f"tarsus_{n}", f"shin_{n}", A, T, 4.5, "scales", depth=4.5)
+    box(f"foot_{n}", f"tarsus_{n}", [6, 2, 5], "scales", at=T, centre=T + np.array([0, -0.75, 0.5]))
+    for k, yaw in enumerate((-22, 0, 22)):
+        root = T + np.array([s * (k - 1) * 1.75, -1.0, 2.5])
+        box(f"toe_{n}{k}", f"foot_{n}", [2, 2, 4.5], "scales", at=root, wrot=(0, yaw * s, 0), offset=(0, 0, 1.75))
+        box(f"toe_claw_{n}{k}", f"toe_{n}{k}", [1, 1.5, 2], "claw1", rel=(0, -0.25, 4.25), rot=(25, 0, 0))
+    box(f"hallux_{n}", f"foot_{n}", [1.5, 1.5, 2.5], "scales", at=T + np.array([s * 0.5, -1.0, -1.5]),
+        wrot=(-20, 0, 0), offset=(0, 0, -1.0))
+
+# ======================================================================= the tail: short and heavy, a banded fan
+q, par = P0 + np.array([0, 3.0, -7.0]), "body"
+for k, (d, th) in enumerate((((0, 1.0, -9.0), 9.0), ((0, -0.5, -8.0), 6.5), ((0, -1.5, -7.0), 4.0))):
+    q = blimb(f"tail_{k}", par, q, q + np.array(d, float), th, "plume_tail", depth=th + (1.0 if k == 0 else 0.5))
+    par = f"tail_{k}"
+    for s, n in SIDES:
+        hang(f"tail_fringe_{k}{n}", par, feather_card(int(2 * abs(d[2])) + 4, 9 - k * 2, 121 + k * 2 + (s < 0),
+                                                       "blue", 4, sweep=0.5, widths=(3, 4), tip=("violet", 6)),
+             q - np.array(d, float) / 2 + np.array([s * (th / 2 + 0.05), th * 0.25, 0]), (0, -1.0, -0.4), 8, s)
+# the fan: long feathers, barred blue and violet, spread behind the tail tip and tilted up so it shows from the side
+for k, yaw in enumerate((-40, -20, 0, 20, 40)):
+    art = feather_card(7, 30 - abs(k - 2) * 4, 131 + k, "blue", 4, sweep=0.0, widths=(6,), layers=1, min_len=0.98,
+                       band=3, band_ramp="violet", tip=("pale", 6))
+    fcard(f"tail_fan_{k}", "tail_2", "xz", ([row for row in reversed(art[0])], art[1]), hang=False,
+          at=q + np.array([0, 0.4 + 0.15 * abs(k - 2), 1.5]), wrot=(16 - abs(k - 2) * 3, yaw, 0),
+          offset=(0, 0, -len(art[0]) / 4.0))
+
+# ======================================================================= saddle (show only when saddled)
+SEAT = tw((0, 10.5, 1.0))
+R.bone("saddle", "torso", at=SEAT)
+box("saddle_pad", "saddle", [16, 1, 14], "blanket_top", centre=tw((0, 9.0, 1.0)), wrot=(-PITCH, 0, 0))
+for s, n in SIDES:
+    box(f"saddle_skirt_{n}", "saddle", [1, 7, 12], "blanket", centre=tw((s * 8.75, 5.5, 1.0)), wrot=(-PITCH, 0, 0))
+    box(f"girth_{n}", "saddle", [1, 12, 2], "strap", centre=tw((s * 8.75, 0.0, 6.0)), wrot=(-PITCH, 0, 0))
+    box(f"stirrup_strap_{n}", "saddle", [1, 6, 1], "strap", centre=SEAT + np.array([s * 9.5, -4.0, 0.5]))
+    box(f"stirrup_{n}", "saddle", [1, 2, 3], "iron", centre=SEAT + np.array([s * 9.5, -7.5, 0.5]))
+box("seat_wedge", "saddle", [11, 4, 11], "leather", centre=SEAT + np.array([0, 0.0, 0.0]))
+box("seat", "saddle", [11, 1.5, 11], "leather_top", centre=SEAT + np.array([0, 2.75, 0.0]))
+box("pommel", "saddle", [5, 3, 2], "leather", centre=SEAT + np.array([0, 4.5, 5.5]), wrot=(-15, 0, 0))
+box("cantle", "saddle", [11, 3, 2], "leather", centre=SEAT + np.array([0, 4.0, -5.5]), wrot=(15, 0, 0))
+RIDER = SEAT + np.array([0, 3.5, 0.0])
+R.bone("rider", "saddle", at=RIDER)
+
+# ======================================================================= saddlebag chests (show only with a chest)
+for s, n in SIDES:
+    C = P0 + np.array([s * 11.5, 2.0, -5.0])
+    box(f"chest_{n}", "hips", [4, 8, 9], "chest_box", at=C)
+    box(f"chest_lid_{n}", f"chest_{n}", [5, 2, 10], "chest_lid", rel=(0, 4.0, 0))
+    box(f"chest_latch_{n}", f"chest_{n}", [1, 2, 2], "iron", rel=(s * 2.5, 2.0, 0))
+    box(f"chest_strap_{n}", f"chest_{n}", [1, 9, 2], "strap", centre=C + np.array([-s * 2.5, 6.5, 0]))
+
+
+# ======================================================================= palette
+LIGHT = {"dir": [-0.45, 1.0, 0.6], "strength": 0.5, "gradient": 0.3, "ao": 0.5, "ao_height": 6.0}
+LDIR = unit(LIGHT["dir"])
 FLAT = {"light": 0, "dark": 0}
 
-
-# ----------------------------------------------------------------------- the hide, texel by texel
-# Every face of the hide parts is generated as pixel art (a stamp covering the whole face), like a hand-painted vanilla
-# mob texture: yellow scales in simple two-tone rows (a lit first texel, a shadow row under each scale, each scale a
-# little lighter or darker than its neighbours, the odd glossy one), the dark green of the back running down the upper
-# flanks with a wobbly edge, green bands tapering down the flanks and round the tail, green plates with lit edges and
-# dark seams on the back, pale scutes under the belly. Light is painted in per face (tops lit, undersides dark, the
-# far sides a shade down) and the hide darkens toward the ground.
+# ----------------------------------------------------------------------- plumage, texel by texel
+# Every face of a plumage box is generated as pixel art: rows of overlapping contour feathers, laid in the direction the
+# plumage flows (down and back over the body, down the legs and arms, back along the tail). Each feather has a lit
+# fringe at its rounded tip, a darker shaft, a random tone of its own, and the root of the next row shows in shadow
+# under its tip. Colour zones (violet back, blue flanks, pale breast) are decided per feather, so their borders follow
+# the feathers' scalloped edges. Light is painted in per face (tops lit, undersides dark, the far side a shade down).
 BOX_FACES = {   # lowpix's box corners (sx, sy, sz) for TL, TR, BR, BL of each face, as seen from outside
     "front": [(-1, 1, 1), (1, 1, 1), (1, -1, 1), (-1, -1, 1)],
     "back": [(1, 1, -1), (-1, 1, -1), (-1, -1, -1), (1, -1, -1)],
@@ -273,30 +407,42 @@ BOX_FACES = {   # lowpix's box corners (sx, sy, sz) for TL, TR, BR, BL of each f
 }
 NORMALS = {"front": (0, 0, 1), "back": (0, 0, -1), "right": (1, 0, 0), "left": (-1, 0, 0), "top": (0, 1, 0),
            "bottom": (0, -1, 0)}
-LDIR = np.array(light["dir"], float) / np.linalg.norm(light["dir"])
-# per style: what the hide is (kind), its base tone, scale size, how much of it is green and where
+DOWN_BACK = (0, -1.0, -0.55)
 MAT = {
-    "scaly_body": {"kind": "hide", "tone": 4, "scale": (4, 3), "dorsal": 3, "bands": True},
-    "scaly_neck": {"kind": "hide", "tone": 4, "scale": (4, 3), "dorsal": 3},
-    "scaly": {"kind": "hide", "tone": 4, "scale": (2, 2)},
-    "scaly_low": {"kind": "hide", "tone": 3, "scale": (4, 3)},
-    "scaly_tail": {"kind": "hide", "tone": 4, "scale": (3, 3), "dorsal": 3, "rings": True},
-    "scaly_leg": {"kind": "hide", "tone": 4, "scale": (3, 3), "ground": True},
-    "scaly_shin": {"kind": "hide", "tone": 4, "scale": (2, 2), "ground": True},
-    "hammer": {"kind": "hide", "tone": 4, "scale": (3, 2), "dorsal": 1},
-    "snout": {"kind": "hide", "tone": 5, "scale": (2, 2), "roof": True},
-    "nose": {"kind": "hide", "tone": 5, "scale": (2, 1)},
-    "jaw": {"kind": "hide", "tone": 4, "scale": (2, 2), "gum": True},
-    "foot": {"kind": "hide", "tone": 3, "scale": (2, 2), "sole": True},
-    "belly": {"kind": "belly"},
-    "back": {"kind": "plates", "plate": (4, 3)},
-    "scute": {"kind": "plates", "plate": (3, 2), "tone": 4},
-    "brow": {"kind": "plates", "plate": (4, 1), "tone": 3},
+    # zones: list of (ramp, tone, test(world point, part-local point, half size)) checked in order; else the base
+    "plume_body": dict(kind="feathers", ramp="blue", tone=4, cell=(5, 4), flow=DOWN_BACK,
+                       zones=[("violet", 4, lambda w, l, h: l[1] > h[1] - 4.5 + 1.5 * math.sin(l[2] * 0.6)),
+                              ("pale", 3, lambda w, l, h: l[1] < -h[1] + 5.0 - 1.0 * math.sin(l[2] * 0.5)),
+                              ("pale", 4, lambda w, l, h: l[2] > h[2] - 4.0 + 1.0 * math.cos(l[0] * 0.5)
+                               and abs(l[0]) < 6.0 and l[1] < h[1] - 6.0)]),
+    "plume_back": dict(kind="feathers", ramp="violet", tone=4, cell=(4, 3), flow=DOWN_BACK,
+                       zones=[("blue", 4, lambda w, l, h: l[1] < -h[1] + 3.0)]),
+    "plume_neck": dict(kind="feathers", ramp="blue", tone=4, cell=(3, 2), flow=(0, -1.0, -0.2),
+                       zones=[("violet", 5, lambda w, l, h: l[2] < -h[2] + 2.0),
+                              ("pale", 5, lambda w, l, h: l[2] > h[2] - 2.0)]),
+    "plume_head": dict(kind="feathers", ramp="blue", tone=5, cell=(2, 2), flow=(0, -0.3, -1.0),
+                       zones=[("violet", 5, lambda w, l, h: l[1] > h[1] - 0.3),
+                              ("blue", 2, lambda w, l, h: abs(l[1] - 1.0 + 0.2 * (l[2] - 1.5)) < 0.8 and abs(l[0]) > 2.0),
+                              ("pale", 5, lambda w, l, h: l[1] < -h[1] + 2.0)]),
+    "plume_brow": dict(kind="feathers", ramp="violet", tone=4, cell=(2, 2), flow=(0, 0, -1.0)),
+    "plume_crest": dict(kind="feathers", ramp="violet", tone=5, cell=(2, 2), flow=(0, 0, -1.0)),
+    "plume_belly": dict(kind="feathers", ramp="pale", tone=3, cell=(3, 2), flow=(0, -1.0, -0.3)),
+    "plume_breast": dict(kind="feathers", ramp="pale", tone=3, cell=(3, 3), flow=(0, -1.0, -0.2),
+                         zones=[("blue", 5, lambda w, l, h: l[1] > h[1] - 2.0)]),
+    "plume_arm": dict(kind="feathers", ramp="blue", tone=4, cell=(3, 3), flow="limb",
+                      zones=[("violet", 4, lambda w, l, h: l[2] < 0.0),
+                             ("violet", 5, lambda w, l, h: (l[1] * 0.3) % 2.0 < 0.5)]),
+    "plume_thigh": dict(kind="feathers", ramp="blue", tone=4, cell=(3, 3), flow="limb",
+                        zones=[("violet", 4, lambda w, l, h: l[1] > h[1] - 3.0 + l[1] * 0),
+                               ("pale", 3, lambda w, l, h: l[2] < -h[2] + 2.5)]),
+    "plume_tail": dict(kind="feathers", ramp="blue", tone=4, cell=(3, 3), flow="limb", bands=(3.0, 0.42)),
+    "scales": dict(kind="scales", ramp="skin", tone=3, cell=(3, 2)),
+    "skin": dict(kind="scales", ramp="skin", tone=3, cell=(2, 2)),
 }
 
 
-def _seed(*keys):
-    return zlib.crc32("/".join(map(str, keys)).encode())
+def _seed(*k):
+    return zlib.crc32("/".join(map(str, k)).encode())
 
 
 def _lattice(x, y, z, seed):
@@ -304,7 +450,6 @@ def _lattice(x, y, z, seed):
 
 
 def soft_noise(p, cell=3.0, seed=0):
-    """Smooth 3D value noise in -1..1 (trilinear between hashed lattice values): soft clusters a few texels wide."""
     q = np.array(p, float) / cell
     b = np.floor(q).astype(int)
     f = q - b
@@ -318,200 +463,180 @@ def soft_noise(p, cell=3.0, seed=0):
     return v * 2 - 1
 
 
-def _wob(a, b, k=0.0):
-    """A smooth, deterministic wobble in -1..1 from two coordinates."""
-    return math.sin(a * 0.9 + k) * 0.6 + math.sin(b * 0.55 + a * 0.3 + 2.0 * k) * 0.4
-
-
-def hide_face(pid, style, face):
-    """The pixel art of one face of a hide part: rows of 'ramp:index' colour keys, one char per texel."""
+def plumage_face(pid, style, face):
     m = MAT[style]
-    size, off, Rw, at = BOXES[pid]
+    size, off, Rw, at = BOXINFO[pid]
     half = np.array(size, float) / 2
     C = [off + np.array(c) * half for c in BOX_FACES[face]]
     Wf = int(round(np.linalg.norm(C[1] - C[0]) * DENSITY))
     Hf = int(round(np.linalg.norm(C[3] - C[0]) * DENSITY))
-    nw = Rw @ np.array(NORMALS[face], float)
+    nl = np.array(NORMALS[face], float)
+    nw = Rw @ nl
     rng = random.Random(_seed(pid, face))
-    # the light painted per face: tops lit, undersides dark, the sides facing away a shade down
     ldot = float(nw @ LDIR)
     lit = 1 if nw[1] > 0.6 else -2 if nw[1] < -0.6 else (0 if ldot > -0.05 else -1)
-    sw, sh = m.get("scale", (3, 2))
+    # the flow, in the part's frame, laid onto this face
+    if m.get("flow") == "limb":
+        fl_ = np.array([0, -1.0, 0])                        # limbs: down the bone (local -Y)
+        if abs(nl[1]) > 0.5:
+            fl_ = np.array([0, 0, -1.0])
+    else:
+        fl_ = Rw.T @ unit(m.get("flow", (0, -1.0, 0)))
+    fa = fl_ - (fl_ @ nl) * nl
+    if np.linalg.norm(fa) < 0.25:
+        fa = Rw.T @ np.array([0, 0, -1.0])
+        fa = fa - (fa @ nl) * nl
+        if np.linalg.norm(fa) < 0.25:
+            fa = np.array([0, 1.0, 0]) - nl[1] * nl
+    fa = unit(fa)
+    fb = np.cross(nl, fa)
+    cw, ch = m["cell"]                                       # feather width (across) and length (along), texels
     g = [[None] * Wf for _ in range(Hf)]
-    scale_tone = {}
+    tones = {}
     for j in range(Hf):
         for i in range(Wf):
-            pl = C[0] + (C[1] - C[0]) * (i + 0.5) / Wf + (C[3] - C[0]) * (j + 0.5) / Hf     # part-local
-            pw = at + Rw @ pl                                                                   # world
-            kind = m["kind"]
-            ramp, tone = "fur", m.get("tone", 4)
-            if kind == "hide":
-                # where the hide is green: the back running down the upper flanks, bands, rings, the hammer's top
-                y_top = half[1] + off[1] - pl[1]           # texels down from the top of the part
-                green = False
-                if face == "top" and m.get("dorsal"):
-                    green = True
-                elif m.get("dorsal") and face != "bottom":
-                    edge = m["dorsal"] + (round(_wob(pw[2], pw[0]) * 1.2) if m["dorsal"] > 1 else 0)
-                    green = y_top < edge
-                if m.get("bands") and face in ("left", "right") and not green:
-                    # bands tapering from the green back down to points on the mid flank
-                    reach = (pl[1] - off[1] + half[1]) / (2 * half[1])     # 0 at the bottom .. 1 at the top
-                    w = 0.36 * min(1.0, max(0.0, (reach - 0.25) / 0.5))
-                    u = (pl[2] + 2.0 + _wob(pw[1], pw[2], 1.0) * 0.8) / 7.0
-                    green = (u - math.floor(u)) < w
-                if m.get("rings") and face != "bottom" and not green:
-                    u = (pl[2] + 1.0) / 4.0
-                    green = (u - math.floor(u)) < 0.35 and pl[1] - off[1] > -half[1] * 0.4
-                if green:
-                    ramp, tone = "moss", 3
-                # scales: rows of sw x sh scales, every other row shifted half a scale
-                row = j // sh
-                col = (i + (row % 2) * (sw // 2)) // sw
+            pl = C[0] + (C[1] - C[0]) * (i + 0.5) / Wf + (C[3] - C[0]) * (j + 0.5) / Hf
+            pw = at + Rw @ pl
+            a, b = float(pl @ fa) * DENSITY, float(pl @ fb) * DENSITY
+            ramp, tone = m["ramp"], m["tone"]
+            if m["kind"] == "feathers":
+                row = math.floor(a / ch)
+                shift = (row % 2) * cw / 2
+                col = math.floor((b + shift) / cw)
+                ca = a / ch - row                            # 0 at the root .. 1 at the tip
+                cb = (b + shift) / cw - col - 0.5            # -0.5 .. 0.5 across
+                tipline = 1.0 - 0.75 * (2 * cb) ** 2
+                under = ca > tipline                         # past this feather's rounded tip: the next row's root
+                if under:
+                    row += 1
+                    shift = (row % 2) * cw / 2
+                    col = math.floor((b + shift) / cw)
                 key = (row, col)
-                if key not in scale_tone:
-                    scale_tone[key] = rng.choice((-1, 1)) if rng.random() < 0.22 else 0
-                    if rng.random() < 0.05:
-                        scale_tone[key] = 2                       # the odd glossy scale
-                ci, cj = (i + (row % 2) * (sw // 2)) % sw, j % sh
-                tone += scale_tone[key] if scale_tone[key] < 2 else 0
-                if cj == sh - 1 and sh > 1 and ci != sw - 1:
-                    tone -= 1                                     # the shadow row under each scale, broken between
-                elif cj == 0 and ci == 0 and scale_tone[key] == 2 and lit >= 0:
-                    tone += 1                                     # a glossy scale's lit first texel
-                # soft clusters of a neighbouring tone, like a vanilla texture's noise
-                nz = soft_noise(pw, 3.0, _seed(style))
-                tone += 1 if nz > 0.55 else -1 if nz < -0.55 else 0
-                # contact shadow toward the ground, the sole of the foot, the inside of the mouth
-                if m.get("ground") and pw[1] < 3.0 and face not in ("top", "bottom"):
-                    tone -= 1
-                if m.get("sole") and face not in ("top",) and y_top >= 1.0:
-                    ramp, tone = "dark", 1 if face != "bottom" else 0
-                if m.get("roof") and face == "bottom":
-                    ramp, tone = "mouth", 0
-                if m.get("gum") and face == "top":
-                    ramp, tone = "mouth", 1
-            elif kind == "belly":
-                # pale scutes across the belly: 3 px rows, lit first row, a dark seam
-                cj = j % 3
-                tone = 6 if cj == 0 else 5 if cj == 1 else 4
-                if (i + (j // 3) * 2) % 7 == 0 and cj != 2:
-                    tone -= 1
-            elif kind == "plates":
-                # dark green plates with a lit upper edge and dark seams
-                pw_, ph_ = m["plate"]
-                row = j // ph_
-                col = (i + (row % 2) * (pw_ // 2)) // pw_
-                ci, cj = (i + (row % 2) * (pw_ // 2)) % pw_, j % ph_
+                if key not in tones:
+                    tones[key] = rng.choice((-1, 1)) if rng.random() < 0.2 else 0
+                    if rng.random() < 0.04:
+                        tones[key] = 2
+                # the feather's centre, to pick its colour zone
+                cc = pl - fa * ((ca - (0 if not under else 1) - 0.5) * ch / DENSITY) - fb * (cb * cw / DENSITY)
+                for zr, zt, test in m.get("zones", ()):
+                    if test(at + Rw @ cc, cc - off, half):
+                        ramp, tone = zr, zt
+                        break
+                if m.get("bands"):
+                    period, width = m["bands"]
+                    u = (cc[1] * -1.0) / period
+                    if u - math.floor(u) < width:
+                        ramp = "violet"
+                tone += tones[key] if abs(tones[key]) == 1 else 0
+                past = (ca - tipline) * ch if under else 0.0
+                if under and past < 1.0:
+                    tone -= 1                                # a dark line in the shadow under each tip
+                elif not under and (tipline - ca) * ch < 1.0:
+                    tone += 1                                # the lit fringe of the tip
+                elif not under and ch >= 3 and abs(cb) * cw < 0.5 and 0.3 < ca < tipline - 0.3:
+                    tone -= 1                                # the shaft
+                if tones[key] == 2 and not under:
+                    tone += 1                                # the odd glossy feather
+            else:                                            # scales: rows of square scutes, lit tops, dark seams
+                row = math.floor(-pl[1] * DENSITY / ch)
+                shift = (row % 2) * cw / 2
+                col = math.floor((b + shift) / cw)
                 key = (row, col)
-                if key not in scale_tone:
-                    scale_tone[key] = rng.choice((-1, 0, 0, 1))
-                ramp, tone = "moss", m.get("tone", 3) + scale_tone[key]
-                if cj == ph_ - 1 and ph_ > 1 or ci == pw_ - 1:
-                    tone -= 1                                     # dark seams
-                elif cj == 0 and ci == 0:
-                    tone += 1                                     # the lit corner of each plate
-                nz = soft_noise(pw, 3.0, _seed(style))
-                tone += 1 if nz > 0.6 else -1 if nz < -0.6 else 0
+                if key not in tones:
+                    tones[key] = rng.choice((-1, 0, 0, 1))
+                cj = (-pl[1] * DENSITY / ch) - row
+                ci = (b + shift) / cw - col
+                tone += tones[key]
+                if cj > 1 - 1.0 / ch * 1.01:
+                    tone -= 1
+                elif cj < 1.0 / ch and ci < 0.5:
+                    tone += 1
+            nz = soft_noise(pw, 4.0, _seed(style))
+            tone += 1 if nz > 0.72 else -1 if nz < -0.72 else 0
+            if pw[1] < 4.0 and face not in ("top",):
+                tone -= 1                                    # contact shadow near the ground
             tone += lit
-            n = len(ramps[ramp])
-            g[j][i] = (ramp, max(0, min(n - 1, tone)))
-    # crisp markings: a darker texel on the yellow side of every yellow-green border
-    out = [row[:] for row in g]
-    for j in range(Hf):
-        for i in range(Wf):
-            r_, t_ = g[j][i]
-            if r_ != "fur":
-                continue
-            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                if 0 <= i + di < Wf and 0 <= j + dj < Hf and g[j + dj][i + di][0] == "moss":
-                    out[j][i] = ("fur", max(0, t_ - 1))
-                    break
-    return out
+            g[j][i] = (ramp, max(0, min(len(RAMPS[ramp]) - 1, tone)))
+    return g
 
 
 def art_stamp(face, grid):
-    """A stamp covering the whole face, its colours keyed by single characters."""
-    keys, art = {}, []
     alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+    keys_, art = {}, []
     for row in grid:
         s = ""
         for ramp, tone in row:
             ref = f"{ramp}:{tone}"
-            if ref not in keys:
-                keys[ref] = alphabet[len(keys)]
-            s += keys[ref]
+            if ref not in keys_:
+                keys_[ref] = alphabet[len(keys_)]
+            s += keys_[ref]
         art.append(s)
-    return {"face": face, "at": "top-left", "art": art, "key": {v: k for k, v in keys.items()}}
+    return {"face": face, "at": "top-left", "art": art, "key": {v: k for k, v in keys_.items()}}
 
 
-# hand-placed features drawn over the generated hide
-FEATURES = {
-    # the upper lip: a dark smile line along its bottom edge, its corners turned up
-    "snout": [{"face": "front", "at": "bottom", "art": [
-        "..k................k..",
-        "...kkkkkkkkkkkkkkkk...",
-    ], "key": {"k": "fur:1"}}, {"faces": ["left", "right"], "at": "bottom", "art": ["kkk"], "key": {"k": "fur:1"}}],
-    # the nose: two wide dark nostrils on top of its front edge, a lit rim behind them (sniffer-like)
-    "nose": [{"face": "top", "at": "bottom", "art": [
-        "..ll....ll..",
-        "..kk....kk..",
-    ], "key": {"k": "dark:0", "l": "fur:6"}}],
-    # pale square toenails on the front of each foot
-    "foot": [{"face": "front", "at": "bottom", "art": [".tT.tT.tT", ".ss.ss.ss"],
-              "key": {"t": "teeth:2", "T": "teeth:1", "s": "teeth:0"}}],
-}
-
-
-def paint_hide():
-    for p in P:
+def paint_plumage():
+    for p in R.P:
         st = p.get("style")
-        if p["shape"] != "box" or not isinstance(st, str) or st not in MAT:
-            continue
-        p["paint"] = {"stamps": [art_stamp(f, hide_face(p["id"], st, f)) for f in BOX_FACES] + FEATURES.get(st, [])}
+        if p["shape"] == "box" and st in MAT:
+            p["paint"] = {"stamps": [art_stamp(f, plumage_face(p["id"], st, f)) for f in BOX_FACES]}
 
 
-paint_hide()
+paint_plumage()
 
-NOISE = {"id": "noise", "op": "noise", "scale": 1.2, "amount": 0.7}
-styles = {name: {"ramp": "fur", "tone": 4, "light": 0, "rim": FLAT} for name in MAT}
-styles.update({
-    "mouth": {"ramp": "mouth", "tone": 0.6, "light": 0.2, "rim": FLAT},
-    "chin": {"ramp": "fur", "tone": 4, "light": 0, "rim": FLAT},
-    "tongue": {"ramp": "mouth", "tone": 2.4, "light": 0.4, "rim": FLAT,
-               "layers": [dict(NOISE, amount=0.5),
-                          {"id": "groove", "op": "band", "axis": "x", "from": -0.1, "to": 0.1, "shift": -1.0,
-                           "faces": ["top"]}]},
-    "fur_card": {"ramp": "moss", "tone": 2, "light": 0.2, "rim": FLAT,
-                 "art_key": {"F": "moss:1", "f": "moss:3", "h": "moss:4"}},
-    "teeth": {"ramp": "teeth", "tone": 1, "light": 0.2, "rim": FLAT,
-              "art_key": {"T": "teeth:2", "t": "teeth:1", "g": "teeth:0"}},
-    # eyes: flat dark dots (one softer texel), drawn on a card just in front of the hammer's tip
-    "eye": {"ramp": "dark", "tone": 0, "light": 0, "rim": FLAT, "art_key": {"k": "dark:0", "l": "dark:1"}},
-    # a woven teal blanket: a gold border, a row of pale diamonds
-    "blanket": {"ramp": "blanket", "tone": 2.0, "rim": FLAT,
+# the bill's comb-like ridges: grooves running front to back over its top, a pale cutting edge along the front
+BILL_RIDGES = [{"face": "top", "at": "top-left", "art": [
+    "".join("d" if x % 3 == 0 else ("l" if x % 3 == 1 else ".") for x in range(24)) for _ in range(8)],
+    "key": {"d": "horn:2", "l": "horn:6"}},
+    {"face": "front", "at": "top-left", "art": ["l" * 24, "".join("d" if x % 3 == 0 else "m" for x in range(24)),
+                                                "m" * 24], "key": {"d": "horn:1", "l": "horn:7", "m": "horn:4"}}]
+NOISE = {"id": "noise", "op": "noise", "scale": 1.2, "amount": 0.6}
+STYLES = {name: {"ramp": MAT[name]["ramp"], "tone": MAT[name]["tone"], "light": 0, "rim": FLAT} for name in MAT}
+STYLES.update({
+    "plume": {"ramp": "blue", "tone": 4, "light": 0, "rim": FLAT},
+    "feather": {"ramp": "blue", "tone": 4, "light": 0, "rim": FLAT},
+    "beak": {"ramp": "horn", "tone": 4.0, "light": 0.6, "rim": {"light": 1, "dark": 1, "light_shift": 1, "dark_shift": -1},
+             "layers": [dict(NOISE, amount=0.5),
+                        {"id": "base", "op": "gradient", "axis": "z", "from": -1.0, "to": 1.0, "shift": 1.5}]},
+    "beak_top": {"ramp": "horn", "tone": 4.5, "light": 0.6, "rim": {"light": 1, "dark": 1, "light_shift": 1,
+                                                                    "dark_shift": -1},
+                 "stamps": BILL_RIDGES},
+    "mouth": {"ramp": "mouth", "tone": 1.5, "light": 0.3, "rim": FLAT},
+    "claw0": {"ramp": "blade", "tone": 2.6, "light": 0.6, "rim": {"light": 1, "dark": 1, "light_shift": 1,
+                                                                 "dark_shift": -1},
+              "layers": [dict(NOISE, amount=0.4),
+                         {"id": "edge", "op": "band", "axis": "z", "from": 0.55, "to": 1.01, "shift": 2.0,
+                          "faces": ["flanks"]}]},
+    "claw1": {"ramp": "blade", "tone": 4.0, "light": 0.6, "rim": {"light": 1, "dark": 1, "light_shift": 1,
+                                                                 "dark_shift": -1},
+              "layers": [dict(NOISE, amount=0.3),
+                         {"id": "edge", "op": "band", "axis": "z", "from": 0.4, "to": 1.01, "shift": 1.5,
+                          "faces": ["flanks"]}]},
+    "claw2": {"ramp": "blade", "tone": 5.6, "light": 0.5, "rim": {"light": 1, "dark": 0, "light_shift": 1},
+              "layers": [{"id": "edge", "op": "band", "axis": "z", "from": 0.2, "to": 1.01, "shift": 1.5,
+                          "faces": ["flanks"]}]},
+    "claw3": {"ramp": "blade", "tone": 6.6, "light": 0.5, "rim": {"light": 1, "dark": 0, "light_shift": 1},
+              "layers": [{"id": "edge", "op": "band", "axis": "z", "from": 0.0, "to": 1.01, "shift": 1.5,
+                          "faces": ["flanks"]}]},
+    "blanket": {"ramp": "blanket", "tone": 2.4, "rim": FLAT,
                 "layers": [dict(NOISE, amount=0.5),
                            {"id": "weave", "op": "stripes", "axis": "y", "period": 2.0, "width": 0.5, "shift": -0.6},
-                           {"id": "trim", "op": "band", "axis": "y", "from": -1.1, "to": -0.7, "ramp": "trim",
-                            "tone": 1.0, "faces": ["sides", "front", "back"]}],
-                "stamps": [{"faces": ["left", "right"], "at": [2, 2], "art": [
-                    "..s...s...s..",
-                    ".sWs.sWs.sWs.",
-                    "..s...s...s..",
-                ], "key": {"s": "trim:1", "W": "fur:7"}}]},
-    "blanket_top": {"ramp": "blanket", "tone": 2.4, "rim": FLAT,
+                           {"id": "trim", "op": "band", "axis": "y", "from": -1.1, "to": -0.65, "ramp": "trim",
+                            "tone": 1.0, "faces": ["sides", "front", "back"]}]},
+    "blanket_top": {"ramp": "blanket", "tone": 2.8, "rim": FLAT,
                     "layers": [dict(NOISE, amount=0.5),
                                {"id": "weave", "op": "stripes", "axis": "x", "period": 2.0, "width": 0.5,
                                 "shift": -0.6},
-                               {"id": "trim", "op": "band", "axis": "z", "from": 0.8, "to": 1.1, "ramp": "trim",
+                               {"id": "trim", "op": "band", "axis": "x", "from": 0.82, "to": 1.1, "ramp": "trim",
                                 "tone": 1.0},
-                               {"id": "trim_b", "op": "band", "axis": "z", "from": -1.1, "to": -0.8, "ramp": "trim",
+                               {"id": "trim_b", "op": "band", "axis": "x", "from": -1.1, "to": -0.82, "ramp": "trim",
                                 "tone": 1.0}]},
     "strap": {"ramp": "leather", "tone": 1.6, "light": 0.4, "rim": FLAT,
               "layers": [{"id": "edge", "op": "band", "axis": "x", "from": -1.1, "to": -0.6, "shift": 1.0}]},
     "leather": {"ramp": "leather", "tone": 2.4, "rim": {"light": 1, "dark": 1, "light_shift": 1, "dark_shift": -1},
-                "layers": [dict(NOISE, amount=0.6),
-                           {"id": "stitch", "op": "panel", "inset": 1, "shift": 1.0, "faces": ["top"]}]},
+                "layers": [dict(NOISE, amount=0.6)]},
+    "leather_top": {"ramp": "leather", "tone": 3.0, "rim": {"light": 1, "dark": 1, "light_shift": 1, "dark_shift": -1},
+                    "layers": [dict(NOISE, amount=0.6),
+                               {"id": "stitch", "op": "panel", "inset": 1, "shift": 1.0, "faces": ["top"]}]},
     "iron": {"ramp": "iron", "tone": 1.6, "rim": {"light": 1, "dark": 0, "light_shift": 1.4}},
     "chest_box": {"ramp": "wood", "tone": 2.2, "rim": FLAT,
                   "layers": [dict(NOISE, amount=0.6),
@@ -529,227 +654,343 @@ styles.update({
                               "tone": 1.8}]},
 })
 
+ANIM = {}
+
 
 # ======================================================================= animation
-def add(*poses):
-    out = {}
-    for p in poses:
-        for k, chans in p.items():
-            o = out.setdefault(k, {})
-            for ch, v in chans.items():
-                o[ch] = [a + b for a, b in zip(o.get(ch, [0, 0, 0]), v)]
-    return out
-
-
-def r(part_, x=0, y=0, z=0):
-    return {part_: {"r": [x, y, z]}}
-
-
-def pos(part_, x=0, y=0, z=0):
-    return {part_: {"p": [x, y, z]}}
-
-
-def sc(part_, x=0, y=0, z=0):
-    return {part_: {"s": [x, y, z]}}
-
-
 def both(base, x=0, y=0, z=0):
+    """Rotate base_l and base_r (`*` in base is the side): y and z mirrored, so one set of numbers is symmetric."""
     out = {}
     for s, n in SIDES:
         out[base.replace("*", n)] = {"r": [x, y * s, z * s]}
     return out
 
 
-def timeline(length, keys, loop=False, extra=()):
-    names = sorted({k for _, p, _ in keys for k in p})
-    tracks = []
-    for n in names:
-        for ch, cname in (("r", "rotation"), ("p", "position"), ("s", "scale")):
-            vals = [p.get(n, {}).get(ch, [0, 0, 0]) for _, p, _ in keys]
-            if all(abs(v) < 1e-9 for vec in vals for v in vec):
-                continue
-            ks = []
-            for (t, _, ease), v in zip(keys, vals):
-                k = [round(t, 4), [round(float(a), 3) for a in v]]
-                if ease:
-                    k.append(ease)
-                ks.append(k)
-            tracks.append({"part": n, "channel": cname, "keys": ks})
-    return {"length": length, "loop": loop, "tracks": tracks + list(extra)}
+def side(base, s, x=0, y=0, z=0):
+    return {base.replace("*", "l" if s > 0 else "r"): {"r": [x, y * s, z * s]}}
 
 
-def osc(part_, axis, amp, cycles, phase=0.0, bias=0.0, ch=None, shape=None):
-    o = {"amp": amp, "cycles": cycles, "phase": phase}
-    if bias:
-        o["bias"] = bias
-    if shape:
-        o["shape"] = shape
-    t = {"part": part_, "osc": o}
-    if axis:
-        t["axis"] = axis
-    if ch:
-        t["channel"] = ch
-    return t
+def ease(u):
+    return 0.5 - 0.5 * math.cos(math.pi * max(0.0, min(1.0, u)))
 
 
-def gait(length, legs, stride=18.0, lift=26.0, duty=0.62, samples=12):
-    """Keyed leg cycles: each leg sweeps back (+x) through its stance at a steady rate, then swings forward with the
-    knee lifted; the foot stays level on the ground and tips up as it leaves. legs: {leg key: phase}. Returns tracks
-    for leg_*, shin_* and foot_*."""
-    tracks = []
-    for k, ph in legs.items():
-        lk, sk, fk = [], [], []
-        for i in range(samples + 1):
-            t = i / samples
-            u = (t + ph) % 1.0
-            if u < duty:                               # stance: from -stride/2 (forward) to +stride/2 (back)
-                a = -stride / 2 + stride * (u / duty)
-                knee = 0.0
-            else:                                      # swing: back to front, knee up
-                v = (u - duty) / (1 - duty)
-                a = stride / 2 - stride * (0.5 - 0.5 * math.cos(math.pi * v))
-                knee = lift * math.sin(math.pi * v)
-            foot = -a - knee
-            T = round(t * length, 4)
-            lk.append([T, round(a - knee * 0.35, 3)])
-            sk.append([T, round(knee, 3)])
-            fk.append([T, round(foot + knee * 0.35 - knee * 0.25, 3)])
-        tracks.append({"part": f"leg_{k}", "axis": "x", "keys": lk, "ease": "linear"})
-        tracks.append({"part": f"shin_{k}", "axis": "x", "keys": sk, "ease": "linear"})
-        tracks.append({"part": f"foot_{k}", "axis": "x", "keys": fk, "ease": "linear"})
-    return tracks
+def sampled(length, fn, fps=24, loop=True, ease_="linear"):
+    """Tracks sampled from fn(t) -> pose dict {part: {"r"|"p": [x, y, z]}} (one track per part and channel)."""
+    n = max(2, int(round(length * fps)))
+    frames = [(length * k / n, fn(length * k / n)) for k in range(n + 1)]
+    if loop:
+        frames[-1] = (length, frames[0][1])
+    names = sorted({(p, ch) for _, f in frames for p, chans in f.items() for ch in chans})
+    out = []
+    for p, ch in names:
+        prev = None
+        ks = []
+        for t, f in frames:
+            v = np.array(f.get(p, {}).get(ch, [0, 0, 0]), float)
+            if ch == "r" and prev is not None:
+                v = prev + ((v - prev + 180) % 360 - 180)     # keep the angles continuous
+            prev = v
+            ks.append([round(t, 4), [round(float(a), 3) for a in v]])
+        out.append({"part": p, "channel": {"r": "rotation", "p": "position", "s": "scale"}[ch], "keys": ks,
+                    "ease": ease_})
+    return out
 
 
-REST = {}
-ANIM = {}
+# ----------------------------------------------------------------------- the legs: planted feet by IK
+LEG = {}
+for s, n in SIDES:
+    H, K, A, T = (R.F[f"{p}_{n}"][1].copy() for p in ("thigh", "shin", "tarsus", "foot"))
+    LEG[n] = dict(H=H, K=K, A=A, T=T, a=float(np.linalg.norm(K - H)), b=float(np.linalg.norm(A - K)),
+                  c=float(np.linalg.norm(T - A)), tdir=unit(T - A))
+
+
+def leg_pose(n, lift_hip=0.0, toe=(0.0, 0.0, 0.0), tarsus_pitch=0.0, foot_turn=0.0, tarsus_dir=None):
+    """Pose for leg n: the hip raised by `lift_hip` (the body's own offset), the foot moved by `toe` (world, from its
+    rest place), the tarsus tilted by `tarsus_pitch` degrees (+: its bottom swings back, the heel lifts) or laid along
+    `tarsus_dir`, the foot turned by `foot_turn` (+: toes curl down). Thigh and shin are solved by IK, the knee
+    forward."""
+    g = LEG[n]
+    H = g["H"] + np.array([0, lift_hip, 0])
+    T = g["T"] + np.array(toe, float)
+    if tarsus_dir is None:
+        tarsus_dir = rot_matrix((-tarsus_pitch, 0, 0)) @ g["tdir"]
+    tdir = unit(tarsus_dir)
+    A = T - tdir * g["c"]
+    A[0] = g["A"][0]
+    a, b = g["a"], g["b"]
+    v = A - H
+    v2 = np.array([v[2], v[1]])                       # (z, y) in the leg's plane
+    D = float(np.clip(np.linalg.norm(v2), abs(a - b) + 1e-3, a + b - 1e-3))
+    base = math.atan2(v2[1], v2[0])
+    alpha = math.acos(max(-1.0, min(1.0, (a * a + D * D - b * b) / (2 * a * D))))
+    cands = [base + alpha, base - alpha]
+    ang = max(cands, key=lambda q: math.cos(q))      # the knee forward (+z)
+    Kz, Ky = H[2] + a * math.cos(ang), H[1] + a * math.sin(ang)
+    K = np.array([g["K"][0], Ky, Kz])
+    dirs = [K - H, A - K, T - A]
+    return chain_pose(R, [f"thigh_{n}", f"shin_{n}", f"tarsus_{n}"], dirs, keep=(f"foot_{n}",),
+                      turn=(foot_turn, 0, 0))
+
+
+def gait(length, stride, lift, duty, bob, lean=0.0, phases=(0.0, 0.5), flight=0.0, fps=24):
+    """A bird's walk or run: each foot planted and sliding back through its stance, then lifted high and swung
+    forward with the toes curled; the hips bob (lowest as a foot lands), the torso rolls over the planted foot."""
+    def fn(t):
+        u0 = t / length
+        out = {}
+        # the hips: down on landing, up through mid-stance (vaulting over the leg), up in the flight of a run
+        hip = 0.0
+        for ph in phases:
+            u = (u0 + ph) % 1.0
+            hip += -bob * math.cos(2 * math.pi * u / duty) * 0.5 if u < duty else flight * math.sin(
+                math.pi * (u - duty) / (1 - duty))
+        hip /= len(phases)
+        out["body"] = {"p": [0, hip, 0]}
+        for (s, n), ph in zip(SIDES, phases):
+            u = (u0 + ph) % 1.0
+            if u < duty:                                         # stance
+                w = u / duty
+                z = stride / 2 - stride * w
+                y = 0.0
+                tp = -12 + 40 * w                                # the tarsus tips back, the heel lifts at the end
+                ft = 0.0 if w < 0.8 else -(w - 0.8) / 0.2 * 18   # rolling onto the toes
+            else:                                                # swing
+                w = (u - duty) / (1 - duty)
+                z = -stride / 2 + stride * ease(w)
+                y = lift * math.sin(math.pi * w) ** 0.8
+                tp = 28 - 40 * ease(w)
+                ft = 35 * math.sin(math.pi * min(1.0, w * 1.15))  # toes curled while the foot is up
+            out.update(leg_pose(n, hip, (0, y, z), tp, ft))
+        return out
+    return sampled(length, fn, fps=fps)
+
+
+# ----------------------------------------------------------------------- shared bits
 TAIL = ["tail_0", "tail_1", "tail_2"]
-FUR_SWAY = ["back_fur_l", "back_fur_r", "mane_l", "mane_r"]
-BLINK = [[0, [0, 0, 0]], [0.05, [0, -0.85, 0], "out"], [0.15, [0, 0, 0], "in"]]   # eyes squashed shut
+NECKS = ["neck_0", "neck_1", "neck_2"]
+CLAW_ROOTS = [f"claw_{n}{c}_0" for _, n in SIDES for c in range(3)]
+BLINK = [[0, [0, 0, 0]], [0.06, [0, -0.85, 0], "out"], [0.16, [0, 0, 0], "in"]]
 
 
 def blink(t0):
     return [[round(t0 + k[0], 4)] + k[1:] for k in BLINK]
 
 
-def fur_sway(amp, cycles, phase=0.0):
-    """The long fur swings a little behind the body (z on the side fringes)."""
-    return [{"part": p, "axis": "z", "raw": True, "osc": {"amp": amp, "cycles": cycles,
-                                                         "phase": phase + 0.08 * i}} for i, p in enumerate(FUR_SWAY)]
+def blinks(length, at):
+    return {"parts": ["eye_l", "eye_r"], "channel": "scale",
+            "keys": [[0, [0, 0, 0]]] + [k for t in at for k in blink(t)] + [[length, [0, 0, 0]]]}
 
 
-# idle: slow deep breaths, a long look around, blinks, a lazy chew, the tail swaying
+def claw_curl(amount):
+    """Hook the sickle claws closed, back towards the wrist (+), or open them forward and down (-)."""
+    out = {}
+    for _, n in SIDES:
+        for c in range(3):
+            for k in range(1, 4):
+                out[f"claw_{n}{c}_{k}"] = {"r": [amount * (0.6 + 0.2 * k), 0, 0]}
+    return out
+
+
+def claw_fan(amount):
+    """Fan the three blades of each hand apart (+) like a reel's bats."""
+    out = {}
+    for s, n in SIDES:
+        out[f"claw_{n}0_0"] = {"r": [amount, 0, -s * amount * 0.5]}
+        out[f"claw_{n}2_0"] = {"r": [-amount, 0, s * amount * 0.5]}
+    return out
+
+
+# idle (4 s): slow breaths, a look round with the long neck, blinks, the crest flicking, the blades clicking
 L = 4.0
 ANIM["idle"] = {"length": L, "loop": True, "tracks": [
-    osc("body", None, [0.012, 0.022, 0.006], 2, ch="scale"),
-    osc("belly", None, [0.03, 0.06, 0.01], 2, 0.1, ch="scale"),
-    {"part": "neck", "axis": "y", "keys": [[0, 0], [0.8, 10], [1.7, 10], [2.4, -8], [3.3, -8], [4.0, 0]],
-     "ease": "smooth"},
-    {"part": "head", "axis": "z", "keys": [[0, 0], [0.9, -5], [1.6, -5], [2.5, 4], [3.2, 4], [4.0, 0]],
-     "ease": "smooth"},
-    osc("neck", "x", 2.0, 1, 0.2),
-    {"parts": ["eye_l", "eye_r"], "channel": "scale",
-     "keys": [[0, [0, 0, 0]]] + blink(1.1) + blink(3.4) + [[4.0, [0, 0, 0]]]},
-    {"part": "jaw", "axis": "x", "keys": [[0, 0], [2.0, 0], [2.15, 7], [2.3, 1], [2.45, 6], [2.6, 0], [4.0, 0]]},
-    {"part": "teeth_lower", "channel": "position", "keys": [[0, [0, 0, 0]], [2.0, [0, 0, 0]], [2.15, [0.5, 0, 0]],
-                                                            [2.3, [-0.5, 0, 0]], [2.45, [0.5, 0, 0]],
-                                                            [2.6, [-0.5, 0, 0]], [2.8, [0, 0, 0]], [4.0, [0, 0, 0]]]},
-    {"parts": TAIL, "wave": {"axis": "y", "amp": 6, "cycles": 1, "lag": 0.12, "growth": 1.3}},
+    osc("torso", None, [0.012, 0.02, 0.008], 2, ch="scale"),
+    osc("belly", None, [0.03, 0.05, 0.01], 2, 0.1, ch="scale"),
+    keys("neck_0", "y", [[0, 0], [0.9, 12], [1.8, 12], [2.6, -10], [3.4, -10], [4.0, 0]]),
+    keys("neck_2", "x", [[0, 0], [0.9, -6], [1.8, -2], [2.6, 5], [3.4, 2], [4.0, 0]]),
+    keys("head", "z", [[0, 0], [1.0, -8], [1.7, -8], [2.7, 6], [3.3, 6], [4.0, 0]]),
+    osc("neck_1", "x", 2.0, 2, 0.2),
+    blinks(L, (1.3, 3.5)),
+    keys("crest", "x", [[0, 0], [2.0, 0], [2.12, -14], [2.3, 0], [2.42, -8], [2.6, 0], [4.0, 0]]),
+    keys("jaw", "x", [[0, 0], [3.0, 0], [3.1, 6], [3.25, 0], [4.0, 0]]),
+    {"parts": TAIL, "wave": {"axis": "y", "amp": 5, "cycles": 1, "lag": 0.12, "growth": 1.3}},
     {"parts": TAIL, "wave": {"axis": "x", "amp": 2, "cycles": 2, "lag": 0.1}},
-] + fur_sway(2.0, 2)}
+    osc("arm_l", "x", 2.5, 1, 0.0), osc("arm_r", "x", 2.5, 1, 0.5),
+    keys("claw_l1_1", "x", [[0, 0], [1.4, 0], [1.5, -14], [1.62, 0], [1.72, -10], [1.85, 0], [4.0, 0]]),
+    keys("claw_r1_1", "x", [[0, 0], [2.9, 0], [3.0, -12], [3.15, 0], [4.0, 0]]),
+]}
 
-# walk: a slow, heavy diagonal walk; the body bobs twice a stride and rolls, the head nods, the tail and fur swing
-L = 1.6
-ANIM["walk"] = {"length": L, "loop": True, "tracks": gait(L, {"fl": 0.0, "br": 0.08, "fr": 0.5, "bl": 0.58}) + [
-    osc("body", None, [0, 0.6, 0], 2, 0.1, ch="position", shape="bounce"),
-    osc("body", "z", 2.0, 1, 0.0),
-    osc("body", "x", 0.8, 2, 0.2),
-    osc("neck", "x", -3.0, 2, 0.25),
-    osc("head", "x", -2.0, 2, 0.35),
-    osc("neck", "y", 3.0, 1, 0.1),
-    {"parts": TAIL, "wave": {"axis": "y", "amp": 7, "cycles": 1, "lag": 0.12, "growth": 1.3}},
-    {"parts": TAIL, "wave": {"axis": "x", "amp": 1.5, "cycles": 2, "lag": 0.1}},
-] + fur_sway(4.0, 2, 0.2)}
+# walk (1.4 s): a bird's gait: feet planted and rolled off the toes, the hips bob, the head bobs (holds, then
+# thrusts), the long arms swing a little and the claws trail, the tail sways over the planted foot
+L = 1.4
+WALK_STRIDE, WALK_DUTY = 18.0, 0.6
+ANIM["walk"] = {"length": L, "loop": True, "tracks": gait(L, WALK_STRIDE, 6.0, WALK_DUTY, 1.2) + [
+    osc("torso", "z", 2.5, 1, 0.0),
+    osc("torso", "y", 3.0, 1, 0.25),
+    osc("torso", "x", -1.5, 2, 0.1),
+    {"part": "neck_0", "axis": "x", "osc": {"amp": 5.0, "cycles": 2, "phase": 0.0, "shape": "saw"}},
+    {"part": "head", "axis": "x", "osc": {"amp": -5.0, "cycles": 2, "phase": 0.0, "shape": "saw"}},
+    osc("neck_1", "y", 3.0, 1, 0.3),
+    osc("arm_l", "x", 7.0, 1, 0.5), osc("arm_r", "x", 7.0, 1, 0.0),
+    osc("forearm_l", "x", -4.0, 1, 0.6), osc("forearm_r", "x", -4.0, 1, 0.1),
+    {"parts": [f"claw_{n}{c}_1" for _, n in SIDES for c in range(3)], "wave": {"axis": "x", "amp": 4, "cycles": 2,
+                                                                                "lag": 0.05}},
+    {"parts": TAIL, "wave": {"axis": "y", "amp": 6, "cycles": 1, "lag": 0.12, "growth": 1.25}},
+    {"parts": TAIL, "wave": {"axis": "x", "amp": 2.0, "cycles": 2, "lag": 0.1}},
+    osc("crest", "x", 4.0, 2, 0.15),
+]}
 
-# run: a heavy, rocking canter; the body pitches, the head pumps, the tail streams out behind, the fur flies
+# run (0.8 s): long bounding strides with a moment in the air, the body levelled out and leaning into it, the neck
+# stretched forward, the arms folded up with the blades tucked, the tail streaming out
 L = 0.8
-ANIM["run"] = {"length": L, "loop": True, "tracks": gait(L, {"fl": 0.0, "fr": 0.12, "bl": 0.5, "br": 0.62},
-                                                       stride=34.0, lift=46.0, duty=0.45) + [
-    osc("body", None, [0, 1.4, 0], 2, 0.15, ch="position", shape="bounce", bias=[0, 0.4, 0]),
-    osc("body", "x", 4.0, 1, 0.1),
-    osc("neck", "x", -6.0, 1, 0.25, bias=-4),
-    osc("head", "x", -4.0, 1, 0.35),
-    {"part": "jaw", "axis": "x", "osc": {"amp": 3, "cycles": 1, "phase": 0.3, "bias": 4}},
-    {"parts": TAIL, "wave": {"axis": "x", "amp": 5, "cycles": 1, "lag": 0.12, "growth": 1.2, "bias": 6}},
+RUN_STRIDE, RUN_DUTY = 30.0, 0.42
+RUN_LEAN = add(r("torso", 14), r("neck_0", 12), r("neck_1", -6), r("neck_2", -14), r("head", -6),
+               both("arm_*", -28, 0, 6), both("forearm_*", -40), claw_curl(14), r("tail_0", -12), r("tail_1", -4),
+               r("crest", 18))
+ANIM["run"] = {"length": L, "loop": True, "tracks": gait(L, RUN_STRIDE, 10.0, RUN_DUTY, 2.0, flight=2.5) + [
+    {"part": p, "channel": "rotation", "keys": [[0, v["r"]], [L, v["r"]]], "ease": "linear"}
+    for p, v in RUN_LEAN.items()] + [
+    osc("torso", "x", 3.0, 2, 0.1),
+    osc("torso", "z", 2.0, 1, 0.0),
+    osc("neck_0", "x", -5.0, 2, 0.2),
+    osc("head", "x", 5.0, 2, 0.25),
+    osc("arm_l", "x", 6.0, 1, 0.5), osc("arm_r", "x", 6.0, 1, 0.0),
+    {"parts": TAIL, "wave": {"axis": "x", "amp": 4, "cycles": 2, "lag": 0.1, "growth": 1.2}},
     {"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 1, "lag": 0.1}},
-] + fur_sway(7.0, 2, 0.3)}
+    osc("crest", "x", 8.0, 2, 0.2),
+]}
 
-# graze (1.5 s): neck down, the wide mouth to the ground, crop crop (the jaw opens, snaps shut with a tug), back up
-DOWN = add(r("neck", 14), r("head", 3), r("body", 2))
-OPEN = add(DOWN, r("jaw", 18), r("head", -6), pos("teeth_lower", 0, 0, 0.4))
-SHUT = add(DOWN, r("jaw", 0), r("head", -6), r("neck", -3), pos("teeth_lower", 0, 0, -0.3))
-ANIM["graze"] = timeline(1.5, [(0.0, REST, None), (0.35, DOWN, "ease"), (0.5, OPEN, "out"), (0.62, SHUT, "in"),
-                               (0.78, OPEN, "out"), (0.9, SHUT, "in"), (1.05, DOWN, "ease"), (1.5, REST, "ease")],
-                         extra=[{"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 1, "lag": 0.12}}])
+REST = {}
 
-# chomp (0.8 s, harvesting): dip and bite twice, the rows of teeth shearing side to side
-DIP = add(r("neck", 9), r("head", 6))
-BITE_O = add(DIP, r("jaw", 20), r("head", -6), pos("teeth_upper", 0.6, 0, 0), pos("teeth_lower", -0.6, 0, 0.5))
-BITE_S = add(DIP, r("jaw", 0), r("head", 4), pos("teeth_upper", -0.6, 0, 0), pos("teeth_lower", 0.6, 0, -0.3),
-             sc("head", 0.03, -0.04, 0))
-ANIM["chomp"] = timeline(0.8, [(0.0, REST, None), (0.12, DIP, "out"), (0.22, BITE_O, "out"), (0.32, BITE_S, "in"),
-                               (0.44, BITE_O, "out"), (0.54, BITE_S, "in"), (0.8, REST, "ease")])
+# graze (1.5 s): leans in, the long neck reaching down, the scoop of a bill cropping twice, back up
+DOWN = add(r("torso", 18), r("neck_0", 26), r("neck_1", 22), r("neck_2", 10), r("head", 8), both("arm_*", -34),
+           both("hand_*", -20), claw_curl(14))
+OPEN = add(DOWN, r("jaw", 22), r("head", -6))
+SHUT = add(DOWN, r("jaw", 0), r("head", 6), r("neck_2", -4))
+ANIM["graze"] = timeline(1.5, [(0.0, REST, None), (0.38, DOWN, "ease"), (0.52, OPEN, "out"), (0.64, SHUT, "in"),
+                               (0.8, OPEN, "out"), (0.92, SHUT, "in"), (1.08, DOWN, "ease"), (1.5, REST, "ease")],
+                         extra=[{"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 1, "lag": 0.12}}],
+                         lock=False)
 
-# shove (0.8 s): wind up to the right, a big sideways sweep of the hammer to the left, recover
-WIND = add(r("neck", 6, -16, 0), r("head", 0, -10, 8), r("body", 0, -4, 2))
-SWEEP = add(r("neck", 8, 28, 0), r("head", 4, 20, -14), r("body", 0, 8, -3), r("jaw", 6))
-ANIM["shove"] = timeline(0.8, [(0.0, REST, None), (0.2, WIND, "out"), (0.42, SWEEP, "in"),
-                               (0.55, add(SWEEP, r("head", 0, 4, -2)), "out"), (0.8, REST, "ease")],
-                         extra=[{"parts": TAIL, "wave": {"axis": "y", "amp": -6, "cycles": 1, "lag": 0.1}}])
+# rake (1.0 s, harvesting): leans over the crop and reels it in: each arm swings up and forward, then the blades
+# come down through the crop and sweep back towards the body, the two arms half a beat apart like a reel's bats
+L = 1.0
 
-# sit: lies down in a big contented sprawl (front legs out in front, hind legs splayed out behind), head resting low,
-# breathing slowly, eyes half closed
-LIE = add(pos("body", 0, -6.0, 0),
-          both("leg_f*", -75), both("shin_f*", 0), both("foot_f*", 75),
-          both("leg_b*", 66, 0, 6), both("shin_b*", 8), both("foot_b*", -60),
-          r("neck", -12), r("head", 6), r("tail_0", 12), r("tail_1", 8, 16), r("tail_2", 4, 20),
-          sc("eye_l", 0, -0.5, 0), sc("eye_r", 0, -0.5, 0))
-ANIM["sit"] = timeline(3.0, [(0.0, LIE, None), (3.0, LIE, None)], loop=True, extra=[
-    osc("body", None, [0.012, 0.025, 0.006], 1, ch="scale"),
-    osc("belly", None, [0.04, 0.08, 0.01], 1, 0.1, ch="scale"),
+
+def rake_pose(t):
+    out = add(r("torso", 9 + 2 * math.sin(4 * math.pi * t / L)), r("neck_0", 10), r("neck_1", 8), r("neck_2", 6),
+              r("head", 10 + 3 * math.sin(4 * math.pi * t / L + 1)), r("jaw", 4), claw_curl(14), both("hand_*", -8))
+    w = min(1.0, t / 0.12) * min(1.0, (L - t) / 0.12)       # ease in and out of the reel
+    for s, n in SIDES:
+        a = 2 * math.pi * (t / L * 2 + (0.0 if s > 0 else 0.5))
+        # the reel: up and forward (-x), down through the crop, back (+x) along the ground
+        sh = -30 * math.cos(a) - 24
+        fa = -25 * math.sin(a) - 14
+        hd = 20 * math.sin(a + 0.6)
+        out = add(out, side("arm_*", s, sh * w, 0, 8 * w), side("forearm_*", s, fa * w), side("hand_*", s, hd * w),
+                  {f"claw_{n}{c}_1": {"r": [(-10 * math.sin(a + 1.2) - 6) * w, 0, 0]} for c in range(3)})
+    return out
+
+
+ANIM["rake"] = {"length": L, "loop": False, "tracks": sampled(L, rake_pose, fps=24, loop=False, ease_="linear") + [
+    {"parts": TAIL, "wave": {"axis": "y", "amp": 5, "cycles": 2, "lag": 0.1}},
+]}
+
+# shove (0.8 s, herding): winds up to its right, then both arms sweep across to its left low and wide like a plough,
+# the blades lowered, and recovers
+WIND = add(r("torso", 6, -12, 4), r("neck_0", 0, -10), both("arm_*", -20), side("arm_*", 1, -30, 0, -10),
+           side("arm_*", -1, -10, 0, 25), claw_curl(-10))
+SWEEP = add(r("torso", 10, 22, -5), r("neck_0", 4, 14), r("head", 0, 8, -6), both("arm_*", -38),
+            side("arm_*", 1, 0, 0, 30), side("arm_*", -1, 0, 0, -20), both("forearm_*", -10), claw_curl(-14))
+ANIM["shove"] = timeline(0.8, [(0.0, REST, None), (0.22, WIND, "out"), (0.42, SWEEP, "in"),
+                               (0.55, add(SWEEP, r("torso", 0, 4)), "out"), (0.8, REST, "ease")],
+                         extra=[{"parts": TAIL, "wave": {"axis": "y", "amp": -7, "cycles": 1, "lag": 0.1}}],
+                         lock=False)
+
+# threat (2.0 s): crouches, then rears up with the arms flung wide and high, the blades fanned, the crest and the tail
+# fan raised, the beak wide open; holds it, shuddering; then settles
+CROUCH = add(r("torso", 10), both("arm_*", -14, 0, -4), r("neck_0", 10), r("neck_1", -6), claw_curl(16),
+             r("crest", 10))
+REAR = add(r("torso", -20), r("neck_0", -18), r("neck_1", 10), r("neck_2", -6), r("head", -14), r("jaw", 30),
+           both("arm_*", -70, -10, 55), both("forearm_*", -40), both("hand_*", -15), claw_fan(16), claw_curl(-18),
+           r("crest", -28), r("tail_0", -14), r("tail_1", -8), r("tail_2", -10))
+REAR2 = add(REAR, r("torso", -3), both("arm_*", -5, 0, 6), r("jaw", -6), r("head", -4))
+ANIM["threat"] = timeline(2.0, [(0.0, REST, None), (0.28, CROUCH, "ease"), (0.56, REAR, "out"),
+                                (0.9, REAR2, "ease"), (1.2, REAR, "ease"), (1.5, REAR2, "ease"), (2.0, REST, "ease")],
+                          extra=[{"parts": ["crest"], "channel": "scale",
+                                  "keys": [[0, [0, 0, 0]], [0.56, [0, 0.25, 0]], [1.5, [0, 0.25, 0]],
+                                           [2.0, [0, 0, 0]]]},
+                                 {"parts": [f"tail_fan_{k}" for k in range(5)], "channel": "rotation",
+                                  "keys": [[0, [0, 0, 0]], [0.56, [-18, 0, 0]], [1.5, [-18, 0, 0]], [2.0, [0, 0, 0]]]},
+                                 osc("head", "z", 3.0, 8, 0.0)],
+                          lock=False)
+
+# preen (3.0 s): turns its long neck round to its left arm, lifted a little, and combs the flight feathers with its
+# bill in quick nibbles, then shakes out its plumage
+L = 3.0
+TURN = add(r("neck_0", 4, 30, 0), r("neck_1", 18, 30, 0), r("neck_2", 22, 18, 0), r("head", 20, 10, 10),
+           side("arm_*", 1, -18, 0, 24), side("forearm_*", 1, -10))
+NIB_O = add(TURN, r("jaw", 14), r("head", -4, 2, 0))
+NIB_S = add(TURN, r("jaw", 0), r("head", 5, -2, 0))
+SHAKE = add(r("crest", -18))
+ANIM["preen"] = timeline(L, [(0.0, REST, None), (0.5, TURN, "ease"), (0.7, NIB_O, "out"), (0.82, NIB_S, "in"),
+                             (0.94, NIB_O, "out"), (1.06, NIB_S, "in"), (1.18, NIB_O, "out"), (1.3, NIB_S, "in"),
+                             (1.42, NIB_O, "out"), (1.54, NIB_S, "in"), (1.9, REST, "ease"), (2.2, SHAKE, "out"),
+                             (3.0, REST, "ease")],
+                         extra=[
+                                {"part": "torso", "axis": "z", "keys": [[0, 0], [2.0, 0], [2.1, 5], [2.2, -5],
+                                                                        [2.3, 4], [2.4, -4], [2.5, 2], [2.6, 0],
+                                                                        [3.0, 0]], "ease": "linear"},
+                                {"part": "neck_1", "axis": "y", "keys": [[0, 0], [2.0, 0], [2.1, -8], [2.2, 8],
+                                                                         [2.3, -6], [2.4, 6], [2.5, 0], [3.0, 0]],
+                                 "ease": "linear"},
+                                {"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 3, "lag": 0.08}},
+                                blinks(L, (2.7,))],
+                         lock=False)
+
+# sit (loop): rests on its belly like a brooding bird, the legs folded under it (the shins along the ground), the
+# arms folded against the chest with the blades tucked, the neck in a low curve, eyes half shut, breathing slowly
+SIT_DROP = -15.0
+
+
+def sit_pose(t):
+    out = {"body": {"p": [0, SIT_DROP, 0]}}
+    for s, n in SIDES:
+        out.update(leg_pose(n, SIT_DROP, (0, 0.5, 5.0), tarsus_dir=(0, -0.12, 1.0), foot_turn=8))
+    out = add(out, r("torso", -4), both("arm_*", -45, 0, -6), both("forearm_*", -60), both("hand_*", -60),
+              claw_curl(-34), r("neck_0", 34), r("neck_1", -24), r("neck_2", 18), r("head", 6), r("tail_0", 12),
+              r("tail_1", 6), r("crest", 10), sc("eye_l", 0, -0.5, 0), sc("eye_r", 0, -0.5, 0))
+    return out
+
+
+ANIM["sit"] = {"length": 3.0, "loop": True, "tracks": sampled(3.0, sit_pose, fps=2, loop=True) + [
+    osc("torso", None, [0.012, 0.025, 0.006], 1, ch="scale"),
+    osc("belly", None, [0.04, 0.07, 0.01], 1, 0.1, ch="scale"),
     osc("head", "z", 2.0, 1, 0.2),
-])
-
+]}
 spec = {
     "name": "Harvester",
-    "description": "The Winterworks Harvester: a big, gentle prehistoric herbivore with a huge hammerhead-shark-like "
-                   "head, small flat dot eyes at the ends of the hammer, a broad nose, a shovel mouth that hides its "
-                   "cropping teeth until it opens, a scaly mustard-yellow body on four thick legs with a dark green "
-                   "plated back, square scutes down the spine and a banded tail, short mossy fringes. "
-                   "Vanilla Minecraft mob style: chunky boxes, flat dot eyes, a small palette, clean scale rows. "
-                   "Saddle and saddlebag chests are separate bones the game shows or hides. Minecraft pixel units, "
-                   "density 1: exports 1:1 to a vanilla entity model.",
+    "description": "The Winterworks Harvester: a two-legged therizinosaur-like plant eater with a harvester for a "
+                   "face (a broad scoop of a beak with comb ridges and horn tines) and long arms ending in huge "
+                   "sickle claws fanned like a harvester's reel. Blue and purple plumage painted feather by "
+                   "feather, a violet crest, banded flight and tail feathers, shaggy down on the thighs and neck. "
+                   "Saddle and saddlebag chests are bones the game shows or hides. Minecraft pixel units, density 2.",
     "author": "lowpix example", "license": "CC0-1.0",
     "density": DENSITY,
-    "budget": {"tris": 1200, "colors": 56},
-    "light": light,
+    "budget": {"tris": 2600, "colors": 96},
+    "light": LIGHT,
     "brush": {"off": True},
     "defaults": {"paint": {"dither": 0.0}},
     "minecraft": {"fps": 12},
     "anim_ground_tolerance": 1.0,
-    "render": {"background": "#2a2f3a", "hero": [-36, 20], "shadow": 0.5},
-    "palette": {"ramps": ramps},
-    "styles": styles,
-    "parts": P,
+    "render": {"background": "#2a2f3a", "hero": [-38, 16], "shadow": 0.5},
+    "palette": {"ramps": RAMPS},
+    "styles": STYLES,
+    "parts": R.P,
     "animations": ANIM,
 }
 
-
-def dumps(obj):
-    return json.dumps(obj, indent=1)
-
+FEET = [p["id"] for p in R.P if p["id"].startswith(("foot_", "toe_", "hallux_"))]
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "examples", "harvester.json")
-    with open(out, "w") as fh:
-        fh.write(dumps(spec))
-    print(out, len(P), "parts")
+    finish(spec, out, feet=FEET, lock=False)

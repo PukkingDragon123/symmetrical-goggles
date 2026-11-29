@@ -1,35 +1,19 @@
 {
   "name": "Whale",
-  "parts": 65,
-  "instances": 65,
-  "faces": 135,
-  "triangles": 270,
-  "vertices_flat": 540,
-  "vertices_unique": 168,
+  "parts": 83,
+  "instances": 83,
+  "faces": 237,
+  "triangles": 474,
+  "vertices_flat": 948,
+  "vertices_unique": 322,
   "atlas": [
     1024,
     1024
   ],
-  "atlas_fill": 0.39,
+  "atlas_fill": 0.589,
   "texel_density": 1.0,
-  "colors_used": 20,
+  "colors_used": 27,
   "palette": {
-    "whale": [
-      "#3b3e45",
-      "#43474e",
-      "#4c5058",
-      "#555a62",
-      "#5f646c",
-      "#6a6f77",
-      "#757a82"
-    ],
-    "belly": [
-      "#7d8189",
-      "#8a8e95",
-      "#979ba1",
-      "#a5a8ad",
-      "#b3b6ba"
-    ],
     "gum": [
       "#6b3a43",
       "#7d4650",
@@ -49,23 +33,57 @@
     "glint": [
       "#9a9aa4",
       "#d9d9df"
+    ],
+    "barn": [
+      "#3a3a36",
+      "#6e6c64",
+      "#9d9a8e",
+      "#c4c0b2",
+      "#e2dfd2"
+    ],
+    "whaleglow": [
+      "#1b5b6e",
+      "#2b8aa0",
+      "#59c0cf",
+      "#a8ecf0"
+    ],
+    "whale": [
+      "#34373e",
+      "#3d4148",
+      "#464a52",
+      "#50545c",
+      "#5a5f67",
+      "#656a72",
+      "#71767e"
+    ],
+    "belly": [
+      "#7a7e86",
+      "#888c93",
+      "#969aa0",
+      "#a5a8ad",
+      "#b4b7bb"
+    ],
+    "scarp": [
+      "#8a8f96",
+      "#a6aab0",
+      "#c2c5c9"
     ]
   },
   "bounds": {
     "min": [
-      -104.0,
+      -119.401,
       0.0,
-      -244.0
+      -314.503
     ],
     "max": [
-      104.0,
+      119.401,
       96.0,
-      204.0
+      212.5
     ],
     "size": [
-      208.0,
+      238.802,
       96.0,
-      448.0
+      527.003
     ]
   },
   "warnings": [],
@@ -85,6 +103,16 @@
     "torso_b",
     "torso_m",
     "torso_c",
+    "flank_l",
+    "flank_low_l",
+    "flank_keel_l",
+    "flank_r",
+    "flank_low_r",
+    "flank_keel_r",
+    "rump",
+    "rump_low",
+    "rump_keel",
+    "tail_bevel",
     "deck",
     "throat",
     "head",
@@ -92,6 +120,8 @@
     "skull_b",
     "rostrum",
     "snout",
+    "brow_bevel",
+    "chin_bevel",
     "rostrum_b",
     "blowhole",
     "spout",
@@ -99,16 +129,17 @@
     "eye_r",
     "jaw",
     "jaw_bone",
+    "jaw_tip",
+    "mouth",
+    "teeth_l",
+    "teeth_r",
+    "teeth_front",
     "jaw_front",
     "jaw_b",
     "chin",
     "chin_barnacles_0",
     "chin_barnacles_1",
     "chin_barnacles_2",
-    "mouth",
-    "teeth_l",
-    "teeth_r",
-    "teeth_front",
     "lip_up",
     "splash_guard",
     "eye_patch_l",
@@ -137,6 +168,11 @@
     "keel_up",
     "keel_low",
     "dorsal",
+    "knuckle_0",
+    "knuckle_1",
+    "knuckle_2",
+    "tail_2",
+    "tail_stem",
     "fluke",
     "fluke_root",
     "fluke_l",
