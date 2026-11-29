@@ -13,7 +13,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 
 /**
  * Client side of the Living End's bosses (docs/END_UPDATE.md sections 5, 10, 11): the eclipse (sky, light, fog,
- * motes, sounds), the Monolith's renderer, the dragon's light beam and its second pair of wings
+ * motes, sounds), the Monolith's renderer and its aura particles, the dragon's light beam and its second pair of wings
  * (mixin.client.endboss.DragonModelMixin), and the dev screenshot harness (EndBossShots).
  */
 public final class EndBossClient {
@@ -36,6 +36,8 @@ public final class EndBossClient {
         EntityRendererRegistry.register(EndEntities.MONOLITH_HAND, MonolithHandRenderer::new);
         EntityRendererRegistry.register(EndEntities.DRAGON_LIGHT_BEAM, DragonLightBeamRenderer::new);
         ParticleFactoryRegistry.getInstance().register(EndParticles.ECLIPSE_MOTE, EclipseMoteParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(EndParticles.MONOLITH_MOTE, MonolithAuraParticle.MoteProvider::new);
+        ParticleFactoryRegistry.getInstance().register(EndParticles.MONOLITH_HAZE, MonolithAuraParticle.HazeProvider::new);
         EclipseClient.init();
         EndBossShots.init();
         MonolithShots.init();

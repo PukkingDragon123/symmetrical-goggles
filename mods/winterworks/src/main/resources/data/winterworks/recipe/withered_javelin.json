@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "B",
+    "R"
+  ],
+  "key": {
+    "S": {
+      "item": "winterworks:withered_spearhead"
+    },
+    "B": {
+      "item": "winterworks:gilded_binding"
+    },
+    "R": {
+      "item": "minecraft:blaze_rod"
+    }
+  },
+  "result": {
+    "id": "winterworks:withered_javelin",
+    "count": 1
+  }
+}

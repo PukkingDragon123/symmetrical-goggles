@@ -44,7 +44,8 @@
       "dev.lowpix.winterworks.test.WhaleTests",
       "dev.lowpix.winterworks.test.SoulBullTests",
       "dev.lowpix.winterworks.test.HarvesterTests",
-      "dev.lowpix.winterworks.test.OceanFarmTests"
+      "dev.lowpix.winterworks.test.OceanFarmTests",
+      "dev.lowpix.winterworks.test.JavelinTests"
     ]
   },
   "mixins": [

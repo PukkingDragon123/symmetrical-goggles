@@ -1,0 +1,21 @@
+{
+  "description": {
+    "translate": "enchantment.winterworks.skewer"
+  },
+  "supported_items": "#winterworks:enchantable/withered_javelin",
+  "primary_items": "#winterworks:enchantable/withered_javelin",
+  "weight": 10,
+  "max_level": 3,
+  "min_cost": {
+    "base": 1,
+    "per_level_above_first": 10
+  },
+  "max_cost": {
+    "base": 50,
+    "per_level_above_first": 0
+  },
+  "anvil_cost": 1,
+  "slots": [
+    "mainhand"
+  ]
+}

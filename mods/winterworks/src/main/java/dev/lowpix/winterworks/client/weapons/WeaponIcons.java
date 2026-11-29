@@ -17,7 +17,9 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class WeaponIcons {
     public static final ResourceLocation FANG_DAGGER = icon("fang_dagger");
-    public static final ResourceLocation NETHERITE_SPEAR = icon("netherite_spear");
+    /** The Withered Javelin: vanilla's trident recoloured at atlas build time, hotter per Soul Heat stack (0-3). */
+    public static final ResourceLocation[] WITHERED_JAVELIN = {icon("withered_javelin"), Winterworks.id("item/withered_javelin_icon_heat_1"),
+            Winterworks.id("item/withered_javelin_icon_heat_2"), Winterworks.id("item/withered_javelin_icon_heat_3")};
     public static final ResourceLocation MONOLITH_WAND = icon("monolith_wand");
     public static final ResourceLocation OBSIDIAN_SHIELD = icon("obsidian_shield");
     public static final ResourceLocation SNOWBALL_LAUNCHER = icon("snowball_launcher");
@@ -30,8 +32,15 @@ public final class WeaponIcons {
     }
 
     static void init() {
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(FANG_DAGGER, NETHERITE_SPEAR, MONOLITH_WAND, OBSIDIAN_SHIELD,
-                SNOWBALL_LAUNCHER, LIONFISH_DART));
+        ModelLoadingPlugin.register(ctx -> {
+            ctx.addModels(FANG_DAGGER, MONOLITH_WAND, OBSIDIAN_SHIELD, SNOWBALL_LAUNCHER, LIONFISH_DART);
+            ctx.addModels(WITHERED_JAVELIN);
+        });
+    }
+
+    /** The javelin's icon for `heat` Soul Heat stacks. */
+    public static ResourceLocation javelin(int heat) {
+        return WITHERED_JAVELIN[Math.max(0, Math.min(3, heat))];
     }
 
     /**
