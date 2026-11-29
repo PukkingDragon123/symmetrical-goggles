@@ -93,6 +93,7 @@ public final class EndGearClient {
         });
         EndGearShots.init();
         GliderShots.init();
+        Round3Shots.init();
     }
 
     /** The local player is petrified: no turning, no input, no attacking or using. */

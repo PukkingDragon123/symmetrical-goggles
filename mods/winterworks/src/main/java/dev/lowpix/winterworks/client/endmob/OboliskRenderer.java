@@ -8,9 +8,10 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 
 /**
- * The Obolisk (lowpix model `obolisk`: a living 2 x 4 block, density 1, texture 128 x 128): `disguised` (a leaning
- * pillar, brow shut over the eyes), `rise`, `idle`, `walk`, `slam` and `settle`, driven by its phase. Its eyes, crying
- * obsidian and the light in its mouth glow; disguised, they only smoulder and the shut eyes stay hidden behind the brow.
+ * The Obolisk (lowpix model `obolisk`, examples/src/obolisk.py: the one-eyed obsidian monolith, density 2, texture
+ * 256 x 512): `disguised` (an obsidian outcrop: legs folded out, shoulders slumped, the eye shut), `rise`, `idle`,
+ * `walk`, `slam` and `settle`, driven by its phase. Its blazing eye and every crying-obsidian texel (veins, specks,
+ * crystal cores, the socket's rim, the tears) glow; disguised, the glow only smoulders and the shut eye stays dark.
  */
 public class OboliskRenderer extends EndMobRenderer<Obolisk> {
     public OboliskRenderer(EntityRendererProvider.Context ctx) {
@@ -54,7 +55,7 @@ public class OboliskRenderer extends EndMobRenderer<Obolisk> {
                     walk("walk", limbSwing, limbAmount, 1.5f, 2.5f);
                     play(e.idleState, "idle", age, 1f);
                     float yaw = Mth.clamp(headYaw, -20f, 20f) * Mth.DEG_TO_RAD;
-                    get("eye").ifPresent(p -> p.x += yaw * 2f);   // the eyes follow you a little (< 1 px)
+                    get("pupil").ifPresent(p -> p.x += yaw * 2f);   // the iris follows you a little (the lids clip it)
                 }
             }
         }
