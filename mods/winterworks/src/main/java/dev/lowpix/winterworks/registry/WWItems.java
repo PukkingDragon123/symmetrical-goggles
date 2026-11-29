@@ -51,6 +51,8 @@ public final class WWItems {
     public static final Item FUR_LEGGINGS = reg("fur_leggings", fur(net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
     public static final Item FUR_BOOTS = reg("fur_boots", fur(net.minecraft.world.item.ArmorItem.Type.BOOTS));
     public static final Item MAULER_FANG = reg("mauler_fang", new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final Item FROST_CRYSTAL = reg("frost_crystal", new dev.lowpix.winterworks.boss.FrostCrystalItem(
+            new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final Item FANG_DAGGER = reg("fang_dagger", new dev.lowpix.winterworks.dagger.FangDaggerItem(new Item.Properties()
             .stacksTo(1).durability(1200).rarity(Rarity.EPIC)
             .attributes(dev.lowpix.winterworks.dagger.FangDaggerItem.createAttributes())));
@@ -179,6 +181,7 @@ public final class WWItems {
                         out.accept(FUR_LEGGINGS);
                         out.accept(FUR_BOOTS);
                         out.accept(MAULER_FANG);
+                        out.accept(FROST_CRYSTAL);
                         out.accept(FANG_DAGGER);
                         out.accept(ANCIENT_ICE);
                         out.accept(ICICLE);
