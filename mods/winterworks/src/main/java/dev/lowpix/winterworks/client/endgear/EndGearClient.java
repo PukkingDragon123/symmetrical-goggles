@@ -50,6 +50,8 @@ public final class EndGearClient {
         pf.register(EndParticles.GLIDER_SPARK, s -> new GliderParticle.Provider(s, GliderParticle.Kind.SPARK));
         pf.register(EndParticles.GLIDER_EMBER, s -> new GliderParticle.Provider(s, GliderParticle.Kind.EMBER));
         pf.register(EndParticles.END_POLLEN, s -> new GliderParticle.Provider(s, GliderParticle.Kind.POLLEN));
+        pf.register(EndParticles.WAND_MOTE, s -> new WandParticle.Provider(s, WandParticle.Kind.MOTE));
+        pf.register(EndParticles.WAND_RUNE, s -> new WandParticle.Provider(s, WandParticle.Kind.RUNE));
         HudRenderCallback.EVENT.register(GliderHud::render);
         ItemTooltipCallback.EVENT.register((stack, ctx, type, lines) -> {
             if (stack.is(EndItems.END_POLLEN)) {
@@ -65,10 +67,16 @@ public final class EndGearClient {
 
         KeyBindingHelper.registerKeyBinding(DRAGON_BREATH);
         ClientPlayNetworking.registerGlobalReceiver(EndGearPayloads.WandBeam.TYPE, (payload, ctx) -> GearEffects.onBeam(payload));
+        ClientPlayNetworking.registerGlobalReceiver(EndGearPayloads.WandSummon.TYPE, (payload, ctx) -> WandFx.onSummon(payload));
+        ClientPlayNetworking.registerGlobalReceiver(EndGearPayloads.WandFizzle.TYPE, (payload, ctx) -> WandFx.onFizzle(payload));
         WorldRenderEvents.AFTER_ENTITIES.register(GearEffects::renderBeams);
+        WorldRenderEvents.AFTER_ENTITIES.register(WandFx::render);
+        WorldRenderEvents.LAST.register(WandFx::frame);
+        HudRenderCallback.EVENT.register(WandFx::hud);
         HudRenderCallback.EVENT.register(PetrifyShell::hud);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             GearEffects.tickGliders(mc);
+            WandFx.tick(mc);
             while (DRAGON_BREATH.consumeClick()) {
                 if (mc.player != null && mc.player.getVehicle() instanceof Dragonling d && d.isTeen()
                         && ClientPlayNetworking.canSend(EndGearPayloads.DragonBreath.TYPE)) {
@@ -92,6 +100,7 @@ public final class EndGearClient {
             }
         });
         EndGearShots.init();
+        WandShots.init();
         GliderShots.init();
         Round3Shots.init();
     }

@@ -7,7 +7,65 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "winterworks:oyster_cluster"
+          "name": "winterworks:oyster_cluster",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 2,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 3,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "3"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 4,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "4"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [
@@ -22,7 +80,65 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "winterworks:pearl"
+          "name": "winterworks:pearl",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 1,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "1"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 2,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "2"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 3,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "3"
+                  }
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 4,
+              "add": false,
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "winterworks:oyster_cluster",
+                  "properties": {
+                    "oysters": "4"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

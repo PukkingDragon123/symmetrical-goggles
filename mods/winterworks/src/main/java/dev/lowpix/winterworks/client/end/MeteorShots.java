@@ -298,7 +298,7 @@ final class MeteorShots {
                 Vec3 to = e.getBoundingBox().getCenter();
                 dev.lowpix.winterworks.end.Petrify.freeze(e, 200, true);
                 net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p,
-                        new dev.lowpix.winterworks.endgear.EndGearPayloads.WandBeam(wandTip, to, false));
+                        new dev.lowpix.winterworks.endgear.EndGearPayloads.WandBeam(p.getId(), wandTip, to, false));
             }
         });
         stepTicks(2);

@@ -27,6 +27,8 @@ public final class EndGearFeature {
 
     public static void init() {
         PayloadTypeRegistry.playS2C().register(EndGearPayloads.WandBeam.TYPE, EndGearPayloads.WandBeam.CODEC);
+        PayloadTypeRegistry.playS2C().register(EndGearPayloads.WandSummon.TYPE, EndGearPayloads.WandSummon.CODEC);
+        PayloadTypeRegistry.playS2C().register(EndGearPayloads.WandFizzle.TYPE, EndGearPayloads.WandFizzle.CODEC);
         PayloadTypeRegistry.playC2S().register(EndGearPayloads.DragonBreath.TYPE, EndGearPayloads.DragonBreath.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(EndGearPayloads.DragonBreath.TYPE, (payload, ctx) -> {
             if (ctx.player().getVehicle() instanceof Dragonling d && d.isOwnedBy(ctx.player())) {

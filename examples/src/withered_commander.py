@@ -333,10 +333,10 @@ def tear(w, at, art):
             {"face": "front", "at": [w - at[0] - n, at[1]], "art": [r[::-1] for r in art], "key": {}}]
 
 
-# ======================================================================= the spear (shared with netherite_spear.py)
+# ======================================================================= the spear (the Commander's own)
 def build_spear(R, parent, at, wrot=(0, 0, 0)):
     """The commander's netherite spear in the frame of a `spear` bone at `at` (the grip; world), standing up along its
-    local +Y (the player's Netherite Spear, examples/src/netherite_spear.py, is the same design at density 4).
+    local +Y (the Withered Javelin the player throws has its own model: examples/src/withered_javelin.py).
     Returns the local tip height."""
     part, bone, card = R.part, R.bone, R.card
     bone("spear", parent, at=at, wrot=wrot)

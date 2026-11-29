@@ -5,20 +5,25 @@ Javelin").
     python examples/src/withered_javelin_icons.py                 # the icons (written into the mod)
     python examples/src/withered_javelin_icons.py --preview DIR   # also the icons at 8x and in a hotbar strip, in DIR
 
-* **withered_javelin_icon** (and _heat_1.._3): the javelin on the tool diagonal, point up and to the right: a leaf
-  blade of blackened netherite (a honed, lit upper edge, a shaded lower half, a gold inlay down its middle), a
-  netherite socket, a gold collar with two swept lugs, a haft of blaze rod (glowing core, ringed segments) wound with
-  gold wire at the grip, a gold band and ferrule and a gold butt spike, and the Commander's little crimson
-  swallow-tailed pennant hanging under the collar. With Soul Heat the blade takes soul fire: one stack lights its
-  honed edge, two its inlay too, three set the whole blade burning teal.
-* **withered_spearhead**: the head alone, bigger: the leaf blade with its inlay, the collar and lugs, and the socket,
-  ringed in gold, where the haft would go.
+The icons match the 3D model (examples/src/withered_javelin.py):
+
+* **withered_javelin_icon** (and _heat_1.._3): the javelin on the tool diagonal, point up and to the right: a gold
+  butt point and ferrule; a glowing blaze-rod haft (a hot core, segment seams, two white-hot ember bands, three tiny
+  embers floating off it) wrapped at the grip in the Gilded Binding (crimson wound with gold wire between gold
+  rings); a gold collar and a gold cage round a white-hot soul flame, two gold-edged crimson ribbons hanging from it;
+  the charcoal wither-skull socket with soul-fire eyes; and the slender wither-black netherite blade: a honed edge
+  wrapped in a soul-fire glow, gold trim along its lower edges, a dark channel of soul-fire runes down its middle.
+  Soul Heat: one stack turns the edge white-hot, two fill the rune channel with soul fire (and brighten the eyes and
+  the flame), three set the whole blade burning with flames licking off the point.
+* **withered_spearhead**: the head alone, bigger: the skull socket (gem-like soul-fire eyes, a dark nose and shut
+  mouth, a gold crown, small gold horns) and the blade with its glow, trim and runes; the socket's open mouth, ringed
+  in gold, where the haft goes.
 * **gilded_binding**: a grip wrapping off its haft: a short sleeve of crimson leather wound with gold wire, its open
   end showing the dark inside, two loose wire ends curling off the other.
 
 Drawn from shapes along the diagonal (u along the javelin, v across it) so every edge is a clean 45-degree stair; light
-from the top left; every outline pixel is the darkest shade of the colour it borders (never black); no
-anti-aliasing, no noise.
+from the top left; every outline pixel is the darkest shade of the colour it borders (never black; round the blade's
+honed edge it is the soul-fire glow); no anti-aliasing, no noise.
 """
 from __future__ import annotations
 
@@ -40,6 +45,9 @@ RAMPS = {
     "blaze": ["#6a2404", "#a03c04", "#cf5c08", "#ec8612", "#ffbe28", "#fff09a"],
     "crimson": ["#4a1018", "#6e1a24", "#93242e", "#b8343a", "#d4544c", "#e88a72"],
     "soul": ["#164e57", "#1d6a74", "#2fb3be", "#56d8d6", "#7af2ea", "#e6fff9"],
+    "bone": ["#302f33", "#3e3d42", "#525157", "#6a696f", "#8a898e", "#acabaf"],
+    # the blade's honed edge: netherite tones whose "outline" is the soul-fire glow round the blade
+    "edge": ["#2fb3be", "#3a2f35", "#4d4247", "#66595e", "#8e8185", "#c2b6b8"],
 }
 
 
@@ -106,97 +114,146 @@ def shade(v, lit=4, mid=3, dark=2, edge=None):
 
 
 # ====================================================================== the pieces (u along, v across)
-def leaf(u, v, u0, u1, width, widest=0.35):
-    """A leaf blade from u0 (its base) to u1 (its point): its half-width at u, or None outside it."""
+def leaf(u, u0, u1, width, widest=0.3):
+    """A slender blade from u0 (its base) to u1 (its point): its half-width at u, or None outside it."""
     t = (u - u0) / (u1 - u0)
     if not 0.0 <= t <= 1.0:
         return None
     if t < widest:
-        hw = width * (0.45 + 0.55 * math.sin(t / widest * math.pi / 2))
-    else:
-        hw = width * ((1 - t) / (1 - widest)) ** 0.9
-    return hw
+        return width * (0.5 + 0.5 * math.sin(t / widest * math.pi / 2))
+    return width * ((1 - t) / (1 - widest)) ** 0.85
 
 
-def blade(u, v, u0, u1, width, inlay_to):
-    hw = leaf(u, v, u0, u1, width)
+def blade(u, v, u0, u1, width, stacks, trim_to=0.5, runes=()):
+    """The wither-black netherite blade: a soul-fire edge (lit above, shaded below), gold trim inside it on the lower
+    part, a dark channel down the middle with soul-fire runes at `runes` (u values), the netherite between.
+
+    Soul Heat: 1 makes the edge white-hot and the honed upper edge catch; 2 fills the rune channel with soul fire;
+    3 sets the whole blade burning teal."""
+    hw = leaf(u, u0, u1, width)
     if hw is None or abs(v) > hw:
         return None
-    if abs(v) <= 1 and u < inlay_to:
-        return ("gold", 4 if v <= 0 else 3)          # the gold inlay down the middle
-    if abs(v) > hw - 1.0:
-        return ("netherite", 5 if v < 0 else 1)      # the honed edge: lit above, dark below
-    return ("netherite", 3 if v < 0 else 2)
+    t = (u - u0) / (u1 - u0)
+    lit = v < 0
+    edge = abs(v) > hw - 1.0
+    inner = not edge and abs(v) > hw - 2.0
+    chan = abs(v) <= 1 and t < 0.88
+    if edge:                                                     # the honed edge (its outline is the soul glow)
+        return ("soul", 5 if lit else 4) if stacks >= 1 else ("edge", 5 if lit else 3)
+    if inner and t < trim_to:
+        return ("gold", 4 if lit else 2)                         # gold trim along the lower edges
+    if chan and u in runes:
+        return ("soul", min(5, 3 + (1 if stacks >= 1 else 0) + (1 if stacks >= 2 else 0)))
+    if stacks >= 3:
+        return ("soul", 1 if chan else (3 if lit else 2))        # the whole blade burns
+    if chan:
+        return ("soul", 1) if stacks >= 2 else ("netherite", 1)  # the rune channel
+    if inner:
+        if stacks >= 1:
+            return ("soul", 2 if lit else 1)                     # the honed edge catches the fire
+        return ("netherite", 5 if lit else 2)                    # the honed upper edge
+    return ("netherite", 3 if lit else 2)
 
 
-def heat_blade(cv, stacks, inlay_to, u_of):
-    """Soul Heat on a drawn blade: 1 lights the honed edge, 2 the inlay too, 3 the whole blade."""
-    if stacks <= 0:
-        return
-    for y in range(N):
-        for x in range(N):
-            p = cv.px[y][x]
-            if not p:
-                continue
-            u = u_of(x, y)
-            if p[0] == "netherite" and u >= inlay_to - 12 and (stacks >= 3 or p[1] in (5,)):
-                cv.px[y][x] = ("soul", {5: 5, 3: 4, 2: 2, 1: 1, 0: 0}.get(p[1], p[1]) if stacks >= 3 else 4)
-            elif p[0] == "gold" and stacks >= 2 and u >= inlay_to - 12 and p[1] in (3, 4):
-                cv.px[y][x] = ("soul", 5 if p[1] == 4 else 4)
+def skull(u, v, u0, u1, half, eyes, dark, stacks, crown=True):
+    """The wither-skull socket from u0 (its jaw) to u1 (|v| <= half), its face toward the viewer and its crown toward
+    the point: charcoal bone lit from the top left, darker toward the jaw, gem-like soul-fire eyes at `eyes`
+    ({(u, v): soul tone}, hotter with Soul Heat), the nose and mouth at `dark`, and a gold crown band on top."""
+    if not (u0 <= u < u1 and abs(v) <= half):
+        return None
+    if (u, v) in eyes:
+        return ("soul", min(5, eyes[(u, v)] + (1 if stacks >= 2 else 0)))
+    if (u, v) in dark:
+        return ("bone", 0)
+    if crown and u >= u1 - 1:
+        return ("gold", 4 if v < 0 else (3 if v == 0 else 2))   # the crown band
+    return ("bone", (3 if v < -1 else (2 if v <= 1 else 1)) + (1 if u >= u1 - 3 and v < 0 else 0))
+
+
+def horns(u, v, u0, length, base, rise=0.5, top=None):
+    """Two small gold horns swept up from the skull's temples toward the point."""
+    for s in (-1, 1):
+        if u0 <= u <= u0 + length and base <= s * v <= base + (u - u0) * rise and (top is None or s * v <= top):
+            return ("gold", 4 if s < 0 else 2)
+    return None
+
+
+def cage(u, v, u0, u1, stacks):
+    """The gold cage (two bars, bowed out in the middle) round a soul flame, white-hot at its heart."""
+    if not u0 <= u < u1:
+        return None
+    mid = abs(u - (u0 + u1 - 1) / 2) < 1.6
+    bar = 3 if mid else 2
+    if abs(v) == bar:
+        return ("gold", 4 if v < 0 else 2)
+    if abs(v) < bar:
+        if abs(v) <= 1 and mid:
+            return ("soul", 5 if v <= 0 or stacks >= 1 else 4)
+        return ("soul", 3 + (1 if stacks >= 2 else 0) if v < 0 else 2 + (1 if stacks >= 1 else 0))
+    return None
 
 
 # ====================================================================== the javelin
-BLADE = (10, 30)        # the javelin's blade, base to point (u)
-INLAY_TO = 23
+# u: the butt point -30 .. the blade's point 31
+BUTT, FERRULE, HAFT, BINDING = (-30, -27), (-27, -25), (-25, 0), (-22, -13)
+EMBER_BANDS = (-10, -4)
+COLLAR_LO, CAGE, COLLAR_HI, SKULL, BLADE = (0, 2), (2, 7), (7, 9), (9, 13), (13, 31)
+RUNES = (17, 20, 23, 26)
+
+
+def ribbons(cv):
+    """Two gold-edged crimson ribbons hanging from under the collar, the near one longer, their tails drifting back
+    toward the butt."""
+    for x0, length, lit in ((17, 7, 1), (19, 5, 0)):
+        for d in range(length):
+            dx = -1 if d >= length - 2 else 0                    # the tail drifts back
+            cv.set(x0 + dx, 17 + d, "gold", 3 + lit)             # the gold edge
+            cv.set(x0 + 1 + dx, 17 + d, "crimson", (4 if d < 2 else (3 if d < length - 2 else 2)) - (1 - lit))
 
 
 def javelin(stacks=0):
     cv = Canvas()
-
-    # the pennant first (the haft crosses in front of it): it hangs straight down from under the collar, a gold hem
-    # along the top, a gold mark, a swallow tail
-    for k, (x, length) in enumerate(((16, 7), (17, 6), (18, 6), (19, 7))):
-        top = 33 - x                                   # just under the haft's lower edge
-        cv.set(x, top, "gold", 3)
-        for d in range(1, length):
-            if k in (1, 2) and d == length - 1:
-                continue                               # the notch of the swallow tail
-            cv.set(x, top + d, "crimson", (4, 3, 3, 2)[k] if d < length - 2 else (3, 2, 2, 1)[k])
-    cv.set(17, 18, "gold", 4)
-    cv.set(18, 18, "gold", 3)
+    ribbons(cv)
 
     def body(u, v):
-        if -30 <= u < -26 and abs(v) <= (u + 30) * 0.5:              # the butt spike
+        if BUTT[0] <= u < BUTT[1] and abs(v) <= (u - BUTT[0]) * 0.6:            # the gold butt point
             return ("gold", 4 if v < 0 else 2)
-        if -26 <= u < -23 and abs(v) <= 2:                            # the ferrule
+        if FERRULE[0] <= u < FERRULE[1] and abs(v) <= 2:                       # the ferrule
             return ("gold", shade(v, 4, 3, 2))
-        if -20 <= u < -10 and abs(v) <= 2:                            # the grip: crimson leather wound with gold wire
-            if (u + 20) % 3 == 0:
-                return ("gold", 4 if v < 0 else (3 if v == 0 else 2))
+        if BINDING[0] <= u < BINDING[1] and abs(v) <= 2:                       # the Gilded Binding
+            if u in (BINDING[0], BINDING[1] - 1):
+                return ("gold", shade(v, 5, 3, 2))                             # its rings
+            if (u - BINDING[0]) % 3 == 0:
+                return ("gold", 4 if v < 0 else (3 if v == 0 else 2))          # a turn of gold wire
             return ("crimson", 4 if v < -1 else (3 if v < 1 else 2))
-        if -23 <= u < 8 and abs(v) <= 1:                              # the haft: blaze rod
-            if u in (-9, -8, -1, 0):                                  # gold bands
-                return ("gold", shade(v, 4, 3, 2))
-            if (u + 23) % 6 == 5:
-                return ("blaze", 1 if v >= 0 else 2)                  # the rod's segment rings
+        if any(b <= u < b + 2 for b in EMBER_BANDS) and HAFT[0] <= u < HAFT[1] and abs(v) <= 2:
+            return ("blaze", 5 if abs(v) <= 1 else (4 if v < 0 else 2))        # an ember band, white-hot
+        if HAFT[0] <= u < HAFT[1] and abs(v) <= 1:                             # the haft: a glowing blaze rod
+            if (u - HAFT[0]) % 6 == 5:
+                return ("blaze", 2 if v < 0 else (3 if v == 0 else 1))         # a segment seam
             return ("blaze", 3 if v < 0 else (4 if v == 0 else 2))
-        if 6 <= u < 9 and abs(v) <= 2:                                # the collar
+        if COLLAR_LO[0] <= u < COLLAR_LO[1] and abs(v) <= 2:
             return ("gold", shade(v, 5, 3, 2))
-        if 8 <= u < 11 and abs(v) <= 1:                               # the socket
-            return ("netherite", shade(v, 4, 3, 2))
-        for s in (-1, 1):                                             # the lugs, swept toward the point
-            if 8 <= u <= 11 and 3 <= s * v <= 3 + (u - 8) * 0.7 and s * v <= 5:
-                return ("gold", 4 if s < 0 else 2)
-        return blade(u, v, *BLADE, 5.2, INLAY_TO)
+        got = cage(u, v, *CAGE, stacks)
+        if got:
+            return got
+        if COLLAR_HI[0] <= u < COLLAR_HI[1] and abs(v) <= 2:
+            return ("gold", shade(v, 5, 3, 2))
+        got = skull(u, v, *SKULL, 3, {(11, -2): 5, (11, 2): 4}, {(9, 0)}, stacks, crown=False)
+        if got:
+            return got
+        return blade(u, v, *BLADE, 5.6, stacks, runes=RUNES)
 
     cv.paint(body)
-    cv.set(20, 12, "gold", 5)             # a glint on the collar
-    heat_blade(cv, stacks, INLAY_TO, lambda x, y: x - y)
-    if stacks:                            # soul flames licking off the point
-        for x, y, i in ((30, 0, 4), (31, 1, 3), (29, 0, 2)):
+    cv.set(16, 15, "gold", 5)             # a glint on the lower collar
+    if stacks >= 3:                       # soul flames licking off the point
+        for x, y, i in ((31, 0, 4), (30, 0, 3), (31, 1, 2)):
             if cv.get(x, y) is None:
-                cv.set(x, y, "soul", i if stacks >= 2 else 2)
+                cv.set(x, y, "soul", i)
     cv.outline()
+    for x, y in ((6, 18), (9, 16), (12, 13)):     # tiny blaze embers floating off the haft (no outline: sparks)
+        if cv.get(x, y) is None:
+            cv.set(x, y, "blaze", 5 if (x + y) % 2 else 4)
     return cv.image()
 
 
@@ -205,23 +262,22 @@ def spearhead():
     cv = Canvas()
 
     def head(u, v):
-        if -20 <= u < -6:                                              # the socket, tapering toward its mouth
-            hw = 1.6 + (u + 20) * 0.05
-            if abs(v) <= hw:
-                if u in (-18, -17, -11, -10):
-                    return ("gold", shade(v, 4, 3, 2))                 # rings
-                if u < -18:
-                    return ("netherite", 1)                            # the mouth: dark inside
-                return ("netherite", shade(v, 4, 3, 2))
-        if -6 <= u < -2 and abs(v) <= 3:                               # the collar
+        if -24 <= u < -20 and abs(v) <= 2:                             # the socket's mouth, ringed in gold
+            if u < -22:
+                return ("bone", 1) if abs(v) <= 1 else ("gold", 3 if v < 0 else 2)
             return ("gold", shade(v, 5, 3, 2))
-        for s in (-1, 1):                                              # the lugs
-            if -4 <= u <= 2 and 4 <= s * v <= 4 + (u + 4) * 0.6 and s * v <= 7:
-                return ("gold", 4 if s < 0 else 2)
-        return blade(u, v, -3, 30, 7.2, 21)
+        eyes = {(-13, -4): 5, (-12, -3): 4, (-14, -3): 4, (-13, -2): 3,      # two gem eyes (2 x 2), lit top left
+                (-13, 2): 5, (-12, 3): 4, (-14, 3): 4, (-13, 4): 3}
+        dark = {(-16, -1), (-16, 1), (-18, -3), (-18, -1), (-18, 1), (-18, 3)}   # the nose and the shut mouth
+        got = skull(u, v, -20, -9, 4, eyes, dark, 0)
+        if got:
+            return got
+        got = horns(u, v, -12, 4, 5, 0.5, 7)
+        if got:
+            return got
+        return blade(u, v, -9, 30, 7.4, 0, trim_to=0.5, runes=(-3, 1, 5, 9, 13, 17))
 
     cv.paint(head)
-    cv.set(14, 15, "gold", 5)             # a glint on the collar
     cv.outline()
     return cv.image()
 

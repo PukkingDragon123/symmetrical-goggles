@@ -763,7 +763,7 @@ def bevelled(layer, shadow=-1.2, highlight=0.8, sh=1, hl=1, **kw):
 def angler_look(k=1.0):
     """The anglerfish paint, shared by the female (k = 1) and the male (k: his size against hers): the female's ramps
     (warm brown-black velvet skin, plum shadows, a dusty-rose sheen; wine-red maw; glassy ivory fangs; milky eyes),
-    and styles: lit backs, shaded flanks, dark bellies; live eyes (a glossy pupil in a thin dull-gold iris); pale freckle pores and raised warts with a bevel, darker
+    and styles: lit backs, shaded flanks, dark bellies; pure white blind eyes; pale freckle pores and raised warts with a bevel, darker
     mottling, a lit lip on every edge facing the light, ribbed fins with pale torn edges. Returns
     (ramps, brush, styles, eye_art, eye_key)."""
     R_ = ramps("maw", "tooth", "milk", "lureglow", "pupil", "amber",
@@ -848,11 +848,11 @@ def angler_look(k=1.0):
                  "art_key": {"1": "lureglow:1", "2": "lureglow:1", "3": "lureglow:2", "4": "lureglow:3",
                              "5": "lureglow:4", "6": "lureglow:5"}},
     }
-    # the eyes (round 5, the user: "the anglerfish is blind"): alive, glossy eyes: a dark pupil filling most of the
-    # eye, a thin ring of dull gold iris (darker under the lid, lit low), one bright highlight texel, in a dark lid ring
-    eye_art = disc_eye(8, iris=6, pupil=4)
-    eye_key = {"k": "abyss:1", "i": "amber:2", "I": "amber:3", "J": "amber:5", "p": "pupil:0", "w": "pupil:1",
-               "W": "milk:7"}
+    # the eyes (round 5, the user's last word: "the anglerfish eyes need to be pure white", the blind deep-sea look):
+    # a flat pure white disc with a very light grey edge texel for shape; no pupil, no iris, no highlight
+    eye_art = ["".join("W" if in_disc(x, y, 4.0, 4.0, 6) else ("e" if in_disc(x, y, 4.0, 4.0, 8) else ".")
+                       for x in range(8)) for y in range(8)]
+    eye_key = {"W": "tooth:6", "e": "tooth:4"}
     return R_, brush, styles, eye_art, eye_key
 
 

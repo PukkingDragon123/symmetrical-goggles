@@ -15,7 +15,7 @@ needle point; behind it a little glowing venom sac lashed on with twine, a drop 
 fletching three of the fish's pectoral fins, fans of striped rays with a pale membrane between them, the rays
 standing out past the ragged trailing edge. A cream bone nock at the butt. About 18 px long.
 
-Held like the Netherite Spear and the Monolith Wand: the hand holds the shaft at the root joint `dart`, which sits at
+Held like the Withered Javelin and the Monolith Wand: the hand holds the shaft at the root joint `dart`, which sits at
 lowpix (0, 24, 0) = Minecraft model (0, 0, 0). The dart stands straight up from there (lowpix +Y, Minecraft -Y): 11 px
 of shaft, sac and head above the hand, 7 px of fletching and nock below it. Units are Minecraft pixels, density 4
 (four texels per pixel), every box size a multiple of 0.25. Bones: dart (root), fins (the three fin cards, a child of

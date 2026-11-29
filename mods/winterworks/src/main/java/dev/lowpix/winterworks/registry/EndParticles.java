@@ -28,6 +28,9 @@ public final class EndParticles {
     // the Monolith's aura (client.endboss.MonolithAuraParticle): rising violet motes, the dark haze at its foot
     public static final SimpleParticleType MONOLITH_MOTE = reg("monolith_mote");
     public static final SimpleParticleType MONOLITH_HAZE = reg("monolith_haze");
+    // the Monolith Wand's charge (client.endgear.WandParticle): violet energy motes drawn into the crystal, rune glyphs
+    public static final SimpleParticleType WAND_MOTE = reg("wand_mote");
+    public static final SimpleParticleType WAND_RUNE = reg("wand_rune");
 
     private EndParticles() {}
 
