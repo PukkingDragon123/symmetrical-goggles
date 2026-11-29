@@ -16,7 +16,7 @@ public final class TurtleGoals {
     /** GameTests and screenshots: bask at once (no random wait, any time of day). */
     public static boolean eagerBask;
 
-    /** On a sunny beach a turtle stops on the sand and basks a while (the `bask` clip), then goes back to the sea. */
+    /** On a sunny beach a turtle stops on the sand and basks a while (keeping still in the sun), then goes back to the sea. */
     public static final class Bask extends Goal {
         private final Turtle turtle;
         private int time, cooldown;

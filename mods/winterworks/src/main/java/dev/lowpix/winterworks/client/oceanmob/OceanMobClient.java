@@ -8,25 +8,22 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
-import net.minecraft.world.entity.EntityType;
 
 /**
  * Client side of the Tides & Treasures creatures (docs/OCEAN_UPDATE.md sections 3, 4, 12): the anglerfish and lionfish
- * renderers, the overhauled turtles' renderer (every vanilla turtle), and the dev-only screenshot harness.
+ * renderers and the dev-only screenshot harness. Turtles keep vanilla's renderer, model and texture; hidden in their
+ * shells they tuck in head and flippers (mixin.oceanmob.client.TurtleModelMixin).
  */
 public final class OceanMobClient {
     public static final ModelLayerLocation ANGLERFISH = layer("anglerfish");
     public static final ModelLayerLocation ANGLERFISH_MALE = layer("anglerfish_male");
     public static final ModelLayerLocation LIONFISH = layer("lionfish");
-    public static final ModelLayerLocation SEA_TURTLE = layer("sea_turtle");
-    public static final ModelLayerLocation SEA_TURTLE_BABY = layer("sea_turtle_baby");
 
     private OceanMobClient() {}
 
     public static void init() {
         EntityRendererRegistry.register(OceanEntities.ANGLERFISH, AnglerfishRenderer::new);
         EntityRendererRegistry.register(OceanEntities.LIONFISH, LionfishRenderer::new);
-        EntityRendererRegistry.register(EntityType.TURTLE, SeaTurtleRenderer::new);
         OceanMobShots.init();
     }
 

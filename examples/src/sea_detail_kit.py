@@ -1,9 +1,9 @@
 """Shared palettes, card-art generators and pattern stamps for the detailed Winterworks "Tides & Treasures" creatures
 (round 3: the detailed density-2 designs, restored from the first Tides & Treasures models and extended).
 
-Used by anglerfish.py, anglerfish_male.py, lionfish.py, sea_turtle.py and whale.py (all in this
-folder). Builds on end_kit.py (the Rig, pose timelines, curve canvas, round-eye generators) and sea_life_kit.py
-(markings in world space: `marks`, `keep_names`).
+Used by anglerfish.py, anglerfish_male.py, lionfish.py and whale.py (all in this folder; the round-5 sea turtles,
+sea_turtle.py, were removed in round 6: turtles look like vanilla's again). Builds on end_kit.py (the Rig, pose
+timelines, curve canvas, round-eye generators) and sea_life_kit.py (markings in world space: `marks`, `keep_names`).
 
 Card art is generated: outlines are closed Catmull-Rom curves (organic shapes are curves), fin rays are traced curves
 from a root, torn fin edges are notches cut between the rays. `face_stamp` paints a pattern defined in a part's own
@@ -857,8 +857,8 @@ def angler_look(k=1.0):
 
 
 # ======================================================================= round 5: hand-painted texels (the gear's way)
-# The Turtle Shell diving gear (turtle_shell_armor.py) paints every texel itself; the sea turtles share its look and
-# palette, so they use the same painter, generalised to any ramp set: fn(t) returns (ramp, index) per texel.
+# The Turtle Shell diving gear (turtle_shell_armor.py) paints every texel itself; this is the same painter,
+# generalised to any ramp set (first written for the round-5 sea turtles): fn(t) returns (ramp, index) per texel.
 _FACE_N = {"front": (0, 0, 1), "back": (0, 0, -1), "right": (1, 0, 0), "left": (-1, 0, 0), "top": (0, 1, 0),
            "bottom": (0, -1, 0)}
 _FACE_AXES = {"front": ((1, 0, 0), (0, 1, 0)), "back": ((-1, 0, 0), (0, 1, 0)), "right": ((0, 0, -1), (0, 1, 0)),

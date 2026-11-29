@@ -20,7 +20,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
  * Turtles overhauled (docs/OCEAN_UPDATE.md section 4): basking on beaches, surfacing for air, and (round 2) hiding in
- * their shells (oceanmob.TurtleHiding), with synced flags for the renderer.
+ * their shells (oceanmob.TurtleHiding), with synced flags. They keep vanilla's look: on the client the hidden and
+ * peeking flags ease a tuck value that vanilla's model reads (mixin.oceanmob.client.TurtleModelMixin).
  */
 @Mixin(Turtle.class)
 public abstract class TurtleMixin extends Animal implements SeaTurtle {
@@ -30,6 +31,9 @@ public abstract class TurtleMixin extends Animal implements SeaTurtle {
     private static final int BASKING = 1, SURFACING = 2, HIDDEN = 4, PEEKING = 8;
     @Unique
     private final TurtleHiding.State ww$hiding = new TurtleHiding.State();
+    /** Client: the tuck (0 out .. 1 in) now and a tick ago. */
+    @Unique
+    private float ww$tuck, ww$tuckO;
 
     protected TurtleMixin(EntityType<? extends Animal> type, Level level) {
         super(type, level);
@@ -52,7 +56,12 @@ public abstract class TurtleMixin extends Animal implements SeaTurtle {
     private void ww$hidingTick(CallbackInfo ci) {
         if (!level().isClientSide) {
             TurtleHiding.tick((Turtle) (Object) this);
+            return;
         }
+        // client: pull in fast (5 ticks); peeking, half out; then all the way out
+        ww$tuckO = ww$tuck;
+        float want = ww$isHidden() ? 1f : ww$isPeeking() ? 0.45f : 0f;
+        ww$tuck = want > ww$tuck ? Math.min(want, ww$tuck + 0.2f) : Math.max(want, ww$tuck - 0.1f);
     }
 
     /** Hidden: a hit does a fifth of its damage. Any real hit makes it hide (or stay hidden longer). */
@@ -129,5 +138,10 @@ public abstract class TurtleMixin extends Animal implements SeaTurtle {
     @Override
     public TurtleHiding.State ww$hiding() {
         return ww$hiding;
+    }
+
+    @Override
+    public float ww$tuck(float partial) {
+        return ww$tuckO + (ww$tuck - ww$tuckO) * partial;
     }
 }

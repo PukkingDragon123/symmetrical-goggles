@@ -80,18 +80,23 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   5 min); killed it drops `lionfish` (food; cooked `cooked_lionfish`). **Darts** are ammunition for bows and crossbows
   that fly straight and fast **underwater** (no drag) and poison (5 s); thrown by hand too (weaker). Bones: `body`,
   `fins`, `spines`, `tail`; clips `swim`, `hunt` (0.5 s), `flare` (spines out, 0.8 s).
-* **Turtles** (vanilla turtles, overhauled): new adult and baby models and renderer, natural swimming (gliding strokes,
-  smooth pitch and banking, surfacing to breathe), basking on beaches; clutches of 2-6 eggs (was 1-4) and more common
-  spawns on beaches. Killing one drops 1-3 `turtle_shell_shard`; 9 shards craft a Turtle Shell (vanilla
-  `turtle_helmet`). Bones: `shell`, `body`, `head`, `flipper_fl`, `flipper_fr`, `flipper_bl`, `flipper_br`, `tail`;
-  clips `idle`, `walk`, `swim`, `bask`, `dig` (laying eggs, 2.0 s), and (round 2) `hide` (0.5 s, hold the last frame),
-  `hidden` (loop) and `peek` (1.8 s, back out). Model names `sea_turtle` and `sea_turtle_baby`.
+* **Turtles** (vanilla turtles, overhauled in behaviour only): surfacing to breathe, basking on beaches; clutches of
+  2-6 eggs (was 1-4) and more common spawns on beaches. Killing one drops 1-3 `turtle_shell_shard`; 9 shards craft a
+  Turtle Shell (vanilla `turtle_helmet`). **Round 6 (the user: "Keep the turtle vanilla")**: turtles look like vanilla's
+  again: vanilla's `TurtleRenderer`, `TurtleModel` and texture draw adults and babies (our `sea_turtle` and
+  `sea_turtle_baby` models, renderer, textures and specs were removed). The only client change is the hide (below).
 * **Hiding (round 2, `oceanmob.TurtleHiding`)**: turtles hide in their shells a lot. When hurt (any real hit), or when a
   hostile mob comes within 5 blocks or a player sprinting or swimming at it within 6 (checked every 10 ticks), a turtle
-  pulls in head and flippers for 3-6 s (`hide`, then `hidden`), keeps still (a goal above vanilla's panic) and takes
+  pulls in head and flippers for 3-6 s, keeps still (a goal above vanilla's panic) and takes
   **80% less damage** and little knockback (`/kill` and the void still get through); while the danger stays near it stays in, then it
-  peeks out (`peek`, 1.8 s, still keeping still) and carries on. Synced flags (hidden, peeking) on the turtle;
-  `SeaTurtle.ww$isHidden()`.
+  peeks out (1.8 s, still keeping still) and carries on. Synced flags (hidden, peeking) on the turtle;
+  `SeaTurtle.ww$isHidden()`. **The look on vanilla's model (round 6)**: on the client the flags ease a tuck value
+  (`SeaTurtle.ww$tuck`, in over 5 ticks; peeking, half out; then out over 10), and
+  `mixin.oceanmob.client.TurtleModelMixin` (at the end of `TurtleModel.setupAnim`) uses it: the head slides back 4.5
+  px under the shell's front rim (only its face shows) at 0.85 scale, looking straight ahead; the front flippers
+  shrink to 0.28 of their length (0.6 of their width) and the hind ones to 0.22, under the shell; their swing stops.
+  Every frame starts from the parts' initial poses, so nothing sticks. Screenshots:
+  `docs/screenshots/turtle_vanilla_turtles.png`, `turtle_vanilla_hidden.png`.
 
 ## 5. Turtle Shell armour
 * A full set that looks like an actual turtle shell (3D armour models, not recoloured armour): the vanilla Turtle Shell
@@ -100,23 +105,33 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   iron, toughness 1; underwater swim speed +10% per piece.
 * (Round 2: the **Retreat** was removed, with its closed-shell model and sound. The chestplate is the remodelled 3D
   `turtle_shell_armor`, read from its export at runtime.)
-* **Round 3: the diving set** ("more like diving gear and prismarine"): green and brown shell, teal prismarine, a little
-  brass. Every piece is 3D (one lowpix model, `turtle_shell_armor`, section 11) over flat layers where they help:
-  * `turtle_shell_helmet` (new): a turtle-shell diving helmet: a domed cap of green scutes on polished hawksbill walls, a
-    round glass porthole in a prismarine rim with prismarine bolts (the face shows through the glass), barred side
-    ports, a prismarine collar with brass bolts, a little air hose from a brass port at the back. Recipe `SSS` / `PGP`
+* **Round 3: the diving set** ("more like diving gear and prismarine"). **Round 6** (the user: "make the armour look
+  like the vanilla turtle"): the same construction, restyled as if made from vanilla turtles: the vanilla turtle's and
+  Turtle Shell's greens and simple scutes (a flat fill, a dark one-texel seam, a lit lip; no rings, areolas, flames
+  or tortoiseshell), the turtle's pale olive belly for the plastron, vanilla prismarine's light teal for the
+  fittings, the Turtle Shell's little brown straps, and **no brass** (pale prismarine studs and buckles, green shell
+  bands). Colours studied from vanilla's `turtle` and `turtle_layer_1` textures (in a scratch folder only); every
+  pixel is our own. Every piece is 3D (one lowpix model, `turtle_shell_armor`, section 11) over flat layers where they
+  help:
+  * `turtle_shell_helmet` (new): a turtle-shell diving helmet: a domed cap of light green scutes on walls of darker
+    green side scutes, a round glass porthole in a prismarine rim with pale prismarine studs (the face shows through
+    the glass), barred side ports, a prismarine collar with pale studs, a little green hose from a prismarine port at
+    the back. Recipe `SSS` / `PGP`
     (S shell shard, P prismarine shard, G glass pane). Like vanilla's Turtle Shell it tops up Water Breathing to 10 s
     while your head is out of water (`TurtleShell.helmetTick`, from `Player.turtleHelmetTick`), and it counts toward the
     set; vanilla's Turtle Shell still counts too. Armour 2, toughness 1, durability 275, mended with turtle scutes.
-  * the chestplate: a carapace dive-tank harness on the back (green scutes in a ring of prismarine marginal plates, a
-    prismarine air tank down the spine with brass bands, valve and handwheel), a cream plastron in front, leather
-    straps and brass buckles, a belt, two shell plates on each shoulder; under it the diving suit (layer 1).
-  * the leggings: shell-plated thighs (layer 2) with 3D prismarine knee guards (a shell boss, a brass rivet) and shell
-    hip plates.
-  * the boots: weighted diving boots: leather uppers with a shell shin plate, a brass ankle band and buckle, shell toe
-    caps, thick prismarine soles with brass weights.
-  * Icons: four 32 x 32 originals (the objects themselves, not vanilla's armour shapes recoloured), outlines in each
-    material's own darkest shades, never black.
+  * the chestplate: a turtle's carapace on the back (green costal and nuchal scutes in a ring of darker marginal
+    scutes) with a prismarine air tank down the spine (green shell bands, a prismarine valve and pale handwheel), the
+    belly's pale olive plastron in front, brown straps with pale prismarine buckles, a brown belt, two green shell
+    plates on each shoulder; under it the diving suit (layer 1: the turtle's darker green skin, scute sleeves,
+    prismarine cuffs).
+  * the leggings: green scute thighs (layer 2) with 3D prismarine knee guards (a green scute boss, a pale stud) and
+    green shell hip plates; green skin shins, prismarine hems, a brown belt over scute tassets.
+  * the boots: diving boots of green turtle skin with a darker rolled cuff, a scute shin plate and toe cap, a brown
+    ankle strap with a pale prismarine buckle, thick prismarine soles with darker prismarine weights.
+  * Icons: four 32 x 32 originals in the same vanilla-turtle palette (the objects themselves, not vanilla's armour
+    shapes recoloured; `examples/src/winterworks_ocean_art.py`), outlines in each material's own darkest shades, never
+    black. Screenshots: `docs/screenshots/turtle_vanilla_armor_*.png`, `turtle_vanilla_icons.png`.
   * Still no retreat; the swim bonus stays.
 
 ## 6. Ocean monuments and the Elder Guardian boss
@@ -211,7 +226,7 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
 A massive, neutral mob that behaves like a moving block structure.
 * **Body** (round 4): two species on the same bones, clips and locators: a **blue whale** (`whale`, the default; 6.8
   wide at its widest, 6 tall, 41.9 long with the flukes, 13.6 across the flippers; whale.py) and the **sperm whale**
-  (`sperm_whale`, the first box-built whale design kept as a second species; 26.9 long; sperm_whale.py); hitbox 9 x 6;
+  (`sperm_whale`, the first box-built whale design kept as a second species; 26.9 long; sperm_whale.py); hitbox 9 x 5.5 (kept just under the deck plane);
   600 health; damage from outside is cut 90% (it's mostly blubber). Swims deep
   oceans, surfaces to breathe (a blowhole spout), dives, eats fish schools and food items in the water.
 * **The deck**: a block grid over its back (9 wide, 6 high, 21 long), axis-aligned. Players can walk on its back, place
@@ -317,7 +332,8 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
   * `whale_lure`: `frame` -> `stalk` (`stalk_0..2`) -> `bulb` (glow); `idle` 3 s loop.
   * `eye_of_the_ocean`: `cage` -> `scales`; `eye` (centre (0,8,0), looks +Z) -> `pupil` (glow card); `idle` 4 s loop.
   * `cannon`: `base` -> `yoke` (yaw: `yoke.yRot`) -> `barrel` (pitch: `barrel.xRot = -pitch`); clip `fire` 0.6 s.
-  * `turtle_shell_armor` (round 3: the whole diving set, density 2, texture 256 x 256): one root bone per piece, each
+  * `turtle_shell_armor` (round 3: the whole diving set, density 2, texture 256 x 256; round 6: repainted in the
+    vanilla turtle's look, the same parts and UV layout): one root bone per piece, each
     built at the vanilla player part it rides on: `helmet` (head, pivot (0, 24, 0); its porthole glass is the bone
     `glass` with the translucent cards `glass_pane` and `glass_glint`), `carapace`, `plastron`, `harness` (body,
     (0, 24, 0)), `pauldron_r`/`_l` (arms, (-5, 22, 0) / (5, 22, 0)), `knee_r`/`_l` and `boot_r`/`_l` (legs,
@@ -350,20 +366,20 @@ weird"): every ocean creature repainted to one
 finish (`sea_detail_kit`: clean stroke clusters, no noise layers, one light from the top left and front, lit tops,
 shaded sides, darker undersides, crisp lit edges and darker, never black, shaded ones, purposeful markings with a
 painted bevel); the male anglerfish is a small anglerfish in the female's style (no more blob fish); the sea
-turtles are a new design from scratch. Shapes, sizes, render scales, bones, clips and locators are otherwise
+turtles were a new design from scratch (round 6: removed, turtles are vanilla's again: section 4). Shapes, sizes,
+render scales, bones, clips and locators are otherwise
 unchanged (the whales' `deck`, `spout` and `mouth` included). Eyes are painted flat on the head, never a box
 sticking out (`eye_l`/`eye_r` are empty bones at the painted eyes): the anglerfish have pure white blind eyes (the
 user: "the anglerfish eyes need to be pure white": a flat white disc, a very light grey edge texel, no pupil, iris or
 highlight); the whales small, dark, calm
 eyes low and far back just above the corner of the mouth (in a slightly darker patch with a lid crease, one tiny
-highlight; `sea_detail_kit.whale_eye`); the turtles small amber side eyes. The turtles' `lid_l/r` are lids hidden
-just inside the head that a blink pushes out over the eye. Every part name of the earlier models still
+highlight; `sea_detail_kit.whale_eye`). Every part name of the earlier models still
 exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots/ocean_round5_art.png`.
 * Texture sizes below are the exported PNGs (at density 2 the PNG is twice the model's UV size,
   `<Name>Model.TEXTURE_WIDTH/HEIGHT`).
 * **Render scales**: anglerfish female 1.0; the male is its own model `anglerfish_male` drawn at 0.3
-  (`Anglerfish.MALE_SCALE`). Lionfish 0.6 (`LionfishRenderer.SCALE`). Turtle 1.0; the baby turtle is built at 2x:
-  draw it at 0.5 (`SeaTurtleRenderer.BABY_SCALE`). The Elder Guardian is vanilla's (2.35). Whale and calf 1.0.
+  (`Anglerfish.MALE_SCALE`). Lionfish 0.6 (`LionfishRenderer.SCALE`). Turtles are vanilla's (round 6). The Elder
+  Guardian is vanilla's (2.35). Whale and calf 1.0.
 * **Anglerfish** (female, `anglerfish`, round 5: the round-3 model repainted (warm velvet skin, darker mottling,
   bevelled warts, pale freckle pores, a lateral line, lit edges): 37.6 x 35.1 x 58.2 px with the stalk and fins,
   texture 512x512, body pivot
@@ -389,29 +405,8 @@ exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots
   coral and cream bands with a bevel and a dark hairline, banded rays over a pale spotted membrane; 22.8 x 20.8 x 18
   px with the fans and spines, texture 256x256, body pivot y 8.5): `fins` (fin_l/r), `spines` (spine_0..5), jaw, tail, tail_fin, fin_pelvic_l/r, fin_soft, fin_anal,
   eye_l/r. Clips swim 2.0 (loop), hunt 0.5, flare 0.8.
-* **Sea turtles** (round 5, the user: "Turtle: start from 0": a new design; `sea_turtle` density 2, 42.7 x 8.2 x
-  35.9 px with the flippers spread (about a 24 x 27 px shell), texture 256x256, body pivot y 1.8; `sea_turtle_baby`
-  density 2 built at 2x, 26.4 x 5.4 x 21.3 px, texture 128x256): a green sea turtle in a Minecraft style (three
-  silhouette candidates tried, a faceted box shell, a rounded box shell and this ringed dome). The carapace, all on
-  `shell`: a low, wide, gently domed ring of facets laid on a superellipse dome (`shell_top`, `shell_0_*` (8),
-  `shell_1_*` (14, the baby 12), each turned along the outline: a rounded teardrop plan) over a dark core
-  (`shell_core`, `shell_core_hi`); the scutes painted over it in plan (five vertebrals, four costals a side, twenty
-  marginals; the baby 4, 3, 16): warm brown tortoiseshell with olive and amber streaks radiating from each growth
-  centre, dark seams with a lit lip, a light highlight along each facet's lit edge. The plastron is `body` (cream
-  paired plates; its edge shows at the sides under the rim), `skin_band` over it. The head (`neck`->`head`, a bone:
-  `head_skull`, `head_top`, `head_face`) tapers to a hooked beak of dark horn with a pale cutting edge (`beak`,
-  `beak_hook` on the adult, `jaw` with `jaw_plate`); olive-brown head plates outlined in pale olive, a pale chin;
-  small amber side eyes (a dark round pupil, a catch-light) painted flat (eye_l/r empty bones at (+-2.5,4.2,15),
-  the baby's (+-2.25,2.8,8)). Broad paddle front flippers in three tapering segments (`flipper_f?`, `_tip`, `_end`,
-  a `claw_f?` card on the adult), short rounded rear flippers (`flipper_b?`, `_end` on the adult), a short `tail`,
-  all in rows of dark-outlined scales with a pale leading edge and pale undersides. Every texel is painted (stamps;
-  the spec's light is 0). `lid_l/r` are lids hidden one texel inside the skull: scale x up by 0.325 (the baby's
-  0.371) to push them out over the eye (a closed-eye line). Earlier names (`vertebral_*`, `costal_*`, `marginal_*`,
-  `nuchal`, `shell_serration`, `core_*`, `crown`, `snout`, `chin`, `brow_l/r`, ...) are empty bones. Clips idle 4.0,
-  walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0, hide 0.5 (one-shot: hold its last frame while hidden),
-  hidden 3.0 (loop: the hidden pose breathing, a nervous shiver), peek 1.8 (from hidden: the head creeps out, looks
-  left and right, then everything comes out to the rest pose). Hidden, the neck is pulled back 9.1 px (the baby's
-  6.6) and down so only the beak shows under the front rim; the flippers fold back.
+* **Sea turtles**: round 6 removed our `sea_turtle` / `sea_turtle_baby` models (the round-5 design); turtles are drawn
+  by vanilla's renderer, model and texture, with the hide tuck of section 4.
 * **Elder Guardian** (round 4: vanilla's own look; there is no model, texture or renderer of ours). Its effects start on
   vanilla's model (GuardianModel at `ElderGuardian.ELDER_SIZE_SCALE`, 2.35). The body turns with the head about a pivot
   1.501 x 2.35 = 3.53 blocks above its feet and hangs 16 model px below it. The **eye** is on the front face at the

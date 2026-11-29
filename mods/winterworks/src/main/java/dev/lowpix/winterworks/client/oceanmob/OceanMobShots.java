@@ -55,7 +55,7 @@ import net.minecraft.world.item.Items;
  * for ./gradlew runClient under xvfb-run) the client makes a flat world, builds the scenes and saves
  * screenshots/winterworks_oceanmob_*.png, then quits: a female anglerfish's lure lighting a dark, roofed tank (no night
  * vision), a male, the female grabbing the player, lionfish on a coral reef (one flaring, one sheared),
- * and the new turtles basking on a beach, a nest hatching, and turtles swimming. A
+ * and (vanilla-looking) turtles basking on a beach, hiding from a zombie, a nest hatching, and turtles swimming. A
  * comma list instead of all (angler,grab,latch,lionfish,turtles) runs only those scenes.
  * <p>
  * The camera is the player itself, flying in creative (so the underwater fog is a player's, with a short look of fresh
