@@ -16,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -94,6 +95,20 @@ public class SoulBull extends AbstractHorse {
     public static final double RAM_RANGE = 7.0;
     /** Chances of a rider: a Wither Skeleton on a Soul Sand Valley bull; a piglin (or, 3 in 10 of those, a brute) on an armoured one. */
     public static final float WITHER_RIDER_CHANCE = 0.2f, PIGLIN_RIDER_CHANCE = 0.25f, BRUTE_SHARE = 0.3f;
+    /** The share of its soul a Soul Elixir (or any soul bottle) poured into a tamed bull gives back. */
+    public static final float ELIXIR_REFILL = 0.4f;
+    /**
+     * A rider burns its soul (shares of its full soul energy per tick): standing still about 90 s for a full bar,
+     * walking or galloping 1.8x faster (about 50 s), charging, ramming or pinning 4.5x (about 20 s, on top of the ram's own
+     * cost). It never drains below {@link #RIDE_DRAIN_FLOOR} of its soul.
+     */
+    public static final float RIDE_IDLE_DRAIN = 1f / 1800f, RIDE_WALK_DRAIN = 1f / 1000f, RIDE_CHARGE_DRAIN = 1f / 400f;
+    public static final float RIDE_DRAIN_FLOOR = 0.05f;
+    /** Horizontal blocks per tick (smoothed) above which a ridden bull counts as moving. */
+    public static final double RIDE_MOVING_SPEED = 0.03;
+    /** The action-bar text when a bull rises (the skull ritual, a summon): soul-fire teal, to players this near. */
+    public static final int RISE_TEXT_COLOR = 0x3FE6E0;
+    public static final double RISE_TEXT_RADIUS = 32;
 
     private static final EntityDataAccessor<Boolean> ARMORED = SynchedEntityData.defineId(SoulBull.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Byte> MODE = SynchedEntityData.defineId(SoulBull.class, EntityDataSerializers.BYTE);
@@ -130,6 +145,12 @@ public class SoulBull extends AbstractHorse {
     private int dashTicks = -1;
     /** Client: the way a ridden bull faces while it holds a victim (the rider can't swing it round). */
     private float pinYaw;
+    // server: the rider's soul drain
+    @Nullable
+    private Vec3 rideLast;
+    private double rideSpeed;
+    private float rideDebt, rideDrained;
+    private boolean rideLowWarned;
     /** Client: the last tick soul flames were drawn (the renderer draws them once a tick). */
     public int lastFxTick;
 
@@ -438,10 +459,25 @@ public class SoulBull extends AbstractHorse {
         return true;
     }
 
-    /** Horse armour (iron, gold and diamond: the ones it has art for). */
+    /** Its own Soul Bull armour, or vanilla horse armour (iron, gold and diamond: the ones it has art for). */
     @Override
     public boolean isBodyArmorItem(ItemStack stack) {
-        return stack.is(Items.IRON_HORSE_ARMOR) || stack.is(Items.GOLDEN_HORSE_ARMOR) || stack.is(Items.DIAMOND_HORSE_ARMOR);
+        return armorMetal(stack) != null;
+    }
+
+    /** "iron", "gold" or "diamond" for armour it can wear (the texture it is drawn with), else null. */
+    @Nullable
+    public static String armorMetal(ItemStack stack) {
+        if (stack.is(WWItems.IRON_SOUL_BULL_ARMOR) || stack.is(Items.IRON_HORSE_ARMOR)) {
+            return "iron";
+        }
+        if (stack.is(WWItems.GOLDEN_SOUL_BULL_ARMOR) || stack.is(Items.GOLDEN_HORSE_ARMOR)) {
+            return "gold";
+        }
+        if (stack.is(WWItems.DIAMOND_SOUL_BULL_ARMOR) || stack.is(Items.DIAMOND_HORSE_ARMOR)) {
+            return "diamond";
+        }
+        return null;
     }
 
     @Override
@@ -514,6 +550,9 @@ public class SoulBull extends AbstractHorse {
         }
         if (!isTamed()) {
             return InteractionResult.PASS;   // wild: no riding, no milking
+        }
+        if (isSoulBottle(stack)) {
+            return pourElixir(player, hand, stack);
         }
         if (stack.is(WWItems.ELIXIR_BOTTLE)) {
             return milk(player, hand, stack);
@@ -604,6 +643,37 @@ public class SoulBull extends AbstractHorse {
             playSound(net.minecraft.sounds.SoundEvents.BOTTLE_FILL_DRAGONBREATH, 1.0f, 0.8f);
             playSound(WWSounds.SOUL_BULL_DRAIN, 0.7f, 0.7f);
             soulBurst(10);
+        }
+        return InteractionResult.sidedSuccess(level().isClientSide);
+    }
+
+    /** A bottle of soul a tamed bull drinks: the Soul Elixir (milked from a Soul Bull), the mod's only soul bottle. */
+    public static boolean isSoulBottle(ItemStack stack) {
+        return stack.is(WWItems.SOUL_ELIXIR);
+    }
+
+    /**
+     * A Soul Elixir poured into its soul fire gives back {@link #ELIXIR_REFILL} of its soul energy and hands back the empty
+     * Elixir Bottle. A full bull snorts and keeps the bottle.
+     */
+    public InteractionResult pourElixir(Player player, InteractionHand hand, ItemStack stack) {
+        if (getHealth() >= getMaxHealth()) {
+            if (!level().isClientSide) {
+                makeSound(WWSounds.SOUL_BULL_SNORT);
+                player.displayClientMessage(Component.translatable("message.winterworks.soul_bull.elixir_full"), true);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (!level().isClientSide) {
+            heal(getMaxHealth() * ELIXIR_REFILL);
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(WWItems.ELIXIR_BOTTLE)));
+            playSound(net.minecraft.sounds.SoundEvents.BOTTLE_EMPTY, 1.0f, 0.8f);
+            playSound(WWSounds.SOUL_BULL_DRAIN, 1.0f, 1.3f);
+            soulBurst(20);
+            if (level() instanceof ServerLevel sl) {   // the souls pour into its ribs
+                sl.sendParticles(ParticleTypes.SOUL, getX(), getY() + 1.4 * bodyScale(), getZ(), 12, 0.25, 0.5, 0.25, 0.06);
+            }
+            gameEvent(net.minecraft.world.level.gameevent.GameEvent.EAT, player);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
@@ -856,9 +926,78 @@ public class SoulBull extends AbstractHorse {
 
     // ------------------------------------------------------------------------------------------------ revival
 
-    /** Rebuilt from its skull: plays the revive clip (immobile and unhurt meanwhile). */
+    /**
+     * Rebuilt from its skull (the ritual) or raised from bones (a summon): plays the revive clip (immobile and unhurt
+     * meanwhile) and tells the players nearby, in soul-fire teal on the action bar.
+     */
     public void startRevive() {
         setMode(MODE_REVIVE);
+        if (level() instanceof ServerLevel sl) {
+            announceRise(sl, position());
+        }
+    }
+
+    /** "The Soul Bull rises" on the action bar of every player within {@link #RISE_TEXT_RADIUS} of `at`; returns them. */
+    public static List<ServerPlayer> announceRise(ServerLevel level, Vec3 at) {
+        Component text = riseText();
+        List<ServerPlayer> near = level.getPlayers(p -> p.distanceToSqr(at) < RISE_TEXT_RADIUS * RISE_TEXT_RADIUS);
+        for (ServerPlayer p : near) {
+            p.displayClientMessage(text, true);
+        }
+        return near;
+    }
+
+    public static Component riseText() {
+        return Component.translatable("message.winterworks.soul_bull.rises").withStyle(s -> s.withColor(RISE_TEXT_COLOR));
+    }
+
+    // ------------------------------------------------------------------------------------------------ the rider's soul drain
+
+    /** The share of its full soul a rider burns per tick: standing, moving, or charging (a ram or a pin). */
+    public static float rideDrainRate(boolean charging, double speed) {
+        return charging ? RIDE_CHARGE_DRAIN : speed > RIDE_MOVING_SPEED ? RIDE_WALK_DRAIN : RIDE_IDLE_DRAIN;
+    }
+
+    /** Soul energy riders have burnt so far (for tests). */
+    public float rideDrained() {
+        return rideDrained;
+    }
+
+    /**
+     * Server: a ridden, tamed bull burns soul. A player-ridden bull moves on its rider's client, so its speed is measured
+     * from where the server sees it each tick (smoothed). Applied every 10 ticks, never below {@link #RIDE_DRAIN_FLOOR}.
+     */
+    private void tickRideDrain() {
+        if (!isTamed() || !(getControllingPassenger() instanceof Player rider)) {
+            rideLast = null;
+            rideSpeed = 0;
+            rideDebt = 0f;
+            return;
+        }
+        Vec3 now = position();
+        double moved = rideLast == null ? 0 : now.subtract(rideLast).horizontalDistance();
+        rideLast = now;
+        rideSpeed = rideSpeed * 0.6 + (moved > 4 ? 0 : moved) * 0.4;   // a jump of more than 4 blocks is a teleport
+        boolean charging = mode() == MODE_RAM || mode() == MODE_PIN;
+        rideDebt += getMaxHealth() * rideDrainRate(charging, rideSpeed);
+        if (tickCount % 10 != 0) {
+            return;
+        }
+        float floor = getMaxHealth() * RIDE_DRAIN_FLOOR, h = getHealth();
+        if (h > floor) {
+            float next = Math.max(floor, h - rideDebt);
+            rideDrained += h - next;
+            setHealth(next);
+            if (next <= floor && !rideLowWarned) {
+                rideLowWarned = true;
+                rider.displayClientMessage(Component.translatable("message.winterworks.soul_bull.soul_low"), true);
+                makeSound(WWSounds.SOUL_BULL_SNORT);
+            }
+        }
+        if (getHealth() > getMaxHealth() * 0.25f) {
+            rideLowWarned = false;
+        }
+        rideDebt = 0f;
     }
 
     // ------------------------------------------------------------------------------------------------ ticking
@@ -873,6 +1012,7 @@ public class SoulBull extends AbstractHorse {
             setTarget(null);
         }
         modeTicks++;
+        tickRideDrain();
         switch (mode()) {
             case MODE_RAM -> tickRam();
             case MODE_PIN -> tickPin();
