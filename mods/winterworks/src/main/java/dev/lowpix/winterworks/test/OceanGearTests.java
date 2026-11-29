@@ -62,7 +62,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GameTests for Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): lionfish darts underwater, the
- * Turtle Shell retreat, guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
+ * Turtle Shell (swim bonus, no retreat), guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
  * the Ocean, and trust. The boss tests each run in a batch of their own (its beam reaches 32 blocks, its aura 50).
  */
 public class OceanGearTests implements FabricGameTest {
@@ -225,58 +225,31 @@ public class OceanGearTests implements FabricGameTest {
 
     // ------------------------------------------------------------------------------------------- the Turtle Shell
 
+    /** Round 2: the full set swims faster but no longer retreats (sneaking in it is just sneaking: hits, knockback, fighting). */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60, batch = "oceangear_shell")
-    public void retreatCutsFrontAndBackDamageAndWearsTheShell(GameTestHelper h) {
+    public void shellSwimsFastButHasNoRetreat(GameTestHelper h) {
         ServerPlayer p = player(h, new Vec3(4, 2, 4), 0f);   // facing +z
-        Zombie front = h.spawn(EntityType.ZOMBIE, new Vec3(4, 2, 6.5)), back = h.spawn(EntityType.ZOMBIE, new Vec3(4, 2, 1.5));
-        front.setNoAi(true);
+        Zombie back = h.spawn(EntityType.ZOMBIE, new Vec3(4, 2, 1.5));
         back.setNoAi(true);
-        h.assertFalse(TurtleShell.isRetreating(p), "no shell, no retreat");
-        p.setShiftKeyDown(true);
-        h.assertFalse(TurtleShell.isRetreating(p), "sneaking alone isn't a retreat");
+        h.assertTrue(TurtleShell.pieces(p) == 0 && TurtleShell.swimFactor(p) == 1f, "no shell, no bonus");
         wearShell(p);
         h.assertTrue(TurtleShell.pieces(p) == 4 && TurtleShell.swimFactor(p) > 1.39f, "four pieces swim 40% faster");
-        h.assertTrue(TurtleShell.isRetreating(p), "the full set and sneaking: in the shell");
+        p.setShiftKeyDown(true);
         ServerLevel level = h.getLevel();
-        // the cut itself: 60% from the front, 90% from behind and from above
-        h.assertTrue(Math.abs(TurtleShell.shellDamage(p, level.damageSources().mobAttack(front), 10f) - 4f) < 1.0E-4, "front: 60% off");
-        h.assertTrue(Math.abs(TurtleShell.shellDamage(p, level.damageSources().mobAttack(back), 10f) - 1f) < 1.0E-4, "back: 90% off");
-        front.moveTo(p.getX(), p.getY() + 4, p.getZ() + 0.5);
-        h.assertTrue(Math.abs(TurtleShell.shellDamage(p, level.damageSources().mobAttack(front), 10f) - 1f) < 1.0E-4, "above: 90% off");
-        front.moveTo(p.getX(), p.getY(), p.getZ() + 2.5, 180f, 0f);
-        h.assertTrue(TurtleShell.shellDamage(p, level.damageSources().fall(), 10f) == 10f, "falling isn't stopped by a shell");
-        // real hits: front, then back
         ItemStack chest = p.getItemBySlot(EquipmentSlot.CHEST);
-        p.setDeltaMovement(Vec3.ZERO);
-        float hp = p.getHealth();
-        p.hurt(level.damageSources().mobAttack(front), 10f);
-        float lostFront = hp - p.getHealth();
-        h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() < 1.0E-8, "no knockback in the shell");
         int worn = chest.getDamageValue();
-        h.assertTrue(worn > 0, "a blocked hit wears the carapace");
-        p.invulnerableTime = 0;
-        hp = p.getHealth();
-        p.hurt(level.damageSources().mobAttack(back), 10f);
-        float lostBack = hp - p.getHealth();
-        h.assertTrue(lostFront > 0 && lostBack > 0, "some gets through either way");
-        h.assertTrue(lostFront > lostBack * 2.5f, "far more from the front than the back: " + lostFront + " vs " + lostBack);
-        h.assertTrue(chest.getDamageValue() > worn, "and every blocked hit costs durability");
-        // no attacking from inside
-        h.assertTrue(AttackEntityCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, front, null) == InteractionResult.FAIL,
-                "no attacking while retreated");
-        h.assertTrue(AttackBlockCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, p.blockPosition().below(), Direction.UP)
-                == InteractionResult.FAIL, "or digging");
-        // out of the shell: knockback and the full hit again
-        p.setShiftKeyDown(false);
-        h.assertFalse(TurtleShell.isRetreating(p), "standing up leaves the shell");
-        p.invulnerableTime = 0;
-        p.setHealth(20f);
         p.setDeltaMovement(Vec3.ZERO);
+        p.setHealth(20f);
         p.hurt(level.damageSources().mobAttack(back), 10f);
-        h.assertTrue(20f - p.getHealth() > lostFront, "unshelled it hurts more than even a front hit in the shell");
+        float lost = 20f - p.getHealth();
+        // armour like iron (2+6+5+2 = 15 points, toughness 1) takes a good part of a 10 hit, but nothing like a 90% shell
+        h.assertTrue(lost > 3f, "sneaking in the full set is no retreat: the hit lands, lost " + lost);
         h.assertTrue(p.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4, "and knocks you back");
-        h.assertTrue(AttackEntityCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, front, null) == InteractionResult.PASS,
-                "and you can fight again");
+        h.assertTrue(AttackEntityCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, back, null) == InteractionResult.PASS,
+                "you can fight while sneaking");
+        h.assertTrue(AttackBlockCallback.EVENT.invoker().interact(p, level, InteractionHand.MAIN_HAND, p.blockPosition().below(), Direction.UP)
+                == InteractionResult.PASS, "and dig");
+        h.assertTrue(chest.getDamageValue() <= worn + 3, "armour wears as usual (no shield-like wear)");
         leave(p);
         h.succeed();
     }

@@ -47,18 +47,15 @@ public final class OceanMobFeature {
 
     public static void init() {
         // spawn rules by depth: anglerfish below y 20 (females below -10, decided as they spawn), lionfish in the shallows
-        // above 40, nautiluses in deep water below 35
+        // above 40
         SpawnPlacements.register(OceanEntities.ANGLERFISH, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Anglerfish::checkSpawnRules);
         SpawnPlacements.register(OceanEntities.LIONFISH, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 Lionfish::checkSpawnRules);
-        SpawnPlacements.register(OceanEntities.NAUTILUS, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Nautilus::checkSpawnRules);
         var deep = BiomeSelectors.includeByKey(Biomes.DEEP_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.DEEP_FROZEN_OCEAN);
         var shallow = BiomeSelectors.includeByKey(Biomes.OCEAN, Biomes.COLD_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.WARM_OCEAN, Biomes.FROZEN_OCEAN);
         BiomeModifications.addSpawn(deep, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 6, 1, 2);
         BiomeModifications.addSpawn(shallow, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH, 1, 1, 1);
-        BiomeModifications.addSpawn(deep, MobCategory.WATER_CREATURE, OceanEntities.NAUTILUS, 3, 1, 2);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.WARM_OCEAN), MobCategory.WATER_AMBIENT, OceanEntities.LIONFISH, 10, 1, 3);
         BiomeModifications.addSpawn(BiomeSelectors.includeByKey(Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN), MobCategory.WATER_AMBIENT,
                 OceanEntities.LIONFISH, 3, 1, 2);

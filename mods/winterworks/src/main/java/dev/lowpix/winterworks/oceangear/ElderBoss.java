@@ -448,9 +448,7 @@ public final class ElderBoss {
             s.whipped.add(e.getId());
             if (e.hurt(eg.damageSources().mobAttack(eg), WHIP_DAMAGE)) {
                 e.knockback(1.7, -dx, -dz);
-                if (!TurtleShell.isRetreating(e)) {
-                    e.setDeltaMovement(e.getDeltaMovement().add(0, 0.35, 0));
-                }
+                e.setDeltaMovement(e.getDeltaMovement().add(0, 0.35, 0));
                 e.hurtMarked = true;
             }
         }

@@ -79,7 +79,7 @@ final class OceanShots {
         ClientTickEvents.END_CLIENT_TICK.register(OceanShots::tick);
         // stand-in (invisible) renderers for the sea's new mobs: their own client code, registered after this, replaces them
         for (var type : List.of(dev.lowpix.winterworks.registry.OceanEntities.ANGLERFISH, dev.lowpix.winterworks.registry.OceanEntities.LIONFISH,
-                dev.lowpix.winterworks.registry.OceanEntities.NAUTILUS, dev.lowpix.winterworks.registry.OceanEntities.WHALE)) {
+                dev.lowpix.winterworks.registry.OceanEntities.WHALE)) {
             net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type, net.minecraft.client.renderer.entity.NoopRenderer::new);
         }
         wait(40);

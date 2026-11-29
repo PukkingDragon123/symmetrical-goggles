@@ -3217,66 +3217,6 @@
     ],
     "subtitle": "Lionfish flops"
   },
-  "entity.nautilus.ambient": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/ambient1",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "winterworks:nautilus/ambient2",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "winterworks:nautilus/ambient3",
-        "attenuation_distance": 12
-      },
-      {
-        "name": "winterworks:nautilus/ambient4",
-        "attenuation_distance": 12
-      }
-    ],
-    "subtitle": "Nautilus clicks"
-  },
-  "entity.nautilus.hurt": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/hurt1"
-      },
-      {
-        "name": "winterworks:nautilus/hurt2"
-      },
-      {
-        "name": "winterworks:nautilus/hurt3"
-      }
-    ],
-    "subtitle": "Nautilus hurts"
-  },
-  "entity.nautilus.death": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/death1"
-      },
-      {
-        "name": "winterworks:nautilus/death2"
-      }
-    ],
-    "subtitle": "Nautilus dies"
-  },
-  "entity.nautilus.dash": {
-    "sounds": [
-      {
-        "name": "winterworks:nautilus/dash1"
-      },
-      {
-        "name": "winterworks:nautilus/dash2"
-      },
-      {
-        "name": "winterworks:nautilus/dash3"
-      }
-    ],
-    "subtitle": "Nautilus jets"
-  },
   "entity.whale.song": {
     "sounds": [
       {
@@ -3706,20 +3646,6 @@
       }
     ],
     "subtitle": "Cannonball bursts"
-  },
-  "item.turtle_shell.retreat": {
-    "sounds": [
-      {
-        "name": "winterworks:turtle_shell/retreat1"
-      },
-      {
-        "name": "winterworks:turtle_shell/retreat2"
-      },
-      {
-        "name": "winterworks:turtle_shell/retreat3"
-      }
-    ],
-    "subtitle": "Shell closes"
   },
   "block.barnacles.break": {
     "sounds": [

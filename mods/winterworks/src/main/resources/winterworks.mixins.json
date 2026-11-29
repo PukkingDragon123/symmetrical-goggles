@@ -109,8 +109,7 @@
     "client.SoulBarGuiMixin",
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor",
-    "oceanmob.client.GrabbedRiderPoseMixin",
-    "oceangear.client.ShellPlayerRendererMixin"
+    "oceanmob.client.GrabbedRiderPoseMixin"
   ],
   "injectors": {
     "defaultRequire": 1

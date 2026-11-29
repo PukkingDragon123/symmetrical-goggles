@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.client.oceanmob;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.oceanmob.Anglerfish;
 import dev.lowpix.winterworks.oceanmob.Lionfish;
-import dev.lowpix.winterworks.oceanmob.Nautilus;
 import dev.lowpix.winterworks.oceanmob.TurtleGoals;
 import dev.lowpix.winterworks.registry.OceanEntities;
 import java.util.ArrayList;
@@ -32,8 +31,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.TropicalFish;
 import net.minecraft.world.entity.animal.Turtle;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -53,9 +50,9 @@ import net.minecraft.world.phys.Vec3;
  * Dev-only screenshots of the Tides & Treasures creatures: with -Dwinterworks.oceanmobshots=all (e.g. in JAVA_TOOL_OPTIONS
  * for ./gradlew runClient under xvfb-run) the client makes a flat world, builds the scenes and saves
  * screenshots/winterworks_oceanmob_*.png, then quits: a female anglerfish's lure lighting a dark, roofed tank (no night
- * vision), a male, the female grabbing the player, lionfish on a coral reef (one flaring, one sheared), riding a nautilus
- * (gliding, from the front, dashing), and the new turtles basking on a beach, a nest hatching, and turtles swimming. A
- * comma list instead of all (angler,grab,lionfish,nautilus,turtles) runs only those scenes.
+ * vision), a male, the female grabbing the player, lionfish on a coral reef (one flaring, one sheared),
+ * and the new turtles basking on a beach, a nest hatching, and turtles swimming. A
+ * comma list instead of all (angler,grab,lionfish,turtles) runs only those scenes.
  * <p>
  * The camera is the player itself, flying in creative (so the underwater fog is a player's, with a short look of fresh
  * eyes: the player leaves the water between shots), or the player's own third-person camera where the player is in the
@@ -68,7 +65,7 @@ final class OceanMobShots {
     private static final int Y = -60;   // standing height in the flat world
     private static boolean created;
     private static int ticks, step, waitStart = -1;
-    private static volatile int femaleId = -1, maleId = -1, mountId = -1;
+    private static volatile int femaleId = -1, maleId = -1;
     private static final int[] FISH = new int[4], TURTLES = new int[8];
 
     private record Step(int tick, Runnable job, BooleanSupplier until, int timeout) {}
@@ -105,9 +102,6 @@ final class OceanMobShots {
         }
         if (on("lionfish")) {
             t = reef(t);
-        }
-        if (on("nautilus")) {
-            t = nautilus(t);
         }
         if (on("turtles")) {
             t = turtles(t);
@@ -247,88 +241,6 @@ final class OceanMobShots {
         }));
         t = underwaterShot(t, "lionfish_sheared", 100, () -> trackLook(FISH[2], 1.3, -1.0, 0.25));
         return t;
-    }
-
-    /** A deep pool with a kelp forest: the player rides a tamed, saddled nautilus, swims, glides and dashes. */
-    private static int nautilus(int t) {
-        int x0 = 260, z0 = 80;
-        at(t, () -> {
-            cmd("time set 6000");
-            tp(x0 + 0.5, Y + 24, z0 + 0.5);
-        });
-        at(t += 40, () -> {
-            cmd(String.format(Locale.ROOT, "fillbiome %d %d %d %d %d %d minecraft:deep_ocean", x0 - 38, Y - 4, z0 - 38, x0 + 38, Y + 20, z0 + 38));
-            server(level -> {
-                pool(level, x0, z0, 36, 16, Blocks.GRAVEL.defaultBlockState(), Blocks.DARK_PRISMARINE.defaultBlockState());
-                RandomSource r = level.random;
-                for (int i = 0; i < 160; i++) {   // kelp forest
-                    int x = x0 - 34 + r.nextInt(69), z = z0 - 34 + r.nextInt(69);
-                    if (Math.abs(x - x0) < 3) {
-                        continue;   // a clear lane down the middle
-                    }
-                    int h = 3 + r.nextInt(11);
-                    for (int y = 1; y <= h; y++) {
-                        level.setBlock(new BlockPos(x, Y + y, z), y == h ? Blocks.KELP.defaultBlockState() : Blocks.KELP_PLANT.defaultBlockState(),
-                                Block.UPDATE_CLIENTS);
-                    }
-                }
-                for (int i = 0; i < 120; i++) {
-                    BlockPos p = new BlockPos(x0 - 34 + r.nextInt(69), Y + 1, z0 - 34 + r.nextInt(69));
-                    if (level.getBlockState(p).is(Blocks.WATER)) {
-                        level.setBlock(p, Blocks.SEAGRASS.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    }
-                }
-                Nautilus n = OceanEntities.NAUTILUS.create(level);
-                n.moveTo(x0 + 0.5, Y + 10, z0 - 28.5, 0f, 0f);
-                n.tame(player(level));
-                n.equipSaddle(new ItemStack(Items.SADDLE), null);
-                level.addFreshEntity(n);
-                mountId = n.getId();
-                ServerPlayer p = player(level);
-                p.setGameMode(GameType.SURVIVAL);
-                p.connection.teleport(x0 + 0.5, Y + 12, z0 - 28.5, 0f, 0f);
-                p.startRiding(n, true);
-            });
-        });
-        at(t += 90, () -> riderView(0f, 10f, CameraType.THIRD_PERSON_BACK));
-        at(t += 2, () -> Minecraft.getInstance().options.keyUp.setDown(true));
-        // swim on, then let it glide and look round at it (it holds its heading without input)
-        at(t += 30, () -> {
-            Minecraft.getInstance().options.keyUp.setDown(false);
-            setLook(-125f, 18f);
-        });
-        at(t += 30, () -> shot("nautilus_ride"));
-        at(t += 2, () -> setLook(150f, 22f));
-        at(t += 30, () -> shot("nautilus_ride_back"));
-        at(t += 2, () -> riderView(10f, -18f, CameraType.THIRD_PERSON_FRONT));
-        at(t += 30, () -> shot("nautilus_ride_front"));
-        // swim on, glide, look to the side, then dash (the jet goes the way the shell faces)
-        at(t += 2, () -> {
-            riderView(0f, 0f, CameraType.THIRD_PERSON_BACK);
-            Minecraft.getInstance().options.keyUp.setDown(true);
-        });
-        at(t += 25, () -> {
-            Minecraft.getInstance().options.keyUp.setDown(false);
-            setLook(-75f, 14f);
-        });
-        at(t += 30, () -> Minecraft.getInstance().options.keyJump.setDown(true));
-        at(t += 3, () -> Minecraft.getInstance().options.keyJump.setDown(false));
-        at(t += 3, () -> shot("nautilus_dash"));
-        at(t += 30, () -> shot("nautilus_dash_after"));
-        at(t += 2, () -> {
-            Minecraft mc = Minecraft.getInstance();
-            mc.options.keyUp.setDown(false);
-            mc.options.setCameraType(CameraType.FIRST_PERSON);
-            mc.options.fov().set(70);
-            server(level -> {
-                ServerPlayer p = player(level);
-                p.stopRiding();
-                p.setGameMode(GameType.CREATIVE);
-                p.removeAllEffects();
-                p.connection.teleport(x0 + 0.5, Y + 24, z0 + 0.5, 0f, 0f);
-            });
-        });
-        return t + 10;
     }
 
     /** A beach into warm water: turtles basking on the sand, a nest hatching, and turtles swimming. */

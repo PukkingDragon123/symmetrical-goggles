@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.test;
 import dev.lowpix.winterworks.oceanmob.Anglerfish;
 import dev.lowpix.winterworks.oceanmob.AnglerLightBlockEntity;
 import dev.lowpix.winterworks.oceanmob.Lionfish;
-import dev.lowpix.winterworks.oceanmob.Nautilus;
 import dev.lowpix.winterworks.oceanmob.TurtleClutches;
 import dev.lowpix.winterworks.registry.OceanBlocks;
 import dev.lowpix.winterworks.registry.OceanEntities;
@@ -387,72 +386,21 @@ public class OceanMobTests implements FabricGameTest {
         h.succeed();
     }
 
-    // ------------------------------------------------------------------------------------------ the nautilus
+    // ------------------------------------------------------------------------------------------ the nautilus is gone
 
-    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanmob_nautilus", timeoutTicks = 120)
-    public void nautilusTamesRidesAndBreathes(GameTestHelper h) {
-        waterBox(h, 8);
-        ServerPlayer p = survivor(h, 4.5, 1, 1.5, ItemStack.EMPTY);
-        Nautilus n = h.spawn(OceanEntities.NAUTILUS, new Vec3(4.5, 2, 4.5));
-        n.setNoAi(true);
-        // tame: raw cod or salmon, 1 in 3
-        int tamed = 0, feeds = 90;
-        for (int i = 0; i < feeds; i++) {
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(i % 2 == 0 ? Items.COD : Items.SALMON, 2));
-            n.interact(p, InteractionHand.MAIN_HAND);
-            h.assertTrue(p.getMainHandItem().getCount() == 1, "each try eats a fish");
-            if (n.isTamed()) {
-                h.assertTrue(p.getUUID().equals(n.getOwnerUUID()), "tamed to the feeder");
-                tamed++;
-                n.readAdditionalSaveData(new CompoundTag());   // untame it for the next try
-            }
-        }
-        h.assertTrue(tamed >= 15 && tamed <= 48, "about 1 in 3 fish tame it: " + tamed + " of " + feeds);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SADDLE));
-        n.interact(p, InteractionHand.MAIN_HAND);
-        h.assertTrue(!n.isSaddled(), "an untamed nautilus won't take a saddle");
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COD));
-        for (int i = 0; i < 60 && !n.isTamed(); i++) {
-            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.COD));
-            n.interact(p, InteractionHand.MAIN_HAND);
-        }
-        h.assertTrue(n.isTamed(), "tamed at last");
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SADDLE));
-        p.interactOn(n, InteractionHand.MAIN_HAND);
-        h.assertTrue(n.isSaddled(), "a tamed nautilus takes a saddle");
-        p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        n.interact(p, InteractionHand.MAIN_HAND);
-        h.assertTrue(p.getVehicle() == n && n.getControllingPassenger() == p, "riding it");
-        Vec3 seat = n.modelPoint(Nautilus.RIDER);
-        h.assertTrue(p.position().add(0, 0.6, 0).distanceTo(seat) < 0.3, "the rider sits at the rider locator");
-        // ridden, it swims where its rider looks: down and to the east here
-        p.setYRot(-90f);
-        p.setXRot(40f);
-        n.setNoAi(false);
-        Vec3 start = n.position();
-        for (int i = 0; i < 6; i++) {
-            n.swimRidden(p, new Vec3(0, 0, 1));
-        }
-        Vec3 moved = n.position().subtract(start);
-        Vec3 look = Vec3.directionFromRotation(40f, -90f);
-        h.assertTrue(moved.length() > 0.5 && moved.normalize().dot(look) > 0.95, "it swims along the rider's look, moved " + moved);
-        double before = n.getDeltaMovement().length();
-        n.onPlayerJump(50);
-        n.swimRidden(p, new Vec3(0, 0, 1));
-        h.assertTrue(n.getDeltaMovement().length() > before + 0.6, "a jump is a jet dash");
-        h.assertTrue(!n.canJump() && n.getJumpCooldown() > 0, "then the dash recharges");
-        h.startSequence()
-                .thenExecuteAfter(22, () -> h.assertTrue(p.hasEffect(MobEffects.WATER_BREATHING), "the rider breathes underwater"))
-                .thenExecute(() -> {
-                    p.stopRiding();
-                    n.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
-                })
-                .thenExecuteAfter(2, () -> {
-                    h.assertTrue(items(h, Items.NAUTILUS_SHELL, new BlockPos(4, 2, 4), 8) == 1, "it drops a nautilus shell");
-                    h.assertTrue(items(h, Items.SADDLE, new BlockPos(4, 2, 4), 8) == 1, "and its saddle");
-                    cleanup(h, p);
-                })
-                .thenSucceed();
+    /** Our nautilus was removed (vanilla has one): nothing of it is registered, and a saved one in an old world is dropped. */
+    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanmob_nautilus", timeoutTicks = 20)
+    public void nautilusIsRemoved(GameTestHelper h) {
+        var id = dev.lowpix.winterworks.Winterworks.id("nautilus");
+        h.assertFalse(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(id), "no winterworks:nautilus entity");
+        h.assertFalse(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(dev.lowpix.winterworks.Winterworks.id("nautilus_spawn_egg")),
+                "no nautilus spawn egg");
+        h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(dev.lowpix.winterworks.Winterworks.id("nautilus_horn")),
+                "the Nautilus Horn stays (made from vanilla nautilus shells)");
+        CompoundTag old = new CompoundTag();
+        old.putString("id", id.toString());
+        h.assertTrue(EntityType.create(old, h.getLevel()).isEmpty(), "a nautilus saved in an old world loads as nothing (no crash)");
+        h.succeed();
     }
 
     // ------------------------------------------------------------------------------------------ turtles

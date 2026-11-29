@@ -1,15 +1,13 @@
-"""Builds examples/turtle_shell_armor.json (the Turtle Shell chestplate, worn) and examples/turtle_shell_retreat.json
-(the closed shell of the Retreat pose). Winterworks, Tides & Treasures.
+"""Builds examples/turtle_shell_armor.json (the Turtle Shell chestplate, worn). Winterworks, Tides & Treasures.
+(Round 2 removed the Retreat and its closed-shell model.)
 
-    python examples/src/turtle_shell_armor.py [armor.json [retreat.json]]
+    python examples/src/turtle_shell_armor.py [armor.json]
 
 The chestplate (round 2) is a real turtle shell: on the back a domed carapace built from **rotated scute plates**
 (three vertebral scutes down the spine, three costal scutes a side, a ring of 18 marginal scutes tilted out round
 the rim, a nuchal scute over the neck, the rim flaring over the hips), each scute painted with a dark seam, a lit
 lip, growth rings and pale-green tortoiseshell flames over a dark core that shows in the seams; on the chest a cream
-plastron in segments (gular plates at the neck, an anal plate at the waist). The retreat model is the same shell closed on the ground: a low dome on a
-flat plastron, dark openings at the front, back and legs, and in the front opening the wearer's two round eyes
-peeking out.
+plastron in segments (gular plates at the neck, an anal plate at the waist).
 
 Units are Minecraft pixels, density 2.
 
@@ -17,15 +15,12 @@ turtle_shell_armor: bones carapace and plastron (unchanged), both roots with the
 (0, 24, 0) = Minecraft model (0, 0, 0)); the body box is x -4..4, y 12..24 (lowpix), z -2..2. Draw it in a Fabric
 ArmorRenderer for turtle_shell_chestplate after `contextModel.body.translateAndRotate(pose)`, so it follows the body
 (crouching included); nothing sits where the arms swing (x beyond +-4 only behind z = -2). Clip: idle (empty).
-
-turtle_shell_retreat: bones shell (root, on the ground at the entity's feet), carapace and plastron (its children).
-Clips: idle (4 s loop: the shell breathes), hit (0.4 s: it rocks and settles when a blocked hit lands).
 """
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from hex_kit import ROOT, Rig, dump, osc, ring  # noqa: E402
+from hex_kit import ROOT, Rig, dump  # noqa: E402
 from ocean_kit import RAMPS  # noqa: E402
 import sea_life_kit  # noqa: E402,F401
 
@@ -209,65 +204,6 @@ def armor_spec():
     }
 
 
-HOLE_FRONT = ["..kkkkkkkk..", ".kkKKKKKKkk.", "kkKwEKKwEKkk", "kkKEEKKEEKkk", "kkKKKKKKKKkk"]
-HOLE_BACK = ["..kkkk..", ".kKKKKk.", "kKKKKKKk"]
-HOLE_LEG = [".kkkk.", "kKKKKk", "kKKKKk"]
-
-
-def retreat_spec():
-    R = Rig(density=2, bone_style="dome")
-    part, bone = R.part, R.bone
-    bone("shell", None, at=(0, 0, 0))
-    bone("plastron", "shell", at=(0, 0, 0))
-    part("plastron_plate", "plastron", [12, 1.5, 15], "plastron", centre=(0, 0.75, 0))
-    bone("carapace", "shell", at=(0, 1.5, 0))
-    part("rim", "carapace", [14, 2.5, 17], "rim", centre=(0, 2.75, 0))
-    part("dome", "carapace", [12.5, 2, 15.5], "dome", centre=(0, 5.0, 0))
-    part("dome_hi", "carapace", [10.5, 1.5, 13], "dome", centre=(0, 6.75, 0))
-    part("crown", "carapace", [8, 1.5, 10], "dome_top", centre=(0, 8.25, 0))
-    part("keel", "carapace", [3, 1, 6], "dome_top", centre=(0, 9.5, 0))
-    st = dict(styles)
-    st["rim"] = {"ramp": "carapace", "tone": 3.4, "rim": RIM, "brush": {"flow": "x"},
-                 "layers": [GRAIN, scutes((2.0, 1.25), False, 3.4)],
-                 "stamps": [{"face": "front", "at": "bottom", "art": HOLE_FRONT, "key": KEY},
-                            {"face": "back", "at": "bottom", "art": HOLE_BACK, "key": KEY},
-                            {"faces": ["left", "right"], "at": "bottom-left", "offset": [3, 0], "art": HOLE_LEG,
-                             "key": KEY},
-                            {"faces": ["left", "right"], "at": "bottom-right", "offset": [-3, 0], "art": HOLE_LEG,
-                             "key": KEY}]}
-    L = 4.0
-    anim = {"idle": {"length": L, "loop": True,
-                     "tracks": [osc("carapace", None, [0.0, 0.025, 0.0], 1, 0.0, ch="scale"),
-                                osc("carapace", None, [0, 0.12, 0], 1, 0.0, ch="position")]},
-            # a blocked hit: the shell rocks side to side and settles, the dome dips and springs back
-            "hit": {"length": 0.4, "loop": False,
-                    "tracks": [ring("carapace", 0.0, 6.0, freq=6, decay=8, axis=2, end=0.4),
-                               {"part": "carapace", "channel": "position", "ease": "ease",
-                                "keys": [[0, [0, 0, 0]], [0.06, [0, -0.3, 0]], [0.18, [0, 0.2, 0]],
-                                         [0.4, [0, 0, 0]]]}]}}
-    return {
-        "name": "Turtle Shell Retreat",
-        "description": "The Winterworks Turtle Shell Retreat pose: the shell closed on the ground, dark openings at "
-                       "the front, back and legs, two round eyes peeking out. Minecraft pixel units, density 2.",
-        "author": "lowpix example", "license": "CC0-1.0",
-        "density": 2,
-        "budget": {"tris": 120, "colors": 36},
-        "light": {"dir": [-0.45, 1.0, 0.6], "strength": 0.85, "gradient": 0.3, "ao": 0.5, "ao_height": 3.0},
-        "brush": {"flow": "horizontal", "length": 1.5, "width": 0.5, "rough": 0.45, "overshoot": 0.3,
-                  "textures": {"carapace": "scales", "plastron": "organic"}},
-        "minecraft": {"fps": 20},
-        "render": {"background": "#14262c", "hero": [-30, 22], "shadow": 0.45},
-        "palette": {"ramps": ramps},
-        "styles": st,
-        "parts": R.P,
-        "animations": anim,
-    }
-
-
-KEY = {"k": "skin:1", "K": "skin:0", "w": "sclera:7", "E": "iris:0"}
-
 if __name__ == "__main__":
     a = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "examples", "turtle_shell_armor.json")
-    b = sys.argv[2] if len(sys.argv) > 2 else os.path.join(ROOT, "examples", "turtle_shell_retreat.json")
     dump(armor_spec(), a)
-    dump(retreat_spec(), b)

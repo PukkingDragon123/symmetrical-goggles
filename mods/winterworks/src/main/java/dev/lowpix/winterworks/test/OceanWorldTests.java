@@ -114,7 +114,8 @@ public class OceanWorldTests implements FabricGameTest {
         var abyss = registries.registryOrThrow(Registries.BIOME).getOrThrow(OceanWorldgen.ABYSSAL_TRENCH);
         var water = abyss.getMobSettings().getMobs(net.minecraft.world.entity.MobCategory.WATER_CREATURE).unwrap();
         h.assertTrue(water.stream().anyMatch(e -> e.type == OceanEntities.ANGLERFISH), "anglerfish live in the abyssal trench");
-        h.assertTrue(water.stream().anyMatch(e -> e.type == OceanEntities.NAUTILUS), "... and nautiluses");
+        h.assertTrue(water.stream().noneMatch(e -> net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.type).getPath().equals("nautilus")),
+                "no nautilus (removed)");
         h.assertTrue(abyss.getAmbientParticle().isPresent() && abyss.getAmbientParticle().get().getOptions().getType() == OceanParticles.BIOLUMINESCENCE,
                 "glowing motes in the abyss");
         h.succeed();

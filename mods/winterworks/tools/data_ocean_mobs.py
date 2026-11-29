@@ -1,4 +1,4 @@
-"""Data for the creatures (docs/OCEAN_UPDATE.md sections 3, 4): the anglerfish, lionfish, nautilus and turtles (loot,
+"""Data for the creatures (docs/OCEAN_UPDATE.md sections 3, 4): the anglerfish, lionfish and turtles (loot,
 spawn egg models, cooking), the Angler Light (blockstate, cube_all model on its animated texture, loot), the turtle
 helmet from 9 turtle shell shards, the aquatic entity tag, and lang/ocean_mobs.json. Called by gen_data.py with
 ctx = gen_data.Ctx.
@@ -34,7 +34,7 @@ def _chance(base, per_level):
 
 def models(ctx):
     M = ctx.M
-    for egg in ("anglerfish", "lionfish", "nautilus"):
+    for egg in ("anglerfish", "lionfish"):
         ctx.write(os.path.join(ctx.A, "models", "item", egg + "_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
     # the Angler Light: a full cube on its animated 32 x 32 texture (8 frames, softly pulsing)
     ctx.write(os.path.join(ctx.A, "models", "block", "angler_light.json"),
@@ -70,8 +70,6 @@ def loot(ctx):
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": f"{M}:lionfish", "functions": [SMELT]}]},
         {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:bone_meal"}],
          "conditions": [{"condition": "minecraft:random_chance", "chance": 0.05}]}])
-    _loot(ctx, "entities/nautilus", "minecraft:entity", [
-        {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "minecraft:nautilus_shell"}]}])
 
 
 def recipes(ctx):
@@ -89,7 +87,7 @@ def recipes(ctx):
 def tags(ctx):
     M = ctx.M
     T = os.path.join(ctx.D, "minecraft", "tags", "entity_type")
-    mobs = [f"{M}:anglerfish", f"{M}:lionfish", f"{M}:nautilus"]
+    mobs = [f"{M}:anglerfish", f"{M}:lionfish"]
     ctx.write(os.path.join(T, "aquatic.json"), {"replace": False, "values": mobs})       # Impaling hurts them
     ctx.write(os.path.join(T, "axolotl_hunt_targets.json"), {"replace": False, "values": [f"{M}:lionfish"]})
     ctx.write(os.path.join(ctx.D, "minecraft", "tags", "block", "mineable", "pickaxe.json"),
@@ -100,10 +98,8 @@ def lang(ctx):
     L = {
         "entity.winterworks.anglerfish": "Anglerfish",
         "entity.winterworks.lionfish": "Lionfish",
-        "entity.winterworks.nautilus": "Nautilus",
         "item.winterworks.anglerfish_spawn_egg": "Anglerfish Spawn Egg",
         "item.winterworks.lionfish_spawn_egg": "Lionfish Spawn Egg",
-        "item.winterworks.nautilus_spawn_egg": "Nautilus Spawn Egg",
         "item.winterworks.raw_anglerfish": "Raw Anglerfish",
         "item.winterworks.cooked_anglerfish": "Cooked Anglerfish",
         "item.winterworks.angler_lure": "Angler Lure",

@@ -29,14 +29,13 @@ import net.minecraft.world.entity.EntityType;
 
 /**
  * Client side of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6, 11-12): the Elder Guardian boss
- * renderer (replacing vanilla's), its bubbles and their particle, lionfish darts, the Turtle Shell chestplate and
- * retreat, the Eye of the Ocean, and the dev-only screenshot harness (OceanGearShots).
+ * renderer (replacing vanilla's), its bubbles and their particle, lionfish darts, the Turtle Shell chestplate,
+ * the Eye of the Ocean, and the dev-only screenshot harness (OceanGearShots).
  */
 public final class OceanGearClient {
     public static final ModelLayerLocation ELDER_GUARDIAN = new ModelLayerLocation(Winterworks.id("elder_guardian"), "main");
     public static final ModelLayerLocation EYE_OF_THE_OCEAN = new ModelLayerLocation(Winterworks.id("eye_of_the_ocean"), "main");
     public static final ModelLayerLocation TURTLE_SHELL_ARMOR = new ModelLayerLocation(Winterworks.id("turtle_shell_armor"), "main");
-    public static final ModelLayerLocation TURTLE_SHELL_RETREAT = new ModelLayerLocation(Winterworks.id("turtle_shell_retreat"), "main");
 
     private OceanGearClient() {}
 
@@ -44,7 +43,6 @@ public final class OceanGearClient {
         layer(ELDER_GUARDIAN, "elder_guardian");
         layer(EYE_OF_THE_OCEAN, "eye_of_the_ocean");
         layer(TURTLE_SHELL_ARMOR, "turtle_shell_armor");
-        layer(TURTLE_SHELL_RETREAT, "turtle_shell_retreat");
         EntityRendererRegistry.register(EntityType.ELDER_GUARDIAN, ElderGuardianBossRenderer::new);
         EntityRendererRegistry.register(OceanEntities.ELDER_BUBBLE, ElderBubbleRenderer::new);
         EntityRendererRegistry.register(OceanEntities.LIONFISH_DART, DartRenderer::new);

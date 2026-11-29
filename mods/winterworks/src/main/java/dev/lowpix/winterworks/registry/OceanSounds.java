@@ -18,10 +18,6 @@ public final class OceanSounds {
     public static final SoundEvent LIONFISH_DEATH = reg("entity.lionfish.death");
     public static final SoundEvent LIONFISH_FLARE = reg("entity.lionfish.flare");
     public static final SoundEvent LIONFISH_FLOP = reg("entity.lionfish.flop");
-    public static final SoundEvent NAUTILUS_AMBIENT = reg("entity.nautilus.ambient");
-    public static final SoundEvent NAUTILUS_HURT = reg("entity.nautilus.hurt");
-    public static final SoundEvent NAUTILUS_DEATH = reg("entity.nautilus.death");
-    public static final SoundEvent NAUTILUS_DASH = reg("entity.nautilus.dash");
     public static final SoundEvent WHALE_SONG = reg("entity.whale.song");
     public static final SoundEvent WHALE_CALL = reg("entity.whale.call");
     public static final SoundEvent WHALE_BREATHE = reg("entity.whale.breathe");
@@ -52,7 +48,6 @@ public final class OceanSounds {
     public static final SoundEvent CANNON_LOAD = reg("block.cannon.load");
     public static final SoundEvent CANNON_AIM = reg("block.cannon.aim");
     public static final SoundEvent CANNONBALL_BURST = reg("entity.cannonball.burst");
-    public static final SoundEvent SHELL_RETREAT = reg("item.turtle_shell.retreat");
     public static final SoundEvent BARNACLES_BREAK = reg("block.barnacles.break");
     public static final SoundEvent HORN_BIND = reg("item.nautilus_horn.bind");
     public static final SoundEvent HORN_COMMAND = reg("item.nautilus_horn.command");

@@ -78,8 +78,6 @@ public final class OceanItems {
             new SpawnEggItem(OceanEntities.ANGLERFISH, 0x1E2230, 0x7FE8F0, new Item.Properties()));
     public static final Item LIONFISH_SPAWN_EGG = reg("lionfish_spawn_egg",
             new SpawnEggItem(OceanEntities.LIONFISH, 0xE85A3A, 0xF4E9D8, new Item.Properties()));
-    public static final Item NAUTILUS_SPAWN_EGG = reg("nautilus_spawn_egg",
-            new SpawnEggItem(OceanEntities.NAUTILUS, 0xEDE1CC, 0xB0553A, new Item.Properties()));
     public static final Item WHALE_SPAWN_EGG = reg("whale_spawn_egg",
             new SpawnEggItem(OceanEntities.WHALE, 0x3C5A78, 0xC9D6DE, new Item.Properties()));
 
