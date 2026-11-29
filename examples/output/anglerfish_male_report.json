@@ -1,67 +1,94 @@
 {
   "name": "Anglerfish Male",
-  "parts": 17,
-  "instances": 17,
-  "faces": 42,
-  "triangles": 84,
-  "vertices_flat": 168,
-  "vertices_unique": 72,
+  "parts": 44,
+  "instances": 44,
+  "faces": 183,
+  "triangles": 366,
+  "vertices_flat": 732,
+  "vertices_unique": 272,
   "atlas": [
-    64,
-    64
+    128,
+    256
   ],
-  "atlas_fill": 0.474,
-  "texel_density": 1.0,
-  "colors_used": 15,
+  "atlas_fill": 0.63,
+  "texel_density": 2.0,
+  "colors_used": 34,
   "palette": {
-    "ink": [
-      "#0e0c10",
-      "#1a171d",
-      "#2a262e"
+    "tooth": [
+      "#2f353c",
+      "#4f5960",
+      "#7b878d",
+      "#a9b5b8",
+      "#d2dcdb",
+      "#eef4f1",
+      "#fbfdfb"
     ],
-    "glint": [
-      "#9a9aa4",
-      "#d9d9df"
+    "pupil": [
+      "#040406",
+      "#0a0a0e",
+      "#131318"
     ],
-    "eyewhite": [
-      "#a9aca6",
-      "#d4d6cf",
-      "#f1f1ea"
+    "maw": [
+      "#110408",
+      "#1d080e",
+      "#2c0c16",
+      "#3e121f",
+      "#521929",
+      "#682234",
+      "#802d40",
+      "#9a3b4e"
     ],
     "pallid": [
-      "#5e504e",
-      "#776764",
-      "#91807b",
-      "#ab9991",
-      "#c3b1a7",
-      "#d8c8bd",
-      "#ebdfd5"
+      "#211819",
+      "#302324",
+      "#413031",
+      "#533f3e",
+      "#674f4d",
+      "#7c615d",
+      "#92746e",
+      "#a88880",
+      "#bd9d93",
+      "#d0b2a7",
+      "#e0c6bb",
+      "#eed9cf",
+      "#f8ebe3"
     ],
     "blush": [
-      "#8e5e60",
-      "#a9767a",
-      "#c39294"
+      "#4a2229",
+      "#663039",
+      "#83414b",
+      "#9f5660",
+      "#b96e76",
+      "#cf8b8f",
+      "#e1a9aa"
     ],
-    "tooth": [
-      "#a8a59b",
-      "#e6e2d6"
+    "silver": [
+      "#151a20",
+      "#252e37",
+      "#3a4550",
+      "#53606b",
+      "#6f7d87",
+      "#8e9ba3",
+      "#b0bcc2",
+      "#d6dee1",
+      "#f4f8f8"
     ]
   },
   "bounds": {
     "min": [
-      -6.035,
-      0.0,
-      -14.0
+      -8.618,
+      -0.0,
+      -18.5
     ],
     "max": [
-      6.035,
-      12.0,
+      8.618,
+      12.505,
       11.55
     ],
     "size": [
-      12.069,
-      12.0,
-      25.55
+      17.236,
+      12.505,
+      30.05
     ]
   },
   "warnings": [],
@@ -73,21 +100,48 @@
   },
   "joints": [
     "body",
+    "body_y",
+    "body_z",
+    "body_m",
     "belly",
+    "wart_l0",
+    "wart_l1",
+    "wart_r0",
+    "wart_r1",
+    "wart_top",
     "head",
+    "head_y",
+    "head_z",
+    "head_m",
+    "crown",
+    "crown_z",
     "snout",
+    "snout_z",
+    "lip_up",
+    "eye_l",
+    "brow_l",
+    "tassel_l",
+    "eye_r",
+    "brow_r",
+    "tassel_r",
     "jaw",
     "jaw_plate",
+    "chin",
+    "chin_z",
+    "jaw_floor",
     "teeth",
     "teeth_front",
+    "teeth_l",
+    "teeth_r",
     "bite",
-    "eye_l",
-    "eye_r",
-    "tail",
-    "tail_fin",
     "fin_l",
     "fin_r",
     "fin_top",
+    "tail",
+    "tail_y",
+    "tail_z",
+    "tail_stalk",
+    "tail_fin",
     "fin_anal"
   ],
   "files": {
@@ -96,7 +150,7 @@
     "anglerfish_male.mtl": "examples/output/anglerfish_male.mtl",
     "anglerfish_male.bbmodel": "examples/output/anglerfish_male.bbmodel",
     "anglerfish_male_texture.png": "examples/output/anglerfish_male_texture.png",
-    "anglerfish_male_texture_x16.png": "examples/output/anglerfish_male_texture_x16.png",
+    "anglerfish_male_texture_x4.png": "examples/output/anglerfish_male_texture_x4.png",
     "anglerfish_male_hero.png": "examples/output/anglerfish_male_hero.png",
     "anglerfish_male_sheet.png": "examples/output/anglerfish_male_sheet.png",
     "anglerfish_male_turntable.gif": "examples/output/anglerfish_male_turntable.gif",

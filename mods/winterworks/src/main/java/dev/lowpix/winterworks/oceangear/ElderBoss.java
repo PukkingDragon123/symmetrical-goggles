@@ -67,8 +67,8 @@ public final class ElderBoss {
     public static final double WHIP_RADIUS = 4.5, STARE_RANGE = 32, BEAM_RADIUS = 0.35, AGGRO_RANGE = 24, LEASH = 40;
     /** The `mouth` and `laser` locators (in blocks: up, forward), read from the model's export (ocean.ModelPoints). */
     private static final net.minecraft.world.phys.Vec3 MOUTH_PX = dev.lowpix.winterworks.ocean.ModelPoints.get("elder_guardian", "mouth",
-            new net.minecraft.world.phys.Vec3(0, 10.4, 15)), LASER_PX = dev.lowpix.winterworks.ocean.ModelPoints.get("elder_guardian", "laser",
-            new net.minecraft.world.phys.Vec3(0, 16.4, 14.2));
+            new net.minecraft.world.phys.Vec3(0, 11.2, 15)), LASER_PX = dev.lowpix.winterworks.ocean.ModelPoints.get("elder_guardian", "laser",
+            new net.minecraft.world.phys.Vec3(0, 21.2, 14.2));
     public static final double MOUTH_UP = MOUTH_PX.y / 16, MOUTH_FWD = MOUTH_PX.z / 16, LASER_UP = LASER_PX.y / 16, LASER_FWD = LASER_PX.z / 16;
     public static final ResourceKey<DamageType> STARE_DAMAGE_TYPE = ResourceKey.create(Registries.DAMAGE_TYPE, Winterworks.id("elder_stare"));
 

@@ -1,34 +1,49 @@
-"""Builds examples/elder_guardian.json: the Elder Guardian boss (Winterworks, Tides & Treasures, round 2).
+"""Builds examples/elder_guardian.json: the Elder Guardian boss (Winterworks, Tides & Treasures; round 3: the first
+detailed model, kept exactly, made far more striking).
 
     python examples/src/elder_guardian.py examples/elder_guardian.json
 
-An ancient sea beast in the Monster Hunter mould, built from boxes at **density 2** (two texels per Minecraft pixel):
-a massive, armoured body under overlapping shingle plates of aged prismarine stone (each tilted on its neighbour,
-chipped, cracked, crusted with moss that runs down the flanks); **one giant fantasy eye** filling the face (a
-glowing iris of concentric rings and fibres, teal outside, molten gold round a black slit pupil) set deep between
-two armoured cheek plates under a massive forehead plate (`brow`: it slides down over the eye to shut it) and over a
-toothed jaw; a crown of twelve curved horn-spikes (`spike_0..11`) that slide out of their sockets; a torn fin crest
-down the spine; broad spined pectoral fins; a tail of four armour-ringed segments ending in a ragged fan. Old wounds:
-three long claw scars across the left flank, a slash over the brow, a bite wound on the right flank healed into a
-crater of barnacles, chipped plates, and barnacle clusters spreading over the back.
+An ancient armoured guardian: a heavy rounded body sheathed in overlapping plates of weathered prismarine stone with
+one huge eye in front, a crown of twelve spikes (`spike_0..11`, each a tapering horn of three boxes) standing round
+it (five over the brow, two each side, three underneath), each able to slide out of its socket; armoured pectoral fins
+with torn membranes, a mouth plate under the eye (bubbles come out of it), and a tail of four armoured segments ending
+in a ragged fan. The geometry is the first Tides & Treasures model's, unchanged (plus an `iris` card and empty bones
+for later part names).
 
-Units are Minecraft pixels (16 per block). Every box is a whole number of texels, so the model exports 1:1 to a
-vanilla entity model:
+What makes it cooler (round 3):
+* **The eye**: a stylised fantasy eye, not a realistic eyeball: a dark, faintly glowing eyeball laced with light veins,
+  a big glowing iris card (`iris`) of concentric rings (a black limbal ring, teal rings with fibres, a ring of rune
+  ticks, a molten gold inner ring round a white-hot collar) and a black **slit pupil** card (`pupil`) that narrows as
+  it stares; all of it in the emissive layer.
+* **The stone**: ancient prismarine plates, darker in their seams, teal prismarine showing through the pale weathered
+  stone, worn mauve rims, **glowing rune glyphs** carved into the flank shields and the dorsal shield, **glowing
+  cracks** running over the front and flanks, moss creeping down from the back, barnacle crusts, and old **scars**:
+  three claw rakes across the left flank, a slash over the brow, a bite on the right flank.
+* **Glowing spike tips**: every spike ends in a glowing prismarine crystal; teal light rings round each spike's middle.
+* **Animation**: a heavy idle sway with a menacing eye roll (iris and pupil circle round, the brow lowering into a
+  glare), the spikes flexing in waves; a dramatic death (the eye flares and the pupil blows wide, convulsions, the
+  spikes splay out then sink, it rolls belly-up and sinks with the brow slammed shut).
+
+Units are Minecraft pixels (16 per block), density 2: every box is a whole number of texels, so the model exports 1:1
+to a vanilla entity model:
 
     PYTHONHASHSEED=0 python -m lowpix mc export examples/elder_guardian.json --mod mods/winterworks \\
         --modid winterworks --package dev.lowpix.winterworks.client.lowpix -o out/elder_guardian
 
-Drawn at scale 1.0. Faces +Z, the lowest point at y = 0, "left" is +X; the root (body) pivots in the middle of the
-body.
+The body is about 26 x 24 x 28 px (1.6 blocks); with the spikes, fins and tail it spans about 65 x 48 x 74 px (4 x 3
+x 4.6 blocks). Drawn at scale 1.0 (vanilla's 2.35 elder scale is not needed). Faces +Z, the lowest point at y = 0,
+"left" is +X; the root (body) pivots in the middle of the body.
 
 Contract (mods/winterworks/docs/OCEAN_UPDATE.md sections 6 and 12): bones body, eye, pupil, spikes (spike_0..11 with
 spike_k_mid / spike_k_tip; their outward directions are unchanged), tail_0..3, fin_l, fin_r. Extra joints: brow (the
-forehead plate: it slides down EYE_H = 10 px to shut the eye), lids (the lower lid), jaw (the toothed lower jaw),
-tail_fin, fin_l_web / fin_r_web, crest, and the locators `mouth` (bubbles spawn here, in front of the jaw) and `laser`
-(the stare's beam starts here, on the pupil). The eye is 16 x 10 px, the pupil a slit 2 x 9 px (scale it < 1 to
-contract). Clips: idle 4.0, swim 1.6 (loops), bubble 1.0 (shots at 0.45, 0.6, 0.75 s), stare 2.5 (the telegraph runs
-0-2.0 s, the beam fires at 2.0 s), tail_whip 1.0 (wind-up to 0.4 s, the spin 0.4-0.75 s), death 2.0. Glow: ramps
-`prism` and `sungold` (the iris). Part names from the earlier designs that are no longer drawn stay as empty bones.
+heavy upper lid: it slides down EYE_SHUT = 7 px to shut the eye), lids (the lid frame card), iris (the iris card: it
+moves with the pupil), jaw (the mouth plate), tail_fin, and the locators `mouth` (bubbles spawn here) and `laser` (the
+stare's beam starts here, on the pupil). The eye is 15 x 15 px, the iris 12 px across, the pupil a slit 2 x 9 px
+(scale it in x < 1 to narrow it). Clips: idle 4.0, swim 1.6 (loops), bubble 1.0 (shots at 0.45, 0.6, 0.75 s), stare
+2.5 (the telegraph runs 0-2.0 s, the beam fires at 2.0 s), tail_whip 1.0 (wind-up to 0.4 s, the spin 0.4-0.75 s),
+death 2.0 (hold the last frame). Glow: ramps `prism` (runes, cracks, spike tips, the iris's teal rings) and `sungold`
+(the iris's gold), in elder_guardian_glow.png. Part names from the round-2 design that are no longer drawn stay as
+empty bones.
 """
 import math
 import os
@@ -38,396 +53,382 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from end_kit import Canvas  # noqa: E402
-from sea_life_kit import (LIGHT, LR, M, ROOT, Rig, add, card_style, combine, dump, flat, frame_from,  # noqa
-                          keep_names, keys, limb1, local_marks, marks, mottle, osc, pos, r, ramps, rest_on_ground,
-                          ring, sc, shake, smooth_field, swirls, timeline, wave)
+from sea_detail_kit import (LIGHT, LR, M, ROOT, Canvas, Rig, add, aim, barnacle_cluster, dump, fan_fin,  # noqa
+                            in_disc, keep_names, keys, lid_frame, limb, marks, osc, pos, r, ramps, rest_on_ground,
+                            ring, rounded, sc, shake, spikes, timeline, wave)
 
 DENSITY = 2
-R = Rig(density=DENSITY, bone_style="flesh")
+R = Rig(density=DENSITY, bone_style="armor")
 part, bone, card = R.part, R.bone, R.card
-T = 1.0 / DENSITY
+
+# ======================================================================= body: a heavy rounded armoured mass
+C = np.array((0.0, 16.0, 0.0))
+rounded(R, "body", None, [26, 24, 28], "armor", centre=C + (0, 0, -1.0), at=C, cut=(0.5, 0.74), steps=4)
+rounded(R, "hind", "body", [19, 17, 8], "armor", centre=(0, 15.5, -15.0), skip=("m",), cut=(0.7, 0.8))
+# overlapping plates: a dorsal shield with a keel, flank shields, a chin plate
+rounded(R, "plate_top", "body", [22, 3, 22], "plate_top", centre=(0, 28.5, -1.0), skip=("y", "m"), cut=(0.8, 0.82))
+part("keel", "plate_top", [3, 2, 16], "plate", centre=(0, 30.5, -2.0))
+for s in (1, -1):
+    n = LR(s)
+    rounded(R, f"plate_{n}", "body", [3, 18, 20], "plate", centre=M((13.5, 17.0, -1.0), s), skip=("y", "m"),
+            cut=(0.82, 0.84))
+    part(f"cheek_{n}", "body", [3, 12, 6], "plate", centre=M((10.0, 13.0, 11.5), s), rot=(0, s * -20, 0))
+part("plate_low", "body", [20, 3, 20], "plate", centre=(0, 3.5, -1.0))
+
+# ======================================================================= the eye: eyeball, iris, slit pupil, lids, brow
+EY, EZ = 17.0, 13.0
+part("eye", "body", [15, 15, 1], "eye", at=(0, EY, EZ), centre=(0, EY, EZ + 0.5))
+IRIS_D = 24                              # texels: 12 px across
 
 
-def q(v):
-    return max(T, round(float(v) * DENSITY) / DENSITY)
-
-
-# ======================================================================= body: a massive armoured block
-C = np.array((0.0, 20.0, 0.0))
-BW, BH, BD = 30, 26, 30                 # the core: x -15..15, y 7..33, z -15..15
-part("body", None, [BW, BH, BD], "flesh", at=C, centre=C)
-FRONT = C[2] + BD / 2                    # z 15
-
-# the face: a giant eye between armoured cheeks, under a massive forehead plate, over a toothed jaw
-EYE_W, EYE_H = 16, 10
-EY = 19.0                                # the eye's centre height
-EZ = FRONT + 1.0                         # the eye's surface (recessed 2 px behind the cheeks and brow)
-part("eye", "body", [EYE_W, EYE_H, 1], "eye", at=(0, EY, EZ), centre=(0, EY, EZ - 0.5))
+def iris_art(d):
+    """The fantasy iris, d texels across, transparent outside: a black limbal ring, an outer teal ring of fibres, a
+    dark ring of rune ticks, a molten gold ring of fibres darkening inward, a white-hot collar where the slit pupil
+    sits (the slit is its own card). Characters: 0-4 teal (dark..bright), 5-8 gold (dark..bright), k black, t tick."""
+    rows = [["."] * d for _ in range(d)]
+    c = d / 2.0
+    for y in range(d):
+        for x in range(d):
+            if not in_disc(x, y, c, c, d):
+                continue
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            t = math.hypot(dx, dy) / c                     # 0 centre .. 1 rim
+            a = math.atan2(dy, dx)
+            fib = math.sin(a * 22.0) + 0.6 * math.sin(a * 9.0 + 1.3)   # radial fibres
+            if t > 0.9:
+                ch = "k"
+            elif t > 0.66:                                 # outer teal ring: fibres, brighter toward the gold
+                ch = "4" if fib > 1.0 else ("3" if fib > -0.2 else "2")
+                if t > 0.83:
+                    ch = "1" if fib < 0.4 else "2"
+            elif t > 0.58:                                 # the ring of rune ticks
+                ch = "t" if (int((a + math.pi) / (2 * math.pi) * 16 + 0.5) % 2 == 0 and abs(fib) < 1.2) else "0"
+            elif t > 0.3:                                  # molten gold, hottest inward
+                base = 6 if t > 0.45 else 7
+                ch = str(base + (1 if fib > 0.9 else 0) - (1 if fib < -0.9 else 0))
+            else:                                          # the white-hot collar round the slit
+                ch = "8"
+            rows[y][x] = ch
+    return ["".join(r_) for r_ in rows]
 
 
 def slit(w, h):
-    """A slit pupil: a vertical lens, widest in the middle, a 1-texel point at each end."""
+    """A slit pupil: a vertical lens, widest in the middle, a 1-texel point at each end; an ember rim ('q')."""
     rows = []
     for j in range(h):
-        t = abs((j + 0.5) / h * 2 - 1)
-        half = max(0.5, (w / 2) * math.sqrt(max(0.0, 1 - t ** 2.2)))
-        rows.append("".join("p" if abs(i + 0.5 - w / 2) < half else "." for i in range(w)))
+        tt = abs((j + 0.5) / h * 2 - 1)
+        half = max(0.5, (w / 2) * math.sqrt(max(0.0, 1 - tt ** 2.2)))
+        rows.append("".join("p" if abs(i + 0.5 - w / 2) < half - 0.6 else ("q" if abs(i + 0.5 - w / 2) < half else
+                                                                          ".") for i in range(w)))
     return rows
 
 
-card("pupil", "eye", slit(4, 18), "pupil", at=(0, EY, EZ + 0.05))
-bone("laser", "pupil", at=(0, EY, EZ + 0.1))
-# the lower lid: a heavy rim under the eye
-part("lids", "body", [EYE_W + 2, 2, 3], "plate_dark", at=(0, EY - EYE_H / 2 - 1, FRONT), centre=(0, EY - EYE_H / 2 - 1,
-                                                                                                  FRONT + 1.5))
-# the forehead plate (`brow`): it slides EYE_H down over the eye to shut it; a horned ridge on its front edge
-BROW_Y0 = EY + EYE_H / 2
-part("brow", "body", [EYE_W + 4, EYE_H, 4], "brow", at=(0, BROW_Y0, FRONT),
-     centre=(0, BROW_Y0 + EYE_H / 2, FRONT + 1.5))
-part("brow_ridge", "brow", [EYE_W + 2, 2.5, 3], "plate", at=(0, BROW_Y0 + EYE_H - 1, FRONT + 3),
-     centre=(0, BROW_Y0 + EYE_H - 0.5, FRONT + 3.5), rot=(-14, 0, 0))
-for s in (1, -1):
-    n = LR(s)
-    part(f"cheek_{n}", "body", [5, 15, 5], "plate", at=M((EYE_W / 2 + 2.5, EY - 0.5, FRONT), s),
-         centre=M((EYE_W / 2 + 2.5, EY - 0.5, FRONT + 1.5), s), rot=(0, s * 14, s * -4))
-    # a jagged horn swept back from each cheek
-    limb1(R, f"cheek_horn_{n}", f"cheek_{n}", M((EYE_W / 2 + 4.0, EY + 5.0, FRONT + 2.0), s),
-          M((EYE_W / 2 + 10.0, EY + 8.5, FRONT - 6.0), s), 2.5, "horn")
-# the jaw: a heavy toothed lower jaw under the eye (the bubbles come out of the mouth)
-bone("jaw", "body", at=(0, EY - EYE_H / 2 - 2, FRONT - 4))
-part("jaw_plate", "jaw", [EYE_W + 4, 5, 9], "plate", centre=(0, EY - EYE_H / 2 - 4.5, FRONT + 0.5))
-part("chin", "jaw", [EYE_W - 2, 2, 4], "plate_dark", centre=(0, EY - EYE_H / 2 - 7.5, FRONT + 2.0), rot=(10, 0, 0))
-MOUTH_Y = EY - EYE_H / 2 - 2
-part("mouth_slit", "body", [EYE_W, 1, 2], "mouth", centre=(0, MOUTH_Y + 0.5, FRONT + 1))
-bone("mouth", "body", at=(0, MOUTH_Y - 0.5, FRONT + 6))
+card("iris", "eye", iris_art(IRIS_D), "iris", at=(0, EY, EZ + 1.05))
+card("pupil", "eye", slit(5, 18), "pupil", at=(0, EY, EZ + 1.1))
+bone("laser", "pupil", at=(0, EY, EZ + 1.2))
+card("lids", "body", lid_frame(36, 36, 28, 28, dy=1), "lids", at=(0, EY, EZ + 1.3))
+# the brow: a heavy plate over the eye, it slides down to shut it
+part("brow", "body", [20, 4, 4], "brow", at=(0, EY + 8.0, EZ), centre=(0, EY + 7.5, EZ + 1.25), rot=(-14, 0, 0))
+part("brow_ridge", "brow", [16, 2, 3], "brow", centre=(0, EY + 9.75, EZ + 0.5))
+# the mouth plate under the eye
+bone("jaw", "body", at=(0, 7.5, 10.0))
+part("jaw_plate", "jaw", [14, 3, 4], "plate", centre=(0, 6.5, 12.5))
+part("mouth_slit", "body", [12, 1.5, 1], "mouth", centre=(0, 8.25, 13.3))
+bone("mouth", "body", at=(0, 7.0, 15.0))
 
-
-def fangs(w, h, seed, up=True):
-    """A row of crooked fangs: 2-texel roots, some long, some broken."""
-    rng = random.Random(seed)
-    rows = [["."] * w for _ in range(h)]
-    x = 1
-    while x < w - 1:
-        L = rng.choice((h, h, h - 1, h - 2, max(2, h - 4)))
-        for k in range(L):
-            yy = (h - 1 - k) if up else k
-            rows[yy][x] = "Y" if k < 2 else "y"
-            if k < L * 0.45:
-                rows[yy][x + 1] = "Y" if k < 2 else "y"
-        x += rng.choice((3, 3, 4))
-    return ["".join(r) for r in rows]
-
-
-bone("teeth", "jaw", at=(0, MOUTH_Y, FRONT + 5))
-card("teeth_front", "teeth", fangs(36, 7, 3), "teeth", at=(0, MOUTH_Y, FRONT + 5.05), offset=(0, 1.75, 0), plane="xy")
-for s in (1, -1):
-    card(f"teeth_{LR(s)}", "teeth", fangs(16, 5, 7 + s), "teeth", at=M((EYE_W / 2 + 1.55, MOUTH_Y, FRONT + 1), s),
-         offset=(0, 1.25, 0), plane="yz")
-
-# ======================================================================= the armour: shingled plates, flanks, belly
-TOP = C[1] + BH / 2                       # 33
-SHINGLES = []
-for i, z in enumerate((9.0, 1.0, -7.0, -14.0)):
-    pid = f"plate_top_{i}"
-    part(pid, "body", [q(BW - 2 - i * 1.5), 3, 10], "plate", centre=(0, TOP + 1.0 + i * 0.4, z), rot=(9, 0, 0))
-    SHINGLES.append(pid)
-for s in (1, -1):
-    n = LR(s)
-    for i, (z, ry, h) in enumerate(((8.0, 5, 17), (-1.0, -4, 18), (-10.0, 6, 16))):
-        pid = f"plate_{n}{i}"
-        part(pid, "body", [3, h, 10], "plate", centre=M((BW / 2 + 0.6, C[1] + 0.5 - i * 0.5, z), s),
-             rot=(0, s * ry, s * (6 + 2 * i)))
-        SHINGLES.append(pid)
-for i, z in enumerate((7.0, -2.0, -11.0)):
-    pid = f"plate_low_{i}"
-    part(pid, "body", [BW - 6, 3, 10], "plate_dark", centre=(0, C[1] - BH / 2 - 0.5, z), rot=(-6, 0, 0))
-    SHINGLES.append(pid)
-part("hind", "body", [BW - 4, BH - 4, 6], "plate", centre=(0, C[1], -BD / 2 - 2.5), rot=(-4, 0, 0))
-SHINGLES.append("hind")
-
-# the crest: a torn fin down the spine, its bony rays and ragged edge
-def crest_art(w, h, seed):
-    c = Canvas(w, h)
-    pts = [(1, h - 1), (2, h * 0.45), (w * 0.16, h * 0.08), (w * 0.3, h * 0.18), (w * 0.42, h * 0.05),
-           (w * 0.58, h * 0.22), (w * 0.72, h * 0.12), (w * 0.86, h * 0.38), (w - 1, h * 0.7), (w - 1, h - 1)]
-    c.shape(pts, "m", seed=seed)
-    rng = random.Random(seed)
-    for k in range(7):
-        x0 = 3 + k * (w - 6) / 6
-        top = next((y for y in range(h) if c.get(int(x0), y) == "m"), h - 1)
-        c.line((x0, h - 1), (x0 + rng.uniform(1, 4), top), "r", where=("m",))
-    for _ in range(5):                          # tears
-        x = rng.randrange(4, w - 4)
-        top = next((y for y in range(h) if c.get(x, y) != "."), h - 1)
-        for y in range(top, top + rng.randint(2, 6)):
-            c.put(x, y, ".")
-    c.edge(("m",), "e")
-    return c.rows()
-
-
-CREST_H = 14
-card("crest", "body", crest_art(56, 28, 4), "crest", at=(0, TOP + 2.5, 2), offset=(0, CREST_H / 2, -11), plane="yz")
-
-# ======================================================================= the crown of horn-spikes
-SPIKES = [  # base (world), direction (unchanged from the earlier model: the mod's code slides them along these), length
-    ((-11.0, 35.0, 9.0), (-0.45, 1.0, 0.1), 15.0), ((-5.5, 36.0, 10.0), (-0.2, 1.0, 0.0), 17.0),
-    ((0.0, 37.0, 9.5), (0.0, 1.0, 0.05), 18.0), ((5.5, 36.0, 10.0), (0.2, 1.0, 0.0), 17.0),
-    ((11.0, 35.0, 9.0), (0.45, 1.0, 0.1), 15.0),
-    ((17.5, 27.0, 3.0), (1.0, 0.35, -0.2), 14.0), ((17.5, 12.0, -3.0), (1.0, -0.3, -0.3), 12.0),
-    ((-17.5, 27.0, 3.0), (-1.0, 0.35, -0.2), 14.0), ((-17.5, 12.0, -3.0), (-1.0, -0.3, -0.3), 12.0),
-    ((-8.0, 6.0, -4.0), (-0.4, -1.0, -0.3), 10.0), ((8.0, 6.0, -4.0), (0.4, -1.0, -0.3), 10.0),
-    ((0.0, 30.0, -20.0), (0.0, 0.7, -1.0), 14.0),
+# ======================================================================= the crown of spikes
+SPIKES = [  # base (world), direction, length
+    ((-9.0, 29.0, 6.0), (-0.45, 1.0, 0.1), 10.0), ((-4.5, 30.0, 7.0), (-0.2, 1.0, 0.0), 11.0),
+    ((0.0, 31.5, 7.0), (0.0, 1.0, 0.05), 12.0), ((4.5, 30.0, 7.0), (0.2, 1.0, 0.0), 11.0),
+    ((9.0, 29.0, 6.0), (0.45, 1.0, 0.1), 10.0),
+    ((15.0, 23.0, 0.0), (1.0, 0.35, -0.2), 10.0), ((15.0, 10.0, -2.0), (1.0, -0.3, -0.3), 9.0),
+    ((-15.0, 23.0, 0.0), (-1.0, 0.35, -0.2), 10.0), ((-15.0, 10.0, -2.0), (-1.0, -0.3, -0.3), 9.0),
+    ((-7.0, 3.0, -3.0), (-0.4, -1.0, -0.3), 8.0), ((7.0, 3.0, -3.0), (0.4, -1.0, -0.3), 8.0),
+    ((0.0, 26.0, -12.0), (0.0, 0.7, -1.0), 10.0),
 ]
 bone("spikes", "body", at=C)
 SPIKE_DIRS = []
-BACK = np.array((0.0, -0.35, -1.0))
 for k, (base, d, L) in enumerate(SPIKES):
     base, d = np.array(base, float), np.array(d, float)
     d /= np.linalg.norm(d)
     SPIKE_DIRS.append(d)
-    # each horn curves back a little toward its tip
-    bend = BACK - d * float(BACK @ d)
-    bend = bend / np.linalg.norm(bend) if np.linalg.norm(bend) > 1e-6 else np.zeros(3)
-    d1 = d + bend * 0.25
-    d2 = d + bend * 0.6
-    a = limb1(R, f"spike_{k}", "spikes", base - d * 2.5, base + d * (L * 0.42), 4, "spike_base")
-    b = limb1(R, f"spike_{k}_mid", f"spike_{k}", a, a + d1 / np.linalg.norm(d1) * (L * 0.36), 2.5, "spike_mid")
-    limb1(R, f"spike_{k}_tip", f"spike_{k}_mid", b, b + d2 / np.linalg.norm(d2) * (L * 0.3), 1.5, "spike_tip")
+    a = limb(R, f"spike_{k}", "spikes", base - d * 1.5, base + d * (L * 0.38), 2.5, "spike_base")
+    b = limb(R, f"spike_{k}_mid", f"spike_{k}", a, a + d * (L * 0.34), 1.5, "spike_mid")
+    limb(R, f"spike_{k}_tip", f"spike_{k}_mid", b, b + d * (L * 0.34), 1.0, "spike_tip")
+    part(f"socket_{k}", "body", [4, 1, 4], "socket", at=base - d * 0.4, wrot=aim(-d), centre=base - d * 0.4)
 
-# ======================================================================= pectoral fins: a bony arm and a spined web
+# ======================================================================= fins and barnacles
 for s in (1, -1):
     n = LR(s)
-    root = M((BW / 2 + 1.5, 13.0, 5.0), s)
-    part(f"fin_{n}", "body", [12, 3, 5], "plate", at=root, offset=(s * 6, 0, 0), rot=(0, s * -30, s * -22))
-    web = Canvas(26, 20)
-    web.shape([(0, 1), (8, 0), (18, 2), (25, 6), (22, 12), (14, 17), (6, 19), (0, 12)], "m", seed=3)
-    for k in range(5):
-        web.line((0, 3 + k * 3), (24 - k * 3, 3 + k * 3.6), "r", where=("m",))
-    web.edge(("m",), "e")
-    card(f"fin_{n}_web", f"fin_{n}", web.rows() if s > 0 else [row[::-1] for row in web.rows()], "crest",
-         rel=(0, 0, 0), offset=(s * 6.5, 0, -5.0), plane="xz")
-    limb1(R, f"fin_{n}_spine", f"fin_{n}", R.wpos(f"fin_{n}", (s * 11, 0, 2)), R.wpos(f"fin_{n}", (s * 19, 2, 0)),
-          1.5, "spike_tip")
+    root = M((14.5, 8.0, 4.0), s)
+    part(f"fin_{n}", "body", [8, 2, 5], "plate", at=root, offset=(s * 4.0, 0, -1.0), rot=(0, s * -35, s * -20))
+    web = fan_fin(22, 20, (0.5, 3.0), [(8, 0.5), (14, 1.5), (19, 4.5), (21.5, 9.0), (20, 14.0), (14, 18.5),
+                                       (8, 19.5)], seed=31 + s, torn=0.6, scallop=0.3)
+    card(f"fin_{n}_web", f"fin_{n}", web if s > 0 else [row[::-1] for row in web], "fin", rel=(s * 6.0, 0, -1.0),
+         offset=(s * 5.5, 0, -3.5), plane="xz")
+# barnacles: little chalky cones in clusters on the old plates
+BARN = [(6.0, 30.0, -6.0), (7.5, 30.0, -4.5), (5.0, 30.0, -3.5), (-7.0, 30.0, 2.0), (-8.0, 30.0, 0.5),
+        (-2.0, 30.0, -9.0), (-0.5, 30.0, -10.0)]
+for k, (x, y, z) in enumerate(BARN):
+    sz = 1.5 if k % 3 else 2.0
+    part(f"barnacle_{k}", "plate_top", [sz, 1.0 if k % 2 else 1.5, sz], "barnacle", centre=(x, y + 0.5, z))
+for s in (1, -1):
+    for k, (y, z) in enumerate(((21.0, -9.0), (19.5, -10.5), (12.0, 5.0))):
+        part(f"barnacle_{LR(s)}{k}", f"plate_{LR(s)}", [1.0, 1.5, 1.5], "barnacle", centre=M((15.25, y, z), s))
 
-# ======================================================================= the tail: armoured rings and a ragged fan
-TAIL = [("tail_0", [18, 16, 10]), ("tail_1", [14, 12, 10]), ("tail_2", [10, 9, 10]), ("tail_3", [7, 6, 9])]
-parent, at = "body", np.array((0, 21.0, -BD / 2 - 4.0))
+# ======================================================================= the tail: four armoured segments and a fan
+TAIL = [("tail_0", [13, 12, 8]), ("tail_1", [10, 9, 8]), ("tail_2", [7, 6.5, 8]), ("tail_3", [5, 4.5, 7.5])]
+parent, at = "body", np.array((0, 15.5, -17.5))
 for k, (tid, size) in enumerate(TAIL):
-    part(tid, parent, size, "flesh", at=at, offset=(0, 0, -size[2] / 2 + 1), rot=(-6 if k == 0 else 4, 0, 0))
-    part(f"{tid}_band", tid, [size[0] + 2, q(size[1] * 0.55) + 1, size[2] - 3], "plate",
-         rel=(0, size[1] * 0.5 - q(size[1] * 0.55) / 2 + 0.5, -size[2] / 2 + 1.5), rot=(8, 0, 0))
-    card(f"{tid}_fin", tid, crest_art(int(size[2] * 2), 8 + 2 * (3 - k), 11 + k), "crest",
-         rel=(0, size[1] / 2 + 0.5, -size[2] / 2 + 1), offset=(0, 2 + (3 - k) * 0.5, 0), plane="yz")
-    parent = tid
+    part(tid, parent, size, "tail", at=at, offset=(0, 0, -size[2] / 2 + 0.5), rot=(-4 if k == 0 else 3, 0, 0))
+    part(f"{tid}_band", tid, [size[0] + 1, size[1] + 1, 1.5], "band", rel=(0, 0, -0.75))
+    card(f"{tid}_fin", tid, spikes(int(size[2] * 2), 6, seed=60 + k), "fin", rel=(0, size[1] / 2, -size[2] / 2 + 0.5),
+         offset=(0, 1.5, 0), plane="yz")
+    parent, at = tid, None
     at = R.wpos(tid, (0, 0, -size[2] + 1.0))
-fan = Canvas(30, 34)
-fan.shape([(0, 14), (8, 5), (20, 0), (29, 2), (26, 12), (22, 17), (26, 22), (29, 32), (20, 34), (8, 29), (0, 20)],
-          "m", seed=6)
-for k in range(7):
-    fan.line((0, 17), (29, 2 + k * 5), "r", where=("m",))
-for x, y0 in ((27, 10), (24, 23), (28, 27)):
-    for y in range(y0, y0 + 3):
-        fan.put(x, y, ".")
-fan.edge(("m",), "e")
-card("tail_fin", "tail_3", fan.rows(), "crest", rel=(0, 0, -8), offset=(0, 0, -7.5), plane="yz")
+card("tail_fin", "tail_3", fan_fin(22, 30, (0.5, 15.0), [(9, 1.0), (16, 2.5), (20.5, 8.0), (21.5, 15.0), (20.5, 22.0),
+                                                         (16, 27.5), (9, 29.0)], seed=71, torn=0.7, scallop=0.3),
+     "fin", rel=(0, 0, -7.0), offset=(0, 0, -5.5), plane="yz")
 
-# ======================================================================= barnacles: clusters on the back and the wound
-BARN = []
-rng = random.Random(17)
-CLUSTERS = [((7.0, TOP + 3.6, -5.0), (0.1, 1, 0.1), 5), ((-9.0, TOP + 3.4, 3.0), (-0.2, 1, 0), 4),
-            ((-BW / 2 - 3.0, 18.5, -4.0), (-1, 0, 0), 7),           # crusting the bite wound on the right (-X)
-            ((-BW / 2 - 3.0, 25.0, -11.0), (-1, 0.2, -0.1), 3), ((2.0, TOP + 3.8, -13.0), (0, 1, -0.2), 3)]
-for ci, (cen, nrm, count) in enumerate(CLUSTERS):
-    nrm = np.array(nrm, float)
-    nrm /= np.linalg.norm(nrm)
-    t1 = np.cross(nrm, (0, 0, 1) if abs(nrm[2]) < 0.9 else (1, 0, 0))
-    t1 /= np.linalg.norm(t1)
-    t2 = np.cross(nrm, t1)
-    for k in range(count):
-        a_, rr = rng.uniform(0, 2 * math.pi), rng.uniform(2.6, 5.0) if ci == 2 else rng.uniform(0, 3.2)
-        p = np.array(cen) + (t1 * math.cos(a_) + t2 * math.sin(a_)) * rr
-        sz = rng.choice((1.5, 2.0, 2.0, 2.5))
-        pid = f"barnacle_{ci}_{k}"
-        ctr = p + nrm * (sz * 0.25)
-        part(pid, "body", [sz, q(sz * 0.8), sz], "barnacle", at=ctr, centre=ctr,
-             wrot=frame_from(nrm + np.array((rng.uniform(-0.3, 0.3), 0, rng.uniform(-0.3, 0.3)))))
-        BARN.append(pid)
-
-# names of the earlier designs that are not drawn any more (kept as empty bones for the mod's code)
-keep_names(R, {"body_y": "body", "body_z": "body", "body_m": "body", "hind_y": "hind", "hind_z": "hind",
-               "plate_top": "body", "keel": "body", "plate_low": "body", "plate_l": "body", "plate_r": "body",
-               "plate_top_z": "body", "plate_l_z": "body", "plate_r_z": "body",
-               **{f"socket_{k}": "body" for k in range(12)}, **{f"barnacle_{k}": "body" for k in range(7)},
-               "barnacle_l0": "body", "barnacle_l1": "body", "barnacle_l2": "body", "barnacle_r0": "body",
-               "barnacle_r1": "body", "barnacle_r2": "body"})
+# part names of the round-2 design (empty bones here, so the mod's code still finds them)
+keep_names(R, {"cheek_horn_l": "cheek_l", "cheek_horn_r": "cheek_r", "chin": "jaw", "teeth": "jaw",
+               "teeth_front": "teeth", "teeth_l": "teeth", "teeth_r": "teeth",
+               **{f"plate_top_{k}": "body" for k in range(4)},
+               **{f"plate_{n}{k}": "body" for n in "lr" for k in range(3)},
+               **{f"plate_low_{k}": "body" for k in range(3)}, "crest": "body", "fin_l_spine": "fin_l",
+               "fin_r_spine": "fin_r",
+               **{f"barnacle_{i}_{j}": "body" for i, nn in enumerate((5, 4, 7, 3, 3)) for j in range(nn)}})
 
 # ======================================================================= palette and paint
-RAMPS = ramps("elder", "moss", "mauve", "tooth", "ink", "prism",
-              # the weathered flesh between the plates: dark teal-grey
-              flesh=["#2b3634", "#34413e", "#3e4c48", "#495853", "#55655f"],
-              # healed scars: pale salmon tissue, a dark edge
-              scar=["#5a3a3c", "#7e5655", "#a37a74", "#c49d93", "#ddc0b4"],
-              # the glowing iris's golden heart (a glow ramp)
-              sungold=["#7a4a10", "#b77418", "#e5a52a", "#fbd35a", "#fff2b0"])
+RAMPS = ramps("elder", "mauve", "algae", "barnacle", "pupil",
+              # dark prismarine: the teal-green stone under the weathered surface, deep in the seams
+              prismarine=["#071012", "#0b191b", "#102326", "#162e31", "#1d3b3d", "#25494a", "#2f5858", "#3a6867",
+                          "#477978"],
+              # the eyeball: abyssal teal-black
+              abyss=["#030607", "#060c0e", "#0a1316", "#0f1b1f", "#152429"],
+              # scars: pale healed stone
+              scar=["#5c6560", "#8a948c", "#b9c2b7", "#e1e7dc"],
+              # glow (kept apart from every body ramp): prismarine light and molten gold
+              prism=["#0b3b33", "#0f5a4b", "#167c65", "#21a184", "#3cc4a2", "#6fe2c2", "#b0f6e2", "#eafff9"],
+              sungold=["#5c2c06", "#8a470b", "#b86a12", "#e0951f", "#f7c03c", "#ffdf73", "#fff2b4", "#fffbe8"])
+brush = {"flow": "horizontal", "length": 2.0, "width": 0.8, "rough": 0.55, "overshoot": 0.25,
+         "textures": {"elder": "stone", "mauve": "stone", "barnacle": "stone", "algae": "moss",
+                      "prismarine": "stone"}}
+RIM = {"light": 1, "dark": 1, "light_shift": 2.0, "dark_shift": -1.8}
+CRACKS = {"id": "cracks", "op": "cracks", "scale": 5.0, "width": 0.035, "threshold": 0.55, "shift": -2.6,
+          "bevel": {"shadow": 0, "highlight": 1, "highlight_shift": 1.2}}
+# glowing cracks: light bleeding out of the stone
+SEAMS = {"id": "seams", "op": "cracks", "scale": 10.0, "width": 0.013, "threshold": 0.76, "ramp": "prism",
+         "tone": 3.6, "seed": 5, "post": True, "faces": ["front", "sides"]}
+PLATES = {"id": "plates", "op": "scales", "shape": "square", "along": "z", "size": [4.0, 3.0], "gap": 0.5,
+          "highlight": 1.4, "gradient": 1.4, "shadow": -2.4, "jitter": 0.8, "faces": ["top", "sides"]}
+TEAL = {"id": "teal", "op": "patches", "scale": 2.6, "threshold": 0.66, "ramp": "prismarine", "tone": 6.4,
+        "bevel": {"shadow": 1, "highlight": 1, "shadow_ramp": "prismarine", "shadow_shift": -2.0,
+                  "highlight_shift": 0.8}}
+GROWTH = {"id": "growth", "op": "patches", "scale": 2.2, "threshold": 0.62, "ramp": "algae", "tone": 3.8,
+          "faces": ["top"], "bevel": {"shadow": 1, "highlight": 0, "shadow_ramp": "elder", "shadow_shift": -2.4}}
+MOSS = {"id": "moss", "op": "drip", "ramp": "algae", "tone": 3.4, "depth": 0.12, "length": 0.3, "width": 0.6,
+        "scale": 3.0, "bevel": {"shadow": 1, "highlight": 0, "shadow_ramp": "elder", "shadow_shift": -2.4}}
+CHIPS = {"id": "chips", "op": "wear", "width": 1, "density": 0.22, "shift": -2.6}
+MAUVE = {"id": "mauve", "op": "patches", "scale": 3.5, "threshold": 0.74, "ramp": "mauve", "tone": 4.0,
+         "bevel": {"shadow": 1, "highlight": 1, "shadow_shift": -1.0, "highlight_shift": 0.8}}
+RIMWEAR = {"id": "rimwear", "op": "wear", "width": 1, "density": 0.3, "ramp": "mauve", "tone": 5.0}
+SPECKS = {"id": "specks", "op": "spots", "count": 6, "radius": [0.3, 0.6], "ramp": "barnacle", "tone": 6.5,
+          "min_gap": 1.5, "faces": ["top", "sides"],
+          "bevel": {"shadow": 1, "highlight": 0, "shadow_ramp": "elder", "shadow_shift": -2.0}}
+DARK_LOW = {"id": "dark_low", "op": "gradient", "axis": "y", "amount": 1.4}
 styles = {
-    "flesh": flat("flesh", 2.4, {"id": "pits", "op": "noise", "scale": 0.5, "amount": 0.8}),
-    "plate": flat("elder", 3.8, {"id": "cracks", "op": "cracks", "scale": 5.0, "width": 0.5, "threshold": 0.84,
-                                 "shift": -2.0}),
-    "plate_dark": flat("elder", 2.4, {"id": "cracks", "op": "cracks", "scale": 5.0, "width": 0.5, "threshold": 0.86,
-                                      "shift": -1.6}),
-    "brow": flat("elder", 4.0, {"id": "cracks", "op": "cracks", "scale": 6.0, "width": 0.5, "threshold": 0.84,
-                                "shift": -2.0}),
-    "horn": flat("mauve", 2.0, grain=0.5),
-    "mouth": flat("ink", 1.0, grain=0.0, rim=0, dark=0),
-    "barnacle": flat("tooth", 1.6, grain=0.4),
-    "spike_base": flat("mauve", 1.6, grain=0.5),
-    "spike_mid": flat("mauve", 2.8, grain=0.4),
-    "spike_tip": flat("tooth", 2.4, grain=0.3),
-    # the giant eye: painted rings (art below), lit by nothing: it glows
-    "eye": {"ramp": "prism", "tone": 0.0, "light": 0, "brush": {"off": True}, "dither": 0, "rim": {"light": 0, "dark": 0}},
-    "pupil": card_style("ink", 0, {"p": "ink:0"}, light=0),
-    "teeth": card_style("tooth", 2, {"y": "tooth:3", "Y": "tooth:1"}, light=0.1),
-    "crest": card_style("mauve", 2, {"m": "mauve:1", "r": "mauve:3", "e": "elder:2"}, light=0.2),
+    "armor": {"ramp": "elder", "tone": 6.4, "rim": RIM,
+              "layers": [DARK_LOW, PLATES, TEAL, MAUVE, RIMWEAR, CRACKS, SPECKS, CHIPS, MOSS,
+                         dict(GROWTH, threshold=0.78), SEAMS]},
+    "plate": {"ramp": "elder", "tone": 7.6, "rim": dict(RIM, light_shift=2.6),
+              "layers": [{"id": "groove", "op": "panel", "inset": 1, "shift": -2.2, "highlight": 1.2, "min_size": 5},
+                         dict(TEAL, seed=3, threshold=0.66), dict(MAUVE, seed=3), RIMWEAR, dict(CRACKS, seed=4),
+                         SPECKS, CHIPS, dict(MOSS, seed=6), dict(GROWTH, threshold=0.74), dict(SEAMS, seed=9)]},
+    "plate_top": {"ramp": "elder", "tone": 7.2, "rim": dict(RIM, light_shift=2.6),
+                  "layers": [{"id": "groove", "op": "panel", "inset": 1, "shift": -2.2, "highlight": 1.2,
+                              "min_size": 5},
+                             dict(TEAL, seed=7), RIMWEAR, dict(CRACKS, seed=8), SPECKS, CHIPS,
+                             dict(GROWTH, threshold=0.68), dict(MOSS, seed=2, length=0.45)]},
+    "brow": {"ramp": "elder", "tone": 6.0, "rim": dict(RIM, light_shift=2.8),
+             "layers": [dict(PLATES, size=[3.0, 2.0]), dict(TEAL, seed=11), RIMWEAR, dict(CRACKS, seed=14),
+                        {"id": "shade", "op": "fill", "ramp": "prismarine", "tone": 1.0, "faces": ["bottom"]}]},
+    "socket": {"ramp": "prismarine", "tone": 2.0, "rim": {"light": 1, "dark": 1, "light_shift": 2.0, "dark_shift": -1.0},
+               "brush": {"off": True},
+               "layers": [{"id": "glow_ring", "op": "band", "axis": "y", "from": -1.01, "to": -0.2, "ramp": "prism",
+                           "tone": 1.0, "faces": ["sides"]}]},
+    # spikes: old horn, dark and ringed at the root, banded with teal light in the middle, a glowing crystal tip
+    "spike_base": {"ramp": "mauve", "tone": 2.4, "rim": RIM, "brush": {"flow": "y"},
+                   "layers": [{"id": "rings", "op": "stripes", "axis": "y", "period": 1.0, "width": 0.3,
+                               "shift": -1.2}, dict(CHIPS, density=0.3)]},
+    "spike_mid": {"ramp": "elder", "tone": 6.4, "rim": RIM, "brush": {"off": True},
+                  "layers": [{"id": "rings", "op": "stripes", "axis": "y", "period": 1.5, "width": 0.25,
+                              "ramp": "prism", "tone": 2.4}]},
+    "spike_tip": {"ramp": "prism", "tone": 5.0, "light": 0.6, "brush": {"off": True},
+                  "rim": {"light": 1, "dark": 1, "light_shift": 1.6, "dark_shift": -1.4},
+                  "layers": [{"id": "hot", "op": "gradient", "axis": "y", "amount": -1.6}]},
+    "mouth": {"ramp": "abyss", "tone": 1.0, "light": 0.2, "brush": {"off": True},
+              "layers": [{"id": "glow", "op": "band", "axis": "y", "from": -0.3, "to": 0.3, "ramp": "prism",
+                          "tone": 3.0, "faces": ["front"]}]},
+    "tail": {"ramp": "elder", "tone": 6.4, "rim": RIM, "brush": {"flow": "z"},
+             "layers": [DARK_LOW, dict(PLATES, size=[3.0, 2.0]), dict(TEAL, seed=21), MAUVE, RIMWEAR,
+                        dict(CRACKS, seed=8), SPECKS, CHIPS, dict(SEAMS, seed=12, threshold=0.74)]},
+    "band": {"ramp": "mauve", "tone": 3.6, "rim": RIM, "brush": {"off": True},
+             "layers": [{"id": "studs", "op": "rivets", "inset": 1, "spacing": 3, "highlight": 1.4, "shadow": -1.4,
+                         "min_size": 3, "ramp": "prism", "tone": 4.0}]},
+    "fin": {"ramp": "mauve", "tone": 4.2, "light": 0.3, "brush": {"off": True},
+            "layers": [{"id": "veil", "op": "noise", "scale": 1.5, "amount": 0.6}],
+            "art_key": {"r": "elder:9", "t": "prism:5", "e": "mauve:6", "m": "mauve:5", "f": "mauve:3"}},
+    "barnacle": {"ramp": "barnacle", "tone": 5.0, "rim": {"light": 1, "dark": 1, "light_shift": 1.8,
+                                                           "dark_shift": -1.6}, "brush": {"off": True},
+                 "layers": [{"id": "hole", "op": "spots", "count": 1, "radius": [0.35, 0.45], "ramp": "barnacle",
+                             "tone": 0.6, "faces": ["top"]},
+                            {"id": "ridges", "op": "stripes", "axis": "x", "period": 1.0, "width": 0.5, "shift": -1.0,
+                             "faces": ["sides"]}]},
+    # the eyeball: abyssal and faintly glowing, laced with veins of light (painted by `eye_face` below)
+    "eye": {"ramp": "abyss", "tone": 2.0, "light": 0, "brush": {"off": True}, "rim": {"light": 0, "dark": 0}},
+    "iris": {"ramp": "prism", "tone": 3.0, "light": 0, "brush": {"off": True},
+             "art_key": {"k": "pupil:0", "0": "prism:0", "1": "prism:2", "2": "prism:3", "3": "prism:4",
+                         "4": "prism:6", "t": "prism:7", "5": "sungold:2", "6": "sungold:3", "7": "sungold:4",
+                         "8": "sungold:6"}},
+    "pupil": {"ramp": "pupil", "tone": 0, "light": 0, "brush": {"off": True},
+              "art_key": {"p": "pupil:0", "q": "sungold:0"}},
+    "lids": {"ramp": "elder", "tone": 6.4, "light": 0.3, "brush": {"off": True},
+             "layers": [dict(PLATES, faces=["all"]), dict(CRACKS, seed=12)],
+             "art_key": {"k": "abyss:0", "l": "prism:2", "F": "elder:2", "M": "elder:10"}},
 }
 
 
-def iris_art(w, h):
-    """The giant eye's face: concentric glowing rings (teal outside, gold toward the pupil) crossed by fine radial
-    fibres, a dark limbal ring at the edge and a dark ring round the slit."""
-    rows = []
-    for j in range(h):
-        row = ""
-        for i in range(w):
-            dx, dy = (i + 0.5 - w / 2) / (w / 2), (j + 0.5 - h / 2) / (h / 2)
-            rad = math.hypot(dx, dy * 1.05)
-            ang = math.atan2(dy, dx)
-            fib = (math.sin(ang * 23) + 0.6 * math.sin(ang * 9 + 1.3)) > 1.0
-            if rad > 0.98 or abs(dx) > 0.96 or abs(dy) > 0.9:
-                ch = "0"
-            elif rad > 0.86:
-                ch = "1"
-            elif rad > 0.68:
-                ch = "3" if fib else "2"
-            elif rad > 0.52:
-                ch = "4" if not fib else "3"
-            elif rad > 0.36:
-                ch = "6" if fib else "5"
-            elif rad > 0.2:
-                ch = "7" if not fib else "6"
-            else:
-                ch = "8"
-            row += ch
-        rows.append(row)
-    return rows
-
-
-EYE_KEY = {"0": "prism:0", "1": "prism:1", "2": "prism:2", "3": "prism:3", "4": "prism:4", "5": "sungold:1",
-           "6": "sungold:2", "7": "sungold:3", "8": "sungold:4"}
-styles["eye"]["stamps"] = [{"face": "front", "at": "top-left", "art": iris_art(EYE_W * DENSITY, EYE_H * DENSITY),
-                            "key": EYE_KEY}]
-
-# ---------------------------------------------------------------- markings
-_moss = mottle(5, 9, 0.15, "g")
-_moss_dk = mottle(9, 5, 0.55, "G")
-
-
-def moss(x, y, z, f):
-    """Moss over the top, running down the upper sides in uneven strands."""
-    if f == "bottom":
+def eye_face(x, y, z, f):
+    """The eyeball: darkest at its rim, a little lighter toward the iris, laced with thin branching veins of light."""
+    if f != "front":
         return "."
-    drip = TOP - 6 + 3 * math.sin(x * 1.1 + z * 0.7) + 2.5 * math.sin(z * 1.9 + x * 0.3) + 2 * math.sin(x * 3.1)
-    if f == "top" or y > drip:
-        c = _moss_dk(x, y, z, f)
-        return c if c != "." else _moss(x, y, z, f)
-    return "."
+    dx, dy = x, y - EY
+    rr = math.hypot(dx, dy)
+    a = math.atan2(dy, dx)
+    vein = math.sin(a * 7.0 + rr * 0.9) + 0.5 * math.sin(a * 13.0 - rr * 1.7)
+    if rr > 5.0 and vein > 1.25:
+        return "V" if rr < 6.5 else "v"
+    return "e" if rr < 6.6 else ("E" if rr < 7.2 else ".")
+
+
+# ----------------------------------------------------------------------- runes, scars, barnacle crusts
+# the guardian's runes: original angular sigils on a 5 x 7 grid ('#' a stroke)
+RUNES = [
+    ["..#..", ".###.", "#.#.#", "..#..", "..#..", ".#.#.", "#...#"],
+    ["#...#", ".#.#.", "..#..", "..#..", "..#..", "..#..", ".###."],
+    ["####.", "#..#.", "#..#.", "####.", "#.#..", "#..#.", "#...#"],
+    ["..#..", ".#.#.", "#...#", ".#.#.", "..#..", "..#..", "..#.."],
+    ["#.#.#", "#.#.#", ".###.", "..#..", ".###.", "#.#.#", "#.#.#"],
+    ["#....", "##...", "#.#..", "#..#.", "#.#..", "##...", "#...."],
+    [".###.", "#...#", "..#..", ".###.", "..#..", "..#..", "..#.."],
+    ["#...#", "##.##", "#.#.#", "#...#", "#.#.#", "##.##", "#...#"],
+]
+
+
+def glyph(seed):
+    """One of the guardian's runes as a 7 x 5 grid of 0/1."""
+    g = RUNES[seed % len(RUNES)]
+    return [[1 if ch == "#" else 0 for ch in row] for row in g]
+
+
+def rune_band(R, pid, faces, axis_u, origin, n, seed, step=None, scale=0.5):
+    """A band of `n` glowing runes carved across a part's faces: glyph cells (5 x 7 texels, columns along `axis_u`,
+    rows down) from `origin` (world, the top-left of the first glyph), each next one `step` (world, default 3.5 px
+    along `axis_u`) on; a glowing core ('G'), its lit edge ('g') and a dark carved outline ('c') round every stroke."""
+    cells = []
+    o = np.array(origin, float)
+    u = np.array(axis_u, float)
+    st = np.array(step, float) if step is not None else u * 3.5
+    for k in range(n):
+        cells.append((o + st * k, glyph(seed + k)))
+
+    def stroke_at(x, y, z):
+        p = np.array((x, y, z))
+        for org, g in cells:
+            d = p - org
+            col = int(math.floor(float(d @ u) / scale))
+            row = int(math.floor(-d[1] / scale))
+            if 0 <= row < 7 and 0 <= col < 5:
+                return g[row][col], g, row, col
+            if -1 <= row <= 7 and -1 <= col <= 5:
+                return 0, g, row, col
+        return None, None, 0, 0
+
+    def fn(x, y, z, f):
+        if f not in faces:
+            return "."
+        v, g, row, col = stroke_at(x, y, z)
+        if v is None:
+            return "."
+        if v:
+            return "G" if (row + col) % 3 else "g"
+        near = any(0 <= row + dy < 7 and 0 <= col + dx < 5 and g[row + dy][col + dx]
+                   for dy in (-1, 0, 1) for dx in (-1, 0, 1))
+        return "c" if near else "."
+    marks(R, pid, fn, KEY, faces=faces)
 
 
 def claw_scars(x, y, z, f):
-    """Three long parallel claw scars raking down and back across the left flank (+X), a slash over the brow."""
-    if f in ("right", "left", "front", "back", "top") and x > BW / 2 - 1:
+    """Three claw rakes slanting down toward the tail on the left flank shield (a pale healed groove over a dark
+    gouge, ragged at the ends), and a bite crater on the right."""
+    if f == "right" and x > 0:
         for k in range(3):
-            u = z + 0.55 * (y - 20) + k * 3.2 - 1
-            if 9 < y < 32 and -14 < z < 14:
-                if -0.25 < u < 0.25:
-                    return "x"
-                if 0.25 <= u < 0.75:
-                    return "X"
+            z0, z1 = -9.5 + k * 0.5, 0.5 - k * 1.0
+            y0 = 17.5 - k * 2.0 + (z - z1) * 0.42 + 0.25 * math.sin(z * 1.3 + k)
+            if z0 < z < z1:
+                if 0 <= y - y0 < 0.5:
+                    return "S"
+                if 0 <= y0 - y < 0.5:
+                    return "d"
+    if f == "left" and x < 0:
+        rr = math.hypot(z + 5.0, y - 13.5)
+        if 2.2 < rr < 3.0 and int(math.degrees(math.atan2(y - 13.5, z + 5.0)) / 30) % 2 == 0:
+            return "s"
+        if rr <= 2.2:
+            return "d" if rr > 1.4 else "D"
     return "."
 
 
-def brow_slash(x, y, z, f):
-    if f in ("front", "top"):
-        u = y - (BROW_Y0 + 2 + 0.55 * (x + 6))
-        if -0.25 < u < 0.25 and -9 < x < 8:
-            return "x"
-        if -0.75 < u <= -0.25 and -9 < x < 8:
-            return "X"
-    return "."
-
-
-def wound(x, y, z, f):
-    """The old bite wound on the right flank (-X): a crater of scar tissue ringed with tooth punctures."""
-    if f not in ("left", "right") or x > -BW / 2 + 1:
+def brow_scar(x, y, z, f):
+    """A slash over the brow, from the upper left down across the forehead."""
+    if f not in ("front", "top"):
         return "."
-    d = math.hypot((z + 4) / 1.2, y - 18)
-    if d < 1.6:
-        return "k"
-    if d < 2.6:
-        return "X"
-    if d < 3.1:
-        return "x"
-    if 4.6 < d < 5.2 and int((math.atan2(y - 18, z + 4) * 4) % 2) == 0:
-        return "X"
+    y0 = 26.5 - (x + 8.0) * 0.45
+    if -8.0 < x < 3.0 and abs(y - y0) < 0.45:
+        return "S"
     return "."
 
 
-def chips(u, v, f, W, H):
-    """Plate edges: a lit lip along the top edge, a dark under-edge, chipped notches at random corners."""
-    if f == "top":
-        if v == 0 or u == 0:
-            return "L"
-        if v == H - 1 or u == W - 1:
-            return "D"
-        return "."
-    if v == 0:
-        return "L"
-    if v == H - 1:
-        return "D"
-    return "."
-
-
-KEY = {"g": "moss:2", "G": "moss:1", "x": "scar:2", "X": "scar:0", "k": "flesh:0", "L": "elder:7", "D": "elder:1",
-       "c": "elder:0"}
-for pid in SHINGLES + ["brow", "brow_ridge", "cheek_l", "cheek_r", "jaw_plate"]:
-    local_marks(R, pid, chips, KEY)
-    marks(R, pid, combine(claw_scars, wound, brow_slash if pid.startswith("brow") else (lambda *a: "."), moss), KEY)
-marks(R, "body", combine(claw_scars, wound, moss), KEY)
-for tid, _ in TAIL:
-    marks(R, f"{tid}_band", moss, KEY)
-    local_marks(R, f"{tid}_band", chips, KEY)
-
-
-
-def barnacle_top(u, v, f, W, H):
-    """A barnacle's cone: a pale lip round a small dark slit in the top, ribbed sides."""
-    if f == "top":
-        if abs(u + 0.5 - W / 2) < 0.6 and abs(v + 0.5 - H / 2) < 1.1:
-            return "k"
-        return "B" if (u + v) % 2 else "."
-    if f == "bottom":
-        return "."
-    return "b" if u % 2 == 0 else "."
-
-
-KEY.update({"B": "tooth:3", "b": "tooth:0"})
-for pid in BARN:
-    local_marks(R, pid, barnacle_top, KEY)
+KEY = {"G": "prism:5", "g": "prism:3", "c": "prismarine:0", "S": "scar:2", "s": "scar:1", "d": "prismarine:1",
+       "D": "prismarine:0", "V": "prism:2", "v": "prism:1", "e": "abyss:3", "E": "abyss:1"}
+marks(R, "eye", eye_face, KEY, faces=("front",))
+# runes: a band round each flank shield and across the dorsal shield, one over the brow
+for s in (1, -1):
+    n = LR(s)
+    face = ("right",) if s > 0 else ("left",)
+    # columns along the face run toward image-right: -z on the +X face, +z on the -X face
+    u = (0, 0, -1.0) if s > 0 else (0, 0, 1.0)
+    rune_band(R, f"plate_{n}", face, u, (s * 15.0, 20.0, 6.5 if s > 0 else -3.0), 3, seed=0 if s > 0 else 3,
+              step=(0, 0, -3.5))
+rune_band(R, "plate_top", ("top",), (1, 0, 0), (-5.0, 29.75, 3.5), 3, seed=6, step=(3.5, 0, 0))
+marks(R, "plate_l", claw_scars, KEY, faces=("right",))
+marks(R, "plate_r", claw_scars, KEY, faces=("left",))
+for pid in ("brow", "brow_ridge"):
+    marks(R, pid, brow_scar, KEY, faces=("front", "top"))
+# barnacle crusts on the flanks and the hind
+for pid, face in (("plate_l", "right"), ("plate_r", "left"), ("hind", "top")):
+    p_ = next(q for q in R.P if q["id"] == pid)
+    p_.setdefault("paint", {}).setdefault("stamps", []).append(
+        {"face": face, "at": "bottom-left" if pid != "hind" else "top-right", "art": barnacle_cluster(12, 8, seed=7),
+         "key": {"b": "barnacle:5", "B": "barnacle:7", "o": "barnacle:1", "r": "barnacle:3"}})
 
 # ======================================================================= animation
 REST = {}
+SP = [f"spike_{k}" for k in range(12)]
 TAILS = ["tail_0", "tail_1", "tail_2", "tail_3", "tail_fin"]
-BROW_SHUT = pos("brow", 0, -EYE_H, 0.6)
+EYE_SHUT = 7.0
+BROW_SHUT = pos("brow", 0, -EYE_SHUT, 0.6)
 
 
 def extend(amount, which=None):
@@ -439,67 +440,106 @@ def extend(amount, which=None):
     return out
 
 
+def look(x, y):
+    """The iris and the slit pupil together, moved (px) across the eye."""
+    return add(pos("iris", x, y, 0), pos("pupil", x, y, 0))
+
+
+def roll_keys(t0, t1, rad=2.6, n=10, start=0.25):
+    """A slow menacing roll of the iris and pupil round the eye between t0 and t1 (a circle of radius `rad`)."""
+    out = []
+    for part_ in ("iris", "pupil"):
+        ks = [[0, [0, 0, 0]], [round(t0, 3), [0, 0, 0]]]
+        for k in range(1, n):
+            a = 2 * math.pi * (start + k / n)
+            ks.append([round(t0 + (t1 - t0) * k / n, 3), [round(rad * math.cos(a), 2), round(rad * 0.8 * math.sin(a), 2), 0]])
+        ks.append([round(t1, 3), [0, 0, 0]])
+        out.append(keys(part_, None, ks, ch="position"))
+    return out
+
+
+def flex(L, amp=1.0, cycles=1, phase=0.0):
+    """The spikes flexing: each bends in turn (a wave round the crown) and its tip lags behind."""
+    tr = []
+    for k in range(12):
+        ph = phase + k / 12.0
+        tr.append(osc(f"spike_{k}", "x", 7 * amp, cycles, ph))
+        tr.append(osc(f"spike_{k}", "z", 5 * amp, cycles, ph + 0.25))
+        tr.append(osc(f"spike_{k}_tip", "x", 9 * amp, cycles, ph + 0.12))
+    return tr
+
+
 ANIM = {}
-# idle: a slow, heavy hover: the body bobs and rolls, the tail sways with follow-through, the fins scull, the crest
-# ripples, the spikes breathe in and out of their sockets, the slit pupil roves and the brow blinks
+# idle: a slow, heavy hover with a sway (it rolls and yaws a little, the tail sways with follow-through), the fins
+# scull, the spikes breathe in and out of their sockets and flex in a wave round the crown; once a cycle the iris and
+# pupil roll slowly round the eye as the brow lowers into a glare, then a heavy blink
 L = 4.0
 ANIM["idle"] = timeline(L, [(0.0, REST, None), (L, REST, None)], loop=True, extra=[
-    osc("body", None, [0, 1.0, 0], 1, 0.0, ch="position"), osc("body", "z", 2, 1, 0.3), osc("body", "x", -1.5, 1, 0.1),
-    wave(TAILS, "y", 9, 1, lag=0.12, growth=1.25), wave(TAILS, "x", 3, 2, lag=0.1, growth=1.2, phase=0.2),
+    osc("body", None, [0, 1.0, 0], 1, 0.0, ch="position"), osc("body", "z", 4, 1, 0.3), osc("body", "x", -2, 1, 0.1),
+    osc("body", "y", 3, 1, 0.55),
+    wave(TAILS, "y", 11, 1, lag=0.12, growth=1.25), wave(TAILS, "x", 3, 2, lag=0.1, growth=1.2, phase=0.2),
     osc("fin_l", "z", 10, 2, 0.0), osc("fin_r", "z", -10, 2, 0.0), osc("fin_l", "y", 6, 2, 0.25),
-    osc("fin_r", "y", -6, 2, 0.25), osc("crest", "z", 2.5, 2, 0.1),
+    osc("fin_r", "y", -6, 2, 0.25),
     *[osc(f"spike_{k}", None, list(SPIKE_DIRS[k] * 0.8), 1, 0.05 * k, ch="position") for k in range(12)],
-    keys("pupil", None, [[0, [0, 0, 0]], [0.6, [0, 0, 0]], [0.8, [3.0, 0.5, 0]], [1.6, [3.0, 0.5, 0]],
-                         [1.8, [-2.5, -0.5, 0]], [2.6, [-2.5, -0.5, 0]], [2.8, [0, 0, 0]]], ch="position"),
-    keys("brow", None, [[0, [0, 0, 0]], [3.2, [0, 0, 0]], [3.35, [0, -EYE_H, 0.6]], [3.45, [0, -EYE_H, 0.6]],
-                        [3.65, [0, 0, 0]], [4.0, [0, 0, 0]]], ch="position"),
+    *flex(L, 0.6, 1),
+    *roll_keys(0.4, 2.6),
+    keys("brow", None, [[0, [0, 0, 0]], [0.4, [0, 0, 0]], [0.9, [0, -2.2, 0.3]], [2.2, [0, -2.2, 0.3]],
+                        [2.7, [0, 0, 0]], [3.2, [0, 0, 0]], [3.35, [0, -EYE_SHUT, 0.6]],
+                        [3.45, [0, -EYE_SHUT, 0.6]], [3.65, [0, 0, 0]], [4.0, [0, 0, 0]]], ch="position"),
+    keys("iris", None, [[0, [0, 0, 0]], [1.2, [0, 0, 0]], [1.5, [-0.06, -0.06, 0]], [2.2, [-0.06, -0.06, 0]],
+                        [2.6, [0, 0, 0]], [4.0, [0, 0, 0]]], ch="scale"),
+    keys("pupil", None, [[0, [0, 0, 0]], [1.2, [0, 0, 0]], [1.5, [-0.35, 0.05, 0]], [2.2, [-0.35, 0.05, 0]],
+                         [2.6, [0, 0, 0]], [4.0, [0, 0, 0]]], ch="scale"),
     osc("jaw", "x", 3, 1, 0.6, bias=1),
 ])
 
-# swim: the tail drives it in strong sweeps, the body counter-yaws and rolls, fins pumping, spikes drawn in
+# swim: the tail drives it in strong sweeps, the body counter-yaws and rolls, fins pumping, spikes drawn in and
+# swept back, the eye fixed ahead
 L = 1.6
 ANIM["swim"] = timeline(L, [(0.0, extend(-1.5), None), (L, extend(-1.5), None)], loop=True, extra=[
     wave(TAILS, "y", 22, 1, lag=0.13, growth=1.3),
     osc("body", "y", -6, 1, 0.05), osc("body", "z", 3, 1, 0.3), osc("body", "x", 2, 2, 0.1),
     osc("fin_l", "z", 22, 1, 0.0), osc("fin_r", "z", -22, 1, 0.0), osc("fin_l", "y", 14, 1, 0.25),
-    osc("fin_r", "y", -14, 1, 0.25), osc("crest", "y", 4, 1, 0.2),
+    osc("fin_r", "y", -14, 1, 0.25),
     osc("body", None, [0, 0.6, 0], 2, 0.2, ch="position"),
-    osc("pupil", None, [1.0, 0.4, 0], 1, 0.3, ch="position"),
+    *flex(L, 0.5, 1, 0.3),
+    osc("pupil", None, [0.8, 0.4, 0], 1, 0.3, ch="position"), osc("iris", None, [0.8, 0.4, 0], 1, 0.3, ch="position"),
 ])
 
 # bubble: it draws in (swells, spikes sink, brow lifts), then spits three bubbles in quick pulses (shots at 0.45,
-# 0.6 and 0.75 s from the `mouth` locator): the body jolts and contracts, the jaw drops, the spikes flare
-INHALE = add(sc("body", 0.06, 0.08, 0.05), extend(-2.0), pos("brow", 0, 1.0, 0), r("jaw", -4), pos("body", 0, 0, -1.0),
-             r("tail_0", 12), r("tail_1", 10))
-SHOT = add(sc("body", -0.05, -0.04, -0.03), r("jaw", 30), extend(2.5), pos("body", 0, 0, -2.0), r("body", -6))
-REC = add(sc("body", 0.02, 0.02, 0.02), r("jaw", 8), extend(0.5))
+# 0.6 and 0.75 s from the `mouth` locator): the body jolts and contracts, the mouth plate drops, the spikes flare
+INHALE = add(sc("body", 0.08, 0.1, 0.06), extend(-2.0), pos("brow", 0, 1.0, 0), r("jaw", -4), pos("body", 0, 0, -1.0),
+             r("tail_0", 12), r("tail_1", 10), sc("pupil", -0.3, 0, 0))
+SHOT = add(sc("body", -0.06, -0.05, -0.04), r("jaw", 28), extend(2.5), pos("body", 0, 0, -2.0), r("body", -6),
+           sc("iris", 0.08, 0.08, 0))
+REC = add(sc("body", 0.03, 0.03, 0.02), r("jaw", 6), extend(0.5))
 ANIM["bubble"] = timeline(1.0, [(0.0, REST, None), (0.35, INHALE, "ease"), (0.45, SHOT, "out"), (0.53, REC, "ease"),
                                 (0.6, SHOT, "out"), (0.68, REC, "ease"), (0.75, SHOT, "out"), (1.0, REST, "ease")],
                           extra=[shake("tail_3", 0.4, 0.9, 10, freq=8, axis=1),
                                  shake("fin_l", 0.0, 0.35, 8, freq=10, axis=2),
                                  shake("fin_r", 0.0, 0.35, -8, freq=10, axis=2)])
 
-# stare: the telegraph (0-2.0 s): the brow lifts, the eye widens, the slit narrows and locks dead ahead, the spikes
-# slowly slide fully out and tremble harder and harder, the crest stands up, the tail curls tight; at 2.0 s the beam
-# fires: a recoil, then a rigid, quivering hold while the beam runs
-WIDE = add(pos("brow", 0, 2.0, -0.3), sc("eye", 0.08, 0.1, 0), sc("pupil", -0.45, -0.1, 0), extend(3.5),
-           r("tail_0", 18), r("tail_1", 18), r("tail_2", 16), r("tail_3", 14), r("body", -4), sc("crest", 0, 0.2, 0),
+# stare: the telegraph (0-2.0 s): the brow lifts, the eye bulges, the slit narrows and locks dead ahead, the spikes
+# slowly slide fully out and tremble harder and harder, the tail curls tight; at 2.0 s the beam fires: a recoil, then
+# a rigid, quivering hold while the beam runs
+WIDE = add(pos("brow", 0, 2.0, -0.3), sc("eye", 0.12, 0.12, 0), sc("pupil", -0.5, 0.05, 0), sc("iris", 0.06, 0.06, 0),
+           extend(3.5), r("tail_0", 18), r("tail_1", 18), r("tail_2", 16), r("tail_3", 14), r("body", -4),
            r("fin_l", 0, 20, 20), r("fin_r", 0, -20, -20), r("jaw", -2))
-FIRE = add(WIDE, r("body", 8), pos("body", 0, 0, -2.5), sc("pupil", -0.1, 0, 0), sc("eye", 0.03, 0.03, 0))
-ANIM["stare"] = timeline(2.5, [(0.0, REST, None), (0.4, add(sc("pupil", 0.15, 0, 0), pos("brow", 0, 1.0, 0)), "ease"),
+FIRE = add(WIDE, r("body", 8), pos("body", 0, 0, -2.5), sc("pupil", -0.1, 0, 0), sc("eye", 0.04, 0.04, 0))
+ANIM["stare"] = timeline(2.5, [(0.0, REST, None), (0.4, add(sc("pupil", 0.2, 0, 0), pos("brow", 0, 1.0, 0)), "ease"),
                                (1.5, WIDE, "ease"), (1.95, add(WIDE, r("body", -3)), "ease"), (2.05, FIRE, "out"),
                                (2.2, add(FIRE, r("body", -5), pos("body", 0, 0, 1.5)), "ease"),
                                (2.5, add(FIRE, r("body", -5), pos("body", 0, 0, 1.5)), "ease")],
                          extra=[shake("spikes", 0.6, 2.0, 2.5, freq=14, axis=2),
                                 shake("body", 1.2, 2.0, 1.5, freq=16, axis=1),
                                 shake("body", 2.05, 2.5, 0.8, freq=18, axis=2),
-                                keys("pupil", None, [[0, [0, 0, 0]], [0.3, [2.0, 0.5, 0]], [0.6, [0, 0, 0]],
-                                                     [2.5, [0, 0, 0]]], ch="position")])
+                                *[keys(p_, None, [[0, [0, 0, 0]], [0.3, [1.5, 0.5, 0]], [0.6, [0, 0, 0]],
+                                                  [2.5, [0, 0, 0]]], ch="position") for p_ in ("pupil", "iris")]])
 
 # tail_whip: a wind-up (yawed one way, the tail coiled the other, spikes out), then a full spin with the tail lashing
 # straight out, and a settle
 COIL = add(r("body", 0, 38, 6), r("tail_0", 0, -30), r("tail_1", 0, -32), r("tail_2", 0, -30), r("tail_3", 0, -24),
-           extend(2.5), r("fin_l", 0, 0, 24), r("fin_r", 0, 0, -24))
+           extend(2.5), r("fin_l", 0, 0, 24), r("fin_r", 0, 0, -24), look(-2.5, 0))
 LASH = add(r("body", 0, -300, -10), extend(3.5), r("tail_0", 0, 26), r("tail_1", 0, 20), r("tail_2", 0, 14),
            r("tail_3", 0, 10))
 ANIM["tail_whip"] = timeline(1.0, [(0.0, REST, None), (0.4, COIL, "in_back"), (0.62, add(LASH, r("body", 0, 120)), "in"),
@@ -507,35 +547,45 @@ ANIM["tail_whip"] = timeline(1.0, [(0.0, REST, None), (0.4, COIL, "in_back"), (0
                              extra=[ring("tail_fin", 0.75, 30, freq=6, decay=5, axis=1, end=1.0),
                                     ring("tail_3", 0.75, 20, freq=6, decay=5, axis=1, end=1.0)])
 
-# death: a violent shudder with the eye flaring, the spikes sink, it rolls belly-up and sinks, the tail curls, the
-# slit spreads round and the brow slides shut
-DYING = add(sc("eye", 0.1, 0.1, 0), sc("pupil", 0.6, -0.2, 0), extend(1.5), r("body", -12), pos("brow", 0, 1.5, 0))
-DEAD = add(r("body", 10, 20, 175), pos("body", 0, -6.0, 0), extend(-3.0), sc("pupil", 1.4, -0.1, 0), BROW_SHUT,
-           r("tail_0", 20), r("tail_1", 24), r("tail_2", 26), r("tail_3", 22), r("fin_l", 0, 0, 40),
-           r("fin_r", 0, 0, -40), r("jaw", 22))
-ANIM["death"] = timeline(2.0, [(0.0, REST, None), (0.3, DYING, "out"), (1.1, add(DEAD, r("body", 0, 0, 20)), "ease"),
-                               (1.5, DEAD, "ease"), (2.0, DEAD, "ease")],
-                         extra=[shake("body", 0.0, 0.5, 6, freq=14, axis=2),
-                                shake("spikes", 0.0, 0.6, 4, freq=12, axis=0),
-                                ring("tail_3", 1.1, 14, freq=4, decay=4, axis=0, end=2.0)])
+# death (2.0 s, the game holds the last frame): a violent shudder, the eye flaring huge as the slit blows wide and
+# the iris swells, the spikes splay out of their sockets; then it convulses, rolls belly-up and sinks, the spikes
+# sinking back and drooping, the tail curling, the fins going limp, the jaw falling open and the brow slamming shut
+DYING = add(sc("eye", 0.2, 0.2, 0), sc("iris", 0.18, 0.18, 0), sc("pupil", 1.6, 0.1, 0), extend(4.0), r("body", -14),
+            pos("brow", 0, 2.5, -0.3), r("jaw", 24), r("tail_0", -16), r("tail_1", -14), r("fin_l", 0, 0, 30),
+            r("fin_r", 0, 0, -30), look(0, 1.0))
+DEAD = add(r("body", 12, 24, 172), pos("body", 0, -7.0, 0), extend(-3.0), sc("pupil", 1.2, 0, 0), BROW_SHUT,
+           r("tail_0", 22), r("tail_1", 26), r("tail_2", 28), r("tail_3", 24), r("fin_l", 0, 0, 44),
+           r("fin_r", 0, 0, -44), r("jaw", 22), *[r(f"spike_{k}_tip", 18) for k in range(12)])
+ANIM["death"] = timeline(2.0, [(0.0, REST, None), (0.25, DYING, "out"), (0.55, add(DYING, r("body", 8, -10, 18)), "ease"),
+                               (1.15, add(DEAD, r("body", 0, 0, 24), pos("body", 0, 2.0, 0)), "ease"),
+                               (1.55, add(DEAD, r("body", 0, 0, -6)), "ease"), (2.0, DEAD, "ease")],
+                         extra=[shake("body", 0.0, 0.6, 7, freq=14, axis=2),
+                                shake("body", 0.25, 1.0, 4, freq=9, axis=0),
+                                shake("spikes", 0.0, 0.8, 5, freq=12, axis=0),
+                                shake("eye", 0.0, 0.5, [0.06, 0.06, 0], freq=16, ch="scale"),
+                                ring("tail_3", 1.15, 16, freq=4, decay=4, axis=0, end=2.0),
+                                ring("fin_l", 1.15, 12, freq=3, decay=4, axis=2, end=2.0),
+                                ring("fin_r", 1.15, -12, freq=3, decay=4, axis=2, end=2.0)])
 
 for clip in ANIM.values():
     clip["grounded"] = False
 
 spec = {
     "name": "Elder Guardian",
-    "description": "The Winterworks Elder Guardian boss: an ancient, armoured sea beast in the Monster Hunter mould: "
-                   "shingled plates of aged prismarine stone, chipped and mossy, old claw scars and a barnacled bite "
-                   "wound; one giant glowing fantasy eye (teal and gold rings round a slit pupil) under a massive "
-                   "forehead plate over a toothed jaw; twelve curved horn-spikes, a torn fin crest, spined fins and an "
-                   "armour-ringed tail ending in a ragged fan. Minecraft pixel units, density 2.",
+    "description": "The Winterworks Elder Guardian boss: an ancient armoured guardian of weathered prismarine plates "
+                   "carved with glowing runes and split by glowing cracks, moss-hung, barnacled and scarred, one huge "
+                   "stylised eye (a glowing iris of teal and molten gold rings round a black slit pupil) under a heavy "
+                   "brow, a crown of twelve extendable spikes with glowing crystal tips, armoured fins and a tail of "
+                   "four segments ending in a torn fan. Minecraft pixel units, density 2: exports 1:1 to a vanilla "
+                   "entity model.",
     "author": "lowpix example", "license": "CC0-1.0",
     "density": DENSITY,
     "grounded": False,
-    "budget": {"tris": 2000, "colors": 64},
+    "budget": {"tris": 1600, "colors": 112},
     "light": LIGHT,
+    "brush": brush,
     "minecraft": {"fps": 20, "glow_ramps": ["prism", "sungold"]},
-    "render": {"background": "#173a40", "hero": [34, 16], "shadow": 0.4},
+    "render": {"background": "#0f2a30", "hero": [34, 16], "shadow": 0.4},
     "palette": {"ramps": RAMPS},
     "styles": styles,
     "parts": R.P,

@@ -85,21 +85,21 @@ public class Anglerfish extends WaterAnimal implements Bucketable {
     public static final EntityDimensions FEMALE_SIZE = EntityDimensions.scalable(3.0f, 2.0f).withEyeHeight(1.1f);
     public static final EntityDimensions MALE_SIZE = EntityDimensions.scalable(0.4f, 0.35f).withEyeHeight(0.2f);
     /** The female's locators in model pixels (lowpix: y up, +z forward, feet at y 0), read from the export. */
-    public static final Vec3 MOUTH = ModelPoints.get("anglerfish", "mouth", new Vec3(0, 10, 12)),
-            LURE = ModelPoints.get("anglerfish", "lure", new Vec3(0, 32.8, 19.5));
+    public static final Vec3 MOUTH = ModelPoints.get("anglerfish", "mouth", new Vec3(0, 10.6, 8)),
+            LURE = ModelPoints.get("anglerfish", "lure", new Vec3(0, 28.4, 17));
     /** Where latched males hang on her: `latch_l`, `latch_r`, `latch_belly` (slots 0, 1, 2). */
-    public static final Vec3[] LATCHES = {ModelPoints.get("anglerfish", "latch_l", new Vec3(9, 12, -6)),
-            ModelPoints.get("anglerfish", "latch_r", new Vec3(-9, 12, -6)), ModelPoints.get("anglerfish", "latch_belly", new Vec3(0, 6, -8))};
+    public static final Vec3[] LATCHES = {ModelPoints.get("anglerfish", "latch_l", new Vec3(9.5, 12, -6)),
+            ModelPoints.get("anglerfish", "latch_r", new Vec3(-9.5, 12, -6)), ModelPoints.get("anglerfish", "latch_belly", new Vec3(0, 2.5, -7))};
     /** The male's `bite` locator (its jaw's tip, in its own model's pixels): what goes on her latch. */
-    public static final Vec3 MALE_BITE = ModelPoints.get("anglerfish_male", "bite", new Vec3(0, 4, 12));
+    public static final Vec3 MALE_BITE = ModelPoints.get("anglerfish_male", "bite", new Vec3(0, 3.7, 12));
     /**
      * Where a held player's eyes are: the mouth locator's height, brought forward between the fangs (a player is far taller
      * than her gape, so the head is held in the jaws and the body hangs out under the chin; from inside, the player looks
      * out between her teeth at the lure).
      */
-    public static final Vec3 HOLD = MOUTH.add(0, 0, 7);
+    public static final Vec3 HOLD = MOUTH.add(0, 0, 7);   // (0, 10.6, 15) with the round 3 model
     /** The body pitches about this height (model pixels): the `body` bone's pivot, the female's and the male's. */
-    public static final double PIVOT_Y = ModelPoints.get("anglerfish", "body", new Vec3(0, 16, 0)).y,
+    public static final double PIVOT_Y = ModelPoints.get("anglerfish", "body", new Vec3(0, 12, 0)).y,
             MALE_PIVOT_Y = ModelPoints.get("anglerfish_male", "body", new Vec3(0, 5.5, 0)).y;
     /** Females live below this, males below {@link #MALE_DEPTH}. */
     public static final int FEMALE_DEPTH = -10, MALE_DEPTH = 20;
