@@ -96,7 +96,7 @@ import org.joml.Vector3f;
  * </ul>
  * Its eyes are its weak spots: a hit on an open eye (arrow or blade) does double damage and makes it flinch shut.
  * Other projectiles do half. Dying it convulses, its eyes gutter out and the stack breaks apart and falls (4 s); then
- * it drops 4 Monolith Eyes, a Meteorite Core, its loot table and 500 XP.
+ * it drops 4 Monolith Eyes, a Meteorite Core, a Monolith Crest, its loot table and 500 XP.
  */
 public class Monolith extends Monster {
     // ---- synced
@@ -1561,6 +1561,7 @@ public class Monolith extends Monster {
         super.dropCustomDeathLoot(level, source, recentlyHit);
         spawnAtLocation(new ItemStack(EndItems.MONOLITH_EYE, 4), 1.5f);
         spawnAtLocation(new ItemStack(EndBlocks.METEORITE_CORE), 1.0f);
+        spawnAtLocation(new ItemStack(EndItems.MONOLITH_CREST), 1.0f);   // the Bulwark's template: only the Monolith drops it
     }
 
     @Override

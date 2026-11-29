@@ -106,9 +106,7 @@ def tags(ctx):
     M = ctx.M
     ctx.write(os.path.join(ctx.D, M, "tags", "entity_type", "petrify_immune.json"), {"replace": False, "values": [
         "minecraft:ender_dragon", "minecraft:wither", "minecraft:warden", f"{M}:monolith", f"{M}:frost_mauler"]})
-    # Unbreaking and Mending (not the End Glider: it runs on charge, not durability)
-    ctx.write(os.path.join(ctx.D, "minecraft", "tags", "item", "enchantable", "durability.json"),
-              {"replace": False, "values": [f"{M}:obsidian_shield", f"{M}:monolith_wand", f"{M}:monolith_bulwark"]})
+    # (no Unbreaking or Mending: every End gear item runs on End Power, not durability; END_UPDATE.md section 19)
 
 
 def placeholder_sounds(ctx):
@@ -136,18 +134,25 @@ def lang(ctx, subtitles):
         "item.winterworks.monolith_bulwark.tip": "A tower shield: it stops blows from wider round you",
         "item.winterworks.monolith_bulwark.tip2": "Sneak as you raise it: a mighty shockwave (5 s cooldown)",
         "item.winterworks.monolith_wand": "Monolith Wand",
-        "item.winterworks.monolith_wand.tip": "Petrifies a creature in obsidian for 10 s. Bosses resist",
+        "item.winterworks.monolith_wand.tip": "Petrifies a creature in obsidian for 8 s. Bosses resist",
         "item.winterworks.monolith_wand.tip2": "Sneak and hold use to charge it, then let go: a meteorite falls where you look",
         "block.winterworks.impact_light": "Meteor Flash",
         "item.winterworks.end_glider": "End Glider",
         "item.winterworks.end_glider.tip": "Hold use while falling to glide: dive for speed, pull up to climb",
         "item.winterworks.end_glider.tip2": "With an Elytra: press use to beat the wings",
-        "item.winterworks.end_glider.tip3": "Recharges only in the End (slowly), or eat an End Bulb",
         "item.winterworks.end_glider.tip4": "Flying too fast overheats it: it cuts out and burns you",
-        "item.winterworks.end_glider.charge": "Charge: %s%%",
         "item.winterworks.end_glider.heat": "Heat: %s%%",
         "item.winterworks.end_glider.overheated": "Overheated! Cooling down...",
-        "item.winterworks.end_bulb.tip2": "Tops up the charge of End Gliders you carry",
+        "item.winterworks.end_bulb.tip2": "Tops up the End Power of the End gear you carry",
+        # End Power (END_UPDATE.md section 19): every End gear item's tooltip
+        "item.winterworks.end_power": "End Power: %s%%",
+        "item.winterworks.end_power.depleted": "Depleted",
+        "item.winterworks.end_power.depleted2": "Its power is spent: useless until repaired",
+        "item.winterworks.end_power.recharge": "Recharges slowly in the End, fast under an eclipse; End Bulbs top it up",
+        "item.winterworks.obsidian_shield.repair": "Repair: Obsidian Shards (+25%) or Monolith Plates (+50%), in an anvil or clicked onto it",
+        "item.winterworks.monolith_bulwark.repair": "Repair: Obsidian Shards (+25%) or Monolith Plates (+50%), in an anvil or clicked onto it",
+        "item.winterworks.monolith_wand.repair": "Repair: a Monolith Eye (full power), in an anvil or clicked onto it",
+        "item.winterworks.end_glider.repair": "Repair: Enderfly Wings (+25% each), in an anvil or clicked onto it",
         "item.winterworks.end_pollen": "End Pollen",
         "item.winterworks.end_pollen.tip": "Shorn from an open End Bloom",
         "item.winterworks.stew_of_eclipse": "Stew of Eclipse",

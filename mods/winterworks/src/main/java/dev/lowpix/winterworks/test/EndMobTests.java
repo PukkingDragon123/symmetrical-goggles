@@ -597,7 +597,7 @@ public class EndMobTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 120)
-    public void bruteDropsPlatesAndItsCrest(GameTestHelper h) {
+    public void bruteDropsPlatesButNoCrest(GameTestHelper h) {
         floor(h, Blocks.STONE.defaultBlockState());
         MonolithBrute b = brute(h);
         ServerPlayer p = survivor(h, 4.5, 8.5, ItemStack.EMPTY);
@@ -614,7 +614,7 @@ public class EndMobTests implements FabricGameTest {
                 crests += it.getItem().is(EndItems.MONOLITH_CREST) ? it.getItem().getCount() : 0;
             }
             h.assertTrue(plates >= 2 && plates <= 3, "2-3 Monolith Plates, got " + plates);
-            h.assertTrue(crests == 1, "always its Monolith Crest, got " + crests);
+            h.assertTrue(crests == 0, "no Monolith Crest: only the Monolith drops that, got " + crests);
             int xp = h.getLevel().getEntitiesOfClass(ExperienceOrb.class, around).stream().mapToInt(ExperienceOrb::getValue).sum();
             h.assertTrue(xp == MonolithBrute.XP, "120 XP, got " + xp);
             cleanup(h, p);

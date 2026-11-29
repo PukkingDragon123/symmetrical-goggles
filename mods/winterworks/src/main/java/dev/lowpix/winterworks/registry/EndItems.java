@@ -50,21 +50,20 @@ public final class EndItems {
     public static final Item GUCKER_GLAND = reg("gucker_gland", new Item(new Item.Properties()));
     public static final Item OBSIDIAN_SHARD = reg("obsidian_shard", new Item(new Item.Properties()));
     public static final Item OBSIDIAN_SHIELD = reg("obsidian_shield", new dev.lowpix.winterworks.endgear.ObsidianShieldItem(
-            new Item.Properties().durability(1008).rarity(Rarity.UNCOMMON).fireResistant()));
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
     /** The Monolith Brute's armour plate (section 18): the Obsidian Shield's second recipe and the Bulwark's upgrade. */
     public static final Item MONOLITH_PLATE = reg("monolith_plate", new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
-    /** The crest of the Monolith Brute's shield (section 18; it always drops one): the Bulwark's smithing template. */
+    /** The Monolith's crest (sections 18-19; only the Monolith boss drops it, always one): the Bulwark's smithing template. */
     public static final Item MONOLITH_CREST = reg("monolith_crest", new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
     /** The Monolith Bulwark (section 18): a tower shield from the Obsidian Shield and Monolith Plates (smithing). */
     public static final Item MONOLITH_BULWARK = reg("monolith_bulwark", new dev.lowpix.winterworks.endgear.MonolithBulwarkItem(
-            new Item.Properties().durability(1680).rarity(Rarity.RARE).fireResistant()));
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant()));
     public static final Item END_GLIDER = reg("end_glider", new dev.lowpix.winterworks.endgear.EndGliderItem(
-            new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
-                    .component(EndEffects.GLIDER_CHARGE, dev.lowpix.winterworks.endgear.EndGlider.MAX_CHARGE)));
+            new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item MONOLITH_EYE = reg("monolith_eye", new Item(new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final Item VOID_ROD = reg("void_rod", new Item(new Item.Properties().stacksTo(1).rarity(Rarity.RARE)));
     public static final Item MONOLITH_WAND = reg("monolith_wand", new dev.lowpix.winterworks.endgear.MonolithWandItem(
-            new Item.Properties().durability(128).rarity(Rarity.EPIC).fireResistant()));
+            new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final Item ENDERFLY_SPAWN_EGG = reg("enderfly_spawn_egg",
             new SpawnEggItem(EndEntities.ENDERFLY, 0x563272, 0xC86BF0, new Item.Properties()));
     public static final Item GUCKER_SPAWN_EGG = reg("gucker_spawn_egg",
