@@ -267,5 +267,11 @@
   "subtitles.winterworks.entity.harvester.threat": "Harvester threatens",
   "subtitles.winterworks.entity.harvester.rake": "Harvester rakes the crop",
   "subtitles.winterworks.entity.harvester.preen": "Harvester preens",
-  "subtitles.winterworks.entity.villager.work_locomotive_engineer": "Locomotive Engineer works"
+  "subtitles.winterworks.entity.villager.work_locomotive_engineer": "Locomotive Engineer works",
+  "subtitles.winterworks.item.monolith_wand.charge": "Wand gathers power",
+  "subtitles.winterworks.item.monolith_wand.charged": "Wand fully charged",
+  "subtitles.winterworks.item.monolith_wand.hiss": "Wand serpents hiss",
+  "subtitles.winterworks.item.monolith_wand.fizzle": "Wand charge fizzles",
+  "subtitles.winterworks.item.monolith_wand.summon": "Wand calls down a meteorite",
+  "subtitles.winterworks.item.monolith_wand.runes": "Runes blaze on the ground"
 }

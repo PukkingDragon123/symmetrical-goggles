@@ -1,0 +1,186 @@
+{
+  "name": "Withered Javelin",
+  "parts": 43,
+  "instances": 43,
+  "faces": 182,
+  "triangles": 364,
+  "vertices_flat": 728,
+  "vertices_unique": 268,
+  "atlas": [
+    64,
+    256
+  ],
+  "atlas_fill": 0.528,
+  "texel_density": 4.0,
+  "colors_used": 59,
+  "palette": {
+    "netherite": [
+      "#09070a",
+      "#100d10",
+      "#171316",
+      "#1f191d",
+      "#282025",
+      "#31292e",
+      "#3c3238",
+      "#493e45",
+      "#574b53",
+      "#675b63",
+      "#7a6e76",
+      "#8f848b"
+    ],
+    "gold": [
+      "#2c1503",
+      "#4a2405",
+      "#6e3706",
+      "#94500a",
+      "#b86b0e",
+      "#d68b12",
+      "#eaa91c",
+      "#f6c934",
+      "#fde35c",
+      "#fff399"
+    ],
+    "crimson": [
+      "#16040a",
+      "#25060f",
+      "#370a16",
+      "#4c0e1d",
+      "#631426",
+      "#7c1b2f",
+      "#962539",
+      "#b03243",
+      "#c9444f"
+    ],
+    "bone": [
+      "#0b0b0c",
+      "#111112",
+      "#171718",
+      "#1d1d1e",
+      "#232424",
+      "#2a2b2b",
+      "#323333",
+      "#3b3d3d",
+      "#464949",
+      "#525656",
+      "#606464",
+      "#727675"
+    ],
+    "void": [
+      "#020103",
+      "#050307",
+      "#09060c",
+      "#0e0a12"
+    ],
+    "blaze": [
+      "#3f1704",
+      "#5a2206",
+      "#7a3008",
+      "#9b410a",
+      "#ba550c",
+      "#d36d10",
+      "#e88a18",
+      "#f5a826",
+      "#fcc63c"
+    ],
+    "flare": [
+      "#a83e09",
+      "#cc560e",
+      "#e87014",
+      "#fa8e1e",
+      "#ffab30",
+      "#ffc54c",
+      "#ffdc78",
+      "#ffefae",
+      "#fffbe2"
+    ],
+    "soul": [
+      "#018085",
+      "#018e93",
+      "#019fa4",
+      "#01b0b6",
+      "#01c0c6",
+      "#12d5db",
+      "#32e8ee",
+      "#7bfafe",
+      "#d4feff"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -1.911,
+      8.5,
+      -0.99
+    ],
+    "max": [
+      1.911,
+      50.5,
+      0.99
+    ],
+    "size": [
+      3.822,
+      42.0,
+      1.981
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "idle": 2.0
+  },
+  "joints": [
+    "javelin",
+    "haft",
+    "ember_band_0",
+    "ember_band_1",
+    "ember_band_2",
+    "ember_band_3",
+    "binding",
+    "binding_ring_0",
+    "binding_ring_1",
+    "ferrule",
+    "butt",
+    "butt_tip",
+    "collar_lo",
+    "collar_hi",
+    "cage_a",
+    "cage_a_1",
+    "cage_b",
+    "cage_b_1",
+    "cage_c",
+    "cage_c_1",
+    "cage_d",
+    "cage_d_1",
+    "soul_flame",
+    "soul_core",
+    "flame_a",
+    "flame_b",
+    "tie_l",
+    "ribbon_l",
+    "ribbon_l_a",
+    "ribbon_l_1",
+    "ribbon_l_b",
+    "tie_r",
+    "ribbon_r",
+    "ribbon_r_a",
+    "ribbon_r_1",
+    "ribbon_r_b",
+    "skull",
+    "horn_l",
+    "horn_l_tip",
+    "horn_r",
+    "horn_r_tip",
+    "blade",
+    "midrib"
+  ],
+  "files": {
+    "withered_javelin.glb": "examples/output/withered_javelin.glb",
+    "withered_javelin.obj": "examples/output/withered_javelin.obj",
+    "withered_javelin.mtl": "examples/output/withered_javelin.mtl",
+    "withered_javelin.bbmodel": "examples/output/withered_javelin.bbmodel",
+    "withered_javelin_texture.png": "examples/output/withered_javelin_texture.png",
+    "withered_javelin_texture_x4.png": "examples/output/withered_javelin_texture_x4.png",
+    "withered_javelin_hero.png": "examples/output/withered_javelin_hero.png",
+    "withered_javelin_sheet.png": "examples/output/withered_javelin_sheet.png",
+    "withered_javelin_turntable.gif": "examples/output/withered_javelin_turntable.gif",
+    "withered_javelin_idle.gif": "examples/output/withered_javelin_idle.gif"
+  }
+}

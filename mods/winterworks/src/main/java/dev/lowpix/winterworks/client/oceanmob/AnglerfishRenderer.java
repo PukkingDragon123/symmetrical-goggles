@@ -16,7 +16,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 /**
- * The anglerfish: females are lowpix `anglerfish` (drawn at 1.0), males their own small, pale, big-eyed model
+ * The anglerfish: females are lowpix `anglerfish` (drawn at 1.0), males their own small model in her style
  * `anglerfish_male` (drawn at {@link Anglerfish#MALE_SCALE}; it has `latched` and `bite` clips for riding a female,
  * its `bite` locator goes on her `latch_l` / `latch_r` / `latch_belly`). The body pitches
  * with its swimming; idle and swim loops blend by speed, `hold` while it has a player in its jaws, and `lunge`, `bite`,

@@ -209,8 +209,10 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
 
 ## 8. The Whale (`whale`)
 A massive, neutral mob that behaves like a moving block structure.
-* **Body**: a natural sperm whale (round 3), 10 wide at its widest, 6.4 tall, 36.6 long (14.3 across the flukes;
-  whale.py), hitbox 9 x 6; 600 health; damage from outside is cut 90% (it's mostly blubber). Swims deep
+* **Body** (round 4): two species on the same bones, clips and locators: a **blue whale** (`whale`, the default; 6.8
+  wide at its widest, 6 tall, 41.9 long with the flukes, 13.6 across the flippers; whale.py) and the **sperm whale**
+  (`sperm_whale`, the first box-built whale design kept as a second species; 26.9 long; sperm_whale.py); hitbox 9 x 6;
+  600 health; damage from outside is cut 90% (it's mostly blubber). Swims deep
   oceans, surfaces to breathe (a blowhole spout), dives, eats fish schools and food items in the water.
 * **The deck**: a block grid over its back (9 wide, 6 high, 21 long), axis-aligned. Players can walk on its back, place
   blocks on it and on those blocks, and build houses, storage (chests, barrels) and cannons; everything moves with the
@@ -254,7 +256,8 @@ A massive, neutral mob that behaves like a moving block structure.
   binding).
 * Bones: `body`, `head`, `jaw`, `blowhole`, `fin_l`, `fin_r`, `fluke`, `tail_0`, `tail_1` (round 2: `tail_2` between
   `tail_1` and `fluke`), `eye_l`, `eye_r`. Models `whale` (textures `whale_{slate,blue,dusk,white}.png`, `whale.png` =
-  slate) and `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`); no glow layer (round 3: a natural whale). Clips:
+  slate; the blue whale), `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`) and (round 4) `sperm_whale`
+  (`sperm_whale.png`, the same bone, clip and locator names); no glow layer. Clips:
   `swim` (loop), `idle` (loop), `breathe` (spout, 2 s), `mouth_open` (1.0 s), `mouth_close` (0.5 s), `lunge` (1.5 s),
   `shake` (2.0 s), `sing` (loop).
 * **As built (round 2, `whale/`)**:
@@ -340,19 +343,30 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
 
 ## 12. Art notes for the Java side (creatures)
 Lowpix coordinates (Y up, front +Z, feet at y=0); MC model space is (x, 24-y, -z). Draw every creature with
-`entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. **Round 3**: the
-anglerfish (both sexes), lionfish and turtles are the detailed **density-2** designs again (two texels
-per Minecraft pixel; the first Tides & Treasures models, restored and extended); the whale and its calf are a natural
-sperm whale at density 1 (one texel per pixel, like the blocks on the deck). Eyes are painted flat on the head, never
-a box sticking out (`eye_l`/`eye_r` of the anglerfish, lionfish, turtles and whales are empty bones at the painted
-eyes); the turtles keep a thin brow scale (`lid_l/r`) over each eye for blinking. Every part name of the earlier
-models still exists (names no longer drawn are empty bones).
+`entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. **Round 5** (the
+user: "Remove the blob fish, and the turtle more like the old design... make all models polished, detailed, high
+quality, not lazy ugly texturing"; then "Turtle: start from 0", "the anglerfish is blind", "the whale eyes look
+weird"): every ocean creature repainted to one
+finish (`sea_detail_kit`: clean stroke clusters, no noise layers, one light from the top left and front, lit tops,
+shaded sides, darker undersides, crisp lit edges and darker, never black, shaded ones, purposeful markings with a
+painted bevel); the male anglerfish is a small anglerfish in the female's style (no more blob fish); the sea
+turtles are a new design from scratch. Shapes, sizes, render scales, bones, clips and locators are otherwise
+unchanged (the whales' `deck`, `spout` and `mouth` included). Eyes are painted flat on the head, never a box
+sticking out (`eye_l`/`eye_r` are empty bones at the painted eyes): the anglerfish have pure white blind eyes (the
+user: "the anglerfish eyes need to be pure white": a flat white disc, a very light grey edge texel, no pupil, iris or
+highlight); the whales small, dark, calm
+eyes low and far back just above the corner of the mouth (in a slightly darker patch with a lid crease, one tiny
+highlight; `sea_detail_kit.whale_eye`); the turtles small amber side eyes. The turtles' `lid_l/r` are lids hidden
+just inside the head that a blink pushes out over the eye. Every part name of the earlier models still
+exists (names no longer drawn are empty bones). Contact sheet: `docs/screenshots/ocean_round5_art.png`.
 * Texture sizes below are the exported PNGs (at density 2 the PNG is twice the model's UV size,
   `<Name>Model.TEXTURE_WIDTH/HEIGHT`).
 * **Render scales**: anglerfish female 1.0; the male is its own model `anglerfish_male` drawn at 0.3
   (`Anglerfish.MALE_SCALE`). Lionfish 0.6 (`LionfishRenderer.SCALE`). Turtle 1.0; the baby turtle is built at 2x:
   draw it at 0.5 (`SeaTurtleRenderer.BABY_SCALE`). The Elder Guardian is vanilla's (2.35). Whale and calf 1.0.
-* **Anglerfish** (female, `anglerfish`: 37.6 x 35.1 x 58.2 px with the stalk and fins, texture 512x512, body pivot
+* **Anglerfish** (female, `anglerfish`, round 5: the round-3 model repainted (warm velvet skin, darker mottling,
+  bevelled warts, pale freckle pores, a lateral line, lit edges): 37.6 x 35.1 x 58.2 px with the stalk and fins,
+  texture 512x512, body pivot
   y 12 = `Anglerfish.PIVOT_Y`; every locator and pivot here is read from the export at runtime by `ocean.ModelPoints`): locators `mouth` (0,10.6,8) for the grabbed player (`Anglerfish.MOUTH`; the held
   player's eyes at `HOLD` (0,10.6,15), between the fangs), `lure` (0,28.4,17) for the moving light (`LURE`), and
   `latch_l` (9.5,12,-6), `latch_r` (-9.5,12,-6), `latch_belly` (0,2.5,-7) where latched males hang on (on the skin of
@@ -360,27 +374,44 @@ models still exists (names no longer drawn are empty bones).
   (pulse/flare by scaling the eyes-pass RGB). Bones body, head, jaw, teeth, stalk (`stalk_1`, `stalk_2`), stalk_tip
   (`stalk_tip_1`), lure (`lure_bulb`, `lure_core`), fin_l/r, fin_top, fin_anal, tail, tail_fin, eye_l/r. Clips swim
   1.6, idle 4.0 (loops), lunge 0.6, bite 0.5, hold 1.0 (loop), lure_flash 0.8.
-* **Anglerfish male** (`anglerfish_male`, round 3: density 2 in the female's style, built at about 3x: 17.2 x 12.5 x
-  30.1 px with the fins, texture 128x256, body pivot y 5.5 = `Anglerfish.MALE_PIVOT_Y`): a small, plump, pale
-  velvety fish with big round silvery eyes painted flat, huge nostrils, hooked denticles on the jaw's tip and no lure.
-  Bones body, head, jaw, teeth, fin_l/r, fin_top, fin_anal, tail, tail_fin, eye_l/r; locator `bite` (0,3.7,12), the
-  jaw's tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops: hung on by the jaws, the body trailing back and down about
-  30 degrees), bite 0.4 (latching on). To ride a female: put its `bite` on one of her latch locators, facing into her
-  skin.
-* **Lionfish** (`lionfish`, round 3: density 2, 22.8 x 20.8 x 18 px with the fans and spines, texture 128x128, body
-  pivot y 8.5): `fins` (fin_l/r), `spines` (spine_0..5), jaw, tail, tail_fin, fin_pelvic_l/r, fin_soft, fin_anal,
+* **Anglerfish male** (`anglerfish_male`, round 5: a small anglerfish in the female's style, no more blob fish;
+  density 4, built at about 3x: 11.7 x 9.2 x 15.2 px with the fins, texture 256x256, body pivot y 3.37 =
+  `Anglerfish.MALE_PIVOT_Y` (read from the export), drawn at 0.3): the female's construction at 0.32 of her size
+  (`body`, `rump`, `head`, `crown`, `face`, `snout`, warts, brows) with her paint (`sea_detail_kit.angler_look`):
+  dark velvet skin, warts, pale freckles, a lateral line; an underbite jaw with glassy hooked fangs (`teeth_front`,
+  `teeth_l/r`, `teeth_up`); her pure white eyes painted flat (bigger for his size); ragged fins and a fan tail; a
+  tiny stubby lure (`stalk`, `lure`, `lure_bulb`: a dull bulb, no glow). Bones body, head, jaw, teeth, fin_l/r,
+  fin_top, fin_anal, tail, tail_fin, eye_l/r, stalk, lure; locator `bite` (0,2.6,5.1), the top of the lower jaw's
+  tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops: clamped on by the jaw, the body trailing back and down about
+  30 degrees), bite 0.4 (latching on). To ride a female: put its `bite` on one of her latch locators, facing into
+  her skin.
+* **Lionfish** (`lionfish`, round 5: the round-3 model at density 4 (cards redrawn at twice the texels), crisp
+  coral and cream bands with a bevel and a dark hairline, banded rays over a pale spotted membrane; 22.8 x 20.8 x 18
+  px with the fans and spines, texture 256x256, body pivot y 8.5): `fins` (fin_l/r), `spines` (spine_0..5), jaw, tail, tail_fin, fin_pelvic_l/r, fin_soft, fin_anal,
   eye_l/r. Clips swim 2.0 (loop), hunt 0.5, flare 0.8.
-* **Sea turtles** (round 3: `sea_turtle` density 2, 41.6 x 9.5 x 38.8 px with the flippers spread, texture 512x128,
-  body pivot y 2.5; `sea_turtle_baby` density 2 built at 2x in the adult's colours, 23.6 x 6.5 x 21.6 px, texture
-  128x256): a domed carapace of stepped layers (`shell_0..4`, `shell_serration`, all on `shell`) with scutes, growth
-  rings and tortoiseshell streaks painted on, the plastron is `body`; `neck`->`head` (+`beak`, `beak_hook` on the
-  adult), `jaw`, flipper joints (`flipper_f?`, `_tip`, `_end`, `claw_f?`; `flipper_b?`, `_end` on the adult), `tail`,
-  brow scales `lid_l/r` (scale y up by 2.5, the baby's by 3.0, to shut the eyes). The round-2 scute plates
-  (`vertebral_*`, `costal_*`, `marginal_*`, `core_*`, `crown`, `snout`, `chin`) are empty bones now. Clips idle 4.0,
+* **Sea turtles** (round 5, the user: "Turtle: start from 0": a new design; `sea_turtle` density 2, 42.7 x 8.2 x
+  35.9 px with the flippers spread (about a 24 x 27 px shell), texture 256x256, body pivot y 1.8; `sea_turtle_baby`
+  density 2 built at 2x, 26.4 x 5.4 x 21.3 px, texture 128x256): a green sea turtle in a Minecraft style (three
+  silhouette candidates tried, a faceted box shell, a rounded box shell and this ringed dome). The carapace, all on
+  `shell`: a low, wide, gently domed ring of facets laid on a superellipse dome (`shell_top`, `shell_0_*` (8),
+  `shell_1_*` (14, the baby 12), each turned along the outline: a rounded teardrop plan) over a dark core
+  (`shell_core`, `shell_core_hi`); the scutes painted over it in plan (five vertebrals, four costals a side, twenty
+  marginals; the baby 4, 3, 16): warm brown tortoiseshell with olive and amber streaks radiating from each growth
+  centre, dark seams with a lit lip, a light highlight along each facet's lit edge. The plastron is `body` (cream
+  paired plates; its edge shows at the sides under the rim), `skin_band` over it. The head (`neck`->`head`, a bone:
+  `head_skull`, `head_top`, `head_face`) tapers to a hooked beak of dark horn with a pale cutting edge (`beak`,
+  `beak_hook` on the adult, `jaw` with `jaw_plate`); olive-brown head plates outlined in pale olive, a pale chin;
+  small amber side eyes (a dark round pupil, a catch-light) painted flat (eye_l/r empty bones at (+-2.5,4.2,15),
+  the baby's (+-2.25,2.8,8)). Broad paddle front flippers in three tapering segments (`flipper_f?`, `_tip`, `_end`,
+  a `claw_f?` card on the adult), short rounded rear flippers (`flipper_b?`, `_end` on the adult), a short `tail`,
+  all in rows of dark-outlined scales with a pale leading edge and pale undersides. Every texel is painted (stamps;
+  the spec's light is 0). `lid_l/r` are lids hidden one texel inside the skull: scale x up by 0.325 (the baby's
+  0.371) to push them out over the eye (a closed-eye line). Earlier names (`vertebral_*`, `costal_*`, `marginal_*`,
+  `nuchal`, `shell_serration`, `core_*`, `crown`, `snout`, `chin`, `brow_l/r`, ...) are empty bones. Clips idle 4.0,
   walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0, hide 0.5 (one-shot: hold its last frame while hidden),
   hidden 3.0 (loop: the hidden pose breathing, a nervous shiver), peek 1.8 (from hidden: the head creeps out, looks
-  left and right, then everything comes out to the rest pose). Hidden, the neck is pulled back 13 px (the baby's 8)
-  so only the beak shows under the front rim; the flippers fold back under the shell.
+  left and right, then everything comes out to the rest pose). Hidden, the neck is pulled back 9.1 px (the baby's
+  6.6) and down so only the beak shows under the front rim; the flippers fold back.
 * **Elder Guardian** (round 4: vanilla's own look; there is no model, texture or renderer of ours). Its effects start on
   vanilla's model (GuardianModel at `ElderGuardian.ELDER_SIZE_SCALE`, 2.35). The body turns with the head about a pivot
   1.501 x 2.35 = 3.53 blocks above its feet and hangs 16 model px below it. The **eye** is on the front face at the
@@ -392,24 +423,43 @@ models still exists (names no longer drawn are empty bones).
   and the vortex's edge (`GuardianRendererMixin` keeps the elder drawn while they reach past it). The tail whip spins
   the whole fish once (a client-side yaw turn). Vanilla's spikes move as vanilla's do (in while it swims, out while it
   waits); no attack changes them.
-* **Whale** (round 3: a natural sperm whale, density 1, texture 1024x2048; 228.9 x 102 x 586 px = 14.3 x 6.4 x 36.6
-  blocks with the flippers and flukes, the body 10 blocks wide at its widest): the hull is a chain of octagonal
-  stations joined by tilted slabs (`hull_<i>_<edge>`), so it tapers smoothly from a massive blunt head to a
-  laterally flattened tail stock; a long narrow toothed jaw, a small dorsal hump and knuckles, wide swept flukes.
-  **The deck** is one flat plate (`deck_plate`): the back is flat at y=96 over x -72..72, z -148..188 (9 x 21 blocks,
-  over the head and the body); nothing stands on it. Locators `deck` (0,96,20) = MC (0,-72,-20): the centre of the
-  deck (attach the deck mesh to its transform); `spout` (16,93.2,199) (the blowhole, at the front left of the head's
-  rounding, in front of the deck); `mouth` (0,21,168) (inside the mouth, on the jaw). Bones body (pivot (0,48.8,20)),
-  head (0,54,80), rostrum, jaw (hinge (0,18,86)), blowhole, throat, eye_l/r (on the head's sides at (+-81,40,82)),
-  fin_l/r (+`_tip`), dorsal, tail_0 (z -148), tail_1 (-196), tail_2 (-240), fluke (-278), fluke_l/r (+`_tip`).
-  Four colour variants on the one model: `whale_{slate,blue,dusk,white}.png` (`whale.png` is slate). **No glow
-  layer** (round 3: a natural whale; `whale_glow.png` is gone). Clips swim 4.0, idle 6.0, sing 8.0 (loops), breathe
-  2.0 (spout 0.55-1.0), mouth_open 1.0 (hold), mouth_close 0.5, lunge 1.5 (gape .3-.85, shut ~1.05), shake 2.0
-  (rolls +-22 deg).
-* **Whale calf** (`whale_calf`, round 3: the same build at about a third of the size with a calf's rounder head and
-  short toothless jaw, density 1, texture 512x512; 87.6 x 38.6 x 196 px = 5.5 x 2.4 x 12.3 blocks): the same bones and
-  clips as the whale (swim 2.4 s), no deck; locators `spout` (5.4,33.9,71), `mouth` (0,9,58). Textures
-  `whale_calf_{slate,blue,dusk,white}.png` (`whale_calf.png` = slate); no glow layer (`whale_calf_glow.png` is gone).
+* **Whale** (round 4: a **blue whale**; round 5: repainted: crisp lit box edges, the dapple as clean clusters
+  (darker clouds, paler bevelled mottles, small pale freckles, darker blotches over the pale belly), no airbrushed
+  noise; density 1, texture 1024x2048; 216.8 x 98.3 x 671.1 px = 13.6 x 6.1 x 41.9
+  blocks with the flippers and flukes, the body 6.8 blocks wide at its widest; the belly at y 0, the flippers hang to
+  y -3.7): Minecraft-style box sections stepping down the body (`sec_<i>`, each three nested boxes, `_y` / `_m`),
+  a broad, flat, U-shaped head of rostrum sections (`ros_<i>`, a stepped median `ridge_<i>` on each) on a bowed lower
+  jaw (`jaw_<i>`), a splash guard before twin blowholes, the throat's pleats on a pleated pouch (`throat_<i>`, under
+  the chest: scale `throat` in y to balloon it), long slim pointed flippers (`fin_l/r`, `_tip`, `_point`), a small
+  dorsal fin far back, broad notched flukes; mottled blue-grey skin with light speckles, a paler belly, a few pale
+  scars and barnacles; a small dark eye painted flat low on the jaw line (round 5). **No deck plate**: the back is shaped naturally; gameplay
+  makes the 9 x 21 deck an invisible flat surface at `deck` (0,92,-2) = MC (0,-68,2), on the centreline at the top
+  of the back, spanning z 166..-170 (between the blowholes in front and the dorsal fin behind). The back's top under
+  each of the 21 block rows, front to back (centre z: top y): 158: 78, 142: 84.5, 126: 84.5, 110-78: 88.5,
+  62-30: 91, 14 to -18: 92, -34 to -66: 91, -82 to -114: 88.5, -130 to -162: 85.5 (at most 14 px, under a block,
+  below the deck; 4-8 px over most of it). Locators `spout` (0,79,180) (the blowholes' top), `mouth` (0,28,230)
+  (inside the mouth, on the jaw). Bones body (0,46,0), head (0,46,150), rostrum, jaw (hinge (0,39,146)), jaw_bone,
+  blowhole, throat, eye_l/r ((+-54.5,43.5,138)), fin_l/r (+`_tip`), dorsal, tail_0 (z -148), tail_1 (-200), tail_2
+  (-250), fluke (-292), fluke_l/r (+`_tip`), baleen_l/r (cards inside the mouth). Four colour variants on the one
+  model: `whale_{slate,blue,dusk,white}.png` (`whale.png` is slate; dusk has the yellowish "sulphur-bottom" belly,
+  white is the rare pale one). No glow. Clips (unchanged names and timings): swim 4.0, idle 6.0, sing 8.0 (loops),
+  breathe 2.0 (spout 0.55-1.0), mouth_open 1.0 (hold), mouth_close 0.5, lunge 1.5 (gape .3-.85, shut ~1.05), shake
+  2.0 (rolls +-22 deg).
+* **Whale calf** (`whale_calf`, round 4, repainted like the whale in round 5: the same build at 0.36 scale,
+  stubbier (0.8 as long, 1.18 as wide) with bigger flippers and no scars or barnacles, density 1, texture 512x512; 97.6 x 37.7 x 190.5 px = 6.1 x 2.4 x 11.9
+  blocks): the same bones and clips as the whale (swim 2.4 s), no deck; locators `spout` (0,29.1,51.8), `mouth`
+  (0,10.1,66.2). Textures `whale_calf_{slate,blue,dusk,white}.png` (`whale_calf.png` = slate). It also serves as the
+  sperm whale's calf.
+* **Sperm whale** (`sperm_whale`, round 4: the first whale design (ff4192d) kept as a second species; round 5:
+  repainted (clean strokes, bevelled pale mottles, darker blotches over the belly's wavy edge, long pale scars, the
+  chin's barnacles painted as crusts (`chin_barnacles_*` are empty bones now), a smooth nicked fluke edge in place
+  of the serrated one); density 1, texture 1024x2048; 183.2 x 102.4 x 428.1 px = 11.5 x 6.4 x 26.8 blocks, the lowest
+  point at y 0): the box-built dark blue-grey whale with the flat back (y 96 over x -42..42, z -36..152), its small
+  dark eyes painted flat on the skull's sides just above the jaw line (the eye patch boxes are gone: `eye_patch_l/r`
+  are empty bones). Locators `deck` (0,96,20), `spout` (0,97,139), `mouth` (0,46,176). Bones body (pivot (0,52,30)),
+  head (0,56,98), rostrum, jaw (hinge (0,40,98)), jaw_bone, blowhole, throat, eye_l/r (empty, (+-50,55,106)),
+  fin_l/r (+`_tip`), dorsal, tail_0 (z -36), tail_1 (-122), tail_2 (empty, for the blue whale's name), fluke (-166),
+  fluke_l/r (+`_tip`), baleen_l/r. The same clips as the whale. One texture (`sperm_whale.png`), no variants.
 * **Calm Seas** (round 2): potion colour `0x5FC9B8` (a soft sea-foam teal); effect icon
   `textures/mob_effect/calm_seas.png` (18 x 18). Item `textures/item/ambergris.png`.
 
@@ -417,19 +467,25 @@ models still exists (names no longer drawn are empty bones).
 Farm tech from the sea. Registries `registry/OceanFarm{Blocks,Items,Entities,Sounds,Particles}.java`, feature
 `oceanfarm.OceanFarmFeature`, data `tools/data_ocean_farm.py`, art `examples/src/ocean_farm_blocks.py` (block models),
 `hermit_crab.py` (entity) and `winterworks_ocean_farm_art.py` (32 x 32 icons, 16 x 16 block textures, particles), tests
-`test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`). Everything
+`test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`) and
+`ocean_more_v2_*.png` (`-Dwinterworks.oceanfarmshots2=true`: the round-4 oysters and crabs). Everything
 is efficient: random ticks, scheduled ticks and vanilla's POI index (oysters, sprinklers and burrows are points of
 interest); nothing scans an area every tick.
 
-**Pearl oysters**
-* `oyster_cluster` (waterloggable, `pearl` 0-3: shut, ajar with nacre showing, a small pearl, gaping over a big one).
-  Generates in patches of 3-8 on sand or gravel on warm and lukewarm reefs (2 a chunk) and the temperate ocean's
-  shallow shelf (1 in 3 chunks), y 38 to sea level - 3. Underwater on a bed (`#winterworks:oyster_beds`: sand, red
-  sand, gravel, ash sand) a random tick moves its pearl on a stage 1 time in 5 (about 17 minutes shut to ripe).
-  **Shears** open a ripe one: 1 pearl (1 in 8: 2), back to stage 0, regrowing. Broken ripe, it drops its pearl too.
-* **The oyster bed**: a ripe pearl sinks through the bed into a **hopper or dropper directly under the bed block**
-  (the moment it ripens, or its next random tick) and the oyster starts over: rows of oysters on sand over hoppers
-  make a pearl farm.
+**Pearl oysters** (round 4: "placed like candles, can stack a lot, like sea lanterns, and just a block")
+* `oyster_cluster` ("Pearl Oyster") is placed like sea pickles or candles: **1-4 oysters in one block space**
+  (`oysters` 1-4; use an oyster on oysters to add one), each its own little model, sitting straight on whatever block
+  is under them (any block with a top, a hopper's rim too; **no sand bed** in the model). Waterloggable; `pearl` 0-3
+  (shut, ajar with the pearly lip showing, a small pearl, gaping over a big pearl) is shared by the block's oysters.
+  **They glow like sea pickles**: light 6, 9, 12, 15 for 1-4 oysters under water, none dry.
+* Underwater a random tick moves the pearls on a stage 1 time in 5 (about 17 minutes shut to ripe), on any block.
+  **Shears** open ripe oysters: **a pearl each** (each 1 in 8: 2), back to stage 0, regrowing. Broken, the block drops
+  every oyster, and a pearl each if they were ripe.
+* **Pearl farms**: ripe pearls sink into a **hopper or dropper directly under the oysters** (the moment they ripen, or
+  their next random tick; one per oyster) and the oysters start over: rows of stacked oysters on hoppers under water.
+* Worldgen: patches of 3-8 spots (1-4 oysters each, most often 2 or 3) on sand or gravel (`#winterworks:oyster_beds`)
+  on warm and lukewarm reefs (2 a chunk) and the temperate ocean's shallow shelf (1 in 3 chunks), y 38 to sea level -
+  3; they glow softly on the sea floor.
 * **Filtered water** (`OysterFilter`): within 6 blocks of a waterlogged oyster, `#winterworks:filter_breeders`
   (turtles, axolotls, frogs, hermit crabs) get over their breeding cooldown and grow up twice as fast, and schooling
   fish (cod, salmon, tropical fish) multiply: a filtered fish with a mate of its kind within 6 blocks now and then
@@ -452,11 +508,23 @@ interest); nothing scans an area every tick.
 
 **Hermit crabs and sea glass**
 * `hermit_crab` (creature, 8 health, armour 2; breathes underwater, walks the sea floor; spawns 2-4 on beaches and 1-3
-  on the floor of warm and lukewarm shallows, on sand or gravel near sea level) wears a shell (`shell` 0 nautilus,
-  1 conch, 2 turtle-shell scrap) and scuttles sideways (the renderer turns it side-on as it walks). Hurt, it pulls into
-  its shell for 3-5 s and takes half damage there; at night it sleeps in its shell. Every 1-2 days a grown crab
-  **outgrows its shell**: it drops the old one as 1-2 `shell_fragments` and moves into another; a Nautilus Shell or a
-  Turtle Shell Shard given to it is taken at once. **Breeds with seagrass.**
+  on the floor of warm and lukewarm shallows, on sand or gravel near sea level) wears a shell (`Shell` 0 moon shell,
+  1 whelk, 2 green turban, 3 nautilus, 4 a block, 5 a Heart of the Sea, 6 none; `ShellItem` the block or heart) and
+  scuttles sideways (the renderer turns it side-on as it walks). Hurt, it pulls into its shell for 3-5 s and takes half
+  damage there; at night it sleeps in its shell. Every 1-2 days a grown crab **outgrows its sea shell**: it drops the
+  old one as 1-2 `shell_fragments` and moves into another (it never outgrows a borrowed one). **Breeds with seagrass.**
+* **Shells** (round 4). **Shears** pop it out of its shell: the shell drops (a sea shell as its decoration block
+  `moon_shell` / `conch_shell` / `turban_shell`, a placeable, waterloggable little spiral shell; a borrowed block, the
+  nautilus or the heart as itself). The naked crab is skittish: it flees players within 6 blocks and panics when hurt
+  (it can't hide), until it is given a shell or finds one (a shell item lying within 8 blocks, or after 2 minutes a sea
+  shell of its own). Given a sea shell block, a **Nautilus Shell** (worn as a real chambered nautilus), a Turtle Shell
+  Shard (a turban) or a Heart of the Sea, it moves in at once; **any block item** (but kelp, seagrass and what it
+  collects) becomes its shell too, drawn as that block on its back (block models and block-entity looks: pots,
+  skulls, lanterns...); the shell it wore drops (fragments for a sea shell, anything else as itself). Saved, synced.
+* **The Heart Crab** (in a Heart of the Sea): glows (drawn full-bright, glow particles) and works as a little conduit,
+  checking every 2 s: **Conduit Power** for players in water or rain within 16 blocks, a 4-damage sting for hostile
+  mobs (drowned, guardians) in the water within 8 blocks (a line of nautilus glints to each), and every 10 s a **beam of
+  glints toward the nearest sunken treasure** (the Pearl Compass's search, run again only after it moves 64 blocks).
 * **Tamed with kelp** (1 in 3; kelp heals it, an empty hand makes it sit), it takes the nearest free `crab_burrow`
   within 16 blocks as home (one crab a burrow: a POI ticket), collects dropped `#winterworks:hermit_crab_collects`
   (seeds, crops, saplings, kelp...) within 8 blocks of it one at a time, held in its big claw, and carries each to the
@@ -478,11 +546,17 @@ interest); nothing scans an area every tick.
 * **Loot**: pearls in buried treasure (with sea glass, rarely a necklace), shipwreck treasure, sunken treasure and deep
   shipwreck treasure (rarely a necklace); sea glass and shell grit in shipwreck and deep shipwreck supplies.
   Advancements `husbandry/pearl_diver`, `husbandry/treasure_sense`, `husbandry/crab_crew`.
-* **Art**: block items show their 3D models. The oyster, sprinkler, burrow and pebble models are density-2 lowpix block
-  models; `hermit_crab` is a density-2 entity model (texture 128 x 256) with three shell bones (`shell_nautilus`,
-  `shell_conch`, `shell_turtle`), dot eyes on stalks and an `item` locator in the big claw; clips idle 2.0, walk 0.5
-  (loops), hide 0.5 (hold), swap 1.2, pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
-* Ids: blocks `oyster_cluster`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
+* **Art**: block items show their 3D models. The oyster, shell, sprinkler, burrow and pebble models are density-2
+  lowpix block models (the oysters: one rough, layered pearl oyster per pearl stage and facing, with a cupped lower
+  valve whose rim is the pearly lip, put together into the 16 models `oyster_cluster_<oysters>_<stage>` on one
+  texture; the shells: the crab's three gastropods standing on their bases). `hermit_crab` is a density-4 entity model
+  (texture 512 x 256): a real hermit crab (an orange shield, small flat black pixel eyes on stalk tips, antennules and
+  long banded antennae, a big and a small jointed claw, four banded walking legs with pointed tips, a soft curled
+  abdomen) with four shell bones (`shell_moon`, `shell_conch`, `shell_turban`: lathe-turned gastropods with helical
+  sutures and an aperture; `shell_nautilus`: a chambered nautilus), a `shell_seat` locator for a borrowed block or a
+  Heart of the Sea and an `item` locator in the big claw; clips idle 2.0, walk 0.5 (loops), hide 0.5 (hold), swap 1.2,
+  pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
+* Ids: blocks `oyster_cluster`, `moon_shell`, `conch_shell`, `turban_shell`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
   `nacre_brick_stairs`/`_slab`/`_wall`, `crab_burrow`, `enriched_farmland`, `<colour>_sea_glass`,
   `<colour>_frosted_sea_glass`(`_pane`), `greenhouse_glass`(`_pane`); items `pearl`, `pearl_compass`, `pearl_necklace`,
   `shell_fragments`, `shell_grit`, `hermit_crab_spawn_egg`; entity `hermit_crab`; POIs `oyster_cluster`,

@@ -1,13 +1,13 @@
 {
  "name": "Anglerfish Male",
- "description": "The Winterworks male anglerfish: a small, plump, pale velvety fish in the female's style, with big round silvery eyes painted flat on its head, huge nostrils, freckles and pale pores, hooked denticles on its jaw's tip for latching onto a female, translucent torn fins and no lure. Built at about 3x its in-game size (draw at 0.3). Minecraft pixel units, density 2.",
+ "description": "The Winterworks male anglerfish: a small anglerfish in the female's style: a dark, velvety, lumpy globe of a head and trunk with warts and pale freckle pores, an underbite jaw of glassy hooked fangs, the female's milky round eyes painted flat, ragged fins and a fan tail, and a tiny stubby lure that does not glow. Built at about 3x its in-game size (draw at 0.3). Minecraft pixel units, density 4.",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 2,
+ "density": 4,
  "grounded": false,
  "budget": {
-  "tris": 600,
-  "colors": 48
+  "tris": 1200,
+  "colors": 64
  },
  "light": {
   "dir": [
@@ -15,20 +15,17 @@
    1.0,
    0.6
   ],
-  "strength": 0.8,
-  "gradient": 0.5,
-  "ao": 0.5,
-  "ao_height": 6.0
+  "strength": 1.3,
+  "gradient": 0.25,
+  "ao": 0.55,
+  "ao_height": 2.0
  },
  "brush": {
   "flow": "horizontal",
-  "length": 1.5,
-  "width": 0.6,
-  "rough": 0.45,
-  "overshoot": 0.25,
-  "textures": {
-   "pallid": "organic"
-  }
+  "length": 0.96,
+  "width": 0.384,
+  "rough": 0.3,
+  "overshoot": 0.3
  },
  "minecraft": {
   "fps": 20
@@ -43,20 +40,6 @@
  },
  "palette": {
   "ramps": {
-   "tooth": [
-    "#2f353c",
-    "#4f5960",
-    "#7b878d",
-    "#a9b5b8",
-    "#d2dcdb",
-    "#eef4f1",
-    "#fbfdfb"
-   ],
-   "pupil": [
-    "#040406",
-    "#0a0a0e",
-    "#131318"
-   ],
    "maw": [
     "#110408",
     "#1d080e",
@@ -67,152 +50,146 @@
     "#802d40",
     "#9a3b4e"
    ],
-   "pallid": [
-    "#211819",
-    "#302324",
-    "#413031",
-    "#533f3e",
-    "#674f4d",
-    "#7c615d",
-    "#92746e",
-    "#a88880",
-    "#bd9d93",
-    "#d0b2a7",
-    "#e0c6bb",
-    "#eed9cf",
-    "#f8ebe3"
+   "tooth": [
+    "#2f353c",
+    "#4f5960",
+    "#7b878d",
+    "#a9b5b8",
+    "#d2dcdb",
+    "#eef4f1",
+    "#fbfdfb"
    ],
-   "blush": [
-    "#4a2229",
-    "#663039",
-    "#83414b",
-    "#9f5660",
-    "#b96e76",
-    "#cf8b8f",
-    "#e1a9aa"
+   "milk": [
+    "#141b24",
+    "#28333f",
+    "#44525e",
+    "#66767f",
+    "#8c9ba2",
+    "#b4c2c6",
+    "#d9e4e5",
+    "#f2f8f8"
    ],
-   "silver": [
-    "#151a20",
-    "#252e37",
-    "#3a4550",
-    "#53606b",
-    "#6f7d87",
-    "#8e9ba3",
-    "#b0bcc2",
-    "#d6dee1",
-    "#f4f8f8"
+   "lureglow": [
+    "#04262d",
+    "#073c47",
+    "#0a5966",
+    "#0f7c88",
+    "#19a3ac",
+    "#36c8cc",
+    "#76e5e2",
+    "#b9f7f1",
+    "#ecfffc"
+   ],
+   "pupil": [
+    "#040406",
+    "#0a0a0e",
+    "#131318"
+   ],
+   "amber": [
+    "#1d1004",
+    "#352008",
+    "#52330c",
+    "#714a12",
+    "#92651b",
+    "#b38328",
+    "#cfa13d",
+    "#e6c15e",
+    "#f6df8e"
+   ],
+   "abyss": [
+    "#060407",
+    "#0c070c",
+    "#140b12",
+    "#1c1018",
+    "#25151d",
+    "#2f1b23",
+    "#3a2229",
+    "#462a30",
+    "#533338",
+    "#623d41",
+    "#72484b",
+    "#845557",
+    "#986465"
    ]
   }
  },
  "styles": {
   "skin": {
-   "ramp": "pallid",
-   "tone": 8.0,
+   "ramp": "abyss",
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    }
   },
   "skin_body": {
-   "ramp": "pallid",
-   "tone": 8.2,
+   "ramp": "abyss",
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
-    },
-    {
-     "id": "pale_belly",
+     "id": "dark_belly",
      "op": "gradient",
      "axis": "y",
-     "amount": -0.8
+     "amount": 0.7
+    },
+    {
+     "id": "mottle",
+     "op": "patches",
+     "scale": 0.96,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
+     }
     },
     {
      "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.22399999999999998,
+      0.32
      ],
-     "gap": 0.5,
-     "highlight": 0.7,
-     "shadow": -0.8,
-     "jitter": 0.8,
+     "shift": 1.3,
+     "min_gap": 0.8,
      "faces": [
       "top",
       "sides"
-     ]
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
      "id": "freckles",
      "op": "spots",
-     "count": 9,
+     "count": 7,
      "radius": [
-      0.3,
-      0.6
+      0.17600000000000002,
+      0.24
      ],
-     "ramp": "pallid",
-     "tone": 5.0,
-     "min_gap": 1.0,
-     "faces": [
-      "top",
-      "sides"
-     ],
-     "where": {
-      "y": [
-       0.1,
-       1.01
-      ]
-     },
-     "bevel": {
-      "shadow": 0,
-      "highlight": 1,
-      "highlight_shift": 0.8
-     }
-    },
-    {
-     "id": "sheen",
-     "op": "spots",
-     "count": 2,
-     "radius": [
-      0.6,
-      0.9
-     ],
-     "stretch": [
-      1,
-      0.5,
-      2
-     ],
-     "shift": 1.4,
-     "faces": [
-      "top"
-     ],
-     "roughness": 0.4
-    },
-    {
-     "id": "pores",
-     "op": "spots",
-     "count": 6,
-     "radius": [
-      0.25,
-      0.3
-     ],
-     "ramp": "pallid",
-     "tone": 12.0,
+     "ramp": "abyss",
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.0,
+     "min_gap": 0.768,
      "faces": [
       "top",
       "sides"
@@ -225,84 +202,72 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "skin_back": {
-   "ramp": "pallid",
-   "tone": 7.6,
+   "ramp": "abyss",
+   "tone": 5.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
+     "id": "mottle",
+     "op": "patches",
+     "scale": 0.96,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
+     },
+     "seed": 3
     },
     {
      "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.22399999999999998,
+      0.32
      ],
-     "gap": 0.5,
-     "highlight": 0.7,
-     "shadow": -0.8,
-     "jitter": 0.8,
+     "shift": 1.3,
+     "min_gap": 0.8,
      "faces": [
       "top",
       "sides"
-     ]
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
      "id": "freckles",
      "op": "spots",
-     "count": 5,
+     "count": 7,
      "radius": [
-      0.3,
-      0.6
+      0.17600000000000002,
+      0.24
      ],
-     "ramp": "pallid",
-     "tone": 5.0,
-     "min_gap": 1.0,
-     "faces": [
-      "top",
-      "sides"
-     ],
-     "where": {
-      "y": [
-       0.1,
-       1.01
-      ]
-     },
-     "bevel": {
-      "shadow": 0,
-      "highlight": 1,
-      "highlight_shift": 0.8
-     }
-    },
-    {
-     "id": "pores",
-     "op": "spots",
-     "count": 6,
-     "radius": [
-      0.25,
-      0.3
-     ],
-     "ramp": "pallid",
-     "tone": 12.0,
+     "ramp": "abyss",
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.0,
+     "min_gap": 0.768,
      "faces": [
       "top",
       "sides"
@@ -315,35 +280,28 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "skin_belly": {
-   "ramp": "pallid",
-   "tone": 10.0,
+   "ramp": "abyss",
+   "tone": 3.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
-    {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
-    },
     {
      "id": "folds",
      "op": "stripes",
      "axis": "x",
-     "period": 1.5,
+     "period": 0.64,
      "width": 0.25,
      "shift": -1.0,
-     "wobble": 0.3,
      "faces": [
       "bottom",
       "sides"
@@ -352,121 +310,72 @@
    ]
   },
   "skin_head": {
-   "ramp": "pallid",
-   "tone": 8.6,
+   "ramp": "abyss",
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
-    },
-    {
-     "id": "pale_belly",
+     "id": "dark_belly",
      "op": "gradient",
      "axis": "y",
-     "amount": -0.8
+     "amount": 0.7
     },
     {
-     "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
-     ],
-     "gap": 0.5,
-     "highlight": 0.7,
-     "shadow": -0.8,
-     "jitter": 0.8,
+     "id": "mottle",
+     "op": "patches",
+     "scale": 0.96,
+     "threshold": 0.56,
+     "shift": -1.3,
      "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "freckles",
-     "op": "spots",
-     "count": 6,
-     "radius": [
-      0.3,
-      0.6
+      "sides",
+      "top"
      ],
-     "ramp": "pallid",
-     "tone": 5.0,
-     "min_gap": 1.0,
-     "faces": [
-      "top",
-      "sides"
-     ],
-     "where": {
-      "y": [
-       0.1,
-       1.01
-      ]
-     },
      "bevel": {
       "shadow": 0,
       "highlight": 1,
-      "highlight_shift": 0.8
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
      },
      "seed": 5
     },
     {
-     "id": "blush",
-     "op": "patches",
-     "scale": 1.4,
-     "threshold": 0.72,
-     "ramp": "blush",
-     "tone": 6.0,
+     "id": "warts",
+     "op": "spots",
+     "count": 6,
+     "radius": [
+      0.22399999999999998,
+      0.32
+     ],
+     "shift": 1.3,
+     "min_gap": 0.8,
      "faces": [
+      "top",
       "sides"
      ],
-     "where": {
-      "y": [
-       -1.01,
-       0.1
-      ]
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
      }
     },
     {
-     "id": "sheen",
+     "id": "freckles",
      "op": "spots",
-     "count": 2,
+     "count": 9,
      "radius": [
-      0.6,
-      0.9
+      0.17600000000000002,
+      0.24
      ],
-     "stretch": [
-      1,
-      0.5,
-      2
-     ],
-     "shift": 1.4,
-     "faces": [
-      "top"
-     ],
-     "roughness": 0.4
-    },
-    {
-     "id": "pores",
-     "op": "spots",
-     "count": 8,
-     "radius": [
-      0.25,
-      0.3
-     ],
-     "ramp": "pallid",
-     "tone": 12.0,
+     "ramp": "abyss",
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.0,
+     "min_gap": 0.768,
      "faces": [
       "top",
       "sides"
@@ -479,93 +388,85 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "skin_snout": {
-   "ramp": "pallid",
-   "tone": 8.8,
+   "ramp": "abyss",
+   "tone": 4.8,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
-    },
-    {
      "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
+     "op": "spots",
+     "count": 3,
+     "radius": [
+      0.22399999999999998,
+      0.32
      ],
-     "gap": 0.5,
-     "highlight": 0.7,
-     "shadow": -0.8,
-     "jitter": 0.8,
+     "shift": 1.3,
+     "min_gap": 0.8,
      "faces": [
       "top",
       "sides"
-     ]
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
      "id": "nostrils",
      "op": "spots",
      "centers": [
       [
-       1.75,
-       1.25,
-       1.0,
-       0.4
+       1.12,
+       0.384,
+       0.48,
+       0.16
       ],
       [
-       -1.75,
-       1.25,
-       1.0,
-       0.4
+       -1.12,
+       0.384,
+       0.48,
+       0.16
       ]
      ],
-     "ramp": "pallid",
-     "tone": 1.0,
+     "ramp": "abyss",
+     "tone": 0.6,
      "faces": [
-      "front",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 0,
-      "highlight": 1,
-      "highlight_shift": 2.0
-     }
+      "front"
+     ]
     }
    ]
   },
   "lip": {
-   "ramp": "pallid",
-   "tone": 6.4,
+   "ramp": "abyss",
+   "tone": 3.0,
    "rim": {
     "light": 1,
     "dark": 0,
-    "light_shift": 1.4
+    "light_shift": 1.6
    },
    "brush": {
     "off": true
    },
+   "dither": 0,
    "layers": [
     {
      "id": "gum",
      "op": "fill",
-     "ramp": "blush",
-     "tone": 2.0,
+     "ramp": "maw",
+     "tone": 3.0,
      "faces": [
       "bottom"
      ]
@@ -573,51 +474,66 @@
    ]
   },
   "skin_jaw": {
-   "ramp": "pallid",
-   "tone": 8.0,
+   "ramp": "abyss",
+   "tone": 4.4,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
+     "id": "mottle",
+     "op": "patches",
+     "scale": 0.96,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
+     },
+     "seed": 7
     },
     {
      "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
-     ],
-     "gap": 0.5,
-     "highlight": 0.7,
-     "shadow": -0.8,
-     "jitter": 0.8,
-     "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "pores",
      "op": "spots",
      "count": 4,
      "radius": [
-      0.25,
-      0.3
+      0.22399999999999998,
+      0.32
      ],
-     "ramp": "pallid",
-     "tone": 12.0,
+     "shift": 1.3,
+     "min_gap": 0.8,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
+    },
+    {
+     "id": "freckles",
+     "op": "spots",
+     "count": 5,
+     "radius": [
+      0.17600000000000002,
+      0.24
+     ],
+     "ramp": "abyss",
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.0,
+     "min_gap": 0.768,
      "faces": [
       "top",
       "sides"
@@ -626,8 +542,8 @@
     {
      "id": "inner",
      "op": "fill",
-     "ramp": "blush",
-     "tone": 2.4,
+     "ramp": "maw",
+     "tone": 3.6,
      "faces": [
       "top"
      ]
@@ -636,7 +552,7 @@
      "id": "throat",
      "op": "stripes",
      "axis": "x",
-     "period": 1.5,
+     "period": 0.64,
      "width": 0.22,
      "shift": -1.0,
      "faces": [
@@ -650,22 +566,26 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "maw": {
    "ramp": "maw",
-   "tone": 3.0,
+   "tone": 3.4,
    "light": 0.5,
    "rim": {
     "light": 0,
     "dark": 1,
-    "dark_shift": -1.4
+    "dark_shift": -1.2
    },
    "brush": {
-    "off": true
+    "flow": "z",
+    "length": 0.96,
+    "width": 0.384,
+    "rough": 0.3,
+    "overshoot": 0.3
    },
    "layers": [
     {
@@ -678,93 +598,96 @@
      "tone": 5.0,
      "faces": [
       "top"
+     ],
+     "wobble": 0.15
+    },
+    {
+     "id": "ridges",
+     "op": "stripes",
+     "axis": "z",
+     "period": 0.48,
+     "width": 0.3,
+     "shift": -1.0,
+     "faces": [
+      "top"
      ]
     }
    ]
   },
   "skin_tail": {
-   "ramp": "pallid",
-   "tone": 8.0,
+   "ramp": "abyss",
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "brush": {
-    "flow": "z"
+    "flow": "z",
+    "length": 0.96,
+    "width": 0.384,
+    "rough": 0.3,
+    "overshoot": 0.3
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 1.6,
-     "amount": 0.45
-    },
-    {
-     "id": "pale_belly",
+     "id": "dark_belly",
      "op": "gradient",
      "axis": "y",
-     "amount": -0.8
+     "amount": 0.7
+    },
+    {
+     "id": "mottle",
+     "op": "patches",
+     "scale": 0.96,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
+     },
+     "seed": 9
     },
     {
      "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.0,
-      1.0
+     "op": "spots",
+     "count": 3,
+     "radius": [
+      0.22399999999999998,
+      0.32
      ],
-     "gap": 0.5,
-     "highlight": 0.7,
-     "shadow": -0.8,
-     "jitter": 0.8,
+     "shift": 1.3,
+     "min_gap": 0.8,
      "faces": [
       "top",
       "sides"
-     ]
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
      "id": "freckles",
      "op": "spots",
      "count": 4,
      "radius": [
-      0.3,
-      0.6
+      0.17600000000000002,
+      0.24
      ],
-     "ramp": "pallid",
-     "tone": 5.0,
-     "min_gap": 1.0,
-     "faces": [
-      "top",
-      "sides"
-     ],
-     "where": {
-      "y": [
-       0.1,
-       1.01
-      ]
-     },
-     "bevel": {
-      "shadow": 0,
-      "highlight": 1,
-      "highlight_shift": 0.8
-     },
-     "seed": 9
-    },
-    {
-     "id": "pores",
-     "op": "spots",
-     "count": 3,
-     "radius": [
-      0.25,
-      0.3
-     ],
-     "ramp": "pallid",
-     "tone": 12.0,
+     "ramp": "abyss",
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.0,
+     "min_gap": 0.768,
      "faces": [
       "top",
       "sides"
@@ -777,23 +700,41 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "wart": {
-   "ramp": "pallid",
-   "tone": 9.4,
+   "ramp": "abyss",
+   "tone": 6.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 2.0,
-    "dark_shift": -1.8
+    "light_shift": 2.2,
+    "dark_shift": -1.6
    },
    "brush": {
     "off": true
-   }
+   },
+   "dither": 0,
+   "layers": [
+    {
+     "id": "tip",
+     "op": "spots",
+     "count": 1,
+     "radius": [
+      0.14400000000000002,
+      0.17600000000000002
+     ],
+     "ramp": "abyss",
+     "tone": 9.6,
+     "faces": [
+      "top",
+      "sides"
+     ]
+    }
+   ]
   },
   "teeth": {
    "ramp": "tooth",
@@ -809,28 +750,221 @@
    }
   },
   "fin": {
-   "ramp": "blush",
+   "ramp": "abyss",
    "tone": 4.0,
+   "light": 0.25,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "art_key": {
+    "r": "abyss:8",
+    "t": "abyss:11",
+    "e": "abyss:7",
+    "f": "abyss:6",
+    "m": "abyss:4"
+   }
+  },
+  "stalk": {
+   "ramp": "abyss",
+   "tone": 5.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.4
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "layers": [
+    {
+     "id": "rings",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.64,
+     "width": 0.25,
+     "shift": 1.6
+    }
+   ]
+  },
+  "stalk_tip": {
+   "ramp": "abyss",
+   "tone": 6.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.4
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "layers": [
+    {
+     "id": "rings",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.48,
+     "width": 0.3,
+     "ramp": "abyss",
+     "tone": 9.8
+    }
+   ]
+  },
+  "lure_cap": {
+   "ramp": "abyss",
+   "tone": 6.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.4
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0
+  },
+  "bulb": {
+   "ramp": "lureglow",
+   "tone": 5.6,
    "light": 0.3,
    "brush": {
     "off": true
    },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.4
+   },
    "layers": [
     {
-     "id": "veil",
-     "op": "noise",
-     "scale": 1.0,
-     "amount": 0.6
+     "id": "cup",
+     "op": "band",
+     "axis": "y",
+     "from": 0.6,
+     "to": 1.01,
+     "ramp": "lureglow",
+     "tone": 3.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "veins",
+     "op": "stripes",
+     "axis": "x",
+     "period": 0.32,
+     "width": 0.25,
+     "ramp": "lureglow",
+     "tone": 4.0,
+     "faces": [
+      "sides"
+     ],
+     "range": [
+      -0.6,
+      0.6
+     ]
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 1,
+     "inset": 0,
+     "density": 0.8,
+     "shift": 2.0
     }
-   ],
-   "art_key": {
-    "r": "pallid:10",
-    "t": "pallid:12",
-    "e": "blush:6",
-    "f": "blush:5",
-    "m": "blush:4",
-    "s": "pallid:6"
+   ]
+  },
+  "bulb_core": {
+   "ramp": "lureglow",
+   "tone": 8.0,
+   "light": 0.1,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 0,
+    "light_shift": 1.0
    }
+  },
+  "strand": {
+   "ramp": "lureglow",
+   "tone": 4,
+   "light": 0,
+   "brush": {
+    "off": true
+   },
+   "art_key": {
+    "f": "lureglow:3",
+    "F": "lureglow:5",
+    "t": "lureglow:7"
+   }
+  },
+  "halo": {
+   "ramp": "lureglow",
+   "tone": 1,
+   "light": 0,
+   "brush": {
+    "off": true
+   },
+   "art_key": {
+    "1": "lureglow:1",
+    "2": "lureglow:1",
+    "3": "lureglow:2",
+    "4": "lureglow:3",
+    "5": "lureglow:4",
+    "6": "lureglow:5"
+   }
+  },
+  "bulb_dull": {
+   "ramp": "abyss",
+   "tone": 8.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.4
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "layers": [
+    {
+     "id": "sheen",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.2,
+     "ramp": "lureglow",
+     "tone": 2.4,
+     "faces": [
+      "sides",
+      "front",
+      "bottom"
+     ]
+    },
+    {
+     "id": "glint",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 1,
+     "inset": 0,
+     "density": 0.8,
+     "shift": 2.0
+    }
+   ]
   }
  },
  "parts": [
@@ -838,19 +972,19 @@
    "id": "body",
    "shape": "box",
    "size": [
-    8.0,
-    5.5,
-    6.5
+    6.0,
+    3.5,
+    3.0
    ],
    "pivot": [
     0.0,
-    5.4696,
+    3.3698,
     -1.0
    ],
    "offset": [
     0.0,
-    0.0,
-    -1.5
+    0.25,
+    -0.75
    ],
    "style": "skin_body",
    "paint": {
@@ -859,42 +993,48 @@
       "face": "left",
       "at": "top-left",
       "art": [
-       ".............",
-       ".............",
-       ".............",
-       ".............",
-       "P..P..P..P..P",
-       "Q..Q..Q..Q..Q",
-       ".............",
-       ".............",
-       ".............",
-       ".............",
-       "............."
+       "............",
+       "............",
+       "............",
+       "............",
+       "..PP....PP..",
+       "..PP....PP..",
+       "..QQ....QQ..",
+       "............",
+       "............",
+       "............",
+       "............",
+       "............",
+       "............",
+       "............"
       ],
       "key": {
-       "P": "pallid:11",
-       "Q": "pallid:6"
+       "P": "abyss:11",
+       "Q": "abyss:1"
       }
      },
      {
       "face": "right",
       "at": "top-left",
       "art": [
-       ".............",
-       ".............",
-       ".............",
-       ".............",
-       "P..P..P..P..P",
-       "Q..Q..Q..Q..Q",
-       ".............",
-       ".............",
-       ".............",
-       ".............",
-       "............."
+       "............",
+       "............",
+       "............",
+       "............",
+       "..PP....PP..",
+       "..PP....PP..",
+       "..QQ....QQ..",
+       "............",
+       "............",
+       "............",
+       "............",
+       "............",
+       "............",
+       "............"
       ],
       "key": {
-       "P": "pallid:11",
-       "Q": "pallid:6"
+       "P": "abyss:11",
+       "Q": "abyss:1"
       }
      }
     ]
@@ -905,14 +1045,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    6.5,
-    8.0,
-    5.5
+    4.75,
+    5.75,
+    2.25
    ],
    "pivot": [
     0.0,
-    0.0,
-    -1.5
+    0.25,
+    -0.75
    ],
    "style": "skin_body"
   },
@@ -921,14 +1061,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    5.5,
-    6.5,
-    8.0
+    3.75,
+    4.5,
+    3.75
    ],
    "pivot": [
     0.0,
-    0.0,
-    -1.5
+    0.25,
+    -0.75
    ],
    "style": "skin_body"
   },
@@ -937,14 +1077,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    7.5,
-    7.5,
-    7.5
+    5.5,
+    5.25,
+    3.5
    ],
    "pivot": [
     0.0,
-    0.0,
-    -1.5
+    0.25,
+    -0.75
    ],
    "style": "skin_body"
   },
@@ -953,30 +1093,62 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    5.5,
-    1.0,
-    6.0
+    4.5,
+    0.75,
+    3.0
    ],
    "pivot": [
     0.0,
-    -4.25,
-    -1.0
+    -2.625,
+    -0.625
    ],
    "style": "skin_belly"
+  },
+  {
+   "id": "rump",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    3.75,
+    2.5,
+    1.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -3.125
+   ],
+   "style": "skin_body"
+  },
+  {
+   "id": "rump_z",
+   "shape": "box",
+   "parent": "rump",
+   "size": [
+    2.5,
+    3.0,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "skin_body"
   },
   {
    "id": "wart_l0",
    "shape": "box",
    "parent": "body",
    "size": [
+    0.5,
     1.0,
-    1.5,
-    1.5
+    1.0
    ],
    "pivot": [
-    4.0,
-    2.5,
-    -0.5
+    3.125,
+    1.625,
+    -0.125
    ],
    "style": "wart"
   },
@@ -985,14 +1157,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    1.0,
-    1.0,
-    1.0
+    0.5,
+    0.75,
+    0.75
    ],
    "pivot": [
-    4.0,
-    -2.0,
-    -3.5
+    3.125,
+    -1.125,
+    -1.5
    ],
    "style": "wart"
   },
@@ -1001,14 +1173,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
+    0.5,
     1.0,
-    1.5,
-    1.5
+    1.0
    ],
    "pivot": [
-    -4.0,
-    2.5,
-    -0.5
+    -3.125,
+    1.625,
+    -0.125
    ],
    "style": "wart"
   },
@@ -1017,30 +1189,30 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    1.0,
-    1.0,
-    1.0
+    0.5,
+    0.75,
+    0.75
    ],
    "pivot": [
-    -4.0,
-    -2.0,
-    -3.5
+    -3.125,
+    -1.125,
+    -1.5
    ],
    "style": "wart"
   },
   {
-   "id": "wart_top",
+   "id": "wart_top0",
    "shape": "box",
    "parent": "body",
    "size": [
-    1.5,
-    0.5,
-    1.5
+    0.75,
+    0.25,
+    0.75
    ],
    "pivot": [
-    0.5,
-    4.25,
-    -2.0
+    0.75,
+    3.25,
+    -0.625
    ],
    "style": "wart"
   },
@@ -1049,19 +1221,19 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    9.0,
-    6.0,
-    5.5
+    7.0,
+    3.5,
+    2.75
    ],
    "pivot": [
     0.0,
     0.0,
-    2.5
+    0.625
    ],
    "offset": [
     0.0,
-    0.5,
-    2.75
+    0.875,
+    1.5
    ],
    "style": "skin_head",
    "paint": {
@@ -1071,27 +1243,23 @@
       "at": "top-left",
       "art": [
        "...........",
-       "....eeee...",
-       "..eekkkkee.",
-       "..ekiiiike.",
-       ".ekiippiike",
-       ".ekIpppWIke",
-       ".ekIppwpIke",
-       ".ekJJppJJke",
-       "..ekJJJJke.",
-       "..eekkkkee.",
-       "....eeee...",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "..PP....PP.",
+       "..QQ....QQ.",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
        "..........."
       ],
       "key": {
-       "e": "pallid:11",
-       "k": "pallid:1",
-       "i": "silver:3",
-       "I": "silver:5",
-       "J": "silver:6",
-       "p": "pupil:0",
-       "W": "silver:8",
-       "w": "silver:4"
+       "P": "abyss:11",
+       "Q": "abyss:1"
       }
      },
      {
@@ -1099,27 +1267,71 @@
       "at": "top-left",
       "art": [
        "...........",
-       "...eeee....",
-       ".eekkkkee..",
-       ".ekiiiike..",
-       "ekiippiike.",
-       "ekIWpppIke.",
-       "ekIpwppIke.",
-       "ekJJppJJke.",
-       ".ekJJJJke..",
-       ".eekkkkee..",
-       "...eeee....",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       ".PP....PP..",
+       ".QQ....QQ..",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
        "..........."
       ],
       "key": {
-       "e": "pallid:11",
-       "k": "pallid:1",
-       "i": "silver:3",
-       "I": "silver:5",
-       "J": "silver:6",
-       "p": "pupil:0",
-       "W": "silver:8",
-       "w": "silver:4"
+       "P": "abyss:11",
+       "Q": "abyss:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "....eeee...",
+       "...eWWWWe..",
+       "..eWWWWWWe.",
+       "..eWWWWWWe.",
+       "..eWWWWWWe.",
+       "..eWWWWWWe.",
+       "...eWWWWe..",
+       "....eeee...",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "..........."
+      ],
+      "key": {
+       "W": "tooth:6",
+       "e": "tooth:4"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "...eeee....",
+       "..eWWWWe...",
+       ".eWWWWWWe..",
+       ".eWWWWWWe..",
+       ".eWWWWWWe..",
+       ".eWWWWWWe..",
+       "..eWWWWe...",
+       "...eeee....",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "...........",
+       "..........."
+      ],
+      "key": {
+       "W": "tooth:6",
+       "e": "tooth:4"
       }
      }
     ]
@@ -1130,14 +1342,14 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    7.5,
-    8.5,
-    4.5
+    5.5,
+    5.75,
+    2.0
    ],
    "pivot": [
     0.0,
-    0.5,
-    2.75
+    0.875,
+    1.5
    ],
    "style": "skin_head"
   },
@@ -1146,14 +1358,14 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    6.5,
-    7.0,
-    6.5
+    4.25,
+    4.5,
+    3.5
    ],
    "pivot": [
     0.0,
-    0.5,
-    2.75
+    0.875,
+    1.5
    ],
    "style": "skin_head"
   },
@@ -1162,14 +1374,14 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    8.5,
-    8.0,
-    6.0
+    6.5,
+    5.25,
+    3.25
    ],
    "pivot": [
     0.0,
-    0.5,
-    2.75
+    0.875,
+    1.5
    ],
    "style": "skin_head"
   },
@@ -1178,14 +1390,14 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    6.0,
-    1.0,
-    4.0
+    4.75,
+    0.5,
+    2.0
    ],
    "pivot": [
     0.0,
-    5.0,
-    2.25
+    3.875,
+    1.125
    ],
    "style": "skin_back"
   },
@@ -1194,9 +1406,9 @@
    "shape": "box",
    "parent": "crown",
    "size": [
-    4.5,
-    1.5,
-    4.5
+    3.5,
+    0.75,
+    2.5
    ],
    "pivot": [
     0.0,
@@ -1206,18 +1418,71 @@
    "style": "skin_back"
   },
   {
-   "id": "snout",
+   "id": "face",
    "shape": "box",
    "parent": "head",
    "size": [
     6.0,
-    3.0,
+    1.75,
     2.0
    ],
    "pivot": [
     0.0,
+    1.75,
+    2.875
+   ],
+   "rotation": [
+    32.0,
+    0.0,
+    0.0
+   ],
+   "style": "skin_head"
+  },
+  {
+   "id": "face_y",
+   "shape": "box",
+   "parent": "face",
+   "size": [
+    5.0,
+    2.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "skin_head"
+  },
+  {
+   "id": "face_z",
+   "shape": "box",
+   "parent": "face",
+   "size": [
+    4.25,
+    2.0,
+    2.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "skin_head"
+  },
+  {
+   "id": "snout",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    5.75,
     1.0,
-    6.75
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    -0.25,
+    3.75
    ],
    "style": "skin_snout"
   },
@@ -1226,9 +1491,9 @@
    "shape": "box",
    "parent": "snout",
    "size": [
-    4.5,
-    3.5,
-    2.5
+    4.25,
+    1.25,
+    1.25
    ],
    "pivot": [
     0.0,
@@ -1242,74 +1507,41 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    6.5,
-    1.0,
-    3.0
+    6.0,
+    0.5,
+    2.25
    ],
    "pivot": [
     0.0,
     -1.25,
-    6.75
+    3.125
    ],
    "style": "lip"
-  },
-  {
-   "id": "eye_l",
-   "shape": "bone",
-   "parent": "head",
-   "pivot": [
-    4.5,
-    0.5,
-    2.75
-   ],
-   "style": "skin"
   },
   {
    "id": "brow_l",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.5,
     1.0,
-    3.0
+    0.75,
+    1.25
    ],
    "pivot": [
-    3.5,
-    4.5,
-    3.25
+    2.5,
+    3.25,
+    2.125
    ],
    "style": "wart"
   },
   {
-   "id": "tassel_l",
-   "shape": "card",
-   "parent": "head",
-   "pivot": [
-    4.5,
-    -2.0,
-    1.5
-   ],
-   "offset": [
-    0.0,
-    -0.75,
-    0.0
-   ],
-   "style": "fin",
-   "plane": "yz",
-   "art": [
-    "f.",
-    "ff",
-    ".t"
-   ]
-  },
-  {
-   "id": "eye_r",
+   "id": "eye_l",
    "shape": "bone",
    "parent": "head",
    "pivot": [
-    -4.5,
-    0.5,
-    2.75
+    3.5,
+    1.5,
+    1.625
    ],
    "style": "skin"
   },
@@ -1318,63 +1550,51 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    1.5,
     1.0,
-    3.0
+    0.75,
+    1.25
    ],
    "pivot": [
-    -3.5,
-    4.5,
-    3.25
+    -2.5,
+    3.25,
+    2.125
    ],
    "style": "wart"
   },
   {
-   "id": "tassel_r",
-   "shape": "card",
-   "parent": "head",
-   "pivot": [
-    -4.5,
-    -2.0,
-    1.5
-   ],
-   "offset": [
-    0.0,
-    -0.75,
-    0.0
-   ],
-   "style": "fin",
-   "plane": "yz",
-   "art": [
-    "f.",
-    "ff",
-    ".t"
-   ]
-  },
-  {
-   "id": "jaw",
+   "id": "eye_r",
    "shape": "bone",
    "parent": "head",
    "pivot": [
-    0.0,
-    -2.0,
-    2.0
+    -3.5,
+    1.5,
+    1.625
    ],
    "style": "skin"
   },
   {
-   "id": "jaw_plate",
+   "id": "jaw",
    "shape": "box",
-   "parent": "jaw",
+   "parent": "head",
    "size": [
-    6.0,
-    1.5,
-    6.5
+    7.75,
+    1.25,
+    4.75
    ],
    "pivot": [
     0.0,
-    -0.75,
-    3.75
+    -1.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -1.3932,
+    2.493
+   ],
+   "rotation": [
+    -6.0,
+    0.0,
+    0.0
    ],
    "style": "skin_jaw"
   },
@@ -1383,14 +1603,14 @@
    "shape": "box",
    "parent": "jaw",
    "size": [
-    5.0,
+    7.25,
     1.5,
-    1.0
+    0.75
    ],
    "pivot": [
     0.0,
-    -0.5,
-    7.25
+    -1.033,
+    5.0447
    ],
    "style": "skin_jaw"
   },
@@ -1399,9 +1619,9 @@
    "shape": "box",
    "parent": "chin",
    "size": [
-    4.0,
-    1.5,
-    1.5
+    5.25,
+    2.0,
+    1.0
    ],
    "pivot": [
     0.0,
@@ -1415,14 +1635,14 @@
    "shape": "box",
    "parent": "jaw",
    "size": [
-    5.0,
-    0.5,
-    5.5
+    6.5,
+    0.25,
+    3.75
    ],
    "pivot": [
     0.0,
-    0.25,
-    3.75
+    -0.7847,
+    2.6827
    ],
    "style": "maw",
    "hide": [
@@ -1430,13 +1650,56 @@
    ]
   },
   {
+   "id": "jaw_side_l",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    0.5,
+    1.0,
+    3.75
+   ],
+   "pivot": [
+    3.625,
+    -0.5361,
+    2.7088
+   ],
+   "style": "skin_jaw"
+  },
+  {
+   "id": "jaw_side_r",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    0.5,
+    1.0,
+    3.75
+   ],
+   "pivot": [
+    -3.625,
+    -0.5361,
+    2.7088
+   ],
+   "style": "skin_jaw"
+  },
+  {
+   "id": "bite",
+   "shape": "bone",
+   "parent": "jaw",
+   "pivot": [
+    0.0,
+    0.0336,
+    5.6595
+   ],
+   "style": "skin"
+  },
+  {
    "id": "teeth",
    "shape": "bone",
    "parent": "jaw",
    "pivot": [
     0.0,
-    0.5,
-    8.0
+    0.2102,
+    5.1753
    ],
    "style": "skin"
   },
@@ -1446,12 +1709,12 @@
    "parent": "teeth",
    "pivot": [
     0.0,
-    0.0,
-    0.05
+    -0.1766,
+    0.4842
    ],
    "offset": [
     0.0,
-    0.75,
+    0.875,
     0.0
    ],
    "rotation": [
@@ -1462,9 +1725,13 @@
    "style": "teeth",
    "plane": "xy",
    "art": [
-    ".Y...YY..",
-    "y...y..y.",
-    "yz..yz.yz"
+    "...........Y.......Y.......",
+    "...........y..Y.Y..y.......",
+    "...........y..y.y..y.......",
+    ".Y..Y...Y.y..y...y..y......",
+    ".y..y...y.yz.y...y..yz.....",
+    "yz.yz..yz.yz.yz..yz.yz.....",
+    "yz.yz..yz.yz.yz..yz.yz....."
    ]
   },
   {
@@ -1472,25 +1739,28 @@
    "shape": "card",
    "parent": "teeth",
    "pivot": [
-    2.6,
-    -0.25,
-    -3.0
+    3.375,
+    -0.2621,
+    -2.2899
    ],
    "offset": [
     0.0,
-    0.75,
+    0.625,
     0.0
    ],
    "rotation": [
     0.0,
     0.0,
-    12.0
+    16.0
    ],
    "style": "teeth",
    "plane": "yz",
    "art": [
-    ".y......",
-    ".Yz....."
+    "...............",
+    "...Y...Y.......",
+    "..y...y..Y.....",
+    "..yz..yz..y....",
+    "..yz..yz..yz..."
    ]
   },
   {
@@ -1498,70 +1768,188 @@
    "shape": "card",
    "parent": "teeth",
    "pivot": [
-    -2.6,
-    -0.25,
-    -3.0
+    -3.375,
+    -0.2621,
+    -2.2899
    ],
    "offset": [
     0.0,
-    0.75,
+    0.625,
     0.0
    ],
    "rotation": [
     0.0,
     0.0,
-    -12.0
+    -16.0
    ],
    "style": "teeth",
    "plane": "yz",
    "art": [
-    "..y.....",
-    "..Yz...."
+    ".......Y.......",
+    ".Y..Y.y.Y......",
+    "y..y..y..y..Y..",
+    "yz.yz.yz.yz..y.",
+    "yz.yz.yz.yz..yz"
    ]
   },
   {
-   "id": "bite",
-   "shape": "bone",
-   "parent": "jaw",
+   "id": "teeth_up",
+   "shape": "card",
+   "parent": "head",
    "pivot": [
     0.0,
-    0.25,
-    8.5
+    -1.25,
+    4.25
+   ],
+   "offset": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "style": "teeth",
+   "plane": "xy",
+   "art": [
+    "yz..yz.yz..yz.yz..yz..",
+    "y...y..y...yz.yz..y...",
+    ".Y...Y..Y..y..y..Y....",
+    "............YY........"
+   ]
+  },
+  {
+   "id": "stalk_base",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    0.5,
+    1.25
+   ],
+   "pivot": [
+    0.0,
+    4.25,
+    2.0
+   ],
+   "style": "wart"
+  },
+  {
+   "id": "stalk",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    1.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    4.0,
+    2.0
+   ],
+   "offset": [
+    0.0,
+    -0.625,
+    0.0
+   ],
+   "rotation": [
+    -153.435,
+    -0.0,
+    0.0
+   ],
+   "style": "stalk"
+  },
+  {
+   "id": "lure",
+   "shape": "bone",
+   "parent": "stalk",
+   "pivot": [
+    0.0,
+    -1.5,
+    -0.0
    ],
    "style": "skin"
+  },
+  {
+   "id": "lure_bulb",
+   "shape": "box",
+   "parent": "lure",
+   "size": [
+    1.25,
+    0.75,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    0.1118,
+    -0.3354
+   ],
+   "style": "bulb_dull"
+  },
+  {
+   "id": "lure_bulb_y",
+   "shape": "box",
+   "parent": "lure_bulb",
+   "size": [
+    1.0,
+    1.25,
+    0.75
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "bulb_dull"
+  },
+  {
+   "id": "lure_bulb_z",
+   "shape": "box",
+   "parent": "lure_bulb",
+   "size": [
+    0.75,
+    1.0,
+    1.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "bulb_dull"
   },
   {
    "id": "fin_l",
    "shape": "card",
    "parent": "body",
    "pivot": [
-    4.0,
-    -1.0,
-    1.0
+    3.0,
+    -1.25,
+    -0.25
    ],
    "offset": [
     0.0,
     0.0,
-    -2.75
+    -1.625
    ],
    "rotation": [
     0.0,
-    -46.0,
-    -14.0
+    -48.0,
+    -12.0
    ],
    "style": "fin",
    "plane": "yz",
    "art": [
-    ".......rt...",
-    "......rr....",
-    "....rrr..rt.",
-    "..errrrrr...",
-    "rrrrrrrrrrrr",
-    "rrrrmmmee..t",
-    "..rrrrrrr...",
-    "....rrr.rrrt",
-    "......rrr...",
-    "........rt.."
+    "..........rt...",
+    ".......rrr.....",
+    ".....rrre...rt.",
+    "...rrrmmmrrr...",
+    "..rrmmrrrreerrr",
+    ".rrrrrrrrrrr...",
+    ".rrrmmmmrrrrrr.",
+    "..rrrrmmmme..rt",
+    "....rrrrrre....",
+    ".....rrrerrrrt.",
+    "........rrt....",
+    "..............."
    ]
   },
   {
@@ -1569,33 +1957,35 @@
    "shape": "card",
    "parent": "body",
    "pivot": [
-    -4.0,
-    -1.0,
-    1.0
+    -3.0,
+    -1.25,
+    -0.25
    ],
    "offset": [
     0.0,
     0.0,
-    -2.75
+    -1.625
    ],
    "rotation": [
     0.0,
-    46.0,
-    14.0
+    48.0,
+    12.0
    ],
    "style": "fin",
    "plane": "yz",
    "art": [
-    ".......rt...",
-    ".....rrr....",
-    "...rrerrrrt.",
-    "..rrrrree...",
-    "rrrmmmmme...",
-    "rrrrrrrrrrrt",
-    "..errrrrr...",
-    "....err..rrt",
-    ".......rr...",
-    "........rt.."
+    "..........rt...",
+    ".........rr....",
+    "......errrrrrt.",
+    "....errrree....",
+    "..rrrrmmmmme.rr",
+    ".rrrrrrrrrrrrr.",
+    ".rrrrrmmmmme...",
+    "...rrrrrrrrrrrt",
+    "....rrrrrre....",
+    "......rrrrrrrt.",
+    "........rrt....",
+    "..............."
    ]
   },
   {
@@ -1604,13 +1994,13 @@
    "parent": "body",
    "pivot": [
     0.0,
-    4.0,
-    -3.0
+    2.875,
+    -1.75
    ],
    "offset": [
     0.0,
-    1.5,
-    -2.5
+    0.875,
+    -1.75
    ],
    "rotation": [
     -6.0,
@@ -1620,12 +2010,13 @@
    "style": "fin",
    "plane": "yz",
    "art": [
-    "..t.t.t.....",
-    "..rrrer.....",
-    "..rrer..t...",
-    "..rrrrrrr...",
-    "..rrrrrrrrrt",
-    "..rrrrrrrrrt"
+    "...t..........",
+    "...r.t.t......",
+    "...rrrrr.rt...",
+    "..errrr.rr....",
+    "..errmrrr.....",
+    "...rrrrmrrrrrr",
+    "...rrrrrr....t"
    ]
   },
   {
@@ -1633,19 +2024,19 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    5.0,
-    4.5,
-    3.5
+    3.0,
+    2.25,
+    1.25
    ],
    "pivot": [
     0.0,
     0.0,
-    -5.5
+    -3.5
    ],
    "offset": [
     0.0,
     0.0,
-    -2.0
+    -0.75
    ],
    "style": "skin_tail"
   },
@@ -1654,14 +2045,14 @@
    "shape": "box",
    "parent": "tail",
    "size": [
-    4.0,
-    6.0,
-    3.0
+    2.5,
+    3.25,
+    1.0
    ],
    "pivot": [
     0.0,
     0.0,
-    -2.0
+    -0.75
    ],
    "style": "skin_tail"
   },
@@ -1670,14 +2061,14 @@
    "shape": "box",
    "parent": "tail",
    "size": [
-    3.5,
-    5.0,
-    4.0
+    2.25,
+    2.75,
+    1.5
    ],
    "pivot": [
     0.0,
     0.0,
-    -2.0
+    -0.75
    ],
    "style": "skin_tail"
   },
@@ -1686,14 +2077,14 @@
    "shape": "box",
    "parent": "tail",
    "size": [
-    3.5,
-    4.5,
-    2.5
+    2.0,
+    2.25,
+    1.0
    ],
    "pivot": [
     0.0,
     0.0,
-    -5.0
+    -1.875
    ],
    "style": "skin_tail"
   },
@@ -1704,30 +2095,31 @@
    "pivot": [
     0.0,
     0.0,
-    -6.0
+    -2.25
    ],
    "offset": [
     0.0,
     0.0,
-    -3.0
+    -1.5
    ],
    "style": "fin",
    "plane": "yz",
    "art": [
-    ".....rt.....",
-    "....rr..rt..",
-    "...rrerrr...",
-    "..rrrree....",
-    ".rrrrmmmeert",
-    ".rrmmmmrrr..",
-    "rrrrrrrrrrrr",
-    "rrrrrrrme..t",
-    ".rrmmmrrrr..",
-    "..rrrmmmeert",
-    "...rrrre....",
-    "...rrerrr...",
-    "....rr..rt..",
-    ".....rt....."
+    "......t.......",
+    ".....r...rt...",
+    "....rr.rre....",
+    "...rrrrre.....",
+    "..rmrrme...ert",
+    ".rrrmmmmerrr..",
+    ".rrmmrrrr.....",
+    "rrrrrmmmeeerrt",
+    "rrrrrrrrrrrr..",
+    ".rrrmmmmrrrr..",
+    "..rrrrmmmeerrt",
+    "..rrmrrme.....",
+    "...rrmrrre....",
+    "....rr..rrr...",
+    ".....rt...t..."
    ]
   },
   {
@@ -1736,26 +2128,26 @@
    "parent": "tail",
    "pivot": [
     0.0,
-    -3.5,
-    -0.5
+    -1.375,
+    -0.125
    ],
    "offset": [
     0.0,
-    -1.0,
-    -2.0
+    -0.5,
+    -0.875
    ],
    "rotation": [
-    10.0,
+    12.0,
     0.0,
     0.0
    ],
    "style": "fin",
    "plane": "yz",
    "art": [
-    ".rrrrrrr",
-    ".rrrrrrt",
-    ".trrrrrt",
-    "...t.t.."
+    ".rrrrrrrr",
+    ".rrrrrr.t",
+    ".t.rrrrrt",
+    "....t.t.."
    ]
   }
  ],
@@ -1765,10 +2157,32 @@
    "loop": true,
    "tracks": [
     {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        5.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       1.0,
+       [
+        5.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
      "part": "fin_l",
      "osc": {
-      "amp": 22.0,
-      "cycles": 3,
+      "amp": 20.0,
+      "cycles": 2,
       "phase": 0.0
      },
      "axis": "y"
@@ -1776,8 +2190,8 @@
     {
      "part": "fin_r",
      "osc": {
-      "amp": -22.0,
-      "cycles": 3,
+      "amp": -20.0,
+      "cycles": 2,
       "phase": 0.5
      },
      "axis": "y"
@@ -1786,7 +2200,7 @@
      "part": "fin_l",
      "osc": {
       "amp": 8.0,
-      "cycles": 3,
+      "cycles": 2,
       "phase": 0.25
      },
      "axis": "x"
@@ -1795,7 +2209,7 @@
      "part": "fin_r",
      "osc": {
       "amp": 8.0,
-      "cycles": 3,
+      "cycles": 2,
       "phase": 0.75
      },
      "axis": "x"
@@ -1803,8 +2217,8 @@
     {
      "part": "fin_top",
      "osc": {
-      "amp": 8.0,
-      "cycles": 3,
+      "amp": 7.0,
+      "cycles": 2,
       "phase": 0.1
      },
      "axis": "z"
@@ -1812,9 +2226,36 @@
     {
      "part": "fin_anal",
      "osc": {
-      "amp": -8.0,
-      "cycles": 3,
+      "amp": -7.0,
+      "cycles": 2,
       "phase": 0.3
+     },
+     "axis": "z"
+    },
+    {
+     "part": "stalk",
+     "osc": {
+      "amp": -7.199999999999999,
+      "cycles": 1,
+      "phase": 0.1
+     },
+     "axis": "x"
+    },
+    {
+     "part": "lure",
+     "osc": {
+      "amp": 14.399999999999999,
+      "cycles": 1,
+      "phase": 0.30000000000000004
+     },
+     "axis": "x"
+    },
+    {
+     "part": "lure",
+     "osc": {
+      "amp": 9.6,
+      "cycles": 1,
+      "phase": 0.55
      },
      "axis": "z"
     },
@@ -1835,7 +2276,7 @@
     {
      "part": "body",
      "osc": {
-      "amp": -7,
+      "amp": -6,
       "cycles": 2,
       "phase": 0.05
      },
@@ -1862,10 +2303,9 @@
     {
      "part": "jaw",
      "osc": {
-      "amp": 4,
+      "amp": 3,
       "cycles": 2,
-      "phase": 0.4,
-      "bias": 2
+      "phase": 0.4
      },
      "axis": "x"
     },
@@ -1874,7 +2314,7 @@
      "osc": {
       "amp": [
        0,
-       0.3,
+       0.25,
        0
       ],
       "cycles": 2,
@@ -1895,7 +2335,7 @@
     {
      "part": "fin_l",
      "osc": {
-      "amp": 13.2,
+      "amp": 12.0,
       "cycles": 3,
       "phase": 0.0
      },
@@ -1904,7 +2344,7 @@
     {
      "part": "fin_r",
      "osc": {
-      "amp": -13.2,
+      "amp": -12.0,
       "cycles": 3,
       "phase": 0.5
      },
@@ -1931,7 +2371,7 @@
     {
      "part": "fin_top",
      "osc": {
-      "amp": 4.8,
+      "amp": 4.2,
       "cycles": 3,
       "phase": 0.1
      },
@@ -1940,9 +2380,36 @@
     {
      "part": "fin_anal",
      "osc": {
-      "amp": -4.8,
+      "amp": -4.2,
       "cycles": 3,
       "phase": 0.3
+     },
+     "axis": "z"
+    },
+    {
+     "part": "stalk",
+     "osc": {
+      "amp": -6.0,
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "axis": "x"
+    },
+    {
+     "part": "lure",
+     "osc": {
+      "amp": 12.0,
+      "cycles": 1,
+      "phase": 0.2
+     },
+     "axis": "x"
+    },
+    {
+     "part": "lure",
+     "osc": {
+      "amp": 8.0,
+      "cycles": 1,
+      "phase": 0.45
      },
      "axis": "z"
     },
@@ -1972,15 +2439,15 @@
        2
       ],
       [
-       1.1,
-       10
+       1.2,
+       14
       ],
       [
-       1.4,
-       10
+       1.5,
+       14
       ],
       [
-       1.8,
+       1.9,
        2
       ],
       [
@@ -1996,7 +2463,7 @@
      "osc": {
       "amp": [
        0,
-       0.4,
+       0.3,
        0
       ],
       "cycles": 1,
@@ -2007,7 +2474,7 @@
     {
      "part": "body",
      "osc": {
-      "amp": 3,
+      "amp": 2.5,
       "cycles": 1,
       "phase": 0.3
      },
@@ -2187,6 +2654,28 @@
      ]
     },
     {
+     "part": "stalk",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        14.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        14.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
      "part": "tail",
      "channel": "rotation",
      "keys": [
@@ -2257,6 +2746,15 @@
       "phase": 0.5
      },
      "axis": "y"
+    },
+    {
+     "part": "lure",
+     "osc": {
+      "amp": 10,
+      "cycles": 1,
+      "phase": 0.3
+     },
+     "axis": "x"
     },
     {
      "part": "head",
@@ -2367,6 +2865,47 @@
         0.0,
         0.0,
         1.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "scale",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.05,
+        -0.05,
+        0.05
        ],
        "in"
       ],
@@ -2601,7 +3140,7 @@
       [
        0.12,
        [
-        40.0,
+        38.0,
         0.0,
         0.0
        ],
@@ -2620,6 +3159,47 @@
        0.4,
        [
         -4.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "stalk",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        14.0,
         0.0,
         0.0
        ],

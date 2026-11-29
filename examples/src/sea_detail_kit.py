@@ -504,6 +504,17 @@ def flat_eye(R, pid, centre, art, key, inner=None, faces=("left", "right")):
     return marks(R, pid, fn, key, faces=faces)
 
 
+def dot_eye(shine=False, dot="p", glint="W", size=1):
+    """The round-4 eye (the user's words: "just single-pixel dot eyes"): one dark dot (`dot`, `size` x `size` texels:
+    one pixel at the eye's scale on a high-density model), and optionally one texel of shine (`glint`) touching it at
+    the upper front corner. No ring, iris, white, lid or brow. For flat_eye: column 0 is the eye's front, so the shine
+    sits up and forward of the dot."""
+    rows = [dot * size for _ in range(size)]
+    if not shine:
+        return rows
+    return [glint + "." * size] + ["." + row for row in rows]
+
+
 def disc_eye(d, iris=None, pupil=None, ring="k", outer="i", mid="I", lit="J", hole="p", glint="W", soft="w",
              rim=None, slit=False, look=(0.0, 0.0)):
     """A round eye d texels across, transparent ('.') outside: a dark lid ring (`ring`), an optional lighter rim of
@@ -546,3 +557,431 @@ def disc_eye(d, iris=None, pupil=None, ring="k", outer="i", mid="I", lit="J", ho
         if gy + 1 < D and gx + 1 < D and rows[gy + 1][gx + 1] == hole and pp >= 3:
             rows[gy + 1][gx + 1] = soft
     return ["".join(r) for r in rows]
+
+
+# ======================================================================= smooth hulls from tilted plates (round 4)
+def _unit(v):
+    v = np.asarray(v, float)
+    return v / np.linalg.norm(v)
+
+
+def hull_plate(R, id, parent, a0, b0, a1, b1, T, style, over=(1.0, 1.0), min_w=None, fit="avg", **kw):
+    """A cuboid whose outer face runs from the edge a0-b0 (one ring station) to a1-b1 (the next), so a chain of them
+    makes a smooth hull with no steps or stacked slabs: local x along the edge, local y outward, local z along the
+    hull; `T` thick (inward); lengthened by `over` at each end so neighbouring rings overlap and a bent joint never
+    opens a gap. Its width is the two edges' mean (`fit` "avg") or the wider one ("max": neighbours always overlap,
+    so no gap opens at the wide end of a tapering segment). Sizes snap to whole texels (R.density). The edges must
+    run counter-clockwise round the hull seen from the front (+Z), x right and y up. Returns the part, or None for a
+    degenerate edge."""
+    a0, b0, a1, b1 = (np.asarray(v, float) for v in (a0, b0, a1, b1))
+    d = R.density
+    w0, w1 = np.linalg.norm(b0 - a0), np.linalg.norm(b1 - a1)
+    if max(w0, w1) < (min_w if min_w is not None else 1.0 / d):
+        return None
+    e = _unit((b0 - a0) + (b1 - a1)) if w0 + w1 > 1e-6 else np.array((1.0, 0, 0))
+    m0, m1 = (a0 + b0) / 2, (a1 + b1) / 2
+    ln = m1 - m0
+    L = float(np.linalg.norm(ln))
+    lz = _unit(ln - e * float(ln @ e))
+    n = np.cross(lz, e)
+    if n @ np.array((e[1], -e[0], 0)) < 0:          # the outward normal of a counter-clockwise edge is (dy, -dx)
+        e = -e
+        n = np.cross(lz, e)
+    W = max(1.0 / d, round(((w0 + w1) / 2 if fit == "avg" else max(w0, w1)) * d) / d)
+    Lt = max(1.0 / d, round((L + over[0] + over[1]) * d) / d)
+    c = (m0 + m1) / 2 + lz * (over[1] - over[0]) / 2 - n * T / 2
+    rot = euler(np.stack([e, n, lz], axis=1))
+    return R.part(id, parent, [W, T, Lt], style, centre=c, wrot=rot, **kw)
+
+
+def hull_ring(st, sides, p=2.0, phase=0.0):
+    """The vertices (x, y) of a ring station, counter-clockwise from the right (x right, y up): `st` = (cx, cy, rx,
+    ry_up, ry_down[, p_up[, p_down]]): a superellipse of exponent p (2 an ellipse, higher boxier), optionally another
+    exponent for the upper and the lower half (a broad flat-topped head, a flat-bottomed rostrum)."""
+    cx, cy, rx, ru, rd = st[:5]
+    pu = st[5] if len(st) > 5 else p
+    pd = st[6] if len(st) > 6 else pu if len(st) > 5 else p
+    out = []
+    for k in range(sides):
+        a = 2 * math.pi * (k + phase) / sides
+        c, s = math.cos(a), math.sin(a)
+        e = pu if s > 0 else pd
+        x = cx + rx * math.copysign(abs(c) ** (2.0 / e), c)
+        y = cy + (ru if s > 0 else rd) * math.copysign(abs(s) ** (2.0 / e), s)
+        out.append((x, y))
+    return out
+
+
+def ring_hull(R, prefix, stations, sides, T, style_of, parent_of, p=2.0, phase=0.5, over=(1.0, 1.0), skip=None,
+              hide_edges=False, fit="avg"):
+    """A smooth closed-ish hull through ring stations [(z, (cx, cy, rx, ry_up, ry_down[, p_up[, p_down]])), ...]
+    (any order along z): one tilted plate per ring edge per segment, named `<prefix>_<i>_<k>` (segment i, edge k
+    counted counter-clockwise from the right). `style_of(i, k, mid)` and `parent_of(i, k, mid)` pick each plate's
+    style and parent (mid: the plate's mid point); `skip(i, k)` leaves plates out; `over` may be a function of the
+    segment index (the plates of a hull's tip segment should not overshoot the tip); `hide_edges` drops the plates'
+    thin edge faces; `fit` as in hull_plate. Returns the made part ids."""
+    made = []
+    over_of = over if callable(over) else (lambda i: over)
+    for i in range(len(stations) - 1):
+        (za, sa), (zb, sb) = stations[i], stations[i + 1]
+        V0, V1 = hull_ring(sa, sides, p, phase), hull_ring(sb, sides, p, phase)
+        for k in range(sides):
+            if skip and skip(i, k):
+                continue
+            a0 = (V0[k][0], V0[k][1], za)
+            b0 = (V0[(k + 1) % sides][0], V0[(k + 1) % sides][1], za)
+            a1 = (V1[k][0], V1[k][1], zb)
+            b1 = (V1[(k + 1) % sides][0], V1[(k + 1) % sides][1], zb)
+            if za < zb:                     # keep each plate's local z running front to back consistently
+                a0, b0, a1, b1 = a1, b1, a0, b0
+            mid = tuple((np.array(a0) + b0 + a1 + b1) / 4)
+            pl = hull_plate(R, f"{prefix}_{i}_{k}", parent_of(i, k, mid), a0, b0, a1, b1, T, style_of(i, k, mid),
+                            over=over_of(i), fit=fit,
+                            **({"hide": ["left", "right", "front", "back"]} if hide_edges else {}))
+            if pl is not None:
+                made.append(pl["id"])
+    return made
+
+
+def dot_marks(R, pids, dots, key, faces=("top",)):
+    """Paint single texels at world points (rest pose): `dots` is [(point, char), ...]; each lands on the texel
+    nearest its point among the given faces of parts `pids` (one point, one texel: a dot eye, its shine).
+    Returns {char: (part id, face, row, col)}."""
+    best = {}
+    for pid in pids:
+        p = next(q for q in R.P if q["id"] == pid)
+        if p.get("shape") != "box":
+            continue
+        Rw, at = R.F[pid]
+        off = np.array(p.get("offset", (0, 0, 0)), float)
+        for f in faces:
+            G = face_grid(p["size"], f, R.density)
+            Wp = at + (G + off) @ Rw.T
+            for pt, ch in dots:
+                d = np.linalg.norm(Wp - np.asarray(pt, float), axis=2)
+                i = np.unravel_index(int(np.argmin(d)), d.shape)
+                if ch not in best or d[i] < best[ch][0]:
+                    best[ch] = (float(d[i]), pid, f, int(i[0]), int(i[1]), d.shape)
+    taken = set()
+    out = {}
+    for ch, (_, pid, f, row, col, shape) in sorted(best.items(), key=lambda kv: kv[1][0]):
+        if (pid, f, row, col) in taken:
+            continue
+        taken.add((pid, f, row, col))
+        art = [["."] * shape[1] for _ in range(shape[0])]
+        art[row][col] = ch
+        p = next(q for q in R.P if q["id"] == pid)
+        p.setdefault("paint", {}).setdefault("stamps", []).append(
+            {"face": f, "at": "top-left", "art": ["".join(r_) for r_ in art], "key": key})
+        out[ch] = (pid, f, row, col)
+    return out
+
+
+def dot_eye_at(R, pids, point, key, n=2, dot="p", shine="W", toward=(0.0, 1.0, 0.6), out=None):
+    """A dot eye at a world point on a hull of overlapping plates (round 4): an n x n block of `dot` texels on the
+    top face of the plate that is outermost at the point (a ray from outside along `out`, default from the body's
+    axis through the point, so a neighbouring plate never covers or smears it), and one `shine` texel touching the
+    block on the side that points most `toward` (up and forward by default). Returns the part id painted."""
+    pt = np.asarray(point, float)
+    o = _unit(out if out is not None else (pt[0], 0.0, 0.0))
+    best = None
+    for pid in pids:
+        p = next(q for q in R.P if q["id"] == pid)
+        if p.get("shape") != "box":
+            continue
+        Rw, at = R.F[pid]
+        off = np.array(p.get("offset", (0, 0, 0)), float)
+        w, h, d_ = (float(v) for v in p["size"])
+        ct = at + Rw @ (off + (0, h / 2, 0))
+        npl = Rw[:, 1]
+        den = float(o @ npl)
+        if den < 0.2:
+            continue
+        t = float((ct - pt) @ npl) / den
+        hit = pt + o * t
+        u, v = float((hit - ct) @ Rw[:, 0]), float((hit - ct) @ Rw[:, 2])
+        margin = min(w / 2 - abs(u), d_ / 2 - abs(v) - 0.25)         # plates overlap the next ring a little
+        if margin < 0:
+            continue
+        # prefer the outermost plate with the dot well inside it (overlapping neighbours cover a plate's edges)
+        score = t + (0.0 if margin > (n + 2.0) / R.density else -10.0 + margin)
+        if best is None or score > best[0]:
+            Wp = at + (face_grid(p["size"], "top", R.density) + off) @ Rw.T
+            best = (score, p, "top", Wp, hit)
+    _, p, f, Wp, pt = best
+    H, Wd = Wp.shape[:2]
+    # the block whose centre is nearest the point
+    cands = [(np.linalg.norm(Wp[r0:r0 + n, c0:c0 + n].reshape(-1, 3).mean(0) - pt), r0, c0)
+             for r0 in range(0, H - n + 1) for c0 in range(0, Wd - n + 1)]
+    _, r0, c0 = min(cands)
+    art = [["."] * Wd for _ in range(H)]
+    for r_ in range(r0, r0 + n):
+        for c_ in range(c0, c0 + n):
+            art[r_][c_] = dot
+    if shine:
+        ctr = Wp[r0:r0 + n, c0:c0 + n].reshape(-1, 3).mean(0)
+        tw = np.asarray(toward, float)
+        ring_ = [(r_, c_) for r_ in range(r0 - 1, r0 + n + 1) for c_ in range(c0 - 1, c0 + n + 1)
+                 if 0 <= r_ < H and 0 <= c_ < Wd and not (r0 <= r_ < r0 + n and c0 <= c_ < c0 + n)]
+        r_, c_ = max(ring_, key=lambda rc: float((Wp[rc[0], rc[1]] - ctr) @ tw))
+        art[r_][c_] = shine
+    p.setdefault("paint", {}).setdefault("stamps", []).append(
+        {"face": f, "at": "top-left", "art": ["".join(r_) for r_ in art], "key": key})
+    return p["id"]
+
+
+# ======================================================================= round 5: the polished finish
+# The user (round 5): "make all models polished, detailed, high quality, not lazy ugly texturing". Every face is
+# painted deliberately: clean colour clusters laid as short strokes along the form (low brush roughness, no noise
+# layers), one light direction everywhere (lit tops, shaded sides, darker undersides), crisp 1-texel edge highlights
+# on lit edges and a darker (never black) edge on shaded ones, and purposeful markings with a painted bevel (mottling,
+# warts, pores, stripes, scars, barnacles, scutes). No noise soup, no flat fills, no airbrushed gradients, no outlines.
+FINISH_LIGHT = {"dir": [-0.45, 1.0, 0.6], "strength": 1.3, "gradient": 0.25, "ao": 0.55, "ao_height": 6.0}
+
+
+def finish_brush(k=1.0, flow="horizontal", rough=0.3, **kw):
+    """Clean stroke clusters: long, broad strokes (in model units, `k` scales them with the creature), little
+    roughness, no texture marks."""
+    b = {"flow": flow, "length": round(3.0 * k, 3), "width": round(1.2 * k, 3), "rough": rough, "overshoot": 0.3}
+    b.update(kw)
+    return b
+
+
+def finish_rim(light=1.6, dark=-1.1):
+    """A crisp 1-texel highlight on the edges that face the light and a darker (not black) edge on the others."""
+    return {"light": 1, "dark": 1, "light_shift": light, "dark_shift": dark}
+
+
+def bevelled(layer, shadow=-1.2, highlight=0.8, sh=1, hl=1, **kw):
+    """A marking with the hand-inked bevel: a 1-texel shadow on the side away from the light, a highlight on the lit
+    side."""
+    out = dict(layer, bevel={"shadow": sh, "highlight": hl, "shadow_shift": shadow, "highlight_shift": highlight})
+    out.update(kw)
+    return out
+
+
+def angler_look(k=1.0):
+    """The anglerfish paint, shared by the female (k = 1) and the male (k: his size against hers): the female's ramps
+    (warm brown-black velvet skin, plum shadows, a dusty-rose sheen; wine-red maw; glassy ivory fangs; milky eyes),
+    and styles: lit backs, shaded flanks, dark bellies; pure white blind eyes; pale freckle pores and raised warts with a bevel, darker
+    mottling, a lit lip on every edge facing the light, ribbed fins with pale torn edges. Returns
+    (ramps, brush, styles, eye_art, eye_key)."""
+    R_ = ramps("maw", "tooth", "milk", "lureglow", "pupil", "amber",
+               abyss=["#060407", "#0c070c", "#140b12", "#1c1018", "#25151d", "#2f1b23", "#3a2229", "#462a30",
+                      "#533338", "#623d41", "#72484b", "#845557", "#986465"])
+    brush = finish_brush(k)
+    rim = finish_rim(1.7, -1.2)
+    mottle = bevelled({"id": "mottle", "op": "patches", "scale": round(3.0 * k, 3), "threshold": 0.56, "shift": -1.3,
+                       "faces": ["sides", "top"]}, shadow=-0.6, highlight=1.0, sh=0, hl=1)
+    freckles = {"id": "freckles", "op": "spots", "count": 7, "radius": [0.55 * k, 0.75 * k], "ramp": "abyss",
+                "tone": 9.6, "post": True, "min_gap": 2.4 * k, "faces": ["top", "sides"]}
+    warts = bevelled({"id": "warts", "op": "spots", "count": 6, "radius": [0.7 * k, 1.0 * k], "shift": 1.3,
+                      "min_gap": 2.5 * k, "faces": ["top", "sides"]}, shadow=-1.4, highlight=1.2)
+    belly = {"id": "dark_belly", "op": "gradient", "axis": "y", "amount": 0.7}
+    gloss = dict(GLOSS, density=0.35)
+    skin = {"ramp": "abyss", "tone": 4.6, "rim": rim}
+    styles = {
+        "skin": dict(skin),
+        "skin_body": dict(skin, layers=[belly, mottle, warts, freckles, gloss]),
+        "skin_back": dict(skin, tone=5.0, layers=[dict(mottle, seed=3), warts, freckles, gloss]),
+        "skin_belly": dict(skin, tone=3.6, layers=[
+            {"id": "folds", "op": "stripes", "axis": "x", "period": 2.0 * k, "width": 0.25, "shift": -1.0,
+             "faces": ["bottom", "sides"]}]),
+        "skin_head": dict(skin, layers=[belly, dict(mottle, seed=5), warts, dict(freckles, count=9), gloss]),
+        "skin_snout": dict(skin, tone=4.8, layers=[
+            dict(warts, count=3),
+            {"id": "nostrils", "op": "spots", "centers": [[3.5 * k, 1.2 * k, 1.5 * k, 0.5 * k],
+                                                          [-3.5 * k, 1.2 * k, 1.5 * k, 0.5 * k]],
+             "ramp": "abyss", "tone": 0.6, "faces": ["front"]}]),
+        "lip": {"ramp": "abyss", "tone": 3.0, "rim": {"light": 1, "dark": 0, "light_shift": 1.6},
+                "brush": {"off": True}, "dither": 0,
+                "layers": [{"id": "gum", "op": "fill", "ramp": "maw", "tone": 3.0, "faces": ["bottom"]}]},
+        "skin_jaw": dict(skin, tone=4.4, layers=[dict(mottle, seed=7), dict(warts, count=4), dict(freckles, count=5),
+                                                 {"id": "inner", "op": "fill", "ramp": "maw", "tone": 3.6,
+                                                  "faces": ["top"]},
+                                                 {"id": "throat", "op": "stripes", "axis": "x", "period": 2.0 * k,
+                                                  "width": 0.22, "shift": -1.0, "faces": ["bottom"]}, gloss]),
+        "maw": {"ramp": "maw", "tone": 3.4, "light": 0.5, "rim": {"light": 0, "dark": 1, "dark_shift": -1.2},
+                "brush": finish_brush(k, flow="z"),
+                "layers": [{"id": "tongue", "op": "band", "axis": "x", "from": -0.35, "to": 0.35, "ramp": "maw",
+                            "tone": 5.0, "faces": ["top"], "wobble": 0.15},
+                           {"id": "ridges", "op": "stripes", "axis": "z", "period": 1.5 * k, "width": 0.3,
+                            "shift": -1.0, "faces": ["top"]}]},
+        "skin_tail": dict(skin, brush=finish_brush(k, flow="z"),
+                          layers=[belly, dict(mottle, seed=9), dict(warts, count=3), dict(freckles, count=4), gloss]),
+        "wart": {"ramp": "abyss", "tone": 6.0, "rim": {"light": 1, "dark": 1, "light_shift": 2.2, "dark_shift": -1.6},
+                 "brush": {"off": True}, "dither": 0,
+                 "layers": [{"id": "tip", "op": "spots", "count": 1, "radius": [0.45 * k, 0.55 * k], "ramp": "abyss",
+                             "tone": 9.6, "faces": ["top", "sides"]}]},
+        "teeth": {"ramp": "tooth", "tone": 4, "light": 0, "brush": {"off": True},
+                  "art_key": {"y": "tooth:4", "z": "tooth:2", "Y": "tooth:6"}},
+        # fins: a dark membrane, lighter ribbed rays with pale tips, a pale torn edge (flat card art: no noise)
+        "fin": {"ramp": "abyss", "tone": 4.0, "light": 0.25, "brush": {"off": True}, "dither": 0,
+                "art_key": {"r": "abyss:8", "t": "abyss:11", "e": "abyss:7", "f": "abyss:6", "m": "abyss:4"}},
+        "stalk": {"ramp": "abyss", "tone": 5.4, "rim": {"light": 1, "dark": 1, "light_shift": 1.8,
+                                                         "dark_shift": -1.4},
+                  "brush": {"off": True}, "dither": 0,
+                  "layers": [{"id": "rings", "op": "stripes", "axis": "y", "period": 2.0 * k, "width": 0.25,
+                              "shift": 1.6}]},
+        "stalk_tip": {"ramp": "abyss", "tone": 6.0, "rim": {"light": 1, "dark": 1, "light_shift": 1.8,
+                                                             "dark_shift": -1.4},
+                      "brush": {"off": True}, "dither": 0,
+                      "layers": [{"id": "rings", "op": "stripes", "axis": "y", "period": 1.5 * k, "width": 0.3,
+                                  "ramp": "abyss", "tone": 9.8}]},
+        "lure_cap": {"ramp": "abyss", "tone": 6.4, "rim": {"light": 1, "dark": 1, "light_shift": 1.6,
+                                                            "dark_shift": -1.4},
+                     "brush": {"off": True}, "dither": 0},
+        # the bulb: a cyan-white glow, hottest in the core, its translucent skin veined
+        "bulb": {"ramp": "lureglow", "tone": 5.6, "light": 0.3, "brush": {"off": True}, "dither": 0,
+                 "rim": {"light": 1, "dark": 1, "light_shift": 1.4, "dark_shift": -1.4},
+                 "layers": [{"id": "cup", "op": "band", "axis": "y", "from": 0.6, "to": 1.01, "ramp": "lureglow",
+                             "tone": 3.0, "faces": ["sides"]},
+                            {"id": "veins", "op": "stripes", "axis": "x", "period": 1.0 * k, "width": 0.25,
+                             "ramp": "lureglow", "tone": 4.0, "faces": ["sides"], "range": [-0.6, 0.6]},
+                            {"id": "glint", "op": "gloss", "post": True, "dash": True, "length": 1, "inset": 0,
+                             "density": 0.8, "shift": 2.0}]},
+        "bulb_core": {"ramp": "lureglow", "tone": 8.0, "light": 0.1, "brush": {"off": True}, "dither": 0,
+                      "rim": {"light": 1, "dark": 0, "light_shift": 1.0}},
+        "strand": {"ramp": "lureglow", "tone": 4, "light": 0, "brush": {"off": True},
+                   "art_key": {"f": "lureglow:3", "F": "lureglow:5", "t": "lureglow:7"}},
+        "halo": {"ramp": "lureglow", "tone": 1, "light": 0, "brush": {"off": True},
+                 "art_key": {"1": "lureglow:1", "2": "lureglow:1", "3": "lureglow:2", "4": "lureglow:3",
+                             "5": "lureglow:4", "6": "lureglow:5"}},
+    }
+    # the eyes (round 5, the user's last word: "the anglerfish eyes need to be pure white", the blind deep-sea look):
+    # a flat pure white disc with a very light grey edge texel for shape; no pupil, no iris, no highlight
+    eye_art = ["".join("W" if in_disc(x, y, 4.0, 4.0, 6) else ("e" if in_disc(x, y, 4.0, 4.0, 8) else ".")
+                       for x in range(8)) for y in range(8)]
+    eye_key = {"W": "tooth:6", "e": "tooth:4"}
+    return R_, brush, styles, eye_art, eye_key
+
+
+# ======================================================================= round 5: hand-painted texels (the gear's way)
+# The Turtle Shell diving gear (turtle_shell_armor.py) paints every texel itself; the sea turtles share its look and
+# palette, so they use the same painter, generalised to any ramp set: fn(t) returns (ramp, index) per texel.
+_FACE_N = {"front": (0, 0, 1), "back": (0, 0, -1), "right": (1, 0, 0), "left": (-1, 0, 0), "top": (0, 1, 0),
+           "bottom": (0, -1, 0)}
+_FACE_AXES = {"front": ((1, 0, 0), (0, 1, 0)), "back": ((-1, 0, 0), (0, 1, 0)), "right": ((0, 0, -1), (0, 1, 0)),
+              "left": ((0, 0, 1), (0, 1, 0)), "top": ((1, 0, 0), (0, 0, -1)), "bottom": ((1, 0, 0), (0, 0, 1))}
+_KEYS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$%&()*+,-/:;<=>?@[]^{|}~"
+GEAR_LIGHT = np.array((-0.5, 1.0, 0.7)) / np.linalg.norm((-0.5, 1.0, 0.7))
+
+
+class Texel:
+    """One texel of a box face: (u, v) on the face image of W x H, the face's world normal `n`, the light on it `lit`
+    (-1..1), `edge` (+ on an edge that faces the light, - on one facing away, 0 inside), `border` (on any edge), the
+    world point `p` (rest pose), the part-space point `q` (from the box centre) and the box `size`, `up_l` / `right_l`
+    (the light along the image's up and right)."""
+    __slots__ = ("u", "v", "W", "H", "face", "n", "lit", "edge", "p", "q", "size", "border", "up_l", "right_l",
+                 "pid")
+
+
+def texel_paint(R, pid, fn, ramp_sizes, faces=("front", "back", "right", "left", "top", "bottom"),
+                light=GEAR_LIGHT):
+    """Paint every texel of the given faces of a box part with fn(t: Texel) -> (ramp, index) (or None: keep the
+    style's paint), as stamps. `ramp_sizes`: {ramp: number of colours} (indices are rounded and clamped)."""
+    p = next(q for q in R.P if q["id"] == pid)
+    Rw, at = R.F[pid]
+    off = np.array(p.get("offset", (0, 0, 0)), float)
+    stamps = []
+    for f in faces:
+        G = face_grid(p["size"], f, R.density)
+        Wp = at + (G + off) @ Rw.T
+        H, W = G.shape[:2]
+        n = Rw @ np.array(_FACE_N[f], float)
+        right, up = (Rw @ np.array(a, float) for a in _FACE_AXES[f])
+        lit = float(n @ light)
+        up_l, right_l = float(up @ light), float(right @ light)
+        rows, key, back = [], {}, {}
+        for v in range(H):
+            row = ""
+            for u in range(W):
+                t = Texel()
+                t.u, t.v, t.W, t.H, t.face, t.n, t.lit, t.p, t.pid = u, v, W, H, f, n, lit, Wp[v, u], pid
+                t.q, t.size = G[v, u], p["size"]
+                t.up_l, t.right_l = up_l, right_l
+                e = 0.0
+                if v == 0:
+                    e += up_l
+                if v == H - 1:
+                    e -= up_l
+                if u == 0:
+                    e -= right_l
+                if u == W - 1:
+                    e += right_l
+                t.edge = e
+                t.border = u in (0, W - 1) or v in (0, H - 1)
+                c = fn(t)
+                if c is None:
+                    row += "."
+                    continue
+                ramp, i = c
+                i = int(max(0, min(ramp_sizes[ramp] - 1, round(i))))
+                k = f"{ramp}:{i}"
+                if k not in back:
+                    back[k] = _KEYS[len(back)]
+                    key[back[k]] = k
+                row += back[k]
+            rows.append(row)
+        if any(ch != "." for r_ in rows for ch in r_):
+            stamps.append({"face": f, "at": "top-left", "art": rows, "key": key})
+    p.setdefault("paint", {}).setdefault("stamps", []).extend(stamps)
+    return stamps
+
+
+def lit_shade(t, base, gain=2.2, rim=1.0):
+    """A plain texel's ramp index: base + the light on its face + a lit (or shaded) rim on its face's edges."""
+    i = base + gain * t.lit
+    if t.edge > 0.25:
+        i += 1.2 * rim
+    elif t.edge < -0.25:
+        i -= 1.0 * rim
+    return i
+
+
+class Cells:
+    """Jittered cell centres in world space (a Voronoi pattern: scales, plates), one per cell of a grid of pitch
+    `size` (x, y, z): near(p) -> (d1, d2 - d1, cell id) for the nearest centre (distances in cell units; d2 - d1 is
+    small on the seams between cells)."""
+    OFF = np.array([(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)], float)
+
+    def __init__(self, size, seed=0, jitter=0.35):
+        self.s, self.j, self.k = np.array(size, float), jitter, float(seed) * 0.6180339 + 0.1234
+
+    def _hash(self, c, k):
+        v = np.sin(c @ np.array((127.1, 311.7, 74.7)) + k * 91.3 + self.k * 17.0) * 43758.5453
+        return v - np.floor(v)
+
+    def near(self, p):
+        q = np.asarray(p, float) / self.s
+        C = np.floor(q) + self.OFF
+        J = np.stack([self._hash(C, k) for k in (1, 2, 3)], axis=1) * 2 - 1
+        P = C + 0.5 + J * self.j
+        d = np.linalg.norm(P - q, axis=1)
+        i1, i2 = np.argsort(d)[:2]
+        c = C[i1]
+        return float(d[i1]), float(d[i2] - d[i1]), int(c[0] * 73856093) ^ int(c[1] * 19349663) ^ int(c[2] * 83492791)
+
+
+def whale_eye(eye_w=4, eye_h=3):
+    """A whale's eye for flat_eye (round 5, the user: "the whale eyes look weird"): small, dark and calm, set in a
+    slightly darker patch of skin: 'd' the patch, 'c' a subtle lid crease over the eye, 'p' the eye (dark brown-black,
+    an almond: its corners trimmed), 'W' one tiny highlight texel at its upper front, 'l' a faint lower lid. Column 0
+    is the eye's front. No ring, no light iris."""
+    W, H = eye_w + 4, eye_h + 4
+    rows = [["."] * W for _ in range(H)]
+    for y in range(H):
+        for x in range(W):
+            u, v = (x + 0.5 - W / 2) / (W / 2), (y + 0.5 - H / 2) / (H / 2)
+            if u * u + v * v <= 1.15:
+                rows[y][x] = "d"
+    for x in range(1, W - 1):
+        rows[1][x] = "c"
+    for k in range(eye_h):
+        for j in range(eye_w):
+            corner = (k in (0, eye_h - 1)) and (j == eye_w - 1) and eye_w >= 3
+            rows[2 + k][2 + j] = "d" if corner else "p"
+    rows[2][3 if eye_w >= 3 else 2] = "W"
+    for j in range(eye_w):
+        rows[2 + eye_h][2 + j] = "l"
+    return ["".join(r_) for r_ in rows]

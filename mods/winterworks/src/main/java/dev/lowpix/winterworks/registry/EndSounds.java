@@ -92,6 +92,13 @@ public final class EndSounds {
     public static final SoundEvent SHIELD_REFLECT = reg("item.obsidian_shield.reflect");
     public static final SoundEvent SHIELD_SHOCKWAVE = reg("item.obsidian_shield.shockwave");
     public static final SoundEvent WAND_PETRIFY = reg("item.monolith_wand.petrify");
+    // the Monolith Wand's charge and meteor (docs/END_UPDATE.md section 17)
+    public static final SoundEvent WAND_CHARGE = reg("item.monolith_wand.charge");
+    public static final SoundEvent WAND_CHARGED = reg("item.monolith_wand.charged");
+    public static final SoundEvent WAND_HISS = reg("item.monolith_wand.hiss");
+    public static final SoundEvent WAND_FIZZLE = reg("item.monolith_wand.fizzle");
+    public static final SoundEvent WAND_SUMMON = reg("item.monolith_wand.summon");
+    public static final SoundEvent WAND_RUNES = reg("item.monolith_wand.runes");
     public static final SoundEvent PETRIFY_ENCASE = reg("effect.petrified.encase");
     public static final SoundEvent PETRIFY_SHATTER = reg("effect.petrified.shatter");
     // the world

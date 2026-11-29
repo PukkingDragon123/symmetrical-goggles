@@ -1,0 +1,1649 @@
+{
+ "name": "Withered Javelin",
+ "description": "The Winterworks Withered Javelin: a glowing blaze-rod haft with ember bands, wrapped at the grip in a crimson sleeve wound with gold wire; a gold cage round a soul flame with two gold-edged crimson ribbons; a wither-skull socket with soul-fire eyes; a slender wither-black netherite blade with gold trim, a channel of soul-fire runes and a soul-fire edge. Minecraft pixel units, density 4; the grip at the root joint, held like a trident.",
+ "author": "lowpix example",
+ "license": "CC0-1.0",
+ "density": 4,
+ "grounded": false,
+ "budget": {
+  "tris": 600,
+  "colors": 72
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.9,
+  "gradient": 0.3,
+  "ao": 0.0
+ },
+ "brush": {
+  "flow": "long",
+  "length": 1.0,
+  "width": 0.25,
+  "rough": 0.4,
+  "overshoot": 0.3,
+  "textures": {
+   "netherite": "metal",
+   "gold": "metal",
+   "crimson": "leather",
+   "bone": "organic"
+  }
+ },
+ "minecraft": {
+  "fps": 20,
+  "glow_parts": [
+   "soul_core",
+   "flame_a",
+   "flame_b"
+  ],
+  "glow_ramps": [
+   "flare",
+   "soul"
+  ]
+ },
+ "render": {
+  "background": "#2a2230",
+  "hero": [
+   -34,
+   16
+  ],
+  "shadow": 0.3
+ },
+ "palette": {
+  "ramps": {
+   "netherite": [
+    "#09070a",
+    "#100d10",
+    "#171316",
+    "#1f191d",
+    "#282025",
+    "#31292e",
+    "#3c3238",
+    "#493e45",
+    "#574b53",
+    "#675b63",
+    "#7a6e76",
+    "#8f848b"
+   ],
+   "gold": [
+    "#2c1503",
+    "#4a2405",
+    "#6e3706",
+    "#94500a",
+    "#b86b0e",
+    "#d68b12",
+    "#eaa91c",
+    "#f6c934",
+    "#fde35c",
+    "#fff399"
+   ],
+   "crimson": [
+    "#16040a",
+    "#25060f",
+    "#370a16",
+    "#4c0e1d",
+    "#631426",
+    "#7c1b2f",
+    "#962539",
+    "#b03243",
+    "#c9444f"
+   ],
+   "bone": [
+    "#0b0b0c",
+    "#111112",
+    "#171718",
+    "#1d1d1e",
+    "#232424",
+    "#2a2b2b",
+    "#323333",
+    "#3b3d3d",
+    "#464949",
+    "#525656",
+    "#606464",
+    "#727675"
+   ],
+   "void": [
+    "#020103",
+    "#050307",
+    "#09060c",
+    "#0e0a12"
+   ],
+   "blaze": [
+    "#3f1704",
+    "#5a2206",
+    "#7a3008",
+    "#9b410a",
+    "#ba550c",
+    "#d36d10",
+    "#e88a18",
+    "#f5a826",
+    "#fcc63c"
+   ],
+   "flare": [
+    "#a83e09",
+    "#cc560e",
+    "#e87014",
+    "#fa8e1e",
+    "#ffab30",
+    "#ffc54c",
+    "#ffdc78",
+    "#ffefae",
+    "#fffbe2"
+   ],
+   "soul": [
+    "#018085",
+    "#018e93",
+    "#019fa4",
+    "#01b0b6",
+    "#01c0c6",
+    "#12d5db",
+    "#32e8ee",
+    "#7bfafe",
+    "#d4feff"
+   ]
+  }
+ },
+ "styles": {
+  "haft": {
+   "ramp": "blaze",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "layers": [
+    {
+     "id": "core_x",
+     "op": "band",
+     "axis": "x",
+     "from": -0.34,
+     "to": 0.34,
+     "ramp": "flare",
+     "tone": 4.4,
+     "faces": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "id": "core_z",
+     "op": "band",
+     "axis": "z",
+     "from": -0.34,
+     "to": 0.34,
+     "ramp": "flare",
+     "tone": 4.4,
+     "faces": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "id": "seams",
+     "op": "stripes",
+     "axis": "y",
+     "period": 1.75,
+     "width": 0.14,
+     "shift": -1.6
+    },
+    {
+     "id": "heat",
+     "op": "noise",
+     "scale": 1.4,
+     "amount": 0.6
+    },
+    {
+     "id": "embers",
+     "op": "spots",
+     "count": 26,
+     "radius": [
+      0.1,
+      0.16
+     ],
+     "ramp": "flare",
+     "tone": 7.2,
+     "min_gap": 0.8
+    }
+   ]
+  },
+  "ember_band": {
+   "ramp": "flare",
+   "tone": 2.4,
+   "light": 0.6,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.2,
+    "dark_shift": -1.6
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "glow",
+     "op": "band",
+     "axis": "y",
+     "from": -0.3,
+     "to": 0.3,
+     "shift": 3.6,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "binding": {
+   "ramp": "crimson",
+   "tone": 4.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "layers": [
+    {
+     "id": "wire",
+     "op": "stripes",
+     "axis": [
+      0,
+      1,
+      0.6
+     ],
+     "period": 0.75,
+     "width": 0.34,
+     "ramp": "gold",
+     "tone": 5.4,
+     "bevel": {
+      "shadow": 1,
+      "highlight": 0,
+      "shadow_shift": -1.4
+     }
+    }
+   ]
+  },
+  "gold": {
+   "ramp": "gold",
+   "tone": 5.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.0,
+    "dark_shift": -1.6
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "ggloss",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 0,
+     "density": 0.7,
+     "shift": 1.8,
+     "ramps": [
+      "gold"
+     ]
+    }
+   ]
+  },
+  "gold_tip": {
+   "ramp": "gold",
+   "tone": 6.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.0,
+    "dark_shift": -1.6
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "cage": {
+   "ramp": "gold",
+   "tone": 5.8,
+   "light": 0.6,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "soul_core": {
+   "ramp": "soul",
+   "tone": 7.4,
+   "light": 0.0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "flame": {
+   "ramp": "soul",
+   "tone": 5.0,
+   "light": 0.0,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "art_key": {
+    "W": "soul:8",
+    "w": "soul:7",
+    "E": "soul:5",
+    "e": "soul:3"
+   }
+  },
+  "ribbon": {
+   "ramp": "crimson",
+   "tone": 5.0,
+   "light": 0.0,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "art_key": {
+    "G": "gold:7",
+    "g": "gold:4",
+    "C": "crimson:7",
+    "c": "crimson:5"
+   }
+  },
+  "skull": {
+   "ramp": "bone",
+   "tone": 6.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "layers": [
+    {
+     "id": "crown",
+     "op": "band",
+     "axis": "y",
+     "from": 0.74,
+     "to": 1.01,
+     "ramp": "gold",
+     "tone": 5.6,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "crown_top",
+     "op": "fill",
+     "ramp": "gold",
+     "tone": 5.0,
+     "faces": [
+      "top"
+     ]
+    },
+    {
+     "id": "jaw",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.7,
+     "shift": -1.0,
+     "faces": [
+      "flanks"
+     ]
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": [
+      0,
+      0
+     ],
+     "art": [
+      "TGGGGGGg",
+      "SSSSSSSs",
+      "sAasSAas",
+      "saQssaQs",
+      "SssvvsSs",
+      "SSssssSo",
+      "_ovvvvo_",
+      "__osso__"
+     ],
+     "key": {
+      "T": "gold:8",
+      "G": "gold:6",
+      "g": "gold:4",
+      "S": "bone:9",
+      "s": "bone:6",
+      "o": "bone:4",
+      "v": "void:2",
+      "A": "soul:8",
+      "a": "soul:6",
+      "Q": "soul:3"
+     }
+    },
+    {
+     "face": "back",
+     "at": [
+      0,
+      0
+     ],
+     "art": [
+      "TGGGGGGg",
+      "SSSSSSSs",
+      "sAasSAas",
+      "saQssaQs",
+      "SssvvsSs",
+      "SSssssSo",
+      "_ovvvvo_",
+      "__osso__"
+     ],
+     "key": {
+      "T": "gold:8",
+      "G": "gold:6",
+      "g": "gold:4",
+      "S": "bone:9",
+      "s": "bone:6",
+      "o": "bone:4",
+      "v": "void:2",
+      "A": "soul:8",
+      "a": "soul:6",
+      "Q": "soul:3"
+     }
+    }
+   ]
+  },
+  "midrib": {
+   "ramp": "netherite",
+   "tone": 6.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "layers": [
+    {
+     "id": "tipward",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": [
+      0,
+      0
+     ],
+     "art": [
+      "---",
+      "---",
+      "-R-",
+      "r-r",
+      "-r-",
+      "---",
+      "---",
+      "R--",
+      "Rr-",
+      "r--",
+      "---",
+      "---",
+      "RRr",
+      "-r-",
+      "-r-",
+      "---",
+      "---",
+      "--R",
+      "-rR",
+      "--r",
+      "---",
+      "---",
+      "R-R",
+      "-r-",
+      "r-r"
+     ],
+     "key": {
+      "R": "soul:7",
+      "r": "soul:5",
+      "-": "netherite:3"
+     }
+    },
+    {
+     "face": "back",
+     "at": [
+      0,
+      0
+     ],
+     "art": [
+      "---",
+      "---",
+      "-R-",
+      "r-r",
+      "-r-",
+      "---",
+      "---",
+      "R--",
+      "Rr-",
+      "r--",
+      "---",
+      "---",
+      "RRr",
+      "-r-",
+      "-r-",
+      "---",
+      "---",
+      "--R",
+      "-rR",
+      "--r",
+      "---",
+      "---",
+      "R-R",
+      "-r-",
+      "r-r"
+     ],
+     "key": {
+      "R": "soul:7",
+      "r": "soul:5",
+      "-": "netherite:3"
+     }
+    }
+   ]
+  },
+  "blade": {
+   "ramp": "netherite",
+   "tone": 6.0,
+   "light": 0.0,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "art_key": {
+    "W": "soul:8",
+    "E": "soul:6",
+    "e": "soul:4",
+    "T": "gold:8",
+    "G": "gold:6",
+    "g": "gold:4",
+    "h": "netherite:10",
+    "k": "netherite:6",
+    "b": "netherite:6",
+    "d": "netherite:4",
+    "n": "netherite:3"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "javelin",
+   "shape": "bone",
+   "pivot": [
+    0.0,
+    24.0,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "haft",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.75,
+    25.5,
+    0.75
+   ],
+   "pivot": [
+    0.0,
+    -0.75,
+    0.0
+   ],
+   "style": "haft",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "ember_band_0",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    -11.0,
+    0.0
+   ],
+   "style": "ember_band"
+  },
+  {
+   "id": "ember_band_1",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    -7.25,
+    0.0
+   ],
+   "style": "ember_band"
+  },
+  {
+   "id": "ember_band_2",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    5.5,
+    0.0
+   ],
+   "style": "ember_band"
+  },
+  {
+   "id": "ember_band_3",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.0,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    9.0,
+    0.0
+   ],
+   "style": "ember_band"
+  },
+  {
+   "id": "binding",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.25,
+    6.0,
+    1.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "binding",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "binding_ring_0",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    -3.25,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "binding_ring_1",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    3.25,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ferrule",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.25,
+    1.0,
+    1.25
+   ],
+   "pivot": [
+    0.0,
+    -14.0,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "butt",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.75,
+    0.75,
+    0.75
+   ],
+   "pivot": [
+    0.0,
+    -14.75,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "gold_tip"
+  },
+  {
+   "id": "butt_tip",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    -15.25,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "gold_tip"
+  },
+  {
+   "id": "collar_lo",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    12.25,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "collar_hi",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    1.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    15.25,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "cage_a",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    0.625,
+    12.5,
+    0.625
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    11.2,
+    0.0,
+    -11.2
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_a_1",
+   "shape": "box",
+   "parent": "cage_a",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    -0.0,
+    1.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    -21.574,
+    4.245,
+    22.014
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_b",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    -0.625,
+    12.5,
+    0.625
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    11.2,
+    0.0,
+    11.2
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_b_1",
+   "shape": "box",
+   "parent": "cage_b",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    0.0,
+    1.25,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    -21.574,
+    -4.245,
+    -22.014
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_c",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    0.625,
+    12.5,
+    -0.625
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    -11.2,
+    0.0,
+    -11.2
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_c_1",
+   "shape": "box",
+   "parent": "cage_c",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    -0.0,
+    1.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    21.574,
+    -4.245,
+    22.014
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_d",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    -0.625,
+    12.5,
+    -0.625
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    -11.2,
+    0.0,
+    11.2
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_d_1",
+   "shape": "box",
+   "parent": "cage_d",
+   "size": [
+    0.25,
+    1.25,
+    0.25
+   ],
+   "pivot": [
+    0.0,
+    1.25,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.625,
+    0.0
+   ],
+   "rotation": [
+    21.574,
+    4.245,
+    -22.014
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "soul_flame",
+   "shape": "bone",
+   "parent": "javelin",
+   "pivot": [
+    0.0,
+    12.5,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "soul_core",
+   "shape": "box",
+   "parent": "soul_flame",
+   "size": [
+    0.5,
+    0.75,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    0.9,
+    0.0
+   ],
+   "style": "soul_core"
+  },
+  {
+   "id": "flame_a",
+   "shape": "card",
+   "parent": "soul_flame",
+   "pivot": [
+    0.0,
+    0.05,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.125,
+    0.0
+   ],
+   "style": "flame",
+   "plane": "xy",
+   "art": [
+    "..e..",
+    "..Ee.",
+    ".eE..",
+    ".EwE.",
+    "eEWwe",
+    "EwWWE",
+    "EWWwE",
+    "eEwEe",
+    ".eEe."
+   ]
+  },
+  {
+   "id": "flame_b",
+   "shape": "card",
+   "parent": "soul_flame",
+   "pivot": [
+    0.0,
+    0.05,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.125,
+    0.0
+   ],
+   "style": "flame",
+   "plane": "yz",
+   "art": [
+    "..e..",
+    "..Ee.",
+    ".eE..",
+    ".EwE.",
+    "eEWwe",
+    "EwWWE",
+    "EWWwE",
+    "eEwEe",
+    ".eEe."
+   ]
+  },
+  {
+   "id": "tie_l",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    0.9,
+    12.25,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ribbon_l",
+   "shape": "bone",
+   "parent": "javelin",
+   "pivot": [
+    0.95,
+    12.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    7.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ribbon_l_a",
+   "shape": "card",
+   "parent": "ribbon_l",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    -1.25,
+    0.0
+   ],
+   "style": "ribbon",
+   "plane": "xy",
+   "art": [
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg"
+   ]
+  },
+  {
+   "id": "ribbon_l_1",
+   "shape": "bone",
+   "parent": "ribbon_l",
+   "pivot": [
+    0.0,
+    -2.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -4.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ribbon_l_b",
+   "shape": "card",
+   "parent": "ribbon_l_1",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    -1.5,
+    0.0
+   ],
+   "style": "ribbon",
+   "plane": "xy",
+   "art": [
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "G..g",
+    "G..g"
+   ]
+  },
+  {
+   "id": "tie_r",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    -0.9,
+    12.25,
+    0.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ribbon_r",
+   "shape": "bone",
+   "parent": "javelin",
+   "pivot": [
+    -0.95,
+    12.0,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -7.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ribbon_r_a",
+   "shape": "card",
+   "parent": "ribbon_r",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    -1.25,
+    0.0
+   ],
+   "style": "ribbon",
+   "plane": "xy",
+   "art": [
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg"
+   ]
+  },
+  {
+   "id": "ribbon_r_1",
+   "shape": "bone",
+   "parent": "ribbon_r",
+   "pivot": [
+    -0.0,
+    -2.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    4.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "ribbon_r_b",
+   "shape": "card",
+   "parent": "ribbon_r_1",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    -1.5,
+    0.0
+   ],
+   "style": "ribbon",
+   "plane": "xy",
+   "art": [
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "GCcg",
+    "G..g",
+    "G..g"
+   ]
+  },
+  {
+   "id": "skull",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    2.0,
+    2.0,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    16.5,
+    0.0
+   ],
+   "style": "skull"
+  },
+  {
+   "id": "horn_l",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    0.9,
+    16.9,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -42.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "horn_l_tip",
+   "shape": "box",
+   "parent": "horn_l",
+   "size": [
+    0.25,
+    0.75,
+    0.25
+   ],
+   "pivot": [
+    0.0,
+    1.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.375,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    26.0
+   ],
+   "style": "gold_tip"
+  },
+  {
+   "id": "horn_r",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.5,
+    1.0,
+    0.5
+   ],
+   "pivot": [
+    -0.9,
+    16.9,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    42.0
+   ],
+   "style": "gold"
+  },
+  {
+   "id": "horn_r_tip",
+   "shape": "box",
+   "parent": "horn_r",
+   "size": [
+    0.25,
+    0.75,
+    0.25
+   ],
+   "pivot": [
+    -0.0,
+    1.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.375,
+    0.0
+   ],
+   "rotation": [
+    0.0,
+    0.0,
+    -26.0
+   ],
+   "style": "gold_tip"
+  },
+  {
+   "id": "blade",
+   "shape": "card",
+   "parent": "javelin",
+   "pivot": [
+    0.0,
+    22.0,
+    0.0
+   ],
+   "style": "blade",
+   "plane": "xy",
+   "art": [
+    "......W......",
+    "......E......",
+    "......E......",
+    "......E......",
+    ".....WhW.....",
+    ".....Ehe.....",
+    ".....Ehe.....",
+    "....Ehhke....",
+    "....Ehhke....",
+    "....Ehnke....",
+    "...Ehnnnke...",
+    "...Ehnnnke...",
+    "...Ehnnnke...",
+    "..Ehnnnnnke..",
+    "..Ehnnnnnke..",
+    "..Ehnnnnnke..",
+    "..EGnnnnnge..",
+    ".EGbnnnnndge.",
+    ".EGbnnnnndge.",
+    ".EGbnnnnndge.",
+    ".EGbnnnnndge.",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    "EGbbnnnnnddge",
+    ".EGbnnnnndge.",
+    ".EGbnnnnndge.",
+    "..EGnnnnnge..",
+    "...EGnnnge...",
+    "....TGGgg....",
+    "....TGGgg....",
+    "....TGGgg...."
+   ]
+  },
+  {
+   "id": "midrib",
+   "shape": "box",
+   "parent": "javelin",
+   "size": [
+    0.75,
+    6.25,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    21.125,
+    0.0
+   ],
+   "style": "midrib",
+   "hide": [
+    "bottom"
+   ]
+  }
+ ],
+ "animations": {
+  "idle": {
+   "length": 2.0,
+   "loop": true,
+   "tracks": [
+    {
+     "parts": [
+      "ribbon_l",
+      "ribbon_l_1"
+     ],
+     "wave": {
+      "axis": "z",
+      "amp": 5,
+      "cycles": 1,
+      "lag": 0.18,
+      "growth": 1.6,
+      "phase": 0.0
+     }
+    },
+    {
+     "parts": [
+      "ribbon_l",
+      "ribbon_l_1"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 9,
+      "cycles": 2,
+      "lag": 0.2,
+      "growth": 1.5,
+      "phase": 0.1
+     }
+    },
+    {
+     "parts": [
+      "ribbon_r",
+      "ribbon_r_1"
+     ],
+     "wave": {
+      "axis": "z",
+      "amp": -5,
+      "cycles": 1,
+      "lag": 0.18,
+      "growth": 1.6,
+      "phase": 0.45
+     }
+    },
+    {
+     "parts": [
+      "ribbon_r",
+      "ribbon_r_1"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 9,
+      "cycles": 2,
+      "lag": 0.2,
+      "growth": 1.5,
+      "phase": 0.6
+     }
+    },
+    {
+     "part": "soul_flame",
+     "osc": {
+      "amp": [
+       0.08,
+       0.16,
+       0.08
+      ],
+      "cycles": 4,
+      "phase": 0.0
+     },
+     "channel": "scale"
+    },
+    {
+     "part": "soul_flame",
+     "osc": {
+      "amp": 9,
+      "cycles": 2,
+      "phase": 0.25
+     },
+     "axis": "y"
+    },
+    {
+     "part": "soul_core",
+     "osc": {
+      "amp": [
+       0.12,
+       0.1,
+       0.12
+      ],
+      "cycles": 6,
+      "phase": 0.3
+     },
+     "channel": "scale"
+    }
+   ]
+  }
+ }
+}

@@ -51,17 +51,22 @@ public final class GearEffects {
         if (level == null) {
             return;
         }
-        // your own shot in first person starts from the wand's head in your hand, not from the middle of the view
+        WandFx.onBeam(b);   // the crown's serpents lunge, the eye flares
+        // the beam leaves the wand's eye, wherever the hand holds it (your own in first person too)
         Vec3 from = b.from();
+        net.minecraft.world.entity.Entity shooter = level.getEntity(b.shooter());
+        if (shooter != null) {
+            from = WandFx.crystal(shooter, 1f);
+        }
         var cam = mc.gameRenderer.getMainCamera();
-        if (mc.player != null && !mc.player.isSpectator() && mc.options.getCameraType().isFirstPerson() && from.distanceTo(mc.player.getEyePosition()) < 2.0
+        if (shooter == null && mc.player != null && !mc.player.isSpectator() && mc.options.getCameraType().isFirstPerson() && from.distanceTo(mc.player.getEyePosition()) < 2.0
                 && (mc.player.getMainHandItem().is(EndItems.MONOLITH_WAND) || mc.player.getOffhandItem().is(EndItems.MONOLITH_WAND))) {
             boolean main = mc.player.getMainHandItem().is(EndItems.MONOLITH_WAND);
             boolean leftHand = (mc.player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT) == main;
             Vec3 right = new Vec3(cam.getLeftVector()).scale(leftHand ? 1 : -1);
             from = cam.getPosition().add(new Vec3(cam.getLookVector())).add(right.scale(0.8)).add(new Vec3(cam.getUpVector()).scale(-0.35));
         }
-        b = new EndGearPayloads.WandBeam(from, b.to(), b.resisted());
+        b = new EndGearPayloads.WandBeam(b.shooter(), from, b.to(), b.resisted());
         BEAMS.add(new Beam(b.from(), b.to(), b.resisted(), level.getGameTime()));
         Vec3 d = b.to().subtract(b.from());
         double len = d.length();

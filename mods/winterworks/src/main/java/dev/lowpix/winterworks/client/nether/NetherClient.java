@@ -30,8 +30,8 @@ public final class NetherClient {
     public static final ModelLayerLocation GOLDEN_PIGLIN = layer("golden_piglin");
     // ---- 0.4 fixes: Nether (docs/FIXES_0_4.md "Piglins, hoglins and the Withered Commander")
     public static final ModelLayerLocation WITHERED_COMMANDER = layer("withered_commander");
-    /** The Commander's old spear model: the Withered Javelin in hand and in flight (client.nether.WitheredJavelinRenderer). */
-    public static final ModelLayerLocation NETHERITE_SPEAR = layer("netherite_spear");
+    /** The Withered Javelin's own model (examples/src/withered_javelin.py): in hand, in flight, on the ground, in frames. */
+    public static final ModelLayerLocation WITHERED_JAVELIN = layer("withered_javelin");
 
     private NetherClient() {}
 
@@ -49,10 +49,10 @@ public final class NetherClient {
         ClientTickEvents.END_CLIENT_TICK.register(NetherClient::glints);
         // ---- 0.4 fixes: Nether: the Withered Commander, its spear, the witch's hex bolts; the dev screenshots
         reg(WITHERED_COMMANDER, "withered_commander");
-        reg(NETHERITE_SPEAR, "netherite_spear");
+        reg(WITHERED_JAVELIN, "withered_javelin");
         EntityRendererRegistry.register(WWEntities.WITHERED_COMMANDER, WitheredCommanderRenderer::new);
         EntityRendererRegistry.register(WWEntities.HEX_BOLT, net.minecraft.client.renderer.entity.NoopRenderer::new);
-        JavelinClient.init();   // the Withered Javelin: the Commander's old spear model, thrown (docs/FIXES_0_4.md)
+        JavelinClient.init();   // the Withered Javelin: blaze, wither netherite and soul fire, thrown (docs/FIXES_0_4.md)
         JavelinShots.init();
         NetherShots.init();
     }

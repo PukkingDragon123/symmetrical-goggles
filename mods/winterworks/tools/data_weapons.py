@@ -45,14 +45,15 @@ def handheld(first_person_lift):
     return d
 
 
-# The Withered Javelin (the Commander's old spear model): held like the vanilla trident (the renderer puts the grip at
-# the item origin, the blade up)
+# The Withered Javelin (its own model, examples/src/withered_javelin.py): held like the vanilla trident (the renderer
+# puts the grip at the item origin, the blade up)
 SPEAR = {
     "gui": IDENTITY,
     "thirdperson_righthand": disp((0, 60, 0), (0, 0, 1), 1), "thirdperson_lefthand": disp((0, 60, 0), (0, 0, 1), 1),
-    "firstperson_righthand": disp((0, -90, 35), (5, -1, 0), 1), "firstperson_lefthand": disp((0, 90, -35), (5, -1, 0), 1),
+    "firstperson_righthand": disp((0, -90, 35), (5, -3, 0), 0.88),
+    "firstperson_lefthand": disp((0, 90, -35), (5, -3, 0), 0.88),
     "ground": disp((90, 0, 0), (0, 2, -1.5), 0.4),
-    "fixed": disp((-20, 180, -45), (1.5, -1.4, 0), 0.5),
+    "fixed": disp((-20, 180, -45), (1.5, -1.4, 0), 0.62),
     "head": disp((0, 180, 0), (0, 13, 7), 1),
 }
 # ... and charged, in third person: the arm is raised (vanilla's THROW_SPEAR pose), the javelin over the shoulder

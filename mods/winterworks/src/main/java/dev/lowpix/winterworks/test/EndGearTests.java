@@ -1,6 +1,7 @@
 package dev.lowpix.winterworks.test;
 
 import dev.lowpix.winterworks.end.Eclipse;
+import dev.lowpix.winterworks.end.FallingMeteorite;
 import dev.lowpix.winterworks.end.Petrify;
 import dev.lowpix.winterworks.endgear.DragonEggs;
 import dev.lowpix.winterworks.endgear.Dragonling;
@@ -43,6 +44,7 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -51,7 +53,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * GameTests for the Living End's gear (docs/END_UPDATE.md sections 9, 11-13): petrification, the Monolith Wand, the
+ * GameTests for the Living End's gear (docs/END_UPDATE.md sections 9, 11-13 and 17): petrification, the Monolith Wand
+ * (petrifying, and its charge and meteorite), the
  * Obsidian Shield, the End Glider's rules, Dragon Egg cracking and hatching, and the Dragonling. ./gradlew runGametest
  * Mock players don't tick on their own: tests call {@code doTick()} where using an item over time matters.
  */
@@ -206,6 +209,181 @@ public class EndGearTests implements FabricGameTest {
         w.discard();
         leave(h, p);
         h.succeed();
+    }
+
+    /** Charges the wand `p` holds (sneaking) for `ticks` ticks of use; returns the charge reached. */
+    private static float charge(GameTestHelper h, ServerPlayer p, int ticks) {
+        p.setShiftKeyDown(true);
+        var r = p.getMainHandItem().getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(r.getResult().consumesAction() && p.isUsingItem(), "sneaking with the wand starts a charge");
+        p.setShiftKeyDown(false);
+        for (int i = 0; i < ticks; i++) {
+            p.doTick();
+        }
+        return MonolithWandItem.charge(p, 0f);
+    }
+
+    /** Clears the test's barrier walls and ceiling (an empty test is walled in) in the box between `a` and `b`. */
+    private static void clearBarriers(GameTestHelper h, BlockPos a, BlockPos b) {
+        for (BlockPos q : BlockPos.betweenClosed(h.absolutePos(a), h.absolutePos(b))) {
+            if (h.getLevel().getBlockState(q).is(Blocks.BARRIER)) {
+                h.getLevel().setBlock(q, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+    }
+
+    private static List<FallingMeteorite> wandMeteors(GameTestHelper h, Vec3 near, double r) {
+        return h.getLevel().getEntitiesOfClass(FallingMeteorite.class, new AABB(near, near).inflate(r), m -> m.wand() && !m.isRemoved());
+    }
+
+    /** Sneak + hold use charges the wand over 3 s; letting go early (or at nothing) fizzles: no meteor, cooldown or wear. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200)
+    public void wandChargeTimingAndEarlyRelease(GameTestHelper h) {
+        floor(h);
+        ServerPlayer p = player(h, new Vec3(1.5, 1, 3.5));
+        p.setGameMode(GameType.SURVIVAL);
+        ItemStack wand = new ItemStack(EndItems.MONOLITH_WAND);
+        p.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        p.setXRot(20f);   // at the floor
+        // without sneaking (and nothing to petrify) it does nothing
+        h.assertFalse(wand.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "no charge unsneaked");
+        h.assertFalse(p.isUsingItem(), "not charging");
+        float half = charge(h, p, 30);
+        h.assertTrue(Math.abs(half - 0.5f) < 0.04f, "half charged after 1.5 s, " + half);
+        h.assertTrue(MonolithWandItem.CHARGE_TICKS == 60, "full charge takes 3 s");
+        p.releaseUsingItem();
+        Vec3 at = p.position();
+        h.assertTrue(wandMeteors(h, at, 120).isEmpty(), "an early release summons nothing");
+        h.assertFalse(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND), "... puts it on no cooldown");
+        h.assertTrue(p.getMainHandItem().getDamageValue() == 0, "... and costs nothing");
+        // one tick short of full: still a fizzle
+        float almost = charge(h, p, MonolithWandItem.CHARGE_TICKS - 1);
+        h.assertTrue(almost < 1f, "not yet full at 59 ticks, " + almost);
+        p.releaseUsingItem();
+        h.assertTrue(wandMeteors(h, at, 120).isEmpty(), "59 ticks is still too early");
+        // full, but aimed at the empty sky: nothing in reach, it fizzles (the test's barrier ceiling opened over the player)
+        clearBarriers(h, new BlockPos(1, 2, 3), new BlockPos(1, 60, 3));
+        p.setXRot(-90f);
+        float full = charge(h, p, MonolithWandItem.CHARGE_TICKS + 5);
+        h.assertTrue(full >= 1f, "fully charged, " + full);
+        p.releaseUsingItem();
+        h.assertTrue(wandMeteors(h, at, 120).isEmpty(), "with nothing in reach it fizzles");
+        h.assertFalse(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND), "and costs no cooldown");
+        h.assertTrue(p.getMainHandItem().getDamageValue() == 0, "or durability");
+        leave(h, p);
+        h.succeed();
+    }
+
+    /**
+     * A full charge released at the floor summons a meteorite onto the aimed block: it lands there, hurts, burns and
+     * throws back what's near but spares its caster, lights the ground (and the light fades), digs a scorched crater
+     * (mobGriefing) or leaves the blocks alone (no mobGriefing); 12 s cooldown and 4 durability. Its own batch: the
+     * blast and the game rule touch nothing else.
+     */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "endgear_wand_meteor")
+    public void wandSummonsMeteoriteOnTarget(GameTestHelper h) {
+        ServerLevel level = h.getLevel();
+        clearBarriers(h, new BlockPos(-3, -3, -3), new BlockPos(19, 14, 19));   // open sky for the meteor
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                for (int y = -2; y <= 0; y++) {
+                    h.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+                }
+            }
+        }
+        ServerPlayer p = player(h, new Vec3(1.5, 1, 8.5));
+        p.setGameMode(GameType.SURVIVAL);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.MONOLITH_WAND));
+        p.setXRot((float) Math.toDegrees(Math.atan2(p.getEyeHeight(), 5.0)));   // at the floor 5 blocks ahead
+        var aim = MonolithWandItem.aim(p);
+        h.assertTrue(aim.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK, "aiming at the floor");
+        Vec3 target = MonolithWandItem.landing(level, aim);
+        h.assertTrue(target.distanceTo(h.absoluteVec(new Vec3(6.5, 1, 8.5))) < 1.2, "the aim lands 5 blocks ahead, " + target);
+        Zombie z = EntityType.ZOMBIE.create(level);
+        z.moveTo(target.x + 1.5, target.y, target.z, 0f, 0f);
+        z.setNoAi(true);
+        z.setPersistenceRequired();
+        level.addFreshEntity(z);
+        Zombie far = EntityType.ZOMBIE.create(level);
+        far.moveTo(target.x + 1.0, target.y, target.z + 7.5, 0f, 0f);
+        far.setNoAi(true);
+        level.addFreshEntity(far);
+        float full = charge(h, p, MonolithWandItem.CHARGE_TICKS);
+        h.assertTrue(full >= 1f, "fully charged after 3 s, " + full);
+        p.releaseUsingItem();
+        List<FallingMeteorite> ms = wandMeteors(h, target, 120);
+        h.assertTrue(ms.size() == 1, "one meteorite summoned, " + ms.size());
+        FallingMeteorite m = ms.get(0);
+        h.assertTrue(m.flying() && m.getY() > target.y + 20, "it starts high in the sky, " + m.position());
+        h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND)
+                && p.getCooldowns().getCooldownPercent(EndItems.MONOLITH_WAND, 0f) > 0.99f, "12 s cooldown");
+        h.assertTrue(MonolithWandItem.METEOR_COOLDOWN == 240, "of 240 ticks");
+        h.assertTrue(p.getMainHandItem().getDamageValue() == MonolithWandItem.METEOR_WEAR, "it costs 4 durability, "
+                + p.getMainHandItem().getDamageValue());
+        Vec3 pv = p.getDeltaMovement();
+        for (int i = 0; i < 300 && m.flying(); i++) {
+            m.tick();
+        }
+        h.assertFalse(m.flying(), "it lands");
+        h.assertTrue(m.impact().distanceTo(target) < 1.5, "on the target: " + m.impact() + " vs " + target);
+        h.assertTrue(z.getHealth() < z.getMaxHealth() - 6f, "the blast hurts what's near, " + z.getHealth());
+        h.assertTrue(z.isOnFire(), "... sets it burning");
+        h.assertTrue(z.getDeltaMovement().x > 0.3 && z.getDeltaMovement().y > 0.2, "... and throws it back, " + z.getDeltaMovement());
+        h.assertTrue(far.getHealth() == far.getMaxHealth(), "beyond the blast nothing happens");
+        h.assertTrue(p.getDeltaMovement().distanceTo(pv) < 1e-6 && !p.isOnFire(), "its caster, in the blast, is spared");
+        BlockPos hit = BlockPos.containing(target.x, target.y - 0.5, target.z);
+        int dug = 0, magma = 0, lights = 0;
+        for (BlockPos q : BlockPos.betweenClosed(hit.offset(-3, -2, -3), hit.offset(3, 3, 3))) {
+            var s = level.getBlockState(q);
+            dug += q.getY() <= hit.getY() && s.isAir() ? 1 : 0;
+            magma += s.is(Blocks.MAGMA_BLOCK) ? 1 : 0;
+            lights += s.is(EndBlocks.IMPACT_LIGHT) ? 1 : 0;
+        }
+        h.assertTrue(dug >= 6 && magma == 1, "a scorched crater with a magma heart (mobGriefing), dug " + dug + ", magma " + magma);
+        h.assertTrue(lights >= 1, "a flash of light where it struck");
+        // no mobGriefing: the next one leaves the blocks alone (the rule is put back in the same tick)
+        GameRules.BooleanValue grief = level.getGameRules().getRule(GameRules.RULE_MOBGRIEFING);
+        boolean was = grief.get();
+        grief.set(false, level.getServer());
+        try {
+            p.getCooldowns().removeCooldown(EndItems.MONOLITH_WAND);
+            p.setYRot(0f);   // turned to face +Z, well away from the first crater
+            p.setYHeadRot(0f);
+            var aim2 = MonolithWandItem.aim(p);
+            Vec3 t2 = MonolithWandItem.landing(level, aim2);
+            BlockPos h2 = BlockPos.containing(t2.x, t2.y - 0.5, t2.z);
+            h.assertTrue(level.getBlockState(h2).is(Blocks.STONE), "aimed at untouched stone, " + level.getBlockState(h2));
+            java.util.Map<BlockPos, net.minecraft.world.level.block.state.BlockState> before = new java.util.HashMap<>();
+            for (BlockPos q : BlockPos.betweenClosed(h2.offset(-2, -1, -2), h2.offset(2, 0, 2))) {
+                before.put(q.immutable(), level.getBlockState(q));
+            }
+            h.assertTrue(MonolithWandItem.summon(level, p, InteractionHand.MAIN_HAND), "a second meteorite");
+            FallingMeteorite m2 = wandMeteors(h, t2, 120).stream().filter(FallingMeteorite::flying).findFirst().orElseThrow();
+            for (int i = 0; i < 300 && m2.flying(); i++) {
+                m2.tick();
+            }
+            h.assertFalse(m2.flying(), "the second lands too");
+            int changed = 0;
+            for (var e : before.entrySet()) {
+                changed += level.getBlockState(e.getKey()) == e.getValue() ? 0 : 1;
+            }
+            h.assertTrue(changed == 0, "without mobGriefing no blocks change, " + changed);
+        } finally {
+            grief.set(was, level.getServer());
+        }
+        // the light fades by itself
+        h.runAfterDelay(30, () -> {
+            int left = 0;
+            for (BlockPos q : BlockPos.betweenClosed(hit.offset(-5, -2, -5), hit.offset(5, 4, 5))) {
+                left += level.getBlockState(q).is(EndBlocks.IMPACT_LIGHT) ? 1 : 0;
+            }
+            h.assertTrue(left == 0, "the flash fades away, " + left + " left");
+            z.discard();
+            far.discard();
+            m.discard();
+            leave(h, p);
+            h.succeed();
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ the shield

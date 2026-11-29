@@ -54,7 +54,7 @@ import org.jetbrains.annotations.Nullable;
  * ./gradlew runClient under xvfb-run) the client makes a world, clears a stretch of the Nether over a lava lake, builds
  * a Hex Fortress there and shoots it from above and from the gate, its crew at work, the bull yard, the lab and the
  * portal hall; the Piglin Witch casting with her floating spellbook; a hoglin jockey; the Withered Commander on its
- * Soul Bull (a lunge, a sweep) and on foot after its bull falls; gilding piglins; and the Netherite Spear in hand. It saves
+ * Soul Bull (a lunge, a sweep) and on foot after its bull falls; gilding piglins; and the Withered Javelin in hand. It saves
  * screenshots/winterworks_nether_*.png and quits. A shot freezes the game ticks (/tick freeze) and waits for the
  * chunks and a few fresh frames, so a slow software-GL client shoots the moment it was asked for.
  */

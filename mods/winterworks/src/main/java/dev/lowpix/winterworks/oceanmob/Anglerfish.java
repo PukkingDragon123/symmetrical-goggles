@@ -64,7 +64,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The anglerfish (docs/OCEAN_UPDATE.md section 3): one entity, two variants (synced).
  * <ul>
- * <li><b>Males</b> (common, below y 20): small pale fish (0.4 blocks; their own model, drawn at {@link #MALE_SCALE}),
+ * <li><b>Males</b> (common, below y 20): small anglerfish in the female's style (0.4 blocks; their own model, drawn at {@link #MALE_SCALE}),
  * harmless, bucketable; they swim in small groups (each follows the nearest male of the group with a lower id) and seek
  * out females: one that finds a female with a free latch (her {@code latch_l}, {@code latch_r}, {@code latch_belly}
  * locators) swims to it and latches on with its jaws, riding her (its {@code bite} locator on her latch, facing into her

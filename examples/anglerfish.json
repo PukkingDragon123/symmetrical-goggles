@@ -15,20 +15,17 @@
    1.0,
    0.6
   ],
-  "strength": 0.8,
-  "gradient": 0.5,
-  "ao": 0.5,
+  "strength": 1.3,
+  "gradient": 0.25,
+  "ao": 0.55,
   "ao_height": 6.0
  },
  "brush": {
   "flow": "horizontal",
-  "length": 2.0,
-  "width": 0.8,
-  "rough": 0.5,
-  "overshoot": 0.25,
-  "textures": {
-   "abyss": "organic"
-  }
+  "length": 3.0,
+  "width": 1.2,
+  "rough": 0.3,
+  "overshoot": 0.3
  },
  "minecraft": {
   "fps": 20,
@@ -96,6 +93,17 @@
     "#0a0a0e",
     "#131318"
    ],
+   "amber": [
+    "#1d1004",
+    "#352008",
+    "#52330c",
+    "#714a12",
+    "#92651b",
+    "#b38328",
+    "#cfa13d",
+    "#e6c15e",
+    "#f6df8e"
+   ],
    "abyss": [
     "#060407",
     "#0c070c",
@@ -116,98 +124,80 @@
  "styles": {
   "skin": {
    "ramp": "abyss",
-   "tone": 4.4,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    }
   },
   "skin_body": {
    "ramp": "abyss",
-   "tone": 4.0,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
-    {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
     {
      "id": "dark_belly",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0
+     "amount": 0.7
     },
     {
-     "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.5,
-      1.5
-     ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.1,
-     "jitter": 0.9,
-     "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "blotch",
+     "id": "mottle",
      "op": "patches",
-     "scale": 2.6,
-     "threshold": 0.58,
-     "shift": 1.6,
+     "scale": 3.0,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
      "bevel": {
-      "shadow": 1,
+      "shadow": 0,
       "highlight": 1,
-      "shadow_shift": -1.2,
-      "highlight_shift": 0.8
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
      }
     },
     {
-     "id": "sheen",
+     "id": "warts",
      "op": "spots",
-     "count": 2,
+     "count": 6,
      "radius": [
-      0.8,
-      1.2
+      0.7,
+      1.0
      ],
-     "stretch": [
-      1,
-      0.5,
-      2
-     ],
-     "shift": 1.4,
+     "shift": 1.3,
+     "min_gap": 2.5,
      "faces": [
-      "top"
+      "top",
+      "sides"
      ],
-     "roughness": 0.5
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
-     "id": "pores",
+     "id": "freckles",
      "op": "spots",
-     "count": 9,
+     "count": 7,
      "radius": [
-      0.3,
-      0.45
+      0.55,
+      0.75
      ],
      "ramp": "abyss",
-     "tone": 10.4,
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.2,
+     "min_gap": 2.4,
      "faces": [
       "top",
       "sides"
@@ -220,71 +210,72 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "skin_back": {
    "ramp": "abyss",
-   "tone": 4.8,
+   "tone": 5.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
-    {
-     "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.5,
-      1.5
-     ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.1,
-     "jitter": 0.9,
-     "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "blotch",
+     "id": "mottle",
      "op": "patches",
-     "scale": 2.6,
-     "threshold": 0.58,
-     "shift": 1.6,
+     "scale": 3.0,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
      "bevel": {
-      "shadow": 1,
+      "shadow": 0,
       "highlight": 1,
-      "shadow_shift": -1.2,
-      "highlight_shift": 0.8
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
      },
      "seed": 3
     },
     {
-     "id": "pores",
+     "id": "warts",
      "op": "spots",
-     "count": 9,
+     "count": 6,
      "radius": [
-      0.3,
-      0.45
+      0.7,
+      1.0
+     ],
+     "shift": 1.3,
+     "min_gap": 2.5,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
+    },
+    {
+     "id": "freckles",
+     "op": "spots",
+     "count": 7,
+     "radius": [
+      0.55,
+      0.75
      ],
      "ramp": "abyss",
-     "tone": 10.4,
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.2,
+     "min_gap": 2.4,
      "faces": [
       "top",
       "sides"
@@ -297,27 +288,21 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "skin_belly": {
    "ramp": "abyss",
-   "tone": 3.4,
+   "tone": 3.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
-    {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
     {
      "id": "folds",
      "op": "stripes",
@@ -325,7 +310,6 @@
      "period": 2.0,
      "width": 0.25,
      "shift": -1.0,
-     "wobble": 0.3,
      "faces": [
       "bottom",
       "sides"
@@ -335,89 +319,71 @@
   },
   "skin_head": {
    "ramp": "abyss",
-   "tone": 4.2,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
-    {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
     {
      "id": "dark_belly",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0
+     "amount": 0.7
     },
     {
-     "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.5,
-      1.5
-     ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.1,
-     "jitter": 0.9,
-     "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "blotch",
+     "id": "mottle",
      "op": "patches",
-     "scale": 2.6,
-     "threshold": 0.58,
-     "shift": 1.6,
+     "scale": 3.0,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
      "bevel": {
-      "shadow": 1,
+      "shadow": 0,
       "highlight": 1,
-      "shadow_shift": -1.2,
-      "highlight_shift": 0.8
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
      },
      "seed": 5
     },
     {
-     "id": "sheen",
+     "id": "warts",
      "op": "spots",
-     "count": 2,
+     "count": 6,
      "radius": [
-      0.8,
-      1.2
+      0.7,
+      1.0
      ],
-     "stretch": [
-      1,
-      0.5,
-      2
-     ],
-     "shift": 1.4,
+     "shift": 1.3,
+     "min_gap": 2.5,
      "faces": [
-      "top"
+      "top",
+      "sides"
      ],
-     "roughness": 0.5
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
-     "id": "pores",
+     "id": "freckles",
      "op": "spots",
-     "count": 11,
+     "count": 9,
      "radius": [
-      0.3,
-      0.45
+      0.55,
+      0.75
      ],
      "ramp": "abyss",
-     "tone": 10.4,
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.2,
+     "min_gap": 2.4,
      "faces": [
       "top",
       "sides"
@@ -430,44 +396,41 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
   },
   "skin_snout": {
    "ramp": "abyss",
-   "tone": 4.4,
+   "tone": 4.8,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
-    {
      "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.5,
-      1.5
+     "op": "spots",
+     "count": 3,
+     "radius": [
+      0.7,
+      1.0
      ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.1,
-     "jitter": 0.9,
+     "shift": 1.3,
+     "min_gap": 2.5,
      "faces": [
       "top",
       "sides"
-     ]
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
     },
     {
      "id": "nostrils",
@@ -477,17 +440,17 @@
        3.5,
        1.2,
        1.5,
-       0.45
+       0.5
       ],
       [
        -3.5,
        1.2,
        1.5,
-       0.45
+       0.5
       ]
      ],
      "ramp": "abyss",
-     "tone": 0.4,
+     "tone": 0.6,
      "faces": [
       "front"
      ]
@@ -496,15 +459,16 @@
   },
   "lip": {
    "ramp": "abyss",
-   "tone": 2.6,
+   "tone": 3.0,
    "rim": {
     "light": 1,
     "dark": 0,
-    "light_shift": 1.4
+    "light_shift": 1.6
    },
    "brush": {
     "off": true
    },
+   "dither": 0,
    "layers": [
     {
      "id": "gum",
@@ -519,64 +483,65 @@
   },
   "skin_jaw": {
    "ramp": "abyss",
-   "tone": 4.2,
+   "tone": 4.4,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "layers": [
     {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
-    {
-     "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.5,
-      1.5
-     ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.1,
-     "jitter": 0.9,
-     "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "blotch",
+     "id": "mottle",
      "op": "patches",
-     "scale": 2.6,
-     "threshold": 0.58,
-     "shift": 1.6,
+     "scale": 3.0,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
      "bevel": {
-      "shadow": 1,
+      "shadow": 0,
       "highlight": 1,
-      "shadow_shift": -1.2,
-      "highlight_shift": 0.8
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
      },
      "seed": 7
     },
     {
-     "id": "pores",
+     "id": "warts",
      "op": "spots",
-     "count": 7,
+     "count": 4,
      "radius": [
-      0.3,
-      0.45
+      0.7,
+      1.0
+     ],
+     "shift": 1.3,
+     "min_gap": 2.5,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
+    },
+    {
+     "id": "freckles",
+     "op": "spots",
+     "count": 5,
+     "radius": [
+      0.55,
+      0.75
      ],
      "ramp": "abyss",
-     "tone": 10.4,
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.2,
+     "min_gap": 2.4,
      "faces": [
       "top",
       "sides"
@@ -597,7 +562,7 @@
      "axis": "x",
      "period": 2.0,
      "width": 0.22,
-     "shift": -1.2,
+     "shift": -1.0,
      "faces": [
       "bottom"
      ]
@@ -609,7 +574,7 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
@@ -621,11 +586,14 @@
    "rim": {
     "light": 0,
     "dark": 1,
-    "dark_shift": -1.4
+    "dark_shift": -1.2
    },
    "brush": {
     "flow": "z",
-    "rough": 0.5
+    "length": 3.0,
+    "width": 1.2,
+    "rough": 0.3,
+    "overshoot": 0.3
    },
    "layers": [
     {
@@ -635,11 +603,11 @@
      "from": -0.35,
      "to": 0.35,
      "ramp": "maw",
-     "tone": 5.2,
+     "tone": 5.0,
      "faces": [
       "top"
      ],
-     "wobble": 0.2
+     "wobble": 0.15
     },
     {
      "id": "ridges",
@@ -656,73 +624,78 @@
   },
   "skin_tail": {
    "ramp": "abyss",
-   "tone": 4.2,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.4
+    "light_shift": 1.7,
+    "dark_shift": -1.2
    },
    "brush": {
-    "flow": "z"
+    "flow": "z",
+    "length": 3.0,
+    "width": 1.2,
+    "rough": 0.3,
+    "overshoot": 0.3
    },
    "layers": [
-    {
-     "id": "velvet",
-     "op": "noise",
-     "scale": 2.4,
-     "amount": 0.55
-    },
     {
      "id": "dark_belly",
      "op": "gradient",
      "axis": "y",
-     "amount": 1.0
+     "amount": 0.7
     },
     {
-     "id": "warts",
-     "op": "scales",
-     "shape": "round",
-     "along": "z",
-     "size": [
-      1.5,
-      1.5
-     ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.1,
-     "jitter": 0.9,
-     "faces": [
-      "top",
-      "sides"
-     ]
-    },
-    {
-     "id": "blotch",
+     "id": "mottle",
      "op": "patches",
-     "scale": 2.6,
-     "threshold": 0.58,
-     "shift": 1.6,
+     "scale": 3.0,
+     "threshold": 0.56,
+     "shift": -1.3,
+     "faces": [
+      "sides",
+      "top"
+     ],
      "bevel": {
-      "shadow": 1,
+      "shadow": 0,
       "highlight": 1,
-      "shadow_shift": -1.2,
-      "highlight_shift": 0.8
+      "shadow_shift": -0.6,
+      "highlight_shift": 1.0
      },
      "seed": 9
     },
     {
-     "id": "pores",
+     "id": "warts",
      "op": "spots",
-     "count": 5,
+     "count": 3,
      "radius": [
-      0.3,
-      0.45
+      0.7,
+      1.0
+     ],
+     "shift": 1.3,
+     "min_gap": 2.5,
+     "faces": [
+      "top",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.4,
+      "highlight_shift": 1.2
+     }
+    },
+    {
+     "id": "freckles",
+     "op": "spots",
+     "count": 4,
+     "radius": [
+      0.55,
+      0.75
      ],
      "ramp": "abyss",
-     "tone": 10.4,
+     "tone": 9.6,
      "post": true,
-     "min_gap": 1.2,
+     "min_gap": 2.4,
      "faces": [
       "top",
       "sides"
@@ -735,7 +708,7 @@
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.45,
+     "density": 0.35,
      "shift": 1.6
     }
    ]
@@ -746,12 +719,13 @@
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 2.4,
-    "dark_shift": -1.8
+    "light_shift": 2.2,
+    "dark_shift": -1.6
    },
    "brush": {
     "off": true
    },
+   "dither": 0,
    "layers": [
     {
      "id": "tip",
@@ -786,37 +760,32 @@
   "fin": {
    "ramp": "abyss",
    "tone": 4.0,
-   "light": 0.3,
+   "light": 0.25,
    "brush": {
     "off": true
    },
-   "layers": [
-    {
-     "id": "veil",
-     "op": "noise",
-     "scale": 1.2,
-     "amount": 0.8
-    }
-   ],
+   "dither": 0,
    "art_key": {
     "r": "abyss:8",
     "t": "abyss:11",
-    "e": "abyss:6",
-    "f": "abyss:6"
+    "e": "abyss:7",
+    "f": "abyss:6",
+    "m": "abyss:4"
    }
   },
   "stalk": {
    "ramp": "abyss",
-   "tone": 5.2,
+   "tone": 5.4,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 1.8,
-    "dark_shift": -1.6
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
    },
+   "dither": 0,
    "layers": [
     {
      "id": "rings",
@@ -835,11 +804,12 @@
     "light": 1,
     "dark": 1,
     "light_shift": 1.8,
-    "dark_shift": -1.6
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
    },
+   "dither": 0,
    "layers": [
     {
      "id": "rings",
@@ -859,11 +829,12 @@
     "light": 1,
     "dark": 1,
     "light_shift": 1.6,
-    "dark_shift": -1.6
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
-   }
+   },
+   "dither": 0
   },
   "bulb": {
    "ramp": "lureglow",
@@ -872,6 +843,7 @@
    "brush": {
     "off": true
    },
+   "dither": 0,
    "rim": {
     "light": 1,
     "dark": 1,
@@ -926,6 +898,7 @@
    "brush": {
     "off": true
    },
+   "dither": 0,
    "rim": {
     "light": 1,
     "dark": 0,
@@ -1415,14 +1388,14 @@
       "art": [
        "..................",
        "..................",
-       "........kkLLLLkk..",
-       "........kLuuuuLk..",
-       "........LusiisuL..",
-       "........LsIpWisL..",
-       "........LsIppIsL..",
-       "........LdsJJsdL..",
-       "........kldssdlk..",
-       "........kkllllkk..",
+       "..........eeee....",
+       ".........eWWWWe...",
+       "........eWWWWWWe..",
+       "........eWWWWWWe..",
+       "........eWWWWWWe..",
+       "........eWWWWWWe..",
+       ".........eWWWWe...",
+       "..........eeee....",
        "..................",
        "..................",
        "..................",
@@ -1437,22 +1410,8 @@
        ".................."
       ],
       "key": {
-       "L": "abyss:4",
-       "k": "abyss:1",
-       "u": "abyss:0",
-       "l": "abyss:7",
-       "d": "milk:3",
-       "s": "milk:5",
-       "S": "milk:6",
-       "o": "milk:1",
-       "i": "milk:2",
-       "I": "milk:3",
-       "J": "milk:4",
-       "c": "milk:5",
-       "p": "pupil:0",
-       "q": "milk:1",
-       "W": "milk:7",
-       "w": "milk:6"
+       "W": "tooth:6",
+       "e": "tooth:4"
       }
      },
      {
@@ -1461,14 +1420,14 @@
       "art": [
        "..................",
        "..................",
-       "..kkLLLLkk........",
-       "..kLuuuuLk........",
-       "..LusiisuL........",
-       "..LsiWpIsL........",
-       "..LsIppIsL........",
-       "..LdsJJsdL........",
-       "..kldssdlk........",
-       "..kkllllkk........",
+       "....eeee..........",
+       "...eWWWWe.........",
+       "..eWWWWWWe........",
+       "..eWWWWWWe........",
+       "..eWWWWWWe........",
+       "..eWWWWWWe........",
+       "...eWWWWe.........",
+       "....eeee..........",
        "..................",
        "..................",
        "..................",
@@ -1483,22 +1442,8 @@
        ".................."
       ],
       "key": {
-       "L": "abyss:4",
-       "k": "abyss:1",
-       "u": "abyss:0",
-       "l": "abyss:7",
-       "d": "milk:3",
-       "s": "milk:5",
-       "S": "milk:6",
-       "o": "milk:1",
-       "i": "milk:2",
-       "I": "milk:3",
-       "J": "milk:4",
-       "c": "milk:5",
-       "p": "pupil:0",
-       "q": "milk:1",
-       "W": "milk:7",
-       "w": "milk:6"
+       "W": "tooth:6",
+       "e": "tooth:4"
       }
      }
     ]
