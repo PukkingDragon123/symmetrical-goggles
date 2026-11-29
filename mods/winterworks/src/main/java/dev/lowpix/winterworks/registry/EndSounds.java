@@ -15,17 +15,6 @@ public final class EndSounds {
     public static final SoundEvent ENDERFLY_DEATH = reg("entity.enderfly.death");
     public static final SoundEvent ENDERFLY_TELEPORT = reg("entity.enderfly.teleport");
     public static final SoundEvent ENDERFLY_DIVE = reg("entity.enderfly.dive");
-    // Gucker
-    public static final SoundEvent GUCKER_AMBIENT = reg("entity.gucker.ambient");
-    public static final SoundEvent GUCKER_HURT = reg("entity.gucker.hurt");
-    public static final SoundEvent GUCKER_DEATH = reg("entity.gucker.death");
-    public static final SoundEvent GUCKER_BREATHE = reg("entity.gucker.breathe");
-    public static final SoundEvent GUCKER_BURROW = reg("entity.gucker.burrow");
-    public static final SoundEvent GUCKER_EMERGE = reg("entity.gucker.emerge");
-    public static final SoundEvent GUCKER_INFLATE = reg("entity.gucker.inflate");
-    public static final SoundEvent GUCKER_SPIT = reg("entity.gucker.spit");
-    public static final SoundEvent GUCKER_BITE = reg("entity.gucker.bite");
-    public static final SoundEvent GUCKER_STEP = reg("entity.gucker.step");
     // Obolisk
     public static final SoundEvent OBOLISK_AMBIENT = reg("entity.obolisk.ambient");
     public static final SoundEvent OBOLISK_RISE = reg("entity.obolisk.rise");

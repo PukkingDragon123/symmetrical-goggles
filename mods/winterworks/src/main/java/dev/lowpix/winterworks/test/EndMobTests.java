@@ -6,15 +6,12 @@ import dev.lowpix.winterworks.endmob.EndBloomBlock;
 import dev.lowpix.winterworks.endmob.EndMobFeature;
 import dev.lowpix.winterworks.endmob.Enderfly;
 import dev.lowpix.winterworks.endmob.GlowLightBlock;
-import dev.lowpix.winterworks.endmob.Gucker;
-import dev.lowpix.winterworks.endmob.GuckerSpit;
 import dev.lowpix.winterworks.endmob.MonolithBrute;
 import dev.lowpix.winterworks.endmob.Obolisk;
 import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEffects;
 import dev.lowpix.winterworks.registry.EndEntities;
 import dev.lowpix.winterworks.registry.EndItems;
-import dev.lowpix.winterworks.registry.EndParticles;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
@@ -28,11 +25,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -351,48 +345,24 @@ public class EndMobTests implements FabricGameTest {
         h.succeed();
     }
 
-    // ------------------------------------------------------------------------------------------ the Gucker
+    // ------------------------------------------------------------------------------------------ removed mobs' items
 
-    @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_gucker", timeoutTicks = 100)
-    public void guckerSpitLeavesABlindingCloud(GameTestHelper h) {
-        floor(h, Blocks.END_STONE.defaultBlockState());
-        Cow hit = h.spawn(EntityType.COW, new BlockPos(4, 1, 4));
-        Cow near = h.spawn(EntityType.COW, new BlockPos(6, 1, 4));
-        hit.setNoAi(true);
-        near.setNoAi(true);
-        GuckerSpit spit = new GuckerSpit(EndEntities.GUCKER_SPIT, h.getLevel());
-        Vec3 from = h.absoluteVec(new Vec3(4.5, 4.5, 4.5));
-        spit.setPos(from.x, from.y, from.z);
-        spit.setDeltaMovement(0, -0.6, 0);
-        h.getLevel().addFreshEntity(spit);
-        h.succeedWhen(() -> {
-            h.assertTrue(hit.hasEffect(MobEffects.BLINDNESS), "the cow it hit should be blinded");
-            h.assertTrue(hit.getEffect(MobEffects.BLINDNESS).getDuration() <= GuckerSpit.BLINDNESS_TICKS, "for 4 s");
-            List<AreaEffectCloud> clouds = h.getLevel().getEntitiesOfClass(AreaEffectCloud.class, h.getBounds().inflate(2),
-                    c -> c.getParticle().getType() == EndParticles.BLINDING_DUST);
-            h.assertTrue(!clouds.isEmpty(), "the spit should leave a cloud of blinding dust");
-            h.assertTrue(near.hasEffect(MobEffects.BLINDNESS), "the cloud should blind the cow next to it too");
-            cleanup(h);
-        });
-    }
-
-    @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_gucker", timeoutTicks = 80)
-    public void burrowedGuckerBurstsOutAtPrey(GameTestHelper h) {
-        floor(h, Blocks.END_STONE.defaultBlockState());
-        Gucker g = h.spawn(EndEntities.GUCKER, new BlockPos(4, 1, 4));
-        h.runAfterDelay(5, () -> {
-            h.assertTrue(g.burrow(), "it should dig into End stone");
-            h.assertTrue(g.isBurrowed() && g.getBbHeight() < 0.5f, "burrowed, only its back is out");
-        });
-        h.runAfterDelay(15, () -> {
-            EnderMan prey = h.spawn(EntityType.ENDERMAN, new BlockPos(7, 1, 7));
-            prey.setNoAi(true);
-        });
-        h.runAfterDelay(16, () -> h.succeedWhen(() -> {
-            h.assertFalse(g.isBurrowed(), "an Enderman within 7 blocks should make it burst out");
-            h.assertTrue(g.getTarget() instanceof EnderMan, "and go for the Enderman");
-            cleanup(h);
-        }));
+    /** The removed salamander's items in old saves load as pork and End Pollen (aliases; its entities are dropped). */
+    @GameTest(template = EMPTY_STRUCTURE, batch = "endmob_misc")
+    public void removedMobItemsLoadAsAliases(GameTestHelper h) {
+        String[][] aliases = {{"gucker_meat", "minecraft:porkchop"}, {"cooked_gucker_meat", "minecraft:cooked_porkchop"},
+                {"gucker_gland", "winterworks:end_pollen"}};
+        for (String[] a : aliases) {
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("id", "winterworks:" + a[0]);
+            tag.putInt("count", 3);
+            ItemStack loaded = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
+            h.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(loaded.getItem()).toString().equals(a[1])
+                    && loaded.getCount() == 3, "an old save's " + a[0] + " loads as " + a[1] + ", got " + loaded);
+        }
+        h.assertFalse(net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.containsKey(Winterworks.id("gucker")),
+                "the mob itself is gone");
+        h.succeed();
     }
 
     // ------------------------------------------------------------------------------------------ the Enderfly
@@ -597,7 +567,7 @@ public class EndMobTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 120)
-    public void bruteDropsPlatesAndItsCrest(GameTestHelper h) {
+    public void bruteDropsPlatesButNoCrest(GameTestHelper h) {
         floor(h, Blocks.STONE.defaultBlockState());
         MonolithBrute b = brute(h);
         ServerPlayer p = survivor(h, 4.5, 8.5, ItemStack.EMPTY);
@@ -614,7 +584,7 @@ public class EndMobTests implements FabricGameTest {
                 crests += it.getItem().is(EndItems.MONOLITH_CREST) ? it.getItem().getCount() : 0;
             }
             h.assertTrue(plates >= 2 && plates <= 3, "2-3 Monolith Plates, got " + plates);
-            h.assertTrue(crests == 1, "always its Monolith Crest, got " + crests);
+            h.assertTrue(crests == 0, "no Monolith Crest: only the Monolith drops that, got " + crests);
             int xp = h.getLevel().getEntitiesOfClass(ExperienceOrb.class, around).stream().mapToInt(ExperienceOrb::getValue).sum();
             h.assertTrue(xp == MonolithBrute.XP, "120 XP, got " + xp);
             cleanup(h, p);

@@ -62,7 +62,7 @@ public class CobbleBallEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         Entity e = hit.getEntity();
-        e.hurt(damageSources().thrown(this, getOwner()), 7.0f + 5.0f * power);
+        e.hurt(damageSources().thrown(this, getOwner()), 6.3f + 4.5f * power);
         if (e instanceof LivingEntity le) {
             Vec3 v = getDeltaMovement().multiply(1, 0, 1).normalize();
             le.knockback(1.2 * power, -v.x, -v.z);

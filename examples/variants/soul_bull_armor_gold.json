@@ -177,6 +177,15 @@
     "#69d0d0",
     "#9de6e2",
     "#d2f8f4"
+   ],
+   "plate_gold": [
+    "#4a2304",
+    "#7c3f08",
+    "#b0650c",
+    "#dc9a17",
+    "#f4c434",
+    "#fde46d",
+    "#fffbd0"
    ]
   }
  },
@@ -1165,69 +1174,17 @@
    }
   },
   "armor": {
-   "ramp": "gold",
-   "tone": 6.0,
-   "light": 0.9,
+   "ramp": "plate_gold",
+   "tone": 3,
+   "light": 0,
    "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.6,
-    "dark_shift": -2.0,
-    "outline": "dark"
-   },
    "brush": {
     "off": true
    },
-   "layers": [
-    {
-     "id": "sky",
-     "op": "gradient",
-     "axis": "y",
-     "amount": -1.0
-    },
-    {
-     "id": "temper",
-     "op": "noise",
-     "scale": 2.0,
-     "amount": 0.35
-    },
-    {
-     "id": "groove",
-     "op": "panel",
-     "inset": 2,
-     "shift": -1.8,
-     "highlight": 1.8,
-     "shadow": -1.8,
-     "min_size": 6
-    },
-    {
-     "id": "engrave",
-     "op": "cracks",
-     "scale": 1.4,
-     "width": 0.05,
-     "shift": -1.6
-    },
-    {
-     "id": "studs",
-     "op": "rivets",
-     "inset": 1,
-     "spacing": 5,
-     "highlight": 2.4,
-     "shadow": -2.0,
-     "min_size": 5
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 3,
-     "inset": 1,
-     "density": 0.8,
-     "shift": 2.6
-    }
-   ]
+   "rim": {
+    "light": 0,
+    "dark": 0
+   }
   },
   "plate": {
    "ramp": "blackstone",
@@ -7489,21 +7446,144 @@
    "paint": {
     "stamps": [
      {
-      "face": "top",
-      "at": "center",
+      "face": "front",
+      "at": "top-left",
       "art": [
-       "..ab..",
-       ".abBc.",
-       "abBBcc",
-       "bBBccc",
-       ".cccc.",
-       "..cc.."
+       "AAAABBCCAAAADD",
+       "AAAABBCCAAAADD",
+       "DDEEDDFFEEEEEE"
       ],
       "key": {
-       "a": "soul:7",
-       "b": "soul:5",
-       "B": "soul:6",
-       "c": "soul:3"
+       "A": "plate_gold:5",
+       "B": "plate_gold:6",
+       "C": "plate_gold:4",
+       "D": "plate_gold:3",
+       "E": "plate_gold:1",
+       "F": "plate_gold:0"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAABBAAAACC",
+       "AAAAAABBAAAACC",
+       "AAACAADDBBACEE",
+       "AACFAADDBBCFEE",
+       "AACCAADDCCBBEE",
+       "AACCAADDCCBBEE",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "BBDDBBEEDDDDEE",
+       "BBDDBBEEDDDDEE",
+       "FFFFFFFFFFFFFF",
+       "FFFFFFFFFFFFFF",
+       "AABBAACCBBBBDD",
+       "AABBAACCBBBBDD",
+       "AAACAACCCCACEE",
+       "AACFAACCCCCFEE",
+       "AAACAADDBBACEE",
+       "AACFAADDBBCFEE",
+       "BBDDBBEEDDDDEE",
+       "BBDDBBEEDDDDEE",
+       "FFFFFFFFFFFFFF",
+       "FFFFFFFFFFFFFF",
+       "AABBAACCBBBBDD",
+       "AABBAACCBBBBDD",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "CCEECCFFEEEEEE",
+       "CCEECCFFEEEEEE"
+      ],
+      "key": {
+       "A": "plate_gold:6",
+       "B": "plate_gold:5",
+       "C": "plate_gold:4",
+       "D": "plate_gold:3",
+       "E": "plate_gold:2",
+       "F": "plate_gold:1"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
       }
      }
     ]
@@ -7528,7 +7608,146 @@
     0.0,
     0.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAABB",
+       "AAAAAAAAAAAAAABB",
+       "AAABBBBBCCBBABDD",
+       "AABEBBBBCCBBBEDD",
+       "CCFFFFFFFFFFFFDD",
+       "CCFFFFFFFFFFFFDD",
+       "EEEEEEEEEEEEEEEE",
+       "EEEEEEEEEEEEEEEE",
+       "AACCCCCCCCCCCCFF",
+       "AACCCCCCCCCCCCFF",
+       "CCFFFFFFFFFFFFDD",
+       "CCFFFFFFFFFFFFDD",
+       "EEEEEEEEEEEEEEEE",
+       "EEEEEEEEEEEEEEEE",
+       "CCBBBBBBBBBBBBFF",
+       "CCBBBBBBBBBBBBFF",
+       "EEEEEEEEEEEEEEEE",
+       "EEEEEEEEEEEEEEEE",
+       "AACCCCCCCCCCCCFF",
+       "AACCCCCCCCCCCCFF",
+       "CCFFFFFFFFFFFFDD",
+       "CCFFFFFFFFFFFFDD",
+       "EEEEEEEEEEEEEEEE",
+       "EEEEEEEEEEEEEEEE",
+       "AACCCCCCCCCCCCFF",
+       "AACCCCCCCCCCCCFF",
+       "BBDDDDDDDDDDDDDD"
+      ],
+      "key": {
+       "A": "plate_gold:6",
+       "B": "plate_gold:4",
+       "C": "plate_gold:5",
+       "D": "plate_gold:2",
+       "E": "plate_gold:1",
+       "F": "plate_gold:3"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_chest",
@@ -7554,20 +7773,172 @@
     "stamps": [
      {
       "face": "front",
-      "at": "center",
+      "at": "top-left",
       "art": [
-       "..ab..",
-       ".abBc.",
-       "abBBcc",
-       "bBBccc",
-       ".cccc.",
-       "..cc.."
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAEBDDDDBBEBFFCCBBEBDDBBDDEBCC",
+       "AABCDDDDBBBCFFCCBBBCDDBBDDBCCC",
+       "AADDDDDDDDBBFFCCBBDDDDDDBBDDCC",
+       "AADDDDDDDDBBFFCCBBDDDDDDBBDDCC",
+       "AADDDDDDDDDDFFCCBBDDDDDDDDBBCC",
+       "AADDDDDDDDDDFFCCBBDDDDDDDDBBCC",
+       "AAEBDDDDDDEBFFCCBBEBDDDDDDEBCC",
+       "AABCDDDDDDBCFFCCBBBCDDDDDDBCCC",
+       "BBFFFFFFFFFFFFCCDDFFFFFFFFFFCC",
+       "BBFFFFFFFFFFFFCCDDFFFFFFFFFFCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "AABBBBBBBBBBDDCCBBBBBBBBBBBBFF",
+       "AABBBBBBBBBBDDCCBBBBBBBBBBBBFF",
+       "AAEBDDDDBBEBFFCCBBEBDDBBDDEBCC",
+       "AABCDDDDBBBCFFCCBBBCDDBBDDBCCC",
+       "AAEBDDDDDDEBFFCCBBEBDDDDBBEBCC",
+       "AABCDDDDDDBCFFCCBBBCDDDDBBBCCC",
+       "DDCCCCCCCCCCCCCCFFCCCCCCCCCCCC",
+       "DDCCCCCCCCCCCCCCFFCCCCCCCCCCCC"
       ],
       "key": {
-       "a": "soul:7",
-       "b": "soul:5",
-       "B": "soul:6",
-       "c": "soul:3"
+       "A": "plate_gold:5",
+       "B": "plate_gold:4",
+       "C": "plate_gold:1",
+       "D": "plate_gold:3",
+       "E": "plate_gold:6",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAA",
+       "AAAAA",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "CCCCC",
+       "CCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAA",
+       "AAAAA",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "CCCCC",
+       "CCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2",
+       "C": "plate_gold:1"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAADDDDDBBADEECCBBADDDBBDDADFF",
+       "AADCDDDDBBDCEECCBBDCDDBBDDDCFF",
+       "DDFFFFFFFFFFFFCCEEFFFFFFFFFFFF"
+      ],
+      "key": {
+       "A": "plate_gold:6",
+       "B": "plate_gold:5",
+       "C": "plate_gold:1",
+       "D": "plate_gold:4",
+       "E": "plate_gold:3",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
       }
      }
     ]
@@ -7592,7 +7963,215 @@
     -0.0,
     -10.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:4",
+       "B": "plate_gold:3",
+       "C": "plate_gold:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAEADDEACCCCBBEAEACCCCBBDDCCCCBBEAEAFF",
+       "AAACDDACCCCCBBACACCCCCBBDDCCCCBBACACFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBBBCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBBBCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBBBDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBBBDDCCCCBBDDCCCCBBDDDDFF",
+       "AABBDDDDCCCCBBDDBBCCCCBBDDCCCCBBDDDDFF",
+       "AABBDDDDCCCCBBDDBBCCCCBBDDCCCCBBDDDDFF",
+       "DDFFFFFFFFCCCCFFFFFFCCCCFFFFCCCCFFFFFF",
+       "DDFFFFFFFFCCCCFFFFFFCCCCFFFFCCCCFFFFFF"
+      ],
+      "key": {
+       "A": "plate_gold:4",
+       "B": "plate_gold:3",
+       "C": "plate_gold:1",
+       "D": "plate_gold:2",
+       "E": "plate_gold:6",
+       "F": "plate_gold:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAADDDADEECCBBADADEECCBBDDEECCBBADADFF",
+       "AADCDDDCEECCBBDCDCEECCBBDDEECCBBDCDCFF",
+       "AADDDDDDEECCBBDDDDEECCBBBBEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBBBEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBBBDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBBBDDEECCBBDDEECCBBDDDDFF",
+       "AABBDDDDEECCBBDDBBEECCBBDDEECCBBDDDDFF",
+       "AABBDDDDEECCBBDDBBEECCBBDDEECCBBDDDDFF",
+       "DDFFFFFFFFCCEEFFFFFFCCEEFFFFCCEEFFFFFF",
+       "DDFFFFFFFFCCEEFFFFFFCCEEFFFFCCEEFFFFFF"
+      ],
+      "key": {
+       "A": "plate_gold:6",
+       "B": "plate_gold:5",
+       "C": "plate_gold:1",
+       "D": "plate_gold:4",
+       "E": "plate_gold:3",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:4",
+       "B": "plate_gold:3",
+       "C": "plate_gold:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_flank_r",
@@ -7613,7 +8192,215 @@
     -0.0,
     10.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:4",
+       "B": "plate_gold:3",
+       "C": "plate_gold:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAEBDDEBFFCCBBEBEBFFCCBBDDFFCCBBEBEBCC",
+       "AABCDDBCFFCCBBBCBCFFCCBBDDFFCCBBBCBCCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBBBFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBBBFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBBBDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBBBDDFFCCBBDDFFCCBBDDDDCC",
+       "AABBDDDDFFCCBBDDBBFFCCBBDDFFCCBBDDDDCC",
+       "AABBDDDDFFCCBBDDBBFFCCBBDDFFCCBBDDDDCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:5",
+       "B": "plate_gold:4",
+       "C": "plate_gold:1",
+       "D": "plate_gold:3",
+       "E": "plate_gold:6",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAEBDDEBFFCCBBEBEBFFCCBBDDFFCCBBEBEBCC",
+       "AABCDDBCFFCCBBBCBCFFCCBBDDFFCCBBBCBCCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBBBFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBBBFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBBBDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBBBDDFFCCBBDDFFCCBBDDDDCC",
+       "AABBDDDDFFCCBBDDBBFFCCBBDDFFCCBBDDDDCC",
+       "AABBDDDDFFCCBBDDBBFFCCBBDDFFCCBBDDDDCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:5",
+       "B": "plate_gold:4",
+       "C": "plate_gold:1",
+       "D": "plate_gold:3",
+       "E": "plate_gold:6",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:4",
+       "B": "plate_gold:3",
+       "C": "plate_gold:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_rump",
@@ -7629,7 +8416,163 @@
     3.6,
     -17.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAADDDDDBBDDADEECCBBADBBDDDDADFF",
+       "AADCDDDDBBDDDCEECCBBDCBBDDDDDCFF",
+       "DDFFFFFFFFFFFFFFCCEEFFFFFFFFFFFF"
+      ],
+      "key": {
+       "A": "plate_gold:6",
+       "B": "plate_gold:5",
+       "C": "plate_gold:1",
+       "D": "plate_gold:4",
+       "E": "plate_gold:3",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:3",
+       "B": "plate_gold:2",
+       "C": "plate_gold:1"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAADDDDDBBDDADEECCBBADBBDDDDADFF",
+       "AADCDDDDBBDDDCEECCBBDCBBDDDDDCFF",
+       "AADDDDDDDDBBDDEECCBBDDDDBBDDDDFF",
+       "AADDDDDDDDBBDDEECCBBDDDDBBDDDDFF",
+       "AAADDDDDDDDDADEECCBBADDDDDBBADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDBBDCFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AAADDDBBDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDBBDDDDDCEECCBBDCDDDDDDDCFF",
+       "AAADDDDDBBDDADEECCBBADBBDDDDADFF",
+       "AADCDDDDBBDDDCEECCBBDCBBDDDDDCFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AAADDDDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "AAADBBDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCBBDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "DDFFFFFFFFFFFFFFCCEEFFFFFFFFFFFF",
+       "DDFFFFFFFFFFFFFFCCEEFFFFFFFFFFFF"
+      ],
+      "key": {
+       "A": "plate_gold:6",
+       "B": "plate_gold:5",
+       "C": "plate_gold:1",
+       "D": "plate_gold:4",
+       "E": "plate_gold:3",
+       "F": "plate_gold:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_gold:2",
+       "B": "plate_gold:1",
+       "C": "plate_gold:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "plate_skull",

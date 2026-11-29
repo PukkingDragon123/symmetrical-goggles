@@ -717,6 +717,8 @@ public class EndBossTests implements FabricGameTest {
             List<ItemEntity> items = h.getLevel().getEntitiesOfClass(ItemEntity.class, around);
             h.assertTrue(count(items, EndItems.MONOLITH_EYE) == 4, "4 Monolith Eyes, got " + count(items, EndItems.MONOLITH_EYE));
             h.assertTrue(count(items, EndBlocks.METEORITE_CORE.asItem()) == 1, "a Meteorite Core");
+            h.assertTrue(count(items, EndItems.MONOLITH_CREST) == 1, "always one Monolith Crest (the Bulwark's template), got "
+                    + count(items, EndItems.MONOLITH_CREST));
             h.assertTrue(count(items, EndItems.OBSIDIAN_SHARD) >= 6, "its loot table (obsidian shards)");
             int xp = h.getLevel().getEntitiesOfClass(ExperienceOrb.class, around).stream().mapToInt(ExperienceOrb::getValue).sum();
             h.assertTrue(xp == Monolith.XP, "500 XP, got " + xp);

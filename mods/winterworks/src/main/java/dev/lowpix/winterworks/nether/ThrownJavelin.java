@@ -46,7 +46,7 @@ public class ThrownJavelin extends AbstractArrow {
     public static final byte FLYING = 0, PINNED = 1, RECALL = 2;
     /** Blocks per tick the recall starts at and reaches (Tether adds to both); the chain reaches 64 blocks. */
     public static final double RECALL_START = 0.9, RECALL_MAX = 1.8, RECALL_TETHER = 0.5, RECALL_RANGE = 64;
-    public static final float BASE_DAMAGE = 10f, CHAIN_DAMAGE = 4f, CHAIN_TETHER_DAMAGE = 2f;
+    public static final float BASE_DAMAGE = 8.5f, CHAIN_DAMAGE = 4f, CHAIN_TETHER_DAMAGE = 2f;
 
     private static final EntityDataAccessor<ItemStack> DATA_ITEM = SynchedEntityData.defineId(ThrownJavelin.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Byte> DATA_MODE = SynchedEntityData.defineId(ThrownJavelin.class, EntityDataSerializers.BYTE);

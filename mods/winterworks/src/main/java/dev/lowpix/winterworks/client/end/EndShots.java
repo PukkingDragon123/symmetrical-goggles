@@ -74,8 +74,7 @@ final class EndShots {
         // ... and stand-in (invisible) renderers for the End's mobs: the mobs' and bosses' own client code, registered
         // after this, replaces them
         for (var type : java.util.List.of(dev.lowpix.winterworks.registry.EndEntities.MONOLITH, dev.lowpix.winterworks.registry.EndEntities.OBOLISK,
-                dev.lowpix.winterworks.registry.EndEntities.ENDERFLY,
-                dev.lowpix.winterworks.registry.EndEntities.GUCKER, dev.lowpix.winterworks.registry.EndEntities.DRAGONLING)) {
+                dev.lowpix.winterworks.registry.EndEntities.ENDERFLY, dev.lowpix.winterworks.registry.EndEntities.DRAGONLING)) {
             net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry.register(type,
                     net.minecraft.client.renderer.entity.NoopRenderer::new);
         }

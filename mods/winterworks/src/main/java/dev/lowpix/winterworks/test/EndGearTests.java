@@ -6,6 +6,8 @@ import dev.lowpix.winterworks.end.Petrify;
 import dev.lowpix.winterworks.endgear.DragonEggs;
 import dev.lowpix.winterworks.endgear.Dragonling;
 import dev.lowpix.winterworks.endgear.EndGlider;
+import dev.lowpix.winterworks.endgear.EndPower;
+import dev.lowpix.winterworks.end.MeteorImpact;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endgear.MonolithBulwarkItem;
 import dev.lowpix.winterworks.endgear.MonolithWandItem;
@@ -192,9 +194,12 @@ public class EndGearTests implements FabricGameTest {
         var r = wand.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         h.assertTrue(r.getResult().consumesAction(), "using the wand on a mob succeeds");
         h.assertTrue(Petrify.isInvulnerable(z), "the zombie is petrified (invulnerable)");
-        h.assertTrue(z.getEffect(EndEffects.PETRIFIED).getDuration() > 190, "for 10 s");
+        int petrified = z.getEffect(EndEffects.PETRIFIED).getDuration();
+        h.assertTrue(petrified > 150 && petrified <= MonolithWandItem.PETRIFY_TICKS, "for 8 s, " + petrified);
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND), "3 s cooldown");
-        h.assertTrue(p.getItemInHand(InteractionHand.MAIN_HAND).getDamageValue() == 1, "1 durability per use");
+        int spent = EndPower.MAX - EndPower.get(p.getItemInHand(InteractionHand.MAIN_HAND));
+        h.assertTrue(spent == MonolithWandItem.PETRIFY_COST, "each petrification costs End Power, not durability: " + spent);
+        h.assertFalse(p.getItemInHand(InteractionHand.MAIN_HAND).isDamageableItem(), "no durability");
         // nothing in sight: nothing happens
         p.setXRot(-90f);
         h.assertTrue(MonolithWandItem.target(p) == null, "nothing overhead");
@@ -205,7 +210,8 @@ public class EndGearTests implements FabricGameTest {
         p.getCooldowns().removeCooldown(EndItems.MONOLITH_WAND);
         h.assertFalse(MonolithWandItem.fire(h.getLevel(), p, InteractionHand.MAIN_HAND, w), "a boss isn't petrified");
         h.assertFalse(Petrify.isFrozen(w), "the warden stays free");
-        h.assertTrue(p.getItemInHand(InteractionHand.MAIN_HAND).getDamageValue() == 1, "a resisted shot doesn't wear the wand");
+        h.assertTrue(EndPower.MAX - EndPower.get(p.getItemInHand(InteractionHand.MAIN_HAND)) == MonolithWandItem.PETRIFY_COST,
+                "a resisted shot costs nothing");
         w.discard();
         leave(h, p);
         h.succeed();
@@ -255,7 +261,8 @@ public class EndGearTests implements FabricGameTest {
         Vec3 at = p.position();
         h.assertTrue(wandMeteors(h, at, 120).isEmpty(), "an early release summons nothing");
         h.assertFalse(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND), "... puts it on no cooldown");
-        h.assertTrue(p.getMainHandItem().getDamageValue() == 0, "... and costs nothing");
+        int trickle = EndPower.MAX - EndPower.get(p.getMainHandItem());
+        h.assertTrue(trickle > 0 && trickle <= 31 * MonolithWandItem.CHARGE_DRAIN, "... and costs only the charging's trickle, " + trickle);
         // one tick short of full: still a fizzle
         float almost = charge(h, p, MonolithWandItem.CHARGE_TICKS - 1);
         h.assertTrue(almost < 1f, "not yet full at 59 ticks, " + almost);
@@ -269,7 +276,8 @@ public class EndGearTests implements FabricGameTest {
         p.releaseUsingItem();
         h.assertTrue(wandMeteors(h, at, 120).isEmpty(), "with nothing in reach it fizzles");
         h.assertFalse(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND), "and costs no cooldown");
-        h.assertTrue(p.getMainHandItem().getDamageValue() == 0, "or durability");
+        int spent = EndPower.MAX - EndPower.get(p.getMainHandItem());
+        h.assertTrue(spent <= (31 + 60 + 61) * MonolithWandItem.CHARGE_DRAIN, "or more than the charging's trickle, " + spent);
         leave(h, p);
         h.succeed();
     }
@@ -277,7 +285,7 @@ public class EndGearTests implements FabricGameTest {
     /**
      * A full charge released at the floor summons a meteorite onto the aimed block: it lands there, hurts, burns and
      * throws back what's near but spares its caster, lights the ground (and the light fades), digs a scorched crater
-     * (mobGriefing) or leaves the blocks alone (no mobGriefing); 12 s cooldown and 4 durability. Its own batch: the
+     * (mobGriefing) or leaves the blocks alone (no mobGriefing); 16 s cooldown and 1200 End Power. Its own batch: the
      * blast and the game rule touch nothing else.
      */
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 200, batch = "endgear_wand_meteor")
@@ -316,10 +324,12 @@ public class EndGearTests implements FabricGameTest {
         FallingMeteorite m = ms.get(0);
         h.assertTrue(m.flying() && m.getY() > target.y + 20, "it starts high in the sky, " + m.position());
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_WAND)
-                && p.getCooldowns().getCooldownPercent(EndItems.MONOLITH_WAND, 0f) > 0.99f, "12 s cooldown");
-        h.assertTrue(MonolithWandItem.METEOR_COOLDOWN == 240, "of 240 ticks");
-        h.assertTrue(p.getMainHandItem().getDamageValue() == MonolithWandItem.METEOR_WEAR, "it costs 4 durability, "
-                + p.getMainHandItem().getDamageValue());
+                && p.getCooldowns().getCooldownPercent(EndItems.MONOLITH_WAND, 0f) > 0.99f, "16 s cooldown");
+        h.assertTrue(MonolithWandItem.METEOR_COOLDOWN == 320, "of 320 ticks");
+        int spent = EndPower.MAX - EndPower.get(p.getMainHandItem());
+        h.assertTrue(spent >= MonolithWandItem.METEOR_COST && spent <= MonolithWandItem.METEOR_COST + 61 * MonolithWandItem.CHARGE_DRAIN,
+                "it costs 1200 End Power (and the charging's trickle), " + spent);
+        h.assertTrue(MeteorImpact.WAND_DAMAGE == 12f, "12 damage at the heart of the blast");
         Vec3 pv = p.getDeltaMovement();
         for (int i = 0; i < 300 && m.flying(); i++) {
             m.tick();
@@ -411,8 +421,9 @@ public class EndGearTests implements FabricGameTest {
                 float lost = zhp - z.getHealth();
                 h.assertTrue(Math.abs(lost - dealt * ObsidianShieldItem.REFLECT) < 0.01f,
                         "half of the blocked " + dealt + " goes back at the attacker, it lost " + lost);
-                h.assertTrue(p.getOffhandItem().getDamageValue() == 1 + (int) dealt, "the shield wears like a vanilla one: "
-                        + p.getOffhandItem().getDamageValue());
+                int spent = EndPower.MAX - EndPower.get(p.getOffhandItem());
+                h.assertTrue(spent == (1 + (int) dealt) * ObsidianShieldItem.POWER_PER_POINT,
+                        "the shield spends End Power for what a vanilla one would wear: " + spent);
             }
             leave(h, p);
             h.succeed();
@@ -428,6 +439,7 @@ public class EndGearTests implements FabricGameTest {
         near.setNoAi(true);
         far.setNoAi(true);
         ServerPlayer p = player(h, new Vec3(1.5, 1, 3.5));
+        p.setGameMode(GameType.SURVIVAL);
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.OBSIDIAN_SHIELD));
         float nearHp = near.getHealth(), farHp = far.getHealth();
         // blocking without sneaking: no shockwave
@@ -438,10 +450,11 @@ public class EndGearTests implements FabricGameTest {
         EndItems.OBSIDIAN_SHIELD.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         h.assertTrue(p.isUsingItem(), "it still raises the shield");
         h.assertTrue(Math.abs(nearHp - near.getHealth() - ObsidianShieldItem.SHOCKWAVE_DAMAGE) < 0.01f,
-                "the shockwave deals 4, the near pig lost " + (nearHp - near.getHealth()));
+                "the shockwave deals 3.4, the near pig lost " + (nearHp - near.getHealth()));
         h.assertTrue(near.getDeltaMovement().x > 0.5, "and throws it back hard, " + near.getDeltaMovement());
         h.assertTrue(far.getHealth() == farHp, "a pig 7 blocks away is out of range");
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.OBSIDIAN_SHIELD), "5 s cooldown");
+        h.assertTrue(EndPower.MAX - EndPower.get(p.getMainHandItem()) == ObsidianShieldItem.SHOCKWAVE_COST, "a shockwave costs End Power");
         h.assertBlockPresent(Blocks.DIRT, new BlockPos(3, 1, 5));
         leave(h, p);
         h.succeed();
@@ -465,11 +478,11 @@ public class EndGearTests implements FabricGameTest {
         h.assertTrue(shield.assemble(grid, h.getLevel().registryAccess()).is(EndItems.OBSIDIAN_SHIELD), "an Obsidian Shield");
         Recipe<SmithingRecipeInput> bulwark = recipe(h, "monolith_bulwark_smithing");
         ItemStack worn = new ItemStack(EndItems.OBSIDIAN_SHIELD);
-        worn.setDamageValue(40);
+        EndPower.set(worn, 20000);
         SmithingRecipeInput in = new SmithingRecipeInput(new ItemStack(EndItems.MONOLITH_CREST), worn, p.copy());
-        h.assertTrue(bulwark.matches(in, h.getLevel()), "the Brute's crest, the shield and a plate in a smithing table");
+        h.assertTrue(bulwark.matches(in, h.getLevel()), "the Monolith's crest, the shield and a plate in a smithing table");
         ItemStack out = bulwark.assemble(in, h.getLevel().registryAccess());
-        h.assertTrue(out.is(EndItems.MONOLITH_BULWARK) && out.getDamageValue() == 40, "make the Bulwark (keeping the shield's wear)");
+        h.assertTrue(out.is(EndItems.MONOLITH_BULWARK) && EndPower.get(out) == 20000, "make the Bulwark (keeping the shield's power)");
         h.assertFalse(bulwark.matches(new SmithingRecipeInput(p.copy(), worn, p.copy()), h.getLevel()), "not without the crest");
         h.succeed();
     }
@@ -506,7 +519,7 @@ public class EndGearTests implements FabricGameTest {
         p.setShiftKeyDown(true);
         EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.OFF_HAND);
         h.assertTrue(Math.abs(hp - pig.getHealth() - MonolithBulwarkItem.DAMAGE) < 0.01f,
-                "its shockwave reaches 5.3 blocks (the Obsidian Shield's 4.5 doesn't) and deals 6: lost " + (hp - pig.getHealth()));
+                "its shockwave reaches 5.3 blocks (the Obsidian Shield's 4.5 doesn't) and deals 5.1: lost " + (hp - pig.getHealth()));
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_BULWARK), "5 s cooldown");
         leave(h, p);
         h.succeed();
@@ -615,7 +628,7 @@ public class EndGearTests implements FabricGameTest {
         ServerPlayer p = glider(h);
         ItemStack g = p.getMainHandItem();
         h.assertTrue(EndGlider.charge(g) == EndGlider.MAX_CHARGE, "a new glider is fully charged");
-        h.assertFalse(g.isDamageableItem(), "no durability: it never breaks");
+        h.assertFalse(g.isDamageableItem(), "no durability: it runs on End Power");
         h.assertTrue(g.getItem().isBarVisible(g) && g.getItem().getBarWidth(g) == 13, "a full charge bar");
         int color = g.getItem().getBarColor(g);
         h.assertTrue((color & 0xFF) > ((color >> 8) & 0xFF) && ((color >> 16) & 0xFF) > ((color >> 8) & 0xFF),
@@ -637,7 +650,8 @@ public class EndGearTests implements FabricGameTest {
         h.assertFalse(EndGlider.canHangGlide(p), "at 0 charge it can't glide");
         EndItems.END_GLIDER.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         h.assertFalse(EndGlider.hangGliding(p), "use does nothing when flat");
-        h.assertTrue(g.getItem().getBarWidth(g) == 0 && !g.isEmpty(), "an empty bar, and the glider is still there");
+        h.assertTrue(EndPower.depleted(g) && !g.isEmpty(), "run flat it is Depleted, and the glider is still there");
+        h.assertTrue(g.getItem().getBarColor(g) == EndPower.DEPLETED_BAR, "a dim bar");
         p.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
         p.startFallFlying();
         h.assertFalse(EndGlider.freeFlight(p), "flat: no wing beats on an Elytra either");
@@ -650,7 +664,7 @@ public class EndGearTests implements FabricGameTest {
         h.assertTrue(end != null, "the End is loaded");
         ServerPlayer q = glider(h);   // (the End's level is passed in: mock players don't change dimension)
         ItemStack e = q.getMainHandItem();
-        EndGlider.setCharge(e, 0);
+        EndGlider.setCharge(e, 1);   // all but flat (a flat one is Depleted, and only a repair brings it back)
         q.getInventory().setItem(5, e.copy());
         q.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         ItemStack bag = q.getInventory().getItem(5);
@@ -712,18 +726,240 @@ public class EndGearTests implements FabricGameTest {
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 20)
     public void endBulbRechargesEveryGlider(GameTestHelper h) {
         ServerPlayer p = glider(h);
-        EndGlider.setCharge(p.getMainHandItem(), 0);
+        EndGlider.setCharge(p.getMainHandItem(), 1);
         ItemStack second = new ItemStack(EndItems.END_GLIDER);
         EndGlider.setCharge(second, EndGlider.MAX_CHARGE - 1000);
         p.getInventory().setItem(7, second);
+        ItemStack wand = new ItemStack(EndItems.MONOLITH_WAND), broken = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        EndPower.set(wand, 2000);
+        EndPower.set(broken, 0);
+        p.getInventory().setItem(8, wand);
+        p.getInventory().setItem(9, broken);
         ItemStack bulb = new ItemStack(EndItems.END_BULB);
         bulb.finishUsingItem(h.getLevel(), p);
         h.assertTrue(Math.abs(EndGlider.chargeFraction(p.getMainHandItem()) - 0.25f) < 1e-3f, "a quarter, anywhere, "
                 + EndGlider.chargeFraction(p.getMainHandItem()));
         h.assertTrue(EndGlider.charge(p.getInventory().getItem(7)) == EndGlider.MAX_CHARGE, "every glider, capped at full");
+        h.assertTrue(EndPower.get(p.getInventory().getItem(8)) == 9000 + 2000, "every End item: the wand too");
+        h.assertTrue(EndPower.depleted(p.getInventory().getItem(9)), "but not a Depleted one");
         h.assertTrue(p.hasEffect(EndEffects.END_GLOW), "and it still glows");
         leave(h, p);
         h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------------ End Power
+
+    private static boolean saysDepleted(ItemStack s) {
+        List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        s.getItem().appendHoverText(s, net.minecraft.world.item.Item.TooltipContext.EMPTY, lines,
+                net.minecraft.world.item.TooltipFlag.NORMAL);
+        return lines.stream().anyMatch(c -> c.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t
+                && t.getKey().equals("item.winterworks.end_power.depleted"));
+    }
+
+    /** Every End item runs on End Power: no durability, a purple bar, and the old wear is power now. */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void everyEndItemRunsOnEndPower(GameTestHelper h) {
+        for (var item : List.of(EndItems.END_GLIDER, EndItems.MONOLITH_WAND, EndItems.OBSIDIAN_SHIELD, EndItems.MONOLITH_BULWARK)) {
+            ItemStack s = new ItemStack(item);
+            h.assertTrue(EndPower.is(s) && !s.isDamageableItem(), item + " runs on End Power, not durability");
+            h.assertTrue(EndPower.get(s) == EndPower.MAX && s.getItem().getBarWidth(s) == 13, item + " starts full");
+            h.assertFalse(saysDepleted(s), item + " isn't Depleted");
+        }
+        // old saves: durability becomes the same share of power, the glider's old charge carries over
+        ItemStack old = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        old.set(DataComponents.DAMAGE, 504);   // half of its old 1008
+        h.assertTrue(EndPower.get(old) == EndPower.MAX / 2, "a half-worn old shield has half its power, " + EndPower.get(old));
+        EndPower.normalize(old);
+        h.assertTrue(!old.has(DataComponents.DAMAGE) && old.get(EndEffects.END_POWER) == EndPower.MAX / 2, "and is rewritten as power");
+        ItemStack oldWand = new ItemStack(EndItems.MONOLITH_WAND);
+        oldWand.set(DataComponents.DAMAGE, 32);
+        h.assertTrue(EndPower.get(oldWand) == EndPower.MAX * 3 / 4, "an old wand 32 of 128 worn: 75%");
+        ItemStack oldGlider = new ItemStack(EndItems.END_GLIDER);
+        oldGlider.set(EndEffects.GLIDER_CHARGE, 9000);
+        h.assertTrue(EndPower.get(oldGlider) == 9000, "an old glider's charge carries over");
+        ItemStack freshOld = new ItemStack(EndItems.MONOLITH_BULWARK);
+        h.assertTrue(EndPower.get(freshOld) == EndPower.MAX, "an unworn old Bulwark: full");
+        h.succeed();
+    }
+
+    /** At 0 an End item breaks: Depleted, still there, unusable, its effects stopped, a dim bar and a dark tooltip. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
+    public void endItemsBreakIntoDepletedNotDeleted(GameTestHelper h) {
+        floor(h);
+        // the wand: the last petrification empties it
+        Zombie z = zombie(h, new BlockPos(6, 1, 3));
+        z.setNoAi(true);
+        ServerPlayer p = player(h, new Vec3(1.5, 1, 3.5));
+        p.setGameMode(GameType.SURVIVAL);
+        ItemStack wand = new ItemStack(EndItems.MONOLITH_WAND);
+        EndPower.set(wand, MonolithWandItem.PETRIFY_COST);
+        p.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        h.assertTrue(MonolithWandItem.fire(h.getLevel(), p, InteractionHand.MAIN_HAND, z), "its last charge petrifies");
+        ItemStack held = p.getMainHandItem();
+        h.assertTrue(held.is(EndItems.MONOLITH_WAND) && EndPower.depleted(held), "the wand is Depleted, not destroyed");
+        h.assertTrue(held.getItem().getBarWidth(held) == 13 && held.getItem().getBarColor(held) == EndPower.DEPLETED_BAR, "a dim bar");
+        h.assertTrue(saysDepleted(held), "a Depleted tooltip");
+        p.getCooldowns().removeCooldown(EndItems.MONOLITH_WAND);
+        Zombie z2 = zombie(h, new BlockPos(6, 1, 4));
+        z2.setNoAi(true);
+        p.setShiftKeyDown(true);
+        h.assertFalse(held.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "no charging");
+        h.assertFalse(p.isUsingItem(), "not charging");
+        p.setShiftKeyDown(false);
+        h.assertFalse(held.getItem().use(h.getLevel(), p, InteractionHand.MAIN_HAND).getResult().consumesAction(), "no petrifying");
+        h.assertFalse(Petrify.isFrozen(z2), "the second zombie stays free");
+        // the Bulwark: its shockwave empties it, and then it won't rise
+        Pig pig = h.spawn(EntityType.PIG, new Vec3(3.5, 1, 3.5));
+        pig.setNoAi(true);
+        ItemStack bulwark = new ItemStack(EndItems.MONOLITH_BULWARK);
+        EndPower.set(bulwark, MonolithBulwarkItem.BULWARK_SHOCKWAVE_COST);
+        p.setItemInHand(InteractionHand.OFF_HAND, bulwark);
+        p.setShiftKeyDown(true);
+        float hp = pig.getHealth();
+        EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.OFF_HAND);
+        h.assertTrue(pig.getHealth() < hp, "its last shockwave goes off");
+        h.assertTrue(EndPower.depleted(p.getOffhandItem()) && p.getOffhandItem().is(EndItems.MONOLITH_BULWARK), "and it is Depleted");
+        h.assertFalse(p.isUsingItem() && p.getUseItem().is(EndItems.MONOLITH_BULWARK), "it drops from the guard");
+        p.getCooldowns().removeCooldown(EndItems.MONOLITH_BULWARK);
+        hp = pig.getHealth();
+        h.assertFalse(EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.OFF_HAND).getResult().consumesAction(),
+                "Depleted, it won't rise");
+        h.assertFalse(p.isUsingItem(), "no blocking");
+        h.assertTrue(pig.getHealth() == hp, "and no shockwave");
+        p.setShiftKeyDown(false);
+        p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        // the glider: flown flat, it lets go and is Depleted
+        ServerPlayer g = glider(h);
+        ItemStack gl = g.getMainHandItem();
+        EndGlider.setCharge(gl, 10);
+        EndItems.END_GLIDER.use(h.getLevel(), g, InteractionHand.MAIN_HAND);
+        h.assertTrue(EndGlider.hangGliding(g), "gliding");
+        EndGlider.update(g, gl, 20, 0.3);
+        h.assertTrue(EndPower.depleted(gl) && g.getMainHandItem() == gl, "flown flat, the glider is Depleted but still in hand");
+        h.assertFalse(EndGlider.hangGliding(g) || EndGlider.canHangGlide(g), "and won't carry you");
+        leave(h, g);
+        // the Obsidian Shield: a blocked hit empties it (past a new player's spawn invulnerability)
+        ItemStack shield = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        EndPower.set(shield, 50);
+        p.setItemInHand(InteractionHand.OFF_HAND, shield);
+        p.startUsingItem(InteractionHand.OFF_HAND);
+        for (int i = 0; i < 6; i++) {
+            p.doTick();
+        }
+        h.runAfterDelay(62, () -> {
+            h.assertTrue(p.isBlocking(), "blocking with the shield");
+            p.hurt(h.getLevel().damageSources().mobAttack(z), 8f);   // the petrified zombie, still before it
+            ItemStack s = p.getOffhandItem();
+            if (scaled(h, 8f) >= 3f) {   // (a hit under 3 wears no shield, vanilla's rule)
+                h.assertTrue(s.is(EndItems.OBSIDIAN_SHIELD) && EndPower.depleted(s), "the hit spends its last power: Depleted, kept");
+                h.assertFalse(p.isBlocking(), "and it drops from the guard");
+            }
+            EndPower.set(s, 0);
+            h.assertFalse(EndItems.OBSIDIAN_SHIELD.use(h.getLevel(), p, InteractionHand.OFF_HAND).getResult().consumesAction(),
+                    "Depleted, it won't rise again");
+            z.discard();
+            z2.discard();
+            pig.discard();
+            leave(h, p);
+            h.succeed();
+        });
+    }
+
+    /** Each End item's own material repairs it, in an anvil or clicked onto it: a quarter a unit (plates a half, an eye all). */
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void endItemsRepairWithTheirOwnMaterials(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(3.5, 1, 3.5));
+        p.setGameMode(GameType.SURVIVAL);
+        p.giveExperienceLevels(30);
+        var menu = new net.minecraft.world.inventory.AnvilMenu(0, p.getInventory(),
+                net.minecraft.world.inventory.ContainerLevelAccess.NULL);
+        ItemStack broken = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        EndPower.set(broken, 0);
+        menu.getSlot(0).set(broken.copy());
+        menu.getSlot(1).set(new ItemStack(EndItems.OBSIDIAN_SHARD));
+        ItemStack out = menu.getSlot(2).getItem();
+        h.assertTrue(out.is(EndItems.OBSIDIAN_SHIELD) && !EndPower.depleted(out) && EndPower.get(out) == EndPower.MAX / 4,
+                "one shard in an anvil: Depleted no more, a quarter of its power, " + EndPower.get(out));
+        h.assertTrue(menu.getCost() == 1, "one level a unit, " + menu.getCost());
+        menu.getSlot(1).set(new ItemStack(EndItems.OBSIDIAN_SHARD, 6));
+        out = menu.getSlot(2).getItem();
+        h.assertTrue(EndPower.get(out) == EndPower.MAX && menu.getCost() == 4, "four shards fill it (cost " + menu.getCost() + ")");
+        menu.getSlot(2).onTake(p, out);
+        h.assertTrue(menu.getSlot(1).getItem().getCount() == 2, "and only four are used, " + menu.getSlot(1).getItem());
+        menu.getSlot(0).set(broken.copy());
+        menu.getSlot(1).set(new ItemStack(EndItems.END_POLLEN, 4));
+        h.assertTrue(menu.getSlot(2).getItem().isEmpty(), "End Pollen repairs nothing");
+        menu.getSlot(0).set(ItemStack.EMPTY);
+        menu.getSlot(1).set(ItemStack.EMPTY);
+        // each item's own material
+        Object[][] cases = {{EndItems.MONOLITH_BULWARK, EndItems.MONOLITH_PLATE, 0.5f}, {EndItems.MONOLITH_BULWARK, EndItems.OBSIDIAN_SHARD, 0.25f},
+                {EndItems.END_GLIDER, EndItems.ENDERFLY_WING, 0.25f}, {EndItems.MONOLITH_WAND, EndItems.MONOLITH_EYE, 1f},
+                {EndItems.OBSIDIAN_SHIELD, EndItems.MONOLITH_PLATE, 0.5f}};
+        for (Object[] c : cases) {
+            var item = (net.minecraft.world.item.Item) c[0];
+            var mat = (net.minecraft.world.item.Item) c[1];
+            ItemStack s = new ItemStack(item);
+            EndPower.set(s, 0);
+            h.assertTrue(EndPower.repairFraction(s, new ItemStack(mat)) == (float) c[2], item + " takes " + mat);
+            h.assertTrue(EndPower.repairFraction(s, new ItemStack(EndItems.END_POLLEN)) == 0f, item + ": pollen doesn't repair it");
+            // clicked onto it in an inventory (right click)
+            ItemStack m = new ItemStack(mat, 2);
+            h.assertTrue(item.overrideOtherStackedOnMe(s, m, null, net.minecraft.world.inventory.ClickAction.SECONDARY, p,
+                    net.minecraft.world.entity.SlotAccess.NULL), "clicking " + mat + " onto " + item + " repairs it");
+            h.assertTrue(!EndPower.depleted(s) && Math.abs(EndPower.fraction(s) - Math.min(1f, (float) c[2])) < 1e-3f && m.getCount() == 1,
+                    item + ": one unit's worth, " + EndPower.fraction(s));
+        }
+        // a Depleted item needs a repair first: the End won't bring it back by itself
+        ServerLevel end = h.getLevel().getServer().getLevel(Level.END);
+        ItemStack flat = new ItemStack(EndItems.MONOLITH_WAND);
+        EndPower.set(flat, 0);
+        EndPower.tick(p, flat, end, 2400, false);
+        h.assertTrue(EndPower.depleted(flat) && EndPower.get(flat) == 0, "a Depleted wand takes no recharge in the End");
+        EndPower.repair(flat, new ItemStack(EndItems.MONOLITH_EYE), 1);
+        h.assertTrue(EndPower.usable(flat) && EndPower.get(flat) == EndPower.MAX, "a Monolith Eye restores it fully");
+        leave(h, p);
+        h.succeed();
+    }
+
+    /** In the End, End items recharge slowly (30 min from empty); under an eclipse fast (full in 2 minutes). Own batch. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40, batch = "endgear_eclipse_power")
+    public void eclipseRechargesEndItemsFast(GameTestHelper h) {
+        ServerLevel level = h.getLevel(), end = level.getServer().getLevel(Level.END);
+        h.assertTrue(end != null, "the End is loaded");
+        Eclipse.stop(level);
+        ServerPlayer p = player(h, new Vec3(3.5, 1, 3.5));
+        ItemStack shield = new ItemStack(EndItems.OBSIDIAN_SHIELD), wand = new ItemStack(EndItems.MONOLITH_WAND);
+        EndPower.set(shield, 1);
+        EndPower.set(wand, 1);
+        p.getInventory().setItem(3, shield);
+        p.getInventory().setItem(4, wand);
+        EndPower.tick(p, shield, level, 1200, false);
+        h.assertTrue(EndPower.get(shield) == 1, "no recharge outside the End");
+        EndPower.tick(p, shield, end, 1200, false);
+        h.assertTrue(EndPower.get(shield) == 1 + 1200 * EndPower.PASSIVE, "slowly in the End, " + EndPower.get(shield));
+        EndPower.tick(p, shield, end, 1200, true);
+        h.assertTrue(EndPower.get(shield) == 1 + 1200 * EndPower.PASSIVE, "not while in use");
+        Eclipse.start(level, 6000);
+        try {
+            h.assertTrue(EndPower.rate(end) == EndPower.ECLIPSE && EndPower.ECLIPSE >= 10 * EndPower.PASSIVE, "an eclipse: fast");
+            EndPower.tick(p, wand, end, 2400, false);
+            h.assertTrue(EndPower.get(wand) == EndPower.MAX, "under an eclipse an empty wand is full in 2 minutes");
+            EndPower.set(shield, 1);
+            EndPower.tick(p, shield, end, 1200, false);
+            h.assertTrue(Math.abs(EndPower.fraction(shield) - 0.5f) < 0.01f, "half in a minute, " + EndPower.fraction(shield));
+            // through the item's own inventory tick (every STEP ticks of game time)
+            EndPower.set(shield, 100);
+        } finally {
+            Eclipse.stop(level);
+        }
+        Eclipse.start(level, 6000);
+        h.succeedWhen(() -> {
+            shield.inventoryTick(end, p, 3, false);
+            h.assertTrue(EndPower.get(shield) >= 100 + EndPower.STEP * EndPower.ECLIPSE, "the inventory tick recharges it, " + EndPower.get(shield));
+            Eclipse.stop(level);
+            leave(h, p);
+        });
     }
 
     // ------------------------------------------------------------------------------------------------ pollen and stew

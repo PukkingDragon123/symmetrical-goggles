@@ -34,15 +34,6 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "winterworks:monolith_crest"
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "entries": [
-        {
-          "type": "minecraft:item",
           "name": "winterworks:monolith_eye"
         }
       ],

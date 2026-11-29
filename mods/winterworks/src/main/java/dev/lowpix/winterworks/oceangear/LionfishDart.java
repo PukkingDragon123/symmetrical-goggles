@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public class LionfishDart extends AbstractArrow {
     public static final int POISON_TICKS = 100;
-    public static final double BOW_DAMAGE = 1.6, THROWN_DAMAGE = 1.25;
+    public static final double BOW_DAMAGE = 1.44, THROWN_DAMAGE = 1.12;
 
     public LionfishDart(EntityType<? extends LionfishDart> type, Level level) {
         super(type, level);

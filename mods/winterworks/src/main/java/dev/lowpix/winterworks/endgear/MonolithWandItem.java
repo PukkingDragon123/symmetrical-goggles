@@ -2,6 +2,7 @@ package dev.lowpix.winterworks.endgear;
 
 import dev.lowpix.winterworks.end.FallingMeteorite;
 import dev.lowpix.winterworks.end.Petrify;
+import dev.lowpix.winterworks.registry.EndItems;
 import dev.lowpix.winterworks.registry.EndSounds;
 import java.util.List;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
@@ -20,6 +21,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
@@ -39,27 +43,33 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The Monolith Wand (docs/END_UPDATE.md sections 11, 16 and 17).
  *
- * <p><b>Use</b> it on a living entity within 24 blocks (in sight) to petrify it for 10 s in an invulnerable obsidian
+ * <p><b>Use</b> it on a living entity within 24 blocks (in sight) to petrify it for 8 s in an invulnerable obsidian
  * shell (end.Petrify): a crackling beam from the eye, violet turning to meteor fire, the crown's serpents lunging
- * (client.endgear.GearEffects, MonolithWandRenderer). 3 s cooldown, 1 durability per petrification; bosses
- * (winterworks:petrify_immune) shrug it off (the beam fizzles grey: cooldown, no wear).
+ * (client.endgear.GearEffects, MonolithWandRenderer). 3 s cooldown, {@link #PETRIFY_COST} End Power per petrification;
+ * bosses (winterworks:petrify_immune) shrug it off (the beam fizzles grey: cooldown, no cost).
  *
  * <p><b>Sneak and hold use</b> to charge it with the Monolith's violet energy ({@link #CHARGE_TICKS}, 3 s): energy streams
  * spiral in from all round into the crystal, the serpents rear back and hiss, the eye blazes, a hum rises and a ring
  * round the crosshair fills (client.endgear.WandFx). Let go at full charge to <b>summon a meteorite</b> onto the block
  * you look at, up to {@link #METEOR_RANGE} blocks away: a ring of violet runes lights up there, and a burning meteorite
  * (end.FallingMeteorite, the wand kind) streaks down onto it and blasts everything near but you
- * (end.MeteorImpact.wandImpact). {@link #METEOR_COOLDOWN} ticks of cooldown and {@link #METEOR_WEAR} durability. Let go
- * early, or with nothing in reach, and the charge fizzles (no cooldown, no wear).
+ * (end.MeteorImpact.wandImpact). {@link #METEOR_COOLDOWN} ticks of cooldown and {@link #METEOR_COST} End Power. Let go
+ * early, or with nothing in reach, and the charge fizzles (no cooldown; only the charging's trickle is spent).
+ *
+ * <p><b>End Power</b> (docs/END_UPDATE.md section 19, endgear.EndPower), not durability: charging drains
+ * {@link #CHARGE_DRAIN} a tick, a petrification {@link #PETRIFY_COST}, a meteorite {@link #METEOR_COST}. Depleted, it
+ * does nothing until repaired with a Monolith Eye (a full charge).
  */
-public class MonolithWandItem extends Item {
+public class MonolithWandItem extends Item implements EndPowered {
     public static final double RANGE = 24.0;
-    public static final int PETRIFY_TICKS = 200, COOLDOWN = 60;
+    public static final int PETRIFY_TICKS = 160, COOLDOWN = 60;
     /** Ticks of charging to summon a meteorite. */
     public static final int CHARGE_TICKS = 60;
     /** How far the meteorite can be called (blocks), its cooldown (ticks) and what it costs the wand. */
     public static final double METEOR_RANGE = 48.0;
-    public static final int METEOR_COOLDOWN = 240, METEOR_WEAR = 4;
+    public static final int METEOR_COOLDOWN = 320;
+    /** End Power: per petrification, per meteorite, per tick of charging (up to a full charge). */
+    public static final int PETRIFY_COST = 300, METEOR_COST = 1200, CHARGE_DRAIN = 4;
     private static final int USE_DURATION = 72000;
 
     public MonolithWandItem(Properties p) {
@@ -69,6 +79,13 @@ public class MonolithWandItem extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (!EndPower.usable(stack)) {   // Depleted: the eye stays dark
+            if (!level.isClientSide) {
+                level.playSound(null, player.getX(), player.getEyeY(), player.getZ(), EndSounds.WAND_FIZZLE, SoundSource.PLAYERS, 0.5f, 0.6f);
+                player.getCooldowns().addCooldown(this, 10);
+            }
+            return InteractionResultHolder.fail(stack);
+        }
         if (player.isShiftKeyDown()) {   // the charge
             player.startUsingItem(hand);
             if (!level.isClientSide) {
@@ -104,6 +121,9 @@ public class MonolithWandItem extends Item {
             return;
         }
         int t = USE_DURATION - remaining;
+        if (t <= CHARGE_TICKS && EndPower.drain(entity, stack, CHARGE_DRAIN)) {
+            return;   // ran flat while charging: Depleted, the charge dies
+        }
         double x = entity.getX(), y = entity.getEyeY(), z = entity.getZ();
         if (t == 14 || t == 36) {
             level.playSound(null, x, y, z, EndSounds.WAND_HISS, SoundSource.PLAYERS, 0.5f + t / 120f, 0.95f + level.random.nextFloat() * 0.15f);
@@ -160,7 +180,7 @@ public class MonolithWandItem extends Item {
         ItemStack stack = player.getItemInHand(hand);
         player.getCooldowns().addCooldown(stack.getItem(), METEOR_COOLDOWN);
         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
-        stack.hurtAndBreak(METEOR_WEAR, player, LivingEntity.getSlotForHand(hand));
+        EndPower.drain(player, stack, METEOR_COST);
         player.swing(hand, true);
         return true;
     }
@@ -236,7 +256,7 @@ public class MonolithWandItem extends Item {
         player.getCooldowns().addCooldown(stack.getItem(), COOLDOWN);
         player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
         if (!resisted) {
-            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            EndPower.drain(player, stack, PETRIFY_COST);
         }
         return !resisted;
     }
@@ -258,8 +278,56 @@ public class MonolithWandItem extends Item {
         return e instanceof LivingEntity && e.isAlive() && !e.isSpectator() && e.isPickable();
     }
 
+    // ------------------------------------------------------------------------------------------------ End Power
+
+    /** A Monolith Eye recharges it fully. */
+    @Override
+    public float repairFraction(ItemStack material) {
+        return material.is(EndItems.MONOLITH_EYE) ? 1f : 0f;
+    }
+
+    @Override
+    public int legacyMaxDamage() {
+        return 128;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (!level.isClientSide && entity instanceof Player p && level.getGameTime() % EndPower.STEP == 0) {
+            EndPower.tick(p, stack, level, EndPower.STEP, p.isUsingItem() && p.getUseItem() == stack);
+        }
+    }
+
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player,
+                                            SlotAccess access) {
+        return EndPower.clickRepair(stack, other, action, player);
+    }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return EndPower.barWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return EndPower.barColor(stack);
+    }
+
+    /** Power changes while it charges: no re-equip bob in hand when the server sends the new number. */
+    @Override
+    public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+        return !(oldStack.is(this) && newStack.is(this));
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
+        EndPower.tooltip(stack, lines);
         lines.add(Component.translatable("item.winterworks.monolith_wand.tip").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.winterworks.monolith_wand.tip2").withStyle(ChatFormatting.GRAY));
     }

@@ -29,7 +29,19 @@ public final class EndEffects {
             Winterworks.id("egg_cracks"), DataComponentType.<Integer>builder()
                     .persistent(com.mojang.serialization.Codec.intRange(0, 3)).networkSynchronized(ByteBufCodecs.VAR_INT).build());
 
-    /** The End Glider's charge (0..endgear.EndGlider.MAX_CHARGE; flight drains it, the End refills it). */
+    /**
+     * End Power (endgear.EndPower, 0..MAX; absent = full): what every End gear item runs on instead of durability. Use
+     * drains it; the End (fast under an eclipse) and End Bulbs refill it.
+     */
+    public static final DataComponentType<Integer> END_POWER = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Winterworks.id("end_power"), DataComponentType.<Integer>builder()
+                    .persistent(com.mojang.serialization.Codec.intRange(0, dev.lowpix.winterworks.endgear.EndPower.MAX))
+                    .networkSynchronized(ByteBufCodecs.VAR_INT).build());
+    /** Set when an End item's power ran out: it is broken (unusable) until repaired with its material. */
+    public static final DataComponentType<Boolean> END_DEPLETED = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
+            Winterworks.id("end_depleted"), DataComponentType.<Boolean>builder()
+                    .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL).build());
+    /** Old saves only: the End Glider's charge before End Power (read once as power, then removed; endgear.EndPower). */
     public static final DataComponentType<Integer> GLIDER_CHARGE = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
             Winterworks.id("glider_charge"), DataComponentType.<Integer>builder()
                     .persistent(com.mojang.serialization.Codec.intRange(0, dev.lowpix.winterworks.endgear.EndGlider.MAX_CHARGE))

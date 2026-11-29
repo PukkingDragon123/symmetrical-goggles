@@ -15,7 +15,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -26,16 +30,22 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Obsidian Shield (docs/END_UPDATE.md section 9): a vanilla shield (blocking pose, either hand, axes disable it;
- * wear in mixin.endgear.EndGearPlayerMixin) that throws half of every blocked hit back at a living attacker, and when
- * you start blocking while sneaking releases a knockback shockwave (radius 4.5, 4 damage, no block damage; 5 s item
- * cooldown, so the next block waits for it too).
+ * The Obsidian Shield (docs/END_UPDATE.md section 9): a vanilla shield (blocking pose, either hand, axes disable it)
+ * that throws half of every blocked hit back at a living attacker, and when you start blocking while sneaking releases
+ * a knockback shockwave (radius 4.5, 3.4 damage, no block damage; 5 s item cooldown, so the next block waits for it
+ * too). It runs on End Power (section 19, endgear.EndPower), not durability: every blocked hit of 3 or more costs
+ * {@link #powerPerPoint} for each point vanilla's shield would wear (mixin.endgear.EndGearPlayerMixin), a shockwave
+ * {@link #shockwaveCost}; Depleted, it won't rise. Obsidian Shards repair it (25% each), Monolith Plates 50%.
  */
-public class ObsidianShieldItem extends ShieldItem {
-    public static final double SHOCKWAVE_RADIUS = 4.5;
-    public static final float SHOCKWAVE_DAMAGE = 4f;
+public class ObsidianShieldItem extends ShieldItem implements EndPowered {
+    public static final double SHOCKWAVE_RADIUS = 4.5, SHOCKWAVE_STRENGTH = 1.53;
+    public static final float SHOCKWAVE_DAMAGE = 3.4f;
     public static final int SHOCKWAVE_COOLDOWN = 100;
     public static final float REFLECT = 0.5f;
+    /** End Power per point of vanilla shield wear (36000 / its old 1008 durability), and per shockwave. */
+    public static final int POWER_PER_POINT = 36, SHOCKWAVE_COST = 900;
+    /** Repair shares: an Obsidian Shard, a Monolith Plate. */
+    public static final float SHARD_REPAIR = 0.25f, PLATE_REPAIR = 0.5f;
 
     public ObsidianShieldItem(Properties p) {
         super(p);
@@ -43,12 +53,73 @@ public class ObsidianShieldItem extends ShieldItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!EndPower.usable(stack)) {
+            return InteractionResultHolder.fail(stack);   // Depleted: it won't rise
+        }
         InteractionResultHolder<ItemStack> result = super.use(level, player, hand);
         if (level instanceof ServerLevel server && player.isSecondaryUseActive() && !player.getCooldowns().isOnCooldown(this)) {
             shockwave(server, player, shockwaveRadius(), shockwaveDamage(), shockwaveStrength());
             player.getCooldowns().addCooldown(this, SHOCKWAVE_COOLDOWN);
+            EndPower.drain(player, stack, shockwaveCost());
         }
         return result;
+    }
+
+    /** End Power a blocked hit costs per point of vanilla shield wear (the Bulwark's is lower). */
+    public int powerPerPoint() {
+        return POWER_PER_POINT;
+    }
+
+    /** End Power one shockwave costs. */
+    public int shockwaveCost() {
+        return SHOCKWAVE_COST;
+    }
+
+    // ------------------------------------------------------------------------------------------------ End Power
+
+    @Override
+    public float repairFraction(ItemStack material) {
+        return material.is(EndItems.OBSIDIAN_SHARD) ? SHARD_REPAIR : material.is(EndItems.MONOLITH_PLATE) ? PLATE_REPAIR : 0f;
+    }
+
+    @Override
+    public int legacyMaxDamage() {
+        return 1008;
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        if (!level.isClientSide && entity instanceof Player p && level.getGameTime() % EndPower.STEP == 0) {
+            EndPower.tick(p, stack, level, EndPower.STEP, p.isUsingItem() && p.getUseItem() == stack);
+        }
+    }
+
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player,
+                                            SlotAccess access) {
+        return EndPower.clickRepair(stack, other, action, player);
+    }
+
+    @Override
+    public boolean isBarVisible(ItemStack stack) {
+        return true;
+    }
+
+    @Override
+    public int getBarWidth(ItemStack stack) {
+        return EndPower.barWidth(stack);
+    }
+
+    @Override
+    public int getBarColor(ItemStack stack) {
+        return EndPower.barColor(stack);
+    }
+
+    /** Power changes all the time: no re-equip bob in hand when the server sends the new number. */
+    @Override
+    public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+        return !(oldStack.is(this) && newStack.is(this));
     }
 
     /** The shockwave's reach, damage and shove (the Monolith Bulwark's are bigger). */
@@ -61,24 +132,26 @@ public class ObsidianShieldItem extends ShieldItem {
     }
 
     public double shockwaveStrength() {
-        return 1.8;
+        return SHOCKWAVE_STRENGTH;
     }
 
+    /** Anvil repair is End Power's (mixin.endgear.AnvilMenuMixin); this answers the same question. */
     @Override
     public boolean isValidRepairItem(ItemStack stack, ItemStack repair) {
-        return repair.is(EndItems.OBSIDIAN_SHARD) || repair.is(EndItems.MONOLITH_PLATE);
+        return repairFraction(repair) > 0f;
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, ctx, lines, flag);
+        EndPower.tooltip(stack, lines);
         lines.add(Component.translatable("item.winterworks.obsidian_shield.tip").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.winterworks.obsidian_shield.tip2").withStyle(ChatFormatting.GRAY));
     }
 
-    /** Knocks everything round `player` away: 4 damage each, strong knockback, no block damage. Returns how many were hit. */
+    /** Knocks everything round `player` away: 3.4 damage each, strong knockback, no block damage. Returns how many were hit. */
     public static int shockwave(ServerLevel level, Player player) {
-        return shockwave(level, player, SHOCKWAVE_RADIUS, SHOCKWAVE_DAMAGE, 1.8);
+        return shockwave(level, player, SHOCKWAVE_RADIUS, SHOCKWAVE_DAMAGE, SHOCKWAVE_STRENGTH);
     }
 
     /** The shockwave with its own reach, damage and shove (the Bulwark's). Returns how many were hit. */

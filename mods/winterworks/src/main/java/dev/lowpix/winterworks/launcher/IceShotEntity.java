@@ -52,7 +52,7 @@ public class IceShotEntity extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         Entity e = hit.getEntity();
-        float dmg = e instanceof Blaze ? 4.0f : 1.0f;
+        float dmg = e instanceof Blaze ? 3.6f : 0.9f;
         e.hurt(damageSources().thrown(this, getOwner()), dmg);
         if (e instanceof LivingEntity le) {
             le.addEffect(new MobEffectInstance(WWEffects.STUNNED, 24, 0, false, true, true), getOwner());
