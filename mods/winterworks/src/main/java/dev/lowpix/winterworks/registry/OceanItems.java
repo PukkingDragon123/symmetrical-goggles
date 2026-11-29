@@ -86,7 +86,7 @@ public final class OceanItems {
             new SpawnEggItem(OceanEntities.WHALE, 0x3C5A78, 0xC9D6DE, new Item.Properties()));
 
     /** False until Tides & Treasures ships: its creative tab stays hidden in releases made while it is in progress. */
-    public static final boolean READY = Boolean.getBoolean("winterworks.ocean");
+    public static final boolean READY = !"false".equals(System.getProperty("winterworks.ocean"));   // on unless -Dwinterworks.ocean=false
 
     public static final CreativeModeTab TAB = READY ? Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Winterworks.id("ocean"),
             FabricItemGroup.builder().title(Component.translatable("itemGroup.winterworks.ocean"))
