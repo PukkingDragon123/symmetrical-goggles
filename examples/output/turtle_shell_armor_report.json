@@ -1,18 +1,18 @@
 {
   "name": "Turtle Shell Armor",
-  "parts": 11,
-  "instances": 11,
-  "faces": 54,
-  "triangles": 108,
-  "vertices_flat": 216,
-  "vertices_unique": 72,
+  "parts": 37,
+  "instances": 37,
+  "faces": 210,
+  "triangles": 420,
+  "vertices_flat": 840,
+  "vertices_unique": 280,
   "atlas": [
     128,
     128
   ],
-  "atlas_fill": 0.437,
+  "atlas_fill": 0.768,
   "texel_density": 2.0,
-  "colors_used": 18,
+  "colors_used": 16,
   "palette": {
     "carapace": [
       "#141c0e",
@@ -69,19 +69,19 @@
   },
   "bounds": {
     "min": [
-      -5.75,
-      10.705,
-      -7.75
+      -7.054,
+      9.061,
+      -6.503
     ],
     "max": [
-      5.75,
-      24.0,
-      3.25
+      7.054,
+      25.907,
+      3.0
     ],
     "size": [
-      11.5,
-      13.295,
-      11.0
+      14.107,
+      16.846,
+      9.503
     ]
   },
   "warnings": [],
@@ -90,11 +90,37 @@
   },
   "joints": [
     "carapace",
-    "marginal",
-    "costal",
-    "vertebral",
-    "flank_l",
-    "flank_r",
+    "core",
+    "core_hi",
+    "core_top",
+    "vertebral_0",
+    "vertebral_1",
+    "vertebral_2",
+    "costal_l0",
+    "costal_l1",
+    "costal_l2",
+    "costal_r0",
+    "costal_r1",
+    "costal_r2",
+    "marginal_0",
+    "marginal_1",
+    "marginal_2",
+    "marginal_3",
+    "marginal_4",
+    "marginal_5",
+    "marginal_6",
+    "marginal_7",
+    "marginal_8",
+    "marginal_9",
+    "marginal_10",
+    "marginal_11",
+    "marginal_12",
+    "marginal_13",
+    "marginal_14",
+    "marginal_15",
+    "marginal_16",
+    "marginal_17",
+    "nuchal",
     "rear_flare",
     "plastron",
     "plastron_plate",

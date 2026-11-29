@@ -1,0 +1,1701 @@
+{
+ "name": "Anglerfish Male",
+ "description": "The Winterworks male anglerfish: a small, pale, big-eyed fish of its own design (vanilla-like eyes, a faint blush, hooked denticles on the jaw for latching onto a female, soft translucent fins, no lure). Built at about 3x its in-game size (draw at 0.3). Minecraft pixel units, density 1.",
+ "author": "lowpix example",
+ "license": "CC0-1.0",
+ "density": 1,
+ "grounded": false,
+ "budget": {
+  "tris": 200,
+  "colors": 32
+ },
+ "light": {
+  "dir": [
+   -0.45,
+   1.0,
+   0.6
+  ],
+  "strength": 0.9,
+  "gradient": 0.6,
+  "ao": 0.4,
+  "ao_height": 6.0
+ },
+ "minecraft": {
+  "fps": 20
+ },
+ "render": {
+  "background": "#16283a",
+  "hero": [
+   38,
+   18
+  ],
+  "shadow": 0.4
+ },
+ "palette": {
+  "ramps": {
+   "ink": [
+    "#0e0c10",
+    "#1a171d",
+    "#2a262e"
+   ],
+   "glint": [
+    "#9a9aa4",
+    "#d9d9df"
+   ],
+   "eyewhite": [
+    "#a9aca6",
+    "#d4d6cf",
+    "#f1f1ea"
+   ],
+   "pallid": [
+    "#5e504e",
+    "#776764",
+    "#91807b",
+    "#ab9991",
+    "#c3b1a7",
+    "#d8c8bd",
+    "#ebdfd5"
+   ],
+   "blush": [
+    "#8e5e60",
+    "#a9767a",
+    "#c39294"
+   ],
+   "tooth": [
+    "#a8a59b",
+    "#e6e2d6"
+   ]
+  }
+ },
+ "styles": {
+  "skin": {
+   "ramp": "pallid",
+   "tone": 3.6,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.7
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "belly",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.4,
+     "shift": 1.2,
+     "faces": [
+      "sides",
+      "bottom"
+     ]
+    }
+   ]
+  },
+  "skin_low": {
+   "ramp": "pallid",
+   "tone": 5.0,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.4
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "head": {
+   "ramp": "pallid",
+   "tone": 3.9,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.6
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "belly",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.4,
+     "shift": 1.2,
+     "faces": [
+      "sides",
+      "bottom"
+     ]
+    }
+   ]
+  },
+  "jaw": {
+   "ramp": "pallid",
+   "tone": 3.2,
+   "light": 1.0,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -0.9
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.3
+    },
+    {
+     "id": "falloff",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 1.0,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "inner",
+     "op": "fill",
+     "ramp": "blush",
+     "tone": 0.4,
+     "faces": [
+      "top"
+     ]
+    }
+   ]
+  },
+  "teeth": {
+   "ramp": "tooth",
+   "tone": 1,
+   "light": 0.1,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "art_key": {
+    "y": "tooth:1",
+    "Y": "tooth:0"
+   }
+  },
+  "fin": {
+   "ramp": "blush",
+   "tone": 2,
+   "light": 0.25,
+   "brush": {
+    "off": true
+   },
+   "dither": 0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "art_key": {
+    "m": "blush:2",
+    "r": "blush:1",
+    "e": "pallid:6"
+   }
+  }
+ },
+ "parts": [
+  {
+   "id": "body",
+   "shape": "box",
+   "size": [
+    6,
+    7,
+    8
+   ],
+   "pivot": [
+    0.0,
+    5.5,
+    -1.0
+   ],
+   "style": "skin",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "...dd.",
+       "d...dd",
+       "......",
+       "......",
+       "......",
+       "......",
+       "......"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "........",
+       "......dd",
+       "........",
+       "........",
+       "........",
+       "........",
+       "........"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       ".......d",
+       "d..d....",
+       "........",
+       "........",
+       "........",
+       "........",
+       "........"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       ".....d",
+       "......",
+       "..d...",
+       "......",
+       "......",
+       ".dd...",
+       "..d...",
+       "......"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "belly",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4,
+    1,
+    6
+   ],
+   "pivot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "style": "skin_low"
+  },
+  {
+   "id": "head",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    7,
+    7,
+    6
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    4.0
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    3.0
+   ],
+   "style": "head",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       ".......",
+       "...d...",
+       ".....d.",
+       ".......",
+       ".......",
+       "nnnnnnn",
+       "......."
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       ".......",
+       ".dd...d",
+       "d......",
+       ".......",
+       ".......",
+       ".......",
+       "......."
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "......",
+       "d.Wkh.",
+       "..wkk.",
+       "..wkk.",
+       "...ccc",
+       "...ccc",
+       "......"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "......",
+       ".hkW..",
+       ".kkw..",
+       ".kkw..",
+       "ccc...",
+       "ccc...",
+       "......"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "..d....",
+       ".d.....",
+       "...d...",
+       ".......",
+       "d......",
+       "......."
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "snout",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    5,
+    3,
+    2
+   ],
+   "pivot": [
+    0.0,
+    -0.5,
+    7.0
+   ],
+   "style": "head",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       ".....",
+       ".....",
+       "nnnnn"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "..",
+       "..",
+       "nn"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "..",
+       "..",
+       "nn"
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "jaw",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    -2.0,
+    2.0
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "jaw_plate",
+   "shape": "box",
+   "parent": "jaw",
+   "size": [
+    5,
+    1,
+    6
+   ],
+   "pivot": [
+    0.0,
+    -0.5,
+    3.5
+   ],
+   "style": "jaw"
+  },
+  {
+   "id": "teeth",
+   "shape": "bone",
+   "parent": "jaw",
+   "pivot": [
+    0.0,
+    0.0,
+    6.5
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "teeth_front",
+   "shape": "card",
+   "parent": "teeth",
+   "pivot": [
+    0.0,
+    0.0,
+    0.05
+   ],
+   "offset": [
+    0.0,
+    0.5,
+    0.0
+   ],
+   "style": "teeth",
+   "plane": "xy",
+   "art": [
+    "Y.Y.Y"
+   ]
+  },
+  {
+   "id": "bite",
+   "shape": "bone",
+   "parent": "jaw",
+   "pivot": [
+    0.0,
+    0.5,
+    7.0
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "eye_l",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    3.5,
+    1.5,
+    4.0
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "eye_r",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    -3.5,
+    1.5,
+    4.0
+   ],
+   "style": "skin"
+  },
+  {
+   "id": "tail",
+   "shape": "box",
+   "parent": "body",
+   "size": [
+    4,
+    5,
+    3
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    -4.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    -1.5
+   ],
+   "style": "skin",
+   "paint": {
+    "stamps": [
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "...d",
+       "....",
+       "....",
+       "....",
+       "...."
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "d..",
+       "...",
+       "...",
+       "...",
+       "..."
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "d...",
+       "...d",
+       "...."
+      ],
+      "key": {
+       "k": "ink:0",
+       "W": "eyewhite:2",
+       "w": "eyewhite:1",
+       "h": "glint:1",
+       "l": "pallid:1",
+       "u": "pallid:1",
+       "c": "blush:1",
+       "d": "pallid:2",
+       "n": "pallid:0"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "tail_fin",
+   "shape": "card",
+   "parent": "tail",
+   "pivot": [
+    0.0,
+    0.0,
+    -3.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    -3.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "..eme.",
+    ".emrme",
+    "emrmrm",
+    "mrmrmm",
+    "emrmrm",
+    ".emrme",
+    "..eme."
+   ]
+  },
+  {
+   "id": "fin_l",
+   "shape": "card",
+   "parent": "body",
+   "pivot": [
+    3.0,
+    -1.0,
+    2.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    -40.0,
+    -12.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "mme.",
+    "mrme",
+    "mrrm",
+    "mrme",
+    "mme."
+   ]
+  },
+  {
+   "id": "fin_r",
+   "shape": "card",
+   "parent": "body",
+   "pivot": [
+    -3.0,
+    -1.0,
+    2.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    -2.0
+   ],
+   "rotation": [
+    0.0,
+    40.0,
+    12.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "mme.",
+    "mrme",
+    "mrrm",
+    "mrme",
+    "mme."
+   ]
+  },
+  {
+   "id": "fin_top",
+   "shape": "card",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    3.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    1.5,
+    -2.5
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    ".em...",
+    "emrme.",
+    "mrmrme"
+   ]
+  },
+  {
+   "id": "fin_anal",
+   "shape": "card",
+   "parent": "body",
+   "pivot": [
+    0.0,
+    -3.5,
+    -2.0
+   ],
+   "offset": [
+    0.0,
+    -1.0,
+    -2.0
+   ],
+   "style": "fin",
+   "plane": "yz",
+   "art": [
+    "mrmrm",
+    ".emm."
+   ]
+  }
+ ],
+ "animations": {
+  "swim": {
+   "length": 1.0,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": 22.0,
+      "cycles": 3,
+      "phase": 0.0
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": -22.0,
+      "cycles": 3,
+      "phase": 0.5
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_top",
+     "osc": {
+      "amp": 8.0,
+      "cycles": 3,
+      "phase": 0.1
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_anal",
+     "osc": {
+      "amp": -8.0,
+      "cycles": 3,
+      "phase": 0.3
+     },
+     "axis": "z"
+    },
+    {
+     "parts": [
+      "tail",
+      "tail_fin"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 28,
+      "cycles": 2,
+      "lag": 0.15,
+      "growth": 1.3,
+      "phase": 0.0
+     }
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": -7,
+      "cycles": 2,
+      "phase": 0.05
+     },
+     "axis": "y"
+    },
+    {
+     "part": "head",
+     "osc": {
+      "amp": -3,
+      "cycles": 2,
+      "phase": 0.12
+     },
+     "axis": "y"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": [
+       0,
+       0.3,
+       0
+      ],
+      "cycles": 2,
+      "phase": 0.2
+     },
+     "channel": "position"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "idle": {
+   "length": 2.5,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": 13.2,
+      "cycles": 3,
+      "phase": 0.0
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": -13.2,
+      "cycles": 3,
+      "phase": 0.5
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_top",
+     "osc": {
+      "amp": 4.8,
+      "cycles": 3,
+      "phase": 0.1
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_anal",
+     "osc": {
+      "amp": -4.8,
+      "cycles": 3,
+      "phase": 0.3
+     },
+     "axis": "z"
+    },
+    {
+     "parts": [
+      "tail",
+      "tail_fin"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 10,
+      "cycles": 1,
+      "lag": 0.18,
+      "growth": 1.3,
+      "phase": 0.0
+     }
+    },
+    {
+     "part": "jaw",
+     "osc": {
+      "amp": 6,
+      "cycles": 2,
+      "phase": 0.2,
+      "bias": 4
+     },
+     "axis": "x"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": [
+       0,
+       0.4,
+       0
+      ],
+      "cycles": 1,
+      "phase": 0.0
+     },
+     "channel": "position"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.3
+     },
+     "axis": "x"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "latched": {
+   "length": 2.0,
+   "loop": true,
+   "tracks": [
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -28.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        -28.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        30.0,
+        20.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        30.0,
+        20.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        -30.0,
+        -20.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        0.0,
+        -30.0,
+        -20.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        12.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        12.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "part": "tail",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        -12.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       2.0,
+       [
+        -12.0,
+        0.0,
+        0.0
+       ]
+      ]
+     ]
+    },
+    {
+     "parts": [
+      "tail",
+      "tail_fin"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 14,
+      "cycles": 1,
+      "lag": 0.2,
+      "growth": 1.4,
+      "phase": 0.0
+     }
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 5,
+      "cycles": 1,
+      "phase": 0.1
+     },
+     "axis": "y"
+    },
+    {
+     "part": "body",
+     "osc": {
+      "amp": 4,
+      "cycles": 1,
+      "phase": 0.35
+     },
+     "axis": "z"
+    },
+    {
+     "part": "fin_l",
+     "osc": {
+      "amp": 10,
+      "cycles": 2,
+      "phase": 0.0
+     },
+     "axis": "y"
+    },
+    {
+     "part": "fin_r",
+     "osc": {
+      "amp": -10,
+      "cycles": 2,
+      "phase": 0.5
+     },
+     "axis": "y"
+    },
+    {
+     "part": "head",
+     "keys": [
+      [
+       0,
+       0
+      ],
+      [
+       1.2,
+       0
+      ],
+      [
+       1.3,
+       6
+      ],
+      [
+       1.45,
+       -5
+      ],
+      [
+       1.6,
+       0
+      ],
+      [
+       2.0,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "y"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  },
+  "bite": {
+   "length": 0.4,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        -28.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "position",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        -0.6
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        0.0,
+        1.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fin_l",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        30.0,
+        20.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "fin_r",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        0.0,
+        -30.0,
+        -20.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "head",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        -8.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        4.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        12.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "jaw",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        40.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        -4.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "tail",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0.0,
+        0.0,
+        0.0
+       ]
+      ],
+      [
+       0.12,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "out"
+      ],
+      [
+       0.2,
+       [
+        0.0,
+        0.0,
+        0.0
+       ],
+       "in"
+      ],
+      [
+       0.4,
+       [
+        -12.0,
+        0.0,
+        0.0
+       ],
+       "ease"
+      ]
+     ]
+    },
+    {
+     "part": "body",
+     "channel": "rotation",
+     "keys": [
+      [
+       0.0,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2,
+       [
+        0,
+        0,
+        0
+       ]
+      ],
+      [
+       0.2357,
+       [
+        0,
+        6.112,
+        0
+       ]
+      ],
+      [
+       0.2714,
+       [
+        0,
+        -7.789,
+        0
+       ]
+      ],
+      [
+       0.3071,
+       [
+        0,
+        7.82,
+        0
+       ]
+      ],
+      [
+       0.3429,
+       [
+        0,
+        -6.216,
+        0
+       ]
+      ],
+      [
+       0.38,
+       [
+        0,
+        0,
+        0
+       ]
+      ]
+     ],
+     "ease": "smooth"
+    }
+   ],
+   "_lock": {
+    "lift": null
+   },
+   "grounded": false
+  }
+ }
+}

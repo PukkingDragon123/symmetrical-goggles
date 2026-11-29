@@ -59,7 +59,9 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   `angler_light` block (25%).
 * Bones: `body`, `head`, `jaw`, `teeth`, `stalk`, `stalk_tip`, `lure` (glow), `fin_l`, `fin_r`, `fin_top`, `tail`.
   Clips: `swim` (loop), `idle` (loop), `lunge` (0.6 s), `bite` (0.5 s), `hold` (loop), `lure_flash` (0.8 s).
-  One model, the female drawn at 7x scale.
+  The female is `anglerfish` (drawn at 1.0); the male is its own model `anglerfish_male` (round 2, drawn at 0.3; clips
+  `swim`, `idle`, `latched`, `bite`; locator `bite`), and latched males hang on the female's `latch_l`, `latch_r`,
+  `latch_belly` locators.
 
 ## 4. Lionfish, Nautilus, turtles
 * **Lionfish** (`lionfish`, warm reefs and shipwrecks): striped, frilled with venomous spines; hunts smaller fish
@@ -75,7 +77,8 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   smooth pitch and banking, surfacing to breathe), basking on beaches; clutches of 2-6 eggs (was 1-4) and more common
   spawns on beaches. Killing one drops 1-3 `turtle_shell_shard`; 9 shards craft a Turtle Shell (vanilla
   `turtle_helmet`). Bones: `shell`, `body`, `head`, `flipper_fl`, `flipper_fr`, `flipper_bl`, `flipper_br`, `tail`;
-  clips `idle`, `walk`, `swim`, `bask`, `dig` (laying eggs, 2.0 s). Model names `sea_turtle` and `sea_turtle_baby`.
+  clips `idle`, `walk`, `swim`, `bask`, `dig` (laying eggs, 2.0 s), and (round 2) `hide` (0.5 s, hold the last frame),
+  `hidden` (loop) and `peek` (1.8 s, back out). Model names `sea_turtle` and `sea_turtle_baby`.
 
 ## 5. Turtle Shell armour
 * A full set that looks like an actual turtle shell (3D armour models, not recoloured armour): the vanilla Turtle Shell
@@ -142,7 +145,9 @@ A massive, neutral mob that behaves like a moving block structure.
   tamed whale (one horn per whale, one whale per horn). Blown (by its owner or a trusted player) within 96 blocks, the
   whale turns toward where you look and swims that way; sneak-blow stops it. Placeable as a decorative block (keeps its
   binding).
-* Bones: `body`, `head`, `jaw`, `blowhole`, `fin_l`, `fin_r`, `fluke`, `tail_0`, `tail_1`, `eye_l`, `eye_r`. Clips:
+* Bones: `body`, `head`, `jaw`, `blowhole`, `fin_l`, `fin_r`, `fluke`, `tail_0`, `tail_1` (round 2: `tail_2` between
+  `tail_1` and `fluke`), `eye_l`, `eye_r`. Models `whale` (textures `whale_{slate,blue,dusk,white}.png`, `whale.png` =
+  slate, one `whale_glow.png`) and `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`, `whale_calf_glow.png`). Clips:
   `swim` (loop), `idle` (loop), `breathe` (spout, 2 s), `mouth_open` (1.0 s), `mouth_close` (0.5 s), `lunge` (1.5 s),
   `shake` (2.0 s), `sing` (loop).
 
@@ -190,33 +195,55 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
 ## 12. Art notes for the Java side (creatures)
 Lowpix coordinates (Y up, front +Z, feet at y=0); MC model space is (x, 24-y, -z). Draw every creature with
 `entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. The creatures are in
-the vanilla mob style at **density 1** (one texel per Minecraft pixel): chunky boxes, flat painted dot eyes (the
-`eye_l`/`eye_r` of the anglerfish, lionfish, turtles and whale are empty bones at the painted eyes; the nautilus's are
-small eye bulbs). Every part name of the earlier models still exists (names no longer drawn are empty bones).
-* **Render scales**: anglerfish is built at the **female's** size: female 1.0, male 1/7. Baby turtle built at 2x: draw
-  at 0.5 (if vanilla's 0.3 baby scale stays, use 0.5/0.3). Lionfish 0.6. Nautilus, turtle, whale 1.0. Elder Guardian
-  1.0 (not vanilla's 2.35).
-* **Anglerfish** (26 x 39 x 52 px, texture 128x256): locators `mouth` (0,10,12) for the grabbed player, `lure`
-  (0,32.8,19.5) for the moving light; halo cards drawn only by the eyes pass (pulse/flare by scaling the eyes-pass
+the vanilla mob style at **density 1** (one texel per Minecraft pixel), except where noted (round 2: the adult turtle
+and the Elder Guardian are density 2). Eyes are painted flat on the head (the `eye_l`/`eye_r` of the anglerfish,
+lionfish, turtles and whale are empty bones at the painted eyes); the turtles, the lionfish and the male anglerfish
+have vanilla-like eyes (a black pupil with the white behind it). Every part name of the earlier models still exists
+(names no longer drawn are empty bones).
+* **Render scales**: anglerfish female 1.0; the male is its own model `anglerfish_male` drawn at 0.3
+  (`Anglerfish.MALE_SCALE`). Baby turtle built at 2x: draw at 0.5. Lionfish 0.6. Turtle, whale, calf 1.0. Elder
+  Guardian 1.0 (not vanilla's 2.35).
+* **Anglerfish** (female, 26 x 39 x 52 px, texture 128x256): locators `mouth` (0,10,12) for the grabbed player, `lure`
+  (0,32.8,19.5) for the moving light, and (round 2) `latch_l` (9,12,-6), `latch_r` (-9,12,-6), `latch_belly`
+  (0,6,-8) where latched males hang on; halo cards drawn only by the eyes pass (pulse/flare by scaling the eyes-pass
   RGB). Clips swim 1.6, idle 4.0 (loops), lunge 0.6, bite 0.5, hold 1.0 (loop), lure_flash 0.8.
+* **Anglerfish male** (`anglerfish_male`, round 2; 12 x 12 x 26 px built, texture 64x64, body pivot y 5.5): a small,
+  pale, big-eyed fish with hooked denticles and no lure. Bones body, head, jaw, teeth, fin_l/r, fin_top, fin_anal,
+  tail, tail_fin, eye_l/r; locator `bite` (0,4,12), the jaw's tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops: hung
+  on by the jaws, the body trailing back and down about 30 degrees), bite 0.4 (latching on). To ride a female: put its
+  `bite` on one of her latch locators, facing into her skin.
 * **Lionfish** (23 x 24 x 25 px, texture 64x64): `fins` (fin_l/r), `spines` (spine_0..5). Clips swim 2.0 (loop),
   hunt 0.5, flare 0.8.
 * **Nautilus** (18 x 29 x 34 px, texture 128x128): toggle `saddle`; `rider` locator (0,26,-3) ~1.6 blocks up;
   `tentacle_0..7` (+`_tip`). Clips idle 3.0, swim 1.2 (loops), dash 0.5.
-* **Sea turtles** (`sea_turtle` 49 x 11 x 38 px, texture 128x128; `sea_turtle_baby` 31 x 9 x 25 px, 64x128):
-  `neck`->`head`, `jaw`, flipper joints, eyelids `lid_l/r` (1-px lid ridges; scale y up to shut). Clips idle 4.0,
-  walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0.
-* **Elder Guardian** (51 x 42 x 70 px, texture 128x256): `eye` (a flat glowing eye), `pupil` (card; scale <1 =
-  contracted), `spikes` (spike_0..11 with `_mid`,`_tip`; extend by adding outward*px, directions in MC space:
-  0 (-.41,-.91,-.09), 1 (-.2,-.98,0), 2 (0,-1,-.05), 3 (.2,-.98,0), 4 (.41,-.91,-.09), 5 (.93,-.33,.19),
-  6 (.92,.28,.28), 7/8 as 5/6 with x negated, 9 (-.36,.89,.27), 10 (.36,.89,.27), 11 (0,-.57,.82)), `tail_0..3`,
-  `fin_l/r`, `brow` (slides down 7 px to shut), `lids`, `jaw`; locators `mouth` (0,10.4,15) bubbles, `laser`
-  (0,16.4,14.2) beam. Clips idle 4.0, swim 1.6 (loops), bubble 1.0 (shots at .45/.60/.75), stare 2.5 (telegraph
-  0-2.0, beam at 2.0, hold last frame), tail_whip 1.0 (wind-up 0-.4, spin .4-.75), death 2.0 (hold last frame).
-* **Whale** (a block-scale sperm whale, density 1; texture 2048x512): 13 x 6 x 28 blocks with fins and fluke (body
-  9 x 6), every main box whole blocks on the deck's grid. Locators `spout` (16,81,196) (the blowhole, on the snout's
-  top at the front left), `mouth` (0,28,168), `deck` (0,96,20) = MC (0,-72,-20): the centre of the 9 x 21 deck; the
-  back is flat at y=96 (6 blocks up) over x -72..72, z -148..188, exactly the deck, and its cells line up 1:1 with
-  the whale's blocks. Attach the deck mesh to `deck`'s transform. Extras `throat`, `fluke_l/r`, `dorsal`. Clips swim
-  4.0, idle 6.0, sing 8.0 (loops), breathe 2.0 (spout 0.55-1.0), mouth_open 1.0 (hold), mouth_close 0.5, lunge 1.5
-  (gape .3-.85, shut ~1.05), shake 2.0 (rolls +-22 deg).
+* **Sea turtles** (round 2: `sea_turtle` density 2, 64 x 15 x 51 px, texture 256x512; `sea_turtle_baby` density 1
+  built at 2x, 39 x 11 x 27 px, texture 128x128): a fat dome of rotated scute plates (`vertebral_0..4`,
+  `costal_l0..3`/`_r0..3`, `marginal_0..n`, `core_*` under them, all on `shell`), the plastron is `body`;
+  `neck`->`head` (+`crown`, `snout`, `beak`), `jaw`, flipper joints (`flipper_f?`, `_tip`, `_end`; `flipper_b?`,
+  `_end`), `tail`, brow scales `lid_l/r` (scale y up about 3.4 to shut). Clips idle 4.0, walk 1.6, swim 2.0 (baby
+  1.2), bask 5.0 (loops), dig 2.0, hide 0.5 (one-shot: hold its last frame while hidden), hidden 3.0 (loop: the
+  hidden pose breathing, a nervous shiver), peek 1.8 (from hidden: the head creeps out, looks left and right, then
+  everything comes out to the rest pose).
+* **Elder Guardian** (round 2: density 2, 64 x 47 x 90 px, texture 512x512): `eye` (a giant flat glowing eye, 16 x 10
+  px, teal and gold rings), `pupil` (a slit card 2 x 9 px; scale x < 1 to narrow it), `spikes` (spike_0..11 with
+  `_mid`,`_tip`; same outward directions as before, extend by adding outward*px, in MC space: 0 (-.41,-.91,-.09),
+  1 (-.2,-.98,0), 2 (0,-1,-.05), 3 (.2,-.98,0), 4 (.41,-.91,-.09), 5 (.93,-.33,.19), 6 (.92,.28,.28), 7/8 as 5/6 with
+  x negated, 9 (-.36,.89,.27), 10 (.36,.89,.27), 11 (0,-.57,.82)), `tail_0..3`, `fin_l/r`, `brow` (the forehead plate:
+  slides down EYE_H = 10 px to shut the eye), `lids` (the lower lid), `jaw` (toothed), `crest`; locators `mouth`
+  (0,8.55,21) bubbles, `laser` (0,16.05,16.1) beam. Clips idle 4.0, swim 1.6 (loops), bubble 1.0 (shots at
+  .45/.60/.75), stare 2.5 (telegraph 0-2.0, beam at 2.0, hold last frame), tail_whip 1.0 (wind-up 0-.4, spin
+  .4-.75), death 2.0 (hold last frame). Glow ramps `prism`, `sungold` (the eye).
+* **Whale** (round 2: a block-scale sperm whale, density 1, texture 1024x2048, about 15 x 6 x 33 blocks with the
+  flippers and flukes, body 9 x 6): the deck is unchanged: the back is flat at y=96 (6 blocks up) over x -72..72,
+  z -148..188, and its cells line up 1:1 with the whale's head and body blocks; nothing stands on it. Locators `spout`
+  (16,81,196) (the blowhole, on the snout's top at the front left), `mouth` (0,28,168), `deck` (0,96,20) = MC
+  (0,-72,-20): the centre of the 9 x 21 deck. Attach the deck mesh to `deck`'s transform. Extras `throat`,
+  `fin_l/r_tip`, `fluke_l/r`, `dorsal`, `tail_2`, `rostrum`. Four colour variants on the one model:
+  `whale_{slate,blue,dusk,white}.png` (`whale.png` is slate); one glow layer for all, `whale_glow.png` (faint
+  flank freckles). Clips swim 4.0, idle 6.0, sing 8.0 (loops), breathe 2.0 (spout 0.55-1.0), mouth_open 1.0 (hold),
+  mouth_close 0.5, lunge 1.5 (gape .3-.85, shut ~1.05), shake 2.0 (rolls +-22 deg).
+* **Whale calf** (`whale_calf`, round 2; density 1, about 5.5 x 2.6 x 11.5 blocks with fins and flukes, texture
+  512x256): the same bones and clips as the whale (swim 2.4 s), no deck; locators `spout` (6,34,69), `mouth`
+  (0,9,58). Textures `whale_calf_{slate,blue,dusk,white}.png` (`whale_calf.png` = slate), glow `whale_calf_glow.png`.
+* **Calm Seas** (round 2): potion colour `0x5FC9B8` (a soft sea-foam teal); effect icon
+  `textures/mob_effect/calm_seas.png` (18 x 18). Item `textures/item/ambergris.png`.
