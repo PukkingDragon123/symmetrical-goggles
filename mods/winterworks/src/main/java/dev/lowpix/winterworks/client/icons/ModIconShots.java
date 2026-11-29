@@ -65,7 +65,7 @@ public final class ModIconShots {
             {"cursed_elixir", "potion"},
             {"angler_lure", "spider_eye"}, {"raw_anglerfish", "cod"},
             {"cooked_anglerfish", "cooked_cod"}, {"anglerfish_bucket", "cod_bucket"}, {"lionfish", "tropical_fish"},
-            {"cooked_lionfish", "cooked_cod"}, {"lionfish_dart", "arrow"}, {"elder_guardian_eye", "ender_eye"},
+            {"cooked_lionfish", "cooked_cod"}, {"elder_guardian_eye", "ender_eye"},
             {"guardian_scale", "armadillo_scute"}, {"turtle_shell_shard", "turtle_scute"},
             {"turtle_shell_chestplate", "turtle_helmet"}, {"turtle_shell_leggings", "iron_leggings"},
             {"turtle_shell_boots", "iron_boots"}, {"nautilus_horn", "nautilus_shell"},

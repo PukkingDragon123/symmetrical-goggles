@@ -90,7 +90,6 @@ VANILLA = {
                        "d6c5ad d8d8d8 ffffff",
     "item/cooked_cod": "000000 6b442b 986d4e b18953 ae8b67 c6a271 cfb88c d6c5ad e2e5c6",
     "item/tropical_fish": "000000 692e09 a44222 bb502c df590a f46f20 f58a48 ebb08f efbda1 fbd8c2",
-    "item/arrow": "281e0b 3f3f3f 444444 896727 969696 c6c6c6 d8d8d8 e0e0e0 ffffff",
     "item/armadillo_scute": "5c2d30 713e3e 824848 965954 a06460 b67b76 c68884",
     "item/turtle_scute": "206a43 297d49 388d3a 3fa442 47bf4a",
     "item/iron_chestplate": "191919 2d2d2d 6b6b6b 969696 c6c6c6 d8d8d8 ffffff",
@@ -306,10 +305,6 @@ FAMILIES = [
         "cooked_lionfish": [ramp("692e09 a44222 bb502c", "692e09>3a1e10 bb502c>74401e"),
                             ramp("df590a f46f20 f58a48", "df590a>8a5228 f58a48>b47e48"),
                             ramp("ebb08f efbda1 fbd8c2", "ebb08f>cfae86 fbd8c2>e8d4b4")]}),
-    Family("arrow", ["item/arrow"], {
-        "lionfish_dart": [ramp("281e0b 896727", "281e0b>2a0d10 896727>922623"),
-                          ramp("444444 969696 d8d8d8 ffffff", "444444>5a1a1c 969696>b04a40 ffffff>fffaf0"),
-                          ramp("3f3f3f c6c6c6 e0e0e0", "3f3f3f>6e1a1c e0e0e0>f6e6d2")]}),
     Family("armadillo_scute", ["item/armadillo_scute"], {
         "guardian_scale": [Ramp(VANILLA["item/armadillo_scute"], VANILLA["item/armadillo_scute"],
                                 "0e2628 1d4746 2b6660 3c867a 4a9a8a 55a591 78c3aa")]}),
@@ -581,7 +576,6 @@ ICONS = {
     "cooked_anglerfish": [S("cooked_cod", "item/cooked_cod", "anglerfish")],
     "lionfish": [S("tropical_fish", "item/tropical_fish", "lionfish"), f"{M}:item/mark/lionfish_spines"],
     "cooked_lionfish": [S("tropical_fish", "item/tropical_fish", "cooked_lionfish")],
-    "lionfish_dart": [S("arrow", "item/arrow", "lionfish_dart")],
     "elder_guardian_eye": [S("ender_eye", "item/ender_eye", "elder_guardian_eye")],
     "guardian_scale": [S("armadillo_scute", "item/armadillo_scute", "guardian_scale"), f"{M}:item/mark/guardian_spike"],
     "turtle_shell_shard": [S("turtle_scute", "item/turtle_scute", "turtle_shell_shard")],
@@ -682,6 +676,11 @@ def write_all():
         p = ASSETS / rel
         if p.exists():
             p.unlink()
+    owned = set(images())
+    for folder in ("textures/palette", "textures/item/mark", "textures/mark"):   # these folders are ours alone
+        for p in (ASSETS / folder).glob("*.png"):
+            if f"{folder}/{p.name}" not in owned:
+                p.unlink()
     write_data()
 
 

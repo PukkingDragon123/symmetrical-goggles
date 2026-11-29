@@ -741,52 +741,56 @@ FLAME32_FLICK = """
 ..abbccba
 ...aabba.
 """
-FLAME_AT = (11, 7)
-# the horned eye: G/y gold (lit/shade) lids and horns, F/f ember iris (light/dark), x the slit pupil
+FLAME_AT = (16.5, 11.5)
+# the horned eye: G/y gold (lit/shade) lids and horns, F/f ember iris (light/dark), x the slit pupil. Drawn for the
+# cover's slant: bold horns and lids, so they stay whole once laid on the cover
 EYE32 = """
 G.........y
 GG.......yy
 .GG.....yy.
-..GGGGyyy..
-.GFFFxFFfy.
-GfFFFxFFfyy
-.GfFFxFffy.
+.GGGGyyyyy.
+GFFFFxFFFfy
+GFFFFxFFffy
+GfFFFxFFffy
+.yfffffffy.
 ..yyyyyyy..
 """
 EYE32_HALF = """
 G.........y
 GG.......yy
 .GG.....yy.
-..GGGGyyy..
 .GGGGyyyyy.
-GfFFFxFFfyy
-.yyyyyyyyy.
+GGGGGyyyyyy
+GGGGGyyyyyy
+GfFFFxFFffy
+.yfffffffy.
 ..yyyyyyy..
 """
 EYE32_SHUT = """
 G.........y
 GG.......yy
 .GG.....yy.
-..GGGGyyy..
-.GGGGGyyyy.
-GyyyyyyyyyY
+.GGGGyyyyy.
+GGGGGyyyyyy
+GGGGGyyyyyy
+GGGGyyyyyyy
 .yyyyyyyyy.
 ..YYYYYYY..
 """
-EYE_AT = (11, 7)
-# the hidden sigil: i its lines, j the spark at its heart
+EYE_AT = (16.5, 11.5)
+# the hidden sigil: i its lines, j the spark at its heart: a square rune whose strokes run along the cover's own edges
 SIGIL32 = """
-....i....
-...i.i...
-..i...i..
-.i..j..i.
-i..jjj..i
-.i..j..i.
-..i...i..
-...i.i...
-....i....
+iiii.iiii
+i.......i
+i..iii..i
+i.i...i.i
+..i.j.i..
+i.i...i.i
+i..iii..i
+i.......i
+iiii.iiii
 """
-SIGIL_AT = (12, 7)
+SIGIL_AT = (16.5, 11.5)
 FLAME32_LEVELS = [dict(a="#0a5862", b="#13878f", c="#33bdbd", d="#7ee6df"),
                   dict(a="#0c6c75", b="#1caeb5", c="#5be9e4", d="#d4fffa"),
                   dict(a="#10858e", b="#2cc9cf", c="#84f7f2", d="#ffffff"),
@@ -799,14 +803,51 @@ SIGIL32_LEVELS = [dict(i="#2a2140", j="#30264a"), dict(i="#3f3162", j="#54417f")
                   dict(i="#5a4590", j="#8063c8"), dict(i="#7759b4", j="#c2a6f6")]
 WISP = {"v": "#9af3ee", "V": "#2f9ea4"}           # soul wisps (cursed_book)
 PAGE_GLOW = [{}, {}, {"W": "#d9f1e9", "w": "#b9dcd5"}, {"W": "#bdf6ee", "w": "#8fe0db", "Q": "#a9d8d0"}]
-SHADOW = {"S": "#000000", "z": "#33285a", "Z": "#7a62c0"}   # the creeping shadow, its smoky rim and its tip (hidden)
+SHADOW = {"S": "#120d1b", "z": "#33285a", "Z": "#7a62c0"}   # the creeping shadow, its smoky rim and its tip (hidden)
 CLASP = {"K": "#5a300e", "A": "#c48a2c", "B": "#f2cc62"}
 
 
+# The emblem lies ON the cover like a decal, in the cover's own 3/4 perspective: drawn upright above, it is laid onto
+# the cover plane with its right along the cover's 1:1 edges (toward the fore-edge) and its up along the spine's 2:1
+# edges (toward the book's head), foreshortened as the cover is. One emblem column steps DECAL_RIGHT on the 32 px
+# book, one row DECAL_DOWN; `at` is the emblem's centre on the cover.
+DECAL_RIGHT = (0.85, 0.85)
+DECAL_DOWN = (-1.1, 0.55)
+
+
+def decal(grid, at):
+    """{(x, y): ch}: the emblem as the cover shows it. Each cover pixel takes the emblem pixel most of it falls on (3 x 3
+    samples; an edge pixel half covered keeps the emblem's rim, so 1 px lines survive the slant)."""
+    rows = parse(grid)
+    h, w = len(rows), len(rows[0])
+    (ax, ay), (bx, by) = DECAL_RIGHT, DECAL_DOWN
+    det = ax * by - ay * bx
+    cx, cy = at
+    out = {}
+    for y in range(32):
+        for x in range(32):
+            votes = {}
+            for sy in (-1 / 3, 0, 1 / 3):
+                for sx in (-1 / 3, 0, 1 / 3):
+                    dx, dy = x + sx - cx, y + sy - cy
+                    i = round((dx * by - dy * bx) / det + (w - 1) / 2)
+                    j = round((ax * dy - ay * dx) / det + (h - 1) / 2)
+                    ch = rows[j][i] if 0 <= i < w and 0 <= j < h else "."
+                    votes[ch] = votes.get(ch, 0) + 1
+            ink = {k: v for k, v in votes.items() if k != "."}
+            if ink and (votes.get(".", 0) < 6 or len(ink) == 1 and max(ink.values()) >= 4):
+                out[(x, y)] = max(sorted(ink), key=lambda k: ink[k])
+    return out
+
+
 def book32(name, palette, emblem, at, extra=()):
-    """One 32 px book frame: the base, an embossed emblem, then extra (x, y, ch) pixels (wisps, clasp, shadow)."""
+    """One 32 px book frame: the base, the emblem laid on the cover and embossed, then extra (x, y, ch) pixels
+    (wisps, clasp, shadow)."""
     g = book32_base()
-    emboss(g, stamp(g, emblem, *at))
+    cells = decal(emblem, at)
+    for (x, y), ch in cells.items():
+        g[y][x] = ch
+    emboss(g, set(cells))
     for x, y, ch in extra:
         g[y][x] = ch
     return img("\n".join("".join(r) for r in g), palette, (32, 32), name)
@@ -814,8 +855,8 @@ def book32(name, palette, emblem, at, extra=()):
 
 # cursed_book: two soul wisps peel off the flame's tip, curl up over the top corner and fade (head v, tail V); the
 # flame's tip flicks every other beat. 12 frames.
-WISP_A = [(19, 6), (20, 5), (20, 4), (19, 3), (18, 2), (18, 1)]
-WISP_B = [(12, 9), (11, 8), (11, 7), (12, 6), (13, 5), (13, 4)]
+WISP_A = [(24, 10), (25, 9), (25, 8), (24, 7), (24, 6), (25, 5)]
+WISP_B = [(22, 9), (22, 8), (21, 7), (21, 6), (22, 5), (22, 4)]
 
 
 def wisps(f):

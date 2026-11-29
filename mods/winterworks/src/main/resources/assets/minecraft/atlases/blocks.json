@@ -323,16 +323,6 @@
     {
       "type": "paletted_permutations",
       "textures": [
-        "minecraft:item/arrow"
-      ],
-      "palette_key": "winterworks:palette/arrow_key",
-      "permutations": {
-        "winterworks_lionfish_dart": "winterworks:palette/arrow_lionfish_dart"
-      }
-    },
-    {
-      "type": "paletted_permutations",
-      "textures": [
         "minecraft:item/armadillo_scute"
       ],
       "palette_key": "winterworks:palette/armadillo_scute_key",

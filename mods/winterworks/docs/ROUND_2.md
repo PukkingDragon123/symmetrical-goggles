@@ -73,10 +73,16 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
      cracks stacked over its texture (`winterworks:overlay`, client.icons.OverlaySource; `textures/mark/`).
    * The Amberwood door and trapdoor blocks are vanilla's oak ones in Amberwood colours, and the Amberwood Bloom's
      plant is the cherry sapling in cream and amber, so blocks and icons match.
-   * No counterpart: the Frost Mauler fang is redrawn in vanilla's manner. Untouched: the 32 px animated cursed and
-     hexed books, spawn eggs (vanilla's template), block-model items, the 3D items' GUI icons (hex core, elixir jar,
-     hexing table, soul tank, snowball launcher, fang dagger), the End Bloom and End grasses (their blocks' own art),
-     tube worms.
+   * No counterpart: the Frost Mauler fang is redrawn in vanilla's manner. Kept as drawn: block-model items, the hex
+     GUI icons (hex core, elixir jar, hexing table, soul tank), the End Bloom and End grasses (their blocks' own art),
+     tube worms; weapon icons are the WEAPONS owner's. Spawn eggs stay vanilla's tinted template.
+   * **No black outlines** (the user's rule): outline tones are darker shades of the colour they rim, never below
+     ~15 % value. Our palettes lift vanilla's darkest tones where needed (vanilla's own bowl and leather-overlay rims
+     included); the hex GUI icons and the books outline in a dark tone of their own colour; dark spawn egg colours are
+     lifted so the tinted rim stays a colour. tests/test_winterworks_icons.py checks every icon, frame and spawn egg.
+   * **The book emblems lie on the cover** (the 32 px cursed and hexed books): each emblem is drawn upright and laid
+     onto the slanted cover plane like a decal (its right along the cover's 1:1 edges, its up along the spine's 2:1
+     edges toward the book's head; `decal` in winterworks_hex_art.py), every animation frame alike.
    * The table (item -> vanilla texture, palettes, marks) is `examples/src/winterworks_vanilla_icons.py`
      (`--preview DIR` simulates every icon against the game's textures from the Gradle cache, to study);
      `tools/data_icons.py` writes the atlas sources and item models last in gen_data.py. The other art scripts still

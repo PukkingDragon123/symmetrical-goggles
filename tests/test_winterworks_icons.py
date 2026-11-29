@@ -137,7 +137,7 @@ class NoBlackOutlineTest(unittest.TestCase):
     """The user's rule: no icon in the mod has a black or near-black outline."""
     # weapon icons (being redone by the weapons owner) and particle-only textures of 3D items (never a GUI icon)
     ELSEWHERE = {"fang_dagger", "snowball_launcher", "netherite_spear_icon", "monolith_wand_icon",
-                 "obsidian_shield_icon", "end_glider_icon", "locomotive", "dragon_locomotive", "fox_cart",
+                 "obsidian_shield_icon", "end_glider_icon", "lionfish_dart", "withered_glaive", "locomotive", "dragon_locomotive", "fox_cart",
                  "zombie_cart"}
 
     def test_drawn_icons(self):
