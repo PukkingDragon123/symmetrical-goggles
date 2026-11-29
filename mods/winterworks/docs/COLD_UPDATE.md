@@ -166,14 +166,14 @@ exported with `python -m lowpix mc export`. lowpix space: Y up, ground y=0, the 
 ## 9. Fang Daggers (`fang_dagger`, made from a `mauler_fang`, a `polar_bear_fur` and a stick)
 
 * Recipe (vertical): fang / fur / stick, makes one dagger. The boss drops two fangs: two daggers.
-* One dagger: a fast knife (5 damage, 2.0 attacks/s), normal crits.
-* **Dual wield** (one in each hand): **frenzy**: each attack is a quick hit (3 damage + enchantments) that
+* One dagger: a fast knife (4.5 damage, 2.0 attacks/s; 5 before round 4's nerf), normal crits.
+* **Dual wield** (one in each hand): **frenzy**: each attack is a quick hit (2.7 damage + enchantments) that
   alternates hands and ignores invulnerability frames; the first hits come every 2 ticks, every hit adds fatigue
   (+0.12), and the gap grows to 10 ticks as fatigue reaches 1. Fatigue drains (0.01/tick) after 1 s without
   attacking. Exhausted (fatigue 1): the daggers swing like one slow dagger (vanilla attack); a jumping (falling)
   hit is then a **Fang Crit**: 2x damage, Frostbite 3 s, ice crit burst.
 * **Pounce**: dual wield, sneak + jump on the ground: leap forward (1.3 horizontal, 0.42 up), hitting everything
-  you pass for up to 5 rapid hits (3 damage each). Costs 0.35 fatigue, 40-tick cooldown.
+  you pass for up to 5 rapid hits (2.7 damage each). Costs 0.35 fatigue, 40-tick cooldown.
 * VFX: `frost_slash` on every hit, `ice_crit` on crits, a snowflake trail while pouncing, frost breath.
 * Model `fang_dagger` (item, bone `dagger`): a huge curved fang as the blade (ivory, frost-blue edge),
   a guard of ice crystals, a polar-fur grip, a bone pommel. 2D icon `item/fang_dagger`.

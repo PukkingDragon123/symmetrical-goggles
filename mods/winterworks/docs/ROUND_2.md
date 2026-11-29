@@ -115,8 +115,9 @@ item is used (swing, charge, fire). Keep the existing 3D ones; fix any that look
    * Look: wings of floating asteroid and meteorite fragments held together by glowing violet energy membranes; a
      rocky handle bar. It leaves an **asteroid trail** in flight (small tumbling rock-chunk particles, violet sparks,
      ember streaks at high speed).
-   * **Charge instead of durability.** The item bar is a **glowing purple charge bar** (pulsing colour) and never
-     breaks the item. Flight drains charge. At 0 it can't glide.
+   * **Charge instead of durability.** The item bar is a **glowing purple charge bar** (pulsing colour). Flight
+     drains charge. At 0 it can't glide. (Round 4: the charge is now End Power, shared by all End gear, and at 0 the
+     glider is Depleted until repaired with Enderfly Wings: END_UPDATE.md section 19.)
    * **Recharge** is slow by design: it only recharges **in the End**, while in your inventory, from empty to full in
      about 30 real minutes. **Eating an End Bulb** anywhere restores 25% to every glider in your inventory. No repair
      with phantom membrane.

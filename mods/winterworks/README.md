@@ -249,8 +249,10 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   **Monolith Brute**: a giant obsidian golem (2.5 x 5 blocks, a boss bar) with three gem eyes, giant arms ending in
   stone gauntlets and a tower shield that blocks everything from the front until an axe staggers it or you flank it;
   it punches, shield-bashes, slams the ground, grabs and throws. Brutes also guard the tower and the Obsidian Ruins.
-  Their **Monolith Plates** make the Obsidian Shield, and their **Monolith Crest**, an Obsidian Shield and a plate make
-  the **Monolith Bulwark**, a tower shield that blocks a wider arc with a stronger shockwave.
+  Their **Monolith Plates** make the Obsidian Shield; the **Monolith Crest** (only the Monolith drops it), an Obsidian
+  Shield and a plate make the **Monolith Bulwark**, a tower shield that blocks a wider arc with a stronger shockwave.
+* **End Power**: all End gear (glider, wand, shields) runs on it instead of durability, and breaks into *Depleted*
+  (kept, but useless) when it runs out; repair it with its own material, recharge it in the End, fast under an eclipse.
 * Obsidian and meteorite building sets, Obsidian Ruins and End Shrines.
 
 ## 0.4 fixes
@@ -289,7 +291,7 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 
 * **The End Glider is an asteroid glider**: wings of floating meteorite fragments held together by glowing violet
   energy, leaving a trail of tumbling rock chips, violet sparks and, at speed, ember streaks. It runs on **charge** (a
-  pulsing purple bar; it never breaks) that refills only in the End, slowly, or by a quarter when you eat an End Bulb;
+  pulsing purple bar; since round 4 its End Power, below) that refills only in the End, slowly, or by a quarter when you eat an End Bulb;
   its wings fade, drift apart and flicker as it runs down. Fly too fast and it heats up (a gauge by the hotbar, red-hot
   wings) until it **overheats**: it cuts out and sets you on fire until it cools. Screenshots: `docs/screenshots/glider_v2_*`.
 * **End Blooms** are now weird alien root blooms (a tangle of pale roots round a violet bulb that splits open on a
@@ -336,7 +338,7 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
   arrows are blocked; flank it, or shatter it with an axe), and it punishes: punches, bashes, grabs and throws, and
   two-fisted slams that crack the floor with a flash and a shockwave. It keeps the
   Monolith Tower's door and the Obsidian Ruins, roams the Dead End, and joins the Monolith's second phase. It drops
-  Monolith Plates (a new Obsidian Shield recipe), always its Monolith Crest, and sometimes a Monolith Eye.
+  Monolith Plates (a new Obsidian Shield recipe) and sometimes a Monolith Eye.
 * **The Monolith Bulwark** (Monolith Crest + Obsidian Shield + Monolith Plate in a smithing table): the Obsidian Shield
   grown into a tower shield: its obsidian plates and round eye in a meteorite and gold rim with crystal studs, two
   gauntlets gripping it, purple energy in the seams; alive in the hand (it looks about and blinks, clenches and glares
@@ -352,6 +354,23 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 |---|---|
 | ![The Monolith and its great serpent](docs/screenshots/brute_monolith_serpent.png) | ![A cobra flares its hood](docs/screenshots/brute_cobra_warn.png) |
 | ![The Cobra Strike](docs/screenshots/brute_cobra_strike.png) | ![The Venom Spit](docs/screenshots/brute_cobra_venom_spit.png) |
+
+## End Power, the obsidian crust and the weapon nerf ([docs/END_UPDATE.md](docs/END_UPDATE.md) sections 19 and 20)
+
+* **The Bulwark is earned from the boss**: the Monolith Crest, its smithing template, drops only from the Monolith
+  (always one), no longer from the Brute.
+* **End Power** on every End item (End Glider, Monolith Wand, Obsidian Shield, Monolith Bulwark) instead of durability:
+  a pulsing purple bar and an `End Power: n%` tooltip. Flight, casting, charging, blocking and shockwaves drain it. At 0
+  the item **breaks into Depleted**: it stays in your inventory but does nothing, with a dim bar, a dark "Depleted"
+  tooltip and a dulled slot. **Repair** it with its own material in an anvil, or click the material onto it: Obsidian
+  Shards (+25%) or Monolith Plates (+50%) for the shields, Enderfly Wings (+25%) for the glider, a Monolith Eye (full)
+  for the wand. **Recharge**: slowly in the End, **fast under an End Eclipse** (full in about 2 minutes), and an End
+  Bulb adds a quarter; a Depleted item needs a repair first. Old worn items convert to the same share of power.
+* **Petrification looks like stone growing over you**: an obsidian crust spreads up the mob (or player) from the
+  feet in about a second, the mob showing through the gaps until it closes, with glowing violet cracks and small
+  crystal shards jutting out; when it ends it shatters into chips with a glassy crack.
+* **Weapons a little weaker** (about 10-20%): the wand's meteorite (12, a 16 s cooldown) and its petrification (8 s),
+  the Withered Javelin, the Fang Daggers, the shields' shockwaves, the Snowball Launcher and Lionfish Darts.
 
 ## The Withered Javelin
 

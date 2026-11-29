@@ -387,16 +387,16 @@ with its own way of fighting, like the mace: thrown, combo-driven, with a unique
   It repairs with blaze rods.
 * **Throw.** Hold use to charge (0.3 s for a throw, 0.8 s for a full charge, which rings and trembles), let go to throw.
   It flies fast and flat (up to 3.2 blocks a tick, a fifth of an arrow's drop) on a soul-fire trail and sticks where it
-  lands; only its thrower can pick it up, and it never despawns while it waits. Thrown hits deal 10 (less on a short
-  charge); a melee jab deals 9 and drives the javelin straight out (no sword arc).
+  lands; only its thrower can pick it up, and it never despawns while it waits. Thrown hits deal 8.5 (less on a short
+  charge); a melee jab deals 7.7 and drives the javelin straight out (no sword arc). (Round 4 nerf: was 10 and 9.)
 * **Soul Heat (the combo).** Each hit (a strong jab or a thrown hit) within 4 s of the last adds a stack, up to 3,
   shown on the item (its icon and its 3D head glow soul-fire teal, hotter per stack) and as three small HUD pips under
   the crosshair (they pulse when a full charge is ready to spend them and blink in the window's last second). A
   **full-charge throw spends them all**: 1 sets the javelin and what it hits alight with soul fire; 2 also pierces
-  through to a second target; 3 also detonates a **soul-fire burst** where it stops (up to 8 damage in 3 blocks,
+  through to a second target; 3 also detonates a **soul-fire burst** where it stops (up to 6.8 damage in 3 blocks,
   soul fire, knockback; never the thrower, their allies or pets; no block damage). A spending throw builds no heat.
 * **The Plunge (its unique ability).** Throw it while airborne, looking steeply down: it drives straight down, you are
-  pulled down after it, and you land in a **shockwave** scaled by the fall (4 damage plus 1.5 a block, up to 30;
+  pulled down after it, and you land in a **shockwave** scaled by the fall (85% of 4 damage plus 1.5 a block, up to 30;
   2.5 to 8 blocks across; knockback, the mace's dust, a ring of soul fire). That landing takes no fall damage, and you
   land on your javelin.
 * **Recall.** Sneak-use with an empty main hand pulls every javelin of yours within 64 blocks home along a **chain of

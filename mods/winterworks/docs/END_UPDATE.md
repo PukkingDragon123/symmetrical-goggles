@@ -88,7 +88,7 @@ Moth-like evolutions of Endermites, 0.7 x 0.6, flying, 10 health. Born from matu
   600-tick fades. The Ender Dragon's second phase starts one (see 10). `/winterworks eclipse start [seconds]|stop`.
 * A massive moon rises in the End sky: a dark disc with a blazing violet-gold corona, the sky shading from deep violet
   to magenta, the End lit brighter with a violet-gold tint and matching fog. A soft ambient chime.
-* End Blooms open; Enderflies swarm them.
+* End Blooms open; Enderflies swarm them. End gear in a player's inventory recharges fast (full in 2 minutes; section 19).
 * API: `Eclipse.isActive(Level)`, `Eclipse.fraction(Level)` (0..1 with fades; client and server),
   `Eclipse.start(ServerLevel, int ticks)`, `Eclipse.stop(ServerLevel)`.
 
@@ -139,9 +139,9 @@ It breathes, glares, treads heavily, and rears high before it slams.
   (loop), `rise` (2.0 s), `idle`, `walk`, `slam` (1.2 s, the impact at 0.68 s), `settle` (1.5 s). Glow: the iris and
   every crying-obsidian texel.
 * **Obsidian Shield** (`obsidian_shield`; 6 shards + 1 iron ingot, shield shape, or `SPS` / `SPS` / ` S ` with
-  S obsidian_shard and P `monolith_plate` (section 18); 1008 durability, repaired with shards or plates): a shield that
+  S obsidian_shard and P `monolith_plate` (section 18); End Power, not durability: section 19): a shield that
   reflects 50% of blocked damage back at the attacker, and when you start blocking while sneaking, releases a knockback
-  shockwave (radius 4.5, 4 damage, no block damage; 5 s cooldown). The high-resolution 3D model (density 4, vanilla
+  shockwave (radius 4.5, 3.4 damage, no block damage; 5 s cooldown). The high-resolution 3D model (density 4, vanilla
   shield size and layout: fitted obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with
   the Obolisk's eye) in the hands, on the ground and in frames; a 32 x 32 icon in slots. Bones: `shield`, `handle`,
   `eye`, `crest`.
@@ -219,7 +219,8 @@ No legs, no floating body: it is the pillar.
 * It sleeps (eyes narrowed to glowing slits) until a player comes within 22 blocks in sight of an eye or within 7
   blocks, or hits it; it wakes with its eyes opening one by one (2 s).
 * **Death** (4 s): the eyes gutter out, the chunks rain down, the stack breaks apart: the cap topples off, the eye stone
-  slides off and crashes down, the rest lurches into a heap. Then it drops 4 `monolith_eye`, a `meteorite_core`, and
+  slides off and crashes down, the rest lurches into a heap. Then it drops 4 `monolith_eye`, a `meteorite_core`, a
+  `monolith_crest` (only it drops one: the Bulwark's template, section 19), and
   `winterworks:entities/monolith` loot; 500 XP.
 * **Its look (round 3)**: a temple statue, majestic rather than monstrous, in glassy obsidian with gold and meteorite,
   painted at density 2 like the first Monolith (git 7593339): conchoidal facets bevelled by the light, fractures with
@@ -295,15 +296,15 @@ No legs, no floating body: it is the pillar.
   `sweep` (loop, over slam's end), `grab` (0.5 s), `hold` (loop), `throw` (0.6 s, opens at 0.38 s), `sink` (0.8 s).
   Glow: crying obsidian (veins, runes, joints, claw tips, cracks).
 * **Monolith Wand** (`monolith_wand`; recipe ` E ` / `OCO` / ` R ` with E monolith_eye, O obsidian, C meteorite_core,
-  R void_rod; 128 durability, 3 s cooldown): use it on a mob within 24 blocks to petrify it for 10 s. Petrified mobs
+  R void_rod; End Power, section 19; 3 s cooldown): use it on a mob within 24 blocks to petrify it for 8 s. Petrified mobs
   can't move, act or be damaged. Bosses are immune (`winterworks:petrify_immune`). Bones: `rod`, `head`, `eye`.
-* Petrification (`end/Petrify`, effect `petrified`): the entity is encased in an obsidian shell (rendered round its
-  bounding box) that shatters when it ends. Amplifier 0 = invulnerable (the wand), 1 = vulnerable (the Monolith).
+* Petrification (`end/Petrify`, effect `petrified`): the entity is encased in an obsidian crust (section 20: it grows
+  up over the body in a second, with glowing cracks and crystal shards) that shatters when it ends. Amplifier 0 = invulnerable (the wand), 1 = vulnerable (the Monolith).
   API: `Petrify.freeze(LivingEntity, int ticks, boolean invulnerable)`, `Petrify.isFrozen(Entity)`.
 
 ## 12. The End Glider (the asteroid glider, remade in round 2)
 `end_glider`: recipe `WSW` / `GMG` / `PSP` (W enderfly_wing, S shulker_shell, G gucker_gland, M meteorite,
-P phantom_membrane). No durability: it runs on **charge** and never breaks (ROUND_2.md section 3.3).
+P phantom_membrane). No durability: it runs on **charge**, its End Power (section 19; ROUND_2.md section 3.3).
 * An **asteroid glider**: wings of floating asteroid and meteorite fragments (a chain of them along each leading edge,
   a few scattered behind, each cracked with glowing violet seams) held together by translucent, glowing violet energy
   membranes threaded with filaments, a smaller hindwing lobe trailing each wing; a rocky handle bar with hide-bound
@@ -317,12 +318,13 @@ P phantom_membrane). No durability: it runs on **charge** and never breaks (ROUN
 * **With an Elytra** (fall-flying with it in hand): ordinary Elytra physics plus a **wing beat** on each press of use: a
   push of 0.32 blocks/tick along your look that can't take you past 1.2 (never slowing a faster dive), then a 1.4 s
   cooldown. Timed beats on a gentle climb hold your height; diving and zooming between beats gains it.
-* **Charge** (component `winterworks:glider_charge`, 0..36000; a new glider is full): hang-gliding drains 4 a tick
-  (7.5 minutes of flight from full), flying on an Elytra with it 2 a tick, a wing beat 80. At 0 it won't glide or beat.
+* **Charge** (End Power, component `winterworks:end_power`, 0..36000, section 19; old saves' `glider_charge` carries
+  over; a new glider is full): hang-gliding drains 4 a tick (7.5 minutes of flight from full), flying on an Elytra
+  with it 2 a tick, a wing beat 80. At 0 it is Depleted: it won't glide or beat until repaired with Enderfly Wings.
   The item bar is the charge: a glowing purple that pulses (faster and dimmer below 15%; ember red while overheated).
   It **recharges only in the End**, 1 a tick while it is anywhere in your inventory and not carrying you (empty to full
-  in 30 minutes). **Eating an End Bulb** anywhere tops up every glider in your inventory by a quarter. No repair, no
-  Unbreaking or Mending.
+  in 30 minutes; under an eclipse 15 a tick, full in 2 minutes). **Eating an End Bulb** anywhere tops up every End
+  item in your inventory by a quarter. Repaired with Enderfly Wings (+25% each); no Unbreaking or Mending.
 * **Heat** (`winterworks:glider_heat`, thousandths): while it carries you faster than 0.45 blocks/tick alone (1.0 on an
   Elytra) it warms by 0.004 a tick plus 0.02 per block/tick over the line (a flat-out dive overheats it in about 5
   s); otherwise it cools 0.003 a tick in the air and 0.006 landed. A heat gauge (an upright thermometer beside the
@@ -369,7 +371,8 @@ Structures: `obsidian_ruins`, `end_shrine`, `monolith_tower`. Particles: `end_sp
 Round 2 adds the items `end_pollen` and `stew_of_eclipse`, the components `glider_charge`, `glider_heat` and
 `glider_overheated`, and the particles `glider_rock`, `glider_spark`, `glider_ember` and `end_pollen`. Round 3 adds
 the Monolith's aura particles `monolith_mote` and `monolith_haze`. Round 4 adds the entities `monolith_brute` and
-`monolith_venom`, the items `monolith_plate`, `monolith_crest`, `monolith_bulwark` and `monolith_brute_spawn_egg`.
+`monolith_venom`, the items `monolith_plate`, `monolith_crest`, `monolith_bulwark` and `monolith_brute_spawn_egg`,
+and the components `end_power` and `end_depleted` (section 19; `glider_charge` stays registered for old saves only).
 
 ## 15. Art files (exact paths under `assets/winterworks/textures/`)
 * Blocks (16 x 16, vanilla style): `block/end_grass_block_top`, `block/end_grass_block_side`, `block/end_grass`,
@@ -453,14 +456,14 @@ charge and meteorite; section 11's petrifying use stays.
   smoke, violet sparks and motes, its trail cooling from white-gold through rose into violet. **Impact**: an explosion,
   a shockwave ring and a violet ring racing out, chunks of the ground and meteorite chips flung up, sparks, embers,
   rolling smoke, a softer screen flash, a subtle shake within 40 blocks, and real light (`impact_light` blocks, which
-  fade by themselves in about half a second). The blast (`MeteorImpact.wandImpact`): radius 6, 16 damage at the heart
-  to 4 at the edge (damage type `winterworks:meteorite`, credited to the caster), burning and knockback; the caster is
+  fade by themselves in about half a second). The blast (`MeteorImpact.wandImpact`): radius 6, 12 damage at the heart
+  to 3 at the edge (damage type `winterworks:meteorite`, credited to the caster), burning and knockback; the caster is
   spared. A small scorched crater (a bowl about 5 across and up to 2 deep, a magma heart, blackstone and basalt
   flecks, a few flames; no meteorite blocks, so the wand is no meteorite farm) only if mobGriefing allows and the
   caster may build there; sturdy blocks (hardness 50+), blast-proof blocks, fluids and blocks with contents are left
-  alone. **Cooldown 12 s** (`METEOR_COOLDOWN` 240) and **4 durability**.
+  alone. **Cooldown 16 s** (`METEOR_COOLDOWN` 320) and **1200 End Power** (charging drains 4 a tick; section 19).
 * **Releasing early** (or with nothing in reach) fizzles: a sputter of smoke and dying motes, `item.monolith_wand.fizzle`;
-  no cooldown, no wear.
+  no cooldown, nothing but the charging's trickle of power.
 * **Normal use** (no sneak) still petrifies (section 11), now with the serpents lunging and snapping (`strike`), the
   eye flaring, the beam leaving the eye wherever the hand holds it, and a hiss.
 * Code: `endgear.MonolithWandItem`, `endgear.ImpactLightBlock`, `end.FallingMeteorite` (`summon`, `WAND` kind),
@@ -520,16 +523,18 @@ of the End update you pushed, but make it 100x cooler" and "make it run on purpl
   or a **grab** from close in front: held up in its fist and crushed (3 every half second for 1.5 s), then thrown (6).
 * **Spawns**: a Brute keeps the Monolith Tower's door and the Obsidian Ruins (`end.EndGuards`, queued like the Obolisk
   guards, persistent), rare in the Dead End (weight 1 of the monsters), and one joins the Monolith's second phase.
-* **Drops** (`entities/monolith_brute`): 2-3 `monolith_plate` (+Looting), always one `monolith_crest`, and a
+* **Drops** (`entities/monolith_brute`): 2-3 `monolith_plate` (+Looting) and a
   `monolith_eye` 12% of the time (15% +3% per Looting level).
 * **Monolith Plate** (`monolith_plate`): a thick faceted obsidian armour plate with a glowing rune, gold trim and
   meteorite studs (32 x 32 icon). The Obsidian Shield's second recipe; the Bulwark's upgrade material; repairs both.
 * **Monolith Crest** (`monolith_crest`): a gem eye in a gold setting (32 x 32 icon): the Bulwark's smithing template.
+  It drops only from the Monolith (always one; section 19), not from the Brute.
 * **Monolith Bulwark** (`monolith_bulwark`; smithing table: `monolith_crest` + `obsidian_shield` + `monolith_plate`,
-  keeping the shield's enchantments and wear; 1680 durability, rare, fire resistant; Unbreaking and Mending): a tower
-  shield that does all the Obsidian Shield does (half of every blocked hit thrown back, wear, axes knock it down) and
+  keeping the shield's enchantments and power; End Power, section 19, lasting longer than the shield's; rare, fire
+  resistant): a tower shield that does all the Obsidian Shield does (half of every blocked hit thrown back, wear, axes
+  knock it down) and
   more: it covers a wider arc (blows from up to 120 degrees off where you face; vanilla's shield 90;
-  `mixin.endgear.EndGearLivingEntityMixin`) and its sneak-block shockwave is stronger (radius 6, 6 damage, a harder
+  `mixin.endgear.EndGearLivingEntityMixin`) and its sneak-block shockwave is stronger (radius 6, 5.1 damage, a harder
   shove; 5 s cooldown). The 3D model (examples/src/monolith_bulwark.py, density 4, the vanilla shield's layout, 14 x 28
   px) is grown from the Obsidian Shield of the first release (git 2ab4d5c): its fitted mosaic of glassy obsidian plates
   (eight, two with a meteorite inlay with a molten heart) with violet energy burning in the seams, its round domed boss
@@ -548,3 +553,59 @@ of the End update you pushed, but make it 100x cooler" and "make it run on purpl
   the shockwave, the plates part and violet energy bursts out (`burst`). The Obsidian Shield gets the light version:
   its idle eye glances and blinks, its seams breathe, and the same energy surges through them on the block, a blow and
   the shockwave. The 32 x 32 icon in slots, grown from the Obsidian Shield's.
+
+## 19. End Power, Depleted gear and repairs (round 4)
+The user: "Make the Bulwark only craftable by defeating the boss, and make all End items use End power like the glider.
+When it runs out it breaks"; then "to repair, use things like obsidian shards or wings".
+* **The Bulwark is earned from the boss.** The Monolith Crest (its smithing template) drops only from the Monolith
+  (always one, with its eyes and core); the Brute no longer drops it (it keeps its plates and the odd eye).
+* **End Power** (`endgear.EndPower`; components `winterworks:end_power`, 0..36000, absent = full, and
+  `winterworks:end_depleted`): the glider's charge, grown into what every End gear item runs on instead of durability:
+  the End Glider, the Monolith Wand, the Obsidian Shield and the Monolith Bulwark (interface `endgear.EndPowered`; no
+  other End tool or weapon exists). No durability, so no Unbreaking or Mending. The item bar is the power, the
+  glider's glowing purple that pulses (faster and dimmer below 15%); the tooltip reads `End Power: n%`, what repairs
+  it, and how it recharges.
+* **Use drains it.** Glider: as section 12 (4 a tick hang-gliding, 2 on an Elytra, 80 a beat). Wand: 4 a tick while
+  charging (up to the full 3 s), 300 a petrification (120 from full; a resisted one costs nothing), 1200 a meteorite.
+  Obsidian Shield: 36 per point a vanilla shield would wear (a blocked hit of 3 or more: 1 + its damage), 900 a
+  shockwave. Bulwark: 21 a point (it lasts longer), 720 a shockwave. Creative players spend nothing.
+* **At 0 the item breaks: it becomes Depleted.** It is not destroyed: it stays where it is, unusable (the glider won't
+  glide or beat, the wand won't charge or petrify, the shields won't rise, so no blocking, reflection or shockwave), a
+  crack sounds, and it looks dead: a full bar in dull violet-grey, a dark bold `Depleted` line in its tooltip, and a
+  dark veil over its slot (`mixin.endgear.client.DepletedSlotMixin`, whatever the icon is). A Depleted item takes no
+  recharge: it needs at least one repair unit before it works again.
+* **Repair with the item's own material**, in an anvil (`mixin.endgear.EndPowerAnvilMixin`: as many units as it takes
+  to fill it, one level each, a rename one more) or by right-clicking the material onto it in an inventory (one unit):
+  Obsidian Shield and Bulwark: Obsidian Shards (+25%) or Monolith Plates (+50%); End Glider: Enderfly Wings (+25%);
+  Monolith Wand: a Monolith Eye (full; there is no meteorite fragment item). End Pollen repairs nothing.
+* **Recharge**, while it sits in a player's inventory and isn't in use (server, every 4 ticks): in the End slowly, 1 a
+  tick (empty to full in 30 minutes, the glider's old rate); **under an End Eclipse fast**, 15 a tick (full in 2
+  minutes), the only quick way to fill one. An End Bulb eaten anywhere adds a quarter to every End item you carry
+  (not a Depleted one).
+* **Old saves**: an item from before End Power reads its old durability as the same share of power (shield 1008, Bulwark
+  1680, wand 128), a glider its old `glider_charge`; each is rewritten in End Power on its next inventory tick.
+* GameTests: `EndGearTests.everyEndItemRunsOnEndPower`, `endItemsBreakIntoDepletedNotDeleted`,
+  `endItemsRepairWithTheirOwnMaterials`, `eclipseRechargesEndItemsFast`; the crest:
+  `EndBossTests` (the Monolith's drops) and `EndMobTests.bruteDropsPlatesButNoCrest`.
+
+## 20. The obsidian crust and the weapon nerf (round 4)
+* **Petrification, redrawn** ("it just makes the whole mob texture obsidian"; client.endgear.PetrifyShell,
+  mixin.endgear.client.EndGearLivingEntityRendererMixin). The mob is drawn as it is; over it grows an obsidian
+  **crust**: a second copy of its own posed model, every face pushed 0.032 blocks out along its normal and edges (a
+  cube deformation that fits any mob or player), drawn through vanilla's dissolve shader (`entity_alpha`, the dragon's
+  death): each texel of a generated obsidian texture (faceted shades, glassy specks) carries a noise alpha, and each
+  vertex a threshold that falls from the feet up as the effect's blend factor rises (`PetrifiedEffect` blends over
+  20 ticks), so the crust spreads up the body in about a second in ragged islands, the mob's own texture showing
+  through the gaps until it closes. **Glowing violet cracks** run over it (an additive `eyes` pass on the same faces,
+  breathing; in the last second they flare and flicker), and **crystal shards** (five, seven on big mobs; small
+  four-sided pale-violet crystals, full bright) jut out of it as the front passes them. When it ends the crust
+  shatters: obsidian chips and `obsidian_crack` particles, the shatter sound and a glassy crack (`glass.break`, high).
+  Players in third person get the same; a petrified player in first person still sees the crust round the screen's
+  edges. The textures are generated once in code; the filters and maths reuse their buffers (no per-frame
+  allocation). The old tinted body and the box shell are gone.
+* **Weapons, about 10-20% weaker**: Monolith Wand meteor 16 -> 12 at the heart (edge 4 -> 3), its cooldown 12 -> 16 s,
+  petrification 10 -> 8 s; Withered Javelin jab 9 -> 7.7, thrown 10 -> 8.5, Soul Heat burst 8 -> 6.8 (Pyre +2 ->
+  +1.7 a level), Plunge shockwave 85% of before; Fang Daggers 5 -> 4.5, frenzy and pounce 3 -> 2.7; Obsidian Shield
+  shockwave 4 -> 3.4 and knockback 1.8 -> 1.53; Bulwark shockwave 6 -> 5.1 and 2.4 -> 2.04; Snowball Launcher ice
+  shot 1 -> 0.9 (blazes 4 -> 3.6), cobble 7 + 5 x power -> 6.3 + 4.5 x power; Lionfish Dart 1.6 -> 1.44 from a bow,
+  1.25 -> 1.12 thrown.
