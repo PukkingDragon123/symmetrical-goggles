@@ -334,8 +334,10 @@ The Netherite Spear is gone (vanilla has its own spear now); the Withered Comman
   with no fall damage.
 * **Recall**: sneak-use with an empty hand pulls it home along a chain of soul fire that burns what it passes.
 * Its own enchantments: **Tether**, **Skewer**, **Pyre** and **Vault** (with Unbreaking and Mending).
-* The 3D model is the Commander's old spear; the icons are 32 x 32 pixel art. Old worlds' spears load as javelins.
-  Screenshots: `docs/screenshots/javelin_*`.
+* Its own 3D model: a glowing blaze-rod haft wrapped in the Gilded Binding, a caged soul flame with gold-edged
+  ribbons, a wither-skull socket and a wither-black netherite blade with gold trim, soul-fire runes and a soul-fire
+  edge (all glowing hotter with Soul Heat); the icons are 32 x 32 pixel art to match. Old worlds' spears load as
+  javelins. Screenshots: `docs/screenshots/javelin_v2_*` (and the earlier `javelin_*`).
 
 ## Building and testing
 

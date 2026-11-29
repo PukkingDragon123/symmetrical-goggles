@@ -2,7 +2,7 @@
 in the hands and a flat icon in slots, the vanilla trident approach): 16 x 16, or 32 x 32 for the detailed ones
 (section 8: higher resolution, more detail, original, never Minecraft's icons copied).
 
-Used by lionfish_dart.py, monolith_wand.py, obsidian_shield.py and netherite_spear.py (all in this folder). An icon is
+Used by lionfish_dart.py, monolith_wand.py and obsidian_shield.py (all in this folder). An icon is
 a hand-drawn grid, one character per pixel ('.' empty), and a key from characters to colours. Light from the top left,
 no anti-aliasing.
 
