@@ -1,7 +1,7 @@
 """Shared palettes, paint presets and card-art generators for the Winterworks "Tides & Treasures" creatures.
 
-Used by anglerfish.py, anglerfish_male.py, lionfish.py, nautilus.py, sea_turtle.py, whale.py, elder_guardian.py and
-turtle_shell_armor.py (all in this folder).
+Used by nautilus.py and turtle_shell_armor.py (all in this folder); sea_detail_kit.py (the round-3 detailed creatures:
+the anglerfish, lionfish, turtles, Elder Guardian and whale) borrows its markings helpers (`marks`, `keep_names`).
 Builds on end_kit.py (the Rig and the pose timelines).
 
 **The vanilla mob look.** Every creature is built at vanilla resolution (`density: 1`: one texel per Minecraft pixel)

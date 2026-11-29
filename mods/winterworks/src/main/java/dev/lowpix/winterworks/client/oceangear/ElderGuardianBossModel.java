@@ -11,17 +11,17 @@ import net.minecraft.world.entity.monster.ElderGuardian;
  * The Elder Guardian boss's model (lowpix {@code elder_guardian}, drawn at scale 1.0): {@code idle} / {@code swim} loops,
  * the attack clips started by the synced attack ({@code bubble}, {@code stare} holding its last frame through the beam,
  * {@code tail_whip}), a procedural roar for the summons, {@code death} over its last 2 s; the whole body turns to look,
- * the pupil card glances and contracts while it stares, the brow blinks, and the 12 spikes slide out along their own
- * directions (docs/OCEAN_UPDATE.md section 12) as it attacks and once it is enraged.
+ * the iris and the slit pupil glance together and the slit narrows while it stares, the brow blinks, and the 12 spikes
+ * slide out along their own directions (docs/OCEAN_UPDATE.md section 12) as it attacks and once it is enraged.
  */
 public class ElderGuardianBossModel extends LowpixEntityModel<ElderGuardian> {
     /** Outward directions of spike_0..11 in model space. */
     private static final float[][] SPIKE_DIRS = {{-.41f, -.91f, -.09f}, {-.2f, -.98f, 0}, {0, -1, -.05f}, {.2f, -.98f, 0},
             {.41f, -.91f, -.09f}, {.93f, -.33f, .19f}, {.92f, .28f, .28f}, {-.93f, -.33f, .19f}, {-.92f, .28f, .28f},
             {-.36f, .89f, .27f}, {.36f, .89f, .27f}, {0, -.57f, .82f}};
-    /** The eye's height (px): the brow slides down this far to shut it. */
-    static final float EYE_H = 10f;
-    final ModelPart body, eye, pupil, laser, brow, jaw;
+    /** How far (px) the heavy brow plate slides down to shut the eye (the detailed model's 15 x 15 px eye). */
+    static final float EYE_H = 7f;
+    final ModelPart body, eye, iris, pupil, laser, brow, jaw;
     private final ModelPart[] spikes = new ModelPart[12];
     /** Smoothed spike extension (px), per boss would be nicer; one model draws many bosses, so it is eased per entity id. */
     private final it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap ext = new it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap();
@@ -31,6 +31,7 @@ public class ElderGuardianBossModel extends LowpixEntityModel<ElderGuardian> {
         super(root, Winterworks.MOD_ID, "elder_guardian");
         body = part("body");
         eye = part("eye");
+        iris = part("iris");
         pupil = part("pupil");
         laser = part("laser");
         brow = part("brow");
@@ -85,9 +86,13 @@ public class ElderGuardianBossModel extends LowpixEntityModel<ElderGuardian> {
             spikes[i].y += SPIKE_DIRS[i][1] * x;
             spikes[i].z += SPIKE_DIRS[i][2] * x;
         }
-        // the pupil: a glance where it looks; tight while it stares
-        pupil.x += Mth.clamp(-netHeadYaw / 40f, -1f, 1f) * 3.5f;   // the eye is 16 x 10 px, the slit pupil 2 x 9
-        pupil.y += Mth.clamp(headPitch / 40f, -1f, 1f) * 0.8f;
+        // the iris and its slit pupil: a glance where it looks; the slit tight while it stares
+        float gx = Mth.clamp(-netHeadYaw / 40f, -1f, 1f) * 2.5f;   // the eye is 15 x 15 px, the iris 12 px, the slit 2 x 9
+        float gy = Mth.clamp(headPitch / 40f, -1f, 1f) * 1.5f;
+        pupil.x += gx;
+        pupil.y += gy;
+        iris.x += gx;
+        iris.y += gy;
         if (attack == ElderBoss.STARE) {
             float k = Math.min(1f, stareT / ElderBoss.STARE_TELEGRAPH);
             float sc = stareT < ElderBoss.STARE_TELEGRAPH ? 1f - 0.45f * k : 0.5f + 0.05f * Mth.sin(age * 2.1f);

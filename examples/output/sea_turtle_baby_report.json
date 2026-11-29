@@ -1,81 +1,108 @@
 {
   "name": "Sea Turtle Baby",
-  "parts": 80,
-  "instances": 80,
-  "faces": 372,
-  "triangles": 744,
-  "vertices_flat": 1488,
-  "vertices_unique": 496,
+  "parts": 86,
+  "instances": 86,
+  "faces": 151,
+  "triangles": 302,
+  "vertices_flat": 604,
+  "vertices_unique": 204,
   "atlas": [
     128,
-    128
+    256
   ],
-  "atlas_fill": 0.634,
-  "texel_density": 1.0,
-  "colors_used": 26,
+  "atlas_fill": 0.468,
+  "texel_density": 2.0,
+  "colors_used": 39,
   "palette": {
-    "slate": [
-      "#262a2c",
-      "#2e3335",
-      "#373d3f",
-      "#41484a",
-      "#4c5456",
-      "#586062",
-      "#656e70",
-      "#737c7e"
+    "olive": [
+      "#0e110b",
+      "#191d13",
+      "#252b1b",
+      "#333b25",
+      "#424b2f",
+      "#535d3a",
+      "#657047",
+      "#798456",
+      "#8e9868",
+      "#a5ad7e",
+      "#bcc297"
+    ],
+    "tortoise": [
+      "#110a04",
+      "#1f1308",
+      "#311e0c",
+      "#452a10",
+      "#5b3815",
+      "#72481b",
+      "#8a5a22",
+      "#a26d2c",
+      "#b98239",
+      "#cd984b",
+      "#dfb064",
+      "#edc985"
+    ],
+    "straw": [
+      "#3d3520",
+      "#5a4f2e",
+      "#7a6d3f",
+      "#9a8d53",
+      "#b8ac6b",
+      "#d1c687",
+      "#e5dca7",
+      "#f3edc9"
     ],
     "horn": [
-      "#3f3524",
-      "#53462f",
-      "#685a3c",
-      "#7e6e4a",
-      "#958459"
+      "#0f0d08",
+      "#1d1910",
+      "#2d2718",
+      "#403722",
+      "#55492e",
+      "#6c5d3c",
+      "#85744c",
+      "#9f8c5f"
     ],
-    "ink": [
-      "#0e0c10",
-      "#1a171d",
-      "#2a262e"
+    "amber": [
+      "#1d1004",
+      "#352008",
+      "#52330c",
+      "#714a12",
+      "#92651b",
+      "#b38328",
+      "#cfa13d",
+      "#e6c15e",
+      "#f6df8e"
     ],
-    "glint": [
-      "#9a9aa4",
-      "#d9d9df"
+    "pupil": [
+      "#040406",
+      "#0a0a0e",
+      "#131318"
     ],
-    "eyewhite": [
-      "#a9aca6",
-      "#d4d6cf",
-      "#f1f1ea"
-    ],
-    "ash": [
-      "#6f7774",
-      "#838b88",
-      "#98a09c",
-      "#adb4b0",
-      "#c2c8c3"
-    ],
-    "dusk": [
-      "#1d1f1f",
-      "#252828",
-      "#2e3231",
-      "#383d3b",
-      "#434946",
-      "#4f5652"
+    "cream": [
+      "#4a3e33",
+      "#6b5d4e",
+      "#8d7e6c",
+      "#ae9f8b",
+      "#cbbea9",
+      "#e2d8c5",
+      "#f2ecdd",
+      "#fcf9f0"
     ]
   },
   "bounds": {
     "min": [
-      -19.537,
-      -0.0,
-      -11.247
+      -11.817,
+      0.0,
+      -8.612
     ],
     "max": [
-      19.537,
-      11.078,
-      16.0
+      11.817,
+      6.5,
+      13.0
     ],
     "size": [
-      39.074,
-      11.078,
-      27.247
+      23.634,
+      6.5,
+      21.612
     ]
   },
   "warnings": [],
@@ -91,7 +118,14 @@
   },
   "joints": [
     "body",
+    "skin_band",
     "shell",
+    "shell_0",
+    "shell_1",
+    "shell_2",
+    "shell_3",
+    "shell_4",
+    "shell_serration",
     "core_0_0",
     "core_0_1",
     "core_0_2",
@@ -134,16 +168,17 @@
     "marginal_17",
     "marginal_18",
     "marginal_19",
-    "shell_0",
-    "shell_1",
-    "shell_2",
-    "shell_3",
-    "shell_4",
-    "shell_serration",
+    "marginal_20",
+    "marginal_21",
+    "marginal_22",
+    "marginal_23",
+    "marginal_24",
+    "marginal_25",
     "neck",
     "head",
-    "crown",
-    "snout",
+    "head_y",
+    "head_z",
+    "head_m",
     "beak",
     "beak_hook",
     "jaw",
@@ -153,9 +188,8 @@
     "lid_l",
     "eye_r",
     "lid_r",
-    "head_y",
-    "head_z",
-    "head_m",
+    "crown",
+    "snout",
     "flipper_fl",
     "flipper_fl_tip",
     "flipper_fl_end",
@@ -168,8 +202,7 @@
     "claw_fr",
     "flipper_br",
     "flipper_br_end",
-    "tail",
-    "skin_band"
+    "tail"
   ],
   "files": {
     "sea_turtle_baby.glb": "examples/output/sea_turtle_baby.glb",
@@ -177,7 +210,7 @@
     "sea_turtle_baby.mtl": "examples/output/sea_turtle_baby.mtl",
     "sea_turtle_baby.bbmodel": "examples/output/sea_turtle_baby.bbmodel",
     "sea_turtle_baby_texture.png": "examples/output/sea_turtle_baby_texture.png",
-    "sea_turtle_baby_texture_x8.png": "examples/output/sea_turtle_baby_texture_x8.png",
+    "sea_turtle_baby_texture_x4.png": "examples/output/sea_turtle_baby_texture_x4.png",
     "sea_turtle_baby_hero.png": "examples/output/sea_turtle_baby_hero.png",
     "sea_turtle_baby_sheet.png": "examples/output/sea_turtle_baby_sheet.png",
     "sea_turtle_baby_turntable.gif": "examples/output/sea_turtle_baby_turntable.gif",
