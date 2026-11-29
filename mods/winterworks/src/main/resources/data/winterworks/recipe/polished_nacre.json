@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " C ",
+    "CPC",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:calcite"
+    },
+    "P": {
+      "item": "winterworks:pearl"
+    }
+  },
+  "result": {
+    "id": "winterworks:polished_nacre",
+    "count": 4
+  }
+}

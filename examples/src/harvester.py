@@ -24,6 +24,16 @@ hash seed:
     PYTHONHASHSEED=0 python -m lowpix mc export examples/harvester.json --mod mods/winterworks --modid winterworks \\
         --package dev.lowpix.winterworks.client.lowpix -o out/harvester
 
+Joints (the round 3 gap pass): every limb, neck, tail and blade segment is built in one lateral frame (aim_lat: its x
+axis is the body's side-to-side axis, so x keys fold a bone and never swing it sideways), reaches back into the segment
+before it by about half its depth and ends on the next joint's plane, so the thinner child's root fills the joint
+however far it bends; the forearm, tarsus and top neck segment run on into the hand, foot and head. Feather and fur
+cards are rooted along the face they grow from (their root edge a quarter to half a pixel inside it, along its whole
+length), the crest plumes narrow to quills set into the crown, the blanket is one cloth over the back and down the
+flanks, the chests sit against the hips. A checker that samples every clip, the clip stacks the game plays and the
+renderer's head look (parent/child separation, a filled core round every joint, card roots on the body) finds no gap
+over half a texel.
+
 Contract (the mod's HarvesterRenderer / HarvesterEntity): bones body (root), torso, neck_0..2, head, bill, jaw,
 crest, eye_l/r (flat eye cards: the clips squash them to blink), arm_l/r, forearm_l/r, hand_l/r, claw_{l,r}{0,1,2}_
 {0,1,2} (the blades), thigh_l/r, shin_l/r, tarsus_l/r, foot_l/r, tail_0..2, saddle (show only when saddled),
@@ -41,7 +51,7 @@ import zlib
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from end_kit import (DENSITY, ROOT, Canvas, Rig, add, aim, chain_pose, euler, finish, keys, limb, osc, pos, r,  # noqa: E402
+from end_kit import (DENSITY, ROOT, Canvas, Rig, add, chain_pose, euler, finish, keys, osc, pos, r, snap,  # noqa: E402
                      rot_matrix, sc, timeline, wave)
 
 R = Rig(DENSITY, bone_style="plume")
@@ -80,11 +90,31 @@ def box(id, parent, size, style, **kw):
     return d
 
 
-def blimb(id, parent, start, end, thick, style, depth=None, **kw):
-    e = limb(R, id, parent, start, end, thick, style, depth=depth, **kw)
-    d = R.P[-1]
-    BOXINFO[id] = (list(d["size"]), np.array(d.get("offset", (0, 0, 0)), float), *R.F[id])
-    return e
+def aim_lat(d):
+    """World rotation whose local -Y runs along d and whose local X is the body's lateral axis (world X made
+    perpendicular to d). end_kit.aim switches its reference axis when d points near +-Z, which twisted the forearms,
+    the third neck segment, the tail and two claw tips a quarter turn about their own length: their x keys swung them
+    sideways instead of folding them, and the joints opened. This frame never twists, so x always folds a bone."""
+    y = -unit(d)
+    x = unit(np.array([1.0, 0.0, 0.0]) - y[0] * y)
+    return euler(np.stack([x, y, np.cross(x, y)], axis=1))
+
+
+def blimb(id, parent, start, end, thick, style, depth=None, back=None, fwd=0.0, **kw):
+    """A limb box from `start` towards `end` (world), pivot at `start`, its bone length rounded to whole texels.
+    The box reaches `back` px behind its pivot, into its parent (default: half its depth, so the joint stays filled
+    however far it bends), and `fwd` px past its end (0: it ends on the next joint's plane, where the thinner child's
+    root takes over). Returns the real end point (the next joint)."""
+    start, end = np.array(start, float), np.array(end, float)
+    d = end - start
+    L = snap(np.linalg.norm(d))
+    dep = depth if depth is not None else thick
+    back = snap(dep / 2) if back is None else back
+    size = L + back + fwd
+    R.part(id, parent, [thick, size, dep], style, at=start, wrot=aim_lat(d), offset=(0, back - size / 2, 0), **kw)
+    p = R.P[-1]
+    BOXINFO[id] = (list(p["size"]), np.array(p.get("offset", (0, 0, 0)), float), *R.F[id])
+    return start + unit(d) * L
 
 
 # ======================================================================= card art
@@ -157,8 +187,9 @@ def feather_card(w, h, seed, ramp="blue", tone=4, sweep=0.35, widths=(3, 4, 5), 
     return card_art(out)
 
 
-def tuft_card(w, h, seed, ramp="pale", tone=3, up=False):
-    """Shaggy down (thighs, neck ruff): narrow 1-2 texel strands of random length, lit tips, darker roots."""
+def tuft_card(w, h, seed, ramp="pale", tone=3, up=False, sweep=0.0):
+    """Shaggy down (thighs, neck ruff): narrow 1-2 texel strands of random length, lit tips, darker roots. `sweep`:
+    texels each strand drifts sideways per row (drooping fur); every strand still starts on the root row."""
     rng = random.Random(seed)
     g = [[None] * w for _ in range(h)]
     for i in range(w):
@@ -168,7 +199,10 @@ def tuft_card(w, h, seed, ramp="pale", tone=3, up=False):
         t0 = tone + rng.choice((-1, 0, 0, 1))
         for j in range(L):
             t = t0 - (1 if j < L * 0.35 else 0) + (1 if j >= L - 2 else 0)
-            g[(h - 1 - j) if up else j][i] = (ramp, t)
+            x = int(round(i + sweep * j))
+            if not 0 <= x < w:
+                break
+            g[(h - 1 - j) if up else j][x] = (ramp, t)
     out = [[None if c is None else (c[0], max(0, min(len(RAMPS[c[0]]) - 1, c[1]))) for c in row] for row in g]
     return card_art(out)
 
@@ -212,43 +246,54 @@ box("belly", "torso", [14, 6, 16], "plume_belly", centre=tw((0, -9.0, 5.0)), wro
 box("breast", "torso", [14, 11, 6], "plume_breast", centre=tw((0, -3.0, 17.0)), wrot=(-PITCH - 10, 0, 0))
 box("rump", "hips", [14, 4, 8], "plume_back", centre=P0 + np.array([0, 7.5, -5.5]), wrot=(10, 0, 0))
 
-# layered plumage: two capes of long feathers hanging down each flank from the back, a short one off the mantle
+# layered plumage: two capes of long feathers hanging down each flank from the back, a short one off the mantle.
+# Every card's root edge lies on (or just inside) the face it grows from, along its whole length.
 for s, n in SIDES:
-    hang(f"cape_{n}", "torso", feather_card(46, 18, 11 + (s < 0), "blue", 4, sweep=0.45, widths=(4, 5, 6),
+    # (the cape hangs square to the tipped-up torso, so its root edge runs level along the flank, and its feathers
+    # are swept back in the art instead)
+    hang(f"cape_{n}", "torso", feather_card(44, 18, 11 + (s < 0), "blue", 4, sweep=0.85, widths=(4, 5, 6),
                                            min_len=0.6, tip=("blue", 7)),
-         tw((s * 8.55, 8.0, 5.0)), (0, -1.0, -0.12), 7, s)
+         tw((s * 8.25, 8.0, 7.0)), Rt @ np.array([0, -1.0, 0.0]), 7, s)
     hang(f"mantle_fringe_{n}", "torso", feather_card(22, 12, 31 + (s < 0), "violet", 4, sweep=0.3, widths=(3, 4),
                                                      tip=("violet", 7)),
-         tw((s * 8.55, 9.0, 13.0)), (0, -1.0, -0.15), 10, s)
+         tw((s * 8.35, 9.0, 13.0)), (0, -1.0, -0.15), 10, s)
     hang(f"hip_fringe_{n}", "hips", feather_card(26, 13, 41 + (s < 0), "violet", 3, sweep=0.5, widths=(4, 5),
                                                 tip=("violet", 6)),
-         P0 + np.array([s * 9.05, 6.0, -1.5]), (0, -1.0, -0.2), 7, s)
-# a ridge of violet feathers standing along the spine, swept back
+         P0 + np.array([s * 8.8, 6.0, -1.5]), (0, -1.0, -0.2), 7, s)
+# a ridge of violet feathers standing along the spine, swept back, rooted 0.5 px into the back (the two over the
+# saddle seat are hidden by the renderer while it is saddled, so they never poke through it)
 for k, z in enumerate((-3.0, 3.0, 9.0, 15.0)):
     art = feather_card(10, 8 - k % 2, 51 + k, "violet", 5, sweep=-0.5, widths=(3, 4), layers=1, tip=("violet", 8))
-    hang(f"spine_{k}", "torso", ([row for row in reversed(art[0])], art[1]), tw((0, 10.0 if z < 9 else 12.5, z)),
-         (0, -1.0, 0.25), 0, 1, up=True)
+    hang(f"spine_{k}", "torso", ([row for row in reversed(art[0])], art[1]), tw((0, 9.75, z)),
+         Rt @ unit((0, -1.0, 0.25)), 0, 1, up=True)
 
 # ======================================================================= the neck: an S-curve, a mane and a ruff
+# Each segment reaches back into the one before by about half its depth (NECK_BACK), so the S-curve stays one solid
+# neck however it nods, turns or looks round; the last one runs 1.5 px into the head.
 NECK_BASE = tw((0, 6.5, 15.0))
 NECK = (((0, 0.85, 0.55), 8.0, 9.0), ((0, 1.0, 0.1), 7.5, 7.5), ((0, 0.45, 1.0), 6.0, 6.5))
+NECK_BACK = (3.0, 4.0, 3.5)
 q, par = NECK_BASE, "torso"
 for k, (d, L, th) in enumerate(NECK):
     q0 = q
-    q = blimb(f"neck_{k}", par, q, q + unit(d) * L, th, "plume_neck", depth=th + 0.5)
+    dep = th + 0.5
+    q = blimb(f"neck_{k}", par, q, q + unit(d) * L, th, "plume_neck", depth=dep, back=NECK_BACK[k],
+              fwd=1.5 if k == 2 else 0.0)
     par = f"neck_{k}"
     dn = unit(d)
     back = unit(np.cross(dn, (1, 0, 0)))          # the back of the neck (dorsal side)
     if back[1] < 0:
         back = -back
     mid = (q0 + q) / 2
-    art = feather_card(int(2 * L) + 2, 9 - k * 2, 141 + k, "violet", 5, sweep=-0.4, widths=(3, 4), layers=1,
+    # the mane stands out of the dorsal face (its root edge 0.5 px inside it, along the bone), the feathers swept
+    # back towards the body in the art; the ruff hangs out of the throat the same way, its strands drooping
+    art = feather_card(int(2 * L), 9 - k * 2, 141 + k, "violet", 5, sweep=0.8, widths=(3, 4), layers=1,
                        tip=("violet", 8))
-    hang(f"mane_{k}", par, ([row for row in reversed(art[0])], art[1]), mid + back * (th / 2 - 0.5),
-         -(back * 0.6 - dn * 0.8) if k < 2 else (0, -1.0, 0.6), 0, 1, up=True)
+    hang(f"mane_{k}", par, ([row for row in reversed(art[0])], art[1]), mid + back * (dep / 2 - 0.5), -back, 0, 1,
+         up=True)
     if k > 0:
-        hang(f"ruff_{k}", par, tuft_card(int(2 * L) + 2, 8 - k * 2, 61 + k, "pale", 3 - k),
-             mid - back * (th / 2 - 0.5), (0, -1.0, -0.1), 0, 1)
+        hang(f"ruff_{k}", par, tuft_card(int(2 * L), 8 - k * 2, 61 + k, "pale", 3 - k, sweep=0.6),
+             mid - back * (dep / 2 - 0.5), -back, 0, 1)
 HEAD_AT = q
 
 # ======================================================================= the head: a harvester for a face
@@ -284,12 +329,32 @@ for s, n in SIDES:
     fcard(f"eye_{n}", "head", "yz", (EYE.rows(), {"k": "ink:0", "a": "eye:2", "A": "eye:3", "p": "ink:0",
                                                   "w": "eye:4"}), style="feather", hang=False,
           rel=(s * 3.55, 2.0, 4.0))
-# the crest: tall violet plumes fanning up and back off the crown
-R.bone("crest", "head", rel=(0, 4.5, 1.5))
+# the crest: tall violet plumes fanning up and back off the crown. Each plume narrows to a quill where it grows out
+# of the crown (the crest's pivot sits 1 px inside the head), so no feather root stands off the head as the crest
+# lifts and fans.
+def quill(art_key, rows=3):
+    """Taper a plume card's root rows (the last rows) to its middle three texels: the quill."""
+    art, key = art_key
+    w, h = len(art[0]), len(art)
+    c = w // 2
+    out = []
+    for j, row in enumerate(art):
+        r = h - 1 - j                                  # rows from the root
+        if r < rows:
+            keep = 1 + r
+            row = "".join(ch if abs(i - c) <= keep else "." for i, ch in enumerate(row))
+            if row[c] == ".":                          # the quill itself is always there
+                fill = next((ch for ch in row if ch != "."), next(ch for ch in "".join(art) if ch != "."))
+                row = row[:c] + fill + row[c + 1:]
+        out.append(row)
+    return out, key
+
+
+R.bone("crest", "head", rel=(0, 3.25, 1.5))
 for k, (h, rx) in enumerate(((24, -28), (19, -52), (14, -76))):
     art = feather_card(9, h, 71 + k, "violet", 5, sweep=0.0, widths=(5, 6), layers=1, min_len=0.95,
                        tip=("violet", 8), band=4, band_ramp="blue")
-    fcard(f"crest_plume_{k}", "crest", "yz", ([row for row in reversed(art[0])], art[1]), hang=False,
+    fcard(f"crest_plume_{k}", "crest", "yz", quill(([row for row in reversed(art[0])], art[1])), hang=False,
           rel=(0, 0, -k * 0.8), rot=(rx, 0, 0), offset=(0, h / 4.0, 0))
 
 # ======================================================================= the arms: long, feathered, sickle-clawed
@@ -300,17 +365,21 @@ for s, n in SIDES:
     E = S + np.array([s * 2.0, -10.5, 4.0])
     Wr = E + np.array([s * 0.5, -4.0, 10.0])
     box(f"shoulder_{n}", "torso", [6, 7.5, 7.5], "plume_back", centre=S + np.array([s * 0.5, 0.5, -0.5]))
-    blimb(f"arm_{n}", "torso", S, E, 5.5, "plume_arm", depth=6)
-    blimb(f"forearm_{n}", f"arm_{n}", E, Wr, 4.5, "plume_arm", depth=5)
+    # the upper arm's root fills the shoulder; the forearm's reaches back through the elbow and its end runs 1 px
+    # into the hand, so the arm stays one piece however it reels, folds or spreads
+    blimb(f"arm_{n}", "torso", S, E, 5.5, "plume_arm", depth=6, back=3.0)
+    blimb(f"forearm_{n}", f"arm_{n}", E, Wr, 4.5, "plume_arm", depth=5, back=2.5, fwd=1.0)
     # long banded flight feathers hanging from the back of the forearm and the upper arm, like a folded wing
     hang(f"remiges_{n}", f"forearm_{n}", feather_card(22, 22, 81 + (s < 0), "blue", 3, sweep=0.3, widths=(4, 5),
                                                      min_len=0.7, band=3, band_ramp="violet", tip=("violet", 7)),
          (E + Wr) / 2 + np.array([s * 0.5, -1.0, -1.5]), (0, -1.0, -0.45), 8, s)
-    hang(f"coverts_{n}", f"arm_{n}", feather_card(14, 14, 91 + (s < 0), "violet", 4, sweep=0.3, widths=(3, 4),
+    hang(f"coverts_{n}", f"arm_{n}", feather_card(12, 14, 91 + (s < 0), "violet", 4, sweep=0.3, widths=(3, 4),
                                                  tip=("violet", 7)),
-         (S + E) / 2 + np.array([s * 3.0, 1.0, -1.0]), (0, -1.0, -0.3), 10, s)
+         R.wpos(f"arm_{n}", (s * 2.65, -float(np.linalg.norm(E - S)) / 2 + 1.0, 0.0)), (0, -1.0, -0.3), 10, s)
     box(f"hand_{n}", f"forearm_{n}", [5, 3.5, 4], "skin", at=Wr, centre=Wr + np.array([0, -0.5, 0.5]))
-    # three flat sickle blades, fanned like the bats of a reel: each a little further round the wrist than the last
+    # three flat sickle blades, fanned like the bats of a reel: each a little further round the wrist than the last.
+    # Each blade segment reaches 1.5 px back into the one before it (1 px for the root, into the hand), in the same
+    # lateral frame as the rest of the arm, so every segment curls about the same axis and no hinge opens.
     for c, (dx, dp) in enumerate(((-1.75, 16), (0.0, 0), (1.75, -16))):
         q = Wr + np.array([s * dx, -1.0, 1.5])
         par = f"hand_{n}"
@@ -318,8 +387,9 @@ for s, n in SIDES:
             a = math.radians(a0 + dp * (1 + 0.25 * k))
             d = np.array([0, math.sin(a), math.cos(a)])
             cid = f"claw_{n}{c}_{k}"
-            box(cid, par, [1.0, Lk + 1.0, (3.5, 3.0, 2.5, 1.5)[k]], f"claw{k}", at=q, wrot=aim(d),
-                offset=(0, -(Lk + 1.0) / 2 + 1.0, 0))
+            bk = 1.0 if k == 0 else 1.5
+            box(cid, par, [1.0, Lk + bk, (3.5, 3.0, 2.5, 1.5)[k]], f"claw{k}", at=q, wrot=aim_lat(d),
+                offset=(0, -(Lk + bk) / 2 + bk, 0))
             q = q + d * Lk
             par = cid
 
@@ -329,30 +399,42 @@ for s, n in SIDES:
     K = Hp + np.array([s * 1.0, -10.0, 5.0])
     A = K + np.array([0.0, -9.0, -6.5])
     T = A + np.array([0.0, -5.0, 2.5])
-    blimb(f"thigh_{n}", "body", Hp, K, 8.5, "plume_thigh", depth=10)
-    hang(f"trousers_{n}", f"thigh_{n}", tuft_card(22, 9, 101 + (s < 0), "blue", 4),
-         K + np.array([s * 4.3, 2.0, 0.0]), (0, -1.0, -0.2), 8, s)
+    # thigh into the hips, the shin's root through the knee, the tarsus's through the ankle and its end 1.5 px into the
+    # foot: overlapping segments, so the knee and ankle stay closed through the whole stride and the sit
+    Kr = blimb(f"thigh_{n}", "body", Hp, K, 8.5, "plume_thigh", depth=10, back=3.0)
+    Lt = float(np.linalg.norm(Kr - Hp))
+    # feathered trousers: shaggy down growing out of the thigh's outer side just above the knee and hanging down the
+    # thigh's own line past it, and a fringe out of the back of the knee
+    hang(f"trousers_{n}", f"thigh_{n}", tuft_card(18, 9, 101 + (s < 0), "blue", 4),
+         R.wpos(f"thigh_{n}", (s * 4.1, -(Lt - 2.0), 0.0)), unit(K - Hp), 8, s)
     fcard(f"trousers_b{n}", f"thigh_{n}", "xy", tuft_card(18, 8, 111 + (s < 0), "blue", 4), hang=False,
-          at=K + np.array([0, 1.0, -5.05]), offset=(0, -2.0, 0))
-    blimb(f"shin_{n}", f"thigh_{n}", K, A, 6.0, "scales", depth=6.5)
-    blimb(f"tarsus_{n}", f"shin_{n}", A, T, 4.5, "scales", depth=4.5)
+          rel=(0, -(Lt - 1.0), -4.0), offset=(0, -2.0, 0))
+    blimb(f"shin_{n}", f"thigh_{n}", K, A, 6.0, "scales", depth=6.5, back=3.5)
+    blimb(f"tarsus_{n}", f"shin_{n}", A, T, 4.5, "scales", depth=4.5, back=2.5, fwd=1.5)
     box(f"foot_{n}", f"tarsus_{n}", [6, 2, 5], "scales", at=T, centre=T + np.array([0, -0.75, 0.5]))
     for k, yaw in enumerate((-22, 0, 22)):
         root = T + np.array([s * (k - 1) * 1.75, -1.0, 2.5])
         box(f"toe_{n}{k}", f"foot_{n}", [2, 2, 4.5], "scales", at=root, wrot=(0, yaw * s, 0), offset=(0, 0, 1.75))
-        box(f"toe_claw_{n}{k}", f"toe_{n}{k}", [1, 1.5, 2], "claw1", rel=(0, -0.25, 4.25), rot=(25, 0, 0))
+        box(f"toe_claw_{n}{k}", f"toe_{n}{k}", [1, 1.5, 2], "claw1", rel=(0, -0.25, 4.0), rot=(25, 0, 0),
+            offset=(0, 0, 0.25))
     box(f"hallux_{n}", f"foot_{n}", [1.5, 1.5, 2.5], "scales", at=T + np.array([s * 0.5, -1.0, -1.5]),
         wrot=(-20, 0, 0), offset=(0, 0, -1.0))
 
 # ======================================================================= the tail: short and heavy, a banded fan
+# (each segment reaches back into the one before by about half its depth; the fringes run the length of their own
+# segment on its sides, rooted a quarter pixel into it)
 q, par = P0 + np.array([0, 3.0, -7.0]), "body"
-for k, (d, th) in enumerate((((0, 1.0, -9.0), 9.0), ((0, -0.5, -8.0), 6.5), ((0, -1.5, -7.0), 4.0))):
-    q = blimb(f"tail_{k}", par, q, q + np.array(d, float), th, "plume_tail", depth=th + (1.0 if k == 0 else 0.5))
+for k, (d, th, bk) in enumerate((((0, 1.0, -9.0), 9.0, 2.5), ((0, -0.5, -8.0), 6.5, 3.5),
+                                 ((0, -1.5, -7.0), 4.0, 2.5))):
+    wide = th + (1.0 if k == 0 else 0.5)
+    q0 = q
+    q = blimb(f"tail_{k}", par, q, q + np.array(d, float), wide, "plume_tail", depth=th, back=bk)
     par = f"tail_{k}"
+    Lk = float(np.linalg.norm(q - q0))
     for s, n in SIDES:
-        hang(f"tail_fringe_{k}{n}", par, feather_card(int(2 * abs(d[2])) + 4, 9 - k * 2, 121 + k * 2 + (s < 0),
+        hang(f"tail_fringe_{k}{n}", par, feather_card(int(2 * Lk), 9 - k * 2, 121 + k * 2 + (s < 0),
                                                        "blue", 4, sweep=0.5, widths=(3, 4), tip=("violet", 6)),
-             q - np.array(d, float) / 2 + np.array([s * (th / 2 + 0.05), th * 0.25, 0]), (0, -1.0, -0.4), 8, s)
+             R.wpos(par, (s * (wide / 2 - 0.25), -Lk / 2, -th * 0.25)), (0, -1.0, -0.4), 8, s)
 # the fan: long feathers, barred blue and violet, spread behind the tail tip and tilted up so it shows from the side
 for k, yaw in enumerate((-40, -20, 0, 20, 40)):
     art = feather_card(7, 30 - abs(k - 2) * 4, 131 + k, "blue", 4, sweep=0.0, widths=(6,), layers=1, min_len=0.98,
@@ -364,26 +446,30 @@ for k, yaw in enumerate((-40, -20, 0, 20, 40)):
 # ======================================================================= saddle (show only when saddled)
 SEAT = tw((0, 10.5, 1.0))
 R.bone("saddle", "torso", at=SEAT)
-box("saddle_pad", "saddle", [16, 1, 14], "blanket_top", centre=tw((0, 9.0, 1.0)), wrot=(-PITCH, 0, 0))
+# the blanket: a pad lying on the back (a quarter pixel into the plumage) whose edges run into the two skirts that
+# hang down the flanks, so pad and skirts read as one cloth draped over the back
+box("saddle_pad", "saddle", [18, 1, 14], "blanket_top", centre=tw((0, 10.75, 1.0)), wrot=(-PITCH, 0, 0))
 for s, n in SIDES:
-    box(f"saddle_skirt_{n}", "saddle", [1, 7, 12], "blanket", centre=tw((s * 8.75, 5.5, 1.0)), wrot=(-PITCH, 0, 0))
+    box(f"saddle_skirt_{n}", "saddle", [1, 9, 12], "blanket", centre=tw((s * 8.75, 6.5, 1.0)), wrot=(-PITCH, 0, 0))
     box(f"girth_{n}", "saddle", [1, 12, 2], "strap", centre=tw((s * 8.75, 0.0, 6.0)), wrot=(-PITCH, 0, 0))
     box(f"stirrup_strap_{n}", "saddle", [1, 6, 1], "strap", centre=SEAT + np.array([s * 9.5, -4.0, 0.5]))
     box(f"stirrup_{n}", "saddle", [1, 2, 3], "iron", centre=SEAT + np.array([s * 9.5, -7.5, 0.5]))
 box("seat_wedge", "saddle", [11, 4, 11], "leather", centre=SEAT + np.array([0, 0.0, 0.0]))
 box("seat", "saddle", [11, 1.5, 11], "leather_top", centre=SEAT + np.array([0, 2.75, 0.0]))
-box("pommel", "saddle", [5, 3, 2], "leather", centre=SEAT + np.array([0, 4.5, 5.5]), wrot=(-15, 0, 0))
-box("cantle", "saddle", [11, 3, 2], "leather", centre=SEAT + np.array([0, 4.0, -5.5]), wrot=(15, 0, 0))
+# the pommel and the cantle stand on the seat (their lower edges half a pixel into it)
+box("pommel", "saddle", [5, 3, 2], "leather", centre=SEAT + np.array([0, 4.25, 5.0]), wrot=(-15, 0, 0))
+box("cantle", "saddle", [11, 3, 2], "leather", centre=SEAT + np.array([0, 2.75, -4.75]), wrot=(15, 0, 0))
 RIDER = SEAT + np.array([0, 3.5, 0.0])
 R.bone("rider", "saddle", at=RIDER)
 
 # ======================================================================= saddlebag chests (show only with a chest)
+# hung against the hips (a quarter pixel into the plumage), a buckled strap down the outside of each
 for s, n in SIDES:
-    C = P0 + np.array([s * 11.5, 2.0, -5.0])
+    C = P0 + np.array([s * 10.75, 2.0, -5.0])
     box(f"chest_{n}", "hips", [4, 8, 9], "chest_box", at=C)
     box(f"chest_lid_{n}", f"chest_{n}", [5, 2, 10], "chest_lid", rel=(0, 4.0, 0))
     box(f"chest_latch_{n}", f"chest_{n}", [1, 2, 2], "iron", rel=(s * 2.5, 2.0, 0))
-    box(f"chest_strap_{n}", f"chest_{n}", [1, 9, 2], "strap", centre=C + np.array([-s * 2.5, 6.5, 0]))
+    box(f"chest_strap_{n}", f"chest_{n}", [1, 9.5, 2], "strap", centre=C + np.array([s * 2.25, 0.5, 3.0]))
 
 
 # ======================================================================= palette
@@ -812,7 +898,7 @@ ANIM["idle"] = {"length": L, "loop": True, "tracks": [
     blinks(L, (1.3, 3.5)),
     keys("crest", "x", [[0, 0], [2.0, 0], [2.12, -14], [2.3, 0], [2.42, -8], [2.6, 0], [4.0, 0]]),
     keys("jaw", "x", [[0, 0], [3.0, 0], [3.1, 6], [3.25, 0], [4.0, 0]]),
-    {"parts": TAIL, "wave": {"axis": "y", "amp": 5, "cycles": 1, "lag": 0.12, "growth": 1.3}},
+    {"parts": TAIL, "wave": {"axis": "z", "amp": 5, "cycles": 1, "lag": 0.12, "growth": 1.3}},
     {"parts": TAIL, "wave": {"axis": "x", "amp": 2, "cycles": 2, "lag": 0.1}},
     osc("arm_l", "x", 2.5, 1, 0.0), osc("arm_r", "x", 2.5, 1, 0.5),
     keys("claw_l1_1", "x", [[0, 0], [1.4, 0], [1.5, -14], [1.62, 0], [1.72, -10], [1.85, 0], [4.0, 0]]),
@@ -834,7 +920,7 @@ ANIM["walk"] = {"length": L, "loop": True, "tracks": gait(L, WALK_STRIDE, 6.0, W
     osc("forearm_l", "x", -4.0, 1, 0.6), osc("forearm_r", "x", -4.0, 1, 0.1),
     {"parts": [f"claw_{n}{c}_1" for _, n in SIDES for c in range(3)], "wave": {"axis": "x", "amp": 4, "cycles": 2,
                                                                                 "lag": 0.05}},
-    {"parts": TAIL, "wave": {"axis": "y", "amp": 6, "cycles": 1, "lag": 0.12, "growth": 1.25}},
+    {"parts": TAIL, "wave": {"axis": "z", "amp": 6, "cycles": 1, "lag": 0.12, "growth": 1.25}},
     {"parts": TAIL, "wave": {"axis": "x", "amp": 2.0, "cycles": 2, "lag": 0.1}},
     osc("crest", "x", 4.0, 2, 0.15),
 ]}
@@ -855,7 +941,7 @@ ANIM["run"] = {"length": L, "loop": True, "tracks": gait(L, RUN_STRIDE, 10.0, RU
     osc("head", "x", 5.0, 2, 0.25),
     osc("arm_l", "x", 6.0, 1, 0.5), osc("arm_r", "x", 6.0, 1, 0.0),
     {"parts": TAIL, "wave": {"axis": "x", "amp": 4, "cycles": 2, "lag": 0.1, "growth": 1.2}},
-    {"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 1, "lag": 0.1}},
+    {"parts": TAIL, "wave": {"axis": "z", "amp": 4, "cycles": 1, "lag": 0.1}},
     osc("crest", "x", 8.0, 2, 0.2),
 ]}
 
@@ -868,7 +954,7 @@ OPEN = add(DOWN, r("jaw", 22), r("head", -6))
 SHUT = add(DOWN, r("jaw", 0), r("head", 6), r("neck_2", -4))
 ANIM["graze"] = timeline(1.5, [(0.0, REST, None), (0.38, DOWN, "ease"), (0.52, OPEN, "out"), (0.64, SHUT, "in"),
                                (0.8, OPEN, "out"), (0.92, SHUT, "in"), (1.08, DOWN, "ease"), (1.5, REST, "ease")],
-                         extra=[{"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 1, "lag": 0.12}}],
+                         extra=[{"parts": TAIL, "wave": {"axis": "z", "amp": 4, "cycles": 1, "lag": 0.12}}],
                          lock=False)
 
 # rake (1.0 s, harvesting): leans over the crop and reels it in: each arm swings up and forward, then the blades
@@ -892,7 +978,7 @@ def rake_pose(t):
 
 
 ANIM["rake"] = {"length": L, "loop": False, "tracks": sampled(L, rake_pose, fps=24, loop=False, ease_="linear") + [
-    {"parts": TAIL, "wave": {"axis": "y", "amp": 5, "cycles": 2, "lag": 0.1}},
+    {"parts": TAIL, "wave": {"axis": "z", "amp": 5, "cycles": 2, "lag": 0.1}},
 ]}
 
 # shove (0.8 s, herding): winds up to its right, then both arms sweep across to its left low and wide like a plough,
@@ -903,7 +989,7 @@ SWEEP = add(r("torso", 10, 22, -5), r("neck_0", 4, 14), r("head", 0, 8, -6), bot
             side("arm_*", 1, 0, 0, 30), side("arm_*", -1, 0, 0, -20), both("forearm_*", -10), claw_curl(-14))
 ANIM["shove"] = timeline(0.8, [(0.0, REST, None), (0.22, WIND, "out"), (0.42, SWEEP, "in"),
                                (0.55, add(SWEEP, r("torso", 0, 4)), "out"), (0.8, REST, "ease")],
-                         extra=[{"parts": TAIL, "wave": {"axis": "y", "amp": -7, "cycles": 1, "lag": 0.1}}],
+                         extra=[{"parts": TAIL, "wave": {"axis": "z", "amp": -7, "cycles": 1, "lag": 0.1}}],
                          lock=False)
 
 # threat (2.0 s): crouches, then rears up with the arms flung wide and high, the blades fanned, the crest and the tail
@@ -911,7 +997,7 @@ ANIM["shove"] = timeline(0.8, [(0.0, REST, None), (0.22, WIND, "out"), (0.42, SW
 CROUCH = add(r("torso", 10), both("arm_*", -14, 0, -4), r("neck_0", 10), r("neck_1", -6), claw_curl(16),
              r("crest", 10))
 REAR = add(r("torso", -20), r("neck_0", -18), r("neck_1", 10), r("neck_2", -6), r("head", -14), r("jaw", 30),
-           both("arm_*", -70, -10, 55), both("forearm_*", -40), both("hand_*", -15), claw_fan(16), claw_curl(-18),
+           both("arm_*", -22, 0, 112), both("forearm_*", -25), both("hand_*", -10), claw_fan(16), claw_curl(-18),
            r("crest", -28), r("tail_0", -14), r("tail_1", -8), r("tail_2", -10))
 REAR2 = add(REAR, r("torso", -3), both("arm_*", -5, 0, 6), r("jaw", -6), r("head", -4))
 ANIM["threat"] = timeline(2.0, [(0.0, REST, None), (0.28, CROUCH, "ease"), (0.56, REAR, "out"),
@@ -943,7 +1029,7 @@ ANIM["preen"] = timeline(L, [(0.0, REST, None), (0.5, TURN, "ease"), (0.7, NIB_O
                                 {"part": "neck_1", "axis": "y", "keys": [[0, 0], [2.0, 0], [2.1, -8], [2.2, 8],
                                                                          [2.3, -6], [2.4, 6], [2.5, 0], [3.0, 0]],
                                  "ease": "linear"},
-                                {"parts": TAIL, "wave": {"axis": "y", "amp": 4, "cycles": 3, "lag": 0.08}},
+                                {"parts": TAIL, "wave": {"axis": "z", "amp": 4, "cycles": 3, "lag": 0.08}},
                                 blinks(L, (2.7,))],
                          lock=False)
 
@@ -956,8 +1042,8 @@ def sit_pose(t):
     out = {"body": {"p": [0, SIT_DROP, 0]}}
     for s, n in SIDES:
         out.update(leg_pose(n, SIT_DROP, (0, 0.5, 5.0), tarsus_dir=(0, -0.12, 1.0), foot_turn=8))
-    out = add(out, r("torso", -4), both("arm_*", -45, 0, -6), both("forearm_*", -60), both("hand_*", -60),
-              claw_curl(-34), r("neck_0", 34), r("neck_1", -24), r("neck_2", 18), r("head", 6), r("tail_0", 12),
+    out = add(out, r("torso", -4), both("arm_*", -45, 0, -6), both("forearm_*", 30), both("hand_*", 10),
+              claw_curl(20), r("neck_0", 34), r("neck_1", -24), r("neck_2", 18), r("head", 6), r("tail_0", 12),
               r("tail_1", 6), r("crest", 10), sc("eye_l", 0, -0.5, 0), sc("eye_r", 0, -0.5, 0))
     return out
 

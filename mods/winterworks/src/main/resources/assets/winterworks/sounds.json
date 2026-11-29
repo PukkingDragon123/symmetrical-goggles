@@ -1111,6 +1111,188 @@
     ],
     "subtitle": "subtitles.winterworks.block.frost_mauler_skull.revive"
   },
+  "entity.elder_guardian.windup": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/guardian/elder_idle1",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/guardian/elder_idle3",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.windup"
+  },
+  "entity.elder_guardian.charge": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/riptide1",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item/trident/riptide2",
+        "pitch": 0.65
+      },
+      {
+        "name": "minecraft:item/trident/riptide3",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.charge"
+  },
+  "entity.elder_guardian.ram": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/ground_impact1",
+        "pitch": 0.55
+      },
+      {
+        "name": "minecraft:item/trident/ground_impact3",
+        "pitch": 0.55
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.ram"
+  },
+  "entity.elder_guardian.volley_charge": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.volley_charge"
+  },
+  "entity.elder_guardian.volley": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/throw1",
+        "pitch": 1.25
+      },
+      {
+        "name": "minecraft:item/trident/throw2",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.volley"
+  },
+  "entity.elder_shard.stick": {
+    "sounds": [
+      {
+        "name": "minecraft:item/trident/pierce1",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:item/trident/pierce2",
+        "pitch": 1.35
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_shard.stick"
+  },
+  "entity.elder_shard.fuse": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/shimmer",
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_shard.fuse"
+  },
+  "entity.elder_shard.burst": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst_cluster/break1",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break2",
+        "pitch": 0.8
+      },
+      {
+        "name": "minecraft:block/amethyst_cluster/break3",
+        "pitch": 0.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_shard.burst"
+  },
+  "entity.elder_guardian.pulse_charge": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_charge1",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_charge2",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.pulse_charge"
+  },
+  "entity.elder_guardian.pulse": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/warden/sonic_boom1",
+        "pitch": 0.5
+      },
+      {
+        "name": "minecraft:mob/warden/sonic_boom2",
+        "pitch": 0.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.pulse"
+  },
+  "entity.elder_guardian.mark": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/guardian/curse",
+        "pitch": 0.75
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.mark"
+  },
+  "entity.elder_guardian.column": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient1",
+        "pitch": 0.9
+      },
+      {
+        "name": "minecraft:block/bubble_column/upwards_ambient2",
+        "pitch": 0.9
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.column"
+  },
+  "entity.elder_guardian.link": {
+    "sounds": [
+      {
+        "name": "minecraft:block/conduit/activate",
+        "pitch": 0.75
+      },
+      {
+        "name": "minecraft:block/beacon/power1",
+        "pitch": 0.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.link"
+  },
+  "entity.elder_guardian.vortex": {
+    "sounds": [
+      {
+        "name": "minecraft:block/bubble_column/whirlpool_inside",
+        "pitch": 0.6
+      },
+      {
+        "name": "minecraft:block/bubble_column/whirlpool_ambient1",
+        "pitch": 0.55
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.elder_guardian.vortex"
+  },
   "entity.mosquito.buzz": {
     "sounds": [
       {
@@ -4245,5 +4427,210 @@
       }
     ],
     "subtitle": "subtitles.winterworks.entity.monolith.shrug"
+  },
+  "block.oyster_cluster.open": {
+    "sounds": [
+      {
+        "name": "minecraft:block/decorated_pot/insert_fail1",
+        "pitch": 1.4
+      },
+      {
+        "name": "minecraft:mob/turtle/egg/egg_crack1",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:mob/turtle/egg/egg_crack3",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.block.oyster_cluster.open"
+  },
+  "block.oyster_cluster.ripen": {
+    "sounds": [
+      {
+        "name": "minecraft:block/amethyst/resonate1",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:block/amethyst/resonate3",
+        "pitch": 1.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.block.oyster_cluster.ripen"
+  },
+  "block.oyster_cluster.deposit": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/underwater/additions/bubbles2",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:block/decorated_pot/insert2",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.block.oyster_cluster.deposit"
+  },
+  "block.pearl_sprinkler.mist": {
+    "sounds": [
+      {
+        "name": "minecraft:ambient/weather/rain1",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:ambient/weather/rain4",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:random/fizz",
+        "pitch": 1.9
+      }
+    ],
+    "subtitle": "subtitles.winterworks.block.pearl_sprinkler.mist"
+  },
+  "block.pearl_sprinkler.drip": {
+    "sounds": [
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:block/pointed_dripstone/drip_water4",
+        "pitch": 1.3
+      }
+    ]
+  },
+  "item.shell_grit.use": {
+    "sounds": [
+      {
+        "name": "minecraft:block/composter/fill1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:item/brush/brush_sand_complete1",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.item.shell_grit.use"
+  },
+  "entity.hermit_crab.ambient": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/ambient1",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:mob/armadillo/ambient3",
+        "pitch": 1.8
+      },
+      {
+        "name": "minecraft:block/bamboo/sapling_hit1",
+        "pitch": 1.9
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.ambient"
+  },
+  "entity.hermit_crab.hurt": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/hurt1",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:mob/armadillo/hurt2",
+        "pitch": 1.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.hurt"
+  },
+  "entity.hermit_crab.death": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/death1",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:mob/armadillo/death2",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.death"
+  },
+  "entity.hermit_crab.step": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/spider/step1",
+        "pitch": 1.9
+      },
+      {
+        "name": "minecraft:mob/spider/step2",
+        "pitch": 2.0
+      },
+      {
+        "name": "minecraft:mob/spider/step3",
+        "pitch": 1.9
+      }
+    ]
+  },
+  "entity.hermit_crab.swap": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/scute_drop1",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:block/decorated_pot/insert1",
+        "pitch": 1.4
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.swap"
+  },
+  "entity.hermit_crab.hide": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/hurt_reduced1",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:mob/armadillo/hurt_reduced2",
+        "pitch": 1.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.hide"
+  },
+  "entity.hermit_crab.pick_up": {
+    "sounds": [
+      {
+        "name": "minecraft:random/pop",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.pick_up"
+  },
+  "entity.hermit_crab.drop_off": {
+    "sounds": [
+      {
+        "name": "minecraft:block/barrel/open1",
+        "pitch": 1.7
+      },
+      {
+        "name": "minecraft:random/pop",
+        "pitch": 1.2
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.drop_off"
+  },
+  "entity.hermit_crab.eat": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/armadillo/eat1",
+        "pitch": 1.5
+      },
+      {
+        "name": "minecraft:mob/armadillo/eat2",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.hermit_crab.eat"
   }
 }

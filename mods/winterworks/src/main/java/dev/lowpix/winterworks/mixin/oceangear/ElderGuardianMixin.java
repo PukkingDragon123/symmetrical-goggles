@@ -6,6 +6,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -26,17 +27,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Every Elder Guardian is the boss (oceangear.ElderBoss): 300 health, vanilla's laser goal swapped for the boss's own
- * attacks and hovering, the synced attack / beam aim / enraged flag for the client, a 2 s death clip, and saving.
+ * Every Elder Guardian is the boss (oceangear.ElderBoss): 400 health and armour, vanilla's laser goal swapped for the
+ * boss's own attacks and hovering, the synced attack / aim / phase / effects / air column for the client, its linked
+ * guardians' ward on hurt, and saving. It keeps vanilla's look, death and renderer; vanilla's charging laser is the
+ * stare's telegraph, so its length follows the phase.
  */
 @Mixin(ElderGuardian.class)
 public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.Holder {
     @Unique
-    private static final EntityDataAccessor<Byte> WW_ATTACK = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Integer> WW_ATTACK = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.INT);
     @Unique
     private static final EntityDataAccessor<Vector3f> WW_AIM = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.VECTOR3);
     @Unique
-    private static final EntityDataAccessor<Boolean> WW_ENRAGED = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Byte> WW_PHASE = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.BYTE);
+    @Unique
+    private static final EntityDataAccessor<Byte> WW_FX = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.BYTE);
+    @Unique
+    private static final EntityDataAccessor<Vector3f> WW_COLUMN = SynchedEntityData.defineId(ElderGuardian.class, EntityDataSerializers.VECTOR3);
     @Unique
     private final ElderBoss.State ww$boss = new ElderBoss.State();
 
@@ -45,8 +52,10 @@ public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.H
     }
 
     @Inject(method = "createAttributes", at = @At("RETURN"))
-    private static void ww$bossHealth(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
-        cir.getReturnValue().add(Attributes.MAX_HEALTH, ElderBoss.MAX_HEALTH).add(Attributes.FOLLOW_RANGE, ElderBoss.LEASH);
+    private static void ww$bossAttributes(CallbackInfoReturnable<AttributeSupplier.Builder> cir) {
+        cir.getReturnValue().add(Attributes.MAX_HEALTH, ElderBoss.MAX_HEALTH).add(Attributes.FOLLOW_RANGE, ElderBoss.LEASH)
+                .add(Attributes.ARMOR, ElderBoss.ARMOR).add(Attributes.ARMOR_TOUGHNESS, ElderBoss.ARMOR_TOUGHNESS)
+                .add(Attributes.KNOCKBACK_RESISTANCE, ElderBoss.KNOCKBACK_RESISTANCE);
     }
 
     /** Vanilla's laser goal and target selector out; the boss's hover goal in (its attacks run from aiStep). */
@@ -54,7 +63,7 @@ public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.H
     private void ww$bossGoals(EntityType<? extends ElderGuardian> type, Level level, CallbackInfo ci) {
         goalSelector.removeAllGoals(g -> true);
         targetSelector.removeAllGoals(g -> true);
-        xpReward = 60;
+        xpReward = 80;
         ElderGuardian self = (ElderGuardian) (Object) this;
         goalSelector.addGoal(1, new ElderBoss.HoverGoal(self));
         goalSelector.addGoal(5, new MoveTowardsRestrictionGoal(this, 1.0));
@@ -66,19 +75,25 @@ public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.H
         goalSelector.addGoal(9, new RandomLookAroundGoal(this));
     }
 
+    /** Vanilla's charging laser is the stare's telegraph: it charges as long as the phase's telegraph lasts. */
+    @Inject(method = "getAttackDuration", at = @At("HEAD"), cancellable = true)
+    private void ww$stareTelegraph(CallbackInfoReturnable<Integer> cir) {
+        cir.setReturnValue(ElderBoss.STARE_TELEGRAPH[ElderBoss.phase((ElderGuardian) (Object) this)]);
+    }
+
     @Override
     public ElderBoss.State ww$boss() {
         return ww$boss;
     }
 
     @Override
-    public byte ww$attack() {
+    public int ww$attackRaw() {
         return entityData.get(WW_ATTACK);
     }
 
     @Override
-    public void ww$setAttack(byte attack) {
-        entityData.set(WW_ATTACK, attack);
+    public void ww$setAttackRaw(int raw) {
+        entityData.set(WW_ATTACK, raw);
     }
 
     @Override
@@ -92,21 +107,43 @@ public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.H
     }
 
     @Override
-    public boolean ww$enraged() {
-        return entityData.get(WW_ENRAGED);
+    public byte ww$phase() {
+        return entityData.get(WW_PHASE);
     }
 
     @Override
-    public void ww$setEnraged(boolean enraged) {
-        entityData.set(WW_ENRAGED, enraged);
+    public void ww$setPhase(byte phase) {
+        entityData.set(WW_PHASE, phase);
+    }
+
+    @Override
+    public byte ww$fx() {
+        return entityData.get(WW_FX);
+    }
+
+    @Override
+    public void ww$setFx(byte fx) {
+        entityData.set(WW_FX, fx);
+    }
+
+    @Override
+    public Vector3f ww$column() {
+        return entityData.get(WW_COLUMN);
+    }
+
+    @Override
+    public void ww$setColumn(Vector3f column) {
+        entityData.set(WW_COLUMN, column);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(WW_ATTACK, ElderBoss.IDLE);
+        builder.define(WW_ATTACK, (int) ElderBoss.IDLE);
         builder.define(WW_AIM, new Vector3f());
-        builder.define(WW_ENRAGED, false);
+        builder.define(WW_PHASE, (byte) 1);
+        builder.define(WW_FX, (byte) 0);
+        builder.define(WW_COLUMN, new Vector3f());
     }
 
     @Override
@@ -120,19 +157,17 @@ public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.H
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!level().isClientSide) {
+        if (level().isClientSide) {
+            ElderBoss.clientTick((ElderGuardian) (Object) this);
+        } else {
             ElderBoss.tick((ElderGuardian) (Object) this);
         }
     }
 
-    /** The 2 s death clip plays out before it goes (vanilla removes the dead after 1 s). */
+    /** Its linked guardians shield it (ElderBoss.LINK_WARD). */
     @Override
-    protected void tickDeath() {
-        if (deathTime < 39) {
-            deathTime++;
-            return;
-        }
-        super.tickDeath();
+    public boolean hurt(DamageSource source, float amount) {
+        return super.hurt(source, ElderBoss.incoming((ElderGuardian) (Object) this, source, amount));
     }
 
     @Override
@@ -144,12 +179,12 @@ public abstract class ElderGuardianMixin extends Guardian implements ElderBoss.H
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        ElderBoss.save(ww$boss, tag);
+        ElderBoss.save((ElderGuardian) (Object) this, tag);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        ElderBoss.load(ww$boss, tag);
+        ElderBoss.load((ElderGuardian) (Object) this, tag);
     }
 }

@@ -13,7 +13,13 @@ Vanilla look, polished personality. No extra features beyond this file.
   * a gold block -> **Elixir of Greed** x3 (molten gold);
   * soul sand added to a full jar of Greed -> **Cursed Elixir** x3 (gold bound with souls).
   Use an `elixir_bottle` on it to fill one dose. The liquid colour and level show in the jar.
-* `soul_elixir`, `elixir_of_greed`, `cursed_elixir`: items (stack 16).
+* `soul_elixir`, `elixir_of_greed`, `cursed_elixir`: items (stack 16). Drinkable (a 24-tick sip; the empty bottle comes
+  back): Soul Elixir, Night Vision 45 s; Elixir of Greed, Luck 2 min; Cursed Elixir, Fire Resistance 45 s and `hexed`
+  30 s. Uses on blocks and mobs come first.
+* Look (round 3, the user's pick: the first version): the round gold-banded flask with a soul-gem finial, in 3D in the
+  hands, on the ground and in frames (lowpix models of the same names, density 4: see-through glass, glowing liquid
+  that sloshes and bubbles, cork, wax seal, gold wire, a label with a wax medallion; the flask tips up as you drink)
+  and 32 x 32 animated icons in slots (examples/src/elixir_flasks.py, elixir_icons.py).
   * Elixir of Greed: drop it (or hold it out) near Piglins and they fight each other to the death for it; the
     winner drinks it. Give it to the Piglin Witch to open her trades.
   * Cursed Elixir: every Piglin wants it (they walk to it and admire it like gold); a Piglin that drinks it (use it

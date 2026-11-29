@@ -100,6 +100,24 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   iron, toughness 1; underwater swim speed +10% per piece.
 * (Round 2: the **Retreat** was removed, with its closed-shell model and sound. The chestplate is the remodelled 3D
   `turtle_shell_armor`, read from its export at runtime.)
+* **Round 3: the diving set** ("more like diving gear and prismarine"): green and brown shell, teal prismarine, a little
+  brass. Every piece is 3D (one lowpix model, `turtle_shell_armor`, section 11) over flat layers where they help:
+  * `turtle_shell_helmet` (new): a turtle-shell diving helmet: a domed cap of green scutes on polished hawksbill walls, a
+    round glass porthole in a prismarine rim with prismarine bolts (the face shows through the glass), barred side
+    ports, a prismarine collar with brass bolts, a little air hose from a brass port at the back. Recipe `SSS` / `PGP`
+    (S shell shard, P prismarine shard, G glass pane). Like vanilla's Turtle Shell it tops up Water Breathing to 10 s
+    while your head is out of water (`TurtleShell.helmetTick`, from `Player.turtleHelmetTick`), and it counts toward the
+    set; vanilla's Turtle Shell still counts too. Armour 2, toughness 1, durability 275, mended with turtle scutes.
+  * the chestplate: a carapace dive-tank harness on the back (green scutes in a ring of prismarine marginal plates, a
+    prismarine air tank down the spine with brass bands, valve and handwheel), a cream plastron in front, leather
+    straps and brass buckles, a belt, two shell plates on each shoulder; under it the diving suit (layer 1).
+  * the leggings: shell-plated thighs (layer 2) with 3D prismarine knee guards (a shell boss, a brass rivet) and shell
+    hip plates.
+  * the boots: weighted diving boots: leather uppers with a shell shin plate, a brass ankle band and buckle, shell toe
+    caps, thick prismarine soles with brass weights.
+  * Icons: four 32 x 32 originals (the objects themselves, not vanilla's armour shapes recoloured), outlines in each
+    material's own darkest shades, never black.
+  * Still no retreat; the swim bonus stays.
 
 ## 6. Ocean monuments and the Elder Guardian boss
 * Monuments are reworked after they generate: lit wings (sea lanterns, prismarine variants), treasure rooms with chests
@@ -116,13 +134,63 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
   wide at the monument's foot, the sea floor dug out 10 blocks over it, rings of dark prismarine and sea lanterns in
   the paving, cracked slabs, rubble, kelp, seagrass and coral, prismarine footings where the floor falls away, and a
   broken brick rim with lantern posts. Old monuments are left as they were.
-* **The Elder Guardian boss** (vanilla entity, new model, renderer and AI): 300 health, a boss bar, the Mining Fatigue
-  aura kept. Attacks: **bubble barrage** (bubble projectiles `elder_bubble` that trap, drag and damage), **stare**
-  (a charging laser lock, 2 s telegraph, then heavy damage while line of sight holds; hide behind pillars), **tail
-  whip** (spinning sweep, knockback), and summoning guardians at 50%. Unique animations for each. New model `elder_guardian`
-  (bones `body`, `eye`, `iris` (round 3), `pupil`, `spikes` (`spike_0..11`), `tail_0..3`, `fin_l`, `fin_r`; clips
-  `idle`, `swim`,
-  `bubble` (1.0 s), `stare` (2.5 s), `tail_whip` (1.0 s), `death` (2.0 s)).
+* **The Elder Guardian boss** (round 4, the user's decision: "keep it the same as vanilla, just make the boss fight a
+  lot harder"). It **looks exactly like vanilla's**: vanilla's ElderGuardianRenderer, model, texture, spike animation, eye
+  laser and death. Our model, renderer, lowpix spec, exports and textures are gone. What we add is particles, sounds, the
+  `elder_bubble` and `elder_shard` projectiles and additive shapes (`client.oceangear.ElderFxLayer`, added to vanilla's
+  renderer), all starting where vanilla's model has its eye and mouth (section 12). The AI is `oceangear.ElderBoss`, run
+  from `mixin.oceangear.ElderGuardianMixin` (and `GuardianMixin` for the Guardian Link). Ticks below are phase 1;
+  `ElderBoss` holds the per-phase arrays.
+  * **Numbers**: 400 health, armour 12, toughness 4, knockback resistance 0.8, 80 xp. Its boss bar is blue, then purple in
+    phase 2 and red in phase 3. It rests 20-33 ticks between attacks (phase 2: 12-21; phase 3: it chains 3 attacks 3-4
+    ticks apart, then rests 10-17), and attacks 1.5 s after it first sees you.
+  * **Mining Fatigue aura**: IV (vanilla: III), checked every 2 s within 50 blocks (vanilla: once a minute) and refreshed
+    when under a minute is left, with vanilla's elder curse (the ghostly face) for whoever it reaches.
+  * **It can't be cheesed from outside the core**. Its arena is 20 blocks around its home (the monument core, where vanilla
+    restricts it) and 12 blocks up or down. When no player has been in it for 15 s it regenerates 2 health a tick, and
+    back at full health the fight starts over (phase 1, with the roars again). A NoAI elder has no aura and doesn't
+    regenerate.
+  * **Phase 1** (100-60%): bubble barrage, stare, tail whip, Riptide Charge, Prismarine Volley.
+  * **Phase 2** (from 60%; it replaces the old single roar at 50%): a roar brings 4 guardians, linked at once. Abyssal
+    Pulse, Drowning Mark and Guardian Link join the pool. It swims 30% faster and every attack gets stronger: four fans
+    of five bubbles, a stare that charges in 1.6 s and turns faster, a 6-block whip that hits for 14, a faster charge,
+    9 shards a volley.
+  * **Phase 3** (from 25%): the frenzy. A deeper roar brings 3 more guardians, then the Abyss Vortex. It swims 60%
+    faster, chains its attacks, fires every volley twice, and its stare charges in 1.3 s.
+  * **Attacks**. Each one is telegraphed by a sound and particles. Picks are weighted by range and sight and never
+    repeat the last attack. Close in, it whips (in phase 2+, every other time it pulses instead). When it can't see
+    you, it circles, or (phase 2+) pulses round the pillars.
+    * **Bubble barrage** (1 s): a gulp of bubbles at its mouth, then three fans of three `elder_bubble`s that trap, drag
+      and squeeze: 2 when one catches you, 2 drowning damage every half second for 2.5 s (armour doesn't help), and 6
+      when it pops. Pop it from inside or out to escape.
+    * **Stare**: the telegraph is vanilla's own charging laser and whine, locked on you. It lasts 2 s, and vanilla's
+      laser charges for exactly that long. Then the burning beam (2.5 s, vanilla's full-charge gold gone white-hot)
+      turns after you at 3 degrees a tick and deals 4 every half second through armour (5 in phase 2+). Blocks stop it:
+      hide behind the pillars (or a shield).
+    * **Tail whip** (close in): a growl and a ring of bubbles mark its 5-block reach (0.4 s). Then the whole fish spins
+      once: 12 damage and a hard throw.
+    * **Riptide Charge**: a growl, plus a lane of bubbles and light showing where it will go (1 s). Then it rushes 1
+      block a tick for up to 22 blocks, dealing 14 damage and a throw to whatever is in the lane. Its wake drags players
+      along the lane for 3 s. If it hits a wall it is dazed for 1.5 s: a window to hit back.
+    * **Prismarine Volley**: a crystal hum and shards of light gathering at its eye (0.9 s). Then it fires a 70-degree
+      fan of 7 spinning `elder_shard`s (they look like vanilla's prismarine shard): 6 damage on a hit. A shard that
+      hits a block sticks, glints and hums, then bursts 1.2 s later (5 magic damage within 2.5 blocks). Hit a stuck
+      shard to break it first.
+    * **Abyssal Pulse** (phase 2+): a deep charge-up, the water drawn in, and a faint ring at its target's height
+      (1.2 s). Then a pressure ring 1.1 blocks tall races out to 18 blocks: 5 damage through armour, Darkness for 7 s
+      and a hard shove. Jump or swim up over it as it reaches you.
+    * **Drowning Mark** (phase 2+): vanilla's elder curse on one player (0.8 s). Then that player's air drains 6 a tick
+      while the elder can see them; with no air left they take 2 drowning damage every 0.75 s. An **air column**
+      (rising bubbles and a pale shaft of light) appears elsewhere in the arena. Reach it for a full breath and the mark
+      is gone, or stay out of the elder's sight for 2 s. The mark lasts at most 15 s.
+    * **Guardian Link** (phase 2+): a conduit's hum and light drawn in from its guardians (1.2 s). Then up to 6 guardians
+      within 20 blocks are linked: tethered to its eye by teal light, glowing, and set on its target. Their beams
+      charge in 2 s (vanilla: 4 s) and hit 4 harder. **While one lives the elder takes half damage**, so kill the
+      minions first.
+    * **Abyss Vortex** (phase 3): the whirlpool's roar (1 s). Then for 8 s a whirlpool pulls players within 16 blocks in
+      and round (harder near the middle) while the elder chains attacks with no rest. It comes again 15 s after it ends.
+    * **The roar**, at each phase change (1.7 s): bubbles burst from it and the guardians arrive at 0.8 s.
+  * It dies as vanilla's does (vanilla's one-second death).
 * Drops the **Elder Guardian Eye** (`elder_guardian_eye`). Guardians drop 1-3 **Guardian Scales** (`guardian_scale`).
 * **Eye of the Ocean** (`eye_of_the_ocean`): the Elder Guardian Eye in the centre of 8 Guardian Scales (a crafting
   grid holds 9). A placeable magical block like a Conduit (an animated floating eye in a cage of scales) that works
@@ -189,6 +257,39 @@ A massive, neutral mob that behaves like a moving block structure.
   slate) and `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`); no glow layer (round 3: a natural whale). Clips:
   `swim` (loop), `idle` (loop), `breathe` (spout, 2 s), `mouth_open` (1.0 s), `mouth_close` (0.5 s), `lunge` (1.5 s),
   `shake` (2.0 s), `sing` (loop).
+* **As built (round 2, `whale/`)**:
+  * **Two species, one gameplay** (`WhaleSpecies`, synced and saved as `Species`): the blue whale (`whale`,
+    `whale_calf`; colour variants slate 40%, blue 30%, dusk 27%, white 3%) and the sperm whale (`sperm_whale`,
+    `sperm_whale_calf`; one texture each; deeper water: mostly where the sea is 50+ blocks deep and in the abyssal
+    trench; cruises 24 blocks down and holds its breath twice as long). Every size and point is read at runtime from
+    the exports (`WhaleShape`: body slices, `deck`, `spout`, `mouth`, `fluke`, `tail_1`, `body` pivot via
+    ocean.ModelPoints); a species without an export yet borrows the blue whale's, a calf without its own its mother's.
+  * **Hitbox** 9 x 6 (calves scaled by their height); the length is `WhalePart` boxes (7 slices, 4 for a calf) added to
+    Level.getEntities like the Monolith's parts: solid, standable, hittable; hits and uses reach the whale, and the
+    server's reach check measures to the nearest part (mixin.whale.WhaleReachMixin).
+  * **Deck** (`WhaleDeck`): 9 x 6 x 21 cells on an invisible plane at the `deck` locator; plate and blocks collide via
+    Entity.collide (mixin.whale.DeckCollisionMixin; only the cells round the mover; server-side players are left to their
+    clients). Riders are carried tick to tick from the old body frame to the new (the server carries mobs and items, the
+    client its own player). A deck with any non-barnacle block holds the whale level at the surface, squared to 90
+    degrees, turning in 90-degree steps. Clients pick cells (mixin GameRenderer.pick), time the mining and send
+    `whale_deck_use` / `whale_deck_break`; the server places (oriented, turned into the deck's frame), breaks (loot
+    table + tool), opens deck chests/barrels/crafting tables, swings trapdoors/gates, and works deck cannons. Saved
+    with the whale (`Deck`); clients get states and cannon aims only. Drawn by WhaleRenderer.DeckLayer in the body
+    bone's frame from a cached quad list (DeckMesh, rebuilt on change), the body held at rest while decked.
+  * **Care**: barnacles grow on empty plate cells every 2-6 min (mostly beside others, up to 40); irritation rises
+    with barnacles, hunger (> 60) and dirt, falls when fed (food in the water by the head, or by hand) and cleaned
+    (mining barnacles); above 70 it shakes now and then (throws riders off, drops 1-3 deck blocks, hurts the belly).
+    Hungry whales lunge at fish schools: the current reaches 12 blocks in front; fish and food are eaten, mobs and
+    players swallowed (never calm, creative or trusted players, other whales or bosses).
+  * **Belly** (`WhaleBelly`): slot n of `winterworks:whale_belly` at x = 64 n, built on first use; the mouth opens every
+    5-8 min (irritation < 50) or 20-40 min for 10 s: the room floods in three steps and the current carries whoever
+    reaches its front 5 blocks out of the mouth. While anyone is inside, the whale's chunk is ticketed; a missing whale's
+    last chunk is loaded, and after 90 s with no whale the trapped are let out. Mined flesh hurts the whale 6 (not cut).
+  * **Song**: lures (waterlogged) are found from a list of active lures (every 2 s); 4-6 goat-horn notes on a 2 s beat;
+    answers within 0.7 s of each beat; goat horns heard by a singing whale cool down in 1.2 s instead of 7.
+  * **Anger and Calm Seas**: hit from outside it turns on its attacker for 30 s (lunges, tail slaps); a target under
+    Calm Seas is dropped at once, and Calm Seas put on the whale (`CalmSeas.Calmable`) calms it (a splash also -25
+    irritation). Ambergris: a floating lump every 15-30 min from `tail_1`; 1 on death.
 
 ## 9. Cannons
 `cannon` (block): place it anywhere, a whale's deck included. Use with an empty hand to aim it where you look (pitch -10
@@ -199,10 +300,10 @@ to 60); use gunpowder to load (up to 4 shots); a redstone pulse or sneak-use fir
 ## 10. Ids
 Blocks: section 2. Items (besides block items): `raw_anglerfish`, `cooked_anglerfish`, `angler_lure`,
 `anglerfish_bucket`, `lionfish`, `cooked_lionfish`, `lionfish_dart`, `turtle_shell_shard`, `turtle_shell_chestplate`,
-`turtle_shell_leggings`, `turtle_shell_boots`, `guardian_scale`, `elder_guardian_eye`, `ambergris`, `nautilus_horn`
+`turtle_shell_leggings`, `turtle_shell_boots`, `turtle_shell_helmet` (round 3), `guardian_scale`, `elder_guardian_eye`, `ambergris`, `nautilus_horn`
 (block item), spawn eggs `anglerfish_`, `lionfish_`, `whale_spawn_egg`. Effect `calm_seas`; potions `calm_seas`,
 `long_calm_seas`, `strong_calm_seas`. Entities: `anglerfish`, `lionfish`, `whale`, `lionfish_dart`, `cannonball`,
-`elder_bubble`. Structure piece `monument_courtyard`. (Removed in round 2: `nautilus`, `nautilus_spawn_egg`.) Biomes: `volcanic_depths`, `abyssal_trench`.
+`elder_bubble`, `elder_shard`. Damage types `elder_stare`, `elder_pressure` (both through armour). Structure piece `monument_courtyard`. (Removed in round 2: `nautilus`, `nautilus_spawn_egg`.) Biomes: `volcanic_depths`, `abyssal_trench`.
 Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `whale_belly`. Advancement:
 `ocean/whale_song`.
 
@@ -213,9 +314,15 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
   * `whale_lure`: `frame` -> `stalk` (`stalk_0..2`) -> `bulb` (glow); `idle` 3 s loop.
   * `eye_of_the_ocean`: `cage` -> `scales`; `eye` (centre (0,8,0), looks +Z) -> `pupil` (glow card); `idle` 4 s loop.
   * `cannon`: `base` -> `yoke` (yaw: `yoke.yRot`) -> `barrel` (pitch: `barrel.xRot = -pitch`); clip `fire` 0.6 s.
-  * `turtle_shell_armor` (`carapace`, `plastron` at the body pivot): a Fabric `ArmorRenderer` for the chestplate:
-    `contextModel.body.translateAndRotate(pose)`, render with `RenderType.armorCutoutNoCull(winterworks:textures/entity/
-    turtle_shell_armor.png)` (+ glint when enchanted). Layers: `turtle_shell_layer_1` (boots only), `_layer_2` (legs).
+  * `turtle_shell_armor` (round 3: the whole diving set, density 2, texture 256 x 256): one root bone per piece, each
+    built at the vanilla player part it rides on: `helmet` (head, pivot (0, 24, 0); its porthole glass is the bone
+    `glass` with the translucent cards `glass_pane` and `glass_glint`), `carapace`, `plastron`, `harness` (body,
+    (0, 24, 0)), `pauldron_r`/`_l` (arms, (-5, 22, 0) / (5, 22, 0)), `knee_r`/`_l` and `boot_r`/`_l` (legs,
+    (-1.9, 12, 0) / (1.9, 12, 0)). One Fabric `ArmorRenderer` per item (`client.oceangear.TurtleShellRenderers`) copies
+    the wearer's part pose onto its bones (`ModelPart.copyFrom`) and draws them with `RenderType.armorCutoutNoCull(
+    winterworks:textures/entity/turtle_shell_armor.png)` (+ glint when enchanted); the helmet draws `glass` last with
+    `RenderType.entityTranslucent`; baby humanoids get vanilla's baby scaling. Layers on the vanilla armour models:
+    `turtle_shell_layer_1` (the diving suit: body and sleeves, drawn by the chestplate), `_layer_2` (the leggings).
   * `cannonball` (`ball`, `spin` 1 s): translate up 0.2, scale -1,-1,1.
 * Blocks: `tube_worms` (cutout; blockstate on `extended`, random turns), `hydrothermal_vent` (solid; wrap
   `block/hydrothermal_vent_glow` in an emissive model like `client/endmob/BloomGlowModel` for a full-bright mouth),
@@ -225,7 +332,8 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
   40-60 t), `bioluminescence` 4 (full-bright), `whale_spout` 5 (~20 t), `belly_current` 4 (loop (age/2)%4), `song_note`
   4 (loop (age/3)%4, full-bright, tint per note), `elder_bubble` 5 (0-3 shimmer, 4 pop).
 * Projectiles: `entity/elder_bubble.png` (32x128, 4 frames, billboard, full-bright), `entity/projectiles/lionfish_dart.png`
-  (arrow layout).
+  (arrow layout); `elder_shard` has no texture of its own: it draws vanilla's prismarine shard item (ItemRenderer, FIXED)
+  the way arrows are turned, its point along its flight, spinning about it, flickering full-bright once stuck.
 * Sounds: `entity.whale.note` is one clean tone at F#3 (note-block base): play at pitch 2^((note-12)/12) for melodies.
   `entity.whale.song` = three 12-13 s songs (streamed). Loops: `block.hydrothermal_vent.loop` (8 s),
   `ambient.whale_belly.loop` (16 s).
@@ -233,7 +341,7 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
 ## 12. Art notes for the Java side (creatures)
 Lowpix coordinates (Y up, front +Z, feet at y=0); MC model space is (x, 24-y, -z). Draw every creature with
 `entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. **Round 3**: the
-anglerfish (both sexes), lionfish, turtles and Elder Guardian are the detailed **density-2** designs again (two texels
+anglerfish (both sexes), lionfish and turtles are the detailed **density-2** designs again (two texels
 per Minecraft pixel; the first Tides & Treasures models, restored and extended); the whale and its calf are a natural
 sperm whale at density 1 (one texel per pixel, like the blocks on the deck). Eyes are painted flat on the head, never
 a box sticking out (`eye_l`/`eye_r` of the anglerfish, lionfish, turtles and whales are empty bones at the painted
@@ -243,7 +351,7 @@ models still exists (names no longer drawn are empty bones).
   `<Name>Model.TEXTURE_WIDTH/HEIGHT`).
 * **Render scales**: anglerfish female 1.0; the male is its own model `anglerfish_male` drawn at 0.3
   (`Anglerfish.MALE_SCALE`). Lionfish 0.6 (`LionfishRenderer.SCALE`). Turtle 1.0; the baby turtle is built at 2x:
-  draw it at 0.5 (`SeaTurtleRenderer.BABY_SCALE`). Elder Guardian 1.0 (not vanilla's 2.35). Whale and calf 1.0.
+  draw it at 0.5 (`SeaTurtleRenderer.BABY_SCALE`). The Elder Guardian is vanilla's (2.35). Whale and calf 1.0.
 * **Anglerfish** (female, `anglerfish`: 37.6 x 35.1 x 58.2 px with the stalk and fins, texture 512x512, body pivot
   y 12 = `Anglerfish.PIVOT_Y`; every locator and pivot here is read from the export at runtime by `ocean.ModelPoints`): locators `mouth` (0,10.6,8) for the grabbed player (`Anglerfish.MOUTH`; the held
   player's eyes at `HOLD` (0,10.6,15), between the fangs), `lure` (0,28.4,17) for the moving light (`LURE`), and
@@ -273,21 +381,17 @@ models still exists (names no longer drawn are empty bones).
   hidden 3.0 (loop: the hidden pose breathing, a nervous shiver), peek 1.8 (from hidden: the head creeps out, looks
   left and right, then everything comes out to the rest pose). Hidden, the neck is pulled back 13 px (the baby's 8)
   so only the beak shows under the front rim; the flippers fold back under the shell.
-* **Elder Guardian** (round 3: the first detailed model's exact geometry, density 2, 65.4 x 48 x 73.7 px, texture
-  512x512): weathered prismarine plates with glowing runes, glowing cracks, moss, barnacles and scars; glowing spike
-  tips. `eye` (a 15 x 15 px eyeball, dark and veined with light), `iris` (round 3: a glowing card 12 px across of teal
-  and molten-gold rings; it moves with the pupil: glance the two together), `pupil` (a black slit card 2.5 x 9 px;
-  scale x < 1 to narrow it), `lids` (the lid frame card), `brow` (the heavy plate over the eye: slides down
-  `ElderGuardianBossModel.EYE_H` = 7 px to shut it), `jaw` (the mouth plate), `spikes` (spike_0..11 with `_mid`,
-  `_tip`; same outward directions as before, extend by adding outward*px, in MC space: 0 (-.41,-.91,-.09),
-  1 (-.2,-.98,0), 2 (0,-1,-.05), 3 (.2,-.98,0), 4 (.41,-.91,-.09), 5 (.93,-.33,.19), 6 (.92,.28,.28), 7/8 as 5/6 with
-  x negated, 9 (-.36,.89,.27), 10 (.36,.89,.27), 11 (0,-.57,.82)), `tail_0..3`, `tail_fin`, `fin_l/r` (+`_web`);
-  locators `mouth` (0,11.2,15) bubbles (`ElderBoss.MOUTH_UP/FWD`), `laser` (0,21.2,14.2) beam (`LASER_UP/FWD`).
-  Clips idle 4.0 (loop: a heavy sway, the spikes flexing in a wave, a slow menacing eye roll with the brow lowered
-  into a glare, then a blink), swim 1.6 (loop), bubble 1.0 (shots at .45/.60/.75), stare 2.5 (telegraph 0-2.0, beam at
-  2.0, hold last frame), tail_whip 1.0 (wind-up 0-.4, spin .4-.75), death 2.0 (the eye flares and the slit blows
-  wide, convulsions, spikes splay then sink, belly-up and sinking, brow slammed shut; hold last frame). Glow ramps
-  `prism` (runes, cracks, spike tips, the iris's teal) and `sungold` (the iris's gold).
+* **Elder Guardian** (round 4: vanilla's own look; there is no model, texture or renderer of ours). Its effects start on
+  vanilla's model (GuardianModel at `ElderGuardian.ELDER_SIZE_SCALE`, 2.35). The body turns with the head about a pivot
+  1.501 x 2.35 = 3.53 blocks above its feet and hangs 16 model px below it. The **eye** is on the front face at the
+  body's centre (`ElderBoss.eye`: 16 px below the pivot and 8.6 px forward, so 1.18 blocks up and 1.26 forward at rest).
+  The **mouth** is the lower front face below the eye (19.5 px below, 8.6 forward), where the bubbles come from. Both
+  follow the head's yaw and pitch, as vanilla's model does (`ocean.ModelPoints` can't read vanilla models).
+  `client.oceangear.ElderFxLayer`, added to vanilla's renderer, draws additive shapes from there: the stare's burning
+  beam (after vanilla's laser has charged), the Abyssal Pulse's band, the charge's lane, the whip's reach, the air column
+  and the vortex's edge (`GuardianRendererMixin` keeps the elder drawn while they reach past it). The tail whip spins
+  the whole fish once (a client-side yaw turn). Vanilla's spikes move as vanilla's do (in while it swims, out while it
+  waits); no attack changes them.
 * **Whale** (round 3: a natural sperm whale, density 1, texture 1024x2048; 228.9 x 102 x 586 px = 14.3 x 6.4 x 36.6
   blocks with the flippers and flukes, the body 10 blocks wide at its widest): the hull is a chain of octagonal
   stations joined by tilted slabs (`hull_<i>_<edge>`), so it tapers smoothly from a massive blunt head to a
@@ -308,3 +412,78 @@ models still exists (names no longer drawn are empty bones).
   `whale_calf_{slate,blue,dusk,white}.png` (`whale_calf.png` = slate); no glow layer (`whale_calf_glow.png` is gone).
 * **Calm Seas** (round 2): potion colour `0x5FC9B8` (a soft sea-foam teal); effect icon
   `textures/mob_effect/calm_seas.png` (18 x 18). Item `textures/item/ambergris.png`.
+
+## 13. Pearls, sea glass and hermit crabs (package `oceanfarm/`)
+Farm tech from the sea. Registries `registry/OceanFarm{Blocks,Items,Entities,Sounds,Particles}.java`, feature
+`oceanfarm.OceanFarmFeature`, data `tools/data_ocean_farm.py`, art `examples/src/ocean_farm_blocks.py` (block models),
+`hermit_crab.py` (entity) and `winterworks_ocean_farm_art.py` (32 x 32 icons, 16 x 16 block textures, particles), tests
+`test.OceanFarmTests`, screenshots `docs/screenshots/ocean_more_*.png` (`-Dwinterworks.oceanfarmshots=true`). Everything
+is efficient: random ticks, scheduled ticks and vanilla's POI index (oysters, sprinklers and burrows are points of
+interest); nothing scans an area every tick.
+
+**Pearl oysters**
+* `oyster_cluster` (waterloggable, `pearl` 0-3: shut, ajar with nacre showing, a small pearl, gaping over a big one).
+  Generates in patches of 3-8 on sand or gravel on warm and lukewarm reefs (2 a chunk) and the temperate ocean's
+  shallow shelf (1 in 3 chunks), y 38 to sea level - 3. Underwater on a bed (`#winterworks:oyster_beds`: sand, red
+  sand, gravel, ash sand) a random tick moves its pearl on a stage 1 time in 5 (about 17 minutes shut to ripe).
+  **Shears** open a ripe one: 1 pearl (1 in 8: 2), back to stage 0, regrowing. Broken ripe, it drops its pearl too.
+* **The oyster bed**: a ripe pearl sinks through the bed into a **hopper or dropper directly under the bed block**
+  (the moment it ripens, or its next random tick) and the oyster starts over: rows of oysters on sand over hoppers
+  make a pearl farm.
+* **Filtered water** (`OysterFilter`): within 6 blocks of a waterlogged oyster, `#winterworks:filter_breeders`
+  (turtles, axolotls, frogs, hermit crabs) get over their breeding cooldown and grow up twice as fast, and schooling
+  fish (cod, salmon, tropical fish) multiply: a filtered fish with a mate of its kind within 6 blocks now and then
+  spawns a fry (1 in 90 a look, a look every 2 s; at most 8 of the kind within 8 blocks; tropical fry keep the
+  parent's pattern). Clear glints (`filtered_water` particles) drift in filtered water; a ripe pearl glimmers.
+* `pearl_compass` (4 pearls round a compass) points to the nearest `sunken_treasure` or `deep_shipwreck` within 48
+  chunks (the structures' placement grids walked ring by ring, like /locate; it searches again after you move 64
+  blocks, at most every 5 s a player) and, within 40 blocks of the wreck, at its nearest unopened chest; when every
+  chest there is open it remembers the wreck (component `winterworks:pearl_target`) and points on to the next; with no
+  target it spins (vanilla's compass `angle`, 32 frames).
+* `pearl_sprinkler` (a pearl, 3 copper ingots and a bucket; stands or hangs like a lantern) keeps farmland wet in a
+  9 x 9 square from its own level to 5 below, with no water (farmland asks the POI index in its own random tick:
+  `mixin.oceanfarm.FarmBlockMixin`). A **redstone pulse** makes it mist: 3 bursts 0.5 s apart (scheduled ticks) that put
+  out fire and burning mobs in the square, soak the farmland and, on the last burst, give each crop a 1 in 4 chance of
+  an extra growth tick; then it rests 30 s (`mist` 0 ready, 1-3 bursts, 4 resting).
+* **Nacre set**: a pearl in 4 calcite makes 4 `polished_nacre` (2 x 2 iridescent pastel tiles); 4 polished make 4
+  `nacre_bricks`; stairs, slabs and walls of both (crafting and stonecutter).
+* `pearl_necklace` (5 pearls, 2 string) is worn in the **head slot** (no new accessory system): +1 Luck, +1 Oxygen
+  Bonus; drawn round the neck (`client.oceanfarm.NecklaceRenderer`), its item model hides on the head.
+
+**Hermit crabs and sea glass**
+* `hermit_crab` (creature, 8 health, armour 2; breathes underwater, walks the sea floor; spawns 2-4 on beaches and 1-3
+  on the floor of warm and lukewarm shallows, on sand or gravel near sea level) wears a shell (`shell` 0 nautilus,
+  1 conch, 2 turtle-shell scrap) and scuttles sideways (the renderer turns it side-on as it walks). Hurt, it pulls into
+  its shell for 3-5 s and takes half damage there; at night it sleeps in its shell. Every 1-2 days a grown crab
+  **outgrows its shell**: it drops the old one as 1-2 `shell_fragments` and moves into another; a Nautilus Shell or a
+  Turtle Shell Shard given to it is taken at once. **Breeds with seagrass.**
+* **Tamed with kelp** (1 in 3; kelp heals it, an empty hand makes it sit), it takes the nearest free `crab_burrow`
+  within 16 blocks as home (one crab a burrow: a POI ticket), collects dropped `#winterworks:hermit_crab_collects`
+  (seeds, crops, saplings, kelp...) within 8 blocks of it one at a time, held in its big claw, and carries each to the
+  nearest chest, barrel or hopper within 8 blocks of home; at night it goes home and sleeps. With no burrow it follows
+  its owner.
+* `shell_grit` (1 shell fragments; 2 in a stonecutter): on farmland, or a crop on it, makes `enriched_farmland`
+  (vanilla's farmland with pale grit speckled over it): a ripe crop on it drops one more of its produce, it never
+  turns to dirt from trampling, crops and stems grow on it as on farmland. Underwater it is bone meal for the sea: it
+  grows kelp, sea pickles and seagrass, and on the sea floor sprouts seagrass, kelp and coral in any ocean. Dispensers
+  spread it too.
+* **Sea glass** (`green_`, `aqua_`, `amber_`, `white_sea_glass`): smooth frosted pebbles, placed in piles of 1-3. They
+  wash up on beach sand (1 in 5 chunks), sometimes over suspicious sand (`archaeology/beach_sand`), and turn up in warm
+  and cold ocean ruins' suspicious sand. 8 glass round one pebble make 8 `<colour>_frosted_sea_glass` (translucent,
+  frosted; tints beacon beams) and panes; 6 glass and 3 pebbles of any colour make 6 `greenhouse_glass` (and panes).
+* **Greenhouse Glass** (`Greenhouse`): a crop or stem with greenhouse glass over it (up to 8 blocks, nothing solid
+  between, full daylight over the glass) grows 25% faster and is safe from the cold. **The cold** (a Cold Zone rule
+  for crops): under the open sky in a biome where snow falls crops grow at half speed (frost), and in a snowstorm an
+  unripe crop's random tick may freeze it back a stage (1 in 6).
+* **Loot**: pearls in buried treasure (with sea glass, rarely a necklace), shipwreck treasure, sunken treasure and deep
+  shipwreck treasure (rarely a necklace); sea glass and shell grit in shipwreck and deep shipwreck supplies.
+  Advancements `husbandry/pearl_diver`, `husbandry/treasure_sense`, `husbandry/crab_crew`.
+* **Art**: block items show their 3D models. The oyster, sprinkler, burrow and pebble models are density-2 lowpix block
+  models; `hermit_crab` is a density-2 entity model (texture 128 x 256) with three shell bones (`shell_nautilus`,
+  `shell_conch`, `shell_turtle`), dot eyes on stalks and an `item` locator in the big claw; clips idle 2.0, walk 0.5
+  (loops), hide 0.5 (hold), swap 1.2, pick 0.4, drop 0.4. Sounds are re-pitched vanilla sounds.
+* Ids: blocks `oyster_cluster`, `pearl_sprinkler`, `polished_nacre`(`_stairs`/`_slab`/`_wall`), `nacre_bricks`,
+  `nacre_brick_stairs`/`_slab`/`_wall`, `crab_burrow`, `enriched_farmland`, `<colour>_sea_glass`,
+  `<colour>_frosted_sea_glass`(`_pane`), `greenhouse_glass`(`_pane`); items `pearl`, `pearl_compass`, `pearl_necklace`,
+  `shell_fragments`, `shell_grit`, `hermit_crab_spawn_egg`; entity `hermit_crab`; POIs `oyster_cluster`,
+  `pearl_sprinkler`, `crab_burrow`; particles `filtered_water`, `sprinkler_mist`, `sprinkler_drop`.

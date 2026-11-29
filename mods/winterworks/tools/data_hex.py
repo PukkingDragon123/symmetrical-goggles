@@ -85,8 +85,23 @@ def run(ctx):
         builtin(name)
 
     # ---------------------------------------------------------------------------------------- items
+    # The elixirs: 3D flasks (lowpix models of the same names, client.hex.ElixirFlaskRenderer) in the hands, on the
+    # ground, in item frames and on the head, held upright like a bottle; in slots their 32 x 32 icons (<name>_icon),
+    # so the gui transform is the identity.
+    flask = {
+        "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+        "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5] * 3},
+        "fixed": {"rotation": [0, 180, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
+        "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
+        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.42] * 3},
+        "thirdperson_lefthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.42] * 3},
+        "firstperson_righthand": {"rotation": [0, -90, 10], "translation": [1.13, 5.6, 1.13], "scale": [0.42] * 3},
+        "firstperson_lefthand": {"rotation": [0, 90, -10], "translation": [1.13, 5.6, 1.13], "scale": [0.42] * 3},
+    }
     for name in ("elixir_bottle", "soul_elixir", "elixir_of_greed", "cursed_elixir"):
-        item_model(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{name}"}})
+        item_model(name + "_icon", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{name}"}})
+        item_model(name, {"parent": "minecraft:builtin/entity", "gui_light": "front",
+                          "textures": {"particle": f"{M}:item/{name}"}, "display": flask})
     # the hex core: a 3D hexagon everywhere, slots included (client.hex.HexCoreRenderer), its 2D icon while the model
     # is missing
     item_model("hex_core_icon", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/hex_core"}})

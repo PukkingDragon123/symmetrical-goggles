@@ -49,7 +49,7 @@ public final class OceanBlocks {
     public static final Block ANGLER_LIGHT = reg("angler_light", new dev.lowpix.winterworks.oceanmob.AnglerLightBlock(
             Properties.ofFullCopy(Blocks.SEA_LANTERN).lightLevel(s -> 15)));
     public static final Block WHALE_LURE = reg("whale_lure", new dev.lowpix.winterworks.whale.WhaleLureBlock(
-            Properties.ofFullCopy(Blocks.SEA_LANTERN).lightLevel(s -> 12).noOcclusion()));
+            Properties.ofFullCopy(Blocks.SEA_LANTERN).lightLevel(s -> 12).noOcclusion().forceSolidOn()));
     public static final Block EYE_OF_THE_OCEAN = reg("eye_of_the_ocean", new dev.lowpix.winterworks.oceangear.EyeOfTheOceanBlock(
             Properties.ofFullCopy(Blocks.CONDUIT).lightLevel(s -> 15)));
     public static final Block CANNON = reg("cannon", new dev.lowpix.winterworks.whale.CannonBlock(
@@ -61,7 +61,7 @@ public final class OceanBlocks {
     public static final Block WHALE_HIDE = reg("whale_hide", new Block(Properties.of().mapColor(MapColor.COLOR_GRAY).strength(-1f, 3600000f)
             .noLootTable()));
     public static final Block NAUTILUS_HORN = reg("nautilus_horn", new dev.lowpix.winterworks.whale.NautilusHornBlock(
-            Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.8f).noOcclusion().sound(SoundType.BONE_BLOCK)));
+            Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.8f).noOcclusion().forceSolidOn().sound(SoundType.BONE_BLOCK)));
 
     public static final BlockEntityType<dev.lowpix.winterworks.ocean.HydrothermalVentBlockEntity> HYDROTHERMAL_VENT_BE = be("hydrothermal_vent",
             FabricBlockEntityTypeBuilder.create(dev.lowpix.winterworks.ocean.HydrothermalVentBlockEntity::new, HYDROTHERMAL_VENT).build());

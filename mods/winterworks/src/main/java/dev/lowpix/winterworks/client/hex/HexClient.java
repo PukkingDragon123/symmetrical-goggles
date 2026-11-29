@@ -37,8 +37,23 @@ public final class HexClient {
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.SOUL_TANK, new SoulTankRenderer.Item());
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.HEXING_TABLE, new HexingTableRenderer.Item());
         BuiltinItemRendererRegistry.INSTANCE.register(WWItems.HEX_CORE, new HexCoreRenderer());
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(HexCoreRenderer.ICON_MODEL, HexRender.JAR_ICON, HexRender.TANK_ICON,
-                HexRender.TABLE_ICON));
+        // the elixirs: 3D flasks in the hands, on the ground and in frames, their 32 x 32 icons in slots
+        ElixirFlaskRenderer[] flasks = {
+            new ElixirFlaskRenderer("elixir_bottle", HexLayers.ELIXIR_BOTTLE),
+            new ElixirFlaskRenderer("soul_elixir", HexLayers.SOUL_ELIXIR),
+            new ElixirFlaskRenderer("elixir_of_greed", HexLayers.ELIXIR_OF_GREED),
+            new ElixirFlaskRenderer("cursed_elixir", HexLayers.CURSED_ELIXIR),
+        };
+        BuiltinItemRendererRegistry.INSTANCE.register(WWItems.ELIXIR_BOTTLE, flasks[0]);
+        BuiltinItemRendererRegistry.INSTANCE.register(WWItems.SOUL_ELIXIR, flasks[1]);
+        BuiltinItemRendererRegistry.INSTANCE.register(WWItems.ELIXIR_OF_GREED, flasks[2]);
+        BuiltinItemRendererRegistry.INSTANCE.register(WWItems.CURSED_ELIXIR, flasks[3]);
+        ModelLoadingPlugin.register(ctx -> {
+            ctx.addModels(HexCoreRenderer.ICON_MODEL, HexRender.JAR_ICON, HexRender.TANK_ICON, HexRender.TABLE_ICON);
+            for (ElixirFlaskRenderer f : flasks) {
+                ctx.addModels(f.icon());
+            }
+        });
 
         CursedBooks.init();
         MenuScreens.register(WWMenus.HEXING_TABLE, HexingTableScreen::new);
@@ -51,6 +66,7 @@ public final class HexClient {
         ItemTooltipCallback.EVENT.register(late, (stack, context, type, lines) -> HexTooltips.append(stack, lines));
         ClientPlayNetworking.registerGlobalReceiver(SoulDriftPayload.TYPE, (payload, context) -> SoulDrifts.add(payload));
         HexShots.init();
+        ElixirShots.init();
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             SoulDrifts.tick(mc);
             heldHexCore(mc);

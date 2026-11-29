@@ -1,0 +1,172 @@
+{
+  "name": "Elixir Bottle",
+  "parts": 63,
+  "instances": 63,
+  "faces": 192,
+  "triangles": 384,
+  "vertices_flat": 768,
+  "vertices_unique": 364,
+  "atlas": [
+    128,
+    256
+  ],
+  "atlas_fill": 0.55,
+  "texel_density": 4.0,
+  "colors_used": 28,
+  "palette": {
+    "gold": [
+      "#3b1608",
+      "#6a2c0c",
+      "#9c4f12",
+      "#c97e1b",
+      "#e8ad2f",
+      "#fad55a",
+      "#fff1a8",
+      "#fffbe6"
+    ],
+    "glass": [
+      "#4a6078",
+      "#6f8aa4",
+      "#9ab4c8",
+      "#c4d8e6",
+      "#e2eef6",
+      "#ffffff"
+    ],
+    "soul": [
+      "#0a1230",
+      "#0f2a55",
+      "#11507a",
+      "#0f8199",
+      "#1cb4c4",
+      "#4fe3e0",
+      "#b4fff5",
+      "#ffffff"
+    ],
+    "dull": [
+      "#141c26",
+      "#1f2d3a",
+      "#2e4352",
+      "#3f5a68",
+      "#58777f",
+      "#7c9a9e"
+    ],
+    "cork": [
+      "#3e2516",
+      "#5c3a22",
+      "#7f5532",
+      "#a37346",
+      "#c99a6b",
+      "#e2bf8e"
+    ],
+    "paper": [
+      "#5e4a34",
+      "#8a7152",
+      "#b59b74",
+      "#d8c39a",
+      "#eee0bd",
+      "#fbf4e0"
+    ],
+    "ink": [
+      "#2a1420",
+      "#4a1e33"
+    ]
+  },
+  "bounds": {
+    "min": [
+      -4.076,
+      0.0,
+      -4.75
+    ],
+    "max": [
+      4.076,
+      13.066,
+      4.75
+    ],
+    "size": [
+      8.152,
+      13.066,
+      9.5
+    ]
+  },
+  "warnings": [],
+  "animations": {
+    "idle": 3.0
+  },
+  "joints": [
+    "flask",
+    "foot_base",
+    "foot_base_c0",
+    "foot_base_c1",
+    "foot_base_c2",
+    "foot_base_c3",
+    "foot",
+    "foot_c0",
+    "foot_c1",
+    "foot_c2",
+    "foot_c3",
+    "glass_low",
+    "glass_low_c0",
+    "glass_low_c1",
+    "glass_low_c2",
+    "glass_low_c3",
+    "glass_bowl",
+    "glass_bowl_c0",
+    "glass_bowl_c1",
+    "glass_bowl_c2",
+    "glass_bowl_c3",
+    "glass_mid",
+    "glass_mid_c0",
+    "glass_mid_c1",
+    "glass_mid_c2",
+    "glass_mid_c3",
+    "glass_shoulder",
+    "glass_shoulder_c0",
+    "glass_shoulder_c1",
+    "glass_shoulder_c2",
+    "glass_shoulder_c3",
+    "glass_up",
+    "glass_up_c0",
+    "glass_up_c1",
+    "glass_up_c2",
+    "glass_up_c3",
+    "glass_neck",
+    "band_0",
+    "band_1",
+    "band_2",
+    "band_3",
+    "band_4",
+    "band_5",
+    "band_6",
+    "band_7",
+    "bezel_f",
+    "gem_f",
+    "bezel_b",
+    "gem_b",
+    "collar_f",
+    "collar_b",
+    "collar_l",
+    "collar_r",
+    "wire_f",
+    "wire_b",
+    "wire_l",
+    "wire_r",
+    "lip",
+    "cork",
+    "cap",
+    "cap_top",
+    "finial",
+    "label"
+  ],
+  "files": {
+    "elixir_bottle.glb": "examples/output/elixir_bottle.glb",
+    "elixir_bottle.obj": "examples/output/elixir_bottle.obj",
+    "elixir_bottle.mtl": "examples/output/elixir_bottle.mtl",
+    "elixir_bottle.bbmodel": "examples/output/elixir_bottle.bbmodel",
+    "elixir_bottle_texture.png": "examples/output/elixir_bottle_texture.png",
+    "elixir_bottle_texture_x4.png": "examples/output/elixir_bottle_texture_x4.png",
+    "elixir_bottle_hero.png": "examples/output/elixir_bottle_hero.png",
+    "elixir_bottle_sheet.png": "examples/output/elixir_bottle_sheet.png",
+    "elixir_bottle_turntable.gif": "examples/output/elixir_bottle_turntable.gif",
+    "elixir_bottle_idle.gif": "examples/output/elixir_bottle_idle.gif"
+  }
+}

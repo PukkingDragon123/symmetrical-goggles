@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "SSS",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "S": {
+      "tag": "winterworks:sea_glass"
+    }
+  },
+  "result": {
+    "id": "winterworks:greenhouse_glass",
+    "count": 6
+  }
+}

@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/template_orientable_trapdoor_open",
   "textures": {
-    "texture": "winterworks:block/amberwood_trapdoor"
+    "texture": "minecraft:block/oak_trapdoor_winterworks_amberwood"
   }
 }

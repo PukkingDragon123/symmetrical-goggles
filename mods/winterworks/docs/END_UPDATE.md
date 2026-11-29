@@ -7,7 +7,8 @@ here are exact, every registration already exists in `registry/End*.java`, and n
 (1 x 1 to 2 x 2 px; the teen Dragonling's 3 x 2) under a darker lid or brow line, glowing enderman violet on the End's
 creatures and gear (the Gucker's glow yellow), no 3D eyeballs, big round irises or catch-lights. Eye motifs on 2D
 textures (the Monolith Eye item, chiseled obsidian) stay round; the Monolith's four eyes are the exception: 3D gem orbs
-that turn in their sockets (round 3, section 11). The Obolisk is in the same vanilla mob style (section 9).
+that turn in their sockets (round 3, section 11). Exception (round 3, the user's call): the Obolisk and the Obsidian
+Shield are back to their high-resolution designs (density 2 and 4) with one big round glowing eye each (section 9).
 
 **Resolution.** Entity and 3D-item models (the lowpix specs of section 15) are vanilla resolution: `density: 1` (one
 texel per Minecraft pixel), chunky boxes sized so every face has room for its texture, cards only for wings and
@@ -121,24 +122,28 @@ Big salamander-like predators, 1.6 x 0.9, 40 health, with breathing holes along 
 The Endling is gone (ROUND_2.md section 3.1). Old worlds drop saved Endlings and their eggs.
 
 ## 9. Obolisks (`obolisk`) and the Obsidian Shield
-Living blocks of obsidian: each is one tall 2 x 4 block pillar (hitbox 2.0 x 4.0, eye height 2.8), 100 health,
-armour 15. Remade in the vanilla Minecraft mob style (density 1, block-resolution obsidian and crying-obsidian
-texture) with a grumpy carved face: a heavy slanted brow over two small flat glowing slit eyes, crying-obsidian tears
-and a frowning crack of a mouth. No visible legs: it walks by rocking from edge to edge and slams by toppling forward.
-* They **disguise** themselves as obsidian rock (leaning, brow shut over the eyes, motionless) and **rise** (2 s) when a survival
-  player comes within 6 blocks or they are hit. After 30 s without a target they settle back down.
+Giant one-eyed obsidian monoliths on four thick clawed legs, 1.8 x 3.6 (eye height 2.25), 100 health, armour 15: the
+high-resolution design (density 2) made into a boss of a mob (round 3): glassy faceted plates, massive sloping shoulders
+and a jagged crown bristling with crystals that burn violet at the core, a ridge of crystal spines, a frowning brow over
+one big round eye (a glowing violet gem, not flesh), crying-obsidian veins, specks and tears glowing through every face.
+It breathes, glares, treads heavily, and rears high before it slams.
+* They **disguise** themselves as obsidian rock (legs folded out, shoulders slumped, eye shut, motionless) and **rise**
+  (2 s) when a survival player comes within 6 blocks or they are hit. After 30 s without a target they settle back down.
 * **Slam**: rears up and slams (range 3.5): 14 damage, heavy knockback, and breaks blocks in radius 2 round the impact
   (hardness < 50, not in `winterworks:obolisk_unbreakable`; obeys mobGriefing).
 * Only pickaxes hurt them properly: a melee hit with a pickaxe does full damage, everything else 15%.
 * Drop `obsidian_shard` 2-4 (+Looting).
 * API: `Obolisk.spawnDisguised(ServerLevel, BlockPos)`, `Obolisk.spawnAwake(ServerLevel, BlockPos, LivingEntity target)`.
-* Bones: `body`, `eye` (both slits, one card), `eyelid` (the brow), `leg_fl`, `leg_fr`, `leg_bl`, `leg_br` (empty
-  pivots). Clips: `disguised` (loop), `rise` (2.0 s), `idle`, `walk`, `slam` (1.2 s), `settle` (1.5 s). Glow: eyes,
-  crying obsidian, the light in the mouth.
+* Bones: `body`, `eye`, `eyelid`, `leg_fl`, `leg_fr`, `leg_bl`, `leg_br`; also `core`, `pupil` (the iris card), `lids`,
+  `brow_l/r`, `shoulder_l/r`, `crown` (spires `crown_4`, `crown_5`), `shard_*`, `spine_*`, `foot_*`. Clips: `disguised`
+  (loop), `rise` (2.0 s), `idle`, `walk`, `slam` (1.2 s, the impact at 0.68 s), `settle` (1.5 s). Glow: the iris and
+  every crying-obsidian texel.
 * **Obsidian Shield** (`obsidian_shield`; 6 shards + 1 iron ingot, shield shape; 1008 durability): a shield that
   reflects 50% of blocked damage back at the attacker, and when you start blocking while sneaking, releases a knockback
-  shockwave (radius 4.5, 4 damage, no block damage; 5 s cooldown). 3D model everywhere, the GUI included. Bones:
-  `shield`, `handle`, `eye`.
+  shockwave (radius 4.5, 4 damage, no block damage; 5 s cooldown). The high-resolution 3D model (density 4, vanilla
+  shield size and layout: fitted obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with
+  the Obolisk's eye) in the hands, on the ground and in frames; a 32 x 32 icon in slots. Bones: `shield`, `handle`,
+  `eye`, `crest`.
 
 ## 10. The Ender Dragon, harder
 * **Dives**: every 10-16 s it dives at a player (a faster charge).

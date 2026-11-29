@@ -5,6 +5,7 @@ import com.mojang.brigadier.tree.CommandNode;
 import dev.lowpix.winterworks.ocean.Trust;
 import dev.lowpix.winterworks.oceangear.ElderBoss;
 import dev.lowpix.winterworks.oceangear.ElderBubble;
+import dev.lowpix.winterworks.oceangear.ElderShard;
 import dev.lowpix.winterworks.oceangear.EyeOfTheOceanBlock;
 import dev.lowpix.winterworks.oceangear.EyeOfTheOceanBlockEntity;
 import dev.lowpix.winterworks.oceangear.LionfishDart;
@@ -35,6 +36,9 @@ import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -64,8 +68,10 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GameTests for Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6): lionfish darts underwater, the
- * Turtle Shell (swim bonus, no retreat), guardian scales, the Elder Guardian's bubbles / stare / tail whip / summons / eye, the Eye of
- * the Ocean, and trust. The boss tests each run in a batch of their own (its beam reaches 32 blocks, its aura 50).
+ * Turtle Shell diving set (swim bonus, the helmet's air, no retreat), guardian scales, the Elder Guardian boss (its
+ * numbers and vanilla's eye; bubbles, stare, tail whip, Riptide Charge, Prismarine Volley, Abyssal Pulse, Drowning Mark,
+ * Guardian Link, Abyss Vortex; the phases; the aura and the arena; its death and eye), the Eye of the Ocean, and trust.
+ * The boss tests each run in a batch of their own (its beam reaches 32 blocks, its aura 50).
  */
 public class OceanGearTests implements FabricGameTest {
     /** A 32x20x32 empty structure (data/winterworks/gametest/structure/boss_arena.snbt). */
@@ -256,6 +262,110 @@ public class OceanGearTests implements FabricGameTest {
         h.succeed();
     }
 
+    /** Round 3: the full diving set with our own helmet. */
+    private static void wearDivingSet(ServerPlayer p) {
+        wearShell(p);
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
+    }
+
+    /** Round 3: the diving helmet is a real helmet of the set, and either helmet counts toward the swim bonus. */
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60, batch = "oceangear_shell")
+    public void divingSetCountsEitherHelmet(GameTestHelper h) {
+        ServerPlayer p = player(h, new Vec3(4, 2, 4), 0f);
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
+        h.assertTrue(TurtleShell.pieces(p) == 1 && Math.abs(TurtleShell.swimFactor(p) - 1.1f) < 1e-4,
+                "the diving helmet is a piece of the set: +10% swim speed");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.TURTLE_HELMET));
+        h.assertTrue(TurtleShell.pieces(p) == 1, "and so is vanilla's Turtle Shell");
+        p.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+        h.assertTrue(TurtleShell.pieces(p) == 0, "but not an iron helmet");
+        wearDivingSet(p);
+        h.assertTrue(TurtleShell.pieces(p) == 4 && Math.abs(TurtleShell.swimFactor(p) - 1.4f) < 1e-4, "the whole set: +40%");
+        p.doTick();   // equipment attributes update on the entity tick
+        h.assertTrue(p.getArmorValue() == 15, "armour like iron: 2 + 6 + 5 + 2 = 15, got " + p.getArmorValue());
+        h.assertTrue(Math.abs(p.getAttributeValue(Attributes.ARMOR_TOUGHNESS) - 4.0) < 1e-3, "toughness 1 a piece");
+        ItemStack helm = new ItemStack(OceanItems.TURTLE_SHELL_HELMET);
+        h.assertTrue(helm.getItem() instanceof ArmorItem a && a.getEquipmentSlot() == EquipmentSlot.HEAD, "worn on the head");
+        h.assertTrue(helm.is(ItemTags.HEAD_ARMOR) && helm.is(ItemTags.HEAD_ARMOR_ENCHANTABLE), "enchantable like any helmet");
+        h.assertTrue(helm.getItem().isValidRepairItem(helm, new ItemStack(Items.TURTLE_SCUTE)), "mended with turtle scutes");
+        h.assertTrue(helm.getMaxDamage() == new ItemStack(Items.TURTLE_HELMET).getMaxDamage(), "as durable as vanilla's (275)");
+        for (Item piece : List.of(OceanItems.TURTLE_SHELL_CHESTPLATE, OceanItems.TURTLE_SHELL_LEGGINGS, OceanItems.TURTLE_SHELL_BOOTS)) {
+            h.assertTrue(piece instanceof ArmorItem, "a piece of armour: " + piece);
+        }
+        leave(p);
+        h.succeed();
+    }
+
+    /** Round 3: the diving helmet keeps 10 s of air ready while your head is out of water, exactly like vanilla's. */
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "oceangear_diving")
+    public void divingHelmetHoldsTenSecondsOfAir(GameTestHelper h) {
+        water(h, 2, 1, 2, 4, 5, 4);   // a well to dive into
+        ServerPlayer diver = player(h, new Vec3(12.5, 1, 12.5), 0f), vanilla = player(h, new Vec3(16.5, 1, 12.5), 0f);
+        ServerPlayer bare = player(h, new Vec3(20.5, 1, 12.5), 0f);
+        diver.setItemSlot(EquipmentSlot.HEAD, new ItemStack(OceanItems.TURTLE_SHELL_HELMET));
+        vanilla.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.TURTLE_HELMET));
+        for (ServerPlayer p : List.of(diver, vanilla, bare)) {
+            p.doTick();
+        }
+        MobEffectInstance air = diver.getEffect(MobEffects.WATER_BREATHING), theirs = vanilla.getEffect(MobEffects.WATER_BREATHING);
+        h.assertTrue(air != null && air.getDuration() == TurtleShell.AIR_TICKS, "out of water the helmet keeps 10 s of air ready");
+        h.assertTrue(!air.isAmbient() && !air.isVisible() && air.showIcon(), "no particles, just the icon");
+        h.assertTrue(theirs != null && theirs.getDuration() == air.getDuration() && theirs.isVisible() == air.isVisible()
+                && theirs.showIcon() == air.showIcon(), "the same as vanilla's Turtle Shell");
+        h.assertFalse(bare.hasEffect(MobEffects.WATER_BREATHING), "no helmet, no air");
+        // dive: the air runs down and isn't topped up while the head is under
+        Vec3 well = h.absoluteVec(new Vec3(3.5, 1, 3.5));
+        diver.moveTo(well.x, well.y, well.z, 0f, 0f);
+        for (int i = 0; i < 40; i++) {
+            diver.doTick();
+        }
+        air = diver.getEffect(MobEffects.WATER_BREATHING);
+        h.assertTrue(diver.isEyeInFluid(FluidTags.WATER), "the diver's head is under");
+        h.assertTrue(air != null && Math.abs(air.getDuration() - (TurtleShell.AIR_TICKS - 40)) <= 1,
+                "underwater the air runs down: " + (air == null ? "none" : air.getDuration()));
+        h.assertTrue(diver.getAirSupply() == diver.getMaxAirSupply(), "while it lasts the diver doesn't use their own breath");
+        // surface: full again
+        Vec3 land = h.absoluteVec(new Vec3(12.5, 1, 12.5));
+        diver.moveTo(land.x, land.y, land.z, 0f, 0f);
+        diver.doTick();
+        air = diver.getEffect(MobEffects.WATER_BREATHING);
+        h.assertTrue(air != null && air.getDuration() == TurtleShell.AIR_TICKS, "back in the air it is topped up again");
+        diver.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        diver.removeEffect(MobEffects.WATER_BREATHING);
+        diver.doTick();
+        h.assertFalse(diver.hasEffect(MobEffects.WATER_BREATHING), "and taking it off stops it");
+        leave(diver, vanilla, bare);
+        h.succeed();
+    }
+
+    /** Round 3: the set really swims faster: one stroke of the same swimmer, with and without the four pieces. */
+    @GameTest(template = ARENA, timeoutTicks = 60, batch = "oceangear_diving")
+    public void divingSetStrokesFurther(GameTestHelper h) {
+        water(h, 2, 1, 8, 6, 5, 12);
+        ServerPlayer p = player(h, new Vec3(4.5, 2, 10.5), 0f);
+        p.doTick();   // notices the water
+        h.assertTrue(p.isInWater(), "in the water");
+        double plain = stroke(p), diving;
+        wearDivingSet(p);
+        diving = stroke(p);
+        h.assertTrue(plain > 0, "a stroke moves you");
+        h.assertTrue(Math.abs(diving / plain - 1.4) < 0.02, String.format("the set's stroke is 40%% stronger: %.4f vs %.4f", diving, plain));
+        leave(p);
+        h.succeed();
+    }
+
+    /** The speed one swim stroke (LivingEntity.travel, the water branch) gives from rest, facing +z. */
+    private static double stroke(ServerPlayer p) {
+        p.setDeltaMovement(Vec3.ZERO);
+        p.setSprinting(false);
+        Vec3 before = p.position();
+        p.travel(new Vec3(0, 0, 1));
+        double d = p.getDeltaMovement().horizontalDistance();
+        p.moveTo(before.x, before.y, before.z, 0f, 0f);
+        p.setDeltaMovement(Vec3.ZERO);
+        return d;
+    }
+
     // ------------------------------------------------------------------------------------------- guardian scales
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 60, batch = "oceangear_shell")
@@ -282,17 +392,51 @@ public class OceanGearTests implements FabricGameTest {
     }
 
     // ------------------------------------------------------------------------------------------- the Elder Guardian boss
+    // Each boss test runs in a batch of its own: its beam reaches 32 blocks, its aura 50, its vortex 16.
+
+    /** A survival player with `hp` health (several of the boss's attacks pierce armour and would end a 20-health one). */
+    private static ServerPlayer tank(GameTestHelper h, Vec3 at, float yaw, float hp) {
+        ServerPlayer p = player(h, at, yaw);
+        p.getAttribute(Attributes.MAX_HEALTH).setBaseValue(hp);
+        p.setHealth(hp);
+        return p;
+    }
+
+    private static Guardian guardian(GameTestHelper h, Vec3 at, boolean ai) {
+        Guardian g = h.spawn(EntityType.GUARDIAN, at);
+        g.setNoAi(!ai);
+        return g;
+    }
+
+    private static int link(Guardian g) {
+        return ((ElderBoss.Linked) g).ww$link();
+    }
+
+    private static AABB area(GameTestHelper h) {
+        return new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(32, 20, 32);
+    }
+
+    private static List<Guardian> minions(GameTestHelper h) {
+        return h.getLevel().getEntitiesOfClass(Guardian.class, area(h), g -> !(g instanceof ElderGuardian));
+    }
 
     @GameTest(template = ARENA, timeoutTicks = 160, batch = "oceangear_boss_bubbles")
     public void bossBubblesTrapDragAndHurt(GameTestHelper h) {
         water(h, 8, 1, 4, 24, 8, 26);
         ElderGuardian eg = boss(h, new Vec3(16, 3, 8), 0f, false);
-        h.assertTrue(eg.getMaxHealth() == ElderBoss.MAX_HEALTH && eg.getHealth() == ElderBoss.MAX_HEALTH, "the boss has 300 health");
+        h.assertTrue(eg.getMaxHealth() == ElderBoss.MAX_HEALTH && eg.getHealth() == ElderBoss.MAX_HEALTH, "the boss has 400 health");
+        h.assertTrue(eg.getAttributeValue(Attributes.ARMOR) == ElderBoss.ARMOR
+                && eg.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == ElderBoss.ARMOR_TOUGHNESS, "and armour 12, toughness 4");
+        h.assertTrue(ElderBoss.phase(eg) == 1, "phase 1 at full health");
+        // its effects start where vanilla's model (GuardianModel at 2.35x) has its eye: the front face, at the body's centre
+        Vec3 eye = ElderBoss.eye(eg, 1f).subtract(eg.position());
+        h.assertTrue(Math.abs(eye.y - 1.18) < 0.05 && Math.abs(eye.x) < 0.01 && Math.abs(eye.z - 1.26) < 0.05, "vanilla's eye: " + eye);
         ServerPlayer p = player(h, new Vec3(16, 3, 15.5), 180f);
         double before = p.distanceTo(eg);
         ElderBoss.start(eg, ElderBoss.BUBBLE, p);
         h.runAfterDelay(ElderBoss.BUBBLE_SHOTS[2] + 2, () -> {
-            h.assertTrue(ElderBoss.state(eg).bubblesFired == 3, "three bubbles in the barrage (" + ElderBoss.state(eg).bubblesFired + ")");
+            int n = ElderBoss.state(eg).bubblesFired;
+            h.assertTrue(n == ElderBoss.BUBBLE_SHOTS.length * ElderBoss.BUBBLE_FAN[1], "three fans of three bubbles (" + n + ")");
             h.assertTrue(ElderBoss.state(eg).bar() != null && ElderBoss.state(eg).bar().getPlayers().contains(p), "a boss bar for those near");
         });
         h.succeedWhen(() -> {
@@ -314,14 +458,18 @@ public class OceanGearTests implements FabricGameTest {
     public void bossStareHurtsInTheOpenButNotBehindAPillar(GameTestHelper h) {
         water(h, 8, 1, 2, 24, 9, 28);
         ElderGuardian eg = boss(h, new Vec3(16, 3, 6), 0f, false);
-        ServerPlayer p = player(h, new Vec3(13.5, 2, 20.5), 180f);
+        ServerPlayer p = tank(h, new Vec3(13.5, 2, 20.5), 180f, 100f);
+        int tele = ElderBoss.STARE_TELEGRAPH[1], ticks = tele + ElderBoss.STARE_BEAM;
         ElderBoss.start(eg, ElderBoss.STARE, p);
-        h.runAfterDelay(ElderBoss.STARE_TELEGRAPH - 2, () -> {
-            h.assertTrue(p.getHealth() == 20f, "the 2 s telegraph does no harm");
+        h.runAfterDelay(tele - 2, () -> {
+            h.assertTrue(p.getHealth() == 100f, "the 2 s telegraph does no harm");
             h.assertTrue(ElderBoss.attack(eg) == ElderBoss.STARE, "still staring");
+            h.assertTrue(eg.hasActiveAttackTarget(), "the telegraph is vanilla's own charging laser");
+            h.assertTrue(eg.getAttackDuration() == tele, "charging for as long as the telegraph lasts");
         });
-        h.runAfterDelay(ElderBoss.STARE_TICKS + 4, () -> {
-            h.assertTrue(p.getHealth() < 20f, "in the open the beam burns (" + p.getHealth() + ")");
+        h.runAfterDelay(tele + 6, () -> h.assertFalse(eg.hasActiveAttackTarget(), "then the burning beam takes over"));
+        h.runAfterDelay(ticks + 4, () -> {
+            h.assertTrue(p.getHealth() <= 100f - ElderBoss.STARE_DAMAGE[1] + 0.01f, "in the open the beam burns, armour or not (" + p.getHealth() + ")");
             h.assertTrue(ElderBoss.state(eg).beamHits > 0, "the beam hit");
             h.assertTrue(ElderBoss.attack(eg) == ElderBoss.IDLE, "and ends");
             // now a pillar between them
@@ -330,13 +478,13 @@ public class OceanGearTests implements FabricGameTest {
                     h.setBlock(new BlockPos(x, y, 14), Blocks.PRISMARINE_BRICKS);
                 }
             }
-            p.setHealth(20f);
+            p.setHealth(100f);
             p.invulnerableTime = 0;
             ElderBoss.state(eg).beamHits = 0;
             ElderBoss.start(eg, ElderBoss.STARE, p);
         });
-        h.runAfterDelay(2L * (ElderBoss.STARE_TICKS + 4), () -> {
-            h.assertTrue(p.getHealth() == 20f, "behind a pillar the stare can't reach you (" + p.getHealth() + ")");
+        h.runAfterDelay(2L * (ticks + 4), () -> {
+            h.assertTrue(p.getHealth() == 100f, "behind a pillar the stare can't reach you (" + p.getHealth() + ")");
             h.assertTrue(ElderBoss.state(eg).beamHits == 0, "no hits through stone");
             leave(p);
             h.succeed();
@@ -349,67 +497,304 @@ public class OceanGearTests implements FabricGameTest {
         ElderGuardian eg = boss(h, new Vec3(16, 3, 14), 0f, false);
         ServerPlayer near = player(h, new Vec3(16, 3, 17.5), 180f), far = player(h, new Vec3(16, 3, 24), 180f);
         near.setDeltaMovement(Vec3.ZERO);
+        int from = ElderBoss.WHIP_FROM[1];
         ElderBoss.start(eg, ElderBoss.TAIL_WHIP, near);
-        h.runAfterDelay(ElderBoss.WHIP_FROM - 2, () -> h.assertTrue(near.getHealth() == 20f, "the wind-up warns first"));
-        h.runAfterDelay(ElderBoss.WHIP_TO + 2, () -> {
-            h.assertTrue(near.getHealth() < 20f, "the whip hits what's close");
+        h.runAfterDelay(from - 2, () -> h.assertTrue(near.getHealth() == 20f, "the wind-up warns first"));
+        h.runAfterDelay(from + ElderBoss.WHIP_SWEEP + 2, () -> {
+            h.assertTrue(near.getHealth() <= 20f - ElderBoss.WHIP_DAMAGE[1] + 0.01f, "the whip hits what's close, hard (" + near.getHealth() + ")");
             Vec3 away = near.position().subtract(eg.position()).multiply(1, 0, 1).normalize();
             Vec3 v = near.getDeltaMovement();
-            h.assertTrue(v.x * away.x + v.z * away.z > 0.5, "and throws it back: " + v);
+            h.assertTrue(v.x * away.x + v.z * away.z > 1.0, "and throws it back: " + v);
             h.assertTrue(far.getHealth() == 20f, "but not what's 10 blocks off");
             leave(near, far);
             h.succeed();
         });
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 200, batch = "oceangear_boss_summon")
-    public void bossSummonsGuardiansOnceAtHalfHealth(GameTestHelper h) {
+    /** 60%: a roar, guardians, a Guardian Link, faster; 25%: the frenzy, more guardians, the vortex. Each roar once. */
+    @GameTest(template = ARENA, timeoutTicks = 260, batch = "oceangear_boss_phases")
+    public void bossPhasesSummonLinkAndFrenzy(GameTestHelper h) {
         water(h, 6, 1, 6, 26, 9, 26);
         ElderGuardian eg = boss(h, new Vec3(16, 4, 16), 0f, true);
-        h.assertTrue(eg.getMaxHealth() == ElderBoss.MAX_HEALTH, "a new elder is the boss: 300 health");
-        // an elder from an old save (vanilla's 80 health) is raised to the boss's 300 once
+        h.assertTrue(eg.getMaxHealth() == ElderBoss.MAX_HEALTH, "a new elder is the boss: 400 health");
+        // an elder from an old save (vanilla's 80 health, no armour) grows into the boss once
         ElderGuardian old = boss(h, new Vec3(10, 4, 10), 0f, false);
         ElderBoss.state(old).upgraded = false;
         old.getAttribute(Attributes.MAX_HEALTH).setBaseValue(80);
+        old.getAttribute(Attributes.ARMOR).setBaseValue(0);
         old.setHealth(80);
-        h.runAfterDelay(2, () -> h.assertTrue(old.getMaxHealth() == ElderBoss.MAX_HEALTH && old.getHealth() == ElderBoss.MAX_HEALTH,
-                "an old elder grows into the boss"));
-        AABB area = new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(32, 20, 32);
+        h.runAfterDelay(2, () -> h.assertTrue(old.getMaxHealth() == ElderBoss.MAX_HEALTH && old.getHealth() == ElderBoss.MAX_HEALTH
+                && old.getAttributeValue(Attributes.ARMOR) == ElderBoss.ARMOR, "an old elder grows into the boss"));
+        double speed = eg.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
         h.runAfterDelay(5, () -> {
-            h.assertFalse(ElderBoss.enraged(eg), "not enraged at full health");
-            h.assertTrue(h.getLevel().getEntitiesOfClass(Guardian.class, area, g -> !(g instanceof ElderGuardian)).isEmpty(), "no guardians yet");
-            eg.setHealth(ElderBoss.MAX_HEALTH * 0.45f);
+            old.discard();
+            h.assertTrue(ElderBoss.phase(eg) == 1 && minions(h).isEmpty(), "phase 1, no guardians yet");
+            eg.setHealth(ElderBoss.MAX_HEALTH * 0.55f);
         });
         h.runAfterDelay(5 + ElderBoss.ROAR_SUMMON + 4, () -> {
-            h.assertTrue(ElderBoss.enraged(eg), "enraged under half health");
-            h.assertTrue(ElderBoss.state(eg).summoned, "it called for help");
-            int n = h.getLevel().getEntitiesOfClass(Guardian.class, area, g -> !(g instanceof ElderGuardian)).size();
-            h.assertTrue(n == ElderBoss.SUMMONS, "three guardians came (" + n + ")");
+            h.assertTrue(ElderBoss.phase(eg) == 2, "under 60%: phase 2");
+            int n = minions(h).size();
+            h.assertTrue(n == ElderBoss.SUMMONS[2], "a roar, and four guardians came (" + n + ")");
+            h.assertTrue(eg.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed * 1.25, "it swims faster");
         });
-        h.runAfterDelay(5 + ElderBoss.ROAR_TICKS + 6, () -> eg.setHealth(ElderBoss.MAX_HEALTH * 0.2f));
-        h.runAfterDelay(5 + ElderBoss.ROAR_TICKS + 60, () -> {
-            int n = h.getLevel().getEntitiesOfClass(Guardian.class, area, g -> !(g instanceof ElderGuardian)).size();
-            h.assertTrue(n == ElderBoss.SUMMONS, "only once (" + n + ")");
+        int linked = 5 + ElderBoss.ROAR_TICKS + 2 + ElderBoss.LINK_CAST + 4;
+        h.runAfterDelay(linked, () -> {
+            long n = minions(h).stream().filter(g -> link(g) == eg.getId()).count();
+            h.assertTrue(n == ElderBoss.SUMMONS[2], "then it links them (" + n + ")");
+            h.assertTrue(ElderBoss.warded(eg), "and they shield it");
+            eg.setHealth(ElderBoss.MAX_HEALTH * 0.2f);
+        });
+        h.runAfterDelay(linked + 2 + ElderBoss.ROAR_SUMMON + 4, () -> {
+            h.assertTrue(ElderBoss.phase(eg) == 3, "under 25%: phase 3, the frenzy");
+            int n = minions(h).size();
+            h.assertTrue(n == ElderBoss.SUMMONS[2] + ElderBoss.SUMMONS[3], "another roar, three more guardians (" + n + ")");
+            h.assertTrue(eg.getAttributeValue(Attributes.MOVEMENT_SPEED) > speed * 1.55, "faster still");
+        });
+        int vortex = linked + 2 + ElderBoss.ROAR_TICKS + 2 + ElderBoss.VORTEX_CAST + 4;
+        h.runAfterDelay(vortex, () -> h.assertTrue((ElderBoss.fx(eg) & ElderBoss.FX_VORTEX) != 0 && ElderBoss.state(eg).vortexTicks > 0,
+                "and the Abyss Vortex turns"));
+        h.runAfterDelay(vortex + 30, () -> {
+            int n = minions(h).size();
+            h.assertTrue(n == ElderBoss.SUMMONS[2] + ElderBoss.SUMMONS[3], "each roar only once (" + n + ")");
             h.succeed();
         });
     }
 
-    @GameTest(template = ARENA, timeoutTicks = 120, batch = "oceangear_boss_eye")
-    public void bossDiesSlowlyAndDropsItsEye(GameTestHelper h) {
+    /** It dies as vanilla's does (a second's death, then gone), drops its eye and lets its guardians go. */
+    @GameTest(template = ARENA, timeoutTicks = 80, batch = "oceangear_boss_eye")
+    public void bossDiesLikeVanillaAndDropsItsEye(GameTestHelper h) {
         water(h, 10, 1, 10, 22, 7, 22);
         ElderGuardian eg = boss(h, new Vec3(16, 3, 16), 0f, false);
+        Guardian g = guardian(h, new Vec3(12, 3, 16), false);
+        ElderBoss.linkUp(eg, ElderBoss.state(eg), g);
         ServerPlayer p = player(h, new Vec3(16, 3, 22), 180f);
-        eg.hurt(h.getLevel().damageSources().playerAttack(p), 1000f);
+        eg.hurt(h.getLevel().damageSources().playerAttack(p), 10000f);
         h.assertTrue(eg.isDeadOrDying(), "dead");
-        AABB area = new AABB(h.absolutePos(BlockPos.ZERO)).expandTowards(32, 20, 32);
         h.runAfterDelay(3, () -> {
-            boolean eye = h.getLevel().getEntitiesOfClass(ItemEntity.class, area, it -> it.getItem().is(OceanItems.ELDER_GUARDIAN_EYE)).size() == 1;
+            boolean eye = h.getLevel().getEntitiesOfClass(ItemEntity.class, area(h), it -> it.getItem().is(OceanItems.ELDER_GUARDIAN_EYE)).size() == 1;
             h.assertTrue(eye, "it drops the Elder Guardian Eye");
+            h.assertTrue(link(g) == 0 && g.getAttributeValue(Attributes.ATTACK_DAMAGE) == 6, "its guardian is let go");
         });
-        h.runAfterDelay(28, () -> h.assertFalse(eg.isRemoved(), "the 2 s death clip plays out (vanilla's would be gone)"));
-        h.runAfterDelay(48, () -> {
-            h.assertTrue(eg.isRemoved(), "then it's gone");
+        h.runAfterDelay(26, () -> {
+            h.assertTrue(eg.isRemoved(), "and it's gone after vanilla's one-second death");
             leave(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "oceangear_boss_charge")
+    public void bossRiptideChargeRamsAndItsWakeDrags(GameTestHelper h) {
+        water(h, 10, 1, 2, 22, 7, 26);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 6), 0f, false);
+        ServerPlayer target = player(h, new Vec3(16, 3, 21), 180f), side = player(h, new Vec3(18.3, 3, 13), 180f);
+        target.setDeltaMovement(Vec3.ZERO);
+        side.setDeltaMovement(Vec3.ZERO);
+        double z0 = eg.getZ();
+        int wind = ElderBoss.CHARGE_WINDUP[1];
+        ElderBoss.start(eg, ElderBoss.CHARGE, target);
+        h.runAfterDelay(wind - 2, () -> h.assertTrue(target.getHealth() == 20f && Math.abs(eg.getZ() - z0) < 0.5, "it lines up first"));
+        h.runAfterDelay(wind + 18, () -> {
+            h.assertTrue(eg.getZ() - z0 > 8, "then rushes along its lane (" + String.format("%.1f", eg.getZ() - z0) + " blocks)");
+            h.assertTrue(target.getHealth() <= 20f - ElderBoss.RAM_DAMAGE[1] + 0.01f && ElderBoss.state(eg).rammed >= 1,
+                    "and rams what's in it (" + target.getHealth() + ")");
+            h.assertTrue(target.getDeltaMovement().z > 0.5, "throwing it on: " + target.getDeltaMovement());
+            h.assertTrue(side.getHealth() == 20f, "missing what's beside the lane");
+            h.assertTrue(side.getDeltaMovement().z > 0.1, "but its wake drags them along: " + side.getDeltaMovement());
+        });
+        h.runAfterDelay(wind + 26, () -> {
+            h.assertTrue(ElderBoss.attack(eg) == ElderBoss.IDLE && ElderBoss.state(eg).dazed > 0, "it hit the far wall: dazed");
+            leave(target, side);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 140, batch = "oceangear_boss_volley")
+    public void bossPrismarineVolleyHitsSticksAndBursts(GameTestHelper h) {
+        water(h, 12, 1, 4, 20, 7, 26);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 8), 0f, false);
+        ServerPlayer target = player(h, new Vec3(16, 3, 20), 180f), byWall = player(h, new Vec3(18.3, 3, 25.8), 180f);
+        int wind = ElderBoss.VOLLEY_WINDUP[1];
+        ElderBoss.start(eg, ElderBoss.VOLLEY, target);
+        h.runAfterDelay(wind - 2, () -> h.assertTrue(ElderBoss.state(eg).shardsFired == 0, "the crystals gather first"));
+        h.runAfterDelay(wind + 2, () -> h.assertTrue(ElderBoss.state(eg).shardsFired == ElderBoss.VOLLEY_SHARDS[1],
+                "then a fan of seven shards (" + ElderBoss.state(eg).shardsFired + ")"));
+        h.runAfterDelay(wind + 16, () -> {
+            h.assertTrue(target.getHealth() <= 20f - ElderShard.HIT_DAMAGE + 0.01f, "the middle one hit its target (" + target.getHealth() + ")");
+            h.assertFalse(h.getLevel().getEntitiesOfClass(ElderShard.class, area(h), ElderShard::stuck).isEmpty(), "others stuck in the walls");
+            h.assertTrue(byWall.getHealth() == 20f, "not burst yet");
+        });
+        h.succeedWhen(() -> {
+            h.assertTrue(byWall.getHealth() < 20f, "a shard burst by the far wall and hurt the player there");
+            h.assertTrue(h.getLevel().getEntitiesOfClass(ElderShard.class, area(h)).isEmpty(), "and every shard is gone");
+            leave(target, byWall);
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 100, batch = "oceangear_boss_pulse")
+    public void bossAbyssalPulseShovesButCanBeJumped(GameTestHelper h) {
+        water(h, 6, 1, 6, 26, 9, 26);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 16), 0f, false);
+        ServerPlayer caught = player(h, new Vec3(16, 3, 22), 180f), over = player(h, new Vec3(10, 5.2, 16), 270f);
+        caught.setDeltaMovement(Vec3.ZERO);
+        int wind = ElderBoss.PULSE_WINDUP[1];
+        ElderBoss.start(eg, ElderBoss.PULSE, caught);
+        h.runAfterDelay(wind - 2, () -> h.assertTrue(caught.getHealth() == 20f && ElderBoss.state(eg).pulsed == 0, "it gathers first"));
+        h.runAfterDelay(wind + 16, () -> {
+            h.assertTrue(caught.getHealth() < 20f && caught.hasEffect(MobEffects.DARKNESS), "the ring hits at its target's height: Darkness");
+            h.assertTrue(caught.getDeltaMovement().z > 0.8, "and a hard shove away: " + caught.getDeltaMovement());
+            h.assertTrue(over.getHealth() == 20f && !over.hasEffect(MobEffects.DARKNESS), "above the ring (jumped over it), it misses");
+            h.assertTrue(ElderBoss.state(eg).pulsed == 1, "one hit (" + ElderBoss.state(eg).pulsed + ")");
+            leave(caught, over);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 220, batch = "oceangear_boss_mark")
+    public void bossDrowningMarkDrainsAirUntilTheColumnOrCover(GameTestHelper h) {
+        water(h, 4, 1, 2, 28, 9, 28);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 12), 0f, false);
+        ServerPlayer p = player(h, new Vec3(16, 3, 20), 180f);
+        ElderBoss.State s = ElderBoss.state(eg);
+        int max = p.getMaxAirSupply();
+        ElderBoss.start(eg, ElderBoss.MARK, p);
+        h.runAfterDelay(ElderBoss.MARK_CAST - 2, () -> h.assertTrue(s.marked == null && p.getAirSupply() == max, "the curse comes first"));
+        h.runAfterDelay(ElderBoss.MARK_CAST + 2, () -> {
+            h.assertTrue(s.marked == p, "then the mark");
+            h.assertTrue(s.column != null && (ElderBoss.fx(eg) & ElderBoss.FX_COLUMN) != 0, "and an air column");
+            h.assertTrue(s.column.distanceTo(p.position()) > 5.9, "elsewhere in the arena: " + s.column);
+            h.assertTrue(h.getLevel().getFluidState(BlockPos.containing(s.column)).is(FluidTags.WATER), "in the water");
+        });
+        h.runAfterDelay(ElderBoss.MARK_CAST + 22, () -> {
+            h.assertTrue(p.getAirSupply() < max - 80, "their air drains fast (" + p.getAirSupply() + ")");
+            p.moveTo(s.column.x, s.column.y + 1, s.column.z);   // into the column
+        });
+        h.runAfterDelay(ElderBoss.MARK_CAST + 25, () -> {
+            h.assertTrue(s.marked == null && (ElderBoss.fx(eg) & ElderBoss.FX_COLUMN) == 0, "the column breaks the mark");
+            h.assertTrue(p.getAirSupply() == max, "with a deep breath");
+            Vec3 back = h.absoluteVec(new Vec3(16, 3, 20));
+            p.moveTo(back.x, back.y, back.z);
+            ElderBoss.start(eg, ElderBoss.MARK, p);   // again, and this time hide
+        });
+        int again = ElderBoss.MARK_CAST + 26 + ElderBoss.MARK_CAST;
+        AtomicInteger hidden = new AtomicInteger();
+        h.runAfterDelay(again + 2, () -> {
+            h.assertTrue(s.marked == p, "marked again");
+            for (int x = 4; x <= 28; x++) {
+                for (int y = 1; y <= 9; y++) {
+                    h.setBlock(new BlockPos(x, y, 16), Blocks.PRISMARINE_BRICKS);
+                }
+            }
+        });
+        h.runAfterDelay(again + 4, () -> hidden.set(p.getAirSupply()));
+        h.runAfterDelay(again + 4 + ElderBoss.MARK_HIDE + 4, () -> {
+            h.assertTrue(s.marked == null, "out of its sight for 2 s, the mark fades");
+            h.assertTrue(p.getAirSupply() >= hidden.get(), "and no air was lost while hidden");
+            leave(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 120, batch = "oceangear_boss_link")
+    public void bossGuardianLinkEmpowersAndShields(GameTestHelper h) {
+        water(h, 4, 1, 4, 28, 9, 28);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 16), 0f, false);
+        Guardian a = guardian(h, new Vec3(10, 3, 16), false), b = guardian(h, new Vec3(22, 3, 16), false);
+        ServerPlayer p = player(h, new Vec3(16, 3, 24), 180f);
+        h.assertTrue(a.getAttackDuration() == 80, "a guardian charges its beam in vanilla's 4 s");
+        ElderBoss.start(eg, ElderBoss.LINK, p);
+        h.runAfterDelay(ElderBoss.LINK_CAST - 2, () -> h.assertTrue(link(a) == 0, "the link gathers first"));
+        h.runAfterDelay(ElderBoss.LINK_CAST + 2, () -> {
+            h.assertTrue(link(a) == eg.getId() && link(b) == eg.getId(), "then both are linked");
+            h.assertTrue(a.getAttackDuration() == ElderBoss.LINK_ATTACK_TICKS, "they charge twice as fast");
+            h.assertTrue(a.getAttributeValue(Attributes.ATTACK_DAMAGE) == 6 + ElderBoss.LINK_DAMAGE, "and hit harder");
+            h.assertTrue(a.hasEffect(MobEffects.GLOWING) && a.getTarget() == p, "glowing, at its target");
+            float before = eg.getHealth();
+            eg.invulnerableTime = 0;
+            eg.hurt(h.getLevel().damageSources().magic(), 20f);
+            h.assertTrue(Math.abs(before - eg.getHealth() - 20f * ElderBoss.LINK_WARD) < 0.01f, "while they live it takes half ("
+                    + (before - eg.getHealth()) + ")");
+            a.kill();
+            b.kill();
+        });
+        h.runAfterDelay(ElderBoss.LINK_CAST + 4, () -> {
+            float before = eg.getHealth();
+            eg.invulnerableTime = 0;
+            eg.hurt(h.getLevel().damageSources().magic(), 20f);
+            h.assertTrue(Math.abs(before - eg.getHealth() - 20f) < 0.01f, "kill them first: then it takes it all");
+            leave(p);
+            h.succeed();
+        });
+    }
+
+    /** A linked guardian's beam lands well inside an unlinked one's 4.5 s (10 ticks' lock-on + 80 to charge). */
+    @GameTest(template = ARENA, timeoutTicks = 88, batch = "oceangear_boss_link_beam")
+    public void bossLinkedGuardiansFireTheirBeamsFaster(GameTestHelper h) {
+        water(h, 6, 1, 6, 26, 9, 26);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 10), 0f, false);
+        Guardian g = guardian(h, new Vec3(16, 3, 14), true);
+        ServerPlayer p = player(h, new Vec3(16, 3, 22), 180f);
+        ElderBoss.start(eg, ElderBoss.LINK, p);
+        h.succeedWhen(() -> {
+            h.assertTrue(link(g) == eg.getId(), "linked");
+            h.assertTrue(p.getHealth() < 20f, "the linked guardian's beam hit");
+            leave(p);
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 220, batch = "oceangear_boss_vortex")
+    public void bossAbyssVortexPullsInWhileItChainsAttacks(GameTestHelper h) {
+        water(h, 4, 1, 4, 28, 9, 28);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 16), 0f, true);
+        ((ElderBoss.Holder) eg).ww$setPhase((byte) 3);   // straight to the frenzy (no roars)
+        eg.setHealth(ElderBoss.MAX_HEALTH * 0.2f);
+        ServerPlayer p = tank(h, new Vec3(16, 3, 26), 180f, 1000f);
+        ElderBoss.State s = ElderBoss.state(eg);
+        ElderBoss.start(eg, ElderBoss.VORTEX, p);
+        AtomicInteger started = new AtomicInteger();
+        h.runAfterDelay(ElderBoss.VORTEX_CAST - 2, () -> h.assertTrue(s.vortexTicks == 0, "the whirlpool gathers first"));
+        h.runAfterDelay(ElderBoss.VORTEX_CAST + 2, () -> {
+            h.assertTrue(s.vortexTicks > 0 && (ElderBoss.fx(eg) & ElderBoss.FX_VORTEX) != 0, "then it turns");
+            started.set(s.attacksStarted);
+            p.setDeltaMovement(Vec3.ZERO);
+        });
+        h.runAfterDelay(ElderBoss.VORTEX_CAST + 6, () -> {
+            Vec3 to = eg.position().subtract(p.position()).multiply(1, 0, 1).normalize();
+            Vec3 v = p.getDeltaMovement();
+            h.assertTrue(v.x * to.x + v.z * to.z > 0.08, "pulling players in: " + v);
+        });
+        h.runAfterDelay(ElderBoss.VORTEX_CAST + 150, () -> {
+            int n = s.attacksStarted - started.get();
+            h.assertTrue(n >= 3, "while it chains attacks with no rest (" + n + " in 7.5 s)");
+            leave(p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = ARENA, timeoutTicks = 160, batch = "oceangear_boss_arena")
+    public void bossAuraIsStrongerAndItCannotBeCheesedFromOutside(GameTestHelper h) {
+        water(h, 6, 1, 6, 26, 9, 26);
+        ElderGuardian eg = boss(h, new Vec3(16, 3, 16), 0f, true);
+        ServerPlayer p = tank(h, new Vec3(16, 3, 24), 180f, 1000f);
+        ElderBoss.State s = ElderBoss.state(eg);
+        int t = ElderBoss.AURA_CHECK + 2;
+        h.runAfterDelay(t, () -> {
+            MobEffectInstance f = p.getEffect(MobEffects.DIG_SLOWDOWN);
+            h.assertTrue(f != null && f.getAmplifier() == ElderBoss.AURA_AMPLIFIER, "Mining Fatigue IV within 2 s (vanilla: III, once a minute)");
+            h.assertTrue(s.alone == 0, "a player is in its arena");
+            leave(p);
+            ((ElderBoss.Holder) eg).ww$setPhase((byte) 2);
+            eg.setHealth(ElderBoss.MAX_HEALTH * 0.5f);
+        });
+        h.runAfterDelay(t + 10, () -> {
+            h.assertTrue(eg.getHealth() == ElderBoss.MAX_HEALTH * 0.5f, "left alone, it doesn't heal at once");
+            s.alone = ElderBoss.ARENA_GRACE;   // as if no one had been in for a while (sniping from outside, say)
+        });
+        h.runAfterDelay(t + 20, () -> {
+            h.assertTrue(eg.getHealth() > ElderBoss.MAX_HEALTH * 0.5f + 10, "but then it regenerates fast (" + eg.getHealth() + ")");
+            eg.setHealth(ElderBoss.MAX_HEALTH - 1);
+        });
+        h.runAfterDelay(t + 24, () -> {
+            h.assertTrue(eg.getHealth() == ElderBoss.MAX_HEALTH && ElderBoss.phase(eg) == 1, "and back at full health the fight starts over");
             h.succeed();
         });
     }
@@ -469,6 +854,9 @@ public class OceanGearTests implements FabricGameTest {
                 "a Turtle Shell bound with shards and prismarine: the chestplate");
         h.assertTrue(craft(h, List.of(s, p, s, s, e, s, p, e, p)).is(OceanItems.TURTLE_SHELL_LEGGINGS), "the leggings");
         h.assertTrue(craft(h, List.of(s, e, s, p, e, p, e, e, e)).is(OceanItems.TURTLE_SHELL_BOOTS), "the boots");
+        ItemStack g = new ItemStack(Items.GLASS_PANE);
+        h.assertTrue(craft(h, List.of(s, s, s, p, g, p, e, e, e)).is(OceanItems.TURTLE_SHELL_HELMET),
+                "a shell cap over a glass porthole set in prismarine: the diving helmet");
         h.succeed();
     }
 

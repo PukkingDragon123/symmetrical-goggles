@@ -87,6 +87,18 @@ contract for the Java side.
   pitcher pods (1-3) drop and it goes back to a young crop (like sweet berries). Breaking still works as in vanilla.
 * **Pitcher plants attract bees** (they count as flowers for bees and pollination) and mosquitoes, and give off sweet
   golden-pink scent particles (`sweet_scent`).
+* **Round 3: the scent feeds crops, torchflowers guard them** (`harvester.PlantDefence`, mixins
+  `PlantDefenceMixin` / `PitcherCropScentMixin`). A grown pitcher plant or mature pitcher crop keeps a scheduled block
+  tick every 40-60 ticks (started on placement or when it grows up; older ones start on their first random tick). Each
+  tick, with a player within 64 blocks (scheduled ticks only run in chunks near players anyway), it puffs `sweet_scent`
+  from its mouth and gives `9 x 9 x 3 x period x randomTickSpeed / 4096` random spots within 4 blocks (about 9) a crop
+  random tick: as many as random ticks would hit there, so crops in range (`#minecraft:crops`) grow about 2x; a crop
+  that grows puffs too. randomTickSpeed 0: nothing. Bees still visit them (`#minecraft:flowers`). A torchflower (and a
+  torchflower crop at age 1, its flame bud out) sets any living thing that walks into it alight for 3 s
+  (`entityInside`); players unless sneaking, spectating, invulnerable or with Fire Resistance. Never villagers or
+  wandering traders, tamed pets/mounts (an owner: wolves, cats, horses, Harvesters) or tamed sniffers, bees, fire-immune
+  mobs, or items. Mosquitoes still burn for 8 s within a block of any torchflower. Tooltips on torchflowers, their
+  seeds, pitcher plants and pods say so. Tests: `pitcherPlantsSpeedUpNearbyCrops`, `torchflowersBurnTrespassersButNotFarmers`.
 * **Sniffers water crops**: a tamed sniffer with water within 12 blocks walks over, drinks, then finds farmland near
   its owner and **sneezes** a spray over it (a sneeze animation, splash particles, a sneeze sound): farmland in a 3-block
   radius becomes fully moist and crops there get a growth tick. About once a minute.
@@ -125,6 +137,19 @@ contract for the Java side.
   `run` (0.8 s, 30 px), `graze` (1.5 s, also when fed), `rake` (1.0 s, harvesting), `shove` (0.8 s, herding),
   `threat` (2.0 s), `preen` (3.0 s), `sit` (resting on its belly, looped). Sounds: `entity.harvester.threat|rake|preen`
   join the old ones.
+* **Round 3 joint pass (no unconnected parts)**: every limb, neck, tail and blade segment now uses one lateral frame
+  (the forearms, hands, top neck segment, tail and two claw tips were twisted a quarter turn, so their x keys swung them
+  sideways and the claw tips bent the wrong way), reaches back into its parent by about half its depth and ends on the
+  next joint; the forearm, tarsus and top neck segment run into the hand, foot and head (the feet hovered 1.1 px).
+  Feather/fur cards are rooted along their face (mane, throat ruff, spine row, thigh trousers, tail fringes, capes,
+  coverts had floated up to 4 px off); crest plumes narrow to quills set into the crown; the blanket lies on the back
+  and runs into the skirts (it was buried inside the torso); chests touch the hips, their strap runs down the outside
+  (it stood up in the air); the cantle sits on the seat. `threat` flings the arms wide and high and `sit` folds them
+  against the chest with the corrected frames; the tail sways sideways (it used to roll). The renderer's head look now
+  turns the neck base (yRot) and the head (zRot/yRot mix) instead of counter-turning `neck_1` and rolling the head
+  ~27 degrees; `spine_0/1` hide while saddled. A sampling checker over every clip, the clip stacks the game plays and
+  the head look finds no part off its parent, no card root off the body and no joint hole over 0.31 px (before: 12
+  hovering parts, 21 open joints, 26 floating cards). Screenshots: `docs/screenshots/harvester_v3_fixed_*.png`.
 
 ## Blood in hexing (Hexes & Havoc)
 * The **Elixir of Greed** needs blood: the Elixir Jar brews it from a gold block only after a Potion of Blood has been
