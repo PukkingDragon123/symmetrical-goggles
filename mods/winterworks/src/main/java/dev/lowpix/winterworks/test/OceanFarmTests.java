@@ -65,10 +65,12 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * GameTests for the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13): oysters growing, shearing and
- * regrowing; the oyster bed filling a hopper and a dropper; filtered water (breeding, fish); the Pearl Compass's
- * target; the Pearl Sprinkler's watering and mist; the nacre set and the other recipes; hermit crabs swapping shells,
- * being tamed, sleeping and carrying items to a chest; Shell Grit on farmland and underwater; Enriched Farmland's
+ * GameTests for the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13): oysters stacking 1-4 like
+ * sea pickles, glowing, growing, shearing and regrowing; ripe oysters filling a hopper and a dropper under them;
+ * filtered water (breeding, fish); the Pearl Compass's target; the Pearl Sprinkler's watering and mist; the nacre set
+ * and the other recipes; hermit crabs swapping shells, sheared out of them, wearing blocks, a nautilus and a Heart of
+ * the Sea (the Heart Crab's conduit power and stings), finding a shell, saving it, being tamed, sleeping and carrying
+ * items to a chest; Shell Grit on farmland and underwater; Enriched Farmland's
  * harvest and trampling; Greenhouse Glass growth and frost; sea glass piles and the worldgen; the loot.
  */
 public class OceanFarmTests implements FabricGameTest {
@@ -132,7 +134,12 @@ public class OceanFarmTests implements FabricGameTest {
     }
 
     private static BlockState oyster(int pearl, boolean water) {
-        return OceanFarmBlocks.OYSTER_CLUSTER.defaultBlockState().setValue(OysterClusterBlock.PEARL, pearl).setValue(OysterClusterBlock.WATERLOGGED, water);
+        return oysters(1, pearl, water);
+    }
+
+    private static BlockState oysters(int n, int pearl, boolean water) {
+        return OceanFarmBlocks.OYSTER_CLUSTER.defaultBlockState().setValue(OysterClusterBlock.OYSTERS, n).setValue(OysterClusterBlock.PEARL, pearl)
+                .setValue(OysterClusterBlock.WATERLOGGED, water);
     }
 
     private static HermitCrab crab(GameTestHelper h, double x, double y, double z) {
@@ -149,82 +156,102 @@ public class OceanFarmTests implements FabricGameTest {
     // ------------------------------------------------------------------------------------------ oysters
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_oyster", timeoutTicks = 100)
-    public void oysterGrowsShearsAndRegrows(GameTestHelper h) {
+    public void oystersStackGlowGrowAndShear(GameTestHelper h) {
         pool(h, 3, Blocks.SAND);
         BlockPos at = new BlockPos(4, 1, 4);
         h.setBlock(at, oyster(0, true));
         ServerLevel level = h.getLevel();
         BlockPos abs = h.absolutePos(at);
+        // placed like sea pickles: an oyster used on oysters adds one, up to four
+        ServerPlayer p = survivor(h, 4.5, 2, 2.5, new ItemStack(OceanFarmBlocks.OYSTER_CLUSTER, 8));
+        for (int i = 0; i < 4; i++) {
+            h.useBlock(at, p);
+        }
+        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.OYSTERS) == 4, "four oysters to a block at most");
+        h.assertTrue(h.getBlockState(new BlockPos(4, 1, 3)).getValue(OysterClusterBlock.OYSTERS) == 1 && p.getMainHandItem().getCount() == 4,
+                "the fifth goes beside them: " + p.getMainHandItem().getCount());
+        // they glow like sea pickles: brighter the more there are, dark out of water
+        for (int n = 1; n <= 4; n++) {
+            h.assertTrue(oysters(n, 0, true).getLightEmission() == 3 + 3 * n, "underwater, " + n + " oysters give light " + (3 + 3 * n));
+        }
+        h.assertTrue(oysters(4, 0, false).getLightEmission() == 0, "dry oysters don't glow");
         for (int i = 0; i < 3; i++) {
             OysterClusterBlock.grow(level.getBlockState(abs), level, abs, level.random, true);
         }
-        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == OysterClusterBlock.RIPE, "three steps on a sand bed: ripe");
-        ServerPlayer p = survivor(h, 4.5, 2, 2.5, new ItemStack(Items.SHEARS));
+        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == OysterClusterBlock.RIPE, "three steps: ripe");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
         h.useBlock(at, p);
-        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 0, "shears open it: back to stage 0");
+        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 0, "shears open them: back to stage 0");
         h.assertTrue(p.getMainHandItem().getDamageValue() == 1, "the shears wear");
-        // an unripe one won't open
         h.useBlock(at, p);
         h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 0 && p.getMainHandItem().getDamageValue() == 1,
-                "an unripe oyster won't open");
-        // it regrows from nothing
+                "unripe oysters won't open");
         OysterClusterBlock.grow(h.getBlockState(at), level, abs, level.random, true);
-        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 1, "and starts a new pearl");
-        // no bed, no pearl; out of water, no pearl
+        h.assertTrue(h.getBlockState(at).getValue(OysterClusterBlock.PEARL) == 1, "and start new pearls");
+        // no sand needed: on stone they grow too; out of water nothing grows
         h.setBlock(new BlockPos(2, 0, 2), Blocks.STONE);
         h.setBlock(new BlockPos(2, 1, 2), oyster(0, true));
         BlockPos onStone = h.absolutePos(new BlockPos(2, 1, 2));
         OysterClusterBlock.grow(level.getBlockState(onStone), level, onStone, level.random, true);
-        h.assertTrue(h.getBlockState(new BlockPos(2, 1, 2)).getValue(OysterClusterBlock.PEARL) == 0, "on stone it grows no pearl");
-        h.assertFalse(OceanFarmBlocks.OYSTER_CLUSTER.defaultBlockState().setValue(OysterClusterBlock.WATERLOGGED, false).isRandomlyTicking(),
-                "out of water it doesn't even tick");
+        h.assertTrue(h.getBlockState(new BlockPos(2, 1, 2)).getValue(OysterClusterBlock.PEARL) == 1, "on stone it grows a pearl too");
+        h.assertFalse(oysters(2, 0, false).isRandomlyTicking(), "out of water it doesn't even tick");
         h.assertTrue(OysterClusterBlock.GROW_CHANCE == 5, "a random tick moves a pearl on 1 time in 5 (about 17 minutes to ripen)");
+        // more oysters, more pearls; breaking them gives every oyster back
+        int got = 0;
+        for (int i = 0; i < 20; i++) {
+            got += OysterClusterBlock.pearls(oysters(3, 3, true), level.random);
+        }
+        h.assertTrue(got >= 60 && got <= 120, "three ripe oysters give three pearls (sometimes more): " + got);
+        int back = 0;
+        for (ItemStack st : Block.getDrops(oysters(3, 3, true), level, abs, null)) {
+            back += st.is(OceanFarmBlocks.OYSTER_CLUSTER.asItem()) ? st.getCount() * 100 : st.is(OceanFarmItems.PEARL) ? st.getCount() : 0;
+        }
+        h.assertTrue(back == 303, "broken, three ripe oysters drop all three and a pearl each: " + back);
         h.startSequence().thenExecuteAfter(3, () -> {
             int pearls = items(h, OceanFarmItems.PEARL, at, 3);
-            h.assertTrue(pearls >= 1 && pearls <= 2, "a pearl (sometimes two) popped out, got " + pearls);
+            h.assertTrue(pearls >= 4 && pearls <= 8, "four ripe oysters popped a pearl each (sometimes two), got " + pearls);
             cleanup(h, p);
         }).thenSucceed();
     }
 
     @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_bed", timeoutTicks = 100)
-    public void oysterBedFillsHopperAndDropper(GameTestHelper h) {
+    public void ripeOystersFillHopperAndDropperUnderThem(GameTestHelper h) {
         floor(h, Blocks.STONE);
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
-                for (int y = 2; y <= 4; y++) {
-                    boolean wall = x == 0 || z == 0 || x == 8 || z == 8;
-                    h.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : y == 2 ? Blocks.SAND : Blocks.WATER);
-                }
-                if (x > 0 && z > 0 && x < 8 && z < 8) {
-                    h.setBlock(new BlockPos(x, 1, z), Blocks.STONE);
+                boolean wall = x == 0 || z == 0 || x == 8 || z == 8;
+                h.setBlock(new BlockPos(x, 1, z), wall ? Blocks.GLASS : Blocks.STONE);
+                for (int y = 2; y <= 3; y++) {
+                    h.setBlock(new BlockPos(x, y, z), wall ? Blocks.GLASS : Blocks.WATER);
                 }
             }
         }
         BlockPos hopper = new BlockPos(3, 1, 4), dropper = new BlockPos(5, 1, 4);
         h.setBlock(hopper, Blocks.HOPPER);
         h.setBlock(dropper, Blocks.DROPPER);
-        BlockPos o1 = new BlockPos(3, 3, 4), o2 = new BlockPos(5, 3, 4), o3 = new BlockPos(4, 3, 2);
-        h.setBlock(o1, oyster(2, true));
-        h.setBlock(o2, oyster(2, true));
-        h.setBlock(o3, oyster(2, true));
+        BlockPos o1 = new BlockPos(3, 2, 4), o2 = new BlockPos(5, 2, 4), o3 = new BlockPos(4, 2, 2);
+        h.setBlock(o1, oysters(2, 2, true));
+        h.setBlock(o2, oysters(1, 2, true));
+        h.setBlock(o3, oysters(3, 2, true));
         ServerLevel level = h.getLevel();
+        h.assertTrue(h.getBlockState(o1).is(OceanFarmBlocks.OYSTER_CLUSTER), "oysters sit on a hopper's rim");
         for (BlockPos o : List.of(o1, o2, o3)) {
             BlockPos a = h.absolutePos(o);
             OysterClusterBlock.grow(level.getBlockState(a), level, a, level.random, true);
         }
         Container hc = (Container) level.getBlockEntity(h.absolutePos(hopper)), dc = (Container) level.getBlockEntity(h.absolutePos(dropper));
-        h.assertTrue(count(hc, OceanFarmItems.PEARL) >= 1, "the ripe pearl sank through the sand into the hopper");
-        h.assertTrue(count(dc, OceanFarmItems.PEARL) >= 1, "and into the dropper");
+        h.assertTrue(count(hc, OceanFarmItems.PEARL) >= 2, "two ripe oysters on a hopper: two pearls (or more) in it");
+        h.assertTrue(count(dc, OceanFarmItems.PEARL) >= 1, "and one in the dropper");
         h.assertTrue(h.getBlockState(o1).getValue(OysterClusterBlock.PEARL) == 0 && h.getBlockState(o2).getValue(OysterClusterBlock.PEARL) == 0,
-                "the bed oysters start over");
-        h.assertTrue(h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == OysterClusterBlock.RIPE, "with nothing under its bed it stays ripe");
-        // a ripe oyster over a collector placed later hands it over on its next random tick
+                "the oysters over collectors start over");
+        h.assertTrue(h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == OysterClusterBlock.RIPE, "with stone under them they stay ripe");
+        // a collector put under ripe oysters later gets their pearls on their next random tick
         h.setBlock(new BlockPos(4, 1, 2), Blocks.HOPPER);
         BlockPos a3 = h.absolutePos(o3);
         level.getBlockState(a3).randomTick(level, a3, level.random);
         Container late = (Container) level.getBlockEntity(h.absolutePos(new BlockPos(4, 1, 2)));
-        h.assertTrue(count(late, OceanFarmItems.PEARL) >= 1 && h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == 0,
-                "a ripe oyster's next random tick fills a hopper put under its bed");
+        h.assertTrue(count(late, OceanFarmItems.PEARL) >= 3 && h.getBlockState(o3).getValue(OysterClusterBlock.PEARL) == 0,
+                "a ripe oyster block's next random tick fills a hopper put under it");
         h.succeed();
     }
 
@@ -264,7 +291,9 @@ public class OceanFarmTests implements FabricGameTest {
     public void pearlCompassFindsTheChest(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos base = farAway(h, 0);
-        level.getChunk(base);
+        for (BlockPos corner : List.of(base, base.offset(12, 0, 0), base.offset(0, 0, 12), base.offset(12, 0, 12))) {
+            level.getChunk(corner);   // the wreck's whole box loaded, wherever the chunk borders fall
+        }
         BlockPos chestA = base.offset(2, 1, 2), chestB = base.offset(9, 1, 3);
         for (BlockPos c : List.of(chestA, chestB)) {
             level.setBlock(c.below(), Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
@@ -433,16 +462,16 @@ public class OceanFarmTests implements FabricGameTest {
         floor(h, Blocks.SAND);
         HermitCrab c = crab(h, 4.5, 1, 4.5);
         c.setNoAi(true);
-        c.setShell(HermitCrab.NAUTILUS);
+        c.setShell(HermitCrab.MOON);
         c.outgrowShell();
-        h.assertTrue(c.shell() != HermitCrab.NAUTILUS, "outgrown, it moves into a different shell");
+        h.assertTrue(c.shell() != HermitCrab.MOON && c.shell() < HermitCrab.SEA_SHELLS, "outgrown, it moves into a different sea shell");
         h.assertTrue(c.outgrowIn() >= HermitCrab.OUTGROW && c.outgrowIn() < 2 * HermitCrab.OUTGROW, "and outgrows that one in a day or two");
         ServerPlayer p = survivor(h, 4.5, 1, 2.5, new ItemStack(Items.NAUTILUS_SHELL, 2));
         c.mobInteract(p, InteractionHand.MAIN_HAND);
         h.assertTrue(c.shell() == HermitCrab.NAUTILUS && p.getMainHandItem().getCount() == 1, "a nautilus shell given to it is taken at once");
         p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(OceanItems.TURTLE_SHELL_SHARD));
         c.mobInteract(p, InteractionHand.MAIN_HAND);
-        h.assertTrue(c.shell() == HermitCrab.TURTLE, "so is a turtle shell shard");
+        h.assertTrue(c.shell() == HermitCrab.TURBAN, "so is a turtle shell shard (a turban)");
         // it outgrows on its own when the time comes
         c.setNoAi(false);
         c.setOutgrow(2);
@@ -450,7 +479,88 @@ public class OceanFarmTests implements FabricGameTest {
         h.startSequence().thenExecuteAfter(6, () -> {
             h.assertTrue(c.shell() != before, "the time come, it swapped by itself");
             int frags = items(h, OceanFarmItems.SHELL_FRAGMENTS, new BlockPos(4, 1, 4), 3);
-            h.assertTrue(frags >= 4, "each old shell was dropped as shell fragments: " + frags);
+            h.assertTrue(frags >= 3, "each old sea shell was dropped as shell fragments: " + frags);
+            h.assertTrue(items(h, Items.NAUTILUS_SHELL, new BlockPos(4, 1, 4), 3) == 1, "and the nautilus given back whole");
+            cleanup(h, p);
+        }).thenSucceed();
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_shear", timeoutTicks = 300)
+    public void crabShearedWearsBlocksAndSaves(GameTestHelper h) {
+        floor(h, Blocks.SAND);
+        ServerLevel level = h.getLevel();
+        HermitCrab c = crab(h, 4.5, 1, 4.5);
+        c.setNoAi(true);
+        c.setShell(HermitCrab.CONCH);
+        ServerPlayer p = survivor(h, 4.5, 1, 2.5, new ItemStack(Items.SHEARS));
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(c.isNaked() && p.getMainHandItem().getDamageValue() == 1, "shears pop it out of its shell");
+        h.assertTrue(items(h, OceanFarmBlocks.CONCH_SHELL.asItem(), new BlockPos(4, 1, 4), 3) == 1, "its whelk drops as a decoration block");
+        c.hurt(level.damageSources().generic(), 1f);
+        h.assertFalse(c.inShell(), "naked, it can't hide in a shell");
+        // any block item makes a shell; shearing gives the block back; it's saved
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LANTERN, 2));
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(c.shell() == HermitCrab.BLOCK && c.shellItem().is(Items.LANTERN) && p.getMainHandItem().getCount() == 1,
+                "a lantern given to it becomes its shell");
+        h.assertFalse(c.adoptable(new ItemStack(Items.KELP)) || c.adoptable(new ItemStack(Items.SEAGRASS))
+                || c.adoptable(new ItemStack(Items.WHEAT_SEEDS)) || c.adoptable(new ItemStack(Items.STICK)), "not its food, kelp, seeds or a stick");
+        h.assertTrue(c.adoptable(new ItemStack(Items.DECORATED_POT)) && c.adoptable(new ItemStack(Items.SKELETON_SKULL))
+                && c.adoptable(new ItemStack(Items.COBBLESTONE)), "but pots, skulls and full blocks");
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        c.saveWithoutId(tag);
+        HermitCrab copy = OceanFarmEntities.HERMIT_CRAB.create(level);
+        copy.load(tag);
+        h.assertTrue(copy.shell() == HermitCrab.BLOCK && copy.shellItem().is(Items.LANTERN), "its block shell is saved");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(c.isNaked() && items(h, Items.LANTERN, new BlockPos(4, 1, 4), 3) == 1, "sheared again, the lantern comes back");
+        // a naked crab finds a shell lying near it and moves in
+        level.getEntitiesOfClass(ItemEntity.class, h.getBounds().inflate(4)).forEach(Entity::discard);
+        HermitCrab bare = crab(h, 2.5, 1, 6.5);
+        bare.setShell(HermitCrab.NONE);
+        ItemEntity shell = new ItemEntity(level, h.absoluteVec(new Vec3(5.5, 1.1, 6.5)).x, h.absoluteVec(new Vec3(5.5, 1.1, 6.5)).y,
+                h.absoluteVec(new Vec3(5.5, 1.1, 6.5)).z, new ItemStack(OceanFarmBlocks.MOON_SHELL));
+        shell.setDeltaMovement(Vec3.ZERO);
+        level.addFreshEntity(shell);
+        h.getLevel().getServer().getPlayerList().remove(p);
+        h.succeedWhen(() -> {
+            h.assertTrue(bare.shell() == HermitCrab.MOON, "the naked crab walked to the moon shell and moved in, shell " + bare.shell());
+            cleanup(h);
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = "oceanfarm_heart", timeoutTicks = 100)
+    public void heartCrabIsALittleConduit(GameTestHelper h) {
+        pool(h, 4, Blocks.SAND);
+        ServerLevel level = h.getLevel();
+        HermitCrab c = crab(h, 4.5, 1, 4.5);
+        c.setNoAi(true);
+        ServerPlayer p = survivor(h, 2.5, 2, 2.5, new ItemStack(Items.NAUTILUS_SHELL));
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(c.shell() == HermitCrab.NAUTILUS, "a nautilus shell is worn as a nautilus");
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.HEART_OF_THE_SEA));
+        c.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(c.isHeart() && c.shellItem().is(Items.HEART_OF_THE_SEA), "a Heart of the Sea makes it a Heart Crab");
+        var drowned = h.spawn(EntityType.DROWNED, new Vec3(6.5, 1, 6.5));
+        drowned.setNoAi(true);
+        var far = h.spawn(EntityType.DROWNED, new Vec3(4.5, 1, 4.5).add(0, 0, 0));
+        far.setNoAi(true);
+        far.moveTo(h.absoluteVec(new Vec3(4.5, 1, 4.5)).add(20, 0, 0));
+        h.startSequence().thenExecuteAfter(3, () -> {
+            int hurt = c.heartPulse(level);
+            h.assertTrue(p.hasEffect(net.minecraft.world.effect.MobEffects.CONDUIT_POWER), "a player in the water near it gets Conduit Power");
+            h.assertTrue(hurt >= 1 && drowned.getHealth() < drowned.getMaxHealth(), "a drowned in the water within 8 blocks is stung: " + hurt);
+            h.assertTrue(far.getHealth() == far.getMaxHealth(), "but not one 20 blocks off");
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            c.saveWithoutId(tag);
+            HermitCrab copy = OceanFarmEntities.HERMIT_CRAB.create(level);
+            copy.load(tag);
+            h.assertTrue(copy.isHeart(), "the Heart Crab is saved");
+            p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHEARS));
+            c.mobInteract(p, InteractionHand.MAIN_HAND);
+            h.assertTrue(c.isNaked() && items(h, Items.HEART_OF_THE_SEA, new BlockPos(4, 1, 4), 3) == 1
+                    && items(h, Items.NAUTILUS_SHELL, new BlockPos(4, 1, 4), 3) == 1, "sheared, the heart comes back (the nautilus came back before)");
             cleanup(h, p);
         }).thenSucceed();
     }
@@ -680,6 +790,12 @@ public class OceanFarmTests implements FabricGameTest {
         pool(h, 3, Blocks.SAND);
         int laid = OceanFarmWorldgen.layOysters(level, h.absolutePos(new BlockPos(4, 1, 4)), RandomSource.create(9));
         h.assertTrue(laid >= 3, "a patch of oysters on the sand: " + laid);
+        int glowing = 0;
+        for (BlockPos q : BlockPos.betweenClosed(h.absolutePos(new BlockPos(1, 1, 1)), h.absolutePos(new BlockPos(7, 2, 7)))) {
+            BlockState st = level.getBlockState(q);
+            glowing += st.is(OceanFarmBlocks.OYSTER_CLUSTER) && st.getLightEmission() >= 6 ? 1 : 0;
+        }
+        h.assertTrue(glowing == laid, "every spot of them glows in the water: " + glowing);
         h.assertTrue(OceanFarmWorldgen.oysterPatch(level, h.absolutePos(new BlockPos(4, 1, 4)).atY(10), r) == 0, "only in the shallows");
         h.succeed();
     }

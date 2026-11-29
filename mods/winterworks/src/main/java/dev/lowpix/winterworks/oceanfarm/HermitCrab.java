@@ -5,7 +5,18 @@ import dev.lowpix.winterworks.registry.OceanFarmEntities;
 import dev.lowpix.winterworks.registry.OceanFarmItems;
 import dev.lowpix.winterworks.registry.OceanFarmSounds;
 import dev.lowpix.winterworks.registry.OceanItems;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -49,10 +60,20 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * The hermit crab (docs/OCEAN_UPDATE.md section 13): a small, shy beach crab living in a borrowed shell ({@link #SHELL}:
- * a nautilus shell, a conch or a turtle-shell scrap), scuttling sideways along beaches and the shallow sea floor (it
- * walks under water and breathes there). Hurt, it pulls into its shell for a few seconds and takes half damage while in
- * it; at night it sleeps in its shell. Every day or two it outgrows its shell and swaps it for another, dropping the
- * old one as Shell Fragments; a Nautilus Shell or a Turtle Shell Shard given to it is taken at once. Bred with seagrass.
+ * a moon shell, a whelk or a green turban; a Nautilus Shell, any block or a Heart of the Sea it is given), scuttling
+ * sideways along beaches and the shallow sea floor (it walks under water and breathes there). Hurt, it pulls into its
+ * shell for a few seconds and takes half damage while in it; at night it sleeps in its shell. Every day or two it
+ * outgrows a sea shell and swaps it for another, dropping the old one as Shell Fragments. Bred with seagrass.
+ * <p>
+ * <b>Shells.</b> Shears pop it out of its shell: the shell drops (a sea shell as its decoration block, a borrowed
+ * block, nautilus or Heart of the Sea as itself) and the naked crab is skittish, fleeing players and panicking when
+ * hurt, until it is given a shell or finds one (a shell item lying within {@link #RANGE} blocks, or after
+ * {@link #NAKED_FIND} ticks one of its own). Given a sea shell, a Nautilus Shell, a Turtle Shell Shard (a turban), a
+ * Heart of the Sea or a block item, it moves in at once ({@link #wear}); the block is drawn on its back.
+ * <p>
+ * <b>The Heart Crab.</b> In a Heart of the Sea it glows and works as a little conduit: every {@link #HEART_EVERY} ticks
+ * it gives Conduit Power to players within 16 blocks who are in water or rain, hurts hostile mobs in the water within 8
+ * blocks, and now and then shines a beam of glints toward the nearest sunken treasure (searched rarely and cached).
  * <p>
  * Tamed with kelp (one in three), it is a farm helper: it takes the nearest free Crab Burrow within 16 blocks as its
  * home, and then gathers dropped seeds, crops, saplings and kelp ({@code #winterworks:hermit_crab_collects}) within
@@ -60,7 +81,12 @@ import org.jetbrains.annotations.Nullable;
  * of home (HermitCrabGoals). Use it with an empty hand to make it sit. With no burrow it follows its owner.
  */
 public class HermitCrab extends TamableAnimal {
-    public static final int NAUTILUS = 0, CONCH = 1, TURTLE = 2, SHELLS = 3;
+    /** Shells: the three sea shells (it outgrows these), a nautilus, a block, a Heart of the Sea, none. */
+    public static final int MOON = 0, CONCH = 1, TURBAN = 2, NAUTILUS = 3, BLOCK = 4, HEART = 5, NONE = 6, KINDS = 7, SEA_SHELLS = 3;
+    /** A naked crab finds a shell of its own after this long (ticks). */
+    public static final int NAKED_FIND = 2400;
+    /** The Heart Crab's checks run this often (ticks); its treasure beam every BEAM_EVERY. */
+    public static final int HEART_EVERY = 40, BEAM_EVERY = 200, CONDUIT_RANGE = 16, HURT_RANGE = 8;
     public static final int RANGE = 8;
     /** A grown crab outgrows its shell after this long, plus up to as long again (ticks). */
     public static final int OUTGROW = 24000;
@@ -68,6 +94,8 @@ public class HermitCrab extends TamableAnimal {
     private static final EntityDataAccessor<Integer> SHELL = SynchedEntityData.defineId(HermitCrab.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Byte> FLAGS = SynchedEntityData.defineId(HermitCrab.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<ItemStack> CARRIED = SynchedEntityData.defineId(HermitCrab.class, EntityDataSerializers.ITEM_STACK);
+    /** The borrowed block (or Heart of the Sea) it wears. */
+    private static final EntityDataAccessor<ItemStack> SHELL_ITEM = SynchedEntityData.defineId(HermitCrab.class, EntityDataSerializers.ITEM_STACK);
     private static final byte SLEEPING = 1, HIDING = 2;
 
     public final AnimationState swapState = new AnimationState(), pickState = new AnimationState(), dropState = new AnimationState();
@@ -77,7 +105,12 @@ public class HermitCrab extends TamableAnimal {
     public boolean insomnia;
     @Nullable
     private BlockPos home;
-    private int outgrow = OUTGROW, hideTicks;
+    private int outgrow = OUTGROW, hideTicks, nakedTicks;
+    /** The Heart Crab's cached treasure (null: none found) and where it last searched from. */
+    @Nullable
+    private BlockPos treasure;
+    @Nullable
+    private BlockPos searchedFrom;
 
     public HermitCrab(EntityType<? extends HermitCrab> type, Level level) {
         super(type, level);
@@ -93,6 +126,19 @@ public class HermitCrab extends TamableAnimal {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new HermitCrabGoals.InShell(this));
+        goalSelector.addGoal(1, new PanicGoal(this, 1.6) {
+            @Override
+            public boolean canUse() {
+                return isNaked() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, 6f, 1.3, 1.6) {
+            @Override
+            public boolean canUse() {
+                return isNaked() && super.canUse();
+            }
+        });
+        goalSelector.addGoal(2, new HermitCrabGoals.FindShell(this));
         goalSelector.addGoal(1, new SitWhenOrderedToGoal(this));
         goalSelector.addGoal(2, new BreedGoal(this, 1.0));
         goalSelector.addGoal(3, new TemptGoal(this, 1.0, s -> s.is(Items.SEAGRASS) || s.is(Items.KELP), false));
@@ -114,7 +160,8 @@ public class HermitCrab extends TamableAnimal {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder b) {
         super.defineSynchedData(b);
-        b.define(SHELL, NAUTILUS);
+        b.define(SHELL, MOON);
+        b.define(SHELL_ITEM, ItemStack.EMPTY);
         b.define(FLAGS, (byte) 0);
         b.define(CARRIED, ItemStack.EMPTY);
     }
@@ -122,11 +169,35 @@ public class HermitCrab extends TamableAnimal {
     // ------------------------------------------------------------------------------------------ state
 
     public int shell() {
-        return Math.floorMod(entityData.get(SHELL), SHELLS);
+        int s = entityData.get(SHELL);
+        return s >= 0 && s < KINDS ? s : MOON;
     }
 
+    /** Wears shell `s` (for BLOCK and HEART use {@link #wear}, which keeps the item). */
     public void setShell(int s) {
-        entityData.set(SHELL, Math.floorMod(s, SHELLS));
+        entityData.set(SHELL, s >= 0 && s < KINDS ? s : MOON);
+        if (s != BLOCK && s != HEART) {
+            entityData.set(SHELL_ITEM, ItemStack.EMPTY);
+        }
+    }
+
+    /** The borrowed block or Heart of the Sea it wears (empty for the others). */
+    public ItemStack shellItem() {
+        return entityData.get(SHELL_ITEM);
+    }
+
+    public boolean isNaked() {
+        return shell() == NONE;
+    }
+
+    /** In a Heart of the Sea: the Heart Crab. */
+    public boolean isHeart() {
+        return shell() == HEART;
+    }
+
+    @Nullable
+    public BlockPos treasure() {
+        return treasure;
     }
 
     private boolean flag(byte f) {
@@ -156,6 +227,9 @@ public class HermitCrab extends TamableAnimal {
     }
 
     public void hide(int ticks) {
+        if (isNaked()) {   // nothing to hide in: it runs instead (PanicGoal, AvoidEntityGoal)
+            return;
+        }
         hideTicks = Math.max(hideTicks, ticks);
         if (!isHiding()) {
             setFlag(HIDING, true);
@@ -206,31 +280,99 @@ public class HermitCrab extends TamableAnimal {
 
     // ------------------------------------------------------------------------------------------ shells
 
-    /** It outgrows its shell, or takes the one it is given: drops the old one as Shell Fragments and wears `next`. */
-    public void swapShell(int next) {
+    /** Moves into shell `next` (with its item for a block or a Heart of the Sea), dropping the one it wears: a sea shell
+     * it has outgrown as Shell Fragments, a borrowed block, nautilus or heart as itself. */
+    public void wear(int next, ItemStack item) {
         if (level().isClientSide) {
             return;
         }
-        spawnAtLocation(new ItemStack(OceanFarmItems.SHELL_FRAGMENTS, 1 + random.nextInt(2)), 0.2f);
+        int old = shell();
+        if (old < SEA_SHELLS) {
+            spawnAtLocation(new ItemStack(OceanFarmItems.SHELL_FRAGMENTS, 1 + random.nextInt(2)), 0.2f);
+        } else if (old != NONE) {
+            spawnAtLocation(shellDrop(), 0.3f);
+        }
         setShell(next);
+        if (next == BLOCK || next == HEART) {
+            entityData.set(SHELL_ITEM, item.copyWithCount(1));
+        }
+        nakedTicks = 0;
         outgrow = OUTGROW + random.nextInt(OUTGROW);
         level().broadcastEntityEvent(this, EVENT_SWAP);
         playSound(OceanFarmSounds.CRAB_SWAP, 0.8f, 0.9f + random.nextFloat() * 0.3f);
     }
 
-    /** Outgrown: a different shell than the one it wears. */
+    /** It outgrows its shell, or takes the sea shell it is given (kept for the tests and the harness). */
+    public void swapShell(int next) {
+        wear(next, next == HEART ? new ItemStack(Items.HEART_OF_THE_SEA) : ItemStack.EMPTY);
+    }
+
+    /** Outgrown: a different sea shell than the one it wears (it never outgrows a borrowed one). */
     public void outgrowShell() {
-        swapShell((shell() + 1 + random.nextInt(SHELLS - 1)) % SHELLS);
+        int s = shell();
+        swapShell(s < SEA_SHELLS ? (s + 1 + random.nextInt(SEA_SHELLS - 1)) % SEA_SHELLS : randomShell(random));
     }
 
     private static int randomShell(RandomSource r) {
         int k = r.nextInt(10);
-        return k < 4 ? NAUTILUS : k < 8 ? CONCH : TURTLE;
+        return k < 4 ? MOON : k < 8 ? CONCH : TURBAN;
     }
 
-    /** The shell a given item makes: a Nautilus Shell, a Turtle Shell Shard; -1 for anything else. */
+    /** The shell a given item makes: a sea shell block, a Nautilus Shell, a Turtle Shell Shard (a turban), a Heart of the
+     * Sea; -1 for anything else. */
     public static int shellFor(ItemStack s) {
-        return s.is(Items.NAUTILUS_SHELL) ? NAUTILUS : s.is(OceanItems.TURTLE_SHELL_SHARD) ? TURTLE : -1;
+        if (s.is(Items.NAUTILUS_SHELL)) {
+            return NAUTILUS;
+        }
+        if (s.is(Items.HEART_OF_THE_SEA)) {
+            return HEART;
+        }
+        if (s.is(OceanItems.TURTLE_SHELL_SHARD) || s.is(OceanFarmBlocks.TURBAN_SHELL.asItem())) {
+            return TURBAN;
+        }
+        return s.is(OceanFarmBlocks.MOON_SHELL.asItem()) ? MOON : s.is(OceanFarmBlocks.CONCH_SHELL.asItem()) ? CONCH : -1;
+    }
+
+    /** A block it would wear as a shell: any block item that shows (block models and block-entity looks alike) but its
+     * food, kelp and what it collects. */
+    public boolean adoptable(ItemStack s) {
+        return s.getItem() instanceof BlockItem bi && !bi.getBlock().defaultBlockState().isAir() && !s.is(Items.BARRIER)
+                && !s.is(Items.LIGHT) && !s.is(Items.STRUCTURE_VOID) && !s.is(Items.KELP) && !isFood(s) && !s.is(OceanFarmBlocks.CRAB_COLLECTS);
+    }
+
+    /** What its shell is as an item: a sea shell's decoration block, the nautilus, the block, the heart; empty if none. */
+    public ItemStack shellDrop() {
+        return switch (shell()) {
+            case MOON -> new ItemStack(OceanFarmBlocks.MOON_SHELL);
+            case CONCH -> new ItemStack(OceanFarmBlocks.CONCH_SHELL);
+            case TURBAN -> new ItemStack(OceanFarmBlocks.TURBAN_SHELL);
+            case NAUTILUS -> new ItemStack(Items.NAUTILUS_SHELL);
+            case BLOCK, HEART -> shellItem().copy();
+            default -> ItemStack.EMPTY;
+        };
+    }
+
+    /** Shears pop it out of its shell: the shell drops, and the naked crab runs for it. */
+    public boolean shear(@Nullable Player by) {
+        if (level().isClientSide || isNaked() || isBaby()) {
+            return false;
+        }
+        ItemStack drop = shellDrop();
+        setShell(NONE);
+        nakedTicks = 0;
+        hideTicks = 0;
+        setFlag(HIDING, false);
+        setSleeping(false);
+        if (!drop.isEmpty()) {
+            spawnAtLocation(drop, 0.3f);
+        }
+        level().broadcastEntityEvent(this, EVENT_SWAP);
+        playSound(net.minecraft.sounds.SoundEvents.SHEEP_SHEAR, 0.7f, 1.5f);
+        playSound(OceanFarmSounds.CRAB_SWAP, 0.8f, 1.3f);
+        if (by != null) {
+            setLastHurtByMob(by);   // it bolts
+        }
+        return true;
     }
 
     // ------------------------------------------------------------------------------------------ interaction
@@ -243,11 +385,24 @@ public class HermitCrab extends TamableAnimal {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
+        if (stack.is(Items.SHEARS) && !isNaked() && !isBaby()) {
+            if (!level().isClientSide && shear(player)) {
+                stack.hurtAndBreak(1, player, getSlotForHand(hand));
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         int given = shellFor(stack);
         if (given >= 0 && !isBaby()) {
             if (!level().isClientSide) {
+                wear(given, stack);
                 stack.consume(1, player);
-                swapShell(given);
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
+        if (adoptable(stack) && !isBaby()) {
+            if (!level().isClientSide) {
+                wear(BLOCK, stack);
+                stack.consume(1, player);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
@@ -309,12 +464,22 @@ public class HermitCrab extends TamableAnimal {
         if (level().isClientSide) {
             shellBlendO = shellBlend;
             shellBlend += ((inShell() ? 1f : 0f) - shellBlend) * 0.25f;
+            if (isHeart() && random.nextInt(6) == 0) {   // the Heart Crab's soft glow
+                level().addParticle(isInWater() ? ParticleTypes.NAUTILUS : ParticleTypes.GLOW, getRandomX(0.5), getY() + 0.3 + random.nextDouble() * 0.3,
+                        getRandomZ(0.5), 0, 0.02, 0);
+            }
             return;
+        }
+        if (isNaked() && ++nakedTicks >= NAKED_FIND) {   // it finds a shell of its own
+            swapShell(randomShell(random));
+        }
+        if (isHeart() && (tickCount + getId()) % HEART_EVERY == 0) {
+            heartPulse((ServerLevel) level());
         }
         if (hideTicks > 0 && --hideTicks == 0) {
             setFlag(HIDING, false);
         }
-        if (!isBaby() && !inShell() && --outgrow <= 0) {
+        if (!isBaby() && !inShell() && shell() < SEA_SHELLS && --outgrow <= 0) {
             outgrowShell();
         }
         if ((tickCount + getId()) % 20 == 0) {
@@ -322,6 +487,66 @@ public class HermitCrab extends TamableAnimal {
         }
         if ((tickCount + getId()) % 100 == 0 && isTame()) {
             homeCheck((ServerLevel) level());
+        }
+    }
+
+    /** The Heart Crab's work (every HEART_EVERY ticks): Conduit Power for players in water or rain within
+     * CONDUIT_RANGE, a sting for hostile mobs in the water within HURT_RANGE, and now and then the treasure beam. Returns
+     * how many mobs it hurt. */
+    public int heartPulse(ServerLevel level) {
+        for (Player p : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(CONDUIT_RANGE),
+                p -> wet(p) && p.distanceToSqr(this) <= CONDUIT_RANGE * CONDUIT_RANGE && !p.isSpectator())) {
+            p.addEffect(new MobEffectInstance(MobEffects.CONDUIT_POWER, 260, 0, true, true));
+        }
+        int hurt = 0;
+        if (underwater(this)) {
+            List<LivingEntity> foes = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(HURT_RANGE),
+                    e -> e instanceof Enemy && e.isAlive() && underwater(e) && e.distanceToSqr(this) <= HURT_RANGE * HURT_RANGE);
+            for (LivingEntity e : foes) {
+                if (e.hurt(damageSources().indirectMagic(this, this), 4f)) {
+                    hurt++;
+                    Vec3 a = position().add(0, 0.4, 0), d = e.position().add(0, e.getBbHeight() / 2, 0).subtract(a);
+                    for (int i = 1; i <= 8; i++) {
+                        Vec3 q = a.add(d.scale(i / 8.0));
+                        level.sendParticles(ParticleTypes.NAUTILUS, q.x, q.y, q.z, 1, 0, 0, 0, 0);
+                    }
+                }
+            }
+            if (hurt > 0) {
+                playSound(net.minecraft.sounds.SoundEvents.CONDUIT_ATTACK_TARGET, 0.6f, 1.4f);
+            }
+        }
+        if ((tickCount + getId()) % BEAM_EVERY < HEART_EVERY) {
+            treasureBeam(level);
+        }
+        return hurt;
+    }
+
+    /** In water or rain (its own flag, or the water at its feet or eyes: cheap block reads). */
+    private static boolean wet(net.minecraft.world.entity.Entity e) {
+        return e.isInWaterOrRain() || underwater(e);
+    }
+
+    private static boolean underwater(net.minecraft.world.entity.Entity e) {
+        return e.isInWater() || e.level().getFluidState(e.blockPosition()).is(FluidTags.WATER)
+                || e.level().getFluidState(BlockPos.containing(e.getEyePosition())).is(FluidTags.WATER);
+    }
+
+    /** A beam of glints toward the nearest sunken treasure (the search, the Pearl Compass's, runs again only after the
+     * crab moves 64 blocks). */
+    public void treasureBeam(ServerLevel level) {
+        if (searchedFrom == null || !searchedFrom.closerThan(blockPosition(), PearlCompassItem.RESEARCH)) {
+            searchedFrom = blockPosition();
+            treasure = PearlCompassItem.find(level, blockPosition(), Set.of(), PearlCompassItem.RADIUS)
+                    .map(f -> f.box().getCenter()).orElse(null);
+        }
+        if (treasure == null) {
+            return;
+        }
+        Vec3 a = position().add(0, 0.5, 0), d = Vec3.atCenterOf(treasure).subtract(a).normalize();
+        for (int i = 1; i <= 16; i++) {
+            Vec3 q = a.add(d.scale(i * 0.5));
+            level.sendParticles(ParticleTypes.GLOW, q.x, q.y, q.z, 1, 0.02, 0.02, 0.02, 0);
         }
     }
 
@@ -445,6 +670,10 @@ public class HermitCrab extends TamableAnimal {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         tag.putInt("Shell", shell());
+        if (!shellItem().isEmpty()) {
+            tag.put("ShellItem", shellItem().save(registryAccess()));
+        }
+        tag.putInt("Naked", nakedTicks);
         tag.putInt("Outgrow", outgrow);
         tag.putBoolean("Sleeping", isSleeping());
         if (home != null) {
@@ -459,6 +688,13 @@ public class HermitCrab extends TamableAnimal {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         setShell(tag.getInt("Shell"));
+        if (tag.contains("ShellItem")) {
+            entityData.set(SHELL_ITEM, ItemStack.parse(registryAccess(), tag.getCompound("ShellItem")).orElse(ItemStack.EMPTY));
+        }
+        if ((shell() == BLOCK || shell() == HEART) && shellItem().isEmpty()) {
+            setShell(NONE);
+        }
+        nakedTicks = tag.getInt("Naked");
         outgrow = tag.contains("Outgrow") ? tag.getInt("Outgrow") : OUTGROW;
         setSleeping(tag.getBoolean("Sleeping"));
         int[] h = tag.getIntArray("Home");

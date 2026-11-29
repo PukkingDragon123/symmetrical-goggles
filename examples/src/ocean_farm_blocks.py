@@ -1,13 +1,17 @@
 """Builds the Winterworks pearl and shell blocks (Tides & Treasures, mods/winterworks/docs/OCEAN_UPDATE.md section 13):
-examples/oyster_cluster.json, pearl_sprinkler.json, crab_burrow.json and sea_glass_pebbles.json, and with --mod their
-block models and textures.
+examples/oyster_cluster.json (the oyster block's 16 looks), pearl_sprinkler.json, crab_burrow.json and
+sea_glass_pebbles.json, and with --mod their block models and textures.
 
-    python examples/src/ocean_farm_blocks.py                          # the four specs
+    python examples/src/ocean_farm_blocks.py                          # the specs
     python examples/src/ocean_farm_blocks.py --mod mods/winterworks   # + block models, textures
 
-* **Oyster cluster** (four roots, one per pearl stage 0-3): a clump of rough, ring-ridged pearl oysters on a bed of shell
-  grit. The big oyster in front opens as its pearl grows: shut (0), ajar with its nacre showing (1), ajar with a small
-  pearl (2), gaping wide over a big pearl (3).
+* **Pearl oysters** (the `oyster_cluster` block: 1-4 oysters placed like sea pickles, no bed under them): one rough
+  pearl oyster per pearl stage and facing, painted once (growth lamellae round the hinge, radial rays, chalky flakes
+  and lilac scales; a pearly inside with a bright nacre lip), then put together into the 16 block models
+  `oyster_cluster_<oysters>_<stage>`, which share one small texture. Each opens as its pearl grows: shut (0), ajar
+  with its pearly lip showing (1), ajar with a small pearl (2), gaping over a big pearl (3).
+* **Shell decorations** (`moon_shell`, `conch_shell`, `turban_shell`, written to examples/hermit_crab_shells.json): the
+  hermit crab's three shells as blocks, lying on their sides, the mouth to the south (what shears take off a crab).
 * **Pearl Sprinkler** (two roots: standing, hanging): a copper sprinkler with verdigris in its seams, a squat head with
   four nozzles and a pearl set in a four-pronged crown.
 * **Crab Burrow**: a low dome of damp packed sand with a dark entrance at the front, shell bits pressed into it and a
@@ -18,16 +22,22 @@ block models and textures.
 Units are Minecraft pixels, density 2 (32 x 32 texels a block face). Only boxes and cards, each turned about one axis by
 22.5 or 45 degrees at most, so every part is a legal block-model element (ocean_kit.block_models).
 """
+import json
+import math
 import os
 import sys
+
+import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hex_kit import ROOT, Rig, dump  # noqa: E402
 from ocean_kit import block_models, res_dir, write_json  # noqa: E402
+from sea_life_kit import local_marks, marks  # noqa: E402
 
 RAMPS = {
-    # rough oyster shell: grey-brown with lavender in the shadows, chalky light
+    # rough oyster shell: grey-brown with lavender in the shadows, chalky light; lilac scales
     "oyster": ["#2a2430", "#3b3340", "#4f4651", "#655a62", "#7c7073", "#958784", "#afa197", "#cabcaf", "#e2d7c8"],
+    "lilac": ["#4a3a58", "#6a5478", "#8c7298", "#ad94b6", "#cbb6d0"],
     # nacre: iridescent pastel, lilac to aqua to pink-white
     "nacre": ["#5b5674", "#7d7b9c", "#a2a6c6", "#c0d2df", "#d8ebe8", "#eee6f0", "#fff6f4"],
     "pearl": ["#8a87a1", "#b1afc5", "#d3d3e2", "#eaebf1", "#f8f7f4", "#fffffd"],
@@ -62,66 +72,372 @@ def spec(name, desc, R, styles, ramps, roots_render=None):
     }
 
 
-# ======================================================================= oyster cluster
-def oysters():
-    R = Rig(density=2, bone_style="grit")
+# ======================================================================= pearl oysters
+# One pearl oyster, built once per pearl stage (0-3) and facing (the way its mouth opens: S, E, N, W), and the
+# block's 1-4 oysters placed like sea pickles. Each oyster: a cupped lower valve (rough outside; its top face the
+# pearly inside with a bright nacre lip round the margin), a flatter lid on a hinge at the back (rough, with a raised
+# umbo; nacre underneath) that opens 0, 22.5, 22.5 and 45 degrees, and a pearl on the nacre at stages 2 and 3.
+OYSTER_W, OYSTER_D = 5.5, 5.0             # across the hinge, hinge to mouth
+FACINGS = {"S": (0, 1), "E": (1, 0), "N": (0, -1), "W": (-1, 0)}
+# where the oysters sit in the block (block pixels from its centre) and which way each opens
+ARRANGE = {1: [(0.0, 0.0, "S")],
+           2: [(-2.75, 2.0, "S"), (2.75, -1.75, "E")],
+           3: [(-3.0, 2.75, "S"), (3.25, 1.5, "E"), (-0.75, -3.25, "W")],
+           4: [(-3.0, 3.0, "S"), (3.25, 2.5, "E"), (-3.25, -2.75, "W"), (2.75, -3.25, "N")]}
+OPEN = {0: 0.0, 1: 22.5, 2: 22.5, 3: 45.0}
+OYSTER_KEY = {}
+for _ramp, _chars in (("oyster", "abcdefghi"), ("nacre", "ABCDEFG"), ("lilac", "lmn")):
+    for _i, _c in enumerate(_chars):
+        OYSTER_KEY[_c] = f"{_ramp}:{_i}"
+_LN = np.array([-0.45, 1.0, 0.6]) / np.linalg.norm([-0.45, 1.0, 0.6])
+_FN = {"front": (0, 0, 1), "back": (0, 0, -1), "right": (1, 0, 0), "left": (-1, 0, 0), "top": (0, 1, 0), "bottom": (0, -1, 0)}
+
+
+def _hash(*v):
+    return (math.sin(sum(a * b for a, b in zip(v, (12.9898, 78.233, 37.719)))) * 43758.5453) % 1.0
+
+
+def oyster(R, root, cx, cz, facing, stage):
+    """One oyster centred at (cx, cz) on the ground, its mouth toward `facing`; returns its paint jobs.
+
+    The shell is built the way an oyster grows, in layers: the lower valve is two rough lamellae under a nacre floor
+    with a rim round it (a real cup: the rim's inner faces are the pearly lip), a flake of an old lamella juts out at
+    the mouth; the lid is three terraced plates (nacre underneath, the raised umbo by the hinge)."""
     part, bone = R.part, R.bone
-    roots = {}
+    fx, fz = FACINGS[facing]
+    W, D = OYSTER_W, OYSTER_D
+    along_x = fx != 0           # the oyster's depth runs along x
+    jit = [(round((_hash(len(facing) + k, stage + 0.37 * k, ord(facing[0])) - 0.5) * 2) * 0.25) for k in range(6)]
+
+    def size(w, h, d):          # oyster-frame (across, up, along) -> world box size
+        return [d, h, w] if along_x else [w, h, d]
+
+    def at(a, y, b):            # oyster-frame (along the facing, up, across) -> world point
+        return (cx + fx * a + (-fz) * b, y, cz + fz * a + fx * b)
+
+    def off(a, y, b):           # an offset in the oyster frame -> world offset
+        return (fx * a + (-fz) * b, y, fz * a + fx * b)
+
+    p = lambda n: f"{root}_{n}"  # noqa: E731
+    turn = 22.5 if jit[0] >= 0 else -22.5
+    part(p("keel"), root, size(W - 1.0, 0.5, D - 1.0), "oyster_out", centre=at(0.0, 0.25, jit[0]), rot=(0, turn, 0))
+    part(p("skirt"), root, size(W - 0.5, 0.5, D - 1.5), "oyster_frill", centre=at(0.25, 0.5, jit[1]), rot=(0, -turn, 0))
+    part(p("layer"), root, size(W, 0.5, D), "oyster_out", centre=at(0.0, 0.75, 0.0))
+    part(p("flake"), root, size(2.5, 0.5, 1.0), "oyster_frill", centre=at(D / 2 + 0.25, 0.75, 1.0 * (1 if jit[2] >= 0 else -1)))
+    part(p("floor"), root, size(W - 0.5, 0.5, D - 0.5), "oyster_out", centre=at(0.0, 1.25, 0.0))
+    # the rim round the floor: the cup's walls
+    part(p("rim_f"), root, size(W - 0.5, 0.5, 0.5), "oyster_rim", centre=at(D / 2 - 0.5, 1.75, 0.0))
+    part(p("rim_b"), root, size(W - 0.5, 0.5, 0.5), "oyster_rim", centre=at(-D / 2 + 0.5, 1.75, 0.0))
+    for side in (1, -1):
+        part(p(f"rim_{'l' if side > 0 else 'r'}"), root, size(0.5, 0.5, D - 2.0), "oyster_rim",
+             centre=at(0.0, 1.75, side * (W / 2 - 0.5)))
+    # the lid, on a hinge along the back edge
+    ang = OPEN[stage]
+    rot = (-ang * fz, 0, ang * fx) if ang else None
+    bone(p("hinge"), root, at=at(-D / 2 + 0.25, 2.0, 0.0), rot=rot)
+    part(p("lid"), p("hinge"), size(W - 0.5, 0.5, D - 0.5), "oyster_lid", rel=(0, 0, 0), offset=off((D - 0.5) / 2, 0.25, 0.0))
+    part(p("lid_mid"), p("hinge"), size(W - 1.5, 0.5, D - 1.5), "oyster_out", rel=(0, 0, 0),
+         offset=off((D - 1.5) / 2 + 0.25, 0.75, jit[3]))
+    part(p("umbo"), p("hinge"), size(W - 3.0, 0.5, D - 3.0), "oyster_out", rel=(0, 0, 0),
+         offset=off((D - 3.0) / 2 + 0.25, 1.25, jit[4]))
+    if stage >= 2:
+        sz = 1.0 if stage == 2 else 1.5
+        part(p("pearl"), root, [sz, sz, sz], "pearl", centre=at(0.25, 1.5 + sz / 2, 0.0))
+    hinge_pt = np.array(at(-D / 2 + 0.25, 2.0, 0.0))
+    fvec, svec = np.array([fx, 0.0, fz]), np.array([-fz, 0.0, fx])
+
+    def rough(pid):
+        """The outside: a lit lamella edge along each layer's top, radial pale rays from the hinge, a few chalky flakes
+        and lilac scales; the undersides shaded."""
+        Rw = R.F[pid][0]
+
+        def fn(x, y, z, face):
+            n = Rw @ np.array(_FN[face], float)
+            if n[1] < -0.5:
+                return "."
+            lit = float(n @ _LN)
+            q = np.array([x, y, z]) - hinge_pt
+            a, b = float(q @ fvec), float(q @ svec)
+            th = math.atan2(b, max(a, 0.05))
+            r = math.hypot(a, b)
+            t = 4.0 + 1.5 * lit
+            if n[1] > 0.5:   # a top face: growth rings round the hinge
+                ring = (r * 0.8 + 0.3 * math.sin(th * 3.0 + r)) % 1.0
+                if ring < 0.24:
+                    t -= 1.3
+            ray = abs(((th / math.pi) * 2.5 + 0.08 * r) % 1.0 - 0.5)
+            if ray < 0.06:
+                t += 1.1                                   # a pale radial ray
+            if n[1] < 0.5:
+                t += 0.6 * (y % 0.5 > 0.25) - 0.3          # each lamella lit along its top, shaded under
+            if _hash(x * 2, y * 2, z * 2) > 0.975:
+                t += 1.2                                   # a chalky flake
+            if _hash(x * 2 + 5, y * 2, z * 2 - 3) > 0.985:
+                return "lmn"[min(2, max(0, int(t / 3)))]   # a lilac scale
+            return "abcdefghi"[int(min(8, max(0, round(t))))]
+        return fn
+
+    def nacre_face(face_name, lip_px=1):
+        """A pearly inside: iridescent nacre in soft pastel bands, a bright lip round its margin."""
+        def fn(u, v, face, Wt, Ht):
+            if face != face_name:
+                return "."
+            e = min(u, v, Wt - 1 - u, Ht - 1 - v)
+            if e < lip_px:
+                return "G"
+            band = (u * 0.55 + v * 0.4 + 0.7 * math.sin(v * 0.8 + u * 0.3)) % 3.0
+            return "BCD"[int(band)]
+        return fn
+
+    def lip_faces(pid):
+        """The rim: its top and inner faces pearly (the lip), its outer faces rough."""
+        Rw, c = R.F[pid]
+        centre = np.array(at(0.0, 0.0, 0.0))
+        inner = []
+        for fname, nv in _FN.items():
+            n = Rw @ np.array(nv, float)
+            if abs(n[1]) < 0.5 and float(n @ (centre - np.array(c))) > 0:
+                inner.append(fname)
+
+        def fn(u, v, face, Wt, Ht):
+            if face == "top":
+                return "g" if (u + v) % 4 else "h"
+            if face in inner:
+                return "GE"[min(1, v)]
+            return "."
+        return fn, tuple(inner) + ("top",)
+
+    jobs = []
+    for n in ("keel", "skirt", "layer", "flake", "floor", "lid_mid", "umbo"):
+        jobs.append(("marks", p(n), rough(p(n)), ("front", "back", "left", "right", "top")))
+    jobs.append(("marks", p("lid"), rough(p("lid")), ("front", "back", "left", "right", "top")))
+    for n in ("rim_f", "rim_b", "rim_l", "rim_r"):
+        jobs.append(("marks", p(n), rough(p(n)), ("front", "back", "left", "right")))
+        fn, faces = lip_faces(p(n))
+        jobs.append(("local", p(n), fn, faces))
+    jobs.append(("local", p("floor"), nacre_face("top", 0), ("top",)))
+    jobs.append(("local", p("lid"), nacre_face("bottom"), ("bottom",)))
+    return jobs
+
+
+def paint_oysters(R, jobs):
+    for kind, pid, fn, faces in jobs:
+        (marks if kind == "marks" else local_marks)(R, pid, fn, OYSTER_KEY, faces=faces)
+
+
+OYSTER_STYLES = {
+    "grit": {"ramp": "oyster", "tone": 4.0},
+    "oyster_out": {"ramp": "oyster", "tone": 4.2, "rim": RIM, "brush": {"off": True}},
+    "oyster_frill": {"ramp": "oyster", "tone": 5.0, "rim": RIM, "brush": {"off": True}},
+    "oyster_lid": {"ramp": "oyster", "tone": 4.6, "rim": RIM, "brush": {"off": True}},
+    "oyster_rim": {"ramp": "oyster", "tone": 4.4, "rim": RIM, "brush": {"off": True}},
+    "pearl": {"ramp": "pearl", "tone": 3.6, "light": 1.1, "rim": {"light": 1, "dark": 1, "light_shift": 1.5, "dark_shift": -1.2},
+              "brush": {"off": True}},
+}
+OYSTER_RAMPS = ("oyster", "nacre", "pearl", "lilac")
+
+
+def oysters():
+    """The block models' oysters: one root per (stage, facing), each centred on its own block (for block_models)."""
+    R = Rig(density=2, bone_style="grit")
+    roots, jobs = {}, []
     for stage in range(4):
-        x0 = (stage - 1.5) * 18.0
-        root = f"stage{stage}"
-        roots[root] = (x0, 0.0)
-        bone(root, None, at=(x0, 0, 0))
-        p = lambda n: f"{root}_{n}"  # noqa: E731
-        # the grit bed and a few shell bits
-        part(p("bed"), root, [11, 1, 10], "grit", centre=(x0, 0.5, 0))
-        part(p("bed_top"), root, [7.5, 0.5, 7], "grit", centre=(x0 - 0.5, 1.25, -0.5))
-        for k, (bx, bz, r) in enumerate(((4.5, 3.5, 0), (-4.5, 3.75, 45), (-1.0, -4.25, 22.5))):
-            part(p(f"bit{k}"), root, [1.5, 0.5, 1], "bit", centre=(x0 + bx, 1.25, bz), rot=(0, r, 0))
-        # the oysters behind: shut, one leaning on the big one, one flat and turned
-        for name, size, c, r in (("back_l", [4.5, 2, 3.5], (x0 - 3.25, 2.25, -2.25), (0, 0, 22.5)),
-                                 ("back_r", [4, 2, 3], (x0 + 3.0, 2.0, -2.75), (0, 45, 0)),
-                                 ("small", [3, 1.5, 2.5], (x0 - 3.25, 1.75, 2.75), (0, 22.5, 0))):
-            part(p(name), root, size, "oyster_side", centre=c, rot=r)
-            part(p(name + "_cap"), p(name), [size[0] - 1.5, 0.5, size[2] - 1], "oyster_lid", rel=(0, size[1] / 2 + 0.25, 0))
-        # the big oyster: its lower valve, the nacre inside it, the lid on a hinge at the back
-        part(p("valve"), root, [6.5, 1.5, 5.5], "oyster", centre=(x0 + 0.75, 2.25, 0.75))
-        open_deg = {0: 0, 1: -22.5, 2: -22.5, 3: -45}[stage]
-        if stage > 0:
-            part(p("nacre"), root, [5.5, 0.5, 4.5], "nacre", centre=(x0 + 0.75, 3.25, 0.75))
-        hinge = (x0 + 0.75, 3.0, -2.0)
-        bone(p("hinge"), root, at=hinge, rot=(open_deg, 0, 0))
-        part(p("lid"), p("hinge"), [6.5, 1, 5.5], "oyster_lid", rel=(0, 0, 0), offset=(0, 0.5, 2.75))
-        part(p("lid_cap"), p("hinge"), [5, 0.5, 4], "oyster_side", rel=(0, 0, 0), offset=(0, 1.25, 2.5))
-        if stage >= 2:
-            size = 1.0 if stage == 2 else 1.5
-            part(p("pearl"), root, [size, size, size], "pearl", centre=(x0 + 0.75, 3.5 + size / 2, 1.25))
-    rings = {"id": "rings", "op": "stripes", "axis": "z", "period": 0.75, "width": 0.3, "shift": -1.1, "wobble": 0.35,
-             "faces": ["top", "sides"]}
-    styles = {
-        "grit": {"ramp": "grit", "tone": 3.4, "rim": RIM, "layers": [
-            {"id": "grain", "op": "noise", "scale": 0.7, "amount": 1.0},
-            {"id": "flecks", "op": "patches", "scale": 0.6, "threshold": 0.62, "ramp": "shellbit", "tone": 4.0}]},
-        "bit": {"ramp": "shellbit", "tone": 3.6, "rim": RIM},
-        "oyster": {"ramp": "oyster", "tone": 4.0, "rim": RIM, "layers": [
-            rings, {"id": "grain", "op": "noise", "scale": 0.8, "amount": 0.8},
-            {"id": "lilac", "op": "patches", "scale": 1.0, "threshold": 0.6, "shift": 0.8}]},
-        "oyster_side": {"ramp": "oyster", "tone": 3.6, "rim": RIM, "layers": [
-            dict(rings, axis="x"), {"id": "seam", "op": "band", "axis": "y", "from": -0.15, "to": 0.12, "shift": -1.6,
-                                    "faces": ["sides"]},
-            {"id": "grain", "op": "noise", "scale": 0.8, "amount": 0.8}]},
-        "oyster_lid": {"ramp": "oyster", "tone": 4.6, "rim": RIM, "layers": [
-            rings, {"id": "grain", "op": "noise", "scale": 0.8, "amount": 0.9},
-            {"id": "inside", "op": "fill", "ramp": "nacre", "tone": 3.6, "faces": ["bottom"]}]},
-        "nacre": {"ramp": "nacre", "tone": 3.8, "light": 0.6, "rim": {"light": 1, "dark": 0, "light_shift": 1.5},
-                  "layers": [{"id": "sheen", "op": "stripes", "axis": [1, 0, 0.6], "period": 1.25, "width": 0.4, "shift": 1.2,
-                              "wobble": 0.4}]},
-        "pearl": {"ramp": "pearl", "tone": 3.6, "rim": {"light": 1, "dark": 1, "light_shift": 1.5, "dark_shift": -1.2},
-                  "brush": {"off": True}},
-    }
-    return R, roots, spec("Oyster Cluster", "Winterworks oyster cluster: four pearl stages of a clump of ring-ridged "
-                          "pearl oysters on a grit bed (block models, density 2).", R, styles,
-                          {k: RAMPS[k] for k in ("oyster", "nacre", "pearl", "grit", "shellbit")})
+        for j, f in enumerate(FACINGS):
+            x0, z0 = j * 10.0, stage * 10.0
+            root = f"o{stage}{f.lower()}"
+            R.bone(root, None, at=(x0, 0, z0))
+            roots[root] = (x0, z0)
+            jobs += oyster(R, root, x0, z0, f, stage)
+    paint_oysters(R, jobs)
+    return R, roots, spec("Pearl Oysters", "Winterworks pearl oysters: one rough pearl oyster per pearl stage (rows: shut, "
+                          "ajar, a small pearl, gaping over a big pearl) and facing (columns), from which the block's 1-4 "
+                          "oyster models are put together (block models, density 2).", R, OYSTER_STYLES,
+                          {k: RAMPS[k] for k in OYSTER_RAMPS})
+
+
+def oyster_clusters():
+    """A preview spec: the block's 16 looks (rows: 1-4 oysters, columns: pearl stages 0-3), as the game puts them
+    together from oysters()."""
+    R = Rig(density=2, bone_style="grit")
+    jobs = []
+    for n, spots in ARRANGE.items():
+        for stage in range(4):
+            x0, z0 = stage * 18.0, (n - 1) * 18.0
+            root = f"c{n}{stage}"
+            R.bone(root, None, at=(x0, 0, z0))
+            for i, (dx, dz, f) in enumerate(spots):
+                R.bone(f"{root}_{i}", root, at=(x0 + dx, 0, z0 + dz))
+                jobs += oyster(R, f"{root}_{i}", x0 + dx, z0 + dz, f, stage)
+    paint_oysters(R, jobs)
+    sp = spec("Oyster Cluster", "Winterworks pearl oysters as placed: 1-4 rough pearl oysters to a block (rows), "
+              "their pearls at each stage (columns): shut, ajar with the pearly lip showing, a small pearl, gaping "
+              "over a big pearl (block models, density 2).", R, OYSTER_STYLES, {k: RAMPS[k] for k in OYSTER_RAMPS})
+    sp["budget"]["tris"] = 6400     # sixteen blocks' worth side by side (the game draws one)
+    return R, sp
+
+
+def cluster_models(models, tex_ref):
+    """The block models oyster_cluster_<n>_<stage>: each oyster's elements (from its (stage, facing) model) moved to its
+    place in the block. The elements keep their UVs, so all 16 share the one small texture."""
+    out = {}
+    for n, spots in ARRANGE.items():
+        for stage in range(4):
+            els = []
+            for dx, dz, f in spots:
+                for el in models[f"o{stage}{f.lower()}"]["elements"]:
+                    e = json.loads(json.dumps(el))
+                    for k in ("from", "to"):
+                        e[k] = [round(e[k][0] + dx, 4), e[k][1], round(e[k][2] + dz, 4)]
+                    if "rotation" in e:
+                        o = e["rotation"]["origin"]
+                        e["rotation"]["origin"] = [round(o[0] + dx, 4), o[1], round(o[2] + dz, 4)]
+                    for face in e.get("faces", {}).values():
+                        face.pop("cullface", None)
+                    els.append(e)
+            out[f"oyster_cluster_{n}_{stage}"] = {"parent": "minecraft:block/block", "ambientocclusion": False,
+                                                  "textures": {"particle": tex_ref, "tex": tex_ref}, "elements": els}
+    return out
+
+
+# ======================================================================= shell decorations
+# The three hermit-crab shells as blocks (`moon_shell`, `conch_shell`, `turban_shell`: what shears take off a crab):
+# the crab's own shell profiles (examples/src/hermit_crab.py), a little bigger, lying on their side with the apex to
+# the north and the aperture to the south, turned on a lathe of plus-shaped slices round the axis (each a legal 0,
+# 22.5 or 45 degree turn about z, cycling, so the corners spiral round the spire), with the same painted helical
+# sutures, spiral bands, flames or cords, and the mouth on the base.
+SHELL_KINDS = {"moon": "shell_moon", "conch": "shell_conch", "turban": "shell_turban"}
+SHELL_SCALE = 1.2
+SHELL_KEY = {}
+_SHELL_CH = {"cream": "abcdefgh", "rust": "ABCDEF", "sand": "ijklmnop", "umber": "IJKLM", "olive": "qrstuvwxy",
+             "tort": "QRSTU", "rose": "0123456", "nacre": "789!@#$", "hole": "%^&*"}
+for _ramp, _chars in _SHELL_CH.items():
+    for _i, _c in enumerate(_chars):
+        SHELL_KEY[_c] = f"{_ramp}:{_i}"
+
+
+def _crab():
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import hermit_crab
+    return hermit_crab
+
+
+def _tone(ramp, base, light):
+    chars = _SHELL_CH[ramp]
+    return chars[int(min(len(chars) - 1, max(0, round(base + 1.7 * light - 0.3))))]
+
+
+def shells():
+    hc = _crab()
+    R = Rig(density=2, bone_style="shell_base")
+    roots = {}
+    q = lambda v: max(0.5, round(v * SHELL_SCALE * 2) / 2)  # noqa: E731
+    paint = []
+    for i, (kind, sid) in enumerate(SHELL_KINDS.items()):
+        tilt, yaw, roll, body_sl, spire, st = hc.SHELLS[sid]
+        x0 = (i - 1) * 18.0
+        roots[kind] = (x0, 0.0)
+        R.bone(kind, None, at=(x0, 0, 0))
+        # standing on its base, the spire up: slices up the axis, each two crossing bars at 0 and 45 degrees round y
+        slices = list(body_sl) + [(w, h0, h1) for w, h0, h1 in spire]
+        ids = []
+        for k, (w, h0, h1) in enumerate(slices):
+            c = (x0, SHELL_SCALE * (h0 + h1) / 2, 0.0)
+            ln = q(h1 - h0)
+            for j, turn in enumerate((0.0, 45.0)):
+                sl = f"{kind}_sl{k}_{j}"
+                hh = ln if j == 0 or ln <= 0.5 else ln - 0.5
+                R.part(sl, kind, [q(w), hh, q(w * 0.5)], kind, at=c, rot=(0, turn, 0) if turn else None)
+                R.part(sl + "_x", sl, [q(w * 0.5), hh, q(w)], kind, rel=(0, 0, 0))
+                ids += [sl, sl + "_x"]
+        wb = max(w for w, _, _ in body_sl)
+        lip = {"moon": [3.5, 3.5, 0.5], "conch": [2.5, 4.0, 0.5], "turban": [3.5, 3.0, 0.5]}[st]
+        R.part(f"{kind}_lip", kind, lip, kind, centre=(x0 + 0.5, lip[1] / 2 + 0.5, q(wb) / 2 + 0.2))
+        if st == "conch":
+            R.part("conch_flare", kind, [0.5, 4.0, 3.5], kind, centre=(x0 - q(wb) / 2 - 0.1, 2.75, 1.25), rot=(0, 0, -22.5))
+            ids.append("conch_flare")
+            for j in range(8):
+                a = j * 45.0
+                rr = q(2.6)
+                R.part(f"conch_knob{j}", kind, [1.0, 1.0, 1.0], kind, centre=(x0 + rr * math.sin(math.radians(a)),
+                       SHELL_SCALE * 4.1, rr * math.cos(math.radians(a))), rot=(0, 45.0, 0) if j % 2 else None)
+                ids.append(f"conch_knob{j}")
+        elif st == "moon":
+            R.part("moon_callus", kind, [1.5, 2.5, 1.0], "moon_callus", centre=(x0 - 1.5, 1.75, q(wb) / 2 - 0.25))
+        tops = [body_sl[-1][2]] + [h1 for _, _, h1 in spire[:-1]]
+        heights = [body_sl[-1][2]] + [h1 - h0 for _, h0, h1 in spire]
+        paint.append((kind, st, ids, (x0, 0.0, 0.0), tops, heights, spire[-1][2]))
+
+    def pattern(st, axis, tops, heights, apex, pid):
+        Rw = R.F[pid][0]
+
+        def whorl_at(h, th):
+            k = 0
+            for i, t in enumerate(tops):
+                if h > t + 0.35 * heights[i + 1] * (th / math.pi):
+                    k = i + 1
+            lo = 0.0 if k == 0 else tops[k - 1] + 0.35 * heights[k] * (th / math.pi)
+            hi = (tops[k] + 0.35 * heights[min(k + 1, len(heights) - 1)] * (th / math.pi)) if k < len(tops) else apex
+            return k, (h - lo) / max(0.25, hi - lo)
+
+        def fn(x, y, z, face):
+            n = Rw @ np.array(_FN[face], float)
+            L = float(n @ _LN)
+            h = y / SHELL_SCALE
+            th = math.atan2(x - axis[0], z - axis[2])
+            if h < 0.3:
+                return "."
+            k, u = whorl_at(h, th)
+            seam = 0.25 / max(0.75, heights[k])
+            if k > 0 and u < seam:
+                return _tone({"moon": "rust", "conch": "umber", "turban": "tort"}[st], 0.6, 0.0)
+            if k > 0 and u < 2.2 * seam:
+                return _tone({"moon": "cream", "conch": "sand", "turban": "olive"}[st], 6.4, L)
+            if st == "moon":
+                f = (th / (2 * math.pi)) * 9 + 0.22 * math.sin(u * 5.0 + k * 1.7) + 0.08 * math.sin(h * 3.1)
+                w = 0.34 * (1.0 - 0.65 * u) if k > 0 else 0.32 * min(1.0, u * 1.6)
+                return _tone("rust", 3.6, L) if (f % 1.0) < w else "."
+            if st == "conch":
+                if 0.45 < u < 0.6 or (k == 0 and (0.16 < u < 0.24 or 0.74 < u < 0.8)):
+                    return _tone("umber", 3.2, L)
+                if k == 0 and (u * heights[k] * 2.5) % 1.0 < 0.3:
+                    return _tone("sand", 4.2, L)
+                return "."
+            cord = (u * heights[k] * 1.6) % 1.0
+            if cord < 0.2:
+                return _tone("olive", 2.6, L)
+            if cord < 0.4:
+                return _tone("olive", 5.8, L)
+            return "."
+        return fn
+
+    def mouth(ramp, lip_tone):
+        def fn(u, v, face, Wt, Ht):
+            if face != "front":
+                return "."
+            cx, cy = (Wt - 1) / 2.0, (Ht - 1) / 2.0
+            dx, dy = (u - cx) / (Wt / 2.0), (v - cy) / (Ht / 2.0)
+            d = math.hypot(dx, dy)
+            if d > 1.02:
+                return "."
+            if d > 0.72:
+                return _tone(ramp, lip_tone + (0.6 if dx < 0 else -0.4), 0.0)
+            return _SHELL_CH["hole"][min(3, int((1.0 - d) * 2.0 + (0 if dy < 0 else 1)))]
+        return fn
+
+    for kind, st, ids, axis, tops, heights, apex in paint:
+        for pid in ids:
+            marks(R, pid, pattern(st, axis, tops, heights, apex, pid), SHELL_KEY)
+        ramp, tone = {"moon": ("cream", 6.2), "conch": ("rose", 4.8), "turban": ("nacre", 5.0)}[st]
+        local_marks(R, f"{kind}_lip", mouth(ramp, tone), SHELL_KEY, faces=("front",))
+    if "conch_flare" in R.F:
+        local_marks(R, "conch_flare", lambda u, v, f, W, H: _tone("rose", 4.6, 0.0), SHELL_KEY, faces=("right",))
+    st_ = {k: v for k, v in hc.styles.items() if k in ("moon", "conch", "turban", "moon_callus")}
+    st_["shell_base"] = {"ramp": "cream", "tone": 5.0}
+    ramps = {k: hc.RAMPS[k] for k in _SHELL_CH}
+    sp = spec("Hermit Crab Shells", "Winterworks shell decorations: the hermit crab's moon shell, whelk and green turban, "
+              "lying on their sides (block models, density 2).", R, st_, ramps)
+    sp["budget"]["tris"] = 1800     # three blocks side by side
+    return R, roots, sp
 
 
 # ======================================================================= pearl sprinkler
@@ -254,8 +570,10 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     mod = args[args.index("--mod") + 1] if "--mod" in args else None
     ex = os.path.join(ROOT, "examples")
-    R, oroots, osp = oysters()
-    dump(osp, os.path.join(ex, "oyster_cluster.json"))
+    R, csp = oyster_clusters()
+    dump(csp, os.path.join(ex, "oyster_cluster.json"))
+    R, hroots, hsp = shells()
+    dump(hsp, os.path.join(ex, "hermit_crab_shells.json"))
     R, sroots, ssp = sprinkler()
     dump(ssp, os.path.join(ex, "pearl_sprinkler.json"))
     R, broots, bsp = burrow()
@@ -264,7 +582,13 @@ if __name__ == "__main__":
     dump(psp, os.path.join(ex, "sea_glass_pebbles.json"))
     if mod:
         res = res_dir(mod)
-        export(osp, oroots, "oyster_cluster", "oyster_cluster", res, {f"stage{n}": f"oyster_cluster_{n}" for n in range(4)})
+        _, oroots, osp = oysters()
+        tex, _, omodels, _ = block_models(osp, oroots, "winterworks:block/oyster_cluster", "oyster_cluster")
+        tex.save(os.path.join(res, "textures", "block", "oyster_cluster.png"))
+        for name, model in cluster_models(omodels, "winterworks:block/oyster_cluster").items():
+            write_json(os.path.join(res, "models", "block", name + ".json"), model, compact=True)
+        print("oyster_cluster", tex.size, {k: len(v["elements"]) for k, v in omodels.items()})
+        export(hsp, hroots, "hermit_crab_shells", "hermit_crab_shells", res, {k: f"{k}_shell" for k in SHELL_KINDS})
         export(ssp, sroots, "pearl_sprinkler", "pearl_sprinkler", res, {"standing": "pearl_sprinkler", "hanging": "pearl_sprinkler_hanging"})
         export(bsp, broots, "crab_burrow", "crab_burrow", res, {"burrow": "crab_burrow"})
         for c in GLASS:

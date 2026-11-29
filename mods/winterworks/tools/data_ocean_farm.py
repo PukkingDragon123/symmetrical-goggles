@@ -1,8 +1,8 @@
 """Data for the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13). Called by gen_data.py with
 ctx = gen_data.Ctx.
 
-Blockstates and item models (the oyster stages, the sprinkler, the burrow and the sea glass piles are lowpix block
-models written by examples/src/oyster_cluster.py, pearl_sprinkler.py, crab_burrow.py and sea_glass_pebbles.py; the
+Blockstates and item models (the oysters, the shells, the sprinkler, the burrow and the sea glass piles are lowpix block
+models written by examples/src/ocean_farm_blocks.py; the
 2D icons and the 16 x 16 block textures by examples/src/winterworks_ocean_farm_art.py), block loot, recipes, tags, the
 placed features, the crab's loot and the beach's suspicious sand, three advancements, re-pitched vanilla sounds for
 any event sounds.json doesn't map yet, the particle definitions and lang/ocean_farm.json. Pearls and sea glass in
@@ -17,6 +17,8 @@ COLOURS = ["green", "aqua", "amber", "white"]
 COLOUR_NAMES = {"green": "Green", "aqua": "Aqua", "amber": "Amber", "white": "White"}
 # the nacre set: base block -> prefix of its stairs/slab/wall
 NACRE = {"polished_nacre": "polished_nacre", "nacre_bricks": "nacre_brick"}
+# the hermit crab's sea shells as decoration blocks: <kind>_shell
+SHELLS = {"moon": "Moon Shell", "conch": "Whelk Shell", "turban": "Turban Shell"}
 
 # re-pitched vanilla sounds: name -> ([(file, pitch)], subtitle)
 SOUNDS = {
@@ -101,10 +103,16 @@ def run(ctx):
         im(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{texture or name}"}})
 
     # ---------------------------------------------------------------------------------------- models
-    # oysters: four pearl stages (the art's models), each in four turns; the item is the ripe one, bigger in the slot
-    bs("oyster_cluster", {"variants": {f"pearl={p},waterlogged={wl}": turns(f"oyster_cluster_{p}")
-                                       for p in range(4) for wl in ("true", "false")}})
-    im("oyster_cluster", {"parent": f"{M}:block/oyster_cluster_3", "display": display(1.0, 2.5, 0.4, 0.8)})
+    # oysters: 1-4 to a block, four pearl stages (the art's models), each in four turns; the item is one ripe oyster
+    bs("oyster_cluster", {"variants": {f"oysters={n},pearl={p},waterlogged={wl}": turns(f"oyster_cluster_{n}_{p}")
+                                       for n in range(1, 5) for p in range(4) for wl in ("true", "false")}})
+    im("oyster_cluster", {"parent": f"{M}:block/oyster_cluster_1_3", "display": display(1.2, 3.0, 0.5, 1.0)})
+    # the hermit crab's shells as decorations: their mouths toward whoever placed them
+    for k in SHELLS:
+        bs(f"{k}_shell", {"variants": {f"facing={f},waterlogged={wl}": (ref(f"{k}_shell", y=y) if y else ref(f"{k}_shell"))
+                                       for f, y in (("south", 0), ("west", 90), ("north", 180), ("east", 270))
+                                       for wl in ("true", "false")}})
+        im(f"{k}_shell", {"parent": f"{M}:block/{k}_shell", "display": display(0.9, 1.0, 0.45, 0.8)})
     # the sprinkler: standing or hanging (the art's models); powered and misting don't change its look
     bs("pearl_sprinkler", {"variants": {f"hanging={h}": ref("pearl_sprinkler_hanging" if h == "true" else "pearl_sprinkler")
                                         for h in ("true", "false")}})
@@ -241,7 +249,8 @@ def run(ctx):
         loot("blocks/" + name, {"type": "minecraft:block", "pools": [{"rolls": 1, "bonus_rolls": 0, "entries": [
             {"type": "minecraft:item", "name": item or f"{M}:{name}"}], "conditions": survives}]})
 
-    solid = list(NACRE) + [p + s for p in NACRE.values() for s in ("_stairs", "_wall")] + ["pearl_sprinkler", "crab_burrow"]
+    solid = list(NACRE) + [p + s for p in NACRE.values() for s in ("_stairs", "_wall")] + ["pearl_sprinkler", "crab_burrow"] \
+        + [f"{k}_shell" for k in SHELLS]
     for b in solid:
         drops(b)
     for prefix in NACRE.values():
@@ -251,10 +260,16 @@ def run(ctx):
                 {"function": "minecraft:set_count", "count": 2, "add": False, "conditions": [
                     {"condition": "minecraft:block_state_property", "block": f"{M}:{slab}", "properties": {"type": "double"}}]},
                 {"function": "minecraft:explosion_decay"}]}]}]})
-    # an oyster drops itself, and its pearl too if it was ripe
+    # oysters drop themselves, every one, and a pearl each too if they were ripe
+    def per_oyster(name):
+        return [{"function": "minecraft:set_count", "count": n, "add": False, "conditions": [
+            {"condition": "minecraft:block_state_property", "block": f"{M}:oyster_cluster", "properties": {"oysters": str(n)}}]}
+            for n in range(1, 5)]
     loot("blocks/oyster_cluster", {"type": "minecraft:block", "pools": [
-        {"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{M}:oyster_cluster"}], "conditions": survives},
-        {"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{M}:pearl"}], "conditions": survives + [
+        {"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{M}:oyster_cluster",
+                                                    "functions": per_oyster("oyster_cluster")}], "conditions": survives},
+        {"rolls": 1, "bonus_rolls": 0, "entries": [{"type": "minecraft:item", "name": f"{M}:pearl", "functions": per_oyster("pearl")}],
+         "conditions": survives + [
             {"condition": "minecraft:block_state_property", "block": f"{M}:oyster_cluster", "properties": {"pearl": "3"}}]}]})
     drops("enriched_farmland", "minecraft:dirt")
     for c in COLOURS:   # a pile drops all its pebbles
@@ -386,7 +401,7 @@ def run(ctx):
     # ---------------------------------------------------------------------------------------- sounds, lang
     subs = sounds(ctx)
     lang = {"entity.winterworks.hermit_crab": "Hermit Crab"}
-    blocks = {"oyster_cluster": "Oyster Cluster", "pearl_sprinkler": "Pearl Sprinkler", "crab_burrow": "Crab Burrow",
+    blocks = {"oyster_cluster": "Pearl Oyster", "pearl_sprinkler": "Pearl Sprinkler", "crab_burrow": "Crab Burrow",
               "enriched_farmland": "Enriched Farmland", "greenhouse_glass": "Greenhouse Glass",
               "greenhouse_glass_pane": "Greenhouse Glass Pane"}
     for base, prefix in NACRE.items():
@@ -395,6 +410,8 @@ def run(ctx):
         blocks[prefix + "_stairs"] = name + " Stairs"
         blocks[prefix + "_slab"] = name + " Slab"
         blocks[prefix + "_wall"] = name + " Wall"
+    for k, name in SHELLS.items():
+        blocks[f"{k}_shell"] = name
     for c in COLOURS:
         blocks[f"{c}_sea_glass"] = f"{COLOUR_NAMES[c]} Sea Glass"
         blocks[f"{c}_frosted_sea_glass"] = f"{COLOUR_NAMES[c]} Frosted Sea Glass"
@@ -408,7 +425,10 @@ def run(ctx):
     tips = {"item.winterworks.pearl_compass.tip": "Points to the nearest sunken treasure or deep shipwreck",
             "item.winterworks.pearl_necklace.tip": "Worn on the head: luck and longer breath",
             "item.winterworks.shell_grit.tip": "Enriches farmland; grows sea plants and coral underwater",
-            "block.winterworks.oyster_cluster.tip": "Grows pearls underwater on sand or gravel; open a ripe one with shears",
+            "block.winterworks.oyster_cluster.tip": "Place up to 4 together; underwater they glow and grow pearls. Shear ripe ones",
+            "block.winterworks.moon_shell.tip": "A hermit crab's shell: give it back to a crab",
+            "block.winterworks.conch_shell.tip": "A hermit crab's shell: give it back to a crab",
+            "block.winterworks.turban_shell.tip": "A hermit crab's shell: give it back to a crab",
             "block.winterworks.pearl_sprinkler.tip": "Waters farmland 4 blocks round; a redstone pulse makes a growing mist",
             "block.winterworks.crab_burrow.tip": "A home for a tamed hermit crab",
             "block.winterworks.enriched_farmland.tip": "Ripe crops drop one more; never trampled",
