@@ -95,14 +95,14 @@ public class DaggerTests implements FabricGameTest {
         h.runAfterDelay(2, () -> {
             h.assertTrue(golem.invulnerableTime > 10, "still invulnerable for vanilla hits, frames " + golem.invulnerableTime);
             p.attack(golem);
-            h.assertTrue(near(golem.getHealth(), max - 6f), "the second hit 2 ticks later should land, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 2 * DaggerFeature.FRENZY_DAMAGE), "the second hit 2 ticks later should land, health " + golem.getHealth());
             for (int i = 0; i < 5; i++) {   // spam: one click is kept for when the gap is over, the rest are ignored
                 p.attack(golem);
             }
-            h.assertTrue(near(golem.getHealth(), max - 6f), "spam clicks inside the gap must not land, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 2 * DaggerFeature.FRENZY_DAMAGE), "spam clicks inside the gap must not land, health " + golem.getHealth());
         });
         h.runAfterDelay(9, () -> {
-            h.assertTrue(near(golem.getHealth(), max - 9f), "exactly one buffered hit should land after the gap, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 3 * DaggerFeature.FRENZY_DAMAGE), "exactly one buffered hit should land after the gap, health " + golem.getHealth());
             h.assertTrue(near(DaggerFeature.fatigue(p), 0.36f), "three hits = 0.36 fatigue, got " + DaggerFeature.fatigue(p));
             leave(h, p);
             h.succeed();
@@ -232,14 +232,14 @@ public class DaggerTests implements FabricGameTest {
         h.runAfterDelay(2, () -> {
             InteractionResult r = p.interactOn(golem, InteractionHand.MAIN_HAND);   // right click
             h.assertTrue(r.consumesAction(), "a right click at a mob that ignores it is a strike, got " + r);
-            h.assertTrue(near(golem.getHealth(), max - 6f), "the right dagger should land 2 ticks later, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 2 * DaggerFeature.FRENZY_DAMAGE), "the right dagger should land 2 ticks later, health " + golem.getHealth());
             h.assertTrue(DaggerFeature.lastArm(p) == HumanoidArm.RIGHT, "a right click strikes with the right dagger");
             p.interactOn(golem, InteractionHand.MAIN_HAND);   // too soon: buffered for when the gap is over
             p.attack(golem);   // and a left click in the same gap is not a second buffered hit
-            h.assertTrue(near(golem.getHealth(), max - 6f), "the gap holds for both daggers, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 2 * DaggerFeature.FRENZY_DAMAGE), "the gap holds for both daggers, health " + golem.getHealth());
         });
         h.runAfterDelay(9, () -> {
-            h.assertTrue(near(golem.getHealth(), max - 9f), "exactly one buffered hit should land, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 3 * DaggerFeature.FRENZY_DAMAGE), "exactly one buffered hit should land, health " + golem.getHealth());
             h.assertTrue(near(DaggerFeature.fatigue(p), 0.36f), "three hits = 0.36 fatigue, got " + DaggerFeature.fatigue(p));
             leave(h, p);
             h.succeed();
@@ -319,7 +319,7 @@ public class DaggerTests implements FabricGameTest {
                 + left.getDamageValue() + "/" + right.getDamageValue());
         h.runAfterDelay(2, () -> {
             p.interactOn(golem, InteractionHand.MAIN_HAND);
-            h.assertTrue(near(golem.getHealth(), max - 6f), "the right dagger, health " + golem.getHealth());
+            h.assertTrue(near(golem.getHealth(), max - 2 * DaggerFeature.FRENZY_DAMAGE), "the right dagger, health " + golem.getHealth());
             h.assertTrue(right.getDamageValue() == 1 && left.getDamageValue() == 1, "then the right (main-hand) one");
             leave(h, p);
             h.succeed();
