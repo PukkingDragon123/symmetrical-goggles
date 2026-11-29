@@ -177,6 +177,15 @@
     "#69d0d0",
     "#9de6e2",
     "#d2f8f4"
+   ],
+   "plate_iron": [
+    "#2f3236",
+    "#4a4e54",
+    "#6b7077",
+    "#8e939a",
+    "#b4b8bd",
+    "#d6d9dc",
+    "#f4f5f6"
    ]
   }
  },
@@ -1165,69 +1174,17 @@
    }
   },
   "armor": {
-   "ramp": "iron",
-   "tone": 5.6,
-   "light": 0.9,
+   "ramp": "plate_iron",
+   "tone": 3,
+   "light": 0,
    "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.6,
-    "dark_shift": -2.0,
-    "outline": "dark"
-   },
    "brush": {
     "off": true
    },
-   "layers": [
-    {
-     "id": "sky",
-     "op": "gradient",
-     "axis": "y",
-     "amount": -1.0
-    },
-    {
-     "id": "temper",
-     "op": "noise",
-     "scale": 2.0,
-     "amount": 0.35
-    },
-    {
-     "id": "groove",
-     "op": "panel",
-     "inset": 2,
-     "shift": -1.8,
-     "highlight": 1.8,
-     "shadow": -1.8,
-     "min_size": 6
-    },
-    {
-     "id": "rivets",
-     "op": "rivets",
-     "inset": 1,
-     "spacing": 6,
-     "highlight": 2.6,
-     "shadow": -2.6,
-     "min_size": 5
-    },
-    {
-     "id": "chips",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": -2.4
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 3,
-     "inset": 1,
-     "density": 0.8,
-     "shift": 2.6
-    }
-   ]
+   "rim": {
+    "light": 0,
+    "dark": 0
+   }
   },
   "plate": {
    "ramp": "blackstone",
@@ -7485,7 +7442,152 @@
     0.0,
     0.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAAABBCCAAAADD",
+       "AAAABBCCAAAADD",
+       "DDEEDDFFEEEEEE"
+      ],
+      "key": {
+       "A": "plate_iron:5",
+       "B": "plate_iron:6",
+       "C": "plate_iron:4",
+       "D": "plate_iron:3",
+       "E": "plate_iron:1",
+       "F": "plate_iron:0"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAABBAAAACC",
+       "AAAAAABBAAAACC",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "AACCAADDCCCCEE",
+       "AACCAADDCCCCEE",
+       "AAACBBDDCCACEE",
+       "AACFBBDDCCCFEE",
+       "BBDDBBEEDDDDEE",
+       "BBDDBBEEDDDDEE",
+       "FFFFFFFFFFFFFF",
+       "FFFFFFFFFFFFFF",
+       "AABBAACCBBBBDD",
+       "AABBAACCBBBBDD",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "BBDDBBEEDDDDEE",
+       "BBDDBBEEDDDDEE",
+       "FFFFFFFFFFFFFF",
+       "FFFFFFFFFFFFFF",
+       "AABBAACCBBBBDD",
+       "AABBAACCBBBBDD",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "AAACAADDCCACEE",
+       "AACFAADDCCCFEE",
+       "CCEECCFFEEEEEE",
+       "CCEECCFFEEEEEE"
+      ],
+      "key": {
+       "A": "plate_iron:6",
+       "B": "plate_iron:5",
+       "C": "plate_iron:4",
+       "D": "plate_iron:3",
+       "E": "plate_iron:2",
+       "F": "plate_iron:1"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_neck",
@@ -7506,7 +7608,146 @@
     0.0,
     0.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBB"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAABB",
+       "AAAAAAAAAAAAAABB",
+       "AAABBBBBBBBBABCC",
+       "AABDBBBBBBBBBDCC",
+       "EEFFFFFFFFFFFFCC",
+       "EEFFFFFFFFFFFFCC",
+       "DDDDDDDDDDDDDDDD",
+       "DDDDDDDDDDDDDDDD",
+       "AAEEEEEEEEEEEEFF",
+       "AAEEEEEEEEEEEEFF",
+       "EEFFFFFFFFFFFFCC",
+       "EEFFFFFFFFFFFFCC",
+       "DDDDDDDDDDDDDDDD",
+       "DDDDDDDDDDDDDDDD",
+       "EEBBBBBBBBBBBBFF",
+       "EEBBBBBBBBBBBBFF",
+       "DDDDDDDDDDDDDDDD",
+       "DDDDDDDDDDDDDDDD",
+       "AAEEEEEEEEEEEEFF",
+       "AAEEEEEEEEEEEEFF",
+       "EEFFFFFFFFFFFFCC",
+       "EEFFFFFFFFFFFFCC",
+       "DDDDDDDDDDDDDDDD",
+       "DDDDDDDDDDDDDDDD",
+       "AAEEEEEEEEEEEEFF",
+       "AAEEEEEEEEEEEEFF",
+       "BBCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:6",
+       "B": "plate_iron:4",
+       "C": "plate_iron:2",
+       "D": "plate_iron:1",
+       "E": "plate_iron:5",
+       "F": "plate_iron:3"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_chest",
@@ -7527,7 +7768,181 @@
     -0.0,
     0.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAEBDDDDDDEBFFCCBBEBDDDDDDEBCC",
+       "AABCDDDDDDBCFFCCBBBCDDDDDDBCCC",
+       "AADDDDDDDDDDFFCCBBDDDDDDDDDDCC",
+       "AADDDDDDDDDDFFCCBBDDDDDDDDDDCC",
+       "AADDDDDDDDDDFFCCBBDDDDDDDDDDCC",
+       "AADDDDDDDDDDFFCCBBDDDDDDDDDDCC",
+       "AAEBDDDDDDEBFFCCBBEBDDDDDDEBCC",
+       "AABCDDDDDDBCFFCCBBBCDDDDDDBCCC",
+       "BBFFFFFFFFFFFFCCDDFFFFFFFFFFCC",
+       "BBFFFFFFFFFFFFCCDDFFFFFFFFFFCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "AABBBBBBBBBBDDCCBBBBBBBBBBBBFF",
+       "AABBBBBBBBBBDDCCBBBBBBBBBBBBFF",
+       "AAEBDDDDDDEBFFCCBBEBDDDDDDEBCC",
+       "AABCDDDDDDBCFFCCBBBCDDDDDDBCCC",
+       "AAEBDDDDDDEBFFCCBBEBDDDDDDEBCC",
+       "AABCDDDDDDBCFFCCBBBCDDDDDDBCCC",
+       "DDCCCCCCCCCCCCCCFFCCCCCCCCCCCC",
+       "DDCCCCCCCCCCCCCCFFCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:5",
+       "B": "plate_iron:4",
+       "C": "plate_iron:1",
+       "D": "plate_iron:3",
+       "E": "plate_iron:6",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAA",
+       "AAAAA",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "CCCCC",
+       "CCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAA",
+       "AAAAA",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "BBBBB",
+       "CCCCC",
+       "CCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2",
+       "C": "plate_iron:1"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAADDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "DDFFFFFFFFFFFFCCEEFFFFFFFFFFFF"
+      ],
+      "key": {
+       "A": "plate_iron:6",
+       "B": "plate_iron:5",
+       "C": "plate_iron:1",
+       "D": "plate_iron:4",
+       "E": "plate_iron:3",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_flank_l",
@@ -7548,7 +7963,215 @@
     -0.0,
     -10.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:4",
+       "B": "plate_iron:3",
+       "C": "plate_iron:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAEACCEACCCCBBEAEACCCCBBDDCCCCBBEAEAFF",
+       "AAACCCACCCCCBBACACCCCCBBDDCCCCBBACACFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "AADDDDDDCCCCBBDDDDCCCCBBDDCCCCBBDDDDFF",
+       "DDFFFFFFFFCCCCFFFFFFCCCCFFFFCCCCFFFFFF",
+       "DDFFFFFFFFCCCCFFFFFFCCCCFFFFCCCCFFFFFF"
+      ],
+      "key": {
+       "A": "plate_iron:4",
+       "B": "plate_iron:3",
+       "C": "plate_iron:1",
+       "D": "plate_iron:2",
+       "E": "plate_iron:6",
+       "F": "plate_iron:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAADDDADEECCBBADADEECCBBDDEECCBBADADFF",
+       "AADCDDDCEECCBBDCDCEECCBBDDEECCBBDCDCFF",
+       "AADDDDDDEECCBBDDEEEECCBBEEEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDEEEECCBBEEEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "AADDDDDDEECCBBDDDDEECCBBDDEECCBBDDDDFF",
+       "DDFFFFFFFFCCEEFFFFFFCCEEFFFFCCEEFFFFFF",
+       "DDFFFFFFFFCCEEFFFFFFCCEEFFFFCCEEFFFFFF"
+      ],
+      "key": {
+       "A": "plate_iron:6",
+       "B": "plate_iron:5",
+       "C": "plate_iron:1",
+       "D": "plate_iron:4",
+       "E": "plate_iron:3",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:4",
+       "B": "plate_iron:3",
+       "C": "plate_iron:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_flank_r",
@@ -7569,7 +8192,215 @@
     -0.0,
     10.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:4",
+       "B": "plate_iron:3",
+       "C": "plate_iron:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAEBDDEBFFCCBBEBEBFFCCBBDDFFCCBBEBEBCC",
+       "AABCDDBCFFCCBBBCBCFFCCBBDDFFCCBBBCBCCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:5",
+       "B": "plate_iron:4",
+       "C": "plate_iron:1",
+       "D": "plate_iron:3",
+       "E": "plate_iron:6",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAAAAAAABBCCAAAAAABBCCAAAABBCCAAAAAADD",
+       "AAEBDDEBFFCCBBEBEBFFCCBBDDFFCCBBEBEBCC",
+       "AABCDDBCFFCCBBBCBCFFCCBBDDFFCCBBBCBCCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBFFDDFFCCBBDDFFCCBBFFDDCC",
+       "AADDDDDDFFCCBBFFDDFFCCBBDDFFCCBBFFDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "AADDDDDDFFCCBBDDDDFFCCBBDDFFCCBBDDDDCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC",
+       "DDCCCCCCCCCCFFCCCCCCCCFFCCCCCCFFCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:5",
+       "B": "plate_iron:4",
+       "C": "plate_iron:1",
+       "D": "plate_iron:3",
+       "E": "plate_iron:6",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:4",
+       "B": "plate_iron:3",
+       "C": "plate_iron:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAA",
+       "AAA",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "BBB",
+       "CCC",
+       "CCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "armor_rump",
@@ -7585,7 +8416,163 @@
     3.6,
     -17.0
    ],
-   "style": "armor"
+   "style": "armor",
+   "paint": {
+    "stamps": [
+     {
+      "face": "front",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAADDDDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "DDFFFFFFFFFFFFFFCCEEFFFFFFFFFFFF"
+      ],
+      "key": {
+       "A": "plate_iron:6",
+       "B": "plate_iron:5",
+       "C": "plate_iron:1",
+       "D": "plate_iron:4",
+       "E": "plate_iron:3",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "back",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     },
+     {
+      "face": "right",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     },
+     {
+      "face": "left",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:3",
+       "B": "plate_iron:2",
+       "C": "plate_iron:1"
+      }
+     },
+     {
+      "face": "top",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAAAAAAAAAAAAABBCCAAAAAAAAAAAADD",
+       "AAADDDDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "AADDDDDDDDDDDDEECCBBDDDDDDDDDDFF",
+       "AADDDDDDDDDDDDEECCBBDDDDDDDDDDFF",
+       "AAADDDDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AAADDDDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "AAADDDDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "BBEEEEEEEEEEEEEECCDDEEEEEEEEEEFF",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AABBBBBBBBBBBBDDCCBBBBBBBBBBBBEE",
+       "AAADEEDDDDDDADEECCBBADDDDDDDADFF",
+       "AADCEEDDDDDDDCEECCBBDCDDDDDDDCFF",
+       "AAADDDDDDDDDADEECCBBADEEDDDDADFF",
+       "AADCDDDDDDDDDCEECCBBDCEEDDDDDCFF",
+       "DDFFFFFFFFFFFFFFCCEEFFFFFFFFFFFF",
+       "DDFFFFFFFFFFFFFFCCEEFFFFFFFFFFFF"
+      ],
+      "key": {
+       "A": "plate_iron:6",
+       "B": "plate_iron:5",
+       "C": "plate_iron:1",
+       "D": "plate_iron:4",
+       "E": "plate_iron:3",
+       "F": "plate_iron:2"
+      }
+     },
+     {
+      "face": "bottom",
+      "at": "top-left",
+      "art": [
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+       "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC"
+      ],
+      "key": {
+       "A": "plate_iron:2",
+       "B": "plate_iron:1",
+       "C": "plate_iron:0"
+      }
+     }
+    ]
+   }
   },
   {
    "id": "plate_skull",

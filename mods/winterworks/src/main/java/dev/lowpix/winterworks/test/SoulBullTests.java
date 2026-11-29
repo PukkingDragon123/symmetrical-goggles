@@ -10,6 +10,16 @@ import dev.lowpix.winterworks.soulbull.SoulBullSkullBlock;
 import dev.lowpix.winterworks.soulbull.SoulBullSkullBlockEntity;
 import dev.lowpix.winterworks.soulbull.SoulSources;
 import java.util.List;
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
+import java.util.UUID;
+import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.minecraft.world.level.GameType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -535,6 +545,148 @@ public class SoulBullTests implements FabricGameTest {
         }
         h.assertTrue(listed, "Soul Bulls should spawn in Soul Sand Valleys in herds of 1-3");
         cleanup(h);
+        h.succeed();
+    }
+
+    // ------------------------------------------------------------------------------------------ round 3: riding drain, soul bottles, the rise text
+
+    /** A survival player in the level that records its action-bar texts (and still sends them). */
+    private static ServerPlayer listener(GameTestHelper h, double x, double z, List<Component> actionBar) {
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "test-mock-listener"), false);
+        ServerPlayer p = new ServerPlayer(h.getLevel().getServer(), h.getLevel(), cookie.gameProfile(), cookie.clientInformation()) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public void displayClientMessage(Component text, boolean overlay) {
+                if (overlay) {
+                    actionBar.add(text);
+                }
+                super.displayClientMessage(text, overlay);
+            }
+        };
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        h.getLevel().getServer().getPlayerList().placeNewPlayer(connection, p, cookie);
+        p.setGameMode(GameType.SURVIVAL);
+        Vec3 at = h.absoluteVec(new Vec3(x, 1, z));
+        p.teleportTo(at.x, at.y, at.z);
+        return p;
+    }
+
+    private static boolean saysRise(List<Component> texts) {
+        return texts.stream().anyMatch(c -> c.getContents() instanceof TranslatableContents t && t.getKey().equals("message.winterworks.soul_bull.rises")
+                && c.getStyle().getColor() != null && c.getStyle().getColor().getValue() == SoulBull.RISE_TEXT_COLOR);
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 520)
+    public void ridingDrainsItsSoulFasterWhenMoving(GameTestHelper h) {
+        floor(h, Blocks.STONE);
+        ServerPlayer p = player(h, 4.5, 1.5, ItemStack.EMPTY);
+        SoulBull b = bull(h, 4.5, 4.5, true, p);
+        b.equipSaddle(new ItemStack(Items.SADDLE), null);
+        h.assertTrue(p.startRiding(b, true) && b.getControllingPassenger() == p, "the owner rides it");
+        SoulBull alone = bull(h, 1.5, 7.5, true, p);
+        Vec3 c = b.position();
+        float[] at = new float[3];
+        int[] tick = {0};
+        h.onEachTick(() -> {
+            int t = tick[0]++;
+            if (t == 20) {
+                at[0] = b.rideDrained();
+            } else if (t == 220) {   // 200 ticks standing still, then 200 walking round a circle at about 5 blocks/s
+                at[1] = b.rideDrained();
+            } else if (t == 420) {
+                at[2] = b.rideDrained();
+            }
+            if (t > 220 && t <= 420) {
+                double a = (t - 220) * 0.12;
+                b.setPos(c.x + 2.0 * Math.cos(a) - 2.0, c.y, c.z + 2.0 * Math.sin(a));
+            }
+            if (t == 430) {
+                float max = b.getMaxHealth();
+                float idle = (at[1] - at[0]) / 200f, walk = (at[2] - at[1]) / 200f;
+                h.assertTrue(idle > 0f, "a rider burns its soul even standing still");
+                float ratio = walk / idle;
+                h.assertTrue(ratio >= 1.5f && ratio <= 2.1f, "walking burns soul 1.5-2x as fast as standing (" + ratio + ")");
+                float fullBar = max / walk / 20f;
+                h.assertTrue(fullBar >= 40f && fullBar <= 60f, "a full bar lasts 40-60 s of walking (" + fullBar + " s)");
+                float charge = SoulBull.rideDrainRate(true, 0) / SoulBull.rideDrainRate(false, 1.0);
+                h.assertTrue(charge >= 2f, "charging and ramming burn more than walking (" + charge + "x)");
+                h.assertTrue(alone.rideDrained() == 0f, "an unridden bull keeps its soul");
+                b.setHealth(max * 0.06f);
+            }
+            if (t == 460) {
+                float max = b.getMaxHealth();
+                h.assertTrue(Math.abs(b.getHealth() - max * SoulBull.RIDE_DRAIN_FLOOR) < 0.05f && b.isAlive(),
+                        "riding never burns it out (" + b.getHealth() + ")");
+                cleanup(h, p);
+                h.succeed();
+            }
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 60)
+    public void soulElixirRefillsItAndGivesTheBottleBack(GameTestHelper h) {
+        floor(h, Blocks.STONE);
+        List<Component> bar = new ArrayList<>();
+        ServerPlayer p = listener(h, 4.5, 7.5, bar);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(WWItems.SOUL_ELIXIR, 2));
+        SoulBull wild = bull(h, 2.5, 4.5, false, null);
+        wild.setHealth(wild.getMaxHealth() * 0.3f);
+        h.assertFalse(wild.mobInteract(p, InteractionHand.MAIN_HAND).consumesAction(), "a wild bull won't drink it");
+        SoulBull b = bull(h, 6.5, 4.5, true, p);
+        float max = b.getMaxHealth();
+        b.setHealth(max * 0.3f);
+        h.assertTrue(b.mobInteract(p, InteractionHand.MAIN_HAND).consumesAction(), "a tamed bull drinks a Soul Elixir");
+        h.assertTrue(Math.abs(b.getHealth() - max * (0.3f + SoulBull.ELIXIR_REFILL)) < 0.01f, "it gives back 40% of its soul (" + b.getHealth() + ")");
+        h.assertTrue(p.getMainHandItem().is(WWItems.SOUL_ELIXIR) && p.getMainHandItem().getCount() == 1, "one elixir is used up");
+        h.assertTrue(p.getInventory().contains(new ItemStack(WWItems.ELIXIR_BOTTLE)), "the empty Elixir Bottle comes back");
+        b.setHealth(max);
+        b.mobInteract(p, InteractionHand.MAIN_HAND);
+        h.assertTrue(p.getMainHandItem().getCount() == 1, "a full bull doesn't take it");
+        h.assertTrue(SoulBull.isSoulBottle(new ItemStack(WWItems.SOUL_ELIXIR)), "the Soul Elixir is a soul bottle");
+        // its armour: its own, and vanilla horse armour, drawn with the matching texture
+        for (Item i : new Item[]{WWItems.IRON_SOUL_BULL_ARMOR, WWItems.GOLDEN_SOUL_BULL_ARMOR, WWItems.DIAMOND_SOUL_BULL_ARMOR,
+                Items.IRON_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR}) {
+            h.assertTrue(b.isBodyArmorItem(new ItemStack(i)), i + " fits it");
+        }
+        h.assertFalse(b.isBodyArmorItem(new ItemStack(Items.LEATHER_HORSE_ARMOR)), "no art for leather");
+        double bare = b.getAttributeValue(Attributes.ARMOR);
+        b.setBodyArmorItem(new ItemStack(WWItems.DIAMOND_SOUL_BULL_ARMOR));
+        h.runAfterDelay(2, () -> {
+            h.assertTrue(b.getAttributeValue(Attributes.ARMOR) >= bare + 11 - 0.01, "diamond Soul Bull armour gives 11 armour ("
+                    + b.getAttributeValue(Attributes.ARMOR) + ")");
+            cleanup(h, p);
+            h.succeed();
+        });
+    }
+
+    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 120)
+    public void risingBullsShowTheirTextNearby(GameTestHelper h) {
+        floor(h, Blocks.SOUL_SAND);
+        List<Component> bar = new ArrayList<>();
+        ServerPlayer p = listener(h, 4.5, 7.5, bar);
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(WWItems.WITHER_BONE, 32));
+        BlockPos skull = new BlockPos(4, 1, 4);
+        h.setBlock(skull, WWBlocks.SOUL_BULL_SKULL);
+        for (BlockPos s : new BlockPos[]{skull.north(), skull.south(), skull.east(), skull.west()}) {
+            h.setBlock(s, Blocks.SOUL_FIRE);
+        }
+        for (int i = 0; i < SoulBullSkullBlockEntity.MAX_BONES && h.getBlockState(skull).is(WWBlocks.SOUL_BULL_SKULL); i++) {
+            h.useBlock(skull, p);
+        }
+        h.assertBlockNotPresent(WWBlocks.SOUL_BULL_SKULL, skull);
+        h.assertTrue(saysRise(bar), "the skull ritual tells the player 'The Soul Bull rises' in soul-fire teal (got " + bar + ")");
+        bar.clear();
+        SoulBull summoned = bull(h, 2.5, 2.5, false, null);
+        summoned.startRevive();   // a summon (the Piglin Witch's) raises it the same way
+        h.assertTrue(saysRise(bar), "a summoned bull shows the text too");
+        h.assertTrue(SoulBull.announceRise(h.getLevel(), h.absoluteVec(new Vec3(4.5, 1, 4.5)).add(200, 0, 0)).isEmpty(),
+                "only nearby players see it");
+        cleanup(h, p);
         h.succeed();
     }
 }
