@@ -28,6 +28,10 @@ public final class OceanEntities {
     public static final EntityType<dev.lowpix.winterworks.oceangear.ElderBubble> ELDER_BUBBLE = reg("elder_bubble",
             EntityType.Builder.<dev.lowpix.winterworks.oceangear.ElderBubble>of(dev.lowpix.winterworks.oceangear.ElderBubble::new,
                     MobCategory.MISC).sized(0.8f, 0.8f).clientTrackingRange(8).updateInterval(2));
+    /** The Elder Guardian's Prismarine Volley (docs/OCEAN_UPDATE.md section 6). */
+    public static final EntityType<dev.lowpix.winterworks.oceangear.ElderShard> ELDER_SHARD = reg("elder_shard",
+            EntityType.Builder.<dev.lowpix.winterworks.oceangear.ElderShard>of(dev.lowpix.winterworks.oceangear.ElderShard::new,
+                    MobCategory.MISC).sized(0.3f, 0.3f).clientTrackingRange(8).updateInterval(2));
 
     private OceanEntities() {}
 

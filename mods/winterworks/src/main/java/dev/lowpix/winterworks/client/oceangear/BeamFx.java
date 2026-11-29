@@ -6,9 +6,9 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * Additive glow shapes for the Elder Guardian's stare (drawn into {@code RenderType.dragonRays()}: coloured triangles,
- * additive, depth-tested): camera-facing ribbons soft at their edges, soft flares and rings. Coordinates are relative
- * to the camera.
+ * Additive glow shapes for the Elder Guardian boss's effects (drawn into {@code RenderType.dragonRays()}: coloured
+ * triangles, additive, depth-tested): camera-facing ribbons soft at their edges, soft flares and rings, and upright
+ * bands (the walls of a cylinder, brightest at mid height). Coordinates are relative to the camera.
  */
 final class BeamFx {
     private BeamFx() {}
@@ -85,6 +85,26 @@ final class BeamFx {
             tri(vc, m, i0.x, i0.y, i0.z, r, g, b, 0, m1.x, m1.y, m1.z, r, g, b, a, i1.x, i1.y, i1.z, r, g, b, 0);
             tri(vc, m, m0.x, m0.y, m0.z, r, g, b, a, o0.x, o0.y, o0.z, r, g, b, 0, o1.x, o1.y, o1.z, r, g, b, 0);
             tri(vc, m, m0.x, m0.y, m0.z, r, g, b, a, o1.x, o1.y, o1.z, r, g, b, 0, m1.x, m1.y, m1.z, r, g, b, a);
+        }
+    }
+
+    /**
+     * An upright band: the wall of a cylinder round `c` (its x and z; y is ignored) of `radius`, from y0 to y1, glowing
+     * most at mid height and fading to nothing at its top and bottom edges.
+     */
+    static void band(VertexConsumer vc, Matrix4f m, Vector3f c, float radius, float y0, float y1, int r, int g, int b, int a) {
+        if (a <= 0 || radius <= 0.01f) {
+            return;
+        }
+        int n = Mth.clamp((int) (radius * 6), 24, 96);
+        float ym = (y0 + y1) * 0.5f;
+        for (int i = 0; i < n; i++) {
+            float a0 = Mth.TWO_PI * i / n, a1 = Mth.TWO_PI * (i + 1) / n;
+            float x0 = c.x + Mth.cos(a0) * radius, z0 = c.z + Mth.sin(a0) * radius, x1 = c.x + Mth.cos(a1) * radius, z1 = c.z + Mth.sin(a1) * radius;
+            tri(vc, m, x0, y0, z0, r, g, b, 0, x0, ym, z0, r, g, b, a, x1, ym, z1, r, g, b, a);
+            tri(vc, m, x0, y0, z0, r, g, b, 0, x1, ym, z1, r, g, b, a, x1, y0, z1, r, g, b, 0);
+            tri(vc, m, x0, ym, z0, r, g, b, a, x0, y1, z0, r, g, b, 0, x1, y1, z1, r, g, b, 0);
+            tri(vc, m, x0, ym, z0, r, g, b, a, x1, y1, z1, r, g, b, 0, x1, ym, z1, r, g, b, a);
         }
     }
 

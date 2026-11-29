@@ -11,31 +11,37 @@ import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.minecraft.client.renderer.entity.ElderGuardianRenderer;
 import net.minecraft.world.entity.EntityType;
 
 /**
- * Client side of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6, 11-12): the Elder Guardian boss
- * renderer (replacing vanilla's), its bubbles and their particle, the Turtle Shell chestplate, the Eye of the Ocean,
- * and the dev-only screenshot harness (OceanGearShots). Lionfish darts in flight are the 3D weapon model
+ * Client side of Tides & Treasures' gear and boss (docs/OCEAN_UPDATE.md sections 4-6, 11-12): the Elder Guardian boss's
+ * effects layer on vanilla's own Elder Guardian renderer (ElderFxLayer; the elder looks exactly like vanilla's), its
+ * bubbles and their particle, its prismarine shards, the Turtle Shell chestplate, the Eye of the Ocean, and the
+ * dev-only screenshot harness (OceanGearShots). Lionfish darts in flight are the 3D weapon model
  * (client.weapons.LionfishDartRenderer).
  */
 public final class OceanGearClient {
-    public static final ModelLayerLocation ELDER_GUARDIAN = new ModelLayerLocation(Winterworks.id("elder_guardian"), "main");
     public static final ModelLayerLocation EYE_OF_THE_OCEAN = new ModelLayerLocation(Winterworks.id("eye_of_the_ocean"), "main");
     public static final ModelLayerLocation TURTLE_SHELL_ARMOR = new ModelLayerLocation(Winterworks.id("turtle_shell_armor"), "main");
 
     private OceanGearClient() {}
 
     public static void init() {
-        layer(ELDER_GUARDIAN, "elder_guardian");
         layer(EYE_OF_THE_OCEAN, "eye_of_the_ocean");
         layer(TURTLE_SHELL_ARMOR, "turtle_shell_armor");
-        EntityRendererRegistry.register(EntityType.ELDER_GUARDIAN, ElderGuardianBossRenderer::new);
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, ctx) -> {
+            if (type == EntityType.ELDER_GUARDIAN && renderer instanceof ElderGuardianRenderer elder) {
+                helper.register(new ElderFxLayer(elder));
+            }
+        });
         EntityRendererRegistry.register(OceanEntities.ELDER_BUBBLE, ElderBubbleRenderer::new);
+        EntityRendererRegistry.register(OceanEntities.ELDER_SHARD, ElderShardRenderer::new);
         EntityRendererRegistry.register(OceanEntities.LIONFISH_DART,   // the 3D dart (docs/ROUND_2.md section 2)
                 dev.lowpix.winterworks.client.weapons.LionfishDartRenderer.Projectile::new);
         BlockEntityRenderers.register(OceanBlocks.EYE_OF_THE_OCEAN_BE, EyeOfTheOceanRenderer::new);
