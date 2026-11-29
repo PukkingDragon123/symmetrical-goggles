@@ -141,8 +141,10 @@ Natural **sponges** (dry and wet) generate in coral reefs, and reefs get denser 
 
 ## 8. The Whale (`whale`)
 A massive, neutral mob that behaves like a moving block structure.
-* **Body**: a natural sperm whale (round 3), 10 wide at its widest, 6.4 tall, 36.6 long (14.3 across the flukes;
-  whale.py), hitbox 9 x 6; 600 health; damage from outside is cut 90% (it's mostly blubber). Swims deep
+* **Body** (round 4): two species on the same bones, clips and locators: a **blue whale** (`whale`, the default; 6.8
+  wide at its widest, 6 tall, 41.9 long with the flukes, 13.6 across the flippers; whale.py) and the **sperm whale**
+  (`sperm_whale`, the first box-built whale design kept as a second species; 26.9 long; sperm_whale.py); hitbox 9 x 6;
+  600 health; damage from outside is cut 90% (it's mostly blubber). Swims deep
   oceans, surfaces to breathe (a blowhole spout), dives, eats fish schools and food items in the water.
 * **The deck**: a block grid over its back (9 wide, 6 high, 21 long), axis-aligned. Players can walk on its back, place
   blocks on it and on those blocks, and build houses, storage (chests, barrels) and cannons; everything moves with the
@@ -186,7 +188,8 @@ A massive, neutral mob that behaves like a moving block structure.
   binding).
 * Bones: `body`, `head`, `jaw`, `blowhole`, `fin_l`, `fin_r`, `fluke`, `tail_0`, `tail_1` (round 2: `tail_2` between
   `tail_1` and `fluke`), `eye_l`, `eye_r`. Models `whale` (textures `whale_{slate,blue,dusk,white}.png`, `whale.png` =
-  slate) and `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`); no glow layer (round 3: a natural whale). Clips:
+  slate; the blue whale), `whale_calf` (`whale_calf_{slate,blue,dusk,white}.png`) and (round 4) `sperm_whale`
+  (`sperm_whale.png`, the same bone, clip and locator names); no glow layer. Clips:
   `swim` (loop), `idle` (loop), `breathe` (spout, 2 s), `mouth_open` (1.0 s), `mouth_close` (0.5 s), `lunge` (1.5 s),
   `shake` (2.0 s), `sing` (loop).
 
@@ -232,13 +235,15 @@ Structures: `deep_shipwreck`, `sunken_treasure`, `whale_skeleton`. Dimension: `w
 
 ## 12. Art notes for the Java side (creatures)
 Lowpix coordinates (Y up, front +Z, feet at y=0); MC model space is (x, 24-y, -z). Draw every creature with
-`entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. **Round 3**: the
-anglerfish (both sexes), lionfish, turtles and Elder Guardian are the detailed **density-2** designs again (two texels
-per Minecraft pixel; the first Tides & Treasures models, restored and extended); the whale and its calf are a natural
-sperm whale at density 1 (one texel per pixel, like the blocks on the deck). Eyes are painted flat on the head, never
-a box sticking out (`eye_l`/`eye_r` of the anglerfish, lionfish, turtles and whales are empty bones at the painted
-eyes); the turtles keep a thin brow scale (`lid_l/r`) over each eye for blinking. Every part name of the earlier
-models still exists (names no longer drawn are empty bones).
+`entityCutoutNoCull` (cards); glow layers with `RenderType.eyes(<name>_glow.png)` full-bright. **Round 4** (the
+user: "feel like Minecraft"): Minecraft-style box construction with crisp per-face shading; the female anglerfish and
+the lionfish are the round-3 models unchanged; the male anglerfish is a cute boxy cutie and the sea turtles have a
+stepped, layered dome (both density 4); the whale is a blue whale of stepped box sections and its calf a stubbier
+copy (density 1, one texel per pixel, like the blocks on the deck); the first whale is back as the sperm whale. Eyes
+are the first models' high-res round eyes (no dot eyes), painted flat on the head, never a box sticking out
+(`eye_l`/`eye_r` are empty bones at the painted eyes); the turtles' `lid_l/r` are lids hidden just inside the head
+that a blink pushes out over the eye. Every part name of the earlier models still exists (names no longer drawn are
+empty bones).
 * Texture sizes below are the exported PNGs (at density 2 the PNG is twice the model's UV size,
   `<Name>Model.TEXTURE_WIDTH/HEIGHT`).
 * **Render scales**: anglerfish female 1.0; the male is its own model `anglerfish_male` drawn at 0.3
@@ -252,27 +257,33 @@ models still exists (names no longer drawn are empty bones).
   (pulse/flare by scaling the eyes-pass RGB). Bones body, head, jaw, teeth, stalk (`stalk_1`, `stalk_2`), stalk_tip
   (`stalk_tip_1`), lure (`lure_bulb`, `lure_core`), fin_l/r, fin_top, fin_anal, tail, tail_fin, eye_l/r. Clips swim
   1.6, idle 4.0 (loops), lunge 0.6, bite 0.5, hold 1.0 (loop), lure_flash 0.8.
-* **Anglerfish male** (`anglerfish_male`, round 3: density 2 in the female's style, built at about 3x: 17.2 x 12.5 x
-  30.1 px with the fins, texture 128x256, body pivot y 5.5 = `Anglerfish.MALE_PIVOT_Y`): a small, plump, pale
-  velvety fish with big round silvery eyes painted flat, huge nostrils, hooked denticles on the jaw's tip and no lure.
-  Bones body, head, jaw, teeth, fin_l/r, fin_top, fin_anal, tail, tail_fin, eye_l/r; locator `bite` (0,3.7,12), the
-  jaw's tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops: hung on by the jaws, the body trailing back and down about
-  30 degrees), bite 0.4 (latching on). To ride a female: put its `bite` on one of her latch locators, facing into her
-  skin.
+* **Anglerfish male** (`anglerfish_male`, round 4: the user's cute "blob fish", density 4, built at about 3x: 14.4 x
+  11.1 x 15.4 px with the fins, texture 256x256, body pivot y 5.4 = `Anglerfish.MALE_PIVOT_Y`, drawn at 0.3): one
+  chunky, softly stepped head-body block (`torso` with `_y`, `_z`, `_m`, `crown`, `belly`), a flat face with two
+  small glossy round eyes (the first models' round eye: a plum iris, a big black pupil, bright catch-lights), rosy
+  cheeks, a little underbite (`jaw_plate`) with two tiny teeth, small round fins, a stubby tail with a round fan, no
+  lure; pale peach-pink, a rosier back, a cream belly. Bones body, head, jaw, teeth, fin_l/r, fin_top, fin_anal, tail,
+  tail_fin, eye_l/r; locator `bite` (0,2.7,5.2), the lower lip's tip. Clips swim 1.0, idle 2.5, latched 2.0 (loops:
+  hung on by the lip, the body trailing back and down about 30 degrees), bite 0.4 (latching on). To ride a female:
+  put its `bite` on one of her latch locators, facing into her skin.
 * **Lionfish** (`lionfish`, round 3: density 2, 22.8 x 20.8 x 18 px with the fans and spines, texture 128x128, body
   pivot y 8.5): `fins` (fin_l/r), `spines` (spine_0..5), jaw, tail, tail_fin, fin_pelvic_l/r, fin_soft, fin_anal,
   eye_l/r. Clips swim 2.0 (loop), hunt 0.5, flare 0.8.
-* **Sea turtles** (round 3: `sea_turtle` density 2, 41.6 x 9.5 x 38.8 px with the flippers spread, texture 512x128,
-  body pivot y 2.5; `sea_turtle_baby` density 2 built at 2x in the adult's colours, 23.6 x 6.5 x 21.6 px, texture
-  128x256): a domed carapace of stepped layers (`shell_0..4`, `shell_serration`, all on `shell`) with scutes, growth
-  rings and tortoiseshell streaks painted on, the plastron is `body`; `neck`->`head` (+`beak`, `beak_hook` on the
-  adult), `jaw`, flipper joints (`flipper_f?`, `_tip`, `_end`, `claw_f?`; `flipper_b?`, `_end` on the adult), `tail`,
-  brow scales `lid_l/r` (scale y up by 2.5, the baby's by 3.0, to shut the eyes). The round-2 scute plates
-  (`vertebral_*`, `costal_*`, `marginal_*`, `core_*`, `crown`, `snout`, `chin`) are empty bones now. Clips idle 4.0,
-  walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0, hide 0.5 (one-shot: hold its last frame while hidden),
-  hidden 3.0 (loop: the hidden pose breathing, a nervous shiver), peek 1.8 (from hidden: the head creeps out, looks
-  left and right, then everything comes out to the rest pose). Hidden, the neck is pulled back 13 px (the baby's 8)
-  so only the beak shows under the front rim; the flippers fold back under the shell.
+* **Sea turtles** (round 4: `sea_turtle` density 4, 56.7 x 10.1 x 39.2 px with the flippers spread (a 21 x 26 px
+  shell), texture 1024x1024, body pivot y 2.6; `sea_turtle_baby` density 4 built at 2x in the adult's colours,
+  29.0 x 7.0 x 22.8 px, texture 512x512): a **stepped, layered dome** (`shell_0..4`, the baby's `shell_0..3`, each
+  with `_z` and `_m`: three nested boxes, a rounded plan, all on `shell`) with the scutes painted over the steps in
+  plan (warm brown, light rays radiating from each scute's growth centre, darker seams, the seams running down the
+  risers); the plastron is `body`; a rounded skull with a hooked horn beak (`neck`->`head`, `snout`, `face`, `beak`,
+  `beak_hook`, `jaw`); long tapered front flippers swept back (`flipper_f?`, `_tip`, `_end`, `_point`, a `claw_f?`
+  card) and small hind ones (`flipper_b?`, `_end` on the adult); `tail`. Eyes: the first models' round amber eyes
+  painted flat (eye_l/r empty bones at (+-3,5.3,18.5), the baby's (+-3.2,4.2,10.2)); `lid_l/r` are lids hidden one
+  texel inside the head: scale x up by 0.145 (the baby's 0.133) to push them out over the eye (a closed-eye line).
+  The round-2 names (`vertebral_*`, `costal_*`, `marginal_*`, `core_*`, `crown`, `chin`, `shell_serration`) are
+  empty bones. Clips idle 4.0, walk 1.6, swim 2.0 (baby 1.2), bask 5.0 (loops), dig 2.0, hide 0.5 (one-shot: hold
+  its last frame while hidden), hidden 3.0 (loop: the hidden pose breathing, a nervous shiver), peek 1.8 (from
+  hidden: the head creeps out, looks left and right, then everything comes out to the rest pose). Hidden, the neck
+  is pulled back 10.65 px (the baby's 7.05) so only the beak shows under the front rim; the flippers fold back.
 * **Elder Guardian** (round 3: the first detailed model's exact geometry, density 2, 65.4 x 48 x 73.7 px, texture
   512x512): weathered prismarine plates with glowing runes, glowing cracks, moss, barnacles and scars; glowing spike
   tips. `eye` (a 15 x 15 px eyeball, dark and veined with light), `iris` (round 3: a glowing card 12 px across of teal
@@ -288,23 +299,37 @@ models still exists (names no longer drawn are empty bones).
   2.0, hold last frame), tail_whip 1.0 (wind-up 0-.4, spin .4-.75), death 2.0 (the eye flares and the slit blows
   wide, convulsions, spikes splay then sink, belly-up and sinking, brow slammed shut; hold last frame). Glow ramps
   `prism` (runes, cracks, spike tips, the iris's teal) and `sungold` (the iris's gold).
-* **Whale** (round 3: a natural sperm whale, density 1, texture 1024x2048; 228.9 x 102 x 586 px = 14.3 x 6.4 x 36.6
-  blocks with the flippers and flukes, the body 10 blocks wide at its widest): the hull is a chain of octagonal
-  stations joined by tilted slabs (`hull_<i>_<edge>`), so it tapers smoothly from a massive blunt head to a
-  laterally flattened tail stock; a long narrow toothed jaw, a small dorsal hump and knuckles, wide swept flukes.
-  **The deck** is one flat plate (`deck_plate`): the back is flat at y=96 over x -72..72, z -148..188 (9 x 21 blocks,
-  over the head and the body); nothing stands on it. Locators `deck` (0,96,20) = MC (0,-72,-20): the centre of the
-  deck (attach the deck mesh to its transform); `spout` (16,93.2,199) (the blowhole, at the front left of the head's
-  rounding, in front of the deck); `mouth` (0,21,168) (inside the mouth, on the jaw). Bones body (pivot (0,48.8,20)),
-  head (0,54,80), rostrum, jaw (hinge (0,18,86)), blowhole, throat, eye_l/r (on the head's sides at (+-81,40,82)),
-  fin_l/r (+`_tip`), dorsal, tail_0 (z -148), tail_1 (-196), tail_2 (-240), fluke (-278), fluke_l/r (+`_tip`).
-  Four colour variants on the one model: `whale_{slate,blue,dusk,white}.png` (`whale.png` is slate). **No glow
-  layer** (round 3: a natural whale; `whale_glow.png` is gone). Clips swim 4.0, idle 6.0, sing 8.0 (loops), breathe
-  2.0 (spout 0.55-1.0), mouth_open 1.0 (hold), mouth_close 0.5, lunge 1.5 (gape .3-.85, shut ~1.05), shake 2.0
-  (rolls +-22 deg).
-* **Whale calf** (`whale_calf`, round 3: the same build at about a third of the size with a calf's rounder head and
-  short toothless jaw, density 1, texture 512x512; 87.6 x 38.6 x 196 px = 5.5 x 2.4 x 12.3 blocks): the same bones and
-  clips as the whale (swim 2.4 s), no deck; locators `spout` (5.4,33.9,71), `mouth` (0,9,58). Textures
-  `whale_calf_{slate,blue,dusk,white}.png` (`whale_calf.png` = slate); no glow layer (`whale_calf_glow.png` is gone).
+* **Whale** (round 4: a **blue whale**, density 1, texture 1024x2048; 216.8 x 98.3 x 671.1 px = 13.6 x 6.1 x 41.9
+  blocks with the flippers and flukes, the body 6.8 blocks wide at its widest; the belly at y 0, the flippers hang to
+  y -3.7): Minecraft-style box sections stepping down the body (`sec_<i>`, each three nested boxes, `_y` / `_m`),
+  a broad, flat, U-shaped head of rostrum sections (`ros_<i>`, a stepped median `ridge_<i>` on each) on a bowed lower
+  jaw (`jaw_<i>`), a splash guard before twin blowholes, the throat's pleats on a pleated pouch (`throat_<i>`, under
+  the chest: scale `throat` in y to balloon it), long slim pointed flippers (`fin_l/r`, `_tip`, `_point`), a small
+  dorsal fin far back, broad notched flukes; mottled blue-grey skin with light speckles, a paler belly, a few pale
+  scars and barnacles; a small round eye painted flat. **No deck plate**: the back is shaped naturally; gameplay
+  makes the 9 x 21 deck an invisible flat surface at `deck` (0,92,-2) = MC (0,-68,2), on the centreline at the top
+  of the back, spanning z 166..-170 (between the blowholes in front and the dorsal fin behind). The back's top under
+  each of the 21 block rows, front to back (centre z: top y): 158: 78, 142: 84.5, 126: 84.5, 110-78: 88.5,
+  62-30: 91, 14 to -18: 92, -34 to -66: 91, -82 to -114: 88.5, -130 to -162: 85.5 (at most 14 px, under a block,
+  below the deck; 4-8 px over most of it). Locators `spout` (0,79,180) (the blowholes' top), `mouth` (0,28,230)
+  (inside the mouth, on the jaw). Bones body (0,46,0), head (0,46,150), rostrum, jaw (hinge (0,39,146)), jaw_bone,
+  blowhole, throat, eye_l/r ((+-54.5,46.2,146)), fin_l/r (+`_tip`), dorsal, tail_0 (z -148), tail_1 (-200), tail_2
+  (-250), fluke (-292), fluke_l/r (+`_tip`), baleen_l/r (cards inside the mouth). Four colour variants on the one
+  model: `whale_{slate,blue,dusk,white}.png` (`whale.png` is slate; dusk has the yellowish "sulphur-bottom" belly,
+  white is the rare pale one). No glow. Clips (unchanged names and timings): swim 4.0, idle 6.0, sing 8.0 (loops),
+  breathe 2.0 (spout 0.55-1.0), mouth_open 1.0 (hold), mouth_close 0.5, lunge 1.5 (gape .3-.85, shut ~1.05), shake
+  2.0 (rolls +-22 deg).
+* **Whale calf** (`whale_calf`, round 4: the same build at 0.36 scale, stubbier (0.8 as long, 1.18 as wide) with
+  bigger flippers and no scars or barnacles, density 1, texture 512x512; 97.6 x 37.7 x 190.5 px = 6.1 x 2.4 x 11.9
+  blocks): the same bones and clips as the whale (swim 2.4 s), no deck; locators `spout` (0,29.1,51.8), `mouth`
+  (0,10.1,66.2). Textures `whale_calf_{slate,blue,dusk,white}.png` (`whale_calf.png` = slate). It also serves as the
+  sperm whale's calf.
+* **Sperm whale** (`sperm_whale`, round 4: the first whale design (ff4192d) kept as a second species, density 1,
+  texture 1024x2048; 183.2 x 102.4 x 430.1 px = 11.5 x 6.4 x 26.9 blocks, the lowest point at y 0): the box-built
+  dark blue-grey whale with the flat back (y 96 over x -42..42, z -36..152), now with its round eyes painted flat on
+  the eye patches. Locators `deck` (0,96,20), `spout` (0,97,139), `mouth` (0,46,176). Bones body (pivot (0,52,30)),
+  head (0,56,98), rostrum, jaw (hinge (0,40,98)), jaw_bone, blowhole, throat, eye_l/r (empty, (+-51,49,112)),
+  fin_l/r (+`_tip`), dorsal, tail_0 (z -36), tail_1 (-122), tail_2 (empty, for the blue whale's name), fluke (-166),
+  fluke_l/r (+`_tip`), baleen_l/r. The same clips as the whale. One texture (`sperm_whale.png`), no variants.
 * **Calm Seas** (round 2): potion colour `0x5FC9B8` (a soft sea-foam teal); effect icon
   `textures/mob_effect/calm_seas.png` (18 x 18). Item `textures/item/ambergris.png`.
