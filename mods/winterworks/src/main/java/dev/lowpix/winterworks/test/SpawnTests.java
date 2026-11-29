@@ -130,8 +130,9 @@ public class SpawnTests implements FabricGameTest {
             return name + ": its placement type refuses " + pos + " (" + level.getBlockState(pos) + " over " + level.getBlockState(pos.below()) + ")";
         }
         boolean rules = false;
-        for (int seed = 0; seed < 96 && !rules; seed++) {   // some rules roll dice (the whale's rarity, a monster's light test)
-            rules = SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, RandomSource.create(seed));
+        RandomSource dice = RandomSource.create(20261129L);   // one stream: the first rolls of nearby seeds are alike
+        for (int roll = 0; roll < 96 && !rules; roll++) {   // some rules roll dice (the whale's rarity, a monster's light test)
+            rules = SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, dice);
         }
         if (!rules) {
             return name + ": its spawn rules refuse " + pos + " (light " + level.getMaxLocalRawBrightness(pos) + ")";
@@ -340,8 +341,15 @@ public class SpawnTests implements FabricGameTest {
         ServerLevel level = h.getLevel();
         BlockPos corner = h.absolutePos(new BlockPos(10, 0, 10));
         waterBox(level, corner, 17, 18, Blocks.SAND.defaultBlockState());
+        // whales other tests left in the world would (rightly) keep a new pod away: this spot has none near
+        BlockPos spot = corner.offset(8, 1, 8);
+        level.getEntitiesOfClass(dev.lowpix.winterworks.whale.Whale.class,
+                new net.minecraft.world.phys.AABB(spot).inflate(WhaleSpawns.POD_SPACING + 16, 112, WhaleSpawns.POD_SPACING + 16), w -> true)
+                .forEach(w -> w.discard());
         h.succeedWhen(() -> {
-            assertSpawns(h, OceanEntities.WHALE, corner.offset(8, 1, 8));
+            h.assertTrue(WhaleSpawns.deepEnough(level, spot), "deep enough");
+            h.assertTrue(WhaleSpawns.podAllowed(level, spot), "no other whale near");
+            assertSpawns(h, OceanEntities.WHALE, spot);
             assertRefused(h, OceanEntities.WHALE, corner.offset(8, 10, 8), "near the surface");
             clear(level, corner, 17, 19);
         });
