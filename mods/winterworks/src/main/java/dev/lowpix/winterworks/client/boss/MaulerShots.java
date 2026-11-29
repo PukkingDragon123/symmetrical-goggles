@@ -70,6 +70,7 @@ final class MaulerShots {
             }
             Minecraft.getInstance().options.renderDistance().set(8);
             Minecraft.getInstance().options.hideGui = true;
+            Minecraft.getInstance().getWindow().setWindowed(1280, 720);
         });
         t = closeUp(t + 10);
         t = den(t);
@@ -87,12 +88,15 @@ final class MaulerShots {
             cmd("fill 18 -60 20 22 -59 22 minecraft:snow_block");
             cmd("summon winterworks:frost_mauler 12.5 -60 14.5 {NoAI:1b,Rotation:[20f,0f],PersistenceRequired:1b}");
         });
-        at(t += 60, () -> look(new Vec3(8.6, -57.8, 20.2), new Vec3(12.5, -58.6, 14.5)));
+        at(t += 60, () -> look(new Vec3(10.0, -57.9, 19.6), new Vec3(12.7, -58.8, 15.0)));
         at(t += 40, () -> shot("close"));
-        at(t += 2, () -> look(new Vec3(5.5, -58.4, 13.0), new Vec3(12.5, -58.4, 14.5)));
+        at(t += 2, () -> look(new Vec3(7.6, -58.3, 12.6), new Vec3(12.5, -58.6, 14.0)));
         at(t += 30, () -> shot("close_side"));
-        at(t += 2, () -> look(new Vec3(10.4, -58.7, 18.2), new Vec3(12.2, -58.3, 15.8)));
+        at(t += 2, () -> look(new Vec3(11.2, -58.4, 18.6), new Vec3(12.6, -58.3, 15.9)));
         at(t += 30, () -> shot("close_face"));
+        at(t += 2, () -> cmd("time set 18000"));
+        at(t += 30, () -> shot("close_night"));
+        at(t += 2, () -> cmd("time set 5000"));
         at(t += 2, () -> cmd("kill @e[type=winterworks:frost_mauler]"));
         return t;
     }
@@ -200,7 +204,7 @@ final class MaulerShots {
         at(t += 2, () -> {
             if (u != null && boss != null) {
                 Vec3 side = new Vec3(-u.z, 0, u.x);
-                Vec3 cam = Vec3.atBottomCenterOf(boss).add(u.scale(3)).add(side.scale(9)).add(0, 3.2, 0);
+                Vec3 cam = Vec3.atBottomCenterOf(boss).add(u.scale(3)).add(side.scale(6.5)).add(0, 2.6, 0);
                 look(cam, Vec3.atBottomCenterOf(boss).add(u.scale(3)).add(0, 1.6, 0));
             }
         });
@@ -225,7 +229,7 @@ final class MaulerShots {
             if (p == null || m == null) {
                 return;
             }
-            m.moveTo(12.5, -60, 22.5, 180f, 0f);
+            m.moveTo(12.5, -60, 16.5, 180f, 0f);
             m.setPersistenceRequired();
             level.addFreshEntity(m);
             m.tame(p);
@@ -236,10 +240,10 @@ final class MaulerShots {
             Minecraft.getInstance().options.hideGui = true;
         });
         // the owner walks slowly north; the Mauler follows
-        for (int i = 0; i < 60; i++) {
-            double z = 4.5 - i * 0.12;
-            at(t += 2, () -> cmd(String.format(Locale.ROOT, "tp @s 12.5 -60 %.2f 180 8", z)));
-            if (i >= 24 && i % 4 == 0) {
+        for (int i = 0; i < 70; i++) {
+            double z = 4.5 - i * 0.32;
+            at(t += 2, () -> cmd(String.format(Locale.ROOT, "tp @s 12.5 -60 %.2f 180 12", z)));
+            if (i >= 10 && i % 5 == 0) {
                 at(t + 1, () -> shot("tamed_" + ticks));
             }
         }
