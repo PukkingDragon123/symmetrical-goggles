@@ -88,6 +88,15 @@ public final class MeteorClient {
                 DIRS.put(m.getId(), v.normalize());
             }
             Vec3 from = new Vec3(m.xo, m.yo, m.zo), to = m.position();
+            if (m.wand()) {   // the Monolith's violet in the fire: violet sparks and motes shed along the flight
+                for (int i = 0; i < 4; i++) {
+                    Vec3 p = from.lerp(to, r.nextDouble()).add(r.nextGaussian() * 0.4, r.nextGaussian() * 0.4, r.nextGaussian() * 0.4);
+                    add(level, EndParticles.GLIDER_SPARK, p, r.nextGaussian() * 0.12, r.nextGaussian() * 0.12, r.nextGaussian() * 0.12);
+                    if (i % 2 == 0) {
+                        add(level, EndParticles.WAND_MOTE, p, r.nextGaussian() * 0.05, r.nextGaussian() * 0.05, r.nextGaussian() * 0.05);
+                    }
+                }
+            }
             for (int i = 0; i < 5; i++) {
                 Vec3 p = from.lerp(to, r.nextDouble()).add(r.nextGaussian() * 0.5, r.nextGaussian() * 0.5, r.nextGaussian() * 0.5);
                 add(level, ParticleTypes.FLAME, p, v.x * 0.05 + r.nextGaussian() * 0.04, v.y * 0.05 + r.nextGaussian() * 0.04,
@@ -112,7 +121,7 @@ public final class MeteorClient {
         }
         // the fresh crater smokes, the hotter the more, for as long as it smoulders
         int age = m.sinceImpact();
-        float heat = 1f - age / (float) FallingMeteorite.SMOULDER;
+        float heat = 1f - age / (float) (m.wand() ? FallingMeteorite.WAND_SMOULDER : FallingMeteorite.SMOULDER);
         Vec3 c = m.impact();
         if (r.nextFloat() < 0.35f + 0.5f * heat) {
             double a = r.nextDouble() * Math.PI * 2, d = r.nextDouble() * 5.0;
@@ -140,6 +149,10 @@ public final class MeteorClient {
         RandomSource r = level.random;
         Vec3 c = m.impact();
         boolean crater = m.state() == FallingMeteorite.CRASHED;
+        if (m.wand()) {
+            wandImpact(m, level, c);
+            return;
+        }
         add(level, ParticleTypes.EXPLOSION_EMITTER, c.add(0, 1, 0), 0, 0, 0);
         for (int i = 0; i < 70; i++) {   // sparks and molten splashes thrown up and out
             double a = r.nextDouble() * Math.PI * 2, s = 0.25 + r.nextDouble() * 0.6;
@@ -176,6 +189,66 @@ public final class MeteorClient {
             }
             if (crater && d < MeteorImpact.SHOCK_RADIUS * 2) {
                 CameraShake.add(4f, 20);
+            }
+        }
+    }
+
+    /**
+     * A wand meteor's landing (docs/END_UPDATE.md section 17), as seen: an explosion, chunks of the ground it struck
+     * flung up and out, violet sparks and motes in a ring, embers, smoke rolling out, a softer flash on the screen and a
+     * subtle shake for those near.
+     */
+    private static void wandImpact(FallingMeteorite m, ClientLevel level, Vec3 c) {
+        Minecraft mc = Minecraft.getInstance();
+        RandomSource r = level.random;
+        add(level, ParticleTypes.EXPLOSION, c.add(0, 0.8, 0), 0, 0, 0);
+        add(level, ParticleTypes.EXPLOSION, c.add(r.nextGaussian(), 1.2, r.nextGaussian()), 0, 0, 0);
+        net.minecraft.world.level.block.state.BlockState ground = level.getBlockState(net.minecraft.core.BlockPos.containing(c.x, c.y - 0.2, c.z));
+        if (ground.isAir()) {
+            ground = net.minecraft.world.level.block.Blocks.BLACKSTONE.defaultBlockState();
+        }
+        var debris = new net.minecraft.core.particles.BlockParticleOption(ParticleTypes.BLOCK, ground);
+        for (int i = 0; i < 40; i++) {   // the ground flung up
+            double a = r.nextDouble() * Math.PI * 2, s = 0.15 + r.nextDouble() * 0.45;
+            add(level, debris, c.add(Math.cos(a) * 0.8, 0.4, Math.sin(a) * 0.8), Math.cos(a) * s, 0.35 + r.nextDouble() * 0.6, Math.sin(a) * s);
+        }
+        for (int i = 0; i < 14; i++) {   // tumbling chips of meteorite
+            double a = r.nextDouble() * Math.PI * 2, s = 0.1 + r.nextDouble() * 0.3;
+            add(level, EndParticles.GLIDER_ROCK, c.add(0, 0.6, 0), Math.cos(a) * s, 0.3 + r.nextDouble() * 0.4, Math.sin(a) * s);
+        }
+        for (int i = 0; i < 40; i++) {   // sparks: meteor fire and the Monolith's violet
+            double a = r.nextDouble() * Math.PI * 2, s = 0.2 + r.nextDouble() * 0.5;
+            add(level, i % 2 == 0 ? EndParticles.METEOR_SPARK : EndParticles.GLIDER_SPARK, c.add(0, 0.5, 0), Math.cos(a) * s,
+                    0.2 + r.nextDouble() * 0.6, Math.sin(a) * s);
+        }
+        for (int i = 0; i < 32; i++) {   // a ring of violet motes racing out low over the ground
+            double a = i * Math.PI * 2 / 32;
+            add(level, EndParticles.WAND_MOTE, c.add(Math.cos(a), 0.3, Math.sin(a)), Math.cos(a) * 0.6, 0.02, Math.sin(a) * 0.6);
+        }
+        for (int i = 0; i < 10; i++) {
+            add(level, EndParticles.GLIDER_EMBER, c.add(r.nextGaussian() * 0.8, 0.5, r.nextGaussian() * 0.8), r.nextGaussian() * 0.05,
+                    0.12 + r.nextDouble() * 0.12, r.nextGaussian() * 0.05);
+            add(level, ParticleTypes.LAVA, c.add(r.nextGaussian() * 0.6, 0.4, r.nextGaussian() * 0.6), 0, 0, 0);
+        }
+        for (int i = 0; i < 24; i++) {   // smoke rolling out
+            double a = i * Math.PI * 2 / 24, s = 0.25 + r.nextDouble() * 0.15;
+            add(level, ParticleTypes.LARGE_SMOKE, c.add(Math.cos(a) * 0.8, 0.4, Math.sin(a) * 0.8), Math.cos(a) * s, 0.03, Math.sin(a) * s);
+        }
+        for (int i = 0; i < 8; i++) {
+            add(level, ParticleTypes.CAMPFIRE_COSY_SMOKE, c.add(r.nextGaussian(), 0.4, r.nextGaussian()), 0, 0.05, 0);
+        }
+        if (mc.player != null) {
+            Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+            double d = eye.distanceTo(c);
+            Vec3 look = new Vec3(mc.gameRenderer.getMainCamera().getLookVector());
+            double facing = c.subtract(eye).normalize().dot(look);
+            float s = (float) Mth.clamp(0.5 - d / 120.0, 0.08, 0.45) * (facing > 0.3 ? 1f : 0.4f);
+            if (s > flash * fade(level.getGameTime(), 0f)) {
+                flash = s;
+                flashAt = level.getGameTime();
+            }
+            if (d < 40) {   // subtle
+                CameraShake.add((float) (1.6 * (1 - d / 40.0)) + 0.4f, 14);
             }
         }
     }

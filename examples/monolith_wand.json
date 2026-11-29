@@ -1,13 +1,13 @@
 {
  "name": "Monolith Wand",
- "description": "The Winterworks Monolith Wand: a starry void-rod shaft with a chorus-cord grip and molten-seamed meteorite bands, a glowing meteorite-core pommel, and a cage of four white-hot meteorite talons holding a floating splinter of the Monolith, a stepped obsidian block with a glowing violet eye on each face, amid orbiting embers. Minecraft pixel units, density 2.",
+ "description": "The Winterworks Monolith Wand: a staff carved from the Monolith. A polished obsidian shaft with inlaid crystal lines and runes, banded with meteorite and wound by two carved serpents; a meteorite-chunk pommel with a molten core; a crown of six sculpted obsidian serpents round a caged, turning End crystal holding the Monolith's eye, a glowing crystal orb with a slit. Minecraft pixel units, density 4.",
  "author": "lowpix example",
  "license": "CC0-1.0",
- "density": 2,
+ "density": 4,
  "grounded": false,
  "budget": {
-  "tris": 700,
-  "colors": 64
+  "tris": 2200,
+  "colors": 96
  },
  "light": {
   "dir": [
@@ -15,32 +15,41 @@
    1.0,
    0.6
   ],
-  "strength": 0.9,
-  "gradient": 0.35,
+  "strength": 1.0,
+  "gradient": 0.3,
   "ao": 0.0
+ },
+ "brush": {
+  "length": 1.2,
+  "width": 0.35,
+  "rough": 0.45,
+  "overshoot": 0.25,
+  "flow": "long",
+  "textures": {
+   "obsidian": "crystal",
+   "meteor": "stone",
+   "lilac": "stone"
+  }
  },
  "minecraft": {
   "fps": 20,
   "glow_parts": [
-   "pommel_tip",
-   "ember_0",
-   "ember_1",
-   "ember_3",
-   "ember_4",
-   "claw_0_tip",
-   "claw_1_tip",
-   "claw_2_tip",
-   "claw_3_tip"
+   "pommel_core",
+   "finial",
+   "crystal_outer",
+   "crystal_inner",
+   "eye_orb",
+   "eye_orb_w",
+   "eye_orb_h"
   ],
   "glow_ramps": [
-   "eyeglow",
    "crying",
-   "star",
+   "eye",
    "molten"
   ]
  },
  "render": {
-  "background": "#2a2735",
+  "background": "#1c1826",
   "hero": [
    -30,
    14
@@ -49,489 +58,107 @@
  },
  "palette": {
   "ramps": {
-   "eyeglow": [
-    "#5b1a87",
-    "#8a2bc0",
-    "#b244e6",
-    "#cf6ef7",
-    "#e49cfb",
-    "#f4cdfd",
-    "#fdf1ff"
-   ],
    "obsidian": [
-    "#06040a",
-    "#0c0814",
-    "#130d1f",
-    "#1b132b",
-    "#241a39",
-    "#2f2348",
-    "#3c2e59",
-    "#4b3b6c",
-    "#5d4c80",
-    "#72619a"
+    "#07040d",
+    "#0e0819",
+    "#160e26",
+    "#1f1534",
+    "#2a1d44",
+    "#372756",
+    "#46336a",
+    "#58427f",
+    "#6d5594"
    ],
    "crying": [
-    "#3c0b78",
-    "#5a14a8",
-    "#7b23d3",
-    "#9a3bf0",
-    "#b65efd",
-    "#d08eff",
-    "#e8c2ff",
-    "#fbefff"
+    "#3a0b6e",
+    "#5a12a0",
+    "#7a1fd0",
+    "#9a3cf0",
+    "#b866ff",
+    "#d397ff",
+    "#ecc9ff",
+    "#fbf0ff"
    ],
-   "void": [
-    "#040209",
-    "#0a0616",
-    "#110b24",
-    "#1a1234",
-    "#251a46",
-    "#33245a"
-   ],
-   "star": [
-    "#6f5fc8",
-    "#a99bf5",
-    "#e4ddff",
+   "eye": [
+    "#46075a",
+    "#6e0e86",
+    "#9a1fb4",
+    "#c13ddb",
+    "#de6cf2",
+    "#f0a6fb",
+    "#fcdcff",
     "#ffffff"
    ],
    "meteor": [
-    "#0d0909",
-    "#161011",
-    "#201819",
-    "#2b2222",
-    "#372d2c",
-    "#453938",
-    "#554846",
-    "#6a5d5a",
-    "#857a76"
+    "#0b0708",
+    "#130e0f",
+    "#1c1617",
+    "#262021",
+    "#312a2a",
+    "#3e3535",
+    "#4d4343",
+    "#625857",
+    "#867e7c",
+    "#bab4b0"
    ],
    "molten": [
-    "#5a1170",
-    "#94207e",
-    "#d0405e",
-    "#f2702e",
-    "#ffa035",
-    "#ffcb57",
-    "#fff09a",
-    "#fffbe0"
+    "#3a0c5c",
+    "#6c1585",
+    "#a8237f",
+    "#e04a5a",
+    "#ff7d2a",
+    "#ffad35",
+    "#ffd76a",
+    "#fff4c2",
+    "#fffdf2"
    ],
-   "chorus": [
-    "#24132d",
-    "#371d44",
-    "#4c295c",
-    "#623674",
-    "#79468b",
-    "#9059a1",
-    "#a774b6",
-    "#bf93ca",
-    "#d6b5dd",
-    "#ead6ee"
+   "lilac": [
+    "#1d1828",
+    "#2b243a",
+    "#3b324e",
+    "#4d4363",
+    "#615679",
+    "#776b90",
+    "#8f84a8",
+    "#aaa0c0"
    ]
   }
  },
  "styles": {
-  "crust": {
-   "ramp": "meteor",
-   "tone": 3.8,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.2,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": [
-    {
-     "id": "clumps",
-     "op": "noise",
-     "scale": 1.2,
-     "amount": 0.9,
-     "octaves": 2
-    },
-    {
-     "id": "pits",
-     "op": "spots",
-     "count": 3,
-     "radius": [
-      0.3,
-      0.45
-     ],
-     "shift": -1.4
-    },
-    {
-     "id": "seam",
-     "op": "band",
-     "axis": "y",
-     "from": -0.25,
-     "to": 0.25,
-     "ramp": "molten",
-     "tone": 3.4,
-     "faces": [
-      "sides"
-     ],
-     "wobble": 0.3,
-     "wobble_scale": 1.5
-    }
-   ]
-  },
-  "crust_band": {
-   "ramp": "meteor",
-   "tone": 4.2,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.2,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": [
-    {
-     "id": "clumps",
-     "op": "noise",
-     "scale": 1.2,
-     "amount": 0.9,
-     "octaves": 2
-    },
-    {
-     "id": "pits",
-     "op": "spots",
-     "count": 3,
-     "radius": [
-      0.3,
-      0.45
-     ],
-     "shift": -1.4
-    },
-    {
-     "id": "seam",
-     "op": "cracks",
-     "scale": 0.6,
-     "width": 0.12,
-     "threshold": 0.5,
-     "ramp": "molten",
-     "tone": 3.8,
-     "faces": [
-      "sides",
-      "top"
-     ]
-    }
-   ]
-  },
-  "crust_ring": {
-   "ramp": "meteor",
-   "tone": 5.0,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": [
-    {
-     "id": "clumps",
-     "op": "noise",
-     "scale": 1.0,
-     "amount": 0.6
-    }
-   ]
-  },
-  "talon": {
-   "ramp": "meteor",
-   "tone": 4.4,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.2,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": [
-    {
-     "id": "rise",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.2
-    },
-    {
-     "id": "clumps",
-     "op": "noise",
-     "scale": 1.0,
-     "amount": 0.6
-    },
-    {
-     "id": "crack",
-     "op": "band",
-     "axis": "x",
-     "from": -0.25,
-     "to": 0.25,
-     "ramp": "molten",
-     "tone": 2.8,
-     "faces": [
-      "front",
-      "back"
-     ]
-    }
-   ]
-  },
-  "talon_tip": {
-   "ramp": "molten",
-   "tone": 4.8,
-   "light": 0.3,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 0
-   },
-   "layers": [
-    {
-     "id": "heat",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 2.4
-    }
-   ]
-  },
-  "core": {
-   "ramp": "molten",
-   "tone": 5.2,
-   "light": 0.3,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.2,
-    "dark_shift": -1.8
-   },
-   "layers": []
-  },
-  "ember": {
-   "ramp": "molten",
-   "tone": 5.4,
-   "light": 0.3,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 0
-   },
-   "layers": []
-  },
-  "cinder": {
-   "ramp": "meteor",
-   "tone": 3.4,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.6,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": []
-  },
-  "void": {
-   "ramp": "void",
-   "tone": 2.6,
-   "light": 0.7,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.2,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": [
-    {
-     "id": "nebula",
-     "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.5,
-     "shift": 1.6
-    },
-    {
-     "id": "nebula_core",
-     "op": "patches",
-     "scale": 1.6,
-     "threshold": 0.68,
-     "ramp": "chorus",
-     "tone": 3.0
-    }
-   ],
-   "stamps": [
-    {
-     "faces": [
-      "sides"
-     ],
-     "at": [
-      0,
-      0
-     ],
-     "art": [
-      "...",
-      "...",
-      ".S.",
-      "...",
-      "...",
-      "...",
-      "s..",
-      "...",
-      "...",
-      "...",
-      "...",
-      "..s",
-      "...",
-      "...",
-      "...",
-      ".t.",
-      ".s.",
-      "...",
-      "...",
-      "...",
-      "...",
-      "s..",
-      "...",
-      "...",
-      "...",
-      "..S",
-      "...",
-      "...",
-      "...",
-      ".s.",
-      "...",
-      "...",
-      "...",
-      "S..",
-      "...",
-      "...",
-      "..s",
-      "...",
-      "..."
-     ],
-     "key": {
-      "s": "star:1",
-      "S": "star:2",
-      "t": "star:3"
-     }
-    }
-   ]
-  },
-  "cord": {
-   "ramp": "chorus",
-   "tone": 2.4,
-   "light": 1.0,
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 1.4,
-    "dark_shift": -1.0,
-    "outline": "dark"
-   },
-   "layers": [
-    {
-     "id": "turns",
-     "op": "stripes",
-     "axis": [
-      0.5,
-      1.0,
-      0.0
-     ],
-     "period": 1.0,
-     "width": 0.45,
-     "shift": -1.4,
-     "faces": [
-      "sides"
-     ]
-    },
-    {
-     "id": "sheen",
-     "op": "stripes",
-     "axis": [
-      0.5,
-      1.0,
-      0.0
-     ],
-     "period": 1.0,
-     "width": 0.15,
-     "phase": 0.55,
-     "shift": 1.4,
-     "faces": [
-      "sides"
-     ]
-    }
-   ]
-  },
-  "monolith": {
+  "shaft": {
    "ramp": "obsidian",
    "tone": 3.6,
    "light": 1.0,
-   "brush": {
-    "off": true
-   },
    "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 1.8,
-    "dark_shift": -1.0,
-    "outline": "dark"
+    "light_shift": 1.6,
+    "dark_shift": -1.0
    },
    "layers": [
     {
-     "id": "streaks",
-     "op": "patches",
-     "scale": 1.4,
-     "threshold": 0.62,
-     "shift": 1.8
+     "id": "sheen",
+     "op": "noise",
+     "scale": 2.2,
+     "amount": 0.5,
+     "octaves": 2
     },
     {
-     "id": "veins",
-     "op": "cracks",
-     "scale": 0.8,
-     "width": 0.07,
-     "threshold": 0.6,
+     "id": "streaks",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.66,
+     "shift": 1.2
+    },
+    {
+     "id": "inlay",
+     "op": "band",
+     "axis": "x",
+     "from": -0.18,
+     "to": 0.18,
      "ramp": "crying",
-     "tone": 4.0,
+     "tone": 3.0,
      "faces": [
       "sides"
      ]
@@ -539,54 +166,828 @@
    ],
    "stamps": [
     {
-     "faces": [
-      "sides"
-     ],
+     "face": "front",
      "at": [
       0,
       2
      ],
      "art": [
-      ".kkkkk.",
-      "kkaaakk",
-      "kabWbak",
-      "kbcpcbk",
-      ".kbpbk.",
-      "..kkk.."
+      ".g.g.",
+      "grgrg",
+      "grrrg",
+      ".grg.",
+      ".grg.",
+      "grrrg",
+      ".ggg."
      ],
      "key": {
-      "k": "obsidian:0",
-      "a": "eyeglow:1",
-      "b": "eyeglow:3",
-      "c": "eyeglow:5",
-      "W": "eyeglow:6",
-      "p": "void:0"
+      "r": "crying:5",
+      "g": "obsidian:1"
+     }
+    },
+    {
+     "face": "right",
+     "at": [
+      0,
+      2
+     ],
+     "art": [
+      "..g..",
+      ".grg.",
+      "grgrg",
+      ".grg.",
+      ".grg.",
+      "grgrg",
+      ".g.g."
+     ],
+     "key": {
+      "r": "crying:5",
+      "g": "obsidian:1"
+     }
+    },
+    {
+     "face": "back",
+     "at": [
+      0,
+      2
+     ],
+     "art": [
+      ".gg..",
+      "grrg.",
+      ".grg.",
+      ".grrg",
+      ".grg.",
+      "grrg.",
+      ".gg.."
+     ],
+     "key": {
+      "r": "crying:5",
+      "g": "obsidian:1"
+     }
+    },
+    {
+     "face": "left",
+     "at": [
+      0,
+      2
+     ],
+     "art": [
+      ".ggg.",
+      "grrrg",
+      "grgrg",
+      "grrrg",
+      ".grg.",
+      ".grg.",
+      "..g.."
+     ],
+     "key": {
+      "r": "crying:5",
+      "g": "obsidian:1"
      }
     }
    ]
   },
-  "monolith_cap": {
+  "obsidian": {
    "ramp": "obsidian",
-   "tone": 4.2,
+   "tone": 3.6,
    "light": 1.0,
-   "brush": {
-    "off": true
-   },
    "dither": 0.0,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 2.0,
-    "dark_shift": -1.0,
-    "outline": "dark"
+    "light_shift": 1.6,
+    "dark_shift": -1.0
    },
    "layers": [
     {
+     "id": "sheen",
+     "op": "noise",
+     "scale": 2.2,
+     "amount": 0.5,
+     "octaves": 2
+    },
+    {
      "id": "streaks",
      "op": "patches",
-     "scale": 1.2,
-     "threshold": 0.6,
-     "shift": 1.6
+     "scale": 1.6,
+     "threshold": 0.66,
+     "shift": 1.2
+    }
+   ]
+  },
+  "carved": {
+   "ramp": "obsidian",
+   "tone": 4.0,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "sheen",
+     "op": "noise",
+     "scale": 2.2,
+     "amount": 0.5,
+     "octaves": 2
+    },
+    {
+     "id": "streaks",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.66,
+     "shift": 1.2
+    },
+    {
+     "id": "groove",
+     "op": "band",
+     "axis": "y",
+     "from": -0.12,
+     "to": 0.12,
+     "ramp": "crying",
+     "tone": 4.2,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "grip": {
+   "ramp": "obsidian",
+   "tone": 3.2,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "sheen",
+     "op": "noise",
+     "scale": 2.2,
+     "amount": 0.5,
+     "octaves": 2
+    },
+    {
+     "id": "streaks",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.66,
+     "shift": 1.2
+    },
+    {
+     "id": "rings",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.75,
+     "width": 0.35,
+     "shift": -1.2,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "ridge",
+     "op": "stripes",
+     "axis": "y",
+     "period": 0.75,
+     "width": 0.12,
+     "phase": 0.55,
+     "shift": 1.3,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "meteor_ring": {
+   "ramp": "meteor",
+   "tone": 4.6,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "clumps",
+     "op": "noise",
+     "scale": 1.1,
+     "amount": 0.8,
+     "octaves": 2
+    },
+    {
+     "id": "rock",
+     "op": "photo",
+     "src": "assets/photos/rock_face_03",
+     "scale": 6.0,
+     "amount": 0.9,
+     "ramps": [
+      "meteor"
+     ]
+    }
+   ]
+  },
+  "meteor_band": {
+   "ramp": "meteor",
+   "tone": 4.2,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "clumps",
+     "op": "noise",
+     "scale": 1.1,
+     "amount": 0.8,
+     "octaves": 2
+    },
+    {
+     "id": "rock",
+     "op": "photo",
+     "src": "assets/photos/rock_face_03",
+     "scale": 6.0,
+     "amount": 0.9,
+     "ramps": [
+      "meteor"
+     ]
+    },
+    {
+     "id": "seam",
+     "op": "band",
+     "axis": "y",
+     "from": -0.16,
+     "to": 0.16,
+     "ramp": "molten",
+     "tone": 4.6,
+     "faces": [
+      "sides"
+     ]
+    }
+   ]
+  },
+  "meteor_chunk": {
+   "ramp": "meteor",
+   "tone": 4.0,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "clumps",
+     "op": "noise",
+     "scale": 1.1,
+     "amount": 0.8,
+     "octaves": 2
+    },
+    {
+     "id": "rock",
+     "op": "photo",
+     "src": "assets/photos/rock_face_03",
+     "scale": 6.0,
+     "amount": 0.9,
+     "ramps": [
+      "meteor"
+     ]
+    },
+    {
+     "id": "seam",
+     "op": "band",
+     "axis": [
+      0.4,
+      1.0,
+      0.2
+     ],
+     "from": -0.1,
+     "to": 0.1,
+     "ramp": "molten",
+     "tone": 4.4,
+     "faces": [
+      "all"
+     ]
+    }
+   ]
+  },
+  "magma_gem": {
+   "ramp": "molten",
+   "tone": 6.0,
+   "light": 0.35,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.0,
+    "dark_shift": -1.6
+   },
+   "layers": []
+  },
+  "cage": {
+   "ramp": "obsidian",
+   "tone": 3.8,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "sheen",
+     "op": "noise",
+     "scale": 2.2,
+     "amount": 0.5,
+     "octaves": 2
+    },
+    {
+     "id": "streaks",
+     "op": "patches",
+     "scale": 1.6,
+     "threshold": 0.66,
+     "shift": 1.2
+    },
+    {
+     "id": "inlay",
+     "op": "band",
+     "axis": "x",
+     "from": -0.2,
+     "to": 0.2,
+     "ramp": "crying",
+     "tone": 4.4,
+     "faces": [
+      "top"
+     ]
+    }
+   ]
+  },
+  "crystal_gem": {
+   "ramp": "crying",
+   "tone": 5.6,
+   "light": 0.35,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.4
+   },
+   "layers": []
+  },
+  "crystal_frame": {
+   "ramp": "crying",
+   "tone": 4.2,
+   "light": 0.3,
+   "dither": 0.0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "layers": [
+    {
+     "id": "facet",
+     "op": "gradient",
+     "axis": [
+      0.3,
+      1.0,
+      0.2
+     ],
+     "amount": 1.2
+    }
+   ],
+   "stamps": [
+    {
+     "faces": [
+      "all"
+     ],
+     "at": "center",
+     "art": [
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________",
+      "____________"
+     ]
+    }
+   ]
+  },
+  "crystal_frame_inner": {
+   "ramp": "crying",
+   "tone": 3.6,
+   "light": 0.3,
+   "dither": 0.0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "layers": [
+    {
+     "id": "facet",
+     "op": "gradient",
+     "axis": [
+      0.3,
+      1.0,
+      0.2
+     ],
+     "amount": 1.2
+    }
+   ],
+   "stamps": [
+    {
+     "faces": [
+      "all"
+     ],
+     "at": "center",
+     "art": [
+      "_________",
+      "_________",
+      "_________",
+      "_________",
+      "_________",
+      "_________",
+      "_________",
+      "_________",
+      "_________"
+     ]
+    }
+   ]
+  },
+  "eye_gem": {
+   "ramp": "eye",
+   "tone": 3.4,
+   "light": 0.45,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "facet",
+     "op": "gradient",
+     "axis": [
+      -0.4,
+      1.0,
+      0.3
+     ],
+     "amount": 1.4
+    }
+   ]
+  },
+  "eye_front": {
+   "ramp": "eye",
+   "tone": 3.4,
+   "light": 0.45,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.4,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "facet",
+     "op": "gradient",
+     "axis": [
+      -0.4,
+      1.0,
+      0.3
+     ],
+     "amount": 1.4
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": "center",
+     "art": [
+      ".bbbbbb.",
+      "bccTTccb",
+      "bcdTTdcb",
+      "bdeTTedb",
+      "bdeTTedb",
+      "bcdTTdcb",
+      "bccTTccb",
+      ".bbbbbb."
+     ],
+     "key": {
+      "b": "eye:4",
+      "c": "eye:5",
+      "d": "eye:6",
+      "e": "eye:7",
+      "T": "obsidian:0"
+     }
+    }
+   ]
+  },
+  "serpent": {
+   "ramp": "obsidian",
+   "tone": 3.9,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "scales",
+     "op": "scales",
+     "along": "z",
+     "size": [
+      0.75,
+      0.5
+     ],
+     "gradient": 1.0,
+     "rim": -0.9,
+     "highlight": 0.8,
+     "shadow": -1.2,
+     "jitter": 0.15,
+     "faces": [
+      "left",
+      "right",
+      "top"
+     ]
+    },
+    {
+     "id": "belly",
+     "op": "scales",
+     "shape": "square",
+     "along": "z",
+     "size": [
+      0.5,
+      1.0
+     ],
+     "ramp": "lilac",
+     "tone": 3.6,
+     "gap": 0.6,
+     "highlight": 0.6,
+     "shadow": -1.0,
+     "gradient": 0.3,
+     "jitter": 0.1,
+     "faces": [
+      "bottom"
+     ]
+    },
+    {
+     "id": "backline",
+     "op": "band",
+     "axis": "x",
+     "from": -0.22,
+     "to": 0.22,
+     "ramp": "crying",
+     "tone": 4.4,
+     "faces": [
+      "top"
+     ]
+    }
+   ]
+  },
+  "serpent_head": {
+   "ramp": "obsidian",
+   "tone": 4.1,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.7,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "scales",
+     "op": "scales",
+     "along": "z",
+     "size": [
+      0.75,
+      0.5
+     ],
+     "gradient": 0.8,
+     "rim": -0.8,
+     "highlight": 0.8,
+     "shadow": -1.1,
+     "jitter": 0.1,
+     "faces": [
+      "top"
+     ]
+    },
+    {
+     "id": "belly",
+     "op": "fill",
+     "ramp": "lilac",
+     "tone": 3.8,
+     "faces": [
+      "bottom"
+     ]
+    },
+    {
+     "id": "backline",
+     "op": "band",
+     "axis": "x",
+     "from": -0.14,
+     "to": 0.14,
+     "ramp": "crying",
+     "tone": 4.6,
+     "faces": [
+      "top"
+     ]
+    },
+    {
+     "id": "lip",
+     "op": "band",
+     "axis": "y",
+     "from": -1.0,
+     "to": -0.6,
+     "ramp": "crying",
+     "tone": 3.8,
+     "faces": [
+      "left",
+      "right",
+      "front"
+     ]
+    }
+   ],
+   "stamps": [
+    {
+     "face": "left",
+     "at": [
+      3,
+      0
+     ],
+     "art": [
+      "kk.",
+      "aWk"
+     ],
+     "key": {
+      "k": "obsidian:1",
+      "a": "eye:4",
+      "W": "eye:6"
+     }
+    },
+    {
+     "face": "right",
+     "at": [
+      0,
+      0
+     ],
+     "art": [
+      ".kk",
+      "kWa"
+     ],
+     "key": {
+      "k": "obsidian:1",
+      "a": "eye:4",
+      "W": "eye:6"
+     }
+    }
+   ]
+  },
+  "serpent_hood": {
+   "ramp": "obsidian",
+   "tone": 3.9,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.8,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "scales",
+     "op": "scales",
+     "along": "y",
+     "size": [
+      0.6,
+      0.45
+     ],
+     "gradient": 0.8,
+     "rim": -0.8,
+     "highlight": 0.7,
+     "shadow": -1.1,
+     "jitter": 0.1,
+     "faces": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "id": "rim",
+     "op": "band",
+     "axis": "y",
+     "from": 0.75,
+     "to": 1.0,
+     "shift": 1.0,
+     "faces": [
+      "front",
+      "back"
+     ]
+    }
+   ],
+   "stamps": [
+    {
+     "faces": [
+      "front",
+      "back"
+     ],
+     "at": "center",
+     "offset": [
+      0,
+      1
+     ],
+     "art": [
+      "..aa..",
+      ".abba.",
+      "abccba",
+      "abcWba",
+      ".abba.",
+      "..aa.."
+     ],
+     "key": {
+      "a": "crying:2",
+      "b": "crying:4",
+      "c": "crying:6",
+      "W": "crying:7"
+     }
+    }
+   ]
+  },
+  "serpent_snout": {
+   "ramp": "obsidian",
+   "tone": 4.2,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.6,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "belly",
+     "op": "fill",
+     "ramp": "lilac",
+     "tone": 3.8,
+     "faces": [
+      "bottom"
+     ]
+    }
+   ]
+  },
+  "serpent_jaw": {
+   "ramp": "lilac",
+   "tone": 3.6,
+   "light": 1.0,
+   "dither": 0.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 1.2,
+    "dark_shift": -1.0
+   },
+   "layers": [
+    {
+     "id": "mouth",
+     "op": "fill",
+     "ramp": "crying",
+     "tone": 3.4,
+     "faces": [
+      "top"
+     ]
     }
    ]
   }
@@ -600,7 +1001,7 @@
     24.0,
     0.0
    ],
-   "style": "crust"
+   "style": "obsidian"
   },
   {
    "id": "shaft",
@@ -608,15 +1009,15 @@
    "parent": "rod",
    "size": [
     1.5,
-    19.5,
+    23.0,
     1.5
    ],
    "pivot": [
     0.0,
-    1.25,
+    7.5,
     0.0
    ],
-   "style": "void"
+   "style": "shaft"
   },
   {
    "id": "grip",
@@ -624,15 +1025,15 @@
    "parent": "rod",
    "size": [
     2.0,
-    5.0,
+    5.5,
     2.0
    ],
    "pivot": [
     0.0,
-    -0.5,
+    -0.25,
     0.0
    ],
-   "style": "cord"
+   "style": "grip"
   },
   {
    "id": "grip_ring_0",
@@ -645,10 +1046,10 @@
    ],
    "pivot": [
     0.0,
-    2.5,
+    2.75,
     0.0
    ],
-   "style": "crust_ring"
+   "style": "meteor_ring"
   },
   {
    "id": "grip_ring_1",
@@ -661,23 +1062,23 @@
    ],
    "pivot": [
     0.0,
-    -3.5,
+    -3.25,
     0.0
    ],
-   "style": "crust_ring"
+   "style": "meteor_ring"
   },
   {
    "id": "band_0",
    "shape": "box",
    "parent": "rod",
    "size": [
-    2.5,
-    1.5,
-    2.5
+    2.25,
+    1.25,
+    2.25
    ],
    "pivot": [
     0.0,
-    6.5,
+    8.5,
     0.0
    ],
    "rotation": [
@@ -685,58 +1086,94 @@
     45.0,
     0.0
    ],
-   "style": "crust_band"
+   "style": "meteor_band"
   },
   {
    "id": "band_1",
    "shape": "box",
    "parent": "rod",
    "size": [
-    2.0,
-    0.5,
-    2.0
+    2.25,
+    1.25,
+    2.25
    ],
    "pivot": [
     0.0,
-    8.5,
+    14.5,
     0.0
    ],
-   "style": "crust_ring"
+   "rotation": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "style": "meteor_band"
   },
   {
    "id": "pommel",
    "shape": "box",
    "parent": "rod",
    "size": [
-    2.5,
-    1.5,
-    2.5
+    3.25,
+    2.75,
+    3.25
    ],
    "pivot": [
     0.0,
-    -7.5,
+    -5.25,
     0.0
    ],
-   "style": "crust"
+   "rotation": [
+    10.0,
+    30.0,
+    8.0
+   ],
+   "style": "meteor_chunk"
   },
   {
-   "id": "pommel_lip",
+   "id": "pommel_lump_0",
    "shape": "box",
    "parent": "pommel",
    "size": [
-    3.0,
-    0.5,
-    3.0
+    2.0,
+    1.75,
+    2.0
    ],
    "pivot": [
-    0.0,
-    1.0,
-    0.0
+    0.5112,
+    -0.7657,
+    1.021
    ],
-   "style": "crust_ring"
+   "rotation": [
+    25.0,
+    10.0,
+    30.0
+   ],
+   "style": "meteor_chunk"
   },
   {
-   "id": "pommel_tip",
+   "id": "pommel_lump_1",
+   "shape": "box",
+   "parent": "pommel",
+   "size": [
+    1.75,
+    1.75,
+    1.75
+   ],
+   "pivot": [
+    -0.4566,
+    -1.0517,
+    -0.903
+   ],
+   "rotation": [
+    -20.0,
+    50.0,
+    -15.0
+   ],
+   "style": "meteor_chunk"
+  },
+  {
+   "id": "pommel_core",
    "shape": "box",
    "parent": "pommel",
    "size": [
@@ -745,16 +1182,952 @@
     1.5
    ],
    "pivot": [
-    0.0,
-    -1.6,
-    0.0
+    -0.229,
+    -1.8759,
+    0.1965
    ],
    "rotation": [
-    35.264,
+    -26.565,
+    24.095,
+    39.232
+   ],
+   "style": "magma_gem"
+  },
+  {
+   "id": "coil_0_0",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.367,
+    -16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_1",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    4.4062,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    148.023,
+    -43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_2",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    1.05,
+    5.3125,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -148.023,
+    -43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_3",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    6.2188,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -105.367,
+    -16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_4",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    7.125,
+    -1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -74.633,
+    16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_5",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    8.0312,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -31.977,
+    43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_6",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -1.05,
+    8.9375,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    31.977,
+    43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_7",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    9.8438,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    74.633,
+    16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_8",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.0,
+    10.75,
+    1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.367,
+    -16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_9",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    11.6562,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    148.023,
+    -43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_10",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    1.05,
+    12.5625,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -148.023,
+    -43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_11",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    13.4688,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -105.367,
+    -16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_12",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    14.375,
+    -1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -74.633,
+    16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_13",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    15.2812,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -31.977,
+    43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_14",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -1.05,
+    16.1875,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    31.977,
+    43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_15",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    17.0938,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    74.633,
+    16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_neck",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "pivot": [
+    -0.0,
+    18.0,
+    1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    56.211,
+    -26.276,
+    148.775
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_0_head",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    1.0,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    1.1,
+    19.0,
+    1.9053
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "rotation": [
+    -14.036,
     45.0,
     0.0
    ],
-   "style": "core"
+   "style": "serpent_head"
+  },
+  {
+   "id": "coil_1_0",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    3.5,
+    -1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -74.633,
+    16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_1",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.5,
+    0.5,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    4.4062,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -31.977,
+    43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_2",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -1.05,
+    5.3125,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    31.977,
+    43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_3",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    6.2188,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    74.633,
+    16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_4",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.0,
+    7.125,
+    1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.367,
+    -16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_5",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    8.0312,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    148.023,
+    -43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_6",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    1.05,
+    8.9375,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -148.023,
+    -43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_7",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    9.8438,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -105.367,
+    -16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_8",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.0,
+    10.75,
+    -1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -74.633,
+    16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_9",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    11.6562,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -31.977,
+    43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_10",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -1.05,
+    12.5625,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    31.977,
+    43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_11",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.7425,
+    13.4688,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    74.633,
+    16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_12",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -0.0,
+    14.375,
+    1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.367,
+    -16.638,
+    136.174
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_13",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    15.2812,
+    0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    148.023,
+    -43.729,
+    113.342
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_14",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    1.05,
+    16.1875,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -148.023,
+    -43.729,
+    66.658
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_15",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    0.7425,
+    17.0938,
+    -0.7425
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    -105.367,
+    -16.638,
+    43.826
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_neck",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    18.0,
+    -1.05
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    -123.789,
+    26.276,
+    31.225
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "coil_1_head",
+   "shape": "box",
+   "parent": "rod",
+   "size": [
+    1.0,
+    0.75,
+    1.5
+   ],
+   "pivot": [
+    -1.1,
+    19.0,
+    -1.9053
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.5
+   ],
+   "rotation": [
+    165.964,
+    -45.0,
+    180.0
+   ],
+   "style": "serpent_head"
   },
   {
    "id": "head",
@@ -762,55 +2135,39 @@
    "parent": "rod",
    "pivot": [
     0.0,
-    11.0,
+    20.0,
     0.0
    ],
-   "style": "crust"
+   "style": "obsidian"
+  },
+  {
+   "id": "collar",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    2.75,
+    1.0,
+    2.75
+   ],
+   "pivot": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "style": "meteor_band"
   },
   {
    "id": "cup",
    "shape": "box",
    "parent": "head",
    "size": [
-    3.0,
+    3.5,
     1.0,
-    3.0
+    3.5
    ],
    "pivot": [
     0.0,
     0.5,
-    0.0
-   ],
-   "style": "crust_band"
-  },
-  {
-   "id": "cup_rim",
-   "shape": "box",
-   "parent": "cup",
-   "size": [
-    4.0,
-    1.0,
-    4.0
-   ],
-   "pivot": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "style": "crust"
-  },
-  {
-   "id": "cup_lip",
-   "shape": "box",
-   "parent": "cup_rim",
-   "size": [
-    4.5,
-    0.5,
-    4.5
-   ],
-   "pivot": [
-    0.0,
-    0.75,
     0.0
    ],
    "rotation": [
@@ -818,319 +2175,441 @@
     45.0,
     0.0
    ],
-   "style": "crust_ring"
+   "style": "carved"
   },
   {
-   "id": "claw_0",
+   "id": "cup_rim",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.0,
-    2.5,
-    1.0
+    4.5,
+    0.75,
+    4.5
    ],
    "pivot": [
-    1.3435,
-    2.0,
-    1.3435
+    0.0,
+    1.375,
+    0.0
+   ],
+   "style": "meteor_ring"
+  },
+  {
+   "id": "cage_0_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.75,
+    0.75,
+    3.75
+   ],
+   "pivot": [
+    1.4142,
+    1.75,
+    1.4142
    ],
    "offset": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    1.75
    ],
    "rotation": [
-    26.982,
-    41.706,
-    -1.087
+    57.653,
+    -45.0,
+    180.0
    ],
-   "style": "talon"
+   "style": "cage"
   },
   {
-   "id": "claw_0_mid",
+   "id": "cage_0_1",
    "shape": "box",
-   "parent": "claw_0",
+   "parent": "cage_0_0",
    "size": [
-    1.0,
-    2.5,
-    1.0
+    0.75,
+    0.75,
+    2.75
    ],
    "pivot": [
     0.0,
-    2.25,
-    -0.0
+    0.0,
+    3.5511
    ],
    "offset": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    1.25
    ],
    "rotation": [
-    -31.749,
-    3.228,
-    -0.778
+    32.347,
+    0.0,
+    0.0
    ],
-   "style": "talon"
+   "style": "cage"
   },
   {
-   "id": "claw_0_tip",
+   "id": "cage_0_2",
    "shape": "box",
-   "parent": "claw_0_mid",
+   "parent": "cage_0_1",
    "size": [
-    0.5,
-    2.0,
-    0.5
+    0.75,
+    0.75,
+    4.5
    ],
    "pivot": [
+    0.0,
     -0.0,
-    2.25,
-    0.0
+    2.5
    ],
    "offset": [
     0.0,
-    0.75,
-    0.0
+    0.0,
+    2.125
    ],
    "rotation": [
-    -29.564,
-    -4.779,
-    1.104
+    46.397,
+    0.0,
+    0.0
    ],
-   "style": "talon_tip"
+   "style": "cage"
   },
   {
-   "id": "claw_1",
+   "id": "cage_1_0",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.0,
-    2.5,
-    1.0
+    0.75,
+    0.75,
+    3.75
    ],
    "pivot": [
-    1.3435,
-    2.0,
-    -1.3435
+    1.4142,
+    1.75,
+    -1.4142
    ],
    "offset": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    1.75
    ],
    "rotation": [
-    -26.982,
-    41.706,
-    -38.511
+    -122.347,
+    -45.0,
+    0.0
    ],
-   "style": "talon"
+   "style": "cage"
   },
   {
-   "id": "claw_1_mid",
+   "id": "cage_1_1",
    "shape": "box",
-   "parent": "claw_1",
+   "parent": "cage_1_0",
    "size": [
-    1.0,
-    2.5,
-    1.0
+    0.75,
+    0.75,
+    2.75
    ],
    "pivot": [
     0.0,
-    2.25,
+    0.0,
+    3.5511
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "rotation": [
+    32.347,
+    0.0,
     -0.0
    ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    -1.037,
-    -3.155,
-    31.754
-   ],
-   "style": "talon"
+   "style": "cage"
   },
   {
-   "id": "claw_1_tip",
+   "id": "cage_1_2",
    "shape": "box",
-   "parent": "claw_1_mid",
+   "parent": "cage_1_1",
    "size": [
-    0.5,
-    2.0,
-    0.5
+    0.75,
+    0.75,
+    4.5
    ],
    "pivot": [
+    0.0,
+    0.0,
+    2.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    2.125
+   ],
+   "rotation": [
+    46.397,
     -0.0,
-    2.25,
     0.0
    ],
-   "offset": [
-    0.0,
-    0.75,
-    0.0
-   ],
-   "rotation": [
-    1.4,
-    4.701,
-    29.577
-   ],
-   "style": "talon_tip"
+   "style": "cage"
   },
   {
-   "id": "claw_2",
+   "id": "cage_2_0",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.0,
-    2.5,
-    1.0
-   ],
-   "pivot": [
-    -1.3435,
-    2.0,
-    -1.3435
-   ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    -26.982,
-    41.706,
-    1.087
-   ],
-   "style": "talon"
-  },
-  {
-   "id": "claw_2_mid",
-   "shape": "box",
-   "parent": "claw_2",
-   "size": [
-    1.0,
-    2.5,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    2.25,
-    0.0
-   ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    31.749,
-    3.228,
-    0.778
-   ],
-   "style": "talon"
-  },
-  {
-   "id": "claw_2_tip",
-   "shape": "box",
-   "parent": "claw_2_mid",
-   "size": [
-    0.5,
-    2.0,
-    0.5
-   ],
-   "pivot": [
-    0.0,
-    2.25,
-    -0.0
-   ],
-   "offset": [
-    0.0,
     0.75,
-    0.0
-   ],
-   "rotation": [
-    29.564,
-    -4.779,
-    -1.104
-   ],
-   "style": "talon_tip"
-  },
-  {
-   "id": "claw_3",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.0,
-    2.5,
-    1.0
+    0.75,
+    3.75
    ],
    "pivot": [
-    -1.3435,
-    2.0,
-    1.3435
+    -1.4142,
+    1.75,
+    -1.4142
    ],
    "offset": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    1.75
    ],
    "rotation": [
-    26.982,
-    41.706,
-    38.511
+    -122.347,
+    45.0,
+    0.0
    ],
-   "style": "talon"
+   "style": "cage"
   },
   {
-   "id": "claw_3_mid",
+   "id": "cage_2_1",
    "shape": "box",
-   "parent": "claw_3",
+   "parent": "cage_2_0",
    "size": [
-    1.0,
-    2.5,
-    1.0
+    0.75,
+    0.75,
+    2.75
    ],
    "pivot": [
+    0.0,
+    0.0,
+    3.5511
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "rotation": [
+    32.347,
     -0.0,
-    2.25,
-    -0.0
-   ],
-   "offset": [
-    0.0,
-    1.0,
     0.0
    ],
-   "rotation": [
-    1.037,
-    -3.155,
-    -31.754
-   ],
-   "style": "talon"
+   "style": "cage"
   },
   {
-   "id": "claw_3_tip",
+   "id": "cage_2_2",
    "shape": "box",
-   "parent": "claw_3_mid",
+   "parent": "cage_2_1",
    "size": [
-    0.5,
-    2.0,
-    0.5
+    0.75,
+    0.75,
+    4.5
    ],
    "pivot": [
     0.0,
-    2.25,
-    -0.0
+    0.0,
+    2.5
    ],
    "offset": [
     0.0,
+    0.0,
+    2.125
+   ],
+   "rotation": [
+    46.397,
+    0.0,
+    -0.0
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_3_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
     0.75,
+    0.75,
+    3.75
+   ],
+   "pivot": [
+    -1.4142,
+    1.75,
+    1.4142
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.75
+   ],
+   "rotation": [
+    57.653,
+    45.0,
+    180.0
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_3_1",
+   "shape": "box",
+   "parent": "cage_3_0",
+   "size": [
+    0.75,
+    0.75,
+    2.75
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    3.5511
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "rotation": [
+    32.347,
+    -0.0,
+    -0.0
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cage_3_2",
+   "shape": "box",
+   "parent": "cage_3_1",
+   "size": [
+    0.75,
+    0.75,
+    4.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    2.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    2.125
+   ],
+   "rotation": [
+    46.397,
+    -0.0,
+    -0.0
+   ],
+   "style": "cage"
+  },
+  {
+   "id": "cap",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    2.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    10.5,
     0.0
    ],
    "rotation": [
-    -1.4,
-    4.701,
-    -29.577
+    0.0,
+    45.0,
+    0.0
    ],
-   "style": "talon_tip"
+   "style": "carved"
+  },
+  {
+   "id": "finial",
+   "shape": "box",
+   "parent": "cap",
+   "size": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    1.1,
+    0.0
+   ],
+   "rotation": [
+    -36.206,
+    12.2,
+    36.206
+   ],
+   "style": "crystal_gem"
+  },
+  {
+   "id": "crystal",
+   "shape": "bone",
+   "parent": "head",
+   "pivot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "style": "obsidian"
+  },
+  {
+   "id": "crystal_outer",
+   "shape": "box",
+   "parent": "crystal",
+   "size": [
+    4.0,
+    4.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    -36.206,
+    12.2,
+    36.206
+   ],
+   "style": "crystal_frame"
+  },
+  {
+   "id": "crystal_spin",
+   "shape": "bone",
+   "parent": "crystal",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "obsidian"
+  },
+  {
+   "id": "crystal_inner",
+   "shape": "box",
+   "parent": "crystal_spin",
+   "size": [
+    3.25,
+    3.25,
+    3.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "rotation": [
+    -15.0,
+    35.264,
+    45.0
+   ],
+   "style": "crystal_frame_inner"
   },
   {
    "id": "eye",
@@ -1141,217 +2620,1262 @@
     6.0,
     0.0
    ],
-   "style": "crust"
+   "style": "obsidian"
   },
   {
-   "id": "eye_ball",
+   "id": "eye_orb",
    "shape": "box",
    "parent": "eye",
    "size": [
-    3.5,
-    5.0,
-    3.5
-   ],
-   "pivot": [
-    0.0,
-    0.0,
-    0.0
-   ],
-   "style": "monolith"
-  },
-  {
-   "id": "eye_cap",
-   "shape": "box",
-   "parent": "eye_ball",
-   "size": [
-    2.5,
-    1.0,
+    2.0,
+    2.0,
     2.5
    ],
    "pivot": [
     0.0,
-    3.0,
+    0.0,
     0.0
    ],
-   "style": "monolith_cap"
+   "style": "eye_front"
   },
   {
-   "id": "eye_peak",
+   "id": "eye_orb_w",
    "shape": "box",
-   "parent": "eye_cap",
+   "parent": "eye",
+   "size": [
+    2.5,
+    1.5,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "eye_gem"
+  },
+  {
+   "id": "eye_orb_h",
+   "shape": "box",
+   "parent": "eye",
    "size": [
     1.5,
+    2.5,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "style": "eye_gem"
+  },
+  {
+   "id": "snake_0_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    1.25,
+    2.0
+   ],
+   "pivot": [
     1.0,
+    1.5,
+    1.7321
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    55.743,
+    -15.027,
+    146.451
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_0_1",
+   "shape": "box",
+   "parent": "snake_0_0",
+   "size": [
+    1.0,
+    1.0,
+    2.5
+   ],
+   "pivot": [
+    -0.0,
+    0.0,
+    1.8087
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.125
+   ],
+   "rotation": [
+    21.929,
+    9.617,
+    2.276
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_0_2",
+   "shape": "box",
+   "parent": "snake_0_1",
+   "size": [
+    1.0,
+    1.0,
+    2.75
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    2.319
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "rotation": [
+    22.425,
+    16.362,
+    45.411
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_0_3",
+   "shape": "box",
+   "parent": "snake_0_2",
+   "size": [
+    0.75,
+    0.75,
+    2.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    2.4673
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.125
+   ],
+   "rotation": [
+    21.043,
+    -4.611,
+    33.478
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_0_hood",
+   "shape": "box",
+   "parent": "snake_0_3",
+   "size": [
+    2.75,
+    2.5,
+    0.25
+   ],
+   "pivot": [
+    -0.1764,
+    -0.1654,
+    2.433
+   ],
+   "offset": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "rotation": [
+    105.673,
+    20.019,
+    138.64
+   ],
+   "style": "serpent_hood"
+  },
+  {
+   "id": "snake_0_head",
+   "shape": "box",
+   "parent": "snake_0_3",
+   "size": [
+    1.25,
+    0.75,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    2.3696
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.673,
+    20.019,
+    138.64
+   ],
+   "style": "serpent_head"
+  },
+  {
+   "id": "snake_0_snout",
+   "shape": "box",
+   "parent": "snake_0_head",
+   "size": [
+    0.75,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
     1.5
    ],
-   "pivot": [
+   "offset": [
     0.0,
-    1.0,
-    0.0
+    0.0,
+    0.25
    ],
-   "style": "monolith_cap"
+   "style": "serpent_snout"
   },
   {
-   "id": "eye_base",
+   "id": "snake_0_jaw",
    "shape": "box",
-   "parent": "eye_ball",
+   "parent": "snake_0_head",
    "size": [
-    2.5,
+    1.0,
+    0.25,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    -0.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -0.125,
+    0.875
+   ],
+   "style": "serpent_jaw"
+  },
+  {
+   "id": "snake_1_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    1.25,
+    1.75
+   ],
+   "pivot": [
+    2.0,
+    1.5,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "rotation": [
+    -68.13,
+    -44.781,
+    -71.565
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_1_1",
+   "shape": "box",
+   "parent": "snake_1_0",
+   "size": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    -0.0,
+    -0.0,
+    1.4749
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    23.881,
+    -13.621,
+    -13.35
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_1_2",
+   "shape": "box",
+   "parent": "snake_1_1",
+   "size": [
+    1.0,
+    1.0,
+    2.25
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.8628
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation": [
+    24.755,
+    -15.61,
+    -48.691
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_1_3",
+   "shape": "box",
+   "parent": "snake_1_2",
+   "size": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.9589
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    19.472,
+    4.932,
+    -33.308
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_1_hood",
+   "shape": "box",
+   "parent": "snake_1_3",
+   "size": [
+    2.25,
+    2.0,
+    0.25
+   ],
+   "pivot": [
+    0.1813,
+    -0.169,
+    1.8725
+   ],
+   "offset": [
+    0.0,
+    -0.4,
+    0.0
+   ],
+   "rotation": [
+    98.042,
+    -21.066,
+    -135.904
+   ],
+   "style": "serpent_hood"
+  },
+  {
+   "id": "snake_1_head",
+   "shape": "box",
+   "parent": "snake_1_3",
+   "size": [
+    1.25,
+    0.75,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.8398
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    98.042,
+    -21.066,
+    -135.904
+   ],
+   "style": "serpent_head"
+  },
+  {
+   "id": "snake_1_snout",
+   "shape": "box",
+   "parent": "snake_1_head",
+   "size": [
+    0.75,
     0.5,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    -0.0,
+    1.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "rotation": [
+    -0.001,
+    0.0,
+    0.0
+   ],
+   "style": "serpent_snout"
+  },
+  {
+   "id": "snake_1_jaw",
+   "shape": "box",
+   "parent": "snake_1_head",
+   "size": [
+    1.0,
+    0.25,
+    1.75
+   ],
+   "pivot": [
+    -0.0,
+    -0.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -0.125,
+    0.875
+   ],
+   "rotation": [
+    -0.001,
+    0.0,
+    0.0
+   ],
+   "style": "serpent_jaw"
+  },
+  {
+   "id": "snake_2_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    1.25,
+    2.0
+   ],
+   "pivot": [
+    1.0,
+    1.5,
+    -1.7321
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    -159.796,
+    -34.572,
+    40.407
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_2_1",
+   "shape": "box",
+   "parent": "snake_2_0",
+   "size": [
+    1.0,
+    1.0,
+    2.5
+   ],
+   "pivot": [
+    -0.0,
+    -0.0,
+    1.8087
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.125
+   ],
+   "rotation": [
+    21.929,
+    9.617,
+    2.277
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_2_2",
+   "shape": "box",
+   "parent": "snake_2_1",
+   "size": [
+    1.0,
+    1.0,
+    2.75
+   ],
+   "pivot": [
+    -0.0,
+    -0.0,
+    2.319
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.25
+   ],
+   "rotation": [
+    22.426,
+    16.361,
+    45.411
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_2_3",
+   "shape": "box",
+   "parent": "snake_2_2",
+   "size": [
+    0.75,
+    0.75,
+    2.5
+   ],
+   "pivot": [
+    -0.0,
+    0.0,
+    2.4673
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.125
+   ],
+   "rotation": [
+    21.043,
+    -4.611,
+    33.478
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_2_hood",
+   "shape": "box",
+   "parent": "snake_2_3",
+   "size": [
+    2.75,
+    2.5,
+    0.25
+   ],
+   "pivot": [
+    -0.1764,
+    -0.1654,
+    2.433
+   ],
+   "offset": [
+    0.0,
+    -0.5,
+    0.0
+   ],
+   "rotation": [
+    105.674,
+    20.02,
+    138.64
+   ],
+   "style": "serpent_hood"
+  },
+  {
+   "id": "snake_2_head",
+   "shape": "box",
+   "parent": "snake_2_3",
+   "size": [
+    1.25,
+    0.75,
+    1.75
+   ],
+   "pivot": [
+    -0.0,
+    0.0,
+    2.3696
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.674,
+    20.02,
+    138.64
+   ],
+   "style": "serpent_head"
+  },
+  {
+   "id": "snake_2_snout",
+   "shape": "box",
+   "parent": "snake_2_head",
+   "size": [
+    0.75,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    -0.0,
+    -0.0,
+    1.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "style": "serpent_snout"
+  },
+  {
+   "id": "snake_2_jaw",
+   "shape": "box",
+   "parent": "snake_2_head",
+   "size": [
+    1.0,
+    0.25,
+    1.75
+   ],
+   "pivot": [
+    -0.0,
+    -0.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -0.125,
+    0.875
+   ],
+   "style": "serpent_jaw"
+  },
+  {
+   "id": "snake_3_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    1.25,
+    1.75
+   ],
+   "pivot": [
+    -1.0,
+    1.5,
+    -1.7321
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.75
+   ],
+   "rotation": [
+    -169.283,
+    33.133,
+    -53.526
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_3_1",
+   "shape": "box",
+   "parent": "snake_3_0",
+   "size": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    -0.0,
+    0.0,
+    1.4749
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    23.88,
+    -13.622,
+    -13.349
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_3_2",
+   "shape": "box",
+   "parent": "snake_3_1",
+   "size": [
+    1.0,
+    1.0,
+    2.25
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.8628
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation": [
+    24.754,
+    -15.61,
+    -48.692
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_3_3",
+   "shape": "box",
+   "parent": "snake_3_2",
+   "size": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.9589
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    19.473,
+    4.933,
+    -33.308
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_3_hood",
+   "shape": "box",
+   "parent": "snake_3_3",
+   "size": [
+    2.25,
+    2.0,
+    0.25
+   ],
+   "pivot": [
+    0.1813,
+    -0.169,
+    1.8725
+   ],
+   "offset": [
+    0.0,
+    -0.4,
+    0.0
+   ],
+   "rotation": [
+    98.042,
+    -21.066,
+    -135.903
+   ],
+   "style": "serpent_hood"
+  },
+  {
+   "id": "snake_3_head",
+   "shape": "box",
+   "parent": "snake_3_3",
+   "size": [
+    1.25,
+    0.75,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.8398
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    98.042,
+    -21.066,
+    -135.903
+   ],
+   "style": "serpent_head"
+  },
+  {
+   "id": "snake_3_snout",
+   "shape": "box",
+   "parent": "snake_3_head",
+   "size": [
+    0.75,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "style": "serpent_snout"
+  },
+  {
+   "id": "snake_3_jaw",
+   "shape": "box",
+   "parent": "snake_3_head",
+   "size": [
+    1.0,
+    0.25,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    -0.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -0.125,
+    0.875
+   ],
+   "style": "serpent_jaw"
+  },
+  {
+   "id": "snake_4_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    1.25,
+    2.0
+   ],
+   "pivot": [
+    -2.0,
+    1.5,
+    -0.0
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    -65.972,
+    55.762,
+    71.565
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_4_1",
+   "shape": "box",
+   "parent": "snake_4_0",
+   "size": [
+    1.0,
+    1.0,
     2.5
    ],
    "pivot": [
     0.0,
-    -2.75,
-    0.0
+    0.0,
+    1.8087
    ],
-   "style": "monolith_cap"
+   "offset": [
+    0.0,
+    0.0,
+    1.125
+   ],
+   "rotation": [
+    21.928,
+    9.617,
+    2.277
+   ],
+   "style": "serpent"
   },
   {
-   "id": "embers",
-   "shape": "bone",
-   "parent": "head",
+   "id": "snake_4_2",
+   "shape": "box",
+   "parent": "snake_4_1",
+   "size": [
+    1.0,
+    1.0,
+    2.75
+   ],
    "pivot": [
     0.0,
-    6.0,
-    0.0
+    -0.0,
+    2.319
    ],
-   "style": "crust"
-  },
-  {
-   "id": "ember_0",
-   "shape": "box",
-   "parent": "embers",
-   "size": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "pivot": [
-    1.6905,
-    1.5,
-    3.6252
-   ],
-   "rotation": [
-    35.0,
+   "offset": [
     0.0,
-    45.0
-   ],
-   "style": "ember"
-  },
-  {
-   "id": "ember_1",
-   "shape": "box",
-   "parent": "embers",
-   "size": [
-    0.5,
-    0.5,
-    0.5
-   ],
-   "pivot": [
-    4.4829,
-    -1.0,
-    0.3922
+    0.0,
+    1.25
    ],
    "rotation": [
-    55.0,
-    30.0,
-    45.0
+    22.426,
+    16.361,
+    45.411
    ],
-   "style": "ember"
+   "style": "serpent"
   },
   {
-   "id": "ember_2",
+   "id": "snake_4_3",
    "shape": "box",
-   "parent": "embers",
+   "parent": "snake_4_2",
    "size": [
-    1.0,
-    1.0,
-    1.0
+    0.75,
+    0.75,
+    2.5
    ],
    "pivot": [
-    2.2943,
-    0.5,
-    -3.2766
+    0.0,
+    -0.0,
+    2.4673
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.125
    ],
    "rotation": [
-    75.0,
-    60.0,
-    45.0
+    21.043,
+    -4.611,
+    33.478
    ],
-   "style": "cinder"
+   "style": "serpent"
   },
   {
-   "id": "ember_3",
+   "id": "snake_4_hood",
    "shape": "box",
-   "parent": "embers",
+   "parent": "snake_4_3",
    "size": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "pivot": [
-    -1.9018,
-    -2.0,
-    -4.0784
-   ],
-   "rotation": [
-    95.0,
-    90.0,
-    45.0
-   ],
-   "style": "ember"
-  },
-  {
-   "id": "ember_4",
-   "shape": "box",
-   "parent": "embers",
-   "size": [
-    0.5,
-    0.5,
-    0.5
-   ],
-   "pivot": [
-    -3.9848,
+    2.75,
     2.5,
-    -0.3486
+    0.25
+   ],
+   "pivot": [
+    -0.1764,
+    -0.1654,
+    2.433
+   ],
+   "offset": [
+    0.0,
+    -0.5,
+    0.0
    ],
    "rotation": [
-    115.0,
-    120.0,
-    45.0
+    105.673,
+    20.019,
+    138.64
    ],
-   "style": "ember"
+   "style": "serpent_hood"
   },
   {
-   "id": "ember_5",
+   "id": "snake_4_head",
    "shape": "box",
-   "parent": "embers",
+   "parent": "snake_4_3",
    "size": [
-    0.5,
+    1.25,
+    0.75,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    2.3696
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    105.673,
+    20.019,
+    138.64
+   ],
+   "style": "serpent_head"
+  },
+  {
+   "id": "snake_4_snout",
+   "shape": "box",
+   "parent": "snake_4_head",
+   "size": [
+    0.75,
     0.5,
     0.5
    ],
    "pivot": [
-    -2.5811,
     0.0,
-    3.6862
+    -0.0,
+    1.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "style": "serpent_snout"
+  },
+  {
+   "id": "snake_4_jaw",
+   "shape": "box",
+   "parent": "snake_4_head",
+   "size": [
+    1.0,
+    0.25,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    -0.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -0.125,
+    0.875
+   ],
+   "style": "serpent_jaw"
+  },
+  {
+   "id": "snake_5_0",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    1.25,
+    1.25,
+    1.75
+   ],
+   "pivot": [
+    -1.0,
+    1.5,
+    1.7321
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.75
    ],
    "rotation": [
-    135.0,
-    150.0,
-    45.0
+    55.565,
+    9.08,
+    -137.006
    ],
-   "style": "cinder"
+   "style": "serpent"
+  },
+  {
+   "id": "snake_5_1",
+   "shape": "box",
+   "parent": "snake_5_0",
+   "size": [
+    1.0,
+    1.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.4749
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    23.881,
+    -13.621,
+    -13.349
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_5_2",
+   "shape": "box",
+   "parent": "snake_5_1",
+   "size": [
+    1.0,
+    1.0,
+    2.25
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.8628
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "rotation": [
+    24.754,
+    -15.611,
+    -48.691
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_5_3",
+   "shape": "box",
+   "parent": "snake_5_2",
+   "size": [
+    0.75,
+    0.75,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.9589
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.875
+   ],
+   "rotation": [
+    19.473,
+    4.932,
+    -33.308
+   ],
+   "style": "serpent"
+  },
+  {
+   "id": "snake_5_hood",
+   "shape": "box",
+   "parent": "snake_5_3",
+   "size": [
+    2.25,
+    2.0,
+    0.25
+   ],
+   "pivot": [
+    0.1813,
+    -0.169,
+    1.8725
+   ],
+   "offset": [
+    0.0,
+    -0.4,
+    0.0
+   ],
+   "rotation": [
+    98.042,
+    -21.066,
+    -135.904
+   ],
+   "style": "serpent_hood"
+  },
+  {
+   "id": "snake_5_head",
+   "shape": "box",
+   "parent": "snake_5_3",
+   "size": [
+    1.25,
+    0.75,
+    1.75
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    1.8398
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.625
+   ],
+   "rotation": [
+    98.042,
+    -21.066,
+    -135.904
+   ],
+   "style": "serpent_head"
+  },
+  {
+   "id": "snake_5_snout",
+   "shape": "box",
+   "parent": "snake_5_head",
+   "size": [
+    0.75,
+    0.5,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    -0.0,
+    1.5
+   ],
+   "offset": [
+    0.0,
+    0.0,
+    0.25
+   ],
+   "style": "serpent_snout"
+  },
+  {
+   "id": "snake_5_jaw",
+   "shape": "box",
+   "parent": "snake_5_head",
+   "size": [
+    1.0,
+    0.25,
+    1.75
+   ],
+   "pivot": [
+    -0.0,
+    -0.375,
+    -0.125
+   ],
+   "offset": [
+    0.0,
+    -0.125,
+    0.875
+   ],
+   "style": "serpent_jaw"
   }
  ],
  "animations": {
   "idle": {
-   "length": 4.0,
+   "length": 6.0,
    "loop": true,
    "tracks": [
     {
-     "part": "embers",
+     "part": "crystal",
      "axis": "y",
      "keys": [
       [
@@ -1359,209 +3883,2959 @@
        0.0
       ],
       [
-       0.5,
+       0.75,
        45.0
       ],
       [
-       1.0,
+       1.5,
        90.0
       ],
       [
-       1.5,
+       2.25,
        135.0
       ],
       [
-       2.0,
+       3.0,
        180.0
       ],
       [
-       2.5,
+       3.75,
        225.0
       ],
       [
-       3.0,
+       4.5,
        270.0
       ],
       [
-       3.5,
+       5.25,
        315.0
       ],
       [
-       4.0,
+       6.0,
        360.0
       ]
      ],
      "ease": "linear"
     },
     {
-     "part": "eye",
+     "part": "crystal_spin",
      "axis": "y",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.375,
+       -45.0
+      ],
+      [
+       0.75,
+       -90.0
+      ],
+      [
+       1.125,
+       -135.0
+      ],
+      [
+       1.5,
+       -180.0
+      ],
+      [
+       1.875,
+       -225.0
+      ],
+      [
+       2.25,
+       -270.0
+      ],
+      [
+       2.625,
+       -315.0
+      ],
+      [
+       3.0,
+       -360.0
+      ],
+      [
+       3.375,
+       -405.0
+      ],
+      [
+       3.75,
+       -450.0
+      ],
+      [
+       4.125,
+       -495.0
+      ],
+      [
+       4.5,
+       -540.0
+      ],
+      [
+       4.875,
+       -585.0
+      ],
+      [
+       5.25,
+       -630.0
+      ],
+      [
+       5.625,
+       -675.0
+      ],
+      [
+       6.0,
+       -720.0
+      ]
+     ],
+     "ease": "linear"
+    },
+    {
+     "part": "crystal",
+     "osc": {
+      "amp": [
+       0,
+       0.2,
+       0
+      ],
+      "cycles": 2,
+      "phase": 0.0
+     },
+     "channel": "position"
+    },
+    {
+     "part": "eye",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       1.2,
+       0
+      ],
+      [
+       1.6,
+       22
+      ],
+      [
+       2.8,
+       22
+      ],
+      [
+       3.2,
+       -18
+      ],
+      [
+       4.6,
+       -18
+      ],
+      [
+       5.0,
+       0
+      ],
+      [
+       6.0,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "y"
+    },
+    {
+     "part": "eye",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       1.2,
+       0
+      ],
+      [
+       1.6,
+       -8
+      ],
+      [
+       2.8,
+       -8
+      ],
+      [
+       3.2,
+       6
+      ],
+      [
+       4.6,
+       6
+      ],
+      [
+       5.0,
+       0
+      ],
+      [
+       6.0,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "parts": [
+      "snake_0_0",
+      "snake_0_1",
+      "snake_0_2",
+      "snake_0_3"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 5.0,
+      "cycles": 1,
+      "lag": 0.1,
+      "growth": 1.15,
+      "phase": 0.0
+     }
+    },
+    {
+     "parts": [
+      "snake_0_0",
+      "snake_0_1",
+      "snake_0_2",
+      "snake_0_3"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.5,
+      "cycles": 2,
+      "lag": 0.12,
+      "growth": 1.1,
+      "phase": 0.25
+     }
+    },
+    {
+     "part": "snake_0_jaw",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.5,
+      "bias": 3
+     },
+     "axis": "x"
+    },
+    {
+     "parts": [
+      "snake_1_0",
+      "snake_1_1",
+      "snake_1_2",
+      "snake_1_3"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 6.0,
+      "cycles": 1,
+      "lag": 0.1,
+      "growth": 1.15,
+      "phase": 0.16666666666666666
+     }
+    },
+    {
+     "parts": [
+      "snake_1_0",
+      "snake_1_1",
+      "snake_1_2",
+      "snake_1_3"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.5,
+      "cycles": 2,
+      "lag": 0.12,
+      "growth": 1.1,
+      "phase": 0.41666666666666663
+     }
+    },
+    {
+     "part": "snake_1_jaw",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.6666666666666666,
+      "bias": 3
+     },
+     "axis": "x"
+    },
+    {
+     "parts": [
+      "snake_2_0",
+      "snake_2_1",
+      "snake_2_2",
+      "snake_2_3"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 5.0,
+      "cycles": 1,
+      "lag": 0.1,
+      "growth": 1.15,
+      "phase": 0.3333333333333333
+     }
+    },
+    {
+     "parts": [
+      "snake_2_0",
+      "snake_2_1",
+      "snake_2_2",
+      "snake_2_3"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.5,
+      "cycles": 2,
+      "lag": 0.12,
+      "growth": 1.1,
+      "phase": 0.5833333333333333
+     }
+    },
+    {
+     "part": "snake_2_jaw",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 0.8333333333333333,
+      "bias": 3
+     },
+     "axis": "x"
+    },
+    {
+     "parts": [
+      "snake_3_0",
+      "snake_3_1",
+      "snake_3_2",
+      "snake_3_3"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 6.0,
+      "cycles": 1,
+      "lag": 0.1,
+      "growth": 1.15,
+      "phase": 0.5
+     }
+    },
+    {
+     "parts": [
+      "snake_3_0",
+      "snake_3_1",
+      "snake_3_2",
+      "snake_3_3"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.5,
+      "cycles": 2,
+      "lag": 0.12,
+      "growth": 1.1,
+      "phase": 0.75
+     }
+    },
+    {
+     "part": "snake_3_jaw",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 1.0,
+      "bias": 3
+     },
+     "axis": "x"
+    },
+    {
+     "parts": [
+      "snake_4_0",
+      "snake_4_1",
+      "snake_4_2",
+      "snake_4_3"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 5.0,
+      "cycles": 1,
+      "lag": 0.1,
+      "growth": 1.15,
+      "phase": 0.6666666666666666
+     }
+    },
+    {
+     "parts": [
+      "snake_4_0",
+      "snake_4_1",
+      "snake_4_2",
+      "snake_4_3"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.5,
+      "cycles": 2,
+      "lag": 0.12,
+      "growth": 1.1,
+      "phase": 0.9166666666666666
+     }
+    },
+    {
+     "part": "snake_4_jaw",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 1.1666666666666665,
+      "bias": 3
+     },
+     "axis": "x"
+    },
+    {
+     "parts": [
+      "snake_5_0",
+      "snake_5_1",
+      "snake_5_2",
+      "snake_5_3"
+     ],
+     "wave": {
+      "axis": "y",
+      "amp": 6.0,
+      "cycles": 1,
+      "lag": 0.1,
+      "growth": 1.15,
+      "phase": 0.8333333333333334
+     }
+    },
+    {
+     "parts": [
+      "snake_5_0",
+      "snake_5_1",
+      "snake_5_2",
+      "snake_5_3"
+     ],
+     "wave": {
+      "axis": "x",
+      "amp": 2.5,
+      "cycles": 2,
+      "lag": 0.12,
+      "growth": 1.1,
+      "phase": 1.0833333333333335
+     }
+    },
+    {
+     "part": "snake_5_jaw",
+     "osc": {
+      "amp": 3,
+      "cycles": 1,
+      "phase": 1.3333333333333335,
+      "bias": 3
+     },
+     "axis": "x"
+    }
+   ]
+  },
+  "charge": {
+   "length": 1.0,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "snake_0_0",
      "keys": [
       [
        0.0,
        0.0
       ],
       [
-       0.7,
+       0.35,
        0.0
       ],
       [
        1.0,
-       90.0
-      ],
-      [
-       1.7,
-       90.0
-      ],
-      [
-       2.0,
-       180.0
-      ],
-      [
-       2.7,
-       180.0
-      ],
-      [
-       3.0,
-       270.0
-      ],
-      [
-       3.7,
-       270.0
-      ],
-      [
-       4.0,
-       360.0
+       -16.028
       ]
      ],
-     "ease": "ease"
+     "ease": "ease",
+     "axis": "x"
     },
     {
-     "part": "eye",
-     "osc": {
-      "amp": [
-       0,
+     "part": "snake_0_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
        0.35,
+       0.0
+      ],
+      [
+       1.0,
+       8.548
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       15.632
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -7.815
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.35,
+       -0.0
+      ],
+      [
+       1.0,
+       -41.274
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_jaw",
+     "keys": [
+      [
+       0.0,
        0
       ],
-      "cycles": 1,
-      "phase": 0.0
-     },
-     "channel": "position"
-    },
-    {
-     "part": "eye",
-     "osc": {
-      "amp": [
-       0.06,
-       0.06,
-       0.06
-      ],
-      "cycles": 2,
-      "phase": 0.2
-     },
-     "channel": "scale"
-    },
-    {
-     "part": "embers",
-     "osc": {
-      "amp": [
-       0,
+      [
        0.4,
+       14
+      ],
+      [
+       1.0,
+       40
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -18.455
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       8.56
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       15.439
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -6.314
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.35,
+       -0.0
+      ],
+      [
+       1.0,
+       -33.517
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_jaw",
+     "keys": [
+      [
+       0.0,
        0
       ],
-      "cycles": 2,
-      "phase": 0.3
-     },
-     "channel": "position"
-    },
-    {
-     "part": "claw_0",
-     "osc": {
-      "amp": 3,
-      "cycles": 1,
-      "phase": 0.0
-     },
+      [
+       0.4,
+       14
+      ],
+      [
+       1.0,
+       40
+      ]
+     ],
+     "ease": "ease",
      "axis": "x"
     },
     {
-     "part": "claw_1",
-     "osc": {
-      "amp": 3,
-      "cycles": 1,
-      "phase": 0.25
-     },
+     "part": "snake_2_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -16.028
+      ]
+     ],
+     "ease": "ease",
      "axis": "x"
     },
     {
-     "part": "claw_2",
-     "osc": {
-      "amp": 3,
-      "cycles": 1,
-      "phase": 0.5
-     },
+     "part": "snake_2_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       8.548
+      ]
+     ],
+     "ease": "ease",
      "axis": "x"
     },
     {
-     "part": "claw_3",
-     "osc": {
-      "amp": 3,
-      "cycles": 1,
-      "phase": 0.75
-     },
+     "part": "snake_2_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       15.632
+      ]
+     ],
+     "ease": "ease",
      "axis": "x"
     },
     {
-     "part": "ember_0",
-     "osc": {
-      "amp": [
-       0.25,
-       0.25,
-       0.25
+     "part": "snake_2_3",
+     "keys": [
+      [
+       0.0,
+       0.0
       ],
-      "cycles": 3,
-      "phase": 0.0
-     },
-     "channel": "scale"
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -7.815
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
     },
     {
-     "part": "ember_1",
-     "osc": {
-      "amp": [
-       0.25,
-       0.25,
-       0.25
+     "part": "snake_2_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
       ],
-      "cycles": 3,
-      "phase": 0.16666666666666666
-     },
-     "channel": "scale"
+      [
+       0.35,
+       -0.0
+      ],
+      [
+       1.0,
+       -41.275
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
     },
     {
-     "part": "ember_3",
-     "osc": {
-      "amp": [
-       0.25,
-       0.25,
-       0.25
+     "part": "snake_2_jaw",
+     "keys": [
+      [
+       0.0,
+       0
       ],
-      "cycles": 3,
-      "phase": 0.5
-     },
-     "channel": "scale"
+      [
+       0.4,
+       14
+      ],
+      [
+       1.0,
+       40
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
     },
     {
-     "part": "ember_4",
-     "osc": {
-      "amp": [
-       0.25,
-       0.25,
-       0.25
+     "part": "snake_3_0",
+     "keys": [
+      [
+       0.0,
+       0.0
       ],
-      "cycles": 3,
-      "phase": 0.6666666666666666
-     },
-     "channel": "scale"
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -18.455
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       8.56
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       15.44
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -6.316
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.35,
+       -0.0
+      ],
+      [
+       1.0,
+       -33.518
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.4,
+       14
+      ],
+      [
+       1.0,
+       40
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -16.028
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       8.548
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       15.632
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -7.815
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.35,
+       -0.0
+      ],
+      [
+       1.0,
+       -41.274
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.4,
+       14
+      ],
+      [
+       1.0,
+       40
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -18.455
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       8.56
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       15.44
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.35,
+       0.0
+      ],
+      [
+       1.0,
+       -6.315
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.35,
+       -0.0
+      ],
+      [
+       1.0,
+       -33.518
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.4,
+       14
+      ],
+      [
+       1.0,
+       40
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    }
+   ]
+  },
+  "strike": {
+   "length": 0.6,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "snake_0_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -16.028
+      ],
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.36,
+       0.0
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       8.548
+      ],
+      [
+       0.2,
+       -8.548
+      ],
+      [
+       0.36,
+       -8.548
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       15.632
+      ],
+      [
+       0.2,
+       -37.424
+      ],
+      [
+       0.36,
+       -37.424
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -7.815
+      ],
+      [
+       0.2,
+       -66.005
+      ],
+      [
+       0.36,
+       -66.005
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.08,
+       -41.274
+      ],
+      [
+       0.2,
+       -73.104
+      ],
+      [
+       0.36,
+       -73.104
+      ],
+      [
+       0.6,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.1,
+       30
+      ],
+      [
+       0.2,
+       45
+      ],
+      [
+       0.3,
+       0
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -18.455
+      ],
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.36,
+       0.0
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       8.56
+      ],
+      [
+       0.2,
+       -8.56
+      ],
+      [
+       0.36,
+       -8.56
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       15.439
+      ],
+      [
+       0.2,
+       -38.363
+      ],
+      [
+       0.36,
+       -38.363
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -6.314
+      ],
+      [
+       0.2,
+       -67.457
+      ],
+      [
+       0.36,
+       -67.457
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.08,
+       -33.517
+      ],
+      [
+       0.2,
+       -65.342
+      ],
+      [
+       0.36,
+       -65.342
+      ],
+      [
+       0.6,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.1,
+       30
+      ],
+      [
+       0.2,
+       45
+      ],
+      [
+       0.3,
+       0
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -16.028
+      ],
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.36,
+       0.0
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       8.548
+      ],
+      [
+       0.2,
+       -8.548
+      ],
+      [
+       0.36,
+       -8.548
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       15.632
+      ],
+      [
+       0.2,
+       -37.424
+      ],
+      [
+       0.36,
+       -37.424
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -7.815
+      ],
+      [
+       0.2,
+       -66.005
+      ],
+      [
+       0.36,
+       -66.005
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.08,
+       -41.275
+      ],
+      [
+       0.2,
+       -73.105
+      ],
+      [
+       0.36,
+       -73.105
+      ],
+      [
+       0.6,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.1,
+       30
+      ],
+      [
+       0.2,
+       45
+      ],
+      [
+       0.3,
+       0
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -18.455
+      ],
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.36,
+       0.0
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       8.56
+      ],
+      [
+       0.2,
+       -8.56
+      ],
+      [
+       0.36,
+       -8.56
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       15.44
+      ],
+      [
+       0.2,
+       -38.362
+      ],
+      [
+       0.36,
+       -38.362
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -6.316
+      ],
+      [
+       0.2,
+       -67.459
+      ],
+      [
+       0.36,
+       -67.459
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.08,
+       -33.518
+      ],
+      [
+       0.2,
+       -65.342
+      ],
+      [
+       0.36,
+       -65.342
+      ],
+      [
+       0.6,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.1,
+       30
+      ],
+      [
+       0.2,
+       45
+      ],
+      [
+       0.3,
+       0
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -16.028
+      ],
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.36,
+       0.0
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       8.548
+      ],
+      [
+       0.2,
+       -8.548
+      ],
+      [
+       0.36,
+       -8.548
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       15.632
+      ],
+      [
+       0.2,
+       -37.424
+      ],
+      [
+       0.36,
+       -37.424
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -7.815
+      ],
+      [
+       0.2,
+       -66.005
+      ],
+      [
+       0.36,
+       -66.005
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.08,
+       -41.274
+      ],
+      [
+       0.2,
+       -73.104
+      ],
+      [
+       0.36,
+       -73.104
+      ],
+      [
+       0.6,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.1,
+       30
+      ],
+      [
+       0.2,
+       45
+      ],
+      [
+       0.3,
+       0
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_0",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -18.455
+      ],
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.36,
+       0.0
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_1",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       8.56
+      ],
+      [
+       0.2,
+       -8.56
+      ],
+      [
+       0.36,
+       -8.56
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_2",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       15.44
+      ],
+      [
+       0.2,
+       -38.362
+      ],
+      [
+       0.36,
+       -38.362
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_3",
+     "keys": [
+      [
+       0.0,
+       0.0
+      ],
+      [
+       0.08,
+       -6.315
+      ],
+      [
+       0.2,
+       -67.457
+      ],
+      [
+       0.36,
+       -67.457
+      ],
+      [
+       0.6,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_head",
+     "keys": [
+      [
+       0.0,
+       -0.0
+      ],
+      [
+       0.08,
+       -33.518
+      ],
+      [
+       0.2,
+       -65.342
+      ],
+      [
+       0.36,
+       -65.342
+      ],
+      [
+       0.6,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_jaw",
+     "keys": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.1,
+       30
+      ],
+      [
+       0.2,
+       45
+      ],
+      [
+       0.3,
+       0
+      ],
+      [
+       0.6,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    }
+   ]
+  },
+  "release": {
+   "length": 0.9,
+   "loop": false,
+   "tracks": [
+    {
+     "part": "snake_0_0",
+     "keys": [
+      [
+       0.0,
+       -16.028
+      ],
+      [
+       0.14,
+       26.713
+      ],
+      [
+       0.4,
+       26.713
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_1",
+     "keys": [
+      [
+       0.0,
+       8.548
+      ],
+      [
+       0.14,
+       -9.124
+      ],
+      [
+       0.4,
+       -9.124
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_2",
+     "keys": [
+      [
+       0.0,
+       15.632
+      ],
+      [
+       0.14,
+       -6.0
+      ],
+      [
+       0.4,
+       -6.0
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_3",
+     "keys": [
+      [
+       0.0,
+       -7.815
+      ],
+      [
+       0.14,
+       -18.899
+      ],
+      [
+       0.4,
+       -18.899
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_head",
+     "keys": [
+      [
+       0.0,
+       -41.274
+      ],
+      [
+       0.14,
+       -81.062
+      ],
+      [
+       0.4,
+       -81.062
+      ],
+      [
+       0.9,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_0_jaw",
+     "keys": [
+      [
+       0.0,
+       40
+      ],
+      [
+       0.14,
+       50
+      ],
+      [
+       0.45,
+       20
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_0",
+     "keys": [
+      [
+       0.0,
+       -18.455
+      ],
+      [
+       0.14,
+       36.617
+      ],
+      [
+       0.4,
+       36.617
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_1",
+     "keys": [
+      [
+       0.0,
+       8.56
+      ],
+      [
+       0.14,
+       -13.095
+      ],
+      [
+       0.4,
+       -13.095
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_2",
+     "keys": [
+      [
+       0.0,
+       15.439
+      ],
+      [
+       0.14,
+       -7.282
+      ],
+      [
+       0.4,
+       -7.282
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_3",
+     "keys": [
+      [
+       0.0,
+       -6.314
+      ],
+      [
+       0.14,
+       -17.961
+      ],
+      [
+       0.4,
+       -17.961
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_head",
+     "keys": [
+      [
+       0.0,
+       -33.517
+      ],
+      [
+       0.14,
+       -73.298
+      ],
+      [
+       0.4,
+       -73.298
+      ],
+      [
+       0.9,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_1_jaw",
+     "keys": [
+      [
+       0.0,
+       40
+      ],
+      [
+       0.14,
+       50
+      ],
+      [
+       0.45,
+       20
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_0",
+     "keys": [
+      [
+       0.0,
+       -16.028
+      ],
+      [
+       0.14,
+       26.714
+      ],
+      [
+       0.4,
+       26.714
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_1",
+     "keys": [
+      [
+       0.0,
+       8.548
+      ],
+      [
+       0.14,
+       -9.124
+      ],
+      [
+       0.4,
+       -9.124
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_2",
+     "keys": [
+      [
+       0.0,
+       15.632
+      ],
+      [
+       0.14,
+       -6.001
+      ],
+      [
+       0.4,
+       -6.001
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_3",
+     "keys": [
+      [
+       0.0,
+       -7.815
+      ],
+      [
+       0.14,
+       -18.899
+      ],
+      [
+       0.4,
+       -18.899
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_head",
+     "keys": [
+      [
+       0.0,
+       -41.275
+      ],
+      [
+       0.14,
+       -81.062
+      ],
+      [
+       0.4,
+       -81.062
+      ],
+      [
+       0.9,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_2_jaw",
+     "keys": [
+      [
+       0.0,
+       40
+      ],
+      [
+       0.14,
+       50
+      ],
+      [
+       0.45,
+       20
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_0",
+     "keys": [
+      [
+       0.0,
+       -18.455
+      ],
+      [
+       0.14,
+       36.616
+      ],
+      [
+       0.4,
+       36.616
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_1",
+     "keys": [
+      [
+       0.0,
+       8.56
+      ],
+      [
+       0.14,
+       -13.095
+      ],
+      [
+       0.4,
+       -13.095
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_2",
+     "keys": [
+      [
+       0.0,
+       15.44
+      ],
+      [
+       0.14,
+       -7.281
+      ],
+      [
+       0.4,
+       -7.281
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_3",
+     "keys": [
+      [
+       0.0,
+       -6.316
+      ],
+      [
+       0.14,
+       -17.963
+      ],
+      [
+       0.4,
+       -17.963
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_head",
+     "keys": [
+      [
+       0.0,
+       -33.518
+      ],
+      [
+       0.14,
+       -73.299
+      ],
+      [
+       0.4,
+       -73.299
+      ],
+      [
+       0.9,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_3_jaw",
+     "keys": [
+      [
+       0.0,
+       40
+      ],
+      [
+       0.14,
+       50
+      ],
+      [
+       0.45,
+       20
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_0",
+     "keys": [
+      [
+       0.0,
+       -16.028
+      ],
+      [
+       0.14,
+       26.714
+      ],
+      [
+       0.4,
+       26.714
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_1",
+     "keys": [
+      [
+       0.0,
+       8.548
+      ],
+      [
+       0.14,
+       -9.123
+      ],
+      [
+       0.4,
+       -9.123
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_2",
+     "keys": [
+      [
+       0.0,
+       15.632
+      ],
+      [
+       0.14,
+       -6.001
+      ],
+      [
+       0.4,
+       -6.001
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_3",
+     "keys": [
+      [
+       0.0,
+       -7.815
+      ],
+      [
+       0.14,
+       -18.899
+      ],
+      [
+       0.4,
+       -18.899
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_head",
+     "keys": [
+      [
+       0.0,
+       -41.274
+      ],
+      [
+       0.14,
+       -81.061
+      ],
+      [
+       0.4,
+       -81.061
+      ],
+      [
+       0.9,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_4_jaw",
+     "keys": [
+      [
+       0.0,
+       40
+      ],
+      [
+       0.14,
+       50
+      ],
+      [
+       0.45,
+       20
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_0",
+     "keys": [
+      [
+       0.0,
+       -18.455
+      ],
+      [
+       0.14,
+       36.616
+      ],
+      [
+       0.4,
+       36.616
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_1",
+     "keys": [
+      [
+       0.0,
+       8.56
+      ],
+      [
+       0.14,
+       -13.095
+      ],
+      [
+       0.4,
+       -13.095
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_2",
+     "keys": [
+      [
+       0.0,
+       15.44
+      ],
+      [
+       0.14,
+       -7.281
+      ],
+      [
+       0.4,
+       -7.281
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_3",
+     "keys": [
+      [
+       0.0,
+       -6.315
+      ],
+      [
+       0.14,
+       -17.961
+      ],
+      [
+       0.4,
+       -17.961
+      ],
+      [
+       0.9,
+       0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_head",
+     "keys": [
+      [
+       0.0,
+       -33.518
+      ],
+      [
+       0.14,
+       -73.298
+      ],
+      [
+       0.4,
+       -73.298
+      ],
+      [
+       0.9,
+       -0.0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
+    },
+    {
+     "part": "snake_5_jaw",
+     "keys": [
+      [
+       0.0,
+       40
+      ],
+      [
+       0.14,
+       50
+      ],
+      [
+       0.45,
+       20
+      ],
+      [
+       0.9,
+       0
+      ]
+     ],
+     "ease": "ease",
+     "axis": "x"
     }
    ]
   }

@@ -378,3 +378,58 @@ the Monolith's aura particles `monolith_mote` and `monolith_haze`.
   a fresh smoking crater of `meteorite` blocks round a glowing core (a `meteorite_core` one time in three). About one
   every 10-15 minutes per player in the outer End, three times as often in the Dead End and during an eclipse.
   `/winterworks meteor` drops one ahead of you. Entity `falling_meteorite`.
+
+## 17. The Monolith Wand, v3: the Medusa staff (round 3)
+The wand is made from the Monolith's eyes, so it shares the remade Monolith's language: a majestic petrified Medusa, an
+ancient divine statue of obsidian and meteorite rock with glowing violet and magma seams, caged End crystals and carved
+serpents. Majestic, not grotesque; no sawtooth, zigzag or serrated pattern anywhere on it or in its effects (smooth
+bands, carved runes and inlaid crystal lines instead). This section replaces section 16's wand model and adds its
+charge and meteorite; section 11's petrifying use stays.
+* **Model** (`examples/src/monolith_wand.py`, density 4, 121 parts): a polished obsidian shaft with an inlaid crystal
+  line up each face and carved runes under the crown, smooth meteorite bands with molten seams, two carved obsidian
+  serpents coiling up it (clean stylised scales, a crystal line down each back, pale banded bellies, heads resting under
+  the crown); a banded obsidian grip; a pommel of raw meteorite with a molten seam and a glowing magma core. The crown:
+  a carved cup and meteorite rim, four slender cage bars curving round a slowly turning **End crystal** (two nested
+  glassy frames standing on their corners, the inner one turning the other way) and in it **the Monolith's eye, a
+  glowing crystal orb with a simple slit** (the one 3D eye in the End's art, by the user's wish), which turns to look
+  where its holder aims; round it rise **six sculpted serpents** (a Medusa crown, three tall, three short), each a
+  chain of four segments with a regal hood bearing an inlaid crystal drop, a head with glowing eyes and a hinged jaw (a
+  glowing mouth, no teeth). Bones: `rod`, `head`, `crystal` (+ `crystal_spin`), `eye`, `snake_<k>_0..3`,
+  `snake_<k>_hood`, `snake_<k>_head`, `snake_<k>_jaw`, `coil_<s>_*`. Clips: `idle` (6 s loop: the serpents sway, the
+  crystal turns, the eye glances), `charge` (1 s, posed by the charge: the serpents rear back, jaws wide), `strike`
+  (0.6 s: they lunge and snap), `release` (0.9 s: they stretch up to the sky and settle).
+* **Icon**: 32 x 32 (`item/monolith_wand_icon`), drawn as pixel art on the tool diagonal by the same script: the eye in
+  its crystal between two framing serpents, the staff, the pommel. No black outline.
+* **Charging: sneak and hold use.** The wand gathers the Monolith's violet energy for 3 s (`CHARGE_TICKS` 60):
+  energy streams spiral in from all round into the crystal, violet motes ride the spirals in (`wand_mote`), sparks and
+  embers crackle off the crystal and rune glyphs rise round your feet (`wand_rune`); the serpents rear back and hiss
+  (`item.monolith_wand.hiss`), the crystal races and swells, the eye blazes (extra emissive passes and a halo), the
+  staff rises toward the middle of the view and trembles when full; a rising hum (`item.monolith_wand.charge`, a
+  looping drone whose pitch climbs) and a chime at full charge (`item.monolith_wand.charged`); the wand lights its
+  holder (real light, `impact_light`). The charge meter is a ring of pixels round the crosshair that fills violet,
+  pulses pale when ready and is grey while nothing is in reach. In third person the staff is held up before you, the
+  other hand reaching out.
+* **Release at full charge: a meteorite.** It falls on the block you look at, up to 48 blocks away (on the ground in
+  front of a wall you hit): first a **targeting ring of violet runes** lights up there glyph by glyph (two circles,
+  ten turning runes, a pulsing heart, a faint column of light, rune glyphs rising off it; `item.monolith_wand.runes`),
+  a pillar of violet light shoots from the crystal to the sky and the serpents thrust skyward
+  (`item.monolith_wand.summon`); then a burning meteorite (the `falling_meteorite` entity, its **wand** kind) streaks
+  down steeply from beyond the target toward you, a smaller rock without flame cards, wrapped in violet, trailing fire,
+  smoke, violet sparks and motes, its trail cooling from white-gold through rose into violet. **Impact**: an explosion,
+  a shockwave ring and a violet ring racing out, chunks of the ground and meteorite chips flung up, sparks, embers,
+  rolling smoke, a softer screen flash, a subtle shake within 40 blocks, and real light (`impact_light` blocks, which
+  fade by themselves in about half a second). The blast (`MeteorImpact.wandImpact`): radius 6, 16 damage at the heart
+  to 4 at the edge (damage type `winterworks:meteorite`, credited to the caster), burning and knockback; the caster is
+  spared. A small scorched crater (a bowl about 5 across and up to 2 deep, a magma heart, blackstone and basalt
+  flecks, a few flames; no meteorite blocks, so the wand is no meteorite farm) only if mobGriefing allows and the
+  caster may build there; sturdy blocks (hardness 50+), blast-proof blocks, fluids and blocks with contents are left
+  alone. **Cooldown 12 s** (`METEOR_COOLDOWN` 240) and **4 durability**.
+* **Releasing early** (or with nothing in reach) fizzles: a sputter of smoke and dying motes, `item.monolith_wand.fizzle`;
+  no cooldown, no wear.
+* **Normal use** (no sneak) still petrifies (section 11), now with the serpents lunging and snapping (`strike`), the
+  eye flaring, the beam leaving the eye wherever the hand holds it, and a hiss.
+* Code: `endgear.MonolithWandItem`, `endgear.ImpactLightBlock`, `end.FallingMeteorite` (`summon`, `WAND` kind),
+  `end.MeteorImpact.wandImpact`; client `client.endgear.MonolithWandRenderer`, `WandFx`, `WandParticle`, `WandShots`
+  (`-Dwinterworks.wandshots=true`: screenshots `docs/screenshots/wand_v3_*.png`), mixins `WandHolderMixin`,
+  `WandArmsMixin`; sounds synthesised in `tools/sounds/recipes.json`; particle art `examples/src/monolith_wand_fx.py`.
+  GameTests `EndGearTests.wandChargeTimingAndEarlyRelease`, `wandSummonsMeteoriteOnTarget`.

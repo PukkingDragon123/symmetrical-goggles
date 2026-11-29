@@ -112,6 +112,8 @@
     "endgear.client.EndGearLivingEntityRendererMixin",
     "endgear.client.EndGearHumanoidModelMixin",
     "endgear.client.EndGearItemInHandLayerMixin",
+    "endgear.client.WandHolderMixin",
+    "endgear.client.WandArmsMixin",
     "client.endboss.DragonModelMixin",
     "client.endboss.EndSkyMixin",
     "client.endboss.EndFogMixin",
