@@ -153,8 +153,8 @@ final class WhaleShots {
             l.addFreshEntity(calf);
             mom.setDeltaMovement(fwd(yaw).scale(0.08));
             calf.setDeltaMovement(fwd(yaw).scale(0.08));
-            Vec3 side = mom.frame().toWorld(30, 10, 8);
-            look(srv, side, mom.frame().toWorld(3, 3, 2));
+            Winterworks.LOG.info("whaleshots: calf at {} (mother at {})", calf.position(), mom.position());
+            look(srv, mom.frame().toWorld(34, 9, -4), mom.frame().toWorld(6, 2, 0));
         }));
         at(60, () -> server(srv -> {
             for (Whale w : whales(srv.overworld())) {
