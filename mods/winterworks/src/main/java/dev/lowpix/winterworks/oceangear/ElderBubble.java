@@ -34,14 +34,15 @@ import org.jetbrains.annotations.Nullable;
 /**
  * The Elder Guardian's bubble (docs/OCEAN_UPDATE.md section 6): drifts at you (homing a little for its first second),
  * and whatever it catches is <b>trapped</b> inside it for {@link #TRAP_TICKS} ticks: held, dragged toward the boss and
- * hurt every half second, then it pops with a last burst. Hit it (from outside or from inside) to pop it early; a free
- * bubble pops harmlessly on a block, a hit, or after {@link #LIFE} ticks. Guardians are never caught.
+ * squeezed every half second (drowning damage: armour doesn't help), then it pops with a last burst. Hit it (from outside
+ * or from inside) to pop it early; a free bubble pops harmlessly on a block, a hit, or after {@link #LIFE} ticks.
+ * Guardians are never caught.
  */
 public class ElderBubble extends Projectile {
     private static final EntityDataAccessor<Integer> TRAPPED = SynchedEntityData.defineId(ElderBubble.class, EntityDataSerializers.INT);
-    public static final int LIFE = 110, TRAP_TICKS = 40, PULSE = 10, HOMING_TICKS = 24;
-    public static final float CATCH_DAMAGE = 1f, PULSE_DAMAGE = 1.5f, POP_DAMAGE = 3f;
-    private static final double DRAG_SPEED = 0.07;
+    public static final int LIFE = 110, TRAP_TICKS = 50, PULSE = 10, HOMING_TICKS = 24;
+    public static final float CATCH_DAMAGE = 2f, PULSE_DAMAGE = 2f, POP_DAMAGE = 6f;
+    private static final double DRAG_SPEED = 0.09;
     private int life, trapTicks;
     private int homingId;
 
@@ -228,8 +229,8 @@ public class ElderBubble extends Projectile {
         Vec3 n = c.add(pull);
         setPos(n.x, n.y, n.z);
         hold(victim, n.add(0, 0.2, 0));
-        if (trapTicks % PULSE == 0 && trapTicks < TRAP_TICKS) {
-            victim.hurt(damageSources().mobProjectile(this, getOwner() instanceof LivingEntity o ? o : null), PULSE_DAMAGE);
+        if (trapTicks % PULSE == 0 && trapTicks < TRAP_TICKS) {   // the squeeze: no air in here
+            victim.hurt(damageSources().drown(), PULSE_DAMAGE);
         }
         if (trapTicks >= TRAP_TICKS) {
             pop(true);

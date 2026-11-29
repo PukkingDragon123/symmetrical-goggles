@@ -189,7 +189,10 @@ OUT["textures/item/harvester_egg.png"] = item_icon()
 
 
 def write_all():
+    from winterworks_vanilla_icons import OWNED   # now vanilla's icons restyled: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)

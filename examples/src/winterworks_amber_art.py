@@ -12,7 +12,7 @@ are saturated. Palette colours may carry alpha (#rrggbbaa): the amber block is t
 cave dust faint.
 
 Variants that must line up (the amber block with a seed or a mosquito inside, the four dusted stages of the amber
-fossil, the resin log, the chest boat icon) are composed from one hand-drawn base grid and hand-drawn overlay grids
+fossil, the resin log) are composed from one hand-drawn base grid and hand-drawn overlay grids
 (`over`), so they always match pixel for pixel. The Amberwood wood set is drawn in vanilla's conventions; its sign,
 hanging-sign and boat entity textures are cut from the hand-drawn plank, bark and stripped-wood tiles into vanilla's
 UV layouts (`paint_box`). Particles are frame sequences `<name>_<i>.png` (frame 0 = birth) plus
@@ -586,159 +586,8 @@ ejjj jijj jjjj ijjd
 deed dedd edde dded
 """)
 
-# doors and trapdoor: a lit left edge and top, a shaded right edge, recessed panels (shadow on the top and left
-# inner edges, light on the bottom and right) and window holes; iron hinges on the left, a handle on the right
-DOORS = pal(WOOD, IRON)
-block("amberwood_door_top", DOORS, """
-5665 6656 6665 6652
-5433 3433 3343 3321
-I410 0000 0000 0231
-i410 ..05 20.. 0531
-541. ...5 2... .531
-541. ...5 2... .531
-541. ...5 2... .531
-541. ...5 2... .531
-541. ...5 2... .531
-5415 5555 5555 5531
-5433 3433 3343 3321
-5410 0000 0000 0231
-5414 5445 4544 5531
-5413 4334 3433 4531
-5414 4544 5445 4531
-5413 3433 4334 3531
-""")
-block("amberwood_door_bottom", DOORS, """
-5414 5445 4544 5531
-5413 4334 3433 L531
-5414 4544 5445 i531
-5413 3433 4334 3531
-5414 5445 4544 5531
-5415 5555 5555 5531
-5433 3433 3343 3321
-5410 0000 0000 0231
-5414 5445 4544 5531
-5413 4334 3433 4531
-5414 4544 5445 4531
-I413 3433 4334 3531
-i414 5445 4544 5531
-5415 5555 5555 5531
-5433 4333 3433 3321
-2111 1111 1111 1110
-""")
-block("amberwood_trapdoor", DOORS, """
-5666 6566 6656 6652
-5433 3433 3343 3321
-5410 0000 0000 0231
-541. ...5 2... .531
-541. ...5 2... .531
-5415 5555 5555 5531
-5433 3433 3343 3321
-5444 5445 4544 5421
-5433 4334 3433 4321
-5433 3433 3343 3321
-5410 0000 0000 0231
-541. ...5 2... .531
-541. ...5 2... .531
-5415 5555 5555 5531
-5433 4333 3433 3321
-2111 1111 1111 1110
-""")
-
-# item icons: the door, signs and boats as vanilla draws them (no outline on the door, a dark rim on the signs and
-# boats, carved text marks on the boards, the sign post in bark)
-ITEMW = pal(WOOD, BARKL, IRON, CHAIN, k="#4a2a10", o="#3b2410")
-item("amberwood_door", ITEMW, """
-...5 6666 6656 2...
-...5 4000 0002 1...
-...I 4..5 2..5 1...
-...i 4..5 2..5 1...
-...5 4..5 2..5 1...
-...5 4555 5555 1...
-...5 4333 3332 1...
-...5 4000 0005 1...
-...5 4144 545L 1...
-...5 4133 434i 1...
-...5 4144 5455 1...
-...5 4555 5555 1...
-...5 4333 3332 1...
-...I 4144 5455 1...
-...i 4555 5555 1...
-...2 1111 1111 0...
-""")
-item("amberwood_sign", ITEMW, """
-.... .... .... ....
-.... .... .... ....
-.566 6566 6656 652.
-.544 4344 4434 441.
-.5kk k4kk 4kk4 k31.
-.433 3433 3343 331.
-.5kk kk3k k4kk 431.
-.433 3323 3332 331.
-.4k4 kk4k k4kk 331.
-.322 2212 2221 220.
-.111 111v x111 110.
-.... ...v x... ....
-.... ...v x... ....
-.... ...u x... ....
-.... ...v y... ....
-.... ...y z... ....
-""")
-item("amberwood_hanging_sign", ITEMW, """
-.... .... .... ....
-.566 6566 5665 652.
-.222 2122 2212 221.
-..cK .... .... Kc..
-..Cc .... .... cC..
-..cK .... .... Kc..
-..Cc .... .... cC..
-..56 6566 5665 62..
-..4k k4kk 4kk4 k1..
-..43 3433 3343 31..
-..5k kk4k k4kk 41..
-..43 3323 3332 31..
-..4k 4kk4 k4kk 31..
-..43 3433 3343 31..
-..21 1111 1111 10..
-.... .... .... ....
-""")
-BOAT_ICON = """
-.... .... .... ....
-.... .... .... ....
-.... .... ...o o...
-.... .... ..o6 5o..
-.... .... .o65 4o..
-.... .... o542 o...
-.o.. .... 42oo ..o.
-o5o. ...o 3o.. .o5o
-o64o oooo 2ooo o46o
-.o65 6656 5665 65o.
-.okk kkkk 2kkk kko.
-.o45 5455 3554 54o.
-..o4 4344 4434 4o..
-...o 3323 3332 o...
-.... oooo oooo ....
-.... .... .... ....
-"""
-item("amberwood_boat", ITEMW, BOAT_ICON)
-item("amberwood_chest_boat", ITEMW, over(BOAT_ICON, """
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .ooo ooo. ....
-.... .o65 65o. ....
-.... .o44 44o. ....
-.... .ooL Loo. ....
-.... .o43 i3o. ....
-.... .o32 32o. ....
-.... .ooo ooo. ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-.... .... .... ....
-"""))
-
+# (the Amberwood door, trapdoor, sign, hanging sign and boat icons, the door and trapdoor block textures, the bloom
+# and the amber shard are vanilla's own, recoloured as the game loads: examples/src/winterworks_vanilla_icons.py)
 
 # ====================================================================== Amberwood signs and boats (vanilla UV layouts)
 # Entity textures cut from the hand-drawn tiles above the way vanilla's are: each box face (ModelPart box unwrap:
@@ -920,34 +769,6 @@ block("blood_stain", pal(BLOOD_T), """
 .... .... .... ....
 """)
 
-# ====================================================================== items (16x16)
-# An amber shard (amber blocks break into these): a long jagged splinter of honey amber, broken square at the base
-# and snapped to a sharp point, a ridge down its length between a lit facet and a deep red-amber one, a cream
-# highlight along the ridge, a chipped notch, a dark red-brown outline. Solid, so it reads at 1x.
-SHARD = {"o": "#4a1a0c", "1": "#76300f", "2": "#9c4512", "3": "#c06118", "4": "#d98020", "5": "#eb9e2e",
-         "6": "#f6bd4c", "7": "#fddc86", "8": "#fff6d6"}
-item("amber_shard", pal(SHARD), """
-.... .... .... ....
-.... .... .... .o..
-.... .... .... o8o.
-.... .... ...o 783o
-.... .... ..o6 783o
-.... .... .o66 783o
-.... .... o667 832o
-.... ...o 6678 32o.
-.... ..o6 6783 21o.
-.... .o66 7832 1o..
-...o 5667 8322 o...
-..o4 5678 3221 o...
-.o44 5783 221o ....
-.o34 4583 1o.. ....
-..o3 321o .... ....
-...o ooo. .... ....
-""")
-
-
-
-
 # ====================================================================== mob effect icon (18x18)
 # Immunity: an amber shield with a drop of blood sealed in it, a cream glint, a dark red-brown rim.
 put("textures/mob_effect/immunity.png", draw(parse("""
@@ -1075,7 +896,10 @@ frames("cave_dust", DUST, ["""
 
 # ====================================================================== output
 def write_all():
+    from winterworks_vanilla_icons import OWNED   # now drawn elsewhere: drawn here only for previews
     for rel, im in sorted(OUT.items()):
+        if rel in OWNED:
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)
