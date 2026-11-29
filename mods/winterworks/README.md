@@ -347,7 +347,7 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 | | |
 |---|---|
 | ![The Monolith Brute, front](docs/screenshots/brute_side_front.png) | ![Its left side, the shield](docs/screenshots/brute_side_left.png) |
-| ![Its back](docs/screenshots/brute_side_back.png) | ![Its right side](docs/screenshots/brute_side_right.png) |
+| ![Idle by the Monolith](docs/screenshots/brute_idle.png) | ![Its right side](docs/screenshots/brute_side_right.png) |
 | ![Its gauntlet](docs/screenshots/brute_hands.png) | ![Its shield](docs/screenshots/brute_shield.png) |
 | ![In its guard](docs/screenshots/brute_guard.png) | ![Punching](docs/screenshots/brute_punch.png) |
 | ![The Bulwark held](docs/screenshots/brute_bulwark_held.png) | ![Blocking with the Bulwark](docs/screenshots/brute_bulwark_blocking.png) |
