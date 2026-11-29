@@ -1,9 +1,9 @@
 """Data for the bosses (sections 5, 10, 11): the eclipse, the Ender Dragon rework, the Monolith. Called by gen_data.py with ctx = gen_data.Ctx.
 
 Writes: the Monolith's loot table (entities/monolith; its 4 Monolith Eyes and Meteorite Core drop from code), its spawn
-egg model, the eclipse_mote particle (the art's frames when they exist, else vanilla glitter), placeholder sounds for the
-eclipse, the Monolith and the dragon rework when nothing else (gen_data's list, the sound map) defines them, the
-Monolith and the Ender Dragon in #winterworks:petrify_immune, and lang/end_boss.json.
+egg model and the Monolith Eye's item model, the eclipse_mote particle (the art's frames when they exist, else vanilla
+glitter), placeholder sounds for the eclipse, the Monolith and the dragon rework when nothing else (gen_data's list, the
+sound map) defines them, the Monolith and the Ender Dragon in #winterworks:petrify_immune, and lang/end_boss.json.
 """
 import json
 import os
@@ -96,6 +96,9 @@ def run(ctx):
             item("minecraft:ender_pearl", 4, (2, 4)), item(f"{M}:meteorite", 2, (1, 2)),
             item("minecraft:experience_bottle", 3, (3, 6)), item("minecraft:chorus_fruit", 3, (4, 8))]}]})
     ctx.write(os.path.join(ctx.A, "models", "item", "monolith_spawn_egg.json"), {"parent": "minecraft:item/template_spawn_egg"})
+    # the Monolith Eye (it drops 4): its 16 x 16 icon comes from examples/src/winterworks_end_pixels.py
+    ctx.write(os.path.join(ctx.A, "models", "item", "monolith_eye.json"),
+              {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/monolith_eye"}})
     ctx.write(os.path.join(ctx.D, M, "tags", "entity_type", "petrify_immune.json"),
               {"replace": False, "values": [f"{M}:monolith", "minecraft:ender_dragon"]})
     # ---- assets nobody else provides yet
