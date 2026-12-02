@@ -301,11 +301,12 @@ CW, CH = 128, 256
 cards = np.zeros((CH, CW * 4, 4), np.float32)
 for v in range(4):
     acc_a = np.zeros((CH, CW), np.float32); acc_c = np.zeros((CH, CW), np.float32)
-    n = 150 + v * 25
+    n = 230 + v * 30
     for i in range(n):
-        x0 = CW * (0.12 + 0.76 * rng.random()); y0 = rng.random() * 18
-        L = CH * (0.55 + 0.42 * rng.random())
-        tipx = CW * (0.5 + (rng.random() - 0.5) * 0.25) + (x0 - CW / 2) * 0.25
+        # strands of uneven length, drawing only slightly together: a ragged hem, not a point
+        x0 = CW * (0.08 + 0.84 * rng.random()); y0 = rng.random() * 14
+        L = CH * (0.4 + 0.58 * rng.random() ** 0.7)
+        tipx = x0 + (CW / 2 - x0) * 0.22 + (rng.random() - 0.5) * 10
         ph, amp = rng.random() * 6.28, 1 + rng.random() * 3
         g = 0.55 + rng.random() * 0.45
         steps = int(L)
@@ -315,7 +316,7 @@ for v in range(4):
             y = y0 + t * L
             xi, yi = int(x), int(y)
             if 0 <= xi < CW and 0 <= yi < CH:
-                a = 0.95 * (1 - t ** 3 * 0.8)
+                a = 0.9 * (1 - t ** 2.5 * 0.85)
                 if a > acc_a[yi, xi]: acc_a[yi, xi] = a; acc_c[yi, xi] = g * (0.8 + 0.3 * t)
     acc_a = np.clip(blur(acc_a, 0.5) * 1.8, 0, 1)
     fillc = blur(acc_c, 3) / np.maximum(blur((acc_c > 0).astype(np.float32), 3), 1e-3)

@@ -577,7 +577,8 @@ export class FPArms {
     const rLo = radiusAt(s, c, ax, lo + L * 0.15, L * 0.1), rHi = radiusAt(s, c, ax, hi - L * 0.12, L * 0.1);
     const up = h.kind === 'bottle' || ai !== 1 ? (rHi <= rLo ? ax.clone() : ax.clone().negate()) : ax.clone();
     const base = up.dot(ax) > 0 ? lo : -hi;
-    const gT = base + L * (h.kind === 'bottle' ? 0.36 : 0.42);
+    // (a piece of firewood is carried by its back end, pointing ahead)
+    const gT = base + L * (h.kind === 'bottle' ? 0.36 : h.obj?.userData.woodPiece ? 0.2 : 0.42);
     const o = c.clone().addScaledVector(up, gT);
     const Z = axisVec(ai === 2 ? 0 : 2);
     const F = new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(up, Z), up, Z).setPosition(o);
@@ -950,9 +951,9 @@ export class FPArms {
       case 'jerky': case 'book': case 'item': {
         const st = H.style;
         if (H.obj?.userData.woodPiece && (st === 'wrap' || st === 'handle')) {
-          // a split of firewood in one hand: low at your side, pointing ahead and a little in (it never stands up
-          // in front of your face)
-          this.tool(p, at(0.21, -0.29, 0.4), V(-0.16, 0.3, 0.94), V(-0.6, -0.75, 0.14), null, st === 'wrap' ? G_BOTTLE : G_HANDLE);
+          // a split of firewood in one hand, by its back end: low at your side, leaning ahead and a little in (it
+          // never stands up in front of your face)
+          this.tool(p, at(0.21, -0.27, 0.4), V(-0.12, 0.5, 0.86), V(-0.6, -0.65, 0.3), null, st === 'wrap' ? G_BOTTLE : G_HANDLE);
         } else if (st === 'flat') {
           // held up by its lower corner facing you, fingers up the back, thumb on the front
           this.free(p, 'R', at(0.2, -0.24, 0.4), V(-0.15, 0.95, 0.2), V(0.3, 0.05, -0.95), G_FLAT);

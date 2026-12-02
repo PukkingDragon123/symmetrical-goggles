@@ -248,7 +248,7 @@ export class HeadRig {
     this.beard(d, rows, N0, ex, s, pushV, mpos, mnrm, idx, group);
     // hair cards: their own rigid mesh on the head bone (no morphs to carry); under a hat only what hangs below it
     let hairGeo: THREE.BufferGeometry | null = null;
-    if (R.hair && d.has('a:hair_' + R.hair + ':bind')) {
+    if (R.hair && R.hair !== 'receding' && d.has('a:hair_' + R.hair + ':bind')) {   // (a receding fringe is cards with the beard's)
       const name = 'hair_' + R.hair;
       // under a hat: what hangs below the band at the sides and the back (a fringe cut by the band would be a patch)
       const front = tz + 0.035 * P.hu / 0.24;
@@ -257,11 +257,8 @@ export class HeadRig {
       const n = auv.length / 2;
       const hp = new Float32Array(n * 3), hn = new Float32Array(n * 3), hu = new Float32Array(n * 2), gn = new Float32Array(n * 3);
       const P0: THREE.Vector3[] = [];
-      // a fringe round the sides of a bald head lies close to the scalp (cut short), not standing off it
-      const hug = R.hair === 'receding' ? 0.35 : 1;
-      const bindH = hug === 1 ? bind : bind.map((v, k) => (k % 4 === 3 ? v * hug : v));
       for (let i = 0; i < n; i++) {
-        const p = evalBound(bindH, i, rows, null, new THREE.Vector3(), _v2);
+        const p = evalBound(bind, i, rows, null, new THREE.Vector3(), _v2);
         P0.push(p);
         hp[i * 3] = p.x - J.head[0]; hp[i * 3 + 1] = p.y - J.head[1]; hp[i * 3 + 2] = p.z - J.head[2];
         hn[i * 3] = _v2.x; hn[i * 3 + 1] = _v2.y; hn[i * 3 + 2] = _v2.z;
@@ -321,11 +318,11 @@ export class HeadRig {
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
     const beardTex = headTex('beardcards.png');
-    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.35 });
+    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
     beardMat.name = 'head:beard';
     const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, color: new THREE.Color().setRGB(...(R.hairCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.45 });
     hairMat.name = 'head:hair';
-    for (const m of [skinMat, cardsMat, beardMat, hairMat]) wetHead(m);
+    wetHead(skinMat); wetHead(cardsMat); wetHead(beardMat, true); wetHead(hairMat, true);
     this.mats = [skinMat, cardsMat, beardMat, hairMat];
     this.cardsMat = cardsMat;
     const mesh = this.mesh = new THREE.SkinnedMesh(geo, this.mats);
@@ -389,6 +386,15 @@ export class HeadRig {
       layers.push({ m: 3, inner: true, density: walrus ? 40000 : 34000, len: () => (walrus ? 0.014 : 0.0055) * (0.85 + 0.3 * rnd()), droop: 0.9, width: walrus ? 0.015 : 0.013 });
       layers.push({ m: 3, inner: false, density: walrus ? 28000 : 20000, len: () => (walrus ? 0.02 : 0.0075) * (0.85 + 0.3 * rnd()), droop: walrus ? 1.0 : 0.85, width: walrus ? 0.017 : 0.014 });
     }
+    // a fringe of short hair round the sides and back of a bald or thinning head (the scalp layer is the stubble)
+    const fringe = R.hair === 'receding';
+    const lightHair = R.beardCol[0] > 150;
+    const lum = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    const fringeTint = lum(R.hairCol) / Math.max(1, lum(R.beardCol));
+    if (fringe) {
+      layers.push({ m: 1, inner: true, density: 9000, len: () => 0.012 * (0.8 + 0.4 * rnd()), droop: 0.35, width: 0.014 });
+      layers.push({ m: 1, inner: false, density: 5000, len: () => 0.018 * (0.8 + 0.4 * rnd()), droop: 0.45, width: 0.016 });
+    }
     if (!layers.length) return;
     const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), p = new THREE.Vector3(), n = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
     const down = new THREE.Vector3(0, -1, 0);
@@ -419,9 +425,10 @@ export class HeadRig {
           const len = Ly.len(p.y, under) * (0.55 + 0.45 * m);
           // combed down along the face (gravity, a little standing off the skin); under the chin toward the point;
           // a moustache hangs over the lip as a curtain, only its ends sweep out
-          dir.copy(down).addScaledVector(n, -down.dot(n));          // down, in the skin's tangent plane
+          if (Ly.m === 1) dir.set(0, -0.75, -0.6); else dir.copy(down);   // a fringe is combed down and back
+          dir.addScaledVector(n, -dir.dot(n));                         // in the skin's tangent plane
           if (dir.lengthSq() < 1e-4) dir.copy(down);
-          dir.normalize().addScaledVector(n, Ly.m === 3 ? 0.22 : Ly.inner ? 0.12 : 0.2);
+          dir.normalize().addScaledVector(n, Ly.m === 1 ? 0.06 : Ly.m === 3 ? 0.22 : Ly.inner ? 0.12 : 0.2);
           if (Ly.m === 3 && Math.abs(p.x) > 0.022) dir.x += Math.sign(p.x) * 0.25;
           if (Ly.m === 2 && n.y < -0.3) dir.addScaledVector(chin.clone().sub(p).setY(0), 2);
           dir.normalize();
@@ -434,14 +441,15 @@ export class HeadRig {
           const col = Math.floor(rnd() * 4) * 0.25;
           const shade = (Ly.inner ? 0.72 : 0.9) * (0.82 + 0.36 * rnd());
           const g = rnd() < grey ? 1.9 : 1;      // a white hair clump among the dark
-          const sh = Math.min(1.6, shade * g);
+          const sh = Math.min(1.6, shade * g) * (Ly.m === 1 ? fringeTint : 1);
           const rowsAt = [ia, ib, ic], wts = [w0, u, v];
           const ids: number[] = [];
           const taper = Ly.m === 3 ? [1, 0.95, 0.78] : [1, 0.85, 0.5];   // a moustache is a mat, not a fringe of points
           for (const [pt, vv, k] of [[root, 1, taper[0]], [mid, 0.5, taper[1]], [tip, 0.02, taper[2]]] as [THREE.Vector3, number, number][]) {
             for (const side of [-1, 1]) {
               const q = pt.clone().addScaledVector(w, side * k);
-              ids.push(pushV(q.x, q.y, q.z, n.x, n.y, n.z, col + (side < 0 ? 0.01 : 0.24), vv, sh, sh, sh, 1, false));
+              const rootDark = vv > 0.9 ? (lightHair ? 0.8 : 0.55) : vv > 0.4 ? (lightHair ? 0.93 : 0.84) : 1;   // darker at the roots
+              ids.push(pushV(q.x, q.y, q.z, n.x, n.y, n.z, col + (side < 0 ? 0.01 : 0.24), vv, sh * rootDark, sh * rootDark, sh * rootDark, 1, false));
               for (let mi = 0; mi < MORPHS.length; mi++) {
                 let dx = 0, dy = 0, dz = 0;
                 for (let j = 0; j < 3; j++) { const rq = rowsAt[j] * 3; dx += ex[mi][rq] * wts[j]; dy += ex[mi][rq + 1] * wts[j]; dz += ex[mi][rq + 2] * wts[j]; }
@@ -531,15 +539,28 @@ export class HeadRig {
 }
 
 /** darker and glossier in the rain (G.uWet), like the body */
-function wetHead<M extends THREE.MeshStandardMaterial>(m: M): M {
+function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards = false): M {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWet = G.uWet;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uWet;')
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uWet;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, uWet * 0.6);');
+    if (cards) {
+      // hair cards: lit with the skin's normal on both faces (a card seen from behind is not a dark paper back), and
+      // a dithered alpha test (an ordered 4x4 threshold) so strand edges and thin mip levels fray instead of
+      // turning into a solid cut-out
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'))
+        .replace('#include <alphatest_fragment>', `
+          #ifdef USE_ALPHATEST
+          { vec2 q = mod(floor(gl_FragCoord.xy), 4.0);
+            float b = mod(q.x + 2.0 * q.y, 4.0) * 0.25 + (mod(q.x, 2.0) * 2.0 + mod(q.y, 2.0)) * 0.0625;
+            if (diffuseColor.a < alphaTest * (0.35 + 1.3 * b)) discard; }
+          #endif`);
+    }
   };
-  m.customProgramCacheKey = () => 'bushedHead';
+  m.customProgramCacheKey = () => (cards ? 'bushedHeadCards' : 'bushedHead');
   return m;
 }
 

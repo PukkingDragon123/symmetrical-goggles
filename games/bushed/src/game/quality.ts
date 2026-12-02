@@ -68,11 +68,11 @@ export const QUALITY: Record<QualityName, Quality> = {
   },
   high: {
     name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.25, terrainTex: 1024, ao: 0.7, shadowMap: 2048, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
-    forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1.3, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
+    forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1.15, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
   },
   ultra: {
     name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, ao: 0.75, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
-    forest: { lod0: 30, lod1: 90, far: 640, shadow: 56, density: 1.1 }, ground: 1.6, groundShadow: 32, fur: 1.2, atmoSteps: 24, blurTaps: 18,
+    forest: { lod0: 30, lod1: 90, far: 640, shadow: 56, density: 1.1 }, ground: 1.4, groundShadow: 32, fur: 1.2, atmoSteps: 24, blurTaps: 18,
   },
 };
 

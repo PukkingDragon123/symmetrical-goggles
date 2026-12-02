@@ -1156,9 +1156,9 @@ export class Renderer {
     crunchFlush();
     // ... and screen-size culling (world only: the viewmodel sits at the view camera's origin)
     this.culler.watch(world); this.culler.flush(this.frame);
-    // (the full-resolution look culls by the same angular size as the old 540-row internal picture, so drawing at
-    // native resolution does not bring back the sub-pixel clutter: the same draw calls at 1080p)
-    const cullRows = this.lookPixel ? this.h : Math.min(this.h, 540);
+    // (the full-resolution look culls by the angular size of the old half-resolution picture, at most 400 rows, so
+    // drawing at native resolution does not bring back the sub-pixel clutter and its draw calls)
+    const cullRows = this.lookPixel ? this.h : Math.min(this.h * 0.5, 400);
     setCullFocal(this.cullFocal > 0 ? this.cullFocal : (cullRows * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5));
     // exp2 fog: transmittance exp(-(d * density)^2) < 0.8 % past 2.2 / density
     const fog = world.fog as THREE.FogExp2 | null;
