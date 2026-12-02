@@ -88,7 +88,7 @@ export class Dingbat {
   constructor(o: { model?: DingbatModel; mat?: { mat: THREE.Material; depth: THREE.Material } } = {}) {
     const m = o.model ?? dingbatModel(); this.model = m;
     this.skel = new Skel(m.bones);
-    const mats = o.mat ?? creatureMaterial(m.tex, m.sd, { shineCol: 0xff7a3a, paint: { geo: m.geo, opts: { style: 'fur', bead: 0.004, socket: 0.014, detail: 'fur', detailScale: 0.06 }, name: 'dingbat' } });
+    const mats = o.mat ?? creatureMaterial(m.tex, m.sd, { shineCol: 0xff7a3a, paint: { geo: m.geo, opts: { style: 'fur', bead: 0.004, socket: 0.014, detail: 'fur', detailScale: 0.06, tameReds: 0.85 }, name: 'dingbat' } });
     if (!o.mat) bakedNormal(mats.mat as THREE.MeshStandardMaterial, m);
     this.mesh = this.skel.mesh(m.geo, mats.mat);
     this.mesh.castShadow = true; this.mesh.customDepthMaterial = mats.depth; this.mesh.frustumCulled = false;
@@ -199,7 +199,7 @@ export class DingbatRoost {
     let s = (o.seed ?? 7) * 9301 + 49297;
     this.rng = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const m = o.model ?? dingbatModel();
-    const mats = creatureMaterial(m.tex, m.sd, { shineCol: 0xff7a3a, paint: { geo: m.geo, opts: { style: 'fur', bead: 0.004, socket: 0.014, detail: 'fur', detailScale: 0.06 }, name: 'dingbat' } });
+    const mats = creatureMaterial(m.tex, m.sd, { shineCol: 0xff7a3a, paint: { geo: m.geo, opts: { style: 'fur', bead: 0.004, socket: 0.014, detail: 'fur', detailScale: 0.06, tameReds: 0.85 }, name: 'dingbat' } });
     bakedNormal(mats.mat, m);
     this.fx = mats.fx;
     const along = new THREE.Vector3(Math.cos(this.heading), 0, -Math.sin(this.heading));

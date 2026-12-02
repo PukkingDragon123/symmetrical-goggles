@@ -97,7 +97,7 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
   if (fh === 'fullBeard') { beardLen = 0.013; beardDrop = 0.03; must = 'short'; stubble = 1; mustStubble = 1; }
   if (L.hair.grey > 0.5 && fh !== 'whiteStubble') beardCol = mix(hairCol, [235, 232, 226], 0.2);
   // ---- brows, lashes, eyes
-  const brow: HeadRecipe['brow'] = kid ? 'thin' : fem > 0.5 ? 'female' : F.brow > 1.35 || age > 0.75 ? 'bushy' : 'male';
+  const brow: HeadRecipe['brow'] = kid ? 'thin' : fem > 0.5 ? 'female' : F.brow > 1.35 || age > 0.75 ? 'bushy' : 'male';  // female: eyebrow001
   const browCol = L.hair.grey > 0.5 ? mix(hairCol, [96, 88, 80], 0.28) : mix(hairCol, [20, 14, 10], 0.25);
   const ec = hex(L.face.eye);
   let eye = eyes[0] || 'brown', best = 1e9;

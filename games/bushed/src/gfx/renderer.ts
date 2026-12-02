@@ -578,7 +578,7 @@ export class Renderer {
           float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           // split toning: warm highlights / teal shadows by day, blue shadows at night (firelight stays orange)
           // (photographic: a light white-balance style warmth only, no stylised teal shadows)
-          col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.45 : 1.0);
+          col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.8 : 1.0);
           col += (uPhoto > 0.5 ? 0.1 : 0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
           col = max(col, 0.0);
           l = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -1252,7 +1252,8 @@ export class Renderer {
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
     // (the night keeps its darkness: less adaptation and at most a stop and a half up)
     const dark = G.uDarkness.value;
-    u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.4 * dark) : 0; u.uAdaptKey.value = this.adaptKey;
+    const lowSun = 1 - THREE.MathUtils.smoothstep(this.sunDir.y, 0.05, 0.35);
+    u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.4 * dark) * (1 - 0.35 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
     u.uAdaptMax.value = 2.4 - 0.6 * dark;
     u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;

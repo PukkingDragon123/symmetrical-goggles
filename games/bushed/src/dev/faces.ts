@@ -126,11 +126,15 @@ W.__face = async (o: { who: string; yaw?: number; dist?: number; mm?: number; up
   m.root.updateMatrixWorld(true);
   const eye = new THREE.Vector3();
   const a = stageYaw + yaw;
-  // settle the pose first, then frame the eyes
-  for (let i = 0; i < (o.frames ?? 20); i++) { if (o.look !== false) m.anim.lookAt(camera.position); step(1 / 30, false); }
-  m.bones.head.getWorldPosition(eye); eye.y += 0.08 * m.height / 1.75;
-  camera.position.set(eye.x + Math.sin(a) * dist, eye.y + (o.up ?? 0.02), eye.z + Math.cos(a) * dist);
-  camera.lookAt(eye.x, eye.y - 0.035, eye.z);
+  // frame where the eyes will be, let the head turn to the lens, then frame again
+  const frame = () => {
+    m.bones.head.getWorldPosition(eye); eye.y += 0.08 * m.height / 1.75;
+    camera.position.set(eye.x + Math.sin(a) * dist, eye.y + (o.up ?? 0.02), eye.z + Math.cos(a) * dist);
+    camera.lookAt(eye.x, eye.y - 0.035, eye.z);
+  };
+  step(1 / 30, false); frame();
+  for (let i = 0; i < (o.frames ?? 24); i++) { if (o.look !== false) m.anim.lookAt(camera.position); step(1 / 30, false); }
+  frame();
   camera.fov = (2 * Math.atan(12 / (o.mm ?? 68)) * 180) / Math.PI;
   camera.updateProjectionMatrix();
   for (let i = 0; i < 4; i++) { if (o.look !== false) m.anim.lookAt(camera.position); step(1 / 30, i >= 2); }

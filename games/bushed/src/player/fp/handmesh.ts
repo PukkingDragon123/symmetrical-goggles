@@ -470,7 +470,7 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
   const rad: number[] = ss.map((s) => {
     const r = refR(s);
     // flannel over the arm: a little looser than the skin, never a balloon
-    const base = r !== null ? THREE.MathUtils.clamp(r * 1.0, defR(s) * 0.78, defR(s) * 1.02) : defR(s) * 0.92;
+    const base = r !== null ? THREE.MathUtils.clamp(r * 1.04, defR(s) * 0.9, defR(s) * 1.05) : defR(s) * 0.95;
     return base;
   });
   // smooth the measured profile, then shape the cuff band

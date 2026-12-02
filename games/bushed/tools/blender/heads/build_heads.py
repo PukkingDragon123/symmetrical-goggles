@@ -431,7 +431,7 @@ def attach(aname, P, T, F, keep_face=None, flip_v=True):
 
 
 for aname, d, n in (('brow_bushy', 'eyebrows/eyebrow009', 'eyebrow009'), ('brow_male', 'eyebrows/eyebrow012', 'eyebrow012'),
-                    ('brow_female', 'eyebrows/eyebrow003', 'eyebrow003'), ('brow_thin', 'eyebrows/eyebrow010', 'eyebrow010'),
+                    ('brow_female', 'eyebrows/eyebrow001', 'eyebrow001'), ('brow_thin', 'eyebrows/eyebrow010', 'eyebrow010'),
                     ('lash_male', 'eyelashes/eyelashes01', 'eyelashes01'), ('lash_female', 'eyelashes/eyelashes02', 'eyelashes02')):
     P, T, F = fit_proxy(os.path.join(SYS, d), n)
     attach(aname, P, T, F)
@@ -482,7 +482,7 @@ def masks_for(p):
     if lip < 1.25 and z > 1.25: beard *= float(np.clip((lip - 0.95) / 0.3, 0, 1))
     if abs(x) < 0.3 and y > 6.84 and z > 1.45 and y > 6.88: beard *= 0.0  # the nose
     must = 0.0
-    if abs(x) < 0.34 and 6.78 < y < 6.93 and z > 1.25: must = float(np.clip((6.93 - y) / 0.05, 0, 1)) * float(np.clip((0.34 - abs(x)) / 0.06, 0, 1))
+    if abs(x) < 0.38 and 6.77 < y < 6.92 and z > 1.2: must = float(np.clip((6.915 - y) / 0.045, 0, 1)) * float(np.clip((0.38 - abs(x)) / 0.08, 0, 1))
     if lip < 0.98: must = 0.0
     # ruddy: cheeks, nose, ears
     rud = 0.0

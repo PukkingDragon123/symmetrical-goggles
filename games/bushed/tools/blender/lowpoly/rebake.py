@@ -16,10 +16,21 @@ DUMP, OUT = argv[0], argv[1]
 # id: (triangle budget, detail added to the high before the normal bake, normal strength 0..1)
 SPEC = {
     'bigfoot': (12000, 'clumps', 0.5), 'granny': (14000, 'folds', 0.45), 'gumberoo': (10000, 'scales', 0.5),
-    'dingbat': (5000, 'clumps', 0.45), 'squonk': (10000, 'folds', 0.6), 'hidebehind': (12000, 'clumps', 0.5),
-    'agropelter': (9000, 'clumps', 0.5), 'snag': (3000, 'bark', 0.6), 'teakettler': (9000, 'clumps', 0.6),
+    'dingbat': (5000, 'clumps', 0.45), 'squonk': (10000, 'folds', 0.8), 'hidebehind': (12000, 'clumps', 0.5),
+    'agropelter': (9000, 'clumps', 0.5), 'snag': (3000, 'bark', 0.6), 'teakettler': (9000, 'clumps', 0.75),
     'wasset': (9000, 'clumps', 0.5),
 }
+# reshapes toward a real animal (game axes x, y up, z forward), applied to the high before the decimation:
+# [bones, scale, pivot bone] (vertices move by their total weight on those bones)
+RESHAPE = {
+    # the Teakettler: a smaller face on a leaner, longer body (it read as an orange puffball with a big face)
+    'teakettler': [(['head', 'jaw', 'nose', 'eyeL', 'lidL', 'earL', 'eyeR', 'lidR', 'earR'], (0.84, 0.84, 0.86), 'head'),
+                   (['root', 'chest', 'hips'], (0.86, 0.88, 1.08), 'root')],
+    # the Squonk: a little less of a blob (narrower, the belly up off the ground)
+    'squonk': [(['body', 'belly', 'chest', 'root'], (0.9, 0.93, 1.0), 'body')],
+}
+# output names (the model version's name in the game)
+OUTNAME = {'snag': 'agrosnag'}
 IDS = argv[2:] or list(SPEC)
 
 
@@ -99,6 +110,14 @@ for id in IDS:
     hi = build_high(d, id + '_hi')
     ao = build_armature(d, id)
     skin(hi, ao, d)
+    for bones, sc3, piv in RESHAPE.get(id, []):
+        pb = next(b for b in d['bones'] if b['name'] == piv); P0 = Vector(g2b(pb['pos'])); S = (sc3[0], sc3[2], sc3[1])
+        gi = {hi.vertex_groups[n].index for n in bones if n in hi.vertex_groups}
+        for v in hi.data.vertices:
+            w = sum(g.weight for g in v.groups if g.group in gi)
+            if w < 0.01: continue
+            t = Vector((P0.x + (v.co.x - P0.x) * S[0], P0.y + (v.co.y - P0.y) * S[1], P0.z + (v.co.z - P0.z) * S[2]))
+            v.co = v.co + (t - v.co) * min(1.0, w)
     # the low: a decimated copy (collapse keeps the groups and the UVs)
     lo = hi.copy(); lo.data = hi.data.copy(); lo.name = id
     bpy.context.scene.collection.objects.link(lo)
@@ -149,11 +168,12 @@ for id in IDS:
     bpy.data.objects.remove(hi, do_unlink=True)
     bpy.ops.object.select_all(action='DESELECT'); ao.select_set(True); lo.select_set(True); bpy.context.view_layer.objects.active = ao
     os.makedirs(OUT, exist_ok=True)
-    path = os.path.join(OUT, id + '.glb')
+    oname = OUTNAME.get(id, id)
+    path = os.path.join(OUT, oname + '.glb')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_yup=True, export_apply=False,
                               export_animations=False, export_skins=True, export_all_influences=False, export_def_bones=False,
                               export_image_format='AUTO', export_texcoords=True, export_normals=True, export_tangents=False,
                               export_materials='EXPORT', export_extras=False)
     fur = os.path.join(DUMP, id + '_fur.png')
-    if os.path.exists(fur): shutil.copy(fur, os.path.join(OUT, id + '_fur.png'))
+    if os.path.exists(fur): shutil.copy(fur, os.path.join(OUT, oname + '_fur.png'))
     print('BAKED', id, 'tris', n0, '->', n1, 'size', round(size, 2), os.path.getsize(path) // 1024, 'KB')

@@ -631,7 +631,8 @@ export class FPArms {
     // the object low and close but well in view (view space y: the screen's bottom edge is ~0.55 z below the
     // eye), lower the heavier it is; a long log rides higher so the hands under it stay on screen
     const zc = 0.4 + hz;
-    const yc = long ? -0.1 - Math.min(0.03, h.mass * 0.001) : -0.15 - Math.min(0.05, hy * 0.2) - Math.min(0.03, h.mass * 0.001);
+    // a big box or round rides lower so you can see past it (its top edge about at the middle of the lower half)
+    const yc = long ? -0.1 - Math.min(0.03, h.mass * 0.001) : -0.15 - Math.min(0.05, hy * 0.2) - Math.min(0.03, h.mass * 0.001) - Math.max(0, hy - 0.11) * 0.55;
     const pose = new THREE.Matrix4().compose(V(0, yc, zc).add(e), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.1, 0, 0)), new THREE.Vector3(1, 1, 1));
     const gR = new THREE.Matrix4(), gL = new THREE.Matrix4();
     const q = new THREE.Quaternion();

@@ -58,6 +58,8 @@ export interface PaintOpts {
   detail?: 'fur' | 'skin' | 'bark' | null;
   /** its scale (m per tile) and strength (default 0.12 m fur, 0.09 skin, 0.6 bark; 1) */
   detailScale?: number; detailK?: number;
+  /** tone down saturated reds (0..1): a mouth that read as a cartoon gape becomes dark, wet flesh */
+  tameReds?: number;
   style?: PaintStyle;
   /** the fur's lie in model space (default: back and a little down) */
   flow?: [number, number, number];
@@ -438,6 +440,16 @@ export function handPaint(inp: PaintIn): PaintOut {
     }
   }
 
+  // ---- saturated reds toned down to dark flesh
+  if (o.tameReds) {
+    for (let k = 0; k < N; k++) {
+      if (!covered[k]) continue;
+      const r = out[k * 3], g = out[k * 3 + 1], b = out[k * 3 + 2], mx = Math.max(g, b);
+      if (r < 0.2 || r < mx * 1.35) continue;
+      const sat = clamp((r - mx) / r * 1.6, 0, 1) * o.tameReds, L = r * 0.3 + g * 0.59 + b * 0.11;
+      out[k * 3] += (L * 1.05 - r) * sat; out[k * 3 + 1] += (L * 0.72 - g) * sat; out[k * 3 + 2] += (L * 0.68 - b) * sat;
+    }
+  }
   // ---- photographed micro-detail (fur, hide, bark) over a procedurally painted page: triplanar, seamless
   if (pos && inp.detail && o.detail) {
     const D = inp.detail, sc = 1 / (o.detailScale ?? (o.detail === 'fur' ? 0.12 : o.detail === 'skin' ? 0.09 : 0.6)), kd = (o.detailK ?? 1) * 2;

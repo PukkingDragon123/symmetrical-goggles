@@ -283,5 +283,6 @@ const TK_FUR = furZones([
   ...[1, -1].map((s) => ({ piece: /^skull$/, a: [s * TK_EYE[0], TK_EYE[1], TK_EYE[2]] as V3, r: EYE_R * 1.6, soft: 0.3, bare: true, len: 0 })),
   { piece: /^[fh]leg[LR]$/, y: [-1, 0.02], bare: true, len: 0 },
 ]);
-export const TK_FUR_SPEC = { length: 0.04, shells: 12, comb: [0, -0.35, -0.6] as [number, number, number], clump: 5, clumpPull: 0.5, density: 0.9, rootDark: 0.55, tipK: 0.6, droop: 0.3, hz: 3.2, fins: 0.5, springs: [{ bones: ['tail1'], hz: 2.6, inertia: 1.4 }, { bones: ['earL', 'earR'], hz: 5 }] };
+// r7-wild: shorter, sleeker, clumped like a real marten's guard hairs (it read as an orange puffball)
+export const TK_FUR_SPEC = { length: 0.028, shells: 12, comb: [0, -0.4, -0.85] as [number, number, number], clump: 6, clumpPull: 0.75, density: 0.85, rootDark: 0.5, tipK: 0.35, droop: 0.3, hz: 3.2, fins: 0.5, springs: [{ bones: ['tail1'], hz: 2.6, inertia: 1.4 }, { bones: ['earL', 'earR'], hz: 5 }] };
 export type { Chart, Piece };

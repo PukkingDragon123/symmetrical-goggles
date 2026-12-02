@@ -302,7 +302,7 @@ export class HeadRig {
     // ---- glasses and a hat (rigid on the head bone)
     const headJ = new THREE.Vector3(J.head[0], J.head[1], J.head[2]);
     if (spec.glasses) { const gl = buildGlasses(spec.glasses, { eyeL: lm('eyeL'), eyeR: lm('eyeR'), earL: lm('earL'), earR: lm('earR'), noseTip: lm('noseTip'), browMid: lm('browMid'), occiput: lm('occiput'), eyeR0: er }, headJ); human.b.head.add(gl); this.extras.push(gl); }
-    if (spec.hat) { const h = buildHat(spec.hat, { P, rows, ND, browY: lm('browMid').y, zc: tz, earL: lm('earL'), earR: lm('earR'), hair: !!R.hair }, headJ); if (h) { human.b.head.add(h); this.extras.push(h); } }
+    if (spec.hat) { const h = buildHat(spec.hat, { P, rows, ND, tris, browY: lm('browMid').y, zc: tz, earL: lm('earL'), earR: lm('earR'), hair: !!R.hair }, headJ); if (h) { human.b.head.add(h); this.extras.push(h); } }
   }
 
   /** beard + moustache shells: offset copies of the jaw / upper lip, strands alpha-cut, thinning outward */
@@ -337,8 +337,9 @@ export class HeadRig {
           const drop = Ly.drop * f * f * (Ly.m === 3 ? 1 : under * (0.4 + 0.6 * m));
           const px = x + nx * L, py = y + ny * L - drop, pz = z + nz * L + drop * 0.25;
           const th = Math.atan2(x - cx, z - cz);
-          const shade = 0.78 + 0.4 * f;
-          const a = Math.pow(m, 1.4) * (1.08 - 0.72 * f);
+          const shade = 0.72 + 0.45 * f;
+          const clump = 0.72 + 0.5 * (((r * 2654435761) >>> 0) / 4294967296);   // clumps: some places thicker
+          const a = Math.pow(m, 1.4) * (1.08 - 0.72 * f) * clump;
           const id = pushV(px, py, pz, nx, ny, nz, th * 1.9 + sh * 0.37, -py * 5.2 + sh * 0.13, shade, shade, shade, a, false);
           used.set(r, id);
           for (let k = 0; k < MORPHS.length; k++) { mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]); mnrm[k].push(0, 0, 0); }

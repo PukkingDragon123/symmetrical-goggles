@@ -383,9 +383,13 @@ export class Hands {
   /** what letting go would do: a drop target that takes it, or a surface within reach (ghost + label) */
   private computeAim(h: CarryState, origin: THREE.Vector3, dir: THREE.Vector3): Aim | null {
     const g = this.g;
-    // 1. a drop target under the crosshair
+    // 1. a drop target under the crosshair (or its pick volume just behind the first thing hit: a till's hit box sits
+    //    a few centimetres inside the counter clutter)
+    let first = -1;
     for (const hit of this.hits) {
       if (!shown(hit.object)) continue;
+      if (first < 0) first = hit.distance;
+      if (hit.distance > first + 0.4) break;
       const tg = findDropTarget(hit.object, h.id, h.obj);
       if (tg) {
         if (hit.distance > (tg.t.reach ?? 2.4)) break;
@@ -396,8 +400,6 @@ export class Hands {
         else restPose(hit.point, cur.q, h.box, p, q);
         return { kind: 'target', p, q, target: tg, point: hit.point.clone(), label: tg.t.label?.(h.id) ?? 'Set it here', into: !!tg.t.into };
       }
-      // see through tiny clutter right at the hand, stop at the first real thing
-      if (hit.distance > 0.25) break;
     }
     // 2. a surface you could set it on (the physics world: floors, tables, shelves, the ground)
     let hit: { point: THREE.Vector3; normal: THREE.Vector3 } | null = physics.ready ? physics.ray(origin, dir, 2.7, NO_HIT) : null;

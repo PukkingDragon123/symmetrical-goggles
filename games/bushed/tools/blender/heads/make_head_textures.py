@@ -261,29 +261,38 @@ HAIR = {'short': 'short02/short02_diffuse.png', 'crew': 'short04/short04_diffuse
         'ponytail': 'ponytail01/ponytail01_diffuse.png', 'bob': 'bob02/bob02_diffuse.png'}
 for k, f in HAIR.items():
     grey_card(os.path.join(SYS, 'hair', f), os.path.join(OUT, 'hair_%s.png' % k), 512)
-for k, f in (('bushy', 'eyebrow009/eyebrow009.png'), ('male', 'eyebrow012/eyebrow012.png'), ('female', 'eyebrow003/eyebrow003.png'), ('thin', 'eyebrow010/eyebrow010.png')):
+for k, f in (('bushy', 'eyebrow009/eyebrow009.png'), ('male', 'eyebrow012/eyebrow012.png'), ('female', 'eyebrow001/eyebrow001.png'), ('thin', 'eyebrow010/eyebrow010.png')):
     grey_card(os.path.join(SYS, 'eyebrows', f), os.path.join(OUT, 'brow_%s.png' % k), 256)
 for k, f in (('male', 'eyelashes01/eyelashes01.png'), ('female', 'eyelashes02/eyelashes02.png')):
     im = Image.open(os.path.join(SYS, 'eyelashes', f)).convert('RGBA').resize((256, 256), Image.LANCZOS)
     im.save(os.path.join(OUT, 'lash_%s.png' % k), optimize=True)
 
-# beard strands: many thin, slightly wavy strokes running down the texture, light at the tips
+# beard strands: short curly strands in clumps, mostly running down but leaning and curling, light at the tips
 B = 256
-bimg = np.zeros((B, B, 4), np.float32)
-yy = np.arange(B)
-for i in range(900):
-    x = rng.random() * B; y0 = rng.random() * B; L = 20 + rng.random() * 60; amp = rng.random() * 2.5; ph = rng.random() * 6.28
-    g = 0.55 + rng.random() * 0.45
-    for t in np.linspace(0, 1, int(L)):
-        y = int(y0 + t * L) % B
-        xx = int(x + amp * math.sin(ph + t * 4) + t * (rng.random() - 0.5) * 2) % B
-        a = 0.9 * (1 - t * 0.6)
-        bimg[y, xx, :3] = np.maximum(bimg[y, xx, :3], g * (0.75 + 0.25 * t))
-        bimg[y, xx, 3] = max(bimg[y, xx, 3], a)
-bimg[..., 3] = np.clip(blur(bimg[..., 3], 0.5) * 1.6, 0, 1)
-rgb = bimg[..., :3]; al = bimg[..., 3]
-fill = blur(rgb * al[..., None], 3) / np.maximum(blur(al, 3), 1e-3)[..., None]
-bimg[..., :3] = np.where(al[..., None] > 0.05, rgb / np.maximum(al[..., None], 0.3), fill)
+acc_a = np.zeros((B, B), np.float32); acc_c = np.zeros((B, B), np.float32)
+for clump in range(110):
+    cx, cy = rng.random() * B, rng.random() * B
+    lean = (rng.random() - 0.5) * 0.9
+    for i in range(18):
+        x, y = cx + rng.normal(0, 5), cy + rng.normal(0, 5)
+        L = 10 + rng.random() * 26
+        ang = math.pi / 2 + lean + rng.normal(0, 0.25)
+        curl = rng.normal(0, 0.012)
+        g = 0.5 + rng.random() * 0.5
+        n = int(L * 1.5)
+        for k in range(n):
+            t = k / n
+            a_ = ang + curl * k
+            x += math.cos(a_) * 0.67; y += math.sin(a_) * 0.67
+            xi, yi = int(x) % B, int(y) % B
+            al = 0.95 * (1 - t * 0.55)
+            if al > acc_a[yi, xi]: acc_a[yi, xi] = al; acc_c[yi, xi] = g * (0.7 + 0.45 * t)
+acc_a = np.clip(blur(acc_a, 0.45) * 1.9, 0, 1)
+col = acc_c / np.maximum(blur((acc_c > 0).astype(np.float32), 0.45) * 1.0, 0.3)
+fill = blur(acc_c, 3) / np.maximum(blur((acc_c > 0).astype(np.float32), 3), 1e-3)
+colr = np.where(acc_c > 0, acc_c, fill)
+colr = np.clip(blur(colr, 0.4), 0, 1)
+bimg = np.stack([colr, colr, colr, acc_a], -1)
 Image.fromarray((np.clip(bimg, 0, 1) * 255).astype(np.uint8), 'RGBA').save(os.path.join(OUT, 'beard.png'), optimize=True)
 
 json.dump(man, open(os.path.join(OUT, 'heads.json'), 'w'), indent=1)

@@ -96,8 +96,8 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
     }
     // stubble / the shadow of a shaved beard
     const bc = R.beardCol.map((v) => v * 0.7);
-    layer(g, beard, bc, R.stubble * 0.85);
-    layer(g, must, bc, R.mustStubble * 0.85);
+    layer(g, beard, bc, R.stubble * (R.beardLen > 0 ? 0.85 : 0.55));
+    layer(g, must, bc, R.mustStubble * (R.must !== 'none' ? 0.8 : 0.55));
     tex.needsUpdate = true;
     // realistic low-poly: crisp texels close up, mipmapped at range (subtle -> 512 px, strong -> 256, off -> 1024)
     crunchTexture(tex, 512);
