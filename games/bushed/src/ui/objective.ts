@@ -20,9 +20,7 @@ const STYLE = `
 .bobj.is-hidden { opacity: 0 !important; transition-duration: .25s; }
 .bobj__mark { flex: none; position: relative; width: 2px; border-radius: 2px; margin: 4px 0 3px; background: linear-gradient(var(--ui-brass), rgba(226,184,120,.15)); transform-origin: top; }
 .bobj.is-new .bobj__mark { animation: bobj-rib 1.1s var(--ui-ease-out); }
-.bobj.is-new .bobj__mark::after { content: ''; position: absolute; left: -4px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: var(--ui-brass); filter: blur(4px); animation: bobj-glow 2.6s ease-out; opacity: 0; }
 @keyframes bobj-rib { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes bobj-glow { 0%, 30% { opacity: .9; } 100% { opacity: 0; } }
 .bobj.is-done .bobj__mark { background: var(--ui-brass); }
 .bobj__text { display: flex; flex-direction: column; min-width: 0; }
 .bobj__k { display: flex; align-items: center; gap: .7em; font-size: calc(12px * var(--ui-scale)); font-weight: 600; letter-spacing: .2em; font-variant: small-caps; text-transform: lowercase;

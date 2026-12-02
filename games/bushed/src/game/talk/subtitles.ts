@@ -23,8 +23,7 @@ const css = `
 #talk-sub.you .line { color: #eef0ea; }
 #talk-sub.creature .line { font-style: italic; font-variation-settings: var(--ui-wonk); color: #d4dfc0; letter-spacing: .02em; }
 #talk-sub .hint { display: inline-block; margin-left: .55em; vertical-align: .1em; font-size: .62em; color: var(--ui-ink-3); opacity: 0; transition: opacity .35s; }
-#talk-sub .hint.on { opacity: .9; animation: talk-nudge 1.6s ease-in-out infinite; }
-@keyframes talk-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+#talk-sub .hint.on { opacity: .75; }
 `;
 
 export class Subtitles {

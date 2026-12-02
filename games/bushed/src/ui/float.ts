@@ -1,5 +1,6 @@
 // Floating words. Everything said, thought or prompted in BUSHED is set in the UI serif (src/ui/type.ts) with soft
-// shadows, and lives either in the world or in one quiet lane of the screen:
+// shadows, clean and still like film subtitles (fades and slow drifts, nothing that bounces), and lives either in the
+// world or in one quiet lane of the screen:
 //   speech  - a caption above whoever said it (NPCs, creatures, the Book), following them, fading with distance;
 //             off screen but in earshot it slides to the screen edge on the speaker's side with a small chevron
 //   thought - one at a time, low in the middle of the view, italic; a queue with priorities (a story beat cuts in
@@ -58,15 +59,14 @@ const CSS = `
 .ft.thought.hi { color: #fff7e6; }
 .ft.toast { left: auto; right: max(22px, calc(env(safe-area-inset-right) + 18px)); top: max(20px, calc(env(safe-area-inset-top) + 16px)); text-align: left;
   display: flex; align-items: center; gap: .7em; font-size: calc(15px * var(--ui-scale)); line-height: 1.3; max-width: min(36vw, calc(380px * var(--ui-scale)));
-  padding: .55em .95em .6em .6em; border-radius: .7em; background: linear-gradient(100deg, rgba(16,12,9,.66), rgba(16,12,9,.38));
-  box-shadow: 0 6px 22px rgba(0,0,0,.28), inset 0 0 0 1px rgba(245,237,219,.08); text-shadow: var(--ui-shadow-soft);
-  opacity: 0; transform: translate(24px, var(--ty, 0px)); transition: opacity .45s var(--ui-ease), transform .55s var(--ui-ease-out); }
+  padding: .5em .9em .55em .7em; border-radius: 2px; background: linear-gradient(100deg, rgba(10,9,8,.62), rgba(10,9,8,.3));
+  text-shadow: var(--ui-shadow-soft);
+  opacity: 0; transform: translate(12px, var(--ty, 0px)); transition: opacity .6s var(--ui-ease), transform .7s var(--ui-ease-out); }
 .ft.toast::before { display: none; }
 .ui-contrast .ft.toast { background: rgba(0,0,0,.86); }
 .ft.toast.in { opacity: 1; transform: translate(0, var(--ty, 0px)); }
 .ft.toast.out { opacity: 0; transform: translate(14px, var(--ty, 0px)); }
-.ft.toast .ic { flex: none; width: 1.9em; height: 1.9em; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 600;
-  color: #1c140c; background: radial-gradient(circle at 35% 30%, #f6d9a0, var(--ui-brass) 60%, #a77a3e); font-size: .95em; box-shadow: 0 1px 3px rgba(0,0,0,.5); }
+.ft.toast .ic { flex: none; align-self: stretch; width: 2px; border-radius: 1px; background: var(--ui-brass); font-size: 0; color: transparent; }
 .ft.toast .tx { font-style: italic; font-variation-settings: var(--ui-wonk); }
 .ft.pop { font-size: calc(16px * var(--ui-scale)); font-weight: 600; color: var(--ui-brass); text-shadow: var(--ui-shadow); letter-spacing: .02em; }
 .ft.label { text-align: left; font-size: calc(17px * var(--ui-scale)); line-height: 1.25; text-shadow: var(--ui-shadow); display: flex; flex-direction: column; gap: .3em; transition: opacity .18s; }

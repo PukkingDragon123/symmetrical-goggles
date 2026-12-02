@@ -1,5 +1,6 @@
-// The words on screen, one voice: a warm old-style serif (Fraunces, soft and a little wonky, like a sign painter's
-// hand) in cream with soft shadows, a brass accent for names and kickers, and an italic for thoughts. Every text UI
+// The words on screen, one voice, set like a film's titles and subtitles: a sharp old-style serif (Fraunces with its
+// softness and wonk axes at zero, optical sizes on) in warm white with soft shadows, a muted brass accent for names
+// and kickers in small caps, and a plain italic for thoughts. Clean, minimal, nothing bouncy. Every text UI
 // (floating words, prompts, objectives, toasts, subtitles, dialogue choices) takes its tokens from here.
 //
 //   ensureUiType()                 once (idempotent): @font-face, the :root tokens, the accessibility classes
@@ -18,11 +19,11 @@ const CSS = `
 :root {
   --ui-serif: ${UI_SERIF};
   --ui-scale: 1;
-  --ui-ink: #f5eddb;
-  --ui-ink-2: rgba(245, 237, 219, .74);
-  --ui-ink-3: rgba(245, 237, 219, .5);
-  --ui-brass: #e2b878;
-  --ui-brass-2: rgba(226, 184, 120, .72);
+  --ui-ink: #f2efe8;
+  --ui-ink-2: rgba(242, 239, 232, .74);
+  --ui-ink-3: rgba(242, 239, 232, .5);
+  --ui-brass: #cfae7e;
+  --ui-brass-2: rgba(207, 174, 126, .72);
   --ui-ember: #f0a35e;
   --ui-night: rgba(12, 10, 8, .62);
   --ui-plate: transparent;
@@ -30,8 +31,8 @@ const CSS = `
   --ui-shadow-soft: 0 1px 2px rgba(0,0,0,.45), 0 2px 12px rgba(0,0,0,.4);
   --ui-ease: cubic-bezier(.22,.61,.36,1);
   --ui-ease-out: cubic-bezier(.16,1,.3,1);
-  --ui-soft: "SOFT" 60, "WONK" 0;
-  --ui-wonk: "SOFT" 80, "WONK" 1;
+  --ui-soft: "SOFT" 0, "WONK" 0;
+  --ui-wonk: "SOFT" 0, "WONK" 0;
 }
 :root.ui-contrast {
   --ui-ink: #ffffff; --ui-ink-2: rgba(255,255,255,.92); --ui-ink-3: rgba(255,255,255,.8);
