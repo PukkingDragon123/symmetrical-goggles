@@ -131,6 +131,8 @@ export class Hands {
   private ctx(point: THREE.Vector3): InteractCtx { return { held: this.heldItem, point, game: this.g.game }; }
 
   equip(item: string | null): void {
+    // the phone is in the hand: what to hold comes back when it is put away
+    if (this.phone) { this.phone.prev = item; return; }
     if (this.busy) return;
     this.cancelReach();
     this.clearHeldVisual();
@@ -192,6 +194,38 @@ export class Hands {
     this.ghost.set(obj);
     if (opts?.drag) (this.held as CarryState).dragging = true;
     g.sound(piece ? 'wood_pickup' : 'pickup', undefined, 0.6);
+  }
+
+  /** the phone in hand (src/phone calls holdPhone): what was held before it */
+  private phone: { obj: THREE.Object3D; prev: string | null } | null = null;
+  get phoneUp(): boolean { return !!this.phone; }
+
+  /**
+   * The phone in one hand, portrait, the thumb by the screen and the other hand free (src/phone positions it; the
+   * hand cradles it where it is). null puts it away and gives the hand back what it held. Whatever was being carried
+   * is set down first (you can't read a phone with a round of birch in your arms); a tool or an item from the belt is
+   * lowered and comes back after.
+   */
+  holdPhone(obj: THREE.Object3D | null): void {
+    const arms = this.g.arms;
+    if (obj) {
+      if (this.phone) { this.phone.obj = obj; return; }
+      this.cancelReach();
+      this.charging = false; this.charge = 0; this.swingT = -1; this.swingStats = null;
+      if (this.placing) { while (this.placing && !stepFlight(this.placing.f, 1)) { /* land it now */ } this.stepPlacing(0); }
+      const h = this.held;
+      let prev: string | null = null;
+      if (h.kind === 'carry' || h.kind === 'drag') this.release('drop');
+      else if (h.kind === 'tool' || h.kind === 'item') { prev = h.item; this.clearHeldVisual(); this.held = { kind: 'none' }; }
+      this.phone = { obj, prev };
+      arms?.setHeld('phone', obj, { own: false, hand: 'R' });
+      return;
+    }
+    if (!this.phone) return;
+    const prev = this.phone.prev;
+    this.phone = null;
+    arms?.setHeld('none');
+    if (prev && this.g.owns(prev)) this.equip(prev);
   }
 
   /** let go of what is carried: it leaves the hand and falls (never inside a wall) */
@@ -388,7 +422,7 @@ export class Hands {
     //    a few centimetres inside the counter clutter)
     let first = -1;
     for (const hit of this.hits) {
-      if (!shown(hit.object)) continue;
+      if (!shown(hit.object) || !solid(hit)) continue;
       if (first < 0) first = hit.distance;
       if (hit.distance > first + 0.4) break;
       const tg = findDropTarget(hit.object, h.id, h.obj);
@@ -409,7 +443,7 @@ export class Hands {
       for (const h3 of this.hits) {
         if (h3.distance > 2.7) break;
         const o3 = h3.object as THREE.Mesh;
-        if (!shown(o3) || (o3 as unknown as THREE.InstancedMesh).isInstancedMesh || !h3.face) continue;
+        if (!shown(o3) || !solid(h3) || (o3 as unknown as THREE.InstancedMesh).isInstancedMesh || !h3.face) continue;
         const n3 = _d.copy(h3.face.normal).transformDirection(o3.matrixWorld);
         if (n3.y > 0.68) { hit = { point: h3.point.clone(), normal: n3.clone() }; break; }
       }
@@ -565,7 +599,7 @@ export class Hands {
     let surface: THREE.Vector3 | null = null;
     let first = -1;
     for (const h of this.hits) {
-      if (!shown(h.object)) continue;
+      if (!shown(h.object) || !solid(h)) continue;
       if (!surface) surface = h.point.clone();
       // look a hand's depth past the first thing hit: invisible ray stand-ins (a building's collider boxes), grass
       // and decals sit flush with what is on them and must not hide it
@@ -582,6 +616,8 @@ export class Hands {
       }
     }
     installDropTargets(g.game);
+    // the phone is up: its own controls have the mouse
+    if (this.phone) { this.aim = null; this.ghost.hide(); return; }
 
     // something on its way out of the hands
     if (this.placing) { this.stepPlacing(dt); return; }
@@ -726,6 +762,7 @@ export class Hands {
   /** label for the crosshair hint */
   get label(): string {
     const h = this.held;
+    if (this.phone) return '';
     if (this.placing) return '';
     if (this.reach) return '';
     if (h.kind === 'drag') return this.dragHeldByMouse ? 'Let go of LMB to drop it' : 'Q  let go';
@@ -751,8 +788,21 @@ export class Hands {
   }
 }
 
+/**
+ * A hit the hands should take notice of: not the air around the eye (dust motes, breath and rain particles, sprites,
+ * anything closer than a few centimetres), only real surfaces.
+ */
+const AIRY = /dust|mote|puff|debris|rain|snow|spark|particle|breath|fly|insect|smoke|fog|mist|beam/i;
+function solid(h: THREE.Intersection): boolean {
+  if (h.distance < 0.12) return false;
+  const o = h.object as THREE.Object3D & { isPoints?: boolean; isSprite?: boolean; isLine?: boolean };
+  if (o.isPoints || o.isSprite || o.isLine) return false;
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (AIRY.test(p.name)) return false;
+  return true;
+}
+
 /** where a ray first meets the terrain surface (heightAt), with the terrain's normal there */
-function groundAlong(o: THREE.Vector3, d: THREE.Vector3, max: number): { point: THREE.Vector3; normal: THREE.Vector3 } | null {
+export function groundAlong(o: THREE.Vector3, d: THREE.Vector3, max: number): { point: THREE.Vector3; normal: THREE.Vector3 } | null {
   let prev = 0;
   for (let t = 0.2; t <= max; t += 0.05) {
     const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;

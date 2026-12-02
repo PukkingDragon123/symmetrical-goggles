@@ -50,9 +50,12 @@ function meanOf(key: string, img: HTMLImageElement, d: HeadData): [number, numbe
   return m;
 }
 
-export interface SkinTex { tex: THREE.CanvasTexture; ready: Promise<void> }
+export interface SkinTex { tex: THREE.CanvasTexture; ready: Promise<THREE.Texture | null> }
 
-/** the person's head texture (flat skin colour now, the composite when the photos have decoded) */
+/**
+ * The person's head texture: a flat skin-coloured placeholder now; `ready` resolves with the composite (a new texture:
+ * a texture's GPU storage keeps its first size, so the placeholder is swapped out rather than resized).
+ */
 export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
   const c = document.createElement('canvas');
   c.width = 4; c.height = 4;
@@ -64,8 +67,9 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
   if (R.scalp) files.push('hl_' + R.scalp + '.png');
   const ready = Promise.all(files.map(headImage)).then((ims) => {
     const [skin, ruddy, beard, must, scalp] = ims;
-    c.width = SIZE; c.height = SIZE;
-    const g = c.getContext('2d')!;
+    const cv = document.createElement('canvas');
+    cv.width = SIZE; cv.height = SIZE;
+    const g = cv.getContext('2d')!;
     g.drawImage(skin, 0, 0, SIZE, SIZE);
     // tone a little toward the person's skin (the body is painted in it): the photo keeps most of its own colour
     const m = meanOf(R.skin, skin, d), s = R.skinRGB;
@@ -99,9 +103,10 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
     const bc = R.beardCol.map((v) => v * 0.7);
     layer(g, beard, bc, R.stubble * (R.beardLen > 0 ? 0.85 : 0.55));
     layer(g, must, bc, R.mustStubble * (R.must !== 'none' ? 0.8 : 0.55));
-    tex.needsUpdate = true;
+    const out = new THREE.CanvasTexture(cv);
+    out.colorSpace = THREE.SRGBColorSpace;
     // realistic low-poly: crisp texels close up, mipmapped at range (subtle -> 512 px, strong -> 256, off -> 1024)
-    crunchTexture(tex, 512);
-  }).catch((e) => console.warn('[heads] skin', e));
-  return { tex, ready: ready as Promise<void> };
+    return crunchTexture(out, 512) as THREE.Texture;
+  }).catch((e) => { console.warn('[heads] skin', e); return null; });
+  return { tex, ready };
 }

@@ -337,10 +337,10 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     // ball cap / hunting cap: a six-panel crown, a curved visor, (hunting cap) ear flaps
     const mat = shared('hat:twill:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: twill(), color: css(col), roughness: 0.88 }));
     const mat2 = shared('hat:twill:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: twill(), color: css(col2), roughness: 0.92 }));
-    const puff = kind === 'trapper' ? 0.004 : 0.0015;
+    const puff = kind === 'trapper' ? 0.0022 : 0.0012;
     const yTop = topY + (kind === 'cap' ? 0.006 : 0.012);
     // the crown stands up a little at the front (a structured panel), rounds over to the button
-    const crownR = (b: number, y: number, th: number) => (domeR(b, y, yTop, 0.3) + puff) * (1 + (kind === 'cap' ? 0.03 : 0.045) * Math.sin(clamp((y - y0) / (yTop - y0), 0, 1) * Math.PI) * (0.55 + 0.45 * Math.cos(th)));
+    const crownR = (b: number, y: number, th: number) => (domeR(b, y, yTop, 0.3) + puff) * (1 + (kind === 'cap' ? 0.03 : 0.03) * Math.sin(clamp((y - y0) / (yTop - y0), 0, 1) * Math.PI) * (0.55 + 0.45 * Math.cos(th)));
     const rings: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
     const K = 14, H = yTop - y0 + 0.004;
     for (let k = 0; k < K; k++) {
@@ -406,7 +406,8 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     if (kind === 'trapper') {
       // ear flaps: quilted panels down over the ears, a fur edge along the bottom
       const earR = skullRadius(f, f.earL.y - 0.03, f.earL.y + 0.03, N, true);
-      const yb = f.earL.y - 0.038;
+      // the flaps tied up: a deep band round the sides and back, sitting just above the ears
+      const yb = Math.max(f.earL.y + 0.012, y0 - 0.032);
       const fur = shared('hat:fur:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: knit(), color: css(col2.map((v) => Math.min(255, v * 1.6 + 40))), roughness: 1 }));
       for (const sx of [1, -1]) {
         const fr: THREE.Vector3[][] = [];
@@ -418,7 +419,7 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
             const u = i / 8, th = th0 + (th1 - th0) * u;
             const b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N;
             const round = Math.sin(u * Math.PI);
-            const r = Math.max(hatR(b, y0), earR[b] + 0.006) + puff + 0.004 * round + 0.005 * t;
+            const r = Math.max(hatR(b, y0), Math.min(earR[b], hatR(b, y0) + 0.01) + 0.004) + puff + 0.003 * round + 0.003 * t;
             const yy = y - (t > 0.8 ? (1 - round) * 0.02 * (t - 0.8) / 0.2 : 0);
             pts.push(V3(Math.sin(th) * r - headJ.x, yy - headJ.y, f.zc + Math.cos(th) * r - headJ.z));
           }

@@ -127,7 +127,8 @@ export class CloseUp {
     const w = on ? e : 0;
     if (w > 0) {
       const places = g as unknown as { store?: { lights?: THREE.Light[] } | null; cabin?: { lights?: THREE.Light[] } | null };
-      for (const list of [places.store?.lights, places.cabin?.lights]) {
+      for (let li = 0; li < 2; li++) {
+        const list = li === 0 ? places.store?.lights : places.cabin?.lights;
         if (!list) continue;
         for (const l of list) {
           const pl = l as THREE.PointLight;
@@ -141,7 +142,11 @@ export class CloseUp {
           const irr = base / Math.pow(d, pl.decay || 2);
           const cap = 2.6;
           const factor = irr > cap ? 1 - w * (1 - cap / irr) : 1;
-          if (factor < 0.999 || f) { const set = base * factor; l.intensity = set; this.flags.set(l, { base, set }); }
+          if (factor < 0.999 || f) {
+            const set = base * factor;
+            l.intensity = set;
+            if (f) { f.base = base; f.set = set; } else this.flags.set(l, { base, set });
+          }
         }
       }
     } else if (this.flags.size) {

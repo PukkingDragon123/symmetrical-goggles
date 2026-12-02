@@ -45,7 +45,7 @@ import { FPBody } from './fp/body';
 import { crunchMaterial } from '../gfx/crunch';
 
 export type HeldKind = 'none' | 'axe' | 'hatchet' | 'maul' | 'saw' | 'chainsaw' | 'bottle' | 'jerky' | 'flashlight' | 'item' | 'book'
-  | 'read' | 'log' | 'two_hand' | 'drag' | 'rifle';
+  | 'read' | 'log' | 'two_hand' | 'drag' | 'rifle' | 'phone';
 export type ArmsAction = 'swing' | 'miss' | 'chop_recover' | 'drink' | 'eat' | 'offer' | 'grab' | 'drop' | 'split' | 'push'
   | 'reach' | 'press' | 'pull' | 'fire' | 'bolt' | 'place';
 export type ReachStyle = 'press' | 'push' | 'pull' | 'grab' | 'turn';
@@ -87,6 +87,8 @@ export interface HeldOpts {
   from?: THREE.Matrix4;
   /** gloves for this hold (default: on for tools and wood) */
   gloves?: boolean;
+  /** which hand holds a one-handed hold that can go either side (the phone) */
+  hand?: 'L' | 'R';
 }
 export interface PlayOpts {
   power?: number; charge?: number;
@@ -218,7 +220,7 @@ interface Hold {
   /** object local -> socket space (or canonical carry frame) */
   place: THREE.Matrix4;
   shape: ObjShape | null;
-  style: GripStyle | 'carry' | 'long' | 'rifle' | 'read' | 'none';
+  style: GripStyle | 'carry' | 'long' | 'rifle' | 'read' | 'phone' | 'none';
   mass: number;
   /** two-hand tools: offset of the left socket from the right one, in the right socket's frame */
   lOff: THREE.Vector3 | null;
@@ -355,7 +357,7 @@ export class FPArms {
    */
   setHeld(kind: HeldKind, obj?: THREE.Object3D, opts: HeldOpts = {}) {
     if (!obj && kind === 'two_hand') obj = this.adopt() ?? undefined;
-    const special = (k: HeldKind) => k === 'two_hand' || k === 'log' || k === 'drag' || k === 'read';
+    const special = (k: HeldKind) => k === 'two_hand' || k === 'log' || k === 'drag' || k === 'read' || k === 'phone';
     // rapid slot switching: while the old thing is still going down, only what comes up changes
     if (this.dip && this.dip.phase === 'out' && !opts.instant && !special(kind) && (!obj || !obj.parent)) {
       const P = this.dip.pending;
@@ -373,7 +375,7 @@ export class FPArms {
     const gloveFlip = (opts.gloves ?? (['axe', 'maul', 'hatchet', 'saw', 'chainsaw'].includes(kind) || !!obj?.userData.woodPiece)) !== this.fp.gloved && !obj?.parent;
     if (gloveFlip && this.action && !special(kind) && !special(prev.kind)) { this.action = null; this.reachT = null; }
     const swap = !opts.instant && visible && !this.first && kind !== prev.kind && !this.action
-      && ![prev.kind, kind].some((k) => k === 'two_hand' || k === 'log' || k === 'drag' || k === 'read')
+      && ![prev.kind, kind].some((k) => special(k))
       && (prev.obj !== null || obj !== undefined) && (!obj || !obj.parent) && !prevGone;
     // the old object: keep showing it while it dips out, unless the game has already put it somewhere else
     if (this.dip?.old) { this.dip.old.removeFromParent(); }
@@ -486,6 +488,10 @@ export class FPArms {
         break;
       case 'read':
         if (s && obj) { h.side = 'carry'; h.style = 'read'; h.own = false; this.placeRead(h); h.wrap.L = h.wrap.R = { opp: 0.5, maxCurl: 0.6, squeeze: 0.05 }; }
+        break;
+      case 'phone':
+        // the phone places itself (src/phone); one hand cradles it where it is
+        if (s && obj) { h.side = 'carry'; h.style = 'phone'; h.own = false; this.placePhone(h, opts.hand ?? 'R'); }
         break;
     }
     // held things are drawn by the viewmodel, which the central crunch pass skips: same texel look as the world
@@ -722,6 +728,29 @@ export class FPArms {
     this.carryPose.copy(pose);
   }
 
+  /**
+   * A phone in portrait in one hand, where the phone puts itself: it lies in the palm, the fingers come round the far
+   * edge, the thumb rests by the screen's near edge ready to scroll; the other hand is free. Object frame: x right,
+   * y up, z out of the screen.
+   */
+  private placePhone(h: Hold, side: 'L' | 'R') {
+    const s = h.shape!;
+    const F = new THREE.Matrix4().makeBasis(axisVec(0), axisVec(1), axisVec(2)).setPosition(s.center);
+    h.place.copy(F.invert());
+    const hx = s.size.x / 2, hy = s.size.y / 2, hz = s.size.z / 2;
+    const sx = side === 'R' ? 1 : -1;              // the holding hand's side, in the phone's x
+    const q = new THREE.Quaternion();
+    // the palm on the back, low and toward the holding side, facing the phone; fingers across the back and round
+    const n = new THREE.Vector3(-sx * 0.22, 0.05, 1).normalize();
+    const f = new THREE.Vector3(-sx * 0.82, 0.55, 0.06).normalize();
+    handQ(side, f, n, q).multiply(this.sockets[side].quaternion);
+    // the socket sits a finger's depth in front of the palm: the palm then rests against the back
+    const c = new THREE.Vector3(sx * hx * 0.28, -hy * 0.42, -hz - PALM_GAP).addScaledVector(n, 0.017);
+    const g = new THREE.Matrix4().compose(c, q, new THREE.Vector3(1, 1, 1));
+    h.carry = { pose: new THREE.Matrix4(), gR: side === 'R' ? g : null, gL: side === 'L' ? g : null, size: s.size.clone() };
+    h.lOff = null;
+  }
+
   /** a sheet / open book the game holds up in front of you: hands on its lower corners, where it is */
   private placeRead(h: Hold) {
     const s = h.shape!;
@@ -944,7 +973,7 @@ export class FPArms {
         p.L.p.copy(at(-0.2, -0.27, 0.52)); p.L.q.copy(toolQ(V(0.06, 0.08, 1), V(0.4, 0.9, 0.1))); p.L.grip = G_HANDLE.slice(); p.L.w = 1;
         restR();
         break;
-      case 'two_hand': case 'rifle': case 'read': {
+      case 'two_hand': case 'rifle': case 'read': case 'phone': {
         const C = H.carry;
         if (!C) { restL(); restR(); break; }
         const pose = this.carryPose;
@@ -957,7 +986,7 @@ export class FPArms {
             _m.compose(p0.lerp(p1, a), q0.slerp(q1, a), _z.set(1, 1, 1));
           }
           pose.copy(_m);
-        } else if (kind === 'read') {
+        } else if (kind === 'read' || kind === 'phone') {
           // where the game holds it, in body space
           const o = H.obj!;
           o.updateWorldMatrix(true, false); this.mesh.updateWorldMatrix(true, false);
@@ -967,8 +996,12 @@ export class FPArms {
           // turned in the hands: about the object's own up, tipped toward / away from you
           if (Math.abs(this.turnSY) + Math.abs(this.turnSX) > 1e-4) pose.multiply(_hm.makeRotationFromEuler(_he.set(this.turnSX, this.turnSY, 0, 'YXZ')));
         }
-        if (C.gR) this.onObject(p.R, pose, C.gR, kind === 'rifle' ? [0.85, 0.35, 0.85, 0, 0] : G_FLAT);
-        if (C.gL) this.onObject(p.L, pose, C.gL, G_FLAT);
+        const gPhone = [0.56, 0.5, 0.32, 0.06, 0.18];
+        if (C.gR) this.onObject(p.R, pose, C.gR, kind === 'rifle' ? [0.85, 0.35, 0.85, 0, 0] : kind === 'phone' ? gPhone : G_FLAT);
+        else if (kind === 'phone') restR();
+        if (C.gL) this.onObject(p.L, pose, C.gL, kind === 'phone' ? gPhone : G_FLAT);
+        else if (kind === 'phone') restL();
+        if (kind === 'phone') { p.R.w = p.L.w = 0; }
         p.clavL = p.clavR = kind === 'two_hand' ? 0.12 : 0.04;
         break;
       }
@@ -1441,7 +1474,7 @@ export class FPArms {
     }
     // object-first holds: the object rides the same motion on its own weighted spring, the hands stay on it
     const Hd = this.hold;
-    if (Hd.carry && Hd.side === 'carry' && Hd.kind !== 'read') {
+    if (Hd.carry && Hd.side === 'carry' && Hd.kind !== 'read' && Hd.kind !== 'phone') {
       const cp = this.carryPose;
       const pp = new THREE.Vector3(), pq = new THREE.Quaternion();
       cp.decompose(pp, pq, _z);

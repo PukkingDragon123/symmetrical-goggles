@@ -412,7 +412,7 @@ def desk(g, rec):
     rec.anchor('journal_desk', x0 + 0.85, h, (z0 + z1) / 2 + 0.02, math.pi)
     # on the desk: oil lamp, spectacles, letters, pocket watch, the standing photo, a notebook and pencil
     P.place('cabin_interior', 'vintage_oil_lamp', x0 + 0.18, h, z1 - 0.16, ry=0.3, s=0.55)
-    rec.light('desk_lamp', 'point', x0 + 0.18, h + 0.3, z1 - 0.16, [1.0, 0.62, 0.3], 1.4, 5.0, 2.0, False, role='lamp')
+    rec.light('desk_lamp', 'point', x0 + 0.18, h + 0.3, z1 - 0.16, [1.0, 0.62, 0.3], 0.8, 5.0, 2.0, False, role='lamp')
     rec.anchor('desk_flame', x0 + 0.18, h + 0.24, z1 - 0.16)
     P.place('cabin_interior', 'standing_picture_frame_01', x0 + 0.45, h, z1 - 0.08, ry=math.pi - 0.25, s=0.9)
     P.place('cabin_interior', 'round_spectacles', x0 + 0.52, h + 0.002, z0 + 0.2, ry=2.6, s=1.0)
@@ -676,7 +676,7 @@ def lanterns(g, rec, tbl):
         g.tube('metal', [(x, beam_y - 0.1, z), (x, y + 0.36, z)], 0.003, seg=4)
         g.tube('metal', [(x - 0.02, beam_y - 0.1, z), (x, beam_y - 0.12, z + 0.02), (x + 0.02, beam_y - 0.1, z)], 0.006, seg=4)
     P.place('cabin_interior', 'Lantern_01', x, y, z, ry=0.4, s=1.2)
-    rec.light('lantern', 'point', x, y + 0.16, z, [1.0, 0.6, 0.3], 2.6, 7.5, 2.0, True, role='lamp')
+    rec.light('lantern', 'point', x, y + 0.16, z, [1.0, 0.6, 0.3], 1.5, 7.5, 2.0, True, role='lamp')
     rec.anchor('lantern_flame', x, y + 0.12, z)
 
 

@@ -94,6 +94,7 @@ export class HeadRig {
   private hair: THREE.Mesh | null = null;
   private cardsMat: THREE.Material | null = null;
   private lod = -1;
+  private disposed = false;
 
   constructor(readonly human: Human, look: HumanLook, d: HeadData) {
     const P = human.P, J = human.J, spec = human.spec;
@@ -306,6 +307,7 @@ export class HeadRig {
     const sk = skinTexture(d, R);
     const skinMat = this.skinMat = new THREE.MeshStandardMaterial({ map: sk.tex, roughness: 0.58, metalness: 0 });
     skinMat.name = 'head:skin';
+    void sk.ready.then((t) => { if (!t || this.disposed) { t?.dispose(); return; } const old = skinMat.map; skinMat.map = t; old?.dispose(); });
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
     const beardTex = headTex('beard.png'); beardTex.wrapS = beardTex.wrapT = THREE.RepeatWrapping;
@@ -360,7 +362,7 @@ export class HeadRig {
     const mouth = new THREE.Vector3(rows[d.lm.mouth * 3], rows[d.lm.mouth * 3 + 1], rows[d.lm.mouth * 3 + 2]);
     const layers: { m: number; len: number; drop: number; shells: number }[] = [];
     if (R.beardLen > 0) layers.push({ m: 2, len: R.beardLen, drop: R.beardDrop, shells: R.beardLen > 0.013 ? 6 : 4 });
-    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.0065 : 0.004, drop: R.must === 'walrus' ? 0.012 : 0.003, shells: R.must === 'walrus' ? 6 : 4 });
+    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.0085 : 0.004, drop: R.must === 'walrus' ? 0.015 : 0.003, shells: R.must === 'walrus' ? 7 : 4 });
     if (!layers.length) return;
     const start = idx.length;
     const cx = 0, cz = P.hcz;
@@ -459,6 +461,7 @@ export class HeadRig {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.mesh.removeFromParent();
     this.mesh.geometry.dispose();
     for (const m of this.mats) m.dispose();

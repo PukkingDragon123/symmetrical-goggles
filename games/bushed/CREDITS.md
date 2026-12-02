@@ -305,6 +305,23 @@ no third-party model, texture or sound files are used.
   clothing (plaid and wool shirts, suspenders, parkas, mackinaws, vests, toques, trapper caps, logger boots, gloves),
   beards and the NPC clips were added for BUSHED. An earlier version used lofted humans from the author's
   **Limbophobia** by way of **Blobfish**.
+* **Heads and faces (round 7, r7-faces: `public/assets/humans/`, `src/humans/head/`).** Every person's head, face,
+  eyes, eyebrows, eyelashes, hair, teeth and tongue come from **MakeHuman** (makehumancommunity.org), all released
+  under **CC0 1.0** (September 2020; copyright holders at release: Data Collection AB, Joel Palmius, Jonas Hauquier;
+  original targets Manuel Bastioni):
+  * the base mesh `hm08` (`makehuman/data/3dobjs/base.obj`), its shape targets (`targets/macrodetails`, `head`,
+    `chin`, `cheek`, `nose`, `mouth`, `ears`, `eyes`, `eyebrows`, `forehead`, `neck`) and expression units
+    (`targets/expression/units/caucasian`), and the low-poly eye (`eyes/low-poly`), from
+    [github.com/makehumancommunity/makehuman](https://github.com/makehumancommunity/makehuman) (`LICENSE.ASSETS.md`: CC0);
+  * the system assets pack `makehuman_system_assets_cc0.zip` from
+    [files.makehumancommunity.org](https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/): skins
+    (young / middle-aged / old, caucasian, asian, african, male and female photo-based diffuse maps), eye textures,
+    eyebrows 001, 009, 010, 012, eyelashes 01 and 02, hair short02, short03, short04, ponytail01 and bob02 (cards).
+  Built by `tools/blender/heads/build_heads.py` (Blender: head cut at the neck, decimated to ~3.4k triangles, sparse
+  shape and expression deltas, attachments bound to the decimated head) and `make_head_textures.py` (the head's UV
+  islands repacked to 1024 px, the painted scalp hair cleaned off, alpha layers for scalp hair, stubble and ruddy
+  skin, greyed hair cards, a procedural strand texture for beards). Glasses, hats (knit toque, ball cap, hunting cap),
+  beard and moustache shells and the knit / twill textures are procedural (BUSHED code).
 * The arms viewer on `humans.html?arms=1` loads the props listed above (`wooden_axe.glb`, `hatchet.glb`,
   `sledgehammer_01.glb`, `vintage_flashlight.glb`, `wine_bottle_bordeaux.glb`, `handsaw_wood.glb`) when present.
 * The first-person hand system and movement feel (`src/player/arms.ts`, `src/player/fp/`, `src/player/player.ts`) are

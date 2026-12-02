@@ -106,7 +106,7 @@ W.__setup = async (o: { scene: 'store' | 'out'; hour?: number; who?: string[] })
   // the dialogue camera on a fake game: you stand 1.3 m in front of whoever is on stage
   const { CloseUp } = await import('../game/talk/closeup');
   const fwd = new THREE.Vector3(Math.sin(stageYaw), 0, Math.cos(stageYaw)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
-  const you = stage.clone().addScaledVector(fwd, o.scene === 'store' ? 1.3 : 1.3).addScaledVector(side, o.scene === 'store' ? -0.25 : 0);
+  const you = stage.clone().addScaledVector(fwd, Number(q.get('youd') ?? 1.3)).addScaledVector(side, Number(q.get('yous') ?? 0));
   fake = { mode: 'walk', camera, scene, player: { pos: you }, R, store: o.scene === 'store' ? place : null, cabin: null, arms: null, flashlight: null, sky, hands: null, toolModel: () => null };
   cu = new CloseUp(fake as unknown as Game);
   if (q.has('nodof')) cu.dofEnabled = false;
@@ -152,7 +152,13 @@ W.__talk = async (o: { who: string; line?: string; tags?: string[]; frames?: num
   cu!.line('npc', o.line ?? 'I am sorry. I was not there for the funeral.', new Set(o.tags ?? ['close']));
   m.anim.talking = true;
   cu!.snap();
-  for (let i = 0; i < (o.frames ?? 24); i++) step(1 / 30, i >= (o.frames ?? 24) - 3);
+  // as npcs.ts does: the person looks at your stand-in while you talk
+  const eyes = new THREE.Vector3();
+  for (let i = 0; i < (o.frames ?? 24); i++) {
+    const y = cu!.you;
+    if (y?.root.visible) m.anim.lookAt(y.bones.head.getWorldPosition(eyes).setY(eyes.y + 0.08));
+    step(1 / 30, i >= (o.frames ?? 24) - 3);
+  }
   return cu!.shotKind;
 };
 W.__expr = (who: string, name: string) => { people[who]?.anim.expression(name, 0); };

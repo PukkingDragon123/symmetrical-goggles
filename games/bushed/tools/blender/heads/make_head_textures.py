@@ -272,12 +272,12 @@ B = 256
 acc_a = np.zeros((B, B), np.float32); acc_c = np.zeros((B, B), np.float32)
 for clump in range(240):
     cx, cy = rng.random() * B, rng.random() * B
-    lean = (rng.random() - 0.5) * 0.9
+    lean = (rng.random() - 0.5) * 1.3
     for i in range(18):
         x, y = cx + rng.normal(0, 5), cy + rng.normal(0, 5)
         L = 10 + rng.random() * 26
         ang = math.pi / 2 + lean + rng.normal(0, 0.25)
-        curl = rng.normal(0, 0.012)
+        curl = rng.normal(0, 0.03)
         g = 0.45 + rng.random() * 0.45
         n = int(L * 1.5)
         for k in range(n):

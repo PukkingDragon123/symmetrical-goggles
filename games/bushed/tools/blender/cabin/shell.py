@@ -232,7 +232,7 @@ def openings(g, rec):
                 window_sash(g, rng, w, y0, y1, o.get('panes', (2, 2)))
                 # lamplight spilling out of the window at night (a spot just outside the glass, aimed out and down)
                 rec.push(M)
-                rec.light(o['name'] + '_spill', 'spot', 0, (y0 + y1) / 2, R + 0.08, [1.0, 0.62, 0.3], 7.0, 9.0, 1.6, False, role='spill',
+                rec.light(o['name'] + '_spill', 'spot', 0, (y0 + y1) / 2, R + 0.3, [1.0, 0.62, 0.3], 3.5, 9.0, 1.6, False, role='spill',
                           target=[float(v) for v in (M[:3, :3] @ np.array((0, 0.0, 3.2)) + M[:3, 3])])
                 rec.pop()
             else:

@@ -77,11 +77,12 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
   // ---- hair
   const st = L.hair.style;
   // a horseshoe of short white hair reads best as the scalp layer alone (cards would stand off the skull like wings)
-  const hairCards: HairCards = st === 'bald' || st === 'receding' ? null : st === 'short' ? 'short' : st === 'crew' ? 'crew' : st === 'shaggy' ? 'shaggy'
-    : st === 'ponytail' ? 'ponytail' : st === 'thin' ? 'thin' : 'short';
-  const hairTex = hairCards === 'thin' ? 'crew' : hairCards;
+  // (thin white hair too: sparse cards read as patches on an old man's crown)
+  const hairCards: HairCards = st === 'bald' || st === 'receding' || st === 'thin' ? null : st === 'short' ? 'short' : st === 'crew' ? 'crew' : st === 'shaggy' ? 'shaggy'
+    : st === 'ponytail' ? 'ponytail' : 'short';
+  const hairTex = hairCards;
   const scalp: ScalpLayer = st === 'bald' ? 'reced' : st === 'receding' ? 'reced' : st === 'thin' ? 'thin' : 'scalp';
-  const scalpAmt = st === 'bald' ? 0.35 : st === 'thin' ? 0.8 : st === 'receding' ? 1.15 : 1;
+  const scalpAmt = st === 'bald' ? 0.35 : st === 'thin' ? 1.1 : st === 'receding' ? 1.15 : 1;
   const hc = hex(L.hair.color);
   const hairCol = mix(hc, [hc[0] * 0.92, hc[1] * 0.92, hc[2] * 0.92], 1);
   // ---- facial hair
