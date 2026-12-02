@@ -425,8 +425,9 @@ function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: numbe
       return Math.hypot(p.x - (ox + dx * s), p.z - (oz + dz * s));
     },
     /** the leaf stops this far from the player's axis: capsule radius + half the leaf + a margin wider than the
-     *  character controller's skin, so the kinematic leaf never gets to shove you */
-    stopAt: 0.3 + t / 2 + 0.08,
+     *  character controller's contact distance, so the kinematic leaf never gets to shove you (measured: the capsule
+     *  starts to give way with the leaf ~0.14 m short of touching) */
+    stopAt: 0.3 + t / 2 + 0.22,
     hits(ang: number, p: THREE.Vector3): boolean { return ctl.dist(ang, p) < ctl.stopAt; },
     update(dt: number) {
       // the player in the door's parent frame

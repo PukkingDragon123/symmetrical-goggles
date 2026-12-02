@@ -240,6 +240,11 @@ def openings(g, rec):
                 with g.tinted((0.75, 0.7, 0.62)):
                     g.boxat('wood', 0, FLOOR - 0.005, 0.02, w + 0.06, 0.04, dep + 0.06, grain='x', bevel=0.006)
                 door_info = dict(M=M, w=w, y0=y0, y1=y1)
+                # threshold collider: bridges the floor box and the porch deck box under the doorway (without it the
+                # capsule slides into the gap between them and drifts)
+                rec.push(M)
+                rec.box(0, FLOOR / 2, 0.06, w / 2 + 0.06, FLOOR / 2, R + 0.14)
+                rec.pop()
     return door_info
 
 

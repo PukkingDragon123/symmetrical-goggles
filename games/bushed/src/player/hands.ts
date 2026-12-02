@@ -21,6 +21,7 @@ import { input } from '../core/input';
 import { findInteractable, findDropTarget, dropIdOf, type InteractCtx, type Interactable, type DropTarget } from '../game/interact';
 import { WoodPiece } from '../chop/wood';
 import { marks } from '../world/marks';
+import { heightAt } from '../world/layout';
 import { ITEMS, type ToolStats } from '../game/items';
 import { isTwoHand } from '../ui/inventory/slots';
 import { Ghost, viewToWorld, worldToView, localBounds, restPose, clearOf, startFlight, stepFlight, type Flight } from './drag';
@@ -413,6 +414,15 @@ export class Hands {
         if (n3.y > 0.68) { hit = { point: h3.point.clone(), normal: n3.clone() }; break; }
       }
     }
+    // outdoors, the ground itself: march the eye ray against the terrain height (a streamed heightfield patch can be
+    // missing for a frame or two under a fresh spot), then drop a short ray from there onto whatever lies on it
+    if (!hit && !g.game?.indoors) {
+      const gp = groundAlong(origin, dir, 2.7);
+      if (gp) {
+        const top = physics.ready ? physics.ray(_p.copy(gp.point).add(_d.set(0, 0.6, 0)), _d.set(0, -1, 0), 0.75, NO_HIT) : null;
+        hit = top && top.normal.y > 0.68 ? { point: top.point, normal: top.normal } : gp;
+      }
+    }
     if (!hit || hit.normal.y < 0.68) return null;
     const cur = this.carriedWorld(h.obj);
     const p = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -489,6 +499,7 @@ export class Hands {
     this.ghost.update(dt, g.scene);
     // rain on the hands and sleeves (outdoors only)
     setHandsWet(g.game?.indoors ? 0 : (G.uWet?.value ?? 0));
+    this.skinFill();
     if (mode && mode !== this.lastMode) {
       const was = this.lastMode;
       this.lastMode = mode;
@@ -498,6 +509,25 @@ export class Hands {
       else if (mode !== 'walk') { this.cancelReach(); this.charging = false; this.charge = 0; }
     }
     if (this.placing && mode !== 'walk') this.stepPlacing(dt);
+  }
+
+  /**
+   * The viewmodel is lit by its own two lights (game.ts: a hemisphere and a key that follows the sun, dimmed indoors);
+   * indoors and at night that leaves the hands much darker than the world around them. A neutral fill tops the
+   * viewmodel's light up to a steady level so the skin reads the same in the cabin, the store, daylight and dusk.
+   */
+  private fill: THREE.DirectionalLight | null = null;
+  private skinFill(): void {
+    const v = this.g.view;
+    if (!this.fill) { this.fill = new THREE.DirectionalLight(0xfff1e2, 0); this.fill.name = 'skin_fill'; this.fill.position.set(-0.3, 0.7, 0.6); v.add(this.fill); }
+    let lvl = 0;
+    for (const c of v.children) {
+      const l = c as THREE.Light;
+      if (!l.isLight || l === this.fill || (l as THREE.PointLight).isPointLight) continue;
+      const lum = l.color.r * 0.3 + l.color.g * 0.59 + l.color.b * 0.11;
+      lvl += l.intensity * lum * ((l as THREE.HemisphereLight).isHemisphereLight ? 0.55 : 1);
+    }
+    this.fill.intensity += (THREE.MathUtils.clamp(1.25 - lvl, 0, 1.0) - this.fill.intensity) * 0.1;
   }
 
   /** leaving walk mode with something in the hands: wood goes on the truck bed (or at your feet), goods are set down */
@@ -533,9 +563,14 @@ export class Hands {
     this.hits.length = 0;
     this.ray.intersectObjects(this.targets.length ? this.targets : [g.scene], true, this.hits);
     let surface: THREE.Vector3 | null = null;
+    let first = -1;
     for (const h of this.hits) {
       if (!shown(h.object)) continue;
       if (!surface) surface = h.point.clone();
+      // look a hand's depth past the first thing hit: invisible ray stand-ins (a building's collider boxes), grass
+      // and decals sit flush with what is on them and must not hide it
+      if (first < 0) first = h.distance;
+      if (h.distance > first + 0.3 && h.distance > 0.2) break;
       const f = findInteractable(h.object);
       if (f) {
         const reach = f.it.reach ?? 2.2;
@@ -545,7 +580,6 @@ export class Hands {
         }
         break;
       }
-      if (h.distance > 0.2) break;
     }
     installDropTargets(g.game);
 
@@ -715,6 +749,24 @@ export class Hands {
     if (h.kind === 'item' || h.kind === 'tool') { const it = h.item; this.equip(null); return it; }
     return null;
   }
+}
+
+/** where a ray first meets the terrain surface (heightAt), with the terrain's normal there */
+function groundAlong(o: THREE.Vector3, d: THREE.Vector3, max: number): { point: THREE.Vector3; normal: THREE.Vector3 } | null {
+  let prev = 0;
+  for (let t = 0.2; t <= max; t += 0.05) {
+    const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+    if (y <= heightAt(x, z)) {
+      // refine between the last step above and this one
+      let a = prev, b = t;
+      for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (o.y + d.y * m <= heightAt(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; }
+      const px = o.x + d.x * b, pz = o.z + d.z * b, e = 0.15;
+      const n = new THREE.Vector3(heightAt(px - e, pz) - heightAt(px + e, pz), 2 * e, heightAt(px, pz - e) - heightAt(px, pz + e)).normalize();
+      return { point: new THREE.Vector3(px, heightAt(px, pz), pz), normal: n };
+    }
+    prev = t;
+  }
+  return null;
 }
 
 /** really on screen: it and its parents visible, and not part of the player's own body */

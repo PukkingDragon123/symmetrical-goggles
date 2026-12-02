@@ -209,11 +209,11 @@ save_alpha('hl_reced.png', pat * zone * np.clip(reced / np.maximum(scalp, 1e-3),
 thin = pat * zone * (0.45 + 0.55 * (rng.random((S, S)) > 0.35))
 save_alpha('hl_thin.png', blur(thin, 0.6))
 # stubble: fine dark dots (hair cut flush at the skin), denser on the chin and upper lip
-dots = (rng.random((S, S)) > 0.62).astype(np.float32)
-dots = np.clip(blur(dots, 0.55) * 1.8, 0, 1)
+dots = (rng.random((S, S)) > 0.55).astype(np.float32)
+dots = np.clip(blur(dots, 0.9) * 1.6, 0, 1)   # fine and soft: a shadow with grain, not pepper
 shade = blur(beard, 2.5)
-save_alpha('hl_beard.png', np.clip(dots * 0.85 + 0.25, 0, 1) * shade)
-save_alpha('hl_must.png', np.clip(dots * 0.85 + 0.3, 0, 1) * blur(must, 2))
+save_alpha('hl_beard.png', np.clip(dots * 0.6 + 0.4, 0, 1) * shade)
+save_alpha('hl_must.png', np.clip(dots * 0.6 + 0.45, 0, 1) * blur(must, 2))
 save_alpha('hl_ruddy.png', blur(rud, 6) * COV)
 
 # eyes: one eye of each texture, the iris centred
@@ -270,7 +270,7 @@ for k, f in (('male', 'eyelashes01/eyelashes01.png'), ('female', 'eyelashes02/ey
 # beard strands: short curly strands in clumps, mostly running down but leaning and curling, light at the tips
 B = 256
 acc_a = np.zeros((B, B), np.float32); acc_c = np.zeros((B, B), np.float32)
-for clump in range(110):
+for clump in range(240):
     cx, cy = rng.random() * B, rng.random() * B
     lean = (rng.random() - 0.5) * 0.9
     for i in range(18):
@@ -278,7 +278,7 @@ for clump in range(110):
         L = 10 + rng.random() * 26
         ang = math.pi / 2 + lean + rng.normal(0, 0.25)
         curl = rng.normal(0, 0.012)
-        g = 0.5 + rng.random() * 0.5
+        g = 0.45 + rng.random() * 0.45
         n = int(L * 1.5)
         for k in range(n):
             t = k / n
@@ -286,7 +286,7 @@ for clump in range(110):
             x += math.cos(a_) * 0.67; y += math.sin(a_) * 0.67
             xi, yi = int(x) % B, int(y) % B
             al = 0.95 * (1 - t * 0.55)
-            if al > acc_a[yi, xi]: acc_a[yi, xi] = al; acc_c[yi, xi] = g * (0.7 + 0.45 * t)
+            if al > acc_a[yi, xi]: acc_a[yi, xi] = al; acc_c[yi, xi] = 0.62 + 0.38 * g * (0.8 + 0.25 * t)
 acc_a = np.clip(blur(acc_a, 0.45) * 1.9, 0, 1)
 col = acc_c / np.maximum(blur((acc_c > 0).astype(np.float32), 0.45) * 1.0, 0.3)
 fill = blur(acc_c, 3) / np.maximum(blur((acc_c > 0).astype(np.float32), 3), 1e-3)

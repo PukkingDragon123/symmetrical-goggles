@@ -281,6 +281,7 @@ export class FPArms {
   private stepPrev = 0; private stepCountPrev = -1;
   private carryPose = new THREE.Matrix4();
   private drag = new THREE.Vector3(); private dragK = 0;
+  private stepDip = 0; private stepDipV = 0;
   /** a picked-up object gliding from where it was into the hand */
   private handoff: { from: THREE.Matrix4; t: number; dur: number } | null = null;
   /** the held thing turned in the hands (R + mouse, the wheel while carrying): yaw / pitch, radians */
@@ -626,13 +627,15 @@ export class FPArms {
     h.place.copy(F.invert());
     const hx = s.size.getComponent(longI) / 2, hy = s.size.getComponent(upI) / 2, hz = s.size.dot(Z.clone().set(Math.abs(Z.x), Math.abs(Z.y), Math.abs(Z.z))) / 2;
     const e = this.eye;
-    const long = hx > 0.33;
+    // a log (long and slim) rides on the forearms with the hands under it; rounds, boxes and crates are held by the
+    // sides, the fingers wrapping under the bottom edge
+    const long = hx > 0.33 && hx * 2 > 1.6 * Math.max(hy, hz) * 2;
     h.style = long ? 'long' : 'carry';
     // the object low and close but well in view (view space y: the screen's bottom edge is ~0.55 z below the
     // eye), lower the heavier it is; a long log rides higher so the hands under it stay on screen
-    const zc = 0.4 + hz;
-    // a big box or round rides lower so you can see past it (its top edge about at the middle of the lower half)
-    const yc = long ? -0.1 - Math.min(0.03, h.mass * 0.001) : -0.15 - Math.min(0.05, hy * 0.2) - Math.min(0.03, h.mass * 0.001) - Math.max(0, hy - 0.11) * 0.55;
+    const zc = 0.42 + hz;
+    // held by the sides it rides a little higher, so both hands show on the sides of it; heavier sags lower
+    const yc = long ? -0.1 - Math.min(0.03, h.mass * 0.001) : -0.12 - Math.min(0.04, hy * 0.15) - Math.min(0.03, h.mass * 0.0012) - Math.max(0, hy - 0.16) * 0.4;
     const pose = new THREE.Matrix4().compose(V(0, yc, zc).add(e), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.1, 0, 0)), new THREE.Vector3(1, 1, 1));
     const gR = new THREE.Matrix4(), gL = new THREE.Matrix4();
     const q = new THREE.Quaternion();
@@ -645,9 +648,10 @@ export class FPArms {
         handQ(sd, f, n, q).multiply(this.sockets[sd].quaternion);
         g.compose(c.addScaledVector(n, PALM_GAP), q, new THREE.Vector3(1, 1, 1));
       } else {
-        // flat hands on the ends near the front corners, fingers forward and down (Held.js 'box')
-        const c = new THREE.Vector3(k * hx, -hy * 0.18, -hz * 0.4);
-        const n = new THREE.Vector3(-k, 0.05, 0).normalize(), f = new THREE.Vector3(0, -0.45, 1).normalize();
+        // palms on the two sides below the middle, cupping in and up, the fingers reaching forward and curling under
+        // the bottom edge (how you carry a round or a crate): both hands stay in view on either side of it
+        const c = new THREE.Vector3(k * hx, -hy * 0.42, -hz * 0.12);
+        const n = new THREE.Vector3(-k, 0.32, 0).normalize(), f = new THREE.Vector3(-k * 0.22, -0.48, 0.85).normalize();
         handQ(sd, f, n, q).multiply(this.sockets[sd].quaternion);
         g.compose(c.addScaledVector(n, PALM_GAP), q, new THREE.Vector3(1, 1, 1));
       }
@@ -1274,7 +1278,7 @@ export class FPArms {
     }
   }
 
-  private shoulder(hand: 'L' | 'R') { const r = this.dims.rest['uarm' + hand]; return _v3.set(r[0], r[1], r[2]); }
+  private shoulder(hand: 'L' | 'R') { this.mesh.updateMatrixWorld(true); return this.fp.shoulder(hand, _v3); }
   /**
    * Never a stretched pole (Gacha Garage reachCap / 'tap'): the hand goes along the line of sight toward the thing,
    * at most `frac` of an arm's length from the eye, so on screen it lands on what you look at; then it is kept
@@ -1444,6 +1448,12 @@ export class FPArms {
       if (this.action === 'fire') { const k = Math.exp(-this.actionT * 14) * (1 - Math.exp(-this.actionT * 80)); pp.add(V(0.004 * k, 0.025 * k, -0.06 * k)); pq.premultiply(_q4.setFromAxisAngle(_v2.set(1, 0, 0), -0.12 * k)); }
       pp.sub(this.eye).applyQuaternion(qm).add(this.eye).add(off);
       pq.premultiply(qm);
+      // the load dips on every footfall and comes back up a beat later, deeper the heavier it is
+      if (footfall > 0) this.stepDipV += footfall * (0.12 + Math.min(0.22, mass * 0.012));
+      const dn = Math.max(1, Math.ceil(dt / 0.008)), dh = dt / dn;
+      for (let i = 0; i < dn; i++) { this.stepDipV += (-this.stepDip * 196 - this.stepDipV * 2 * 0.45 * 14) * dh; this.stepDip += this.stepDipV * dh; }
+      pp.y -= this.stepDip;
+      pq.multiply(_q4.setFromAxisAngle(_v2.set(1, 0, 0), this.stepDip * 1.5));
       this.springObj(pp, pq, dt, mass);
       cp.compose(this.sp.O, this.sq.O, _z.set(1, 1, 1));
       for (const sd of ['L', 'R'] as const) {
@@ -1501,7 +1511,9 @@ export class FPArms {
 
     // pose the rig: clavicles, then each arm onto its socket target
     const b = this.bones;
-    for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) b[n].quaternion.identity();
+    for (const n of ['spine', 'chest', 'neck', 'head']) b[n].quaternion.identity();
+    // the torso stays upright as you look up and down (shoulders low and in when looking down)
+    this.fp.setTorso(pitch * (1 - this.inspectK));
     b.clavL.quaternion.setFromEuler(this.clavE.set(0, 0, P.clavL, 'XZY'));
     b.clavR.quaternion.setFromEuler(this.clavE.set(0, 0, -P.clavR, 'XZY'));
     this.mesh.updateMatrixWorld(true);

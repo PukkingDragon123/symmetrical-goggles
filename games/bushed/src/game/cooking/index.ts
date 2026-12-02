@@ -531,8 +531,10 @@ export class CookingStation extends Station {
     this.cardMini.mesh.visible = false;
     g.camera.add(this.cardMini.mesh);
     // ---- the pour stream
-    this.streamMat = new THREE.MeshBasicMaterial({ color: 0xd8a830, transparent: true, opacity: 0.85 });
-    const sg = new THREE.CylinderGeometry(0.0025, 0.0018, 1, 5, 1, true);
+    // a glossy rope of liquid catching the light (thick enough to read at a glance, thinning as it falls)
+    this.streamMat = new THREE.MeshStandardMaterial({ color: 0xe8b838, emissive: 0x3a2808, roughness: 0.12, metalness: 0, transparent: true, opacity: 0.92 }) as unknown as THREE.MeshBasicMaterial;
+    this.streamMat.name = 'liquid_stream';
+    const sg = new THREE.CylinderGeometry(0.0042, 0.0028, 1, 8, 6, true);
     sg.translate(0, -0.5, 0);
     this.stream = new THREE.Mesh(sg, this.streamMat);
     this.stream.visible = false;
@@ -1919,6 +1921,7 @@ export class CookingStation extends Station {
     const id = pp.id;
     const col: Record<string, number> = { oil: 0xe0b030, milk: 0xf6f4ee, syrup: 0x8a4a12, tomatoes: 0xb02a18, beans: 0x8a3a1a, water: 0x8ab0c0, flour: 0xf2efe6, sugar: 0xf8f8f6, oats: 0xd8c8a0, rice: 0xf4f2ea, macaroni: 0xf0d890, peas: 0xe8c860, baking_powder: 0xf4f4f4 };
     this.streamMat.color.setHex(col[id] ?? 0xdddddd);
+    (this.streamMat as unknown as THREE.MeshStandardMaterial).emissive?.setHex(col[id] ?? 0xdddddd).multiplyScalar(0.22);
     const top = _t1.copy(pp.obj.position).add(_t2.set(0, 0.02, 0));
     const y0 = tgt.v ? tgt.v.pos.y + (tgt.v.kind === 'pot' ? this.liquidY(tgt.v) : tgt.v.floor) : tgt.kind === 'bowl' ? BOWL_AT.y + 0.04 : COUNTER.y + 0.03;
     const len = Math.max(0.02, top.y - y0);
@@ -2835,6 +2838,8 @@ export class CookingStation extends Station {
         const o = d.kind === 'carry' ? d.p.obj : d.kind === 'food' ? d.f.obj : d.shell;
         const w = o.getWorldPosition(vp()).add(_t1.set(0, d.kind === 'egg' ? 0.03 : 0.05, 0)).addScaledVector(fwd, -0.03);
         const shaking = d.kind === 'carry' && d.p.ing?.how === 'shake' && d.tgt?.flow && p.down;
+        // pouring: the hand holds the bottle from the right side, so the arm never hides the stream
+        if (d.kind === 'carry' && d.tgt?.flow && p.down && !shaking) w.addScaledVector(side, 0.055).addScaledVector(fwd, 0.035).add(_t1.set(0, -0.02, 0));
         H.set('R', { pos: w, q: fq('R', vp().copy(fwd).add(_t2.set(0, shaking ? 1.1 : -1.1, 0)), vp().copy(down).addScaledVector(fwd, 0.25).normalize()), grip: d.kind === 'egg' ? GRIP.cup : d.kind === 'carry' && d.tgt?.flow ? GRIP.handle : GRIP.claw });
         // measuring: the left hand holds the cup (or the spoon) over the target
         if (d.kind === 'carry' && d.p.ing?.how === 'measure' && d.tgt?.flow && p.down) {

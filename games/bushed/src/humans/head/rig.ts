@@ -91,6 +91,9 @@ export class HeadRig {
   private skinMat: THREE.MeshStandardMaterial;
   private mats: THREE.Material[] = [];
   private eyeLocal = new THREE.Vector3();
+  private hair: THREE.Mesh | null = null;
+  private cardsMat: THREE.Material | null = null;
+  private lod = -1;
 
   constructor(readonly human: Human, look: HumanLook, d: HeadData) {
     const P = human.P, J = human.J, spec = human.spec;
@@ -242,11 +245,47 @@ export class HeadRig {
     const hatKind = spec.hat?.kind || null;
     const hl = hatKind ? hatLine(lm('browMid').y, P.hu, hatKind) : Infinity;
     this.beard(d, rows, N0, ex, s, pushV, mpos, mnrm, idx, group);
-    // 3: hair cards (under a hat: only what hangs below the band)
-    if (R.hair) {
-      const hc = R.hairCol.map((v) => v / 255);
+    // hair cards: their own rigid mesh on the head bone (no morphs to carry); under a hat only what hangs below it
+    let hairGeo: THREE.BufferGeometry | null = null;
+    if (R.hair && d.has('a:hair_' + R.hair + ':bind')) {
       const name = 'hair_' + R.hair;
-      attach(name, 3, hc, (u, v) => [u, v], false, hatKind ? (p) => p.y < hl - 0.004 || (R.hair === 'ponytail' && p.z < P.hcz - P.hd * 0.7 && p.y < hl + 0.02) : undefined, 0.55);
+      // under a hat: what hangs below the band at the sides and the back (a fringe cut by the band would be a patch)
+      const front = tz + 0.035 * P.hu / 0.24;
+      const keep = hatKind ? (p: THREE.Vector3) => (p.y < hl - 0.004 && (p.z < front || Math.abs(p.x) > 0.062)) || (R.hair === 'ponytail' && p.z < P.hcz - P.hd * 0.7 && p.y < hl + 0.02) : null;
+      const bind = d.arr('a:' + name + ':bind') as Float32Array, auv = d.arr('a:' + name + ':uv') as Float32Array, aidx = d.arr('a:' + name + ':index') as Uint16Array;
+      const n = auv.length / 2;
+      const hp = new Float32Array(n * 3), hn = new Float32Array(n * 3), hu = new Float32Array(n * 2), gn = new Float32Array(n * 3);
+      const P0: THREE.Vector3[] = [];
+      for (let i = 0; i < n; i++) {
+        const p = evalBound(bind, i, rows, null, new THREE.Vector3(), _v2);
+        P0.push(p);
+        hp[i * 3] = p.x - J.head[0]; hp[i * 3 + 1] = p.y - J.head[1]; hp[i * 3 + 2] = p.z - J.head[2];
+        hn[i * 3] = _v2.x; hn[i * 3 + 1] = _v2.y; hn[i * 3 + 2] = _v2.z;
+        hu[i * 2] = auv[i * 2]; hu[i * 2 + 1] = 1 - auv[i * 2 + 1];
+      }
+      const hi: number[] = [];
+      for (let t = 0; t < aidx.length; t += 3) {
+        const a = P0[aidx[t]], b = P0[aidx[t + 1]], cc = P0[aidx[t + 2]];
+        _v.subVectors(b, a).cross(_v2.subVectors(cc, a));
+        for (const k of [aidx[t], aidx[t + 1], aidx[t + 2]]) { gn[k * 3] += _v.x; gn[k * 3 + 1] += _v.y; gn[k * 3 + 2] += _v.z; }
+        if (!keep || (keep(a) && keep(b) && keep(cc))) hi.push(aidx[t], aidx[t + 1], aidx[t + 2]);
+      }
+      // the cards' own normals blended with the scalp's: volume, but lit like the head beneath
+      for (let i = 0; i < n; i++) {
+        _v.set(gn[i * 3], gn[i * 3 + 1], gn[i * 3 + 2]).normalize();
+        _v2.set(hn[i * 3], hn[i * 3 + 1], hn[i * 3 + 2]);
+        if (_v.dot(_v2) < 0) _v.negate();
+        _v.lerp(_v2, 0.55).normalize();
+        hn[i * 3] = _v.x; hn[i * 3 + 1] = _v.y; hn[i * 3 + 2] = _v.z;
+      }
+      if (hi.length) {
+        hairGeo = new THREE.BufferGeometry();
+        hairGeo.setAttribute('position', new THREE.BufferAttribute(hp, 3));
+        hairGeo.setAttribute('normal', new THREE.BufferAttribute(hn, 3));
+        hairGeo.setAttribute('uv', new THREE.BufferAttribute(hu, 2));
+        hairGeo.setIndex(hi);
+        hairGeo.computeBoundingSphere();
+      }
     }
 
     const geo = new THREE.BufferGeometry();
@@ -258,7 +297,7 @@ export class HeadRig {
     geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skW, 4));
     geo.setIndex(idx);
     geo.morphAttributes.position = mpos.map((a) => new THREE.Float32BufferAttribute(a, 3));
-    geo.morphAttributes.normal = mnrm.map((a) => new THREE.Float32BufferAttribute(a, 3));
+    // (morph normals left out: half the memory; the lids and the jaw keep their rest shading, which reads fine)
     geo.morphTargetsRelative = true;
     for (const g of groups) geo.addGroup(g.start, g.count, g.mat);
     geo.computeBoundingSphere();
@@ -270,12 +309,13 @@ export class HeadRig {
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
     const beardTex = headTex('beard.png'); beardTex.wrapS = beardTex.wrapT = THREE.RepeatWrapping;
-    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * 1.2)) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75 });
+    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.92, envMapIntensity: 0.35 });
     beardMat.name = 'head:beard';
-    const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.7 });
+    const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, color: new THREE.Color().setRGB(...(R.hairCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.45 });
     hairMat.name = 'head:hair';
     for (const m of [skinMat, cardsMat, beardMat, hairMat]) wetHead(m);
     this.mats = [skinMat, cardsMat, beardMat, hairMat];
+    this.cardsMat = cardsMat;
     const mesh = this.mesh = new THREE.SkinnedMesh(geo, this.mats);
     mesh.name = 'head';
     mesh.castShadow = true; mesh.receiveShadow = true;
@@ -299,6 +339,11 @@ export class HeadRig {
       this.eyeRest.push(e.position.clone());
     }
     this.eyeLocal.copy(this.eyeRest[0]).add(this.eyeRest[1]).multiplyScalar(0.5);
+    if (hairGeo) {
+      const hm = this.hair = new THREE.Mesh(hairGeo, hairMat);
+      hm.name = 'hair'; hm.castShadow = false; hm.receiveShadow = true;
+      human.b.head.add(hm);
+    }
     // ---- glasses and a hat (rigid on the head bone)
     const headJ = new THREE.Vector3(J.head[0], J.head[1], J.head[2]);
     if (spec.glasses) { const gl = buildGlasses(spec.glasses, { eyeL: lm('eyeL'), eyeR: lm('eyeR'), earL: lm('earL'), earR: lm('earR'), noseTip: lm('noseTip'), browMid: lm('browMid'), occiput: lm('occiput'), eyeR0: er }, headJ); human.b.head.add(gl); this.extras.push(gl); }
@@ -315,14 +360,14 @@ export class HeadRig {
     const mouth = new THREE.Vector3(rows[d.lm.mouth * 3], rows[d.lm.mouth * 3 + 1], rows[d.lm.mouth * 3 + 2]);
     const layers: { m: number; len: number; drop: number; shells: number }[] = [];
     if (R.beardLen > 0) layers.push({ m: 2, len: R.beardLen, drop: R.beardDrop, shells: R.beardLen > 0.013 ? 6 : 4 });
-    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.0115 : 0.0045, drop: R.must === 'walrus' ? 0.011 : 0.0025, shells: R.must === 'walrus' ? 6 : 4 });
+    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.0065 : 0.004, drop: R.must === 'walrus' ? 0.012 : 0.003, shells: R.must === 'walrus' ? 6 : 4 });
     if (!layers.length) return;
     const start = idx.length;
     const cx = 0, cz = P.hcz;
     for (const Ly of layers) {
       const mk = (r: number) => mask[r * 5 + Ly.m] / 255;
       const sel: number[] = [];
-      for (let t = 0; t < tris.length; t += 3) if (mk(tris[t]) > 0.04 && mk(tris[t + 1]) > 0.04 && mk(tris[t + 2]) > 0.04 && Math.max(mk(tris[t]), mk(tris[t + 1]), mk(tris[t + 2])) > 0.2) sel.push(t);
+      for (let t = 0; t < tris.length; t += 3) if (Math.max(mk(tris[t]), mk(tris[t + 1]), mk(tris[t + 2])) > 0.22) sel.push(t);   // the edges fade by alpha
       const used = new Map<number, number>();
       for (const t of sel) for (let k = 0; k < 3; k++) used.set(tris[t + k], 0);
       for (let sh = 1; sh <= Ly.shells; sh++) {
@@ -334,12 +379,13 @@ export class HeadRig {
           // below the mouth and in front, a long beard hangs down and a little forward
           const under = Ly.m === 2 ? smooth(mouth.y - 0.01, mouth.y - 0.05, y) * smooth(-0.02, 0.03, z - cz) : 0;
           const L = Ly.len * Math.sqrt(m) * f;
-          const drop = Ly.drop * f * f * (Ly.m === 3 ? 1 : under * (0.4 + 0.6 * m));
+          const drop = Ly.drop * f * f * (Ly.m === 3 ? 0.35 + 0.65 * m : under * (0.4 + 0.6 * m));
           const px = x + nx * L, py = y + ny * L - drop, pz = z + nz * L + drop * 0.25;
           const th = Math.atan2(x - cx, z - cz);
-          const shade = 0.72 + 0.45 * f;
+          const shade = 0.78 + 0.26 * f;
           const clump = 0.72 + 0.5 * (((r * 2654435761) >>> 0) / 4294967296);   // clumps: some places thicker
-          const a = Math.pow(m, 1.4) * (1.08 - 0.72 * f) * clump;
+          // the innermost shell is nearly solid (no skin through a full beard), the outer ones thin to strands
+          const a = sh === 1 ? 1.45 * Math.pow(m, 1.2) : Math.pow(m, 1.4) * (1.08 - 0.72 * f) * clump;
           const id = pushV(px, py, pz, nx, ny, nz, th * 1.9 + sh * 0.37, -py * 5.2 + sh * 0.13, shade, shade, shade, a, false);
           used.set(r, id);
           for (let k = 0; k < MORPHS.length; k++) { mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]); mnrm[k].push(0, 0, 0); }
@@ -356,6 +402,18 @@ export class HeadRig {
    * person looks at (or their glances and darts), the jaw with the syllables.
    */
   update(E: Expr, blink: number, eyeX: number, eyeY: number, dt: number, target: THREE.Vector3 | null): void {
+    // level of detail from the camera's distance: eyes, brows and lashes, glasses go first; far away, no face work
+    const hb = this.human.b.head;
+    hb.getWorldPosition(_v2);
+    const dist = _v2.distanceTo(G.uCamPos.value);
+    const lod = dist < 9 ? 0 : dist < 20 ? 1 : dist < 40 ? 2 : 3;
+    if (lod !== this.lod) {
+      this.lod = lod;
+      if (this.cardsMat) this.cardsMat.visible = lod <= 1;
+      for (const e of this.eyes) e.visible = lod <= 1;
+      for (const x of this.extras) if (x.name === 'glasses') x.visible = lod <= 1;
+    }
+    if (lod >= 3) return;
     const want = this.cur;
     const tgt = (k: Morph, v: number, rate: number) => {
       const i = MORPHS.indexOf(k);
@@ -384,7 +442,6 @@ export class HeadRig {
     // eyes
     let yaw = clamp(eyeX * 0.11, -0.5, 0.5), pitch = clamp(-eyeY * 0.08 + 0.02, -0.35, 0.3);
     if (target) {
-      const hb = this.human.b.head;
       _m.copy(hb.matrixWorld).invert();
       _v.copy(target).applyMatrix4(_m).sub(this.eyeLocal);
       const yawT = Math.atan2(_v.x, _v.z), pitchT = Math.atan2(_v.y, Math.hypot(_v.x, _v.z));
@@ -407,6 +464,7 @@ export class HeadRig {
     for (const m of this.mats) m.dispose();
     this.skinMat.map?.dispose();
     for (const e of this.eyes) e.removeFromParent();
+    if (this.hair) { this.hair.removeFromParent(); this.hair.geometry.dispose(); }
     for (const x of this.extras) { x.removeFromParent(); x.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); }
   }
 }

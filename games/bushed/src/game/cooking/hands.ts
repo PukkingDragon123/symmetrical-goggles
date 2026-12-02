@@ -164,7 +164,12 @@ export class StationHands {
       for (let i = 0; i < sg.length; i++) sg[i] += (grip[i] - sg[i]) * kg;
     }
     this.first = false;
-    // lean the body toward far work (the shoulders follow, the eye stays): beyond arm's reach, shift the rig
+    // the torso upright under the pitched station camera (the rig hangs off the camera): the shoulders sit where a
+    // body leaning over the work would have them, so the forearms come up from below at their real length
+    const fw = _v1.set(0, 0, -1).transformDirection(cam.matrixWorld);
+    this.fp.setTorso(Math.asin(THREE.MathUtils.clamp(fw.y, -1, 1)));
+    this.mesh.updateMatrixWorld(true);
+    // lean the body toward far work (the shoulders follow, the eye stays): beyond a comfortable reach, shift the rig
     const want = this.want.set(0, 0, 0);
     let wsum = 0;
     const camInv = this.camInv.copy(cam.matrixWorld).invert();
@@ -172,8 +177,9 @@ export class StationHands {
       const tg = this.tgt[sd];
       if (!tg || this.w[sd] < 0.3) continue;
       const t = _v1.copy(tg.pos).applyMatrix4(camInv);
-      const sh = _v2.set(sd === 'R' ? 0.2 : -0.2, -0.26, 0.14);
-      const d = t.sub(sh), l = d.length(), reach = 0.56;
+      // the real shoulder (camera space, without the current lean)
+      const sh = this.fp.shoulder(sd, _v2).applyMatrix4(this.mesh.matrixWorld).applyMatrix4(camInv).sub(this.object.position);
+      const d = t.sub(sh), l = d.length(), reach = 0.5;
       if (l > reach) want.addScaledVector(d.normalize(), (l - reach) * this.w[sd]);
       wsum += this.w[sd];
     }
@@ -181,7 +187,7 @@ export class StationHands {
     if (want.length() > 0.38) want.setLength(0.38);
     this.object.position.lerp(want, Math.min(1, dt * 4));
     const b = this.bones;
-    for (const n of ['hips', 'spine', 'chest', 'neck', 'head']) b[n].quaternion.identity();
+    for (const n of ['spine', 'chest', 'neck', 'head']) b[n].quaternion.identity();
     b.clavL.quaternion.identity(); b.clavR.quaternion.identity();
     this.mesh.updateMatrixWorld(true);
     for (const sd of ['L', 'R'] as const) {

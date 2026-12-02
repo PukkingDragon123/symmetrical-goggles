@@ -7,6 +7,8 @@
 //   syn_fox    a red fox's hoarse bark pair
 //   syn_bear   a black bear's huff and jaw pop
 //   syn_chip   a chipmunk's sharp chip (porcupines chatter with it slowed)
+//   syn_gunk   a green frog's plucked-banjo "gunk"; syn_snore a leopard frog's rattling snore
+//   syn_plop   a frog going into the water; syn_eep a green frog's alarm squeak
 import { audio } from '../../audio/audio';
 import { SOUNDS } from '../../audio/bank';
 
@@ -120,11 +122,61 @@ const GEN: Record<string, Gen> = {
     for (let i = 0; i < n; i++) { const t = i / sr, f = 5200 - 9000 * t; ph += f / sr; x[i] = Math.sin(ph * 2 * Math.PI) * env(t, 0.004, 0.025); }
     return norm(x, 0.8);
   },
+  // a green frog's "gunk": one plucked note like a loose banjo string, the pitch falling as it decays
+  syn_gunk: (sr) => {
+    const n = Math.floor(sr * 0.32), x = new Float32Array(n);
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, f = 205 * (1 + 0.22 * Math.exp(-t * 45));
+      ph += f / sr;
+      let v = 0;
+      for (let k = 1; k <= 9; k++) v += Math.sin(ph * 2 * Math.PI * k) / (k * 0.8) * Math.exp(-t * (14 + k * 4));
+      x[i] = v * env(t, 0.004, 0.08) + noise() * 0.06 * env(t, 0.002, 0.015);
+    }
+    const y = bandpass(x, sr, 620, 1.4);
+    for (let i = 0; i < n; i++) y[i] = y[i] * 0.7 + x[i] * 0.3;
+    return norm(y, 0.85);
+  },
+  // a leopard frog's snore: a long low rattle that ends in a few chuckles
+  syn_snore: (sr) => {
+    const n = Math.floor(sr * 1.6), x = new Float32Array(n);
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, rate = t < 1.15 ? 24 : 9, pulse = Math.pow(Math.max(0, Math.sin(t * rate * Math.PI)), 6);
+      ph += (430 - 60 * t) / sr;
+      x[i] = (Math.sin(ph * 2 * Math.PI) * 0.6 + noise() * 0.5) * pulse * (t < 0.08 ? t / 0.08 : 1) * (t > 1.45 ? Math.max(0, (1.6 - t) / 0.15) : 1);
+    }
+    return norm(bandpass(x, sr, 900, 1.1), 0.75);
+  },
+  // a frog going in: the bubble's rising "plip" and a small splash
+  syn_plop: (sr) => {
+    const n = Math.floor(sr * 0.35), x = new Float32Array(n);
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, f = 520 + 900 * Math.min(1, t / 0.05);
+      ph += f / sr;
+      x[i] = Math.sin(ph * 2 * Math.PI) * env(t, 0.002, 0.045) * 0.9 + noise() * env(t, 0.001, 0.06) * 0.35;
+    }
+    return norm(lowpass(x, sr, 3800), 0.8);
+  },
+  // a green frog's alarm squeak as it jumps: a short high "eep"
+  syn_eep: (sr) => {
+    const n = Math.floor(sr * 0.14), x = new Float32Array(n);
+    let ph = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, f = 1750 + 500 * Math.sin(Math.min(1, t / 0.1) * Math.PI);
+      ph += f / sr;
+      x[i] = (Math.sin(ph * 2 * Math.PI) + 0.35 * Math.sin(ph * 4 * Math.PI)) * env(t, 0.008, 0.04);
+    }
+    return norm(x, 0.7);
+  },
 };
 const DEF: Record<string, { vol: number; refDist: number; maxDist: number }> = {
   syn_hawk: { vol: 0.8, refDist: 30, maxDist: 900 }, syn_quack: { vol: 0.7, refDist: 10, maxDist: 300 }, syn_hum: { vol: 0.5, refDist: 1.5, maxDist: 15 },
   syn_slap: { vol: 1, refDist: 20, maxDist: 800 }, syn_fox: { vol: 0.85, refDist: 15, maxDist: 600 }, syn_bear: { vol: 0.9, refDist: 6, maxDist: 120 },
   syn_chip: { vol: 0.6, refDist: 4, maxDist: 80 },
+  syn_gunk: { vol: 0.75, refDist: 6, maxDist: 260 }, syn_snore: { vol: 0.55, refDist: 4, maxDist: 150 },
+  syn_plop: { vol: 0.6, refDist: 2, maxDist: 45 }, syn_eep: { vol: 0.55, refDist: 2.5, maxDist: 50 },
 };
 
 let done = false;

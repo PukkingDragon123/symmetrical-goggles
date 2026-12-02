@@ -108,7 +108,7 @@ for id in IDS:
     reset()
     d = json.load(open(os.path.join(DUMP, id + '.json')))
     hi = build_high(d, id + '_hi')
-    ao = build_armature(d, id)
+    ao = build_armature(d, id + '_rig')   # (object names must not collide with bone names: glTF loaders rename duplicates)
     skin(hi, ao, d)
     for bones, sc3, piv in RESHAPE.get(id, []):
         pb = next(b for b in d['bones'] if b['name'] == piv); P0 = Vector(g2b(pb['pos'])); S = (sc3[0], sc3[2], sc3[1])
@@ -119,7 +119,7 @@ for id in IDS:
             t = Vector((P0.x + (v.co.x - P0.x) * S[0], P0.y + (v.co.y - P0.y) * S[1], P0.z + (v.co.z - P0.z) * S[2]))
             v.co = v.co + (t - v.co) * min(1.0, w)
     # the low: a decimated copy (collapse keeps the groups and the UVs)
-    lo = hi.copy(); lo.data = hi.data.copy(); lo.name = id
+    lo = hi.copy(); lo.data = hi.data.copy(); lo.name = id + '_mesh'
     bpy.context.scene.collection.objects.link(lo)
     for m in list(lo.modifiers): lo.modifiers.remove(m)
     lo.data.calc_loop_triangles(); n0 = len(lo.data.loop_triangles)

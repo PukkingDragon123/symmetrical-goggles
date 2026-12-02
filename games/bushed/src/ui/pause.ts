@@ -50,7 +50,7 @@ export class Pause {
       <label>Motion blur <input id="p-mb" type="checkbox"></label>
       <label>Blur strength <input id="p-mbs" type="range" min="0" max="2" step="0.1"></label>
       <div style="margin-top:14px"><button id="p-back">Back to the bush</button></div>
-      <div class="keys">WASD walk · Shift run · E use · LMB swing/place · Q drop · R rotate · B pocket<br>1 axe · 2 hatchet · 3 maul/saw · 4 light · 5 jerky · F flashlight · Tab journal · I pack</div>
+      <div class="keys">WASD walk · Shift run · E use · LMB swing/place · Q drop · R rotate · B pocket<br>1 axe · 2 hatchet · 3 maul/saw · 4 light · 5 jerky · F flashlight · Tab phone · J journal · I pack</div>
     </div>`;
     root.appendChild(this.el);
     root.style.pointerEvents = 'none';

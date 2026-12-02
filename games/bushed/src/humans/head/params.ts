@@ -76,11 +76,12 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
 
   // ---- hair
   const st = L.hair.style;
-  const hairCards: HairCards = st === 'bald' ? null : st === 'short' ? 'short' : st === 'crew' ? 'crew' : st === 'shaggy' ? 'shaggy'
-    : st === 'ponytail' ? 'ponytail' : st === 'receding' ? 'receding' : st === 'thin' ? 'thin' : 'short';
-  const hairTex = hairCards === 'receding' || hairCards === 'thin' ? 'crew' : hairCards;
+  // a horseshoe of short white hair reads best as the scalp layer alone (cards would stand off the skull like wings)
+  const hairCards: HairCards = st === 'bald' || st === 'receding' ? null : st === 'short' ? 'short' : st === 'crew' ? 'crew' : st === 'shaggy' ? 'shaggy'
+    : st === 'ponytail' ? 'ponytail' : st === 'thin' ? 'thin' : 'short';
+  const hairTex = hairCards === 'thin' ? 'crew' : hairCards;
   const scalp: ScalpLayer = st === 'bald' ? 'reced' : st === 'receding' ? 'reced' : st === 'thin' ? 'thin' : 'scalp';
-  const scalpAmt = st === 'bald' ? 0.35 : st === 'thin' ? 0.8 : 1;
+  const scalpAmt = st === 'bald' ? 0.35 : st === 'thin' ? 0.8 : st === 'receding' ? 1.15 : 1;
   const hc = hex(L.hair.color);
   const hairCol = mix(hc, [hc[0] * 0.92, hc[1] * 0.92, hc[2] * 0.92], 1);
   // ---- facial hair
@@ -90,12 +91,12 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
   let must: HeadRecipe['must'] = 'none';
   let beardCol = hairCol;
   if (fh === 'stubble') { stubble = 0.8; mustStubble = 0.8; }
-  if (fh === 'whiteStubble') { stubble = 0.75; mustStubble = 0.75; beardCol = [204, 200, 194]; }
+  if (fh === 'whiteStubble') { stubble = 0.75; mustStubble = 0.75; beardCol = [176, 170, 160]; }
   if (fh === 'moustache') { must = 'short'; stubble = Math.max(stubble, 0.3); mustStubble = 1; }
   if (fh === 'walrus') { must = 'walrus'; stubble = Math.max(stubble, 0.28); mustStubble = 1; }
   if (fh === 'beard') { beardLen = 0.011; beardDrop = 0.012; must = 'short'; stubble = 1; mustStubble = 1; }
   if (fh === 'fullBeard') { beardLen = 0.013; beardDrop = 0.03; must = 'short'; stubble = 1; mustStubble = 1; }
-  if (L.hair.grey > 0.5 && fh !== 'whiteStubble') beardCol = mix(hairCol, [235, 232, 226], 0.2);
+  if (L.hair.grey > 0.5 && fh !== 'whiteStubble') beardCol = mix(hairCol, [176, 168, 158], 0.4);   // white whiskers read warm grey, not blue-white
   // ---- brows, lashes, eyes
   const brow: HeadRecipe['brow'] = kid ? 'thin' : fem > 0.5 ? 'female' : F.brow > 1.35 || age > 0.75 ? 'bushy' : 'male';  // female: eyebrow001
   const browCol = L.hair.grey > 0.5 ? mix(hairCol, [96, 88, 80], 0.28) : mix(hairCol, [20, 14, 10], 0.25);

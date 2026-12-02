@@ -235,14 +235,19 @@ const FRAG_NORMAL = /* glsl */`
 }
 `;
 
-/** red wraps further round the form than green and blue: soft, warm shading like light inside skin */
-function wrapLight(src: string, w: string): string {
+/**
+ * Red wraps further round the form than green and blue: soft, warm shading like light inside skin. desat (0..1)
+ * takes that much of the colour out of the light falling on it, so firelight, lamplight and daylight all leave the
+ * skin its own tone (the eye adapts to the light's colour; a camera does not).
+ */
+function wrapLight(src: string, w: string, desat = 0): string {
   const line = 'reflectedLight.directDiffuse += irradiance * diffuseBRDF * ( 1.0 - F );';
   const chunk = THREE.ShaderChunk.lights_physical_pars_fragment;
   if (!chunk.includes(line)) return src;
   return src.replace('#include <lights_physical_pars_fragment>', chunk.replace(line,
     `{ float nlw = dot( geometryNormal, directLight.direction ); vec3 ww = ${w}; vec3 wr = clamp( ( vec3( nlw ) + ww ) / ( 1.0 + ww ), 0.0, 1.0 );
-       reflectedLight.directDiffuse += wr * directLight.color * diffuseBRDF * ( 1.0 - F ); }`));
+       vec3 lc = mix( directLight.color, vec3( dot( directLight.color, vec3( 0.299, 0.587, 0.114 ) ) ), ${desat.toFixed(2)} );
+       reflectedLight.directDiffuse += wr * lc * diffuseBRDF * ( 1.0 - F ); }`));
 }
 
 const wetU = { value: 0 };
@@ -376,7 +381,11 @@ export function scanSkinMaterial(tint = new THREE.Color(1, 1, 1)): THREE.MeshSta
     const normal = crunch(L.load('assets/textures/fp_hand_normal.jpg'));
     scanTex = { map, normal };
   }
-  const m = new THREE.MeshStandardMaterial({ color: tint, map: scanTex.map, normalMap: scanTex.normal, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.58, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({
+    color: tint, map: scanTex.map, normalMap: scanTex.normal, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.58, metalness: 0,
+    // a faint floor of the skin's own colour: dim rooms and night never turn the hands into black shapes
+    emissive: new THREE.Color(0.07, 0.06, 0.055), emissiveMap: scanTex.map,
+  });
   m.name = 'fp_skin_scan';
   m.userData.noMatte = true;
   const relief = pores();
@@ -411,7 +420,7 @@ roughnessFactor = mix(roughnessFactor, 0.3, uWet * 0.6);`)
   float det = dot(dpx, r1);
   float fade = 1.0 - smoothstep(0.4, 1.2, length(vViewPosition));
   normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0 * fade);
-}`), 'vec3(0.5, 0.24, 0.16)');
+}`), 'vec3(0.5, 0.24, 0.16)', 0.45);
   };
   m.customProgramCacheKey = () => 'fpSkinScan1';
   return m;

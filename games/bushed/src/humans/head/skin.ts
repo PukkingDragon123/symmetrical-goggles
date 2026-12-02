@@ -92,7 +92,8 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
     // hair on the scalp (under the hair cards it reads as density; on its own it is a crop)
     if (scalp && R.scalp) {
       const root = R.hairCol.map((v) => v * 0.78);
-      layer(g, scalp, root, R.scalpAmt * 0.95);
+      layer(g, scalp, root, Math.min(1, R.scalpAmt * 0.95));
+      if (R.scalpAmt > 1) layer(g, scalp, R.hairCol, R.scalpAmt - 1);
     }
     // stubble / the shadow of a shaved beard
     const bc = R.beardCol.map((v) => v * 0.7);

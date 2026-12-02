@@ -452,25 +452,23 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
     rs.sort((a, b) => a - b);
     return rs[Math.floor(rs.length * 0.6)];
   };
-  const defR = (s: number) => {
-    const u = s / total;
-    return d.s * (u < lenU / total ? 0.056 - 0.008 * (s / lenU) : 0.049 - 0.009 * ((s - lenU) / lenF));
-  };
+  // a shirt sleeve is a cylinder that narrows only a little toward the cuff (never a cone)
+  const defR = (s: number) => d.s * (s <= lenU ? 0.05 - 0.004 * (s / lenU) : 0.046 - 0.005 * ((s - lenU) / lenF));
   // ring stations: denser at the elbow and the cuff
   const ss: number[] = [];
   // low-poly (art direction v3): ~800 triangles a sleeve
   for (let s = 0; s < lenU - 0.05; s += 0.05) ss.push(s);
   for (let s = lenU - 0.05; s < lenU + 0.05; s += 0.025) ss.push(s);
   for (let s = lenU + 0.05; s < total - 0.06; s += 0.045) ss.push(s);
-  for (const s of [total - 0.06, total - 0.035, total - 0.012, total]) ss.push(s);
+  for (const s of [total - 0.06, total - 0.036, total - 0.026, total - 0.017, total - 0.008, total]) ss.push(s);
   const cuffS = total - 0.042;
   const out0 = new THREE.Vector3(1, 0, 0);
   const front = new THREE.Vector3(0, 0, 1);
   const bc = o.bi('clavL'), bu = o.bi('uarmL'), bf = o.bi('farmL'), btw = o.bi('ftwL'), bh = o.bi('handL');
   const rad: number[] = ss.map((s) => {
     const r = refR(s);
-    // flannel over the arm: a little looser than the skin, never a balloon
-    const base = r !== null ? THREE.MathUtils.clamp(r * 1.04, defR(s) * 0.9, defR(s) * 1.05) : defR(s) * 0.95;
+    // the painted arm only nudges it (a burly arm fills the sleeve a little more)
+    const base = r !== null ? THREE.MathUtils.clamp(r * 1.04, defR(s) * 0.96, defR(s) * 1.04) : defR(s);
     return base;
   });
   // smooth the measured profile, then shape the cuff band
@@ -480,8 +478,9 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
     const X = out0.clone().addScaledVector(t, -out0.dot(t)).normalize();
     const Z = new THREE.Vector3().crossVectors(t, X).normalize();
     let r = sm3[i];
-    const cu = sm((s - cuffS) / 0.006);
-    r = r * (1 - cu) + Math.min(r, 0.0385 * d.s) * cu + 0.0012 * gs(s - cuffS, 0.003);
+    // the cuff rolled back once: a soft roll of doubled flannel over the last few centimetres
+    const roll = gs(s - (total - 0.018), 0.012);
+    r = r + 0.0065 * d.s * roll;
     let bw: BW;
     if (s < 0.05) { const k = sm(s / 0.05); bw = [bc, 0.35 * (1 - k), bu, 0.65 + 0.35 * k]; }
     else if (s < lenU + 0.045) { const k = sm((s - lenU + 0.035) / 0.07); bw = [bu, 1 - k, bf, k]; }
@@ -512,9 +511,11 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
       m -= 0.02 * Math.max(0, -cx) * gs(s - lenU * 0.6, 0.06);                              // tucked against the body side
       return m;
     },
-    color: (_r, i) => {
-      const k = i >= rings.length - nIn ? 0.32 : 1;
-      return new THREE.Color(k, k, k);
+    color: (r, i) => {
+      // the inside of the sleeve is shadowed; the rolled cuff shows the fabric's paler back
+      if (i >= rings.length - nIn) return new THREE.Color(0.32, 0.32, 0.32);
+      const k = 1 + 0.12 * gs(r.s - (total - 0.016), 0.01);
+      return new THREE.Color(k, k * 0.97, k * 0.95);
     },
     uv: (r, _i, th) => [((th - Math.PI) / (Math.PI * 2)) * circ / o.repeat, r.s / o.repeat],
     det: () => [0, 0, 9, -1],

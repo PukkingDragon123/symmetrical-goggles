@@ -16,6 +16,8 @@ import { buildStore } from './places/store';
 import { StorePlay } from './game/storeplay';
 import { Jeep, installTruck } from './vehicles/jeep';
 import { stockTruckParts } from './vehicles/truckstock';
+import { installPhone } from './phone';
+import { installTown } from './places/town';
 import { readSave } from './game/save';
 import { FPArms } from './player/arms';
 import { buildProduct } from './places/products';
@@ -90,6 +92,7 @@ async function boot() {
   game.R.pixel = game.quality.pixel;
   await physicsReady;
   await step('game init', () => game.init());
+  installPhone(game);
   input.attach(canvas);
   canvas.addEventListener('click', () => { input.lock(); audio.unlock(); });
   (window as any).__game = game;
@@ -226,6 +229,7 @@ async function boot() {
     setTimeout(() => { lights.balance(); balancing = false; }, 15000);
   };
   // (the original relative order of the installs is kept: each may wrap game hooks the next relies on)
+  later.add('town', () => installTown(game));
   later.add('store', async () => { const st = await buildStore(); game.store = st; game.addPlace(st); st.group.traverse((o) => { o.userData.game = game; }); stockTruckParts(game); });
   later.add('kitchen', () => { installCooking(game); });
   later.add('forge', () => installForge(game));
@@ -240,7 +244,7 @@ async function boot() {
   later.start();
   installMusic(game);
   /** what the story needs before the menu hands over to the intro or a saved game */
-  const storyReady = () => Promise.all(['store', 'store play', 'kitchen', 'forge', 'hunting', 'npcs', 'talk', 'stories'].map((k) => later.task(k)));
+  const storyReady = () => Promise.all(['town', 'store', 'store play', 'kitchen', 'forge', 'hunting', 'npcs', 'talk', 'stories'].map((k) => later.task(k)));
 
   // dev shortcuts: ?play skips menu and intro, ?test adds pieces to play with
   if (params.has('play') || params.has('test')) {

@@ -71,6 +71,7 @@ async function main() {
     cam.lookAt(tgt);
   }
   renderer.render(scene, cam);
+  (window as unknown as { __info: unknown }).__info = { L: arms.dims.L, hand: arms.dims.hand, s: arms.dims.s };
   requestAnimationFrame(() => { renderer.render(scene, cam); window.__ready = true; });
 }
 void main();

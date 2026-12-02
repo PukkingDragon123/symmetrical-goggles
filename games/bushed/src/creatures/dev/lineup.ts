@@ -5,12 +5,16 @@
 import * as THREE from 'three';
 import { preloadCreatures } from '../preload';
 import { paintSwitch, paintsSettled, paintLog } from '../handpainted';
+import { BAKED } from '../baked';
 import * as C from '../index';
 import * as K from '../cryptids';
 import type { CreatureCtx } from '../types';
 
 const qs = new URLSearchParams(location.search);
 if (qs.has('before')) paintSwitch.enabled = false;
+// ?procedural: the runtime anatomy builds instead of the baked glbs (boot-time comparison)
+if (qs.has('procedural')) BAKED.off = true;
+const t0 = performance.now();
 const IDS = ['hound', 'bigfoot', 'gumberoo', 'dingbat', 'granny', 'hidebehind', 'hodag', 'squonk', 'agropelter', 'teakettler', 'wasset',
   'gouger', 'hoopsnake', 'splintercat', 'goofus', 'roperite', 'hugag', 'billdad', 'wapaloosie'];
 
@@ -172,4 +176,4 @@ async function stats(): Promise<Record<string, string>> {
 }
 const api = { stats, atlas, ready: false, ids: IDS, grid, built, make, FACE, scene, renderer, paintLog };
 (window as unknown as { __lineup: typeof api }).__lineup = api;
-preloadCreatures({ cache: !qs.has('nocache') }).then(() => { api.ready = true; });
+preloadCreatures({ cache: !qs.has('nocache') }).then(() => { api.ready = true; (api as unknown as { loadMs: number }).loadMs = Math.round(performance.now() - t0); });

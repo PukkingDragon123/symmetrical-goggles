@@ -5,6 +5,25 @@
 import * as THREE from 'three';
 import type { Glasses, Hat, Props } from '../gg/types';
 import { crunchTexture } from '../../gfx/crunch';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+/** one draw per material: merge a group's meshes that share one (glasses rims and temples, a cap and its visor) */
+function mergeByMaterial(grp: THREE.Group): THREE.Group {
+  const by = new Map<THREE.Material, THREE.Mesh[]>();
+  for (const c of grp.children) { const m = c as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material)) { const l = by.get(m.material) || []; l.push(m); by.set(m.material, l); } }
+  for (const [mat, list] of by) {
+    if (list.length < 2) continue;
+    const geos = list.map((m) => { m.updateMatrix(); const g = m.geometry.index ? m.geometry : m.geometry; const c = g.clone(); c.applyMatrix4(m.matrix); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') c.deleteAttribute(k); if (!c.attributes.uv) c.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(c.attributes.position.count * 2), 2)); return c.index ? c : c; });
+    const merged = mergeGeometries(geos.map((g) => (g.index ? g : g)), false);
+    if (!merged) continue;
+    const one = new THREE.Mesh(merged, mat);
+    one.castShadow = list.some((m) => m.castShadow); one.receiveShadow = true; one.renderOrder = list[0].renderOrder;
+    for (const m of list) { m.removeFromParent(); m.geometry.dispose(); }
+    for (const g of geos) g.dispose();
+    grp.add(one);
+  }
+  return grp;
+}
 
 const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -162,7 +181,7 @@ export function buildGlasses(spec: Glasses, f: GlassesFit, headJ: THREE.Vector3)
     }
     tube(chain, 0.00045, false, 3);
   }
-  return grp;
+  return mergeByMaterial(grp);
 }
 
 // ------------------------------------------------------------------------------------------------ hats
@@ -300,13 +319,18 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const cuff = new THREE.Mesh(lathe(cr, cu, null), mat2);
     cuff.castShadow = true; grp.add(cuff);
     if (spec.pom) {
-      const g = new THREE.IcosahedronGeometry(0.03, 2);
+      // a yarn pom-pom: a lumpy ball, soft (no knit pattern: up close it would glitter)
+      const g = new THREE.IcosahedronGeometry(0.03, 3);
       const p = g.attributes.position as THREE.BufferAttribute;
-      let s = 11;
-      for (let i = 0; i < p.count; i++) { s = (s * 16807) % 2147483647; const k = 0.86 + 0.22 * (s / 2147483647); p.setXYZ(i, p.getX(i) * k, p.getY(i) * k * 0.92, p.getZ(i) * k); }
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+        const k = 1 + 0.07 * Math.sin(x * 260) * Math.sin(y * 230 + 1) * Math.sin(z * 250 + 2) + 0.05 * Math.sin(x * 90 + y * 70);
+        p.setXYZ(i, x * k, y * k * 0.92, z * k);
+      }
       g.computeVertexNormals();
-      const pom = new THREE.Mesh(g, mat2);
-      pom.position.copy(top).add(V3(0, 0.02, 0));
+      const pm = shared('hat:pom:' + col2.join(','), () => new THREE.MeshStandardMaterial({ color: css(col2), roughness: 1 }));
+      const pom = new THREE.Mesh(g, pm);
+      pom.position.copy(top).add(V3(0, 0.022, 0));
       pom.castShadow = true; grp.add(pom);
     }
   } else {
@@ -314,7 +338,7 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const mat = shared('hat:twill:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: twill(), color: css(col), roughness: 0.88 }));
     const mat2 = shared('hat:twill:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: twill(), color: css(col2), roughness: 0.92 }));
     const puff = kind === 'trapper' ? 0.004 : 0.0015;
-    const yTop = topY + (kind === 'cap' ? 0.012 : 0.016);
+    const yTop = topY + (kind === 'cap' ? 0.006 : 0.012);
     // the crown stands up a little at the front (a structured panel), rounds over to the button
     const crownR = (b: number, y: number, th: number) => (domeR(b, y, yTop, 0.3) + puff) * (1 + (kind === 'cap' ? 0.03 : 0.045) * Math.sin(clamp((y - y0) / (yTop - y0), 0, 1) * Math.PI) * (0.55 + 0.45 * Math.cos(th)));
     const rings: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
@@ -331,7 +355,7 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const btn = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat);
     btn.position.copy(top).add(V3(0, -0.001, 0)); grp.add(btn);
     // the visor: a curved plate out from the band at the front
-    const reach = kind === 'trapper' ? 0.05 : 0.072, span = 1.05;
+    const reach = kind === 'trapper' ? 0.052 : 0.075, span = 0.88;
     const vp: number[] = [], vuv: number[] = [], vi: number[] = [];
     const S = 16, T = 5;
     const bandR = (th: number) => { const b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N; return hatR(b, y0) + puff; };
@@ -421,5 +445,5 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
       }
     }
   }
-  return grp;
+  return mergeByMaterial(grp);
 }

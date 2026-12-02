@@ -11,6 +11,7 @@ import { Birds, BIRD_FOODS, type BirdWorld, type GroundFood } from '../../creatu
 import { Bugs, type BugWorld, type TreeLike } from './bugs';
 import { Flocks, type FlockWorld, type Perch } from '../../creatures/birds/flock';
 import { Beasts, type BeastWorld } from '../../creatures/wildlife/beasts';
+import { Frogs } from '../../creatures/wildlife/frogs';
 import { registerWildSounds } from './sounds';
 import { currentQuality } from '../../game/quality';
 import { webLight } from './webs';
@@ -26,6 +27,7 @@ export { Birds, BIRD_FOODS } from '../../creatures/birds';
 export { Bugs } from './bugs';
 export { Flocks } from '../../creatures/birds/flock';
 export { Beasts } from '../../creatures/wildlife/beasts';
+export { Frogs } from '../../creatures/wildlife/frogs';
 
 /** the slice of the Game this reads (all optional extras degrade gracefully) */
 interface GameLike {
@@ -44,7 +46,7 @@ interface GameLike {
   owns?(id: string): boolean;
 }
 
-export interface Fauna { birds: Birds; bugs: Bugs; flocks: Flocks; beasts: Beasts; ready: Promise<void>; update(dt: number): void; dispose(): void }
+export interface Fauna { birds: Birds; bugs: Bugs; flocks: Flocks; beasts: Beasts; frogs: Frogs; ready: Promise<void>; update(dt: number): void; dispose(): void }
 
 export function installFauna(game: GameLike): Fauna {
   const birds = new Birds();
@@ -53,8 +55,10 @@ export function installFauna(game: GameLike): Fauna {
   // porcupine, chipmunk); synthesised calls for the ones the sound bank lacks
   const flocks = new Flocks();
   const beasts = new Beasts();
+  // the frogs at the lake's edge (they share the beasts' view of the world)
+  const frogs = new Frogs();
   registerWildSounds();
-  game.scene.add(birds.object, bugs.object, flocks.object, beasts.object);
+  game.scene.add(birds.object, bugs.object, flocks.object, beasts.object, frogs.object);
   const ready = birds.load().catch((e) => console.warn('[fauna] bird models failed', e));
   const said = new Map<string, number>();
   const say = (key: string, text: string, every = 120) => {
@@ -176,10 +180,10 @@ export function installFauna(game: GameLike): Fauna {
   };
 
   // ---- events: gunshots, falling trees, food held out
-  game.events.on('gunshot', (e: { pos?: THREE.Vector3 }) => { const p = e?.pos ?? game.player.pos; birds.shot(p); flocks.shot(p); beasts.noise(p, 1, 'gunshot'); });
+  game.events.on('gunshot', (e: { pos?: THREE.Vector3 }) => { const p = e?.pos ?? game.player.pos; birds.shot(p); flocks.shot(p); beasts.noise(p, 1, 'gunshot'); frogs.noise(p, 1); });
   game.events.on('felled', (t: { ref?: { x: number; y: number; z: number }; group?: THREE.Object3D }) => {
     const p = t?.ref ? new THREE.Vector3(t.ref.x, t.ref.y, t.ref.z) : game.player.pos.clone();
-    birds.scare(p, 45, 30); flocks.scare(p, 50, 30); beasts.noise(p, 0.6, 'tree');
+    birds.scare(p, 45, 30); flocks.scare(p, 50, 30); beasts.noise(p, 0.6, 'tree'); frogs.noise(p, 0.6);
     bugs.freshStump(p.x, heightAt(p.x, p.z) + 0.3, p.z, 0.2);
   });
   game.events.on('offer', (o: { item: string; obj: THREE.Object3D; taken: boolean }) => {
@@ -251,6 +255,7 @@ export function installFauna(game: GameLike): Fauna {
     beastPlayer.light = !!game.flashOn; lightDir.copy(fwd);
     btw.dt = dt; btw.time = bw.time; btw.hour = h; btw.warmth = bw.warmth; btw.density = fw.density;
     beasts.update(btw);
+    frogs.update(btw);
     // bugs
     lights.length = 0;
     for (const f of game.fires ?? []) if (f.level() > 0.15) lights.push(f.pos);
@@ -273,12 +278,12 @@ export function installFauna(game: GameLike): Fauna {
   };
   game.updaters.push(update);
   const fauna: Fauna = {
-    birds, bugs, flocks, beasts, ready, update,
+    birds, bugs, flocks, beasts, frogs, ready, update,
     dispose() {
       const i = game.updaters.indexOf(update); if (i >= 0) game.updaters.splice(i, 1);
       birds.object.removeFromParent(); bugs.dispose();
       if (whine) { whine.o1.stop(); whine.o2.stop(); whine.lfo.stop(); whine.g.disconnect(); whine = null; }
-      flocks.object.removeFromParent(); beasts.object.removeFromParent();
+      flocks.object.removeFromParent(); beasts.object.removeFromParent(); frogs.dispose();
     },
   };
   // test hooks (headless shots and sims read window.__game.fauna)

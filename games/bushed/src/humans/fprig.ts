@@ -97,6 +97,7 @@ function paintedArms(h: Human, map: Record<string, number>): THREE.BufferGeometr
 // ---------------------------------------------------------------- the rig
 const _q = new THREE.Quaternion(), _qU = new THREE.Quaternion(), _qL = new THREE.Quaternion(), _qC = new THREE.Quaternion(), _qF = new THREE.Quaternion();
 const _base = new THREE.Vector3(), _pole = new THREE.Vector3(), _ax = new THREE.Vector3(0, 1, 0);
+const _tq = new THREE.Quaternion(), _tx = new THREE.Vector3(), _tv = new THREE.Vector3();
 const _hd = new THREE.Vector3(), _axs = new THREE.Vector3(), _pl2 = new THREE.Vector3(), _mid = new THREE.Vector3(), _fd = new THREE.Vector3();
 const POLE_SWING = [-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2];
 
@@ -144,6 +145,32 @@ export class FPRig {
   }
 
   socket(side: 'L' | 'R'): THREE.Object3D { return this.sockets[side]; }
+
+  /**
+   * The torso stays upright while the head pitches: the rig hangs off the eye, so looking down would tip the shoulders
+   * forward with the view (forearms reaching in from the screen edge like long cones). This turns the body back
+   * about the eye by the pitch (looking down only, mostly) and draws the shoulders in a little, so the upper arms stay
+   * low and out of view and the forearms come up from below at their real length. pitch: radians, + up.
+   */
+  setTorso(pitch: number) {
+    const d = this.dims, h = this.bones.hips;
+    const a = Math.min(0, pitch) * 0.92 + Math.max(0, pitch) * 0.25;
+    if (Math.abs(a - this.torsoA) < 1e-5) return;
+    this.torsoA = a;
+    // about the eye: hips = eye + R (hipsRest - eye)
+    _tq.setFromAxisAngle(_tx.set(1, 0, 0), a);
+    const r = d.rest.hips, e = d.eye;
+    _tv.set(r[0] - e[0], r[1] - e[1], r[2] - e[2]).applyQuaternion(_tq);
+    h.position.set(e[0] + _tv.x, e[1] + _tv.y, e[2] + _tv.z);
+    h.quaternion.copy(_tq);
+    // the shoulders draw in a touch as you look down (arms closer to the body)
+    const k = Math.min(1, Math.max(0, -pitch) / 1.2);
+    for (const [sd, s] of [['L', 1], ['R', -1]] as const) { const o = d.off['clav' + sd]; this.bones['clav' + sd].position.set(o[0] - s * 0.012 * k, o[1], o[2]); }
+  }
+  private torsoA = 0;
+
+  /** shoulder (upper arm root) position in mesh space, with the torso as set */
+  shoulder(side: 'L' | 'R', out: THREE.Vector3): THREE.Vector3 { return framePos(this.bones['uarm' + side], this.mesh, out); }
 
   /** work gloves on or off (a look without gloves stays bare) */
   setGloves(on: boolean) {

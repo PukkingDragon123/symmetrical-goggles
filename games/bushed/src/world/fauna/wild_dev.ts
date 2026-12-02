@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Flocks, type FlockWorld, type Perch } from '../../creatures/birds/flock';
 import { Birds, type BirdWorld, type Stand, type Solid } from '../../creatures/birds';
 import { Beasts, type BeastWorld, type BeastKind, beastAssetsAsync } from '../../creatures/wildlife/beasts';
+import { Frogs } from '../../creatures/wildlife/frogs';
 import { GameAnimal, type HuntCtx } from '../../creatures/game/animal';
 import { buildTree, type TreeModel } from '../../trees/build';
 import { paintsSettled } from '../../creatures/handpainted';
@@ -114,6 +115,15 @@ const btw: BeastWorld = {
 const flocks = new Flocks(); flocks.forced = {}; scene.add(flocks.object);
 const beasts = new Beasts(); beasts.forced = {}; scene.add(beasts.object);
 const birds = new Birds({ max: 12, radius: [6, 20], despawn: 200 }); birds.forced = {}; scene.add(birds.object);
+const frogs = new Frogs(); frogs.forced = 16; scene.add(frogs.object); // placed by hand (frogs.place)
+// the frogs sit on the ground as drawn (the 2 m grid's triangles, not the smooth shore under them)
+const meshHeight = (x: number, z: number) => {
+  const gx = (x + 200) / 2, gz = (z + 200) / 2, ix = Math.floor(gx), iz = Math.floor(gz), fx = gx - ix, fz = gz - iz;
+  const h = (i: number, j: number) => heightAt(-200 + 2 * i, -200 + 2 * j);
+  return fx + fz <= 1 ? h(ix, iz) + (h(ix + 1, iz) - h(ix, iz)) * fx + (h(ix, iz + 1) - h(ix, iz)) * fz
+    : h(ix + 1, iz + 1) + (h(ix, iz + 1) - h(ix + 1, iz + 1)) * (1 - fx) + (h(ix + 1, iz) - h(ix + 1, iz + 1)) * (1 - fz);
+};
+const ftw: BeastWorld = Object.assign(Object.create(btw) as BeastWorld, { heightAt: meshHeight });
 const cervids: GameAnimal[] = [];
 
 let T = 0;
@@ -124,7 +134,7 @@ function step(sec: number, hour?: number) {
     const dt = 1 / 30; T += dt;
     G.uTime.value = T;
     bw.dt = fw.dt = btw.dt = dt; bw.time = fw.time = btw.time = T;
-    flocks.update(fw); beasts.update(btw); birds.update(bw);
+    flocks.update(fw); beasts.update(btw); birds.update(bw); frogs.update(ftw);
     for (const c of cervids) c.update(huntCtx(dt));
   }
 }
@@ -156,6 +166,6 @@ function light(mode: 'day' | 'dusk' | 'night') {
   (scene.background as THREE.Color).setHex(L[0]); (scene.fog as THREE.Fog).color.setHex(L[0]);
   hemi.intensity = L[1]; sun.intensity = L[2]; sun.color.setHex(L[3]);
 }
-const api = { light, ready: false, step, shot, flocks, beasts, birds, player, fw, btw, bw, scene, camera, cervid, cervids, spawnFlock, spawnBeast, heightAt, LAKE, stands, paintsSettled };
+const api = { light, ready: false, step, shot, flocks, beasts, birds, frogs, ftw, player, fw, btw, bw, scene, camera, cervid, cervids, spawnFlock, spawnBeast, heightAt, LAKE, stands, paintsSettled };
 (window as unknown as { __wild: typeof api }).__wild = api;
 Promise.all([beastAssetsAsync(), birds.load()]).then(() => { api.ready = true; });

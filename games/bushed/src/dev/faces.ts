@@ -105,9 +105,12 @@ W.__setup = async (o: { scene: 'store' | 'out'; hour?: number; who?: string[] })
   await new Promise((r) => setTimeout(r, 500));
   // the dialogue camera on a fake game: you stand 1.3 m in front of whoever is on stage
   const { CloseUp } = await import('../game/talk/closeup');
-  const you = stage.clone().add(new THREE.Vector3(Math.sin(stageYaw), 0, Math.cos(stageYaw)).multiplyScalar(1.35));
+  const fwd = new THREE.Vector3(Math.sin(stageYaw), 0, Math.cos(stageYaw)), side = new THREE.Vector3(fwd.z, 0, -fwd.x);
+  const you = stage.clone().addScaledVector(fwd, o.scene === 'store' ? 1.3 : 1.3).addScaledVector(side, o.scene === 'store' ? -0.25 : 0);
   fake = { mode: 'walk', camera, scene, player: { pos: you }, R, store: o.scene === 'store' ? place : null, cabin: null, arms: null, flashlight: null, sky, hands: null, toolModel: () => null };
   cu = new CloseUp(fake as unknown as Game);
+  if (q.has('nodof')) cu.dofEnabled = false;
+  if (q.has('nomb')) { const { motionBlur } = await import('../game/quality'); motionBlur.on = false; }
   return { tris: R.gl.info.render.triangles };
 };
 
