@@ -294,19 +294,6 @@ def bunk(g, rec):
     return dict(x0=x0, x1=x1, z0=z0, z1=z1)
 
 
-def books(g, rng, x, y, z, n, dx=1):
-    cols = [(0.35, 0.08, 0.06), (0.12, 0.2, 0.3), (0.2, 0.25, 0.14), (0.45, 0.32, 0.18), (0.15, 0.12, 0.1), (0.5, 0.4, 0.25)]
-    xx = x
-    for i in range(n):
-        t = rng.u(0.025, 0.05); h = rng.u(0.17, 0.24); d = rng.u(0.12, 0.16)
-        lean = 0.0 if i < n - 1 else 0.25
-        with g.rect(CL['leather'], 0.05):
-            with g.tinted(tuple(np.array(cols[rng.i(0, len(cols) - 1)]) * 2.2)):
-                with g.at(T(xx + t / 2, y + h / 2, z) @ Rz(-lean)):
-                    g.box('cloth', t, h, d, bevel=0.004)
-        xx += (t + 0.003) * dx
-
-
 # ---------------------------------------------------------------------------------------------- table + chairs
 def table(g, rec):
     rng = Rng(21)
@@ -361,34 +348,6 @@ def table(g, rec):
     rec.hit('table_chair', x1 + 0.38, F + 0.5, (z0 + z1) / 2 + 0.28, 0.25, 0.08, 0.25, kind='seat', label='Sit', action='sit_bench')
     rec.anchor('chair', x1 + 0.38, F + 0.45, (z0 + z1) / 2 + 0.28, -math.pi / 2 - 0.15)
     return {'drawer_0': {'origin': list(org), 'axis': [1, 0, 0], 'travel': 0.3}}, dict(x0=x0, x1=x1, z0=z0, z1=z1, h=h)
-
-
-def mug(g, x, y, z, ry=0.0):
-    with g.tinted((0.95, 0.95, 0.93)):
-        with g.rect(CL['sw_enamel_blue']):
-            with g.at(T(x, y, z) @ Ry(ry)):
-                g.lathe('cloth', [(0.0, 0.002), (0.038, 0.0), (0.042, 0.004), (0.042, 0.09), (0.045, 0.095), (0.039, 0.095), (0.036, 0.01), (0.0, 0.012)], seg=16)
-                g.tube('cloth', [(0.042, 0.075, 0), (0.07, 0.07, 0), (0.07, 0.03, 0), (0.042, 0.025, 0)], 0.006, seg=5)
-
-
-def jar(g, rng, x, y, z, h, r, content, lid=True):
-    with g.rect(CL['sw_' + content], 0.05):
-        with g.at(T(x, y, z)):
-            g.lathe('cloth', [(0.0, 0.0), (r * 0.92, 0.0), (r, 0.01), (r, h * 0.8), (r * 0.82, h * 0.9), (r * 0.8, h)], seg=14)
-    if lid:
-        with g.tinted((0.5, 0.45, 0.35)):
-            with g.at(T(x, y + h, z)):
-                g.lathe('metal', [(r * 0.84, 0.0), (r * 0.84, 0.018), (0.0, 0.02)], seg=14)
-
-
-def tin(g, rng, x, y, z, h, r, label, ry=0.0):
-    with g.rect(CL['label_' + label], 0.01):
-        with g.at(T(x, y, z) @ Ry(ry)):
-            g.lathe('cloth', [(r, 0.004), (r, h - 0.004)], seg=16)
-    with g.tinted((0.55, 0.53, 0.5)):
-        with g.at(T(x, y, z)):
-            g.lathe('metal', [(0.0, 0.0), (r, 0.0), (r + 0.002, 0.006)], seg=16)
-            g.lathe('metal', [(r + 0.002, h - 0.006), (r, h), (0.0, h + 0.002)], seg=16)
 
 
 # ---------------------------------------------------------------------------------------------- shelves
@@ -507,36 +466,6 @@ def coats(g, rec):
     rec.hit('coats', 0.05, F + 1.35, z - 0.12, 0.5, 0.45, 0.12, label='Look', say="Pépère's old army jacket. It still smells of woodsmoke and pipe tobacco.")
 
 
-def coat(g, x, y, z, key, lean=0.0, length=0.88):
-    """a coat hanging from a peg: shoulders, a body that falls in folds, arms down the sides"""
-    rows = []
-    n = 14
-    for i in range(n + 1):
-        t = i / n
-        yy = y - 0.04 - t * length
-        w = 0.12 + 0.28 * min(1, t * 4) - 0.04 * t
-        d = 0.05 + 0.09 * min(1, t * 3)
-        rows.append((yy, w, d))
-    V, UV, Fc = [], [], []
-    seg = 18
-    for i, (yy, w, d) in enumerate(rows):
-        for j in range(seg + 1):
-            a = j / seg * TAU
-            fold = 1 + 0.06 * math.sin(a * 5 + i * 0.4) * (i / n)
-            V.append((x + math.cos(a) * w * fold + lean * (i / n) * 0.1, yy, z + math.sin(a) * d * fold))
-            UV.append((j / seg, i / n))
-    W_ = seg + 1
-    for i in range(n):
-        for j in range(seg):
-            a = i * W_ + j
-            Fc.append((a, a + W_, a + W_ + 1, a + 1))
-    with g.rect(CL[key], 0.02):
-        g.add('cloth', V, Fc, UV, smooth=True)
-        # sleeves
-        for s in (-1, 1):
-            g.tube('cloth', [(x + s * 0.3, y - 0.12, z), (x + s * 0.36, y - 0.4, z + 0.01), (x + s * 0.34, y - 0.7, z + 0.02)], 0.06, seg=8)
-
-
 def gun_rack(g, rec):
     rng = Rng(81)
     z0, z1 = 1.35, 2.55
@@ -557,21 +486,6 @@ def gun_rack(g, rec):
     # snowshoes leaning against the wall in the corner behind the door
     P.place('cabin_interior', 'snowshoes', x + 0.05, F + 1.45, 2.62, ry=0.0, rx=0.0, rz=-math.pi / 2, s=0.9)
     rec.hit('gun_rack', x + 0.1, y - 0.1, (z0 + z1) / 2, 0.12, 0.35, 0.65, label='Look', say="Pépère's .303. Loaded? No. The shells are somewhere. He never kept them near the gun.")
-
-
-def snowshoe(g, x, z, yaw):
-    """bear-paw snowshoe leaning on the wall: ash frame (tube), rawhide webbing"""
-    L, Wd = 0.95, 0.32
-    with g.at(T(x, F + 0.02, z) @ Ry(yaw) @ Rz(1.32)):
-        pts = []
-        for a in np.linspace(0, TAU, 25):
-            pts.append((L / 2 + math.cos(a) * L / 2, 0.0, math.sin(a) * Wd / 2 * (1 - 0.25 * math.cos(a))))
-        with g.tinted((0.85, 0.65, 0.4)):
-            g.tube('wood', pts, 0.011, seg=6)
-        with g.rect(CL['rawhide'], 0.05):
-            V = [(L / 2 + math.cos(a) * L / 2 * 0.96, 0.0, math.sin(a) * Wd / 2 * 0.95 * (1 - 0.25 * math.cos(a))) for a in np.linspace(0, TAU, 25)[:-1]]
-            g.add('cloth', V + [(L / 2, 0.0, 0.0)], [(i, (i + 1) % 24, 24) for i in range(24)], [(v[0], v[2]) for v in V] + [(L / 2, 0)], smooth=False)
-            g.add('cloth', V + [(L / 2, 0.0, 0.0)], [(i, 24, (i + 1) % 24) for i in range(24)], [(v[0], v[2]) for v in V] + [(L / 2, 0)], smooth=False)
 
 
 # ---------------------------------------------------------------------------------------------- wood box, traps
@@ -764,23 +678,6 @@ def lanterns(g, rec, tbl):
     P.place('cabin_interior', 'Lantern_01', x, y, z, ry=0.4, s=1.2)
     rec.light('lantern', 'point', x, y + 0.16, z, [1.0, 0.58, 0.26], 5.5, 8.5, 2.0, True, role='lamp')
     rec.anchor('lantern_flame', x, y + 0.12, z)
-
-
-def drying_line(g, rec):
-    """a line over the stove side with mitts and socks drying (strung from the tie beam to the shield shelf)"""
-    rng = Rng(97)
-    a = np.array((0.6, EAVE - 0.4, -2.2)); b = np.array((2.45, EAVE - 0.35, -2.0))
-    with g.rect(CL['sw_rope'], 0.05):
-        g.tube('cloth', [a, (a + b) / 2 + np.array((0, -0.06, 0)), b], 0.004, seg=4)
-    for k, (t, key) in enumerate(((0.2, 'wool_brown'), (0.35, 'blanket_grey'), (0.55, 'blanket_cream'), (0.75, 'mackinaw'))):
-        p = a + (b - a) * t + np.array((0, -0.06 * math.sin(math.pi * t), 0))
-        with g.rect(CL[key], 0.05):
-            with g.at(T(*p) @ Ry(0.1)):
-                if k % 2:
-                    g.box('cloth', 0.09, 0.26, 0.03, bevel=0.012)
-                    g.boxat('cloth', 0.05, -0.13, 0, 0.14, 0.06, 0.03, bevel=0.012)
-                else:
-                    g.box('cloth', 0.12, 0.2, 0.035, bevel=0.015)
 
 
 def misc(g, rec):

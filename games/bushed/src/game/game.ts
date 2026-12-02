@@ -485,7 +485,10 @@ export class Game {
     this.mode = 'cutscene';
     setTimeout(() => {
       this.hour = 7.5; this.day++;
-      this.player.teleport(SPOTS.cabin.x + 1, null, SPOTS.cabin.z + 1);
+      // r7-cabin: wake on the porch boards (cabin.x+1, cabin.z+1 is inside the cabin's solid floor collider)
+      const porch = (this.cabin?.anchors?.porch as THREE.Object3D | undefined)?.getWorldPosition(new THREE.Vector3());
+      if (porch) this.player.teleport(porch.x, porch.y, porch.z);
+      else this.player.teleport(SPOTS.cabin.x + 1, null, SPOTS.cabin.z + 1);
       this.survival.warmth = 0.6;
       this.mode = 'walk';
       hud.fadeTo(false, 3);

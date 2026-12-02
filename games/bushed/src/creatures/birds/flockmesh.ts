@@ -495,7 +495,7 @@ async function loadScan(S: BirdSpecies, cap: number): Promise<ScanBody | null> {
   geo.setAttribute('aPart', new THREE.BufferAttribute(part, 2));
   geo.setAttribute('aFold', geo.attributes.position.clone()); geo.setAttribute('aFoldN', geo.attributes.normal.clone());
   const sm0 = m0.material as THREE.MeshStandardMaterial;
-  const mat = new THREE.MeshStandardMaterial({ map: sm0.map, normalMap: sm0.normalMap, roughness: 0.85, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ map: sm0.map ?? null, normalMap: sm0.normalMap ?? null, roughness: 0.85, metalness: 0 });
   if (mat.map) { mat.map.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter; mat.map.anisotropy = 8; }
   const bg: BirdGeo = { geo, shoulder: [0, 0, 0], headPivot: [0, nY, nZ], headPivotPerch: [0, nY, nZ], tris: 0, tHead: 1, tNeck: 1, legLen: 0, yb: 0, length: L };
   patch(mat, bg, false);

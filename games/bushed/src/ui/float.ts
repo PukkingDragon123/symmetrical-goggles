@@ -99,6 +99,7 @@ class FloatText {
   private labelAt: THREE.Vector3 | null = null;
   private labelText = '';
   private labelShown = '';
+  private labelH = 24;
   private labelX = 0; private labelY = 0; private labelA = 0; private labelLastT = '';
   // lanes
   private thought: Item | null = null;
@@ -428,12 +429,16 @@ class FloatText {
       if (pr.ok) {
         // just right of the point, never on the crosshair, never down in the thought lane
         tx = Math.max(pr.x, W / 2 + 26);
-        ty = THREE.MathUtils.clamp(pr.y, H / 2 - 44, H / 2 + 54);
+        // and above the thought lane when a thought is up
+        const th = this.thought && !this.thought.out ? this.thought : null;
+        const floor = th ? Math.min(H / 2 + 54, H - (0.19 * H + 8) - th.h - this.labelH * 0.5 - 14) : H / 2 + 54;
+        ty = THREE.MathUtils.clamp(pr.y, Math.min(H / 2 - 44, floor), floor);
       }
       if (this.labelShown !== this.labelText) {
         const snap = this.labelA < 0.05;
         this.labelShown = this.labelText;
         L.innerHTML = labelHtml(this.labelText);
+        this.labelH = L.offsetHeight;
         if (snap) { this.labelX = tx; this.labelY = ty; }
       }
     }

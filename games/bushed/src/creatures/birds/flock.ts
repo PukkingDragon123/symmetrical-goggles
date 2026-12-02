@@ -723,7 +723,7 @@ export class Flocks {
   private swim(a: Agent, w: FlockWorld, dt: number) {
     const g = a.grp!, s = a.sp, P = w.player;
     a.foldGoal = 1; a.amp = 0; a.roll = Math.sin(a.t * 1.1 + a.seed * 7) * 0.03;
-    const sink = s.life === 'duckling' ? 0.035 : s.shape.depth * 0.45 + s.shape.leg;
+    const sink = s.sink ?? (s.life === 'duckling' ? 0.035 : s.shape.depth * 0.45 + s.shape.leg);
     if (a.state === 'dive') {
       // under: gone for a while, up again a few metres on
       a.pos.y = w.waterY - 1;

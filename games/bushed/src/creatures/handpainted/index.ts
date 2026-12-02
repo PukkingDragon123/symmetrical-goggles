@@ -44,7 +44,9 @@ let nextId = 1;
 function pool(): Worker[] | null {
   if (workers || noWorker) return workers;
   try {
-    const n = Math.max(1, Math.min(2, ((navigator.hardwareConcurrency || 4) / 3) | 0));
+    // one worker: the pages are painted one after another in the background (a 2048 page needs ~250 MB while it
+    // is being painted; two at once on a busy machine is too much)
+    const n = 1;
     workers = [];
     for (let i = 0; i < n; i++) {
       const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });

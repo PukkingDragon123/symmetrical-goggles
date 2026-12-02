@@ -2,6 +2,7 @@
 # size, stand on y = 0 centred, shrink textures, export a GLB with JPEG textures.
 #   blender -b --python src/places/packaging/tools/scans_blender.py -- <src_dir> <out_dir> <jobs.json>
 # jobs.json: {id: {"src": "potato/model.glb", "size": 0.09, "faces": 1500, "tex": 512, "rot": [x, y, z] degrees}}
+#   "keep": true keeps the source's real-world scale (the realistic store props, <id>_real.glb)
 import bpy, sys, json, os, math, mathutils
 
 argv = sys.argv[sys.argv.index('--') + 1:]
@@ -45,7 +46,7 @@ for key, job in JOBS.items():
     bb = [ob.matrix_world @ mathutils.Vector(c) for c in ob.bound_box]
     mn = mathutils.Vector((min(v.x for v in bb), min(v.y for v in bb), min(v.z for v in bb)))
     mx = mathutils.Vector((max(v.x for v in bb), max(v.y for v in bb), max(v.z for v in bb)))
-    s = job['size'] / max(mx - mn)
+    s = 1.0 if job.get('keep') else job['size'] / max(mx - mn)
     ob.location = (-(mn.x + mx.x) / 2 * s, -(mn.y + mx.y) / 2 * s, -mn.z * s)
     ob.scale = (s, s, s)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)

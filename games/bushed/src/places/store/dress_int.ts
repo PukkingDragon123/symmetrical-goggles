@@ -18,6 +18,9 @@ import { sleepingCat } from './cat';
 import { coolerHum } from './hum';
 import { cornerWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
+import { ShelfStock } from '../packaging/shelf'; // r7-pack: real products in the cooler
+import { productSize } from '../products'; // r7-pack
+import { ensureCandyMats, jawbreaker, gumdrop, licorice, chocolateBar, CANDY_KEYS } from '../packaging/candy'; // r7-pack
 
 const sz = (k: string, ppm = 300): [number, number] => [PRINT_RECTS[k][2] / ppm, PRINT_RECTS[k][3] / ppm];
 const lUV = (k: string) => LABELS.uv(k);
@@ -381,22 +384,26 @@ export function dressInterior(c: DressStore): void {
     boxAt(ms, 'cool_lit', xc, F + h - 0.14, zb + d / 2 - 0.05, w - 0.14, 0.02, 0.05);
     const shelves = [F + 0.2, F + 0.62, F + 1.04, F + 1.46];
     for (const y of shelves) boxAt(ms, 'galv', xc, y, zb + d / 2 - 0.02, w - 0.12, 0.012, d - 0.12);
-    // stock: cans, brown bottles, milk jugs, pop; a gap or two where it sold
+    // stock (r7-pack: the real products, instanced): milk, butter and cheddar, Old Stump stubbies, spruce beer; a gap
+    // or two where it sold
+    const coolStock = new ShelfStock(), coolFrame = new THREE.Object3D();
+    const rowsOf = [['milk'], ['butter', 'cheese'], ['beer'], ['pop_can']];
     shelves.forEach((y, si) => {
-      const kind = si === 0 ? 'milk' : si === 1 ? 'pop' : si === 2 ? 'bottle' : 'can';
-      const step = kind === 'milk' ? 0.12 : kind === 'can' ? 0.075 : 0.08;
-      for (let x = x0 + 0.12; x < x1 - 0.1; x += step) {
-        if (r.next() < 0.12) continue;
-        for (let row = 0; row < 3; row++) {
-          ms.pushT(x, y + 0.006, zf - 0.1 - row * 0.15);
-          if (kind === 'can') lathe(ms, 'lab_metal', [[0.0001, 0], [0.032, 0], [0.033, 0.01], [0.033, 0.11], [0.028, 0.122], [0.0001, 0.122]], 8, { uNorm: true, vNorm: true, uv: lUV('beer') });
-          else if (kind === 'bottle') lathe(ms, 'lab_gloss', [[0.0001, 0], [0.03, 0], [0.031, 0.15], [0.012, 0.2], [0.012, 0.24], [0.0001, 0.24]], 8, { uNorm: true, vNorm: true, uv: lUV('glass_brown') });
-          else if (kind === 'milk') lathe(ms, 'lab', [[0.0001, 0], [0.05, 0], [0.05, 0.2], [0.02, 0.25], [0.018, 0.27], [0.0001, 0.27]], 6, { uNorm: true, vNorm: true, uv: lUV('plastic_cream') });
-          else lathe(ms, candy[(Math.floor(x * 13) + row) % 5], [[0.0001, 0], [0.032, 0], [0.034, 0.18], [0.014, 0.24], [0.014, 0.27], [0.0001, 0.27]], 7);
-          ms.pop();
+      const ids = rowsOf[si];
+      let x = x0 + 0.1, n = 0;
+      while (x < x1 - 0.1) {
+        const id = ids[n % ids.length];
+        const [pw, , pd] = productSize(id);
+        if (x + pw > x1 - 0.08) break;
+        if (r.next() > 0.1) for (let row = 0; row < 3; row++) {
+          const z = zf - 0.06 - pd / 2 - row * (pd + 0.02);
+          if (z - pd / 2 < zb + 0.06) break;
+          coolStock.extra(coolFrame, id, x + pw / 2, y + 0.006, z, r.range(-0.08, 0.08));
         }
+        x += pw + 0.012; n++;
       }
     });
+    group.add(coolStock.build(group));
     // two glass doors with steel frames and long handles, frost along the bottoms
     const gmat = glassMat('cooler');
     for (let k = 0; k < 2; k++) {
@@ -440,14 +447,15 @@ export function dressInterior(c: DressStore): void {
       for (let s = 0; s < 6; s++) {
         const za = z0 + 0.04 + s * ((L - 0.08) / 6), zb2 = za + (L - 0.08) / 6 - 0.01;
         boxAt(ms, 'galv', tx, ty, zb2 + 0.005, 0.13, 0.03, 0.006);
-        const m = candy[(s + k * 2) % candy.length];
-        if (q === 0) { boxAt(ms, m, tx, ty, (za + zb2) / 2, 0.12, 0.02, zb2 - za - 0.01); continue; }
-        for (let i = 0; i < 14; i++) {
-          const kind = (s + k) % 3;
-          const px = tx + r.range(-0.05, 0.05), pz = r.range(za + 0.012, zb2 - 0.012), py = ty - 0.005 + r.range(0, 0.02);
-          if (kind === 0) boxAt(ms, m, px, py, pz, 0.018, 0.012, 0.03, r.range(0, 3));
-          else if (kind === 1) boxAt(ms, i % 2 ? m : candy[5], px, py, pz, 0.014, 0.014, 0.014, r.range(0, 3), {}, r.range(0, 1), r.range(0, 1));
-          else tb(ms, m, [V(px - 0.02, py, pz), V(px, py + 0.006, pz + 0.01), V(px + 0.02, py, pz)], 0.004, 3, { smooth: false });
+        // r7-pack: real penny candy (glazed jawbreakers, sugared gumdrops, twisted licorice) instead of flat blocks
+        ensureCandyMats();
+        const ck = CANDY_KEYS[(s + k * 2) % CANDY_KEYS.length];
+        const kind = (s + k) % 3;
+        for (let i = 0; i < (q === 0 ? 6 : 16); i++) {
+          const px = tx + r.range(-0.05, 0.05), pz = r.range(za + 0.012, zb2 - 0.012), py = ty - 0.01 + r.range(0, 0.012);
+          if (kind === 0) jawbreaker(ms, ck, px, py, pz, r.range(0.007, 0.009));
+          else if (kind === 1) gumdrop(ms, i % 3 ? ck : CANDY_KEYS[(i + s) % 7], px, py, pz, r.range(0.9, 1.2), r.range(0, 6));
+          else licorice(ms, i % 2 ? 'k' : 'r', px, py, pz, r.range(0.07, 0.09), r.range(-0.4, 0.4) + Math.PI / 2);
         }
       }
     }
@@ -463,9 +471,10 @@ export function dressInterior(c: DressStore): void {
       ms.pushT(jx, F + h + 0.36, jz);
       lathe(ms, gm, [[0.0001, 0], [0.07, 0], [0.075, 0.02], [0.075, 0.17], [0.05, 0.2], [0.05, 0.215], [0.0001, 0.215]], 8);
       lathe(ms, 'lab_metal', [[0.055, 0.21], [0.055, 0.235], [0.0001, 0.24]], 8, { uNorm: true, vNorm: true, uv: lUV('tin_gold') });
-      for (let i = 0; i < (q === 0 ? 4 : 16); i++) {
-        const a = i * 2.4, rr = 0.045 * Math.sqrt((i % 6) / 6 + 0.1);
-        boxAt(ms, candy[(i + j * 3) % candy.length], Math.cos(a) * rr, 0.02 + Math.floor(i / 6) * 0.025, Math.sin(a) * rr, 0.022, 0.022, 0.022, a);
+      for (let i = 0; i < (q === 0 ? 6 : 30); i++) {
+        // r7-pack: gumballs in the jar
+        const a = i * 2.4, rr = 0.05 * Math.sqrt((i % 7) / 7 + 0.05);
+        jawbreaker(ms, CANDY_KEYS[(i + j * 3) % 7], Math.cos(a) * rr, 0.008 + Math.floor(i / 7) * 0.019, Math.sin(a) * rr, 0.0095);
       }
       ms.pop();
     }
@@ -476,8 +485,9 @@ export function dressInterior(c: DressStore): void {
       boxAt(ms, 'board_dark', xx, yy - 0.012, zc, 0.12, 0.012, L - 0.1);
       for (let i = 0; i < 12; i++) {
         const wk = (i + k * 5) % 6;
-        ms.pushT(xx - 0.05, yy + 0.03, z0 + 0.12 + i * ((L - 0.24) / 11), -Math.PI / 2, -0.25);
-        card(ms, 'candy_bars', 0.09, 0.036, 'sp', PSUB('candy_bars', wk / 6, (wk + 1) / 6));
+        // r7-pack: wrapped chocolate bars from the packaging atlas, propped up in the rack
+        ms.pushT(xx - 0.045, yy + 0.022, z0 + 0.12 + i * ((L - 0.24) / 11), -Math.PI / 2, 1.25);
+        chocolateBar(ms, wk % 4);
         ms.pop();
       }
     }

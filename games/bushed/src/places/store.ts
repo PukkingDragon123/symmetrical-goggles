@@ -19,11 +19,12 @@ import { hingedDoor, registerInteractable } from '../game/interact';
 import { ITEMS } from '../game/items';
 import { buildProduct, productSize, writeSplit } from './products';
 import { ShelfStock } from './packaging/shelf'; // r7-pack
-import { photorealStore } from './packaging/storepbr'; // r7-pack
+import { photorealStore, hardboardMat } from './packaging/storepbr'; // r7-pack
 import { SIGNS, ensurePrintMats } from './signs';
 import { ensureStoreMats, setGlow, PUV, PSUB } from './store/print';
 import { G } from '../gfx/globals';
-import { qualityLevel, prop, flagstones, rock } from './store/inst';
+import { qualityLevel, flagstones, rock } from './store/inst';
+import { prop } from './packaging/realprops'; // r7-pack: the store loads realistic (PBR) re-exports of its props
 import { dressExterior, type DressStore } from './store/dress_ext';
 import { dressInterior } from './store/dress_int';
 import * as LP from './store/lowprops';
@@ -637,7 +638,8 @@ export async function buildStore(): Promise<Place> {
   // ---- pegboard (back wall, right): axes, saws, rope, maul
   {
     const px0 = -IX + 0.15, px1 = -1.45, py0 = F + 0.95, py1 = F + 2.55, pz = -IZ + 0.015;
-    ms.quad('board_dark', V(px1, py0, pz), V(px0, py0, pz), V(px0, py1, pz), V(px1, py1, pz), [0, 0], [px1 - px0, 0], [px1 - px0, py1 - py0], [0, py1 - py0]);
+    if (!hasMat('pbr_hardboard')) defineMat('pbr_hardboard', hardboardMat()); // r7-pack: brown hardboard, not painted wood
+    ms.quad('pbr_hardboard', V(px1, py0, pz), V(px0, py0, pz), V(px0, py1, pz), V(px1, py1, pz), [0, 0], [px1 - px0, 0], [px1 - px0, py1 - py0], [0, py1 - py0]);
     boxAt(ms, 'board_warm', (px0 + px1) / 2, py1 + 0.03, pz + 0.02, px1 - px0 + 0.06, 0.06, 0.04);
     boxAt(ms, 'board_warm', (px0 + px1) / 2, py0 - 0.03, pz + 0.02, px1 - px0 + 0.06, 0.06, 0.04);
     // peg holes: a grid of dark dots
@@ -697,9 +699,10 @@ export async function buildStore(): Promise<Place> {
     anchors.stove_fire = stove.fire;
     product(group, 'coffeepot', sx + 0.08, F + 0.06 + STOVE.AXIS_Y + STOVE.R - 0.01, sz + 0.12, -0.6);
     cols.box(sx, F + 0.5, sz, 0.38, 0.5, STOVE.L / 2 + 0.05);
-    LP.rocker(ms, sx + 1.15, F, sz + 0.95, -2.3, 3);
-    LP.stool(ms, sx - 1.0, F, sz + 1.0, 0.6);
-    LP.drum(ms, sx + 0.95, F, sz + 2.0, 0.3);
+    // r7-pack: real (Poly Haven PBR) rocking chair, stool and drum instead of the low-poly stand-ins
+    pending.push(prop(group, 'Rockingchair_01', sx + 1.15, F, sz + 0.95, -2.3));
+    pending.push(prop(group, 'wooden_stool_01', sx - 1.0, F, sz + 1.0, 0.6));
+    pending.push(prop(group, 'Barrel_01', sx + 0.95, F, sz + 2.0, 0.3));
     {
       // a checkerboard on the barrel head
       const top = F + 0.885;
@@ -792,10 +795,11 @@ export async function buildStore(): Promise<Place> {
     }
     ensureDsBlanket();
     tube(ms, 'iron', [V(pc - 0.55, F + 2.12, cz + 0.03), V(pc + 0.55, F + 2.12, cz + 0.03)], 0.008, 4);
-    LP.crate(ms, pc + 1.05, F, -IZ + 0.35, 0.1, 11);
-    LP.crate(ms, pc + 1.0, F + 0.41, -IZ + 0.35, -0.2, 12);
-    pending.push(prop(group, 'CheeseBox_01', pc + 1.05, F + 0.82, -IZ + 0.33, 0.4));
-    LP.drum(ms, -IX + 0.4, F, -IZ + 0.5, 0);
+    // r7-pack: real crates and drum (Poly Haven PBR)
+    pending.push(prop(group, 'wooden_crate_01', pc + 1.05, F, -IZ + 0.4, 0.1));
+    pending.push(prop(group, 'wooden_crate_01', pc + 1.0, F + 0.35, -IZ + 0.4, -0.12));
+    pending.push(prop(group, 'CheeseBox_01', pc + 1.05, F + 0.7, -IZ + 0.38, 0.4));
+    pending.push(prop(group, 'Barrel_01', -IX + 0.42, F, -IZ + 0.5, 0));
     pending.push(prop(group, 'metal_jerrycan', 0.3, F, -IZ + 0.25, 0.2));
     LP.propane(ms, -0.15, F, -IZ + 0.25, 0);
     cols.box(pc + 1.05, F + 0.5, -IZ + 0.35, 0.42, 0.5, 0.25);

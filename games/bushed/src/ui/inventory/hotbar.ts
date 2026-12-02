@@ -573,23 +573,26 @@ export class Hotbar {
     }
   }
 
+  /** r7-story: a smoked-glass pane with a hairline edge (the strip, the stash row) */
+  private panel(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+    const gr = c.createLinearGradient(0, y, 0, y + h);
+    gr.addColorStop(0, 'rgba(18,16,14,0.38)'); gr.addColorStop(1, 'rgba(10,9,8,0.55)');
+    c.fillStyle = gr;
+    c.beginPath(); c.roundRect(x, y, w, h, 7); c.fill();
+    c.strokeStyle = 'rgba(242,239,232,0.14)'; c.lineWidth = 0.75; c.stroke();
+  }
+
+  /** r7-story: a slot is a soft rounded well with a hairline; the selected one has a warm rim and a faint glow (brighter when it's in your hands) */
   private slotFrame(c: CanvasRenderingContext2D, x: number, y: number, sel: boolean, held: boolean): void {
-    // ink outline, sunken pocket, bevel
-    c.fillStyle = 'rgba(8,6,5,0.9)';
-    c.fillRect(x + 1, y, SLOT - 2, 1); c.fillRect(x + 1, y + SLOT - 1, SLOT - 2, 1); c.fillRect(x, y + 1, 1, SLOT - 2); c.fillRect(x + SLOT - 1, y + 1, 1, SLOT - 2);
-    c.fillStyle = sel ? 'rgba(70,52,32,0.78)' : 'rgba(26,19,14,0.7)';
-    c.fillRect(x + 1, y + 1, SLOT - 2, SLOT - 2);
-    c.fillStyle = 'rgba(0,0,0,0.45)'; c.fillRect(x + 1, y + 1, SLOT - 2, 2); c.fillRect(x + 1, y + 1, 2, SLOT - 2);
-    c.fillStyle = 'rgba(120,92,60,0.35)'; c.fillRect(x + 1, y + SLOT - 2, SLOT - 2, 1); c.fillRect(x + SLOT - 2, y + 1, 1, SLOT - 2);
-    if (!sel) return;
-    // brass rim: bright when the thing is in your hands, dull when it is put away
-    const hi = held ? '#f2d27c' : '#a8884a', mid = held ? '#c99a46' : '#7c6236', lo = held ? '#7a5420' : '#4a381c';
-    c.fillStyle = mid;
-    c.fillRect(x - 1, y - 1, SLOT + 2, 2); c.fillRect(x - 1, y + SLOT - 1, SLOT + 2, 2); c.fillRect(x - 1, y - 1, 2, SLOT + 2); c.fillRect(x + SLOT - 1, y - 1, 2, SLOT + 2);
-    c.fillStyle = hi; c.fillRect(x - 1, y - 1, SLOT + 1, 1); c.fillRect(x - 1, y - 1, 1, SLOT + 1);
-    c.fillStyle = lo; c.fillRect(x, y + SLOT, SLOT + 1, 1); c.fillRect(x + SLOT, y, 1, SLOT + 1);
-    c.fillStyle = held ? '#fff4c4' : '#c8b07a';
-    for (const [cx, cy] of [[x - 1, y - 1], [x + SLOT, y - 1], [x - 1, y + SLOT], [x + SLOT, y + SLOT]]) c.fillRect(cx, cy, 1, 1);
+    c.save();
+    c.beginPath(); c.roundRect(x + 0.5, y + 0.5, SLOT - 1, SLOT - 1, 5);
+    c.fillStyle = sel ? 'rgba(242,232,210,0.10)' : 'rgba(0,0,0,0.22)';
+    c.fill();
+    if (sel) { c.shadowColor = held ? 'rgba(236,200,140,0.75)' : 'rgba(220,196,160,0.4)'; c.shadowBlur = held ? 9 : 5; }
+    c.strokeStyle = sel ? (held ? 'rgba(232,206,160,0.95)' : 'rgba(214,196,166,0.7)') : 'rgba(242,239,232,0.16)';
+    c.lineWidth = sel ? 1.25 : 0.75;
+    c.stroke();
+    c.restore();
   }
 
   /** two little brass bars: held in both hands */
@@ -598,24 +601,25 @@ export class Hotbar {
     c.fillStyle = '#d9a54a'; c.fillRect(x + SLOT - 11, y + 4, 3, 5); c.fillRect(x + SLOT - 7, y + 4, 3, 5);
   }
 
+  /** r7-story: a thin chevron (more in the stash this way) */
   private arrow(c: CanvasRenderingContext2D, x: number, y: number, dir: number): void {
-    c.fillStyle = '#d9c08a';
-    for (let i = 0; i < 4; i++) c.fillRect(x - (dir > 0 ? i : -i) - (dir > 0 ? 0 : 0), y - (3 - i), 1, (3 - i) * 2 + 1);
+    c.strokeStyle = 'rgba(232,214,180,0.8)'; c.lineWidth = 1.1; c.lineCap = 'round';
+    const ox = x - dir * 2.5;
+    c.beginPath(); c.moveTo(ox, y - 4); c.lineTo(ox + dir * 3, y); c.lineTo(ox, y + 4); c.stroke();
   }
 
-  /** pixel digits; right-aligned at x unless left, baseline (bottom) at y; outlined in ink */
+  /**
+   * r7-story: figures in the UI serif (lining, tabular), right-aligned at x unless left, baseline at y, with a soft
+   * shadow instead of a pixel outline. s: 1 the small slot number, 2 the stack count.
+   */
   private number(c: CanvasRenderingContext2D, n: number, x: number, y: number, s: number, col: string, left = false): void {
-    const t = String(n), w = t.length * 4 * s - s;
-    const x0 = left ? x - 1 : x - w, y0 = y - 5 * s;
-    const put = (ox: number, oy: number) => {
-      for (let i = 0; i < t.length; i++) {
-        const gl = GLYPH[t[i]];
-        for (let r = 0; r < 5; r++) for (let b = 0; b < 3; b++) if (gl[r] & (4 >> b)) c.fillRect(x0 + ox + (i * 4 + b) * s, y0 + oy + r * s, s, s);
-      }
-    };
-    c.fillStyle = '#120d0a';
-    for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1], [1, 1]]) put(ox, oy);
+    c.save();
+    c.font = `${s > 1 ? 600 : 500} ${s > 1 ? 12 : 9.5}px Fraunces, Georgia, serif`;
+    c.textAlign = left ? 'left' : 'right';
+    c.textBaseline = 'alphabetic';
+    c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3; c.shadowOffsetY = 0.5;
     c.fillStyle = col;
-    put(0, 0);
+    c.fillText(String(n), left ? x - 2 : x, left ? y + 1 : y);
+    c.restore();
   }
 }

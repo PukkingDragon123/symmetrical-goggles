@@ -1,6 +1,6 @@
 // Photoscanned goods (public/assets/models/store_scans/*.glb, made by tools/scans_blender.py from Poly Haven and
-// Sketchfab CC-BY scans, credited in CREDITS.md): onions, potatoes, carrots, garlic, the bannock loaf, raw meat,
-// the canvas pack.
+// Sketchfab CC-BY scans, credited in CREDITS.md): onions, potatoes, carrots, garlic, the bannock loaf, raw beef,
+// pork sausages, the canvas rucksack.
 //
 // Products stay synchronous: a builder calls scan(ms, id, x, y, z, ...) to leave a slot (a matrix in the product's
 // frame); buildProduct() fills every copy's slots as soon as the glb is in (instantly once loaded) and exposes
@@ -14,7 +14,7 @@ import { envLit } from './mats';
 /** [x, y, z] metres of each scan as exported (three.js axes) */
 export const SCAN_DIMS: Record<string, [number, number, number]> = {
   onion: [0.065, 0.078, 0.062], potato: [0.08, 0.091, 0.095], carrot: [0.19, 0.07, 0.186], garlic: [0.062, 0.061, 0.062],
-  bread: [0.188, 0.08, 0.19], meat: [0.15, 0.083, 0.061], backpack: [0.427, 0.56, 0.467],
+  bread: [0.188, 0.08, 0.19], meat: [0.15, 0.083, 0.061], rucksack: [0.529, 0.6, 0.37], sausage: [0.13, 0.054, 0.056],
 };
 
 export interface ScanSlot { id: string; m: THREE.Matrix4 }

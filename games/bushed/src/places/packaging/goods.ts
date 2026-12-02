@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Mesher, Rand, V, lathe, tube, boxAt } from '../kit';
 import { ensurePackMats } from './mats';
 import { scan } from './scans';
+import { ensureFabricMats } from './storepbr';
 import { wrap, lathePiece, disc, flat, boxDie, bandBox, boxSw, sleeve, bag, pouch, pillow, gableCarton, pieceUV } from './forms';
 
 type Builder = (ms: Mesher, r: Rand) => void;
@@ -235,11 +236,12 @@ export const PACKAGED: Record<string, Builder> = {
   },
   bouillon(ms) { ensurePackMats(); boxDie(ms, 'bouillon', 90, 60, 40); },
   ground_beef(ms) {
+    // a pound of lean ground beef heaped on a foam tray under film, the butcher's scale label
     ensurePackMats();
     boxSw(ms, 'foam', 180, 20, 130);
-    scan(ms, 'meat', 0, 0.02, 0, 0.1, 0, 0, 0.75);
-    pillow(ms, 'film', 180, 66, 132, { y0: 18, mat: 'pk_film', seed: 26, puff: 1.5, topPuff: 3, crumple: 0.4 });
-    ms.pushT(0.035, 0.0875, 0.02, 0.2, -Math.PI / 2);
+    pillow(ms, 'mince', 150, 14, 100, { y0: 20, seed: 25, puff: 6, topPuff: 13, crumple: 2.4 });
+    pillow(ms, 'film', 180, 30, 132, { y0: 18, mat: 'pk_film', seed: 26, puff: 1.5, topPuff: 3, crumple: 0.4 });
+    ms.pushT(0.035, 0.0515, 0.02, 0.2, -Math.PI / 2);
     flat(ms, 'lbl_beef', 62, 48);
     ms.pop();
   },
@@ -251,15 +253,12 @@ export const PACKAGED: Record<string, Builder> = {
     pillow(ms, 'film', 180, 66, 132, { y0: 18, mat: 'pk_film', seed: 28, puff: 1.5, topPuff: 3, crumple: 0.4 });
   },
   sausage(ms) {
+    // four pork sausages (photogrammetry scan) on a tray under film
     ensurePackMats();
     boxSw(ms, 'foam', 170, 16, 110);
-    for (let k = 0; k < 4; k++) {
-      ms.pushT(-0.07, 0.03, -0.039 + k * 0.026, 0, 0, -Math.PI / 2);
-      lathePiece(ms, 'pk', [[0.01, 0], [8, 4], [12, 14], [12.4, 70], [12, 126], [8, 136], [0.01, 140]], 'sausage', 10);
-      ms.pop();
-    }
-    pillow(ms, 'film', 172, 28, 112, { y0: 14, mat: 'pk_film', seed: 27, puff: 1.5, topPuff: 2.5, crumple: 0.4 });
-    ms.pushT(0.04, 0.0458, 0.02, -0.15, -Math.PI / 2);
+    [-0.063, -0.021, 0.021, 0.063].forEach((x, i) => scan(ms, 'sausage', x, 0.016, (i % 2) * 0.004, Math.PI / 2 + (i - 1.5) * 0.04, 0, 0, 0.75));
+    pillow(ms, 'film', 172, 30, 112, { y0: 14, mat: 'pk_film', seed: 27, puff: 1.5, topPuff: 2.5, crumple: 0.4 });
+    ms.pushT(0.04, 0.0478, 0.02, -0.15, -Math.PI / 2);
     flat(ms, 'lbl_sausage', 62, 48);
     ms.pop();
   },
@@ -278,6 +277,93 @@ export const PACKAGED: Record<string, Builder> = {
     scan(ms, 'potato', 0.03, 0.21, -0.01, -0.5 + r.range(0, 1), Math.PI / 2 + 0.15, 0.2, 0.9);
   },
   // ------------------------------------------------------------------ shelf stock (decor, not items)
+  pop_can(ms) {
+    // a 355 mL aluminium can of spruce beer: domed base, printed body, necked top, ring pull
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 4.5], [22, 1.2], [26, 0], [30, 1.2], [33.2, 8], [33.2, 10]], 'can_alu', 32);
+    wrap(ms, 'pop_spruce', 33.2, 10, 102, { seg: 40 });
+    lathePiece(ms, 'pk', [[33.2, 102], [32.6, 108], [28, 116], [27, 119], [27.6, 121], [26.4, 122], [25.2, 120.6], [0.01, 120.6]], 'can_alu', 32);
+    ms.pushT(0.006, 0.1208, 0, 0, -Math.PI / 2);
+    flat(ms, 'can_alu', 22, 12, { region: [10, 20, 40, 36] });
+    ms.pop();
+  },
+  sleeping_bag(ms) {
+    // a rolled sleeping bag: quilted baffles round the roll, slumped under its own weight, two leather straps, the
+    // hood's drawstring and toggle hanging out of the spiral end
+    ensureFabricMats();
+    const L = 0.46, R = 0.118, nx = 92, na = 32;
+    const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    const ring = (t: number) => {
+      // baffle ridges every 6.5 cm with sewn valleys; the ends round off
+      const x = -L / 2 + t * L;
+      const bp = Math.abs(Math.cos(Math.PI * ((x + 0.011) / 0.074)));
+      const baffle = 0.075 * Math.pow(bp, 0.45) - 0.045 + 0.006 * Math.sin(x * 37);
+      const end = Math.min(1, Math.min(t, 1 - t) * 14);
+      return { x, k: (1 + baffle) * (0.8 + 0.2 * Math.sqrt(end)) };
+    };
+    for (let i = 0; i <= nx; i++) {
+      const { x, k } = ring(i / nx);
+      for (let j = 0; j <= na; j++) {
+        const a = (j / na) * Math.PI * 2;
+        let y = Math.sin(a) * R * k, z = Math.cos(a) * R * k;
+        // sag: the bottom flattens on the shelf, the top slumps toward the viewer a little
+        if (y < 0) y *= 0.7;
+        else y *= 0.9;
+        z += Math.max(0, y) * 0.16;
+        y += R * 0.7 + Math.sin(x * 9 + a * 2) * 0.003;
+        pos.push(x, y, z);
+        uv.push(x * 1.5, (j / na) * 0.74 * 1.5);
+      }
+    }
+    for (let i = 0; i < nx; i++) for (let j = 0; j < na; j++) {
+      const a0 = i * (na + 1) + j, b0 = a0 + 1, c0 = a0 + na + 2, d0 = a0 + na + 1;
+      idx.push(a0, d0, c0, a0, c0, b0);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    ms.geom('pbr_wool_red', g);
+    g.dispose();
+    // the two ends: the rolled layers (shell and lining) as a spiral of rings
+    for (const s of [-1, 1]) {
+      ms.pushT(s * L / 2 * 0.985, R * 0.72, 0, 0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);
+      ms.push(new THREE.Matrix4().makeScale(1, 1, 0.82));
+      for (let k = 0; k < 9; k++) {
+        const r0 = R * 0.8 * (1 - k / 9), r1 = R * 0.8 * (1 - (k + 1) / 9);
+        lathe(ms, k % 2 ? 'pbr_wool' : 'pbr_wool_red', [[r0, -0.004 * (k % 2) - 0.0015 * k], [(r0 + r1) / 2, 0.002 - 0.0015 * k], [r1, -0.004 * ((k + 1) % 2) - 0.0015 * k]], 24);
+      }
+      ms.pop(); ms.pop();
+    }
+    // straps with buckles, cinched into a stitch valley
+    for (const sx of [-0.122, 0.1]) {
+      const pts: THREE.Vector3[] = [];
+      const rr = R * 0.93;
+      for (let k = 0; k < 20; k++) {
+        const a = (k / 20) * Math.PI * 2;
+        let y = Math.sin(a) * rr;
+        if (y < 0) y *= 0.7; else y *= 0.9;
+        pts.push(V(sx, R * 0.7 + y, Math.cos(a) * rr + Math.max(0, y) * 0.16));
+      }
+      tube(ms, 'pbr_leather', pts, 0.0095, 6, { closed: true });
+      ms.pushT(sx, R * 0.7 + rr * 0.9 * 0.6, rr * 0.8 + rr * 0.9 * 0.6 * 0.16 + 0.004, 0, -0.7);
+      boxAt(ms, 'galv', 0, 0, 0, 0.03, 0.005, 0.026);
+      ms.pop();
+    }
+    // the hood drawstring: a cord loop out of the spiral end, a spring toggle, two aglets
+    const ex = L / 2 + 0.004, cy = R * 0.72 + 0.02;
+    tube(ms, 'rope', [V(ex - 0.01, cy, 0.01), V(ex + 0.02, cy - 0.01, 0.03), V(ex + 0.035, cy - 0.05, 0.05), V(ex + 0.03, cy - 0.08, 0.055)], 0.0022, 5);
+    tube(ms, 'rope', [V(ex - 0.01, cy - 0.005, 0.0), V(ex + 0.025, cy - 0.02, 0.012), V(ex + 0.04, cy - 0.06, 0.03), V(ex + 0.045, cy - 0.095, 0.03)], 0.0022, 5);
+    ms.pushT(ex + 0.032, cy - 0.065, 0.045, 0.4);
+    lathe(ms, 'soot', [[0.0001, -0.009], [0.0065, -0.008], [0.007, 0.008], [0.0001, 0.009]], 8);
+    ms.pop();
+    for (const [x, y, z] of [[ex + 0.03, cy - 0.085, 0.055], [ex + 0.045, cy - 0.1, 0.03]] as [number, number, number][]) {
+      ms.pushT(x, y, z);
+      lathe(ms, 'galv', [[0.0001, -0.006], [0.0028, -0.005], [0.0028, 0.005], [0.0001, 0.006]], 6);
+      ms.pop();
+    }
+  },
   soup_pea(ms) { ensurePackMats(); can(ms, 'soup_pea', 33, 100, 6, 94); },
   soup_veg(ms) { ensurePackMats(); can(ms, 'soup_veg', 33, 100, 6, 94); },
   evap(ms) { ensurePackMats(); can(ms, 'evap', 37, 78, 5, 73); },
@@ -317,4 +403,4 @@ export const PACKAGED: Record<string, Builder> = {
 };
 
 /** product ids that are shelf stock only (no inventory item) */
-export const PACKAGED_DECOR = ['soup_pea', 'soup_veg', 'evap', 'sardines', 'shells', 'jam', 'dope', 'seeds_radish', 'seeds_pea', 'seeds_tomato', 'worms'];
+export const PACKAGED_DECOR = ['pop_can', 'stew_beef', 'soup_pea', 'soup_veg', 'evap', 'sardines', 'shells', 'jam', 'dope', 'seeds_radish', 'seeds_pea', 'seeds_tomato', 'worms'];

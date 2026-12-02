@@ -34,6 +34,8 @@ export interface BirdSpecies {
    *  tools/blender/fauna/scanbirds.py): the neck base (fractions of the height and of the length from the tail) and
    *  where along the length the head turn reaches full weight */
   scan?: { file: string; neckY: number; neckZ: number; headZ: number };
+  /** how deep a swimming bird sits (m below its feet's line; default from its shape) */
+  sink?: number;
   /** sound ids and playback rates (src/audio/bank.ts, or synthesised ones from world/fauna/sounds.ts) */
   call?: { id: string; rate: [number, number]; vol: number };
   paint(part: Part, a: number, b: number, info: { tHead: number; tNeck: number }): RGB;
@@ -250,7 +252,7 @@ export const FLOCK_SPECIES: Record<string, BirdSpecies> = {
   // dives for fish and leads her brood along the shore (scanned body sitting and swimming)
   merganser: {
     id: 'merganser', name: 'Hooded merganser', life: 'duck', flight: 'flap', hz: 6.5, speed: 15, group: [1, 1], scallop: 0.1, tex: 256,
-    scan: { file: 'scan_merganser.glb', neckY: 0.55, neckZ: 0.66, headZ: 0.84 },
+    scan: { file: 'scan_merganser.glb', neckY: 0.55, neckZ: 0.66, headZ: 0.84 }, sink: 0.15,
     shape: { len: 0.26, width: 0.14, depth: 0.11, neck: 0.09, neckR: 0.026, neckUp: 0.85, head: 0.036, eye: 0.0042, eyeFwd: 0.5, bill: 0.042, billR: 0.006, billW: 1, billDroop: 0.0, billHook: 0.12, crest: 0.045, tail: 0.08, tailW: 0.07, tailFork: 0, tailUp: 0.08, span: 0.36, chord: 0.12, wingTip: 'pointed', leg: 0.045, legR: 0.0045, toe: 0.03, perchPitch: 0.08 },
     call: { id: 'syn_quack', rate: [0.7, 0.8], vol: 0.5 },
     paint(p, a, b, I) {
@@ -298,7 +300,7 @@ export const FLOCK_SPECIES: Record<string, BirdSpecies> = {
   // ---- mallard drake: the green head and white collar, chestnut breast, grey flanks, the blue speculum
   mallard: {
     id: 'mallard', name: 'Mallard', life: 'duck', flight: 'flap', hz: 5.5, speed: 15, group: [2, 4], scallop: 0.05, tex: 256,
-    scan: { file: 'scan_mallard.glb', neckY: 0.55, neckZ: 0.68, headZ: 0.85 },
+    scan: { file: 'scan_mallard.glb', neckY: 0.55, neckZ: 0.68, headZ: 0.85 }, sink: 0.19,
     shape: { len: 0.3, width: 0.2, depth: 0.15, neck: 0.1, neckR: 0.032, neckUp: 0.9, head: 0.044, eye: 0.0048, eyeFwd: 0.45, bill: 0.055, billR: 0.012, billW: 1.5, billDroop: 0.05, billHook: 0, billFlat: true, crest: 0, tail: 0.08, tailW: 0.09, tailFork: 0, tailUp: 0.15, span: 0.45, chord: 0.17, wingTip: 'pointed', leg: 0.05, legR: 0.005, toe: 0.035, perchPitch: 0.08 },
     call: { id: 'syn_quack', rate: [0.95, 1.05], vol: 0.7 },
     paint(p, a, b, I) {

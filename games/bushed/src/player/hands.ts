@@ -25,6 +25,8 @@ import { ITEMS, type ToolStats } from '../game/items';
 import { isTwoHand } from '../ui/inventory/slots';
 import { Ghost, viewToWorld, worldToView, localBounds, restPose, clearOf, startFlight, stepFlight, type Flight } from './drag';
 import { installDropTargets } from './droptargets';
+import { setHandsWet } from './fp/skin';
+import { G } from '../gfx/globals';
 
 export interface ArmsLike {
   object: THREE.Object3D;
@@ -398,7 +400,7 @@ export class Hands {
       if (hit.distance > 0.25) break;
     }
     // 2. a surface you could set it on (the physics world: floors, tables, shelves, the ground)
-    const hit = physics.ready ? physics.ray(origin, dir, 2.3, NO_HIT) : null;
+    const hit = physics.ready ? physics.ray(origin, dir, 2.7, NO_HIT) : null;
     if (!hit || hit.normal.y < 0.68) return null;
     const cur = this.carriedWorld(h.obj);
     const p = new THREE.Vector3(), q = new THREE.Quaternion();
@@ -473,6 +475,8 @@ export class Hands {
   private always(dt: number): void {
     const g = this.g, mode = g.game?.mode as string | undefined;
     this.ghost.update(dt, g.scene);
+    // rain on the hands and sleeves (outdoors only)
+    setHandsWet(g.game?.indoors ? 0 : (G.uWet?.value ?? 0));
     if (mode && mode !== this.lastMode) {
       const was = this.lastMode;
       this.lastMode = mode;

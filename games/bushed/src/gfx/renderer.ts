@@ -1084,6 +1084,13 @@ export class Renderer {
   }
   private v3c = new THREE.Color();
 
+  /** set the world's sky environment now (before a shader precompile, so materials compile with it once) */
+  primeEnvironment(world: THREE.Scene): void {
+    this.pass(this.mProbe, this.probe);
+    this.envAt = -1e9;
+    this.updateEnvironment(world);
+  }
+
   render(world: THREE.Scene, camera: THREE.PerspectiveCamera, view?: THREE.Scene, viewCam?: THREE.Camera): void {
     const gl = this.gl;
     this.frame++;

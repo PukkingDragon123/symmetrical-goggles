@@ -31,8 +31,8 @@ export interface TownMatDef {
 
 /** every material the town builder can ask for by name */
 export const TOWN_MATS: Record<string, TownMatDef> = {
-  asphalt: { tex: 'asphalt', rough: 1, polygonOffset: -2, mottle: 0.4, wet: 0.75 },
-  hwy_asphalt: { tex: 'asphalt', rough: 1, polygonOffset: -2, color: 0xd8d2c8, mottle: 0.5, wet: 0.6 },
+  asphalt: { tex: 'asphalt', rough: 1, polygonOffset: -2, mottle: 0.4, wet: 0.5 },
+  hwy_asphalt: { tex: 'asphalt', rough: 1, polygonOffset: -2, color: 0xd8d2c8, mottle: 0.5, wet: 0.4 },
   sidewalk: { tex: 'sidewalk', rough: 0.9, mottle: 0.5 },
   curb: { tex: 'sidewalk', rough: 0.9, color: 0xc8c4bc, mottle: 0.3 },
   apron: { tex: 'apron', rough: 0.85, polygonOffset: -2, mottle: 0.5 },
@@ -122,8 +122,9 @@ float townPuddle = 0.0;`)
   float wetAmt = clamp(uTownWet + uRainWet * 0.6, 0.0, 1.0);
   if (wetAmt > 0.0) {
     float pn = tNoise(vTownW.xz * 0.23 + 7.0) * 0.65 + tNoise(vTownW.xz * 0.9) * 0.35;
-    townPuddle = smoothstep(0.6 - 0.15 * wetAmt, 0.66 - 0.15 * wetAmt, pn) * wetAmt;
-    diffuseColor.rgb *= mix(1.0, 0.7, wetAmt * 0.6) * mix(1.0, 0.6, townPuddle);
+    // standing water only in the lowest few patches: dark, smooth, the sky in it
+    townPuddle = smoothstep(0.74 - 0.06 * wetAmt, 0.77 - 0.06 * wetAmt, pn) * min(1.0, wetAmt * 1.4);
+    diffuseColor.rgb *= mix(1.0, 0.72, wetAmt * 0.6) * mix(1.0, 0.35, townPuddle);
   }
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
@@ -141,7 +142,8 @@ normal = normalize(mix(normal, normalize(vNormal), townPuddle * 0.92));`)
   float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
   float gloss = (1.0 - roughnessFactor) * (1.0 - roughnessFactor);
   vec3 env = mix(uSkyHorC, townProbe(rW), gloss);
-  reflectedLight.indirectSpecular += env * fres * gloss * ${spec.toFixed(2)};
+  // the probe holds only the sky (no buildings, no trees): keep it a reflection, not a mirror
+  reflectedLight.indirectSpecular += env * fres * gloss * ${spec.toFixed(2)} * mix(1.0, 0.45, townPuddle);
 }
 #include <aomap_fragment>`);
   };

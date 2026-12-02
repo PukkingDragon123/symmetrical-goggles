@@ -241,9 +241,9 @@ export function handPaint(inp: PaintIn): PaintOut {
   }
   mark('tris');
   // per-texel position and normal (model space), and the broad colour noise (per vertex, interpolated)
-  const P = new Float32Array(pos ? N * 3 : 0), Nn = new Float32Array(pos ? N * 3 : 0), Q = new Float32Array(pos ? N * 2 : 0);
+  const P = new Float32Array(pos ? N * 3 : 0), Nn = new Float32Array(pos ? N * 3 : 0), Q = new Float32Array(pos && o.photo === false ? N * 2 : 0);
   let vq: Float32Array | null = null;
-  if (pos) {
+  if (pos && o.photo === false) {
     const nv = pos.length / 3, f = 1 / (0.09 * sizeK); vq = new Float32Array(nv * 2);
     for (let i = 0; i < nv; i++) {
       const x = pos[i * 3] * f, y = pos[i * 3 + 1] * f, z = pos[i * 3 + 2] * f;
@@ -259,7 +259,7 @@ export function handPaint(inp: PaintIn): PaintOut {
         P[k * 3 + j] = pos[a * 3 + j] * wa + pos[b * 3 + j] * wb + pos[c * 3 + j] * wc;
         Nn[k * 3 + j] = vn[a * 3 + j] * wa + vn[b * 3 + j] * wb + vn[c * 3 + j] * wc;
       }
-      Q[k * 2] = vq![a * 2] * wa + vq![b * 2] * wb + vq![c * 2] * wc; Q[k * 2 + 1] = vq![a * 2 + 1] * wa + vq![b * 2 + 1] * wb + vq![c * 2 + 1] * wc;
+      if (vq) { Q[k * 2] = vq[a * 2] * wa + vq[b * 2] * wb + vq[c * 2] * wc; Q[k * 2 + 1] = vq[a * 2 + 1] * wa + vq[b * 2 + 1] * wb + vq[c * 2 + 1] * wc; }
       const l = Math.hypot(Nn[k * 3], Nn[k * 3 + 1], Nn[k * 3 + 2]) || 1; Nn[k * 3] /= l; Nn[k * 3 + 1] /= l; Nn[k * 3 + 2] /= l;
     }
   }
@@ -281,7 +281,8 @@ export function handPaint(inp: PaintIn): PaintOut {
   const strength = photo ? 0 : o.strength ?? st.strength;
   // out: the painted patches; det: the source's own detail under the same colour moves (strokes take their colour
   // from a mix of the two, so spots, bars and markings survive the patches)
-  const out = new Float32Array(N * 3), det = new Float32Array(N * 3);
+  // (photoreal: the detail IS the paint, so one buffer serves both)
+  const out = new Float32Array(N * 3), det = photo ? out : new Float32Array(N * 3);
   const top = o.top ?? 0.1, sat = o.sat ?? (photo ? 1 : 1.06), val = o.val ?? 1;
   for (let k = 0; k < N; k++) {
     if (!covered[k]) { out[k * 3] = det[k * 3] = lin[k * 3]; out[k * 3 + 1] = det[k * 3 + 1] = lin[k * 3 + 1]; out[k * 3 + 2] = det[k * 3 + 2] = lin[k * 3 + 2]; continue; }
@@ -351,7 +352,8 @@ export function handPaint(inp: PaintIn): PaintOut {
         }
         if (w <= 0.001) continue;
         const cr = zn.col[0] / 255, cg = zn.col[1] / 255, cb = zn.col[2] / 255;
-        for (const A of [out, det]) {
+        for (let ai = 0; ai < (det === out ? 1 : 2); ai++) {
+          const A = ai ? det : out;
           let tr = cr, tg = cg, tb = cb;
           if (relL && (zn.mode ?? 'lum') === 'set') { const q = relL[k]; tr = cr * q; tg = cg * q; tb = cb * q; }
           else if ((zn.mode ?? 'lum') === 'lum') {
@@ -369,11 +371,11 @@ export function handPaint(inp: PaintIn): PaintOut {
 
   mark('colour');
   // ---- 4. brush strokes along the lie of the fur
-  const base = out.slice();
+  const base = photo ? out : out.slice();
   const lenM = (o.len ?? st.len) * sizeK, widM = (o.width ?? st.width) * Math.sqrt(sizeK);
   const jitter = o.jitter ?? st.jitter;
   let strokes = 1;
-  const sid = new Int32Array(N), sw = new Float32Array(N);
+  const sid = new Int32Array(photo ? 1 : N), sw = new Float32Array(photo ? 1 : N);
   if (pos && !photo) {
     // mean stroke footprint in texels for the stroke count
     let dSum = 0, dN = 0; for (let t = 0; t < nTri; t += Math.max(1, (nTri / 400) | 0)) if (tDens[t] > 0) { dSum += tDens[t]; dN++; }

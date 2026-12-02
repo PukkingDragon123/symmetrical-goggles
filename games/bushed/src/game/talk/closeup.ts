@@ -319,13 +319,15 @@ export class CloseUp {
     const order: ShotKind[] = [kind, ...(['ots', 'close', 'two', 'rev', 'wide'] as ShotKind[]).filter((k) => k !== kind)];
     search: for (const k of order) {
       if (this.npc?.kind !== 'person' && k !== 'insert') break;
+      // a new line is a cut: a stand-in for a blocked shot must not be the shot already on screen
+      if (k !== kind && prev && k === prev.kind) continue;
       this.cur.kind = k;
       const marks = k === 'close' || k === 'react' ? CLOSE_MARKS.length : 1;
       for (let v = 0; v < marks; v++) { this.cur.v = v; if (this.aim(0, true, true)) break search; }
       this.cur.v = 0;
     }
     this.last = this.cur.kind;
-    void prev; void keepBlend;
+    void keepBlend;
   }
 
   // ------------------------------------------------------------------------------------------------ the shots

@@ -738,9 +738,18 @@ Changes were made. Details in `public/assets/vehicles/ATTRIBUTION.json`.
 |---|---|---|---|
 | `pickup.glb` | ["Lightbody Lifted '85 - Low poly model"](https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3) | [DanielZhabotinsky](https://sketchfab.com/DanielZhabotinsky) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
+The photo layers the shader lays over the paint, trim, tyres and dash (`public/assets/vehicles/`):
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| `mud.jpg` | [Brown Mud 02](https://polyhaven.com/a/brown_mud_02) | Rob Tuytel | CC0 1.0 |
+| `dust.jpg` | [Dry Mud Field 001](https://polyhaven.com/a/dry_mud_field_001) | Rob Tuytel, Rico Cilliers | CC0 1.0 |
+| `rust.jpg` (from `tools/blender/truck/photos/built/rust`) | [Rust Coarse 01](https://polyhaven.com/a/rust_coarse_01), ambientCG Rust004 | Dimitrios Savva, Rico Cilliers; Lennart Demes | CC0 1.0 |
+| `dash_grain.jpg` (from `tools/blender/truck/photos/vehicle/dash_plastic`) | ambientCG Plastic012A, Scratches001 | Lennart Demes | CC0 1.0 |
+
 * `pickup.glb`: This work is based on "Lightbody Lifted '85 - Low poly model" (https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3) by DanielZhabotinsky (https://sketchfab.com/DanielZhabotinsky) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (split into parts, door cut and hinged, badges removed, logging kit added, weathered, far LOD).
 
-### The logging truck (round 6, retired: `public/assets/vehicles/truck.glb`)
+### The logging truck (round 6, retired; its `truck.glb` was removed in round 7, the generator stays in `tools/blender/truck/`)
 
 Modelled in headless Blender by `tools/blender/truck/` from the author's own taxi pipeline for หลอนยันปลายทาง
 (effective-octo-train/tools/blender: vlib.py, taxi_body.py, taxi_exterior.py, taxi_parts.py, taxi_interior.py,
@@ -968,7 +977,8 @@ Scans are decimated, scaled to real size and re-exported by `src/places/packagin
 | `store_scans/garlic.glb` | [Garlic, Knoblauch, Ajo, Foodscan](https://sketchfab.com/3d-models/garlic-knoblauch-ajo-foodscan-73ad279aa1744086a90399c9e9f4d643) | Adam de Kaminski | CC BY 4.0 |
 | `store_scans/bread.glb` | [Bread Roll (Game Ready / 2K PBR)](https://sketchfab.com/3d-models/bread-roll-game-ready-2k-pbr-3aa235f727a6456b8170e06a2138798c) | Meerschaum Digital | CC BY 4.0 |
 | `store_scans/meat.glb` | [Raw Meat 4](https://sketchfab.com/3d-models/cc0-raw-meat-4-f49758b8fde1451fa401edb8b86cd6f1) | plaggy | CC BY 4.0 (as listed on Sketchfab) |
-| `store_scans/backpack.glb` | [Backpack (photogrammetry)](https://sketchfab.com/3d-models/backpack-photogrammetry-d4b6b11d41ea401e98384401df735c12) | SmallpolyArt | CC BY 4.0 |
+| `store_scans/rucksack.glb` | [Military Tactical Backpack](https://sketchfab.com/3d-models/military-tactical-backpack-9fa2da2c42234b58896e8d23393cac24) | Liam3D (liamch) | CC BY 4.0 |
+| `store_scans/sausage.glb` | [Pork Sausages](https://sketchfab.com/3d-models/pork-sausages-440993effb924aa098444dcc39c3f5da) | blenderguppy | CC BY 4.0 |
 | `store_pbr/wood_floor_worn_*` | [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Poly Haven | CC0 |
 | `store_pbr/stained_pine_*` | [Stained Pine](https://polyhaven.com/a/stained_pine) | Poly Haven | CC0 |
 | `store_pbr/wood_cabinet_worn_long_*` | [Wood Cabinet Worn Long](https://polyhaven.com/a/wood_cabinet_worn_long) | Poly Haven | CC0 |
@@ -979,6 +989,10 @@ Scans are decimated, scaled to real size and re-exported by `src/places/packagin
 | `store_pbr/poly_wool_herringbone_*` (sleeping bag) | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | Poly Haven | CC0 |
 | `store_pbr/brown_leather_*` (straps) | [Brown Leather](https://polyhaven.com/a/brown_leather) | Poly Haven | CC0 |
 | `store_pbr/rusty_metal_02_*` (iron in the store) | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Poly Haven | CC0 |
+| `store_pbr/rusty_painted_metal_*` (painted drums, lanterns) | [Rusty Painted Metal](https://polyhaven.com/a/rusty_painted_metal) | Poly Haven | CC0 |
+| `store_pbr/plywood_*` (the pegboard's hardboard) | [Plywood](https://polyhaven.com/a/plywood) | Poly Haven | CC0 |
+| `store_pbr/blue_metal_plate_nor/arm` (micro-surface of painted and plastic props) | [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Poly Haven | CC0 |
+| `models/real/<id>_real.glb` (the store's props, original PBR, decimated by `tools/scans_blender.py`, `tools/real_props.json`): Lantern_01, pot_enamel_01, medical_box, garden_gloves_01, brass_pan_01, fish_knife, vintage_flashlight, wooden_axe, wooden_axe_02, hatchet, handsaw_wood, sledgehammer_01, wall_clock, CheeseBox_01, metal_jerrycan, Barrel_01, Rockingchair_01, wooden_crate_01, wooden_crate_02, wooden_stool_01 | [Poly Haven models](https://polyhaven.com/models) (each at polyhaven.com/a/<id>) | Poly Haven | CC0 |
 
 ### First-person hands (Sketchfab, CC BY 4.0, attribution required)
 

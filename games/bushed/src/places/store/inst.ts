@@ -5,6 +5,7 @@ import { defineMat, hasMat, tf, tube, type Mesher, type Rand } from '../kit';
 import { loadProp } from '../props';
 import { storedQuality } from '../../game/quality';
 import { floorDecal } from './print';
+import { detailFlat } from '../packaging/storepbr'; // r7-pack
 
 /** 0 low, 1 medium, 2 high, 3 ultra (the URL's ?quality=, else the stored preset, else high) */
 export function qualityLevel(): number {
@@ -18,8 +19,8 @@ export function qualityLevel(): number {
 export function colorMat(name: string, color: number, rough = 0.6, metal = 0, emissive = 0): string {
   const key = `c_${name}`;
   if (!hasMat(key)) {
-    // matte throughout (no shiny or reflective looks): paint, plastic and metal alike
-    const m = new THREE.MeshStandardMaterial({ name: `place_${key}`, color, roughness: Math.max(0.72, rough), metalness: Math.min(0.08, metal) });
+    // r7-pack: photoreal: the colour's own gloss and metal, a scanned micro-surface and the store probe
+    const m = detailFlat(new THREE.MeshStandardMaterial({ name: `place_${key}`, color, roughness: Math.max(0.3, rough), metalness: Math.min(0.85, metal) }));
     if (emissive) { m.emissive = new THREE.Color(color); m.emissiveIntensity = emissive; }
     defineMat(key, m);
   }

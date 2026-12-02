@@ -1864,3 +1864,79 @@ for _k, _c in (('cap_red', '#b0281e'), ('cap_white', '#efefea'), ('cap_black', '
             c.finish(grain=0.3, fibre=False)
         return f
     PIECES[_k] = dict(w=30, h=30, bg=_c, sub='plastic', k=1.0, fn=_mk(_c), kind='flat')
+
+
+# ================================================================================================ round 7 photoreal pass
+@piece('mince', 90, 90, bg='#7a1f22', sub='food', k=1.6)
+def mince(c):
+    """lean ground beef: extruded strands of red meat streaked with fat, packed in a mound"""
+    import random
+    rs = random.Random(77)
+    reds = ['#8a2628', '#a3363a', '#74202a', '#b24844', '#943030', '#b85a56', '#9c3c3e']
+    for i in range(1800):
+        x, y = rs.random() * 96 - 3, rs.random() * 96 - 3
+        a = rs.random() * math.tau
+        pts = [(x, y)]
+        for k in range(rs.randint(2, 5)):
+            a += rs.uniform(-1.0, 1.0)
+            x += math.cos(a) * 1.3
+            y += math.sin(a) * 1.3
+            pts.append((x, y))
+        w = rs.uniform(2.0, 3.0)
+        fat = rs.random() < 0.1
+        col = mix(rs.choice(reds), '#ecc8bc', rs.uniform(0.55, 0.8)) if fat else mix(rs.choice(reds), '#5a1418', rs.uniform(0, 0.25))
+        c.line(pts, mix(col, '#2a0808', 0.45), w * 1.1, emboss=0.25)
+        c.line(pts, col, w * 0.85, emboss=0.7)
+        c.line([(px - 0.2, py - 0.3) for px, py in pts], mix(col, '#f6c8bc', 0.18), w * 0.25, emboss=0.85)
+    c.finish(grain=0.5, mottle=0.8, fibre=False)
+
+
+@piece('pop_spruce', TAU * 33.2, 92, bg='#1e4a32', sub='tin_lacq', kind='wrap')
+def pop_spruce(c):
+    W, H = c.w_mm, c.h_mm
+    green, cream, gold, red = '#1c4630', '#f2e8cc', '#d4aa4a', '#a3261f'
+    c.rect(0, 0, W, H, fill=green)
+    for i in range(int(W // 14) + 1):
+        art.spruce(c, i * 14 + 7, H - 4, 22 + (i % 3) * 4, mix(green, '#0c2418', 0.5))
+    cx = W / 2
+    c.text(cx, 18, 'Boréale', 'yesteryear', 11, cream)
+    c.text(cx, 36, 'BIÈRE', 'alfa', 10, gold, ink='gold')
+    c.text(cx, 47, "D'ÉPINETTE", 'alfa', 8, gold, ink='gold')
+    c.text(cx, 57, 'SPRUCE BEER · SOFT DRINK', 'oswald:600', 3.6, cream, tracking=0.3)
+    c.text(cx, 64, 'boisson gazeuse · sans alcool', 'crimson_i', 3.4, cream)
+    c.text(cx, 72, '355 mL', 'oswald:700', 4.6, cream)
+    c.barcode(cx + 44, 20, 22, 12, upc(40))
+    c.para(cx - 70, 18, 30, 'Carbonated water, sugar, spruce extract, caramel colour. / Eau gazéifiée, sucre, extrait d\'épinette, caramel. Dépôt 10¢', 'narrow:500', 2.4, cream)
+    c.finish(grain=0.3, mottle=0.3)
+    c.scratches(14, 0.5, 6)
+
+
+@piece('can_alu', 60, 60, bg='#c8ccd0', sub='tin')
+def can_alu(c):
+    for i in range(60):
+        c.rect(0, i, 60, 0.5, fill=mix('#c8ccd0', '#e8eaec' if i % 2 else '#a8acb0', 0.3), ink='silver')
+    c.finish(grain=0.3)
+
+
+@piece('bars', 180, 36 * 4, bg='#ffffff', sub='film', k=1.2)
+def bars(c):
+    for i, (n, s, f, bg, fg, ac) in enumerate([
+            ('CASTOR', 'CARAMEL · PEANUTS', 'caramel et arachides · 52 g', '#6a2a1a', '#f4d27a', '#d8a23a'),
+            ('HUARD NOIR', 'DARK CHOCOLATE', 'chocolat noir 70 % · 45 g', '#14181c', '#e8e0d0', '#8a8a8a'),
+            ('ÉRABLE', 'MAPLE CRUNCH', 'croquant à l\'érable · 50 g', '#c47a1a', '#fff4dc', '#8e2a1e'),
+            ('BONHOMME', 'COCONUT · NOIX DE COCO', 'enrobé de chocolat · 48 g', '#e8e2d4', '#8e2a1e', '#2a4a8a')]):
+        y0 = i * 36
+        c.rect(0, y0, 180, 36, fill=bg)
+        _bar_row(c, y0, n, s, f, bg, fg, ac)
+    c.finish(grain=0.2, fibre=False)
+    c.crinkle(0.8, 4, 30)
+
+
+def _bar_row(c, y0, name, sub, fr, bg, fg, accent):
+    c.rect(0, y0, 180, 3, fill=accent)
+    c.rect(0, y0 + 33, 180, 3, fill=accent)
+    c.text(45, y0 + 14, name, 'alfa', 9, fg, maxw=80)
+    c.text(45, y0 + 23.5, sub, 'oswald:600', 3.6, fg, tracking=0.3, maxw=80)
+    c.text(45, y0 + 29, fr, 'crimson_i', 2.8, fg, maxw=80)
+    c.barcode(140, y0 + 8, 30, 18, upc(len(name) * 7))
+    c.para(96, y0 + 6, 40, 'Sugar, glucose, milk, cocoa butter, peanuts. / Sucre, glucose, lait, beurre de cacao.', 'narrow:500', 2.3, fg)

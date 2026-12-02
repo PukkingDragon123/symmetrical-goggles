@@ -498,8 +498,8 @@ const BUILD: Record<string, Builder> = {
     ms.pop();
   },
   backpack(ms) {
-    // a canvas rucksack (photogrammetry scan, packaging/scans.ts)
-    scan(ms, 'backpack', 0, 0, 0, 0);
+    // a canvas rucksack (scan, packaging/scans.ts): flap, front pockets, straps and buckles, standing upright
+    scan(ms, 'rucksack', 0, 0, 0, 0);
   },
 
 

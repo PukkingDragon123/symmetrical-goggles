@@ -23,6 +23,7 @@ const SWAP: Record<string, Pbr> = {
   siding_red: { tex: 'weathered_brown_planks', size: 1.8 },
   corrugated: { tex: 'worn_corrugated_iron', size: 1.8, metal: 1, env: 0.6 },
   iron: { tex: 'rusty_metal_02', size: 0.6, color: 0x9a948c, env: 0.5 },
+  rusty_red: { tex: 'rusty_painted_metal', size: 1.2, env: 0.5 },
 };
 
 const made = new Map<string, THREE.MeshStandardMaterial>();
@@ -50,13 +51,32 @@ function pbrMat(name: string, p: Pbr, side: THREE.Side = THREE.FrontSide): THREE
   return m;
 }
 
+/** pegboard: brown hardboard (plywood grain flattened, satin) */
+export function hardboardMat(): THREE.MeshStandardMaterial {
+  return pbrMat('hardboard', { tex: 'plywood', size: 1.2, color: 0x7a5a40, normal: 0.25, env: 0.3, flatRough: true, rough: 0.62 });
+}
+
+let detailN: THREE.Texture | null = null;
+/** flat painted / plastic props (store/inst.ts colorMat): a scanned micro-surface (scratches, dents, orange peel)
+ *  and the store probe, so a plain colour reads as a real painted or moulded surface */
+export function detailFlat(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  if (!detailN) {
+    detailN = loadTex('store_pbr/blue_metal_plate_nor.jpg', { repeat: true, srgb: false, nearest: false, aniso: 8 }).clone();
+    detailN.repeat.set(2, 2);
+    detailN.needsUpdate = true;
+  }
+  m.normalMap = detailN;
+  m.normalScale.set(0.35, 0.35);
+  return envLit(m, 0.4, 0.6);
+}
+
 let fabricDone = false;
 /** product materials on scanned fabric and leather */
 export function ensureFabricMats(): void {
   if (fabricDone) return;
   fabricDone = true;
   defineMat('pbr_wool', pbrMat('wool', { tex: 'poly_wool_herringbone', size: 0.12, color: 0xc8b49a, env: 0.05, flatRough: true, rough: 0.97, normal: 1.6 }));
-  defineMat('pbr_wool_red', pbrMat('wool_red', { tex: 'poly_wool_herringbone', size: 0.12, color: 0x9a4a3c, env: 0.05, flatRough: true, rough: 0.97, normal: 1.6 }));
+  defineMat('pbr_wool_red', pbrMat('wool_red', { tex: 'poly_wool_herringbone', size: 0.12, color: 0xc06450, env: 0.05, flatRough: true, rough: 0.97, normal: 1.6 }));
   defineMat('pbr_leather', pbrMat('leather', { tex: 'brown_leather', size: 0.35, env: 0.5 }));
 }
 

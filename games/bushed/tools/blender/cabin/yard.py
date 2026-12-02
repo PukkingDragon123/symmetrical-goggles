@@ -350,51 +350,6 @@ def extras(g, rec, nodes):
     nodes['__jeep'] = {'origin': [jx, 0.0, jz], 'snap': True}
 
 
-def canoe(g, rec, cx, cz, yaw):
-    """a 16 ft canvas canoe lying upside down on two sawhorses: a lofted hull, dark green paint, cedar gunwales"""
-    L, B, Dp = 4.9, 0.86, 0.33
-    node = 'canoe'
-    with g.into(node):
-        with g.at(T(cx, 0.0, cz) @ Ry(yaw)):
-            for x in (-1.2, 1.2):
-                for s in (-1, 1):
-                    g.logAB('wood', (x - 0.25 * s, 0.0, -0.3), (x + 0.12 * s, 0.75, -0.3), 0.035, seed=int(x * 10 + s), seg=8, colfn=lambda xl, n: np.array(WEATHER))
-                    g.logAB('wood', (x - 0.25 * s, 0.0, 0.3), (x + 0.12 * s, 0.75, 0.3), 0.035, seed=int(x * 10 - s), seg=8, colfn=lambda xl, n: np.array(WEATHER))
-                g.logAB('wood', (x, 0.72, -0.45), (x, 0.72, 0.45), 0.04, seed=int(x * 7), seg=8, colfn=lambda xl, n: np.array(WEATHER))
-            # hull: stations along x, each a U profile (upside down: keel up)
-            ns, nr = 24, 14
-            V, UV, Fc = [], [], []
-            for i in range(ns + 1):
-                t = i / ns
-                x = (t - 0.5) * L
-                bw = B / 2 * math.sin(math.pi * t) ** 0.7
-                dp = Dp * (0.7 + 0.3 * math.sin(math.pi * t) ** 0.5) + 0.08 * (abs(t - 0.5) * 2) ** 3
-                for j in range(nr + 1):
-                    a = j / nr * math.pi
-                    yy = 0.76 + dp * math.sin(a) ** 0.85
-                    zz = -math.cos(a) * bw
-                    V.append((x, yy, zz)); UV.append((x / 1.0, a * 0.4))
-            for i in range(ns):
-                for j in range(nr):
-                    q = i * (nr + 1) + j
-                    Fc.append((q, q + nr + 1, q + nr + 2, q + 1))
-            with g.tinted((0.16, 0.3, 0.2)):
-                with g.rect(CL['canvas'], 0.02):
-                    g.add('cloth', V, Fc, UV, smooth=True)
-                    # inside (seen from below): reversed faces, cedar strips colour
-            with g.tinted((0.95, 0.72, 0.48)):
-                g.add('wood', [(v[0], v[1] - 0.006, v[2] * 0.985) for v in V], [f[::-1] for f in Fc], UV, smooth=True)
-            # gunwales
-            for s in (-1, 1):
-                pts = []
-                for i in range(ns + 1):
-                    t = i / ns
-                    pts.append(((t - 0.5) * L, 0.765, s * B / 2 * math.sin(math.pi * t) ** 0.7))
-                with g.tinted((0.85, 0.6, 0.38)):
-                    g.tube('wood', pts, 0.018, seg=6)
-    rec.box(cx, 0.55, cz, 2.5, 0.55, 0.5, yaw)
-
-
 def build(g, rec):
     nodes = {}
     porch_dressing(g, rec)

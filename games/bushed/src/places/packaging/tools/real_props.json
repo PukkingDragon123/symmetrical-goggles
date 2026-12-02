@@ -1,0 +1,142 @@
+{
+ "Lantern_01_real": {
+  "src": "Lantern_01/model.gltf",
+  "keep": true,
+  "faces": 6000,
+  "tex": 1024,
+  "size": 1
+ },
+ "pot_enamel_01_real": {
+  "src": "pot_enamel_01/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "medical_box_real": {
+  "src": "medical_box/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "garden_gloves_01_real": {
+  "src": "garden_gloves_01/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "brass_pan_01_real": {
+  "src": "brass_pan_01/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "fish_knife_real": {
+  "src": "fish_knife/model.gltf",
+  "keep": true,
+  "faces": 2000,
+  "tex": 512,
+  "size": 1
+ },
+ "vintage_flashlight_real": {
+  "src": "vintage_flashlight/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "wooden_axe_real": {
+  "src": "wooden_axe/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "wooden_axe_02_real": {
+  "src": "wooden_axe_02/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "hatchet_real": {
+  "src": "hatchet/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "handsaw_wood_real": {
+  "src": "handsaw_wood/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "sledgehammer_01_real": {
+  "src": "sledgehammer_01/model.gltf",
+  "keep": true,
+  "faces": 3000,
+  "tex": 1024,
+  "size": 1
+ },
+ "wall_clock_real": {
+  "src": "wall_clock/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "CheeseBox_01_real": {
+  "src": "CheeseBox_01/model.gltf",
+  "keep": true,
+  "faces": 2000,
+  "tex": 1024,
+  "size": 1
+ },
+ "metal_jerrycan_real": {
+  "src": "metal_jerrycan/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "Barrel_01_real": {
+  "src": "Barrel_01/model.gltf",
+  "keep": true,
+  "faces": 6000,
+  "tex": 2048,
+  "size": 1
+ },
+ "Rockingchair_01_real": {
+  "src": "Rockingchair_01/model.gltf",
+  "keep": true,
+  "faces": 10000,
+  "tex": 2048,
+  "size": 1
+ },
+ "wooden_crate_01_real": {
+  "src": "wooden_crate_01/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "wooden_crate_02_real": {
+  "src": "wooden_crate_02/model.gltf",
+  "keep": true,
+  "faces": 4000,
+  "tex": 1024,
+  "size": 1
+ },
+ "wooden_stool_01_real": {
+  "src": "wooden_stool_01/model.gltf",
+  "keep": true,
+  "faces": 5000,
+  "tex": 1024,
+  "size": 1
+ }
+}

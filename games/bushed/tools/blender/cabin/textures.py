@@ -172,7 +172,7 @@ def acg(k, m):
     return g[0] if g else None
 
 
-def endgrain(size=1024):
+def endgrain(size=512):
     """two photographed log ends side by side (ambientCG TreeEnd005 weathered and checked, TreeEnd002 fresh with its
     bark ring), each cropped to its disc and padded with its own rim colour so mips don't bleed"""
     D = np.zeros((size, size * 2, 3), np.float32); N = np.zeros((size, size * 2, 3), np.float32); N[..., 2] = 1
@@ -467,7 +467,8 @@ def cloth_atlas():
         x = 1536 + (i % 8) * 64; y = 1808 + (i // 8) * 64
         A.put(f'sw_{k}', x, y, np.clip(img, 0, 1), None)
     save(A.img, 'cloth_d.jpg', 90)
-    save(A.nrm * 0.5 + 0.5, 'cloth_n.jpg', 92)
+    nrm = Image.fromarray(((A.nrm * 0.5 + 0.5) * 255).clip(0, 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS)
+    save(np.asarray(nrm).astype(np.float32) / 255, 'cloth_n.jpg', 92)
     return A.rects
 
 
@@ -583,7 +584,10 @@ def props_atlas(size=2048):
         rects[f'{pid}/{mname}'] = [(x + pad) / S, 1 - (y + pad + inner) / S, (x + pad + inner) / S, 1 - (y + pad) / S]
         x += sz; row_h = max(row_h, sz)
     print('props atlas used rows to', y + row_h, 'of', size)
-    save(D, 'props_d.jpg', 90); save(N, 'props_n.jpg', 92); save(O, 'props_orm.jpg', 90)
+    save(D, 'props_d.jpg', 90)
+    save(np.asarray(Image.fromarray((N * 255).clip(0, 255).astype(np.uint8)).resize((size // 2, size // 2), Image.LANCZOS)).astype(np.float32) / 255, 'props_n.jpg', 92)
+    # roughness/metal at half size: it differs from the lightmap's size, so the exporter keeps them apart (as JPEGs)
+    save(np.asarray(Image.fromarray((O * 255).astype(np.uint8)).resize((size // 2, size // 2), Image.LANCZOS)).astype(np.float32) / 255, 'props_orm.jpg', 90)
     return rects
 
 
@@ -599,7 +603,7 @@ def main():
         pbr_set('stone', 'stacked_stone_wall', r=3, amount=0.6, ao=0.7, sat=0.75, target=0.5)
         pbr_set('metal', 'rusty_metal_02', size=1024, nsize=512, r=2, amount=0.5, ao=0.5, target=0.5)
         pbr_set('bark', 'pine_bark', r=3, amount=0.6, ao=0.6, target=0.42)
-        pbr_set('chips', 'wood_chips', size=1024, nsize=512, r=2, amount=0.5, ao=0.7)
+        pbr_set('chips', 'wood_chips', size=512, nsize=512, r=2, amount=0.5, ao=0.7)
         pbr_set('mossrock', 'mossy_rock', size=1024, nsize=512, r=3, amount=0.6, ao=0.6)
     if want('endgrain'):
         endgrain()
