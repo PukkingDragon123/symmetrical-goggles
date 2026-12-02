@@ -62,6 +62,7 @@ def main():
     nodes.update(interior.build(g, rec))
     log('interior', round(time.time() - t0, 1), 's')
     nodes.update(yard.build(g, rec))
+    shell.far_lod(g)
     log('yard', round(time.time() - t0, 1), 's')
     # ---- objects
     objs = {}
@@ -87,8 +88,11 @@ def main():
             log(node, 'tris', lib.tri_count(ob))
     MOVING = ('door_leaf', 'outhouse_door', 'drawer_0', 'drawer_1', 'stove_door', 'thermo_col')
     if '--nobake' not in ARGS:
-        static = [o for n, o in objs.items() if n not in MOVING]
-        moving = [o for n, o in objs.items() if n in MOVING]
+        far = objs.get('cabin_far')
+        if far is not None:
+            far.hide_render = True          # never an occluder in the bake (it overlaps the real shell)
+        static = [o for n, o in objs.items() if n not in MOVING and n != 'cabin_far']
+        moving = [o for n, o in objs.items() if n in MOVING or n == 'cabin_far']
         bake.unwrap(static, moving)
         if '--unwrap-only' in ARGS:
             return

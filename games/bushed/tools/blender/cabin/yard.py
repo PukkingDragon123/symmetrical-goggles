@@ -37,7 +37,10 @@ def porch_dressing(g, rec):
     ry = 0.55
     P.place('cabin_shell', 'Rockingchair_01', cx, F_, cz, ry=ry, s=1.0)
     rec.anchor('porch_chair', cx, F_ + 0.45, cz, ry)
-    rec.box(cx, F_ + 0.45, cz, 0.32, 0.45, 0.4, ry)
+    # seat and back (things put on the rocker rest on its seat), in the chair's own frame
+    c_, s_ = math.cos(ry), math.sin(ry)
+    rec.box(cx + s_ * 0.02, F_ + 0.22, cz + c_ * 0.02, 0.27, 0.22, 0.24, ry)
+    rec.box(cx - s_ * 0.3, F_ + 0.5, cz - c_ * 0.3, 0.27, 0.5, 0.06, ry)
     rec.hit('porch_chair', cx, F_ + 0.5, cz, 0.3, 0.12, 0.3, ry, kind='seat', label='Sit', action='sit_porch')
     # split firewood stacked against the front wall right of the window (ends out), on two poles
     x0, x1 = 0.35, 2.35
@@ -60,7 +63,7 @@ def porch_dressing(g, rec):
         for (lx, lz) in ((bx - 0.18, bz - 0.45), (bx + 0.18, bz - 0.45), (bx - 0.18, bz + 0.45), (bx + 0.18, bz + 0.45)):
             g.logAB('wood', (lx, F_, lz), (lx, F_ + 0.44, lz), 0.03, seed=int(lz * 100), seg=8, capA=False, colfn=lambda xl, n: np.array(GREY))
     P.place('cabin_shell', 'wooden_bucket_02', bx, F_ + 0.46, bz - 0.2, ry=0.3, s=0.55)
-    P.place('cabin_shell', 'rubber_boots', bx + 0.05, F_, bz + 0.85, ry=0.2, s=0.75)
+    P.place_box(rec, 'cabin_shell', 'rubber_boots', bx + 0.05, F_, bz + 0.85, ry=0.2, s=0.75)
     rec.box(bx, F_ + 0.23, bz, 0.26, 0.23, 0.56)
     # the porch lantern on a nail on the left post's truss beam
     lx, ly, lz = -W / 2 + 0.25, ySide(NC - 1) - 0.1, ZP - 0.15
@@ -132,6 +135,9 @@ def woodshed(g, rec, nodes):
         # floor poles (keep the wood off the ground)
         for v in (back - 0.25, 0.0, front + 0.3):
             g.logAB('wood', P_(-sw / 2 + 0.1, 0.05, v), P_(sw / 2 - 0.1, 0.05, v), 0.05, seed=rng.i(1, 999), seg=8, colfn=lambda xl, n: np.array(WEATHER) * 0.8)
+        for v in (back - 0.25, 0.0, front + 0.3):
+            rec.box(ox + v, 0.05, oz, 0.045, 0.05, sw / 2 - 0.1)
+        rec.box(ox + 0.05, 0.31, oz + sw / 2 - 0.5, 0.22, 0.25, 0.36)   # the old short stack (top ~0.56)
         # what's left of last winter: a short stack at the far (+z) end, bark and chips
         for layer in range(4):
             u = sw / 2 - 0.15
@@ -179,7 +185,8 @@ def block_yard(g, rec, nodes):
         # rounds waiting to be split, a few splits lying about
         for (x, z, h, r) in ((1.0, -0.4, 0.42, 0.22), (1.3, 0.25, 0.4, 0.18), (0.9, 0.95, 0.44, 0.24), (1.55, -0.95, 0.38, 0.2)):
             round_(g, rng, bx + x, -0.02, bz + z, h, r, seed=rng.i(1, 999))
-            rec.box(bx + x, h / 2, bz + z, r, h / 2, r)
+            rec.box(bx + x, h / 2 - 0.02, bz + z, r * 0.95, h / 2, r * 0.95)   # flush with the round's top (h - 0.02)
+        rec.box(bx + 1.75 + math.cos(0.4) * 0.2, 0.19, bz + 0.85 - math.sin(0.4) * 0.2, 0.2, 0.19, 0.19, 0.4)   # the round on its side
         with g.at(T(bx + 1.75, 0.2, bz + 0.85) @ Ry(0.4)):
             g.log('bark', 0.4, 0.2, seed=333, seg=14, ring=0.2, taper=0.0, lump=0.05, bow=0.0, capmat='endgrain', capuv=(0.5, 0.0, 1.0, 1.0),
                   colfn=lambda xl, n: np.array((0.9, 0.86, 0.8)))
@@ -214,6 +221,10 @@ def firepit(g, rec, nodes):
     with g.into(node):
         rec.node = node
         P.place(node, 'stone_fire_pit', fx, -0.02, fz, ry=0.4, s=0.85)
+        # the stone ring: eight boxes round the fire (the ash bed inside is the ground)
+        for k in range(8):
+            a = k / 8 * TAU
+            rec.box(fx + math.cos(a) * 0.47, 0.14, fz + math.sin(a) * 0.47, 0.19, 0.14, 0.12, -a + math.pi / 2)
         rec.anchor('firepit', fx, 0.05, fz)
         # log seats: half logs on short rounds
         for (a, ln) in ((0.6, 1.5), (2.3, 1.3), (4.0, 1.4)):
@@ -226,8 +237,8 @@ def firepit(g, rec, nodes):
                 with g.at(T(-ln / 2, 0.3, 0)):
                     g.log('wood', ln, 0.17, seed=rng.i(1, 999), seg=14, ring=0.3, flat=('top', 0.02), capmat='endgrain', capuv=(0.5, 0.0, 1.0, 1.0),
                           colfn=lambda xl, n: np.array(WEATHER) if n[1] < 0.9 else np.array((0.95, 0.88, 0.76)))
-            rec.box(cx, 0.24, cz, ln / 2, 0.24, 0.18, yaw)
-            rec.hit(f'pit_seat_{a}', cx, 0.42, cz, ln / 2, 0.06, 0.16, yaw, kind='seat', label='Sit by the fire', action='sit_firepit')
+            rec.box(cx, 0.16, cz, ln / 2, 0.16, 0.17, yaw)   # top flush with the hewn face (0.32)
+            rec.hit(f'pit_seat_{a}', cx, 0.36, cz, ln / 2, 0.06, 0.16, yaw, kind='seat', label='Sit by the fire', action='sit_firepit')
         # charred ends and ash in the ring
         for k in range(4):
             a = k / 4 * TAU + 0.4
@@ -333,14 +344,12 @@ def extras(g, rec, nodes):
     # rain barrel at the back right corner under the eave
     P.place('cabin_shell', 'Barrel_01', W / 2 + 0.75, 0.0, -D / 2 - 0.35, ry=0.4, s=1.0)
     rec.box(W / 2 + 0.75, 0.45, -D / 2 - 0.35, 0.3, 0.45, 0.3)
-    P.place('cabin_shell', 'watering_can_metal_01', W / 2 + 1.15, 0.0, -D / 2 - 0.1, ry=2.0, s=0.9)
-    # mossy boulders at the clearing's edge, an old stump and a dead trunk
-    P.place('cabin_shell', 'rock_moss_set_01', -8.5, -0.15, -7.5, ry=0.8, s=0.55)
-    P.place('cabin_shell', 'tree_stump_01', 9.5, -0.08, -4.5, ry=1.3, s=0.8)
-    P.place('cabin_shell', 'dead_tree_trunk', 7.0, 0.0, 6.0, ry=0.3, s=1.0)
-    rec.box(7.0, 0.13, 6.0, 1.5, 0.13, 0.15, 0.3)
+    P.place_box(rec, 'cabin_shell', 'watering_can_metal_01', W / 2 + 1.15, 0.0, -D / 2 - 0.1, ry=2.0, s=0.9)
+    # an old stump and a dead trunk (convex hulls of their own shapes)
+    P.place_hull(rec, 'cabin_shell', 'tree_stump_01', 9.5, -0.08, -4.5, ry=1.3, s=0.8)
+    P.place_hull(rec, 'cabin_shell', 'dead_tree_trunk', 7.0, 0.0, 6.0, ry=0.3, s=1.0)
     # the ladder leaning on the back wall, the jerry can, a crate
-    P.place('cabin_shell', 'metal_jerrycan', W / 2 + 0.55, 0.0, 1.8, ry=1.2, s=0.95)
+    P.place_box(rec, 'cabin_shell', 'metal_jerrycan', W / 2 + 0.55, 0.0, 1.8, ry=1.2, s=0.95)
     P.place('cabin_shell', 'wooden_crate_01', -W / 2 - 0.75, 0.0, -1.6, ry=1.5, s=0.9)
     rec.box(-W / 2 - 0.75, 0.16, -1.6, 0.2, 0.16, 0.42, 1.5)
     # jeep park at the end of the cabin road

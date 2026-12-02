@@ -105,6 +105,19 @@ export async function buildCabin(): Promise<Place> {
     o.position.y += dy.get(o.name) ?? 0;
   }
   const nodeDy = (n: string) => dy.get(n) ?? 0;
+  // the woodyard's chip litter lies on the terrain itself (the terrain's heightfield is what dropped wood rests on)
+  nodes.get('yard_block')?.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || (m.material as THREE.Material).name !== 'chips') return;
+    const node = nodes.get('yard_block')!;
+    const p = m.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const lx = node.position.x + p.getX(i), lz = node.position.z + p.getZ(i);
+      p.setY(i, groundAt(lx, lz) - node.position.y + 0.006);
+    }
+    p.needsUpdate = true;
+    m.geometry.computeVertexNormals(); m.geometry.computeBoundingSphere(); m.geometry.computeBoundingBox();
+  });
   const anchors: Record<string, THREE.Object3D> = {};
   const lights: THREE.Light[] = [];
   const updaters: ((dt: number) => void)[] = [];
@@ -164,6 +177,7 @@ export async function buildCabin(): Promise<Place> {
     for (const c of meta.colliders) {
       if (c.kind !== 'box') continue;
       if (c.node !== 'cabin_shell' && c.node !== 'cabin_interior' && !meta.nodes[c.node]) continue;
+      if (c.tag === 'noray') continue;   // the cooking station's furniture: its own meshes and drop targets take the ray
       const b = new THREE.BoxGeometry(c.h[0] * 2, c.h[1] * 2, c.h[2] * 2);
       m4.compose(new THREE.Vector3(c.c[0], c.c[1] + nodeDy(c.node), c.c[2]), q.setFromAxisAngle(up, c.ry), new THREE.Vector3(1, 1, 1));
       b.applyMatrix4(m4);
@@ -370,11 +384,38 @@ export async function buildCabin(): Promise<Place> {
   const cull = lightCuller(new THREE.Vector3(sp.x, gy + 1.5, sp.z), lights, 80);
   updaters.push(() => { const k = cull(); if (k < 1) for (const l of lights) l.intensity *= k; });
   // the interior's small stuff is hidden from far away (the shell stays)
-  const inner = nodes.get('cabin_interior');
-  if (inner) {
+  // ---- distance culling (visibility only: colliders, anchors, hit volumes and lights stay as they are)
+  //   < 60 m   everything
+  //   > 60 m   the interior, the stove, drawers and the small yard pieces hide
+  //   > 150 m  the shell, the woodshed and the outhouse swap to the one-draw-call far LOD
+  //   > fog    nothing at all (past the distance where the fog is opaque)
+  {
+    const near = ['cabin_interior', 'stove_door', 'drawer_0', 'drawer_1', 'thermo_col', 'yard_block', 'yard_sawbuck', 'firepit']
+      .map((n) => nodes.get(n)).filter((o): o is THREE.Object3D => !!o);
+    // the stove's meshes and flames, not its light (a light that comes and goes changes every lit shader's light
+    // count: lights stay, the culler dims them)
+    for (const ch of stove.group.children) if (!(ch as THREE.Light).isLight) near.push(ch);
+    const mid = ['cabin_shell', 'door_leaf', 'woodshed', 'outhouse', 'outhouse_door'].map((n) => nodes.get(n)).filter((o): o is THREE.Object3D => !!o);
+    const far = nodes.get('cabin_far');
+    if (far) far.visible = false;
     const c = new THREE.Vector3(sp.x, gy + 1.5, sp.z);
-    let tt = 0;
-    updaters.push((dt) => { if ((tt -= dt) > 0) return; tt = 0.25; inner.visible = G.uCamPos.value.distanceTo(c) < 70; });
+    let tt = 0, state = -1;
+    updaters.push((dt) => {
+      if ((tt -= dt) > 0) return;
+      tt = 0.25;
+      const d = G.uCamPos.value.distanceTo(c);
+      let root: THREE.Object3D = group;
+      while (root.parent) root = root.parent;
+      const fog = (root as THREE.Scene).fog as THREE.FogExp2 | THREE.Fog | null | undefined;
+      // exp2 fog is opaque (99%) at ~2.15 / density; linear fog at its far plane
+      const fogFar = fog ? ((fog as THREE.FogExp2).isFogExp2 ? 2.2 / Math.max(1e-4, (fog as THREE.FogExp2).density) : (fog as THREE.Fog).far) : Infinity;
+      const s = d > fogFar ? 3 : d > 150 ? 2 : d > 60 ? 1 : 0;
+      if (s === state) return;
+      state = s;
+      for (const o of near) o.visible = s === 0;
+      for (const o of mid) o.visible = s <= 1;
+      if (far) far.visible = s === 2;
+    });
   }
 
   // ---- interior volume (rain, warmth, reverb, mist)

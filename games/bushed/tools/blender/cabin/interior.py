@@ -188,6 +188,15 @@ def stove_model(g, rec):
                 with g.at(T(0, ay + Rr - 0.02, -hz + 0.17)):
                     g.lathe('metal', [(0.105, 0.0), (0.105, 0.02), (0.084, 0.03), (0.08, 0.075)], seg=18)
     rec.anchor('stove_origin', sx, base, sz, node='stove_body')
+    def cook_box(x0, x1, z0, z1, y0, y1):
+        rec.box(sx + (x0 + x1) / 2, base + (y0 + y1) / 2, sz + (z0 + z1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2, node='cabin_interior', tag='noray')
+    cook_box(0.345, 0.785, -0.3, 0.56, 0.0, 0.76)          # prep counter (stands on the hearth)
+    cook_box(-0.86, -0.38, -0.04, 0.72, -0.1, 0.74)        # pantry table
+    for y in (-0.05, 0.36, 0.72, 1.08, 1.42):               # larder shelves (boards 22 mm, tops at y)
+        cook_box(-1.3, -0.88, -0.72, -0.44, y - 0.022, y)
+    for x in (-1.3, -0.9):                                  # larder sides
+        cook_box(x, x + 0.02, -0.72, -0.44, -0.1, 1.42)
+    cook_box(0.64, 0.78, -0.27, 0.27, 0.998, 1.02)          # spice shelf
     # the cast door (own node, hinge origin like stove.ts: (-dw/2 - 0.05, ay, fz + 0.03))
     dw, dh = 0.3, 0.25
     fz = hz + 0.004
@@ -206,7 +215,7 @@ def stove_model(g, rec):
                 g.tube('metal', [(hx, 0.05, 0.01), (hx + 0.01, 0.04, 0.06), (hx + 0.01, -0.04, 0.06), (hx, -0.05, 0.01)], 0.008, seg=6)
                 for yy in (0.07, -0.07):
                     g.boxat('metal', 0.04, yy, -0.002, 0.06, 0.02, 0.012)
-    rec.box(sx, base + 0.45, sz, 0.36, 0.45, L / 2 + 0.06)
+    rec.box(sx, base + 0.43, sz, 0.36, 0.43, L / 2 + 0.06)   # top flush with the drum's crown (AXIS_Y + R)
     return {'stove_body': {'origin': [sx, base, sz]}, 'stove_door': {'origin': list(hinge)}}
 
 
@@ -462,7 +471,7 @@ def coats(g, rec):
     with g.tinted(DARKW):
         g.boxat('wood', 0.05, F + 0.012, z - 0.22, 0.7, 0.022, 0.32, grain='x', bevel=0.005)
     P.place('cabin_interior', 'rubber_boots', 0.05, F + 0.025, z - 0.22, ry=math.pi + 0.1, s=0.75)
-    rec.box(0.05, F + 0.3, z - 0.22, 0.35, 0.3, 0.16)
+    rec.box(0.05, F + 0.14, z - 0.22, 0.35, 0.14, 0.16)   # flush with the boot tops
     rec.hit('coats', 0.05, F + 1.35, z - 0.12, 0.5, 0.45, 0.12, label='Look', say="Pépère's old army jacket. It still smells of woodsmoke and pipe tobacco.")
 
 
@@ -511,14 +520,14 @@ def woodbox(g, rec):
             xx = x0 + 0.1 + i * 0.12 + rng.u(-0.02, 0.02)
             split(g, rng, xx, F + 0.1 + layer * 0.1, (z0 + z1) / 2 + rng.u(-0.04, 0.04), 0.42, 0.075, ry=math.pi / 2 + rng.u(-0.1, 0.1), roll=rng.u(0, TAU))
     # colliders: floor of the box and its four walls (wood put in stays in)
-    rec.box((x0 + x1) / 2, F + 0.03, (z0 + z1) / 2, (x1 - x0) / 2, 0.03, (z1 - z0) / 2)
+    rec.box((x0 + x1) / 2, F + 0.0225, (z0 + z1) / 2, (x1 - x0) / 2, 0.0225, (z1 - z0) / 2)   # flush with the bottom board (F + 0.045)
     for z in (z0, z1):
         rec.box((x0 + x1) / 2, F + h / 2, z, (x1 - x0) / 2, h / 2, 0.015)
     rec.box(x0, F + h / 2, (z0 + z1) / 2, 0.015, h / 2, (z1 - z0) / 2)
     rec.anchor('woodbox', (x0 + x1) / 2, F + 0.1, (z0 + z1) / 2)
     P.place('cabin_interior', 'garden_gloves_01', x0 + 0.2, F + h + 0.02, z1 - 0.15, ry=0.7, s=0.9)
     P.place('cabin_interior', 'wooden_stool_02', -1.25, F, -0.85, ry=0.4, s=1.0)
-    rec.box(-1.25, F + 0.25, -0.85, 0.15, 0.25, 0.12, 0.4)
+    rec.box(-1.25, F + 0.09, -0.85, 0.13, 0.09, 0.09, 0.4)   # the stool's seat (0.18 m)
     rec.hit('woodbox', (x0 + x1) / 2, F + h / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.02, h / 2 + 0.03, (z1 - z0) / 2 + 0.02, kind='container', label='Wood box', action='woodbox')
     # bark scraps on the floor in front of it
     for i in range(6):
@@ -628,7 +637,7 @@ def drysink(g, rec):
         g.boxat('wood', x0 + 0.012, h + 0.05, (z0 + z1) / 2, 0.025, 0.1, z1 - z0, grain='z', bevel=0.004)
         g.boxat('wood', (x0 + x1) / 2, h + 0.05, z0 + 0.012, x1 - x0, 0.1, 0.025, grain='x', bevel=0.004)
         g.boxat('wood', (x0 + x1) / 2, h + 0.05, z1 - 0.012, x1 - x0, 0.1, 0.025, grain='x', bevel=0.004)
-    P.place('cabin_interior', 'wooden_bucket_02', (x0 + x1) / 2, h + 0.06, z0 + 0.42, ry=0.3, s=0.7)
+    P.place('cabin_interior', 'wooden_bucket_02', (x0 + x1) / 2, h, z0 + 0.42, ry=0.3, s=0.7)
     P.place('cabin_interior', 'wooden_bucket_01', (x0 + x1) / 2 + 0.02, h, z1 - 0.32, ry=0.4, s=0.6)
     rec.box((x0 + x1) / 2, (F + h) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (h - F) / 2, (z1 - z0) / 2, tag='top')
     # towel on a rail on the end, a shelf over it on the wall with dishes and the soap

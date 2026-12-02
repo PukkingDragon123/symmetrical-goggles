@@ -128,3 +128,41 @@ shoot({}).then(() => { W.__ready = true; });
   });
   return { pos: st.group.position.toArray(), out };
 };
+
+/** debug: the store's draw-call makers (meshes, shadow casters) by top-level child and by kind */
+(window as unknown as { __storeCalls: () => Promise<unknown> }).__storeCalls = async () => {
+  const { buildStore } = await import('../store');
+  const st = await buildStore();
+  await new Promise((r) => setTimeout(r, 4000));
+  const by: Record<string, [number, number]> = {};
+  let lightsShadow = 0;
+  st.group.traverse((o) => { const l = o as THREE.PointLight; if (l.isLight && l.castShadow) lightsShadow++; });
+  for (const c of st.group.children) {
+    let n = 0, sh = 0;
+    c.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.visible) return;
+      const k = (Array.isArray(m.material) ? m.material : [m.material]).filter((x) => x.visible).length;
+      n += k; if (m.castShadow) sh += k;
+    });
+    if (!n) continue;
+    const key = c.name || c.type;
+    const e = by[key] ?? (by[key] = [0, 0]);
+    e[0] += n; e[1] += sh;
+  }
+  const top = Object.entries(by).sort((a, b) => b[1][0] - a[1][0]);
+  const detail: Record<string, string[]> = {};
+  for (const name of ['store_clutter', 'store_static', 'Group']) {
+    const c = st.group.children.filter((x) => (x.name || x.type) === name);
+    const out: string[] = (detail[name] = []);
+    for (const x of c) x.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
+        const s2 = mt as THREE.MeshStandardMaterial;
+        out.push(`${o.name}|${mt.name}|${mt.type}|map:${s2.map ? 1 : 0}|n:${s2.normalMap ? 1 : 0}|em:${s2.emissive && s2.emissive.getHex() ? 1 : 0}|tr:${mt.transparent ? 1 : 0}|v:${(m.geometry as THREE.BufferGeometry).attributes.position.count}|sh:${m.castShadow ? 1 : 0}|vc:${mt.vertexColors ? 1 : 0}|side:${mt.side}`);
+      }
+    });
+  }
+  return { lightsShadow, total: top.reduce((s, e) => s + e[1][0], 0), shadow: top.reduce((s, e) => s + e[1][1], 0), top: top.slice(0, 60), detail };
+};

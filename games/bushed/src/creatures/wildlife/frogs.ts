@@ -9,7 +9,7 @@
 //                  of the head above the surface, legs splayed; crowd them and they dive. Later they kick back to
 //                  the edge and climb out
 //   cold           below ~5 C they are gone (in the mud); a gunshot sends every frog near it under
-// Bodies: one low-poly frog (~760 tris: a deformed-sphere body, eye bulges, folded hind legs whose extended pose is a
+// Bodies: one low-poly frog (744 tris: a deformed-sphere body, eye bulges, folded hind legs whose extended pose is a
 // second vertex attribute, so the leap is a vertex-shader blend), two InstancedMeshes (green, leopard), pages painted
 // in code from field-guide colours and multiplied by the photographed skin grain (detail_skin.png), crunched.
 // No per-frame allocation; at most MAX frogs, only near the player.
@@ -332,8 +332,8 @@ export class Frogs {
       const a = pa + rnd(-span, span);
       if (!this.edge(w, a)) continue;
       const ex = this._v.x, ez = this._v.z;
-      // back up the shore a little: the wet margin a hand or two above the water
-      const ox = Math.sin(a), oz = Math.cos(a), back = rnd(0.08, 0.55);
+      // back up the shore a little: the wet margin right at the water, in front of the sedges
+      const ox = Math.sin(a), oz = Math.cos(a), back = rnd(0.03, 0.28);
       const x = ex + ox * back, z = ez + oz * back, gy = w.heightAt(x, z);
       if (gy < w.waterY || gy > w.waterY + 0.35) continue;
       const d = Math.hypot(x - P.x, z - P.z);
@@ -344,7 +344,7 @@ export class Frogs {
       // facing the water mostly, some along the shore
       f.heading = Math.atan2(ex - x, ez - z) + rnd(-0.9, 0.9);
       f.st = 'sit'; f.t = 0; f.next = rnd(3, 12); f.call = 0; f.calls = 0; f.seed = Math.random(); f.scared = false;
-      if (Math.random() < 0.25 && w.heightAt(ex - ox * 1.5, ez - oz * 1.5) < w.waterY - 0.05) { f.x = ex - ox * rnd(0.8, 2.5); f.z = ez - oz * rnd(0.8, 2.5); this.float(f, w); }
+      if (Math.random() < 0.35 && w.heightAt(ex - ox * 1.5, ez - oz * 1.5) < w.waterY - 0.05) { f.x = ex - ox * rnd(0.8, 2.5); f.z = ez - oz * rnd(0.8, 2.5); this.float(f, w); }
       return true;
     }
     return false;
@@ -485,7 +485,7 @@ export class Frogs {
           f.y = w.waterY - (EYE_TOP - 0.005) * f.s;
           if (f.scared || (!this.calm && dP < alarmR * 0.8)) { this.dive(f, w); break; }
           if (d < 0.15 || w.heightAt(f.x, f.z) > w.waterY - 0.02) {
-            const a = Math.atan2(dx, dz), back = rnd(0.12, 0.45);
+            const a = Math.atan2(dx, dz), back = rnd(0.05, 0.28);
             const tx = f.ex + Math.sin(a) * back, tz = f.ez + Math.cos(a) * back;
             this.hop(f, w, tx - f.x, tz - f.z, Math.max(0.2, Math.hypot(tx - f.x, tz - f.z)), 0);
             f.hy0 = w.waterY - 0.01;

@@ -413,7 +413,7 @@ export async function buildStore(): Promise<Place> {
       const facing = Math.min(n, 2 + r.int(0, 2));
       const zf = depth / 2 - 0.03 - d / 2;
       for (let i = 0; i < facing && x + span < len / 2; i++) {
-        stock(id, x + span / 2, y, zf, r.range(-0.05, 0.05), unit);
+        shelfStock.pickable(unit, stock(id, x + span / 2, y, zf, r.range(-0.05, 0.05), unit), id); // r7-pack: drawn by the instances
         shelfStock.facing(unit, id, x + span / 2, y, zf, depth, clearance, r);
         x += span;
       }
@@ -969,6 +969,7 @@ export async function buildStore(): Promise<Place> {
   group.add(mesh);
   await Promise.all(pending);
   photorealStore(group); // r7-pack: scanned PBR wood, paint and tin on the store's own meshes
+  shelfStock.seal(); // r7-pack: the front facings draw as instances, their own meshes stay as pickup proxies
 
   // ---- pickups: every stocked product (and hung tool) is a 'pickup' with userData.itemId
   for (const { obj, itemId } of stockList) {

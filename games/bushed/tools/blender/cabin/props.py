@@ -293,6 +293,42 @@ def place(node, pid, x, y, z, ry=0.0, s=1.0, rx=0.0, rz=0.0, tint=None, sz=1.0):
     return ob
 
 
+def place_box(rec, node, pid, x, y, z, ry=0.0, s=1.0, shrink=0.9, **kw):
+    """place a prop and give it a box collider fitted to its own bounds (yaw ry), so things dropped on it rest on it"""
+    ob = place(node, pid, x, y, z, ry=ry, s=s, **kw)
+    if ob is None:
+        return None
+    tpl = template(pid)
+    co = np.empty(len(tpl.data.vertices) * 3); tpl.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3) * s
+    mn, mx = co.min(0), co.max(0)     # Blender axes: x, y (= -game z), z (= game y)
+    cx, cyb, cz = (mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2]
+    hx, hz, h = (mx[0] - mn[0]) / 2 * shrink, (mx[1] - mn[1]) / 2 * shrink, mx[2] - mn[2]
+    import math
+    c, sn = math.cos(ry), math.sin(ry)
+    lx, lz = cx, -cyb                 # bounds centre offset in game axes, rotated by the yaw
+    rec.box(x + c * lx + sn * lz, y + cz + h / 2, z - sn * lx + c * lz, hx, h / 2, hz, ry, node=node)
+    return ob
+
+
+def place_hull(rec, node, pid, x, y, z, ry=0.0, s=1.0, n=160, **kw):
+    """place a prop and give it a convex hull collider from its own (subsampled) vertices"""
+    ob = place(node, pid, x, y, z, ry=ry, s=s, **kw)
+    if ob is None:
+        return None
+    me = ob.data
+    co = np.empty(len(me.vertices) * 3); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+    M = np.array(ob.matrix_world)
+    w = co @ M[:3, :3].T + M[:3, 3]
+    g = np.stack([w[:, 0], w[:, 2], -w[:, 1]], 1)   # Blender -> game
+    idx = np.linspace(0, len(g) - 1, min(n, len(g))).astype(int)
+    pts = g[idx]
+    # always include the extremes so the hull is not undersized
+    for k in range(3):
+        pts = np.vstack([pts, g[g[:, k].argmin()], g[g[:, k].argmax()]])
+    rec.hull(pts.reshape(-1).tolist(), node=node)
+    return ob
+
+
 def size(pid):
     """bounding box size (game x, y, z) of the template"""
     tpl = template(pid)

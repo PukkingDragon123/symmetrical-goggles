@@ -165,7 +165,7 @@ def chinking(g, spans):
 
 def wall_colliders(rec):
     th = R + 0.02
-    hW, hD = W / 2 + R, D / 2 + R
+    hW, hD = W / 2 + OH, D / 2 + OH   # out to the crossing log ends (they stick out past the corners)
     top = EAVE + 0.05
     rec.box(0, top / 2, -D / 2, hW, top / 2, th)
     rec.box(-W / 2, top / 2, 0, th, top / 2, hD)
@@ -518,7 +518,7 @@ def porch(g, rec):
     z0, z1 = D / 2 + R * 0.7, ZP + 0.12
     x0, x1 = -W / 2 - 0.32, W / 2 + 0.32
     deck = FLOOR
-    sag = lambda x, z: -0.03 * (1 - ((x - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2) * max(0.0, (z - z0) / (z1 - z0))
+    sag = lambda x, z: 0.0   # the deck stays flush with its collider (a dropped split rests on the boards)
     # rim log under the front edge and joists
     g.logAB('wood', (x0 - 0.15, deck - 0.17, z1 - 0.05), (x1 + 0.15, deck - 0.17, z1 - 0.05), 0.13, seed=501, seg=12,
             colfn=lambda xl, n: np.array(EXT) * 0.9, uvo=(1.0, 0.0))
@@ -612,7 +612,12 @@ def porch(g, rec):
     # walk-up ramp collider over the steps (smooth for the character controller)
     xa, xb = door['c'] - 0.68, door['c'] + 0.68
     zb_ = zt + run * nst + 0.05
-    rec.hull([xa, 0.0, zt - 0.02, xb, 0.0, zt - 0.02, xa, deck, zt - 0.02, xb, deck, zt - 0.02, xa, 0.0, zb_, xb, 0.0, zb_])
+    # one box per tread, flush with its boards (the character controller steps the 0.19 m risers)
+    for i in range(1, nst):
+        top = deck - rise * i - 0.002
+        zc = zt + run * (i - 0.5)
+        rec.box(door['c'], top / 2, zc, 0.68, top / 2, run / 2)
+    rec.box(door['c'], 0.02, zt + run * (nst - 1) + 0.35, 0.72, 0.02, 0.28)   # the flat step stone
     return dict(x0=x0, x1=x1, z0=z0, z1=z1)
 
 
@@ -651,3 +656,63 @@ def stovepipe(g, rec):
     # guy wire to the ridge
     g.tube('metal', [(sx, top - 0.4, sz), (0.02, RIDGE + 0.12, sz - 0.9)], 0.003, seg=4)
     return (sx, sz)
+
+
+# ---------------------------------------------------------------------------------------------- far LOD
+def far_lod(g):
+    """the whole cabin as one ~1-2k triangle mesh for distant views (one draw call: the wood material, tinted by
+    vertex colour): log walls with their corner ends, gables, the roof slabs with overhangs, porch deck, posts and
+    truss beam, the stovepipe, dark window and door panes, the stone footing"""
+    LOGC = (0.8, 0.76, 0.7)
+    with g.into('cabin_far'):
+        with g.tinted(LOGC):
+            # side walls (x = +-W/2) and end walls (z = +-D/2) as slabs of the log wall's thickness, with log-end
+            # stacks at the corners
+            g.boxat('wood', -W / 2, (Y0 - R + EAVE) / 2, 0, 2 * R * 0.9, EAVE - (Y0 - R), D + 2 * OH, grain='z')
+            g.boxat('wood', W / 2, (Y0 - R + EAVE) / 2, 0, 2 * R * 0.9, EAVE - (Y0 - R), D + 2 * OH, grain='z')
+            for zz in (-D / 2, D / 2):
+                g.boxat('wood', 0, (yEnd(0) - R + EAVE) / 2, zz, W + 2 * OH, EAVE - (yEnd(0) - R), 2 * R * 0.9, grain='x')
+                # gable triangle (both faces)
+                for side in (1, -1):
+                    zf = zz + side * R * 0.9
+                    p = [(-W / 2 - R, EAVE, zf), (W / 2 + R, EAVE, zf), (0, RIDGE - 0.05, zf)]
+                    nrm_out = side
+                    if nrm_out < 0:
+                        p = p[::-1]
+                    g.poly('wood', p, [(0, 0), (W, 0), (W / 2, 2)])
+        # plates out to the porch posts
+        with g.tinted(LOGC):
+            for sx in (-1, 1):
+                g.boxat('wood', sx * W / 2, ySide(NC - 1), (D / 2 + ZP) / 2 + 0.1, 0.3, 0.3, ZP - D / 2 + 0.6, grain='z')
+                g.boxat('wood', sx * W / 2, (FLOOR + ySide(NC - 1)) / 2, ZP, 0.22, ySide(NC - 1) - FLOOR, 0.22, grain='y')
+            g.boxat('wood', 0, ySide(NC - 1) + 0.22, ZP, W + 0.84, 0.26, 0.26, grain='x')
+        # roof: two slabs (shake colour) with their underside
+        hyp = math.sqrt(1 + K * K)
+        with g.tinted((0.62, 0.58, 0.52)):
+            for s in (-1, 1):
+                a = (0.0, RIDGE + BOARD + 0.06, ZB - 0.02); b = (s * (XE + 0.02), deckY(XE) + BOARD + 0.06, ZB - 0.02)
+                ang = math.atan(K)
+                with g.at(T(s * XE / 2, (RIDGE + deckY(XE)) / 2 + BOARD + 0.02, (ZB + ZF) / 2) @ Rz(-s * ang)):
+                    g.box('wood', XE * hyp + 0.05, 0.1, ZF - ZB + 0.06, grain='x')
+        # porch deck, steps block, footing, stovepipe
+        with g.tinted((0.72, 0.7, 0.66)):
+            g.boxat('wood', 0, FLOOR - 0.06, (D / 2 + ZP) / 2 + 0.1, W + 0.64, 0.12, ZP - D / 2 + 0.3, grain='z')
+        with g.tinted((0.5, 0.48, 0.45)):
+            g.boxat('wood', 0, 0.12, 0, W + 0.3, 0.3, D + 0.3)
+        with g.tinted((0.1, 0.1, 0.1)):
+            sx, sz = STOVE['x'], STOVE['z'] - STOVE['L'] / 2 + 0.17
+            g.boxat('wood', sx, (deckY(sx) + RIDGE + 0.75) / 2, sz, 0.2, RIDGE + 0.75 - deckY(sx), 0.2, grain='y')
+        # windows and the door: dark panes just proud of the wall faces
+        with g.tinted((0.08, 0.08, 0.08)):
+            for o in OPENINGS:
+                y0, y1 = opening_y(o)
+                c, w = o['c'], o['w']
+                if o['wall'] == 'front':
+                    zf = D / 2 + R * 0.9 / 2 + 0.01
+                    g.quad('wood', (c - w / 2, y0, zf), (c + w / 2, y0, zf), (c + w / 2, y1, zf), (c - w / 2, y1, zf), (0, 0), (1, 0), (1, 1), (0, 1))
+                elif o['wall'] == 'left':
+                    xf = -W / 2 - R * 0.9 / 2 - 0.01
+                    g.quad('wood', (xf, y0, c + w / 2), (xf, y0, c - w / 2), (xf, y1, c - w / 2), (xf, y1, c + w / 2), (0, 0), (1, 0), (1, 1), (0, 1))
+                else:
+                    xf = W / 2 + R * 0.9 / 2 + 0.01
+                    g.quad('wood', (xf, y0, c - w / 2), (xf, y0, c + w / 2), (xf, y1, c + w / 2), (xf, y1, c - w / 2), (0, 0), (1, 0), (1, 1), (0, 1))
