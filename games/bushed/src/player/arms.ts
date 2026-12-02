@@ -742,12 +742,13 @@ export class FPArms {
     const hx = s.size.x / 2, hy = s.size.y / 2, hz = s.size.z / 2;
     const sx = side === 'R' ? 1 : -1;              // the holding hand's side, in the phone's x
     const q = new THREE.Quaternion();
-    // the palm on the back, low and toward the holding side, facing the phone; fingers across the back and round
-    const n = new THREE.Vector3(-sx * 0.22, 0.05, 1).normalize();
-    const f = new THREE.Vector3(-sx * 0.82, 0.55, 0.06).normalize();
+    // resting on the fingers from behind: the palm low on the back, the fingers up the back nearly straight (a thin
+    // phone leaves nothing to curl round; they never come round onto the screen), the thumb by the screen's edge
+    const n = new THREE.Vector3(-sx * 0.12, 0.02, 1).normalize();
+    const f = new THREE.Vector3(-sx * 0.2, 0.98, 0).normalize();
     handQ(side, f, n, q).multiply(this.sockets[side].quaternion);
     // the socket sits a finger's depth in front of the palm: the palm then rests against the back
-    const c = new THREE.Vector3(sx * hx * 0.28, -hy * 0.42, -hz - PALM_GAP).addScaledVector(n, 0.017);
+    const c = new THREE.Vector3(sx * hx * 0.25, -hy * 0.6, -hz - PALM_GAP).addScaledVector(n, 0.01);
     const g = new THREE.Matrix4().compose(c, q, new THREE.Vector3(1, 1, 1));
     h.carry = { pose: new THREE.Matrix4(), gR: side === 'R' ? g : null, gL: side === 'L' ? g : null, size: s.size.clone() };
     h.lOff = null;
@@ -1002,7 +1003,7 @@ export class FPArms {
           // turned in the hands: about the object's own up, tipped toward / away from you
           if (Math.abs(this.turnSY) + Math.abs(this.turnSX) > 1e-4) pose.multiply(_hm.makeRotationFromEuler(_he.set(this.turnSX, this.turnSY, 0, 'YXZ')));
         }
-        const gPhone = [0.56, 0.5, 0.32, 0.06, 0.18];
+        const gPhone = [0.1, 0.06, 0.42, 0.04, 0.16];
         if (C.gR) this.onObject(p.R, pose, C.gR, kind === 'rifle' ? [0.85, 0.35, 0.85, 0, 0] : kind === 'phone' ? gPhone : G_FLAT);
         else if (kind === 'phone') restR();
         if (C.gL) this.onObject(p.L, pose, C.gL, kind === 'phone' ? gPhone : G_FLAT);

@@ -308,7 +308,7 @@ interface Pantry { id: string; obj: THREE.Object3D; home: THREE.Vector3; yaw: nu
 type Target = { kind: 'vessel' | 'board' | 'bowl' | 'rack' | 'plate' | 'mug' | 'none'; v?: Vessel; label: string; flow?: boolean };
 
 type Drag =
-  | { kind: 'carry'; p: Pantry; tgt: Target | null; acc: number; total: number; lastDx: number; pour: boolean }
+  | { kind: 'carry'; p: Pantry; tgt: Target | null; acc: number; total: number; lastDx: number; pour: boolean; tk?: number }
   | { kind: 'food'; f: Food; from: Where; fromV: Vessel | null }
   | { kind: 'vessel'; v: Vessel; from: THREE.Vector3 }
   | { kind: 'board' }
@@ -1870,22 +1870,31 @@ export class CookingStation extends Station {
   private carryUpdate(d: Extract<Drag, { kind: 'carry' }>, dt: number): void {
     const p = this.ptr, pp = d.p;
     const at = this.carryPoint(pp.ing?.how === 'measure' ? 0.14 : 0.1);
-    let tilt = 0;
+    let tilt = 0, flowing: Target | null = null;
     if (at) {
       pp.obj.position.lerp(at, Math.min(1, dt * 18));
       const tgt = this.carryTarget(pp, at);
       if ((tgt?.kind ?? 'none') !== (d.tgt?.kind ?? 'none') || tgt?.v !== d.tgt?.v) { d.tgt = tgt; d.acc = 0; }
-      if (tgt?.flow && p.down) {
-        tilt = pp.ing?.how === 'shake' ? 2.4 : -1.15;
-        this.flowStep(d, tgt, at, dt);
-      }
+      if (tgt?.flow && p.down) { tilt = pp.ing?.how === 'shake' ? 2.4 : -1.15; flowing = tgt; }
       const amount = this.amountText(pp, d.total, d.tgt?.kind === 'bowl');
       this.hover = { text: d.total > 0 ? amount : tgt?.label ?? '', at: this.W(at) };
     }
     const how = pp.ing?.how;
     pp.obj.rotation.set(0, pp.yaw, 0);
+    // pouring tips the bottle over and back smoothly (no snap), with its spout over the point: the stream falls from
+    // the spout, and the bottle and the hand on it sit off to the side where they don't hide it
+    const pourTilt = how !== 'shake' && tilt ? tilt : 0;
+    d.tk = (d.tk ?? 0) + ((pourTilt ? 1 : 0) - (d.tk ?? 0)) * Math.min(1, dt * 12);
+    let spout: THREE.Vector3 | null = null;
     if (how === 'shake' && tilt) { pp.obj.rotateX(Math.PI); pp.obj.position.y += 0.12; pp.obj.position.x += Math.sin(this.time * 30) * 0.004 * Math.min(1, Math.abs(p.dx) * 60); }
-    else if (tilt) pp.obj.rotateX(tilt);
+    else if (d.tk > 0.002) {
+      const top = this.spoutY(pp.obj);
+      pp.obj.rotateX(-1.15 * d.tk);
+      const off = _t2.set(0, top * pp.obj.scale.y, 0).applyQuaternion(pp.obj.quaternion);
+      pp.obj.position.x -= off.x * d.tk; pp.obj.position.z -= off.z * d.tk;
+      spout = _t3.copy(pp.obj.position).add(off);
+    }
+    if (flowing && at) this.flowStep(d, flowing, at, dt, spout);
     if (p.released) this.carryRelease(d, at);
   }
 
@@ -1901,7 +1910,15 @@ export class CookingStation extends Station {
   }
 
   /** a continuous pour, measure or shake over a target */
-  private flowStep(d: Extract<Drag, { kind: 'carry' }>, tgt: Target, at: THREE.Vector3, dt: number): void {
+  /** the top of a bottle or carton in its own frame (where it pours from), measured once standing upright */
+  private spoutY(o: THREE.Object3D): number {
+    if (typeof o.userData.spoutY === 'number') return o.userData.spoutY;
+    o.updateMatrixWorld(true);
+    const b = new THREE.Box3().setFromObject(o), w = o.getWorldPosition(_t1), s = o.getWorldScale(_t2).y || 1;
+    return (o.userData.spoutY = Math.max(0.02, (b.max.y - w.y) / s - 0.004));
+  }
+
+  private flowStep(d: Extract<Drag, { kind: 'carry' }>, tgt: Target, at: THREE.Vector3, dt: number, spout: THREE.Vector3 | null = null): void {
     const pp = d.p, id = pp.id, how = pp.ing?.how;
     if (how === 'shake') {
       // each change of direction of the wrist is a pinch
@@ -1912,7 +1929,7 @@ export class CookingStation extends Station {
     const rate = id === 'water' ? (tgt.kind === 'bowl' ? 1.6 : FLOW.water) : FLOW[id] ?? 1;
     d.acc += dt * rate;
     // the stream from the spout to the surface
-    this.showStream(pp, tgt, at);
+    this.showStream(pp, tgt, at, spout);
     while (d.acc >= 1) {
       d.acc -= 1;
       const portion = id === 'water' ? (tgt.kind === 'bowl' ? 0.25 : 0.25) : 1;
@@ -1921,15 +1938,15 @@ export class CookingStation extends Station {
     }
   }
 
-  private showStream(pp: Pantry, tgt: Target, at: THREE.Vector3): void {
+  private showStream(pp: Pantry, tgt: Target, at: THREE.Vector3, spout: THREE.Vector3 | null = null): void {
     const id = pp.id;
     const col: Record<string, number> = { oil: 0xe0b030, milk: 0xf6f4ee, syrup: 0x8a4a12, tomatoes: 0xb02a18, beans: 0x8a3a1a, water: 0x8ab0c0, flour: 0xf2efe6, sugar: 0xf8f8f6, oats: 0xd8c8a0, rice: 0xf4f2ea, macaroni: 0xf0d890, peas: 0xe8c860, baking_powder: 0xf4f4f4 };
     this.streamMat.color.setHex(col[id] ?? 0xdddddd);
     (this.streamMat as unknown as THREE.MeshStandardMaterial).emissive?.setHex(col[id] ?? 0xdddddd).multiplyScalar(0.22);
-    const top = _t1.copy(pp.obj.position).add(_t2.set(0, 0.02, 0));
+    const top = spout ? _t1.copy(spout) : _t1.copy(pp.obj.position).add(_t2.set(0, 0.02, 0));
     const y0 = tgt.v ? tgt.v.pos.y + (tgt.v.kind === 'pot' ? this.liquidY(tgt.v) : tgt.v.floor) : tgt.kind === 'bowl' ? BOWL_AT.y + 0.04 : COUNTER.y + 0.03;
     const len = Math.max(0.02, top.y - y0);
-    this.stream.position.set(at.x, top.y, at.z);
+    this.stream.position.set(spout ? top.x : at.x, top.y, spout ? top.z : at.z);
     this.stream.scale.set(['flour', 'sugar', 'oats', 'rice', 'macaroni', 'peas'].includes(id) ? 2.4 : id === 'water' ? 1.6 : 1, len, 1);
     this.streamOn = 1;
     this.stream.visible = true;
@@ -2842,8 +2859,9 @@ export class CookingStation extends Station {
         const o = d.kind === 'carry' ? d.p.obj : d.kind === 'food' ? d.f.obj : d.shell;
         const w = o.getWorldPosition(vp()).add(_t1.set(0, d.kind === 'egg' ? 0.03 : 0.05, 0)).addScaledVector(fwd, -0.03);
         const shaking = d.kind === 'carry' && d.p.ing?.how === 'shake' && d.tgt?.flow && p.down;
-        // pouring: the hand holds the bottle from the right side, so the arm never hides the stream
-        if (d.kind === 'carry' && d.tgt?.flow && p.down && !shaking) w.addScaledVector(side, 0.055).addScaledVector(fwd, 0.035).add(_t1.set(0, -0.02, 0));
+        // pouring: the hand round the middle of the tipped bottle (which sits off to the side of its stream, see
+        // carryUpdate), so the arm never hides the stream
+        if (d.kind === 'carry' && (d.tk ?? 0) > 0.05 && !shaking) { o.updateMatrixWorld(); o.localToWorld(w.set(0, this.spoutY(o) * 0.4, 0)).add(_t1.set(0, 0.01, 0)); }
         H.set('R', { pos: w, q: fq('R', vp().copy(fwd).add(_t2.set(0, shaking ? 1.1 : -1.1, 0)), vp().copy(down).addScaledVector(fwd, 0.25).normalize()), grip: d.kind === 'egg' ? GRIP.cup : d.kind === 'carry' && d.tgt?.flow ? GRIP.handle : GRIP.claw });
         // measuring: the left hand holds the cup (or the spoon) over the target
         if (d.kind === 'carry' && d.p.ing?.how === 'measure' && d.tgt?.flow && p.down) {

@@ -2,7 +2,7 @@
 //   body     deep water near-black teal, shallows clear amber-brown over the stones (depth from a baked map)
 //   surface  smooth wind ripples at several scales and drifting wind patches (cat's paws), shared with the Renderer
 //   light    sun glitter: a soft glitter path where ripple facets catch the sun (bloom picks up the brightest)
-//   shore    a wet lapping band of foam and scum that breathes in and out
+//   shore    clear shallows over the bed and a thin broken line of dark scum at the waterline (no foam)
 //   mirror   the Renderer reflects the treeline and sky in screen space (the material marks its pixels with
 //            alpha = opacity through custom alpha blending, so the post pass knows where the water is)
 import * as THREE from 'three';
@@ -63,16 +63,14 @@ export function makeLake(): THREE.Mesh {
         vec3 deep = vec3(0.008, 0.02, 0.022), shal = vec3(0.075, 0.062, 0.036);
         diffuseColor.rgb = mix(shal, deep, smoothstep(0.1, 2.6, wdep)) * (1.0 - 0.2 * wpat);
         diffuseColor.a = mix(0.45, 0.97, smoothstep(0.02, 1.6, wdep));
-        // shore: a lapping wet band with broken foam and scum
-        float lap = 0.05 + 0.035 * sin(uTime * 1.1 + wN(wxz * 0.7) * 6.0) + 0.02 * sin(uTime * 2.3 + vWP.x * 0.9);
-        float fn = wN(wxz * 2.3 + vec2(uTime * 0.05, 0.0)) * 0.6 + wN(wxz * 7.0) * 0.4;
-        float foam = (1.0 - smoothstep(lap * 0.5, lap, wdep)) * smoothstep(0.38, 0.62, fn);
-        float scum = (1.0 - smoothstep(0.0, lap * 1.4, wdep)) * smoothstep(0.6, 0.72, wN(wxz * 1.3 + 11.0)) * 0.5;
-        // (a northern lake barely foams: a thin, broken, translucent lace where the ripples meet the stones)
-        foam *= 0.55 * smoothstep(0.5, 0.75, fn);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.42, 0.38), foam);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.14, 0.09), scum * (1.0 - foam));
-        diffuseColor.a = max(diffuseColor.a, max(foam * 0.8, scum * 0.85));
+        // shore: a still northern lake does not foam; only a thin, broken line of dark scum (pollen, needles) lies
+        // right at the waterline. (The shallow bars out in the lake stay clear water over the bed: the old foam
+        // there read as white blots from the shore)
+        float lap = 0.02 + 0.012 * sin(uTime * 1.1 + wN(wxz * 0.7) * 6.0);
+        float foam = 0.0;
+        float scum = (1.0 - smoothstep(0.0, lap, wdep)) * smoothstep(0.55, 0.75, wN(wxz * 1.3 + 11.0)) * 0.35;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.1, 0.09, 0.06), scum);
+        diffuseColor.a = max(diffuseColor.a, scum * 0.7);
         diffuseColor.a = min(diffuseColor.a, 0.99);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(0.34 + 0.12 * wpat, 0.8, foam);`)
@@ -91,7 +89,7 @@ export function makeLake(): THREE.Mesh {
           totalEmissiveRadiance += uSunColW * sp * (1.0 - foam) * smoothstep(0.05, 0.4, wdep) * smoothstep(0.0, 0.06, uSunDirW.y) * (0.6 + 0.4 * smoothstep(200.0, 20.0, camD));
         }`);
   };
-  mat.customProgramCacheKey = () => 'lake-v3';
+  mat.customProgramCacheKey = () => 'lake-v4';
   const m = new THREE.Mesh(geo, mat);
   m.position.set(L.x, WORLD.waterY, L.z);
   m.receiveShadow = true;

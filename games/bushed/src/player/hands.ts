@@ -642,6 +642,12 @@ export class Hands {
       const pid = h.obj.userData.itemId as string | undefined;
       const focusIt = this.focus ? findInteractable(this.focus.obj) : null;
       const useFocus = focusIt && focusIt.it.kind !== 'pickup' && USE_WHILE_CARRYING.includes(focusIt.it.kind) && (!aim || aim.kind === 'surface') && !aim?.target;
+      // RMB throws (held on to with LMB too); a heavy round or a crate is too much to throw: say so, keep it
+      if (input.pressed('Mouse2')) {
+        if (h.mass < 15) { h.dragging = false; this.placeAt(h, null, 'throw'); return; }
+        const now = performance.now();
+        if (now - this.hintT > 2500) { this.hintT = now; g.hint('Too heavy to throw. Q drops it'); }
+      }
       if (h.dragging) {
         // dragging: letting go sets it down where the ghost is; over nothing it stays in the hands
         if (!input.held('Mouse0')) {
@@ -662,7 +668,6 @@ export class Hands {
         this.g.game.pocket?.(pid, h.obj);
         return;
       }
-      if (input.pressed('Mouse2') && h.mass < 15) { this.placeAt(h, null, 'throw'); return; }
       if (input.pressed('KeyE') && useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
       if (input.pressed('Mouse0')) {
         if (aim) { this.placeAt(h, aim, aim.kind); return; }

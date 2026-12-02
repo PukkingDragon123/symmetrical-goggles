@@ -263,6 +263,8 @@ export class Frogs {
       const tex = paintFrog(s as 0 | 1, null);
       const m = new THREE.InstancedMesh(g, frogMaterial(tex), MAX);
       m.count = 0; m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.name = s ? 'frogs:leopard' : 'frogs:green';
+      // too small to aim at: never in the way of the interaction ray or a bullet
+      m.raycast = () => undefined;
       this.meshes.push(m); this.object.add(m);
       void skinGrain().then((gr) => { if (!gr) return; const t2 = paintFrog(s as 0 | 1, gr); (m.material as THREE.MeshStandardMaterial).map = t2; tex.dispose(); });
     }

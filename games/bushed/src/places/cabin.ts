@@ -46,7 +46,7 @@ let woodSrc: THREE.MeshStandardMaterial | null = null;
 const woodVariants = new Map<string, THREE.MeshStandardMaterial>();
 const FURNITURE_TINT: Record<string, [number, number, number]> = {
   // darker than the logs' vertex tints: these meshes have no baked sky-light map, so they take the full ambient
-  board_warm: [0.6, 0.42, 0.26], board_grey: [0.46, 0.42, 0.37], board_dark: [0.36, 0.26, 0.18], planks_grey: [0.48, 0.45, 0.41], wood_fresh: [0.66, 0.5, 0.34],
+  board_warm: [0.36, 0.24, 0.14], board_grey: [0.3, 0.27, 0.23], board_dark: [0.2, 0.14, 0.09], planks_grey: [0.32, 0.29, 0.26], wood_fresh: [0.44, 0.32, 0.2],
 };
 /**
  * Give furniture built from the places kit (Mesher meshes named after their material: board_warm, board_grey,
@@ -334,12 +334,14 @@ export async function buildCabin(): Promise<Place> {
   const thermo = nodes.get('thermo_col');
   const thermoInfo = meta.nodes.thermo_col;
 
-  // ---- the floor's daylight bounce (a soft, shadowless fill low in the room; it fades out with the sun)
-  const bounce = new THREE.PointLight(0xf2e2c8, 0, 8, 0.9);
+  // ---- the floor's daylight bounce: a wide, shadowless spot low in the middle of the room aimed at the roof (so
+  // the roof boards and upper logs read in daylight without a hot spot on the floor); it fades out with the sun
+  const bounce = new THREE.SpotLight(0xf2e2c8, 0, 9, 1.3, 1.0, 0.8);
   bounce.name = 'cabin_bounce';
-  bounce.position.set(0.1, CABIN.FLOOR + 0.9, 0.2);
+  bounce.position.set(0.1, CABIN.FLOOR + 0.15, 0.2);
+  bounce.target.position.set(0.1, CABIN.FLOOR + 4, 0.2);
   bounce.castShadow = false; bounce.userData.wantsShadow = false;
-  group.add(bounce);
+  group.add(bounce, bounce.target);
   lights.push(bounce);
 
   // ---- lamp level: lit from dusk to dawn unless the game sets it
@@ -361,7 +363,7 @@ export async function buildCabin(): Promise<Place> {
     if (glassOut) glassOut.emissiveIntensity = 0.22 * Math.max(lampLevel, stove.level * 0.25) * (0.94 + 0.06 * f);
     // daylight bounce: the sunlit floor lights the roof boards and the upper logs (the baked map only has the sky)
     const sun = (group.userData.game as { sky?: { sun?: THREE.DirectionalLight } } | undefined)?.sky?.sun?.intensity ?? 0;
-    bounce.intensity = 2.6 * Math.min(1, sun / 3);
+    bounce.intensity = 3.2 * Math.min(1, sun / 3);
   });
 
   // distant lights go dark and stop rendering shadows (after every other updater)
@@ -442,6 +444,7 @@ function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: numbe
   let a = 0, v = 0, target = 0;
   let body: RAPIER.RigidBody | null = null;
   let coll: RAPIER.Collider | null = null;
+  let ghost = false;
   const tmpW = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), inv = new THREE.Matrix4(), pl = new THREE.Vector3();
   const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw0);
   // the leaf's centre in node space (the leaf runs along yaw0 from the hinge)
@@ -505,9 +508,10 @@ function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: numbe
       }
       // never trap anyone: if a teleport (or anything) leaves the player inside the leaf, it stops being solid until
       // they are clear of it
+      // (a sensor would still stop the character controller, which queries sensors too: drop its filter instead)
       if (coll) {
         const inside = ctl.dist(a, pl) < 0.3 + t / 2 - 0.01;
-        if (coll.isSensor() !== inside) coll.setSensor(inside);
+        if (inside !== ghost) { ghost = inside; coll.setCollisionGroups(groups(GROUP.STATIC, inside ? 0 : 0xffff)); }
       }
       if (body) {
         leaf.updateMatrixWorld();

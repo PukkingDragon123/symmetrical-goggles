@@ -65,6 +65,17 @@ async function main() {
     held = p.mesh;
     arms.setHeld(p.mass > 6 ? 'two_hand' : 'item', p.mesh, { instant: true, mass: p.mass } as never);
   }
+  else if (Q.has('phone')) {
+    // the phone where src/phone holds it up (view space), the right hand on it
+    const { buildPhoneMesh } = await import('../../phone/model');
+    const tex = (c: string) => { const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const x = cv.getContext('2d')!; x.fillStyle = c; x.fillRect(0, 0, 64, 128); return new THREE.CanvasTexture(cv); };
+    const ph = buildPhoneMesh(tex('#d8c868'), tex('#203040'));
+    ph.root.position.set(0.034, -0.05, -0.235);
+    ph.root.quaternion.setFromEuler(new THREE.Euler(0.12, -0.16, 0.035, 'YXZ'));
+    scene.add(ph.root);
+    held = ph.root;
+    arms.setHeld('phone', ph.root, { instant: true, own: false } as never);
+  }
   else if (Q.has('kind')) arms.setHeld(Q.get('kind') as HeldKind, undefined, { instant: true });
   if (Q.get('gloves') === '1') (arms as unknown as { rig: { setGloves(b: boolean): void } }).rig?.setGloves?.(true);
   (arms as unknown as { setGloves?(b: boolean): void }).setGloves?.(Q.get('gloves') === '1');
