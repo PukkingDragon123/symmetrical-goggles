@@ -607,7 +607,10 @@ export class GroundCover {
       return cl;
     };
     const patch = (x: number, z: number, f: number, o: number) => this.noise.n2(x / f + o, z / f - o);
-    const P_ = (g: string, x: number, z: number, s0: number, s1: number, dy = 0) => this.push(c, g, rng.next(), x, hAt(x, z) + dy, z, rng.range(0, 6.28), rng.range(s0, s1));
+    // r7: keep the woodshed floor clear (cabin-local x 14.4-17.1, z -0.7-3.1): grass there hid the floor poles and the wood
+    const shRot = SPOTS.cabin.rot ?? 0, shC = Math.cos(shRot), shS = Math.sin(shRot);
+    const inShed = (x: number, z: number) => { const dx = x - SPOTS.cabin.x, dz = z - SPOTS.cabin.z, lx = shC * dx - shS * dz, lz = shS * dx + shC * dz; return lx > 14.2 && lx < 17.3 && lz > -0.9 && lz < 3.3; };
+    const P_ = (g: string, x: number, z: number, s0: number, s1: number, dy = 0) => inShed(x, z) ? undefined : this.push(c, g, rng.next(), x, hAt(x, z) + dy, z, rng.range(0, 6.28), rng.range(s0, s1));
     // the zone a point is in: verge of a graded road, worn trail, open sky, shore
     interface Zone { cl: number; verge: number; trail: number; open: number; edge: number; cv: Canopy; b: Biome; y: number }
     const Z = {} as Zone;
