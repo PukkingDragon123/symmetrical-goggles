@@ -500,9 +500,11 @@ export class Hotbar {
     this.cv = cv;
     this.cx = cv.getContext('2d')!;
     const nm = document.createElement('div');
+    // r7-story: the item name in the UI serif (src/ui/type.ts), small caps, soft shadow (no pixel outline)
     nm.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0;white-space:nowrap;'
-      + 'font-family:Alagard,monospace;-webkit-font-smoothing:none;color:#f1e6c8;'
-      + 'text-shadow:2px 0 0 #120d0a,-2px 0 0 #120d0a,0 2px 0 #120d0a,0 -2px 0 #120d0a,2px 2px 0 #120d0a,-2px 2px 0 #120d0a,2px -2px 0 #120d0a,-2px -2px 0 #120d0a';
+      + 'font-family:var(--ui-serif, Georgia, serif);font-optical-sizing:auto;font-variation-settings:var(--ui-soft);-webkit-font-smoothing:antialiased;'
+      + 'font-weight:500;letter-spacing:.14em;font-variant:small-caps;text-transform:lowercase;color:var(--ui-ink, #f2efe8);'
+      + 'text-shadow:var(--ui-shadow, 0 1px 3px rgba(0,0,0,.7))';
     document.body.appendChild(nm);
     this.nameEl = nm;
     const layout = () => {
@@ -514,7 +516,7 @@ export class Hotbar {
       this.cx!.imageSmoothingEnabled = true;
       this.cx!.imageSmoothingQuality = 'high';
       this.dirty = true;
-      nm.style.fontSize = `${16 * this.k}px`;
+      nm.style.fontSize = `${15 * this.k}px`; // r7-story
       nm.style.bottom = `${6 + (ROW_H + 6) * this.k}px`;
     };
     addEventListener('resize', layout);
@@ -525,11 +527,8 @@ export class Hotbar {
     const c = this.cx!, g = this.g!, inv = g.inv, hands = g.hands;
     c.clearRect(0, 0, BAR_W, CV_H);
     const y0 = CV_H - ROW_H;
-    // the strip: a dark oiled-leather belt with a stitched edge
-    c.fillStyle = 'rgba(14,10,8,0.62)'; c.fillRect(1, y0 + 2, BAR_W - 2, ROW_H - 4); c.fillRect(2, y0 + 1, BAR_W - 4, ROW_H - 2);
-    c.fillStyle = 'rgba(58,40,26,0.55)'; c.fillRect(3, y0 + 3, BAR_W - 6, ROW_H - 6);
-    c.fillStyle = 'rgba(160,124,78,0.45)';
-    for (let x = 6; x < BAR_W - 6; x += 4) { c.fillRect(x, y0 + 4, 2, 1); c.fillRect(x, y0 + ROW_H - 5, 2, 1); }
+    // r7-story: the strip, a thin pane of smoked glass with a hairline edge (no pixel stitching)
+    this.panel(c, 0.5, y0 + 0.5, BAR_W - 1, ROW_H - 1);
     for (let i = 0; i < SLOTS; i++) {
       const x = PAD + i * (SLOT + GAP), y = y0 + PAD;
       const s = inv.slots[i];
@@ -556,9 +555,8 @@ export class Hotbar {
       const l = this.stashList();
       const cur = this.stashCur();
       const n = Math.min(SLOTS, l.length);
-      c.fillStyle = 'rgba(14,10,8,0.62)'; c.fillRect(1, 2, BAR_W - 2, ROW_H - 4); c.fillRect(2, 1, BAR_W - 4, ROW_H - 2);
-      c.fillStyle = 'rgba(70,52,30,0.5)'; c.fillRect(3, 3, BAR_W - 6, ROW_H - 6);
-      if (!n) { c.fillStyle = 'rgba(200,180,140,0.35)'; for (let x = 20; x < BAR_W - 20; x += 6) c.fillRect(x, ROW_H / 2, 3, 1); }
+      this.panel(c, 0.5, 0.5, BAR_W - 1, ROW_H - 1); // r7-story
+      if (!n) { c.fillStyle = 'rgba(242,239,232,0.22)'; c.fillRect(24, ROW_H / 2, BAR_W - 48, 0.75); }
       // a window of up to five entries round the cursor
       const start = l.length <= SLOTS ? 0 : Math.max(0, Math.min(l.length - SLOTS, this.stashCursor - 2));
       for (let j = 0; j < n; j++) {
