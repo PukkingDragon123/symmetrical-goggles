@@ -21,6 +21,7 @@ import { registerInteractable, type InteractCtx } from '../game/interact';
 import { physics, RAPIER, GROUP, groups } from '../physics/physics';
 import { flameCards } from './fixtures';
 import { G } from '../gfx/globals';
+import { crunchTexture } from '../gfx/crunch';
 import { CABIN, IN, RIDGE } from './cabinplan';
 export { CABIN };
 export { rock, halfLog } from './cabin/legacy';
@@ -35,6 +36,11 @@ interface Meta {
   nodes: Record<string, { origin: V3; snap?: boolean; parent_snap?: string; w?: number; h?: number; t?: number; axis?: V3; travel?: number; yaw?: number; out?: boolean }>;
 }
 
+/** texels per metre of each material's textures as laid out by tools/blender/cabin (for the texture crunch) */
+const PPM: Record<string, number> = {
+  wood: 256, shakes: 256, floor: 256, chink: 320, stone: 183, metal: 213, bark: 213, chips: 128, mossrock: 170, endgrain: 360,
+  cloth: 256, props: 256,
+};
 /** the lamps' cube shadow maps only draw the shell, the furniture and the stove (layer 4), not the yard clutter */
 const LAMP_LAYER = 4;
 const loader = new GLTFLoader();
@@ -87,7 +93,10 @@ export async function buildCabin(): Promise<Place> {
     m.receiveShadow = !glass;
     if (!seen.has(mat)) {
       seen.add(mat);
-      if (mat.aoMap) { mat.aoMap.channel = 1; mat.aoMapIntensity = 1; }
+      // the baked sky-light map stays smooth; every photo texture gets the shared texture crunch at its density
+      if (mat.aoMap) { mat.aoMap.channel = 1; mat.aoMapIntensity = 1; mat.aoMap.userData.keepSmooth = true; }
+      const ppm = PPM[name];
+      if (ppm) for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]) if (t && t !== mat.aoMap) crunchTexture(t, ppm);
       if (glass) {
         mat.transparent = true; mat.depthWrite = false;
         mat.color.set(name === 'glass_out' ? 0x6f7f78 : 0x48524c);

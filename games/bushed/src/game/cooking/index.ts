@@ -2706,6 +2706,8 @@ export class CookingStation extends Station {
       if (!this.unlocked(r.id)) { this.unlock(r.id); this.say(`You worked it out: ${r.name}. A new card for the box.`, 3.5); }
     }
     this.log.push({ k: 'serve', s: verdict.item, n: verdict.q });
+    // the story listens (the prologue's first meal): { dish, item, grade, quality, recipe }
+    this.g.events.emit('cooked', { dish: verdict.name, item: verdict.item, grade: verdict.grade, quality: verdict.q, recipe: verdict.recipe?.id ?? null, verdict });
     return verdict;
   }
 
@@ -2719,6 +2721,7 @@ export class CookingStation extends Station {
     if (!verdict) return;
     this.poured = { v: verdict };
     this.log.push({ k: 'serve', s: verdict.item, n: verdict.q, v: 'coffee' });
+    this.g.events.emit('cooked', { dish: verdict.name, item: verdict.item, grade: verdict.grade, quality: verdict.q, recipe: verdict.recipe?.id ?? null, verdict, drink: true });
     C.poured++;
     if (C.poured >= 3) { C.grounds = ''; C.boil = 0; C.settle = 0; C.poured = 0; C.steep = 0; v.added.clear(); v.calls.clear(); }
     audio.play('drink_gulp', { pos: this.W(_t1.copy(this.mugObj.position)), vol: 0.25, rate: 0.6 });

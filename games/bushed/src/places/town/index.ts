@@ -20,6 +20,7 @@ import { paintSign, paintInterior, paintAwning, paintWelcome, paintStop, paintMu
 import { buildBoogStatue } from './statue';
 import { loadProp } from '../props';
 import { G } from '../../gfx/globals';
+import { crunchMaterial } from '../../gfx/crunch';
 
 export const MX = SPOTS.town.x;
 /** half width of the street (curb line) and the sidewalk's outer edge (facade line) */
@@ -454,11 +455,8 @@ function glb(url: string): Promise<THREE.Object3D | null> {
         const m = o as THREE.Mesh;
         if (!m.isMesh) return;
         m.castShadow = true; m.receiveShadow = true;
-        for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
-          const sm = mt as THREE.MeshStandardMaterial;
-          // r7-crunch: crisp texels up close, smooth far
-          for (const t of [sm.map, sm.normalMap, sm.roughnessMap, sm.metalnessMap, sm.aoMap]) if (t) { t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.NearestFilter; t.needsUpdate = true; }
-        }
+        // the shared texture crunch: the scans were brought down to 256 px offline (fetch_models.py)
+        crunchMaterial(m.material);
       });
       return g.scene as THREE.Object3D;
     }).catch((e) => { console.warn('[town] model', url, e); return null; });

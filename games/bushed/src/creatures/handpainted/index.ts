@@ -7,6 +7,7 @@
 //   await paintsSettled();   // test pages: every paint queued so far is done
 import * as THREE from 'three';
 import { handPaint, type PaintIn, type PaintOpts, type PaintOut } from './core';
+import { crunchTexture } from '../../gfx/crunch';
 
 export type { PaintOpts, PaintStyle, CoatZone } from './core';
 export interface PaintReq {
@@ -155,15 +156,13 @@ function detailFor(name: string | null): Promise<{ data: Uint8Array; W: number; 
   return p.then((d) => (d ? { data: d.data.slice(), W: d.W, H: d.H } : null));
 }
 
-/** set a creature page's filtering. Art direction v3 (realistic low-poly, mildly pixelated): crisp texels up close
- *  (nearest magnification), trilinear + anisotropic far off (no shimmer). r7-crunch: switch to the look worker's
- *  crunchTexture() (src/gfx/crunch.ts) once it lands */
+/** set a creature page's filtering. Art direction v3 (realistic low-poly, mildly pixelated): the shared texture
+ *  crunch (src/gfx/crunch.ts: nearest magnification at the player's "Texture crunch" level, trilinear + anisotropic
+ *  minification); the pages are already at the game's density (PAGE_MAX, painted in the worker) */
 export function creatureFilter(t: THREE.Texture, color: boolean): THREE.Texture {
-  t.magFilter = THREE.NearestFilter; // r7-crunch
-  t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  if (color) { t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; }
-  return t;
+  if (color) t.colorSpace = THREE.SRGBColorSpace;
+  return crunchTexture(t);
 }
 
 /** halve a page (box filter) until its longest side is at most `max` */

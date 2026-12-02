@@ -5,6 +5,7 @@ import { uiSettingsPanel } from './type';
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
 import { motionBlur, setMotionBlur } from '../game/quality';
+import { crunch, setCrunch, CRUNCH_LEVELS } from '../gfx/crunch'; // r7-look
 
 export interface Settings { sensitivity: number; volume: number; pixel: number; shadows: boolean; quality?: string }
 
@@ -44,7 +45,7 @@ export class Pause {
       <label>Mouse <input id="p-sens" type="range" min="0.3" max="2.5" step="0.05"></label>
       <label>Volume <input id="p-vol" type="range" min="0" max="1" step="0.02"></label>
       <label>Quality <select id="p-q"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
-      <label>Pixel size <input id="p-px" type="range" min="1" max="4" step="1"></label>
+      <label>Texture crunch <span><input id="p-crunch" type="range" min="0" max="2" step="1"> <i id="p-crunch-v"></i></span></label>
       <label>Shadows <input id="p-sh" type="checkbox"></label>
       <label>Motion blur <input id="p-mb" type="checkbox"></label>
       <label>Blur strength <input id="p-mbs" type="range" min="0" max="2" step="0.1"></label>
@@ -55,19 +56,27 @@ export class Pause {
     root.style.pointerEvents = 'none';
     { const back = this.el.querySelector('#p-back')?.parentElement; if (back) back.before(uiSettingsPanel()); } // r7: text size, contrast, marker, captions
     const q = (id: string) => this.el.querySelector(`#${id}`) as HTMLInputElement;
-    q('p-sens').value = String(this.s.sensitivity); q('p-vol').value = String(this.s.volume); q('p-px').value = String(this.s.pixel); q('p-sh').checked = this.s.shadows;
+    q('p-sens').value = String(this.s.sensitivity); q('p-vol').value = String(this.s.volume); q('p-sh').checked = this.s.shadows;
+    // r7-look: texture crunch (off / subtle / strong), live; replaces the old pixel-size slider (no screen pixel filter)
+    {
+      const cv = this.el.querySelector('#p-crunch-v') as HTMLElement;
+      const show = () => { cv.textContent = crunch.level; };
+      q('p-crunch').value = String(CRUNCH_LEVELS.indexOf(crunch.level));
+      show();
+      q('p-crunch').addEventListener('input', () => { setCrunch(CRUNCH_LEVELS[Number(q('p-crunch').value)] ?? 'subtle'); show(); });
+    }
     q('p-mb').checked = motionBlur.on; q('p-mbs').value = String(motionBlur.strength);
     q('p-mb').addEventListener('input', () => setMotionBlur({ on: q('p-mb').checked }));
     q('p-mbs').addEventListener('input', () => setMotionBlur({ strength: Number(q('p-mbs').value) }));
     const qs = this.el.querySelector('#p-q') as HTMLSelectElement;
     try { qs.value = localStorage.getItem('bushed.quality') ?? 'high'; } catch { qs.value = 'high'; }
-    qs.addEventListener('change', () => { this.s.quality = qs.value; this.onChange(this.s); q('p-px').value = String(this.s.pixel); saveSettings(this.s); });
+    qs.addEventListener('change', () => { this.s.quality = qs.value; this.onChange(this.s); saveSettings(this.s); });
     const apply = () => {
       this.s.sensitivity = Number(q('p-sens').value); this.s.volume = Number(q('p-vol').value);
-      this.s.pixel = Number(q('p-px').value); this.s.shadows = q('p-sh').checked;
+      this.s.shadows = q('p-sh').checked;
       saveSettings(this.s); this.onChange(this.s);
     };
-    for (const id of ['p-sens', 'p-vol', 'p-px', 'p-sh']) q(id).addEventListener('input', apply);
+    for (const id of ['p-sens', 'p-vol', 'p-sh']) q(id).addEventListener('input', apply);
     q('p-back').addEventListener('click', () => { input.lock(); audio.unlock(); });
     document.addEventListener('pointerlockchange', () => this.set(!document.pointerLockElement && this.armed));
     void canvas;

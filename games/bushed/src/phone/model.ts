@@ -4,6 +4,7 @@
 // two planes: the viewfinder (a render target, behind) and the UI canvas (in front, transparent where the
 // viewfinder shows through). Origin at the centre of the screen; the screen faces +Z; +Y is the top of the phone.
 import * as THREE from 'three';
+import { crunchTexture } from '../gfx/crunch';
 
 export const PHONE = { w: 0.0715, h: 0.15, d: 0.0095, sw: 0.0645, sh: 0.1375, r: 0.0095 };
 
@@ -35,8 +36,7 @@ function caseTexture(): THREE.Texture {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
-  t.magFilter = THREE.NearestFilter;   // r7-crunch: the case's texels (the screen stays crisp)
-  return t;
+  return crunchTexture(t);   // the case's texels like the world's (the screen stays crisp: keepSmooth below)
 }
 
 export interface PhoneMesh {
@@ -50,6 +50,9 @@ export interface PhoneMesh {
 }
 
 export function buildPhoneMesh(uiTex: THREE.Texture, viewTex: THREE.Texture): PhoneMesh {
+  // the screen (the app UI, the chibi Boog, the viewfinder) is never crunched
+  uiTex.userData.keepSmooth = true;
+  viewTex.userData.keepSmooth = true;
   const root = new THREE.Group();
   root.name = 'phone';
   const caseMat = new THREE.MeshPhysicalMaterial({ map: caseTexture(), roughness: 0.82, metalness: 0, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x8a7a60) });
@@ -87,7 +90,7 @@ export function buildPhoneMesh(uiTex: THREE.Texture, viewTex: THREE.Texture): Ph
   lg.addColorStop(0, 'rgba(255,255,255,0.10)'); lg.addColorStop(0.35, 'rgba(255,255,255,0.02)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.06)'); lg.addColorStop(1, 'rgba(255,255,255,0.0)');
   sg.fillStyle = lg; sg.fillRect(0, 0, 128, 256);
   for (let i = 0; i < 40; i++) { sg.strokeStyle = 'rgba(255,255,255,0.035)'; sg.lineWidth = 6 + Math.random() * 8; sg.beginPath(); const x = Math.random() * 128, y = 120 + Math.random() * 130; sg.arc(x, y, 8 + Math.random() * 10, 0, 2.5); sg.stroke(); }
-  const sheenTex = new THREE.CanvasTexture(sheen); sheenTex.colorSpace = THREE.SRGBColorSpace;
+  const sheenTex = new THREE.CanvasTexture(sheen); sheenTex.colorSpace = THREE.SRGBColorSpace; sheenTex.userData.keepSmooth = true;
   const glass = new THREE.Mesh(sGeo, new THREE.MeshPhysicalMaterial({ color: 0x000000, transparent: true, opacity: 1, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
     emissiveMap: sheenTex, emissive: new THREE.Color(1, 1, 1), alphaMap: sheenTex, depthWrite: false, blending: THREE.AdditiveBlending }));
   glass.position.z = 0.0011;

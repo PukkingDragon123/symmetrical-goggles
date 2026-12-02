@@ -13,6 +13,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { physics, RAPIER, GROUP, groups } from '../physics/physics';
 import { canvasTex } from '../gfx/tex';
+import { crunchTexture, crunchMaterial } from '../gfx/crunch';
 import { marks } from '../world/marks';
 import { debris, puffs } from '../gfx/particles';
 import { heightAt } from '../world/layout';
@@ -78,30 +79,24 @@ export const TRUCK_U = {
   tGrain: { value: null as THREE.Texture | null },
 };
 /**
- * Mildly pixelated textures (art direction v3): crisp texels up close (nearest magnification), trilinear mipmaps and
- * anisotropy at a distance, so nothing shimmers. // r7-crunch: swap for src/gfx/crunch.ts crunchTexture() when it lands
+ * Mildly pixelated textures (art direction v3) through the shared helper (src/gfx/crunch.ts): nearest magnification,
+ * trilinear mipmaps + anisotropy, downsampled to the level's texels-per-metre given the texture's density on the truck.
  */
-export function crunch(t: THREE.Texture | null | undefined): void {
-  if (!t || t.userData.tkCrunch) return;
-  t.userData.tkCrunch = true;
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.anisotropy = 8;
-  t.userData.keepNearest = true;   // the matte pass leaves its filters alone
-  t.needsUpdate = true;
+export function crunch(t: THREE.Texture | null | undefined, pxPerMetre?: number): void {
+  if (!t || t.userData.keepSmooth) return;
+  crunchTexture(t, pxPerMetre);
 }
 /** the photo layers (CC0: Poly Haven brown_mud_02, dry_mud_field_001; ambientCG / Poly Haven rust; a dash plastic), 256 px a metre */
 function loadLayers(): void {
   if (TRUCK_U.tMud.value) return;
   const L = new THREE.TextureLoader();
-  const ld = (f: string, srgb = true) => {
+  const ld = (f: string, ppm: number) => {
     const t = L.load('assets/vehicles/' + f);
-    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    crunch(t);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+    crunch(t, ppm);   // 256 px tiles laid ~1 m across
     return t;
   };
-  TRUCK_U.tMud.value = ld('mud.jpg'); TRUCK_U.tDust.value = ld('dust.jpg'); TRUCK_U.tRust.value = ld('rust.jpg'); TRUCK_U.tGrain.value = ld('dash_grain.jpg');
+  TRUCK_U.tMud.value = ld('mud.jpg', 205); TRUCK_U.tDust.value = ld('dust.jpg', 230); TRUCK_U.tRust.value = ld('rust.jpg', 256); TRUCK_U.tGrain.value = ld('dash_grain.jpg', 256);
 }
 const NOISE_GLSL = /* glsl */`
 float tkH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -286,7 +281,7 @@ function plateTexture(): THREE.Texture {
   for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${70 + Math.random() * 40},${52 + Math.random() * 20},30,${Math.random() * 0.18})`; g.fillRect(Math.random() * 512, 130 + Math.random() * 126, 3, 3); }
   for (const x of [52, 460]) { const rg = g.createLinearGradient(0, 30, 0, 120); rg.addColorStop(0, 'rgba(120,62,24,0.6)'); rg.addColorStop(1, 'rgba(120,62,24,0)'); g.fillStyle = rg; g.fillRect(x - 6, 30, 12, 90); g.fillStyle = '#7a7a72'; g.beginPath(); g.arc(x, 36, 9, 0, 7); g.fill(); }
   const t = canvasTex(c);
-  crunch(t);
+  t.userData.keepSmooth = true;   // lettering stays smooth
   return t;
 }
 
@@ -423,8 +418,9 @@ export class Truck {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const out = mats.map((mt) => {
         const sm = mt as THREE.MeshStandardMaterial;
-        // r7-crunch: every map of the model gets the mildly pixelated filtering (the textures are ~128-256 px a metre)
-        for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'] as const) crunch(sm[k]);
+        // every map of the model: the shared crunch, at each atlas's density on the truck (texels per metre)
+        const ppm = /^light_|lens/.test(o.name) || sm.name === 'lens' || sm.name === 'glass' ? 700 : sm.name === 'interior' ? 360 : sm.name === 'tyre' ? 360 : sm.name === 'trim' ? 170 : sm.name === 'paint' ? 120 : 200;
+        crunchMaterial(sm, ppm);
         if (/^light_/.test(o.name)) {
           // every lamp gets its own glowing copy of the painted lens
           const c = sm.clone();

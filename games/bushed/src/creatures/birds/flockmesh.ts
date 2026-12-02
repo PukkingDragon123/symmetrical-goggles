@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { G } from '../../gfx/globals';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { crunchTexture, crunchMaterial } from '../../gfx/crunch';
 import type { BirdSpecies, Part } from './flockspecies';
 
 type V3 = [number, number, number];
@@ -418,7 +419,7 @@ export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number, detail?: { 
   if (into) { (into.image.data as Uint8Array).set(data); into.needsUpdate = true; return into; }
   const tex = new THREE.DataTexture(data, Wt, Ht, THREE.RGBAFormat);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = true;
-  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; // r7-crunch
+  tex.minFilter = THREE.LinearMipmapLinearFilter; crunchTexture(tex);
   tex.needsUpdate = true;
   return tex;
 }
@@ -495,7 +496,8 @@ async function loadScan(S: BirdSpecies, cap: number): Promise<ScanBody | null> {
   geo.setAttribute('aFold', geo.attributes.position.clone()); geo.setAttribute('aFoldN', geo.attributes.normal.clone());
   const sm0 = m0.material as THREE.MeshStandardMaterial;
   const mat = new THREE.MeshStandardMaterial({ map: sm0.map ?? null, normalMap: sm0.normalMap ?? null, roughness: 0.85, metalness: 0 });
-  if (mat.map) { mat.map.magFilter = THREE.NearestFilter; mat.map.anisotropy = 8; } // r7-crunch
+  // the scan's 512 atlas lies over a 0.4-1 m bird: already at the game's density, so filters only
+  crunchMaterial(mat);
   const bg: BirdGeo = { geo, shoulder: [0, 0, 0], headPivot: [0, nY, nZ], headPivotPerch: [0, nY, nZ], tris: 0, tHead: 1, tNeck: 1, legLen: 0, yb: 0, length: L };
   patch(mat, bg, false);
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); patch(depth, bg, true);

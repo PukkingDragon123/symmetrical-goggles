@@ -170,7 +170,7 @@ function lensCanvas(kind: 'shadow' | 'glare'): HTMLCanvasElement {
 let LENS: { shadow: THREE.MeshBasicMaterial; glare: THREE.MeshBasicMaterial } | null = null;
 function lensMats(): { shadow: THREE.MeshBasicMaterial; glare: THREE.MeshBasicMaterial } {
   if (LENS) return LENS;
-  const st = new THREE.CanvasTexture(lensCanvas('shadow')), gt = new THREE.CanvasTexture(lensCanvas('glare'));
+  const st = smoothTex(lensCanvas('shadow')), gt = smoothTex(lensCanvas('glare'));
   st.colorSpace = gt.colorSpace = THREE.SRGBColorSpace;
   LENS = {
     shadow: new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, name: 'cab_glass_shadow' }),
@@ -344,8 +344,8 @@ export class Cab {
     const panelMat = this.mat(0x0e0e0f, 0.75);
     this.add(slab(0.39, 0.185, 0.012, 0.03, 0.003), panelMat, cl, new THREE.Vector3(0, 0, -0.004));
     const dial = (kind: DialKind, x: number, y: number, r: number, k: () => number, sweepDeg: number, startDeg: number) => {
-      const face = new THREE.CanvasTexture(dialCanvas(kind, false)); face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = 8;
-      const glow = new THREE.CanvasTexture(dialCanvas(kind, true)); glow.colorSpace = THREE.SRGBColorSpace;
+      const face = smoothTex(dialCanvas(kind, false)); face.colorSpace = THREE.SRGBColorSpace; face.anisotropy = 8;
+      const glow = smoothTex(dialCanvas(kind, true)); glow.colorSpace = THREE.SRGBColorSpace;
       const fm = new THREE.MeshStandardMaterial({ map: face, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.55, name: 'cab_dial' });
       this.faceMats.push(fm);
       const g = new THREE.Group(); g.position.set(x, y, 0.002); cl.add(g);
@@ -379,16 +379,16 @@ export class Cab {
     const icons = ['L', 'HI', 'BAT', 'OIL', 'BRK', 'FUEL', 'R'];
     const lampMats: THREE.MeshStandardMaterial[] = [];
     icons.forEach((ic, i) => {
-      const tex = new THREE.CanvasTexture(lampCanvas([ic], false)); tex.colorSpace = THREE.SRGBColorSpace;
-      const glow = new THREE.CanvasTexture(lampCanvas([ic], true)); glow.colorSpace = THREE.SRGBColorSpace;
+      const tex = smoothTex(lampCanvas([ic], false)); tex.colorSpace = THREE.SRGBColorSpace;
+      const glow = smoothTex(lampCanvas([ic], true)); glow.colorSpace = THREE.SRGBColorSpace;
       const m = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.5, name: 'cab_lamp' });
       lampMats.push(m);
       this.add(new THREE.PlaneGeometry(0.016, 0.016), m, cl, new THREE.Vector3(0.105 - i * 0.026 - 0.04, -0.077, 0.003));
     });
     this.lamps = { mats: lampMats, on: icons.map(() => false) };
     // P R N D 2 1
-    const pt = new THREE.CanvasTexture(prndCanvas(null, false)); pt.colorSpace = THREE.SRGBColorSpace;
-    const pg = new THREE.CanvasTexture(prndCanvas(null, true)); pg.colorSpace = THREE.SRGBColorSpace;
+    const pt = smoothTex(prndCanvas(null, false)); pt.colorSpace = THREE.SRGBColorSpace;
+    const pg = smoothTex(prndCanvas(null, true)); pg.colorSpace = THREE.SRGBColorSpace;
     const pm = new THREE.MeshStandardMaterial({ map: pt, emissiveMap: pg, emissive: 0xffffff, emissiveIntensity: 0.6, roughness: 0.5, name: 'cab_prnd' });
     this.add(new THREE.PlaneGeometry(0.084, 0.014), pm, cl, new THREE.Vector3(0.02, -0.058, 0.003));
     this.prnd = { tex: pt, glowTex: pg, mat: pm, cur: null };
@@ -485,7 +485,7 @@ export class Cab {
     // the markings round it (painted on the dash)
     const lt = document.createElement('canvas'); lt.width = lt.height = 256;
     { const g = lt.getContext('2d')!; g.clearRect(0, 0, 256, 256); g.fillStyle = '#d8d0bb'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.fillText('O', 128 - 70, 60); g.fillText('☼', 128, 34); g.fillText('≡D', 128 + 70, 60); }
-    const ltt = new THREE.CanvasTexture(lt); ltt.colorSpace = THREE.SRGBColorSpace;
+    const ltt = smoothTex(lt); ltt.colorSpace = THREE.SRGBColorSpace;
     this.add(new THREE.PlaneGeometry(0.07, 0.07), new THREE.MeshStandardMaterial({ map: ltt, transparent: true, roughness: 0.8, name: 'cab_decal' }), lk, new THREE.Vector3(0, 0.0, -0.0035));
     const lkHit = this.hitBox(lk, 0.05, 0.05, 0.05, new THREE.Vector3(0, 0, 0.012));
     this.ctl({
@@ -533,8 +533,8 @@ export class Cab {
     // ---- the radio in the centre stack ------------------------------------------------------------------------
     const rd = new THREE.Group(); rd.position.set(0.0, 0.985, 0.818); rd.rotation.set(0.08, Math.PI, 0); this.group.add(rd);
     this.add(slab(0.186, 0.056, 0.03, 0.004, 0.002), this.mat(0x1c1b1a, 0.55, 0.2, 'cab_radio'), rd);
-    const rf = new THREE.CanvasTexture(radioCanvas(false)); rf.colorSpace = THREE.SRGBColorSpace; rf.anisotropy = 8;
-    const rg = new THREE.CanvasTexture(radioCanvas(true)); rg.colorSpace = THREE.SRGBColorSpace;
+    const rf = smoothTex(radioCanvas(false)); rf.colorSpace = THREE.SRGBColorSpace; rf.anisotropy = 8;
+    const rg = smoothTex(radioCanvas(true)); rg.colorSpace = THREE.SRGBColorSpace;
     const rfm = new THREE.MeshStandardMaterial({ map: rf, emissiveMap: rg, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.5, name: 'cab_radio_face' });
     this.add(new THREE.PlaneGeometry(0.18, 0.0338), rfm, rd, new THREE.Vector3(0, 0, 0.0025));
     // the dial needle (red), slides along the window
@@ -793,5 +793,7 @@ export class Cab {
 }
 
 const HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
+/** instrument faces, lamps, the dial: painted canvases that stay smooth (the crunch pass leaves them alone) */
+function smoothTex(c: HTMLCanvasElement): THREE.CanvasTexture { const t = new THREE.CanvasTexture(c); t.userData.keepSmooth = true; t.anisotropy = 8; return t; }
 const CENTER = new THREE.Vector2(0, 0);
 void _q; void _dir;

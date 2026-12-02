@@ -12,6 +12,7 @@
 // joint strength; 2 = palm).
 import * as THREE from 'three';
 import type { Sett } from '../../humans/looks';
+import { crunchTexture } from '../../gfx/crunch';
 
 // ------------------------------------------------------------------ tileable noise helpers (CPU, at load)
 function hash(i: number, j: number, s: number): number {
@@ -315,7 +316,7 @@ function weave(sett: Sett): { map: THREE.DataTexture; bump: THREE.DataTexture; r
     return dst;
   };
   const cb = brushed > 0.3 ? blur(col, 3) : col;
-  // mildly pixelated (art direction v3): the woven sett box-filtered down to 64 px per repeat. r7-crunch
+  // mildly pixelated (art direction v3): the woven sett box-filtered down to 64 px per repeat, crunch-filtered
   const M = 64, f = N / M;
   const small = new Float32Array(M * M * 3);
   for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) for (let c = 0; c < 3; c++) {
@@ -330,8 +331,7 @@ function weave(sett: Sett): { map: THREE.DataTexture; bump: THREE.DataTexture; r
   }
   void hgt; bump[0] = bump[1] = bump[2] = 128; bump[3] = 255;
   // a buffalo check repeats about every 7 cm; thinner setts scale with their thread count
-  const mt = dataTex(map, M, true);
-  mt.magFilter = THREE.NearestFilter;   // r7-crunch
+  const mt = crunchTexture(dataTex(map, M, true));
   const out = { map: mt, bump: dataTex(bump, 1), repeat: Math.max(0.03, Math.min(0.11, T * 0.0011)) };
   flannelCache.set(key, out);
   return out;
@@ -368,9 +368,9 @@ let scanTex: { map: THREE.Texture; normal: THREE.Texture } | null = null;
 export function scanSkinMaterial(tint = new THREE.Color(1, 1, 1)): THREE.MeshStandardMaterial {
   if (!scanTex) {
     const L = new THREE.TextureLoader();
-    // a 512 px photo texture, crisp texels up close (nearest), mipmapped at a distance: r7-crunch
-    // (src/gfx/crunch.ts crunchTexture() replaces these filter settings once it lands)
-    const crunch = (t: THREE.Texture) => { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; return t; };
+    // a 512 px photo texture: crisp texels up close, mipmapped at a distance (the shared crunch helper; the viewmodel is
+    // skipped by the central pass, so the hands opt in here, filters only: the texture is already at its size)
+    const crunch = (t: THREE.Texture) => crunchTexture(t);
     const map = crunch(L.load('assets/textures/fp_hand_albedo.jpg'));
     map.colorSpace = THREE.SRGBColorSpace;
     const normal = crunch(L.load('assets/textures/fp_hand_normal.jpg'));

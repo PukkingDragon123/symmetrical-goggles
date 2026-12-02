@@ -1,6 +1,6 @@
 // Grosnez's materials: Poly Haven photo-scanned PBR sets (CC0: albedo with the scan's AO, normal, roughness; see
-// tools/blender/town/fetch_textures.py) at the game's realistic low-poly density (~192 px/m), nearest magnification,
-// trilinear/anisotropic minification (r7-crunch). Every town material shares one shader
+// tools/blender/town/fetch_textures.py) at the game's realistic low-poly density (~192 px/m), through the shared
+// texture crunch (src/gfx/crunch.ts). Every town material shares one shader
 // patch: soft large-scale variation (paint that faded unevenly), road grime and rain splash darkening the bottom 60 cm
 // of walls, sky reflections from the renderer's sky probe (G.uSkyProbe) with a Fresnel term (the materials have no
 // environment map of their own), and on the asphalt the damp of the last rain: darker, smoother, puddles that mirror
@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { loadTex } from '../../gfx/tex';
 import { G } from '../../gfx/globals';
+import { crunchTexture } from '../../gfx/crunch';
 
 /** real-world size (m) of each texture in public/assets/textures/town */
 const TILE: Record<string, number> = {
@@ -75,10 +76,12 @@ export const uTownGround = { value: 0 };
 /** a town texture: colour (sRGB), or a data map (linear) with suffix '_n' (normal, the default) or '_r' (roughness) */
 function townTex(name: string, data: boolean, tile: number, suffix = '_n'): THREE.Texture {
   const path = name.startsWith('../') ? name.slice(3) : `town/${name}${data ? suffix : ''}.jpg`;
-  // r7-crunch: realistic low-poly texels (nearest up close, trilinear + anisotropic far); crunchTexture() when it lands
-  const t = loadTex(path, { repeat: true, srgb: !data, nearest: true });
+  const t = loadTex(path, { repeat: true, srgb: !data });
   t.repeat.set(1 / tile, 1 / tile);
-  return t;
+  // the shared texture crunch (src/gfx/crunch.ts): nearest up close, trilinear + anisotropic far; the town's scans
+  // are made at ~192 px/m (tools/blender/town/fetch_textures.py), so tell it their density
+  const px = name.startsWith('../') ? 0 : Math.min(512, Math.max(128, 2 ** Math.round(Math.log2(tile * 192))));
+  return crunchTexture(t, px ? px / tile : undefined);
 }
 
 /** GLSL: the renderer's equirect sky probe in a direction (linear HDR) */
@@ -184,7 +187,8 @@ export function canvasMat(c: HTMLCanvasElement, o: { rough?: number; glow?: numb
   t.anisotropy = 8;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.magFilter = THREE.NearestFilter;   // r7-crunch: painted signs show their texels like the rest of the world
+  // lettered signs stay smooth (text); the rooms behind the shop glass take the crunch like the walls around them
+  if (o.glass) crunchTexture(t); else t.userData.keepSmooth = true;
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: o.glass ? 0.04 : o.rough ?? 0.75, transparent: !!o.alpha, alphaTest: o.alpha ? 0.5 : 0 });
   const glow = o.glow ?? 0, day = o.day ?? 0.08;
   // glass (shop windows): the room behind is only what the reflection lets through; painted signs: a little gloss

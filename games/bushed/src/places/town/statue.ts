@@ -55,7 +55,7 @@ float bN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
              mix(mix(bH(i + vec3(0,0,1)), bH(i + vec3(1,0,1)), f.x), mix(bH(i + vec3(0,1,1)), bH(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float fbm3(vec3 p) { return bN(p) * 0.5 + bN(p * 2.07 + 1.3) * 0.28 + bN(p * 4.3 + 2.9) * 0.14 + bN(p * 9.1) * 0.08; }
 float statueChip = 0.0;
-// r7-crunch: the wear is painted on a ~2.5 cm texel grid, like the game's textures (crisp up close)
+// the wear is painted on a ~2.5 cm texel grid, the procedural match of the game's crunched textures (src/gfx/crunch.ts)
 vec3 texel(vec3 p) { return floor(p * 40.0) / 40.0; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
