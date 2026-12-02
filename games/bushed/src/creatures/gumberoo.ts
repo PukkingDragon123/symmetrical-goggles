@@ -19,7 +19,7 @@
 // low-slung on heavy shoulders, a thick neck, a broad head with real jaws and tusks, overlapping keeled plates down the
 // back and tail, belly scutes, short clawed legs; hand-painted, still glossy and rubbery (it squashes and bounces).
 import * as THREE from 'three';
-import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx } from './rig';
+import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx , bakedNormal } from './rig';
 import { Animator, FOOT, TAU, sin, cos, env, wander, footCycle, type AnimParams, type Clip, type Pose } from './animator';
 import { buildGumberooModel, buildGumberooModelAsync, gumberooBones, GUMBEROO_MODEL_VERSION, type GumberooModel } from './gumberoo/model';
 import { loader } from './cache';
@@ -34,7 +34,8 @@ import { Expression, type Mood } from './expression';
 export const GUMBEROO_SOUND: Record<string, string | undefined> = { boing: 'gumberoo_boing', deflect: 'gumberoo_boing', bounce: 'gumberoo_boing', squeak: 'gumberoo_squeak', grunt: 'gumberoo_squeak', scorch: 'gumberoo_deflate', eat: 'eat_crunch', chew: 'eat_chew', happy: 'gumberoo_boing' };
 /** what the gumberoo takes from the hand (its favourite first) */
 export const GUMBEROO_FOODS = ['beans', 'baked_beans', 'can_beans'];
-const GM = loader<GumberooModel>(GUMBEROO_MODEL_VERSION, () => buildGumberooModelAsync(), (b, m) => ({ ...b, bones: gumberooBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }));
+const GM = loader<GumberooModel>(GUMBEROO_MODEL_VERSION, () => buildGumberooModelAsync(), (b, m) => ({ ...b, bones: gumberooBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }),
+  { id: 'gumberoo', order: () => gumberooBones().map((b) => b.name), fur: true });
 export function gumberooModel(): GumberooModel { let m = GM.get(); if (!m) { m = buildGumberooModel(); GM.set(m); } return m; }
 export const gumberooModelAsync = (o: { cache?: boolean } = {}) => GM.load(o);
 registerPreload('gumberoo', gumberooModelAsync);
@@ -137,6 +138,7 @@ export class Gumberoo {
     const m = o.model ?? gumberooModel(); this.model = m;
     this.skel = new Skel(m.bones);
     const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xffc060, paint: { geo: m.geo, opts: { style: 'scales', bead: 0.007, detail: 'skin', detailScale: 0.12 }, name: 'gumberoo' } }); this.fx = fx;
+    bakedNormal(mat, m);
     this.mesh = this.skel.mesh(m.geo, mat); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false;
     this.object.add(this.mesh); this.object.name = 'Gumberoo';
     this.anim = new Animator(gumberooClips(this.skel.defs), this.skel.bones.length, 4);

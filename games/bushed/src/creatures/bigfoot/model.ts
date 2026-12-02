@@ -301,7 +301,7 @@ function foot(body: Body, s: number, bi: (n: string) => number, an: V3) {
 // ------------------------------------------------------------------------------------------------ the build
 /** the IndexedDB cache key: bump it whenever anything that shapes or paints this model changes */
 export const BIGFOOT_MODEL_VERSION = 'bigfoot@10';
-export interface BigfootModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; fur?: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string }
+export interface BigfootModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; fur?: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string; normal?: THREE.Texture; normalScale?: THREE.Vector2 }
 
 /** build the model straight through (blocks for a few seconds) */
 export function buildBigfootModel(o: { page?: number; den?: number } = {}): BigfootModel { return runSync(bigfootModelGen(o)); }

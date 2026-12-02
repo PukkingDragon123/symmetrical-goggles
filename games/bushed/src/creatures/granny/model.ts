@@ -26,7 +26,7 @@ import { almondLid, lidCoords, strokes, formLight, downFlow, alongFlow, eyePaint
 import { LOCK_VARIANTS } from '../cards';
 
 export const GRANNY_MODEL_VERSION = 'granny@9';
-export interface GrannyModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; fur?: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string }
+export interface GrannyModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; fur?: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string; normal?: THREE.Texture; normalScale?: THREE.Vector2 }
 
 /** landmarks (the left side; the right is the mirror in x unless given) */
 export const GT = {

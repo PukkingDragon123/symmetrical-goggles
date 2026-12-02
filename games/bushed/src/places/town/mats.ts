@@ -128,7 +128,7 @@ float townPuddle = 0.0;`)
   if (wetAmt > 0.0) {
     float pn = tNoise(vTownW.xz * 0.23 + 7.0) * 0.65 + tNoise(vTownW.xz * 0.9) * 0.35;
     // standing water only in the lowest few patches: dark, smooth, the sky in it
-    townPuddle = smoothstep(0.74 - 0.06 * wetAmt, 0.77 - 0.06 * wetAmt, pn) * min(1.0, wetAmt * 1.4);
+    townPuddle = smoothstep(0.8 - 0.04 * wetAmt, 0.83 - 0.04 * wetAmt, pn) * min(1.0, wetAmt * 1.4);
     diffuseColor.rgb *= mix(1.0, 0.72, wetAmt * 0.6) * mix(1.0, 0.35, townPuddle);
   }
 }`)
@@ -148,7 +148,7 @@ normal = normalize(mix(normal, normalize(vNormal), townPuddle * 0.92));`)
   float gloss = (1.0 - roughnessFactor) * (1.0 - roughnessFactor);
   vec3 env = mix(uSkyHorC, townProbe(rW), gloss);
   // the probe holds only the sky (no buildings, no trees): keep it a reflection, not a mirror
-  reflectedLight.indirectSpecular += env * fres * gloss * ${spec.toFixed(2)} * mix(1.0, 0.45, townPuddle);
+  reflectedLight.indirectSpecular += env * fres * gloss * ${spec.toFixed(2)} * mix(1.0, 0.28, townPuddle);
 }
 #include <aomap_fragment>`);
   };

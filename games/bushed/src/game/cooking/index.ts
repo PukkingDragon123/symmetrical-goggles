@@ -2926,8 +2926,11 @@ export class CookingStation extends Station {
         // the spoon leans back toward you, the wrist rolling with the stroke
         const up = vp().set(0, 1, 0).addScaledVector(fwd, -0.55).addScaledVector(side, 0.12 * Math.cos(a)).normalize();
         H.set('R', { pos: vp().copy(tip).addScaledVector(up, 0.16), q: tq(vp().copy(up).negate(), fwd), grip: GRIP.handle });
-        const hp = Wp(_t1.copy(center).add(_t2.set(-0.1, 0.1, 0)));
-        H.set('L', { pos: vp().copy(hp), q: fq('L', side, down), grip: GRIP.pinch });
+        // the bowl wants steadying; a pot on the stove is stirred one-handed (the other hand stays out of the way)
+        if (d.bowl) {
+          const hp = Wp(_t1.copy(center).add(_t2.set(-0.1, 0.1, 0)));
+          H.set('L', { pos: vp().copy(hp), q: fq('L', side, down), grip: GRIP.pinch });
+        } else H.rest('L');
         break;
       }
       case 'draft': {

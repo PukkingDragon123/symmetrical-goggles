@@ -25,7 +25,7 @@
 // vanish ({ reason: 'fright' | 'home' | 'gone' | 'dawn' }), step. No dedicated sounds yet: `sound` suggests the
 // nearest bank ids (GRANNY_SOUND) or is undefined.
 import * as THREE from 'three';
-import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx } from './rig';
+import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx , bakedNormal } from './rig';
 import { Animator, FOOT, type AnimParams, type Pose } from './animator';
 import { buildGrannyModel, buildGrannyModelAsync, grannyBones, eyeAt, GRANNY_MODEL_VERSION, GT, type GrannyModel } from './granny/model';
 import { grannyClips, CH_LID, CH_HUM, STRIDE, STAFF, TAKE_AT } from './granny/clips';
@@ -44,7 +44,8 @@ import { Expression, type Mood } from './expression';
 export const GRANNY_SOUND: Record<string, string | undefined> = { hum: undefined, beckon: 'foliage_rustle', take: 'paper_rustle', secret: undefined, vanish: 'branch_swish', step: 'foot_forest', eat: 'eat_crunch', happy: 'sigh_satisfied' };
 export type GrannyState = 'absent' | 'appear' | 'watch' | 'approach' | 'take' | 'lead' | 'pause' | 'secret' | 'farewell' | 'vanish';
 export type GrannySecret = 'chanterelles' | 'lost_axe' | 'bigfoot_stump';
-const GM = loader<GrannyModel>(GRANNY_MODEL_VERSION, () => buildGrannyModelAsync(), (b, m) => ({ ...b, bones: grannyBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }));
+const GM = loader<GrannyModel>(GRANNY_MODEL_VERSION, () => buildGrannyModelAsync(), (b, m) => ({ ...b, bones: grannyBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }),
+  { id: 'granny', order: () => grannyBones().map((b) => b.name), fur: true });
 /** Granny's shared model: preloaded (grannyModelAsync / preloadCreatures) or built now (blocks) */
 export function grannyModel(): GrannyModel { let m = GM.get(); if (!m) { m = buildGrannyModel(); GM.set(m); } return m; }
 export const grannyModelAsync = (o: { cache?: boolean } = {}) => GM.load(o);
@@ -93,6 +94,7 @@ export class GrannyTamarack {
     const m = o.model ?? grannyModel(); this.model = m;
     this.skel = new Skel(m.bones);
     const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xffd27a, paint: { geo: m.geo, opts: { style: 'hair', bead: 0.0042, socket: 0.014, detail: 'skin', detailScale: 0.06, detailK: 0.7 }, name: 'granny' } }); this.fx = fx;
+    bakedNormal(mat, m);
     this.mesh = this.skel.mesh(m.geo, mat);
     this.fur = m.fur ? addFur(this.mesh, {
       length: GRANNY_FUR_LEN, mask: m.fur, shells: 14, density: 0.8, clump: 6, clumpPull: 0.6, rootDark: 0.42, tipK: 0.5, fins: 0.5,

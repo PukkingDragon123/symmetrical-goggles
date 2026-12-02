@@ -64,7 +64,7 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
   add('temple-', age * 0.5);
   // a little more of everyone's own (seeded) so crowds are people
   add('round', cl(j(0.4), 0, 0.4)); add('chinH+', cl(j(0.5), 0, 0.5)); add('flare', cl(j(0.5), 0, 0.5));
-  add('browAngle', cl(j(0.5) + (1 - fem) * 0.1, 0, 0.6));
+  add('browAngle', cl(j(0.3), 0, 0.2) * (1 - fem));
 
   // ---- skin photo: sex x age band x tone
   const band = kid ? 'young' : age < 0.33 ? 'young' : age < 0.68 ? 'middle' : 'old';
@@ -94,7 +94,7 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
   if (fh === 'moustache') { must = 'short'; stubble = Math.max(stubble, 0.3); mustStubble = 1; }
   if (fh === 'walrus') { must = 'walrus'; stubble = Math.max(stubble, 0.28); mustStubble = 1; }
   if (fh === 'beard') { beardLen = 0.011; beardDrop = 0.012; must = 'short'; stubble = 1; mustStubble = 1; }
-  if (fh === 'fullBeard') { beardLen = 0.016; beardDrop = 0.038; must = 'short'; stubble = 1; mustStubble = 1; }
+  if (fh === 'fullBeard') { beardLen = 0.013; beardDrop = 0.03; must = 'short'; stubble = 1; mustStubble = 1; }
   if (L.hair.grey > 0.5 && fh !== 'whiteStubble') beardCol = mix(hairCol, [235, 232, 226], 0.2);
   // ---- brows, lashes, eyes
   const brow: HeadRecipe['brow'] = kid ? 'thin' : fem > 0.5 ? 'female' : F.brow > 1.35 || age > 0.75 ? 'bushy' : 'male';

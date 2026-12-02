@@ -27,7 +27,7 @@ MHD = os.path.join(DL, 'mh/makehuman/data')
 SYS = os.path.join(DL, 'mhsys')
 os.makedirs(OUT, exist_ok=True); os.makedirs(WORK, exist_ok=True)
 YCUT = 5.70          # neck cut (MakeHuman decimetres); the neck base is ~5.9
-RATIO = float(os.environ.get('HEAD_RATIO', '0.36'))
+RATIO = float(os.environ.get('HEAD_RATIO', '0.42'))
 M = 0.1              # decimetres -> metres
 
 
@@ -105,7 +105,7 @@ def feature_weight(p):
         if d < 1 and z > 0.9: w = min(w, 0.0 + 0.6 * d * d)
     d = math.hypot(x / 0.42, (y - 6.76) / 0.3)
     if d < 1 and z > 0.5: w = min(w, 0.1 + 0.5 * d * d)
-    if z < 1.3 and abs(x) < 0.4 and 6.5 < y < 7.05 and z > 0.4: w = 0.0   # the mouth bag (its own UV island)
+    if z < 1.3 and abs(x) < 0.4 and 6.5 < y < 7.05 and z > 0.4: w = 0.0 if z > 1.15 else 0.6   # the mouth bag: its lips' rim kept
     if abs(x) < 0.32 and 6.78 < y < 7.45 and z > 1.25: w = min(w, 0.25)
     if 7.38 < y < 7.65 and z > 1.0 and abs(x) < 0.75: w = min(w, 0.5)
     if abs(x) > 0.62 and 6.75 < y < 7.6 and -0.25 < z < 0.5: w = min(w, 0.75)  # ears: a little more than the scalp
@@ -127,7 +127,7 @@ vg = ob.vertex_groups.new(name='w')
 for i, p in enumerate(HV): vg.add([i], feature_weight(p), 'REPLACE')
 mod = ob.modifiers.new('dec', 'DECIMATE')
 mod.decimate_type = 'COLLAPSE'; mod.ratio = RATIO; mod.use_symmetry = True; mod.symmetry_axis = 'X'
-mod.use_collapse_triangulate = True; mod.vertex_group = 'w'; mod.vertex_group_factor = 12.0
+mod.use_collapse_triangulate = True; mod.vertex_group = 'w'; mod.vertex_group_factor = 4.0
 dg = bpy.context.evaluated_depsgraph_get()
 oe = ob.evaluated_get(dg)
 dm = oe.to_mesh()

@@ -105,7 +105,65 @@ export class CloseUp {
   /** the last framing test (tests) */
   lastProbe: { kind: ShotKind; clear: number; y: number } | null = null;
 
-  constructor(private g: Game) {}
+  constructor(private g: Game) {
+    // r7-faces: the key light lives in the scene from the start (intensity 0 off-scene), so the light count never
+    // changes mid-game and nothing recompiles when a conversation starts
+    try {
+      const k = (this.key = new THREE.SpotLight(0xffe8d6, 0, 4, 0.62, 1, 2));
+      k.name = 'talk:key';
+      k.castShadow = false;
+      g.scene?.add(k, k.target);
+    } catch { this.key = null; }
+  }
+
+  // ------------------------------------------------------------------------------------------------ r7-faces: lighting
+  // Faces are lit for the shot the way a film crew would: a soft key from the camera's side of the line, and any lamp
+  // close enough to blow the face out (a pendant right over the till) flagged down while the scene lasts.
+  private key: THREE.SpotLight | null = null;
+  private flags = new Map<THREE.Light, { base: number; set: number }>();
+  private faceLight(e: number): void {
+    const k = this.key, g = this.g;
+    const on = this.phase !== 'off' && !this.creatureBeat && this.npc?.kind === 'person' && !!this.cur && this.cur.kind !== 'wide';
+    const w = on ? e : 0;
+    if (w > 0) {
+      const places = g as unknown as { store?: { lights?: THREE.Light[] } | null; cabin?: { lights?: THREE.Light[] } | null };
+      for (const list of [places.store?.lights, places.cabin?.lights]) {
+        if (!list) continue;
+        for (const l of list) {
+          const pl = l as THREE.PointLight;
+          if (!pl.isPointLight && !(l as THREE.SpotLight).isSpotLight) continue;
+          const f = this.flags.get(l);
+          if (f && Math.abs(l.intensity - f.set) > 1e-4) f.base = l.intensity;   // its owner set it again this frame
+          const base = f ? f.base : l.intensity;
+          if (base <= 0) continue;
+          l.getWorldPosition(_s);
+          const d = Math.max(0.25, _s.distanceTo(this.focus));
+          const irr = base / Math.pow(d, pl.decay || 2);
+          const cap = 2.6;
+          const factor = irr > cap ? 1 - w * (1 - cap / irr) : 1;
+          if (factor < 0.999 || f) { const set = base * factor; l.intensity = set; this.flags.set(l, { base, set }); }
+        }
+      }
+    } else if (this.flags.size) {
+      for (const [l, f] of this.flags) if (Math.abs(l.intensity - f.set) < 1e-4) l.intensity = f.base;
+      this.flags.clear();
+    }
+    if (!k) return;
+    if (w <= 0) { if (k.intensity !== 0) k.intensity = 0; return; }
+    // the key: up and off to the camera's side, aimed at the face in focus (a catchlight in the eyes)
+    const cam = g.camera;
+    _f.copy(cam.position).sub(this.focus).setY(0);
+    if (_f.lengthSq() < 1e-6) _f.set(0, 0, 1);
+    _f.normalize();
+    _r.crossVectors(UP, _f).normalize();
+    k.position.copy(this.focus).addScaledVector(_f, 0.85).addScaledVector(_r, 0.6 * this.side).addScaledVector(UP, 0.42);
+    k.target.position.copy(this.focus);
+    k.target.updateMatrixWorld();
+    const d2 = k.position.distanceToSquared(this.focus);
+    const night = (g as unknown as { sky?: { darkness?: number } }).sky?.darkness ?? 0;
+    const indoors = !!this.placeAround(this.focus);
+    k.intensity = w * d2 * (indoors || night > 0.5 ? 1.5 : 0.7);
+  }
 
   get active(): boolean { return this.phase !== 'off'; }
   get blend(): number { return this.phase === 'off' ? 0 : ease(this.k); }
@@ -565,6 +623,7 @@ export class CloseUp {
     }
     const fl = g.flashlight;
     if (fl) fl.intensity = Math.max(fl.intensity, (this.creatureBeat ? 45 : g.sky.darkness > 0.5 ? 5 : 0) * e);
+    this.faceLight(e); // r7-faces
     this.fx(e);
     // input: E / click for the next line; step away (WASD, Esc, losing the mouse) to leave
     if (this.phase === 'hold' && this.npc && !this.creatureBeat && !this.choosing) {
@@ -581,6 +640,7 @@ export class CloseUp {
     const g = this.g, cam = g.camera;
     cam.position.copy(this.from.pos); cam.quaternion.copy(this.from.q); cam.fov = this.from.fov; cam.updateProjectionMatrix();
     this.phase = 'off';
+    this.faceLight(0); // r7-faces: lamps back as they were, the key off
     this.npc = null; this.cur = null; this.creatureBeat = null; this.choosing = false;
     if (this.youM) { this.youM.root.visible = false; this.youShown = false; this.youM.anim.talking = false; }
     if (this.tookMode && g.mode === 'cutscene') g.mode = 'walk';

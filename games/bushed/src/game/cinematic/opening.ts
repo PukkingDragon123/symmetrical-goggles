@@ -240,7 +240,7 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
     phone.open('maps');
     // from the passenger seat: you at the wheel against the evening street, then a slow pan to the dash
     const p0 = V3(-eye.x * 0.78, eye.y - 0.04, eye.z + 0.02), p1 = V3(-eye.x * 0.7, eye.y - 0.07, eye.z + 0.1);
-    await beat(cam.play(mounted(cab, p0, p1, V3(eye.x * 1.25, eye.y - 0.16, eye.z + 0.32), V3(pm.x, pm.y + 0.02, pm.z), easeInOut), 6.2, { lens: { mm: 24, focus: 0.9, fstop: 2.4 }, handheld: 0.3 }));
+    await beat(cam.play(mounted(cab, p0, p1, V3(eye.x * 0.75, eye.y - 0.14, eye.z + 0.85), V3(pm.x, pm.y + 0.02, pm.z), easeInOut), 6.2, { lens: { mm: 24, focus: 0.9, fstop: 2.4 }, handheld: 0.3 }));
     // the will on the seat, the evening light moving on it
     if (!skipped) {
       mark(4);

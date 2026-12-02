@@ -163,7 +163,7 @@ export class HeadRig {
       const r = vmap[i], q = r * 3;
       const isHead = r < ND;
       const nx = isHead ? N0[q] : 0, ny = isHead ? N0[q + 1] : 0, nz = isHead ? N0[q + 2] : 1;
-      pushV(rows[q], rows[q + 1], rows[q + 2], nx, ny, nz, huv[i * 2], huv[i * 2 + 1], 1, 1, 1, 1, true);
+      pushV(rows[q], rows[q + 1], rows[q + 2], nx, ny, nz, huv[i * 2], 1 - huv[i * 2 + 1], 1, 1, 1, 1, true);   // stored v-down
       for (let k = 0; k < MORPHS.length; k++) {
         mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]);
         if (isHead) mnrm[k].push(NM[k][q] - nx, NM[k][q + 1] - ny, NM[k][q + 2] - nz); else mnrm[k].push(0, 0, 0);
@@ -197,7 +197,7 @@ export class HeadRig {
       for (let i = 0; i < n; i++) {
         const p = evalBound(bind, i, rows, null, new THREE.Vector3(), _v2);
         P0.push(p);
-        const [uu, vv] = uvMap(auv[i * 2], auv[i * 2 + 1]);
+        const [uu, vv] = uvMap(auv[i * 2], 1 - auv[i * 2 + 1]);   // stored v-down
         pushV(p.x, p.y, p.z, _v2.x, _v2.y, _v2.z, uu, vv, rgb[0], rgb[1], rgb[2], 1, false);
         for (let k = 0; k < MORPHS.length; k++) {
           if (morphs) { const q = evalBound(bind, i, rows, ex[k], _v); mpos[k].push(q.x - p.x, q.y - p.y, q.z - p.z); }
@@ -270,7 +270,7 @@ export class HeadRig {
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
     const beardTex = headTex('beard.png'); beardTex.wrapS = beardTex.wrapT = THREE.RepeatWrapping;
-    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
+    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * 1.2)) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.75 });
     beardMat.name = 'head:beard';
     const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.7 });
     hairMat.name = 'head:hair';
@@ -315,7 +315,7 @@ export class HeadRig {
     const mouth = new THREE.Vector3(rows[d.lm.mouth * 3], rows[d.lm.mouth * 3 + 1], rows[d.lm.mouth * 3 + 2]);
     const layers: { m: number; len: number; drop: number; shells: number }[] = [];
     if (R.beardLen > 0) layers.push({ m: 2, len: R.beardLen, drop: R.beardDrop, shells: R.beardLen > 0.013 ? 6 : 4 });
-    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.007 : 0.0035, drop: R.must === 'walrus' ? 0.009 : 0.002, shells: R.must === 'walrus' ? 5 : 3 });
+    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.0115 : 0.0045, drop: R.must === 'walrus' ? 0.011 : 0.0025, shells: R.must === 'walrus' ? 6 : 4 });
     if (!layers.length) return;
     const start = idx.length;
     const cx = 0, cz = P.hcz;
@@ -337,8 +337,8 @@ export class HeadRig {
           const drop = Ly.drop * f * f * (Ly.m === 3 ? 1 : under * (0.4 + 0.6 * m));
           const px = x + nx * L, py = y + ny * L - drop, pz = z + nz * L + drop * 0.25;
           const th = Math.atan2(x - cx, z - cz);
-          const shade = 0.55 + 0.45 * f;
-          const a = m * (1.12 - 0.62 * f);
+          const shade = 0.78 + 0.4 * f;
+          const a = Math.pow(m, 1.4) * (1.08 - 0.72 * f);
           const id = pushV(px, py, pz, nx, ny, nz, th * 1.9 + sh * 0.37, -py * 5.2 + sh * 0.13, shade, shade, shade, a, false);
           used.set(r, id);
           for (let k = 0; k < MORPHS.length; k++) { mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]); mnrm[k].push(0, 0, 0); }

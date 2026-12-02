@@ -27,7 +27,7 @@ import type { BoneDef } from '../rig';
 import { furZones } from '../fur/paint';
 
 export const DINGBAT_MODEL_VERSION = 'dingbat@8';
-export interface DingbatModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; fur?: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string }
+export interface DingbatModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; fur?: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string; normal?: THREE.Texture; normalScale?: THREE.Vector2 }
 
 /** landmarks (left side; the right is the mirror in x) */
 export const DB = {

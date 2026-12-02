@@ -219,9 +219,7 @@ export async function buildCabin(): Promise<Place> {
     // the interaction ray hits the drawer front (an invisible slab on the face that slides out), so with the drawer
     // open you can still reach in and take what's inside
     {
-      const bb = new THREE.Box3().setFromObject(n);
-      const inv = new THREE.Matrix4().copy(n.matrixWorld).invert();
-      bb.applyMatrix4(inv);
+      const bb = localBox(n);
       const size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
       const front = new THREE.Vector3().copy(c).addScaledVector(axis, (Math.abs(axis.x) * size.x + Math.abs(axis.z) * size.z) / 2);
       const dims = new THREE.Vector3(axis.x ? 0.03 : size.x, size.y, axis.z ? 0.03 : size.z);
@@ -353,6 +351,23 @@ export async function buildCabin(): Promise<Place> {
   };
 }
 
+/** bounding box of an object's meshes in its own frame (not the world AABB, which a rotated cabin inflates) */
+function localBox(n: THREE.Object3D): THREE.Box3 {
+  const bb = new THREE.Box3(), tmp = new THREE.Box3();
+  const visit = (o: THREE.Object3D, m: THREE.Matrix4) => {
+    const mm = o === n ? new THREE.Matrix4() : m.clone().multiply(o.matrix);
+    const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+    if ((o as THREE.Mesh).isMesh && g) {
+      if (!g.boundingBox) g.computeBoundingBox();
+      tmp.copy(g.boundingBox!).applyMatrix4(mm);
+      bb.union(tmp);
+    }
+    for (const c of o.children) visit(c, mm);
+  };
+  visit(n, new THREE.Matrix4());
+  return bb;
+}
+
 /** merge box geometries (position only) into one */
 function mergeBoxes(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
   let n = 0, ni = 0;
@@ -382,6 +397,7 @@ function mergeBoxes(geos: THREE.BufferGeometry[]): THREE.BufferGeometry {
 function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: number, t: number, yaw0 = 0, dir = 1, OPEN = 1.72) {
   let a = 0, v = 0, target = 0;
   let body: RAPIER.RigidBody | null = null;
+  let coll: RAPIER.Collider | null = null;
   const tmpW = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), inv = new THREE.Matrix4(), pl = new THREE.Vector3();
   const qYaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw0);
   // the leaf's centre in node space (the leaf runs along yaw0 from the hinge)
@@ -397,17 +413,21 @@ function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: numbe
       const g = group.userData.game as { sound?: (id: string, p?: THREE.Vector3, v?: number) => void } | undefined;
       g?.sound?.(ctl.open ? 'door_open' : 'door_close', leaf.getWorldPosition(tmpW), 0.8);
     },
-    /** does the leaf at angle `ang` overlap the player capsule? (leaf-parent local, 2D + height) */
-    hits(ang: number, p: THREE.Vector3): boolean {
+    /** distance from the player's axis to the leaf at angle `ang` (leaf-parent local, 2D); Infinity when the player
+     *  is above or below the leaf */
+    dist(ang: number, p: THREE.Vector3): number {
       const ox = leaf.position.x, oz = leaf.position.z, oy = leaf.position.y;
-      if (p.y > oy + h || p.y + 1.8 < oy) return false;
+      if (p.y > oy + h || p.y + 1.8 < oy) return Infinity;
       const wa = yaw0 + dir * ang;
       const dx = Math.cos(wa), dz = -Math.sin(wa);
       const rx = p.x - ox, rz = p.z - oz;
       const s = Math.max(0, Math.min(w, rx * dx + rz * dz));
-      const qx = ox + dx * s, qz = oz + dz * s;
-      return Math.hypot(p.x - qx, p.z - qz) < 0.3 + t / 2 + 0.03;
+      return Math.hypot(p.x - (ox + dx * s), p.z - (oz + dz * s));
     },
+    /** the leaf stops this far from the player's axis: capsule radius + half the leaf + a margin wider than the
+     *  character controller's skin, so the kinematic leaf never gets to shove you */
+    stopAt: 0.3 + t / 2 + 0.08,
+    hits(ang: number, p: THREE.Vector3): boolean { return ctl.dist(ang, p) < ctl.stopAt; },
     update(dt: number) {
       // the player in the door's parent frame
       const g = group.userData.game as { player?: { pos: THREE.Vector3 } } | undefined;
@@ -421,7 +441,13 @@ function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: numbe
       v += ((target - a) * k - v * c) * step;
       let next = a + v * step;
       next = Math.max(-0.02, Math.min(OPEN + 0.04, next));
-      if (Math.abs(next - a) > 1e-5 && ctl.hits(next, pl) && !ctl.hits(a, pl)) { next = a; v = 0; }
+      // closing, the swing stops against you (it never sweeps you out of the doorway); opening, the leaf nudges you
+      // back like a real door would (the character controller gives way), so it opens even when you stand at it
+      const closing = target < a;
+      if (closing && Math.abs(next - a) > 1e-5) {
+        const dn = ctl.dist(next, pl);
+        if (dn < ctl.stopAt && dn < ctl.dist(a, pl) - 1e-5) { next = a; v = 0; }
+      }
       a = next;
       leaf.rotation.y = dir * a;
       // the collider follows the leaf
@@ -429,8 +455,14 @@ function cabinDoor(group: THREE.Group, leaf: THREE.Object3D, w: number, h: numbe
         try {
           body = physics.world.createRigidBody(RAPIER.RigidBodyDesc.kinematicPositionBased());
           const cd = RAPIER.ColliderDesc.cuboid(w / 2, h / 2, t / 2 + 0.005).setCollisionGroups(groups(GROUP.STATIC, 0xffff)).setFriction(0.6);
-          physics.world.createCollider(cd, body);
+          coll = physics.world.createCollider(cd, body);
         } catch { body = null; }
+      }
+      // never trap anyone: if a teleport (or anything) leaves the player inside the leaf, it stops being solid until
+      // they are clear of it
+      if (coll) {
+        const inside = ctl.dist(a, pl) < 0.3 + t / 2 - 0.01;
+        if (coll.isSensor() !== inside) coll.setSensor(inside);
       }
       if (body) {
         leaf.updateMatrixWorld();

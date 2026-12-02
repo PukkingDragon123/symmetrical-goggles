@@ -23,7 +23,7 @@
 // v9 (model bigfoot@9): a sculpted brow shelf over deep-set painted eyes in almond lids, a broad flat nose with flared
 // nostrils, thick lips, knuckled fingers and toes with nails, the coat hand-painted in brush strokes (handpaint.ts).
 import * as THREE from 'three';
-import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx } from './rig';
+import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx , bakedNormal } from './rig';
 import { Animator, FOOT, type AnimParams } from './animator';
 import { buildBigfootModel, buildBigfootModelAsync, bigfootBones, BIGFOOT_MODEL_VERSION, type BigfootModel } from './bigfoot/model';
 import { loader } from './cache';
@@ -42,7 +42,8 @@ export const BIGFOOT_SOUND: Record<string, string | undefined> = { knock: 'bigfo
 export type BigfootState = 'roam' | 'watch' | 'knock' | 'gift' | 'flee' | 'tempted' | 'eat';
 /** what Bigfoot takes from the hand (its favourites first) */
 export const BIGFOOT_FOODS = ['fish', 'trout', 'berries', 'blueberries'];
-const BIGFOOT = loader<BigfootModel>(BIGFOOT_MODEL_VERSION, () => buildBigfootModelAsync(), (b, m) => ({ ...b, bones: bigfootBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }));
+const BIGFOOT = loader<BigfootModel>(BIGFOOT_MODEL_VERSION, () => buildBigfootModelAsync(), (b, m) => ({ ...b, bones: bigfootBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }),
+  { id: 'bigfoot', order: () => bigfootBones().map((b) => b.name), fur: true });
 /** Bigfoot's shared model: preloaded (bigfootModelAsync / preloadCreatures) or built now (blocks) */
 export function bigfootModel(): BigfootModel { let m = BIGFOOT.get(); if (!m) { m = buildBigfootModel(); BIGFOOT.set(m); } return m; }
 /** load Bigfoot's model without stalling (IndexedDB cache, else built in slices) */
@@ -83,6 +84,7 @@ export class Bigfoot {
     this.model = m;
     this.skel = new Skel(m.bones);
     const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xff9a50, paint: { geo: m.geo, opts: { style: 'hair', bead: 0.006, detail: 'fur', detailScale: 0.16 }, name: 'bigfoot' } });
+    bakedNormal(mat, m);
     this.fx = fx;
     this.mesh = this.skel.mesh(m.geo, mat);
     this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false;

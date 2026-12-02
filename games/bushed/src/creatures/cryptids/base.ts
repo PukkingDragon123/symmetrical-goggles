@@ -10,7 +10,7 @@
 // Events: ctx.emit(ev, { pos, who: c.id, sound, ... }); `sound` is a src/audio/bank.ts id (or undefined).
 import * as THREE from 'three';
 import type { PaintOpts } from '../handpainted';
-import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx } from '../rig';
+import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx , bakedNormal } from '../rig';
 import { Animator, FOOT, type AnimParams, type Clip, type Pose } from '../animator';
 import { dissolve } from '../fade';
 import { addFur, type Fur, type FurSpec } from '../fur';
@@ -133,6 +133,7 @@ export abstract class Cryptid implements NewCryptid {
     this.model = m;
     this.skel = new Skel(m.bones);
     const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: o.shineCol ?? 0xc8ff9a, paint: { geo: m.geo, opts: o.paint ?? { style: 'fur' }, name: o.name } });
+    bakedNormal(mat, m);
     this.fx = fx;
     this.mesh = this.skel.mesh(m.geo, mat);
     this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false;

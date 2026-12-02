@@ -24,6 +24,8 @@ export interface CryptidModel {
   tris: number; den: number; stats: string;
   /** the fur page (R density, G length, B clump, A tip) for src/creatures/fur, when the model grows fur */
   fur?: THREE.DataTexture;
+  /** a baked creature's normal map (round 7, baked.ts) and its scale */
+  normal?: THREE.Texture; normalScale?: THREE.Vector2;
 }
 export type ModelGen = Generator<string | void, CryptidModel>;
 
@@ -44,7 +46,9 @@ export const boneIndex = (bones: BoneDef[]) => (n: string) => { const k = bones.
 export function cryptidLoader(version: string, gen: () => ModelGen, bones: () => BoneDef[]) {
   const L = loader<CryptidModel>(version, () => runAsync(gen()),
     (b, m) => ({ ...b, bones: bones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }),
-    (m) => ({ tris: m.tris, den: m.den, stats: m.stats }));
+    (m) => ({ tris: m.tris, den: m.den, stats: m.stats }),
+    // round 7: the baked low-poly glb first (src/creatures/baked.ts)
+    { id: version.split('@')[0], order: () => bones().map((b) => b.name), fur: true });
   const load = (o: { cache?: boolean } = {}) => L.load(o);
   registerPreload(version.split('@')[0], load);
   return {

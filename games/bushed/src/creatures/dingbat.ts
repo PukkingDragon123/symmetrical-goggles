@@ -27,7 +27,7 @@
 // eat (item), happy
 // ({ left }: bats still out). `sound` is a src/audio/bank.ts id (DINGBAT_SOUND).
 import * as THREE from 'three';
-import { Skel, creatureMaterial, clamp, damp, wrapAngle, type CreatureFx } from './rig';
+import { Skel, creatureMaterial, clamp, damp, wrapAngle, type CreatureFx , bakedNormal } from './rig';
 import { Animator, type AnimParams } from './animator';
 import { buildDingbatModel, buildDingbatModelAsync, dingbatBones, DINGBAT_MODEL_VERSION, DB, type DingbatModel } from './dingbat/model';
 import { dingbatClips, CH_JAW, CH_LID } from './dingbat/clips';
@@ -42,7 +42,8 @@ import { Expression, type Mood } from './expression';
 export const DINGBAT_SOUND: Record<string, string | undefined> = { screech: 'dingbat_screech', flutter: 'dingbat_flutter', settle: 'dingbat_flutter', eat: 'dingbat_flutter', happy: 'dingbat_screech' };
 /** what the roost takes (its favourite first) */
 export const DINGBAT_FOODS = ['maple_syrup', 'syrup', 'maple'];
-const DM = loader<DingbatModel>(DINGBAT_MODEL_VERSION, () => buildDingbatModelAsync(), (b, m) => ({ ...b, bones: dingbatBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }));
+const DM = loader<DingbatModel>(DINGBAT_MODEL_VERSION, () => buildDingbatModelAsync(), (b, m) => ({ ...b, bones: dingbatBones(), tris: m.tris as number, den: m.den as number, stats: m.stats as string }), (m) => ({ tris: m.tris, den: m.den, stats: m.stats }),
+  { id: 'dingbat', order: () => dingbatBones().map((b) => b.name), fur: true });
 /** the dingbat's shared model: preloaded (dingbatModelAsync / preloadCreatures) or built now (blocks) */
 export function dingbatModel(): DingbatModel { let m = DM.get(); if (!m) { m = buildDingbatModel(); DM.set(m); } return m; }
 export const dingbatModelAsync = (o: { cache?: boolean } = {}) => DM.load(o);
@@ -88,6 +89,7 @@ export class Dingbat {
     const m = o.model ?? dingbatModel(); this.model = m;
     this.skel = new Skel(m.bones);
     const mats = o.mat ?? creatureMaterial(m.tex, m.sd, { shineCol: 0xff7a3a, paint: { geo: m.geo, opts: { style: 'fur', bead: 0.004, socket: 0.014, detail: 'fur', detailScale: 0.06 }, name: 'dingbat' } });
+    if (!o.mat) bakedNormal(mats.mat as THREE.MeshStandardMaterial, m);
     this.mesh = this.skel.mesh(m.geo, mats.mat);
     this.mesh.castShadow = true; this.mesh.customDepthMaterial = mats.depth; this.mesh.frustumCulled = false;
     this.object.add(this.mesh); this.object.name = 'Dingbat';
@@ -198,6 +200,7 @@ export class DingbatRoost {
     this.rng = () => ((s = (s * 16807) % 2147483647) / 2147483647);
     const m = o.model ?? dingbatModel();
     const mats = creatureMaterial(m.tex, m.sd, { shineCol: 0xff7a3a, paint: { geo: m.geo, opts: { style: 'fur', bead: 0.004, socket: 0.014, detail: 'fur', detailScale: 0.06 }, name: 'dingbat' } });
+    bakedNormal(mats.mat, m);
     this.fx = mats.fx;
     const along = new THREE.Vector3(Math.cos(this.heading), 0, -Math.sin(this.heading));
     // they hang in two or three clumps along the eave

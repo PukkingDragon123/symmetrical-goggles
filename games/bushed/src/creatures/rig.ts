@@ -152,6 +152,14 @@ export function creatureMaterial(tex: THREE.Texture, sd: THREE.Texture, o: { shi
   return { mat, depth, fx };
 }
 
+/** a baked creature's normal map on its material (round 7: the high-poly detail of the runtime build, subtle) */
+export function bakedNormal(mat: THREE.MeshStandardMaterial, m: { normal?: THREE.Texture; normalScale?: THREE.Vector2 }): void {
+  if (!m.normal) return;
+  mat.normalMap = m.normal;
+  if (m.normalScale) mat.normalScale.copy(m.normalScale);
+  mat.needsUpdate = true;
+}
+
 // ------------------------------------------------------------------------------------------------ helpers
 export const clamp = (x: number, a: number, b: number) => (x < a ? a : x > b ? b : x);
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;

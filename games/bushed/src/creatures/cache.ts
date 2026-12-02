@@ -3,6 +3,8 @@
 // being rebuilt (seconds). Bump a model's *_MODEL_VERSION whenever its builder changes.
 import * as THREE from 'three';
 import { pixelTexture, surfaceTextureFrom, furTextureFrom } from './anatomy';
+import { BAKED, BAKED_IDS, loadBaked } from './baked';
+export { BAKED } from './baked';
 
 export interface Packed {
   attrs: { name: string; a: Float32Array | Uint16Array | Uint32Array; n: number }[];
@@ -71,7 +73,10 @@ export async function cachePut(key: string, p: Packed): Promise<void> {
   });
 }
 /** a shared model: from memory, else from the cache, else built in slices (and cached for next time) */
-export function loader<M extends Built>(key: string, build: () => Promise<M>, revive: (b: Built, meta: Record<string, unknown>) => M, meta: (m: M) => Record<string, unknown>) {
+/** a model loader: memory, then (round 7) a baked low-poly glb when the creature has one (baked.ts), then the
+ *  IndexedDB cache, then the runtime build. baked: the glb's id, the rig's bone order, whether it grows fur */
+export function loader<M extends Built>(key: string, build: () => Promise<M>, revive: (b: Built, meta: Record<string, unknown>) => M, meta: (m: M) => Record<string, unknown>,
+  baked?: { id: string; order: () => string[]; fur?: boolean }) {
   let mem: M | null = null, pending: Promise<M> | null = null;
   return {
     get: () => mem,
@@ -80,6 +85,10 @@ export function loader<M extends Built>(key: string, build: () => Promise<M>, re
       if (mem) return Promise.resolve(mem);
       if (pending) return pending;
       pending = (async () => {
+        if (baked && !BAKED.off && BAKED_IDS.has(baked.id)) {
+          const b = await loadBaked(baked.id, baked.order(), !!baked.fur).catch((e) => { console.warn('[creatures] baked ' + baked.id + ' missing, building', e); return null; });
+          if (b) { mem = b as unknown as M; return mem; }
+        }
         if (o.cache !== false) { const c = await cacheGet(key); if (c) { mem = revive(unpack(c), c.meta); return mem; } }
         const m = await build();
         mem = mem ?? m;

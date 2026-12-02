@@ -20,7 +20,7 @@ import * as THREE from 'three';
 import { Cryptid, CH, clipKit, clamp, damp, type Pose, type Clip, type AnimParams } from './base';
 import { cryptidLoader } from './kit';
 import { agropelterModelGen, agropelterBones, snagModelGen, snagBones, AGROPELTER_MODEL_VERSION, SNAG_MODEL_VERSION, AG_EYE_AX, AG_FUR_SPEC, SNAG } from './agropelter/model';
-import { Skel, creatureMaterial } from '../rig';
+import { Skel, creatureMaterial , bakedNormal } from '../rig';
 import type { BoneDef } from '../rig';
 import type { CreatureCtx } from '../types';
 
@@ -159,6 +159,7 @@ export class Agropelter extends Cryptid {
     this.shineK = 1.6;
     // the snag: a static skinned mesh on one bone (so it shares the creature material and its dissolve-free page)
     const sm = SM.get(), sk = new Skel(sm.bones), { mat, depth } = creatureMaterial(sm.tex, sm.sd, { paint: { geo: sm.geo, opts: { style: 'hair', bead: 0, detail: 'bark', detailScale: 0.7 }, name: 'agropelter snag' } });
+    bakedNormal(mat, sm);
     this.snag = sk.mesh(sm.geo, mat); this.snag.name = 'agropelterSnag'; this.snag.castShadow = true; this.snag.receiveShadow = true; this.snag.customDepthMaterial = depth; this.snag.frustumCulled = false;
     this.object.add(this.snag);
     this.lidAxis = [1, -1].map((s) => new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(s * AG_EYE_AX[0], AG_EYE_AX[1], AG_EYE_AX[2])).normalize());

@@ -17,7 +17,7 @@ import {
 import type { BoneDef } from '../rig';
 
 export const GUMBEROO_MODEL_VERSION = 'gumberoo@7';
-export interface GumberooModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string }
+export interface GumberooModel { geo: THREE.BufferGeometry; tex: THREE.DataTexture; sd: THREE.DataTexture; bones: BoneDef[]; tris: number; den: number; stats: string; normal?: THREE.Texture; normalScale?: THREE.Vector2 }
 export const GB = { root: [0, 0.74, 0] as V3, head: [0, 0.88, 0.56] as V3, jaw: [0, 0.76, 0.66] as V3, eye: [0.205, 1.0, 0.86] as V3,
   fl: { hip: [0.4, 0.5, 0.36] as V3, knee: [0.49, 0.26, 0.43] as V3, sole: [0.5, 0.0, 0.42] as V3 },
   hl: { hip: [0.38, 0.5, -0.42] as V3, knee: [0.47, 0.25, -0.5] as V3, sole: [0.48, 0.0, -0.44] as V3 } };

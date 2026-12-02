@@ -11,7 +11,7 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /** the height of a hat's band (body space): a toque sits lower on the forehead than a cap */
 export function hatLine(browY: number, hu: number, kind: string): number {
-  return browY + (kind === 'toque' ? 0.1 : 0.165) * hu;
+  return browY + (kind === 'toque' ? 0.085 : 0.165) * hu;
 }
 
 // ------------------------------------------------------------------------------------------------ materials
@@ -223,17 +223,18 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
   let crownY = -Infinity;
   for (let i = 0; i < f.ND; i++) crownY = Math.max(crownY, f.rows[i * 3 + 1]);
   const clr = 0.0045 + (kind === 'toque' ? 0.003 : 0.002);
-  const H = crownY - y0 + clr + (kind === 'toque' ? 0.016 : 0.006);
-  const prof = (phi: number) => Math.pow(Math.max(0, Math.cos(phi)), 0.82);   // radius factor up the dome
+  const H = crownY - y0 + clr + (kind === 'toque' ? 0.014 : 0.006);
+  const pw = kind === 'toque' ? 2.5 : 2.2;
+  /** radius factor up the dome (t: 0 at the band, 1 at the top): a superellipse, near-vertical sides, a round top */
+  const prof = (t: number) => Math.pow(Math.max(0, 1 - Math.pow(clamp(t, 0, 1), pw)), 1 / pw);
   // inflate so no vertex above the band pokes through
   let inflate = 1;
   for (let i = 0; i < f.ND; i++) {
     const x = f.rows[i * 3], y = f.rows[i * 3 + 1], z = f.rows[i * 3 + 2];
     if (y < y0) continue;
-    const phi = Math.asin(clamp((y - y0) / H, 0, 0.999));
     const th = Math.atan2(x, z - f.zc), b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N;
     const want = Math.hypot(x, z - f.zc) + clr;
-    const have = (band[b] + clr) * prof(phi);
+    const have = (band[b] + clr) * prof((y - y0) / H);
     if (have > 1e-4) inflate = Math.max(inflate, want / have);
   }
   inflate = Math.min(inflate, 1.35);
@@ -248,25 +249,24 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const mat = shared('hat:knit:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: knit(), color: css(col), roughness: 0.96 }));
     const mat2 = shared('hat:knit:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: knit(), color: css(col2), roughness: 0.96 }));
     const rep = 9;
-    // the dome (above the cuff), slouching back a little at the top
+    // the dome: from under the cuff up over the crown, gathered and slouching back a little at the top
     const rings: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
-    const yc = y0 + 0.042;
-    const K = 9;
+    const K = 12;
+    const dR = (b: number, t: number) => (band[b] + clr) * inflate * prof(t);
     for (let k = 0; k <= K; k++) {
-      const t = k / K, phi = t * Math.PI / 2 * 0.97;
-      const y = y0 + H * Math.sin(phi);
-      if (y < yc - 0.002) continue;
-      const slouch = -0.012 * t * t;
-      rings.push(ring(y, (_, b) => (band[b] + clr) * inflate * prof(phi) * (1 + 0.04 * Math.sin(t * Math.PI)), slouch));
-      uvs.push(uvRow(t * 2.6, rep));
+      const t = 0.03 + 0.95 * Math.sin((k / K) * Math.PI / 2);
+      const y = y0 + H * t;
+      const slouch = -0.011 * t * t;
+      rings.push(ring(y, (th, b) => dR(b, t) * (1 + 0.035 * Math.sin(t * Math.PI) * (0.6 - 0.4 * Math.cos(th))), slouch));
+      uvs.push(uvRow(t * 3.2, rep));
     }
-    const top = V3(0 - headJ.x, y0 + H + 0.004 - headJ.y, f.zc - 0.014 - headJ.z);
-    const dome = new THREE.Mesh(lathe(rings, uvs, top, [0, 2.8]), mat);
+    const top = V3(0 - headJ.x, y0 + H + 0.002 - headJ.y, f.zc - 0.012 - headJ.z);
+    const dome = new THREE.Mesh(lathe(rings, uvs, top, [0, 3.3]), mat);
     dome.castShadow = true; grp.add(dome);
-    // the folded cuff: a thick band with a rolled bottom edge, tucked into the dome at the top
+    // the folded cuff: a double layer hugging the dome, its bottom edge rolled
     const cr: THREE.Vector3[][] = [], cu: [number, number][][] = [];
-    const cuffProf: [number, number][] = [[-0.006, 0.002], [-0.0055, 0.0085], [-0.002, 0.0125], [0.006, 0.0132], [0.03, 0.0125], [0.04, 0.0105], [0.045, 0.006], [0.047, 0.002]];
-    cuffProf.forEach(([dy, dr], k) => { cr.push(ring(y0 + dy, (_, b) => band[b] * Math.max(1, inflate * 0.98) + dr)); cu.push(uvRow(k * 0.18, rep)); });
+    const cuffProf: [number, number][] = [[-0.0045, 0.0012], [-0.004, 0.0052], [-0.0008, 0.0072], [0.008, 0.0078], [0.038, 0.0072], [0.048, 0.0056], [0.053, 0.0022]];
+    cuffProf.forEach(([dy, dr], k) => { const t = clamp(dy / H, 0, 1); cr.push(ring(y0 + dy, (_, b) => dR(b, t) + dr)); cu.push(uvRow(k * 0.16, rep)); });
     const cuff = new THREE.Mesh(lathe(cr, cu, null), mat2);
     cuff.castShadow = true; grp.add(cuff);
     if (spec.pom) {
@@ -287,9 +287,9 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const rings: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
     const K = 8;
     for (let k = 0; k <= K; k++) {
-      const t = k / K, phi = t * Math.PI / 2 * 0.96;
-      const y = y0 - 0.004 + (H + 0.004) * Math.sin(phi);
-      rings.push(ring(y, (th, b) => ((band[b] + clr) * inflate + puff) * prof(phi) * (1 + (kind === 'cap' ? 0.03 : 0.05) * Math.sin(t * Math.PI) * (0.6 + 0.4 * Math.cos(th)))));
+      const t = 0.98 * Math.sin((k / K) * Math.PI / 2);
+      const y = y0 - 0.004 + (H + 0.004) * t;
+      rings.push(ring(y, (th, b) => ((band[b] + clr) * inflate + puff) * prof(t) * (1 + (kind === 'cap' ? 0.03 : 0.05) * Math.sin(t * Math.PI) * (0.6 + 0.4 * Math.cos(th)))));
       uvs.push(uvRow(t * 1.6, 6));
     }
     const top = V3(-headJ.x, y0 + H + 0.003 - headJ.y, f.zc - 0.004 - headJ.z);
@@ -335,12 +335,12 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
       // a trucker's front panel in the second colour: a thin shell over the front of the crown
       const fr: THREE.Vector3[][] = [], fu: [number, number][][] = [];
       for (let k = 0; k <= 6; k++) {
-        const t = k / 6 * 0.75, phi = t * Math.PI / 2 * 0.96;
-        const y = y0 - 0.003 + (H + 0.004) * Math.sin(phi);
+        const t = k / 6 * 0.72;
+        const y = y0 - 0.003 + (H + 0.004) * t;
         const pts: THREE.Vector3[] = [], uu: [number, number][] = [];
         for (let i = 0; i <= 10; i++) {
           const th = -0.95 + 1.9 * i / 10, b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N;
-          const r = (((band[b] + clr) * inflate + puff) * prof(phi) * (1 + 0.03 * Math.sin(t / 0.75 * Math.PI) * (0.6 + 0.4 * Math.cos(th))) + 0.0012);
+          const r = (((band[b] + clr) * inflate + puff) * prof(t) * (1 + 0.03 * Math.sin(t * Math.PI) * (0.6 + 0.4 * Math.cos(th))) + 0.0012);
           pts.push(V3(Math.sin(th) * r - headJ.x, y - headJ.y, f.zc + Math.cos(th) * r - headJ.z)); uu.push([i / 10, t]);
         }
         fr.push(pts); fu.push(uu);

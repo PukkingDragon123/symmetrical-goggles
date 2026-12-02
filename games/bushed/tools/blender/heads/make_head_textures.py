@@ -67,6 +67,7 @@ def blur(a, r):
     return out[..., 0] if two else out
 
 
+ONLY = os.environ.get('ONLY', '')
 _rc = os.path.join(WORK, 'raster.npz')
 if os.path.exists(_rc) and os.path.getmtime(_rc) > os.path.getmtime(os.path.join(WORK, 'uvmask.npz')):
     _r = np.load(_rc); MASK, COV = _r['mask'], _r['cov']
@@ -177,7 +178,7 @@ SKINS = {
     'middle_f_dark': 'middleage_african_female/middleage_darkskinned_female_diffuse.png',
 }
 pattern = None
-for key, rel in SKINS.items():
+for key, rel in (SKINS.items() if ONLY != 'cards' else []):
     img = repack(os.path.join(SYS, 'skins', rel))
     clean, orig, hair = clean_scalp(img)
     if key == 'old_f_light':
@@ -188,16 +189,19 @@ for key, rel in SKINS.items():
     clean = mouth_patches(clean)
     Image.fromarray((clean * 255).astype(np.uint8)).save(os.path.join(OUT, 'skin_%s.jpg' % key), quality=90)
     print('skin', key)
-man['skins'] = list(SKINS.keys())
+if ONLY != 'cards': man['skins'] = list(SKINS.keys())
 
 # alpha layers (white, alpha = the layer)
+if ONLY == 'cards': HAIRZONE = None
 def save_alpha(name, a):
+    if ONLY == 'cards': return
     a = np.clip(a, 0, 1)
     im = np.zeros((S, S, 4), np.uint8); im[..., :3] = 255; im[..., 3] = (a * 255).astype(np.uint8)
     Image.fromarray(im, 'RGBA').save(os.path.join(OUT, name), optimize=True)
 
 
 # hair density on the scalp: the photo pattern, filled out (it is sparse where the painted hair was thin)
+if ONLY == 'cards': pattern = np.zeros((S, S), np.float32); HAIRZONE = np.zeros((S, S), np.float32)
 pat = np.clip(pattern * 0.75 + 0.35 * blur(pattern, 3) + 0.15, 0, 1)
 zone = np.clip(blur(HAIRZONE, 1.5), 0, 1)
 save_alpha('hl_scalp.png', pat * zone)
@@ -216,7 +220,7 @@ save_alpha('hl_ruddy.png', blur(rud, 6) * COV)
 EYES = {'brown': 'brown_eye.png', 'brownlight': 'brownlight_eye.png', 'blue': 'lightblue_eye.png', 'deepblue': 'deepblue_eye.png',
         'green': 'green_eye.png', 'grey': 'grey_eye.png', 'bluegreen': 'bluegreen_eye.png', 'ice': 'ice_eye.png'}
 eye_done = []
-for k, f in EYES.items():
+for k, f in (EYES.items() if ONLY != 'cards' else []):
     p = os.path.join(SYS, 'eyes/materials', f)
     if not os.path.exists(p): continue
     im = Image.open(p).convert('RGB')
@@ -230,7 +234,7 @@ for k, f in EYES.items():
     crop = im.crop((cx - R, cy - R, cx + R, cy + R)).resize((256, 256), Image.LANCZOS)
     crop.save(os.path.join(OUT, 'eye_%s.jpg' % k), quality=92)
     eye_done.append(k)
-man['eyes'] = eye_done
+if eye_done: man['eyes'] = eye_done
 print('eyes', eye_done)
 
 
@@ -241,8 +245,9 @@ def grey_card(src, dst, size, gain=1.0):
     rgb, al = a[..., :3], a[..., 3]
     lum = rgb[..., 0] * 0.3 + rgb[..., 1] * 0.59 + rgb[..., 2] * 0.11
     sel = al > 0.5
-    ref = np.percentile(lum[sel], 75) if sel.any() else 0.5
-    g = np.clip(lum / max(ref, 1e-3) * 0.82 * gain, 0, 1)
+    ref = np.percentile(lum[sel], 92) if sel.any() else 0.5
+    # tamed contrast: painted highlights would turn into white paper once tinted
+    g = np.clip(0.36 + 0.56 * (lum / max(ref, 1e-3)) ** 1.15, 0, 1) * gain
     out = np.stack([g, g, g, al], -1)
     # bleed colour into the transparent texels so mipmaps don't fringe dark
     rgbm = out[..., :3] * al[..., None]
