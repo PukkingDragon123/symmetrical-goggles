@@ -6,6 +6,7 @@ import { Rng } from '../core/rng';
 import { Noise } from '../core/noise';
 import { SPECIES, type SpeciesId, type RGB } from './species';
 import { look } from '../game/quality';
+import { crunchTexture } from '../gfx/crunch';
 
 /**
  * the photoreal HD bark set (tools/look/hd_textures.py: Poly Haven scans, full colour, unstylised, 380-400 px/m)
@@ -13,12 +14,15 @@ import { look } from '../game/quality';
  * repeat maps one onto the other. The opt-in pixel-art look keeps the old palette textures.
  */
 const BARK_HD: Record<SpeciesId, [number, number]> = { spruce: [1.0, 1.0], fir: [1.8, 1.8], pine: [2.0, 2.0], cedar: [1.94, 1.94], birch: [0.8, 1.6] };
+/** texels across one tile (U) of each HD bark */
+const BARK_PX: Record<SpeciesId, number> = { spruce: 384, fir: 704, pine: 768, cedar: 768, birch: 256 };
 
 function hdBark(species: SpeciesId, normal: boolean): THREE.Texture {
   const t = loadTex(`trees/bark_${species}_hd${normal ? '_n' : ''}.jpg`, normal ? { repeat: true, srgb: false } : { repeat: true });
   const tile = SPECIES[species].barkTile, hd = BARK_HD[species];
   t.repeat.set(tile[0] / hd[0], tile[1] / hd[1]);
-  return t;
+  // texture crunch: the scans are ~384 px/m (the birch 320)
+  return crunchTexture(t, BARK_PX[species] / hd[0]);
 }
 
 /** colour map of the species' bark (sRGB, repeat wrapping). Tile size: SPECIES[s].barkTile */
@@ -35,7 +39,10 @@ export function barkNormal(species: SpeciesId): THREE.Texture {
 
 /** foliage atlas: 2 x 4 cells (256 x 128 texels; the HD set 512 x 256, full colour, soft alpha); alpha-cut (alphaTest 0.5) */
 export function foliageTexture(species: SpeciesId): THREE.Texture {
-  return loadTex(`trees/foliage_${species}${look.pixelArt ? '' : '_hd'}.png`, {});
+  if (look.pixelArt) return loadTex(`trees/foliage_${species}.png`, {});
+  // texture crunch: needles are fine detail, so the cards keep twice the world density of bark (subtle = the
+  // 512 atlas, strong = 256)
+  return crunchTexture(loadTex(`trees/foliage_${species}_hd.png`, {}), 400);
 }
 
 export const ATLAS = { cols: 2, rows: 4, w: 512, h: 512 };

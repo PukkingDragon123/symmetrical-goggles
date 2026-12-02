@@ -46,6 +46,7 @@ import { vegMaterial, vegDepthMaterial, TRAIL, TRAIL_N, type VegMatOpts } from '
 import { trample } from './veg/trample';
 import * as P from './veg/protos';
 import { currentQuality, look } from '../game/quality';
+import { crunchTexture, crunchMaterial } from '../gfx/crunch';
 
 export interface Solid {
   id: number;
@@ -151,7 +152,7 @@ export class GroundCover {
     this.group.name = 'groundcover';
     scene.add(this.group);
     // (the full-colour atlas; the pixel-art look keeps the palette one)
-    this.atlas = loadTex(look.pixelArt ? 'veg/veg_atlas.png' : 'veg/veg_atlas_hd.png', {});
+    this.atlas = look.pixelArt ? loadTex('veg/veg_atlas.png', {}) : crunchTexture(loadTex('veg/veg_atlas_hd.png', {}), 256);
     this.buildProtos();
     this.loadModels();
     // the chunks right around the camera, synchronously
@@ -185,7 +186,8 @@ export class GroundCover {
 
   private solidMat(key: string, o: VegMatOpts): { mat: THREE.Material; depth: THREE.Material } {
     if (!this.mats.has(key)) {
-      this.mats.set(key, vegMaterial(o));
+      // rocks, logs, stumps: the texture crunch's crisp texels (filters only: their triplanar scales vary)
+      this.mats.set(key, look.pixelArt ? vegMaterial(o) : crunchMaterial(vegMaterial(o)));
       this.depths.set(key, vegDepthMaterial(o));
     }
     return { mat: this.mats.get(key)!, depth: this.depths.get(key)! };

@@ -9,7 +9,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Mesher } from '../kit';
-import { envLit, crunchTex } from './mats';
+import { envLit } from './mats';
+import { crunchMaterial } from '../../gfx/crunch';
 
 /** [x, y, z] metres of each scan as exported (three.js axes) */
 export const SCAN_DIMS: Record<string, [number, number, number]> = {
@@ -42,7 +43,8 @@ export function loadScan(id: string): Promise<THREE.Object3D> {
             mat = new THREE.MeshStandardMaterial({ name: b.name, map: b.map, color: b.color, roughness: 0.85, metalness: 0, side: b.side });
           }
           if (!mat.metalnessMap) mat.metalness = Math.min(mat.metalness, 0.05);
-          for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap]) if (t) { t.anisotropy = 8; crunchTex(t); } // r7-crunch
+          // texture crunch, filters only: the scans already carry 256-512 px for a 6-60 cm object
+          crunchMaterial(mat);
           return envLit(mat, 0.6, 0.5);
         };
         m.material = Array.isArray(m.material) ? m.material.map(fix) : fix(m.material);

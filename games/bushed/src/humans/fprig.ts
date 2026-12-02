@@ -97,6 +97,8 @@ function paintedArms(h: Human, map: Record<string, number>): THREE.BufferGeometr
 // ---------------------------------------------------------------- the rig
 const _q = new THREE.Quaternion(), _qU = new THREE.Quaternion(), _qL = new THREE.Quaternion(), _qC = new THREE.Quaternion(), _qF = new THREE.Quaternion();
 const _base = new THREE.Vector3(), _pole = new THREE.Vector3(), _ax = new THREE.Vector3(0, 1, 0);
+const _hd = new THREE.Vector3(), _axs = new THREE.Vector3(), _pl2 = new THREE.Vector3(), _mid = new THREE.Vector3(), _fd = new THREE.Vector3();
+const POLE_SWING = [-1.2, -0.8, -0.4, 0, 0.4, 0.8, 1.2];
 
 export class FPRig {
   /** the sleeves (body space: feet at y = 0, facing +z); the hands mesh rides along as its child */
@@ -160,6 +162,20 @@ export class FPRig {
     framePos(uarm, this.mesh, _base);
     frameRot(clav, this.mesh, _qC);
     _pole.set(k * 0.6, -1, -0.5).normalize();
+    // swing the elbow round the shoulder-wrist line so the forearm lines up with the hand: a wrist never bends or
+    // twists further than a real one (the photo-scanned skin would pinch), the hand keeps its exact pose
+    _hd.set(0, -1, 0).applyQuaternion(handQ);
+    _axs.subVectors(wrist, _base).normalize();
+    let best = -Infinity, bestA = 0;
+    for (const ang of POLE_SWING) {
+      _pl2.copy(_pole).applyAxisAngle(_axs, ang * k);
+      twoBone(_base, wrist, _pl2, this.dims.L.uarm, this.dims.L.farm, _qU, _qL, _mid);
+      const fore = _fd.subVectors(wrist, _mid).normalize();
+      // aligned forearm, a little preference for the natural (down and out) elbow
+      const sc = fore.dot(_hd) - Math.abs(ang) * 0.12 - Math.max(0, _mid.y - _base.y) * 4;
+      if (sc > best) { best = sc; bestA = ang; }
+    }
+    _pole.applyAxisAngle(_axs, bestA * k);
     twoBone(_base, wrist, _pole, this.dims.L.uarm, this.dims.L.farm, _qU, _qL);
     setFrameRot(uarm, _qC, _qU, w);
     frameRot(uarm, this.mesh, _qU);

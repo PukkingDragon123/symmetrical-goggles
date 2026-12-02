@@ -42,6 +42,7 @@ import { analyse, radiusAt, extent, gripStyle, guessMass, axisVec } from './fp/f
 import type { ObjShape, GripStyle } from './fp/fit';
 import { ViewMotion } from './fp/motion';
 import { FPBody } from './fp/body';
+import { crunchMaterial } from '../gfx/crunch';
 
 export type HeldKind = 'none' | 'axe' | 'hatchet' | 'maul' | 'saw' | 'chainsaw' | 'bottle' | 'jerky' | 'flashlight' | 'item' | 'book'
   | 'read' | 'log' | 'two_hand' | 'drag' | 'rifle';
@@ -486,6 +487,8 @@ export class FPArms {
         if (s && obj) { h.side = 'carry'; h.style = 'read'; h.own = false; this.placeRead(h); h.wrap.L = h.wrap.R = { opp: 0.5, maxCurl: 0.6, squeeze: 0.05 }; }
         break;
     }
+    // held things are drawn by the viewmodel, which the central crunch pass skips: same texel look as the world
+    if (obj) obj.traverse((m) => { const mm = (m as THREE.Mesh).material; if (mm) crunchMaterial(mm); });
     if (obj && h.own && h.side) {
       const holder = this.holderOf(h)!;
       h.restore = { mau: obj.matrixAutoUpdate };

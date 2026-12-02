@@ -56,14 +56,14 @@ function roundRect(w: number, h: number, r: number): THREE.Shape {
 }
 /** a bevelled slab, front face at z = 0 facing +z, depth going back (-z) */
 function slab(w: number, h: number, d: number, r: number, bevel = 0.004): THREE.BufferGeometry {
-  const g = new THREE.ExtrudeGeometry(roundRect(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2, curveSegments: 6 });
+  const g = new THREE.ExtrudeGeometry(roundRect(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 2 });
   g.translate(0, 0, -d);
   return g;
 }
 /** a knob: lathe profile (r, z) about +z, with grip ribs */
 function knob(r: number, len: number, ribs = 18, rib = 0.08): THREE.BufferGeometry {
   const pts = [new THREE.Vector2(0.0001, 0), new THREE.Vector2(r * 0.92, 0), new THREE.Vector2(r, len * 0.12), new THREE.Vector2(r, len * 0.82), new THREE.Vector2(r * 0.86, len), new THREE.Vector2(0.0001, len)];
-  const g = new THREE.LatheGeometry(pts, 20);
+  const g = new THREE.LatheGeometry(pts, 16);
   g.rotateX(Math.PI / 2);   // lathe axis +y -> +z
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -77,7 +77,7 @@ function knob(r: number, len: number, ribs = 18, rib = 0.08): THREE.BufferGeomet
   return g;
 }
 /** a turned cylinder-ish part (r, z) profile about +z */
-function turned(profile: [number, number][], seg = 14): THREE.BufferGeometry {
+function turned(profile: [number, number][], seg = 12): THREE.BufferGeometry {
   const g = new THREE.LatheGeometry(profile.map(([r, z]) => new THREE.Vector2(Math.max(0.0001, r), z)), seg);
   g.rotateX(Math.PI / 2);
   return g;
@@ -352,7 +352,7 @@ export class Cab {
       this.add(new THREE.CircleGeometry(r, 28), fm, g);
       // a turned bezel and the needle's hub
       this.add(turned([[r * 0.995, 0.0], [r * 1.08, 0.0], [r * 1.1, 0.006], [r * 1.0, 0.009]], 28), chrome, g);
-      this.add(turned([[0, 0.0], [r * 0.11, 0.0], [r * 0.12, 0.004], [r * 0.09, 0.008], [0, 0.009]], 16), black, g);
+      this.add(turned([[0, 0.0], [r * 0.11, 0.0], [r * 0.12, 0.004], [r * 0.09, 0.008], [0, 0.009]], 12), black, g);
       // the needle: a tapered blade, its pivot at the hub (points along +y at zero)
       const ng = new THREE.BufferGeometry();
       const L = r * 0.88, w0 = r * 0.045, w1 = r * 0.012, tail = r * 0.22;
@@ -400,7 +400,7 @@ export class Cab {
     const colQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), col);
     const colAt = (d: number, x: number, y: number) => hub.clone().addScaledVector(col, d).add(new THREE.Vector3(x, y, 0).applyQuaternion(colQ));
     // the shroud the stalks come out of (a turned cowl round the column)
-    const shroud = this.add(turned([[0.0, 0], [0.034, 0], [0.046, 0.02], [0.05, 0.11], [0.06, 0.16], [0.0, 0.17]], 16), dark, this.group, hub.clone().addScaledVector(col, 0.055));
+    const shroud = this.add(turned([[0.0, 0], [0.034, 0], [0.046, 0.02], [0.05, 0.11], [0.06, 0.16], [0.0, 0.17]], 12), dark, this.group, hub.clone().addScaledVector(col, 0.055));
     shroud.quaternion.copy(colQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI));
     // ignition: a chrome barrel on the shroud's right flank, facing the driver's right hand
     const keyBase = new THREE.Group();
@@ -408,18 +408,18 @@ export class Cab {
     keyBase.quaternion.setFromRotationMatrix(_m.lookAt(keyBase.position, new THREE.Vector3(-0.1, 1.25, 0.15), new THREE.Vector3(0, 1, 0)));
     keyBase.rotateY(Math.PI);   // +z out of the barrel toward the hand
     this.group.add(keyBase);
-    this.add(turned([[0.0, -0.01], [0.016, -0.01], [0.017, 0.004], [0.013, 0.009], [0.0, 0.009]], 24), chrome, keyBase);
+    this.add(turned([[0.0, -0.01], [0.016, -0.01], [0.017, 0.004], [0.013, 0.009], [0.0, 0.009]], 12), chrome, keyBase);
     const key = new THREE.Group(); keyBase.add(key); key.position.z = 0.008;
     const keyMat = this.mat(0xb59a5a, 0.35, 0.8, 'cab_brass_key');
     this.add(new THREE.BoxGeometry(0.003, 0.007, 0.028).translate(0, 0, 0.006), satin, key);
     const head = new THREE.Shape(); head.absarc(0, 0, 0.011, 0, Math.PI * 2, false);
     const hole = new THREE.Path(); hole.absarc(0, 0.005, 0.0025, 0, Math.PI * 2, true); head.holes.push(hole);
-    const hg = new THREE.ExtrudeGeometry(head, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 1 });
+    const hg = new THREE.ExtrudeGeometry(head, { depth: 0.003, bevelEnabled: true, bevelThickness: 0.0008, bevelSize: 0.0008, bevelSegments: 1, curveSegments: 6 });
     hg.rotateY(Math.PI / 2); hg.translate(-0.0015, 0.0, 0.03);
     this.add(hg, keyMat, key);
     // the fob: a leather tag on a ring, swinging a little
     const fob = new THREE.Group(); fob.position.set(0, 0.006, 0.03); key.add(fob);
-    this.add(new THREE.TorusGeometry(0.008, 0.0012, 6, 18).rotateY(Math.PI / 2), satin, fob, new THREE.Vector3(0, -0.006, 0));
+    this.add(new THREE.TorusGeometry(0.008, 0.0012, 4, 10).rotateY(Math.PI / 2), satin, fob, new THREE.Vector3(0, -0.006, 0));
     this.add(slab(0.022, 0.04, 0.003, 0.006, 0.001).rotateY(Math.PI / 2).translate(0, -0.035, 0), this.mat(0x4a2c18, 0.8, 0, 'cab_leather'), fob);
     this.key = key;
     const keyHit = this.hitBox(keyBase, 0.05, 0.05, 0.06, new THREE.Vector3(0, 0, 0.02));
@@ -438,7 +438,7 @@ export class Cab {
     lr.rotation.set(0, Math.PI, 0.16);    // out to the right (-x), a little up
     lr.rotateZ(0);
     const knobM = this.mat(0x101010, 0.38, 0, 'cab_knob');
-    const kn = this.add(turned([[0.0, -0.012], [0.012, -0.01], [0.014, 0.0], [0.013, 0.02], [0.0, 0.026]], 20), knobM, leverArm, new THREE.Vector3(-0.2, 0.032, 0));
+    const kn = this.add(turned([[0.0, -0.012], [0.012, -0.01], [0.014, 0.0], [0.013, 0.02], [0.0, 0.026]], 12), knobM, leverArm, new THREE.Vector3(-0.2, 0.032, 0));
     kn.rotation.y = -Math.PI / 2;
     this.lever = leverArm;
     const leverHit = this.hitBox(leverArm, 0.1, 0.045, 0.045, new THREE.Vector3(-0.17, 0.028, 0));
@@ -476,7 +476,7 @@ export class Cab {
     lk.position.set(0.615, 1.06, 0.812);
     lk.rotation.set(0.12, Math.PI, 0);
     this.group.add(lk);
-    this.add(turned([[0.0, -0.004], [0.022, -0.004], [0.024, 0.0], [0.02, 0.003], [0.0, 0.003]], 24), chrome, lk);
+    this.add(turned([[0.0, -0.004], [0.022, -0.004], [0.024, 0.0], [0.02, 0.003], [0.0, 0.003]], 12), chrome, lk);
     const lknob = new THREE.Group(); lk.add(lknob);
     const lkm = this.mat(0x131313, 0.45, 0, 'cab_knob');
     this.add(knob(0.016, 0.02, 14, 0.12), lkm, lknob);
@@ -523,7 +523,7 @@ export class Cab {
     this.add(slab(0.05, 0.03, 0.02, 0.006, 0.002), dark, hbB);
     const hbH = new THREE.Group(); hbB.add(hbH);
     this.add(rod(0.09, 0.005, 0.005).rotateY(-Math.PI / 2), satin, hbH, new THREE.Vector3(0, 0, -0.03));
-    const tH = this.add(turned([[0.0, -0.045], [0.01, -0.045], [0.012, -0.04], [0.012, 0.04], [0.01, 0.045], [0.0, 0.045]], 16), knobM, hbH, new THREE.Vector3(0, 0, 0.065));
+    const tH = this.add(turned([[0.0, -0.045], [0.01, -0.045], [0.012, -0.04], [0.012, 0.04], [0.01, 0.045], [0.0, 0.045]], 12), knobM, hbH, new THREE.Vector3(0, 0, 0.065));
     tH.rotation.y = Math.PI / 2;
     this.handbrakeH = hbH;
     this.ctl({ name: 'handbrake', hit: this.hitBox(hbH, 0.1, 0.04, 0.12, new THREE.Vector3(0, 0, 0.05)), hand: 'L', reachAt: hbB.position.clone().add(new THREE.Vector3(0, 0, -0.1)), glow: [knobM],

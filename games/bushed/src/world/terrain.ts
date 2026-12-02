@@ -18,6 +18,7 @@ import { Noise, smoothstep, clamp } from '../core/noise';
 import { G } from '../gfx/globals';
 import { marks } from './marks';
 import { look, currentQuality } from '../game/quality';
+import { crunch, onCrunch } from '../gfx/crunch';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const CHUNK = 64;
@@ -234,8 +235,8 @@ function arrayTex(srgb: boolean, normal: boolean, TEX: number, fill = true): THR
   t.format = THREE.RGBAFormat;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  // photoreal look: smooth texels up close; the pixel-art look keeps them crisp
-  t.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
+  // the texture crunch (and the pixel-art look): crisp texels up close; crunch off: smooth
+  t.magFilter = look.pixelArt || crunch.level !== 'off' ? THREE.NearestFilter : THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = look.pixelArt ? 8 : 16;
@@ -730,6 +731,7 @@ export class Terrain {
    * opt-in pixel-art look. The fallback arrays stay bound until both full arrays are filled, then swap in at once.
    */
   async loadDefault(): Promise<void> {
+    if (!this.crunchHooked) { this.crunchHooked = true; onCrunch(() => { void this.loadDefault(); }); }
     const hd = !look.pixelArt;
     const old: Record<(typeof LAYERS)[number], string> = {
       needles: 'forest_floor', leaves: 'dead_leaves', moss: 'moss', grass: 'grass', dirt: 'dirt', mud: 'mud', gravel: 'gravel_road', rock: 'granite',
@@ -741,8 +743,11 @@ export class Terrain {
       const idx = (await (await fetch(`assets/textures/${hd ? 'terrain_hd/' : ''}index.json`)).json()) as { set: string; name: string; tile: number }[];
       LAYERS.forEach((l, i) => { const e = idx.find((x) => x.set === dir && x.name === file(l)); if (e) this.tiles[i] = 1 / e.tile; });
     } catch { /* keep defaults */ }
-    // (read after the first await: by then main.ts has picked the preset)
-    const size = hd ? Math.max(256, Math.min(1024, currentQuality().terrainTex ?? 1024)) : 512;
+    // (read after the first await: by then main.ts has picked the preset). The texture crunch sets the density:
+    // the 2 m tiles at 512 px (256 px/m) when subtle, 256 px (128 px/m) when strong, the full 1024 when off
+    const gen = ++this.loadGen;
+    const cap = crunch.level === 'strong' ? 256 : crunch.level === 'subtle' ? 512 : 1024;
+    const size = hd ? Math.max(256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
     const ext = hd ? 'jpg' : 'png';
     const url = (l: (typeof LAYERS)[number], kind: string) => `assets/textures/${dir}/${file(l)}_${kind}.${ext}`;
     const alb = arrayTex(true, false, size, false), nor = arrayTex(false, true, size, false);
@@ -752,12 +757,15 @@ export class Terrain {
       this.loadInto(alb, Object.fromEntries(LAYERS.map((l) => [l, url(l, 'albedo')])), 'albedo', rao),
       this.loadInto(nor, Object.fromEntries(LAYERS.map((l) => [l, url(l, 'normal')])), 'normal', rao),
     ]);
+    if (gen !== this.loadGen) { alb.dispose(); nor.dispose(); return; } // a newer load (the crunch changed) wins
     this.albedo.dispose(); this.normals.dispose();
     this.albedo = alb; this.normals = nor;
     this.uni.tLayers.value = alb; this.uni.tNormals.value = nor;
   }
 
   readonly tiles = TILE_M.map((t) => 1 / t);
+  private loadGen = 0;
+  private crunchHooked = false;
 
   /** replace layers of the current albedo array (name -> image url); missing ones keep what is there */
   async loadLayers(urls: Partial<Record<(typeof LAYERS)[number], string>>): Promise<void> {

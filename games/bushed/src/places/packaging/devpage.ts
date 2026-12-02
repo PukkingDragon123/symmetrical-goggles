@@ -113,3 +113,18 @@ shoot({}).then(() => { W.__ready = true; });
   (hb.cv as HTMLCanvasElement).style.opacity = '1';
   hb.draw();
 };
+
+/** debug: build the store offscreen and report where its hung tools ended up (store-local) */
+(window as unknown as { __probeStore: () => Promise<unknown> }).__probeStore = async () => {
+  const { buildStore } = await import('../store');
+  const st = await buildStore();
+  const out: unknown[] = [];
+  st.group.traverse((o) => {
+    const id = o.userData?.itemId as string | undefined;
+    if (id && ['axe_felling', 'axe_splitting', 'hatchet', 'bucksaw', 'maul', 'lantern'].includes(id)) {
+      const bb = new THREE.Box3().setFromObject(o);
+      out.push([id, o.position.toArray().map((v) => +v.toFixed(2)), bb.min.toArray().map((v) => +v.toFixed(2)), bb.max.toArray().map((v) => +v.toFixed(2)), o.visible, o.children.length]);
+    }
+  });
+  return { pos: st.group.position.toArray(), out };
+};

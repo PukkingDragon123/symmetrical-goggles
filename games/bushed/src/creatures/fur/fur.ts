@@ -73,6 +73,8 @@ export interface FurSpec {
 }
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _p = new THREE.Vector3();
+/** the most shells any coat gets, and the distance (m) beyond which none are drawn */
+export const FUR_LIMIT = { shells: 6, far: 20 };
 
 interface Group { bones: THREE.Bone[]; prev: THREE.Vector3; vel: THREE.Vector3; acc: THREE.Vector3; x: THREE.Vector3; v: THREE.Vector3; hz: number; inertia: number; init: boolean }
 
@@ -103,7 +105,11 @@ export class Fur {
 
   constructor(base: THREE.SkinnedMesh, spec: FurSpec) {
     this.base = base; this.spec = spec;
-    this.maxShells = Math.max(2, Math.min(32, Math.round(spec.shells ?? 16)));
+    // r7-wild (art direction v3, realistic low-poly): a light shell coat only, so the fur softens the silhouette up
+    // close without fighting the low-poly look (at most 6 shells, gone beyond 20 m); FUR_LIMIT tunes it
+    this.maxShells = Math.max(2, Math.min(FUR_LIMIT.shells, Math.round(spec.shells ?? 16)));
+    spec = { ...spec, lod: [Math.min(spec.lod?.[0] ?? 5, 4), Math.min(spec.lod?.[1] ?? 24, 12), Math.min(spec.lod?.[2] ?? 40, FUR_LIMIT.far)] };
+    this.spec = spec;
     const geo = base.geometry as THREE.BufferGeometry;
     const pos = geo.getAttribute('position') as THREE.BufferAttribute, nor = geo.getAttribute('normal') as THREE.BufferAttribute, uv = geo.getAttribute('uv') as THREE.BufferAttribute;
     const si = geo.getAttribute('skinIndex') as THREE.BufferAttribute, sw = geo.getAttribute('skinWeight') as THREE.BufferAttribute;

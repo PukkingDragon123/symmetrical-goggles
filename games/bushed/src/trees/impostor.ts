@@ -3,6 +3,7 @@
 // shared atlases at startup, so distant trees are lit dynamically like the near ones.
 import * as THREE from 'three';
 import { look } from '../game/quality';
+import { crunch } from '../gfx/crunch';
 import { barkTexture, foliageTexture } from './textures';
 import { patchTreeMaterial, treeDepthMaterial, ALWAYS, type TreeUniforms } from './materials';
 import type { TreeModel } from './build';
@@ -38,7 +39,7 @@ export class ImpostorAtlas {
     const W = IMP.cellW * IMP.cols, H = IMP.cellH * IMP.rows;
     const mk = (srgb: boolean) => {
       const rt = new THREE.WebGLRenderTarget(W, H, {
-        generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter,
+        generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: look.pixelArt || crunch.level !== 'off' ? THREE.NearestFilter : THREE.LinearFilter,
         depthBuffer: true, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace,
       });
       return rt;

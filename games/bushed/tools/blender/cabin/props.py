@@ -17,8 +17,8 @@ PLACED = {}        # node -> [objects]
 
 # triangle budgets for the heavy sources
 BUDGET = {   # art direction v3: realistic low-poly (props 200-2k, furniture 1-5k triangles)
-    'Lantern_01': 1200, 'vintage_oil_lamp': 1000, 'bolt_action_rifle_7_62': 2000, 'Rockingchair_01': 3000, 'rubber_boots': 1500,
-    'vintage_suitcase': 1500, 'tree_stump_01': 1500, 'rock_moss_set_01': 3000, 'dead_tree_trunk': 1500, 'wooden_bucket_01': 800,
+    'Lantern_01': 1200, 'vintage_oil_lamp': 1000, 'bolt_action_rifle_7_62': 2000, 'Rockingchair_01': 2000, 'rubber_boots': 1500,
+    'vintage_suitcase': 1500, 'tree_stump_01': 1500, 'rock_moss_set_01': 1500, 'dead_tree_trunk': 1500, 'wooden_bucket_01': 800,
     'wooden_bucket_02': 1000, 'Barrel_01': 1200, 'wooden_ladder': 1200, 'stone_fire_pit': 1500, 'wicker_basket_01': 1200,
     'mantel_clock_01': 1200, 'metal_jerrycan': 800, 'wooden_crate_01': 800, 'hanging_picture_frame_01': 300,
     'hanging_picture_frame_02': 400, 'standing_picture_frame_01': 300, 'postcard_set_01': 300, 'wooden_candlestick': 400,
@@ -42,18 +42,24 @@ def _gltf(pid):
 
 
 def _decimate(ob, target):
-    me = ob.data
-    me.calc_loop_triangles()
-    n = len(me.loop_triangles)
-    if n <= target:
-        return
-    mod = ob.modifiers.new('dec', 'DECIMATE')
-    mod.ratio = max(0.003, target / n)
-    mod.use_collapse_triangulate = True
+    """collapse-decimate toward `target` triangles (repeated: scans with seams stall in one pass), then, if the mesh
+    still refuses, a planar dissolve pass and one more collapse"""
     bpy.context.view_layer.objects.active = ob
     for o in bpy.context.view_layer.objects:
         o.select_set(o == ob)
-    bpy.ops.object.modifier_apply(modifier=mod.name)
+    for it in range(8):
+        me = ob.data
+        me.calc_loop_triangles()
+        n = len(me.loop_triangles)
+        if n <= target * 1.1:
+            return
+        mod = ob.modifiers.new('dec', 'DECIMATE')
+        if it in (2, 4):
+            mod.decimate_type = 'DISSOLVE'; mod.angle_limit = 0.25 if it == 2 else 0.45
+        else:
+            mod.ratio = max(0.002, target / n)
+            mod.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
 def _remap(ob, pid):
@@ -152,6 +158,12 @@ def template(pid):
         o = bpy.data.objects.get(n)
         if o is not None and n != keep:
             bpy.data.objects.remove(o, do_unlink=True)
+    if pid in EXTRA:
+        # scans arrive as many loose UV islands: weld them so the decimator can collapse across the seams
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002 * max(ob.dimensions))
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_area() < 1e-12], context='FACES')
+        bm.to_mesh(ob.data); bm.free()
     _decimate(ob, BUDGET.get(pid, DEFAULT_BUDGET))
     if pid in EXTRA:
         # scans: bottom-centre origin, metres (the scans come in arbitrary units)

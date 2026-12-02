@@ -7,7 +7,14 @@
 import * as THREE from 'three';
 import { loadTex } from '../../gfx/tex';
 import { defineMat, placeMat } from '../kit';
-import { envLit, crunchTex } from './mats';
+import { envLit } from './mats';
+import { crunchTexture } from '../../gfx/crunch';
+
+/** texels across each shipped store_pbr image (they are pre-sized to about 256 per metre) */
+const PX: Record<string, number> = {
+  wood_floor_worn: 512, stained_pine: 256, wood_cabinet_worn_long: 256, white_planks_clean: 512, wood_planks_grey: 384, weathered_brown_planks: 512,
+  worn_corrugated_iron: 512, poly_wool_herringbone: 128, brown_leather: 128, rusty_metal_02: 256, rusty_painted_metal: 256, plywood: 256, blue_metal_plate: 256,
+};
 
 interface Pbr { tex: string; size: number; color?: number; rough?: number; metal?: number; normal?: number; env?: number; flatRough?: boolean }
 
@@ -33,9 +40,9 @@ function pbrMat(name: string, p: Pbr, side: THREE.Side = THREE.FrontSide): THREE
   let m = made.get(key);
   if (m) return m;
   const T = (suf: string, srgb: boolean) => {
-    const t = loadTex(`store_pbr/${p.tex}_${suf}.jpg`, { repeat: true, srgb, nearest: true, aniso: 8 }).clone();
+    const t = loadTex(`store_pbr/${p.tex}_${suf}.jpg`, { repeat: true, srgb, aniso: 8 }).clone();
     t.repeat.set(1 / p.size, 1 / p.size);
-    return crunchTex(t); // r7-crunch: ~256 px per metre, Nearest up close
+    return crunchTexture(t, (PX[p.tex] ?? 256) / p.size);
   };
   const arm = T('arm', false);
   m = new THREE.MeshStandardMaterial({
@@ -60,7 +67,7 @@ let detailN: THREE.Texture | null = null;
  *  and the store probe, so a plain colour reads as a real painted or moulded surface */
 export function detailFlat(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
   if (!detailN) {
-    detailN = crunchTex(loadTex('store_pbr/blue_metal_plate_nor.jpg', { repeat: true, srgb: false, nearest: true, aniso: 8 }).clone()); // r7-crunch
+    detailN = crunchTexture(loadTex('store_pbr/blue_metal_plate_nor.jpg', { repeat: true, srgb: false, aniso: 8 }).clone());
     detailN.repeat.set(2, 2);
   }
   m.normalMap = detailN;

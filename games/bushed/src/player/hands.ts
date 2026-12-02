@@ -490,7 +490,10 @@ export class Hands {
     if (mode && mode !== this.lastMode) {
       const was = this.lastMode;
       this.lastMode = mode;
-      if (mode !== 'walk' && was === 'walk') this.leaveWalk(mode);
+      // the truck and sleep take the hands; a cutscene or a conversation only hides them (the carried thing rides
+      // with the arms, so it is hidden too and still in the hands afterwards)
+      if ((mode === 'drive' || mode === 'sleep') && was === 'walk') this.leaveWalk(mode);
+      else if (mode !== 'walk') { this.cancelReach(); this.charging = false; this.charge = 0; }
     }
     if (this.placing && mode !== 'walk') this.stepPlacing(dt);
   }

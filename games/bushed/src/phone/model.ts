@@ -83,16 +83,16 @@ export function buildPhoneMesh(uiTex: THREE.Texture, viewTex: THREE.Texture): Ph
   const ui = new THREE.Mesh(sGeo, uiMat);
   ui.position.z = 0.0009;
   ui.renderOrder = 2;
-  // the cover glass: a smooth clear layer over the screen that picks up the key light and a smudged sheen
+  // the cover glass: a faint smudged sheen added over the screen (black = nothing added)
   const sheen = document.createElement('canvas'); sheen.width = 128; sheen.height = 256;
   const sg = sheen.getContext('2d')!;
+  sg.fillStyle = '#000'; sg.fillRect(0, 0, 128, 256);
   const lg = sg.createLinearGradient(0, 0, 128, 256);
-  lg.addColorStop(0, 'rgba(255,255,255,0.10)'); lg.addColorStop(0.35, 'rgba(255,255,255,0.02)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.06)'); lg.addColorStop(1, 'rgba(255,255,255,0.0)');
+  lg.addColorStop(0, 'rgba(255,255,255,0.07)'); lg.addColorStop(0.35, 'rgba(255,255,255,0.0)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.035)'); lg.addColorStop(1, 'rgba(255,255,255,0.0)');
   sg.fillStyle = lg; sg.fillRect(0, 0, 128, 256);
-  for (let i = 0; i < 40; i++) { sg.strokeStyle = 'rgba(255,255,255,0.035)'; sg.lineWidth = 6 + Math.random() * 8; sg.beginPath(); const x = Math.random() * 128, y = 120 + Math.random() * 130; sg.arc(x, y, 8 + Math.random() * 10, 0, 2.5); sg.stroke(); }
+  for (let i = 0; i < 40; i++) { sg.strokeStyle = 'rgba(255,255,255,0.02)'; sg.lineWidth = 6 + Math.random() * 8; sg.beginPath(); const x = Math.random() * 128, y = 120 + Math.random() * 130; sg.arc(x, y, 8 + Math.random() * 10, 0, 2.5); sg.stroke(); }
   const sheenTex = new THREE.CanvasTexture(sheen); sheenTex.colorSpace = THREE.SRGBColorSpace; sheenTex.userData.keepSmooth = true;
-  const glass = new THREE.Mesh(sGeo, new THREE.MeshPhysicalMaterial({ color: 0x000000, transparent: true, opacity: 1, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
-    emissiveMap: sheenTex, emissive: new THREE.Color(1, 1, 1), alphaMap: sheenTex, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const glass = new THREE.Mesh(sGeo, new THREE.MeshBasicMaterial({ map: sheenTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
   glass.position.z = 0.0011;
   glass.renderOrder = 3;
   root.add(view, ui, glass);

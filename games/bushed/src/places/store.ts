@@ -653,11 +653,13 @@ export async function buildStore(): Promise<Place> {
       pending.push(prop(group, it.model, x, y, pz + 0.07, 0).then((o) => {
         if (!o) return;
         o.userData.itemId = id;
-        const bb = new THREE.Box3().setFromObject(o);
+        // r7-pack: measure in the store's own frame (the props now load after the store is placed in the world)
+        const localBox = () => { const par = o.parent; par?.remove(o); o.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o); par?.add(o); return b; };
+        const bb = localBox();
         const s = bb.getSize(new THREE.Vector3());
         // hang flat against the board: thinnest axis toward the wall
         if (s.x < s.z) o.rotation.y = Math.PI / 2;
-        const bb2 = new THREE.Box3().setFromObject(o);
+        const bb2 = localBox();
         o.position.y += (y + 0.42) - bb2.max.y;
         o.position.z += (pz + 0.02) - bb2.min.z;
         stockList.push({ obj: o, itemId: id });

@@ -4,13 +4,14 @@
 //             reflection probe so tins and film catch light the way they do on a real shelf
 //   pk_ds     the same, double sided (bag tops, film, leaves)
 //   pk_glass_amber / pk_glass_clear / pk_glass_green, pk_oil, pk_film, pk_jam: glass, PET and cling film
-// Texture crunch (art direction v3): Nearest up close, mipmapped and anisotropic at distance (// r7-crunch). High and
-// ultra load the 2048 colour atlas, low and medium the 1024 one.
+// Texture crunch (art direction v3, src/gfx/crunch.ts): Nearest up close, mipmapped and anisotropic at distance. High
+// and ultra load the 2048 colour atlas, low and medium the 1024 one.
 import * as THREE from 'three';
 import { loadTex } from '../../gfx/tex';
 import { G } from '../../gfx/globals';
 import { defineMat } from '../kit';
 import { storedQuality } from '../../game/quality';
+import { crunchTexture } from '../../gfx/crunch';
 
 let done = false;
 let env: THREE.CubeTexture | null = null;
@@ -90,24 +91,15 @@ export function envLit<T extends THREE.MeshStandardMaterial>(m: T, irr = 0.45, i
   return m;
 }
 
-/** r7-crunch (art direction v3, until src/gfx/crunch.ts lands): mildly pixelated texels up close (Nearest
- *  magnification), mipmapped and anisotropic with distance so nothing shimmers */
-export function crunchTex<T extends THREE.Texture>(t: T): T {
-  t.magFilter = THREE.NearestFilter;
-  t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true;
-  t.needsUpdate = true;
-  return t;
-}
-
 /** the packaging atlas: 2048 (about 1350 px per metre of label) on high and ultra, 1024 on low and medium. Denser
  *  than the 128-256 px/m of the world so brand names stay readable at arm's length; still visibly texel-crisp. */
 export function packTex(): { map: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture } {
   const hi = qualityHigh();
   return {
-    map: crunchTex(loadTex(hi ? 'packaging/pack_2k.jpg' : 'packaging/pack_1k.jpg', { nearest: true, aniso: 8 })), // r7-crunch
-    normal: crunchTex(loadTex('packaging/pack_n.jpg', { nearest: true, srgb: false, aniso: 4 })), // r7-crunch
-    orm: crunchTex(loadTex('packaging/pack_orm.jpg', { nearest: true, srgb: false, aniso: 4 })), // r7-crunch
+    // texture crunch (src/gfx/crunch.ts): filters only, no density, so the labels are never resampled below legibility
+    map: crunchTexture(loadTex(hi ? 'packaging/pack_2k.jpg' : 'packaging/pack_1k.jpg', { aniso: 8 })),
+    normal: crunchTexture(loadTex('packaging/pack_n.jpg', { srgb: false, aniso: 4 })),
+    orm: crunchTexture(loadTex('packaging/pack_orm.jpg', { srgb: false, aniso: 4 })),
   };
 }
 

@@ -66,11 +66,28 @@ export function scanGeometry(d: Dims, bi: (name: string) => number, inflate = 0)
     uv.set([D.uv[i * 2], D.uv[i * 2 + 1]], (n + i) * 2);
     let tot = 0;
     for (let k = 0; k < 4; k++) tot += D.sw[i * 4 + k];
+    // the wrist: bone heat leaves a short hand / forearm seam that pinches when the wrist bends and twists; spread
+    // the share those two bones have over 7 cm (fingers and thumb keep theirs)
+    const ws = [0, 0, 0, 0];
+    let hf = 0;
+    for (let k = 0; k < 4; k++) { ws[k] = D.sw[i * 4 + k] / (tot || 1); const bn = D.bones[D.si[i * 4 + k]]; if (ws[k] > 0 && (bn === 'handL' || bn === 'ftwL')) hf += ws[k]; }
+    const kHand = 1 - THREE.MathUtils.smoothstep(y, -0.03, 0.04);
+    const bones = [D.si[i * 4], D.si[i * 4 + 1], D.si[i * 4 + 2], D.si[i * 4 + 3]];
+    if (hf > 0.01) {
+      let slot = 0;
+      const out: [number, number][] = [];
+      for (let k = 0; k < 4; k++) { const bn = D.bones[bones[k]]; if (ws[k] > 0 && bn !== 'handL' && bn !== 'ftwL') out.push([bones[k], ws[k]]); }
+      out.push([D.bones.indexOf('handL'), hf * kHand], [D.bones.indexOf('ftwL'), hf * (1 - kHand)]);
+      out.sort((p, q) => q[1] - p[1]);
+      for (slot = 0; slot < 4; slot++) { bones[slot] = out[slot]?.[0] ?? 0; ws[slot] = out[slot]?.[1] ?? 0; }
+    }
+    let t2 = ws[0] + ws[1] + ws[2] + ws[3] || 1;
     for (let k = 0; k < 4; k++) {
-      const w = D.sw[i * 4 + k] / (tot || 1), b = D.si[i * 4 + k];
+      const w = ws[k] / t2, b = bones[k];
       si[i * 4 + k] = w > 0 ? idxL[b] : 0; sw[i * 4 + k] = w;
       si[(n + i) * 4 + k] = w > 0 ? idxR[b] : 0; sw[(n + i) * 4 + k] = w;
     }
+    t2 = 0;
   }
   const t = D.idx.length, idx = new Uint32Array(t * 2);
   for (let i = 0; i < t; i += 3) {

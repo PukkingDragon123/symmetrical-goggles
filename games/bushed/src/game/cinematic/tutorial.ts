@@ -195,7 +195,11 @@ export async function drivingLesson(g: Game, d: Director, phone: Phone): Promise
     return false;
   });
   completeObjective();
-  await say('You have arrived! Park it, friend. Grandpa\'s friends are inside. I\'ll wait here. I\'m very good at waiting.', 'cheer');
+  // parked at Pruneau's: the prologue picks up at the shop (stories/prologue.ts)
+  obj('tut:park', 'Park in front of Pruneau\'s  (S to stop)', storeTarget(g), 6);
+  void say('You have arrived! Park it, friend. Grandpa\'s friends are inside. I\'ll wait here. I\'m very good at waiting.', 'cheer');
+  await d.either(() => !inCab() || Math.abs(v.speed) < 0.4, 20);
+  completeObjective();
   g.updaters.splice(g.updaters.indexOf(tick), 1);
   for (const f of offs) f();
   phone.pinned = false;

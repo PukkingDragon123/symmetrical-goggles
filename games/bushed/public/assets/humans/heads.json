@@ -1,0 +1,1124 @@
+{
+ "version": 1,
+ "units": "m",
+ "source": "MakeHuman CC0 base mesh hm08, targets and system assets",
+ "arrays": {
+  "d:m_child:i": {
+   "offset": 0,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:m_child:v": {
+   "offset": 3832,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:m_young:i": {
+   "offset": 15328,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:m_young:v": {
+   "offset": 19160,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:m_old:i": {
+   "offset": 30656,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:m_old:v": {
+   "offset": 34488,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:f_child:i": {
+   "offset": 45984,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:f_child:v": {
+   "offset": 49816,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:f_young:i": {
+   "offset": 61312,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:f_young:v": {
+   "offset": 65144,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:f_old:i": {
+   "offset": 76640,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:f_old:v": {
+   "offset": 80472,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:fat:i": {
+   "offset": 91968,
+   "type": "u16",
+   "length": 15
+  },
+  "d:fat:v": {
+   "offset": 92000,
+   "type": "i16",
+   "length": 45
+  },
+  "d:thin:i": {
+   "offset": 92092,
+   "type": "u16",
+   "length": 42
+  },
+  "d:thin:v": {
+   "offset": 92176,
+   "type": "i16",
+   "length": 126
+  },
+  "d:muscle:i": {
+   "offset": 92428,
+   "type": "u16",
+   "length": 23
+  },
+  "d:muscle:v": {
+   "offset": 92476,
+   "type": "i16",
+   "length": 69
+  },
+  "d:afro:i": {
+   "offset": 92616,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:afro:v": {
+   "offset": 96448,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:asian:i": {
+   "offset": 107944,
+   "type": "u16",
+   "length": 1916
+  },
+  "d:asian:v": {
+   "offset": 111776,
+   "type": "i16",
+   "length": 5748
+  },
+  "d:jaw+:i": {
+   "offset": 123272,
+   "type": "u16",
+   "length": 102
+  },
+  "d:jaw+:v": {
+   "offset": 123476,
+   "type": "i16",
+   "length": 306
+  },
+  "d:jaw-:i": {
+   "offset": 124088,
+   "type": "u16",
+   "length": 401
+  },
+  "d:jaw-:v": {
+   "offset": 124892,
+   "type": "i16",
+   "length": 1203
+  },
+  "d:chin+:i": {
+   "offset": 127300,
+   "type": "u16",
+   "length": 8
+  },
+  "d:chin+:v": {
+   "offset": 127316,
+   "type": "i16",
+   "length": 24
+  },
+  "d:chin-:i": {
+   "offset": 127364,
+   "type": "u16",
+   "length": 23
+  },
+  "d:chin-:v": {
+   "offset": 127412,
+   "type": "i16",
+   "length": 69
+  },
+  "d:chinH+:i": {
+   "offset": 127552,
+   "type": "u16",
+   "length": 139
+  },
+  "d:chinH+:v": {
+   "offset": 127832,
+   "type": "i16",
+   "length": 417
+  },
+  "d:cleft:i": {
+   "offset": 128668,
+   "type": "u16",
+   "length": 4
+  },
+  "d:cleft:v": {
+   "offset": 128676,
+   "type": "i16",
+   "length": 12
+  },
+  "d:cheek+:i": {
+   "offset": 128700,
+   "type": "u16",
+   "length": 58
+  },
+  "d:cheek+:v": {
+   "offset": 128816,
+   "type": "i16",
+   "length": 174
+  },
+  "d:cheek-:i": {
+   "offset": 129164,
+   "type": "u16",
+   "length": 90
+  },
+  "d:cheek-:v": {
+   "offset": 129344,
+   "type": "i16",
+   "length": 270
+  },
+  "d:hollow:i": {
+   "offset": 129884,
+   "type": "u16",
+   "length": 70
+  },
+  "d:hollow:v": {
+   "offset": 130024,
+   "type": "i16",
+   "length": 210
+  },
+  "d:cheekFull:i": {
+   "offset": 130444,
+   "type": "u16",
+   "length": 176
+  },
+  "d:cheekFull:v": {
+   "offset": 130796,
+   "type": "i16",
+   "length": 528
+  },
+  "d:wide+:i": {
+   "offset": 131852,
+   "type": "u16",
+   "length": 1811
+  },
+  "d:wide+:v": {
+   "offset": 135476,
+   "type": "i16",
+   "length": 5433
+  },
+  "d:wide-:i": {
+   "offset": 146344,
+   "type": "u16",
+   "length": 1811
+  },
+  "d:wide-:v": {
+   "offset": 149968,
+   "type": "i16",
+   "length": 5433
+  },
+  "d:long+:i": {
+   "offset": 160836,
+   "type": "u16",
+   "length": 1869
+  },
+  "d:long+:v": {
+   "offset": 164576,
+   "type": "i16",
+   "length": 5607
+  },
+  "d:long-:i": {
+   "offset": 175792,
+   "type": "u16",
+   "length": 1869
+  },
+  "d:long-:v": {
+   "offset": 179532,
+   "type": "i16",
+   "length": 5607
+  },
+  "d:headAge:i": {
+   "offset": 190748,
+   "type": "u16",
+   "length": 882
+  },
+  "d:headAge:v": {
+   "offset": 192512,
+   "type": "i16",
+   "length": 2646
+  },
+  "d:round:i": {
+   "offset": 197804,
+   "type": "u16",
+   "length": 334
+  },
+  "d:round:v": {
+   "offset": 198472,
+   "type": "i16",
+   "length": 1002
+  },
+  "d:noseW+:i": {
+   "offset": 200476,
+   "type": "u16",
+   "length": 274
+  },
+  "d:noseW+:v": {
+   "offset": 201024,
+   "type": "i16",
+   "length": 822
+  },
+  "d:noseW-:i": {
+   "offset": 202668,
+   "type": "u16",
+   "length": 184
+  },
+  "d:noseW-:v": {
+   "offset": 203036,
+   "type": "i16",
+   "length": 552
+  },
+  "d:noseL+:i": {
+   "offset": 204140,
+   "type": "u16",
+   "length": 243
+  },
+  "d:noseL+:v": {
+   "offset": 204628,
+   "type": "i16",
+   "length": 729
+  },
+  "d:noseL-:i": {
+   "offset": 206088,
+   "type": "u16",
+   "length": 200
+  },
+  "d:noseL-:v": {
+   "offset": 206488,
+   "type": "i16",
+   "length": 600
+  },
+  "d:noseOut:i": {
+   "offset": 207688,
+   "type": "u16",
+   "length": 224
+  },
+  "d:noseOut:v": {
+   "offset": 208136,
+   "type": "i16",
+   "length": 672
+  },
+  "d:hump:i": {
+   "offset": 209480,
+   "type": "u16",
+   "length": 261
+  },
+  "d:hump:v": {
+   "offset": 210004,
+   "type": "i16",
+   "length": 783
+  },
+  "d:bulb:i": {
+   "offset": 211572,
+   "type": "u16",
+   "length": 79
+  },
+  "d:bulb:v": {
+   "offset": 211732,
+   "type": "i16",
+   "length": 237
+  },
+  "d:noseDown:i": {
+   "offset": 212208,
+   "type": "u16",
+   "length": 59
+  },
+  "d:noseDown:v": {
+   "offset": 212328,
+   "type": "i16",
+   "length": 177
+  },
+  "d:crook:i": {
+   "offset": 212684,
+   "type": "u16",
+   "length": 343
+  },
+  "d:crook:v": {
+   "offset": 213372,
+   "type": "i16",
+   "length": 1029
+  },
+  "d:flare:i": {
+   "offset": 215432,
+   "type": "u16",
+   "length": 52
+  },
+  "d:flare:v": {
+   "offset": 215536,
+   "type": "i16",
+   "length": 156
+  },
+  "d:lips+:i": {
+   "offset": 215848,
+   "type": "u16",
+   "length": 106
+  },
+  "d:lips+:v": {
+   "offset": 216060,
+   "type": "i16",
+   "length": 318
+  },
+  "d:lips-:i": {
+   "offset": 216696,
+   "type": "u16",
+   "length": 85
+  },
+  "d:lips-:v": {
+   "offset": 216868,
+   "type": "i16",
+   "length": 255
+  },
+  "d:mouthW+:i": {
+   "offset": 217380,
+   "type": "u16",
+   "length": 446
+  },
+  "d:mouthW+:v": {
+   "offset": 218272,
+   "type": "i16",
+   "length": 1338
+  },
+  "d:mouthW-:i": {
+   "offset": 220948,
+   "type": "u16",
+   "length": 396
+  },
+  "d:mouthW-:v": {
+   "offset": 221740,
+   "type": "i16",
+   "length": 1188
+  },
+  "d:mouthDown:i": {
+   "offset": 224116,
+   "type": "u16",
+   "length": 158
+  },
+  "d:mouthDown:v": {
+   "offset": 224432,
+   "type": "i16",
+   "length": 474
+  },
+  "d:ears+:i": {
+   "offset": 225380,
+   "type": "u16",
+   "length": 126
+  },
+  "d:ears+:v": {
+   "offset": 225632,
+   "type": "i16",
+   "length": 378
+  },
+  "d:earsOut:i": {
+   "offset": 226388,
+   "type": "u16",
+   "length": 32
+  },
+  "d:earsOut:v": {
+   "offset": 226452,
+   "type": "i16",
+   "length": 96
+  },
+  "d:lobes:i": {
+   "offset": 226644,
+   "type": "u16",
+   "length": 6
+  },
+  "d:lobes:v": {
+   "offset": 226656,
+   "type": "i16",
+   "length": 18
+  },
+  "d:brow+:i": {
+   "offset": 226692,
+   "type": "u16",
+   "length": 191
+  },
+  "d:brow+:v": {
+   "offset": 227076,
+   "type": "i16",
+   "length": 573
+  },
+  "d:browLow:i": {
+   "offset": 228224,
+   "type": "u16",
+   "length": 202
+  },
+  "d:browLow:v": {
+   "offset": 228628,
+   "type": "i16",
+   "length": 606
+  },
+  "d:browAngle:i": {
+   "offset": 229840,
+   "type": "u16",
+   "length": 291
+  },
+  "d:browAngle:v": {
+   "offset": 230424,
+   "type": "i16",
+   "length": 873
+  },
+  "d:eyeBags:i": {
+   "offset": 232172,
+   "type": "u16",
+   "length": 71
+  },
+  "d:eyeBags:v": {
+   "offset": 232316,
+   "type": "i16",
+   "length": 213
+  },
+  "d:eyesSmall:i": {
+   "offset": 232744,
+   "type": "u16",
+   "length": 384
+  },
+  "d:eyesSmall:v": {
+   "offset": 233512,
+   "type": "i16",
+   "length": 1152
+  },
+  "d:lidFold:i": {
+   "offset": 235816,
+   "type": "u16",
+   "length": 50
+  },
+  "d:lidFold:v": {
+   "offset": 235916,
+   "type": "i16",
+   "length": 150
+  },
+  "d:neckThick:i": {
+   "offset": 236216,
+   "type": "u16",
+   "length": 44
+  },
+  "d:neckThick:v": {
+   "offset": 236304,
+   "type": "i16",
+   "length": 132
+  },
+  "d:neckDouble:i": {
+   "offset": 236568,
+   "type": "u16",
+   "length": 14
+  },
+  "d:neckDouble:v": {
+   "offset": 236596,
+   "type": "i16",
+   "length": 42
+  },
+  "d:temple-:i": {
+   "offset": 236680,
+   "type": "u16",
+   "length": 38
+  },
+  "d:temple-:v": {
+   "offset": 236756,
+   "type": "i16",
+   "length": 114
+  },
+  "d:forehead+:i": {
+   "offset": 236984,
+   "type": "u16",
+   "length": 13
+  },
+  "d:forehead+:v": {
+   "offset": 237012,
+   "type": "i16",
+   "length": 39
+  },
+  "d:jaw:i": {
+   "offset": 237092,
+   "type": "u16",
+   "length": 549
+  },
+  "d:jaw:v": {
+   "offset": 238192,
+   "type": "i16",
+   "length": 1647
+  },
+  "d:blinkL:i": {
+   "offset": 241488,
+   "type": "u16",
+   "length": 27
+  },
+  "d:blinkL:v": {
+   "offset": 241544,
+   "type": "i16",
+   "length": 81
+  },
+  "d:blinkR:i": {
+   "offset": 241708,
+   "type": "u16",
+   "length": 26
+  },
+  "d:blinkR:v": {
+   "offset": 241760,
+   "type": "i16",
+   "length": 78
+  },
+  "d:smile:i": {
+   "offset": 241916,
+   "type": "u16",
+   "length": 293
+  },
+  "d:smile:v": {
+   "offset": 242504,
+   "type": "i16",
+   "length": 879
+  },
+  "d:frown:i": {
+   "offset": 244264,
+   "type": "u16",
+   "length": 217
+  },
+  "d:frown:v": {
+   "offset": 244700,
+   "type": "i16",
+   "length": 651
+  },
+  "d:browUp:i": {
+   "offset": 246004,
+   "type": "u16",
+   "length": 74
+  },
+  "d:browUp:v": {
+   "offset": 246152,
+   "type": "i16",
+   "length": 222
+  },
+  "d:browDown:i": {
+   "offset": 246596,
+   "type": "u16",
+   "length": 92
+  },
+  "d:browDown:v": {
+   "offset": 246780,
+   "type": "i16",
+   "length": 276
+  },
+  "d:browInner:i": {
+   "offset": 247332,
+   "type": "u16",
+   "length": 66
+  },
+  "d:browInner:v": {
+   "offset": 247464,
+   "type": "i16",
+   "length": 198
+  },
+  "d:pucker:i": {
+   "offset": 247860,
+   "type": "u16",
+   "length": 306
+  },
+  "d:pucker:v": {
+   "offset": 248472,
+   "type": "i16",
+   "length": 918
+  },
+  "d:squint:i": {
+   "offset": 250308,
+   "type": "u16",
+   "length": 83
+  },
+  "d:squint:v": {
+   "offset": 250476,
+   "type": "i16",
+   "length": 249
+  },
+  "d:wideEyes:i": {
+   "offset": 250976,
+   "type": "u16",
+   "length": 66
+  },
+  "d:wideEyes:v": {
+   "offset": 251108,
+   "type": "i16",
+   "length": 198
+  },
+  "d:sneer:i": {
+   "offset": 251504,
+   "type": "u16",
+   "length": 298
+  },
+  "d:sneer:v": {
+   "offset": 252100,
+   "type": "i16",
+   "length": 894
+  },
+  "d:wide:i": {
+   "offset": 253888,
+   "type": "u16",
+   "length": 222
+  },
+  "d:wide:v": {
+   "offset": 254332,
+   "type": "i16",
+   "length": 666
+  },
+  "d:part:i": {
+   "offset": 255664,
+   "type": "u16",
+   "length": 117
+  },
+  "d:part:v": {
+   "offset": 255900,
+   "type": "i16",
+   "length": 351
+  },
+  "neutral": {
+   "offset": 256604,
+   "type": "f32",
+   "length": 5748
+  },
+  "head:tris": {
+   "offset": 279596,
+   "type": "u16",
+   "length": 8838
+  },
+  "head:index": {
+   "offset": 297272,
+   "type": "u16",
+   "length": 10758
+  },
+  "head:vmap": {
+   "offset": 318788,
+   "type": "u16",
+   "length": 1974
+  },
+  "helper:tris": {
+   "offset": 322736,
+   "type": "u16",
+   "length": 1920
+  },
+  "helper:kind": {
+   "offset": 326576,
+   "type": "u16",
+   "length": 640
+  },
+  "head:uv": {
+   "offset": 327856,
+   "type": "f32",
+   "length": 3948
+  },
+  "a:brow_bushy:bind": {
+   "offset": 343648,
+   "type": "f32",
+   "length": 504
+  },
+  "a:brow_bushy:uv": {
+   "offset": 345664,
+   "type": "f32",
+   "length": 252
+  },
+  "a:brow_bushy:index": {
+   "offset": 346672,
+   "type": "u16",
+   "length": 576
+  },
+  "a:brow_male:bind": {
+   "offset": 347824,
+   "type": "f32",
+   "length": 504
+  },
+  "a:brow_male:uv": {
+   "offset": 349840,
+   "type": "f32",
+   "length": 252
+  },
+  "a:brow_male:index": {
+   "offset": 350848,
+   "type": "u16",
+   "length": 576
+  },
+  "a:brow_female:bind": {
+   "offset": 352000,
+   "type": "f32",
+   "length": 504
+  },
+  "a:brow_female:uv": {
+   "offset": 354016,
+   "type": "f32",
+   "length": 252
+  },
+  "a:brow_female:index": {
+   "offset": 355024,
+   "type": "u16",
+   "length": 576
+  },
+  "a:brow_thin:bind": {
+   "offset": 356176,
+   "type": "f32",
+   "length": 504
+  },
+  "a:brow_thin:uv": {
+   "offset": 358192,
+   "type": "f32",
+   "length": 252
+  },
+  "a:brow_thin:index": {
+   "offset": 359200,
+   "type": "u16",
+   "length": 576
+  },
+  "a:lash_male:bind": {
+   "offset": 360352,
+   "type": "f32",
+   "length": 1000
+  },
+  "a:lash_male:uv": {
+   "offset": 364352,
+   "type": "f32",
+   "length": 500
+  },
+  "a:lash_male:index": {
+   "offset": 366352,
+   "type": "u16",
+   "length": 1104
+  },
+  "a:lash_female:bind": {
+   "offset": 368560,
+   "type": "f32",
+   "length": 1000
+  },
+  "a:lash_female:uv": {
+   "offset": 372560,
+   "type": "f32",
+   "length": 500
+  },
+  "a:lash_female:index": {
+   "offset": 374560,
+   "type": "u16",
+   "length": 1104
+  },
+  "a:hair_short:bind": {
+   "offset": 376768,
+   "type": "f32",
+   "length": 8244
+  },
+  "a:hair_short:uv": {
+   "offset": 409744,
+   "type": "f32",
+   "length": 4122
+  },
+  "a:hair_short:index": {
+   "offset": 426232,
+   "type": "u16",
+   "length": 10032
+  },
+  "a:hair_crew:bind": {
+   "offset": 446296,
+   "type": "f32",
+   "length": 3964
+  },
+  "a:hair_crew:uv": {
+   "offset": 462152,
+   "type": "f32",
+   "length": 1982
+  },
+  "a:hair_crew:index": {
+   "offset": 470080,
+   "type": "u16",
+   "length": 3150
+  },
+  "a:hair_shaggy:bind": {
+   "offset": 476380,
+   "type": "f32",
+   "length": 4284
+  },
+  "a:hair_shaggy:uv": {
+   "offset": 493516,
+   "type": "f32",
+   "length": 2142
+  },
+  "a:hair_shaggy:index": {
+   "offset": 502084,
+   "type": "u16",
+   "length": 5766
+  },
+  "a:hair_ponytail:bind": {
+   "offset": 513616,
+   "type": "f32",
+   "length": 16196
+  },
+  "a:hair_ponytail:uv": {
+   "offset": 578400,
+   "type": "f32",
+   "length": 8098
+  },
+  "a:hair_ponytail:index": {
+   "offset": 610792,
+   "type": "u16",
+   "length": 16056
+  },
+  "a:hair_bob:bind": {
+   "offset": 642904,
+   "type": "f32",
+   "length": 7036
+  },
+  "a:hair_bob:uv": {
+   "offset": 671048,
+   "type": "f32",
+   "length": 3518
+  },
+  "a:hair_bob:index": {
+   "offset": 685120,
+   "type": "u16",
+   "length": 6744
+  },
+  "a:hair_receding:bind": {
+   "offset": 698608,
+   "type": "f32",
+   "length": 2056
+  },
+  "a:hair_receding:uv": {
+   "offset": 706832,
+   "type": "f32",
+   "length": 1028
+  },
+  "a:hair_receding:index": {
+   "offset": 710944,
+   "type": "u16",
+   "length": 1644
+  },
+  "a:hair_thin:bind": {
+   "offset": 714232,
+   "type": "f32",
+   "length": 3004
+  },
+  "a:hair_thin:uv": {
+   "offset": 726248,
+   "type": "f32",
+   "length": 1502
+  },
+  "a:hair_thin:index": {
+   "offset": 732256,
+   "type": "u16",
+   "length": 1800
+  }
+ },
+ "shapes": [
+  "m_child",
+  "m_young",
+  "m_old",
+  "f_child",
+  "f_young",
+  "f_old",
+  "fat",
+  "thin",
+  "muscle",
+  "afro",
+  "asian",
+  "jaw+",
+  "jaw-",
+  "chin+",
+  "chin-",
+  "chinH+",
+  "cleft",
+  "cheek+",
+  "cheek-",
+  "hollow",
+  "cheekFull",
+  "wide+",
+  "wide-",
+  "long+",
+  "long-",
+  "headAge",
+  "round",
+  "noseW+",
+  "noseW-",
+  "noseL+",
+  "noseL-",
+  "noseOut",
+  "hump",
+  "bulb",
+  "noseDown",
+  "crook",
+  "flare",
+  "lips+",
+  "lips-",
+  "mouthW+",
+  "mouthW-",
+  "mouthDown",
+  "ears+",
+  "earsOut",
+  "lobes",
+  "brow+",
+  "browLow",
+  "browAngle",
+  "eyeBags",
+  "eyesSmall",
+  "lidFold",
+  "neckThick",
+  "neckDouble",
+  "temple-",
+  "forehead+"
+ ],
+ "expr": [
+  "jaw",
+  "blinkL",
+  "blinkR",
+  "smile",
+  "frown",
+  "browUp",
+  "browDown",
+  "browInner",
+  "pucker",
+  "squint",
+  "wideEyes",
+  "sneer",
+  "wide",
+  "part"
+ ],
+ "deltaScale": 1e-05,
+ "counts": {
+  "head": 1538,
+  "helper": 362,
+  "landmarks": 16,
+  "gpu": 1974,
+  "skinTris": 2946
+ },
+ "landmarks": [
+  "eyeL",
+  "eyeR",
+  "crown",
+  "chin",
+  "noseTip",
+  "mouth",
+  "browMid",
+  "occiput",
+  "earL",
+  "earR",
+  "jawL",
+  "jawR",
+  "lowerTeeth",
+  "upperTeeth",
+  "lidL",
+  "lidR"
+ ],
+ "eyeRadius": 0.014954118630420675,
+ "islands": {
+  "src": {
+   "main": [
+    1307,
+    367,
+    2041,
+    2030
+   ],
+   "sock": [
+    34,
+    807,
+    300,
+    884
+   ],
+   "neck": [
+    518,
+    47,
+    1041,
+    247
+   ]
+  },
+  "dst": {
+   "main": [
+    0.0,
+    0.0,
+    0.5,
+    1.0
+   ],
+   "sock": [
+    0.5,
+    0.0,
+    1.0,
+    0.22
+   ],
+   "neck": [
+    0.5,
+    0.24,
+    1.0,
+    0.5
+   ],
+   "teeth": [
+    0.53,
+    0.56,
+    0.72,
+    0.7
+   ],
+   "tongue": [
+    0.78,
+    0.56,
+    0.97,
+    0.7
+   ]
+  },
+  "size": [
+   1024,
+   1024
+  ]
+ },
+ "attachments": [
+  "brow_bushy",
+  "brow_male",
+  "brow_female",
+  "brow_thin",
+  "lash_male",
+  "lash_female",
+  "hair_short",
+  "hair_crew",
+  "hair_shaggy",
+  "hair_ponytail",
+  "hair_bob",
+  "hair_receding",
+  "hair_thin"
+ ],
+ "eyeObj": "built at runtime",
+ "bytes": 735856,
+ "skins": [
+  "young_m_light",
+  "middle_m_light",
+  "old_m_light",
+  "young_f_light",
+  "middle_f_light",
+  "old_f_light",
+  "young_m_medium",
+  "young_f_medium",
+  "middle_m_dark",
+  "middle_f_dark"
+ ],
+ "eyes": [
+  "brown",
+  "brownlight",
+  "blue",
+  "deepblue",
+  "green",
+  "grey",
+  "bluegreen",
+  "ice"
+ ]
+}

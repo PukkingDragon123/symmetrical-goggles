@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { loadProp, PROP_META, type PropId } from '../props';
-import { envLit, crunchTex } from './mats';
+import { envLit } from './mats';
+import { crunchMaterial } from '../../gfx/crunch';
 
 export const REAL_PROPS = new Set(['Lantern_01', 'pot_enamel_01', 'medical_box', 'garden_gloves_01', 'brass_pan_01', 'fish_knife', 'vintage_flashlight',
   'wooden_axe', 'wooden_axe_02', 'hatchet', 'handsaw_wood', 'sledgehammer_01', 'wall_clock', 'CheeseBox_01', 'metal_jerrycan', 'Barrel_01',
@@ -29,7 +30,7 @@ export function loadRealProp(id: string): Promise<THREE.Object3D> {
         const fix = (mat: THREE.Material) => {
           const s = mat as THREE.MeshStandardMaterial;
           if (!s.isMeshStandardMaterial) return mat;
-          for (const t of [s.map, s.normalMap, s.roughnessMap, s.metalnessMap, s.aoMap]) if (t) { t.anisotropy = 8; crunchTex(t); } // r7-crunch
+          crunchMaterial(s); // texture crunch, filters only (the re-exports ship 256-512 px)
           return envLit(s, 0.5, s.transparent ? 1.4 : 0.7);
         };
         m.material = Array.isArray(m.material) ? m.material.map(fix) : fix(m.material);

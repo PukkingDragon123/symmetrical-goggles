@@ -2,13 +2,15 @@
 // Runtime knobs apply at once (render scale, shadow map size and refresh, point-light shadows, fur shells, atmosphere
 // steps, motion blur taps); the world's density, draw distance and terrain texture size apply at the next start.
 //
-// The look (round 7): the world renders at full resolution with linear, mipmapped, anisotropic texture filtering and
-// FXAA (src/gfx/renderer.ts, src/gfx/matte.ts). The old pixel-art filter (low internal resolution, nearest texels,
+// The look (round 7, "realistic low-poly"): the world renders at full resolution with realistic light (AgX, sky
+// image-based light, SSAO, eye adaptation, FXAA: src/gfx/renderer.ts) and photo-sourced textures through the texture
+// crunch (src/gfx/crunch.ts: ~128-256 texels per metre, nearest up close, mipmapped far; the pause card's "Texture
+// crunch" slider: off / subtle / strong). The old pixel-art screen filter (low internal resolution, nearest texels,
 // ordered dither and posterise) survives only as an opt-in player setting:
 //   look.pixelArt is read by the renderer at every resize; setPixelLook({ pixelArt }) changes and stores it
 //   (localStorage 'bushed.look'; '?pixelart' in the URL forces it on). Settings UI hook: a checkbox ->
-//   setPixelLook({ pixelArt }) then game.onResize(). The pause card's "Pixel size" slider (Renderer.pixel) only
-//   matters while the pixel-art look is on.
+//   setPixelLook({ pixelArt }) then game.onResize(). Its pixel size is Renderer.pixel (main.ts sets it from the
+//   preset; the pause card no longer has a slider for it).
 //   Texture filters are chosen when textures load, so switching the look fully applies at the next start.
 //
 // Frame budgets (renderer.info with autoReset off, shadow passes included, measured at the cabin yard, the store and
