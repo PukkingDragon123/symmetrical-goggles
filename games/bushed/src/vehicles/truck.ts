@@ -1136,8 +1136,10 @@ export class Truck {
     const aux = this.auxSpot;
     const lb = this.tmeta.anchors.lightBar;
     if (this.lightBar && this.running && lb) {
+      // the bar sits behind the cab; its light is cast from over the windscreen so the cab (which would shadow it)
+      // stays dark inside: no lamp in the driver's lap
       aux.intensity = 120; aux.angle = 0.62; aux.distance = 90;
-      aux.position.set(0, lb[1], lb[2] + 0.1); aux.target.position.set(0, 0.2, 25);
+      aux.position.set(0, lb[1] - 0.1, 1.05); aux.target.position.set(0, 0.2, 25);
     } else if (this.workLights && lb) {
       aux.intensity = 70; aux.angle = 0.95; aux.distance = 14;
       aux.position.set(0, lb[1] + 0.05, lb[2] - 0.1); aux.target.position.set(0, 0.6, -3.4);

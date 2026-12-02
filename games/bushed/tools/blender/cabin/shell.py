@@ -383,7 +383,7 @@ def roof(g, rec, pipe_xz):
     # roof boards: one plank-textured surface per slope (planks run down the slope), dark with smoke inside, a
     # second, lighter one outside the walls under the eaves and over the porch
     for s in (-1, 1):
-        for (za, zb, tint) in ((ZB, -D / 2 + R, (0.62, 0.58, 0.52)), (-D / 2 + R, D / 2 - R, (0.5, 0.38, 0.27)), (D / 2 - R, ZF, (0.66, 0.62, 0.56))):
+        for (za, zb, tint) in ((ZB, -D / 2 + R, (0.62, 0.58, 0.52)), (-D / 2 + R, D / 2 - R, (0.72, 0.58, 0.42)), (D / 2 - R, ZF, (0.66, 0.62, 0.56))):
             y0, y1 = deckY(0), deckY(XE)
             L = XE * hyp
             p = [(0.0, y0, za), (s * XE, y1, za), (s * XE, y1, zb), (0.0, y0, zb)]

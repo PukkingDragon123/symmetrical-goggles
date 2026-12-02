@@ -215,7 +215,10 @@ function chaseCam(truck: Truck, game: any, cam: THREE.PerspectiveCamera, C: { po
   const hit = physics.ray(look, _o, len, GROUP.STATIC | GROUP.GROUND);
   if (hit) want.copy(look).addScaledVector(_o, Math.max(1.5, hit.toi - 0.35));
   if (!C.init) { C.pos.copy(want); C.vel.set(0, 0, 0); C.look.copy(look); C.init = true; }
-  const om = 6, z = 1;
+  // lead the target by the truck's motion so the spring doesn't trail at speed
+  const bv = truck.body.linvel();
+  want.x += bv.x * 0.12; want.z += bv.z * 0.12;
+  const om = 10, z = 1;
   _o.copy(want).sub(C.pos).multiplyScalar(om * om).addScaledVector(C.vel, -2 * z * om);
   C.vel.addScaledVector(_o, dt);
   C.pos.addScaledVector(C.vel, dt);

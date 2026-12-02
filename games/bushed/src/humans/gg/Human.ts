@@ -53,6 +53,10 @@ function pump(budget = 3) {
   }
 }
 
+// r7-faces: GG's head parts a 3D head replaces (cranium, face block, ears, neck, hair shells, beard blocks, hats)
+const HEAD_PARTS = new Set(['neck', 'cranium', 'jaw', 'nose', 'ear', 'hairCap', 'hairSide', 'hairBack', 'bangs', 'fringe', 'tail', 'bun', 'hairLong',
+  'beard', 'stache', 'scalp', 'hatCrown', 'hatCuff', 'pom', 'visor', 'flap', 'brim', 'headband']);
+
 // scratch objects (no per-frame allocation)
 const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _v5 = new THREE.Vector3();
@@ -90,12 +94,21 @@ export class Human {
   grip = [0.3, 0.3];
   /** set false to skip the face (a first-person body nobody sees the face of) */
   faceOn = true;
+  /** r7-faces: a real 3D head (../head/rig.ts) drives the face instead of the painted one */
+  faceRig: { update(E: Expr, blink: number, eyeX: number, eyeY: number, dt: number, target: THREE.Vector3 | null): void; dispose(): void } | null = null;
+  /** r7-faces: the point the person is looking at this frame (world), if any */
+  lookTarget: THREE.Vector3 | null = null;
+  /** r7-faces: built without GG's box head (cranium, face block, hair, hats), for a 3D head to be attached */
+  readonly noHead: boolean;
 
-  constructor(spec: Spec, opts: { lazy?: boolean } = {}) {
+  constructor(spec: Spec, opts: { lazy?: boolean; noHead?: boolean } = {}) {
     this.spec = spec;
     this.preset = spec.id;
     this.height = spec.H;
+    this.noHead = !!opts.noHead;
     const plan = buildPlan(spec);
+    // r7-faces: the 3D head replaces the box head, its hair and hat (the neck too: the head mesh has its own)
+    if (this.noHead) plan.segs = plan.segs.filter((sg) => !HEAD_PARTS.has(sg.part));
     this.P = plan.P; this.J = plan.J;
     const m = buildMesh(plan);
     this.tris = m.tris;
@@ -109,7 +122,7 @@ export class Human {
       paintAtlasFlat(spec, this.P, m.faces, this.pix);
       this.face.paintFlat();
       this.pix.flush();
-      this.job = (function* (h) { yield* paintAtlasJob(spec, h.P, m.faces, h.pix); yield* h.face.bakeJob(); })(this);
+      this.job = (function* (h) { yield* paintAtlasJob(spec, h.P, m.faces, h.pix); if (!h.noHead) yield* h.face.bakeJob(); })(this); // r7-faces: no painted face under a 3D head
       JOBS.add(this);
     }
     this.mat = new THREE.MeshStandardMaterial({ map: this.tex, roughness: 0.85, metalness: 0, alphaTest: 0.5 });
@@ -202,6 +215,7 @@ export class Human {
 
   dispose() {
     JOBS.delete(this); this.job = null;
+    this.faceRig?.dispose(); this.faceRig = null; // r7-faces
     this.root.removeFromParent();
     this.mesh.geometry.dispose(); this.tex.dispose(); this.mat.dispose();
     this.mesh.skeleton.dispose();
@@ -248,6 +262,7 @@ export class Human {
   update(dt: number, { speed = 0, lookAt = null, talking = false, crouch = 0 }: HumanDrive = {}) {
     dt = Math.min(dt, 0.1);
     if (dt <= 0) return;
+    this.lookTarget = lookAt; // r7-faces
     if (JOBS.size) pump();
     this.t += dt;
     const P = this.P, b = this.b, st = this.style, H = P.H, R = this.rest;
@@ -618,6 +633,8 @@ export class Human {
     const E = this.Ef;
     for (const key in this.Eb) { const q = key as keyof Expr; E[q] = lerp(this.Ea[q], this.Eb[q], k); }
     if (talking) { E.open = Math.max(E.open * 0.4, mo); E.round = Math.max(E.round * 0.5, mr); E.mouthW *= mw; E.teeth = mo > 2.2 ? 1 : E.teeth; }
+    // r7-faces: a 3D head takes the continuous values (eased morphs, eyeballs) and nothing is painted
+    if (this.faceRig) { this.faceRig.update(E, blink, ex, ey + (E.lookY || 0), dt, this.lookTarget); return; }
     E.blink = blink > 0.7 ? 1 : blink > 0.2 ? 0.55 : 0;
     E.lookX = Math.round(ex);
     E.lookY = Math.round(clamp(ey + (E.lookY || 0), -1, 2) * 2) / 2;

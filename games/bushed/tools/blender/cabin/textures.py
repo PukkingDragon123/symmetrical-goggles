@@ -463,7 +463,7 @@ def cloth_atlas():
     knit = load(acg('Fabric068', 'Color'), 512)
     A.put('knit_red', 1536, 512, recolour(knit, (0.55, 0.1, 0.08), 0.1), load(acg('Fabric068', 'NormalGL'), 512))
     # rug: a woven natural-wool carpet, 1024 x 512
-    rug = load(acg('Carpet001', 'Color'), 512); rn = load(acg('Carpet001', 'NormalGL'), 512)
+    rug = load(acg('Fabric016', 'Color'), 512) * np.array([0.92, 0.8, 0.78], np.float32); rn = load(acg('Fabric016', 'NormalGL'), 512)
     A.put('rug', 0, 1024, tile2(rug, 1024, 512), tile2(rn, 1024, 512))
     # ticking (mattress), canvas, leather, rawhide, fur, the skin side of a pelt
     A.put('ticking', 1024, 1024, ph('fabric_pattern_05', 'diff', 256), ph('fabric_pattern_05', 'nor', 256))

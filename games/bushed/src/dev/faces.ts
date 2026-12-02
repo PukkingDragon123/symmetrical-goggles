@@ -1,0 +1,172 @@
+// r7-faces: a light test page for the people's heads (faces.html): the cast built with their real 3D heads, under
+// Pruneau's store lamps or outdoor daylight, through the game's own renderer and sky, plus the dialogue camera
+// (CloseUp) on a fake game. Playwright drives it:
+//   await __setup({ scene: 'store' | 'out', hour })                       build once
+//   await __face({ who, yaw, dist, mm, up })                              a portrait (yaw: degrees off the face)
+//   await __talk({ who, line, tags })                                     a real CloseUp shot on someone
+//   __expr(who, name) / __talking(who, on)                                expressions, the talking mouth
+import * as THREE from 'three';
+import { Renderer } from '../gfx/renderer';
+import { Sky } from '../gfx/sky';
+import { G } from '../gfx/globals';
+import { loadTex } from '../gfx/tex';
+import { heightAt, SPOTS } from '../world/layout';
+import { buildHuman, makeLook, type HumanModel, type HumanLook, type LookId } from '../humans';
+import { headsReady } from '../humans/head/data';
+import type { Place } from '../places/kit';
+import type { Game } from '../game/game';
+
+const q = new URLSearchParams(location.search);
+const W = window as unknown as Record<string, unknown> & { __ready?: boolean; __errors: string[] };
+W.__errors = [];
+addEventListener('error', (e) => W.__errors.push(String(e.message)));
+addEventListener('unhandledrejection', (e) => W.__errors.push(String((e as PromiseRejectionEvent).reason)));
+const canvas = document.getElementById('game') as HTMLCanvasElement;
+const R = new Renderer(canvas);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.03, 900);
+const sky = new Sky(scene);
+sky.shadowSize = 12;
+
+// ---- the cast (the story's people as the game builds them)
+function odile(): HumanLook {
+  const b = makeLook('shopkeeper');
+  return { ...b, name: 'Odile Pruneau', seed: 2031, age: 0.82, build: { ...b.build, fem: 0.92, belly: 0.3, s: 0.9, shoulders: 0.86, hunch: 0.25, mass: 0.98 },
+    facial: 'none', hair: { style: 'ponytail', color: '#d4cfc6', grey: 1 }, outer: { kind: 'cardigan', color: '#6a3a48', color2: '#3a2028', open: true },
+    shirt: { kind: 'henley', color: '#d8cdb8', sleeve: 'long', tucked: true }, extras: undefined };
+}
+function ray(): HumanLook {
+  const b = makeLook('player');
+  return { ...b, name: 'Ray Tremblay', seed: 1923, age: 0.93, build: { ...b.build, hunch: 0.35, belly: 0.4, mass: 1.05 },
+    hair: { style: 'thin', color: '#e6e2da', grey: 1 }, facial: 'fullBeard', outer: { kind: 'chore', color: '#7a5a34', color2: '#3a2818', open: true } };
+}
+const CAST: Record<string, () => HumanLook> = {
+  gerard: () => makeLook('shopkeeper'), odile, lucien: () => makeLook('camp_cook'), megan: () => makeLook('ranger'), ray,
+  hollis: () => makeLook('old_timer'), esko: () => makeLook('trapper'), jojo: () => makeLook('kid'), doug: () => makeLook('camper'),
+  marcel: () => makeLook('oldLogger'), hunter: () => makeLook('hunter'), mechanic: () => makeLook('mechanic'), player: () => makeLook('player'),
+};
+const people: Record<string, HumanModel> = {};
+let place: Place | null = null;
+let stage = new THREE.Vector3(), stageYaw = 0;
+let hour = 13;
+
+function groundPatch(cx: number, cz: number, half: number, step: number): THREE.Mesh {
+  const n = Math.round((half * 2) / step);
+  const g = new THREE.PlaneGeometry(half * 2, half * 2, n, n);
+  g.rotateX(-Math.PI / 2);
+  const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i) + cx, z = p.getZ(i) + cz; p.setXYZ(i, x, heightAt(x, z) - 0.02, z); uv.setXY(i, x / 2, z / 2); }
+  g.computeVertexNormals();
+  const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ roughness: 0.95, map: loadTex('terrain/forest_floor_albedo.png', { repeat: true }) }));
+  m.receiveShadow = true;
+  return m;
+}
+
+function step(dt: number, draw = true): void {
+  G.uTime.value += dt;
+  G.uCamPos.value.copy(camera.position);
+  place?.update(dt);
+  for (const p of Object.values(people)) if (p.root.visible) p.anim.update(dt);
+  sky.update(hour, camera.position, { cloud: 0.35, rain: 0, fog: 0.04, storm: 0 }, R.grade, G.uTime.value);
+  R.sunDir.copy(sky.sunDir); R.sunColor.copy(sky.sun.color); R.fogColor.copy(sky.fogColor);
+  cu?.update(dt);
+  if (draw) R.render(scene, camera);
+}
+
+let cu: import('../game/talk/closeup').CloseUp | null = null;
+let fake: Record<string, unknown> | null = null;
+
+W.__setup = async (o: { scene: 'store' | 'out'; hour?: number; who?: string[] }) => {
+  hour = o.hour ?? (o.scene === 'store' ? 20 : 14);
+  await headsReady;
+  if (o.scene === 'store') {
+    const { buildStore } = await import('../places/store');
+    place = await buildStore();
+    scene.add(place.group);
+    place.group.traverse((ob) => { ob.userData.game = { hour }; });
+    scene.add(groundPatch(SPOTS.store.x, SPOTS.store.z, 30, 1));
+    const spot = place.anchors.shopkeeper_spot;
+    place.group.updateMatrixWorld(true);
+    spot.getWorldPosition(stage);
+    stageYaw = new THREE.Euler().setFromQuaternion(spot.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y;
+  } else {
+    const c = SPOTS.campsite;
+    stage.set(c.x + 6, heightAt(c.x + 6, c.z + 6), c.z + 6);
+    stageYaw = 2.3;
+    scene.add(groundPatch(stage.x, stage.z, 40, 0.8));
+  }
+  for (const k of o.who ?? Object.keys(CAST)) {
+    const m = buildHuman(CAST[k](), { lazy: false });
+    m.root.visible = false;
+    scene.add(m.root);
+    people[k] = m;
+  }
+  for (let i = 0; i < 6; i++) step(1 / 30);
+  await new Promise((r) => setTimeout(r, 500));
+  // the dialogue camera on a fake game: you stand 1.3 m in front of whoever is on stage
+  const { CloseUp } = await import('../game/talk/closeup');
+  const you = stage.clone().add(new THREE.Vector3(Math.sin(stageYaw), 0, Math.cos(stageYaw)).multiplyScalar(1.35));
+  fake = { mode: 'walk', camera, scene, player: { pos: you }, R, store: o.scene === 'store' ? place : null, cabin: null, arms: null, flashlight: null, sky, hands: null, toolModel: () => null };
+  cu = new CloseUp(fake as unknown as Game);
+  return { tris: R.gl.info.render.triangles };
+};
+
+function show(who: string): HumanModel {
+  for (const [k, p] of Object.entries(people)) p.root.visible = k === who;
+  const m = people[who];
+  m.root.position.copy(stage);
+  m.root.rotation.y = stageYaw;
+  m.anim.play(place ? 'idle' : 'idle');
+  return m;
+}
+
+W.__face = async (o: { who: string; yaw?: number; dist?: number; mm?: number; up?: number; frames?: number; look?: boolean }) => {
+  const m = show(o.who);
+  const yaw = THREE.MathUtils.degToRad(o.yaw ?? 0), dist = o.dist ?? 0.95;
+  m.root.updateMatrixWorld(true);
+  const eye = new THREE.Vector3();
+  const a = stageYaw + yaw;
+  // settle the pose first, then frame the eyes
+  for (let i = 0; i < (o.frames ?? 20); i++) { if (o.look !== false) m.anim.lookAt(camera.position); step(1 / 30, false); }
+  m.bones.head.getWorldPosition(eye); eye.y += 0.08 * m.height / 1.75;
+  camera.position.set(eye.x + Math.sin(a) * dist, eye.y + (o.up ?? 0.02), eye.z + Math.cos(a) * dist);
+  camera.lookAt(eye.x, eye.y - 0.035, eye.z);
+  camera.fov = (2 * Math.atan(12 / (o.mm ?? 68)) * 180) / Math.PI;
+  camera.updateProjectionMatrix();
+  for (let i = 0; i < 4; i++) { if (o.look !== false) m.anim.lookAt(camera.position); step(1 / 30, i >= 2); }
+  return true;
+};
+W.__talk = async (o: { who: string; line?: string; tags?: string[]; frames?: number }) => {
+  const m = show(o.who);
+  for (let i = 0; i < 10; i++) step(1 / 30, false);
+  (fake as { mode: string }).mode = 'walk';
+  if (cu!.active) { cu!.release(); for (let i = 0; i < 40 && cu!.active; i++) step(1 / 20); }
+  cu!.person(m, { first: false });
+  cu!.line('npc', o.line ?? 'I am sorry. I was not there for the funeral.', new Set(o.tags ?? ['close']));
+  m.anim.talking = true;
+  cu!.snap();
+  for (let i = 0; i < (o.frames ?? 24); i++) step(1 / 30, i >= (o.frames ?? 24) - 3);
+  return cu!.shotKind;
+};
+W.__expr = (who: string, name: string) => { people[who]?.anim.expression(name, 0); };
+W.__talking = (who: string, on: boolean) => { if (people[who]) people[who].anim.talking = on; };
+W.__step = (n = 1) => { for (let i = 0; i < n; i++) step(1 / 30); };
+W.__people = people;
+/** debug: the head in plain grey clay (shape), or its texture without lighting */
+W.__plain = (who: string, mode: 'clay' | 'tex' | 'off') => {
+  const rig = people[who]?.human.faceRig as unknown as { mesh: THREE.SkinnedMesh } | null;
+  if (!rig) return;
+  const mats = rig.mesh.material as THREE.Material[];
+  const sk = mats[0] as THREE.MeshStandardMaterial;
+  const u = sk.userData as { map?: THREE.Texture | null };
+  if (u.map === undefined) u.map = sk.map;
+  sk.map = mode === 'clay' ? null : u.map!; sk.color.set(mode === 'clay' ? 0xb0aaa4 : 0xffffff);
+  sk.emissive.set(mode === 'tex' ? 0xffffff : 0x000000); sk.emissiveMap = mode === 'tex' ? u.map! : null;
+  sk.needsUpdate = true;
+};
+
+function onResize(): void { R.resize(); const [w, h] = R.internalSize; camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener('resize', onResize);
+onResize();
+W.__ready = true;
+void q; void ({} as LookId);

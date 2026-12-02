@@ -664,7 +664,8 @@ export class VehicleSim {
       const hill = clamp(this.groundPitch * 6 + this.loadK * 0.15, 0, 0.45);
       const up = lerp(2000, 4200, clamp(inp.throttle + hill, 0, 1));
       const dn = lerp(1100, 2300, clamp(inp.throttle + hill, 0, 1));
-      const rpmNow = Math.abs(wheelRpm * SPEC.ratios[this.autoGear - 1] * SPEC.final);
+      // the box reads road speed (a locked wheel under hard braking mustn't drop it into first at 50 km/h)
+      const rpmNow = Math.abs((this.fwdVel.v / R) * (60 / (2 * Math.PI)) * SPEC.ratios[this.autoGear - 1] * SPEC.final);
       if (this.autoGear > top) { this.autoGear = top; this.shiftTimer = 0.25; this.onShift?.(this.autoGear); }
       else if (rpmNow > up && this.autoGear < top && this.shiftTimer <= 0) { this.autoGear++; this.shiftTimer = 0.35; this.onShift?.(this.autoGear); }
       else if (rpmNow < dn && this.autoGear > 1 && this.shiftTimer <= 0) { this.autoGear--; this.shiftTimer = 0.25; this.onShift?.(this.autoGear); }
@@ -733,7 +734,12 @@ export class VehicleSim {
     const p = roadPath(spec.road);
     if (!p) { this.auto = null; return; }
     this.autoPath = p;
-    const t = spec.from ?? roadProject(p, this.pos.x, this.pos.z, p.len / 2);
+    // where we are on it: the nearest point of the whole road (the truck may be anywhere along it)
+    let t = spec.from ?? 0;
+    if (spec.from === undefined) {
+      let best = 1e18;
+      for (let i = 0; i < p.pts.length; i++) { const q = p.pts[i], d = (q.x - this.pos.x) ** 2 + (q.z - this.pos.z) ** 2; if (d < best) { best = d; t = p.s[i]; } }
+    }
     this.auto = { ...spec, t, done: false };
     this.stuckT = 0;
     this.body?.wakeUp();
@@ -772,7 +778,7 @@ export class VehicleSim {
     this.gear = 'D';
     this.handbrake = false;
     this.input.throttle = clamp(err * 0.55 + (err > 0 ? 0.15 : 0), 0, 1);
-    this.input.brake = clamp(-err * 0.5, 0, 1);
+    this.input.brake = clamp(-err * 0.35, 0, 0.55);   // a chauffeur's brake: firm, never locking the wheels
     // stuck (a log across the road, a ditch): after a while, lift it back onto the road a few metres on
     this.stuckT = vT > 2 && speed < 0.6 ? this.stuckT + dt : 0;
     if (this.stuckT > 3.5 && this.body) {

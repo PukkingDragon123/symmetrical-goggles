@@ -342,7 +342,7 @@ export function flannelMaterial(sett: Sett | undefined, fallback: THREE.Color): 
   const w = sett ? weave(sett) : null;
   const m = new THREE.MeshPhysicalMaterial({
     color: w ? 0xffffff : fallback, map: w?.map ?? null, roughness: 0.92, metalness: 0,
-    sheen: 1, sheenRoughness: 0.75, sheenColor: new THREE.Color(0.32, 0.26, 0.24), side: THREE.FrontSide,
+    sheen: 0.6, sheenRoughness: 0.8, sheenColor: new THREE.Color(0.22, 0.12, 0.1), side: THREE.FrontSide,
   });
   m.name = 'fp_flannel';
   m.userData.noMatte = true;

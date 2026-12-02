@@ -7,6 +7,8 @@ import { lookToSpec } from './spec';
 import { Human } from './gg/Human';
 import { NpcAnimator } from './anim';
 import { G } from '../gfx/globals';
+import { headData, headsReady, headsFailed } from './head/data'; // r7-faces
+import { HeadRig } from './head/rig'; // r7-faces
 
 /** the person's material, darkened and glossier when wet (G.uWet, rain) */
 export function wetMaterial<M extends THREE.Material>(m: M): M {
@@ -41,10 +43,16 @@ export interface HumanModel {
  * Build a person. lazy (default true): the detailed atlas is painted over the next few frames (a flat-coloured
  * placeholder shows meanwhile, GG's time-sliced painter) so spawning never hitches; human.finishPaint() forces it.
  */
-export function buildHuman(look: HumanLook | LookId, opts: { lazy?: boolean } = {}): HumanModel {
+export function buildHuman(look: HumanLook | LookId, opts: { lazy?: boolean; realHead?: boolean } = {}): HumanModel {
   const L = typeof look === 'string' ? makeLook(look) : look;
-  const human = new Human(lookToSpec(L), { lazy: opts.lazy ?? true });
+  // r7-faces: a real 3D head (MakeHuman CC0, ./head) instead of GG's box head, as soon as the head library is in
+  const real = opts.realHead ?? !headsFailed();
+  const human = new Human(lookToSpec(L), { lazy: opts.lazy ?? true, noHead: real });
   wetMaterial(human.mat);
+  if (real) {
+    const put = () => { if (!human.faceRig && human.root) { const d = headData(); if (d) human.faceRig = new HeadRig(human, L, d); } };
+    if (headData()) put(); else void headsReady.then(put);
+  }
   human.root.name = 'human:' + L.name;
   const anim = new NpcAnimator(human);
   anim.update(0);

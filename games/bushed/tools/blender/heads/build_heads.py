@@ -494,6 +494,9 @@ def masks_for(p):
 
 
 MK = np.array([masks_for(p) for p in HV], np.float32)
+# the same regions per decimated vertex (beard and moustache shells, hat lines)
+put('head:mask', (np.clip(np.array([masks_for(p) for p in DVn]), 0, 1) * 255).round(), np.uint16)
+manifest['masks'] = ['scalp', 'reced', 'beard', 'must', 'ruddy']
 FULLUV = np.zeros((len(ftri), 3, 2), np.float32)
 for k, tt in enumerate(ftuv):
     for j in range(3):
@@ -505,5 +508,10 @@ np.savez(os.path.join(WORK, 'uvmask.npz'), uv=FULLUV, tri=FTRI_LOCAL, masks=MK)
 while len(buf) % 4: buf.append(0)
 open(os.path.join(OUT, 'heads.bin'), 'wb').write(bytes(buf))
 manifest['bytes'] = len(buf)
+_old = os.path.join(OUT, 'heads.json')
+if os.path.exists(_old):   # keep what make_head_textures.py added
+    _o = json.load(open(_old))
+    for k in ('skins', 'eyes'):
+        if k in _o: manifest[k] = _o[k]
 json.dump(manifest, open(os.path.join(OUT, 'heads.json'), 'w'), indent=1)
 print('wrote', len(buf), 'bytes')

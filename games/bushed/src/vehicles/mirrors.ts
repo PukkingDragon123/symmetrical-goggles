@@ -12,14 +12,17 @@ export class Mirrors {
   readonly cam = new THREE.PerspectiveCamera(30, 3, 0.4, 170);
   private meshes: THREE.Mesh[] = [];
   private frame = 0;
-  private mat: THREE.MeshBasicMaterial;
+  private mat: THREE.MeshBasicMaterial | THREE.MeshStandardMaterial;
   enabled: boolean;
 
   constructor(private t: Truck, private gl: THREE.WebGLRenderer, private scene: THREE.Scene, private every: number, res: number) {
     this.enabled = every > 0;
     this.rt = this.enabled ? new THREE.WebGLRenderTarget(res * 3, res, { type: THREE.HalfFloatType, depthBuffer: true, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }) : null;
-    this.mat = new THREE.MeshBasicMaterial({ color: this.enabled ? 0xc8ccd0 : 0x4a5560, map: this.rt?.texture ?? null, name: 'mirror_glass', fog: false });
-    this.mat.userData.noMatte = true;
+    // off (low quality): a real mirror finish that reflects the sky (the world's environment), not a grey card
+    this.mat = this.enabled
+      ? new THREE.MeshBasicMaterial({ color: 0xc8ccd0, map: this.rt!.texture, name: 'mirror_glass', fog: false })
+      : new THREE.MeshStandardMaterial({ color: 0x5c6266, metalness: 1, roughness: 0.18, name: 'mirror_glass' });
+    this.mat.userData.noMatte = true; this.mat.userData.keepGloss = true;
     // the camera sits on the cab's roof at the back, looking down the bed and the road
     this.cam.position.set(0, 1.78, -0.62);
     this.cam.rotation.set(-0.06, Math.PI, 0);

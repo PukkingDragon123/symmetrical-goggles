@@ -922,6 +922,11 @@
    "offset": 732256,
    "type": "u16",
    "length": 1800
+  },
+  "head:mask": {
+   "offset": 735856,
+   "type": "u16",
+   "length": 7690
   }
  },
  "shapes": [
@@ -1098,7 +1103,14 @@
   "hair_thin"
  ],
  "eyeObj": "built at runtime",
- "bytes": 735856,
+ "masks": [
+  "scalp",
+  "reced",
+  "beard",
+  "must",
+  "ruddy"
+ ],
+ "bytes": 751236,
  "skins": [
   "young_m_light",
   "middle_m_light",

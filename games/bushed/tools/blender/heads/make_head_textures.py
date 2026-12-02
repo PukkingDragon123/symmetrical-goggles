@@ -121,14 +121,13 @@ def clean_scalp(img):
         ok = (bd > 0.03) & ~filled
         low[ok] = bn[ok] / bd[ok][:, None]
         filled |= ok
-    # pore detail: the high frequencies of a clean patch of skin, tiled with flips
-    ys, xs = np.where(FACE & (w > 0.99))
-    cy, cx = int(np.median(ys)), int(np.median(xs))
-    P = img[cy - 32:cy + 32, cx - 32:cx + 32]
-    hp = P - blur(P, 6)
-    tile = np.concatenate([np.concatenate([hp, hp[:, ::-1]], 1), np.concatenate([hp[::-1], hp[::-1, ::-1]], 1)], 0)
-    reps = (S // tile.shape[0] + 1, S // tile.shape[1] + 1, 1)
-    det = np.tile(tile, reps)[:S, :S]
+    # pore detail: noise matched to the fine grain of the face's own skin (a tiled patch would repeat visibly)
+    hf = img - blur(img, 1.2)
+    sd = np.array([hf[..., c][FACE].std() for c in range(3)], np.float32)
+    n = rng.normal(0, 1, img.shape[:2]).astype(np.float32)
+    n = blur(n, 0.7); n /= n.std() + 1e-6
+    n2 = blur(rng.normal(0, 1, img.shape[:2]).astype(np.float32), 3); n2 /= n2.std() + 1e-6
+    det = (n[..., None] * sd[None, None] * 0.9 + n2[..., None] * sd[None, None] * 0.6)
     clean = np.clip(low + det * 0.9, 0, 1)
     out = img * (1 - m[..., None]) + clean * m[..., None]
     # bleed the islands' edge colours outward so mipmaps never pull in the background
@@ -136,11 +135,12 @@ def clean_scalp(img):
     cov[:, mainw:] = True   # the other panels are solid
     fill = out.copy()
     acc = np.zeros(img.shape[:2], bool) | cov
-    for r in (2, 5, 12, 30):
+    for r in (2, 5, 12, 30, 80):
         bn, bd = blur(out * cov[..., None], r), blur(cov.astype(np.float32), r)
-        ok = (bd > 0.02) & ~acc
+        ok = (bd > 0.01) & ~acc
         fill[ok] = bn[ok] / bd[ok][:, None]
         acc |= ok
+    fill[~acc] = out[FACE].mean(0)
     out = np.where(cov[..., None], out, fill)
     return out, img, hair
 

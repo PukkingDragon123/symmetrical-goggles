@@ -777,7 +777,10 @@ export class CookingStation extends Station {
     const meats = meatIds();
     const table = [...TABLE_ORDER, ...meats.filter((m) => !TABLE_ORDER.includes(m)), 'kindling'];
     const put = (id: string, pos: THREE.Vector3, yaw: number, fit: number, obj?: THREE.Object3D) => {
-      const o = obj ?? (id === 'bannock_mix' ? buildMixSack() : meats.includes(id) ? buildMeatPack() : buildProduct(id));
+      // one product that fails to build (packaging is rebuilt elsewhere) must not empty the whole pantry
+      let o: THREE.Object3D;
+      try { o = obj ?? (id === 'bannock_mix' ? buildMixSack() : meats.includes(id) ? buildMeatPack() : buildProduct(id)); }
+      catch (e) { console.warn('[kitchen] no model for', id, e); o = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.12, 10), new THREE.MeshStandardMaterial({ color: 0xb0a080, roughness: 0.8 })); m.position.y = 0.06; o.add(m); }
       // scale wide things down to their slot
       const b = new THREE.Box3().setFromObject(o);
       const sz = b.getSize(_t1);

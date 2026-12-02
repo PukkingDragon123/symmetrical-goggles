@@ -1,0 +1,431 @@
+// r7-faces: a real head for a person. The MakeHuman CC0 head (decimated to ~3k triangles), shaped per person from
+// sparse shape deltas (sex, age, build, the look's face), skinned to GG's neck and head bones (so it keeps every
+// walk, gesture and look-at), with morph targets for the face (jaw, blinks, smile, frown, brows, pucker, squint...),
+// eyeballs that turn toward what the person looks at, eyebrow and eyelash cards, hair cards, beard and moustache
+// shells, glasses and hats. One skinned mesh (skin, cards, beard, hair as material groups) + two eyes + extras.
+//
+//   const rig = attachHead(human, look);       // human: the GG Human built with { noHead: true }
+//   human.faceRig = rig;                        // Human.updateFace drives rig.update() every frame
+import * as THREE from 'three';
+import type { Human } from '../gg/Human';
+import type { Expr } from '../gg/types';
+import type { HumanLook } from '../looks';
+import { BONE_INDEX } from '../gg/body';
+import { headData, headTex, type HeadData } from './data';
+import { recipe, type HeadRecipe } from './params';
+import { skinTexture } from './skin';
+import { buildGlasses, buildHat, hatLine } from './extras';
+import { crunchTexture } from '../../gfx/crunch';
+import { G } from '../../gfx/globals';
+
+// morph targets the rig drives (MakeHuman expression units)
+const MORPHS = ['jaw', 'blinkL', 'blinkR', 'smile', 'frown', 'browUp', 'browDown', 'browInner', 'pucker', 'squint', 'wideEyes', 'sneer', 'wide', 'part'] as const;
+type Morph = typeof MORPHS[number];
+
+const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _m = new THREE.Matrix4(), _e = new THREE.Euler(), _q = new THREE.Quaternion();
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+// ------------------------------------------------------------------------------------------------ shared pieces
+let eyeGeo: THREE.BufferGeometry | null = null;
+/** a unit eyeball looking down +z: a sphere with the cornea bulging in front, the iris mapped from the front */
+function eyeGeometry(): THREE.BufferGeometry {
+  if (eyeGeo) return eyeGeo;
+  const g = new THREE.SphereGeometry(1, 22, 14);
+  g.rotateX(Math.PI / 2);   // poles on z: the front pole is the pupil
+  const p = g.attributes.position as THREE.BufferAttribute, uv = g.attributes.uv as THREE.BufferAttribute;
+  const c0 = Math.cos(0.72);
+  for (let i = 0; i < p.count; i++) {
+    let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    // the iris disc as seen from the front (0.49 of the radius) fills 0.25 of the texture's width around its centre
+    uv.setXY(i, 0.5 + x * 0.505, 0.5 + y * 0.505);
+    if (z > c0) { const k = 1 + 0.075 * Math.pow((z - c0) / (1 - c0), 1.6); x *= k; y *= k; z *= k; }
+    p.setXYZ(i, x, y, z);
+  }
+  g.computeVertexNormals();
+  eyeGeo = g;
+  return g;
+}
+const eyeMats = new Map<string, THREE.MeshPhysicalMaterial>();
+function eyeMaterial(k: string): THREE.MeshPhysicalMaterial {
+  let m = eyeMats.get(k);
+  if (!m) {
+    const t = crunchTexture(headTex('eye_' + k + '.jpg'));
+    m = new THREE.MeshPhysicalMaterial({ map: t, color: 0xe6e2de, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.2 });
+    m.name = 'eye:' + k;
+    eyeMats.set(k, m);
+  }
+  return m;
+}
+const cardTex = new Map<string, THREE.Texture>();
+/** brows (left half) + lashes (right half) in one texture: one draw call for both */
+function cardsTexture(brow: string, lash: string): THREE.Texture {
+  const key = brow + '|' + lash;
+  let t = cardTex.get(key);
+  if (t) return t;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const load = (f: string) => new Promise<HTMLImageElement>((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = 'assets/humans/' + f; });
+  Promise.all([load('brow_' + brow + '.png'), load('lash_' + lash + '.png')]).then(([a, b]) => {
+    const g = c.getContext('2d')!;
+    g.drawImage(a, 0, 0, 256, 256); g.drawImage(b, 256, 0, 256, 256);
+    tex.needsUpdate = true;
+    crunchTexture(tex);
+  }).catch(() => { /* no cards */ });
+  cardTex.set(key, tex);
+  return tex;
+}
+
+// ------------------------------------------------------------------------------------------------ the rig
+export class HeadRig {
+  readonly mesh: THREE.SkinnedMesh;
+  readonly eyes: THREE.Mesh[] = [];
+  readonly extras: THREE.Object3D[] = [];
+  readonly R: HeadRecipe;
+  private mi: number[];
+  private cur = new Float32Array(MORPHS.length);
+  private eyeAim = [0, 0];
+  private eyeRest: THREE.Vector3[] = [];
+  private lids = 0;
+  private skinMat: THREE.MeshStandardMaterial;
+  private mats: THREE.Material[] = [];
+  private eyeLocal = new THREE.Vector3();
+
+  constructor(readonly human: Human, look: HumanLook, d: HeadData) {
+    const P = human.P, J = human.J, spec = human.spec;
+    const R = this.R = recipe(look, spec.skin, d.man.skins || [], d.man.eyes || []);
+    const c = d.man.counts, ND = c.head, NR = d.rows;
+    // ---- shape: neutral + the person's deltas (metres, MakeHuman space)
+    const rows = new Float32Array(d.arr('neutral') as Float32Array);
+    for (const [k, w] of Object.entries(R.w)) {
+      const dd = d.deltas.get(k);
+      if (!dd) continue;
+      for (let n = 0; n < dd.i.length; n++) { const r = dd.i[n] * 3, q = n * 3; rows[r] += dd.v[q] * w; rows[r + 1] += dd.v[q + 1] * w; rows[r + 2] += dd.v[q + 2] * w; }
+    }
+    // ---- fit to GG's proportions: crown-to-chin = the head height, chin on GG's chin, the skull centred on GG's
+    const L = (n: string) => { const r = d.lm[n] * 3; return new THREE.Vector3(rows[r], rows[r + 1], rows[r + 2]); };
+    const crown = L('crown'), chin = L('chin'), occ = L('occiput'), brow = L('browMid');
+    const s = (P.crown - P.chin) * (R.kid ? 0.93 : 0.94) / (crown.y - chin.y);
+    const czMH = (occ.z + brow.z) / 2;
+    const ty = P.chin + 0.006 * P.hu / 0.24, tz = P.hcz + 0.01 * P.hu / 0.24;
+    for (let i = 0; i < NR; i++) {
+      const r = i * 3;
+      rows[r] = rows[r] * s; rows[r + 1] = (rows[r + 1] - chin.y) * s + ty; rows[r + 2] = (rows[r + 2] - czMH) * s + tz;
+    }
+    const lm = (n: string, out = new THREE.Vector3()) => { const r = d.lm[n] * 3; return out.set(rows[r], rows[r + 1], rows[r + 2]); };
+    // expression deltas, scaled
+    const ex: Float32Array[] = MORPHS.map((k) => {
+      const a = new Float32Array(NR * 3), dd = d.deltas.get(k);
+      if (dd) for (let n = 0; n < dd.i.length; n++) { const r = dd.i[n] * 3, q = n * 3; a[r] = dd.v[q] * s; a[r + 1] = dd.v[q + 1] * s; a[r + 2] = dd.v[q + 2] * s; }
+      return a;
+    });
+    // ---- head vertex normals (smooth across UV seams) for the base and every morph
+    const tris = d.arr('head:tris') as Uint16Array;
+    const rowNormals = (X: Float32Array) => {
+      const N = new Float32Array(ND * 3);
+      for (let t = 0; t < tris.length; t += 3) {
+        const a = tris[t] * 3, b = tris[t + 1] * 3, cc = tris[t + 2] * 3;
+        const e1x = X[b] - X[a], e1y = X[b + 1] - X[a + 1], e1z = X[b + 2] - X[a + 2];
+        const e2x = X[cc] - X[a], e2y = X[cc + 1] - X[a + 1], e2z = X[cc + 2] - X[a + 2];
+        const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+        for (const v of [a, b, cc]) { N[v] += nx; N[v + 1] += ny; N[v + 2] += nz; }
+      }
+      for (let i = 0; i < ND * 3; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; }
+      return N;
+    };
+    const N0 = rowNormals(rows);
+    const NM = ex.map((a) => { const X = new Float32Array(rows); for (let i = 0; i < ND * 3; i++) X[i] += a[i]; return rowNormals(X); });
+
+    // ---- the geometry, built group by group
+    const pos: number[] = [], nrm: number[] = [], uv: number[] = [], col: number[] = [], skI: number[] = [], skW: number[] = [], idx: number[] = [];
+    const mpos: number[][] = MORPHS.map(() => []), mnrm: number[][] = MORPHS.map(() => []);
+    const groups: { start: number; count: number; mat: number }[] = [];
+    const bHead = BONE_INDEX.head, bNeck = BONE_INDEX.neck, bChest = BONE_INDEX.chest;
+    const yNeck = J.neck[1], yHead = J.head[1];
+    const pushV = (x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, cr: number, cg: number, cb: number, ca: number, skin: boolean) => {
+      pos.push(x, y, z); nrm.push(nx, ny, nz); uv.push(u, v); col.push(cr, cg, cb, ca);
+      if (skin) {
+        // the neck blends chest -> neck -> head; the jaw and the face ride the head (a plane tilted up toward the nape)
+        const yy = y + (z - P.hcz) * 0.45;
+        const h = smooth(yNeck + (yHead - yNeck) * 0.45, yHead - (yHead - yNeck) * 0.05, yy);
+        const lo = smooth(yNeck + 0.01, yNeck - 0.035, y) * (1 - h);
+        skI.push(bHead, bNeck, bChest, 0); skW.push(h, Math.max(0, 1 - h - lo), lo, 0);
+      } else { skI.push(bHead, 0, 0, 0); skW.push(1, 0, 0, 0); }
+      return pos.length / 3 - 1;
+    };
+    const group = (start: number, mat: number) => { groups.push({ start, count: idx.length - start, mat }); };
+
+    // 0: skin (+ teeth and tongue in their patches)
+    const vmap = d.arr('head:vmap') as Uint16Array, huv = d.arr('head:uv') as Float32Array, hidx = d.arr('head:index') as Uint16Array;
+    const base = 0;
+    for (let i = 0; i < vmap.length; i++) {
+      const r = vmap[i], q = r * 3;
+      const isHead = r < ND;
+      const nx = isHead ? N0[q] : 0, ny = isHead ? N0[q + 1] : 0, nz = isHead ? N0[q + 2] : 1;
+      pushV(rows[q], rows[q + 1], rows[q + 2], nx, ny, nz, huv[i * 2], huv[i * 2 + 1], 1, 1, 1, 1, true);
+      for (let k = 0; k < MORPHS.length; k++) {
+        mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]);
+        if (isHead) mnrm[k].push(NM[k][q] - nx, NM[k][q + 1] - ny, NM[k][q + 2] - nz); else mnrm[k].push(0, 0, 0);
+      }
+    }
+    for (let t = 0; t < hidx.length; t++) idx.push(base + hidx[t]);
+    group(0, 0);
+
+    // bound attachments: p = A + u (B - A) + v (C - A) + h s n   (A, B, C: head rows)
+    const evalBound = (bind: Float32Array, i: number, X: Float32Array, dx: Float32Array | null, out: THREE.Vector3, nOut?: THREE.Vector3) => {
+      const t = bind[i * 4] | 0, u = bind[i * 4 + 1], v = bind[i * 4 + 2], h = bind[i * 4 + 3] * s;
+      const a = tris[t * 3] * 3, b = tris[t * 3 + 1] * 3, cc = tris[t * 3 + 2] * 3;
+      const g = (k: number) => X[k] + (dx ? dx[k] : 0);
+      const ax = g(a), ay = g(a + 1), az = g(a + 2);
+      const e1x = g(b) - ax, e1y = g(b + 1) - ay, e1z = g(b + 2) - az, e2x = g(cc) - ax, e2y = g(cc + 1) - ay, e2z = g(cc + 2) - az;
+      let nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+      const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+      out.set(ax + u * e1x + v * e2x + h * nx, ay + u * e1y + v * e2y + h * ny, az + u * e1z + v * e2z + h * nz);
+      if (nOut) {
+        // smooth: the vertex normals of the triangle, interpolated
+        const w0 = 1 - u - v;
+        nOut.set(N0[a] * w0 + N0[b] * u + N0[cc] * v, N0[a + 1] * w0 + N0[b + 1] * u + N0[cc + 1] * v, N0[a + 2] * w0 + N0[b + 2] * u + N0[cc + 2] * v).normalize();
+      }
+      return out;
+    };
+    const attach = (name: string, matI: number, rgb: number[], uvMap: (u: number, v: number) => [number, number], morphs: boolean, keep?: (p: THREE.Vector3) => boolean, normalMix = 1) => {
+      if (!d.has('a:' + name + ':bind')) return;
+      const bind = d.arr('a:' + name + ':bind') as Float32Array, auv = d.arr('a:' + name + ':uv') as Float32Array, aidx = d.arr('a:' + name + ':index') as Uint16Array;
+      const n = auv.length / 2, start = idx.length, first = pos.length / 3;
+      const P0: THREE.Vector3[] = [];
+      for (let i = 0; i < n; i++) {
+        const p = evalBound(bind, i, rows, null, new THREE.Vector3(), _v2);
+        P0.push(p);
+        const [uu, vv] = uvMap(auv[i * 2], auv[i * 2 + 1]);
+        pushV(p.x, p.y, p.z, _v2.x, _v2.y, _v2.z, uu, vv, rgb[0], rgb[1], rgb[2], 1, false);
+        for (let k = 0; k < MORPHS.length; k++) {
+          if (morphs) { const q = evalBound(bind, i, rows, ex[k], _v); mpos[k].push(q.x - p.x, q.y - p.y, q.z - p.z); }
+          else mpos[k].push(0, 0, 0);
+          mnrm[k].push(0, 0, 0);
+        }
+      }
+      // hair cards: their own geometric normals blended with the scalp's (volume, but lit like the head)
+      if (normalMix < 1) {
+        const gn = new Float32Array(n * 3);
+        for (let t = 0; t < aidx.length; t += 3) {
+          const a = P0[aidx[t]], b = P0[aidx[t + 1]], cc = P0[aidx[t + 2]];
+          _v.subVectors(b, a).cross(_v2.subVectors(cc, a));
+          for (const k of [aidx[t], aidx[t + 1], aidx[t + 2]]) { gn[k * 3] += _v.x; gn[k * 3 + 1] += _v.y; gn[k * 3 + 2] += _v.z; }
+        }
+        for (let i = 0; i < n; i++) {
+          _v.set(gn[i * 3], gn[i * 3 + 1], gn[i * 3 + 2]).normalize();
+          const o = (first + i) * 3;
+          _v2.set(nrm[o], nrm[o + 1], nrm[o + 2]);
+          if (_v.dot(_v2) < 0) _v.negate();
+          _v.lerp(_v2, normalMix).normalize();
+          nrm[o] = _v.x; nrm[o + 1] = _v.y; nrm[o + 2] = _v.z;
+        }
+      }
+      for (let t = 0; t < aidx.length; t += 3) {
+        if (keep && !(keep(P0[aidx[t]]) && keep(P0[aidx[t + 1]]) && keep(P0[aidx[t + 2]]))) continue;
+        idx.push(first + aidx[t], first + aidx[t + 1], first + aidx[t + 2]);
+      }
+      if (idx.length > start) group(start, matI);
+    };
+    // 1: brows + lashes (one texture: brows left half, lashes right half)
+    const bc = R.browCol.map((v) => v / 255);
+    const brStart = idx.length;
+    attach('brow_' + R.brow, 1, bc, (u, v) => [u * 0.5, v], true);
+    attach('lash_' + R.lash, 1, [1, 1, 1], (u, v) => [0.5 + u * 0.5, v], true);
+    if (groups.length && groups[groups.length - 1].mat === 1 && groups.length > 2 && groups[groups.length - 2].mat === 1) {
+      // merge the two card groups into one draw
+      const b2 = groups.pop()!, b1 = groups.pop()!; groups.push({ start: b1.start, count: b1.count + b2.count, mat: 1 });
+    }
+    void brStart;
+    // 2: beard and moustache shells
+    const hatKind = spec.hat?.kind || null;
+    const hl = hatKind ? hatLine(lm('browMid').y, P.hu, hatKind) : Infinity;
+    this.beard(d, rows, N0, ex, s, pushV, mpos, mnrm, idx, group);
+    // 3: hair cards (under a hat: only what hangs below the band)
+    if (R.hair) {
+      const hc = R.hairCol.map((v) => v / 255);
+      const name = 'hair_' + R.hair;
+      attach(name, 3, hc, (u, v) => [u, v], false, hatKind ? (p) => p.y < hl - 0.004 || (R.hair === 'ponytail' && p.z < P.hcz - P.hd * 0.7 && p.y < hl + 0.02) : undefined, 0.55);
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+    geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(skI, 4));
+    geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(skW, 4));
+    geo.setIndex(idx);
+    geo.morphAttributes.position = mpos.map((a) => new THREE.Float32BufferAttribute(a, 3));
+    geo.morphAttributes.normal = mnrm.map((a) => new THREE.Float32BufferAttribute(a, 3));
+    geo.morphTargetsRelative = true;
+    for (const g of groups) geo.addGroup(g.start, g.count, g.mat);
+    geo.computeBoundingSphere();
+
+    // ---- materials
+    const sk = skinTexture(d, R);
+    const skinMat = this.skinMat = new THREE.MeshStandardMaterial({ map: sk.tex, roughness: 0.58, metalness: 0 });
+    skinMat.name = 'head:skin';
+    const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
+    cardsMat.name = 'head:cards';
+    const beardTex = headTex('beard.png'); beardTex.wrapS = beardTex.wrapT = THREE.RepeatWrapping;
+    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75 });
+    beardMat.name = 'head:beard';
+    const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, vertexColors: true, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.7 });
+    hairMat.name = 'head:hair';
+    for (const m of [skinMat, cardsMat, beardMat, hairMat]) wetHead(m);
+    this.mats = [skinMat, cardsMat, beardMat, hairMat];
+    const mesh = this.mesh = new THREE.SkinnedMesh(geo, this.mats);
+    mesh.name = 'head';
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    mesh.frustumCulled = false;
+    human.root.add(mesh);
+    mesh.bind(human.mesh.skeleton, human.mesh.bindMatrix);
+    this.mi = MORPHS.map((_, i) => i);
+    mesh.morphTargetInfluences = new Array(MORPHS.length).fill(0);
+
+    // ---- eyes: children of the head bone, at the eye centres (rest pose: bones are axis-aligned)
+    const er = d.man.eyeRadius * s * 0.97;
+    for (const n of ['eyeL', 'eyeR']) {
+      const e = new THREE.Mesh(eyeGeometry(), eyeMaterial(R.eye));
+      const c0 = lm(n);
+      e.position.set(c0.x - J.head[0], c0.y - J.head[1], c0.z - J.head[2]);
+      e.scale.setScalar(er);
+      e.name = n;
+      e.castShadow = false; e.receiveShadow = true;
+      human.b.head.add(e);
+      this.eyes.push(e);
+      this.eyeRest.push(e.position.clone());
+    }
+    this.eyeLocal.copy(this.eyeRest[0]).add(this.eyeRest[1]).multiplyScalar(0.5);
+    // ---- glasses and a hat (rigid on the head bone)
+    const headJ = new THREE.Vector3(J.head[0], J.head[1], J.head[2]);
+    if (spec.glasses) { const gl = buildGlasses(spec.glasses, { eyeL: lm('eyeL'), eyeR: lm('eyeR'), earL: lm('earL'), earR: lm('earR'), noseTip: lm('noseTip'), browMid: lm('browMid'), occiput: lm('occiput'), eyeR0: er }, headJ); human.b.head.add(gl); this.extras.push(gl); }
+    if (spec.hat) { const h = buildHat(spec.hat, { P, rows, ND, browY: lm('browMid').y, zc: tz, earL: lm('earL'), earR: lm('earR'), hair: !!R.hair }, headJ); if (h) { human.b.head.add(h); this.extras.push(h); } }
+  }
+
+  /** beard + moustache shells: offset copies of the jaw / upper lip, strands alpha-cut, thinning outward */
+  private beard(d: HeadData, rows: Float32Array, N0: Float32Array, ex: Float32Array[], s: number,
+    pushV: (x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, cr: number, cg: number, cb: number, ca: number, skin: boolean) => number,
+    mpos: number[][], mnrm: number[][], idx: number[], group: (start: number, mat: number) => void): void {
+    const R = this.R, P = this.human.P;
+    const tris = d.arr('head:tris') as Uint16Array, mask = d.arr('head:mask') as Uint16Array;
+    const ND = d.man.counts.head;
+    const mouth = new THREE.Vector3(rows[d.lm.mouth * 3], rows[d.lm.mouth * 3 + 1], rows[d.lm.mouth * 3 + 2]);
+    const layers: { m: number; len: number; drop: number; shells: number }[] = [];
+    if (R.beardLen > 0) layers.push({ m: 2, len: R.beardLen, drop: R.beardDrop, shells: R.beardLen > 0.013 ? 6 : 4 });
+    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.007 : 0.0035, drop: R.must === 'walrus' ? 0.009 : 0.002, shells: R.must === 'walrus' ? 5 : 3 });
+    if (!layers.length) return;
+    const start = idx.length;
+    const cx = 0, cz = P.hcz;
+    for (const Ly of layers) {
+      const mk = (r: number) => mask[r * 5 + Ly.m] / 255;
+      const sel: number[] = [];
+      for (let t = 0; t < tris.length; t += 3) if (mk(tris[t]) > 0.04 && mk(tris[t + 1]) > 0.04 && mk(tris[t + 2]) > 0.04 && Math.max(mk(tris[t]), mk(tris[t + 1]), mk(tris[t + 2])) > 0.2) sel.push(t);
+      const used = new Map<number, number>();
+      for (const t of sel) for (let k = 0; k < 3; k++) used.set(tris[t + k], 0);
+      for (let sh = 1; sh <= Ly.shells; sh++) {
+        const f = sh / Ly.shells;
+        for (const r of used.keys()) {
+          const q = r * 3, m = mk(r);
+          const x = rows[q], y = rows[q + 1], z = rows[q + 2];
+          const nx = N0[q], ny = N0[q + 1], nz = N0[q + 2];
+          // below the mouth and in front, a long beard hangs down and a little forward
+          const under = Ly.m === 2 ? smooth(mouth.y - 0.01, mouth.y - 0.05, y) * smooth(-0.02, 0.03, z - cz) : 0;
+          const L = Ly.len * Math.sqrt(m) * f;
+          const drop = Ly.drop * f * f * (Ly.m === 3 ? 1 : under * (0.4 + 0.6 * m));
+          const px = x + nx * L, py = y + ny * L - drop, pz = z + nz * L + drop * 0.25;
+          const th = Math.atan2(x - cx, z - cz);
+          const shade = 0.55 + 0.45 * f;
+          const a = m * (1.12 - 0.62 * f);
+          const id = pushV(px, py, pz, nx, ny, nz, th * 1.9 + sh * 0.37, -py * 5.2 + sh * 0.13, shade, shade, shade, a, false);
+          used.set(r, id);
+          for (let k = 0; k < MORPHS.length; k++) { mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]); mnrm[k].push(0, 0, 0); }
+        }
+        for (const t of sel) idx.push(used.get(tris[t])!, used.get(tris[t + 1])!, used.get(tris[t + 2])!);
+      }
+    }
+    void ND; void s;
+    if (idx.length > start) group(start, 2);
+  }
+
+  /**
+   * Every frame (from Human.updateFace): the expression -> morph weights (eased), blinks, the eyes on what the
+   * person looks at (or their glances and darts), the jaw with the syllables.
+   */
+  update(E: Expr, blink: number, eyeX: number, eyeY: number, dt: number, target: THREE.Vector3 | null): void {
+    const want = this.cur;
+    const tgt = (k: Morph, v: number, rate: number) => {
+      const i = MORPHS.indexOf(k);
+      want[i] += (v - want[i]) * Math.min(1, dt * rate);
+    };
+    const open = Math.max(0, E.open);
+    tgt('jaw', clamp(open * 0.11, 0, 0.55), 26);
+    tgt('part', clamp(open * 0.35 + E.teeth * 0.2, 0, 0.8), 26);
+    tgt('pucker', clamp(E.round * 0.55, 0, 0.7), 20);
+    tgt('smile', clamp(E.corner * 0.33, 0, 0.85), 10);
+    tgt('frown', clamp(-E.corner * 0.42, 0, 0.7), 10);
+    tgt('squint', clamp(E.cheek * 0.38, 0, 0.6), 10);
+    tgt('browUp', clamp(E.brow * 0.34, 0, 0.95), 10);
+    tgt('browDown', clamp(-E.brow * 0.7 + E.furrow * 0.55 + Math.max(0, -E.inner) * 0.2, 0, 0.9), 10);
+    tgt('browInner', clamp(E.inner * 0.33, 0, 0.8), 10);
+    tgt('wideEyes', clamp((E.upper - 1) * 1.8, 0, 0.7), 12);
+    tgt('sneer', clamp(E.sneer * 0.35, 0, 0.5), 10);
+    tgt('wide', clamp((E.mouthW - 1) * 2.4, 0, 0.5), 14);
+    // lids: the blink, a sleepy droop, and following the eyes down a little
+    const droop = clamp((1 - E.upper) * 0.55, 0, 0.5) + clamp(-this.eyeAim[1] * 0.9, 0, 0.18);
+    const lid = Math.max(blink, droop);
+    this.lids += (lid - this.lids) * Math.min(1, dt * (blink > this.lids ? 60 : 30));
+    want[MORPHS.indexOf('blinkL')] = this.lids; want[MORPHS.indexOf('blinkR')] = this.lids;
+    const inf = this.mesh.morphTargetInfluences!;
+    for (let i = 0; i < want.length; i++) inf[this.mi[i]] = want[i];
+    // eyes
+    let yaw = clamp(eyeX * 0.11, -0.5, 0.5), pitch = clamp(-eyeY * 0.08 + 0.02, -0.35, 0.3);
+    if (target) {
+      const hb = this.human.b.head;
+      _m.copy(hb.matrixWorld).invert();
+      _v.copy(target).applyMatrix4(_m).sub(this.eyeLocal);
+      const yawT = Math.atan2(_v.x, _v.z), pitchT = Math.atan2(_v.y, Math.hypot(_v.x, _v.z));
+      if (Math.abs(yawT) < 1.2) { yaw = clamp(yawT + eyeX * 0.012, -0.55, 0.55); pitch = clamp(pitchT, -0.4, 0.32); }
+    }
+    const k = Math.min(1, dt * 22);
+    this.eyeAim[0] += (yaw - this.eyeAim[0]) * k; this.eyeAim[1] += (pitch - this.eyeAim[1]) * k;
+    for (let i = 0; i < 2; i++) {
+      // a touch of convergence when the target is close
+      const conv = target ? clamp(0.06 / Math.max(0.3, _v.length()), 0, 0.08) * (i === 0 ? -1 : 1) : 0;
+      _e.set(-this.eyeAim[1], this.eyeAim[0] + conv, 0, 'YXZ');
+      this.eyes[i].quaternion.setFromEuler(_e);
+    }
+    void _q;
+  }
+
+  dispose(): void {
+    this.mesh.removeFromParent();
+    this.mesh.geometry.dispose();
+    for (const m of this.mats) m.dispose();
+    this.skinMat.map?.dispose();
+    for (const e of this.eyes) e.removeFromParent();
+    for (const x of this.extras) { x.removeFromParent(); x.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) m.geometry.dispose(); }); }
+  }
+}
+
+/** darker and glossier in the rain (G.uWet), like the body */
+function wetHead<M extends THREE.MeshStandardMaterial>(m: M): M {
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uWet = G.uWet;
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uWet;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uWet;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, uWet * 0.6);');
+  };
+  m.customProgramCacheKey = () => 'bushedHead';
+  return m;
+}
+
+/** build a person's head now if the library is loaded (null otherwise) */
+export function attachHead(human: Human, look: HumanLook): HeadRig | null {
+  const d = headData();
+  if (!d) return null;
+  return new HeadRig(human, look, d);
+}

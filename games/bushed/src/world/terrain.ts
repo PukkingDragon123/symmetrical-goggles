@@ -629,6 +629,9 @@ const TERRAIN_MAP = /* glsl */`
   float gate = smoothstep(0.5, 0.72, tvn(wp * 0.3 + 5.0)) * (0.7 + 0.3 * tvn(wp * 1.1));
   float pool = rutMask * gate * (0.35 + 0.75 * damp) + wr.b * (0.55 + 0.45 * gate) + siteWet * 0.3 * vSite.w * gate + mk.g * 0.4 * damp;
   float puddle = smoothstep(0.6, 0.68, pool + uWet * 0.2 - hgt * 0.3) * step(camD, 120.0);
+  // no standing puddles at or under the lake's level: the lake is the water there (they mirrored the sky as white
+  // blots on the shallows)
+  puddle *= smoothstep(${(WORLD.waterY + 0.08).toFixed(2)}, ${(WORLD.waterY + 0.45).toFixed(2)}, vWPos.y);
   terr = mix(terr, terr * 0.35 + vec3(0.01, 0.012, 0.012), puddle);
   terr = mix(terr, vec3(0.86, 0.9, 0.95), uSnow * smoothstep(0.55, 0.75, vWNor.y));
   diffuseColor.rgb *= terr;
@@ -722,7 +725,7 @@ export class Terrain {
             totalEmissiveRadiance += probeSky(rr) * F * puddle * 0.55;
           }`);
     };
-    this.material.customProgramCacheKey = () => 'terrain-v5';
+    this.material.customProgramCacheKey = () => 'terrain-v6';
   }
 
   /**
