@@ -456,7 +456,8 @@ function glb(url: string): Promise<THREE.Object3D | null> {
         m.castShadow = true; m.receiveShadow = true;
         for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
           const sm = mt as THREE.MeshStandardMaterial;
-          for (const t of [sm.map, sm.normalMap, sm.roughnessMap, sm.metalnessMap, sm.aoMap]) if (t) { t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; }
+          // r7-crunch: crisp texels up close, smooth far
+          for (const t of [sm.map, sm.normalMap, sm.roughnessMap, sm.metalnessMap, sm.aoMap]) if (t) { t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.NearestFilter; t.needsUpdate = true; }
         }
       });
       return g.scene as THREE.Object3D;

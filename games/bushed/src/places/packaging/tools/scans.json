@@ -2,49 +2,49 @@
  "onion": {
   "src": "onion/model.gltf",
   "size": 0.078,
-  "faces": 2500,
-  "tex": 512
+  "faces": 700,
+  "tex": 256
  },
  "potato": {
   "src": "potato/model.glb",
   "size": 0.095,
-  "faces": 1500,
-  "tex": 512
+  "faces": 500,
+  "tex": 256
  },
  "carrot": {
   "src": "carrot/model.glb",
   "size": 0.19,
-  "faces": 2400,
-  "tex": 512
+  "faces": 900,
+  "tex": 256
  },
  "garlic": {
   "src": "garlic/model.glb",
   "size": 0.062,
-  "faces": 2200,
-  "tex": 512
+  "faces": 700,
+  "tex": 256
  },
  "bread": {
   "src": "bread/model.glb",
   "size": 0.19,
-  "faces": 3000,
-  "tex": 1024
+  "faces": 1200,
+  "tex": 256
  },
  "meat": {
   "src": "meat/model.glb",
   "size": 0.15,
-  "faces": 2000,
-  "tex": 512
+  "faces": 900,
+  "tex": 256
  },
  "rucksack": {
   "src": "ruck_a/model.glb",
   "size": 0.6,
-  "faces": 8000,
-  "tex": 1024
+  "faces": 1474,
+  "tex": 512
  },
  "sausage": {
   "src": "sausage/model.glb",
   "size": 0.13,
-  "faces": 1500,
-  "tex": 512
+  "faces": 500,
+  "tex": 256
  }
 }

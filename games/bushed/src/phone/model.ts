@@ -35,6 +35,7 @@ function caseTexture(): THREE.Texture {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
+  t.magFilter = THREE.NearestFilter;   // r7-crunch: the case's texels (the screen stays crisp)
   return t;
 }
 

@@ -1,5 +1,6 @@
 // Grosnez's materials: Poly Haven photo-scanned PBR sets (CC0: albedo with the scan's AO, normal, roughness; see
-// tools/blender/town/fetch_textures.py), full resolution, trilinear/anisotropic. Every town material shares one shader
+// tools/blender/town/fetch_textures.py) at the game's realistic low-poly density (~192 px/m), nearest magnification,
+// trilinear/anisotropic minification (r7-crunch). Every town material shares one shader
 // patch: soft large-scale variation (paint that faded unevenly), road grime and rain splash darkening the bottom 60 cm
 // of walls, sky reflections from the renderer's sky probe (G.uSkyProbe) with a Fresnel term (the materials have no
 // environment map of their own), and on the asphalt the damp of the last rain: darker, smoother, puddles that mirror
@@ -74,7 +75,8 @@ export const uTownGround = { value: 0 };
 /** a town texture: colour (sRGB), or a data map (linear) with suffix '_n' (normal, the default) or '_r' (roughness) */
 function townTex(name: string, data: boolean, tile: number, suffix = '_n'): THREE.Texture {
   const path = name.startsWith('../') ? name.slice(3) : `town/${name}${data ? suffix : ''}.jpg`;
-  const t = loadTex(path, { repeat: true, srgb: !data });
+  // r7-crunch: realistic low-poly texels (nearest up close, trilinear + anisotropic far); crunchTexture() when it lands
+  const t = loadTex(path, { repeat: true, srgb: !data, nearest: true });
   t.repeat.set(1 / tile, 1 / tile);
   return t;
 }
@@ -182,6 +184,7 @@ export function canvasMat(c: HTMLCanvasElement, o: { rough?: number; glow?: numb
   t.anisotropy = 8;
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.magFilter = THREE.NearestFilter;   // r7-crunch: painted signs show their texels like the rest of the world
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: o.glass ? 0.04 : o.rough ?? 0.75, transparent: !!o.alpha, alphaTest: o.alpha ? 0.5 : 0 });
   const glow = o.glow ?? 0, day = o.day ?? 0.08;
   // glass (shop windows): the room behind is only what the reflection lets through; painted signs: a little gloss
