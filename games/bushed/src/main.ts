@@ -158,6 +158,7 @@ async function boot() {
   const par = parallelCompile(game);
   const compiling: Promise<unknown>[] = [];
   const kick = (root: THREE.Object3D, cam: THREE.Camera, target: THREE.Scene) => { lights.balance(); if (par) compiling.push(precompile(game, root, cam, target)); };
+  game.R.primeEnvironment(game.scene); // r7-look: sky probe + env in place before the precompile, no first-frame recompile
   kick(game.scene, game.camera, game.scene);
   await step('arms', () => loading.step('arms', async () => {
     const a = new FPArms(); game.setArms(a as never);
