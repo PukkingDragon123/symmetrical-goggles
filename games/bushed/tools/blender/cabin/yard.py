@@ -64,6 +64,7 @@ def porch_dressing(g, rec):
             g.logAB('wood', (lx, F_, lz), (lx, F_ + 0.44, lz), 0.03, seed=int(lz * 100), seg=8, capA=False, colfn=lambda xl, n: np.array(GREY))
     P.place('cabin_shell', 'wooden_bucket_02', bx, F_ + 0.46, bz - 0.2, ry=0.3, s=0.55)
     P.place_box(rec, 'cabin_shell', 'rubber_boots', bx + 0.05, F_, bz + 0.85, ry=0.2, s=0.75)
+    rec.fence(bx + 0.05, F_, bz + 0.85, 0.31, 0.1, 0.2)
     rec.box(bx, F_ + 0.23, bz, 0.26, 0.23, 0.56)
     # the porch lantern on a nail on the left post's truss beam
     lx, ly, lz = -W / 2 + 0.25, ySide(NC - 1) - 0.1, ZP - 0.15
@@ -133,10 +134,13 @@ def woodshed(g, rec, nodes):
         for su in (-1, 1):
             rec.box(ox + (back + front + 0.4) / 2, 0.9, oz + su * (sw / 2 + 0.08), (back - front - 0.4) / 2, 0.9, 0.04)
         # floor poles (keep the wood off the ground)
+        # (each pole's collider is the hull of its own vertices: round, bowed and lumpy exactly as drawn, so wood
+        # balanced on a pole's shoulder doesn't float on a box corner)
         for v in (back - 0.25, 0.0, front + 0.3):
+            part = g.part('wood')
+            k = len(part['V'])
             g.logAB('wood', P_(-sw / 2 + 0.1, 0.05, v), P_(sw / 2 - 0.1, 0.05, v), 0.05, seed=rng.i(1, 999), seg=8, colfn=lambda xl, n: np.array(WEATHER) * 0.8)
-        for v in (back - 0.25, 0.0, front + 0.3):
-            rec.box(ox + v, 0.05, oz, 0.045, 0.05, sw / 2 - 0.1)
+            rec.hull(np.concatenate(part['V'][k:]))
         rec.box(ox + 0.05, 0.31, oz + sw / 2 - 0.5, 0.22, 0.25, 0.36)   # the old short stack (top ~0.56)
         # what's left of last winter: a short stack at the far (+z) end, bark and chips
         for layer in range(4):

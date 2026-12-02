@@ -163,10 +163,28 @@ export async function buildCabin(): Promise<Place> {
 
   // ---- colliders (cabin-local -> world)
   const cols = new Cols();
+  // player-only walls (tag 'player': thin fences round low things like boots, so the autostep doesn't walk the player
+  // up onto them): their own filter, so dropped wood and everything else ignore them. Made here once physics is up
+  const playerOnly = new Cols();
   for (const c of meta.colliders) {
     const d = nodeDy(c.node);
-    if (c.kind === 'box') cols.box(c.c[0], c.c[1] + d, c.c[2], c.h[0], c.h[1], c.h[2], c.ry);
+    if (c.kind === 'box') (c.tag === 'player' ? playerOnly : cols).box(c.c[0], c.c[1] + d, c.c[2], c.h[0], c.h[1], c.h[2], c.ry);
     else { const p = c.pts.slice(); for (let i = 1; i < p.length; i += 3) p[i] += d; cols.hull(p); }
+  }
+  {
+    let made = false;
+    updaters.push(() => {
+      if (made || !physics.world) return;
+      made = true;
+      for (const c of playerOnly.toWorld(sp.x, gy, sp.z, rot)) {
+        if (c.kind !== 'box') continue;
+        try {
+          const q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), c.rotY);
+          const body = physics.world.createRigidBody(RAPIER.RigidBodyDesc.fixed().setTranslation(c.pos[0], c.pos[1], c.pos[2]).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }));
+          physics.world.createCollider(RAPIER.ColliderDesc.cuboid(c.half[0], c.half[1], c.half[2]).setCollisionGroups(groups(GROUP.STATIC, GROUP.PLAYER)), body);
+        } catch { /* no physics yet */ }
+      }
+    });
   }
 
   // ---- the interaction ray's stand-ins: one invisible mesh of every collider box (walls stop the ray, tables and
@@ -177,7 +195,7 @@ export async function buildCabin(): Promise<Place> {
     for (const c of meta.colliders) {
       if (c.kind !== 'box') continue;
       if (c.node !== 'cabin_shell' && c.node !== 'cabin_interior' && !meta.nodes[c.node]) continue;
-      if (c.tag === 'noray') continue;   // the cooking station's furniture: its own meshes and drop targets take the ray
+      if (c.tag === 'noray' || c.tag === 'player') continue;   // the cooking station's furniture: its own meshes and drop targets take the ray
       const b = new THREE.BoxGeometry(c.h[0] * 2, c.h[1] * 2, c.h[2] * 2);
       m4.compose(new THREE.Vector3(c.c[0], c.c[1] + nodeDy(c.node), c.c[2]), q.setFromAxisAngle(up, c.ry), new THREE.Vector3(1, 1, 1));
       b.applyMatrix4(m4);
@@ -407,6 +425,21 @@ export async function buildCabin(): Promise<Place> {
     const mid = ['cabin_shell', 'door_leaf', 'woodshed', 'outhouse', 'outhouse_door'].map((n) => nodes.get(n)).filter((o): o is THREE.Object3D => !!o);
     const far = nodes.get('cabin_far');
     if (far) far.visible = false;
+    // the far LOD's woodshed and outhouse stand where their real nodes settled on the terrain (found by footprint)
+    far?.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const pos = m.geometry.attributes.position as THREE.BufferAttribute;
+      const ws = meta.nodes.woodshed?.origin, oh = meta.nodes.outhouse?.origin;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i) + m.position.x, z = pos.getZ(i) + m.position.z;
+        if (ws && Math.abs(x - ws[0]) < 1.6 && Math.abs(z - ws[2]) < 2.4) pos.setY(i, pos.getY(i) + nodeDy('woodshed'));
+        else if (oh && Math.hypot(x - oh[0], z - oh[2]) < 1.8) pos.setY(i, pos.getY(i) + nodeDy('outhouse'));
+      }
+      pos.needsUpdate = true;
+      m.geometry.computeBoundingBox();
+      m.geometry.computeBoundingSphere();
+    });
     const c = new THREE.Vector3(sp.x, gy + 1.5, sp.z);
     let tt = 0, state = -1;
     updaters.push((dt) => {

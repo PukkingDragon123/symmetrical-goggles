@@ -488,6 +488,14 @@ class Records:
         p, r = self._xf(x, y, z, ry)
         self.cols.append({'node': node or self.node, 'kind': 'box', 'c': p, 'h': [round(hx, 4), round(hy, 4), round(hz, 4)], 'ry': r, **({'tag': tag} if tag else {})})
 
+    def fence(self, x, y, z, hx, hz, ry=0.0, h=0.45, t=0.01, node=None):
+        """a player-only ring of thin walls round a low footprint (boots, a stool): taller than the player's autostep
+        so they don't walk up onto it, while dropped wood and the hands' put-down ray still find the flush collider
+        inside (tag 'player': cabin.ts gives these their own collision filter)"""
+        c, s = math.cos(ry), math.sin(ry)
+        for lx, lz, ex, ez in ((0, hz + t, hx + 2 * t, t), (0, -hz - t, hx + 2 * t, t), (hx + t, 0, t, hz), (-hx - t, 0, t, hz)):
+            self.box(x + c * lx + s * lz, y + h / 2, z - s * lx + c * lz, ex, h / 2, ez, ry, node=node, tag='player')
+
     def hull(self, pts, node=None):
         M = self.stack[-1]
         P = np.asarray(pts, float).reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]

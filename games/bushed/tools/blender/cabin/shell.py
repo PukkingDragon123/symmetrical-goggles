@@ -716,3 +716,29 @@ def far_lod(g):
                 else:
                     xf = W / 2 + R * 0.9 / 2 + 0.01
                     g.quad('wood', (xf, y0, c - w / 2), (xf, y0, c + w / 2), (xf, y1, c + w / 2), (xf, y1, c - w / 2), (0, 0), (1, 0), (1, 1), (0, 1))
+        # the woodshed and the outhouse (yard.py), so they don't pop out with the shell. Their nodes settle on the
+        # terrain at run time: cabin.ts lifts these vertices by the same amount (they're found by footprint)
+        shed = (0.66, 0.63, 0.58)
+        with g.tinted(shed):
+            ox, oz = 15.75, 1.2
+            ang = math.atan2(2.49 - 1.89, 17.05 - 14.4)
+            with g.at(T((14.4 + 17.05) / 2, (2.49 + 1.89) / 2 + 0.02, oz) @ Rz(-ang)):
+                g.box('wood', math.hypot(17.05 - 14.4, 2.49 - 1.89), 0.08, 4.3, grain='x')
+            g.boxat('wood', 16.68, 0.9, oz, 0.06, 1.8, 3.6, grain='z')
+            for su in (-1, 1):
+                g.boxat('wood', 15.95, 0.9, oz + su * 1.88, 1.3, 1.8, 0.06, grain='x')
+            for zz in (-0.6, 1.2, 3.0):
+                g.boxat('wood', 14.9, 1.15, zz, 0.14, 2.3, 0.14, grain='y')
+        with g.tinted((0.42, 0.4, 0.37)):
+            g.boxat('wood', 16.25, 0.55, oz + 1.3, 0.7, 1.0, 0.75, grain='x')   # last winter's short stack
+        with g.tinted(shed):
+            ow, od, ohf, ohb = 1.2, 1.25, 2.25, 1.95
+            with g.at(T(5.6, 0.0, -9.2) @ Ry(0.5)):
+                g.boxat('wood', 0, ohb / 2, 0, ow, ohb, od, grain='y')
+                g.poly('wood', [(-ow / 2, ohb, od / 2), (ow / 2, ohb, od / 2), (ow / 2, ohf, od / 2), (-ow / 2, ohf, od / 2)], [(0, 0), (1, 0), (1, 0.2), (0, 0.2)])
+                for sx in (-1, 1):
+                    p = [(sx * ow / 2, ohb, -od / 2), (sx * ow / 2, ohb, od / 2), (sx * ow / 2, ohf, od / 2)]
+                    g.poly('wood', p[::-1] if sx > 0 else p, [(0, 0), (1, 0), (1, 0.3)])   # outward winding
+                ra = math.atan2(ohf - ohb, od + 0.45)
+                with g.at(T(0, (ohf + ohb) / 2 + 0.08, 0.025) @ Rx(-ra)):   # high at the door side
+                    g.box('wood', ow + 0.3, 0.05, math.hypot(od + 0.45, ohf - ohb), grain='z')

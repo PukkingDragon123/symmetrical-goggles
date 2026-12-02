@@ -472,6 +472,7 @@ def coats(g, rec):
         g.boxat('wood', 0.05, F + 0.012, z - 0.22, 0.7, 0.022, 0.32, grain='x', bevel=0.005)
     P.place('cabin_interior', 'rubber_boots', 0.05, F + 0.025, z - 0.22, ry=math.pi + 0.1, s=0.75)
     rec.box(0.05, F + 0.14, z - 0.22, 0.35, 0.14, 0.16)   # flush with the boot tops
+    rec.fence(0.05, F, z - 0.22, 0.35, 0.16)               # ...and the player doesn't step up onto them
     rec.hit('coats', 0.05, F + 1.35, z - 0.12, 0.5, 0.45, 0.12, label='Look', say="Pépère's old army jacket. It still smells of woodsmoke and pipe tobacco.")
 
 
