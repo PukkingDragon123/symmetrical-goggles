@@ -1,0 +1,12 @@
+{
+  "pickup.glb": {
+    "title": "Lightbody Lifted '85 - Low poly model",
+    "source": "https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3",
+    "author": "DanielZhabotinsky",
+    "author_url": "https://sketchfab.com/DanielZhabotinsky",
+    "licence": "CC BY 4.0",
+    "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+    "changes": "Re-framed for three.js; the driver's door cut out of the shell and hinged; hood, tailgate, bumper, wheels and steering wheel given pivots; lamps split per lamp; badges and the numberplate atlas removed (replaced by a blank plate); bed stakes, steel log bunks and a bed winch added; a decimated far LOD added. Built by tools/blender/vehicle/build_vehicle.py.",
+    "attribution": "This work is based on \"Lightbody Lifted '85 - Low poly model\" (https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3) by DanielZhabotinsky (https://sketchfab.com/DanielZhabotinsky) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)"
+  }
+}

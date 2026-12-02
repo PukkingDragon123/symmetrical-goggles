@@ -1,0 +1,290 @@
+{
+ "name": "Kettle Lake bush pickup",
+ "file": "assets/vehicles/pickup.glb",
+ "generator": "tools/blender/vehicle/build_vehicle.py",
+ "source": {
+  "title": "Lightbody Lifted '85 - Low poly model",
+  "author": "DanielZhabotinsky",
+  "url": "https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3",
+  "licence": "CC BY 4.0"
+ },
+ "frontAxis": "+z",
+ "leftAxis": "+x",
+ "up": "+y",
+ "wheelRadius": 0.3486,
+ "wheelWidth": 0.3212,
+ "axleFront": 1.5862,
+ "axleRear": -1.3145,
+ "wheelbase": 2.9007,
+ "track": 1.5598,
+ "size": [
+  1.96,
+  1.93,
+  4.93
+ ],
+ "bed": {
+  "x": 0.69,
+  "z0": -2.33,
+  "z1": -0.965,
+  "deckY": 0.743,
+  "bunkY": 0.833,
+  "bunks": [
+   -1.25,
+   -2.05
+  ],
+  "stakeX": 0.71,
+  "stakeTop": 1.78,
+  "wallTop": 1.262
+ },
+ "anchors": {
+  "driverEye": [
+   0.377,
+   1.52,
+   0.04
+  ],
+  "steeringWheel": [
+   0.3766,
+   1.12,
+   0.5698
+  ],
+  "headlightL": [
+   0.5209,
+   0.8573,
+   2.2289
+  ],
+  "headlightR": [
+   -0.5241,
+   0.8554,
+   2.2289
+  ],
+  "taillightL": [
+   0.7448,
+   0.9006,
+   -2.2795
+  ],
+  "taillightR": [
+   -0.7482,
+   0.8978,
+   -2.2795
+  ],
+  "hood": [
+   -0.0022,
+   1.0912,
+   1.6969
+  ],
+  "exhaust": [
+   -0.62,
+   0.36,
+   -2.2
+  ],
+  "winch": [
+   0.0,
+   0.943,
+   -0.775
+  ],
+  "sheave": [
+   0.0,
+   0.993,
+   -0.775
+  ],
+  "doorL": [
+   1.2783,
+   0.95,
+   0.475
+  ],
+  "mirrorIn": [
+   0.015,
+   1.575,
+   0.6
+  ],
+  "lightBar": [
+   0.0,
+   1.8641,
+   -0.5908
+  ],
+  "mirrorL": {
+   "c": [
+    1.0093,
+    1.2588,
+    0.8757
+   ],
+   "back": 0.8086,
+   "size": [
+    0.118,
+    0.223
+   ]
+  },
+  "mirrorR": {
+   "c": [
+    -1.0127,
+    1.2547,
+    0.8757
+   ],
+   "back": 0.8086,
+   "size": [
+    0.121,
+    0.224
+   ]
+  }
+ },
+ "pivots": {
+  "wheel_fl": {
+   "pos": [
+    0.7799,
+    0.3499,
+    1.5862
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_fr": {
+   "pos": [
+    -0.7801,
+    0.347,
+    1.5862
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_rl": {
+   "pos": [
+    0.7799,
+    0.3499,
+    -1.3145
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "wheel_rr": {
+   "pos": [
+    -0.7801,
+    0.347,
+    -1.3145
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "steering_wheel": {
+   "pos": [
+    0.3766,
+    1.12,
+    0.5698
+   ],
+   "axis": [
+    -0.00077,
+    0.41557,
+    -0.90956
+   ],
+   "radius": 0.172
+  },
+  "hood": {
+   "pos": [
+    0.0,
+    1.217,
+    1.115
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "tailgate": {
+   "pos": [
+    0.0,
+    0.7623,
+    -2.2971
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "door_l": {
+   "pos": [
+    0.8283,
+    0.9,
+    1.025
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ]
+  },
+  "bumper_front": {
+   "pos": [
+    -0.0012,
+    0.666,
+    2.1688
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  },
+  "winch_drum": {
+   "pos": [
+    0.0,
+    0.943,
+    -0.775
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ]
+  }
+ },
+ "tris": {
+  "chassis": 7566,
+  "body": 12925,
+  "bumper_front": 3018,
+  "hood": 488,
+  "tailgate": 476,
+  "interior": 4202,
+  "lens_head_r": 205,
+  "lens_tail_r": 32,
+  "glass_rear": 60,
+  "glass_windshield": 112,
+  "glass_door_r": 22,
+  "light_head_r": 16,
+  "light_ind_rr": 15,
+  "light_tail_r": 16,
+  "light_reverse": 20,
+  "rack": 1366,
+  "steering_wheel": 724,
+  "wheel_fl": 1172,
+  "wheel_rl": 1172,
+  "wheel_fr": 1172,
+  "wheel_rr": 1172,
+  "light_head_l": 16,
+  "light_ind_fl": 20,
+  "light_ind_fr": 20,
+  "light_ind_rl": 15,
+  "light_tail_l": 16,
+  "lens_head_l": 205,
+  "lens_tail_l": 32,
+  "door_l": 970,
+  "logkit": 1080,
+  "winch_drum": 248,
+  "winch": 792,
+  "plate_rear": 2,
+  "lod_far": 5000,
+  "total_near": 39367
+ }
+}

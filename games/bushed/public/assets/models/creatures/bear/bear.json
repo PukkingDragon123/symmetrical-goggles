@@ -1,0 +1,41 @@
+{
+ "tris": 7508,
+ "bones": 33,
+ "dims": {
+  "withers": 0.86,
+  "length": 1.352053701877594,
+  "height": 0.9407758945599198,
+  "width": 0.4967382848262787
+ },
+ "clips": [
+  "idle",
+  "idle2",
+  "alert",
+  "eat",
+  "walk",
+  "amble",
+  "sneak",
+  "trot",
+  "run",
+  "sprint",
+  "rise",
+  "stand",
+  "stand2",
+  "drop",
+  "sitdown",
+  "sit",
+  "getup",
+  "liedown",
+  "lie",
+  "sleep",
+  "rise_lie",
+  "huff",
+  "bluff",
+  "swat",
+  "charge",
+  "flinch",
+  "death",
+  "turnL",
+  "turnR"
+ ]
+}

@@ -1,7 +1,7 @@
 // Lake water: a dark, cold, tannin-stained northern lake.
 //   body     deep water near-black teal, shallows clear amber-brown over the stones (depth from a baked map)
-//   surface  pixel-snapped wind ripples and drifting wind patches (cat's paws), shared with the Renderer
-//   light    sun glitter: pixel sparkles where ripples catch the sun (bloom picks them up)
+//   surface  smooth wind ripples at several scales and drifting wind patches (cat's paws), shared with the Renderer
+//   light    sun glitter: a soft glitter path where ripple facets catch the sun (bloom picks up the brightest)
 //   shore    a wet lapping band of foam and scum that breathes in and out
 //   mirror   the Renderer reflects the treeline and sky in screen space (the material marks its pixels with
 //            alpha = opacity through custom alpha blending, so the post pass knows where the water is)
@@ -54,21 +54,23 @@ export function makeLake(): THREE.Mesh {
         ${WATER_GLSL}
         float lakeDepth(vec2 xz) { return texture2D(tLakeDepth, (xz - uLakeBox.xy) / uLakeBox.z).r; }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
-        vec2 wxz = floor(vWP.xz * 8.0) / 8.0;
+        vec2 wxz = vWP.xz;
         float wdep = lakeDepth(vWP.xz);
         float wpat = wPatch(vWP.xz);
-        // body: near-black teal in the deep, tea-brown in the shallows, clear at the very edge
-        vec3 deep = vec3(0.006, 0.016, 0.02), shal = vec3(0.07, 0.06, 0.035);
-        diffuseColor.rgb = mix(shal, deep, smoothstep(0.1, 2.6, wdep)) * (1.0 - 0.25 * wpat);
-        diffuseColor.a = mix(0.38, 0.97, smoothstep(0.02, 1.6, wdep));
+        // body: deep tannin-teal in the deep, tea-brown in the shallows, clear at the very edge
+        vec3 deep = vec3(0.008, 0.02, 0.022), shal = vec3(0.075, 0.062, 0.036);
+        diffuseColor.rgb = mix(shal, deep, smoothstep(0.1, 2.6, wdep)) * (1.0 - 0.2 * wpat);
+        diffuseColor.a = mix(0.3, 0.97, smoothstep(0.02, 1.9, wdep));
         // shore: a lapping wet band with broken foam and scum
         float lap = 0.05 + 0.035 * sin(uTime * 1.1 + wN(wxz * 0.7) * 6.0) + 0.02 * sin(uTime * 2.3 + vWP.x * 0.9);
         float fn = wN(wxz * 2.3 + vec2(uTime * 0.05, 0.0)) * 0.6 + wN(wxz * 7.0) * 0.4;
         float foam = (1.0 - smoothstep(lap * 0.5, lap, wdep)) * smoothstep(0.38, 0.62, fn);
         float scum = (1.0 - smoothstep(0.0, lap * 1.4, wdep)) * smoothstep(0.6, 0.72, wN(wxz * 1.3 + 11.0)) * 0.5;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.62, 0.56), foam * 0.85);
+        // (a northern lake barely foams: a thin, broken, translucent lace where the ripples meet the stones)
+        foam *= 0.55 * smoothstep(0.5, 0.75, fn);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.42, 0.38), foam);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.14, 0.09), scum * (1.0 - foam));
-        diffuseColor.a = max(diffuseColor.a, max(foam * 0.995, scum * 0.9));
+        diffuseColor.a = max(diffuseColor.a, max(foam * 0.8, scum * 0.85));
         diffuseColor.a = min(diffuseColor.a, 0.99);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(0.16 + 0.1 * wpat, 0.8, foam);`)
@@ -77,16 +79,17 @@ export function makeLake(): THREE.Mesh {
         normal = normalize((viewMatrix * vec4(wnW, 0.0)).xyz);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         {
-          // sun glitter: pixel sparkles where a ripple facet mirrors the sun
+          // sun glitter: a soft path of glints where ripple facets mirror the sun (fine sparkle twinkles in it)
           vec3 vd = normalize(vWP - cameraPosition);
           vec3 rr = reflect(vd, wnW);
           float s = max(dot(rr, uSunDirW), 0.0);
-          float cell = wH(wxz * 1.37 + floor(uTime * 6.0) * 0.173);
-          float sp = step(0.9965 - 0.004 * uWind, s) * step(0.55, cell) + pow(s, 400.0) * 0.4;
-          totalEmissiveRadiance += uSunColW * sp * 1.3 * (1.0 - foam) * smoothstep(0.05, 0.4, wdep) * step(0.02, uSunDirW.y);
+          float tw = wN(wxz * 9.0 + uTime * vec2(1.3, -0.9)) * wN(wxz * 23.0 - uTime * vec2(0.7, 1.1));
+          float sp = pow(s, 900.0) * 3.0 + pow(s, 140.0) * smoothstep(0.35, 0.6, tw) * 1.2 + pow(s, 24.0) * 0.025;
+          float camD = distance(vWP, cameraPosition);
+          totalEmissiveRadiance += uSunColW * sp * (1.0 - foam) * smoothstep(0.05, 0.4, wdep) * smoothstep(0.0, 0.06, uSunDirW.y) * (0.6 + 0.4 * smoothstep(200.0, 20.0, camD));
         }`);
   };
-  mat.customProgramCacheKey = () => 'lake-v2';
+  mat.customProgramCacheKey = () => 'lake-v3';
   const m = new THREE.Mesh(geo, mat);
   m.position.set(L.x, WORLD.waterY, L.z);
   m.receiveShadow = true;

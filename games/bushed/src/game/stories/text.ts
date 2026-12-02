@@ -67,6 +67,31 @@ const jojoDraw: Sketch = (g, x, y, w, h) => {
   g.font = '16px PatrickHand, sans-serif'; g.fillStyle = '#2a2a3a'; g.fillText('ME', kx - 8, ky + 72); g.fillText('THE KETTEL', cx - 30, cy + 76);
 };
 
+/** a ledger page in two hands: the storekeeper's columns and the old man's initials */
+const tabPage: Sketch = (g, x, y, w, h) => {
+  const rows: [string, string, string][] = [
+    ['Apr 10', 'coffee, lard, jerky x3', 'R.T.'], ['Apr 17', 'jerky x3', 'R.T.'], ['Apr 24', 'jerky x3 (rail)', 'R.T.'],
+    ['May 1', 'jerky x3 (rail)', 'R.T.'], ['May 8', 'jerky x3 (rail)', 'R.T.'], ['  ...', '', ''],
+    ['Sep 12', 'jerky x3 (rail)', 'R.T.'], ['Sep 19', 'jerky x3 (rail)', 'R.T.'],
+  ];
+  g.strokeStyle = 'rgba(120,40,40,.45)'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x + w * 0.24, y); g.lineTo(x + w * 0.24, y + h); g.moveTo(x + w * 0.8, y); g.lineTo(x + w * 0.8, y + h); g.stroke();
+  rows.forEach(([d, what, sig], i) => {
+    const yy = y + 14 + i * (h - 16) / rows.length;
+    g.fillStyle = '#2a2b33'; g.font = '13px PatrickHand, sans-serif';
+    g.fillText(d, x + 2, yy); g.fillText(what, x + w * 0.27, yy);
+    if (sig) { g.fillStyle = i < 2 ? '#1d2433' : '#283a5a'; g.font = `${15 + (i % 2)}px Caveat, serif`; g.fillText(sig, x + w * 0.83 + (i % 3), yy + 1); }
+  });
+};
+
+/** Gérard's tab book: Ray's account, still open; the initials keep coming after April */
+export const TAB: Block[] = [
+  { t: 'h', text: 'PRUNEAU — accounts', hand: 'patrick' },
+  { t: 'small', text: 'No. 14 — R. Tremblay, Rang 4. (Do not close. — G.)', hand: 'patrick' },
+  sk(176, tabPage),
+  { t: 'p', text: 'Buried him the 26th. The rail Thursday was empty Friday morning, and the book signed. Every week since.', hand: 'patrick' },
+];
+
 /** pages that go into the Book once found (id -> blocks) */
 export const PAGES: Record<string, { title: string; blocks: Block[] }> = {
   ray1: {
@@ -146,6 +171,7 @@ export const PAGES: Record<string, { title: string; blocks: Block[] }> = {
       RS('— Pépère'),
     ],
   },
+  tab: { title: 'Ray\'s tab at Pruneau\'s', blocks: TAB },
   esko: {
     title: 'Ray\'s fur tally', blocks: [
       { t: 'h', text: 'R. Tremblay — fur', hand: 'caveat' },

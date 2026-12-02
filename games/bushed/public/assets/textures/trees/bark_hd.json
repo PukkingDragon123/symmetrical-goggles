@@ -1,0 +1,87 @@
+[
+ {
+  "species": "birch",
+  "asset": "japanese_sycamore (detail only) + procedural",
+  "tile": [
+   0.8,
+   1.6
+  ],
+  "px": [
+   256,
+   512
+  ],
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "url": "https://polyhaven.com/a/japanese_sycamore",
+  "licence": "CC0"
+ },
+ {
+  "species": "cedar",
+  "asset": "metasequoia_bark",
+  "tile": [
+   1.94,
+   1.94
+  ],
+  "px": [
+   768,
+   768
+  ],
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "url": "https://polyhaven.com/a/metasequoia_bark",
+  "licence": "CC0"
+ },
+ {
+  "species": "fir",
+  "asset": "chinese_hackberry_bark",
+  "tile": [
+   1.8,
+   1.8
+  ],
+  "px": [
+   704,
+   704
+  ],
+  "authors": [
+   "Charlotte Baglioni"
+  ],
+  "url": "https://polyhaven.com/a/chinese_hackberry_bark",
+  "licence": "CC0"
+ },
+ {
+  "species": "pine",
+  "asset": "pine_bark",
+  "tile": [
+   2.0,
+   2.0
+  ],
+  "px": [
+   768,
+   768
+  ],
+  "authors": [
+   "Dimitrios Savva"
+  ],
+  "url": "https://polyhaven.com/a/pine_bark",
+  "licence": "CC0"
+ },
+ {
+  "species": "spruce",
+  "asset": "bark_brown_02",
+  "tile": [
+   1.0,
+   1.0
+  ],
+  "px": [
+   384,
+   384
+  ],
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "url": "https://polyhaven.com/a/bark_brown_02",
+  "licence": "CC0"
+ }
+]

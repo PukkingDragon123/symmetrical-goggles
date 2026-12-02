@@ -6,6 +6,7 @@ import { debris, puffs } from '../../gfx/particles';
 import { heightAt, normalAt } from '../../world/layout';
 import { applyPixelTex } from '../../gfx/tex';
 import { paintPaper, paperMesh } from '../../ui/paper';
+import { buildProduct } from '../../places/products'; // r7-pack: the cartridge box is a packaging product
 
 // ------------------------------------------------------------------------------------------------ blood
 type BloodKind = 'bright' | 'frothy' | 'dark';
@@ -187,27 +188,10 @@ export function hideRoll(kind: 'deer_hide' | 'moose_hide'): THREE.Object3D {
   const g = new THREE.Group(); g.add(m); g.name = kind;
   return g;
 }
-/** a paper box of twenty soft points: printed lid, a lifted flap */
+/** a paper box of twenty soft points (r7-pack: Munitions Boréales, built on the packaging atlas) */
 export function cartridgeBox(): THREE.Object3D {
-  const tex = canvasTex(64, 32, (g) => {
-    g.fillStyle = '#a6382a'; g.fillRect(0, 0, 64, 32);
-    g.fillStyle = '#e8dcc0'; g.fillRect(3, 8, 58, 16);
-    g.fillStyle = '#2a2420'; g.font = 'bold 8px monospace'; g.fillText('7.62x54R', 6, 16); g.font = '6px monospace'; g.fillText('SOFT POINT  20', 6, 22);
-    g.fillStyle = '#7c241c'; g.fillRect(0, 0, 64, 2); g.fillRect(0, 30, 64, 2);
-    speckle(g, 64, 32, ['#b8473a', '#932d22'], 60, 4);
-  });
-  const shape = new THREE.Shape();
-  const w = 0.105, d = 0.06, r = 0.004;
-  shape.moveTo(-w / 2 + r, -d / 2); shape.lineTo(w / 2 - r, -d / 2); shape.quadraticCurveTo(w / 2, -d / 2, w / 2, -d / 2 + r); shape.lineTo(w / 2, d / 2 - r); shape.quadraticCurveTo(w / 2, d / 2, w / 2 - r, d / 2);
-  shape.lineTo(-w / 2 + r, d / 2); shape.quadraticCurveTo(-w / 2, d / 2, -w / 2, d / 2 - r); shape.lineTo(-w / 2, -d / 2 + r); shape.quadraticCurveTo(-w / 2, -d / 2, -w / 2 + r, -d / 2);
-  const geo = new THREE.ExtrudeGeometry(shape, { depth: 0.032, bevelEnabled: true, bevelSize: 0.002, bevelThickness: 0.002, bevelSegments: 1 });
-  geo.rotateX(-Math.PI / 2);
-  // planar uv from the top
-  const pos = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / w + 0.5, pos.getZ(i) / d + 0.5 + pos.getY(i) * 3);
-  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
-  m.castShadow = true;
-  const g = new THREE.Group(); g.add(m); g.name = 'ammo_box_762';
+  const g = buildProduct('cartridges');
+  g.name = 'ammo_box_762';
   return g;
 }
 /** a licence or a tag: a small printed card */

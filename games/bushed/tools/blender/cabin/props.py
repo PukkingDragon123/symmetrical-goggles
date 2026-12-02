@@ -1,0 +1,188 @@
+"""Poly Haven props (CC0) inside the cabin build: import the glTF, decimate heavy ones, remap every material's UVs into
+the shared props atlas (textures.py packed their texture sets), swap glass/flame/artwork materials for the cabin's
+own (glass, lamp glow, Pépère's photographs), then place copies in game space. Each placed copy becomes part of a
+node's mesh when build.py joins the node together.
+"""
+import glob, os, math
+import numpy as np
+import bpy
+import bmesh
+from lib import g2b
+
+DL = None          # set by build.py
+RECTS = {}         # 'pid/material' -> [u0, v0, u1, v1]
+CLOTH = {}         # cloth atlas rects
+_cache = {}        # pid -> prepared template object (hidden)
+PLACED = {}        # node -> [objects]
+
+# triangle budgets for the heavy sources
+BUDGET = {
+    'Lantern_01': 2500, 'vintage_oil_lamp': 2500, 'bolt_action_rifle_7_62': 5000, 'Rockingchair_01': 5000, 'rubber_boots': 3000,
+    'vintage_suitcase': 2500, 'tree_stump_01': 3000, 'rock_moss_set_01': 6000, 'dead_tree_trunk': 3000, 'wooden_bucket_01': 1800,
+    'wooden_bucket_02': 2000, 'Barrel_01': 2500, 'wooden_ladder': 2500, 'stone_fire_pit': 3000, 'wicker_basket_01': 2500,
+    'mantel_clock_01': 2500, 'metal_jerrycan': 2000, 'wooden_crate_01': 2000, 'hanging_picture_frame_01': 600,
+    'hanging_picture_frame_02': 800, 'standing_picture_frame_01': 600, 'postcard_set_01': 800, 'wooden_candlestick': 800,
+    'round_spectacles': 900, 'pocket_watch': 900, 'mousetrap': 600, 'wooden_spoon': 500,
+}
+DEFAULT_BUDGET = 1500
+
+PHOTO_SLOTS = {'hanging_picture_frame_01': 'photo_3', 'hanging_picture_frame_02': 'photo_1', 'standing_picture_frame_01': 'photo_6'}
+
+
+def _gltf(pid):
+    g = glob.glob(os.path.join(DL, 'models', pid, '*.gltf'))
+    return g[0] if g else None
+
+
+def _decimate(ob, target):
+    me = ob.data
+    me.calc_loop_triangles()
+    n = len(me.loop_triangles)
+    if n <= target:
+        return
+    mod = ob.modifiers.new('dec', 'DECIMATE')
+    mod.ratio = max(0.02, target / n)
+    mod.use_collapse_triangulate = True
+    bpy.context.view_layer.objects.active = ob
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o == ob)
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+
+
+def _remap(ob, pid):
+    me = ob.data
+    uvl = me.uv_layers[0] if me.uv_layers else None
+    if uvl is None:
+        return
+    # keep only the first uv layer, named UVMap
+    while len(me.uv_layers) > 1:
+        me.uv_layers.remove(me.uv_layers[-1])
+    uvl.name = 'UVMap'
+    mats = [s.material for s in ob.material_slots]
+    slot_map = {}
+    uv = np.empty(len(me.loops) * 2, np.float32); uvl.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
+    drop = set()
+    for p in me.polygons:
+        m = mats[p.material_index] if p.material_index < len(mats) else None
+        mname = m.name if m else ''
+        low = mname.lower()
+        li = list(p.loop_indices)
+        if 'artwork' in low and pid in PHOTO_SLOTS:
+            r = CLOTH.get(PHOTO_SLOTS[pid])
+            if r:
+                q = uv[li]
+                a0, b0 = q.min(0); a1, b1 = q.max(0)
+                q = (q - [a0, b0]) / np.maximum([a1 - a0, b1 - b0], 1e-6)
+                uv[li] = np.stack([r[0] + q[:, 0] * (r[2] - r[0]), r[1] + q[:, 1] * (r[3] - r[1])], 1)
+            slot_map[p.index] = 'cloth'
+            continue
+        if 'glass' in low:
+            if 'picture_frame' in pid:
+                drop.add(p.index); continue
+            slot_map[p.index] = 'glow' if pid in ('Lantern_01', 'vintage_oil_lamp', 'wooden_lantern_01') else 'glass_out'
+            continue
+        if 'flame' in low:
+            slot_map[p.index] = 'glow'; continue
+        key = f'{pid}/{mname}'
+        r = RECTS.get(key)
+        if r is None:
+            # sibling material without its own atlas cell (e.g. the clean boots): reuse the first cell of this prop
+            alt = [k for k in RECTS if k.startswith(pid + '/')]
+            r = RECTS[alt[0]] if alt else None
+        if r is None:
+            slot_map[p.index] = 'props'; continue
+        q = uv[li]
+        off = np.floor(q.min(0) + 1e-4)
+        q = np.clip(q - off, 0, 1)
+        uv[li] = np.stack([r[0] + q[:, 0] * (r[2] - r[0]), r[1] + q[:, 1] * (r[3] - r[1])], 1)
+        slot_map[p.index] = 'props'
+    uvl.data.foreach_set('uv', uv.reshape(-1))
+    # materials: rebuild slots as the cabin's own
+    names = sorted(set(slot_map.values()))
+    me.materials.clear()
+    for n in names:
+        me.materials.append(bpy.data.materials[n])
+    idx = np.array([names.index(slot_map.get(p.index, 'props')) for p in me.polygons], np.int32)
+    me.polygons.foreach_set('material_index', idx)
+    if drop:
+        bm = bmesh.new(); bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in sorted(drop)], context='FACES')
+        bm.to_mesh(me); bm.free()
+    # white vertex colour (the cabin materials multiply it)
+    if 'Col' not in me.color_attributes:
+        ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+        ca.data.foreach_set('color', np.ones(len(me.loops) * 4, np.float32))
+        me.color_attributes.active_color = ca
+
+
+def template(pid):
+    if pid in _cache:
+        return _cache[pid]
+    path = _gltf(pid)
+    if not path:
+        print('[props] missing', pid); return None
+    before = set(o.name for o in bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=path)
+    new = [o for o in bpy.data.objects if o.name not in before]
+    new_names = [o.name for o in new]
+    meshes = [o for o in new if o.type == 'MESH']
+    # bake transforms, join, drop empties
+    for o in meshes:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = meshes[0]
+    for o in bpy.context.view_layer.objects:
+        o.select_set(o in meshes)
+    bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    if len(meshes) > 1:
+        bpy.ops.object.join()
+    ob = bpy.context.view_layer.objects.active
+    keep = ob.name
+    for n in new_names:
+        o = bpy.data.objects.get(n)
+        if o is not None and n != keep:
+            bpy.data.objects.remove(o, do_unlink=True)
+    _decimate(ob, BUDGET.get(pid, DEFAULT_BUDGET))
+    _remap(ob, pid)
+    ob.name = f'tpl_{pid}'
+    ob.hide_render = True; ob.hide_viewport = True
+    ob['bbox'] = [list(v) for v in ob.bound_box]
+    _cache[pid] = ob
+    return ob
+
+
+def place(node, pid, x, y, z, ry=0.0, s=1.0, rx=0.0, rz=0.0, tint=None):
+    """a copy of prop `pid` at game position (x, y, z) (the prop's own origin: Poly Haven puts it at the bottom
+    centre), yaw ry about +Y, optional tilt rx (about game X) / rz (about game Z) applied before the yaw"""
+    tpl = template(pid)
+    if tpl is None:
+        return None
+    ob = tpl.copy(); ob.data = tpl.data.copy()
+    bpy.context.scene.collection.objects.link(ob)
+    ob.hide_render = False; ob.hide_viewport = False
+    from mathutils import Matrix
+    # game-space tilt then yaw, expressed in Blender axes: game X = Blender X, game Z = Blender -Y, game Y = Blender Z
+    M = Matrix.Translation(tuple(g2b(np.array([[x, y, z]]))[0])) @ Matrix.Rotation(ry, 4, 'Z') @ Matrix.Rotation(-rz, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Scale(s, 4)
+    ob.matrix_world = M
+    if tint is not None:
+        ca = ob.data.color_attributes['Col']
+        n = len(ob.data.loops)
+        ca.data.foreach_set('color', np.tile(np.array([*tint, 1.0], np.float32), n))
+    PLACED.setdefault(node, []).append(ob)
+    return ob
+
+
+def size(pid):
+    """bounding box size (game x, y, z) of the template"""
+    tpl = template(pid)
+    bb = np.array(tpl['bbox'])
+    mn, mx = bb.min(0), bb.max(0)
+    d = mx - mn
+    return (float(d[0]), float(d[2]), float(d[1]))
+
+
+def bottom(pid):
+    tpl = template(pid)
+    bb = np.array(tpl['bbox'])
+    return float(bb.min(0)[2])

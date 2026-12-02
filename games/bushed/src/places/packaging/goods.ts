@@ -1,0 +1,315 @@
+// The packaged goods: every product Pruneau's sells in a can, jar, tin, bottle, carton, bag, pouch or paper, built
+// to real dimensions (mm in, metres out) on the packaging atlas (tools/designs.py draws the labels to the same
+// dimensions). products.ts merges these builders into buildProduct().
+import * as THREE from 'three';
+import { Mesher, Rand, V, lathe, tube, boxAt } from '../kit';
+import { ensurePackMats } from './mats';
+import { wrap, lathePiece, disc, flat, boxDie, bandBox, boxSw, sleeve, bag, pouch, pillow, gableCarton, pieceUV } from './forms';
+
+type Builder = (ms: Mesher, r: Rand) => void;
+const MM = 0.001;
+
+/** plain turned glass / plastic (no texture) */
+function turn(ms: Mesher, mat: string, profile: [number, number][], seg = 28): void {
+  lathe(ms, mat, profile.map(([r, y]) => [r * MM, y * MM] as [number, number]), seg, { uNorm: true, vNorm: true, uv: [0, 0, 0.001, 0.001] });
+}
+
+/** a food can: rolled bottom and top seams, a paper label between them, a ribbed end on top */
+function can(ms: Mesher, key: string, r: number, h: number, y0: number, y1: number): void {
+  lathePiece(ms, 'pk', [[0.01, 1.8], [r - 4.5, 1.8], [r - 2, 0], [r + 0.4, 1.6], [r + 0.5, 4], [r, y0]], 'tin_plain');
+  wrap(ms, key, r + 0.15, y0, y1);
+  lathePiece(ms, 'pk', [[r, y1], [r + 0.5, h - 3.5], [r + 0.5, h - 0.6], [r - 1.2, h], [r - 3.4, h - 1.4]], 'tin_plain');
+  disc(ms, 'can_end', h - 1.4, r - 3.4);
+}
+
+/** a crown-capped stubby */
+function stubby(ms: Mesher): void {
+  turn(ms, 'pk_glass_amber', [[0.01, 0], [26, 0], [30.5, 2.5], [32.2, 9], [32.2, 74], [31.2, 80], [27, 87], [19, 94], [15.6, 100], [14.8, 106], [14.6, 110], [15.7, 111.5], [15.7, 113.5]], 32);
+  const A = 2.62 / 2, B = 1.7 / 2;
+  wrap(ms, 'beer_front', 32.45, 15, 71, { a0: -A, a1: A });
+  wrap(ms, 'beer_back', 32.45, 20, 66, { a0: Math.PI - B, a1: Math.PI + B });
+  wrap(ms, 'beer_neck', 16.9, 93.5, 107.5, { r1: 14.95 });
+  lathePiece(ms, 'pk', [[15.9, 112.5], [16.5, 114.2], [16.3, 116.8], [15.0, 117.8]], 'tin_gold', 21);
+  disc(ms, 'beer_cap', 117.8, 15.0, { dome: 0.4 });
+}
+
+export const PACKAGED: Record<string, Builder> = {
+  // ------------------------------------------------------------------ store goods
+  beer(ms) { ensurePackMats(); stubby(ms); },
+  coffee(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 1.6], [47, 1.6], [50, 0], [51.2, 1.8], [51.2, 4.4], [50.6, 6]], 'tin_plain');
+    wrap(ms, 'coffee', 50.65, 6, 122);
+    lathePiece(ms, 'pk', [[50.6, 122], [51.4, 123.4], [51.4, 124.6]], 'tin_plain');
+    lathePiece(ms, 'pk', [[52.7, 123.6], [52.9, 130.2], [52, 131.4], [51.3, 131.6]], 'tin_gold');
+    disc(ms, 'coffee_lid', 131.5, 51.4, { dome: 0.6 });
+  },
+  beans(ms) { ensurePackMats(); can(ms, 'beans', 37.8, 110, 8, 104); },
+  syrup(ms) {
+    ensurePackMats();
+    bandBox(ms, 'syrup', 130, 165, 55, 'tin_plain', { y0: 2.5 });
+    // rolled seams at the top and bottom edges, the screw neck and cap at the back right
+    bandBox(ms, 'tin_plain', 131.6, 2.6, 56.6, 'tin_plain', { y0: 0 });
+    bandBox(ms, 'tin_plain', 131.6, 2.6, 56.6, 'tin_plain', { y0: 167.4 });
+    ms.pushT(0.035, 0.17, -0.004);
+    lathePiece(ms, 'pk', [[0.01, 0], [15, 0], [15, 2], [11.5, 3], [11.5, 6]], 'tin_plain', 18);
+    lathePiece(ms, 'pk', [[13.8, 5], [14, 13], [12.8, 14.2], [0.01, 14.4]], 'tin_gold', 22);
+    ms.pop();
+  },
+  cookies(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 1.4], [95, 1.4], [98, 0], [99.3, 1.6], [99.2, 3], [98.6, 3.4]], 'tin_gold', 48);
+    wrap(ms, 'cookies', 98.7, 3.2, 55.2, { seg: 64 });
+    wrap(ms, 'cookies_band', 101.6, 56, 80, { seg: 64 });
+    lathePiece(ms, 'pk', [[101.6, 54.8], [101.9, 56], [101.6, 80], [100.6, 81.6]], 'tin_gold', 48);
+    disc(ms, 'cookies_lid', 81.5, 100.6, { dome: 1.6, seg: 64 });
+  },
+  jerky(ms) {
+    ensurePackMats();
+    pouch(ms, 'jerky', 120, 180, 22, { seed: 3, puff: 8, pinch: 0.08, crumple: 0.7 });
+  },
+  matches(ms) {
+    ensurePackMats();
+    // the printed sleeve, the drawer pulled out a little at +X showing the red heads
+    sleeve(ms, 'matches', 110, 30, 65, ['top', 'front', 'bottom', 'back']);
+    const k = pieceUV('kraft');
+    for (const s of [1, -1]) {
+      ms.pushT(s * 0.055, 0.015, 0, s * Math.PI / 2);
+      ms.quad('pk', V(-0.032, -0.0145, 0), V(0.032, -0.0145, 0), V(0.032, 0.0145, 0), V(-0.032, 0.0145, 0), k.uv(0, 30), k.uv(64, 30), k.uv(64, 0), k.uv(0, 0));
+      ms.pop();
+    }
+    ms.pushT(0.064, 0.001, 0);
+    bandBox(ms, 'kraft', 18, 27, 62, 'kraft', { caps: false });
+    ms.pop();
+    const r = new Rand(7);
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 9; j++) {
+      ms.pushT(0.058 + i * 0.0025 + r.range(-0.0004, 0.0004), 0.0238 + r.range(0, 0.0012), -0.028 + j * 0.0068 + r.range(-0.0005, 0.0005), r.range(-0.2, 0.2));
+      boxSw(ms, 'cap_red', 3.6, 3.4, 3.2);
+      ms.pop();
+    }
+    void THREE;
+  },
+  batteries(ms) {
+    ensurePackMats();
+    for (const x of [-17.5, 17.5]) {
+      ms.pushT(x * MM, 0, 0, x > 0 ? 0.4 : -0.3);
+      lathePiece(ms, 'pk', [[0.01, 0], [15.5, 0], [17, 1.4], [17, 3]], 'tin_plain', 20);
+      wrap(ms, 'battery', 17.05, 3, 59, { seg: 28 });
+      lathePiece(ms, 'pk', [[17, 59], [16, 61], [6, 61], [6, 63.4], [0.01, 63.5]], 'tin_plain', 20);
+      ms.pop();
+    }
+    bandBox(ms, 'battery_band', 74, 30, 36, 'kraft', { y0: 14, caps: false });
+  },
+  eggs(ms) {
+    ensurePackMats();
+    // moulded pulp: a base of six cups, a domed lid, the printed label glued on top
+    boxSw(ms, 'pulp', 155, 38, 105);
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) {
+      ms.pushT((-0.05 + i * 0.05), 0.02, s * 0.051);
+      lathePiece(ms, 'pk', [[22, -20], [24.5, 0], [21, 18]], 'pulp', 12);
+      ms.pop();
+    }
+    pillow(ms, 'pulp', 158, 22, 108, { y0: 38, puff: 1.5, topPuff: 3, crumple: 0.3, seed: 5 });
+    ms.pushT(0, 0.0645, 0, 0, -Math.PI / 2);
+    flat(ms, 'eggs_label', 120, 80);
+    ms.pop();
+  },
+  bacon(ms) {
+    ensurePackMats();
+    pillow(ms, 'butcher', 170, 46, 110, { seed: 9, puff: 5, topPuff: 6, crumple: 1.2 });
+    ms.pushT(0, 0.0005, 0);
+    const ring = (axis: 'x' | 'z') => {
+      const pts: THREE.Vector3[] = [];
+      for (let k = 0; k < 16; k++) {
+        const a = (k / 16) * Math.PI * 2;
+        const u = Math.cos(a), v = Math.sin(a);
+        pts.push(axis === 'x' ? V(u * 0.089, 0.025 + v * 0.03, 0) : V(0, 0.025 + v * 0.03, u * 0.06));
+      }
+      tube(ms, 'rope', pts, 0.0016, 4, { closed: true });
+    };
+    ring('x'); ring('z');
+    ms.pop();
+    ms.pushT(0.045, 0.0525, -0.022, 0.2, -Math.PI / 2);
+    flat(ms, 'lbl_bacon', 62, 48);
+    ms.pop();
+  },
+  bannock(ms) {
+    ensurePackMats();
+    ms.pushT(0, 0.0012, 0, 0.3, -Math.PI / 2);
+    flat(ms, 'wax_paper', 240, 240);
+    ms.pop();
+    lathePiece(ms, 'pk', [[0.01, 1], [85, 1], [92, 12], [88, 30], [70, 48], [40, 58], [0.01, 62]], 'bread', 24);
+    ms.pushT(0.085, 0.0024, 0.075, 0.6, -Math.PI / 2);
+    flat(ms, 'lbl_bread', 50, 34);
+    ms.pop();
+  },
+  nuts(ms) {
+    ensurePackMats();
+    pouch(ms, 'nuts', 80, 130, 40, { seed: 11, puff: 10, pinch: 0.2, crumple: 1.1 });
+  },
+  bannock_mix(ms) {
+    ensurePackMats();
+    bag(ms, 'bannock_mix', 130, 200, 85, { seed: 13, puff: 6, pinch: 0.12, crumple: 1.4 });
+  },
+  charcoal_sack(ms, r) {
+    ensurePackMats();
+    bag(ms, 'charcoal', 280, 320, 130, { seed: 15, puff: 14, pinch: 0.06, crumple: 3 });
+    ms.pushT(0, 0.322, 0, 0, 0, Math.PI / 2);
+    lathePiece(ms, 'pk', [[0.01, -142], [20, -142], [23, -130], [23, 130], [20, 142], [0.01, 142]], 'kraft', 12);
+    ms.pop();
+    for (let i = 0; i < 7; i++) boxAt(ms, 'soot', r.range(-0.1, 0.1), 0.335 + r.range(0, 0.02), r.range(-0.03, 0.03), r.range(0.03, 0.05), r.range(0.02, 0.035), r.range(0.03, 0.05), r.range(0, 3), {}, r.range(-0.4, 0.4));
+  },
+  coal_sack(ms, r) {
+    ensurePackMats();
+    const prof: [number, number][] = [[0.01, 0], [120, 0], [155, 30], [170, 120], [165, 240], [130, 300], [50, 335], [35, 345], [50, 370], [75, 385], [60, 390], [0.01, 385]];
+    lathePiece(ms, 'pk', prof, 'hessian', 18);
+    wrap(ms, 'coal_print', 171.5, 95, 225, { a0: -0.72, a1: 0.72, seg: 12 });
+    tube(ms, 'rope', Array.from({ length: 10 }, (_, k) => V(Math.sin(k / 10 * 6.283) * 0.04, 0.343, Math.cos(k / 10 * 6.283) * 0.04)), 0.005, 4, { closed: true });
+    tube(ms, 'rope', [V(0.03, 0.343, 0.03), V(0.06, 0.3, 0.07), V(0.07, 0.26, 0.09)], 0.005, 4);
+    for (let i = 0; i < 5; i++) boxAt(ms, 'soot', r.range(-0.03, 0.03), 0.39 + r.range(0, 0.01), r.range(-0.03, 0.03), 0.025, 0.02, 0.025, r.range(0, 3));
+  },
+  cartridges(ms) {
+    ensurePackMats();
+    boxDie(ms, 'cartridges', 105, 32, 60, { bevel: 0.6 });
+  },
+  // ------------------------------------------------------------------ groceries
+  oil(ms, r) { PACKAGED.oil_open(ms, r); PACKAGED.oil_cap(ms, r); },
+  oil_open(ms) {
+    ensurePackMats();
+    turn(ms, 'pk_oil', [[0.01, 0.6], [30, 0], [36, 4], [37.3, 14], [37.3, 30], [37.3, 130], [37.2, 168], [31, 198], [16, 222], [13.5, 228], [13.5, 236], [11, 236.5]], 32);
+    wrap(ms, 'oil', 37.55, 30, 130);
+    lathePiece(ms, 'pk', [[14.8, 224], [15.4, 225.5], [14.8, 227]], 'cap_white', 18);
+  },
+  oil_cap(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[14.2, 229], [14.8, 232], [14.8, 252], [12.5, 256], [0.01, 257]], 'cap_red', 20);
+  },
+  butter(ms) { ensurePackMats(); boxDie(ms, 'butter', 125, 60, 65, { bevel: 1.5 }); },
+  lard(ms) { ensurePackMats(); boxDie(ms, 'lard', 120, 65, 60, { bevel: 1.5 }); },
+  flour(ms) { ensurePackMats(); bag(ms, 'flour', 160, 240, 85, { seed: 17, puff: 9, pinch: 0.09, crumple: 1.6 }); },
+  sugar(ms) { ensurePackMats(); bag(ms, 'sugar', 120, 180, 70, { seed: 19, puff: 8, pinch: 0.1, crumple: 1.3 }); },
+  salt(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 0], [44, 0], [45.3, 1.5], [45.3, 4]], 'cap_blue', 32);
+    wrap(ms, 'salt', 45.2, 4, 134);
+    lathePiece(ms, 'pk', [[45.3, 133], [45.8, 134], [45.8, 137.5], [45, 138.6]], 'cap_blue', 32);
+    disc(ms, 'salt_lid', 138.5, 45);
+    ms.pushT(0.022, 0.1393, 0, 0.3);
+    boxSw(ms, 'tin_plain', 30, 1.2, 14);
+    ms.pop();
+  },
+  pepper(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 0], [24, 0], [25.4, 1.4], [25.2, 3]], 'tin_plain', 22);
+    wrap(ms, 'pepper', 25.15, 3, 75, { seg: 32 });
+    lathePiece(ms, 'pk', [[25.2, 75], [26.2, 76], [26.2, 84], [25.6, 86]], 'tin_plain', 22);
+    disc(ms, 'pepper_lid', 86, 25.6, { dome: 0.5 });
+  },
+  baking_powder(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 1.4], [35, 1.4], [38, 0], [39.2, 2.4], [38.6, 7]], 'tin_plain', 28);
+    wrap(ms, 'baking_powder', 38.65, 7, 90);
+    lathePiece(ms, 'pk', [[38.6, 90], [39.8, 91.4], [39.8, 96], [38.8, 97]], 'tin_plain', 28);
+    disc(ms, 'bp_lid', 97, 38.8, { dome: 0.5 });
+  },
+  oats(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 0], [61, 0], [62.3, 1.4], [62.3, 4]], 'cap_red', 40);
+    wrap(ms, 'oats', 62.2, 4, 170, { seg: 52 });
+    lathePiece(ms, 'pk', [[63.4, 161], [63.8, 162], [63.8, 179.4], [63, 180.2]], 'cap_red', 40);
+    disc(ms, 'oats_lid', 180.1, 63, { dome: 0.8 });
+  },
+  rice(ms) { ensurePackMats(); pouch(ms, 'rice', 110, 170, 50, { seed: 21, puff: 9, pinch: 0.07, crumple: 0.8 }); },
+  peas(ms) { ensurePackMats(); pouch(ms, 'peas', 110, 170, 50, { seed: 23, puff: 9, pinch: 0.07, crumple: 0.8 }); },
+  macaroni(ms) { ensurePackMats(); boxDie(ms, 'macaroni', 110, 165, 45); },
+  milk(ms) { ensurePackMats(); gableCarton(ms, 'milk', 70, 190, 40, 32); },
+  tomatoes(ms) { ensurePackMats(); can(ms, 'tomatoes', 50.5, 115, 8, 108); },
+  tomatoes_open(ms) {
+    ensurePackMats();
+    const r = 50.5, h = 115;
+    lathePiece(ms, 'pk', [[0.01, 1.8], [r - 4.5, 1.8], [r - 2, 0], [r + 0.4, 1.6], [r + 0.5, 4], [r, 8]], 'tin_plain');
+    wrap(ms, 'tomatoes', r + 0.15, 8, 108);
+    lathePiece(ms, 'pk', [[r, 108], [r + 0.5, h - 3.5], [r + 0.5, h - 0.6], [r - 1.2, h], [r - 2.4, h - 2]], 'tin_plain');
+    disc(ms, 'tomato_flesh', h - 6, r - 2.4);
+  },
+  bouillon(ms) { ensurePackMats(); boxDie(ms, 'bouillon', 90, 60, 40); },
+  ground_beef(ms) {
+    ensurePackMats();
+    boxSw(ms, 'foam', 180, 20, 130);
+    pillow(ms, 'beef', 150, 18, 100, { y0: 20, seed: 25, puff: 4, topPuff: 9, crumple: 3.2 });
+    pillow(ms, 'film', 180, 30, 132, { y0: 18, mat: 'pk_film', seed: 26, puff: 1.5, topPuff: 3, crumple: 0.4 });
+    ms.pushT(0.035, 0.0515, 0.02, 0.2, -Math.PI / 2);
+    flat(ms, 'lbl_beef', 62, 48);
+    ms.pop();
+  },
+  sausage(ms) {
+    ensurePackMats();
+    boxSw(ms, 'foam', 170, 16, 110);
+    for (let k = 0; k < 4; k++) {
+      ms.pushT(-0.07, 0.03, -0.039 + k * 0.026, 0, 0, -Math.PI / 2);
+      lathePiece(ms, 'pk', [[0.01, 0], [8, 4], [12, 14], [12.4, 70], [12, 126], [8, 136], [0.01, 140]], 'sausage', 10);
+      ms.pop();
+    }
+    pillow(ms, 'film', 172, 28, 112, { y0: 14, mat: 'pk_film', seed: 27, puff: 1.5, topPuff: 2.5, crumple: 0.4 });
+    ms.pushT(0.04, 0.0458, 0.02, -0.15, -Math.PI / 2);
+    flat(ms, 'lbl_sausage', 62, 48);
+    ms.pop();
+  },
+  cheese(ms) {
+    ensurePackMats();
+    boxSw(ms, 'cheese_body', 120, 45, 70, { ends: 'wax_red' });
+    sleeve(ms, 'cheese_band', 60, 45.6, 70.6, ['front', 'top', 'back', 'bottom'], { y0: -0.3 });
+  },
+  tea(ms) { ensurePackMats(); boxDie(ms, 'tea', 120, 65, 60); },
+  labrador_tea(ms) { ensurePackMats(); pouch(ms, 'labrador_tea', 100, 150, 60, { seed: 29, puff: 12, pinch: 0.26, crumple: 1.2 }); },
+  potatoes(ms, r) {
+    ensurePackMats();
+    bag(ms, 'potatoes', 160, 220, 100, { seed: 31, puff: 14, pinch: 0.06, crumple: 3.2 });
+    for (const [x, z, a] of [[-0.035, 0.005, 0.3], [0.03, -0.01, -0.5]] as [number, number, number][]) {
+      ms.pushT(x, 0.226, z, a, 0.2);
+      ms.push(new THREE.Matrix4().makeRotationZ(Math.PI / 2).multiply(new THREE.Matrix4().makeScale(1, 1, r.range(0.75, 0.9))));
+      lathePiece(ms, 'pk', [[0.01, -42], [18, -38], [30, -26], [34, 0], [31, 24], [20, 37], [0.01, 42]], 'potato_skin', 12);
+      ms.pop(); ms.pop();
+    }
+  },
+  // ------------------------------------------------------------------ shelf stock (decor, not items)
+  soup_pea(ms) { ensurePackMats(); can(ms, 'soup_pea', 33, 100, 6, 94); },
+  soup_veg(ms) { ensurePackMats(); can(ms, 'soup_veg', 33, 100, 6, 94); },
+  evap(ms) { ensurePackMats(); can(ms, 'evap', 37, 78, 5, 73); },
+  sardines(ms) { ensurePackMats(); boxDie(ms, 'sardines', 105, 25, 75, { bevel: 0.5 }); },
+  shells(ms) { ensurePackMats(); boxDie(ms, 'shells', 100, 65, 55); },
+  jam(ms) {
+    ensurePackMats();
+    // a 250 mL mason-style jar of blueberry jam: glass over the dark jam, a paper label, gingham over the lid
+    turn(ms, 'pk_jam', [[0.01, 3], [33, 3], [34.4, 8], [34.4, 70], [31, 76], [29, 78]], 24);
+    turn(ms, 'pk_glass_clear', [[0.01, 0], [34, 0], [36, 3], [36.2, 70], [33, 77], [30.4, 80], [30.4, 86]], 28);
+    wrap(ms, 'jam_label', 36.35, 22, 62, { a0: -1.2, a1: 1.2 });
+    lathePiece(ms, 'pk', [[31.6, 82], [31.8, 89], [30.5, 90], [0.01, 90.2]], 'tin_gold', 24);
+    lathePiece(ms, 'pk', [[0.01, 92.5], [26, 92], [33, 89.5], [36, 84], [37, 78], [35.5, 76.5]], 'gingham', 24);
+    tube(ms, 'rope', Array.from({ length: 14 }, (_, k) => V(Math.sin(k / 14 * 6.283) * 0.0323, 0.0835, Math.cos(k / 14 * 6.283) * 0.0323)), 0.0011, 3, { closed: true });
+  },
+  dope(ms) {
+    ensurePackMats();
+    // a flat plastic bottle of fly dope with a yellow flip cap
+    ms.pushT(0, 0, 0);
+    ms.push(new THREE.Matrix4().makeScale(1, 1, 0.56));
+    lathePiece(ms, 'pk', [[0.01, 0], [22, 0], [25, 4], [25, 88], [20, 98], [11, 104], [10, 108]], 'cap_white', 24);
+    ms.pop(); ms.pop();
+    ms.pushT(0, 0.052, 0.0141, 0, -0.03);
+    flat(ms, 'dope', 42, 67);
+    ms.pop();
+    lathePiece(ms, 'pk', [[11, 106], [11.4, 116], [9.5, 119], [0.01, 119.5]], 'cap_yellow', 18);
+  },
+  seeds_radish(ms) { ensurePackMats(); pouch(ms, 'seeds_radish', 76, 114, 4, { seed: 33, puff: 1.2, pinch: 0.05, crumple: 0.4 }); },
+  seeds_pea(ms) { ensurePackMats(); pouch(ms, 'seeds_pea', 76, 114, 4, { seed: 35, puff: 1.2, pinch: 0.05, crumple: 0.4 }); },
+  seeds_tomato(ms) { ensurePackMats(); pouch(ms, 'seeds_tomato', 76, 114, 4, { seed: 37, puff: 1.2, pinch: 0.05, crumple: 0.4 }); },
+  worms(ms) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 0], [38, 0], [39, 2], [47, 52], [47.5, 54]], 'foam', 28);
+    lathePiece(ms, 'pk', [[48.6, 51], [49, 56], [47.6, 57.4]], 'cap_green', 28);
+    disc(ms, 'worms_lid', 57.3, 47.6);
+  },
+};
+
+/** product ids that are shelf stock only (no inventory item) */
+export const PACKAGED_DECOR = ['soup_pea', 'soup_veg', 'evap', 'sardines', 'shells', 'jam', 'dope', 'seeds_radish', 'seeds_pea', 'seeds_tomato', 'worms'];

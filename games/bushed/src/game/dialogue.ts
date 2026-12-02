@@ -3,8 +3,41 @@
 // ODILE from before the store had two Pruneaus: those are Gérard's lines. His wife Odile runs the post wicket
 // and the night radio show; her lines, and everybody's quest lines, are in src/game/stories.)
 import { Rng } from '../core/rng';
+import type { Line } from './npcs';
 
 type Pool = string[];
+
+/**
+ * Meeting Gérard: the hook. He knows you by the eyebrows; he hands over Pépère's standing order; and he tells you
+ * about the tab he can't close (jerky off the porch rail every Thursday since the funeral, signed for in Ray's
+ * hand). Stage directions in braces pick the shot and the face (src/game/npcs.ts parseLine); "> " lines are yours.
+ */
+export const GERARD_FIRST: Line[] = [
+  '{wide} Bonjour. Coffee\'s on the stove. It\'s free, it\'s terrible. ...Hold on. Come here. Into the light.',
+  '{close}{surprised} Look at that. Those are his eyebrows. Unfortunate. You\'re Ray\'s grandkid.',
+  {
+    id: 'gerard_meet', ask: 'Ray\'s grandkid',
+    options: [
+      { text: 'I am. I\'m sorry I wasn\'t here for the funeral.', reply: ['{sad} Nobody was, hardly. Behind the church in Hearst, in the sleet, in April. He\'d have hated it. He\'d have hated more that you drove up for it.'] },
+      { text: 'That\'s what the will says.', reply: ['{happy} Ha! That\'s his mouth on you, too. Good. You\'ll need it up here.'] },
+      { text: 'Were you two close?', reply: ['{think} Forty years he bought coffee here and complained about it. Up here, that\'s family.'] },
+    ],
+  },
+  '{point} He had a standing order. Flour, lard, bacon, beans, coffee. Paid up through June, the old goat. Rémi will run it up to the cabin. It\'s yours now.',
+  '{beat}{close} ...Kid. One thing, before you go up there. So you hear it from me and not from the Township.',
+  'His account\'s still open. I can\'t make myself close it.',
+  'Every Thursday since the funeral I put three packs of jerky on the porch rail. Like he\'s coming by for them. Don\'t look at me like that.',
+  '{close} Friday morning they\'re gone. And the book\'s signed. "R.T." In his hand.',
+  {
+    id: 'gerard_tab',
+    options: [
+      { text: 'Somebody\'s having a laugh.', reply: ['That\'s what I said. With his little hook on the T. You tell me who laughs like that.'] },
+      { text: 'Why put the jerky out at all?', reply: ['{sad} ...Because he came on Thursdays. Forty years. You don\'t just stop.'] },
+      { text: 'Show me the book.', reply: ['Not in front of the customers. Bring me a load of wood when you\'re settled. I\'ll show you. You\'ll see.'] },
+    ],
+  },
+  '{two} Odile has something of his for you, at the post wicket. She\'ll tell you she didn\'t read it.',
+];
 
 export const ODILE = {
   first: [

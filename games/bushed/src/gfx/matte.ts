@@ -6,10 +6,12 @@
 //   - soft wrapped diffuse: the light rolls round forms instead of cutting off at the terminator
 //   - intentional small highlights survive: very low roughness from a roughness map (bead eyes, wet noses), and
 //     materials named eye / glint / nose / glass / water / lake, or marked userData.keepGloss
-//   - colour maps sample with a slight negative mip bias and 8x anisotropy (crisper texels at game distance), plus
-//     a faint world-space paint grain up close that fades out before it could shimmer
+//   - round 7: every texture a world material uses is upgraded centrally to linear magnification, trilinear mipmaps
+//     and anisotropic filtering (the opt-in pixel-art look keeps nearest texels); colour maps sample with a slight
+//     negative mip bias, plus a faint world-space paint grain up close that fades out before it could shimmer
 import * as THREE from 'three';
 import { G } from './globals';
+import { look } from '../game/quality';
 
 const KEEP = /eye|glint|cornea|pupil|nose|glass|window|bottle|jar|water|lake|ice|lens|mirror|chrome_keep/i;
 const METAL = /metal|steel|iron|blade|axe|saw|knife|tin\b|chrome|brass|copper|rifle|barrel|gun|anvil|tong|hammer|nail|wire|bolt|hinge|kettle|pot\b|pan\b|stove|tool/i;
@@ -27,25 +29,57 @@ float mtN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
              mix(mix(mtH(i + vec3(0, 0, 1)), mtH(i + vec3(1, 0, 1)), f.x), mix(mtH(i + vec3(0, 1, 1)), mtH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 `;
 
-function sharpen(t: THREE.Texture | null | undefined, aniso: number): void {
-  if (!t || upTex.has(t)) return;
-  upTex.add(t);
-  if (t.anisotropy < aniso && t.minFilter !== THREE.NearestFilter && t.generateMipmaps !== false) { t.anisotropy = aniso; t.needsUpdate = true; }
+const MAP_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'specularMap', 'lightMap', 'clearcoatNormalMap'] as const;
+const MIPPED = new Set<THREE.TextureFilter>([THREE.LinearMipmapLinearFilter, THREE.LinearMipmapNearestFilter, THREE.NearestMipmapLinearFilter, THREE.NearestMipmapNearestFilter]);
+
+function imageReady(t: THREE.Texture): boolean {
+  const img = t.image as { complete?: boolean; width?: number; data?: unknown } | null | undefined;
+  if (!img) return false;
+  if (typeof HTMLImageElement !== 'undefined' && img instanceof HTMLImageElement) return img.complete && img.naturalWidth > 0;
+  return true;
 }
+
+/**
+ * the central texture upgrade: linear magnification, trilinear mipmaps and anisotropic filtering for every map a
+ * world material samples (nearest texels only in the opt-in pixel-art look, or where a texture asks with
+ * userData.keepNearest). Render targets, depth, compressed and float data textures are left alone.
+ */
+export function upgradeTexture(t: THREE.Texture | null | undefined, aniso: number): void {
+  if (!t || !t.isTexture || upTex.has(t)) return;
+  upTex.add(t);
+  const tt = t as THREE.Texture & { isRenderTargetTexture?: boolean; isCompressedTexture?: boolean; isDepthTexture?: boolean; isDataTexture?: boolean; isData3DTexture?: boolean };
+  if (tt.isRenderTargetTexture || tt.isCompressedTexture || tt.isDepthTexture || tt.isData3DTexture || t.userData.keepNearest) return;
+  let changed = false;
+  if (!look.pixelArt) {
+    if (t.magFilter !== THREE.LinearFilter) { t.magFilter = THREE.LinearFilter; changed = true; }
+    const floatData = !!tt.isDataTexture && t.type !== THREE.UnsignedByteType;
+    if (!floatData && !MIPPED.has(t.minFilter)) { t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; changed = true; }
+  }
+  if (MIPPED.has(t.minFilter) && t.generateMipmaps !== false && t.anisotropy < aniso) { t.anisotropy = aniso; changed = true; }
+  // a texture already on the GPU re-uploads with the new sampler; one still loading picks it up on its first upload
+  if (changed && t.version > 0 && imageReady(t)) t.needsUpdate = true;
+}
+
+function upgradeMaps(m: THREE.Material, aniso: number): void {
+  const r = m as unknown as Record<string, THREE.Texture | null | undefined>;
+  for (const k of MAP_KEYS) if (r[k]) upgradeTexture(r[k], aniso);
+}
+
+/** mip bias of colour maps: a touch crisper at game distance (less in the full-resolution look: no shimmer) */
+const MAP_BIAS = look.pixelArt ? '-0.45' : '-0.2';
 
 function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void {
   done.add(m);
   const std = m as THREE.MeshStandardMaterial & THREE.MeshPhysicalMaterial;
+  if (!(m as THREE.ShaderMaterial).isShaderMaterial) upgradeMaps(m, aniso);
   if (SKIP.test(m.name) || (m as THREE.ShaderMaterial).isShaderMaterial || m.userData.noMatte) return;
   const keep = !!m.userData.keepGloss || KEEP.test(m.name) || KEEP.test(owner.name) || (m.transparent && m.opacity < 0.9);
   if ((m as THREE.MeshPhongMaterial).isMeshPhongMaterial) {
     const p = m as THREE.MeshPhongMaterial;
     if (!keep) { p.shininess = Math.min(p.shininess, 6); p.specular.multiplyScalar(0.15); }
-    sharpen(p.map, aniso);
     return;
   }
   if (!std.isMeshStandardMaterial) return;
-  sharpen(std.map, aniso);
   if (keep) return;
   const metal = METAL.test(m.name) || METAL.test(owner.name);
   const hasRMap = !!std.roughnessMap, hasMMap = !!std.metalnessMap;
@@ -59,7 +93,7 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void
   const prevKey = std.customProgramCacheKey;
   // the default key is the hook's source: capture it now, before the hook is wrapped
   const baseKey = prevKey === THREE.Material.prototype.customProgramCacheKey ? prev.toString() : null;
-  const tag = `|matte${metal ? 'M' : ''}${hasRMap ? 'R' : ''}${hasMMap ? 'm' : ''}`;
+  const tag = `|matte${metal ? 'M' : ''}${hasRMap ? 'R' : ''}${hasMMap ? 'm' : ''}${look.pixelArt ? 'P' : ''}`;
   std.onBeforeCompile = (sh, r) => {
     prev.call(std, sh, r);
     sh.uniforms.uMatteWet = G.uWet;
@@ -75,7 +109,7 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void
         }`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>\nuniform float uMatteWet;\n${GRAIN}`)
-      .replace('vec4 sampledDiffuseColor = texture2D( map, vMapUv );', 'vec4 sampledDiffuseColor = texture( map, vMapUv, -0.45 );')
+      .replace('vec4 sampledDiffuseColor = texture2D( map, vMapUv );', `vec4 sampledDiffuseColor = texture( map, vMapUv, ${MAP_BIAS} );`)
       .replace('#include <normal_fragment_begin>', `
         // matte: rough, non-metallic, except the tiny glossy bits a roughness map asks for (eyes, noses)
         ${hasRMap ? 'roughnessFactor = roughnessFactor < 0.22 ? roughnessFactor : max(roughnessFactor, ' + minR.toFixed(2) + ' - 0.12 * uMatteWet);'

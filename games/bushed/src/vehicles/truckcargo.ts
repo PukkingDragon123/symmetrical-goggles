@@ -1,7 +1,7 @@
-// Logs on the truck. Bucked logs (src/chop WoodPiece) get onto the bed two ways:
-//   * by hand: drag or drop them on the deck; once they rest there (or the truck moves off) they are loaded
-//   * with the winch: "Winch logs aboard" pulls every log lying behind the truck up over the tailboard, one by one,
-//     on a cable from the sheave on the headache rack (the drum spins, the motor whines)
+// Logs in the pickup's bed. Bucked logs (src/chop WoodPiece) get aboard two ways:
+//   * by hand: drag or drop them in the bed; once they rest there (or the truck moves off) they are loaded
+//   * with the bed winch: "Winch logs aboard" drops the tailgate and pulls every log lying behind the truck up over
+//     it, one by one, on the cable from the winch bolted to the bed's front wall (the drum spins, the motor whines)
 // Loaded logs ride asleep in the bed (no physics body, parented to the sprung body so they squat and sway with it);
 // the truck feels their mass (TruckPhysics.cargoKg / cargoAt). A hard crash or a roll wakes them and they spill.
 // At the store's log deck "Unload onto the deck" rolls them off into the scaling zone (sold at the register);
@@ -18,7 +18,7 @@ import type { Truck } from './truck';
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
 const KEY = '__interact';
-const MAX_KG = 3200;
+const MAX_KG = 1400;   // a half-ton pickup: past this the springs are on the stops
 
 interface Ride { piece: WoodPiece; orig: Interactable | undefined }
 interface Move { piece: WoodPiece; t: number; dur: number; from: THREE.Vector3; fq: THREE.Quaternion; to: THREE.Vector3; tq: THREE.Quaternion; local: boolean; onDone: () => void }
@@ -49,8 +49,17 @@ export class TruckCargo {
   get count(): number { return this.rides.length; }
   private get B() { return this.t.tmeta.bed; }
 
-  /** the sheave on top of the headache rack (world) */
-  private sheave(out: THREE.Vector3): THREE.Vector3 { return this.t.root.localToWorld(out.set(0, this.B.stakeTop - 0.02, this.B.z1 - 0.1)); }
+  /** where the cable leaves the winch drum (world) */
+  private sheave(out: THREE.Vector3): THREE.Vector3 {
+    const a = this.t.tmeta.anchors.sheave ?? [0, this.B.deckY + 0.25, this.B.z1 + 0.2];
+    return this.t.sprung.localToWorld(out.set(a[0], a[1], a[2]));
+  }
+  /** the tailgate is down while the winch runs or a load hangs out over it */
+  get tailgateDown(): boolean {
+    if (this.move || this.queue.length) return true;
+    const room = this.B.z1 - this.B.z0;
+    return this.rides.some((r) => r.piece.len > room - 0.05);
+  }
 
   private chop(): { pieces: Set<WoodPiece>; group: THREE.Object3D } | null {
     const g = this.game ?? (globalThis as any).__game;
@@ -93,8 +102,10 @@ export class TruckCargo {
   }
 
   private velocityAt(out: THREE.Vector3): THREE.Vector3 {
-    const P = this.t.phys;
-    return out.set(Math.sin(P.yaw) * P.v, 0, Math.cos(P.yaw) * P.v);
+    const b = this.t.phys.body;
+    if (!b) return out.set(0, 0, 0);
+    const v = b.linvel();
+    return out.set(v.x, v.y, v.z);
   }
 
   private recount(): void {
@@ -119,6 +130,7 @@ export class TruckCargo {
     this.kg = kg;
     this.t.phys.cargoKg = kg;
     if (kg > 0) this.t.phys.cargoAt.copy(c.multiplyScalar(1 / kg));
+    this.t.phys.markMass();
   }
 
   /** where the next log of radius r goes (truck space): the lowest spot across the bed between the stakes */

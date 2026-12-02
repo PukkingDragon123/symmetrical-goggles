@@ -9,6 +9,7 @@
 //
 // Events: ctx.emit(ev, { pos, who: c.id, sound, ... }); `sound` is a src/audio/bank.ts id (or undefined).
 import * as THREE from 'three';
+import type { PaintOpts } from '../handpainted';
 import { Skel, creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx } from '../rig';
 import { Animator, FOOT, type AnimParams, type Clip, type Pose } from '../animator';
 import { dissolve } from '../fade';
@@ -128,10 +129,10 @@ export abstract class Cryptid implements NewCryptid {
   protected stepSound: string | undefined = undefined;
   protected bodyLift = 0;
 
-  constructor(m: CryptidModel, clips: Record<string, Clip>, o: { legs: LegSpec[]; shineCol?: number; pos?: THREE.Vector3; heading?: number; nc?: number; fur?: Omit<FurSpec, 'mask'> }) {
+  constructor(m: CryptidModel, clips: Record<string, Clip>, o: { legs: LegSpec[]; shineCol?: number; pos?: THREE.Vector3; heading?: number; nc?: number; fur?: Omit<FurSpec, 'mask'>; paint?: PaintOpts; name?: string }) {
     this.model = m;
     this.skel = new Skel(m.bones);
-    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: o.shineCol ?? 0xc8ff9a });
+    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: o.shineCol ?? 0xc8ff9a, paint: { geo: m.geo, opts: o.paint ?? { style: 'fur' }, name: o.name } });
     this.fx = fx;
     this.mesh = this.skel.mesh(m.geo, mat);
     this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false;

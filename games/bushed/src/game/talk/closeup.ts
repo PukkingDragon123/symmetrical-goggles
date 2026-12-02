@@ -1,77 +1,125 @@
-// The dialogue camera. Talking to someone eases the camera off your shoulder into a close-up of their face: a long
-// lens, a slow push-in, the edges going dark and soft (vignette, shallow depth of field), letterbox bars. A cryptid's
-// "thought" cuts to a dark, tight shot of the creature's face for a beat, its eyes catching the light, then snaps
-// back. Presentation after the conversation framing of the author's own game หลอนยันปลายทาง
-// (effective-octo-train/src/game/Cinematic.js converse(), src/game/Dialogue.js).
+// The dialogue camera: talking to someone is shot like a scene in a film. The camera eases off your eyes into an
+// establishing shot, then cuts with the lines: over your shoulder onto them (your stand-in's plaid shoulder soft in
+// the foreground), the reverse over theirs onto you when you answer, a profile two-shot that racks focus from one
+// face to the other when the speaker changes, and a slow dolly into a close-up on the lines that hurt. The camera
+// keeps to one side of the line between the two faces (the 180-degree rule), so the cuts never flip who's on the
+// left. Letterbox to 2.39:1, the grade drops a little, a shallow depth of field (a blur outside an ellipse around
+// the face in focus, which racks between subjects), a breath of handheld drift. A cryptid's thought is a dark, tight
+// beat on its face. Ported from the conversation framing and cinematic layer of หลอนยันปลายทาง
+// (effective-octo-train/src/game/Cinematic.js converse(), src/game/Dialogue.js, src/game/systems/CameraFeel.js).
+//
+//   cu.person(model)               begin a conversation with a person (held until release())
+//   cu.line('npc' | 'you', text, tags)   a line starts: the editor picks the next shot (and cuts, or racks)
+//   cu.shot(kind, subject?)        a named shot for other cinematics ('wide' 'two' 'ots' 'rev' 'close' 'react'
+//                                  'insert' 'creature'); subject: a person, a pair, an object or a point
+//   cu.creature(obj, { hold })     a beat on a creature's face
+//   cu.release()                   back to the player's eyes
 import * as THREE from 'three';
 import type { Game } from '../game';
-import type { HumanModel } from '../../humans';
+import { buildHuman, makeLook, type HumanModel } from '../../humans';
 import { heightAt } from '../../world/layout';
 import { input } from '../../core/input';
-import { physics } from '../../physics/physics';
+import { physics, GROUP } from '../../physics/physics';
+
+/** what blocks a lens: the ground, walls, counters, trunks (not people, props in hands or loose wood) */
+const SOLID = GROUP.GROUND | GROUP.STATIC;
+
+export type ShotKind = 'wide' | 'two' | 'ots' | 'rev' | 'close' | 'react' | 'insert' | 'creature';
+export type Speaker = 'npc' | 'you';
 
 const css = `
 #talk-fx { position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: 0; }
-#talk-fx .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 58% at 50% 46%, rgba(0,0,0,0) 38%, rgba(4,3,2,.55) 70%, rgba(2,1,1,.94) 100%); }
+#talk-fx .vig { position: absolute; inset: 0; background: radial-gradient(ellipse 70% 64% at 50% 46%, rgba(0,0,0,0) 44%, rgba(6,4,3,.42) 76%, rgba(2,1,1,.82) 100%); }
 #talk-fx.creature .vig { background: radial-gradient(ellipse 52% 50% at 50% 48%, rgba(0,0,0,0) 34%, rgba(3,2,2,.7) 70%, rgba(0,0,0,.97) 96%); }
-#talk-fx .dof { position: absolute; inset: 0; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
-#talk-fx .bar { position: absolute; left: 0; right: 0; height: 0; background: #000; }
-#talk-fx .bar.t { top: 0; } #talk-fx .bar.b { bottom: 0; }
-#hotbar, #hud-dot, #hud-label { transition: opacity .3s; }
-body.talk-closeup #hotbar, body.talk-closeup #hud-dot, body.talk-closeup #hud-label, body.talk-closeup .bobj { opacity: 0 !important; }
+#talk-fx .dof { position: absolute; inset: 0; backdrop-filter: blur(5px) saturate(.9); -webkit-backdrop-filter: blur(5px) saturate(.9); }
+#talk-fx .bar { position: absolute; left: 0; right: 0; height: max(56px, calc((100vh - 100vw / 2.39) / 2)); background: #050403; transform: scaleY(0); }
+#talk-fx .bar.t { top: 0; transform-origin: top; } #talk-fx .bar.b { bottom: 0; transform-origin: bottom; }
+body.talk-closeup #hotbar, body.talk-closeup #hud-dot, body.talk-closeup .bobj, body.talk-closeup .bobjm, body.talk-closeup .ft.label, body.talk-closeup .ft.toast { opacity: 0 !important; transition: opacity .3s; }
 `;
 
-type Subject =
-  | { kind: 'person'; model: HumanModel; side: number }
-  | { kind: 'creature'; obj: THREE.Object3D; head: THREE.Object3D; size: number; fx: { shine: { value: number } } | null };
-
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3(), _s = new THREE.Vector3(), _w = new THREE.Vector3(), _q = new THREE.Quaternion(), _m = new THREE.Matrix4();
+const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _l = new THREE.Vector3(), _s = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
+const mmToFov = (mm: number) => (2 * Math.atan(12 / mm) * 180) / Math.PI;
+/** lines that land: the camera moves in and holds */
+const HEAVY = /\b(died|dead|death|funeral|buried|grave|sorry|miss(ed)?|love[ds]?|alone|ghost|goodbye|never (came|told|said)|last (time|one)|april|cried|forgive|knew|afraid|remember)\b/i;
+
+type Subj = { kind: 'person'; model: HumanModel } | { kind: 'thing'; obj: THREE.Object3D | null; at: THREE.Vector3 };
+interface Shot { kind: ShotKind; on: Speaker; t: number; dur: number; heavy: boolean; drift: number; seed: number }
 
 export class CloseUp {
   phase: 'off' | 'in' | 'hold' | 'out' = 'off';
-  /** the eye point being framed (world), valid while active */
+  /** the eye point in focus (world), valid while active */
   readonly focus = new THREE.Vector3();
-  /** called when the player presses E / clicks during a person close-up (next line) */
+  /** E / click during a conversation (the next line) */
   onAdvance: (() => void) | null = null;
-  /** called when the close-up ends, early or not */
+  /** the conversation is over, early or not */
   onEnd: (() => void) | null = null;
-  private subj: Subject | null = null;
+  /** a choice is up: E and the movement keys belong to it */
+  choosing = false;
+  /** the shallow depth of field; off on the low preset */
+  dofEnabled = true;
+  /** the shot on screen (tests, other cinematics) */
+  get shotKind(): ShotKind | null { return this.phase === 'off' ? null : this.cur?.kind ?? null; }
+
+  private npc: Subj | null = null;
+  private youM: HumanModel | null = null;
+  private youShown = false;
+  private side = 1;
+  private cur: Shot | null = null;
+  private last: ShotKind | null = null;
+  private lastSpeaker: Speaker = 'npc';
+  private lines = 0;
+  private creatureBeat: { obj: THREE.Object3D; head: THREE.Object3D; size: number; fx: { shine: { value: number } } | null; hold: number } | null = null;
   private k = 0;
   private t = 0;
-  private holdFor = 0;
-  private dur = { in: 0.8, out: 0.7 };
+  private dur = { in: 0.9, out: 0.8 };
   private from = { pos: new THREE.Vector3(), q: new THREE.Quaternion(), fov: 68 };
   private camPos = new THREE.Vector3();
   private camLook = new THREE.Vector3();
+  private fov = 40;
+  private lastPos = new THREE.Vector3();
+  private lastQ = new THREE.Quaternion();
+  private lastFov = 40;
   private wasLocked = false;
   private grace = 0;
   private baseVig: number | null = null;
+  private baseExp: number | null = null;
   private root: HTMLDivElement | null = null;
-  private dof: HTMLDivElement | null = null;
+  private dofEl: HTMLDivElement | null = null;
   private bars: HTMLDivElement[] = [];
+  private vigEl: HTMLDivElement | null = null;
   private lastMask = '';
-  private lastE = 0;
-  private losT = 0;
-  private clear = 1;
+  private lastE = -1;
   private bodyCls = false;
-  /** the shallow depth of field (a blurred overlay masked around the face); off on the low preset */
-  dofEnabled = true;
+  // focus: the face it's on, and the rack between faces
+  private focusOn: Speaker = 'npc';
+  private rackFrom = new THREE.Vector3();
+  private rackT = 1;
+  private hh = Math.random() * 100;
+  private chooseT = 0;
 
   constructor(private g: Game) {}
 
   get active(): boolean { return this.phase !== 'off'; }
   get blend(): number { return this.phase === 'off' ? 0 : ease(this.k); }
-  get isCreature(): boolean { return this.subj?.kind === 'creature'; }
+  get isCreature(): boolean { return !!this.creatureBeat; }
+  /** your stand-in (the body the reverse shots see) */
+  get you(): HumanModel | null { return this.youM; }
 
-  /** ease into a person's face; holds until release() */
-  person(model: HumanModel, o: { side?: number } = {}): boolean {
+  // ------------------------------------------------------------------------------------------------ starting
+  /** a conversation with a person; holds until release() */
+  person(model: HumanModel, o: { first?: boolean } = {}): boolean {
     if (!this.begin()) return false;
-    this.subj = { kind: 'person', model, side: o.side ?? (Math.random() < 0.5 ? -1 : 1) };
-    this.dur = { in: 0.85, out: 0.75 };
-    this.holdFor = Infinity;
-    this.aim(0, true);
+    this.npc = { kind: 'person', model };
+    this.placeYou(model.root.position);
+    this.pickSide();
+    this.lines = 0;
+    this.last = null;
+    // the opening shot: wide the first time you meet, a two-shot after that
+    this.cut(o.first ? 'wide' : 'two', 'npc', true);
     return true;
   }
 
@@ -81,17 +129,51 @@ export class CloseUp {
     const head = o.head ?? findHead(obj) ?? obj;
     let size = o.size ?? 0;
     if (!size) { const b = new THREE.Box3().setFromObject(obj); size = b.isEmpty() ? 1.5 : b.getSize(_v).length(); }
-    this.subj = { kind: 'creature', obj, head, size: THREE.MathUtils.clamp(size, 0.4, 6), fx: o.fx ?? null };
+    this.creatureBeat = { obj, head, size: THREE.MathUtils.clamp(size, 0.4, 6), fx: o.fx ?? null, hold: o.hold ?? 1.6 };
     this.dur = { in: 0.28, out: 0.4 };
-    this.holdFor = o.hold ?? 1.6;
+    this.cur = { kind: 'creature', on: 'npc', t: 0, dur: this.creatureBeat.hold, heavy: false, drift: 0, seed: 0 };
     this.aim(0, true);
     return true;
   }
 
+  /**
+   * A named shot, for any cinematic: 'wide' 'two' 'ots' 'rev' 'close' 'react' on a person (or a pair: [them, you]),
+   * 'insert' on an object or a point, 'creature' on a creature. Starts a scene if none is running (held until
+   * release()). Resolves when the shot is on screen.
+   */
+  shot(kind: ShotKind, subject?: HumanModel | THREE.Object3D | THREE.Vector3 | [HumanModel, HumanModel | null], o: { cut?: boolean } = {}): Promise<void> {
+    if (kind === 'creature' && subject instanceof THREE.Object3D) { this.creature(subject, { hold: 1e9 }); return this.settled(); }
+    const pair = Array.isArray(subject) ? subject : null;
+    const person = pair ? pair[0] : (subject as HumanModel | undefined)?.root && (subject as HumanModel).bones ? subject as HumanModel : null;
+    if (!this.active) {
+      if (!this.begin()) return Promise.resolve();
+      if (person) { this.npc = { kind: 'person', model: person }; this.placeYou(person.root.position); this.pickSide(); }
+    }
+    if (person) this.npc = { kind: 'person', model: person };
+    if (!person && subject && !pair) {
+      const obj = subject instanceof THREE.Object3D ? subject : null;
+      const at = subject instanceof THREE.Vector3 ? subject.clone() : obj!.getWorldPosition(new THREE.Vector3());
+      this.npc = { kind: 'thing', obj, at };
+      kind = 'insert';
+    }
+    this.cut(kind, kind === 'rev' || kind === 'react' ? 'you' : 'npc', o.cut === false);
+    return this.settled();
+  }
+
+  private settled(): Promise<void> {
+    return new Promise((res) => {
+      const t0 = performance.now();
+      const tick = () => { if (this.phase !== 'in' || performance.now() - t0 > 4000) res(); else requestAnimationFrame(tick); };
+      tick();
+    });
+  }
+
   /** jump straight into the framed shot (tests, screenshots) */
   snap(): void {
-    if (this.phase === 'off' || this.phase === 'out' || !this.subj) return;
-    this.phase = 'hold'; this.k = 1; this.t = Math.max(this.t, 1.5);
+    if (this.phase === 'off' || this.phase === 'out') return;
+    this.phase = 'hold'; this.k = 1;
+    if (this.cur) this.cur.t = Math.max(this.cur.t, 0.5);
+    this.rackT = 1;
     this.aim(0, true);
     this.update(0);
   }
@@ -100,139 +182,354 @@ export class CloseUp {
   release(): void {
     if (this.phase === 'off' || this.phase === 'out') return;
     this.phase = 'out';
-    // blend back from wherever the camera is now
     this.k = 1;
+    this.lastPos.copy(this.g.camera.position); this.lastQ.copy(this.g.camera.quaternion); this.lastFov = this.g.camera.fov;
   }
 
   private begin(): boolean {
     const g = this.g;
-    if (this.phase !== 'off' || g.mode !== 'walk') return false;
+    if (this.phase !== 'off' || (g.mode !== 'walk' && g.mode !== 'cutscene')) return false;
     this.mount();
     const cam = g.camera;
     this.from.pos.copy(cam.position); this.from.q.copy(cam.quaternion); this.from.fov = cam.fov;
-    this.phase = 'in'; this.k = 0; this.t = 0; this.grace = 0.35;
+    this.phase = 'in'; this.k = 0; this.t = 0; this.grace = 0.4;
+    this.dur = { in: 0.95, out: 0.8 };
+    this.creatureBeat = null;
     this.wasLocked = input.locked;
-    g.mode = 'cutscene';
+    this.tookMode = g.mode === 'walk';
+    if (this.tookMode) g.mode = 'cutscene';
+    return true;
+  }
+  /** this scene put the game in 'cutscene' (and gives it back at the end) */
+  private tookMode = false;
+
+  // ------------------------------------------------------------------------------------------------ your stand-in
+  /** build your stand-in ahead of the first conversation (painted in full, so it never shows a placeholder) */
+  warm(): void {
+    if (this.youM) return;
+    try {
+      this.youM = buildHuman(makeLook('player'));
+      this.youM.root.name = 'talk:you';
+      this.youM.root.visible = false;
+      this.g.scene.add(this.youM.root);
+      this.youM.human.finishPaint();
+    } catch (e) { console.warn('[talk] stand-in', e); this.youM = null; }
+  }
+
+  /** you, as the reverse shots see you: built once, stood where you stand, turned to them */
+  private placeYou(toward: THREE.Vector3): void {
+    const g = this.g;
+    this.warm();
+    const y = this.youM;
+    if (!y) return;
+    y.root.position.copy(g.player.pos);
+    y.root.position.y = Math.max(g.player.pos.y, heightAt(g.player.pos.x, g.player.pos.z) - 0.05);
+    y.root.rotation.y = Math.atan2(toward.x - y.root.position.x, toward.z - y.root.position.z);
+    y.anim.play('idle', { restart: true });
+    y.anim.talking = false;
+    y.root.updateMatrixWorld(true);
+    y.anim.update(0);
+    // what you hold, you hold in the shot too
+    const held = g.hands?.heldItem;
+    const sock = y.socket('R');
+    for (const c of [...sock.children]) sock.remove(c);
+    if (held) { const m = g.toolModel(held); if (m) sock.add(m); }
+    this.youShown = false;
+  }
+
+  /** your stand-in's mouth and hands while you say something */
+  youTalk(on: boolean): void {
+    const y = this.youM;
+    if (!y) return;
+    y.anim.talking = on;
+    if (on && Math.random() < 0.6) y.human.gesture(Math.random() < 0.5 ? 'talk' : 'shrug', { dur: 2 });
+  }
+
+  /** the side of the line the camera keeps to: the one with more room */
+  private pickSide(): void {
+    const A = this.eyeOf('you', _a), B = this.eyeOf('npc', _b);
+    _f.copy(B).sub(A).setY(0).normalize();
+    _r.crossVectors(_f, UP).normalize();
+    let best = 1, bestRoom = -1;
+    for (const s of [1, -1]) {
+      _w.copy(_r).multiplyScalar(s);
+      _c.copy(A).lerp(B, 0.5);
+      let room = 3;
+      try { const h = physics.ray(_c, _w, 3, SOLID); if (h) room = h.toi; } catch { /* no physics */ }
+      if (room > bestRoom + 0.2) { bestRoom = room; best = s; }
+    }
+    this.side = best;
+  }
+
+  // ------------------------------------------------------------------------------------------------ the editor
+  /**
+   * A line starts: pick the shot. A new line is a cut (the film way), except a held close-up on lines that land
+   * (the dolly keeps going) and a two-shot when the other one answers (the focus racks across instead).
+   */
+  line(who: Speaker, text: string, tags: Set<string> = new Set()): void {
+    if (!this.active || this.creatureBeat || this.phase === 'out') return;
+    const words = text.split(/\s+/).length;
+    const heavy = tags.has('close') || tags.has('sad') || HEAVY.test(text);
+    const q = /\?\s*$/.test(text);
+    const first = this.lines === 0;
+    this.lines++;
+    const cur = this.cur;
+    let want: ShotKind;
+    const forced = (['wide', 'two', 'ots', 'rev', 'close', 'react'] as ShotKind[]).find((k) => tags.has(k));
+    if (forced) want = forced;
+    else if (first && cur && (cur.kind === 'wide' || cur.kind === 'two')) want = cur.kind; // the opening holds for the first line
+    else if (who === 'you') want = heavy ? 'close' : cur?.kind === 'two' && this.lastSpeaker === 'npc' && Math.random() < 0.5 ? 'two' : 'rev';
+    else if (heavy) want = 'close';
+    else if (q) want = this.last === 'ots' ? 'close' : 'ots';
+    else if (words <= 6 && this.lastSpeaker === 'npc' && Math.random() < 0.3) want = 'react';
+    else if (words >= 16) want = this.last === 'ots' ? 'two' : 'ots';
+    else want = this.last === 'ots' ? (Math.random() < 0.5 ? 'two' : 'close') : 'ots';
+    if (this.npc?.kind !== 'person') want = 'insert';
+    const on: Speaker = want === 'rev' || want === 'react' ? 'you' : want === 'ots' ? 'npc' : who;
+    // keep the shot: a close-up held through the lines that land, or a two-shot racking to the new speaker
+    if (cur && cur.kind === want && want === 'close' && cur.on === on && heavy) { cur.heavy = true; cur.dur += 4; this.lastSpeaker = who; return; }
+    if (cur && cur.kind === 'two' && want === 'two' && !first) { this.rackTo(who); cur.dur += 4; this.lastSpeaker = who; return; }
+    if (cur && first && cur.kind === want) { this.focusOn = who; this.lastSpeaker = who; return; }
+    this.cut(want, on, false, heavy);
+    this.focusOn = want === 'two' || want === 'wide' ? who : on;
+    this.lastSpeaker = who;
+  }
+
+  private rackTo(who: Speaker): void {
+    if (this.focusOn === who) return;
+    this.rackFrom.copy(this.focus);
+    this.focusOn = who;
+    this.rackT = 0;
+  }
+
+  /** a hard cut to a shot (or, the first one, a blend from the player's eyes) */
+  private cut(kind: ShotKind, on: Speaker, keepBlend: boolean, heavy = false): void {
+    // a person who isn't there (a thing): everything is an insert
+    if (this.npc?.kind === 'thing' && kind !== 'insert') kind = 'insert';
+    const prev = this.cur;
+    this.cur = { kind, on, t: 0, dur: kind === 'close' ? 7 : 5, heavy, drift: (Math.random() - 0.5) * 2, seed: Math.random() * 10 };
+    this.last = kind;
+    this.focusOn = on;
+    this.rackT = 1;
+    // a shot that can't see its subject (a wall, a shelf, a trunk) gives way to one that can
+    const order: ShotKind[] = [kind, ...(['ots', 'close', 'two', 'rev', 'wide'] as ShotKind[]).filter((k) => k !== kind)];
+    for (const k of order) {
+      if (this.npc?.kind !== 'person' && k !== 'insert') break;
+      this.cur.kind = k;
+      if (this.aim(0, true, true)) break;
+    }
+    this.last = this.cur.kind;
+    void prev; void keepBlend;
+  }
+
+  // ------------------------------------------------------------------------------------------------ the shots
+  private eyeOf(who: Speaker, out: THREE.Vector3): THREE.Vector3 {
+    if (who === 'npc') {
+      const n = this.npc;
+      if (!n) return out.copy(this.g.player.pos).setY(this.g.player.pos.y + 1.6);
+      if (n.kind === 'thing') return n.obj ? n.obj.getWorldPosition(out) : out.copy(n.at);
+      return headEye(n.model, out);
+    }
+    const y = this.youM;
+    if (y) return headEye(y, out);
+    return out.copy(this.g.player.pos).setY(this.g.player.pos.y + 1.62);
+  }
+
+  /** where the camera wants to be (camPos, camLook, fov); false when the subject can't be seen from there */
+  private aim(dt: number, snap = false, probe = false): boolean {
+    const s = this.cur;
+    if (!s) return false;
+    if (this.creatureBeat) return this.aimCreature(dt, snap);
+    const A = this.eyeOf('you', _a), B = this.eyeOf('npc', _b);
+    _f.copy(B).sub(A).setY(0);
+    const L = Math.max(0.6, _f.length());
+    _f.multiplyScalar(1 / L);
+    _r.crossVectors(_f, UP).normalize().multiplyScalar(this.side);
+    const k = Math.min(1, s.t / Math.max(1, s.dur));
+    const sc = 1;
+    let mm = 50;
+    const pos = _c, look = _l;
+    const subj = s.on === 'you' ? A : B;
+    switch (s.kind) {
+      case 'wide': {
+        // establishing: back and up, both of them small against where they are; a slow crane down
+        _s.copy(A).lerp(B, 0.5);
+        pos.copy(_s).addScaledVector(_r, L * 0.8 + 3.1).addScaledVector(_f, -1.2);
+        pos.y = _s.y + 0.55 - 0.3 * easeOut(k);
+        look.copy(_s).addScaledVector(UP, -0.3);
+        mm = 26 + 4 * easeOut(k);
+        break;
+      }
+      case 'two': {
+        // profile two-shot: both faces at the edges of the frame, a slow push
+        _s.copy(A).lerp(B, 0.5);
+        const d = L * 0.85 + 1.25 - 0.25 * easeOut(k);
+        pos.copy(_s).addScaledVector(_r, d);
+        pos.y = _s.y - 0.06;
+        look.copy(_s).addScaledVector(UP, -0.06);
+        mm = 34;
+        break;
+      }
+      case 'ots': {
+        // over your shoulder onto them: your stand-in's shoulder soft at the frame edge, them on the far third
+        pos.copy(A).addScaledVector(_f, -0.46).addScaledVector(_r, 0.38 * sc).addScaledVector(UP, 0.03);
+        pos.addScaledVector(_f, 0.12 * easeOut(k));
+        look.copy(B).addScaledVector(_r, -0.2).addScaledVector(UP, -0.06);
+        mm = 46;
+        break;
+      }
+      case 'rev': {
+        // the reverse: over their shoulder onto you (same side of the line)
+        pos.copy(B).addScaledVector(_f, 0.46).addScaledVector(_r, 0.38 * sc).addScaledVector(UP, 0.03);
+        pos.addScaledVector(_f, -0.12 * easeOut(k));
+        look.copy(A).addScaledVector(_r, -0.2).addScaledVector(UP, -0.06);
+        mm = 46;
+        break;
+      }
+      case 'close':
+      case 'react': {
+        // a close-up from just off the other one's eyeline; on lines that land, a slow dolly in
+        const other = s.on === 'you' ? B : A;
+        _w.copy(other).sub(subj).setY(0).normalize();
+        const push = s.heavy ? 0.28 * ease(Math.min(1, s.t / 7)) : 0.07 * easeOut(k);
+        const dist = (s.kind === 'react' ? 1.1 : 1.0) - push;
+        pos.copy(subj).addScaledVector(_w, dist).addScaledVector(_r, 0.26).addScaledVector(UP, -0.03);
+        look.copy(subj).addScaledVector(_r, 0.04).addScaledVector(UP, -0.07);
+        mm = s.kind === 'react' ? 62 : 68;
+        break;
+      }
+      case 'insert': {
+        // on a thing: from your side, close, a slow push
+        const at = B;
+        _w.copy(A).sub(at).setY(0);
+        if (_w.lengthSq() < 1e-4) _w.set(0, 0, 1);
+        _w.normalize();
+        const dist = 0.9 - 0.15 * easeOut(k);
+        pos.copy(at).addScaledVector(_w, dist).addScaledVector(UP, 0.35);
+        look.copy(at);
+        mm = 50;
+        break;
+      }
+      default: break;
+    }
+    // while you decide what to say, the camera leans in on them
+    if (this.chooseT > 0) pos.lerp(look, Math.min(0.14, ease(Math.min(1, this.chooseT / 5)) * 0.14));
+    // a breath of handheld
+    const ht = this.hh + this.t;
+    pos.x += Math.sin(ht * 0.61 + s.seed) * 0.006 + Math.sin(ht * 1.37) * 0.003;
+    pos.y += Math.sin(ht * 0.83 + s.seed * 2) * 0.005;
+    look.x += Math.sin(ht * 0.47 + s.seed) * 0.008;
+    look.y += Math.sin(ht * 0.71) * 0.005;
+    // never into the ground, never through a wall
+    pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    const target = s.kind === 'two' || s.kind === 'wide' ? (this.focusOn === 'you' ? A : B) : subj;
+    const clear = this.clearSight(target, pos);
+    if (probe && clear < 0.55 && s.kind !== 'insert') return false;
+    this.camPos.copy(pos); this.camLook.copy(look);
+    this.fov = mmToFov(mm);
+    if (snap) this.fovNow = this.fov;
+    return true;
+  }
+  private fovNow = 40;
+
+  private aimCreature(dt: number, snap: boolean): boolean {
+    const c = this.creatureBeat!, s = this.cur!;
+    c.head.getWorldPosition(this.focus);
+    c.obj.getWorldDirection(_f); _f.y = 0;
+    if (_f.lengthSq() < 1e-4) _f.set(0, 0, 1);
+    _f.normalize();
+    _w.copy(this.g.player.pos); _w.y += 1.6;
+    _w.sub(this.focus).setY(0).normalize();
+    const dir = _f.dot(_w) < -0.3 ? _w : _f.multiplyScalar(0.55).addScaledVector(_w, 0.45).normalize();
+    const dist = THREE.MathUtils.clamp(c.size * 0.75, 1.1, 3.6) * THREE.MathUtils.lerp(1, 0.86, Math.min(1, s.t / Math.max(0.5, c.hold)));
+    const want = _c.copy(this.focus).addScaledVector(dir, dist);
+    want.y += 0.16 * dist + 0.12;
+    want.y = Math.max(want.y, heightAt(want.x, want.z) + 0.8);
+    this.clearSight(this.focus, want);
+    this.camPos.copy(want); this.camLook.copy(this.focus);
+    this.fov = THREE.MathUtils.lerp(24, 19, Math.min(1, s.t / Math.max(0.5, c.hold)));
+    if (snap) this.fovNow = this.fov;
+    void dt;
     return true;
   }
 
-  private mount(): void {
-    if (this.root || typeof document === 'undefined') return;
-    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    const r = (this.root = document.createElement('div'));
-    r.id = 'talk-fx';
-    this.dof = document.createElement('div'); this.dof.className = 'dof';
-    const vig = document.createElement('div'); vig.className = 'vig';
-    const bt = document.createElement('div'); bt.className = 'bar t';
-    const bb = document.createElement('div'); bb.className = 'bar b';
-    this.bars = [bt, bb];
-    r.append(this.dof, vig, bt, bb);
-    document.body.appendChild(r);
+  /** a counter, a shelf, a wall or a trunk between the face and the lens pulls the camera in; the share left (0..1) */
+  private clearSight(subject: THREE.Vector3, want: THREE.Vector3): number {
+    _w.copy(want).sub(subject);
+    const L = _w.length();
+    if (L < 1e-3) return 1;
+    _w.multiplyScalar(1 / L);
+    let hit = null;
+    try { hit = physics.ray(subject, _w, L, SOLID); } catch { hit = null; }
+    if (!hit) return 1;
+    const keep = Math.max(0.25, hit.toi - 0.15) / L;
+    want.sub(subject).multiplyScalar(Math.min(1, keep)).add(subject);
+    return keep;
   }
 
-  /** where the camera wants to be this frame (camPos, camLook) and its lens */
-  private aim(dt: number, snap = false): number {
-    const s = this.subj!, g = this.g;
-    let fov: number;
-    // where the player stands (their eyes), not where the camera happens to be
-    const eyeP = _d.copy(g.player.pos); eyeP.y += 1.6;
-    if (s.kind === 'person') {
-      const m = s.model, sc = m.height / 1.75;
-      // the eyes sit a little above the head joint; the face points the way the body does (the head turns to you)
-      m.bones.head.getWorldPosition(_v);
-      this.focus.copy(_v).addScaledVector(UP, 0.085 * sc);
-      const yaw = m.root.rotation.y;
-      _f.set(Math.sin(yaw), 0, Math.cos(yaw));
-      this.focus.addScaledVector(_f, 0.04 * sc);
-      _d.copy(eyeP).sub(this.focus); _d.y = 0; _d.normalize();
-      const dir = _f.dot(_d) < -0.2 ? _f.copy(_d) : _f.lerp(_d, 0.5).normalize();
-      _s.crossVectors(dir, UP).normalize().multiplyScalar(0.15 * s.side * sc);
-      const push = THREE.MathUtils.lerp(1.0, 0.7, ease(Math.min(1, this.t / 7))) * sc;
-      const want = _v.copy(this.focus).addScaledVector(dir, push).add(_s);
-      want.y -= 0.035 * sc;
-      want.y = Math.max(want.y, heightAt(want.x, want.z) + 0.4);
-      this.clearSight(want, dt, snap);
-      // aim a little under the eyes: the face sits high in the frame, the mouth clear of the subtitles
-      const look = _f.copy(this.focus).addScaledVector(_s, -0.25); look.y -= 0.11 * sc;
-      fov = THREE.MathUtils.lerp(34, 29, ease(Math.min(1, this.t / 7)));
-      this.track(want, look, dt, snap, 6);
-    } else {
-      s.head.getWorldPosition(this.focus);
-      s.obj.getWorldDirection(_f); _f.y = 0;
-      if (_f.lengthSq() < 1e-4) _f.set(0, 0, 1);
-      _f.normalize();
-      _d.copy(eyeP).sub(this.focus); _d.y = 0; _d.normalize();
-      const dir = _f.dot(_d) < -0.3 ? _d : _f.multiplyScalar(0.55).addScaledVector(_d, 0.45).normalize();
-      const dist = THREE.MathUtils.clamp(s.size * 0.75, 1.1, 3.6) * THREE.MathUtils.lerp(1, 0.86, Math.min(1, this.t / this.holdFor));
-      // from a little above: low heads hide in reeds and ferns
-      const want = _v.copy(this.focus).addScaledVector(dir, dist);
-      want.y += 0.16 * dist + 0.12;
-      want.y = Math.max(want.y, heightAt(want.x, want.z) + 0.8);
-      this.clearSight(want, dt, snap);
-      fov = THREE.MathUtils.lerp(24, 19, Math.min(1, this.t / Math.max(0.5, this.holdFor)));
-      this.track(want, this.focus, dt, snap, 14);
-    }
-    return fov;
-  }
-
-  /** a counter, a shelf, a wall or a trunk between the face and the lens pulls the camera in (checked 5x a second) */
-  private clearSight(want: THREE.Vector3, dt: number, snap: boolean): void {
-    this.losT -= dt;
-    if (snap || this.losT <= 0) {
-      this.losT = 0.2;
-      _w.copy(want).sub(this.focus);
-      const L = _w.length();
-      if (L < 1e-3) return;
-      _w.multiplyScalar(1 / L);
-      let hit = null;
-      try { hit = physics.ray(this.focus, _w, L); } catch { hit = null; }
-      this.clear = hit ? Math.max(0.3, hit.toi - 0.12) / L : 1;
-    }
-    if (this.clear < 1) want.sub(this.focus).multiplyScalar(this.clear).add(this.focus);
-  }
-
-  private track(pos: THREE.Vector3, look: THREE.Vector3, dt: number, snap: boolean, rate: number): void {
-    if (snap) { this.camPos.copy(pos); this.camLook.copy(look); return; }
-    const k = 1 - Math.exp(-dt * rate);
-    this.camPos.lerp(pos, k); this.camLook.lerp(look, k);
-  }
-
+  // ------------------------------------------------------------------------------------------------ every frame
   /** late update: after the world moved, before the frame renders */
   update(dt: number): void {
-    if (this.phase === 'off' || !this.subj) { this.fx(0); return; }
+    if (this.phase === 'off') { this.fx(0); return; }
     const g = this.g, cam = g.camera;
     this.t += dt;
-    const fov = this.aim(dt);
+    if (this.cur) this.cur.t += dt;
+    this.chooseT = this.choosing ? this.chooseT + dt : Math.max(0, this.chooseT - dt * 4);
+    this.aim(dt);
     if (this.phase === 'in') { this.k = Math.min(1, this.k + dt / this.dur.in); if (this.k >= 1) this.phase = 'hold'; }
     else if (this.phase === 'out') this.k = Math.max(0, this.k - dt / this.dur.out);
-    else if (this.t > this.holdFor + this.dur.in) this.release();
+    else if (this.creatureBeat && this.cur && this.cur.t > this.creatureBeat.hold + this.dur.in) this.release();
     const e = ease(this.k);
+    // the shot's own pose; cuts are hard, the lens eases a touch within a shot
     _m.lookAt(this.camPos, this.camLook, UP);
     _q.setFromRotationMatrix(_m);
-    cam.position.copy(this.from.pos).lerp(this.camPos, e);
-    cam.quaternion.copy(this.from.q).slerp(_q, e);
-    const f = THREE.MathUtils.lerp(this.from.fov, fov, e);
-    if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); }
+    this.fovNow += (this.fov - this.fovNow) * Math.min(1, dt * 3);
+    if (this.phase === 'out') {
+      // back to your eyes from wherever the last shot was
+      cam.position.copy(this.from.pos).lerp(this.lastPos, e);
+      cam.quaternion.copy(this.from.q).slerp(this.lastQ, e);
+      const f = THREE.MathUtils.lerp(this.from.fov, this.lastFov, e);
+      if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); }
+    } else {
+      cam.position.copy(this.from.pos).lerp(this.camPos, e);
+      cam.quaternion.copy(this.from.q).slerp(_q, e);
+      const f = THREE.MathUtils.lerp(this.from.fov, this.fovNow, e);
+      if (Math.abs(cam.fov - f) > 1e-3) { cam.fov = f; cam.updateProjectionMatrix(); }
+    }
     cam.updateMatrixWorld(true);
+    // your stand-in shows once the lens is out of its head
+    const y = this.youM;
+    if (y && this.npc?.kind === 'person') {
+      const show = cam.position.distanceTo(this.eyeOf('you', _v)) > 0.42;
+      if (show !== this.youShown) { this.youShown = show; y.root.visible = show; }
+      if (show) {
+        const n = this.npc.model;
+        y.anim.lookAt(headEye(n, _v));
+        const yaw = Math.atan2(n.root.position.x - y.root.position.x, n.root.position.z - y.root.position.z);
+        y.root.rotation.y += wrap(yaw - y.root.rotation.y) * Math.min(1, dt * 4);
+        y.anim.update(dt);
+      }
+    } else if (y && this.youShown) { this.youShown = false; y.root.visible = false; }
+    // the focus: on the face that matters, racking across when the speaker changes
+    const fp = this.creatureBeat ? this.focus : this.eyeOf(this.focusOn, _v);
+    if (this.rackT < 1) { this.rackT = Math.min(1, this.rackT + dt / 0.7); this.focus.copy(this.rackFrom).lerp(fp, ease(this.rackT)); }
+    else this.focus.copy(fp);
     // the viewmodel stays out of the shot
     const arms = g.arms as unknown as { object?: THREE.Object3D } | null;
     if (arms?.object && e > 0.02) arms.object.visible = false;
-    // a cryptid: darker, eyes catching the light
-    if (this.subj.kind === 'creature') {
-      g.R.grade.exposure *= 1 - 0.15 * e;
+    // the grade: a cryptid darker; a person a touch richer
+    if (this.creatureBeat) {
       g.R.grade.saturation *= 1 - 0.3 * e;
-      if (this.subj.fx) this.subj.fx.shine.value = Math.max(this.subj.fx.shine.value, 2.6 * e);
+      if (this.creatureBeat.fx) this.creatureBeat.fx.shine.value = Math.max(this.creatureBeat.fx.shine.value, 2.6 * e);
     }
-    // the flashlight on the camera lights the face for the shot (a creature's eyes catch it); the lamp already exists,
-    // so no new light (and no shader recompiles)
     const fl = g.flashlight;
-    if (fl) fl.intensity = Math.max(fl.intensity, (this.subj.kind === 'creature' ? 45 : g.sky.darkness > 0.5 ? 6 : 0) * e);
+    if (fl) fl.intensity = Math.max(fl.intensity, (this.creatureBeat ? 45 : g.sky.darkness > 0.5 ? 5 : 0) * e);
     this.fx(e);
-    // input: E / click for the next line, step away (WASD, Esc, losing the mouse) to leave
-    if (this.phase === 'hold' && this.subj.kind === 'person') {
+    // input: E / click for the next line; step away (WASD, Esc, losing the mouse) to leave
+    if (this.phase === 'hold' && this.npc && !this.creatureBeat && !this.choosing) {
       this.grace -= dt;
       if (this.grace <= 0) {
-        if (input.pressed('KeyE') || input.pressed('Mouse0') || input.pressed('Space')) this.onAdvance?.();
+        if (input.pressed('KeyE') || input.pressed('Mouse0') || input.pressed('Space') || input.pressed('Enter')) this.onAdvance?.();
         else if (input.pressed('Escape') || input.pressed('KeyW') || input.pressed('KeyS') || input.pressed('KeyA') || input.pressed('KeyD') || (this.wasLocked && !input.locked)) this.release();
       }
     }
@@ -243,44 +540,80 @@ export class CloseUp {
     const g = this.g, cam = g.camera;
     cam.position.copy(this.from.pos); cam.quaternion.copy(this.from.q); cam.fov = this.from.fov; cam.updateProjectionMatrix();
     this.phase = 'off';
-    this.subj = null;
-    if (g.mode === 'cutscene') g.mode = 'walk';
+    this.npc = null; this.cur = null; this.creatureBeat = null; this.choosing = false;
+    if (this.youM) { this.youM.root.visible = false; this.youShown = false; this.youM.anim.talking = false; }
+    if (this.tookMode && g.mode === 'cutscene') g.mode = 'walk';
+    this.tookMode = false;
     this.fx(0);
     const cb = this.onEnd; this.onEnd = null; this.onAdvance = null;
     cb?.();
   }
 
-  /** the overlay: vignette, depth of field around the face, letterbox, a darker grade */
+  private mount(): void {
+    if (this.root || typeof document === 'undefined') return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    const r = (this.root = document.createElement('div'));
+    r.id = 'talk-fx';
+    this.dofEl = document.createElement('div'); this.dofEl.className = 'dof';
+    const vig = document.createElement('div'); vig.className = 'vig';
+    const bt = document.createElement('div'); bt.className = 'bar t';
+    const bb = document.createElement('div'); bb.className = 'bar b';
+    this.vigEl = vig;
+    this.bars = [bt, bb];
+    r.append(this.dofEl, vig, bt, bb);
+    document.body.appendChild(r);
+  }
+
+  /** the overlay: vignette, depth of field around the face in focus, letterbox, the grade */
   private fx(e: number): void {
     const g = this.g;
-    if (e > 0) { if (this.baseVig === null) this.baseVig = g.R.grade.vignette; g.R.grade.vignette = this.baseVig + e * (this.isCreature ? 0.6 : 0.4); }
-    else if (this.baseVig !== null) { g.R.grade.vignette = this.baseVig; this.baseVig = null; }
+    if (e > 0) {
+      if (this.baseVig === null) { this.baseVig = g.R.grade.vignette; this.baseExp = g.R.grade.exposure; }
+      g.R.grade.vignette = this.baseVig + e * (this.isCreature ? 0.6 : 0.25);
+      if (this.isCreature) g.R.grade.exposure = (this.baseExp ?? 1) * (1 - 0.15 * e);
+    } else if (this.baseVig !== null) { g.R.grade.vignette = this.baseVig; g.R.grade.exposure = this.baseExp ?? g.R.grade.exposure; this.baseVig = null; this.baseExp = null; }
     if (e === 0 && this.lastE === 0) return;
     this.lastE = e;
     const cls = e > 0.05;
-    if (cls !== this.bodyCls && typeof document !== 'undefined') {
-      this.bodyCls = cls;
-      // the HUD steps out of the shot (the hotbar, the dot, the label, the objective)
-      document.body.classList.toggle('talk-closeup', cls);
-      for (const el of document.querySelectorAll<HTMLElement>('#hotbar, #hud-dot, #hud-label, .bobj, .bobjm')) el.style.visibility = cls ? 'hidden' : '';
-    }
+    if (cls !== this.bodyCls && typeof document !== 'undefined') { this.bodyCls = cls; document.body.classList.toggle('talk-closeup', cls); }
     if (!this.root) return;
-    this.root.style.opacity = e.toFixed(3);
-    this.root.className = this.isCreature ? 'creature' : '';
-    const bh = (e * (this.isCreature ? 11 : 8)).toFixed(2) + 'vh';
-    for (const b of this.bars) if (b.style.height !== bh) b.style.height = bh;
-    if (this.dof) {
-      const on = this.dofEnabled && e > 0.01;
-      this.dof.style.display = on ? '' : 'none';
+    this.root.style.opacity = e > 0 ? '1' : '0';
+    const rc = this.isCreature ? 'creature' : '';
+    if (this.root.className !== rc) this.root.className = rc;
+    const bs = `scaleY(${e.toFixed(3)})`;
+    for (const b of this.bars) if (b.style.transform !== bs) b.style.transform = bs;
+    if (this.vigEl) this.vigEl.style.opacity = e.toFixed(2);
+    if (this.dofEl) {
+      const on = this.dofEnabled && e > 0.01 && this.cur?.kind !== 'wide';
+      this.dofEl.style.display = on ? '' : 'none';
       if (on) {
-        _v.copy(this.focus).project(g.camera);
+        const cam = g.camera;
+        _v.copy(this.focus).project(cam);
         const x = ((_v.x * 0.5 + 0.5) * 100).toFixed(1), y = ((-_v.y * 0.5 + 0.5) * 100).toFixed(1);
-        const r = this.isCreature ? '30% 34%' : '24% 34%';
-        const mask = `radial-gradient(ellipse ${r} at ${x}% ${y}%, transparent 45%, black 100%)`;
-        if (mask !== this.lastMask) { this.lastMask = mask; this.dof.style.maskImage = mask; this.dof.style.setProperty('-webkit-mask-image', mask); }
+        // the sharp ellipse: about a head and shoulders at the focus distance
+        const d = Math.max(0.3, this.focus.distanceTo(cam.position));
+        const frac = 0.34 / (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
+        const ry = THREE.MathUtils.clamp(frac * 100 * 1.15, 9, 60), rx = THREE.MathUtils.clamp(ry * 0.8 * (innerHeight / innerWidth), 6, 50);
+        const r = this.isCreature ? '30% 34%' : `${rx.toFixed(1)}% ${ry.toFixed(1)}%`;
+        const mask = `radial-gradient(ellipse ${r} at ${x}% ${y}%, transparent 55%, rgba(0,0,0,.6) 80%, black 100%)`;
+        if (mask !== this.lastMask) { this.lastMask = mask; this.dofEl.style.maskImage = mask; this.dofEl.style.setProperty('-webkit-mask-image', mask); }
+        const o = Math.min(1, e * 1.4).toFixed(2);
+        if (this.dofEl.style.opacity !== o) this.dofEl.style.opacity = o;
       }
     }
   }
+}
+
+const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+
+/** a person's eyes: a little above the head joint, a little forward */
+function headEye(m: HumanModel, out: THREE.Vector3): THREE.Vector3 {
+  const sc = m.height / 1.75;
+  m.bones.head.getWorldPosition(out);
+  out.y += 0.085 * sc;
+  const yaw = m.root.rotation.y;
+  out.x += Math.sin(yaw) * 0.04 * sc; out.z += Math.cos(yaw) * 0.04 * sc;
+  return out;
 }
 
 /** a creature's head: a bone or object named like one */

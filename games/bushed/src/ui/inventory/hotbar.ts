@@ -18,7 +18,7 @@ import { input } from '../../core/input';
 import { audio } from '../../audio/audio';
 import { floatText } from '../float';
 import { ITEMS } from '../../game/items';
-import { registerInteractable } from '../../game/interact';
+import { registerInteractable, registerDropTarget } from '../../game/interact';
 import { makePhysical, removeProp, type PhysProp } from '../../game/physprops';
 import { physics, RAPIER, GROUP, groups } from '../../physics/physics';
 import { CABIN } from '../../places/cabinplan';
@@ -27,6 +27,7 @@ import type { Game } from '../../game/game';
 import { SlotInventory, SLOTS, stackMax, isTwoHand, soundMat, type InvSave, type SoundMat } from './slots';
 import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource } from './icons';
 import { crateMesh, sackMesh, CRATE } from './drops';
+import { clearOf } from '../../player/drag';
 
 // ------------------------------------------------------------------------------------------------ layout (px)
 const SLOT = 52, GAP = 4, PAD = 6;
@@ -120,7 +121,8 @@ export class Hotbar {
     for (let k = 0; k < SLOTS; k++) if (input.pressed(DIGITS[k])) this.select(k, true);
     if (input.pressed('Digit0') && !g.hands.busy && g.hands.heldItem) g.hands.equip(null);
     const w = input.wheel;
-    if (w && !(g.arms as unknown as { inspecting?: boolean } | null)?.inspecting) {
+    // while carrying, the wheel turns the thing in the hands (src/player/hands.ts)
+    if (w && !g.hands.busy && !(g.arms as unknown as { inspecting?: boolean } | null)?.inspecting) {
       if (this.stashFocus) { this.stashCursor += Math.sign(w); this.dirty = true; audio.play('paper_rustle', { vol: 0.12, rate: 1.6 }); }
       else this.select((g.inv.sel + Math.sign(w) + SLOTS) % SLOTS, false);
     }
@@ -163,10 +165,12 @@ export class Hotbar {
     if (hands.busy) return;
     const id = obj.userData.itemId as string | undefined;
     const unpaid = !!obj.userData.unpaid;
-    if (!piece && id && ITEMS[id] && !unpaid) { this.pickUp(obj, id); return; }
-    // both hands: the selected slot if it is empty, else the first free one (goods for the counter go regardless)
+    // a click (or E) puts kit and food on the belt; held on to (drag and drop), it is carried in the hands
+    if (!piece && id && ITEMS[id] && !unpaid && !hands.wantCarry) { this.pickUp(obj, id); return; }
+    // both hands: the selected slot if it is empty, else the first free one (goods for the counter, and things
+    // dragged somewhere, go regardless)
     const slot = !inv.slots[inv.sel] ? inv.sel : inv.firstFree();
-    if (slot < 0 && !unpaid) { this.full(obj); return; }
+    if (slot < 0 && !unpaid && !hands.wantCarry) { this.full(obj); return; }
     orig(obj, piece, mass);
     if (hands.busy) this.startCarry(slot, obj, piece);
   }
@@ -213,7 +217,9 @@ export class Hotbar {
     } else if (pp) removeProp(pp); else obj.removeFromParent();
     this.snd(id, 'lift');
     floatText.pop(`+${k > 1 ? `${k} ` : ''}${nameOf(id)}`, at);
-    (g.arms as unknown as { play(a: string): void } | null)?.play('grab');
+    // the hand already reached for it (drag and drop): only a pick-up from elsewhere plays its own grab
+    const arms = g.arms as unknown as { play(a: string): void; action?: string | null } | null;
+    if (arms && !arms.action) arms.play('grab');
     this.dirty = true;
   }
 
@@ -249,6 +255,10 @@ export class Hotbar {
       pos.copy(eye).addScaledVector(fwd, 0.5).addScaledVector(right, 0.1); pos.y -= 0.32;
       vel.copy(fwd).setY(0).normalize().multiplyScalar(1.4); vel.y = 0.8;
     }
+    // never inside (or through) a wall you are standing against
+    const before = pos.clone();
+    clearOf(eye, pos, 0.08, pos);
+    if (pos.distanceToSquared(before) > 1e-6) vel.multiplyScalar(0.2);
     m.position.copy(pos);
     m.quaternion.setFromEuler(new THREE.Euler(0, g.player.yaw + Math.random() * 0.8 - 0.4, 0));
     g.scene.add(m);
@@ -320,11 +330,33 @@ export class Hotbar {
       physics.world.createCollider(RAPIER.ColliderDesc.cuboid(CRATE.w / 2, CRATE.h / 2, CRATE.d / 2).setCollisionGroups(groups(GROUP.STATIC, 0xffff)).setFriction(0.8), body);
     } catch { body = null; }
     this.crate = { root, lid, pos, open: 0, body };
+    const cr = this.crate;
     registerInteractable(root, {
       kind: 'container', reach: 2.4,
       label: () => this.stashLabel(),
       use: () => this.stashTake(),
       alt: () => this.stashPutHeld(),
+    });
+    // drag and drop: kit and food carried in the hands drop into the crate (the lid lifts as it comes)
+    registerDropTarget(root, {
+      accepts: (id, obj) => !!ITEMS[id] && !obj?.userData.unpaid,
+      label: () => 'Into the stash',
+      into: true, reach: 2.4,
+      snap: () => {
+        cr.open = Math.max(cr.open, 0.9);
+        return { pos: root.localToWorld(new THREE.Vector3(0, CRATE.h + 0.04, 0)) };
+      },
+      onDrop: (id, obj) => {
+        const n = Math.max(1, (obj.userData.stackN as number | undefined) ?? 1);
+        g.hands.consumeCarried();
+        const pp = obj.userData.physProp as PhysProp | undefined;
+        if (pp) removeProp(pp); else obj.removeFromParent();
+        this.inv.stashPut(id, n);
+        this.snd(id, 'put');
+        audio.play('wood_stack', { pos: pos, vol: 0.25, rate: 1.4 });
+        floatText.pop(`${nameOf(id)}${n > 1 ? ` ×${n}` : ''} → stash`, pos.clone().add(new THREE.Vector3(0, CRATE.h + 0.2, 0)));
+        this.dirty = true;
+      },
     });
   }
 

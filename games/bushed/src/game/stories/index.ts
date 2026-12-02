@@ -11,7 +11,7 @@
 // All state is in game.flags (st:*), so it saves and loads with the rest of the game.
 import * as THREE from 'three';
 import type { Game } from '../game';
-import { addNpc, npcTalkHooks, NPCS, type Npc } from '../npcs';
+import { addNpc, npcTalkHooks, NPCS, memGet, type Npc } from '../npcs';
 import { loadProp } from '../../places/props';
 import { has, set, updateTapes, updateLods, think } from './kit';
 import { buildStoryWorld } from './world';
@@ -22,10 +22,11 @@ import { Radio } from './radio';
 import { Mail, Campfire, composeBook, bookOpensAtStory, deliver, waitingMail } from './social';
 import { CAMP, SETS, TRAP_HEAD, SHORE, LOOKOUT, HOLLIS_SEAT } from './sites';
 import { TALES } from './tales';
+import { installDread } from './dread';
 
 /** what people say about the story once it has moved on (flag -> line), checked newest first */
 const NEWS: Record<string, [string, string][]> = {
-  gerard: [['ending', 'Odile says the line clicked on Thursday. At nine. I said it\'s the wiring. ...I\'m not so sure it\'s the wiring.'], ['letter', '"Gone up the line." That\'s what the old jacks said when a man died. Ray said it every time he went out to his plates. ...Pay for the coffee.']],
+  gerard: [['ending', 'Friday there was an envelope on the rail instead of the jerky. The Company\'s cheque. 1952. Three dollars twelve, made out to Délima Tremblay. Endorsed on the back: R.T. ...The tab\'s closed. I\'m framing it.'], ['tab_seen', 'Thursday again tomorrow. I\'ll put it out. Somebody has to.'], ['letter', '"Gone up the line." That\'s what the old jacks said when a man died. Ray said it every time he went out to his plates. ...Pay for the coffee.']],
   marcel: [['ending', 'So it\'s you says goodnight to the trees now. ...Say it to him too. Doesn\'t hurt.'], ['camp', 'You found the old Kettle camp? I cut there one winter as a boy. The cook fed us like kings. She fed something else like kings too.']],
   hunter: [['ending', 'Heard the triangle on the north shore last night. Every hair on my arms stood up. In a good way, I think.'], ['camp_stove', 'That your smoke on the north shore? Something big sat on the hill all evening watching it. Happy, I\'d say. If big things get happy.']],
   doug: [['ending', 'Jojo says she saw an old man with a lantern on the lake road last night. I told her it was a reflection. It\'s always a reflection.']],
@@ -49,6 +50,8 @@ export async function installStories(game: Game): Promise<void> {
   npcTalkHooks.push((_gg, n) => mail.odile(n));
   const questTick = installQuests(g);
   npcTalkHooks.push((gg, n) => {
+    // never instead of a first meeting (Gérard's has the hook in it)
+    if (memGet(gg, n.def.id, 'met') === 0 || (n.def.id === 'gerard' && !gg.flags.has('met_gerard'))) return null;
     const news = NEWS[n.def.id]?.find(([f]) => has(gg, f));
     if (n.def.id === 'ray') return [news && Math.random() < 0.5 ? news[1] : RAY_IDLE[Math.floor(Math.random() * RAY_IDLE.length)]];
     return news && Math.random() < 0.45 && !has(gg, `news:${n.def.id}:${news[0]}`) ? (set(gg, `news:${n.def.id}:${news[0]}`), [news[1]]) : null;
@@ -61,18 +64,21 @@ export async function installStories(game: Game): Promise<void> {
   // the radios: Ray's valve set on the cabin desk (it can call in), and the one behind the store counter
   const radio = new Radio(g);
   const desk = g.cabin?.anchors?.journal_desk as THREE.Object3D | undefined;
+  let raySet: THREE.Object3D | null = null;
   if (desk) {
     try {
       const r = await loadProp('vintage_radio_transceiver');
       r.scale.setScalar(0.62); r.position.set(0.32, 0, 0.02); r.rotation.y = -0.25;
       desk.add(r);
       radio.add(r, 'Ray\'s radio', true);
+      raySet = r;
     } catch { /* no prop */ }
   }
   const found: THREE.Object3D[] = [];
   g.store?.group.traverse((o) => { if (o.userData.propId === 'vintage_radio_transceiver') found.push(o); });
   if (found[0]) radio.add(found[0], 'the radio');
   const arc = new Arc(g, W);
+  installDread(g, W, raySet);
   const fire = new Campfire(g);
   bookOpensAtStory(g);
   let sig = '', t = 0, tq = 0, clock = 0;

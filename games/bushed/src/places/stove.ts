@@ -22,7 +22,13 @@ export interface Stove {
 const R = 0.29, L = 0.86, AXIS_Y = 0.56;
 export const STOVE = { R, L, AXIS_Y };
 
-export function buildStove(o: { pipeTop: number; seed?: number; legs?: number }): Stove {
+/**
+ * Build the stove. `model` (the cabin, round 7): the drum, legs and pipe come from the cabin's Blender glb (body,
+ * origin = this group's origin) with its cast door as a separate node whose origin is the hinge; only the fire
+ * effects, the light and the anchors are made here. Without a model the whole stove is built procedurally (the store).
+ */
+export function buildStove(o: { pipeTop: number; seed?: number; legs?: number; model?: { body: THREE.Object3D; door: THREE.Object3D } }): Stove {
+  if (o.model) return modelStove(o.model, o.legs ?? AXIS_Y);
   const r = new Rand(o.seed ?? 9);
   const group = new THREE.Group();
   group.name = 'stove';
@@ -153,6 +159,27 @@ export function buildStove(o: { pipeTop: number; seed?: number; legs?: number })
   const doorMesh = dms.build({ name: 'stove_door_mesh', cast: false });
   doorPivot.add(doorMesh);
   group.add(doorPivot);
+  return fireAndControls(group, body, doorPivot, ay, fz);
+}
+
+/** the stove from the cabin glb: body + door node (hinge origin), parented into a stove group at the body's origin */
+function modelStove(model: { body: THREE.Object3D; door: THREE.Object3D }, ay: number): Stove {
+  const group = new THREE.Group();
+  group.name = 'stove';
+  const body = model.body, door = model.door;
+  const rel = door.position.clone().sub(body.position);
+  body.position.set(0, 0, 0);
+  group.add(body);
+  door.position.copy(rel);
+  group.add(door);
+  body.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+  door.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+  return fireAndControls(group, body, door, ay, L / 2 + 0.004);
+}
+
+/** fire inside the drum (ember bed, flame cards, glow behind the door), the firelight, anchors and the interactions */
+function fireAndControls(group: THREE.Group, body: THREE.Object3D, doorPivot: THREE.Object3D, ay: number, fz: number): Stove {
+  const dw = 0.3, dh = 0.25;
 
   // ---- fire: glow plane behind the door (leaks through gaps/holes), embers, flames
   const glowMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(1.0, 0.42, 0.12), emissiveIntensity: 0, roughness: 1 });

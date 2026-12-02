@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import type { Game } from '../game';
 import type { Block } from '../../ui/paper';
 import { SPOTS } from '../../world/layout';
-import { NPCS, chatter, type Npc } from '../npcs';
+import { NPCS, chatter, type Npc, type Line } from '../npcs';
+import { talk } from '../talk';
 import { registerInteractable } from '../interact';
 import { has, set, num, setNum, think, noted, setBookPages, storyDirty, cleanStory } from './kit';
 import { LETTERS, PAGES, WILL } from './text';
@@ -53,18 +54,37 @@ export class Mail {
       use: () => { const w = waitingMail(g); if (w.length) deliver(g, w[0]); else think('Empty. A dead moth and the smell of stamps.', 2.5); },
     });
   }
-  /** Odile hands it over */
-  odile(n: Npc): string[] | null {
+  /** a letter Odile has handed over, opened when the scene is over */
+  private handed: string | null = null;
+  /** Odile hands it over (the first one is a scene: the letter, and line one on her show) */
+  odile(n: Npc): Line[] | null {
     if (n.def.id !== 'odile') return null;
     const w = waitingMail(this.g);
     if (!w.length) return null;
     const id = w[0];
-    setTimeout(() => deliver(this.g, id), 1800);
-    return [id === 'ray'
-      ? 'Ah. You\'re the kid. He left this with me in April, with a copy of the will. "For the kid, after," it says. Read it with the will, he said. ...I didn\'t read it. I read it.'
-      : id.startsWith('post') ? 'Another of his. He gave me a bundle in March, each one marked "not before". I wasn\'t to look. I looked.' : 'Mail. For you, or for Ray, which up here is the same thing now.'];
+    this.handed = id;
+    if (id === 'ray') return [
+      '{two} Ah. The kid. Gérard said you had the eyebrows. He wasn\'t lying, for once.',
+      '{close} He left this with me in April, with a copy of the will. "For the kid, after." ...I didn\'t read it.',
+      '{beat} I read it.',
+      '{sad} Thirty-one years he called my show. After Dark, Thursdays, nine o\'clock. "The Cookee," he called himself. As if I wouldn\'t know his voice.',
+      '{close} Since April, Thursdays at nine, line one lights up. Nobody there. Just a stove ticking. And somebody breathing like they\'ve walked a long way.',
+      {
+        id: 'odile_line',
+        options: [
+          { text: 'It\'s a fault on the line.', reply: ['{smile} That\'s what Gérard says. Gérard also says the coffee is free.'] },
+          { text: 'Do you answer it?', reply: ['{close} Every week. I say, "You\'re on the air." And I wait. ...Then I play a waltz.'] },
+          { text: 'You loved him.', reply: ['{sad} ...Read your letter, mon chou.'] },
+        ],
+      },
+    ];
+    return [id.startsWith('post')
+      ? '{close} Another of his. He gave me a bundle in March, each one marked "not before". I wasn\'t to look. I looked.'
+      : 'Mail. For you, or for Ray, which up here is the same thing now.'];
   }
   update(dt: number): void {
+    // the letter she handed over opens once the scene is over
+    if (this.handed && !talk.closeup?.active && this.g.mode === 'walk' && !(this.g as unknown as { reading?: unknown }).reading) { const id = this.handed; this.handed = null; deliver(this.g, id); }
     this.t -= dt;
     if (this.t > 0) return;
     this.t = 1;
@@ -144,7 +164,7 @@ export class Campfire {
 }
 
 // ---------------------------------------------------------------------------------------------- the book
-const ORDER = ['ray1', 'ray2', 'ray3', 'ray4', 'ledger', 'notice', 'ray5', 'ray6', 'esko', 'crew', 'trailcam', 'jojo'];
+const ORDER = ['ray1', 'ray2', 'tab', 'ray3', 'ray4', 'ledger', 'notice', 'ray5', 'ray6', 'esko', 'crew', 'trailcam', 'jojo'];
 let storyPage: Block[] = [];
 export function composeBook(g: Game): void {
   const pages: Block[][] = [];

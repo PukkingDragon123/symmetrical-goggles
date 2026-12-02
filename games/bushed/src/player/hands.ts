@@ -1,26 +1,41 @@
-// Hands: what the player holds and how they touch the world.
+// Hands: what the player holds and how they touch the world. Round 7: everything is drag and drop with a visible,
+// animated hand.
 //   - focus: the interactable under the crosshair (pencilled label, E / LMB to use)
-//   - carry: light things go into the hands (viewmodel, drawn over the world, no hovering), one or two hands
+//   - take: LMB (or E) on something you can pick up: the free hand reaches out to the real point you aimed at,
+//     closes on it, and it glides into the hand. Keep LMB held and you are dragging it; a quick click keeps it in
+//     the hands (kit and food go onto the belt on a click or E, as before)
+//   - carry: light things ride in the hands (viewmodel, drawn over the world), one or two hands; while carried, a
+//     ghost shows where it would land: a drop target that takes it (green) or a surface within reach (pale).
+//     Release LMB (dragging) or click (carrying) there and the hand sets it down: it arcs from the hand, settles with
+//     a little give, a sound, and the target does its work (the stove burns it, the counter rings it up...).
+//     R + mouse or the wheel turns it in the hands (it lands the way you see it), Q drops it, RMB throws it,
+//     B pockets small things
 //   - drag:  heavy logs stay physical; a spherical joint ties the near end to a kinematic hand anchor
-//   - place (LMB on a surface while carrying), drop (Q), throw (RMB), rotate (R + mouse)
 //   - tools: what the hotbar's selected slot holds (src/ui/inventory/hotbar.ts: 1-5, the wheel; Q drops it);
 //     LMB hold = wind-up, release = swing
+// Drop targets: registerDropTarget() in src/game/interact.ts; the cabin's (stove, wood box, woodshed, chopping
+// block), the store counter, the stash and the truck bed are wired by ./droptargets.ts.
 import * as THREE from 'three';
 import { physics, RAPIER, GROUP, groups } from '../physics/physics';
 import { input } from '../core/input';
-import { findInteractable, type InteractCtx } from '../game/interact';
+import { findInteractable, findDropTarget, dropIdOf, type InteractCtx, type Interactable, type DropTarget } from '../game/interact';
 import { WoodPiece } from '../chop/wood';
 import { marks } from '../world/marks';
 import { ITEMS, type ToolStats } from '../game/items';
 import { isTwoHand } from '../ui/inventory/slots';
+import { Ghost, viewToWorld, worldToView, localBounds, restPose, clearOf, startFlight, stepFlight, type Flight } from './drag';
+import { installDropTargets } from './droptargets';
 
 export interface ArmsLike {
   object: THREE.Object3D;
-  setHeld(kind: string, obj?: THREE.Object3D): void;
+  setHeld(kind: string, obj?: THREE.Object3D, opts?: unknown): void;
   play(action: string, opts?: unknown): void;
   update(dt: number, s: Record<string, number | boolean>): void;
   socket(hand: 'L' | 'R'): THREE.Object3D;
   onEvent(cb: (e: string) => void): void;
+  turnHeld?(dyaw: number, dpitch: number): void;
+  retarget?(world: THREE.Vector3): void;
+  readonly busy?: boolean;
 }
 
 export interface HandsGame {
@@ -28,7 +43,7 @@ export interface HandsGame {
   camera: THREE.PerspectiveCamera;
   view: THREE.Scene;
   viewCam: THREE.PerspectiveCamera;
-  player: { pos: THREE.Vector3; burden: number; speed: number; sprinting: boolean; crouch: boolean; pitch: number; yaw: number; addShake(a: number): void };
+  player: { pos: THREE.Vector3; burden: number; speed: number; sprinting: boolean; crouch: boolean; pitch: number; yaw: number; addShake(a: number): void; lookLocked?: boolean; reachLean?: number };
   arms: ArmsLike | null;
   stamina: () => number;
   spendStamina: (a: number) => void;
@@ -41,31 +56,66 @@ export interface HandsGame {
   game: any;
 }
 
+interface CarryState {
+  kind: 'carry'; obj: THREE.Object3D; piece?: WoodPiece; mass: number; two: boolean; restore: () => void; offset: THREE.Matrix4;
+  /** LMB has been held since the grab: letting go sets it down */
+  dragging: boolean;
+  /** drag-and-drop id (ITEMS id, wood:<kind>, prop) */
+  id: string;
+  /** its bounds in its own frame */
+  box: THREE.Box3;
+  /** seconds carried */
+  t: number;
+}
 type Held =
   | { kind: 'none' }
   | { kind: 'tool'; item: string; obj: THREE.Object3D | null }
   | { kind: 'item'; item: string; obj: THREE.Object3D | null }
-  | { kind: 'carry'; obj: THREE.Object3D; piece?: WoodPiece; mass: number; two: boolean; restore: () => void; offset: THREE.Matrix4 }
+  | CarryState
   | { kind: 'drag'; obj: THREE.Object3D; piece: WoodPiece; anchor: RAPIER.RigidBody; joint: RAPIER.ImpulseJoint };
+
+/** the hand going out to take something */
+interface Reach { obj: THREE.Object3D; it: Interactable; point: THREE.Vector3; t: number; contact: number; down: boolean; key: boolean; from: THREE.Vector3 }
+/** where letting go would put the carried thing */
+interface Aim { kind: 'target' | 'surface'; p: THREE.Vector3; q: THREE.Quaternion; target: { obj: THREE.Object3D; t: DropTarget } | null; point: THREE.Vector3; label: string; into: boolean }
+/** a thing on its way from the hand to where it lands */
+interface Placing { f: Flight; aim: Aim | null; mode: 'target' | 'surface' | 'drop' | 'throw'; v: THREE.Vector3 }
+
+const _o = new THREE.Vector3(), _d = new THREE.Vector3(), _p = new THREE.Vector3(), _q = new THREE.Quaternion(), _m4 = new THREE.Matrix4();
+const NO_HIT = 0xffff & ~GROUP.PLAYER & ~GROUP.HELD & ~GROUP.DEBRIS & ~GROUP.CREATURE;
+const USE_WHILE_CARRYING = ['door', 'drawer', 'npc', 'board', 'paper', 'register', 'switch', 'vehicle', 'bed', 'seat', 'stove', 'container', 'block', 'custom'];
 
 export class Hands {
   held: Held = { kind: 'none' };
   focus: { obj: THREE.Object3D; label: string; point: THREE.Vector3 } | null = null;
   charge = 0;
   charging = false;
+  /** the hand is reaching for something (drag and drop) */
+  reach: Reach | null = null;
+  /** something is on its way from the hand to where it lands */
+  placing: Placing | null = null;
+  /** what letting go would do right now (null: nothing valid under the crosshair) */
+  aim: Aim | null = null;
+  /** the next grab should carry the thing in the hands rather than pocket it (set while LMB is held) */
+  wantCarry = false;
   private swingT = -1;
   private swingStats: { tool: ToolStats; charge: number } | null = null;
   private ray = new THREE.Raycaster();
-  private rotX = 0;
-  private rotY = 0;
   private g: HandsGame;
   private lastDrag: THREE.Vector3 | null = null;
+  private ghost = new Ghost();
+  private hits: THREE.Intersection[] = [];
+  private lastMode = '';
+  private hintT = 0;
   /** objects the interaction ray should test (scene by default) */
   targets: THREE.Object3D[] = [];
 
   constructor(g: HandsGame) {
     this.g = g;
     g.arms?.onEvent((e) => { if (e === 'impact') this.impact(); });
+    // the hands look after themselves when the game leaves walking (the truck, a cutscene, sleep)
+    const game = g.game as { updaters?: ((dt: number) => void)[] } | undefined;
+    game?.updaters?.push((dt) => this.always(dt));
   }
 
   get heldItem(): string {
@@ -73,12 +123,13 @@ export class Hands {
     return h.kind === 'tool' || h.kind === 'item' ? h.item : h.kind === 'carry' && h.piece ? 'wood' : h.kind === 'drag' ? 'log' : '';
   }
 
-  get busy(): boolean { return this.held.kind === 'carry' || this.held.kind === 'drag'; }
+  get busy(): boolean { return this.held.kind === 'carry' || this.held.kind === 'drag' || !!this.placing; }
 
   private ctx(point: THREE.Vector3): InteractCtx { return { held: this.heldItem, point, game: this.g.game }; }
 
   equip(item: string | null): void {
     if (this.busy) return;
+    this.cancelReach();
     this.clearHeldVisual();
     if (!item) { this.held = { kind: 'none' }; this.g.arms?.setHeld('none'); return; }
     const def = ITEMS[item];
@@ -92,6 +143,7 @@ export class Hands {
       // big things (a firewood bundle, a coal sack, the toolbox) ride across both forearms
       this.g.arms?.setHeld(isTwoHand(item) ? 'two_hand' : item === 'flashlight' ? 'flashlight' : item === 'beer' ? 'bottle' : item === 'jerky' ? 'jerky' : 'item', obj ?? undefined);
     }
+    this.charging = false; this.charge = 0;
     this.g.sound('equip', undefined, 0.5);
   }
 
@@ -105,34 +157,30 @@ export class Hands {
     if (this.busy) return;
     if (piece && piece.body && mass > 32) return this.startDrag(obj, piece);
     this.clearHeldVisual();
+    const g = this.g;
     const parent = obj.parent;
-    const body = piece?.body ?? null;
+    // where it is on screen right now: it glides from there into the hands
+    const from = obj.parent ? worldToView(obj, g.camera, g.viewCam, new THREE.Matrix4()) : null;
+    const box = localBounds(obj);
+    obj.userData.__dragBox = box;
     if (piece) physics.unsync(piece.body!), piece.despawn();
-    const two = mass > 6;
-    // pose in camera space
+    const two = mass > 6 || (typeof obj.userData.itemId === 'string' && isTwoHand(obj.userData.itemId)) || Math.max(box.max.x - box.min.x, box.max.y - box.min.y, box.max.z - box.min.z) > 0.55;
     const off = new THREE.Matrix4();
-    const len = piece ? piece.len : 0.3;
-    if (two) {
-      // across both forearms, chest height
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2));
-      off.compose(new THREE.Vector3(0, -0.42, -0.62 - Math.min(0.2, (piece?.r ?? 0.1))), q, new THREE.Vector3(1, 1, 1));
-    } else {
-      off.compose(new THREE.Vector3(0.24, -0.3, -0.5), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, 0.4, 0.1)), new THREE.Vector3(1, 1, 1));
-    }
-    void len;
+    if (two) off.compose(new THREE.Vector3(0, -0.42, -0.62 - Math.min(0.2, (piece?.r ?? 0.1))), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, Math.PI / 2)), new THREE.Vector3(1, 1, 1));
+    else off.compose(new THREE.Vector3(0.24, -0.3, -0.5), new THREE.Quaternion().setFromEuler(new THREE.Euler(0.3, 0.4, 0.1)), new THREE.Vector3(1, 1, 1));
     obj.removeFromParent();
-    this.g.view.add(obj);
+    g.view.add(obj);
     obj.matrixAutoUpdate = true;
-    off.decompose(obj.position, obj.quaternion, obj.scale);
+    off.decompose(obj.position, obj.quaternion, obj.scale.set(obj.scale.x, obj.scale.y, obj.scale.z));
     this.held = {
-      kind: 'carry', obj, piece, mass, two, offset: off,
-      restore: () => { if (!piece && parent) parent.add(obj); void body; },
+      kind: 'carry', obj, piece, mass, two, offset: off, dragging: false, id: dropIdOf(obj), box, t: 0,
+      restore: () => { if (!piece && parent) parent.add(obj); },
     };
-    this.rotX = this.rotY = 0;
-    this.g.arms?.setHeld(two ? 'two_hand' : 'item', two ? undefined : obj);
-    this.g.arms?.play('grab');
-    this.g.player.burden = Math.min(0.75, mass / 60);
-    this.g.sound(piece ? 'wood_pickup' : 'pickup', undefined, 0.6);
+    g.arms?.setHeld(two ? 'two_hand' : 'item', obj, { from: from ?? undefined, mass });
+    if (!this.reach) g.arms?.play('grab');
+    g.player.burden = Math.min(0.75, mass / 60);
+    this.ghost.set(obj);
+    g.sound(piece ? 'wood_pickup' : 'pickup', undefined, 0.6);
   }
 
   private startDrag(obj: THREE.Object3D, piece: WoodPiece): void {
@@ -152,7 +200,6 @@ export class Hands {
     body.setAngularDamping(2.5);
     this.held = { kind: 'drag', obj, piece, anchor, joint };
     this.g.arms?.setHeld('log');
-    this.g.arms?.play('grab');
     this.g.player.burden = THREE.MathUtils.clamp(piece.mass / 300, 0.25, 0.85);
     this.g.sound('log_lift', handW, 0.7);
   }
@@ -163,17 +210,24 @@ export class Hands {
     return this.g.player.pos.clone().addScaledVector(f, 0.9).add(new THREE.Vector3(0, 0.75, 0));
   }
 
-  /** world transform of a carried (viewmodel) object */
+  /** world transform of a carried (viewmodel) object, as it appears on screen */
   private carriedWorld(obj: THREE.Object3D): { p: THREE.Vector3; q: THREE.Quaternion } {
-    obj.updateMatrixWorld();
-    const m = new THREE.Matrix4().multiplyMatrices(this.g.camera.matrixWorld, obj.matrixWorld);
-    const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-    m.decompose(p, q, s);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion();
+    if (obj.parent === this.g.view || this.isInView(obj)) viewToWorld(obj, this.g.camera, this.g.viewCam, p, q);
+    else { obj.updateWorldMatrix(true, false); obj.matrixWorld.decompose(p, q, new THREE.Vector3()); }
     return { p, q };
   }
 
-  /** release what we carry: drop where it is, place at a surface point, or throw */
-  release(mode: 'drop' | 'place' | 'throw', at?: THREE.Vector3): void {
+  private isInView(obj: THREE.Object3D): boolean {
+    for (let o: THREE.Object3D | null = obj; o; o = o.parent) if (o === this.g.view) return true;
+    return false;
+  }
+
+  /**
+   * Let go of what we carry: drop where it is, place at a surface point (or an exact pose), or throw. Works whether
+   * the thing is still in the hands (viewmodel) or already set down in the world by the drag and drop flight.
+   */
+  release(mode: 'drop' | 'place' | 'throw', at?: THREE.Vector3, pose?: { p: THREE.Vector3; q: THREE.Quaternion }): void {
     const h = this.held;
     if (h.kind === 'drag') {
       this.lastDrag = null;
@@ -184,17 +238,21 @@ export class Hands {
     } else if (h.kind === 'carry') {
       const { p, q } = this.carriedWorld(h.obj);
       h.obj.removeFromParent();
-      if (mode === 'place' && at) {
-        p.copy(at);
+      if (pose) { p.copy(pose.p); q.copy(pose.q); }
+      else if (mode === 'place' && at) {
         // stand rounds on end, lay logs flat, keep the yaw
         const yaw = this.g.player.yaw;
         if (h.piece && (h.piece.kind === 'round' || h.piece.kind === 'half')) {
           q.setFromEuler(new THREE.Euler(0, yaw, 0));
-          p.y += h.piece.len / 2 + 0.01;
+          p.copy(at); p.y += h.piece.len / 2 + 0.01;
         } else if (h.piece) {
           q.setFromEuler(new THREE.Euler(0, yaw, Math.PI / 2));
-          p.y += (h.piece.r ?? 0.1) + 0.01;
-        } else p.y += 0.02;
+          p.copy(at); p.y += (h.piece.r ?? 0.1) + 0.01;
+        } else restPose(at, q, h.box, p, q);
+      } else {
+        // dropped or thrown from the hands: never from inside a wall
+        const eye = this.g.camera.getWorldPosition(_o);
+        clearOf(eye, p, Math.min(0.3, h.box.getSize(_p).length() * 0.35), p);
       }
       const v = new THREE.Vector3();
       if (mode === 'throw') v.set(0, 0, -1).applyQuaternion(this.g.camera.quaternion).multiplyScalar(Math.max(2, 9 - h.mass * 0.4)).add(new THREE.Vector3(0, 1.5, 0));
@@ -206,12 +264,20 @@ export class Hands {
         h.obj.position.copy(p); h.obj.quaternion.copy(q);
         (h.obj.userData.onRelease as ((p: THREE.Vector3, q: THREE.Quaternion, v: THREE.Vector3) => void) | undefined)?.(p, q, v);
       }
-      this.g.sound(mode === 'place' ? 'place_wood' : 'drop', p, 0.5);
+      this.g.sound(mode === 'place' ? (h.piece ? 'place_wood' : soundOf(h.id)) : 'drop', p, mode === 'place' ? 0.55 : 0.5);
     } else return;
+    this.endCarry();
+    this.g.arms?.setHeld('none');
+    if (!this.placing && mode !== 'place') this.g.arms?.play('drop');
+  }
+
+  private endCarry(): void {
     this.held = { kind: 'none' };
     this.g.player.burden = 0;
-    this.g.arms?.setHeld('none');
-    this.g.arms?.play('drop');
+    this.aim = null;
+    this.ghost.set(null);
+    this.placing = null;
+    if (this.g.player.lookLocked) this.g.player.lookLocked = false;
   }
 
   /** take a carried wood piece away (stacking, burning, selling) */
@@ -219,8 +285,8 @@ export class Hands {
     const h = this.held;
     if (h.kind !== 'carry') return null;
     h.obj.removeFromParent();
-    this.held = { kind: 'none' };
-    this.g.player.burden = 0;
+    if (this.placing) h.obj.scale.copy(this.placing.f.s0);
+    this.endCarry();
     this.g.arms?.setHeld('none');
     return h.piece ?? null;
   }
@@ -234,19 +300,183 @@ export class Hands {
     this.swingStats = null;
   }
 
+  // ---------------------------------------------------------------------------------------------- taking
+  /** the hand goes out to the thing; it is taken when the fingers close on it */
+  private startReach(obj: THREE.Object3D, it: Interactable, point: THREE.Vector3, key: boolean): void {
+    const g = this.g;
+    if (this.reach || this.busy) return;
+    // the axe and the rifle are two-handed: put them away first (the hotbar keeps the slot)
+    const h = this.held;
+    if (h.kind === 'tool' || (h.kind === 'item' && isTwoHand(h.item))) this.equip(null);
+    const dist = point.distanceTo(g.camera.getWorldPosition(_o));
+    this.reach = { obj, it, point: point.clone(), t: 0, contact: 0.3 + Math.min(0.12, dist * 0.05), down: !key, key, from: g.player.pos.clone() };
+    g.arms?.play('grab', { target: point, space: 'world' });
+    // lean toward things at the edge of reach
+    if (dist > 1.2) g.player.reachLean = Math.min(1, (dist - 1.2) / 0.9);
+  }
+
+  private cancelReach(): void { if (this.reach) { this.reach = null; this.wantCarry = false; this.g.player.reachLean = 0; } }
+
+  private stepReach(dt: number): void {
+    const R = this.reach!;
+    R.t += dt;
+    if (R.down && !input.held('Mouse0')) R.down = false;
+    // walked away, or it is gone (someone else took it, it was a one-off)
+    let root: THREE.Object3D = R.obj; while (root.parent) root = root.parent;
+    if (!(root as THREE.Scene).isScene || R.from.distanceTo(this.g.player.pos) > 1.2) { this.cancelReach(); return; }
+    // the hand keeps going for the thing as you walk or turn
+    this.g.arms?.retarget?.(R.point);
+    if (R.t < R.contact) return;
+    this.reach = null;
+    this.g.player.reachLean = 0;
+    // fingers close on it: kit and food go on the belt (a click, or E), anything held on to is carried
+    this.wantCarry = R.down;
+    const f = findInteractable(R.obj);
+    if (f) f.it.use(this.ctx(R.point));
+    this.wantCarry = false;
+    const h = this.held;
+    if (h.kind === 'carry') h.dragging = R.down && input.held('Mouse0');
+  }
+
+  // ---------------------------------------------------------------------------------------------- aiming a drop
+  /** what letting go would do: a drop target that takes it, or a surface within reach (ghost + label) */
+  private computeAim(h: CarryState, origin: THREE.Vector3, dir: THREE.Vector3): Aim | null {
+    const g = this.g;
+    // 1. a drop target under the crosshair
+    for (const hit of this.hits) {
+      if (!shown(hit.object)) continue;
+      const tg = findDropTarget(hit.object, h.id, h.obj);
+      if (tg) {
+        if (hit.distance > (tg.t.reach ?? 2.4)) break;
+        const cur = this.carriedWorld(h.obj);
+        const s = tg.t.snap?.(h.id, hit.point, h.obj) ?? null;
+        const p = new THREE.Vector3(), q = new THREE.Quaternion();
+        if (s) { p.copy(s.pos); q.copy(s.quat ?? cur.q); if (!s.quat) restPose(s.pos, cur.q, h.box, p, q); }
+        else restPose(hit.point, cur.q, h.box, p, q);
+        return { kind: 'target', p, q, target: tg, point: hit.point.clone(), label: tg.t.label?.(h.id) ?? 'Set it here', into: !!tg.t.into };
+      }
+      // see through tiny clutter right at the hand, stop at the first real thing
+      if (hit.distance > 0.25) break;
+    }
+    // 2. a surface you could set it on (the physics world: floors, tables, shelves, the ground)
+    const hit = physics.ready ? physics.ray(origin, dir, 2.3, NO_HIT) : null;
+    if (!hit || hit.normal.y < 0.68) return null;
+    const cur = this.carriedWorld(h.obj);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion();
+    if (h.piece && (h.piece.kind === 'round' || h.piece.kind === 'half') && this.uprightRound(cur.q)) {
+      q.setFromEuler(new THREE.Euler(0, g.player.yaw, 0));
+      restPose(hit.point, q, h.box, p, q, false);
+    } else restPose(hit.point, cur.q, h.box, p, q);
+    return { kind: 'surface', p, q, target: null, point: hit.point, label: 'Set it down', into: false };
+  }
+
+  /** a round carried roughly upright stands on end */
+  private uprightRound(q: THREE.Quaternion): boolean { return Math.abs(_p.set(0, 1, 0).applyQuaternion(q).y) > 0.5; }
+
+  /** let go at the aim: the thing arcs from the hand to where it lands */
+  private place(h: CarryState, aim: Aim | null, mode: 'target' | 'surface' | 'drop' | 'throw'): void {
+    const g = this.g;
+    const cur = this.carriedWorld(h.obj);
+    // into the world at its on-screen pose
+    h.obj.removeFromParent();
+    g.scene.add(h.obj);
+    h.obj.matrixAutoUpdate = true;
+    h.obj.position.copy(cur.p); h.obj.quaternion.copy(cur.q);
+    this.ghost.hide();
+    let p1: THREE.Vector3, q1: THREE.Quaternion;
+    const v = new THREE.Vector3();
+    if (aim) { p1 = aim.p; q1 = aim.q; }
+    else {
+      // a drop or a throw: a short move out of the hands, then physics; never from inside a wall
+      const eye = g.camera.getWorldPosition(new THREE.Vector3());
+      p1 = cur.p.clone().add(_d.set(0, -0.05, -0.12).applyQuaternion(g.camera.quaternion));
+      clearOf(eye, p1, Math.min(0.3, h.box.getSize(_p).length() * 0.35), p1);
+      q1 = cur.q.clone();
+      if (mode === 'throw') v.set(0, 0, -1).applyQuaternion(g.camera.quaternion).multiplyScalar(Math.max(2, 9 - h.mass * 0.4)).add(_d.set(0, 1.5, 0));
+    }
+    const f = startFlight(h.obj, cur.p, cur.q, p1, q1, !!aim?.into);
+    if (!aim) f.dur = 0.08;
+    this.placing = { f, aim, mode, v };
+    g.arms?.setHeld('none', undefined, { instant: true });
+    if (aim) g.arms?.play('place', { target: aim.p, space: 'world' });
+    else g.arms?.play('drop');
+  }
+
+  private stepPlacing(dt: number): void {
+    const P = this.placing!, h = this.held;
+    if (h.kind !== 'carry') { this.placing = null; return; }
+    if (!stepFlight(P.f, dt)) return;
+    const g = this.g;
+    const obj = h.obj;
+    const aim = P.aim;
+    if (aim?.target) {
+      // the target does its work while the hands still count it as carried (consumeCarried / release work)
+      const tg = aim.target;
+      if (tg.t.sound) g.sound(tg.t.sound, aim.p, 0.6);
+      let took: void | boolean = undefined;
+      try { took = tg.t.onDrop(h.id, obj, { point: aim.point, obj, game: g.game }); } catch (e) { console.error(e); }
+      if (P.f.into) obj.scale.copy(P.f.s0);
+      // the target left it to us (or said no): it stays where it landed
+      if (this.held.kind === 'carry' && this.held.obj === obj) this.release('place', undefined, { p: obj.position.clone(), q: obj.quaternion.clone() });
+      else { this.placing = null; this.aim = null; this.ghost.set(null); }
+      void took;
+      return;
+    }
+    if (P.mode === 'surface' && aim) { this.release('place', undefined, { p: obj.position.clone(), q: obj.quaternion.clone() }); return; }
+    // dropped / thrown
+    const mass = h.mass, piece = h.piece;
+    this.release(P.mode === 'throw' ? 'throw' : 'drop', undefined, { p: obj.position.clone(), q: obj.quaternion.clone() });
+    void mass; void piece;
+  }
+
+  // ---------------------------------------------------------------------------------------------- per frame
+  /** every frame, whatever the mode: the hands let go cleanly when you get in the truck, sleep, or a cutscene starts */
+  private always(dt: number): void {
+    const g = this.g, mode = g.game?.mode as string | undefined;
+    this.ghost.update(dt, g.scene);
+    if (mode && mode !== this.lastMode) {
+      const was = this.lastMode;
+      this.lastMode = mode;
+      if (mode !== 'walk' && was === 'walk') this.leaveWalk(mode);
+    }
+    if (this.placing && mode !== 'walk') this.stepPlacing(dt);
+  }
+
+  /** leaving walk mode with something in the hands: wood goes on the truck bed (or at your feet), goods are set down */
+  private leaveWalk(mode: string): void {
+    this.cancelReach();
+    this.charging = false; this.charge = 0;
+    const h = this.held, g = this.g;
+    if (this.placing) { while (this.placing && !stepFlight(this.placing.f, 1)) { /* finish now */ } this.stepPlacing(0); }
+    if (h.kind === 'drag') { this.release('drop'); return; }
+    if (h.kind !== 'carry') return;
+    const truck = g.game?.jeep as { loadLog?(p: WoodPiece): boolean } | null;
+    if (mode === 'drive' && h.piece && truck?.loadLog) {
+      const piece = this.consumeCarried();
+      if (piece && truck.loadLog(piece)) { g.sound('place_wood', undefined, 0.6); return; }
+      if (piece) { g.game.chop?.group.add(piece.mesh); const at = g.player.pos.clone(); at.y += 0.4; piece.spawn(at, new THREE.Quaternion()); }
+      return;
+    }
+    // set it down at your feet (on the ground, clear of the truck)
+    const foot = g.player.pos.clone().add(_d.set(0, 0, -0.5).applyAxisAngle(_p.set(0, 1, 0), g.player.yaw));
+    const down = physics.ready ? physics.ray(foot.clone().add(_p.set(0, 1.2, 0)), _d.set(0, -1, 0), 3, NO_HIT) : null;
+    if (down) this.release('place', down.point); else this.release('drop');
+  }
+
   update(dt: number): void {
     const g = this.g, cam = g.camera;
     // slot keys and the wheel: the hotbar (game.hotbar.control) equips through equip()
 
     // focus ray
-    const origin = cam.position.clone(), dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
+    const origin = cam.getWorldPosition(_o).clone(), dir = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
     this.ray.set(origin, dir);
     this.ray.far = 3;
     this.focus = null;
-    const hits = this.ray.intersectObjects(this.targets.length ? this.targets : [g.scene], true);
+    this.hits.length = 0;
+    this.ray.intersectObjects(this.targets.length ? this.targets : [g.scene], true, this.hits);
     let surface: THREE.Vector3 | null = null;
-    for (const h of hits) {
-      if (!h.object.visible) continue;
+    for (const h of this.hits) {
+      if (!shown(h.object)) continue;
       if (!surface) surface = h.point.clone();
       const f = findInteractable(h.object);
       if (f) {
@@ -259,32 +489,57 @@ export class Hands {
       }
       if (h.distance > 0.2) break;
     }
+    installDropTargets(g.game);
+
+    // something on its way out of the hands
+    if (this.placing) { this.stepPlacing(dt); return; }
+    // the hand going out to take something
+    if (this.reach) { this.stepReach(dt); return; }
 
     const h = this.held;
     // carrying
     if (h.kind === 'carry') {
-      if (input.held('KeyR')) { this.rotY += input.mouseDX * 0.01; this.rotX += input.mouseDY * 0.01; input.mouseDX = 0; input.mouseDY = 0; }
-      const p = new THREE.Vector3(), q = new THREE.Quaternion(), s = new THREE.Vector3();
-      h.offset.decompose(p, q, s);
-      const sway = Math.sin(performance.now() * 0.006) * 0.008 * Math.min(1, g.player.speed / 2);
-      h.obj.position.copy(p).add(new THREE.Vector3(sway, -Math.abs(sway) * 0.6 - h.mass * 0.0015, 0));
-      h.obj.quaternion.copy(q).multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(this.rotX, this.rotY, 0)));
+      h.t += dt;
+      // turning it in the hands: R + mouse, or the wheel
+      const turning = input.held('KeyR');
+      g.player.lookLocked = turning;
+      if (turning) { g.arms?.turnHeld?.(input.mouseDX * 0.008, input.mouseDY * 0.006); input.mouseDX = 0; input.mouseDY = 0; }
+      if (input.wheel) g.arms?.turnHeld?.(Math.sign(input.wheel) * 0.35, 0);
       g.spendStamina(dt * h.mass * 0.0006);
+      const aim = this.aim = this.computeAim(h, origin, dir);
+      this.ghost.show(aim?.p ?? null, aim?.q ?? null, aim ? (aim.into ? 'into' : aim.kind) : 'surface');
       const pid = h.obj.userData.itemId as string | undefined;
-      if (input.pressed('KeyQ')) this.release('drop');
-      else if (input.pressed('KeyB') && !h.piece && pid && ITEMS[pid]?.pocket) {
+      const focusIt = this.focus ? findInteractable(this.focus.obj) : null;
+      const useFocus = focusIt && focusIt.it.kind !== 'pickup' && USE_WHILE_CARRYING.includes(focusIt.it.kind) && (!aim || aim.kind === 'surface') && !aim?.target;
+      if (h.dragging) {
+        // dragging: letting go sets it down where the ghost is; over nothing it stays in the hands
+        if (!input.held('Mouse0')) {
+          h.dragging = false;
+          if (aim) { this.place(h, aim, aim.kind); return; }
+          if (useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
+          const now = performance.now();
+          if (now - this.hintT > 4000) { this.hintT = now; g.hint('Nowhere to set it there. Click on a surface to set it down, Q to drop it'); }
+        }
+        if (input.pressed('KeyQ')) { this.place(h, null, 'drop'); return; }
+        return;
+      }
+      if (input.pressed('KeyQ')) { this.place(h, null, 'drop'); return; }
+      if (input.pressed('KeyB') && !h.piece && pid && ITEMS[pid]?.pocket) {
         h.obj.removeFromParent();
-        this.held = { kind: 'none' };
-        this.g.player.burden = 0;
+        this.endCarry();
         this.g.arms?.setHeld('none');
         this.g.game.pocket?.(pid, h.obj);
+        return;
       }
-      else if (input.pressed('Mouse2') && h.mass < 15) this.release('throw');
-      else if ((input.pressed('Mouse0') || input.pressed('KeyE')) && this.focus && findInteractable(this.focus.obj)?.it.kind !== 'pickup') {
-        findInteractable(this.focus.obj)!.it.use(this.ctx(this.focus.point));
-      } else if (input.pressed('Mouse0') && surface && surface.distanceTo(origin) < 2.6) this.release('place', surface);
+      if (input.pressed('Mouse2') && h.mass < 15) { this.place(h, null, 'throw'); return; }
+      if (input.pressed('KeyE') && useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
+      if (input.pressed('Mouse0')) {
+        if (aim) { this.place(h, aim, aim.kind); return; }
+        if (useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
+      }
       return;
     }
+    this.aim = null;
     if (h.kind === 'drag') {
       const a = this.handAnchorWorld();
       h.anchor.setNextKinematicTranslation({ x: a.x, y: a.y, z: a.z });
@@ -300,23 +555,23 @@ export class Hands {
           if (this.lastDrag) marks.line(2, this.lastDrag.x, this.lastDrag.z, tail.x, tail.z, h.piece.r * 1.2, 0.18);
           this.lastDrag = tail.clone();
         }
+        // stuck on something (a door frame, a stump): it pulls free of the hands rather than jittering through it
+        if (c.distanceTo(a) > h.piece.len * 0.5 + 1.6) { g.hint('It snagged. Let go and come at it again'); this.release('drop'); return; }
       }
       g.spendStamina(dt * 0.025 * (h.piece.mass / 100));
       if (g.stamina() <= 0.01) { g.hint('Too winded to keep hauling'); this.release('drop'); return; }
-      if (input.pressed('KeyQ') || input.pressed('KeyE') || input.pressed('Mouse2')) this.release('drop');
+      if (input.pressed('KeyQ') || input.pressed('KeyE') || input.pressed('Mouse2') || (!input.held('Mouse0') && this.dragHeldByMouse)) { this.dragHeldByMouse = false; this.release('drop'); }
       return;
     }
 
-    // using the focused interactable
-    if (input.pressed('KeyE') && this.focus) {
-      const f = findInteractable(this.focus.obj);
-      f?.it.use(this.ctx(this.focus.point));
+    const focusIt = this.focus ? findInteractable(this.focus.obj) : null;
+    // E: take what you look at (the hand reaches), or use it
+    if (input.pressed('KeyE') && this.focus && focusIt) {
+      if (focusIt.it.kind === 'pickup') this.startReach(focusIt.obj, focusIt.it, this.focus.point, true);
+      else focusIt.it.use(this.ctx(this.focus.point));
       return;
     }
-    if (input.pressed('Mouse2') && this.focus) {
-      const f = findInteractable(this.focus.obj);
-      if (f?.it.alt) { f.it.alt(this.ctx(this.focus.point)); return; }
-    }
+    if (input.pressed('Mouse2') && this.focus && focusIt?.it.alt) { focusIt.it.alt(this.ctx(this.focus.point)); return; }
 
     // Q: the held thing leaves the hands as a physics object (game.setDown -> the hotbar's drop)
     if ((h.kind === 'item' || (h.kind === 'tool' && this.swingT < 0 && !this.charging)) && input.pressed('KeyQ')) {
@@ -332,7 +587,7 @@ export class Hands {
         this.swingT += dt;
         if (this.swingStats && !g.arms && this.swingT >= tool.swingTime * 0.45) this.impact();
         if (this.swingT > tool.swingTime + 0.25) this.swingT = -1;
-      } else if (input.held('Mouse0') && g.stamina() > 0.02) {
+      } else if (input.held('Mouse0') && g.stamina() > 0.02 && !(input.pressed('Mouse0') && focusIt && TOOL_USES.includes(focusIt.it.kind))) {
         this.charging = true;
         this.charge = Math.min(1, this.charge + dt / (tool.swingTime * 1.1));
       } else if (this.charging) {
@@ -345,44 +600,54 @@ export class Hands {
         g.arms?.play('swing', { charge: c });
         g.sound('axe_whoosh', undefined, 0.3 + c * 0.4, 0.9 + c * 0.2);
       }
-      if (input.pressed('Mouse0') && this.focus && findInteractable(this.focus.obj)?.it.kind !== 'pickup' && findInteractable(this.focus.obj)?.it.kind !== 'block') {
+      if (input.pressed('Mouse0') && focusIt && TOOL_USES.includes(focusIt.it.kind)) {
         // tools don't swing at doors and NPCs: use them instead
-        const f = findInteractable(this.focus.obj)!;
-        if (['door', 'drawer', 'npc', 'board', 'paper', 'register', 'switch', 'vehicle', 'bed', 'seat'].includes(f.it.kind)) {
-          this.charging = false; this.charge = 0;
-          f.it.use(this.ctx(this.focus.point));
-        }
+        this.charging = false; this.charge = 0;
+        focusIt.it.use(this.ctx(this.focus!.point));
       }
       return;
     }
 
-    // items: LMB uses them (eat, drink, offer, toggle)
+    // items: LMB uses them (eat, drink, offer, toggle); LMB on something to take reaches for it with the free hand
     if (h.kind === 'item') {
       if (input.pressed('Mouse0')) {
-        if (this.focus) {
-          const f = findInteractable(this.focus.obj)!;
-          if (!g.useItem(h.item, { obj: f.obj, point: this.focus.point })) f.it.use(this.ctx(this.focus.point));
+        if (focusIt && focusIt.it.kind === 'pickup') { this.startReach(focusIt.obj, focusIt.it, this.focus!.point, false); return; }
+        if (this.focus && focusIt) {
+          if (!g.useItem(h.item, { obj: focusIt.obj, point: this.focus.point })) focusIt.it.use(this.ctx(this.focus.point));
         } else g.useItem(h.item, { obj: null, point: null });
       }
       return;
     }
 
-    if ((input.pressed('Mouse0')) && this.focus) {
-      const f = findInteractable(this.focus.obj);
-      f?.it.use(this.ctx(this.focus.point));
+    // empty hands: LMB takes things (hold to drag), uses everything else
+    if (input.pressed('Mouse0') && this.focus && focusIt) {
+      if (focusIt.it.kind === 'pickup') {
+        // a log too heavy to lift: hold LMB to haul it by the near end
+        const wp = focusIt.obj.userData.woodPiece as WoodPiece | undefined;
+        if (wp && wp.mass > 32) { focusIt.it.use(this.ctx(this.focus.point)); this.dragHeldByMouse = this.held.kind === 'drag'; return; }
+        this.startReach(focusIt.obj, focusIt.it, this.focus.point, false);
+      } else focusIt.it.use(this.ctx(this.focus.point));
     }
   }
+  private dragHeldByMouse = false;
 
   /** label for the crosshair hint */
   get label(): string {
     const h = this.held;
-    if (h.kind === 'drag') return 'Q  let go';
+    if (this.placing) return '';
+    if (this.reach) return '';
+    if (h.kind === 'drag') return this.dragHeldByMouse ? 'Let go of LMB to drop it' : 'Q  let go';
     if (h.kind === 'carry') {
-      if (this.focus) { const f = findInteractable(this.focus.obj); if (f && f.it.kind !== 'pickup') return f.it.label(this.ctx(this.focus.point)); }
+      const a = this.aim;
+      const verb = h.dragging ? 'Release' : 'Click';
+      if (a) return `${verb}  ${a.label.charAt(0).toLowerCase()}${a.label.slice(1)}     R  turn     Q  drop`;
+      if (this.focus) { const f = findInteractable(this.focus.obj); if (f && f.it.kind !== 'pickup' && USE_WHILE_CARRYING.includes(f.it.kind)) return f.it.label(this.ctx(this.focus.point)); }
       const pid = h.obj.userData.itemId as string | undefined;
       const pocket = !h.piece && pid && ITEMS[pid]?.pocket ? '     B  pocket' : '';
-      return h.mass < 15 ? `Click  place     Q  drop     RMB  throw${pocket}` : 'Click  set down     Q  drop';
+      return h.mass < 15 ? `R  turn     Q  drop     RMB  throw${pocket}` : 'Q  drop';
     }
+    const f = this.focus ? findInteractable(this.focus.obj) : null;
+    if (f?.it.kind === 'pickup' && this.focus?.label && h.kind !== 'tool') return `${this.focus.label}     (hold to drag)`;
     return this.focus?.label ?? '';
   }
 
@@ -394,4 +659,24 @@ export class Hands {
   }
 }
 
+/** really on screen: it and its parents visible, and not part of the player's own body */
+function shown(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible || p.name === 'fp-body' || p.name === 'drop_ghost') return false;
+  return true;
+}
+
+/** interactables a tool is used on (a click opens the door instead of swinging at it) */
+const TOOL_USES = ['door', 'drawer', 'npc', 'board', 'paper', 'register', 'switch', 'vehicle', 'bed', 'seat'];
+
+/** the set-down sound for an item (by what it is made of) */
+function soundOf(id: string): string {
+  if (id.startsWith('wood')) return 'place_wood';
+  const it = ITEMS[id];
+  if (!it) return 'drop';
+  if (/bottle|beer|jar|whisky|milk/.test(id)) return 'bottle_set';
+  if (/tin|can|beans|coffee|pot|kettle|pan|lantern/.test(id)) return 'pot_lid';
+  return 'bag_rustle';
+}
+
 export { GROUP, groups };
+void _q; void _m4;

@@ -13,8 +13,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { creatureMaterial, type CreatureFx } from '../rig';
 import { applyPixelTex } from '../../gfx/tex';
+import type { PaintOpts } from '../handpainted';
 
 export const REAL_BASE = 'assets/models/creatures/';
+/** how each real animal's coat is hand-painted (handpainted/core.ts) */
+export const REAL_ASSET_PAINT: Record<string, PaintOpts> = {
+  'dog/dog.glb': { style: 'fur', len: 0.05, bead: 0.008 }, 'deer/buck.glb': { style: 'fur', len: 0.05, bead: 0.01 }, 'deer/doe.glb': { style: 'fur', len: 0.05, bead: 0.01 },
+  'moose/bull.glb': { style: 'fur', len: 0.06, bead: 0.012 }, 'moose/cow.glb': { style: 'fur', len: 0.06, bead: 0.012 },
+  'hare/hare.glb': { style: 'fur', len: 0.035, bead: 0.006 }, 'squirrel/squirrel.glb': { style: 'fur', len: 0.03, bead: 0.0045 }, 'bear/bear.glb': { style: 'fur', len: 0.07, bead: 0.008 },
+};
 /** model-space axes: +x the animal's left (pitch: + tips a forward-pointing bone down), +y up (yaw: + turns left),
  *  +z forward (roll) */
 export const AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) } as const;
@@ -34,11 +41,12 @@ const ready = new Map<string, RealAsset>();
 let gltf: GLTFLoader | null = null;
 
 /** load a real animal (cached): '<kind>/<file>.glb' under assets/models/creatures/ */
-export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentation; cull?: number } = {}): Promise<RealAsset> {
+export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentation; cull?: number; paint?: PaintOpts } = {}): Promise<RealAsset> {
   let p = pending.get(file);
   if (!p) {
     gltf ??= new GLTFLoader();
-    p = gltf.loadAsync(REAL_BASE + file).then((g) => {
+    p = loadRaw(file).then((raw) => {
+      const g = { scene: raw.scene, animations: raw.clips };
       let mesh: THREE.SkinnedMesh | null = null, bones = 0;
       g.scene.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh && !mesh) mesh = x as THREE.SkinnedMesh; if ((x as THREE.Bone).isBone) bones++; });
       if (!mesh) throw new Error('no skinned mesh in ' + file);
@@ -47,7 +55,8 @@ export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentatio
       const map = src.map!, sd = (src.roughnessMap ?? src.metalnessMap)!;
       applyPixelTex(map, { srgb: true });
       applyPixelTex(sd, { srgb: false });
-      const { mat, depth, fx } = creatureMaterial(map, sd, { shineCol: o.shineCol ?? 0xd8f0b0 });
+      g.scene.updateMatrixWorld(true);
+      const { mat, depth, fx } = creatureMaterial(map, sd, { shineCol: o.shineCol ?? 0xd8f0b0, paint: { mesh: m, opts: o.paint ?? REAL_ASSET_PAINT[file] ?? { style: 'fur' }, name: file } });
       if (src.normalMap) { mat.normalMap = src.normalMap; applyPixelTex(mat.normalMap, { srgb: false }); mat.normalScale.set(0.8, 0.8); }
       mat.side = THREE.FrontSide;
       depth.side = THREE.FrontSide;
@@ -70,6 +79,97 @@ export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentatio
 }
 /** a loaded asset, or null while it is still loading */
 export function realAssetNow(file: string): RealAsset | null { return ready.get(file) ?? null; }
+
+// ------------------------------------------------------------------------------------------------ raw files, variants
+interface Raw { scene: THREE.Object3D; clips: THREE.AnimationClip[]; map: THREE.Texture; sd: THREE.Texture; normal: THREE.Texture | null }
+const raws = new Map<string, Promise<Raw>>();
+/** a glb as loaded, with its source textures noted before anything repaints them; the scene handed out is a clone,
+ *  so assets and variants never share (or change) each other's template */
+function loadRaw(file: string): Promise<Raw> {
+  let p = raws.get(file);
+  if (!p) {
+    gltf ??= new GLTFLoader();
+    p = gltf.loadAsync(REAL_BASE + file).then((g) => {
+      let mesh: THREE.SkinnedMesh | null = null;
+      g.scene.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh && !mesh) mesh = x as THREE.SkinnedMesh; });
+      if (!mesh) throw new Error('no skinned mesh in ' + file);
+      const src = (mesh as THREE.SkinnedMesh).material as THREE.MeshStandardMaterial;
+      return { scene: g.scene, clips: g.animations, map: src.map!, sd: (src.roughnessMap ?? src.metalnessMap)!, normal: src.normalMap };
+    });
+    raws.set(file, p);
+  }
+  return p.then((r) => ({ ...r, scene: skClone(r.scene) }));
+}
+
+/** a reshape: vertices weighted to these bones scale about the first bone's joint (model axes; weights blend) */
+export interface Reshape { bones: string[]; scale: [number, number, number]; /** shift (m, before the variant's scale) */ move?: [number, number, number] }
+export interface VariantSpec {
+  /** the source glb under assets/models/creatures/ */
+  base: string;
+  /** the whole animal's size relative to the source */
+  scale: number;
+  reshape?: Reshape[];
+  /** its coat (handpainted/core.ts), given the rest-pose bounds of the reshaped, scaled body */
+  paint?: (box: THREE.Box3) => PaintOpts;
+  shineCol?: THREE.ColorRepresentation; cull?: number;
+  /** clip playback for a smaller body: its strides are shorter (default the scale) */
+}
+const variants = new Map<string, Promise<RealAsset>>();
+/** an animal made from another's rig and clips (a red fox from the dog, a raccoon or a beaver from the bear): the
+ *  body reshaped by bone groups, scaled, and its coat repainted; shares the source's clips */
+export function realVariant(id: string, v: VariantSpec): Promise<RealAsset> {
+  let p = variants.get(id);
+  if (!p) {
+    p = loadRaw(v.base).then((raw) => {
+      const scene = raw.scene;
+      let mesh: THREE.SkinnedMesh | null = null, bones = 0;
+      scene.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh && !mesh) mesh = x as THREE.SkinnedMesh; if ((x as THREE.Bone).isBone) bones++; });
+      const m = mesh as unknown as THREE.SkinnedMesh;
+      const geo = m.geometry.clone();
+      if (v.reshape?.length) reshape(m, geo, v.reshape);
+      m.geometry = geo;
+      scene.scale.setScalar(v.scale);
+      scene.updateMatrixWorld(true);
+      const box = new THREE.Box3();
+      { const t = new THREE.Vector3(); m.skeleton.update(); for (let i = 0; i < geo.attributes.position.count; i++) { t.fromBufferAttribute(geo.attributes.position as THREE.BufferAttribute, i); m.applyBoneTransform(i, t); t.applyMatrix4(m.matrixWorld); box.expandByPoint(t); } }
+      applyPixelTex(raw.map, { srgb: true }); applyPixelTex(raw.sd, { srgb: false });
+      const { mat, depth, fx } = creatureMaterial(raw.map, raw.sd, { shineCol: v.shineCol ?? 0xd8f0b0, paint: { mesh: m, opts: v.paint ? v.paint(box) : { style: 'fur' }, name: id, key: 'variant:' + id } });
+      if (raw.normal) { mat.normalMap = raw.normal; mat.normalScale.set(0.8, 0.8); }
+      mat.side = THREE.FrontSide; depth.side = THREE.FrontSide;
+      m.material = mat;
+      geo.computeBoundingBox(); geo.computeBoundingSphere();
+      geo.boundingSphere!.radius *= v.cull ?? 1.7;
+      const clips = new Map<string, THREE.AnimationClip>();
+      for (const c of raw.clips) clips.set(c.name, c);
+      const a: RealAsset = { file: id, scene, clips, mat, depth, fx, tris: (geo.index ? geo.index.count : geo.attributes.position.count) / 3, bones, box };
+      ready.set(id, a);
+      return a;
+    });
+    variants.set(id, p);
+    p.catch((e) => { console.warn('[real] variant', id, e); variants.delete(id); });
+  }
+  return p;
+}
+function reshape(m: THREE.SkinnedMesh, geo: THREE.BufferGeometry, ops: Reshape[]) {
+  const sk = m.skeleton, names = sk.bones.map((b) => b.name);
+  const P = geo.attributes.position as THREE.BufferAttribute, SI = geo.attributes.skinIndex as THREE.BufferAttribute, SW = geo.attributes.skinWeight as THREE.BufferAttribute;
+  const bmi = m.bindMatrixInverse, tmp = new THREE.Matrix4(), v = new THREE.Vector3(), piv = new THREE.Vector3();
+  for (const op of ops) {
+    const ids = op.bones.map((n) => names.indexOf(n)).filter((i) => i >= 0);
+    if (!ids.length) continue;
+    // the pivot: the first bone's joint in the geometry's space
+    piv.setFromMatrixPosition(tmp.copy(sk.boneInverses[ids[0]]).invert()).applyMatrix4(bmi);
+    for (let i = 0; i < P.count; i++) {
+      let w = 0;
+      for (let c = 0; c < 4; c++) if (ids.includes(SI.getComponent(i, c))) w += SW.getComponent(i, c);
+      if (w < 0.01) continue;
+      v.fromBufferAttribute(P, i);
+      const tx = piv.x + (v.x - piv.x) * op.scale[0] + (op.move?.[0] ?? 0), ty = piv.y + (v.y - piv.y) * op.scale[1] + (op.move?.[1] ?? 0), tz = piv.z + (v.z - piv.z) * op.scale[2] + (op.move?.[2] ?? 0);
+      P.setXYZ(i, v.x + (tx - v.x) * w, v.y + (ty - v.y) * w, v.z + (tz - v.z) * w);
+    }
+  }
+  P.needsUpdate = true;
+}
 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = new THREE.Vector3();
 

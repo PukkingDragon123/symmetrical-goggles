@@ -1,17 +1,24 @@
-// Talking: the dialogue close-up camera, subtitles typed in step with the voices, cryptid face shots, and the voice
-// for every spoken line in the game.
+// Talking: conversations shot like a film (closeup.ts: shot / reverse shot over the shoulder, two-shots that rack
+// focus, slow dolly-ins on the lines that land, letterbox and depth of field), subtitles typed in step with the
+// voices, replies to choose, cryptid face shots, and the voice for every spoken line in the game.
 //
 //   installTalk(game)                     boot step (after the critters are spawned): wires the late update, gives
 //                                         the cryptids' thoughts a voice and a face shot, voices lines other modules
 //                                         float with "<b>Name:</b> ..." (the store counter, the radio)
-//   talk.closeup.person(model)            ease into a face (src/game/npcs.ts does this when you talk to someone)
+//   talk.closeup.person(model)            begin a scene with a person (src/game/npcs.ts does this when you talk)
+//   talk.shot(kind, subject?)             a named shot for any cinematic: 'wide' 'two' 'ots' 'rev' 'close' 'react'
+//                                         on a person or [them, you], 'insert' on a thing or a point, 'creature';
+//                                         talk.shot('release') hands the camera back. Resolves when it's on screen.
+//   talk.choose(['Yes', 'No'], { ask })   -> Promise<index>: a reply to pick (keyboard first)
 //   talk.closeup.creature(obj, {hold})    a dark beat on a creature's face
 //   talk.narrate('grandpa', 'Grandpa', text)  -> VoiceLine: a voiced, subtitled line (cutscenes, narration)
 //   talk.subtitles.show(name, text, line) / hide()
 import * as THREE from 'three';
 import type { Game } from '../game';
-import { CloseUp, findHead } from './closeup';
+import { CloseUp, findHead, type ShotKind } from './closeup';
 import { Subtitles } from './subtitles';
+import { Choice, type ChoiceOpts } from './choice';
+import type { HumanModel } from '../../humans';
 import { voice, VOICES, cryptidPresetFor, type VoiceLine, type SayOpts } from '../../audio/voice';
 import { floatText } from '../../ui/float';
 
@@ -21,6 +28,23 @@ export interface Speaker { voiceExternal(text: string, dur: number): void }
 export const talk = {
   closeup: null as CloseUp | null,
   subtitles: new Subtitles(),
+  choice: new Choice(),
+  /** a named shot (see closeup.ts); 'release' hands the camera back to the player */
+  shot(kind: ShotKind | 'release', subject?: HumanModel | THREE.Object3D | THREE.Vector3 | [HumanModel, HumanModel | null]): Promise<void> {
+    const cu = talk.closeup;
+    if (!cu) return Promise.resolve();
+    if (kind === 'release') {
+      if (!cu.active) return Promise.resolve();
+      return new Promise((res) => { const prev = cu.onEnd; cu.onEnd = () => { prev?.(); res(); }; cu.release(); });
+    }
+    return cu.shot(kind, subject);
+  },
+  /** a reply to choose; resolves with its index. In a conversation the camera holds on them while you think */
+  choose(options: string[], o: ChoiceOpts = {}): Promise<number> {
+    const cu = talk.closeup;
+    if (cu) cu.choosing = true;
+    return talk.choice.show(options.map((text) => ({ text })), o).then((i) => { if (cu) cu.choosing = false; return i; });
+  },
   /** display name -> speaker (set by src/game/npcs.ts) */
   findSpeaker: (_name: string): Speaker | null => null,
   /** true while a module is floating a line it voices itself (no double voice) */
@@ -48,8 +72,12 @@ const _v = new THREE.Vector3(), _f = new THREE.Vector3();
 export function installTalk(g: Game): void {
   const cu = (talk.closeup = new CloseUp(g));
   cu.dofEnabled = g.quality?.name !== 'low';
+  // your stand-in for the reverse shots, built while nobody is talking
+  setTimeout(() => cu.warm(), 4000);
   voice.setQuality(g.quality?.name ?? 'high');
-  g.lateUpdaters.push((dt) => { cu.update(dt); talk.subtitles.update(dt); voice.update(); });
+  g.lateUpdaters.push((dt) => { cu.update(dt); talk.subtitles.update(dt); talk.choice.update(dt); voice.update(); });
+  // a thought waits while somebody is talking to you
+  floatText.blockers.push(() => talk.subtitles.visible || talk.choice.open);
 
   // the cryptids think out loud (src/game/critters.ts think(key = 'who:event', text)): give the thought the
   // creature's voice and, now and then, a beat on its face
@@ -66,22 +94,20 @@ export function installTalk(g: Game): void {
   }
 
   // lines other modules float ("<b>Gérard:</b> ...", the radio): voice them from whoever said them
-  const sayOrig = floatText.say.bind(floatText);
-  floatText.say = (text, o = {}) => {
-    sayOrig(text, o);
-    if (talk.quiet) return;
-    const m = /^<b>([^<]+):<\/b>\s*(.*)$/s.exec(text);
-    if (!m) return;
-    const who = m[1].trim(), body = m[2].replace(/<[^>]+>/g, '').trim();
-    if (!body) return;
+  floatText.onSay.push((body, o) => {
+    if (talk.quiet || o.kind !== 'speech' && !o.who) return;
+    const who = o.who;
+    if (!who) return;
+    const text = body.replace(/<[^>]+>/g, '').trim();
+    if (!text) return;
     const sp = talk.findSpeaker(who);
-    const dur = o.dur ?? Math.min(9, 2.2 + body.split(/\s+/).length * 0.3);
-    if (sp) { sp.voiceExternal(body, dur); return; }
+    const dur = o.dur ?? Math.min(9, 2.2 + text.split(/\s+/).length * 0.3);
+    if (sp) { sp.voiceExternal(text, dur); return; }
     const radio = /^CK/i.test(who);
     const at = floatText.speakers.get(who) ?? null;
-    const inner = /^(\w[\wé]*): (.*)$/.exec(body);
-    voice.say(radio ? 'radio' : who, radio && inner ? inner[2] : body, { at, maxDur: Math.max(1.2, dur - 1), volume: radio ? 0.75 : 1 });
-  };
+    const inner = /^(\w[\wé]*): (.*)$/.exec(text);
+    voice.say(radio ? 'radio' : who, radio && inner ? inner[2] : text, { at, maxDur: Math.max(1.2, dur - 1), volume: radio ? 0.75 : 1 });
+  });
 }
 
 function cryptidThought(g: Game, extra: { id: string; object: THREE.Object3D }[], who: string, ev: string, text: string): void {

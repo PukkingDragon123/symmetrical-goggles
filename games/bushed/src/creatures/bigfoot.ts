@@ -82,7 +82,7 @@ export class Bigfoot {
     const m = o.model ?? bigfootModel();
     this.model = m;
     this.skel = new Skel(m.bones);
-    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xff9a50 });
+    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xff9a50, paint: { geo: m.geo, opts: { style: 'hair', len: 0.1, bead: 0.006 }, name: 'bigfoot' } });
     this.fx = fx;
     this.mesh = this.skel.mesh(m.geo, mat);
     this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false;

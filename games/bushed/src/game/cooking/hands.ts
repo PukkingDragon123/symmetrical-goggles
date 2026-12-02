@@ -76,6 +76,8 @@ export class StationHands {
   }
 
   socket(side: 'L' | 'R'): THREE.Object3D { return this.sockets[side]; }
+  /** leather work gloves (the forge) or bare hands (the kitchen) */
+  setGloves(on: boolean): void { this.fp.setGloves(on); }
 
   /** put a hand on a world target (weight eases in) */
   set(side: 'L' | 'R', t: HandTarget): void {

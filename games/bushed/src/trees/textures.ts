@@ -5,20 +5,37 @@ import { loadTex, canvasTex } from '../gfx/tex';
 import { Rng } from '../core/rng';
 import { Noise } from '../core/noise';
 import { SPECIES, type SpeciesId, type RGB } from './species';
+import { look } from '../game/quality';
 
-/** colour map of the species' bark (sRGB, repeat wrapping, nearest magnification). Tile size: SPECIES[s].barkTile */
+/**
+ * the painterly HD bark set (tools/look/hd_textures.py: Poly Haven scans, full colour, softly painted, 380-400 px/m)
+ * and the metres one tile of it covers. The geometry's UVs are laid out for SPECIES[s].barkTile, so the texture's
+ * repeat maps one onto the other. The opt-in pixel-art look keeps the old palette textures.
+ */
+const BARK_HD: Record<SpeciesId, [number, number]> = { spruce: [1.0, 1.0], fir: [1.8, 1.8], pine: [2.0, 2.0], cedar: [1.94, 1.94], birch: [0.8, 1.6] };
+
+function hdBark(species: SpeciesId, normal: boolean): THREE.Texture {
+  const t = loadTex(`trees/bark_${species}_hd${normal ? '_n' : ''}.jpg`, normal ? { repeat: true, srgb: false } : { repeat: true });
+  const tile = SPECIES[species].barkTile, hd = BARK_HD[species];
+  t.repeat.set(tile[0] / hd[0], tile[1] / hd[1]);
+  return t;
+}
+
+/** colour map of the species' bark (sRGB, repeat wrapping). Tile size: SPECIES[s].barkTile */
 export function barkTexture(species: SpeciesId): THREE.Texture {
+  if (!look.pixelArt) return hdBark(species, false);
   return loadTex(`trees/bark_${species}.png`, { repeat: true });
 }
 
 /** tangent-space (OpenGL) normal map matching barkTexture */
 export function barkNormal(species: SpeciesId): THREE.Texture {
+  if (!look.pixelArt) return hdBark(species, true);
   return loadTex(`trees/bark_${species}_n.png`, { repeat: true, srgb: false });
 }
 
-/** foliage atlas: 2 x 4 cells of 256 x 128 texels; alpha-cut (alphaTest 0.5) */
+/** foliage atlas: 2 x 4 cells (256 x 128 texels; the painterly HD set 512 x 256, soft alpha); alpha-cut (alphaTest 0.5) */
 export function foliageTexture(species: SpeciesId): THREE.Texture {
-  return loadTex(`trees/foliage_${species}.png`, {});
+  return loadTex(`trees/foliage_${species}${look.pixelArt ? '' : '_hd'}.png`, {});
 }
 
 export const ATLAS = { cols: 2, rows: 4, w: 512, h: 512 };
@@ -136,9 +153,9 @@ export function endGrainTexture(species: SpeciesId, radius: number, seed = 1): T
         const saw = 0.03 * Math.sin((x * 0.8 + z * 0.6) * 260);
         col = [col[0] * (1 + saw), col[1] * (1 + saw), col[2] * (1 + saw)];
       }
-      // pixel-art value quantisation (keeps hue, steps the value)
+      // pixel-art look only: value quantisation (keeps hue, steps the value)
       const lum = 0.3 * col[0] + 0.59 * col[1] + 0.11 * col[2];
-      const ql = Math.max(0.02, Math.round(lum * steps * 2) / (steps * 2));
+      const ql = look.pixelArt ? Math.max(0.02, Math.round(lum * steps * 2) / (steps * 2)) : lum;
       const s = ql / Math.max(1e-4, lum);
       const o = (j * size + i) * 4;
       img.data[o] = Math.max(0, Math.min(255, col[0] * s * 255));

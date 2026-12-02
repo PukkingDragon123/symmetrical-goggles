@@ -12,6 +12,7 @@ import { G } from '../gfx/globals';
 import { barkNormal, barkTexture, foliageTexture } from './textures';
 import { loadTex } from '../gfx/tex';
 import { SPECIES, type SpeciesId } from './species';
+import { look } from '../game/quality';
 
 export type TreeMatKind = 'bark' | 'foliage' | 'impostor';
 
@@ -149,7 +150,9 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
     const decl = 'uniform float uWet;\nuniform float uSnow;\n' + (extra ? 'varying vec2 vTwSeed;\nvarying float vTwUp;\nvarying float vTwMoss;\n' : '');
     fs = fs.replace('#include <common>', '#include <common>\n' + decl);
     if (kind === 'foliage' || kind === 'impostor') {
-      fs = fs.replace('#include <map_fragment>', ALPHA_MIP_F);
+      // impostor crowns are baked small (128 x 256 per view): their mips thin out much faster than the near cards',
+      // so distant forest read as bare poles; they keep their coverage twice as hard
+      fs = fs.replace('#include <map_fragment>', kind === 'impostor' ? ALPHA_MIP_F.replace('* 0.3;', '* 0.65;') : ALPHA_MIP_F);
     }
     if (kind === 'foliage') {
       shader.uniforms.uTrans = trans;
@@ -182,14 +185,23 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
         #ifdef USE_MAP
         {
           vec2 twTs = vec2(textureSize(map, 0));
-          vec2 twQ = floor(vMapUv * twTs) / twTs;
+          vec2 twQ = ${look.pixelArt ? 'floor(vMapUv * twTs) / twTs' : 'vMapUv'};
           float twN = twVN(twQ * 9.0 + vTwSeed * 0.37) * 0.65 + twVN(twQ * 31.0 + vTwSeed) * 0.35;
           float twMs = vTwMoss * (0.6 + 0.7 * max(vTwUp, 0.0)) + (twN - 0.5) * 0.9;
-          if (twMs > 0.42) {
+          ${look.pixelArt ? `if (twMs > 0.42) {
             vec3 mc = texture2D(uMossMap, vMapUv * 1.7).rgb;
             diffuseColor.rgb = mix(mc, mc * vec3(0.8, 0.9, 0.7), step(twMs, 0.5));
           }
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 0.95), step(0.7, uSnow * (0.4 + 0.8 * max(vTwUp, 0.0)) + (twN - 0.5) * 0.3));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 0.95), step(0.7, uSnow * (0.4 + 0.8 * max(vTwUp, 0.0)) + (twN - 0.5) * 0.3));` : `{
+            // moss creeps over the bark in soft-edged cushions (thin at the edge, thick in the middle)
+            float twK = smoothstep(0.36, 0.5, twMs);
+            if (twK > 0.0) {
+              vec3 mc = texture2D(uMossMap, vMapUv * 1.7).rgb;
+              vec3 mcol = mix(mc * vec3(0.8, 0.9, 0.7), mc, smoothstep(0.46, 0.62, twMs));
+              diffuseColor.rgb = mix(diffuseColor.rgb, mcol, twK);
+            }
+          }
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.88, 0.91, 0.95), smoothstep(0.62, 0.78, uSnow * (0.4 + 0.8 * max(vTwUp, 0.0)) + (twN - 0.5) * 0.3));`}
         }
         #endif
         diffuseColor.rgb *= 1.0 - 0.32 * uWet;`);

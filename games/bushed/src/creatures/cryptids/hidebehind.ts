@@ -139,7 +139,7 @@ export class Hidebehind extends Cryptid {
   private fadeT = 0; private wait = 4; private backT = 0; private warned = false; private lastHiss = -99; private lastCreep = 0; private seenT = 0; private steal: { id: string; pos: THREE.Vector3 } | null = null; private repelT = 0;
   private lidAxis: THREE.Vector3[];
   constructor(o: { pos?: THREE.Vector3; heading?: number } = {}) {
-    super(hidebehindModel(), hidebehindClips(hidebehindBones()), { pos: o.pos, heading: o.heading, shineCol: 0x9cff86, fur: HB_FUR_SPEC,
+    super(hidebehindModel(), hidebehindClips(hidebehindBones()), { pos: o.pos, heading: o.heading, shineCol: 0x9cff86, fur: HB_FUR_SPEC, paint: { style: 'hair', len: 0.1, bead: 0.006 }, name: 'hidebehind',
       legs: [{ up: 'thighL', lo: 'shinL', mid: 'metaL', foot: 'footL' }, { up: 'thighR', lo: 'shinR', mid: 'metaR', foot: 'footR' }] });
     this.object.name = 'Hidebehind';
     this.state = 'absent'; this.fade.value = 0;

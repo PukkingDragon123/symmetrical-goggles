@@ -1,4 +1,5 @@
-// The renderer: world + viewmodel drawn into a low internal-resolution HDR target, then a post chain:
+// The renderer: world + viewmodel drawn into an HDR target (full resolution by default; a low internal resolution in
+// the opt-in pixel-art look, quality.ts `look`), then a post chain:
 //   0. sky probe: the sky function baked into a small equirect target (reflections for the lake and puddles)
 //   1. atmosphere (half res): a jittered ray march through the sun's shadow map and the ground-mist field:
 //      god rays through the canopy, dawn mist in the hollows and over the lake (lit by the low sun, shadowed by the
@@ -7,12 +8,13 @@
 //   3. bloom: soft-knee bright-pass at quarter res, blurred at 1/4, 1/8 and 1/16 (tight core + wide glow)
 //   4. composite at internal res: lake reflections (screen-space ray march, sky probe fallback, Fresnel, wind
 //      roughness), atmosphere, sun-tinted aerial perspective (Mie glow), shafts, bloom, filmic tone map, grade
-//      (exposure, contrast, lift/gamma/gain, split toning, saturation), vignette, ordered dither + quantise, grain
+//      (exposure, contrast, lift/gamma/gain, split toning, saturation), vignette, fine film grain (pixel-art look:
+//      ordered dither + quantise)
 //   5. motion blur (inside the composite, before the lake / atmosphere / tone map): camera blur from the depth buffer
 //      reprojected with last frame's view-projection, per-object blur for tracked movers (the Jeep, the trailer,
 //      anything passed to trackMotion) from a small velocity pass; the viewmodel and the DOM HUD never smear
-//   6. nearest-neighbour upscale to the screen.
-// Every pass snaps to the internal pixel grid so the picture reads as crisp, high-resolution pixel art.
+//   6. to the screen: FXAA with a light sharpen (and a linear upscale where the preset renders below native), or the
+//      pixel-art look's nearest-neighbour upscale.
 // The viewmodel (arms, tools, journal) is drawn into the same target with its depth squashed into [0, VM_DEPTH]
 // of the depth range, so it always wins against the world without clearing the world's depth (the post chain reads
 // it: atmosphere, shafts, haze, the lake, motion blur).
@@ -21,7 +23,7 @@ import { G, WATER_GLSL } from './globals';
 import { SKY_GLSL, SKY_UNIFORMS } from './sky';
 import { MatteWatcher } from './matte';
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
-import { motionBlur, currentQuality } from '../game/quality';
+import { motionBlur, currentQuality, look } from '../game/quality';
 
 /** the viewmodel's share of the depth range (window depth 0..VM_DEPTH); world depths are always above it */
 const VM_DEPTH = 0.04;
@@ -40,6 +42,8 @@ export interface Grade {
   contrast: number;
   /** god-ray air density multiplier (0 = no shafts in the air) */
   air: number;
+  /** aerial perspective: how much distant land takes the colour of the sky at the horizon behind it (0..1) */
+  aerial: number;
 }
 
 export function defaultGrade(): Grade {
@@ -48,8 +52,8 @@ export function defaultGrade(): Grade {
     lift: new THREE.Vector3(0.0, 0.004, 0.012),
     gamma: new THREE.Vector3(1.0, 1.0, 1.0),
     gain: new THREE.Vector3(1.0, 1.0, 1.0),
-    saturation: 0.92, vignette: 0.35, grain: 0.04, shafts: 0.6, bloom: 0.5, mie: 0.6, quant: 48,
-    warm: 0.2, contrast: 1.05, air: 0.6,
+    saturation: 0.92, vignette: 0.28, grain: 0.04, shafts: 0.6, bloom: 0.5, mie: 0.6, quant: 0,
+    warm: 0.2, contrast: 1.05, air: 0.6, aerial: 0.3,
   };
 }
 
@@ -353,7 +357,7 @@ export class Renderer {
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogCol; uniform vec3 uLightDir; uniform vec3 uLightCol; uniform vec4 uLake;
         uniform float uExposure; uniform vec3 uLift; uniform vec3 uGamma; uniform vec3 uGain; uniform float uSat; uniform float uWarm; uniform float uCon;
         uniform float uVig; uniform float uGrain; uniform float uShafts; uniform float uBloom; uniform float uMie; uniform float uQuant;
-        uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade;
+        uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial;
         uniform mat4 uPrevVP; uniform float uMB; uniform float uMBMax; uniform sampler2D tVel; uniform float uVelOn;
         varying vec2 vUv;
         ${COMMON}
@@ -450,9 +454,12 @@ export class Renderer {
             // flatten the normal with distance (pixel ripples average out), keep the wind patches
             n = normalize(mix(n, vec3(0.0, 1.0, 0.0), smoothstep(30.0, 220.0, dist) * 0.6));
             vec3 r = reflect(rd, n);
-            r.y = max(r.y, 0.015);
+            r.y = max(r.y, 0.02);
             float F = 0.02 + 0.98 * pow(1.0 - max(dot(-rd, n), 0.0), 5.0);
             vec3 refl = probe(r);
+            // the sun's own reflection: a hot core and a soft glitter path (the probe is too coarse to hold the disc)
+            float smu = max(dot(r, uSunDir), 0.0);
+            refl += uSunCol * (pow(smu, 1400.0) * 14.0 + pow(smu, 90.0) * 0.35) * smoothstep(-0.02, 0.05, uSunDir.y);
             // screen-space march for the treeline, the cabin, the far shore
             float t = 0.6;
             float hitK = 0.0; vec3 hitC = vec3(0.0);
@@ -473,8 +480,16 @@ export class Renderer {
             }
             refl = mix(refl, hitC, hitK);
             // the cold dark lake: reflections dominate at grazing angles, the body colour looking down
-            float k = min(F * 0.85, 0.72) * (1.0 - 0.35 * (1.0 - src.a) / 0.5);
+            float k = min(F * 0.9, 0.86) * (1.0 - 0.35 * (1.0 - src.a) / 0.5);
             col = mix(col, refl, k);
+          }
+
+          // ---- aerial perspective: past the near ground, the land takes on the colour of the sky low behind it
+          // (warm toward the sun, cool blue away from it), so ridges and the far shore stack up in soft planes
+          if (sky < 0.5 && uAerial > 0.0 && d > ${VM_DEPTH.toFixed(3)}) {
+            float ap = (1.0 - exp(-max(dist - 25.0, 0.0) * 0.0045)) * uAerial;
+            vec3 hz = probe(normalize(vec3(rd.x, max(rd.y, 0.0) * 0.4 + 0.035, rd.z)));
+            col = mix(col, hz, ap);
           }
 
           // ---- atmosphere (god rays, mist, lamp halos)
@@ -515,11 +530,13 @@ export class Renderer {
           // vignette
           col *= 1.0 - uVig * smoothstep(0.12, 0.7, r2 * 1.3);
           col = toSRGB(clamp(col, 0.0, 1.0));
-          // grain (per internal pixel, animated)
+          // grain (per internal pixel, animated): film grain, strongest in the mid tones
           float g = hash(px + floor(uTime * 24.0) * 17.0) - 0.5;
-          col += g * uGrain * (1.2 - l);
-          // ordered dither + quantise (PS2 banding, without ugly steps)
-          col = floor(col * uQuant + 0.5 + (bayer4(px) - 0.5) * 0.9) / uQuant;
+          col += g * uGrain * (1.2 - l) * (0.5 + 2.0 * l * (1.0 - l));
+          // pixel-art look only: ordered dither + quantise (PS2 banding, without ugly steps)
+          if (uQuant > 0.5) col = floor(col * uQuant + 0.5 + (bayer4(px) - 0.5) * 0.9) / uQuant;
+          // full-resolution look: a whisper of blue-noise-ish dither kills 8-bit banding in the sky and fog
+          else col += (hash(px * 1.37 + 3.1) - 0.5) / 255.0;
           col *= 1.0 - uFade;
           gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
         }`,
@@ -535,7 +552,7 @@ export class Renderer {
         uGain: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uWarm: { value: 0 }, uCon: { value: 1 },
         uVig: { value: 0.3 }, uGrain: { value: 0.04 },
         uShafts: { value: 0.6 }, uBloom: { value: 0.5 }, uMie: { value: 0.6 }, uQuant: { value: 48 },
-        uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 },
+        uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
       },
       defines: { MB_TAPS: 10 },
@@ -586,10 +603,38 @@ export class Renderer {
       this.mVel.uniformsNeedUpdate = true;
       this.velSeen.push(object);
     };
+    // to the screen: FXAA (luma edge search along the local gradient) + a light unsharp mask, or a plain copy
     this.mBlit = new THREE.ShaderMaterial({
       vertexShader: VERT,
-      fragmentShader: 'uniform sampler2D tSrc; varying vec2 vUv; void main() { gl_FragColor = texture2D(tSrc, vUv); }',
-      uniforms: { tSrc: { value: null } },
+      fragmentShader: /* glsl */`
+        uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uAA; uniform float uSharp;
+        varying vec2 vUv;
+        const vec3 LU = vec3(0.299, 0.587, 0.114);
+        void main() {
+          vec3 rgbM = texture2D(tSrc, vUv).rgb;
+          if (uAA < 0.5) { gl_FragColor = vec4(rgbM, 1.0); return; }
+          vec3 rgbNW = texture2D(tSrc, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
+          vec3 rgbNE = texture2D(tSrc, vUv + vec2(1.0, -1.0) * uTexel).rgb;
+          vec3 rgbSW = texture2D(tSrc, vUv + vec2(-1.0, 1.0) * uTexel).rgb;
+          vec3 rgbSE = texture2D(tSrc, vUv + vec2(1.0, 1.0) * uTexel).rgb;
+          float lNW = dot(rgbNW, LU), lNE = dot(rgbNE, LU), lSW = dot(rgbSW, LU), lSE = dot(rgbSE, LU), lM = dot(rgbM, LU);
+          float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+          float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+          vec2 dir = vec2(-((lNW + lNE) - (lSW + lSE)), (lNW + lSW) - (lNE + lSE));
+          float red = max((lNW + lNE + lSW + lSE) * 0.25 * (1.0 / 8.0), 1.0 / 128.0);
+          float rcp = 1.0 / (min(abs(dir.x), abs(dir.y)) + red);
+          dir = clamp(dir * rcp, vec2(-8.0), vec2(8.0)) * uTexel;
+          vec3 a = 0.5 * (texture2D(tSrc, vUv + dir * (1.0 / 3.0 - 0.5)).rgb + texture2D(tSrc, vUv + dir * (2.0 / 3.0 - 0.5)).rgb);
+          vec3 b = a * 0.5 + 0.25 * (texture2D(tSrc, vUv - dir * 0.5).rgb + texture2D(tSrc, vUv + dir * 0.5).rgb);
+          float lB = dot(b, LU);
+          vec3 c = (lB < lMin || lB > lMax) ? a : b;
+          // sharpen what FXAA and the upscale soften, only where the edge search left the pixel alone
+          float edge = clamp((lMax - lMin) * 4.0, 0.0, 1.0);
+          vec3 blur = (rgbNW + rgbNE + rgbSW + rgbSE) * 0.25;
+          c += (rgbM - blur) * uSharp * (1.0 - edge);
+          gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
+        }`,
+      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 } },
       depthTest: false, depthWrite: false,
     });
     this.quad = fsQuad(this.mComp);
@@ -600,19 +645,40 @@ export class Renderer {
   /** screen-space effect knobs driven by the game (0..1 each) */
   fx = { flash: 0, damage: 0, cold: 0, fade: 0 };
 
+  /** true while the opt-in pixel-art look is on (quality.ts `look`), as of the last resize */
+  get pixelArt(): boolean { return this.lookPixel; }
+  private lookPixel = false;
+
   resize(): void {
     const c = this.gl.domElement;
     const W = Math.max(1, c.clientWidth || window.innerWidth), H = Math.max(1, c.clientHeight || window.innerHeight);
-    this.gl.setSize(W, H, false);
-    this.w = Math.max(64, Math.round(W / this.pixel));
-    this.h = Math.max(64, Math.round(H / this.pixel));
+    const q = currentQuality();
+    this.lookPixel = look.pixelArt;
+    if (this.lookPixel) {
+      // the old look: a low internal resolution, nearest-neighbour upscaled (pixel = the player's pixel size)
+      const px = Math.max(1, Math.round(this.pixel));
+      this.gl.setSize(W, H, false);
+      this.w = Math.max(64, Math.round(W / px));
+      this.h = Math.max(64, Math.round(H / px));
+    } else {
+      // full resolution (HiDPI up to the preset's cap), the preset's render scale, FXAA on the way to the screen
+      const dpr = Math.min(window.devicePixelRatio || 1, q.maxDpr ?? 1);
+      const bw = Math.max(1, Math.round(W * dpr)), bh = Math.max(1, Math.round(H * dpr));
+      this.gl.setSize(bw, bh, false);
+      const sc = Math.max(0.5, Math.min(1, q.renderScale ?? 1));
+      this.w = Math.max(64, Math.round(bw * sc));
+      this.h = Math.max(64, Math.round(bh * sc));
+    }
+    const filt = this.lookPixel ? THREE.NearestFilter : THREE.LinearFilter;
+    // the page's stylesheet asks for pixelated scaling (the old look); the full-resolution look scales smoothly
+    c.style.imageRendering = this.lookPixel ? 'pixelated' : 'auto';
     for (const t of [this.rt, this.ldr, this.volRT, this.qA, this.qB, this.eA, this.eB, this.sA, this.sB, this.shaftRT]) t?.dispose();
     const depth = new THREE.DepthTexture(this.w, this.h);
     depth.type = THREE.UnsignedIntType;
     this.rt = new THREE.WebGLRenderTarget(this.w, this.h, {
-      type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthTexture: depth, samples: 0,
+      type: THREE.HalfFloatType, minFilter: filt, magFilter: filt, depthTexture: depth, samples: 0,
     });
-    this.ldr = new THREE.WebGLRenderTarget(this.w, this.h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+    this.ldr = new THREE.WebGLRenderTarget(this.w, this.h, { minFilter: filt, magFilter: filt, depthBuffer: false });
     const mk = (w: number, h: number, near = false) => new THREE.WebGLRenderTarget(Math.max(8, w), Math.max(8, h), {
       type: THREE.HalfFloatType, minFilter: near ? THREE.NearestFilter : THREE.LinearFilter, magFilter: near ? THREE.NearestFilter : THREE.LinearFilter, depthBuffer: false,
     });
@@ -830,10 +896,13 @@ export class Renderer {
     this.frame++;
     // newly added objects (places, props, creatures streaming in) get the matte shading model
     this.matte.watch(world); if (view) this.matte.watch(view);
-    this.matte.flush(this.frame, Math.min(8, this.gl.capabilities.getMaxAnisotropy()));
+    this.matte.flush(this.frame, Math.min(this.lookPixel ? 8 : currentQuality().name === 'low' ? 4 : 16, this.gl.capabilities.getMaxAnisotropy()));
     // ... and screen-size culling (world only: the viewmodel sits at the view camera's origin)
     this.culler.watch(world); this.culler.flush(this.frame);
-    setCullFocal(this.cullFocal > 0 ? this.cullFocal : (this.h * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5));
+    // (the full-resolution look culls by the same angular size as the old 540-row internal picture, so drawing at
+    // native resolution does not bring back the sub-pixel clutter: the same draw calls at 1080p)
+    const cullRows = this.lookPixel ? this.h : Math.min(this.h, 540);
+    setCullFocal(this.cullFocal > 0 ? this.cullFocal : (cullRows * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5));
     // exp2 fog: transmittance exp(-(d * density)^2) < 0.8 % past 2.2 / density
     const fog = world.fog as THREE.FogExp2 | null;
     setFogCull(fog && (fog as THREE.FogExp2).isFogExp2 && fog.density > 1e-4 ? 2.2 / fog.density : 1e9);
@@ -943,7 +1012,10 @@ export class Renderer {
     u.uExposure.value = g.exposure; u.uLift.value.copy(g.lift); u.uGamma.value.copy(g.gamma); u.uGain.value.copy(g.gain);
     u.uSat.value = g.saturation; u.uWarm.value = g.warm; u.uCon.value = g.contrast;
     u.uVig.value = g.vignette; u.uGrain.value = g.grain; u.uShafts.value = g.shafts * vis;
-    u.uBloom.value = g.bloom; u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1); u.uQuant.value = g.quant;
+    u.uBloom.value = g.bloom; u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1);
+    u.uQuant.value = this.lookPixel ? (g.quant > 0 ? g.quant : 48) : 0;
+    u.uAerial.value = g.aerial ?? 0;
+    u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width
     if (q.blurTaps !== this.taps) { this.taps = q.blurTaps; this.mComp.defines.MB_TAPS = Math.max(4, this.taps | 0); this.mComp.needsUpdate = true; }
@@ -955,7 +1027,12 @@ export class Renderer {
     this.prevVP.copy(this.curVP);
     this.prevCamPos.copy(camera.position); camera.getWorldDirection(this.prevCamDir);
     this.hasPrev = true;
-    this.mBlit.uniforms.tSrc.value = this.ldr.texture;
+    const bu = this.mBlit.uniforms;
+    bu.tSrc.value = this.ldr.texture;
+    bu.uTexel.value.set(1 / this.w, 1 / this.h);
+    bu.uAA.value = this.lookPixel ? 0 : 1;
+    // a lighter sharpen at native resolution, more where the preset upscales
+    bu.uSharp.value = this.lookPixel ? 0 : this.w < this.gl.domElement.width * 0.95 ? 0.45 : 0.22;
     this.pass(this.mBlit, null);
   }
 }

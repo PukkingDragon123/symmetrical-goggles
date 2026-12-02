@@ -14,6 +14,7 @@ import { G, MAX_PUSHERS } from '../../gfx/globals';
 import { loadTex } from '../../gfx/tex';
 import { marks } from '../marks';
 import { trample } from './trample';
+import { look } from '../../game/quality';
 
 export const TRAIL_N = 8;
 /** recent player positions (xyz) and age in seconds (w); maintained by GroundCover.update */
@@ -204,8 +205,9 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
     fs = fs.replace('#include <common>', '#include <common>\n' + F_COMMON);
     fs = fs.replace(/void main\(\)\s*\{/, F_DITHER);
     if (o.triplanar) {
-      // hard-picked triplanar projection in world space (crisp pixel texels on any orientation)
-      fs = fs.replace('#include <map_fragment>', `
+      // triplanar projection in world space: hard-picked in the pixel-art look (crisp texels on any orientation),
+      // blended across the three planes in the painterly look (no seams where the planes meet)
+      fs = fs.replace('#include <map_fragment>', look.pixelArt ? `
         #ifdef USE_MAP
         {
           vec3 an = abs(vVegN);
@@ -213,12 +215,20 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
           tuv /= uTri;
           diffuseColor *= texture2D(map, tuv);
         }
+        #endif` : `
+        #ifdef USE_MAP
+        {
+          vec3 tw = pow(abs(vVegN), vec3(4.0));
+          tw /= max(tw.x + tw.y + tw.z, 1e-4);
+          vec4 tc = texture2D(map, vVegW.zy / uTri) * tw.x + texture2D(map, vVegW.xz / uTri) * tw.y + texture2D(map, vVegW.xy / uTri) * tw.z;
+          diffuseColor *= tc;
+        }
         #endif`);
     }
     if (o.kind !== 'plant') {
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
         {
-          vec3 qq = floor(vVegW * 20.0) / 20.0;
+          vec3 qq = ${look.pixelArt ? 'floor(vVegW * 20.0) / 20.0' : 'vVegW'};
           vec2 q = qq.xz + qq.y * 0.37;
           float n = vegVN(q * 1.3) * 0.55 + vegVN(q * 4.0) * 0.3 + vegVN(q * 11.0) * 0.15;
           float up = vVegN.y;
@@ -227,11 +237,11 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
             vec3 an = abs(vVegN);
             vec2 muv = an.y > max(an.x, an.z) ? vVegW.xz : (an.x > an.z ? vVegW.zy : vVegW.xy);
             vec3 mc = texture2D(uMossMap, muv / 1.6).rgb;
-            diffuseColor.rgb = mix(mc * vec3(0.82, 0.9, 0.75), mc, step(0.66, mm));
+            diffuseColor.rgb = ${look.pixelArt ? 'mix(mc * vec3(0.82, 0.9, 0.75), mc, step(0.66, mm))' : 'mix(diffuseColor.rgb, mix(mc * vec3(0.82, 0.9, 0.75), mc, smoothstep(0.6, 0.75, mm)), smoothstep(0.55, 0.62, mm))'};
           }
           if (uLichen > 0.0 && mm <= 0.55) {
             // crustose lichen rosettes on the sides: pale grey-green map lichen, the odd orange Xanthoria
-            vec2 lq = floor(vVegW.xz * 24.0 + vVegW.y * 9.0) / 24.0;
+            vec2 lq = ${look.pixelArt ? 'floor(vVegW.xz * 24.0 + vVegW.y * 9.0) / 24.0' : '(vVegW.xz * 24.0 + vVegW.y * 9.0) / 24.0'};
             float l1 = vegVN(lq * 3.1 + 17.0) * 0.7 + vegVN(lq * 9.0) * 0.3;
             float l2 = vegVN(lq * 2.3 - 31.0);
             float side = 1.0 - abs(up) * 0.6;

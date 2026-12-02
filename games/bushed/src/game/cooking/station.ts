@@ -6,7 +6,8 @@
 // stove keeps cooking) and work() (only while the player is at the station).
 //
 // Controls everywhere: mouse moves the cursor, LMB does the thing under it (hold / drag where it makes sense),
-// RMB is the secondary action, S or Escape steps back.
+// RMB is the secondary action, S or Escape steps back. V toggles the close-up framings off: the camera then stays
+// near your own standing eye (a little leaned in), wider, like working at the stove for real (saved per browser).
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { input } from '../../core/input';
@@ -81,6 +82,9 @@ export abstract class Station {
   protected showCursor = true;
   /** the camera drifts a little toward the cursor (presence); 0 disables */
   protected parallax = 0.05;
+  /** close-up framings (default) or the natural standing view (V) */
+  static closeUp = (() => { try { return localStorage.getItem('bushed.closeup') !== '0'; } catch { return true; } })();
+  private natural = { pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 60 };
 
   /** a soft work light riding with the eye while at a station (the hearth and the lamp aren't enough to read food by) */
   protected fill = new THREE.PointLight(0xffe0c0, 0, 2.6, 1.6);
@@ -157,10 +161,29 @@ export abstract class Station {
     this.label = null;
   }
 
+  /**
+   * The framing the camera goes to: the close-up, or (V) the same work seen from near your own eye: pulled back
+   * toward where you stand, a little leaned in, with a natural lens.
+   */
+  protected viewNow(): StationView {
+    if (Station.closeUp || !this.stand) return this.view;
+    const N = this.natural, st = this.stand;
+    const eye = N.pos.set(st.x, 0, st.z);
+    const fl = this.g.player.pos.y;
+    eye.y = fl + 1.6;
+    // lean in over the work: from the eye 40% of the way to the close-up camera, never lower than the close-up
+    eye.lerp(this.view.pos, 0.4);
+    eye.y = Math.max(eye.y, this.view.pos.y);
+    N.look.copy(this.view.look);
+    N.fov = Math.max(58, (this.view.fov ?? 52) + 8);
+    return N;
+  }
+
   /** jump the camera straight to the current framing (tests, screenshots) */
   snapView(): void {
     if (this.phase === 'in') this.phase = 'on';
-    this.camPos.copy(this.view.pos); this.camLook.copy(this.view.look); this.fov = this.view.fov ?? 52;
+    const V = this.viewNow();
+    this.camPos.copy(V.pos); this.camLook.copy(V.look); this.fov = V.fov ?? 52;
     this.lookOff.set(0, 0);
     const cam = this.g.camera;
     cam.position.copy(this.camPos); cam.lookAt(this.camLook); cam.fov = this.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld(true);
@@ -181,16 +204,22 @@ export abstract class Station {
     if (this.phase === 'off') return;
     const g = this.g, cam = g.camera;
     this.readPointer(dt);
+    if (this.phase === 'on' && input.pressed('KeyV')) {
+      Station.closeUp = !Station.closeUp;
+      try { localStorage.setItem('bushed.closeup', Station.closeUp ? '1' : '0'); } catch { /* */ }
+      floatText.say(Station.closeUp ? 'Close-up view' : 'Standing view  (V for close-up)', { dur: 1.6 });
+    }
+    const V = this.viewNow();
     if (this.phase === 'in') {
       this.k = Math.min(1, this.k + dt / 0.85);
       const e = ease(this.k);
-      this.camPos.copy(this.from.pos).lerp(this.view.pos, e);
+      this.camPos.copy(this.from.pos).lerp(V.pos, e);
       cam.position.copy(this.camPos);
-      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(this.view.pos, this.view.look, new THREE.Vector3(0, 1, 0)));
+      const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(V.pos, V.look, new THREE.Vector3(0, 1, 0)));
       cam.quaternion.copy(this.from.q).slerp(q, e);
-      cam.fov = THREE.MathUtils.lerp(this.from.fov, this.view.fov ?? 52, e);
+      cam.fov = THREE.MathUtils.lerp(this.from.fov, V.fov ?? 52, e);
       cam.updateProjectionMatrix();
-      this.camLook.copy(this.view.look);
+      this.camLook.copy(V.look);
       if (this.k >= 1) this.phase = 'on';
       this.hands.update(dt, cam);
       return;
@@ -217,11 +246,11 @@ export abstract class Station {
     }
     // at the work: the camera glides between framings and leans a touch toward the cursor
     const kk = 1 - Math.exp(-dt * 5);
-    this.camPos.lerp(this.view.pos, kk);
-    this.camLook.lerp(this.view.look, kk);
+    this.camPos.lerp(V.pos, kk);
+    this.camLook.lerp(V.look, kk);
     this.lookOff.x += (this.ptr.x * this.parallax - this.lookOff.x) * Math.min(1, dt * 3);
     this.lookOff.y += (this.ptr.y * this.parallax * 0.6 - this.lookOff.y) * Math.min(1, dt * 3);
-    this.fov += ((this.view.fov ?? 52) - this.fov) * kk;
+    this.fov += ((V.fov ?? 52) - this.fov) * kk;
     cam.position.copy(this.camPos);
     cam.lookAt(this.camLook);
     cam.rotateY(-this.lookOff.x);

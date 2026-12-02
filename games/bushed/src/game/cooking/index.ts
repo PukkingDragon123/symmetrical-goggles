@@ -57,6 +57,7 @@ import { Fat } from './fat';
 import { Bowl } from './bowl';
 import { Buffs } from './buffs';
 import { CardMesh, buildRecipeBox, type CardState } from './cards';
+import { DropMarks } from './marks';
 
 export { registerCookItems } from './recipes';
 
@@ -735,6 +736,7 @@ export class CookingStation extends Station {
   }
   protected onExit(): void {
     this.endDrag();
+    this.dropMarks.clear();
     if (this.cardOpen !== null) this.closeCards();
     this.cardMini.mesh.visible = false;
     this.streamOn = 0; this.stream.visible = false;
@@ -1243,6 +1245,39 @@ export class CookingStation extends Station {
   private boardBusy(): boolean { return !!this.stock || !!this.produce || this.foods.some((f) => f.where === 'board'); }
 
   // ------------------------------------------------------------------------------------------ work (input)
+  /** halos on the places a carried thing can go (drag and drop readability) */
+  private dropMarks = new DropMarks();
+
+  private markTargets(dt: number): void {
+    const M = this.dropMarks;
+    if (M.group.parent !== this.root) this.root.add(M.group);
+    M.begin();
+    const d = this.drag;
+    if (d && (d.kind === 'carry' || d.kind === 'food' || d.kind === 'egg' || d.kind === 'board' || d.kind === 'vessel')) {
+      const at = d.kind === 'carry' ? this.carryPoint(d.p.ing?.how === 'measure' ? 0.14 : 0.1) : this.carryPoint(d.kind === 'board' ? 0.12 : 0.08);
+      const test = (p: THREE.Vector3) => {
+        if (d.kind === 'carry') { const t = this.carryTarget(d.p, p); return !!t && t.kind !== 'none'; }
+        if (d.kind === 'vessel') return !d.v.empty && this.overServe(p) && !this.served;
+        const t = this.dropTarget(p); return !!t && t.kind !== 'none';
+      };
+      const hotKey = (() => {
+        if (!at) return '';
+        if (d.kind === 'carry') { const t = d.tgt; return t && t.kind !== 'none' ? (t.kind === 'vessel' ? `v:${t.v!.kind}` : t.kind) : ''; }
+        if (d.kind === 'vessel') return this.overServe(at) ? 'plate' : '';
+        const t = this.dropTarget(at); return t && t.kind !== 'none' ? (t.kind === 'vessel' ? `v:${t.v!.kind}` : t.kind) : '';
+      })();
+      for (const v of this.vessels) {
+        if (d.kind === 'vessel') break;
+        if (test(_t3.copy(v.pos).add(_t2.set(0, 0.1, 0)))) M.add(_t1.copy(v.pos).setY(v.pos.y + 0.004), v.r + 0.025, v.r + 0.025, hotKey === `v:${v.kind}`);
+      }
+      if (d.kind !== 'vessel' && test(_t3.copy(BOWL_AT).add(_t2.set(0, 0.1, 0)))) M.add(_t1.copy(BOWL_AT), 0.15, 0.15, hotKey === 'bowl');
+      if (d.kind !== 'vessel' && test(_t3.copy(this.boardPos).add(_t2.set(0, 0.08, 0)))) M.add(_t1.copy(this.boardPos).setY(COUNTER.y + 0.025), 0.26, 0.16, hotKey === 'board');
+      if (test(_t3.copy(SERVE).add(_t2.set(0, 0.08, 0)))) M.add(_t1.copy(SERVE), 0.14, 0.14, hotKey === 'plate');
+      if (d.kind === 'food' && test(_t3.copy(this.rack.position))) M.add(_t1.copy(this.rack.position).setY(COUNTER.y + 0.003), 0.18, 0.12, hotKey === 'rack');
+    }
+    M.end(dt);
+  }
+
   protected work(dt: number): void {
     const p = this.ptr;
     this.hover = null;
@@ -1252,6 +1287,7 @@ export class CookingStation extends Station {
     if (this.drag) this.dragUpdate(dt);
     else this.idle(dt);
     if (p.rpressed && !this.drag) this.secondary();
+    this.markTargets(dt);
     this.leanIn();
     this.label = this.hover;
     this.handsIdle();

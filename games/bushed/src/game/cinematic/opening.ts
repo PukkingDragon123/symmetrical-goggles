@@ -1,20 +1,23 @@
-// The opening: the drive in, as a film. Golden hour over Kettle Lake and the bush, the truck on the gravel, the
-// will on the passenger seat, the township sign, the title, and the truck pulling in at Pruneau's, where the
-// player gets the wheel... the legs, rather. Pépère Ray reads his letter over it (subtitles; his voice when the
-// voice system answers cineHooks.voice). Hold Space (or Esc) to skip.
+// The opening, as a film: golden hour in Grosnez, a little town at the west end of the highway. The camera cranes
+// down out of the sky past Boog, the town's roadside giant, his dot eyes and his famous nose, and settles on your
+// truck parked outside Chez Ginette's diner; cut inside the cab, the will on the passenger seat, Pépère's letter read
+// over it; cut to the phone in its dash cradle as it lights up: Boogle Maps, and Boog waving. Then the wheel is yours,
+// engine off, and Boog teaches you to drive out of town (./tutorial.ts). Hold Space (or Esc) to skip.
 import * as THREE from 'three';
 import type { Game } from '../game';
 import type { Director } from '../director';
-import { SPOTS, heightAt, roadPointAt } from '../../world/layout';
+import { SPOTS, heightAt } from '../../world/layout';
 import { physics } from '../../physics/physics';
 import { G } from '../../gfx/globals';
 import { input } from '../../core/input';
 import { hud } from '../../ui/hud';
-import { CineCam, flight, track, mounted, dolly, withLens, easeInOut, smooth, type ShotFn } from './camera';
+import { CineCam, flight, mounted, easeInOut, smooth } from './camera';
 import { cineUI } from './overlay';
 import { cineHooks } from './hooks';
-import { Pilot, roadPath, type VehicleLike, type P2 } from './pilot';
+import { type VehicleLike } from './pilot';
 import { willOnSeat, willLocal, driverIn, tickDriver, removeDriver, setDriverVisible, kettleSign, cabOf } from './props';
+import { installTown, TRUCK_PARK, type Town } from '../../places/town';
+import { installPhone, dockIn, type Phone } from '../../phone';
 
 /** Pépère's letter, in his words (narration, one line per beat) */
 export const OPENING_LINES = [
@@ -48,8 +51,7 @@ export function narrate(text: string, mood = 'letter'): void {
     });
   } catch (e) { console.warn('[cine] voice', e); }
 }
-/** stop the narration now and refuse more until the next opening (the voice system has no queue to flush: the
- *  current line is stopped and nothing new is fed to it) */
+/** stop the narration now and refuse more until the next opening */
 export function hushNarration(fade = 0.4): void {
   narrGen++;
   narrOpen = false;
@@ -62,7 +64,7 @@ export function vehicleOf(g: Game): VehicleLike | null {
   return ((g as unknown as { truck?: VehicleLike }).truck ?? (g.jeep as unknown as VehicleLike | null)) ?? null;
 }
 
-/** where the drive in ends: the parking spot in front of the store, nose to the porch */
+/** where the drive ends: the parking spot in front of the store, nose to the porch */
 export function storePark(g: Game): { x: number; z: number; heading: number } {
   const a = g.store?.anchors?.jeep_park as THREE.Object3D | undefined;
   if (a) {
@@ -73,59 +75,75 @@ export function storePark(g: Game): { x: number; z: number; heading: number } {
   return { x: SPOTS.store.x, z: SPOTS.store.z - 14, heading: 0 };
 }
 
-/** the drive: the highway east in the right-hand lane, then a turn into Pruneau's lot */
-function drivePath(g: Game): { path: P2[]; signS: number } {
-  const lane = 1.5;
-  const hw = roadPath('highway', 160, 700, 4);
-  // keep right: shift each point to the right of travel
-  const path: P2[] = hw.map((p, i) => {
-    const a = hw[Math.max(0, i - 1)], b = hw[Math.min(hw.length - 1, i + 1)];
-    const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
-    return { x: p.x - (dz / l) * lane, z: p.z + (dx / l) * lane };
-  });
-  const park = storePark(g);
-  const back = 9;
-  const pre = { x: park.x - Math.sin(park.heading) * back, z: park.z - Math.cos(park.heading) * back };
-  const last = path[path.length - 1];
-  // a soft right turn into the lot
-  for (let k = 1; k <= 6; k++) {
-    const t = k / 6, u = 1 - t;
-    const cx = (last.x + pre.x) / 2 + 6, cz = last.z;
-    path.push({ x: u * u * last.x + 2 * u * t * cx + t * t * pre.x, z: u * u * last.z + 2 * u * t * cz + t * t * pre.z });
-  }
-  path.push({ x: park.x - Math.sin(park.heading) * 3, z: park.z - Math.cos(park.heading) * 3 }, { x: park.x, z: park.z });
-  // the sign sits at highway t = 620: as a distance along this path
-  return { path, signS: 620 - 160 };
+/** the town (built on first use when main.ts hasn't already) */
+export async function ensureTown(g: Game): Promise<Town> {
+  const t = (g as unknown as { town?: Town }).town;
+  return t ?? installTown(g);
+}
+export function ensurePhone(g: Game): Phone {
+  return (g as unknown as { phone?: Phone }).phone ?? installPhone(g);
+}
+
+/** sit the player in the driver's seat, engine off, the camera the truck's own (no engine start, unlike enterVehicle) */
+export function seatPlayer(g: Game, v: VehicleLike): void {
+  g.mode = 'drive';
+  g.player.enabled = false;
+  g.player.yaw = 0; g.player.pitch = -0.06;
+  if (g.arms) g.arms.object.visible = false;
+  g.hands?.equip(null);
+  v.occupied = true;
+  (v as unknown as { cameraEnabled?: boolean }).cameraEnabled = true;
+  (v as unknown as { events?: { emit?(k: string): void } }).events?.emit?.('enter');
+  g.events.emit('vehicle_enter', v);
 }
 
 /**
- * Play the opening. Resolves when the player stands outside the store with control (also after a skip).
- * `d` is the game's Director (time, conditions).
+ * Play the opening. Resolves with the player in the driver's seat of the parked truck in Grosnez, engine off, the
+ * phone docked on the dash showing Boogle Maps (also after a skip).
  */
 export async function playOpening(g: Game, d: Director): Promise<void> {
   const v = vehicleOf(g);
-  const cam = new CineCam(g);
-  const sign = kettleSign(g);
   g.mode = 'cutscene';
   g.player.enabled = false;
   if (g.arms) g.arms.object.visible = false;
   g.hands?.equip(null);
   hud.setLabel(''); hud.showDot(false);
-  g.timeScale = 1.5;
-  g.hour = 17.7;   // the long gold of a late-September evening, the sun still well up over the bush
-  g.weather = { cloud: 0.25, rain: 0, fog: 0.05, storm: 0 };
-  const tw = (g as unknown as { targetWeather?: { cloud: number; rain: number; fog: number; storm: number } }).targetWeather;
-  if (tw) Object.assign(tw, { cloud: 0.3, rain: 0, fog: 0.15, storm: 0 });
   cineUI.fade(true, 0);
-  hud.fadeTo(false, 0.3);
+  hud.fadeTo(false, 0.3);   // the menu left the HUD's black up; the cinematic's own black covers from here
   cineUI.open();
-  narrOpen = true; narrGen++;
   cineUI.letterbox(true, 0.01);
+  narrOpen = true; narrGen++;
+  // the town, the phone and the world around them, behind the black
+  const town = await ensureTown(g);
+  const phone = ensurePhone(g);
+  try { kettleSign(g); } catch (e) { console.warn('[opening] sign', e); }
+  const gy = heightAt(TRUCK_PARK.x, TRUCK_PARK.z);
+  const tp = new THREE.Vector3(TRUCK_PARK.x, gy, TRUCK_PARK.z);
+  g.terrain.prime(tp);
+  (g.forest as unknown as { prewarm?(x: number, z: number, r: number): void } | null)?.prewarm?.(tp.x, tp.z, 160);
+  physics.ensureGround(tp.x, tp.z);
+  g.player.teleport(tp.x + 2, null, tp.z, 0);
+  g.timeScale = 1;
+  g.hour = 18.55;   // late September, an hour before sunset: the long gold light down Main Street
+  g.weather = { cloud: 0.28, rain: 0, fog: 0.06, storm: 0 };
+  const tw = (g as unknown as { targetWeather?: { cloud: number; rain: number; fog: number; storm: number } }).targetWeather;
+  if (tw) Object.assign(tw, { cloud: 0.3, rain: 0, fog: 0.12, storm: 0 });
+  if (v) {
+    v.spawn(TRUCK_PARK.x, TRUCK_PARK.z, TRUCK_PARK.heading);
+    physics.ensureGround(TRUCK_PARK.x, TRUCK_PARK.z);
+    v.running = false;
+    v.headlights = false;
+    v.occupied = false;
+    willOnSeat(v);
+    driverIn(v);
+  }
+  // a few frames so the streamed world (terrain chunks, forest impostors, ground cover) exists before we look
+  for (let i = 0; i < 4; i++) await d.sleep(0.05);
 
+  const cam = new CineCam(g);
   // ---- skip: hold Space or Esc
   let skipped = false, hold = 0, hintT = 4;
-  let air = 1;   // atmosphere: <1 thins the fog for the aerials
-  let fill = 0;  // a soft warm fill for the cab (the flashlight light, which rides on the camera, turned right down)
+  let fill = 0;
   const flashCol = g.flashlight.color.clone();
   const onFrame = (dt: number) => {
     const held = input.held('Space') || input.held('Escape');
@@ -135,25 +153,26 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
     cineUI.skip(skipped ? null : hold > 0 || hintT > 0 ? Math.min(1, hold / 0.9) : null);
     if (!skipped && hold >= 0.9) skipped = true;
     tickDriver(dt);
-    // the player rides along (NPCs, story props and lights wake up around the truck, not the porch at home)
-    if (v) { g.player.pos.copy(v.root.position); }
+    if (v) g.player.pos.copy(v.root.position);
   };
   const late = () => {
-    // runs after the sky has set this frame's fog: the cinematic thins it for the long views
-    // and grades it a touch warmer and richer, golden hour as remembered (the sky rewrites these every frame)
+    // golden hour as remembered: warmer, richer, the air a touch clearer for the long view down the street
     const gr = g.R.grade;
-    gr.warm += 0.22; gr.saturation *= 1.1; gr.exposure *= 1.1;
-    if (air < 1) { g.sky.fog.density *= air; G.uMist.value *= air; gr.air *= air; gr.mie *= air; gr.exposure *= 1.1; }
+    gr.warm += 0.2; gr.saturation *= 1.1; gr.exposure *= 1.05;
     if (fill > 0) { g.flashlight.intensity = fill; g.flashlight.color.setRGB(1, 0.8, 0.55); }
+    // clearer air than the sky gives a late-September evening: the end of Main Street, the church, the hills
+    const sk = g.sky as unknown as { fog?: { density: number } };
+    if (sk.fog) sk.fog.density *= 0.5;
+    G.uMist.value *= 0.4; gr.air *= 0.75; gr.mie *= 0.8;
   };
   g.updaters.push(onFrame);
   g.lateUpdaters.push(late);
   const skipP = new Promise<void>((r) => { void d.until(() => skipped).then(r); });
-  /** wait for a shot (or a pause), unless the player skips */
   const beat = async (p: Promise<unknown>) => { if (!skipped) await Promise.race([p, skipP]); return !skipped; };
-  // dev: ?intro&cine=N starts at shot N (2 aerial, 3 high follow, 4 tracking, 5 cab, 6 sign, 7 title, 8 arrival)
   const from = Number(new URLSearchParams(location.search).get('cine') ?? 0) || 0;
-  const at = (n: number) => !skipped && n >= from;
+  /** which beat is on screen (tests and the contact sheet wait on globalThis.__cine.shot) */
+  const mark = (shot: number) => { (globalThis as unknown as { __cine?: { shot: number } }).__cine = { shot }; g.events.emit('opening_shot', shot); };
+  const at = (n: number) => { const ok = !skipped && n >= from; if (ok) mark(n); return ok; };
   const say = (i: number) => {
     if (skipped) return;
     const text = OPENING_LINES[i];
@@ -165,199 +184,115 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
     try { cineHooks.music?.(cue, fade); } catch (e) { console.warn('[cine] music', e); }
     g.events.emit('music_cue', { cue, fade });
   };
-
-  // ---- the truck: on the highway, engine running, you at the wheel, the will on the seat
-  let pilot: Pilot | null = null;
-  let signS = 460;
-  if (v) {
-    const dp = drivePath(g);
-    signS = dp.signS;
-    pilot = new Pilot(v, dp.path, { cruise: 12 }).attach();
-    v.occupied = true;
-    v.running = true;
-    v.headlights = true;
-    willOnSeat(v);
-    driverIn(v);
-  }
-  const place = (s: number, speed = 12) => {
-    if (!pilot || !v) return;
-    pilot.place(s, speed);
-    physics.ensureGround(v.root.position.x, v.root.position.z);
-  };
-  const truck = v?.root ?? new THREE.Object3D();
   const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-  const ground = (x: number, z: number, dy: number) => V3(x, heightAt(x, z) + dy, z);
-
+  const truck = v?.root ?? new THREE.Object3D();
+  const statue = (town.anchors.statue as THREE.Object3D | undefined)?.position ?? V3(-680, gy, -605);
+  const head = (town.anchors.statue_head as THREE.Object3D | undefined)?.position ?? V3(-680, gy + 6.4, -605);
   music('opening', 0.5);
 
-  // 1. black: three weeks before the porch, then the first words
+  // 1. black: the card, the first words
   if (from <= 1) {
-    cineUI.subtitle('Three weeks earlier', '', 2.2);
-    await beat(d.sleep(2.8));
+    cineUI.subtitle('Trois semaines plus tôt · Three weeks earlier', '', 2.4);
+    await beat(d.sleep(2.6));
     say(0);
-    await beat(d.sleep(2.4));
-  } else cineUI.fade(false, 0.5);
+  }
 
-  // 2. AERIAL: over Kettle Lake at golden hour, the low sun at our backs, gliding north-east over the water and
-  //    tilting up to the bush on the far shore
+  // 2. THE CRANE: high over the corner lot, looking up Main Street over Boog's shoulder; down past his face (the dot
+  //    eyes, the nose, the booger), then on along the street and settling on the truck outside the diner
   if (at(2)) {
-    place(40);
-    air = 0.28;
-    const L = SPOTS.lake;
-    // looking down on the water first (the sky in it), then tilting up to find the bush on the far shore
-    const pts = [V3(L.x - 90, 62, L.z + 75), V3(L.x - 30, 58, L.z + 20), V3(L.x + 30, 56, L.z - 35), V3(L.x + 90, 60, L.z - 90)];
-    const looks = [V3(L.x + 10, 2, L.z - 20), V3(L.x + 90, 2, L.z - 100), V3(L.x + 190, 8, L.z - 190)];
-    cineUI.fade(false, 3.2);
-    await beat(cam.play(flight(pts, looks), 13, { lens: { mm: 28, focus: 200, fstop: 11 }, handheld: 0.25 }));
-  }
-  say(1);
-  // 3. AERIAL 2: the highway from above, the truck small on the gravel, the camera sinking toward it
-  if (at(3)) {
-    place(260);
-    air = 0.55;
-    await beat(cam.play(track(truck, V3(22, 40, -34), V3(10, 17, -13), V3(0, 0, 12), 0.6, easeInOut), 8, { lens: { mm: 35, focus: 50, fstop: 8 }, handheld: 0.2 }));
-  }
-  air = 1;
-  say(2);
-  // 4. TRACKING: the camera car alongside on the sunny side, low, the gravel spitting, you at the wheel beyond
-  if (at(4)) {
-    await beat(cam.play(withLens(track(truck, V3(-3.3, 1.1, 3.4), V3(-3.1, 1.3, -0.4), V3(0.3, 1.25, 0.6), 0.18), (c) => { c.focus = c.distTo(truck.position); }), 8.5, { lens: { mm: 28, fstop: 2.8 }, handheld: 0.5 }));
-  }
-  // 5. INTERIOR: in the driver's seat, your eyes leave the road for the passenger seat: the notary's envelope,
-  //    the will, his letter on top; then the insert, the will itself, the light coming and going through the trees
-  say(3);
-  if (at(5) && v) {
-    place(330, 11);
-    const seat = v.seat?.position ?? V3(0.33, 1.5, -0.4);
-    const wl = willLocal(v);
+    const tr = truck.position;
+    const pts = [
+      V3(statue.x + 9, gy + 21, statue.z + 15),
+      V3(statue.x + 6.5, gy + 12.5, statue.z + 8.5),
+      V3(statue.x + 4.4, head.y + 0.3, statue.z + 5.6),
+      V3(SPOTS.town.x - 3.2, gy + 4.4, statue.z - 3.5),
+      V3(tr.x + 3.4, gy + 2.3, tr.z + 10.5),
+      V3(tr.x + 3.0, gy + 1.8, tr.z + 7.2),
+    ];
+    const looks = [
+      V3(SPOTS.town.x, gy + 3, -690),
+      V3(head.x, head.y + 0.6, head.z - 4),
+      V3(head.x, head.y - 0.3, head.z),
+      V3(tr.x, gy + 2.2, tr.z - 2),
+      V3(tr.x, gy + 1.3, tr.z),
+      V3(tr.x - 0.2, gy + 1.35, tr.z - 0.6),
+    ];
+    const fl = flight(pts, looks, easeInOut);
+    cineUI.fade(false, 2.4);
+    void d.sleep(2.6).then(() => { if (!skipped) cineUI.title('BUSHED', 'Grosnez, Ontario du Nord · fin septembre', 5.6); });
+    void d.sleep(7.6).then(() => say(1));
+    await beat(cam.play((c, k, t, dt) => { fl(c, k, t, dt); c.focus = c.pos.distanceTo(c.look); c.mm = 24 + 14 * smooth(k); }, 14, { lens: { mm: 24, fstop: 4 }, handheld: 0.25 }));
+  } else cineUI.fade(false, 0.6);
+
+  // 3. THE CAB: from behind the passenger seat, past your shoulder to the dash, the street ahead; the will beside you
+  if (at(3) && v) {
     const cab = cabOf(v);
-    const eyeP = V3(seat.x - 0.04, seat.y - 0.02, seat.z + 0.03);
-    setDriverVisible(false);
-    fill = 4;
-    await beat(cam.play(mounted(cab, eyeP, V3(seat.x - 0.1, seat.y - 0.04, seat.z + 0.06), V3(seat.x * 0.7, seat.y - 0.3, seat.z + 14), V3(wl.x + 0.02, wl.y + 0.02, wl.z + 0.06), easeInOut), 6.5, { lens: { mm: 28, focus: 1.2, fstop: 2 }, handheld: 0.35 }));
+    v.root.updateMatrixWorld(true);
+    const eyeW = v.eye ? v.eye(new THREE.Vector3()) : truck.position.clone().add(V3(0, 1.6, 0));
+    const eye = cab.worldToLocal(eyeW.clone());
+    const wl = willLocal(v);
+    const mount = (v as unknown as { mounts?: Record<string, THREE.Object3D> }).mounts?.phone;
+    const pm = mount ? cab.worldToLocal(mount.getWorldPosition(new THREE.Vector3())) : V3(eye.x - 0.3, eye.y - 0.28, eye.z + 0.62);
+    fill = 3;
+    say(3);
+    // from the passenger seat: you at the wheel against the evening street, then a slow pan to the dash
+    const p0 = V3(-eye.x * 0.78, eye.y - 0.04, eye.z + 0.02), p1 = V3(-eye.x * 0.7, eye.y - 0.07, eye.z + 0.1);
+    await beat(cam.play(mounted(cab, p0, p1, V3(eye.x * 0.9, eye.y - 0.12, eye.z + 0.9), V3(pm.x, pm.y + 0.02, pm.z), easeInOut), 6.2, { lens: { mm: 24, focus: 0.9, fstop: 2.4 }, handheld: 0.3 }));
+    // the will on the seat, the evening light moving on it
     if (!skipped) {
-      await beat(cam.play(mounted(cab, V3(wl.x + 0.02, wl.y + 0.46, wl.z - 0.16), V3(wl.x + 0.01, wl.y + 0.34, wl.z - 0.1), V3(wl.x, wl.y, wl.z), V3(wl.x, wl.y, wl.z + 0.01), easeInOut), 5, { lens: { mm: 45, focus: 0.36, fstop: 1.8 }, handheld: 0.3 }));
+      mark(4);
+      fill = 7;
+      setDriverVisible(false);
+      await beat(cam.play(mounted(cab, V3(wl.x + 0.02, wl.y + 0.48, wl.z - 0.14), V3(wl.x + 0.01, wl.y + 0.36, wl.z - 0.08), V3(wl.x, wl.y, wl.z), V3(wl.x, wl.y, wl.z + 0.01), easeInOut), 4.2, { lens: { mm: 45, focus: 0.38, fstop: 1.8 }, handheld: 0.25 }));
+    }
+    // 4. THE PHONE: in its cradle on the dash, dark; it lights up, and Boog waves
+    if (!skipped) {
+      mark(5);
+      fill = 2.5;
+      setDriverVisible(false);
+      dockIn(g as never, phone);
+      phone.open('maps');
+      const look = V3(pm.x, pm.y, pm.z);
+      const c0 = V3(eye.x - 0.05, eye.y - 0.05, eye.z + 0.05), c1 = V3(pm.x + (eye.x - pm.x) * 0.45, pm.y + (eye.y - pm.y) * 0.45, pm.z + (eye.z - pm.z) * 0.45);
+      void d.sleep(1.1).then(() => { if (!skipped) phone.wake('Boogle Maps', 'Prêt à partir? Ready to roll!'); });
+      await beat(cam.play(mounted(cab, c0, c1, look, look, easeInOut), 4.6, { lens: { mm: 50, focus: 0.45, fstop: 1.6 }, handheld: 0.18 }));
     }
     setDriverVisible(true);
   }
   fill = 0;
   g.flashlight.color.copy(flashCol);
-  // 6. THE SIGN: first low in the ditch, the road going back west into the sun and the truck coming up out of the
-  //    glare; then across the road from KETTLE LAKE as it goes by
-  if (at(6)) {
-    place(signS - 58, 12);
-    const rp = roadPointAt('highway', sign.t);
-    const fw = V3(Math.sin(rp.dir), 0, Math.cos(rp.dir)), toRoad = V3(Math.cos(rp.dir), 0, -Math.sin(rp.dir));
-    const camP = sign.pos.clone().addScaledVector(sign.face, 2.6).addScaledVector(toRoad, 1.3);
-    camP.y = heightAt(camP.x, camP.z) + 0.8;
-    const back = V3(rp.x, 0, rp.z).addScaledVector(fw, -45);
-    back.y = heightAt(back.x, back.z) + 1.2;
-    const lookP = sign.pos.clone().lerp(back, 0.5);
-    lookP.y = sign.pos.y - 0.1;
-    await beat(cam.play((c) => { c.pos.copy(camP); c.look.copy(lookP); c.focus = Math.min(c.pos.distanceTo(truck.position), 30); }, 3.6, { lens: { mm: 20, fstop: 4 }, handheld: 0.12 }));
-    if (!skipped) {
-      // the far shoulder, a few lengths short of the sign: it reads square on, the truck crosses between
-      place(signS - 44, 12);
-      const camQ = V3(rp.x, 0, rp.z).addScaledVector(fw, -8.5).addScaledVector(toRoad, 4.6);
-      camQ.y = heightAt(camQ.x, camQ.z) + 1.05;
-      const lookQ = sign.pos.clone().lerp(V3(rp.x, sign.pos.y, rp.z), 0.3);
-      lookQ.y -= 0.35;
-      await beat(cam.play((c, k) => {
-        c.pos.copy(camQ);
-        c.look.copy(lookQ);
-        c.focus = k < 0.45 ? c.pos.distanceTo(sign.pos) : Math.min(40, c.pos.distanceTo(truck.position));
-      }, 5.2, { lens: { mm: 32, fstop: 2.8 }, handheld: 0.18 }));
-    }
-  }
-  say(4);
-  // 7. THE TITLE: the truck runs on toward the store, the camera rises off the road behind it
-  if (at(7)) {
-    music('title', 1.5);
-    const p0 = truck.position.clone();
-    const back = new THREE.Vector3(0, 0, -1).applyQuaternion(truck.quaternion).setY(0).normalize();
-    const base = p0.clone().addScaledVector(back, 9);
-    base.y = heightAt(base.x, base.z);
-    const far = new THREE.Vector3();
-    const shot: ShotFn = (c, k) => {
-      const e = easeInOut(k);
-      c.pos.copy(base); c.pos.y += 1.6 + e * 16;
-      c.look.copy(truck.position); c.look.y += 1 + e * 2;
-      c.look.lerp(far.copy(truck.position).addScaledVector(back, -60), e * 0.6);
-    };
-    setTimeout(() => { if (!skipped) cineUI.title('BUSHED', 'Kettle Lake, Northern Ontario — late September', 6.2); }, 1200);
-    await beat(cam.play(shot, 8.5, { lens: { mm: 35, focus: 30, fstop: 8 }, handheld: 0.1 }));
-  }
-  // 8. ARRIVAL: from the porch at Pruneau's, the truck turns in off the highway and stops; dust settles
-  say(5);
-  if (at(8) && pilot && v) {
-    music('arrive', 3);
-    place(Math.max(0, pilot.length - 62), 10);
-    const park = storePark(g);
-    const door = g.store?.anchors?.door as THREE.Object3D | undefined;
-    const dp = door ? door.getWorldPosition(new THREE.Vector3()) : ground(SPOTS.store.x, SPOTS.store.z, 0);
-    const side = V3(Math.cos(park.heading), 0, -Math.sin(park.heading));
-    const camA = dp.clone().addScaledVector(side, 4.5).add(V3(0, 1.1, 0));
-    const camB = dp.clone().addScaledVector(side, 3.2).add(V3(0, 0.9, 0));
-    camA.addScaledVector(V3(Math.sin(park.heading), 0, Math.cos(park.heading)), -1.5);
-    camB.addScaledVector(V3(Math.sin(park.heading), 0, Math.cos(park.heading)), -2.5);
-    await beat(cam.play((c, k, t, dt) => {
-      dolly(camA, camB, truck.position, smooth)(c, k, t, dt);
-      c.look.y += 1.1;
-      c.focus = c.pos.distanceTo(truck.position);
-    }, 9, { lens: { mm: 35, fstop: 4 }, handheld: 0.2 }));
-    await beat(d.until(() => pilot!.arrived || pilot!.remaining < 1.5));
-    if (!skipped) {
-      v.running = false;
-      g.sound('veh_door_open', truck.position, 0.7);
-      await beat(d.sleep(1.0));
-    }
-  }
 
-  // ---- the end (also where a skip lands): parked, engine off, you on your feet facing the store
-  fill = 0;
-  g.flashlight.color.copy(flashCol);
+  // ---- the hand-back (natural or skipped): you in the seat, engine off, the phone on the dash
   const wasSkipped = skipped;
-  // the hand-back (natural or skipped): no subtitle, title or voice of the opening outlives it
   hushNarration(wasSkipped ? 0.2 : 0.6);
   cineUI.close();
   cineUI.skip(null);
   if (wasSkipped) { cineUI.fade(true, 0.35); await new Promise((r) => setTimeout(r, 400)); }
-  air = 1;
   g.updaters.splice(g.updaters.indexOf(onFrame), 1);
   g.lateUpdaters.splice(g.lateUpdaters.indexOf(late), 1);
   removeDriver();
-  pilot?.detach();
-  const park = storePark(g);
   if (v) {
-    if (wasSkipped || !pilot?.arrived) {
-      v.spawn(park.x, park.z, park.heading);
-      physics.ensureGround(park.x, park.z);
-    }
+    if (wasSkipped) { v.spawn(TRUCK_PARK.x, TRUCK_PARK.z, TRUCK_PARK.heading); physics.ensureGround(TRUCK_PARK.x, TRUCK_PARK.z); }
     v.running = false;
     v.headlights = false;
-    v.occupied = false;
+    seatPlayer(g, v);
+    dockIn(g as never, phone);
+  } else {
+    g.player.teleport(tp.x + 2, null, tp.z, 0);
+    g.player.enabled = true;
+    g.mode = 'walk';
   }
-  // out of the driver's door, facing the store
-  const door = g.store?.anchors?.door as THREE.Object3D | undefined;
-  const dp = door ? door.getWorldPosition(new THREE.Vector3()) : V3(SPOTS.store.x, 0, SPOTS.store.z);
-  const fwd = V3(Math.sin(park.heading), 0, Math.cos(park.heading)), left = V3(Math.cos(park.heading), 0, -Math.sin(park.heading));
-  const out = V3(park.x, 0, park.z).addScaledVector(left, 1.7).addScaledVector(fwd, 0.6);
-  const yaw = Math.atan2(-(dp.x - out.x), -(dp.z - out.z));
-  physics.ensureGround(out.x, out.z);
-  g.player.teleport(out.x, null, out.z, yaw);
-  g.player.pitch = 0.02;
-  g.player.enabled = true;
-  g.mode = 'walk';
-  if (g.arms) g.arms.object.visible = true;
-  g.sound('veh_door_close', out, 0.8);
+  phone.open('maps');
+  phone.wake('Boogle Maps', 'Bonjour! Ready to roll?');
+  mark(9);
   if (wasSkipped) {
     cam.stop();
     cineUI.letterbox(false, 0.01);
-    cineUI.fade(false, 1.6);
+    cineUI.fade(false, 1.4);
     music('arrive', 1);
   } else {
-    cineUI.letterbox(false, 1.4);
-    await cam.release(1.4);
+    cineUI.letterbox(false, 1.2);
+    await cam.release(1.2);
   }
-  g.timeScale = 10;
+  g.timeScale = 6;
 }

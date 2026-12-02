@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { heightAt } from '../world/layout';
 import { G } from './globals';
+import { look } from '../game/quality';
 
 export type DebrisKind = 'chip' | 'bark' | 'splinter' | 'sawdust' | 'needle' | 'leaf' | 'twig' | 'spark' | 'ember' | 'birchbark';
 
@@ -54,7 +55,8 @@ function paintAtlas(): THREE.CanvasTexture {
   tile(7, () => { g.fillStyle = '#ffffff'; g.fillRect(12, 12, 8, 8); g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(9, 14, 14, 4); g.fillRect(14, 9, 4, 14); });
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestMipmapLinearFilter;
+  t.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
+  t.minFilter = look.pixelArt ? THREE.NearestMipmapLinearFilter : THREE.LinearMipmapLinearFilter;
   return t;
 }
 
@@ -214,11 +216,12 @@ class Puffs {
       const a = Math.max(0, 1 - d * d * 1.2 + n);
       const o = (y * 32 + x) * 4;
       img.data[o] = img.data[o + 1] = img.data[o + 2] = 255;
-      img.data[o + 3] = Math.round(Math.min(1, a) * 4) / 4 * 255; // stepped alpha: pixel-art puffs
+      // soft puffs (the pixel-art look steps the alpha)
+      img.data[o + 3] = (look.pixelArt ? Math.round(Math.min(1, a) * 4) / 4 : Math.min(1, a)) * 255;
     }
     g.putImageData(img, 0, 0);
     const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = THREE.NearestFilter;
+    tex.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
     const geo = new THREE.PlaneGeometry(1, 1);
     this.alphaAttr = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
     geo.setAttribute('aAlpha', this.alphaAttr);

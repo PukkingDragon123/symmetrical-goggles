@@ -1,5 +1,6 @@
 // Terrain: 64 m chunks with distance LOD (1/2/4/8 m grids, skirts hide cracks), merged into 256 m blocks far away. Each vertex carries material
-// weights computed from the layout (12 photo-scanned pixel-art layers: forest duff, leaf litter, moss, grass, dirt,
+// weights computed from the layout (12 photo-scanned layers, the painterly HD set in public/assets/textures/terrain_hd
+// made by tools/look/hd_textures.py; the opt-in pixel-art look keeps the old palette set: forest duff, leaf litter, moss, grass, dirt,
 // mud, gravel, granite, lichen rock, shore pebbles, the rutted gravel road strip and the muddy skid trail), the
 // site (wetness from hollows and water, rock outcrops on knolls and slopes, the old burn) and road coordinates.
 // Per pixel the shader keeps the four strongest layers, height-blends them with their albedo and normal maps
@@ -16,6 +17,7 @@ import { WORLD, heightAt, roadInfo, biome, SPOTS } from './layout';
 import { Noise, smoothstep, clamp } from '../core/noise';
 import { G } from '../gfx/globals';
 import { marks } from './marks';
+import { look, currentQuality } from '../game/quality';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const CHUNK = 64;
@@ -27,7 +29,8 @@ export const LAYERS = ['needles', 'leaves', 'moss', 'grass', 'dirt', 'mud', 'gra
 const NL = LAYERS.length;
 /** real-world metres covered by one tile of each layer (index.json overrides) */
 const TILE_M = [2.0, 3.0, 2.0, 2.0, 2.0, 1.3, 2.0, 1.5, 2.0, 2.16, 4.0, 2.25];
-const TEX = 512;
+/** the noisy painted stand-in layers drawn before the photo sets arrive (small: they are only seen for a moment) */
+const FALLBACK_TEX = 64;
 
 const nz = new Noise(WORLD.seed + 101);
 const nr = new Noise(WORLD.seed + 202);
@@ -195,7 +198,7 @@ function buildChunkGeometry(cx: number, cz: number, lod: number): THREE.BufferGe
 }
 
 /** fallback layer texture: noisy painted colour (used until the photo textures load) */
-function fallbackLayer(i: number, normal: boolean): Uint8Array {
+function fallbackLayer(i: number, normal: boolean, TEX: number): Uint8Array {
   const base: [number, number, number][] = [
     [92, 64, 40], [120, 82, 44], [66, 92, 38], [84, 104, 46], [104, 82, 58], [62, 48, 36], [118, 110, 98], [104, 102, 98],
     [70, 64, 58], [120, 116, 108], [112, 100, 86], [70, 56, 42],
@@ -204,6 +207,7 @@ function fallbackLayer(i: number, normal: boolean): Uint8Array {
   if (normal) { for (let p = 0; p < TEX * TEX; p++) { out[p * 4] = 128; out[p * 4 + 1] = 128; out[p * 4 + 2] = 255; out[p * 4 + 3] = 255; } return out; }
   const n = new Noise(77 + i);
   for (let y = 0; y < TEX; y += 2) for (let x = 0; x < TEX; x += 2) {
+    // (64 px stand-ins: one cell per pixel pair is plenty)
     const u = x / TEX, v = y / TEX;
     // tileable noise via torus mapping (2x2 pixel blocks: quick to make, still reads as texture)
     const a = u * Math.PI * 2, b = v * Math.PI * 2;
@@ -219,17 +223,24 @@ function fallbackLayer(i: number, normal: boolean): Uint8Array {
   return out;
 }
 
-function arrayTex(srgb: boolean, normal: boolean): THREE.DataArrayTexture {
-  const data = new Uint8Array(TEX * TEX * 4 * NL);
-  for (let i = 0; i < NL; i++) data.set(fallbackLayer(i, normal), i * TEX * TEX * 4);
+/** a layer array: albedo (RGBA sRGB, alpha = height) or normals (RG = tangent-space xy, z rebuilt in the shader) */
+function arrayTex(srgb: boolean, normal: boolean, TEX: number, fill = true): THREE.DataArrayTexture {
+  const ch = normal ? 2 : 4;
+  const data = new Uint8Array(TEX * TEX * ch * NL);
+  if (fill) for (let i = 0; i < NL; i++) {
+    const f = fallbackLayer(i, normal, TEX);
+    if (ch === 4) data.set(f, i * TEX * TEX * 4);
+    else for (let p = 0, o = i * TEX * TEX * 2; p < TEX * TEX; p++) { data[o + p * 2] = f[p * 4]; data[o + p * 2 + 1] = f[p * 4 + 1]; }
+  }
   const t = new THREE.DataArrayTexture(data, TEX, TEX, NL);
-  t.format = THREE.RGBAFormat;
+  t.format = normal ? THREE.RGFormat : THREE.RGBAFormat;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.NearestFilter;
+  // painterly look: smooth texels up close; the pixel-art look keeps them crisp
+  t.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
-  t.anisotropy = 8;
+  t.anisotropy = look.pixelArt ? 8 : 16;
   t.needsUpdate = true;
   return t;
 }
@@ -468,7 +479,7 @@ const TERRAIN_FRAG_HEAD = /* glsl */`
 precision highp sampler2DArray;
 uniform sampler2DArray tLayers; uniform sampler2DArray tNormals; uniform sampler2D tMarks; uniform vec2 uMarksOrigin; uniform float uMarksSize;
 uniform sampler2D tWear; uniform vec4 uWearR[4]; uniform sampler2D tSkyProbe;
-uniform float uTile[${NL}]; uniform float uWet; uniform float uSnow; uniform vec3 uCamPos; uniform float uTime;
+uniform float uTile[${NL}]; uniform float uWet; uniform float uSnow; uniform vec3 uCamPos; uniform float uTime; uniform float uMipK;
 varying vec4 vMat0; varying vec4 vMat1; varying vec4 vMat2; varying vec4 vRoad; varying vec2 vRoadDir; varying vec4 vSite;
 varying vec3 vWPos; varying vec3 vWNor;
 float th21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -555,8 +566,8 @@ const TERRAIN_MAP = /* glsl */`
       q = vec2(lane * tl + 0.5, vRoad.y * tl);
       gx = rdx * tl; gy = rdy * tl;
     } else { q = wp * tl; gx = dpx * tl; gy = dpy * tl; }
-    // a slight negative mip bias: crisper texels at game distance (anisotropic filtering keeps it from shimmering)
-    gx *= 0.72; gy *= 0.72;
+    // a slight negative mip bias: crisper ground at game distance (anisotropic filtering keeps it from shimmering)
+    gx *= uMipK; gy *= uMipK;
     vec4 a = textureGrad(tLayers, vec3(q, float(L)), gx, gy);
     if (far > 0.0) {
       vec2 r = mat2(0.8, -0.6, 0.6, 0.8) * q * 0.37 + 17.3;
@@ -564,7 +575,8 @@ const TERRAIN_MAP = /* glsl */`
       a = mix(a, mix(a, b, 0.5), far);
     }
     s[j] = a;
-    nt[j] = textureGrad(tNormals, vec3(q, float(L)), gx, gy).xyz * 2.0 - 1.0;
+    vec2 nxy = textureGrad(tNormals, vec3(q, float(L)), gx, gy).xy * 2.0 - 1.0;
+    nt[j] = vec3(nxy, sqrt(max(1.0 - dot(nxy, nxy), 0.04)));
   }
   // height blend: alpha = height. Sharp natural transitions with a little noise
   float hv[4]; float hmax = -9.0;
@@ -583,6 +595,12 @@ const TERRAIN_MAP = /* glsl */`
   vec3 tnorm = nacc / max(tw, 1e-4);
   float hgt = acc.a / max(tw, 1e-4);
   terr *= 0.92 + 0.16 * n1;
+  {
+    // macro variation: broad sun-bleached / shaded / damp-green drifts at 15-60 m, so no tile ever repeats in view
+    float m1 = tvn(wp * 0.017 + 31.0), m2 = tvn(wp * 0.061 - 7.0);
+    vec3 drift = mix(vec3(1.05, 1.02, 0.94), vec3(0.9, 0.97, 0.9), m1);
+    terr *= drift * (0.9 + 0.2 * m2);
+  }
   // exposed roots across worn paths and trail cores
   float rootAc = 0.0;
   float rootK = 0.0;
@@ -613,8 +631,10 @@ const TERRAIN_MAP = /* glsl */`
 export class Terrain {
   readonly group = new THREE.Group();
   readonly material: THREE.MeshStandardMaterial;
-  readonly albedo: THREE.DataArrayTexture;
-  readonly normals: THREE.DataArrayTexture;
+  /** the layer arrays (replaced by the full-size photo sets once they have loaded) */
+  albedo: THREE.DataArrayTexture;
+  normals: THREE.DataArrayTexture;
+  private uni: { tLayers: { value: THREE.DataArrayTexture }; tNormals: { value: THREE.DataArrayTexture } };
   readonly mistMap: THREE.DataTexture;
   private wear = new Wear();
   private chunks = new Map<string, ChunkEntry>();
@@ -628,8 +648,8 @@ export class Terrain {
   private lastZ = 1e9;
 
   constructor() {
-    this.albedo = arrayTex(true, false);
-    this.normals = arrayTex(false, true);
+    this.albedo = arrayTex(true, false, FALLBACK_TEX);
+    this.normals = arrayTex(false, true, FALLBACK_TEX);
     this.mistMap = bakeMist();
     G.uMistMap.value = this.mistMap;
     G.uMistBox.value.set(-WORLD.half, -WORLD.half, WORLD.half * 2, WORLD.half * 2);
@@ -643,8 +663,10 @@ export class Terrain {
       tWear: { value: this.wear.texture }, uWearR: this.wear.uRegions, tSkyProbe: G.uSkyProbe,
       uTile: { value: null as unknown as number[] },
       uWet: G.uWet, uSnow: G.uSnow, uCamPos: G.uCamPos, uTime: G.uTime,
+      uMipK: { value: look.pixelArt ? 0.72 : 0.86 },
     };
     uniforms.uTile.value = this.tiles;
+    this.uni = uniforms;
     this.material.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, uniforms);
       sh.vertexShader = sh.vertexShader
@@ -680,64 +702,101 @@ export class Terrain {
             // standing water mirrors the sky (rain rings ruffle it)
             vec3 vd = normalize(vWPos - uCamPos);
             vec3 pn = vec3(0.0, 1.0, 0.0);
-            if (uWet > 0.1) { vec2 rp = floor(wp * 10.0) / 10.0; pn.xz += (vec2(tvn(rp * 3.0 + uTime * 4.0), tvn(rp * 3.0 - uTime * 4.0 + 9.0)) - 0.5) * 0.12 * uWet; pn = normalize(pn); }
+            if (uWet > 0.1) { vec2 rp = wp; pn.xz += (vec2(tvn(rp * 3.0 + uTime * 4.0), tvn(rp * 3.0 - uTime * 4.0 + 9.0)) - 0.5) * 0.12 * uWet; pn = normalize(pn); }
             vec3 rr = reflect(vd, pn);
             float F = 0.03 + 0.97 * pow(1.0 - max(dot(-vd, pn), 0.0), 5.0);
             totalEmissiveRadiance += probeSky(rr) * F * puddle * 0.55;
           }`);
     };
-    this.material.customProgramCacheKey = () => 'terrain-v2';
+    this.material.customProgramCacheKey = () => 'terrain-v3';
   }
 
-  /** load the photo-based layer set from public/assets/textures/terrain (index.json gives tile sizes) */
+  /**
+   * load the photo layer sets. The painterly HD set (terrain_hd: 1024 px albedo + normal + real height maps, tile
+   * sizes in its index.json) at the preset's size, or the old palette set (terrain, 512 px, luminance height) in the
+   * opt-in pixel-art look. The fallback arrays stay bound until both full arrays are filled, then swap in at once.
+   */
   async loadDefault(): Promise<void> {
-    const map: Record<(typeof LAYERS)[number], string> = {
+    const hd = !look.pixelArt;
+    const old: Record<(typeof LAYERS)[number], string> = {
       needles: 'forest_floor', leaves: 'dead_leaves', moss: 'moss', grass: 'grass', dirt: 'dirt', mud: 'mud', gravel: 'gravel_road', rock: 'granite',
       lichen: 'lichen_rock', pebbles: 'pebbles', roadruts: 'gravel_road_ruts', mudruts: 'mud_ruts',
     };
+    const dir = hd ? 'terrain_hd' : 'terrain';
+    const file = (l: (typeof LAYERS)[number]) => (hd ? l : old[l]);
     try {
-      const idx = (await (await fetch('assets/textures/index.json')).json()) as { set: string; name: string; tile: number }[];
-      LAYERS.forEach((l, i) => { const e = idx.find((x) => x.set === 'terrain' && x.name === map[l]); if (e) this.tiles[i] = 1 / e.tile; });
+      const idx = (await (await fetch(`assets/textures/${hd ? 'terrain_hd/' : ''}index.json`)).json()) as { set: string; name: string; tile: number }[];
+      LAYERS.forEach((l, i) => { const e = idx.find((x) => x.set === dir && x.name === file(l)); if (e) this.tiles[i] = 1 / e.tile; });
     } catch { /* keep defaults */ }
+    // (read after the first await: by then main.ts has picked the preset)
+    const size = hd ? Math.max(256, Math.min(1024, currentQuality().terrainTex ?? 1024)) : 512;
+    const ext = hd ? 'jpg' : 'png';
+    const url = (l: (typeof LAYERS)[number], kind: string) => `assets/textures/${dir}/${file(l)}_${kind}.${ext}`;
+    const alb = arrayTex(true, false, size, false), nor = arrayTex(false, true, size, false);
     await Promise.all([
-      this.loadLayers(Object.fromEntries(LAYERS.map((l) => [l, `assets/textures/terrain/${map[l]}_albedo.png`]))),
-      this.loadInto(this.normals, Object.fromEntries(LAYERS.map((l) => [l, `assets/textures/terrain/${map[l]}_normal.png`])), false),
+      this.loadInto(alb, Object.fromEntries(LAYERS.map((l) => [l, url(l, 'albedo')])), 'albedo', hd ? Object.fromEntries(LAYERS.map((l) => [l, url(l, 'height')])) : null),
+      this.loadInto(nor, Object.fromEntries(LAYERS.map((l) => [l, url(l, 'normal')])), 'normal', null),
     ]);
+    this.albedo.dispose(); this.normals.dispose();
+    this.albedo = alb; this.normals = nor;
+    this.uni.tLayers.value = alb; this.uni.tNormals.value = nor;
   }
 
   readonly tiles = TILE_M.map((t) => 1 / t);
 
-  /** replace the fallback layers with the photo-based textures (name -> image url). Missing ones keep the fallback. */
+  /** replace layers of the current albedo array (name -> image url); missing ones keep what is there */
   async loadLayers(urls: Partial<Record<(typeof LAYERS)[number], string>>): Promise<void> {
-    await this.loadInto(this.albedo, urls, true);
+    await this.loadInto(this.albedo, urls, 'albedo', null);
   }
 
-  private async loadInto(tex: THREE.DataArrayTexture, urls: Partial<Record<(typeof LAYERS)[number], string>>, height: boolean): Promise<void> {
+  private async loadInto(tex: THREE.DataArrayTexture, urls: Partial<Record<(typeof LAYERS)[number], string>>, kind: 'albedo' | 'normal',
+    heights: Partial<Record<(typeof LAYERS)[number], string>> | null): Promise<void> {
+    const TEX = tex.image.width;
     const cvs = document.createElement('canvas');
     cvs.width = cvs.height = TEX;
     const ctx = cvs.getContext('2d', { willReadFrequently: true })!;
     const data = tex.image.data as Uint8Array;
+    const load = async (u: string | undefined): Promise<HTMLImageElement | null> => {
+      if (!u) return null;
+      try { const img = new Image(); img.src = u; await img.decode(); return img; } catch { return null; }
+    };
     // decode in parallel, copy one at a time (one shared canvas)
-    const imgs = await Promise.all(LAYERS.map(async (name) => {
-      const url = urls[name];
-      if (!url) return null;
-      try { const img = new Image(); img.src = url; await img.decode(); return img; } catch { return null; }
-    }));
-    imgs.forEach((img, i) => {
-      if (!img) return;
+    const [imgs, hts] = await Promise.all([
+      Promise.all(LAYERS.map((name) => load(urls[name]))),
+      Promise.all(LAYERS.map((name) => load(heights?.[name]))),
+    ]);
+    const pixels = (img: HTMLImageElement): Uint8ClampedArray => {
       ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       ctx.clearRect(0, 0, TEX, TEX);
       ctx.drawImage(img, 0, 0, TEX, TEX);
-      const px = ctx.getImageData(0, 0, TEX, TEX).data;
+      return ctx.getImageData(0, 0, TEX, TEX).data;
+    };
+    imgs.forEach((img, i) => {
+      if (kind === 'normal') {
+        const base = i * TEX * TEX * 2;
+        if (!img) { for (let p = 0; p < TEX * TEX; p++) { data[base + p * 2] = 128; data[base + p * 2 + 1] = 128; } return; }
+        const px = pixels(img);
+        for (let p = 0; p < TEX * TEX; p++) { data[base + p * 2] = px[p * 4]; data[base + p * 2 + 1] = px[p * 4 + 1]; }
+        return;
+      }
       const base = i * TEX * TEX * 4;
+      if (!img) {
+        const f = fallbackLayer(i, false, TEX);
+        data.set(f, base);
+        return;
+      }
+      const px = pixels(img);
+      for (let p = 0; p < TEX * TEX * 4; p++) data[base + p] = px[p];
+      const h = hts[i] ? pixels(hts[i]!) : null;
       for (let p = 0; p < TEX * TEX; p++) {
         const o = p * 4;
-        data[base + o] = px[o]; data[base + o + 1] = px[o + 1]; data[base + o + 2] = px[o + 2];
-        if (height) {
+        if (h) data[base + o + 3] = h[o];
+        else {
           // alpha := luminance-derived height (bright = high), kept from the image if it has real alpha
           const l = 0.3 * px[o] + 0.55 * px[o + 1] + 0.15 * px[o + 2];
           data[base + o + 3] = px[o + 3] < 250 ? px[o + 3] : Math.min(255, l * 1.4);
-        } else data[base + o + 3] = 255;
+        }
       }
     });
     tex.needsUpdate = true;

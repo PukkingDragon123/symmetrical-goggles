@@ -92,7 +92,7 @@ export class GrannyTamarack {
   constructor(o: { pos?: THREE.Vector3; heading?: number; model?: GrannyModel; home?: THREE.Vector3; secrets?: GrannySecret[]; present?: boolean } = {}) {
     const m = o.model ?? grannyModel(); this.model = m;
     this.skel = new Skel(m.bones);
-    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xffd27a }); this.fx = fx;
+    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xffd27a, paint: { geo: m.geo, opts: { style: 'hair', len: 0.06, bead: 0.0042, socket: 0.014 }, name: 'granny' } }); this.fx = fx;
     this.mesh = this.skel.mesh(m.geo, mat);
     this.fur = m.fur ? addFur(this.mesh, {
       length: GRANNY_FUR_LEN, mask: m.fur, shells: 14, density: 0.8, clump: 6, clumpPull: 0.6, rootDark: 0.42, tipK: 0.5, fins: 0.5,

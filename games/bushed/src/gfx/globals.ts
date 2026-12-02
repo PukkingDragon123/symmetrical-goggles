@@ -55,7 +55,7 @@ export const G = {
  * Lake surface functions, shared by the lake material and the Renderer's reflection pass. The host shader declares
  * `uniform float uTime; uniform vec2 uWindDir; uniform float uWind;`.
  *   wPatch(xz)          0..1 wind patches (cat's paws) drifting downwind: rough, darker water
- *   waterNormal(xz, s)  world normal of the pixel-snapped ripples, s = ripple strength multiplier
+ *   waterNormal(xz, s)  world normal of the wind ripples (smooth, several scales drifting downwind), s = strength
  */
 export const WATER_GLSL = /* glsl */`
 float wH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
@@ -65,17 +65,24 @@ float wPatch(vec2 xz) {
   vec2 q = xz * 0.02 - uWindDir * uTime * 0.05;
   return smoothstep(0.42, 0.78, wN(q) * 0.62 + wN(q * 2.9 + 7.0) * 0.38);
 }
-float wWave(vec2 p) {
-  vec2 a = uWindDir * uTime;
-  return wN(p * 0.9 - a * 0.35 + uTime * vec2(0.05, 0.02)) * 0.55 + wN(p * 2.3 - a * 0.6 + vec2(3.1, 0.0)) * 0.3
-    + wN(p * 6.1 + uTime * vec2(0.4, -0.3)) * 0.1 + wN(p * 13.0 - a * 1.4) * 0.05;
+// gradient noise with analytic derivatives (value noise, quintic): xy = d/dx, d/dy
+vec3 wNd(vec2 p) {
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0), du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  float a = wH(i), b = wH(i + vec2(1, 0)), c = wH(i + vec2(0, 1)), d = wH(i + vec2(1, 1));
+  float k1 = b - a, k2 = c - a, k4 = a - b - c + d;
+  return vec3(du * vec2(k1 + k4 * u.y, k2 + k4 * u.x), a + k1 * u.x + k2 * u.y + k4 * u.x * u.y);
 }
 vec3 waterNormal(vec2 xz, float s) {
-  vec2 p = floor(xz * 8.0) / 8.0;
-  float e = 0.12;
-  float a = wWave(p), bx = wWave(p + vec2(e, 0.0)), bz = wWave(p + vec2(0.0, e));
-  float k = (0.06 + uWind * 0.32) * (0.35 + 1.1 * wPatch(xz)) * s;
-  return normalize(vec3(-(bx - a) * k / e, 1.0, -(bz - a) * k / e));
+  vec2 a = uWindDir * uTime;
+  // long swell-ish ripples, wind chop and fine capillary ripples, each drifting downwind at its own speed
+  mat2 r1 = mat2(0.8, -0.6, 0.6, 0.8), r2 = mat2(0.36, -0.93, 0.93, 0.36);
+  vec2 g = wNd(xz * 0.55 - a * 0.22).xy * 0.55 * 0.55;
+  g += (transpose(r1) * wNd(r1 * xz * 1.6 - a * 0.5 + vec2(3.1, 0.0)).xy) * 1.6 * 0.28;
+  g += (transpose(r2) * wNd(r2 * xz * 4.3 - a * 0.9 + uTime * vec2(0.25, -0.2)).xy) * 4.3 * 0.1;
+  g += wNd(xz * 11.0 - a * 1.6).xy * 11.0 * 0.03;
+  float k = (0.05 + uWind * 0.22) * (0.35 + 1.1 * wPatch(xz)) * s * 0.35;
+  return normalize(vec3(-g.x * k, 1.0, -g.y * k));
 }
 `;
 

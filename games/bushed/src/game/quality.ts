@@ -1,6 +1,15 @@
 // Quality presets. Picked automatically from the GPU on first run, changeable on the pause card.
-// Runtime knobs apply at once (pixel size, shadow map size and refresh, point-light shadows, fur shells, atmosphere
-// steps, motion blur taps); the world's density and draw distance apply at the next start.
+// Runtime knobs apply at once (render scale, shadow map size and refresh, point-light shadows, fur shells, atmosphere
+// steps, motion blur taps); the world's density, draw distance and terrain texture size apply at the next start.
+//
+// The look (round 7): the world renders at full resolution with linear, mipmapped, anisotropic texture filtering and
+// FXAA (src/gfx/renderer.ts, src/gfx/matte.ts). The old pixel-art filter (low internal resolution, nearest texels,
+// ordered dither and posterise) survives only as an opt-in player setting:
+//   look.pixelArt is read by the renderer at every resize; setPixelLook({ pixelArt }) changes and stores it
+//   (localStorage 'bushed.look'; '?pixelart' in the URL forces it on). Settings UI hook: a checkbox ->
+//   setPixelLook({ pixelArt }) then game.onResize(). The pause card's "Pixel size" slider (Renderer.pixel) only
+//   matters while the pixel-art look is on.
+//   Texture filters are chosen when textures load, so switching the look fully applies at the next start.
 //
 // Frame budgets (renderer.info with autoReset off, shadow passes included, measured at the cabin yard, the store and
 // the deep forest): high and medium stay under 1500 draw calls and 6M triangles a frame, low under 900 calls and 3M.
@@ -15,8 +24,14 @@ export type QualityName = 'low' | 'medium' | 'high' | 'ultra';
 
 export interface Quality {
   name: QualityName;
-  /** screen pixels per internal pixel */
+  /** screen pixels per internal pixel (the opt-in pixel-art look only) */
   pixel: number;
+  /** full-resolution look: internal resolution as a fraction of the drawing buffer (upscaled with FXAA) */
+  renderScale: number;
+  /** most device pixels per CSS pixel the drawing buffer uses (HiDPI screens) */
+  maxDpr: number;
+  /** terrain layer texture size (px; the HD painterly set is 1024) */
+  terrainTex: number;
   shadowMap: number;
   /** sun shadows re-render every N frames */
   shadowEvery: number;
@@ -40,32 +55,44 @@ export interface Quality {
 
 export const QUALITY: Record<QualityName, Quality> = {
   low: {
-    name: 'low', pixel: 3, shadowMap: 1024, shadowEvery: 3, lampShadows: false, lampCubesPerFrame: 0, lampShadowDist: 0,
+    name: 'low', pixel: 3, renderScale: 0.75, maxDpr: 1, terrainTex: 512, shadowMap: 1024, shadowEvery: 3, lampShadows: false, lampCubesPerFrame: 0, lampShadowDist: 0,
     forest: { lod0: 12, lod1: 40, far: 300, shadow: 22, density: 0.65 }, ground: 0.55, groundShadow: 0, fur: 0.4, atmoSteps: 8, blurTaps: 6,
   },
   medium: {
-    name: 'medium', pixel: 2, shadowMap: 2048, shadowEvery: 2, lampShadows: true, lampCubesPerFrame: 0.34, lampShadowDist: 22,
-    forest: { lod0: 18, lod1: 56, far: 420, shadow: 32, density: 0.85 }, ground: 0.8, groundShadow: 14, fur: 0.7, atmoSteps: 14, blurTaps: 10,
+    name: 'medium', pixel: 2, renderScale: 0.9, maxDpr: 1, terrainTex: 1024, shadowMap: 2048, shadowEvery: 2, lampShadows: true, lampCubesPerFrame: 0.34, lampShadowDist: 22,
+    forest: { lod0: 18, lod1: 56, far: 420, shadow: 32, density: 0.85 }, ground: 0.95, groundShadow: 14, fur: 0.7, atmoSteps: 14, blurTaps: 10,
   },
   high: {
-    name: 'high', pixel: 2, shadowMap: 2048, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
-    forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
+    name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.25, terrainTex: 1024, shadowMap: 2048, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
+    forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1.3, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
   },
   ultra: {
-    name: 'ultra', pixel: 2, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
-    forest: { lod0: 30, lod1: 90, far: 640, shadow: 56, density: 1.1 }, ground: 1.2, groundShadow: 32, fur: 1.2, atmoSteps: 24, blurTaps: 18,
+    name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
+    forest: { lod0: 30, lod1: 90, far: 640, shadow: 56, density: 1.1 }, ground: 1.6, groundShadow: 32, fur: 1.2, atmoSteps: 24, blurTaps: 18,
   },
 };
 
+let guessed: QualityName | null = null;
 /** a first guess from the GPU string (integrated / software GPUs start low) */
 export function guessQuality(gl: THREE.WebGLRenderer): QualityName {
   const ctx = gl.getContext();
   const dbg = ctx.getExtension('WEBGL_debug_renderer_info');
   const r = String(dbg ? ctx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER)).toLowerCase();
-  if (/swiftshader|llvmpipe|software|basic render/.test(r)) return 'low';
-  if (/intel|uhd|iris|adreno|mali|apple m1|vega 8|radeon\(tm\) graphics/.test(r)) return 'medium';
-  if (/rtx (40|50)|rx 7[89]|rx 9/.test(r)) return 'ultra';
-  return 'high';
+  let q: QualityName = 'high';
+  if (/swiftshader|llvmpipe|software|basic render/.test(r)) q = 'low';
+  else if (/intel|uhd|iris|adreno|mali|apple m1|vega 8|radeon\(tm\) graphics/.test(r)) q = 'medium';
+  else if (/rtx (40|50)|rx 7[89]|rx 9/.test(r)) q = 'ultra';
+  guessed = q;
+  return q;
+}
+
+/** the preset the game is about to pick, before it exists (the same order as main.ts: ?quality=, stored, GPU guess) */
+export function presetHint(): QualityName {
+  try {
+    const u = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('quality') as QualityName | null : null;
+    if (u && u in QUALITY) return u;
+  } catch { /* no location */ }
+  return storedQuality() ?? guessed ?? 'high';
 }
 
 const KEY = 'bushed.quality';
@@ -76,12 +103,12 @@ export function storeQuality(q: QualityName): void { try { localStorage.setItem(
 
 let applied: Quality | null = null;
 /**
- * the preset in use: the last one applied with applyRuntime, else the game's (window.__game.quality is set before
- * the world is built), else high. Lets the renderer, forest and ground cover read knobs main.ts does not pass.
+ * the preset in use: the game's (window.__game.quality), else the last one applied with applyRuntime, else the one
+ * main.ts is about to pick (presetHint), else high. Lets the renderer, forest and ground cover read knobs main.ts does not pass.
  */
 export function currentQuality(): Quality {
   const g = (globalThis as unknown as { __game?: { quality?: Quality } }).__game;
-  return g?.quality ?? applied ?? QUALITY.high;
+  return g?.quality ?? applied ?? QUALITY[presetHint()] ?? QUALITY.high;
 }
 
 /** apply the runtime knobs to a scene */
@@ -124,4 +151,26 @@ export function setMotionBlur(p: Partial<MotionBlurSettings>): MotionBlurSetting
   if (typeof p.strength === 'number' && isFinite(p.strength)) motionBlur.strength = Math.max(0, Math.min(2, p.strength));
   try { localStorage.setItem(MB_KEY, JSON.stringify(motionBlur)); } catch { /* ignore */ }
   return motionBlur;
+}
+
+// ------------------------------------------------------------------------------------------------ the look
+export interface LookSettings {
+  /** opt-in: the old pixel-art filter (low internal resolution, nearest texels, dither + posterise). Off by default */
+  pixelArt: boolean;
+}
+
+const LOOK_KEY = 'bushed.look';
+/** live look settings, read by the renderer (every resize), the texture helpers and the matte pass (at load) */
+export const look: LookSettings = { pixelArt: false };
+try {
+  const s = JSON.parse(localStorage.getItem(LOOK_KEY) ?? 'null') as Partial<LookSettings> | null;
+  if (s && typeof s.pixelArt === 'boolean') look.pixelArt = s.pixelArt;
+} catch { /* defaults */ }
+try { if (typeof location !== 'undefined' && new URLSearchParams(location.search).has('pixelart')) look.pixelArt = true; } catch { /* no location */ }
+
+/** change (and remember) the look; call game.onResize() after it so the renderer picks the new resolution */
+export function setPixelLook(p: Partial<LookSettings>): LookSettings {
+  if (typeof p.pixelArt === 'boolean') look.pixelArt = p.pixelArt;
+  try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch { /* ignore */ }
+  return look;
 }

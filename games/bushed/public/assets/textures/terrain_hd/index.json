@@ -1,0 +1,151 @@
+[
+ {
+  "set": "terrain_hd",
+  "name": "dirt",
+  "tile": 2.0,
+  "px": 1024,
+  "source": "forest_ground_04",
+  "url": "https://polyhaven.com/a/forest_ground_04",
+  "authors": [
+   "Rico Cilliers",
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "grass",
+  "tile": 2.0,
+  "px": 1024,
+  "source": "forrest_ground_01",
+  "url": "https://polyhaven.com/a/forrest_ground_01",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "gravel",
+  "tile": 2.0,
+  "px": 1024,
+  "source": "gravel_ground_01",
+  "url": "https://polyhaven.com/a/gravel_ground_01",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "leaves",
+  "tile": 2.6,
+  "px": 1024,
+  "source": "leaves_forest_ground",
+  "url": "https://polyhaven.com/a/leaves_forest_ground",
+  "authors": [
+   "Dario Barresi",
+   "Dimitrios Savva"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "lichen",
+  "tile": 2.2,
+  "px": 1024,
+  "source": "mossy_rock",
+  "url": "https://polyhaven.com/a/mossy_rock",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "moss",
+  "tile": 2.0,
+  "px": 1024,
+  "source": "forest_leaves_02",
+  "url": "https://polyhaven.com/a/forest_leaves_02",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "mud",
+  "tile": 1.6,
+  "px": 1024,
+  "source": "mud_forest",
+  "url": "https://polyhaven.com/a/mud_forest",
+  "authors": [
+   "eye-candy.xyz"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "mudruts",
+  "tile": 2.25,
+  "px": 1024,
+  "source": "muddy_tracks",
+  "url": "https://polyhaven.com/a/muddy_tracks",
+  "authors": [
+   "Amal Kumar"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "needles",
+  "tile": 2.2,
+  "px": 1024,
+  "source": "forest_leaves_04",
+  "url": "https://polyhaven.com/a/forest_leaves_04",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "pebbles",
+  "tile": 2.0,
+  "px": 1024,
+  "source": "river_small_rocks",
+  "url": "https://polyhaven.com/a/river_small_rocks",
+  "authors": [
+   "Rico Cilliers",
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "roadruts",
+  "tile": 4.0,
+  "px": 1024,
+  "source": "gravel_ground_01 + forest_ground_04 + forrest_ground_01",
+  "url": "https://polyhaven.com/a/gravel_ground_01",
+  "authors": [
+   "Rico Cilliers",
+   "Rob Tuytel"
+  ],
+  "licence": "CC0",
+  "note": "synthesised road strip: U across the road (ruts 1.3 m apart about the centre), V along it"
+ },
+ {
+  "set": "terrain_hd",
+  "name": "rock",
+  "tile": 2.0,
+  "px": 1024,
+  "source": "rock_08",
+  "url": "https://polyhaven.com/a/rock_08",
+  "authors": [
+   "Rob Tuytel"
+  ],
+  "licence": "CC0"
+ }
+]

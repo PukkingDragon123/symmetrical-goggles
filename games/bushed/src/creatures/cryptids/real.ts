@@ -12,6 +12,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { creatureMaterial, clamp, damp, dampAngle, wrapAngle, type CreatureFx } from '../rig';
 import { dissolve } from '../fade';
+import type { PaintOpts } from '../handpainted';
 import { registerPreload } from '../preload';
 import type { CreatureCtx, GroundItem } from '../types';
 import { daylight, type NewCryptid } from './base';
@@ -22,9 +23,17 @@ export interface RealModel {
   scene: THREE.Object3D;
   clips: Record<string, THREE.AnimationClip>;
   map: THREE.Texture; sd: THREE.Texture;
+  /** the template's skinned mesh (its rest pose guides the hand-paint pass) */
+  mesh: THREE.SkinnedMesh;
 }
 
 const models = new Map<string, RealModel>();
+/** how each real model is hand-painted (handpainted/core.ts) */
+const REAL_PAINT: Record<string, PaintOpts> = {
+  gouger: { style: 'fur', len: 0.05, bead: 0.008 }, hoopsnake: { style: 'scales' }, splintercat: { style: 'fur', len: 0.045, bead: 0.006 },
+  goofus: { style: 'feathers', len: 0.035, bead: 0.005 }, roperite: { style: 'fur', len: 0.05, bead: 0.009 }, hugag: { style: 'fur', len: 0.06, bead: 0.01 },
+  billdad: { style: 'fur', len: 0.035, bead: 0.006 }, wapaloosie: { style: 'fur', len: 0.04, bead: 0.006 },
+};
 const pending = new Map<string, Promise<RealModel>>();
 let loader: GLTFLoader | null = null;
 let flatSd: THREE.DataTexture | null = null;
@@ -51,7 +60,7 @@ export function loadReal(name: string): Promise<RealModel> {
       sd.magFilter = THREE.NearestFilter;
       const clips: Record<string, THREE.AnimationClip> = {};
       for (const c of g.animations) clips[c.name] = c;
-      const m: RealModel = { name, scene: g.scene, clips, map, sd };
+      const m: RealModel = { name, scene: g.scene, clips, map, sd, mesh: mesh as THREE.SkinnedMesh };
       models.set(name, m);
       return m;
     });
@@ -151,7 +160,7 @@ export abstract class RealCryptid implements NewCryptid {
       if ((o as THREE.Bone).isBone) this.bones[o.name] = o as THREE.Bone;
     });
     const sk = mesh as unknown as THREE.SkinnedMesh;
-    const { mat, depth, fx } = creatureMaterial(m.map, m.sd, { shineCol: this.shineColor() });
+    const { mat, depth, fx } = creatureMaterial(m.map, m.sd, { shineCol: this.shineColor(), paint: { mesh: m.mesh, opts: REAL_PAINT[this.modelName] ?? { style: 'fur' }, name: this.modelName } });
     mat.roughness = 1; mat.metalness = 1;
     sk.material = mat; sk.customDepthMaterial = depth;
     sk.castShadow = true; sk.receiveShadow = true; sk.frustumCulled = false;

@@ -1,18 +1,21 @@
-// Texture conventions: every colour texture in BUSHED is high-resolution pixel art. Magnification is NEAREST
-// (crisp texels up close), minification uses mipmaps (no shimmer at distance), colour maps are sRGB.
+// Texture conventions. Round 7: the world is painterly and full resolution: magnification is LINEAR, minification
+// is trilinear with anisotropic filtering (no shimmer at distance), colour maps are sRGB. Only the opt-in pixel-art
+// look (quality.ts `look.pixelArt`) keeps NEAREST magnification; `nearest: true` asks for it explicitly (UI icons,
+// sprite sheets that must stay crisp).
 import * as THREE from 'three';
+import { look } from '../game/quality';
 
 const loader = new THREE.TextureLoader();
 const cache = new Map<string, THREE.Texture>();
 let maxAniso = 8;
-export function setMaxAnisotropy(n: number): void { maxAniso = Math.min(8, n); }
+export function setMaxAnisotropy(n: number): void { maxAniso = Math.min(16, n); }
 
 export interface TexOpts { srgb?: boolean; repeat?: boolean; nearest?: boolean; aniso?: number }
 
 export function applyPixelTex(t: THREE.Texture, o: TexOpts = {}): THREE.Texture {
   const srgb = o.srgb ?? true;
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-  t.magFilter = (o.nearest ?? true) ? THREE.NearestFilter : THREE.LinearFilter;
+  t.magFilter = (o.nearest ?? look.pixelArt) ? THREE.NearestFilter : THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = o.aniso ?? maxAniso;

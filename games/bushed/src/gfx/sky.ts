@@ -24,19 +24,19 @@ interface Key {
 
 // colour script. Sunrise ~5.5, sunset ~19.5 (late summer, 49 N)
 const KEYS: Key[] = [
-  { h: 0, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.10, 0.13, 0.24], hemiG: [0.02, 0.022, 0.03], hemiI: 0.38, fogD: 0.012, exp: 1.75, stars: 1, sat: 0.62, lift: [0.0, 0.005, 0.013], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
-  { h: 4.2, zen: [0.006, 0.009, 0.022], mid: [0.01, 0.014, 0.03], hor: [0.026, 0.028, 0.05], glow: [0.04, 0.03, 0.05], fog: [0.02, 0.022, 0.034], sun: [0.42, 0.52, 0.82], sunI: 0.26, hemiS: [0.10, 0.12, 0.22], hemiG: [0.02, 0.02, 0.028], hemiI: 0.38, fogD: 0.012, exp: 1.65, stars: 0.9, sat: 0.62, lift: [0.0, 0.006, 0.02], mist: 0.45, air: 0.4, warm: -0.2, con: 1.04 },
-  { h: 5.0, zen: [0.03, 0.045, 0.10], mid: [0.08, 0.08, 0.14], hor: [0.30, 0.20, 0.22], glow: [0.55, 0.26, 0.18], fog: [0.14, 0.12, 0.15], sun: [1.0, 0.5, 0.36], sunI: 0.3, hemiS: [0.20, 0.20, 0.32], hemiG: [0.05, 0.045, 0.045], hemiI: 0.45, fogD: 0.012, exp: 1.3, stars: 0.35, sat: 0.78, lift: [0.008, 0.0, 0.022], mist: 0.6, air: 0.8, warm: 0.0, con: 1.04 },
-  { h: 5.8, zen: [0.12, 0.18, 0.34], mid: [0.36, 0.34, 0.44], hor: [0.92, 0.60, 0.46], glow: [1.0, 0.56, 0.32], fog: [0.40, 0.33, 0.39], sun: [1.0, 0.58, 0.36], sunI: 1.3, hemiS: [0.36, 0.36, 0.48], hemiG: [0.10, 0.08, 0.07], hemiI: 0.55, fogD: 0.008, exp: 1.0, stars: 0.05, sat: 0.9, lift: [0.012, 0.0, 0.02], mist: 0.55, air: 1.0, warm: 0.45, con: 1.06 },
-  { h: 7.0, zen: [0.18, 0.32, 0.60], mid: [0.42, 0.52, 0.68], hor: [0.82, 0.74, 0.64], glow: [1.0, 0.80, 0.58], fog: [0.62, 0.62, 0.62], sun: [1.0, 0.80, 0.60], sunI: 2.4, hemiS: [0.45, 0.52, 0.66], hemiG: [0.16, 0.14, 0.10], hemiI: 0.72, fogD: 0.0075, exp: 1.0, stars: 0, sat: 0.94, lift: [0.0, 0.004, 0.012], mist: 0.55, air: 0.75, warm: 0.3, con: 1.06 },
-  { h: 9.0, zen: [0.18, 0.36, 0.70], mid: [0.38, 0.54, 0.76], hor: [0.68, 0.76, 0.84], glow: [0.86, 0.84, 0.80], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.92, 0.80], sunI: 3.0, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 0.82, fogD: 0.006, exp: 1.0, stars: 0, sat: 0.95, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.06 },
-  { h: 13, zen: [0.17, 0.35, 0.70], mid: [0.36, 0.53, 0.76], hor: [0.66, 0.75, 0.82], glow: [0.82, 0.84, 0.84], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.96, 0.88], sunI: 3.25, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 0.85, fogD: 0.0055, exp: 1.0, stars: 0, sat: 0.96, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.05, con: 1.05 },
-  { h: 16.4, zen: [0.18, 0.34, 0.64], mid: [0.40, 0.52, 0.70], hor: [0.78, 0.76, 0.70], glow: [0.98, 0.86, 0.66], fog: [0.64, 0.64, 0.60], sun: [1.0, 0.88, 0.70], sunI: 3.0, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 0.8, fogD: 0.006, exp: 1.0, stars: 0, sat: 0.97, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.4, warm: 0.3, con: 1.07 },
-  { h: 18.1, zen: [0.20, 0.31, 0.56], mid: [0.48, 0.50, 0.60], hor: [0.96, 0.76, 0.54], glow: [1.0, 0.68, 0.38], fog: [0.66, 0.58, 0.52], sun: [1.0, 0.72, 0.42], sunI: 2.9, hemiS: [0.44, 0.46, 0.58], hemiG: [0.22, 0.15, 0.09], hemiI: 0.68, fogD: 0.0075, exp: 1.02, stars: 0, sat: 1.05, lift: [0.006, 0.0, 0.016], mist: 0.0, air: 1.0, warm: 0.7, con: 1.09 },
-  { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.42, 0.34, 0.44], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.50, 0.42, 0.52], sun: [1.0, 0.46, 0.20], sunI: 2.0, hemiS: [0.36, 0.32, 0.44], hemiG: [0.17, 0.10, 0.07], hemiI: 0.6, fogD: 0.008, exp: 1.08, stars: 0, sat: 1.06, lift: [0.014, 0.0, 0.02], mist: 0.1, air: 1.0, warm: 0.75, con: 1.08 },
-  { h: 19.9, zen: [0.05, 0.06, 0.16], mid: [0.18, 0.12, 0.24], hor: [0.62, 0.26, 0.26], glow: [0.86, 0.30, 0.14], fog: [0.22, 0.17, 0.22], sun: [1.0, 0.38, 0.22], sunI: 0.5, hemiS: [0.24, 0.20, 0.34], hemiG: [0.06, 0.05, 0.05], hemiI: 0.52, fogD: 0.0095, exp: 1.22, stars: 0.12, sat: 0.95, lift: [0.016, 0.0, 0.03], mist: 0.25, air: 0.7, warm: 0.3, con: 1.06 },
-  { h: 20.9, zen: [0.012, 0.018, 0.045], mid: [0.025, 0.03, 0.07], hor: [0.07, 0.07, 0.12], glow: [0.16, 0.08, 0.10], fog: [0.04, 0.042, 0.065], sun: [0.42, 0.52, 0.82], sunI: 0.28, hemiS: [0.12, 0.13, 0.25], hemiG: [0.025, 0.022, 0.03], hemiI: 0.42, fogD: 0.012, exp: 1.5, stars: 0.75, sat: 0.7, lift: [0.0, 0.005, 0.014], mist: 0.15, air: 0.45, warm: -0.15, con: 1.04 },
-  { h: 24, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.10, 0.13, 0.24], hemiG: [0.02, 0.022, 0.03], hemiI: 0.38, fogD: 0.012, exp: 1.75, stars: 1, sat: 0.62, lift: [0.0, 0.005, 0.013], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
+  { h: 0, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.11, 0.15, 0.28], hemiG: [0.02, 0.022, 0.03], hemiI: 0.45, fogD: 0.012, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
+  { h: 4.2, zen: [0.006, 0.009, 0.022], mid: [0.01, 0.014, 0.03], hor: [0.026, 0.028, 0.05], glow: [0.04, 0.03, 0.05], fog: [0.02, 0.022, 0.034], sun: [0.42, 0.52, 0.82], sunI: 0.26, hemiS: [0.10, 0.12, 0.22], hemiG: [0.02, 0.02, 0.028], hemiI: 0.42, fogD: 0.012, exp: 1.65, stars: 0.9, sat: 0.62, lift: [0.002, 0.006, 0.018], mist: 0.45, air: 0.4, warm: -0.2, con: 1.04 },
+  { h: 5.0, zen: [0.03, 0.045, 0.10], mid: [0.08, 0.08, 0.14], hor: [0.34, 0.24, 0.24], glow: [0.55, 0.26, 0.18], fog: [0.13, 0.13, 0.17], sun: [1.0, 0.5, 0.36], sunI: 0.3, hemiS: [0.22, 0.23, 0.34], hemiG: [0.05, 0.045, 0.045], hemiI: 0.45, fogD: 0.012, exp: 1.3, stars: 0.35, sat: 0.78, lift: [0.004, 0.003, 0.016], mist: 0.6, air: 0.8, warm: 0.0, con: 1.04 },
+  { h: 5.8, zen: [0.12, 0.18, 0.34], mid: [0.36, 0.36, 0.46], hor: [0.92, 0.60, 0.46], glow: [1.0, 0.56, 0.32], fog: [0.42, 0.4, 0.43], sun: [1.0, 0.58, 0.36], sunI: 1.3, hemiS: [0.4, 0.42, 0.52], hemiG: [0.10, 0.08, 0.07], hemiI: 0.75, fogD: 0.008, exp: 0.94, stars: 0.05, sat: 0.9, lift: [0.006, 0.004, 0.012], mist: 0.45, air: 0.8, warm: 0.45, con: 1.02 },
+  { h: 7.0, zen: [0.18, 0.32, 0.60], mid: [0.42, 0.52, 0.68], hor: [0.82, 0.74, 0.64], glow: [1.0, 0.80, 0.58], fog: [0.64, 0.64, 0.62], sun: [1.0, 0.80, 0.60], sunI: 2.4, hemiS: [0.45, 0.52, 0.66], hemiG: [0.16, 0.14, 0.10], hemiI: 0.95, fogD: 0.006, exp: 1.0, stars: 0, sat: 0.94, lift: [0.0, 0.004, 0.012], mist: 0.4, air: 0.75, warm: 0.3, con: 1.03 },
+  { h: 9.0, zen: [0.18, 0.36, 0.70], mid: [0.38, 0.54, 0.76], hor: [0.68, 0.76, 0.84], glow: [0.86, 0.84, 0.80], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.92, 0.80], sunI: 3.0, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 1.05, fogD: 0.0042, exp: 1.0, stars: 0, sat: 0.95, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.03 },
+  { h: 13, zen: [0.17, 0.35, 0.70], mid: [0.36, 0.53, 0.76], hor: [0.66, 0.75, 0.82], glow: [0.82, 0.84, 0.84], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.96, 0.88], sunI: 3.25, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 1.1, fogD: 0.0036, exp: 1.0, stars: 0, sat: 0.98, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.05, con: 1.02 },
+  { h: 16.4, zen: [0.18, 0.34, 0.64], mid: [0.40, 0.52, 0.70], hor: [0.78, 0.76, 0.70], glow: [0.98, 0.86, 0.66], fog: [0.64, 0.64, 0.60], sun: [1.0, 0.88, 0.70], sunI: 3.0, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 1.05, fogD: 0.0042, exp: 1.0, stars: 0, sat: 0.97, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.3, con: 1.03 },
+  { h: 18.1, zen: [0.20, 0.31, 0.56], mid: [0.44, 0.5, 0.62], hor: [0.96, 0.76, 0.54], glow: [1.0, 0.68, 0.38], fog: [0.66, 0.6, 0.52], sun: [1.0, 0.72, 0.42], sunI: 2.9, hemiS: [0.44, 0.46, 0.58], hemiG: [0.22, 0.15, 0.09], hemiI: 0.95, fogD: 0.0052, exp: 1.02, stars: 0, sat: 1.05, lift: [0.006, 0.003, 0.01], mist: 0.0, air: 0.7, warm: 0.6, con: 1.04 },
+  { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.36, 0.38, 0.5], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.58, 0.47, 0.42], sun: [1.0, 0.46, 0.20], sunI: 2.0, hemiS: [0.4, 0.38, 0.48], hemiG: [0.17, 0.10, 0.07], hemiI: 0.8, fogD: 0.0062, exp: 1.08, stars: 0, sat: 1.06, lift: [0.008, 0.004, 0.012], mist: 0.1, air: 0.8, warm: 0.75, con: 1.04 },
+  { h: 19.9, zen: [0.05, 0.06, 0.16], mid: [0.13, 0.14, 0.26], hor: [0.62, 0.32, 0.24], glow: [0.86, 0.30, 0.14], fog: [0.17, 0.16, 0.21], sun: [1.0, 0.38, 0.22], sunI: 0.5, hemiS: [0.24, 0.24, 0.38], hemiG: [0.06, 0.05, 0.05], hemiI: 0.6, fogD: 0.0095, exp: 1.22, stars: 0.12, sat: 0.95, lift: [0.006, 0.006, 0.02], mist: 0.25, air: 0.7, warm: 0.3, con: 1.06 },
+  { h: 20.9, zen: [0.012, 0.018, 0.045], mid: [0.025, 0.03, 0.07], hor: [0.07, 0.07, 0.12], glow: [0.16, 0.08, 0.10], fog: [0.04, 0.042, 0.065], sun: [0.42, 0.52, 0.82], sunI: 0.28, hemiS: [0.13, 0.15, 0.28], hemiG: [0.025, 0.022, 0.03], hemiI: 0.48, fogD: 0.012, exp: 1.6, stars: 0.75, sat: 0.7, lift: [0.002, 0.006, 0.016], mist: 0.15, air: 0.45, warm: -0.15, con: 1.04 },
+  { h: 24, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.11, 0.15, 0.28], hemiG: [0.02, 0.022, 0.03], hemiI: 0.45, fogD: 0.012, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
 ];
 
 const NUM_KEYS = ['sunI', 'hemiI', 'fogD', 'exp', 'stars', 'sat', 'mist', 'air', 'warm', 'con'] as const;
@@ -104,13 +104,18 @@ vec3 skyColor(vec3 d, float detail) {
     float mw = exp(-md * md * 22.0) * (0.35 + 0.65 * skFbm(mq * 1.7)) * (1.0 - 0.75 * smoothstep(0.0, 0.1, abs(md + 0.06 * (skVn(mq * 3.0) - 0.5))) * skVn(mq * 2.3));
     col += vec3(0.05, 0.055, 0.075) * mw * uStars * smoothstep(0.0, 0.25, y) * detail;
     if (detail > 0.5) {
+      // stars: round points (a soft disc around a jittered centre in each cell), a few bright, most faint
       vec3 cell = floor(d * 280.0);
       float sh = skH31(cell);
       float st = step(0.9935 - mw * 0.006, sh);
-      float mag = pow(skH31(cell + 7.1), 6.0) * 2.4 + 0.12;
-      vec3 tint = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.86, 0.68), skH31(cell + 3.3));
-      float tw = 0.65 + 0.35 * sin(uTime * (1.5 + 3.0 * skH31(cell + 1.9)) + sh * 60.0);
-      col += tint * st * mag * tw * uStars * smoothstep(0.02, 0.22, y) * (1.0 - 0.6 * uCloud);
+      if (st > 0.5) {
+        vec3 cc = normalize((cell + 0.5 + (vec3(skH31(cell + 1.3), skH31(cell + 2.7), skH31(cell + 5.1)) - 0.5) * 0.5) / 280.0);
+        float r = length(d - cc) * 280.0;
+        float mag = pow(skH31(cell + 7.1), 6.0) * 2.4 + 0.12;
+        vec3 tint = mix(vec3(0.75, 0.82, 1.0), vec3(1.0, 0.86, 0.68), skH31(cell + 3.3));
+        float tw = 0.65 + 0.35 * sin(uTime * (1.5 + 3.0 * skH31(cell + 1.9)) + sh * 60.0);
+        col += tint * exp(-r * r * 9.0) * mag * 1.6 * tw * uStars * smoothstep(0.02, 0.22, y) * (1.0 - 0.6 * uCloud);
+      }
     }
     // moon: a phased disc with maria, and a soft halo
     float mm = dot(d, uMoonDir);
@@ -147,24 +152,39 @@ vec3 skyColor(vec3 d, float detail) {
       col += acc * 0.036 * uAurora * smoothstep(0.03, 0.2, y) * (1.0 - 0.85 * uCloud);
     }
   }
-  // clouds: a drifting deck with sun-lit edges and silver linings, plus high cirrus that catch the sunset
+  // clouds: a domain-warped cumulus deck lit by a short march toward the sun (bright sun-side tops, grey bellies,
+  // silver linings around the sun, warm undersides at sunset), dissolving into haze toward the horizon, plus high
+  // cirrus that catch the sunrise and sunset
   if (y > 0.0) {
-    vec2 cp = d.xz / (y + 0.1) * 1.15 + vec2(uTime * 0.0045, uTime * 0.0017);
-    float n = skFbm(cp);
-    float cov = smoothstep(0.6 - uCloud * 0.42, 0.95 - uCloud * 0.22, n);
-    float n2 = skFbm(cp + sz * 0.16);
-    float shade = clamp((n - n2) * 5.0 + 0.45, 0.0, 1.0);
-    vec3 cc = mix(uCloudDark, uCloudLit, shade);
-    cc += uSunCol * pow(mu, 10.0) * (1.0 - smoothstep(0.4, 0.9, cov)) * 1.4 * uSunVis;
+    float hz = y + 0.06;
+    vec2 cp = d.xz / hz * 0.62 + vec2(uTime * 0.0045, uTime * 0.0017);
+    vec2 wq = vec2(skFbm(cp * 0.55 + 3.1), skFbm(cp * 0.55 - 7.4)) - 0.5;
+    vec2 q = cp + wq * 1.1;
+    float base = skFbm(q);
+    float thr = 0.6 - uCloud * 0.36;
+    float soft = 0.2 + uCloud * 0.12;
+    float dens = smoothstep(thr, thr + soft, base);
+    if (dens > 0.002) {
+      vec2 sdir = sz * 0.16;
+      float occ = 0.0;
+      for (int i = 1; i <= 3; i++) occ += smoothstep(thr, thr + soft, skFbm(q + sdir * float(i)));
+      float light = exp(-occ * 0.75);
+      float powder = 1.0 - exp(-dens * 4.0);
+      vec3 cc = mix(uCloudDark, uCloudLit, clamp(light * (0.45 + 0.55 * powder) + 0.12, 0.0, 1.0));
+      // thin edges glow toward the sun (silver lining), more at low sun
+      cc += uSunCol * (pow(mu, 5.0) * 0.6 + pow(mu, 30.0) * 1.2) * (1.0 - dens) * smoothstep(0.0, 0.3, dens) * uSunVis * (0.4 + 0.6 * light);
+      // far clouds take the horizon's haze
+      cc = mix(cc, mix(uHor, uGlow, pow(max(az, 0.0), 3.0) * 0.5), (1.0 - smoothstep(0.0, 0.22, y)) * 0.55);
+      col = mix(col, cc, dens * smoothstep(0.0, 0.06, y) * 0.96);
+    }
     vec2 ci = d.xz / (y + 0.05) * vec2(0.5, 2.4) + vec2(uTime * 0.002, 0.0);
-    float cir = smoothstep(0.55, 0.85, skFbm(ci)) * uCirrus * smoothstep(0.02, 0.2, y) * (1.0 - smoothstep(0.5, 0.9, y));
-    col = mix(col, mix(uCloudLit, uGlow * 1.2, 0.6), cir * 0.55);
-    col = mix(col, cc, cov * smoothstep(0.0, 0.12, y) * 0.92);
+    float cir = smoothstep(0.55, 0.85, skFbm(ci)) * uCirrus * smoothstep(0.02, 0.2, y) * (1.0 - smoothstep(0.5, 0.9, y)) * (1.0 - dens);
+    col = mix(col, mix(uCloudLit, uGlow * 1.2, 0.6), cir * 0.5);
   }
   // sun disc (on top of thin cloud, hidden by thick)
   col += uSunCol * smoothstep(0.99935, 0.99968, mu) * 20.0 * uSunVis * step(-0.01, y);
   // horizon and below melt into the fog (the treeline disappears into haze)
-  col = mix(col, uFog, 1.0 - smoothstep(-0.04, 0.09, y));
+  col = mix(col, uFog, 1.0 - smoothstep(-0.05, 0.05, y));
   return col;
 }
 `;
@@ -308,7 +328,10 @@ export class Sky {
     // cloud shading: sun-lit tops warm at golden hour, pink-orange undersides at sunset, dark grey in rain
     const lowSun = 1 - THREE.MathUtils.smoothstep(sy, 0.0, 0.35);
     u.uCloudLit.value.copy(u.uHor.value).lerp(u.uGlow.value, 0.35 + 0.5 * lowSun).multiplyScalar(1.05 + 0.25 * dayAmt * (1 - cloud));
-    u.uCloudDark.value.copy(u.uMid.value).lerp(u.uZen.value, 0.3).multiplyScalar(0.8 - 0.25 * cloud);
+    // cloud bellies: the sky's blue softened toward a neutral grey of the horizon's brightness (real cumulus bases
+    // read grey-blue, never saturated blue)
+    const hl = u.uHor.value.r * 0.3 + u.uHor.value.g * 0.55 + u.uHor.value.b * 0.15;
+    u.uCloudDark.value.copy(u.uMid.value).lerp(u.uZen.value, 0.3).lerp(this.tmpColor.setRGB(hl, hl, hl * 1.04), 0.45).multiplyScalar(0.78 - 0.25 * cloud);
     if (dayAmt < 0.5) { u.uCloudLit.value.lerp(this.fogColor, (0.5 - dayAmt) * 1.4); u.uCloudDark.value.lerp(u.uZen.value, (0.5 - dayAmt)); }
     this.dome.position.copy(focus);
 
@@ -349,7 +372,9 @@ export class Sky {
     grade.shafts = 0.7 * (1 - cloud * 0.75) * (0.4 + 0.6 * k.air);
     grade.mie = 0.4 * (1 - 0.5 * cloud) * (1 + weather.fog);
     grade.air = k.air * (1 - 0.6 * cloud) * (1 + 0.5 * weather.fog);
-    grade.bloom = 0.45 + 0.4 * this.darkness;
+    grade.bloom = 0.4 + 0.4 * this.darkness;
+    // aerial perspective by day (the probe is dark at night: the fog does the work then), stronger in haze
+    grade.aerial = (0.32 + 0.25 * weather.fog) * dayAmt * (1 - 0.4 * rain);
   }
 
   private tmpColor = new THREE.Color();

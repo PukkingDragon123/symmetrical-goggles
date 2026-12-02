@@ -1,9 +1,12 @@
 // The opening of the game, written as scripted beats on the Director:
 //   menu   - a night on the porch with a beer by the fire; the options are things on the stump beside you
-//   intro  - three weeks earlier: the drive in as a film (cinematic/opening.ts: the will on the seat, Pépère's
-//            letter read over it), Pruneau's store and Grandpa's friends, then up the logging road to his cabin:
-//            his note, the axe in the block, the flagged spruce, the first fire, and the thing at the woodpile
-//            that wants your axe handle. Each beat puts its objective up top-left (src/ui/objectives.ts).
+//   intro  - three weeks earlier: golden hour in Grosnez, the town at the far end of the highway, as a film
+//            (cinematic/opening.ts: the crane down past Boog the roadside giant onto your truck, the will on the
+//            seat, Pépère's letter read over it, the phone on the dash lighting up), then Boogle Maps' driving lesson
+//            out of town (cinematic/tutorial.ts: key, gears, gas, brake, handbrake, turning, headlights, the route
+//            east along the gravel to Kettle Lake), Pruneau's store and Grandpa's friends, then up the logging road
+//            to his cabin: his note, the axe in the block, the flagged spruce, the first fire, and the thing at the
+//            woodpile that wants your axe handle. Each beat puts its objective up top-left (src/ui/objectives.ts).
 import * as THREE from 'three';
 import type { Game } from './game';
 import type { Director } from './director';
@@ -14,7 +17,8 @@ import { registerInteractable, unregisterInteractable } from './interact';
 import { paintPaper, paperMesh } from '../ui/paper';
 import { RAY_NOTE } from './story';
 import { NPCS } from './npcs';
-import { playOpening } from './cinematic/opening';
+import { playOpening, ensurePhone } from './cinematic/opening';
+import { drivingLesson } from './cinematic/tutorial';
 import { kettleSign } from './cinematic/props';
 import { installObjectives, setObjective, completeObjective, tickObjective } from '../ui/objectives';
 import { hasSave } from './save';
@@ -179,10 +183,12 @@ const headOf = (id: string, out: THREE.Vector3): THREE.Vector3 | null => {
 export async function runIntro(game: Game, d: Director): Promise<void> {
   installObjectives(game);
   game.day = 0;
-  // the drive in, as a film (cinematic/opening.ts): it ends with you on your feet outside Pruneau's
+  // Grosnez at golden hour, as a film (cinematic/opening.ts): it ends with you in the driver's seat, engine off,
+  // the phone lit up on the dash; then Boog's driving lesson takes you out of town and east to Pruneau's
   await playOpening(game, d);
   game.flags.add('opening_seen');
   game.journal.sawCritter('hound');
+  await drivingLesson(game, d, ensurePhone(game));
 
   // ---- Pruneau's: Gérard behind the counter, Odile at the post wicket with what Pépère left her for you
   const metGerard = () => game.flags.has('met_gerard');
@@ -201,7 +207,8 @@ export async function runIntro(game: Game, d: Director): Promise<void> {
       return storeDoor ? storeDoor.getWorldPosition(pin) : pin.set(SPOTS.store.x, heightAt(SPOTS.store.x, SPOTS.store.z) + 1, SPOTS.store.z);
     },
   });
-  await d.sleep(1.5);
+  await d.until(() => game.mode === 'walk');
+  await d.sleep(0.8);
   think('Pruneau\'s. The lights are on. He said they\'d be expecting me.', 4);
   await d.until(() => {
     if (metGerard() && !shopSteps[0].done) { shopSteps[0].done = true; tickObjective('gerard'); }

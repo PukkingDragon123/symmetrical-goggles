@@ -151,7 +151,7 @@ export class Hodag extends Cryptid {
   private bluffs = 0; private provoked = false; private calmUntil = -1; private lastBellow = -99; private lastStink = -99; private lastGrunt = 0;
   constructor(o: { pos?: THREE.Vector3; heading?: number } = {}) {
     const m = hodagModel();
-    super(m, hodagClips(m.bones), { pos: o.pos, heading: o.heading, shineCol: 0xe8d070, legs: [
+    super(m, hodagClips(m.bones), { pos: o.pos, heading: o.heading, shineCol: 0xe8d070, paint: { style: 'scales', len: 0.02, bead: 0.008 }, name: 'hodag', legs: [
       { up: 'fuL', lo: 'flL', foot: 'ffL', fore: true }, { up: 'fuR', lo: 'flR', foot: 'ffR', fore: true },
       { up: 'huL', lo: 'hlL', foot: 'hfL' }, { up: 'huR', lo: 'hlR', foot: 'hfR' }] });
     this.object.name = 'Hodag';

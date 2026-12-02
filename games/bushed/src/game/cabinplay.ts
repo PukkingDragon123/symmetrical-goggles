@@ -55,6 +55,8 @@ export class CabinPlay {
         break;
       }
       case 'sleep': this.sleep(); break;
+      // r7-cabin: looking at the cabin's things (photos, letters, traps...): a thought line from the hit volume
+      case 'look': { const text = (ctx as InteractCtx & { text?: string }).text; if (text) think(text, 4); break; }
       case 'sit_bench': case 'sit_porch': case 'sit_firepit': this.sit(ctx.point); break;
     }
   }

@@ -2,7 +2,7 @@
 // available), nags while it's open, and pays when you come back with it done: money, a page for the book, or a
 // recipe card. State lives in game.flags: st:q:<chain>:<step>:on / :ready / :done.
 import type { Game } from '../game';
-import { npcTalkHooks, NPCS, type Npc } from '../npcs';
+import { npcTalkHooks, NPCS, type Npc, type Line } from '../npcs';
 import { has, set, noted, think } from './kit';
 
 export interface QStep {
@@ -11,15 +11,15 @@ export interface QStep {
   todo: string;
   /** offered only once this holds */
   requires?: (g: Game) => boolean;
-  /** what they say when they ask */
-  give: string[];
+  /** what they say when they ask (stage directions and choices welcome: src/game/npcs.ts) */
+  give: Line[];
   /** what they say while it's open */
   nag?: string[];
   /** is it done? (checked when you talk to them, and every second for the "they'll want to know" thought) */
   done: (g: Game) => boolean;
   /** on hand-in: take the goods */
   take?: (g: Game) => void;
-  thanks: string[];
+  thanks: Line[];
   reward?: (g: Game) => void;
   /** once, when offered (spawn the thing to find, move somebody) */
   start?: (g: Game) => void;
@@ -41,17 +41,17 @@ export function current(g: Game, c: Chain): QStep | null { return c.steps.find((
 export function isOn(g: Game, c: Chain, s: QStep): boolean { return has(g, key(c, s, 'on')) && !has(g, key(c, s, 'done')); }
 export function isDone(g: Game, chain: string, step: string): boolean { return has(g, `q:${chain}:${step}:done`); }
 
-function complete(g: Game, c: Chain, s: QStep, n: Npc, pre: string[] = []): void {
+function complete(g: Game, c: Chain, s: QStep, n: Npc, pre: Line[] = []): void {
   s.take?.(g);
   set(g, key(c, s, 'done'));
   n.say([...pre, ...s.thanks]);
   // the reward lands with the last line of thanks ("Here: my dad's flapjacks"), not before
   const lines = [...pre, ...s.thanks];
-  const delay = lines.slice(0, -1).reduce((t, l) => t + Math.min(9, 2.2 + l.split(/\s+/).length * 0.3) + 0.6, 0);
+  const delay = lines.slice(0, -1).reduce((t, l) => t + (typeof l === 'string' ? Math.min(9, 2.2 + l.split(/\s+/).length * 0.3) + 0.6 : 4), 0);
   setTimeout(() => { s.reward?.(g); noted(g, `${c.who}: ${s.todo.charAt(0).toLowerCase()}${s.todo.slice(1)}. Done.`); }, (delay + 0.8) * 1000);
 }
 
-function talk(g: Game, n: Npc): string[] | null {
+function talk(g: Game, n: Npc): Line[] | null {
   for (const c of CHAINS) {
     const s = current(g, c);
     if (!s) continue;

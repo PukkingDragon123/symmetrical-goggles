@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { Game } from '../game';
 import type { Block } from '../../ui/paper';
 import { paintPaper, paperMesh } from '../../ui/paper';
-import { hud } from '../../ui/hud';
+import { floatText } from '../../ui/float';
 import { audio } from '../../audio/audio';
 import { heightAt } from '../../world/layout';
 import { physics, RAPIER, GROUP, groups } from '../../physics/physics';
@@ -32,10 +32,11 @@ export function setNum(g: Game, key: string, v: number): void {
 }
 
 // ---------------------------------------------------------------------------------------------- words
-export const think = (t: string, s = 3.5): void => hud.say(`<i>${t}</i>`, s);
-/** the journal got something new (Gacha Garage's "to-do list updated", in this game's voice) */
+/** a thought of the story's own: it goes ahead of the everyday grumbles in the thought lane */
+export const think = (t: string, s = 3.5): void => floatText.say(t, { dur: s, priority: 2 });
+/** the journal got something new (Gacha Garage's "to-do list updated", in this game's voice): a toast, top right */
 export function noted(g: Game, what: string): void {
-  hud.say(`<i>${what}</i>`, 3.2);
+  floatText.toast(what, 'book', 4.2);
   g.sound('pencil_scribble', undefined, 0.35);
   storyDirty = true;
 }
@@ -53,12 +54,12 @@ export function giveRecipe(g: Game, id: string, from: string): void {
   if (!set(g, `recipe:${id}`)) return;
   g.events.emit('recipe', { id, from });
   g.sound('paper_rustle', undefined, 0.7);
-  hud.say(`<i>A recipe card: ${RECIPE_NAMES[id] ?? id}, in ${from}'s hand.</i>`, 4);
+  floatText.toast(`A recipe card: <b>${RECIPE_NAMES[id] ?? id}</b>, in ${from}'s hand.`, 'card', 4.5);
 }
 export function pay(g: Game, dollars: number): void {
   g.inv.money += dollars;
   g.sound('coins', undefined, 0.7);
-  hud.say(`<i>$${dollars}.</i>`, 2);
+  floatText.toast(`<b>$${dollars}</b> from the job.`, 'coin', 2.8);
 }
 /** one of Ray's pages (or somebody's) goes back into the book */
 export function foundPage(g: Game, id: string, title: string): void {

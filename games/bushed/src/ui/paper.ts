@@ -80,8 +80,18 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   }
   // text
   let y = style === 'notebook' || style === 'journal' ? 64 : 44;
-  const fontOf = (b: Block) => (b.t === 'h' ? '32px Alagard, monospace' : '16px Alagard, monospace');
-  const lh = (b: Block) => (b.t === 'h' ? 34 : 20);
+  // each hand its own face (Ray in Caveat, Délima in IM Fell, notices typed, kids in Patrick Hand); print in IM Fell
+  const scale = W / 384;
+  const HANDS: Record<string, [face: string, h: number, p: number]> = {
+    caveat: ['Caveat, cursive', 34, 23], apple: ['HomemadeApple, cursive', 24, 15], patrick: ['PatrickHand, sans-serif', 30, 19],
+    type: ['SpecialElite, monospace', 25, 15], fell: ['IMFell, serif', 30, 18], print: ['IMFell, serif', 30, 18],
+  };
+  const sizeOf = (b: Block) => {
+    const [, h, p] = HANDS[b.hand ?? 'print'] ?? HANDS.print;
+    return (b.t === 'h' ? h : b.t === 'small' ? p * 0.82 : b.t === 'sig' ? p * 1.12 : p) * scale;
+  };
+  const fontOf = (b: Block) => `${b.t === 'h' && (b.hand === 'type' || !b.hand) ? 'bold ' : ''}${sizeOf(b).toFixed(1)}px ${(HANDS[b.hand ?? 'print'] ?? HANDS.print)[0]}`;
+  const lh = (b: Block) => Math.round(sizeOf(b) * (b.t === 'h' ? 1.15 : 1.22));
   for (const b of blocks) {
     if (b.t === 'gap') { y += b.h ?? 14; continue; }
     if (b.t === 'line') { g.strokeStyle = 'rgba(30,30,40,0.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(left, y - 8); g.lineTo(W - left, y - 6); g.stroke(); y += 10; continue; }
@@ -109,10 +119,6 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
     if (line) flush(line);
     if (b.t === 'h') y += 4;
   }
-  // quantise lightly for the pixel look
-  const q = g.getImageData(0, 0, W, H);
-  for (let i = 0; i < q.data.length; i += 4) for (let k = 0; k < 3; k++) q.data[i + k] = Math.round(q.data[i + k] / 6) * 6;
-  g.putImageData(q, 0, 0);
   return c;
 }
 
@@ -127,6 +133,8 @@ export function paperMesh(canvas: HTMLCanvasElement, widthM = 0.216): THREE.Mesh
   }
   geo.computeVertexNormals();
   const tex = canvasTex(canvas);
+  // ink on paper reads smooth up close: linear, mipmapped, anisotropic (no pixel look on the words)
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true;
   return m;

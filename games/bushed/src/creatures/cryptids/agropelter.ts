@@ -148,7 +148,7 @@ export class Agropelter extends Cryptid {
   private released = false; private lastGift = -999; private fetchId: string | null = null; private pv = new THREE.Vector3(); private pPrev = new THREE.Vector3();
   private lidAxis: THREE.Vector3[];
   constructor(o: { pos?: THREE.Vector3; heading?: number } = {}) {
-    super(agropelterModel(), agropelterClips(agropelterBones()), { pos: o.pos, heading: o.heading, shineCol: 0xffb050, fur: AG_FUR_SPEC,
+    super(agropelterModel(), agropelterClips(agropelterBones()), { pos: o.pos, heading: o.heading, shineCol: 0xffb050, fur: AG_FUR_SPEC, paint: { style: 'fur', len: 0.035, bead: 0.005 }, name: 'agropelter',
       legs: [{ up: 'thighL', lo: 'shinL', foot: 'footL' }, { up: 'thighR', lo: 'shinR', foot: 'footR' }] });
     this.object.name = 'Agropelter';
     this.holeYaw = o.heading ?? 0;
@@ -158,7 +158,7 @@ export class Agropelter extends Cryptid {
     this.manualSpeed = { walk: 0.7 };
     this.shineK = 1.6;
     // the snag: a static skinned mesh on one bone (so it shares the creature material and its dissolve-free page)
-    const sm = SM.get(), sk = new Skel(sm.bones), { mat, depth } = creatureMaterial(sm.tex, sm.sd);
+    const sm = SM.get(), sk = new Skel(sm.bones), { mat, depth } = creatureMaterial(sm.tex, sm.sd, { paint: { geo: sm.geo, opts: { style: 'hair', len: 0.12, width: 0.012, bead: 0 }, name: 'agropelter snag' } });
     this.snag = sk.mesh(sm.geo, mat); this.snag.name = 'agropelterSnag'; this.snag.castShadow = true; this.snag.receiveShadow = true; this.snag.customDepthMaterial = depth; this.snag.frustumCulled = false;
     this.object.add(this.snag);
     this.lidAxis = [1, -1].map((s) => new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(s * AG_EYE_AX[0], AG_EYE_AX[1], AG_EYE_AX[2])).normalize());

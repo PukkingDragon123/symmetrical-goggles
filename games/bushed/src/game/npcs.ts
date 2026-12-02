@@ -4,9 +4,12 @@
 // polite.
 //
 // Every line is voiced (src/audio/voice: gibberish shaped from the words, each person's own slightly wrong voice)
-// and the mouth moves with it. Talking to someone (E) eases the camera into a close-up of their face with the line
-// typed out under it (src/game/talk); E / click skips ahead, walking away leaves. Holding something they want, E
-// gives it to them (they may trade something back); right click just talks. Food held out with a click is an offer.
+// and the mouth moves with it. Talking to someone (E) turns into a scene from a film (src/game/talk): the camera
+// cuts with the lines (over your shoulder, the reverse onto you, two-shots, a slow push into a close-up on the lines
+// that land), the line typed out under it; E / click skips ahead, walking away leaves. Lines can carry stage
+// directions in braces ("{sad}{close} He knew."), lines starting "> " are yours (your stand-in says them in the
+// reverse shot), and a TalkChoice in the list asks you for a reply. Holding something they want, E gives it to
+// them (they may trade something back); right click just talks. Food held out with a click is an offer.
 //
 // They notice you: what you hold (an axe, a rifle, food, a fish), how you look (bloody, soaked, frozen, out at
 // night), what you do near them (chopping, shooting, running past), and they remember it (saved in game.flags as
@@ -23,7 +26,7 @@ import { SPOTS, heightAt } from '../world/layout';
 import { registerInteractable } from './interact';
 import { hud } from '../ui/hud';
 import { floatText } from '../ui/float';
-import { ODILE, DOUG, GERARD_MORE, line, speak } from './dialogue';
+import { ODILE, DOUG, GERARD_MORE, GERARD_FIRST, line, speak } from './dialogue';
 import { flameCards } from '../places/fixtures';
 import { campfire } from './flow';
 import { buildPieceGeometry, barkMaterial } from '../chop/wood';
@@ -36,9 +39,31 @@ import { talk } from './talk';
 import { PERSONA, DEFAULT_PERSONA, REACT, REACT_BY, GOSSIP, GOSSIP_ME, type Persona, type ReactKey } from './talk/lines';
 
 export interface Stop { from: number; to: number; at: THREE.Vector3; face: number; anim: NpcAnim }
+/** a reply the player picks (in a conversation; outside one the first is taken quietly) */
+export interface TalkChoice {
+  /** remembered as mem:<npc>:pick_<id> = index + 1 */
+  id?: string;
+  ask?: string;
+  options: { text: string; reply?: Line[]; do?: (g: Game, n: Npc) => void; quiet?: boolean }[];
+  timeout?: number;
+}
+/** a line: words (with {tags}, "> " for yours) or a choice */
+export type Line = string | TalkChoice;
+const isChoice = (l: Line): l is TalkChoice => typeof l === 'object' && !!l && Array.isArray((l as TalkChoice).options);
+/** {sad}{close} stage directions off the front of a line; "> " marks the player's own */
+export function parseLine(raw: string): { text: string; tags: Set<string>; you: boolean } {
+  const tags = new Set<string>();
+  let t = raw.trim();
+  let you = false;
+  if (t.startsWith('> ')) { you = true; t = t.slice(2); }
+  for (let m = /^\{([a-z_:]+)\}\s*/i.exec(t); m; m = /^\{([a-z_:]+)\}\s*/i.exec(t)) { tags.add(m[1].toLowerCase()); t = t.slice(m[0].length); }
+  return { text: t, tags, you };
+}
+const GESTURES = ['shrug', 'point', 'think', 'wave', 'bow', 'clap', 'cheer', 'talk'];
+const FACES = ['sad', 'happy', 'smile', 'surprised', 'angry', 'sleepy'];
 export interface NpcDef {
   id: string; name: string; look: LookId | HumanLook; stops: Stop[];
-  talk: (g: Game, n: Npc) => string | string[];
+  talk: (g: Game, n: Npc) => Line | Line[];
   ambient?: string[];
   /** starts hidden (the story shows them) */
   hidden?: boolean;
@@ -47,7 +72,7 @@ export interface NpcDef {
 }
 
 /** answered before an NPC's own small talk: return a line (or several, said in turn) or null to pass */
-export const npcTalkHooks: ((g: Game, n: Npc) => string | string[] | null)[] = [];
+export const npcTalkHooks: ((g: Game, n: Npc) => Line | Line[] | null)[] = [];
 /** everybody, by id */
 export const NPCS = new Map<string, Npc>();
 /** no overheard chatter near this point (a tale is being told) */
@@ -127,17 +152,20 @@ export class Npc {
   readonly persona: Persona;
   /** the line being voiced (its clock drives the mouth and the subtitles) */
   voiceLine: VoiceLine | null = null;
+  /** your stand-in's line in a scene with them */
+  private youLine: VoiceLine | null = null;
   /** in a dialogue close-up with the player */
   inCloseup = false;
   private target: { at: THREE.Vector3; face: number; anim: NpcAnim } | null = null;
   private walking = false;
   private talkT = 0;
   private ambientT = 20 + Math.random() * 30;
-  private queue: { text: string; dur: number }[] = [];
+  private queue: { text: string; dur: number; choice?: TalkChoice }[] = [];
+  private choosing = false;
   private queueT = 0;
   private engaged = false;
   private closeT = 0;
-  private later: { t: number; lines: string[] } | null = null;
+  private later: { t: number; lines: Line[] } | null = null;
   private lookOther: { at: THREE.Vector3; until: number } | null = null;
   private gestT = 0;
   private prop: { obj: THREE.Object3D; anim: string } | null = null;
@@ -172,17 +200,18 @@ export class Npc {
       },
       altLabel: () => `Talk to ${def.name}`,
       use: (ctx) => {
-        if (this.queue.length && !this.inCloseup) return;
+        // (E mid-scene is the next line: the camera handles that; mid-mutter, the conversation takes over)
+        if (this.inCloseup) return;
         // a click with something in hand is an offer; E with something they want is a gift too
         const held = ctx.held && (input.pressed('Mouse0') || this.wants(ctx.held)) ? ctx.held : '';
         this.talkTo(held);
       },
-      alt: () => { if (!this.queue.length) this.talkTo(''); },
+      alt: () => { if (!this.inCloseup) this.talkTo(''); },
     });
   }
 
   get name(): string { return this.def.name; }
-  get busy(): boolean { return this.queue.length > 0 || this.queueT > 0; }
+  get busy(): boolean { return this.queue.length > 0 || this.queueT > 0 || this.choosing; }
   get voiceId(): string { return this.def.voice ?? this.def.id; }
   /** Ray is the story's: no unprompted greetings, waves or gossip (and nothing at all once he's gone / during the finale) */
   get scripted(): boolean { return this.def.id === 'ray'; }
@@ -193,23 +222,32 @@ export class Npc {
   }
 
   /** say a line now, or several in turn (each waits for the one before to be read) */
-  say(lines: string | string[], gap = 0.6): void {
+  say(lines: Line | Line[], gap = 0.6): void {
     const arr = Array.isArray(lines) ? lines : [lines];
-    for (const t of arr) if (t) this.queue.push({ text: t, dur: Math.min(9, 2.2 + t.split(/\s+/).length * 0.3) + gap });
-    if (this.queueT <= 0 && !this.engaged) this.next();
+    for (const t of arr) {
+      if (!t) continue;
+      if (isChoice(t)) { this.queue.push({ text: '', dur: 0, choice: t }); continue; }
+      this.queue.push({ text: t, dur: Math.min(9, 2.2 + parseLine(t).text.split(/\s+/).length * 0.3) + gap });
+    }
+    if (this.queueT <= 0 && !this.engaged && !this.choosing) this.next();
   }
 
   /** stop talking (the rest of the queue is dropped) */
   hush(): void {
     this.queue = []; this.queueT = 0; this.talkT = 0; this.model.anim.talking = false; this.later = null;
+    if (this.choosing) { this.choosing = false; talk.choice.cancel(); }
     this.voiceLine?.stop(0.2); this.voiceLine = null;
+    this.youLine?.stop(0.2); this.youLine = null;
     if (this.inCloseup) talk.closeup?.release();
   }
 
   /** on to the next line now (E in a close-up) */
   skip(): void {
-    if (this.voiceLine && !this.voiceLine.finished && this.voiceLine.time < 0.35) return; // a click that started the line
+    if (this.choosing) return;
+    const vl = this.youLine ?? this.voiceLine;
+    if (vl && !vl.finished && vl.time < 0.35) return; // a click that started the line
     this.voiceLine?.stop(0.12);
+    this.youLine?.stop(0.12);
     this.queueT = 0;
     this.next();
   }
@@ -228,18 +266,83 @@ export class Npc {
   private next(): void {
     const n = this.queue.shift();
     if (!n) { this.queueT = 0; return; }
+    if (n.choice) { this.ask(n.choice); return; }
     const g = this.g, d = this.model.root.position.distanceTo(g.player.pos);
+    const { text, tags, you } = parseLine(n.text);
+    const cu = talk.closeup;
     const maxDur = Math.max(1.2, n.dur - 1.3);
     this.voiceLine?.stop(0.1);
-    this.voiceLine = this.inCloseup || d < 18 ? voice.say(this.voiceId, n.text, { at: this.model.root, maxDur, close: this.inCloseup }) : null;
-    if (this.inCloseup) talk.subtitles.show(this.def.name, n.text, this.voiceLine, { hint: this.queue.length ? 'E  next' : '' });
-    else { talk.quiet = true; hud.say(speak(this.def.name, n.text), n.dur - 0.3); talk.quiet = false; }
+    this.youLine?.stop(0.1); this.youLine = null;
+    if (you) {
+      // your line: your stand-in says it in the reverse shot (outside a scene, just a thought in quotes)
+      if (this.inCloseup && cu) {
+        cu.line('you', text, tags);
+        cu.youTalk(true);
+        const head = cu.you?.bones.head ?? null;
+        this.youLine = voice.say('player', text, { at: head, maxDur, close: true });
+        talk.subtitles.show('You', text, this.youLine, { kind: 'you', hint: this.queue.length ? 'E' : '' });
+        this.model.anim.talking = false;
+        const done = n.dur;
+        setTimeout(() => cu.youTalk(false), Math.max(800, (done - 0.6) * 1000));
+      } else hud.say(`<i>"${text}"</i>`, n.dur - 0.3);
+      this.queueT = n.dur; this.talkT = 0; this.voiced = false;
+      return;
+    }
+    if (this.inCloseup && cu) cu.line('npc', text, tags);
+    this.voiceLine = this.inCloseup || d < 18 ? voice.say(this.voiceId, text, { at: this.model.root, maxDur, close: this.inCloseup }) : null;
+    if (this.inCloseup) talk.subtitles.show(this.def.name, text, this.voiceLine, { hint: this.queue.length ? 'E' : '' });
+    else { talk.quiet = true; hud.say(speak(this.def.name, text), n.dur - 0.3); talk.quiet = false; }
     // the next line renders while this one plays
-    if (this.queue[0] && (this.inCloseup || d < 18)) voice.prepare(this.voiceId, this.queue[0].text, { maxDur: Math.max(1.2, this.queue[0].dur - 1.3), close: this.inCloseup });
-    this.lineFace(n.text);
+    const nx = this.queue[0];
+    if (nx && !nx.choice && (this.inCloseup || d < 18)) { const p = parseLine(nx.text); if (!p.you) voice.prepare(this.voiceId, p.text, { maxDur: Math.max(1.2, nx.dur - 1.3), close: this.inCloseup }); }
+    this.direct(text, tags);
     this.model.anim.talking = true; this.talkT = n.dur;
-    this.queueT = n.dur;
+    this.queueT = n.dur + (tags.has('beat') ? 0.9 : 0);
     this.voiced = !!this.voiceLine;
+  }
+
+  /** stage directions: a face, a gesture (or one from the words), a beat */
+  private direct(text: string, tags: Set<string>): void {
+    const a = this.model.anim, h = this.model.human;
+    const face = FACES.find((f) => tags.has(f));
+    if (face) a.expression(face, 3.5); else this.lineFace(text);
+    const standing = a.state !== 'sit' && a.state !== 'walk';
+    let gest = GESTURES.find((x) => tags.has(x)) ?? null;
+    if (!gest && standing && this.inCloseup) {
+      if (/\?\s*$/.test(text) && Math.random() < 0.35) gest = 'shrug';
+      else if (/\b(here|this|that one|look|there)\b/i.test(text) && Math.random() < 0.4) gest = 'point';
+      else if (/\b(think|remember|maybe|suppose|guess)\b/i.test(text) && Math.random() < 0.5) gest = 'think';
+    }
+    if (gest && standing) {
+      const at = gest === 'point' ? (talk.closeup?.you?.root.position.clone().setY(this.g.player.pos.y + 1.1) ?? this.g.camera.position.clone()) : undefined;
+      h.gesture(gest, { dur: 2.2, ...(at ? { at } : {}) });
+      this.gestT = 2.4;
+    }
+  }
+
+  /** a reply to pick: the camera holds on them, the options come up; the reverse shot as you say it */
+  private ask(c: TalkChoice): void {
+    const g = this.g;
+    const go = (i: number) => {
+      this.choosing = true;
+      const op = c.options[i] ?? c.options[0];
+      if (c.id) memSet(g, this.def.id, 'pick_' + c.id, i + 1);
+      const rest = this.queue;
+      this.queue = [];
+      if (!op.quiet) this.say(`> ${op.text}`);
+      if (op.reply?.length) this.say(op.reply);
+      this.queue.push(...rest);
+      try { op.do?.(g, this); } catch (e) { console.warn('[npc] choice', e); }
+      this.choosing = false;
+      this.queueT = 0;
+      this.next();
+    };
+    if (!this.inCloseup || !talk.closeup?.active) { go(0); return; }
+    this.choosing = true;
+    this.queueT = 0;
+    this.model.anim.talking = false;
+    talk.subtitles.hide();
+    void talk.choose(c.options.map((o) => o.text), { ask: c.ask, timeout: c.timeout }).then(go);
   }
 
   /** a face for the line: laughing, startled, a question, or the person's resting face held a beat too long */
@@ -298,6 +401,7 @@ export class Npc {
       if (st !== 'sit' && st !== 'walk') {
         if (st !== 'idle' && st !== 'flinch') m.anim.play('idle');
         const yaw = Math.atan2(g.player.pos.x - root.position.x, g.player.pos.z - root.position.z);
+        // (your stand-in stands where you stand)
         root.rotation.y += wrap(yaw - root.rotation.y) * Math.min(1, dt * 5);
         this.turned = true;
       }
@@ -308,6 +412,7 @@ export class Npc {
     }
     // the head: a gossip partner, else the player when close (in a close-up: into the lens)
     if (this.lookOther && this.lookOther.until > now()) m.anim.lookAt(this.lookOther.at);
+    else if (this.inCloseup && talk.closeup?.you?.root.visible) m.anim.lookAt(talk.closeup.you.bones.head.getWorldPosition(_w).setY(_w.y + 0.08));
     else m.anim.lookAt(dist < 6 || this.inCloseup ? g.camera.position : null);
     // a gesture (wave, laugh, hand-over) runs out: back to what the timetable says
     if (this.gestT > 0) { this.gestT -= dt; if (this.gestT <= 0) this.restoreClip(); }
@@ -333,7 +438,7 @@ export class Npc {
     }
     // the close-up holds while there's something left to say, then lets go
     if (this.inCloseup) {
-      if (!this.busy && !this.later && !this.handing) { this.closeT += dt; if (this.closeT > 1.6) talk.closeup?.release(); }
+      if (!this.busy && !this.later && !this.handing) { this.closeT += dt; if (this.closeT > 1.4) talk.closeup?.release(); }
       else this.closeT = 0;
     }
     // overheard lines
@@ -361,11 +466,11 @@ export class Npc {
     const g = this.g;
     this.engaged = true;
     const id = this.def.id;
-    let said: string | string[] | null = null;
+    let said: Line | Line[] | null = null;
     // a gift or a trade first (the label promised it), then the story's hooks, then small talk
     if (held) said = this.exchange(held);
     if (!said) for (const h of npcTalkHooks) { said = h(g, this); if (said) break; }
-    let lines = said ? (Array.isArray(said) ? said : [said]) : null;
+    let lines: Line[] | null = said ? (Array.isArray(said) ? said : [said]) : null;
     if (!lines) {
       const small = this.def.talk(g, this);
       lines = Array.isArray(small) ? small : [small];
@@ -375,20 +480,45 @@ export class Npc {
       else if (memGet(g, id, 'gifts') >= 2 && Math.random() < 0.3) lines = [this.react('greet_friend'), ...lines];
       else if (memGet(g, id, 'shot') >= g.day && memGet(g, id, 'shot') > 0 && this.cool('remember_shot', 600)) lines = [this.react('remember_shot'), ...lines];
     }
+    const first = memGet(g, id, 'met') === 0;
     memSet(g, id, 'met', Math.max(1, memGet(g, id, 'met')));
     // they had something waiting for you
     if (this.waiting) { this.waiting = false; this.giveGift(); }
     lines = lines.filter(Boolean);
     this.engaged = false;
     const cu = talk.closeup;
-    if ((lines.length || this.queue.length) && cu && !this.inCloseup && g.mode === 'walk' && !(this.scripted && this.finale) && cu.person(this.model)) {
+    if ((lines.length || this.queue.length) && cu && !this.inCloseup && g.mode === 'walk' && !(this.scripted && this.finale) && cu.person(this.model, { first })) {
       this.inCloseup = true; this.closeT = 0;
       cu.onAdvance = () => this.skip();
-      cu.onEnd = () => { this.inCloseup = false; talk.subtitles.hide(); };
+      cu.onEnd = () => { this.inCloseup = false; talk.subtitles.hide(); if (this.choosing) { this.choosing = false; talk.choice.cancel(); } };
+      // whatever they were muttering before you walked up gives way to the conversation
+      if (lines.length) { this.queue = []; this.later = null; this.queueT = 0; this.voiceLine?.stop(0.15); }
     }
     this.say(lines);
     if (!this.busy) this.next();
     this.model.anim.lookAt(g.camera.position);
+  }
+
+  /**
+   * A scene the story starts (nobody pressed E): the camera cuts in on them as for any conversation and the lines
+   * play with their stage directions and choices. Resolves when the scene is over. Without a camera (another shot
+   * running, driving) the lines are just said.
+   */
+  converse(lines: Line[], o: { first?: boolean } = {}): Promise<void> {
+    const g = this.g, cu = talk.closeup;
+    return new Promise((res) => {
+      if (cu && !this.inCloseup && !cu.active && (g.mode === 'walk' || g.mode === 'cutscene') && (this.hush(), cu.person(this.model, { first: o.first ?? true }))) {
+        this.inCloseup = true; this.closeT = 0;
+        cu.onAdvance = () => this.skip();
+        cu.onEnd = () => { this.inCloseup = false; talk.subtitles.hide(); if (this.choosing) { this.choosing = false; talk.choice.cancel(); } res(); };
+        this.say(lines);
+        if (!this.busy) this.next();
+        return;
+      }
+      this.say(lines);
+      const wait = () => { if (!this.busy) res(); else setTimeout(wait, 400); };
+      setTimeout(wait, 400);
+    });
   }
 
   /** you hand them something: a trade, a gift, or a polite no. Returns their lines (null: they don't want it) */
@@ -598,7 +728,7 @@ export class Npc {
   }
 
   /** say these after a delay (s) */
-  sayLater(lines: string[], delay: number): void { this.later = { t: delay, lines }; }
+  sayLater(lines: Line[], delay: number): void { this.later = { t: delay, lines }; }
 }
 
 /** add a person after the town is up (the story's people); they walk and talk like everybody else */
@@ -717,7 +847,7 @@ export function spawnNpcs(g: Game): Npc[] {
         { from: 23, to: 7, at: counter, face: shopYaw, anim: 'count' },
       ],
       talk: (game) => {
-        if (!game.flags.has('met_gerard')) { game.flags.add('met_gerard'); return line(ODILE.first, 'first'); }
+        if (!game.flags.has('met_gerard')) { game.flags.add('met_gerard'); return GERARD_FIRST; }
         const h = game.hour;
         const pool = Math.random() < 0.45 ? [...ODILE.rumorHound, ...ODILE.rumorBigfoot, ...ODILE.rumorGumberoo, ...ODILE.rumorGranny, ...ODILE.rumorRay, ...GERARD_MORE]
           : game.weather.rain > 0.3 ? ODILE.greetRain : h < 12 ? ODILE.greetMorning : h > 18 ? [...ODILE.greetEvening, ...ODILE.warnNight] : [...ODILE.browse, ...ODILE.contract];

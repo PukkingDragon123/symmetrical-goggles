@@ -82,6 +82,9 @@ export class Game {
   ground: { update(cam: THREE.Camera): void; solids?(x: number, z: number, r: number): { kind: string; shape: string; x: number; y: number; z: number; r: number; h: number; x2?: number; y2?: number; z2?: number }[] } | null = null;
   arms: ArmsLike | null = null;
   jeep: Jeep | null = null;
+  /** r7-opening: the phone (src/phone, installPhone) and its camera roll (saved to localStorage by the phone) */
+  phone: import('../phone/phone').Phone | null = null;
+  photos: import('../phone/photos').Photo[] = [];
   trailer: import('../vehicles/trailer').Trailer | null = null;
   critters: { hound: { trust: number; state: string } | null } | null = null;
   updaters: ((dt: number) => void)[] = [];
@@ -366,6 +369,8 @@ export class Game {
 
   enterVehicle(): void {
     if (!this.jeep) return;
+    // r7-vehicle: the pickup gets you in itself (the door, the camera through it, the key stays yours to turn)
+    if (this.jeep.enterSeat) { this.jeep.enterSeat(this); return; }
     if (!this.jeep.running) { this.jeep.running = true; this.sound('veh_door_open', this.jeep.root.position, 0.7); audio.play('veh_start', { pos: this.jeep.root.position, vol: 0.9, delay: 0.6 }); }
     this.mode = 'drive';
     this.player.yaw = 0; this.player.pitch = -0.08;
@@ -378,6 +383,8 @@ export class Game {
   exitVehicle(): void {
     if (!this.jeep) return;
     const j = this.jeep;
+    // r7-vehicle: out at the driver's door, onto free ground (never inside the truck, a tree or a wall)
+    if (j.exitSeat) { j.exitSeat(this); return; }
     const side = new THREE.Vector3(1, 0, 0).applyQuaternion(j.root.quaternion).multiplyScalar(1.5); // driver's side (+x is the left of the truck)
     const p = j.root.position.clone().add(side);
     this.player.teleport(p.x, null, p.z, this.player.yaw);
@@ -500,18 +507,21 @@ export class Game {
     if (this.mode === 'walk') {
       this.player.noStrafe = this.journal.open;
       this.player.update(dt);
-      if (input.pressed('Tab')) { this.journal.toggle(); this.sound('page_turn', undefined, 0.6); }
-      if (!this.journal.open && !this.reading) this.hotbar.control();
+      // r7-opening: Tab raises / puts away the phone (src/phone); the journal is on J (Tab too when there's no phone)
+      if (input.pressed('Tab') && this.phone && !this.journal.open) this.phone.toggle();
+      else if (input.pressed('Tab') || input.pressed('KeyJ')) { this.journal.toggle(); this.sound('page_turn', undefined, 0.6); }
+      if (!this.journal.open && !this.reading && !this.phone?.isUp) this.hotbar.control();
       if (this.journal.open) {
         if (input.pressed('KeyA') || input.pressed('ArrowLeft')) this.journal.turn(-1);
         if (input.pressed('KeyD') || input.pressed('ArrowRight')) this.journal.turn(1);
         if (input.pressed('KeyA') || input.pressed('KeyD') || input.pressed('ArrowLeft') || input.pressed('ArrowRight')) this.sound('page_turn', undefined, 0.4);
-      } else if (!this.reading) this.hands.update(dt);
+      } else if (!this.reading && !this.phone?.isUp) this.hands.update(dt); // r7-opening: not while the phone is up
       if (input.pressed('KeyF') && (this.inv.items.get('flashlight') ?? 0) > 0) { this.flashOn = !this.flashOn; this.sound('flashlight_click', undefined, 0.6); }
     }
     if (this.mode === 'drive' && this.jeep) {
       const j = this.jeep;
-      if (input.locked) { this.player.yaw -= input.mouseDX * input.sensitivity; this.player.pitch = THREE.MathUtils.clamp(this.player.pitch - input.mouseDY * input.sensitivity, -1.0, 0.8); }
+      // r7-vehicle: a dash control held with the mouse (the lever, a knob) takes the mouse; the head stays still
+      if (input.locked && !j.uiCaptured) { this.player.yaw -= input.mouseDX * input.sensitivity; this.player.pitch = THREE.MathUtils.clamp(this.player.pitch - input.mouseDY * input.sensitivity, -1.0, 0.8); }
       this.player.yaw = THREE.MathUtils.clamp(this.player.yaw, -1.9, 1.9);
       const eye = j.eye();
       cam.position.copy(eye);
@@ -520,13 +530,15 @@ export class Game {
       this.player.pos.set(eye.x, eye.y - 1.2, eye.z);
       if (input.pressed('KeyE') && Math.abs(j.speed) < 1.5) this.exitVehicle();
       if (input.pressed('KeyH')) j.headlights = !j.headlights;
+      if (input.pressed('Tab') && this.phone) this.phone.toggle(); // r7-opening: the phone off the dash and back
     }
     if (this.reading && (input.pressed('Mouse0') || input.pressed('KeyE') || input.pressed('Escape') || input.pressed('Tab'))) {
       this.reading.removeFromParent(); this.reading = null; this.sound('paper_rustle', undefined, 0.5, 1.1);
       const cur = this.hands.heldItem; this.hands.equip(null); if (cur && ITEMS[cur]) this.hands.equip(cur);
       input.endFrame();
     }
-    physics.streamTerrain([{ x: this.player.pos.x, z: this.player.pos.z }, ...(this.jeep?.body ? [{ x: this.jeep.root.position.x, z: this.jeep.root.position.z }] : [])]);
+    // r7-vehicle: the moving truck streams the ground ahead of itself too (where it will be in two seconds)
+    physics.streamTerrain([{ x: this.player.pos.x, z: this.player.pos.z }, ...(this.jeep?.body ? [{ x: this.jeep.root.position.x, z: this.jeep.root.position.z }, ...(this.jeep.streamAhead?.() ?? [])] : [])]);
     this.syncTreeColliders();
     this.syncSolids();
     physics.update(dt, (h) => {

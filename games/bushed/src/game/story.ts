@@ -58,23 +58,23 @@ export const CRITTERS: Critter[] = [
 ];
 
 export const RAY_NOTE: Block[] = [
-  { t: 'h', text: 'Kid —' },
-  { t: 'p', text: "If you're reading this the old place is yours. Sorry about the roof. Pinned this up in April, in case." },
-  { t: 'p', text: "Nights get cold fast up here. Wood box is empty and the stove's cold, so first thing: wood." },
-  { t: 'p', text: "Axe is stuck in the chopping block. There's a little spruce I flagged with orange tape behind the shed. Drop it toward the clearing, buck it short, split it on the block." },
-  { t: 'p', text: 'Matches in the table drawer. Kindling first, then splits.' },
-  { t: 'p', text: 'And keep jerky in your pocket after dark. Trust me on that one.' },
+  { t: 'h', text: 'Kid —', hand: 'caveat' },
+  { t: 'p', text: "If you're reading this the old place is yours. Sorry about the roof. Pinned this up in April, in case.", hand: 'caveat' },
+  { t: 'p', text: "Nights get cold fast up here. Wood box is empty and the stove's cold, so first thing: wood.", hand: 'caveat' },
+  { t: 'p', text: "Axe is stuck in the chopping block. There's a little spruce I flagged with orange tape behind the shed. Drop it toward the clearing, buck it short, split it on the block.", hand: 'caveat' },
+  { t: 'p', text: 'Matches in the table drawer. Kindling first, then splits.', hand: 'caveat' },
+  { t: 'p', text: 'And keep jerky in your pocket after dark. Trust me on that one.', hand: 'caveat' },
   { t: 'gap', h: 6 },
-  { t: 'sig', text: '— Pépère' },
+  { t: 'sig', text: '— Pépère', hand: 'caveat' },
 ];
 
 export const NOTES: Block[][] = [
   [
-    { t: 'h', text: 'Felling (Ray\'s way)' },
-    { t: 'p', text: 'Notch on the side you want it to fall. Hit high at an angle, then low and flat, back and forth: the chips pop out where the two cuts meet.' },
-    { t: 'p', text: 'Same spot over and over just bruises it.' },
-    { t: 'p', text: 'When it starts to talk (creak) step back and watch the top. Never stand behind the stump.' },
-    { t: 'p', text: 'Limb it from the butt to the top. Buck it on the high side. Rounds a forearm long split easy.' },
-    { t: 'p', text: 'Stand a round on the block, hit it square from above.' },
+    { t: 'h', text: 'Felling (Ray\'s way)', hand: 'caveat' },
+    { t: 'p', text: 'Notch on the side you want it to fall. Hit high at an angle, then low and flat, back and forth: the chips pop out where the two cuts meet.', hand: 'caveat' },
+    { t: 'p', text: 'Same spot over and over just bruises it.', hand: 'caveat' },
+    { t: 'p', text: 'When it starts to talk (creak) step back and watch the top. Never stand behind the stump.', hand: 'caveat' },
+    { t: 'p', text: 'Limb it from the butt to the top. Buck it on the high side. Rounds a forearm long split easy.', hand: 'caveat' },
+    { t: 'p', text: 'Stand a round on the block, hit it square from above.', hand: 'caveat' },
   ],
 ];

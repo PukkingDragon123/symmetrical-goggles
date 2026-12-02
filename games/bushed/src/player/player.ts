@@ -48,6 +48,9 @@ export class Player {
   landImpulse = 0;
   /** camera roll from strafing (radians) */
   lean = 0;
+  /** 0..1: leaning in to reach something at the edge of arm's reach (the hands set it; eases on a spring) */
+  reachLean = 0;
+  private reachK = 0;
   onStep: (surface: Surface, strength: number, pos: THREE.Vector3) => void = () => {};
   onLand: (v: number) => void = () => {};
   body!: RAPIER.RigidBody;
@@ -224,12 +227,15 @@ export class Player {
     this.shakeT += dt * 40;
     const sk = this.shake * 0.02;
     const cam = this.camera;
-    cam.position.set(this.pos.x, this.pos.y + this.eye + bobY + this.landY + this.stepOff, this.pos.z);
+    // leaning in to reach: the head goes forward and a little down, the view tips toward the hands
+    this.reachK += (THREE.MathUtils.clamp(this.reachLean, 0, 1) - this.reachK) * Math.min(1, dt * 7);
+    const rl = this.reachK * this.reachK * (3 - 2 * this.reachK);
+    cam.position.set(this.pos.x - Math.sin(this.yaw) * 0.16 * rl, this.pos.y + this.eye + bobY + this.landY + this.stepOff - 0.07 * rl, this.pos.z - Math.cos(this.yaw) * 0.16 * rl);
     cam.position.x += rt.x * bobX; cam.position.z += rt.z * bobX;
     cam.rotation.set(0, 0, 0);
     cam.rotation.order = 'YXZ';
     cam.rotation.y = this.yaw + Math.sin(this.shakeT * 1.3) * sk;
-    cam.rotation.x = this.pitch + Math.sin(this.shakeT) * sk + this.landY * 0.8;
+    cam.rotation.x = this.pitch + Math.sin(this.shakeT) * sk + this.landY * 0.8 - 0.05 * rl;
     cam.rotation.z = this.lean - bobX * 0.45 + Math.sin(this.shakeT * 0.7) * sk * 0.5;
   }
 

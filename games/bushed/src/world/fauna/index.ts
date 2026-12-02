@@ -9,6 +9,10 @@
 import * as THREE from 'three';
 import { Birds, BIRD_FOODS, type BirdWorld, type GroundFood } from '../../creatures/birds';
 import { Bugs, type BugWorld, type TreeLike } from './bugs';
+import { Flocks, type FlockWorld, type Perch } from '../../creatures/birds/flock';
+import { Beasts, type BeastWorld } from '../../creatures/wildlife/beasts';
+import { registerWildSounds } from './sounds';
+import { currentQuality } from '../../game/quality';
 import { webLight } from './webs';
 import { WORLD, SPOTS, biome, clearance, heightAt } from '../layout';
 import { outdoorTemp } from '../../game/survival';
@@ -20,6 +24,8 @@ import { floatText } from '../../ui/float';
 
 export { Birds, BIRD_FOODS } from '../../creatures/birds';
 export { Bugs } from './bugs';
+export { Flocks } from '../../creatures/birds/flock';
+export { Beasts } from '../../creatures/wildlife/beasts';
 
 /** the slice of the Game this reads (all optional extras degrade gracefully) */
 interface GameLike {
@@ -38,12 +44,17 @@ interface GameLike {
   owns?(id: string): boolean;
 }
 
-export interface Fauna { birds: Birds; bugs: Bugs; ready: Promise<void>; update(dt: number): void; dispose(): void }
+export interface Fauna { birds: Birds; bugs: Bugs; flocks: Flocks; beasts: Beasts; ready: Promise<void>; update(dt: number): void; dispose(): void }
 
 export function installFauna(game: GameLike): Fauna {
   const birds = new Birds();
   const bugs = new Bugs();
-  game.scene.add(birds.object, bugs.object);
+  // r7-wild: the flocks (many instanced birds with real lives) and the beasts (bear, fox, beaver, raccoon,
+  // porcupine, chipmunk); synthesised calls for the ones the sound bank lacks
+  const flocks = new Flocks();
+  const beasts = new Beasts();
+  registerWildSounds();
+  game.scene.add(birds.object, bugs.object, flocks.object, beasts.object);
   const ready = birds.load().catch((e) => console.warn('[fauna] bird models failed', e));
   const said = new Map<string, number>();
   const say = (key: string, text: string, every = 120) => {
@@ -98,6 +109,60 @@ export function installFauna(game: GameLike): Fauna {
     say: (key, text) => say(key, text),
     startle: (k) => game.player.addShake(k),
   };
+  // real branches to perch on: the nearest trees' own limbs (TreeModel.branches), in world space
+  const branches = (x: number, z: number, r: number, out: Perch[]): number => {
+    const near = (game.forest as { near?(x: number, z: number, r: number): { x: number; y: number; z: number; rotY: number; model(): { branches: { base: THREE.Vector3; dir: THREE.Vector3; len: number; r: number }[] } }[] } | null)?.near?.(x, z, r);
+    if (!near) return 0;
+    let n = 0;
+    for (let t = 0; t < near.length && t < 5 && n < out.length; t++) {
+      const ref = near[t], br = ref.model().branches, cs = Math.cos(ref.rotY), sn = Math.sin(ref.rotY);
+      if (!br.length) continue;
+      for (let k = 0; k < 10 && n < out.length; k++) {
+        const b = br[(Math.random() * br.length) | 0];
+        if (b.len < 0.6 || b.base.y < 1.4) continue;
+        const u = 0.3 + Math.random() * 0.5, dl = Math.hypot(b.dir.x, b.dir.y, b.dir.z) || 1;
+        const lx = b.base.x + b.dir.x / dl * b.len * u, ly = b.base.y + b.dir.y / dl * b.len * u + b.r * (1 - u) * 0.9, lz = b.base.z + b.dir.z / dl * b.len * u;
+        const p = out[n++]; p.x = ref.x + lx * cs + lz * sn; p.y = ref.y + ly; p.z = ref.z - lx * sn + lz * cs; p.kind = 'branch';
+      }
+    }
+    return n;
+  };
+  // wildflowers: drifts in the open (clearings, edges, the burn, the cabin yard), at bloom height
+  const hsh = (a: number, b: number) => { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const flowers = (x: number, z: number, r: number, out: Perch[]): number => {
+    let n = 0; const st = 2.5;
+    for (let gx = Math.floor((x - r) / st); gx <= Math.floor((x + r) / st) && n < out.length; gx++) for (let gz = Math.floor((z - r) / st); gz <= Math.floor((z + r) / st) && n < out.length; gz++) {
+      const h = hsh(gx, gz); if (h > 0.3) continue;
+      const px = (gx + hsh(gx + 7, gz)) * st, pz = (gz + hsh(gx, gz + 7)) * st;
+      if (Math.hypot(px - x, pz - z) > r) continue;
+      const gy = heightAt(px, pz); if (gy < WORLD.waterY + 0.4) continue;
+      const nearCabin = Math.hypot(px - SPOTS.cabin.x, pz - SPOTS.cabin.z) < SPOTS.cabin.r;
+      if (!nearCabin && open(px, pz) < 0.45) continue;
+      const p = out[n++]; p.x = px; p.y = gy + 0.35 + h; p.z = pz; p.kind = 'flower';
+    }
+    return n;
+  };
+  const vehicle = { pos: new THREE.Vector3(), speed: 0 };
+  const densityOf = () => ({ low: 0.45, medium: 0.75, high: 1, ultra: 1.3 } as Record<string, number>)[currentQuality().name] ?? 1;
+  const fw: FlockWorld = Object.assign(Object.create(null), bw, { branches, flowers, vehicle: null, density: 1 }) as FlockWorld;
+  // the cabin's trash can (yard.ts puts it at (3.45, 4.15) in the cabin's frame)
+  const cab = SPOTS.cabin, cr = Math.cos(cab.rot ?? 0), sr = Math.sin(cab.rot ?? 0);
+  const trash = new THREE.Vector3(cab.x + 3.45 * cr + 4.15 * sr, 0, cab.z - 3.45 * sr + 4.15 * cr);
+  const lightDir = new THREE.Vector3();
+  const beastPlayer = { pos: player.pos, dir: fwd, speed: 0, crouch: false, still: 0, busy: false, light: false, lightDir };
+  const btw: BeastWorld = {
+    dt: 0, time: 0, hour: 12, player: beastPlayer, heightAt, waterY: WORLD.waterY, lake: SPOTS.lake, habitat, stands, solids, trash,
+    sound: (id, pos, vol = 1, rate) => game.sound(id, pos, vol, rate),
+    say: (key, text) => say('beast:' + key, text, 180),
+    startle: (k) => game.player.addShake(k), warmth: 1, density: 1,
+  };
+  flocks.onEvent = (ev, d) => {
+    if (ev === 'mob') say('mob', 'Crows, a whole mob of them, raising Cain over something in the trees. An owl, I bet.', 240);
+    if (ev === 'catch' && d.who === 'heron' && d.pos.distanceTo(game.player.pos) < 70) say('heron', 'The heron struck like a spring. Came up with a fish crossways in its bill.', 300);
+  };
+  beasts.onEvent = (ev, d) => {
+    if (ev === 'bark' && d.pos.distanceTo(game.player.pos) > 25) say('fox', 'A fox barking out there. Sounds like somebody being murdered. It\'s just a fox.', 400);
+  };
   const lights: THREE.Vector3[] = [];
   const bgw: BugWorld = {
     dt: 0, time: 0, hour: 12, player: { pos: player.pos, eye, dir: fwd, speed: 0 }, heightAt, waterY: WORLD.waterY, lake: SPOTS.lake,
@@ -111,10 +176,10 @@ export function installFauna(game: GameLike): Fauna {
   };
 
   // ---- events: gunshots, falling trees, food held out
-  game.events.on('gunshot', (e: { pos?: THREE.Vector3 }) => birds.shot(e?.pos ?? game.player.pos));
+  game.events.on('gunshot', (e: { pos?: THREE.Vector3 }) => { const p = e?.pos ?? game.player.pos; birds.shot(p); flocks.shot(p); beasts.noise(p, 1, 'gunshot'); });
   game.events.on('felled', (t: { ref?: { x: number; y: number; z: number }; group?: THREE.Object3D }) => {
     const p = t?.ref ? new THREE.Vector3(t.ref.x, t.ref.y, t.ref.z) : game.player.pos.clone();
-    birds.scare(p, 45, 30);
+    birds.scare(p, 45, 30); flocks.scare(p, 50, 30); beasts.noise(p, 0.6, 'tree');
     bugs.freshStump(p.x, heightAt(p.x, p.z) + 0.3, p.z, 0.2);
   });
   game.events.on('offer', (o: { item: string; obj: THREE.Object3D; taken: boolean }) => {
@@ -170,10 +235,22 @@ export function installFauna(game: GameLike): Fauna {
     const swing = game.lastSwingAt ?? -1e9;
     player.busy = !!game.hands?.charging || performance.now() - swing < 500;
     // axe work carries: every blow scares the birds near it
-    if (swing > lastSwing + 1) { lastSwing = swing; if (performance.now() - swing < 600) birds.scare(P, 16, 12); }
+    if (swing > lastSwing + 1) { lastSwing = swing; if (performance.now() - swing < 600) { birds.scare(P, 16, 12); flocks.scare(P, 14, 10); beasts.noise(P, 0.55, 'chop'); } }
     const h = game.hour;
     bw.dt = dt; bw.time += dt; bw.hour = h; bw.warmth = warmth();
     if (!game.indoors) birds.update(bw);
+    // the flocks and the beasts (the truck counts as a noise; quality sets how many are about)
+    const jeep = (game as { jeep?: { root?: THREE.Object3D; speed?: number; running?: boolean } | null }).jeep;
+    if (jeep?.root && jeep.running && Math.abs(jeep.speed ?? 0) > 1) {
+      vehicle.pos.copy(jeep.root.position); vehicle.speed = Math.abs(jeep.speed ?? 0); fw.vehicle = vehicle;
+      if (Math.random() < dt * 1.5) beasts.noise(vehicle.pos, 0.7, 'engine');
+    } else fw.vehicle = null;
+    fw.dt = dt; fw.time = bw.time; fw.hour = h; fw.warmth = bw.warmth; fw.density = densityOf();
+    flocks.update(fw);
+    beastPlayer.speed = player.speed; beastPlayer.crouch = player.crouch; beastPlayer.still = player.still; beastPlayer.busy = player.busy;
+    beastPlayer.light = !!game.flashOn; lightDir.copy(fwd);
+    btw.dt = dt; btw.time = bw.time; btw.hour = h; btw.warmth = bw.warmth; btw.density = fw.density;
+    beasts.update(btw);
     // bugs
     lights.length = 0;
     for (const f of game.fires ?? []) if (f.level() > 0.15) lights.push(f.pos);
@@ -195,12 +272,16 @@ export function installFauna(game: GameLike): Fauna {
     }
   };
   game.updaters.push(update);
-  return {
-    birds, bugs, ready, update,
+  const fauna: Fauna = {
+    birds, bugs, flocks, beasts, ready, update,
     dispose() {
       const i = game.updaters.indexOf(update); if (i >= 0) game.updaters.splice(i, 1);
       birds.object.removeFromParent(); bugs.dispose();
       if (whine) { whine.o1.stop(); whine.o2.stop(); whine.lfo.stop(); whine.g.disconnect(); whine = null; }
+      flocks.object.removeFromParent(); beasts.object.removeFromParent();
     },
   };
+  // test hooks (headless shots and sims read window.__game.fauna)
+  (game as unknown as { fauna: Fauna }).fauna = fauna;
+  return fauna;
 }

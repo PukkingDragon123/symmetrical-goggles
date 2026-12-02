@@ -18,6 +18,7 @@ import { buildStove, STOVE } from './stove';
 import { hingedDoor, registerInteractable } from '../game/interact';
 import { ITEMS } from '../game/items';
 import { buildProduct, productSize, writeSplit } from './products';
+import { ShelfStock } from './packaging/shelf'; // r7-pack
 import { SIGNS, ensurePrintMats } from './signs';
 import { ensureStoreMats, setGlow, PUV, PSUB } from './store/print';
 import { G } from '../gfx/globals';
@@ -394,23 +395,27 @@ export async function buildStore(): Promise<Place> {
     o.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = false; });
     return o;
   };
+  // r7-pack: shelves stocked like a real general store: facings shoulder to shoulder (each a pickup, as before) and
+  // the rows behind them as instanced stock (src/places/packaging/shelf.ts).
+  const shelfStock = new ShelfStock();
   /** fill a shelf row (unit frame: x along, +z toward the aisle) with products in facings */
-  const fillRow = (unit: THREE.Object3D, y: number, len: number, depth: number, ids: string[], rowSeed: number) => {
+  const fillRow = (unit: THREE.Object3D, y: number, len: number, depth: number, ids: string[], rowSeed: number, clearance = 0.4) => {
     const r = new Rand(rowSeed);
-    let x = -len / 2 + 0.04;
+    let x = -len / 2 + 0.035;
     let k = 0;
     while (x < len / 2 - 0.05 && k < 400) {
       const id = ids[k % ids.length];
       const [w, , d] = productSize(id);
-      const span = Math.max(0.04, w) + 0.012;
-      const n = Math.max(1, Math.min(4, Math.floor((len / 2 - 0.04 - x) / span)));
-      const facing = Math.min(n, 1 + r.int(1, 3));
+      const span = Math.max(0.03, w) + 0.006;
+      const n = Math.max(1, Math.min(5, Math.floor((len / 2 - 0.035 - x) / span)));
+      const facing = Math.min(n, 2 + r.int(0, 2));
+      const zf = depth / 2 - 0.03 - d / 2;
       for (let i = 0; i < facing && x + span < len / 2; i++) {
-        // two deep when it fits
-        stock(id, x + span / 2, y, depth / 2 - 0.03 - d / 2, r.range(-0.08, 0.08), unit);
+        stock(id, x + span / 2, y, zf, r.range(-0.05, 0.05), unit);
+        shelfStock.facing(unit, id, x + span / 2, y, zf, depth, clearance, r);
         x += span;
       }
-      x += 0.03;
+      x += 0.014;
       k++;
     }
   };
@@ -422,9 +427,10 @@ export async function buildStore(): Promise<Place> {
     const levels = [F + 0.35, F + 0.8, F + 1.25, F + 1.7, F + 2.12];
     const units: [number, number, string[][]][] = [
       // groceries: sacks low, cans and bottles at eye level, the small tins up top
-      [-2.6, 2.1, [['flour', 'sugar', 'potatoes'], ['oats', 'rice', 'macaroni', 'peas'], ['oil', 'syrup', 'beans', 'tomatoes'], ['coffee', 'tea', 'labrador_tea', 'bouillon'], ['salt', 'pepper', 'baking_powder', 'cookies']]],
+      // (r7-pack: plus shelf-only stock: soups, evaporated milk, sardines, jam, fly dope, bait, seed packets)
+      [-2.6, 2.1, [['flour', 'sugar', 'potatoes', 'bannock_mix'], ['oats', 'rice', 'macaroni', 'peas', 'nuts'], ['beans', 'soup_pea', 'tomatoes', 'soup_veg', 'evap', 'oil', 'syrup', 'jam'], ['coffee', 'tea', 'sardines', 'labrador_tea', 'bouillon'], ['salt', 'pepper', 'baking_powder', 'cookies']]],
       // fresh: produce bins low, the cool shelf (eggs, milk, butter, cheese) and the butcher's case above
-      [0.1, 2.1, [['onions', 'carrots', 'garlic'], ['eggs', 'milk', 'butter', 'cheese'], ['bacon', 'ground_beef', 'sausage', 'lard'], ['firestarter', 'rope', 'beer'], ['kindling', 'matches', 'batteries']]],
+      [0.1, 2.1, [['onions', 'carrots', 'garlic'], ['eggs', 'milk', 'butter', 'cheese'], ['bacon', 'ground_beef', 'sausage', 'lard'], ['beer', 'firestarter', 'dope', 'rope', 'worms'], ['kindling', 'matches', 'seeds_radish', 'batteries', 'seeds_pea', 'seeds_tomato']]],
     ];
     for (const [z, len, rows] of units) {
       const x = -IX + 0.2, ry = Math.PI / 2;
@@ -446,7 +452,7 @@ export async function buildStore(): Promise<Place> {
       const x = gx + s * 0.22;
       shelfUnit(ms, rnd, x, gz, ry, len, 0.42, levels, s > 0);
       const fr = unitFrame(x, gz, ry);
-      const rows = s > 0 ? [['sleeping_bag', 'coal', 'charcoal'], ['backpack_big', 'axe_handle', 'iron_stock', 'tool_steel'], ['batteries', 'matches', 'file']] : [['bundle'], ['bread', 'cookies', 'bannock_mix'], ['jerky', 'beer', 'jerky']];
+      const rows = s > 0 ? [['sleeping_bag', 'coal', 'charcoal'], ['backpack_big', 'axe_handle', 'iron_stock', 'tool_steel'], ['batteries', 'matches', 'file', 'shells']] : [['bundle'], ['bread', 'cookies', 'bannock_mix'], ['jerky', 'nuts', 'beer', 'jerky']]; // r7-pack: + shells, nuts
       levels.forEach((y, i) => {
         fillRow(fr, y, len, 0.42, rows[i], shelfN * 31 + 11);
         anchors[`shelf_${shelfN}`] = anchor(fr, `shelf_${shelfN}`, 0, y, 0, 0);
@@ -455,6 +461,7 @@ export async function buildStore(): Promise<Place> {
     }
     cols.box(gx, F + 0.75, gz, 0.45, 0.75, len / 2);
   }
+  group.add(shelfStock.build(group)); // r7-pack: the instanced depth of every shelf
   // ---- a low table of camp goods by the window: lantern, pot, pan, gloves, first aid kit (props)
   {
     const tx = -2.35, tz = 4.72;

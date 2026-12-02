@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { ITEMS } from '../../game/items';
 import { buildProduct } from '../../places/products';
 import { loadProp, PROP_META } from '../../places/props';
+import { look } from '../../game/quality'; // r7-pack: painted icons unless the opt-in pixel-art look is on
 
 export const ICON_PX = 48;
 const SS = 4;
@@ -38,8 +39,8 @@ export function itemIconTex(id: string): THREE.Texture {
   if (!e.tex) {
     e.tex = new THREE.CanvasTexture(e.canvas);
     e.tex.colorSpace = THREE.SRGBColorSpace;
-    e.tex.magFilter = THREE.NearestFilter;
-    e.tex.minFilter = THREE.NearestFilter;
+    e.tex.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter; // r7-pack
+    e.tex.minFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
     e.tex.generateMipmaps = false;
   }
   return e.tex;
@@ -71,7 +72,7 @@ export function objectIcon(key: string, obj: THREE.Object3D): HTMLCanvasElement 
   const ent = e;
   ent.ready = enqueue(async () => {
     await texturesReady(m);
-    canvas.getContext('2d')!.putImageData(pixelArt(renderModel(m, key), key), 0, 0);
+    canvas.getContext('2d')!.putImageData(iconPass(renderModel(m, key), key), 0, 0);
     ent.done = true;
     return canvas;
   });
@@ -145,7 +146,7 @@ async function make(id: string, e: Entry): Promise<HTMLCanvasElement> {
   if (m) await texturesReady(m);
   if (m) {
     const img = renderModel(m, id);
-    g.putImageData(pixelArt(img, id), 0, 0);
+    g.putImageData(iconPass(img, id), 0, 0);
   } else drawUnknown(g, id);
   e.done = true;
   if (e.tex) e.tex.needsUpdate = true;
@@ -357,6 +358,53 @@ function step(pal: RGB[], i: number, dir: 1 | -1): number {
     if (sc < bs) { bs = sc; bi = j; }
   }
   return bi;
+}
+
+// r7-pack: the round-7 icon is a painted miniature of the real model (the packaging, its label and its gloss read
+// at 48 px): an anti-aliased 4x4 downsample with premultiplied alpha, a touch of contrast and saturation, a soft
+// dark rim so it separates from the belt, and a small contact shadow. The pixel-art pass stays for look.pixelArt.
+function iconPass(src: ImageData, id: string): ImageData { return look.pixelArt ? pixelArt(src, id) : paintedIcon(src); }
+
+export function paintedIcon(src: ImageData): ImageData {
+  const N = ICON_PX, S = src.width / N, d = src.data;
+  const out = new ImageData(N, N), o = out.data;
+  const A = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let a = 0, r = 0, g = 0, b = 0;
+    for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+      const k = ((y * S + j) * src.width + x * S + i) * 4, w = d[k + 3] / 255;
+      a += w; r += d[k] * w; g += d[k + 1] * w; b += d[k + 2] * w;
+    }
+    const cov = a / (S * S), k = (y * N + x) * 4;
+    A[y * N + x] = cov;
+    if (a <= 0) continue;
+    let R = r / a / 255, Gc = g / a / 255, B = b / a / 255;
+    const l = 0.299 * R + 0.587 * Gc + 0.114 * B;
+    // gentle S-curve and +12 % saturation: icons sit small on a dark belt
+    const c = (v: number) => Math.min(1, Math.max(0, 0.5 + (v - 0.5) * 1.12));
+    R = c(l + (R - l) * 1.12); Gc = c(l + (Gc - l) * 1.12); B = c(l + (B - l) * 1.12);
+    o[k] = R * 255; o[k + 1] = Gc * 255; o[k + 2] = B * 255; o[k + 3] = cov * 255;
+  }
+  // soft rim and contact shadow under the silhouette (composited behind it)
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const i = y * N + x, cov = A[i];
+    if (cov >= 0.99) continue;
+    let rim = 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = y + dy;
+      if (X >= 0 && Y >= 0 && X < N && Y < N) rim = Math.max(rim, A[Y * N + X] * (dx && dy ? 0.6 : 1));
+    }
+    const X2 = x - 1, Y2 = y - 2;
+    const sh = X2 >= 0 && Y2 >= 0 ? A[Y2 * N + X2] * 0.35 : 0;
+    const back = Math.max(rim * 0.55, sh);
+    if (back <= 0) continue;
+    const k = i * 4, fa = cov, ba = back * (1 - fa);
+    const ta = fa + ba;
+    if (ta <= 0) continue;
+    o[k] = (o[k] * fa + 18 * ba) / ta; o[k + 1] = (o[k + 1] * fa + 13 * ba) / ta; o[k + 2] = (o[k + 2] * fa + 10 * ba) / ta;
+    o[k + 3] = ta * 255;
+  }
+  return out;
 }
 
 export function pixelArt(src: ImageData, seedId = ''): ImageData {

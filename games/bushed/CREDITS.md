@@ -339,6 +339,34 @@ Trees, ground cover and their textures (`src/trees/`, `src/world/forest.ts`, `sr
 | `veg/mossy_rock.png` (+ `_n`, boulders) | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel | CC0 |
 | `veg/litter.png` | [Forrest Ground 03](https://polyhaven.com/a/forrest_ground_03) | Rob Tuytel | CC0 |
 
+### Painterly HD textures (round 7: `public/assets/textures/terrain_hd/`, `trees/*_hd.*`)
+
+Made by `tools/look/hd_textures.py` from the CC0 Poly Haven scans below: full colour (no palette), seamless, softly
+repainted (a light Kuwahara pass blended over the photo), 1024 px terrain layers with real height maps for height
+blending, 384-768 px bark tiles, and the foliage atlases of `tools/forest/foliage.py` re-rendered at twice the
+resolution with soft alpha. The opt-in pixel-art look keeps the older palette sets.
+
+| file | source | author(s) | licence |
+|---|---|---|---|
+| `terrain_hd/dirt_*.jpg` | [Forest Ground 04](https://polyhaven.com/a/forest_ground_04) | Rico Cilliers, Rob Tuytel | CC0 |
+| `terrain_hd/grass_*.jpg` | [Forrest Ground 01](https://polyhaven.com/a/forrest_ground_01) | Rob Tuytel | CC0 |
+| `terrain_hd/gravel_*.jpg` | [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01) | Rob Tuytel | CC0 |
+| `terrain_hd/leaves_*.jpg` | [Leaves Forest Ground](https://polyhaven.com/a/leaves_forest_ground) | Dario Barresi, Dimitrios Savva | CC0 |
+| `terrain_hd/lichen_*.jpg` | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel | CC0 |
+| `terrain_hd/moss_*.jpg` | [Forest Leaves 02](https://polyhaven.com/a/forest_leaves_02) | Rob Tuytel | CC0 |
+| `terrain_hd/mud_*.jpg` | [Mud Forest](https://polyhaven.com/a/mud_forest) | eye-candy.xyz | CC0 |
+| `terrain_hd/mudruts_*.jpg` | [Muddy Tracks](https://polyhaven.com/a/muddy_tracks) | Amal Kumar | CC0 |
+| `terrain_hd/needles_*.jpg` | [Forest Leaves 04](https://polyhaven.com/a/forest_leaves_04) | Rob Tuytel | CC0 |
+| `terrain_hd/pebbles_*.jpg` | [River Small Rocks](https://polyhaven.com/a/river_small_rocks) | Rico Cilliers, Rob Tuytel | CC0 |
+| `terrain_hd/roadruts_*.jpg` | [Gravel Ground 01](https://polyhaven.com/a/gravel_ground_01), [Forest Ground 04](https://polyhaven.com/a/forest_ground_04), [Forrest Ground 01](https://polyhaven.com/a/forrest_ground_01) | Rico Cilliers, Rob Tuytel | CC0 |
+| `terrain_hd/rock_*.jpg` | [Rock 08](https://polyhaven.com/a/rock_08) | Rob Tuytel | CC0 |
+| `trees/bark_birch_hd*.jpg` | procedural (as `bark_birch.png`), detail from [Japanese Sycamore](https://polyhaven.com/a/japanese_sycamore) | Charlotte Baglioni | CC0 |
+| `trees/bark_cedar_hd*.jpg` | [Metasequoia Bark](https://polyhaven.com/a/metasequoia_bark) | Charlotte Baglioni | CC0 |
+| `trees/bark_fir_hd*.jpg` | [Chinese Hackberry Bark](https://polyhaven.com/a/chinese_hackberry_bark) | Charlotte Baglioni | CC0 |
+| `trees/bark_pine_hd*.jpg` | [Pine Bark](https://polyhaven.com/a/pine_bark) | Dimitrios Savva | CC0 |
+| `trees/bark_spruce_hd*.jpg` | [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) | Rob Tuytel | CC0 |
+| `trees/foliage_*_hd.png` | as `foliage_*.png` above ([Fir Tree 01](https://polyhaven.com/a/fir_tree_01), [Pine Tree 01](https://polyhaven.com/a/pine_tree_01), [Shrub 01](https://polyhaven.com/a/shrub_01)) | Rob Tuytel, Rico Cilliers | CC0 |
+
 ### Models (`public/assets/models/nature/`, converted with lowpix, atlases pixelised)
 
 | File | Source | Author | Licence |
@@ -363,6 +391,7 @@ Trees, ground cover and their textures (`src/trees/`, `src/world/forest.ts`, `sr
 | IM Fell English | Igino Marini | SIL OFL 1.1 (`IMFell-OFL.txt`) |
 | Special Elite | Astigmatic | Apache 2.0 (`SpecialElite-LICENSE.txt`) |
 | Homemade Apple | Font Diner | Apache 2.0 (`HomemadeApple-LICENSE.txt`) |
+| Fraunces (the UI serif: objectives, subtitles, prompts, thoughts; subset to Latin, woff2) | Undercase Type, Phaedra Charles, Flavia Zimbardi | SIL OFL 1.1 (`Fraunces-OFL.txt`) |
 
 All downloaded from the Google Fonts repository (github.com/google/fonts).
 
@@ -390,8 +419,9 @@ All downloaded from the Google Fonts repository (github.com/google/fonts).
   (effective-octo-train/src/vehicle/CarPhysics.js, Taxi.js, TaxiControls.js, Lights.js, Damage.js,
   src/game/systems/CameraFeel.js, src/audio/EngineSound.js, src/audio/Synth/engineModel.js, src/audio/Synth/dsp.js);
   the truck tuning, cargo, loading, winch, repairs and the BUSHED terrain/physics adaptation are new.
-* Dialogue close-up and subtitles (`src/game/talk/`): presentation after หลอนยันปลายทาง
-  (effective-octo-train/src/game/Dialogue.js, src/game/Cinematic.js converse()).
+* Dialogue scenes, subtitles and choices (`src/game/talk/`): presentation after หลอนยันปลายทาง
+  (effective-octo-train/src/game/Dialogue.js, src/game/Cinematic.js converse(), src/game/systems/CameraFeel.js
+  handheld drift, src/ui/Choice.js); the objective line after its src/ui/Objective.js.
 
 ## Places
 
@@ -598,7 +628,21 @@ Required attribution (reproduce it wherever the game's credits are shown):
 * `npc_pickup.glb`: This work is based on "1962 Willys Jeep Pick-Up" (https://sketchfab.com/3d-models/1962-willys-jeep-pick-up-43394652043a4387be183ef75d7af5a1) by LxNazarov (https://sketchfab.com/LxNazarov) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (converted to pixel art, re-meshed, split into parts).
 * `trailer.glb`: This work is based on "Trailer" (https://sketchfab.com/3d-models/trailer-5a53a60a27144183ab825f559ed73a80) by svartfilin (https://sketchfab.com/svartfilin) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (converted to pixel art, re-meshed, split into parts).
 
-### The logging truck (`public/assets/vehicles/truck.glb`)
+### The pickup (round 7: `public/assets/vehicles/pickup.glb`, CC BY 4.0, attribution required)
+
+Reworked in headless Blender by `tools/blender/vehicle/build_vehicle.py`: re-framed, the driver's door cut out and
+hinged, hood / tailgate / bumper / wheels / steering wheel pivoted, lamps split, badges and numberplate atlas removed,
+bed stakes, log bunks and a bed winch added, a far LOD made. Weathering (mud, dust, rust) is painted in the shader
+(`src/vehicles/truck.ts`); the dash controls, gauges, radio, phone cradle and mirrors are built in code (`src/vehicles/cab.ts`).
+Changes were made. Details in `public/assets/vehicles/ATTRIBUTION.json`.
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| `pickup.glb` | ["Lightbody Lifted '85 - Low poly model"](https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3) | [DanielZhabotinsky](https://sketchfab.com/DanielZhabotinsky) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+
+* `pickup.glb`: This work is based on "Lightbody Lifted '85 - Low poly model" (https://sketchfab.com/3d-models/67beae18c3d24be68f9c8f0ec382d8e3) by DanielZhabotinsky (https://sketchfab.com/DanielZhabotinsky) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (split into parts, door cut and hinged, badges removed, logging kit added, weathered, far LOD).
+
+### The logging truck (round 6, retired: `public/assets/vehicles/truck.glb`)
 
 Modelled in headless Blender by `tools/blender/truck/` from the author's own taxi pipeline for หลอนยันปลายทาง
 (effective-octo-train/tools/blender: vlib.py, taxi_body.py, taxi_exterior.py, taxi_parts.py, taxi_interior.py,
@@ -672,6 +716,7 @@ The camp dog (the Axehandle Hound), the white-tailed deer and moose of the hunt,
 | `moose/bull.glb, moose/cow.glb` | [Moose Animated Cel Shading 3D Model](https://sketchfab.com/3d-models/moose-animated-cel-shading-3d-model-33ce37106a24493ba4a6a6e2a9433bb6) | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `squirrel/squirrel.glb` | [Realistic_squirrel_3d_model](https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828) | [mgddeldeen9020](https://sketchfab.com/mgddeldeen9020) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `hare/hare.glb` | [Rabbit Rigged](https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5) | [FourthGreen](https://sketchfab.com/FourthGreen) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `bear/bear.glb` (r7-wild: the black bear; the raccoon, beaver and porcupine are made from it, the red fox from `dog/dog.glb` and the chipmunk from `squirrel/squirrel.glb`, at load time) | [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 Required attribution:
 
@@ -681,6 +726,7 @@ Required attribution:
 * `moose/bull.glb, moose/cow.glb`: This work is based on "Moose Animated Cel Shading 3D Model" (https://sketchfab.com/3d-models/moose-animated-cel-shading-3d-model-33ce37106a24493ba4a6a6e2a9433bb6) by WildMesh 3D (https://sketchfab.com/WildMesh_3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `squirrel/squirrel.glb`: This work is based on "Realistic_squirrel_3d_model" (https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828) by mgddeldeen9020 (https://sketchfab.com/mgddeldeen9020) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `hare/hare.glb`: This work is based on "Rabbit Rigged" (https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5) by FourthGreen (https://sketchfab.com/FourthGreen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `bear/bear.glb` (and the raccoon, beaver and porcupine made from it): This work is based on "Realistic Animated Bear 3D Model" (https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) by WildMesh 3D (https://sketchfab.com/WildMesh_3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (rebaked onto a game skeleton, recoloured as a black bear, reshaped and repainted for the smaller animals).
 
 ### Birds and bugs from Sketchfab (CC BY 4.0, attribution required)
 
@@ -716,6 +762,34 @@ Required attribution:
 * `cell 5 (ant)`: This work is based on "Ant" (https://sketchfab.com/3d-models/ant-6ea6dfb45845443b9f99b2fe4456f9a3) by Ergin ERYILDIR (https://sketchfab.com/ergin3d.com) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `cells 6-7 (ground beetle; the firefly is recoloured from it)`: This work is based on "Carabus auronitens" (https://sketchfab.com/3d-models/carabus-auronitens-138f12e0c10549bba03ec372e0e945dd) by Digital Archive of Natural History (DiNArDa) (https://sketchfab.com/disc3d) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 
+## Grosnez, Boog and the phone (round 7: `src/places/town/`, `src/phone/`)
+
+Boog (the Boogle Maps mascot, the town's roadside giant) is an original character made for this game: the statue
+(`public/assets/models/town/boog_statue.glb`) is built from metaballs by `tools/blender/mascot/build_boog.py` with baked
+ambient occlusion in its vertex colours; the chibi app sprites are painted procedurally to canvas (`src/phone/boog.ts`).
+The phone, its UI and the town's buildings, signs and window interiors are made in code. Town textures are fetched and
+softly repainted (Kuwahara) by `tools/blender/town/fetch_textures.py`; street models by `tools/blender/town/fetch_models.py`.
+
+| file | source | author(s) | licence |
+|---|---|---|---|
+| `textures/town/asphalt*.jpg` | [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel | CC0 |
+| `textures/town/sidewalk*.jpg` | [Concrete Pavement 02](https://polyhaven.com/a/concrete_pavement_02) | Charlotte Baglioni | CC0 |
+| `textures/town/apron*.jpg` | [Concrete Floor Worn 001](https://polyhaven.com/a/concrete_floor_worn_001) | Dimitrios Savva, Rico Cilliers | CC0 |
+| `textures/town/lot*.jpg` | [Gravel Concrete](https://polyhaven.com/a/gravel_concrete) | Dario Barresi, Charlotte Baglioni | CC0 |
+| `textures/town/clapboard*.jpg` (recoloured) | [Blue Painted Planks](https://polyhaven.com/a/blue_painted_planks) | Rob Tuytel | CC0 |
+| `textures/town/boards*.jpg` | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 |
+| `textures/town/siding_old*.jpg` | [Weathered Plank Siding](https://polyhaven.com/a/weathered_plank_siding) | Dimitrios Savva | CC0 |
+| `textures/town/brick*.jpg` | [Brick Wall 02](https://polyhaven.com/a/brick_wall_02) | Dimitrios Savva | CC0 |
+| `textures/town/shingles*.jpg` | [Grey Roof 01](https://polyhaven.com/a/grey_roof_01) | Rob Tuytel | CC0 |
+| `textures/town/tin*.jpg` | [Corrugated Iron 02](https://polyhaven.com/a/corrugated_iron_02) | Jenelle van Heerden, Sergej Majboroda | CC0 |
+| `textures/town/tin_rust*.jpg` | [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) | Charlotte Baglioni | CC0 |
+| `textures/town/shutter*.jpg` | [Painted Metal Shutter](https://polyhaven.com/a/painted_metal_shutter) | Dario Barresi, Rico Cilliers, Charlotte Baglioni | CC0 |
+| `models/town/covered_car.glb` | [Covered Car](https://polyhaven.com/a/covered_car) | MP | CC0 |
+| `models/town/utility_box_01.glb` | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | James Ray Cock | CC0 |
+| `fonts/AlfaSlabOne.ttf` (shop signs) | [Alfa Slab One](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | JM Solé | OFL 1.1 |
+| `fonts/Pacifico.ttf` (the diner's script) | [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova | OFL 1.1 |
+| `fonts/Fredoka.ttf` (the phone's UI) | [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) | Milena Brandão, Hafontia | OFL 1.1 |
+
 ## Groceries
 
 Grocery labels (`public/assets/textures/cooking/groceries.png`) are original art made by
@@ -724,3 +798,38 @@ Grocery labels (`public/assets/textures/cooking/groceries.png`) are original art
 Store dust motes (additive floating points in the lamplight, `src/places/store/`) are adapted from Gacha Garage
 `src/world/Garage.js` buildDust (same author). Store signs, flyers, labels and grime (`store_print.png`,
 `store_grime.png`, made by `src/places/store/make_store_print.py`) are original; the beer brands are invented.
+
+## Packaging (round 7: `public/assets/textures/packaging/`, `src/places/packaging/`)
+
+Every label, carton, tin lid, price sticker and produce surface in the store is drawn by
+`src/places/packaging/tools/make_packaging.py` (designs in `designs.py`, sources and crops in `sources.json`) into
+one 4096 atlas with normal and roughness/metalness maps. All brands, makers, slogans and barcodes are invented (Old
+Stump, Café Bûcheron, Tante Rita, Cabane Lapointe, Mme Pruneau, Le Bœuf Têtu, Feu Follet, Voltigeur, Laiterie
+Laurentide, Flakewhite, Moulin Bleu / Blue Mill, St-Laurent, Northern, Épices Boréales, Lift, Hearth, Épicerie
+Boréale, Prairie Gold, Conserverie Niagara, Thé du Huard, Mère Gagnon, Munitions Boréales, Mouche Noire, Semences
+Boréales, Carcajou). The pictures printed on them are public-domain works from museum open-access collections (CC0
+images) and a Poly Haven texture; from the 1888 tobacco cards only the animal is used, never the card's brand text.
+The package-design process is a reusable agent: `.claude/agents/package-designer.md`.
+
+| used on | source | author, date | licence |
+|---|---|---|---|
+| Le Bœuf Têtu jerky pouch | [Young Bull](https://www.artic.edu/artworks/23506) | Albrecht Dürer, c. 1496 | CC0 (Art Institute of Chicago, public domain) |
+| Laiterie Laurentide milk carton, evaporated milk | [Cow and Ass](https://clevelandart.org/art/1954.866) | Charles Meryon, 1849 | CC0 (Cleveland Museum of Art Open Access) |
+| Laurentide butter | [The cow lying down near a tree](https://clevelandart.org/art/1974.9) | Paulus Potter, 1640-54 | CC0 (Cleveland Museum of Art Open Access) |
+| Mme Pruneau cookie tin, Hearth oats, cheddar band | [Holland Cows](https://clevelandart.org/art/1921.1458) | Charles-Émile Jacque, 1864 | CC0 (Cleveland Museum of Art Open Access) |
+| nightcrawler bait cup | [Leaping Trout](https://clevelandart.org/art/1973.142) | Winslow Homer, 1889 | CC0 (Cleveland Museum of Art Open Access) |
+| sardine carton | [Lake Trout (Fishers and Fish series card)](https://www.metmuseum.org/art/collection/search/423296) | Knapp & Company, 1888 | CC0 (The Met Open Access) |
+| Thé du Huard tea | [Great Northern Diver (Loon), Birds of America card](https://www.metmuseum.org/art/collection/search/422076) | Allen & Ginter (the bird only; no brand text is used), 1888 | CC0 (The Met Open Access) |
+| egg carton label | [Rooster and Hen with Chicks](https://www.metmuseum.org/art/collection/search/54695) | Watanabe Seitei, ca. 1887 | CC0 (The Met Open Access) |
+| split peas, pea soup, sweet pea seeds | [Perennial Pea](https://www.metmuseum.org/art/collection/search/367591) | Jan Jansz. van der Vinne, mid-18th - early 19th century | CC0 (The Met Open Access) |
+| radish seeds | [A Radish Plant, Seed, and Flower](https://www.metmuseum.org/art/collection/search/456314) | unknown (Met, Islamic Art), late 18th century | CC0 (The Met Open Access) |
+| rice bag | [Rice Plant and Butter-Burs](https://www.metmuseum.org/art/collection/search/55073) | Kubo Shunman, 19th century | CC0 (The Met Open Access) |
+| diced tomatoes can, tomato seeds | [Still Life: Balsam Apple and Vegetables](https://www.metmuseum.org/art/collection/search/11734) | James Peale, ca. 1820s | CC0 (The Met Open Access) |
+| Mère Gagnon vegetable soup | [Still Life: Balsam Apple and Vegetables](https://www.metmuseum.org/art/collection/search/11734) | James Peale, ca. 1820s | CC0 (The Met Open Access) |
+| Old Stump lager, Café Bûcheron, Mme Pruneau cookie tin | [A Home in the Wilderness](https://clevelandart.org/art/1970.162) | Sanford Robinson Gifford, 1866 | CC0 (Cleveland Museum of Art Open Access) |
+| Thé du Huard tea, Mouche Noire fly dope | [Mink Lake, Adirondacks](https://clevelandart.org/art/1954.833) | Winslow Homer, 1892 | CC0 (Cleveland Museum of Art Open Access) |
+| Cabane Lapointe maple syrup tin | [Snow Field, Morning, Roxbury](https://www.artic.edu/artworks/62393) | John La Farge, 1864 | CC0 (Art Institute of Chicago, public domain) |
+| coal sack | [Hessian 230](https://polyhaven.com/a/hessian_230) | Poly Haven | CC0 (Poly Haven) |
+
+Label typefaces (rendered into the atlas, not shipped), all from the Google Fonts repository
+(github.com/google/fonts): playfairdisplay (Claus Eggers Sorensen, SIL OFL 1.1); playfairdisplaysc (Claus Eggers Sorensen, SIL OFL 1.1); abrilfatface (TypeTogether, SIL OFL 1.1); rye (Nicole Fally, SIL OFL 1.1); sancreek (Vernon Adams, SIL OFL 1.1); ewert (Johan Kallas, Mihkel Virkus, SIL OFL 1.1); vastshadow (Nicole Fally, SIL OFL 1.1); bevan (Vernon Adams, SIL OFL 1.1); alfaslabone (JM Sole, SIL OFL 1.1); graduate (Eduardo Tunni, SIL OFL 1.1); oswald (Vernon Adams, Kalapi Gajjar, Cyreal, SIL OFL 1.1); bebasneue (Dharma Type, SIL OFL 1.1); fjallaone (Sorkin Type, SIL OFL 1.1); archivonarrow (Omnibus-Type, SIL OFL 1.1); robotocondensed (Christian Robertson, SIL OFL 1.1); archivoblack (Omnibus-Type, SIL OFL 1.1); inter (Rasmus Andersson, SIL OFL 1.1); imfellenglish (Igino Marini, SIL OFL 1.1); imfellenglishsc (Igino Marini, SIL OFL 1.1); imfelldwpica (Igino Marini, SIL OFL 1.1); oldstandardtt (Alexey Kryukov, SIL OFL 1.1); crimsontext (Sebastian Kosch, SIL OFL 1.1); cinzel (Natanael Gama, SIL OFL 1.1); yesteryear (Astigmatic, SIL OFL 1.1); lobster (Impallari Type, SIL OFL 1.1); pacifico (Vernon Adams, Jacques Le Bailly, SIL OFL 1.1); greatvibes (TypeSETit, SIL OFL 1.1); kaushanscript (Impallari Type, SIL OFL 1.1); courierprime (Alan Dague-Greene, SIL OFL 1.1); specialelite (Astigmatic, Apache 2.0); stardosstencil (Vernon Adams, SIL OFL 1.1); blackopsone (James Grieshaber, Eben Sorkin, SIL OFL 1.1); permanentmarker (Font Diner, Apache 2.0); caveat (Impallari Type, SIL OFL 1.1); limelight (Nicole Fally, SIL OFL 1.1); patuaone (LatinoType, SIL OFL 1.1); arvo (Anton Koovit, SIL OFL 1.1); sharetechmono (Carrois Apostrophe, SIL OFL 1.1).

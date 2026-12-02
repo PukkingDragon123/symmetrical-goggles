@@ -91,3 +91,80 @@ export function slidingDrawer(drawer: THREE.Object3D, travel: number, onSound?: 
   registerInteractable(drawer, d);
   return d;
 }
+
+// ------------------------------------------------------------------------------------------------ drop targets
+// Drag and drop (src/player/hands.ts): hold LMB on a thing and the hand reaches, takes it and carries it; let go
+// over a drop target that accepts it and it is set there (a gentle snap, a hand animation, a sound). Stations and
+// places register their targets:
+//   registerDropTarget(stoveBody, { accepts: (id) => id.startsWith('wood:'), onDrop: (id, obj) => feed(obj) })
+// Item ids are ITEMS ids for goods and kit, 'wood:<kind>' (log, round, half, split, quarter, ...) for wood pieces,
+// 'prop' for anything else. While something is carried, the target under the crosshair (within reach) shows a ghost
+// of the thing where it will land.
+
+export interface DropCtx {
+  /** world point the crosshair hit on the target */
+  point: THREE.Vector3;
+  /** the carried object (world space by the time onDrop runs) */
+  obj: THREE.Object3D;
+  game: any;
+}
+
+export interface DropTarget {
+  /** does this target take the item? */
+  accepts: (itemId: string, obj?: THREE.Object3D) => boolean;
+  /** the thing has arrived: do the work (consume it, stack it, ring it up...). The hands still count it as carried
+   *  while this runs (hands.consumeCarried() / hands.release('place', at) work as usual); return false to have the
+   *  hands set it down where it landed */
+  onDrop: (itemId: string, obj: THREE.Object3D, ctx?: DropCtx) => void | boolean;
+  /** where it lands (world pose); default: resting on the target's surface under the crosshair */
+  snap?: (itemId: string, hit: THREE.Vector3, obj: THREE.Object3D) => { pos: THREE.Vector3; quat?: THREE.Quaternion } | null;
+  /** crosshair label while hovering with the thing, e.g. 'Feed the stove' */
+  label?: (itemId: string) => string;
+  /** it vanishes into the target (a firebox, a crate): the ghost shrinks in instead of resting there */
+  into?: boolean;
+  /** sound on arrival (bank id) */
+  sound?: string;
+  /** max reach in metres (default 2.4) */
+  reach?: number;
+  enabled?: () => boolean;
+}
+
+const DROP = '__drop';
+const dropRoots = new Set<THREE.Object3D>();
+
+export function registerDropTarget(obj: THREE.Object3D, t: DropTarget): DropTarget {
+  obj.userData[DROP] = t;
+  dropRoots.add(obj);
+  return t;
+}
+
+export function unregisterDropTarget(obj: THREE.Object3D): void { delete obj.userData[DROP]; dropRoots.delete(obj); }
+
+/** walk up from a hit object to the first drop target that takes the item */
+export function findDropTarget(obj: THREE.Object3D | null, itemId: string, carried?: THREE.Object3D): { obj: THREE.Object3D; t: DropTarget } | null {
+  for (let o: THREE.Object3D | null = obj; o; o = o.parent) {
+    const t = o.userData[DROP] as DropTarget | undefined;
+    if (t && (t.enabled?.() ?? true) && t.accepts(itemId, carried)) return { obj: o, t };
+  }
+  return null;
+}
+
+/** every registered target still in a scene (for highlighting the ones that take what you carry) */
+export function allDropTargets(): { obj: THREE.Object3D; t: DropTarget }[] {
+  const out: { obj: THREE.Object3D; t: DropTarget }[] = [];
+  for (const o of dropRoots) {
+    const t = o.userData[DROP] as DropTarget | undefined;
+    if (!t) { dropRoots.delete(o); continue; }
+    let root: THREE.Object3D = o; while (root.parent) root = root.parent;
+    if ((root as THREE.Scene).isScene) out.push({ obj: o, t });
+  }
+  return out;
+}
+
+/** the drag-and-drop item id of a world object: its ITEMS id, 'wood:<kind>' for wood pieces, else 'prop' */
+export function dropIdOf(obj: THREE.Object3D): string {
+  const u = obj.userData;
+  const wp = u.woodPiece as { kind?: string } | undefined;
+  if (wp) return `wood:${wp.kind ?? 'piece'}`;
+  return typeof u.itemId === 'string' && u.itemId ? u.itemId : 'prop';
+}

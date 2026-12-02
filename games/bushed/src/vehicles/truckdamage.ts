@@ -1,4 +1,4 @@
-// Crash damage and repair for the logging truck. The damage half is ported from the author's own taxi game
+// Crash damage and repair for the pickup (round 7: on the dynamic body; impacts come from the sim's contacts). The damage half is ported from the author's own taxi game
 // หลอนยันปลายทาง (effective-octo-train/src/vehicle/Damage.js):
 //   * dents: body vertices round the hit pushed in (falloff), normals rebuilt; the original kept for repair
 //   * headlights: a cracked lamp flickers, keeps flickering on the bumps, then dies; both gone = dark
@@ -81,13 +81,12 @@ export class TruckDamage {
   dent(p: THREE.Vector3, depth: number, radius: number): void {
     const T = this.t;
     T.root.getWorldPosition(_c);
-    const body = T.nodes.body;
-    if (!body) return;
-    body.updateMatrixWorld(true);
-    body.traverse((o) => {
+    const parts = ['body', 'hood', 'door_l', 'bumper_front', 'tailgate'].map((n) => T.nodes[n]).filter(Boolean);
+    if (!parts.length) return;
+    T.root.updateMatrixWorld(true);
+    for (const part of parts) part.traverse((o) => {
       const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh || /glass|wheel|light|interior|steering|needle|bed|chassis|plate/i.test(o.name + (o.parent?.name ?? ''))) return;
-      if (this.isUnder(o, 'bed') || this.isUnder(o, 'interior')) return;
+      if (!mesh.isMesh || /glass|wheel|light|interior|steering|needle|chassis|plate|lens/i.test(o.name)) return;
       const geo = mesh.geometry;
       if (!geo.boundingSphere) geo.computeBoundingSphere();
       _w.copy(geo.boundingSphere!.center).applyMatrix4(mesh.matrixWorld);
@@ -252,7 +251,7 @@ export class TruckDamage {
   private partsFor(o: THREE.Object3D): Part[] {
     const D = this.t.phys.damage, out: Part[] = [];
     const n = o.name;
-    if (n === 'hood' && D.engine < 0.97) out.push('engine');
+    if ((n === 'hood' || n === 'body') && D.engine < 0.97) out.push('engine');
     if (n === 'bumper_front' && this.bumper) out.push('bumper');
     if (n === 'glass_windshield' && this.cracks.length) out.push('windshield');
     if (n === 'light_head_l' && this.lamps.l > 0) out.push('headlight_l');

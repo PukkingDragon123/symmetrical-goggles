@@ -1,13 +1,23 @@
-// The main story, in chapters, played out with things you find and do:
+// The main story, in three acts and five chapters, played out with things you find and do (prologue.ts is the
+// first hour before it: Pruneau's, the cabin, the first fire, the first supper, the hound at the woodpile):
+//   ACT I   THE INHERITANCE
 //   1 Gone up the line  Pépère's last letter at the post wicket (read with the will), his ammo can under the
-//                       woodshed, the orange tape to the split rock where his trapline starts
+//                       woodshed, the orange tape to the split rock where his trapline starts, and a load of wood
+//                       to Pruneau's, where Gérard shows you the tab: jerky signed for in Ray's hand every Thursday
+//                       since the funeral
+//   ACT II  THE LINE
 //   2 The plates        five sets, jaws wired shut: put food on the tin plates, and in the morning something has
 //                       eaten it and left a thank-you
 //   3 Camp Kettle       the abandoned logging camp on the north shore: the cook's ledger, the 1951 notice, a
 //                       bedroll somebody has been sleeping in, Délima's barrel stove
+//   ACT III SUPPER'S ON
 //   4 The lake          fresh boot prints from the cookhouse door to a dock; the gut hammer hanging at the end
 //   5 Supper's on       hang it back on its post, put a hot supper on the table, ring it at sundown: the others
-//                       come to the edge of the firelight, and Pépère walks up from the dock with a lantern
+//                       come to the edge of the firelight, and Pépère walks up from the dock with a lantern and sits
+//                       down to eat with you (a scene with choices: what you ask him, and whether you'll keep it)
+// Between the steps the dread climbs (dread.ts): knocks after the first plates, footsteps on the line that stop when
+// you stop, his radio on a Thursday at nine, a lantern at the camp, the triangle ringing once by itself, the cabin
+// stove lit when you come home.
 // What happened to Ray: Pépère Ray, your grandfather, died this spring. He left you the cabin, Camp Kettle and
 // Délima's tradition in his will, and hid his pages so you'd find the rest yourself. Somebody has been sleeping in
 // the cookhouse since; the boot prints are fresh; the ranger's camera caught him in October. The night you ring
@@ -16,15 +26,15 @@
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { ITEMS, addItems } from '../items';
-import { NPCS, type Npc } from '../npcs';
+import { NPCS, type Npc, type Line } from '../npcs';
 import { hud } from '../../ui/hud';
 import { floatText } from '../../ui/float';
-import { heightAt } from '../../world/layout';
+import { heightAt, SPOTS } from '../../world/layout';
 import { audio } from '../../audio/audio';
 import { SOUNDS } from '../../audio/bank';
 import { loadProp } from '../../places/props';
 import { has, set, count, num, setNum, think, noted, dirty, foundPage, giveRecipe, mealsHeld, clang, paperOn, RECIPE_NAMES } from './kit';
-import { PAGES, RADIO_LOG } from './text';
+import { PAGES, RADIO_LOG, TAB } from './text';
 import { CAMP, SETS, SHORE, TRAP_HEAD, WOODYARD } from './sites';
 import { showOnPlate, tickStove, gutHammerModel, type StoryWorld } from './world';
 import { buildProduct } from '../../places/products';
@@ -39,17 +49,18 @@ const S = (id: string, todo: string | ((g: Game) => string), done?: (g: Game) =>
 
 export const CHAPTERS: Chapter[] = [
   {
-    n: 1, title: 'Gone up the line', hint: 'Pépère left more than the will. Odile at Pruneau\'s has his last letter.', steps: [
+    n: 1, title: 'Gone up the line', hint: 'Start where you\'d start, his letter says. The woodpile. Under the bottom row, by the block.', steps: [
       S('letter', 'Ask Odile at the post wicket for Pépère\'s letter'),
       S('cache1', 'Look under the woodshed stack, by the block'),
       S('cache2', 'Follow Ray\'s orange tape into the bush'),
+      S('sold', 'Sell a load of firewood at Pruneau\'s. Gérard has the tab book', (g) => has(g, 'sold') || count(g, 'set:') > 0 || has(g, 'camp')),
     ],
   },
   {
     n: 2, title: 'The plates', hint: 'Five sets north of the lake trail. Tin lids on the trees, numbered.', steps: [
       S('sets', (g) => `Walk Ray's line: five sets (${Math.min(5, count(g, 'set:'))}/5)`, (g) => count(g, 'set:') >= 5),
       S('fed', (g) => `Put food on Ray's plates (${Math.min(3, count(g, 'plate:fed:'))}/3)`, (g) => count(g, 'plate:fed:') >= 3),
-      S('gift', 'Check a plate the next morning'),
+      S('gift', (g) => count(g, 'plate:fed:') > 0 && !giftReady(g) ? 'Sleep. Whatever comes for the plates comes at night' : 'Check Ray\'s plates: something came in the night'),
     ],
   },
   {
@@ -74,7 +85,14 @@ export const CHAPTERS: Chapter[] = [
   },
 ];
 const EPILOGUE = { title: 'The cook', lines: ['Keep the plates full. Hot, not scraps.', 'Tell them stories at the fire.', 'After Dark, Thursdays at nine.'] };
+/** a plate with something left on it (morning after) */
+function giftReady(g: Game): boolean {
+  for (let i = 0; i < 5; i++) { const d = num(g, `plate${i}`); if (d !== null && (d < 0 || (g.day > d && g.hour >= 5))) return true; }
+  return false;
+}
 const WORDS = ['One', 'Two', 'Three', 'Four', 'Five'];
+/** the three acts: the inheritance, the line, supper */
+const ACTS = ['Act I', 'Act II', 'Act II', 'Act III', 'Act III'];
 
 /** the chapter you're in (6 after the ending) */
 export function chapter(g: Game): number {
@@ -102,6 +120,7 @@ function stepTarget(g: Game, id: string): THREE.Vector3 | THREE.Object3D | null 
     case 'letter': return (g.store?.anchors?.post_wicket as THREE.Object3D | undefined) ?? NPCS.get('odile')?.model.root ?? null;
     case 'cache1': return W.ammoCan ?? (g.cabin?.anchors?.woodshed_stack as THREE.Object3D | undefined) ?? WOODYARD;
     case 'cache2': return TRAP_HEAD;
+    case 'sold': return (g.store?.anchors?.log_deck as THREE.Object3D | undefined) ?? (g.store?.anchors?.register as THREE.Object3D | undefined) ?? NPCS.get('gerard')?.model.root ?? null;
     case 'sets': return SETS.find((_, i) => !has(g, `set:${i}`)) ?? null;
     case 'fed': return W.plates.find((_, i) => !has(g, `plate:fed:${i}`))?.pos ?? null;
     case 'gift': return W.plates.find((_, i) => num(g, `plate${i}`) !== null)?.pos ?? null;
@@ -364,6 +383,7 @@ export class Arc {
     }
     if (!has(g, 'dock') && has(g, 'camp') && p.distanceTo(W.dockEnd) < 5) { set(g, 'dock'); think('A dock. New boards nailed over old ones. Something hanging at the end.', 3.5); }
     this.syncPlates();
+    this.watchTab();
     W.hammerAtDock.visible = !has(g, 'hammer');
     W.hammerOnPost.visible = has(g, 'hung');
     if (has(g, 'tin') && W.pickups.tin) W.pickups.tin.visible = false;
@@ -372,7 +392,7 @@ export class Arc {
     const ch = chapter(g);
     if (g.mode === 'walk' && this.walkT > 4.5 && (g.flags.has('free') || g.day >= 1) && !has(g, `ch:${ch}`)) {
       set(g, `ch:${ch}`);
-      if (ch <= 5) { const c = CHAPTERS[ch - 1]; void chapterCard({ kicker: `Chapter ${WORDS[ch - 1]}`, title: c.title, sub: c.hint, secs: 6 }); dirty(); }
+      if (ch <= 5) { const c = CHAPTERS[ch - 1]; void chapterCard({ kicker: `${ACTS[ch - 1]} · Chapter ${WORDS[ch - 1]}`, title: c.title, sub: c.hint, secs: 6 }); dirty(); }
     }
     // Pépère is only ever there on the night somebody rings for supper (and in a save from before, he's gone too)
     const ray = NPCS.get('ray');
@@ -381,6 +401,43 @@ export class Arc {
       ray.override = null;
       if (has(g, 'ending') && !has(g, 'ray_gone')) set(g, 'ray_gone');
     }
+  }
+
+  // ---- the tab: sell Gérard a load and he shows you the book
+  private money = -1;
+  private tabDue = false;
+  private watchTab(): void {
+    const g = this.g, p = g.player.pos, st = SPOTS.store;
+    const atStore = Math.hypot(p.x - st.x, p.z - st.z) < 45;
+    if (this.money < 0) this.money = g.inv.money;
+    if (atStore && g.inv.money > this.money + 0.5 && !has(g, 'sold') && introDone(g)) { set(g, 'sold'); this.tabDue = true; dirty(); }
+    this.money = g.inv.money;
+    if (!this.tabDue || has(g, 'tab_seen')) return;
+    const n = NPCS.get('gerard');
+    const reading = !!(g as unknown as { reading?: unknown }).reading;
+    if (!n || n.busy || reading || g.mode !== 'walk' || n.model.root.position.distanceTo(p) > 9 || !atStore) return;
+    this.tabDue = false;
+    set(g, 'tab_seen');
+    void n.converse([
+      '{close} Good wood. Dry enough. ...You wanted to see the book.',
+      '{point} There. Number fourteen. His.',
+      '{close} The twenty-sixth we buried him. That Thursday the rail was empty by morning. And that.',
+      '> That\'s his writing.',
+      '{sad} I know his writing. I\'ve been reading it on IOUs for forty years.',
+      {
+        id: 'tab_ask',
+        options: [
+          { text: 'Have you ever waited up to see who takes it?', reply: ['{think} Once. In May. I sat in the truck with the lights off till two.', '{close} At two something knocked on the side of the truck. Three times. Polite.', 'In the morning the jerky was gone and the book was signed. I don\'t wait up any more.'] },
+          { text: 'Keep putting it out.', reply: ['{smile} I was going to. I wanted somebody to tell me to.'] },
+          { text: 'Maybe it\'s time to close it.', reply: ['{sad} ...Maybe. Not this week.'] },
+        ],
+      },
+      'Here. I copied it out for you last night. I don\'t sleep much on Thursdays.',
+    ], { first: false }).then(() => {
+      g.readPaper(TAB, 61);
+      foundPage(g, 'tab', PAGES.tab.title);
+      setTimeout(() => think('Twenty-two Thursdays. "R.T." every one. Starting the week he was buried.', 5), 2500);
+    });
   }
 
   private dropPage(i: number, id: keyof typeof PAGES, seed: number): void {
@@ -478,33 +535,47 @@ class Ghost {
 
 /**
  * One voice at a time while the finale and its title play: Pépère's lines and the finale's own thoughts go
- * through; every other word on screen (thoughts, toasts, the Book's grumbles, the radio, people's chatter, all of
- * which end up in floatText.say) waits, and the last few are let through a little apart once the title has faded.
+ * through; every other word on screen (thoughts, toasts, the Book's grumbles, the radio, people's chatter) waits in
+ * floatText.hold, and the last few are let through a little apart once the title has faded.
  */
-type FloatSay = (text: string, o?: Parameters<typeof floatText.say>[1]) => void;
 class SayGate {
-  private orig: FloatSay | null = null;
-  private held: [string, Parameters<typeof floatText.say>[1]][] = [];
-  hold(allow: (text: string, who?: string) => boolean): void {
-    if (this.orig) return;
-    const orig: FloatSay = floatText.say.bind(floatText);
-    this.orig = orig;
-    (floatText as unknown as { say: FloatSay }).say = (text, o) => {
-      if (allow(text, o?.who)) { orig(text, o); return; }
-      if (!this.held.some(([t]) => t === text)) this.held.push([text, o]);
-      if (this.held.length > 3) this.held.shift();
-    };
-  }
+  private own = false;
+  hold(allow: (text: string, who?: string) => boolean): void { this.own = true; floatText.hold((t, w) => this.passing || allow(t, w)); }
+  private passing = false;
   /** straight through, even while held (a thought) */
-  say(text: string, dur = 3.5): void { (this.orig ?? floatText.say.bind(floatText))(text, { dur }); }
-  release(): void {
-    if (!this.orig) return;
-    this.orig = null;
-    delete (floatText as unknown as { say?: unknown }).say;   // back to the class's own method
-    const held = this.held;
-    this.held = [];
-    held.forEach(([t, o], i) => setTimeout(() => floatText.say(t, o), 1200 + i * 3800));
-  }
+  say(text: string, dur = 3.5): void { this.passing = true; floatText.say(text, { dur, priority: 3 }); this.passing = false; }
+  release(): void { if (!this.own) return; this.own = false; floatText.release(); }
+}
+
+/** supper with Pépère: the scene at the cookhouse table (stage directions and choices: src/game/npcs.ts) */
+function finaleLines(g: Game): Line[] {
+  return [
+    '{wide} Smelled that from the dock. Let it catch on one side, did you? Good. They like it a bit burnt.',
+    '{two} Don\'t look at the big fella. He\'s shy, and he\'s eating.',
+    'You found the line, the camp, and the hammer. Took me till I was forty to find the hammer. It was hanging in the kitchen.',
+    {
+      id: 'ray_first', ask: 'Pépère',
+      options: [
+        { text: 'You\'ve been signing Gérard\'s book.', reply: ['{happy} Ha! Every Thursday. He leaves it out, I take it. Somebody has to keep the plates full.', '{close} Tell him I\'m good for it. There\'s a cheque coming. He\'ll know the one.'] },
+        { text: 'Pépère... you\'re dead.', reply: ['{close}{sad} I know what I am. I was there for it. April, in my own bunk up here, with the stove going. There are worse ways.'] },
+        { text: 'What are they? The ones out there.', reply: ['{think} Our stories, kid. Thirty winters of men at the bunkhouse stove making things up, and the bush believed every word.'] },
+      ],
+    },
+    '{close} My grandmother cooked here. When the Company left, she stayed. Somebody had to feed them.',
+    'They don\'t want to scare anybody. They want what the men wanted. Supper, and somebody to tell it to.',
+    '{close}{sad} I couldn\'t go till somebody rang it. Délima\'s rules. Whoever cooks here keeps the book.',
+    {
+      id: 'ray_keep', ask: 'The camp. The plates. The book.',
+      options: [
+        { text: 'I\'ll keep it. All of it.', reply: ['{smile} ...Yeah. I knew you would. You stand like the floor owes you money.'], do: (gg) => { set(gg, 'vow'); } },
+        { text: 'I don\'t know if I can.', reply: ['{close} Nobody knows that. Délima didn\'t. I didn\'t. You ring it, and they come, and you cook. That\'s all it is.'], do: (gg) => { set(gg, 'doubt'); } },
+        { text: 'Why didn\'t you just tell me?', reply: ['{close} Would you have come? ...You\'d have come for the cabin. I needed you to come for this.'], do: (gg) => { set(gg, 'why'); } },
+      ],
+    },
+    '{point} Délima\'s recipe box. It\'s mostly grease stains, but they\'re good grease stains.',
+    '{close} You\'re the cook now. ...Tell Odile. Thursdays, nine o\'clock. She\'ll know.',
+    count(g, 'tale:') > 0 ? '{wide} Go on. Eat. Tell them one of the old ones, the way you heard it at the fire. I\'ll sit a minute with my crew.' : '{wide} Go on. Eat. I\'ll sit a minute with my crew.',
+  ];
 }
 
 class Finale {
@@ -526,6 +597,8 @@ class Finale {
   private level = 0;
   private want = 0;
   private goneT = 0;
+  private sitT = 0;
+  private talking = false;
   private readonly _p = new THREE.Vector3();
   constructor(private g: Game, private W: StoryWorld) {
     this.ray = NPCS.get('ray') ?? null;
@@ -629,31 +702,24 @@ class Finale {
     const ray = this.ray;
     if (this.stage === 3 && (!ray || ray.model.root.position.distanceTo(W.doorOut) < 0.6 || this.t > 100)) {
       this.stage = 4;
+      this.sitT = this.t;
       ray?.model.root.position.copy(W.doorOut);
-      ray?.say([
-        'Smelled that from the dock. Let it catch on one side, did you? Good. They like it a bit burnt.',
-        'Don\'t look at the big fella. He\'s shy, and he\'s eating.',
-        'Sit, sit. You found the line, the camp and the hammer. Took me till I was forty to find the hammer, and it was hanging in the kitchen.',
-      ]);
+      // past you to his place on the bench, like any night
+      if (ray) ray.override = { at: W.rayChair, face: W.rayFace, anim: 'sit', speed: 0.8 };
+      this.own('He walks past me to the bench like it\'s any night. Sets the lantern down. Looks at the plate.', 4.5);
     }
     if (this.lantern && this.stage <= 4) { this.lantern.getWorldPosition(W.lamp.light.position); W.lamp.light.position.y += 0.2; W.lamp.level = 1; }
-    if (this.stage === 4 && ray && !ray.busy) {
+    if (this.stage === 4 && ray && (ray.model.root.position.distanceTo(W.rayChair) < 0.3 || this.t > this.sitT + 12)) {
       this.stage = 5;
       // the lantern back on the table
       if (this.lantern) { W.lamp.light.position.copy(W.lamp.home); this.lantern.removeFromParent(); this.lantern.position.copy(W.lamp.home).add(new THREE.Vector3(0, -0.42, 0)); this.lantern.scale.setScalar(1); this.g.scene.add(this.lantern); this.lantern = null; }
-      ray.override = { at: W.rayChair, face: W.rayFace, anim: 'sit', speed: 0.8 };
-      ray.say([
-        'My grandmother cooked here. When the Company left, she stayed. Somebody had to feed them.',
-        'They\'re our stories, kid. Thirty winters of men at the bunkhouse stove making things up, and the bush believed every word.',
-        'They don\'t want to scare anybody. They want what the men wanted. Supper, and somebody to tell it to.',
-        'Don\'t make that face. I know what I am. I was there for it. April, in my own bunk, with the stove going. There are worse ways.',
-        'I couldn\'t go till somebody rang it. Délima\'s rules. Whoever cooks here keeps the book.',
-        'The cabin\'s yours. The plates, the book, the crew. Feed them hot. Tell them stories. Learn their rules: the book\'ll help, if it likes you.',
-        'And here. Délima\'s recipe box. It\'s mostly grease stains, but they\'re good grease stains.',
-        'You\'re the cook now. ...Tell Odile. Thursdays, nine o\'clock. She\'ll know.',
-      ]);
+      // across the table from him for the scene (the cut covers it)
+      const rp = ray.model.root.position, f = new THREE.Vector3(Math.sin(W.rayFace), 0, Math.cos(W.rayFace));
+      if (g.player.pos.distanceTo(rp) > 3.2) { const at = rp.clone().addScaledVector(f, 1.6); g.player.teleport(at.x, null, at.z, Math.atan2(at.x - rp.x, at.z - rp.z)); }
+      this.talking = true;
+      void ray.converse(finaleLines(g), { first: true }).then(() => { this.talking = false; });
     }
-    if (this.stage === 5 && (!ray || !ray.busy)) {
+    if (this.stage === 5 && !this.talking && (!ray || !ray.busy)) {
       this.stage = 6;
       set(g, 'ending'); setNum(g, 'ending_day', g.day);
       // the recipe box: every card you haven't been given yet (handed over once the title has had its moment)

@@ -1,0 +1,471 @@
+{
+ "_note": "Every outside file the packaging atlas is built from. Images: museum open-access (CC0 / public domain) and Poly Haven (CC0). Fonts: Google Fonts repository (SIL OFL 1.1 / Apache 2.0). make_packaging.py downloads them into ~/.cache/bushed-packaging on first run. Crops are fractions [x0, y0, x1, y1] of the source.",
+ "fonts": {
+  "playfair": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf",
+   "author": "Claus Eggers Sorensen",
+   "licence": "SIL OFL 1.1"
+  },
+  "playfair_i": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplay/PlayfairDisplay-Italic%5Bwght%5D.ttf",
+   "author": "Claus Eggers Sorensen",
+   "licence": "SIL OFL 1.1"
+  },
+  "playfair_sc": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/playfairdisplaysc/PlayfairDisplaySC-Black.ttf",
+   "author": "Claus Eggers Sorensen",
+   "licence": "SIL OFL 1.1"
+  },
+  "abril": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/abrilfatface/AbrilFatface-Regular.ttf",
+   "author": "TypeTogether",
+   "licence": "SIL OFL 1.1"
+  },
+  "rye": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/rye/Rye-Regular.ttf",
+   "author": "Nicole Fally",
+   "licence": "SIL OFL 1.1"
+  },
+  "sancreek": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sancreek/Sancreek-Regular.ttf",
+   "author": "Vernon Adams",
+   "licence": "SIL OFL 1.1"
+  },
+  "ewert": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/ewert/Ewert-Regular.ttf",
+   "author": "Johan Kallas, Mihkel Virkus",
+   "licence": "SIL OFL 1.1"
+  },
+  "vast": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/vastshadow/VastShadow-Regular.ttf",
+   "author": "Nicole Fally",
+   "licence": "SIL OFL 1.1"
+  },
+  "bevan": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bevan/Bevan-Regular.ttf",
+   "author": "Vernon Adams",
+   "licence": "SIL OFL 1.1"
+  },
+  "alfa": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/alfaslabone/AlfaSlabOne-Regular.ttf",
+   "author": "JM Sole",
+   "licence": "SIL OFL 1.1"
+  },
+  "graduate": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/graduate/Graduate-Regular.ttf",
+   "author": "Eduardo Tunni",
+   "licence": "SIL OFL 1.1"
+  },
+  "oswald": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oswald/Oswald%5Bwght%5D.ttf",
+   "author": "Vernon Adams, Kalapi Gajjar, Cyreal",
+   "licence": "SIL OFL 1.1"
+  },
+  "bebas": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bebasneue/BebasNeue-Regular.ttf",
+   "author": "Dharma Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "fjalla": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/fjallaone/FjallaOne-Regular.ttf",
+   "author": "Sorkin Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "narrow": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivonarrow/ArchivoNarrow%5Bwght%5D.ttf",
+   "author": "Omnibus-Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "condensed": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/robotocondensed/RobotoCondensed%5Bwght%5D.ttf",
+   "author": "Christian Robertson",
+   "licence": "SIL OFL 1.1"
+  },
+  "archivo_black": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/archivoblack/ArchivoBlack-Regular.ttf",
+   "author": "Omnibus-Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "inter": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/inter/Inter%5Bopsz,wght%5D.ttf",
+   "author": "Rasmus Andersson",
+   "licence": "SIL OFL 1.1"
+  },
+  "fell": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/imfellenglish/IMFeENrm28P.ttf",
+   "author": "Igino Marini",
+   "licence": "SIL OFL 1.1"
+  },
+  "fell_sc": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/imfellenglishsc/IMFeENsc28P.ttf",
+   "author": "Igino Marini",
+   "licence": "SIL OFL 1.1"
+  },
+  "fell_pica": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/imfelldwpica/IMFePIrm28P.ttf",
+   "author": "Igino Marini",
+   "licence": "SIL OFL 1.1"
+  },
+  "oldstd": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oldstandardtt/OldStandard-Regular.ttf",
+   "author": "Alexey Kryukov",
+   "licence": "SIL OFL 1.1"
+  },
+  "oldstd_b": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oldstandardtt/OldStandard-Bold.ttf",
+   "author": "Alexey Kryukov",
+   "licence": "SIL OFL 1.1"
+  },
+  "oldstd_i": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/oldstandardtt/OldStandard-Italic.ttf",
+   "author": "Alexey Kryukov",
+   "licence": "SIL OFL 1.1"
+  },
+  "crimson": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/crimsontext/CrimsonText-Regular.ttf",
+   "author": "Sebastian Kosch",
+   "licence": "SIL OFL 1.1"
+  },
+  "crimson_i": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/crimsontext/CrimsonText-Italic.ttf",
+   "author": "Sebastian Kosch",
+   "licence": "SIL OFL 1.1"
+  },
+  "crimson_b": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/crimsontext/CrimsonText-Bold.ttf",
+   "author": "Sebastian Kosch",
+   "licence": "SIL OFL 1.1"
+  },
+  "cinzel": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/cinzel/Cinzel%5Bwght%5D.ttf",
+   "author": "Natanael Gama",
+   "licence": "SIL OFL 1.1"
+  },
+  "yesteryear": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/yesteryear/Yesteryear-Regular.ttf",
+   "author": "Astigmatic",
+   "licence": "SIL OFL 1.1"
+  },
+  "lobster": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/Lobster-Regular.ttf",
+   "author": "Impallari Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "pacifico": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf",
+   "author": "Vernon Adams, Jacques Le Bailly",
+   "licence": "SIL OFL 1.1"
+  },
+  "vibes": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/greatvibes/GreatVibes-Regular.ttf",
+   "author": "TypeSETit",
+   "licence": "SIL OFL 1.1"
+  },
+  "kaushan": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/kaushanscript/KaushanScript-Regular.ttf",
+   "author": "Impallari Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "courier": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/courierprime/CourierPrime-Bold.ttf",
+   "author": "Alan Dague-Greene",
+   "licence": "SIL OFL 1.1"
+  },
+  "typewriter": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/apache/specialelite/SpecialElite-Regular.ttf",
+   "author": "Astigmatic",
+   "licence": "Apache 2.0"
+  },
+  "stencil": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/stardosstencil/StardosStencil-Bold.ttf",
+   "author": "Vernon Adams",
+   "licence": "SIL OFL 1.1"
+  },
+  "blackops": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/blackopsone/BlackOpsOne-Regular.ttf",
+   "author": "James Grieshaber, Eben Sorkin",
+   "licence": "SIL OFL 1.1"
+  },
+  "hand": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/apache/permanentmarker/PermanentMarker-Regular.ttf",
+   "author": "Font Diner",
+   "licence": "Apache 2.0"
+  },
+  "caveat": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/Caveat%5Bwght%5D.ttf",
+   "author": "Impallari Type",
+   "licence": "SIL OFL 1.1"
+  },
+  "limelight": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/limelight/Limelight-Regular.ttf",
+   "author": "Nicole Fally",
+   "licence": "SIL OFL 1.1"
+  },
+  "patua": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/patuaone/PatuaOne-Regular.ttf",
+   "author": "LatinoType",
+   "licence": "SIL OFL 1.1"
+  },
+  "arvo": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/arvo/Arvo-Bold.ttf",
+   "author": "Anton Koovit",
+   "licence": "SIL OFL 1.1"
+  },
+  "mono": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/ShareTechMono-Regular.ttf",
+   "author": "Carrois Apostrophe",
+   "licence": "SIL OFL 1.1"
+  }
+ },
+ "images": {
+  "bull": {
+   "url": "https://www.artic.edu/iiif/2/982b219e-8c76-6870-23a1-292dcbb4347a/full/1686,/0/default.jpg",
+   "title": "Young Bull",
+   "author": "Albrecht Dürer",
+   "date": "c. 1496",
+   "page": "https://www.artic.edu/artworks/23506",
+   "licence": "CC0 (Art Institute of Chicago, public domain)",
+   "crop": [
+    0.0,
+    0.3,
+    1.0,
+    0.86
+   ],
+   "used": "Le Bœuf Têtu jerky pouch"
+  },
+  "cow": {
+   "url": "https://openaccess-cdn.clevelandart.org/1954.866/1954.866_print.jpg",
+   "title": "Cow and Ass",
+   "author": "Charles Meryon",
+   "date": "1849",
+   "page": "https://clevelandart.org/art/1954.866",
+   "licence": "CC0 (Cleveland Museum of Art Open Access)",
+   "crop": [
+    0.36,
+    0.2,
+    0.92,
+    0.82
+   ],
+   "used": "Laiterie Laurentide milk carton, evaporated milk"
+  },
+  "cow_lying": {
+   "url": "https://openaccess-cdn.clevelandart.org/1974.9/1974.9_print.jpg",
+   "title": "The cow lying down near a tree",
+   "author": "Paulus Potter",
+   "date": "1640-54",
+   "page": "https://clevelandart.org/art/1974.9",
+   "licence": "CC0 (Cleveland Museum of Art Open Access)",
+   "crop": [
+    0.1,
+    0.12,
+    0.92,
+    0.86
+   ],
+   "used": "Laurentide butter"
+  },
+  "cows_jacque": {
+   "url": "https://openaccess-cdn.clevelandart.org/1921.1458/1921.1458_print.jpg",
+   "title": "Holland Cows",
+   "author": "Charles-Émile Jacque",
+   "date": "1864",
+   "page": "https://clevelandart.org/art/1921.1458",
+   "licence": "CC0 (Cleveland Museum of Art Open Access)",
+   "crop": [
+    0.03,
+    0.05,
+    0.97,
+    0.8
+   ],
+   "used": "Mme Pruneau cookie tin, Hearth oats, cheddar band"
+  },
+  "trout_leap": {
+   "url": "https://openaccess-cdn.clevelandart.org/1973.142/1973.142_print.jpg",
+   "title": "Leaping Trout",
+   "author": "Winslow Homer",
+   "date": "1889",
+   "page": "https://clevelandart.org/art/1973.142",
+   "licence": "CC0 (Cleveland Museum of Art Open Access)",
+   "crop": [
+    0.04,
+    0.12,
+    0.96,
+    0.9
+   ],
+   "used": "nightcrawler bait cup"
+  },
+  "lake_trout": {
+   "url": "https://images.metmuseum.org/CRDImages/dp/original/DPB882816.jpg",
+   "title": "Lake Trout (Fishers and Fish series card)",
+   "author": "Knapp & Company",
+   "date": "1888",
+   "page": "https://www.metmuseum.org/art/collection/search/423296",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.01,
+    0.04,
+    0.99,
+    0.78
+   ],
+   "used": "sardine carton"
+  },
+  "loon": {
+   "url": "https://images.metmuseum.org/CRDImages/dp/original/DP838979.jpg",
+   "title": "Great Northern Diver (Loon), Birds of America card",
+   "author": "Allen & Ginter (the bird only; no brand text is used)",
+   "date": "1888",
+   "page": "https://www.metmuseum.org/art/collection/search/422076",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.17,
+    0.25,
+    0.58,
+    0.74
+   ],
+   "used": "Thé du Huard tea"
+  },
+  "hen": {
+   "url": "https://images.metmuseum.org/CRDImages/as/original/DP211842.jpg",
+   "title": "Rooster and Hen with Chicks",
+   "author": "Watanabe Seitei",
+   "date": "ca. 1887",
+   "page": "https://www.metmuseum.org/art/collection/search/54695",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.16,
+    0.44,
+    1.0,
+    0.97
+   ],
+   "used": "egg carton label"
+  },
+  "pea": {
+   "url": "https://images.metmuseum.org/CRDImages/dp/original/DP801046.jpg",
+   "title": "Perennial Pea",
+   "author": "Jan Jansz. van der Vinne",
+   "date": "mid-18th - early 19th century",
+   "page": "https://www.metmuseum.org/art/collection/search/367591",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.08,
+    0.12,
+    0.92,
+    0.7
+   ],
+   "used": "split peas, pea soup, sweet pea seeds"
+  },
+  "radish": {
+   "url": "https://images.metmuseum.org/CRDImages/is/original/DP273284.jpg",
+   "title": "A Radish Plant, Seed, and Flower",
+   "author": "unknown (Met, Islamic Art)",
+   "date": "late 18th century",
+   "page": "https://www.metmuseum.org/art/collection/search/456314",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.0,
+    0.02,
+    0.72,
+    0.98
+   ],
+   "used": "radish seeds"
+  },
+  "rice": {
+   "url": "https://images.metmuseum.org/CRDImages/as/original/DP138376.jpg",
+   "title": "Rice Plant and Butter-Burs",
+   "author": "Kubo Shunman",
+   "date": "19th century",
+   "page": "https://www.metmuseum.org/art/collection/search/55073",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.14,
+    0.46,
+    0.98,
+    0.93
+   ],
+   "used": "rice bag"
+  },
+  "tomatoes": {
+   "url": "https://images.metmuseum.org/CRDImages/ad/original/DT63.jpg",
+   "title": "Still Life: Balsam Apple and Vegetables",
+   "author": "James Peale",
+   "date": "ca. 1820s",
+   "page": "https://www.metmuseum.org/art/collection/search/11734",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.56,
+    0.66,
+    0.95,
+    0.88
+   ],
+   "used": "diced tomatoes can, tomato seeds"
+  },
+  "vegetables": {
+   "url": "https://images.metmuseum.org/CRDImages/ad/original/DT63.jpg",
+   "title": "Still Life: Balsam Apple and Vegetables",
+   "author": "James Peale",
+   "date": "ca. 1820s",
+   "page": "https://www.metmuseum.org/art/collection/search/11734",
+   "licence": "CC0 (The Met Open Access)",
+   "crop": [
+    0.0,
+    0.06,
+    1.0,
+    0.92
+   ],
+   "used": "Mère Gagnon vegetable soup"
+  },
+  "lake": {
+   "url": "https://openaccess-cdn.clevelandart.org/1970.162/1970.162_print.jpg",
+   "title": "A Home in the Wilderness",
+   "author": "Sanford Robinson Gifford",
+   "date": "1866",
+   "page": "https://clevelandart.org/art/1970.162",
+   "licence": "CC0 (Cleveland Museum of Art Open Access)",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "used": "Old Stump lager, Café Bûcheron, Mme Pruneau cookie tin"
+  },
+  "mink_lake": {
+   "url": "https://openaccess-cdn.clevelandart.org/1954.833/1954.833_print.jpg",
+   "title": "Mink Lake, Adirondacks",
+   "author": "Winslow Homer",
+   "date": "1892",
+   "page": "https://clevelandart.org/art/1954.833",
+   "licence": "CC0 (Cleveland Museum of Art Open Access)",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "used": "Thé du Huard tea, Mouche Noire fly dope"
+  },
+  "snowfield": {
+   "url": "https://www.artic.edu/iiif/2/8e5f3773-9396-0fde-8547-490cca07b68b/full/1686,/0/default.jpg",
+   "title": "Snow Field, Morning, Roxbury",
+   "author": "John La Farge",
+   "date": "1864",
+   "page": "https://www.artic.edu/artworks/62393",
+   "licence": "CC0 (Art Institute of Chicago, public domain)",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "used": "Cabane Lapointe maple syrup tin"
+  },
+  "hessian": {
+   "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/hessian_230/hessian_230_diff_2k.jpg",
+   "title": "Hessian 230",
+   "author": "Poly Haven",
+   "date": "",
+   "page": "https://polyhaven.com/a/hessian_230",
+   "licence": "CC0 (Poly Haven)",
+   "used": "coal sack"
+  }
+ }
+}

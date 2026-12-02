@@ -46,7 +46,7 @@ import { FPBody } from './fp/body';
 export type HeldKind = 'none' | 'axe' | 'hatchet' | 'maul' | 'saw' | 'chainsaw' | 'bottle' | 'jerky' | 'flashlight' | 'item' | 'book'
   | 'read' | 'log' | 'two_hand' | 'drag' | 'rifle';
 export type ArmsAction = 'swing' | 'miss' | 'chop_recover' | 'drink' | 'eat' | 'offer' | 'grab' | 'drop' | 'split' | 'push'
-  | 'reach' | 'press' | 'pull' | 'fire' | 'bolt';
+  | 'reach' | 'press' | 'pull' | 'fire' | 'bolt' | 'place';
 export type ReachStyle = 'press' | 'push' | 'pull' | 'grab' | 'turn';
 export interface ArmsInput {
   /** horizontal speed (m/s) */
@@ -81,6 +81,11 @@ export interface HeldOpts {
   own?: boolean;
   /** skip the dip-out / raise-in of a slot switch */
   instant?: boolean;
+  /** picked up from the world: where the object is now (view space, as drawn by the viewmodel camera); it glides
+   *  from there into the hand instead of popping (drag and drop, src/player/hands.ts) */
+  from?: THREE.Matrix4;
+  /** gloves for this hold (default: on for tools and wood) */
+  gloves?: boolean;
 }
 export interface PlayOpts {
   power?: number; charge?: number;
@@ -109,6 +114,9 @@ export interface ArmsBinding {
   body?: boolean;
   /** react to the input module: E / LMB on things reaches out, RMB inspects small items (default true) */
   auto?: boolean;
+  /** the viewmodel camera's vertical field of view (degrees, default 58): world targets are mapped so the hand lands
+   *  on the thing where it is seen */
+  viewFov?: number;
 }
 
 // ------------------------------------------------------------------ small math helpers (body space = x left, y up, z forward)
@@ -191,6 +199,7 @@ const ACTIONS: Record<ArmsAction, ActionDef> = {
   pull: { dur: 0.9, events: [[0.3, 'reach_contact'], [0.9, 'action_end']], fadeIn: 0.05, fadeOut: 0.2 },
   fire: { dur: 0.45, events: [[0.0, 'fire'], [0.45, 'action_end']], fadeIn: 0.01, fadeOut: 0.15 },
   bolt: { dur: 0.95, events: [[0.42, 'bolt_open'], [0.66, 'bolt_close'], [0.95, 'action_end']], fadeIn: 0.05, fadeOut: 0.2 },
+  place: { dur: 0.7, events: [[0.34, 'drop'], [0.7, 'action_end']], fadeIn: 0.05, fadeOut: 0.22 },
 };
 
 /** default masses (kg) when nothing better is known */
@@ -271,6 +280,12 @@ export class FPArms {
   private stepPrev = 0; private stepCountPrev = -1;
   private carryPose = new THREE.Matrix4();
   private drag = new THREE.Vector3(); private dragK = 0;
+  /** a picked-up object gliding from where it was into the hand */
+  private handoff: { from: THREE.Matrix4; t: number; dur: number } | null = null;
+  /** the held thing turned in the hands (R + mouse, the wheel while carrying): yaw / pitch, radians */
+  private turnY = 0; private turnX = 0; private turnSY = 0; private turnSX = 0;
+  /** gloves wanted once the hands are out of sight (they never pop on in view) */
+  private glovesWant: boolean | null = null;
 
   constructor(look: HumanLook = makeLook('player')) {
     this.look = look;
@@ -304,6 +319,16 @@ export class FPArms {
   }
 
   socket(hand: 'L' | 'R'): THREE.Object3D { return this.sockets[hand]; }
+  /** leather work gloves on / off right now (setHeld puts them on for tools and wood by itself) */
+  setGloves(on: boolean) { this.glovesWant = null; this.fp.setGloves(on); }
+  get gloved() { return this.fp.gloved; }
+  /** turn the held thing in the hands (radians; yaw about the up axis, pitch about the view's x) */
+  turnHeld(dyaw: number, dpitch: number) {
+    this.turnY = THREE.MathUtils.clamp(this.turnY + dyaw, -2.6, 2.6);
+    this.turnX = THREE.MathUtils.clamp(this.turnX + dpitch, -0.9, 0.9);
+  }
+  /** current turn of the held thing (radians) */
+  get heldTurn() { return { yaw: this.turnSY, pitch: this.turnSX }; }
   onEvent(cb: Listener) { this.listeners.push(cb); return () => { this.listeners = this.listeners.filter((l) => l !== cb); }; }
   private emit(ev: ArmsEvent, data?: Parameters<Listener>[1]) { for (const l of this.listeners) l(ev, data); }
 
@@ -328,6 +353,15 @@ export class FPArms {
    */
   setHeld(kind: HeldKind, obj?: THREE.Object3D, opts: HeldOpts = {}) {
     if (!obj && kind === 'two_hand') obj = this.adopt() ?? undefined;
+    const special = (k: HeldKind) => k === 'two_hand' || k === 'log' || k === 'drag' || k === 'read';
+    // rapid slot switching: while the old thing is still going down, only what comes up changes
+    if (this.dip && this.dip.phase === 'out' && !opts.instant && !special(kind) && (!obj || !obj.parent)) {
+      const P = this.dip.pending;
+      if (P?.obj && P.obj !== obj) P.obj.removeFromParent();
+      this.dip.pending = { kind, obj: obj ?? null, opts };
+      this.held = kind; this.heldObj = obj ?? null;
+      return;
+    }
     const prev = this.hold;
     const visible = this.object.visible && this.presence > 0.9;
     // a slot switch (hotkeys, the pack): fresh models in and out. Picking something up from the world (it already
@@ -349,10 +383,12 @@ export class FPArms {
     }
     if (swap) {
       // the hands keep the old pose until they are out of sight, then the new hold commits and rises (a borrowed
-      // old object stays ours until then; one the game already took back is released now)
+      // old object stays ours until then; one the game already took back is released now). Switching again while
+      // the new thing is still rising sends it back down from where it is, never from the top
       if (!old) this.release(prev);
       this.hold = { ...prev, obj: old, solved: prev.solved };
-      this.dip = { t: this.dip?.phase === 'out' ? this.dip.t : 0, phase: 'out', pending: { kind, obj: obj ?? null, opts }, old };
+      const t0 = this.dip?.phase === 'in' ? Math.min(0.16, Math.max(0, 1 - outCubic(this.dip.t / 0.28)) * 0.16) : 0;
+      this.dip = { t: t0, phase: 'out', pending: { kind, obj: obj ?? null, opts }, old };
       this.held = kind; this.heldObj = obj ?? null;
       if (obj) obj.removeFromParent();
       return;
@@ -460,6 +496,30 @@ export class FPArms {
     this.hold = h;
     this.gripDirty = true;
     if (this.inspecting && !h.inspectable) this.setInspect(false);
+    this.turnY = this.turnX = 0;
+    if (!opts.from) { this.turnSY = this.turnSX = 0; }
+    // gloves for tools and wood; bare hands for food, goods and the kitchen. Only while the hands are out of view
+    const wood = !!obj?.userData.woodPiece;
+    const want = opts.gloves ?? (['axe', 'maul', 'hatchet', 'saw', 'chainsaw', 'log', 'drag'].includes(kind) || wood);
+    if (want !== this.fp.gloved) {
+      if (this.first || this.dip || this.presence < 0.35 || !this.object.visible) this.fp.setGloves(want);
+      else this.glovesWant = want;
+    } else this.glovesWant = null;
+    this.handoff = null;
+    if (obj && h.own && opts.from) this.startHandoff(h, opts.from);
+  }
+
+  /** a picked-up object starts where it was: object-first carries ride their own spring in from there, socket holds
+   *  blend the holder from the old pose to the grip */
+  private startHandoff(h: Hold, from: THREE.Matrix4) {
+    this.object.updateMatrixWorld(true);
+    if (h.side === 'carry' && h.carry) {
+      _hm.copy(this.mesh.matrixWorld).invert().multiply(from).multiply(_hm2.copy(h.place).invert());
+      _hm.decompose(this.sp.O, this.sq.O, _hv);
+      this.sv.O.set(0, 0, 0);
+      return;
+    }
+    this.handoff = { from: from.clone(), t: 0, dur: 0.34 };
   }
 
   /** palm offset for a handle: how far the object's axis sits from the socket so its surface meets the palm */
@@ -675,7 +735,7 @@ export class FPArms {
     this.action = action; this.actionT = 0; this.actionOpts = { ...opts };
     if (this.actionOpts.power === undefined) this.actionOpts.power = opts.charge ?? (action === 'swing' ? Math.max(0.3, this.charge) : 1);
     this.reachT = null;
-    if (action === 'reach' || action === 'press' || action === 'pull' || action === 'offer' || action === 'grab') {
+    if (action === 'reach' || action === 'press' || action === 'pull' || action === 'offer' || action === 'grab' || action === 'place') {
       let tgt = opts.target ?? null, space = opts.space ?? 'world';
       // grabs and offers reach toward what the crosshair was on when there is no explicit target
       if (!tgt && this.lastFocus && this.time - this.lastFocus.t < 0.5 && (action === 'grab' || action === 'offer')) { tgt = this.lastFocus.point; space = 'world'; }
@@ -683,7 +743,7 @@ export class FPArms {
         const p = space === 'view' ? this.viewToBody(tgt, new THREE.Vector3()) : this.worldToBody(tgt, new THREE.Vector3());
         if (p) {
           const hand = opts.hand ?? this.freeHand();
-          const style: ReachStyle = opts.style ?? (action === 'press' ? 'press' : action === 'pull' ? 'pull' : action === 'grab' || action === 'offer' ? 'grab' : 'push');
+          const style: ReachStyle = opts.style ?? (action === 'press' ? 'press' : action === 'pull' ? 'pull' : action === 'grab' || action === 'offer' || action === 'place' ? 'grab' : 'push');
           this.reachT = { p, hand, style };
         }
       }
@@ -692,6 +752,13 @@ export class FPArms {
     this.fireEvents(-1, 0);
   }
   get busy() { return this.action !== null; }
+
+  /** move the target of a reach / grab / place in progress (the player walked while reaching): world space */
+  retarget(world: THREE.Vector3) {
+    if (!this.reachT) return;
+    const p = this.worldToBody(world, _v3b);
+    if (p) this.reachT.p.lerp(p, 0.5);
+  }
 
   /** which hand is free to reach: the left when the right holds something (Gacha Garage FPBody.freeHand) */
   freeHand(): 'L' | 'R' {
@@ -744,6 +811,9 @@ export class FPArms {
     if (!cam) return null;
     cam.updateMatrixWorld();
     out.copy(w).applyMatrix4(_m.copy(cam.matrixWorld).invert());
+    // the viewmodel draws with a narrower lens: scale depth so the hand lands where the thing is seen
+    const fw = (cam as THREE.PerspectiveCamera).fov;
+    if (fw) out.z /= Math.tan(THREE.MathUtils.degToRad(this.bind_?.viewFov ?? 58) / 2) / Math.tan(THREE.MathUtils.degToRad(fw) / 2);
     return this.viewToBody(out, out);
   }
 
@@ -881,7 +951,11 @@ export class FPArms {
           const o = H.obj!;
           o.updateWorldMatrix(true, false); this.mesh.updateWorldMatrix(true, false);
           pose.copy(this.mesh.matrixWorld).invert().multiply(o.matrixWorld).multiply(_m.copy(H.place).invert());
-        } else pose.copy(C.pose);
+        } else {
+          pose.copy(C.pose);
+          // turned in the hands: about the object's own up, tipped toward / away from you
+          if (Math.abs(this.turnSY) + Math.abs(this.turnSX) > 1e-4) pose.multiply(_hm.makeRotationFromEuler(_he.set(this.turnSX, this.turnSY, 0, 'YXZ')));
+        }
         if (C.gR) this.onObject(p.R, pose, C.gR, kind === 'rifle' ? [0.85, 0.35, 0.85, 0, 0] : G_FLAT);
         if (C.gL) this.onObject(p.L, pose, C.gL, G_FLAT);
         p.clavL = p.clavR = kind === 'two_hand' ? 0.12 : 0.04;
@@ -909,6 +983,12 @@ export class FPArms {
       default:
         restL(); restR();
         break;
+    }
+    if ((kind === 'item' || kind === 'bottle' || kind === 'jerky' || kind === 'book') && Math.abs(this.turnSY) + Math.abs(this.turnSX) > 1e-4) {
+      // turned in the hand: the wrist rolls the thing round, the forearm follows a little
+      _hq.setFromEuler(_he.set(-this.turnSX * 0.8, -this.turnSY * 0.9, 0, 'YXZ'));
+      p.R.q.premultiply(_hq);
+      p.R.p.add(_hv.set(-this.turnSY * 0.02, this.turnSX * 0.015, 0));
     }
     if (kind === 'axe' || kind === 'maul' || kind === 'hatchet') {
       // the wind-up: the head swings back over the right shoulder as the charge builds
@@ -1084,6 +1164,29 @@ export class FPArms {
         p[hand].w = base[hand].w * (1 - reach);
         break;
       }
+      case 'place': {
+        // set it down: the hand goes out toward where it lands (as far as the arm goes), turns palm-down, the fingers
+        // open, and it comes back empty
+        const R = this.reachT;
+        const hand = R?.hand ?? 'R', sd = hand === 'R' ? 1 : -1;
+        const out = track(t, [[0, 0], [0.32, 1], [0.44, 0.96], [0.7, 0]]);
+        const open = cl((t - 0.3) / 0.12);
+        const o = newPose(); copyPose(o, base);
+        const tgt = R ? this.capReach(hand, R.p.clone().add(V(0, 0.07, 0)), 0.86) : at(sd * 0.1, -0.24, 0.6);
+        this.free(o, hand, tgt, V(-0.12 * sd, -0.55, 0.83), V(-0.25 * sd, -0.95, 0.1), G_CUP);
+        mixHand(p[hand], base[hand], o[hand], sm(out));
+        p[hand].grip = G_CUP.map((v, i) => lerp(v, G_OPEN[i], open));
+        p[hand].w = 0;
+        if (this.hold.kind === 'none') {
+          // both hands were on it: the other one lets go too
+          const oh = hand === 'R' ? 'L' : 'R';
+          const o2 = newPose(); copyPose(o2, base);
+          this.free(o2, oh, tgt.clone().add(V(-sd * 0.16, 0.01, -0.04)), V(0.12 * sd, -0.55, 0.83), V(0.25 * sd, -0.95, 0.1), G_CUP);
+          mixHand(p[oh], base[oh], o2[oh], sm(out) * 0.7);
+          p[oh].grip = G_CUP.map((v, i) => lerp(v, G_OPEN[i], open));
+        }
+        break;
+      }
       case 'drop': {
         // hold the hand out, open the fingers, let it fall, back to rest
         const out = track(t, [[0, 0], [0.25, 1], [0.4, 1], [0.65, 0]]);
@@ -1226,6 +1329,9 @@ export class FPArms {
     this.inspectK += ((this.inspecting ? 1 : 0) - this.inspectK) * Math.min(1, dt * 9);
     this.keyLight.intensity += ((this.inspecting ? 0.6 : 0) - this.keyLight.intensity) * Math.min(1, dt * 8);
     this.keyLight.visible = this.keyLight.intensity > 0.01;
+    // the held thing's turn eases after the mouse (a weighted wrist)
+    const tk = 1 - Math.exp(-dt * 12 / Math.sqrt(1 + this.hold.mass * 0.15));
+    this.turnSY += (this.turnY - this.turnSY) * tk; this.turnSX += (this.turnX - this.turnSX) * tk;
     // log drag point (looking down at the log end)
     if (s.dragPoint) { this.viewToBody(s.dragPoint, this.drag); this.dragK += (this.lookDownK - this.dragK) * Math.min(1, dt * 6); }
     else this.dragK *= Math.exp(-dt * 6);
@@ -1254,6 +1360,7 @@ export class FPArms {
       }
     }
     dipE = Math.max(dipE, 1 - outCubic(this.presence));
+    if (this.glovesWant !== null && (dipE > 0.9 || !this.object.visible)) { this.fp.setGloves(this.glovesWant); this.glovesWant = null; }
 
     // held pose (+ wind-up), blended in after a change of held item
     this.buildHeldPose(this.heldPose);
@@ -1399,6 +1506,25 @@ export class FPArms {
     // the carry anchor (legacy: objects parented to it by older code ride between the palms)
     this.carry.position.set(0, 0, 0);
     this.mesh.updateMatrixWorld(true);
+    // a picked-up thing glides from where it was into the grip
+    if (this.handoff) {
+      const Hf = this.handoff, hd = this.hold;
+      const holder = hd.obj && hd.side && hd.side !== 'carry' ? this.holderOf(hd) : null;
+      Hf.t += dt;
+      if (!holder || !holder.parent || Hf.t >= Hf.dur) { if (holder) { holder.matrix.copy(hd.place); holder.matrixWorldNeedsUpdate = true; } this.handoff = null; }
+      else {
+        const k = outCubic(Hf.t / Hf.dur);
+        const sc = hd.obj!.scale;
+        // the grip's pose (view space) and the pose it left from, blended; the holder takes the difference
+        _hm.multiplyMatrices(holder.parent.matrixWorld, hd.place).scale(sc);
+        _hm.decompose(_hp1, _hq1, _hv);
+        Hf.from.decompose(_hp2, _hq2, _hv);
+        _hp2.lerp(_hp1, k); _hq2.slerp(_hq1, k);
+        _hm2.compose(_hp2, _hq2, _hv.copy(sc));
+        holder.matrix.copy(holder.parent.matrixWorld).invert().multiply(_hm2).scale(_hv.set(1 / sc.x, 1 / sc.y, 1 / sc.z));
+        holder.matrixWorldNeedsUpdate = true;
+      }
+    }
     // the first-person body
     if (this.body && B?.player && B.camera) {
       const bp = B.player;
@@ -1519,7 +1645,9 @@ export class FPArms {
 }
 
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion(), _q4 = new THREE.Quaternion();
-const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3();
+const _hm = new THREE.Matrix4(), _hm2 = new THREE.Matrix4(), _hv = new THREE.Vector3(), _hp1 = new THREE.Vector3(), _hp2 = new THREE.Vector3();
+const _hq = new THREE.Quaternion(), _hq1 = new THREE.Quaternion(), _hq2 = new THREE.Quaternion(), _he = new THREE.Euler();
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v3b = new THREE.Vector3();
 const _f1 = new Float32Array(NF);
 
 /** analyse() in the frame the object will be drawn in (its own scale kept, its own rotation / position dropped) */

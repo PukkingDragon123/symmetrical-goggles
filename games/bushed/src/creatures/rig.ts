@@ -4,6 +4,7 @@
 // metalness maps, alpha-cut hair, and eye shine: the tapetum lighting up when a light sits by the viewer's eye).
 import * as THREE from 'three';
 import { G } from '../gfx/globals';
+import { paintedMaps, creatureFilter, paintSwitch, type PaintReq } from './handpainted';
 
 export type V3 = [number, number, number];
 export interface BoneDef { name: string; parent: number; pos: V3 }
@@ -120,8 +121,13 @@ export interface CreatureFx {
 }
 /** the creature material: pixel-art colour page, the surface-data page as roughness (G) and metalness (B), alpha-cut
  *  hair, eye shine from the surface page's R channel. Picks up scene.environment for the steel's reflections. */
-export function creatureMaterial(tex: THREE.Texture, sd: THREE.Texture, o: { shineCol?: THREE.ColorRepresentation; envMap?: THREE.Texture | null } = {}): { mat: THREE.MeshStandardMaterial; depth: THREE.MeshDepthMaterial; fx: CreatureFx } {
+export function creatureMaterial(tex: THREE.Texture, sd: THREE.Texture, o: { shineCol?: THREE.ColorRepresentation; envMap?: THREE.Texture | null; paint?: PaintReq } = {}): { mat: THREE.MeshStandardMaterial; depth: THREE.MeshDepthMaterial; fx: CreatureFx } {
   const fx: CreatureFx = { shine: { value: 0 }, shineCol: { value: new THREE.Color(o.shineCol ?? 0xc8ff9a) } };
+  // round 7: every creature page is hand-painted (handpainted/): painterly patches, strokes along the fur, bead eyes
+  if (paintSwitch.enabled) {
+    if (o.paint) { const pm = paintedMaps(tex, sd, o.paint); if (pm) { tex = pm.map; if (pm.sd) sd = pm.sd; } }
+    else { creatureFilter(tex, true); tex.needsUpdate = true; }
+  }
   const mat = new THREE.MeshStandardMaterial({
     map: tex, roughnessMap: sd, metalnessMap: sd, roughness: 1, metalness: 1,
     alphaTest: 0.5, side: THREE.DoubleSide, envMap: o.envMap ?? null, envMapIntensity: 1,

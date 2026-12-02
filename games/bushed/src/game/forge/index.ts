@@ -22,7 +22,8 @@ import type { Game } from '../game';
 import { ITEMS } from '../items';
 import { audio, type Voice } from '../../audio/audio';
 import { debris, puffs } from '../../gfx/particles';
-import { registerInteractable } from '../interact';
+import { registerInteractable, registerDropTarget } from '../interact';
+import { removeProp, type PhysProp } from '../physprops';
 import { Station, Bits } from '../cooking/station';
 import { GRIP, StationHands } from '../cooking/hands';
 import { Pix } from '../cooking/paint';
@@ -122,6 +123,26 @@ export class ForgeStation extends Station {
     registerInteractable(H.grind, { kind: 'custom', label: () => 'Grindstone (sharpen an axe)', use: () => { if (!this.job && axeIds(g).length) this.startJob('sharpen'); this.walkUp(this.job ? this.jobView() : 'slate'); } });
     registerInteractable(H.bin, { kind: 'custom', label: () => (g.owns('charcoal') || g.owns('coal') ? 'Shovel fuel onto the forge' : 'Charcoal bin (empty)'), use: () => this.addFuel() });
     registerInteractable(H.retort, { kind: 'custom', label: () => this.retortLabel(), use: () => this.retortUse() });
+    // drag and drop: splits into the retort, a sack of charcoal or coal onto the forge
+    registerDropTarget(H.retort, {
+      accepts: (id) => id.startsWith('wood:') && id !== 'wood:log' && !this.retort.burn && !this.retort.done,
+      label: () => 'Load it into the retort', into: true,
+      snap: () => ({ pos: H.retort.getWorldPosition(new THREE.Vector3()).add(V3(0, 0.25, 0)) }),
+      onDrop: () => { this.retortUse(); },
+    });
+    registerDropTarget(H.bin, {
+      accepts: (id) => id === 'charcoal' || id === 'coal',
+      label: (id) => `Tip the ${ITEMS[id]?.name.toLowerCase() ?? 'fuel'} on the forge`, into: true,
+      snap: () => ({ pos: this.W(V3(FORGE.pot.x, 0.95, FORGE.pot.z)) }),
+      onDrop: (id, obj) => {
+        const n = Math.max(1, (obj.userData.stackN as number | undefined) ?? 1);
+        g.hands.consumeCarried();
+        const pp = obj.userData.physProp as PhysProp | undefined;
+        if (pp) removeProp(pp); else obj.removeFromParent();
+        g.give(id, n);
+        this.addFuel();
+      },
+    });
     this.setView(this.worldView('slate'));
     this.parallax = 0.025;
     this.fillLevel = 0.85;
@@ -160,6 +181,7 @@ export class ForgeStation extends Station {
   }
 
   protected onEnter(): void {
+    this.hands.setGloves(true);
     this.goView(this.job ? this.jobView() : 'slate');
     this.paintSlate();
   }

@@ -2,6 +2,7 @@
 // its own direction. Albedo (with the baked crown AO from vertex colours) and view-space normals are baked into two
 // shared atlases at startup, so distant trees are lit dynamically like the near ones.
 import * as THREE from 'three';
+import { look } from '../game/quality';
 import { barkTexture, foliageTexture } from './textures';
 import { patchTreeMaterial, treeDepthMaterial, ALWAYS, type TreeUniforms } from './materials';
 import type { TreeModel } from './build';
@@ -17,7 +18,7 @@ const NORMAL_FS = /* glsl */ `
 uniform sampler2D map; uniform float useMap;
 varying vec3 vN; varying vec2 vUv;
 void main() {
-  if (useMap > 0.5 && texture2D(map, vUv).a < 0.5) discard;
+  if (useMap > 0.5 && texture2D(map, vUv).a < ALPHA_CUT) discard;
   vec3 n = normalize(vN);
   if (!gl_FrontFacing && useMap < 0.5) n = -n;
   gl_FragColor = vec4(n * 0.5 + 0.5, 1.0);
@@ -37,7 +38,7 @@ export class ImpostorAtlas {
     const W = IMP.cellW * IMP.cols, H = IMP.cellH * IMP.rows;
     const mk = (srgb: boolean) => {
       const rt = new THREE.WebGLRenderTarget(W, H, {
-        generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.NearestFilter,
+        generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter,
         depthBuffer: true, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace,
       });
       return rt;
@@ -71,9 +72,11 @@ export class ImpostorAtlas {
     const lod = model.lod(0);
     const sp = model.species;
     const albedoBark = new THREE.MeshBasicMaterial({ map: barkTexture(sp), vertexColors: true });
-    const albedoLeaf = new THREE.MeshBasicMaterial({ map: foliageTexture(sp), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide });
-    const nBark = new THREE.ShaderMaterial({ vertexShader: NORMAL_VS, fragmentShader: NORMAL_FS, uniforms: { map: { value: null }, useMap: { value: 0 } } });
-    const nLeaf = new THREE.ShaderMaterial({ vertexShader: NORMAL_VS, fragmentShader: NORMAL_FS, side: THREE.DoubleSide, uniforms: { map: { value: foliageTexture(sp) }, useMap: { value: 1 } } });
+    // (a lower cut-off than the near cards: at 128 x 256 texels a crown is mostly sub-texel needles; the baked
+    // silhouette should read as the full crown seen from afar, not a skeleton)
+    const albedoLeaf = new THREE.MeshBasicMaterial({ map: foliageTexture(sp), vertexColors: true, alphaTest: look.pixelArt ? 0.5 : 0.3, side: THREE.DoubleSide });
+    const nBark = new THREE.ShaderMaterial({ vertexShader: NORMAL_VS, fragmentShader: NORMAL_FS, uniforms: { map: { value: null }, useMap: { value: 0 } }, defines: { ALPHA_CUT: '0.5' } });
+    const nLeaf = new THREE.ShaderMaterial({ vertexShader: NORMAL_VS, fragmentShader: NORMAL_FS, side: THREE.DoubleSide, uniforms: { map: { value: foliageTexture(sp) }, useMap: { value: 1 } }, defines: { ALPHA_CUT: look.pixelArt ? '0.5' : '0.3' } });
     const bark: THREE.Mesh = new THREE.Mesh(lod.bark, albedoBark as THREE.Material);
     const leaf: THREE.Mesh | null = lod.foliage ? new THREE.Mesh(lod.foliage, albedoLeaf as THREE.Material) : null;
     const grp = new THREE.Group();

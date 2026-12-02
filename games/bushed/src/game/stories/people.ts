@@ -170,9 +170,9 @@ CHAINS.push(
       {
         id: 'caller', todo: 'Find something of Ray\'s with the radio in it', requires: (g) => has(g, 'letter'),
         give: [
-          'So. Ray\'s grandkid. He said you\'d come. He didn\'t say what he\'d left you. "Everything," he said, the old goat.',
-          'Thirty-one years Ray called my show. Thursdays, nine o\'clock. He called himself "the Cookee". As if I wouldn\'t know his voice.',
-          'The last time was in March. Since April, Thursdays at nine, line one clicks and nobody\'s there. If you find anything of his with the radio in it, bring it to me.',
+          '{close} You read it? ...Good. Then you know as much as I do. Which is nothing, and a dog.',
+          '{think} He wrote everything down, the old goat. Every call he ever made, in a school scribbler. Everything but where he was going.',
+          'If you find anything of his with the radio in it, bring it to me. I\'d like to know what he told me. I wasn\'t always listening.',
         ],
         nag: ['Anything with the radio in it. He wrote everything down. Everything but where he was going.'],
         done: (g) => g.owns('radio_log'),
@@ -292,6 +292,7 @@ CHAINS.push(
         take: (g) => { for (const id of [...new Set(meals(g))].slice(0, 3)) g.take(id); },
         thanks: [
           'Three! You could cook in a camp. Not a good camp. But a camp.',
+          '{close} I\'ll tell you something I never told the priest. Every camp I cooked in, I left a plate out at night. My cook taught me. Délima taught him.',
           'My tourtière. Pork, a bit of venison, cloves, and the crust is the whole point. Don\'t tell my sister I gave you this. She thinks she has the only copy.',
         ],
         reward: (g) => { giveRecipe(g, 'tourtiere', 'Lucien'); pay(g, 40); },
@@ -358,7 +359,15 @@ CHAINS.push(
         thanks: [
           'Let\'s see. Deer. Deer. Something wet. Deer.', '...Huh.',
           'That\'s your grandfather. Two weeks ago, the stamp says. Carrying a pot. He\'s waving at the camera.',
-          'I was at his funeral. I carried one corner. ...The clock on these is never right. That\'s what I\'m going to say. The clock is wrong.',
+          '{close} I was at his funeral. I carried one corner. ...The clock on these is never right.',
+          {
+            id: 'megan_cam', ask: 'What goes in the report',
+            options: [
+              { text: 'The clock is wrong.', reply: ['{smile} The clock is wrong. Good. That\'s the report.'] },
+              { text: 'It\'s him. He\'s still feeding them.', reply: ['{close}{sad} ...The box was light, you know. I remember thinking, he was a big man. Where did he go.'] },
+              { text: 'Delete it.', reply: ['{think} Ministry property. ...Card\'s corrupted. Happens all the time in the cold.'] },
+            ],
+          },
           'Here. My dad\'s moose chili. If you ever get a moose, this is what it\'s for. The Ministry doesn\'t need to know about the beer in it.',
         ],
         reward: (g) => { giveRecipe(g, 'moose_chili', 'Megan'); foundPage(g, 'trailcam', PAGES.trailcam.title); },

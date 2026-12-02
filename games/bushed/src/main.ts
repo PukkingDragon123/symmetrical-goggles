@@ -166,7 +166,7 @@ async function boot() {
   // generated products (jerky packs, beer bottles, tins...) become the item models
   await step('products', () => loading.step('products', async () => {
     for (const it of Object.values(ITEMS)) if (it.model.startsWith('gen:')) {
-      try { const m = buildProduct(it.model.slice(4) as never); if (m) game.setItemModel(it.id, m); } catch { /* not built yet */ }
+      try { const m = buildProduct(it.id as never); if (m) game.setItemModel(it.id, m); } catch { /* not built yet */ }
     }
   }));
   const cabinPlay = new CabinPlay(game);

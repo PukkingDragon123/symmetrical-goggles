@@ -106,8 +106,16 @@ export const VOICES: Record<string, VoicePreset> = {
   grandpa: man({ label: 'Grandpa (the cutscenes): old, warm, kind, and wrong', f0: 96, fs: 0.94, rate: 0.76, breath: 0.2, jitter: 0.02, shimmer: 0.13, creak: 0.7,
     tremor: { rate: 5.1, depth: 0.25, amp: 0.1 }, drift: 0.8, driftRate: 0.7, tune: 0.95, warm: 5,
     wrong: W({ drag: 0.6, reverseTail: 0.6, double: 0.55, glitch: 0.18, pause: 0.45, sag: 0.55, lilt: 0.35 }) }),
+  // r7-story: your own voice in the dialogue scenes (the reverse shots): younger than his, lower, a little hoarse
+  player: man({ label: 'You (Ray\'s grandkid): low, plain, a little hoarse from the drive', f0: 112, fs: 0.99, rate: 0.98, breath: 0.1, creak: 0.5, tune: 0.9,
+    wrong: W({ drag: 0.15, pause: 0.2, lilt: 0.15 }) }),
   radio: man({ label: 'The radio (CKLK night show): band-limited, hiss between words', f0: 150, fs: 1.08, rate: 0.95, radio: true, breath: 0.15, wrong: W({ glitch: 0.35 }) }),
   stranger: man({ label: 'Stranger (anyone without a preset): hashed per name', wrong: W() }),
+  // r7-opening: Boog, the Boogle Maps mascot, out of a phone speaker: a big soft giant's throat, a sing-song lilt,
+  // goofy and warm; the faint wrongness is digital (a word that skips, a vowel that hangs a beat too long)
+  boogle: man({ label: 'Boog (Boogle Maps): big, soft, sing-song, through a phone speaker; a word sometimes skips', f0: 92, fs: 0.8, rate: 0.98,
+    breath: 0.1, jitter: 0.012, shimmer: 0.07, creak: 0.3, oq: 0.6, tilt: 0.3, drift: 0.55, driftRate: 0.9, tune: 1.45, radio: true, warm: 4, gain: 2,
+    wrong: W({ drag: 0.3, stutter: 0.12, reverseTail: 0.12, double: 0.08, glitch: 0.28, pause: 0.15, lilt: 0.65, sag: 0.18 }) }),
   // ---------------------------------------------------------------- the things in the bush
   cryptid: thing({ label: 'Generic cryptid: layered, sub-octave, wet', cryptid: { layers: 0.6, sub: 0.8, clicks: 0.6, growl: 0.5, whistle: 0, wet: 0.5, backwards: 0.2 } }),
   hodag: thing({ label: 'Hodag: a bull in a barrel, wet snorts', f0: 66, fs: 0.66, cryptid: { layers: 0.4, sub: 1, clicks: 0.5, growl: 0.9, whistle: 0, wet: 0.7, backwards: 0.1 } }),
@@ -149,6 +157,7 @@ const ALIAS: Record<string, string> = {
   marcel: 'marcel', hunter: 'hunter', lucien: 'lucien', hollis: 'hollis', esko: 'esko', megan: 'megan', jojo: 'jojo', ray: 'ray',
   grandpa: 'grandpa', 'grand-père': 'grandpa', granddad: 'grandpa', 'old man': 'grandpa', cktl: 'radio', cklk: 'radio', 'cklk 98.1': 'radio', radio: 'radio',
   caller: 'radio', 'rémi': 'radio', remi: 'radio',
+  boog: 'boogle', 'boogle maps': 'boogle', // r7-opening
 };
 
 /** a stable preset for any speaker id or display name (unknown people get a hashed variation of a plain voice) */

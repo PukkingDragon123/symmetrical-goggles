@@ -1,0 +1,13 @@
+[
+ {
+  "file": "bear.glb (the black bear; the game also derives the raccoon, beaver and porcupine from it at load time)",
+  "title": "Realistic Animated Bear 3D Model",
+  "author": "WildMesh 3D",
+  "author_url": "https://sketchfab.com/WildMesh_3D",
+  "source": "https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1",
+  "licence": "CC BY 4.0",
+  "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+  "changes": "Rebaked onto the game's 33-bone cervid-style skeleton, rescaled to an American black bear (0.86 m at the withers), 29 clips trimmed and renamed, textures merged into one 2048x1024 atlas and recoloured from brown to black with a tan muzzle, dark bead eyes. Built by games/bushed/tools/blender/fauna/bear.py; hand-painted at load by src/creatures/handpainted.",
+  "attribution": "This work is based on \"Realistic Animated Bear 3D Model\" (https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) by WildMesh 3D (https://sketchfab.com/WildMesh_3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED."
+ }
+]

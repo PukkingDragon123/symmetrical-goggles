@@ -118,9 +118,9 @@ export const FUR_FRAG = /* glsl */ `
   float t = fh / max(sh, 1e-3);
   vec4 col = textureGrad(map, suv, dUx, dUy);
   float ao = mix(uFurK.z, 1.0, smoothstep(0.0, 0.85, fh));
-  ao = floor(ao * 5.0 + 0.5) / 5.0;
-  col.rgb *= ao * (0.9 + 0.2 * step(0.55, fract(sid * 7.13)));
-  float tip = step(0.6, t) * uTipK * (uFurK.w > 0.5 ? m.a * 2.0 : 1.0) * (0.5 + 0.5 * step(0.82, t));
+  // round 7: painterly strands (smooth root shadow, soft per-tuft value, a gradual light tip; no posterising)
+  col.rgb *= ao * (0.93 + 0.14 * fract(sid * 7.13));
+  float tip = smoothstep(0.4, 1.0, t) * uTipK * (uFurK.w > 0.5 ? m.a * 2.0 : 1.0);
   col.rgb = mix(col.rgb, col.rgb * uTipCol, clamp(tip, 0.0, 1.0));
   col.rgb *= 1.0 - 0.35 * uFurWet;
   float up = dot(normalize(vNormal), normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz));

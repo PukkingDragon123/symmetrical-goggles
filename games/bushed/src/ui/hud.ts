@@ -1,77 +1,63 @@
-// The only overlay: a one-pixel dot and the charge tick. Words float in the world (src/ui/float.ts): speech above
-// speakers, thoughts drifting up from the bottom of view, the interaction label beside what you look at.
+// The only fixed overlay: a soft aim dot and the swing charge. Words float in the world (src/ui/float.ts): speech
+// above speakers, thoughts in their lane low in the view, the interaction prompt beside what you look at, toasts.
 import { floatText } from './float';
+import { ensureUiType } from './type';
+
 const css = `
-#hud-dot { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: rgba(240,232,210,0.55);
-  box-shadow: 0 0 0 1px rgba(0,0,0,0.35); image-rendering: pixelated; transition: transform .12s, opacity .2s; }
-#hud-dot.charge { background: rgba(255,226,170,0.85); }
-#hud-label { position: fixed; left: 50%; top: calc(50% + 22px); transform: translateX(-50%); font: 16px Alagard, monospace;
-  color: #efe6cf; text-shadow: 0 2px 0 rgba(0,0,0,0.65), 0 0 6px rgba(0,0,0,0.5); letter-spacing: .5px; white-space: nowrap; opacity: 0; transition: opacity .15s; }
-#hud-say { position: fixed; left: 50%; bottom: 9vh; transform: translateX(-50%); max-width: 60vw; text-align: center;
-  font: 32px Alagard, monospace; color: #f3ead2; text-shadow: 0 2px 0 rgba(0,0,0,.8), 0 0 10px rgba(0,0,0,.6); opacity: 0; transition: opacity .35s; }
-#hud-say b { color: #e7b46a; font-weight: normal; }
+#hud-dot { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
+  background: rgba(248,240,222,.78); box-shadow: 0 0 0 1px rgba(0,0,0,.28), 0 0 6px rgba(0,0,0,.35); transition: transform .16s var(--ui-ease), opacity .25s, background .2s; }
+#hud-dot.charge { background: #ffe2a8; transform: scale(1.35); }
+#hud-label { display: none; }
 #hud-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
-#hud-title { position: fixed; left: 0; right: 0; top: 38vh; text-align: center; font: 64px Alagard, monospace; color: #e9dcc0; opacity: 0;
-  transition: opacity 2s; text-shadow: 0 3px 0 #000; letter-spacing: 6px; }
-#hud-title small { display: block; font: 16px Alagard, monospace; letter-spacing: 1px; color: #c9b894; margin-top: 8px; }
-#hud-charge { position: fixed; left: 50%; top: calc(50% + 10px); width: 0; height: 2px; transform: translateX(-50%);
-  background: rgba(240,220,170,.6); transition: width .05s linear; }
+#hud-charge { position: fixed; left: 50%; top: calc(50% + 11px); width: 0; height: 2px; border-radius: 2px; transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(255,226,168,.2), rgba(255,226,168,.9), rgba(255,226,168,.2)); box-shadow: 0 0 6px rgba(0,0,0,.4); transition: width .05s linear; }
 `;
 
 class Hud {
   private dot!: HTMLDivElement;
   private label!: HTMLDivElement;
-  private say_!: HTMLDivElement;
   private fade!: HTMLDivElement;
-  private title_!: HTMLDivElement;
   private charge!: HTMLDivElement;
-  private sayT = 0;
-  private queue: { text: string; dur: number }[] = [];
+  private dotOn = '';
+  private chargeW = '';
   visible = true;
 
   mount(root: HTMLElement): void {
+    ensureUiType();
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     const mk = (id: string) => { const d = document.createElement('div'); d.id = id; root.appendChild(d); return d; };
-    this.dot = mk('hud-dot'); this.label = mk('hud-label'); this.say_ = mk('hud-say'); this.fade = mk('hud-fade'); this.title_ = mk('hud-title');
+    this.dot = mk('hud-dot'); this.label = mk('hud-label'); this.fade = mk('hud-fade');
     this.charge = mk('hud-charge');
   }
 
   /** the interaction word floats beside the focused point */
   labelAt: import('three').Vector3 | null = null;
   setLabel(t: string): void {
-    floatText.label(t, t ? this.labelAt : null);
-    if (!this.label) return;
-    this.label.style.display = 'none';
-    if (this.label.textContent !== t) this.label.textContent = t;
-    this.label.style.opacity = t && this.visible ? '1' : '0';
+    floatText.label(this.visible ? t : '', t ? this.labelAt : null);
+    if (this.label && this.label.textContent !== t) this.label.textContent = t;
   }
 
   setCharge(c: number): void {
     if (!this.charge) return;
-    this.charge.style.width = `${Math.round(c * 34)}px`;
-    this.dot.classList.toggle('charge', c > 0);
+    const w = `${Math.round(c * 38)}px`;
+    if (w !== this.chargeW) { this.chargeW = w; this.charge.style.width = w; this.dot.classList.toggle('charge', c > 0); }
   }
 
   /** move the dot (normalised device coords, 0,0 = centre) for the backpack pointer */
   dotAt(x: number, y: number): void {
     if (!this.dot) return;
     this.dot.style.left = `${50 + x * 50}%`; this.dot.style.top = `${50 - y * 50}%`;
-    this.label.style.left = `${50 + x * 50}%`; this.label.style.top = `calc(${50 - y * 50}% + 22px)`;
   }
 
-  showDot(v: boolean): void { if (this.dot) this.dot.style.opacity = v && this.visible ? '1' : '0'; }
+  showDot(v: boolean): void {
+    if (!this.dot) return;
+    const o = v && this.visible ? '1' : '0';
+    if (o !== this.dotOn) { this.dotOn = o; this.dot.style.opacity = o; }
+  }
 
-  /** a spoken line or a thought: "<b>Odile:</b> ..." */
+  /** a spoken line or a thought: "<b>Odile:</b> ...", "<i>...</i>" */
   say(text: string, dur = 3.5): void {
     floatText.say(text, { dur: Math.max(dur, 2.5) });
-  }
-
-  private next(): void {
-    const n = this.queue.shift();
-    if (!n) { this.say_.style.opacity = '0'; return; }
-    this.say_.innerHTML = n.text;
-    this.say_.style.opacity = '1';
-    this.sayT = n.dur;
   }
 
   fadeTo(black: boolean, secs = 1.2): void {
@@ -85,9 +71,7 @@ class Hud {
     floatText.title(text, sub, Math.min(secs, 60));
   }
 
-  update(dt: number): void {
-    if (this.sayT > 0) { this.sayT -= dt; if (this.sayT <= 0) this.next(); }
-  }
+  update(_dt: number): void { /* the words keep their own time (floatText.update) */ }
 
   get speaking(): boolean { return floatText.speaking; }
 }

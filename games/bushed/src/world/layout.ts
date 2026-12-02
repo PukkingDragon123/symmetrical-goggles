@@ -38,6 +38,9 @@ export const SPOTS = {
   campsite: { x: 300, z: 90, r: 16 } as Spot,
   /** where the intro drive starts (on the highway west of the store) */
   introStart: { x: -470, z: -585, r: 4 } as Spot,
+  // r7-opening: Grosnez, the little town at the west end of the highway where the game starts (src/places/town).
+  // Main Street runs north from the highway along x = town.x; the town pad is flat at the highway's height.
+  town: { x: -664, z: -650, r: 58, rot: 0 } as Spot,
 };
 
 /** road centrelines (control points, Catmull-Rom smoothed). w = half width of the driving surface */
@@ -52,6 +55,8 @@ const ROAD_CTRL: { id: string; w: number; pts: [number, number][] }[] = [
       [-262, -585], [-255, -520], [-238, -440], [-200, -360], [-206, -280], [-178, -200], [-128, -132], [-80, -74], [-42, -30], [-16, -6],
     ],
   },
+  // r7-opening: Grosnez Main Street (asphalt is laid by src/places/town; parking lanes inside w)
+  { id: 'main_street', w: 5.8, pts: [[-664, -594], [-664, -622], [-664, -650], [-664, -678], [-664, -706]] },
   {
     // an old skid trail from the cabin to the lake (walkable, Jeep can crawl it)
     id: 'lake_trail', w: 1.4, pts: [[14, -10], [50, -24], [90, -28], [120, -36], [140, -44]],
@@ -177,6 +182,8 @@ export function roadInfo(x: number, z: number): RoadInfo {
 
 // ---------------------------------------------------------------- clearings (flattened pads)
 interface Pad { x: number; z: number; r: number; fall: number; h?: number }
+/** r7-opening: Grosnez's town pad (its height is set below, once the roads exist) */
+const TOWN_PAD: Pad = { x: SPOTS.town.x, z: SPOTS.town.z, r: SPOTS.town.r, fall: 26 };
 const PADS: Pad[] = [
   { x: SPOTS.cabin.x, z: SPOTS.cabin.z, r: 16, fall: 48 },
   { x: SPOTS.store.x, z: SPOTS.store.z, r: 32, fall: 34 },
@@ -200,6 +207,29 @@ for (const p of PADS) p.h = Math.max(baseHeight(p.x, p.z), WORLD.waterY + 1.5);
   fp.h = heightAt(fp.x, fp.z);
   PADS.push(fp);
 }
+// r7-opening: Grosnez. The highway runs level through town (eased back to its own grade 70-110 m out), the town pad sits at its
+// height, and Main Street is flat on the pad. The highway's ditches stop at the town limits (townK in heightAt).
+{
+  const hi = ROAD_CTRL.findIndex((r) => r.id === 'highway'), mi = ROAD_CTRL.findIndex((r) => r.id === 'main_street');
+  let padH = baseHeight(SPOTS.town.x, -594.5), bd = 1e9;
+  for (const p of ROADS[hi].pts) { const d = Math.abs(p.x - SPOTS.town.x); if (d < bd) { bd = d; padH = p.h; } }
+  const level = (x: number, h: number) => lerp(padH, h, smoothstep(70, 110, Math.abs(x - SPOTS.town.x)));
+  const seen = new Set<RoadSample>();
+  for (const arr of roadGrid.values()) for (const s of arr) {
+    if (seen.has(s)) continue;
+    seen.add(s);
+    if (s.road === hi) s.h = level(s.x, s.h);
+    else if (s.road === mi) s.h = padH;
+  }
+  for (const p of ROADS[hi].pts) p.h = level(p.x, p.h);
+  for (const p of ROADS[mi].pts) p.h = padH;
+  TOWN_PAD.h = padH;
+  PADS.push(TOWN_PAD);
+}
+/** 1 inside Grosnez (no highway ditches), 0 outside */
+function townK(x: number, z: number): number {
+  return 1 - smoothstep(TOWN_PAD.r - 6, TOWN_PAD.r + 14, Math.hypot(x - TOWN_PAD.x, (z - TOWN_PAD.z) * 0.8));
+}
 
 // ---------------------------------------------------------------- public queries
 export function heightAt(x: number, z: number): number {
@@ -215,7 +245,7 @@ export function heightAt(x: number, z: number): number {
     if (r.d < shoulder) {
       // slight crown on the road surface, ditches just past the shoulder
       const crown = -0.05 * (r.d / r.w) * (r.d / r.w);
-      const ditch = -0.35 * smoothstep(r.w + 0.6, r.w + 1.8, r.d) * (1 - smoothstep(r.w + 2.2, r.w + 4, r.d));
+      const ditch = -0.35 * smoothstep(r.w + 0.6, r.w + 1.8, r.d) * (1 - smoothstep(r.w + 2.2, r.w + 4, r.d)) * (1 - townK(x, z)); // r7-opening: townK
       const roadH = r.h + (r.d < r.w ? crown : -0.05) + ditch;
       h = lerp(roadH, h, smoothstep(r.w + 1.0, shoulder, r.d));
     }
@@ -237,6 +267,11 @@ export function clearance(x: number, z: number): number {
   const r = roadInfo(x, z);
   if (r.road >= 0) c = Math.min(c, smoothstep(r.w + 0.8, r.w + 3.5, r.d));
   for (const p of PADS) c = Math.min(c, smoothstep(p.r * 0.75, p.r + 4, Math.hypot(x - p.x, z - p.z)));
+  // r7-opening: Grosnez's streets, lots and buildings stay clear right out to the highway (a rounded rectangle)
+  {
+    const dx = Math.max(0, Math.abs(x - SPOTS.town.x) - 26), dz = Math.max(0, Math.abs(z + 652) - 56);
+    c = Math.min(c, smoothstep(2, 9, Math.hypot(dx, dz)));
+  }
   if (heightAt(x, z) < WORLD.waterY + 0.25) c = 0;
   return c;
 }
