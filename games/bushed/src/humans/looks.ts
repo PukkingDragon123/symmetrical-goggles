@@ -265,12 +265,13 @@ export function makeLook(id: LookId): HumanLook {
       hat: { kind: 'cap', color: '#2a3a4a' },
       glasses: 'none', wear: 0.3,
     };
+    // r7-faces: Jojo, Doug's daughter (the story says "her"): about ten, the same flannel, jeans and bobble toque
     case 'kid': return {
       name: 'Kid', seed: 1111,
-      build: B({ s: 0.72, bw: 0.86, mass: 0.84, fem: 0.2, headS: 1.08, legLen: 0.9, armLen: 0.92, handS: 0.85, footS: 0.85, shoulders: 0.85 }),
+      build: B({ s: 0.72, bw: 0.84, mass: 0.82, fem: 0.85, headS: 1.08, legLen: 0.9, armLen: 0.92, handS: 0.85, footS: 0.85, shoulders: 0.84 }),
       age: 0, skin: { tone: 0.35, ruddy: 0.45 },
       face: { jaw: 0.9, chin: 0.94, cheek: 1.1, wide: 1.0, long: 0.94, hollow: 0, brow: 0.6, nose: { w: 0.9, len: 0.85, bump: 0, crook: 0, bulb: 0.1 }, ears: 1.0, eye: '#4a6a8a', eyeTilt: 0, lips: 1.0 },
-      hair: { style: 'shaggy', color: '#8a5a32', grey: 0 },
+      hair: { style: 'ponytail', color: '#8a5a32', grey: 0 },
       facial: 'none',
       shirt: { kind: 'flannel', sett: SETTS.buffalo, sleeve: 'long', tucked: false, undershirt: '#d8d0bc' },
       outer: { kind: 'none', open: true },

@@ -469,10 +469,10 @@ export class CloseUp {
         const other = s.on === 'you' ? B : A;
         _w.copy(other).sub(subj).setY(0).normalize();
         const push = s.heavy ? 0.28 * ease(Math.min(1, s.t / 7)) : 0.07 * easeOut(k);
-        const dist = (s.kind === 'react' ? 1.1 : 1.0) - push;
+        const dist = (s.kind === 'react' ? 1.2 : 1.12) - push; // r7-faces: room for the whole head inside the letterbox
         const [ms, mu] = CLOSE_MARKS[s.v ?? 0] ?? CLOSE_MARKS[0];
         pos.copy(subj).addScaledVector(_w, dist).addScaledVector(_r, ms).addScaledVector(UP, mu);
-        look.copy(subj).addScaledVector(_r, 0.04).addScaledVector(UP, -0.07);
+        look.copy(subj).addScaledVector(_r, 0.04).addScaledVector(UP, -0.03); // r7-faces: the crown stays in frame
         mm = s.kind === 'react' ? 62 : 68;
         break;
       }
@@ -573,8 +573,10 @@ export class CloseUp {
       this.hits.length = 0;
       this.ray.intersectObject(place, true, this.hits);
       for (const h of this.hits) {
-        if (h.distance >= toi || !seen(h.object)) continue;
-        if (hideSmall && smallProp(h.object)) { if (!this.toHide.includes(h.object)) this.toHide.push(h.object); continue; } // r7-faces
+        if (h.distance >= toi) continue;
+        // r7-faces: a prop in front of the face (even one too small to stop the lens) is lifted out of a face shot
+        if (hideSmall && smallProp(h.object)) { if (!this.toHide.includes(h.object)) this.toHide.push(h.object); continue; }
+        if (!seen(h.object)) continue;
         toi = h.distance; break;
       }
     } else {
@@ -748,7 +750,7 @@ function seen(o: THREE.Object3D): boolean {
   if (!m.isMesh || !m.geometry) return false;
   // dust motes, light shafts, glass, decals: the lens sees through them
   const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material | undefined;
-  if (!mat || mat.transparent || !mat.depthWrite) return false;
+  if (!mat || mat.transparent || !mat.depthWrite || !mat.visible) return false; // r7-faces: hit boxes don't block a lens
   if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
   _bs.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
   return _bs.radius > 0.35;
@@ -757,7 +759,9 @@ function seen(o: THREE.Object3D): boolean {
 /** r7-faces: a prop a crew could lift out of the shot (not a wall, shelf or counter, not an instanced crowd of things) */
 function smallProp(o: THREE.Object3D): boolean {
   const m = o as THREE.Mesh;
-  if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || (m as THREE.SkinnedMesh).isSkinnedMesh) return false;
+  if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || (m as THREE.SkinnedMesh).isSkinnedMesh || !m.visible) return false;
+  const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material | undefined;
+  if (!mat || mat.transparent || !mat.visible || /^human|^head|^body|^hair|^eye/.test(m.name)) return false;
   if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
   _bs.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
   return _bs.radius < 0.6;

@@ -502,7 +502,11 @@ export async function buildStore(): Promise<Place> {
     anchors.shopkeeper_spot = anchor(group, 'shopkeeper_spot', cx + 0.85, F, (cz0 + cz1) / 2 + 0.4, -Math.PI / 2);
     // the register
     const regZ = czc + 0.55;
-    LP.register(ms, cx + 0.05, ch, regZ, -Math.PI / 2);
+    // r7-faces: the register is its own mesh (not merged into store_static), so the dialogue camera can lift it out of
+    // a close-up on the storekeeper the way a crew would
+    const regMs = new Mesher();
+    LP.register(regMs, cx + 0.05, ch, regZ, -Math.PI / 2);
+    group.add(regMs.build({ name: 'store_register' }));
     anchors.register = anchor(group, 'register', cx + 0.05, ch, regZ, -Math.PI / 2);
     const regHit = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.45), new THREE.MeshBasicMaterial({ visible: false }));
     regHit.position.set(cx + 0.05, ch + 0.2, regZ);
