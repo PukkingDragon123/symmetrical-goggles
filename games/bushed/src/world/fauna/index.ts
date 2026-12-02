@@ -155,8 +155,20 @@ export function installFauna(game: GameLike): Fauna {
   const trash = new THREE.Vector3(cab.x + 3.45 * cr + 4.15 * sr, 0, cab.z - 3.45 * sr + 4.15 * cr);
   const lightDir = new THREE.Vector3();
   const beastPlayer = { pos: player.pos, dir: fwd, speed: 0, crouch: false, still: 0, busy: false, light: false, lightDir };
+  // the ground as the terrain draws it near the player (terrain.ts: 1 m grid, the diagonal alternating by cell), so a
+  // frog sits on the drawn surface rather than a centimetre above or below it
+  const groundAt = (x: number, z: number) => {
+    const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+    const h00 = heightAt(ix, iz), h11 = heightAt(ix + 1, iz + 1);
+    if ((ix + iz) & 1) {
+      if (fx + fz <= 1) { const h10 = heightAt(ix + 1, iz), h01 = heightAt(ix, iz + 1); return h00 + (h10 - h00) * fx + (h01 - h00) * fz; }
+      const h10 = heightAt(ix + 1, iz), h01 = heightAt(ix, iz + 1); return h11 + (h01 - h11) * (1 - fx) + (h10 - h11) * (1 - fz);
+    }
+    if (fx >= fz) { const h10 = heightAt(ix + 1, iz); return h00 + (h10 - h00) * fx + (h11 - h10) * fz; }
+    const h01 = heightAt(ix, iz + 1); return h00 + (h11 - h01) * fx + (h01 - h00) * fz;
+  };
   const btw: BeastWorld = {
-    dt: 0, time: 0, hour: 12, player: beastPlayer, heightAt, waterY: WORLD.waterY, lake: SPOTS.lake, habitat, stands, solids, trash,
+    dt: 0, time: 0, hour: 12, player: beastPlayer, heightAt, groundAt, waterY: WORLD.waterY, lake: SPOTS.lake, habitat, stands, solids, trash,
     sound: (id, pos, vol = 1, rate) => game.sound(id, pos, vol, rate),
     say: (key, text) => say('beast:' + key, text, 180),
     startle: (k) => game.player.addShake(k), warmth: 1, density: 1,

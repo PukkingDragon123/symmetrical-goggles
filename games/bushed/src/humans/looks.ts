@@ -81,9 +81,9 @@ export const SETTS = {
 
 // ------------------------------------------------------------------ presets
 export type LookId = 'player' | 'shopkeeper' | 'hunter' | 'mechanic' | 'camper' | 'oldLogger'
-  | 'trapper' | 'camp_cook' | 'old_timer' | 'ranger' | 'kid';
+  | 'trapper' | 'camp_cook' | 'old_timer' | 'ranger' | 'kid' | 'campDad';
 export const LOOK_IDS: LookId[] = ['player', 'shopkeeper', 'hunter', 'mechanic', 'camper', 'oldLogger',
-  'trapper', 'camp_cook', 'old_timer', 'ranger', 'kid'];
+  'trapper', 'camp_cook', 'old_timer', 'ranger', 'kid', 'campDad'];
 
 export function makeLook(id: LookId): HumanLook {
   switch (id) {
@@ -247,6 +247,22 @@ export function makeLook(id: LookId): HumanLook {
       feet: { kind: 'hiker', color: '#4a3020' },
       hands: { kind: 'knit', color: '#4a4a44' },
       hat: { kind: 'toque', color: '#2f4a2a', color2: '#c8a020' },
+      glasses: 'none', wear: 0.3,
+    };
+    // r7-faces: Doug, who runs the campground (Jojo's dad): forty-odd, soft round the middle, a ball cap and a fleece vest
+    case 'campDad': return {
+      name: 'Doug', seed: 1212,
+      build: B({ s: 1.0, bw: 1.04, mass: 1.14, belly: 0.5, chest: 0.1, fem: 0 }),
+      age: 0.42, skin: { tone: 0.24, ruddy: 0.5 },
+      face: { jaw: 1.02, chin: 0.98, cheek: 1.04, wide: 1.04, long: 0.98, hollow: 0, brow: 1.05, nose: { w: 1.08, len: 1.0, bump: 0.001, crook: 0, bulb: 0.4 }, ears: 1.05, eye: '#4a5a6a', eyeTilt: 0, lips: 1.0 },
+      hair: { style: 'short', color: '#5a3e26', grey: 0.15 },
+      facial: 'stubble',
+      shirt: { kind: 'flannel', sett: SETTS.camperPlaid, sleeve: 'rolled', tucked: false, undershirt: '#3a3a3c' },
+      outer: { kind: 'quiltVest', color: '#2f4a3a', color2: '#1a2a22', open: true },
+      legs: { kind: 'khaki', color: '#7a6a4c' },
+      feet: { kind: 'hiker', color: '#5a4028' },
+      hands: { kind: 'bare' },
+      hat: { kind: 'cap', color: '#2a3a4a' },
       glasses: 'none', wear: 0.3,
     };
     case 'kid': return {

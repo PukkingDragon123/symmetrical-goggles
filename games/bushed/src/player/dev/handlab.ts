@@ -44,15 +44,34 @@ function kindFor(id: string): HeldKind {
   return id === 'flashlight' ? 'flashlight' : id === 'beer' ? 'bottle' : id === 'jerky' ? 'jerky' : 'item';
 }
 
+let held: THREE.Object3D | null = null;
 async function main() {
   if (Q.has('item')) { const id = Q.get('item')!; arms.setHeld(kindFor(id), (await model(id)) ?? undefined, { instant: true }); }
+  else if (Q.has('carry')) {
+    // carry=r,len,mass: a birch round (lying along its y, like the wood pieces) held in both hands
+    const [r, len, mass] = Q.get('carry')!.split(',').map(Number);
+    const geo = new THREE.CylinderGeometry(r || 0.15, r || 0.15, len || 0.42, 20);
+    const log = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.8 }));
+    held = log;
+    arms.setHeld('two_hand', log, { instant: true, mass: mass || 20 } as never);
+  }
+  else if (Q.has('piece')) {
+    // piece=split | round: a real piece of firewood (one hand / both hands, as the game holds them)
+    const { WoodPiece } = await import('../../chop/wood');
+    const split = Q.get('piece') === 'split';
+    const p = new WoodPiece(split
+      ? { species: 'spruce', stem: [{ y: 0, r: 0.14, x: 0, z: 0 }, { y: 2, r: 0.13, x: 0, z: 0 }], y0: 0, y1: 0.4, a0: 0, a1: 1.3, seed: 3 }
+      : { species: 'birch', stem: [{ y: 0, r: 0.15, x: 0, z: 0 }, { y: 2, r: 0.145, x: 0, z: 0 }], y0: 0, y1: 0.42, seed: 7 } as never);
+    held = p.mesh;
+    arms.setHeld(p.mass > 6 ? 'two_hand' : 'item', p.mesh, { instant: true, mass: p.mass } as never);
+  }
   else if (Q.has('kind')) arms.setHeld(Q.get('kind') as HeldKind, undefined, { instant: true });
   if (Q.get('gloves') === '1') (arms as unknown as { rig: { setGloves(b: boolean): void } }).rig?.setGloves?.(true);
   (arms as unknown as { setGloves?(b: boolean): void }).setGloves?.(Q.get('gloves') === '1');
   await new Promise((r) => setTimeout(r, 600));
   const T = num('t', 1.2), at = num('at', 0.2);
   let t = 0, played = !Q.has('action');
-  const s = { speed: 0, sprint: false, crouch: false, breath: 0.1, shiver: 0, aimPitch: 0, swingCharge: num('charge', 0) };
+  const s = { speed: 0, sprint: false, crouch: false, breath: 0.1, shiver: 0, aimPitch: num('look', 0) * D, swingCharge: num('charge', 0) };
   while (t < T) {
     if (!played && t >= at) { arms.play(Q.get('action') as ArmsAction, { power: 1 }); played = true; }
     arms.update(1 / 60, s);
@@ -71,7 +90,19 @@ async function main() {
     cam.lookAt(tgt);
   }
   renderer.render(scene, cam);
-  (window as unknown as { __info: unknown }).__info = { L: arms.dims.L, hand: arms.dims.hand, s: arms.dims.s };
+  const info: Record<string, unknown> = { L: arms.dims.L, hand: arms.dims.hand, s: arms.dims.s };
+  if (held) {
+    // where each palm socket sits on the held thing (its local frame) and how far it is from the camera
+    scene.updateMatrixWorld(true);
+    const inv = held.matrixWorld.clone().invert();
+    for (const sd of ['L', 'R'] as const) {
+      const w = arms.socket(sd).getWorldPosition(new THREE.Vector3());
+      info['sock' + sd] = w.toArray().map((v) => +v.toFixed(3));
+      info['local' + sd] = w.clone().applyMatrix4(inv).toArray().map((v) => +v.toFixed(3));
+    }
+    info.obj = held.getWorldPosition(new THREE.Vector3()).toArray().map((v) => +v.toFixed(3));
+  }
+  (window as unknown as { __info: unknown }).__info = info;
   requestAnimationFrame(() => { renderer.render(scene, cam); window.__ready = true; });
 }
 void main();

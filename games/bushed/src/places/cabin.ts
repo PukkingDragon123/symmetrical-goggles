@@ -41,6 +41,37 @@ const PPM: Record<string, number> = {
   wood: 256, shakes: 256, floor: 256, chink: 320, stone: 183, metal: 213, bark: 213, chips: 128, mossrock: 170, endgrain: 360,
   cloth: 256, props: 256,
 };
+/** the cabin's photo wood (set when the cabin loads), for furniture other modules build in the room */
+let woodSrc: THREE.MeshStandardMaterial | null = null;
+const woodVariants = new Map<string, THREE.MeshStandardMaterial>();
+const FURNITURE_TINT: Record<string, [number, number, number]> = {
+  // darker than the logs' vertex tints: these meshes have no baked sky-light map, so they take the full ambient
+  board_warm: [0.6, 0.42, 0.26], board_grey: [0.46, 0.42, 0.37], board_dark: [0.36, 0.26, 0.18], planks_grey: [0.48, 0.45, 0.41], wood_fresh: [0.66, 0.5, 0.34],
+};
+/**
+ * Give furniture built from the places kit (Mesher meshes named after their material: board_warm, board_grey,
+ * board_dark...) the cabin's own photo wood, tinted to match the room. The cooking station calls it on its stove-
+ * corner furniture. UVs are metres in both, so the grain scale matches the logs and boards.
+ */
+export function restyleCabinFurniture(root: THREE.Object3D): void {
+  if (!woodSrc) return;
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const tint = FURNITURE_TINT[m.name];
+    if (!tint) return;
+    let mat = woodVariants.get(m.name);
+    if (!mat) {
+      mat = woodSrc!.clone();
+      mat.name = `cabin_wood_${m.name}`;
+      mat.vertexColors = false; mat.aoMap = null;   // kit meshes have no vertex colours or lightmap UVs
+      mat.color.setRGB(tint[0], tint[1], tint[2]);
+      woodVariants.set(m.name, mat);
+    }
+    m.material = mat;
+  });
+}
+
 /** the lamps' cube shadow maps only draw the shell, the furniture and the stove (layer 4), not the yard clutter */
 const LAMP_LAYER = 4;
 const loader = new GLTFLoader();
@@ -95,6 +126,7 @@ export async function buildCabin(): Promise<Place> {
       seen.add(mat);
       // the baked sky-light map stays smooth; every photo texture gets the shared texture crunch at its density
       if (mat.aoMap) { mat.aoMap.channel = 1; mat.aoMapIntensity = 1; mat.aoMap.userData.keepSmooth = true; }
+      if (name === 'wood' && !woodSrc) woodSrc = mat;
       const ppm = PPM[name];
       if (ppm) for (const t of [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap]) if (t && t !== mat.aoMap) crunchTexture(t, ppm);
       if (glass) {
@@ -102,8 +134,8 @@ export async function buildCabin(): Promise<Place> {
         mat.color.set(name === 'glass_out' ? 0x6f7f78 : 0x48524c);
         mat.roughness = 0.12; mat.metalness = 0; mat.envMapIntensity = 0.8;
         mat.userData.keepGloss = true;
-        if (name === 'glass_out') { glassOut = mat; mat.emissive.set(0xffa04a); mat.emissiveIntensity = 0; mat.opacity = 0.42; }
-        else mat.opacity = 0.28;
+        if (name === 'glass_out') { glassOut = mat; mat.emissive.set(0xffa04a); mat.emissiveIntensity = 0; mat.opacity = 0.26; }
+        else { mat.opacity = 0.34; mat.color.set(0x2c3330); }
       } else if (name === 'glow') {
         mat.emissive.set(0xffb060); mat.emissiveIntensity = 1; mat.color.set(0x332211); mat.toneMapped = true;
         glowMats.push(mat);
@@ -248,6 +280,7 @@ export async function buildCabin(): Promise<Place> {
   group.add(stove.group);
   stove.group.traverse((o) => o.layers.enable(LAMP_LAYER));
   lights.push(stove.light);
+  stove.light.shadow.camera.layers.set(LAMP_LAYER);
   updaters.push((dt) => stove.update(dt));
   anchors.stove = stove.door;
   anchors.stove_fire = stove.fire;
@@ -267,7 +300,7 @@ export async function buildCabin(): Promise<Place> {
     } else l = new THREE.PointLight(col, 0, L.dist, L.decay);
     l.name = `cabin_${L.name}`;
     l.position.set(L.p[0], L.p[1] + nodeDy(L.node), L.p[2]);
-    if (L.shadow) { shadowy(l, 512, -0.003); l.shadow.camera.far = L.dist; l.userData.wantsShadow = true; }
+    if (L.shadow) { shadowy(l, 512, -0.003); l.shadow.camera.far = L.dist; l.userData.wantsShadow = true; l.shadow.camera.layers.set(LAMP_LAYER); }
     else { l.castShadow = false; l.userData.wantsShadow = false; }
     group.add(l);
     lights.push(l);
@@ -301,6 +334,14 @@ export async function buildCabin(): Promise<Place> {
   const thermo = nodes.get('thermo_col');
   const thermoInfo = meta.nodes.thermo_col;
 
+  // ---- the floor's daylight bounce (a soft, shadowless fill low in the room; it fades out with the sun)
+  const bounce = new THREE.PointLight(0xf2e2c8, 0, 8, 0.9);
+  bounce.name = 'cabin_bounce';
+  bounce.position.set(0.1, CABIN.FLOOR + 0.9, 0.2);
+  bounce.castShadow = false; bounce.userData.wantsShadow = false;
+  group.add(bounce);
+  lights.push(bounce);
+
   // ---- lamp level: lit from dusk to dawn unless the game sets it
   let lampLevel = 0, lampOverride: number | null = null, t = 0;
   updaters.push((dt) => {
@@ -317,7 +358,10 @@ export async function buildCabin(): Promise<Place> {
       else L.l.intensity = L.base * lampLevel * (0.92 + 0.08 * fl);
     }
     for (const m of glowMats) m.emissiveIntensity = 0.15 + 2.2 * lampLevel * f;
-    if (glassOut) glassOut.emissiveIntensity = 0.9 * Math.max(lampLevel, stove.level * 0.25) * (0.94 + 0.06 * f);
+    if (glassOut) glassOut.emissiveIntensity = 0.22 * Math.max(lampLevel, stove.level * 0.25) * (0.94 + 0.06 * f);
+    // daylight bounce: the sunlit floor lights the roof boards and the upper logs (the baked map only has the sky)
+    const sun = (group.userData.game as { sky?: { sun?: THREE.DirectionalLight } } | undefined)?.sky?.sun?.intensity ?? 0;
+    bounce.intensity = 2.6 * Math.min(1, sun / 3);
   });
 
   // distant lights go dark and stop rendering shadows (after every other updater)

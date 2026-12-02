@@ -128,6 +128,8 @@ export interface BeastWorld {
   dt: number; time: number; hour: number;
   player: { pos: THREE.Vector3; dir: THREE.Vector3; speed: number; crouch: boolean; still: number; busy: boolean; light: boolean; lightDir: THREE.Vector3 };
   heightAt(x: number, z: number): number;
+  /** the ground as drawn (the terrain mesh's triangles), for small things that sit on it (frogs); heightAt if absent */
+  groundAt?(x: number, z: number): number;
   waterY: number; lake: { x: number; z: number; r: number };
   habitat(x: number, z: number): { conifer: number; birch: number; burn: number; density: number };
   stands(x: number, z: number, r: number): { x: number; y: number; z: number; r: number; h: number; dead: boolean }[];

@@ -58,7 +58,7 @@ def _poly_areas(me):
     return a
 
 
-def unwrap(static, moving, margin=0.0025, big=0.12):
+def unwrap(static, moving, margin=float(os.environ.get('CABIN_MARGIN', '0.001')), big=float(os.environ.get('CABIN_BIG', '0.12'))):
     """lightmap UVs. Parts with more than `big` m2 of surface (logs, boards, the floor, roof, walls...) get real
     islands (smart project, then all objects packed together into one square); small parts (jars, nails, shakes,
     props) take a single point of the map: the lightmap UV of the nearest big surface (they sit on it)."""
@@ -86,7 +86,9 @@ def unwrap(static, moving, margin=0.0025, big=0.12):
     bpy.ops.uv.smart_project(angle_limit=1.15, island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
     bpy.ops.uv.select_all(action='SELECT')
     bpy.ops.uv.average_islands_scale()
-    bpy.ops.uv.pack_islands(udim_source='CLOSEST_UDIM', rotate=True, margin_method='FRACTION', margin=margin)
+    # concave-shape packing (islands nest into each other's gaps) fills the square far better than bounding boxes
+    bpy.ops.uv.pack_islands(udim_source='CLOSEST_UDIM', rotate=True, rotate_method='ANY', margin_method='FRACTION',
+                            margin=margin, shape_method=os.environ.get('CABIN_PACK', 'CONCAVE'))
     bpy.ops.object.mode_set(mode='OBJECT')
     k = 1.0 - (PATCH + 4) / SIZE
     # BVH of every big face (world space) with its lightmap UVs, for the small parts
@@ -148,6 +150,23 @@ def unwrap(static, moving, margin=0.0025, big=0.12):
     for o in moving:
         lm = o.data.uv_layers['lightmap']
         lm.data.foreach_set('uv', np.tile(np.array([pu, pv], np.float32), len(o.data.loops)))
+    # coverage: the share of the map the big faces' islands actually use
+    cov = 0.0
+    for o in static:
+        me = o.data; lab, large = info[o.name]
+        lm = me.uv_layers['lightmap']
+        uv = np.empty(len(me.loops) * 2, np.float32); lm.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
+        me.calc_loop_triangles()
+        tl = np.empty(len(me.loop_triangles) * 3, np.int64); me.loop_triangles.foreach_get('loops', tl); tl = tl.reshape(-1, 3)
+        tp = np.empty(len(me.loop_triangles), np.int64); me.loop_triangles.foreach_get('polygon_index', tp)
+        A, B, C = uv[tl[:, 0]], uv[tl[:, 1]], uv[tl[:, 2]]
+        ar = np.abs((B[:, 0] - A[:, 0]) * (C[:, 1] - A[:, 1]) - (B[:, 1] - A[:, 1]) * (C[:, 0] - A[:, 0])) / 2
+        cov += float(ar[large[tp]].sum())
+        sel = large[tp]
+        if sel.any():
+            P = np.concatenate([A[sel], B[sel], C[sel]])
+            print('[bake] bbox', o.name, P.min(0).round(3), P.max(0).round(3), 'area', round(float(ar[sel].sum()), 4), 'tris', int(sel.sum()))
+    print('[bake] coverage', round(cov, 3))
     print('[bake] unwrap', round(time.time() - t0, 1), 's')
 
 
@@ -157,9 +176,10 @@ def bake(static, img_path, samples=64):
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
     sc.cycles.samples = samples
-    sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 3; sc.cycles.glossy_bounces = 0; sc.cycles.transmission_bounces = 2
+    sc.cycles.max_bounces = 6; sc.cycles.diffuse_bounces = 6; sc.cycles.glossy_bounces = 0; sc.cycles.transmission_bounces = 2
     sc.cycles.transparent_max_bounces = 4
-    sc.render.bake.margin = 4
+    sc.render.bake.margin = 2
+    sc.render.bake.use_selected_to_active = False   # the jacket's retopo bake leaves it on
     w = bpy.data.worlds.get('bakeworld') or bpy.data.worlds.new('bakeworld')
     sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']
@@ -185,7 +205,7 @@ def bake(static, img_path, samples=64):
     for o in static:
         o.data.uv_layers['lightmap'].active_render = True
     img.pixels.foreach_set(np.zeros(SIZE * SIZE * 4, np.float32))
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=4, use_clear=False)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=2, use_clear=False, use_selected_to_active=False)
     for o in static:
         o.data.uv_layers['UVMap'].active_render = True
     for b, v in restore:
@@ -199,7 +219,7 @@ def bake(static, img_path, samples=64):
     return a
 
 
-def finish(a, path, floor=0.2, gamma=0.65):
+def finish(a, path, floor=0.27, gamma=0.58):
     """denoise lightly, lift the floor (bounce light the bake misses, readability), write the 8-bit map"""
     v = np.clip(a, 0, 1.5).astype(np.float32)
     # 3x3 blur (the bake margin keeps islands padded, so this barely bleeds)

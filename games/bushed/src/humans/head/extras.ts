@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import type { Glasses, Hat, Props } from '../gg/types';
 import { crunchTexture } from '../../gfx/crunch';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { clothTile } from '../body/cloth';
 
 /** one draw per material: merge a group's meshes that share one (glasses rims and temples, a cap and its visor) */
 function mergeByMaterial(grp: THREE.Group): THREE.Group {
@@ -335,8 +336,10 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     }
   } else {
     // ball cap / hunting cap: a six-panel crown, a curved visor, (hunting cap) ear flaps
-    const mat = shared('hat:twill:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: twill(), color: css(col), roughness: 0.88 }));
-    const mat2 = shared('hat:twill:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: twill(), color: css(col2), roughness: 0.92 }));
+    // cotton twill for a ball cap, felted wool for a hunting cap (Poly Haven scans, tinted)
+    const fab = kind === 'trapper' ? 'wool' : 'linen';
+    const mat = shared('hat:' + fab + ':' + col.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col), roughness: 0.9 }));
+    const mat2 = shared('hat:' + fab + ':' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col2), roughness: 0.92 }));
     const puff = kind === 'trapper' ? 0.0022 : 0.0012;
     const yTop = topY + (kind === 'cap' ? 0.006 : 0.012);
     // the crown stands up a little at the front (a structured panel), rounds over to the button
@@ -355,7 +358,7 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const btn = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat);
     btn.position.copy(top).add(V3(0, -0.001, 0)); grp.add(btn);
     // the visor: a curved plate out from the band at the front
-    const reach = kind === 'trapper' ? 0.052 : 0.075, span = 0.88;
+    const reach = kind === 'trapper' ? 0.042 : 0.072, span = 0.88;
     const vp: number[] = [], vuv: number[] = [], vi: number[] = [];
     const S = 16, T = 5;
     const bandR = (th: number) => { const b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N; return hatR(b, y0) + puff; };
@@ -364,28 +367,34 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
         const th = -span + (2 * span * i) / S;
         for (let j = 0; j <= T; j++) {
           const t = j / T;
-          const r0 = bandR(th) - 0.002;
+          const r0 = bandR(th) - 0.007;   // tucked into the crown
           const out = reach * Math.sqrt(Math.max(0, 1 - Math.pow(th / span, 2))) * t;
           const r = r0 + out;
           const curl = 0.02 * Math.pow(Math.abs(th / span), 1.6) * t;
-          const y = y0 - 0.002 - out * 0.22 - curl - layer * 0.0035;
-          vp.push(Math.sin(th) * r - headJ.x, y - headJ.y, f.zc + Math.cos(th) * r - headJ.z);
-          vuv.push(i / S * 2, t);
+          const y = y0 + 0.002 - out * 0.22 - curl - layer * 0.006 + (layer && j === T ? 0.002 : 0);
+          const rr = r + (layer && j === T ? -0.002 : 0);
+          vp.push(Math.sin(th) * rr - headJ.x, y - headJ.y, f.zc + Math.cos(th) * rr - headJ.z);
+          vuv.push(i / S * 0.6, t * 0.25);
         }
       }
     }
     const L = (S + 1) * (T + 1);
+    const vu: number[] = [];
     for (let i = 0; i < S; i++) for (let j = 0; j < T; j++) {
       const a = i * (T + 1) + j, b = a + 1, c = a + T + 1, d = c + 1;
       vi.push(a, c, d, a, d, b);
-      vi.push(L + a, L + d, L + c, L + a, L + b, L + d);
+      vu.push(L + a, L + d, L + c, L + a, L + b, L + d);
     }
     for (let i = 0; i < S; i++) { const a = i * (T + 1) + T, c = (i + 1) * (T + 1) + T; vi.push(a, L + a, L + c, a, L + c, c); }
-    const vg = new THREE.BufferGeometry();
-    vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); vg.setAttribute('uv', new THREE.Float32BufferAttribute(vuv, 2));
-    vg.setIndex(vi); vg.computeVertexNormals();
-    const visor = new THREE.Mesh(vg, kind === 'cap' ? mat : mat2);
-    visor.castShadow = true; grp.add(visor);
+    // the top and the rounded edge in the cap's cloth; the underside darker (it is in the visor's own shade)
+    const under = shared('hat:under:' + fab + ':' + col.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col.map((v) => v * 0.55)), roughness: 0.95, envMapIntensity: 0.4 }));
+    for (const [ix, m] of [[vi, kind === 'cap' ? mat : mat2], [vu, under]] as [number[], THREE.Material][]) {
+      const vg = new THREE.BufferGeometry();
+      vg.setAttribute('position', new THREE.Float32BufferAttribute(vp, 3)); vg.setAttribute('uv', new THREE.Float32BufferAttribute(vuv, 2));
+      vg.setIndex(ix); vg.computeVertexNormals();
+      const visor = new THREE.Mesh(vg, m);
+      visor.castShadow = true; grp.add(visor);
+    }
     if (kind === 'cap' && spec.col2 && false) {
       // a trucker's front panel in the second colour: a thin shell over the front of the crown
       const pos: number[] = [], uv: number[] = [], idx: number[] = [];
@@ -404,45 +413,50 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
       grp.add(new THREE.Mesh(g, mat2));
     }
     if (kind === 'trapper') {
-      // ear flaps: quilted panels down over the ears, a fur edge along the bottom
-      const earR = skullRadius(f, f.earL.y - 0.03, f.earL.y + 0.03, N, true);
-      // the flaps tied up: a deep band round the sides and back, sitting just above the ears
-      const yb = Math.max(f.earL.y + 0.012, y0 - 0.032);
-      const fur = shared('hat:fur:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: knit(), color: css(col2.map((v) => Math.min(255, v * 1.6 + 40))), roughness: 1 }));
-      for (const sx of [1, -1]) {
-        const fr: THREE.Vector3[][] = [];
-        const th0 = sx * 0.95, th1 = sx * 2.25;
-        for (let k = 0; k <= 6; k++) {
-          const t = k / 6, y = y0 + 0.004 + (yb - y0 - 0.004) * t;
-          const pts: THREE.Vector3[] = [];
-          for (let i = 0; i <= 8; i++) {
-            const u = i / 8, th = th0 + (th1 - th0) * u;
-            const b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N;
-            const round = Math.sin(u * Math.PI);
-            const r = Math.max(hatR(b, y0), Math.min(earR[b], hatR(b, y0) + 0.01) + 0.004) + puff + 0.003 * round + 0.003 * t;
-            const yy = y - (t > 0.8 ? (1 - round) * 0.02 * (t - 0.8) / 0.2 : 0);
-            pts.push(V3(Math.sin(th) * r - headJ.x, yy - headJ.y, f.zc + Math.cos(th) * r - headJ.z));
-          }
-          fr.push(pts);
+      // ear flaps and a back flap in one soft curtain, hanging down over the ears and flaring out at the hem, fur lined
+      const earR = skullRadius(f, f.earL.y - 0.035, f.earL.y + 0.035, N, true);
+      const fur = shared('hat:fur:' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile('knit'), color: css(col2.map((v) => Math.min(255, v * 0.95 + 8))), roughness: 1 }));
+      const C = 28, K = 6;
+      const skullRadius1 = (b: number, y: number) => Math.max(hatR(b, y) - 0.004, hatR(b, Math.min(y0, y + 0.02)) - 0.006);
+      const thA = 1.2, thB = Math.PI * 2 - 1.2;             // from in front of the left ear round the back to the right
+      const outer: THREE.Vector3[][] = [], inner: THREE.Vector3[][] = [];
+      for (let k = 0; k <= K; k++) {
+        const t = k / K;
+        const ro: THREE.Vector3[] = [], ri: THREE.Vector3[] = [];
+        for (let c = 0; c <= C; c++) {
+          const u = c / C, th = thA + (thB - thA) * u;
+          const b = ((Math.round((th / (Math.PI * 2)) * N) % N) + N) % N;
+          const side = Math.abs(Math.sin(th));                        // 1 over the ears, 0 at the back
+          const hem = f.earL.y - 0.035 - 0.012 * side;                  // the flaps hang lowest over the ears
+          const tipRound = Math.min(1, Math.min(u, 1 - u) / 0.08);      // rounded front corners
+          const yTopF = y0 + 0.006, yBot = hem + (1 - tipRound) * 0.03;
+          const y = yTopF + (yBot - yTopF) * t;
+          const base = Math.max(skullRadius1(b, y), earR[b] + 0.005);
+          const r = base + puff + 0.004 + 0.011 * t * t * (0.5 + 0.5 * side);   // floppy: it stands off more at the hem
+          ro.push(V3(Math.sin(th) * r - headJ.x, y - headJ.y, f.zc + Math.cos(th) * r - headJ.z));
+          ri.push(V3(Math.sin(th) * (r - 0.006) - headJ.x, y + 0.0015 - headJ.y, f.zc + Math.cos(th) * (r - 0.006) - headJ.z));
         }
+        outer.push(ro); inner.push(ri);
+      }
+      const sheet = (rowsIn: THREE.Vector3[][], m: THREE.Material, flip: boolean) => {
         const pos: number[] = [], uv: number[] = [], idx: number[] = [];
-        for (const side of [0, 1]) for (let k = 0; k < fr.length; k++) for (let i = 0; i < 9; i++) {
-          const p = fr[k][i], th = th0 + (th1 - th0) * (i / 8), inset = side ? 0.006 : 0;
-          pos.push(p.x - Math.sin(th) * inset, p.y, p.z - Math.cos(th) * inset); uv.push(i / 8, k / 6);
+        for (let k = 0; k <= K; k++) for (let c = 0; c <= C; c++) { const p = rowsIn[k][c]; pos.push(p.x, p.y, p.z); uv.push(c / C * 2.2, k / K * 0.4); }
+        const W = C + 1;
+        for (let k = 0; k < K; k++) for (let c = 0; c < C; c++) {
+          const a = k * W + c, b = a + 1, cc = a + W, d = cc + 1;
+          if (flip) idx.push(a, cc, d, a, d, b); else idx.push(a, d, cc, a, b, d);
         }
-        const W = 9, O = fr.length * W;
-        for (let k = 0; k + 1 < fr.length; k++) for (let i = 0; i < 8; i++) {
-          const a = k * W + i, b = a + 1, c = a + W, d = c + 1;
-          if (sx > 0) { idx.push(a, c, d, a, d, b); idx.push(O + a, O + d, O + c, O + a, O + b, O + d); }
-          else { idx.push(a, d, c, a, b, d); idx.push(O + a, O + c, O + d, O + a, O + d, O + b); }
-        }
-        const kk = fr.length - 1;
-        for (let i = 0; i < 8; i++) { const a = kk * W + i, b = a + 1; idx.push(a, O + a, O + b, a, O + b, b); }
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
-        const flap = new THREE.Mesh(g, mat);
-        flap.castShadow = true; grp.add(flap);
-        const tg = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fr[kk]), 16, 0.0055, 6, false);
-        grp.add(new THREE.Mesh(tg, fur));
+        const me = new THREE.Mesh(g, m); me.castShadow = true; grp.add(me);
+      };
+      sheet(outer, mat, false);
+      sheet(inner, fur, true);
+      // the hem and the front edges: a thick rolled edge of fur
+      const hemPts = outer[K].map((p, c) => p.clone().lerp(inner[K][c], 0.5));
+      grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hemPts), 40, 0.0045, 6, false), fur));
+      for (const c of [0, C]) {
+        const edge = outer.map((row, k) => row[c].clone().lerp(inner[k][c], 0.5));
+        grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 8, 0.005, 6, false), fur));
       }
     }
   }

@@ -322,6 +322,16 @@ no third-party model, texture or sound files are used.
   islands repacked to 1024 px, the painted scalp hair cleaned off, alpha layers for scalp hair, stubble and ruddy
   skin, greyed hair cards, a procedural strand texture for beards). Glasses, hats (knit toque, ball cap, hunting cap),
   beard and moustache shells and the knit / twill textures are procedural (BUSHED code).
+* **Bodies and clothes (round 7, r7-faces pass 2: `public/assets/humans/body.*`, `cloth_*.jpg`, `body_*.jpg`,
+  `src/humans/body/`).** The body is the same **MakeHuman** base mesh (CC0) below the neck, with MakeHuman's
+  macrodetails, stomach and torso targets and its skinning weights (`rigs/default_weights.mhw`, CC0, (c) 2021 Data
+  Collection AB, Joel Palmius, Jonas Hauquier), built by `tools/blender/heads/build_body.py`; bare skin uses the
+  MakeHuman skin photos at 1024 px. Clothing detail comes from **Poly Haven** fabric scans (CC0, photographed by
+  colormass, processed by Rico Cilliers; leather by Rob Tuytel): `denim_fabric_05`, `denim_fabric_03`,
+  `knitted_fleece`, `cotton_jersey`, `waffle_pique_cotton`, `rough_linen`, `hessian_230`, `brown_leather`, `caban`,
+  `stretch_poplin`, `poly_wool_herringbone`, `fabric_leather_02` (polyhaven.com), made into grey tiles by
+  `tools/blender/heads/make_cloth_textures.py`. Plaids are woven procedurally from each look's sett. Beard and
+  moustache cards (`beardcards.png`) are procedural strands.
 * The arms viewer on `humans.html?arms=1` loads the props listed above (`wooden_axe.glb`, `hatchet.glb`,
   `sledgehammer_01.glb`, `vintage_flashlight.glb`, `wine_bottle_bordeaux.glb`, `handsaw_wood.glb`) when present.
 * The first-person hand system and movement feel (`src/player/arms.ts`, `src/player/fp/`, `src/player/player.ts`) are

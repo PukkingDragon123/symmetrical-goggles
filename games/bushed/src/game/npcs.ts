@@ -855,7 +855,7 @@ export function spawnNpcs(g: Game): Npc[] {
       },
     },
     {
-      id: 'doug', name: 'Doug', look: 'camper',
+      id: 'doug', name: 'Doug', look: 'campDad', // r7-faces: Doug is Jojo's dad (was the female camper look)
       stops: [{ from: 6, to: 17, at: P(cs.x + 4, cs.z - 3), face: 1.2, anim: 'chop' }, fireSlot(FIRE_STAND[0], 2.7, 'warm', 17, 6)],
       talk: (game) => line(game.flags.has('met_doug') ? DOUG.story : (game.flags.add('met_doug'), DOUG.hello), 'doug'),
     },

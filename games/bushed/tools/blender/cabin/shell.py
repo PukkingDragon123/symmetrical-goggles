@@ -231,10 +231,14 @@ def openings(g, rec):
             if o['kind'] == 'window':
                 window_sash(g, rng, w, y0, y1, o.get('panes', (2, 2)))
                 # lamplight spilling out of the window at night (a spot just outside the glass, aimed out and down)
+                # (it sits just inside the glass, so the sash's muntins throw their shadows on the porch / ground; only
+                # the front window's spill casts shadows, the others are plain)
                 rec.push(M)
-                rec.light(o['name'] + '_spill', 'spot', 0, (y0 + y1) / 2, R + 0.3, [1.0, 0.62, 0.3], 3.5, 9.0, 1.6, False, role='spill',
-                          target=[float(v) for v in (M[:3, :3] @ np.array((0, 0.0, 3.2)) + M[:3, 3])])
+                rec.light(o['name'] + '_spill', 'spot', 0, y1 - 0.06, -R - 0.12, [1.0, 0.62, 0.3], 2.2, 8.0, 1.6, o['name'] == 'win_front', role='spill',
+                          target=[float(v) for v in (M[:3, :3] @ np.array((0, -1.2, 3.0)) + M[:3, 3])])
                 rec.pop()
+                if o['name'] in ('win_front', 'win_left'):
+                    curtains(g, w, y0, y1)
             else:
                 # threshold
                 with g.tinted((0.75, 0.7, 0.62)):
@@ -246,6 +250,39 @@ def openings(g, rec):
                 rec.box(0, FLOOR / 2, 0.06, w / 2 + 0.06, FLOOR / 2, R + 0.14)
                 rec.pop()
     return door_info
+
+
+def curtains(g, w, y0, y1):
+    """gingham curtains inside the window, drawn to the sides on a rod: two gathered panels with real folds"""
+    from lib import vnoise1
+    CL = __import__('interior').CL
+    zi = -R - 0.07
+    ry = y1 + 0.06
+    with g.tinted((0.45, 0.42, 0.4)):
+        g.tube('metal', [(-w / 2 - 0.16, ry, zi), (w / 2 + 0.16, ry, zi)], 0.008, seg=5)
+    for side in (-1, 1):
+        xa, xb = side * (w / 2 + 0.14), side * (w / 2 - 0.16)   # panel from the outer edge to its inner edge
+        nu, nv = 10, 8
+        V, UV, F = [], [], []
+        top, bot = ry - 0.01, y0 - 0.12
+        for i in range(nu + 1):
+            t = i / nu
+            for j in range(nv + 1):
+                v = j / nv
+                y = top + (bot - top) * v
+                # gathered: folds deepen toward the bottom tie-back, the inner edge swings out a little
+                x = xa + (xb - xa) * t * (1 - 0.35 * math.sin(math.pi * v) * v)
+                z = zi - 0.035 * (1 + math.sin(t * math.pi * 5)) * (0.6 + 0.4 * v)
+                V.append((x, y, z)); UV.append((t * 0.6, v * 0.9))
+        for i in range(nu):
+            for j in range(nv):
+                a = i * (nv + 1) + j
+                f = (a, a + nv + 1, a + nv + 2, a + 1)
+                F.append(f if side > 0 else f[::-1])
+        with g.rect(CL['gingham'], 0.02):
+            g.add('cloth', V, F, UV, smooth=True)
+            # the back of the panel (seen from outside through the glass)
+            g.add('cloth', V, [f[::-1] for f in F], UV, smooth=True)
 
 
 def window_sash(g, rng, w, y0, y1, panes):
@@ -388,7 +425,7 @@ def roof(g, rec, pipe_xz):
     # roof boards: one plank-textured surface per slope (planks run down the slope), dark with smoke inside, a
     # second, lighter one outside the walls under the eaves and over the porch
     for s in (-1, 1):
-        for (za, zb, tint) in ((ZB, -D / 2 + R, (0.62, 0.58, 0.52)), (-D / 2 + R, D / 2 - R, (0.72, 0.58, 0.42)), (D / 2 - R, ZF, (0.66, 0.62, 0.56))):
+        for (za, zb, tint) in ((ZB, -D / 2 + R, (0.62, 0.58, 0.52)), (-D / 2 + R, D / 2 - R, (1.0, 0.84, 0.64)), (D / 2 - R, ZF, (0.66, 0.62, 0.56))):
             y0, y1 = deckY(0), deckY(XE)
             L = XE * hyp
             p = [(0.0, y0, za), (s * XE, y1, za), (s * XE, y1, zb), (0.0, y0, zb)]

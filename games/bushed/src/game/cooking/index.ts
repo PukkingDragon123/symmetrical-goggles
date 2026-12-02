@@ -58,6 +58,7 @@ import { Bowl } from './bowl';
 import { Buffs } from './buffs';
 import { CardMesh, buildRecipeBox, type CardState } from './cards';
 import { DropMarks } from './marks';
+import { restyleCabinFurniture } from '../../places/cabin'; // r7-cabin
 
 export { registerCookItems } from './recipes';
 
@@ -437,7 +438,10 @@ export class CookingStation extends Station {
     buildPantry(ms, rnd);
     buildLarder(ms, rnd);
     buildSpiceShelf(ms, rnd);
-    this.root.add(ms.build({ name: 'cook_furniture' }));
+    const furniture = ms.build({ name: 'cook_furniture' });
+    this.root.add(furniture);
+    // r7-cabin: the stove-corner furniture wears the cabin's own photo wood, so it matches the room
+    restyleCabinFurniture(furniture);
     // a few jars that live in the larder for good
     for (const [id, x, s] of [['jar_flour', LARDER.x0 + 0.06, 0], ['jar_preserves', LARDER.x1 - 0.05, 2]] as [string, number, number][]) {
       const j = buildProduct(id); j.position.set(x, LARDER.ys[s], LARDER.z0 + 0.06); j.scale.setScalar(0.8); this.root.add(j);

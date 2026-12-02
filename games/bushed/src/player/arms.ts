@@ -641,7 +641,7 @@ export class FPArms {
     // eye), lower the heavier it is; a long log rides higher so the hands under it stay on screen
     const zc = 0.42 + hz;
     // held by the sides it rides a little higher, so both hands show on the sides of it; heavier sags lower
-    const yc = long ? -0.1 - Math.min(0.03, h.mass * 0.001) : -0.12 - Math.min(0.04, hy * 0.15) - Math.min(0.03, h.mass * 0.0012) - Math.max(0, hy - 0.16) * 0.4;
+    const yc = long ? -0.1 - Math.min(0.03, h.mass * 0.001) : -0.1 - Math.min(0.04, hy * 0.15) - Math.min(0.03, h.mass * 0.0012) - Math.max(0, hy - 0.16) * 0.4;
     const pose = new THREE.Matrix4().compose(V(0, yc, zc).add(e), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.1, 0, 0)), new THREE.Vector3(1, 1, 1));
     const gR = new THREE.Matrix4(), gL = new THREE.Matrix4();
     const q = new THREE.Quaternion();
@@ -656,8 +656,9 @@ export class FPArms {
       } else {
         // palms on the two sides below the middle, cupping in and up, the fingers reaching forward and curling under
         // the bottom edge (how you carry a round or a crate): both hands stay in view on either side of it
-        const c = new THREE.Vector3(k * hx, -hy * 0.42, -hz * 0.12);
-        const n = new THREE.Vector3(-k, 0.32, 0).normalize(), f = new THREE.Vector3(-k * 0.22, -0.48, 0.85).normalize();
+        // (toward the near edge of the sides: a hand in the middle of a side hides behind the thing itself)
+        const c = new THREE.Vector3(k * hx, -hy * 0.08, -hz * 0.62);
+        const n = new THREE.Vector3(-k, 0.22, 0.12).normalize(), f = new THREE.Vector3(-k * 0.12, -0.5, 0.86).normalize();
         handQ(sd, f, n, q).multiply(this.sockets[sd].quaternion);
         g.compose(c.addScaledVector(n, PALM_GAP), q, new THREE.Vector3(1, 1, 1));
       }
@@ -948,7 +949,11 @@ export class FPArms {
         break;
       case 'jerky': case 'book': case 'item': {
         const st = H.style;
-        if (st === 'flat') {
+        if (H.obj?.userData.woodPiece && (st === 'wrap' || st === 'handle')) {
+          // a split of firewood in one hand: low at your side, pointing ahead and a little in (it never stands up
+          // in front of your face)
+          this.tool(p, at(0.21, -0.29, 0.4), V(-0.16, 0.3, 0.94), V(-0.6, -0.75, 0.14), null, st === 'wrap' ? G_BOTTLE : G_HANDLE);
+        } else if (st === 'flat') {
           // held up by its lower corner facing you, fingers up the back, thumb on the front
           this.free(p, 'R', at(0.2, -0.24, 0.4), V(-0.15, 0.95, 0.2), V(0.3, 0.05, -0.95), G_FLAT);
           p.R.w = 1;
@@ -1216,7 +1221,7 @@ export class FPArms {
         const out = track(t, [[0, 0], [0.32, 1], [0.44, 0.96], [0.7, 0]]);
         const open = cl((t - 0.3) / 0.12);
         const o = newPose(); copyPose(o, base);
-        const tgt = R ? this.capReach(hand, R.p.clone().add(V(0, 0.07, 0)), 0.86) : at(sd * 0.1, -0.24, 0.6);
+        const tgt = R ? this.capReach(hand, R.p.clone().add(V(0, 0.07, 0)), 0.78) : at(sd * 0.1, -0.24, 0.6);
         this.free(o, hand, tgt, V(-0.12 * sd, -0.55, 0.83), V(-0.25 * sd, -0.95, 0.1), G_CUP);
         mixHand(p[hand], base[hand], o[hand], sm(out));
         p[hand].grip = G_CUP.map((v, i) => lerp(v, G_OPEN[i], open));

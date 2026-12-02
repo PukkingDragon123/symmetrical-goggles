@@ -40,12 +40,13 @@ export function prepareBody(d: BodyData, L: HumanLook, spec: Spec): BodyFit {
     if (kid) { add(sx + '_child', k * 0.85); add(sx + '_young', k * 0.15); }
     else { add(sx + '_young', k * (1 - old * 0.85)); add(sx + '_old', k * old * 0.85); }
   }
-  const heavy = clamp((b.mass - 1.0) * 2.2 + b.belly * 0.25, 0, 1.2);
-  add(fem > 0.5 ? 'fatF' : 'fat', heavy * 0.85);
+  const heavy = clamp((b.mass - 1.0) * 2.6 + b.belly * 0.3, 0, 1.3);
+  add(fem > 0.5 ? 'fatF' : 'fat', heavy);
   add('thin', clamp((0.95 - b.mass) * 3, 0, 1) * 0.6);
   add('muscle', clamp((b.chest || 0) * 0.7 + (b.shoulders - 1) * 4, 0, 1));
   add('belly', clamp(b.belly * 0.85, 0, 1));
-  add('wide+', clamp((b.bw - 1) * 2.2, 0, 0.7));
+  add('wide+', clamp((b.bw - 1) * 3, 0, 0.8));
+  add('vshape', clamp((b.shoulders - 1) * 6 + (b.chest || 0) * 0.4, 0, 0.8) * (1 - fem));
   add('chest+', clamp(b.chest || 0, 0, 1) * 0.4);
   const rows = new Float32Array(d.arr('neutral') as Float32Array);
   for (const [k, wt] of Object.entries(w)) {
@@ -222,8 +223,8 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     skin: { key: 'skin', t: 0, mat: mSkin, uv: 'skin' },
     under: { key: 'under', t: 0.003, mat: mUnder, uv: 'cyl' },
     top: { key: 'top', t: tk === 'coveralls' ? 0.006 : tk === 'wool' ? 0.005 : tk === 'flannel' ? 0.0045 : 0.003, mat: mTop, uv: 'cyl' },
-    outer: { key: 'outer', t: ok === 'parka' ? 0.028 : ok === 'quiltVest' ? 0.018 : ok === 'mackinaw' ? 0.016 : ok === 'chore' ? 0.012 : ok === 'blazeVest' ? 0.009 : 0.0085, mat: mOut ?? mTop, uv: 'cyl' },
-    pants: { key: 'pants', t: bk === 'coveralls' ? 0.006 : 0.0045, mat: mBot, uv: 'cyl' },
+    outer: { key: 'outer', t: ok === 'parka' ? 0.028 : ok === 'quiltVest' ? 0.012 : ok === 'mackinaw' ? 0.016 : ok === 'chore' ? 0.012 : ok === 'blazeVest' ? 0.009 : 0.0085, mat: mOut ?? mTop, uv: 'cyl' },
+    pants: { key: 'pants', t: bk === 'coveralls' ? 0.008 : 0.007, mat: mBot, uv: 'cyl' },
     boots: { key: 'boots', t: shoes.kind === 'oxford' ? 0.004 : 0.008, mat: mBoot, uv: 'cyl' },
     gloves: { key: 'gloves', t: gloves?.kind === 'knit' ? 0.004 : 0.003, mat: mGlove ?? mSkin, uv: 'cyl' },
   };
@@ -240,6 +241,8 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     if (r === 'foot') return 'boots';
     if (r === 'arm') {
       if (gloves && y < P.wristY + 0.03) return 'gloves';
+      // a vest covers the shoulder cap down to the armhole
+      if (out && !sleeveOut && y > P.shoulderY - 0.035 && y > outerHem) return 'outer';
       if (sleeveOut && y > P.wristY + 0.014) return 'outer';
       return y > sleeveEnd ? 'top' : 'skin';
     }
@@ -263,11 +266,72 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     const a = tris[t * 3], b = tris[t * 3 + 1], c = tris[t * 3 + 2];
     const cx = (P0[a * 3] + P0[b * 3] + P0[c * 3]) / 3, cy = (P0[a * 3 + 1] + P0[b * 3 + 1] + P0[c * 3 + 1]) / 3, cz = (P0[a * 3 + 2] + P0[b * 3 + 2] + P0[c * 3 + 2]) / 3;
     const rr = vr[a] === vr[b] || vr[a] === vr[c] ? vr[a] : vr[b];
-    let lay = L[layerOf(rr, cx, cy, cz)];
-    // a rolled sleeve: a thick roll at its end
-    if (lay.key === 'top' && rr === 'arm' && top.sleeve === 'rolled' && cy < sleeveEnd + 0.04) lay = { ...lay, t: lay.t + 0.006, key: 'top' };
-    tl[t] = lay;
+    tl[t] = L[layerOf(rr, cx, cy, cz)];
   }
+  // ---- the dressed surface of each layer: the body pushed out by the cloth's thickness (looser down sleeves and
+  // trouser legs, a roll at a rolled cuff, a boot's toe box), then smoothed (Taubin) so cloth hides the anatomy
+  const nb: number[][] = Array.from({ length: ND }, () => []);
+  for (let t = 0; t < NT; t++) for (let k = 0; k < 3; k++) { const a = tris[t * 3 + k], b = tris[t * 3 + ((k + 1) % 3)]; if (!nb[a].includes(b)) nb[a].push(b); if (!nb[b].includes(a)) nb[b].push(a); }
+  const extraT = (key: string, i: number) => {
+    const y = P0[i * 3 + 1], r = vr[i];
+    if (key === 'top' && r === 'arm') return 0.003 + (top.sleeve === 'rolled' && y < sleeveEnd + 0.045 ? 0.007 : 0);
+    if (key === 'outer' && r === 'arm') return 0.004;
+    if (key === 'pants' && r === 'leg') return 0.005 + 0.014 * clamp((P.kneeY + 0.12 - y) / 0.35, 0, 1);
+    if (key === 'boots') return 0.004 + (y < P.ankleY ? 0.003 : 0);
+    return 0;
+  };
+  const ITER: Record<string, number> = { skin: 0, under: 1, top: 3, outer: 3, pants: 4, boots: 6, gloves: 1 };
+  const Q: Record<string, Float32Array> = {}, QN: Record<string, Float32Array> = {};
+  const owners: Set<string>[] = Array.from({ length: ND }, () => new Set());
+  for (let t = 0; t < NT; t++) for (let k = 0; k < 3; k++) owners[tris[t * 3 + k]].add(tl[t].key);
+  for (const key of Object.keys(L)) {
+    const Lk = L[key];
+    const inS = new Uint8Array(ND);
+    let any = false;
+    for (let i = 0; i < ND; i++) if (owners[i].has(key)) { inS[i] = 1; any = true; }
+    if (!any) continue;
+    const q = new Float32Array(ND * 3);
+    for (let i = 0; i < ND; i++) { const t = Lk.t + (inS[i] ? extraT(key, i) : 0); q[i * 3] = P0[i * 3] + N0[i * 3] * t; q[i * 3 + 1] = P0[i * 3 + 1] + N0[i * 3 + 1] * t; q[i * 3 + 2] = P0[i * 3 + 2] + N0[i * 3 + 2] * t; }
+    // pinned: where the layer meets another (cuffs and hems stay where the rims are)
+    const free = (i: number) => inS[i] && owners[i].size === 1;
+    const tmp = new Float32Array(ND * 3);
+    for (let it = 0; it < (ITER[key] ?? 0) * 2; it++) {
+      // (boots: plain smoothing, it is meant to melt the toes into one toe box)
+      const lam = key === 'boots' ? 0.6 : it % 2 ? -0.53 : 0.5;
+      tmp.set(q);
+      for (let i = 0; i < ND; i++) {
+        if (!free(i) || !nb[i].length) continue;
+        let x = 0, y = 0, z = 0, n = 0;
+        for (const j of nb[i]) { if (!inS[j]) continue; x += tmp[j * 3]; y += tmp[j * 3 + 1]; z += tmp[j * 3 + 2]; n++; }
+        if (!n) continue;
+        q[i * 3] += lam * (x / n - tmp[i * 3]); q[i * 3 + 1] += lam * (y / n - tmp[i * 3 + 1]); q[i * 3 + 2] += lam * (z / n - tmp[i * 3 + 2]);
+      }
+    }
+    if (key === 'boots') for (let i = 0; i < ND; i++) {
+      if (!inS[i]) continue;
+      // back out to a boot's girth after the melt
+      const w0 = free(i) ? 0.007 : 0;
+      q[i * 3] += N0[i * 3] * w0; q[i * 3 + 1] += N0[i * 3 + 1] * w0 * 0.5; q[i * 3 + 2] += N0[i * 3 + 2] * w0;
+      // a flat sole with a welt, the toe box rounded out
+      if (q[i * 3 + 1] < 0.022) {
+        const ax = Math.sign(P0[i * 3]) * P.hipX, dx = q[i * 3] - ax, dz = q[i * 3 + 2] - 0.03, l = Math.hypot(dx, dz) || 1;
+        q[i * 3] += (dx / l) * 0.003; q[i * 3 + 2] += (dz / l) * 0.003;
+        q[i * 3 + 1] = Math.max(0, q[i * 3 + 1] - 0.004);
+      }
+    }
+    // normals of the dressed surface
+    const qn = new Float32Array(ND * 3);
+    for (let t = 0; t < NT; t++) {
+      if (tl[t].key !== key) continue;
+      const a = tris[t * 3] * 3, b = tris[t * 3 + 1] * 3, c = tris[t * 3 + 2] * 3;
+      const e1x = q[b] - q[a], e1y = q[b + 1] - q[a + 1], e1z = q[b + 2] - q[a + 2], e2x = q[c] - q[a], e2y = q[c + 1] - q[a + 1], e2z = q[c + 2] - q[a + 2];
+      const nx = e1y * e2z - e1z * e2y, ny = e1z * e2x - e1x * e2z, nz = e1x * e2y - e1y * e2x;
+      for (const v of [a, b, c]) { qn[v] += nx; qn[v + 1] += ny; qn[v + 2] += nz; }
+    }
+    for (let i = 0; i < ND * 3; i += 3) { const l = Math.hypot(qn[i], qn[i + 1], qn[i + 2]); if (l > 0) { qn[i] /= l; qn[i + 1] /= l; qn[i + 2] /= l; } else { qn[i] = N0[i]; qn[i + 1] = N0[i + 1]; qn[i + 2] = N0[i + 2]; } }
+    Q[key] = q; QN[key] = qn;
+  }
+  const dp = (key: string, i: number) => V(Q[key][i * 3], Q[key][i * 3 + 1], Q[key][i * 3 + 2]);
 
   // ---- geometry (non-indexed: every triangle its own corners; rims where a layer ends on another)
   const groups = new Map<THREE.Material, { pos: number[]; nrm: number[]; uv: number[]; col: number[]; si: number[]; sw: number[] }>();
@@ -285,10 +349,10 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     if (r === 'leg' || r === 'foot') return [Math.sign(x) * P.hipX, 0, 0.07];
     return [0, 0, 0.16];
   };
-  const corner = (g: ReturnType<typeof buf>, i: number, t: number, lay: Layer, uvx: number, uvy: number, shade: number) => {
-    const n0 = i * 3;
-    const x = P0[n0] + N0[n0] * t, y = P0[n0 + 1] + N0[n0 + 1] * t, z = P0[n0 + 2] + N0[n0 + 2] * t;
-    g.pos.push(x, y, z); g.nrm.push(N0[n0], N0[n0 + 1], N0[n0 + 2]); g.uv.push(uvx, uvy);
+  const corner = (g: ReturnType<typeof buf>, i: number, _t: number, lay: Layer, uvx: number, uvy: number, shade: number) => {
+    const n0 = i * 3, q = Q[lay.key], qn = QN[lay.key];
+    const x = q[n0], y = q[n0 + 1], z = q[n0 + 2];
+    g.pos.push(x, y, z); g.nrm.push(qn[n0], qn[n0 + 1], qn[n0 + 2]); g.uv.push(uvx, uvy);
     const sole = lay.key === 'boots' && y < 0.013 ? 0.3 : 1;
     g.col.push(shade * sole, shade * sole, shade * sole);
     gw(i, g.si, g.sw);
@@ -315,11 +379,10 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     const key = a < b ? a * 65536 + b : b * 65536 + a;
     const l = edges.get(key); if (l) l.push(t); else edges.set(key, [t]);
   }
-  const rimQuad = (a: number, b: number, t1: number, t2: number, lay: Layer, towards: THREE.Vector3 | null) => {
+  const rimQuad = (a: number, b: number, thinKey: string, lay: Layer, towards: THREE.Vector3 | null) => {
     const g = buf(lay.mat);
     const pa = V(P0[a * 3], P0[a * 3 + 1], P0[a * 3 + 2]), pb = V(P0[b * 3], P0[b * 3 + 1], P0[b * 3 + 2]);
-    const na = V(N0[a * 3], N0[a * 3 + 1], N0[a * 3 + 2]), nb = V(N0[b * 3], N0[b * 3 + 1], N0[b * 3 + 2]);
-    const A1 = pa.clone().addScaledVector(na, t1), B1 = pb.clone().addScaledVector(nb, t1), A2 = pa.clone().addScaledVector(na, t2), B2 = pb.clone().addScaledVector(nb, t2);
+    const A1 = dp(lay.key, a), B1 = dp(lay.key, b), A2 = dp(thinKey, a), B2 = dp(thinKey, b);
     let quad = [A1, B1, B2, A2];
     const fn = B1.clone().sub(A1).cross(A2.clone().sub(A1));
     if (towards && fn.dot(towards) < 0) quad = [B1, A1, A2, B2];
@@ -344,7 +407,7 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     const [thick, thin] = l1.t > l2.t ? [t1, t2] : [t2, t1];
     const c = (t: number) => V((P0[tris[t * 3] * 3] + P0[tris[t * 3 + 1] * 3] + P0[tris[t * 3 + 2] * 3]) / 3, (P0[tris[t * 3] * 3 + 1] + P0[tris[t * 3 + 1] * 3 + 1] + P0[tris[t * 3 + 2] * 3 + 1]) / 3, (P0[tris[t * 3] * 3 + 2] + P0[tris[t * 3 + 1] * 3 + 2] + P0[tris[t * 3 + 2] * 3 + 2]) / 3);
     const towards = c(thin).sub(c(thick));
-    rimQuad(a, b, tl[thick].t, tl[thin].t, tl[thick], towards);
+    rimQuad(a, b, tl[thin].key, tl[thick], towards);
   }
   // the neckline: the open top edge turned in toward the neck (a neckband), and a shirt or coat collar on it
   const neckEdges = ring.filter(([a, b]) => P0[a * 3 + 1] > P.shoulderY - 0.06 && P0[b * 3 + 1] > P.shoulderY - 0.06);
@@ -354,8 +417,7 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     // which triangle owns the edge: its layer
     const key = a < b ? a * 65536 + b : b * 65536 + a;
     const lay = tl[edges.get(key)![0]];
-    const pa = V(P0[a * 3], P0[a * 3 + 1], P0[a * 3 + 2]).addScaledVector(V(N0[a * 3], N0[a * 3 + 1], N0[a * 3 + 2]), lay.t);
-    const pb = V(P0[b * 3], P0[b * 3 + 1], P0[b * 3 + 2]).addScaledVector(V(N0[b * 3], N0[b * 3 + 1], N0[b * 3 + 2]), lay.t);
+    const pa = dp(lay.key, a), pb = dp(lay.key, b);
     const inA = V(pa.x * 0.72, pa.y + 0.006, zNeck + (pa.z - zNeck) * 0.72), inB = V(pb.x * 0.72, pb.y + 0.006, zNeck + (pb.z - zNeck) * 0.72);
     const g = buf(lay.mat);
     const quad = (q: THREE.Vector3[], ids: number[], uv: number[][], shade: number) => {
@@ -371,6 +433,8 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     const th = (p: THREE.Vector3) => Math.atan2(p.x, p.z - zNeck);
     const tha = th(pa), thb = th(pb);
     if (Math.abs(tha) < 0.32 || Math.abs(thb) < 0.32) continue;
+    // only round the neck itself (the cut can run out over the trapezius)
+    if (Math.hypot(pa.x, pa.z - zNeck) > 0.085 || Math.hypot(pb.x, pb.z - zNeck) > 0.085) continue;
     const big = collarKind === 'coat' ? 1.45 : 1;
     const leaf = (p: THREE.Vector3, t: number) => {
       const h = V(p.x, 0, p.z - zNeck).normalize();
@@ -381,7 +445,7 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
       ];
     };
     const [sa, la] = leaf(pa, tha), [sb, lb] = leaf(pb, thb);
-    const cm = lay.key === 'outer' ? (mOut ?? mTop) : mTop;
+    const cm = collarKind === 'coat' ? (mOut ?? mTop) : mTop;
     const cg = buf(cm);
     const both = (q: THREE.Vector3[], ids: number[], uv: number[][], shade: number) => {
       for (const flip of [false, true]) {
@@ -395,7 +459,6 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
   }
 
   // belts, suspenders and aprons need the dressed surface: the outer offset of each body vertex
-  const surf = (i: number, lay: string) => V(P0[i * 3], P0[i * 3 + 1], P0[i * 3 + 2]).addScaledVector(V(N0[i * 3], N0[i * 3 + 1], N0[i * 3 + 2]), L[lay].t);
   const torsoIds: number[] = [];
   for (let i = 0; i < ND; i++) if (vr[i] === 'torso' || vr[i] === 'leg') torsoIds.push(i);
   const nearest = (p: THREE.Vector3) => { let best = 0, bd = 1e9; for (const i of torsoIds) { const dd = (P0[i * 3] - p.x) ** 2 + (P0[i * 3 + 1] - p.y) ** 2 + (P0[i * 3 + 2] - p.z) ** 2; if (dd < bd) { bd = dd; best = i; } } return best; };
@@ -404,7 +467,7 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     let best = side > 0 ? -1 : 1;
     for (const i of torsoIds) {
       if (Math.abs(P0[i * 3] - x) > 0.03 || Math.abs(P0[i * 3 + 1] - y) > 0.03) continue;
-      const z = P0[i * 3 + 2] + N0[i * 3 + 2] * L[lay].t;
+      const z = Q[lay] ? Q[lay][i * 3 + 2] : P0[i * 3 + 2] + N0[i * 3 + 2] * L[lay].t;
       if (side > 0 ? z > best : z < best) best = z;
     }
     return Math.abs(best) === 1 ? null : best;
@@ -498,23 +561,24 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     for (let y = yTop; y > yHem; y -= 0.035) rowsY.push(y);
     rowsY.push(yHem);
     const C = 8;
-    let zHang = -1;
+    // the panel hangs from what sticks out most (chest, then belly) and falls straight past the thighs
+    const zf: number[] = rowsY.map((y) => { let z = -1; for (let x = -0.09; x <= 0.091; x += 0.03) { const zz = surfZ(x, y, 1, outerAt(y)); if (zz !== null && zz > z) z = zz; } return z; });
+    let zMax = -1;
+    for (let r = 0; r < rowsY.length; r++) {
+      if (zf[r] < 0) zf[r] = r ? zf[r - 1] : 0.12;
+      if (rowsY[r] < yWaist) { zMax = Math.max(zMax, zf[r]); zf[r] = Math.max(zf[r], zMax - (yWaist - rowsY[r]) * 0.08); }
+    }
     const grid: THREE.Vector3[][] = [];
-    for (const y of rowsY) {
-      const half = y > yWaist ? 0.11 : 0.21 + Math.min(0.03, (yWaist - y) * 0.15);
+    rowsY.forEach((y, r) => {
+      const half = y > yWaist ? 0.11 : 0.2 + Math.min(0.03, (yWaist - y) * 0.15);
       const row: THREE.Vector3[] = [];
       for (let c = 0; c <= C; c++) {
-        const x = -half + (2 * half * c) / C;
-        let z = surfZ(x, y, 1, outerAt(y)) ?? (zHang > 0 ? zHang : 0.1);
-        if (y < P.hipY) z = Math.max(z, zHang - 0.012 * ((P.hipY - y) / 0.2));
-        // wraps round the sides at the hips
-        const edge = Math.abs(c / C - 0.5) * 2;
-        if (y <= yWaist) z -= edge * edge * 0.035;
-        row.push(V(x, y, z + 0.006));
+        const u = c / C - 0.5, x = u * 2 * half;
+        const curve = (y > yWaist ? 0.03 : 0.06) * (u * 2) ** 2;   // wraps round toward the sides
+        row.push(V(x, y, zf[r] + 0.007 - curve));
       }
-      if (y >= P.hipY - 0.01) zHang = Math.max(zHang, ...row.slice(2, C - 1).map((p) => p.z));
       grid.push(row);
-    }
+    });
     const bones = (p: THREE.Vector3): [number, number][] => {
       if (p.y > yWaist) { const i = nearest(p); const si: number[] = [], sw: number[] = []; gw(i, si, sw); return si.map((b, k) => [b, sw[k]] as [number, number]); }
       const k = clamp((P.hipY - p.y) / 0.15, 0, 1);

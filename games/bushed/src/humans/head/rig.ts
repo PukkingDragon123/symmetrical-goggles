@@ -257,8 +257,11 @@ export class HeadRig {
       const n = auv.length / 2;
       const hp = new Float32Array(n * 3), hn = new Float32Array(n * 3), hu = new Float32Array(n * 2), gn = new Float32Array(n * 3);
       const P0: THREE.Vector3[] = [];
+      // a fringe round the sides of a bald head lies close to the scalp (cut short), not standing off it
+      const hug = R.hair === 'receding' ? 0.35 : 1;
+      const bindH = hug === 1 ? bind : bind.map((v, k) => (k % 4 === 3 ? v * hug : v));
       for (let i = 0; i < n; i++) {
-        const p = evalBound(bind, i, rows, null, new THREE.Vector3(), _v2);
+        const p = evalBound(bindH, i, rows, null, new THREE.Vector3(), _v2);
         P0.push(p);
         hp[i * 3] = p.x - J.head[0]; hp[i * 3 + 1] = p.y - J.head[1]; hp[i * 3 + 2] = p.z - J.head[2];
         hn[i * 3] = _v2.x; hn[i * 3 + 1] = _v2.y; hn[i * 3 + 2] = _v2.z;
@@ -305,7 +308,8 @@ export class HeadRig {
 
     // ---- materials
     const sk = skinTexture(d, R);
-    const skinMat = this.skinMat = new THREE.MeshStandardMaterial({ map: sk.tex, roughness: 0.58, metalness: 0 });
+    const bald = look.hair.style === 'bald' || look.hair.style === 'receding' || look.hair.style === 'thin';
+    const skinMat = this.skinMat = new THREE.MeshStandardMaterial({ map: sk.tex, roughness: bald ? 0.8 : 0.64, metalness: 0 });
     skinMat.name = 'head:skin';
     void sk.ready.then((t) => {
       if (!t || this.disposed) { t?.dispose(); return; }
@@ -316,8 +320,8 @@ export class HeadRig {
     });
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
-    const beardTex = headTex('beard.png'); beardTex.wrapS = beardTex.wrapT = THREE.RepeatWrapping;
-    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.92, envMapIntensity: 0.35 });
+    const beardTex = headTex('beardcards.png');
+    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.35 });
     beardMat.name = 'head:beard';
     const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, color: new THREE.Color().setRGB(...(R.hairCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.45 });
     hairMat.name = 'head:hair';
@@ -358,50 +362,98 @@ export class HeadRig {
     if (spec.hat) { const h = buildHat(spec.hat, { P, rows, ND, tris, browY: lm('browMid').y, zc: tz, earL: lm('earL'), earR: lm('earR'), hair: !!R.hair }, headJ); if (h) { human.b.head.add(h); this.extras.push(h); } }
   }
 
-  /** beard + moustache shells: offset copies of the jaw / upper lip, strands alpha-cut, thinning outward */
+  /**
+   * Beard and moustache as layered hair cards: clumps rooted on the jaw, chin and upper lip, growing out and down
+   * (longer at the chin, drooping over the lip for a walrus), an inner layer of short dense clumps under an outer
+   * layer of long ones, each a tapered strand texture with its own shade (salt and pepper with age).
+   */
   private beard(d: HeadData, rows: Float32Array, N0: Float32Array, ex: Float32Array[], s: number,
     pushV: (x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, cr: number, cg: number, cb: number, ca: number, skin: boolean) => number,
     mpos: number[][], mnrm: number[][], idx: number[], group: (start: number, mat: number) => void): void {
     const R = this.R, P = this.human.P;
     const tris = d.arr('head:tris') as Uint16Array, mask = d.arr('head:mask') as Uint16Array;
-    const ND = d.man.counts.head;
     const mouth = new THREE.Vector3(rows[d.lm.mouth * 3], rows[d.lm.mouth * 3 + 1], rows[d.lm.mouth * 3 + 2]);
-    const layers: { m: number; len: number; drop: number; shells: number }[] = [];
-    if (R.beardLen > 0) layers.push({ m: 2, len: R.beardLen, drop: R.beardDrop, shells: R.beardLen > 0.013 ? 6 : 4 });
-    if (R.must !== 'none') layers.push({ m: 3, len: R.must === 'walrus' ? 0.0085 : 0.004, drop: R.must === 'walrus' ? 0.015 : 0.003, shells: R.must === 'walrus' ? 7 : 4 });
-    if (!layers.length) return;
+    const chin = new THREE.Vector3(rows[d.lm.chin * 3], rows[d.lm.chin * 3 + 1], rows[d.lm.chin * 3 + 2]);
     const start = idx.length;
-    const cx = 0, cz = P.hcz;
+    let seed = (this.human.spec.seed * 7919 + 13) >>> 0;
+    const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+    const grey = clamp((R.age - 0.55) * 1.6, 0, 0.6) * (R.beardCol[0] > 150 ? 0 : 1);
+    const layers: { m: number; inner: boolean; density: number; len: (y: number, under: number) => number; droop: number; width: number }[] = [];
+    if (R.beardLen > 0) {
+      const full = R.beardLen > 0.012;
+      layers.push({ m: 2, inner: true, density: 15000, len: () => (full ? 0.012 : 0.007) * (0.8 + 0.4 * rnd()), droop: 0.5, width: 0.014 });
+      layers.push({ m: 2, inner: false, density: 9000, len: (y, under) => (full ? 0.022 + 0.03 * under : 0.012 + 0.008 * under) * (0.75 + 0.5 * rnd()), droop: 0.75, width: 0.016 });
+    }
+    if (R.must !== 'none') {
+      const walrus = R.must === 'walrus';
+      layers.push({ m: 3, inner: true, density: walrus ? 40000 : 34000, len: () => (walrus ? 0.014 : 0.0055) * (0.85 + 0.3 * rnd()), droop: 0.9, width: walrus ? 0.015 : 0.013 });
+      layers.push({ m: 3, inner: false, density: walrus ? 28000 : 20000, len: () => (walrus ? 0.02 : 0.0075) * (0.85 + 0.3 * rnd()), droop: walrus ? 1.0 : 0.85, width: walrus ? 0.017 : 0.014 });
+    }
+    if (!layers.length) return;
+    const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), p = new THREE.Vector3(), n = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
+    const down = new THREE.Vector3(0, -1, 0);
     for (const Ly of layers) {
       const mk = (r: number) => mask[r * 5 + Ly.m] / 255;
-      const sel: number[] = [];
-      for (let t = 0; t < tris.length; t += 3) if (Math.max(mk(tris[t]), mk(tris[t + 1]), mk(tris[t + 2])) > 0.22) sel.push(t);   // the edges fade by alpha
-      const used = new Map<number, number>();
-      for (const t of sel) for (let k = 0; k < 3; k++) used.set(tris[t + k], 0);
-      for (let sh = 1; sh <= Ly.shells; sh++) {
-        const f = sh / Ly.shells;
-        for (const r of used.keys()) {
-          const q = r * 3, m = mk(r);
-          const x = rows[q], y = rows[q + 1], z = rows[q + 2];
-          const nx = N0[q], ny = N0[q + 1], nz = N0[q + 2];
-          // below the mouth and in front, a long beard hangs down and a little forward
-          const under = Ly.m === 2 ? smooth(mouth.y - 0.01, mouth.y - 0.05, y) * smooth(-0.02, 0.03, z - cz) : 0;
-          const L = Ly.len * Math.sqrt(m) * f;
-          const drop = Ly.drop * f * f * (Ly.m === 3 ? 0.35 + 0.65 * m : under * (0.4 + 0.6 * m));
-          const px = x + nx * L, py = y + ny * L - drop, pz = z + nz * L + drop * 0.25;
-          const th = Math.atan2(x - cx, z - cz);
-          const shade = 0.78 + 0.26 * f;
-          const clump = 0.72 + 0.5 * (((r * 2654435761) >>> 0) / 4294967296);   // clumps: some places thicker
-          // the innermost shell is nearly solid (no skin through a full beard), the outer ones thin to strands
-          const a = sh === 1 ? 1.45 * Math.pow(m, 1.2) : Math.pow(m, 1.4) * (1.08 - 0.72 * f) * clump;
-          const id = pushV(px, py, pz, nx, ny, nz, th * 1.9 + sh * 0.37, -py * 5.2 + sh * 0.13, shade, shade, shade, a, false);
-          used.set(r, id);
-          for (let k = 0; k < MORPHS.length; k++) { mpos[k].push(ex[k][q], ex[k][q + 1], ex[k][q + 2]); mnrm[k].push(0, 0, 0); }
+      for (let t = 0; t < tris.length; t += 3) {
+        const ia = tris[t], ib = tris[t + 1], ic = tris[t + 2];
+        let ma = mk(ia), mb = mk(ib), mc = mk(ic);
+        if (Ly.m === 3) {
+          // the philtrum: the mask leaves the lip's middle bare, a moustache doesn't
+          const ph = (r: number) => { const x = rows[r * 3], y = rows[r * 3 + 1], z = rows[r * 3 + 2]; return Math.abs(x) < 0.016 && y > mouth.y + 0.001 && y < mouth.y + 0.017 && z > mouth.z - 0.012 ? 0.9 : 0; };
+          ma = Math.max(ma, ph(ia)); mb = Math.max(mb, ph(ib)); mc = Math.max(mc, ph(ic));
         }
-        for (const t of sel) idx.push(used.get(tris[t])!, used.get(tris[t + 1])!, used.get(tris[t + 2])!);
+        if (Math.max(ma, mb, mc) < 0.25) continue;
+        A.set(rows[ia * 3], rows[ia * 3 + 1], rows[ia * 3 + 2]); B.set(rows[ib * 3], rows[ib * 3 + 1], rows[ib * 3 + 2]); C.set(rows[ic * 3], rows[ic * 3 + 1], rows[ic * 3 + 2]);
+        const area = B.clone().sub(A).cross(C.clone().sub(A)).length() / 2;
+        let cnt = area * Ly.density * ((ma + mb + mc) / 3);
+        for (; cnt > 0; cnt--) {
+          if (cnt < 1 && rnd() > cnt) break;
+          let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
+          const w0 = 1 - u - v;
+          const m = ma * w0 + mb * u + mc * v;
+          if (m < 0.3 + rnd() * 0.25) continue;   // a ragged, tapered edge
+          p.set(0, 0, 0).addScaledVector(A, w0).addScaledVector(B, u).addScaledVector(C, v);
+          n.set(N0[ia * 3] * w0 + N0[ib * 3] * u + N0[ic * 3] * v, N0[ia * 3 + 1] * w0 + N0[ib * 3 + 1] * u + N0[ic * 3 + 1] * v, N0[ia * 3 + 2] * w0 + N0[ib * 3 + 2] * u + N0[ic * 3 + 2] * v).normalize();
+          // under the mouth and toward the chin the beard is longest
+          const under = Ly.m === 2 ? clamp((mouth.y - 0.01 - p.y) / 0.05, 0, 1) * clamp(1 - Math.abs(p.x) / 0.06, 0.3, 1) : 0;
+          const len = Ly.len(p.y, under) * (0.55 + 0.45 * m);
+          // combed down along the face (gravity, a little standing off the skin); under the chin toward the point;
+          // a moustache hangs over the lip as a curtain, only its ends sweep out
+          dir.copy(down).addScaledVector(n, -down.dot(n));          // down, in the skin's tangent plane
+          if (dir.lengthSq() < 1e-4) dir.copy(down);
+          dir.normalize().addScaledVector(n, Ly.m === 3 ? 0.22 : Ly.inner ? 0.12 : 0.2);
+          if (Ly.m === 3 && Math.abs(p.x) > 0.022) dir.x += Math.sign(p.x) * 0.25;
+          if (Ly.m === 2 && n.y < -0.3) dir.addScaledVector(chin.clone().sub(p).setY(0), 2);
+          dir.normalize();
+          w.crossVectors(dir, n);
+          if (w.lengthSq() < 1e-6) w.set(1, 0, 0);
+          w.normalize().multiplyScalar(Ly.width * (0.8 + 0.4 * rnd()) / 2);
+          const root = p.clone().addScaledVector(n, Ly.inner ? 0.0008 : 0.002);
+          const mid = root.clone().addScaledVector(dir, len * 0.5).addScaledVector(n, len * (Ly.inner ? 0.02 : 0.05));
+          const tip = mid.clone().addScaledVector(dir, len * 0.5).addScaledVector(down, len * 0.12 * Ly.droop).addScaledVector(n, -len * 0.04);
+          const col = Math.floor(rnd() * 4) * 0.25;
+          const shade = (Ly.inner ? 0.72 : 0.9) * (0.82 + 0.36 * rnd());
+          const g = rnd() < grey ? 1.9 : 1;      // a white hair clump among the dark
+          const sh = Math.min(1.6, shade * g);
+          const rowsAt = [ia, ib, ic], wts = [w0, u, v];
+          const ids: number[] = [];
+          const taper = Ly.m === 3 ? [1, 0.95, 0.78] : [1, 0.85, 0.5];   // a moustache is a mat, not a fringe of points
+          for (const [pt, vv, k] of [[root, 1, taper[0]], [mid, 0.5, taper[1]], [tip, 0.02, taper[2]]] as [THREE.Vector3, number, number][]) {
+            for (const side of [-1, 1]) {
+              const q = pt.clone().addScaledVector(w, side * k);
+              ids.push(pushV(q.x, q.y, q.z, n.x, n.y, n.z, col + (side < 0 ? 0.01 : 0.24), vv, sh, sh, sh, 1, false));
+              for (let mi = 0; mi < MORPHS.length; mi++) {
+                let dx = 0, dy = 0, dz = 0;
+                for (let j = 0; j < 3; j++) { const rq = rowsAt[j] * 3; dx += ex[mi][rq] * wts[j]; dy += ex[mi][rq + 1] * wts[j]; dz += ex[mi][rq + 2] * wts[j]; }
+                mpos[mi].push(dx, dy, dz); mnrm[mi].push(0, 0, 0);
+              }
+            }
+          }
+          idx.push(ids[0], ids[1], ids[3], ids[0], ids[3], ids[2], ids[2], ids[3], ids[5], ids[2], ids[5], ids[4]);
+        }
       }
     }
-    void ND; void s;
+    void s; void P;
     if (idx.length > start) group(start, 2);
   }
 

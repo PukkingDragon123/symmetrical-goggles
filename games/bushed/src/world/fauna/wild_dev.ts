@@ -123,7 +123,7 @@ const meshHeight = (x: number, z: number) => {
   return fx + fz <= 1 ? h(ix, iz) + (h(ix + 1, iz) - h(ix, iz)) * fx + (h(ix, iz + 1) - h(ix, iz)) * fz
     : h(ix + 1, iz + 1) + (h(ix, iz + 1) - h(ix + 1, iz + 1)) * (1 - fx) + (h(ix + 1, iz) - h(ix + 1, iz + 1)) * (1 - fz);
 };
-const ftw: BeastWorld = Object.assign(Object.create(btw) as BeastWorld, { heightAt: meshHeight });
+const ftw: BeastWorld = Object.assign(Object.create(btw) as BeastWorld, { groundAt: meshHeight });
 const cervids: GameAnimal[] = [];
 
 let T = 0;

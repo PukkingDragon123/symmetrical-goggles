@@ -49,7 +49,8 @@ const HEAVY = /\b(died|dead|death|funeral|buried|grave|sorry|miss(ed)?|love[ds]?
 type Subj = { kind: 'person'; model: HumanModel } | { kind: 'thing'; obj: THREE.Object3D | null; at: THREE.Vector3 };
 interface Shot { kind: ShotKind; on: Speaker; t: number; dur: number; heavy: boolean; drift: number; seed: number; v?: number }
 /** where a close-up may stand if its first mark is blocked (sideways off the eyeline, height): still this side of the line */
-const CLOSE_MARKS: [side: number, up: number][] = [[0.26, -0.03], [0.12, 0.02], [0.38, 0.05], [0.2, 0.16], [0.04, 0.24], [0.42, 0.22]];
+// r7-faces: never from above (a camera over the till looked down on the storekeeper's scalp): sideways and a touch low
+const CLOSE_MARKS: [side: number, up: number][] = [[0.26, -0.03], [0.12, 0.0], [0.4, -0.02], [0.2, -0.07], [0.55, -0.04], [0.06, -0.09]];
 
 export class CloseUp {
   phase: 'off' | 'in' | 'hold' | 'out' = 'off';
@@ -375,6 +376,7 @@ export class CloseUp {
     if (this.npc?.kind === 'thing' && kind !== 'insert') kind = 'insert';
     const prev = this.cur;
     this.cur = { kind, on, t: 0, dur: kind === 'close' ? 7 : 5, heavy, drift: (Math.random() - 0.5) * 2, seed: Math.random() * 10 };
+    this.unhide(); // r7-faces: props hidden for the last shot come back
     this.last = kind;
     this.focusOn = on;
     this.rackT = 1;
@@ -386,7 +388,11 @@ export class CloseUp {
       if (k !== kind && prev && k === prev.kind) continue;
       this.cur.kind = k;
       const marks = k === 'close' || k === 'react' ? CLOSE_MARKS.length : 1;
-      for (let v = 0; v < marks; v++) { this.cur.v = v; if (this.aim(0, true, true)) break search; }
+      // r7-faces: a mark with a clear view first; failing that, the least blocked one (the lens widens to keep the head)
+      for (const need of marks > 1 ? [0.88, 0.5] : [0.55]) {
+        this.needClear = need;
+        for (let v = 0; v < marks; v++) { this.cur.v = v; if (this.aim(0, true, true)) break search; }
+      }
       this.cur.v = 0;
     }
     this.last = this.cur.kind;
@@ -496,15 +502,29 @@ export class CloseUp {
     // (indoors the floor is the floor: a store dug into a slope has the hillside above its back room)
     if (!this.placeAround(pos)) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
     const target = s.kind === 'two' || s.kind === 'wide' ? (this.focusOn === 'you' ? A : B) : subj;
-    let clear = this.clearSight(target, pos);
+    // r7-faces: a small prop in the way of a face shot (a till, a jar, a lamp) is hidden for the shot, the way a crew
+    // would move it; a close-up that would still be pulled in (and crop the head) gives way to another mark or shot
+    const faceShot = s.kind === 'close' || s.kind === 'react' || s.kind === 'ots' || s.kind === 'rev';
+    if (probe) this.toHide.length = 0;
+    let clear = this.clearSight(target, pos, probe && faceShot);
     // a face is more than its eyes: on a close framing the mouth must be clear too (a till, a shelf, a jar)
-    if (probe && (s.kind === 'close' || s.kind === 'react' || s.kind === 'ots' || s.kind === 'rev') && clear > 0.55) {
+    if (probe && faceShot && clear > 0.55) {
       _s.copy(target); _s.y -= 0.085;
       _l2.copy(pos); _l2.y -= 0.085;
-      clear = Math.min(clear, this.clearSight(_s, _l2));
+      clear = Math.min(clear, this.clearSight(_s, _l2, true));
     }
     this.lastProbe = { kind: s.kind, clear, y: pos.y };
-    if (probe && clear < 0.55 && s.kind !== 'insert') return false;
+    // a close-up the set pulls the lens in on keeps its framing with a wider lens (never a cropped head)
+    const closeKind = s.kind === 'close' || s.kind === 'react';
+    if (closeKind && clear < 0.999) {
+      mm = Math.max(20, mm * Math.max(clear, 0.3) * 0.85);
+      // up close the lens sees less above the eyes (and the letterbox takes more): aim at the eyes, so the crown stays in
+      look.addScaledVector(UP, 0.1 * (1 - clear));
+      this.camLook.copy(look);
+    }
+    const need = closeKind ? this.needClear : 0.55;
+    if (probe && clear < need && s.kind !== 'insert') { this.toHide.length = 0; return false; }
+    if (probe) for (const o of this.toHide) if (o.visible) { o.visible = false; this.hiddenNow.push(o); }
     this.camPos.copy(pos); this.camLook.copy(look);
     this.fov = mmToFov(mm);
     if (snap) this.fovNow = this.fov;
@@ -534,7 +554,11 @@ export class CloseUp {
   }
 
   /** a counter, a shelf, a wall or a trunk between the face and the lens pulls the camera in; the share left (0..1) */
-  private clearSight(subject: THREE.Vector3, want: THREE.Vector3): number {
+  private toHide: THREE.Object3D[] = [];
+  private needClear = 0.88;
+  private hiddenNow: THREE.Object3D[] = [];
+  private unhide(): void { for (const o of this.hiddenNow) o.visible = true; this.hiddenNow.length = 0; }
+  private clearSight(subject: THREE.Vector3, want: THREE.Vector3, hideSmall = false): number {
     _w.copy(want).sub(subject);
     const L = _w.length();
     if (L < 1e-3) return 1;
@@ -548,7 +572,11 @@ export class CloseUp {
       this.ray.set(subject, _w); this.ray.near = 0.05; this.ray.far = L;
       this.hits.length = 0;
       this.ray.intersectObject(place, true, this.hits);
-      for (const h of this.hits) if (h.distance < toi && seen(h.object)) { toi = h.distance; break; }
+      for (const h of this.hits) {
+        if (h.distance >= toi || !seen(h.object)) continue;
+        if (hideSmall && smallProp(h.object)) { if (!this.toHide.includes(h.object)) this.toHide.push(h.object); continue; } // r7-faces
+        toi = h.distance; break;
+      }
     } else {
       try { const hit = physics.ray(subject, _w, L, SOLID); if (hit) toi = hit.toi; } catch { /* no physics */ }
     }
@@ -646,6 +674,7 @@ export class CloseUp {
     cam.position.copy(this.from.pos); cam.quaternion.copy(this.from.q); cam.fov = this.from.fov; cam.updateProjectionMatrix();
     this.phase = 'off';
     this.faceLight(0); // r7-faces: lamps back as they were, the key off
+    this.unhide(); // r7-faces
     this.npc = null; this.cur = null; this.creatureBeat = null; this.choosing = false;
     if (this.youM) { this.youM.root.visible = false; this.youShown = false; this.youM.anim.talking = false; }
     if (this.tookMode && g.mode === 'cutscene') g.mode = 'walk';
@@ -723,6 +752,15 @@ function seen(o: THREE.Object3D): boolean {
   if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
   _bs.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
   return _bs.radius > 0.35;
+}
+
+/** r7-faces: a prop a crew could lift out of the shot (not a wall, shelf or counter, not an instanced crowd of things) */
+function smallProp(o: THREE.Object3D): boolean {
+  const m = o as THREE.Mesh;
+  if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || (m as THREE.SkinnedMesh).isSkinnedMesh) return false;
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+  _bs.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+  return _bs.radius < 0.6;
 }
 
 /** a person's eyes: a little above the head joint, a little forward */

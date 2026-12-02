@@ -77,8 +77,10 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
   tex.colorSpace = THREE.SRGBColorSpace;
   const files = ['skin_' + R.skin + '.jpg', 'hl_ruddy.png', 'hl_beard.png', 'hl_must.png'];
   if (R.scalp) files.push('hl_' + R.scalp + '.png');
+  const bare = R.scalp === 'reced' || R.scalp === 'thin';
+  if (bare) files.push('hl_scalp.png');
   const ready = Promise.all(files.map(headImage)).then((ims) => {
-    const [skin, ruddy, beard, must, scalp] = ims;
+    const [skin, ruddy, beard, must, scalp, zone] = ims;
     const cv = document.createElement('canvas');
     cv.width = SIZE; cv.height = SIZE;
     const g = cv.getContext('2d')!;
@@ -106,6 +108,11 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
     layer(g, ruddy, [196, 74, 62], 0.12 + R.ruddy * 0.42, 'multiply');
     layer(g, ruddy, [214, 120, 100], R.ruddy * 0.18);
     // hair on the scalp (under the hair cards it reads as density; on its own it is a crop)
+    // a bare scalp is not face skin: warmer, mottled, a little darker (and it doesn't glow under a lamp)
+    if (zone && bare) {
+      layer(g, zone, [176, 126, 104], 0.62, 'multiply');
+      layer(g, ruddy, [170, 96, 80], 0.08, 'multiply');
+    }
     if (scalp && R.scalp) {
       const root = R.hairCol.map((v) => v * 0.78);
       layer(g, scalp, root, Math.min(1, R.scalpAmt * 0.95));

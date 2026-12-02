@@ -45,8 +45,8 @@ def _decimate(ob, target):
     """collapse-decimate toward `target` triangles (repeated: scans with seams stall in one pass), then, if the mesh
     still refuses, a planar dissolve pass and one more collapse"""
     bpy.context.view_layer.objects.active = ob
-    for o in bpy.context.view_layer.objects:
-        o.select_set(o == ob)
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
     for it in range(8):
         me = ob.data
         me.calc_loop_triangles()
@@ -131,6 +131,88 @@ def _remap(ob, pid):
         me.color_attributes.active_color = ca
 
 
+RETOPO = {'jacket': (2000, 0.028)}   # scans that are rebuilt low (target triangles, remesh voxel in metres)
+
+
+def _retopo_bake(high, pid):
+    """a clean low-poly copy of a scan: voxel remesh (closes the scan's loose shells and seams), collapse to the
+    budget, fresh UVs; the scan's colour and its surface detail (tangent normals) are baked from the high-poly into
+    the low's cell of the props atlas, so the low keeps the photo look at ~2k triangles"""
+    target, voxel = RETOPO[pid]
+    low = high.copy(); low.data = high.data.copy(); low.name = f'low_{pid}'
+    bpy.context.scene.collection.objects.link(low)
+    low.data.materials.clear()
+    bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action='DESELECT')
+    low.select_set(True)
+    bpy.context.view_layer.objects.active = low
+    rm = low.modifiers.new('rm', 'REMESH'); rm.mode = 'VOXEL'; rm.voxel_size = voxel; rm.adaptivity = 0.0
+    bpy.ops.object.modifier_apply(modifier=rm.name)
+    # a smooth low surface: the wrinkles go into the normal map, and the UVs come out in a few large islands
+    sm = low.modifiers.new('sm', 'SMOOTH'); sm.factor = 0.6; sm.iterations = 6
+    bpy.ops.object.modifier_apply(modifier=sm.name)
+    _decimate(low, target)
+    while len(low.data.uv_layers):
+        low.data.uv_layers.remove(low.data.uv_layers[0])
+    low.data.uv_layers.new(name='UVMap')
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=1.5, island_margin=0.012, area_weight=0.0, correct_aspect=True, scale_to_bounds=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    # bake targets the size of the jacket's atlas cell (props_d / props_n are the half-size atlas images)
+    key = [k for k in RECTS if k.startswith(pid + '/')][0]
+    r = RECTS[key]
+    dimg = bpy.data.images.get('props_d.jpg'); nimg = bpy.data.images.get('props_n.jpg')
+    W = dimg.size[0]
+    x0, y0 = int(round(r[0] * W)), int(round(r[1] * W)); x1, y1 = int(round(r[2] * W)), int(round(r[3] * W))
+    cw, ch = x1 - x0, y1 - y0
+    bm = bpy.data.materials.new(f'bake_{pid}'); bm.use_nodes = True
+    low.data.materials.append(bm)
+    tn = bm.node_tree.nodes.new('ShaderNodeTexImage')
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 4; sc.cycles.device = 'CPU'
+    sc.render.bake.use_selected_to_active = True; sc.render.bake.cage_extrusion = 0.02; sc.render.bake.max_ray_distance = 0.05
+    out = {}
+    for kind, typ, pf in (('d', 'DIFFUSE', {'COLOR'}), ('n', 'NORMAL', None)):
+        img = bpy.data.images.new(f'{pid}_{kind}', cw, ch, alpha=False, float_buffer=False)
+        if kind == 'n':
+            img.colorspace_settings.name = 'Non-Color'
+        tn.image = img; bm.node_tree.nodes.active = tn
+        bpy.ops.object.select_all(action='DESELECT')
+        high.select_set(True); low.select_set(True)
+        bpy.context.view_layer.objects.active = low
+        high.hide_render = False; high.hide_set(False)
+        kw = dict(type=typ, use_selected_to_active=True, cage_extrusion=0.02, max_ray_distance=0.05, margin=4)
+        if pf:
+            kw['pass_filter'] = pf
+        bpy.ops.object.bake(**kw)
+        out[kind] = np.array(img.pixels[:], np.float32).reshape(ch, cw, 4)
+    # paste into the atlas images (pixel rows run bottom-up in both) and write them back to disk for the export
+    for kind, atlas in (('d', dimg), ('n', nimg)):
+        A = np.array(atlas.pixels[:], np.float32).reshape(atlas.size[1], atlas.size[0], 4)
+        A[y0:y1, x0:x1, :3] = out[kind][..., :3]
+        atlas.pixels.foreach_set(A.reshape(-1))
+        atlas.filepath_raw = bpy.path.abspath(atlas.filepath); atlas.file_format = 'JPEG'
+        atlas.save()
+    # the low's UVs into the cell, the cabin's props material, white vertex colour
+    me = low.data
+    uvl = me.uv_layers['UVMap']
+    uv = np.empty(len(me.loops) * 2, np.float32); uvl.data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
+    uv = np.stack([r[0] + uv[:, 0] * (r[2] - r[0]), r[1] + uv[:, 1] * (r[3] - r[1])], 1)
+    uvl.data.foreach_set('uv', uv.reshape(-1))
+    me.materials.clear(); me.materials.append(bpy.data.materials['props'])
+    ca = me.color_attributes.new('Col', 'FLOAT_COLOR', 'CORNER')
+    ca.data.foreach_set('color', np.ones(len(me.loops) * 4, np.float32))
+    me.color_attributes.active_color = ca
+    for p in me.polygons:
+        p.use_smooth = True
+    bpy.data.objects.remove(high, do_unlink=True)
+    sc.render.bake.use_selected_to_active = False
+    me.calc_loop_triangles()
+    print('[props] retopo', pid, len(me.loop_triangles), 'tris, baked', cw, 'x', ch)
+    return low
+
+
 def template(pid):
     if pid in _cache:
         return _cache[pid]
@@ -159,13 +241,6 @@ def template(pid):
         if o is not None and n != keep:
             bpy.data.objects.remove(o, do_unlink=True)
     if pid in EXTRA:
-        # scans arrive as many loose UV islands: weld them so the decimator can collapse across the seams
-        bm = bmesh.new(); bm.from_mesh(ob.data)
-        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002 * max(ob.dimensions))
-        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_area() < 1e-12], context='FACES')
-        bm.to_mesh(ob.data); bm.free()
-    _decimate(ob, BUDGET.get(pid, DEFAULT_BUDGET))
-    if pid in EXTRA:
         # scans: bottom-centre origin, metres (the scans come in arbitrary units)
         co = np.empty(len(ob.data.vertices) * 3); ob.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
         mn, mx = co.min(0), co.max(0)
@@ -175,6 +250,20 @@ def template(pid):
         co = (co - np.array([(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2]])) * k
         ob.data.vertices.foreach_set('co', co.reshape(-1))
         ob.data.update()
+    if pid in RETOPO:
+        ob = _retopo_bake(ob, pid)
+        ob.name = f'tpl_{pid}'
+        ob.hide_render = True; ob.hide_viewport = True
+        ob['bbox'] = [list(v) for v in ob.bound_box]
+        _cache[pid] = ob
+        return ob
+    if pid in EXTRA:
+        # scans arrive as many loose UV islands: weld them so the decimator can collapse across the seams
+        bm = bmesh.new(); bm.from_mesh(ob.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+        bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_area() < 1e-12], context='FACES')
+        bm.to_mesh(ob.data); bm.free()
+    _decimate(ob, BUDGET.get(pid, DEFAULT_BUDGET))
     _remap(ob, pid)
     ob.name = f'tpl_{pid}'
     ob.hide_render = True; ob.hide_viewport = True

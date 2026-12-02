@@ -13,6 +13,8 @@ export type Fabric = 'denim' | 'denimlight' | 'knit' | 'jersey' | 'waffle' | 'li
 
 const loader = new THREE.TextureLoader();
 const tiles = new Map<string, THREE.Texture>();
+/** a fabric's grey detail tile (shared) */
+export function clothTile(f: Fabric): THREE.Texture { return tile(f); }
 function tile(f: Fabric): THREE.Texture {
   let t = tiles.get(f);
   if (!t) {

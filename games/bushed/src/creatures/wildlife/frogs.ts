@@ -288,16 +288,29 @@ export class Frogs {
     this.hush = Math.max(this.hush, 40 * level);
   }
 
-  /** the water's edge on the shore line through angle a (from the lake's centre), or false */
+  /** the water's edge on the shore line through angle a (from the lake's centre), or false: found walking in a
+   *  metre at a time, then halved down to 2 cm; remembered per half degree (the shore does not move) */
+  private edges = new Float32Array(720).fill(-1);
   private edge(w: BeastWorld, a: number): boolean {
-    const L = w.lake, sx = Math.sin(a), sz = Math.cos(a);
-    let r = L.r * 1.35;
-    for (let k = 0; k < 240 && r > 2; k++, r -= 0.2) {
-      const x = L.x + sx * r, z = L.z + sz * r;
-      if (w.heightAt(x, z) <= w.waterY + 0.02) { this._v.set(x, 0, z); return true; }
+    const L = w.lake, k = ((Math.round(a / TAU * 720) % 720) + 720) % 720, aa = k / 720 * TAU, sx = Math.sin(aa), sz = Math.cos(aa);
+    let r = this.edges[k];
+    if (r < 0) {
+      const wet = (rr: number) => w.heightAt(L.x + sx * rr, L.z + sz * rr) <= w.waterY + 0.02;
+      r = 0;
+      for (let ro = L.r * 1.7; ro > 1; ro -= 1) {
+        if (!wet(ro)) continue;
+        let lo = ro, hi = ro + 1;
+        for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (wet(m)) lo = m; else hi = m; }
+        r = lo; break;
+      }
+      this.edges[k] = r;
     }
-    return false;
+    if (r <= 0) return false;
+    this._v.set(L.x + sx * r, 0, L.z + sz * r);
+    return true;
   }
+  /** the ground as drawn (where the world says; the smooth height otherwise) */
+  private ground(w: BeastWorld, x: number, z: number): number { return (w.groundAt ? w.groundAt(x, z) : w.heightAt(x, z)) + 0.002; }
 
   /** put a frog at (x, z) now (test pages): on the shore it sits, in the water it floats */
   place(x: number, z: number, w: BeastWorld, sp: 0 | 1 = 0, heading = rnd(0, TAU)): Frog | null {
@@ -306,14 +319,14 @@ export class Frogs {
     const L = w.lake; f.ex = L.x; f.ez = L.z;
     if (this.edge(w, Math.atan2(x - L.x, z - L.z))) { f.ex = this._v.x; f.ez = this._v.z; }
     const gy = w.heightAt(x, z);
-    if (gy < w.waterY - 0.02) this.float(f, w); else { f.st = 'sit'; f.y = gy; f.pitch = 0; }
+    if (gy < w.waterY - 0.02) this.float(f, w); else { f.st = 'sit'; f.y = this.ground(w, x, z); f.pitch = 0; }
     return f;
   }
 
   private spawn(w: BeastWorld): boolean {
     const L = w.lake, P = w.player.pos;
     const pa = Math.atan2(P.x - L.x, P.z - L.z), span = Math.min(Math.PI, 60 / Math.max(5, L.r));
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 3; i++) {
       const a = pa + rnd(-span, span);
       if (!this.edge(w, a)) continue;
       const ex = this._v.x, ez = this._v.z;
@@ -325,7 +338,7 @@ export class Frogs {
       if (d < 9 || d > 75) continue;
       const f = this.frogs.find((g) => g.st === 'off'); if (!f) return false;
       f.sp = Math.random() < 0.3 ? 1 : 0; f.s = rnd(0.85, 1.2) * (f.sp ? 0.92 : 1);
-      f.x = x; f.y = gy; f.z = z; f.ex = ex; f.ez = ez; f.pitch = 0; f.legs = 0;
+      f.x = x; f.y = this.ground(w, x, z); f.z = z; f.ex = ex; f.ez = ez; f.pitch = 0; f.legs = 0;
       // facing the water mostly, some along the shore
       f.heading = Math.atan2(ex - x, ez - z) + rnd(-0.9, 0.9);
       f.st = 'sit'; f.t = 0; f.next = rnd(3, 12); f.call = 0; f.calls = 0; f.seed = Math.random(); f.scared = false;
@@ -341,7 +354,7 @@ export class Frogs {
     f.hx1 = f.x + dx * dist; f.hz1 = f.z + dz * dist;
     const gy = w.heightAt(f.hx1, f.hz1);
     f.water = gy < w.waterY - 0.01;
-    f.hy1 = f.water ? w.waterY - 0.05 : gy;
+    f.hy1 = f.water ? w.waterY - 0.05 : this.ground(w, f.hx1, f.hz1);
     f.heading = Math.atan2(dx, dz); f.hdur = 0.22 + dist * 0.14; f.hh = 0.06 + dist * 0.12; f.hops = hops;
     f.st = 'hop'; f.t = 0;
   }

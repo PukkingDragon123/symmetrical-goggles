@@ -236,7 +236,7 @@ export class Renderer {
         uniform mat4 uInvProj; uniform mat4 uCamWorld; uniform vec3 uCamPos; uniform float uNear; uniform float uFar;
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmb; uniform float uAir; uniform vec2 uRes;
         uniform float uTime; uniform vec2 uWindDir;
-        uniform vec4 uL[${MAX_LIGHTS}]; uniform vec4 uLC[${MAX_LIGHTS}]; uniform vec4 uLS[${MAX_LIGHTS}]; uniform int uNL; uniform int uSteps; uniform vec3 uHoleMin[4]; uniform vec3 uHoleMax[4];
+        uniform vec4 uL[${MAX_LIGHTS}]; uniform vec4 uLC[${MAX_LIGHTS}]; uniform vec4 uLS[${MAX_LIGHTS}]; uniform int uNL; uniform int uSteps; uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4];
         varying vec2 vUv;
         ${COMMON}
         float vh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -249,10 +249,16 @@ export class Renderer {
           if (sc.x < 0.001 || sc.y < 0.001 || sc.x > 0.999 || sc.y > 0.999 || sc.z > 1.0) return 1.0;
           return texture(tShadow, vec3(sc.xy, sc.z - 0.0015));
         }
+        // the buildings' interiors as oriented boxes (centre + rotation about Y, half extents): mist fades out over the
+        // last 0.3 m inside the walls, so nothing outside a rotated cabin's corners is cut away
         float indoor(vec3 p) {
           float k = 0.0;
           for (int i = 0; i < 4; i++) {
-            vec3 a = smoothstep(uHoleMin[i] - 0.4, uHoleMin[i] + 0.2, p) * (1.0 - smoothstep(uHoleMax[i] - 0.2, uHoleMax[i] + 0.4, p));
+            vec3 d = p - uHoleC[i].xyz;
+            float c = cos(uHoleC[i].w), s = sin(uHoleC[i].w);
+            vec3 l = abs(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z));
+            vec3 h = uHoleH[i];
+            vec3 a = 1.0 - smoothstep(h - 0.3, h, l);
             k = max(k, a.x * a.y * a.z);
           }
           return k;
@@ -319,7 +325,7 @@ export class Renderer {
         uSunDir: G.uSunDir, uSunCol: G.uSunCol, uAmb: { value: new THREE.Color() }, uAir: { value: 1 }, uRes: { value: new THREE.Vector2() },
         uTime: G.uTime, uWindDir: G.uWindDir,
         uL: lightsU, uLC: lightsC, uLS: lightsS, uNL: { value: 0 }, uSteps: { value: 22 },
-        uHoleMin: { value: Array.from({ length: 4 }, () => new THREE.Vector3(1e6, 1e6, 1e6)) }, uHoleMax: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1e6, -1e6, -1e6)) },
+        uHoleC: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 0)) }, uHoleH: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1, -1, -1)) },
       },
       depthTest: false, depthWrite: false,
     });
@@ -880,23 +886,69 @@ export class Renderer {
     this.pass(this.mBlur, dst);
   }
 
-  /** merge the interior boxes into at most four volumes (one per building) for the mist mask */
-  private updateHoles(): void {
+  /**
+   * the interior cells (Place.interior: world AABBs tiling each building's rotated floor rectangle) as at most four
+   * oriented boxes for the mist mask, one per building: cells within 30 m of each other belong together; the box
+   * turns with the rotation that wraps the cell centres tightest, snapped to the building's own rotation.y (its group
+   * among the world's children) when that fits as well; it reaches half a cell past the outer centres
+   */
+  private updateHoles(world?: THREE.Scene): void {
     const boxes = this.mistHoles ?? ((globalThis as unknown as { __game?: { interiors?: THREE.Box3[] } }).__game?.interiors ?? null);
     if (!boxes || boxes.length === this.holeCount) return;
     this.holeCount = boxes.length;
-    const cl: THREE.Box3[] = [];
+    const cl: { box: THREE.Box3; cells: THREE.Box3[] }[] = [];
     const c = new THREE.Vector3(), cc = new THREE.Vector3();
     for (const b of boxes) {
       b.getCenter(c);
-      let hit = cl.find((k) => k.getCenter(cc).distanceTo(c) < 30);
-      if (!hit && cl.length < 4) { hit = b.clone(); cl.push(hit); continue; }
-      (hit ?? cl[cl.length - 1]).union(b);
+      let hit = cl.find((k) => k.box.getCenter(cc).distanceTo(c) < 30);
+      if (!hit && cl.length < 4) { cl.push({ box: b.clone(), cells: [b] }); continue; }
+      hit ??= cl[cl.length - 1];
+      hit.box.union(b); hit.cells.push(b);
     }
     const u = this.mVol.uniforms;
     for (let i = 0; i < 4; i++) {
-      if (cl[i]) { u.uHoleMin.value[i].copy(cl[i].min); u.uHoleMax.value[i].copy(cl[i].max); }
-      else { u.uHoleMin.value[i].set(1e6, 1e6, 1e6); u.uHoleMax.value[i].set(-1e6, -1e6, -1e6); }
+      const C = u.uHoleC.value[i] as THREE.Vector4, H = u.uHoleH.value[i] as THREE.Vector3;
+      const k = cl[i];
+      if (!k) { C.set(1e6, 1e6, 1e6, 0); H.set(-1, -1, -1); continue; }
+      const pts = k.cells.map((b) => b.getCenter(new THREE.Vector3()));
+      const extent = (r: number) => {
+        const cs = Math.cos(r), sn = Math.sin(r);
+        let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
+        for (const p of pts) { const lx = cs * p.x - sn * p.z, lz = sn * p.x + cs * p.z; x0 = Math.min(x0, lx); x1 = Math.max(x1, lx); z0 = Math.min(z0, lz); z1 = Math.max(z1, lz); }
+        return { x0, x1, z0, z1, area: (x1 - x0 + 0.5) * (z1 - z0 + 0.5) };
+      };
+      // the turn that wraps the cell centres tightest (1 degree steps) ...
+      let rot = 0, ba = 1e18;
+      for (let a = 0; a < 90; a++) { const r = THREE.MathUtils.degToRad(a), e = extent(r); if (e.area < ba) { ba = e.area; rot = r; } }
+      // ... replaced by the building's exact turn: a world child (the place's group) with its origin in the cluster
+      // whose rotation wraps the cells as tightly (the forest / terrain groups at the origin do not)
+      k.box.getCenter(c);
+      let best = 1e9;
+      if (world) for (const o of world.children) {
+        if (!(o as THREE.Group).isGroup || Math.abs(o.rotation.x) > 1e-3 || Math.abs(o.rotation.z) > 1e-3) continue;
+        const p = o.position;
+        if (p.x < k.box.min.x || p.x > k.box.max.x || p.z < k.box.min.z || p.z > k.box.max.z) continue;
+        const d = Math.hypot(p.x - c.x, p.z - c.z);
+        if (d < best && extent(o.rotation.y).area <= ba * 1.03) { best = d; rot = o.rotation.y; }
+      }
+      const r = rot;
+      if (pts.length === 1) {
+        // a single exact box (axis-aligned placements)
+        const b = k.cells[0];
+        b.getCenter(c);
+        C.set(c.x, c.y, c.z, 0); H.set((b.max.x - b.min.x) / 2, (b.max.y - b.min.y) / 2, (b.max.z - b.min.z) / 2);
+        continue;
+      }
+      const e = extent(r);
+      // the cell spacing along each local axis: the smallest gap between distinct projected centres
+      const gap = (vals: number[]) => { vals.sort((a, b) => a - b); let g = 1e9; for (let j = 1; j < vals.length; j++) { const d = vals[j] - vals[j - 1]; if (d > 0.02) g = Math.min(g, d); } return g < 1e8 ? g : 0.5; };
+      const cs = Math.cos(r), sn = Math.sin(r);
+      const gx = gap(pts.map((p) => cs * p.x - sn * p.z)), gz = gap(pts.map((p) => sn * p.x + cs * p.z));
+      const lx = (e.x0 + e.x1) / 2, lz = (e.z0 + e.z1) / 2;
+      // back to world: the inverse of (lx, lz) = R(p)
+      const wx = cs * lx + sn * lz, wz = -sn * lx + cs * lz;
+      C.set(wx, (k.box.min.y + k.box.max.y) / 2, wz, r);
+      H.set((e.x1 - e.x0 + gx) / 2, (k.box.max.y - k.box.min.y) / 2, (e.z1 - e.z0 + gz) / 2);
     }
   }
 
@@ -1195,7 +1247,7 @@ export class Renderer {
       u.uAir.value = g.air;
       u.uRes.value.set(this.volRT.width, this.volRT.height);
       u.uNL.value = this.pickLights(camera);
-      if (this.frame % 60 === 1) this.updateHoles();
+      if (this.frame % 60 === 1) this.updateHoles(world);
       // march steps scale with the preset (the jittered start hides the banding)
       u.uSteps.value = Math.max(4, Math.min(32, q.atmoSteps | 0));
       this.pass(this.mVol, this.volRT);

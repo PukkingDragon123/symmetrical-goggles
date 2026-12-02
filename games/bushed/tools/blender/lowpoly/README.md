@@ -144,3 +144,27 @@ So, when rebaking:
 * Per-creature options (detail kind, scale, strength, bead size) live in `REAL_PAINT` in `src/creatures/cryptids/real.ts`
   and in each procedural cryptid's `paint` option. `src/creatures/dev/lineup.html` (`?before=1` for the raw pages)
   renders all 19 Book creatures for a before/after sheet.
+
+## Round 7 follow-up: the procedural cryptids rebaked to 5-15k (`rebake.py`)
+
+Bigfoot, Granny, Gumberoo, Dingbat, Squonk, Hidebehind, Agropelter (and its snag, a separate low prop), Teakettler
+and Snow Wasset used to be built in the browser from their anatomy code at boot (16-40k triangles each). They now
+load low-poly glbs from `public/assets/models/creatures/cryptids/baked/<id>.glb` (+ `<id>_fur.png`, the fur mask);
+`src/creatures/baked.ts` (`loadBaked`) turns one into the model the creature class already takes (same bone order,
+same pages, plus a normal map), and `cache.ts`'s `loader()` falls back to the anatomy build if a glb is missing.
+`BAKED.off = true` (or `?procedural` on `lineup.html`) uses the anatomy builds instead.
+
+To rebake after changing an anatomy model:
+
+1. Dump it from the browser: open `src/creatures/dev/bake.html` on the dev server and call
+   `await __bake.dump('<id>')` (ids: bigfoot granny gumberoo dingbat squonk hidebehind agropelter snag teakettler
+   wasset). Save the JSON as `<dump dir>/<id>.json` (verts, normals, uvs, skin, bones, base64 pages).
+2. `blender -b --python tools/blender/lowpoly/rebake.py -- <dump dir> <out dir> [ids]`: it rebuilds the armature
+   and skin, decimates to the budget in `SPEC`, bakes the high (with a little Subsurf + Displace detail: clumps,
+   folds, scales or bark) into a tangent-space normal map at the strength in `SPEC`, and writes `<id>.glb`. `RESHAPE`
+   holds the per-creature proportion changes (the teakettler's smaller head and longer body, the squonk's leaner
+   middle). The snag is written as `agrosnag.glb`.
+3. Copy the glbs (and the `_fur.png` masks) into `public/assets/models/creatures/cryptids/baked/`.
+
+The paint pass (photo pages, small glossy eyes, `tameReds`, coat zones) still runs at load on the baked page, so
+paint options in the creature files apply without a rebake.

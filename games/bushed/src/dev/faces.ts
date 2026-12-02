@@ -43,7 +43,7 @@ function ray(): HumanLook {
 }
 const CAST: Record<string, () => HumanLook> = {
   gerard: () => makeLook('shopkeeper'), odile, lucien: () => makeLook('camp_cook'), megan: () => makeLook('ranger'), ray,
-  hollis: () => makeLook('old_timer'), esko: () => makeLook('trapper'), jojo: () => makeLook('kid'), doug: () => makeLook('camper'),
+  hollis: () => makeLook('old_timer'), esko: () => makeLook('trapper'), jojo: () => makeLook('kid'), doug: () => makeLook('campDad'),
   marcel: () => makeLook('oldLogger'), hunter: () => makeLook('hunter'), mechanic: () => makeLook('mechanic'), player: () => makeLook('player'),
 };
 const people: Record<string, HumanModel> = {};
@@ -178,6 +178,15 @@ W.__expr = (who: string, name: string) => { people[who]?.anim.expression(name, 0
 W.__talking = (who: string, on: boolean) => { if (people[who]) people[who].anim.talking = on; };
 W.__step = (n = 1) => { for (let i = 0; i < n; i++) step(1 / 30); };
 W.__people = people;
+/** debug: what a ray from someone's eyes toward a point hits in the place */
+W.__probe = (who: string, dx: number, dy: number, dz: number) => {
+  const m = people[who]; const e = new THREE.Vector3(); m.bones.head.getWorldPosition(e); e.y += 0.08;
+  const dir = new THREE.Vector3(dx, dy, dz).normalize();
+  const rc = new THREE.Raycaster(e, dir, 0.05, 1.2);
+  const hits = place ? rc.intersectObject(place.group, true) : [];
+  return hits.slice(0, 6).map((h) => { const o = h.object as THREE.Mesh; o.geometry.computeBoundingSphere(); const sp = o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld); return `${o.name || o.type}|${(o.parent?.name) || ''} d=${h.distance.toFixed(2)} r=${sp.radius.toFixed(2)} inst=${!!(o as THREE.InstancedMesh).isInstancedMesh} vis=${o.visible}`; });
+};
+W.__stage = () => ({ yaw: stageYaw, x: stage.x, z: stage.z });
 /** debug: the head in plain grey clay (shape), or its texture without lighting */
 W.__plain = (who: string, mode: 'clay' | 'tex' | 'off') => {
   const rig = people[who]?.human.faceRig as unknown as { mesh: THREE.SkinnedMesh } | null;
