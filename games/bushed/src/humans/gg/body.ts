@@ -115,8 +115,9 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
 }
 
 /** Everything: body + hair + hat + accessories. */
-export function buildPlan(spec: Spec): Plan {
+export function buildPlan(spec: Spec, adjust?: (P: Props) => void): Plan {
   const P = proportions(spec);
+  adjust?.(P); // r7-faces: a real (MakeHuman) body sets the limb joints
   const J = joints(P);
   const segs = [...bodySegments(spec, P), ...hairSegments(spec, P, J), ...accSegments(spec, P, J)];
   return { P, J, segs };

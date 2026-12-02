@@ -50,6 +50,18 @@ function meanOf(key: string, img: HTMLImageElement, d: HeadData): [number, numbe
   return m;
 }
 
+/** the multiply the head's skin photo got (so the body's bare skin, the same photo, matches); null until measured */
+export function skinTone(R: HeadRecipe): THREE.Color | null {
+  const m = means.get(R.skin);
+  if (!m) return null;
+  const s = R.skinRGB;
+  const lum = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+  const kl = Math.max(0.6, Math.min(1.25, lum(s) / Math.max(1, lum(m))));
+  const k = [0, 1, 2].map((i) => Math.max(0.94, Math.min(1.06, (s[i] / Math.max(1, m[i])) / kl)));
+  const f = kl < 1 ? 1 - (1 - kl) * 0.7 : 1 + (kl - 1) * 0.35;
+  return new THREE.Color(k[0] * f, k[1] * f, k[2] * f);
+}
+
 export interface SkinTex { tex: THREE.CanvasTexture; ready: Promise<THREE.Texture | null> }
 
 /**

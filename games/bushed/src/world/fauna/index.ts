@@ -1,4 +1,5 @@
-// FAUNA: the birds (src/creatures/birds) and the bugs (./bugs.ts) wired to the game.
+// FAUNA: the birds (src/creatures/birds) and the bugs (./bugs.ts) wired to the game; round 7 adds the flocks, the
+// beasts and the frogs at the lake's edge (src/creatures/wildlife/frogs.ts).
 //   import { installFauna } from './world/fauna';
 //   const fauna = installFauna(game);          // after the forest, ground cover and creatures exist; returns at once,
 //                                              // the bird models stream in (fauna.ready resolves when they have)

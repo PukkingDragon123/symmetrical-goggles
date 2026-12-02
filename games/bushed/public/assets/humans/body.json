@@ -1,0 +1,314 @@
+{
+ "version": 1,
+ "units": "m",
+ "arrays": {
+  "d:m_child:i": {
+   "offset": 0,
+   "type": "u16",
+   "length": 2340
+  },
+  "d:m_child:v": {
+   "offset": 4680,
+   "type": "i16",
+   "length": 7020
+  },
+  "d:m_young:i": {
+   "offset": 18720,
+   "type": "u16",
+   "length": 2340
+  },
+  "d:m_young:v": {
+   "offset": 23400,
+   "type": "i16",
+   "length": 7020
+  },
+  "d:m_old:i": {
+   "offset": 37440,
+   "type": "u16",
+   "length": 2341
+  },
+  "d:m_old:v": {
+   "offset": 42124,
+   "type": "i16",
+   "length": 7023
+  },
+  "d:f_child:i": {
+   "offset": 56172,
+   "type": "u16",
+   "length": 2340
+  },
+  "d:f_child:v": {
+   "offset": 60852,
+   "type": "i16",
+   "length": 7020
+  },
+  "d:f_young:i": {
+   "offset": 74892,
+   "type": "u16",
+   "length": 2340
+  },
+  "d:f_young:v": {
+   "offset": 79572,
+   "type": "i16",
+   "length": 7020
+  },
+  "d:f_old:i": {
+   "offset": 93612,
+   "type": "u16",
+   "length": 2341
+  },
+  "d:f_old:v": {
+   "offset": 98296,
+   "type": "i16",
+   "length": 7023
+  },
+  "d:fat:i": {
+   "offset": 112344,
+   "type": "u16",
+   "length": 620
+  },
+  "d:fat:v": {
+   "offset": 113584,
+   "type": "i16",
+   "length": 1860
+  },
+  "d:thin:i": {
+   "offset": 117304,
+   "type": "u16",
+   "length": 274
+  },
+  "d:thin:v": {
+   "offset": 117852,
+   "type": "i16",
+   "length": 822
+  },
+  "d:muscle:i": {
+   "offset": 119496,
+   "type": "u16",
+   "length": 432
+  },
+  "d:muscle:v": {
+   "offset": 120360,
+   "type": "i16",
+   "length": 1296
+  },
+  "d:fatF:i": {
+   "offset": 122952,
+   "type": "u16",
+   "length": 259
+  },
+  "d:fatF:v": {
+   "offset": 123472,
+   "type": "i16",
+   "length": 777
+  },
+  "d:belly:i": {
+   "offset": 125028,
+   "type": "u16",
+   "length": 29
+  },
+  "d:belly:v": {
+   "offset": 125088,
+   "type": "i16",
+   "length": 87
+  },
+  "d:chest+:i": {
+   "offset": 125264,
+   "type": "u16",
+   "length": 127
+  },
+  "d:chest+:v": {
+   "offset": 125520,
+   "type": "i16",
+   "length": 381
+  },
+  "d:wide+:i": {
+   "offset": 126284,
+   "type": "u16",
+   "length": 2065
+  },
+  "d:wide+:v": {
+   "offset": 130416,
+   "type": "i16",
+   "length": 6195
+  },
+  "d:vshape:i": {
+   "offset": 142808,
+   "type": "u16",
+   "length": 2032
+  },
+  "d:vshape:v": {
+   "offset": 146872,
+   "type": "i16",
+   "length": 6096
+  },
+  "neutral": {
+   "offset": 159064,
+   "type": "f32",
+   "length": 7023
+  },
+  "tris": {
+   "offset": 187156,
+   "type": "u16",
+   "length": 13560
+  },
+  "uv": {
+   "offset": 214276,
+   "type": "f32",
+   "length": 27120
+  },
+  "wi": {
+   "offset": 322756,
+   "type": "u16",
+   "length": 9088
+  },
+  "ww": {
+   "offset": 340932,
+   "type": "f32",
+   "length": 9088
+  }
+ },
+ "rb": [
+  "chest",
+  "spine",
+  "armL",
+  "foreL1",
+  "foreL2",
+  "handL",
+  "thighL",
+  "shinL",
+  "footL",
+  "armR",
+  "foreR1",
+  "foreR2",
+  "handR",
+  "thighR",
+  "shinR",
+  "footR",
+  "hips",
+  "neck",
+  "f11L",
+  "f12L",
+  "f13L",
+  "f21L",
+  "f22L",
+  "f23L",
+  "f31L",
+  "f32L",
+  "f33L",
+  "f41L",
+  "f42L",
+  "f43L",
+  "f51L",
+  "f52L",
+  "f53L",
+  "f11R",
+  "f12R",
+  "f13R",
+  "f21R",
+  "f22R",
+  "f23R",
+  "f31R",
+  "f32R",
+  "f33R",
+  "f41R",
+  "f42R",
+  "f43R",
+  "f51R",
+  "f52R",
+  "f53R"
+ ],
+ "landmarks": [
+  "ground",
+  "pelvis",
+  "spine-4",
+  "spine-3",
+  "spine-2",
+  "spine-1",
+  "neck",
+  "head",
+  "clavicleL",
+  "shoulderL",
+  "elbowL",
+  "handL",
+  "upper-legL",
+  "kneeL",
+  "ankleL",
+  "foot-1L",
+  "foot-2L",
+  "finger1-1L",
+  "finger1-2L",
+  "finger1-3L",
+  "finger1-4L",
+  "finger2-1L",
+  "finger2-2L",
+  "finger2-3L",
+  "finger2-4L",
+  "finger3-1L",
+  "finger3-2L",
+  "finger3-3L",
+  "finger3-4L",
+  "finger4-1L",
+  "finger4-2L",
+  "finger4-3L",
+  "finger4-4L",
+  "finger5-1L",
+  "finger5-2L",
+  "finger5-3L",
+  "finger5-4L",
+  "toeL",
+  "clavicleR",
+  "shoulderR",
+  "elbowR",
+  "handR",
+  "upper-legR",
+  "kneeR",
+  "ankleR",
+  "foot-1R",
+  "foot-2R",
+  "finger1-1R",
+  "finger1-2R",
+  "finger1-3R",
+  "finger1-4R",
+  "finger2-1R",
+  "finger2-2R",
+  "finger2-3R",
+  "finger2-4R",
+  "finger3-1R",
+  "finger3-2R",
+  "finger3-3R",
+  "finger3-4R",
+  "finger4-1R",
+  "finger4-2R",
+  "finger4-3R",
+  "finger4-4R",
+  "finger5-1R",
+  "finger5-2R",
+  "finger5-3R",
+  "finger5-4R",
+  "toeR",
+  "crown"
+ ],
+ "shapes": [
+  "m_child",
+  "m_young",
+  "m_old",
+  "f_child",
+  "f_young",
+  "f_old",
+  "fat",
+  "thin",
+  "muscle",
+  "fatF",
+  "belly",
+  "chest+",
+  "wide+",
+  "vshape"
+ ],
+ "deltaScale": 1e-05,
+ "counts": {
+  "verts": 2272,
+  "tris": 4520,
+  "landmarks": 69
+ }
+}

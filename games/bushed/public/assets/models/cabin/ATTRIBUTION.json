@@ -333,14 +333,6 @@
   },
   {
    "file": "cabin.glb",
-   "part": "wooden_ladder",
-   "title": "Wooden Ladder",
-   "author": "Miroslav Turura",
-   "source": "https://polyhaven.com/a/wooden_ladder",
-   "license": "CC0-1.0"
-  },
-  {
-   "file": "cabin.glb",
    "part": "mousetrap",
    "title": "Mousetrap",
    "author": "GreenPixel",

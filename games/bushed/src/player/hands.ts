@@ -437,7 +437,7 @@ export class Hands {
       }
     }
     // 2. a surface you could set it on (the physics world: floors, tables, shelves, the ground)
-    let hit: { point: THREE.Vector3; normal: THREE.Vector3 } | null = physics.ready ? physics.ray(origin, dir, 2.7, NO_HIT) : null;
+    let hit: { point: THREE.Vector3; normal: THREE.Vector3 } | null = physics.ready ? physics.ray(origin, dir, 3.2, NO_HIT) : null;
     // nothing solid in the physics world there (a surface with no collider): the visible surface will do
     if (!hit) {
       for (const h3 of this.hits) {
@@ -451,13 +451,16 @@ export class Hands {
     // outdoors, the ground itself: march the eye ray against the terrain height (a streamed heightfield patch can be
     // missing for a frame or two under a fresh spot), then drop a short ray from there onto whatever lies on it
     if (!hit && !g.game?.indoors) {
-      const gp = groundAlong(origin, dir, 2.7);
+      // the ground under your own feet counts too (yards and paths are built up over the raw terrain)
+      const gp = groundAlong(origin, dir, 3.2, g.player.pos.y - 0.02);
       if (gp) {
-        const top = physics.ready ? physics.ray(_p.copy(gp.point).add(_d.set(0, 0.6, 0)), _d.set(0, -1, 0), 0.75, NO_HIT) : null;
+        const top = physics.ready ? physics.ray(_p.copy(gp.point).add(_d.set(0, 0.6, 0)), _d.set(0, -1, 0), 1.3, NO_HIT) : null;
         hit = top && top.normal.y > 0.68 ? { point: top.point, normal: top.normal } : gp;
       }
     }
     if (!hit || hit.normal.y < 0.68) return null;
+    // within a step and a lean of where you stand
+    if (Math.hypot(hit.point.x - g.player.pos.x, hit.point.z - g.player.pos.z) > 1.8) return null;
     const cur = this.carriedWorld(h.obj);
     const p = new THREE.Vector3(), q = new THREE.Quaternion();
     if (h.piece && (h.piece.kind === 'round' || h.piece.kind === 'half') && this.uprightRound(cur.q)) {
@@ -802,17 +805,18 @@ function solid(h: THREE.Intersection): boolean {
 }
 
 /** where a ray first meets the terrain surface (heightAt), with the terrain's normal there */
-export function groundAlong(o: THREE.Vector3, d: THREE.Vector3, max: number): { point: THREE.Vector3; normal: THREE.Vector3 } | null {
+export function groundAlong(o: THREE.Vector3, d: THREE.Vector3, max: number, floorY = -Infinity): { point: THREE.Vector3; normal: THREE.Vector3 } | null {
+  const gh = (x: number, z: number) => Math.max(heightAt(x, z), floorY);
   let prev = 0;
   for (let t = 0.2; t <= max; t += 0.05) {
     const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
-    if (y <= heightAt(x, z)) {
+    if (y <= gh(x, z)) {
       // refine between the last step above and this one
       let a = prev, b = t;
-      for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (o.y + d.y * m <= heightAt(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; }
+      for (let i = 0; i < 8; i++) { const m = (a + b) / 2; if (o.y + d.y * m <= gh(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; }
       const px = o.x + d.x * b, pz = o.z + d.z * b, e = 0.15;
-      const n = new THREE.Vector3(heightAt(px - e, pz) - heightAt(px + e, pz), 2 * e, heightAt(px, pz - e) - heightAt(px, pz + e)).normalize();
-      return { point: new THREE.Vector3(px, heightAt(px, pz), pz), normal: n };
+      const n = new THREE.Vector3(gh(px - e, pz) - gh(px + e, pz), 2 * e, gh(px, pz - e) - gh(px, pz + e)).normalize();
+      return { point: new THREE.Vector3(px, gh(px, pz), pz), normal: n };
     }
     prev = t;
   }

@@ -556,7 +556,6 @@ Poly Haven models (CC0 1.0), decimated and packed into one texture atlas:
 | [Wooden Candlestick](https://polyhaven.com/a/wooden_candlestick) (`wooden_candlestick`) | Josh Dean |
 | [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`wooden_crate_01`) | James Ray Cock |
 | [Wooden Cutting Board](https://polyhaven.com/a/wooden_cutting_board) (`wooden_cutting_board`) | Kuutti Siitonen |
-| [Wooden Ladder](https://polyhaven.com/a/wooden_ladder) (`wooden_ladder`) | Miroslav Turura |
 | [Mousetrap](https://polyhaven.com/a/mousetrap) (`mousetrap`) | GreenPixel |
 | [Ammo Box](https://polyhaven.com/a/ammo_box) (`ammo_box`) | DanKit |
 | [Wooden Spoon](https://polyhaven.com/a/wooden_spoon) (`wooden_spoon`) | Ronnie Barter |

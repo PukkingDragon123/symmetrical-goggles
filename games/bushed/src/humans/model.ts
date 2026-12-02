@@ -9,6 +9,9 @@ import { NpcAnimator } from './anim';
 import { G } from '../gfx/globals';
 import { headData, headsReady, headsFailed } from './head/data'; // r7-faces
 import { HeadRig } from './head/rig'; // r7-faces
+import { recipe } from './head/params'; // r7-faces
+import { bodyData } from './body/data'; // r7-faces
+import { prepareBody, buildBody } from './body/build'; // r7-faces
 
 /** the person's material, darkened and glossier when wet (G.uWet, rain) */
 export function wetMaterial<M extends THREE.Material>(m: M): M {
@@ -43,14 +46,21 @@ export interface HumanModel {
  * Build a person. lazy (default true): the detailed atlas is painted over the next few frames (a flat-coloured
  * placeholder shows meanwhile, GG's time-sliced painter) so spawning never hitches; human.finishPaint() forces it.
  */
-export function buildHuman(look: HumanLook | LookId, opts: { lazy?: boolean; realHead?: boolean } = {}): HumanModel {
+export function buildHuman(look: HumanLook | LookId, opts: { lazy?: boolean; realHead?: boolean; realBody?: boolean } = {}): HumanModel {
   const L = typeof look === 'string' ? makeLook(look) : look;
   // r7-faces: a real 3D head (MakeHuman CC0, ./head) instead of GG's box head, as soon as the head library is in
   const real = opts.realHead ?? !headsFailed();
-  const human = new Human(lookToSpec(L), { lazy: opts.lazy ?? true, noHead: real });
+  const spec = lookToSpec(L);
+  // r7-faces pass 2: and a real body (MakeHuman CC0, ./body) when both libraries are in: its proportions go into
+  // GG's skeleton, then it is dressed and skinned to it
+  const hd = headData(), bd = bodyData();
+  const R = hd ? recipe(L, spec.skin, hd.man.skins || [], hd.man.eyes || []) : null;
+  const fit = real && (opts.realBody ?? true) && hd && bd ? prepareBody(bd, L, spec) : null;
+  const human = new Human(spec, { lazy: opts.lazy ?? true, noHead: real, noBody: !!fit, adjust: fit?.adjust });
   wetMaterial(human.mat);
+  if (fit && R) human.bodyRig = buildBody(human, fit, R.skin, new THREE.Color(1, 1, 1));
   if (real) {
-    const put = () => { if (!human.faceRig && human.root) { const d = headData(); if (d) human.faceRig = new HeadRig(human, L, d); } };
+    const put = () => { if (!human.faceRig && human.root) { const d = headData(); if (d) human.faceRig = new HeadRig(human, L, d, R ?? undefined); } };
     if (headData()) put(); else void headsReady.then(put);
   }
   human.root.name = 'human:' + L.name;

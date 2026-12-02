@@ -248,6 +248,7 @@ export class Frogs {
   private rings: { m: THREE.Mesh; t: number; size: number }[] = [];
   private ringN = 0;
   private hush = 0;
+  private cnt = [0, 0];
   private time = 0;
   private _m = new THREE.Matrix4(); private _q = new THREE.Quaternion(); private _e = new THREE.Euler(0, 0, 0, 'YXZ');
   private _p = new THREE.Vector3(); private _s = new THREE.Vector3(); private _v = new THREE.Vector3();
@@ -267,7 +268,8 @@ export class Frogs {
     }
     const rg = new THREE.RingGeometry(0.93, 1, 32).rotateX(-Math.PI / 2);
     for (let i = 0; i < 8; i++) {
-      const m = new THREE.Mesh(rg, new THREE.MeshBasicMaterial({ color: 0xc4d0d6, transparent: true, opacity: 0, depthWrite: false }));
+      // lit (a ring catches the sky's light: bright by day, faint at night)
+      const m = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ color: 0xb8c6cc, roughness: 0.2, metalness: 0, transparent: true, opacity: 0, depthWrite: false }));
       m.visible = false; m.renderOrder = 2; m.name = 'frogs:ring'; this.object.add(m);
       this.rings.push({ m, t: 9, size: 1 });
     }
@@ -485,10 +487,10 @@ export class Frogs {
       if (k >= 1) { r.m.visible = false; continue; }
       const s = 0.04 + r.size * Math.sqrt(k);
       r.m.scale.set(s, 1, s);
-      (r.m.material as THREE.MeshBasicMaterial).opacity = 0.32 * (1 - k) * (1 - k);
+      (r.m.material as THREE.MeshStandardMaterial).opacity = 0.4 * (1 - k) * (1 - k);
     }
     // the instances (near ones only)
-    const cnt = [0, 0];
+    const cnt = this.cnt; cnt[0] = cnt[1] = 0;
     for (const f of this.frogs) {
       if (f.st === 'off' || f.st === 'under') continue;
       if (Math.hypot(f.x - P.x, f.z - P.z) > 60) continue;

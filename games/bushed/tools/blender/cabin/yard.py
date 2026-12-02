@@ -340,7 +340,6 @@ def extras(g, rec, nodes):
     P.place('cabin_shell', 'dead_tree_trunk', 7.0, 0.0, 6.0, ry=0.3, s=1.0)
     rec.box(7.0, 0.13, 6.0, 1.5, 0.13, 0.15, 0.3)
     # the ladder leaning on the back wall, the jerry can, a crate
-    P.place('cabin_shell', 'wooden_ladder', -1.0, 0.0, -D / 2 - R - 0.45, ry=math.pi, rx=-0.28, s=1.6)
     P.place('cabin_shell', 'metal_jerrycan', W / 2 + 0.55, 0.0, 1.8, ry=1.2, s=0.95)
     P.place('cabin_shell', 'wooden_crate_01', -W / 2 - 0.75, 0.0, -1.6, ry=1.5, s=0.9)
     rec.box(-W / 2 - 0.75, 0.16, -1.6, 0.2, 0.16, 0.42, 1.5)

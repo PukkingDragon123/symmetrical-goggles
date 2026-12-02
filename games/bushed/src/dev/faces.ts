@@ -13,6 +13,7 @@ import { loadTex } from '../gfx/tex';
 import { heightAt, SPOTS } from '../world/layout';
 import { buildHuman, makeLook, type HumanModel, type HumanLook, type LookId } from '../humans';
 import { headsReady } from '../humans/head/data';
+import { bodyReady } from '../humans/body/data';
 import type { Place } from '../places/kit';
 import type { Game } from '../game/game';
 
@@ -78,7 +79,7 @@ let fake: Record<string, unknown> | null = null;
 
 W.__setup = async (o: { scene: 'store' | 'out'; hour?: number; who?: string[] }) => {
   hour = o.hour ?? (o.scene === 'store' ? 20 : 14);
-  await headsReady;
+  await Promise.all([headsReady, bodyReady]);
   if (o.scene === 'store') {
     const { buildStore } = await import('../places/store');
     place = await buildStore();
@@ -160,6 +161,18 @@ W.__talk = async (o: { who: string; line?: string; tags?: string[]; frames?: num
     step(1 / 30, i >= (o.frames ?? 24) - 3);
   }
   return cu!.shotKind;
+};
+W.__body = async (o: { who: string; yaw?: number; dist?: number; mm?: number; anim?: string; frames?: number; y?: number }) => {
+  const m = show(o.who);
+  if (o.anim) m.anim.play(o.anim as Parameters<typeof m.anim.play>[0], { restart: true });
+  const a = stageYaw + THREE.MathUtils.degToRad(o.yaw ?? 0), dist = o.dist ?? 3.2;
+  const cy = stage.y + (o.y ?? m.height * 0.55);
+  camera.position.set(stage.x + Math.sin(a) * dist, cy, stage.z + Math.cos(a) * dist);
+  camera.lookAt(stage.x, cy - 0.02, stage.z);
+  camera.fov = (2 * Math.atan(12 / (o.mm ?? 35)) * 180) / Math.PI;
+  camera.updateProjectionMatrix();
+  for (let i = 0; i < (o.frames ?? 30); i++) { m.anim.lookAt(camera.position); step(1 / 30, i >= (o.frames ?? 30) - 2); }
+  return true;
 };
 W.__expr = (who: string, name: string) => { people[who]?.anim.expression(name, 0); };
 W.__talking = (who: string, on: boolean) => { if (people[who]) people[who].anim.talking = on; };

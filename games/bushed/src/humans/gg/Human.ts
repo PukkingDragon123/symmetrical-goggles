@@ -57,6 +57,9 @@ function pump(budget = 3) {
 const HEAD_PARTS = new Set(['neck', 'cranium', 'jaw', 'nose', 'ear', 'hairCap', 'hairSide', 'hairBack', 'bangs', 'fringe', 'tail', 'bun', 'hairLong',
   'beard', 'stache', 'scalp', 'hatCrown', 'hatCuff', 'pom', 'visor', 'flap', 'brim', 'headband']);
 
+// r7-faces: what a real body keeps of GG's segments (the props the gestures show)
+const KEEP_PROPS = new Set(['axeHandle', 'axeHead', 'parcel']);
+
 // scratch objects (no per-frame allocation)
 const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _m = new THREE.Matrix4();
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _v5 = new THREE.Vector3();
@@ -100,15 +103,22 @@ export class Human {
   lookTarget: THREE.Vector3 | null = null;
   /** r7-faces: built without GG's box head (cranium, face block, hair, hats), for a 3D head to be attached */
   readonly noHead: boolean;
+  /** r7-faces: built without GG's box body (a MakeHuman body, ../body/build.ts, is skinned to this skeleton) */
+  readonly noBody: boolean;
+  /** r7-faces: the real body, when there is one */
+  bodyRig: { dispose(): void } | null = null;
 
-  constructor(spec: Spec, opts: { lazy?: boolean; noHead?: boolean } = {}) {
+  constructor(spec: Spec, opts: { lazy?: boolean; noHead?: boolean; noBody?: boolean; adjust?: (P: Props) => void } = {}) {
     this.spec = spec;
     this.preset = spec.id;
     this.height = spec.H;
     this.noHead = !!opts.noHead;
-    const plan = buildPlan(spec);
+    const plan = buildPlan(spec, opts.adjust);
     // r7-faces: the 3D head replaces the box head, its hair and hat (the neck too: the head mesh has its own)
     if (this.noHead) plan.segs = plan.segs.filter((sg) => !HEAD_PARTS.has(sg.part));
+    // r7-faces: a real body replaces every box; only the gesture props (an axe in the fist, a carried crate) stay
+    this.noBody = !!opts.noBody;
+    if (this.noBody) plan.segs = plan.segs.filter((sg) => KEEP_PROPS.has(sg.part));
     this.P = plan.P; this.J = plan.J;
     const m = buildMesh(plan);
     this.tris = m.tris;
@@ -216,6 +226,7 @@ export class Human {
   dispose() {
     JOBS.delete(this); this.job = null;
     this.faceRig?.dispose(); this.faceRig = null; // r7-faces
+    this.bodyRig?.dispose(); this.bodyRig = null; // r7-faces
     this.root.removeFromParent();
     this.mesh.geometry.dispose(); this.tex.dispose(); this.mat.dispose();
     this.mesh.skeleton.dispose();

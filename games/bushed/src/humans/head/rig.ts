@@ -13,7 +13,7 @@ import type { HumanLook } from '../looks';
 import { BONE_INDEX } from '../gg/body';
 import { headData, headTex, type HeadData } from './data';
 import { recipe, type HeadRecipe } from './params';
-import { skinTexture } from './skin';
+import { skinTexture, skinTone } from './skin';
 import { buildGlasses, buildHat, hatLine } from './extras';
 import { crunchTexture } from '../../gfx/crunch';
 import { G } from '../../gfx/globals';
@@ -96,9 +96,9 @@ export class HeadRig {
   private lod = -1;
   private disposed = false;
 
-  constructor(readonly human: Human, look: HumanLook, d: HeadData) {
+  constructor(readonly human: Human, look: HumanLook, d: HeadData, recipeIn?: HeadRecipe) {
     const P = human.P, J = human.J, spec = human.spec;
-    const R = this.R = recipe(look, spec.skin, d.man.skins || [], d.man.eyes || []);
+    const R = this.R = recipeIn ?? recipe(look, spec.skin, d.man.skins || [], d.man.eyes || []);
     const c = d.man.counts, ND = c.head, NR = d.rows;
     // ---- shape: neutral + the person's deltas (metres, MakeHuman space)
     const rows = new Float32Array(d.arr('neutral') as Float32Array);
@@ -307,7 +307,13 @@ export class HeadRig {
     const sk = skinTexture(d, R);
     const skinMat = this.skinMat = new THREE.MeshStandardMaterial({ map: sk.tex, roughness: 0.58, metalness: 0 });
     skinMat.name = 'head:skin';
-    void sk.ready.then((t) => { if (!t || this.disposed) { t?.dispose(); return; } const old = skinMat.map; skinMat.map = t; old?.dispose(); });
+    void sk.ready.then((t) => {
+      if (!t || this.disposed) { t?.dispose(); return; }
+      const old = skinMat.map; skinMat.map = t; old?.dispose();
+      // the body's bare skin is the same photo: give it the same tone
+      const tone = skinTone(R), br = human.bodyRig as unknown as { tint?(c: THREE.Color): void } | null;
+      if (tone && br?.tint) br.tint(tone);
+    });
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
     const beardTex = headTex('beard.png'); beardTex.wrapS = beardTex.wrapT = THREE.RepeatWrapping;
