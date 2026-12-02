@@ -290,7 +290,7 @@ def bunk(g, rec):
                 g.box('wood', 0.03, 0.14, 0.14, grain='y', bevel=0.003)
     P.place('cabin_interior', 'mantel_clock_01', x0 + 0.35, sy + 0.015, ZBK + 0.12, ry=0.1, s=0.85)
     P.place('cabin_interior', 'wooden_candlestick', x1 - 0.12, sy + 0.015, ZBK + 0.12, ry=0.3, s=0.9)
-    books(g, rng, x0 + 0.6, sy + 0.015, ZBK + 0.12, 5)
+    P.place('cabin_interior', 'book_encyclopedia_set_01', x0 + 0.7, sy + 0.015, ZBK + 0.13, ry=0.0, s=0.45)
     return dict(x0=x0, x1=x1, z0=z0, z1=z1)
 
 
@@ -348,15 +348,10 @@ def table(g, rec):
         # a few things rattling in it: a pencil, a spool of wire
         with g.tinted((0.8, 0.6, 0.2)):
             g.boxat('wood', org[0] - 0.1, org[1] + 0.006, dzc - 0.12, 0.17, 0.008, 0.008, grain='x')
-    # table dressing: tin plate and mug, a jar of preserves, a deck of cards, a candle; the lantern hangs above
-    with g.tinted((0.9, 0.9, 0.88)):
-        with g.rect(CL['sw_enamel_white']):
-            with g.at(T(x0 + 0.45, h + 0.002, z1 - 0.3)):
-                g.lathe('cloth', [(0.0, 0.0), (0.09, 0.0), (0.115, 0.018), (0.12, 0.02)], seg=20)
-    mug(g, x0 + 0.58, h, z1 - 0.12)
-    jar(g, rng, x0 + 0.2, h, z0 + 0.25, 0.13, 0.045, 'preserve_red')
-    with g.rect(CL['letter_a'], 0.02):
-        g.boxat('cloth', x0 + 0.5, h + 0.004, z0 + 0.35, 0.09, 0.008, 0.06, ry=0.4)
+    # table dressing: the enamel pot, a jug, the candlestick; the lantern hangs above
+    P.place('cabin_interior', 'pot_enamel_01', x0 + 0.42, h, z1 - 0.28, ry=0.6, s=0.85)
+    P.place('cabin_interior', 'metal_jug', x0 + 0.2, h, z0 + 0.22, ry=-0.5, s=0.75)
+    P.place('cabin_interior', 'wooden_candlestick', x0 + 0.6, h, z0 + 0.3, ry=0.2, s=0.9)
     P.place('cabin_interior', 'wooden_cutting_board', x0 + 0.3, h, z0 + 0.6, ry=1.4, s=0.8)
     P.place('cabin_interior', 'wooden_bowl_01', x0 + 0.3, h + 0.02, z0 + 0.6, ry=0.2, s=0.6)
     P.place('cabin_interior', 'wooden_spoon', x0 + 0.42, h + 0.004, z0 + 0.82, ry=1.9, rx=-math.pi / 2, s=0.9)
@@ -408,23 +403,16 @@ def jar_shelves(g, rec):
             rec.box((x0 + x1) / 2, y, ZBK + dep / 2 + 0.01, (x1 - x0) / 2, 0.016, dep / 2, tag='shelf')
         for xx in (x0 + 0.02, x1 - 0.02):
             g.boxat('wood', xx, (ys[0] + ys[-1]) / 2 - 0.05, ZBK + dep / 2 + 0.01, 0.025, ys[-1] - ys[0] + 0.22, dep, grain='y', bevel=0.004)
-    # top shelf: jars of preserves and dried beans; middle: tins; bottom: crockery and the coffee
-    x = x0 + 0.08
-    kinds = ['preserve_red', 'preserve_gold', 'beans_dry', 'preserve_red', 'flour', 'preserve_gold']
-    for i, k in enumerate(kinds):
-        h = rng.u(0.11, 0.17); r = rng.u(0.035, 0.05)
-        jar(g, rng, x + r, ys[2] + 0.014, ZBK + 0.12 + rng.u(-0.02, 0.02), h, r, k)
-        x += 2 * r + rng.u(0.02, 0.05)
-    x = x0 + 0.08
-    labels = ['beans', 'beans', 'coffee', 'lard', 'tea', 'milk', 'tobacco']
-    for i, k in enumerate(labels):
-        h = rng.u(0.1, 0.14) if k != 'tobacco' else 0.05; r = rng.u(0.035, 0.045) if k != 'tobacco' else 0.05
-        tin(g, rng, x + r, ys[1] + 0.014, ZBK + 0.12 + rng.u(-0.02, 0.02), h, r, k, ry=rng.u(-0.6, 0.6))
-        x += 2 * r + rng.u(0.012, 0.03)
+    # top shelf: tinned food (beans, milk, tomatoes, sardines) and the ammo box; middle: books, the oil tin, a pot;
+    # bottom: the jug, the rusted can, the cleaner tin
+    for k, xx in enumerate((x0 + 0.12, x0 + 0.3, x0 + 0.48)):
+        P.place('cabin_interior', 'long_life_food', xx, ys[2] + 0.014, ZBK + 0.12, ry=0.1 * k - 0.1, s=0.42)
+    P.place('cabin_interior', 'book_encyclopedia_set_01', x0 + 0.28, ys[1] + 0.014, ZBK + 0.13, ry=0.0, s=0.55)
+    P.place('cabin_interior', 'brass_pot_01', x1 - 0.2, ys[1] + 0.014, ZBK + 0.13, ry=0.5, s=0.6)
+    P.place('cabin_interior', 'cleaner_tin_01', x0 + 0.65, ys[0] + 0.014, ZBK + 0.12, ry=-0.4, s=0.9)
     P.place('cabin_interior', 'jug_01', x0 + 0.2, ys[0] + 0.014, ZBK + 0.12, ry=0.4, s=0.8)
     P.place('cabin_interior', 'oil_tin', x0 + 0.45, ys[0] + 0.014, ZBK + 0.12, ry=-0.3, s=0.8)
     P.place('cabin_interior', 'can_rusted', x0 + 0.62, ys[0] + 0.014, ZBK + 0.12, ry=0.2, s=0.8)
-    books(g, rng, x0 + 0.72, ys[0] + 0.014, ZBK + 0.12, 4)
     # under the bottom shelf hangs a pot and the cast pan on nails
     P.place('cabin_interior', 'brass_pan_01', x0 + 0.3, ys[0] - 0.4, ZBK + 0.04, rx=-math.pi / 2 + 0.05, s=1.0)
     P.place('cabin_interior', 'wicker_basket_01', x1 - 0.25, F, ZBK + 0.3, ry=0.3, s=0.9)
@@ -506,25 +494,17 @@ def coats(g, rec):
     for px in pegs:
         g.logAB('wood', (px, y, z - 0.01), (px, y + 0.03, z - 0.12), 0.013, seg=8, lump=0, bow=0, taper=0.1, capA=False,
                 colfn=lambda xl, n: np.array(DARKW))
-    coat(g, pegs[0], y, z - 0.08, 'mackinaw', 0.12)
-    coat(g, pegs[2], y, z - 0.08, 'wool_navy', -0.08, length=0.95)
-    # toque and the fisherman's hat on the other pegs, a canvas pack
-    with g.rect(CL['blanket_check'], 0.1):
-        with g.at(T(pegs[1], y - 0.02, z - 0.1)):
-            g.lathe('cloth', [(0.0, -0.08), (0.09, -0.07), (0.1, -0.02), (0.08, 0.06), (0.03, 0.1), (0.0, 0.11)], seg=12)
+    P.place('cabin_interior', 'jacket', pegs[0] + 0.1, y - 0.92, z - 0.1, ry=math.pi + 0.08, s=0.82, sz=0.45)
+    with g.rect(CL['knit_red'], 0.05):
+        with g.at(T(pegs[2], y - 0.03, z - 0.09) @ Rx(0.3)):
+            g.lathe('cloth', [(0.0, -0.1), (0.085, -0.09), (0.095, -0.03), (0.085, 0.04), (0.045, 0.085), (0.0, 0.095)], seg=18)
     P.place('cabin_interior', 'fishermans_hat', pegs[3], y - 0.16, z - 0.06, ry=math.pi, rx=-1.2, s=0.9)
-    with g.rect(CL['canvas'], 0.02):
-        with g.at(T(pegs[3] + 0.06, y - 0.42, z - 0.09)):
-            g.box('cloth', 0.34, 0.42, 0.16, bevel=0.06)
-    with g.rect(CL['leather'], 0.02):
-        for sx in (-1, 1):
-            g.tube('cloth', [(pegs[3] + 0.06 + sx * 0.1, y - 0.22, z - 0.17), (pegs[3] + 0.06 + sx * 0.1, y - 0.02, z - 0.12), (pegs[3] + 0.03, y + 0.03, z - 0.1)], 0.012, seg=4)
     # boots under the coats, a boot tray
     with g.tinted(DARKW):
         g.boxat('wood', 0.05, F + 0.012, z - 0.22, 0.7, 0.022, 0.32, grain='x', bevel=0.005)
     P.place('cabin_interior', 'rubber_boots', 0.05, F + 0.025, z - 0.22, ry=math.pi + 0.1, s=0.75)
     rec.box(0.05, F + 0.3, z - 0.22, 0.35, 0.3, 0.16)
-    rec.hit('coats', 0.05, F + 1.35, z - 0.12, 0.5, 0.45, 0.12, label='Look', say="Pépère's mackinaw. It still smells of woodsmoke and Export A.")
+    rec.hit('coats', 0.05, F + 1.35, z - 0.12, 0.5, 0.45, 0.12, label='Look', say="Pépère's old army jacket. It still smells of woodsmoke and pipe tobacco.")
 
 
 def coat(g, x, y, z, key, lean=0.0, length=0.88):
@@ -575,8 +555,7 @@ def gun_rack(g, rec):
     P.place('cabin_interior', 'hatchet', x + 0.05, y - 0.62, z0 + 0.3, ry=math.pi / 2, rz=0.15, s=1.0)
     P.place('cabin_interior', 'binoculars', x + 0.08, y - 0.29, z1 - 0.2, ry=math.pi / 2, s=0.9)
     # snowshoes leaning against the wall in the corner behind the door
-    for k, (zz, yaw) in enumerate(((2.75, 0.05), (2.9, -0.04))):
-        snowshoe(g, x + 0.12 + k * 0.05, zz, yaw)
+    P.place('cabin_interior', 'snowshoes', x + 0.05, F + 1.45, 2.62, ry=0.0, rx=0.0, rz=-math.pi / 2, s=0.9)
     rec.hit('gun_rack', x + 0.1, y - 0.1, (z0 + z1) / 2, 0.12, 0.35, 0.65, label='Look', say="Pépère's .303. Loaded? No. The shells are somewhere. He never kept them near the gun.")
 
 
@@ -624,8 +603,8 @@ def woodbox(g, rec):
     rec.box(x0, F + h / 2, (z0 + z1) / 2, 0.015, h / 2, (z1 - z0) / 2)
     rec.anchor('woodbox', (x0 + x1) / 2, F + 0.1, (z0 + z1) / 2)
     P.place('cabin_interior', 'garden_gloves_01', x0 + 0.2, F + h + 0.02, z1 - 0.15, ry=0.7, s=0.9)
-    P.place('cabin_interior', 'wooden_stool_02', x0 - 0.35, F, z0 - 0.25, ry=0.4, s=1.0)
-    rec.box(x0 - 0.35, F + 0.1, z0 - 0.25, 0.14, 0.1, 0.11, 0.4)
+    P.place('cabin_interior', 'wooden_stool_02', -1.25, F, -0.85, ry=0.4, s=1.0)
+    rec.box(-1.25, F + 0.25, -0.85, 0.15, 0.25, 0.12, 0.4)
     rec.hit('woodbox', (x0 + x1) / 2, F + h / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.02, h / 2 + 0.03, (z1 - z0) / 2 + 0.02, kind='container', label='Wood box', action='woodbox')
     # bark scraps on the floor in front of it
     for i in range(6):
@@ -658,7 +637,7 @@ def split(g, rng, x, y, z, length, r, ry=0.0, roll=0.0, node=None, tint=None):
                 g.add(mat, p, [(0, 1, 2, 3)], uv, smooth=False)
         for s in (-1, 1):
             pts = [(s * length / 2, q[0], q[1]) for q in prof]
-            uv = [(0.5 + q[1] / (2.4 * r) * 1.0, 0.5 + q[0] / (2.4 * r)) for q in prof]
+            uv = [(0.75 + q[1] / (4.3 * r), 0.5 + q[0] / (2.15 * r)) for q in prof]
             nrm = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
             if np.dot(nrm, (s, 0, 0)) < 0:
                 pts = pts[::-1]; uv = uv[::-1]
@@ -735,20 +714,8 @@ def drysink(g, rec):
         g.boxat('wood', x0 + 0.012, h + 0.05, (z0 + z1) / 2, 0.025, 0.1, z1 - z0, grain='z', bevel=0.004)
         g.boxat('wood', (x0 + x1) / 2, h + 0.05, z0 + 0.012, x1 - x0, 0.1, 0.025, grain='x', bevel=0.004)
         g.boxat('wood', (x0 + x1) / 2, h + 0.05, z1 - 0.012, x1 - x0, 0.1, 0.025, grain='x', bevel=0.004)
-    with g.tinted((0.95, 0.95, 0.93)):
-        with g.rect(CL['sw_enamel_white']):
-            with g.at(T((x0 + x1) / 2, h + 0.002, z0 + 0.45)):
-                g.lathe('cloth', [(0.0, 0.0), (0.12, 0.002), (0.17, 0.07), (0.185, 0.085), (0.17, 0.08), (0.12, 0.015), (0.0, 0.012)], seg=26)
-    with g.tinted((0.7, 0.75, 1.0)):
-        with g.rect(CL['sw_enamel_blue']):
-            with g.at(T((x0 + x1) / 2, h + 0.004, z0 + 0.45)):
-                g.lathe('cloth', [(0.18, 0.082), (0.188, 0.087)], seg=26)
+    P.place('cabin_interior', 'wooden_bucket_02', (x0 + x1) / 2, h + 0.06, z0 + 0.42, ry=0.3, s=0.7)
     P.place('cabin_interior', 'wooden_bucket_01', (x0 + x1) / 2 + 0.02, h, z1 - 0.32, ry=0.4, s=0.6)
-    with g.tinted((0.85, 0.85, 0.82)):
-        with g.rect(CL['sw_enamel_white']):
-            with g.at(T((x0 + x1) / 2 - 0.05, h + 0.3, z1 - 0.3) @ Rz(0.5)):
-                g.lathe('cloth', [(0.0, 0.0), (0.05, 0.0), (0.055, 0.06)], seg=12)
-                g.tube('cloth', [(0.05, 0.05, 0), (0.25, 0.08, 0)], 0.006, seg=4)
     rec.box((x0 + x1) / 2, (F + h) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (h - F) / 2, (z1 - z0) / 2, tag='top')
     # towel on a rail on the end, a shelf over it on the wall with dishes and the soap
     with g.tinted(DARKW):
@@ -760,36 +727,28 @@ def drysink(g, rec):
         g.boxat('wood', XR - 0.12, sy, 2.65, 0.22, 0.028, 0.8, grain='z', bevel=0.004)
         for zz in (2.3, 3.0):
             g.boxat('wood', XR - 0.04, sy - 0.08, zz, 0.08, 0.14, 0.025, grain='y')
-    for k in range(4):
-        with g.tinted((0.92, 0.92, 0.9)):
-            with g.rect(CL['sw_enamel_white']):
-                with g.at(T(XR - 0.13, sy + 0.015 + k * 0.012, 2.45)):
-                    g.lathe('cloth', [(0.0, 0.0), (0.08, 0.0), (0.1, 0.012)], seg=16)
+    P.place('cabin_interior', 'brass_pan_01', XR - 0.13, sy + 0.014, 2.45, ry=1.2, s=0.8)
     P.place('cabin_interior', 'metal_jug', XR - 0.13, sy + 0.014, 2.75, ry=0.6, s=0.8)
     P.place('cabin_interior', 'pot_enamel_01', XR - 0.14, sy + 0.014, 2.95, ry=-0.4, s=0.8)
-    rec.hit('drysink', (x0 + x1) / 2, h + 0.1, (z0 + z1) / 2, (x1 - x0) / 2, 0.12, (z1 - z0) / 2, label='Look', say="Lake water in the pail. Boil it first, Pépère's rule.")
 
 
 # ---------------------------------------------------------------------------------------------- rug, lantern, misc
-def rug(g, rx, rz, a=0.85, b=0.55):
-    """an oval braided rag rug: concentric braids (texture rows) around the centre"""
-    rings = 16
-    seg = 48
+def rug(g, rx, rz, a=0.85, b=0.6):
+    """a woven wool rug lying a little crooked, its edges rolled down to the boards"""
+    n, m = 34, 24
     V, UV, Fc = [], [], []
-    for i in range(rings + 1):
-        t = i / rings
-        for j in range(seg + 1):
-            th = j / seg * TAU
-            ra, rb = a * t, b * t
-            if i == 0:
-                ra, rb = 0.0, 0.0
-            V.append((rx + math.cos(th) * ra, F + 0.006 + (0.004 if i < rings else 0.0), rz + math.sin(th) * rb))
-            UV.append((j / seg * 6, 1 - t))
-    W_ = seg + 1
-    for i in range(rings):
-        for j in range(seg):
-            q = i * W_ + j
-            Fc.append((q, q + 1, q + 1 + W_, q + W_))
+    for i in range(n + 1):
+        for j in range(m + 1):
+            u, v = i / n, j / m
+            x, z = (u - 0.5) * 2 * a, (v - 0.5) * 2 * b
+            e = min(u, 1 - u, v, 1 - v) * min(2 * a, 2 * b)
+            y = F + 0.012 - 0.008 * max(0.0, 1 - e / 0.03) + 0.003 * vnoise2(x * 4, z * 4, 5)
+            c, s_ = math.cos(0.12), math.sin(0.12)
+            V.append((rx + c * x + s_ * z, y, rz - s_ * x + c * z)); UV.append((u * 2, v))
+    for i in range(n):
+        for j in range(m):
+            q = i * (m + 1) + j
+            Fc.append((q, q + 1, q + m + 2, q + m + 1))
     with g.rect(CL['rug'], 0.0):
         g.add('cloth', V, Fc, UV, smooth=True)
 
@@ -842,10 +801,10 @@ def misc(g, rec):
             with g.at(T(tx, ty - 0.115, tz - 0.016)):
                 g.lathe('cloth', [(0.0, 0.0), (0.0035, 0.0), (0.0035, 0.22)], seg=6)
     rec.anchor('thermometer', tx, ty, tz - 0.02, math.pi)
-    # calendar on the right wall by the dry sink
-    with g.rect(CL['calendar'], 0.0):
-        with g.at(T(XR - 0.015, F + 1.55, 0.6) @ Ry(-math.pi / 2)):
-            g.box('cloth', 0.26, 0.38, 0.003, faces={'pz'})
+    # a letter tacked up by the dry sink
+    with g.rect(CL['letter_a'], 0.0):
+        with g.at(T(XR - 0.015, F + 1.55, 0.6) @ Ry(-math.pi / 2) @ Rz(0.04)):
+            g.box('cloth', 0.2, 0.26, 0.002, faces={'pz'})
     rec.anchor('calendar', XR - 0.02, F + 1.55, 0.6, -math.pi / 2)
     # a water bucket and the axe by the door, a pack basket
     P.place('cabin_interior', 'wooden_bucket_02', 2.05, F, 2.75, ry=0.2, s=0.75)
@@ -870,7 +829,6 @@ def build(g, rec):
         drysink(g, rec)
         rug(g, 0.15, 0.35)
         lanterns(g, rec, tbl)
-        drying_line(g, rec)
         misc(g, rec)
         rec.node = 'cabin_shell'
     nodes['drawer_1'] = {'origin': [0.72 + 0.22, F + 0.74 - 0.15, ZFR - 0.03 - 0.55 + 0.25], 'axis': [0, 0, -1], 'travel': 0.28}

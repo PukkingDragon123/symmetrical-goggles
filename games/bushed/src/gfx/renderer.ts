@@ -6,10 +6,12 @@
 //      trees), and analytic in-scatter halos around practical lights (lanterns, windows, campfires)
 //   2. shafts: sky/sun mask at quarter res, radial blur toward the sun (light streaming past the treeline)
 //   3. bloom: soft-knee bright-pass at quarter res, blurred at 1/4, 1/8 and 1/16 (tight core + wide glow)
-//   4. composite at internal res: lake reflections (screen-space ray march, sky probe fallback, Fresnel, wind
-//      roughness), atmosphere, sun-tinted aerial perspective (Mie glow), shafts, bloom, filmic tone map, grade
-//      (exposure, contrast, lift/gamma/gain, split toning, saturation), vignette, fine film grain (pixel-art look:
-//      ordered dither + quantise)
+//   4. composite at internal res: SSAO (half res, depth-aware blur), lake reflections (screen-space ray march, sky
+//      probe fallback, Fresnel, wind roughness, the sun's glitter path), aerial perspective toward the horizon sky,
+//      atmosphere, Mie glow, shafts, bloom, eye adaptation (mean log luminance, part of the way), AgX tone map with a
+//      print-film S-curve (the pixel-art look: its old filmic curve), grade (exposure, contrast, lift/gamma/gain,
+//      white balance, saturation), vignette, fine grain (pixel-art look: ordered dither + quantise)
+//   The world's environment is the sky probe prefiltered into a PMREM (updateEnvironment): sky image-based light.
 //   5. motion blur (inside the composite, before the lake / atmosphere / tone map): camera blur from the depth buffer
 //      reprojected with last frame's view-projection, per-object blur for tracked movers (the Jeep, the trailer,
 //      anything passed to trackMotion) from a small velocity pass; the viewmodel and the DOM HUD never smear
@@ -149,6 +151,21 @@ export class Renderer {
   private mLum: THREE.ShaderMaterial;
   private mAdapt: THREE.ShaderMaterial;
   private lumFresh = true;
+  // screen-space ambient occlusion (half res) + its depth-aware blur
+  private aoRT!: THREE.WebGLRenderTarget;
+  private aoRT2!: THREE.WebGLRenderTarget;
+  private mSSAO: THREE.ShaderMaterial;
+  private mAOBlur: THREE.ShaderMaterial;
+  /** ambient occlusion strength cap (contact shadows under logs, at trunk feet, in the cabin's corners; the preset's
+   *  `ao` decides, this caps it); 0 = off */
+  ao = 1;
+  // sky image-based lighting: the sky probe prefiltered (PMREM) every few frames, set as the world's environment
+  private pmrem: THREE.PMREMGenerator | null = null;
+  private envRT: THREE.WebGLRenderTarget | null = null;
+  private envAt = -1e9;
+  private envSun = new THREE.Vector3();
+  /** how strongly the sky lights and reflects in standard materials (the hemisphere light carries the rest) */
+  envIntensity = 0.55;
   /**
    * eye adaptation (the full-resolution look): the exposure follows the scene's mean brightness part of the way, so
    * the deep forest at dusk is not a black hole and an open lake at noon does not burn. `adapt` 0..1 = how much of
@@ -191,13 +208,17 @@ export class Renderer {
       vertexShader: VERT,
       fragmentShader: /* glsl */`
         ${SKY_GLSL}
+        uniform vec3 uGroundCol;
         varying vec2 vUv;
         void main() {
           float az = (vUv.x - 0.5) * 6.2831853, el = (vUv.y - 0.5) * 3.14159265;
           vec3 d = vec3(cos(el) * cos(az), sin(el), cos(el) * sin(az));
-          gl_FragColor = vec4(skyColor(d, 0.0), 1.0);
+          vec3 c = skyColor(d, 0.0);
+          // below the horizon: the lit forest floor (the image-based light's bounce; reflections never look down)
+          c = mix(c, uGroundCol, smoothstep(0.0, -0.2, d.y));
+          gl_FragColor = vec4(c, 1.0);
         }`,
-      uniforms: SKY_UNIFORMS,
+      uniforms: { ...SKY_UNIFORMS, uGroundCol: { value: new THREE.Color(0.05, 0.045, 0.03) } },
       depthTest: false, depthWrite: false,
     });
 
@@ -374,14 +395,16 @@ export class Renderer {
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogCol; uniform vec3 uLightDir; uniform vec3 uLightCol; uniform vec4 uLake;
         uniform float uExposure; uniform vec3 uLift; uniform vec3 uGamma; uniform vec3 uGain; uniform float uSat; uniform float uWarm; uniform float uCon;
         uniform float uVig; uniform float uGrain; uniform float uShafts; uniform float uBloom; uniform float uMie; uniform float uQuant;
-        uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial;
+        uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
+        uniform sampler2D tAO; uniform float uAO;
         uniform mat4 uPrevVP; uniform float uMB; uniform float uMBMax; uniform sampler2D tVel; uniform float uVelOn;
         varying vec2 vUv;
         ${COMMON}
         ${WATER_GLSL}
         float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + uFrame * 0.618) * 43758.5453); }
+        ${THREE.ShaderChunk.tonemapping_pars_fragment}
         vec3 filmic(vec3 x) {
-          // ACES (Narkowicz) with a gentle shoulder
+          // pixel-art look: ACES (Narkowicz) with a gentle shoulder
           x *= 0.9;
           return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
         }
@@ -412,7 +435,7 @@ export class Renderer {
           vec2 uv = px / uRes;
           // subtle chromatic fringing toward the edges
           vec2 cc = uv - 0.5;
-          float ca = dot(cc, cc) * 0.0035;
+          float ca = dot(cc, cc) * 0.002;
           vec4 src = texture2D(tColor, uv);
           vec3 col;
           col.r = texture2D(tColor, uv + cc * ca).r;
@@ -463,6 +486,9 @@ export class Renderer {
               col = acc / tw;
             }
           }
+
+          // ---- ambient occlusion: contact darkening in the creases of the world (not the sky, not the viewmodel)
+          if (uAO > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(1.0, texture2D(tAO, uv).r, uAO);
 
           // ---- lake: the water material marks its pixels with alpha < 1 (alpha = its opacity)
           vec3 wp = uCamPos + rd * dist;
@@ -533,14 +559,26 @@ export class Renderer {
           }
           // contrast in log space around mid grey (the shoulder handles the highlights)
           col = 0.18 * pow(max(col, vec3(1e-5)) / 0.18, vec3(uCon));
-          col = filmic(col);
+          // photographic: AgX (film-like highlight roll-off, no hue skews in the sunset), a touch of contrast and
+          // saturation back ("punchy"); the pixel-art look keeps its old curve
+          if (uPhoto > 0.5) {
+            col = AgXToneMapping(col * 1.1);
+            float al = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            col = mix(vec3(al), col, 1.12);
+            col = max(col, 0.0);
+            // a gentle print-film S-curve in display space (AgX alone reads flat): deeper shadows, brighter mids
+            vec3 dc = pow(col, vec3(1.0 / 2.2));
+            dc = mix(dc, dc * dc * (3.0 - 2.0 * dc), 0.28);
+            col = pow(dc, vec3(2.2));
+          } else col = filmic(col);
           // grade
           col = pow(max(col, 0.0), 1.0 / uGamma);
           col = col * uGain + uLift * (1.0 - col);
           float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           // split toning: warm highlights / teal shadows by day, blue shadows at night (firelight stays orange)
-          col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l);
-          col += (0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
+          // (photographic: a light white-balance style warmth only, no stylised teal shadows)
+          col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.45 : 1.0);
+          col += (uPhoto > 0.5 ? 0.1 : 0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
           col = max(col, 0.0);
           l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           col = mix(vec3(l), col, uSat);
@@ -575,7 +613,8 @@ export class Renderer {
         uGain: { value: new THREE.Vector3(1, 1, 1) }, uSat: { value: 1 }, uWarm: { value: 0 }, uCon: { value: 1 },
         uVig: { value: 0.3 }, uGrain: { value: 0.04 },
         uShafts: { value: 0.6 }, uBloom: { value: 0.5 }, uMie: { value: 0.6 }, uQuant: { value: 48 },
-        uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 },
+        uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 }, uPhoto: { value: 1 }, toneMappingExposure: { value: 1 },
+        tAO: { value: null }, uAO: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
       },
       defines: { MB_TAPS: 10 },
@@ -693,6 +732,68 @@ export class Renderer {
       uniforms: { tPrev: { value: null }, tNow: { value: null }, uRate: { value: 1 } },
       depthTest: false, depthWrite: false,
     });
+    // ---- SSAO: view-space positions from depth, 12 hemisphere taps around the surface normal (rotated per pixel),
+    // range-checked so a tree in front of a far hill does not darken it. out: r = visibility, g = view depth
+    this.mSSAO = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tDepth; uniform mat4 uProj; uniform mat4 uInvProj; uniform vec2 uRes; uniform float uRadius;
+        varying vec2 vUv;
+        vec3 vpos(vec2 uv) { float d = texture2D(tDepth, uv).r; vec4 p = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
+        float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+        void main() {
+          float d = texture2D(tDepth, vUv).r;
+          if (d > 0.99999 || d < ${VM_DEPTH.toFixed(3)}) { gl_FragColor = vec4(1.0, -1e4, 0.0, 1.0); return; }
+          vec3 P = vpos(vUv);
+          if (-P.z > 90.0) { gl_FragColor = vec4(1.0, P.z, 0.0, 1.0); return; }
+          vec2 px = 1.0 / uRes;
+          vec3 px1 = vpos(vUv + vec2(px.x, 0.0)), px0 = vpos(vUv - vec2(px.x, 0.0));
+          vec3 py1 = vpos(vUv + vec2(0.0, px.y)), py0 = vpos(vUv - vec2(0.0, px.y));
+          vec3 dx = abs(px1.z - P.z) < abs(P.z - px0.z) ? px1 - P : P - px0;
+          vec3 dy = abs(py1.z - P.z) < abs(P.z - py0.z) ? py1 - P : P - py0;
+          vec3 N = normalize(cross(dx, dy));
+          if (dot(N, -P) < 0.0) N = -N;
+          vec3 T = normalize(abs(N.y) < 0.95 ? cross(N, vec3(0.0, 1.0, 0.0)) : cross(N, vec3(1.0, 0.0, 0.0)));
+          vec3 B = cross(N, T);
+          float rad = uRadius * (1.0 + 0.01 * -P.z);
+          float rot = ign(gl_FragCoord.xy) * 6.2831853;
+          float occ = 0.0;
+          for (int i = 0; i < 12; i++) {
+            float t = (float(i) + 0.5) / 12.0;
+            float r = sqrt(t), a = float(i) * 2.3999632 + rot;
+            vec3 S = P + (T * (cos(a) * r) + B * (sin(a) * r) + N * (0.2 + 0.8 * (1.0 - t))) * rad * (0.25 + 0.75 * t);
+            vec4 c = uProj * vec4(S, 1.0);
+            vec2 suv = c.xy / c.w * 0.5 + 0.5;
+            if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) continue;
+            float sz = vpos(suv).z;
+            float range = smoothstep(0.0, 1.0, rad / max(abs(P.z - sz), 1e-3));
+            occ += step(S.z + 0.03 + 0.002 * -P.z, sz) * range;
+          }
+          float vis = 1.0 - occ / 12.0;
+          vis = mix(vis, 1.0, smoothstep(55.0, 90.0, -P.z));
+          gl_FragColor = vec4(vis, P.z, 0.0, 1.0);
+        }`,
+      uniforms: { tDepth: { value: null }, uProj: { value: new THREE.Matrix4() }, uInvProj: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2() }, uRadius: { value: 0.7 } },
+      depthTest: false, depthWrite: false,
+    });
+    this.mAOBlur = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tSrc; uniform vec2 uTexel; varying vec2 vUv;
+        void main() {
+          vec2 c = texture2D(tSrc, vUv).rg;
+          float acc = 0.0, tw = 0.0;
+          for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) {
+            vec2 s = texture2D(tSrc, vUv + vec2(float(i), float(j)) * uTexel).rg;
+            float w = 1.0 / (1e-3 + abs(s.y - c.y) / max(-c.y, 1.0) * 40.0);
+            w *= 1.0 - 0.1 * float(i * i + j * j);
+            acc += s.r * w; tw += w;
+          }
+          gl_FragColor = vec4(acc / max(tw, 1e-4), c.y, 0.0, 1.0);
+        }`,
+      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } },
+      depthTest: false, depthWrite: false,
+    });
     this.quad = fsQuad(this.mComp);
     this.scene.add(this.quad);
     this.resize();
@@ -739,6 +840,8 @@ export class Renderer {
       type: THREE.HalfFloatType, minFilter: near ? THREE.NearestFilter : THREE.LinearFilter, magFilter: near ? THREE.NearestFilter : THREE.LinearFilter, depthBuffer: false,
     });
     this.volRT = mk(this.w >> 1, this.h >> 1, true);
+    this.aoRT?.dispose(); this.aoRT2?.dispose();
+    this.aoRT = mk(this.w >> 1, this.h >> 1, true); this.aoRT2 = mk(this.w >> 1, this.h >> 1);
     this.qA = mk(this.w >> 2, this.h >> 2); this.qB = mk(this.w >> 2, this.h >> 2);
     this.eA = mk(this.w >> 3, this.h >> 3); this.eB = mk(this.w >> 3, this.h >> 3);
     this.sA = mk(this.w >> 4, this.h >> 4); this.sB = mk(this.w >> 4, this.h >> 4);
@@ -954,6 +1057,33 @@ export class Renderer {
     return true;
   }
 
+  /**
+   * sky image-based lighting: the sky probe (with the lit ground below the horizon) prefiltered into a PMREM and set
+   * as the world's environment, so every standard material gets the real sky's soft light and reflections. Rebuilt
+   * when the sun has moved a little or every few seconds (the clouds drift); not in the pixel-art look
+   */
+  private updateEnvironment(world: THREE.Scene): void {
+    if (this.lookPixel || this.envIntensity <= 0) { if (world.environment === this.envRT?.texture) world.environment = null; return; }
+    const moved = this.envSun.distanceToSquared(this.sunDir) > 0.0004;
+    if (this.envRT && !moved && this.frame - this.envAt < 240) { world.environment = this.envRT.texture; world.environmentIntensity = this.envIntensity; return; }
+    this.envAt = this.frame; this.envSun.copy(this.sunDir);
+    if (!this.pmrem) { this.pmrem = new THREE.PMREMGenerator(this.gl); }
+    // the bounce from below: the forest floor lit by the sun and the sky
+    const gc = this.mProbe.uniforms.uGroundCol.value as THREE.Color;
+    gc.copy(G.uSunCol.value).multiplyScalar(Math.max(0, G.uSunDir.value.y) * 0.05);
+    this.v3c.copy(G.uSkyHor.value).multiplyScalar(0.06);
+    gc.add(this.v3c);
+    gc.r *= 0.9; gc.g *= 0.85; gc.b *= 0.6;
+    this.pass(this.mProbe, this.probe);
+    this.probe.texture.mapping = THREE.EquirectangularReflectionMapping;
+    const prevTarget = this.gl.getRenderTarget();
+    this.envRT = this.pmrem.fromEquirectangular(this.probe.texture, this.envRT as THREE.WebGLCubeRenderTarget | null) as unknown as THREE.WebGLRenderTarget;
+    this.gl.setRenderTarget(prevTarget);
+    world.environment = this.envRT.texture;
+    world.environmentIntensity = this.envIntensity;
+  }
+  private v3c = new THREE.Color();
+
   render(world: THREE.Scene, camera: THREE.PerspectiveCamera, view?: THREE.Scene, viewCam?: THREE.Camera): void {
     const gl = this.gl;
     this.frame++;
@@ -976,6 +1106,7 @@ export class Renderer {
     G.uSkyProbe.value = this.probe.texture;
 
     const q = currentQuality();
+    this.updateEnvironment(world);
     this.scanLights(world);
     this.scheduleLamps(camera);
 
@@ -1003,6 +1134,20 @@ export class Renderer {
     if (this.hasPrev && (camera.position.distanceTo(this.prevCamPos) > 4 || this.v3b.dot(this.prevCamDir) < 0.6)) this.hasPrev = false;
     const mbOn = motionBlur.on && motionBlur.strength > 0.01;
     const velOn = mbOn && this.velocityPass(world, camera);
+
+    // ambient occlusion (full-resolution look)
+    const aoAmt = Math.min(this.ao, q.ao ?? this.ao);
+    const aoOn = !this.lookPixel && aoAmt > 0;
+    if (aoOn) {
+      const su = this.mSSAO.uniforms;
+      su.tDepth.value = this.rt.depthTexture;
+      su.uProj.value.copy(camera.projectionMatrix); su.uInvProj.value.copy(camera.projectionMatrixInverse);
+      su.uRes.value.set(this.aoRT.width, this.aoRT.height);
+      this.pass(this.mSSAO, this.aoRT);
+      this.mAOBlur.uniforms.tSrc.value = this.aoRT.texture;
+      this.mAOBlur.uniforms.uTexel.value.set(1 / this.aoRT.width, 1 / this.aoRT.height);
+      this.pass(this.mAOBlur, this.aoRT2);
+    }
 
     // eye adaptation (full-resolution look only): measure, then blend toward it (a cut or a fresh start snaps)
     const adaptOn = !this.lookPixel && this.adapt > 0;
@@ -1091,6 +1236,8 @@ export class Renderer {
     u.uBloom.value = g.bloom; u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1);
     u.uQuant.value = this.lookPixel ? (g.quant > 0 ? g.quant : 48) : 0;
     u.uAerial.value = g.aerial ?? 0;
+    u.uPhoto.value = this.lookPixel ? 0 : 1;
+    u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
     // (the night keeps its darkness: less adaptation and at most a stop and a half up)
     const dark = G.uDarkness.value;
     u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.4 * dark) : 0; u.uAdaptKey.value = this.adaptKey;

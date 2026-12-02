@@ -8,7 +8,7 @@ import { SPECIES, type SpeciesId, type RGB } from './species';
 import { look } from '../game/quality';
 
 /**
- * the painterly HD bark set (tools/look/hd_textures.py: Poly Haven scans, full colour, softly painted, 380-400 px/m)
+ * the photoreal HD bark set (tools/look/hd_textures.py: Poly Haven scans, full colour, unstylised, 380-400 px/m)
  * and the metres one tile of it covers. The geometry's UVs are laid out for SPECIES[s].barkTile, so the texture's
  * repeat maps one onto the other. The opt-in pixel-art look keeps the old palette textures.
  */
@@ -33,7 +33,7 @@ export function barkNormal(species: SpeciesId): THREE.Texture {
   return loadTex(`trees/bark_${species}_n.png`, { repeat: true, srgb: false });
 }
 
-/** foliage atlas: 2 x 4 cells (256 x 128 texels; the painterly HD set 512 x 256, soft alpha); alpha-cut (alphaTest 0.5) */
+/** foliage atlas: 2 x 4 cells (256 x 128 texels; the HD set 512 x 256, full colour, soft alpha); alpha-cut (alphaTest 0.5) */
 export function foliageTexture(species: SpeciesId): THREE.Texture {
   return loadTex(`trees/foliage_${species}${look.pixelArt ? '' : '_hd'}.png`, {});
 }

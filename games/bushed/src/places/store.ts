@@ -19,6 +19,7 @@ import { hingedDoor, registerInteractable } from '../game/interact';
 import { ITEMS } from '../game/items';
 import { buildProduct, productSize, writeSplit } from './products';
 import { ShelfStock } from './packaging/shelf'; // r7-pack
+import { photorealStore } from './packaging/storepbr'; // r7-pack
 import { SIGNS, ensurePrintMats } from './signs';
 import { ensureStoreMats, setGlow, PUV, PSUB } from './store/print';
 import { G } from '../gfx/globals';
@@ -957,6 +958,7 @@ export async function buildStore(): Promise<Place> {
   }
   group.add(mesh);
   await Promise.all(pending);
+  photorealStore(group); // r7-pack: scanned PBR wood, paint and tin on the store's own meshes
 
   // ---- pickups: every stocked product (and hung tool) is a 'pickup' with userData.itemId
   for (const { obj, itemId } of stockList) {

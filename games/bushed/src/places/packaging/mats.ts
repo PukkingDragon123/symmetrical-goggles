@@ -81,6 +81,15 @@ function nightAware(m: THREE.MeshStandardMaterial, irr = 0.45): THREE.MeshStanda
   return m;
 }
 
+/** give a loaded material (scans, PBR store surfaces) the store-probe reflections that fade at night */
+export function envLit<T extends THREE.MeshStandardMaterial>(m: T, irr = 0.45, intensity = 0.8): T {
+  m.envMap = packagingEnv();
+  m.envMapIntensity = intensity;
+  nightAware(m, irr);
+  m.needsUpdate = true;
+  return m;
+}
+
 export function packTex(): { map: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture } {
   const hi = qualityHigh();
   return {
@@ -97,7 +106,7 @@ export function ensurePackMats(): void {
   const t = packTex();
   const e = packagingEnv();
   const pk = (name: string, side: THREE.Side) => nightAware(new THREE.MeshStandardMaterial({
-    name, map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: t.orm, metalnessMap: t.orm,
+    name, map: t.map, normalMap: t.normal, normalScale: new THREE.Vector2(1.15, 1.15), roughnessMap: t.orm, metalnessMap: t.orm,
     roughness: 1, metalness: 1, envMap: e, envMapIntensity: 0.9, side,
   }));
   defineMat('pk', pk('pack', THREE.FrontSide));

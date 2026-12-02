@@ -243,7 +243,7 @@ export class Flocks {
       return true;
     }
     // songbirds and crows: a group on the ground or in a tree
-    const n = Math.min(Math.round(rnd(sp.group[0], sp.group[1]) * clamp(w.density, 0.5, 1.2)), fm.capacity - fm.count - this.countOf(id));
+    const n = Math.min(Math.round(rnd(sp.group[0], sp.group[1]) * clamp(w.density, 0.5, 1.2)), fm.capacity - this.countOf(id));
     if (n < 1) return false;
     const ground = life === 'ground' || (life === 'corvid' && Math.random() < 0.6) || (id === 'grosbeak' && Math.random() < 0.25);
     const g = this.newGroup(sp, this._w.set(at.x, 0, at.z));

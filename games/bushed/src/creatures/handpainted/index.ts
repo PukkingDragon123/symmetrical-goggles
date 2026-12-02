@@ -69,6 +69,7 @@ function pump() {
     if (j.job.pos) tr.push(j.job.pos.buffer as ArrayBuffer);
     if (j.job.uv) tr.push(j.job.uv.buffer as ArrayBuffer);
     if (j.job.index) tr.push(j.job.index.buffer as ArrayBuffer);
+    if (j.job.detail) tr.push(j.job.detail.data.buffer as ArrayBuffer);
     w.postMessage({ id: j.id, job: j.job }, tr);
   }
 }
@@ -130,7 +131,30 @@ function geometry(req: PaintReq): { pos: Float32Array; uv: Float32Array; index: 
   return { pos, uv, index: ix };
 }
 
-/** set a creature page's filtering: smooth (painterly) unless the opt-in pixel look is on */
+// ---- the photographed detail (assets/textures/creatures/detail_*.png: high-passed luminance, 128 = none)
+const details = new Map<string, Promise<{ data: Uint8Array; W: number; H: number } | null>>();
+function detailFor(name: string | null): Promise<{ data: Uint8Array; W: number; H: number } | null> {
+  if (!name) return Promise.resolve(null);
+  let p = details.get(name);
+  if (!p) {
+    p = fetch(new URL('assets/textures/creatures/detail_' + name + '.png', document.baseURI).href)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => createImageBitmap(b))
+      .then((im) => {
+        const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+        const cx = cv.getContext('2d', { willReadFrequently: true })!; cx.drawImage(im, 0, 0);
+        const d = cx.getImageData(0, 0, im.width, im.height).data, out = new Uint8Array(im.width * im.height);
+        for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
+        return { data: out, W: im.width, H: im.height };
+      })
+      .catch((e) => { console.warn('[handpaint] detail', name, e); return null; });
+    details.set(name, p);
+  }
+  // each job gets its own copy (the worker takes ownership of what it is sent)
+  return p.then((d) => (d ? { data: d.data.slice(), W: d.W, H: d.H } : null));
+}
+
+/** set a creature page's filtering: smooth unless the opt-in pixel look is on */
 export function creatureFilter(t: THREE.Texture, color: boolean): THREE.Texture {
   t.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
@@ -154,7 +178,8 @@ export function paintedMaps(src: THREE.Texture, sdSrc: THREE.Texture | null, req
   const geo = geometry(req);
   pending++;
   const t0 = performance.now();
-  const done = run({ col: cp.data, W: cp.W, H: cp.H, sd: sp ? sp.data : null, sW: sp?.W ?? 0, sH: sp?.H ?? 0, pos: geo?.pos ?? null, uv: geo?.uv ?? null, index: geo?.index ?? null, opts: req.opts ?? {} })
+  const done = detailFor(req.opts?.detail ?? null)
+    .then((detail) => run({ col: cp.data, W: cp.W, H: cp.H, detail, sd: sp ? sp.data : null, sW: sp?.W ?? 0, sH: sp?.H ?? 0, pos: geo?.pos ?? null, uv: geo?.uv ?? null, index: geo?.index ?? null, opts: req.opts ?? {} }))
     .then((o) => {
       (map.image.data as Uint8Array).set(o.col); map.needsUpdate = true;
       if (sd && o.sd) { (sd.image.data as Uint8Array).set(o.sd); sd.needsUpdate = true; }

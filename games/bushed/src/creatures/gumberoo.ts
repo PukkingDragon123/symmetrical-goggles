@@ -136,7 +136,7 @@ export class Gumberoo {
   constructor(o: { pos?: THREE.Vector3; heading?: number; model?: GumberooModel } = {}) {
     const m = o.model ?? gumberooModel(); this.model = m;
     this.skel = new Skel(m.bones);
-    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xffc060, paint: { geo: m.geo, opts: { style: 'scales', bead: 0.007 }, name: 'gumberoo' } }); this.fx = fx;
+    const { mat, depth, fx } = creatureMaterial(m.tex, m.sd, { shineCol: 0xffc060, paint: { geo: m.geo, opts: { style: 'scales', bead: 0.007, detail: 'skin', detailScale: 0.12 }, name: 'gumberoo' } }); this.fx = fx;
     this.mesh = this.skel.mesh(m.geo, mat); this.mesh.castShadow = true; this.mesh.receiveShadow = true; this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false;
     this.object.add(this.mesh); this.object.name = 'Gumberoo';
     this.anim = new Animator(gumberooClips(this.skel.defs), this.skel.bones.length, 4);

@@ -14,7 +14,9 @@ import { LABELS, ensurePrintMats } from './signs';
 import { defineMat, placeMat } from './kit';
 import { ensurePackMats } from './packaging/mats';
 import { rectUV, flat, bandBox } from './packaging/forms';
+import { ensureFabricMats } from './packaging/storepbr';
 import { PACKAGED, PACKAGED_DECOR } from './packaging/goods';
+import { collectScans, attachScans, slotBounds, scan, type ScanSlot } from './packaging/scans';
 
 type Rect = [number, number, number, number];
 const L = (k: string): Rect => LABELS.uv(k);
@@ -470,23 +472,24 @@ const BUILD: Record<string, Builder> = {
     ext(barShape(0.058, 0.027), 0.012, steel, 'lab_metal', 0.06);
   },
   sleeping_bag(ms) {
-    // a rolled wool bag in buffalo check, grey lining spiral at the ends, two leather straps, a tag
+    // a rolled wool bag (scanned herringbone wool, red shell, oatmeal lining at the ends), two leather straps, a tag
+    ensureFabricMats();
     const len = 0.42, r = 0.12;
     ms.pushT(-len / 2, r, 0, 0, 0, 0);
-    log(ms, len, r, { seed: 77, seg: 16, ring: 0.1, taper: 0, bend: 0, lump: 0.02, capA: -1, capB: -1, matFor: () => 'blanket' });
+    log(ms, len, r, { seed: 77, seg: 16, ring: 0.1, taper: 0, bend: 0, lump: 0.02, capA: -1, capB: -1, matFor: () => 'pbr_wool_red' });
     ms.pop();
     for (const s of [-1, 1]) {
       // spiral end: concentric rings alternating blanket / lining
       ms.pushT(s * len / 2, r, 0, 0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);
-      for (let k = 0; k < 5; k++) {
-        const r0 = r * (1 - k / 5), r1 = r * (1 - (k + 1) / 5);
-        lathe(ms, k % 2 ? 'wool_grey' : 'blanket', [[r0, 0.004 * (k % 2)], [r1, 0.004 * ((k + 1) % 2)]], 16);
+      for (let k = 0; k < 8; k++) {
+        const r0 = r * (1 - k / 8), r1 = r * (1 - (k + 1) / 8);
+        lathe(ms, k % 2 ? 'pbr_wool' : 'pbr_wool_red', [[r0, -0.006 * (k % 2) - 0.001 * k], [(r0 + r1) / 2, 0.002 - 0.001 * k], [r1, -0.006 * ((k + 1) % 2) - 0.001 * k]], 24);
       }
       ms.pop();
       // strap
       const pts: THREE.Vector3[] = [];
       for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; pts.push(V(s * 0.12, r + Math.cos(a) * (r + 0.006), Math.sin(a) * (r + 0.006))); }
-      tube(ms, 'leather', pts, 0.008, 4, { closed: true });
+      tube(ms, 'pbr_leather', pts, 0.009, 6, { closed: true });
       boxAt(ms, 'galv', s * 0.12, r * 2 + 0.006, 0, 0.03, 0.006, 0.03);
     }
     const t = L('bag_tag');
@@ -495,72 +498,30 @@ const BUILD: Record<string, Builder> = {
     ms.pop();
   },
   backpack(ms) {
-    // waxed canvas rucksack: body, top flap with leather straps and buckles, front pocket, shoulder straps
-    const cv = L('canvas_green');
-    ms.pushT(0, 0.25, 0);
-    pouch(ms, 'lab', 0.34, 0.5, 0.18, 0.03, cv, cv, cv, { seg: 4 });
-    ms.pop();
-    // front pocket
-    ms.pushT(0, 0.17, 0.115);
-    pouch(ms, 'lab', 0.24, 0.16, 0.06, 0.012, cv, cv, cv, { seg: 3 });
-    ms.pop();
-    // flap: a curved sheet from the back top over the front
-    {
-      const pts: THREE.Vector3[][] = [];
-      const prof: [number, number][] = [[-0.09, 0.5], [0.0, 0.53], [0.09, 0.51], [0.12, 0.44], [0.13, 0.33]];
-      for (const [z, y] of prof) {
-        const row: THREE.Vector3[] = [];
-        for (let k = 0; k <= 6; k++) row.push(V(-0.18 + 0.36 * (k / 6), y, z));
-        pts.push(row);
-      }
-      for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < 6; k++) {
-        const a = pts[i][k], b = pts[i][k + 1], c = pts[i + 1][k + 1], d = pts[i + 1][k];
-        const uv = (p: THREE.Vector3): [number, number] => [cv[0] + (cv[2] - cv[0]) * (p.x + 0.18) / 0.36, cv[1] + (cv[3] - cv[1]) * (p.y - 0.3) / 0.25];
-        ms.quad('lab_ds', a, d, c, b, uv(a), uv(d), uv(c), uv(b));
-      }
-    }
-    // straps over the flap with buckles
-    for (const x of [-0.09, 0.09]) {
-      tube(ms, 'leather', [V(x, 0.53, -0.08), V(x, 0.545, 0.0), V(x, 0.525, 0.1), V(x, 0.44, 0.135), V(x, 0.26, 0.15)], 0.009, 4);
-      boxAt(ms, 'galv', x, 0.3, 0.155, 0.03, 0.025, 0.006);
-    }
-    // shoulder straps on the back
-    for (const x of [-0.08, 0.08]) tube(ms, 'leather', [V(x, 0.48, -0.09), V(x * 1.4, 0.36, -0.13), V(x * 1.6, 0.12, -0.12), V(x * 1.5, 0.04, -0.09)], 0.012, 4);
-    const pt = L('leather_patch');
-    ms.pushT(0, 0.4, 0.137, 0, -0.35);
-    ms.quad('lab', V(-0.04, -0.024, 0), V(0.04, -0.024, 0), V(0.04, 0.024, 0), V(-0.04, 0.024, 0), [pt[0], pt[1]], [pt[2], pt[1]], [pt[2], pt[3]], [pt[0], pt[3]]);
-    ms.pop();
+    // a canvas rucksack (photogrammetry scan, packaging/scans.ts)
+    scan(ms, 'backpack', 0, 0, 0, 0);
   },
+
 
   // ---------------------------------------------------------------- groceries (src/game/cooking/groceries.png)
   onions(ms, r) {
-    // three yellow onions, a paper tag tied on with twine
+    // three yellow onions (Poly Haven scan), a paper tag tied on with twine
     ensureGroceryMats();
-    const spots: [number, number, number, number][] = [[-0.035, 0, 0.0, 1], [0.035, 0, 0.01, 0.95], [0.0, 0.05, -0.028, 0.9]];
-    for (const [x, y, z, s] of spots) {
-      ms.pushT(x, y + 0.04 * s, z, r.range(0, 6), r.range(-0.4, 0.4) + Math.PI / 2 - 0.3, 0);
-      ms.pushT(0, -0.04 * s, 0);
-      onionBulb(ms, s);
-      ms.pop(); ms.pop();
-    }
-    ms.pushT(0.02, 0.06, 0.05, 0.3, -0.4);
+    const spots: [number, number, number, number][] = [[-0.034, 0, 0.0, 1], [0.033, 0, 0.012, 0.95], [0.0, 0.05, -0.012, 0.9]];
+    for (const [x, y, z, s] of spots) scan(ms, 'onion', x, y, z, r.range(0, 6), r.range(-0.25, 0.25), r.range(-0.25, 0.25), s);
+    ms.pushT(0.03, 0.05, 0.05, 0.3, -0.4);
     quadR(ms, 'groc', 0.045, 0.024, GR('onion_tag'));
     ms.pop();
   },
   carrots(ms, r) {
-    ensureGroceryMats();
-    for (let k = 0; k < 4; k++) {
-      ms.pushT(-0.1, 0.014 + (k === 3 ? 0.022 : 0), (k - 1.5) * 0.026 * (k === 3 ? 0 : 1), r.range(-0.12, 0.12));
-      carrot(ms, 0.16 + r.range(-0.015, 0.01), r);
-      ms.pop();
-    }
+    // a bunch of carrots (photogrammetry scan)
+    scan(ms, 'carrot', 0, 0, 0, r.range(-0.2, 0.2));
+    scan(ms, 'carrot', 0.012, 0.028, 0.018, 0.35 + r.range(-0.1, 0.1), 0, 0.12);
   },
   garlic(ms) {
-    ensureGroceryMats();
-    garlicBulb(ms);
-    ms.pushT(0.05, 0, 0.012, 1.2);
-    garlicBulb(ms, 0.9);
-    ms.pop();
+    // two bulbs of garlic (photogrammetry scan)
+    scan(ms, 'garlic', -0.02, 0, 0, 0.4);
+    scan(ms, 'garlic', 0.035, 0, 0.012, 2.1, 0.15, 0, 0.92);
   },
   wild_onion(ms, r) {
     // a bunch of wild onions (slender white bulbs, long flat leaves) tied with a grass stem
@@ -713,8 +674,10 @@ function genId(id: string): string {
 
 const cache = new Map<string, THREE.Group>();
 const sizes = new Map<string, [number, number, number]>();
+const slotsOf = new Map<string, ScanSlot[]>();
 
-/** a new Object3D of the product (meshes share geometry + materials with every other copy) */
+/** a new Object3D of the product (meshes share geometry + materials with every other copy). Photoscanned parts
+ *  (packaging/scans.ts) arrive with their glb: userData.ready settles when the copy is complete. */
 export function buildProduct(id: string): THREE.Object3D {
   ensurePrintMats();
   const gid = genId(id);
@@ -722,19 +685,30 @@ export function buildProduct(id: string): THREE.Object3D {
   if (!proto) {
     const b = BUILD[gid];
     const ms = new Mesher();
-    if (b) b(ms, new Rand(gid.length * 131));
-    else boxAt(ms, 'board_warm', 0, 0.05, 0, 0.1, 0.1, 0.1);
+    const slots = collectScans(() => {
+      if (b) b(ms, new Rand(gid.length * 131));
+      else boxAt(ms, 'board_warm', 0, 0.05, 0, 0.1, 0.1, 0.1);
+    });
     proto = ms.build({ name: gid });
     proto.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
     cache.set(gid, proto);
-    const bb = new THREE.Box3().setFromObject(proto);
+    slotsOf.set(gid, slots);
+    const bb = slotBounds(slots, new THREE.Box3().setFromObject(proto));
     const s = bb.getSize(new THREE.Vector3());
     sizes.set(gid, [s.x, s.y, s.z]);
   }
   const o = proto.clone(true);
   o.name = id;
   o.userData = { itemId: ITEMS[id] ? id : Object.values(ITEMS).find((it) => it.model === `gen:${gid}`)?.id ?? id, product: gid };
+  o.userData.ready = attachScans(o, slotsOf.get(gid) ?? []);
   return o;
+}
+
+/** the photoscanned parts of a product (for instancing) */
+export function productScans(id: string): ScanSlot[] {
+  const gid = genId(id);
+  if (!slotsOf.has(gid)) buildProduct(id);
+  return slotsOf.get(gid) ?? [];
 }
 
 /** [w, h, d] metres */

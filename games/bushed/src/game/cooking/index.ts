@@ -470,6 +470,8 @@ export class CookingStation extends Station {
     this.root.add(this.board);
     loadProp('wooden_cutting_board').then((o) => { this.board.add(o); }).catch(() => {});
     this.knife = buildKnife();
+    // photoreal: the scanned fillet knife (Poly Haven) in the hand-built knife's grip frame
+    dressWithScan(this.knife, 'fish_knife', (o) => fitTool(o, 0.2));
     this.turner = buildTurner();
     this.rest(this.knife, V3(0.42, COUNTER.y + 0.012, 0.23), new THREE.Euler(-Math.PI / 2, 0, -Math.PI / 2 + 0.08));
     this.rest(this.turner, V3(0.6, COUNTER.y + 0.01, 0.235), new THREE.Euler(-Math.PI / 2, 0, -Math.PI / 2 - 0.1));
@@ -3062,6 +3064,20 @@ const _v2 = new THREE.Vector2(), _v2zero = new THREE.Vector2();
 const _hd = new THREE.Vector3(), _hf = new THREE.Vector3(), _hs = new THREE.Vector3();
 const GRIP_KNOB = [0.7, 0.68, 0.6, 0.05, 0.1] as const;
 function how(pp: Pantry): string | undefined { return pp.ing?.how; }
+
+/**
+ * Swap a hand-built kitchen thing's look for a photo-scanned model (Poly Haven, CC0) once it loads: the built meshes
+ * that exist now are hidden (things the kitchen adds later, like liquid and food, stay), the scan goes in their place.
+ */
+function dressWithScan(group: THREE.Object3D, prop: string, fit: (o: THREE.Object3D) => THREE.Object3D): void {
+  const built = group.children.filter((c) => (c as THREE.Mesh).isMesh || c.type === 'Group');
+  loadProp(prop as never).then((o) => {
+    const f = fit(o.clone());
+    f.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+    for (const c of built) if (!c.userData.keep) c.visible = false;
+    group.add(f);
+  }).catch(() => { /* keep the built one */ });
+}
 
 /** dish models for the backpack and setDown: an enamel plate (or bowl, or mug) with a little of the food */
 export function cookedModels(g: Game): void {

@@ -4,9 +4,17 @@
 import { BOOG, paintBoog } from '../../phone/boog';
 
 let fontsP: Promise<void> | null = null;
-/** the sign painter's faces (OFL, public/assets/fonts): Alfa Slab One, Pacifico, Fredoka */
+/** the photo-scanned painted planks the wooden signs are painted on (public/assets/textures/town/boards.jpg) */
+let woodImg: HTMLImageElement | null = null;
+/** the sign painter's faces (OFL, public/assets/fonts): Alfa Slab One, Pacifico, Fredoka; and the sign board scan */
 export function loadTownFonts(): Promise<void> {
   fontsP ??= (async () => {
+    await new Promise<void>((res) => {
+      const im = new Image();
+      im.onload = () => { woodImg = im; res(); };
+      im.onerror = () => res();
+      im.src = 'assets/textures/town/boards.jpg';
+    });
     for (const [n, u] of [['AlfaSlab', 'assets/fonts/AlfaSlabOne.ttf'], ['Pacifico', 'assets/fonts/Pacifico.ttf'], ['Fredoka', 'assets/fonts/Fredoka.ttf']]) {
       try { const f = new FontFace(n, `url(${u})`); await f.load(); (document as unknown as { fonts: FontFaceSet }).fonts.add(f); } catch { /* fall back */ }
     }
@@ -32,15 +40,19 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
   const bg = g.createLinearGradient(0, 0, 0, o.h);
   bg.addColorStop(0, o.bg); bg.addColorStop(1, o.bg2 ?? o.bg);
   g.fillStyle = bg; g.fillRect(0, 0, o.w, o.h);
-  for (let i = 0; i < o.h * 1.5; i++) {
-    g.fillStyle = R() < 0.5 ? 'rgba(255,250,235,0.05)' : 'rgba(40,24,10,0.05)';
-    const y = R() * o.h;
-    g.fillRect(R() * o.w * 0.3 - 20, y, o.w * (0.4 + R() * 0.8), 1 + R() * 3);
-  }
-  if (o.grain !== false) {
-    // board seams
-    const seams = Math.max(1, Math.round(o.h / 90));
-    for (let k = 1; k < seams; k++) { g.fillStyle = 'rgba(30,18,8,0.25)'; g.fillRect(0, (k * o.h) / seams, o.w, 2); }
+  if (o.grain !== false && woodImg) {
+    // the paint lies on real planks: the scan, turned so the boards run across, multiplied under the colour
+    g.save();
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.9;
+    g.translate(o.w / 2, o.h / 2); g.rotate(Math.PI / 2);
+    const sc = Math.max(o.w, o.h) / Math.min(woodImg.width, woodImg.height) * 0.5;
+    const iw = woodImg.width * sc, ih = woodImg.height * sc;
+    for (let y = -o.w / 2 - ih; y < o.w / 2 + ih; y += ih) for (let x = -o.h / 2 - iw; x < o.h / 2 + iw; x += iw) g.drawImage(woodImg, x, y, iw, ih);
+    g.restore();
+  } else {
+    // metal: a faint brushed grain
+    for (let i = 0; i < o.h; i++) { g.fillStyle = R() < 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.03)'; g.fillRect(0, R() * o.h, o.w, 1); }
   }
   if (o.border) {
     const bw = o.borderW ?? Math.max(4, o.h * 0.05);
@@ -159,12 +171,17 @@ export function paintInterior(kind: InteriorKind, w = 256, h = 192, seed = 1): H
       break;
     }
   }
-  // the glass: a cool sky reflection sweeping across, grime in the corners
-  const rf = g.createLinearGradient(0, 0, w, h);
-  rf.addColorStop(0, 'rgba(190,210,230,0.32)'); rf.addColorStop(0.35, 'rgba(190,210,230,0.05)'); rf.addColorStop(0.55, 'rgba(255,255,255,0.12)'); rf.addColorStop(0.62, 'rgba(190,210,230,0.02)'); rf.addColorStop(1, 'rgba(120,130,140,0.2)');
-  g.fillStyle = rf; g.fillRect(0, 0, w, h);
+  // seen through dusty glass from the street: out of focus, dim, grime gathered in the corners (the reflection
+  // itself is the material's, from the sky)
+  const soft = document.createElement('canvas'); soft.width = w; soft.height = h;
+  const sg = soft.getContext('2d')!;
+  sg.filter = 'blur(2.5px)';
+  sg.drawImage(c, 0, 0);
+  g.clearRect(0, 0, w, h);
+  g.drawImage(soft, 0, 0);
+  g.fillStyle = 'rgba(8,6,4,0.35)'; g.fillRect(0, 0, w, h);
   const gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.max(w, h) * 0.7);
-  gr.addColorStop(0, 'rgba(80,70,60,0)'); gr.addColorStop(1, 'rgba(80,70,60,0.45)');
+  gr.addColorStop(0, 'rgba(70,64,56,0)'); gr.addColorStop(1, 'rgba(70,64,56,0.5)');
   g.fillStyle = gr; g.fillRect(0, 0, w, h);
   return c;
 }
@@ -177,7 +194,10 @@ export function paintAwning(a: string, b: string, w = 256, h = 128, seed = 3): H
   const R = rng(seed);
   const n = 10;
   for (let i = 0; i < n; i++) { g.fillStyle = i % 2 ? b : a; g.fillRect((i * w) / n, 0, w / n + 1, h); }
-  for (let i = 0; i < 400; i++) { g.fillStyle = R() < 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.07)'; g.fillRect(R() * w, R() * h, 1 + R() * 8, 1); }
+  // the weave of the duck canvas, then rain-dirt run down from the top and sun-fade on the slope
+  for (let y = 0; y < h; y += 2) { g.fillStyle = 'rgba(0,0,0,0.06)'; g.fillRect(0, y, w, 1); }
+  for (let x = 0; x < w; x += 2) { g.fillStyle = 'rgba(255,255,255,0.04)'; g.fillRect(x, 0, 1, h); }
+  for (let i = 0; i < 60; i++) { const x = R() * w; const dg = g.createLinearGradient(0, 0, 0, h); dg.addColorStop(0, 'rgba(60,50,40,0.12)'); dg.addColorStop(1, 'rgba(60,50,40,0)'); g.fillStyle = dg; g.fillRect(x, 0, 1 + R() * 3, h * (0.3 + R() * 0.6)); }
   const sh = g.createLinearGradient(0, 0, 0, h);
   sh.addColorStop(0, 'rgba(0,0,0,0.18)'); sh.addColorStop(0.5, 'rgba(0,0,0,0)'); sh.addColorStop(1, 'rgba(40,20,10,0.25)');
   g.fillStyle = sh; g.fillRect(0, 0, w, h);
@@ -202,11 +222,10 @@ export function paintWelcome(): HTMLCanvasElement {
     lines: [
       { text: 'Bienvenue à · Welcome to', font: 'IMFell, serif', size: 46, color: '#f0e4c4', y: 70 },
       { text: 'GROSNEZ', size: 150, color: '#f2c652', shade: '#14302a', y: 180, spacing: 6 },
-      { text: 'Pop. 412', font: 'IMFell, serif', size: 50, color: '#f0e4c4', y: 290, x: 300 },
-      { text: 'Home of BOOG', font: 'Pacifico, cursive', size: 64, color: '#f2c652', shade: '#14302a', y: 380, x: 330 },
-      { text: 'the Gentle Giant', font: 'IMFell, serif', size: 36, color: '#f0e4c4', y: 450, x: 330 },
+      { text: 'Pop. 412', font: 'IMFell, serif', size: 50, color: '#f0e4c4', y: 290 },
+      { text: 'Home of BOOG', font: 'Pacifico, cursive', size: 64, color: '#f2c652', shade: '#14302a', y: 380 },
+      { text: 'the Gentle Giant · le géant gentil', font: 'IMFell, serif', size: 36, color: '#f0e4c4', y: 450 },
     ],
-    draw: (g) => { g.save(); g.translate(660, 230); paintBoog(g, { pose: 'cheer', mouth: 1 }, 270); g.restore(); },
   });
 }
 
@@ -238,7 +257,11 @@ export function paintMural(): HTMLCanvasElement {
   g.fillStyle = 'rgba(236,226,196,0.92)'; g.fillRect(0, 0, 1024, 320);
   g.fillStyle = 'rgba(58,106,96,0.95)'; g.fillRect(14, 14, 996, 292);
   g.fillStyle = 'rgba(236,226,196,0.95)'; g.fillRect(24, 24, 976, 272);
-  g.save(); g.translate(30, 20); paintBoog(g, { pose: 'point', mouth: 0.5 }, 280); g.restore();
+  // a big pointing hand, the sign painter's way of saying 'this way'
+  g.save(); g.translate(150, 160); g.fillStyle = '#c98f2e'; g.strokeStyle = '#3a2414'; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(-110, -38); g.lineTo(40, -38); g.quadraticCurveTo(120, -40, 120, -10); g.quadraticCurveTo(120, 14, 40, 10);
+  g.lineTo(40, 50); g.quadraticCurveTo(0, 74, -110, 50); g.closePath(); g.fill(); g.stroke();
+  g.restore();
   g.fillStyle = '#3a2414'; g.textAlign = 'left'; g.textBaseline = 'middle';
   g.font = '600 112px Fredoka, sans-serif'; g.fillText('Boogle', 330, 110);
   const wB = g.measureText('B').width, wo = g.measureText('o').width;

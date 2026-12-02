@@ -1,5 +1,6 @@
-// Smooth, anatomical first-person hands and shirt sleeves for the FP rig (src/humans/fprig.ts). Replaces the
-// faceted Gacha Garage prism hands with lofted, smooth-shaded skin over the same skeleton:
+// Shirt sleeves (used) and a procedural lofted hand (kept as a fallback: the rig now wears the photo-textured scanned
+// hand, ./handscan.ts) for the FP rig (src/humans/fprig.ts). The procedural hand replaced the faceted Gacha Garage
+// prism hands with lofted, smooth-shaded skin over the same skeleton:
 //   - every finger is one continuous tube from inside the palm to a rounded tip, its cross-section a superellipse
 //     that is flatter under the nail, padded on the palm side, bulging at the knuckles; joints are skinned with
 //     blended weights so the skin bends instead of cracking
@@ -16,7 +17,7 @@
 // palm faces -x) and mirrored for the right.
 import * as THREE from 'three';
 import type { Dims } from '../../humans/rig';
-import { FINGERS, FING, THUMB, tdir } from '../../humans/rig';
+import { FINGERS, FING, THUMB } from '../../humans/rig';
 
 type BW = [number, number, number, number];
 const sm = (t: number) => { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); };
@@ -273,7 +274,9 @@ export function handGeometry(h: HandBuild): THREE.BufferGeometry {
   const fz = FINGERS.map((fn) => rest(fn + '1L').z - H.z);
   const fb = FINGERS.map((fn) => bi(fn + '1L'));
   const bh = bi('handL'), bt = bi('ftwL');
-  const prings: Ring[] = st.map(([y, cx, hx, hz, cz]) => ({ c: H.clone().add(new THREE.Vector3(S(cx), S(y), S(cz))), X, Z, a: S(hx) * 1.06 + inflate, b: S(hz) * 1.04 + inflate, p: 2.35, s: S(0.034 - y), bw: [bh, 1, bh, 0] as BW }));
+  // the palm reaches the knuckles wherever the rig put them (a scanned hand's are further down)
+  const ys = Math.max(1, (kMean / K) / -0.0798);
+  const prings: Ring[] = st.map(([y0, cx, hx, hz, cz]) => { const y = y0 < 0 ? y0 * ys : y0; return { c: H.clone().add(new THREE.Vector3(S(cx), S(y), S(cz))), X, Z, a: S(hx) * 1.06 + inflate, b: S(hz) * 1.04 + inflate, p: 2.35, s: S(0.034 - y), bw: [bh, 1, bh, 0] as BW }; });
   const yTop = H.y + S(0.034);
   tube(G, prings, {
     N: 32, th0: Math.PI, cap1: S(0.004),
@@ -322,11 +325,12 @@ export function handGeometry(h: HandBuild): THREE.BufferGeometry {
 
   // ---------------------------------------------------------------- thumb
   {
-    const td = tdir(1), T = new THREE.Vector3(td[0], td[1], td[2]).normalize();
+    // along the rig's own thumb bones (the reference direction, or a scanned hand's)
+    const T = rest('th3L').sub(rest('th1L')).normalize();
     const TX = new THREE.Vector3(1, 0, 0).addScaledVector(T, -T.x).normalize();       // the nail side
     const TZ = new THREE.Vector3().crossVectors(T, TX).normalize();
     const t1 = rest('th1L');
-    const L0 = S(THUMB.len[0]), L1 = S(THUMB.len[1]), L2 = S(THUMB.len[2]);
+    const L0 = rest('th2L').distanceTo(rest('th1L')), L1 = rest('th3L').distanceTo(rest('th2L')), L2 = S(THUMB.len[2]);
     const w = S(THUMB.w), t = S(THUMB.t);
     const b0 = bi('handL'), b1 = bi('th1L'), b2 = bi('th2L'), b3 = bi('th3L');
     const bonesAt = (s: number): BW => {

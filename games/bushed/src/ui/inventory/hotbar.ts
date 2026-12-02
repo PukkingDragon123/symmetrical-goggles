@@ -25,7 +25,7 @@ import { CABIN } from '../../places/cabinplan';
 import type { WoodPiece } from '../../chop/wood';
 import type { Game } from '../../game/game';
 import { SlotInventory, SLOTS, stackMax, isTwoHand, soundMat, type InvSave, type SoundMat } from './slots';
-import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource } from './icons';
+import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource, ICON_PX } from './icons';
 import { crateMesh, sackMesh, CRATE } from './drops';
 import { clearOf } from '../../player/drag';
 
@@ -98,7 +98,13 @@ export class Hotbar {
     };
     // picking things up: items go into a slot, logs and other big things into both hands (and take a slot)
     const grab = hands.grab.bind(hands);
-    hands.grab = (obj: THREE.Object3D, piece?: WoodPiece, mass?: number) => this.grab(grab, obj, piece, mass);
+    hands.grab = (obj: THREE.Object3D, pieceOrOpts?: WoodPiece | { piece?: WoodPiece; mass?: number; drag?: boolean }, mass?: number) => {
+      // hands.grab(obj, piece, mass) or hands.grab(obj, { piece, mass, drag })
+      const o = pieceOrOpts && !(pieceOrOpts as WoodPiece).spec ? pieceOrOpts as { piece?: WoodPiece; mass?: number; drag?: boolean } : null;
+      if (o?.drag) hands.wantCarry = true;
+      try { this.grab((ob, p, m) => grab(ob, o ? { ...o, piece: p, mass: m } : p, m), obj, o ? o.piece : pieceOrOpts as WoodPiece | undefined, mass ?? o?.mass); }
+      finally { if (o?.drag) hands.wantCarry = false; }
+    };
     this.mount();
     return this;
   }
@@ -487,11 +493,12 @@ export class Hotbar {
     const cv = document.createElement('canvas');
     cv.width = BAR_W; cv.height = CV_H;
     cv.id = 'hotbar';
-    cv.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);image-rendering:pixelated;pointer-events:none;z-index:6;opacity:0';
+    // r7-pack: the canvas is backed at device resolution (k x devicePixelRatio) and drawn in bar units, so the
+    // high-resolution icons stay crisp; the frame and digits are rectangles and stay sharp at any scale
+    cv.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0';
     document.body.appendChild(cv);
     this.cv = cv;
     this.cx = cv.getContext('2d')!;
-    this.cx.imageSmoothingEnabled = false;
     const nm = document.createElement('div');
     nm.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0;white-space:nowrap;'
       + 'font-family:Alagard,monospace;-webkit-font-smoothing:none;color:#f1e6c8;'
@@ -501,6 +508,12 @@ export class Hotbar {
     const layout = () => {
       this.k = Math.max(1, Math.floor(innerHeight / 540));
       cv.style.width = `${BAR_W * this.k}px`; cv.style.height = `${CV_H * this.k}px`;
+      const S = this.k * Math.max(1, Math.min(3, devicePixelRatio || 1)); // r7-pack
+      cv.width = Math.round(BAR_W * S); cv.height = Math.round(CV_H * S);
+      this.cx!.setTransform(S, 0, 0, S, 0, 0);
+      this.cx!.imageSmoothingEnabled = true;
+      this.cx!.imageSmoothingQuality = 'high';
+      this.dirty = true;
       nm.style.fontSize = `${16 * this.k}px`;
       nm.style.bottom = `${6 + (ROW_H + 6) * this.k}px`;
     };
@@ -525,13 +538,13 @@ export class Hotbar {
       const held = sel && (carry || (s && hands.heldItem === s.id));
       this.slotFrame(c, x, y, sel, !!held);
       if (carry) {
-        if (carry.icon) c.drawImage(carry.icon, x + 2, y + 2);
+        if (carry.icon) c.drawImage(carry.icon, x + 2, y + 2, ICON_PX, ICON_PX); // r7-pack: logical size
         this.twoHand(c, x, y);
       } else if (s) {
         const icon = itemIcon(s.id);
         this.watch(s.id);
         c.globalAlpha = sel && !held ? 0.6 : 1;
-        c.drawImage(icon, x + 2, y + 2);
+        c.drawImage(icon, x + 2, y + 2, ICON_PX, ICON_PX); // r7-pack: logical size
         c.globalAlpha = 1;
         if (s.n > 1) this.number(c, s.n, x + SLOT - 3, y + SLOT - 3, 2, '#f6ecd0');
         if (isTwoHand(s.id)) this.twoHand(c, x, y);
@@ -554,7 +567,7 @@ export class Hotbar {
         const on = !!cur && cur[0] === id;
         this.slotFrame(c, x, y, on, on);
         this.watch(id);
-        c.drawImage(itemIcon(id), x + 2, y + 2);
+        c.drawImage(itemIcon(id), x + 2, y + 2, ICON_PX, ICON_PX); // r7-pack: logical size
         if (k > 1) this.number(c, k, x + SLOT - 3, y + SLOT - 3, 2, '#f6ecd0');
       }
       if (start > 0) this.arrow(c, 2, ROW_H / 2, -1);

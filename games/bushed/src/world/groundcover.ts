@@ -45,7 +45,7 @@ import type { SpeciesId } from '../trees/species';
 import { vegMaterial, vegDepthMaterial, TRAIL, TRAIL_N, type VegMatOpts } from './veg/material';
 import { trample } from './veg/trample';
 import * as P from './veg/protos';
-import { currentQuality } from '../game/quality';
+import { currentQuality, look } from '../game/quality';
 
 export interface Solid {
   id: number;
@@ -150,7 +150,8 @@ export class GroundCover {
     this.shadowDist = opts.shadowDist ?? currentQuality().groundShadow;
     this.group.name = 'groundcover';
     scene.add(this.group);
-    this.atlas = loadTex('veg/veg_atlas.png', {});
+    // (the full-colour atlas; the pixel-art look keeps the palette one)
+    this.atlas = loadTex(look.pixelArt ? 'veg/veg_atlas.png' : 'veg/veg_atlas_hd.png', {});
     this.buildProtos();
     this.loadModels();
     // the chunks right around the camera, synchronously

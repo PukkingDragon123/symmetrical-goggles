@@ -174,6 +174,14 @@ function modelStove(model: { body: THREE.Object3D; door: THREE.Object3D }, ay: n
   group.add(door);
   body.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
   door.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+  // the cabin turns raycasts off on its detailed meshes: invisible boxes take the interaction ray instead
+  const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+  const bodyHit = new THREE.Mesh(new THREE.BoxGeometry(R * 2 + 0.06, ay + R + 0.04, L + 0.04), hitMat);
+  bodyHit.position.set(0, (ay + R) / 2, 0); bodyHit.name = 'stove_hit';
+  body.add(bodyHit);
+  const doorHit = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.3, 0.06), hitMat);
+  doorHit.position.set(0.19, 0, 0.02); doorHit.name = 'stove_door_hit';
+  door.add(doorHit);
   return fireAndControls(group, body, door, ay, L / 2 + 0.004);
 }
 

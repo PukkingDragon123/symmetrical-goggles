@@ -30,9 +30,11 @@ export interface RealModel {
 const models = new Map<string, RealModel>();
 /** how each real model is hand-painted (handpainted/core.ts) */
 const REAL_PAINT: Record<string, PaintOpts> = {
-  gouger: { style: 'fur', len: 0.05, bead: 0.008 }, hoopsnake: { style: 'scales' }, splintercat: { style: 'fur', len: 0.045, bead: 0.006 },
-  goofus: { style: 'feathers', len: 0.035, bead: 0.005 }, roperite: { style: 'fur', len: 0.05, bead: 0.009 }, hugag: { style: 'fur', len: 0.06, bead: 0.01 },
-  billdad: { style: 'fur', len: 0.035, bead: 0.006 }, wapaloosie: { style: 'fur', len: 0.04, bead: 0.006 },
+  // baked from real animals' photographed textures: kept as they are, with a light photographed fur grain over the
+  // low-res pages (lowpoly bakes) and real eyes
+  gouger: { bead: 0.008, detail: 'fur', detailK: 0.45, detailScale: 0.12 }, hoopsnake: { detail: 'skin', detailK: 0.5, detailScale: 0.1 }, splintercat: { bead: 0.006, detail: 'fur', detailK: 0.6, detailScale: 0.1 },
+  goofus: { bead: 0.005 }, roperite: { bead: 0.009, detail: 'fur', detailK: 0.5, detailScale: 0.14 }, hugag: { bead: 0.01, detail: 'fur', detailK: 0.55, detailScale: 0.16 },
+  billdad: { bead: 0.006, detail: 'fur', detailK: 0.55, detailScale: 0.09 }, wapaloosie: { bead: 0.006, detail: 'fur', detailK: 0.55, detailScale: 0.08 },
 };
 const pending = new Map<string, Promise<RealModel>>();
 let loader: GLTFLoader | null = null;

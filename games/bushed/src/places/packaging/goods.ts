@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Mesher, Rand, V, lathe, tube, boxAt } from '../kit';
 import { ensurePackMats } from './mats';
+import { scan } from './scans';
 import { wrap, lathePiece, disc, flat, boxDie, bandBox, boxSw, sleeve, bag, pouch, pillow, gableCarton, pieceUV } from './forms';
 
 type Builder = (ms: Mesher, r: Rand) => void;
@@ -138,7 +139,7 @@ export const PACKAGED: Record<string, Builder> = {
     ms.pushT(0, 0.0012, 0, 0.3, -Math.PI / 2);
     flat(ms, 'wax_paper', 240, 240);
     ms.pop();
-    lathePiece(ms, 'pk', [[0.01, 1], [85, 1], [92, 12], [88, 30], [70, 48], [40, 58], [0.01, 62]], 'bread', 24);
+    scan(ms, 'bread', 0, 0.0014, 0, 0.5);
     ms.pushT(0.085, 0.0024, 0.075, 0.6, -Math.PI / 2);
     flat(ms, 'lbl_bread', 50, 34);
     ms.pop();
@@ -236,11 +237,18 @@ export const PACKAGED: Record<string, Builder> = {
   ground_beef(ms) {
     ensurePackMats();
     boxSw(ms, 'foam', 180, 20, 130);
-    pillow(ms, 'beef', 150, 18, 100, { y0: 20, seed: 25, puff: 4, topPuff: 9, crumple: 3.2 });
-    pillow(ms, 'film', 180, 30, 132, { y0: 18, mat: 'pk_film', seed: 26, puff: 1.5, topPuff: 3, crumple: 0.4 });
-    ms.pushT(0.035, 0.0515, 0.02, 0.2, -Math.PI / 2);
+    scan(ms, 'meat', 0, 0.02, 0, 0.1, 0, 0, 0.75);
+    pillow(ms, 'film', 180, 66, 132, { y0: 18, mat: 'pk_film', seed: 26, puff: 1.5, topPuff: 3, crumple: 0.4 });
+    ms.pushT(0.035, 0.0875, 0.02, 0.2, -Math.PI / 2);
     flat(ms, 'lbl_beef', 62, 48);
     ms.pop();
+  },
+  stew_beef(ms) {
+    // a butcher's tray of beef (photogrammetry scan) under film
+    ensurePackMats();
+    boxSw(ms, 'foam', 180, 20, 130);
+    scan(ms, 'meat', 0, 0.02, 0, 0.15, 0, 0, 0.75);
+    pillow(ms, 'film', 180, 66, 132, { y0: 18, mat: 'pk_film', seed: 28, puff: 1.5, topPuff: 3, crumple: 0.4 });
   },
   sausage(ms) {
     ensurePackMats();
@@ -265,12 +273,9 @@ export const PACKAGED: Record<string, Builder> = {
   potatoes(ms, r) {
     ensurePackMats();
     bag(ms, 'potatoes', 160, 220, 100, { seed: 31, puff: 14, pinch: 0.06, crumple: 3.2 });
-    for (const [x, z, a] of [[-0.035, 0.005, 0.3], [0.03, -0.01, -0.5]] as [number, number, number][]) {
-      ms.pushT(x, 0.226, z, a, 0.2);
-      ms.push(new THREE.Matrix4().makeRotationZ(Math.PI / 2).multiply(new THREE.Matrix4().makeScale(1, 1, r.range(0.75, 0.9))));
-      lathePiece(ms, 'pk', [[0.01, -42], [18, -38], [30, -26], [34, 0], [31, 24], [20, 37], [0.01, 42]], 'potato_skin', 12);
-      ms.pop(); ms.pop();
-    }
+    // two potatoes (photogrammetry scan) on top of the rolled-down bag
+    scan(ms, 'potato', -0.035, 0.205, 0.005, 0.3 + r.range(0, 1), Math.PI / 2 - 0.2, 0, 0.95);
+    scan(ms, 'potato', 0.03, 0.21, -0.01, -0.5 + r.range(0, 1), Math.PI / 2 + 0.15, 0.2, 0.9);
   },
   // ------------------------------------------------------------------ shelf stock (decor, not items)
   soup_pea(ms) { ensurePackMats(); can(ms, 'soup_pea', 33, 100, 6, 94); },

@@ -367,6 +367,9 @@ export class FPArms {
     // a slot switch (hotkeys, the pack): fresh models in and out. Picking something up from the world (it already
     // has a parent) or letting go of it (the game took it back) cross-fades instead, under the grab / drop actions
     const prevGone = !!prev.obj && !!prev.obj.parent && prev.obj.parent !== this.holderOf(prev);
+    // gloves go on (or off) only out of sight: a tool taken up mid-action still dips out and back in
+    const gloveFlip = (opts.gloves ?? (['axe', 'maul', 'hatchet', 'saw', 'chainsaw'].includes(kind) || !!obj?.userData.woodPiece)) !== this.fp.gloved && !obj?.parent;
+    if (gloveFlip && this.action && !special(kind) && !special(prev.kind)) { this.action = null; this.reachT = null; }
     const swap = !opts.instant && visible && !this.first && kind !== prev.kind && !this.action
       && ![prev.kind, kind].some((k) => k === 'two_hand' || k === 'log' || k === 'drag' || k === 'read')
       && (prev.obj !== null || obj !== undefined) && (!obj || !obj.parent) && !prevGone;

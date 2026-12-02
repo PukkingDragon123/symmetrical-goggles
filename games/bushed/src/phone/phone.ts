@@ -407,30 +407,24 @@ export class Phone {
   private wallpaper: HTMLCanvasElement | null = null;
   private drawHome(g: CanvasRenderingContext2D): void {
     if (!this.wallpaper) {
-      // a painted dusk over a lake: the phone came with it
+      // the stock wallpaper: soft overlapping blurred light, like the phone shipped with (or your last photo)
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const w = c.getContext('2d')!;
-      const sky = w.createLinearGradient(0, 0, 0, H * 0.62);
-      sky.addColorStop(0, '#2a3a5a'); sky.addColorStop(0.5, '#a8687a'); sky.addColorStop(1, '#f0b46a');
-      w.fillStyle = sky; w.fillRect(0, 0, W, H);
-      w.fillStyle = '#ffd890'; w.beginPath(); w.arc(W * 0.66, H * 0.56, 34, 0, Math.PI * 2); w.fill();
-      const hills = (y: number, col: string, amp: number, seed: number) => {
-        w.fillStyle = col; w.beginPath(); w.moveTo(0, H);
-        for (let x = 0; x <= W; x += 8) w.lineTo(x, y - amp * (0.5 + 0.5 * Math.sin(x * 0.013 + seed) * Math.sin(x * 0.031 + seed * 2)) - (Math.sin(x * 0.9 + seed) > 0.6 ? 10 : 0));
-        w.lineTo(W, H); w.fill();
-      };
-      hills(H * 0.6, '#4a3a4a', 40, 1); hills(H * 0.63, '#2a2a34', 30, 3);
-      const lake = w.createLinearGradient(0, H * 0.63, 0, H);
-      lake.addColorStop(0, '#d8987a'); lake.addColorStop(0.45, '#7a5a6a'); lake.addColorStop(1, '#2a3446');
-      w.fillStyle = lake; w.fillRect(0, H * 0.63, W, H);
-      for (let i = 0; i < 70; i++) { w.fillStyle = `rgba(255,220,160,${0.05 + Math.random() * 0.15})`; w.fillRect(W * 0.66 - 40 + Math.random() * 80, H * 0.64 + Math.random() * H * 0.3, 10 + Math.random() * 30, 2); }
-      // a dark spruce shoreline in front, and a little dock
-      w.fillStyle = '#1a1a20';
-      for (let x = -10; x < W + 20; x += 14 + Math.random() * 10) {
-        const h = 40 + Math.random() * 60, y = H * 0.9 + Math.random() * 10;
-        w.beginPath(); w.moveTo(x - 10, y); w.lineTo(x, y - h); w.lineTo(x + 10, y); w.fill();
+      const base = w.createLinearGradient(0, 0, W, H);
+      base.addColorStop(0, '#0f2a36'); base.addColorStop(0.55, '#2c3c4a'); base.addColorStop(1, '#4a2e28');
+      w.fillStyle = base; w.fillRect(0, 0, W, H);
+      w.filter = 'blur(60px)';
+      for (const [x, y, r, col] of [[W * 0.2, H * 0.3, 260, 'rgba(240,160,80,0.55)'], [W * 0.85, H * 0.55, 300, 'rgba(60,140,150,0.6)'], [W * 0.4, H * 0.85, 280, 'rgba(200,90,70,0.45)']] as const) {
+        w.fillStyle = col; w.beginPath(); w.arc(x, y, r, 0, Math.PI * 2); w.fill();
       }
-      w.fillRect(0, H * 0.9, W, H * 0.1);
+      w.filter = 'none';
+      const roll = this.game.photos ?? [];
+      const last = roll.length ? roll[roll.length - 1] : null;
+      if (last && !last.cryptids.length) {
+        const im = new Image();
+        im.onload = () => { const cw = this.wallpaper!.getContext('2d')!; cw.drawImage(im, 0, 0, W, H); cw.fillStyle = 'rgba(0,0,0,0.25)'; cw.fillRect(0, 0, W, H); };
+        im.src = last.data;
+      }
       this.wallpaper = c;
     }
     g.drawImage(this.wallpaper, 0, 0);

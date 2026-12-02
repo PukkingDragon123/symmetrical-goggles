@@ -1,9 +1,10 @@
 // The first-person arms on the Gacha Garage skeleton (ported from GG's src/game/FPBody.js): an arm rig with
-// clavicles and a forearm twist bone, three-bone fingers and a three-bone thumb. Round 7 (realistic hands): the
-// skin is smooth and lofted (src/player/fp/handmesh.ts) with a wrapped, subsurface-ish skin shader, pores, knuckle
-// wrinkles, palm lines and nails (src/player/fp/skin.ts); the person's work gloves are a second, leather hand mesh
-// on the same bones (setGloves), and the sleeves are tubes of the look's own flannel sett, sized from the painted
-// arm, with folds at the elbow and above the cuff. No pixel filter anywhere: linear, mipmapped, full resolution.
+// clavicles and a forearm twist bone, three-bone fingers and a three-bone thumb. Round 7 (photoreal hands): the
+// hands are a photo-textured scanned hand (src/player/fp/handscan.ts, CC-BY, credited) re-skinned to this rig, whose
+// knuckles are moved onto the scan's; the skin shader (src/player/fp/skin.ts) wraps light like skin and adds pores up
+// close; the person's work gloves are the same hand a little fuller in leather on the same bones (setGloves); the
+// sleeves are tubes of the look's own flannel sett (src/player/fp/handmesh.ts), sized from the painted arm, with
+// folds at the elbow and above the cuff. No pixel filter anywhere: linear, mipmapped, full resolution.
 //
 //   const rig = new FPRig(makeLook('player'));
 //   parent.add(rig.mesh);                       // body space: feet at y = 0, facing +z (rig.dims.eye = the eye)
@@ -19,8 +20,10 @@ import { Human } from './gg/Human';
 import { BONE_INDEX } from './gg/body';
 import { FIST_C, fpDims, makeFPSkeleton, twoBone, setFrameRot, frameRot, framePos, twistAboutY } from './rig';
 import type { Dims } from './rig';
-import { handGeometry, sleeveGeometry } from '../player/fp/handmesh';
-import { skinMaterial, gloveMaterial, flannelMaterial } from '../player/fp/skin';
+import { sleeveGeometry } from '../player/fp/handmesh';
+import { flannelMaterial, scanSkinMaterial, scanGloveMaterial } from '../player/fp/skin';
+import { fitDims, scanGeometry, scanFist, scanThumbDir } from '../player/fp/handscan';
+import { setThumbRest } from '../player/fp/grip';
 
 // ---------------------------------------------------------------- shared per look: geometry and materials
 interface Parts {
@@ -38,6 +41,9 @@ function partsFor(look: HumanLook): Parts {
   const human = new Human(lookToSpec(look), { lazy: false });
   human.faceOn = false;
   const dims = fpDims(human.P, human.J);
+  // the photo-textured scanned hand: the rig's knuckles go where the scan's are (src/player/fp/handscan.ts)
+  fitDims(dims);
+  setThumbRest(scanThumbDir());
   const { bones, byName } = makeFPSkeleton(dims);
   const bi = (n: string) => bones.indexOf(byName[n]);
   const mirror = (b: number) => { const n = bones[b]?.name ?? ''; return /L$/.test(n) ? bi(n.replace(/L$/, 'R')) : b; };
@@ -49,11 +55,11 @@ function partsFor(look: HumanLook): Parts {
   const skin = rgbC(human.spec.skin);
   const g = human.spec.gloves;
   // an outdoorsman's hands: weathered, a shade darker and warmer than the face's base tone
-  const tan = new THREE.Color(skin.r * 0.8, skin.g * 0.69, skin.b * 0.6);
-  const hands = handGeometry({ dims, bi, color: tan, glove: false, mirror });
+  void skin;
+  const hands = scanGeometry(dims, bi);
   // worn work leather: a shade darker and browner than the painted swatch, so it never reads as skin
-  const gloves = g ? handGeometry({ dims, bi, color: rgbC(g.col).multiply(new THREE.Color(0.74, 0.64, 0.52)), glove: true, mirror }) : null;
-  const parts: Parts = { human, dims, sleeves, hands, gloves, skinMat: skinMaterial(new THREE.Color(1, 1, 1)), gloveMat: g ? gloveMaterial(new THREE.Color(1, 1, 1)) : null, mat };
+  const gloves = g ? scanGeometry(dims, bi, 0.0017) : null;
+  const parts: Parts = { human, dims, sleeves, hands, gloves, skinMat: scanSkinMaterial(new THREE.Color(1.0, 0.94, 0.88)), gloveMat: g ? scanGloveMaterial(rgbC(g.col).multiply(new THREE.Color(0.7, 0.6, 0.5))) : null, mat };
   cache.set(key, parts);
   return parts;
 }
@@ -124,7 +130,10 @@ export class FPRig {
     const sock = (side: 'L' | 'R') => {
       const k = side === 'L' ? 1 : -1, o = new THREE.Object3D();
       o.name = 'socket' + side;
-      o.position.set(k * FIST_C[0] * d.hand, FIST_C[1] * d.hand, FIST_C[2] * d.hand);
+      // inside the closed fist of the scanned hand
+      const f = scanFist();
+      o.position.set(k * f.x, f.y, f.z);
+      void FIST_C;
       o.quaternion.setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
       byName['hand' + side].add(o);
       return o;

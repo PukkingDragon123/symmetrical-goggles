@@ -30,6 +30,10 @@ export interface BirdSpecies {
   /** pale feather edging strength on the wings and back (0..1) */
   scallop: number;
   rough?: number; tex?: number;
+  /** a scanned / realistic body for the perched, swimming and wading poses (birds/scan_<id>.glb, built by
+   *  tools/blender/fauna/scanbirds.py): the neck base (fractions of the height and of the length from the tail) and
+   *  where along the length the head turn reaches full weight */
+  scan?: { file: string; neckY: number; neckZ: number; headZ: number };
   /** sound ids and playback rates (src/audio/bank.ts, or synthesised ones from world/fauna/sounds.ts) */
   call?: { id: string; rate: [number, number]; vol: number };
   paint(part: Part, a: number, b: number, info: { tHead: number; tNeck: number }): RGB;
@@ -220,6 +224,7 @@ export const FLOCK_SPECIES: Record<string, BirdSpecies> = {
   // ---- great blue heron: blue-grey, a white face with a black plume stripe, a long dagger bill and long legs
   heron: {
     id: 'heron', name: 'Great blue heron', life: 'heron', flight: 'flap', hz: 2.0, speed: 9, group: [1, 1], scallop: 0.15, tex: 512,
+    scan: { file: 'scan_heron.glb', neckY: 0.6, neckZ: 0.55, headZ: 0.85 },
     shape: { len: 0.42, width: 0.15, depth: 0.15, neck: 0.5, neckR: 0.026, neckUp: 1.1, head: 0.045, eye: 0.0055, eyeFwd: 0.6, bill: 0.14, billR: 0.011, billW: 1, billDroop: 0.0, billHook: 0, crest: 0.05, tail: 0.14, tailW: 0.1, tailFork: 0, tailUp: -0.12, span: 0.88, chord: 0.3, wingTip: 'fingered', foldLen: 0.55, leg: 0.56, legR: 0.007, toe: 0.07, trailLegs: true, perchPitch: 0.35 },
     call: { id: 'bird_raven', rate: [0.55, 0.62], vol: 0.9 },
     paint(p, a, b, I) {
@@ -241,36 +246,39 @@ export const FLOCK_SPECIES: Record<string, BirdSpecies> = {
       return black;
     },
   },
-  // ---- common merganser (female): a rusty crested head, white chin, grey body; dives for fish, leads her ducklings
+  // ---- hooded merganser (female): a grey-brown duck with a cinnamon fan crest, a thin dark bill with a yellow base;
+  // dives for fish and leads her brood along the shore (scanned body sitting and swimming)
   merganser: {
-    id: 'merganser', name: 'Common merganser', life: 'duck', flight: 'flap', hz: 6, speed: 16, group: [1, 1], scallop: 0.1, tex: 256,
-    shape: { len: 0.32, width: 0.17, depth: 0.13, neck: 0.12, neckR: 0.03, neckUp: 0.85, head: 0.042, eye: 0.0048, eyeFwd: 0.5, bill: 0.055, billR: 0.008, billW: 1, billDroop: 0.0, billHook: 0.12, crest: 0.05, tail: 0.09, tailW: 0.09, tailFork: 0, tailUp: 0.05, span: 0.45, chord: 0.15, wingTip: 'pointed', leg: 0.05, legR: 0.005, toe: 0.035, perchPitch: 0.08 },
-    call: { id: 'syn_quack', rate: [0.7, 0.8], vol: 0.6 },
+    id: 'merganser', name: 'Hooded merganser', life: 'duck', flight: 'flap', hz: 6.5, speed: 15, group: [1, 1], scallop: 0.1, tex: 256,
+    scan: { file: 'scan_merganser.glb', neckY: 0.55, neckZ: 0.66, headZ: 0.84 },
+    shape: { len: 0.26, width: 0.14, depth: 0.11, neck: 0.09, neckR: 0.026, neckUp: 0.85, head: 0.036, eye: 0.0042, eyeFwd: 0.5, bill: 0.042, billR: 0.006, billW: 1, billDroop: 0.0, billHook: 0.12, crest: 0.045, tail: 0.08, tailW: 0.07, tailFork: 0, tailUp: 0.08, span: 0.36, chord: 0.12, wingTip: 'pointed', leg: 0.045, legR: 0.0045, toe: 0.03, perchPitch: 0.08 },
+    call: { id: 'syn_quack', rate: [0.7, 0.8], vol: 0.5 },
     paint(p, a, b, I) {
-      const rust = hex(0x9a4a22), grey = hex(0x8a8c90), white = hex(0xece8e0);
-      if (p === 'body') { const up = upOf(b); if (a > I.tNeck + 0.05) return up < -0.4 && a < I.tHead + 0.1 ? white : rust; return mix(white, grey, ss(-0.5, 0.0, up)); }
-      if (p === 'crest') return rust;
-      if (p === 'wingTop') return mix(mix(grey, hex(0x3a3c40), ss(0.55, 0.85, a)), white, ss(0.6, 0.7, b) * ss(0.4, 0.3, a));
-      if (p === 'wingBot') return hex(0xd0d0d0);
-      if (p === 'tailTop' || p === 'tailBot') return hex(0x5a5c60);
-      if (p === 'bill') return hex(0xc83a1e);
-      if (p === 'legs') return hex(0xe06a20);
-      return grey;
+      const brown = hex(0x6a5a4a), grey = hex(0x8a8276), cinn = hex(0x8a5a32), pale = hex(0xd8d0c0);
+      if (p === 'body') { const up = upOf(b); if (a > I.tNeck + 0.05) return mix(hex(0x6a5444), cinn, ss(I.tHead, 0.98, a)); return mix(pale, mix(grey, brown, ss(0.2, 0.7, up)), ss(-0.6, -0.1, up)); }
+      if (p === 'crest') return cinn;
+      if (p === 'wingTop') return mix(mix(brown, hex(0x3a342c), ss(0.55, 0.85, a)), pale, ss(0.6, 0.7, b) * ss(0.4, 0.3, a));
+      if (p === 'wingBot') return hex(0xc8c4bc);
+      if (p === 'tailTop' || p === 'tailBot') return hex(0x4a443c);
+      if (p === 'bill') return mix(hex(0xc0a040), hex(0x2a2622), ss(0.15, 0.35, a));
+      if (p === 'legs') return hex(0x8a7a50);
+      return brown;
     },
   },
-  // ---- common merganser drake: a dark green head, white flanks, black back
+  // ---- hooded merganser drake: the black head with its white fan crest, black back, chestnut flanks, white breast
   merganser_m: {
-    id: 'merganser_m', name: 'Common merganser', life: 'duck', flight: 'flap', hz: 6, speed: 17, group: [2, 5], scallop: 0.0, tex: 256,
-    shape: { len: 0.34, width: 0.18, depth: 0.135, neck: 0.12, neckR: 0.032, neckUp: 0.85, head: 0.043, eye: 0.0048, eyeFwd: 0.5, bill: 0.058, billR: 0.008, billW: 1, billDroop: 0.0, billHook: 0.12, crest: 0, tail: 0.09, tailW: 0.09, tailFork: 0, tailUp: 0.05, span: 0.47, chord: 0.155, wingTip: 'pointed', leg: 0.05, legR: 0.005, toe: 0.035, perchPitch: 0.08 },
-    call: { id: 'syn_quack', rate: [0.55, 0.6], vol: 0.5 },
+    id: 'merganser_m', name: 'Hooded merganser', life: 'duck', flight: 'flap', hz: 6.5, speed: 16, group: [2, 4], scallop: 0.0, tex: 256,
+    shape: { len: 0.27, width: 0.145, depth: 0.115, neck: 0.09, neckR: 0.028, neckUp: 0.85, head: 0.04, eye: 0.0044, eyeFwd: 0.5, bill: 0.042, billR: 0.006, billW: 1, billDroop: 0.0, billHook: 0.12, crest: 0.06, tail: 0.08, tailW: 0.07, tailFork: 0, tailUp: 0.08, span: 0.37, chord: 0.12, wingTip: 'pointed', leg: 0.045, legR: 0.0045, toe: 0.03, perchPitch: 0.08 },
+    call: { id: 'syn_quack', rate: [0.55, 0.6], vol: 0.45 },
     paint(p, a, b, I) {
-      const green = hex(0x14281e), white = hex(0xf0ece4), black = hex(0x16171a);
-      if (p === 'body') { const up = upOf(b); if (a > I.tNeck + 0.05) return green; return up > 0.55 && a > 0.2 ? black : mix(white, hex(0xe8dccc), ss(0, -0.6, up) * 0.4); }
-      if (p === 'wingTop') return mix(white, black, ss(0.45, 0.6, a));
-      if (p === 'wingBot') return hex(0xd8d8d8);
-      if (p === 'tailTop' || p === 'tailBot') return hex(0x6a6c70);
-      if (p === 'bill') return hex(0xc0281a);
-      if (p === 'legs') return hex(0xe06a20);
+      const black = hex(0x141416), white = hex(0xf0eee8), chest = hex(0x8a4e2a);
+      if (p === 'body') { const up = upOf(b), sd = Math.abs(sideOf(b)); if (a > I.tNeck + 0.05) return a > I.tHead && sd > 0.3 && up > 0 ? mix(black, white, ss(0.2, 0.45, up) * ss(I.tHead + 0.05, I.tHead + 0.2, a)) : black; if (up > 0.5) return black; if (a > 0.62) return mix(white, black, bars(a, 9, 0.18) * 0.8); return up < -0.5 ? hex(0xe8e0d4) : chest; }
+      if (p === 'crest') return mix(white, black, ss(0.75, 0.95, a));
+      if (p === 'wingTop') return mix(hex(0x2a2a2a), white, ss(0.6, 0.7, b) * ss(0.4, 0.3, a));
+      if (p === 'wingBot') return hex(0xd0d0d0);
+      if (p === 'tailTop' || p === 'tailBot') return hex(0x3a3a3a);
+      if (p === 'bill') return hex(0x1a1a1a);
+      if (p === 'legs') return hex(0xa08a50);
       return black;
     },
   },
@@ -290,6 +298,7 @@ export const FLOCK_SPECIES: Record<string, BirdSpecies> = {
   // ---- mallard drake: the green head and white collar, chestnut breast, grey flanks, the blue speculum
   mallard: {
     id: 'mallard', name: 'Mallard', life: 'duck', flight: 'flap', hz: 5.5, speed: 15, group: [2, 4], scallop: 0.05, tex: 256,
+    scan: { file: 'scan_mallard.glb', neckY: 0.55, neckZ: 0.68, headZ: 0.85 },
     shape: { len: 0.3, width: 0.2, depth: 0.15, neck: 0.1, neckR: 0.032, neckUp: 0.9, head: 0.044, eye: 0.0048, eyeFwd: 0.45, bill: 0.055, billR: 0.012, billW: 1.5, billDroop: 0.05, billHook: 0, billFlat: true, crest: 0, tail: 0.08, tailW: 0.09, tailFork: 0, tailUp: 0.15, span: 0.45, chord: 0.17, wingTip: 'pointed', leg: 0.05, legR: 0.005, toe: 0.035, perchPitch: 0.08 },
     call: { id: 'syn_quack', rate: [0.95, 1.05], vol: 0.7 },
     paint(p, a, b, I) {

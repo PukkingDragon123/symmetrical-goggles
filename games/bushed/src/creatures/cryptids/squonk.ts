@@ -175,7 +175,7 @@ export class Squonk extends Cryptid {
   private lidAxis: THREE.Vector3[]; private eyeAxis: THREE.Vector3[];
   private melt = 0; private cry = 0; private heave = 0; private heaveUp = false; private melted = false; private nextShake = 12;
   constructor(o: { pos?: THREE.Vector3; heading?: number } = {}) {
-    super(squonkModel(), squonkClips(squonkBones()), { pos: o.pos, heading: o.heading, shineCol: 0xa8c8ff, paint: { style: 'skin', len: 0.045, bead: 0.0055, socket: 0.03 }, name: 'squonk', legs: [
+    super(squonkModel(), squonkClips(squonkBones()), { pos: o.pos, heading: o.heading, shineCol: 0xa8c8ff, paint: { style: 'skin', bead: 0.0055, socket: 0.03, detail: 'skin', detailScale: 0.08 }, name: 'squonk', legs: [
       { up: 'fuL', lo: 'flL', foot: 'ffL', fore: true }, { up: 'fuR', lo: 'flR', foot: 'ffR', fore: true },
       { up: 'huL', lo: 'hlL', foot: 'hfL' }, { up: 'huR', lo: 'hlR', foot: 'hfR' }] });
     this.object.name = 'Squonk';

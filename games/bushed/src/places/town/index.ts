@@ -60,7 +60,7 @@ function interiorMat(ms: TMesh, kind: InteriorKind, seed: number): string {
   const key = `int_${kind}_${seed % 3}`;
   if (!ms.extra.has(key)) {
     let m = interiors.get(key);
-    if (!m) { m = canvasMat(paintInterior(kind, 256, 192, seed % 3), { rough: 0.15, glow: kind === 'empty' ? 0.15 : 1.6, day: 0.12 }); interiors.set(key, m); }
+    if (!m) { m = canvasMat(paintInterior(kind, 256, 192, seed % 3), { glass: true, glow: kind === 'empty' ? 0.1 : 1.2, day: 0.06 }); interiors.set(key, m); }
     ms.extra.set(key, m);
   }
   return key;
@@ -443,13 +443,30 @@ export interface Town extends Place {
 }
 
 let loader: GLTFLoader | null = null;
+const glbCache = new Map<string, Promise<THREE.Object3D | null>>();
+/** a glb, loaded once; every caller gets its own clone (materials and geometry shared) */
 function glb(url: string): Promise<THREE.Object3D | null> {
   loader ??= new GLTFLoader();
-  return loader.loadAsync(url).then((g) => {
-    g.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
-    return g.scene;
-  }).catch((e) => { console.warn('[town] model', url, e); return null; });
+  let p = glbCache.get(url);
+  if (!p) {
+    p = loader.loadAsync(url).then((g) => {
+      g.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh) return;
+        m.castShadow = true; m.receiveShadow = true;
+        for (const mt of Array.isArray(m.material) ? m.material : [m.material]) {
+          const sm = mt as THREE.MeshStandardMaterial;
+          for (const t of [sm.map, sm.normalMap, sm.roughnessMap, sm.metalnessMap, sm.aoMap]) if (t) { t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; }
+        }
+      });
+      return g.scene as THREE.Object3D;
+    }).catch((e) => { console.warn('[town] model', url, e); return null; });
+    glbCache.set(url, p);
+  }
+  return p.then((o) => (o ? o.clone(true) : null));
 }
+/** street furniture straight from the Poly Haven scans (public/assets/models/town, tools/blender/town/fetch_models.py) */
+const SCANNED = new Set(['street_lamp_01', 'painted_wooden_bench', 'metal_trash_can', 'propane_tank', 'wooden_crate_01', 'Barrel_01', 'old_tyre', 'wooden_picnic_table']);
 
 export async function buildTown(): Promise<Town> {
   await loadTownFonts();
@@ -499,19 +516,24 @@ export async function buildTown(): Promise<Town> {
     }
     const msPoles: THREE.Vector3[] = [];
     for (const z of [-601.5, -633, -661, -689]) msPoles.push(V(MX + 6.35, gy + (z > -628 ? 0.04 : 0.15), z));
-    const placePole = async (p: THREE.Vector3, ry: number, id: 'electricity_pole_02' | 'electricity_pole_01' | 'electricity_pole_03') => {
-      try {
-        const m = await loadProp(id as never);
-        m.position.copy(p); m.rotation.y = ry;
+    // the scanned poles (tools/blender/town/fetch_poles.py): preset 2 has the plain crossarm, preset 3 the
+    // transformer; set a little taller than the kit's 6 m, as the township's are
+    const POLE_S = 1.3, ARM_X = 0.48 * POLE_S, ARM_Y = 5.82 * POLE_S;
+    const kit = await glb('assets/models/town/power_poles.glb');
+    const placePole = (p: THREE.Vector3, ry: number, n: 2 | 3) => {
+      const src = kit?.getObjectByName(`pole_${n}`);
+      if (src) {
+        const m = src.clone(true);
+        m.position.copy(p); m.rotation.set(0, ry, 0); m.scale.setScalar(POLE_S);
         group.add(m);
-      } catch { /* no prop */ }
-      cols.push({ kind: 'box', pos: [p.x, p.y + 3, p.z], half: [0.14, 3, 0.14], rotY: 0 });
+      }
+      cols.push({ kind: 'box', pos: [p.x, p.y + 3.5, p.z], half: [0.14, 3.5, 0.14], rotY: 0 });
     };
     const wm = new TMesh();
-    const arm = (p: THREE.Vector3, ry: number, k: number) => V(p.x + Math.cos(ry) * 0.55 * k, p.y + 5.73, p.z - Math.sin(ry) * 0.55 * k);
-    await Promise.all(hwPoles.map((p, i) => placePole(p, Math.PI / 2, i === 2 ? 'electricity_pole_01' : 'electricity_pole_02')));
+    const arm = (p: THREE.Vector3, ry: number, k: number) => V(p.x + Math.cos(ry) * ARM_X * k, p.y + ARM_Y, p.z - Math.sin(ry) * ARM_X * k);
+    hwPoles.forEach((p, i) => placePole(p, Math.PI / 2, i === 2 ? 3 : 2));
     for (let i = 0; i < hwPoles.length - 1; i++) for (const k of [-1, 1]) wire(wm, arm(hwPoles[i], Math.PI / 2, k), arm(hwPoles[i + 1], Math.PI / 2, k), 0.55);
-    await Promise.all(msPoles.map((p, i) => placePole(p, 0, i === 2 ? 'electricity_pole_03' : 'electricity_pole_02')));
+    msPoles.forEach((p, i) => placePole(p, 0, i === 2 ? 3 : 2));
     // the line comes across the highway from the pole by the junction, then up the street
     for (const k of [-1, 1]) wire(wm, arm(hwPoles[2], Math.PI / 2, k), arm(msPoles[0], 0, k), 0.5);
     for (let i = 0; i < msPoles.length - 1; i++) for (const k of [-1, 1]) wire(wm, arm(msPoles[i], 0, k), arm(msPoles[i + 1], 0, k), 0.5);
@@ -526,12 +548,16 @@ export async function buildTown(): Promise<Town> {
   // street lamps and street furniture
   const furnP = (async () => {
     const put = async (id: string, x: number, z: number, ry: number, y = gy + 0.15) => {
-      try { const m = await loadProp(id as never); m.position.set(x, y, z); m.rotation.y = ry; group.add(m); return m; } catch { return null; }
+      try {
+        const m = SCANNED.has(id) ? await glb(`assets/models/town/${id}.glb`) : await loadProp(id as never);
+        if (!m) return null;
+        m.position.set(x, y, z); m.rotation.y = ry; group.add(m); return m;
+      } catch { return null; }
     };
     await Promise.all([
       put('street_lamp_01', MX - 6.5, -614, 0), put('street_lamp_01', MX - 6.5, -660, 0), put('street_lamp_01', MX + 6.5, -645, 0), put('street_lamp_01', MX + 6.5, -680, 0),
       put('painted_wooden_bench', MX - 7.4, -628.5, Math.PI / 2), put('painted_wooden_bench', -679.5, -611.0, Math.PI),
-      put('metal_trash_can', MX - 7.5, -631.2, 0), put('metal_trash_can_rust', MX + 7.4, -643.2, 0), put('metal_trash_can', -646.8, -612.3, 0, gy + 0.04),
+      put('metal_trash_can', -675.6, -630.0, Math.PI / 2, gy + 0.03), put('Barrel_01', MX + 7.4, -643.2, 0),
       put('propane_tank', -636.6, -613.0, 0, gy + 0.04), put('propane_tank', -636.0, -613.4, 0.6, gy + 0.04),
       put('wooden_crate_01', MX + 7.3, -634.3, 0.3), put('Barrel_01', -635.5, -617.5, 0, gy + 0.04), put('old_tyre', -634.8, -618.6, 0.4, gy + 0.04),
       put('wooden_picnic_table', -650.2, -621.4, 0.1, gy + 0.04),
@@ -642,7 +668,7 @@ export async function buildTown(): Promise<Town> {
   }
   // parked cars: an old pickup outside the hardware, one at the pumps, a car under a tarp by the empty store
   const carsP = (async () => {
-    const pick = await glb('assets/models/npc_pickup.glb');
+    const pick = await glb('assets/models/town/willys_pickup.glb');
     const cov = await glb('assets/models/town/covered_car.glb');
     const park = (m: THREE.Object3D | null, x: number, z: number, h: number, half: [number, number]) => {
       if (!m) return;

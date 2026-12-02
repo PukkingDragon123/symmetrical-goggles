@@ -87,7 +87,12 @@ def kuwahara(img, r):
     return best_m
 
 
+PHOTO = True  # round 7 art direction: photoreal. The painterly (Kuwahara) pass is off; kept for reference.
+
+
 def painterly(img, r=3, amount=0.7, sat=1.08, contrast=1.04):
+    if PHOTO:
+        return np.clip(img, 0, 1)
     k = kuwahara(img, r)
     out = img * (1 - amount) + k * amount
     g = out.mean(2, keepdims=True)
@@ -131,7 +136,7 @@ def tex_path(tid, kind, res):
     pat = {'diff': '_diff_', 'nor': '_nor_gl_', 'arm': '_arm_'}[kind]
     g = [p for p in glob.glob(os.path.join(DL, 'tex', tid, '*.jpg')) if pat in os.path.basename(p) and res in os.path.basename(p)]
     if not g and kind == 'diff':
-        g = [p for p in glob.glob(os.path.join(DL, 'tex', tid, '*.jpg')) if '_col_' in os.path.basename(p)]
+        g = [p for p in glob.glob(os.path.join(DL, 'tex', tid, '*.jpg')) if '_col_' in os.path.basename(p) or '_albedo_' in os.path.basename(p)]
     return g[0] if g else None
 
 
@@ -161,45 +166,38 @@ def pbr_set(name, tid, size=1024, nsize=1024, r=3, amount=0.7, tint=(1, 1, 1), a
 
 
 # ---------------------------------------------------------------------------------------------- end grain
+def acg(k, m):
+    import glob
+    g = glob.glob(os.path.join(DL, 'acg', k, f'*_{m}.jpg'))
+    return g[0] if g else None
+
+
 def endgrain(size=1024):
-    H = W = size
-    y, x = np.mgrid[0:H, 0:W].astype(np.float32)
-    cx, cy = W * 0.5, H * 0.5
-    dx, dy = (x - cx) / (W * 0.42), (y - cy) / (H * 0.42)
-    ang = np.arctan2(dy, dx)
-    rr = np.sqrt(dx * dx + dy * dy)
-    wob = fbm(H, W, 3, 3, seed=11) - 0.5
-    r2 = rr * (1 + 0.06 * np.sin(ang * 3 + 1.3) + 0.08 * wob)
-    rings = 0.5 + 0.5 * np.cos(r2 * 2 * math.pi * 26)
-    late = np.clip((rings - 0.55) * 3, 0, 1)
-    base = np.stack([0.80, 0.66, 0.47])[None, None, :] * np.ones((H, W, 1), np.float32)
-    col = base * (1 - 0.28 * late[..., None])
-    # heartwood darker / warmer in the middle
-    heart = np.clip(1 - r2 / 0.62, 0, 1) ** 0.8
-    col = col * (1 - 0.12 * heart[..., None]) + np.array([0.05, 0.02, -0.01]) * heart[..., None]
-    # sapwood band and a thin dark bark rind at the rim
-    rim = np.clip((r2 - 0.9) / 0.12, 0, 1)
-    col = col * (1 - 0.55 * rim[..., None]) + np.array([0.07, 0.05, 0.03]) * rim[..., None]
-    # radial checks (drying cracks), dark
-    h = 0.5 + 0.25 * late
-    for k in range(7):
-        a0 = RNG.uniform(-math.pi, math.pi); w = RNG.uniform(0.006, 0.02); L0 = RNG.uniform(0.25, 0.95)
-        da = np.angle(np.exp(1j * (ang - a0)))
-        wid = w * (1 - np.clip((r2 - L0) / (1 - L0 + 1e-3), 0, 1)) * np.clip(r2 / 0.25, 0, 1)
-        crack = np.clip(1 - np.abs(da) / (wid + 1e-4), 0, 1) * (r2 > 0.12) * (r2 < 1.02)
-        col = col * (1 - 0.7 * crack[..., None])
-        h = h - 0.5 * crack
-    # pith
-    pith = np.clip(1 - rr / 0.025, 0, 1)
-    col = col * (1 - 0.4 * pith[..., None])
-    # saw / axe marks: fine parallel streaks + grime
-    streak = fbm(H, W, 64, 2, seed=5)
-    col = col * (0.92 + 0.12 * streak[..., None])
-    grime = fbm(H, W, 6, 4, seed=9)
-    col = col * (0.85 + 0.25 * grime[..., None])
-    col = painterly(np.clip(col, 0, 1), r=2, amount=0.6)
-    save(col, 'endgrain_d.jpg', 90)
-    save(height_to_normal(h + 0.1 * streak, 3.0), 'endgrain_n.jpg', 92)
+    """two photographed log ends side by side (ambientCG TreeEnd005 weathered and checked, TreeEnd002 fresh with its
+    bark ring), each cropped to its disc and padded with its own rim colour so mips don't bleed"""
+    D = np.zeros((size, size * 2, 3), np.float32); N = np.zeros((size, size * 2, 3), np.float32); N[..., 2] = 1
+    for i, k in enumerate(('TreeEnd005', 'TreeEnd002')):
+        c = load(acg(k, 'Color'), None); n = load(acg(k, 'NormalGL'), None)
+        op = load(acg(k, 'Opacity'), None)[..., 0]
+        ys, xs = np.where(op > 0.5)
+        y0, y1, x0, x1 = ys.min(), ys.max(), xs.min(), xs.max()
+        sq = max(y1 - y0, x1 - x0)
+        cy, cx = (y0 + y1) // 2, (x0 + x1) // 2
+        h = sq // 2
+        def crop(a):
+            a = np.pad(a, ((h, h), (h, h)) + ((0, 0),) * (a.ndim - 2), mode='edge')
+            return a[cy:cy + 2 * h, cx:cx + 2 * h]
+        cc, nn, oo = crop(c), crop(n), crop(op)
+        # outside the disc: the mean rim colour (the cap polygon is round, this only feeds the mips)
+        rim = cc[(oo > 0.3) & (oo < 0.9)].mean(0) if ((oo > 0.3) & (oo < 0.9)).any() else cc.mean((0, 1))
+        cc = cc * oo[..., None] + rim * (1 - oo[..., None])
+        nn = nn * oo[..., None] + np.array([0.5, 0.5, 1.0]) * (1 - oo[..., None])
+        from PIL import Image as _I
+        cc = np.asarray(_I.fromarray((cc * 255).astype(np.uint8)).resize((size, size), _I.LANCZOS)).astype(np.float32) / 255
+        nn = np.asarray(_I.fromarray((nn * 255).astype(np.uint8)).resize((size, size), _I.LANCZOS)).astype(np.float32) / 255
+        D[:, i * size:(i + 1) * size] = cc; N[:, i * size:(i + 1) * size] = nn
+    save(D, 'endgrain_d.jpg', 90)
+    save(N, 'endgrain_n.jpg', 92)
 
 
 # ---------------------------------------------------------------------------------------------- cloth + paper atlas
@@ -396,80 +394,79 @@ def label(h, w, seed, kind):
 
 
 def cloth_atlas():
+    """photographed fabrics, leather, paper (Poly Haven + ambientCG scans), Pépère's photographs (Poly Haven HDRI
+    photos, aged), his letters (scanned paper + ink). Recolouring keeps the photo's own weave and fibre detail."""
     A = Atlas(2048)
-    wool = load(tex_path('poly_wool_herringbone', 'diff', '1k'), 512)
-    woolg = wool.mean(2, keepdims=True)
-    wn = load(tex_path('poly_wool_herringbone', 'nor', '1k'), 512)
-    # buffalo check blanket (red/black) and green mackinaw: wool texture as the fibre detail
-    det = (woolg / woolg.mean()) ** 0.7
-    A.put('blanket_check', 0, 0, plaid(512, 512, (0.55, 0.07, 0.06), (0.05, 0.04, 0.04), (0.4, 0.05, 0.05), check=64, stripe=0) * det, wn)
-    A.put('mackinaw', 512, 0, plaid(512, 512, (0.18, 0.28, 0.17), (0.05, 0.06, 0.05), (0.6, 0.5, 0.2), check=48, stripe=4) * det, wn)
-    # army blanket: grey wool, two dark bands near one end (v)
-    g = np.ones((512, 512, 3), np.float32) * np.array([0.36, 0.34, 0.3]) * det
-    g[40:64] *= 0.45; g[80:92] *= 0.45
+    def ph(tid, kind, size):
+        return load(tex_path(tid, kind, '1k'), size)
+    def recolour(img, rgb, keep=0.15):
+        g = img.mean(2, keepdims=True)
+        g = g / max(float(g.mean()), 1e-3)
+        return np.clip(g * np.asarray(rgb, np.float32) * (1 - keep) + img * keep, 0, 1)
+    def tile2(img, w, h):
+        reps = (int(np.ceil(h / img.shape[0])), int(np.ceil(w / img.shape[1])), 1)
+        return np.tile(img, reps)[:h, :w]
+    # blankets: a photographed plaid, red wool, grey herringbone army wool with dark bands, cream wool
+    A.put('blanket_check', 0, 0, load(acg('Fabric080', 'Color'), 512), load(acg('Fabric080', 'NormalGL'), 512))
+    A.put('mackinaw', 512, 0, load(acg('Fabric016', 'Color'), 512), load(acg('Fabric016', 'NormalGL'), 512))
+    wool = ph('poly_wool_herringbone', 'diff', 512); wn = ph('poly_wool_herringbone', 'nor', 512)
+    g = wool.copy(); g[40:66] *= 0.55; g[84:96] *= 0.55
     A.put('blanket_grey', 1024, 0, g, wn)
-    # cream wool with a red stripe (pillow / second blanket)
-    cr = np.ones((512, 512, 3), np.float32) * np.array([0.78, 0.72, 0.6]) * det
-    cr[200:240] = cr[200:240] * np.array([0.7, 0.15, 0.12]) / 0.75
-    A.put('blanket_cream', 1536, 0, cr, wn)
-    # gingham (curtains, tablecloth)
-    gp = tex_path('fabric_pattern_07', 'diff', '1k')
-    gim = load(gp, 512)
-    A.put('gingham', 0, 512, gim, load(tex_path('fabric_pattern_07', 'nor', '1k'), 512))
-    # caban wool (coat body, toque), tinted dark navy / brown
-    cab = load(tex_path('caban', 'diff', '1k'), 512)
-    cg = cab.mean(2, keepdims=True) / cab.mean()
-    A.put('wool_navy', 512, 512, np.clip(cg * np.array([0.12, 0.14, 0.2]), 0, 1), load(tex_path('caban', 'nor', '1k'), 512))
-    A.put('wool_brown', 1024, 512, np.clip(cg * np.array([0.32, 0.22, 0.14]), 0, 1), load(tex_path('caban', 'nor', '1k'), 512))
-    # rag rug 1024x512
-    rimg, rn = rug(512, 1024)
-    A.put('rug', 0, 1024, rimg, rn)
-    # ticking (mattress / pillow): cream with blue pinstripes
-    t = np.ones((256, 256, 3), np.float32) * np.array([0.82, 0.8, 0.72])
-    for x in range(0, 256, 16):
-        t[:, x:x + 3] = np.array([0.22, 0.28, 0.45])
-    t *= (0.9 + 0.15 * fbm(256, 256, 16, 2, seed=4))[..., None]
-    A.put('ticking', 1024, 1024, t, weave_normal(256, 256))
-    # canvas (packs, tarp): olive duck
-    cv = np.ones((256, 256, 3), np.float32) * np.array([0.4, 0.38, 0.26]) * (0.8 + 0.35 * fbm(256, 256, 8, 4, seed=8))[..., None]
-    A.put('canvas', 1280, 1024, cv, weave_normal(256, 256, 3, 0.5))
-    # leather (straps, snowshoe bindings, sheath) and rawhide (lacing)
-    le = np.ones((256, 256, 3), np.float32) * np.array([0.3, 0.17, 0.09]) * (0.75 + 0.45 * fbm(256, 256, 12, 4, seed=12))[..., None]
-    A.put('leather', 1536, 1024, le, height_to_normal(fbm(256, 256, 30, 3, seed=13), 2))
-    rh = np.ones((256, 256, 3), np.float32) * np.array([0.72, 0.6, 0.42]) * (0.8 + 0.3 * fbm(256, 256, 10, 4, seed=14))[..., None]
-    A.put('rawhide', 1792, 1024, rh, None)
-    # fur (pelts on stretchers, the hat): beaver brown / marten
-    fu = fbm(256, 256, 60, 3, seed=15)
-    fur = np.stack([0.32 + 0.2 * fu, 0.2 + 0.13 * fu, 0.1 + 0.07 * fu], -1)
-    A.put('fur', 1024, 1280, fur, height_to_normal(fu, 4))
-    pelt = np.ones((256, 256, 3), np.float32) * np.array([0.78, 0.68, 0.5]) * (0.8 + 0.3 * fbm(256, 256, 6, 4, seed=16))[..., None]
-    A.put('pelt_skin', 1280, 1280, pelt, None)
-    # papers: two letters, lined notebook page, calendar
-    A.put('letter_a', 1536, 1280, letter(320, 256, 21), None)
-    A.put('letter_b', 1792, 1280, letter(320, 256, 22), None)
-    A.put('notebook', 1024, 1600, letter(320, 256, 23, lined=True), None)
-    A.put('calendar', 1280, 1600, calendar(384, 256, 31), None)
-    # photographs from Poly Haven HDRI previews (CC0): lakes and bush, sepia and faded colour
+    cab = ph('caban', 'diff', 512); cabn = ph('caban', 'nor', 512)
+    A.put('blanket_cream', 1536, 0, recolour(cab, (0.8, 0.74, 0.62)), cabn)
+    A.put('gingham', 0, 512, ph('fabric_pattern_07', 'diff', 512), ph('fabric_pattern_07', 'nor', 512))
+    A.put('wool_navy', 512, 512, recolour(cab, (0.13, 0.15, 0.22)), cabn)
+    A.put('wool_brown', 1024, 512, recolour(cab, (0.34, 0.24, 0.15)), cabn)
+    knit = load(acg('Fabric068', 'Color'), 512)
+    A.put('knit_red', 1536, 512, recolour(knit, (0.55, 0.1, 0.08), 0.1), load(acg('Fabric068', 'NormalGL'), 512))
+    # rug: a woven natural-wool carpet, 1024 x 512
+    rug = load(acg('Carpet001', 'Color'), 512); rn = load(acg('Carpet001', 'NormalGL'), 512)
+    A.put('rug', 0, 1024, tile2(rug, 1024, 512), tile2(rn, 1024, 512))
+    # ticking (mattress), canvas, leather, rawhide, fur, the skin side of a pelt
+    A.put('ticking', 1024, 1024, ph('fabric_pattern_05', 'diff', 256), ph('fabric_pattern_05', 'nor', 256))
+    A.put('canvas', 1280, 1024, recolour(ph('fabric_pattern_05', 'diff', 256), (0.42, 0.4, 0.28), 0.0), ph('fabric_pattern_05', 'nor', 256))
+    le = ph('brown_leather', 'diff', 256); ln = ph('brown_leather', 'nor', 256)
+    A.put('leather', 1536, 1024, le, ln)
+    A.put('rawhide', 1792, 1024, recolour(le, (0.74, 0.62, 0.44), 0.2), ln)
+    fur = ph('curly_teddy_natural', 'diff', 256); fn = ph('curly_teddy_natural', 'nor', 256)
+    A.put('fur', 1024, 1280, recolour(fur, (0.36, 0.24, 0.13), 0.1), fn)
+    A.put('pelt_skin', 1280, 1280, recolour(le, (0.8, 0.7, 0.54), 0.3), ln)
+    # papers: scanned paper, aged, with ink handwriting and fold lines
+    paper = load(acg('Paper001', 'Color'), 512)
+    def page(h, w, seed, lined=False):
+        base = tile2(paper, w, h) * np.array([0.93, 0.88, 0.76], np.float32)
+        im = Image.fromarray((np.clip(base, 0, 1) * 255).astype(np.uint8)); d = ImageDraw.Draw(im)
+        rng = np.random.default_rng(seed)
+        if lined:
+            for yy in range(30, h, 16):
+                d.line([(6, yy), (w - 6, yy)], fill=(150, 165, 190), width=1)
+        scribble(d, 30 if lined else 18, 26, w - 14, h - 20, rng, line_h=16 if lined else 15, ink=(35, 32, 60) if seed % 2 else (60, 42, 30))
+        a = np.asarray(im.filter(ImageFilter.GaussianBlur(0.35))).astype(np.float32) / 255
+        for fy in (h // 3, 2 * h // 3):
+            a[fy - 1:fy + 1] *= 0.88
+        yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+        e = np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy))
+        return a * (0.82 + 0.18 * np.clip(e / 14, 0, 1))[..., None]
+    A.put('letter_a', 1536, 1280, page(320, 256, 21), None)
+    A.put('letter_b', 1792, 1280, page(320, 256, 22), None)
+    A.put('notebook', 1024, 1600, page(320, 256, 23, lined=True), None)
+    A.put('calendar', 1280, 1600, page(384, 256, 31), None)
+    # photographs from Poly Haven HDRI photos (CC0): lakes and bush, sepia and faded colour
     import glob
     srcs = sorted(glob.glob(os.path.join(DL, 'photos', '*.jpg')) + glob.glob(os.path.join(DL, 'photos', '*.png')))
     px = [(0, 1536, 256, 192), (256, 1536, 256, 192), (512, 1536, 256, 192), (768, 1536, 192, 256), (0, 1728, 256, 192), (256, 1728, 256, 192), (512, 1728, 192, 256), (768, 1792, 256, 192)]
     for i, (x, y, w, h) in enumerate(px):
         if srcs:
             A.put(f'photo_{i}', x, y, photo(srcs[i % len(srcs)], h, w, i + 1, sepia=(i % 3 != 2)), None)
-    # tin and jar labels
-    for i, k in enumerate(['beans', 'coffee', 'lard', 'tea', 'milk', 'tobacco', 'syrup', 'shells']):
-        A.put(f'label_{k}', 1536 + (i % 4) * 128, 1600 + (i // 4) * 96, label(96, 128, 40 + i, k), None)
-    # flat colours (small swatches): rope, wax, wick, enamel...
-    sw = {'rope': (0.55, 0.45, 0.3), 'wick': (0.15, 0.12, 0.1), 'enamel_white': (0.86, 0.86, 0.82), 'enamel_blue': (0.18, 0.28, 0.5),
-          'enamel_red': (0.6, 0.12, 0.1), 'paper_brown': (0.55, 0.42, 0.28), 'black': (0.05, 0.05, 0.05), 'red_paint': (0.5, 0.08, 0.06),
-          'jar_glass': (0.55, 0.62, 0.55), 'preserve_red': (0.35, 0.05, 0.06), 'preserve_gold': (0.6, 0.38, 0.08), 'beans_dry': (0.55, 0.42, 0.3),
-          'flour': (0.9, 0.88, 0.82), 'wax': (0.85, 0.8, 0.65), 'thermo_red': (0.75, 0.05, 0.04), 'tin': (0.6, 0.6, 0.58)}
-    for i, (k, c) in enumerate(sw.items()):
+    # small material swatches cut from photo textures (never a flat colour)
+    grain = tile2(paper, 64, 64).mean(2, keepdims=True); grain = grain / grain.mean()
+    sw = {'rope': recolour(tile2(wool, 64, 64), (0.55, 0.45, 0.3), 0.0), 'jar_glass': grain * np.array([0.55, 0.62, 0.55]),
+          'paper_brown': grain * np.array([0.55, 0.42, 0.28]), 'thermo_red': grain * np.array([0.75, 0.05, 0.04]),
+          'enamel_white': grain * np.array([0.86, 0.86, 0.82]), 'enamel_blue': grain * np.array([0.18, 0.28, 0.5])}
+    for i, (k, img) in enumerate(sw.items()):
         x = 1536 + (i % 8) * 64; y = 1808 + (i // 8) * 64
-        sw_img = np.ones((64, 64, 3), np.float32) * np.asarray(c) * (0.9 + 0.15 * fbm(64, 64, 4, 3, seed=i)[..., None])
-        A.put(f'sw_{k}', x, y, sw_img, None)
-    out = painterly(A.img, r=2, amount=0.45, sat=1.04, contrast=1.0)
-    save(out, 'cloth_d.jpg', 90)
+        A.put(f'sw_{k}', x, y, np.clip(img, 0, 1), None)
+    save(A.img, 'cloth_d.jpg', 90)
     save(A.nrm * 0.5 + 0.5, 'cloth_n.jpg', 92)
     return A.rects
 
@@ -508,15 +505,30 @@ PROPS = {
     'ammo_box': 128, 'wooden_crate_01': 256, 'mousetrap': 64, 'modified_thermos': 128, 'wooden_broom': 256, 'stone_fire_pit': 256,
     'metal_jerrycan': 128, 'rusted_spade_01': 128, 'wooden_ladder': 256, 'rock_moss_set_01': 512, 'watering_can_metal_01': 128,
     'Barrel_01': 256, 'dead_tree_trunk': 256, 'wooden_stool_02': 128, 'wooden_candlestick': 64, 'tree_stump_01': 256,
+    'long_life_food': 256, 'book_encyclopedia_set_01': 256, 'cleaner_tin_01': 128, 'snowshoes': 512, 'jacket': 512,
 }
 SKIP_MATS = ('glass', 'flame', 'artwork')
+
+
+# props that are not Poly Haven downloads: local name -> gltf path under cabin_dl
+EXTRA = {'snowshoes': 'sketchfab/871d7adf536b45c5b2c27f7e2f15e33e/scene.gltf', 'jacket': 'sketchfab/730e9269cdb647f1898b2b87190d6b4e/scene.gltf'}
+SKIP_PROP_MATS = {'snowshoes': ('Material_0', 'Material_1')}
+
+
+def prop_gltf(pid):
+    import glob
+    if pid in EXTRA:
+        return os.path.join(DL, EXTRA[pid])
+    g = glob.glob(os.path.join(DL, 'models', pid, '*.gltf'))
+    return g[0] if g else None
 
 
 def props_atlas(size=2048):
     import glob
     items = []
     for pid, px in PROPS.items():
-        g = glob.glob(os.path.join(DL, 'models', pid, '*.gltf'))
+        gp = prop_gltf(pid)
+        g = [gp] if gp and os.path.exists(gp) else []
         if not g:
             print('missing prop', pid); continue
         mats = gltf_images(g[0])
@@ -529,6 +541,8 @@ def props_atlas(size=2048):
             if pid == 'bolt_action_rifle_7_62' and 'acces' in mname:
                 sz = 256
             if pid == 'rubber_boots' and 'dirty' not in mname:
+                continue
+            if mname in SKIP_PROP_MATS.get(pid, ()):
                 continue
             items.append((pid, mname, sz, m))
     items.sort(key=lambda t: -t[2])

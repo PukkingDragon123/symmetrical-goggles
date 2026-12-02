@@ -128,3 +128,19 @@ the mesh, the way `hodag.py` does:
 * **Route B** (a new kitbash plus a rig mapping): about 2 to 3 hours. That covers sourcing, joint mapping, reshaping,
   made parts (plates, sacs) and two or three bake and look loops.
 * Each build takes 15 to 60 s. A contact sheet takes about 3 minutes on software GL.
+
+## Round 7: photoreal pages and real eyes (read this before a rebake)
+
+The game no longer shows these pages raw. Every creature material goes through `src/creatures/handpainted`
+(`creatureMaterial(..., { paint })` in `src/creatures/rig.ts`): at load, a worker rasterises the mesh into its atlas
+and keeps the baked colour as photographed colour, lays a photographed fur / hide / bark detail
+(`public/assets/textures/creatures/detail_*.png`) over the low-res bakes (triplanar, from the 3D surface), and turns
+the eyes (the sd page's red channel) into small, dark, glossy real eyes. Texture filtering is linear (no pixel look).
+So, when rebaking:
+
+* Bake real colour. Don't paint stylised detail into `L.finish(paint=...)`: no strokes, no posterising, no flat
+  fills. Mottling and markings should come from the source photographs.
+* Keep marking the eyes in the sd page's red channel (`M['shine']`): that's how the game finds them.
+* Per-creature options (detail kind, scale, strength, bead size) live in `REAL_PAINT` in `src/creatures/cryptids/real.ts`
+  and in each procedural cryptid's `paint` option. `src/creatures/dev/lineup.html` (`?before=1` for the raw pages)
+  renders all 19 Book creatures for a before/after sheet.

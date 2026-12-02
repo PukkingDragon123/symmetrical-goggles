@@ -21,7 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..',
 BUILD = os.path.join(ROOT, 'out', 'bushed', 'cabin_build')
 TEX = os.path.join(BUILD, 'tex')
 GAME = os.path.join(ROOT, 'games', 'bushed')
-OUT = os.path.join(GAME, 'public', 'assets', 'models', 'cabin')
+OUT = os.environ.get('CABIN_OUT', os.path.join(GAME, 'public', 'assets', 'models', 'cabin'))
 SCRATCH = os.environ.get('CABIN_SCRATCH', BUILD)
 
 
@@ -57,7 +57,7 @@ def main():
         with g.at(M @ T(*hinge_local)):
             lw, lh, lt = shell.door_leaf(g, door)
     nodes = {'door_leaf': {'origin': [float(v) for v in hinge], 'w': lw, 'h': lh, 't': lt}}
-    rec.anchor('door', float(hinge[0]) + lw - 0.25, float(hinge[1]) + 1.45, float(hinge[2]) + lt + 0.002, 0.0, node='door_leaf')
+    rec.anchor('door', float(hinge[0]) + lw - 0.25, float(hinge[1]) + 1.45, float(hinge[2]) + lt - 0.058, 0.0, node='door_leaf')
     # ---- interior, yard
     nodes.update(interior.build(g, rec))
     log('interior', round(time.time() - t0, 1), 's')
@@ -110,8 +110,12 @@ def main():
                 a = np.array(img.pixels[:]).reshape(512, 512, 4)
                 log('baketest', typ, pf, float(a[..., 0].mean()), float((a[..., 0] > 0.01).mean()), [m.name for m in o.data.materials])
             return
-        a = bake.bake(static, None, samples=int(os.environ.get('CABIN_SAMPLES', '64')))
-        np.save(os.path.join(BUILD, 'lightmap_raw.npy'), a)
+        if '--reuse-lightmap' in ARGS and os.path.exists(os.path.join(BUILD, 'lightmap_raw.npy')):
+            # same geometry, same (deterministic) unwrap: re-finish the last bake instead of baking again
+            a = np.load(os.path.join(BUILD, 'lightmap_raw.npy'))
+        else:
+            a = bake.bake(static, None, samples=int(os.environ.get('CABIN_SAMPLES', '64')))
+            np.save(os.path.join(BUILD, 'lightmap_raw.npy'), a)
         p = bake.finish(a, os.path.join(TEX, 'lightmap.jpg'))
         img = bpy.data.images.load(p); img.name = 'lightmap'; img.colorspace_settings.name = 'Non-Color'
         mats.LIGHTMAP = img

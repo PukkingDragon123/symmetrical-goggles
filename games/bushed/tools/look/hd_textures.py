@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""BUSHED painterly HD textures (round 7 look pass): Poly Haven CC0 scans -> seamless, full-colour, softly
-hand-painted albedo / normal / height sets for the terrain and the tree bark. No palette quantisation, no pixel grid.
+"""BUSHED photoreal HD textures (round 7 look pass): Poly Haven CC0 photoscans -> seamless, full-colour PBR sets for
+the terrain (albedo + height, normal, roughness, AO) and the tree bark. No palette quantisation, no pixel grid, no
+stylisation: the scan as shot, only graded to sit together and with the very-low-frequency blotches evened out so
+the tiling does not show. (PAINT > 0 brings back the softly painted variant of the first round-7 pass.)
 
     cd /home/user/symmetrical-goggles
     python games/bushed/tools/look/hd_textures.py            # everything
@@ -65,9 +67,13 @@ def wrap_kuwahara(img: np.ndarray, r: int) -> np.ndarray:
     return kuwahara(pad, r)[p:-p, p:-p]
 
 
+PAINT = 0.0  # photoreal: no painterly pass
+
+
 def paint(rgb: np.ndarray, amount: float) -> np.ndarray:
     """settle photo noise into soft painted shapes (two Kuwahara scales), keep the photo's structure underneath,
     then lift the local contrast a touch so it never reads flat"""
+    amount *= PAINT
     if amount <= 0:
         return rgb
     k1 = wrap_kuwahara(rgb, 2)
@@ -107,13 +113,15 @@ def norm_out(n: np.ndarray) -> np.ndarray:
     return n * 0.5 + 0.5
 
 
-def maps(asset: str, n: int, grade_, flatten=0.45, ao_amt=0.6):
-    """(albedo, normal xyz -1..1, height 0..1) at n px"""
+def maps(asset: str, n: int, grade_, flatten=0.35, ao_amt=0.3, extra=False):
+    """(albedo, normal xyz -1..1, height 0..1[, roughness 0..1, ao 0..1]) at n px. A little of the AO stays in the
+    albedo (cavities); the rest goes to the AO channel the shader applies to the ambient light"""
     diff = mt.load(mt.fetch(asset, "Diffuse"))
     aop = mt.fetch(asset, "AO")
     ao = mt.load(aop, "L") if aop else np.ones(diff.shape[:2])
     nor = mt.load(mt.fetch(asset, "nor_gl")) * 2 - 1
     dp = mt.fetch(asset, "Displacement", "1k")
+    rp = mt.fetch(asset, "Rough", "1k")
     alb = mt.grade(mt.flatten_lowfreq(diff * ((1 - ao_amt) + ao_amt * ao)[..., None], flatten), *grade_)
     alb, nor = to_res(alb, n), to_res(nor, n)
     if dp:
@@ -122,17 +130,25 @@ def maps(asset: str, n: int, grade_, flatten=0.45, ao_amt=0.6):
     else:
         h = alb @ np.array([0.3, 0.55, 0.15])
     h = (h - h.min()) / max(1e-6, h.max() - h.min())
-    return alb, nor, h
+    if not extra:
+        return alb, nor, h
+    r = to_res(mt.load(rp, "L", size=1024), n) if rp else np.full((n, n), 0.85)
+    a = to_res(ao, n)
+    return alb, nor, h, r, a
 
 
 def make_terrain(name: str) -> dict:
     asset, tile, n, gr, amt, _ = TERRAIN[name]
-    alb, nor, h = maps(asset, n, gr)
+    alb, nor, h, r, a = maps(asset, n, gr, extra=True)
     alb = paint(alb, amt)
     d = os.path.join(OUT, "terrain_hd")
     save_jpg(os.path.join(d, f"{name}_albedo.jpg"), alb, 88)
     save_jpg(os.path.join(d, f"{name}_normal.jpg"), norm_out(nor), 80)
-    save_jpg(os.path.join(d, f"{name}_height.jpg"), h, 85)
+    # R roughness, G ambient occlusion, B height (for height blending)
+    save_jpg(os.path.join(d, f"{name}_rao.jpg"), np.dstack([r, a, h]), 85)
+    hp = os.path.join(d, f"{name}_height.jpg")
+    if os.path.exists(hp):
+        os.remove(hp)
     inf = mt.info(asset)
     print(name, asset, "ok")
     return {"set": "terrain_hd", "name": name, "tile": tile, "px": n, "source": asset, "url": f"https://polyhaven.com/a/{asset}",
@@ -142,14 +158,15 @@ def make_terrain(name: str) -> dict:
 def make_road() -> dict:
     n, tile = ROAD["px"], ROAD["tile"]
     half = n // 2
-    g_alb, g_nor, g_h = maps(ROAD["gravel"], half, (0.95, 0.92, (1.0, 0.98, 0.95)))
+    g_alb, g_nor, g_h, g_r, g_a = maps(ROAD["gravel"], half, (0.95, 0.92, (1.0, 0.98, 0.95)), extra=True)
     # the wheel tracks: the same gravel packed down (darker, browner, smoother), not bare dirt: a graded gravel road
     d_alb, d_nor, d_h = maps(ROAD["gravel"], half, (0.85, 0.8, (1.0, 0.95, 0.86)))
     d_alb = paint(d_alb, 0.8)
     d_nor = d_nor * np.array([0.5, 0.5, 1.0])
-    r_alb, r_nor, r_h = maps(ROAD["grass"], half, (1.08, 0.95, (0.98, 1.02, 0.9)))
+    r_alb, r_nor, r_h, r_r, r_a = maps(ROAD["grass"], half, (1.08, 0.95, (0.98, 1.02, 0.9)), extra=True)
     T2 = lambda a: np.tile(a, (2, 2, 1)) if a.ndim == 3 else np.tile(a, (2, 2))  # noqa: E731
     g_alb, g_nor, d_alb, d_nor, r_alb, r_nor, g_h, d_h, r_h = map(T2, (g_alb, g_nor, d_alb, d_nor, r_alb, r_nor, g_h, d_h, r_h))
+    g_r, g_a, r_r, r_a = map(T2, (g_r, g_a, r_r, r_a))
     y = np.arange(n)[:, None] / n * tile
     x = np.arange(n)[None, :] / n * tile
     wob = 0.05 * np.sin(2 * np.pi * y / tile * 3 + 1.0) + 0.03 * np.sin(2 * np.pi * y / tile * 7 + 2.0)
@@ -181,7 +198,13 @@ def make_road() -> dict:
     d = os.path.join(OUT, "terrain_hd")
     save_jpg(os.path.join(d, "roadruts_albedo.jpg"), alb, 88)
     save_jpg(os.path.join(d, "roadruts_normal.jpg"), norm_out(nrm), 80)
-    save_jpg(os.path.join(d, "roadruts_height.jpg"), np.clip(hgt, 0, 1), 85)
+    rough = g_r * (1 - rutm[..., 0]) + np.clip(g_r * 0.92, 0, 1) * rutm[..., 0]
+    rough = rough * (1 - grassm[..., 0]) + r_r * grassm[..., 0]
+    aoc = g_a * (1 - grassm[..., 0]) + r_a * grassm[..., 0]
+    save_jpg(os.path.join(d, "roadruts_rao.jpg"), np.dstack([rough, aoc, np.clip(hgt, 0, 1)]), 85)
+    hp = os.path.join(d, "roadruts_height.jpg")
+    if os.path.exists(hp):
+        os.remove(hp)
     authors = sorted({a for k in (ROAD["gravel"], ROAD["dirt"], ROAD["grass"]) for a in (mt.info(k).get("authors") or {})})
     print("roadruts ok")
     return {"set": "terrain_hd", "name": "roadruts", "tile": tile, "px": n, "source": f"{ROAD['gravel']} + {ROAD['dirt']} + {ROAD['grass']}",
@@ -270,6 +293,19 @@ def make_foliage() -> None:
     fo.main()
 
 
+def make_veg() -> None:
+    """the ground-cover atlas of tools/forest/veg.py without its 112-colour palette (full colour; same layout, same
+    hard alpha), written next to it as veg_atlas_hd.png"""
+    sys.path.insert(0, os.path.join(HERE, "..", "forest"))
+    import veg as fv  # noqa: E402
+    from pix import save_rgba  # noqa: E402
+    fv.kmeans = lambda px, k, seed=1: None
+    fv.quantize = lambda rgb, pal, dither=0.0: (rgb, None)
+    fv.save_rgba = lambda path, rgb, alpha: save_rgba(path.replace("veg_atlas.png", "veg_atlas_hd.png"), rgb, alpha)
+    fv.main()
+    print("veg atlas ok")
+
+
 def main() -> None:
     args = sys.argv[1:]
     want = lambda n, grp: not args or n in args or grp in args  # noqa: E731
@@ -293,6 +329,8 @@ def main() -> None:
         bidx["birch"] = make_birch()
     if want("foliage", "foliage"):
         make_foliage()
+    if want("veg", "veg"):
+        make_veg()
     if bidx:
         json.dump([bidx[k] for k in sorted(bidx)], open(bp, "w"), indent=1)
 

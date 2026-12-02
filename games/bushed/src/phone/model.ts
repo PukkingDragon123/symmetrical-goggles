@@ -1,5 +1,6 @@
-// The phone itself: a mid-range handset in a scuffed tan rugged case, a hairline crack across one corner of the
-// glass, a two-lens camera bump with a flash, side buttons. Real size (71.5 x 150 x 9 mm in the case). The screen is
+// The phone itself: a mid-range handset in a scuffed tan rubber rugged case, toughened glass over the screen (a clear
+// coat that catches the light, a faint fingerprint-smudged sheen), a hairline crack across one corner, a two-lens
+// camera bump with glass lenses in metal rings and a flash, side buttons. Real size (71.5 x 150 x 9 mm in the case). The screen is
 // two planes: the viewfinder (a render target, behind) and the UI canvas (in front, transparent where the
 // viewfinder shows through). Origin at the centre of the screen; the screen faces +Z; +Y is the top of the phone.
 import * as THREE from 'three';
@@ -31,16 +32,6 @@ function caseTexture(): THREE.Texture {
   for (let k = -512; k < 512; k += 9) { g.beginPath(); g.moveTo(k, 512); g.lineTo(k + 512, 0); g.stroke(); }
   // scuffs
   for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(230,220,200,${0.1 + R() * 0.2})`; g.lineWidth = 0.6 + R(); g.beginPath(); const x = R() * 256, y = R() * 512; g.moveTo(x, y); g.lineTo(x + (R() - 0.5) * 40, y + (R() - 0.5) * 12); g.stroke(); }
-  // a sticker on the back: Boog's round head (fan merch from the Grosnez gas bar)
-  g.save(); g.translate(128, 330);
-  g.fillStyle = '#f2ead6'; g.beginPath(); g.arc(0, 0, 46, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#e2ad3c'; g.beginPath(); g.arc(0, 0, 40, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#ec9a52'; g.beginPath(); g.ellipse(0, 4, 12, 10, 0, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#120a06'; g.beginPath(); g.arc(-9, -8, 2.6, 0, Math.PI * 2); g.arc(9, -8, 2.6, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#a3bd36'; g.beginPath(); g.ellipse(-4, 17, 2.5, 4, 0, 0, Math.PI * 2); g.fill();
-  g.strokeStyle = '#3a2414'; g.lineWidth = 2.5; g.beginPath(); g.arc(0, 14, 18, 0.35, Math.PI - 0.35); g.stroke();
-  g.fillStyle = 'rgba(240,230,210,0.35)'; for (let i = 0; i < 60; i++) g.fillRect((R() - 0.5) * 90, (R() - 0.5) * 90, 2, 1);
-  g.restore();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
@@ -60,10 +51,10 @@ export interface PhoneMesh {
 export function buildPhoneMesh(uiTex: THREE.Texture, viewTex: THREE.Texture): PhoneMesh {
   const root = new THREE.Group();
   root.name = 'phone';
-  const caseMat = new THREE.MeshStandardMaterial({ map: caseTexture(), roughness: 0.78, metalness: 0 });
-  const bezelMat = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.25, metalness: 0.2 });
-  const lensMat = new THREE.MeshStandardMaterial({ color: 0x050608, roughness: 0.05, metalness: 0.6 });
-  const ringMat = new THREE.MeshStandardMaterial({ color: 0x9a9690, roughness: 0.3, metalness: 0.8 });
+  const caseMat = new THREE.MeshPhysicalMaterial({ map: caseTexture(), roughness: 0.82, metalness: 0, sheen: 0.4, sheenRoughness: 0.8, sheenColor: new THREE.Color(0x8a7a60) });
+  const bezelMat = new THREE.MeshPhysicalMaterial({ color: 0x08080a, roughness: 0.2, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 });
+  const lensMat = new THREE.MeshPhysicalMaterial({ color: 0x030406, roughness: 0.04, metalness: 0.2, clearcoat: 1, clearcoatRoughness: 0.02, iridescence: 0.6, iridescenceIOR: 1.4 });
+  const ringMat = new THREE.MeshStandardMaterial({ color: 0xa8a49c, roughness: 0.28, metalness: 0.9 });
   // the case: an extruded rounded slab with soft bevelled edges
   const shape = roundedRect(PHONE.w - 0.003, PHONE.h - 0.003, PHONE.r);
   const caseGeo = new THREE.ExtrudeGeometry(shape, { depth: PHONE.d - 0.003, bevelEnabled: true, bevelThickness: 0.0015, bevelSize: 0.0015, bevelSegments: 4, curveSegments: 8 });
@@ -88,7 +79,19 @@ export function buildPhoneMesh(uiTex: THREE.Texture, viewTex: THREE.Texture): Ph
   const ui = new THREE.Mesh(sGeo, uiMat);
   ui.position.z = 0.0009;
   ui.renderOrder = 2;
-  root.add(view, ui);
+  // the cover glass: a smooth clear layer over the screen that picks up the key light and a smudged sheen
+  const sheen = document.createElement('canvas'); sheen.width = 128; sheen.height = 256;
+  const sg = sheen.getContext('2d')!;
+  const lg = sg.createLinearGradient(0, 0, 128, 256);
+  lg.addColorStop(0, 'rgba(255,255,255,0.10)'); lg.addColorStop(0.35, 'rgba(255,255,255,0.02)'); lg.addColorStop(0.5, 'rgba(255,255,255,0.06)'); lg.addColorStop(1, 'rgba(255,255,255,0.0)');
+  sg.fillStyle = lg; sg.fillRect(0, 0, 128, 256);
+  for (let i = 0; i < 40; i++) { sg.strokeStyle = 'rgba(255,255,255,0.035)'; sg.lineWidth = 6 + Math.random() * 8; sg.beginPath(); const x = Math.random() * 128, y = 120 + Math.random() * 130; sg.arc(x, y, 8 + Math.random() * 10, 0, 2.5); sg.stroke(); }
+  const sheenTex = new THREE.CanvasTexture(sheen); sheenTex.colorSpace = THREE.SRGBColorSpace;
+  const glass = new THREE.Mesh(sGeo, new THREE.MeshPhysicalMaterial({ color: 0x000000, transparent: true, opacity: 1, roughness: 0.04, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.03,
+    emissiveMap: sheenTex, emissive: new THREE.Color(1, 1, 1), alphaMap: sheenTex, depthWrite: false, blending: THREE.AdditiveBlending }));
+  glass.position.z = 0.0011;
+  glass.renderOrder = 3;
+  root.add(view, ui, glass);
   // the camera bump: two lenses and a flash, top left of the back
   const bump = new THREE.Mesh(new THREE.ExtrudeGeometry(roundedRect(0.026, 0.042, 0.007), { depth: 0.0015, bevelEnabled: true, bevelThickness: 0.0006, bevelSize: 0.0006, bevelSegments: 2 }), bezelMat);
   bump.position.set(-PHONE.w / 2 + 0.019, PHONE.h / 2 - 0.027, -PHONE.d - 0.0003);

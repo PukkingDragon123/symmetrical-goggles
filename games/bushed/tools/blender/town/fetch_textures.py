@@ -1,5 +1,6 @@
-# Grosnez's textures: Poly Haven (CC0) PBR scans at 1k, given a painted look (a Kuwahara filter flattens the photo
-# noise into brush-like patches without losing the material), plus recoloured clapboard for the false fronts.
+# Grosnez's textures: Poly Haven (CC0) photo-scanned PBR sets at 1k, kept photographic: albedo with the scan's own
+# ambient occlusion multiplied in (cavities), the tangent-space normal map and the roughness map, plus recoloured
+# clapboard for the false fronts (the scan's paint re-tinted, its wood grain and wear untouched).
 #   python3 tools/blender/town/fetch_textures.py      (writes public/assets/textures/town/*.jpg)
 import json, os, sys, urllib.request, io
 import numpy as np
@@ -67,8 +68,16 @@ for name, (pid, kr, recol) in SETS.items():
     diff = get(files['Diffuse']['1k']['jpg']['url'], f'{CACHE}/{pid}_diff.jpg')
     nor = get(files['nor_gl']['1k']['jpg']['url'], f'{CACHE}/{pid}_nor.jpg')
     alb = Image.open(diff).convert('RGB')
-    paint = kuwahara(alb, kr).filter(ImageFilter.UnsharpMask(radius=1.2, percent=40, threshold=2))
-    paint.save(f'{OUT}/{name}.jpg', quality=86)
+    rough = get(files['Rough']['1k']['jpg']['url'], f'{CACHE}/{pid}_rough.jpg')
+    try:
+        ao = Image.open(get(files['AO']['1k']['jpg']['url'], f'{CACHE}/{pid}_ao.jpg')).convert('L')
+        a = np.asarray(ao, np.float32)[..., None] / 255
+        alb = Image.fromarray(np.clip(np.asarray(alb, np.float32) * (0.45 + 0.55 * a), 0, 255).astype(np.uint8))
+    except Exception:
+        pass
+    paint = alb
+    paint.save(f'{OUT}/{name}.jpg', quality=90)
+    Image.open(rough).convert('L').save(f'{OUT}/{name}_r.jpg', quality=88)
     for suf, (h, s, v) in recol.items(): recolour(paint, h, s, v).save(f'{OUT}/{name}{suf}.jpg', quality=86)
     Image.open(nor).convert('RGB').save(f'{OUT}/{name}_n.jpg', quality=88)
     print(name, pid, 'ok')

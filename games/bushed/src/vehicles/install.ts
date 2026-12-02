@@ -40,6 +40,7 @@ export function installTruck(game: any): Truck | null {
   truck.cargo.game = game;
   game.truck = truck;
   truck.lowQuality = game.quality?.name === 'low';
+  truck.env.gl = game.R?.gl ?? null;
   // ---- the cab: controls, hands, radio, mirrors
   const cab = new Cab(truck);
   const hands = new DriverHands(truck);

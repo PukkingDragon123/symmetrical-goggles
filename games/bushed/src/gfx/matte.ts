@@ -1,14 +1,15 @@
-// The matte pass: one painterly shading model for everything in the world, applied centrally after load (the
-// Renderer runs it on new materials as they appear, so every place, prop, creature and tool is covered).
-//   - roughness >= 0.85 (a little lower when soaked); no metalness except real bare metal (named steel, iron, axe,
-//     saw... or metal in a surface map), which keeps a dull satin sheen
-//   - environment reflections down to a whisper, no clearcoat / sheen / glossy phong
-//   - soft wrapped diffuse: the light rolls round forms instead of cutting off at the terminator
-//   - intentional small highlights survive: very low roughness from a roughness map (bead eyes, wet noses), and
+// The material pass: one shading model for everything in the world, applied centrally after load (the Renderer runs
+// it on new materials as they appear, so every place, prop, creature and tool is covered).
+// Round 7, photoreal (the default look):
+//   - every texture a world material uses is upgraded to linear magnification, trilinear mipmaps and anisotropic
+//     filtering; colour maps sample with a slight negative mip bias
+//   - plausible PBR: dielectrics no glossier than roughness 0.5 unless a roughness map says so, bare metal (named
+//     steel, iron, axe, saw... or metal in a surface map) 0.35; physical Lambert diffuse; the sky's image-based
+//     light (Renderer.updateEnvironment) reaches every standard material
+//   - intentional small highlights survive: very low roughness from a roughness map (eyes, wet noses), and
 //     materials named eye / glint / nose / glass / water / lake, or marked userData.keepGloss
-//   - round 7: every texture a world material uses is upgraded centrally to linear magnification, trilinear mipmaps
-//     and anisotropic filtering (the opt-in pixel-art look keeps nearest texels); colour maps sample with a slight
-//     negative mip bias, plus a faint world-space paint grain up close that fades out before it could shimmer
+// The opt-in pixel-art look keeps the old chalk-matte model: roughness >= 0.85, environment reflections down to a
+// whisper, soft wrapped diffuse, nearest texels and a faint world-space paint grain.
 import * as THREE from 'three';
 import { G } from './globals';
 import { look } from '../game/quality';
@@ -83,12 +84,16 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void
   if (keep) return;
   const metal = METAL.test(m.name) || METAL.test(owner.name);
   const hasRMap = !!std.roughnessMap, hasMMap = !!std.metalnessMap;
-  const minR = metal ? 0.6 : 0.85;
+  // photoreal: plausible PBR (dielectrics no glossier than 0.5 unless a roughness map says so, bare metal 0.35); the
+  // pixel-art look keeps everything chalk-matte
+  const PH = !look.pixelArt;
+  const minR = PH ? (metal ? 0.35 : 0.5) : (metal ? 0.6 : 0.85);
   std.roughness = Math.max(std.roughness, hasRMap ? std.roughness : minR);
   if (!metal && !hasMMap) std.metalness = 0;
   else if (metal && !hasMMap) std.metalness = Math.min(std.metalness, 0.6);
-  std.envMapIntensity = Math.min(std.envMapIntensity ?? 1, 0.25);
-  if (std.isMeshPhysicalMaterial) { std.clearcoat = 0; std.sheen = 0; std.specularIntensity = Math.min(std.specularIntensity ?? 1, 0.4); }
+  // (the sky's image-based light reaches everything in the photoreal look; the pixel-art look keeps it a whisper)
+  std.envMapIntensity = Math.min(std.envMapIntensity ?? 1, PH ? 1 : 0.25);
+  if (std.isMeshPhysicalMaterial && !PH) { std.clearcoat = 0; std.sheen = 0; std.specularIntensity = Math.min(std.specularIntensity ?? 1, 0.4); }
   const prev = std.onBeforeCompile;
   const prevKey = std.customProgramCacheKey;
   // the default key is the hook's source: capture it now, before the hook is wrapped
@@ -115,15 +120,16 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void
         ${hasRMap ? 'roughnessFactor = roughnessFactor < 0.22 ? roughnessFactor : max(roughnessFactor, ' + minR.toFixed(2) + ' - 0.12 * uMatteWet);'
           : 'roughnessFactor = max(roughnessFactor, ' + minR.toFixed(2) + ' - 0.12 * uMatteWet);'}
         ${hasMMap ? 'metalnessFactor = metalnessFactor > 0.6 ? min(metalnessFactor, 0.7) : 0.0;' : ''}
-        {
+        ${PH ? '' : `{
           // paint grain up close (fades out with the pixel footprint, so it never shimmers)
           vec3 gp = vMatteW * 18.0;
           float fw = length(fwidth(gp));
           float gn = mtN(gp) * 0.65 + mtN(gp * 2.3 + 5.0) * 0.35;
           diffuseColor.rgb *= 1.0 + (gn - 0.5) * 0.1 * (1.0 - smoothstep(0.35, 1.1, fw));
-        }
+        }`}
         #include <normal_fragment_begin>`)
-      .replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace(
+      // pixel-art look only: soft wrapped diffuse (the light rolls round forms); photoreal keeps physical Lambert
+      .replace('#include <lights_physical_pars_fragment>', PH ? '#include <lights_physical_pars_fragment>' : THREE.ShaderChunk.lights_physical_pars_fragment.replace(
         'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\n\tvec3 irradiance = dotNL * directLight.color;',
         'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\n\tvec3 irradiance = saturate( ( dot( geometryNormal, directLight.direction ) + 0.3 ) / 1.3 ) * directLight.color;'));
   };

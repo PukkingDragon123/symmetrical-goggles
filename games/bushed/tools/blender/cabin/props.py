@@ -23,13 +23,20 @@ BUDGET = {
     'mantel_clock_01': 2500, 'metal_jerrycan': 2000, 'wooden_crate_01': 2000, 'hanging_picture_frame_01': 600,
     'hanging_picture_frame_02': 800, 'standing_picture_frame_01': 600, 'postcard_set_01': 800, 'wooden_candlestick': 800,
     'round_spectacles': 900, 'pocket_watch': 900, 'mousetrap': 600, 'wooden_spoon': 500,
+    'snowshoes': 5000, 'jacket': 4500, 'long_life_food': 1500, 'book_encyclopedia_set_01': 1500,
 }
 DEFAULT_BUDGET = 1500
 
 PHOTO_SLOTS = {'hanging_picture_frame_01': 'photo_3', 'hanging_picture_frame_02': 'photo_1', 'standing_picture_frame_01': 'photo_6'}
 
 
+EXTRA = {'snowshoes': 'sketchfab/871d7adf536b45c5b2c27f7e2f15e33e/scene.gltf', 'jacket': 'sketchfab/730e9269cdb647f1898b2b87190d6b4e/scene.gltf'}
+SKIP_MATS = {'snowshoes': ('Material_0', 'Material_1')}
+
+
 def _gltf(pid):
+    if pid in EXTRA:
+        return os.path.join(DL, EXTRA[pid])
     g = glob.glob(os.path.join(DL, 'models', pid, '*.gltf'))
     return g[0] if g else None
 
@@ -41,7 +48,7 @@ def _decimate(ob, target):
     if n <= target:
         return
     mod = ob.modifiers.new('dec', 'DECIMATE')
-    mod.ratio = max(0.02, target / n)
+    mod.ratio = max(0.003, target / n)
     mod.use_collapse_triangulate = True
     bpy.context.view_layer.objects.active = ob
     for o in bpy.context.view_layer.objects:
@@ -67,6 +74,8 @@ def _remap(ob, pid):
         mname = m.name if m else ''
         low = mname.lower()
         li = list(p.loop_indices)
+        if mname in SKIP_MATS.get(pid, ()):
+            drop.add(p.index); continue
         if 'artwork' in low and pid in PHOTO_SLOTS:
             r = CLOTH.get(PHOTO_SLOTS[pid])
             if r:
@@ -144,6 +153,16 @@ def template(pid):
         if o is not None and n != keep:
             bpy.data.objects.remove(o, do_unlink=True)
     _decimate(ob, BUDGET.get(pid, DEFAULT_BUDGET))
+    if pid in EXTRA:
+        # scans: bottom-centre origin, metres (the scans come in arbitrary units)
+        co = np.empty(len(ob.data.vertices) * 3); ob.data.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        mn, mx = co.min(0), co.max(0)
+        ext = mx - mn
+        target = {'snowshoes': 1.25, 'jacket': 0.95}[pid]   # longest extent in metres
+        k = target / float(ext.max())
+        co = (co - np.array([(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, mn[2]])) * k
+        ob.data.vertices.foreach_set('co', co.reshape(-1))
+        ob.data.update()
     _remap(ob, pid)
     ob.name = f'tpl_{pid}'
     ob.hide_render = True; ob.hide_viewport = True
@@ -152,7 +171,7 @@ def template(pid):
     return ob
 
 
-def place(node, pid, x, y, z, ry=0.0, s=1.0, rx=0.0, rz=0.0, tint=None):
+def place(node, pid, x, y, z, ry=0.0, s=1.0, rx=0.0, rz=0.0, tint=None, sz=1.0):
     """a copy of prop `pid` at game position (x, y, z) (the prop's own origin: Poly Haven puts it at the bottom
     centre), yaw ry about +Y, optional tilt rx (about game X) / rz (about game Z) applied before the yaw"""
     tpl = template(pid)
@@ -163,7 +182,7 @@ def place(node, pid, x, y, z, ry=0.0, s=1.0, rx=0.0, rz=0.0, tint=None):
     ob.hide_render = False; ob.hide_viewport = False
     from mathutils import Matrix
     # game-space tilt then yaw, expressed in Blender axes: game X = Blender X, game Z = Blender -Y, game Y = Blender Z
-    M = Matrix.Translation(tuple(g2b(np.array([[x, y, z]]))[0])) @ Matrix.Rotation(ry, 4, 'Z') @ Matrix.Rotation(-rz, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Scale(s, 4)
+    M = Matrix.Translation(tuple(g2b(np.array([[x, y, z]]))[0])) @ Matrix.Rotation(ry, 4, 'Z') @ Matrix.Rotation(-rz, 4, 'Y') @ Matrix.Rotation(rx, 4, 'X') @ Matrix.Scale(s, 4) @ Matrix.Scale(sz, 4, (0.0, 1.0, 0.0))
     ob.matrix_world = M
     if tint is not None:
         ca = ob.data.color_attributes['Col']

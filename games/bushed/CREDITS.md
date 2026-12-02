@@ -339,12 +339,12 @@ Trees, ground cover and their textures (`src/trees/`, `src/world/forest.ts`, `sr
 | `veg/mossy_rock.png` (+ `_n`, boulders) | [Mossy Rock](https://polyhaven.com/a/mossy_rock) | Rob Tuytel | CC0 |
 | `veg/litter.png` | [Forrest Ground 03](https://polyhaven.com/a/forrest_ground_03) | Rob Tuytel | CC0 |
 
-### Painterly HD textures (round 7: `public/assets/textures/terrain_hd/`, `trees/*_hd.*`)
+### Photoreal HD textures (round 7: `public/assets/textures/terrain_hd/`, `trees/*_hd.*`, `veg/veg_atlas_hd.png`)
 
-Made by `tools/look/hd_textures.py` from the CC0 Poly Haven scans below: full colour (no palette), seamless, softly
-repainted (a light Kuwahara pass blended over the photo), 1024 px terrain layers with real height maps for height
-blending, 384-768 px bark tiles, and the foliage atlases of `tools/forest/foliage.py` re-rendered at twice the
-resolution with soft alpha. The opt-in pixel-art look keeps the older palette sets.
+Made by `tools/look/hd_textures.py` from the CC0 Poly Haven photoscans below: full colour (no palette), seamless,
+unstylised; 1024 px terrain PBR layers (albedo, normal, roughness, AO, height for height blending), 384-768 px bark
+tiles, the foliage atlases of `tools/forest/foliage.py` re-rendered at twice the resolution with soft alpha, and the
+ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixel-art look keeps the older sets.
 
 | file | source | author(s) | licence |
 |---|---|---|---|
@@ -453,6 +453,104 @@ converted Poly Haven models credited with the props.
 | [Wood Chips](https://polyhaven.com/a/wood_chips) (`wood_chips`) | eye-candy.xyz | CC0 1.0 | `woodchips` |
 | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey) (`wood_planks_grey`) | Rob Tuytel | CC0 1.0 | `planks_grey` |
 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) (`wood_table_worn`) | Dimitrios Savva, Rico Cilliers | CC0 1.0 | `board_grey`, `board_warm`, `log_int` |
+
+### The cabin (round 7)
+
+Pépère's cabin, its porch, woodshed, outhouse and yard (`src/places/cabin.ts`, `public/assets/models/cabin/`) are
+built in Blender by `tools/blender/cabin/` (fetch.py, textures.py, then `blender -b --python build.py`). Geometry
+(logs, chinking, gables, purlin roof, shakes, porch, windows, door, furniture) is modelled in those scripts; every
+surface uses the photographed CC0 PBR sets below, the props are the photoscanned models listed, and a sky-light
+map is baked with Cycles. Pépère's photographs are crops of the Poly Haven HDRI photos below, aged; his letters
+are ink on the scanned paper.
+
+| Source | Author | Licence | Used for |
+|---|---|---|---|
+| [Rough Wood](https://polyhaven.com/a/rough_wood) (`rough_wood`) | Rob Tuytel | CC0 1.0 | logs, boards, shakes, furniture (`wood`) |
+| [Weathered Planks](https://polyhaven.com/a/weathered_planks) (`weathered_planks`) | Dario Barresi, Dimitrios Savva | CC0 1.0 | floor |
+| [White Rough Plaster](https://polyhaven.com/a/white_rough_plaster) (`white_rough_plaster`) | Rob Tuytel | CC0 1.0 | chinking |
+| [Stacked Stone Wall](https://polyhaven.com/a/stacked_stone_wall) (`stacked_stone_wall`) | Dimitrios Savva | CC0 1.0 | footing, hearth, heat shield (`stone`) |
+| [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) (`rusty_metal_02`) | Rob Tuytel | CC0 1.0 | stove, pipe, hinges, traps (`metal`) |
+| [Pine Bark](https://polyhaven.com/a/pine_bark) (`pine_bark`) | Dimitrios Savva | CC0 1.0 | rounds, firewood bark (`bark`) |
+| [Wood Chips](https://polyhaven.com/a/wood_chips) (`wood_chips`) | eye-candy.xyz | CC0 1.0 | woodyard chips |
+| [Fabric Pattern 07](https://polyhaven.com/a/fabric_pattern_07) (`fabric_pattern_07`) | Rob Tuytel | CC0 1.0 | curtains, towel |
+| [Fabric Pattern 05](https://polyhaven.com/a/fabric_pattern_05) (`fabric_pattern_05`) | Rob Tuytel | CC0 1.0 | mattress ticking |
+| [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) (`poly_wool_herringbone`) | colormass, Rico Cilliers | CC0 1.0 | army blanket |
+| [Caban](https://polyhaven.com/a/caban) (`caban`) | colormass, Rico Cilliers | CC0 1.0 | wool (recoloured) |
+| [Brown Leather](https://polyhaven.com/a/brown_leather) (`brown_leather`) | Rob Tuytel | CC0 1.0 | leather, rawhide, pelts |
+| [Curly Teddy Natural](https://polyhaven.com/a/curly_teddy_natural) (`curly_teddy_natural`) | colormass, Rico Cilliers | CC0 1.0 | fur on the stretchers |
+| [TreeEnd005](https://ambientcg.com/view?id=TreeEnd005) (`TreeEnd005`) | ambientCG (Lennart Demes) | CC0 1.0 | weathered log ends |
+| [TreeEnd002](https://ambientcg.com/view?id=TreeEnd002) (`TreeEnd002`) | ambientCG (Lennart Demes) | CC0 1.0 | fresh log ends, rounds, splits |
+| [Fabric080](https://ambientcg.com/view?id=Fabric080) (`Fabric080`) | ambientCG (Lennart Demes) | CC0 1.0 | plaid wool blanket |
+| [Fabric016](https://ambientcg.com/view?id=Fabric016) (`Fabric016`) | ambientCG (Lennart Demes) | CC0 1.0 | red wool |
+| [Fabric068](https://ambientcg.com/view?id=Fabric068) (`Fabric068`) | ambientCG (Lennart Demes) | CC0 1.0 | knitted toque |
+| [Carpet001](https://ambientcg.com/view?id=Carpet001) (`Carpet001`) | ambientCG (Lennart Demes) | CC0 1.0 | woven rug |
+| [Paper001](https://ambientcg.com/view?id=Paper001) (`Paper001`) | ambientCG (Lennart Demes) | CC0 1.0 | letters, notebook |
+| [Lake Pier](https://polyhaven.com/a/lake_pier) (`lake_pier`, HDRI photo) | Alexander Scholten | CC0 1.0 | Pépère's photographs |
+| [Frozen Lake](https://polyhaven.com/a/frozen_lake) (`frozen_lake`, HDRI photo) | Alexander Scholten | CC0 1.0 | Pépère's photographs |
+| [Lakeside Dawn](https://polyhaven.com/a/lakeside_dawn) (`lakeside_dawn`, HDRI photo) | Greg Zaal, Jarod Guest | CC0 1.0 | Pépère's photographs |
+| [Misty Pines](https://polyhaven.com/a/misty_pines) (`misty_pines`, HDRI photo) | Greg Zaal | CC0 1.0 | Pépère's photographs |
+| [Snowy Forest Path 01](https://polyhaven.com/a/snowy_forest_path_01) (`snowy_forest_path_01`, HDRI photo) | Oliksiy Yakovlyev | CC0 1.0 | Pépère's photographs |
+| [Winter Lake 01](https://polyhaven.com/a/winter_lake_01) (`winter_lake_01`, HDRI photo) | Sergej Majboroda | CC0 1.0 | Pépère's photographs |
+| [Radkow Lake](https://polyhaven.com/a/radkow_lake) (`radkow_lake`, HDRI photo) | Grzegorz Wronkowski | CC0 1.0 | Pépère's photographs |
+| [Autumn Forest 01](https://polyhaven.com/a/autumn_forest_01) (`autumn_forest_01`, HDRI photo) | Andreas Mischok | CC0 1.0 | Pépère's photographs |
+| [Ojibwe Snowshoes](https://sketchfab.com/3d-models/ojibwe-snowshoes-871d7adf536b45c5b2c27f7e2f15e33e) | John Fino (tauricity) | CC BY 4.0 | the snowshoes on the wall (photoscan, decimated) |
+| [REAL Army Jacket](https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e) | csheffield | CC BY 4.0 | the jacket on the peg (photoscan, decimated, flattened to hang) |
+
+Poly Haven models (CC0 1.0), decimated and packed into one texture atlas:
+
+| Model | Author |
+|---|---|
+| [Barrel_01](https://polyhaven.com/a/Barrel_01) (`Barrel_01`) | Jorge Camacho |
+| [Lantern 01](https://polyhaven.com/a/Lantern_01) (`Lantern_01`) | Rajil Jose Macatangay |
+| [Rockingchair 01](https://polyhaven.com/a/Rockingchair_01) (`Rockingchair_01`) | Jorge Camacho |
+| [Binoculars](https://polyhaven.com/a/binoculars) (`binoculars`) | Derek Wight |
+| [Bolt Action Rifle 7.62](https://polyhaven.com/a/bolt_action_rifle_7_62) (`bolt_action_rifle_7_62`) | Mateusz Sadek |
+| [Brass Pan 01](https://polyhaven.com/a/brass_pan_01) (`brass_pan_01`) | Rico Cilliers |
+| [Brass Pot 01](https://polyhaven.com/a/brass_pot_01) (`brass_pot_01`) | Rico Cilliers |
+| [Can Rusted](https://polyhaven.com/a/can_rusted) (`can_rusted`) | Rahul Chaudhary |
+| [Cleaner Tin 01](https://polyhaven.com/a/cleaner_tin_01) (`cleaner_tin_01`) | Tom Phillips |
+| [Fishermans Hat](https://polyhaven.com/a/fishermans_hat) (`fishermans_hat`) | PierreB3D |
+| [Handsaw Wood](https://polyhaven.com/a/handsaw_wood) (`handsaw_wood`) | Konrad Szałankiewicz |
+| [Hanging Picture Frame 01](https://polyhaven.com/a/hanging_picture_frame_01) (`hanging_picture_frame_01`) | James Ray Cock |
+| [Hanging Picture Frame 02](https://polyhaven.com/a/hanging_picture_frame_02) (`hanging_picture_frame_02`) | James Ray Cock |
+| [Hatchet](https://polyhaven.com/a/hatchet) (`hatchet`) | James Ray Cock, Ulan Cabanilla |
+| [Jug 01](https://polyhaven.com/a/jug_01) (`jug_01`) | Kuutti Siitonen |
+| [Long Life Food](https://polyhaven.com/a/long_life_food) (`long_life_food`) | Mia Pecina Zorko |
+| [Book Encyclopedia Set 01](https://polyhaven.com/a/book_encyclopedia_set_01) (`book_encyclopedia_set_01`) | John Malcolm |
+| [Mantel Clock 01](https://polyhaven.com/a/mantel_clock_01) (`mantel_clock_01`) | Yann Kervran, Rico Cilliers |
+| [Metal Jerrycan](https://polyhaven.com/a/metal_jerrycan) (`metal_jerrycan`) | Sean Buckley |
+| [Metal Jug](https://polyhaven.com/a/metal_jug) (`metal_jug`) | Anzor Lezhava |
+| [Oil Tin](https://polyhaven.com/a/oil_tin) (`oil_tin`) | Niklas |
+| [Pocket Watch](https://polyhaven.com/a/pocket_watch) (`pocket_watch`) | PierreB3D |
+| [Pot Enamel 01](https://polyhaven.com/a/pot_enamel_01) (`pot_enamel_01`) | Kuutti Siitonen |
+| [Round Spectacles](https://polyhaven.com/a/round_spectacles) (`round_spectacles`) | Sean Buckley |
+| [Rubber Boots](https://polyhaven.com/a/rubber_boots) (`rubber_boots`) | L |
+| [Rusted Spade 01](https://polyhaven.com/a/rusted_spade_01) (`rusted_spade_01`) | Blemonade |
+| [Standing Picture Frame 01](https://polyhaven.com/a/standing_picture_frame_01) (`standing_picture_frame_01`) | James Ray Cock |
+| [Stone Fire Pit](https://polyhaven.com/a/stone_fire_pit) (`stone_fire_pit`) | Sebastian Platen |
+| [Vintage Oil Lamp](https://polyhaven.com/a/vintage_oil_lamp) (`vintage_oil_lamp`) | Monsta3D |
+| [Vintage Suitcase](https://polyhaven.com/a/vintage_suitcase) (`vintage_suitcase`) | Maximilian Schuster |
+| [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01) (`wicker_basket_01`) | Kuutti Siitonen |
+| [Wooden Axe](https://polyhaven.com/a/wooden_axe) (`wooden_axe`) | Ulan Cabanilla |
+| [Wooden Bowl 01](https://polyhaven.com/a/wooden_bowl_01) (`wooden_bowl_01`) | Oliver Harries |
+| [Wooden Broom](https://polyhaven.com/a/wooden_broom) (`wooden_broom`) | Balen |
+| [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01) (`wooden_bucket_01`) | James Ray Cock |
+| [Wooden Bucket 02](https://polyhaven.com/a/wooden_bucket_02) (`wooden_bucket_02`) | James Ray Cock |
+| [Wooden Candlestick](https://polyhaven.com/a/wooden_candlestick) (`wooden_candlestick`) | Josh Dean |
+| [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01) (`wooden_crate_01`) | James Ray Cock |
+| [Wooden Cutting Board](https://polyhaven.com/a/wooden_cutting_board) (`wooden_cutting_board`) | Kuutti Siitonen |
+| [Wooden Ladder](https://polyhaven.com/a/wooden_ladder) (`wooden_ladder`) | Miroslav Turura |
+| [Mousetrap](https://polyhaven.com/a/mousetrap) (`mousetrap`) | GreenPixel |
+| [Ammo Box](https://polyhaven.com/a/ammo_box) (`ammo_box`) | DanKit |
+| [Wooden Spoon](https://polyhaven.com/a/wooden_spoon) (`wooden_spoon`) | Ronnie Barter |
+| [Garden Gloves 01](https://polyhaven.com/a/garden_gloves_01) (`garden_gloves_01`) | Satyaki Mandal |
+| [Wooden Stool 02](https://polyhaven.com/a/wooden_stool_02) (`wooden_stool_02`) | Kuutti Siitonen |
+| [Postcard Set 01](https://polyhaven.com/a/postcard_set_01) (`postcard_set_01`) | James Ray Cock, Jurita Burger |
+| [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) (`watering_can_metal_01`) | Charles Nderitu |
+| [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01) (`rock_moss_set_01`) | Kless Gyzen |
+| [Tree Stump 01](https://polyhaven.com/a/tree_stump_01) (`tree_stump_01`) | Rob Tuytel |
+| [Dead Tree Trunk](https://polyhaven.com/a/dead_tree_trunk) (`dead_tree_trunk`) | Rob Tuytel |
+
 
 ### Stations: cooking and the forge lean-to
 
@@ -728,6 +826,18 @@ Required attribution:
 * `hare/hare.glb`: This work is based on "Rabbit Rigged" (https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5) by FourthGreen (https://sketchfab.com/FourthGreen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `bear/bear.glb` (and the raccoon, beaver and porcupine made from it): This work is based on "Realistic Animated Bear 3D Model" (https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) by WildMesh 3D (https://sketchfab.com/WildMesh_3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (rebaked onto a game skeleton, recoloured as a black bear, reshaped and repainted for the smaller animals).
 
+### Photographed creature detail (r7-wild: `public/assets/textures/creatures/detail_*.png`)
+
+High-passed luminance tiles laid over creature pages by `src/creatures/handpainted` (the photoreal pass) and the flock
+birds' feathers (`src/creatures/birds/flockmesh.ts`). Made by r7-wild from assets already in the game:
+
+| File | Cut from | Author | Licence |
+|---|---|---|---|
+| `detail_fur.png` | the body texture of [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `detail_skin.png` | [Brown Leather](https://polyhaven.com/a/brown_leather) (`places/leather.png`) | Rob Tuytel | CC0 1.0 |
+| `detail_bark.png` | the fir bark (`trees/bark_fir_hd.jpg`, credited under Forest) | as credited there | as credited there |
+| `detail_feather.png` | the wing of [Common Loon](https://sketchfab.com/3d-models/common-loon-c9663fb0a6ed4cc7aa60045459d4fa54) (`creatures/birds/loon.glb`) | [osuecampus](https://sketchfab.com/OSU.Multimedia) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+
 ### Birds and bugs from Sketchfab (CC BY 4.0, attribution required)
 
 The forest birds (`public/assets/models/creatures/birds/`) and the insect sprite atlas (`public/assets/models/bugs/bugs_atlas.png`), built by `tools/blender/birds_bugs/` (see `build_all.sh` there). Changes were made: listed per file in each folder's `ATTRIBUTION.json`.
@@ -739,6 +849,9 @@ The forest birds (`public/assets/models/creatures/birds/`) and the insect sprite
 | `woodpecker.glb` | [Hairy Woodpecker (Leuconotopicus villosus)](https://sketchfab.com/3d-models/hairy-woodpecker-leuconotopicus-villosus-c2347b204cfe45f8bc46886f006de9cd) | [oneillbeck](https://sketchfab.com/oneillbeck) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `grouse.glb` | [Ruffed Grouse](https://sketchfab.com/3d-models/ruffed-grouse-e0f2d244cdd74403a9a1796eb9951981) | [Innovation Studio](https://sketchfab.com/cmp_innovation_studio) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `loon.glb` | [Common Loon](https://sketchfab.com/3d-models/common-loon-c9663fb0a6ed4cc7aa60045459d4fa54) | [osuecampus](https://sketchfab.com/OSU.Multimedia) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `scan_mallard.glb` (r7-wild) | [Mallard Duck (Male)](https://sketchfab.com/3d-models/mallard-duck-male-16c14682b3414f34b26bf4d558d40a0f) | [ucdavisterc](https://sketchfab.com/ucdavisterc) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `scan_merganser.glb` (r7-wild) | [Hooded Merganser Duck Female](https://sketchfab.com/3d-models/hooded-merganser-duck-female-a9c6a0916b2e4ba3a9c9fe49508acd46) | [Grand Rapids Public Museum](https://sketchfab.com/grpm) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `scan_heron.glb` (r7-wild) | [Great blue heron](https://sketchfab.com/3d-models/great-blue-heron-52cffc22bf2441468739ac3ba6d599aa) | [Fayer Wildlife 3D](https://sketchfab.com/faerbogdan99) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `bugs_atlas.png cell 0 (monarch)` | [Monarch Butterfly](https://sketchfab.com/3d-models/monarch-butterfly-ed0a10f2aa4b41bb9b7a1bcb82cb369b) | [dudecon](https://sketchfab.com/dudecon) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `cell 1 (tiger swallowtail)` | [Tiger Swallowtail](https://sketchfab.com/3d-models/tiger-swallowtail-4119ac2975e84a659f164b37025c558e) | [University Libraries at Virginia Tech](https://sketchfab.com/VirginiaTechUnivLibraries) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `cell 2 (peppered moth)` | [Peppered Moth - Biston Betularia](https://sketchfab.com/3d-models/peppered-moth-biston-betularia-67fb9bcd3bc94bd89089430e0590a3d4) | [The Watt Institution](https://sketchfab.com/wattinstitution) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
@@ -754,6 +867,9 @@ Required attribution:
 * `woodpecker.glb`: This work is based on "Hairy Woodpecker (Leuconotopicus villosus)" (https://sketchfab.com/3d-models/hairy-woodpecker-leuconotopicus-villosus-c2347b204cfe45f8bc46886f006de9cd) by oneillbeck (https://sketchfab.com/oneillbeck) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `grouse.glb`: This work is based on "Ruffed Grouse" (https://sketchfab.com/3d-models/ruffed-grouse-e0f2d244cdd74403a9a1796eb9951981) by Innovation Studio (https://sketchfab.com/cmp_innovation_studio) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `loon.glb`: This work is based on "Common Loon" (https://sketchfab.com/3d-models/common-loon-c9663fb0a6ed4cc7aa60045459d4fa54) by osuecampus (https://sketchfab.com/OSU.Multimedia) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `scan_mallard.glb`: This work is based on "Mallard Duck (Male)" (https://sketchfab.com/3d-models/mallard-duck-male-16c14682b3414f34b26bf4d558d40a0f) by ucdavisterc (https://sketchfab.com/ucdavisterc) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `scan_merganser.glb`: This work is based on "Hooded Merganser Duck Female" (https://sketchfab.com/3d-models/hooded-merganser-duck-female-a9c6a0916b2e4ba3a9c9fe49508acd46) by the Grand Rapids Public Museum (https://sketchfab.com/grpm) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `scan_heron.glb`: This work is based on "Great blue heron" (https://sketchfab.com/3d-models/great-blue-heron-52cffc22bf2441468739ac3ba6d599aa) by Fayer Wildlife 3D (https://sketchfab.com/faerbogdan99) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `bugs_atlas.png cell 0 (monarch)`: This work is based on "Monarch Butterfly" (https://sketchfab.com/3d-models/monarch-butterfly-ed0a10f2aa4b41bb9b7a1bcb82cb369b) by dudecon (https://sketchfab.com/dudecon) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `cell 1 (tiger swallowtail)`: This work is based on "Tiger Swallowtail" (https://sketchfab.com/3d-models/tiger-swallowtail-4119ac2975e84a659f164b37025c558e) by University Libraries at Virginia Tech (https://sketchfab.com/VirginiaTechUnivLibraries) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `cell 2 (peppered moth)`: This work is based on "Peppered Moth - Biston Betularia" (https://sketchfab.com/3d-models/peppered-moth-biston-betularia-67fb9bcd3bc94bd89089430e0590a3d4) by The Watt Institution (https://sketchfab.com/wattinstitution) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
@@ -767,8 +883,9 @@ Required attribution:
 Boog (the Boogle Maps mascot, the town's roadside giant) is an original character made for this game: the statue
 (`public/assets/models/town/boog_statue.glb`) is built from metaballs by `tools/blender/mascot/build_boog.py` with baked
 ambient occlusion in its vertex colours; the chibi app sprites are painted procedurally to canvas (`src/phone/boog.ts`).
-The phone, its UI and the town's buildings, signs and window interiors are made in code. Town textures are fetched and
-softly repainted (Kuwahara) by `tools/blender/town/fetch_textures.py`; street models by `tools/blender/town/fetch_models.py`.
+The phone, its UI and the town's buildings, signs and window interiors are made in code. Town textures are fetched
+(photo-scanned albedo with its AO, normal and roughness maps) by `tools/blender/town/fetch_textures.py`; street models
+by `tools/blender/town/fetch_models.py`.
 
 | file | source | author(s) | licence |
 |---|---|---|---|
@@ -786,6 +903,8 @@ softly repainted (Kuwahara) by `tools/blender/town/fetch_textures.py`; street mo
 | `textures/town/shutter*.jpg` | [Painted Metal Shutter](https://polyhaven.com/a/painted_metal_shutter) | Dario Barresi, Rico Cilliers, Charlotte Baglioni | CC0 |
 | `models/town/covered_car.glb` | [Covered Car](https://polyhaven.com/a/covered_car) | MP | CC0 |
 | `models/town/utility_box_01.glb` | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | James Ray Cock | CC0 |
+| `models/town/street_lamp_01.glb`, `painted_wooden_bench.glb`, `metal_trash_can.glb`, `propane_tank.glb`, `wooden_crate_01.glb`, `Barrel_01.glb`, `old_tyre.glb`, `wooden_picnic_table.glb` (the original scans, decimated) | Poly Haven ([Street Lamp 01](https://polyhaven.com/a/street_lamp_01), [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench), [Metal Trash Can](https://polyhaven.com/a/metal_trash_can), [Propane Tank](https://polyhaven.com/a/propane_tank), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01), [Barrel 01](https://polyhaven.com/a/Barrel_01), [Old Tyre](https://polyhaven.com/a/old_tyre), [Wooden Picnic Table](https://polyhaven.com/a/wooden_picnic_table)) | see each asset page | CC0 |
+| `models/town/willys_pickup.glb` (parked trucks; textures resized to 1k, decimated) | ["1962 Willys Jeep Pick-Up"](https://sketchfab.com/3d-models/1962-willys-jeep-pick-up-43394652043a4387be183ef75d7af5a1) | LxNazarov | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `fonts/AlfaSlabOne.ttf` (shop signs) | [Alfa Slab One](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | JM Solé | OFL 1.1 |
 | `fonts/Pacifico.ttf` (the diner's script) | [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova | OFL 1.1 |
 | `fonts/Fredoka.ttf` (the phone's UI) | [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) | Milena Brandão, Hafontia | OFL 1.1 |
@@ -833,3 +952,42 @@ The package-design process is a reusable agent: `.claude/agents/package-designer
 
 Label typefaces (rendered into the atlas, not shipped), all from the Google Fonts repository
 (github.com/google/fonts): playfairdisplay (Claus Eggers Sorensen, SIL OFL 1.1); playfairdisplaysc (Claus Eggers Sorensen, SIL OFL 1.1); abrilfatface (TypeTogether, SIL OFL 1.1); rye (Nicole Fally, SIL OFL 1.1); sancreek (Vernon Adams, SIL OFL 1.1); ewert (Johan Kallas, Mihkel Virkus, SIL OFL 1.1); vastshadow (Nicole Fally, SIL OFL 1.1); bevan (Vernon Adams, SIL OFL 1.1); alfaslabone (JM Sole, SIL OFL 1.1); graduate (Eduardo Tunni, SIL OFL 1.1); oswald (Vernon Adams, Kalapi Gajjar, Cyreal, SIL OFL 1.1); bebasneue (Dharma Type, SIL OFL 1.1); fjallaone (Sorkin Type, SIL OFL 1.1); archivonarrow (Omnibus-Type, SIL OFL 1.1); robotocondensed (Christian Robertson, SIL OFL 1.1); archivoblack (Omnibus-Type, SIL OFL 1.1); inter (Rasmus Andersson, SIL OFL 1.1); imfellenglish (Igino Marini, SIL OFL 1.1); imfellenglishsc (Igino Marini, SIL OFL 1.1); imfelldwpica (Igino Marini, SIL OFL 1.1); oldstandardtt (Alexey Kryukov, SIL OFL 1.1); crimsontext (Sebastian Kosch, SIL OFL 1.1); cinzel (Natanael Gama, SIL OFL 1.1); yesteryear (Astigmatic, SIL OFL 1.1); lobster (Impallari Type, SIL OFL 1.1); pacifico (Vernon Adams, Jacques Le Bailly, SIL OFL 1.1); greatvibes (TypeSETit, SIL OFL 1.1); kaushanscript (Impallari Type, SIL OFL 1.1); courierprime (Alan Dague-Greene, SIL OFL 1.1); specialelite (Astigmatic, Apache 2.0); stardosstencil (Vernon Adams, SIL OFL 1.1); blackopsone (James Grieshaber, Eben Sorkin, SIL OFL 1.1); permanentmarker (Font Diner, Apache 2.0); caveat (Impallari Type, SIL OFL 1.1); limelight (Nicole Fally, SIL OFL 1.1); patuaone (LatinoType, SIL OFL 1.1); arvo (Anton Koovit, SIL OFL 1.1); sharetechmono (Carrois Apostrophe, SIL OFL 1.1).
+
+
+### Photoscans and scanned PBR in the store (round 7 photoreal pass)
+
+Scans are decimated, scaled to real size and re-exported by `src/places/packaging/tools/scans_blender.py`
+(`public/assets/models/store_scans/`). Store surfaces and fabrics are Poly Haven texture sets at 1k
+(`public/assets/textures/store_pbr/`).
+
+| file | source | author | licence |
+|---|---|---|---|
+| `store_scans/onion.glb` | [Yellow Onion](https://polyhaven.com/a/yellow_onion) | Poly Haven | CC0 |
+| `store_scans/potato.glb` | [Low Poly Potato Game Ready](https://sketchfab.com/3d-models/low-poly-potato-game-ready-e5184bb3bf2a455c8872e759bb97e13b) | -Arthur- (.arthur) | CC BY 4.0 |
+| `store_scans/carrot.glb` | [Scan Carrot-Freepoly.org](https://sketchfab.com/3d-models/scan-carrot-freepolyorg-4b7d0eacc1ae44cba343beaff6bf976b) | Freepoly.org (blackrray) | CC BY 4.0 |
+| `store_scans/garlic.glb` | [Garlic, Knoblauch, Ajo, Foodscan](https://sketchfab.com/3d-models/garlic-knoblauch-ajo-foodscan-73ad279aa1744086a90399c9e9f4d643) | Adam de Kaminski | CC BY 4.0 |
+| `store_scans/bread.glb` | [Bread Roll (Game Ready / 2K PBR)](https://sketchfab.com/3d-models/bread-roll-game-ready-2k-pbr-3aa235f727a6456b8170e06a2138798c) | Meerschaum Digital | CC BY 4.0 |
+| `store_scans/meat.glb` | [Raw Meat 4](https://sketchfab.com/3d-models/cc0-raw-meat-4-f49758b8fde1451fa401edb8b86cd6f1) | plaggy | CC BY 4.0 (as listed on Sketchfab) |
+| `store_scans/backpack.glb` | [Backpack (photogrammetry)](https://sketchfab.com/3d-models/backpack-photogrammetry-d4b6b11d41ea401e98384401df735c12) | SmallpolyArt | CC BY 4.0 |
+| `store_pbr/wood_floor_worn_*` | [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Poly Haven | CC0 |
+| `store_pbr/stained_pine_*` | [Stained Pine](https://polyhaven.com/a/stained_pine) | Poly Haven | CC0 |
+| `store_pbr/wood_cabinet_worn_long_*` | [Wood Cabinet Worn Long](https://polyhaven.com/a/wood_cabinet_worn_long) | Poly Haven | CC0 |
+| `store_pbr/white_planks_clean_*` (tinted cream and green) | [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Poly Haven | CC0 |
+| `store_pbr/wood_planks_grey_*` | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey) | Poly Haven | CC0 |
+| `store_pbr/weathered_brown_planks_*` | [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Poly Haven | CC0 |
+| `store_pbr/worn_corrugated_iron_*` | [Worn Corrugated Iron](https://polyhaven.com/a/worn_corrugated_iron) | Poly Haven | CC0 |
+| `store_pbr/poly_wool_herringbone_*` (sleeping bag) | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | Poly Haven | CC0 |
+| `store_pbr/brown_leather_*` (straps) | [Brown Leather](https://polyhaven.com/a/brown_leather) | Poly Haven | CC0 |
+| `store_pbr/rusty_metal_02_*` (iron in the store) | [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Poly Haven | CC0 |
+
+### First-person hands (Sketchfab, CC BY 4.0, attribution required)
+
+<!-- r7-hands: the scanned hand -->
+Re-posed into the first-person rig's rest frame, rescaled, re-skinned to the rig's bones (Blender bone-heat weights),
+its texture de-lit and a normal map derived from it; the right hand is the left mirrored. Changes were made.
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| `src/player/fp/handscan.json`, `textures/fp_hand_albedo.jpg`, `textures/fp_hand_normal.jpg` | [male-hand-26b30d91fa114254a8defeca49042434](https://sketchfab.com/3d-models/male-hand-26b30d91fa114254a8defeca49042434) | Lassi Kaukonen (thesidekick) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+
+Required attribution: This work is based on "Male Hand" (https://sketchfab.com/3d-models/male-hand-26b30d91fa114254a8defeca49042434) by Lassi Kaukonen (https://sketchfab.com/thesidekick) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (re-posed, rescaled, re-skinned, texture de-lit, normal map derived).

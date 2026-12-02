@@ -206,7 +206,7 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
     fs = fs.replace(/void main\(\)\s*\{/, F_DITHER);
     if (o.triplanar) {
       // triplanar projection in world space: hard-picked in the pixel-art look (crisp texels on any orientation),
-      // blended across the three planes in the painterly look (no seams where the planes meet)
+      // blended across the three planes in the photoreal look (no seams where the planes meet)
       fs = fs.replace('#include <map_fragment>', look.pixelArt ? `
         #ifdef USE_MAP
         {

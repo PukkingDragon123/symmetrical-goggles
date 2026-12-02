@@ -1,23 +1,21 @@
-// HAND-PAINTED CREATURE TEXTURES (round 7): the one paint pass every creature atlas goes through (the 19 cryptids of
-// the Book, the hound, the deer and moose, the small mammals and the new animals). Pure code (no DOM, no three.js):
-// it runs in a worker (./worker.ts) and is called through ./index.ts.
+// CREATURE PAGES (round 7): the one pass every creature atlas goes through (the 19 cryptids of the Book, the hound,
+// the deer and moose, the small mammals and the new animals). Pure code (no DOM, no three.js): it runs in a worker
+// (./worker.ts) and is called through ./index.ts.
 //
 // It rasterises the creature's mesh into its UV atlas, so every texel knows where it is on the body (model space:
-// +y up, +z forward, metres), which way it faces and which way the fur lies across it. Then:
-//   1. the source colour is pulled into flat painted patches (a Kuwahara filter: smooth inside a mass, crisp at its
-//      edges), keeping the source's own baked AO and markings;
-//   2. broad colour variation is laid in from 3D noise (warm and cool shifts, value drifts; seamless across UV seams);
-//   3. a soft painted form: lighter where the surface faces the sky, darker underneath;
-//   4. brush strokes follow the fur's lie over the body (combed back and down; straight down on legs and on the long
-//      hair of bipeds; short dabs for scales): each a tapered stroke 2-4 texels wide, darker at the root and lighter at
-//      the tip, coloured from the paint beneath it with a small value and hue jitter, clipped to its UV island;
-//   5. a coat recolour by body region where asked (a fox's white bib and black stockings, a raccoon's mask and tail
-//      rings, a chipmunk's stripes);
-//   6. the eyes (the sd page's red channel marks them) become small dark glossy beads with one catch-light: the bead is
-//      painted at the eye's centre, the rest of the old eyeball takes the colour of the face round it, and the sd page
-//      keeps eye-shine and gloss on the bead only;
-//   7. the painted islands are grown into the gutters so mips and linear filtering never pull old colour into seams.
-// Deterministic (seeded), about 0.2-0.8 s for a 1024-2048 atlas.
+// +y up, +z forward, metres), which way it faces and which way the fur lies across it. Then, PHOTOREAL (the default
+// since the round-7 art override, "would this pass as a photograph?"):
+//   - the source's photographed texture is kept as it is (the real animals, the scanned and baked cryptids);
+//   - a photographed fur / hide / bark detail (assets/textures/creatures/detail_*.png, cut from real scans and
+//     photos) is laid over procedurally painted pages, triplanar from the body's 3D surface (no seams);
+//   - coats are recoloured by body region where an animal is made from another (a fox from the dog, a raccoon from
+//     the bear), through the source's own fur detail, so the new coat is still a photographed coat;
+//   - the eyes (the sd page's red channel) become small, dark, glossy real eyes: a near-black pupil in a very dark
+//     brown iris, the shine left to the light (sd: low roughness); big painted eyes shrink to that and the rest
+//     takes the colour of the face round them;
+//   - the islands are grown into the gutters so mips and linear filtering never pull old colour into seams.
+// photo: false keeps the old painterly pass (Kuwahara patches, brush strokes along the fur, painted form) as an option.
+// Deterministic (seeded), about 0.1-0.5 s for a 1024-2048 atlas in the worker.
 
 export type PaintStyle = 'fur' | 'hair' | 'feathers' | 'scales' | 'skin';
 /** a coat zone: where (in model space) and what colour; weights are soft (0..1) and multiply */
@@ -51,6 +49,15 @@ export interface CoatZone {
   rings?: [number, number, number, number, number, number, number, number];
 }
 export interface PaintOpts {
+  /** PHOTOREAL (the default since the round-7 art override): keep the source's photographic texture as it is (no
+   *  patches, strokes or painted form); coats recolour through the source's own value detail; a photographed fur /
+   *  hide / bark detail is laid over procedurally painted pages; eyes become small, dark, glossy real eyes.
+   *  false = the painterly pass (patches and brush strokes), kept as an option */
+  photo?: boolean;
+  /** photographed micro-detail laid over the page (triplanar from the body's 3D surface): which photo */
+  detail?: 'fur' | 'skin' | 'bark' | null;
+  /** its scale (m per tile) and strength (default 0.12 m fur, 0.09 skin, 0.6 bark; 1) */
+  detailScale?: number; detailK?: number;
   style?: PaintStyle;
   /** the fur's lie in model space (default: back and a little down) */
   flow?: [number, number, number];
@@ -77,6 +84,8 @@ export interface PaintOpts {
 }
 export interface PaintIn {
   col: Uint8Array; W: number; H: number;
+  /** the detail photo (8-bit luminance, 128 = no change) for opts.detail */
+  detail?: { data: Uint8Array; W: number; H: number } | null;
   sd: Uint8Array | null; sW: number; sH: number;
   pos: Float32Array | null; uv: Float32Array | null; index: Uint32Array | null;
   opts: PaintOpts;
@@ -261,25 +270,26 @@ export function handPaint(inp: PaintIn): PaintOut {
   for (let k = 0; k < N; k++) { lin[k * 3] = src[k * 4] / 255; lin[k * 3 + 1] = src[k * 4 + 1] / 255; lin[k * 3 + 2] = src[k * 4 + 2] / 255; }
   const r = Math.max(1, Math.round((o.kuwahara || Math.max(2, Math.min(6, Math.max(W, H) / 280))) * st.kuw));
   // the underpainting: soft colour masses (a two-pass box blur ~ gaussian) with a light Kuwahara for crisp edges
-  const kuw = kuwahara(lin, W, H, Math.max(1, Math.round(r * 0.5)));
-  for (let c = 0; c < 3; c++) {
+  const photo = o.photo ?? true;
+  const kuw = photo ? lin : kuwahara(lin, W, H, Math.max(1, Math.round(r * 0.5)));
+  for (let c = 0; c < 3 && !photo; c++) {
     const ch = new Float32Array(N); for (let k = 0; k < N; k++) ch[k] = kuw[k * 3 + c];
     const b = boxBlur(boxBlur(ch, W, H, Math.max(1, r >> 1)), W, H, Math.max(1, r >> 1));
     for (let k = 0; k < N; k++) kuw[k * 3 + c] = b[k];
   }
   mark('kuwahara');
-  const strength = o.strength ?? st.strength;
+  const strength = photo ? 0 : o.strength ?? st.strength;
   // out: the painted patches; det: the source's own detail under the same colour moves (strokes take their colour
   // from a mix of the two, so spots, bars and markings survive the patches)
   const out = new Float32Array(N * 3), det = new Float32Array(N * 3);
-  const top = o.top ?? 0.1, sat = o.sat ?? 1.06, val = o.val ?? 1;
+  const top = o.top ?? 0.1, sat = o.sat ?? (photo ? 1 : 1.06), val = o.val ?? 1;
   for (let k = 0; k < N; k++) {
     if (!covered[k]) { out[k * 3] = det[k * 3] = lin[k * 3]; out[k * 3 + 1] = det[k * 3 + 1] = lin[k * 3 + 1]; out[k * 3 + 2] = det[k * 3 + 2] = lin[k * 3 + 2]; continue; }
     let cr = lin[k * 3] + (kuw[k * 3] - lin[k * 3]) * strength;
     let cg = lin[k * 3 + 1] + (kuw[k * 3 + 1] - lin[k * 3 + 1]) * strength;
     let cb = lin[k * 3 + 2] + (kuw[k * 3 + 2] - lin[k * 3 + 2]) * strength;
     let fr = 1, fg = 1, fb = 1;
-    if (pos && tri[k] >= 0) {
+    if (pos && tri[k] >= 0 && !photo) {
       // broad warm/cool and value drifts, in 3D (no seams)
       const n1 = Q[k * 2], n2 = Q[k * 2 + 1];
       const warm = n1 * 0.07;
@@ -301,6 +311,13 @@ export function handPaint(inp: PaintIn): PaintOut {
   // ---- 5 (before the strokes, so they break the new colours up). coat zones
   let eyeC: number[] = [];
   if (o.coat && pos && inp.sd && o.coat.some((z) => z.aroundEyes)) eyeC = findEyes(inp, P, tri);
+  // photoreal recolouring keeps the photo's own fur detail: its luminance relative to a local blur
+  let relL: Float32Array | null = null;
+  if (o.coat && pos && photo) {
+    const L = new Float32Array(N); for (let k = 0; k < N; k++) L[k] = lin[k * 3] * 0.2126 + lin[k * 3 + 1] * 0.7152 + lin[k * 3 + 2] * 0.0722;
+    const b = boxBlur(boxBlur(L, W, H, 6), W, H, 6);
+    relL = new Float32Array(N); for (let k = 0; k < N; k++) relL[k] = clamp((L[k] + 0.02) / (b[k] + 0.02), 0.45, 1.7);
+  }
   if (o.coat && pos) {
     for (let k = 0; k < N; k++) {
       if (tri[k] < 0) continue;
@@ -336,7 +353,8 @@ export function handPaint(inp: PaintIn): PaintOut {
         const cr = zn.col[0] / 255, cg = zn.col[1] / 255, cb = zn.col[2] / 255;
         for (const A of [out, det]) {
           let tr = cr, tg = cg, tb = cb;
-          if ((zn.mode ?? 'lum') === 'lum') {
+          if (relL && (zn.mode ?? 'lum') === 'set') { const q = relL[k]; tr = cr * q; tg = cg * q; tb = cb * q; }
+          else if ((zn.mode ?? 'lum') === 'lum') {
             // keep the value variation: the paint's luminance relative to a mid tone, applied to the new colour
             const L = A[k * 3] * 0.2126 + A[k * 3 + 1] * 0.7152 + A[k * 3 + 2] * 0.0722;
             const rel = clamp(Math.pow(L / (zn.mid0 ?? 0.45), 0.9), 0.35, 1.8);
@@ -356,7 +374,7 @@ export function handPaint(inp: PaintIn): PaintOut {
   const jitter = o.jitter ?? st.jitter;
   let strokes = 1;
   const sid = new Int32Array(N), sw = new Float32Array(N);
-  if (pos) {
+  if (pos && !photo) {
     // mean stroke footprint in texels for the stroke count
     let dSum = 0, dN = 0; for (let t = 0; t < nTri; t += Math.max(1, (nTri / 400) | 0)) if (tDens[t] > 0) { dSum += tDens[t]; dN++; }
     const dMean = dN ? dSum / dN : W;
@@ -418,8 +436,28 @@ export function handPaint(inp: PaintIn): PaintOut {
     }
   }
 
+  // ---- photographed micro-detail (fur, hide, bark) over a procedurally painted page: triplanar, seamless
+  if (pos && inp.detail && o.detail) {
+    const D = inp.detail, sc = 1 / (o.detailScale ?? (o.detail === 'fur' ? 0.12 : o.detail === 'skin' ? 0.09 : 0.6)), kd = (o.detailK ?? 1) * 2;
+    const samp = (u: number, v: number) => {
+      const x = (u - Math.floor(u)) * D.W, y = (v - Math.floor(v)) * D.H, x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0;
+      const x1 = (x0 + 1) % D.W, y1 = (y0 + 1) % D.H;
+      const a = D.data[y0 * D.W + x0], b = D.data[y0 * D.W + x1], c = D.data[y1 * D.W + x0], d = D.data[y1 * D.W + x1];
+      return ((a + (b - a) * fx) * (1 - fy) + (c + (d - c) * fx) * fy) / 255 - 0.5;
+    };
+    for (let k = 0; k < N; k++) {
+      if (tri[k] < 0) continue;
+      const x = P[k * 3] * sc, y = P[k * 3 + 1] * sc, z = P[k * 3 + 2] * sc;
+      let wx = Math.abs(Nn[k * 3]), wy = Math.abs(Nn[k * 3 + 1]), wz = Math.abs(Nn[k * 3 + 2]);
+      wx *= wx * wx * wx; wy *= wy * wy * wy; wz *= wz * wz * wz; const ws = wx + wy + wz || 1;
+      // fur runs back and down: the side and top projections are turned so the photo's strands lie along the body
+      const d = (samp(z, y) * wx + samp(z, x) * wy + samp(x, y) * wz) / ws;
+      const f = Math.max(0.35, 1 + d * kd);
+      out[k * 3] *= f; out[k * 3 + 1] *= f; out[k * 3 + 2] *= f;
+    }
+  }
   // keep the source's value structure (its AO, its markings' weight): match the local mean luminance (a 17 px box)
-  if (pos) {
+  if (pos && !photo) {
     const lum = (a: Float32Array) => { const L = new Float32Array(N); for (let k = 0; k < N; k++) L[k] = a[k * 3] * 0.2126 + a[k * 3 + 1] * 0.7152 + a[k * 3 + 2] * 0.0722; return L; };
     const ls = boxBlur(lum(det), W, H, 8), lo = boxBlur(lum(out), W, H, 8);
     for (let k = 0; k < N; k++) {
@@ -559,6 +597,7 @@ function findEyes(inp: PaintIn, P: Float32Array, tri: Int32Array): number[] {
 }
 /** the eyes (sd red channel) as small glossy beads; returns how many eyes */
 function beadEyes(inp: PaintIn, out: Float32Array, P: Float32Array, Nn: Float32Array, tri: Int32Array, covered: Uint8Array, sd: Uint8Array, bead: number, socket: number): number {
+  const photo = inp.opts.photo ?? true;
   const { W, H, sW, sH } = inp, N = W * H;
   const sdAt = (k: number) => { const x = k % W, y = (k / W) | 0; const sx = Math.min(sW - 1, (x * sW / W) | 0), sy = Math.min(sH - 1, (y * sH / H) | 0); return (sy * sW + sx) * 4; };
   // eye texels, clustered in 3D (greedy: within 2.5 cm of a cluster's seed)
@@ -592,7 +631,9 @@ function beadEyes(inp: PaintIn, out: Float32Array, P: Float32Array, Nn: Float32A
         const L = out[k * 3] * 0.2126 + out[k * 3 + 1] * 0.7152 + out[k * 3 + 2] * 0.0722;
         let v = Math.min(0.09, 0.04 + L * 0.12);
         const hl = Math.hypot(x - (hx + ax * rb * 0.3), y - (hy + rb * 0.45), z - (hz + az * rb * 0.3)) / (rb * 0.3);
-        if (hl < 1) v = Math.max(v, 0.85 * (1 - hl * hl));
+        if (hl < 1 && !photo) v = Math.max(v, 0.85 * (1 - hl * hl));
+        // a real eye: a near-black pupil in a very dark brown iris; the shine comes from the light (sd: glossy)
+        if (photo) { const u = Math.hypot(x - ex, y - ey, z - ez) / rb; v = 0.03 + 0.05 * clamp((u - 0.45) / 0.5, 0, 1); out[k * 3] = v * 1.35; out[k * 3 + 1] = v * 1.0; out[k * 3 + 2] = v * 0.7; sd[s4 + 1] = 18; continue; }
         out[k * 3] = v * 1.05; out[k * 3 + 1] = v * 0.97; out[k * 3 + 2] = v * 0.92;
         sd[s4 + 1] = 30;
       }
@@ -629,7 +670,8 @@ function beadEyes(inp: PaintIn, out: Float32Array, P: Float32Array, Nn: Float32A
         const u = d / rb, low = clamp(0.5 - (y - ey) / rb * 0.5, 0, 1);
         let v = 0.045 + 0.05 * low * (1 - u);
         const hl = Math.hypot(x - (ex + ax * rb * 0.3), y - (ey + rb * 0.42), z - (ez + az * rb * 0.3)) / (rb * 0.28);
-        if (hl < 1) v = 0.85 * (1 - hl * hl) + v;
+        if (hl < 1 && !photo) v = 0.85 * (1 - hl * hl) + v;
+        if (photo) { v = 0.03 + 0.05 * clamp((u - 0.45) / 0.5, 0, 1); out[k * 3] = v * 1.35; out[k * 3 + 1] = v; out[k * 3 + 2] = v * 0.7; sd[s4] = 255; sd[s4 + 1] = 16; continue; }
         out[k * 3] = v * 1.05; out[k * 3 + 1] = v * 0.95; out[k * 3 + 2] = v * 0.9;
         sd[s4] = 255; sd[s4 + 1] = 28;
       } else {

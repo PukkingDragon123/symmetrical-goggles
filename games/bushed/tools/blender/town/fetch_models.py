@@ -5,7 +5,7 @@ import bpy, json, os, sys, urllib.request
 from mathutils import Vector
 CACHE = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else '/tmp/ph_models'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../public/assets/models/town')
-IDS = ['covered_car', 'utility_box_01']
+IDS = ['covered_car', 'utility_box_01', 'street_lamp_01', 'painted_wooden_bench', 'metal_trash_can', 'propane_tank', 'wooden_crate_01', 'Barrel_01', 'old_tyre', 'wooden_picnic_table']
 MAX_TRIS = 8000
 UA = {'User-Agent': 'bushed-model-fetch'}
 def get(url, path):
@@ -22,6 +22,11 @@ for pid in IDS:
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     bpy.ops.import_scene.gltf(filepath=main)
     obs = [o for o in bpy.context.scene.objects if o.type == 'MESH']
+    # small street furniture only needs 512 px maps (memory: the town is seen all at once)
+    lim = 1024 if pid in ('covered_car',) else 512
+    for img in bpy.data.images:
+        if img.size[0] > lim or img.size[1] > lim:
+            k = lim / max(img.size[0], img.size[1]); img.scale(max(1, int(img.size[0] * k)), max(1, int(img.size[1] * k)))
     tot = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in obs)
     if tot > MAX_TRIS:
         for o in obs:
@@ -29,4 +34,4 @@ for pid in IDS:
     pts = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
     mn = [min(p[i] for p in pts) for i in range(3)]; mx = [max(p[i] for p in pts) for i in range(3)]
     print(f'[fetch] {pid} size', [round(mx[i] - mn[i], 3) for i in range(3)], 'tris', sum(len(o.data.polygons) for o in obs))
-    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, pid + '.glb'), export_format='GLB', export_apply=True)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(OUT, pid + '.glb'), export_format='GLB', export_apply=True, export_image_format='AUTO')

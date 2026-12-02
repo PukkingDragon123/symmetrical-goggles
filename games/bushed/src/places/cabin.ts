@@ -76,7 +76,6 @@ export async function buildCabin(): Promise<Place> {
 
   // ---- materials: the shared look (aniso is applied by the renderer's matte pass), shadows, raycasts off
   const seen = new Set<THREE.Material>();
-  gltf.scene.traverse(() => {});
   group.traverse((o) => {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
@@ -195,6 +194,7 @@ export async function buildCabin(): Promise<Place> {
     if (name === 'door_leaf' && anchors.door) anchors.door.userData.interactable = door;
   }
 
+  group.updateMatrixWorld(true);
   // ---- drawers (table drawer_0 holds the matches; desk drawer_1)
   for (const name of ['drawer_0', 'drawer_1']) {
     const n = nodes.get(name);
@@ -207,6 +207,19 @@ export async function buildCabin(): Promise<Place> {
     const travel = info.travel ?? 0.3;
     const base = n.position.clone();
     let open = false, k = 0;
+    // the interaction ray hits the drawer front (an invisible slab on the face that slides out), so with the drawer
+    // open you can still reach in and take what's inside
+    {
+      const bb = new THREE.Box3().setFromObject(n);
+      const inv = new THREE.Matrix4().copy(n.matrixWorld).invert();
+      bb.applyMatrix4(inv);
+      const size = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+      const front = new THREE.Vector3().copy(c).addScaledVector(axis, (Math.abs(axis.x) * size.x + Math.abs(axis.z) * size.z) / 2);
+      const dims = new THREE.Vector3(axis.x ? 0.03 : size.x, size.y, axis.z ? 0.03 : size.z);
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(dims.x, dims.y, dims.z), hitMat);
+      slab.position.copy(front); slab.name = `${name}_hit`;
+      n.add(slab);
+    }
     registerInteractable(n, {
       kind: 'drawer',
       label: () => (open ? 'Close the drawer' : 'Open the drawer'),

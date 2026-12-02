@@ -1,4 +1,4 @@
-// Texture conventions. Round 7: the world is painterly and full resolution: magnification is LINEAR, minification
+// Texture conventions. Round 7: the world is photoreal and full resolution: magnification is LINEAR, minification
 // is trilinear with anisotropic filtering (no shimmer at distance), colour maps are sRGB. Only the opt-in pixel-art
 // look (quality.ts `look.pixelArt`) keeps NEAREST magnification; `nearest: true` asks for it explicitly (UI icons,
 // sprite sheets that must stay crisp).

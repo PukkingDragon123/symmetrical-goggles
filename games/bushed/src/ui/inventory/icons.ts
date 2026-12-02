@@ -19,7 +19,10 @@ import { loadProp, PROP_META } from '../../places/props';
 import { look } from '../../game/quality'; // r7-pack: painted icons unless the opt-in pixel-art look is on
 
 export const ICON_PX = 48;
-const SS = 4;
+/** r7-pack: icon canvases hold ICON_RES device pixels per icon pixel so the hotbar can draw them crisp at the
+ *  screen's devicePixelRatio (draw them at ICON_PX x ICON_PX logical size) */
+export const ICON_RES = 4;
+const SS = 8;
 const INNER = 42;
 
 type ModelSource = (id: string) => THREE.Object3D | null | Promise<THREE.Object3D | null>;
@@ -61,7 +64,7 @@ export function objectIcon(key: string, obj: THREE.Object3D): HTMLCanvasElement 
   let e = icons.get(key);
   if (e) return e.canvas;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = ICON_PX;
+  canvas.width = canvas.height = ICON_PX * ICON_RES; // r7-pack
   // userData can hold back-references (a wood piece's mesh <-> the piece), which clone() would try to JSON-copy
   const saved: [THREE.Object3D, Record<string, unknown>][] = [];
   obj.traverse((c) => { saved.push([c, c.userData]); c.userData = {}; });
@@ -84,7 +87,7 @@ function entry(id: string): Entry {
   let e = icons.get(id);
   if (e) return e;
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = ICON_PX;
+  canvas.width = canvas.height = ICON_PX * ICON_RES; // r7-pack
   canvas.dataset.item = id;
   const ent: Entry = { canvas, tex: null, ready: null as unknown as Promise<HTMLCanvasElement>, done: false };
   ent.ready = enqueue(() => make(id, ent));
@@ -142,12 +145,14 @@ export async function texturesReady(root: THREE.Object3D, timeout = 8000): Promi
 async function make(id: string, e: Entry): Promise<HTMLCanvasElement> {
   const m = await modelFor(id);
   const g = e.canvas.getContext('2d')!;
-  g.clearRect(0, 0, ICON_PX, ICON_PX);
+  g.clearRect(0, 0, e.canvas.width, e.canvas.height);
+  // r7-pack: photoscanned parts of a product arrive with their glb
+  if (m) { try { await (m.userData.ready as Promise<void> | undefined); } catch { /* keep what we have */ } }
   if (m) await texturesReady(m);
   if (m) {
     const img = renderModel(m, id);
     g.putImageData(iconPass(img, id), 0, 0);
-  } else drawUnknown(g, id);
+  } else { g.save(); g.scale(ICON_RES, ICON_RES); drawUnknown(g, id); g.restore(); }
   e.done = true;
   if (e.tex) e.tex.needsUpdate = true;
   return e.canvas;
@@ -363,10 +368,19 @@ function step(pal: RGB[], i: number, dir: 1 | -1): number {
 // r7-pack: the round-7 icon is a painted miniature of the real model (the packaging, its label and its gloss read
 // at 48 px): an anti-aliased 4x4 downsample with premultiplied alpha, a touch of contrast and saturation, a soft
 // dark rim so it separates from the belt, and a small contact shadow. The pixel-art pass stays for look.pixelArt.
-function iconPass(src: ImageData, id: string): ImageData { return look.pixelArt ? pixelArt(src, id) : paintedIcon(src); }
+function iconPass(src: ImageData, id: string): ImageData {
+  if (!look.pixelArt) return paintedIcon(src);
+  // the pixel look: 48 px art, blown up with hard edges to the canvas resolution
+  const p = pixelArt(src, id), M = ICON_PX * ICON_RES, out = new ImageData(M, M);
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) {
+    const a = ((Math.floor(y / ICON_RES) * ICON_PX) + Math.floor(x / ICON_RES)) * 4, b = (y * M + x) * 4;
+    out.data[b] = p.data[a]; out.data[b + 1] = p.data[a + 1]; out.data[b + 2] = p.data[a + 2]; out.data[b + 3] = p.data[a + 3];
+  }
+  return out;
+}
 
 export function paintedIcon(src: ImageData): ImageData {
-  const N = ICON_PX, S = src.width / N, d = src.data;
+  const N = ICON_PX * ICON_RES, S = Math.max(1, Math.round(src.width / N)), d = src.data;
   const out = new ImageData(N, N), o = out.data;
   const A = new Float32Array(N * N);
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
@@ -385,18 +399,19 @@ export function paintedIcon(src: ImageData): ImageData {
     R = c(l + (R - l) * 1.12); Gc = c(l + (Gc - l) * 1.12); B = c(l + (B - l) * 1.12);
     o[k] = R * 255; o[k + 1] = Gc * 255; o[k + 2] = B * 255; o[k + 3] = cov * 255;
   }
-  // soft rim and contact shadow under the silhouette (composited behind it)
+  // soft rim and contact shadow under the silhouette (composited behind it), sized in icon pixels
+  const rr = ICON_RES, rim0 = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let m = 0;
+    for (let dy = -rr; dy <= rr; dy += 1) { const Y = y + dy; if (Y < 0 || Y >= N) continue; for (let dx = -rr; dx <= rr; dx += 1) { const X = x + dx; if (X < 0 || X >= N) continue; const v = A[Y * N + X]; if (v > m) m = v; } }
+    rim0[y * N + x] = m;
+  }
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     const i = y * N + x, cov = A[i];
     if (cov >= 0.99) continue;
-    let rim = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      const X = x + dx, Y = y + dy;
-      if (X >= 0 && Y >= 0 && X < N && Y < N) rim = Math.max(rim, A[Y * N + X] * (dx && dy ? 0.6 : 1));
-    }
-    const X2 = x - 1, Y2 = y - 2;
+    const X2 = x - rr, Y2 = y - 2 * rr;
     const sh = X2 >= 0 && Y2 >= 0 ? A[Y2 * N + X2] * 0.35 : 0;
-    const back = Math.max(rim * 0.55, sh);
+    const back = Math.max(rim0[i] * 0.5, sh);
     if (back <= 0) continue;
     const k = i * 4, fa = cov, ba = back * (1 - fa);
     const ta = fa + ba;

@@ -55,6 +55,20 @@ const flexAxis = (k: number) => {
   return c.normalize();
 };
 const FLEX = { L: flexAxis(1), R: flexAxis(-1) };
+/** the thumb's rest direction per side (the rig default, or the scanned hand's: setThumbRest) */
+const TDIR = { L: tdir(1) as number[], R: tdir(-1) as number[] };
+/**
+ * A hand mesh whose thumb rests in another direction (the scanned hand in src/humans/fprig.ts): the thumb flexes
+ * about the axis across its own rest direction and the palm normal, and the contact solver walks the same chain.
+ */
+export function setThumbRest(dirL: THREE.Vector3): void {
+  const d = dirL.clone().normalize();
+  for (const [sd, k] of [['L', 1], ['R', -1]] as const) {
+    const dd = new THREE.Vector3(k * d.x, d.y, d.z);
+    TDIR[sd] = [dd.x, dd.y, dd.z];
+    FLEX[sd].copy(dd).cross(new THREE.Vector3(-k, 0, 0)).normalize();
+  }
+}
 
 /** pose the finger and thumb bones of one hand from joint angles */
 export function applyFingers(b: Record<string, THREE.Bone>, side: 'L' | 'R', a: Fingers) {
@@ -155,7 +169,9 @@ const _axis = new THREE.Vector3();
 function fingerFK(d: Dims, side: 'L' | 'R', fi: number, a: Fingers) {
   const k = side === 'L' ? 1 : -1, f = FINGERS[fi], F = FING[f], h = d.hand;
   const o = d.off[f + '1' + side];
-  const L = _L; L[0] = F.len[0] * h; L[1] = F.len[1] * h; L[2] = F.len[2] * h + F.w * 0.5 * h;
+  // segment lengths from the rig's own bones (a scanned hand moves its joints), the tip from the reference hand
+  const o2 = d.off[f + '2' + side], o3 = d.off[f + '3' + side];
+  const L = _L; L[0] = o2 ? Math.hypot(o2[0], o2[1], o2[2]) : F.len[0] * h; L[1] = o3 ? Math.hypot(o3[0], o3[1], o3[2]) : F.len[1] * h; L[2] = F.len[2] * h + F.w * 0.5 * h;
   _axis.set(0, 0, -k);
   const sp = (fi - 1.4) * 0.09 * a[12];
   _q[0].setFromAxisAngle(X, sp).multiply(_qa.setFromAxisAngle(_axis, a[fi * 3]));
@@ -169,7 +185,8 @@ const _L = [0, 0, 0];
 function thumbFK(d: Dims, side: 'L' | 'R', a: Fingers) {
   const k = side === 'L' ? 1 : -1, h = d.hand, fl = FLEX[side];
   const o = d.off['th1' + side], o2 = d.off['th2' + side], o3 = d.off['th3' + side];
-  const dir = tdir(k);
+  const dir = TDIR[side];
+  void k;
   _q[0].setFromAxisAngle(_v.set(0, -k, 0), 0.25 + a[13] * 0.55).multiply(_qa.setFromAxisAngle(fl, a[14]));
   _q[1].copy(_q[0]).multiply(_qa.setFromAxisAngle(fl, a[15]));
   _q[2].copy(_q[1]).multiply(_qa.setFromAxisAngle(fl, a[16]));

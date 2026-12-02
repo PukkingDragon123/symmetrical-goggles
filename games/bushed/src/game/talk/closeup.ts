@@ -40,14 +40,16 @@ body.talk-closeup #hotbar, body.talk-closeup #hud-dot, body.talk-closeup .bobj, 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 const _v = new THREE.Vector3(), _f = new THREE.Vector3(), _r = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
-const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _l = new THREE.Vector3(), _s = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _l = new THREE.Vector3(), _s = new THREE.Vector3(), _l2 = new THREE.Vector3();
 const UP = new THREE.Vector3(0, 1, 0);
 const mmToFov = (mm: number) => (2 * Math.atan(12 / mm) * 180) / Math.PI;
 /** lines that land: the camera moves in and holds */
 const HEAVY = /\b(died|dead|death|funeral|buried|grave|sorry|miss(ed)?|love[ds]?|alone|ghost|goodbye|never (came|told|said)|last (time|one)|april|cried|forgive|knew|afraid|remember)\b/i;
 
 type Subj = { kind: 'person'; model: HumanModel } | { kind: 'thing'; obj: THREE.Object3D | null; at: THREE.Vector3 };
-interface Shot { kind: ShotKind; on: Speaker; t: number; dur: number; heavy: boolean; drift: number; seed: number }
+interface Shot { kind: ShotKind; on: Speaker; t: number; dur: number; heavy: boolean; drift: number; seed: number; v?: number }
+/** where a close-up may stand if its first mark is blocked (sideways off the eyeline, height): still this side of the line */
+const CLOSE_MARKS: [side: number, up: number][] = [[0.26, -0.03], [0.12, 0.02], [0.38, 0.05], [0.2, 0.16], [0.04, 0.24], [0.42, 0.22]];
 
 export class CloseUp {
   phase: 'off' | 'in' | 'hold' | 'out' = 'off';
@@ -100,6 +102,8 @@ export class CloseUp {
   private rackT = 1;
   private hh = Math.random() * 100;
   private chooseT = 0;
+  /** the last framing test (tests) */
+  lastProbe: { kind: ShotKind; clear: number; y: number } | null = null;
 
   constructor(private g: Game) {}
 
@@ -313,10 +317,12 @@ export class CloseUp {
     this.rackT = 1;
     // a shot that can't see its subject (a wall, a shelf, a trunk) gives way to one that can
     const order: ShotKind[] = [kind, ...(['ots', 'close', 'two', 'rev', 'wide'] as ShotKind[]).filter((k) => k !== kind)];
-    for (const k of order) {
+    search: for (const k of order) {
       if (this.npc?.kind !== 'person' && k !== 'insert') break;
       this.cur.kind = k;
-      if (this.aim(0, true, true)) break;
+      const marks = k === 'close' || k === 'react' ? CLOSE_MARKS.length : 1;
+      for (let v = 0; v < marks; v++) { this.cur.v = v; if (this.aim(0, true, true)) break search; }
+      this.cur.v = 0;
     }
     this.last = this.cur.kind;
     void prev; void keepBlend;
@@ -374,7 +380,7 @@ export class CloseUp {
         // over your shoulder onto them: your stand-in's shoulder soft at the frame edge, them on the far third
         pos.copy(A).addScaledVector(_f, -0.46).addScaledVector(_r, 0.38 * sc).addScaledVector(UP, 0.03);
         pos.addScaledVector(_f, 0.12 * easeOut(k));
-        look.copy(B).addScaledVector(_r, -0.2).addScaledVector(UP, -0.06);
+        look.copy(B).addScaledVector(_r, -0.3).addScaledVector(UP, -0.05);
         mm = 46;
         break;
       }
@@ -382,7 +388,7 @@ export class CloseUp {
         // the reverse: over their shoulder onto you (same side of the line)
         pos.copy(B).addScaledVector(_f, 0.46).addScaledVector(_r, 0.38 * sc).addScaledVector(UP, 0.03);
         pos.addScaledVector(_f, -0.12 * easeOut(k));
-        look.copy(A).addScaledVector(_r, -0.2).addScaledVector(UP, -0.06);
+        look.copy(A).addScaledVector(_r, -0.3).addScaledVector(UP, -0.05);
         mm = 46;
         break;
       }
@@ -393,7 +399,8 @@ export class CloseUp {
         _w.copy(other).sub(subj).setY(0).normalize();
         const push = s.heavy ? 0.28 * ease(Math.min(1, s.t / 7)) : 0.07 * easeOut(k);
         const dist = (s.kind === 'react' ? 1.1 : 1.0) - push;
-        pos.copy(subj).addScaledVector(_w, dist).addScaledVector(_r, 0.26).addScaledVector(UP, -0.03);
+        const [ms, mu] = CLOSE_MARKS[s.v ?? 0] ?? CLOSE_MARKS[0];
+        pos.copy(subj).addScaledVector(_w, dist).addScaledVector(_r, ms).addScaledVector(UP, mu);
         look.copy(subj).addScaledVector(_r, 0.04).addScaledVector(UP, -0.07);
         mm = s.kind === 'react' ? 62 : 68;
         break;
@@ -421,9 +428,17 @@ export class CloseUp {
     look.x += Math.sin(ht * 0.47 + s.seed) * 0.008;
     look.y += Math.sin(ht * 0.71) * 0.005;
     // never into the ground, never through a wall
-    pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
+    // (indoors the floor is the floor: a store dug into a slope has the hillside above its back room)
+    if (!this.placeAround(pos)) pos.y = Math.max(pos.y, heightAt(pos.x, pos.z) + 0.35);
     const target = s.kind === 'two' || s.kind === 'wide' ? (this.focusOn === 'you' ? A : B) : subj;
-    const clear = this.clearSight(target, pos);
+    let clear = this.clearSight(target, pos);
+    // a face is more than its eyes: on a close framing the mouth must be clear too (a till, a shelf, a jar)
+    if (probe && (s.kind === 'close' || s.kind === 'react' || s.kind === 'ots' || s.kind === 'rev') && clear > 0.55) {
+      _s.copy(target); _s.y -= 0.085;
+      _l2.copy(pos); _l2.y -= 0.085;
+      clear = Math.min(clear, this.clearSight(_s, _l2));
+    }
+    this.lastProbe = { kind: s.kind, clear, y: pos.y };
     if (probe && clear < 0.55 && s.kind !== 'insert') return false;
     this.camPos.copy(pos); this.camLook.copy(look);
     this.fov = mmToFov(mm);
@@ -635,6 +650,9 @@ function seen(o: THREE.Object3D): boolean {
   for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
   const m = o as THREE.Mesh;
   if (!m.isMesh || !m.geometry) return false;
+  // dust motes, light shafts, glass, decals: the lens sees through them
+  const mat = (Array.isArray(m.material) ? m.material[0] : m.material) as THREE.Material | undefined;
+  if (!mat || mat.transparent || !mat.depthWrite) return false;
   if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
   _bs.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
   return _bs.radius > 0.35;

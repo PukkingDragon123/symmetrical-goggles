@@ -199,7 +199,7 @@ def bake(static, img_path, samples=64):
     return a
 
 
-def finish(a, path, floor=0.16, gamma=0.75):
+def finish(a, path, floor=0.2, gamma=0.65):
     """denoise lightly, lift the floor (bounce light the bake misses, readability), write the 8-bit map"""
     v = np.clip(a, 0, 1.5).astype(np.float32)
     # 3x3 blur (the bake margin keeps islands padded, so this barely bleeds)

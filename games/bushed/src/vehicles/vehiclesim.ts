@@ -133,6 +133,8 @@ export interface WheelState {
   locked: boolean;
   hitBody: RAPIER.RigidBody | null;
   driveF: number;
+  /** road texture under the tyre (m): the wheel and the eye shake, the body doesn't */
+  buzz: number;
 }
 
 const _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
@@ -224,7 +226,7 @@ export class VehicleSim {
     for (const def of defs) {
       this.wheels.push({
         def, len: SPEC.up, lenPrev: SPEC.up, drop: 0, load: 0, grounded: false, contact: new THREE.Vector3(), normal: new THREE.Vector3(0, 1, 0),
-        surface: 'gravel', spin: 0, omega: 0, slide: 0, locked: false, hitBody: null, driveF: 0,
+        surface: 'gravel', spin: 0, omega: 0, slide: 0, locked: false, hitBody: null, driveF: 0, buzz: 0,
       });
     }
   }
@@ -428,11 +430,14 @@ export class VehicleSim {
           }
         }
       }
-      // road texture: small bumps along the distance travelled (gravel washboard, ruts)
-      if (hit && Math.abs(this.fwdVel.v) > 1) {
-        const sb = SURF[w.surface].bump;
-        len -= (bumpNoise.n2(this.dist * 1.7 + i * 13.1, _m.x * 0.11) * 0.7 + bumpNoise.n2(this.dist * 5.3 + i * 7.7, 3.1) * 0.3) * sb;
-        len = clamp(len, 0, L);
+      // road texture (washboard, stones): the tyre swallows it, so it only shakes the wheel and the eye, not the body
+      w.buzz = hit && Math.abs(this.fwdVel.v) > 1 ? (bumpNoise.n2(this.dist * 1.7 + i * 13.1, _m.x * 0.11) * 0.7 + bumpNoise.n2(this.dist * 5.3 + i * 7.7, 3.1) * 0.3) * SURF[w.surface].bump : 0;
+      // the tyre and the axle's own mass filter the ground: the wheel follows a bump up quickly, drops into a hole a
+      // little slower, so the springs see a road and not every triangle of the terrain at 60 km/h
+      if (hit && len < L) {
+        const up = len < w.len;
+        len = w.len + (len - w.len) * (1 - Math.exp(-dt * (up ? 70 : 30)));
+        if (w.len >= L - 1e-4) len = Math.min(len, L - 0.002);   // touchdown from full droop
       }
       w.len = len;
       w.grounded = hit && len < L;
@@ -442,7 +447,7 @@ export class VehicleSim {
       const pre = (this.massKg * 9.81 * (w.def.front ? 0.54 : 0.46)) / 2;
       const comp = SPEC.up - len;               // + = compressed past the modelled pose
       let F = pre + k * comp;
-      const vComp = clamp((w.lenPrev - len) / dt, -4, 4);
+      const vComp = clamp((w.lenPrev - len) / dt, -2.5, 2.5);
       F += (vComp > 0 ? SPEC.cBump[fr] : SPEC.cReb[fr]) * vComp;
       if (len < 0.04) F += 160000 * (0.04 - len);
       w.load = clamp(F, 0, pre * 6);
@@ -465,8 +470,13 @@ export class VehicleSim {
     // ---- tyres
     const steer = this.wheelAngle;
     // how many grounded wheels brake (the pedal: all; the handbrake and the park pawl: the rear)
-    let nBraking = 0;
-    for (const w of this.wheels) if (w.grounded && (this.input.brake > 0.01 || (!w.def.front && (this.handbrake || this.gear === 'P')))) nBraking++;
+    let nBraking = 0, loadAll = 0, loadBrk = 0, gLat = 0, gLong = 0;
+    for (const w of this.wheels) {
+      if (!w.grounded) continue;
+      loadAll += w.load;
+      if (this.input.brake > 0.01 || (!w.def.front && (this.handbrake || this.gear === 'P'))) { nBraking++; loadBrk += w.load; }
+    }
+    loadAll = Math.max(1, loadAll);
     const pull = this.damage.pull;
     const brakeIn = this.input.brake;
     const parkLock = this.gear === 'P';
@@ -506,13 +516,22 @@ export class VehicleSim {
       // shared by the wheels on the ground (the contacts sit far below the centre of mass, so rotation counts)
       const mLong = this.effMass(_r, _f) / grounded, mLat = this.effMass(_r, _s) / grounded;
       const hold = -vl * (mLong * grounded / Math.max(1, nBraking)) * 0.95 / dt;
-      let Fx = Fd + clamp(hold, -brakeCap, brakeCap);
+      // standing still on a slope: the tyres hold against the pull of gravity along the ground (static friction;
+      // without it a damped grip only ever slows the creep down). The braking wheels take the slope's pull, all
+      // four the side-slope's.
+      const stick = 1 - smooth(0.25, 1.0, Math.hypot(vl, vs));
+      if (stick > 0) {
+        _g.set(0, -G * this.massKg, 0).addScaledVector(n, (G * this.massKg) * n.y);
+        gLat = -_g.dot(_s) * (N / loadAll) * stick;
+        gLong = brakeCap > 0 && loadBrk > 0 ? -_g.dot(_f) * (N / loadBrk) * stick : 0;
+      } else { gLat = 0; gLong = 0; }
+      let Fx = Fd + clamp(hold + gLong, -brakeCap, brakeCap);
       Fx += -vl * (S.drag + (flat ? 40 : 0)) - Math.sign(vl) * Math.min(1, Math.abs(vl)) * SPEC.roll * N;
       const lockDemand = brakeCap > Fmax * 1.02 && Math.abs(vl) > 0.8;
       // lateral: linear in slip, its damping capped at what one step can take (no low-speed wobble)
-      const Ca = S.stiff * N;
+      const Ca = S.stiff * N * (w.def.front ? 1 : 1.18);   // a touch more grip behind: it understeers, it doesn't spin
       const cDamp = Math.min(Ca / Math.max(Math.abs(vl), 0.6), (mLat * 0.9) / dt);
-      let Fy = -vs * cDamp;
+      let Fy = -vs * cDamp + gLat;
       if (w.def.front) Fy += pull * N * 0.6 * Math.min(1, Math.abs(vl) / 5);
       // friction circle: past it the tyre slides (and grips a little less while it does)
       let cap = Fmax;
@@ -584,10 +603,12 @@ export class VehicleSim {
     for (let i = 0; i < 4; i++) {
       const w = this.wheels[i];
       this.wheelSpin[i] = w.spin;
-      this.wheelDrop[i] = w.drop;
+      this.wheelDrop[i] = w.drop + w.buzz;
       bumpK = Math.max(bumpK, Math.abs(w.len - w.lenPrev) / dt);
     }
-    this.bump = clamp(bumpK * 0.5 - 0.15, 0, 1.5);
+    let buzz = 0;
+    for (const w of this.wheels) buzz = Math.max(buzz, Math.abs(w.buzz));
+    this.bump = clamp(bumpK * 0.5 - 0.15 + buzz * 25, 0, 1.5);
     if (bumpK > 1.6) this.onBump?.(clamp(bumpK * 0.25, 0, 1));
     this.lastLat = slipSum;
     // the most-used surface (sound, dust)
@@ -595,8 +616,9 @@ export class VehicleSim {
     for (const w of this.wheels) if (w.surface === this.wheels[0].surface) cnt++;
     this.surface = cnt >= 2 ? this.wheels[0].surface : this.wheels[2].surface;
     // parked + empty: count to sleep
-    const still = sp < 0.06 && avl < 0.06 && grounded === 4;
+    const still = sp < 0.1 && avl < 0.08 && grounded >= 3;
     this.stillT = still && !this.occupied && !this.auto && (this.handbrake || this.gear === 'P') ? this.stillT + dt : 0;
+    // (resting partly on the frame on a mound, the solver's push-back reads as a few cm/s: still counts as still)
     if (this.stillT > 1.2) { b.sleep(); this.asleep = true; this.stillT = 0; this.haveAfter = false; }
   }
 
@@ -771,7 +793,7 @@ export class VehicleSim {
    * a little past their grip (a keyboard can't saw the wheel into a slide you can't catch; the handbrake still can)
    */
   steerLimit(speed: number): number {
-    const L = 2.9, aMax = 8.5 + this.slipAssist;
+    const L = 2.9, aMax = 7.2 + this.slipAssist;
     return Math.min(SPEC.maxSteer, Math.atan((aMax * L) / Math.max(1, speed * speed)) + 0.035);
   }
   /** extra steering past the grip (m/s2): the handbrake opens it up for a slide */
@@ -785,5 +807,5 @@ export class VehicleSim {
   }
 }
 
-const _em = new THREE.Vector3(), _qi = new THREE.Quaternion();
+const _em = new THREE.Vector3(), _qi = new THREE.Quaternion(), _g = new THREE.Vector3();
 const _tqz = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), Math.PI / 2);

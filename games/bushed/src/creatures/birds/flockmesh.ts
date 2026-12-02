@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { G } from '../../gfx/globals';
 import { look } from '../../game/quality';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { BirdSpecies, Part } from './flockspecies';
 
 type V3 = [number, number, number];
@@ -291,10 +292,21 @@ export function buildBird(S: BirdSpecies): BirdGeo {
 }
 
 // ------------------------------------------------------------------------------------------------ the painter
+/** round-7 art override: photoreal (no painted dabs or scallops; photographed feather detail; real dark eyes) */
+const PHOTO = true;
+let featherP: Promise<{ data: Uint8Array; W: number; H: number } | null> | null = null;
+/** the photographed feather detail (assets/textures/creatures/detail_feather.png, from the loon scan) */
+export function featherDetail(): Promise<{ data: Uint8Array; W: number; H: number } | null> {
+  featherP ??= fetch(new URL('assets/textures/creatures/detail_feather.png', document.baseURI).href)
+    .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status))))).then((b) => createImageBitmap(b))
+    .then((im) => { const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true })!; x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, im.width, im.height).data, o = new Uint8Array(im.width * im.height); for (let i = 0; i < o.length; i++) o[i] = d[i * 4]; return { data: o, W: im.width, H: im.height }; })
+    .catch(() => null);
+  return featherP;
+}
 function hash2(x: number, y: number, s: number) { let h = (x * 374761393 + y * 668265263 + s * 2246822519) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 /** a species' texture: each texel's colour from the species' field marks at its paint coordinates, then feather
  *  strokes, scalloped edges on the wings and back, and the bead eyes */
-export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number): THREE.DataTexture {
+export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number, detail?: { data: Uint8Array; W: number; H: number } | null, into?: THREE.DataTexture): THREE.DataTexture {
   const Wt = size, Ht = size, N = Wt * Ht;
   const data = new Uint8Array(N * 4);
   const col = new Float32Array(N * 3), part = new Int8Array(N).fill(-1), A = new Float32Array(N), Bv = new Float32Array(N);
@@ -327,7 +339,7 @@ export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number): THREE.Data
   const seed = S.id.length * 131 + S.id.charCodeAt(0);
   let rs = seed >>> 0 || 7; const R = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
   const base = col.slice();
-  const count = (N * 0.5) | 0;
+  const count = PHOTO ? 0 : (N * 0.5) | 0;
   for (let n = 0; n < count; n++) {
     const k0 = (R() * N) | 0, pt = part[k0];
     if (pt < 0 || PARTS[pt] === 'eye' || PARTS[pt] === 'bill' || PARTS[pt] === 'legs') continue;
@@ -352,7 +364,7 @@ export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number): THREE.Data
   // scalloped feather edges: rows of pale-edged feathers on the wing coverts and the back
   for (let k = 0; k < N; k++) {
     const pn = part[k] >= 0 ? PARTS[part[k]] : null;
-    if (pn !== 'wingTop' && !(pn === 'body' && Math.abs(Bv[k] - 0.5) > 0.32 && A[k] < info.tNeck)) continue;
+    if (PHOTO || (pn !== 'wingTop' && !(pn === 'body' && Math.abs(Bv[k] - 0.5) > 0.32 && A[k] < info.tNeck))) continue;
     const a = A[k], b = Bv[k];
     const rows = pn === 'wingTop' ? 7 : 9, cols = pn === 'wingTop' ? 9 : 14;
     const ry = (pn === 'wingTop' ? b : 1 - a) * rows, rx = (pn === 'wingTop' ? a : b) * cols + (Math.floor(ry) % 2) * 0.5;
@@ -362,12 +374,27 @@ export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number): THREE.Data
     const sh = clamp((0.25 - edge) / 0.25, 0, 1) * S.scallop * 0.5;
     for (let c = 0; c < 3; c++) col[k * 3 + c] = col[k * 3 + c] * (1 - sh * 0.35) + (Math.min(1, col[k * 3 + c] * 1.35 + 0.06) - col[k * 3 + c]) * e;
   }
+  // photographed feather detail (from a real bird's scan), laid along each part's feathers
+  if (detail) {
+    const D = detail;
+    const rep: Record<string, [number, number]> = { body: [5, 9], wingTop: [5, 2.2], wingBot: [5, 2.2], tailTop: [2, 2.5], tailBot: [2, 2.5], crest: [1, 1] };
+    for (let k = 0; k < N; k++) {
+      if (part[k] < 0) continue;
+      const pn = PARTS[part[k]], r = rep[pn]; if (!r) continue;
+      const u = (pn === 'body' ? Bv[k] : A[k]) * r[0], v = (pn === 'body' ? A[k] : Bv[k]) * r[1];
+      const x = ((u % 1) + 1) % 1 * D.W, y = ((v % 1) + 1) % 1 * D.H;
+      const d = D.data[(y | 0) * D.W + (x | 0)] / 255 - 0.5;
+      const f = Math.max(0.4, 1 + d * 1.7);
+      col[k * 3] *= f; col[k * 3 + 1] *= f; col[k * 3 + 2] *= f;
+    }
+  }
   // eyes: glossy near-black beads with one catch-light
   for (let k = 0; k < N; k++) {
     if (part[k] < 0 || PARTS[part[k]] !== 'eye') continue;
     const a = A[k], b = Bv[k];
-    let v = 0.035 + 0.03 * (1 - a);
-    if (a < 0.32 && b > 0.55 && b < 0.85) v = 0.9;
+    // a real eye: dark, the shine from the light (no painted highlight)
+    let v = 0.03 + 0.04 * a;
+    if (!PHOTO && a < 0.32 && b > 0.55 && b < 0.85) v = 0.9;
     col[k * 3] = v; col[k * 3 + 1] = v * 0.96; col[k * 3 + 2] = v * 0.92;
   }
   // value noise so nothing is flat, then out (and grow into the gutters)
@@ -389,6 +416,7 @@ export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number): THREE.Data
     }
     m.set(nm);
   }
+  if (into) { (into.image.data as Uint8Array).set(data); into.needsUpdate = true; return into; }
   const tex = new THREE.DataTexture(data, Wt, Ht, THREE.RGBAFormat);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = true;
   tex.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
@@ -443,16 +471,59 @@ function patch(m: THREE.Material, sh: BirdGeo, depth: boolean) {
   m.customProgramCacheKey = () => (depth ? 'bushed-flockbird-depth' : 'bushed-flockbird');
 }
 
+/** the scanned body (perched / swimming / wading): a static photographed mesh with head-turn weights */
+interface ScanBody { mesh: THREE.InstancedMesh; iA: THREE.InstancedBufferAttribute; iB: THREE.InstancedBufferAttribute; n: number }
+let gltfLoader: GLTFLoader | null = null;
+async function loadScan(S: BirdSpecies, cap: number): Promise<ScanBody | null> {
+  if (!S.scan) return null;
+  gltfLoader ??= new GLTFLoader();
+  const g = await gltfLoader.loadAsync('assets/models/creatures/birds/' + S.scan.file);
+  let src: THREE.Mesh | null = null;
+  g.scene.traverse((o) => { if ((o as THREE.Mesh).isMesh && !src) src = o as THREE.Mesh; });
+  if (!src) return null;
+  const m0 = src as THREE.Mesh;
+  m0.updateWorldMatrix(true, false);
+  const geo = (m0.geometry as THREE.BufferGeometry).clone(); geo.applyMatrix4(m0.matrixWorld);
+  if (!geo.attributes.normal) geo.computeVertexNormals();
+  geo.computeBoundingBox();
+  const b = geo.boundingBox!, Hh = b.max.y - b.min.y, L = b.max.z - b.min.z;
+  // the head turn: weights rise from the neck base to the head (the heron's whole neck swings)
+  const nY = b.min.y + Hh * S.scan.neckY, nZ = b.min.z + L * S.scan.neckZ, hZ = b.min.z + L * S.scan.headZ;
+  const P = geo.attributes.position as THREE.BufferAttribute, part = new Float32Array(P.count * 2);
+  const sm = (a: number, c: number, x: number) => { const t = clamp((x - a) / (c - a), 0, 1); return t * t * (3 - 2 * t); };
+  for (let i = 0; i < P.count; i++) part[i * 2 + 1] = sm(nY - Hh * 0.05, nY + Hh * 0.08, P.getY(i)) * sm(nZ - L * 0.05, hZ, P.getZ(i));
+  geo.setAttribute('aPart', new THREE.BufferAttribute(part, 2));
+  geo.setAttribute('aFold', geo.attributes.position.clone()); geo.setAttribute('aFoldN', geo.attributes.normal.clone());
+  const sm0 = m0.material as THREE.MeshStandardMaterial;
+  const mat = new THREE.MeshStandardMaterial({ map: sm0.map, normalMap: sm0.normalMap, roughness: 0.85, metalness: 0 });
+  if (mat.map) { mat.map.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter; mat.map.anisotropy = 8; }
+  const bg: BirdGeo = { geo, shoulder: [0, 0, 0], headPivot: [0, nY, nZ], headPivotPerch: [0, nY, nZ], tris: 0, tHead: 1, tNeck: 1, legLen: 0, yb: 0, length: L };
+  patch(mat, bg, false);
+  const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); patch(depth, bg, true);
+  const iA = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); iA.setUsage(THREE.DynamicDrawUsage);
+  const iB = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4); iB.setUsage(THREE.DynamicDrawUsage);
+  geo.setAttribute('iA', iA); geo.setAttribute('iB', iB);
+  const mesh = new THREE.InstancedMesh(geo, mat, cap);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.customDepthMaterial = depth;
+  mesh.castShadow = true; mesh.frustumCulled = false; mesh.count = 0; mesh.name = 'flockscan:' + S.id;
+  return { mesh, iA, iB, n: 0 };
+}
+
 /** one species' birds: an InstancedMesh and its per-instance animation attributes */
 export class FlockMesh {
   readonly mesh: THREE.InstancedMesh;
   readonly bird: BirdGeo;
+  /** the scanned body for sitting birds, once loaded (null: none, or still loading) */
+  scan: ScanBody | null = null;
   private iA: THREE.InstancedBufferAttribute; private iB: THREE.InstancedBufferAttribute;
   private n = 0;
   private static _m = new THREE.Matrix4(); private static _q = new THREE.Quaternion(); private static _e = new THREE.Euler(0, 0, 0, 'YXZ'); private static _s = new THREE.Vector3(); private static _p = new THREE.Vector3();
   constructor(readonly species: BirdSpecies, readonly capacity: number) {
     this.bird = buildBird(species);
-    const map = paintBird(species, this.bird, species.tex ?? 256);
+    // small birds are a few cm across: 128 texels is plenty; the big ones set their own
+    const tsz = species.tex ?? (species.shape.len < 0.13 ? 128 : 256);
+    const map = paintBird(species, this.bird, tsz);
+    void featherDetail().then((d) => { if (d) paintBird(species, this.bird, tsz, d, map); });
     const mat = new THREE.MeshStandardMaterial({ map, roughness: species.rough ?? 0.88, metalness: 0, side: THREE.DoubleSide });
     patch(mat, this.bird, false);
     const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
@@ -469,28 +540,34 @@ export class FlockMesh {
     this.mesh.count = 0;
     this.mesh.name = 'flock:' + species.id;
     this.mesh.userData.creature = true;
+    if (species.scan) void loadScan(species, capacity).then((sc) => { if (sc) { this.scan = sc; this.mesh.add(sc.mesh); } }).catch((e) => console.warn('[flock] scan', species.id, e));
   }
-  begin() { this.n = 0; }
+  begin() { this.n = 0; if (this.scan) this.scan.n = 0; }
   get full() { return this.n >= this.capacity; }
-  /** one bird this frame (no allocation) */
+  /** one bird this frame (no allocation); a sitting bird with a scanned body wears that */
   add(x: number, y: number, z: number, yaw: number, pitch: number, roll: number, scale: number, a0: number, a1: number, a2: number, a3: number, b0: number, b1: number, b2 = 0, b3 = 0) {
-    if (this.n >= this.capacity) return;
-    const i = this.n++;
+    const sc = this.scan && a1 > 0.85 ? this.scan : null;
+    const n = sc ? sc.n : this.n;
+    if (n >= this.capacity) return;
+    if (sc) sc.n++; else this.n++;
     FlockMesh._e.set(pitch, yaw, roll, 'YXZ');
     FlockMesh._q.setFromEuler(FlockMesh._e);
     FlockMesh._m.compose(FlockMesh._p.set(x, y, z), FlockMesh._q, FlockMesh._s.set(scale, scale, scale));
-    this.mesh.setMatrixAt(i, FlockMesh._m);
-    const A = this.iA.array as Float32Array, B = this.iB.array as Float32Array;
-    A[i * 4] = a0; A[i * 4 + 1] = a1; A[i * 4 + 2] = a2; A[i * 4 + 3] = a3;
-    B[i * 4] = b0; B[i * 4 + 1] = b1; B[i * 4 + 2] = b2; B[i * 4 + 3] = b3;
+    (sc ? sc.mesh : this.mesh).setMatrixAt(n, FlockMesh._m);
+    const A = (sc ? sc.iA : this.iA).array as Float32Array, B = (sc ? sc.iB : this.iB).array as Float32Array;
+    A[n * 4] = a0; A[n * 4 + 1] = a1; A[n * 4 + 2] = a2; A[n * 4 + 3] = a3;
+    B[n * 4] = b0; B[n * 4 + 1] = b1; B[n * 4 + 2] = b2; B[n * 4 + 3] = b3;
   }
   end() {
-    this.mesh.count = this.n;
-    if (this.n) {
-      this.mesh.instanceMatrix.clearUpdateRanges(); this.mesh.instanceMatrix.addUpdateRange(0, this.n * 16); this.mesh.instanceMatrix.needsUpdate = true;
-      this.iA.clearUpdateRanges(); this.iA.addUpdateRange(0, this.n * 4); this.iA.needsUpdate = true;
-      this.iB.clearUpdateRanges(); this.iB.addUpdateRange(0, this.n * 4); this.iB.needsUpdate = true;
-    }
+    const fin = (mesh: THREE.InstancedMesh, iA: THREE.InstancedBufferAttribute, iB: THREE.InstancedBufferAttribute, n: number) => {
+      mesh.count = n;
+      if (!n) return;
+      mesh.instanceMatrix.clearUpdateRanges(); mesh.instanceMatrix.addUpdateRange(0, n * 16); mesh.instanceMatrix.needsUpdate = true;
+      iA.clearUpdateRanges(); iA.addUpdateRange(0, n * 4); iA.needsUpdate = true;
+      iB.clearUpdateRanges(); iB.addUpdateRange(0, n * 4); iB.needsUpdate = true;
+    };
+    fin(this.mesh, this.iA, this.iB, this.n);
+    if (this.scan) fin(this.scan.mesh, this.scan.iA, this.scan.iB, this.scan.n);
   }
-  get count() { return this.n; }
+  get count() { return this.n + (this.scan ? this.scan.n : 0); }
 }

@@ -16,6 +16,7 @@ import { canvasTex } from '../gfx/tex';
 import { marks } from '../world/marks';
 import { debris, puffs } from '../gfx/particles';
 import { heightAt } from '../world/layout';
+import { G } from '../gfx/globals';
 import { registerInteractable } from '../game/interact';
 import { audio } from '../audio/audio';
 import { hud } from '../ui/hud';
@@ -65,73 +66,104 @@ const NONE: { x: number; z: number }[] = [];
 const AHEAD: { x: number; z: number }[] = [{ x: 0, z: 0 }];
 
 // ------------------------------------------------------------------------------------------------ weathering
-/** shared by every truck material: the truck's inverse world matrix and how filthy it is */
+/** shared by every truck material: the truck's inverse world matrix, how filthy it is, the photo layers */
 export const TRUCK_U = {
   uTruckInv: { value: new THREE.Matrix4() },
   uMud: { value: 0.55 },
   uDust: { value: 0.6 },
   uRust: { value: 0.5 },
+  tMud: { value: null as THREE.Texture | null },
+  tDust: { value: null as THREE.Texture | null },
+  tRust: { value: null as THREE.Texture | null },
+  tGrain: { value: null as THREE.Texture | null },
 };
+/** the photo layers (CC0: Poly Haven brown_mud_02, dry_mud_field_001; ambientCG / Poly Haven rust; a dash plastic) */
+function loadLayers(): void {
+  if (TRUCK_U.tMud.value) return;
+  const L = new THREE.TextureLoader();
+  const ld = (f: string, srgb = true) => {
+    const t = L.load('assets/vehicles/' + f);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = 8; t.userData.keepNearest = false;
+    return t;
+  };
+  TRUCK_U.tMud.value = ld('mud.jpg'); TRUCK_U.tDust.value = ld('dust.jpg'); TRUCK_U.tRust.value = ld('rust.jpg'); TRUCK_U.tGrain.value = ld('dash_grain.jpg');
+}
 const NOISE_GLSL = /* glsl */`
 float tkH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float tkN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(tkH(i), tkH(i + vec3(1, 0, 0)), f.x), mix(tkH(i + vec3(0, 1, 0)), tkH(i + vec3(1, 1, 0)), f.x), f.y),
              mix(mix(tkH(i + vec3(0, 0, 1)), tkH(i + vec3(1, 0, 1)), f.x), mix(tkH(i + vec3(0, 1, 1)), tkH(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+/* a photo texture laid on the truck from three sides (truck space, no seams across panels) */
+vec3 tkTri(sampler2D t, vec3 p, vec3 n, float s) {
+  vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-4);
+  return texture2D(t, p.zy * s).rgb * w.x + texture2D(t, p.xz * s).rgb * w.y + texture2D(t, p.xy * s).rgb * w.z;
+}
 `;
 /**
- * Paint the bush onto a truck material in the shader (truck space, so it's resolution-free and the same on every
- * panel): mud thrown up by the tyres (heavy low down, splattered dots higher), dust on the flats, rust at the sills.
- * kind: 'paint' keeps a satin sheen; 'trim' and 'tyre' get more mud; 'glass' only a grime film at the edges.
+ * The bush on the truck, painted from photographs (truck space, the same across every panel): wet mud thrown up by
+ * the tyres (heavy low down and in the arches, splatter higher), dry dust on the flats and in streaks, rust blooming
+ * at the sills. Mud kills the clear coat and the shine. kind: 'paint' | 'trim' | 'tyre' | 'interior' (a plastic grain).
  */
 function weather(m: THREE.MeshStandardMaterial, kind: 'paint' | 'trim' | 'tyre' | 'interior'): void {
   if (m.userData.tkWeather) return;
+  loadLayers();
   m.userData.tkWeather = kind;
-  if (kind === 'paint') m.userData.keepGloss = true;
-  const mudK = kind === 'tyre' ? 1.4 : kind === 'trim' ? 1.15 : kind === 'interior' ? 0.0 : 1;
-  const dustK = kind === 'interior' ? 0.35 : kind === 'tyre' ? 0.5 : 1;
+  if (kind !== 'interior') m.userData.keepGloss = true;
+  const mudK = kind === 'tyre' ? 1.5 : kind === 'trim' ? 1.15 : kind === 'interior' ? 0.0 : 1;
+  const dustK = kind === 'interior' ? 0.3 : kind === 'tyre' ? 0.6 : 1;
   const rustK = kind === 'paint' ? 1 : kind === 'trim' ? 0.6 : 0;
+  const physical = (m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial;
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     prev.call(m, sh, r);
     sh.uniforms.uTruckInv = TRUCK_U.uTruckInv;
     sh.uniforms.uMud = TRUCK_U.uMud; sh.uniforms.uDust = TRUCK_U.uDust; sh.uniforms.uRust = TRUCK_U.uRust;
+    sh.uniforms.tMud = TRUCK_U.tMud; sh.uniforms.tDust = TRUCK_U.tDust; sh.uniforms.tRust = TRUCK_U.tRust; sh.uniforms.tGrain = TRUCK_U.tGrain;
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform mat4 uTruckInv;\nvarying vec3 vTk;\nvarying vec3 vTkN;')
       .replace('#include <project_vertex>', `#include <project_vertex>
         vTk = (uTruckInv * modelMatrix * vec4(transformed, 1.0)).xyz;
         vTkN = normalize(mat3(uTruckInv) * mat3(modelMatrix) * objectNormal);`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform float uMud, uDust, uRust;\nvarying vec3 vTk;\nvarying vec3 vTkN;\n${NOISE_GLSL}`)
+      .replace('#include <common>', `#include <common>\nuniform float uMud, uDust, uRust;\nuniform sampler2D tMud, tDust, tRust, tGrain;\nvarying vec3 vTk;\nvarying vec3 vTkN;\n${NOISE_GLSL}`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         float tkRough = 0.0;
         {
-          vec3 p = vTk;
-          float n1 = tkN(p * 2.7), n2 = tkN(p * 9.0 + 7.0), n3 = tkN(p * 41.0 + 3.0), n4 = tkN(p * 90.0);
-          // mud: thrown up by the tyres, heaviest low down and in the wheel arches, drying lighter at its top edge
-          float h = p.y + (n1 - 0.5) * 0.3 + (n2 - 0.5) * 0.1;
-          float mud = smoothstep(0.95, 0.38, h) * (0.5 + 0.5 * smoothstep(0.3, 0.75, n2));
-          float arch = smoothstep(0.62, 0.2, length(vec2(abs(p.z - 1.586), p.y - 0.42))) + smoothstep(0.62, 0.2, length(vec2(abs(p.z + 1.3145), p.y - 0.42)));
-          mud = max(mud, arch * 0.85 * (0.6 + 0.4 * n3));
+          vec3 p = vTk, n = normalize(vTkN);
+          ${kind === 'interior' ? `
+          // years of hands and boots: a moulded-plastic grain, a little dust on the flats
+          float g = dot(tkTri(tGrain, p, n, 3.2), vec3(0.333));
+          diffuseColor.rgb *= 0.72 + 0.6 * g;
+          float dust = smoothstep(0.6, 0.95, n.y) * uDust * ${dustK.toFixed(2)} * (0.4 + 0.6 * tkN(p * 6.0));
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.32), dust * 0.35);
+          tkRough = dust * 0.5;` : `
+          vec3 mudT = tkTri(tMud, p, n, 1.4), dustT = tkTri(tDust, p, n, 2.2), rustT = tkTri(tRust, p, n, 1.7);
+          float mudL = dot(mudT, vec3(0.333)), n1 = tkN(p * 2.7), n2 = tkN(p * 9.0 + 7.0), n3 = tkN(p * 41.0 + 3.0);
+          // mud: low down and in the arches, the photo's own lumps breaking up its top edge
+          float h = p.y + (n1 - 0.5) * 0.3 + (mudL - 0.35) * 0.5;
+          float mud = smoothstep(0.95, 0.4, h) * (0.55 + 0.45 * smoothstep(0.3, 0.75, n2));
+          float arch = smoothstep(0.62, 0.22, length(vec2(abs(p.z - 1.586), p.y - 0.42))) + smoothstep(0.62, 0.22, length(vec2(abs(p.z + 1.3145), p.y - 0.42)));
+          mud = max(mud, arch * 0.9 * (0.6 + 0.4 * n3));
           float spl = smoothstep(0.74, 0.8, n3) * smoothstep(1.35, 0.55, p.y);
-          mud = clamp(max(mud, spl * 0.75) * uMud * ${mudK.toFixed(2)}, 0.0, 0.94);
-          float dry = smoothstep(0.25, 0.6, mud) * (1.0 - smoothstep(0.6, 0.94, mud));
-          vec3 mudC = mix(vec3(0.13, 0.1, 0.07), vec3(0.42, 0.36, 0.27), dry * 0.8) * (0.85 + 0.3 * n4);
-          // dust on what faces the sky, streaks running down the sides
-          float dust = smoothstep(0.5, 0.95, vTkN.y) * (0.3 + 0.5 * n1) * uDust * ${dustK.toFixed(2)};
-          dust += smoothstep(0.4, 0.0, abs(vTkN.y)) * smoothstep(0.55, 0.75, tkN(vec3(p.x * 30.0, p.y * 2.0, p.z * 30.0))) * 0.18 * uDust * ${dustK.toFixed(2)};
-          vec3 dustC = vec3(0.5, 0.46, 0.39);
-          // rust: blooms at the sills, the arch lips and the tailgate's bottom edge
+          mud = clamp(max(mud, spl * 0.8) * uMud * ${mudK.toFixed(2)}, 0.0, 0.96);
+          float dryK = smoothstep(0.25, 0.6, mud) * (1.0 - smoothstep(0.6, 0.94, mud));
+          vec3 mudC = mix(mudT * 0.62, dustT * 0.95, dryK * 0.7);
+          // dust: on what faces the sky, and streaks running down the sides
+          float dust = smoothstep(0.5, 0.95, n.y) * (0.3 + 0.5 * n1) * uDust * ${dustK.toFixed(2)};
+          dust += smoothstep(0.4, 0.0, abs(n.y)) * smoothstep(0.55, 0.75, tkN(vec3(p.x * 30.0, p.y * 2.0, p.z * 30.0))) * 0.18 * uDust * ${dustK.toFixed(2)};
+          // rust: blooms at the sills, the arch lips and the tailgate's lower edge
           float rz = smoothstep(0.66, 0.8, n2 * 0.55 + n1 * 0.45 + n3 * 0.15) * smoothstep(0.82, 0.48, p.y);
-          rz += smoothstep(0.8, 0.86, n3 * 0.7 + n1 * 0.4) * 0.6;
-          float rust = clamp(rz * uRust * ${rustK.toFixed(2)}, 0.0, 1.0);
-          vec3 rustC = mix(vec3(0.3, 0.13, 0.05), vec3(0.52, 0.27, 0.1), n4) * (0.75 + 0.4 * n3);
-          diffuseColor.rgb = mix(diffuseColor.rgb, rustC, rust * 0.9);
-          diffuseColor.rgb = mix(diffuseColor.rgb, dustC, clamp(dust, 0.0, 0.6));
+          rz += smoothstep(0.8, 0.86, n3 * 0.7 + n1 * 0.4) * 0.5;
+          float rust = clamp(rz * uRust * ${rustK.toFixed(2)} * (0.6 + 0.8 * dot(rustT, vec3(0.333))), 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, rustT * 0.9, rust * 0.9);
+          diffuseColor.rgb = mix(diffuseColor.rgb, dustT, clamp(dust, 0.0, 0.6));
           diffuseColor.rgb = mix(diffuseColor.rgb, mudC, mud);
-          tkRough = max(mud, max(rust, dust * 0.7));
+          tkRough = max(mud, max(rust, dust * 0.7));`}
         }`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.97, tkRough);')
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - tkRough;');
+    if (physical) sh.fragmentShader = sh.fragmentShader.replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\nmaterial.clearcoat *= 1.0 - tkRough;\n#endif');
   };
   const key = m.customProgramCacheKey.bind(m);
   m.customProgramCacheKey = () => key() + '|tk' + kind;
@@ -139,8 +171,8 @@ function weather(m: THREE.MeshStandardMaterial, kind: 'paint' | 'trim' | 'tyre' 
 }
 
 /**
- * The windows: a film of road dust, heavier at the edges, and on the windshield the two fans the wipers keep clean
- * (truck space, like the weathering: the same on every pane, no texture). Glass stays glossy (matte keeps 'glass').
+ * The windows: dark-tinted glass that mirrors the sky from outside and stays clear from the seat; a film of road
+ * dust, heavier at the edges, and on the windshield the two fans the wipers keep clean (truck space).
  */
 function grime(m: THREE.MeshStandardMaterial): void {
   if (m.userData.tkWeather) return;
@@ -160,20 +192,53 @@ function grime(m: THREE.MeshStandardMaterial): void {
           return smoothstep(0.07, 0.1, r) * (1.0 - smoothstep(0.43, 0.47, r)) * smoothstep(-0.08, 0.02, a) * (1.0 - smoothstep(2.55, 2.7, a));
         }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        float tkDust = 0.0;
         {
           float wsd = step(0.62, vTk.z) * step(1.18, vTk.y);
           vec2 w = vec2(vTk.x, vTk.y + (vTk.z - 0.9) * 0.6);
           float clean = wsd * max(tkArc(w, vec2(0.36, 1.2)), tkArc(w, vec2(-0.2, 1.2)));
           float n = tkN(vTk * 38.0) * 0.6 + tkN(vTk * 7.0) * 0.4;
           float edge = smoothstep(0.52, 0.7, abs(vTk.x)) * wsd + smoothstep(1.5, 1.62, vTk.y) + smoothstep(0.75, 0.62, vTk.z) * 0.35;
-          float dust = clamp(((0.15 + 0.6 * n) * (1.0 - clean * 0.9) + edge * 0.7) * uDust, 0.0, 1.0);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.46, 0.4), dust * 0.45);
-          diffuseColor.a = clamp(diffuseColor.a + dust * 0.075, 0.0, 0.32);
-        }`);
+          tkDust = clamp(((0.15 + 0.6 * n) * (1.0 - clean * 0.9) + edge * 0.7) * uDust, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.46, 0.4), tkDust * 0.45);
+        }`)
+      .replace('#include <opaque_fragment>', `
+        // seen from inside (the back faces) the glass all but disappears; outside it's tinted and mirrors the sky
+        float tkA = gl_FrontFacing ? diffuseColor.a : diffuseColor.a * 0.18;
+        tkA = clamp(tkA + tkDust * 0.075, 0.0, 0.6);
+        diffuseColor.a = tkA;
+        #include <opaque_fragment>
+        gl_FragColor.a = tkA;`);
   };
   const key = m.customProgramCacheKey.bind(m);
   m.customProgramCacheKey = () => key() + '|tkglass';
   m.needsUpdate = true;
+}
+
+/** sky reflections for the paint, chrome and glass: the renderer's sky probe, prefiltered every few seconds */
+export class TruckEnv {
+  private pm: THREE.PMREMGenerator | null = null;
+  private rt: THREE.WebGLRenderTarget | null = null;
+  private t = 0;
+  readonly mats = new Set<THREE.MeshStandardMaterial>();
+  constructor(public gl: THREE.WebGLRenderer | null) {}
+  update(dt: number, probe: THREE.Texture | null, scene: THREE.Scene | null): void {
+    // the renderer lights the whole world with the sky (scene.environment): then the truck just uses that
+    if (scene?.environment) {
+      if (this.own) { this.own = false; for (const m of this.mats) { m.envMap = null; m.needsUpdate = true; } }
+      return;
+    }
+    if (!this.gl || !probe) return;
+    this.t -= dt;
+    if (this.t > 0 && this.rt && this.own) return;
+    this.t = 2.5;
+    this.pm ??= new THREE.PMREMGenerator(this.gl);
+    const prev = this.gl.getRenderTarget();
+    this.rt = this.pm.fromEquirectangular(probe, (this.rt ?? undefined) as never) as THREE.WebGLRenderTarget;
+    this.gl.setRenderTarget(prev);
+    if (!this.own) { this.own = true; for (const m of this.mats) { m.envMap = this.rt.texture; m.needsUpdate = true; } }
+  }
+  private own = false;
 }
 
 function beamMesh(len: number, rTop: number, rBot: number): THREE.Mesh {
@@ -219,6 +284,9 @@ export class Truck {
   phys!: VehicleSim;
   readonly sound = new TruckAudio();
   readonly events = new VehicleEvents();
+  /** sky reflections (install.ts gives it the renderer) */
+  env = new TruckEnv(null);
+  private sceneRef: THREE.Scene | null = null;
   damage!: TruckDamage;
   cargo!: TruckCargo;
   readonly nodes: Record<string, THREE.Object3D> = {};
@@ -345,26 +413,37 @@ export class Truck {
           const c = sm.clone();
           c.emissive = new THREE.Color(/tail/.test(o.name) ? 0xff2008 : /ind/.test(o.name) ? 0xff8a10 : /reverse/.test(o.name) ? 0xfff4e8 : 0xfff1d6);
           c.emissiveIntensity = 0;
-          c.userData.keepGloss = true;
+          c.userData.keepGloss = true; c.envMapIntensity = 1.2;
           (this.lens[o.name] ??= []).push(c);
+          this.env.mats.add(c);
           return c;
         }
         const hit = seen.get(sm);
         if (hit) return hit;
         let res: THREE.Material = sm;
         if (sm.name === 'glass') {
-          sm.transparent = true; sm.opacity = 0.1; sm.depthWrite = false; sm.roughness = 0.08; sm.metalness = 0;
-          sm.color.setRGB(0.62, 0.68, 0.68); sm.side = THREE.DoubleSide; sm.envMapIntensity = 0.6;
-          grime(sm);
+          // laminated glass: dark-tinted from outside (it mirrors the sky), near-clear from the seat (see grime())
+          sm.transparent = true; sm.opacity = 0.34; sm.depthWrite = false; sm.roughness = 0.03; sm.metalness = 0;
+          sm.color.setRGB(0.035, 0.045, 0.045); sm.side = THREE.DoubleSide; sm.envMapIntensity = 1.8;
+          grime(sm); this.env.mats.add(sm);
         } else if (sm.name === 'paint') {
-          // a deep, sun-faded bush green
-          sm.color.setRGB(0.07, 0.115, 0.075); sm.roughness = 0.5; sm.metalness = 0.1;
-          weather(sm, 'paint');
+          // a deep, sun-faded forest-green metallic under a tired clear coat (mud and dust kill the coat: weather())
+          const pm = new THREE.MeshPhysicalMaterial({
+            name: 'paint', map: sm.map, normalMap: sm.normalMap, roughnessMap: sm.roughnessMap, metalnessMap: sm.metalnessMap,
+            color: new THREE.Color().setRGB(0.06, 0.1, 0.066), roughness: 0.42, metalness: 0.35,
+            clearcoat: 0.7, clearcoatRoughness: 0.28, envMapIntensity: 1.1,
+          });
+          if (sm.normalMap) pm.normalScale.copy(sm.normalScale);
+          weather(pm, 'paint'); this.env.mats.add(pm);
+          res = pm;
         } else if (sm.name === 'trim' || sm.name === 'steel' || sm.name === 'cable' || sm.name === 'hook_red') {
-          if (sm.name === 'trim') sm.userData.keepGloss = true;   // the chrome bullbar, the roll bar, the steps
-          weather(sm, 'trim');
-        } else if (sm.name === 'tyre') weather(sm, 'tyre');
+          // the chrome bullbar, roll bar and steps, black plastics, the frame (the metal map says which)
+          sm.envMapIntensity = sm.name === 'trim' ? 1.2 : 0.7;
+          if (sm.name === 'steel') { sm.roughness = 0.45; sm.metalness = 0.8; }
+          weather(sm, 'trim'); this.env.mats.add(sm);
+        } else if (sm.name === 'tyre') { sm.roughness = Math.max(sm.roughness, 0.82); sm.metalness = 0; weather(sm, 'tyre'); }
         else if (sm.name === 'interior') { weather(sm, 'interior'); }
+        else if (sm.name === 'lens') { sm.envMapIntensity = 1.2; sm.roughness = Math.min(sm.roughness, 0.2); this.env.mats.add(sm); }
         else if (sm.name === 'plate') { const p = sm.clone(); p.map = plate; p.color.setRGB(1, 1, 1); p.roughness = 0.75; res = p; }
         seen.set(sm, res);
         return res;
@@ -976,6 +1055,10 @@ export class Truck {
     if (tg) tg.quaternion.setFromAxisAngle(X, -1.55 * T.a);
     this.root.updateMatrixWorld();
     TRUCK_U.uTruckInv.value.copy(this.root.matrixWorld).invert();
+    if (cam && cam.position.distanceToSquared(this.root.position) < 90 * 90) {
+      if (!this.sceneRef) { let o: THREE.Object3D = this.root; while (o.parent) o = o.parent; this.sceneRef = (o as THREE.Scene).isScene ? (o as THREE.Scene) : null; }
+      this.env.update(dt, G.uSkyProbe.value, this.sceneRef);
+    }
     this.lightsFrame(dt);
     this.sound.update(dt);
     // sound state

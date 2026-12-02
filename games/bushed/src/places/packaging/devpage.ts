@@ -6,6 +6,7 @@ import { buildProduct, productSize, GEN_PRODUCTS, DECOR_PRODUCTS } from '../prod
 import { placeMat } from '../kit';
 import { G } from '../../gfx/globals';
 import { texturesReady, iconReady } from '../../ui/inventory/icons';
+import { Hotbar } from '../../ui/inventory/hotbar';
 import { registerGroceries } from '../../game/cooking/ingredients';
 import { registerHuntItems } from '../../game/hunting/items';
 
@@ -87,6 +88,7 @@ async function shoot(s: Shot): Promise<{ calls: number; tris: number }> {
   }
   camera.lookAt(look);
   camera.updateProjectionMatrix();
+  await Promise.all(group.children.map((o) => (o.userData.ready as Promise<void> | undefined) ?? Promise.resolve()));
   await texturesReady(group, 20000);
   for (let i = 0; i < 3; i++) R.render(scene, camera);
   return { calls: R.info.render.calls, tris: R.info.render.triangles };
@@ -100,3 +102,14 @@ W.__shoot = shoot;
   return out;
 };
 shoot({}).then(() => { W.__ready = true; });
+
+/** the real hotbar drawn over a stub game (slots filled with `ids`) to check icon crispness at devicePixelRatio */
+(window as unknown as { __hotbar: (ids: string[]) => Promise<void> }).__hotbar = async (ids) => {
+  registerGroceries(); registerHuntItems();
+  await Promise.all(ids.map((id) => iconReady(id)));
+  const hb = new Hotbar() as unknown as Record<string, unknown> & { mount(): void; draw(): void };
+  hb.g = { inv: { slots: ids.map((id, i) => ({ id, n: i === 1 ? 3 : 1 })), sel: 0 }, hands: { heldItem: ids[0], busy: false } };
+  hb.mount();
+  (hb.cv as HTMLCanvasElement).style.opacity = '1';
+  hb.draw();
+};

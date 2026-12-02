@@ -25,7 +25,7 @@ def round_(g, rng, x, y, z, h, r, top='endgrain', seed=0, bark=True):
     """a bucked round standing on end: bark sides, end grain top/bottom"""
     with g.at(T(x, y, z) @ Rz(math.pi / 2)):
         g.log('bark' if bark else 'wood', h, r, seed=seed, seg=14, ring=0.2, taper=0.0, lump=0.05, bow=0.0, capA=True, capB=True,
-              capmat=top, colfn=lambda xl, n: np.array((0.9, 0.86, 0.8)) if xl >= 0 else np.array((0.95, 0.9, 0.82)))
+              capmat=top, capuv=(0.5, 0.0, 1.0, 1.0), colfn=lambda xl, n: np.array((0.9, 0.86, 0.8)) if xl >= 0 else np.array((0.95, 0.9, 0.82)))
 
 
 # ---------------------------------------------------------------------------------------------- porch dressing
@@ -181,7 +181,7 @@ def block_yard(g, rec, nodes):
             round_(g, rng, bx + x, -0.02, bz + z, h, r, seed=rng.i(1, 999))
             rec.box(bx + x, h / 2, bz + z, r, h / 2, r)
         with g.at(T(bx + 1.75, 0.2, bz + 0.85) @ Ry(0.4)):
-            g.log('bark', 0.4, 0.2, seed=333, seg=14, ring=0.2, taper=0.0, lump=0.05, bow=0.0, capmat='endgrain',
+            g.log('bark', 0.4, 0.2, seed=333, seg=14, ring=0.2, taper=0.0, lump=0.05, bow=0.0, capmat='endgrain', capuv=(0.5, 0.0, 1.0, 1.0),
                   colfn=lambda xl, n: np.array((0.9, 0.86, 0.8)))
         for i in range(7):
             a = rng.u(0, TAU); d = rng.u(0.45, 1.0)
@@ -199,7 +199,7 @@ def block_yard(g, rec, nodes):
                         colfn=lambda xl, n: np.array(WEATHER))
         g.logAB('wood', (sx, 0.38, sz - 0.42), (sx, 0.38, sz + 0.42), 0.035, seed=5, seg=8, colfn=lambda xl, n: np.array(WEATHER))
         with g.at(T(sx + 0.05, 0.77, sz - 1.05) @ Ry(-math.pi / 2 - 0.04)):
-            g.log('bark', 2.1, 0.13, seed=2120, seg=12, ring=0.3, capmat='endgrain', colfn=lambda xl, n: np.array((0.9, 0.86, 0.8)))
+            g.log('bark', 2.1, 0.13, seed=2120, seg=12, ring=0.3, capmat='endgrain', capuv=(0.5, 0.0, 1.0, 1.0), colfn=lambda xl, n: np.array((0.9, 0.86, 0.8)))
         rec.box(sx, 0.45, sz, 0.45, 0.45, 0.5)
         rec.anchor('sawbuck', sx, 0.77, sz)
         P.place(node, 'handsaw_wood', sx + 0.4, 0.0, sz + 0.55, ry=0.6, rz=1.2, s=1.1)
@@ -224,7 +224,7 @@ def firepit(g, rec, nodes):
                 for ox in (-ln / 2 + 0.2, ln / 2 - 0.2):
                     round_(g, rng, ox, -0.02, 0, 0.24, 0.15, seed=rng.i(1, 999))
                 with g.at(T(-ln / 2, 0.3, 0)):
-                    g.log('wood', ln, 0.17, seed=rng.i(1, 999), seg=14, ring=0.3, flat=('top', 0.02), capmat='endgrain',
+                    g.log('wood', ln, 0.17, seed=rng.i(1, 999), seg=14, ring=0.3, flat=('top', 0.02), capmat='endgrain', capuv=(0.5, 0.0, 1.0, 1.0),
                           colfn=lambda xl, n: np.array(WEATHER) if n[1] < 0.9 else np.array((0.95, 0.88, 0.76)))
             rec.box(cx, 0.24, cz, ln / 2, 0.24, 0.18, yaw)
             rec.hit(f'pit_seat_{a}', cx, 0.42, cz, ln / 2, 0.06, 0.16, yaw, kind='seat', label='Sit by the fire', action='sit_firepit')
@@ -344,8 +344,6 @@ def extras(g, rec, nodes):
     P.place('cabin_shell', 'metal_jerrycan', W / 2 + 0.55, 0.0, 1.8, ry=1.2, s=0.95)
     P.place('cabin_shell', 'wooden_crate_01', -W / 2 - 0.75, 0.0, -1.6, ry=1.5, s=0.9)
     rec.box(-W / 2 - 0.75, 0.16, -1.6, 0.2, 0.16, 0.42, 1.5)
-    # an overturned cedar-canvas canoe on two trestles behind the cabin
-    canoe(g, rec, -2.6, -6.4, 0.35)
     # jeep park at the end of the cabin road
     jx, jz = to_local(-11.5, -6.5)
     rec.anchor('jeep_park', jx, 0.0, jz, -ROT - 1.1)

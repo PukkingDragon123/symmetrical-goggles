@@ -30,8 +30,10 @@ export interface Quality {
   renderScale: number;
   /** most device pixels per CSS pixel the drawing buffer uses (HiDPI screens) */
   maxDpr: number;
-  /** terrain layer texture size (px; the HD painterly set is 1024) */
+  /** terrain layer texture size (px; the photoreal HD set is 1024) */
   terrainTex: number;
+  /** screen-space ambient occlusion strength (0 = off: the low preset) */
+  ao: number;
   shadowMap: number;
   /** sun shadows re-render every N frames */
   shadowEvery: number;
@@ -55,19 +57,19 @@ export interface Quality {
 
 export const QUALITY: Record<QualityName, Quality> = {
   low: {
-    name: 'low', pixel: 3, renderScale: 0.75, maxDpr: 1, terrainTex: 512, shadowMap: 1024, shadowEvery: 3, lampShadows: false, lampCubesPerFrame: 0, lampShadowDist: 0,
+    name: 'low', pixel: 3, renderScale: 0.75, maxDpr: 1, terrainTex: 512, ao: 0, shadowMap: 1024, shadowEvery: 3, lampShadows: false, lampCubesPerFrame: 0, lampShadowDist: 0,
     forest: { lod0: 12, lod1: 40, far: 300, shadow: 22, density: 0.65 }, ground: 0.55, groundShadow: 0, fur: 0.4, atmoSteps: 8, blurTaps: 6,
   },
   medium: {
-    name: 'medium', pixel: 2, renderScale: 0.9, maxDpr: 1, terrainTex: 1024, shadowMap: 2048, shadowEvery: 2, lampShadows: true, lampCubesPerFrame: 0.34, lampShadowDist: 22,
+    name: 'medium', pixel: 2, renderScale: 0.9, maxDpr: 1, terrainTex: 1024, ao: 0.6, shadowMap: 2048, shadowEvery: 2, lampShadows: true, lampCubesPerFrame: 0.34, lampShadowDist: 22,
     forest: { lod0: 18, lod1: 56, far: 420, shadow: 32, density: 0.85 }, ground: 0.95, groundShadow: 14, fur: 0.7, atmoSteps: 14, blurTaps: 10,
   },
   high: {
-    name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.25, terrainTex: 1024, shadowMap: 2048, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
+    name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.25, terrainTex: 1024, ao: 0.7, shadowMap: 2048, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
     forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1.3, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
   },
   ultra: {
-    name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
+    name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, ao: 0.75, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
     forest: { lod0: 30, lod1: 90, far: 640, shadow: 56, density: 1.1 }, ground: 1.6, groundShadow: 32, fur: 1.2, atmoSteps: 24, blurTaps: 18,
   },
 };

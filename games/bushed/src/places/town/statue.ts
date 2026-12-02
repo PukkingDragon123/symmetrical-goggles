@@ -1,72 +1,106 @@
 // Boog's statue: the roadside giant of Grosnez (public/assets/models/town/boog_statue.glb, built by
-// tools/blender/mascot/build_boog.py) on a fieldstone plinth with a bronze-lettered plaque. Painted fibreglass:
-// each paint colour is its own material over the baked ambient occlusion in the vertex colours, with brushwork,
-// sun-chalked paint on the upper surfaces, rain streaks and road grime low down (a triplanar patch, the model has
-// no UVs), and the boogers and eyes still glossy from the last repaint.
+// tools/blender/mascot/build_boog.py) on a fieldstone plinth with a cast plaque. Painted fibreglass, as the real
+// ones are: a smooth sculpted shell under thick glossy enamel (a clear coat that mirrors the sky), the paint chipped on
+// the exposed edges down to grey primer and pale glass fibre, rain streaks running down from every ledge, the tops
+// chalked by thirty summers of sun, green-black mildew creeping up from the plinth, the boogers and the eyes still wet
+// from the last touch-up. One physical material per paint colour over the baked ambient occlusion in the vertex
+// colours; the wear is procedural in object space (the model has no UVs).
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { G } from '../../gfx/globals';
-import { townMat, canvasMat } from './mats';
+import { canvasMat, PROBE_GLSL } from './mats';
 import { TMesh } from './geo';
 import { paintPlaque } from './signs';
 
-/** paint colour per part (linear-ish base colours picked by eye under the golden-hour sun) */
-const PAINT: Record<string, { color: number; rough: number; metal?: number; gloss?: number }> = {
-  skin: { color: 0xf2bb3a, rough: 0.48 },
-  nose: { color: 0xf0985a, rough: 0.4 },
-  cloth: { color: 0x4a8478, rough: 0.6 },
-  shirt: { color: 0xe8dcc0, rough: 0.6 },
-  boot: { color: 0x5a3a26, rough: 0.5 },
-  eye: { color: 0x0c0806, rough: 0.12, gloss: 1 },
-  teeth: { color: 0xf4ecd6, rough: 0.35 },
-  mouth: { color: 0x4a1814, rough: 0.6 },
-  booger: { color: 0x9ab832, rough: 0.12, gloss: 1 },
-  hair: { color: 0x5a3418, rough: 0.6 },
-  brass: { color: 0xc8963a, rough: 0.3, metal: 0.8 },
+/** paint per part: enamel colour, base roughness, clear coat, how much the part chips */
+const PAINT: Record<string, { color: number; rough: number; coat: number; chip: number; metal?: number }> = {
+  skin: { color: 0xf0b62e, rough: 0.42, coat: 0.85, chip: 1 },
+  nose: { color: 0xe98a4a, rough: 0.36, coat: 0.9, chip: 0.8 },
+  cloth: { color: 0x2f6a62, rough: 0.5, coat: 0.6, chip: 1 },
+  shirt: { color: 0xece4cf, rough: 0.48, coat: 0.6, chip: 0.7 },
+  boot: { color: 0x4a2e1c, rough: 0.4, coat: 0.8, chip: 1.2 },
+  eye: { color: 0x050403, rough: 0.12, coat: 1, chip: 0 },
+  teeth: { color: 0xf2ead2, rough: 0.3, coat: 0.9, chip: 0.4 },
+  mouth: { color: 0x3a1210, rough: 0.5, coat: 0.5, chip: 0.2 },
+  booger: { color: 0x86a826, rough: 0.12, coat: 1, chip: 0 },
+  hair: { color: 0x3e2414, rough: 0.45, coat: 0.7, chip: 0.6 },
+  brass: { color: 0xb98a36, rough: 0.32, coat: 0, chip: 0, metal: 0.9 },
 };
 
-const mats = new Map<string, THREE.MeshStandardMaterial>();
-function statueMat(name: string): THREE.MeshStandardMaterial {
+const mats = new Map<string, THREE.MeshPhysicalMaterial>();
+function statueMat(name: string): THREE.MeshPhysicalMaterial {
   let m = mats.get(name);
   if (m) return m;
-  const p = PAINT[name] ?? { color: 0xcccccc, rough: 0.6 };
-  m = new THREE.MeshStandardMaterial({ name: `boog_${name}`, color: p.color, roughness: p.rough, metalness: p.metal ?? 0, vertexColors: true });
-  const gloss = p.gloss ?? 0;
+  const p = PAINT[name] ?? { color: 0xcccccc, rough: 0.5, coat: 0.5, chip: 0.5 };
+  m = new THREE.MeshPhysicalMaterial({
+    name: `boog_${name}`, color: p.color, roughness: p.rough, metalness: p.metal ?? 0, vertexColors: true,
+    clearcoat: p.coat, clearcoatRoughness: 0.1,
+  });
+  const chipK = p.chip;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWet = G.uWet;
+    sh.uniforms.tTownProbe = G.uSkyProbe;
+    sh.uniforms.uSkyHorC = G.uSkyHor;
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSP; varying vec3 vSN;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSP = position; vSN = normal;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSP; varying vec3 vSN; varying vec3 vSW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSP = position; vSN = normal;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-varying vec3 vSP; varying vec3 vSN; uniform float uWet;
+varying vec3 vSP; varying vec3 vSN; varying vec3 vSW; uniform float uWet; uniform vec3 uSkyHorC;
+${PROBE_GLSL}
 float bH(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
 float bN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(bH(i), bH(i + vec3(1,0,0)), f.x), mix(bH(i + vec3(0,1,0)), bH(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(bH(i + vec3(0,0,1)), bH(i + vec3(1,0,1)), f.x), mix(bH(i + vec3(0,1,1)), bH(i + vec3(1,1,1)), f.x), f.y), f.z); }
-// brush strokes: noise stretched along a direction that turns slowly over the surface
-float strokes(vec3 p, vec3 n) {
-  vec3 w = abs(n); w /= (w.x + w.y + w.z);
-  float a = bN(vec3(p.y * 3.0, p.z * 40.0, p.x)) * w.x + bN(vec3(p.x * 40.0, p.z * 3.0, p.y)) * w.y + bN(vec3(p.x * 3.0, p.y * 40.0, p.z)) * w.z;
-  return a;
-}`)
+float fbm3(vec3 p) { return bN(p) * 0.5 + bN(p * 2.07 + 1.3) * 0.28 + bN(p * 4.3 + 2.9) * 0.14 + bN(p * 9.1) * 0.08; }
+float statueChip = 0.0;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
-  // vertex colour = baked AO; brush strokes and soft mottling in the paint; sun-chalked tops; rain streaks; road grime
-  float s = strokes(vSP * vec3(1.0, 1.0, 1.0), vSN);
-  float mott = bN(vSP * 1.3) * 0.6 + bN(vSP * 4.1) * 0.4;
-  diffuseColor.rgb *= 0.88 + 0.18 * s * (1.0 - ${gloss.toFixed(1)}) + 0.1 * (mott - 0.5);
+  // vColor (baked AO) multiplies in through color_fragment; exposure = how open to the weather this spot is
+  float expo = clamp((vColor.r - 0.45) / 0.5, 0.0, 1.0);
   float up = clamp(vSN.y, 0.0, 1.0);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.75 + vec3(0.2, 0.19, 0.17), up * up * 0.35 * (1.0 - ${gloss.toFixed(1)}));
-  float streak = smoothstep(0.62, 0.95, bN(vec3(vSP.x * 9.0, vSP.y * 0.35, vSP.z * 9.0))) * (1.0 - up);
-  diffuseColor.rgb *= 1.0 - streak * 0.22;
-  float low = 1.0 - smoothstep(0.0, 1.2, vSP.y);
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.55, 0.48), low * 0.5);
+  // chips: on exposed convex spots, ragged, down to grey primer, a few through to the glass fibre
+  float cn = fbm3(vSP * 9.0);
+  float edge = fbm3(vSP * 1.7 + 4.0);   // weathered zones: where the chips cluster
+  statueChip = smoothstep(0.765, 0.79, cn + expo * 0.05 + (edge - 0.5) * 0.18) * ${chipK.toFixed(2)};
+  vec3 primer = mix(vec3(0.62, 0.62, 0.6), vec3(0.78, 0.72, 0.6), step(0.73, cn));
+  diffuseColor.rgb = mix(diffuseColor.rgb, primer * (0.75 + 0.25 * vColor.r), clamp(statueChip, 0.0, 1.0));
+  // sun: the tops chalky and faded
+  diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))), 0.35) * 1.08, up * up * 0.5);
+  // rain streaks: dirt carried down from every ledge (stretched noise, only on the sides)
+  float streak = smoothstep(0.55, 0.85, bN(vec3(vSP.x * 11.0, vSP.y * 0.6, vSP.z * 11.0))) * (1.0 - up) * (0.5 + 0.5 * fbm3(vSP * 2.0));
+  diffuseColor.rgb *= 1.0 - streak * 0.28;
+  // mildew and road dust from the plinth up
+  float low = 1.0 - smoothstep(0.0, 1.1 + 0.4 * bN(vSP * 3.0), vSP.y);
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.17, 0.11), low * 0.55);
+  // grime gathered in the creases (the AO, deepened toward olive-brown)
+  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.5, 0.4), (1.0 - vColor.r) * 0.6);
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = clamp(roughnessFactor + 0.18 * (bN(vSP * 6.0) - 0.5) - uWet * 0.3, 0.05, 1.0);`);
+roughnessFactor = clamp(roughnessFactor + 0.12 * (fbm3(vSP * 5.0) - 0.5) + statueChip * 0.45 - uWet * 0.2, 0.05, 1.0);`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+#ifdef USE_CLEARCOAT
+material.clearcoat *= 1.0 - clamp(statueChip, 0.0, 1.0);
+#endif`)
+      .replace('#include <aomap_fragment>', `{
+  // the enamel mirrors the evening sky (the renderer's sky probe; the game has no environment map)
+  vec3 nW = inverseTransformDirection(normal, viewMatrix);
+  vec3 vW = normalize(vSW - cameraPosition);
+  vec3 rW = reflect(vW, nW); rW.y = abs(rW.y) * 0.9 + 0.02;
+  float ndv = clamp(dot(nW, -vW), 0.0, 1.0);
+  float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+#ifdef USE_CLEARCOAT
+  float coat = material.clearcoat;
+#else
+  float coat = 0.3;
+#endif
+  vec3 env = mix(uSkyHorC, townProbe(rW), 0.85);
+  reflectedLight.indirectSpecular += env * fres * coat * 0.9 * vColor.r;
+}
+#include <aomap_fragment>`);
   };
-  m.customProgramCacheKey = () => `boog:${gloss}`;
+  m.customProgramCacheKey = () => `boog:${name}`;
   mats.set(name, m);
   return m;
 }

@@ -348,3 +348,109 @@ export function flannelMaterial(sett: Sett | undefined, fallback: THREE.Color): 
   m.customProgramCacheKey = () => 'fpFlannel';
   return m;
 }
+
+// ------------------------------------------------------------------ the scanned hand's skin
+let scanTex: { map: THREE.Texture; normal: THREE.Texture } | null = null;
+/**
+ * The photo-textured hand (./handscan.ts): the photographic albedo, a normal map high-passed from it (creases,
+ * knuckle wrinkles, pores, the nail edges), slightly glossier nails and knuckles from the photo's own brightness,
+ * light wrapping red past the terminator like light inside skin, a whisper of pores up close.
+ */
+export function scanSkinMaterial(tint = new THREE.Color(1, 1, 1)): THREE.MeshStandardMaterial {
+  if (!scanTex) {
+    const L = new THREE.TextureLoader();
+    const map = L.load('assets/textures/fp_hand_albedo.jpg');
+    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const normal = L.load('assets/textures/fp_hand_normal.jpg');
+    normal.anisotropy = 8;
+    scanTex = { map, normal };
+  }
+  const m = new THREE.MeshStandardMaterial({ color: tint, map: scanTex.map, normalMap: scanTex.normal, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.58, metalness: 0 });
+  m.name = 'fp_skin_scan';
+  m.userData.noMatte = true;
+  const relief = pores();
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.tRelief = { value: relief };
+    sh.uniforms.uWet = wetU;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal;');
+    sh.fragmentShader = wrapLight(sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform sampler2D tRelief; uniform float uWet;
+varying vec3 vRest; varying vec3 vRestN;
+float skTri(vec3 p, vec3 n) {
+  vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-5);
+  p *= 1.0 / 0.021;
+  return texture2D(tRelief, p.yz).r * w.x + texture2D(tRelief, p.zx + 0.37).r * w.y + texture2D(tRelief, p.xy + 0.71).r * w.z;
+}`)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + NEAR_FADE)
+      .replace('#include <map_fragment>', `#include <map_fragment>
+float skH = skTri(vRest, vRestN) - 0.62;
+float skLum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+// nails and stretched skin over the knuckles are brighter in the photo and shinier; pores a touch rougher
+roughnessFactor = clamp(roughnessFactor - smoothstep(0.55, 0.8, skLum) * 0.22 + clamp(-skH, 0.0, 0.2) * 0.4, 0.22, 0.9);
+roughnessFactor = mix(roughnessFactor, 0.3, uWet * 0.6);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
+  float hx = dFdx(skH), hy = dFdy(skH);
+  vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
+  float det = dot(dpx, r1);
+  float fade = 1.0 - smoothstep(0.4, 1.2, length(vViewPosition));
+  normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.00025 * fade);
+}`), 'vec3(0.5, 0.24, 0.16)');
+  };
+  m.customProgramCacheKey = () => 'fpSkinScan1';
+  return m;
+}
+
+/**
+ * Leather work gloves on the scanned hand's own shape: the scan's wrinkles (its normal map) become the creases of the
+ * leather, a pebbled grain on top, tan hide darkened by wear and dirt on the palm and the fingertips (from the photo's
+ * own palm brightness: the palm is the lighter side of the scan).
+ */
+export function scanGloveMaterial(leather: THREE.Color): THREE.MeshStandardMaterial {
+  if (!scanTex) scanSkinMaterial();
+  const m = new THREE.MeshStandardMaterial({ color: leather, map: scanTex!.map, normalMap: scanTex!.normal, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.74, metalness: 0 });
+  m.name = 'fp_glove_scan';
+  m.userData.noMatte = true;
+  const relief = grain();
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.tRelief = { value: relief };
+    sh.uniforms.uWet = wetU;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vRest;\nvarying vec3 vRestN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position; vRestN = normal;');
+    sh.fragmentShader = wrapLight(sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+uniform sampler2D tRelief; uniform float uWet;
+varying vec3 vRest; varying vec3 vRestN;
+float skTri(vec3 p, vec3 n) {
+  vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-5);
+  p *= 1.0 / 0.016;
+  return texture2D(tRelief, p.yz).r * w.x + texture2D(tRelief, p.zx + 0.37).r * w.y + texture2D(tRelief, p.xy + 0.71).r * w.z;
+}`)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + NEAR_FADE)
+      // the photo only steers wear: its brightness (palm lighter) darkens the leather where hands grip and rub
+      .replace('#include <map_fragment>', `vec4 skPhoto = texture2D(map, vMapUv);
+float skL = dot(skPhoto.rgb, vec3(0.3, 0.59, 0.11));
+float skH = skTri(vRest, vRestN) - 0.5;
+diffuseColor.rgb *= (0.92 + skH * 0.35) * mix(1.0, 0.62, smoothstep(0.42, 0.7, skL));
+diffuseColor.rgb *= 1.0 - 0.3 * uWet;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+roughnessFactor = clamp(roughnessFactor - smoothstep(0.42, 0.7, skL) * 0.18, 0.4, 0.9);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
+  float hx = dFdx(skH), hy = dFdy(skH);
+  vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
+  float det = dot(dpx, r1);
+  float fade = 1.0 - smoothstep(0.5, 1.4, length(vViewPosition));
+  normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0009 * fade);
+}`), 'vec3(0.14, 0.11, 0.09)');
+  };
+  m.customProgramCacheKey = () => 'fpGloveScan1';
+  return m;
+}

@@ -264,7 +264,7 @@ class Geo:
             self.box(mat, L, t, w, grain='x', uvo=uvo, bevel=bevel, endmat=endmat)
 
     def log(self, mat, length, r, seed=0, seg=12, ring=0.22, taper=0.06, lump=0.03, bow=0.01, capA=True, capB=True,
-            capmat='endgrain', cutA=None, cutB=None, colfn=None, uvo=(0.0, 0.0), r_end=None, flat=None):
+            capmat='endgrain', cutA=None, cutB=None, colfn=None, uvo=(0.0, 0.0), r_end=None, flat=None, capuv=(0.0, 0.0, 0.5, 1.0)):
         """a log along local +X from 0 to length. r: radius at the middle; taper: fraction thicker at A than B.
         cutA/cutB: (nx, ny) of the end-cut plane in the local XY plane (None = square cut).
         colfn(x, n_local) -> rgb per vertex (n is the outward normal in local space). flat: (y) cut the log flat
@@ -323,13 +323,16 @@ class Geo:
             ring_pts = V[end * W: end * W + seg]
             cy, cz = cen[end][1], cen[end][2]
             pts = list(ring_pts)
-            uvs = [(0.5 + (p[2] - cz) / (2.4 * r) , 0.5 + (p[1] - cy) / (2.4 * r)) for p in pts]
+            uvs = [(0.5 + (p[2] - cz) / (2.15 * r), 0.5 + (p[1] - cy) / (2.15 * r)) for p in pts]
             if end == 0:
                 pts = pts[::-1]; uvs = uvs[::-1]
             # random rotation/offset of the end grain so neighbours differ
             ro = (seed * 0.618 + end * 0.37) % 1.0
             ang = ro * TAU
             uvs = [(0.5 + (u - 0.5) * math.cos(ang) - (v - 0.5) * math.sin(ang), 0.5 + (u - 0.5) * math.sin(ang) + (v - 0.5) * math.cos(ang)) for u, v in uvs]
+            if capmat == 'endgrain':
+                # the end grain texture holds two photographed log ends side by side: pick one half
+                uvs = [(capuv[0] + u * (capuv[2] - capuv[0]), capuv[1] + v * (capuv[3] - capuv[1])) for u, v in uvs]
             cc = None
             if colfn is not None:
                 cc = np.tile(np.asarray(colfn(-1, np.array([1.0, 0, 0])), float), (len(pts), 1))

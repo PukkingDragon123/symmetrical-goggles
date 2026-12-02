@@ -151,7 +151,9 @@ export class Beast {
   state: St = 'idle'; st = 0; next = 0; t = Math.random() * 10; seed = Math.random();
   target = new THREE.Vector3(); home = new THREE.Vector3(); hasTarget = false;
   alarm = 0; dist = 0; mom: Beast | null = null; clip = ''; lookYaw = 0; lookPitch = 0; swimY = 0; stick: THREE.Object3D | null = null; carrying = false;
-  quills = 0;
+  quills = 0; toP = 0;
+  /** turn the head to the player (bound once: no closure per frame) */
+  readonly lookAtP = () => { this.lookYaw = clamp(wrapAngle(this.toP - this.heading), -1.1, 1.1); };
   constructor(readonly kind: BeastKind, a: RealAsset) {
     this.body = new RealBody(a);
     this.object.add(this.body.object);
@@ -327,7 +329,8 @@ export class Beasts {
     const k = (P.speed > 4.5 ? 1.8 : P.speed > 2 ? 1.3 : P.still > 4 ? 0.6 : 1) * (P.crouch ? 0.6 : 1) * (P.busy ? 1.6 : 1);
     b.want = 0; b.lookYaw = damp(b.lookYaw, 0, 3, dt); b.lookPitch = damp(b.lookPitch, 0, 3, dt);
     let clip = '';
-    const lookAtP = () => { b.lookYaw = clamp(wrapAngle(toP - b.heading), -1.1, 1.1); };
+    b.toP = toP;
+    const lookAtP = b.lookAtP;
     switch (b.kind) {
       case 'bear': case 'cub': clip = this.bear(b, w, dt, d, k, toP, night, lookAtP); break;
       case 'fox': clip = this.fox(b, w, dt, d, k, toP, night, lookAtP); break;

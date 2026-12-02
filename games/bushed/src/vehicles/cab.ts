@@ -147,6 +147,39 @@ function dialCanvas(kind: DialKind, glow: boolean): HTMLCanvasElement {
   return c;
 }
 
+/** the glass over a dial: the bezel's shadow falling on the face (alpha), or a soft reflection of the windscreen (glare) */
+function lensCanvas(kind: 'shadow' | 'glare'): HTMLCanvasElement {
+  const S = 256, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  g.clearRect(0, 0, S, S);
+  if (kind === 'shadow') {
+    const r = g.createRadialGradient(S / 2, S / 2 - 18, S * 0.2, S / 2, S / 2, S / 2);
+    r.addColorStop(0, 'rgba(0,0,0,0)'); r.addColorStop(0.72, 'rgba(0,0,0,0.12)'); r.addColorStop(1, 'rgba(0,0,0,0.75)');
+    g.fillStyle = r; g.beginPath(); g.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); g.fill();
+  } else {
+    // the bright band of the windscreen caught in the curved glass, and a smaller second bounce
+    g.save(); g.translate(S * 0.36, S * 0.3); g.rotate(-0.55);
+    const r = g.createRadialGradient(0, 0, 0, 0, 0, S * 0.32);
+    r.addColorStop(0, 'rgba(255,255,255,0.55)'); r.addColorStop(0.5, 'rgba(255,255,255,0.18)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.scale(1, 0.28); g.fillStyle = r; g.beginPath(); g.arc(0, 0, S * 0.32, 0, Math.PI * 2); g.fill(); g.restore();
+    g.strokeStyle = 'rgba(255,255,255,0.12)'; g.lineWidth = 5; g.beginPath(); g.arc(S / 2, S / 2, S * 0.44, 3.6, 4.5); g.stroke();
+  }
+  return c;
+}
+let LENS: { shadow: THREE.MeshBasicMaterial; glare: THREE.MeshBasicMaterial } | null = null;
+function lensMats(): { shadow: THREE.MeshBasicMaterial; glare: THREE.MeshBasicMaterial } {
+  if (LENS) return LENS;
+  const st = new THREE.CanvasTexture(lensCanvas('shadow')), gt = new THREE.CanvasTexture(lensCanvas('glare'));
+  st.colorSpace = gt.colorSpace = THREE.SRGBColorSpace;
+  LENS = {
+    shadow: new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, name: 'cab_glass_shadow' }),
+    glare: new THREE.MeshBasicMaterial({ map: gt, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.5, name: 'cab_glass_glare' }),
+  };
+  LENS.shadow.userData.noMatte = true; LENS.glare.userData.noMatte = true;
+  return LENS;
+}
+
 function lampCanvas(icons: string[], glow: boolean): HTMLCanvasElement {
   const W = 128 * icons.length, H = 128, c = document.createElement('canvas');
   c.width = W; c.height = H;
@@ -332,6 +365,10 @@ export class Cab {
       // canvas angle: 0 = +x, clockwise (y down); needle rest along +y = canvas -90 deg
       const a0 = -((startDeg + 90) * Math.PI) / 180, sw = (sweepDeg * Math.PI) / 180;
       this.needles.push({ o: piv, v: 0, k, min: a0, max: a0 - sw });
+      // behind glass: the bezel's shadow on the face, then the glass catching the windscreen
+      const LM = lensMats();
+      const sh = this.add(new THREE.CircleGeometry(r * 1.0, 40), LM.shadow, g, new THREE.Vector3(0, 0, 0.0075)); sh.renderOrder = 3;
+      const gl = this.add(new THREE.CircleGeometry(r * 1.0, 40), LM.glare, g, new THREE.Vector3(0, 0, 0.0095)); gl.renderOrder = 4;
     };
     const P = T.phys;
     dial('rpm', 0.085, 0.006, 0.055, () => clamp(P.rpm / 7000, 0, 1), 240, 150);
@@ -725,6 +762,8 @@ export class Cab {
     this.backlight = damp(this.backlight, blT, 6, dt);
     for (const m of this.faceMats) m.emissiveIntensity = m.name === 'cab_needle' ? 0.12 + this.backlight * 1.1 : this.backlight * 0.9;
     this.prnd.mat.emissiveIntensity = ign ? 0.3 + this.backlight * 0.8 : 0;
+    // the glass shows the bright day outside, not the dark night
+    lensMats().glare.opacity = 0.08 + (1 - dark) * 0.32;
     // warning lamps: L HI BAT OIL BRK FUEL R
     const lit = [T.indicator < 0 && on || T.damage.hazards && on, T.highBeam && T.headlights, ign && !T.running, ign && (!T.running || P.damage.engine < 0.35), ign && P.handbrake, ign && P.fuel < 0.12, T.indicator > 0 && on || T.damage.hazards && on];
     lit.forEach((l, i) => { this.lamps.mats[i].emissiveIntensity = l ? 1.8 : 0; });

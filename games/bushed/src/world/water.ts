@@ -30,6 +30,8 @@ export function makeLake(): THREE.Mesh {
   const depthTex = bakeDepth(L.x, L.z, R * 2, 256);
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.06, metalness: 0.0, transparent: true });
   mat.name = 'water';
+  // the sky's image-based light would reflect twice: the Renderer's composite does the lake's reflections
+  mat.envMapIntensity = 0;
   // alpha out = the water's own opacity (< 1), the Renderer's water mask
   mat.blending = THREE.CustomBlending;
   mat.blendEquation = THREE.AddEquation;
@@ -60,7 +62,7 @@ export function makeLake(): THREE.Mesh {
         // body: deep tannin-teal in the deep, tea-brown in the shallows, clear at the very edge
         vec3 deep = vec3(0.008, 0.02, 0.022), shal = vec3(0.075, 0.062, 0.036);
         diffuseColor.rgb = mix(shal, deep, smoothstep(0.1, 2.6, wdep)) * (1.0 - 0.2 * wpat);
-        diffuseColor.a = mix(0.3, 0.97, smoothstep(0.02, 1.9, wdep));
+        diffuseColor.a = mix(0.45, 0.97, smoothstep(0.02, 1.6, wdep));
         // shore: a lapping wet band with broken foam and scum
         float lap = 0.05 + 0.035 * sin(uTime * 1.1 + wN(wxz * 0.7) * 6.0) + 0.02 * sin(uTime * 2.3 + vWP.x * 0.9);
         float fn = wN(wxz * 2.3 + vec2(uTime * 0.05, 0.0)) * 0.6 + wN(wxz * 7.0) * 0.4;

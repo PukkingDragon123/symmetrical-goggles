@@ -1,0 +1,583 @@
+{
+ "note": "Third-party sources in the cabin (built by tools/blender/cabin/). See CREDITS.md, 'The cabin (round 7)'.",
+ "items": [
+  {
+   "file": "cabin.glb",
+   "part": "snowshoes",
+   "title": "Ojibwe Snowshoes",
+   "author": "John Fino (tauricity)",
+   "source": "https://sketchfab.com/3d-models/ojibwe-snowshoes-871d7adf536b45c5b2c27f7e2f15e33e",
+   "license": "CC-BY-4.0",
+   "changes": "decimated, the display board removed, textures packed into the cabin's props atlas"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "jacket",
+   "title": "REAL Army Jacket",
+   "author": "csheffield",
+   "source": "https://sketchfab.com/3d-models/real-army-jacket-730e9269cdb647f1898b2b87190d6b4e",
+   "license": "CC-BY-4.0",
+   "changes": "decimated, flattened front to back so it hangs from a peg, textures packed into the cabin's props atlas"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "Barrel_01",
+   "title": "Barrel_01",
+   "author": "Jorge Camacho",
+   "source": "https://polyhaven.com/a/Barrel_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "Lantern_01",
+   "title": "Lantern 01",
+   "author": "Rajil Jose Macatangay",
+   "source": "https://polyhaven.com/a/Lantern_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "Rockingchair_01",
+   "title": "Rockingchair 01",
+   "author": "Jorge Camacho",
+   "source": "https://polyhaven.com/a/Rockingchair_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "binoculars",
+   "title": "Binoculars",
+   "author": "Derek Wight",
+   "source": "https://polyhaven.com/a/binoculars",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "bolt_action_rifle_7_62",
+   "title": "Bolt Action Rifle 7.62",
+   "author": "Mateusz Sadek",
+   "source": "https://polyhaven.com/a/bolt_action_rifle_7_62",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "brass_pan_01",
+   "title": "Brass Pan 01",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/brass_pan_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "brass_pot_01",
+   "title": "Brass Pot 01",
+   "author": "Rico Cilliers",
+   "source": "https://polyhaven.com/a/brass_pot_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "can_rusted",
+   "title": "Can Rusted",
+   "author": "Rahul Chaudhary",
+   "source": "https://polyhaven.com/a/can_rusted",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "cleaner_tin_01",
+   "title": "Cleaner Tin 01",
+   "author": "Tom Phillips",
+   "source": "https://polyhaven.com/a/cleaner_tin_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "fishermans_hat",
+   "title": "Fishermans Hat",
+   "author": "PierreB3D",
+   "source": "https://polyhaven.com/a/fishermans_hat",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "handsaw_wood",
+   "title": "Handsaw Wood",
+   "author": "Konrad Sza\u0142ankiewicz",
+   "source": "https://polyhaven.com/a/handsaw_wood",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "hanging_picture_frame_01",
+   "title": "Hanging Picture Frame 01",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/hanging_picture_frame_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "hanging_picture_frame_02",
+   "title": "Hanging Picture Frame 02",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "hatchet",
+   "title": "Hatchet",
+   "author": "James Ray Cock, Ulan Cabanilla",
+   "source": "https://polyhaven.com/a/hatchet",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "jug_01",
+   "title": "Jug 01",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/jug_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "long_life_food",
+   "title": "Long Life Food",
+   "author": "Mia Pecina Zorko",
+   "source": "https://polyhaven.com/a/long_life_food",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "book_encyclopedia_set_01",
+   "title": "Book Encyclopedia Set 01",
+   "author": "John Malcolm",
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "mantel_clock_01",
+   "title": "Mantel Clock 01",
+   "author": "Yann Kervran, Rico Cilliers",
+   "source": "https://polyhaven.com/a/mantel_clock_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "metal_jerrycan",
+   "title": "Metal Jerrycan",
+   "author": "Sean Buckley",
+   "source": "https://polyhaven.com/a/metal_jerrycan",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "metal_jug",
+   "title": "Metal Jug",
+   "author": "Anzor Lezhava",
+   "source": "https://polyhaven.com/a/metal_jug",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "oil_tin",
+   "title": "Oil Tin",
+   "author": "Niklas",
+   "source": "https://polyhaven.com/a/oil_tin",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "pocket_watch",
+   "title": "Pocket Watch",
+   "author": "PierreB3D",
+   "source": "https://polyhaven.com/a/pocket_watch",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "pot_enamel_01",
+   "title": "Pot Enamel 01",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/pot_enamel_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "round_spectacles",
+   "title": "Round Spectacles",
+   "author": "Sean Buckley",
+   "source": "https://polyhaven.com/a/round_spectacles",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "rubber_boots",
+   "title": "Rubber Boots",
+   "author": "L",
+   "source": "https://polyhaven.com/a/rubber_boots",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "rusted_spade_01",
+   "title": "Rusted Spade 01",
+   "author": "Blemonade",
+   "source": "https://polyhaven.com/a/rusted_spade_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "standing_picture_frame_01",
+   "title": "Standing Picture Frame 01",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/standing_picture_frame_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "stone_fire_pit",
+   "title": "Stone Fire Pit",
+   "author": "Sebastian Platen",
+   "source": "https://polyhaven.com/a/stone_fire_pit",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "vintage_oil_lamp",
+   "title": "Vintage Oil Lamp",
+   "author": "Monsta3D",
+   "source": "https://polyhaven.com/a/vintage_oil_lamp",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "vintage_suitcase",
+   "title": "Vintage Suitcase",
+   "author": "Maximilian Schuster",
+   "source": "https://polyhaven.com/a/vintage_suitcase",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wicker_basket_01",
+   "title": "Wicker Basket 01",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/wicker_basket_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_axe",
+   "title": "Wooden Axe",
+   "author": "Ulan Cabanilla",
+   "source": "https://polyhaven.com/a/wooden_axe",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_bowl_01",
+   "title": "Wooden Bowl 01",
+   "author": "Oliver Harries",
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_broom",
+   "title": "Wooden Broom",
+   "author": "Balen",
+   "source": "https://polyhaven.com/a/wooden_broom",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_bucket_01",
+   "title": "Wooden Bucket 01",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/wooden_bucket_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_bucket_02",
+   "title": "Wooden Bucket 02",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/wooden_bucket_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_candlestick",
+   "title": "Wooden Candlestick",
+   "author": "Josh Dean",
+   "source": "https://polyhaven.com/a/wooden_candlestick",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_crate_01",
+   "title": "Wooden Crate 01",
+   "author": "James Ray Cock",
+   "source": "https://polyhaven.com/a/wooden_crate_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_cutting_board",
+   "title": "Wooden Cutting Board",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/wooden_cutting_board",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_ladder",
+   "title": "Wooden Ladder",
+   "author": "Miroslav Turura",
+   "source": "https://polyhaven.com/a/wooden_ladder",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "mousetrap",
+   "title": "Mousetrap",
+   "author": "GreenPixel",
+   "source": "https://polyhaven.com/a/mousetrap",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "ammo_box",
+   "title": "Ammo Box",
+   "author": "DanKit",
+   "source": "https://polyhaven.com/a/ammo_box",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_spoon",
+   "title": "Wooden Spoon",
+   "author": "Ronnie Barter",
+   "source": "https://polyhaven.com/a/wooden_spoon",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "garden_gloves_01",
+   "title": "Garden Gloves 01",
+   "author": "Satyaki Mandal",
+   "source": "https://polyhaven.com/a/garden_gloves_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "wooden_stool_02",
+   "title": "Wooden Stool 02",
+   "author": "Kuutti Siitonen",
+   "source": "https://polyhaven.com/a/wooden_stool_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "postcard_set_01",
+   "title": "Postcard Set 01",
+   "author": "James Ray Cock, Jurita Burger",
+   "source": "https://polyhaven.com/a/postcard_set_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "watering_can_metal_01",
+   "title": "Watering Can Metal 01",
+   "author": "Charles Nderitu",
+   "source": "https://polyhaven.com/a/watering_can_metal_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "rock_moss_set_01",
+   "title": "Rock Moss Set 01",
+   "author": "Kless Gyzen",
+   "source": "https://polyhaven.com/a/rock_moss_set_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "tree_stump_01",
+   "title": "Tree Stump 01",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/tree_stump_01",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "dead_tree_trunk",
+   "title": "Dead Tree Trunk",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/dead_tree_trunk",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture rough_wood",
+   "title": "Rough Wood",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/rough_wood",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture weathered_planks",
+   "title": "Weathered Planks",
+   "author": "Dario Barresi, Dimitrios Savva",
+   "source": "https://polyhaven.com/a/weathered_planks",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture white_rough_plaster",
+   "title": "White Rough Plaster",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/white_rough_plaster",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture stacked_stone_wall",
+   "title": "Stacked Stone Wall",
+   "author": "Dimitrios Savva",
+   "source": "https://polyhaven.com/a/stacked_stone_wall",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture rusty_metal_02",
+   "title": "Rusty Metal 02",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/rusty_metal_02",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture pine_bark",
+   "title": "Pine Bark",
+   "author": "Dimitrios Savva",
+   "source": "https://polyhaven.com/a/pine_bark",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture wood_chips",
+   "title": "Wood Chips",
+   "author": "eye-candy.xyz",
+   "source": "https://polyhaven.com/a/wood_chips",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture fabric_pattern_07",
+   "title": "Fabric Pattern 07",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/fabric_pattern_07",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture fabric_pattern_05",
+   "title": "Fabric Pattern 05",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/fabric_pattern_05",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture poly_wool_herringbone",
+   "title": "Poly Wool Herringbone",
+   "author": "colormass, Rico Cilliers",
+   "source": "https://polyhaven.com/a/poly_wool_herringbone",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture caban",
+   "title": "Caban",
+   "author": "colormass, Rico Cilliers",
+   "source": "https://polyhaven.com/a/caban",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture brown_leather",
+   "title": "Brown Leather",
+   "author": "Rob Tuytel",
+   "source": "https://polyhaven.com/a/brown_leather",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture curly_teddy_natural",
+   "title": "Curly Teddy Natural",
+   "author": "colormass, Rico Cilliers",
+   "source": "https://polyhaven.com/a/curly_teddy_natural",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture TreeEnd005",
+   "title": "TreeEnd005",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=TreeEnd005",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture TreeEnd002",
+   "title": "TreeEnd002",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=TreeEnd002",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture Fabric080",
+   "title": "Fabric080",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=Fabric080",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture Fabric016",
+   "title": "Fabric016",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=Fabric016",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture Fabric068",
+   "title": "Fabric068",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=Fabric068",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture Carpet001",
+   "title": "Carpet001",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=Carpet001",
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cabin.glb",
+   "part": "texture Paper001",
+   "title": "Paper001",
+   "author": "ambientCG",
+   "source": "https://ambientcg.com/view?id=Paper001",
+   "license": "CC0-1.0"
+  }
+ ]
+}

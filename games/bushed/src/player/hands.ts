@@ -152,9 +152,16 @@ export class Hands {
     if ((h.kind === 'tool' || h.kind === 'item') && h.obj) h.obj.removeFromParent();
   }
 
-  /** pick up a world object (called by WoodPiece / prop interactables) */
-  grab(obj: THREE.Object3D, piece?: WoodPiece, mass = piece?.mass ?? 5): void {
+  /**
+   * Pick up a world object into the hands (called by WoodPiece / prop interactables at the moment the fingers close;
+   * the reach itself is startReach). Second argument: the wood piece, or options { piece?, mass?, drag? } where
+   * drag = true means LMB is being held (letting go sets it down).
+   */
+  grab(obj: THREE.Object3D, pieceOrOpts?: WoodPiece | { piece?: WoodPiece; mass?: number; drag?: boolean }, massArg?: number): void {
     if (this.busy) return;
+    const opts = pieceOrOpts && !(pieceOrOpts instanceof WoodPiece) ? pieceOrOpts : null;
+    const piece = opts ? opts.piece : (pieceOrOpts as WoodPiece | undefined);
+    const mass = massArg ?? opts?.mass ?? piece?.mass ?? 5;
     if (piece && piece.body && mass > 32) return this.startDrag(obj, piece);
     this.clearHeldVisual();
     const g = this.g;
@@ -180,7 +187,39 @@ export class Hands {
     if (!this.reach) g.arms?.play('grab');
     g.player.burden = Math.min(0.75, mass / 60);
     this.ghost.set(obj);
+    if (opts?.drag) (this.held as CarryState).dragging = true;
     g.sound(piece ? 'wood_pickup' : 'pickup', undefined, 0.6);
+  }
+
+  /** let go of what is carried: it leaves the hand and falls (never inside a wall) */
+  drop(): void {
+    const h = this.held;
+    if (h.kind === 'carry' && !this.placing) this.placeAt(h, null, 'drop');
+    else if (h.kind === 'drag') this.release('drop');
+  }
+
+  /**
+   * Set what is carried down on a drop target (an Object3D with registerDropTarget, or anything under one) or at a
+   * world point (resting on the surface there), with the hand animation, the arc and the snap. Returns false when the
+   * target does not take it.
+   */
+  place(target: THREE.Object3D | THREE.Vector3): boolean {
+    const h = this.held;
+    if (h.kind !== 'carry' || this.placing) return false;
+    const cur = this.carriedWorld(h.obj);
+    const p = new THREE.Vector3(), q = new THREE.Quaternion();
+    if ((target as THREE.Object3D).isObject3D) {
+      const tg = findDropTarget(target as THREE.Object3D, h.id, h.obj);
+      if (!tg) return false;
+      const at = (target as THREE.Object3D).getWorldPosition(new THREE.Vector3());
+      const s = tg.t.snap?.(h.id, at, h.obj) ?? null;
+      if (s) { p.copy(s.pos); if (s.quat) q.copy(s.quat); else restPose(s.pos, cur.q, h.box, p, q); } else restPose(at, cur.q, h.box, p, q);
+      this.placeAt(h, { kind: 'target', p, q, target: tg, point: at, label: tg.t.label?.(h.id) ?? '', into: !!tg.t.into }, 'target');
+      return true;
+    }
+    restPose(target as THREE.Vector3, cur.q, h.box, p, q);
+    this.placeAt(h, { kind: 'surface', p, q, target: null, point: (target as THREE.Vector3).clone(), label: '', into: false }, 'surface');
+    return true;
   }
 
   private startDrag(obj: THREE.Object3D, piece: WoodPiece): void {
@@ -374,7 +413,7 @@ export class Hands {
   private uprightRound(q: THREE.Quaternion): boolean { return Math.abs(_p.set(0, 1, 0).applyQuaternion(q).y) > 0.5; }
 
   /** let go at the aim: the thing arcs from the hand to where it lands */
-  private place(h: CarryState, aim: Aim | null, mode: 'target' | 'surface' | 'drop' | 'throw'): void {
+  private placeAt(h: CarryState, aim: Aim | null, mode: 'target' | 'surface' | 'drop' | 'throw'): void {
     const g = this.g;
     const cur = this.carriedWorld(h.obj);
     // into the world at its on-screen pose
@@ -515,15 +554,15 @@ export class Hands {
         // dragging: letting go sets it down where the ghost is; over nothing it stays in the hands
         if (!input.held('Mouse0')) {
           h.dragging = false;
-          if (aim) { this.place(h, aim, aim.kind); return; }
+          if (aim) { this.placeAt(h, aim, aim.kind); return; }
           if (useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
           const now = performance.now();
           if (now - this.hintT > 4000) { this.hintT = now; g.hint('Nowhere to set it there. Click on a surface to set it down, Q to drop it'); }
         }
-        if (input.pressed('KeyQ')) { this.place(h, null, 'drop'); return; }
+        if (input.pressed('KeyQ')) { this.placeAt(h, null, 'drop'); return; }
         return;
       }
-      if (input.pressed('KeyQ')) { this.place(h, null, 'drop'); return; }
+      if (input.pressed('KeyQ')) { this.placeAt(h, null, 'drop'); return; }
       if (input.pressed('KeyB') && !h.piece && pid && ITEMS[pid]?.pocket) {
         h.obj.removeFromParent();
         this.endCarry();
@@ -531,10 +570,10 @@ export class Hands {
         this.g.game.pocket?.(pid, h.obj);
         return;
       }
-      if (input.pressed('Mouse2') && h.mass < 15) { this.place(h, null, 'throw'); return; }
+      if (input.pressed('Mouse2') && h.mass < 15) { this.placeAt(h, null, 'throw'); return; }
       if (input.pressed('KeyE') && useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
       if (input.pressed('Mouse0')) {
-        if (aim) { this.place(h, aim, aim.kind); return; }
+        if (aim) { this.placeAt(h, aim, aim.kind); return; }
         if (useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
       }
       return;

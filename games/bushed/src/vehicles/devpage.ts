@@ -24,6 +24,19 @@ const night = hour > 20 || hour < 5;
 scene.background = new THREE.Color(night ? 0x0b1018 : 0x9fb6c8);
 scene.fog = new THREE.FogExp2(night ? 0x0b1018 : 0xa8bccb, night ? 0.02 : 0.006);
 const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.05, 600);
+// a sky to reflect (the game uses the renderer's sky probe): a gradient dome with a bright sun patch, prefiltered
+{
+  const env = new THREE.Scene();
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 24), new THREE.ShaderMaterial({
+    side: THREE.BackSide,
+    uniforms: { uNight: { value: night ? 1 : 0 } },
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uNight; varying vec3 vD; void main(){ float y = vD.y; vec3 sky = mix(vec3(0.75, 0.82, 0.9), vec3(0.32, 0.48, 0.75), smoothstep(0.0, 0.6, y)); vec3 gnd = vec3(0.16, 0.14, 0.1) * (0.6 + 0.4 * smoothstep(-0.3, 0.0, y)); vec3 c = y > 0.0 ? sky : gnd; c += vec3(6.0, 5.2, 4.2) * pow(max(dot(vD, normalize(vec3(0.5, 0.6, 0.4))), 0.0), 64.0); c *= mix(1.0, 0.03, uNight); gl_FragColor = vec4(c, 1.0); }',
+  }));
+  env.add(dome);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(env, 0.02).texture;
+  scene.environmentIntensity = 0.8;
+}
 scene.add(new THREE.HemisphereLight(night ? 0x26324a : 0xcfe0ef, night ? 0x0a0806 : 0x4a3d2a, night ? 0.25 : 1.4));
 const sun = new THREE.DirectionalLight(night ? 0x6f86b8 : 0xffe2bd, night ? 0.15 : 2.8);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;

@@ -7,7 +7,8 @@
 //   stock.extra(unit, id, x, y, z, ry)                            // one more copy anywhere in a unit frame
 //   group.add(stock.build(group))                                 // once, after every row is filled
 import * as THREE from 'three';
-import { buildProduct, productSize } from '../products';
+import { buildProduct, productSize, productScans } from '../products';
+import { loadScan } from './scans';
 import type { Rand } from '../kit';
 
 /** products that stack (rigid, flat-topped): cans, tins, cartons, boxes */
@@ -69,6 +70,23 @@ export class ShelfStock {
         im.name = `stock_${id}`;
         g.add(im);
       });
+      // photoscanned parts arrive with their glb
+      for (const slot of productScans(id)) {
+        void loadScan(slot.id).then((src) => {
+          src.traverse((o) => {
+            const mesh = o as THREE.Mesh;
+            if (!mesh.isMesh) return;
+            const im = new THREE.InstancedMesh(mesh.geometry, mesh.material, mats.length);
+            mats.forEach((m, i) => im.setMatrixAt(i, _m.multiplyMatrices(m, slot.m).multiply(mesh.matrixWorld)));
+            im.instanceMatrix.needsUpdate = true;
+            im.computeBoundingSphere();
+            im.castShadow = false;
+            im.receiveShadow = true;
+            im.name = `stock_${id}_${slot.id}`;
+            g.add(im);
+          });
+        }).catch(() => undefined);
+      }
     }
     return g;
   }
