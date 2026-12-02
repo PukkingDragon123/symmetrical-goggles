@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 import { input } from '../core/input';
 import { hud } from '../ui/hud';
+import { floatText } from '../ui/float';
 import { audio } from '../audio/audio';
 import { Noise } from '../core/noise';
 import { ITEMS } from '../game/items';
@@ -64,7 +65,7 @@ export function installTruck(game: any): Truck | null {
   truck.events.on('enter', () => {
     if (!hinted && !truck.autopiloting) {
       hinted = true;
-      setTimeout(() => hud.say('<i>W / S drive, A / D steer, Space handbrake, E get out. Look at the dash and click: the key, the lever, the lights, the radio. C changes the view.</i>', 6), 900);
+      setTimeout(() => floatText.toast('W/S drive · A/D steer · Space handbrake · E get out · click the dash (key, lever, lights, radio) · C view', 'pin', 7), 900);
     }
   });
 
