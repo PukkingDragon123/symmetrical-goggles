@@ -19,6 +19,7 @@ import { RAY_NOTE } from './story';
 import { NPCS } from './npcs';
 import { playOpening, ensurePhone } from './cinematic/opening';
 import { drivingLesson } from './cinematic/tutorial';
+import { runPrologue } from './stories/prologue';
 import { kettleSign } from './cinematic/props';
 import { installObjectives, setObjective, completeObjective, tickObjective } from '../ui/objectives';
 import { hasSave } from './save';
@@ -189,128 +190,6 @@ export async function runIntro(game: Game, d: Director): Promise<void> {
   game.flags.add('opening_seen');
   game.journal.sawCritter('hound');
   await drivingLesson(game, d, ensurePhone(game));
-
-  // ---- Pruneau's: Gérard behind the counter, Odile at the post wicket with what Pépère left her for you
-  const metGerard = () => game.flags.has('met_gerard');
-  const gotLetter = () => game.flags.has('st:letter') || game.flags.has('st:mail:ray');
-  const shopSteps = [
-    { id: 'gerard', text: 'Gérard, behind the counter', done: metGerard() },
-    { id: 'odile', text: 'Odile, at the post wicket', done: gotLetter() },
-  ];
-  const storeDoor = anchorObj(game, 'store', 'door');
-  const pin = new THREE.Vector3();
-  setObjective({
-    id: 'intro:shop', kicker: 'Kettle Lake', text: 'Go to the shop to meet Grandpa\'s friends', steps: shopSteps, reach: 1.5,
-    target: () => {
-      const inside = game.indoors && Math.hypot(game.player.pos.x - SPOTS.store.x, game.player.pos.z - SPOTS.store.z) < 30;
-      if (inside) return (!metGerard() ? headOf('gerard', pin) : headOf('odile', pin)) ?? null;
-      return storeDoor ? storeDoor.getWorldPosition(pin) : pin.set(SPOTS.store.x, heightAt(SPOTS.store.x, SPOTS.store.z) + 1, SPOTS.store.z);
-    },
-  });
-  await d.until(() => game.mode === 'walk');
-  await d.sleep(0.8);
-  think('Pruneau\'s. The lights are on. He said they\'d be expecting me.', 4);
-  await d.until(() => {
-    if (metGerard() && !shopSteps[0].done) { shopSteps[0].done = true; tickObjective('gerard'); }
-    if (gotLetter() && !shopSteps[1].done) { shopSteps[1].done = true; tickObjective('odile'); }
-    return shopSteps[0].done && shopSteps[1].done;
-  });
-  await d.until(() => !(game as unknown as { reading?: unknown }).reading);
-  completeObjective();
-  await d.sleep(2);
-
-  // ---- up the logging road to the cabin
-  const cabinDoor = anchorObj(game, 'cabin', 'door');
-  setObjective({ id: 'intro:cabin', kicker: 'Lot 14, Rang 4', text: 'Drive up the logging road to Grandpa\'s cabin', target: cabinDoor ?? new THREE.Vector3(SPOTS.cabin.x, heightAt(SPOTS.cabin.x, SPOTS.cabin.z) + 1, SPOTS.cabin.z), reach: 24 });
-  think('Left at the junction, Gérard said, then the logging road till it gives up.', 4.5);
-  const near = (x: number, z: number, r: number) => Math.hypot(game.player.pos.x - x, game.player.pos.z - z) < r;
-  await d.until(() => near(SPOTS.cabin.x, SPOTS.cabin.z, 30));
-  completeObjective();
-  think('That must be it. His smoke used to come out of that chimney.', 3.5);
-  game.timeScale = 20;
-  await d.until(() => game.mode === 'walk');
-  think('Cold. Colder than the letter made it sound.', 3.5);
-
-  // ---- Pépère's note on the door
-  const door = anchorPos(game, 'door', new THREE.Vector3(SPOTS.cabin.x, heightAt(SPOTS.cabin.x, SPOTS.cabin.z) + 1.5, SPOTS.cabin.z + 3));
-  const note = paperMesh(paintPaper(RAY_NOTE, { style: 'notebook', seed: 42 }), 0.18);
-  note.position.copy(door).add(new THREE.Vector3(0, 0.1, 0));
-  const doorObj = (game.cabin?.anchors?.door as THREE.Object3D | undefined);
-  if (doorObj) { doorObj.add(note); note.position.set(0, 0.15, 0.06); note.rotation.set(0, 0, 0.04); } else game.scene.add(note);
-  let read = false;
-  registerInteractable(note, { kind: 'paper', label: () => 'Read the note', use: () => { game.readPaper(RAY_NOTE, 42); read = true; } });
-  setObjective({ id: 'intro:note', kicker: 'Lot 14, Rang 4', text: 'Read the note on the door', target: note, reach: 1.2 });
-  await d.either(() => read, 60);
-  if (!read) think("There's a note on the door. His hand.", 3);
-  await d.until(() => read);
-  completeObjective();
-  unregisterInteractable(note);
-  note.removeFromParent();
-  game.flags.add('ray_note');
-  // the matches really are in the table drawer
-  game.inv.items.set('matches', 0);
-  const drawer = game.cabin?.group.getObjectByName('drawer_0') ?? null;
-  const box = game.toolModel('matches');
-  if (box) {
-    box.scale.setScalar(1);
-    if (drawer) { drawer.add(box); box.position.set(0.05, 0.03, 0.05); }
-    else { box.position.copy(anchorPos(game, 'table', door)); game.scene.add(box); }
-    registerInteractable(box, { kind: 'pickup', label: () => 'Take the matches', use: () => { game.give('matches'); box.removeFromParent(); game.sound('pickup', undefined, 0.5); } });
-  } else game.give('matches');
-  // the axe in the block (Pépère's axe is held until pulled)
-  game.take('axe_old');
-  const block = anchorPos(game, 'chopping_block', new THREE.Vector3(SPOTS.woodyard.x, heightAt(SPOTS.woodyard.x, SPOTS.woodyard.z) + 0.55, SPOTS.woodyard.z));
-  const axeInBlock = game.axeInBlock(block);
-  const kitSteps = [
-    { id: 'matches', text: 'Matches, in the table drawer', done: game.owns('matches') },
-    { id: 'axe', text: 'His axe, stuck in the chopping block', done: game.owns('axe_old') },
-  ];
-  const tablePin = anchorObj(game, 'cabin', 'table');
-  setObjective({
-    id: 'intro:kit', kicker: 'First thing: wood', text: 'Find the matches and Pépère\'s axe', steps: kitSteps, reach: 1.6,
-    target: () => (!kitSteps[0].done ? (box?.parent ? box.getWorldPosition(pin) : tablePin?.getWorldPosition(pin) ?? null) : pin.copy(block)),
-  });
-  await d.until(() => {
-    if (game.owns('matches') && !kitSteps[0].done) { kitSteps[0].done = true; tickObjective('matches'); }
-    if (game.owns('axe_old') && !kitSteps[1].done) { kitSteps[1].done = true; tickObjective('axe'); }
-    return game.owns('axe_old') && (game.owns('matches') || !box);
-  });
-  axeInBlock?.removeFromParent();
-  completeObjective();
-  think('Right. A little spruce with orange tape behind the shed.', 4);
-  game.flagIntroTree();
-  const tree = game.introTree as { x: number; z: number } | null;
-  const treePin = tree ? new THREE.Vector3(tree.x, heightAt(tree.x, tree.z) + 1.4, tree.z) : null;
-  setObjective({ id: 'intro:fell', kicker: 'First thing: wood', text: 'Fell the little spruce with the orange tape', target: treePin, reach: 2.5 });
-  // fell, buck, split, burn
-  await d.until(() => game.felledCount > 0);
-  completeObjective();
-  think('Timber. Now take the branches off and cut it into rounds.', 4);
-  const stoveObj = anchorObj(game, 'cabin', 'stove');
-  setObjective({ id: 'intro:split', kicker: 'First thing: wood', text: 'Limb it, buck it, split it, and fill the stove', target: stoveObj, reach: 2 });
-  await d.until(() => game.stove.fuel > 2 || game.stove.lit);
-  completeObjective();
-  setObjective({ id: 'intro:light', kicker: 'First thing: wood', text: 'Light the stove: kindling first, then splits', target: stoveObj, reach: 1.6 });
-  await d.until(() => game.stove.lit);
-  completeObjective();
-  think('There. The stove ticks as it warms. That sound is the best sound in the world.', 5);
-  game.flags.add('first_fire');
-  // night falls properly now, and something comes to the woodpile
-  game.timeScale = 40;
-  setObjective({ id: 'intro:night', kicker: 'The first night', text: 'Keep warm. Night\'s coming on.' });
-  await d.until(() => game.hour > 20.4 && !game.indoors);
-  game.events.emit('intro_hound');
-  setObjective({ id: 'intro:hound', kicker: 'The first night', text: 'Something at the woodpile. Jerky, he said.', target: block.clone().setY(block.y + 0.4), reach: 2 });
-  await d.until(() => game.flags.has('hound_fed'));
-  completeObjective();
-  await d.sleep(2);
-  think('...Good dog?', 3);
-  await d.sleep(4);
-  think('The bunk. Sleep. Tomorrow: Pruneau\'s again, and whatever pays.', 4.5);
-  const bed = anchorObj(game, 'cabin', 'bed');
-  setObjective({ id: 'intro:sleep', kicker: 'The first night', text: 'Sleep in Pépère\'s bunk', target: bed, reach: 1.6 });
-  await d.until(() => game.day >= 1);
-  completeObjective();
-  game.flags.add('intro_done');
-  setObjective(null);
+  // r7: the first hour (shop, letter, cabin, note, axe, fell, split, stove, supper, hound, sleep) is a filmed prologue
+  await runPrologue(game, d);
 }

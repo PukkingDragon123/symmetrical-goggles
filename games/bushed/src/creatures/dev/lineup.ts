@@ -159,6 +159,17 @@ async function atlas(id: string, max = 1024): Promise<string> {
   c2.getContext('2d')!.drawImage(cv, 0, 0, c2.width, c2.height);
   return c2.toDataURL('image/png');
 }
-const api = { atlas, ready: false, ids: IDS, grid, built, make, FACE, scene, renderer, paintLog };
+/** triangles per creature (skinned meshes; fur shells counted apart) */
+async function stats(): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const id of IDS) {
+    let obj = built.get(id); if (!obj) { try { obj = await make(id); built.set(id, obj); } catch { continue; } }
+    let tris = 0, fur = 0;
+    obj.traverse((m) => { const g = (m as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (!g || !(m as THREE.Mesh).isMesh) return; const t = (g.index ? g.index.count : g.attributes.position.count) / 3; if ((g as THREE.InstancedBufferGeometry).isInstancedBufferGeometry || /fur|shell|fin/i.test(m.name)) fur += t; else tris += t; });
+    out[id] = `${Math.round(tris)} tris` + (fur ? ` (+${Math.round(fur)} fur-shell base tris)` : '');
+  }
+  return out;
+}
+const api = { stats, atlas, ready: false, ids: IDS, grid, built, make, FACE, scene, renderer, paintLog };
 (window as unknown as { __lineup: typeof api }).__lineup = api;
 preloadCreatures({ cache: !qs.has('nocache') }).then(() => { api.ready = true; });

@@ -1,6 +1,7 @@
 // Pause: when the mouse is released the world holds its breath and a paper card slides in with the few settings
 // a person might need. Click the card's "Back to the bush" (or the world) to continue. Settings persist locally.
 import { paintPaper } from './paper';
+import { uiSettingsPanel } from './type';
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
 import { motionBlur, setMotionBlur } from '../game/quality';
@@ -52,6 +53,7 @@ export class Pause {
     </div>`;
     root.appendChild(this.el);
     root.style.pointerEvents = 'none';
+    { const back = this.el.querySelector('#p-back')?.parentElement; if (back) back.before(uiSettingsPanel()); } // r7: text size, contrast, marker, captions
     const q = (id: string) => this.el.querySelector(`#${id}`) as HTMLInputElement;
     q('p-sens').value = String(this.s.sensitivity); q('p-vol').value = String(this.s.volume); q('p-px').value = String(this.s.pixel); q('p-sh').checked = this.s.shadows;
     q('p-mb').checked = motionBlur.on; q('p-mbs').value = String(motionBlur.strength);

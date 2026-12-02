@@ -77,14 +77,28 @@ export const TRUCK_U = {
   tRust: { value: null as THREE.Texture | null },
   tGrain: { value: null as THREE.Texture | null },
 };
-/** the photo layers (CC0: Poly Haven brown_mud_02, dry_mud_field_001; ambientCG / Poly Haven rust; a dash plastic) */
+/**
+ * Mildly pixelated textures (art direction v3): crisp texels up close (nearest magnification), trilinear mipmaps and
+ * anisotropy at a distance, so nothing shimmers. // r7-crunch: swap for src/gfx/crunch.ts crunchTexture() when it lands
+ */
+export function crunch(t: THREE.Texture | null | undefined): void {
+  if (!t || t.userData.tkCrunch) return;
+  t.userData.tkCrunch = true;
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 8;
+  t.userData.keepNearest = true;   // the matte pass leaves its filters alone
+  t.needsUpdate = true;
+}
+/** the photo layers (CC0: Poly Haven brown_mud_02, dry_mud_field_001; ambientCG / Poly Haven rust; a dash plastic), 256 px a metre */
 function loadLayers(): void {
   if (TRUCK_U.tMud.value) return;
   const L = new THREE.TextureLoader();
   const ld = (f: string, srgb = true) => {
     const t = L.load('assets/vehicles/' + f);
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-    t.anisotropy = 8; t.userData.keepNearest = false;
+    crunch(t);
     return t;
   };
   TRUCK_U.tMud.value = ld('mud.jpg'); TRUCK_U.tDust.value = ld('dust.jpg'); TRUCK_U.tRust.value = ld('rust.jpg'); TRUCK_U.tGrain.value = ld('dash_grain.jpg');
@@ -133,12 +147,12 @@ function weather(m: THREE.MeshStandardMaterial, kind: 'paint' | 'trim' | 'tyre' 
           vec3 p = vTk, n = normalize(vTkN);
           ${kind === 'interior' ? `
           // years of hands and boots: a moulded-plastic grain, a little dust on the flats
-          float g = dot(tkTri(tGrain, p, n, 3.2), vec3(0.333));
+          float g = dot(tkTri(tGrain, p, n, 1.0), vec3(0.333));
           diffuseColor.rgb *= 0.72 + 0.6 * g;
           float dust = smoothstep(0.6, 0.95, n.y) * uDust * ${dustK.toFixed(2)} * (0.4 + 0.6 * tkN(p * 6.0));
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.42, 0.38, 0.32), dust * 0.35);
           tkRough = dust * 0.5;` : `
-          vec3 mudT = tkTri(tMud, p, n, 1.4), dustT = tkTri(tDust, p, n, 2.2), rustT = tkTri(tRust, p, n, 1.7);
+          vec3 mudT = tkTri(tMud, p, n, 0.8), dustT = tkTri(tDust, p, n, 0.9), rustT = tkTri(tRust, p, n, 1.0);
           float mudL = dot(mudT, vec3(0.333)), n1 = tkN(p * 2.7), n2 = tkN(p * 9.0 + 7.0), n3 = tkN(p * 41.0 + 3.0);
           // mud: low down and in the arches, the photo's own lumps breaking up its top edge
           float h = p.y + (n1 - 0.5) * 0.3 + (mudL - 0.35) * 0.5;
@@ -271,7 +285,9 @@ function plateTexture(): THREE.Texture {
   // grime from the road and rust bleeding from the bolts
   for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${70 + Math.random() * 40},${52 + Math.random() * 20},30,${Math.random() * 0.18})`; g.fillRect(Math.random() * 512, 130 + Math.random() * 126, 3, 3); }
   for (const x of [52, 460]) { const rg = g.createLinearGradient(0, 30, 0, 120); rg.addColorStop(0, 'rgba(120,62,24,0.6)'); rg.addColorStop(1, 'rgba(120,62,24,0)'); g.fillStyle = rg; g.fillRect(x - 6, 30, 12, 90); g.fillStyle = '#7a7a72'; g.beginPath(); g.arc(x, 36, 9, 0, 7); g.fill(); }
-  return canvasTex(c);
+  const t = canvasTex(c);
+  crunch(t);
+  return t;
 }
 
 export class Truck {
@@ -407,7 +423,8 @@ export class Truck {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const out = mats.map((mt) => {
         const sm = mt as THREE.MeshStandardMaterial;
-        if (sm.map) sm.map.anisotropy = 8;
+        // r7-crunch: every map of the model gets the mildly pixelated filtering (the textures are ~128-256 px a metre)
+        for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap'] as const) crunch(sm[k]);
         if (/^light_/.test(o.name)) {
           // every lamp gets its own glowing copy of the painted lens
           const c = sm.clone();

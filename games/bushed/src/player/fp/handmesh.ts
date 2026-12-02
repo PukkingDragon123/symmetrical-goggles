@@ -458,10 +458,11 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
   };
   // ring stations: denser at the elbow and the cuff
   const ss: number[] = [];
-  for (let s = 0; s < lenU - 0.05; s += 0.035) ss.push(s);
-  for (let s = lenU - 0.05; s < lenU + 0.05; s += 0.0125) ss.push(s);
-  for (let s = lenU + 0.05; s < total - 0.06; s += 0.03) ss.push(s);
-  for (let s = total - 0.06; s <= total + 1e-4; s += 0.008) ss.push(Math.min(total, s));
+  // low-poly (art direction v3): ~800 triangles a sleeve
+  for (let s = 0; s < lenU - 0.05; s += 0.05) ss.push(s);
+  for (let s = lenU - 0.05; s < lenU + 0.05; s += 0.025) ss.push(s);
+  for (let s = lenU + 0.05; s < total - 0.06; s += 0.045) ss.push(s);
+  for (const s of [total - 0.06, total - 0.035, total - 0.012, total]) ss.push(s);
   const cuffS = total - 0.042;
   const out0 = new THREE.Vector3(1, 0, 0);
   const front = new THREE.Vector3(0, 0, 1);
@@ -490,13 +491,13 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
   });
   // the cuff folds back into an inner wall
   const last = rings[rings.length - 1];
-  for (const [back, k] of [[0.002, 0.93], [0.012, 0.9], [0.03, 0.88]] as const) {
+  for (const [back, k] of [[0.003, 0.92], [0.025, 0.88]] as const) {
     rings.push({ ...last, c: last.c.clone().addScaledVector(tan(total), -back), a: last.a * k, b: last.b * k, s: total + back, bw: last.bw });
   }
-  const nIn = 3;
+  const nIn = 2;
   const circ = 2 * Math.PI * 0.045 * d.s;
   tube(G, rings, {
-    N: 30, th0: Math.PI,
+    N: 16, th0: Math.PI,
     bulge: (r, i, cx, sz) => {
       if (i >= rings.length - nIn) return 1;
       const s = r.s, th = Math.atan2(sz, cx);
@@ -504,9 +505,9 @@ export function sleeveGeometry(o: SleeveBuild): THREE.BufferGeometry {
       const fr = r.X.clone().multiplyScalar(cx).addScaledVector(r.Z, sz).dot(front);
       let m = 1;
       m += 0.05 * gs(s - lenU, 0.025) * Math.max(0, -fr);                                    // the point of the elbow
-      m += 0.055 * gs(s - lenU, 0.035) * Math.pow(Math.max(0, fr), 2) * Math.sin(th * 7 + s * 70);   // folds inside the elbow
+      m += 0.05 * gs(s - lenU, 0.035) * Math.pow(Math.max(0, fr), 2) * Math.sin(th * 3 + s * 70);   // folds inside the elbow
       const bunch = sm((s - (cuffS - 0.075)) / 0.03) * (1 - sm((s - (cuffS - 0.004)) / 0.006));
-      m += 0.045 * bunch * (0.55 + 0.45 * Math.sin(th * 5 + s * 160 + 1.3));                // bunched above the cuff
+      m += 0.04 * bunch * (0.55 + 0.45 * Math.sin(th * 3 + s * 160 + 1.3));                // bunched above the cuff
       m += 0.018 * Math.sin(th * 3 + s * 22) + 0.012 * Math.sin(th * 2 - s * 9 + 0.7);       // drape
       m -= 0.02 * Math.max(0, -cx) * gs(s - lenU * 0.6, 0.06);                              // tucked against the body side
       return m;

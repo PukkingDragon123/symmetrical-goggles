@@ -6,7 +6,7 @@ from mathutils import Vector
 CACHE = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else '/tmp/ph_models'
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../public/assets/models/town')
 UA = {'User-Agent': 'bushed-model-fetch'}
-BUDGET = 14000
+BUDGET = 2200   # realistic low-poly: a whole pole with its hardware
 def get(url, path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     if not os.path.exists(path):
@@ -37,16 +37,16 @@ for n in (1, 2, 3):
         o.location -= base
         o.parent = root
         o.matrix_parent_inverse = root.matrix_world.inverted()
-        if tot > BUDGET and len(o.data.polygons) > 800:
-            m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = max(0.15, BUDGET / tot)
+        if tot > BUDGET and len(o.data.polygons) > 60:
+            m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = max(0.04, BUDGET / tot); m.use_collapse_triangulate = True
     roots.append(root)
     print('[poles] preset', n, 'tris', tot)
 for o in list(bpy.context.scene.objects):
     if o.type == 'MESH' and (o.parent is None or o.parent not in roots): bpy.data.objects.remove(o)
 for r in roots: r.location = (0, 0, 0)
 for img in bpy.data.images:
-    if max(img.size) > 512:
-        k = 512 / max(img.size); img.scale(int(img.size[0] * k), int(img.size[1] * k))
+    if max(img.size) > 256:
+        k = 256 / max(img.size); img.scale(int(img.size[0] * k), int(img.size[1] * k))
 out = os.path.join(OUT, 'power_poles.glb')
 bpy.ops.export_scene.gltf(filepath=out, export_format='GLB', export_apply=True, export_image_format='JPEG', export_jpeg_quality=90)
 print('[poles] wrote', out)

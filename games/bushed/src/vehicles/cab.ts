@@ -63,7 +63,7 @@ function slab(w: number, h: number, d: number, r: number, bevel = 0.004): THREE.
 /** a knob: lathe profile (r, z) about +z, with grip ribs */
 function knob(r: number, len: number, ribs = 18, rib = 0.08): THREE.BufferGeometry {
   const pts = [new THREE.Vector2(0.0001, 0), new THREE.Vector2(r * 0.92, 0), new THREE.Vector2(r, len * 0.12), new THREE.Vector2(r, len * 0.82), new THREE.Vector2(r * 0.86, len), new THREE.Vector2(0.0001, len)];
-  const g = new THREE.LatheGeometry(pts, 36);
+  const g = new THREE.LatheGeometry(pts, 20);
   g.rotateX(Math.PI / 2);   // lathe axis +y -> +z
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < p.count; i++) {
@@ -77,7 +77,7 @@ function knob(r: number, len: number, ribs = 18, rib = 0.08): THREE.BufferGeomet
   return g;
 }
 /** a turned cylinder-ish part (r, z) profile about +z */
-function turned(profile: [number, number][], seg = 24): THREE.BufferGeometry {
+function turned(profile: [number, number][], seg = 14): THREE.BufferGeometry {
   const g = new THREE.LatheGeometry(profile.map(([r, z]) => new THREE.Vector2(Math.max(0.0001, r), z)), seg);
   g.rotateX(Math.PI / 2);
   return g;
@@ -349,9 +349,9 @@ export class Cab {
       const fm = new THREE.MeshStandardMaterial({ map: face, emissiveMap: glow, emissive: 0xffffff, emissiveIntensity: 0, roughness: 0.55, name: 'cab_dial' });
       this.faceMats.push(fm);
       const g = new THREE.Group(); g.position.set(x, y, 0.002); cl.add(g);
-      this.add(new THREE.CircleGeometry(r, 48), fm, g);
+      this.add(new THREE.CircleGeometry(r, 28), fm, g);
       // a turned bezel and the needle's hub
-      this.add(turned([[r * 0.995, 0.0], [r * 1.08, 0.0], [r * 1.1, 0.006], [r * 1.0, 0.009]], 48), chrome, g);
+      this.add(turned([[r * 0.995, 0.0], [r * 1.08, 0.0], [r * 1.1, 0.006], [r * 1.0, 0.009]], 28), chrome, g);
       this.add(turned([[0, 0.0], [r * 0.11, 0.0], [r * 0.12, 0.004], [r * 0.09, 0.008], [0, 0.009]], 16), black, g);
       // the needle: a tapered blade, its pivot at the hub (points along +y at zero)
       const ng = new THREE.BufferGeometry();
@@ -367,8 +367,8 @@ export class Cab {
       this.needles.push({ o: piv, v: 0, k, min: a0, max: a0 - sw });
       // behind glass: the bezel's shadow on the face, then the glass catching the windscreen
       const LM = lensMats();
-      const sh = this.add(new THREE.CircleGeometry(r * 1.0, 40), LM.shadow, g, new THREE.Vector3(0, 0, 0.0075)); sh.renderOrder = 3;
-      const gl = this.add(new THREE.CircleGeometry(r * 1.0, 40), LM.glare, g, new THREE.Vector3(0, 0, 0.0095)); gl.renderOrder = 4;
+      const sh = this.add(new THREE.CircleGeometry(r * 1.0, 24), LM.shadow, g, new THREE.Vector3(0, 0, 0.0075)); sh.renderOrder = 3;
+      const gl = this.add(new THREE.CircleGeometry(r * 1.0, 24), LM.glare, g, new THREE.Vector3(0, 0, 0.0095)); gl.renderOrder = 4;
     };
     const P = T.phys;
     dial('rpm', 0.085, 0.006, 0.055, () => clamp(P.rpm / 7000, 0, 1), 240, 150);
@@ -400,7 +400,7 @@ export class Cab {
     const colQ = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, -1), col);
     const colAt = (d: number, x: number, y: number) => hub.clone().addScaledVector(col, d).add(new THREE.Vector3(x, y, 0).applyQuaternion(colQ));
     // the shroud the stalks come out of (a turned cowl round the column)
-    const shroud = this.add(turned([[0.0, 0], [0.034, 0], [0.046, 0.02], [0.05, 0.11], [0.06, 0.16], [0.0, 0.17]], 28), dark, this.group, hub.clone().addScaledVector(col, 0.055));
+    const shroud = this.add(turned([[0.0, 0], [0.034, 0], [0.046, 0.02], [0.05, 0.11], [0.06, 0.16], [0.0, 0.17]], 16), dark, this.group, hub.clone().addScaledVector(col, 0.055));
     shroud.quaternion.copy(colQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI));
     // ignition: a chrome barrel on the shroud's right flank, facing the driver's right hand
     const keyBase = new THREE.Group();

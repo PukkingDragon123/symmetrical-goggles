@@ -1,5 +1,5 @@
-# Boog, the roadside giant of Grosnez (and the Boogle Maps mascot): a painted-fibreglass statue, 6.3 m tall, built
-# from metaballs (every part is a smooth union of balls, ellipsoids and capsules, carved by negative elements), then
+# Boog, the roadside giant of Grosnez (and the Boogle Maps mascot): a painted-fibreglass statue, 6.3 m tall, realistic
+# low-poly (~14k triangles), built from metaballs (every part is a smooth union of balls, ellipsoids and capsules, carved by negative elements), then
 # meshed, decimated, given baked ambient occlusion in its vertex colours and exported as a glb with one material per
 # paint colour (skin, nose, cloth, shirt, boot, eye, teeth, mouth, booger, hair, brass).
 #
@@ -159,12 +159,13 @@ def finish(o, ratio):
     if ratio < 1:
         m = o.modifiers.new('dec', 'DECIMATE'); m.ratio = ratio
         bpy.ops.object.modifier_apply(modifier='dec')
-    m = o.modifiers.new('sm', 'SMOOTH'); m.factor = 0.4; m.iterations = 2
+    m = o.modifiers.new('sm', 'SMOOTH'); m.factor = 0.25; m.iterations = 1
     bpy.ops.object.modifier_apply(modifier='sm')
     for p in o.data.polygons: p.use_smooth = True
 
+# realistic low-poly (the game's style): ~14k triangles for the whole statue, facets allowed to show a little
 for o in parts:
-    finish(o, {'skin': 0.32, 'cloth': 0.32, 'shirt': 0.4, 'boot': 0.45, 'nose': 0.6, 'mouth': 0.5, 'booger': 1.0}[o.name])
+    finish(o, {'skin': 0.075, 'cloth': 0.07, 'shirt': 0.09, 'boot': 0.12, 'nose': 0.16, 'mouth': 0.14, 'booger': 0.45}[o.name])
 
 # ------------------------------------------------------------------------------------------------ the real face
 # features sit on the meshed surface (the blended metaballs bulge past the ideal sphere): cast rays at the face
@@ -202,7 +203,7 @@ eyes = []
 for sx in (-1, 1):
     x, z = 0.37 * sx, 5.33
     p, n = surf(x, z, 0.045)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, segments=18, ring_count=12, location=p)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.11, segments=12, ring_count=8, location=p)
     e = bpy.context.active_object; e.name = 'eye'; e.scale = (1, 0.75, 1.12)
     bpy.ops.object.transform_apply(scale=True)
     for q in e.data.polygons: q.use_smooth = True
@@ -213,7 +214,7 @@ for sx in (-1, 1):
     eyes.append(gl)
 # brows and the three-hair tuft: curves with a round bevel
 def tube(name, pts, r):
-    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 3
+    cu = bpy.data.curves.new(name, 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = r; cu.bevel_resolution = 1; cu.resolution_u = 6
     cu.use_fill_caps = True
     sp = cu.splines.new('BEZIER'); sp.bezier_points.add(len(pts) - 1)
     for bp, p in zip(sp.bezier_points, pts):

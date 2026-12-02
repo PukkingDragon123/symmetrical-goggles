@@ -20,7 +20,7 @@ export const REAL_BASE = 'assets/models/creatures/';
 export const REAL_ASSET_PAINT: Record<string, PaintOpts> = {
   'dog/dog.glb': { style: 'fur', len: 0.05, bead: 0.008 }, 'deer/buck.glb': { style: 'fur', len: 0.05, bead: 0.01 }, 'deer/doe.glb': { style: 'fur', len: 0.05, bead: 0.01 },
   'moose/bull.glb': { style: 'fur', len: 0.06, bead: 0.012 }, 'moose/cow.glb': { style: 'fur', len: 0.06, bead: 0.012 },
-  'hare/hare.glb': { style: 'fur', len: 0.035, bead: 0.006 }, 'squirrel/squirrel.glb': { style: 'fur', len: 0.03, bead: 0.0045 }, 'bear/bear.glb': { style: 'fur', len: 0.07, bead: 0.008 },
+  'hare/hare.glb': { style: 'fur', len: 0.035, bead: 0.006 }, 'squirrel/squirrel.glb': { style: 'fur', len: 0.03, bead: 0.0045 }, 'squirrel/squirrel_low.glb': { bead: 0.0045 }, 'bear/bear.glb': { style: 'fur', len: 0.07, bead: 0.008 },
 };
 /** model-space axes: +x the animal's left (pitch: + tips a forward-pointing bone down), +y up (yaw: + turns left),
  *  +z forward (roll) */

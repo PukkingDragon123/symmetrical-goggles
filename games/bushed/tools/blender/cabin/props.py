@@ -16,16 +16,16 @@ _cache = {}        # pid -> prepared template object (hidden)
 PLACED = {}        # node -> [objects]
 
 # triangle budgets for the heavy sources
-BUDGET = {
-    'Lantern_01': 2500, 'vintage_oil_lamp': 2500, 'bolt_action_rifle_7_62': 5000, 'Rockingchair_01': 5000, 'rubber_boots': 3000,
-    'vintage_suitcase': 2500, 'tree_stump_01': 3000, 'rock_moss_set_01': 6000, 'dead_tree_trunk': 3000, 'wooden_bucket_01': 1800,
-    'wooden_bucket_02': 2000, 'Barrel_01': 2500, 'wooden_ladder': 2500, 'stone_fire_pit': 3000, 'wicker_basket_01': 2500,
-    'mantel_clock_01': 2500, 'metal_jerrycan': 2000, 'wooden_crate_01': 2000, 'hanging_picture_frame_01': 600,
-    'hanging_picture_frame_02': 800, 'standing_picture_frame_01': 600, 'postcard_set_01': 800, 'wooden_candlestick': 800,
-    'round_spectacles': 900, 'pocket_watch': 900, 'mousetrap': 600, 'wooden_spoon': 500,
-    'snowshoes': 5000, 'jacket': 4500, 'long_life_food': 1500, 'book_encyclopedia_set_01': 1500,
+BUDGET = {   # art direction v3: realistic low-poly (props 200-2k, furniture 1-5k triangles)
+    'Lantern_01': 1200, 'vintage_oil_lamp': 1000, 'bolt_action_rifle_7_62': 2000, 'Rockingchair_01': 3000, 'rubber_boots': 1500,
+    'vintage_suitcase': 1500, 'tree_stump_01': 1500, 'rock_moss_set_01': 3000, 'dead_tree_trunk': 1500, 'wooden_bucket_01': 800,
+    'wooden_bucket_02': 1000, 'Barrel_01': 1200, 'wooden_ladder': 1200, 'stone_fire_pit': 1500, 'wicker_basket_01': 1200,
+    'mantel_clock_01': 1200, 'metal_jerrycan': 800, 'wooden_crate_01': 800, 'hanging_picture_frame_01': 300,
+    'hanging_picture_frame_02': 400, 'standing_picture_frame_01': 300, 'postcard_set_01': 300, 'wooden_candlestick': 400,
+    'round_spectacles': 400, 'pocket_watch': 400, 'mousetrap': 300, 'wooden_spoon': 200,
+    'snowshoes': 2000, 'jacket': 2500, 'long_life_food': 600, 'book_encyclopedia_set_01': 800,
 }
-DEFAULT_BUDGET = 1500
+DEFAULT_BUDGET = 600
 
 PHOTO_SLOTS = {'hanging_picture_frame_01': 'photo_3', 'hanging_picture_frame_02': 'photo_1', 'standing_picture_frame_01': 'photo_6'}
 

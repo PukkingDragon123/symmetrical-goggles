@@ -315,15 +315,24 @@ function weave(sett: Sett): { map: THREE.DataTexture; bump: THREE.DataTexture; r
     return dst;
   };
   const cb = brushed > 0.3 ? blur(col, 3) : col;
-  const map = new Uint8Array(N * N * 4), bump = new Uint8Array(N * N * 4);
-  for (let i = 0; i < N * N; i++) {
-    for (let c = 0; c < 3; c++) map[i * 4 + c] = Math.max(0, Math.min(255, Math.round(Math.pow(Math.max(0, cb[i * 3 + c]), 1 / 2.2) * 255)));
-    map[i * 4 + 3] = 255;
-    const b = Math.max(0, Math.min(255, Math.round((0.5 + hgt[i] * 0.45) * 255)));
-    bump[i * 4] = bump[i * 4 + 1] = bump[i * 4 + 2] = b; bump[i * 4 + 3] = 255;
+  // mildly pixelated (art direction v3): the woven sett box-filtered down to 64 px per repeat. r7-crunch
+  const M = 64, f = N / M;
+  const small = new Float32Array(M * M * 3);
+  for (let y = 0; y < M; y++) for (let x = 0; x < M; x++) for (let c = 0; c < 3; c++) {
+    let acc = 0;
+    for (let j = 0; j < f; j++) for (let i = 0; i < f; i++) acc += cb[((y * f + j) * N + (x * f + i)) * 3 + c];
+    small[(y * M + x) * 3 + c] = acc / (f * f);
   }
+  const map = new Uint8Array(M * M * 4), bump = new Uint8Array(4);
+  for (let i = 0; i < M * M; i++) {
+    for (let c = 0; c < 3; c++) map[i * 4 + c] = Math.max(0, Math.min(255, Math.round(Math.pow(Math.max(0, small[i * 3 + c]), 1 / 2.2) * 255)));
+    map[i * 4 + 3] = 255;
+  }
+  void hgt; bump[0] = bump[1] = bump[2] = 128; bump[3] = 255;
   // a buffalo check repeats about every 7 cm; thinner setts scale with their thread count
-  const out = { map: dataTex(map, N, true), bump: dataTex(bump, N), repeat: Math.max(0.03, Math.min(0.11, T * 0.0011)) };
+  const mt = dataTex(map, M, true);
+  mt.magFilter = THREE.NearestFilter;   // r7-crunch
+  const out = { map: mt, bump: dataTex(bump, 1), repeat: Math.max(0.03, Math.min(0.11, T * 0.0011)) };
   flannelCache.set(key, out);
   return out;
 }
@@ -332,7 +341,7 @@ function weave(sett: Sett): { map: THREE.DataTexture; bump: THREE.DataTexture; r
 export function flannelMaterial(sett: Sett | undefined, fallback: THREE.Color): THREE.MeshPhysicalMaterial {
   const w = sett ? weave(sett) : null;
   const m = new THREE.MeshPhysicalMaterial({
-    color: w ? 0xffffff : fallback, map: w?.map ?? null, bumpMap: w?.bump ?? null, bumpScale: 0.6, roughness: 0.92, metalness: 0,
+    color: w ? 0xffffff : fallback, map: w?.map ?? null, roughness: 0.92, metalness: 0,
     sheen: 1, sheenRoughness: 0.75, sheenColor: new THREE.Color(0.32, 0.26, 0.24), side: THREE.FrontSide,
   });
   m.name = 'fp_flannel';
@@ -359,13 +368,15 @@ let scanTex: { map: THREE.Texture; normal: THREE.Texture } | null = null;
 export function scanSkinMaterial(tint = new THREE.Color(1, 1, 1)): THREE.MeshStandardMaterial {
   if (!scanTex) {
     const L = new THREE.TextureLoader();
-    const map = L.load('assets/textures/fp_hand_albedo.jpg');
-    map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
-    const normal = L.load('assets/textures/fp_hand_normal.jpg');
-    normal.anisotropy = 8;
+    // a 512 px photo texture, crisp texels up close (nearest), mipmapped at a distance: r7-crunch
+    // (src/gfx/crunch.ts crunchTexture() replaces these filter settings once it lands)
+    const crunch = (t: THREE.Texture) => { t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; return t; };
+    const map = crunch(L.load('assets/textures/fp_hand_albedo.jpg'));
+    map.colorSpace = THREE.SRGBColorSpace;
+    const normal = crunch(L.load('assets/textures/fp_hand_normal.jpg'));
     scanTex = { map, normal };
   }
-  const m = new THREE.MeshStandardMaterial({ color: tint, map: scanTex.map, normalMap: scanTex.normal, normalScale: new THREE.Vector2(0.75, 0.75), roughness: 0.58, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ color: tint, map: scanTex.map, normalMap: scanTex.normal, normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.58, metalness: 0 });
   m.name = 'fp_skin_scan';
   m.userData.noMatte = true;
   const relief = pores();
@@ -399,7 +410,7 @@ roughnessFactor = mix(roughnessFactor, 0.3, uWet * 0.6);`)
   vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
   float det = dot(dpx, r1);
   float fade = 1.0 - smoothstep(0.4, 1.2, length(vViewPosition));
-  normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.00025 * fade);
+  normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0 * fade);
 }`), 'vec3(0.5, 0.24, 0.16)');
   };
   m.customProgramCacheKey = () => 'fpSkinScan1';
@@ -413,7 +424,7 @@ roughnessFactor = mix(roughnessFactor, 0.3, uWet * 0.6);`)
  */
 export function scanGloveMaterial(leather: THREE.Color): THREE.MeshStandardMaterial {
   if (!scanTex) scanSkinMaterial();
-  const m = new THREE.MeshStandardMaterial({ color: leather, map: scanTex!.map, normalMap: scanTex!.normal, normalScale: new THREE.Vector2(1.4, 1.4), roughness: 0.74, metalness: 0 });
+  const m = new THREE.MeshStandardMaterial({ color: leather, map: scanTex!.map, normalMap: scanTex!.normal, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.74, metalness: 0 });
   m.name = 'fp_glove_scan';
   m.userData.noMatte = true;
   const relief = grain();
@@ -448,7 +459,7 @@ roughnessFactor = clamp(roughnessFactor - smoothstep(0.42, 0.7, skL) * 0.18, 0.4
   vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
   float det = dot(dpx, r1);
   float fade = 1.0 - smoothstep(0.5, 1.4, length(vViewPosition));
-  normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0009 * fade);
+  normal = normalize(abs(det) * normal - sign(det) * (hx * r1 + hy * r2) * 0.0 * fade);
 }`), 'vec3(0.14, 0.11, 0.09)');
   };
   m.customProgramCacheKey = () => 'fpGloveScan1';

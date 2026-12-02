@@ -16,7 +16,7 @@ Everything lives in `games/bushed/src/places/packaging/`:
 | `tools/pk.py` | the print engine: a `Canvas` per atlas piece in millimetres at 2x supersampling, with roughness, metalness and height channels that follow every mark; type, rules, banners, roundels, pictures in ink, UPC barcodes, Nutrition Facts panels, ink-jet codes, price-gun stickers, wear, creases, crinkle, stains, grime. |
 | `tools/art.py` | drawn illustration: maple leaves, wheat and oats, spruces, a sugar shack, sap-bucket maples, a windmill, beans, a bean crock, peppercorns, canola, flames, bolts, snowflakes, macaroni, potatoes, berries, eggs. |
 | `tools/designs.py` | the labels themselves, one `@piece` per atlas rectangle, plus `DIMS` (product dimensions, shared with the 3D code). |
-| `tools/make_packaging.py` | packs every piece into one 4096 atlas (colour `pack.jpg`, 2k fallback, normal `pack_n.jpg`, roughness / metalness `pack_orm.jpg`) and writes `atlas.ts`. |
+| `tools/make_packaging.py` | paints every piece into a 4096 master and ships `pack_2k.jpg` (high) and `pack_1k.jpg` (low) colour, `pack_n.jpg` normal and `pack_orm.jpg` roughness / metalness at 1024, then writes `atlas.ts`. Texture crunch (art direction v3): Nearest magnification, mipmapped minification (`crunchTex` in `mats.ts`, to be replaced by `src/gfx/crunch.ts`). |
 | `forms.ts` | packaging geometry on the dielines: `wrap` (cans, bottles), `disc` (lids), `lathePiece`, `boxDie` (cartons), `bandBox`, `sleeve`, `bag` (gusseted paper bags), `pouch`, `gableCarton`, `flat` (stickers). |
 | `goods.ts` | the product builders (real dimensions in mm), merged into `buildProduct()` by `src/places/products.ts`. |
 | `mats.ts` | the `pk` material family (atlas + normal + ORM + a store-interior reflection probe that fades at night), glass, PET, film. |
@@ -86,6 +86,14 @@ lid (`disc` with a dome), bottles glass (`pk_glass_*`) with a front, back and ne
 two materials (the whole atlas is one draw call per product) and a few hundred to a few thousand triangles. New
 shelf-only products go in `PACKAGED_DECOR`; items that should look different from their catalogue model get an entry
 in `ALIAS` in `products.ts`.
+
+### The look (round 7, art direction v3)
+Realistic low-poly: real proportions and photo-sourced materials, never cartoony, but light geometry and mildly
+pixelated texels. Produce and small goods 200-1.5k triangles, a rucksack or sleeping bag about 2k, store furniture
+1-5k (decimate scans with `tools/scans_blender.py`: `scans.json` for goods, `real_props.json` for the store's
+props as `public/assets/models/real/<id>_real.glb`). Textures use Nearest magnification with mipmapped
+minification (`crunchTex`, to be replaced by `src/gfx/crunch.ts`); world surfaces about 256 px per metre, the
+packaging atlas denser (2k / 1k) so brand names stay readable at arm's length. Icons stay crisp.
 
 ### 6. Bake and check
 `python3 src/places/packaging/tools/make_packaging.py` (from `games/bushed`, about a minute), then

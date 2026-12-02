@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { loadTex } from '../../gfx/tex';
 import { defineMat, placeMat } from '../kit';
-import { envLit } from './mats';
+import { envLit, crunchTex } from './mats';
 
 interface Pbr { tex: string; size: number; color?: number; rough?: number; metal?: number; normal?: number; env?: number; flatRough?: boolean }
 
@@ -33,10 +33,9 @@ function pbrMat(name: string, p: Pbr, side: THREE.Side = THREE.FrontSide): THREE
   let m = made.get(key);
   if (m) return m;
   const T = (suf: string, srgb: boolean) => {
-    const t = loadTex(`store_pbr/${p.tex}_${suf}.jpg`, { repeat: true, srgb, nearest: false, aniso: 8 }).clone();
+    const t = loadTex(`store_pbr/${p.tex}_${suf}.jpg`, { repeat: true, srgb, nearest: true, aniso: 8 }).clone();
     t.repeat.set(1 / p.size, 1 / p.size);
-    t.needsUpdate = true;
-    return t;
+    return crunchTex(t); // r7-crunch: ~256 px per metre, Nearest up close
   };
   const arm = T('arm', false);
   m = new THREE.MeshStandardMaterial({
@@ -61,9 +60,8 @@ let detailN: THREE.Texture | null = null;
  *  and the store probe, so a plain colour reads as a real painted or moulded surface */
 export function detailFlat(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
   if (!detailN) {
-    detailN = loadTex('store_pbr/blue_metal_plate_nor.jpg', { repeat: true, srgb: false, nearest: false, aniso: 8 }).clone();
+    detailN = crunchTex(loadTex('store_pbr/blue_metal_plate_nor.jpg', { repeat: true, srgb: false, nearest: true, aniso: 8 }).clone()); // r7-crunch
     detailN.repeat.set(2, 2);
-    detailN.needsUpdate = true;
   }
   m.normalMap = detailN;
   m.normalScale.set(0.35, 0.35);

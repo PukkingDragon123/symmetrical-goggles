@@ -175,8 +175,8 @@ export class Hotbar {
     if (!piece && id && ITEMS[id] && !unpaid && !hands.wantCarry) { this.pickUp(obj, id); return; }
     // both hands: the selected slot if it is empty, else the first free one (goods for the counter, and things
     // dragged somewhere, go regardless)
+    // (things carried in the hands never need a free belt slot: with the belt full it simply takes none)
     const slot = !inv.slots[inv.sel] ? inv.sel : inv.firstFree();
-    if (slot < 0 && !unpaid && !hands.wantCarry) { this.full(obj); return; }
     orig(obj, piece, mass);
     if (hands.busy) this.startCarry(slot, obj, piece);
   }

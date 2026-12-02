@@ -1,6 +1,7 @@
 # Scanned / realistic bird bodies for the flock birds' perched, swimming and wading poses (round 7, photoreal):
-#   mallard  "Mallard Duck (Male)" by ucdavisterc (Sketchfab, CC-BY 4.0): its rest pose, 5.3k tris
-#   heron    "Great blue heron" by Fayer Wildlife 3D (Sketchfab, CC-BY 4.0): decimated to ~7k tris
+#   mallard  "Mallard Duck (Male)" by ucdavisterc (Sketchfab, CC-BY 4.0): its rest pose, decimated to 2.4k tris
+#   heron    "Great blue heron" by Fayer Wildlife 3D (Sketchfab, CC-BY 4.0): decimated to 2.8k tris (art direction v3:
+#            birds 500-3k triangles, mildly pixelated 512 atlases)
 # Each becomes one static mesh in game space (+Z forward once exported, +Y up, feet at y = 0, real size) with its
 # own photographed colour (1024) and normal map: public/assets/models/creatures/birds/scan_<id>.glb. The game adds
 # the head-turn weights itself (birds/flockmesh.ts) and draws them instanced.
@@ -14,11 +15,11 @@ DL, OUT = argv[0], argv[1]
 WHICH = argv[2:] or ['mallard', 'heron', 'merganser']
 SRC = {
     # uid, real length bill tip to tail (m), triangle budget
-    'mallard': ('16c14682b3414f34b26bf4d558d40a0f', 0.58, 6000),
-    'heron': ('52cffc22bf2441468739ac3ba6d599aa', 1.05, 7000),
+    'mallard': ('16c14682b3414f34b26bf4d558d40a0f', 0.58, 2400),
+    'heron': ('52cffc22bf2441468739ac3ba6d599aa', 1.05, 2800),
     #   merganser "Hooded Merganser Duck Female" by the Grand Rapids Public Museum (Sketchfab, CC-BY 4.0): the scanned
     #   body and eyes only (its loose alpha-card feather tufts are left out), decimated
-    'merganser': ('a9c6a0916b2e4ba3a9c9fe49508acd46', 0.44, 7000),
+    'merganser': ('a9c6a0916b2e4ba3a9c9fe49508acd46', 0.44, 2400),
 }
 # materials whose meshes are left out (alpha cards)
 SKIP = {'merganser': ('Material.003',)}
@@ -79,8 +80,9 @@ for kind in WHICH:
         bpy.ops.object.modifier_apply(modifier='dec')
     body.data.calc_loop_triangles(); print(kind, 'tris', len(body.data.loop_triangles))
     # textures to 1024
+    # mildly pixelated (v3): ~256 px across the bird's atlas is ~250 px per metre on a duck
     for img in bpy.data.images:
-        if img.size[0] > 1024: img.scale(1024, 1024)
+        if img.size[0] > 512: img.scale(512, 512)
     for mat in bpy.data.materials:
         mat.blend_method = 'OPAQUE'
     for p in body.data.polygons: p.use_smooth = True

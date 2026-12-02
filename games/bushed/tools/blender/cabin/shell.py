@@ -319,14 +319,14 @@ def footing(g, rec):
     rng = Rng(5)
     # dry-stacked fieldstone skirting under the walls, lumpy
     def skirt(wall, u0, u1, ytop):
-        n = max(2, int((u1 - u0) / 0.12))
+        n = max(2, int((u1 - u0) / 0.45))
         th = 0.2
         for side in (1, -1):
             pts = []
             for i in range(n + 1):
                 u = u0 + (u1 - u0) * i / n
                 row = []
-                for j, y in enumerate(np.linspace(-0.12, ytop, 5)):
+                for j, y in enumerate(np.linspace(-0.12, ytop, 3)):
                     bulge = 0.03 * vnoise2(u * 3.1, y * 5.0, 7 + side) + 0.012 * vnoise2(u * 11, y * 13, 9)
                     taper = 1.0 - 0.25 * (y / max(ytop, 0.1))
                     row.append(wpt(wall, u, y, side * (th * taper + bulge)))
@@ -336,7 +336,7 @@ def footing(g, rec):
                 for j, p in enumerate(row):
                     V.append(p); u = u0 + (u1 - u0) * i / n
                     UV.append((u / 1.4, p[1] / 1.4))
-            m = 5
+            m = 3
             for i in range(n):
                 for j in range(m - 1):
                     a = i * m + j
@@ -379,22 +379,19 @@ def roof(g, rec, pipe_xz):
     for z in (-0.5, 1.45):
         g.logAB('wood', (-W / 2 + 0.05, EAVE - 0.16, z), (W / 2 - 0.05, EAVE - 0.16, z), 0.12, seed=330 + int(z * 10), seg=12,
                 ring=0.3, capA=False, capB=False, colfn=lambda xl, n: np.array(INT) * 0.85, uvo=(rng.u(0, 3), 0))
-    # roof boards: run down the slope (perpendicular to the purlins), seen from inside and under the eaves
-    bw = 0.2
     hyp = math.sqrt(1 + K * K)
+    # roof boards: one plank-textured surface per slope (planks run down the slope), dark with smoke inside, a
+    # second, lighter one outside the walls under the eaves and over the porch
     for s in (-1, 1):
-        z = ZB
-        i = 0
-        while z < ZF - 1e-3:
-            z1 = min(z + bw, ZF)
-            zc = (z + z1) / 2
-            a = np.array((0.0, deckY(0) + BOARD / 2, zc)); b = np.array((s * XE, deckY(XE) + BOARD / 2, zc))
-            inside = -D / 2 + R < zc < D / 2 - R
-            tint = np.array((0.55, 0.42, 0.3)) if inside else np.array((0.78, 0.74, 0.68))
-            tint = tint * (1 + 0.08 * rng.u(-1, 1))
-            with g.tinted(tuple(tint)):
-                g.board('wood', a, b, (z1 - z) + 0.002, BOARD, up=(0, 1, 0), uvo=(rng.u(0, 4), rng.u(0, 4)), bevel=0.0)
-            z = z1; i += 1
+        for (za, zb, tint) in ((ZB, -D / 2 + R, (0.62, 0.58, 0.52)), (-D / 2 + R, D / 2 - R, (0.5, 0.38, 0.27)), (D / 2 - R, ZF, (0.66, 0.62, 0.56))):
+            y0, y1 = deckY(0), deckY(XE)
+            L = XE * hyp
+            p = [(0.0, y0, za), (s * XE, y1, za), (s * XE, y1, zb), (0.0, y0, zb)]
+            uv = [(za / 2, 0), (za / 2, L / 2), (zb / 2, L / 2), (zb / 2, 0)]
+            if s > 0:
+                p = p[::-1]; uv = uv[::-1]
+            with g.tinted(tint):
+                g.poly('floor', p, uv)
     # fascia along the eaves, barge boards up the rakes
     for s in (-1, 1):
         ya = deckY(XE)
@@ -428,74 +425,49 @@ def roof(g, rec, pipe_xz):
 
 
 def shakes(g, rng, pipe_xz):
-    """split cedar shakes in courses, each one a tapered slab lying on the course below, mottled and mossy"""
+    """cedar shakes as stepped courses: each course one slab along the roof (its top and its butt edge), textured
+    with the composited shake photo (textures.py `shakes`: one course per 0.25 m row, joints and butt shadows),
+    lifted so it laps over the course below; mottled per course, moss on the left slope's eaves"""
     hyp = math.sqrt(1 + K * K)
-    slope_len = XE * hyp  # along the slope from eave edge to ridge
-    exposure = 0.24
-    length = 0.52
+    slope_len = XE * hyp
+    exposure = 0.25
     n_courses = int(slope_len / exposure) + 1
-    px, pz = pipe_xz
     for s in (-1, 1):
-        # local roof frame: origin at the eave edge at z=0, +u up the slope toward the ridge, z along z, n = normal
         e0 = np.array((s * XE, deckY(XE) + BOARD, 0.0))
         up = np.array((-s * 1.0, K, 0.0)) / hyp
         nrm = np.array((s * K, 1.0, 0.0)) / hyp
         for c in range(n_courses):
-            u_butt = c * exposure - 0.03
-            if u_butt > slope_len - 0.05:
+            ub = c * exposure - 0.03
+            ut = min(ub + exposure + 0.02, slope_len + 0.02)
+            if ub > slope_len - 0.04:
                 break
-            z = ZB - 0.04 + rng.u(-0.05, 0.0)
-            while z < ZF + 0.04:
-                w = rng.u(0.08, 0.24)
-                z1 = min(z + w, ZF + 0.05)
-                zc = (z + z1) / 2
-                ww = z1 - z - 0.008
-                lift = 0.014 if c > 0 else 0.004
-                L = min(length, slope_len - u_butt + 0.02)
-                # skip around the stovepipe
-                bp = e0 + up * (u_butt + L / 2) + np.array((0, 0, zc))
-                if abs(bp[0] - px) < 0.2 and abs(zc - pz) < 0.2 and np.sign(px) == s:
-                    z = z1; continue
-                # mottled weathered cedar, moss on the back half of the left slope near the eaves
-                tone = rng.u(-1, 1)
-                col = np.array((0.78, 0.72, 0.64)) * (1 + 0.14 * tone)
-                if rng.u() < 0.12:
-                    col = col * np.array((1.12, 0.92, 0.72))  # a fresher, browner replacement shake
-                moss = 0.0
-                if s < 0:
-                    moss = max(0.0, 1 - u_butt / 1.6) * max(0.0, (0.6 - zc) / 4.0) * (0.6 + 0.6 * vnoise2(zc * 0.9, u_butt * 1.4, 3))
-                moss = min(1.0, max(0.0, moss))
-                col = col * (1 - moss) + np.array((0.34, 0.42, 0.18)) * moss
-                # the slab: thickness tapers from the butt to the tip; tilted by the lift at the butt
-                tb, tt = 0.016 + rng.u(0, 0.006), 0.004
-                corners = []
-                for (uu, th, lf) in ((u_butt, tb, lift), (u_butt + L, tt, 0.0)):
-                    for zz in (zc - ww / 2, zc + ww / 2):
-                        base = e0 + up * uu + np.array((0, 0, zz)) + nrm * lf
-                        corners.append((base, base + nrm * th))
-                # corners: [butt-z0, butt-z1, tip-z0, tip-z1] each (bottom, top)
-                (b0, B0), (b1, B1), (t0, T0), (t1, T1) = corners
-                V = [b0, b1, t1, t0, B0, B1, T1, T0]
-                F = [(4, 5, 6, 7), (0, 3, 2, 1), (0, 1, 5, 4), (1, 2, 6, 5), (3, 0, 4, 7)]
-                # fix winding per face by the outward direction from the slab centre
-                cen = np.mean(V, 0)
-                F2 = []
-                for f in F:
-                    pa, pb, pc = np.array(V[f[0]]), np.array(V[f[1]]), np.array(V[f[2]])
-                    nn = np.cross(pb - pa, pc - pa)
-                    fc = np.mean([V[i] for i in f], 0)
-                    F2.append(f if np.dot(nn, fc - cen) > 0 else f[::-1])
-                # per-face vertices so the slab is flat shaded; uv along the grain (v up the slope)
-                ou, ov = rng.u(0, 5), rng.u(0, 5)
-                for f in F2:
-                    pts = [V[i] for i in f]
-                    uvs = []
-                    for p in pts:
-                        du = np.dot(p - e0, up); dz = p[2]
-                        uvs.append(((dz + ou) / 0.6, (du + ov) / 0.6))
-                    with g.tinted(tuple(col)):
-                        g.add('wood', pts, [(0, 1, 2, 3)], uvs, smooth=False)
-                z = z1
+            lift = 0.02 if c > 0 else 0.006
+            tone = rng.u(-1, 1)
+            col = np.array((0.86, 0.8, 0.72)) * (1 + 0.06 * tone)
+            if s < 0 and c < 4:
+                m = (4 - c) / 4 * 0.45
+                col = col * (1 - m) + np.array((0.42, 0.5, 0.26)) * m
+            za, zb = ZB - 0.04, ZF + 0.04
+            B0 = e0 + up * ub + nrm * (lift + 0.012); B1 = e0 + up * ut + nrm * 0.006
+            bot = e0 + up * ub + nrm * 0.002
+            # texture rows: v = course index * 0.25 (the shake texture tiles 1 m with four 0.25 m rows)
+            v0 = (c % 4) * 0.25 + 0.002; v1 = v0 + 0.248
+            uo = rng.u(0, 1)
+            with g.tinted(tuple(col)):
+                # top surface (the exposed part of the course plus the lap under the next)
+                p = [B0 + np.array((0, 0, za)), B0 + np.array((0, 0, zb)), B1 + np.array((0, 0, zb)), B1 + np.array((0, 0, za))]
+                uv = [(za + uo, v0), (zb + uo, v0), (zb + uo, v1), (za + uo, v1)]
+                nn = np.cross(p[1] - p[0], p[3] - p[0])
+                if np.dot(nn, nrm) < 0:
+                    p = p[::-1]; uv = uv[::-1]
+                g.add('shakes', p, [(0, 1, 2, 3)], uv, smooth=False)
+                # butt edge (thickness), dark end grain of the shakes
+                q = [bot + np.array((0, 0, za)), bot + np.array((0, 0, zb)), B0 + np.array((0, 0, zb)), B0 + np.array((0, 0, za))]
+                quv = [(za + uo, v0), (zb + uo, v0), (zb + uo, v0 + 0.01), (za + uo, v0 + 0.01)]
+                nn = np.cross(q[1] - q[0], q[3] - q[0])
+                if np.dot(nn, -up) < 0:
+                    q = q[::-1]; quv = quv[::-1]
+                g.add('shakes', q, [(0, 1, 2, 3)], quv, smooth=False)
 
 
 # ---------------------------------------------------------------------------------------------- porch

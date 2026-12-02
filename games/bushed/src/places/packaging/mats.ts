@@ -4,8 +4,8 @@
 //             reflection probe so tins and film catch light the way they do on a real shelf
 //   pk_ds     the same, double sided (bag tops, film, leaves)
 //   pk_glass_amber / pk_glass_clear / pk_glass_green, pk_oil, pk_film, pk_jam: glass, PET and cling film
-// Linear, mipmapped, anisotropic filtering always (packaging is never pixelated). High and ultra load the 4096
-// colour atlas, low and medium the 2048 one.
+// Texture crunch (art direction v3): Nearest up close, mipmapped and anisotropic at distance (// r7-crunch). High and
+// ultra load the 2048 colour atlas, low and medium the 1024 one.
 import * as THREE from 'three';
 import { loadTex } from '../../gfx/tex';
 import { G } from '../../gfx/globals';
@@ -90,12 +90,24 @@ export function envLit<T extends THREE.MeshStandardMaterial>(m: T, irr = 0.45, i
   return m;
 }
 
+/** r7-crunch (art direction v3, until src/gfx/crunch.ts lands): mildly pixelated texels up close (Nearest
+ *  magnification), mipmapped and anisotropic with distance so nothing shimmers */
+export function crunchTex<T extends THREE.Texture>(t: T): T {
+  t.magFilter = THREE.NearestFilter;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** the packaging atlas: 2048 (about 1350 px per metre of label) on high and ultra, 1024 on low and medium. Denser
+ *  than the 128-256 px/m of the world so brand names stay readable at arm's length; still visibly texel-crisp. */
 export function packTex(): { map: THREE.Texture; normal: THREE.Texture; orm: THREE.Texture } {
   const hi = qualityHigh();
   return {
-    map: loadTex(hi ? 'packaging/pack.jpg' : 'packaging/pack_2k.jpg', { nearest: false, aniso: 8 }),
-    normal: loadTex('packaging/pack_n.jpg', { nearest: false, srgb: false, aniso: 4 }),
-    orm: loadTex('packaging/pack_orm.jpg', { nearest: false, srgb: false, aniso: 4 }),
+    map: crunchTex(loadTex(hi ? 'packaging/pack_2k.jpg' : 'packaging/pack_1k.jpg', { nearest: true, aniso: 8 })), // r7-crunch
+    normal: crunchTex(loadTex('packaging/pack_n.jpg', { nearest: true, srgb: false, aniso: 4 })), // r7-crunch
+    orm: crunchTex(loadTex('packaging/pack_orm.jpg', { nearest: true, srgb: false, aniso: 4 })), // r7-crunch
   };
 }
 

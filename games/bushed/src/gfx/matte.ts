@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { G } from './globals';
 import { look } from '../game/quality';
+import { crunchTexture } from './crunch';
 
 const KEEP = /eye|glint|cornea|pupil|nose|glass|window|bottle|jar|water|lake|ice|lens|mirror|chrome_keep/i;
 const METAL = /metal|steel|iron|blade|axe|saw|knife|tin\b|chrome|brass|copper|rifle|barrel|gun|anvil|tong|hammer|nail|wire|bolt|hinge|kettle|pot\b|pan\b|stove|tool/i;
@@ -45,11 +46,14 @@ function imageReady(t: THREE.Texture): boolean {
  * world material samples (nearest texels only in the opt-in pixel-art look, or where a texture asks with
  * userData.keepNearest). Render targets, depth, compressed and float data textures are left alone.
  */
-export function upgradeTexture(t: THREE.Texture | null | undefined, aniso: number): void {
+export function upgradeTexture(t: THREE.Texture | null | undefined, aniso: number, smooth = false): void {
   if (!t || !t.isTexture || upTex.has(t)) return;
   upTex.add(t);
   const tt = t as THREE.Texture & { isRenderTargetTexture?: boolean; isCompressedTexture?: boolean; isDepthTexture?: boolean; isDataTexture?: boolean; isData3DTexture?: boolean };
   if (tt.isRenderTargetTexture || tt.isCompressedTexture || tt.isDepthTexture || tt.isData3DTexture || t.userData.keepNearest) return;
+  // the world's textures get the texture crunch (crunch.ts: nearest texels up close, mipmaps far, live with the
+  // Settings slider); the viewmodel and anything marked keepSmooth stay smooth
+  if (!look.pixelArt && !smooth && !t.userData.keepSmooth) { crunchTexture(t); return; }
   let changed = false;
   if (!look.pixelArt) {
     if (t.magFilter !== THREE.LinearFilter) { t.magFilter = THREE.LinearFilter; changed = true; }
@@ -61,18 +65,18 @@ export function upgradeTexture(t: THREE.Texture | null | undefined, aniso: numbe
   if (changed && t.version > 0 && imageReady(t)) t.needsUpdate = true;
 }
 
-function upgradeMaps(m: THREE.Material, aniso: number): void {
+function upgradeMaps(m: THREE.Material, aniso: number, smooth: boolean): void {
   const r = m as unknown as Record<string, THREE.Texture | null | undefined>;
-  for (const k of MAP_KEYS) if (r[k]) upgradeTexture(r[k], aniso);
+  for (const k of MAP_KEYS) if (r[k]) upgradeTexture(r[k], aniso, smooth);
 }
 
 /** mip bias of colour maps: a touch crisper at game distance (less in the full-resolution look: no shimmer) */
 const MAP_BIAS = look.pixelArt ? '-0.45' : '-0.2';
 
-function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void {
+function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number, smooth = false): void {
   done.add(m);
   const std = m as THREE.MeshStandardMaterial & THREE.MeshPhysicalMaterial;
-  if (!(m as THREE.ShaderMaterial).isShaderMaterial) upgradeMaps(m, aniso);
+  if (!(m as THREE.ShaderMaterial).isShaderMaterial) upgradeMaps(m, aniso, smooth);
   if (SKIP.test(m.name) || (m as THREE.ShaderMaterial).isShaderMaterial || m.userData.noMatte) return;
   const keep = !!m.userData.keepGloss || KEEP.test(m.name) || KEEP.test(owner.name) || (m.transparent && m.opacity < 0.9);
   if ((m as THREE.MeshPhongMaterial).isMeshPhongMaterial) {
@@ -142,29 +146,30 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number): void
  * over the whole scene; a slow safety sweep catches children added deeper inside groups later).
  */
 export class MatteWatcher {
-  private queue: THREE.Object3D[] = [];
-  private roots = new Set<THREE.Object3D>();
+  private queue: [THREE.Object3D, boolean][] = [];
+  private roots = new Map<THREE.Object3D, boolean>();
   private sweepAt = 0;
-  watch(root: THREE.Object3D): void {
+  /** smooth: the root's textures keep linear magnification (the viewmodel) instead of the world's texture crunch */
+  watch(root: THREE.Object3D, smooth = false): void {
     if (this.roots.has(root)) return;
-    this.roots.add(root);
-    this.queue.push(root);
-    root.addEventListener('childadded', (e) => { this.queue.push((e as unknown as { child: THREE.Object3D }).child); });
+    this.roots.set(root, smooth);
+    this.queue.push([root, smooth]);
+    root.addEventListener('childadded', (e) => { this.queue.push([(e as unknown as { child: THREE.Object3D }).child, smooth]); });
   }
   flush(frame: number, aniso: number): void {
-    if (frame >= this.sweepAt) { this.sweepAt = frame + 900; for (const r of this.roots) this.queue.push(r); }
-    while (this.queue.length) mattePass(this.queue.pop()!, aniso);
+    if (frame >= this.sweepAt) { this.sweepAt = frame + 900; for (const [r, sm] of this.roots) this.queue.push([r, sm]); }
+    while (this.queue.length) { const [o, sm] = this.queue.pop()!; mattePass(o, aniso, sm); }
   }
 }
 
 /** apply the matte model to every not-yet-seen material under root */
-export function mattePass(root: THREE.Object3D, aniso = 8): number {
+export function mattePass(root: THREE.Object3D, aniso = 8, smooth = false): number {
   let n = 0;
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh && !(o as THREE.SkinnedMesh).isSkinnedMesh) return;
     const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-    for (const m of mats) if (m && !done.has(m)) { matteOne(m, o, aniso); n++; }
+    for (const m of mats) if (m && !done.has(m)) { matteOne(m, o, aniso, smooth); n++; }
   });
   return n;
 }

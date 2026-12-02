@@ -9,7 +9,8 @@ import { RealBody, realAsset, realAssetNow, AX, type RealAsset } from '../game/r
 import { registerPreload } from '../preload';
 import type { Species } from './models';
 
-const FILE: Record<'squirrel' | 'hare', string> = { squirrel: 'squirrel/squirrel.glb', hare: 'hare/hare.glb' };
+// r7-wild: the low-poly squirrel (tools/blender/fauna/lowres.py, 1.6k tris; art direction v3)
+const FILE: Record<'squirrel' | 'hare', string> = { squirrel: 'squirrel/squirrel_low.glb', hare: 'hare/hare.glb' };
 /** ground speed of the gaits at playback rate 1 (m/s) */
 const NATURAL: Record<string, number> = { 'squirrel:run': 1.2, 'hare:hop': 0.9, 'hare:run': 1.6 };
 

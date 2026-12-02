@@ -172,7 +172,7 @@ def acg(k, m):
     return g[0] if g else None
 
 
-def endgrain(size=512):
+def endgrain(size=128):
     """two photographed log ends side by side (ambientCG TreeEnd005 weathered and checked, TreeEnd002 fresh with its
     bark ring), each cropped to its disc and padded with its own rim colour so mips don't bleed"""
     D = np.zeros((size, size * 2, 3), np.float32); N = np.zeros((size, size * 2, 3), np.float32); N[..., 2] = 1
@@ -198,6 +198,49 @@ def endgrain(size=512):
         D[:, i * size:(i + 1) * size] = cc; N[:, i * size:(i + 1) * size] = nn
     save(D, 'endgrain_d.jpg', 90)
     save(N, 'endgrain_n.jpg', 92)
+
+
+def shakes_tex(size=256):
+    """split cedar shakes, 1 m tile with four 0.25 m courses: every shake is a crop of the rough_wood photo (its grain
+    runs down the shake), joints and the butt shadow line darkened; height -> normal for the joints"""
+    S = 1024
+    wood = load(tex_path('rough_wood', 'diff', '2k'), 2048)
+    rng = np.random.default_rng(17)
+    D = np.zeros((S, S, 3), np.float32); H = np.zeros((S, S), np.float32)
+    rows = 4; rh = S // rows
+    for r in range(rows):
+        y1 = S - r * rh; y0 = y1 - rh          # image rows of course r (v up = image rows down)
+        x = int(rng.integers(0, 60))
+        while x < S + 240:
+            w = int(rng.integers(80, 230))
+            ox, oy = int(rng.integers(0, 2048 - w)), int(rng.integers(0, 2048 - rh))
+            crop = wood[oy:oy + rh, ox:ox + w] * (0.82 + 0.3 * rng.random())
+            tint = np.array([1.0, 0.97 + 0.04 * rng.random(), 0.9 + 0.1 * rng.random()], np.float32)
+            for k in range(w):
+                xx = (x + k) % S
+                D[y0:y1, xx] = crop[:, k] * tint
+                # a shake is thicker at the butt (bottom of the course): height ramps up toward the butt
+                H[y0:y1, xx] = np.linspace(0.0, 1.0, rh)
+            # joint: a dark 3-5 px gap
+            g = int(rng.integers(3, 6))
+            for k in range(g):
+                xx = (x + w + k) % S
+                D[y0:y1, xx] *= 0.18; H[y0:y1, xx] = -0.4
+            x += w + g
+        # butt shadow: the course above casts a soft dark band at the bottom of this course's exposed face
+        sh = np.linspace(0.45, 1.0, 26)[::-1]
+        D[y1 - 26:y1] *= sh[:, None, None] if False else np.linspace(1.0, 0.45, 26)[:, None, None]
+    D = np.clip(D, 0, 1)
+    d = np.asarray(Image.fromarray((D * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)).astype(np.float32) / 255
+    # albedo level like the logs (weathered grey cedar)
+    lin = np.where(d <= 0.04045, d / 12.92, ((d + 0.055) / 1.055) ** 2.4)
+    cur = float((d @ np.array([0.299, 0.587, 0.114])).mean()); target = 0.5
+    k = ((target + 0.055) / 1.055) ** 2.4 / (((cur + 0.055) / 1.055) ** 2.4)
+    lin = np.clip(lin * k, 0, 1)
+    d = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
+    save(d, 'shakes_d.jpg', 92)
+    n = height_to_normal(H, 4.0)
+    save(np.asarray(Image.fromarray((n * 255).astype(np.uint8)).resize((size, size), Image.LANCZOS)).astype(np.float32) / 255, 'shakes_n.jpg', 92)
 
 
 # ---------------------------------------------------------------------------------------------- cloth + paper atlas
@@ -466,8 +509,8 @@ def cloth_atlas():
     for i, (k, img) in enumerate(sw.items()):
         x = 1536 + (i % 8) * 64; y = 1808 + (i // 8) * 64
         A.put(f'sw_{k}', x, y, np.clip(img, 0, 1), None)
-    save(A.img, 'cloth_d.jpg', 90)
-    nrm = Image.fromarray(((A.nrm * 0.5 + 0.5) * 255).clip(0, 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS)
+    save(np.asarray(Image.fromarray((A.img * 255).clip(0, 255).astype(np.uint8)).resize((1024, 1024), Image.LANCZOS)).astype(np.float32) / 255, 'cloth_d.jpg', 90)
+    nrm = Image.fromarray(((A.nrm * 0.5 + 0.5) * 255).clip(0, 255).astype(np.uint8)).resize((512, 512), Image.LANCZOS)
     save(np.asarray(nrm).astype(np.float32) / 255, 'cloth_n.jpg', 92)
     return A.rects
 
@@ -584,10 +627,11 @@ def props_atlas(size=2048):
         rects[f'{pid}/{mname}'] = [(x + pad) / S, 1 - (y + pad + inner) / S, (x + pad + inner) / S, 1 - (y + pad) / S]
         x += sz; row_h = max(row_h, sz)
     print('props atlas used rows to', y + row_h, 'of', size)
-    save(D, 'props_d.jpg', 90)
-    save(np.asarray(Image.fromarray((N * 255).clip(0, 255).astype(np.uint8)).resize((size // 2, size // 2), Image.LANCZOS)).astype(np.float32) / 255, 'props_n.jpg', 92)
+    half = lambda a, k=2: np.asarray(Image.fromarray((a * 255).clip(0, 255).astype(np.uint8)).resize((size // k, size // k), Image.LANCZOS)).astype(np.float32) / 255
+    save(half(D), 'props_d.jpg', 90)
+    save(half(N), 'props_n.jpg', 92)
     # roughness/metal at half size: it differs from the lightmap's size, so the exporter keeps them apart (as JPEGs)
-    save(np.asarray(Image.fromarray((O * 255).astype(np.uint8)).resize((size // 2, size // 2), Image.LANCZOS)).astype(np.float32) / 255, 'props_orm.jpg', 90)
+    save(half(O, 4), 'props_orm.jpg', 90)
     return rects
 
 
@@ -597,16 +641,18 @@ def main():
     def want(k):
         return not which or k in which
     if want('pbr'):
-        pbr_set('wood', 'rough_wood', size=2048, nsize=1024, r=3, amount=0.65, ao=0.5, dres='2k', target=0.56)
-        pbr_set('floor', 'weathered_planks', r=3, amount=0.6, ao=0.7, target=0.44)
-        pbr_set('chink', 'white_rough_plaster', size=1024, nsize=512, r=3, amount=0.7, tint=(0.86, 0.82, 0.74), ao=0.6, target=0.62)
-        pbr_set('stone', 'stacked_stone_wall', r=3, amount=0.6, ao=0.7, sat=0.75, target=0.5)
-        pbr_set('metal', 'rusty_metal_02', size=1024, nsize=512, r=2, amount=0.5, ao=0.5, target=0.5)
-        pbr_set('bark', 'pine_bark', r=3, amount=0.6, ao=0.6, target=0.42)
-        pbr_set('chips', 'wood_chips', size=512, nsize=512, r=2, amount=0.5, ao=0.7)
-        pbr_set('mossrock', 'mossy_rock', size=1024, nsize=512, r=3, amount=0.6, ao=0.6)
+        pbr_set('wood', 'rough_wood', size=256, nsize=256, r=3, amount=0.65, ao=0.5, dres='2k', target=0.56)
+        pbr_set('floor', 'weathered_planks', size=512, nsize=512, r=3, amount=0.6, ao=0.7, target=0.44)
+        pbr_set('chink', 'white_rough_plaster', size=256, nsize=256, r=3, amount=0.7, tint=(0.86, 0.82, 0.74), ao=0.6, target=0.62)
+        pbr_set('stone', 'stacked_stone_wall', size=256, nsize=256, r=3, amount=0.6, ao=0.7, sat=0.75, target=0.5)
+        pbr_set('metal', 'rusty_metal_02', size=128, nsize=128, r=2, amount=0.5, ao=0.5, target=0.5)
+        pbr_set('bark', 'pine_bark', size=256, nsize=256, r=3, amount=0.6, ao=0.6, target=0.42)
+        pbr_set('chips', 'wood_chips', size=256, nsize=256, r=2, amount=0.5, ao=0.7)
+        pbr_set('mossrock', 'mossy_rock', size=256, nsize=256, r=3, amount=0.6, ao=0.6)
     if want('endgrain'):
         endgrain()
+    if want('shakes'):
+        shakes_tex()
     meta_p = os.path.join(OUT, 'atlas.json')
     meta = json.load(open(meta_p)) if os.path.exists(meta_p) else {}
     if want('cloth'):

@@ -10,8 +10,8 @@ import os, time
 import numpy as np
 import bpy
 
-SIZE = 2048
-PATCH = 24          # px: the constant patch for the moving parts (top right)
+SIZE = 1024
+PATCH = 12          # px: the constant patch for the moving parts (top right)
 PATCH_VALUE = 0.62
 
 
@@ -58,7 +58,7 @@ def _poly_areas(me):
     return a
 
 
-def unwrap(static, moving, margin=0.0012, big=0.12):
+def unwrap(static, moving, margin=0.0025, big=0.12):
     """lightmap UVs. Parts with more than `big` m2 of surface (logs, boards, the floor, roof, walls...) get real
     islands (smart project, then all objects packed together into one square); small parts (jars, nails, shakes,
     props) take a single point of the map: the lightmap UV of the nearest big surface (they sit on it)."""
@@ -159,7 +159,7 @@ def bake(static, img_path, samples=64):
     sc.cycles.samples = samples
     sc.cycles.max_bounces = 3; sc.cycles.diffuse_bounces = 3; sc.cycles.glossy_bounces = 0; sc.cycles.transmission_bounces = 2
     sc.cycles.transparent_max_bounces = 4
-    sc.render.bake.margin = 6
+    sc.render.bake.margin = 4
     w = bpy.data.worlds.get('bakeworld') or bpy.data.worlds.new('bakeworld')
     sc.world = w; w.use_nodes = True
     bg = w.node_tree.nodes['Background']
@@ -185,7 +185,7 @@ def bake(static, img_path, samples=64):
     for o in static:
         o.data.uv_layers['lightmap'].active_render = True
     img.pixels.foreach_set(np.zeros(SIZE * SIZE * 4, np.float32))
-    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=6, use_clear=False)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=4, use_clear=False)
     for o in static:
         o.data.uv_layers['UVMap'].active_render = True
     for b, v in restore:

@@ -32,10 +32,10 @@ const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 // ------------------------------------------------------------------------------------------------ bodies
 const C = (h: number): [number, number, number] => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
-  cub: { base: 'bear/bear.glb', scale: 0.42, reshape: [{ bones: ['head'], scale: [1.18, 1.18, 1.1] }, { bones: ['earL', 'earR'], scale: [1.3, 1.3, 1.3] }],
+  cub: { base: 'bear/bear_small.glb', scale: 0.42, reshape: [{ bones: ['head'], scale: [1.18, 1.18, 1.1] }, { bones: ['earL', 'earR'], scale: [1.3, 1.3, 1.3] }],
     paint: () => ({ style: 'fur', len: 0.045, bead: 0.006 }) },
   raccoon: {
-    base: 'bear/bear.glb', scale: 0.33,
+    base: 'bear/bear_small.glb', scale: 0.33,
     reshape: [{ bones: ['tail1', 'tail2'], scale: [2.6, 2.4, 8], move: [0, 0.05, 0] }, { bones: ['head'], scale: [0.92, 0.95, 1.05] }],
     paint: (b) => {
       const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
@@ -50,7 +50,7 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     },
   },
   beaver: {
-    base: 'bear/bear.glb', scale: 0.36,
+    base: 'bear/bear_small.glb', scale: 0.36,
     reshape: [{ bones: ['tail1', 'tail2'], scale: [3.4, 0.35, 4.2], move: [0, -0.03, -0.02] }, { bones: ['earL', 'earR'], scale: [0.6, 0.6, 0.6] }],
     paint: (b) => {
       const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
@@ -62,7 +62,7 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     },
   },
   porcupine: {
-    base: 'bear/bear.glb', scale: 0.3,
+    base: 'bear/bear_small.glb', scale: 0.3,
     reshape: [{ bones: ['tail1', 'tail2'], scale: [2.4, 1.4, 2.4] }, { bones: ['spine1', 'spine2'], scale: [1.15, 1.2, 1] }],
     paint: (b) => {
       const H = b.max.y - b.min.y;
@@ -73,7 +73,7 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     },
   },
   fox: {
-    base: 'dog/dog.glb', scale: 0.6, shineCol: 0xf0e0a0,
+    base: 'fox/fox_base.glb', scale: 0.6, shineCol: 0xf0e0a0,
     reshape: [
       { bones: ['tail1', 'tail2', 'tail3', 'tail4'], scale: [2.3, 2.3, 1.15] },
       { bones: ['uarmL', 'uarm2L', 'farmL', 'farm2L', 'uarmR', 'uarm2R', 'farmR', 'farm2R', 'thighL', 'thigh2L', 'shinL', 'shin2L', 'thighR', 'thigh2R', 'shinR', 'shin2R'], scale: [0.78, 1, 0.82] },
@@ -92,7 +92,7 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     },
   },
   chipmunk: {
-    base: 'squirrel/squirrel.glb', scale: 0.72,
+    base: 'squirrel/squirrel_low.glb', scale: 0.72,
     reshape: [{ bones: ['tail1', 'tail2', 'tail3', 'tail4', 'tail5'], scale: [0.55, 0.55, 0.95] }],
     paint: (b) => {
       const H = b.max.y - b.min.y;

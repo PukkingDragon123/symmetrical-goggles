@@ -400,7 +400,17 @@ export class Hands {
       if (hit.distance > 0.25) break;
     }
     // 2. a surface you could set it on (the physics world: floors, tables, shelves, the ground)
-    const hit = physics.ready ? physics.ray(origin, dir, 2.7, NO_HIT) : null;
+    let hit: { point: THREE.Vector3; normal: THREE.Vector3 } | null = physics.ready ? physics.ray(origin, dir, 2.7, NO_HIT) : null;
+    // nothing solid in the physics world there (a surface with no collider): the visible surface will do
+    if (!hit) {
+      for (const h3 of this.hits) {
+        if (h3.distance > 2.7) break;
+        const o3 = h3.object as THREE.Mesh;
+        if (!shown(o3) || (o3 as unknown as THREE.InstancedMesh).isInstancedMesh || !h3.face) continue;
+        const n3 = _d.copy(h3.face.normal).transformDirection(o3.matrixWorld);
+        if (n3.y > 0.68) { hit = { point: h3.point.clone(), normal: n3.clone() }; break; }
+      }
+    }
     if (!hit || hit.normal.y < 0.68) return null;
     const cur = this.carriedWorld(h.obj);
     const p = new THREE.Vector3(), q = new THREE.Quaternion();

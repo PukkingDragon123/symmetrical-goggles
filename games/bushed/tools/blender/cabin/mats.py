@@ -21,9 +21,10 @@ SETS = {
     'chips': ('chips', (2.0, 2.0)),
     'mossrock': ('mossrock', (1.5, 1.5)),
     'cloth': ('cloth', (1.0, 1.0)),
+    'shakes': ('shakes', (1.0, 1.0)),
     'props': ('props', (1.0, 1.0)),
 }
-ORDER = ['wood', 'endgrain', 'floor', 'chink', 'stone', 'metal', 'bark', 'chips', 'mossrock', 'cloth', 'props', 'glass_out', 'glass_in', 'glow', 'hidden']
+ORDER = ['wood', 'shakes', 'endgrain', 'floor', 'chink', 'stone', 'metal', 'bark', 'chips', 'mossrock', 'cloth', 'props', 'glass_out', 'glass_in', 'glow', 'hidden']
 
 
 def _img(name, noncolor=False):

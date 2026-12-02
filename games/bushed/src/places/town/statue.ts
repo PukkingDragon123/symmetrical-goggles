@@ -1,5 +1,5 @@
-// Boog's statue: the roadside giant of Grosnez (public/assets/models/town/boog_statue.glb, built by
-// tools/blender/mascot/build_boog.py) on a fieldstone plinth with a cast plaque. Painted fibreglass, as the real
+// Boog's statue: the roadside giant of Grosnez (public/assets/models/town/boog_statue.glb, realistic low-poly ~15k
+// triangles, built by tools/blender/mascot/build_boog.py) on a fieldstone plinth with a cast plaque. Painted fibreglass, as the real
 // ones are: a smooth sculpted shell under thick glossy enamel (a clear coat that mirrors the sky), the paint chipped on
 // the exposed edges down to grey primer and pale glass fibre, rain streaks running down from every ledge, the tops
 // chalked by thirty summers of sun, green-black mildew creeping up from the plinth, the boogers and the eyes still wet
@@ -54,22 +54,25 @@ float bN(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(bH(i), bH(i + vec3(1,0,0)), f.x), mix(bH(i + vec3(0,1,0)), bH(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(bH(i + vec3(0,0,1)), bH(i + vec3(1,0,1)), f.x), mix(bH(i + vec3(0,1,1)), bH(i + vec3(1,1,1)), f.x), f.y), f.z); }
 float fbm3(vec3 p) { return bN(p) * 0.5 + bN(p * 2.07 + 1.3) * 0.28 + bN(p * 4.3 + 2.9) * 0.14 + bN(p * 9.1) * 0.08; }
-float statueChip = 0.0;`)
+float statueChip = 0.0;
+// r7-crunch: the wear is painted on a ~2.5 cm texel grid, like the game's textures (crisp up close)
+vec3 texel(vec3 p) { return floor(p * 40.0) / 40.0; }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 {
   // vColor (baked AO) multiplies in through color_fragment; exposure = how open to the weather this spot is
   float expo = clamp((vColor.r - 0.45) / 0.5, 0.0, 1.0);
   float up = clamp(vSN.y, 0.0, 1.0);
   // chips: on exposed convex spots, ragged, down to grey primer, a few through to the glass fibre
-  float cn = fbm3(vSP * 9.0);
-  float edge = fbm3(vSP * 1.7 + 4.0);   // weathered zones: where the chips cluster
+  vec3 tp = texel(vSP);
+  float cn = fbm3(tp * 9.0);
+  float edge = fbm3(tp * 1.7 + 4.0);   // weathered zones: where the chips cluster
   statueChip = smoothstep(0.765, 0.79, cn + expo * 0.05 + (edge - 0.5) * 0.18) * ${chipK.toFixed(2)};
   vec3 primer = mix(vec3(0.62, 0.62, 0.6), vec3(0.78, 0.72, 0.6), step(0.73, cn));
   diffuseColor.rgb = mix(diffuseColor.rgb, primer * (0.75 + 0.25 * vColor.r), clamp(statueChip, 0.0, 1.0));
   // sun: the tops chalky and faded
   diffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))), 0.35) * 1.08, up * up * 0.5);
   // rain streaks: dirt carried down from every ledge (stretched noise, only on the sides)
-  float streak = smoothstep(0.55, 0.85, bN(vec3(vSP.x * 11.0, vSP.y * 0.6, vSP.z * 11.0))) * (1.0 - up) * (0.5 + 0.5 * fbm3(vSP * 2.0));
+  float streak = smoothstep(0.55, 0.85, bN(vec3(tp.x * 11.0, tp.y * 0.6, tp.z * 11.0))) * (1.0 - up) * (0.5 + 0.5 * fbm3(tp * 2.0));
   diffuseColor.rgb *= 1.0 - streak * 0.28;
   // mildew and road dust from the plinth up
   float low = 1.0 - smoothstep(0.0, 1.1 + 0.4 * bN(vSP * 3.0), vSP.y);
@@ -78,7 +81,7 @@ float statueChip = 0.0;`)
   diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.55, 0.5, 0.4), (1.0 - vColor.r) * 0.6);
 }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-roughnessFactor = clamp(roughnessFactor + 0.12 * (fbm3(vSP * 5.0) - 0.5) + statueChip * 0.45 - uWet * 0.2, 0.05, 1.0);`)
+roughnessFactor = clamp(roughnessFactor + 0.12 * (fbm3(texel(vSP) * 5.0) - 0.5) + statueChip * 0.45 - uWet * 0.2, 0.05, 1.0);`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
 #ifdef USE_CLEARCOAT
 material.clearcoat *= 1.0 - clamp(statueChip, 0.0, 1.0);

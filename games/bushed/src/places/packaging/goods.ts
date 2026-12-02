@@ -291,7 +291,7 @@ export const PACKAGED: Record<string, Builder> = {
     // a rolled sleeping bag: quilted baffles round the roll, slumped under its own weight, two leather straps, the
     // hood's drawstring and toggle hanging out of the spiral end
     ensureFabricMats();
-    const L = 0.46, R = 0.118, nx = 92, na = 32;
+    const L = 0.46, R = 0.118, nx = 46, na = 20;
     const pos: number[] = [], uv: number[] = [], idx: number[] = [];
     const ring = (t: number) => {
       // baffle ridges every 6.5 cm with sewn valleys; the ends round off
@@ -330,9 +330,9 @@ export const PACKAGED: Record<string, Builder> = {
     for (const s of [-1, 1]) {
       ms.pushT(s * L / 2 * 0.985, R * 0.72, 0, 0, 0, s > 0 ? -Math.PI / 2 : Math.PI / 2);
       ms.push(new THREE.Matrix4().makeScale(1, 1, 0.82));
-      for (let k = 0; k < 9; k++) {
-        const r0 = R * 0.8 * (1 - k / 9), r1 = R * 0.8 * (1 - (k + 1) / 9);
-        lathe(ms, k % 2 ? 'pbr_wool' : 'pbr_wool_red', [[r0, -0.004 * (k % 2) - 0.0015 * k], [(r0 + r1) / 2, 0.002 - 0.0015 * k], [r1, -0.004 * ((k + 1) % 2) - 0.0015 * k]], 24);
+      for (let k = 0; k < 6; k++) {
+        const r0 = R * 0.8 * (1 - k / 6), r1 = R * 0.8 * (1 - (k + 1) / 6);
+        lathe(ms, k % 2 ? 'pbr_wool' : 'pbr_wool_red', [[r0, -0.004 * (k % 2) - 0.002 * k], [r1, -0.004 * ((k + 1) % 2) - 0.002 * k]], 16);
       }
       ms.pop(); ms.pop();
     }

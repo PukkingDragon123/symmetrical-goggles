@@ -91,6 +91,13 @@ def lin(c):
     return tuple((x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4) for x in c)
 
 
+# ---------------------------------------------------------------------------------------------- low-poly (art direction v3)
+# realistic proportions, few polygons: no bevels on boards, logs with 8 sides and rings every ~0.7 m, coarse lathes
+LOW = True
+LOW_SEG = {'log': 8, 'lathe': 10, 'tube': 5}
+LOW_RING = 0.7
+
+
 # ---------------------------------------------------------------------------------------------- materials registry
 # name -> {tile: metres per texture repeat (u, v)}; filled by mats.py
 TILE = {}
@@ -190,6 +197,8 @@ class Geo:
         """centred box. Board grain along `grain` (texture v runs along the grain). bevel > 0 chamfers the long
         edges (the 4 edges parallel to the grain). faces: set of face keys to keep ('px','nx','py','ny','pz','nz')."""
         tu, tv = tile or TILE.get(mat, (1.0, 1.0))
+        if LOW:
+            bevel = 0.0
         hx, hy, hz = sx / 2, sy / 2, sz / 2
         ax = {'x': 0, 'y': 1, 'z': 2}[grain]
         # build in a frame where the grain is local X: dims (L, A, B)
@@ -270,6 +279,9 @@ class Geo:
         colfn(x, n_local) -> rgb per vertex (n is the outward normal in local space). flat: (y) cut the log flat
         below/above (a hewn face): ('top'|'bottom', distance from axis)."""
         tu, tv = TILE.get(mat, (1.0, 1.0))
+        if LOW:
+            seg = min(seg, LOW_SEG['log']) if r > 0.03 else min(seg, 5)
+            ring = max(ring, LOW_RING if r > 0.03 else 10.0)
         nr = max(2, int(math.ceil(length / ring)) + 1)
         xs = np.linspace(0, length, nr)
         th = np.linspace(0, TAU, seg + 1)
@@ -346,6 +358,8 @@ class Geo:
     def lathe(self, mat, prof, seg=16, smooth=True, uscale=1.0, phase=0.0):
         """profile [(r, y)] revolved about Y"""
         tu, tv = TILE.get(mat, (1.0, 1.0))
+        if LOW:
+            seg = min(seg, LOW_SEG['lathe'])
         V, UV = [], []
         th = np.linspace(0, TAU, seg + 1) + phase
         acc = [0.0]
@@ -367,6 +381,8 @@ class Geo:
     def tube(self, mat, pts, r, seg=6, smooth=True, r_end=None, closed=False):
         pts = [np.asarray(p, float) for p in pts]
         tu, tv = TILE.get(mat, (1.0, 1.0))
+        if LOW:
+            seg = min(seg, LOW_SEG['tube'])
         n = len(pts)
         V, UV = [], []
         acc = 0.0
@@ -404,7 +420,7 @@ class Geo:
 
     def stone(self, mat, rng, sx, sy, sz, sub=2, rough=0.18, flat_bottom=True, seed=None):
         """a lumpy fieldstone (subdivided octahedron-ish sphere), centred at the origin, bottom flattened"""
-        verts, faces = icosphere(sub)
+        verts, faces = icosphere(min(sub, 1) if LOW else sub)
         sd = rng.i(0, 99999) if seed is None else seed
         P = []
         for v in verts:

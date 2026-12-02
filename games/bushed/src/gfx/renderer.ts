@@ -24,6 +24,7 @@ import * as THREE from 'three';
 import { G, WATER_GLSL } from './globals';
 import { SKY_GLSL, SKY_UNIFORMS } from './sky';
 import { MatteWatcher } from './matte';
+import { crunchFlush, setCrunchAnisotropy } from './crunch';
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
 import { motionBlur, currentQuality, look } from '../game/quality';
 
@@ -1095,8 +1096,12 @@ export class Renderer {
     const gl = this.gl;
     this.frame++;
     // newly added objects (places, props, creatures streaming in) get the matte shading model
-    this.matte.watch(world); if (view) this.matte.watch(view);
-    this.matte.flush(this.frame, Math.min(this.lookPixel ? 8 : currentQuality().name === 'low' ? 4 : 16, this.gl.capabilities.getMaxAnisotropy()));
+    this.matte.watch(world); if (view) this.matte.watch(view, true);
+    const aniso = Math.min(this.lookPixel ? 8 : currentQuality().name === 'low' ? 4 : 16, this.gl.capabilities.getMaxAnisotropy());
+    setCrunchAnisotropy(aniso);
+    this.matte.flush(this.frame, aniso);
+    // textures handed to the texture crunch whose images arrived since: downsampled before their first upload
+    crunchFlush();
     // ... and screen-size culling (world only: the viewmodel sits at the view camera's origin)
     this.culler.watch(world); this.culler.flush(this.frame);
     // (the full-resolution look culls by the same angular size as the old 540-row internal picture, so drawing at
