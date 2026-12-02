@@ -19,14 +19,16 @@ npx tsc --noEmit -p .                              # typecheck
 * Materials: use `MeshStandardMaterial` (or `MeshLambertMaterial` for masses of foliage) with `onBeforeCompile`
   patches, never raw `ShaderMaterial` for world objects, so the sun, fire, flashlight, shadows and fog all apply.
   Alpha-cut foliage uses `alphaTest` (0.5) and `side: DoubleSide`, never alpha blending.
-* Textures: **high-resolution pixel art**. `src/gfx/tex.ts` (`applyPixelTex`, `loadTex`, `canvasTex`): nearest
-  magnification, mipmapped minification, sRGB colour maps. Target texel densities: props and hands 256 px/m,
-  characters and creatures 200-256 px/m, bark 128-192 px/m, terrain 128 px/m. Rich, photo-based colour, painted
-  detail (wrinkles, stitching, knots, scratches), no flat colours, no baked directional light in colour maps (the
-  game lights everything dynamically; baked ambient occlusion and cavity darkening are good).
-* The look: Chilla's Art style but more detailed. Low-poly-but-realistic proportions, crisp pixel textures, the
-  renderer draws at a reduced internal resolution, then grades, dithers and adds grain (`src/gfx/renderer.ts`).
-  Do not add your own post-processing.
+* Textures: **realistic low-poly, mildly crunched**. Photo-sourced PBR (Poly Haven / ambientCG CC0, credited scans),
+  run every world material through `src/gfx/crunch.ts` (`crunchTexture(tex, pxPerMetre?)`, `crunchMaterial(mat)`):
+  nearest magnification, mipmapped + anisotropic minification, downsampled to 256 px/m (subtle, default) or 128
+  (strong) per the "Texture crunch" setting. UI, text, gauges and screens set `tex.userData.keepSmooth = true`.
+  No flat colours, no baked directional light in colour maps (baked AO / sky light is fine).
+* Geometry budgets: small props 200-2k tris, furniture 1-5k, hero pieces (truck, creatures, people, building shells)
+  5-20k. Bake detail into a subtle normal map (`tools/blender/lowpoly`).
+* The look: real proportions, materials and light, never cartoony. `src/gfx/renderer.ts` renders at full resolution
+  (preset render scale): AgX tonemap, sky IBL, SSAO, eye adaptation, aerial perspective, FXAA. The old pixel look
+  is opt-in only (`?pixelart`). Do not add your own post-processing.
 * Determinism: procedural content seeds from `src/core/rng.ts` (`Rng`, `hashStr`). Noise: `src/core/noise.ts`.
 * Never ship a bare primitive (box, sphere, cylinder) as visible content. Organic forms are lofted curves.
 * Assets: `public/assets/{models,textures,sfx,hdri}`, loaded with URLs like `assets/models/x.glb`.
@@ -42,18 +44,19 @@ npx tsc --noEmit -p .                              # typecheck
 | dir | owns |
 |---|---|
 | `src/core` | rng, noise, input, events |
-| `src/gfx` | renderer + post (`renderer.ts`), sky/sun/time of day (`sky.ts`), globals, texture conventions, particles |
+| `src/gfx` | renderer + post (`renderer.ts`: AgX, SSAO, sky IBL, eye adaptation), `crunch.ts` (texture crunch), sky/sun/time of day (`sky.ts`), globals, particles |
 | `src/world` | `layout.ts` (map), terrain, `forest.ts` (tree placement, instancing, LOD), `groundcover.ts`, water, footprints |
 | `src/trees` | species data, tree generator, bark / needle / leaf textures, end grain (growth rings) |
 | `src/physics` | Rapier world wrapper, collision groups |
 | `src/player` | first-person controller, `arms.ts` (viewmodel hands), `hands.ts` (interaction, Q drop / E pick up) |
 | `src/chop` | cut model (notches, kerfs), felling, limbing, bucking, splitting, wood pieces |
-| `src/humans` | human builder ported from Limbophobia, outfits, NPC models and animation |
+| `src/humans` | human builder (GG rig): `head/` MakeHuman-based low-poly heads (morph faces, eyes, hair cards, glasses, caps), `body/` MakeHuman bodies with scanned-fabric clothes, looks, NPC models and animation |
 | `src/creatures` | creature anatomy (ported from Oddworld), Axehandle Hound, Bigfoot, ... and their AI |
 | `src/vehicles` | the pickup (`truck.ts`; `jeep.ts` re-exports it as `Jeep`): `vehiclesim.ts` (dynamic Rapier body, shape-cast wheels, suspension, surface grip, automatic drivetrain, crashes, rollover and winch-righting), `cab.ts` (clickable 3D dash: key, lever, stalk, lights, gauges, phone cradle), `driverhands.ts` (hands on the wheel and controls), `radio.ts`, `mirrors.ts`; `install.ts` runs the per-frame side, cab/chase cameras and enter/exit; `truckstock.ts` puts its parts on sale at Pruneau's; `vehicle.html` is the dev test page |
-| `src/places` | cabin, general store, campsites (buildings + dressing) |
+| `src/places` | cabin (`cabin.ts` loads the Blender-built `cabin.glb` + `cabin.json`, built by `tools/blender/cabin`), general store (`store.ts`, `store/`, `packaging/`: labels atlas, 3D packaging, batched shelves), `town/` (Grosnez, the opening street), campsites |
 | `src/game` | `game.ts` (loop, time, weather, survival feedback, vehicles, places, saves), `flow.ts` (porch menu, intro), `director.ts`, `cabinplay.ts` (stove, woodbox, woodshed, block, cooking, sleep), `storeplay.ts` (register, receipts, log scale, contracts board, world jobs), `critters.ts` (creature ctx, events, intro hound beat), `npcs.ts`, `physprops.ts`, `zones.ts`, `survival.ts`, `economy.ts`, `contracts.ts`, `dialogue.ts`, `story.ts`, `items.ts`, `save.ts` |
 | `src/audio` | Web Audio engine (spatial, occlusion, reverb zones, ambience) and the sound bank |
+| `src/phone` | the offline phone (`installPhone` → `game.phone`, `game.photos`): Boogle Maps with chibi Boog (`boog.ts`), camera, gallery; every other app shows "No connection" |
 | `src/ui` | the few physical UI pieces (journal, papers, money, prompts), `inventory/` (5-slot hotbar `slots.ts` + `hotbar.ts`, stash crate), `objective.ts` (top-left objective HUD) |
 | `src/boot` | boot timing, weighted loading progress, the deferred `later` queue, light budget, shader precompile |
 | `src/game/cinematic` | the shot runner, letterbox/subtitle overlay, scripted driving and the opening (`opening.ts`) |
@@ -124,7 +127,7 @@ audio.setListener(camera); audio.setReverb('outdoor' | 'cabin' | 'store');
 
 ## Boot and play
 
-`src/main.ts` builds the first view (terrain, forest, cabin, truck, item models, arms) behind the pixel-art loading
+`src/main.ts` builds the first view (terrain, forest, cabin, truck, item models, arms) behind the loading
 screen (`index.html`, drawn in a worker), then everything else through `later.add(...)` one task per frame after the
 player has control; the story-critical tasks (`storyReady`) are awaited before the porch menu hands over to the intro
 (`flow.runIntro`) or a saved game. Places call back into the game through `game.placeAction(name, ctx)`; creatures
