@@ -151,6 +151,8 @@ shoot({}).then(() => { W.__ready = true; });
     e[0] += n; e[1] += sh;
   }
   const top = Object.entries(by).sort((a, b) => b[1][0] - a[1][0]);
+  const culled: string[] = [];
+  st.group.traverse((o) => { if (o.userData.interiorCull) { let n = 0; o.traverse((c) => { if ((c as THREE.Mesh).isMesh) n++; }); culled.push(`${o.name || o.type}:${n}`); } });
   const detail: Record<string, string[]> = {};
   for (const name of ['store_clutter', 'store_static', 'Group']) {
     const c = st.group.children.filter((x) => (x.name || x.type) === name);
@@ -164,5 +166,74 @@ shoot({}).then(() => { W.__ready = true; });
       }
     });
   }
-  return { lightsShadow, total: top.reduce((s, e) => s + e[1][0], 0), shadow: top.reduce((s, e) => s + e[1][1], 0), top: top.slice(0, 60), detail };
+  return { lightsShadow, total: top.reduce((s, e) => s + e[1][0], 0), shadow: top.reduce((s, e) => s + e[1][1], 0), top: top.slice(0, 60), detail, culled };
 };
+
+/** r7 perf: every pickup still pickable through its stand-in, taking one restores it and hides its batch copy */
+(window as unknown as { __pickTest: () => Promise<unknown> }).__pickTest = async () => {
+  const { buildStore } = await import('../store');
+  const { findInteractable } = await import('../../game/interact');
+  const { PROXY_MAT } = await import('./shelf');
+  const st = await buildStore();
+  await new Promise((r) => setTimeout(r, 3000));
+  const scene = new THREE.Scene();
+  scene.add(st.group);
+  scene.updateMatrixWorld(true);
+  const picks: THREE.Object3D[] = [];
+  st.group.traverse((o) => { const f = findInteractable(o); if (f && f.obj === o && f.it.kind === 'pickup') picks.push(o); });
+  const proxied = picks.filter((o) => { let p = false; o.traverse((c) => { if ((c as THREE.Mesh).isMesh && ((c as THREE.Mesh).material as THREE.Material).name === PROXY_MAT.name) p = true; }); return p; });
+  // a ray from 0.6 m in front of each proxied pickup (toward its centre) must find it first
+  const ray = new THREE.Raycaster();
+  const hits: THREE.Intersection[] = [];
+  let found = 0;
+  const missed: string[] = [], dbg: unknown[] = [];
+  const c = new THREE.Vector3(), from = new THREE.Vector3(), dir = new THREE.Vector3();
+  const dirs = [new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1)];
+  for (const o of proxied) for (let di = 0; di < dirs.length; di++) {
+    new THREE.Box3().setFromObject(o).getCenter(c);
+    const q = o.parent!.getWorldQuaternion(new THREE.Quaternion());
+    dir.copy(dirs[di]).applyQuaternion(q); // the unit frames face +z toward the aisle; then from above, the sides, behind
+    from.copy(c).addScaledVector(dir, 0.6);
+    ray.set(from, dir.clone().negate());
+    ray.far = 1.2;
+    hits.length = 0;
+    ray.intersectObject(st.group, true, hits);
+    let ok = false, first = -1;
+    for (const h of hits) {
+      // as the hands do: only solid, shown things count
+      const ob = h.object as THREE.Mesh & THREE.Points & THREE.Line & THREE.Sprite;
+      if (ob.isPoints || ob.isLine || ob.isSprite) continue;
+      let shown = true, airy = false;
+      for (let p: THREE.Object3D | null = ob; p; p = p.parent) { if (!p.visible) shown = false; if (/dust|mote|puff|debris|rain|snow|spark|particle|breath|fly|insect|smoke|fog|mist|beam/i.test(p.name)) airy = true; }
+      if (!shown || airy) continue;
+      if (first < 0) first = h.distance;
+      if (h.distance > first + 0.3) break;
+      const f = findInteractable(h.object);
+      if (f) { ok = f.obj === o; break; }
+    }
+    if (ok) { found++; break; }
+    if (di < dirs.length - 1) continue;
+    {
+      missed.push(String(o.userData.itemId));
+      if (missed.length <= 3) dbg.push({ id: o.userData.itemId, c: c.toArray().map((x) => +x.toFixed(2)), dir: dir.toArray().map((x) => +x.toFixed(2)), hits: hits.slice(0, 5).map((h) => `${h.object.name}|${((h.object as THREE.Mesh).material as THREE.Material)?.name}|${h.distance.toFixed(3)}|${findInteractable(h.object)?.obj.userData.itemId ?? '-'}`) });
+    }
+  }
+  // take one: its own materials come back, its batch copy hides
+  const o = proxied[0];
+  const before = (() => { let n = 0; o.traverse((c2) => { if ((c2 as THREE.Mesh).isMesh && ((c2 as THREE.Mesh).material as THREE.Material).name === PROXY_MAT.name) n++; }); return n; })();
+  const stockG = st.group;
+  const visBefore = countVisible(stockG);
+  o.removeFromParent();
+  scene.add(o);
+  const after = (() => { let n = 0; o.traverse((c2) => { if ((c2 as THREE.Mesh).isMesh && ((c2 as THREE.Mesh).material as THREE.Material).name === PROXY_MAT.name) n++; }); return n; })();
+  const visAfter = countVisible(stockG);
+  return { pickups: picks.length, proxied: proxied.length, rayFound: found, missed: missed.slice(0, 20), taken: o.userData.itemId, proxyMeshesBefore: before, proxyMeshesAfter: after, batchVisibleBefore: visBefore, batchVisibleAfter: visAfter, dbg };
+};
+function countVisible(g: THREE.Object3D): number {
+  let n = 0;
+  g.traverse((c) => {
+    const b = c as THREE.BatchedMesh;
+    if (b.isBatchedMesh) for (let i = 0; i < b.instanceCount; i++) { if (b.getVisibleAt(i)) n++; }
+  });
+  return n;
+}

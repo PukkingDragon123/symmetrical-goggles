@@ -30,6 +30,15 @@ export function loadRealProp(id: string): Promise<THREE.Object3D> {
         const fix = (mat: THREE.Material) => {
           const s = mat as THREE.MeshStandardMaterial;
           if (!s.isMeshStandardMaterial) return mat;
+          // glass (the lantern's chimney, the clock face): plain alpha glass, not transmission, which re-renders the
+          // whole opaque scene into a second target every frame the glass is on screen (+250 draw calls at the door)
+          const ph = s as THREE.MeshPhysicalMaterial;
+          if (ph.isMeshPhysicalMaterial && ph.transmission > 0) {
+            ph.opacity = Math.min(ph.opacity, 0.12 + 0.3 * (1 - ph.transmission));
+            ph.transmission = 0;
+            ph.transparent = true;
+            ph.depthWrite = false;
+          }
           crunchMaterial(s); // texture crunch, filters only (the re-exports ship 256-512 px)
           return envLit(s, 0.5, s.transparent ? 1.4 : 0.7);
         };

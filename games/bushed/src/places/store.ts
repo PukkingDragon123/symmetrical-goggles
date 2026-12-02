@@ -19,6 +19,7 @@ import { hingedDoor, registerInteractable } from '../game/interact';
 import { ITEMS } from '../game/items';
 import { buildProduct, productSize, writeSplit } from './products';
 import { ShelfStock } from './packaging/shelf'; // r7-pack
+import { mergeFlatColours, bakeShadowCasters, hasInteractable } from './packaging/batch'; // r7-pack: draw-call savers
 import { photorealStore, hardboardMat } from './packaging/storepbr'; // r7-pack
 import { SIGNS, ensurePrintMats } from './signs';
 import { ensureStoreMats, setGlow, PUV, PSUB } from './store/print';
@@ -386,20 +387,22 @@ export async function buildStore(): Promise<Place> {
   // ================================================================================ interior
   const F = FLOOR;
   const stockList: { obj: THREE.Object3D; itemId: string }[] = [];
+  // r7-pack: shelves stocked like a real general store: facings shoulder to shoulder (each a pickup, as before) and
+  // the rows behind them, all drawn by a few batches (src/places/packaging/shelf.ts); each stocked product stays its
+  // own pickup (an invisible stand-in until it is taken)
+  const shelfStock = new ShelfStock();
   const stock = (id: string, x: number, y: number, z: number, ry: number, parent: THREE.Object3D = group): THREE.Object3D => {
     const o = buildProduct(id);
     o.position.set(x, y, z);
     o.rotation.y = ry;
     parent.add(o);
+    if (parent !== group || (Math.abs(x) < IX && Math.abs(z) < IZ)) shelfStock.pickable(parent, o, id); // r7-pack: indoors only
     const itemId = o.userData.itemId as string;
     if (ITEMS[itemId]) stockList.push({ obj: o, itemId });
     // shelf goods do not cast shadows (hundreds of small meshes into a point-light shadow map is not worth it)
     o.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = false; });
     return o;
   };
-  // r7-pack: shelves stocked like a real general store: facings shoulder to shoulder (each a pickup, as before) and
-  // the rows behind them as instanced stock (src/places/packaging/shelf.ts).
-  const shelfStock = new ShelfStock();
   /** fill a shelf row (unit frame: x along, +z toward the aisle) with products in facings */
   const fillRow = (unit: THREE.Object3D, y: number, len: number, depth: number, ids: string[], rowSeed: number, clearance = 0.4) => {
     const r = new Rand(rowSeed);
@@ -413,7 +416,7 @@ export async function buildStore(): Promise<Place> {
       const facing = Math.min(n, 2 + r.int(0, 2));
       const zf = depth / 2 - 0.03 - d / 2;
       for (let i = 0; i < facing && x + span < len / 2; i++) {
-        shelfStock.pickable(unit, stock(id, x + span / 2, y, zf, r.range(-0.05, 0.05), unit), id); // r7-pack: drawn by the instances
+        stock(id, x + span / 2, y, zf, r.range(-0.05, 0.05), unit);
         shelfStock.facing(unit, id, x + span / 2, y, zf, depth, clearance, r);
         x += span;
       }
@@ -463,7 +466,6 @@ export async function buildStore(): Promise<Place> {
     }
     cols.box(gx, F + 0.75, gz, 0.45, 0.75, len / 2);
   }
-  group.add(shelfStock.build(group)); // r7-pack: the instanced depth of every shelf
   // ---- a low table of camp goods by the window: lantern, pot, pan, gloves, first aid kit (props)
   {
     const tx = -2.35, tz = 4.72;
@@ -951,6 +953,7 @@ export async function buildStore(): Promise<Place> {
   };
   dressExterior(dctx);
   dressInterior(dctx);
+  group.add(shelfStock.build(group)); // r7-pack: every stocked product and the depth of every shelf, batched
 
   // ---- static mesh
   const mesh = ms.build({ name: 'store_static', noCast: ['sp', 'sp_ds', 'grime', 'glowadd', 'glowcool', 'puddle', 'sp_glow'] });
@@ -980,6 +983,57 @@ export async function buildStore(): Promise<Place> {
       label: () => (it.price > 0 ? `${it.name}  $${it.price}` : it.name),
       use: (ctx) => ctx.game?.placeAction?.('pickup', { ...ctx, itemId, object: obj }),
       reach: 2.4,
+    });
+  }
+
+  // r7-pack: draw-call savers (src/places/packaging/batch.ts). Plain paints and candy glazes share one vertex-coloured
+  // mesh per shading class; the static casters (the building, the heavy furniture) cast through one depth-only
+  // stand-in, so the lamp's six shadow faces and the sun draw them once; the interior is skipped from beyond 25 m of
+  // the door (what is already near-only keeps its own rule; lamps, neon and the register always stay).
+  mergeFlatColours(mesh);
+  mergeFlatColours(clutter);
+  {
+    const STILL = new Set(['Rockingchair_01', 'wooden_stool_01', 'Barrel_01', 'wall_clock', 'wooden_crate_01', 'CheeseBox_01', 'metal_jerrycan']);
+    group.add(bakeShadowCasters(group, [mesh, ...group.children.filter((o) => STILL.has(o.userData.propId) && !hasInteractable(o))]));
+  }
+  {
+    group.updateMatrixWorld(true);
+    const inv = new THREE.Matrix4().copy(group.matrixWorld).invert();
+    const room = new THREE.Box3(new THREE.Vector3(-IX - 0.05, FLOOR - 0.15, -IZ - 0.05), new THREE.Vector3(IX + 0.05, CEIL + 0.15, IZ + 0.05));
+    const bb = new THREE.Box3(), part = new THREE.Box3();
+    const inside: THREE.Object3D[] = [];
+    const consider = (o: THREE.Object3D, top: boolean): void => {
+      if (top && (o === mesh || o.name === 'store_register' || o.name === 'shadow_casters' || o.name.startsWith('neon') || o.userData.nearOnly)) return;
+      if (o.userData.lamp || (o as THREE.Light).isLight) return;
+      let lit = false, draws = 0;
+      bb.makeEmpty();
+      o.traverse((c) => {
+        if ((c as THREE.Light).isLight || c.userData.lamp) lit = true;
+        const m = c as THREE.Mesh;
+        if (!m.isMesh) return;
+        if ((Array.isArray(m.material) ? m.material : [m.material]).some((x) => x.visible)) draws++;
+        const im = m as unknown as THREE.InstancedMesh & THREE.BatchedMesh;
+        if ((im.isInstancedMesh || im.isBatchedMesh) && !im.boundingBox) im.computeBoundingBox();
+        const g = m.geometry as THREE.BufferGeometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        part.copy(im.isInstancedMesh || im.isBatchedMesh ? im.boundingBox! : g.boundingBox!).applyMatrix4(m.matrixWorld).applyMatrix4(inv);
+        bb.union(part);
+      });
+      // the display windows' dressing stays (it reads from the road)
+      if (draws === 0 || bb.isEmpty() || !room.containsBox(bb) || bb.max.z > IZ - 0.9) return;
+      // something with a light in it (the stove's fire): its unlit parts go, the light stays
+      if (lit) { if (top) for (const c of [...o.children]) consider(c, false); return; }
+      inside.push(o);
+      o.userData.interiorCull = true;
+    };
+    for (const o of group.children) consider(o, true);
+    const [dxw, dzw] = toWorld(sp, dh.c, D / 2);
+    const door = new THREE.Vector3(dxw, gy + FLOOR + 1.1, dzw);
+    let shown = true;
+    updaters.push(() => {
+      const d2 = G.uCamPos.value.distanceToSquared(door);
+      const v = shown ? d2 < 26 * 26 : d2 < 24 * 24;
+      if (v !== shown) { shown = v; for (const o of inside) o.visible = v; }
     });
   }
 

@@ -383,18 +383,27 @@ export async function buildCabin(): Promise<Place> {
   // distant lights go dark and stop rendering shadows (after every other updater)
   const cull = lightCuller(new THREE.Vector3(sp.x, gy + 1.5, sp.z), lights, 80);
   updaters.push(() => { const k = cull(); if (k < 1) for (const l of lights) l.intensity *= k; });
-  // the interior's small stuff is hidden from far away (the shell stays)
   // ---- distance culling (visibility only: colliders, anchors, hit volumes and lights stay as they are)
   //   < 60 m   everything
   //   > 60 m   the interior, the stove, drawers and the small yard pieces hide
   //   > 150 m  the shell, the woodshed and the outhouse swap to the one-draw-call far LOD
   //   > fog    nothing at all (past the distance where the fog is opaque)
+  const built = new Set<THREE.Object3D>();   // the cabin's own children (filled at the end of the build)
   {
     const near = ['cabin_interior', 'stove_door', 'drawer_0', 'drawer_1', 'thermo_col', 'yard_block', 'yard_sawbuck', 'firepit']
       .map((n) => nodes.get(n)).filter((o): o is THREE.Object3D => !!o);
     // the stove's meshes and flames, not its light (a light that comes and goes changes every lit shader's light
-    // count: lights stay, the culler dims them)
-    for (const ch of stove.group.children) if (!(ch as THREE.Light).isLight) near.push(ch);
+    // count: lights stay, the culler dims them). They go in one sub-group because the stove's own update toggles
+    // the glow card's visibility every frame; its anchors stay where they are (the cooking station hangs off them)
+    const stoveVis = new THREE.Group();
+    stoveVis.name = 'stove_vis';
+    for (const ch of [...stove.group.children]) {
+      let mesh = false;
+      ch.traverse((q) => { if ((q as THREE.Mesh).isMesh) mesh = true; });
+      if (mesh && !(ch as THREE.Light).isLight) stoveVis.add(ch);
+    }
+    stove.group.add(stoveVis);
+    near.push(stoveVis);
     const mid = ['cabin_shell', 'door_leaf', 'woodshed', 'outhouse', 'outhouse_door'].map((n) => nodes.get(n)).filter((o): o is THREE.Object3D => !!o);
     const far = nodes.get('cabin_far');
     if (far) far.visible = false;
@@ -410,6 +419,16 @@ export async function buildCabin(): Promise<Place> {
       // exp2 fog is opaque (99%) at ~2.15 / density; linear fog at its far plane
       const fogFar = fog ? ((fog as THREE.FogExp2).isFogExp2 ? 2.2 / Math.max(1e-4, (fog as THREE.FogExp2).density) : (fog as THREE.Fog).far) : Infinity;
       const s = d > fogFar ? 3 : d > 150 ? 2 : d > 60 ? 1 : 0;
+      // what other systems hang in the cabin after it's built (the stash crate, the cooking station) is small stuff
+      // too; only what this hid comes back, and nothing holding a light is touched
+      for (const o of group.children) {
+        if (built.has(o) || (o as THREE.Light).isLight) continue;
+        if (s > 0 && o.visible) {
+          let lit = false;
+          o.traverse((q) => { if ((q as THREE.Light).isLight) lit = true; });
+          if (!lit) { o.visible = false; o.userData.cabinCulled = true; }
+        } else if (s === 0 && o.userData.cabinCulled) { o.visible = true; delete o.userData.cabinCulled; }
+      }
       if (s === state) return;
       state = s;
       for (const o of near) o.visible = s === 0;
@@ -420,6 +439,7 @@ export async function buildCabin(): Promise<Place> {
 
   // ---- interior volume (rain, warmth, reverb, mist)
   const interior = interiorBoxes(sp.x, gy, sp.z, rot, IN.x0, IN.x1, IN.z0, IN.z1, CABIN.FLOOR - 0.1, RIDGE);
+  for (const o of group.children) built.add(o);
 
   return {
     group,
