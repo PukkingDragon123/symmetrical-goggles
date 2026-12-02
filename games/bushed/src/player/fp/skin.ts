@@ -103,6 +103,18 @@ function grain(): THREE.DataTexture {
   return grainTex;
 }
 
+// a sleeve or hand passing right by the eye (reaching far forward, a station camera close over the work) would fill
+// the screen: it dissolves (dithered, no sorting) inside 9..17 cm of the camera
+const NEAR_FADE = /* glsl */`
+{
+  float camD = length(vViewPosition);
+  if (camD < 0.17) {
+    float dth = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+    if (camD < mix(0.09, 0.17, dth)) discard;
+  }
+}
+`;
+
 // ------------------------------------------------------------------ skin / leather shader
 const VERT_HEAD = /* glsl */`
 attribute vec4 aDet;
@@ -251,6 +263,7 @@ function handMaterial(color: THREE.Color, glove: boolean): THREE.MeshStandardMat
       .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_MAIN);
     sh.fragmentShader = wrapLight(sh.fragmentShader
       .replace('#include <common>', '#include <common>\n' + FRAG_HEAD)
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + NEAR_FADE)
       .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_NORMAL), glove ? 'vec3(0.16, 0.12, 0.1)' : 'vec3(0.55, 0.26, 0.17)');
@@ -329,6 +342,7 @@ export function flannelMaterial(sett: Sett | undefined, fallback: THREE.Color): 
     sh.uniforms.uWet = wetU;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uWet;')
+      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + NEAR_FADE)
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uWet;');
   };
   m.customProgramCacheKey = () => 'fpFlannel';

@@ -1311,7 +1311,8 @@ export class CookingStation extends Station {
   private leanView(k: 'board' | 'skillet' | 'pot'): { pos: THREE.Vector3; look: THREE.Vector3; fov: number } {
     if (k === 'board') return { pos: this.W(V3(0.565, 1.17, 0.42)), look: this.W(V3(0.565, 0.79, 0.0)), fov: 46 };
     const v = k === 'skillet' ? this.skillet : this.pot;
-    return { pos: this.W(v.pos.clone().add(k === 'pot' ? V3(0.04, 0.36, 0.28) : V3(0.03, 0.33, 0.26))), look: this.W(v.pos.clone().add(V3(0, 0.03, 0))), fov: 48 };
+    // leaning over a pan, but at a cook's height: the spoon hand stays a forearm's length from the eye
+    return { pos: this.W(v.pos.clone().add(k === 'pot' ? V3(0.05, 0.5, 0.4) : V3(0.04, 0.42, 0.34))), look: this.W(v.pos.clone().add(V3(0, 0.03, 0))), fov: 50 };
   }
 
   private edgeScroll(dt: number): void {
@@ -2913,9 +2914,10 @@ export class CookingStation extends Station {
       case 'stir': {
         const center = d.bowl ? BOWL_AT : d.v!.pos;
         const a = d.bowl ? this.bowlAngle() : this.vesselAngle(d.v!);
-        const tip = Wp(_t1.copy(center).add(_t2.set(Math.cos(a) * 0.04, 0.05, Math.sin(a) * 0.04)));
-        const up = vp().set(0, 1, 0).addScaledVector(fwd, -0.35).normalize();
-        H.set('R', { pos: vp().copy(tip).addScaledVector(up, 0.2), q: tq(vp().copy(up).negate(), fwd), grip: GRIP.handle });
+        const tip = Wp(_t1.copy(center).add(_t2.set(Math.cos(a) * 0.045, 0.04, Math.sin(a) * 0.045)));
+        // the spoon leans back toward you, the wrist rolling with the stroke
+        const up = vp().set(0, 1, 0).addScaledVector(fwd, -0.55).addScaledVector(side, 0.12 * Math.cos(a)).normalize();
+        H.set('R', { pos: vp().copy(tip).addScaledVector(up, 0.16), q: tq(vp().copy(up).negate(), fwd), grip: GRIP.handle });
         const hp = Wp(_t1.copy(center).add(_t2.set(-0.1, 0.1, 0)));
         H.set('L', { pos: vp().copy(hp), q: fq('L', side, down), grip: GRIP.pinch });
         break;

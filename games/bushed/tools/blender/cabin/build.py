@@ -51,7 +51,7 @@ def main():
     log('shell geometry', round(time.time() - t0, 1), 's')
     # ---- door leaf (own node, origin on the hinge)
     M = door['M']
-    hinge_local = np.array((-door['w'] / 2 + 0.015, door['y0'] + 0.008, -plan.R + 0.035))
+    hinge_local = np.array((-door['w'] / 2 + 0.015, door['y0'] + 0.008, plan.R - 0.14))
     hinge = (M[:3, :3] @ hinge_local + M[:3, 3])
     with g.into('door_leaf'):
         with g.at(M @ T(*hinge_local)):
@@ -90,6 +90,26 @@ def main():
         static = [o for n, o in objs.items() if n not in MOVING]
         moving = [o for n, o in objs.items() if n in MOVING]
         bake.unwrap(static, moving)
+        if '--unwrap-only' in ARGS:
+            return
+        if '--bake-test' in ARGS:
+            bake.SIZE = 512
+            o = objs['canoe']
+            img = bpy.data.images.new('tst', 512, 512, float_buffer=True)
+            for m in o.data.materials:
+                n = m.node_tree.nodes.new('ShaderNodeTexImage'); n.image = img; m.node_tree.nodes.active = n
+            for l in o.data.uv_layers: pass
+            o.data.uv_layers['lightmap'].active_render = True
+            bake._select([o])
+            sc = bpy.context.scene; sc.render.engine = 'CYCLES'; sc.cycles.samples = 4
+            w = bpy.data.worlds.new('ww'); sc.world = w; w.use_nodes = True
+            for typ, pf in (('AO', None), ('DIFFUSE', {'DIRECT', 'INDIRECT', 'COLOR'}), ('DIFFUSE', {'DIRECT', 'INDIRECT'}), ('EMIT', None), ('NORMAL', None)):
+                img.pixels.foreach_set(np.zeros(512 * 512 * 4, np.float32))
+                if pf: bpy.ops.object.bake(type=typ, pass_filter=pf, margin=2, use_clear=False)
+                else: bpy.ops.object.bake(type=typ, margin=2, use_clear=False)
+                a = np.array(img.pixels[:]).reshape(512, 512, 4)
+                log('baketest', typ, pf, float(a[..., 0].mean()), float((a[..., 0] > 0.01).mean()), [m.name for m in o.data.materials])
+            return
         a = bake.bake(static, None, samples=int(os.environ.get('CABIN_SAMPLES', '64')))
         np.save(os.path.join(BUILD, 'lightmap_raw.npy'), a)
         p = bake.finish(a, os.path.join(TEX, 'lightmap.jpg'))

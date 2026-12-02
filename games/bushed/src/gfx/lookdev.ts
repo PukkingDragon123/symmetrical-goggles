@@ -38,6 +38,7 @@ function place(v: { x: number; z: number; tx: number; tz: number; pitch?: number
   camera.updateMatrixWorld();
 }
 
+R.adaptSpeed = 1e4; // captures: settle at once
 function resize(): void {
   R.resize();
   const [w, h] = R.internalSize;
@@ -95,12 +96,12 @@ const look = {
     }
   },
   frame,
-  info(): { calls: number; tris: number } {
+  info(): { calls: number; tris: number; lum: number; exp: number } {
     const gl = R.gl;
     gl.info.autoReset = false; gl.info.reset();
     R.fixedDt = 1 / 30;
     frame(0.0001);
-    const r = { calls: gl.info.render.calls, tris: gl.info.render.triangles };
+    const r = { calls: gl.info.render.calls, tris: gl.info.render.triangles, lum: +R.debugLum().toFixed(4), exp: +R.grade.exposure.toFixed(3) };
     gl.info.autoReset = true;
     return r;
   },

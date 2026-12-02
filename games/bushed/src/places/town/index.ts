@@ -550,6 +550,34 @@ export async function buildTown(): Promise<Town> {
     mural.receiveShadow = true;
     signs.add(mural);
   }
+  // the ice freezer by the kiosk door, and the diner's chalk sandwich board on the sidewalk
+  {
+    const ice = canvasMat(paintSign({ w: 300, h: 220, bg: '#f4f2ec', bg2: '#dedad0', seed: 51, wear: 0.4, grain: false,
+      lines: [{ text: 'GLACE', size: 70, color: '#2a5a8a', shade: '#a8c8e0', y: 80 }, { text: 'ICE · 2.99', font: 'Fredoka, sans-serif', size: 40, color: '#2a5a8a', y: 160 }],
+      draw: (g2) => { g2.fillStyle = 'rgba(160,200,230,0.5)'; for (let i = 0; i < 9; i++) g2.fillRect(20 + i * 30, 196, 18, 8); } }), { rough: 0.5 });
+    ms.extra.set('ice_face', ice);
+    ms.m.makeTranslation(-646.4, gy + 0.04, -612.6);
+    ms.box('canopy', 0, 0.62, 0, 1.5, 1.24, 0.78);
+    ms.box('steel_dark', 0, 1.27, 0, 1.54, 0.06, 0.82);
+    ms.quad('ice_face', V(-0.7, 0.12, 0.392), V(0.7, 0.12, 0.392), V(0.7, 1.15, 0.392), V(-0.7, 1.15, 0.392), [0, 0], true);
+    cols.push({ kind: 'box', pos: [-646.4, gy + 0.65, -612.6], half: [0.78, 0.65, 0.42], rotY: 0 });
+    const chalk = canvasMat(paintSign({ w: 240, h: 360, bg: '#22261f', bg2: '#1a1d18', border: '#8a6a4a', borderW: 14, seed: 53, wear: 0.3, grain: false,
+      lines: [
+        { text: 'Aujourd\'hui', font: 'Caveat, cursive', size: 44, color: '#f0ece0', y: 56 },
+        { text: 'soupe aux pois', font: 'Caveat, cursive', size: 34, color: '#f4d890', y: 120 },
+        { text: 'tourtière 8.50', font: 'Caveat, cursive', size: 34, color: '#f0ece0', y: 170 },
+        { text: 'café 1.25', font: 'Caveat, cursive', size: 34, color: '#f0ece0', y: 220 },
+        { text: 'Boog says hi!', font: 'Caveat, cursive', size: 32, color: '#f2c652', y: 290 },
+      ] }), { rough: 0.85 });
+    ms.extra.set('chalk', chalk);
+    ms.m.makeTranslation(MX - 7.0, gy + 0.15, -617.6).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2));
+    for (const sz of [1, -1]) {
+      const lean = 0.2 * sz;
+      ms.m.makeTranslation(MX - 7.0, gy + 0.15, -617.6).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2 + (sz < 0 ? Math.PI : 0))).multiply(new THREE.Matrix4().makeRotationX(-Math.abs(lean)).setPosition(0, 0, 0.18));
+      ms.quad('chalk', V(-0.3, 0, 0), V(0.3, 0, 0), V(0.3, 0.9, 0), V(-0.3, 0.9, 0), [0, 0], true);
+      ms.quad('door_wood', V(0.3, 0, -0.02), V(-0.3, 0, -0.02), V(-0.3, 0.9, -0.02), V(0.3, 0.9, -0.02));
+    }
+  }
   // Chez Ginette's neon in the window: OUVERT · OPEN, buzzing pink, brighter as the light goes
   {
     const c = document.createElement('canvas'); c.width = 256; c.height = 96;
@@ -686,10 +714,11 @@ function shopInFrame(ms: TMesh, cols: Collider[], o: ShopOpts, frame: THREE.Matr
   cols.push({ kind: 'box', pos: [c.x, c.y, c.z], half: [o.w / 2, o.eave / 2, o.d / 2], rotY: ry });
 }
 
-/** build the town and add it to the game (call before the opening; it is where the game starts) */
-export async function installTown(game: { addPlace(p: Place): void; scene: THREE.Scene }): Promise<Town> {
-  const t = await buildTown();
-  game.addPlace(t);
-  (game as unknown as { town?: Town }).town = t;
-  return t;
+/** build the town and add it to the game, once (call before the opening; it is where the game starts). Safe to
+ *  call from main.ts's boot queue and from the opening at the same time: both get the same town */
+export function installTown(game: { addPlace(p: Place): void; scene: THREE.Scene }): Promise<Town> {
+  const g = game as unknown as { town?: Town; townP?: Promise<Town> };
+  if (g.town) return Promise.resolve(g.town);
+  g.townP ??= buildTown().then((t) => { game.addPlace(t); g.town = t; return t; });
+  return g.townP;
 }

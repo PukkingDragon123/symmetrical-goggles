@@ -98,8 +98,9 @@ export function installDread(g: Game, W: StoryWorld, radio: THREE.Object3D | nul
       id: 'stove',
       when: (gg) => has(gg, 'bedroll') && !has(gg, 'ending') && away > 240 && near(gg, SPOTS.cabin.x, SPOTS.cabin.z, 14),
       run: (gg) => {
-        const st = gg.stove as unknown as { fuel: number; lit: boolean; light?: () => boolean };
+        const st = gg.stove as unknown as { fuel: number; lit: boolean; kindling?: number; light?: () => boolean };
         st.fuel = Math.max(st.fuel, 4);
+        st.kindling = Math.max(st.kindling ?? 0, 0.6);
         if (!st.lit) st.light?.();
         setTimeout(() => think('The stove\'s going. I didn\'t light it. ...The kettle\'s warm. His chair is pulled up to it.', 6), 600);
       },

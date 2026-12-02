@@ -333,6 +333,12 @@ def extras(g, rec, nodes):
     # rain barrel at the back right corner under the eave
     P.place('cabin_shell', 'Barrel_01', W / 2 + 0.75, 0.0, -D / 2 - 0.35, ry=0.4, s=1.0)
     rec.box(W / 2 + 0.75, 0.45, -D / 2 - 0.35, 0.3, 0.45, 0.3)
+    P.place('cabin_shell', 'watering_can_metal_01', W / 2 + 1.15, 0.0, -D / 2 - 0.1, ry=2.0, s=0.9)
+    # mossy boulders at the clearing's edge, an old stump and a dead trunk
+    P.place('cabin_shell', 'rock_moss_set_01', -8.5, -0.15, -7.5, ry=0.8, s=0.55)
+    P.place('cabin_shell', 'tree_stump_01', 9.5, -0.08, -4.5, ry=1.3, s=0.8)
+    P.place('cabin_shell', 'dead_tree_trunk', 7.0, 0.0, 6.0, ry=0.3, s=1.0)
+    rec.box(7.0, 0.13, 6.0, 1.5, 0.13, 0.15, 0.3)
     # the ladder leaning on the back wall, the jerry can, a crate
     P.place('cabin_shell', 'wooden_ladder', -1.0, 0.0, -D / 2 - R - 0.45, ry=math.pi, rx=-0.28, s=1.6)
     P.place('cabin_shell', 'metal_jerrycan', W / 2 + 0.55, 0.0, 1.8, ry=1.2, s=0.95)

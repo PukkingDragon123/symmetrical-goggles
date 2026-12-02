@@ -166,9 +166,9 @@ function grime(m: THREE.MeshStandardMaterial): void {
           float clean = wsd * max(tkArc(w, vec2(0.36, 1.2)), tkArc(w, vec2(-0.2, 1.2)));
           float n = tkN(vTk * 38.0) * 0.6 + tkN(vTk * 7.0) * 0.4;
           float edge = smoothstep(0.52, 0.7, abs(vTk.x)) * wsd + smoothstep(1.5, 1.62, vTk.y) + smoothstep(0.75, 0.62, vTk.z) * 0.35;
-          float dust = clamp(((0.25 + 0.75 * n) * (1.0 - clean * 0.85) + edge * 0.6) * uDust, 0.0, 1.0);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.6, 0.55, 0.47), dust * 0.6);
-          diffuseColor.a = clamp(diffuseColor.a + dust * 0.17, 0.0, 0.6);
+          float dust = clamp(((0.15 + 0.6 * n) * (1.0 - clean * 0.9) + edge * 0.7) * uDust, 0.0, 1.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.46, 0.4), dust * 0.45);
+          diffuseColor.a = clamp(diffuseColor.a + dust * 0.075, 0.0, 0.32);
         }`);
   };
   const key = m.customProgramCacheKey.bind(m);
@@ -353,12 +353,12 @@ export class Truck {
         if (hit) return hit;
         let res: THREE.Material = sm;
         if (sm.name === 'glass') {
-          sm.transparent = true; sm.opacity = 0.16; sm.depthWrite = false; sm.roughness = 0.08; sm.metalness = 0;
+          sm.transparent = true; sm.opacity = 0.1; sm.depthWrite = false; sm.roughness = 0.08; sm.metalness = 0;
           sm.color.setRGB(0.62, 0.68, 0.68); sm.side = THREE.DoubleSide; sm.envMapIntensity = 0.6;
           grime(sm);
         } else if (sm.name === 'paint') {
-          // faded bush green, a shade lighter where the sun has had it
-          sm.color.setRGB(0.2, 0.29, 0.21); sm.roughness = 0.55; sm.metalness = 0.15;
+          // a deep, sun-faded bush green
+          sm.color.setRGB(0.07, 0.115, 0.075); sm.roughness = 0.5; sm.metalness = 0.1;
           weather(sm, 'paint');
         } else if (sm.name === 'trim' || sm.name === 'steel' || sm.name === 'cable' || sm.name === 'hook_red') {
           if (sm.name === 'trim') sm.userData.keepGloss = true;   // the chrome bullbar, the roll bar, the steps
@@ -746,7 +746,10 @@ export class Truck {
   /** the cab (install.ts) animates the hand to the key / lever; without it these act at once */
   onWantStart: (() => void) | null = null;
   onWantShift: ((g: 'P' | 'R' | 'N' | 'D' | '2' | '1') => void) | null = null;
-  private requestShift(g: 'P' | 'R' | 'N' | 'D' | '2' | '1'): void { if (this.onWantShift) this.onWantShift(g); else this.shift(g); }
+  private requestShift(g: 'P' | 'R' | 'N' | 'D' | '2' | '1'): void {
+    if (this.cab?.wantGear) return;   // the hand is already on the lever
+    if (this.onWantShift) this.onWantShift(g); else this.shift(g);
+  }
 
   /** a hard contact from the sim: dents, sounds, the load, the camera */
   private onImpact(speed: number, point: THREE.Vector3, normal: THREE.Vector3, landing: boolean): void {

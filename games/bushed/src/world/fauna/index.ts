@@ -120,7 +120,7 @@ export function installFauna(game: GameLike): Fauna {
       for (let k = 0; k < 10 && n < out.length; k++) {
         const b = br[(Math.random() * br.length) | 0];
         if (b.len < 0.6 || b.base.y < 1.4) continue;
-        const u = 0.3 + Math.random() * 0.5, dl = Math.hypot(b.dir.x, b.dir.y, b.dir.z) || 1;
+        const u = 0.5 + Math.random() * 0.45, dl = Math.hypot(b.dir.x, b.dir.y, b.dir.z) || 1;
         const lx = b.base.x + b.dir.x / dl * b.len * u, ly = b.base.y + b.dir.y / dl * b.len * u + b.r * (1 - u) * 0.9, lz = b.base.z + b.dir.z / dl * b.len * u;
         const p = out[n++]; p.x = ref.x + lx * cs + lz * sn; p.y = ref.y + ly; p.z = ref.z - lx * sn + lz * cs; p.kind = 'branch';
       }

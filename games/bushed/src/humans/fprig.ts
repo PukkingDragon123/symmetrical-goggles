@@ -51,7 +51,8 @@ function partsFor(look: HumanLook): Parts {
   // an outdoorsman's hands: weathered, a shade darker and warmer than the face's base tone
   const tan = new THREE.Color(skin.r * 0.8, skin.g * 0.69, skin.b * 0.6);
   const hands = handGeometry({ dims, bi, color: tan, glove: false, mirror });
-  const gloves = g ? handGeometry({ dims, bi, color: rgbC(g.col), glove: true, mirror }) : null;
+  // worn work leather: a shade darker and browner than the painted swatch, so it never reads as skin
+  const gloves = g ? handGeometry({ dims, bi, color: rgbC(g.col).multiply(new THREE.Color(0.74, 0.64, 0.52)), glove: true, mirror }) : null;
   const parts: Parts = { human, dims, sleeves, hands, gloves, skinMat: skinMaterial(new THREE.Color(1, 1, 1)), gloveMat: g ? gloveMaterial(new THREE.Color(1, 1, 1)) : null, mat };
   cache.set(key, parts);
   return parts;

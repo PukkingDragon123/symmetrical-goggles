@@ -420,8 +420,10 @@ export class Birds {
     b.called -= dt;
     if (b.called <= 0) {
       let every = 0;
-      if (b.kind === 'chickadee') every = hz > 6 && hz < 18.5 ? rnd(5, 14) : 0;
-      else if (b.kind === 'jay') every = rnd(10, 25);
+      // r7-wild: the dawn chorus (calls come three times as often at first light), quiet hot afternoons
+      const chorus = hz > 4.5 && hz < 8 ? 3 : hz > 13 && hz < 16 ? 0.6 : hz > 18 && hz < 20.5 ? 1.5 : 1;
+      if (b.kind === 'chickadee') every = hz > 5 && hz < 19.5 ? rnd(5, 14) / chorus : 0;
+      else if (b.kind === 'jay') every = hz > 5 && hz < 20 ? rnd(10, 25) / chorus : 0;
       else if (b.kind === 'raven') every = b.state === 'circle' ? rnd(4, 9) : rnd(8, 25);
       else if (b.kind === 'loon') every = (hz > 19 || hz < 2.5) ? rnd(18, 45) : hz < 7.5 ? rnd(30, 70) : 0;
       if (every > 0 && dist < 120) {

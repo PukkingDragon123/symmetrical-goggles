@@ -34,7 +34,7 @@ const css = `
 #talk-fx .dof { position: absolute; inset: 0; backdrop-filter: blur(5px) saturate(.9); -webkit-backdrop-filter: blur(5px) saturate(.9); }
 #talk-fx .bar { position: absolute; left: 0; right: 0; height: max(56px, calc((100vh - 100vw / 2.39) / 2)); background: #050403; transform: scaleY(0); }
 #talk-fx .bar.t { top: 0; transform-origin: top; } #talk-fx .bar.b { bottom: 0; transform-origin: bottom; }
-body.talk-closeup #hotbar, body.talk-closeup #hud-dot, body.talk-closeup .bobj, body.talk-closeup .bobjm, body.talk-closeup .ft.label, body.talk-closeup .ft.toast { opacity: 0 !important; transition: opacity .3s; }
+body.talk-closeup #hotbar, body.talk-closeup #hud-dot, body.talk-closeup .bobj, body.talk-closeup .bobjm, body.talk-closeup .ft.label, body.talk-closeup .ft.toast, body.talk-closeup .ft.speech, body.talk-closeup .ft.pop { opacity: 0 !important; transition: opacity .3s; }
 `;
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -459,12 +459,36 @@ export class CloseUp {
     const L = _w.length();
     if (L < 1e-3) return 1;
     _w.multiplyScalar(1 / L);
-    let hit = null;
-    try { hit = physics.ray(subject, _w, L, SOLID); } catch { hit = null; }
-    if (!hit) return 1;
-    const keep = Math.max(0.25, hit.toi - 0.15) / L;
+    let toi = Infinity;
+    // inside a building, what the lens would SEE in the way (a place's own meshes: walls, shelves, beams), not its
+    // colliders (an invisible barrier keeps you out from behind the counter, and must not shove the camera into
+    // the storekeeper's face); outdoors, the world's solid colliders (trunks, rocks, the ground)
+    const place = this.placeAround(subject);
+    if (place) {
+      this.ray.set(subject, _w); this.ray.near = 0.05; this.ray.far = L;
+      this.hits.length = 0;
+      this.ray.intersectObject(place, true, this.hits);
+      for (const h of this.hits) if (h.distance < toi && seen(h.object)) { toi = h.distance; break; }
+    } else {
+      try { const hit = physics.ray(subject, _w, L, SOLID); if (hit) toi = hit.toi; } catch { /* no physics */ }
+    }
+    if (!isFinite(toi)) return 1;
+    const keep = Math.max(0.25, toi - 0.15) / L;
     want.sub(subject).multiplyScalar(Math.min(1, keep)).add(subject);
     return keep;
+  }
+  private ray = new THREE.Raycaster();
+  private hits: THREE.Intersection[] = [];
+  /** the building group a point is in or right by (the store, the cabin), if any */
+  private placeAround(p: THREE.Vector3): THREE.Object3D | null {
+    const g = this.g as unknown as { store?: { group: THREE.Group } | null; cabin?: { group: THREE.Group } | null };
+    for (const pl of [g.store, g.cabin]) {
+      const grp = pl?.group;
+      if (!grp) continue;
+      const b = (grp.userData.__bounds as THREE.Box3 | undefined) ?? (grp.userData.__bounds = new THREE.Box3().setFromObject(grp).expandByScalar(1.5));
+      if (b.containsPoint(p)) return grp;
+    }
+    return null;
   }
 
   // ------------------------------------------------------------------------------------------------ every frame
@@ -593,9 +617,9 @@ export class CloseUp {
         // the sharp ellipse: about a head and shoulders at the focus distance
         const d = Math.max(0.3, this.focus.distanceTo(cam.position));
         const frac = 0.34 / (2 * d * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2));
-        const ry = THREE.MathUtils.clamp(frac * 100 * 1.15, 9, 60), rx = THREE.MathUtils.clamp(ry * 0.8 * (innerHeight / innerWidth), 6, 50);
+        const ry = THREE.MathUtils.clamp(frac * 100 * 1.25, 10, 140), rx = THREE.MathUtils.clamp(ry * 0.85 * (innerHeight / innerWidth), 7, 110);
         const r = this.isCreature ? '30% 34%' : `${rx.toFixed(1)}% ${ry.toFixed(1)}%`;
-        const mask = `radial-gradient(ellipse ${r} at ${x}% ${y}%, transparent 55%, rgba(0,0,0,.6) 80%, black 100%)`;
+        const mask = `radial-gradient(ellipse ${r} at ${x}% ${y}%, transparent 60%, rgba(0,0,0,.6) 82%, black 100%)`;
         if (mask !== this.lastMask) { this.lastMask = mask; this.dofEl.style.maskImage = mask; this.dofEl.style.setProperty('-webkit-mask-image', mask); }
         const o = Math.min(1, e * 1.4).toFixed(2);
         if (this.dofEl.style.opacity !== o) this.dofEl.style.opacity = o;
@@ -605,6 +629,16 @@ export class CloseUp {
 }
 
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+const _bs = new THREE.Sphere();
+/** something the lens would really be stopped by: drawn, and bigger than a jar on a shelf */
+function seen(o: THREE.Object3D): boolean {
+  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false;
+  const m = o as THREE.Mesh;
+  if (!m.isMesh || !m.geometry) return false;
+  if (!m.geometry.boundingSphere) m.geometry.computeBoundingSphere();
+  _bs.copy(m.geometry.boundingSphere!).applyMatrix4(m.matrixWorld);
+  return _bs.radius > 0.35;
+}
 
 /** a person's eyes: a little above the head joint, a little forward */
 function headEye(m: HumanModel, out: THREE.Vector3): THREE.Vector3 {

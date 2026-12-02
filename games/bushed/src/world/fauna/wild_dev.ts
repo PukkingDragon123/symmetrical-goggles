@@ -31,7 +31,7 @@ const WATER_Y = 0;
 const LAKE = { x: 45, z: -10, r: 30 };
 function heightAt(x: number, z: number): number {
   const d = Math.hypot(x - LAKE.x, z - LAKE.z) / LAKE.r;
-  const shore = d < 1.15 ? -1.6 * Math.min(1, (1.15 - d) / 0.45) : 0;
+  const shore = d < 1.15 ? -2.7 * Math.min(1, (1.15 - d) / 0.5) : 0;
   return 0.6 + shore + Math.sin(x * 0.07) * 0.25 + Math.cos(z * 0.05 + x * 0.02) * 0.3;
 }
 {
@@ -88,7 +88,7 @@ const branches = (x: number, z: number, r: number, out: Perch[]) => {
     const br = s.model.branches, cs = Math.cos(s.rotY), sn = Math.sin(s.rotY);
     for (let k = 0; k < 10 && n < out.length && br.length; k++) {
       const b = br[(Math.random() * br.length) | 0]; if (b.len < 0.6 || b.base.y < 1.4) continue;
-      const u = 0.3 + Math.random() * 0.5, dl = b.dir.length() || 1;
+      const u = 0.55 + Math.random() * 0.4, dl = b.dir.length() || 1;
       const lx = b.base.x + b.dir.x / dl * b.len * u, ly = b.base.y + b.dir.y / dl * b.len * u + b.r * (1 - u) * 0.9, lz = b.base.z + b.dir.z / dl * b.len * u;
       const p = out[n++]; p.x = s.x + lx * cs + lz * sn; p.y = s.y + ly; p.z = s.z - lx * sn + lz * cs; p.kind = 'branch';
     }
@@ -151,6 +151,11 @@ async function cervid(species: 'deer' | 'moose', male: boolean, x: number, z: nu
 function spawnFlock(id: string, n = 1) { flocks.forced = { ...(flocks.forced ?? {}), [id]: n }; }
 function spawnBeast(kind: BeastKind, n = 1) { beasts.forced = { ...(beasts.forced ?? {}), [kind]: n }; }
 
-const api = { ready: false, step, shot, flocks, beasts, birds, player, fw, btw, bw, scene, camera, cervid, cervids, spawnFlock, spawnBeast, heightAt, LAKE, stands, paintsSettled };
+function light(mode: 'day' | 'dusk' | 'night') {
+  const L = { day: [0x9fb4c4, 1.1, 2.6, 0xfff0d8], dusk: [0x8a7a8a, 0.7, 1.3, 0xffa060], night: [0x1a2230, 0.35, 0.25, 0x8aa0d0] }[mode] as [number, number, number, number];
+  (scene.background as THREE.Color).setHex(L[0]); (scene.fog as THREE.Fog).color.setHex(L[0]);
+  hemi.intensity = L[1]; sun.intensity = L[2]; sun.color.setHex(L[3]);
+}
+const api = { light, ready: false, step, shot, flocks, beasts, birds, player, fw, btw, bw, scene, camera, cervid, cervids, spawnFlock, spawnBeast, heightAt, LAKE, stands, paintsSettled };
 (window as unknown as { __wild: typeof api }).__wild = api;
 Promise.all([beastAssetsAsync(), birds.load()]).then(() => { api.ready = true; });

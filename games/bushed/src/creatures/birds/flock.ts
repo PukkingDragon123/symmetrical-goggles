@@ -137,6 +137,7 @@ export class Flocks {
     a.st = 0; a.next = rnd(0.5, 3); a.t = rnd(0, 10); a.seed = Math.random(); a.vel.set(0, 0, 0);
     a.fold = 1; a.foldGoal = 1; a.amp = 0; a.lift = 0; a.pitch = 0; a.roll = 0; a.hy = a.hp = a.hyG = a.hpG = 0;
     a.called = rnd(2, 15); a.flushDelay = -1; a.hasDest = false; a.leaving = false; a.prey = 0; a.far = 0;
+    const r = Math.cbrt(Math.max(1, sp.group[1])) * 0.9; a.off.set(rnd(-r, r), rnd(-r, r) * 0.5, rnd(-r, r));
     a.scale = sp.life === 'duckling' ? rnd(0.85, 1.15) : rnd(0.92, 1.08);
     this.agents.push(a);
     return a;
@@ -620,7 +621,7 @@ export class Flocks {
     const v = this._v, want = this._w;
     // where to: the destination, or with the flock toward its goal (keeping its place in the ball)
     if (!a.hasDest) {
-      if (g.members.length > 2 && g.mode !== 'rest' && !a.leaving) { a.tgt.copy(g.goal); }
+      if (g.members.length > 2 && g.mode !== 'rest' && !a.leaving) { a.tgt.copy(g.goal).add(a.off); }
     } else if (a.dest.kind === 'ground' || a.dest.kind === 'branch' || a.dest.kind === 'top' || a.dest.kind === 'water' || a.dest.kind === 'shallows') a.tgt.set(a.dest.x, a.dest.y, a.dest.z);
     if (a.prey === 2 && a.st > 0.7) a.prey = 0;     // the waxwing's sally: out, snap, back
     v.subVectors(a.tgt, a.pos);
@@ -634,15 +635,21 @@ export class Flocks {
     if (a.st < 0.35) want.y = Math.max(want.y, s.life === 'heron' || s.life === 'duck' ? 1.4 : 2.8);
     // a flock: steer apart from close neighbours and along with the rest
     if (g.members.length > 2 && (s.life === 'flock' || s.life === 'ground' || s.life === 'corvid')) {
-      let sx = 0, sy = 0, sz = 0, ax = 0, az = 0, n = 0;
+      // the flock: apart from the nearest, along with the rest, and in toward the middle (a tight, turning ball)
+      let sx = 0, sy = 0, sz = 0, ax = 0, ay = 0, az = 0, cx = 0, cy = 0, cz = 0, n = 0;
       for (const o of g.members) {
         if (o === a || o.state !== 'fly') continue;
         const dx = a.pos.x - o.pos.x, dy = a.pos.y - o.pos.y, dz = a.pos.z - o.pos.z, d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 < 0.8) { const k = 1 / Math.max(0.05, d2); sx += dx * k; sy += dy * k; sz += dz * k; }
-        if (d2 < 36) { ax += o.vel.x; az += o.vel.z; n++; }
+        if (d2 < 0.6) { const k = 1 / Math.max(0.05, d2); sx += dx * k; sy += dy * k; sz += dz * k; }
+        if (d2 < 100) { ax += o.vel.x; ay += o.vel.y; az += o.vel.z; cx += o.pos.x; cy += o.pos.y; cz += o.pos.z; n++; }
       }
-      want.x += clamp(sx, -6, 6) * 0.25; want.y += clamp(sy, -4, 4) * 0.2; want.z += clamp(sz, -6, 6) * 0.25;
-      if (n && dh > 4) { want.x = want.x * 0.75 + ax / n * 0.25; want.z = want.z * 0.75 + az / n * 0.25; }
+      want.x += clamp(sx, -6, 6) * 0.3; want.y += clamp(sy, -4, 4) * 0.25; want.z += clamp(sz, -6, 6) * 0.3;
+      if (n && dh > 3) {
+        const coh = 0.9;
+        want.x = want.x * 0.6 + ax / n * 0.4 + (cx / n - a.pos.x) * coh;
+        want.y = want.y * 0.7 + ay / n * 0.3 + (cy / n - a.pos.y) * coh * 0.6;
+        want.z = want.z * 0.6 + az / n * 0.4 + (cz / n - a.pos.z) * coh;
+      }
     }
     // the style: finches bound (bursts of flaps and closed-wing dips), the rest flap or flap-and-glide
     let flapping = true;
@@ -665,7 +672,9 @@ export class Flocks {
     // the flare: nose up, wings beating hard, as it comes in
     const flare = !a.leaving && a.hasDest && dd < 2.2 ? 1 - dd / 2.2 : 0;
     a.pitch = damp(a.pitch, -Math.atan2(a.vel.y, Math.max(hs, 0.6)) * 0.55 - flare * 0.7, 6, dt);
-    a.amp = flapping || flare > 0 ? 0.95 + flare * 0.3 : 0.05;
+    // wingbeat depth: deep in small birds, shallower in the big ones (a crow's rowing beat, a heron's slow bow)
+    const depth = s.shape.len < 0.13 ? 0.95 : s.life === 'duck' ? 0.75 : 0.62;
+    a.amp = flapping || flare > 0 ? depth + flare * 0.25 : 0.05;
     a.lift = flapping ? 0 : (s.life === 'raptor' || s.life === 'corvid' || s.life === 'owl' ? 0.1 : 0.02);
     a.phase += s.hz * TAU * dt * (flapping ? 1 : 0.15) * (1 + flare * 0.4) * (s.life === 'duck' ? 1.25 : 1);
     a.hyG = 0; a.hpG = s.life === 'heron' ? -0.9 : 0;           // the heron folds its neck back in flight

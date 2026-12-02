@@ -263,7 +263,7 @@ export class Cab {
   radio: TruckRadio | null = null;
   /** the backlight level (0..1), follows the lamps and the dark */
   backlight = 0;
-  private wantGear: Gear | null = null;
+  wantGear: Gear | null = null;
   private wantGearT = 0;
 
   constructor(readonly t: Truck) {
@@ -404,7 +404,7 @@ export class Cab {
     const kn = this.add(turned([[0.0, -0.012], [0.012, -0.01], [0.014, 0.0], [0.013, 0.02], [0.0, 0.026]], 20), knobM, leverArm, new THREE.Vector3(-0.2, 0.032, 0));
     kn.rotation.y = -Math.PI / 2;
     this.lever = leverArm;
-    const leverHit = this.hitBox(leverArm, 0.2, 0.05, 0.05, new THREE.Vector3(-0.13, 0.02, 0));
+    const leverHit = this.hitBox(leverArm, 0.1, 0.045, 0.045, new THREE.Vector3(-0.17, 0.028, 0));
     this.ctl({
       name: 'lever', hit: leverHit, hand: 'R', reachAt: lever.position.clone().add(new THREE.Vector3(-0.19, 0.03, 0.0).applyQuaternion(colQ)), glow: [knobM],
       label: () => `Gear: ${T.phys.gear}  (drag / scroll)`,
@@ -430,7 +430,7 @@ export class Cab {
       click: () => this.setIndicator(T.indicator ? 0 : -1),
     });
     // the horn: the wheel's centre pad
-    const hornHit = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), HIT_MAT);
+    const hornHit = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), HIT_MAT);
     hornHit.position.copy(hub).addScaledVector(ax, 0.03); hornHit.visible = false; this.group.add(hornHit);
     this.ctl({ name: 'horn', hit: hornHit, hand: 'R', reachAt: hub.clone().addScaledVector(ax, 0.05), label: () => 'Horn', hold: (on) => this.horn(on) });
 
@@ -494,7 +494,7 @@ export class Cab {
       click: () => { T.phys.handbrake = !T.phys.handbrake; audio.play(T.phys.handbrake ? 'veh_handbrake_on' : 'veh_handbrake_off', { pos: T.root.position, vol: 0.6 }); } });
 
     // ---- the radio in the centre stack ------------------------------------------------------------------------
-    const rd = new THREE.Group(); rd.position.set(0.0, 0.985, 0.838); rd.rotation.set(0.08, Math.PI, 0); this.group.add(rd);
+    const rd = new THREE.Group(); rd.position.set(0.0, 0.985, 0.818); rd.rotation.set(0.08, Math.PI, 0); this.group.add(rd);
     this.add(slab(0.186, 0.056, 0.03, 0.004, 0.002), this.mat(0x1c1b1a, 0.55, 0.2, 'cab_radio'), rd);
     const rf = new THREE.CanvasTexture(radioCanvas(false)); rf.colorSpace = THREE.SRGBColorSpace; rf.anisotropy = 8;
     const rg = new THREE.CanvasTexture(radioCanvas(true)); rg.colorSpace = THREE.SRGBColorSpace;
@@ -526,16 +526,16 @@ export class Cab {
 
     // ---- the phone cradle: a clamp on a short arm on the dash top, right of the cluster --------------------------
     const pc = new THREE.Group();
-    const at = new THREE.Vector3(0.105, 1.335, 0.83);
+    const at = new THREE.Vector3(0.1, 1.205, 0.79);
     pc.position.copy(at);
     const eye = new THREE.Vector3(...T.tmeta.anchors.driverEye);
     pc.quaternion.setFromRotationMatrix(_m.lookAt(eye, at, new THREE.Vector3(0, 1, 0)));  // local +z toward the eye
     this.group.add(pc);
     const cm = this.mat(0x161616, 0.55, 0, 'cab_cradle');
-    // the arm and its suction foot (in the truck frame)
-    const foot = this.add(turned([[0, 0], [0.03, 0], [0.032, 0.006], [0.012, 0.016], [0.008, 0.05], [0, 0.05]], 20), cm, this.group, new THREE.Vector3(at.x, 1.212, at.z + 0.02));
-    foot.rotation.x = -Math.PI / 2;
-    this.add(new THREE.CylinderGeometry(0.006, 0.007, 0.08, 10), cm, this.group, new THREE.Vector3(at.x, 1.262 + 0.02, at.z + 0.012));
+    // the clip on the vent louvres behind it and a short ball-joint stem (in the truck frame)
+    this.add(slab(0.04, 0.016, 0.03, 0.004, 0.002), cm, this.group, new THREE.Vector3(at.x, at.y - 0.01, 0.84));
+    const stem = this.add(new THREE.CylinderGeometry(0.006, 0.007, 0.05, 10), cm, this.group, new THREE.Vector3(at.x, at.y - 0.005, 0.815));
+    stem.rotation.x = Math.PI / 2;
     // the holder: a back plate and two spring jaws (sized for a 75 x 155 mm phone, portrait)
     this.add(slab(0.07, 0.12, 0.006, 0.01, 0.002), cm, pc, new THREE.Vector3(0, 0, -0.008));
     for (const s of [1, -1]) {
@@ -568,7 +568,7 @@ export class Cab {
   /** shift one detent along P R N D 2 1 (+1 = toward 1) */
   stepGear(d: number): void {
     const T = this.t;
-    const i = GEARS.indexOf(T.phys.gear as Gear);
+    const i = GEARS.indexOf((this.wantGear ?? T.phys.gear) as Gear);
     const n = clamp(i + d, 0, GEARS.length - 1);
     if (n === i) return;
     this.shiftTo(GEARS[n]);
@@ -576,7 +576,7 @@ export class Cab {
   /** the hand moves the lever, then the box engages */
   shiftTo(g: Gear): void {
     const T = this.t;
-    if (T.phys.gear === g) return;
+    if ((this.wantGear ?? T.phys.gear) === g) return;
     if (g === 'P' && Math.abs(T.phys.v) > 1.2) { hud.say('<i>Not while it\'s rolling.</i>', 1.2); return; }
     this.hands?.reach('R', this.controls.find((c) => c.name === 'lever')!.reachAt, 0.55);
     this.wantGear = g; this.wantGearT = 0.18;
@@ -682,7 +682,7 @@ export class Cab {
       if (this.wantGearT <= 0) { T.shift(this.wantGear); this.wantGear = null; }
     }
     const gi = GEARS.indexOf((this.wantGear ?? P.gear) as Gear);
-    this.leverA = damp(this.leverA, -gi * 0.105 + 0.25, 16, dt);
+    this.leverA = damp(this.leverA, -gi * 0.1 - 0.12, 16, dt);
     this.lever.rotation.z = this.leverA;
     if (this.prnd.cur !== P.gear) {
       this.prnd.cur = P.gear as Gear;

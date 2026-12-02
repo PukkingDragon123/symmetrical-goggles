@@ -127,10 +127,9 @@
   "name": "roadruts",
   "tile": 4.0,
   "px": 1024,
-  "source": "gravel_ground_01 + forest_ground_04 + forrest_ground_01",
+  "source": "gravel_ground_01 + gravel_ground_01 + forrest_ground_01",
   "url": "https://polyhaven.com/a/gravel_ground_01",
   "authors": [
-   "Rico Cilliers",
    "Rob Tuytel"
   ],
   "licence": "CC0",

@@ -142,6 +142,22 @@ export class Renderer {
   private prevCamDir = new THREE.Vector3();
   private hasPrev = false;
   private velRT!: THREE.WebGLRenderTarget;
+  // eye adaptation: this frame's mean log luminance (1 x 1) and the adapted value (ping-pong)
+  private lumNow: THREE.WebGLRenderTarget;
+  private lumA: THREE.WebGLRenderTarget;
+  private lumB: THREE.WebGLRenderTarget;
+  private mLum: THREE.ShaderMaterial;
+  private mAdapt: THREE.ShaderMaterial;
+  private lumFresh = true;
+  /**
+   * eye adaptation (the full-resolution look): the exposure follows the scene's mean brightness part of the way, so
+   * the deep forest at dusk is not a black hole and an open lake at noon does not burn. `adapt` 0..1 = how much of
+   * the way (0 = off: the time-of-day exposure alone), `adaptSpeed` per second (captures set it high to settle at
+   * once), `adaptKey` = the mean luminance the time-of-day exposures were tuned for
+   */
+  adapt = 0.55;
+  adaptSpeed = 1.1;
+  adaptKey = 0.085;
   private mVel: THREE.ShaderMaterial;
   private velCam = new THREE.PerspectiveCamera();
   private velScene = new THREE.Scene();
@@ -352,6 +368,7 @@ export class Renderer {
       fragmentShader: /* glsl */`
         uniform sampler2D tColor; uniform sampler2D tDepth; uniform sampler2D tShaft; uniform sampler2D tBloom; uniform sampler2D tBloom2;
         uniform sampler2D tBloom3; uniform sampler2D tVol; uniform sampler2D tProbe; uniform float uVolOn;
+        uniform sampler2D tLum; uniform float uAdapt; uniform float uAdaptKey; uniform float uAdaptMax;
         uniform vec2 uRes; uniform float uTime; uniform float uFrame; uniform vec2 uWindDir; uniform float uWind;
         uniform mat4 uInvProj; uniform mat4 uCamWorld; uniform mat4 uViewProj; uniform vec3 uCamPos; uniform float uNear; uniform float uFar;
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uFogCol; uniform vec3 uLightDir; uniform vec3 uLightCol; uniform vec4 uLake;
@@ -459,7 +476,7 @@ export class Renderer {
             vec3 refl = probe(r);
             // the sun's own reflection: a hot core and a soft glitter path (the probe is too coarse to hold the disc)
             float smu = max(dot(r, uSunDir), 0.0);
-            refl += uSunCol * (pow(smu, 1400.0) * 14.0 + pow(smu, 90.0) * 0.35) * smoothstep(-0.02, 0.05, uSunDir.y);
+            refl += uSunCol * (pow(smu, 2400.0) * 12.0 + pow(smu, 260.0) * 0.12) * smoothstep(-0.02, 0.05, uSunDir.y);
             // screen-space march for the treeline, the cabin, the far shore
             float t = 0.6;
             float hitK = 0.0; vec3 hitC = vec3(0.0);
@@ -509,6 +526,11 @@ export class Renderer {
           col += vec3(1.0, 0.95, 0.85) * uFlash;
 
           col *= uExposure;
+          // eye adaptation: part of the way toward the tuned mean brightness, within two stops either way
+          if (uAdapt > 0.0) {
+            float lm = exp2(texture2D(tLum, vec2(0.5)).r);
+            col *= clamp(pow(uAdaptKey / max(lm * uExposure, 1e-4), uAdapt), 0.55, uAdaptMax);
+          }
           // contrast in log space around mid grey (the shoulder handles the highlights)
           col = 0.18 * pow(max(col, vec3(1e-5)) / 0.18, vec3(uCon));
           col = filmic(col);
@@ -543,6 +565,7 @@ export class Renderer {
       uniforms: {
         tColor: { value: null }, tDepth: { value: null }, tShaft: { value: null }, tBloom: { value: null }, tBloom2: { value: null },
         tBloom3: { value: null }, tVol: { value: null }, tProbe: { value: null }, uVolOn: { value: 1 },
+        tLum: { value: null }, uAdapt: { value: 0 }, uAdaptKey: { value: 0.16 }, uAdaptMax: { value: 2.4 },
         uRes: { value: new THREE.Vector2() }, uTime: G.uTime, uFrame: { value: 0 }, uWindDir: G.uWindDir, uWind: G.uWindStrength,
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uViewProj: { value: new THREE.Matrix4() },
         uCamPos: { value: new THREE.Vector3() }, uNear: { value: 0.1 }, uFar: { value: 1000 },
@@ -637,6 +660,39 @@ export class Renderer {
       uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 } },
       depthTest: false, depthWrite: false,
     });
+    // eye adaptation: 64 taps of the HDR picture (centre-weighted, the viewmodel and very bright sky clipped) -> mean
+    // log2 luminance, then a temporal blend toward it
+    const rt1 = () => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: false });
+    this.lumNow = rt1(); this.lumA = rt1(); this.lumB = rt1();
+    this.mLum = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tColor; uniform sampler2D tDepth;
+        void main() {
+          float acc = 0.0, tw = 0.0;
+          for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
+            vec2 uv = (vec2(float(i), float(j)) + 0.5) / 8.0;
+            uv = 0.5 + (uv - 0.5) * 0.92;
+            if (texture2D(tDepth, uv).r < ${VM_DEPTH.toFixed(3)}) continue;
+            vec3 c = texture2D(tColor, uv).rgb;
+            float l = clamp(dot(c, vec3(0.2126, 0.7152, 0.0722)), 1e-4, 6.0);
+            vec2 d = (uv - 0.5) * vec2(1.6, 2.0);
+            float w = 1.0 - 0.6 * clamp(dot(d, d), 0.0, 1.0);
+            acc += log2(l) * w; tw += w;
+          }
+          gl_FragColor = vec4(tw > 0.0 ? acc / tw : -3.0, 0.0, 0.0, 1.0);
+        }`,
+      uniforms: { tColor: { value: null }, tDepth: { value: null } },
+      depthTest: false, depthWrite: false,
+    });
+    this.mAdapt = new THREE.ShaderMaterial({
+      vertexShader: VERT,
+      fragmentShader: /* glsl */`
+        uniform sampler2D tPrev; uniform sampler2D tNow; uniform float uRate;
+        void main() { gl_FragColor = vec4(mix(texture2D(tPrev, vec2(0.5)).r, texture2D(tNow, vec2(0.5)).r, uRate), 0.0, 0.0, 1.0); }`,
+      uniforms: { tPrev: { value: null }, tNow: { value: null }, uRate: { value: 1 } },
+      depthTest: false, depthWrite: false,
+    });
     this.quad = fsQuad(this.mComp);
     this.scene.add(this.quad);
     this.resize();
@@ -699,6 +755,13 @@ export class Renderer {
   trackMotion(obj: THREE.Object3D): void { this.tracked.add(obj); }
 
   get internalSize(): [number, number] { return [this.w, this.h]; }
+
+  /** debug: the adapted mean luminance (linear, before exposure); reads the GPU back, so not for every frame */
+  debugLum(): number {
+    const b = new Uint16Array(4);
+    this.gl.readRenderTargetPixels(this.lumA, 0, 0, 1, 1, b);
+    return Math.pow(2, THREE.DataUtils.fromHalfFloat(b[0]));
+  }
 
   private pass(mat: THREE.ShaderMaterial, target: THREE.WebGLRenderTarget | null): void {
     this.quad.material = mat;
@@ -941,6 +1004,19 @@ export class Renderer {
     const mbOn = motionBlur.on && motionBlur.strength > 0.01;
     const velOn = mbOn && this.velocityPass(world, camera);
 
+    // eye adaptation (full-resolution look only): measure, then blend toward it (a cut or a fresh start snaps)
+    const adaptOn = !this.lookPixel && this.adapt > 0;
+    if (adaptOn) {
+      this.mLum.uniforms.tColor.value = this.rt.texture; this.mLum.uniforms.tDepth.value = this.rt.depthTexture;
+      this.pass(this.mLum, this.lumNow);
+      const au = this.mAdapt.uniforms;
+      au.tPrev.value = this.lumA.texture; au.tNow.value = this.lumNow.texture;
+      au.uRate.value = this.lumFresh || !this.hasPrev ? 1 : 1 - Math.exp(-dt * this.adaptSpeed);
+      this.pass(this.mAdapt, this.lumB);
+      const t = this.lumA; this.lumA = this.lumB; this.lumB = t;
+      this.lumFresh = false;
+    }
+
     // sun on screen
     const sp = this.v3.copy(this.sunDir).multiplyScalar(1000).add(camera.position).project(camera);
     const sunUv = this.sunUv.set(sp.x * 0.5 + 0.5, sp.y * 0.5 + 0.5);
@@ -1015,6 +1091,10 @@ export class Renderer {
     u.uBloom.value = g.bloom; u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1);
     u.uQuant.value = this.lookPixel ? (g.quant > 0 ? g.quant : 48) : 0;
     u.uAerial.value = g.aerial ?? 0;
+    // (the night keeps its darkness: less adaptation and at most a stop and a half up)
+    const dark = G.uDarkness.value;
+    u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.4 * dark) : 0; u.uAdaptKey.value = this.adaptKey;
+    u.uAdaptMax.value = 2.4 - 0.6 * dark;
     u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width

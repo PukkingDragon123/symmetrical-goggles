@@ -133,6 +133,11 @@ export class TruckRadio {
 
   update(dt: number, hour: number, listenerInside: boolean): void {
     this.hour = hour;
+    // which station the dial sits on (the cab shows it even before the audio is unlocked)
+    let best: Station | null = null, bs = 0;
+    for (const s of STATIONS) { const k = this.signal(s); if (k > bs) { bs = k; best = s; } }
+    const powered = this.on && (this.t.running || this.t.cab?.keyPos !== 0);
+    this.stationName = powered && bs > 0.5 && best ? (best.name || '?') : '';
     if (!this.init()) return;
     const ctx = this.ctx!;
     this.at.getWorldPosition(_p);
@@ -142,13 +147,10 @@ export class TruckRadio {
     this.out!.gain.setTargetAtTime(on ? this.volume * 0.5 * muffle : 0, ctx.currentTime, 0.06);
     if (!on) {
       if (this.wasOn) { for (const s of this.songs.values()) { try { s.src?.stop(); } catch { /* */ } s.g.disconnect(); } this.songs.clear(); this.stopLine(); this.beepOff(); }
-      this.wasOn = false; this.stationName = '';
+      this.wasOn = false;
       return;
     }
     this.wasOn = true;
-    let best: Station | null = null, bs = 0;
-    for (const s of STATIONS) { const k = this.signal(s); if (k > bs) { bs = k; best = s; } }
-    this.stationName = bs > 0.5 && best ? (best.name || '?') : '';
     // static fills the gaps, a whisper of it under a strong station
     this.stat!.gain.setTargetAtTime(0.05 + (1 - bs) * 0.5, ctx.currentTime, 0.05);
     for (const s of STATIONS) if (s.kind === 'music') this.song(s.song!, this.signal(s));

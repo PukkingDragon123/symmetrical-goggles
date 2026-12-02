@@ -73,7 +73,7 @@ export function makeLake(): THREE.Mesh {
         diffuseColor.a = max(diffuseColor.a, max(foam * 0.8, scum * 0.85));
         diffuseColor.a = min(diffuseColor.a, 0.99);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(0.16 + 0.1 * wpat, 0.8, foam);`)
+        roughnessFactor = mix(0.34 + 0.12 * wpat, 0.8, foam);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 wnW = waterNormal(vWP.xz, 1.0 - foam);
         normal = normalize((viewMatrix * vec4(wnW, 0.0)).xyz);`)
@@ -84,7 +84,7 @@ export function makeLake(): THREE.Mesh {
           vec3 rr = reflect(vd, wnW);
           float s = max(dot(rr, uSunDirW), 0.0);
           float tw = wN(wxz * 9.0 + uTime * vec2(1.3, -0.9)) * wN(wxz * 23.0 - uTime * vec2(0.7, 1.1));
-          float sp = pow(s, 900.0) * 3.0 + pow(s, 140.0) * smoothstep(0.35, 0.6, tw) * 1.2 + pow(s, 24.0) * 0.025;
+          float sp = pow(s, 1600.0) * 2.5 + pow(s, 400.0) * smoothstep(0.45, 0.65, tw) * 0.9 + pow(s, 40.0) * 0.008;
           float camD = distance(vWP, cameraPosition);
           totalEmissiveRadiance += uSunColW * sp * (1.0 - foam) * smoothstep(0.05, 0.4, wdep) * smoothstep(0.0, 0.06, uSunDirW.y) * (0.6 + 0.4 * smoothstep(200.0, 20.0, camD));
         }`);

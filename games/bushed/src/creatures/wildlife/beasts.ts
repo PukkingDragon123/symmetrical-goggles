@@ -36,16 +36,16 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     paint: () => ({ style: 'fur', len: 0.045, bead: 0.006 }) },
   raccoon: {
     base: 'bear/bear.glb', scale: 0.33,
-    reshape: [{ bones: ['tail1', 'tail2'], scale: [1.8, 1.8, 5.5], move: [0, 0.03, 0] }, { bones: ['head'], scale: [0.92, 0.95, 1.05] }],
+    reshape: [{ bones: ['tail1', 'tail2'], scale: [2.6, 2.4, 8], move: [0, 0.05, 0] }, { bones: ['head'], scale: [0.92, 0.95, 1.05] }],
     paint: (b) => {
       const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
       return { style: 'fur', len: 0.04, bead: 0.005, coat: [
-        { col: C(0x8a8478), mode: 'lum', mid0: 0.12 },                                                                  // grizzled grey
-        { col: C(0x5a524a), mode: 'lum', mid0: 0.12, above: [b.min.y + H * 0.75, H * 0.08] },                           // darker back
-        { col: C(0xd8d2c4), mode: 'lum', mid0: 0.12, ellipsoid: [0, b.min.y + H * 0.62, b.max.z - L * 0.06, L * 0.08, H * 0.12, L * 0.07, 0.25] }, // pale muzzle
-        { col: C(0x141210), mode: 'set', k: 0.9, xband: [0.012, 0.05, 0.01], ellipsoid: [0, b.min.y + H * 0.7, b.max.z - L * 0.13, L * 0.12, H * 0.06, L * 0.05, 0.3] }, // the mask
-        { col: C(0x1a1816), mode: 'set', k: 0.85, rings: [0, b.min.y + H * 0.45, z0 + L * 0.24, 0, 0, -1, L * 0.08, 0.45], behind: [z0 + L * 0.24, 0.01] }, // tail rings
-        { col: C(0x2a2622), mode: 'lum', mid0: 0.12, below: [b.min.y + H * 0.18, H * 0.05] },                         // dark feet
+        { col: C(0x8a8478), mode: 'lum', mid0: 0.2 },                                                                   // grizzled grey
+        { col: C(0x55504a), mode: 'lum', mid0: 0.2, above: [b.min.y + H * 0.75, H * 0.08] },                            // darker back
+        { col: C(0xe4ded2), mode: 'set', k: 0.85, aroundEyes: [0.05, 0.045, 0.06, 0.35] },                              // the pale face...
+        { col: C(0x121010), mode: 'set', k: 0.95, aroundEyes: [0.032, 0.014, 0.022, 0.3] },                             // ...and the black mask
+        { col: C(0x1a1816), mode: 'set', k: 0.85, rings: [0, 0, z0 + L * 0.2, 0, 0, -1, L * 0.055, 0.45], behind: [z0 + L * 0.2, 0.01] }, // tail rings
+        { col: C(0x2a2622), mode: 'lum', mid0: 0.2, below: [b.min.y + H * 0.18, H * 0.05] },                          // dark feet
       ] };
     },
   },
@@ -55,7 +55,7 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     paint: (b) => {
       const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
       return { style: 'fur', len: 0.035, bead: 0.0045, coat: [
-        { col: C(0x5a3a22), mode: 'lum', mid0: 0.12 },                                                                     // rich brown
+        { col: C(0x3e2616), mode: 'lum', mid0: 0.42 },                                                                     // rich dark brown
         { col: C(0x2c2824), mode: 'set', k: 0.92, behind: [z0 + L * 0.2, 0.02] },                                         // the scaly paddle
         { col: C(0xc86a18), mode: 'set', k: 0.9, ellipsoid: [0, b.min.y + H * 0.47, b.max.z - L * 0.02, L * 0.025, H * 0.05, L * 0.03, 0.2] }, // orange incisors
       ] };
@@ -67,8 +67,8 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
     paint: (b) => {
       const H = b.max.y - b.min.y;
       return { style: 'hair', len: 0.05, bead: 0.004, coat: [
-        { col: C(0x2a2420), mode: 'lum', mid0: 0.12 },
-        { col: C(0xb8ac94), mode: 'lum', mid0: 0.12, k: 0.55, above: [b.min.y + H * 0.7, H * 0.08] },                   // pale quill tips over the back
+        { col: C(0x2a2420), mode: 'lum', mid0: 0.2 },
+        { col: C(0xb8ac94), mode: 'lum', mid0: 0.2, k: 0.55, above: [b.min.y + H * 0.7, H * 0.08] },                   // pale quill tips over the back
       ] };
     },
   },
@@ -669,16 +669,17 @@ function lodgeMesh(at: THREE.Vector3, w: BeastWorld): THREE.Object3D {
   let s = 1234 + Math.round(at.x * 7 + at.z * 3);
   const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const y0 = w.waterY - 0.4;
-  for (let i = 0; i < 70; i++) {
+  for (let i = 0; i < 130; i++) {
     const a = r() * TAU, u = Math.sqrt(r());
-    const rad = 2.4 * u, h = 1.3 * Math.sqrt(Math.max(0, 1 - u * u));
-    const len = 0.8 + r() * 1.6, thick = 0.025 + r() * 0.04;
+    const rad = 2.3 * u, h = 1.25 * Math.sqrt(Math.max(0, 1 - u * u));
+    const len = 0.6 + r() * 1.4, thick = 0.012 + r() * 0.028;
     const c = new THREE.Vector3(Math.sin(a) * rad, y0 + h, Math.cos(a) * rad);
     const dir = new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.6, r() - 0.5).normalize();
     const p0 = c.clone().addScaledVector(dir, -len / 2), p1 = c.clone().addScaledVector(dir, len / 2);
     const mid = c.clone().add(new THREE.Vector3(0, 0.05 * (r() - 0.5), 0));
     const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([p0, mid, p1]), 3, thick, 4, false);
-    const col = r() < 0.3 ? [0.78, 0.7, 0.55] : r() < 0.6 ? [0.42, 0.38, 0.33] : [0.3, 0.24, 0.18];
+    // weathered grey-brown sticks, a few freshly peeled pale ones, dark wet ones low down
+    const col = r() < 0.12 ? [0.42, 0.34, 0.22] : h < 0.4 ? [0.045, 0.036, 0.028] : r() < 0.6 ? [0.13, 0.11, 0.09] : [0.08, 0.065, 0.05];
     const n = geo.attributes.position.count, cc = new Float32Array(n * 3);
     for (let k = 0; k < n; k++) { cc[k * 3] = col[0]; cc[k * 3 + 1] = col[1]; cc[k * 3 + 2] = col[2]; }
     geo.setAttribute('color', new THREE.BufferAttribute(cc, 3));
@@ -687,7 +688,7 @@ function lodgeMesh(at: THREE.Vector3, w: BeastWorld): THREE.Object3D {
   // the mud core: a squashed, lumpy dome
   const dome = new THREE.SphereGeometry(2.1, 14, 8, 0, TAU, 0, Math.PI / 2);
   { const p = dome.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); const n = 1 + 0.12 * Math.sin(x * 3.1 + z * 2.3) * Math.cos(z * 2.7 - x); p.setXYZ(i, x * n, y0 + y * 0.52 * n, z * n); } }
-  const n = dome.attributes.position.count, cc = new Float32Array(n * 3); for (let k = 0; k < n; k++) { cc[k * 3] = 0.24; cc[k * 3 + 1] = 0.2; cc[k * 3 + 2] = 0.15; }
+  const n = dome.attributes.position.count, cc = new Float32Array(n * 3); for (let k = 0; k < n; k++) { cc[k * 3] = 0.05; cc[k * 3 + 1] = 0.04; cc[k * 3 + 2] = 0.03; }
   dome.setAttribute('color', new THREE.BufferAttribute(cc, 3));
   dome.deleteAttribute('uv');
   for (const p of parts) p.deleteAttribute('uv');

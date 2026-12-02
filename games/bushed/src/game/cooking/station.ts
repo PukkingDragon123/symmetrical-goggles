@@ -333,6 +333,12 @@ export abstract class Station {
   protected pop(t: string, at: THREE.Vector3, color?: string): void { floatText.pop(t, at, color); }
 
   private late(_dt: number): void {
+    // the station's own hands do the work: the viewmodel arms and the body under the camera stay out of the shot
+    // (game.update shows the arms again every frame; this runs after it)
+    if (this.phase !== 'off') {
+      const a = this.g.arms as unknown as { object: THREE.Object3D; body?: { root: THREE.Object3D } | null } | null;
+      if (a) { a.object.visible = false; if (a.body) a.body.root.visible = false; }
+    }
     if (this.phase !== 'on') { if (this.phase !== 'off') { floatText.label('', null); hud.showDot(false); } return; }
     hud.dotAt(this.ptr.x, this.ptr.y);
     hud.showDot(this.showCursor);

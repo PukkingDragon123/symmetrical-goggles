@@ -90,7 +90,8 @@ export class Mail {
     this.t = 1;
     const g = this.g, st = SPOTS.store;
     if (g.mode !== 'walk' || Math.hypot(g.player.pos.x - st.x, g.player.pos.z - st.z) > 26) return;
-    for (const id of waitingMail(g)) if (set(g, `mailseen:${id}`)) { think(id === 'ray' ? 'Odile has something of his. The post wicket.' : 'There\'s mail in Ray\'s cubbyhole.', 3); break; }
+    // (his letter waits until Gérard has had his say: he sends you to the wicket himself)
+    for (const id of waitingMail(g)) if (!(id === 'ray' && !g.flags.has('met_gerard')) && set(g, `mailseen:${id}`)) { think(id === 'ray' ? 'Odile has something of his. The post wicket.' : 'There\'s mail in Ray\'s cubbyhole.', 3); break; }
   }
 }
 

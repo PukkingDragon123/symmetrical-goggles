@@ -44,6 +44,9 @@ export interface CoatZone {
   mid?: [number, number];
   /** |x| in a band [x0, x1, s] off the midline (stripes) */
   xband?: [number, number, number];
+  /** round each eye (found from the sd page): an ellipsoid [rx, ry, rz, soft] about the eye centre, stretched
+   *  toward the midline (a raccoon's mask, a chickadee's cap) */
+  aroundEyes?: [number, number, number, number];
   /** rings along an axis: [ox, oy, oz, dx, dy, dz, period, duty] (raccoon tail) */
   rings?: [number, number, number, number, number, number, number, number];
 }
@@ -296,6 +299,8 @@ export function handPaint(inp: PaintIn): PaintOut {
   }
 
   // ---- 5 (before the strokes, so they break the new colours up). coat zones
+  let eyeC: number[] = [];
+  if (o.coat && pos && inp.sd && o.coat.some((z) => z.aroundEyes)) eyeC = findEyes(inp, P, tri);
   if (o.coat && pos) {
     for (let k = 0; k < N; k++) {
       if (tri[k] < 0) continue;
@@ -312,6 +317,16 @@ export function handPaint(inp: PaintIn): PaintOut {
         if (zn.facesUp) w *= sstep(zn.facesUp[0] - zn.facesUp[1], zn.facesUp[0] + zn.facesUp[1], ny);
         if (zn.mid) w *= sstep(zn.mid[0] + zn.mid[1], zn.mid[0] - zn.mid[1], Math.abs(x));
         if (zn.xband) { const ax = Math.abs(x); w *= sstep(zn.xband[0] - zn.xband[2], zn.xband[0] + zn.xband[2], ax) * sstep(zn.xband[1] + zn.xband[2], zn.xband[1] - zn.xband[2], ax); }
+        if (zn.aroundEyes) {
+          const [rx, ry, rz, sft] = zn.aroundEyes; let best = 0;
+          for (let e = 0; e < eyeC.length; e += 3) {
+            // stretched toward the midline so the two eyes' patches join over the nose bridge
+            const ex = eyeC[e], ey = eyeC[e + 1], ez = eyeC[e + 2], mx = Math.abs(x) < Math.abs(ex) && Math.sign(x) === Math.sign(ex) ? 0 : x - ex;
+            const dd = Math.hypot(mx / rx, (y - ey) / ry, (z - ez) / rz);
+            best = Math.max(best, sstep(1 + sft, 1 - sft, dd));
+          }
+          w *= best;
+        }
         if (zn.rings) {
           const [ox, oy, oz, dx, dy, dz, per, duty] = zn.rings; const dl = Math.hypot(dx, dy, dz) || 1;
           const s = ((x - ox) * dx + (y - oy) * dy + (z - oz) * dz) / dl;
@@ -525,6 +540,23 @@ function growGutters(px: Uint8Array, covered: Uint8Array, W: number, H: number, 
 }
 const NB = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 
+/** eye centres (x, y, z triples) from the sd page's red channel, one per side */
+function findEyes(inp: PaintIn, P: Float32Array, tri: Int32Array): number[] {
+  const { W, H, sW, sH } = inp, N = W * H;
+  const acc = [0, 0, 0, 0, 0, 0, 0, 0];
+  for (let k = 0; k < N; k++) {
+    if (tri[k] < 0) continue;
+    const x = k % W, y = (k / W) | 0, s4 = (Math.min(sH - 1, (y * sH / H) | 0) * sW + Math.min(sW - 1, (x * sW / W) | 0)) * 4;
+    if (inp.sd![s4] < 70) continue;
+    const o = P[k * 3] > 0 ? 0 : 4;
+    acc[o] += P[k * 3]; acc[o + 1] += P[k * 3 + 1]; acc[o + 2] += P[k * 3 + 2]; acc[o + 3]++;
+  }
+  const out: number[] = [];
+  for (const o of [0, 4]) if (acc[o + 3] > 3) out.push(acc[o] / acc[o + 3], acc[o + 1] / acc[o + 3], acc[o + 2] / acc[o + 3]);
+  // a mirrored UV layout paints both eyes with one side's texels: mirror the one we found
+  if (out.length === 3) out.push(-out[0], out[1], out[2]);
+  return out;
+}
 /** the eyes (sd red channel) as small glossy beads; returns how many eyes */
 function beadEyes(inp: PaintIn, out: Float32Array, P: Float32Array, Nn: Float32Array, tri: Int32Array, covered: Uint8Array, sd: Uint8Array, bead: number, socket: number): number {
   const { W, H, sW, sH } = inp, N = W * H;

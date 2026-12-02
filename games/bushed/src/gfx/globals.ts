@@ -81,7 +81,7 @@ vec3 waterNormal(vec2 xz, float s) {
   g += (transpose(r1) * wNd(r1 * xz * 1.6 - a * 0.5 + vec2(3.1, 0.0)).xy) * 1.6 * 0.28;
   g += (transpose(r2) * wNd(r2 * xz * 4.3 - a * 0.9 + uTime * vec2(0.25, -0.2)).xy) * 4.3 * 0.1;
   g += wNd(xz * 11.0 - a * 1.6).xy * 11.0 * 0.03;
-  float k = (0.05 + uWind * 0.22) * (0.35 + 1.1 * wPatch(xz)) * s * 0.35;
+  float k = (0.05 + uWind * 0.22) * (0.35 + 1.1 * wPatch(xz)) * s * 0.28;
   return normalize(vec3(-g.x * k, 1.0, -g.y * k));
 }
 `;

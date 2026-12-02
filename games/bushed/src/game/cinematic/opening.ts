@@ -233,22 +233,25 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
     const wl = willLocal(v);
     const mount = (v as unknown as { mounts?: Record<string, THREE.Object3D> }).mounts?.phone;
     const pm = mount ? cab.worldToLocal(mount.getWorldPosition(new THREE.Vector3())) : V3(eye.x - 0.3, eye.y - 0.28, eye.z + 0.62);
-    fill = 3;
+    fill = 16;
     say(3);
+    // the phone already sits in its cradle on the dash, dark
+    dockIn(g as never, phone);
+    phone.open('maps');
     // from the passenger seat: you at the wheel against the evening street, then a slow pan to the dash
     const p0 = V3(-eye.x * 0.78, eye.y - 0.04, eye.z + 0.02), p1 = V3(-eye.x * 0.7, eye.y - 0.07, eye.z + 0.1);
-    await beat(cam.play(mounted(cab, p0, p1, V3(eye.x * 0.9, eye.y - 0.12, eye.z + 0.9), V3(pm.x, pm.y + 0.02, pm.z), easeInOut), 6.2, { lens: { mm: 24, focus: 0.9, fstop: 2.4 }, handheld: 0.3 }));
+    await beat(cam.play(mounted(cab, p0, p1, V3(eye.x * 1.25, eye.y - 0.16, eye.z + 0.32), V3(pm.x, pm.y + 0.02, pm.z), easeInOut), 6.2, { lens: { mm: 24, focus: 0.9, fstop: 2.4 }, handheld: 0.3 }));
     // the will on the seat, the evening light moving on it
     if (!skipped) {
       mark(4);
-      fill = 7;
+      fill = 22;
       setDriverVisible(false);
       await beat(cam.play(mounted(cab, V3(wl.x + 0.02, wl.y + 0.48, wl.z - 0.14), V3(wl.x + 0.01, wl.y + 0.36, wl.z - 0.08), V3(wl.x, wl.y, wl.z), V3(wl.x, wl.y, wl.z + 0.01), easeInOut), 4.2, { lens: { mm: 45, focus: 0.38, fstop: 1.8 }, handheld: 0.25 }));
     }
     // 4. THE PHONE: in its cradle on the dash, dark; it lights up, and Boog waves
     if (!skipped) {
       mark(5);
-      fill = 2.5;
+      fill = 6;
       setDriverVisible(false);
       dockIn(g as never, phone);
       phone.open('maps');

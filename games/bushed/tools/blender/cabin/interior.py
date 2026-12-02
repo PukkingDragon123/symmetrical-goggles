@@ -359,6 +359,7 @@ def table(g, rec):
         g.boxat('cloth', x0 + 0.5, h + 0.004, z0 + 0.35, 0.09, 0.008, 0.06, ry=0.4)
     P.place('cabin_interior', 'wooden_cutting_board', x0 + 0.3, h, z0 + 0.6, ry=1.4, s=0.8)
     P.place('cabin_interior', 'wooden_bowl_01', x0 + 0.3, h + 0.02, z0 + 0.6, ry=0.2, s=0.6)
+    P.place('cabin_interior', 'wooden_spoon', x0 + 0.42, h + 0.004, z0 + 0.82, ry=1.9, rx=-math.pi / 2, s=0.9)
     # chairs: one at the room side, one at the front end
     chair(g, rec, rng, x1 + 0.38, (z0 + z1) / 2 + 0.28, -math.pi / 2 - 0.15)
     chair(g, rec, rng, (x0 + x1) / 2 + 0.05, z1 + 0.42, math.pi + 0.12)
@@ -427,6 +428,8 @@ def jar_shelves(g, rec):
     # under the bottom shelf hangs a pot and the cast pan on nails
     P.place('cabin_interior', 'brass_pan_01', x0 + 0.3, ys[0] - 0.4, ZBK + 0.04, rx=-math.pi / 2 + 0.05, s=1.0)
     P.place('cabin_interior', 'wicker_basket_01', x1 - 0.25, F, ZBK + 0.3, ry=0.3, s=0.9)
+    P.place('cabin_interior', 'mousetrap', x0 + 0.25, F, ZBK + 0.12, ry=0.4, s=1.0)
+    P.place('cabin_interior', 'ammo_box', x1 - 0.2, ys[2] + 0.014, ZBK + 0.12, ry=math.pi / 2 + 0.2, s=0.9)
 
 
 # ---------------------------------------------------------------------------------------------- desk + photos
@@ -485,6 +488,7 @@ def desk(g, rec):
                 g.box('cloth', w, hh, 0.002, faces={'pz', 'nz'})
         with g.tinted((0.3, 0.28, 0.25)):
             g.boxat('metal', px, py + hh / 2 - 0.012, ZFR - 0.02, 0.008, 0.008, 0.01)
+    P.place('cabin_interior', 'postcard_set_01', 0.15, F + 1.7, ZFR - 0.012, ry=math.pi, rx=-math.pi / 2, s=0.25)
     rec.hit('photos', 0.35, F + 1.65, ZFR - 0.05, 0.4, 0.5, 0.06, label='Look', say="Pépère and Mémère at the lake, the year the ice went out in May. He wrote the date on every one.")
     rec.hit('letters', x0 + 0.5, h + 0.03, z0 + 0.28, 0.2, 0.04, 0.18, label='Read', say="His letters, never sent. 'The hound came back again. I leave the shed door open for him.'")
     chair(g, rec, Rng(62), x0 + 0.62, z0 - 0.25, 0.2)
@@ -519,7 +523,7 @@ def coats(g, rec):
     with g.tinted(DARKW):
         g.boxat('wood', 0.05, F + 0.012, z - 0.22, 0.7, 0.022, 0.32, grain='x', bevel=0.005)
     P.place('cabin_interior', 'rubber_boots', 0.05, F + 0.025, z - 0.22, ry=math.pi + 0.1, s=0.75)
-    rec.box(0.05, F + 0.15, z - 0.22, 0.35, 0.15, 0.16)
+    rec.box(0.05, F + 0.3, z - 0.22, 0.35, 0.3, 0.16)
     rec.hit('coats', 0.05, F + 1.35, z - 0.12, 0.5, 0.45, 0.12, label='Look', say="Pépère's mackinaw. It still smells of woodsmoke and Export A.")
 
 
@@ -619,6 +623,9 @@ def woodbox(g, rec):
         rec.box((x0 + x1) / 2, F + h / 2, z, (x1 - x0) / 2, h / 2, 0.015)
     rec.box(x0, F + h / 2, (z0 + z1) / 2, 0.015, h / 2, (z1 - z0) / 2)
     rec.anchor('woodbox', (x0 + x1) / 2, F + 0.1, (z0 + z1) / 2)
+    P.place('cabin_interior', 'garden_gloves_01', x0 + 0.2, F + h + 0.02, z1 - 0.15, ry=0.7, s=0.9)
+    P.place('cabin_interior', 'wooden_stool_02', x0 - 0.35, F, z0 - 0.25, ry=0.4, s=1.0)
+    rec.box(x0 - 0.35, F + 0.1, z0 - 0.25, 0.14, 0.1, 0.11, 0.4)
     rec.hit('woodbox', (x0 + x1) / 2, F + h / 2, (z0 + z1) / 2, (x1 - x0) / 2 + 0.02, h / 2 + 0.03, (z1 - z0) / 2 + 0.02, kind='container', label='Wood box', action='woodbox')
     # bark scraps on the floor in front of it
     for i in range(6):

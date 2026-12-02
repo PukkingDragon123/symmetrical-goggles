@@ -230,6 +230,11 @@ def openings(g, rec):
                             g.boxat('wood', 0, y0 - 0.1, -R - 0.012, w + 0.1, 0.12, 0.025, grain='x', bevel=0.004)
             if o['kind'] == 'window':
                 window_sash(g, rng, w, y0, y1, o.get('panes', (2, 2)))
+                # lamplight spilling out of the window at night (a spot just outside the glass, aimed out and down)
+                rec.push(M)
+                rec.light(o['name'] + '_spill', 'spot', 0, (y0 + y1) / 2, R + 0.08, [1.0, 0.62, 0.3], 7.0, 9.0, 1.6, False, role='spill',
+                          target=[float(v) for v in (M[:3, :3] @ np.array((0, 0.0, 3.2)) + M[:3, 3])])
+                rec.pop()
             else:
                 # threshold
                 with g.tinted((0.75, 0.7, 0.62)):
@@ -388,7 +393,7 @@ def roof(g, rec, pipe_xz):
             tint = np.array((0.55, 0.42, 0.3)) if inside else np.array((0.78, 0.74, 0.68))
             tint = tint * (1 + 0.08 * rng.u(-1, 1))
             with g.tinted(tuple(tint)):
-                g.board('wood', a, b, (z1 - z) - 0.006, BOARD, up=(0, 1, 0), uvo=(rng.u(0, 4), rng.u(0, 4)), bevel=0.003)
+                g.board('wood', a, b, (z1 - z) + 0.002, BOARD, up=(0, 1, 0), uvo=(rng.u(0, 4), rng.u(0, 4)), bevel=0.0)
             z = z1; i += 1
     # fascia along the eaves, barge boards up the rakes
     for s in (-1, 1):
@@ -398,6 +403,14 @@ def roof(g, rec, pipe_xz):
             for z in (ZB - 0.02, ZF + 0.02):
                 a = np.array((0.0, RIDGE + 0.06, z)); b = np.array((s * (XE + 0.03), deckY(XE) + 0.06, z))
                 g.board('wood', a, b, 0.035, 0.2, up=(0, 0, 1), bevel=0.004)
+    # underlayment: a dark felt sheet on the boards so no daylight pinholes through the shake gaps
+    for s in (-1, 1):
+        y0, y1 = deckY(0) + BOARD + 0.002, deckY(XE) + BOARD + 0.002
+        p = [(0.0, y0, ZB), (s * XE, y1, ZB), (s * XE, y1, ZF), (0.0, y0, ZF)]
+        if s < 0:
+            p = p[::-1]
+        with g.tinted((0.12, 0.11, 0.1)):
+            g.poly('wood', p, [(0, 0), (1, 0), (1, 8), (0, 8)])
     shakes(g, rng, pipe_xz)
     # ridge cap: two boards meeting over the ridge
     base = RIDGE + BOARD + 0.05

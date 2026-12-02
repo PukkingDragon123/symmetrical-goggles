@@ -1483,6 +1483,9 @@ export class FPArms {
       const sol = this.hold.solved[sd];
       if (sol && P[sd].w > 0.001) mixFingers(want, want, sol, cl(P[sd].w));
       if (shiv[sd === 'L' ? 0 : 1] > 0) for (let i = 0; i < 12; i++) want[i] += shiv[sd === 'L' ? 0 : 1] * (0.12 + Math.sin(T * 47 + i) * 0.04);
+      // a hand that holds nothing is never still: the fingers drift a little, out of step with each other
+      const idle = 1 - cl(P[sd].w * 2);
+      if (idle > 0.01) for (let f = 0; f < 4; f++) { const ph = T * (0.45 + f * 0.07) + f * 1.9 + (sd === 'L' ? 2.3 : 0); const k = (Math.sin(ph) * 0.6 + Math.sin(ph * 2.3) * 0.4) * 0.07 * idle; for (let j = 0; j < 3; j++) want[f * 3 + j] += k * (1 - j * 0.25); }
       const cur = this.sfing[sd];
       if (this.first) cur.set(want);
       else mixFingers(cur, cur, want, 1 - Math.exp(-dt * 18));

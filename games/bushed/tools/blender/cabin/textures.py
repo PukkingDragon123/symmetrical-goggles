@@ -135,13 +135,20 @@ def tex_path(tid, kind, res):
     return g[0] if g else None
 
 
-def pbr_set(name, tid, size=1024, nsize=1024, r=3, amount=0.7, tint=(1, 1, 1), ao=0.6, sat=1.08, rough_mul=1.0, metal=None, dres='1k'):
+def pbr_set(name, tid, size=1024, nsize=1024, r=3, amount=0.7, tint=(1, 1, 1), ao=0.6, sat=1.08, rough_mul=1.0, metal=None, dres='1k', target=None):
     d = load(tex_path(tid, 'diff', dres), size)
     ap = tex_path(tid, 'arm', '1k')
     arm = load(ap, size) if ap else None
     if arm is not None and ao > 0:
         d = d * (1 - ao + ao * arm[..., :1])
     d = painterly(d, r=r, amount=amount, sat=sat) * np.asarray(tint, np.float32)
+    if target is not None:
+        # plausible albedo: scale (in linear light) so the mean sRGB luminance lands on target
+        lin = np.where(d <= 0.04045, d / 12.92, ((d + 0.055) / 1.055) ** 2.4)
+        cur = float((d @ np.array([0.299, 0.587, 0.114])).mean())
+        k = ((target + 0.055) / 1.055) ** 2.4 / (((cur + 0.055) / 1.055) ** 2.4)
+        lin = np.clip(lin * k, 0, 1)
+        d = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * lin ** (1 / 2.4) - 0.055)
     save(d, f'{name}_d.jpg', 90)
     npth = tex_path(tid, 'nor', '1k')
     if npth:
@@ -492,7 +499,7 @@ def gltf_images(gpath):
 
 # atlas size (px) per prop material; glass/blended materials are skipped (the build gives them the glass material)
 PROPS = {
-    'Rockingchair_01': 512, 'Lantern_01': 256, 'vintage_oil_lamp': 256, 'bolt_action_rifle_7_62': 512, 'rubber_boots': 256,
+    'Rockingchair_01': 512, 'Lantern_01': 512, 'vintage_oil_lamp': 512, 'bolt_action_rifle_7_62': 512, 'rubber_boots': 256,
     'wooden_bucket_01': 256, 'wooden_bucket_02': 256, 'pot_enamel_01': 256, 'brass_pot_01': 128, 'brass_pan_01': 128,
     'jug_01': 128, 'metal_jug': 128, 'wooden_bowl_01': 128, 'wooden_spoon': 64, 'wooden_cutting_board': 128, 'wicker_basket_01': 256,
     'can_rusted': 128, 'oil_tin': 128, 'fishermans_hat': 128, 'garden_gloves_01': 128, 'binoculars': 128, 'hatchet': 128,
@@ -500,7 +507,7 @@ PROPS = {
     'standing_picture_frame_01': 128, 'postcard_set_01': 256, 'round_spectacles': 64, 'pocket_watch': 64, 'vintage_suitcase': 256,
     'ammo_box': 128, 'wooden_crate_01': 256, 'mousetrap': 64, 'modified_thermos': 128, 'wooden_broom': 256, 'stone_fire_pit': 256,
     'metal_jerrycan': 128, 'rusted_spade_01': 128, 'wooden_ladder': 256, 'rock_moss_set_01': 512, 'watering_can_metal_01': 128,
-    'Barrel_01': 256, 'dead_tree_trunk': 256, 'wooden_stool_02': 128, 'wooden_candlestick': 64, 'tree_stump_01': 256, 'wooden_lantern_01': 128,
+    'Barrel_01': 256, 'dead_tree_trunk': 256, 'wooden_stool_02': 128, 'wooden_candlestick': 64, 'tree_stump_01': 256,
 }
 SKIP_MATS = ('glass', 'flame', 'artwork')
 
@@ -572,12 +579,12 @@ def main():
     def want(k):
         return not which or k in which
     if want('pbr'):
-        pbr_set('wood', 'rough_wood', size=2048, nsize=1024, r=3, amount=0.65, ao=0.5, dres='2k')
-        pbr_set('floor', 'weathered_planks', r=3, amount=0.6, ao=0.7)
-        pbr_set('chink', 'white_rough_plaster', size=1024, nsize=512, r=3, amount=0.7, tint=(0.86, 0.82, 0.74), ao=0.6)
-        pbr_set('stone', 'stacked_stone_wall', r=3, amount=0.6, ao=0.7, sat=0.85)
-        pbr_set('metal', 'rusty_metal_02', size=1024, nsize=512, r=2, amount=0.5, ao=0.5)
-        pbr_set('bark', 'pine_bark', r=3, amount=0.6, ao=0.6)
+        pbr_set('wood', 'rough_wood', size=2048, nsize=1024, r=3, amount=0.65, ao=0.5, dres='2k', target=0.56)
+        pbr_set('floor', 'weathered_planks', r=3, amount=0.6, ao=0.7, target=0.44)
+        pbr_set('chink', 'white_rough_plaster', size=1024, nsize=512, r=3, amount=0.7, tint=(0.86, 0.82, 0.74), ao=0.6, target=0.62)
+        pbr_set('stone', 'stacked_stone_wall', r=3, amount=0.6, ao=0.7, sat=0.75, target=0.5)
+        pbr_set('metal', 'rusty_metal_02', size=1024, nsize=512, r=2, amount=0.5, ao=0.5, target=0.5)
+        pbr_set('bark', 'pine_bark', r=3, amount=0.6, ao=0.6, target=0.42)
         pbr_set('chips', 'wood_chips', size=1024, nsize=512, r=2, amount=0.5, ao=0.7)
         pbr_set('mossrock', 'mossy_rock', size=1024, nsize=512, r=3, amount=0.6, ao=0.6)
     if want('endgrain'):

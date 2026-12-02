@@ -67,35 +67,9 @@ export function installTruck(game: any): Truck | null {
     }
   });
 
-  game.updaters.push((dt: number) => {
-    if (!truck.body) return;
+  const driveCam = (dt: number, seated: boolean): void => {
     const cam = game.camera as THREE.PerspectiveCamera;
-    truck.frame(dt, cam);
-    truck.damage.frame(dt);
-    truck.cargo.frame(dt);
-    const seated = game.mode === 'drive' && truck.occupied;
     const P = truck.phys;
-    // ---- keys
-    if (seated && truck.transition < 0) {
-      if (input.pressed('KeyL')) { truck.lightBar = !truck.lightBar; audio.play('flashlight_click', { vol: 0.5 }); }
-      if (input.pressed('KeyK')) { truck.workLights = !truck.workLights; audio.play('flashlight_click', { vol: 0.5 }); }
-      if (input.pressed('KeyX')) truck.damage.hazards = !truck.damage.hazards;
-      if (input.pressed('KeyC')) { truck.camMode = truck.camMode === 'cab' ? 'chase' : 'cab'; chase.init = false; }
-      hornT -= dt;
-      if (input.held('KeyG') && hornT <= 0) { hornT = 0.55; audio.play('veh_horn', { pos: truck.root.position, vol: 0.9 }); game.events?.emit?.('horn', truck.root.position); }
-      if (!truck.running && input.pressed('KeyR') && !truck.isFlipped) cab.turnKey();
-      if (truck.isFlipped) {
-        recoverHold = input.held('KeyR') ? recoverHold + dt : 0;
-        if (recoverHold > 0.8) { recoverHold = 0; truck.recover(); }
-      }
-    }
-    // ---- the cab, the hands, the radio, the mirrors
-    const camIn = seated && truck.cameraEnabled && truck.camMode === 'cab';
-    const dark = clamp((game.sky?.darkness ?? 0) * 1.4, 0, 1);
-    cab.update(dt, cam, seated && camIn, dark);
-    hands.update(dt, (camIn && (truck.transition < 0 || (truck.transDir > 0 && truck.transition > 0.55))) || (seated && !truck.cameraEnabled && cam.position.distanceTo(truck.eye(_v)) < 0.4));
-    radio.update(dt, game.hour ?? 12, seated);
-    mirrors?.update(camIn && truck.transition < 0);
     // ---- getting in / out: the camera moves through the door
     if (truck.transition >= 0) {
       truck.transition = Math.min(1, truck.transition + dt / (truck.transDir > 0 ? 0.85 : 0.6));
@@ -164,6 +138,38 @@ export function installTruck(game: any): Truck | null {
     seatQuat(truck, game.player, cam.quaternion, 0.55, pitch, yaw, roll);
     const pl = game.player;
     pl.pos.set(cam.position.x, cam.position.y - 1.2, cam.position.z);
+  };
+
+  game.updaters.push((dt: number) => {
+    if (!truck.body) return;
+    const cam = game.camera as THREE.PerspectiveCamera;
+    truck.frame(dt, cam);
+    truck.damage.frame(dt);
+    truck.cargo.frame(dt);
+    const seated = game.mode === 'drive' && truck.occupied;
+    // ---- keys
+    if (seated && truck.transition < 0) {
+      if (input.pressed('KeyL')) { truck.lightBar = !truck.lightBar; audio.play('flashlight_click', { vol: 0.5 }); }
+      if (input.pressed('KeyK')) { truck.workLights = !truck.workLights; audio.play('flashlight_click', { vol: 0.5 }); }
+      if (input.pressed('KeyX')) truck.damage.hazards = !truck.damage.hazards;
+      if (input.pressed('KeyC')) { truck.camMode = truck.camMode === 'cab' ? 'chase' : 'cab'; chase.init = false; }
+      hornT -= dt;
+      if (input.held('KeyG') && hornT <= 0) { hornT = 0.55; audio.play('veh_horn', { pos: truck.root.position, vol: 0.9 }); game.events?.emit?.('horn', truck.root.position); }
+      if (!truck.running && input.pressed('KeyR') && !truck.isFlipped) cab.turnKey();
+      if (truck.isFlipped) {
+        recoverHold = input.held('KeyR') ? recoverHold + dt : 0;
+        if (recoverHold > 0.8) { recoverHold = 0; truck.recover(); }
+      }
+    }
+    driveCam(dt, seated);
+    // ---- the cab, the hands, the radio, the mirrors (after the camera: the dash is aimed at from where you look)
+    cam.updateMatrixWorld();
+    const camIn = seated && truck.cameraEnabled && truck.camMode === 'cab';
+    const dark = clamp((game.sky?.darkness ?? 0) * 1.4, 0, 1);
+    cab.update(dt, cam, seated && camIn, dark);
+    hands.update(dt, (camIn && (truck.transition < 0 || (truck.transDir > 0 && truck.transition > 0.55))) || (seated && !truck.cameraEnabled && cam.position.distanceTo(truck.eye(_v)) < 0.4));
+    radio.update(dt, game.hour ?? 12, seated);
+    mirrors?.update(camIn && truck.transition < 0);
   });
   // the dash's word and dot after the game's HUD block
   game.lateUpdaters?.push(() => {

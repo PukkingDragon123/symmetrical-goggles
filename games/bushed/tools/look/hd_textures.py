@@ -47,7 +47,7 @@ TERRAIN: dict[str, tuple] = {
     "mudruts": ("muddy_tracks", 2.25, 1024, (0.8, 1.1, (1.0, 0.98, 0.96)), 0.45, {}),
 }
 # road strip (synthesised): gravel, packed-dirt ruts, grassy crown
-ROAD = dict(name="roadruts", tile=4.0, px=1024, gravel="gravel_ground_01", dirt="forest_ground_04", grass="forrest_ground_01")
+ROAD = dict(name="roadruts", tile=4.0, px=1024, gravel="gravel_ground_01", dirt="gravel_ground_01", grass="forrest_ground_01")
 
 # bark: species -> (Poly Haven id, grade, paint, texels per metre)
 BARK: dict[str, tuple] = {
@@ -143,7 +143,10 @@ def make_road() -> dict:
     n, tile = ROAD["px"], ROAD["tile"]
     half = n // 2
     g_alb, g_nor, g_h = maps(ROAD["gravel"], half, (0.95, 0.92, (1.0, 0.98, 0.95)))
-    d_alb, d_nor, d_h = maps(ROAD["dirt"], half, (1.0, 0.82, (1.0, 0.96, 0.9)))
+    # the wheel tracks: the same gravel packed down (darker, browner, smoother), not bare dirt: a graded gravel road
+    d_alb, d_nor, d_h = maps(ROAD["gravel"], half, (0.85, 0.8, (1.0, 0.95, 0.86)))
+    d_alb = paint(d_alb, 0.8)
+    d_nor = d_nor * np.array([0.5, 0.5, 1.0])
     r_alb, r_nor, r_h = maps(ROAD["grass"], half, (1.08, 0.95, (0.98, 1.02, 0.9)))
     T2 = lambda a: np.tile(a, (2, 2, 1)) if a.ndim == 3 else np.tile(a, (2, 2))  # noqa: E731
     g_alb, g_nor, d_alb, d_nor, r_alb, r_nor, g_h, d_h, r_h = map(T2, (g_alb, g_nor, d_alb, d_nor, r_alb, r_nor, g_h, d_h, r_h))
@@ -164,7 +167,7 @@ def make_road() -> dict:
     rutm = (rut * np.clip(0.75 + 0.3 * noise, 0, 1))[..., None]
     alb = g_alb * (1 - rutm) + d_alb * rutm
     alb = alb * (1 - grassm) + r_alb * grassm
-    alb = alb * (1 - 0.12 * rutm)  # packed, a little darker
+    alb = alb * (1 - 0.06 * rutm)  # packed, a little darker
     hgt = g_h * (1 - rutm[..., 0]) + d_h * rutm[..., 0] * 0.6
     hgt = hgt * (1 - grassm[..., 0]) + (0.4 + 0.6 * r_h) * grassm[..., 0]
     hd = -0.045 * mt.blur_wrap(rut, 3.0)
