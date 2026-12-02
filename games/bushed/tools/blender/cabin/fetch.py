@@ -26,6 +26,7 @@ TEXTURES = {
     'brown_mud_leaves_01': {'Diffuse': '1k', 'nor_gl': '1k'},
     'mossy_rock': {'Diffuse': '1k', 'nor_gl': '1k'},
     'fabric_pattern_05': {'Diffuse': '1k', 'nor_gl': '1k'},
+    'roof_09': {'Diffuse': '1k', 'nor_gl': '1k', 'arm': '1k'},
     'brown_leather': {'Diffuse': '1k', 'nor_gl': '1k'},
     'curly_teddy_natural': {'Diffuse': '1k', 'nor_gl': '1k'},
 }

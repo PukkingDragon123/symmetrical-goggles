@@ -133,7 +133,8 @@ export function paperMesh(canvas: HTMLCanvasElement, widthM = 0.216): THREE.Mesh
   }
   geo.computeVertexNormals();
   const tex = canvasTex(canvas);
-  // ink on paper reads smooth up close: linear, mipmapped, anisotropic (no pixel look on the words)
+  // r7-crunch: ink on paper you read stays smooth up close (linear, mipmapped, anisotropic): it is text, like the UI,
+  // so it is left out of the world's texture crunch on purpose
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true;

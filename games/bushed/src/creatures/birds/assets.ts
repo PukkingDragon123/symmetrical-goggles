@@ -12,7 +12,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
-import { look } from '../../game/quality';
 
 export type BirdKind = 'chickadee' | 'jay' | 'raven' | 'woodpecker' | 'grouse' | 'loon';
 /** a body: a model file worn at a size, optionally in another coat */
@@ -50,8 +49,8 @@ const ready = new Map<BodyId, { scene: THREE.Object3D; clips: Map<string, THREE.
 let gltf: GLTFLoader | null = null;
 
 function pixelish(t: THREE.Texture): THREE.Texture {
-  // round 7: smooth (painterly) up close unless the opt-in pixel look is on; mipmapped far away
-  t.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
+  // art direction v3: crisp texels up close (mildly pixelated), mipmapped far away
+  t.magFilter = THREE.NearestFilter; // r7-crunch
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.anisotropy = 4;
   t.needsUpdate = true;

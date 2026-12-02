@@ -6,7 +6,6 @@
 //   const { map, sd } = paintedMaps(srcMap, srcSd, { mesh: skinnedMesh, opts: { style: 'fur' } });
 //   await paintsSettled();   // test pages: every paint queued so far is done
 import * as THREE from 'three';
-import { look } from '../../game/quality';
 import { handPaint, type PaintIn, type PaintOpts, type PaintOut } from './core';
 
 export type { PaintOpts, PaintStyle, CoatZone } from './core';
@@ -156,22 +155,40 @@ function detailFor(name: string | null): Promise<{ data: Uint8Array; W: number; 
   return p.then((d) => (d ? { data: d.data.slice(), W: d.W, H: d.H } : null));
 }
 
-/** set a creature page's filtering: smooth unless the opt-in pixel look is on */
+/** set a creature page's filtering. Art direction v3 (realistic low-poly, mildly pixelated): crisp texels up close
+ *  (nearest magnification), trilinear + anisotropic far off (no shimmer). r7-crunch: switch to the look worker's
+ *  crunchTexture() (src/gfx/crunch.ts) once it lands */
 export function creatureFilter(t: THREE.Texture, color: boolean): THREE.Texture {
-  t.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter;
+  t.magFilter = THREE.NearestFilter; // r7-crunch
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   if (color) { t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; }
   return t;
 }
 
+/** halve a page (box filter) until its longest side is at most `max` */
+function shrink(p: { data: Uint8Array; W: number; H: number }, max: number): { data: Uint8Array; W: number; H: number } {
+  while (Math.max(p.W, p.H) > max) {
+    const W = p.W >> 1, H = p.H >> 1, d = new Uint8Array(W * H * 4), s = p.data, SW = p.W;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) for (let c = 0; c < 4; c++) {
+      const i = ((y * 2) * SW + x * 2) * 4 + c;
+      d[(y * W + x) * 4 + c] = (s[i] + s[i + 4] + s[i + SW * 4] + s[i + SW * 4 + 4] + 2) >> 2;
+    }
+    p = { data: d, W, H };
+  }
+  return p;
+}
+/** the most texels a creature page keeps (v3: mildly pixelated, ~128-256 px per metre on the body) */
+export const PAGE_MAX = 1024;
+
 /** the hand-painted colour and sd pages for a source pair (memoised per source colour texture) */
 export function paintedMaps(src: THREE.Texture, sdSrc: THREE.Texture | null, req: PaintReq): PaintedMaps | null {
   const have = req.key ? memoKey.get(req.key) : memo.get(src);
   if (have) return have;
-  const cp = pixels(src);
-  if (!cp) return null;
-  const sp = sdSrc ? pixels(sdSrc) : null;
+  const cp0 = pixels(src);
+  if (!cp0) return null;
+  const cp = shrink(cp0, PAGE_MAX);
+  const sp0 = sdSrc ? pixels(sdSrc) : null, sp = sp0 ? shrink(sp0, PAGE_MAX) : null;
   const map = new THREE.DataTexture(cp.data.slice(), cp.W, cp.H, THREE.RGBAFormat);
   map.flipY = false; map.wrapS = src.wrapS; map.wrapT = src.wrapT;
   creatureFilter(map, true); map.needsUpdate = true;

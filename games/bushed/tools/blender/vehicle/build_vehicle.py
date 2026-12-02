@@ -345,6 +345,51 @@ for m in bpy.data.materials:
         if nd.type == 'TEX_IMAGE' and nd.image and nd.image.size[0] > 512:
             nd.image.scale(512, 512)
 
+# ------------------------------------------------------------------------------------------------ low-poly pass
+# round 7 art direction v3: realistic proportions at a low triangle count (the whole truck, cab included, ~15k).
+# Planar dissolve first (flat panels lose their spare loops; UV islands, seams and materials stay apart), then an
+# edge-collapse decimate to each part's budget. Facets may show a little; the silhouette stays.
+LOW = {'body': 5200, 'chassis': 900, 'interior': 2600, 'bumper_front': 900, 'door_l': 700, 'hood': 250, 'tailgate': 220,
+       'rack': 600, 'logkit': 400, 'winch': 300, 'winch_drum': 120, 'steering_wheel': 300,
+       'wheel_fl': 450, 'wheel_fr': 450, 'wheel_rl': 450, 'wheel_rr': 450, 'lens_head_l': 90, 'lens_head_r': 90}
+
+
+def apply_mod(o, m):
+    with bpy.context.temp_override(object=o, active_object=o, selected_objects=[o]):
+        bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+def decimate(o, target):
+    t0 = tris(o)
+    if t0 <= target:
+        return t0
+    m = o.modifiers.new('planar', 'DECIMATE')
+    m.decimate_type = 'DISSOLVE'; m.angle_limit = math.radians(2.5); m.delimit = {'UV', 'MATERIAL', 'SEAM', 'SHARP'}
+    apply_mod(o, m)
+    t1 = tris(o)
+    if t1 > target:
+        m = o.modifiers.new('collapse', 'DECIMATE')
+        m.decimate_type = 'COLLAPSE'; m.ratio = max(0.02, target / t1); m.use_collapse_triangulate = True
+        apply_mod(o, m)
+    return tris(o)
+
+
+def tri_count(o):
+    o.data.calc_loop_triangles()
+    return len(o.data.loop_triangles)
+
+
+tris = tri_count
+for name, target in LOW.items():
+    o = sc.objects.get(name)
+    if o:
+        t0 = tris(o)
+        print('low-poly', name, t0, '->', decimate(o, target))
+# textures: ~128-256 px per metre in the world (the game shows them with nearest magnification)
+for img in bpy.data.images:
+    if img.size[0] > 1024:
+        img.scale(1024, 1024)
+
 # ------------------------------------------------------------------------------------------------ far LOD
 EXT = [body, chassis, rack, hood, tailgate, bumper, door, kit, winch]
 cp = []
@@ -360,7 +405,7 @@ for n in WHEEL:
 far = join(cp, 'lod_far')
 t0 = tris(far)
 mod = far.modifiers.new('dec', 'DECIMATE')
-mod.ratio = min(1.0, 5000 / max(1, t0))
+mod.ratio = min(1.0, 1800 / max(1, t0))
 with bpy.context.temp_override(object=far, active_object=far):
     bpy.ops.object.modifier_apply(modifier='dec')
 print('far LOD', t0, '->', tris(far))

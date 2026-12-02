@@ -12,7 +12,6 @@
 //   fm.begin(); fm.add(pos, yaw, pitch, roll, scale, iA0..3, iB0..3); fm.end();   // every frame
 import * as THREE from 'three';
 import { G } from '../../gfx/globals';
-import { look } from '../../game/quality';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { BirdSpecies, Part } from './flockspecies';
 
@@ -419,7 +418,7 @@ export function paintBird(S: BirdSpecies, bg: BirdGeo, size: number, detail?: { 
   if (into) { (into.image.data as Uint8Array).set(data); into.needsUpdate = true; return into; }
   const tex = new THREE.DataTexture(data, Wt, Ht, THREE.RGBAFormat);
   tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace; tex.generateMipmaps = true;
-  tex.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4;
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; // r7-crunch
   tex.needsUpdate = true;
   return tex;
 }
@@ -496,7 +495,7 @@ async function loadScan(S: BirdSpecies, cap: number): Promise<ScanBody | null> {
   geo.setAttribute('aFold', geo.attributes.position.clone()); geo.setAttribute('aFoldN', geo.attributes.normal.clone());
   const sm0 = m0.material as THREE.MeshStandardMaterial;
   const mat = new THREE.MeshStandardMaterial({ map: sm0.map ?? null, normalMap: sm0.normalMap ?? null, roughness: 0.85, metalness: 0 });
-  if (mat.map) { mat.map.magFilter = look.pixelArt ? THREE.NearestFilter : THREE.LinearFilter; mat.map.anisotropy = 8; }
+  if (mat.map) { mat.map.magFilter = THREE.NearestFilter; mat.map.anisotropy = 8; } // r7-crunch
   const bg: BirdGeo = { geo, shoulder: [0, 0, 0], headPivot: [0, nY, nZ], headPivotPerch: [0, nY, nZ], tris: 0, tHead: 1, tNeck: 1, legLen: 0, yb: 0, length: L };
   patch(mat, bg, false);
   const depth = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); patch(depth, bg, true);

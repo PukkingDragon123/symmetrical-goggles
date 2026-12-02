@@ -1,6 +1,7 @@
-# Grosnez's textures: Poly Haven (CC0) photo-scanned PBR sets at 1k, kept photographic: albedo with the scan's own
-# ambient occlusion multiplied in (cavities), the tangent-space normal map and the roughness map, plus recoloured
-# clapboard for the false fronts (the scan's paint re-tinted, its wood grain and wear untouched).
+# Grosnez's textures: Poly Haven (CC0) photo-scanned PBR sets, kept photographic (albedo with the scan's own ambient
+# occlusion multiplied in, normal map, roughness map; recoloured clapboard for the false fronts), then brought down to
+# the game's realistic low-poly texel density: ~192 px per metre of the texture's real-world size (a power of two,
+# 128..512 px, Lanczos, no dithering). The game shows them with nearest magnification (crisp texels up close).
 #   python3 tools/blender/town/fetch_textures.py      (writes public/assets/textures/town/*.jpg)
 import json, os, sys, urllib.request, io
 import numpy as np
@@ -25,6 +26,16 @@ SETS = {
     'tin_rust': ('rusty_corrugated_iron', 2, {}),
     'shutter': ('painted_metal_shutter', 1, {}),
 }
+
+# real-world size of each scan (m), for the texel density
+TILE = {'asphalt': 3, 'sidewalk': 1.8, 'apron': 3, 'lot': 2.12, 'clapboard': 1, 'boards': 1.8, 'siding_old': 1.57, 'brick': 2,
+        'shingles': 3, 'tin': 2.7, 'tin_rust': 2, 'shutter': 2}
+PPM = 192
+def px_for(name):
+    import math
+    return int(min(512, max(128, 2 ** round(math.log2(TILE[name] * PPM)))))
+def shrink(im, n):
+    return im.resize((n, n), Image.LANCZOS)
 
 def get(url, path):
     if not os.path.exists(path):
@@ -75,9 +86,10 @@ for name, (pid, kr, recol) in SETS.items():
         alb = Image.fromarray(np.clip(np.asarray(alb, np.float32) * (0.45 + 0.55 * a), 0, 255).astype(np.uint8))
     except Exception:
         pass
-    paint = alb
-    paint.save(f'{OUT}/{name}.jpg', quality=90)
-    Image.open(rough).convert('L').save(f'{OUT}/{name}_r.jpg', quality=88)
+    n = px_for(name)
+    paint = shrink(alb, n)
+    paint.save(f'{OUT}/{name}.jpg', quality=92)
+    shrink(Image.open(rough).convert('L'), n).save(f'{OUT}/{name}_r.jpg', quality=90)
     for suf, (h, s, v) in recol.items(): recolour(paint, h, s, v).save(f'{OUT}/{name}{suf}.jpg', quality=86)
-    Image.open(nor).convert('RGB').save(f'{OUT}/{name}_n.jpg', quality=88)
+    shrink(Image.open(nor).convert('RGB'), n).save(f'{OUT}/{name}_n.jpg', quality=92)
     print(name, pid, 'ok')
