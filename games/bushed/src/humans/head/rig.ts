@@ -536,6 +536,48 @@ export class HeadRig {
     void _q;
   }
 
+  /**
+   * r8-humans: sew the neck onto the body. The head's own neck weights (chest -> neck -> head by height) are not the
+   * body's (MakeHuman's, folded onto the same bones), so a turn of the head opened a gap where the two meet. The
+   * head's lowest few centimetres take the weights of the body vertex they sit on, blending back to their own above.
+   */
+  stitch(body: THREE.SkinnedMesh): void {
+    const hg = this.mesh.geometry, hp = hg.attributes.position as THREE.BufferAttribute;
+    const hi = hg.attributes.skinIndex as THREE.BufferAttribute, hw = hg.attributes.skinWeight as THREE.BufferAttribute;
+    const bg = body.geometry, bp = bg.attributes.position as THREE.BufferAttribute;
+    const bi = bg.attributes.skinIndex as THREE.BufferAttribute, bw = bg.attributes.skinWeight as THREE.BufferAttribute;
+    const idx = hg.index!, g0 = hg.groups[0], end = g0 ? g0.start + g0.count : idx.count;
+    const used = new Set<number>();
+    for (let i = 0; i < end; i++) used.add(idx.getX(i));
+    let low = Infinity;
+    for (const v of used) low = Math.min(low, hp.getY(v));
+    const band = 0.035, top: number[] = [];
+    for (let i = 0; i < bp.count; i++) if (bp.getY(i) > low - 0.03) top.push(i);
+    if (!top.length) return;
+    const P = new THREE.Vector3(), Q = new THREE.Vector3();
+    const acc = new Map<number, number>();
+    for (const v of used) {
+      const y = hp.getY(v);
+      if (y > low + band) continue;
+      P.fromBufferAttribute(hp, v);
+      let best = -1, bd = Infinity;
+      for (const q of top) { const dd = Q.fromBufferAttribute(bp, q).distanceToSquared(P); if (dd < bd) { bd = dd; best = q; } }
+      if (best < 0 || bd > 0.04 * 0.04) continue;
+      const k = smooth(low + band, low + 0.004, y);
+      acc.clear();
+      for (let j = 0; j < 4; j++) {
+        const a = hi.getComponent(v, j), wa = hw.getComponent(v, j) * (1 - k);
+        if (wa > 0) acc.set(a, (acc.get(a) ?? 0) + wa);
+        const b = bi.getComponent(best, j), wb = bw.getComponent(best, j) * k;
+        if (wb > 0) acc.set(b, (acc.get(b) ?? 0) + wb);
+      }
+      const four = [...acc.entries()].sort((x, z) => z[1] - x[1]).slice(0, 4);
+      const sum = four.reduce((t, e) => t + e[1], 0) || 1;
+      for (let j = 0; j < 4; j++) { hi.setComponent(v, j, four[j]?.[0] ?? 0); hw.setComponent(v, j, (four[j]?.[1] ?? 0) / sum); }
+    }
+    hi.needsUpdate = true; hw.needsUpdate = true;
+  }
+
   dispose(): void {
     this.disposed = true;
     this.mesh.removeFromParent();

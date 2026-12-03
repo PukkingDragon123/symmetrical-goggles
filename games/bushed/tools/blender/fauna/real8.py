@@ -163,7 +163,7 @@ LM = {
                            [(-0.24, 0.32), (-0.22, 0.188), (-0.182, 0.054), (-0.23, 0.01)]],
                     hind=[[(0.163, 0.36), (0.12, 0.22), (0.15, 0.04), (0.07, 0.01)],
                           [(0.163, 0.36), (0.2, 0.22), (0.24, 0.05), (0.17, 0.01)]]),
-    'beaver': dict(tail_keep=True, scale=1.0 / 0.36, nose=(-0.495, 0.276), skull=(-0.303, 0.32), pelvis=(0.07, 0.25), chest=(-0.12, 0.25),
+    'beaver': dict(tail_keep=True, stretch=(1.22, 0.85), coat=(0.56, 0.47, 0.42), rough=0.6, scale=0.9 / 0.36, nose=(-0.495, 0.276), skull=(-0.303, 0.32), pelvis=(0.07, 0.25), chest=(-0.12, 0.25),
                    back=[(-0.02, 0.28)], neck=[(-0.24, 0.29)],
                    tail=[(0.196, 0.109), (0.34, 0.061), (0.483, 0.038)],
                    front=[[(-0.217, 0.167), (-0.255, 0.09), (-0.303, 0.042), (-0.38, 0.027)]],
@@ -250,9 +250,10 @@ def build(kind):
     for x in bms:
         bpy.data.objects.remove(x, do_unlink=True)
     s = L['scale']
-    o.data.transform(Matrix.Scale(s, 4))
+    sy, sz = L.get('stretch', (1.0, 1.0))   # the beaver: a longer, lower body than the hunched source
+    o.data.transform(Matrix.Diagonal((s, s * sy, s * sz, 1.0)))
     P = mesh_points(o)
-    sc = lambda yz: (yz[0] * s, yz[1] * s)
+    sc = lambda yz: (yz[0] * s * sy, yz[1] * s * sz)
     r = 0.03 * s
 
     def near(y, z, rr=r):
@@ -442,6 +443,27 @@ def measure(ao, acts, R):
     return out
 
 
+def sit_clips(ao, kind):
+    """two clips the bear's set lacks, on the bear rig: the raccoon sitting up washing food in its hands ('wash') and
+    the beaver sitting up gnawing ('gnaw'): the body tipped up about the pelvis onto the haunches, hind legs and tail
+    left on the ground, the forearms raised to the mouth, the head tipped down to them"""
+    R0 = {b.name: b.matrix_local.copy() for b in ao.data.bones}
+    const = lambda t: R0
+    X = Vector((1, 0, 0)); TAU = math.tau
+    def situp(k):
+        return [('rot', 'pelvis', X, -0.78 * k), ('rot', 'hl1L', X, 0.78 * k), ('rot', 'hl1R', X, 0.78 * k), ('rot', 'tail1', X, 0.78 * k),
+                ('rot', 'chest', X, 0.1 * k), ('rot', 'neck1', X, 0.3 * k), ('rot', 'head', X, 0.22 * k),
+                ('rot', 'fl1L', X, -0.15 * k), ('rot', 'fl1R', X, -0.15 * k), ('rot', 'fl2L', X, -0.75 * k), ('rot', 'fl2R', X, -0.75 * k)]
+    if kind == 'raccoon':
+        return [C.author(ao, 'wash', 2.0, const, lambda t: situp(1.0) + [
+            ('rot', 'fl2L', X, 0.22 * math.sin(TAU * 3 * t / 2 * 2)), ('rot', 'fl2R', X, -0.22 * math.sin(TAU * 3 * t / 2 * 2)),
+            ('rot', 'head', X, 0.08 * math.sin(TAU * t / 2))])]
+    if kind == 'beaver':
+        return [C.author(ao, 'gnaw', 1.0, const, lambda t: situp(0.85) + [
+            ('rot', 'head', X, 0.07 * math.sin(TAU * 7 * t)), ('rot', 'jaw', X, 0.06 * max(0.0, math.sin(TAU * 7 * t)))])]
+    return []
+
+
 if STAGE == 'build':
     for k in KINDS:
         S = SPEC[k]
@@ -452,9 +474,16 @@ if STAGE == 'build':
         ao.animation_data.action = None
         for pb in ao.pose.bones:
             pb.matrix_basis = Matrix.Identity(4)
+        acts += sit_clips(ao, k)
+        ao.animation_data.action = None
+        for pb in ao.pose.bones:
+            pb.matrix_basis = Matrix.Identity(4)
         mn = o.material_slots[0].material.name
         tex = 1024 if k != 'chipmunk' else 512
-        mat = C.atlas([o], {mn: (0, 0, tex, tex)}, (tex, tex), os.path.join(WORK, '_tex'), k, rough={mn: 0.92}, normals=True)
+        coat = LM[k].get('coat')
+        # the beaver's coat: the source's ginger darkened to a wet, dark chestnut, a little glossy
+        recolor = {mn: (lambda a, c=coat: np.concatenate([np.clip(a[..., :3] * np.array(c, np.float32), 0, 1), a[..., 3:]], axis=2))} if coat else None
+        mat = C.atlas([o], {mn: (0, 0, tex, tex)}, (tex, tex), os.path.join(WORK, '_tex'), k, rough={mn: LM[k].get('rough', 0.92)}, normals=True, recolor=recolor)
         tris = C.finish_mesh(o, mat, 1.0)
         C.limit_weights(o)
         lo, hi = C.bbox([o])

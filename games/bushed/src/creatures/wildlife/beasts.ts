@@ -69,7 +69,7 @@ const BEAR_NAT = { amble: 0.26, walk: 0.554, sneak: 0.108, trot: 2.4, run: 3.29,
 const NAT: Record<BeastKind, Record<string, number>> = {
   bear: BEAR_NAT, cub: BEAR_NAT, porcupine: BEAR_NAT,
   raccoon: { amble: 0.271, walk: 0.651, sneak: 0.107, trot: 2.544, run: 3.557, sprint: 7.024 },
-  beaver: { amble: 0.239, walk: 0.633, sneak: 0.074, trot: 2.162, run: 3.168, sprint: 4.898 },
+  beaver: { amble: 0.248, walk: 0.585, sneak: 0.069, trot: 1.96, run: 2.187, sprint: 4.173 },
   fox: { walk: 0.542, trot: 1.343, run: 3.202, stalk: 0.489 },
   chipmunk: { run: 0.927 },
 };
@@ -339,6 +339,8 @@ export class Beasts {
         for (const g of GAITS[base]) { const n = nat[g]; if (!n) continue; const e = Math.abs(Math.log(sp / n)); if (e < best) { best = e; clip = g; } }
       }
     }
+    // a raccoon stands about head up (the bear's idle is a head-low hunch that read as a hump on it)
+    if (clip === 'idle' && b.kind === 'raccoon') clip = 'alert';
     const body = b.body;
     if (clip !== body.current) body.play(clip, { fade: 0.3, once: ONCE.has(clip), at: ONCE.has(clip) ? 0 : Math.random() * 0.5 });
     const n = nat[clip];
@@ -518,7 +520,7 @@ export class Beasts {
         b.target.copy(b.home);
         if (b.st > b.next) { b.carrying = true; this.attachStick(b); this.go(b, 'swim'); }
         b.lookPitch = -0.1;
-        return 'eat';
+        return 'gnaw';   // up on its haunches on the paddle, chiselling (real8.py)
       }
       default: {
         // swimming: along the shore, to a tree to gnaw, home to the lodge with a stick (and down with it)
@@ -536,7 +538,7 @@ export class Beasts {
         const ahead = b.pos.x + Math.sin(b.heading) * 0.6, aheadZ = b.pos.z + Math.cos(b.heading) * 0.6;
         if (!going || (!this.wet(w, ahead, aheadZ) && !b.carrying)) {
           if (b.carrying && b.pos.distanceTo(b.home) < 2.5) { this.dropStick(b); b.carrying = false; this.go(b, 'dive'); b.next = rnd(8, 20); this.emit('build', b); return 'walk'; }
-          if (!this.wet(w, ahead, aheadZ)) { b.want = 0; this.go(b, 'gnaw'); b.next = rnd(6, 14); return 'eat'; }
+          if (!this.wet(w, ahead, aheadZ)) { b.want = 0; this.go(b, 'gnaw'); b.next = rnd(6, 14); return 'gnaw'; }
         }
         if (!this.wet(w, b.pos.x, b.pos.z)) b.state = 'gnaw';
         return b.speed > 0.05 ? 'walk' : 'idle';
@@ -569,8 +571,9 @@ export class Beasts {
         return Math.sin(b.st * 0.6) > 0 ? 'stand' : 'eat';
       }
       case 'wash': {
+        // sat up at the water's edge, rubbing its food between its hands (real8.py)
         if (b.st > b.next) this.go(b, 'forage');
-        b.lookPitch = 0.3; return 'eat';
+        return 'wash';
       }
       default: {
         const night = w.hour < 5 || w.hour > 21;

@@ -35,7 +35,8 @@
   "trot",
   "turnL",
   "turnR",
-  "walk"
+  "walk",
+  "wash"
  ],
  "nat": {
   "amble": 0.271,

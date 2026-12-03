@@ -2,9 +2,9 @@
  "tris": 2800,
  "bones": 33,
  "dims": {
-  "length": 2.717057943344116,
-  "height": 1.5409830659627914,
-  "width": 1.3928654193878174
+  "length": 2.895875573158264,
+  "height": 1.291395515203476,
+  "width": 1.2445383071899414
  },
  "clips": [
   "alert",
@@ -35,15 +35,16 @@
   "trot",
   "turnL",
   "turnR",
-  "walk"
+  "walk",
+  "gnaw"
  ],
  "nat": {
-  "amble": 0.239,
-  "run": 3.168,
-  "sneak": 0.074,
-  "sprint": 4.898,
-  "trot": 2.162,
-  "walk": 0.633
+  "amble": 0.248,
+  "run": 2.187,
+  "sneak": 0.069,
+  "sprint": 4.173,
+  "trot": 1.96,
+  "walk": 0.585
  },
  "base": "bear/bear_small.glb"
 }

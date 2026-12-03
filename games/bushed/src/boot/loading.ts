@@ -1,7 +1,8 @@
-// Bridge to the pixel-art loading screen (the cabin at night, the lumberjack and the tree). index.html starts it
-// before any module has loaded, as window.__bushedLoading; this file only reports real progress to it.
+// Bridge to the loading screen (the lake at night, blurred, and the BUSHED title over a hairline that fills; plain
+// DOM and CSS in index.html). index.html starts it before any module has loaded, as window.__bushedLoading; this
+// file only reports real progress to it.
 // Progress is weighted by how long each boot step takes (measured), so the % moves at an even pace; while a step
-// runs the screen creeps toward the step's end, never past it.
+// runs the hairline creeps toward the step's end, never past it.
 
 interface Screen {
   set(p: number, next: number): void;
@@ -33,7 +34,7 @@ export const loading = {
     loading.begin(step);
     try { return await f(); } finally { loading.end(step); }
   },
-  /** 100 %: the tree falls, then the screen fades away by itself (the game keeps running underneath) */
+  /** 100 %: the hairline closes, then the screen fades away by itself (the game keeps running underneath) */
   done(): Promise<void> {
     const s = screen();
     if (!s) return Promise.resolve();

@@ -60,7 +60,14 @@ export function buildHuman(look: HumanLook | LookId, opts: { lazy?: boolean; rea
   wetMaterial(human.mat);
   if (fit && R) human.bodyRig = buildBody(human, fit, R.skin, new THREE.Color(1, 1, 1));
   if (real) {
-    const put = () => { if (!human.faceRig && human.root) { const d = headData(); if (d) human.faceRig = new HeadRig(human, L, d, R ?? undefined); } };
+    const put = () => {
+      if (human.faceRig || !human.root) return;
+      const d = headData();
+      if (!d) return;
+      const hr = new HeadRig(human, L, d, R ?? undefined);
+      human.faceRig = hr;
+      if (human.bodyRig) hr.stitch((human.bodyRig as unknown as { mesh: THREE.SkinnedMesh }).mesh); // r8-humans: one skin at the neck
+    };
     if (headData()) put(); else void headsReady.then(put);
   }
   human.root.name = 'human:' + L.name;
