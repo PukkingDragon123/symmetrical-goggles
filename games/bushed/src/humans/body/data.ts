@@ -45,6 +45,8 @@ async function load(): Promise<BodyData | null> {
     return null;
   }
 }
-export const bodyReady: Promise<BodyData | null> = load();
+// r9-humans: only fetched for the MakeHuman bodies (?mhheads)
+const WANT = typeof location !== 'undefined' && new URLSearchParams(location.search).has('mhheads');
+export const bodyReady: Promise<BodyData | null> = WANT ? load() : Promise.resolve(null);
 export function bodyData(): BodyData | null { return data; }
 export function bodyFailed(): boolean { return failed; }

@@ -106,7 +106,8 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   const ax = P.shX, aw = P.armX;
   add('uarm', 'armL', 'body', P.elbowY - 0.01 * h, P.shoulderY - 0.012 * h, [ax, 0, aw * 0.76, aw * 0.8], [ax, -0.001 * h, aw * 0.98, aw * 1.04], { ch: 0.34, mirror: true, caps: 'bot' });
   // rounded deltoid cap over the shoulder joint
-  add('uarm', 'armL', 'body', P.shoulderY - 0.034 * h, P.shoulderY + 0.009 * h, [ax, -0.001 * h, aw * 1.0, aw * 1.06], [ax - aw * 0.2, -0.002 * h, aw * 0.62, aw * 0.72], { ch: 0.45, mirror: true, caps: 'top' });
+  // r9-humans: lower and further in, so the round cap runs into the trapezius instead of sitting on it like a puff
+  add('uarm', 'armL', 'body', P.shoulderY - 0.034 * h, P.shoulderY + 0.004 * h, [ax, -0.001 * h, aw * 1.0, aw * 1.06], [ax - aw * 0.32, -0.002 * h, aw * 0.68, aw * 0.76], { ch: 0.45, mirror: true, caps: 'top' });
   add('farm', 'foreL', 'body', P.wristY, P.elbowY + 0.01 * h, [ax, 0.004 * h, aw * 0.5, aw * 0.62], [ax, 0.001 * h, aw * 0.72, aw * 0.78], { ch: 0.34, mirror: true });
   const hz = 0.004 * h, hs = P.f ? 0.92 : 1;
   add('palm', 'handL', 'hand', P.wristY - 0.054 * h * hs, P.wristY + 0.004 * h, [ax - 0.001 * h, hz, 0.0085 * h, 0.0255 * h * hs], [ax, hz, 0.0085 * h, 0.021 * h * hs], { ch: 0.25, mirror: true, dens: 1.25 });

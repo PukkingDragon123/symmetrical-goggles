@@ -1,3 +1,12 @@
+// r9-look (ART DIRECTION v4): the default is the PIXEL PRESENTATION: world + viewmodel drawn at a low internal
+// resolution (about 400 art pixels tall, an integer number of device pixels each: quality.ts pixelSizeFor / the Pixel
+// size setting), every step below at that resolution, then in the composite the pixel stage (1 px ink outlines on
+// silhouettes from the inverse depth's second difference, never inside foliage or grass, which mark alpha 0.997;
+// banding; a 4x4 Bayer dither only where the picture is a smooth gradient; the ~64-colour folk palette through a 32^3
+// LUT, mixed softly) and an exact integer nearest upscale to the screen. No FXAA, no motion blur, no film grain, no
+// frame-to-frame jitter in the atmosphere, and the camera's yaw / pitch snap to whole art pixels while drawing
+// (pixelSnap). Knobs: Renderer.pixelPost (PIXEL_POST.A subtler / .B stronger; quality.ts look.style). '?smooth' keeps
+// the r8 full-resolution look described below.
 // The renderer: world + viewmodel drawn into an HDR target (full resolution by default; a low internal resolution in
 // the opt-in pixel-art look, quality.ts `look`), then a post chain:
 //   0. sky probe: the sky function baked into a small equirect target (reflections for the lake and puddles)
@@ -538,7 +547,7 @@ export class Renderer {
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
         uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
-        uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease;
+        uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease;
         uniform highp sampler3D tPal;
         float indoorC(vec3 p) {
           float k = 0.0;
@@ -571,7 +580,7 @@ export class Renderer {
         }
         // half-res atmosphere, upsampled with depth weights so tree edges stay crisp
         vec4 volAt(vec2 uv, float dl) {
-          vec2 hres = uRes * 0.5;
+          vec2 hres = uRes * uVolK; // (r9-look: the pixel presentation marches at the full art resolution)
           vec2 base = floor(uv * hres - 0.5) + 0.5;
           vec4 acc = vec4(0.0); float tw = 0.0;
           // indoors the dusty-air march is dithered: a wider (4x4 tent) gather melts the dither into a smooth beam
@@ -600,6 +609,19 @@ export class Renderer {
           col.r = texture2D(tColor, uv + cc * ca).r;
           col.g = src.g;
           col.b = texture2D(tColor, uv - cc * ca).b;
+          // r9-look (pixel presentation): no orphan pixels in foliage and grass: a lone speck unlike all four of its
+          // (mutually alike) neighbours takes their colour, so a meadow reads as clumps, not salt and pepper
+          if (uPix > 0.5 && src.a > 0.9955 && src.a < 0.9985) {
+            vec2 t1 = 1.0 / uRes;
+            vec3 nL = texture2D(tColor, uv - vec2(t1.x, 0.0)).rgb, nR = texture2D(tColor, uv + vec2(t1.x, 0.0)).rgb;
+            vec3 nD = texture2D(tColor, uv - vec2(0.0, t1.y)).rgb, nU = texture2D(tColor, uv + vec2(0.0, t1.y)).rgb;
+            vec3 W3 = vec3(0.2126, 0.7152, 0.0722);
+            float c0 = log2(dot(col, W3) + 1e-3);
+            vec4 nl = log2(vec4(dot(nL, W3), dot(nR, W3), dot(nD, W3), dot(nU, W3)) + 1e-3);
+            vec4 dn = abs(nl - c0);
+            float nmin = min(min(nl.x, nl.y), min(nl.z, nl.w)), nmax = max(max(nl.x, nl.y), max(nl.z, nl.w));
+            if (min(min(dn.x, dn.y), min(dn.z, dn.w)) > 0.55 && nmax - nmin < 0.5) col = (nL + nR + nD + nU) * 0.25;
+          }
           float d = texture2D(tDepth, uv).r;
 
           // view ray + linear distance
@@ -869,7 +891,7 @@ export class Renderer {
         uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
-        uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, tPal: { value: null }, // r9-look
+        uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, tPal: { value: null }, // r9-look
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -1250,7 +1272,8 @@ export class Renderer {
     const mk = (w: number, h: number, near = false) => new THREE.WebGLRenderTarget(Math.max(8, w), Math.max(8, h), {
       type: THREE.HalfFloatType, minFilter: near ? THREE.NearestFilter : THREE.LinearFilter, magFilter: near ? THREE.NearestFilter : THREE.LinearFilter, depthBuffer: false,
     });
-    this.volRT = mk(this.w >> 1, this.h >> 1, true);
+    // (r9-look: the pixel presentation marches the atmosphere at the full art resolution: no half-res blocks)
+    this.volRT = this.pix ? mk(this.w, this.h, true) : mk(this.w >> 1, this.h >> 1, true);
     this.aoRT?.dispose(); this.aoRT2?.dispose();
     // (the pixel presentation: occlusion at the full art resolution, it is small; no half-res blocks crawling)
     const ar = this.pix ? 0 : 1;
@@ -1551,6 +1574,29 @@ export class Renderer {
   }
 
   render(world: THREE.Scene, camera: THREE.PerspectiveCamera, view?: THREE.Scene, viewCam?: THREE.Camera): void {
+    // r9-look: pixel-stable view (the pixel presentation): while drawing, the camera's yaw and pitch snap to whole art
+    // pixels, so a slow pan moves the picture by whole pixels instead of crawling through every texel; restored after
+    // (the game, the UI projections and the next frame see the true orientation)
+    if (!this.pix || !this.pixelSnap) { this.draw(world, camera, view, viewCam); return; }
+    this.snapQ.copy(camera.quaternion);
+    this.snapE.setFromQuaternion(camera.quaternion, 'YXZ');
+    const step = THREE.MathUtils.degToRad(camera.fov) / this.h;
+    this.snapE.x = Math.round(this.snapE.x / step) * step;
+    this.snapE.y = Math.round(this.snapE.y / step) * step;
+    camera.quaternion.setFromEuler(this.snapE);
+    camera.updateMatrixWorld(true);
+    try { this.draw(world, camera, view, viewCam); } finally {
+      camera.quaternion.copy(this.snapQ);
+      camera.updateMatrixWorld(true);
+      camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+    }
+  }
+  /** r9-look: snap the view to whole art pixels while drawing (pixel presentation only) */
+  pixelSnap = true;
+  private snapQ = new THREE.Quaternion();
+  private snapE = new THREE.Euler(0, 0, 0, 'YXZ');
+
+  private draw(world: THREE.Scene, camera: THREE.PerspectiveCamera, view?: THREE.Scene, viewCam?: THREE.Camera): void {
     const gl = this.gl;
     this.frame++;
     // newly added objects (places, props, creatures streaming in) get the matte shading model
@@ -1742,6 +1788,7 @@ export class Renderer {
     u.uGrain.value = this.lookPixel ? g.grain : this.pix ? 0 : g.grain * 0.4;
     // r9-look: the pixel presentation's post
     u.uPix.value = this.pix ? 1 : 0;
+    u.uVolK.value = this.pix ? 1 : 0.5;
     if (this.pix) {
       const pp = this.pixelPost;
       this.palLut ??= paletteLut();

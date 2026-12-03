@@ -92,10 +92,12 @@ export function check(p: Person, state: string, cam: THREE.Camera, heavy = true)
   // ---- parts
   const face = h.faceRig as unknown as { mesh: THREE.SkinnedMesh; eyes: THREE.Mesh[]; extras: THREE.Object3D[]; lod: number; hair: THREE.Mesh | null } | null;
   const body = h.bodyRig as unknown as { mesh: THREE.SkinnedMesh } | null;
-  if (!face) report(who, state, 'parts', 'no 3D head');
-  if (!body) report(who, state, 'parts', 'no 3D body');
+  // r9-humans: the Gacha Garage people carry their head and body in the one painted mesh (h.noHead / noBody false)
+  if (!face && h.noHead) report(who, state, 'parts', 'no 3D head');
+  if (!body && h.noBody) report(who, state, 'parts', 'no 3D body');
   const hb = h.b.head;
   const under = (o: THREE.Object3D, anc: THREE.Object3D) => { for (let x: THREE.Object3D | null = o; x; x = x.parent) if (x === anc) return true; return false; };
+  if (!h.mesh.visible || !under(h.mesh, m.root)) report(who, state, 'parts', 'mesh hidden or off the root'); // r9-humans
   if (face) {
     if (face.mesh.skeleton !== h.mesh.skeleton) report(who, state, 'parts', 'head on another skeleton');
     if (!face.mesh.visible || !under(face.mesh, m.root)) report(who, state, 'parts', 'head hidden or off the root');
@@ -158,8 +160,8 @@ export function check(p: Person, state: string, cam: THREE.Camera, heavy = true)
   }
   if (!heavy) return issues.slice(before);
   // ---- feet: the lower sole on the ground (the physics floor under it)
-  if (body) {
-    const bm = body.mesh;
+  {
+    const bm = body?.mesh ?? h.mesh; // r9-humans: the GG mesh's boots when there is no MakeHuman body
     bm.skeleton.update();
     const iL = h.bones.indexOf(h.b.footL), iR = h.bones.indexOf(h.b.footR);
     const pL = new THREE.Vector3(), pR = new THREE.Vector3();

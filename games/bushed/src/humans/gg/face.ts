@@ -9,7 +9,7 @@ import type { Pix } from './pix';
 
 /** Expression parameters (all optional, 0 = neutral). Units: face pixels. */
 export const EXPRESSIONS: Record<string, Partial<Expr>> = {
-  neutral: {},
+  neutral: { corner: 0.4, cheek: 0.1 }, // r9-humans: a resting face, not a frown (a flat line read as one in pixels)
   smile: { corner: 1.5, cheek: 0.6, lower: 0.3, mouthW: 1.05, brow: 0.3 },
   happy: { corner: 2.2, open: 2.4, teeth: 1, cheek: 1, lower: 0.7, brow: 0.7, mouthW: 1.1, upper: 0.85 },
   surprised: { brow: 2.6, upper: 1.35, open: 4.4, round: 0.9, mouthW: 0.7, lines: 1 },

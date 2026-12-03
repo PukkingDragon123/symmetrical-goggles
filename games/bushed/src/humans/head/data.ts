@@ -64,7 +64,9 @@ async function load(): Promise<HeadData | null> {
 }
 
 /** resolves with the head library (null if it failed to load) */
-export const headsReady: Promise<HeadData | null> = load();
+// r9-humans: only fetched for the MakeHuman heads (?mhheads); the Gacha Garage people don't need it
+const WANT = typeof location !== 'undefined' && new URLSearchParams(location.search).has('mhheads');
+export const headsReady: Promise<HeadData | null> = WANT ? load() : Promise.resolve(null);
 /** the head library, or null while loading / after a failure */
 export function headData(): HeadData | null { return data; }
 export function headsFailed(): boolean { return failed; }

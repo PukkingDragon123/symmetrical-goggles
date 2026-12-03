@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { canvasTex } from '../gfx/tex';
+import { crisp } from './diegetic/pixink'; // r9-story
 
 let fontsReady: Promise<void> | null = null;
 export function loadFonts(): Promise<void> {
@@ -119,7 +120,8 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
     if (line) flush(line);
     if (b.t === 'h') y += 4;
   }
-  return c;
+  // r9-story: pixel art: the sheet snapped to the UI palette (ordered dither in its tones, hard alpha), shown nearest
+  return crisp(c, { dither: 0.8 });
 }
 
 /** a sheet of paper as a mesh (slight curl), front = canvas */
@@ -135,7 +137,7 @@ export function paperMesh(canvas: HTMLCanvasElement, widthM = 0.216): THREE.Mesh
   const tex = canvasTex(canvas);
   // r7-crunch: ink on paper you read stays smooth up close (linear, mipmapped, anisotropic): it is text, like the UI,
   // so it is left out of the world's texture crunch on purpose
-  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true;
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; tex.needsUpdate = true; // r9-story: texels up close
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true;
   return m;

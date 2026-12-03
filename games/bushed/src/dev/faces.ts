@@ -174,6 +174,32 @@ W.__body = async (o: { who: string; yaw?: number; dist?: number; mm?: number; an
   for (let i = 0; i < (o.frames ?? 30); i++) { m.anim.lookAt(camera.position); step(1 / 30, i >= (o.frames ?? 30) - 2); }
   return true;
 };
+// r9-humans: the first-person arms (src/humans/fprig.ts) as the player sees them, on the stage, beside the
+// painted stand-in's hands: do they match?
+let fpRig: import('../humans/fprig').FPRig | null = null;
+W.__fp = async (o: { glove?: boolean; frames?: number }) => {
+  const m = show('player');
+  const { FPRig } = await import('../humans/fprig');
+  if (!fpRig) { fpRig = new FPRig(makeLook('player')); scene.add(fpRig.mesh); }
+  fpRig.setGloves(!!o.glove);
+  // stand a metre behind the stand-in, facing the same way, hands held out in front
+  const fwd = new THREE.Vector3(Math.sin(stageYaw), 0, Math.cos(stageYaw));
+  fpRig.mesh.position.copy(stage).addScaledVector(fwd, -0.95);
+  fpRig.mesh.rotation.set(0, stageYaw, 0);
+  m.root.rotation.y = stageYaw + Math.PI; // the stand-in faces you, hands at its sides
+  m.anim.play('idle');
+  const d = fpRig.dims, e = d.eye, q = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2.4);
+  for (const [sd, k] of [['L', 1], ['R', -1]] as const) fpRig.armIK(sd, new THREE.Vector3(k * 0.15, e[1] - 0.3, e[2] + 0.36), q);
+  fpRig.mesh.updateMatrixWorld(true);
+  await new Promise((r) => setTimeout(r, 800)); // the scan's textures
+  const eye = new THREE.Vector3(e[0], e[1], e[2] - 0.02).applyMatrix4(fpRig.mesh.matrixWorld);
+  camera.position.copy(eye);
+  const look = new THREE.Vector3(0, e[1] - 0.42, e[2] + 0.75).applyMatrix4(fpRig.mesh.matrixWorld);
+  camera.lookAt(look);
+  camera.fov = 62; camera.updateProjectionMatrix();
+  for (let i = 0; i < (o.frames ?? 10); i++) step(1 / 30, i >= (o.frames ?? 10) - 2);
+  return true;
+};
 W.__expr = (who: string, name: string) => { people[who]?.anim.expression(name, 0); };
 W.__talking = (who: string, on: boolean) => { if (people[who]) people[who].anim.talking = on; };
 W.__step = (n = 1) => { for (let i = 0; i < n; i++) step(1 / 30); };

@@ -123,11 +123,14 @@ function domed(segs: Seg[]): Seg[] {
     const y1 = s.y1 - drop, f = (y1 - s.y0) / (s.y1 - s.y0);
     const top: Sec = [s.b[0] + (s.t[0] - s.b[0]) * f, s.b[1] + (s.t[1] - s.b[1]) * f, s.b[2] + (s.t[2] - s.b[2]) * f, s.b[3] + (s.t[3] - s.b[3]) * f];
     out.push({ ...s, y1, t: top, caps: s.caps === 'both' ? 'bot' : 'none' });
-    out.push({ ...s, y0: y1, y1: y1 + dh * 0.55, b: top, t: scaleSec(top, 0.84), caps: 'none' });
-    out.push({ ...s, y0: y1 + dh * 0.55, y1: y1 + dh, b: scaleSec(top, 0.84), t: scaleSec(top, 0.4), caps: 'top' });
+    // cut 'dome': the painters leave these pieces' lower edges whole (no ragged hairline at the seam)
+    out.push({ ...s, y0: y1, y1: y1 + dh * 0.55, b: top, t: scaleSec(top, 0.84), caps: 'none', cut: 'dome' });
+    out.push({ ...s, y0: y1 + dh * 0.55, y1: y1 + dh, b: scaleSec(top, 0.84), t: scaleSec(top, 0.4), caps: 'top', cut: 'dome' });
   }
   return out;
 }
+
+const NOSE_N = (n: V3): V3 => norm([n[0] * 0.25, n[1] * 0.25 + 0.08, n[2] * 0.25 + 0.75]); // r9-humans
 
 /** Skyline bottom-left packing of rectangles ({w, h}) into ATLAS x ATLAS; returns false on overflow. */
 function pack(rects: { w: number; h: number; x?: number; y?: number }[]): boolean {
@@ -199,7 +202,10 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
       if (f.block) { U = block.x + (p[0] - block.x0) * block.dens; Vv = block.y + (block.y1 - p[1]) * block.dens; }
       else { const d = sub(p, f.o); U = f.rect.x + PAD + (dot(d, f.U) - f.s0) * f.dens; Vv = f.rect.y + PAD + (f.r1 - dot(d, f.V)) * f.dens; }
       pos.push(mirror ? -p[0] : p[0], p[1], p[2]);
-      nrm.push(mirror ? -f.N[0] : f.N[0], f.N[1], f.N[2]);
+      // r9-humans: the nose is lit as the face plane (its painted relief does the shading): a sharp lit flank read
+      // as a bright dashed line down the nose in pixel art
+      const N = f.seg.part === 'nose' ? NOSE_N(f.N) : f.N;
+      nrm.push(mirror ? -N[0] : N[0], N[1], N[2]);
       uv.push(U / ATLAS, 1 - Vv / ATLAS);
       si.push(bone, 0, 0, 0); sw.push(1, 0, 0, 0);
     }

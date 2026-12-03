@@ -28,6 +28,7 @@ import { SlotInventory, SLOTS, stackMax, isTwoHand, soundMat, type InvSave, type
 import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource, ICON_PX } from './icons';
 import { crateMesh, sackMesh, CRATE } from './drops';
 import { clearOf } from '../../player/drag';
+import { uiPx } from '../type'; // r9-story: the pixel UI scale
 
 // ------------------------------------------------------------------------------------------------ layout (px)
 const SLOT = 52, GAP = 4, PAD = 6;
@@ -37,6 +38,11 @@ const CV_H = ROW_H * 2 + 4;        // the stash row sits above the bar while you
 const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
 
 // 3 x 5 pixel digits (rows top to bottom, 3 bits each)
+// r9-story: pixel art. The strip is drawn at half its bar units (one texel = 2 units: 144 x 66 texels), nearest,
+// shown at the UI's whole-number scale (uiPx): a leather strip, dark wells, a bone frame round the selected slot (amber
+// when it is in your hands), 3x5 pixel digits. The item name sits on a small ink plate above it in Alagard.
+const PIXEL_HB = true;
+const PU = 2; // bar units per texel
 const GLYPH: Record<string, number[]> = {
   0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1],
   5: [7, 4, 7, 1, 7], 6: [7, 4, 7, 5, 7], 7: [7, 1, 2, 2, 2], 8: [7, 5, 7, 5, 7], 9: [7, 5, 7, 1, 7],
@@ -510,6 +516,20 @@ export class Hotbar {
     const layout = () => {
       // r8-story: a slim strip, about 40% of the old 1080p size, scaling smoothly with the window height (0.9x at 768p)
       this.k = 0.8 * Math.min(1.4, Math.max(0.9, 0.5 + innerHeight / 2160));
+      if (PIXEL_HB) {
+        // r9-story: texels at the UI's whole-number scale
+        const k = uiPx();
+        this.k = k / PU;
+        cv.style.width = `${(BAR_W / PU) * k}px`; cv.style.height = `${(CV_H / PU) * k}px`; cv.style.imageRendering = 'pixelated';
+        cv.width = BAR_W / PU; cv.height = CV_H / PU;
+        this.cx!.setTransform(1 / PU, 0, 0, 1 / PU, 0, 0);
+        this.cx!.imageSmoothingEnabled = false;
+        this.dirty = true;
+        nm.style.bottom = `${10 + (ROW_H / PU + 3) * k}px`;
+        nm.style.background = '#1b120c'; nm.style.border = `${k}px solid #6c3820`; nm.style.padding = `0 ${4 * k}px`; nm.style.color = '#ecdfbf';
+        cv.style.bottom = `${2 * k}px`;
+        return;
+      }
       cv.style.width = `${BAR_W * this.k}px`; cv.style.height = `${CV_H * this.k}px`;
       const S = Math.max(1, this.k * Math.max(1, Math.min(3, devicePixelRatio || 1))); // r7-pack; r8-story: never below 1 (crisp when k < 1)
       cv.width = Math.round(BAR_W * S); cv.height = Math.round(CV_H * S);
@@ -577,6 +597,14 @@ export class Hotbar {
 
   /** r8-story: a slim band of near-black that fades out at both ends, hairlines above and below (the strip, the stash row) */
   private panel(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+    if (PIXEL_HB) { // r9-story: a leather strip, ink outline, a worn top edge
+      x = Math.floor(x); y = Math.floor(y);
+      c.fillStyle = '#0d0907'; c.fillRect(x, y, w + 1, h + 1);
+      c.fillStyle = '#4a2418'; c.fillRect(x + PU, y + PU, w + 1 - 2 * PU, h + 1 - 2 * PU);
+      c.fillStyle = '#6c3820'; c.fillRect(x + PU, y + PU, w + 1 - 2 * PU, PU);
+      c.fillStyle = '#2a130b'; c.fillRect(x + PU, y + h + 1 - 2 * PU, w + 1 - 2 * PU, PU);
+      return;
+    }
     const gr = c.createLinearGradient(x, 0, x + w, 0);
     gr.addColorStop(0, 'rgba(9,8,7,0)'); gr.addColorStop(0.1, 'rgba(9,8,7,0.5)'); gr.addColorStop(0.9, 'rgba(9,8,7,0.5)'); gr.addColorStop(1, 'rgba(9,8,7,0)');
     c.fillStyle = gr; c.fillRect(x, y, w, h);
@@ -587,6 +615,16 @@ export class Hotbar {
 
   /** r8-story: no wells; a hairline between slots; the selected one has a pale ground, a thin bone frame with a soft glow and an underline (brighter when it's in your hands) */
   private slotFrame(c: CanvasRenderingContext2D, x: number, y: number, sel: boolean, held: boolean): void {
+    if (PIXEL_HB) { // r9-story: a dark well; the selected one framed in bone (amber in your hands)
+      c.fillStyle = '#2a130b'; c.fillRect(x, y, SLOT, SLOT);
+      c.fillStyle = '#1b120c'; c.fillRect(x, y, SLOT, PU); c.fillRect(x, y, PU, SLOT);
+      if (sel) {
+        c.fillStyle = held ? '#d29331' : '#ecdfbf';
+        c.fillRect(x - PU, y - PU, SLOT + 2 * PU, PU); c.fillRect(x - PU, y + SLOT, SLOT + 2 * PU, PU);
+        c.fillRect(x - PU, y - PU, PU, SLOT + 2 * PU); c.fillRect(x + SLOT, y - PU, PU, SLOT + 2 * PU);
+      }
+      return;
+    }
     c.save();
     if (x > PAD + 1) { c.fillStyle = 'rgba(232,225,209,0.14)'; c.fillRect(x - GAP / 2 - 0.3, y + SLOT * 0.28, 0.6, SLOT * 0.44); }
     if (sel) {
@@ -605,11 +643,13 @@ export class Hotbar {
 
   /** r8-story: two short hairlines in the corner: held in both hands */
   private twoHand(c: CanvasRenderingContext2D, x: number, y: number): void {
+    if (PIXEL_HB) { c.fillStyle = '#ecdfbf'; c.fillRect(x + SLOT - 8, y + 4, PU, 6); c.fillRect(x + SLOT - 4, y + 4, PU, 6); return; } // r9-story
     c.fillStyle = 'rgba(232,225,209,0.7)'; c.fillRect(x + SLOT - 9, y + 4, 0.8, 6); c.fillRect(x + SLOT - 6, y + 4, 0.8, 6);
   }
 
   /** r7-story: a thin chevron (more in the stash this way) */
   private arrow(c: CanvasRenderingContext2D, x: number, y: number, dir: number): void {
+    if (PIXEL_HB) { c.fillStyle = '#ecdfbf'; for (let i = 0; i < 3; i++) c.fillRect(x - dir * 4 + dir * i * PU, y - (3 - i) * PU, PU, (3 - i) * 2 * PU); return; } // r9-story
     c.strokeStyle = 'rgba(232,225,209,0.7)'; c.lineWidth = 0.9; c.lineCap = 'round'; // r8-story: bone
     const ox = x - dir * 2.5;
     c.beginPath(); c.moveTo(ox, y - 4); c.lineTo(ox + dir * 3, y); c.lineTo(ox, y + 4); c.stroke();
@@ -620,6 +660,16 @@ export class Hotbar {
    * shadow instead of a pixel outline. s: 1 the small slot number, 2 the stack count.
    */
   private number(c: CanvasRenderingContext2D, n: number, x: number, y: number, s: number, col: string, left = false): void {
+    if (PIXEL_HB) { // r9-story: 3x5 pixel digits on an ink backing (right-aligned at x unless left, bottom at y)
+      const t = String(n), w = t.length * 4 * PU - PU;
+      let x0 = Math.round((left ? x - 2 : x - w) / PU) * PU;
+      const y0 = Math.round((left ? y - 6 : y - 5 * PU) / PU) * PU;
+      c.fillStyle = '#0d0907'; c.fillRect(x0 - PU, y0 - PU, w + 2 * PU, 7 * PU);
+      c.fillStyle = col.startsWith('rgba') ? '#cdbb93' : col;
+      for (const ch of t) { const gl = GLYPH[ch]; if (gl) for (let r = 0; r < 5; r++) for (let b = 0; b < 3; b++) if (gl[r] & (4 >> b)) c.fillRect(x0 + b * PU, y0 + r * PU, PU, PU); x0 += 4 * PU; }
+      void s;
+      return;
+    }
     c.save();
     c.font = `500 ${s > 1 ? 12 : 10}px 'EB Garamond', Georgia, serif`; // r8-story: the quiet book serif
     c.textAlign = left ? 'left' : 'right';

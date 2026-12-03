@@ -11,6 +11,7 @@ import { paintAtlas, paintAtlasJob, paintAtlasFlat } from './paint';
 import { GESTURES, FIDGETS, gesturePose } from './gestures';
 import type { GestureOpts } from './gestures';
 import './poses';
+import { photosLoaded } from './photo'; // r9-humans
 import type { Spec, Props, Joints, Expr, GPose } from './types';
 
 interface Gest { name: string; t: number; w: number; v: number; dur: number; out: boolean; stop?: boolean; opts: GestureOpts; pose: GPose }
@@ -40,6 +41,7 @@ const MOOD: Record<string, number[]> = { neutral: [0, 0, 0], smile: [0, 0, 0], s
 
 // time-sliced texture painting shared by all humans: ~3 ms of painting per frame in total
 const JOBS = new Set<Human>();
+const WAIT = Symbol('wait'); // r9-humans: a paint job waiting for the photo detail
 // talking mouth shapes: open, round, width
 const MOUTHS = [[0, 0, 1], [1.3, 0, 1], [2.5, 0.1, 1.04], [2.1, 0.9, 0.8], [3.1, 0.3, 1]];
 let pumpAt = -1;
@@ -137,7 +139,12 @@ export class Human {
       paintAtlasFlat(spec, this.P, m.faces, this.pix);
       this.face.paintFlat();
       this.pix.flush();
-      this.job = (function* (h) { yield* paintAtlasJob(spec, h.P, m.faces, h.pix); if (!h.noHead) yield* h.face.bakeJob(); })(this); // r7-faces: no painted face under a 3D head
+      this.job = (function* (h) {
+        // r9-humans: give the photo detail (gg/photo.ts) a moment to arrive; finishPaint() doesn't wait
+        const t0 = performance.now();
+        while (!photosLoaded() && !h.noWait && performance.now() - t0 < 5000) yield WAIT;
+        yield* paintAtlasJob(spec, h.P, m.faces, h.pix); if (!h.noHead) yield* h.face.bakeJob();
+      })(this); // r7-faces: no painted face under a 3D head
       JOBS.add(this);
     }
     this.mat = new THREE.MeshStandardMaterial({ map: this.tex, roughness: 0.85, metalness: 0, alphaTest: 0.5 });
@@ -216,7 +223,9 @@ export class Human {
   /** Advance the detailed paint job a little; returns true when finished. */
   stepPaint() {
     if (!this.job) return true;
-    if (!this.job.next().done) return false;
+    const r = this.job.next();
+    if (r.value === WAIT && !r.done) return true; // r9-humans: waiting for the photos: let the next person paint
+    if (!r.done) return false;
     this.job = null;
     JOBS.delete(this);
     this.face.paint(this.E);
@@ -226,7 +235,9 @@ export class Human {
     return true;
   }
   /** Finish painting the detailed atlas now (e.g. for a close-up right after creation). */
-  finishPaint() { while (this.job) this.stepPaint(); return this; }
+  finishPaint() { this.noWait = true; while (this.job) this.stepPaint(); return this; }
+  /** r9-humans: paint without waiting for the photo detail */
+  noWait = false;
 
   dispose() {
     JOBS.delete(this); this.job = null;

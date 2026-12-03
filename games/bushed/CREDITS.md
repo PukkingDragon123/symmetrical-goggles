@@ -304,7 +304,10 @@ no third-party model, texture or sound files are used.
   poses, Human) and its first-person hands (`src/game/FPBody.js`, `rig.js`). Same author, code only, no assets. Bush
   clothing (plaid and wool shirts, suspenders, parkas, mackinaws, vests, toques, trapper caps, logger boots, gloves),
   beards and the NPC clips were added for BUSHED. An earlier version used lofted humans from the author's
-  **Limbophobia** by way of **Blobfish**.
+  **Limbophobia** by way of **Blobfish**. Round 9 (ART DIRECTION v4) brings these people back in place of the
+  MakeHuman heads and bodies below (which stay behind `?mhheads`), rounder and pixel-painted: their cloth and skin
+  take their texel-scale detail from the same Poly Haven fabric scans and MakeHuman skin photo (CC0) credited under
+  "Bodies and clothes" (`src/humans/gg/photo.ts`).
 * **Heads and faces (round 7, r7-faces: `public/assets/humans/`, `src/humans/head/`).** Every person's head, face,
   eyes, eyebrows, eyelashes, hair, teeth and tongue come from **MakeHuman** (makehumancommunity.org), all released
   under **CC0 1.0** (September 2020; copyright holders at release: Data Collection AB, Joel Palmius, Jonas Hauquier;

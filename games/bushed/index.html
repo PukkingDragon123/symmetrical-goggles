@@ -9,6 +9,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
   <link rel="preload" href="./assets/fonts/Cormorant.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="./assets/fonts/AlagardUI.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story -->
   <link rel="preload" href="./assets/boot/loading.jpg" as="image" />
   <style>
     html, body { margin: 0; height: 100%; background: #070605; overflow: hidden; }
@@ -49,6 +50,29 @@
     @keyframes bl-drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1.2%, -.6%); } }
     @media (prefers-reduced-motion: reduce) { #bushed-loading .bl-bg { animation: bl-fade 1s ease-out forwards; } }
   </style>
+  <!-- r9-story: the loading screen in pixel art. Alagard at 16 px x --px (a whole number from the window height), the
+       lake picture redrawn at the game's art resolution in the UI palette with an ordered dither and shown nearest,
+       a pixel progress rule, no blur, no grain, no drift, no shadows. -->
+  <style id="bushed-loading-px">
+    @font-face { font-family: 'Alagard UI'; src: url(./assets/fonts/AlagardUI.ttf); font-display: block; }
+    #bushed-loading { --px: 2; font-family: 'Alagard UI', monospace; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; color: #ecdfbf; }
+    #bushed-loading .bl-bg { animation: bl-fade .6s steps(4, end) .1s forwards; inset: 0; background-image: none; }
+    #bushed-loading .bl-bg canvas { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+    #bushed-loading .bl-shade, #bushed-loading .bl-grain { display: none; }
+    #bushed-loading .bl-in { text-shadow: none; width: calc(256px * var(--px)); top: 58%; padding: calc(10px * var(--px)) calc(12px * var(--px)) calc(8px * var(--px));
+      background: #1b120c; border: calc(1px * var(--px)) solid #6c3820; outline: calc(1px * var(--px)) solid #0d0907; }
+    #bushed-loading .bl-k { font-weight: 400; font-size: calc(16px * var(--px)); letter-spacing: 0; margin: 0; text-transform: none; color: #c4583a; animation: bl-fade .5s steps(4, end) .3s forwards; }
+    #bushed-loading .bl-n { font-weight: 400; font-size: calc(32px * var(--px)); letter-spacing: calc(2px * var(--px)); margin: calc(4px * var(--px)) 0 0; filter: none; color: #ecdfbf;
+      animation: bl-fade .8s steps(4, end) .2s forwards; }
+    #bushed-loading .bl-rule { width: calc(180px * var(--px)); height: calc(1px * var(--px)); margin-top: calc(10px * var(--px)); background: #4b3525; }
+    #bushed-loading .bl-rule i { background: #ecdfbf; transition: transform .6s steps(12, end); }
+    #bushed-loading .bl-rule b { top: calc(-1px * var(--px)); width: calc(1px * var(--px)); height: calc(3px * var(--px)); box-shadow: none; background: #c4583a;
+      transform: translateX(calc(var(--p) * 180px * var(--px))); transition: transform .6s steps(12, end); }
+    #bushed-loading .bl-meta { width: calc(180px * var(--px)); margin-top: calc(4px * var(--px)); font-weight: 400; font-size: calc(16px * var(--px)); letter-spacing: 0; text-transform: none; color: #cdbb93; animation: bl-fade .5s steps(4, end) .4s forwards; }
+    #bushed-loading .bl-s { margin-top: calc(8px * var(--px)); font-style: normal; font-weight: 400; font-size: calc(16px * var(--px)); line-height: calc(18px * var(--px)); color: #cdbb93; transition: opacity .4s steps(4, end); }
+    #bushed-loading .bl-s.off { filter: none; }
+    #bushed-loading.out { transition: opacity .5s steps(5, end); }
+  </style>
 </head>
 <body>
   <canvas id="game"></canvas>
@@ -72,6 +96,32 @@
     var el = document.getElementById('bushed-loading');
     if (!el) return;
     var pctEl = el.querySelector('.bl-pct'), line = el.querySelector('.bl-s');
+    // r9-story: the UI pixel scale, and the lake redrawn at the art resolution (~360 px tall) in the palette, dithered
+    var PXK = Math.max(1, Math.floor((innerHeight + 60) / 360));
+    el.style.setProperty('--px', String(PXK));
+    (function () {
+      var bg = el.querySelector('.bl-bg'), img = new Image();
+      img.onload = function () {
+        try {
+          var H = Math.max(180, Math.round(innerHeight / PXK / 1.0)), W = Math.round(H * innerWidth / innerHeight);
+          var c = document.createElement('canvas'); c.width = W; c.height = H;
+          var g = c.getContext('2d'); var s = Math.max(W / img.width, H / img.height);
+          g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+          var d = g.getImageData(0, 0, W, H), p = d.data;
+          var PAL = [[13,9,7],[27,18,12],[42,19,11],[75,53,37],[74,36,24],[108,56,32],[140,42,28],[196,88,58],[210,147,49],[46,72,56],[95,108,54],[47,104,104],[58,58,64],[76,60,96],[122,97,67],[169,141,96],[205,184,138],[230,214,174],[236,223,191],[30,34,44],[52,62,80],[88,104,124]];
+          var B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+          for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
+            var o = (y * W + x) * 4, t = ((B[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5) * 34;
+            var r = p[o] * 1.05 + t, gg = p[o + 1] * 1.05 + t, bb = p[o + 2] * 1.1 + t, bi = 0, bd = 1e9;
+            for (var i = 0; i < PAL.length; i++) { var q = PAL[i], e = (q[0] - r) * (q[0] - r) * 0.3 + (q[1] - gg) * (q[1] - gg) * 0.59 + (q[2] - bb) * (q[2] - bb) * 0.11; if (e < bd) { bd = e; bi = i; } }
+            p[o] = PAL[bi][0]; p[o + 1] = PAL[bi][1]; p[o + 2] = PAL[bi][2];
+          }
+          g.putImageData(d, 0, 0);
+          bg.appendChild(c);
+        } catch (e) { /* the plain dark ground */ }
+      };
+      img.src = './assets/boot/loading.jpg';
+    })();
     var LINES = [
       'The bush waits. It is good at waiting.',
       'Leave the jerky on the porch rail. Somebody always takes it.',

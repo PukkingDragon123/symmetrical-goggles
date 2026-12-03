@@ -837,7 +837,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     if (c.kind === 'bot' && (part === 'bangs' || part === 'fringe')) { o[3] = 0; return; } // thin strands: no visible underside
     let k = 1;
     if (c.kind === 'bot') k = 0.5;
-    else if (side) k = 0.9 + 0.12 * (1 - c.e * c.e) - 0.18 * clamp01(1 - c.rb / (0.05 * hu));
+    else if (side) k = 0.9 + 0.12 * (1 - c.e * c.e) - (c.seg.cut === 'dome' ? 0 : 0.18 * clamp01(1 - c.rb / (0.05 * hu))); // r9-humans: dome
     if (part === 'hairSide' && c.nx * Math.sign(c.x || 1) < -0.5) k *= 0.55;
     if (hair.style === 'perm') {
       // tight curls: blotchy rings with bright tops
@@ -849,7 +849,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     // parting line on top
     if (c.kind === 'top' && hair.part && ['sidepart', 'long', 'bob', 'short'].includes(hair.style) && Math.abs(c.x - hair.part * P.hw * 0.3) < c.px * 0.6 && c.z > P.hcz - 0.05 * hu) shadeInto(o, skin, 0.75);
     // ragged lower edges (alpha cut), tapered sideburns, swept / curly fringes
-    if (side) {
+    if (side && c.seg.cut !== 'dome') { // r9-humans: not at the seam under a dome
       const cut = c.seg.cut;
       let edge = c.rb / c.px;
       if (cut === 'side') edge = (c.rb - (c.e * Math.sign(hair.part || 1) + 1) * 0.025 * hu) / c.px;
@@ -867,6 +867,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
   // ---------------------------------------------------------------- hats
   function hatPx(c: Tex, o: Float32Array) {
     const Hh = spec.hat!, k = Hh.kind;
+    if (c.seg.cut === 'dome') { c.rb = 1; c.rh = 1; c.rt = 0; } // r9-humans: a dome piece is the top of the crown (no bands, patches or seams)
     if (k === 'toque') {
       // ribbed knit: vertical ribs, a stripe of the second colour, gathered toward the crown
       const rib = c.kind === 'top' ? (Math.floor(Math.atan2(c.x, c.z - P.hcz) * 12) & 1) : (c.i & 1);

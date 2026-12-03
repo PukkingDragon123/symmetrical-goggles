@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import type { Grade } from './renderer';
 import { G } from './globals';
-import { look } from '../game/quality';
+import { look, pixelPresentation } from '../game/quality';
 
 type V3 = [number, number, number];
 interface Key {
@@ -70,6 +70,7 @@ export const SKY_UNIFORMS = {
   uCloudLit: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() },
   uStars: { value: 0 }, uCloud: { value: 0.4 }, uTime: { value: 0 }, uSunVis: { value: 1 }, uGlowAmt: { value: 1 },
   uAurora: { value: 0 }, uMoonPhase: { value: 0 }, uMoonLit: { value: 1 }, uCirrus: { value: 0.5 },
+  uPaint: { value: pixelPresentation() ? 1 : 0 }, // r9-look: painted clouds in the pixel presentation
 };
 
 /** sky radiance for a direction. detail 0 skips stars and the Milky Way (the reflection probe) */
@@ -77,7 +78,7 @@ export const SKY_GLSL = /* glsl */`
 uniform vec3 uZen; uniform vec3 uMid; uniform vec3 uHor; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBelt;
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uMoonDir; uniform vec3 uCloudLit; uniform vec3 uCloudDark;
 uniform float uStars; uniform float uCloud; uniform float uTime; uniform float uSunVis; uniform float uGlowAmt;
-uniform float uAurora; uniform float uMoonPhase; uniform float uMoonLit; uniform float uCirrus;
+uniform float uAurora; uniform float uMoonPhase; uniform float uMoonLit; uniform float uCirrus; uniform float uPaint;
 float skH21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float skH31(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
 float skVn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -163,7 +164,8 @@ vec3 skyColor(vec3 d, float detail) {
     vec2 q = cp + wq * 1.1;
     float base = skFbm(q);
     float thr = 0.6 - uCloud * 0.36;
-    float soft = 0.2 + uCloud * 0.12;
+    // (r9-look, pixel presentation: crisper cloud edges and three flat painted tones, like a pixel artist's cumulus)
+    float soft = (0.2 + uCloud * 0.12) * (1.0 - 0.55 * uPaint);
     float dens = smoothstep(thr, thr + soft, base);
     if (dens > 0.002) {
       vec2 sdir = sz * 0.16;
@@ -171,7 +173,9 @@ vec3 skyColor(vec3 d, float detail) {
       for (int i = 1; i <= 3; i++) occ += smoothstep(thr, thr + soft, skFbm(q + sdir * float(i)));
       float light = exp(-occ * 0.75);
       float powder = 1.0 - exp(-dens * 4.0);
-      vec3 cc = mix(uCloudDark, uCloudLit, clamp(light * (0.45 + 0.55 * powder) + 0.12, 0.0, 1.0));
+      float shade = clamp(light * (0.45 + 0.55 * powder) + 0.12, 0.0, 1.0);
+      if (uPaint > 0.5) shade = mix(shade, floor(shade * 3.0 + 0.5) / 3.0, 0.85);
+      vec3 cc = mix(uCloudDark, uCloudLit, shade);
       // thin edges glow toward the sun (silver lining), more at low sun
       cc += uSunCol * (pow(mu, 5.0) * 0.6 + pow(mu, 30.0) * 1.2) * (1.0 - dens) * smoothstep(0.0, 0.3, dens) * uSunVis * (0.4 + 0.6 * light);
       // far clouds take the horizon's haze

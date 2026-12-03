@@ -12,7 +12,9 @@ const SKIN: RGB[] = [[246, 220, 204], [243, 214, 192], [236, 200, 170], [224, 18
 function skinOf(tone: number, ruddy: number): RGB {
   const t = cl(tone) * (SKIN.length - 1), i = Math.min(SKIN.length - 2, Math.floor(t));
   const c = mix(SKIN[i], SKIN[i + 1], t - i);
-  return mix(c, [226, 128, 108], ruddy * 0.16 * (1 - tone * 0.6));
+  const r = mix(c, [226, 128, 108], ruddy * 0.16 * (1 - tone * 0.6));
+  // r9-humans: photo skin albedo, a shade under GG's gacha palette (pale faces blew out under the store lamps)
+  return [r[0] * 0.92, r[1] * 0.875, r[2] * 0.86];
 }
 const check = (s: { stripes: [string, number][]; twill?: boolean; brushed?: number }): Check =>
   ({ stripes: s.stripes.map(([c, w]) => [rgb(c), w / 1000 * 1.35]), twill: s.twill, brushed: s.brushed });

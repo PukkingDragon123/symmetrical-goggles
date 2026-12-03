@@ -13,7 +13,7 @@ function cs(P: Props, y: number, ex = 0, ez = 0, dz = 0): Sec {
 function enclose(P: Props, c: Sec, m = 0.01 * P.hu, ch = 0.3): Sec {
   // r9-humans: the skull is domed now (body.ts): its top is about 0.52 x 0.6 of the old flat crown, so hair caps and
   // hats only need to clear that (with the dome's shoulder just below), and taper in like real ones
-  const k = cs(P, P.crown); k[2] *= 0.78; k[3] *= 0.8;
+  const k = cs(P, P.crown); k[2] *= 0.62; k[3] *= 0.66;
   m += Math.max(0, ch - 0.3) * 0.22 * P.hu; // a bigger corner chamfer than the skull's needs more room
   const front = Math.max(c[1] + c[3], k[1] + k[3] + m), back = Math.min(c[1] - c[3], k[1] - k[3] - m);
   return [c[0], (front + back) / 2, Math.max(c[2], k[2] + m), (front - back) / 2];
