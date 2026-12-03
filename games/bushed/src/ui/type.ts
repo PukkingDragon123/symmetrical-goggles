@@ -167,6 +167,15 @@ const PIXEL_CSS = `
 :root.ui-pixel body .ui-key { min-width: calc(14px * var(--px)); height: calc(16px * var(--px)); padding: 0 calc(3px * var(--px)); border: var(--b) solid var(--ui-ink-2);
   background: var(--pal-ink); color: var(--ui-ink); font-size: var(--fss) !important; text-transform: none; vertical-align: 0; }
 :root.ui-pixel #game { image-rendering: pixelated; }
+/* r9-story: words over the picture (talk subtitles, open-frame cinematic lines, the flat-UI fallbacks) sit on an ink
+   plate cut on whole pixels, one line at a time, instead of a shadow */
+:root.ui-pixel body :is(#talk-sub .line, .cine:not(.is-box) .cine__tx, .ft.speech, .ft.thought, .ft.toast .tx) {
+  display: inline; background: var(--ui-plate) !important; color: var(--ui-ink); padding: var(--b) calc(4px * var(--px)) 0;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; outline: none; }
+:root.ui-pixel body #talk-sub .who { display: table; margin: 0 auto var(--b); background: var(--ui-plate); padding: var(--b) calc(4px * var(--px)) 0; }
+/* centred by margins, not a half-pixel translate, so the glyphs stay on the grid; it fades in four steps */
+:root.ui-pixel body #talk-sub, :root.ui-pixel body #talk-sub.on { left: 0; right: 0; margin: 0 auto; transform: none !important;
+  -webkit-font-smoothing: none; transition: opacity .4s steps(4, end) !important; }
 `;
 export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean; face?: string }
 const KEY = 'bushed.ui';
