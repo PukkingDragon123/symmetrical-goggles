@@ -315,7 +315,7 @@ export class Game {
     m.position.set(0, 0.052, -0.37);
     m.rotation.set(-0.08, 0, 0.03);
     m.renderOrder = 20;
-    m.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm) { mm.depthTest = false; mm.depthWrite = false; } });
+    m.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm) { mm.depthFunc = THREE.AlwaysDepth; mm.depthWrite = true; } }); // r9: writes its depth, so post (AO) doesn't trace the world behind onto the page
     this.reading = m;
     this.readAt = G.uTime.value; // r8-qa
     const a = this.arms as unknown as { setHeld(k: string, o?: THREE.Object3D, opts?: unknown): void } | null;
