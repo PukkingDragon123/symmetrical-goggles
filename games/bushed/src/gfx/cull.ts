@@ -93,7 +93,7 @@ export function installCulling(root: THREE.Object3D): void {
     const m = o as THREE.Mesh;
     if (!m.isMesh) return;
     tagged.add(o);
-    if ((m as THREE.InstancedMesh).isInstancedMesh) return;
+    if ((m as THREE.InstancedMesh).isInstancedMesh || (m as unknown as { isBatchedMesh?: boolean }).isBatchedMesh) return; // r9-pack: batches carry their own copies, the merged-geometry sphere lies
     if (!m.frustumCulled) {
       // never culled by the camera: keep that, but cull it as a shadow caster
       if (m.castShadow && m.intersectsFrustum === base) { m.intersectsFrustum = casterCull; m.frustumCulled = true; }
