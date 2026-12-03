@@ -141,11 +141,6 @@ export class FieldNotebook {
     this.leaf.visible = this.leafBack.visible = false;
     this.leaf.frustumCulled = this.leafBack.frustumCulled = false;
     this.book.add(this.leaf, this.leafBack);
-    // ---- its own soft key: a low warm light up and in front of the spread (it reads the same at noon and by the stove,
-    // and the fold of each page shades into the gutter); it rides with the book
-    const key = new THREE.PointLight(0xffe2bc, 0.022, 0.9, 2);
-    key.position.set(-0.05, 0.11, 0.2);
-    this.object.add(key);
     // ---- the grip box (hands): a little wider and taller than the spread so the thumbs sit on the page margins
     this.grip = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.012, 0.3, 0.02), new THREE.MeshBasicMaterial());
     this.grip.visible = false;
@@ -167,6 +162,14 @@ export class FieldNotebook {
     t.userData.keepSmooth = true;
     return t;
   }
+
+  /** shader warm-up (the pause menu compiles it once the game is up, so the first Esc does not stall): every part
+   *  drawable for the one compile call, then back as it was */
+  warmParts(on: boolean): void {
+    if (on) { this.wasVis = [this.object.visible, this.leaf.visible, this.leafBack.visible]; this.object.visible = this.leaf.visible = this.leafBack.visible = true; }
+    else if (this.wasVis) { this.object.visible = this.wasVis[0]; this.leaf.visible = this.wasVis[1]; this.leafBack.visible = this.wasVis[2]; this.wasVis = null; }
+  }
+  private wasVis: boolean[] | null = null;
 
   /** take it out and open it at a tab */
   show(tab: NoteTab = this.tab): void {

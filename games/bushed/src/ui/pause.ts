@@ -3,7 +3,6 @@
 // written in it; its tabs turn to your notes (the objectives), the keys, and leaving. Click off the page (or Esc
 // back, or "Back to the bush") to continue. Without a game view (the menu, a test page) the small dark card of
 // round 8 stands in. Settings persist locally.
-import * as THREE from 'three';
 import { uiSettingsPanel, ensureUiType, uiPrefs } from './type'; // r8-story
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
@@ -13,6 +12,8 @@ import { FieldNotebook, type NoteHost, type NoteTab } from './diegetic/notebook'
 import { objectiveUI } from './objective';
 import { writeSave } from '../game/save';
 import { installDiegetic, diegetic } from './diegetic'; // r8b-story
+import { precompile } from '../boot/precompile'; // r8b-story
+import { mattePass } from '../gfx/matte'; // r8b-story
 
 export interface Settings { sensitivity: number; volume: number; pixel: number; shadows: boolean; quality?: string }
 
@@ -120,6 +121,7 @@ export class Pause {
     q('p-back').addEventListener('click', () => { input.lock(); audio.unlock(); });
     { const g = this.game(); if (g?.view) installDiegetic(g); } // r8b-story: slips and tags from the start
     (globalThis as { __pause?: Pause }).__pause = this; // r8b-story: tests open the notebook without the pointer
+    setTimeout(this.tryWarm, 3000); // r8b-story
     document.addEventListener('pointerlockchange', () => this.set(!document.pointerLockElement && this.armed));
     void canvas;
     this.onChange(this.s);
@@ -186,6 +188,22 @@ export class Pause {
     veil.addEventListener('contextmenu', (e) => e.preventDefault());
     return true;
   }
+
+  /** once the game is up: the notebook, the slips and the tag compiled ahead (in the background where the GPU can), so
+   *  the first Esc, the first slip and the first prompt never wait on a shader */
+  private warmed = false;
+  private tryWarm = (): void => {
+    if (this.warmed) return;
+    const g = this.game();
+    if (!g?.view || !g?.viewCam || !g?.R || !this.armed) { setTimeout(this.tryWarm, 2000); return; }
+    if (!this.notebook3d(g) || !this.nb) return;
+    this.warmed = true;
+    const nb = this.nb, roots = [nb.object, ...diegetic.parts];
+    nb.warmParts(true); diegetic.warmParts(true);
+    try {
+      for (const r of roots) { mattePass(r, 8, true); void precompile(g, r, g.viewCam, g.view); }
+    } catch { /* it compiles on first show instead */ } finally { nb.warmParts(false); diegetic.warmParts(false); }
+  };
 
   /** open at a tab (the objectives' "hold J" opens it at the notes) */
   openAt(tab: NoteTab): void { if (this.nb) this.nb.show(tab); }

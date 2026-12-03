@@ -122,6 +122,8 @@ export class Slips {
       if (!s.on && out >= 1) { s.mesh.visible = false; this.live.splice(i, 1); }
     }
   }
+  /** shader warm-up: the idle slips drawable for one compile call */
+  warmParts(on: boolean): void { for (const p of this.pool) if (!p.on) p.mesh.visible = on && !p.on ? true : p.mesh.visible && this.live.includes(p); }
   /** what is up (tests) */
   get showing(): string[] { return this.live.filter((s) => s.on).map((s) => s.mesh.userData.text as string); }
 }
@@ -239,6 +241,13 @@ export class Tag {
 class Diegetic {
   readonly slips = new Slips();
   readonly tag = new Tag();
+  /** shader warm-up (pause.ts): the slips and the tag drawable for one compile call, then hidden again */
+  warmParts(on: boolean): void {
+    this.slips.warmParts(on);
+    if (on) { this.tagWas = this.tag.group.visible; this.tag.group.visible = true; } else this.tag.group.visible = this.tagWas;
+  }
+  private tagWas = false;
+  get parts(): THREE.Object3D[] { return [this.slips.group, this.tag.group]; }
   installed = false;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private g: any = null;
