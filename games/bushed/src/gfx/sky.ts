@@ -70,7 +70,7 @@ export const SKY_UNIFORMS = {
   uCloudLit: { value: new THREE.Color() }, uCloudDark: { value: new THREE.Color() },
   uStars: { value: 0 }, uCloud: { value: 0.4 }, uTime: { value: 0 }, uSunVis: { value: 1 }, uGlowAmt: { value: 1 },
   uAurora: { value: 0 }, uMoonPhase: { value: 0 }, uMoonLit: { value: 1 }, uCirrus: { value: 0.5 },
-  uPaint: { value: pixelPresentation() ? 1 : 0 }, // r9-look: painted clouds in the pixel presentation
+  uPaint: { value: pixelPresentation() && look.style !== 'R' ? 1 : 0 }, // r9-look: painted clouds in the stylised pixel variants
 };
 
 /** sky radiance for a direction. detail 0 skips stars and the Milky Way (the reflection probe) */

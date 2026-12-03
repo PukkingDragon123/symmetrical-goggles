@@ -441,8 +441,9 @@ class Diegetic {
     document.head.appendChild(st);
     floatText.diegetic = {
       // r9-story: only what you need to know (your hands are full, it won't go); the rest is the scene's to show
-      thought: (text, dur) => { if (essential(text)) this.slips.push(text, 'thought', '', Math.min(5, dur + 0.4)); return true; },
-      toast: (text, _icon, dur) => { if (essential(text)) this.slips.push(text, 'toast', '', Math.min(5, dur + 0.4)); return true; },
+      // (off the walk, on the porch menu say, the flat line still has it: the credits)
+      thought: (text, dur) => { if (g.mode !== 'walk' && g.mode !== 'drive') return false; if (essential(text)) this.slips.push(text, 'thought', '', Math.min(5, dur + 0.4)); return true; },
+      toast: (text, _icon, dur) => { if (g.mode !== 'walk' && g.mode !== 'drive') return false; if (essential(text)) this.slips.push(text, 'toast', '', Math.min(5, dur + 0.4)); return true; },
       label: (text, at) => { this.tag.set(text, at); return true; },
       // r9-story: speech is a subtitle of the line being said; the name only when the speaker is out of view
       speech: (text, who, at, dur) => { this.sub.say(text, who, at, dur, g.camera); return true; },

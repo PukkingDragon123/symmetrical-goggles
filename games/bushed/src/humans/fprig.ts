@@ -6,11 +6,12 @@
 //   - the sleeves are the player's own arm triangles cut out of their painted GG human (src/humans/gg: the same atlas,
 //     buffalo check, cuffs, wear and photo detail as the player stand-in and the NPCs), re-skinned to an arm rig with
 //     clavicles and a forearm twist bone (GG FPBody.armGeometry)
-//   - the hands are GG's articulated low-poly hands: a palm prism, three-bone fingers and a three-bone thumb of
-//     chamfered 8-sided rings, flat shaded, the palm side a little pinker, nails lighter, knuckles a shade darker
-//     (GG FPBody.handGeometry); their colour is the GG painter's skin (or the work gloves' leather) on a small
-//     photo-sourced swatch (gg/photo.ts: the same skin / leather photo tiles the NPC painter uses), pixelated
-//     through crunchTexture(tex, ppm, 'face') (about 64 px/m at the default 'strong' crunch), nearest texels
+//   - the hands are GG's articulated hands (GG FPBody.handGeometry's layout and proportions): a palm, three-bone
+//     fingers and a three-bone thumb; v5 direction (rounded and real): each segment a smooth 14-sided superellipse
+//     tube with domed ends and smooth normals, the palm side a little pinker, nails lighter, knuckles a shade darker
+//     (soft per-vertex tints); their colour is the GG painter's skin (or the work gloves' leather) on a small
+//     photo-sourced swatch (gg/photo.ts: the same skin / leather photo tiles the NPC painter uses) at the NPCs'
+//     128 px/m, smooth filtered; matte (roughness 0.86 skin, 0.92 leather)
 //   - work gloves are the same hand in the painted gloves' leather, with a gauntlet cuff over the wrist (setGloves)
 //   - ?fphand=scan brings back the round-7 photo-scanned hand and lofted flannel sleeves (src/player/fp/handscan.ts)
 //
@@ -33,7 +34,6 @@ import type { RGB } from './gg/types';
 import { FINGERS, FING, THUMB, FIST_C, tdir, fpDims, makeFPSkeleton, twoBone, setFrameRot, frameRot, framePos, twistAboutY } from './rig';
 import type { Dims } from './rig';
 import { wetMaterial } from './model';
-import { crunchTexture } from '../gfx/crunch';
 import { sleeveGeometry } from '../player/fp/handmesh';
 import { flannelMaterial, scanSkinMaterial, scanGloveMaterial } from '../player/fp/skin';
 import { fitDims, scanGeometry, scanFist, scanThumbDir } from '../player/fp/handscan';
@@ -80,15 +80,16 @@ function partsGG(look: HumanLook): Parts {
   const mat = wetMaterial(human.mat);
   mat.name = 'fp_sleeves';
   // GG FPBody: a little fill light of their own so your arms always read (the dark sides stay warm, not grey)
-  Object.assign(mat, { emissive: new THREE.Color(0xffffff), emissiveMap: human.tex, emissiveIntensity: 0.12 });
+  // r9-fp v5 (realistic light): only a whisper of it now, the scene's light and shade do the work
+  Object.assign(mat, { emissive: new THREE.Color(0xffffff), emissiveMap: human.tex, emissiveIntensity: 0.04 });
   // the forearm is an open tube at the wrist now (its cap would show as a dark disc round a bent wrist): the inside
   // of the cuff shows instead
   mat.side = THREE.DoubleSide;
   // the skin as the GG painter paints the hands (skinPx(c, o, 0.94) at hand height): the player's own tone
   const skin = spec.skin as RGB;
-  const skinSw = swatch('skin', skin, 0.91, 0.7);
+  const skinSw = swatch('skin', skin, 0.91, 0.8);
   const hands = handGeometry(dims, byName, bones, { base: skin, palm: mixc(skin, [236, 170, 160], 0.18), nail: mixc(skin, [246, 214, 206], 0.45), knuckle: mixc(skin, [150, 70, 60], 0.12) }, null);
-  const skinMat = handMat('fp_skin', skinSw, 0.8, 0.13);
+  const skinMat = handMat('fp_skin', skinSw, 0.86, 0.04); // r9-fp v5: matte (no shine), the fill a whisper
   let gloves: THREE.BufferGeometry | null = null, gloveMat: THREE.Material | null = null;
   if (gl) {
     // GG's glovePx: leather (or knit) on the photo of it, the palm side worn paler, a darker cuff
@@ -96,7 +97,7 @@ function partsGG(look: HumanLook): Parts {
     const gsw = swatch(gl.kind === 'knit' ? 'knit' : 'leather', col, 0.9, 2.2);
     gloves = handGeometry(dims, byName, bones, { base: col, palm: mixc(col, [235, 210, 170], 0.15).map((v) => v * 1.04) as RGB, nail: col, knuckle: mixc(col, [40, 30, 24], 0.18) },
       { col: cuff, ...wristSize(sleeves, bi('ftwL'), dims.rest.handL, Math.max(0.012, human.P.H * 0.008) + 0.008) }, 1.03);
-    gloveMat = handMat('fp_glove', gsw, 0.88, 0.12);
+    gloveMat = handMat('fp_glove', gsw, 0.92, 0.04);
   }
   return { human, dims, sleeves, hands, gloves, skinMat, gloveMat, mat, fist: new THREE.Vector3(FIST_C[0] * dims.hand, FIST_C[1] * dims.hand, FIST_C[2] * dims.hand) };
 }
@@ -159,16 +160,16 @@ function cutArms(h: Human, map: Record<string, number>, wristY = -1): THREE.Buff
   return g;
 }
 
-// ---------------------------------------------------------------- r9-fp: the hands' pixel swatch
-/** texels per side: one photo tile (gg/photo.ts, 48 photo pixels at the GG body density) at half that density, so
- *  it repeats seamlessly */
-const SW = 24;
-/** swatch density in the world (texels per metre): half the NPC painter's body density, about 64 px/m */
-const SW_PPM = DENS.body / 2;
+// ---------------------------------------------------------------- r9-fp: the hands' photo swatch
+/** texels per side: one photo tile (gg/photo.ts: 48 photo pixels at the GG body density), so it repeats seamlessly */
+const SW = 48;
+/** swatch density in the world (texels per metre): the NPC painter's body density, 128 px/m */
+const SW_PPM = DENS.body;
 /**
  * A small repeating texture of the GG painter's colour for `kind` (skin, leather, knit): the base colour shaded like
- * the painter does (shadeInto, warm in the darks) on the photo tile's local contrast. Painted flat at once and again
- * when the photos are in; crunched like a face (about 64 px/m on the default 'strong' crunch), nearest texels.
+ * the painter does (shadeInto, warm in the darks) on the photo tile's local contrast, one photo pixel per texel.
+ * Painted flat at once and again when the photos are in. v5 direction (not pixelated, realistic): smooth (linear,
+ * mipmapped) and left out of the crunch, so the skin reads as skin at arm's length, not as blocks.
  */
 function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTexture {
   const cv = document.createElement('canvas');
@@ -177,11 +178,8 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
   const img = g.createImageData(SW, SW), o = new Float32Array(3);
   const paint = () => {
     for (let j = 0; j < SW; j++) for (let i = 0; i < SW; i++) {
-      // the photo's 2 x 2 pixels under this texel, averaged, kept gentle and quantised into a few clean steps
-      let pk = 0;
-      for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) pk += photoK(kind, (i * 2 + di + 0.5) / DENS.body, -(j * 2 + dj + 0.5) / DENS.body, 0, 0, 1, amt);
-      pk = Math.min(1.09, Math.max(0.91, pk / 4));
-      pk = 1 + Math.round((pk - 1) / 0.03) * 0.03;
+      // the photo's pixel under this texel, kept gentle (pores, creases and grain, no blotches)
+      const pk = Math.min(1.12, Math.max(0.88, photoK(kind, (i + 0.5) / DENS.body, -(j + 0.5) / DENS.body, 0, 0, 1, amt)));
       shadeInto(o, base, k * pk, kind === 'skin' ? 0.25 : 0.12);
       const p = (j * SW + i) * 4;
       img.data[p] = o[0]; img.data[p + 1] = o[1]; img.data[p + 2] = o[2]; img.data[p + 3] = 255;
@@ -192,16 +190,10 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.magFilter = THREE.NearestFilter;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4;
+  t.userData.keepSmooth = true;
   t.name = 'fp_' + kind;
-  crunchTexture(t, SW_PPM, 'face');
-  photosReady.then(() => {
-    paint();
-    // re-crunch from the repainted canvas
-    t.image = cv; delete t.userData.crunchSrc;
-    crunchTexture(t, SW_PPM, 'face');
-    t.needsUpdate = true;
-  });
+  photosReady.then(() => { paint(); t.needsUpdate = true; });
   return t;
 }
 
@@ -214,32 +206,18 @@ function handMat(name: string, map: THREE.Texture, roughness: number, fill: numb
 }
 
 // ---------------------------------------------------------------- GG's hand mesh (FPBody.handGeometry)
-const _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _hr = new THREE.Vector3();
+// r9-fp (v5 direction: rounded and real, not faceted): GG's segment layout and proportions, but each segment is a
+// smooth tube of NS-point superellipse rings with domed ends, smooth normals within the segment (no flat facets),
+// per-vertex tints (palm side, nails, knuckles: soft, not per facet) and cylindrical swatch UVs at 128 px/m
+const NS = 14;
+const _e1 = new THREE.Vector3(), _e2 = new THREE.Vector3(), _fn = new THREE.Vector3(), _rf = new THREE.Vector3();
 type Tint = (n: THREE.Vector3, tip: boolean, ring: number) => THREE.Color;
 class HandGeo {
   pos: number[] = []; nrm: number[] = []; col: number[] = []; si: number[] = []; uv: number[] = [];
-  /** the hand's rest origin (body space) and a per-segment pattern offset, for the swatch UVs */
-  origin = new THREE.Vector3(); seg = 0;
-  tri(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, ref: THREE.Vector3, bone: number, tint: Tint, tip: boolean, ring = -1) {
-    const n = _v2.subVectors(b, a).cross(_v3.subVectors(c, a));
-    if (n.lengthSq() < 1e-14) return;
-    n.normalize();
-    // outward = away from `ref`, a point inside the segment
-    if (n.dot(_v4.subVectors(a, ref)) < 0) { n.negate(); [b, c] = [c, b]; }
-    const col = tint(n, tip, ring);
-    // r9-fp: planar swatch UVs on the face's dominant axis (square texels on every facet)
-    const ax = Math.abs(n.x), ay = Math.abs(n.y), az = Math.abs(n.z);
-    const o = this.origin, s = SW_PPM / SW, off = this.seg * 0.37;
-    for (const p of [a, b, c]) {
-      this.pos.push(p.x, p.y, p.z); this.nrm.push(n.x, n.y, n.z); this.col.push(col.r, col.g, col.b); this.si.push(bone, 0, 0, 0);
-      const x = p.x - o.x, y = p.y - o.y, z = p.z - o.z;
-      if (ax >= ay && ax >= az) this.uv.push(z * s + off, y * s);
-      else if (az >= ay) this.uv.push(x * s + off, y * s);
-      else this.uv.push(x * s + off, z * s + 0.5);
-    }
-  }
-  quad(a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, d: THREE.Vector3, ref: THREE.Vector3, bone: number, tint: Tint, tip: boolean, ring: number) {
-    this.tri(a, b, c, ref, bone, tint, tip, ring); this.tri(a, c, d, ref, bone, tint, tip, ring);
+  /** a per-segment pattern offset, for the swatch UVs */
+  seg = 0;
+  vert(p: THREE.Vector3, n: THREE.Vector3, c: THREE.Color, bone: number, u: number, v: number) {
+    this.pos.push(p.x, p.y, p.z); this.nrm.push(n.x, n.y, n.z); this.col.push(c.r, c.g, c.b); this.si.push(bone, 0, 0, 0); this.uv.push(u, v);
   }
   /** Mirror everything onto the right hand (x -> -x, bones remapped). */
   mirror(boneMap: (b: number) => number) {
@@ -270,21 +248,61 @@ class HandGeo {
   }
 }
 
-/** Low-poly segment: chamfered rings stacked along y, rigidly skinned to `bone`. rings: [y, hx, hz, cx?, cz?] */
-function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, tint: Tint) {
-  const pts = rings.map(([y, hx, hz, cx = 0, cz = 0]) => {
-    const c = 0.38 * Math.min(hx, hz);
-    return [[hx, hz - c], [hx - c, hz], [-hx + c, hz], [-hx, hz - c], [-hx, -hz + c], [-hx + c, -hz], [hx - c, -hz], [hx, -hz + c]]
-      .map(([x, z]) => new THREE.Vector3(cx + x, y, cz + z).applyMatrix4(mat));
-  });
+/**
+ * One rounded segment: superellipse rings stacked along y (rings: [y, hx, hz, cx?, cz?]), exponent `ex` (2 = an
+ * ellipse, higher = squarer: the palm), domed at both ends, rigidly skinned to `bone`; normals smoothed across the
+ * segment's own surface (area weighted), so it shades like flesh, not facets.
+ */
+function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, tint: Tint, ex = 2.3) {
+  const nr = rings.length, e = 2 / ex;
+  const P: THREE.Vector3[] = [], ringOf: number[] = [], U: number[] = [], V: number[] = [];
   const axis = rings.map(([y, , , cx = 0, cz = 0]) => new THREE.Vector3(cx, y, cz).applyMatrix4(mat));
-  const n = pts.length;
-  for (let i = 0; i < n - 1; i++) {
-    const A = pts[i], B = pts[i + 1], mid = axis[i].clone().add(axis[i + 1]).multiplyScalar(0.5);
-    for (let k = 0; k < 8; k++) G.quad(A[k], A[(k + 1) % 8], B[(k + 1) % 8], B[k], mid, bone, tint, i === n - 2, i);
+  // the segment's girth (for the UVs): the widest ring's perimeter
+  let per = 0;
+  for (const [, hx, hz] of rings) per = Math.max(per, Math.PI * (3 * (hx + hz) - Math.sqrt((3 * hx + hz) * (hx + 3 * hz))));
+  const s = SW_PPM / SW, off = G.seg * 0.37;
+  rings.forEach(([y, hx, hz, cx = 0, cz = 0], r) => {
+    for (let k = 0; k <= NS; k++) {
+      const a = (k / NS) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a);
+      const x = hx * Math.sign(c) * Math.pow(Math.abs(c), e), z = hz * Math.sign(sn) * Math.pow(Math.abs(sn), e);
+      P.push(new THREE.Vector3(cx + x, y, cz + z).applyMatrix4(mat)); ringOf.push(r);
+      U.push((k / NS) * per * s + off); V.push(y * s);
+    }
+  });
+  // domed ends: a cap point a little beyond each end ring, along the segment's axis
+  const dome = (i: number, j: number) => {
+    const [, hx, hz] = rings[i];
+    return axis[i].clone().add(_e1.subVectors(axis[i], axis[j]).normalize().multiplyScalar(0.45 * Math.min(hx, hz)));
+  };
+  const c0 = P.length; P.push(dome(0, 1)); ringOf.push(-1); U.push(off + per * s * 0.5); V.push(rings[0][0] * s + 0.05);
+  const c1 = P.length; P.push(dome(nr - 1, nr - 2)); ringOf.push(nr); U.push(off + per * s * 0.5); V.push(rings[nr - 1][0] * s - 0.05);
+  const id = (r: number, k: number) => r * (NS + 1) + k;
+  // each triangle with the inside point it faces away from (the band's mid-axis; for a cap, the next ring's centre)
+  const tris: number[][] = [], refs: THREE.Vector3[] = [];
+  for (let r = 0; r < nr - 1; r++) {
+    const mid = axis[r].clone().add(axis[r + 1]).multiplyScalar(0.5);
+    for (let k = 0; k < NS; k++) {
+      tris.push([id(r, k), id(r, k + 1), id(r + 1, k + 1)], [id(r, k), id(r + 1, k + 1), id(r + 1, k)]); refs.push(mid, mid);
+    }
   }
-  for (let k = 0; k < 8; k++) G.tri(axis[0], pts[0][k], pts[0][(k + 1) % 8], axis[1], bone, tint, false, -1);
-  for (let k = 0; k < 8; k++) G.tri(axis[n - 1], pts[n - 1][k], pts[n - 1][(k + 1) % 8], axis[n - 2], bone, tint, true, n - 1);
+  for (let k = 0; k < NS; k++) { tris.push([c0, id(0, k + 1), id(0, k)], [c1, id(nr - 1, k), id(nr - 1, k + 1)]); refs.push(axis[1], axis[nr - 2]); }
+  // orient every triangle outward (away from the axis), then sum area-weighted normals per point (the seam column
+  // k = NS shares its normal with k = 0)
+  const N = P.map(() => new THREE.Vector3());
+  const key = (i: number) => (i < c0 && i % (NS + 1) === NS ? i - NS : i);
+  tris.forEach((t, ti) => {
+    const [a, b, c] = t;
+    _fn.subVectors(P[b], P[a]).cross(_e2.subVectors(P[c], P[a]));
+    _rf.copy(P[a]).add(P[b]).add(P[c]).multiplyScalar(1 / 3).sub(refs[ti]);
+    if (_fn.dot(_rf) < 0) { _fn.negate(); t[1] = c; t[2] = b; }
+    for (const v of t) N[key(v)].add(_fn);
+  });
+  for (let i = 0; i < N.length; i++) { const kk = key(i); if (kk !== i) N[i].copy(N[kk]); }
+  for (const n of N) n.normalize();
+  for (const t of tris) for (const v of t) {
+    const r = ringOf[v];
+    G.vert(P[v], N[v], tint(N[v], r >= nr - 2, Math.max(0, Math.min(nr - 1, r))), bone, U[v], V[v]);
+  }
   G.seg++;
 }
 
@@ -315,28 +333,29 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
   const G = new HandGeo(), k = d.hand, S = (x: number) => x * k, F = (x: number) => x * k * fat;
   const bi = (n: string) => bones.indexOf(byName[n]);
   const hr = d.rest.handL;
-  G.origin.copy(_hr.set(hr[0], hr[1], hr[2]));
   const at = (p: number[], q = new THREE.Quaternion()) => new THREE.Matrix4().compose(new THREE.Vector3(hr[0] + p[0], hr[1] + p[1], hr[2] + p[2]), q, new THREE.Vector3(1, 1, 1));
   const rel = (n: string) => { const r = d.rest[n]; return [r[0] - hr[0], r[1] - hr[1], r[2] - hr[2]]; };
   // tints relative to the swatch (which carries the base colour): linear ratios
   const lin = (c: RGB) => new THREE.Color().setRGB(c[0] / 255, c[1] / 255, c[2] / 255, THREE.SRGBColorSpace);
   const B = lin(C.base), ratio = (c: RGB) => { const l = lin(c); return new THREE.Color(l.r / Math.max(1e-3, B.r), l.g / Math.max(1e-3, B.g), l.b / Math.max(1e-3, B.b)); };
   const ONE = new THREE.Color(1, 1, 1), PALM = ratio(C.palm), NAIL = ratio(C.nail), KNUCK = ratio(C.knuckle);
+  const NAIL2 = ONE.clone().lerp(NAIL, 0.45);
+  // r9-fp: per vertex now (smooth): the tints fade across the neighbouring band instead of stopping at a facet
   const tint = (kind: string): Tint => (n, tip, ring) => {
     if (n.x < -0.55) return PALM;                                     // the palm side faces the body (-x, left hand)
-    if (kind === 'nail' && tip && n.x > 0.5) return NAIL;               // the nail on the back of the tip
-    if (kind !== 'palm' && ring === 0 && n.x > 0.3) return KNUCK;       // the knuckle bulge over the joint
+    if (kind === 'nail' && tip && n.x > 0.35) return ring >= 3 ? NAIL : NAIL2; // the nail on the back of the tip
+    if (kind !== 'palm' && ring <= 1 && n.x > 0.3) return KNUCK;        // the knuckle bulge over the joint
     return ONE;
   };
-  // palm
+  // palm (a squarer section than the fingers)
   prism(G, [[S(0.016), F(0.0098), F(0.019), S(0.001)], [0, F(0.0118), F(0.0225)], [S(-0.03), F(0.0135), F(0.031), S(-0.0008)], [S(-0.06), F(0.0132), F(0.0365), S(-0.001)],
-    [S(-0.081), F(0.0112), F(0.0375), S(-0.001)], [S(-0.089), F(0.0078), F(0.031), S(-0.0005)]], bi('handL'), at([0, 0, 0]), tint('palm'));
+    [S(-0.081), F(0.0112), F(0.0375), S(-0.001)], [S(-0.089), F(0.0078), F(0.031), S(-0.0005)]], bi('handL'), at([0, 0, 0]), tint('palm'), 3);
   // a glove's gauntlet over the wrist, flaring up round the forearm to just under the shirt cuff
   if (cuff) {
     const CC = ratio(cuff.col), top = cuff.top, DK = CC.clone().multiplyScalar(0.8);
     // the cuff's rim reads as a dark seam (GG glovePx inks the gauntlet's edge)
     const ct: Tint = (_n, _t, ring) => (ring === 0 ? DK : CC);
-    prism(G, [[top, cuff.hx1, cuff.hz1], [top * 0.8, cuff.hx1 * 0.98, cuff.hz1 * 0.98], [0, cuff.hx0, cuff.hz0], [S(-0.014), F(0.0128), F(0.0245)]], bi('handL'), at([0, 0, 0]), ct);
+    prism(G, [[top, cuff.hx1, cuff.hz1], [top * 0.8, cuff.hx1 * 0.98, cuff.hz1 * 0.98], [0, cuff.hx0, cuff.hz0], [S(-0.014), F(0.0128), F(0.0245)]], bi('handL'), at([0, 0, 0]), ct, 2.6);
   }
   // fingers
   FINGERS.forEach((fn) => {
@@ -364,15 +383,23 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
   return G.geometry();
 }
 
-/** a world-scene copy of a viewmodel material: no emissive fill (cached, shared by every world rig) */
-const unfilledCache = new WeakMap<THREE.Material, THREE.MeshStandardMaterial>();
-function unfilled(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
-  let c = unfilledCache.get(m);
+/**
+ * a world-scene copy of a viewmodel material: no emissive fill; `tone` multiplies its colour (the hands on the wheel:
+ * skin in the cab's cool shade loses the warmth real skin keeps from light scattered under it, so it is given back
+ * there). Cached per material and tone, shared by every world rig.
+ */
+const unfilledCache = new WeakMap<THREE.Material, Map<string, THREE.MeshStandardMaterial>>();
+function unfilled(m: THREE.MeshStandardMaterial, tone?: number[]): THREE.MeshStandardMaterial {
+  let byTone = unfilledCache.get(m);
+  if (!byTone) unfilledCache.set(m, byTone = new Map());
+  const key = tone ? tone.join(',') : '';
+  let c = byTone.get(key);
   if (!c) {
     c = wetMaterial(m.clone());
     c.emissiveIntensity = 0; c.emissiveMap = null; c.emissive.setRGB(0, 0, 0);
+    if (tone) c.color.setRGB(tone[0], tone[1], tone[2]);
     c.name = m.name + '_world';
-    unfilledCache.set(m, c);
+    byTone.set(key, c);
   }
   return c;
 }
@@ -398,9 +425,10 @@ export class FPRig {
 
   /**
    * opts.world: the rig lives in the world scene (the station hands, the hands on the wheel) rather than the viewmodel:
-   * no GG fill light of its own there (the world's light and shade are real), like the NPCs.
+   * no GG fill light of its own there (the world's light and shade are real), like the NPCs. opts.skinTone (world
+   * rigs): a colour multiplier for the hands and gloves (not the sleeves), e.g. warmer in the cab's shade.
    */
-  constructor(look: HumanLook = makeLook('player'), opts: { world?: boolean } = {}) {
+  constructor(look: HumanLook = makeLook('player'), opts: { world?: boolean; skinTone?: [number, number, number] } = {}) {
     this.look = look;
     const parts = partsFor(look);
     const d = this.dims = parts.dims;
@@ -420,7 +448,7 @@ export class FPRig {
     if (this.gloves) { this.gloves.name = 'fp-gloves'; this.gloves.bind(skel, this.mesh.matrixWorld); this.mesh.add(this.gloves); this.gloves.visible = false; }
     for (const m of [this.mesh, this.hands, this.gloves]) if (m) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; }
     // r9-fp: world rigs share the geometry but not the viewmodel's fill light
-    if (opts.world && MODE === 'gg') for (const m of [this.mesh, this.hands, this.gloves]) if (m) m.material = unfilled(m.material as THREE.MeshStandardMaterial);
+    if (opts.world && MODE === 'gg') for (const m of [this.mesh, this.hands, this.gloves]) if (m) m.material = unfilled(m.material as THREE.MeshStandardMaterial, m === this.mesh ? undefined : opts.skinTone);
     const sock = (side: 'L' | 'R') => {
       const k = side === 'L' ? 1 : -1, o = new THREE.Object3D(), f = parts.fist;
       o.name = 'socket' + side;

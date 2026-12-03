@@ -8,6 +8,10 @@
 //     light (Renderer.updateEnvironment) reaches every standard material
 //   - intentional small highlights survive: very low roughness from a roughness map (eyes, wet noses), and
 //     materials named eye / glint / nose / glass / water / lake, or marked userData.keepGloss
+// r9-look retune (the user: "no shiny surface"): every dielectric at roughness >= 0.75 and metal >= 0.45 (no mirror
+// look), the sky's reflected light (IBL specular) down to 0.3 on dielectrics and 0.6 on metal while its diffuse fill
+// stays whole, direct highlights eased, no clearcoat or sheen, specularIntensity <= 0.3. The lake and the KEEP list
+// (eyes, glass) are left alone.
 // The opt-in pixel-art look keeps the old chalk-matte model: roughness >= 0.85, environment reflections down to a
 // whisper, soft wrapped diffuse, nearest texels and a faint world-space paint grain.
 import * as THREE from 'three';
@@ -91,18 +95,18 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number, smoot
   // photoreal: plausible PBR (dielectrics no glossier than 0.5 unless a roughness map says so, bare metal 0.35); the
   // pixel-art look keeps everything chalk-matte
   const PH = !look.pixelArt;
-  const minR = PH ? (metal ? 0.35 : 0.5) : (metal ? 0.6 : 0.85);
+  const minR = PH ? (metal ? 0.45 : 0.75) : (metal ? 0.6 : 0.85); // r9-look: matte everywhere
   std.roughness = Math.max(std.roughness, hasRMap ? std.roughness : minR);
   if (!metal && !hasMMap) std.metalness = 0;
   else if (metal && !hasMMap) std.metalness = Math.min(std.metalness, 0.6);
   // (the sky's image-based light reaches everything in the photoreal look; the pixel-art look keeps it a whisper)
   std.envMapIntensity = Math.min(std.envMapIntensity ?? 1, PH ? 1 : 0.25);
-  if (std.isMeshPhysicalMaterial && !PH) { std.clearcoat = 0; std.sheen = 0; std.specularIntensity = Math.min(std.specularIntensity ?? 1, 0.4); }
+  if (std.isMeshPhysicalMaterial) { std.clearcoat = 0; std.sheen = 0; std.specularIntensity = Math.min(std.specularIntensity ?? 1, PH ? 0.3 : 0.4); }
   const prev = std.onBeforeCompile;
   const prevKey = std.customProgramCacheKey;
   // the default key is the hook's source: capture it now, before the hook is wrapped
   const baseKey = prevKey === THREE.Material.prototype.customProgramCacheKey ? prev.toString() : null;
-  const tag = `|matte${metal ? 'M' : ''}${hasRMap ? 'R' : ''}${hasMMap ? 'm' : ''}${look.pixelArt ? 'P' : ''}`;
+  const tag = `|matte2${metal ? 'M' : ''}${hasRMap ? 'R' : ''}${hasMMap ? 'm' : ''}${look.pixelArt ? 'P' : ''}`;
   std.onBeforeCompile = (sh, r) => {
     prev.call(std, sh, r);
     sh.uniforms.uMatteWet = G.uWet;
@@ -121,7 +125,7 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number, smoot
       .replace('vec4 sampledDiffuseColor = texture2D( map, vMapUv );', `vec4 sampledDiffuseColor = texture( map, vMapUv, ${MAP_BIAS} );`)
       .replace('#include <normal_fragment_begin>', `
         // matte: rough, non-metallic, except the tiny glossy bits a roughness map asks for (eyes, noses)
-        ${hasRMap ? 'roughnessFactor = roughnessFactor < 0.22 ? roughnessFactor : max(roughnessFactor, ' + minR.toFixed(2) + ' - 0.12 * uMatteWet);'
+        ${hasRMap ? 'roughnessFactor = roughnessFactor < 0.1 ? roughnessFactor : max(roughnessFactor, ' + minR.toFixed(2) + ' - 0.12 * uMatteWet);'
           : 'roughnessFactor = max(roughnessFactor, ' + minR.toFixed(2) + ' - 0.12 * uMatteWet);'}
         ${hasMMap ? 'metalnessFactor = metalnessFactor > 0.6 ? min(metalnessFactor, 0.7) : 0.0;' : ''}
         ${PH ? '' : `{
@@ -132,6 +136,13 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number, smoot
           diffuseColor.rgb *= 1.0 + (gn - 0.5) * 0.1 * (1.0 - smoothstep(0.35, 1.1, fw));
         }`}
         #include <normal_fragment_begin>`)
+      // r9-look: reflections and highlights eased (no shiny surfaces); the sky's diffuse fill stays whole
+      .replace('#include <lights_fragment_end>', PH ? `
+        #if defined( RE_IndirectSpecular )
+        radiance *= ${metal ? '0.6' : '0.3'};
+        #endif
+        #include <lights_fragment_end>
+        reflectedLight.directSpecular *= ${metal ? '0.8' : '0.55'};` : '#include <lights_fragment_end>')
       // pixel-art look only: soft wrapped diffuse (the light rolls round forms); photoreal keeps physical Lambert
       .replace('#include <lights_physical_pars_fragment>', PH ? '#include <lights_physical_pars_fragment>' : THREE.ShaderChunk.lights_physical_pars_fragment.replace(
         'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );\n\n\tvec3 irradiance = dotNL * directLight.color;',

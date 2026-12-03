@@ -23,7 +23,7 @@ export class Pix {
     this.flush();
     const t = new THREE.CanvasTexture(this.canvas);
     t.colorSpace = THREE.SRGBColorSpace;
-    t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; // r9b-humans: smooth, not pixelated (was Nearest)
     t.anisotropy = 4;
     return t;
   }

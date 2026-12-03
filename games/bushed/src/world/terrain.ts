@@ -751,8 +751,9 @@ export class Terrain {
     const gen = ++this.loadGen;
     // r9-look: the pixel presentation crunches the ground hardest (2 m tiles at 64 px: about 24-32 px/m when strong)
     const pix = pixelPresentation();
-    const cap = pix ? (crunch.level === 'strong' ? 64 : crunch.level === 'subtle' ? 128 : 1024) : crunch.level === 'strong' ? 256 : crunch.level === 'subtle' ? 512 : 1024;
-    const size = hd ? Math.max(pix ? 32 : 256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
+    // (r9-look retune: about 48 px/m in the pixel presentation, 'subtle' double)
+    const cap = pix ? (crunch.level === 'strong' ? 128 : crunch.level === 'subtle' ? 256 : 1024) : crunch.level === 'strong' ? 256 : crunch.level === 'subtle' ? 512 : 1024;
+    const size = hd ? Math.max(pix ? 64 : 256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
     const ext = hd ? 'jpg' : 'png';
     const url = (l: (typeof LAYERS)[number], kind: string) => `assets/textures/${dir}/${file(l)}_${kind}.${ext}`;
     const alb = arrayTex(true, false, size, false), nor = arrayTex(false, true, size, false);

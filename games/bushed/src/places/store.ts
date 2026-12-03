@@ -491,7 +491,17 @@ export async function buildStore(): Promise<Place> {
     const len = cz1 - cz0, czc = (cz0 + cz1) / 2;
     // front face: vertical beadboard panel with a kick rail, top: thick worn planks with a bullnose
     ms.pushT(cx - cd / 2, (F + ch) / 2, czc, -Math.PI / 2);
-    box(ms, 'boards_green', len, ch - F - 0.06, 0.03, { grain: 'y', uv: [rnd.range(0, 2), 0] });
+    // r9-props: real tongue-and-groove boards (each its own chamfered board, the grooves read in the light) on a dark
+    // backing, not one painted slab
+    box(ms, 'board_dark', len, ch - F - 0.06, 0.012, { bevel: 0 });
+    {
+      const nb = Math.round(len / 0.095), bw = len / nb;
+      for (let i = 0; i < nb; i++) {
+        ms.pushT(-len / 2 + (i + 0.5) * bw, rnd.range(-0.002, 0.002), 0.011, 0, 0, rnd.range(-0.002, 0.002));
+        box(ms, 'boards_green', bw - 0.003, ch - F - 0.06, 0.02, { grain: 'y', uv: [rnd.range(0, 2), rnd.range(0, 2)], bevel: 0.004, faces: { nz: null } });
+        ms.pop();
+      }
+    }
     ms.pop();
     for (let z = cz0 + 0.3; z < cz1; z += 0.6) boxAt(ms, 'board_dark', cx - cd / 2 - 0.02, (F + ch) / 2, z, 0.025, ch - F - 0.1, 0.07, 0, { grain: 'y' });
     board(ms, 'board_dark', rnd, cx - cd / 2 - 0.02, F + 0.07, czc, 0.04, 0.14, len, 0, { grain: 'z' });

@@ -2,7 +2,7 @@
 // lake, Forest and GroundCover, nothing else (no places, creatures or UI), so the grade, the sky, the water and the
 // ground can be tuned in a fraction of the game's boot time.
 // URL: ?x=&z=&tx=&tz=&pitch=&hour=&cloud=&fog=&quality=high|medium|low|ultra (&pixelart for the old look; r9-look: the v4 pixel
-// presentation is the default, &smooth for the r8 full-resolution look, &pixstyle=a|b for the post variant, &pixel=N)
+// presentation is the default, &smooth for the r8 full-resolution look, &pixstyle=a|b|r for the post variant, &ink for outlines, &pixel=N)
 // window.__look = { ready, view({ x, z, tx, tz, pitch, hour, cloud, fog }), frame(n), info() }
 import * as THREE from 'three';
 import { Renderer } from './renderer';

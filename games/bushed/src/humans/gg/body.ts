@@ -132,7 +132,14 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   // r9-humans: a nose wedge (a ridge in front: the ring puts a point there) standing clear of the face plane
   add('nose', 'head', 'nose', P.noseY - 0.012 * hu, P.eyeY - 0.03 * hu, [0, P.zf + 0.048 * hu * nz, 0.06 * hu * nz, 0.056 * hu * nz], [0, P.zf + 0.002 * hu, 0.03 * hu, 0.022 * hu], { ch: 0.5, caps: 'bot', block: 'face' });
   // r9-humans: smaller ears set back on the skull, standing out a centimetre
-  add('ear', 'head', 'ear', P.earBot, P.earTop, [P.hw * 1.02 + 0.016 * hu, P.hcz - 0.09 * hu, 0.022 * hu, 0.05 * hu], [P.hw * 1.02 + 0.024 * hu, P.hcz - 0.11 * hu, 0.026 * hu, 0.06 * hu], { ch: 0.4, mirror: true, dens: 1.3 });
+  // r9b-humans: sculpted ears: a soft lobe, the shell standing off the head, a rounded top of the helix (it was one flat card)
+  {
+    const ex = (y: number) => P.hw * 1.02 + (0.02 + 0.012 * (y - P.earBot) / (P.earTop - P.earBot)) * hu, ez = (y: number) => P.hcz - (0.09 + 0.025 * (y - P.earBot) / (P.earTop - P.earBot)) * hu;
+    const y1 = P.earBot + 0.04 * hu, y2 = P.earTop - 0.035 * hu;
+    add('ear', 'head', 'ear', P.earBot - 0.012 * hu, y1, [ex(P.earBot) - 0.004 * hu, ez(P.earBot) + 0.006 * hu, 0.014 * hu, 0.026 * hu], [ex(y1), ez(y1), 0.022 * hu, 0.05 * hu], { ch: 0.5, mirror: true, dens: 1.3, caps: 'bot' });
+    add('ear', 'head', 'ear', y1, y2, [ex(y1), ez(y1), 0.022 * hu, 0.05 * hu], [ex(y2), ez(y2), 0.026 * hu, 0.062 * hu], { ch: 0.45, mirror: true, dens: 1.3, caps: 'none' });
+    add('ear', 'head', 'ear', y2, P.earTop + 0.008 * hu, [ex(y2), ez(y2), 0.026 * hu, 0.062 * hu], [ex(P.earTop) - 0.006 * hu, ez(P.earTop) - 0.008 * hu, 0.016 * hu, 0.034 * hu], { ch: 0.5, mirror: true, dens: 1.3, caps: 'top' });
+  }
   // --- arms (left; mirrored)
   const ax = P.shX, aw = P.armX;
   add('uarm', 'armL', 'body', P.elbowY - 0.01 * h, P.shoulderY - 0.012 * h, [ax, 0, aw * 0.76, aw * 0.8], [ax, -0.001 * h, aw * 0.98, aw * 1.04], { ch: 0.34, mirror: true, caps: 'bot' });

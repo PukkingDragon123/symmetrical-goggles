@@ -31,10 +31,12 @@ export const CRUNCH_LEVELS: CrunchLevel[] = ['off', 'subtle', 'strong'];
 /** r9-look: what a texture is, for its density (faces and hands keep more texels, the ground fewer) */
 export type CrunchKind = 'prop' | 'terrain' | 'face' | 'plant';
 const PIX = pixelPresentation();
-const TARGET: Record<CrunchLevel, number> = PIX ? { off: 0, subtle: 64, strong: 32 } : { off: 0, subtle: 256, strong: 128 };
-const KIND: Record<CrunchKind, number> = { prop: 1, terrain: PIX ? 0.75 : 1, face: PIX ? 2 : 1, plant: PIX ? 4 : 1 }; // r9-look: plants 128 px/m (fine near blades)
+// r9-look (retuned): photo texture with a slight pixel crispness, not chunky blocks: props 64 px/m, terrain 48,
+// plants and faces 128 ('subtle' doubles them)
+const TARGET: Record<CrunchLevel, number> = PIX ? { off: 0, subtle: 128, strong: 64 } : { off: 0, subtle: 256, strong: 128 };
+const KIND: Record<CrunchKind, number> = { prop: 1, terrain: PIX ? 0.75 : 1, face: PIX ? 2 : 1, plant: PIX ? 2 : 1 };
 
-const KEY = PIX ? 'bushed.crunch4' : 'bushed.crunch';
+const KEY = PIX ? 'bushed.crunch5' : 'bushed.crunch';
 export const crunch: { level: CrunchLevel } = { level: PIX ? 'strong' : 'subtle' };
 try {
   const s = localStorage.getItem(KEY) as CrunchLevel | null;

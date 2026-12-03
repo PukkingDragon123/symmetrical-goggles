@@ -274,8 +274,9 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
           float lod = 0.5 * log2(max(max(dot(ddx, ddx), dot(ddy, ddy)), 1e-6));
           vec3 av = textureLod(map, vMapUv, max(lod, min(lod + 2.0, 3.5))).rgb;
           float ra = clamp(dot(diffuseColor.rgb, W3) / (dot(av, W3) + 1e-3), 0.65, 1.25);
-          ra = mix(ra, ra > 1.0 ? 1.12 : 0.86, 0.55);
-          diffuseColor.rgb = mix(av * ra, diffuseColor.rgb, 0.3);
+          ra = mix(ra, ra > 1.0 ? 1.12 : 0.86, ${look.style === 'R' ? '0.35' : '0.55'});
+          // (the photo-real default keeps half the texture's own detail; the stylised variants paint more)
+          diffuseColor.rgb = mix(av * ra, diffuseColor.rgb, ${look.style === 'R' ? '0.5' : '0.3'});
           // blades fatten into tufts: coverage from a slightly coarser mip, cut low (the atlas's clear texels carry
           // the blades' colour, so the filled gaps match)
           // (none where the texels are magnified: near blades stay fine; full from about two mips down)

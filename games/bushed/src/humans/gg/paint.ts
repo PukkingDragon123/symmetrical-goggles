@@ -797,7 +797,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     over(o, C_220_120_110, 0.12);
     if (outward) {
       // helix rim lighter, concha darker, lobe soft
-      const ex = c.e, ey = (c.rb / c.rh) * 2 - 1;
+      const ex = c.e, ey = Math.max(-1, Math.min(1, ((c.y - P.earBot) / (P.earTop - P.earBot)) * 2 - 1)); // r9b-humans: over the whole (3-piece) ear
       const rim = Math.max(Math.abs(ex), Math.abs(ey) * 0.9);
       if (rim > 0.68) over(o, C_255_230_215, 0.12);
       else if (rim > 0.45 && ey > -0.5) { o[0] *= 0.82; o[1] *= 0.76; o[2] *= 0.76; }
@@ -827,12 +827,12 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     let sheen;
     if (c.kind === 'top') sheen = 0.3 * G(0, Math.hypot(c.x, c.z - P.hcz) - P.hw * 0.58, 1, 0.03 * hu);
     else if (part === 'tail' || part === 'hairLong') sheen = 0.5 * G(0, c.rt - 0.035, 1, 0.022);
-    else if (part === 'bangs') sheen = 0.5 * G(0, c.rt / c.rh - 0.3, 1, 0.14);
+    else if (part === 'bangs') sheen = 0.2 * G(0, c.rt / c.rh - 0.3, 1, 0.14);
     else if (part === 'beard' || part === 'stache') sheen = 0.12 * G(0, c.rt / c.rh - 0.2, 1, 0.2);
     else {
       // an arc of sheen around the head, broken up by strands
       const yb = P.crown - 0.2 * hu - 0.05 * hu * c.e * c.e + Math.sin(c.i * 0.9) * 0.008 * hu;
-      sheen = 0.45 * G(0, c.y - yb, 1, 0.03 * hu) * (0.55 + 0.45 * Math.sin(c.i * 0.37 + c.j * 0.05));
+      sheen = 0.16 * G(0, c.y - yb, 1, 0.03 * hu) * (0.55 + 0.45 * Math.sin(c.i * 0.37 + c.j * 0.05));
     }
     if (c.kind === 'bot' && (part === 'bangs' || part === 'fringe')) { o[3] = 0; return; } // thin strands: no visible underside
     let k = 1;

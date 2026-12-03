@@ -3,7 +3,7 @@
 // textures (planks, rusty paint, galvanised steel, enamel), written straight into a Mesher so they merge with
 // everything else. Origin at the foot of the piece, front toward +Z. Matte throughout.
 import * as THREE from 'three';
-import { Mesher, Rand, V, box, boxAt, board, lathe, tube } from '../kit';
+import { Mesher, Rand, V, box, boxAt, board, lathe, tube, extrude } from '../kit'; // r9-props: + extrude
 import { LABELS } from '../signs';
 import { card, PUV, PSUB } from './print';
 
@@ -155,17 +155,51 @@ export function drawerCabinet(ms: Mesher, x: number, y: number, z: number, ry = 
 }
 function subName(k: number): [number, number, number, number] { return PSUB('mail_names', k / 8, (k + 1) / 8); }
 
-/** a cast-iron cash register: keys, the drawer, the crank, the number flags */
+/** a cast-iron cash register: keys, the drawer, the crank, the number flags.
+ *  r9-props: modelled, not stacked boxes: a plinth and a cash drawer with a pull and a keyhole, the body one extruded
+ *  side silhouette (sloped key bed, upright back, rounded crown) with chamfered edges, round keys on stems in four
+ *  stepped rows, the amount window with its flag plate, a side crank with a wooden knob. Same 0.42 m footprint. */
 export function register(ms: Mesher, x: number, y: number, z: number, ry = 0): void {
   at(ms, x, y, z, ry, () => {
-    boxAt(ms, 'iron', 0, 0.06, 0, 0.42, 0.12, 0.42);
-    ms.pushT(0, 0.12, -0.04, 0, -0.5);
-    box(ms, 'iron', 0.4, 0.22, 0.28);
+    // plinth and cash drawer
+    boxAt(ms, 'iron', 0, 0.012, 0, 0.44, 0.024, 0.44);
+    boxAt(ms, 'iron', 0, 0.075, -0.01, 0.41, 0.105, 0.4);
+    boxAt(ms, 'iron', 0, 0.075, 0.195, 0.37, 0.078, 0.014);                       // the drawer front, proud of the case
+    tube(ms, 'galv', [V(-0.07, 0.07, 0.203), V(-0.065, 0.07, 0.222), V(0.065, 0.07, 0.222), V(0.07, 0.07, 0.203)], 0.005, 5, { samples: 6 });
+    ms.pushT(0.13, 0.085, 0.203, 0, Math.PI / 2); lathe(ms, 'galv', [[0.0001, 0], [0.011, 0], [0.011, 0.004], [0.0001, 0.005]], 8); ms.pop();
+    // the body: an extruded side silhouette (front at +Z), chamfered all round
+    const bv = 0.008, sh = new THREE.Shape();
+    const P = (zz: number, yy: number) => [-zz, yy] as const;
+    sh.moveTo(...P(0.19 - bv, 0.128));
+    sh.lineTo(...P(0.19 - bv, 0.16));
+    sh.lineTo(...P(-0.01, 0.31));
+    sh.lineTo(...P(-0.01, 0.43));
+    sh.quadraticCurveTo(...P(-0.03, 0.5), ...P(-0.11, 0.5));
+    sh.quadraticCurveTo(...P(-0.19 + bv, 0.5), ...P(-0.19 + bv, 0.43));
+    sh.lineTo(...P(-0.19 + bv, 0.128));
+    sh.lineTo(...P(0.19 - bv, 0.128));
+    ms.pushT(-0.2 + bv, 0, 0, Math.PI / 2);
+    extrude(ms, 'iron', sh, 0.4 - 2 * bv, { bevel: bv, curveSegments: 5 });
     ms.pop();
-    boxAt(ms, 'iron', 0, 0.36, -0.12, 0.4, 0.22, 0.16);
-    boxAt(ms, 'lab_metal', 0, 0.5, -0.12, 0.3, 0.07, 0.03, 0, { uvs: 0.2 });
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) boxAt(ms, 'enamel', -0.12 + i * 0.08, 0.2 + j * 0.03, 0.08 - j * 0.045, 0.035, 0.02, 0.035);
-    tube(ms, 'iron', [V(0.21, 0.2, 0), V(0.27, 0.2, 0), V(0.27, 0.32, 0.05)], 0.008, 4, { samples: 3 });
+    // the amount window: a dark recess with the flag plate, a moulded frame
+    boxAt(ms, 'soot', 0, 0.395, -0.006, 0.3, 0.075, 0.012, 0, { bevel: 0.002 });
+    boxAt(ms, 'lab_metal', 0, 0.395, -0.0005, 0.27, 0.055, 0.004, 0, { uvs: 0.2, bevel: 0 });
+    for (const yy of [0.352, 0.438]) boxAt(ms, 'iron', 0, yy, 0.0, 0.32, 0.014, 0.02);
+    // four stepped rows of round keys on stems (the bed rises 0.15 over 0.2 m)
+    const slope = Math.atan2(0.15, 0.2);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) {
+      const zz = 0.165 - j * 0.045, yy = 0.16 + (0.19 - zz) * 0.75 - 0.012;
+      ms.pushT(-0.12 + i * 0.08, yy, zz);
+      tube(ms, 'iron', [V(0, 0, 0), V(0, 0.03, 0)], 0.003, 4, { samples: 1 });
+      ms.pushT(0, 0.03, 0, 0, -slope * 0.5);
+      lathe(ms, 'enamel', [[0.0001, 0], [0.015, 0], [0.016, 0.006], [0.013, 0.011], [0.0001, 0.012]], 9);
+      ms.pop();
+      ms.pop();
+    }
+    // the crank on the right side, a turned wooden knob
+    tube(ms, 'iron', [V(0.205, 0.22, 0.02), V(0.235, 0.22, 0.02), V(0.245, 0.27, 0.06), V(0.26, 0.31, 0.08)], 0.007, 5, { samples: 6 });
+    ms.pushT(0.26, 0.31, 0.08, 0, 0, -Math.PI / 2); lathe(ms, 'board_dark', [[0.0001, 0], [0.012, 0.004], [0.014, 0.03], [0.009, 0.045], [0.0001, 0.046]], 8); ms.pop();
+    ms.pushT(0.2, 0.22, 0.02, 0, 0, -Math.PI / 2); lathe(ms, 'iron', [[0.0001, 0], [0.026, 0], [0.026, 0.012], [0.0001, 0.012]], 10); ms.pop();
   });
 }
 
@@ -186,9 +220,19 @@ export const bedFrame: W = (ms, x, y, z, ry = 0) => at(ms, x, y, z, ry, () => {
 
 /** an army surplus crate with rope handles and a stencil */
 export const armyCrate: W = (ms, x, y, z, ry = 0, seed = 1) => at(ms, x, y, z, ry, () => {
+  // r9-props: built from planks (was one solid block): a dark core seen through the gaps, three side planks a face,
+  // end planks with corner battens, a four-plank lid with two cleats. Same 1.24 x 0.49 x 0.54 envelope.
   const r = new Rand(seed);
-  board(ms, 'planks_grey', r, 0, 0.23, 0, 1.2, 0.44, 0.5, 0, { grain: 'x' });
-  board(ms, 'planks_grey', r, 0, 0.47, 0, 1.24, 0.04, 0.54, 0, { grain: 'x' });
-  for (const s of [-1, 1]) tube(ms, 'rope', [V(s * 0.61, 0.32, -0.08), V(s * 0.66, 0.28, 0), V(s * 0.61, 0.32, 0.08)], 0.012, 4, { samples: 4 });
+  const w = 1.2, d = 0.5, ph = 0.14, gap = 0.006;
+  boxAt(ms, 'board_dark', 0, 0.23, 0, w - 0.05, 0.42, d - 0.05, 0, { bevel: 0 });
+  for (let k = 0; k < 3; k++) {
+    const yy = 0.01 + ph / 2 + k * (ph + gap);
+    for (const sz of [-1, 1]) board(ms, 'planks_grey', r, 0, yy, sz * (d / 2 - 0.01), w, ph, 0.02, 0, { grain: 'x' });
+    for (const sx of [-1, 1]) board(ms, 'planks_grey', r, sx * (w / 2 - 0.01), yy, 0, 0.02, ph, d - 0.04, 0, { grain: 'z' });
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) board(ms, 'planks_grey', r, sx * (w / 2 + 0.011), 0.23, sz * (d / 2 - 0.03), 0.022, 0.44, 0.06, 0, { grain: 'y' });
+  for (let k = 0; k < 4; k++) board(ms, 'planks_grey', r, 0, 0.47, -0.27 + 0.0675 + k * 0.135, 1.24, 0.04, 0.13, 0, { grain: 'x' });
+  for (const sx of [-1, 1]) board(ms, 'planks_grey', r, sx * 0.47, 0.5, 0, 0.07, 0.022, 0.54, 0, { grain: 'z' });
+  for (const s of [-1, 1]) tube(ms, 'rope', [V(s * 0.623, 0.32, -0.08), V(s * 0.67, 0.28, 0), V(s * 0.623, 0.32, 0.08)], 0.012, 4, { samples: 4 });
   ms.pushT(0, 0.25, 0.252); card(ms, 'kettle_stencil', 0.8, 0.2); ms.pop();
 });

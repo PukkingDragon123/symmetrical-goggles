@@ -1,6 +1,7 @@
 // Hair and hats as a few chunky shells around the cranium (all on the head bone, except long hair below the
 // nape which rides on the chest, and pony / twin tails which hang from spring-driven tail bones).
 import { seg, skullAt } from './body';
+import { superP } from './mesh';
 import type { Spec, Props, Joints, Seg, SegOpts, Sec } from './types';
 
 /** Cranium cross-section at height y, grown by (ex, ez) and shifted by dz. */
@@ -29,7 +30,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
   // and pushed back until it comes out of the skull at zf: it used to be two flat slabs that stood off the rounded
   // head like blinkers. open: the top edge sinks into the skull (no cap or hat above to hide it)
   const shell = (y: number, th: number, zf: number): Sec => {
-    const S = skullAt(P, y), p = 3.2; // the cranium's superellipse (ch 0.3)
+    const S = skullAt(P, y), p = superP(0.3); // the cranium's superellipse (ch 0.3)
     const X = (c: Sec, z: number) => { const q = Math.abs((z - c[1]) / c[3]); return q >= 1 ? -1 : c[2] * Math.pow(1 - Math.pow(q, p), 1 / p); };
     const at = (d: number): Sec => [0, S[1] - d, S[2] + th, Math.max(0.01 * hu, S[3] + th - d)];
     const xs = X(S, zf);

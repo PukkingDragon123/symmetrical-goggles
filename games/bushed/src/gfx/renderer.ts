@@ -1,11 +1,12 @@
-// r9-look (ART DIRECTION v4): the default is the PIXEL PRESENTATION: world + viewmodel drawn at a low internal
-// resolution (about 400 art pixels tall, an integer number of device pixels each: quality.ts pixelSizeFor / the Pixel
-// size setting), every step below at that resolution, then in the composite the pixel stage (1 px ink outlines on
-// silhouettes from the inverse depth's second difference, never inside foliage or grass, which mark alpha 0.997;
-// banding; a 4x4 Bayer dither only where the picture is a smooth gradient; the ~64-colour folk palette through a 32^3
-// LUT, mixed softly) and an exact integer nearest upscale to the screen. No FXAA, no motion blur, no film grain, no
-// frame-to-frame jitter in the atmosphere, and the camera's yaw / pitch snap to whole art pixels while drawing
-// (pixelSnap). Knobs: Renderer.pixelPost (PIXEL_POST.A subtler / .B stronger; quality.ts look.style). '?smooth' keeps
+// r9-look (ART DIRECTION v4, retuned): the default is the PIXEL PRESENTATION: world + viewmodel drawn at about 540
+// px tall (an integer number of device pixels each: quality.ts pixelSizeFor / the Pixel size setting), every step
+// below at that resolution with the full r8 light, then in the composite the pixel stage and an exact integer
+// nearest upscale to the screen. The default variant 'R' is photo-real with a pixel crispness: a faint folk-palette
+// grade (a ~64-colour palette through a 32^3 LUT, mixed at 0.15), no banding, an 8-bit dither in smooth gradients only,
+// no ink. The stylised variants (PIXEL_POST.A subtler / .B stronger, '?pixstyle=a|b') add banding, a strong palette,
+// Bayer dither and 1 px ink outlines on silhouettes (the inverse depth's second difference, never inside foliage or
+// grass, which mark alpha 0.997; '?ink' adds them to 'R'). No FXAA, no motion blur, no film grain, no frame-to-frame
+// jitter in the atmosphere; the camera's yaw / pitch snap to whole pixels while drawing (pixelSnap). '?smooth' keeps
 // the r8 full-resolution look described below.
 // The renderer: world + viewmodel drawn into an HDR target (full resolution by default; a low internal resolution in
 // the opt-in pixel-art look, quality.ts `look`), then a post chain:
@@ -167,11 +168,13 @@ function paletteLut(): THREE.Data3DTexture {
   return t;
 }
 
-/** r9-look: the pixel presentation's post knobs (variant A subtler, B stronger) */
-export interface PixelPost { pal: number; dither: number; bands: number; ink: number; crease: number }
-export const PIXEL_POST: Record<'A' | 'B', PixelPost> = {
-  A: { pal: 0.4, dither: 0.75, bands: 40, ink: 0.55, crease: 0 },
-  B: { pal: 0.78, dither: 1.0, bands: 24, ink: 0.85, crease: 0.45 },
+/** r9-look: the pixel presentation's post knobs (R the photo-real default; A subtler, B stronger stylised pixel art).
+ * bands 0 = no banding; styl 1 = the stylised extras (tight pixel bloom) */
+export interface PixelPost { pal: number; dither: number; bands: number; ink: number; crease: number; styl: number }
+export const PIXEL_POST: Record<'A' | 'B' | 'R', PixelPost> = {
+  A: { pal: 0.4, dither: 0.75, bands: 40, ink: 0.55, crease: 0, styl: 1 },
+  B: { pal: 0.78, dither: 1.0, bands: 24, ink: 0.85, crease: 0.45, styl: 1 },
+  R: { pal: 0.15, dither: 0.35, bands: 0, ink: 0, crease: 0, styl: 0 },
 };
 
 export class Renderer {
@@ -547,7 +550,7 @@ export class Renderer {
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
         uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
-        uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease;
+        uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease; uniform float uStyl;
         uniform highp sampler3D tPal;
         float indoorC(vec3 p) {
           float k = 0.0;
@@ -779,7 +782,7 @@ export class Renderer {
 
           col += texture2D(tShaft, uv).rgb * uSunCol * uShafts;
           // (r9-look, pixel art: a tight core and a small halo; the wide soft glow mostly goes)
-          vec3 bw = uPix > 0.5 ? vec3(0.62, 0.26, 0.06) : vec3(0.5, 0.7, 0.9);
+          vec3 bw = uPix > 0.5 ? mix(vec3(0.5, 0.7, 0.9), vec3(0.62, 0.26, 0.06), uStyl) : vec3(0.5, 0.7, 0.9);
           col += (texture2D(tBloom, uv).rgb * bw.x + texture2D(tBloom2, uv).rgb * bw.y + texture2D(tBloom3, uv).rgb * bw.z) * uBloom;
           col += vec3(1.0, 0.95, 0.85) * uFlash;
 
@@ -861,7 +864,7 @@ export class Renderer {
             float iD = dD < 0.99999 ? 1.0 / linDepth(dD, uNear, uFar) : 0.0, iU = dU < 0.99999 ? 1.0 / linDepth(dU, uNear, uFar) : 0.0;
             float fol = step(0.9955, src.a) * step(src.a, 0.9985);
             float edge = 0.0;
-            if (sky < 0.5 && fol < 0.5) {
+            if (sky < 0.5 && fol < 0.5 && uInk > 0.0) {
               float sx = (iL + iR - 2.0 * iC) / iC, sy = (iD + iU - 2.0 * iC) / iC;
               // the near side of a silhouette (a neighbour much farther): negative
               edge = step(0.09, -min(sx, sy));
@@ -896,7 +899,8 @@ export class Renderer {
             float gy = abs(log2(dot(texture2D(tColor, uv + vec2(0.0, tx.y)).rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3) - c0);
             float smoothK = max(sky, 1.0 - smoothstep(0.05, 0.22, max(gx, gy))) * (1.0 - edge) * (1.0 - fol);
             float bd = (bayer4(px) - 0.5) * uDither * smoothK;
-            vec3 qc = floor(col * uBands + 0.5 + bd) / uBands;
+            // (no banding in the default: an 8-bit dither in the gradients only)
+            vec3 qc = uBands > 0.5 ? floor(col * uBands + 0.5 + bd) / uBands : col + (bayer4(px) - 0.5) * smoothK / 255.0;
             vec3 pc = texture(tPal, clamp(col + bd * 0.09, 0.0, 1.0) * (31.0 / 32.0) + 0.5 / 32.0).rgb;
             col = mix(qc, pc, uPalMix);
           }
@@ -923,7 +927,7 @@ export class Renderer {
         uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
-        uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, tPal: { value: null }, // r9-look
+        uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, uStyl: { value: 1 }, tPal: { value: null }, // r9-look
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -1257,7 +1261,7 @@ export class Renderer {
   /** device pixels per art pixel (the pixel presentation) */
   pixSize = 3;
   /** the post knobs; lookdev can change them live (defaults: look.style) */
-  pixelPost: PixelPost = { ...PIXEL_POST[look.style] };
+  pixelPost: PixelPost = look.ink ? { ...PIXEL_POST[look.style], ink: Math.max(PIXEL_POST[look.style].ink, 0.85), crease: Math.max(PIXEL_POST[look.style].crease, 0.45) } : { ...PIXEL_POST[look.style] };
   private palLut: THREE.Data3DTexture | null = null;
 
   resize(): void {
@@ -1826,7 +1830,8 @@ export class Renderer {
       const pp = this.pixelPost;
       this.palLut ??= paletteLut();
       u.tPal.value = this.palLut;
-      u.uPalMix.value = pp.pal; u.uDither.value = pp.dither; u.uBands.value = Math.max(4, pp.bands); u.uInk.value = pp.ink; u.uCrease.value = pp.crease;
+      u.uPalMix.value = pp.pal; u.uDither.value = pp.dither; u.uBands.value = pp.bands > 0 ? Math.max(4, pp.bands) : 0; u.uInk.value = pp.ink; u.uCrease.value = pp.crease;
+      u.uStyl.value = pp.styl;
     }
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width

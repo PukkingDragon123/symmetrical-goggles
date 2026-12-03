@@ -11,29 +11,33 @@ import type { Seg, Sec, V3, MeshFace, FaceBlock, Plan } from './types';
 // ?ggface=&gghead=&ggbody= (px/m), ?ggsides= (a multiplier on the ring sides).
 const _q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 const qn = (k: string, d: number) => { const v = Number(_q?.get(k)); return v > 0 ? v : d; };
-export const ATLAS = 512; // r9-humans (was 256)
+export const ATLAS = 1024; // r9b-humans: smooth painted look, finer (was 512 in r9, 256 before)
 export const DENS = { face: qn('ggface', 240), head: qn('gghead', 190), body: qn('ggbody', 128) }; // r9-humans
 const FACE_DENS = DENS.face; // px per metre on the face block (r9-humans: was 430)
-const PAD = 1;
+const PAD = 2; // r9b-humans: linear filtering and mipmaps sample past a rect's edge
 const SIDE_K = qn('ggsides', 1);
 // r9-humans: points per cross-section by part (a superellipse through them; boxes with no chamfer stay boxes)
 const SIDES: Record<string, number> = {
-  cranium: 16, jaw: 16, nose: 6, scalp: 16, hairCap: 16, hatCrown: 16, hatCuff: 16, brim: 20, visor: 14, beard: 12, stache: 8,
-  hipsLo: 16, hipsUp: 16, spine: 16, chestLo: 16, chestHi: 16, traps: 16, neck: 12, hairLong: 12, hairBack: 10, hairSide: 16,
-  uarm: 10, farm: 10, thigh: 12, calf: 12, shin: 10, foot: 10, toe: 10, palm: 6, fingers: 6, thumb: 6, ear: 6,
-  tail: 10, bun: 12, pom: 10, flap: 8, bangs: 10, fringe: 10, // r9-humans: the nose is a 6-point wedge (a point in front)
+  // r9b-humans: round everywhere (the user: "no lazy cubed assets"): heads 24+, torso 20, limbs 12+, hands 10
+  cranium: 28, jaw: 28, nose: 6, scalp: 28, hairCap: 28, hatCrown: 28, hatCuff: 28, brim: 32, visor: 20, beard: 20, stache: 12,
+  hipsLo: 20, hipsUp: 20, spine: 20, chestLo: 20, chestHi: 20, traps: 20, neck: 16, hairLong: 16, hairBack: 16, hairSide: 28,
+  uarm: 14, farm: 14, thigh: 16, calf: 16, shin: 14, foot: 14, toe: 14, palm: 12, fingers: 12, thumb: 10, ear: 12,
+  tail: 12, bun: 16, pom: 16, flap: 12, bangs: 16, fringe: 16, // the nose is a 6-point wedge (a point in front)
 };
+const SIDES_DEFAULT = 12; // r9b-humans: everything else (clothes, kit) rounded too (was an 8-point chamfered box)
+/** r9b-humans: the superellipse exponent for a chamfer value (2 = an ellipse; was up to 4.5, which read as boxes) */
+export function superP(ch: number): number { return Math.min(3, Math.max(2, 2 + (0.5 - ch) * 3)); }
 /** r9-humans: the number of points round one of this segment's cross-sections */
 export function sidesOf(s: Seg): number {
-  if (s.ch < 0.05) return 4;
-  return Math.max(6, Math.round((SIDES[s.part] ?? 8) * SIDE_K / 2) * 2);
+  // r9b-humans: no plain boxes any more (an unchamfered slab such as the apron gets the squarest superellipse)
+  return Math.max(6, Math.round((SIDES[s.part] ?? SIDES_DEFAULT) * SIDE_K / 2) * 2);
 }
 
 function ring(y: number, r: Sec, ch: number, n = 8, point = false): V3[] {
   const [cx, cz, hx, hz] = r;
   // r9-humans: a superellipse (squarer for a small chamfer, an ellipse at 0.5), one face centred on the front
-  if (n !== 8 && ch >= 0.05) {
-    const p = Math.min(4.5, Math.max(2, 2 + (0.5 - ch) * 6)), e = 2 / p, out: V3[] = [];
+  if (n !== 8 || ch >= 0.05) { // r9b-humans: always (it was boxes or chamfered octagons)
+    const p = superP(ch), e = 2 / p, out: V3[] = [];
     for (let k = 0; k < n; k++) {
       const t = Math.PI / 2 + (point ? 0 : Math.PI / n) + (2 * Math.PI * k) / n, co = Math.cos(t), si = Math.sin(t);
       out.push([cx + hx * Math.sign(co) * Math.abs(co) ** e, y, cz + hz * Math.sign(si) * Math.abs(si) ** e]);
@@ -203,14 +207,15 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
   const emit = (f: MeshFace, mirror: boolean) => {
     const base = pos.length / 3;
     const bone = BONE_INDEX[mirror ? f.seg.bone.replace(/L$/, 'R') : f.seg.bone];
-    for (const p of f.pts) {
+    for (let pi = 0; pi < f.pts.length; pi++) {
+      const p = f.pts[pi];
       let U: number, Vv: number;
       if (f.block) { U = block.x + (p[0] - block.x0) * block.dens; Vv = block.y + (block.y1 - p[1]) * block.dens; }
       else { const d = sub(p, f.o); U = f.rect.x + PAD + (dot(d, f.U) - f.s0) * f.dens; Vv = f.rect.y + PAD + (f.r1 - dot(d, f.V)) * f.dens; }
       pos.push(mirror ? -p[0] : p[0], p[1], p[2]);
       // r9-humans: the nose is lit as the face plane (its painted relief does the shading): a sharp lit flank read
       // as a bright dashed line down the nose in pixel art
-      const N = f.seg.part === 'nose' ? NOSE_N(f.N) : f.N;
+      const N = f.vn ? f.vn[pi] : f.seg.part === 'nose' ? NOSE_N(f.N) : f.N;
       nrm.push(mirror ? -N[0] : N[0], N[1], N[2]);
       uv.push(U / ATLAS, 1 - Vv / ATLAS);
       si.push(bone, 0, 0, 0); sw.push(1, 0, 0, 0);
@@ -220,6 +225,16 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
       else idx.push(base + f.tris[i], base + f.tris[i + 1], base + f.tris[i + 2]);
     }
   };
+  // r9b-humans: smooth shading: each corner takes the average normal of the faces meeting there (within a crease
+  // angle, so brims, soles and cuffs keep their edges) instead of its own flat face's
+  const fN = (f: MeshFace): V3 => (f.seg.part === 'nose' ? NOSE_N(f.N) : f.N);
+  const key = (p: V3) => Math.round(p[0] * 2e4) + ',' + Math.round(p[1] * 2e4) + ',' + Math.round(p[2] * 2e4);
+  const at = new Map<string, V3[]>();
+  for (const f of faces) { const N = fN(f); for (const p of f.pts) { const k = key(p); const l = at.get(k); if (l) l.push(N); else at.set(k, [N]); } }
+  for (const f of faces) {
+    const N = fN(f), crease = f.kind === 'side' ? 0.45 : 0.8;
+    f.vn = f.pts.map((p) => { const s: V3 = [0, 0, 0]; for (const n of at.get(key(p))!) if (dot(n, N) > crease) { s[0] += n[0]; s[1] += n[1]; s[2] += n[2]; } return norm(s); });
+  }
   for (const f of faces) { emit(f, false); if (f.seg.mirror) emit(f, true); }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

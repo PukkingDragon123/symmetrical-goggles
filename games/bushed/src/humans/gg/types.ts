@@ -91,6 +91,8 @@ export interface MeshFace {
   seg: Seg; kind: 'side' | 'top' | 'bot'; pts: V3[]; N: V3; tris: number[];
   U: V3; V: V3; o: V3; s0: number; s1: number; r0: number; r1: number;
   dens: number; rect: { w: number; h: number; x: number; y: number }; block?: boolean;
+  /** r9b-humans: smoothed per-corner normals (pts order) */
+  vn?: V3[];
 }
 /** the face image: atlas position and the body-space window it covers */
 export interface FaceBlock { x: number; y: number; w: number; h: number; x0: number; y1: number; dens: number; rect: { w: number; h: number; x: number; y: number } }

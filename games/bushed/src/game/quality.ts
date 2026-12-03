@@ -160,16 +160,19 @@ export function setMotionBlur(p: Partial<MotionBlurSettings>): MotionBlurSetting
 }
 
 // ------------------------------------------------------------------------------------------------ the look
-// r9-look: ART DIRECTION v4 "Pixel Gothic Northwoods". The default presentation is pixel art: the r8 light (AgX, sky
-// light, height fog, shafts, bloom) rendered at a low internal resolution (about 360-480 px tall, an integer pixel
-// size: 3 at 1080p, 2 at 720p) and scaled up nearest-neighbour, the photo textures crunched hard (crunch.ts 'strong':
-// about 32 px/m props, 24 terrain, 64 faces), then a palette-limited grade (a ~64-colour folk palette), 4x4 Bayer
-// dither only in smooth gradients, slight banding and 1 px ink outlines on silhouettes (src/gfx/renderer.ts).
+// r9-look: the default presentation (v4 retuned after the user's "not that pixelated, no black outline, more realistic
+// light and texture, no shiny surface"): the r8 light (AgX, sky light, soft shadows, AO, height fog, shafts, bloom)
+// rendered at about 540 px tall (an integer pixel size: 2 at 1080p, 1 below 900p) and scaled up nearest-neighbour, the
+// photo textures crunched lightly (crunch.ts 'strong': about 64 px/m props, 48 terrain, 128 plants and faces), a faint
+// folk-palette grade, no banding, a whisper of dither in smooth gradients only and NO ink outlines (style 'R').
+// Every material is matte (gfx/matte.ts). The stylised round-9 variants stay behind flags.
 //   look.smooth     the r8 full-resolution realistic look instead (no pixel presentation; '?smooth' in the URL)
-//   look.pixelSize  screen pixels per art pixel, 2..5, or 0 = automatic from the window height (about 400 px tall);
-//                   setPixelSize(n) changes and stores it ('bushed.pixelsize'), then game.onResize(). Settings: the
-//                   "Pixel size" slider (pause host key 'pixel', 2..5)
-//   look.style      the post strength: 'A' subtler, 'B' stronger palette / dither / outline ('?pixstyle=a|b')
+//   look.pixelSize  screen pixels per art pixel, 1..5, or 0 = automatic from the window height (about 540 px tall);
+//                   setPixelSize(n) changes and stores it ('bushed.pixelsize2'), then game.onResize(). Settings: the
+//                   "Pixel size" slider (pause host key 'pixel')
+//   look.style      the post: 'R' (default) photo-real with pixel crispness; 'A' subtler / 'B' stronger stylised
+//                   pixel art with palette, banding, dither and outlines ('?pixstyle=a|b|r')
+//   look.ink        1 px ink outlines on silhouettes ('?ink'; on in the A and B variants)
 //   look.pixelArt   the OLD opt-in pixel look of rounds 1-6 (its own hand-painted textures, '?pixelart'); unchanged
 export interface LookSettings {
   /** opt-in: the old pixel-art filter (low internal resolution, nearest texels, dither + posterise). Off by default */
@@ -178,19 +181,21 @@ export interface LookSettings {
   smooth: boolean;
   /** r9-look: screen pixels per art pixel (2..5), 0 = automatic */
   pixelSize: number;
-  /** r9-look: post strength variant */
-  style: 'A' | 'B';
+  /** r9-look: post variant */
+  style: 'A' | 'B' | 'R';
+  /** r9-look: ink outlines on the default 'R' variant too ('?ink') */
+  ink: boolean;
 }
 
 const LOOK_KEY = 'bushed.look';
-const PIX_KEY = 'bushed.pixelsize';
+const PIX_KEY = 'bushed.pixelsize2'; // (r9-look: a new key, so the old chunky sizes saved in round 9 do not stick)
 /** live look settings, read by the renderer (every resize), the texture helpers and the matte pass (at load) */
-export const look: LookSettings = { pixelArt: false, smooth: false, pixelSize: 0, style: 'B' };
+export const look: LookSettings = { pixelArt: false, smooth: false, pixelSize: 0, style: 'R', ink: false };
 try {
   const s = JSON.parse(localStorage.getItem(LOOK_KEY) ?? 'null') as Partial<LookSettings> | null;
   if (s && typeof s.pixelArt === 'boolean') look.pixelArt = s.pixelArt;
   const n = Number(localStorage.getItem(PIX_KEY) ?? 0);
-  if (n >= 2 && n <= 5) look.pixelSize = Math.round(n);
+  if (n >= 1 && n <= 5) look.pixelSize = Math.round(n);
 } catch { /* defaults */ }
 try {
   if (typeof location !== 'undefined') {
@@ -200,22 +205,24 @@ try {
     const ps = Number(u.get('pixel') ?? 0);
     if (ps >= 1 && ps <= 6) look.pixelSize = Math.round(ps);
     const st = (u.get('pixstyle') ?? '').toUpperCase();
-    if (st === 'A' || st === 'B') look.style = st;
+    if (st === 'A' || st === 'B' || st === 'R') look.style = st;
+    if (u.has('ink')) look.ink = true;
   }
 } catch { /* no location */ }
 
 /** r9-look: true while the v4 pixel presentation is on (the default: not the smooth look, not the old pixel look) */
 export function pixelPresentation(): boolean { return !look.smooth && !look.pixelArt; }
 
-/** r9-look: the pixel size for a window this many CSS pixels tall (the setting, or about 400 art pixels tall) */
+/** r9-look: the pixel size for a window this many CSS pixels tall (the setting, or about 540 art pixels tall: 1 below
+ * 900 px, 2 at 1080p) */
 export function pixelSizeFor(cssHeight: number): number {
   if (look.pixelSize > 0) return look.pixelSize;
-  return Math.max(1, Math.min(5, Math.round(cssHeight / 400)));
+  return cssHeight < 900 ? 1 : Math.max(1, Math.min(5, Math.round(cssHeight / 540)));
 }
 
-/** r9-look: set (and remember) the pixel size, 2..5 (0 = automatic); call game.onResize() after it */
+/** r9-look: set (and remember) the pixel size, 1..5 (0 = automatic); call game.onResize() after it */
 export function setPixelSize(n: number): number {
-  look.pixelSize = n >= 2 ? Math.max(2, Math.min(5, Math.round(n))) : 0;
+  look.pixelSize = n >= 1 ? Math.max(1, Math.min(5, Math.round(n))) : 0;
   try { localStorage.setItem(PIX_KEY, String(look.pixelSize)); } catch { /* ignore */ }
   return look.pixelSize;
 }
@@ -223,7 +230,7 @@ export function setPixelSize(n: number): number {
 /** change (and remember) the look; call game.onResize() after it so the renderer picks the new resolution */
 export function setPixelLook(p: Partial<LookSettings>): LookSettings {
   if (typeof p.pixelArt === 'boolean') look.pixelArt = p.pixelArt;
-  if (p.style === 'A' || p.style === 'B') look.style = p.style;
+  if (p.style === 'A' || p.style === 'B' || p.style === 'R') look.style = p.style;
   try { localStorage.setItem(LOOK_KEY, JSON.stringify({ pixelArt: look.pixelArt })); } catch { /* ignore */ }
   return look;
 }

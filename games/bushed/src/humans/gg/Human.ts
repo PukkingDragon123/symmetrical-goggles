@@ -147,7 +147,7 @@ export class Human {
       })(this); // r7-faces: no painted face under a 3D head
       JOBS.add(this);
     }
-    this.mat = new THREE.MeshStandardMaterial({ map: this.tex, roughness: 0.85, metalness: 0, alphaTest: 0.5 });
+    this.mat = new THREE.MeshStandardMaterial({ map: this.tex, roughness: 1, metalness: 0, alphaTest: 0.5, envMapIntensity: 0.35 }); // r9b-humans: matte (no shine)
     // skeleton (rest pose = the modelled pose; all bones axis-aligned)
     for (const [name, parent] of BONES) {
       const bn = new THREE.Bone();

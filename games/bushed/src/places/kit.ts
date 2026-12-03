@@ -240,35 +240,104 @@ export interface BoxOpts {
   faces?: Partial<Record<'px' | 'nx' | 'py' | 'ny' | 'pz' | 'nz', string | null>>;
   /** scale UVs (1 = metres) */
   uvs?: number;
+  /** r9-props: chamfer on every edge in metres (default: auto from the smallest side; 0 = sharp) */
+  bevel?: number;
 }
 
-/** an axis-aligned box centred at the current origin, UVs in metres, grain along one axis */
+/** an axis-aligned box centred at the current origin, UVs in metres, grain along one axis.
+ *  r9-props: every kit box is now a chamfered box (no bare CG cubes): the 12 edges are cut by `bevel` metres (auto:
+ *  ~16% of the smallest side, 1.5..14 mm; boxes thinner than 12 mm stay sharp) and the chamfer strips carry the two
+ *  faces' normals, so each edge shades as a small rounded arris that catches the light. Missing faces (faces: null)
+ *  keep their edges square so hidden sides still butt flush. `bevel: 0` gives the old sharp box. */
 export function box(ms: Mesher, mat: string, w: number, h: number, d: number, o: BoxOpts = {}): void {
-  const x = w / 2, y = h / 2, z = d / 2;
+  const H = [w / 2, h / 2, d / 2];
   const grain = o.grain ?? (w >= h && w >= d ? 'x' : h >= d ? 'y' : 'z');
+  const gAx = grain === 'x' ? 0 : grain === 'y' ? 1 : 2;
   const [ou, ov] = o.uv ?? [0, 0];
   const s = o.uvs ?? 1;
   const F = o.faces ?? {};
-  // for a face spanned by axes (a along +u candidate, b), choose u = the grain axis if present
-  const face = (key: 'px' | 'nx' | 'py' | 'ny' | 'pz' | 'nz', c: THREE.Vector3[], axA: 'x' | 'y' | 'z', la: number, axB: 'x' | 'y' | 'z', lb: number) => {
-    const m = F[key] === undefined ? mat : F[key];
-    if (!m) return;
-    // c: corners in order (a0b0, a1b0, a1b1, a0b1) where a runs along axA
-    // corners c0=(a0,b0) c1=(a1,b0) c2=(a1,b1) c3=(a0,b1); u follows the grain axis when the face contains it
-    const raw: [number, number][] = axB === grain && axA !== grain
-      ? [[0, 0], [0, la], [lb, la], [lb, 0]]
-      : [[0, 0], [la, 0], [la, lb], [0, lb]];
-    const uvs = raw.map(([u, v]) => [(u + ou) * s, (v + ov) * s]) as [number, number][];
-    ms.quad(m, c[0], c[1], c[2], c[3], uvs[0], uvs[1], uvs[2], uvs[3]);
+  const mn = Math.min(w, h, d);
+  const bev = o.bevel != null ? Math.min(o.bevel, mn * 0.45) : (BEVEL_ON && mn >= 0.012 ? Math.min(0.014, Math.max(0.0015, mn * 0.16)) : 0); // r9-props
+  const fm = BOX_FACES.map((f) => (F[f.key] === undefined ? mat : F[f.key]) as string | null);
+  // face index for (axis, side)
+  const fi = (ax: number, sg: number) => ax * 2 + (sg > 0 ? 0 : 1);
+  const has = (i: number) => !!fm[i];
+  // a face's corner: on its own plane, inset on each in-plane axis where the neighbour face is present (chamfered)
+  const corner = (i: number, sg: number[]): THREE.Vector3 => {
+    const f = BOX_FACES[i], p = [0, 0, 0];
+    for (let a = 0; a < 3; a++) {
+      if (a === f.ax) p[a] = f.s * H[a];
+      else p[a] = sg[a] * (H[a] - (bev > 0 && has(fi(a, sg[a])) ? bev : 0));
+    }
+    return V(p[0], p[1], p[2]);
   };
-  // +z face: a = x (left->right), b = y
-  face('pz', [V(-x, -y, z), V(x, -y, z), V(x, y, z), V(-x, y, z)], 'x', w, 'y', h);
-  face('nz', [V(x, -y, -z), V(-x, -y, -z), V(-x, y, -z), V(x, y, -z)], 'x', w, 'y', h);
-  face('px', [V(x, -y, z), V(x, -y, -z), V(x, y, -z), V(x, y, z)], 'z', d, 'y', h);
-  face('nx', [V(-x, -y, -z), V(-x, -y, z), V(-x, y, z), V(-x, y, -z)], 'z', d, 'y', h);
-  face('py', [V(-x, y, z), V(x, y, z), V(x, y, -z), V(-x, y, -z)], 'x', w, 'z', d);
-  face('ny', [V(-x, -y, -z), V(x, -y, -z), V(x, -y, z), V(-x, -y, z)], 'x', w, 'z', d);
+  // planar UVs of face i (metres from its first corner, u along the grain when the face contains it)
+  const uvOf = (i: number, p: THREE.Vector3): [number, number] => {
+    const f = BOX_FACES[i];
+    const P = [p.x, p.y, p.z];
+    const da = (P[f.a] - f.c0[f.a] * H[f.a]) * -f.c0[f.a];
+    const db = (P[f.b] - f.c0[f.b] * H[f.b]) * -f.c0[f.b];
+    const [u, v] = f.b === gAx && f.a !== gAx ? [db, da] : [da, db];
+    return [(u + ou) * s, (v + ov) * s];
+  };
+  const N = (i: number) => { const f = BOX_FACES[i], n = [0, 0, 0]; n[f.ax] = f.s; return V(n[0], n[1], n[2]); };
+  // ---- the six faces
+  for (let i = 0; i < 6; i++) {
+    if (!has(i)) continue;
+    const f = BOX_FACES[i];
+    const cs = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([ea, eb]) => {
+      const sg = [0, 0, 0];
+      sg[f.a] = ea ? -f.c0[f.a] : f.c0[f.a];
+      sg[f.b] = eb ? -f.c0[f.b] : f.c0[f.b];
+      return corner(i, sg);
+    });
+    ms.quad(fm[i]!, cs[0], cs[1], cs[2], cs[3], uvOf(i, cs[0]), uvOf(i, cs[1]), uvOf(i, cs[2]), uvOf(i, cs[3]));
+  }
+  if (bev <= 0) return;
+  // ---- the chamfer strips (12 edges) and corner triangles (8), rounded by their normals
+  const tri3 = (m: string, u: number, P: THREE.Vector3[], Nn: THREE.Vector3[], out: THREE.Vector3) => {
+    const c = new THREE.Vector3().subVectors(P[1], P[0]).cross(new THREE.Vector3().subVectors(P[2], P[0]));
+    if (c.dot(out) < 0) { P = [P[0], P[2], P[1]]; Nn = [Nn[0], Nn[2], Nn[1]]; }
+    ms.tri(m, P[0], P[1], P[2], Nn[0], Nn[1], Nn[2], uvOf(u, P[0]), uvOf(u, P[1]), uvOf(u, P[2]));
+  };
+  const pick = (i: number, j: number) => (fm[i] === fm[j] || BOX_FACES[j].ax === 1 ? i : BOX_FACES[i].ax === 1 ? j : i);
+  for (let ai = 0; ai < 3; ai++) for (let aj = ai + 1; aj < 3; aj++) {
+    const ak = 3 - ai - aj;
+    for (const si of [1, -1]) for (const sj of [1, -1]) {
+      const i = fi(ai, si), j = fi(aj, sj);
+      if (!has(i) || !has(j)) continue;
+      const u = pick(i, j), m = fm[u]!;
+      const ni = N(i), nj = N(j), out = new THREE.Vector3().addVectors(ni, nj);
+      const sgA = [0, 0, 0], sgB = [0, 0, 0];
+      sgA[aj] = sj; sgA[ak] = -1; sgB[aj] = sj; sgB[ak] = 1;
+      const sgC = [0, 0, 0], sgD = [0, 0, 0];
+      sgC[ai] = si; sgC[ak] = 1; sgD[ai] = si; sgD[ak] = -1;
+      const a = corner(i, sgA), b = corner(i, sgB), c = corner(j, sgC), dd = corner(j, sgD);
+      tri3(m, u, [a, b, c], [ni, ni, nj], out);
+      tri3(m, u, [a, c, dd], [ni, nj, nj], out);
+    }
+  }
+  for (const sx of [1, -1]) for (const sy of [1, -1]) for (const sz of [1, -1]) {
+    const ix = fi(0, sx), iy = fi(1, sy), iz = fi(2, sz);
+    if (!has(ix) || !has(iy) || !has(iz)) continue;
+    const sg = [sx, sy, sz];
+    const u = fm[ix] === fm[iy] ? ix : (fm[iz] === fm[iy] ? iz : ix);
+    tri3(fm[u]!, u, [corner(ix, sg), corner(iy, sg), corner(iz, sg)], [N(ix), N(iy), N(iz)], V(sx, sy, sz));
+  }
 }
+
+/** r9-props: kit boxes are chamfered by default (set false to compare against the old sharp boxes) */
+export let BEVEL_ON = true;
+export function setKitBevel(on: boolean): void { BEVEL_ON = on; }
+/** the six box faces in the order px nx py ny pz nz: axis, side, UV axes a/b and the corner signs where u = v = 0 */
+const BOX_FACES: { key: 'px' | 'nx' | 'py' | 'ny' | 'pz' | 'nz'; ax: number; s: number; a: number; b: number; c0: number[] }[] = [
+  { key: 'px', ax: 0, s: 1, a: 2, b: 1, c0: [1, -1, 1] },
+  { key: 'nx', ax: 0, s: -1, a: 2, b: 1, c0: [-1, -1, -1] },
+  { key: 'py', ax: 1, s: 1, a: 0, b: 2, c0: [-1, 1, 1] },
+  { key: 'ny', ax: 1, s: -1, a: 0, b: 2, c0: [-1, -1, -1] },
+  { key: 'pz', ax: 2, s: 1, a: 0, b: 1, c0: [-1, -1, 1] },
+  { key: 'nz', ax: 2, s: -1, a: 0, b: 1, c0: [1, -1, -1] },
+];
 
 /** box placed with its centre at (x,y,z) and yaw ry */
 export function boxAt(ms: Mesher, mat: string, x: number, y: number, z: number, w: number, h: number, d: number, ry = 0, o: BoxOpts = {}, rx = 0, rz = 0): void {

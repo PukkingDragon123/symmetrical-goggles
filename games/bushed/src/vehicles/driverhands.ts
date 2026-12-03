@@ -46,7 +46,9 @@ export class DriverHands {
   shown = false;
 
   constructor(readonly t: Truck) {
-    this.rig = new FPRig(makeLook('player'), { world: true }); // r9-fp: the GG hand, in the world's own light
+    // r9-fp: the GG hand, in the world's own light; r9-fp v5: under the cab roof the skin sits in cool sky shade and
+    // read washed out (grey-white): a warmer, slightly deeper tone there, as skin keeps in the shade of a cab
+    this.rig = new FPRig(makeLook('player'), { world: true, skinTone: [0.86, 0.72, 0.64] });
     const eye = new THREE.Vector3(...t.tmeta.anchors.driverEye);
     const de = this.rig.dims.eye;
     // the rig's eye on the seat's eye (sat a touch further back: the arms reach forward to the wheel)
