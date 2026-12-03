@@ -235,7 +235,7 @@ export function plankCrate(ms: Mesher, mat: string, w: number, h: number, d: num
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) board(ms, mat, r, sx * (w / 2 + 0.011), y0 + h / 2, sz * (d / 2 - 0.03), 0.022, h, 0.06, 0, { grain: 'y' });
   const lid = o.lid ?? 1;
   if (!lid) return;
-  ms.pushT(lid === 2 ? 0.05 : 0, 0, lid === 2 ? -0.04 : 0, lid === 2 ? 0.08 : 0, 0, lid === 2 ? 0.04 : 0);
+  ms.pushT(lid === 2 ? 0.05 : 0, lid === 2 ? 0.018 : 0, lid === 2 ? -0.04 : 0, lid === 2 ? 0.08 : 0, 0, lid === 2 ? 0.04 : 0); // askew: rests on one edge
   const n = Math.max(2, Math.round((d + 0.04) / 0.135)), pw = (d + 0.04) / n;
   for (let k = 0; k < n; k++) board(ms, mat, r, 0, y0 + h + 0.02, -(d + 0.04) / 2 + (k + 0.5) * pw, w + 0.04, 0.04, pw - 0.005, 0, { grain: 'x' });
   for (const sx of [-1, 1]) board(ms, mat, r, sx * (w / 2 - 0.13), y0 + h + 0.051, 0, 0.07, 0.022, d + 0.04, 0, { grain: 'z' });

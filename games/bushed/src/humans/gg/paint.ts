@@ -821,6 +821,14 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
   }
 
   // ---------------------------------------------------------------- hair shells
+  /** r9b-humans: the height of the side hair's lower edge at depth z (shell bottom y0) */
+  function sideEdge(z: number, y0: number): number {
+    const earB = P.hcz - 0.175 * hu, earF = P.hcz - 0.035 * hu, sbF = P.hcz + 0.03 * hu;
+    const sb = P.earBot + 0.04 * hu, ov = P.earTop + 0.008 * hu;
+    if (z > earF) return Math.max(y0, sb + (P.hairY - 0.04 * hu - sb) * sstep(sbF, sbF + 0.13 * hu, z) + 0.004 * hu * vnoise(z * 300, 1.5, 31));
+    if (z > earB) return ov + 0.014 * hu * Math.sin(((z - earB) / (earF - earB)) * Math.PI);
+    return Math.max(y0, ov + (y0 - ov) * sstep(earB, earB - 0.07 * hu, z));
+  }
   function hairShellPx(c: Tex, o: Float32Array) {
     const part = c.part, side = c.kind === 'side';
     const sideways = side && Math.abs(c.nx) > 0.4;
@@ -847,7 +855,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
       k *= 0.7 + 0.45 * Math.abs(Math.sin(q * 9)) + 0.12 * (q2 - 0.5);
       hairPx(o, hair, c.i * 0.25, c.j * 0.25, k, sheen * 0.35 + (Math.sin(q * 9) > 0.8 ? 0.25 : 0));
     } else hairPx(o, hair, u, c.j, k, sheen);
-    if (hair.grey && hair.style !== 'perm' && h2(Math.floor(c.i / 2), 5, 44) > 0.62) over(o, C_252_252_250, 0.16); // r9-humans: silver by the lock, not speckle
+    if (hair.grey && hair.style !== 'perm') over(o, C_252_252_250, 0.2 * sstep(0.5, 0.85, vnoise(c.i * 1.1, c.j * 0.05, 44))); // r9b-humans: fine silver strands (were blocky light clusters)
     // parting line on top
     if (c.kind === 'top' && hair.part && ['sidepart', 'long', 'bob', 'short'].includes(hair.style) && Math.abs(c.x - hair.part * P.hw * 0.3) < c.px * 0.6 && c.z > P.hcz - 0.05 * hu) shadeInto(o, skin, 0.75);
     // ragged lower edges (alpha cut), tapered sideburns, swept / curly fringes
@@ -857,12 +865,15 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
       if (cut === 'side') edge = (c.rb - (c.e * Math.sign(hair.part || 1) + 1) * 0.025 * hu) / c.px;
       else if (cut === 'swept') edge = (c.rb - (1 - c.e * (hair.part || 1)) * 0.035 * hu) / c.px;
       else if (cut === 'curly') edge = (c.rb - Math.abs(Math.sin(c.e * 7)) * 0.025 * hu) / c.px;
-      if (part === 'hairSide' && sideways && (hair.style === 'short' || hair.style === 'sidepart' || hair.style === 'buzz' || hair.style === 'ponytail' || hair.style === 'bun')) edge = (c.rb - clamp01(-c.e * Math.sign(c.x || 1)) * 0.08 * hu) / c.px; // r9-humans: by side (the shell isn't mirrored)
+      // r9b-humans: the side hair's lower edge follows the head: a sideburn in front of the ear, an arch over the ear,
+      // down again behind it; the front hairline recedes a little at the temples and wanders
+      if (part === 'hairSide' && c.kind === 'side') edge = (c.y - sideEdge(c.z, c.seg.y0)) / c.px;
+      else if (part === 'hairCap' && c.kind === 'side' && c.nz > 0.2) edge = (c.rb - (0.03 * sstep(0.3, 0.85, Math.abs(c.x) / P.hw) + 0.012 * vnoise(c.x * 60, 0.5, 21)) * hu) / c.px;
       const depth = cut === 'messy' ? 5 : part === 'tail' ? 7 : part === 'hairCap' ? 3.5 : part === 'bangs' ? 4 : 2.8;
       const col = Math.floor(c.i / (cut === 'messy' ? 2 : 1));
-      const tip = h2(col, 3, 17) * depth + (part === 'tail' ? Math.abs(c.e) * 5 : 0) + (part === 'bangs' && h2(col >> 2, 5, 18) > 0.7 ? 2 : 0);
+      const tip = (0.45 * h2(col, 3, 17) + 0.55 * vnoise(col * 0.3, 0.5, 17)) * depth + (part === 'tail' ? Math.abs(c.e) * 5 : 0) + (part === 'bangs' && h2(col >> 2, 5, 18) > 0.7 ? 2 : 0);
       if (edge < tip) o[3] = 0;
-      else if (edge < depth + 1.5) { o[0] *= 0.8; o[1] *= 0.8; o[2] *= 0.8; }
+      else if (edge < depth + 3) { const d = 0.86 + 0.14 * clamp01((edge - tip) / 3); o[0] *= d; o[1] *= d; o[2] *= d; } // r9b-humans: a soft fade, not a dark band
     }
   }
 
@@ -881,10 +892,11 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     }
     if (k === 'trapper' && c.part === 'flap') {
       // the flaps: outer cloth, the fur lining showing on the inside face and as a ragged rim
+      // r9b-humans: a soft fur trim round the rounded edge (the lower piece, the rims, the inside), no dark ink line
       const inner = c.nx * Math.sign(c.x || 1) < -0.4;
-      if (inner || c.rb < 0.012 * P.hu || c.kind === 'bot') { shadeInto(o, Hh.col2 || [90, 70, 50], 0.8 + 0.3 * h2(c.i, c.j, 19)); return; }
-      shadeInto(o, Hh.col, (0.88 + 0.1 * (1 - c.e * c.e)) * fabricK(c, 'wool'));
-      if (c.rb < 0.02 * P.hu) over(o, INK, 0.25);
+      const fur = () => { shadeInto(o, mixc(Hh.col2 || [90, 70, 50], [128, 104, 80], 0.45), 0.72 + 0.34 * vnoise(c.i * 0.7, c.j * 0.35, 19) + 0.08 * h2(c.i, c.j, 20)); };
+      if (inner || c.seg.cut === 'fur' || c.kind === 'bot' || Math.abs(c.e) > 0.86 - 0.06 * vnoise(c.j * 0.5, 0.5, 23)) { fur(); return; }
+      shadeInto(o, Hh.col, (0.9 + 0.08 * (1 - c.e * c.e)) * fabricK(c, 'wool'));
       return;
     }
     let col = Hh.col, kk = 0.95 * (c.kind === 'bot' ? 0.5 : 1) * fabricK(c, k === 'hardhat' ? 'leather' : 'cotton');

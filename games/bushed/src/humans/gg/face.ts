@@ -3,7 +3,7 @@
 // shading; eyes (sclera, iris, pupil, catchlight, lids, lashes), brows, lips, hairline, stubble, wrinkles,
 // make-up and glasses are drawn on top. Expressions move the features and the relief; only the region that
 // changed is repainted (blinks touch the eye band, talking the mouth band).
-import { clamp01, sstep, lerp, mixc, G, h2, shadeInto, over, hairPx } from './paintlib';
+import { clamp01, sstep, lerp, mixc, G, h2, vnoise, shadeInto, over, hairPx } from './paintlib';
 import type { Spec, Props, FaceBlock, Expr, RGB, Hair } from './types';
 import type { Pix } from './pix';
 
@@ -199,10 +199,10 @@ export class FacePainter {
         }
       }
       if (F.mustache) {
-        const mw = L.mouthW + 1.5 * s, u = dx / mw;
+        const mw = L.mouthW * 1.3 + 1.5 * s, u = dx / mw; // r9b-humans: a full moustache over the mouth's width (a narrow block read badly)
         if (Math.abs(u) < 1.05 && y > L.noseY + 1.2 * s && y < L.mouthY - 0.4 * s + Math.abs(u) * 1.5 * s) {
           hairPx(c, this.hair, i, j, 0.85, 0.1);
-          const t = 0.85 * sstep(1.05, 0.8, Math.abs(u)) * (h2(i, j, 61) > 0.15 ? 1 : 0.4);
+          const t = 0.85 * sstep(1.05, 0.7, Math.abs(u)) * sstep(L.noseY + 1.2 * s, L.noseY + 2.6 * s, y) * (0.6 + 0.4 * vnoise(i * 1.2, j * 0.35, 61)); // r9b-humans: soft strands, soft edges
           o[0] = o[0] * (1 - t) + c[0] * t; o[1] = o[1] * (1 - t) + c[1] * t; o[2] = o[2] * (1 - t) + c[2] * t; a = a + (1 - a) * t;
         }
       }
@@ -215,12 +215,12 @@ export class FacePainter {
         if (this.beard > 0 && !lipHole) {
           const top = lerp(L.noseY + 2.4 * s + Math.abs(u) * 1.2 * s, L.earBotY - 3 * s, sstep(L.hw * 0.3, L.hw * 0.9, ax));
           const fade = sstep(top - 1.2 * s, top + 1.6 * s, y + (h2(i, j, 63) - 0.5) * 2.2 * s);
-          t = this.beard * fade * (h2(i, j, 62) > 0.1 ? 0.95 : 0.55);
+          t = this.beard * fade * (0.62 + 0.33 * vnoise(i * 1.1, j * 0.3, 62) + 0.05 * h2(i, j, 63)); // r9b-humans: soft strands, not a stipple of clusters
         }
         if (this.walrus) {
           const wu = dx / (L.mouthW * 1.25);
           const droop = L.mouthY + 1.2 * s + Math.abs(wu) * 1.8 * s;
-          if (Math.abs(wu) < 1.05 && y > L.noseY + 0.9 * s && y < droop) t = Math.max(t, 0.95 * sstep(1.05, 0.85, Math.abs(wu)) * (h2(i, j, 64) > 0.08 ? 1 : 0.5));
+          if (Math.abs(wu) < 1.05 && y > L.noseY + 0.9 * s && y < droop) t = Math.max(t, 0.95 * sstep(1.05, 0.85, Math.abs(wu)) * (0.68 + 0.32 * vnoise(i * 1.2, j * 0.4, 64)));
         }
         if (t > 0) {
           hairPx(c, this.hair, i + Math.round(Math.sin(j * 0.7) * 1.2), j * 0.6, 0.82, 0.08);
@@ -253,7 +253,9 @@ export class FacePainter {
       const nl = 1 / Math.sqrt(gx * gx + gy * gy + 1);
       const dif = Math.max(0, (-gx * LIGHT[0] + gy * LIGHT[1] + LIGHT[2]) * nl);
       const cav = (hb[k0 - 1] + hb[k0 + 1] + hb[k0 - hw] + hb[k0 + hw]) * 0.25 - hb[k0];
-      shadeInto(o, skin, (0.54 + 0.5 * dif - Math.max(0, cav) * 0.05) * kk[q], 0.26);
+      // r9b-humans: feather into the head's sides (painted flat at 0.93) over the last few px of each row
+      const ex = B.edge ? B.edge[j] : 0, fw = ex > 0 ? sstep(0, 6, ex - Math.abs(x + B.x0 * B.dens)) : 1;
+      shadeInto(o, skin, 0.93 + ((0.54 + 0.5 * dif - Math.max(0, cav) * 0.05) * kk[q] - 0.93) * fw, 0.26);
       o[3] = 255;
       const A = tA[q];
       if (A < 0.999) { o[0] = o[0] * A + tB[q * 3]; o[1] = o[1] * A + tB[q * 3 + 1]; o[2] = o[2] * A + tB[q * 3 + 2]; }

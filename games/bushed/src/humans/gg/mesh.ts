@@ -85,7 +85,8 @@ function segFaces(s: Seg): MeshFace[] {
     const rel = sub(mid, c); const ax = dot(rel, up); const radial = [rel[0] - up[0] * ax, rel[1] - up[1] * ax, rel[2] - up[2] * ax];
     if (dot(N, radial) < 0) { N = [-N[0], -N[1], -N[2]]; pts = [b, a, ta, tb]; }
     if (Math.hypot(...sub(a, b)) < 1e-6 && Math.hypot(...sub(ta, tb)) < 1e-6) continue;
-    out.push(face({ kind: 'side', pts, N, tris: [0, 1, 2, 0, 2, 3] }));
+    const fa = ((2 * Math.PI * (i + 1)) / n) % (2 * Math.PI);
+    out.push({ ...face({ kind: 'side', pts, N, tris: [0, 1, 2, 0, 2, 3] }), ang: Math.min(fa, 2 * Math.PI - fa) }); // r9b-humans
   }
   const cap = (P: V3[], top: boolean) => {
     const N: V3 = top ? up : [-up[0], -up[1], -up[2]];
@@ -136,7 +137,10 @@ function domed(segs: Seg[]): Seg[] {
 }
 
 // the face image takes the front faces of the head's block parts and the nose's flanks (a light dashed line in pixel art otherwise)
-const isBlock = (f: MeshFace) => f.seg.block === 'face' && f.kind !== 'bot' && (f.N[2] > 0.45 || (f.seg.part === 'nose' && f.N[2] > -0.2));
+// r9b-humans: on the round head pieces the block is the same front columns of facets all the way down (by angle, not
+// by normal: the normal rule ended at a different facet on each piece, a staircase down the cheek)
+const BLOCK_ANG = 1.0; // radians either side of the front
+const isBlock = (f: MeshFace) => f.seg.block === 'face' && f.kind !== 'bot' && (f.seg.part === 'nose' ? f.N[2] > -0.2 : f.kind === 'side' && f.ang !== undefined && sidesOf(f.seg) >= 20 ? f.ang < BLOCK_ANG && f.N[2] > 0.2 : f.N[2] > 0.45);
 const NOSE_N = (n: V3): V3 => norm([n[0] * 0.6, n[1] * 0.6 + 0.04, n[2] * 0.6 + 0.4]); // r9-humans: part real, part face plane
 
 /** Skyline bottom-left packing of rectangles ({w, h}) into ATLAS x ATLAS; returns false on overflow. */
@@ -183,6 +187,15 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
     if (isBlock(f)) { f.block = true; continue; }
     loose.push(f);
   }
+  // r9b-humans: how far the block reaches on each row, so the face image can feather into the head's sides there
+  const edge = new Float32Array(block.h);
+  for (const f of faces) if (f.block && f.seg.part !== 'nose') {
+    let ya = Infinity, yb = -Infinity, mx = 0;
+    for (const p of f.pts) { ya = Math.min(ya, p[1]); yb = Math.max(yb, p[1]); mx = Math.max(mx, Math.abs(p[0])); }
+    const j0 = Math.max(0, Math.floor((block.y1 - yb) * block.dens)), j1 = Math.min(block.h - 1, Math.ceil((block.y1 - ya) * block.dens));
+    for (let j = j0; j <= j1; j++) edge[j] = Math.max(edge[j], mx * block.dens);
+  }
+  block.edge = edge;
   const blockRect = { w: block.w + PAD * 2, h: block.h + PAD * 2, x: 0, y: 0 };
   const sizeAt = (f: MeshFace, scale: number) => {
     // r9-humans: pixel-art densities: the head's sides near the face's, hair a little finer than clothes

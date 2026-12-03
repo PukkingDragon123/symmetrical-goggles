@@ -25,7 +25,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
   const add = (part: string, bone: string, mat: string, y0: number, y1: number, b: Sec, t?: Sec | null, o?: SegOpts) => { const x = seg(part, bone, mat, y0, y1, b, t, o); S.push(x); return x; };
   const vol = spec.hair.volume || 1;
   // --- the hair
-  const cap = (th: number, y0: number, o: { dz?: number; round?: number; ch?: number } = {}) => add('hairCap', 'head', 'hair', y0, P.crown + th * 0.9, cs(P, y0, th, th, o.dz || 0), (() => { const c = cs(P, P.crown, th * 0.75, th * 0.8, (o.dz || 0) - th * 0.15); c[2] *= o.round ?? 0.9; c[3] *= o.round ?? 0.9; return enclose(P, c, 0.004 * hu, o.ch ?? 0.38); })(), { ch: o.ch ?? 0.38, caps: 'top' });
+  const cap = (th: number, y0: number, o: { dz?: number; round?: number; ch?: number } = {}) => add('hairCap', 'head', 'hair', y0, P.crown + th * 0.9, cs(P, y0, th * 0.4, th * 0.4, o.dz || 0) /* r9b-humans: thin at the hairline */, (() => { const c = cs(P, P.crown, th * 0.75, th * 0.8, (o.dz || 0) - th * 0.15); c[2] *= o.round ?? 0.9; c[3] *= o.round ?? 0.9; return enclose(P, c, 0.004 * hu, o.ch ?? 0.38); })(), { ch: o.ch ?? 0.38, caps: 'top' });
   // r9-humans: the hair over the ears and round the back is a shell on the skull's own (rounded) section, grown by th
   // and pushed back until it comes out of the skull at zf: it used to be two flat slabs that stood off the rounded
   // head like blinkers. open: the top edge sinks into the skull (no cap or hat above to hide it)
@@ -40,7 +40,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
     return at((lo + hi) / 2);
   };
   const sides = (th: number, y0: number, y1: number, zf: number, flare = 0, open = false) => {
-    if (y0 >= P.noseY) { add('hairSide', 'head', 'hair', y0, y1, shell(y0, th * (1 + 2 * flare), zf), shell(y1, open ? -0.003 : th, zf), { ch: 0.3, caps: 'none' }); return; }
+    if (y0 >= P.noseY) { add('hairSide', 'head', 'hair', y0, y1, shell(y0, th * 0.45 * (1 + 2 * flare), zf), shell(y1, open ? -0.003 : th, zf), { ch: 0.3, caps: 'none' }); return; } // r9b-humans: thin at the lower edge (no helmet rim)
     // hair hanging below the skull (long, bob): the old pair of slabs (a closed shell would cross the throat)
     const zb = P.hcz - P.hd - th * 0.6, mid = (zf + zb) / 2, hz = (zf - zb) / 2;
     const x0 = cs(P, y0)[2], x1 = cs(P, y1)[2];
@@ -49,7 +49,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
   const back = (th: number, y0: number, y1: number, w = 1, flare = 0) => {
     const c0 = cs(P, y0), c1 = cs(P, y1);
     const t1 = th * 0.6; // r9-humans: the top tucked just inside the side shell, and narrower (its corners stood off the round skull)
-    add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * (1 + flare) / 2, (c0[2] + th) * w * 0.9 + flare * th, th * (1 + flare) / 2 + 0.03 * hu], [0, c1[1] - c1[3] + 0.03 * hu - t1 / 2, (c1[2] + t1) * w * 0.8, t1 / 2 + 0.03 * hu], { ch: 0.42, caps: 'bot' });
+    add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * 0.5 * (1 + flare) / 2, (c0[2] + th) * w * 0.9 + flare * th, th * 0.5 * (1 + flare) / 2 + 0.03 * hu] /* r9b-humans: thin at the nape */, [0, c1[1] - c1[3] + 0.03 * hu - t1 / 2, (c1[2] + t1) * w * 0.8, t1 / 2 + 0.03 * hu], { ch: 0.42, caps: 'bot' });
   };
   const bangs = (yb: number, w = 0.86, th = 0.035 * hu, cut = 'straight') => {
     const c = cs(P, P.hairY);
@@ -62,12 +62,12 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
   if (!hat || hat === 'headband') {
     if (st === 'short' || st === 'sidepart') {
       cap(0.05 * hu * vol, P.hairY - 0.015 * hu, { dz: 0.005 * hu });
-      sides(0.032 * hu, P.earTop - 0.03 * hu, P.hairY, P.zf - 0.2 * hu);
+      sides(0.032 * hu, P.earBot + 0.03 * hu, P.hairY, P.zf - 0.2 * hu); // r9b-humans: down to the sideburns
       back(0.04 * hu, P.napeY, P.hairY);
       if (st === 'sidepart') add('fringe', 'head', 'hair', P.hairY - 0.07 * hu, P.hairY + 0.07 * hu, [(spec.hair.part || 1) * P.hw * 0.32, P.zf + 0.012 * hu, P.hw * 0.42, 0.022 * hu], [(spec.hair.part || 1) * P.hw * 0.28, P.zf - 0.01 * hu, P.hw * 0.52, 0.03 * hu], { ch: 0.4, caps: 'none', cut: 'swept' });
     } else if (st === 'buzz') {
       cap(0.016 * hu, P.hairY - 0.01 * hu, { round: 0.95 });
-      sides(0.012 * hu, P.earTop - 0.02 * hu, P.hairY, P.zf - 0.2 * hu);
+      sides(0.012 * hu, P.earBot + 0.03 * hu, P.hairY, P.zf - 0.2 * hu);
       back(0.014 * hu, P.napeY, P.hairY);
     } else if (st === 'messy' || st === 'mushroom' || st === 'bowl') {
       const th = (st === 'bowl' ? 0.05 : 0.07) * hu;
@@ -90,7 +90,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
           add('hairLong', 'chest', 'hair', P.bustY - 0.03 * P.H * (spec.age === 'teen' ? 0 : 1), P.neckBase + 0.05 * hu, [0, zb - 0.03 * hu, w * 1.1, 0.045 * hu * vol], [0, zb - 0.045 * hu, w, 0.06 * hu * vol], { ch: 0.35, caps: 'bot' });
         }
       } else {
-        sides(0.03 * hu, P.earTop - 0.02 * hu, P.hairY, P.zf - 0.16 * hu);
+        sides(0.03 * hu, P.earBot + 0.03 * hu, P.hairY, P.zf - 0.16 * hu);
         back(0.035 * hu, P.napeY, P.hairY);
         bangs(P.browY + 0.05 * hu, 0.84, 0.035 * hu, 'side');
         const zb = P.hcz - P.hd;
@@ -128,7 +128,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
     const yHat = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' ? 0.13 : hat === 'toque' ? 0.1 : 0.15) * hu /* r9-humans: lower on the brow (was 0.15 / 0.12 / 0.2) */;
     if (st !== 'bald' && st !== 'none') {
       // only the hair below the hat band (kept inside the crown so it never pokes through)
-      sides(0.026 * hu, P.earTop - 0.03 * hu, yHat + 0.015 * hu, P.zf - 0.2 * hu);
+      sides(0.026 * hu, P.earBot + 0.03 * hu, yHat + 0.015 * hu, P.zf - 0.2 * hu);
       back(0.03 * hu, P.napeY, yHat + 0.015 * hu);
     } else if (st === 'bald') {
       sides(0.014 * hu, P.earBot + 0.02 * hu, P.earTop + 0.1 * hu, P.zf - 0.25 * hu, 0, true);
@@ -151,7 +151,10 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
       // BUSHED: a hunting cap with fur-lined ear flaps down over the ears and a short visor
       add('hatCrown', 'head', 'hat', y0, P.crown + 0.02 * hu /* r9-humans: shallower (was 0.06) */, cs(P, y0, th + 0.018 * hu, th + 0.016 * hu), (() => { const c = cs(P, P.crown, th * 0.7, th * 0.7, -0.02 * hu); c[2] *= 0.72; c[3] *= 0.76; /* r9-humans: tapered */ return enclose(P, c, 0.012 * hu, 0.44); })(), { ch: 0.44, caps: 'top' });
       add('visor', 'head', 'hat2', y0 - 0.005 * hu, y0 + 0.02 * hu, [0, P.zf + 0.17 * hu, P.hw * 0.8, 0.17 * hu], null, { ch: 0.5, rot: { p: [0, y0, P.zf], e: [0.14, 0, 0] } }); // r9-humans: further out
-      add('flap', 'head', 'hat', P.earBot - 0.06 * hu, y0 + 0.03 * hu, [P.hw + th + 0.016 * hu, P.hcz - 0.11 * hu, 0.014 * hu, 0.12 * hu], [P.hw + th + 0.012 * hu, P.hcz - 0.1 * hu, 0.014 * hu, 0.17 * hu], { ch: 0.45, mirror: true, caps: 'bot' });
+      // r9b-humans: rounded flaps (a soft U at the bottom, rounded rims) with a fur trim (the lower piece is all fur)
+      const fx = P.hw + th + 0.016 * hu, yb = P.earBot - 0.035 * hu;
+      add('flap', 'head', 'hat', yb, y0 + 0.03 * hu, [fx, P.hcz - 0.11 * hu, 0.02 * hu, 0.12 * hu], [fx - 0.004 * hu, P.hcz - 0.1 * hu, 0.02 * hu, 0.17 * hu], { ch: 0.5, mirror: true, caps: 'none' });
+      add('flap', 'head', 'hat', P.earBot - 0.085 * hu, yb, [fx + 0.002 * hu, P.hcz - 0.115 * hu, 0.016 * hu, 0.055 * hu], [fx, P.hcz - 0.11 * hu, 0.02 * hu, 0.12 * hu], { ch: 0.5, mirror: true, caps: 'bot', cut: 'fur' });
     } else if (hat === 'cap') {
       add('hatCrown', 'head', 'hat', y0, P.crown + 0.015 * hu /* r9-humans: shallower (was 0.05) */, cs(P, y0, th + 0.012 * hu, th + 0.01 * hu), (() => { const c = cs(P, P.crown, th * 0.6, th * 0.6, -0.02 * hu); c[2] *= 0.7; c[3] *= 0.74; /* r9-humans: tapered */ return enclose(P, c, 0.01 * hu, 0.42); })(), { ch: 0.42, caps: 'top' });
       add('visor', 'head', 'hat2', y0 - 0.005 * hu, y0 + 0.022 * hu, [0, P.zf + 0.25 * hu, P.hw * 0.84, 0.25 * hu], [0, P.zf + 0.25 * hu, P.hw * 0.84, 0.25 * hu], { ch: 0.5, rot: { p: [0, y0, P.zf], e: [0.1, 0, 0] } }); // r9-humans: a longer, flatter bill

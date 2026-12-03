@@ -93,9 +93,11 @@ export interface MeshFace {
   dens: number; rect: { w: number; h: number; x: number; y: number }; block?: boolean;
   /** r9b-humans: smoothed per-corner normals (pts order) */
   vn?: V3[];
+  /** r9b-humans: a side face's angle from the front (radians, 0..PI) */
+  ang?: number;
 }
 /** the face image: atlas position and the body-space window it covers */
-export interface FaceBlock { x: number; y: number; w: number; h: number; x0: number; y1: number; dens: number; rect: { w: number; h: number; x: number; y: number } }
+export interface FaceBlock { x: number; y: number; w: number; h: number; x0: number; y1: number; dens: number; rect: { w: number; h: number; x: number; y: number }; /** r9b-humans: per row, how far (px from the centre) the block's faces reach */ edge?: Float32Array }
 
 /** what a painter sees at one texel */
 export interface Tex {
