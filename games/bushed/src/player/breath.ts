@@ -49,7 +49,7 @@ export class Breath {
       this.puffs.push({
         s, m, t: 0, life: 0.8 + Math.random() * 0.35,
         v: new THREE.Vector3((Math.random() - 0.5) * 0.03, -0.02, -0.2 - Math.random() * 0.06),
-        a: 0.03 + 0.07 * Math.min(1, strength), r0: 0.04, r1: 0.16 + Math.random() * 0.05,
+        a: 0.05 + 0.1 * Math.min(1, strength), r0: 0.04, r1: 0.16 + Math.random() * 0.05,
       });
     }
   }

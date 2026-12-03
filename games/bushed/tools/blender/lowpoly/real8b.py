@@ -229,7 +229,7 @@ LM = {
                           'eyeL': (0.029, -0.427, 0.31), 'earL': (0.054, -0.35, 0.335),
                           'fuL': (-0.15, 0.21), 'flL': (-0.18, 0.115), 'ffL': (-0.245, 0.02), 'huL': (0.147, 0.17), 'hlL': (0.19, 0.06), 'hfL': (0.15, 0.015)}),
 }
-LM['squonk'] = dict(ref=('chest', 'hips'), height=0.45, eyes=(-0.42, 0.37), eye_r=0.0075, eye_texel=True, eye_search=0.06, nodeform=('eye', 'lid', 'ear', 'mouth', 'nose'),
+LM['squonk'] = dict(ref=('chest', 'hips'), height=0.45, eyes=(-0.42, 0.37), eye_r=0.0055, eye_texel=True, eye_search=0.06, nodeform=('eye', 'lid', 'ear', 'mouth', 'nose'),
                    rough=0.5, socket=2.2, socket_k=0.72, trim=lambda P, lum: (P[:, 2] < 0.035) & (lum < 0.33),
                    warts=dict(n=55, r=(0.012, 0.026), gap=0.045, where=lambda P: P[:, 2] > 0.17),
                    bones={'root': (0.0, 0.0), 'puddle': (0.0, 0.0), 'body': (0.0, 0.2), 'belly': (0.1, 0.12), 'chest': (-0.2, 0.22), 'neck': (-0.27, 0.27),
@@ -238,7 +238,7 @@ LM['squonk'] = dict(ref=('chest', 'hips'), height=0.45, eyes=(-0.42, 0.37), eye_
                           'hips': (0.30, 0.2), 'tail': (0.47, 0.08), 'huL': (0.30, 0.16), 'hlL': (0.36, 0.07), 'hfL': (0.42, 0.015)})
 # the hidebehind: the same chimpanzee starved and stretched, on tiptoe (its rig's legs are digitigrade)
 LM['hidebehind'] = dict(prep_from='bigfoot', ref=('head', 'footL'), height=2.44, eyes=(0.027, -0.126, 0.904), eye_r=0.0065, socket=4.0, socket_k=0.3,
-                        nodeform=('eye', 'lid', 'ear', 'jaw'), fur=lambda lum: np.clip((0.25 - lum) / 0.07, 0, 1), fur_len=0.42, fur_dens=0.6, mange=True,
+                        nodeform=('eye', 'lid', 'ear', 'jaw'), fur=lambda lum: np.clip((0.25 - lum) / 0.07, 0, 1), fur_len=0.4, fur_dens=0.6, mange=True, mane=0.72,
                         rough=0.75,
                         bones={'hips': (0.06, 0.44), 'spine': (0.055, 0.56), 'chest': (0.045, 0.66), 'neck': (0.0, 0.77), 'neck2': (-0.01, 0.80), 'head': (-0.03, 0.84),
                                'jaw': (-0.10, 0.80), 'eyeL': (0.027, -0.126, 0.904), 'earL': (0.075, -0.03, 0.895),
@@ -629,6 +629,10 @@ def pages(kind, ao, o, eye, s):
                 bald = C.raster_faces(o, np.where(nz > 0.35)[0].tolist(), T, T); thin = C.raster_faces(o, np.where((nz > 0.1) & (nz <= 0.35))[0].tolist(), T, T)
                 dens = dens * np.where(bald, 0.0, np.where(thin, 0.5, 1.0))
             f[..., 0] = dens * L.get('fur_dens', 0.8); f[..., 1] = L.get('fur_len', 0.35); f[..., 2] = 0.75; f[..., 3] = 0.5
+            if L.get('mane'):
+                # longer, lank hair over the shoulders, nape and crown
+                zt = Pc0[:, 2].max(); hi_ = C.raster_faces(o, np.where(Pc0[:, 2] > zt * L['mane'])[0].tolist(), T, T)
+                f[..., 1][hi_] = np.minimum(1.0, L.get('fur_len', 0.35) * 1.6)
             for faces, kd, kl in rings:
                 m_ = C.raster_faces(o, faces, T, T); f[..., 0][m_] *= kd; f[..., 1][m_] *= kl
             f[..., 0][em] = 0
@@ -782,9 +786,12 @@ def hidebehind_shape(P):
         P[:, 0] = np.where(w > 0, sx * (0.06 + (np.abs(P[:, 0]) - 0.06) * (1 - 0.9 * w)), P[:, 0])
         P[:, 1] = P[:, 1] + (c[1] - P[:, 1]) * 0.5 * w; P[:, 2] = P[:, 2] + (c[2] - P[:, 2]) * 0.5 * w
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    # a long skull: the muzzle drawn forward, the eye sockets sunk in
+    # a long skull: the muzzle drawn forward, the lips drawn thin and tight over the teeth, the eye sockets sunk in
     wm = ss(0.78, 0.80, z) * (1 - ss(0.90, 0.92, z)) * (1 - ss(0.07, 0.10, np.abs(x)))
-    y[:] = np.where(y < -0.10, y + (y + 0.10) * 0.5 * wm, y)
+    y[:] = np.where(y < -0.10, y + (y + 0.10) * 0.35 * wm, y)
+    wl = ss(0.775, 0.79, z) * (1 - ss(0.835, 0.85, z)) * (1 - ss(0.05, 0.08, np.abs(x)))
+    ylip = -0.155
+    y[:] = np.where(y < ylip, y + (ylip - y) * 0.7 * wl, y)
     for sx in (1, -1):
         c = np.array([0.027 * sx, -0.126, 0.904]); d = np.linalg.norm(P - c, axis=1)
         y += 0.012 * (1 - ss(0.01, 0.024, d)) * (d > 0.004)
@@ -820,7 +827,7 @@ def hidebehind_skin(o, col, T):
     lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
     red = col[..., 0] - col[..., 2]
     m = ss(0.17, 0.27, lum) * ss(0.02, 0.08, red)
-    det = np.clip(lum / 0.32, 0.5, 1.3)[..., None]
+    det = np.clip(nblur(lum, (lum > 0.01).astype(np.float32), 2) / 0.32, 0.65, 1.2)[..., None]
     P = np.array([o.matrix_world @ p.center for p in o.data.polygons])
     zt = P[:, 2].max()
     face = C.raster_faces(o, np.where(P[:, 2] > zt - 0.36)[0].tolist(), T, T).astype(np.float32)

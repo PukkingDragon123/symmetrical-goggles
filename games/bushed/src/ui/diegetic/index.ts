@@ -19,7 +19,7 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 
 // ---------------------------------------------------------------------------------------------- slips
-const SW = 0.104, SH = 0.044, CW = 720, CH = 304;
+const SW = 0.13, SH = 0.055, CW = 720, CH = 304;
 interface Slip { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; t: number; dur: number; on: boolean; y: number; rot: number; seed: number; kind: SlipKind }
 
 export class Slips {
@@ -72,18 +72,16 @@ export class Slips {
     // a strip of old tape on objective slips
     if (kind === 'objective' || kind === 'done' || kind === 'step') { g.save(); g.translate(CW * 0.5, 16); g.rotate(W.n(0.06)); g.fillStyle = 'rgba(214,204,170,.75)'; g.fillRect(-70, -16, 140, 34); g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(-70, -16, 140, 6); g.restore(); }
     const x = 44;
-    let y = 82;
-    if (kicker) { ink(g, kicker.toUpperCase(), x, y - 6, 24, { color: RED, weight: 600, max: CW - 100 }); hand(g, x, y + 4, x + 70, y + 2, { color: RED, width: 2, seed: s.seed }); y += 50; }
-    else y = 92;
-    // fit: shrink until it takes three lines at most
-    let px = kind === 'thought' ? 46 : 44;
-    g.font = face(px, 600);
-    const maxW = CW - 90;
+    // fit: shrink until it takes three lines at most; then the block sits in the middle of the slip
+    let px = kind === 'thought' ? 54 : 52;
+    const maxW = CW - 96;
     const lines = (p: number) => { g.font = face(p, kind === 'objective' ? 600 : 500, kind === 'thought'); let n = 1, w = 0; for (const word of text.split(' ')) { const ww = g.measureText(word + ' ').width; if (w + ww > maxW && w > 0) { n++; w = ww; } else w += ww; } return n; };
-    const room = kicker ? 3 : 4;
-    while (px > 26 && lines(px) > room - (kicker ? 0 : 1)) px -= 2;
-    const lh = px * 1.12;
-    const end = inkWrap(g, text, x, y + (lines(px) === 1 && !kicker ? 30 : 0), px, maxW, lh, { weight: kind === 'objective' ? 600 : 500, italic: kind === 'thought', color: kind === 'done' ? INK_2 : INK, maxLines: 4 });
+    while (px > 28 && lines(px) > 3) px -= 2;
+    const lh = px * 1.1, n = Math.min(3, lines(px));
+    let y = Math.max(26, (CH - ((kicker ? 44 : 0) + (n - 1) * lh + px * 0.78)) / 2 + 6);
+    if (kicker) { ink(g, kicker.toUpperCase(), x, y + 20, 26, { color: RED, weight: 600, max: CW - 100 }); hand(g, x, y + 30, x + 80, y + 28, { color: RED, width: 2, seed: s.seed }); y += 44; }
+    y += px * 0.78;
+    const end = inkWrap(g, text, x, y, px, maxW, lh, { weight: kind === 'objective' ? 600 : 500, italic: kind === 'thought', color: kind === 'done' ? INK_2 : INK, maxLines: 3 });
     if (kind === 'done') { g.font = face(px, 500); hand(g, x - 4, y - px * 0.32, x + Math.min(maxW, g.measureText(text).width) + 6, y - px * 0.36, { color: 'rgba(36,25,19,.8)', width: 3, seed: s.seed + 2, wob: 2 }); }
     if (kind === 'step') { g.save(); g.strokeStyle = RED; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(CW - 90, end - 70); g.lineTo(CW - 72, end - 48); g.lineTo(CW - 38, end - 98); g.stroke(); g.restore(); }
     void INK;
@@ -113,7 +111,7 @@ export class Slips {
       s.t += dt;
       if (s.on && (s.t >= s.dur || !show)) { s.on = false; s.t = Math.max(s.t, s.dur); }
       const rise = smooth(clamp01(s.t / 0.55)), out = s.on ? 0 : smooth(clamp01((s.t - s.dur) / 0.6));
-      const targetY = -halfH + SH * 0.62 + slot * (SH * 1.02);
+      const targetY = -halfH + SH * 0.74 + slot * (SH * 1.02);
       s.y += (targetY - s.y) * Math.min(1, dt * 8);
       const yy = THREE.MathUtils.lerp(-halfH - SH, s.y, rise) - out * (SH * 1.6 + slot * SH);
       const xx = -halfW + SW * 0.58 + Math.sin(s.seed) * 0.004;
@@ -129,7 +127,7 @@ export class Slips {
 }
 
 // ---------------------------------------------------------------------------------------------- the prompt tag
-const TW = 0.07, TH = 0.032, TCW = 640, TCH = 292;
+const TW = 0.1, TH = 0.0456, TCW = 640, TCH = 292;
 export class Tag {
   readonly group = new THREE.Group();
   private card: THREE.Mesh;
@@ -185,10 +183,10 @@ export class Tag {
       const rest = m ? m[2] : s;
       return [k, rest.charAt(0).toUpperCase() + rest.slice(1)];
     };
-    let y = parts.length > 1 ? 128 : 172;
+    let y = parts.length > 1 ? 132 : 172;
     parts.slice(0, 2).forEach((p, i) => {
       const [k, rest] = keyed(p, i ? 'RMB' : 'E');
-      const kx = 118, px = i ? 38 : 50;
+      const kx = 112, px = i ? 44 : 58;
       g.font = face(px * 0.62, 700); const kw = Math.max(40, g.measureText(k).width + 22);
       g.strokeStyle = i ? 'rgba(36,25,19,.55)' : RED; g.lineWidth = 3.4;
       g.beginPath(); g.ellipse(kx + kw / 2, y - px * 0.34, kw / 2 + 2, px * 0.5, W.n(0.08), 0, Math.PI * 2); g.stroke();

@@ -133,7 +133,10 @@ export class ChopTree {
     // strikes on the line drive the flat kerf; strikes off the line (above or below) drive the angled kerf
     for (const n of this.notches) {
       const dy = Math.abs(y - n.y);
-      if (dy <= 0.03) { ny = n.y; break; }
+      // r8-qa: "on the line" reaches 7 cm under it. Looking down into an open notch, the ray lands on its sloped upper
+      // face (diag), so the flat window was 3 cm of bark under the cut: the real swing never landed one and the tree
+      // never fell. High (above the cut) then low (at / just under it) now opens the notch as the hint says.
+      if (dy <= 0.03 || (y < n.y && n.y - y <= 0.07)) { ny = n.y; break; }
       if (dy < 0.3 + n.maxOpen()) { type = 'diag'; ny = n.y; break; }
     }
     const notch = this.notchAt(ny);
