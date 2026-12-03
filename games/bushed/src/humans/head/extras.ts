@@ -443,7 +443,8 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
           const yTopF = y0 + 0.006, yBot = hem + (1 - tipRound) * 0.03;
           const y = yTopF + (yBot - yTopF) * t;
           const base = Math.max(skullRadius1(b, y), earR[b] + 0.005);
-          const r = base + puff + 0.004 + 0.011 * t * t * (0.5 + 0.5 * side);   // floppy: it stands off more at the hem
+          // floppy: it stands off more at the hem, and the felt has a slow wave in it (r8-humans: not a rigid shell)
+          const r = base + puff + 0.004 + 0.013 * t * t * (0.5 + 0.5 * side) + 0.0035 * t * Math.sin(u * 17 + 0.8) * (0.4 + 0.6 * side);
           ro.push(V3(Math.sin(th) * r - headJ.x, y - headJ.y, f.zc + Math.cos(th) * r - headJ.z));
           ri.push(V3(Math.sin(th) * (r - 0.006) - headJ.x, y + 0.0015 - headJ.y, f.zc + Math.cos(th) * (r - 0.006) - headJ.z));
         }
