@@ -103,9 +103,10 @@ export function chapter(g: Game): number {
 /** the book's to-do page for the current chapter */
 export function todoBlocks(g: Game): { title: string; lines: { text: string; done: boolean }[] } {
   const n = chapter(g);
-  if (n > 5) return { title: `Epilogue — ${EPILOGUE.title}`, lines: EPILOGUE.lines.map((t) => ({ text: t, done: false })) };
+  // r9-story: no chapter framing on the page either: the list under a plain heading
+  if (n > 5) return { title: 'To do', lines: EPILOGUE.lines.map((t) => ({ text: t, done: false })) };
   const c = CHAPTERS[n - 1];
-  return { title: `Chapter ${['One', 'Two', 'Three', 'Four', 'Five'][n - 1]} — ${c.title}`, lines: c.steps.map((s) => ({ text: s.todo(g), done: s.done(g) })) };
+  return { title: 'To do', lines: c.steps.map((s) => ({ text: s.todo(g), done: s.done(g) })) };
 }
 
 // ---------------------------------------------------------------------------------------------- the objective line
@@ -382,7 +383,7 @@ export class Arc {
     });
     if (!has(g, 'camp') && p.distanceTo(CAMP.pos) < 22) {
       set(g, 'camp');
-      void chapterCard({ kicker: 'Rang 4 Timber Co., 1923–1951', title: 'Camp Kettle', sub: 'His camp. Délima\'s camp. Yours, the will says.', secs: 5 });
+      void chapterCard({ kicker: 'Rang 4 Timber Co., 1923–1951', title: 'Camp Kettle', sub: 'His camp. Délima\'s camp. Yours, the will says.', secs: 5, place: 'Camp Kettle', hour: g.hour }); // r9-story: a scene cut
     }
     if (!has(g, 'dock') && has(g, 'camp') && p.distanceTo(W.dockEnd) < 5) { set(g, 'dock'); think('A dock. New boards nailed over old ones. Something hanging at the end.', 3.5); }
     this.syncPlates();
@@ -395,7 +396,7 @@ export class Arc {
     const ch = chapter(g);
     if (g.mode === 'walk' && this.walkT > 4.5 && introDone(g) && !has(g, `ch:${ch}`)) { // r8-qa: introDone (not mid-prologue)
       set(g, `ch:${ch}`);
-      if (ch <= 5) { const c = CHAPTERS[ch - 1]; void chapterCard({ kicker: `${ACTS[ch - 1]} · Chapter ${WORDS[ch - 1]}`, title: c.title, sub: c.hint, secs: 6 }); dirty(); }
+      if (ch <= 5) { const c = CHAPTERS[ch - 1]; void chapterCard({ kicker: `${ACTS[ch - 1]} · Chapter ${WORDS[ch - 1]}`, title: c.title, sub: c.hint, secs: 6, place: 'Kettle Lake', hour: g.hour }); dirty(); } // r9-story: a scene cut
     }
     // Pépère is only ever there on the night somebody rings for supper (and in a save from before, he's gone too)
     const ray = NPCS.get('ray');

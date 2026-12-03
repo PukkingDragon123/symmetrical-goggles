@@ -14,7 +14,7 @@ import { uiPrefs } from '../type';
 import { input } from '../../core/input';
 import { PAL, Rnd, pxCanvas, pxTexture, pxText, pxLines, pxWidth, pxLine, pxRect, pxPaper, pxSmall, crisp } from './pixink'; // r9-story: pixel art
 
-export type SlipKind = 'objective' | 'step' | 'done' | 'toast' | 'thought' | 'note';
+export type SlipKind = 'objective' | 'step' | 'done' | 'toast' | 'thought' | 'note' | 'pencil'; // r9-story: 'pencil', the one objective cue
 const smooth = (t: number) => t * t * (3 - 2 * t);
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 
@@ -45,7 +45,7 @@ function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: numbe
 // The objective reads in full for 4 s, then folds to one short line until it goes.
 const SCW = 156, SCH = 72, SPW = 96, FOLD_AT = 4;
 interface Slip { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; t: number; dur: number; on: boolean; y: number; rot: number; seed: number; kind: SlipKind; h: number; text: string; kicker: string; folded: boolean }
-const slotOf = (k: SlipKind) => (k === 'objective' || k === 'step' || k === 'done' ? 0 : 1);
+const slotOf = (k: SlipKind) => (k === 'objective' || k === 'step' || k === 'done' || k === 'pencil' ? 0 : 1);
 
 export class Slips {
   readonly group = new THREE.Group();
@@ -83,7 +83,7 @@ export class Slips {
     g.clearRect(0, 0, SCW, SCH);
     const S = pxSmall(), kind = s.kind, x = 7;
     let pw = S.big ? SCW : SPW, lines: string[], kicker = s.kicker;
-    if (fold) {
+    if (fold || kind === 'pencil') {
       // one short line: the words as far as they go on the widest slip
       kicker = '';
       const all = pxLines(g, s.text, SCW - 14, S.size);
@@ -98,13 +98,14 @@ export class Slips {
     const y0 = SCH - h;
     tornPaper(g, pw, y0, SCH, s.seed, kind === 'toast' ? '#e2d6b6' : kind === 'thought' ? PAL.white : PAL.paper);
     // a strip of old tape across the top of the objective slips
-    if (slotOf(kind) === 0 && !fold) { pxRect(g, pw / 2 - 12, y0 - 1, 24, 4, PAL.paper2); pxRect(g, pw / 2 - 12, y0 - 1, 24, 1, PAL.bone); }
+    if (slotOf(kind) === 0 && !fold && kind !== 'pencil') { pxRect(g, pw / 2 - 12, y0 - 1, 24, 4, PAL.paper2); pxRect(g, pw / 2 - 12, y0 - 1, 24, 1, PAL.bone); }
     if (fold) pxRect(g, 0, y0 + 2, 2, h - 4, PAL.red); // a red edge: the objective, folded
     let y = y0 + 4;
     if (kicker) { y += 12; const w = pxText(g, kicker, x, y, { color: PAL.red, max: pw - 14 }); pxLine(g, x, y + 2, x + Math.min(w, 32), y + 2, PAL.red); y += 4; }
     y += S.asc;
     lines.forEach((ln, i) => {
-      const w = pxText(g, ln, x, y, { size: S.size, color: kind === 'done' || kind === 'thought' ? PAL.ink2 : PAL.ink });
+      const w = pxText(g, ln, x, y, { size: S.size, color: kind === 'pencil' ? PAL.pencil : kind === 'done' || kind === 'thought' ? PAL.ink2 : PAL.ink });
+      if (kind === 'pencil') pxLine(g, x, y + 2, x + w, y + 2, PAL.pencil, { wob: true, dash: 3, seed: s.seed }); // a pencil stroke under it
       if (kind === 'done') pxLine(g, x - 1, y - Math.round(S.asc / 2) + 1, x + w + 1, y - Math.round(S.asc / 2), PAL.ink, { wob: true, seed: s.seed + i });
       y += S.lh;
     });
@@ -192,7 +193,7 @@ export class Tag {
   private paint(text: string): void {
     const g = this.c.getContext('2d', { willReadFrequently: true })!;
     g.clearRect(0, 0, TCW, TCH);
-    const parts = text.split(/\s+·\s+/).slice(0, 2);
+    const parts = text.split(/\s+·\s+/).slice(0, 1); // r9-story: one row, the one thing to do
     const keyed = (s: string, def: string): [string, string] => {
       const m = /^(LMB|RMB|E|F|Q|R|Tab|Space|Hold E|Click)\s+(.*)$/i.exec(s);
       const k = m ? m[1].toUpperCase().replace('HOLD E', 'Hold E') : def;
@@ -355,11 +356,60 @@ export class SpeechNotes {
   }
 }
 
+// ---------------------------------------------------------------------------------------------- r9-story: speech
+// What people say in the world, as a subtitle of the line being said: one line at a time, low in the middle, Alagard
+// on an ink plate (the pixel CSS), gone 1.5 s after it has had time to be read. The speaker's name only when they are
+// out of view (behind you, off the edge).
+class WorldSub {
+  private el: HTMLDivElement | null = null;
+  private t = 0;
+  private dur = 0;
+  private on = false;
+  private shownOk = true;
+  private readonly v = new THREE.Vector3();
+  mount(): void {
+    if (this.el || typeof document === 'undefined') return;
+    const el = document.createElement('div'); el.id = 'dg-sub'; el.setAttribute('aria-live', 'polite');
+    (document.getElementById('ui') ?? document.body).appendChild(el);
+    this.el = el;
+  }
+  say(text: string, who: string, at: SpeechAt, dur: number, cam: THREE.Camera): void {
+    if (!this.el) return;
+    let off = !at;
+    if (at) {
+      if (at instanceof THREE.Vector3) this.v.copy(at); else at.getWorldPosition(this.v);
+      this.v.project(cam);
+      off = this.v.z > 1 || Math.abs(this.v.x) > 0.95 || Math.abs(this.v.y) > 0.95;
+    }
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+    this.el.innerHTML = `${off && who ? `<span class="who">${esc(who)}</span> ` : ''}<span class="tx">${esc(text)}</span>`;
+    this.t = 0; this.dur = Math.min(dur, 0.8 + text.length / 15) + 1.5; this.on = true;
+  }
+  update(dt: number, show: boolean): void {
+    if (!this.el) return;
+    if (this.on) { this.t += dt; if (this.t >= this.dur) this.on = false; }
+    const ok = this.on && show;
+    if (ok !== this.shownOk) { this.shownOk = ok; this.el.classList.toggle('on', ok); }
+  }
+}
+const ESSENTIAL = /hands (are )?full|both hands|no room|can'?t|cannot|won'?t|not with|not while|not finished|not saved|stop first|too (winded|heavy|far)|need|knife|broke|empty|out of|locked|hold [a-z0-9]{1,6}\b|press|winch her|saved/i;
+/** r9-story: the asides worth words on screen (you are blocked, or how to do the thing); the rest the scene shows */
+function essential(text: string): boolean { return ESSENTIAL.test(text); }
+const SUB_CSS = `
+#dg-sub { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(44px * var(--px, 2)); width: min(88vw, calc(320px * var(--px, 2)));
+  text-align: center; z-index: 25; pointer-events: none; opacity: 0; transition: opacity .3s steps(3, end); }
+#dg-sub.on { opacity: 1; }
+#dg-sub .tx, #dg-sub .who { background: #1b120c; color: #ecdfbf; padding: calc(1px * var(--px, 2)) calc(4px * var(--px, 2)) 0;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+#dg-sub .who { color: #c4583a; }
+`;
+
 // ---------------------------------------------------------------------------------------------- install
 class Diegetic {
   readonly slips = new Slips();
   readonly tag = new Tag();
-  readonly speech = new SpeechNotes(); // r8b-story
+  readonly speech = new SpeechNotes(); // r8b-story (r9: unused by default; speech is the WorldSub below)
+  readonly sub = new WorldSub(); // r9-story
   /** shader warm-up (pause.ts): the slips and the tag drawable for one compile call, then hidden again */
   warmParts(on: boolean): void {
     this.slips.warmParts(on);
@@ -380,22 +430,22 @@ class Diegetic {
     try { if (new URLSearchParams(location.search).has('flatui')) return; } catch { /* fine */ }
     this.installed = true; this.g = g;
     this.root.add(this.slips.group, this.tag.group, this.speech.group); g.view.add(this.root); // r9-story
-    // the objective: a slip comes up with it in ink when it changes; a ticked step and a finished one get theirs
-    objectiveUI.onShow.push((o, what, step) => {
-      if (what === 'new') this.slips.push(o.text, 'objective', o.kicker ?? 'New', 6.5);
-      else if (what === 'tick' && step) this.slips.push(step, 'step', 'Done', 3.6);
-      else if (what === 'done') this.slips.push(o.text, 'done', 'Finished', 3.6);
-    });
+    // r9-story (near-zero HUD, like real life): objectives live in the notebook and in the world. When one changes, one
+    // short pencil line, no kicker, for 3 s; ticks and finishes say nothing on screen
+    objectiveUI.onShow.push((o, what) => { if (what === 'new') this.slips.push(o.text, 'pencil', '', 3); });
+    this.sub.mount();
     document.body.classList.add('ui-diegetic');
     const st = document.createElement('style'); st.id = 'diegetic-css';
     // the flat objective words go (the marker stays); they are kept in the DOM for the readers that look there
-    st.textContent = 'body.ui-diegetic .bobj { visibility: hidden !important; }';
+    st.textContent = 'body.ui-diegetic .bobj { visibility: hidden !important; }' + SUB_CSS; // r9-story: + the speech subtitle
     document.head.appendChild(st);
     floatText.diegetic = {
-      thought: (text, dur) => { this.slips.push(text, 'thought', '', Math.min(7, dur + 0.6)); return true; },
-      toast: (text, _icon, dur) => { this.slips.push(text, 'toast', 'Noted', Math.min(6, dur + 0.5)); return true; },
+      // r9-story: only what you need to know (your hands are full, it won't go); the rest is the scene's to show
+      thought: (text, dur) => { if (essential(text)) this.slips.push(text, 'thought', '', Math.min(5, dur + 0.4)); return true; },
+      toast: (text, _icon, dur) => { if (essential(text)) this.slips.push(text, 'toast', '', Math.min(5, dur + 0.4)); return true; },
       label: (text, at) => { this.tag.set(text, at); return true; },
-      speech: (text, who, at, dur, lift) => { if (!at) return false; this.speech.say(text, who, at, dur, lift); return true; },
+      // r9-story: speech is a subtitle of the line being said; the name only when the speaker is out of view
+      speech: (text, who, at, dur) => { this.sub.say(text, who, at, dur, g.camera); return true; },
     };
     const up = (dt: number) => this.update(dt);
     g.updaters?.push(up);
@@ -426,6 +476,7 @@ class Diegetic {
     this.slips.update(dt, g.viewCam, walk && !cine && !talk);
     this.tag.update(dt, g.camera, g.viewCam, walk && !cine && !talk);
     this.speech.update(dt, g.camera, g.viewCam, walk && !cine && !talk);
+    this.sub.update(dt, !cine && !talk);
   }
 }
 export const diegetic = new Diegetic();

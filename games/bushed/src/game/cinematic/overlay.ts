@@ -166,6 +166,9 @@ class CineUI {
 
   /** the title card: the name letter by letter, tracking in slowly, a hairline, the place and time under it */
   title(text: string, sub = '', secs = 6): void {
+    // r9-story: no title cards (the game feels like real life): the place and time line in the corner, if any, and
+    // nothing over the picture
+    void text; if (sub) placeLine(sub, Math.min(secs, 5)); return;
     if (!this.ensure()) return;
     clearTimeout(this.titleT);
     this.titleEl.querySelector('.cine__name')!.innerHTML = spans(text, 'l');
@@ -198,31 +201,78 @@ class CineUI {
 
 export const cineUI = new CineUI();
 
+// ---------------------------------------------------------------------------------------------- r9-story: scene cuts
+// No chapter, act or title cards: where one was, the picture goes to black and comes back (a 4x4 ordered dither at
+// the UI's pixel size, the world's sound going on under it), and a tiny place-and-time line in the corner fades.
+const CUT_CSS = `
+.cine-cut { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 31; pointer-events: none; image-rendering: pixelated; }
+.cine-place { position: fixed; left: calc(8px * var(--px, 2)); bottom: calc(7px * var(--px, 2)); z-index: 32; pointer-events: none;
+  color: #d9cfb8; background: #1b120c; padding: calc(1px * var(--px, 2)) calc(4px * var(--px, 2)) 0; white-space: nowrap;
+  opacity: 0; transition: opacity .7s steps(4, end); }
+.cine-place.is-on { opacity: 1; }
+`;
+let cutCss = false;
+let placeEl: HTMLDivElement | null = null, placeT = 0;
+/** the tiny place-and-time line in the bottom-left corner ("Kettle Lake, 6:10"); it fades after secs */
+function cutStyles(): void { if (!cutCss) { cutCss = true; const st = document.createElement('style'); st.id = 'cine-cut-css'; st.textContent = CUT_CSS; document.head.appendChild(st); } }
+export function placeLine(text: string, secs = 4): void {
+  if (typeof document === 'undefined' || !text) return;
+  cutStyles();
+  if (!placeEl) { placeEl = document.createElement('div'); placeEl.className = 'cine-place ui-small'; (document.getElementById('ui') ?? document.body).appendChild(placeEl); }
+  const el = placeEl;
+  el.textContent = text;
+  el.classList.remove('is-on'); void el.offsetWidth; el.classList.add('is-on');
+  clearTimeout(placeT); placeT = window.setTimeout(() => el.classList.remove('is-on'), secs * 1000);
+}
+/** a clock time as people say it: 6:10, 18:45 */
+export function clockLine(hour: number): string {
+  const h = ((Math.floor(hour) % 24) + 24) % 24, m = Math.floor((((hour % 1) + 1) % 1) * 60);
+  return `${h}:${String(m).padStart(2, '0')}`;
+}
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+let cutSeq = 0;
+/** a cut through black: dithered out (0.9 s), held (0.8 s), the place line, dithered back in (2.2 s). Resolves when done */
+export async function sceneCut(o: { place?: string; hour?: number; hold?: number; speed?: number } = {}): Promise<void> {
+  if (typeof document === 'undefined') return;
+  cutStyles();
+  const seq = ++cutSeq;
+  for (const old of document.querySelectorAll('.cine-cut')) old.remove();
+  const px = Math.max(1, parseInt(getComputedStyle(document.documentElement).getPropertyValue('--px'), 10) || 2);
+  const w = Math.ceil(innerWidth / px), h = Math.ceil(innerHeight / px);
+  const c = document.createElement('canvas'); c.className = 'cine-cut'; c.width = w; c.height = h;
+  (document.getElementById('ui') ?? document.body).appendChild(c);
+  const g = c.getContext('2d')!, img = g.createImageData(w, h), d = img.data;
+  for (let q = 0; q < d.length; q += 4) { d[q] = 8; d[q + 1] = 6; d[q + 2] = 5; }
+  const draw = (lv: number) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d[(y * w + x) * 4 + 3] = BAYER4[(y & 3) * 4 + (x & 3)] < lv ? 255 : 0;
+    g.putImageData(img, 0, 0);
+  };
+  const run = (from: number, to: number, secs: number) => new Promise<void>((res) => {
+    const t0 = performance.now(); let last = -1;
+    const step = (now: number) => {
+      if (seq !== cutSeq) { res(); return; }
+      const k = Math.min(1, (now - t0) / (secs * 1000)), lv = Math.round((from + (to - from) * k) * 16);
+      if (lv !== last) { last = lv; draw(lv); }
+      if (k < 1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+  const k = 1 / Math.max(0.001, o.speed ?? 1); // speed: tests slow it down to look at it
+  await run(0, 1, 0.9 * k);
+  await new Promise((r) => setTimeout(r, (o.hold ?? 0.8) * k * 1000));
+  if (seq === cutSeq && o.place) placeLine(o.hour !== undefined ? `${o.place}, ${clockLine(o.hour)}` : o.place, 4.5 * k);
+  await run(1, 0, 2.2 * k);
+  if (seq === cutSeq) c.remove();
+}
+
 // ---------------------------------------------------------------------------------------------- chapter cards
-let cardSeq = 0;
-let cardEl: HTMLDivElement | null = null;
 /**
  * a chapter title card (Chapter.js's hour card, as BUSHED's chapter): the kicker ("Chapter One"), a hairline drawn
  * out from the middle, the title inked letter by letter, the hint under it; it holds, then fades. Resolves when gone.
  */
-export async function chapterCard(o: { kicker?: string; title: string; sub?: string; secs?: number }): Promise<void> {
+export async function chapterCard(o: { kicker?: string; title: string; sub?: string; secs?: number; place?: string; hour?: number }): Promise<void> {
+  // r9-story: no chapter framing on screen (the game feels like real life): a cut through black and the place and time
+  // instead. The story's chapters are unchanged; the kicker, title and hint stay in the call for the notebook's sake.
   if (typeof document === 'undefined') return;
-  ensureCss();
-  const seq = ++cardSeq;
-  if (cardEl) { const old = cardEl; old.classList.remove('is-in'); setTimeout(() => old.remove(), 1300); cardEl = null; }
-  const el = document.createElement('div');
-  el.className = 'chcard';
-  el.innerHTML = `<div class="chcard__in">${o.kicker ? `<div class="chcard__k">${esc(o.kicker)}</div><div class="chcard__hair"></div>` : ''}`
-    + `<div class="chcard__t">${spans(o.title, 'l')}</div>${o.sub ? `<div class="chcard__s">${esc(o.sub)}</div>` : ''}</div>`;
-  (document.getElementById('ui') ?? document.body).appendChild(el);
-  cardEl = el;
-  void el.offsetWidth;
-  el.classList.add('is-in');
-  const total = Math.max(2.5, o.secs ?? 5);
-  await new Promise((r) => setTimeout(r, (total - 1.2) * 1000));
-  if (seq !== cardSeq) return;
-  el.classList.remove('is-in');
-  cardEl = null;
-  await new Promise((r) => setTimeout(r, 1300));
-  el.remove();
+  return sceneCut({ place: o.place ?? 'Kettle Lake', hour: o.hour });
 }

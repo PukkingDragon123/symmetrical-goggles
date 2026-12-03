@@ -180,7 +180,7 @@ const PIXEL_CSS = `
 `;
 export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean; face?: string }
 const KEY = 'bushed.ui';
-const DEF: UiPrefs = { scale: 1, contrast: false, marker: true, captions: true };
+const DEF: UiPrefs = { scale: 1, contrast: false, marker: false, captions: true }; // r9-story: near-zero HUD: the objective marker is off until you ask for it (notebook, Settings)
 
 function load(): UiPrefs {
   try {

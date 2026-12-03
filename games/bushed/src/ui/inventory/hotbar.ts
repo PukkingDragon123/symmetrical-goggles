@@ -74,6 +74,9 @@ export class Hotbar {
   private k = 1;
   private dirty = true;
   private shown = 0;
+  /** r9-story: near-zero HUD: the strip shows for 2 s after a number key, the wheel or a pickup, then goes */
+  private wakeT = 2;
+  wake(): void { this.wakeT = 2; }
   private nameT = 0;
   private version = -1;
   private selKey = '';
@@ -130,9 +133,10 @@ export class Hotbar {
   control(): void {
     const g = this.g;
     if (!g) return;
-    for (let k = 0; k < SLOTS; k++) if (input.pressed(DIGITS[k])) this.select(k, true);
-    if (input.pressed('Digit0') && !g.hands.busy && g.hands.heldItem) g.hands.equip(null);
+    for (let k = 0; k < SLOTS; k++) if (input.pressed(DIGITS[k])) { this.wake(); this.select(k, true); } // r9-story: wake
+    if (input.pressed('Digit0') && !g.hands.busy && g.hands.heldItem) { this.wake(); g.hands.equip(null); }
     const w = input.wheel;
+    if (w) this.wake(); // r9-story
     // while carrying, the wheel turns the thing in the hands (src/player/hands.ts)
     if (w && !g.hands.busy && !(g.arms as unknown as { inspecting?: boolean } | null)?.inspecting) {
       if (this.stashFocus) { this.stashCursor += Math.sign(w); this.dirty = true; audio.play('paper_rustle', { vol: 0.12, rate: 1.6 }); }
@@ -457,11 +461,12 @@ export class Hotbar {
       this.prevMode = g.mode;
     }
     if (this.pendingSync && g.mode === 'walk') this.syncHands();
-    if (inv.version !== this.version) { this.version = inv.version; this.dirty = true; if (this.nameT > 0) this.showName(); }
+    if (inv.version !== this.version) { if (this.version >= 0) this.wake(); this.version = inv.version; this.dirty = true; if (this.nameT > 0) this.showName(); } // r9-story: a pickup wakes it
     // show / hide
-    const want = g.mode === 'walk' && !g.journal.open ? 1 : 0;
-    this.shown += (want - this.shown) * Math.min(1, dt * 10);
-    const op = this.shown < 0.02 ? '0' : this.shown.toFixed(2);
+    this.wakeT -= dt; // r9-story: then it goes (two quick steps, no slow fade)
+    const want = g.mode === 'walk' && !g.journal.open && this.wakeT > 0 ? 1 : 0;
+    this.shown = want ? Math.min(1, this.shown + dt * 8) : Math.max(0, this.shown - dt * 5);
+    const op = this.shown < 0.02 ? '0' : PIXEL_HB ? (Math.ceil(this.shown * 3) / 3).toFixed(2) : this.shown.toFixed(2); // r9-story: stepped
     if (this.cv.style.opacity !== op) this.cv.style.opacity = op;
     this.nameT -= dt;
     if (this.nameEl) {

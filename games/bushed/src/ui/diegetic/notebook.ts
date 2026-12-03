@@ -572,7 +572,9 @@ export class FieldNotebook {
       let y = 80;
       if (!o) { pxText(g, 'Nothing pressing.', L0, y, { color: PAL.ink2 }); y += 18; pxText(g, 'Keep the stove fed.', L0, y, { color: PAL.ink2 }); }
       else {
-        if (o.kicker) { pxText(g, o.kicker, L0, y, { color: PAL.red, max: PWX }); y += 18; }
+        // r9-story: no chapter framing: a place kicker stays ('Lot 14, Rang 4'), 'Chapter One · ...' and acts do not
+        const kick = o.kicker && !/\b(chapter|act|epilogue|prologue)\b/i.test(o.kicker) ? o.kicker : '';
+        if (kick) { pxText(g, kick, L0, y, { color: PAL.red, max: PWX }); y += 18; }
         y = pxWrap(g, o.text, L0, y, PWX, { lh: 18 }) + 6;
         o.steps.forEach((st, i) => {
           pxBox(g, L0, y - 9, !!st.done);
