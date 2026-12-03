@@ -2,8 +2,9 @@
 # trunk, lives on lichen and moss, and from the top of a tall spruce it sees everything in the bush. Built from the
 # game's own red squirrel (Realistic_squirrel_3d_model by mgddeldeen9020, CC-BY 4.0,
 # public/assets/models/creatures/squirrel/squirrel.glb): scaled up 2.1x and stretched into a long low body (the
-# chest, neck, head and front legs moved forward on the rig, the back stretched to follow), slate fur with lichen
-# blotches painted from the bake; ~1.7k faceted triangles.
+# chest, neck, head and front legs moved forward on the rig, the back stretched to follow). Round 8b: the realistic
+# pass, ~8k smooth triangles and the squirrel's photographed coat kept (greyed to a grizzled tree-squirrel grey-brown,
+# pale belly, dark legs and long black climbing claws) instead of the painted slate-and-lichen camouflage.
 #   blender -b --python tools/blender/lowpoly/wapaloosie.py
 import bpy, os, sys, time
 import numpy as np
@@ -13,7 +14,7 @@ import newfour as N  # noqa: E402
 L, C, K = N.L, N.C, N.K
 
 T0 = time.time()
-NAME, SIZE, TRIS, TEX = 'wapaloosie', 2.1, 2100, 1024
+NAME, SIZE, TRIS, TEX = 'wapaloosie', 2.1, 8000, 1024
 STRETCH = 0.15      # m the front half moves forward (after scaling)
 
 arm, meshes, fps, A = N.load_fauna('squirrel/squirrel.glb')
@@ -69,36 +70,23 @@ for o in outm:
 # ---------------------------------------------------------------------------------- paint
 def paint(M):
     P, Nn, rgb = M['pos'], M['nrm'], M['base'].copy()
-    # the red squirrel's russet to slate grey-brown (keep its fur detail as luminance)
+    # the red squirrel's russet to a grizzled grey-brown (its photographed fur kept as the detail)
     s = L.to_srgb(rgb)
     lum = (s * np.array([0.3, 0.55, 0.15])).sum(-1, keepdims=True)
-    s = np.clip(lum * np.array([0.86, 0.88, 0.86]) + (s - lum) * 0.25 + 0.02, 0, 1)
+    s = np.clip(lum * np.array([1.0, 0.94, 0.86]) + (s - lum) * 0.35, 0, 1)
     rgb = L.to_linear(s)
     E = N.eyes_of(M)
-    em = (E[0] + E[1]) / 2
-    # lichen: old man's beard green-grey blotches over the back and the tail
-    back = L.smooth(Nn[..., 1], 0.15, 0.6)
-    lic = L.smooth(L.fbm(P, 0.06, 3, 17), 0.52, 0.66) * back
-    rgb = N.mix(rgb, lic * 0.7, N.lin('#8a9a6c') * (0.8 + 0.4 * L.fbm(P, 0.01, 2, 3))[..., None])
-    # a dark stripe down the spine, to the tail
-    stripe = L.smooth(-np.abs(P[..., 0] - em[0]), -0.025, -0.008) * L.smooth(Nn[..., 1], 0.6, 0.9)
-    rgb = rgb * (1 - 0.45 * stripe[..., None])
     # pale belly and throat
     belly = L.smooth(-Nn[..., 1], 0.25, 0.7)
-    rgb = N.mix(rgb, belly * 0.35, N.lin('#a49c88'))
-    # the tail ringed dark, tip black (behind the rump)
-    zmin = float(P[..., 2][M['valid']].min())
-    tail = L.smooth(-P[..., 2], -(zmin + 0.32), -(zmin + 0.2))
-    rings = (np.sin(P[..., 1] * 60 + P[..., 2] * 25) > 0.55) * tail
-    rgb = rgb * (1 - 0.35 * rings[..., None])
+    rgb = N.mix(rgb, belly * 0.45, N.lin('#b9ae98') * (0.8 + 0.4 * L.fbm(P, 0.01, 2, 3))[..., None])
     # dark legs and black climbing claws
     legs = L.smooth(-P[..., 1], -0.09, -0.04)
-    rgb = N.mix(rgb, legs * 0.7, N.lin('#25221f'))
-    # a pale mask round the eyes, dark lids
+    rgb = N.mix(rgb, legs * 0.55, N.lin('#2c2622'))
+    # dark lids, a pale eye ring
     for e in E:
         q = np.linalg.norm(P - e, axis=-1)
-        rgb = N.mix(rgb, L.smooth(-q, -0.03, -0.015) * 0.35, N.lin('#c8c0aa'))
-        rgb = rgb * (1 - 0.6 * L.smooth(-q, -0.014, -0.0095)[..., None])
+        rgb = N.mix(rgb, L.smooth(-q, -0.022, -0.013) * 0.3, N.lin('#c8c0aa'))
+        rgb = rgb * (1 - 0.6 * L.smooth(-q, -0.012, -0.0085)[..., None])
     return rgb
 
 

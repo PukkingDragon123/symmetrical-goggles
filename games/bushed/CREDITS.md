@@ -848,12 +848,11 @@ Required attribution:
 
 ### Cryptids on scanned and sculpted real animals (CC BY 4.0, attribution required)
 
-Bigfoot, the hidebehind, squonk, snow wasset, teakettler and gumberoo (`public/assets/models/creatures/cryptids/baked/`), rebuilt by `tools/blender/lowpoly/real8b.py`: decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py). Each was reshaped and recoloured into its cryptid (details in `../cryptids/ATTRIBUTION.json`). Changes were made.
+Bigfoot, squonk, snow wasset, teakettler and gumberoo (`public/assets/models/creatures/cryptids/baked/`), rebuilt by `tools/blender/lowpoly/real8b.py`: decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py). Each was reshaped and recoloured into its cryptid (details in `../cryptids/ATTRIBUTION.json`). Changes were made.
 
 | File | Source | Author | Licence |
 |---|---|---|---|
 | `baked/bigfoot.glb` | [chimpanzee Monkey 3d model free](https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) | [iRahulRajput](https://sketchfab.com/rt699448) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
-| `baked/hidebehind.glb` | [chimpanzee Monkey 3d model free](https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) | [iRahulRajput](https://sketchfab.com/rt699448) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `baked/squonk.glb` | [Naked_mole_rat](https://sketchfab.com/3d-models/naked-mole-rat-c64889cea3b94fbeb5e57a366b7cb500) | [barlarkey](https://sketchfab.com/barlarkey) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `baked/wasset.glb` | [Hermine (Mustela erminea) naturalisé](https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) | [JChanteloupUPS](https://sketchfab.com/JChanteloupUPS) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `baked/teakettler.glb` | [Hermine (Mustela erminea) naturalisé](https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) | [JChanteloupUPS](https://sketchfab.com/JChanteloupUPS) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
@@ -862,7 +861,6 @@ Bigfoot, the hidebehind, squonk, snow wasset, teakettler and gumberoo (`public/a
 Required attribution:
 
 * `baked/bigfoot.glb`: This work is based on "chimpanzee Monkey 3d model free" (https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) by iRahulRajput (https://sketchfab.com/rt699448) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
-* `baked/hidebehind.glb`: This work is based on "chimpanzee Monkey 3d model free" (https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) by iRahulRajput (https://sketchfab.com/rt699448) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `baked/squonk.glb`: This work is based on "Naked_mole_rat" (https://sketchfab.com/3d-models/naked-mole-rat-c64889cea3b94fbeb5e57a366b7cb500) by barlarkey (https://sketchfab.com/barlarkey) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `baked/wasset.glb`: This work is based on "Hermine (Mustela erminea) naturalisé" (https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) by JChanteloupUPS (https://sketchfab.com/JChanteloupUPS) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `baked/teakettler.glb`: This work is based on "Hermine (Mustela erminea) naturalisé" (https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) by JChanteloupUPS (https://sketchfab.com/JChanteloupUPS) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.

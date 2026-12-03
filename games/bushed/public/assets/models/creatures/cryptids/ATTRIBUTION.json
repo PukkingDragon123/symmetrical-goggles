@@ -104,7 +104,7 @@
     "author_url": "https://sketchfab.com/mgddeldeen9020",
     "source": "https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828",
     "licence": "CC-BY-4.0",
-    "used": "the game's red squirrel (public/assets/models/creatures/squirrel/squirrel.glb): body, rig and clips; scaled 2.1x, stretched long (front half moved forward on the rig), legs thickened, bead eyes; ~2.1k faceted triangles, texture rebaked and repainted (slate fur, lichen, banded tail)"
+    "used": "the game's red squirrel (public/assets/models/creatures/squirrel/squirrel.glb): body, rig and clips; scaled 2.1x, stretched long (front half moved forward on the rig), legs thickened; ~8k smooth triangles, the squirrel's photographed coat rebaked and greyed to a grizzled grey-brown with a pale belly, dark legs and black climbing claws (tools/blender/lowpoly/wapaloosie.py)"
    }
   ],
   "baked/bigfoot.glb": [
@@ -115,16 +115,6 @@
     "source": "https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17",
     "licence": "CC-BY-4.0",
     "used": "Bigfoot: the chimpanzee stood upright, legs 1.3x longer, shoulders broader, a crest on the crown, the muzzle flattened under a heavier brow, ears shrunk into the hair, the skin recoloured a dark grey-brown; 2.7 m; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
-   }
-  ],
-  "baked/hidebehind.glb": [
-   {
-    "name": "chimpanzee Monkey 3d model free",
-    "author": "iRahulRajput",
-    "author_url": "https://sketchfab.com/rt699448",
-    "source": "https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17",
-    "licence": "CC-BY-4.0",
-    "used": "the hidebehind: the same chimpanzee starved thin, on tiptoe, long-necked, a long pale skull-like muzzle with sunken dark sockets, mangy black hair; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
    }
   ],
   "baked/squonk.glb": [
@@ -164,7 +154,7 @@
     "author_url": "https://sketchfab.com/WildMesh_3D",
     "source": "https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1",
     "licence": "CC-BY-4.0",
-    "used": "the gumberoo: the game's black bear (creatures/bear) balded to a leathery hide and fattened round; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+    "used": "the gumberoo: the game's black bear (creatures/bear) made a round barrel on short legs, its ears shrunk to nubs, the coat replaced by a hairless glossy black-grey hide in wrinkle folds painted procedurally (none of the bear's fur texture kept); decimated to 7.5-12k triangles, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
    }
   ]
  }

@@ -230,8 +230,8 @@ LM = {
                            'fing2L': (0.70, -0.035, 0.733), 'thumbL': (0.623, -0.055, 0.725),
                            'thighL': (0.08, 0.06, 0.43), 'shinL': (0.09, 0.066, 0.21), 'footL': (0.10, 0.08, 0.055), 'toesL': (0.10, -0.06, 0.012)}),
     # a stoat (length 1, tail included), recoloured to its winter ermine coat
-    'wasset': dict(ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.013,
-                   face=dict(nose_x=0.012, nose_r=0.011, pad_r=0.03, bare=0.011, thin=0.035, head=0.13, nose_col=(0.17, 0.10, 0.10)), nodeform=('eye', 'jaw'), recolor=None, fur=True, fur_len=0.24, fur_dens=0.7, rough=0.85, eye_dir='x',
+    'wasset': dict(ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.0042, eye_texel=True,
+                   face=dict(nose_x=0.012, nose_r=0.012, pad_r=0.03, bare=0.016, thin=0.04, head=0.13, head_k=(0.35, 0.3), nose_col=(0.09, 0.055, 0.055)), nodeform=('eye', 'jaw'), recolor=None, fur=True, fur_len=0.24, fur_dens=0.7, rough=0.85, eye_dir='x',
                    bones={'root': (-0.015, 0.23), 'back': (0.08, 0.22), 'hips': (0.157, 0.17), 'tail1': (0.25, 0.095), 'tail2': (0.35, 0.125), 'tail3': (0.435, 0.15),
                           'chest': (-0.16, 0.20), 'neck': (-0.236, 0.26), 'neck2': (-0.28, 0.28), 'head': (-0.34, 0.30), 'jaw': (-0.455, 0.27),
                           'eyeL': (0.029, -0.427, 0.31), 'earL': (0.054, -0.35, 0.335),
@@ -244,7 +244,8 @@ LM['squonk'] = dict(ref=('chest', 'hips'), height=0.45, eyes=(-0.42, 0.37), eye_
                           'head': (-0.33, 0.3), 'jaw': (-0.44, 0.22), 'nose': (-0.49, 0.29), 'mouthL': (-0.45, 0.24), 'eyeL': (-0.42, 0.37), 'lidL': (-0.42, 0.37),
                           'earL': (-0.36, 0.36), 'fuL': (-0.21, 0.17), 'flL': (-0.24, 0.08), 'ffL': (-0.27, 0.015),
                           'hips': (0.30, 0.2), 'tail': (0.47, 0.08), 'huL': (0.30, 0.16), 'hlL': (0.36, 0.07), 'hfL': (0.42, 0.015)})
-# the hidebehind: the same chimpanzee starved and stretched, on tiptoe (its rig's legs are digitigrade)
+# the hidebehind: the same chimpanzee starved and stretched, on tiptoe (its rig's legs are digitigrade). Not shipped:
+# it read as a chimp in make-up, so the game keeps the round-7 skull-faced hidebehind.
 LM['hidebehind'] = dict(prep_from='bigfoot', ref=('head', 'footL'), height=2.44, eyes=(0.027, -0.126, 0.904), eye_r=0.0065, socket=4.0, socket_k=0.3,
                         nodeform=('eye', 'lid', 'ear', 'jaw'), fur=lambda lum: np.clip((0.25 - lum) / 0.07, 0, 1), fur_len=0.4, fur_dens=0.6, mange=True, mane=0.72,
                         rough=0.75,
@@ -254,8 +255,8 @@ LM['hidebehind'] = dict(prep_from='bigfoot', ref=('head', 'footL'), height=2.44,
                                'fingL': (0.66, -0.035, 0.735), 'fing2L': (0.70, -0.035, 0.733),
                                'thighL': (0.08, 0.06, 0.43), 'shinL': (0.09, 0.066, 0.21), 'metaL': (0.10, 0.08, 0.055), 'footL': (0.10, -0.06, 0.012)})
 # the gumberoo: a black bear gone bald (leathery hide over the photographed coat's wrinkles), fattened round
-LM['gumberoo'] = dict(ref=('fuL', 'huL'), height=1.15, eyes=(0.04, -0.43, 0.50), eye_r=0.005, eye_texel=True, eye_search=0.05, eye_xmin=0.022,
-                      nodeform=('eye', 'lid', 'brow'), rough=0.45,
+LM['gumberoo'] = dict(ref=('fuL', 'huL'), height=1.0, eyes=(0.04, -0.43, 0.50), eye_r=0.0035, eye_texel=True, eye_search=0.05, eye_xmin=0.022,
+                      socket=3.2, socket_k=0.35, recolor_maps=True, nodeform=('eye', 'lid', 'brow'), rough=0.3,
                       bones={'root': (0.06, 0.40), 'belly': (0.06, 0.26), 'head': (-0.32, 0.52), 'jaw': (-0.418, 0.45), 'eyeL': (-0.427, 0.527),
                              'lidL': (-0.427, 0.527), 'tail': (0.47, 0.46),
                              'fuL': (0.12, -0.08, 0.31), 'flL': (0.11, -0.095, 0.15), 'ffL': (0.11, -0.10, 0.02),
@@ -264,7 +265,7 @@ LM['gumberoo'] = dict(ref=('fuL', 'huL'), height=1.15, eyes=(0.04, -0.43, 0.50),
 # stood straight under it, the tail bushy (its tail stays a stoat's: curling it over the back twisted the rump)
 LM['teakettler'] = dict(prep_from='wasset', ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.006, eye_texel=True, nodeform=('eye', 'lid', 'jaw', 'nose'),
                         fur=True, fur_len=0.2, fur_dens=0.5, rough=0.8, bushy=('tail', 0.6),
-                        face=dict(nose_x=0.012, nose_r=0.011, pad_r=0.03, bare=0.014, thin=0.04, head=0.14, head_k=(0.45, 0.4), nose_col=(0.12, 0.08, 0.07)),
+                        face=dict(nose_x=0.012, nose_r=0.012, pad_r=0.03, bare=0.018, thin=0.045, head=0.14, head_k=(0.25, 0.3), nose_col=(0.07, 0.045, 0.04)),
                         bones={'root': (-0.015, 0.23), 'chest': (-0.16, 0.20), 'neck': (-0.236, 0.26), 'head': (-0.30, 0.29), 'jaw': (-0.40, 0.27),
                                'nose': (-0.47, 0.28), 'eyeL': (0.029, -0.427, 0.31), 'lidL': (0.029, -0.427, 0.31), 'earL': (0.054, -0.35, 0.335),
                                'fuL': (-0.15, 0.21), 'flL': (-0.18, 0.115), 'ffL': (-0.245, 0.02), 'hips': (0.157, 0.17),
@@ -620,7 +621,7 @@ def pages(kind, ao, o, eye, s):
 
     def post(col, sd, nrm):
         lum0 = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
-        skin = rc(o, col, T) if rc else None
+        skin = (rc(o, col, T, sd, nrm) if L.get('recolor_maps') else rc(o, col, T)) if rc else None
         if wart_f:
             us = (col[..., 3] > 0.5).astype(np.float32) if col.shape[-1] > 3 else np.ones((T, T), np.float32)
             wmf = np.clip(nblur(C.raster_faces(o, wart_f, T, T).astype(np.float32), us, 6) * 1.3, 0, 1)
@@ -878,28 +879,78 @@ def hidebehind_skin(o, col, T):
 
 
 def gumberoo_shape(P):
-    """the bear fattened round: the trunk swollen out from its axis (most at the belly), the neck thickened"""
-    P = P.copy(); x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    w = ss(-0.30, -0.18, y) * (1 - ss(0.40, 0.50, y)) * ss(0.12, 0.24, z)
+    """the bear made a gumberoo: a round barrel of a body (the trunk swollen out from its axis, most at the belly),
+    the ears shrunk to nubs, the legs cut short (z below the elbows compressed, the body lowered onto them)"""
+    P = P.copy()
+    for sx in (1, -1):
+        c = np.array([0.075 * sx, -0.35, 0.635]); d = np.linalg.norm(P - c, axis=1)
+        w = (1 - ss(0.035, 0.065, d)) * (P[:, 0] * sx > 0.045) * (P[:, 2] > 0.6)
+        P[:] = P + (c - P) * (0.85 * w)[:, None]
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    w = ss(-0.30, -0.16, y) * (1 - ss(0.40, 0.50, y)) * ss(0.10, 0.22, z)
     zc = 0.40
-    k = 1 + 0.42 * w * (1 + 0.4 * ss(0.4, 0.2, z))
-    x *= k; z[:] = zc + (z - zc) * (1 + (k - 1) * 0.8)
+    k = 1 + 0.65 * w * (1 + 0.4 * ss(0.4, 0.2, z))
+    x *= k; z[:] = zc + (z - zc) * (1 + (k - 1) * 0.75)
+    # short legs: z' = the integral of a local squash (0.55 below the elbows, 1 above)
+    g = np.linspace(-0.2, 1.4, 3201); kk = 0.55 + 0.45 * ss(0.17, 0.26, g)
+    G = np.concatenate([[0], np.cumsum((kk[1:] + kk[:-1]) / 2 * np.diff(g))]); G -= np.interp(0.0, g, G)
+    z[:] = np.interp(z, g, G)
     return P
 
 
-def gumberoo_skin(o, col, T):
-    """a bald bear's hide: slate grey-brown leather with the coat's wrinkles and creases, pinker grey where the coat
-    was pale (muzzle, belly), the claws and nose left dark"""
-    lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
-    used = (lum > 0.004).astype(np.float32)
-    ref = max(1e-3, float(np.percentile(lum[lum > 0.01], 60)))
-    bl = nblur(lum, used, 5); low = nblur(lum, used, 30)
-    det = np.clip(nblur(lum, used, 1) / np.maximum(bl, 1e-3), 0.7, 1.35)[..., None]
-    pale = ss(1.1, 1.8, low / ref)[..., None]
-    hide = np.array([0.30, 0.255, 0.24], np.float32) * (1 - pale) + np.array([0.50, 0.40, 0.38], np.float32) * pale
-    crease = np.clip(bl / np.maximum(low, 1e-3), 0.55, 1.25)[..., None]
-    dark = (1 - ss(0.03, 0.08, low))[..., None]
-    col[..., :3] = np.clip(hide * det * crease * (1 - 0.6 * dark), 0, 1)
+def texel_pos(o, T):
+    """every texel's surface point (T, T, 3) and a coverage mask, rasterised from the UV triangles"""
+    me = o.data; me.calc_loop_triangles(); uvl = me.uv_layers.active.data
+    Pm = np.zeros((T, T, 3), np.float32); M = np.zeros((T, T), bool)
+    for lt in me.loop_triangles:
+        A = np.array([uvl[li].uv[:] for li in lt.loops]) * T; V = np.array([me.vertices[v].co[:] for v in lt.vertices])
+        x0, y0 = np.floor(A.min(0)).astype(int); x1, y1 = np.ceil(A.max(0)).astype(int)
+        x0, y0, x1, y1 = max(x0 - 1, 0), max(y0 - 1, 0), min(x1 + 1, T), min(y1 + 1, T)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        Mx = np.array([[A[1, 0] - A[0, 0], A[2, 0] - A[0, 0]], [A[1, 1] - A[0, 1], A[2, 1] - A[0, 1]]])
+        if abs(np.linalg.det(Mx)) < 1e-12:
+            continue
+        gx, gy = np.meshgrid(np.arange(x0, x1) + 0.5, np.arange(y0, y1) + 0.5)
+        l12 = np.linalg.solve(Mx, np.stack([gx.ravel() - A[0, 0], gy.ravel() - A[0, 1]])); l0 = 1 - l12.sum(0)
+        ins = (l0 >= -0.03) & (l12[0] >= -0.03) & (l12[1] >= -0.03)
+        Q = l0[:, None] * V[0] + l12[0][:, None] * V[1] + l12[1][:, None] * V[2]
+        yy, xx = gy.ravel()[ins].astype(int), gx.ravel()[ins].astype(int)
+        Pm[yy, xx] = Q[ins]; M[yy, xx] = True
+    return Pm, M
+
+
+def gumberoo_skin(o, col, T, sd=None, nrm=None):
+    """a hairless hide, no trace of the bear's coat: glossy black-grey leather in deep wrinkle folds (a ridged 3D
+    noise net, finer on the face and legs, ring folds round the neck and the leg joints), the creases dull and dark"""
+    Pm, Mk = texel_pos(o, T)
+    rng = np.random.default_rng(5)
+    def ridged(P, f, n=4):
+        acc = np.zeros(P.shape[:-1], np.float32)
+        for _ in range(n):
+            d = rng.normal(size=3); d /= np.linalg.norm(d)
+            acc += np.sin(P @ (d * f) + rng.uniform(0, 6.28))
+        return np.exp(-(acc / 0.45) ** 2)
+    warp = Pm + 0.03 * np.stack([np.sin(Pm @ np.array([7.0, 3.0, 5.0])), np.sin(Pm @ np.array([-4.0, 8.0, 2.0])), np.sin(Pm @ np.array([3.0, -6.0, 9.0]))], -1)
+    c1 = ridged(warp, 55.0); c2 = ridged(warp * 1.9 + 3.1, 55.0)
+    zt = Pm[..., 2]; yy = Pm[..., 1]
+    ymin = float(Pm[..., 1][Mk].min())
+    neck = ss(ymin + 0.55, ymin + 0.4, yy) * (1 - ss(ymin + 0.25, ymin + 0.15, yy))
+    legs = 1 - ss(0.25, 0.4, zt)
+    rings = np.exp(-(np.sin(yy * 75 + 3 * np.sin(Pm[..., 0] * 14)) / 0.35) ** 2) * neck + np.exp(-(np.sin(zt * 90 + 3 * np.sin(Pm[..., 1] * 14)) / 0.35) ** 2) * legs
+    crease = np.clip(c1 + 0.6 * c2 + 0.8 * rings, 0, 1)
+    soft = nblur(crease, Mk.astype(np.float32), 2)
+    ridge = np.clip(soft - crease, 0, 1)                 # the lit shoulder beside each fold
+    tone = 0.85 + 0.3 * (np.sin(Pm @ np.array([3.0, 2.0, 4.0])) * 0.5 + 0.5)
+    base = np.array([0.19, 0.185, 0.19], np.float32)
+    lit = base * (tone * (1 - 0.75 * crease) + 1.4 * ridge)[..., None]
+    belly = (1 - ss(0.3, 0.5, zt))[..., None] * 0.25
+    lit = lit * (1 - belly) + np.array([0.25, 0.22, 0.22], np.float32) * (tone * (1 - 0.7 * crease))[..., None] * belly
+    col[..., :3] = np.clip(lit, 0, 1)
+    if sd is not None:
+        sd[..., 1] = 0.3 + 0.45 * crease
+    if nrm is not None:
+        nrm[..., 0] = 0.5; nrm[..., 1] = 0.5; nrm[..., 2] = 1.0
 
 
 LM['gumberoo']['reshape'] = gumberoo_shape

@@ -148,8 +148,8 @@ export function skinTexture(d: HeadData, R: HeadRecipe, rows: Float32Array | nul
     }
     // weathered red: cheeks, nose, ears
     // (r8-humans: a soft flush, not dark red blotches)
-    layer(g, ruddy, [214, 128, 112], 0.06 + R.ruddy * 0.22, 'multiply', 4);
-    layer(g, ruddy, [222, 132, 112], R.ruddy * 0.12, 'source-over', 4);
+    layer(g, ruddy, [212, 122, 106], 0.1 + R.ruddy * 0.28, 'multiply', 4);
+    layer(g, ruddy, [222, 130, 110], 0.06 + R.ruddy * 0.14, 'source-over', 4);
     // hair on the scalp (under the hair cards it reads as density; on its own it is a crop)
     // a bare scalp is not face skin: warmer, mottled, a little darker (and it doesn't glow under a lamp)
     if (zone && bare) {

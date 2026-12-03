@@ -322,9 +322,9 @@ export class HeadRig {
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
     const beardTex = headTex('beardstrands.png'); // r8-humans: thin strands (tools/blender/heads/make_beard_strands.py)
-    const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
+    const beardMat = new THREE.MeshStandardMaterial({ map: beardTex /* r8-humans: smooth strands, no crunch */, color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
     beardMat.name = 'head:beard';
-    beardMat.alphaTest = 0.5;
+    beardMat.alphaTest = 0.88;
     const beardSoft = this.beardSoft = new THREE.MeshStandardMaterial({ map: beardMat.map, color: beardMat.color, vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.03, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
     beardSoft.name = 'head:beardSoft';
     const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, color: new THREE.Color().setRGB(...(R.hairCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.45 });
@@ -430,7 +430,8 @@ export class HeadRig {
           n.set(N0[ia * 3] * w0 + N0[ib * 3] * u + N0[ic * 3] * v, N0[ia * 3 + 1] * w0 + N0[ib * 3 + 1] * u + N0[ic * 3 + 1] * v, N0[ia * 3 + 2] * w0 + N0[ib * 3 + 2] * u + N0[ic * 3 + 2] * v).normalize();
           // under the mouth and toward the chin the beard is longest
           const under = Ly.m === 2 ? clamp((mouth.y - 0.01 - p.y) / 0.05, 0, 1) * clamp(1 - Math.abs(p.x) / 0.06, 0.3, 1) : 0;
-          const len = Ly.len(p.y, under) * (0.55 + 0.45 * m);
+          // (r8-humans: shorter on the sides of the jaw, so the outline stays close to the face)
+          const len = Ly.len(p.y, under) * (0.55 + 0.45 * m) * (Ly.m === 2 && !Ly.inner ? 0.62 + 0.38 * under + 0.25 * (rnd() - 0.5) : 1);
           // combed down along the face (gravity, a little standing off the skin); under the chin toward the point;
           // a moustache hangs over the lip as a curtain, only its ends sweep out
           if (Ly.m === 1) dir.set(0, -0.75, -0.6); else dir.copy(down);   // a fringe is combed down and back
@@ -456,7 +457,7 @@ export class HeadRig {
           const mid = root.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(n, L2 * (wisp ? 0.07 : Ly.inner ? 0.015 : 0.03)).addScaledVector(side0, bend * L2 * 0.15);
           const tip = mid.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(down, L2 * 0.12 * Ly.droop).addScaledVector(n, wisp ? L2 * 0.03 : -L2 * 0.06).addScaledVector(side0, bend * L2 * 0.45);
           const col = Math.floor(rnd() * 4) * 0.25;
-          const shade = (Ly.inner ? 0.72 : 0.9) * (0.86 + 0.28 * rnd());
+          const shade = (Ly.inner ? 0.64 : 0.92) * (0.86 + 0.28 * rnd());   // the under layer darker: depth in the beard
           // salt and pepper per card: white, mid grey and dark pepper strands in a grey beard (warm pepper), white
           // strands among the dark with age, and a little warm / cool drift card to card
           let g = 1, tr = 1, tg = 1, tb = 1;
@@ -469,11 +470,11 @@ export class HeadRig {
           const sh = Math.min(1.6, shade * g) * (Ly.m === 1 ? fringeTint : 1);
           const rowsAt = [ia, ib, ic], wts = [w0, u, v];
           const ids: number[] = [];
-          const taper = Ly.m === 3 ? [1, 0.95, 0.78] : [1, 0.85, 0.5];   // a moustache is a mat, not a fringe of points
+          const taper = Ly.m === 3 ? [1, 0.95, 0.8] : [1, 0.92, 0.72];   // a moustache is a mat; a beard card ends in a frayed tuft, not a point (r8-humans)
           for (const [pt, vv, k] of [[root, 1, taper[0]], [mid, 0.5, taper[1]], [tip, 0.02, taper[2]]] as [THREE.Vector3, number, number][]) {
             for (const side of [-1, 1]) {
               const q = pt.clone().addScaledVector(w, side * k);
-              const rootDark = vv > 0.9 ? (lightHair ? 0.6 : 0.5) : vv > 0.4 ? (lightHair ? 0.9 : 0.82) : 1;   // darker at the roots
+              const rootDark = vv > 0.9 ? (lightHair ? 0.8 : 0.72) : vv > 0.4 ? (lightHair ? 0.95 : 0.9) : 1;   // darker at the roots (gently: a strong ramp per card reads as scales)
               const sv = sh * rootDark;
               ids.push(pushV(q.x, q.y, q.z, n.x, n.y, n.z, col + (side < 0 ? 0.01 : 0.24), vv, sv * tr, sv * tg, sv * tb, 1, false));
               for (let mi = 0; mi < MORPHS.length; mi++) {
@@ -618,11 +619,11 @@ function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards: boolean | 'c
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uWet;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, uWet * 0.6);');
     if (cards === 'core' || cards === 'soft') {
-      // r8-humans: beard strands, lit like the hair cards; the core pass a crisp cut at 0.5, the soft pass only the
+      // r8-humans: beard strands, lit like the hair cards; the core pass only the solid strand centres (a cut at 0.88), the soft pass all the
       // fringe under it (blended), so strand edges and tips fade instead of ending in a hard cut-out
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
-      if (cards === 'soft') sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (diffuseColor.a >= 0.5) discard;');
+      if (cards === 'soft') sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (diffuseColor.a >= 0.88) discard;');
     } else if (cards) {
       // hair cards: lit with the skin's normal on both faces (a card seen from behind is not a dark paper back), and
       // a dithered alpha test (an ordered 4x4 threshold) so strand edges and thin mip levels fray instead of
@@ -633,9 +634,6 @@ function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards: boolean | 'c
           #ifdef USE_ALPHATEST
           { vec2 q = mod(floor(gl_FragCoord.xy), 4.0);
             float b = mod(q.x + 2.0 * q.y, 4.0) * 0.25 + (mod(q.x, 2.0) * 2.0 + mod(q.y, 2.0)) * 0.0625;
-            #ifdef USE_MAP
-            diffuseColor.a *= 1.0 + 0.4 * clamp(log2(max(max(abs(dFdx(vMapUv.x)), abs(dFdy(vMapUv.y))) * 512.0, 1.0)), 0.0, 3.0); // r8-humans: thin strands keep their body down the mips
-            #endif
             if (diffuseColor.a < alphaTest * (0.35 + 1.3 * b)) discard; }
           #endif`);
     }
