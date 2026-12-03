@@ -21,8 +21,14 @@ import { loadScan } from './scans';
 import type { Rand } from '../kit';
 
 /** products that stack (rigid, flat-topped): cans, tins, cartons, boxes */
-const STACKS = new Set(['beans', 'tomatoes', 'soup_pea', 'soup_veg', 'evap', 'coffee', 'baking_powder', 'pepper', 'sardines', 'cartridges', 'shells',
+const STACKS = new Set(['stew', 'soup_tomato', 'coffee_dark', 'corned_beef', 'coils', 'soap_box', 'bandages', 'beans', // r9-pack 'tomatoes', 'soup_pea', 'soup_veg', 'evap', 'coffee', 'baking_powder', 'pepper', 'sardines', 'cartridges', 'shells',
   'macaroni', 'tea', 'bouillon', 'butter', 'lard', 'matches', 'cookies', 'cheese', 'pop_can']);
+
+/** r9-pack: same-footprint products a loose copy (extra) may be swapped for, per column: the cooler's pop and milk */
+const VARIANTS: Record<string, string[]> = {
+  pop_can: ['pop_can', 'pop_ginger', 'pop_can', 'pop_grape'],
+  milk: ['milk', 'milk', 'milk_choc'],
+};
 
 const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _p = new THREE.Vector3(), _s = new THREE.Vector3(1, 1, 1), _e = new THREE.Euler();
 const ZERO = new THREE.Matrix4().makeScale(0, 0, 0);
@@ -102,8 +108,14 @@ export class ShelfStock {
   private built = false;
   private sealers: (() => void)[] = [];
 
-  /** one copy at a unit-frame position */
+  /** one copy at a unit-frame position; a product with same-footprint variants (VARIANTS) picks one per column */
   extra(unit: THREE.Object3D, id: string, x: number, y: number, z: number, ry = 0): void {
+    const vs = VARIANTS[id]; // r9-pack: no wall of one identical product in the cooler
+    if (vs) id = vs[Math.abs(Math.round(x * 97 + y * 13)) % vs.length];
+    this.add(unit, id, x, y, z, ry);
+  }
+
+  private add(unit: THREE.Object3D, id: string, x: number, y: number, z: number, ry = 0): void {
     _e.set(0, ry, 0);
     _q.setFromEuler(_e);
     const m = new THREE.Matrix4().compose(_p.set(x, y, z), _q, _s);
@@ -127,8 +139,8 @@ export class ShelfStock {
     let z = zFront - d - 0.004;
     let row = 0;
     while (z - d / 2 > back && row < 4) {
-      this.extra(unit, id, x + r.range(-0.004, 0.004), y, z, r.range(-0.06, 0.06));
-      if (STACKS.has(id) && h * 2 + 0.01 < clearance && r.next() < 0.75) this.extra(unit, id, x + r.range(-0.003, 0.003), y + h + 0.0005, z, r.range(-0.08, 0.08));
+      this.add(unit, id, x + r.range(-0.004, 0.004), y, z, r.range(-0.06, 0.06));
+      if (STACKS.has(id) && h * 2 + 0.01 < clearance && r.next() < 0.75) this.add(unit, id, x + r.range(-0.003, 0.003), y + h + 0.0005, z, r.range(-0.08, 0.08));
       z -= d + 0.004;
       row++;
     }
@@ -209,6 +221,9 @@ export class ShelfStock {
         bm.receiveShadow = true;
         bm.renderOrder = Math.max(...list.map((p) => p.order));
         bm.raycast = noRay;
+        // r9-pack: the batch is culled by its own bounds (every copy), never by its merged geometry's (the prototypes
+        // at the origin): gfx/cull.ts's size cull leaves meshes with their own intersectsFrustum alone
+        bm.intersectsFrustum = function (this: THREE.BatchedMesh, f: THREE.Frustum): boolean { return f.intersectsObject(this); };
         list.forEach((p, i) => {
           const gid = bm.addGeometry(geos[i]);
           geos[i].dispose();

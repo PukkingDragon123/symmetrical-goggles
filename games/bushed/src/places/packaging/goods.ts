@@ -402,5 +402,59 @@ export const PACKAGED: Record<string, Builder> = {
   },
 };
 
+// ------------------------------------------------------------------ r9-pack: more of a northern general store
+/** a glass pop bottle (355 mL, returnable): the pop showing through clear glass, a paper label, a crown cap */
+function popBottle(ms: Mesher, label: string, pop: string): void {
+  turn(ms, pop, [[0.01, 3], [27, 3], [28.4, 8], [28.4, 100], [24, 128], [14, 160], [12.4, 176]], 20);
+  turn(ms, 'pk_glass_clear', [[0.01, 0], [27, 0], [30, 3], [30, 104], [25, 130], [15, 162], [13.2, 182], [14.2, 185], [14.2, 188]], 22);
+  wrap(ms, label, 30.25, 30, 76, { a0: -1.57, a1: 1.57, seg: 14 });
+  lathePiece(ms, 'pk', [[14.6, 186], [15.2, 188], [15, 191], [0.01, 191.3]], 'cap_red', 14);
+}
+Object.assign(PACKAGED, {
+  stew(ms: Mesher) { ensurePackMats(); can(ms, 'stew', 37.8, 110, 8, 104); },
+  soup_tomato(ms: Mesher) { ensurePackMats(); can(ms, 'soup_tomato', 33, 100, 6, 94); },
+  coffee_dark(ms: Mesher) {
+    ensurePackMats();
+    lathePiece(ms, 'pk', [[0.01, 1.6], [47, 1.6], [50, 0], [51.2, 1.8], [51.2, 4.4], [50.6, 6]], 'tin_plain');
+    wrap(ms, 'coffee_dark', 50.65, 6, 122);
+    lathePiece(ms, 'pk', [[50.6, 122], [51.4, 123.4], [51.4, 124.6]], 'tin_plain');
+    lathePiece(ms, 'pk', [[52.7, 123.6], [52.9, 130.2], [52, 131.4], [51.3, 131.6]], 'tin_gold');
+    disc(ms, 'coffee_lid', 131.5, 51.4, { dome: 0.6 });
+  },
+  corned_beef(ms: Mesher) { ensurePackMats(); boxDie(ms, 'corned_beef', 95, 50, 60, { bevel: 1.2 }); },
+  crackers(ms: Mesher) { ensurePackMats(); boxDie(ms, 'crackers', 150, 200, 60, { bevel: 0.8 }); },
+  spaghetti(ms: Mesher) { ensurePackMats(); boxDie(ms, 'spaghetti', 75, 250, 32, { bevel: 0.6 }); },
+  candles(ms: Mesher) { ensurePackMats(); boxDie(ms, 'candles', 70, 170, 42, { bevel: 0.6 }); },
+  coils(ms: Mesher) { ensurePackMats(); boxDie(ms, 'coils', 130, 130, 28, { bevel: 0.6 }); },
+  soap_box(ms: Mesher) { ensurePackMats(); boxDie(ms, 'soap_box', 62, 92, 30, { bevel: 0.6 }); },
+  bandages(ms: Mesher) { ensurePackMats(); boxDie(ms, 'bandages', 80, 105, 32, { bevel: 0.6 }); },
+  lamp_oil(ms: Mesher) {
+    // a litre of kerosene in a printed tin: rolled seams, a screw spout with a red cap at the back corner
+    ensurePackMats();
+    bandBox(ms, 'lamp_oil', 95, 185, 58, 'tin_plain', { y0: 2 });
+    bandBox(ms, 'tin_plain', 96.4, 2.2, 59.4, 'tin_plain', { y0: 0 });
+    bandBox(ms, 'tin_plain', 96.4, 2.2, 59.4, 'tin_plain', { y0: 186.5 });
+    ms.pushT(0.026, 0.1885, -0.012);
+    lathePiece(ms, 'pk', [[0.01, 0], [12, 0], [12, 1.5], [9, 2.5], [9, 8]], 'tin_plain', 12);
+    lathePiece(ms, 'pk', [[10.5, 6], [10.6, 16], [9.6, 17], [0.01, 17.2]], 'cap_red', 12);
+    ms.pop();
+  },
+  bar_oil(ms: Mesher) {
+    // a litre of bar and chain oil: a yellow plastic jug, the cap and the moulded grip at the back
+    ensurePackMats();
+    bandBox(ms, 'bar_oil', 105, 200, 62, 'cap_yellow');
+    ms.pushT(0.028, 0.2, 0);
+    lathePiece(ms, 'pk', [[0.01, 0], [16, 0], [16, 3], [13, 6], [13, 10]], 'cap_yellow', 12);
+    lathePiece(ms, 'pk', [[14.4, 8], [14.6, 24], [13.4, 25.5], [0.01, 25.7]], 'cap_black', 12);
+    ms.pop();
+  },
+  pop_ginger(ms: Mesher) { ensurePackMats(); popBottle(ms, 'pop_ginger', 'pk_oil'); },
+  pop_grape(ms: Mesher) { ensurePackMats(); popBottle(ms, 'pop_grape', 'pk_jam'); },
+  milk_choc(ms: Mesher) { ensurePackMats(); gableCarton(ms, 'milk_choc', 70, 190, 40, 32); },
+} as Record<string, Builder>);
+
+/** r9-pack: the shelf-only products added in round 9 */
+export const R9_DECOR = ['stew', 'soup_tomato', 'coffee_dark', 'corned_beef', 'crackers', 'spaghetti', 'candles', 'coils', 'soap_box', 'bandages', 'lamp_oil', 'bar_oil', 'pop_ginger', 'pop_grape', 'milk_choc'];
+
 /** product ids that are shelf stock only (no inventory item) */
-export const PACKAGED_DECOR = ['pop_can', 'stew_beef', 'soup_pea', 'soup_veg', 'evap', 'sardines', 'shells', 'jam', 'dope', 'seeds_radish', 'seeds_pea', 'seeds_tomato', 'worms'];
+export const PACKAGED_DECOR = [...R9_DECOR, 'pop_can', 'stew_beef', 'soup_pea', 'soup_veg', 'evap', 'sardines', 'shells', 'jam', 'dope', 'seeds_radish', 'seeds_pea', 'seeds_tomato', 'worms'];

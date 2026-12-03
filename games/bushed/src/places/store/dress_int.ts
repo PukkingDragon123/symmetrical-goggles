@@ -5,7 +5,9 @@
 // cardboard displays, cartons, mitts drying by the stovepipe, cobwebs, dust in the lamplight, the worn path to the
 // counter, light pools under the lamps, and Odile's cat asleep on the counter.
 import * as THREE from 'three';
-import { Mesher, Rand, V, box, boxAt, board, lathe, defineMat, hasMat, anchor } from '../kit';
+import { Mesher, Rand, V, box, boxAt, board, lathe, defineMat, hasMat, anchor, extrude, placeTex } from '../kit'; // r9-props: extrude, placeTex
+import { canvasTex } from '../../gfx/tex'; // r9-props
+import { writeSplit } from '../products'; // r9-props
 import { glassMat } from '../fixtures';
 import { SIGNS, LABELS } from '../signs';
 import { G } from '../../gfx/globals';
@@ -733,6 +735,381 @@ export function dressInterior(c: DressStore): void {
       if (pts.visible) uTime.value += dt;
     });
   }
+  livedIn(c); // r9-props: walls, ceiling and floor of a lived-in store
 }
 
 void box;
+
+// ================================================================== r9-props: a lived-in northern store
+// Round 9 ("the shop looks kinda empty and weird"): what a store up north has round its merchandise. A moose rack over
+// the door, a two-man crosscut saw and a pair of crossed felling axes over the display windows, crossed snowshoes and
+// a faded lake map either side of the door, a trap board with chained leghold traps and rope coils hung on pegs on the
+// left wall, a rail of rubber boots over the display case and pails and buckets on the joists behind the counter,
+// feed sacks in the front corner, an open sack of potatoes, a barrel of axe handles, nested minnow buckets, a crate
+// of firewood by the stove, a braided rug and a rag runner, and the paper on the counter. Modelled pieces on the
+// store's photo materials, merged into the clutter mesh (no shadow casting: the counter lamp's cube map) with
+// contact blobs under the floor pieces; three small new materials (bone, newsprint and map, potato skin).
+function paperTex(): THREE.Texture { // r9-props: the newspaper (left half) and a faded lake map (right half)
+  const cv = document.createElement('canvas');
+  cv.width = 512; cv.height = 320;
+  const g = cv.getContext('2d')!;
+  const rnd = new Rand(919);
+  g.fillStyle = '#b9b2a0'; g.fillRect(0, 0, 256, 320);
+  g.fillStyle = '#2b2825'; g.textAlign = 'center';
+  g.font = 'bold 21px Georgia, serif'; g.fillText('The Northland Courier', 128, 30);
+  g.fillRect(10, 36, 236, 2); g.fillRect(10, 52, 236, 1);
+  g.font = '9px Georgia, serif'; g.fillText('THURSDAY  ·  $1.25  ·  VOL. LXII  No. 31', 128, 47);
+  g.font = 'bold 17px Georgia, serif'; g.fillText('ICE OUT ON THE BIG LAKE', 128, 74);
+  g.font = 'bold 12px Georgia, serif'; g.fillText('Fire ban lifted for the long weekend', 128, 92);
+  const ph = g.createLinearGradient(0, 100, 0, 180); ph.addColorStop(0, '#a19d93'); ph.addColorStop(1, '#67635b');
+  g.fillStyle = ph; g.fillRect(12, 100, 130, 80);
+  g.fillStyle = '#3f3c37';
+  g.beginPath(); g.moveTo(12, 152); for (let x = 12; x <= 142; x += 5) g.lineTo(x, 142 - rnd.range(0, 16)); g.lineTo(142, 152); g.fill();
+  g.fillStyle = '#86837a'; g.fillRect(12, 152, 130, 28);
+  g.fillStyle = '#4a4741';
+  const col = (x0: number, y0: number, w: number, y1: number): void => { for (let y = y0; y < y1; y += 5) g.fillRect(x0, y, w - (rnd.next() < 0.12 ? rnd.range(10, w * 0.6) : 0), 3); };
+  col(150, 100, 94, 248); col(12, 188, 64, 312); col(82, 188, 62, 312); col(150, 262, 94, 312);
+  g.fillStyle = '#2b2825'; g.font = 'bold 9px Georgia, serif'; g.textAlign = 'left'; g.fillText('Moose draw results', 150, 257);
+  const X = 256;
+  g.fillStyle = '#b9a67c'; g.fillRect(X, 0, 256, 320);
+  for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,90,40,${rnd.range(0.03, 0.08)})`; g.beginPath(); g.arc(X + rnd.range(0, 256), rnd.range(0, 320), rnd.range(8, 40), 0, 7); g.fill(); }
+  g.strokeStyle = 'rgba(140,100,60,0.42)'; g.lineWidth = 1;
+  for (let k = 0; k < 7; k++) {
+    const cx = X + rnd.range(30, 226), cy = rnd.range(30, 290);
+    for (let j = 1; j < 5; j++) {
+      g.beginPath();
+      for (let a = 0; a <= 6.3; a += 0.3) { const rr = j * 9 * (1 + 0.25 * Math.sin(a * 3 + k)); const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.8; if (a === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+      g.closePath(); g.stroke();
+    }
+  }
+  g.fillStyle = 'rgba(96,132,146,0.6)'; g.strokeStyle = 'rgba(50,76,96,0.7)'; g.lineWidth = 1.5;
+  g.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * Math.PI * 2, rr = 1 + 0.2 * Math.sin(a * 3 + 1) + 0.12 * Math.sin(a * 7 + 2) + 0.07 * Math.sin(a * 13);
+    const px = X + 128 + Math.cos(a) * 46 * rr + Math.sin(a * 2) * 14, py = 165 + Math.sin(a) * 118 * rr;
+    if (i) g.lineTo(px, py); else g.moveTo(px, py);
+  }
+  g.closePath(); g.fill(); g.stroke();
+  g.strokeStyle = 'rgba(90,70,50,0.28)'; g.lineWidth = 1;
+  for (let x = X + 32; x < 512; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 320); g.stroke(); }
+  for (let y = 24; y < 320; y += 48) { g.beginPath(); g.moveTo(X, y); g.lineTo(512, y); g.stroke(); }
+  g.textAlign = 'center'; g.fillStyle = 'rgba(50,40,30,0.75)';
+  g.font = 'bold 13px Georgia, serif'; g.fillText('BIG PRUNEAU LAKE', X + 128, 18);
+  g.font = 'italic 9px Georgia, serif'; g.fillText('depth soundings  ·  1971', X + 128, 312);
+  g.font = '7px sans-serif'; g.fillStyle = 'rgba(40,60,80,0.6)';
+  for (let i = 0; i < 18; i++) g.fillText(String(rnd.int(4, 60)), X + 128 + rnd.range(-40, 40), 165 + rnd.range(-75, 75));
+  g.fillStyle = 'rgba(80,60,30,0.12)'; g.fillRect(X + 127, 0, 2, 320); g.fillRect(X, 159, 256, 2);
+  const eg = g.createRadialGradient(X + 128, 160, 90, X + 128, 160, 190);
+  eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(110,70,20,0.35)');
+  g.fillStyle = eg; g.fillRect(X, 0, 256, 320);
+  return canvasTex(cv, { repeat: false, srgb: true });
+}
+
+function ensureLivedMats(): void { // r9-props
+  if (hasMat('r9_bone')) return;
+  defineMat('r9_bone', new THREE.MeshStandardMaterial({ name: 'place_r9_bone', map: placeTex('wood_fresh'), color: 0xe8d6bc, roughness: 0.85 })); // antler: a grained pale tan
+  defineMat('r9_paper', new THREE.MeshStandardMaterial({ name: 'place_r9_paper', map: paperTex(), roughness: 1 }));
+  defineMat('r9_potato', new THREE.MeshStandardMaterial({ name: 'place_r9_potato', map: placeTex('canvas'), color: 0xa27a4c, roughness: 1 }));
+}
+
+/** r9-props: a filled sack lying flat, origin on the floor: flat underneath, pillowed thin to the seams, lumpy on top */
+function sack(ms: Mesher, mat: string, rnd: Rand, w: number, h: number, d: number): void {
+  const g = new THREE.BoxGeometry(w, h, d, 6, 2, 8);
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const ph = rnd.range(0, 6);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    const nx = (2 * x) / w, nz = (2 * z) / d, ny = (2 * y) / h;
+    const fill = Math.sqrt(Math.max(0, (1 - nx ** 4) * (1 - nz ** 6)));
+    const yy = ny <= 0 ? y : y * (0.18 + 0.82 * fill) * (1 + 0.07 * Math.sin(nx * 4 + ph) * Math.sin(nz * 3 + ph));
+    p.setXYZ(i, x * (1 + 0.05 * (1 - ny * ny)), yy + h / 2, z * (1 + 0.03 * (1 - ny * ny)));
+  }
+  g.computeVertexNormals();
+  ms.geom(mat, g);
+  g.dispose();
+}
+
+const ringXZ = (y: number, rad: number, n = 16): THREE.Vector3[] => Array.from({ length: n }, (_, i) => V(Math.cos((i / n) * Math.PI * 2) * rad, y, Math.sin((i / n) * Math.PI * 2) * rad));
+
+function livedIn(c: DressStore): void { // r9-props
+  ensureLivedMats();
+  const ms = c.dms;
+  const { FLOOR: F, CEIL, IX, IZ } = c.dims;
+  const JY = CEIL - 0.12, ch = F + 0.96;
+  const r = new Rand(9090);
+  const peg = (y: number, len = 0.05): void => tb(ms, 'iron', [V(0, y, 0), V(0, y + 0.004, len)], 0.003, 4);
+
+  // ---- walls. Front wall: the room is local -z, so these push with ry = PI (local +z out of the wall into the room)
+  // the moose rack over the door: a board plaque, the skull plate, beams, brow tines and two palms
+  ms.pushT(0, F + 2.5, IZ - 0.012, Math.PI);
+  {
+    const sh = new THREE.Shape();
+    sh.moveTo(-0.19, -0.13); sh.quadraticCurveTo(0, -0.22, 0.19, -0.13); sh.lineTo(0.22, 0.08); sh.quadraticCurveTo(0, 0.2, -0.22, 0.08); sh.closePath();
+    extrude(ms, 'board_dark', sh, 0.028, { bevel: 0.008 });
+    ms.pushT(0, -0.01, 0.034, 0, Math.PI / 2);
+    lathe(ms, 'r9_bone', [[0.0001, 0], [0.075, 0], [0.07, 0.035], [0.045, 0.065], [0.0001, 0.075]], 10);
+    ms.pop();
+    const P: [number, number][] = [[0, -0.03], [0.12, -0.05], [0.26, -0.02], [0.37, 0.03], [0.33, 0.07], [0.41, 0.13], [0.33, 0.14], [0.38, 0.22],
+      [0.29, 0.19], [0.3, 0.29], [0.23, 0.21], [0.2, 0.31], [0.16, 0.21], [0.11, 0.28], [0.08, 0.17], [0.03, 0.2], [0.03, 0.08]];
+    for (const s of [-1, 1]) {
+      tb(ms, 'r9_bone', [V(s * 0.04, 0.01, 0.07), V(s * 0.13, 0.04, 0.1), V(s * 0.22, 0.09, 0.11)], 0.026, 6, { rEnd: 0.019 });
+      tb(ms, 'r9_bone', [V(s * 0.11, 0.035, 0.1), V(s * 0.14, 0.01, 0.17), V(s * 0.13, 0.03, 0.24)], 0.013, 5, { rEnd: 0.004 });
+      const pal = new THREE.Shape();
+      P.forEach(([u, v], i) => { if (i) pal.lineTo(s * u, v); else pal.moveTo(s * u, v); });
+      pal.closePath();
+      ms.pushT(s * 0.2, 0.08, 0.1, -s * 0.3, -0.35);
+      extrude(ms, 'r9_bone', pal, 0.018, { bevel: 0.006 });
+      ms.pop();
+    }
+  }
+  ms.pop();
+  // a two-man crosscut saw over the right display window: a bellied toothed blade, upright handles at the ends
+  ms.pushT(2.45, F + 2.72, IZ - 0.012, Math.PI);
+  {
+    const L = 0.66, sh = new THREE.Shape();
+    const top = (u: number): number => 0.035 - 0.012 * (1 - (u / L) ** 2);
+    const bot = (u: number): number => -0.03 - 0.1 * (1 - (u / L) ** 2);
+    sh.moveTo(-L, top(-L));
+    for (let i = 1; i <= 8; i++) { const u = -L + (2 * L * i) / 8; sh.lineTo(u, top(u)); }
+    const N = 56;
+    for (let i = 0; i <= N; i++) {
+      const u = L - (2 * L * i) / N;
+      sh.lineTo(u, bot(u));
+      if (i < N) { const um = u - L / N; sh.lineTo(um, bot(um) - 0.014); }
+    }
+    sh.closePath();
+    ms.pushT(0, 0, 0.01);
+    extrude(ms, 'iron', sh, 0.0025);
+    ms.pop();
+    for (const s of [-1, 1]) {
+      const u = s * (L + 0.035);
+      tb(ms, 'board_warm', [V(u, -0.13, 0.025), V(u + s * 0.01, 0, 0.025), V(u, 0.12, 0.025)], 0.018, 6);
+      boxAt(ms, 'iron', s * (L + 0.012), top(L) - 0.012, 0.018, 0.05, 0.034, 0.012);
+    }
+    for (const u of [-0.35, 0.35]) { ms.pushT(u, top(u) + 0.006, 0); peg(0, 0.03); ms.pop(); }
+  }
+  ms.pop();
+  // a pair of felling axes crossed over the left display window, resting on two pegs
+  ms.pushT(-2.45, F + 2.72, IZ - 0.012, Math.PI);
+  {
+    const hd = new THREE.Shape();
+    hd.moveTo(-0.032, 0.035); hd.lineTo(0.032, 0.035); hd.lineTo(0.026, -0.05); hd.lineTo(0.06, -0.14);
+    hd.quadraticCurveTo(0, -0.166, -0.06, -0.14); hd.lineTo(-0.026, -0.05); hd.closePath();
+    for (const s of [-1, 1]) {
+      ms.pushT(0, 0, s > 0 ? 0.03 : 0.065, 0, 0, s * 0.3);
+      tb(ms, 'board_warm', [V(-0.4 * s, 0, 0), V(-0.1 * s, 0.012, 0), V(0.2 * s, -0.008, 0), V(0.4 * s, 0.006, 0)], 0.016, 6, { rEnd: 0.013 });
+      ms.pushT(0.37 * s, 0, -0.012);
+      extrude(ms, 'iron', hd, 0.024, { bevel: 0.003 });
+      ms.pop();
+      ms.pop();
+    }
+    for (const x of [-0.22, 0.22]) tb(ms, 'board_dark', [V(x, -0.09, 0), V(x, -0.085, 0.1)], 0.01, 5);
+  }
+  ms.pop();
+  // crossed snowshoes on the wall strip left of the door, over the boot tray
+  ms.pushT(-1.0, F + 1.8, IZ - 0.012, Math.PI);
+  for (const s of [-1, 1]) {
+    ms.pushT(0, 0, s > 0 ? 0.022 : 0.05, 0, 0, s * 0.32);
+    const fr: THREE.Vector3[] = [];
+    for (let i = 0; i < 20; i++) {
+      const t = (i / 20) * Math.PI * 2, ct = Math.cos(t);
+      fr.push(V(Math.sin(t) * 0.15 * (1 - 0.6 * Math.max(0, -ct) ** 1.5), ct * 0.42 - (ct < 0 ? 0.1 * -ct : 0), 0));
+    }
+    tb(ms, 'board_warm', fr, 0.012, 5, { closed: true });
+    ms.quad('leather', V(-0.115, -0.2, -0.002), V(0.115, -0.2, -0.002), V(0.115, 0.25, -0.002), V(-0.115, 0.25, -0.002), [0, 0], [0.23, 0], [0.23, 0.45], [0, 0.45]);
+    for (const y of [-0.12, 0.16]) boxAt(ms, 'board_warm', 0, y, 0, 0.26, 0.02, 0.02);
+    tb(ms, 'leather', [V(-0.08, 0.03, 0.01), V(0, 0.07, 0.03), V(0.08, 0.03, 0.01)], 0.008, 4);
+    ms.pop();
+  }
+  peg(0, 0.08);
+  ms.pop();
+  // a faded lake map tacked up right of the door, over the broom
+  cardAt(ms, 'x', 1.0, F + 1.92, IZ - 0.006, Math.PI, 0.42, 0.525, 0.015, 'r9_paper', [0.5, 0, 1, 1]);
+  for (const [dx, dy] of [[-0.19, -0.24], [0.19, -0.24], [-0.19, 0.24], [0.19, 0.24]]) boxAt(ms, 'iron', 1.0 + dx, F + 1.92 + dy, IZ - 0.01, 0.012, 0.012, 0.008, 0, { bevel: 0.003 });
+
+  // ---- left wall (local +z into the room with ry = PI/2): a trap board in the front corner, rope coils between the shelves
+  ms.pushT(-IX + 0.004, F + 1.72, 4.78, Math.PI / 2);
+  {
+    for (const y of [-0.12, 0.12]) boxAt(ms, 'board_grey', 0, y, 0.012, 0.74, 0.23, 0.024);
+    const link = new THREE.TorusGeometry(0.009, 0.0024, 4, 8);
+    const ring = (rad: number): THREE.Vector3[] => Array.from({ length: 14 }, (_, i) => V(Math.cos((i / 14) * Math.PI * 2) * rad, Math.sin((i / 14) * Math.PI * 2) * rad * 0.9, 0));
+    for (const tx of [-0.22, 0, 0.22]) {
+      ms.pushT(tx, 0.2, 0.024); peg(0, 0.04); ms.pop();
+      for (let i = 0; i < 8; i++) {
+        const m4 = new THREE.Matrix4().makeTranslation(tx, 0.19 - i * 0.017, 0.05)
+          .multiply(new THREE.Matrix4().makeRotationY(i % 2 ? Math.PI / 2 : 0)).multiply(new THREE.Matrix4().makeScale(1, 1.5, 1));
+        ms.geom('iron', link, m4);
+      }
+      ms.pushT(tx, 0, 0.045, 0, 0, r.range(-0.1, 0.1));
+      tb(ms, 'iron', ring(0.062), 0.0045, 4, { closed: true });
+      ms.pushT(0, 0, 0.007); tb(ms, 'iron', ring(0.058), 0.004, 4, { closed: true }); ms.pop();
+      boxAt(ms, 'iron', 0, 0, -0.006, 0.15, 0.022, 0.004);
+      ms.pushT(0, 0, -0.004, 0, Math.PI / 2); lathe(ms, 'iron', [[0.0001, 0], [0.026, 0], [0.026, 0.004], [0.0001, 0.005]], 8); ms.pop();
+      tb(ms, 'iron', [V(-0.07, 0, 0), V(-0.045, -0.12, 0.004), V(0, -0.2, 0.006), V(0.045, -0.12, 0.004), V(0.07, 0, 0)], 0.006, 4);
+      ms.pop();
+    }
+    link.dispose();
+  }
+  ms.pop();
+  for (const [z, y, rad, seed] of [[-1.39, F + 1.9, 0.12, 1], [-1.1, F + 1.86, 0.135, 2], [-1.25, F + 1.15, 0.15, 3]] as [number, number, number, number][]) {
+    ms.pushT(-IX + 0.004, y, z, Math.PI / 2);
+    tb(ms, 'board_warm', [V(0, 0, 0), V(0, 0.015, 0.1)], 0.013, 6);
+    const rr = new Rand(seed * 71);
+    for (let l = 0; l < 6; l++) {
+      const wk = rad * rr.range(0.85, 1.05), hk = rad * 2.6 * rr.range(0.9, 1.05), zk = 0.05 + l * 0.009, tw = rr.range(-0.04, 0.04);
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, d = (1 - Math.cos(a)) / 2;
+        pts.push(V(Math.sin(a) * wk * (0.75 + 0.25 * d) + tw * d * 2, 0.01 - d * hk, zk + 0.012 * Math.sin(a)));
+      }
+      tb(ms, 'rope', pts, 0.0095, 5, { closed: true });
+    }
+    for (let k = 0; k < 3; k++) {
+      const w = [];
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; w.push(V(Math.cos(a) * 0.045, -0.06 - k * 0.016, 0.072 + Math.sin(a) * 0.04)); }
+      tb(ms, 'rope', w, 0.008, 4, { closed: true });
+    }
+    tb(ms, 'rope', [V(0.02, -0.1, 0.1), V(0.05, -0.25, 0.11), V(0.03, -0.42, 0.1)], 0.0095, 5);
+    ms.pop();
+  }
+
+  // ---- ceiling: a rail of rubber boots over the display case, pails and buckets behind the counter
+  {
+    const z = 2.46, yr = 3.1;
+    tb(ms, 'board_warm', [V(1.15, yr, z), V(2.45, yr, z)], 0.017, 6);
+    for (const x of [1.25, 2.35]) tb(ms, 'rope', [V(x, yr, z), V(x, JY, z)], 0.006, 4);
+    [1.42, 1.8, 2.18].forEach((x, k) => {
+      const ry = r.range(-0.4, 0.4) + (k === 1 ? Math.PI : 0), by = yr - 0.44;
+      LP.boots(ms, x, by, z, ry);
+      for (const s of [-0.065, 0.065]) {
+        const cx = x + Math.cos(ry) * s, cz = z - Math.sin(ry) * s;
+        tb(ms, 'rope', [V(cx, by + 0.33, cz), V((cx + x) / 2, yr + 0.022, z)], 0.004, 3);
+      }
+    });
+  }
+  const pail = (mat: string, x: number, z: number, rb: number, h: number, wood: boolean): void => {
+    const y = JY - 0.06 - (h + 0.2);
+    tb(ms, 'iron', [V(x, JY, z), V(x, y + h + 0.2, z)], 0.003, 3);
+    ms.pushT(x, y, z, r.range(0, 6), r.range(-0.06, 0.06));
+    const rt = rb * 1.18;
+    if (wood) {
+      lathe(ms, 'board_warm', [[0.0001, 0.012], [rb, 0.012], [rb, 0], [rb + 0.006, 0], [rt + 0.008, h], [rt - 0.008, h], [rb - 0.008, 0.03], [0.0001, 0.03]], 12);
+      for (const t of [0.15, 0.82]) tb(ms, 'iron', ringXZ(t * h, rb + (rt - rb) * t + 0.01), 0.005, 3, { closed: true });
+    } else {
+      lathe(ms, mat, [[0.0001, 0], [rb, 0], [rt, h], [rt + 0.008, h + 0.006], [rt - 0.004, h], [rb - 0.006, 0.008], [0.0001, 0.008]], 12);
+    }
+    const R = rt + 0.01;
+    tb(ms, 'iron', [V(-R, h * 0.85, 0), V(-R * 0.8, h + 0.12, 0), V(0, h + 0.2, 0), V(R * 0.8, h + 0.12, 0), V(R, h * 0.85, 0)], 0.003, 3);
+    ms.pop();
+  };
+  pail('galv', 2.6, 0.06, 0.11, 0.26, false);
+  pail('', 3.0, 0.06, 0.12, 0.26, true);
+  pail('enamel_blue', 2.6, -1.14, 0.1, 0.22, false);
+  pail('enamel', 3.0, -1.14, 0.1, 0.2, false);
+
+  // ---- floor. Feed sacks in the front-left corner under the trap board
+  {
+    const fx = -3.52, fz = 4.86;
+    const lay = (dx: number, y: number, dz: number, ry: number, w: number, h: number, d: number, lab: boolean): void => {
+      ms.pushT(fx + dx, y, fz + dz, ry);
+      sack(ms, 'canvas', r, w, h, d);
+      if (lab) { ms.pushT(0, h + 0.008, 0.04, 0, -Math.PI / 2); card(ms, 'flour_label', 0.26, 0.2, 'lab', lUV('flour_label')); ms.pop(); }
+      ms.pop();
+    };
+    lay(0, F, 0, 0.05, 0.46, 0.2, 0.72, false);
+    lay(0.02, F + 0.17, -0.03, -0.12, 0.45, 0.19, 0.7, false);
+    lay(-0.02, F + 0.33, 0.04, 0.2, 0.44, 0.18, 0.68, true);
+    blob(ms, fx, F, fz, 0.62, 0.86);
+  }
+  // under the right display window: a barrel of new axe handles, nested minnow buckets, potatoes
+  {
+    const bx = 1.82, bz = 4.98, H = 0.62;
+    ms.pushT(bx, F, bz, 0.4);
+    const rad = (y: number): number => 0.2 + 0.03 * Math.sin((Math.PI * y) / H);
+    const prof: [number, number][] = [[0.0001, 0]];
+    for (let i = 0; i <= 6; i++) prof.push([rad((H * i) / 6), (H * i) / 6]);
+    prof.push([rad(H) - 0.018, H], [rad(H) - 0.018, H - 0.12], [0.0001, H - 0.12]);
+    lathe(ms, 'board_warm', prof, 14);
+    for (const y of [0.06, 0.17, H - 0.17, H - 0.06]) tb(ms, 'iron', ringXZ(y, rad(y) + 0.004, 18), 0.006, 3, { closed: true });
+    for (let k = 0; k < 13; k++) {
+      const a = (k / 13) * Math.PI * 2 + r.range(-0.2, 0.2), rr0 = r.range(0.03, 0.12), lean = r.range(0.06, 0.15);
+      const dx = Math.cos(a), dz = Math.sin(a), px = -dz, pz = dx, cv = r.range(-0.03, 0.03);
+      tb(ms, 'wood_fresh', [V(dx * rr0, H - 0.3, dz * rr0), V(dx * (rr0 + lean * 0.35) + px * cv, H, dz * (rr0 + lean * 0.35) + pz * cv),
+        V(dx * (rr0 + lean) - px * cv * 0.5, H + 0.4, dz * (rr0 + lean) - pz * cv * 0.5), V(dx * (rr0 + lean + 0.03) + px * 0.02, H + 0.48, dz * (rr0 + lean + 0.03) + pz * 0.02)],
+      0.013, 5, { rEnd: 0.019 });
+    }
+    ms.pop();
+    ms.pushT(bx, F + H - 0.1, bz, Math.PI); ms.pushT(Math.sin(0.4) * 0, 0, rad(H - 0.1) + 0.006); card(ms, 'bag_tag', 0.06, 0.09, 'lab', lUV('bag_tag')); ms.pop(); ms.pop();
+    blob(ms, bx, F, bz, 0.58, 0.58);
+  }
+  {
+    const mx = 2.33, mz = 5.04;
+    for (let k = 0; k < 4; k++) {
+      ms.pushT(mx + r.range(-0.01, 0.01), F + k * 0.045, mz, r.range(0, 6), r.range(-0.02, 0.02));
+      lathe(ms, 'galv', [[0.0001, 0], [0.12, 0], [0.122, 0.012], [0.145, 0.27], [0.152, 0.272], [0.152, 0.285], [0.142, 0.285], [0.118, 0.02], [0.0001, 0.02]], 14);
+      tb(ms, 'galv', ringXZ(0.14, 0.1355), 0.004, 3, { closed: true });
+      ms.pop();
+    }
+    ms.pushT(mx, F + 3 * 0.045 + 0.285, mz, 0.7);
+    lathe(ms, 'galv', [[0.0001, 0.03], [0.06, 0.028], [0.15, 0.004], [0.156, 0]], 14);
+    tb(ms, 'iron', [V(0, 0.03, 0), V(0, 0.05, 0.02), V(0, 0.03, 0.04)], 0.004, 4);
+    tb(ms, 'iron', [V(-0.155, -0.04, 0), V(-0.1, 0.02, 0.06), V(0, 0.035, 0.08), V(0.1, 0.02, 0.06), V(0.155, -0.04, 0)], 0.003, 3);
+    ms.pop();
+    blob(ms, mx, F, mz, 0.42, 0.42);
+  }
+  {
+    const px = 2.8, pz = 4.98;
+    const pg = new THREE.SphereGeometry(0.04, 7, 5);
+    const potato = (x: number, y: number, z: number): void => {
+      ms.geom('r9_potato', pg, new THREE.Matrix4().compose(V(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(r.range(0, 3), r.range(0, 3), 0)), V(r.range(1.1, 1.4), r.range(0.8, 0.95), 1)), 0.2);
+    };
+    ms.pushT(px, F, pz, r.range(0, 6));
+    lathe(ms, 'canvas', [[0.0001, 0], [0.17, 0], [0.215, 0.05], [0.235, 0.2], [0.225, 0.33], [0.212, 0.38], [0.2, 0.37], [0.0001, 0.36]], 12);
+    tb(ms, 'canvas', ringXZ(0.385, 0.214, 18), 0.022, 6, { closed: true });
+    for (let i = 0; i < 15; i++) { const a = i * 2.4, rr = 0.02 + 0.15 * Math.sqrt(i / 15); potato(Math.cos(a) * rr, 0.385 + 0.05 * (1 - rr / 0.18) + r.range(-0.01, 0.01), Math.sin(a) * rr); }
+    ms.pop();
+    for (const [dx, dz] of [[-0.3, -0.24], [-0.21, -0.33], [-0.36, -0.12]]) potato(px + dx, F + 0.03, pz + dz);
+    pg.dispose();
+    blob(ms, px, F, pz, 0.52, 0.52);
+    // a closed sack of potatoes lying against the wall by the candy case, its neck tied
+    ms.pushT(3.36, F, 4.96, 0.08);
+    sack(ms, 'canvas', r, 0.4, 0.24, 0.56);
+    tb(ms, 'rope', ringXZ(0, 0.05, 10).map((p) => V(p.x, 0.12 + p.z * 0.6, 0.3 + p.z * 0.2)), 0.008, 4, { closed: true });
+    ms.pop();
+    blob(ms, 3.36, F, 4.96, 0.5, 0.66);
+  }
+  // a crate of split firewood beside the stove
+  {
+    const cx = -2.0, cz = -3.72;
+    ms.pushT(cx, F, cz, 0.12);
+    LP.plankCrate(ms, 'board_grey', 0.56, 0.4, 0.5, r, { lid: 0 });
+    for (let i = 0; i < 4; i++) { ms.pushT(r.range(-0.03, 0.03), 0.445, -0.16 + i * 0.105, r.range(-0.08, 0.08), 0, r.range(0, 6)); writeSplit(ms, r, 0.46, 0.1, r.int(0, 9999)); ms.pop(); }
+    for (let i = 0; i < 2; i++) { ms.pushT(-0.08 + i * 0.16, 0.53, r.range(-0.05, 0.05), Math.PI / 2 + r.range(-0.25, 0.25), 0, r.range(0, 6)); writeSplit(ms, r, 0.44, 0.1, r.int(0, 9999)); ms.pop(); }
+    ms.pushT(-0.33, 0.2, 0.05, 0, 0, 1.25); writeSplit(ms, r, 0.42, 0.1, r.int(0, 9999)); ms.pop();
+    ms.pop();
+    blob(ms, cx, F, cz, 0.75, 0.62);
+  }
+  // a braided rug by the stove (concentric braids in rug, wool and blanket) and a rag runner at the counter
+  {
+    const rx0 = -0.85, rz0 = -2.0, mats = ['rug', 'wool_grey', 'blanket', 'rug', 'canvas', 'wool_grey'];
+    let A = 0.78, B = 0.52, k = 0;
+    while (B > 0.03) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < 28; i++) { const a = (i / 28) * Math.PI * 2; pts.push(V(rx0 + Math.cos(a) * A, F + 0.004, rz0 + Math.sin(a) * B)); }
+      tb(ms, mats[k % mats.length], pts, 0.017, 5, { closed: true });
+      A -= 0.034; B -= 0.034; k++;
+    }
+    tb(ms, mats[k % mats.length], [V(rx0 - A, F + 0.004, rz0), V(rx0 + A, F + 0.004, rz0)], 0.017, 5);
+    boxAt(ms, 'rug', 1.32, F + 0.005, 0.0, 0.62, 0.01, 1.7, 0, { bevel: 0.004 });
+    floorDecal(ms, 'g_wear', 1.3, F + 0.012, 0.25, 0.42, 0.9, 0.05);
+    floorDecal(ms, 'g_mud', 1.36, F + 0.012, -0.4, 0.3, 0.3, 1.1);
+  }
+
+  // ---- counter: today's paper, folded, on top of the inside pages
+  ms.pushT(2.17, ch + 0.002, 1.1, 0.35);
+  ms.quad('r9_paper', V(-0.15, 0.001, 0.19), V(0.15, 0.001, 0.19), V(0.15, 0.001, -0.19), V(-0.15, 0.001, -0.19), [0.31, 0], [0.5, 0], [0.5, 0.62], [0.31, 0.62]);
+  ms.pushT(0.012, 0, -0.01, 0.05);
+  ms.quad('r9_paper', V(-0.15, 0.004, 0.19), V(0.15, 0.004, 0.19), V(0.15, 0.004, -0.19), V(-0.15, 0.004, -0.19), [0, 0], [0.5, 0], [0.5, 1], [0, 1]);
+  ms.pop();
+  ms.pop();
+}

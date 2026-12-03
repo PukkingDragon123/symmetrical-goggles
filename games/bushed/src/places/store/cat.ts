@@ -6,21 +6,35 @@ import { canvasTex } from '../../gfx/tex';
 
 function ensureCatMat(): void {
   if (hasMat('cat_fur')) return;
+  // r9-props: a soft photo-like coat (the 32x16 pixel coat with a 1.45x wrap read as a woven bagel): 128x64, the
+  // pale belly along the bottom of the "around" axis, blurred mackerel bands across the length, fine hair streaks;
+  // the wrap is exactly once round the body so the bands close
   const c = document.createElement('canvas');
-  c.width = 32; c.height = 16;
+  c.width = 128; c.height = 64;
   const g = c.getContext('2d')!;
-  g.fillStyle = '#c8823a'; g.fillRect(0, 0, 32, 16);
-  // belly and chest paler along the bottom of the "around" axis
-  g.fillStyle = '#e2b47a'; g.fillRect(0, 11, 32, 5);
-  // mackerel stripes across the length, broken and irregular
-  g.fillStyle = '#8e4f1e';
-  for (let x = 1; x < 32; x += 4) {
-    for (let y = 0; y < 11; y++) if (((x * 7 + y * 3) % 11) > 1) g.fillRect(x + (y % 5 === 0 ? 1 : 0), y, y % 3 === 0 ? 1 : 2, 1);
+  const bg = g.createLinearGradient(0, 0, 0, 64);
+  bg.addColorStop(0, '#a85a22'); bg.addColorStop(0.6, '#b8692c'); bg.addColorStop(0.82, '#c98140'); bg.addColorStop(1, '#d9a468');
+  g.fillStyle = bg; g.fillRect(0, 0, 128, 64);
+  g.filter = 'blur(2.5px)';
+  g.fillStyle = 'rgba(92,40,12,0.75)';
+  for (let k = 0; k < 4; k++) {
+    const x0 = k * 32 + 6;
+    g.beginPath();
+    g.moveTo(x0, -4);
+    for (let y = 0; y <= 46; y += 6) g.lineTo(x0 + Math.sin(y * 0.21 + k) * 4, y);
+    for (let y = 46; y >= 0; y -= 6) g.lineTo(x0 + 9 - (y / 46) * 5 + Math.sin(y * 0.17 + k * 2) * 3, y);
+    g.closePath(); g.fill();
   }
-  g.fillStyle = '#d99a52';
-  for (let i = 0; i < 24; i++) g.fillRect((i * 13) % 32, (i * 7) % 11, 1, 1);
+  g.filter = 'none';
+  let sd = 7;
+  const rn = (): number => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  for (let i = 0; i < 900; i++) {
+    const x = rn() * 128, y = rn() * 64, l = rn() < 0.5;
+    g.fillStyle = l ? `rgba(240,200,150,${0.08 + rn() * 0.1})` : `rgba(90,40,12,${0.08 + rn() * 0.12})`;
+    g.fillRect(x, y, 3 + rn() * 3, 1);
+  }
   const t = canvasTex(c, { repeat: true, srgb: true });
-  t.repeat.set(1 / 0.13, 1 / 0.32);
+  t.repeat.set(1 / 0.13, 1 / (2 * Math.PI * 0.074));
   defineMat('cat_fur', new THREE.MeshStandardMaterial({ name: 'place_cat_fur', map: t, roughness: 1 }));
 }
 
@@ -40,20 +54,24 @@ export function sleepingCat(seed = 1): { group: THREE.Group; tick(dt: number): v
   tube(ms, 'cat_fur', pts, 0.074, 10, { rEnd: 0.058, samples: 16 });
   // round off the hips
   const hips = new THREE.SphereGeometry(0.074, 10, 8);
-  ms.geom('cat_fur', hips, new THREE.Matrix4().makeTranslation(pts[0].x, pts[0].y, pts[0].z), 0.3);
+  ms.geom('cat_fur', hips, new THREE.Matrix4().makeTranslation(pts[0].x, pts[0].y, pts[0].z), 0.26);
+  // r9-props: the legs and belly tucked into the middle of the curl, so it is a cat and not a ring
+  const mid = new THREE.SphereGeometry(0.08, 12, 8);
+  ms.geom('cat_fur', mid, new THREE.Matrix4().makeTranslation(0, y0 - 0.008, 0).multiply(new THREE.Matrix4().makeScale(1.15, 0.72, 1.15)), 0.26);
+  mid.dispose();
   hips.dispose();
   // head tucked down at the end of the arc, chin on the paws
   const end = pts[pts.length - 1];
   const ha = a1 + 0.35;
-  const head = new THREE.Vector3(Math.cos(ha) * R * 0.9, y0 - 0.018, Math.sin(ha) * R * 0.9);
-  const hg = new THREE.SphereGeometry(0.056, 10, 8);
+  const head = new THREE.Vector3(Math.cos(ha) * R * 0.9, y0 + 0.004, Math.sin(ha) * R * 0.9); // r9-props: head up on the hips
+  const hg = new THREE.SphereGeometry(0.062, 12, 9);
   hg.scale(1.08, 0.86, 1);
-  ms.geom('cat_fur', hg, new THREE.Matrix4().makeTranslation(head.x, head.y, head.z), 0.3);
+  ms.geom('cat_fur', hg, new THREE.Matrix4().makeTranslation(head.x, head.y, head.z), 0.26);
   hg.dispose();
   // muzzle
   const mz = new THREE.SphereGeometry(0.026, 8, 6);
   const md = new THREE.Vector3(-Math.sin(ha), 0, Math.cos(ha));
-  ms.geom('cat_fur', mz, new THREE.Matrix4().makeTranslation(head.x + md.x * 0.045, head.y - 0.012, head.z + md.z * 0.045), 0.3);
+  ms.geom('cat_fur', mz, new THREE.Matrix4().makeTranslation(head.x + md.x * 0.05, head.y - 0.014, head.z + md.z * 0.05), 0.26);
   mz.dispose();
   // ears: little cones leaning back from the top of the head
   const side = new THREE.Vector3(Math.cos(ha), 0, Math.sin(ha));
@@ -61,10 +79,10 @@ export function sleepingCat(seed = 1): { group: THREE.Group; tick(dt: number): v
   for (const s of [-1, 1]) {
     const em = new Mesher();
     em.pushT(0, 0, 0);
-    lathe(em, 'cat_fur', [[0.02, 0], [0.012, 0.022], [0.001, 0.036]], 4);
+    lathe(em, 'cat_fur', [[0.024, 0], [0.014, 0.026], [0.001, 0.044]], 5); // r9-props: bigger ears read at a glance
     em.pop();
     const ear = em.build({ name: 'cat_ear' });
-    ear.position.set(head.x + side.x * s * 0.03 - md.x * 0.01, head.y + 0.034, head.z + side.z * s * 0.03 - md.z * 0.01);
+    ear.position.set(head.x + side.x * s * 0.032 - md.x * 0.01, head.y + 0.04, head.z + side.z * s * 0.03 - md.z * 0.01);
     ear.rotation.set(-0.35 * Math.sign(md.z || 1), 0, s * 0.3);
     ears.add(ear);
   }

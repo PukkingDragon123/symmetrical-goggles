@@ -1940,3 +1940,382 @@ def _bar_row(c, y0, name, sub, fr, bg, fg, accent):
     c.text(45, y0 + 29, fr, 'crimson_i', 2.8, fg, maxw=80)
     c.barcode(140, y0 + 8, 30, 18, upc(len(name) * 7))
     c.para(96, y0 + 6, 40, 'Sugar, glucose, milk, cocoa butter, peanuts. / Sucre, glucose, lait, beurre de cacao.', 'narrow:500', 2.3, fg)
+
+
+# ================================================================================================ r9-pack: more of a northern general store
+def r9_box(c, w, h, d, bg, front, back_en, back_fr, n, maker, side=None, side_col='#ffffff', flap=None, price=None, kind=None):
+    """a printed carton on the [front w][right d][back w][left d] x [top d][body h][bottom d] dieline: the hero front,
+    a bilingual back with nutrition (food) or directions, branded sides, flaps, folds and shelf wear"""
+    W, H = c.w_mm, c.h_mm
+    c.rect(0, 0, W, H, fill=bg)
+    front(c, 0, d, w, h)
+    bx = w + d
+    c.rect(bx + 3, d + 3, w - 6, h - 6, fill='#f6efdc', radius=1.5)
+    y = d + 6
+    if kind:
+        nutri(c, bx + 5, y, min(48, w - 10), kind, fs=2.2)
+        y += 52
+    y += back_text(c, bx + 6, y, w - 12, back_en, back_fr, fs=min(3.0, w / 30))
+    made_in(c, bx + 6, d + h - 30, w - 12, *maker)
+    c.barcode(bx + w / 2 - 15, d + h - 22, 30, 16, upc(n))
+    for sx in (w, 2 * w + d):
+        if side:
+            c.text(sx + d / 2, d + h / 2, side, 'oswald:700', min(d * 0.42, 9), side_col, rot=90, maxw=h - 10)
+    if flap:
+        c.text(w / 2, d / 2, flap, 'oswald:700', min(d * 0.35, 6), side_col, maxw=w - 8)
+    c.inkjet(bx + 6, d + 2, 'BB/MA 27 JA %02d' % (n % 28 + 1), 2.4)
+    c.finish(grain=0.6, fade=0.12)
+    box_frame(c, w, h, d, bg)
+    c.wear_edges(0.7, width=1.8)
+    if price:
+        c.price_sticker(w * 0.74, d + h * 0.9, price, w=min(22, w * 0.34), h=min(11, w * 0.17), rot=-7)
+
+
+def r9_can(c, bg, hero, n, kind, price=None, rim=None):
+    """a paper can label: the hero centred (x = W/2 faces the shopper), nutrition and the UPC round the back"""
+    W, H = c.w_mm, c.h_mm
+    c.rect(0, 0, W, H, fill=bg)
+    hero(c, W / 2, H)
+    if kind:
+        nutri(c, W / 2 + W * 0.27, 6, 40, kind, fs=1.9)
+    c.barcode(W / 2 - W * 0.34 - 14, H * 0.3, 28, 15, upc(n))
+    c.finish(grain=0.7, fade=0.15)
+    c.wear_edges(0.9, edges='tb', width=2)
+    if price:
+        c.price_sticker(W / 2 + 26, H * 0.2, price, rot=-6)
+
+
+DIMS['stew'] = dict(r=37.8, h=110, labelY=[8, 104])
+
+@piece('stew', TAU * 37.8, 96, bg='#5a1e16', sub='paper', kind='wrap')
+def stew(c):
+    oxb, gold, cream = '#5a1e16', '#d8a84a', '#f4e8cc'
+    def hero(c, cx, H):
+        c.rect(cx - 44, 0, 88, H, fill=cream)
+        c.rect(cx - 44, 0, 88, 16, fill=oxb)
+        c.text(cx, 8.5, 'LE BŒUF TÊTU', 'rye', 7.6, gold, maxw=82)
+        c.picture('bull', cx - 34, 19, 68, 34, mode='ink', ink=oxb, fit='contain', levels=(0.2, 0.9))
+        c.text(cx, 62, 'RAGOÛT DE BŒUF', 'alfa', 8.4, oxb, maxw=84)
+        c.text(cx, 71, 'BEEF STEW', 'oswald:700', 6.4, '#2a2a2a', tracking=0.4)
+        c.rect(cx - 44, 78, 88, 18, fill=oxb)
+        c.text(cx, 84, 'pommes de terre · carottes · potatoes · carrots', 'crimson_i', 3.2, cream, maxw=84)
+        c.text(cx, 91, '425 g', 'oswald:700', 5.4, gold)
+    r9_can(c, oxb, hero, 41, 'soup', '$3.75')
+
+
+DIMS['soup_tomato'] = dict(r=33, h=100, labelY=[6, 94])
+
+@piece('soup_tomato', TAU * 33, 88, bg='#b02a1e', sub='paper', kind='wrap')
+def soup_tomato(c):
+    red, cream, green = '#b02a1e', '#f6ecd0', '#2f5a2e'
+    def hero(c, cx, H):
+        c.rect(0, 0, c.w_mm, 14, fill=green)
+        c.text(cx, 7, 'Mère Gagnon', 'yesteryear', 8, cream)
+        c.ellipse(cx, 40, 24, 22, fill=cream)
+        c.picture('tomatoes', cx - 22, 20, 44, 40, mode='color', fit='cover', mask='oval', feather=0.8)
+        c.text(cx, 69, 'SOUPE AUX TOMATES', 'rye', 6.6, cream, maxw=74)
+        c.text(cx, 77, 'TOMATO SOUP · 284 mL', 'oswald:700', 4, '#f2c84a', tracking=0.2)
+    r9_can(c, red, hero, 42, 'soup')
+
+
+DIMS['coffee_dark'] = dict(r=50.5, h=131, labelY=[6, 122])
+
+@piece('coffee_dark', TAU * 50.65, 116, bg='#141210', sub='tin_lacq', kind='wrap')
+def coffee_dark(c):
+    blk, gold, oxb, cream = '#141210', '#c9a24a', '#6a1a16', '#efe2c2'
+    W, H = c.w_mm, c.h_mm
+    c.rect(0, 0, W, H, fill=blk)
+    for y in (6, H - 8):
+        c.rect(0, y, W, 2, fill=gold, ink='gold')
+    cx = W / 2
+    c.rect(cx - 52, 14, 104, 88, fill=oxb, radius=3)
+    c.rect(cx - 49, 17, 98, 82, outline=gold, width=0.6, ink='gold', radius=2)
+    c.text(cx, 28, 'CAFÉ', 'cinzel:700', 7, gold, tracking=1.2, ink='gold')
+    c.text(cx, 44, 'BÛCHERON', 'abril', 15, cream, maxw=94)
+    art.crossed_axes(c, cx, 62, 14, head=gold, handle=cream)
+    c.text(cx, 78, 'MÉLANGE FORT', 'oswald:700', 7, gold, tracking=0.5, ink='gold')
+    c.text(cx, 87, 'DARK ROAST · GROUND · MOULU', 'oswald:600', 4.2, cream, tracking=0.3)
+    c.text(cx, 95, '454 g · 1 lb', 'oswald:700', 4.6, gold, ink='gold')
+    for k in range(9):
+        art.coffee_bean(c, cx + 70 + (k % 3) * 9, 30 + (k // 3) * 12, 3.2, k * 0.7)
+    nutri(c, cx + 104, 14, 44, 'coffee', fs=2.0)
+    c.barcode(cx - 100, 60, 32, 16, upc(43))
+    c.para(cx - 150, 18, 60, 'Roasted dark over maple wood in Hearst, Ontario, for the men who start before the sun. / Torréfié foncé au bois d\'érable à Hearst.', 'crimson_i', 3.4, cream)
+    c.finish(grain=0.4, fade=0.1)
+    c.scratches(18, 0.6, 8)
+    c.wear_edges(0.8, edges='tb', width=2)
+
+
+DIMS['corned_beef'] = dict(w=95, h=50, d=60)
+
+@piece('corned_beef', 2 * 95 + 2 * 60, 50 + 2 * 60, bg='#c8b27a', sub='tin_lacq', k=0.9, kind='box')
+def corned_beef(c):
+    oxb, gold, cream = '#7a1e18', '#d8b04a', '#f2e6c4'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=oxb)
+        c.rect(x, y + 3, w, 1.2, fill=gold, ink='gold')
+        c.rect(x, y + h - 4, w, 1.2, fill=gold, ink='gold')
+        c.text(x + w / 2, y + 13, 'BŒUF SALÉ', 'alfa', 9, cream, maxw=w - 6)
+        c.text(x + w / 2, y + 24, 'CORNED BEEF', 'oswald:700', 7, gold, tracking=0.4, ink='gold')
+        c.text(x + w / 2, y + 34, 'Le Bœuf Têtu', 'yesteryear', 6.4, cream)
+        c.text(x + w / 2, y + 42, '340 g', 'oswald:700', 4.6, gold, ink='gold')
+    r9_box(c, 95, 50, 60, '#c8b27a', front, 'Open with the key. Slice cold for sandwiches or fry with onions and potatoes for hash.',
+           'Ouvrir avec la clé. Trancher froid ou faire revenir avec oignons et pommes de terre.', 44, ('Le Bœuf Têtu', 'Kapuskasing, Ont.'),
+           side='BŒUF SALÉ · CORNED BEEF', side_col=oxb, price='$4.50')
+
+
+DIMS['crackers'] = dict(w=150, h=200, d=60)
+
+@piece('crackers', 2 * 150 + 2 * 60, 200 + 2 * 60, bg='#1f4a8a', sub='board', k=0.85, kind='box')
+def crackers(c):
+    blue, red, cream, gold = '#1f4a8a', '#b02a22', '#f6efdc', '#e2b84a'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=blue)
+        c.rect(x, y + 34, w, 108, fill=cream)
+        c.text(x + w / 2, y + 12, 'ÉPICERIE BORÉALE', 'cinzel:700', 6, gold, tracking=0.6)
+        c.text(x + w / 2, y + 25, 'Biscuits soda', 'lobster', 12, cream)
+        for i in range(3):
+            for j in range(2):
+                cx, cy = x + 30 + i * 45, y + 58 + j * 40
+                c.rect(cx - 19, cy - 16, 38, 32, fill='#e8cf94', radius=2.4, emboss=0.6)
+                for a in range(3):
+                    for b in range(3):
+                        c.ellipse(cx - 10 + a * 10, cy - 9 + b * 9, 0.9, 0.9, fill='#a88a50')
+        c.text(x + w / 2, y + 128, 'SODA CRACKERS', 'oswald:700', 11, blue, tracking=0.5)
+        c.banner(x + w / 2, y + 156, w - 20, 16, red, 'SALÉS · SALTED TOPS', size=6.4, tcolor=cream)
+        c.text(x + w / 2, y + 182, '450 g · 4 sachets frais · 4 fresh packs', 'oswald:600', 5, cream, maxw=w - 10)
+        art.wheat_ear(c, x + 12, y + 196, 26, -1.2, gold)
+        art.wheat_ear(c, x + w - 12, y + 196, 26, -1.9, gold)
+    r9_box(c, 150, 200, 60, '#1f4a8a', front, 'Crisp, flaky soda crackers baked in Timmins since 1931. With soup, cheese or a can of sardines at the camp.',
+           'Biscuits soda croustillants cuits à Timmins depuis 1931. Avec la soupe, le fromage ou les sardines au camp.', 45,
+           ('Épicerie Boréale', 'Timmins, Ont.'), side='BISCUITS SODA · SODA CRACKERS', side_col='#f6efdc', flap='ÉPICERIE BORÉALE', price='$3.50', kind='cookies')
+
+
+DIMS['spaghetti'] = dict(w=75, h=250, d=32)
+
+@piece('spaghetti', 2 * 75 + 2 * 32, 250 + 2 * 32, bg='#f2c22e', sub='board', k=0.85, kind='box')
+def spaghetti(c):
+    blue, yel, cream, red = '#1f4a8a', '#f2c22e', '#f8f1dc', '#c02a22'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=blue)
+        c.text(x + w / 2, y + 12, 'MOULIN BLEU', 'cinzel:700', 5.6, yel, tracking=0.4, maxw=w - 6)
+        art.windmill(c, x + w / 2, y + 62, 40, cream)
+        c.rect(x + 6, y + 74, w - 12, 120, fill=yel)
+        for k in range(16):
+            c.rect(x + 12 + k * 3.3, y + 80, 1.1, 74, fill='#e8b23a', emboss=0.4)
+        c.text(x + w / 2, y + 168, 'SPAGHETTI', 'alfa', 9.6, blue, maxw=w - 14)
+        c.text(x + w / 2, y + 182, 'pâtes de blé dur', 'crimson_i', 4.6, INK)
+        c.text(x + w / 2, y + 189, 'durum wheat pasta', 'crimson_i', 4.6, INK)
+        c.text(x + w / 2, y + 214, '900 g', 'oswald:700', 10, yel)
+        c.text(x + w / 2, y + 230, 'Cuisson 10 min · Cook 10 min', 'oswald:600', 3.8, cream, maxw=w - 6)
+    r9_box(c, 75, 250, 32, '#1f4a8a', front, 'Boil 4 L of salted water, add the spaghetti, cook 10 minutes, drain.',
+           'Porter 4 L d\'eau salée à ébullition, ajouter les pâtes, cuire 10 minutes, égoutter.', 46,
+           ('Moulin Bleu', 'New Liskeard, Ont.'), side='SPAGHETTI · MOULIN BLEU', side_col='#f2c22e', price='$2.75', kind='cookies')
+
+
+DIMS['candles'] = dict(w=70, h=170, d=42)
+
+@piece('candles', 2 * 70 + 2 * 42, 170 + 2 * 42, bg='#f4ead2', sub='board', k=0.9, kind='box')
+def candles(c):
+    blk, yel, cream, red = '#1c1814', '#e8c23a', '#f4ead2', '#b02a1e'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=cream)
+        c.rect(x, y, w, 26, fill=blk)
+        c.text(x + w / 2, y + 13, 'FEU FOLLET', 'rye', 7.6, yel, maxw=w - 6)
+        for k in range(3):
+            cx = x + 18 + k * 17
+            c.rect(cx - 4.5, y + 70, 9, 64, fill='#f8f4ea', outline='#c8bca0', width=0.3)
+            c.line([(cx, y + 70), (cx, y + 64)], blk, 0.7)
+            art.flame(c, cx, y + 64, 16)
+        c.text(x + w / 2, y + 144, 'CHANDELLES', 'alfa', 7.4, red, maxw=w - 6)
+        c.text(x + w / 2, y + 153, 'UTILITY CANDLES', 'oswald:700', 4.6, blk, tracking=0.2, maxw=w - 6)
+        c.text(x + w / 2, y + 162, '6 × 7 h', 'oswald:700', 5, blk)
+    r9_box(c, 70, 170, 42, '#1c1814', front, 'For the camp and the power cut. Never leave a burning candle unattended. Keep away from children and curtains.',
+           'Pour le camp et les pannes. Ne jamais laisser une chandelle allumée sans surveillance.', 47,
+           ('Allumettes Feu Follet', 'Pembroke, Ont.'), side='CHANDELLES · CANDLES', side_col='#e8c23a', price='$3.25')
+
+
+DIMS['coils'] = dict(w=130, h=130, d=28)
+
+@piece('coils', 2 * 130 + 2 * 28, 130 + 2 * 28, bg='#151210', sub='board', k=0.85, kind='box')
+def coils(c):
+    blk, yel, green, cream = '#151210', '#e8c23a', '#3a6a2a', '#f2e6c8'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=blk)
+        c.text(x + w / 2, y + 12, 'MOUCHE NOIRE', 'blackops', 10, yel, maxw=w - 8)
+        cx, cy = x + w / 2, y + 58
+        c.ellipse(cx, cy, 34, 34, fill='#24301c')
+        pts = []
+        for i in range(260):
+            t = i / 259 * 4.2 * TAU
+            r = 4 + 28 * i / 259
+            pts.append((cx + math.cos(t) * r, cy + math.sin(t) * r))
+        c.line(pts, green, 2.6, emboss=0.6)
+        c.text(x + w / 2, y + 102, 'SPIRALES ANTI-MOUSTIQUES', 'oswald:700', 6, cream, maxw=w - 8)
+        c.text(x + w / 2, y + 111, 'MOSQUITO COILS', 'oswald:700', 7, yel, tracking=0.3)
+        c.text(x + w / 2, y + 122, '10 spirales · 10 coils · 7 h', 'oswald:500', 4.4, cream)
+    r9_box(c, 130, 130, 28, '#151210', front, 'CAUTION: Use outdoors only. Burn on the metal stand on a non-flammable surface. Do not inhale smoke.',
+           'ATTENTION : Usage extérieur seulement. Brûler sur le support métallique. Ne pas inhaler la fumée.', 48,
+           ('Mouche Noire', 'Kenora, Ont.'), side='MOUCHE NOIRE', side_col='#e8c23a', price='$4.25')
+
+
+DIMS['soap'] = dict(w=62, h=92, d=30)
+
+@piece('soap_box', 2 * 62 + 2 * 30, 92 + 2 * 30, bg='#2a4a32', sub='board', k=1.0, kind='box')
+def soap_box(c):
+    green, cream, gold, brown = '#2a4a32', '#f2e6c8', '#d6b056', '#4a2a16'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=green)
+        c.rect(x + 3, y + 3, w - 6, h - 6, outline=gold, width=0.5, ink='gold')
+        c.text(x + w / 2, y + 12, 'Savonnerie', 'yesteryear', 6, cream)
+        c.text(x + w / 2, y + 20, 'DU LAC', 'playfair_sc', 6.6, gold, ink='gold')
+        art.spruce(c, x + w / 2 - 10, y + 52, 26, '#16301c', snow=None)
+        art.spruce(c, x + w / 2 + 9, y + 54, 22, '#1e3a24', snow=None)
+        c.text(x + w / 2, y + 64, 'GOUDRON DE PIN', 'oswald:700', 4.4, cream, maxw=w - 8)
+        c.text(x + w / 2, y + 72, 'PINE TAR SOAP', 'oswald:700', 5, gold, ink='gold', maxw=w - 8)
+        c.text(x + w / 2, y + 84, '110 g', 'oswald:600', 4, cream)
+    r9_box(c, 62, 92, 30, '#2a4a32', front, 'For hands black with pitch and the black fly season.',
+           'Pour les mains noires de gomme et la saison des mouches.', 49, ('Savonnerie du Lac', 'Kettle Lake, Ont.'), side='PINE TAR', side_col='#d6b056', price='$2.50')
+
+
+DIMS['bandages'] = dict(w=80, h=105, d=32)
+
+@piece('bandages', 2 * 80 + 2 * 32, 105 + 2 * 32, bg='#f6f2e8', sub='board', k=0.95, kind='box')
+def bandages(c):
+    green, cream, blk = '#1e6a4a', '#f6f2e8', '#1b1714'
+    def front(c, x, y, w, h):
+        c.rect(x, y, w, h, fill=cream)
+        c.rect(x, y, w, 22, fill=green)
+        c.text(x + w / 2, y + 11, 'PHARMACIE BORÉALE', 'oswald:700', 4.8, cream, tracking=0.3, maxw=w - 6)
+        c.rect(x + w / 2 - 6, y + 30, 12, 32, fill=green)
+        c.rect(x + w / 2 - 16, y + 40, 32, 12, fill=green)
+        c.rect(x + 8, y + 68, w - 16, 9, fill='#e2b48a', radius=4.5)
+        c.rect(x + w / 2 - 7, y + 69, 14, 7, fill='#f2e2cc')
+        c.text(x + w / 2, y + 86, 'PANSEMENTS', 'alfa', 7, green, maxw=w - 6)
+        c.text(x + w / 2, y + 94, 'ADHESIVE BANDAGES · 30', 'oswald:700', 3.8, blk, maxw=w - 6)
+    r9_box(c, 80, 105, 32, '#1e6a4a', front, 'Clean and dry the wound. Apply the pad without touching it. Change daily.',
+           'Nettoyer et sécher la plaie. Appliquer sans toucher le tampon. Changer chaque jour.', 50,
+           ('Pharmacie Boréale', 'Cochrane, Ont.'), side='PANSEMENTS · BANDAGES', side_col='#f6f2e8', price='$3.00')
+
+
+DIMS['lamp_oil'] = dict(w=95, h=185, d=58)
+
+@piece('lamp_oil', 2 * 95 + 2 * 58, 185, bg='#a3261f', sub='tin_lacq', kind='band')
+def lamp_oil(c):
+    red, blk, cream, yel = '#a3261f', '#1c1814', '#f4ead2', '#e8c23a'
+    W, H = c.w_mm, c.h_mm
+    w, d = 95, 58
+    c.rect(0, 0, W, H, fill=red)
+    c.rect(0, 0, w, 30, fill=blk)
+    c.text(w / 2, 15, 'FEU FOLLET', 'rye', 9.4, yel, maxw=w - 8)
+    c.ellipse(w / 2, 70, 30, 30, fill=cream)
+    art.flame(c, w / 2, 92, 42)
+    c.text(w / 2, 116, 'HUILE À LAMPE', 'alfa', 10, cream, maxw=w - 8)
+    c.text(w / 2, 128, 'LAMP OIL · KEROSENE', 'oswald:700', 6.2, yel, tracking=0.2, maxw=w - 8)
+    c.text(w / 2, 140, 'sans odeur · odourless', 'crimson_i', 5, cream)
+    c.rect(6, 148, w - 12, 18, fill=blk)
+    c.text(w / 2, 157, 'COMBUSTIBLE · 1 L', 'oswald:700', 6, yel)
+    bx = w + d
+    c.rect(bx + 3, 6, w - 6, H - 12, fill=cream)
+    back_text(c, bx + 7, 12, w - 14, 'CAUTION: Combustible. Keep away from flame and children. Harmful or fatal if swallowed: do not induce vomiting. Fill lamps cold, outdoors.',
+              'ATTENTION : Combustible. Garder loin des flammes et des enfants. Nocif ou mortel en cas d\'ingestion.', fs=2.8)
+    made_in(c, bx + 7, H - 40, w - 14, 'Feu Follet', 'Pembroke, Ont.')
+    c.barcode(bx + w / 2 - 15, H - 30, 30, 16, upc(51))
+    for sx in (w, 2 * w + d):
+        c.text(sx + d / 2, H / 2, 'HUILE À LAMPE · LAMP OIL', 'oswald:700', 8, cream, rot=90, maxw=H - 20)
+    c.finish(grain=0.4, fade=0.1)
+    c.scratches(20, 0.7, 9)
+    c.wear_edges(1.0, width=2.5)
+    c.price_sticker(w * 0.76, 140, '$6.50', rot=8)
+
+
+DIMS['bar_oil'] = dict(w=105, h=200, d=62)
+
+@piece('bar_oil', 2 * 105 + 2 * 62, 200, bg='#e8c23a', sub='plastic', kind='band')
+def bar_oil(c):
+    yel, blk, cream, oxb = '#e8b22a', '#1c1814', '#f6f0dc', '#6a1a16'
+    W, H = c.w_mm, c.h_mm
+    w, d = 105, 62
+    c.rect(0, 0, W, H, fill=yel)
+    c.rect(4, 10, w - 8, H - 20, fill=blk, radius=3)
+    c.text(w / 2, 26, 'VOLTIGEUR', 'graduate', 11, yel, maxw=w - 14)
+    art.bolt(c, w / 2, 58, 36, yel)
+    c.text(w / 2, 92, 'HUILE À CHAÎNE', 'oswald:700', 9.4, cream, maxw=w - 14)
+    c.text(w / 2, 104, 'BAR & CHAIN OIL', 'oswald:700', 8.4, yel, maxw=w - 14)
+    c.rect(10, 114, w - 20, 0.6, fill=yel)
+    c.text(w / 2, 124, 'tout temps · all season', 'crimson_i', 5.4, cream)
+    c.text(w / 2, 136, 'anti-projection · tacky', 'crimson_i', 5.4, cream)
+    c.text(w / 2, 166, '1 L', 'oswald:700', 16, yel)
+    bx = w + d
+    c.rect(bx + 4, 10, w - 8, H - 20, fill=cream)
+    back_text(c, bx + 8, 16, w - 16, 'Fill the bar oil reservoir every time you fill the saw with gas. Check the chain is oiling before you cut.',
+              'Remplir le réservoir d\'huile à chaque plein d\'essence. Vérifier que la chaîne est lubrifiée.', fs=3.0)
+    made_in(c, bx + 8, H - 46, w - 16, 'Voltigeur', 'Sudbury, Ont.')
+    c.barcode(bx + w / 2 - 16, H - 34, 32, 18, upc(52))
+    for sx in (w, 2 * w + d):
+        c.text(sx + d / 2, H / 2, 'VOLTIGEUR · BAR & CHAIN', 'oswald:700', 9, blk, rot=90, maxw=H - 20)
+    c.finish(grain=0.3, fibre=False)
+    c.scratches(14, 0.5, 8)
+    c.grime(0.25)
+    c.wear_edges(0.6, width=2)
+
+
+DIMS['pop_bottle'] = dict(r=30, h=200)
+
+def pop_label(c, fr, en, bg, fg, accent):
+    W, H = c.w_mm, c.h_mm
+    c.rect(0, 0, W, H, fill=bg)
+    c.rect(0, 2, W, 1.2, fill=accent)
+    c.rect(0, H - 3.2, W, 1.2, fill=accent)
+    cx = W / 2
+    c.text(cx, 11, 'Breuvages Huard', 'yesteryear', 6.4, fg)
+    c.text(cx, 24, fr, 'alfa', 7.4, accent, maxw=W - 6)
+    c.text(cx, 33, en, 'oswald:700', 4.6, fg, tracking=0.3, maxw=W - 6)
+    c.text(cx, 41, '355 mL · consignée 10¢ · deposit', 'oswald:500', 2.8, fg, maxw=W - 6)
+    c.finish(grain=0.5)
+    c.wear_edges(0.5, width=1.2)
+
+
+@piece('pop_ginger', 94, 46, bg='#1e5a32', sub='paper')
+def pop_ginger(c):
+    pop_label(c, 'SODA GINGEMBRE', 'GINGER ALE', '#1e5a32', '#f4ead2', '#e8c23a')
+
+
+@piece('pop_grape', 94, 46, bg='#f4ead2', sub='paper')
+def pop_grape(c):
+    pop_label(c, 'SODA AUX RAISINS', 'GRAPE SODA', '#f4ead2', '#2a1a3a', '#6a2a7a')
+
+
+@piece('milk_choc', 4 * 70, 190 + 40, bg='#f7f8f8', sub='coated', k=0.9, kind='carton')
+def milk_choc(c):
+    brown, red, cream = '#5a3220', '#c02a22', '#f7f2e8'
+    G = 40
+    for i in range(4):
+        x0 = i * 70
+        c.rect(x0, 0, 70, G, fill=brown if i % 2 == 0 else cream)
+        if i % 2 == 0:
+            c.text(x0 + 35, G * 0.55, 'LAURENTIDE', 'playfair_sc', 6.4, cream, maxw=62)
+        else:
+            c.poly([(x0, G), (x0 + 35, 4), (x0 + 70, G)], fill=mix(brown, cream, 0.75))
+            c.crease([(x0, G), (x0 + 35, 4), (x0 + 70, G)], 1.0, 0.8, 0.1)
+        c.rect(x0, G, 70, 190, fill=cream)
+        if i % 2 == 0:
+            c.rect(x0, G, 70, 22, fill=brown)
+            c.text(x0 + 35, G + 11, 'Laiterie Laurentide', 'yesteryear', 7.4, cream, maxw=64)
+            c.picture('cow', x0 + 4, G + 28, 62, 50, mode='ink', ink=brown, levels=(0.25, 0.9), fit='contain')
+            c.text(x0 + 35, G + 92, 'LAIT AU', 'abril', 10, brown)
+            c.text(x0 + 35, G + 106, 'CHOCOLAT', 'abril', 11, brown, maxw=64)
+            c.text(x0 + 35, G + 118, 'CHOCOLATE MILK', 'oswald:700', 5.2, red, tracking=0.2, maxw=64)
+            c.rect(x0 + 15, G + 126, 40, 14, fill=brown)
+            c.text(x0 + 35, G + 133, '1 % M.G.', 'oswald:700', 6, cream)
+            c.text(x0 + 35, G + 175, '1 L', 'oswald:700', 14, brown)
+        elif i == 1:
+            nutri(c, x0 + 3, G + 6, 64, 'milk', fs=3.0)
+            c.barcode(x0 + 10, G + 150, 50, 28, upc(53))
+        else:
+            c.text(x0 + 35, G + 14, 'Garder au froid', 'oswald:700', 5, brown)
+            c.text(x0 + 35, G + 22, 'Keep refrigerated', 'oswald:600', 4.4, brown)
+            c.inkjet(x0 + 10, G + 120, 'MA/BB DE 11', 3.2, color='#3a2a6a')
+    c.finish(grain=0.4, fibre=False)
+    for i in range(1, 4):
+        c.crease([(i * 70, 0), (i * 70, 230)], 0.8, 0.6, 0.05)

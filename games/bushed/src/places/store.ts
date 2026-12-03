@@ -438,9 +438,10 @@ export async function buildStore(): Promise<Place> {
     const units: [number, number, string[][]][] = [
       // groceries: sacks low, cans and bottles at eye level, the small tins up top
       // (r7-pack: plus shelf-only stock: soups, evaporated milk, sardines, jam, fly dope, bait, seed packets)
-      [-2.6, 2.1, [['flour', 'sugar', 'potatoes', 'bannock_mix'], ['oats', 'rice', 'macaroni', 'peas', 'nuts'], ['beans', 'soup_pea', 'tomatoes', 'soup_veg', 'evap', 'oil', 'syrup', 'jam'], ['coffee', 'tea', 'sardines', 'labrador_tea', 'bouillon'], ['salt', 'pepper', 'baking_powder', 'cookies']]],
+      // r9-pack: + stew, tomato soup, corned beef, soda crackers, spaghetti, a dark-roast coffee
+      [-2.6, 2.1, [['flour', 'crackers', 'sugar', 'potatoes', 'bannock_mix'], ['oats', 'rice', 'spaghetti', 'macaroni', 'peas', 'nuts'], ['beans', 'stew', 'soup_pea', 'tomatoes', 'soup_tomato', 'corned_beef', 'soup_veg', 'evap', 'oil', 'syrup', 'jam'], ['coffee', 'tea', 'sardines', 'coffee_dark', 'labrador_tea', 'bouillon'], ['salt', 'pepper', 'baking_powder', 'cookies']]],
       // fresh: produce bins low, the cool shelf (eggs, milk, butter, cheese) and the butcher's case above
-      [0.1, 2.1, [['onions', 'carrots', 'garlic'], ['eggs', 'milk', 'butter', 'cheese'], ['bacon', 'ground_beef', 'sausage', 'lard'], ['beer', 'firestarter', 'dope', 'rope', 'worms'], ['kindling', 'matches', 'seeds_radish', 'batteries', 'seeds_pea', 'seeds_tomato']]],
+      [0.1, 2.1, [['onions', 'carrots', 'garlic'], ['eggs', 'milk', 'butter', 'cheese'], ['bacon', 'ground_beef', 'sausage', 'lard'], ['lamp_oil', 'firestarter', 'dope', 'coils', 'bar_oil', 'rope', 'worms'], ['kindling', 'matches', 'candles', 'seeds_radish', 'batteries', 'soap_box', 'seeds_pea', 'bandages', 'seeds_tomato']]], // r9-pack: camp and bush supplies
     ];
     for (const [z, len, rows] of units) {
       const x = -IX + 0.2, ry = Math.PI / 2;
@@ -462,7 +463,7 @@ export async function buildStore(): Promise<Place> {
       const x = gx + s * 0.22;
       shelfUnit(ms, rnd, x, gz, ry, len, 0.42, levels, s > 0);
       const fr = unitFrame(x, gz, ry);
-      const rows = s > 0 ? [['sleeping_bag', 'coal', 'charcoal'], ['backpack_big', 'axe_handle', 'iron_stock', 'tool_steel'], ['batteries', 'matches', 'file', 'shells']] : [['bundle'], ['bread', 'cookies', 'bannock_mix'], ['jerky', 'nuts', 'beer', 'jerky']]; // r7-pack: + shells, nuts
+      const rows = s > 0 ? [['sleeping_bag', 'coal', 'charcoal'], ['backpack_big', 'axe_handle', 'iron_stock', 'tool_steel'], ['batteries', 'matches', 'file', 'shells']] : [['bundle'], ['bread', 'crackers', 'cookies', 'bannock_mix'], ['jerky', 'nuts', 'beer', 'syrup', 'jerky']]; // r7-pack: + shells, nuts (r9-pack: + crackers, syrup)
       levels.forEach((y, i) => {
         fillRow(fr, y, len, 0.42, rows[i], shelfN * 31 + 11);
         anchors[`shelf_${shelfN}`] = anchor(fr, `shelf_${shelfN}`, 0, y, 0, 0);

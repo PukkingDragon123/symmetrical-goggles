@@ -231,7 +231,7 @@
     1.0,
     0.86
    ],
-   "used": "Le Bœuf Têtu jerky pouch"
+   "used": "Le Bœuf Têtu beef stew can (r9), Le Bœuf Têtu jerky pouch"
   },
   "cow": {
    "url": "https://openaccess-cdn.clevelandart.org/1954.866/1954.866_print.jpg",
@@ -246,7 +246,7 @@
     0.92,
     0.82
    ],
-   "used": "Laiterie Laurentide milk carton, evaporated milk"
+   "used": "Laurentide chocolate milk carton (r9), Laiterie Laurentide milk carton, evaporated milk"
   },
   "cow_lying": {
    "url": "https://openaccess-cdn.clevelandart.org/1974.9/1974.9_print.jpg",
@@ -396,7 +396,7 @@
     0.95,
     0.88
    ],
-   "used": "diced tomatoes can, tomato seeds"
+   "used": "Mère Gagnon tomato soup (r9), diced tomatoes can, tomato seeds"
   },
   "vegetables": {
    "url": "https://images.metmuseum.org/CRDImages/ad/original/DT63.jpg",
