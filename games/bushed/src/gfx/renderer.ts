@@ -305,6 +305,9 @@ export class Renderer {
           float maxT = min(dist, 150.0);
           float T = 1.0; vec3 S = vec3(0.0);
           float mistOn = uMist;
+          // dusty air only while the camera itself is indoors (a small interior cell seen from outside would glow as
+          // a lit ball in the open)
+          float dustOn = uDust * step(0.5, indoor(uCamPos));
           float N = float(uSteps);
           for (int i = 0; i < 32; i++) {
             if (i >= uSteps) break;
@@ -317,7 +320,7 @@ export class Renderer {
             float dm = mistOn > 0.001 ? mistOn * 0.0045 * mistAt(p, ind) : 0.0;
             vec3 Ls = uSunCol * phase * lit;
             // indoors: dusty air (drifting, uneven), so the low sun through a window stands in the room as a beam
-            float dust = ind > 0.0 ? uDust * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
+            float dust = ind > 0.0 && dustOn > 0.0 ? dustOn * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
             S += T * (air * Ls + dust * uSunCol * (phase * 0.7 + 0.05) * lit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
             T *= exp(-dm * dt);
           }
@@ -346,7 +349,7 @@ export class Renderer {
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
         uNear: { value: 0.1 }, uFar: { value: 1000 },
         uSunDir: G.uSunDir, uSunCol: G.uSunCol, uAmb: { value: new THREE.Color() }, uAir: { value: 1 }, uRes: { value: new THREE.Vector2() },
-        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.05 },
+        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.1 },
         uL: lightsU, uLC: lightsC, uLS: lightsS, uNL: { value: 0 }, uSteps: { value: 22 },
         uHoleC: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 0)) }, uHoleH: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1, -1, -1)) },
       },
@@ -889,7 +892,7 @@ export class Renderer {
           vec4 sc = uShadowMatrix * vec4(p, 1.0);
           sc.xyz /= sc.w;
           if (uShadowOn > 0.5 && sc.x > 0.001 && sc.y > 0.001 && sc.x < 0.999 && sc.y < 0.999 && sc.z < 1.0) lit = texture(tShadow, vec3(sc.xy, sc.z - 0.0015));
-          float amt = lit * mix(uOut, 1.0, indoor(p));
+          float amt = lit * mix(uOut, 1.0, indoor(p) * step(0.5, indoor(uCam)));
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           float dist = -mv.z;
           // they glint as they tumble

@@ -62,7 +62,9 @@ export class Survival {
     const comfort = 12 - this.clothing * 6 - moving * 5;
     const delta = (this.air - comfort) / 20;
     const rate = delta < 0 ? 0.012 * (1 + e.rain * 1.5 + e.wind) : 0.03;
-    this.warmth = Math.min(1, Math.max(0, this.warmth + delta * rate * dtGame * 60 / 60));
+    // r8-qa: rates are per game MINUTE (was per game second: standing still at the chopping block at dusk, 8 C, froze
+    // you to a blackout in about 90 real seconds in the prologue, and a 0 C night walk in about 12 s at the usual 30x)
+    this.warmth = Math.min(1, Math.max(0, this.warmth + delta * rate * dtGame / 60));
     // stamina regen: needs food and warmth
     const fed = Math.min(1, this.kcal / 900);
     const regen = 0.09 * (0.35 + 0.65 * fed) * (0.4 + 0.6 * this.warmth) * (moving > 0.7 ? 0.35 : 1);

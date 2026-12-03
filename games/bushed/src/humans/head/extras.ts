@@ -10,11 +10,17 @@ import { clothTile } from '../body/cloth';
 
 /** one draw per material: merge a group's meshes that share one (glasses rims and temples, a cap and its visor) */
 function mergeByMaterial(grp: THREE.Group): THREE.Group {
+  // r8-humans: a material with vertex colours gets white ones on the meshes that have none (else they draw black),
+  // and the colours survive the merge
+  for (const c of grp.children) {
+    const m = c as THREE.Mesh;
+    if (m.isMesh && !Array.isArray(m.material) && (m.material as THREE.MeshStandardMaterial).vertexColors && !m.geometry.attributes.color) m.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(m.geometry.attributes.position.count * 3).fill(1), 3));
+  }
   const by = new Map<THREE.Material, THREE.Mesh[]>();
   for (const c of grp.children) { const m = c as THREE.Mesh; if (m.isMesh && !Array.isArray(m.material)) { const l = by.get(m.material) || []; l.push(m); by.set(m.material, l); } }
   for (const [mat, list] of by) {
     if (list.length < 2) continue;
-    const geos = list.map((m) => { m.updateMatrix(); const g = m.geometry.index ? m.geometry : m.geometry; const c = g.clone(); c.applyMatrix4(m.matrix); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') c.deleteAttribute(k); if (!c.attributes.uv) c.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(c.attributes.position.count * 2), 2)); return c.index ? c : c; });
+    const geos = list.map((m) => { m.updateMatrix(); const g = m.geometry.index ? m.geometry : m.geometry; const c = g.clone(); c.applyMatrix4(m.matrix); for (const k of Object.keys(c.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'color') c.deleteAttribute(k); if (!c.attributes.uv) c.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(c.attributes.position.count * 2), 2)); return c.index ? c : c; });
     const merged = mergeGeometries(geos.map((g) => (g.index ? g : g)), false);
     if (!merged) continue;
     const one = new THREE.Mesh(merged, mat);
@@ -108,7 +114,7 @@ export function buildGlasses(spec: Glasses, f: GlassesFit, headJ: THREE.Vector3)
   grp.name = 'glasses';
   const reading = !!spec.chain || spec.kind === 'round';
   const frameMat = shared('glasses:frame:' + spec.col.join(','), () => new THREE.MeshStandardMaterial({ color: css(spec.col), metalness: 1, roughness: 0.32 }));
-  const lensMat = shared('glasses:lens', () => new THREE.MeshStandardMaterial({ color: 0xdfe8ea, metalness: 0.0, roughness: 0.03, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: 0.8 })); // r8-humans: less sky in the lenses (they read as white eyes in daylight)
+  const lensMat = shared('glasses:lens', () => new THREE.MeshStandardMaterial({ color: 0x8c989c, metalness: 0.0, roughness: 0.05, transparent: true, opacity: 0.1, depthWrite: false, envMapIntensity: 0.6 })); // r8-humans: less sky in the lenses (they read as white eyes in daylight)
   // lenses: small ovals in front of the eyes (readers sit low, down the nose)
   const w = reading ? 0.0205 : 0.023, h = reading ? 0.0135 : 0.017;
   const drop = reading ? 0.0075 : 0.002;
@@ -338,10 +344,10 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     // ball cap / hunting cap: a six-panel crown, a curved visor, (hunting cap) ear flaps
     // cotton twill for a ball cap, felted wool for a hunting cap (Poly Haven scans, tinted)
     const fab = kind === 'trapper' ? 'wool' : 'linen';
-    const mat = shared('hat:' + fab + ':' + col.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col), roughness: 0.9 }));
+    const mat = shared('hat:' + fab + ':vc:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col), roughness: 0.9, vertexColors: true }));
     const mat2 = shared('hat:' + fab + ':' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col2), roughness: 0.92 }));
     const puff = kind === 'trapper' ? 0.0022 : 0.0012;
-    const yTop = topY + (kind === 'cap' ? 0.006 : 0.012);
+    const yTop = topY + (kind === 'cap' ? 0.006 : 0.008); // r8-humans: a hunting cap's crown sits lower (was 0.012)
     // r8-humans: soft cloth, not a shell. The front panels stand up (a ball cap's front is nearly upright, its top
     // slopes away to the back; a hunting cap's crown is flatter all round), the six panels pillow out between their
     // seams and pinch in at them, and the cloth has a little give (a slow wobble) instead of a perfect dome
@@ -364,7 +370,20 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
       uvs.push(uvRow(t * 1.6, 6));
     }
     const top = V3(-headJ.x, yTop + 0.001 - headJ.y, f.zc - 0.004 - headJ.z);
-    const crown = new THREE.Mesh(lathe(rings, uvs, top, [0, 1.7]), mat);
+    const cg = lathe(rings, uvs, top, [0, 1.7]);
+    {
+      // r8-humans: the stitched seams between the panels and round the band, a shade darker (a hat, not a shell)
+      const cp = cg.attributes.position as THREE.BufferAttribute, cc = new Float32Array(cp.count * 3);
+      for (let i = 0; i < cp.count; i++) {
+        const x = cp.getX(i) + headJ.x, y = cp.getY(i) + headJ.y, z = cp.getZ(i) + headJ.z - f.zc;
+        const th = Math.atan2(x, z), d = Math.abs(((th / (Math.PI * 2 / seams)) % 1 + 1.5) % 1 - 0.5) * (Math.PI * 2 / seams);
+        const t = clamp((y - y0) / (yTop - y0), 0, 1);
+        const sh = (1 - 0.3 * Math.exp(-((d / 0.05) ** 2)) * (t < 0.97 ? 1 : 0)) * (1 - 0.18 * clamp(1 - (y - y0) / 0.01, 0, 1));
+        cc[i * 3] = cc[i * 3 + 1] = cc[i * 3 + 2] = sh;
+      }
+      cg.setAttribute('color', new THREE.BufferAttribute(cc, 3));
+    }
+    const crown = new THREE.Mesh(cg, mat);
     crown.castShadow = true; grp.add(crown);
     const btn = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), mat);
     btn.position.copy(top).add(V3(0, -0.001, 0)); grp.add(btn);

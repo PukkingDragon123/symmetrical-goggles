@@ -309,7 +309,10 @@ export class Game {
     this.reading = m;
     this.readAt = G.uTime.value; // r8-qa
     const a = this.arms as unknown as { setHeld(k: string, o?: THREE.Object3D, opts?: unknown): void } | null;
-    if (a) a.setHeld('read', m, { own: false }); else this.view.add(m);
+    // r8-qa: 'read' grips the sheet where the game puts it (own: false), so it has to be put somewhere: in front of the
+    // view camera (it was in no scene at all with arms on: the hands held up nothing and his note was never seen)
+    this.view.add(m);
+    if (a) a.setHeld('read', m, { own: false });
     this.sound('paper_rustle', undefined, 0.7);
   }
 
