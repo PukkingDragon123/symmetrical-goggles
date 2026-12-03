@@ -144,6 +144,7 @@ export class GrimoireModel {
     // ---- the face: a leather brow at the head of the spine, two goat eyes; and a third in the front cover
     this.buildFace(leather);
     this.buildCoverEye();
+    this.buildCoverMouth(lipM, gumM); // r8b-story
     this.object.add(this.face);
     // ---- the tongue
     const tg = new THREE.BufferGeometry();
@@ -470,6 +471,100 @@ export class GrimoireModel {
     this.coverEye = { holder, ball, lid, lower };
   }
 
+  // ------------------------------------------------------------------------------------------------ r8b-story: the cover mouth
+  // Below the tooled eye, a real mouth in the front board: fat stitched lips (the stitches it has mostly chewed
+  // through), a wet dark throat, two rows of yellowed teeth with one gold one. It mutters with the book shut, snaps
+  // when the book bites, and grins a little when it is pleased with itself.
+  private coverMouth: { holder: THREE.Group; jaw: THREE.Group; upper: THREE.Mesh; lower: THREE.Mesh; cavity: THREE.Mesh; open: number } | null = null;
+  private buildCoverMouth(lipM: THREE.Material, gumM: THREE.Material): void {
+    const v = 0.85, x = -(G + 0.5 * BW), z = -BH / 2 + v * BH;
+    const holder = new THREE.Group();
+    holder.position.set(x, -BT - 0.0004, z);
+    holder.rotation.x = Math.PI;              // out of the outer face; holder +z is toward the head
+    const HWm = 0.036;
+    const lipCurve = (upper: boolean) => {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16, u = t * 2 - 1;
+        // a cupid's bow on the upper lip; the lower one sags; both pull back at the corners
+        const bow = upper ? 0.0016 * Math.cos(u * Math.PI * 2.2) * (1 - u * u) : 0;
+        const zz = upper ? 0.0022 + bow - 0.0012 * u * u : -0.0022 - 0.0034 * (1 - u * u);
+        pts.push(new THREE.Vector3(u * HWm * (1 - 0.06 * (1 - u * u)), 0.0016 * (1 - u * u * 0.7), zz));
+      }
+      return new THREE.CatmullRomCurve3(pts);
+    };
+    const lipGeo = (upper: boolean) => {
+      const g = new THREE.TubeGeometry(lipCurve(upper), 40, 0.0042, 10, false);
+      // taper to the corners, fatter in the middle, a little lumpy
+      const p = g.attributes.position as THREE.BufferAttribute, c = lipCurve(upper), mid = new THREE.Vector3();
+      for (let i = 0; i < p.count; i++) {
+        const seg = Math.floor(i / 11), t = seg / 40;
+        c.getPointAt(Math.min(1, t), mid);
+        const k = 0.35 + 0.65 * Math.sin(Math.PI * t) * (1 + 0.08 * Math.sin(t * 37 + (upper ? 1 : 3)));
+        p.setXYZ(i, mid.x + (p.getX(i) - mid.x) * k, mid.y + (p.getY(i) - mid.y) * k * 0.8, mid.z + (p.getZ(i) - mid.z) * k * (upper ? 1 : 1.15));
+      }
+      g.computeVertexNormals();
+      return g;
+    };
+    const upper = new THREE.Mesh(lipGeo(true), lipM);
+    const jaw = new THREE.Group();
+    const lower = new THREE.Mesh(lipGeo(false), lipM);
+    jaw.add(lower);
+    // the throat: a dark wet hollow, deeper in the middle
+    const cav = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1c0607, roughness: 0.25, emissive: 0x160203, emissiveIntensity: 0.6 }));
+    cav.position.set(0, 0.0006, 0);
+    cav.scale.set(HWm * 0.93, 1, 0.0015);
+    // gums along both jaws
+    const gum = (upper: boolean) => { const m = new THREE.Mesh(new THREE.BoxGeometry(HWm * 1.6, 0.0016, 0.0032), gumM); m.position.set(0, 0.0012, upper ? 0.0012 : -0.0016); return m; };
+    // teeth: little crooked pegs, yellowed, one gold
+    const toothM = new THREE.MeshStandardMaterial({ color: 0xd6c8a2, roughness: 0.38 });
+    const goldM = new THREE.MeshStandardMaterial({ color: 0xc8a040, roughness: 0.25, metalness: 0.85 });
+    const teeth = (upper: boolean, parent: THREE.Object3D) => {
+      const n = 11;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n * 2 - 1, h = 0.0034 + 0.0016 * (1 - Math.abs(u)) + (i % 3 === 1 ? 0.0012 : 0);
+        const g = new THREE.ConeGeometry(0.0014 + 0.0006 * (1 - Math.abs(u)), h, 5);
+        g.rotateX(upper ? -Math.PI / 2 : Math.PI / 2);
+        const t = new THREE.Mesh(g, upper && i === 7 ? goldM : toothM);
+        t.position.set(u * HWm * 0.8, 0.0014, (upper ? 0.0012 : -0.0016) + (upper ? -h / 2 : h / 2) * 0.9);
+        t.rotation.set(hash2(i, upper ? 3 : 5) * 0.3 - 0.15, 0, hash2(i, 9) * 0.3 - 0.15);
+        parent.add(t);
+      }
+    };
+    teeth(true, holder); teeth(false, jaw);
+    holder.add(cav, gum(true), upper, jaw);
+    jaw.add(gum(false));
+    // the stitches it chewed through: a few still crossing, the rest hanging loose
+    const threadM = new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.8 });
+    for (let i = 0; i < 6; i++) {
+      const u = (i + 0.5) / 6 * 2 - 1, broken = i % 2 === 1;
+      const st = new THREE.Mesh(new THREE.CylinderGeometry(0.00045, 0.00045, broken ? 0.005 : 0.0095, 4), threadM);
+      st.position.set(u * HWm * 0.82, 0.0042, broken ? 0.0045 : 0);
+      st.rotation.set(Math.PI / 2 + (broken ? 0.5 : 0), 0, 0.25 * u);
+      (broken ? holder : jaw).add(st);
+      if (!broken) st.userData.stitch = true;
+    }
+    this.leftHalf.add(holder);
+    this.coverMouth = { holder, jaw, upper, lower, cavity: cav, open: 0 };
+  }
+  private updateCoverMouth(q: BookPose, o: number): void {
+    const m = this.coverMouth;
+    if (!m) return;
+    const shut = 1 - smooth(clamp01(o * 2.2));
+    // muttering (the jaw flap), a bite (snarl), a breath; only while the cover faces out
+    const want = shut * clamp01(q.jaw * 16 + q.snarl * 0.55 + 0.04 + 0.03 * Math.sin(q.time * 1.7));
+    m.open += (want - m.open) * 0.5;
+    const op = m.open;
+    m.jaw.position.set(0, 0.0004 * op, -0.0105 * op);
+    m.jaw.rotation.x = -0.25 * op;
+    m.cavity.scale.z = 0.0015 + 0.0072 * op;
+    m.cavity.position.z = -0.0045 * op;
+    m.upper.scale.set(1 - 0.08 * q.snarl, 1 + q.wag * 0.2 * Math.abs(Math.sin(q.time * 13)), 1);
+    m.upper.position.z = 0.0008 * q.snarl;
+    // the last stitches stretch with it and go slack again
+    for (const c of m.jaw.children) if (c.userData.stitch) { c.scale.y = 1 + op * 1.25; c.position.z = 0.0052 * op; }
+  }
+
   // ------------------------------------------------------------------------------------------------ tongue
   private tN = 30; private tR = 8;
   private initTongue(g: THREE.BufferGeometry): void {
@@ -696,6 +791,7 @@ export class GrimoireModel {
       ce.lid.rotation.set(0.15 + 2.25 * (1 - shut), 0, 0);
       ce.lower.rotation.set(1.3 + 0.45 * shut + q.squint * 0.3, 0, 0);
     }
+    this.updateCoverMouth(q, o); // r8b-story
     // tongue: hidden while the book is shut
     this.tongue.visible = o > 0.55;
     if (this.tongue.visible) this.shapeTongue(q);

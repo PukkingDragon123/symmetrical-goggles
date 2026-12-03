@@ -501,6 +501,7 @@ export class Game {
       this.mode = 'walk';
       hud.fadeTo(false, 3);
       hud.say('<i>You wake up on the porch wrapped in a smelly fur blanket that isn\'t yours.</i>', 5);
+      this.events.emit('blackout', { day: this.day }); // r8-qa: the prologue's night beat starts right away after one
     }, 4000);
   }
 

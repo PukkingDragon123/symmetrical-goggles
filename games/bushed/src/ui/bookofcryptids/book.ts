@@ -179,6 +179,9 @@ export class BookOfCryptids {
         before: (v) => ({ ...v, tasted: new Map([...v.tasted].filter(([k]) => k !== c)) }),
       });
       this.play('taste', 1.5);
+      // r8b-story: then it gnaws on the taste a while (three bites, the crunch of something that is not paper)
+      for (const [t, r] of [[1.55, 1.25], [1.95, 1.1], [2.4, 1.35]] as const) this.later(t, () => { this.play('chomp', 0.32); this.sfx('eat_crunch', 0.28, r); });
+      this.later(2.9, () => this.play('lick', 0.9));
     }
     this.invalidate();
     return true;
@@ -225,6 +228,7 @@ export class BookOfCryptids {
       this.grumbleIn = 14 + Math.random() * 20;
     } else {
       this.play('snap', 0.22);
+      this.readOut.clear(); // r8b-story
       this.holdUp = 0.42;
       this.turnT = null; this.turnQueue = [];
       this.writing = [];
@@ -246,6 +250,21 @@ export class BookOfCryptids {
 
   /** the first page of a cryptid's spread */
   spreadOf(id: string): number { const i = this.pages.findIndex((p) => p.k === 'plate' && p.id === id); return i < 0 ? this.page : i & ~1; }
+
+  // r8b-story: the Book reads its entries aloud, muttering, when you stop on one it has tasted (once each time it is
+  // open, not while you are flipping, not over its own writing)
+  private readOut = new Set<string>();
+  private readAloud(): void {
+    if (this.turnQueue.length || this.flipTo !== null || this.writing.length || this.pendingWrites.length) return;
+    const pg = this.pages[this.page], pr = this.pages[this.page + 1];
+    const id = (pg && 'id' in pg && pg.k === 'plate' ? pg.id : pr && 'id' in pr && pr.k === 'plate' ? pr.id : null) as string | null;
+    if (!id || !this.tasted.has(id) || this.readOut.has(id) || this.speakT > 0) return;
+    const e = this.list.find((x) => x.id === id);
+    if (!e) return;
+    this.readOut.add(id);
+    const lead = pick([`${e.name}.`, `Mm. ${e.name}.`, `Plate ${e.plate}. ${e.name}.`, `${e.name}. I remember this one.`]);
+    this.later(0.55, () => { if (this.openFlag) this.say(`${lead} ${e.taste}`, Math.min(9, 2.4 + (lead + ' ' + e.taste).split(/\s+/).length * 0.33)); });
+  }
 
   /** make the Book speak (its line floats above it) */
   say(text: string, dur?: number): void {
@@ -421,7 +440,7 @@ export class BookOfCryptids {
       if (d > 0) { this.show('L', this.page); this.show('R', this.page + 3); }
       else { this.show('L', this.page - 2); this.show('R', this.page + 1); }
       q.turn = d > 0 ? this.turnT : 1 - this.turnT;
-      if (this.turnT >= 1) { this.page += d * 2; this.turnT = null; q.turn = null; this.shown.L = this.shown.R = -1; }
+      if (this.turnT >= 1) { this.page += d * 2; this.turnT = null; q.turn = null; this.shown.L = this.shown.R = -1; this.readAloud(); }
     } else {
       q.turn = null;
       this.startWriting();

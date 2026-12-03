@@ -23,6 +23,8 @@ DL, WORK = argv[1], argv[2]
 OUT = argv[3] if STAGE == 'build' else None
 KINDS = argv[4:] if STAGE == 'build' else argv[3:]
 BAKED = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', 'public', 'assets', 'models', 'creatures', 'cryptids', 'baked')
+# the rig to fit: the original baked glb (OLDRIG: a folder holding a copy, once the baked dir has the new build)
+OLDRIG = os.environ.get('OLDRIG', BAKED)
 
 SPEC = {
     # uid: the source; fwd: its forward axis (after the glTF import); norm: the axis normalised to 1 ('y' length,
@@ -187,7 +189,7 @@ if STAGE == 'prep':
 # `repose`: (bone, chain child) pairs posed onto the old rig's directions. `nodeform`: bones left without weights.
 LM = {
     # a chimpanzee in T-pose (height 1): Bigfoot's long-haired ape
-    'bigfoot': dict(ref=('head', 'footL'), eyes=(0.027, -0.126, 0.904), eye_r=0.0055, nodeform=('eye', 'lid', 'brow', 'lip', 'jaw'),
+    'bigfoot': dict(ref=('head', 'footL'), height=2.7, eyes=(0.027, -0.126, 0.904), eye_r=0.0055, nodeform=('eye', 'lid', 'brow', 'lip', 'jaw'),
                     fur=lambda lum: np.clip((0.25 - lum) / 0.07, 0, 1), fur_len=0.26, fur_dens=0.65, rough=0.8, eye_dir='-y',
                     bones={'hips': (0.06, 0.44), 'spine': (0.055, 0.56), 'chest': (0.045, 0.66), 'neck': (0.0, 0.77), 'head': (-0.03, 0.84),
                            'eyeL': (0.027, -0.126, 0.904),
@@ -195,7 +197,8 @@ LM = {
                            'fing2L': (0.70, -0.035, 0.733), 'thumbL': (0.623, -0.055, 0.725),
                            'thighL': (0.08, 0.06, 0.43), 'shinL': (0.09, 0.066, 0.21), 'footL': (0.10, 0.08, 0.055), 'toesL': (0.10, -0.06, 0.012)}),
     # a stoat (length 1, tail included), recoloured to its winter ermine coat
-    'wasset': dict(ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.009, nodeform=('eye', 'jaw'), recolor=None, fur=True, fur_len=0.24, fur_dens=0.7, rough=0.85, eye_dir='x',
+    'wasset': dict(ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.013,
+                   face=dict(nose_x=0.012, nose_r=0.011, pad_r=0.03, bare=0.011, thin=0.035, head=0.13, nose_col=(0.17, 0.10, 0.10)), nodeform=('eye', 'jaw'), recolor=None, fur=True, fur_len=0.24, fur_dens=0.7, rough=0.85, eye_dir='x',
                    bones={'root': (-0.015, 0.23), 'back': (0.08, 0.22), 'hips': (0.157, 0.17), 'tail1': (0.25, 0.095), 'tail2': (0.35, 0.125), 'tail3': (0.435, 0.15),
                           'chest': (-0.16, 0.20), 'neck': (-0.236, 0.26), 'neck2': (-0.28, 0.28), 'head': (-0.34, 0.30), 'jaw': (-0.455, 0.27),
                           'eyeL': (0.029, -0.427, 0.31), 'earL': (0.054, -0.35, 0.335),
@@ -225,7 +228,7 @@ def side(name):
 def build(kind):
     S, L = SPEC[kind], LM[kind]
     C.reset()
-    old_arm, old_meshes, _ = C.load(os.path.join(BAKED, kind + '.glb'))
+    old_arm, old_meshes, _ = C.load(os.path.join(OLDRIG, kind + '.glb'))
     W = old_arm.matrix_world
     ORDER = [b.name for b in old_arm.data.bones]
     J0 = {b.name: np.array(W @ b.head_local) for b in old_arm.data.bones}
@@ -303,6 +306,8 @@ def build(kind):
         eye = L['reshape'](eye[None].astype(np.float64))[0]
     a, b = L['ref']
     s = float(np.linalg.norm(J0[a] - J0[b]) / np.linalg.norm(ctrl[a] - ctrl[b]))
+    if L.get('height'):   # a set standing height instead (metres)
+        Pz = mesh_points(o)[:, 2]; s = float(L['height'] / (Pz.max() - Pz.min()))
     names = [n for n in ctrl if n in J0]
     C1 = np.array([ctrl[n] for n in names]) * s; C0 = np.array([J0[n] for n in names])
     t = np.array([0.0, float((C0[:, 1] - C1[:, 1]).mean()), 0.0])
@@ -419,6 +424,22 @@ def pages(kind, ao, o, eye, s):
     print(kind, 'eye faces', len(efaces))
     rc = L.get('recolor')
     fur = {}
+    # the face (`face`: radii in prep units): a wet dark nose on the snout tip, whisker pads, and the fur kept off the
+    # eyes and muzzle (thin round them, short on the head) so the close-up reads as a face, not a ball of fluff
+    F = L.get('face')
+    rings = []
+    if F:
+        Pc = np.array([o.matrix_world @ p.center for p in o.data.polygons])
+        mid = np.abs(Pw[:, 0]) < F['nose_x'] * s
+        nose = Pw[mid][np.argmin(Pw[mid][:, 1])]
+        dn = np.linalg.norm(Pc - nose, axis=1)
+        de = np.min([np.linalg.norm(Pc - np.array(e), axis=1) for e in E], axis=0)
+        dd = np.minimum(dn, de)
+        nf = np.where(dn < F['nose_r'] * s)[0].tolist()
+        wp = np.where((dn >= F['nose_r'] * s) & (dn < F['pad_r'] * s) & (np.abs(Pc[:, 0]) > F['nose_r'] * 0.6 * s))[0].tolist()
+        rings = [(np.where(dd < F['bare'] * s)[0].tolist(), 0.0, 0.3), (np.where((dd >= F['bare'] * s) & (dd < F['thin'] * s))[0].tolist(), 0.6, 0.45),
+                 (np.where((dd >= F['thin'] * s) & (dn < F['head'] * s))[0].tolist(), 0.8, 0.6)]
+        print(kind, 'nose at', nose.round(3), 'nose faces', len(nf), 'pad faces', len(wp))
 
     def post(col, sd, nrm):
         lum0 = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
@@ -427,12 +448,22 @@ def pages(kind, ao, o, eye, s):
         sd[..., 0][em] = 1.0
         col[..., :3][em] = np.minimum(col[..., :3][em] * 0.4, 0.06)
         sd[..., 1][em] = 0.2
+        if F:
+            nm = C.raster_faces(o, nf, T, T); pm = C.raster_faces(o, wp, T, T)
+            l0 = lum0[nm][..., None]
+            col[..., :3][nm] = np.array(F['nose_col'], np.float32) * np.clip(l0 / max(1e-3, float(l0.mean())), 0.7, 1.3)
+            sd[..., 1][nm] = 0.25
+            col[..., :3][pm] *= 0.8
+            if rings:
+                bm = C.raster_faces(o, rings[0][0], T, T) & ~em & ~nm; col[..., :3][bm] *= 0.82
         f = np.zeros((T, T, 4), np.float32)
         if L.get('fur'):
             dens = L['fur'](lum0) if callable(L['fur']) else np.ones_like(lum0)
             if skin is not None:
                 dens = dens * (1 - skin)
             f[..., 0] = dens * L.get('fur_dens', 0.8); f[..., 1] = L.get('fur_len', 0.35); f[..., 2] = 0.75; f[..., 3] = 0.5
+            for faces, kd, kl in rings:
+                m_ = C.raster_faces(o, faces, T, T); f[..., 0][m_] *= kd; f[..., 1][m_] *= kl
             f[..., 0][em] = 0
         fur['a'] = f
 
@@ -443,15 +474,21 @@ def pages(kind, ao, o, eye, s):
 
 
 def recolor_winter(o, col, T):
-    """the snow wasset: a stoat in its winter coat (ermine): white with the photographed fur's light and shade (and
-    cool grey in its creases), the dark features (eyes, nose, lip line, whisker pads) kept dark; the black tail tip"""
+    """the snow wasset: a stoat in its winter coat (ermine). White where the summer coat was white (throat, belly),
+    a warm cream where it was brown (back, flanks, crown), cool grey in the creases; the photographed strands kept as
+    detail (the luminance over its blur); the dark eyes and lip line kept dark; the black tail tip"""
     lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
     ref = max(1e-3, float(np.percentile(lum[lum > 0.02], 60)))
-    k = np.clip(lum / ref, 0.2, 1.35)
-    white = np.array([0.92, 0.915, 0.89], np.float32); grey = np.array([0.55, 0.57, 0.60], np.float32)
-    shade = ss(0.3, 1.0, k)[..., None]
-    coat = grey * (1 - shade) + white * shade
-    coat = coat * (0.62 + 0.38 * k[..., None])
+    k = np.clip(lum / ref, 0.2, 1.6)
+    r = 6; c = np.cumsum(np.cumsum(np.pad(lum, r, mode='edge'), 0), 1); c = np.pad(c, ((1, 0), (1, 0)))
+    n = 2 * r + 1; bl = (c[n:, n:] - c[:-n, n:] - c[n:, :-n] + c[:-n, :-n]) / (n * n)
+    det = np.clip(lum / np.maximum(bl, 1e-3), 0.55, 1.45)[..., None]
+    white = np.array([0.93, 0.925, 0.90], np.float32); cream = np.array([0.80, 0.75, 0.62], np.float32)
+    grey = np.array([0.50, 0.52, 0.55], np.float32)
+    kb = ss(0.25, 0.6, np.clip(bl / ref, 0, 2))[..., None]          # creases and shadowed fur: grey
+    kw = ss(0.9, 1.25, np.clip(bl / ref, 0, 2))[..., None]          # the white parts of the summer coat
+    coat = grey * (1 - kb) + (cream * (1 - kw) + white * kw) * kb
+    coat = coat * det ** 0.9
     dark = 1 - ss(0.07, 0.16, lum)                       # the scan's own dark eyes, nose and lip line
     col[..., :3] = np.clip(coat * (1 - dark[..., None]) + np.array([0.05, 0.045, 0.045], np.float32) * dark[..., None], 0, 1)
     P = np.array([o.matrix_world @ p.center for p in o.data.polygons])

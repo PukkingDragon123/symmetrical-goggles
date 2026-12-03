@@ -9,6 +9,7 @@ import { anchorPos } from './flow';
 import { input } from '../core/input';
 import { debris } from '../gfx/particles';
 import { WoodPiece } from '../chop/wood';
+import { prologue } from './stories/prologue'; // r8-qa
 
 const think = (t: string, s = 3) => hud.say(`<i>${t}</i>`, s);
 
@@ -39,7 +40,7 @@ export class CabinPlay {
     const g = this.g;
     switch (name) {
       case 'stove_door':
-        this.stoveOpen = !this.stoveOpen;
+        this.stoveOpen = !g.stove.doorOpen; // r8-qa: the game's stove is the one source of truth (the leaf follows it)
         g.sound(this.stoveOpen ? 'stove_open' : 'stove_close', anchorPos(g, 'stove', ctx.point), 0.8);
         g.stove.doorOpen = this.stoveOpen;
         break;
@@ -65,7 +66,7 @@ export class CabinPlay {
     const g = this.g, s = g.stove;
     const at = anchorPos(g, 'stove_fire', ctx.point);
     const p = this.carriedPiece();
-    if (!this.stoveOpen) { this.stoveOpen = true; g.stove.doorOpen = true; g.sound('stove_open', at, 0.8); }
+    if (!g.stove.doorOpen) { this.stoveOpen = true; g.stove.doorOpen = true; g.sound('stove_open', at, 0.8); } // r8-qa
     if (p) {
       g.hands.consumeCarried();
       g.chop.removePiece(p);
@@ -137,6 +138,12 @@ export class CabinPlay {
 
   private sleep(): void {
     const g = this.g;
+    // r8-qa: the prologue's first night isn't over till the hound is fed (sleeping through it left the hound beat
+    // hanging into the morning and the bunk's own beat unarmed)
+    if (prologue.beat !== 'off' && prologue.beat !== 'done' && !g.flags.has('hound_fed')) {
+      think(prologue.beat === 'night' ? 'Not yet. The dog\'s still out there.' : 'Not yet. Wood, fire, supper first.', 3);
+      return;
+    }
     if (g.hour > 6 && g.hour < 20.5) { think('Not tired yet. There\'s daylight left.'); return; }
     if (g.stove.lit === false && g.stove.roomTemp < 8) think('Cold in here. Should light the stove first...', 2.5);
     g.mode = 'sleep';

@@ -116,6 +116,12 @@ export const VOICES: Record<string, VoicePreset> = {
   boogle: man({ label: 'Boog (Boogle Maps): big, soft, sing-song, through a phone speaker; a word sometimes skips', f0: 92, fs: 0.8, rate: 0.98,
     breath: 0.1, jitter: 0.012, shimmer: 0.07, creak: 0.3, oq: 0.6, tilt: 0.3, drift: 0.55, driftRate: 0.9, tune: 1.45, radio: true, warm: 4, gain: 2,
     wrong: W({ drag: 0.3, stutter: 0.12, reverseTail: 0.12, double: 0.08, glitch: 0.28, pause: 0.15, lilt: 0.65, sag: 0.18 }) }),
+  // r8b-story: the Book of Cryptids, a leather mouth reading aloud: low, close and wet, lips smacking between words,
+  // a whisper riding under it a beat late; clear enough to follow, wrong enough to put down
+  book: thing({ label: 'The Book of Cryptids: an old leather mouth, close and wet, a whisper under it, lips smacking', f0: 98, fs: 0.88, rate: 0.84,
+    breath: 0.26, jitter: 0.02, shimmer: 0.12, creak: 0.95, drift: 0.7, driftRate: 0.8, tune: 0.75,
+    wrong: W({ drag: 0.35, stutter: 0.12, reverseTail: 0.25, double: 0.6, glitch: 0, pause: 0.3, lilt: 0.35, sag: 0.3 }),
+    cryptid: { layers: 0.3, sub: 0.55, clicks: 0.95, growl: 0.25, whistle: 0, wet: 0.8, backwards: 0 } }),
   // ---------------------------------------------------------------- the things in the bush
   cryptid: thing({ label: 'Generic cryptid: layered, sub-octave, wet', cryptid: { layers: 0.6, sub: 0.8, clicks: 0.6, growl: 0.5, whistle: 0, wet: 0.5, backwards: 0.2 } }),
   hodag: thing({ label: 'Hodag: a bull in a barrel, wet snorts', f0: 66, fs: 0.66, cryptid: { layers: 0.4, sub: 1, clicks: 0.5, growl: 0.9, whistle: 0, wet: 0.7, backwards: 0.1 } }),
@@ -158,6 +164,7 @@ const ALIAS: Record<string, string> = {
   grandpa: 'grandpa', 'grand-père': 'grandpa', granddad: 'grandpa', 'old man': 'grandpa', cktl: 'radio', cklk: 'radio', 'cklk 98.1': 'radio', radio: 'radio',
   caller: 'radio', 'rémi': 'radio', remi: 'radio',
   boog: 'boogle', 'boogle maps': 'boogle', // r7-opening
+  'the book': 'book', 'book of cryptids': 'book', // r8b-story
 };
 
 /** a stable preset for any speaker id or display name (unknown people get a hashed variation of a plain voice) */

@@ -83,6 +83,9 @@ export const prologue: { beat: string; note: THREE.Object3D | null } = { beat: '
 export async function runPrologue(game: Game, d: Director): Promise<void> {
   (window as unknown as { __prologue: unknown }).__prologue = prologue;
   prologue.beat = 'shop';
+  // r8-qa: a blackout (cold, exhaustion) wakes you on the porch at 7:30: the night beat doesn't then wait a whole day
+  let blackedOut = false;
+  game.events.on('blackout', () => { blackedOut = true; });
   installObjectives(game);
   game.flags.add('opening_seen');
   game.journal.sawCritter('hound');
@@ -264,7 +267,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   prologue.beat = 'night';
   game.timeScale = 40;
   setObjective({ id: 'intro:night', kicker: 'The first night', text: 'Keep the fire up. Night\'s coming on.', target: stoveObj, reach: 3 });
-  await d.until(() => game.hour > 20.4 || game.hour < 5);
+  await d.until(() => game.hour > 20.4 || game.hour < 5 || blackedOut); // r8-qa: or straight on after a blackout
   // it comes when you go out to the woodpile (no waiting forever indoors: the growl brings you out)
   await d.either(() => !game.indoors, 50);
   game.events.emit('intro_hound');

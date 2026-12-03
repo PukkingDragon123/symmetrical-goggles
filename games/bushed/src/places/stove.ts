@@ -218,6 +218,8 @@ function fireAndControls(group: THREE.Group, body: THREE.Object3D, doorPivot: TH
 
   let t = 0;
   let doorOpen = 0, doorTarget = 0;
+  // r8-qa: the game's stove state, once CabinPlay has tagged the cabin's objects with the game (cabinplay.attach)
+  const gameStove = (): { doorOpen: boolean } | null => (doorPivot.userData.game as { stove?: { doorOpen: boolean } } | undefined)?.stove ?? null;
   const st: Stove = {
     group, light, door, fire, top, level: 0.7,
     setFire(level: number) { st.level = Math.max(0, Math.min(1, level)); },
@@ -230,14 +232,19 @@ function fireAndControls(group: THREE.Group, body: THREE.Object3D, doorPivot: TH
       emberMat.emissiveIntensity = (0.25 + lv * 1.6) * (0.9 + 0.1 * Math.sin(t * 2.3));
       fl1.userData.tick(dt, lv); fl2.userData.tick(dt, lv * 0.9); fl3.userData.tick(dt, lv * 0.8);
       light.intensity = (0.4 + 5.5 * lv) * f * (1 + doorOpen * 0.8);
+      // r8-qa: in the cabin the game's stove is the one source of truth for the door (CabinPlay opens it when you feed
+      // the fire, the cooking station and E toggle it): the leaf follows it instead of keeping its own state
+      const gs = gameStove();
+      if (gs) doorTarget = gs.doorOpen ? 1 : 0;
       doorOpen += (doorTarget - doorOpen) * Math.min(1, dt * 6);
       doorPivot.rotation.y = -doorOpen * 1.9;
     },
   };
   registerInteractable(doorPivot, {
     kind: 'stove',
-    label: () => (doorTarget > 0 ? 'Close the stove' : 'Open the stove'),
-    use: (ctx) => { doorTarget = doorTarget > 0 ? 0 : 1; ctx.game?.placeAction?.('stove_door', ctx); },
+    label: () => ((gameStove()?.doorOpen ?? doorTarget > 0) ? 'Close the stove' : 'Open the stove'),
+    // r8-qa: the cabin's stove: the game toggles the door and the leaf follows (update); any other stove keeps its own
+    use: (ctx) => { if (!gameStove()) doorTarget = doorTarget > 0 ? 0 : 1; ctx.game?.placeAction?.('stove_door', ctx); },
     alt: (ctx) => ctx.game?.placeAction?.('stove_feed', ctx),
     altLabel: () => 'Feed the fire',
   });

@@ -282,7 +282,14 @@ async function boot() {
     };
     if (critters.hound) applyHound(); else void later.task('creatures').then(applyHound);
     game.flags.add('free');
-    game.player.teleport(SPOTS.cabin.x + 2, null, SPOTS.cabin.z + 4);
+    // r8-qa: on the porch boards in front of his door, facing out over the yard (was beside the cabin wall, any way)
+    const porch = game.cabin?.anchors?.porch as THREE.Object3D | undefined;
+    if (porch) {
+      const at = porch.getWorldPosition(new THREE.Vector3());
+      const out = new THREE.Vector3(0, 0, 1).applyQuaternion(porch.getWorldQuaternion(new THREE.Quaternion()));
+      game.player.teleport(at.x, at.y, at.z, Math.atan2(-out.x, -out.z));
+      game.player.pitch = -0.05;
+    } else game.player.teleport(SPOTS.cabin.x + 2, null, SPOTS.cabin.z + 4);
     game.mode = 'walk';
     hud.fadeTo(false, 2);
   } else {
