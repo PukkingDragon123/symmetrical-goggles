@@ -592,6 +592,43 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
       const k = below(y), t = Math.pow(k, 0.75);
       return t * (0.0075 * Math.sin(u * Math.PI * 2 * 3.2 + 0.7 + k * 0.9) + 0.0035 * Math.sin(u * Math.PI * 2 * 6.7 + 2.2 - k * 1.3)) * (1 - 0.35 * Math.abs(u * 2) ** 3);
     };
+    // r8-humans: the apron lies ON the clothes as they are drawn (every layer's dressed surface, not the body plus a
+    // thickness): a 1 cm grid of the outermost dressed z over the front, and a push-out for the straps and the tie.
+    // Before, the bib's sides, the waist and the neck straps dipped under a thick jacket or cardigan and showed
+    // through it as irregular pale patches under the store lamps
+    const HM = 0.01, hx0 = -0.4, hy0 = yHem - 0.1, hnx = 80, hny = Math.ceil((P.neckBase + 0.15 - hy0) / HM);
+    const hz = new Float32Array(hnx * hny).fill(-1);
+    const dressed: number[] = [];
+    for (let t = 0; t < NT; t++) {
+      const q = Q[tl[t].key];
+      if (!q) continue;
+      for (let k = 0; k < 3; k++) {
+        const i = tris[t * 3 + k], x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2];
+        if (y < hy0 || vr[i] === 'hand' || vr[i] === 'foot') continue;
+        if (y > yWaist - 0.12) dressed.push(x, y, z);
+        const cx = Math.floor((x - hx0) / HM), cy = Math.floor((y - hy0) / HM);
+        if (cx >= 0 && cx < hnx && cy >= 0 && cy < hny && z > hz[cy * hnx + cx]) hz[cy * hnx + cx] = z;
+      }
+    }
+    const frontAt = (x: number, y: number) => {
+      const cx = Math.floor((x - hx0) / HM), cy = Math.floor((y - hy0) / HM);
+      let z = -1;
+      for (let j = cy - 2; j <= cy + 2; j++) for (let i = cx - 2; i <= cx + 2; i++) if (i >= 0 && i < hnx && j >= 0 && j < hny) z = Math.max(z, hz[j * hnx + i]);
+      return z;
+    };
+    /** push p out along o until it clears every dressed point within 2.5 cm of that line (plus a margin) */
+    const clearOf = (p: THREE.Vector3, o: THREE.Vector3, margin = 0.005) => {
+      let need = -Infinity;
+      for (let k = 0; k < dressed.length; k += 3) {
+        const dx = dressed[k] - p.x, dy = dressed[k + 1] - p.y, dz = dressed[k + 2] - p.z;
+        const al = dx * o.x + dy * o.y + dz * o.z;
+        if (al < -0.06 || al > 0.08) continue;
+        const lx = dx - o.x * al, ly = dy - o.y * al, lz = dz - o.z * al;
+        if (lx * lx + ly * ly + lz * lz < 0.025 * 0.025 && al > need) need = al;
+      }
+      if (need + margin > 0) p.addScaledVector(o, need + margin);
+      return p;
+    };
     const zAt = (y: number) => {
       const fy = clamp((rowsY[0] - y) / span, 0, 1) * (rowsY.length - 1), r0 = Math.floor(fy), r1 = Math.min(rowsY.length - 1, r0 + 1);
       return zf[r0] + (zf[r1] - zf[r0]) * (fy - r0);
@@ -605,7 +642,8 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
       const half = halfAt(y) * (1 - 0.28 * gth), x = u * 2 * half;
       const curve = (y > yWaist ? 0.03 : 0.06 + 0.045 * gth) * (u * 2) ** 2;
       const flare = 0.012 * below(y) ** 3;
-      return out.set(x, y, zAt(y) + 0.007 - curve + flare + fold(u, y));
+      const zf0 = frontAt(x, y);
+      return out.set(x, y, Math.max(zAt(y) + 0.007 - curve + flare + fold(u, y), zf0 > 0 ? zf0 + 0.006 : -1));
     };
     const grid: THREE.Vector3[][] = rowsY.map((y) => Array.from({ length: CC + 1 }, (_, c) => apronAt(c / CC - 0.5, y)));
     const nrmAt = (u: number, y: number) => {
@@ -673,6 +711,7 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
         const rad = pts.map((p) => Math.hypot(p.x, p.z)), med = [...rad].sort((a, b) => a - b)[rad.length >> 1];
         for (let k = pts.length - 1; k >= 0; k--) if (rad[k] > med * 1.3) { pts.splice(k, 1); outs.splice(k, 1); }
       }
+      for (let k = 0; k < pts.length; k++) clearOf(pts[k], outs[k], 0.003); // r8-humans: on the coat, not through it
       if (pts.length > 3) strip(pts, outs, 0.016, m, 0.9, () => [[BONE_INDEX.hips, 1]]);
       const back = pts[Math.floor(pts.length / 2)];
       if (back) for (const s of [-1, 1]) {
@@ -683,8 +722,12 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     // the neck strap from the bib's corners round the back of the neck
     for (const sx of [1, -1]) {
       const a = grid[0][sx > 0 ? CC : 0];
-      const pts = [a, V(sx * 0.07, P.shoulderY + 0.01, 0.02), V(sx * 0.06, P.neckBase + 0.01, zNeck - 0.02), V(0, P.neckBase + 0.005, zNeck - 0.055)];
-      const outs = [V(0, 0, 1), V(0, 1, 0.5).normalize(), V(sx, 0.5, -0.5).normalize(), V(0, 0.2, -1).normalize()];
+      const ctrl = [a, V(sx * 0.07, P.shoulderY + 0.01, 0.02), V(sx * 0.06, P.neckBase + 0.01, zNeck - 0.02), V(0, P.neckBase + 0.005, zNeck - 0.055)];
+      // (r8-humans: 14 points along it, each out of the collar and the coat by its own outward direction)
+      const ctr = V(0, P.shoulderY - 0.06, zNeck - 0.03);
+      const pts = new THREE.CatmullRomCurve3(ctrl).getPoints(13);
+      const outs = pts.map((q, k) => (k === 0 ? V(0, 0, 1) : q.clone().sub(ctr).normalize()));
+      for (let k = 1; k < pts.length; k++) clearOf(pts[k], outs[k], 0.004);
       strip(pts, outs, 0.016, m, 0.95);
     }
   }
