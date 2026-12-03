@@ -79,6 +79,8 @@ function partsGG(look: HumanLook): Parts {
   const sleeves = cutArms(human, { armL: bi('uarmL'), foreL: bi('ftwL'), armR: bi('uarmR'), foreR: bi('ftwR') }, human.P.wristY);
   const mat = wetMaterial(human.mat);
   mat.name = 'fp_sleeves';
+  // GG FPBody: a little fill light of their own so your arms always read (the dark sides stay warm, not grey)
+  Object.assign(mat, { emissive: new THREE.Color(0xffffff), emissiveMap: human.tex, emissiveIntensity: 0.12 });
   // the forearm is an open tube at the wrist now (its cap would show as a dark disc round a bent wrist): the inside
   // of the cuff shows instead
   mat.side = THREE.DoubleSide;
@@ -86,7 +88,7 @@ function partsGG(look: HumanLook): Parts {
   const skin = spec.skin as RGB;
   const skinSw = swatch('skin', skin, 0.91, 0.7);
   const hands = handGeometry(dims, byName, bones, { base: skin, palm: mixc(skin, [236, 170, 160], 0.18), nail: mixc(skin, [246, 214, 206], 0.45), knuckle: mixc(skin, [150, 70, 60], 0.12) }, null);
-  const skinMat = handMat('fp_skin', skinSw, 0.8);
+  const skinMat = handMat('fp_skin', skinSw, 0.8, 0.13);
   let gloves: THREE.BufferGeometry | null = null, gloveMat: THREE.Material | null = null;
   if (gl) {
     // GG's glovePx: leather (or knit) on the photo of it, the palm side worn paler, a darker cuff
@@ -94,7 +96,7 @@ function partsGG(look: HumanLook): Parts {
     const gsw = swatch(gl.kind === 'knit' ? 'knit' : 'leather', col, 0.9, 2.2);
     gloves = handGeometry(dims, byName, bones, { base: col, palm: mixc(col, [235, 210, 170], 0.15).map((v) => v * 1.04) as RGB, nail: col, knuckle: mixc(col, [40, 30, 24], 0.18) },
       { col: cuff, ...wristSize(sleeves, bi('ftwL'), dims.rest.handL, Math.max(0.012, human.P.H * 0.008) + 0.008) }, 1.03);
-    gloveMat = handMat('fp_glove', gsw, 0.88);
+    gloveMat = handMat('fp_glove', gsw, 0.88, 0.12);
   }
   return { human, dims, sleeves, hands, gloves, skinMat, gloveMat, mat, fist: new THREE.Vector3(FIST_C[0] * dims.hand, FIST_C[1] * dims.hand, FIST_C[2] * dims.hand) };
 }
@@ -203,9 +205,10 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
   return t;
 }
 
-function handMat(name: string, map: THREE.Texture, roughness: number): THREE.MeshStandardMaterial {
-  // the NPCs' GG material (MeshStandardMaterial, matte), the per-facet tints in the vertex colours
-  const m = wetMaterial(new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness, metalness: 0 }));
+function handMat(name: string, map: THREE.Texture, roughness: number, fill: number): THREE.MeshStandardMaterial {
+  // the NPCs' GG material (MeshStandardMaterial, matte), the per-facet tints in the vertex colours; GG FPBody's little
+  // fill light of their own (emissive from the same swatch) so the hands always read, even in the dark
+  const m = wetMaterial(new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: fill }));
   m.name = name;
   return m;
 }
