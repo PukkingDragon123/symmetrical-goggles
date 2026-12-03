@@ -39,14 +39,18 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
     for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (X(at(m), zf) > xs) lo = m; else hi = m; }
     return at((lo + hi) / 2);
   };
+  let sideY0 = Infinity; // r9b-humans: the lowest the side shell (which wraps the back too) reaches
   const sides = (th: number, y0: number, y1: number, zf: number, flare = 0, open = false) => {
-    if (y0 >= P.noseY) { add('hairSide', 'head', 'hair', y0, y1, shell(y0, th * 0.45 * (1 + 2 * flare), zf), shell(y1, open ? -0.003 : th, zf), { ch: 0.3, caps: 'none' }); return; } // r9b-humans: thin at the lower edge (no helmet rim)
+    if (y0 >= P.noseY) { sideY0 = y0; add('hairSide', 'head', 'hair', y0, y1, shell(y0, th * 0.45 * (1 + 2 * flare), zf), shell(y1, open ? -0.003 : th, zf), { ch: 0.3, caps: 'none' }); return; } // r9b-humans: thin at the lower edge (no helmet rim)
     // hair hanging below the skull (long, bob): the old pair of slabs (a closed shell would cross the throat)
     const zb = P.hcz - P.hd - th * 0.6, mid = (zf + zb) / 2, hz = (zf - zb) / 2;
     const x0 = cs(P, y0)[2], x1 = cs(P, y1)[2];
     add('hairSide', 'head', 'hair', y0, y1, [x0 + th * (0.5 + flare) - 0.004, mid, th * (0.5 + flare) + 0.004, hz], [x1 + th * 0.5 - 0.004, mid, th * 0.5 + 0.004, hz], { ch: 0.3, mirror: true, caps: 'bot' });
   };
   const back = (th: number, y0: number, y1: number, w = 1, flare = 0) => {
+    // r9b-humans: the side shell already wraps the back of the head: the back piece only covers the nape below it, its
+    // top tucked inside the shell (a flat slab up the whole back stood off the round skull like a card)
+    if (sideY0 < y1 && y0 < sideY0) y1 = Math.min(y1, sideY0 + 0.04 * hu);
     const c0 = cs(P, y0), c1 = cs(P, y1);
     const t1 = th * 0.6; // r9-humans: the top tucked just inside the side shell, and narrower (its corners stood off the round skull)
     add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * 0.5 * (1 + flare) / 2, (c0[2] + th) * w * 0.64 + flare * th, th * 0.5 * (1 + flare) / 2 + 0.03 * hu] /* r9b-humans: thin and narrower at the nape (it stood out past the neck like a card) */, [0, c1[1] - c1[3] + 0.03 * hu - t1 / 2, (c1[2] + t1) * w * 0.8, t1 / 2 + 0.03 * hu], { ch: 0.42, caps: 'bot' });
