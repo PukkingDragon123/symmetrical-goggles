@@ -556,6 +556,9 @@ def pages(kind, ao, o, eye, s):
     Pw = mesh_points(o)
     near_eye = set(np.where(np.min([np.linalg.norm(Pw - np.array(e), axis=1) for e in E], axis=0) < er)[0].tolist())
     efaces = [p.index for p in o.data.polygons if any(v in near_eye for v in p.vertices)]
+    if L.get('eye_texel'):
+        Pc_ = np.array([o.matrix_world @ p.center for p in o.data.polygons])
+        efaces = np.where(np.min([np.linalg.norm(Pc_ - np.array(e), axis=1) for e in E], axis=0) < er + 0.03 * s)[0].tolist()
     print(kind, 'eye faces', len(efaces))
     rc = L.get('recolor')
     fur = {}
