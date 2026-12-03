@@ -10,8 +10,9 @@
 //   crisp(c)                                       palette snap + Bayer dither + hard alpha (call last)
 //   pxTexture(c)                                   a nearest-filtered texture for a crisp canvas
 import * as THREE from 'three';
+import { uiPrefs } from '../type';
 
-export const PIXEL_FONT = 'Alagard';
+export const PIXEL_FONT = 'Alagard UI';
 /** the UI's folk palette (inkblack, bone, rust, amber, moss, pine, teal, dusk violet, leather) */
 export const PAL = {
   ink: '#1b120c', ink2: '#4b3525', red: '#8c2a1c', red2: '#b5452c', pencil: '#5e5852', rule: '#8796a2',
@@ -39,59 +40,23 @@ export function pxCanvas(w: number, h: number): HTMLCanvasElement {
 }
 
 // ------------------------------------------------------------------------------------------------ words
-const ACCENT: Record<string, [string, 'acute' | 'grave' | 'circ' | 'uml' | 'ced' | 'tilde']> = {
-  'é': ['e', 'acute'], 'è': ['e', 'grave'], 'ê': ['e', 'circ'], 'ë': ['e', 'uml'], 'à': ['a', 'grave'], 'â': ['a', 'circ'], 'ä': ['a', 'uml'],
-  'ô': ['o', 'circ'], 'ö': ['o', 'uml'], 'ù': ['u', 'grave'], 'û': ['u', 'circ'], 'ü': ['u', 'uml'], 'î': ['i', 'circ'], 'ï': ['i', 'uml'],
-  'ç': ['c', 'ced'], 'ñ': ['n', 'tilde'], 'É': ['E', 'acute'], 'È': ['E', 'grave'], 'Ê': ['E', 'circ'], 'À': ['A', 'grave'], 'Ç': ['C', 'ced'], 'Ô': ['O', 'circ'],
-};
-/** the characters Alagard lacks, in the ones it has */
-const SUBST: Record<string, string> = { '’': "'", '‘': "'", '“': '"', '”': '"', '—': '-', '–': '-', '…': '...', '×': 'x', ' ': ' ' };
-/** text as Alagard can set it: substitutes, and accented letters as their base letter (marks drawn on top) */
-export function pxPlain(s: string): string {
-  let o = '';
-  for (const ch of s) o += ACCENT[ch]?.[0] ?? SUBST[ch] ?? (ch === '·' ? '·' : ch);
-  return o;
-}
-const font = (size: number) => `${size}px ${PIXEL_FONT}, monospace`;
+/** what 'Alagard UI' (public/assets/fonts/AlagardUI.ttf: Alagard plus composite accents and curly punctuation) lacks */
+const SUBST: Record<string, string> = { '\u00ab': '"', '\u00bb': '"', '\u00ee': 'i', '\u2009': ' ', '\u202f': ' ' };
+export function pxPlain(s: string): string { let o = ''; for (const ch of s) o += SUBST[ch] ?? ch; return o; }
+const font = (size: number) => `${size}px '${uiPrefs.face}', '${PIXEL_FONT}', Alagard, monospace`; // the player's Font line wins
 export function pxWidth(g: CanvasRenderingContext2D, s: string, size = 16): number {
   g.font = font(size);
-  let w = 0;
-  for (const part of pxPlain(s).split('·')) w += g.measureText(part).width;
-  return Math.round(w + (pxPlain(s).split('·').length - 1) * (size / 16) * 5);
+  return Math.round(g.measureText(pxPlain(s)).width);
 }
-
 /** Alagard on the pixel grid, baseline at y; returns the width */
 export function pxText(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: { size?: 16 | 32; color?: Hex; align?: 'left' | 'center' | 'right'; max?: number } = {}): number {
-  const size = o.size ?? 16, k = size / 16;
-  let txt = s;
+  const size = o.size ?? 16;
+  let txt = pxPlain(s);
   let w = pxWidth(g, txt, size);
   if (o.max && w > o.max) { while (txt.length > 1 && pxWidth(g, txt + '.', size) > o.max) txt = txt.slice(0, -1); txt = txt.trimEnd() + '.'; w = pxWidth(g, txt, size); }
-  let x0 = Math.round(x - (o.align === 'center' ? w / 2 : o.align === 'right' ? w : 0));
-  const yb = Math.round(y);
+  const x0 = Math.round(x - (o.align === 'center' ? w / 2 : o.align === 'right' ? w : 0));
   g.save(); g.font = font(size); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = o.color ?? PAL.ink;
-  // the run, with the middle dot as a drawn 2x2 (Alagard has none) and the accents on top
-  const plain = pxPlain(txt);
-  let cx = x0, i = 0;
-  const chars = [...txt];
-  for (const ch of plain) {
-    const src = chars[i++] ?? ch;
-    if (ch === '·') { g.fillRect(cx + 2 * k, yb - 5 * k, k, k); cx += 5 * k; continue; }
-    const cw = g.measureText(ch).width;
-    g.fillText(ch, cx, yb);
-    const acc = ACCENT[src];
-    if (acc) {
-      const up = src === src.toUpperCase();
-      const top = yb - (up ? 13 : 10) * k, mid = Math.round(cx + cw / 2 - k);
-      const P = (dx: number, dy: number) => g.fillRect(mid + dx * k, top + dy * k, k, k);
-      if (acc[1] === 'acute') { P(0, 1); P(1, 0); }
-      else if (acc[1] === 'grave') { P(0, 0); P(1, 1); }
-      else if (acc[1] === 'circ') { P(-1, 1); P(0, 0); P(1, 0); P(2, 1); }
-      else if (acc[1] === 'uml') { P(-1, 1); P(2, 1); }
-      else if (acc[1] === 'tilde') { P(-1, 1); P(0, 0); P(1, 1); P(2, 0); }
-      else if (acc[1] === 'ced') { g.fillRect(mid, yb, k, k); g.fillRect(mid + k, yb + k, k, k); g.fillRect(mid - k, yb + 2 * k, 2 * k, k); }
-    }
-    cx += cw;
-  }
+  g.fillText(txt, x0, Math.round(y));
   g.restore();
   return w;
 }

@@ -11,7 +11,9 @@ function cs(P: Props, y: number, ex = 0, ez = 0, dz = 0): Sec {
 
 /** Grow a top section [cx, cz, hx, hz] so it still encloses the cranium's crown (no scalp poking through). */
 function enclose(P: Props, c: Sec, m = 0.01 * P.hu, ch = 0.3): Sec {
-  const k = cs(P, P.crown);
+  // r9-humans: the skull is domed now (body.ts): its top is about 0.52 x 0.6 of the old flat crown, so hair caps and
+  // hats only need to clear that (with the dome's shoulder just below), and taper in like real ones
+  const k = cs(P, P.crown); k[2] *= 0.78; k[3] *= 0.8;
   m += Math.max(0, ch - 0.3) * 0.22 * P.hu; // a bigger corner chamfer than the skull's needs more room
   const front = Math.max(c[1] + c[3], k[1] + k[3] + m), back = Math.min(c[1] - c[3], k[1] - k[3] - m);
   return [c[0], (front + back) / 2, Math.max(c[2], k[2] + m), (front - back) / 2];
@@ -122,16 +124,16 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
       const ring = enclose(P, cs(P, P.crown, th + 0.02 * hu, th + 0.022 * hu, -0.008 * hu), 0.012 * hu, 0.45);
       add('hatCrown', 'head', 'hat', y0 + 0.08 * hu, P.crown + 0.01 * hu, cs(P, y0 + 0.08 * hu, th + 0.012 * hu, th + 0.014 * hu), ring, { ch: 0.45, caps: 'none' });
       const tip: typeof ring = [ring[0], ring[1] - 0.03 * hu, ring[2] * 0.5, ring[3] * 0.52];
-      add('hatCrown', 'head', 'hat', P.crown + 0.01 * hu, P.crown + 0.19 * hu, ring, tip, { ch: 0.5, caps: 'top' });
+      add('hatCrown', 'head', 'hat', P.crown + 0.01 * hu, P.crown + 0.13 * hu, ring, tip, { ch: 0.5, caps: 'top' }); // r9-humans: lower (the dome adds the rest)
       add('hatCuff', 'head', 'hat2', y0 - 0.012 * hu, y0 + 0.1 * hu, cs(P, y0, th + 0.02 * hu, th + 0.022 * hu), cs(P, y0 + 0.1 * hu, th + 0.019 * hu, th + 0.021 * hu), { ch: 0.42, caps: 'none' });
-      if (spec.hat?.pom) add('pom', 'head', 'hat2', P.crown + 0.16 * hu, P.crown + 0.34 * hu, [0, P.hcz - 0.05 * hu, 0.09 * hu, 0.09 * hu], [0, P.hcz - 0.06 * hu, 0.075 * hu, 0.075 * hu], { ch: 0.5, dens: 1.4 });
+      if (spec.hat?.pom) add('pom', 'head', 'hat2', P.crown + 0.12 * hu, P.crown + 0.3 * hu, /* r9-humans: on the lower tip */ [0, P.hcz - 0.05 * hu, 0.09 * hu, 0.09 * hu], [0, P.hcz - 0.06 * hu, 0.075 * hu, 0.075 * hu], { ch: 0.5, dens: 1.4 });
     } else if (hat === 'trapper') {
       // BUSHED: a hunting cap with fur-lined ear flaps down over the ears and a short visor
-      add('hatCrown', 'head', 'hat', y0, P.crown + 0.06 * hu, cs(P, y0, th + 0.018 * hu, th + 0.016 * hu), (() => { const c = cs(P, P.crown, th * 0.7, th * 0.7, -0.02 * hu); c[2] *= 0.8; c[3] *= 0.82; return enclose(P, c, 0.012 * hu, 0.44); })(), { ch: 0.44, caps: 'top' });
+      add('hatCrown', 'head', 'hat', y0, P.crown + 0.06 * hu, cs(P, y0, th + 0.018 * hu, th + 0.016 * hu), (() => { const c = cs(P, P.crown, th * 0.7, th * 0.7, -0.02 * hu); c[2] *= 0.72; c[3] *= 0.76; /* r9-humans: tapered */ return enclose(P, c, 0.012 * hu, 0.44); })(), { ch: 0.44, caps: 'top' });
       add('visor', 'head', 'hat2', y0 - 0.005 * hu, y0 + 0.02 * hu, [0, P.zf + 0.14 * hu, P.hw * 0.74, 0.14 * hu], null, { ch: 0.5, rot: { p: [0, y0, P.zf], e: [0.22, 0, 0] } });
       add('flap', 'head', 'hat', P.earBot - 0.06 * hu, y0 + 0.03 * hu, [P.hw + th + 0.016 * hu, P.hcz - 0.11 * hu, 0.014 * hu, 0.12 * hu], [P.hw + th + 0.012 * hu, P.hcz - 0.1 * hu, 0.014 * hu, 0.17 * hu], { ch: 0.45, mirror: true, caps: 'bot' });
     } else if (hat === 'cap') {
-      add('hatCrown', 'head', 'hat', y0, P.crown + 0.05 * hu, cs(P, y0, th + 0.012 * hu, th + 0.01 * hu), (() => { const c = cs(P, P.crown, th * 0.6, th * 0.6, -0.02 * hu); c[2] *= 0.82; c[3] *= 0.84; return enclose(P, c, 0.01 * hu, 0.42); })(), { ch: 0.42, caps: 'top' });
+      add('hatCrown', 'head', 'hat', y0, P.crown + 0.05 * hu, cs(P, y0, th + 0.012 * hu, th + 0.01 * hu), (() => { const c = cs(P, P.crown, th * 0.6, th * 0.6, -0.02 * hu); c[2] *= 0.7; c[3] *= 0.74; /* r9-humans: tapered */ return enclose(P, c, 0.01 * hu, 0.42); })(), { ch: 0.42, caps: 'top' });
       add('visor', 'head', 'hat2', y0 - 0.005 * hu, y0 + 0.022 * hu, [0, P.zf + 0.2 * hu, P.hw * 0.78, 0.2 * hu], [0, P.zf + 0.2 * hu, P.hw * 0.78, 0.2 * hu], { ch: 0.5, rot: { p: [0, y0, P.zf], e: [0.18, 0, 0] } });
     } else if (hat === 'flatcap') {
       add('hatCrown', 'head', 'hat', y0, P.crown + 0.01 * hu, cs(P, y0, th + 0.015 * hu, th + 0.02 * hu), (() => { const c = cs(P, P.crown, th, th, 0.06 * hu); c[2] *= 0.95; c[3] *= 0.85; return enclose(P, c, 0.01 * hu, 0.4); })(), { ch: 0.4, caps: 'top' });

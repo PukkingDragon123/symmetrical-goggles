@@ -100,7 +100,7 @@ export class FacePainter {
     h += 1.5 * s * G(ax - L.eyeX, y - L.eyeY, L.ew * 0.95, L.eh * 1.9); // eyeballs
     // nose: bridge ridge widening to the tip, wings, tip ball, nostrils
     const tn = clamp01((y - (L.eyeY - 2 * s)) / (L.noseY - L.eyeY + 2 * s));
-    if (y > L.browY && y < L.noseY + 2 * s) h += (1.6 + 2.6 * tn) * s * Math.exp(-(dx * dx) / (2 * (lerp(1.3, 2.6, tn) * s) ** 2)) * sstep(L.browY, L.eyeY, y);
+    if (y > L.browY && y < L.noseY + 2 * s) h += (1.6 + 2.6 * tn) * s * Math.exp(-(dx * dx) / (2 * Math.max(1.3, lerp(1.3, 2.6, tn) * s) ** 2)) /* r9-humans: never narrower than a texel */ * sstep(L.browY, L.eyeY, y);
     h += 2.6 * s * G(dx, y - (L.noseY - 2 * s), 2.4 * s, 2.1 * s);
     h += 1.8 * s * G(ax - L.noseW * 0.72, y - (L.noseY - 1.2 * s), 1.4 * s, 1.6 * s);
     h -= 1.6 * s * G(ax - L.noseW * 0.4, y - (L.noseY + 0.1 * s), 0.9 * s, 0.55 * s);

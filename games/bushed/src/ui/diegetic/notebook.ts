@@ -614,7 +614,7 @@ export class FieldNotebook {
       UI_FACES.forEach((f, i) => {
         const col = i % 2, x = R0 + 4 + col * 92, y2 = ry + Math.floor(i / 2) * 18;
         let w: number;
-        if (f.id === 'Alagard') w = pxText(g, f.name, x, y2, { color: f.id === cur ? PAL.ink : PAL.ink2, max: 84 });
+        if (f.id === 'Alagard UI') w = pxText(g, f.name, x, y2, { color: f.id === cur ? PAL.ink : PAL.ink2, max: 84 });
         else {
           // each name in its own face, then made hard (crisp)
           g.save(); g.font = `${Math.round(15 * f.k)}px '${f.id}', Georgia, serif`; g.fillStyle = f.id === cur ? PAL.ink : PAL.ink2;

@@ -110,7 +110,7 @@ function segFaces(s: Seg): MeshFace[] {
 }
 
 // r9-humans: round tops instead of flat lids: hair caps, hat crowns, buns, pom-poms and the deltoids get a dome
-const DOME: Record<string, number> = { hairCap: 0.34, hatCrown: 0.3, scalp: 0.3, bun: 0.45, pom: 0.45, uarm: 0.5 };
+const DOME: Record<string, number> = { hairCap: 0.34, hatCrown: 0.3, scalp: 0.3, bun: 0.45, pom: 0.45 };
 const scaleSec = (c: Sec, k: number): Sec => [c[0], c[1], c[2] * k, c[3] * k];
 function domed(segs: Seg[]): Seg[] {
   const out: Seg[] = [];
@@ -166,7 +166,8 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
   const block: FaceBlock = { x: 0, y: 0, rect: { w: 0, h: 0, x: 0, y: 0 }, w: fd, h: Math.ceil((P.crown - P.chin) * dens) + 1, x0: -P.hw, y1: P.crown, dens };
   const loose: MeshFace[] = [];
   for (const f of faces) {
-    if (f.seg.block === 'face' && f.kind !== 'bot' && f.N[2] > 0.45) { f.block = true; continue; }
+    // r9-humans: the nose's flanks too (they showed as a light dashed line in the pixel-art close-ups)
+    if (f.seg.block === 'face' && f.kind !== 'bot' && (f.N[2] > 0.45 || (f.seg.part === 'nose' && f.N[2] > -0.2))) { f.block = true; continue; }
     loose.push(f);
   }
   const blockRect = { w: block.w + PAD * 2, h: block.h + PAD * 2, x: 0, y: 0 };

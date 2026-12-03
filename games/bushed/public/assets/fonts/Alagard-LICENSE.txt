@@ -1,0 +1,18 @@
+Alagard
+Copyright (c) 2013 Hewett Tsoi (Pix3M)
+
+Source: https://www.dafont.com/alagard.font (listed there as "100% Free"),
+originally published by the author as "Bitmap font Alagard" (pix3m on DeviantArt).
+
+The author's terms, verbatim:
+
+    "Give credit if used. That's it."
+
+The font file carries no embedding restriction (OS/2 fsType 0, installable).
+
+Used in BUSHED as the game's typeface, with credit (CREDITS.md and the in-game credits).
+
+AlagardUI.ttf is a copy of Alagard.ttf with composite glyphs added for the accented
+letters, curly quotes, dashes, middle dot and ellipsis the game's text uses (é è ê ë à â ç
+É È À Ô ’ “ ” – — · …), built from Alagard's own pixel glyphs plus accent pixels. Its family
+name is "Alagard UI". Alagard.ttf itself is unmodified.

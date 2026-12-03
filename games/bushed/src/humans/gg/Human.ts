@@ -125,6 +125,9 @@ export class Human {
     const m = buildMesh(plan);
     this.tris = m.tris;
     this.pix = new Pix(ATLAS, ATLAS);
+    // r9-humans: the unused atlas is opaque (it was transparent black): coarse mip levels of sliver faces averaged
+    // it in and the alpha test cut holes (a light dashed line down the nose)
+    { const d = this.pix.d; for (let i = 0; i < d.length; i += 4) { d[i] = 64; d[i + 1] = 54; d[i + 2] = 50; d[i + 3] = 255; } this.pix.dirty = true; }
     this.face = new FacePainter(spec, this.P, m.block, this.pix);
     this.E = exprParams('neutral');
     this.tex = this.pix.texture();

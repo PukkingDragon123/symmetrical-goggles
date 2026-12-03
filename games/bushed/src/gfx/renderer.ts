@@ -833,7 +833,7 @@ export class Renderer {
               edge = step(0.09, -min(sx, sy));
               // variant B: hard creases too (wall corners, box edges), near the camera only
               if (uCrease > 0.0 && d > ${VM_DEPTH.toFixed(3)} && iC > 1.0 / 40.0) edge = max(edge, uCrease * step(0.035, max(abs(sx), abs(sy))) * step(-0.09, min(sx, sy)));
-              edge *= 1.0 - smoothstep(1.0 / 150.0, 1.0 / 400.0, iC); // (inverse: fades out from 150 to 400 m)
+              edge *= smoothstep(1.0 / 400.0, 1.0 / 150.0, iC); // (inverse depth: fades out from 150 to 400 m)
             }
             col = mix(col, col * mix(0.62, 0.3, uInk) * vec3(0.95, 0.92, 1.0), edge * uInk);
             // a smooth gradient: the HDR source changes little across this pixel's neighbours
