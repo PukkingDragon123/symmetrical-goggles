@@ -79,7 +79,7 @@ let fake: Record<string, unknown> | null = null;
 
 W.__setup = async (o: { scene: 'store' | 'out'; hour?: number; who?: string[] }) => {
   hour = o.hour ?? (o.scene === 'store' ? 20 : 14);
-  await Promise.all([headsReady, bodyReady]);
+  await Promise.all([headsReady, bodyReady, import('../humans/gg/photo').then((m) => m.photosReady)]); // r9-humans: photo detail in
   if (o.scene === 'store') {
     const { buildStore } = await import('../places/store');
     place = await buildStore();

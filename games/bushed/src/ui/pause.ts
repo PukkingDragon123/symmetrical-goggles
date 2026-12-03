@@ -6,7 +6,7 @@
 import { uiSettingsPanel, ensureUiType, uiPrefs } from './type'; // r8-story
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
-import { motionBlur, setMotionBlur } from '../game/quality';
+import { motionBlur, setMotionBlur, look, pixelSizeFor, setPixelSize } from '../game/quality'; // r9-look: pixel size
 import { crunch, setCrunch, CRUNCH_LEVELS, type CrunchLevel } from '../gfx/crunch'; // r7-look
 import { FieldNotebook, type NoteHost, type NoteTab } from './diegetic/notebook'; // r8b-story
 import { objectiveUI } from './objective';
@@ -245,6 +245,7 @@ export class Pause {
     const dt = Math.min(0.05, Math.max(0, (now - this.lastT) / 1000)); this.lastT = now;
     const g = this.game(), nb = this.nb;
     if (!nb || !g) { this.loopOn = false; return; }
+    if (g.R?.h) nb.screenH = g.R.h; if (g.viewCam?.fov) nb.fov = g.viewCam.fov; // r9-story: whole-pixel texels
     nb.update(dt);
     if (this.open && this.holding && g.arms) {
       this.still.aimPitch = g.player?.pitch ?? 0;
@@ -267,9 +268,11 @@ export class Pause {
         switch (k) {
           case 'sensitivity': return s.sensitivity; case 'volume': return s.volume; case 'shadows': return s.shadows;
           case 'quality': return qName(); case 'crunch': return crunch.level;
+          case 'pixel': return look.pixelSize || pixelSizeFor(window.innerHeight); // r9-look: the Pixel size slider (2..5)
           case 'motionBlur': return motionBlur.on; case 'blurStrength': return motionBlur.strength;
           case 'uiScale': return uiPrefs.scale; case 'contrast': return uiPrefs.contrast; case 'marker': return uiPrefs.marker; case 'captions': return uiPrefs.captions;
           case 'face': return uiPrefs.face;
+          case 'pixel': return s.pixel ?? 2; // r9-story: the Pixel size line (Settings.pixel -> Renderer.pixel in main.ts)
         }
         return 0;
       },
@@ -277,6 +280,8 @@ export class Pause {
         switch (k) {
           case 'sensitivity': s.sensitivity = Number(v); break; case 'volume': s.volume = Number(v); break; case 'shadows': s.shadows = !!v; break;
           case 'quality': s.quality = String(v); break;
+          case 'pixel': s.pixel = Math.max(2, Math.min(5, Math.round(Number(v)))); break; // r9-story
+          case 'pixel': s.pixel = setPixelSize(Number(v)); break; // r9-look: saved, then onChange -> game.onResize()
           case 'crunch': setCrunch(v as CrunchLevel); return;
           case 'motionBlur': setMotionBlur({ on: !!v }); return; case 'blurStrength': setMotionBlur({ strength: Number(v) }); return;
           case 'uiScale': uiPrefs.set({ scale: Number(v) }); return;

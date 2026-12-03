@@ -17,7 +17,7 @@ import { WORLD, heightAt, roadInfo, biome, SPOTS } from './layout';
 import { Noise, smoothstep, clamp } from '../core/noise';
 import { G } from '../gfx/globals';
 import { marks } from './marks';
-import { look, currentQuality } from '../game/quality';
+import { look, currentQuality, pixelPresentation } from '../game/quality';
 import { crunch, onCrunch } from '../gfx/crunch';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
@@ -749,8 +749,10 @@ export class Terrain {
     // (read after the first await: by then main.ts has picked the preset). The texture crunch sets the density:
     // the 2 m tiles at 512 px (256 px/m) when subtle, 256 px (128 px/m) when strong, the full 1024 when off
     const gen = ++this.loadGen;
-    const cap = crunch.level === 'strong' ? 256 : crunch.level === 'subtle' ? 512 : 1024;
-    const size = hd ? Math.max(256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
+    // r9-look: the pixel presentation crunches the ground hardest (2 m tiles at 64 px: about 24-32 px/m when strong)
+    const pix = pixelPresentation();
+    const cap = pix ? (crunch.level === 'strong' ? 64 : crunch.level === 'subtle' ? 128 : 1024) : crunch.level === 'strong' ? 256 : crunch.level === 'subtle' ? 512 : 1024;
+    const size = hd ? Math.max(pix ? 32 : 256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
     const ext = hd ? 'jpg' : 'png';
     const url = (l: (typeof LAYERS)[number], kind: string) => `assets/textures/${dir}/${file(l)}_${kind}.${ext}`;
     const alb = arrayTex(true, false, size, false), nor = arrayTex(false, true, size, false);

@@ -16,16 +16,26 @@
 // 2 m is 512). Levels: subtle aims at 256 px/m, strong at 128; off restores the full image with linear magnification.
 // Without pxPerMetre only the filters change. Textures that must stay smooth (UI, decals with text, the sky) are
 // simply never passed in; set userData.keepSmooth = true to make the central material pass leave one alone.
+// r9-look (ART DIRECTION v4, pixel art again): under the default pixel presentation (quality.ts) the levels aim much
+// lower and 'strong' is the default: strong 32 px/m (terrain 24, faces and hands 64), subtle 64 (48 / 128). The kind
+// argument picks the column: crunchTexture(t, ppm, 'face') for heads and hands (and 'plant' for the ground cover seen
+// at the feet: 64), 'terrain' for ground layers. The
+// level is stored under 'bushed.crunch4' (the r7 'bushed.crunch' keeps the smooth look's choice).
 // Usage: import { crunchTexture, crunchMaterial } from '../gfx/crunch';
 //        crunchTexture(loadTex('props/crate_albedo.jpg'), 256); crunchMaterial(gltfMesh.material, 200);
 import * as THREE from 'three';
+import { pixelPresentation } from '../game/quality';
 
 export type CrunchLevel = 'off' | 'subtle' | 'strong';
 export const CRUNCH_LEVELS: CrunchLevel[] = ['off', 'subtle', 'strong'];
-const TARGET: Record<CrunchLevel, number> = { off: 0, subtle: 256, strong: 128 };
+/** r9-look: what a texture is, for its density (faces and hands keep more texels, the ground fewer) */
+export type CrunchKind = 'prop' | 'terrain' | 'face' | 'plant';
+const PIX = pixelPresentation();
+const TARGET: Record<CrunchLevel, number> = PIX ? { off: 0, subtle: 64, strong: 32 } : { off: 0, subtle: 256, strong: 128 };
+const KIND: Record<CrunchKind, number> = { prop: 1, terrain: PIX ? 0.75 : 1, face: PIX ? 2 : 1, plant: PIX ? 2 : 1 };
 
-const KEY = 'bushed.crunch';
-export const crunch: { level: CrunchLevel } = { level: 'subtle' };
+const KEY = PIX ? 'bushed.crunch4' : 'bushed.crunch';
+export const crunch: { level: CrunchLevel } = { level: PIX ? 'strong' : 'subtle' };
 try {
   const s = localStorage.getItem(KEY) as CrunchLevel | null;
   if (s && CRUNCH_LEVELS.includes(s)) crunch.level = s;
@@ -33,7 +43,7 @@ try {
 try { const u = new URLSearchParams(location.search).get('crunch') as CrunchLevel | null; if (u && CRUNCH_LEVELS.includes(u)) crunch.level = u; } catch { /* no location */ }
 
 /** texels per metre the current level aims for (0 = off) */
-export function crunchTarget(): number { return TARGET[crunch.level]; }
+export function crunchTarget(kind: CrunchKind = 'prop'): number { return TARGET[crunch.level] * KIND[kind]; }
 
 const listeners: ((l: CrunchLevel) => void)[] = [];
 /** be told when the level changes (the terrain rebuilds its layer arrays, the impostor atlas changes filter) */
@@ -68,7 +78,7 @@ function filters(t: THREE.Texture, on: boolean): boolean {
 function resample(t: THREE.Texture): boolean {
   const s = t.userData.crunchSrc as Src | undefined;
   if (!s) return false;
-  const target = crunchTarget();
+  const target = crunchTarget((t.userData.crunchKind as CrunchKind | undefined) ?? 'prop');
   let k = 1;
   if (target > 0) while (s.ppm / k > target * 1.001 && s.img.width / (k * 2) >= 16 && s.img.height / (k * 2) >= 16) k *= 2;
   if (k === 1) { if (t.image !== s.img) { t.image = s.img; return true; } return false; }
@@ -110,11 +120,12 @@ function apply(t: THREE.Texture): void {
  * level is off), and with pxPerMetre (its density in the world) a power-of-two downsample to the level's target.
  * Safe to call before the image has loaded (it is resampled before its first upload) and more than once.
  */
-export function crunchTexture<T extends THREE.Texture>(tex: T, pxPerMetre?: number): T {
+export function crunchTexture<T extends THREE.Texture>(tex: T, pxPerMetre?: number, kind?: CrunchKind): T {
   if (!tex || !tex.isTexture) return tex;
   const tt = tex as THREE.Texture & { isRenderTargetTexture?: boolean; isCompressedTexture?: boolean; isDepthTexture?: boolean };
   if (tt.isRenderTargetTexture || tt.isCompressedTexture || tt.isDepthTexture) return tex;
   if (!tex.userData.crunch) { tex.userData.crunch = true; reg.add(new WeakRef(tex)); }
+  if (kind && !tex.userData.crunchKind) tex.userData.crunchKind = kind;
   if (pxPerMetre && pxPerMetre > 0 && !tex.userData.crunchPpm) {
     tex.userData.crunchPpm = pxPerMetre;
     if (!ready(tex.image)) pending.add(tex);
@@ -125,11 +136,11 @@ export function crunchTexture<T extends THREE.Texture>(tex: T, pxPerMetre?: numb
 
 const MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'specularMap'] as const;
 /** crunch every map of a material (or of each material in an array); pxPerMetre as for crunchTexture */
-export function crunchMaterial<M extends THREE.Material | THREE.Material[]>(mat: M, pxPerMetre?: number): M {
+export function crunchMaterial<M extends THREE.Material | THREE.Material[]>(mat: M, pxPerMetre?: number, kind?: CrunchKind): M {
   for (const m of (Array.isArray(mat) ? mat : [mat]) as THREE.Material[]) {
     if (!m) continue;
     const r = m as unknown as Record<string, THREE.Texture | null | undefined>;
-    for (const k of MAPS) if (r[k]) crunchTexture(r[k]!, pxPerMetre);
+    for (const k of MAPS) if (r[k]) crunchTexture(r[k]!, pxPerMetre, kind);
   }
   return mat;
 }

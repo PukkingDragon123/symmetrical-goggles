@@ -87,9 +87,18 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   // --- neck + head (cranium / jaw / nose / ears)
   add('neck', 'neck', 'skin', P.neckBase - 0.03 * h, P.chin + 0.16 * hu, [0, -0.012 * h, hu * (P.f ? 0.2 : 0.225), hu * 0.22], [0, -0.008 * h, hu * (P.f ? 0.19 : 0.215), hu * 0.21], { ch: 0.38, caps: 'none' });
   const sl = 0.06 * hu; // forehead slope
-  add('cranium', 'head', 'head', P.noseY, P.crown, [0, P.hcz, P.hw, P.hd], [0, P.hcz - sl * 0.6, P.hw * 0.9, P.hd - sl * 0.4], { ch: 0.3, block: 'face' });
+  // r9-humans: a rounded skull: the old prism (cs) up to the hairline, then a dome inside its flat top (the hair shells
+  // and hats, built round the prism, still enclose it)
+  const cs = (y: number, k = 1): Sec => { const t = Math.max(0, Math.min(1, (y - P.noseY) / (P.crown - P.noseY))); return [0, P.hcz - sl * 0.6 * t, P.hw * (1 - 0.1 * t) * k, (P.hd - sl * 0.4 * t) * k]; };
+  const yD = P.chin + 0.93 * hu;
+  const crSecs: [number, Sec][] = [[P.noseY, cs(P.noseY, 0.97)], [P.eyeY, cs(P.eyeY)], [P.hairY, cs(P.hairY)], [yD, cs(yD, 0.92)],
+    [P.crown, [0, P.hcz - sl * 0.7, P.hw * 0.52, P.hd * 0.6]]];
+  for (let i = 0; i + 1 < crSecs.length; i++) add('cranium', 'head', 'head', crSecs[i][0], crSecs[i + 1][0], crSecs[i][1], crSecs[i + 1][1], { ch: 0.3, block: 'face', caps: i === 0 ? 'bot' : i === crSecs.length - 2 ? 'top' : 'none' });
   const jawTop = P.hw * (P.f ? 0.92 : 0.95), chinW = hu * (P.kid ? 0.23 : P.f ? 0.165 : 0.2);
-  add('jaw', 'head', 'head', P.chin, P.noseY + 0.02 * hu, [0, P.zf - 0.02 * hu - 0.15 * hu, chinW, 0.15 * hu], [0, P.zf - 0.33 * hu, jawTop, 0.33 * hu], { ch: 0.36, caps: 'bot', block: 'face' });
+  // r9-humans: the jaw in two: chin, the cheeks at the mouth, the cheekbones under the cranium
+  const jawMid: Sec = [0, P.zf - 0.01 * hu - 0.27 * hu, chinW + (jawTop - chinW) * 0.78, 0.27 * hu];
+  add('jaw', 'head', 'head', P.chin, P.mouthY, [0, P.zf - 0.02 * hu - 0.15 * hu, chinW, 0.15 * hu], jawMid, { ch: 0.36, caps: 'bot', block: 'face' });
+  add('jaw', 'head', 'head', P.mouthY, P.noseY + 0.02 * hu, jawMid, [0, P.zf - 0.33 * hu, jawTop, 0.33 * hu], { ch: 0.36, caps: 'none', block: 'face' });
   const nz = P.kid ? 0.72 : P.f ? 0.84 : 1;
   add('nose', 'head', 'nose', P.noseY - 0.012 * hu, P.eyeY - 0.035 * hu, [0, P.zf + 0.042 * hu * nz, 0.062 * hu * nz, 0.046 * hu * nz], [0, P.zf + 0.004 * hu, 0.03 * hu, 0.02 * hu], { ch: 0.45, caps: 'bot', block: 'face' });
   add('ear', 'head', 'ear', P.earBot, P.earTop, [P.hw + 0.012 * hu, P.hcz - 0.1 * hu, 0.04 * hu, 0.07 * hu], [P.hw + 0.02 * hu, P.hcz - 0.12 * hu, 0.045 * hu, 0.08 * hu], { ch: 0.4, mirror: true, dens: 1.3 });

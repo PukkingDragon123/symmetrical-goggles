@@ -3,7 +3,8 @@
 // collars, pockets, belts, folds and patterns line up across faces. A soft baked occlusion / roundness pass
 // gives the boxes volume.
 import { clamp01, sstep, mixc, G, h2, vnoise, shadeInto, over, hairPx, scaleO } from './paintlib';
-import { ATLAS } from './mesh';
+import { ATLAS, sidesOf } from './mesh'; // r9-humans: sidesOf
+import { photoK } from './photo'; // r9-humans
 import type { Spec, Props, MeshFace, Tex, Painter, RGB, Check } from './types';
 import type { Pix } from './pix';
 
@@ -43,6 +44,10 @@ export function* paintAtlasJob(spec: Spec, P: Props, faces: MeshFace[], pix: Pix
     c.f = f; c.seg = f.seg; c.part = f.seg.part; c.nx = f.N[0]; c.ny = f.N[1]; c.nz = f.N[2]; c.px = 1 / f.dens;
     c.kind = f.kind;
     const R = f.rect, sw = f.s1 - f.s0, rh = f.r1 - f.r0;
+    // r9-humans: on a rounded section 'e' runs across the quarter of the body the face looks to (as on the old
+    // box's face), continuous from facet to facet, so seams, rims and laces stay where the painters put them
+    const sg = f.seg, round = f.kind === 'side' && !sg.rot && sidesOf(sg) > 8, fz = Math.abs(f.N[2]) >= Math.abs(f.N[0]);
+    const eSign = fz ? Math.sign(f.N[2]) : -Math.sign(f.N[0]), dy = sg.y1 - sg.y0 || 1;
     for (let j = 0; j < R.h; j++) {
       const r = f.r1 - (j - 0.5) / f.dens; // in-plane up coordinate
       for (let i = 0; i < R.w; i++) {
@@ -50,6 +55,12 @@ export function* paintAtlasJob(spec: Spec, P: Props, faces: MeshFace[], pix: Pix
         c.x = f.o[0] + f.U[0] * s + f.V[0] * r; c.y = f.o[1] + f.U[1] * s + f.V[1] * r; c.z = f.o[2] + f.U[2] * s + f.V[2] * r;
         c.i = R.x + i; c.j = R.y + j;
         c.e = sw > 0 ? ((s - f.s0) / sw) * 2 - 1 : 0; // -1..1 across the face
+        if (round) { // r9-humans
+          const t = (c.y - sg.y0) / dy, b = sg.b, tt = sg.t;
+          const ce = fz ? b[0] + (tt[0] - b[0]) * t : b[1] + (tt[1] - b[1]) * t, he = fz ? b[2] + (tt[2] - b[2]) * t : b[3] + (tt[3] - b[3]) * t;
+          const ev = (((fz ? c.x : c.z) - ce) / (he || 1)) * eSign;
+          c.e = ev < -1 ? -1 : ev > 1 ? 1 : ev;
+        }
         c.rb = r - f.r0; c.rt = f.r1 - r; c.rh = rh;
         o[3] = 255;
         fn(c, o);
@@ -148,15 +159,17 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     return 1 - amp * Math.max(0, v) ** 3;
   }
   function fabricK(c: Tex, kind: string) {
-    const n = h2(c.i, c.j, 11) - 0.5;
+    // r9-humans: the photo of the cloth (gg/photo.ts) instead of hashed noise, when it is in
+    const pk = photoK(kind === 'knit' || kind === 'wool' || kind === 'denim' || kind === 'nylon' || kind === 'leather' || kind === 'canvas' ? kind : 'cotton', c.x, c.y, c.z, c.nx, c.nz);
+    const n = pk !== 1 ? 0 : h2(c.i, c.j, 11) - 0.5;
     switch (kind) {
-      case 'knit': return (c.i % 2 ? 0.93 : 1.04) * (1 + n * 0.06) * (c.j % 3 === 0 ? 0.98 : 1);
-      case 'wool': return 1 + n * 0.06 + (((c.i + c.j) % 4) === 0 ? 0.025 : 0);
-      case 'denim': return 1 + n * 0.08 + (((c.i + c.j * 2) % 3) === 0 ? -0.06 : 0.02);
-      case 'nylon': return 1 + n * 0.03;
-      case 'leather': return 1 + n * 0.04;
-      case 'canvas': return 1 + n * 0.07 + (((c.i * 2 + c.j) % 3) === 0 ? -0.045 : 0.018);
-      default: return 1 + n * 0.05;
+      case 'knit': return pk * (c.i % 2 ? 0.93 : 1.04) * (1 + n * 0.06) * (c.j % 3 === 0 ? 0.98 : 1);
+      case 'wool': return pk * (1 + n * 0.06 + (((c.i + c.j) % 4) === 0 ? 0.025 : 0));
+      case 'denim': return pk * (1 + n * 0.08 + (((c.i + c.j * 2) % 3) === 0 ? -0.05 : 0.015));
+      case 'nylon': return pk * (1 + n * 0.03);
+      case 'leather': return pk * (1 + n * 0.04);
+      case 'canvas': return pk * (1 + n * 0.07 + (((c.i * 2 + c.j) % 3) === 0 ? -0.035 : 0.012));
+      default: return pk * (1 + n * 0.05);
     }
   }
   // tartan for flannel / school skirts
@@ -191,7 +204,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
 
   // ---------------------------------------------------------------- skin
   function skinPx(c: Tex, o: Float32Array, k = 1) {
-    let kk = k * bodyK(c) * (1 + (h2(c.i, c.j, 21) - 0.5) * 0.035);
+    let kk = k * bodyK(c) * photoK('skin', c.x, c.y, c.z, c.nx, c.nz, 0.8); // r9-humans: photo skin (was hashed noise)
     shadeInto(o, skin, kk, 0.25);
     // knees / elbows / knuckle shading
     if (c.part === 'thigh' || c.part === 'calf') {
@@ -832,7 +845,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
       k *= 0.7 + 0.45 * Math.abs(Math.sin(q * 9)) + 0.12 * (q2 - 0.5);
       hairPx(o, hair, c.i * 0.25, c.j * 0.25, k, sheen * 0.35 + (Math.sin(q * 9) > 0.8 ? 0.25 : 0));
     } else hairPx(o, hair, u, c.j, k, sheen);
-    if (hair.grey && hair.style !== 'perm' && h2(c.i, c.j, 44) > 0.72) over(o, C_252_252_250, 0.22);
+    if (hair.grey && hair.style !== 'perm' && h2(Math.floor(c.i / 2), 5, 44) > 0.62) over(o, C_252_252_250, 0.16); // r9-humans: silver by the lock, not speckle
     // parting line on top
     if (c.kind === 'top' && hair.part && ['sidepart', 'long', 'bob', 'short'].includes(hair.style) && Math.abs(c.x - hair.part * P.hw * 0.3) < c.px * 0.6 && c.z > P.hcz - 0.05 * hu) shadeInto(o, skin, 0.75);
     // ragged lower edges (alpha cut), tapered sideburns, swept / curly fringes

@@ -31,7 +31,7 @@ import { SKY_GLSL, SKY_UNIFORMS } from './sky';
 import { MatteWatcher } from './matte';
 import { crunchFlush, setCrunchAnisotropy } from './crunch';
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
-import { motionBlur, currentQuality, look } from '../game/quality';
+import { motionBlur, currentQuality, look, pixelPresentation, pixelSizeFor } from '../game/quality';
 
 /** the viewmodel's share of the depth range (window depth 0..VM_DEPTH); world depths are always above it */
 const VM_DEPTH = 0.04;
@@ -85,6 +85,85 @@ float bayer4(vec2 p) {
 }
 float linDepth(float d, float n, float f) { float z = d * 2.0 - 1.0; return (2.0 * n * f) / (f + n - z * (f - n)); }
 `;
+
+// r9-look: the folk palette (ART DIRECTION v4): 8 ramps x 8 steps in OKLab, dark to light, each ramp's hue leaning
+// toward dusk violet in the shade and toward warm amber in the light (the pixel-art hue shift): inkblack to bone,
+// rust, amber, moss, pine, teal, sky and dusk violet. Built once; the composite reads it through a 32^3 LUT that maps
+// every display colour to its nearest palette colour (OKLab distance).
+const okToLin = (L: number, a: number, b: number): [number, number, number] => {
+  const l_ = L + 0.3963377774 * a + 0.2158037573 * b, m_ = L - 0.1055613458 * a - 0.0638541728 * b, s_ = L - 0.0894841775 * a - 1.2914855480 * b;
+  const l = l_ ** 3, m = m_ ** 3, q = s_ ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * q];
+};
+const linToOk = (r: number, g: number, b: number): [number, number, number] => {
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return [0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * q, 1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * q];
+};
+const toLin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toSrgb = (c: number) => (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055);
+/** the ~64-colour folk palette as sRGB 0..1 triples */
+export function folkPalette(): [number, number, number][] {
+  // [hue (OKLCh degrees), peak chroma, darkest L, lightest L]
+  const ramps: [number, number, number, number][] = [
+    [75, 0.02, 0.1, 0.94],   // inkblack .. bone
+    [36, 0.12, 0.16, 0.8],   // rust
+    [72, 0.13, 0.2, 0.9],    // amber
+    [118, 0.1, 0.16, 0.86],  // moss
+    [155, 0.075, 0.14, 0.8], // pine
+    [200, 0.07, 0.16, 0.84], // teal
+    [245, 0.09, 0.18, 0.88], // sky
+    [298, 0.075, 0.12, 0.8], // dusk violet
+  ];
+  const out: [number, number, number][] = [];
+  const lerpH = (a: number, b: number, t: number) => { let d = ((b - a + 540) % 360) - 180; return a + d * t; };
+  for (const [h0, cm, l0, l1] of ramps) {
+    for (let i = 0; i < 8; i++) {
+      const t = i / 7, L = l0 + (l1 - l0) * t;
+      const h = t < 0.5 ? lerpH(h0, 290, (0.5 - t) * 0.35) : lerpH(h0, 80, (t - 0.5) * 0.35);
+      let c = cm * Math.sin(Math.PI * (0.12 + 0.8 * t));
+      let rgb: [number, number, number] = [0, 0, 0];
+      for (let k = 0; k < 24; k++) {
+        const hr = (h * Math.PI) / 180;
+        rgb = okToLin(L, c * Math.cos(hr), c * Math.sin(hr));
+        if (rgb.every((v) => v >= -1e-4 && v <= 1.0001)) break;
+        c *= 0.9;
+      }
+      out.push(rgb.map((v) => toSrgb(Math.max(0, Math.min(1, v)))) as [number, number, number]);
+    }
+  }
+  return out;
+}
+/** 32^3 LUT: display colour -> nearest folk palette colour */
+function paletteLut(): THREE.Data3DTexture {
+  const N = 32, pal = folkPalette(), okp = pal.map((c) => linToOk(toLin(c[0]), toLin(c[1]), toLin(c[2])));
+  const data = new Uint8Array(N * N * N * 4);
+  for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) {
+    const o = linToOk(toLin(r / (N - 1)), toLin(g / (N - 1)), toLin(b / (N - 1)));
+    let best = 0, bd = 1e9;
+    for (let i = 0; i < okp.length; i++) {
+      // lightness weighs a little less than hue: the palette keeps the light's values, steers its colours
+      const dL = (o[0] - okp[i][0]) * 0.8, da = o[1] - okp[i][1], db = o[2] - okp[i][2];
+      const dd = dL * dL + da * da + db * db;
+      if (dd < bd) { bd = dd; best = i; }
+    }
+    const k = ((b * N + g) * N + r) * 4, c = pal[best];
+    data[k] = Math.round(c[0] * 255); data[k + 1] = Math.round(c[1] * 255); data[k + 2] = Math.round(c[2] * 255); data[k + 3] = 255;
+  }
+  const t = new THREE.Data3DTexture(data, N, N, N);
+  t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+  t.minFilter = t.magFilter = THREE.NearestFilter;
+  t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping;
+  t.unpackAlignment = 1; t.needsUpdate = true;
+  return t;
+}
+
+/** r9-look: the pixel presentation's post knobs (variant A subtler, B stronger) */
+export interface PixelPost { pal: number; dither: number; bands: number; ink: number; crease: number }
+export const PIXEL_POST: Record<'A' | 'B', PixelPost> = {
+  A: { pal: 0.4, dither: 0.75, bands: 40, ink: 0.55, crease: 0 },
+  B: { pal: 0.78, dither: 1.0, bands: 24, ink: 0.85, crease: 0.45 },
+};
 
 export class Renderer {
   readonly gl: THREE.WebGLRenderer;
@@ -269,7 +348,7 @@ export class Renderer {
         uniform sampler2D tMist; uniform vec4 uMistBox; uniform float uMist;
         uniform mat4 uInvProj; uniform mat4 uCamWorld; uniform vec3 uCamPos; uniform float uNear; uniform float uFar;
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmb; uniform float uAir; uniform vec2 uRes;
-        uniform float uTime; uniform vec2 uWindDir; uniform float uDust;
+        uniform float uTime; uniform vec2 uWindDir; uniform float uDust; uniform float uStable;
         uniform sampler2DShadow tBld; uniform mat4 uBldMatrix; uniform float uBldOn;
         uniform vec4 uL[${MAX_LIGHTS}]; uniform vec4 uLC[${MAX_LIGHTS}]; uniform vec4 uLS[${MAX_LIGHTS}]; uniform int uNL; uniform int uSteps; uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4];
         varying vec2 vUv;
@@ -325,7 +404,7 @@ export class Renderer {
           // Henyey-Greenstein, forward lobe + a little isotropic
           float g = 0.6, hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5);
           float phase = 0.02 + hg * 0.12;
-          float jit = bayer4(gl_FragCoord.xy) + vh(gl_FragCoord.xy + fract(uTime) * 61.0) * 0.25;
+          float jit = bayer4(gl_FragCoord.xy) + (uStable > 0.5 ? 0.0 : vh(gl_FragCoord.xy + fract(uTime) * 61.0) * 0.25);
           // dusty air only while the camera itself is indoors (a small interior cell seen from outside would glow as
           // a lit ball in the open); indoors the steps are spread evenly over the room so a narrow window beam is not
           // skipped between two far-apart samples
@@ -376,7 +455,7 @@ export class Renderer {
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
         uNear: { value: 0.1 }, uFar: { value: 1000 },
         uSunDir: G.uSunDir, uSunCol: G.uSunCol, uAmb: { value: new THREE.Color() }, uAir: { value: 1 }, uRes: { value: new THREE.Vector2() },
-        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.15 },
+        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.15 }, uStable: { value: 0 },
         tBld: { value: null }, uBldMatrix: { value: new THREE.Matrix4() }, uBldOn: { value: 0 },
         uL: lightsU, uLC: lightsC, uLS: lightsS, uNL: { value: 0 }, uSteps: { value: 22 },
         uHoleC: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 0)) }, uHoleH: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1, -1, -1)) },
@@ -459,6 +538,8 @@ export class Renderer {
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
         uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
+        uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease;
+        uniform highp sampler3D tPal;
         float indoorC(vec3 p) {
           float k = 0.0;
           for (int i = 0; i < 4; i++) {
@@ -513,7 +594,7 @@ export class Renderer {
           vec2 uv = px / uRes;
           // subtle chromatic fringing toward the edges
           vec2 cc = uv - 0.5;
-          float ca = dot(cc, cc) * 0.002;
+          float ca = uPix > 0.5 ? 0.0 : dot(cc, cc) * 0.002; // (r9-look: none in pixel art)
           vec4 src = texture2D(tColor, uv);
           vec3 col;
           col.r = texture2D(tColor, uv + cc * ca).r;
@@ -727,6 +808,44 @@ export class Renderer {
           col += g * uGrain * (1.2 - l) * (0.5 + 2.0 * l * (1.0 - l));
           // pixel-art look only: ordered dither + quantise (PS2 banding, without ugly steps)
           if (uQuant > 0.5) col = floor(col * uQuant + 0.5 + (bayer4(px) - 0.5) * 0.9) / uQuant;
+          // ---- r9-look: the pixel presentation (ART DIRECTION v4). Per art pixel, in display space:
+          //   1. ink: a 1 px dark outline on the near side of a silhouette (a neighbour clearly farther, or the sky),
+          //      the local colour darkened (so it takes the local hue), never on foliage or grass (their materials
+          //      mark alpha 0.997); variant B also inks hard creases (the depth's second derivative: wall corners)
+          //   2. banding: each channel in uBands steps
+          //   3. a 4x4 Bayer ordered dither ONLY where the picture is a smooth gradient (sky, fog, shadow falloff,
+          //      shafts): the local contrast of the HDR source picks it, textures and edges stay clean
+          //   4. the folk palette (a 32^3 LUT to the nearest of ~64 colours), mixed in by uPalMix
+          else if (uPix > 0.5) {
+            vec2 tx = 1.0 / uRes;
+            // inverse depth is affine across any plane on screen: its second difference is ~0 on flat ground and
+            // water however grazing, and large where a near surface stops in front of a far one
+            float iC = d < 0.99999 ? 1.0 / linDepth(d, uNear, uFar) : 0.0;
+            float dL = texture2D(tDepth, uv - vec2(tx.x, 0.0)).r, dR = texture2D(tDepth, uv + vec2(tx.x, 0.0)).r;
+            float dD = texture2D(tDepth, uv - vec2(0.0, tx.y)).r, dU = texture2D(tDepth, uv + vec2(0.0, tx.y)).r;
+            float iL = dL < 0.99999 ? 1.0 / linDepth(dL, uNear, uFar) : 0.0, iR = dR < 0.99999 ? 1.0 / linDepth(dR, uNear, uFar) : 0.0;
+            float iD = dD < 0.99999 ? 1.0 / linDepth(dD, uNear, uFar) : 0.0, iU = dU < 0.99999 ? 1.0 / linDepth(dU, uNear, uFar) : 0.0;
+            float fol = step(0.9955, src.a) * step(src.a, 0.9985);
+            float edge = 0.0;
+            if (sky < 0.5 && fol < 0.5) {
+              float sx = (iL + iR - 2.0 * iC) / iC, sy = (iD + iU - 2.0 * iC) / iC;
+              // the near side of a silhouette (a neighbour much farther): negative
+              edge = step(0.09, -min(sx, sy));
+              // variant B: hard creases too (wall corners, box edges), near the camera only
+              if (uCrease > 0.0 && d > ${VM_DEPTH.toFixed(3)} && iC > 1.0 / 40.0) edge = max(edge, uCrease * step(0.035, max(abs(sx), abs(sy))) * step(-0.09, min(sx, sy)));
+              edge *= 1.0 - smoothstep(1.0 / 150.0, 1.0 / 400.0, iC); // (inverse: fades out from 150 to 400 m)
+            }
+            col = mix(col, col * mix(0.62, 0.3, uInk) * vec3(0.95, 0.92, 1.0), edge * uInk);
+            // a smooth gradient: the HDR source changes little across this pixel's neighbours
+            float c0 = log2(dot(src.rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3);
+            float gx = abs(log2(dot(texture2D(tColor, uv + vec2(tx.x, 0.0)).rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3) - c0);
+            float gy = abs(log2(dot(texture2D(tColor, uv + vec2(0.0, tx.y)).rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3) - c0);
+            float smoothK = max(sky, 1.0 - smoothstep(0.05, 0.22, max(gx, gy))) * (1.0 - edge);
+            float bd = (bayer4(px) - 0.5) * uDither * smoothK;
+            vec3 qc = floor(col * uBands + 0.5 + bd) / uBands;
+            vec3 pc = texture(tPal, clamp(col + bd * 0.09, 0.0, 1.0) * (31.0 / 32.0) + 0.5 / 32.0).rgb;
+            col = mix(qc, pc, uPalMix);
+          }
           // full-resolution look: a whisper of blue-noise-ish dither kills 8-bit banding in the sky and fog
           else col += (hash(px * 1.37 + 3.1) - 0.5) / 255.0;
           col *= 1.0 - uFade;
@@ -750,6 +869,7 @@ export class Renderer {
         uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
+        uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, tPal: { value: null }, // r9-look
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -803,10 +923,12 @@ export class Renderer {
     this.mBlit = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: /* glsl */`
-        uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uAA; uniform float uSharp;
+        uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uAA; uniform float uSharp; uniform float uPx;
         varying vec2 vUv;
         const vec3 LU = vec3(0.299, 0.587, 0.114);
         void main() {
+          // r9-look: the pixel presentation: each art pixel is exactly uPx x uPx device pixels (nearest)
+          if (uPx > 0.5) { gl_FragColor = vec4(texture2D(tSrc, (floor(gl_FragCoord.xy / uPx) + 0.5) * uTexel).rgb, 1.0); return; }
           vec3 rgbM = texture2D(tSrc, vUv).rgb;
           if (uAA < 0.5) { gl_FragColor = vec4(rgbM, 1.0); return; }
           vec3 rgbNW = texture2D(tSrc, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
@@ -830,7 +952,7 @@ export class Renderer {
           c += (rgbM - blur) * uSharp * (1.0 - edge);
           gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
         }`,
-      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 } },
+      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 }, uPx: { value: 0 } },
       depthTest: false, depthWrite: false,
     });
     // eye adaptation: 64 taps of the HDR picture (centre-weighted, the viewmodel and very bright sky clipped) -> mean
@@ -1073,13 +1195,34 @@ export class Renderer {
   /** true while the opt-in pixel-art look is on (quality.ts `look`), as of the last resize */
   get pixelArt(): boolean { return this.lookPixel; }
   private lookPixel = false;
+  // r9-look: the v4 pixel presentation (the default): low internal resolution at an integer pixel size, nearest
+  // upscale, the r8 light, then palette / dither / banding / ink outlines in the composite. FXAA and motion blur off.
+  /** true while the v4 pixel presentation is on, as of the last resize */
+  get pixelPresent(): boolean { return this.pix; }
+  private pix = false;
+  /** device pixels per art pixel (the pixel presentation) */
+  pixSize = 3;
+  /** the post knobs; lookdev can change them live (defaults: look.style) */
+  pixelPost: PixelPost = { ...PIXEL_POST[look.style] };
+  private palLut: THREE.Data3DTexture | null = null;
 
   resize(): void {
     const c = this.gl.domElement;
     const W = Math.max(1, c.clientWidth || window.innerWidth), H = Math.max(1, c.clientHeight || window.innerHeight);
     const q = currentQuality();
     this.lookPixel = look.pixelArt;
-    if (this.lookPixel) {
+    this.pix = !this.lookPixel && pixelPresentation();
+    if (this.pix) {
+      // r9-look: an integer number of device pixels per art pixel (about 400 art pixels tall, or the setting); the
+      // target is rounded up and the blit crops the last partial pixel, so every art pixel is the same size
+      const dpr = window.devicePixelRatio || 1;
+      const bw = Math.max(1, Math.round(W * dpr)), bh = Math.max(1, Math.round(H * dpr));
+      this.gl.setSize(bw, bh, false);
+      this.pixel = pixelSizeFor(H); // (mirrors the setting: the pause card compares against it)
+      this.pixSize = Math.max(1, Math.round(this.pixel * dpr));
+      this.w = Math.max(64, Math.ceil(bw / this.pixSize));
+      this.h = Math.max(64, Math.ceil(bh / this.pixSize));
+    } else if (this.lookPixel) {
       // the old look: a low internal resolution, nearest-neighbour upscaled (pixel = the player's pixel size)
       const px = Math.max(1, Math.round(this.pixel));
       this.gl.setSize(W, H, false);
@@ -1094,9 +1237,9 @@ export class Renderer {
       this.w = Math.max(64, Math.round(bw * sc));
       this.h = Math.max(64, Math.round(bh * sc));
     }
-    const filt = this.lookPixel ? THREE.NearestFilter : THREE.LinearFilter;
+    const filt = this.lookPixel || this.pix ? THREE.NearestFilter : THREE.LinearFilter;
     // the page's stylesheet asks for pixelated scaling (the old look); the full-resolution look scales smoothly
-    c.style.imageRendering = this.lookPixel ? 'pixelated' : 'auto';
+    c.style.imageRendering = this.lookPixel || this.pix ? 'pixelated' : 'auto';
     for (const t of [this.rt, this.ldr, this.volRT, this.qA, this.qB, this.eA, this.eB, this.sA, this.sB, this.shaftRT]) t?.dispose();
     const depth = new THREE.DepthTexture(this.w, this.h);
     depth.type = THREE.UnsignedIntType;
@@ -1109,7 +1252,9 @@ export class Renderer {
     });
     this.volRT = mk(this.w >> 1, this.h >> 1, true);
     this.aoRT?.dispose(); this.aoRT2?.dispose();
-    this.aoRT = mk(this.w >> 1, this.h >> 1, true); this.aoRT2 = mk(this.w >> 1, this.h >> 1);
+    // (the pixel presentation: occlusion at the full art resolution, it is small; no half-res blocks crawling)
+    const ar = this.pix ? 0 : 1;
+    this.aoRT = mk(this.w >> ar, this.h >> ar, true); this.aoRT2 = mk(this.w >> ar, this.h >> ar);
     this.qA = mk(this.w >> 2, this.h >> 2); this.qB = mk(this.w >> 2, this.h >> 2);
     this.eA = mk(this.w >> 3, this.h >> 3); this.eB = mk(this.w >> 3, this.h >> 3);
     this.sA = mk(this.w >> 4, this.h >> 4); this.sB = mk(this.w >> 4, this.h >> 4);
@@ -1472,7 +1617,7 @@ export class Renderer {
     this.lastT = now;
     camera.getWorldDirection(this.v3b);
     if (this.hasPrev && (camera.position.distanceTo(this.prevCamPos) > 4 || this.v3b.dot(this.prevCamDir) < 0.6)) this.hasPrev = false;
-    const mbOn = motionBlur.on && motionBlur.strength > 0.01;
+    const mbOn = !this.pix && motionBlur.on && motionBlur.strength > 0.01; // r9-look: no motion blur in pixel art
     const velOn = mbOn && this.velocityPass(world, camera);
 
     // ambient occlusion (full-resolution look)
@@ -1528,6 +1673,7 @@ export class Renderer {
       if (this.frame % 10 === 1) this.updateHoles(world);
       // march steps scale with the preset (the jittered start hides the banding)
       u.uSteps.value = Math.max(4, Math.min(32, q.atmoSteps | 0));
+      u.uStable.value = this.pix ? 1 : 0; // r9-look: no frame-to-frame noise in the march (it crawls at low resolution)
       u.uBldOn.value = q.name !== 'low' && !this.lookPixel && this.updateBuildingSun(world, camHole) ? 1 : 0;
       this.pass(this.mVol, this.volRT);
     }
@@ -1593,7 +1739,15 @@ export class Renderer {
     const lowSun = 1 - THREE.MathUtils.smoothstep(this.sunDir.y, 0.05, 0.35);
     u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.2 * dark) * (1 - 0.15 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
     u.uAdaptMax.value = 2.4 + 2.2 * dark;
-    u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
+    u.uGrain.value = this.lookPixel ? g.grain : this.pix ? 0 : g.grain * 0.4;
+    // r9-look: the pixel presentation's post
+    u.uPix.value = this.pix ? 1 : 0;
+    if (this.pix) {
+      const pp = this.pixelPost;
+      this.palLut ??= paletteLut();
+      u.tPal.value = this.palLut;
+      u.uPalMix.value = pp.pal; u.uDither.value = pp.dither; u.uBands.value = Math.max(4, pp.bands); u.uInk.value = pp.ink; u.uCrease.value = pp.crease;
+    }
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width
     if (q.blurTaps !== this.taps) { this.taps = q.blurTaps; this.mComp.defines.MB_TAPS = Math.max(4, this.taps | 0); this.mComp.needsUpdate = true; }
@@ -1609,9 +1763,10 @@ export class Renderer {
     const bu = this.mBlit.uniforms;
     bu.tSrc.value = this.ldr.texture;
     bu.uTexel.value.set(1 / this.w, 1 / this.h);
-    bu.uAA.value = this.lookPixel ? 0 : 1;
+    bu.uAA.value = this.lookPixel || this.pix ? 0 : 1;
     // a lighter sharpen at native resolution, more where the preset upscales
-    bu.uSharp.value = this.lookPixel ? 0 : this.w < this.gl.domElement.width * 0.95 ? 0.45 : 0.22;
+    bu.uSharp.value = this.lookPixel || this.pix ? 0 : this.w < this.gl.domElement.width * 0.95 ? 0.45 : 0.22;
+    bu.uPx.value = this.pix ? this.pixSize : 0;
     this.pass(this.mBlit, null);
   }
 }

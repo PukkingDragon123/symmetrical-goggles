@@ -152,7 +152,7 @@ export class GroundCover {
     this.group.name = 'groundcover';
     scene.add(this.group);
     // (the full-colour atlas; the pixel-art look keeps the palette one)
-    this.atlas = look.pixelArt ? loadTex('veg/veg_atlas.png', {}) : crunchTexture(loadTex('veg/veg_atlas_hd.png', {}), 256);
+    this.atlas = look.pixelArt ? loadTex('veg/veg_atlas.png', {}) : crunchTexture(loadTex('veg/veg_atlas_hd.png', {}), 256, 'plant'); // r9-look: 64 px/m at the feet
     this.buildProtos();
     this.loadModels();
     // the chunks right around the camera, synchronously

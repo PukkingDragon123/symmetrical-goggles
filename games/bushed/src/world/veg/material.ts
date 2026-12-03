@@ -268,6 +268,8 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
         }
         #endif`);
     }
+    // r9-look: plants mark their pixels (alpha 0.997) so the pixel presentation draws no ink outlines inside them
+    if (isPlant) fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
     sh.fragmentShader = fs;
   };
   m.customProgramCacheKey = () => `bushed-veg2:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}`;

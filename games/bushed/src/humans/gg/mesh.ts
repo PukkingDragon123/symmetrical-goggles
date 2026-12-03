@@ -6,12 +6,40 @@ import * as THREE from 'three';
 import { BONE_INDEX } from './body';
 import type { Seg, Sec, V3, MeshFace, FaceBlock, Plan } from './types';
 
-export const ATLAS = 256;
-const FACE_DENS = 430; // px per metre on the face block
+// r9-humans: ART DIRECTION v4: rounder, denser low-poly people with pixel-art texel densities (px per metre). The face
+// block stays fine enough for the painted face to read in the talk close-ups; the rest is chunkier. Dev overrides:
+// ?ggface=&gghead=&ggbody= (px/m), ?ggsides= (a multiplier on the ring sides).
+const _q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+const qn = (k: string, d: number) => { const v = Number(_q?.get(k)); return v > 0 ? v : d; };
+export const ATLAS = 512; // r9-humans (was 256)
+export const DENS = { face: qn('ggface', 240), head: qn('gghead', 190), body: qn('ggbody', 128) }; // r9-humans
+const FACE_DENS = DENS.face; // px per metre on the face block (r9-humans: was 430)
 const PAD = 1;
+const SIDE_K = qn('ggsides', 1);
+// r9-humans: points per cross-section by part (a superellipse through them; boxes with no chamfer stay boxes)
+const SIDES: Record<string, number> = {
+  cranium: 16, jaw: 16, scalp: 16, hairCap: 16, hatCrown: 16, hatCuff: 16, brim: 20, visor: 14, beard: 12, stache: 8,
+  hipsLo: 16, hipsUp: 16, spine: 16, chestLo: 16, chestHi: 16, traps: 16, neck: 12, hairLong: 12, hairBack: 10, hairSide: 8,
+  uarm: 10, farm: 10, thigh: 12, calf: 12, shin: 10, foot: 10, toe: 10, palm: 6, fingers: 6, thumb: 6, nose: 8, ear: 6,
+  tail: 10, bun: 12, pom: 10, flap: 8, bangs: 10, fringe: 10,
+};
+/** r9-humans: the number of points round one of this segment's cross-sections */
+export function sidesOf(s: Seg): number {
+  if (s.ch < 0.05) return 4;
+  return Math.max(6, Math.round((SIDES[s.part] ?? 8) * SIDE_K / 2) * 2);
+}
 
-function ring(y: number, r: Sec, ch: number): V3[] {
+function ring(y: number, r: Sec, ch: number, n = 8): V3[] {
   const [cx, cz, hx, hz] = r;
+  // r9-humans: a superellipse (squarer for a small chamfer, an ellipse at 0.5), one face centred on the front
+  if (n !== 8 && ch >= 0.05) {
+    const p = Math.min(4.5, Math.max(2, 2 + (0.5 - ch) * 6)), e = 2 / p, out: V3[] = [];
+    for (let k = 0; k < n; k++) {
+      const t = Math.PI / 2 + Math.PI / n + (2 * Math.PI * k) / n, co = Math.cos(t), si = Math.sin(t);
+      out.push([cx + hx * Math.sign(co) * Math.abs(co) ** e, y, cz + hz * Math.sign(si) * Math.abs(si) ** e]);
+    }
+    return out;
+  }
   const c = ch * Math.min(hx, hz);
   if (c < 1e-5) return [[cx + hx, y, cz + hz], [cx - hx, y, cz + hz], [cx - hx, y, cz - hz], [cx + hx, y, cz - hz]];
   return [[cx + hx, y, cz + hz - c], [cx + hx - c, y, cz + hz], [cx - hx + c, y, cz + hz], [cx - hx, y, cz + hz - c],
@@ -25,7 +53,8 @@ const norm = (a: V3 | number[]): V3 => { const l = Math.hypot(a[0], a[1], a[2]) 
 
 /** Faces of one segment (rest pose) with their outward normal and an in-plane basis (U right, V up). */
 function segFaces(s: Seg): MeshFace[] {
-  const B = ring(s.y0, s.b, s.ch), T = ring(s.y1, s.t, s.ch);
+  const ns = sidesOf(s); // r9-humans
+  const B = ring(s.y0, s.b, s.ch, ns), T = ring(s.y1, s.t, s.ch, ns);
   if (s.rot) {
     const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(s.rot.e[0], s.rot.e[1], s.rot.e[2], 'XYZ'));
     const v = new THREE.Vector3();
@@ -80,6 +109,26 @@ function segFaces(s: Seg): MeshFace[] {
   return out;
 }
 
+// r9-humans: round tops instead of flat lids: hair caps, hat crowns, buns, pom-poms and the deltoids get a dome
+const DOME: Record<string, number> = { hairCap: 0.34, hatCrown: 0.3, scalp: 0.3, bun: 0.45, pom: 0.45, uarm: 0.5 };
+const scaleSec = (c: Sec, k: number): Sec => [c[0], c[1], c[2] * k, c[3] * k];
+function domed(segs: Seg[]): Seg[] {
+  const out: Seg[] = [];
+  for (const s of segs) {
+    const k = DOME[s.part];
+    if (!k || s.rot || (s.caps !== 'top' && s.caps !== 'both') || sidesOf(s) <= 8) { out.push(s); continue; }
+    const dh = k * Math.min(s.t[2], s.t[3]);
+    // hair and hats keep about their height: the lid comes down a little, the dome rises from there
+    const drop = s.part === 'uarm' ? 0 : Math.min(dh * 0.45, (s.y1 - s.y0) * 0.3);
+    const y1 = s.y1 - drop, f = (y1 - s.y0) / (s.y1 - s.y0);
+    const top: Sec = [s.b[0] + (s.t[0] - s.b[0]) * f, s.b[1] + (s.t[1] - s.b[1]) * f, s.b[2] + (s.t[2] - s.b[2]) * f, s.b[3] + (s.t[3] - s.b[3]) * f];
+    out.push({ ...s, y1, t: top, caps: s.caps === 'both' ? 'bot' : 'none' });
+    out.push({ ...s, y0: y1, y1: y1 + dh * 0.55, b: top, t: scaleSec(top, 0.84), caps: 'none' });
+    out.push({ ...s, y0: y1 + dh * 0.55, y1: y1 + dh, b: scaleSec(top, 0.84), t: scaleSec(top, 0.4), caps: 'top' });
+  }
+  return out;
+}
+
 /** Skyline bottom-left packing of rectangles ({w, h}) into ATLAS x ATLAS; returns false on overflow. */
 function pack(rects: { w: number; h: number; x?: number; y?: number }[]): boolean {
   const sky = new Int16Array(ATLAS);
@@ -110,7 +159,7 @@ function pack(rects: { w: number; h: number; x?: number; y?: number }[]): boolea
 export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: MeshFace[]; block: FaceBlock; tris: number } {
   const { P } = plan;
   const faces: MeshFace[] = [];
-  for (const s of plan.segs) for (const f of segFaces(s)) faces.push(f);
+  for (const s of domed(plan.segs)) for (const f of segFaces(s)) faces.push(f);
   // face block: everything front-facing on segments marked block:'face', planar-projected on x / y
   const fd = Math.round(P.hw * 2 * FACE_DENS) | 1; // odd width -> centre column
   const dens = fd / (P.hw * 2);
@@ -122,13 +171,15 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
   }
   const blockRect = { w: block.w + PAD * 2, h: block.h + PAD * 2, x: 0, y: 0 };
   const sizeAt = (f: MeshFace, scale: number) => {
-    f.dens = 330 * scale * (f.seg.dens || 1) * (f.seg.mat === 'head' || f.seg.mat === 'ear' ? 1.2 : 1) * (f.kind === 'side' ? 1 : 0.7);
+    // r9-humans: pixel-art densities: the head's sides near the face's, hair a little finer than clothes
+    const m = f.seg.mat;
+    f.dens = scale * (f.seg.dens || 1) * (m === 'head' || m === 'ear' || m === 'nose' ? DENS.head : m === 'hair' ? DENS.body * 1.3 : DENS.body) * (f.kind === 'side' ? 1 : 0.7);
     f.rect = { x: 0, y: 0, w: Math.max(1, Math.ceil((f.s1 - f.s0) * f.dens - 0.01)) + PAD * 2, h: Math.max(1, Math.ceil((f.r1 - f.r0) * f.dens - 0.01)) + PAD * 2 };
   };
   // first guess from the area budget, then shrink until everything packs
   let area = 0;
   for (const f of loose) { sizeAt(f, 1); area += f.rect.w * f.rect.h; }
-  let scale = Math.min(1.2, Math.sqrt((ATLAS * ATLAS * 0.86 - blockRect.w * blockRect.h) / area));
+  let scale = Math.min(1, Math.sqrt((ATLAS * ATLAS * 0.86 - blockRect.w * blockRect.h) / area)); // r9-humans: never above the set density
   for (let tries = 0; tries < 60; tries++) {
     const rects = [blockRect];
     for (const f of loose) { sizeAt(f, scale); rects.push(f.rect); }

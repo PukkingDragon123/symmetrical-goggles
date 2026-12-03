@@ -217,6 +217,9 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
         diffuseColor.rgb *= 1.0 - 0.32 * uWet;`);
       fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.6, uWet);');
     }
+    // r9-look: leaves and impostor cards mark their pixels (alpha 0.997): the pixel presentation inks no outlines
+    // inside a crown
+    if (kind !== 'bark') fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
     shader.fragmentShader = fs;
   };
   m.customProgramCacheKey = () => `bushed-tree:${kind}`;

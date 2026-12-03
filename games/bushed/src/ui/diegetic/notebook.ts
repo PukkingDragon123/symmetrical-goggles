@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { crunchMaterial } from '../../gfx/crunch';
 import { UI_FACES, uiPrefs } from '../type';
 import { INK, INK_2, RED, PENCIL, Wob, face, paper, ink, inkWrap, hand, box, ring, pencilSlider, strike } from './ink';
+import { PAL, Rnd, pxCanvas, pxText, pxWrap, pxWidth, pxLine, pxRect, pxBox, pxRing, pxSlider, pxPaper, crisp, nearest } from './pixink'; // r9-story
 
 export type NoteTab = 'notes' | 'settings' | 'keys' | 'leave';
 export const NOTE_TABS: { id: NoteTab; label: string; col: string }[] = [
@@ -49,6 +50,12 @@ const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const zs = (a: number) => 0.0062 * (1 - Math.exp(-a / 0.011)) - 0.0012 * smooth(clamp01((a - PW * 0.82) / (PW * 0.18)));
 
 function canvas(w: number, h: number): HTMLCanvasElement { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// r9-story: pixel art. The spread is painted at its texel size (TB design px per texel: 426 x 312), shown nearest, and
+// the book is held at the distance where one texel covers a whole number of render pixels (screenH: the height of
+// the target the view scene is drawn into, set by the pause menu), square to the eye (no tilt, no sway).
+const TB = 3, TW = 426, TH = 312, THW = TW / 2;
+const TEXEL = PH / TH; // metres per texel on the page
+const TAB_W = 72, TAB_H = 22; // r9-story: index tab texels
 
 export class FieldNotebook {
   readonly object = new THREE.Group();
@@ -62,9 +69,12 @@ export class FieldNotebook {
   private halfR = new THREE.Group();
   private pageL!: THREE.Mesh;
   private pageR!: THREE.Mesh;
-  private base = canvas(CW, CH);
-  private old = canvas(CW, CH);
-  private next = canvas(CW, CH);
+  private base = pxCanvas(TW, TH); // r9-story: texel-size spreads
+  private old = pxCanvas(TW, TH);
+  private next = pxCanvas(TW, TH);
+  /** r9-story: the render target's height the view scene is drawn into, and the view camera's fov (pause.ts) */
+  screenH = 360;
+  fov = 58;
   private baseTex: THREE.CanvasTexture;
   private oldTex: THREE.CanvasTexture;
   private nextTex: THREE.CanvasTexture;
@@ -99,7 +109,7 @@ export class FieldNotebook {
     crunchMaterial(leather, 900);
     const edgeM = new THREE.MeshStandardMaterial({ map: edgeTex(), roughness: 0.95 });
     // paper takes the light it is held in (a whisper of self-light so it reads in a dark cabin, never enough to bloom)
-    const pageM = new THREE.MeshStandardMaterial({ map: this.baseTex, roughness: 0.96, color: 0xf2ebdc, emissive: 0xffffff, emissiveMap: this.baseTex, emissiveIntensity: 0.05 });
+    const pageM = new THREE.MeshBasicMaterial({ map: this.baseTex, color: 0xe4e0d8 }); // r9-story: flat, the palette holds
     for (const side of [-1, 1] as const) {
       const half = side < 0 ? this.innerL : this.halfR;
       const page = new THREE.Mesh(pageGeo(side), pageM);
@@ -124,9 +134,9 @@ export class FieldNotebook {
     this.halfR.add(ribbon);
     // ---- the index tabs on the right fore-edge
     NOTE_TABS.forEach((tb, i) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.026), new THREE.MeshStandardMaterial({ map: tabTex(tb.label, tb.col), roughness: 0.9, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.05, transparent: true, alphaTest: 0.5 }));
-      (m.material as THREE.MeshStandardMaterial).emissiveMap = (m.material as THREE.MeshStandardMaterial).map;
-      m.position.set(PW + 0.004, PH / 2 - 0.03 - i * 0.032, zs(PW) - 0.0035 - i * 0.0006);
+      // r9-story: pixel tabs, TAB_W x TAB_H texels, flat
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(TAB_W * TEXEL, TAB_H * TEXEL), new THREE.MeshBasicMaterial({ map: tabTex(tb.label, tb.col), color: 0xe4e0d8, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }));
+      m.position.set(PW + 0.004, PH / 2 - 0.026 - i * (TAB_H + 5) * TEXEL, zs(PW) - 0.0035 - i * 0.0006);
       m.userData.tab = tb.id;
       this.halfR.add(m);
       this.tabs.push(m);
@@ -134,8 +144,8 @@ export class FieldNotebook {
     // ---- the turning leaf (front: the page it was; back: the page it will be)
     this.leafGeo = new THREE.PlaneGeometry(PW, PH, 24, 1);
     this.leafGeo.translate(PW / 2, 0, 0);
-    const fm = new THREE.MeshStandardMaterial({ map: this.oldTex, roughness: 0.96, color: 0xf2ebdc, emissive: 0xffffff, emissiveMap: this.oldTex, emissiveIntensity: 0.05, side: THREE.FrontSide });
-    const bm = new THREE.MeshStandardMaterial({ map: this.nextTex, roughness: 0.96, color: 0xf2ebdc, emissive: 0xffffff, emissiveMap: this.nextTex, emissiveIntensity: 0.05, side: THREE.BackSide });
+    const fm = new THREE.MeshBasicMaterial({ map: this.oldTex, color: 0xe4e0d8, side: THREE.FrontSide }); // r9-story: flat
+    const bm = new THREE.MeshBasicMaterial({ map: this.nextTex, color: 0xd6d2ca, side: THREE.BackSide });
     this.leaf = new THREE.Mesh(this.leafGeo, fm);
     this.leafBack = new THREE.Mesh(this.leafGeo, bm);
     this.leaf.visible = this.leafBack.visible = false;
@@ -151,7 +161,7 @@ export class FieldNotebook {
     this.object.traverse((o) => { o.renderOrder = 2; });
     uiPrefs.onChange(() => {
       // the face changed (or came in): the tabs' labels and the open spread are written again
-      this.tabs.forEach((m, i) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); mat.map = mat.emissiveMap = tabTex(NOTE_TABS[i].label, NOTE_TABS[i].col); mat.needsUpdate = true; });
+      this.tabs.forEach((m, i) => { const mat = m.material as THREE.MeshBasicMaterial; mat.map?.dispose(); mat.map = tabTex(NOTE_TABS[i].label, NOTE_TABS[i].col); mat.needsUpdate = true; });
       if (this.visible) this.repaint();
     });
     this.pose();
@@ -159,8 +169,7 @@ export class FieldNotebook {
 
   private tex(c: HTMLCanvasElement): THREE.CanvasTexture {
     const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.userData.keepSmooth = true;
+    t.colorSpace = THREE.SRGBColorSpace; nearest(t); // r9-story: texels, nearest
     return t;
   }
 
@@ -206,7 +215,7 @@ export class FieldNotebook {
     this.tabs.forEach((m, i) => {
       const want = NOTE_TABS[i].id === this.tab ? 1 : this.hoverTab === i ? 0.5 : 0;
       this.tabOut[i] += (want - this.tabOut[i]) * Math.min(1, dt * 10);
-      m.position.x = PW + 0.0075 + this.tabOut[i] * 0.005;
+      m.position.x = PW + (TAB_W / 2 - 7) * TEXEL + this.tabOut[i] * 6 * TEXEL; // r9-story: the label clear of the page
     });
     this.pose();
     if (this.s <= 0 && this.want === 0) {
@@ -220,9 +229,16 @@ export class FieldNotebook {
   /** rise and open: out of the coat (low, tipped away, turned) to up in both hands, then the boards fall open */
   private pose(): void {
     const s = this.s, rise = smooth(clamp01(s / 0.75)), open = smooth(clamp01((s - 0.45) / 0.55));
-    const bob = Math.sin(this.t * 1.3) * 0.0012 * rise, sway = Math.sin(this.t * 0.7) * 0.004 * rise;
-    this.object.position.set(THREE.MathUtils.lerp(0.06, 0, rise), THREE.MathUtils.lerp(-0.34, -0.016, rise) + bob, THREE.MathUtils.lerp(-0.24, -0.318, rise));
-    this.object.rotation.set(THREE.MathUtils.lerp(-1.3, -0.2, rise) + sway * 0.4, THREE.MathUtils.lerp(-0.4, 0, rise) + sway, THREE.MathUtils.lerp(0.35, 0.012, rise));
+    // r9-story: up and open it sits square to the eye, at the distance where a texel is k whole render pixels (the
+    // largest k that keeps the boards inside 92 % of the height); no bob or sway once it is up (pixels would swim)
+    const tanH = Math.tan(THREE.MathUtils.degToRad(this.fov) / 2), H = Math.max(120, this.screenH);
+    const k = Math.max(1, Math.floor((H * 0.92) / (TH + 22)));
+    let dist = (TEXEL * H) / (2 * tanH * k);
+    dist = Math.max(dist, ((PH + 0.02) / 0.94) / (2 * tanH)); // never bigger than the frame
+    const still = rise > 0.999 ? 0 : 1 - rise;
+    const bob = Math.sin(this.t * 1.3) * 0.0012 * still, sway = Math.sin(this.t * 0.7) * 0.004 * still;
+    this.object.position.set(THREE.MathUtils.lerp(0.06, -0.012, rise), THREE.MathUtils.lerp(-0.34, 0, rise) + bob, THREE.MathUtils.lerp(-0.24, -dist, rise));
+    this.object.rotation.set(THREE.MathUtils.lerp(-1.3, 0, rise) + sway * 0.4, THREE.MathUtils.lerp(-0.4, 0, rise) + sway, THREE.MathUtils.lerp(0.35, 0, rise));
     // closed: the left half folded over the right about a hinge just above the pages; it opens as it arrives
     this.halfL.rotation.y = Math.PI * (1 - open) * 0.995;
     // closed, the whole book sits centred on its right half
@@ -239,13 +255,13 @@ export class FieldNotebook {
     this.paint(this.next, tab);
     const gb = this.base.getContext('2d')!;
     // under the leaf: the facing page stays as it was until the leaf lands on it
-    if (this.leafDir > 0) { gb.drawImage(this.old, 0, 0, HW, CH, 0, 0, HW, CH); gb.drawImage(this.next, HW, 0, HW, CH, HW, 0, HW, CH); }
-    else { gb.drawImage(this.next, 0, 0, HW, CH, 0, 0, HW, CH); gb.drawImage(this.old, HW, 0, HW, CH, HW, 0, HW, CH); }
+    if (this.leafDir > 0) { gb.drawImage(this.old, 0, 0, THW, TH, 0, 0, THW, TH); gb.drawImage(this.next, THW, 0, THW, TH, THW, 0, THW, TH); }
+    else { gb.drawImage(this.next, 0, 0, THW, TH, 0, 0, THW, TH); gb.drawImage(this.old, THW, 0, THW, TH, THW, 0, THW, TH); }
     this.baseTex.needsUpdate = true; this.oldTex.needsUpdate = true; this.nextTex.needsUpdate = true;
     // forward: the leaf is the old right page (front) carrying the new left page (back); backward, the mirror
-    const fm = this.leaf.material as THREE.MeshStandardMaterial, bm = this.leafBack.material as THREE.MeshStandardMaterial;
+    const fm = this.leaf.material as THREE.MeshBasicMaterial, bm = this.leafBack.material as THREE.MeshBasicMaterial;
     const front = this.leafDir > 0 ? this.oldTex : this.nextTex, back = this.leafDir > 0 ? this.nextTex : this.oldTex;
-    fm.map = fm.emissiveMap = front; bm.map = bm.emissiveMap = back;
+    fm.map = front; bm.map = back;
     front.offset.set(0.5, 0); front.repeat.set(0.5, 1);
     back.offset.set(0.5, 0); back.repeat.set(-0.5, 1);
     front.wrapS = back.wrapS = THREE.ClampToEdgeWrapping;
@@ -357,6 +373,7 @@ export class FieldNotebook {
 
   // ------------------------------------------------------------------------------------------------ the pages
   private paint(c: HTMLCanvasElement, tab: NoteTab): void {
+    if (c.width === TW) { this.paintPx(c, tab); return; } // r9-story
     const g = c.getContext('2d')!;
     const regions: Region[] = [];
     paper(g, 0, 0, HW, CH, 11 + tab.length, { rule: 40, y0: 150, margin: 74 });
@@ -489,6 +506,152 @@ export class FieldNotebook {
     if (c === this.base) this.regions = regions;
     else this.pending = regions;
   }
+
+  // ------------------------------------------------------------------------------------------------ r9-story: pixel pages
+  /** the spread in pixel art: texel coordinates (left page 0..212, right 213..425), regions back in design px */
+  private paintPx(c: HTMLCanvasElement, tab: NoteTab): void {
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, TW, TH);
+    const regions: Region[] = [];
+    const reg = (x: number, y: number, w: number, h: number, r: Omit<Region, 'x' | 'y' | 'w' | 'h'>) => regions.push({ x: x * TB, y: y * TB, w: w * TB, h: h * TB, ...r } as Region);
+    const ti = NOTE_TABS.findIndex((t) => t.id === tab);
+    pxPaper(g, 0, 0, THW, TH, 11 + ti, { rule: 18, y0: 62, margin: 17 });
+    pxPaper(g, THW, 0, TW - THW, TH, 29 + ti, { rule: 18, y0: 62 });
+    // the gutter: darker toward the fold (crisp dithers it)
+    const gs = g.createLinearGradient(THW - 26, 0, THW + 26, 0);
+    gs.addColorStop(0, 'rgba(60,40,20,0)'); gs.addColorStop(0.4, 'rgba(60,40,20,.2)'); gs.addColorStop(0.5, 'rgba(30,18,8,.62)'); gs.addColorStop(0.6, 'rgba(60,40,20,.2)'); gs.addColorStop(1, 'rgba(60,40,20,0)');
+    g.fillStyle = gs; g.fillRect(THW - 26, 0, 52, TH);
+    const pageNo = 12 + ti * 2;
+    pxText(g, String(pageNo), 10, TH - 7, { color: PAL.ink2 }); pxText(g, String(pageNo + 1), TW - 10, TH - 7, { color: PAL.ink2, align: 'right' });
+    const H = (x: number, t: string, sub?: string) => {
+      const w = pxText(g, t, x, 38, { size: 32 });
+      pxLine(g, x, 42, x + w + 4, 42, PAL.red, { wob: true, seed: t.length });
+      if (sub) pxText(g, sub, x, 56, { color: PAL.ink2 });
+    };
+    const P = this.hover;
+    const isHover = (key: string, value?: unknown) => !!P && P.key === key && (value === undefined || P.value === value);
+    const L0 = 24, R0 = THW + 18, PWX = THW - L0 - 14; // left margin, right margin, text width
+    const slider = (x: number, y: number, label: string, key: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
+      pxText(g, label, x, y);
+      const v = Number(this.host.get(key)), sx = x + 80, sw = 58;
+      pxSlider(g, sx, y - 4, sw, (v - min) / (max - min));
+      pxText(g, fmt(v), sx + sw + 7, y, { color: PAL.ink2 });
+      if (isHover(key)) pxLine(g, sx, y + 3, sx + sw, y + 3, PAL.red2);
+      reg(sx - 2, y - 12, sw + 4, 16, { kind: 'slider', key, min, max, step });
+    };
+    const picks = (x: number, y: number, key: string, opts: [string | number, string][], gap = 9) => {
+      let cx = x;
+      const cur = this.host.get(key);
+      for (const [v, t] of opts) {
+        const on = v === cur;
+        const w = pxText(g, t, cx, y, { color: on ? PAL.ink : PAL.ink2 });
+        if (on) pxRing(g, cx + w / 2, y - 5, w / 2 + 4, 8, PAL.red, String(v).length * 7 + 1);
+        else if (isHover(key, v)) pxLine(g, cx, y + 3, cx + w, y + 3, PAL.red2);
+        reg(cx - 3, y - 13, w + 6, 17, { kind: 'pick', key, value: v });
+        cx += w + gap;
+      }
+    };
+    const check = (x: number, y: number, label: string, key: string) => {
+      const on = !!this.host.get(key);
+      pxBox(g, x, y - 9, on);
+      const w = pxText(g, label, x + 15, y, { color: on ? PAL.ink : PAL.ink2 });
+      if (isHover(key)) pxLine(g, x + 15, y + 3, x + 15 + w, y + 3, PAL.red2);
+      reg(x - 2, y - 12, w + 19, 16, { kind: 'box', key });
+    };
+    const act = (x: number, y: number, label: string, key: string, note?: string) => {
+      const w = pxText(g, label, x, y, { size: 16 });
+      pxLine(g, x, y + 3, x + (isHover(key) ? w : Math.round(w * 0.35)), y + 3, PAL.red, { wob: true, seed: key.length });
+      if (note) pxText(g, note, x + 2, y + 16, { color: PAL.ink2, max: PWX });
+      reg(x - 3, y - 13, w + 6, 18, { kind: 'act', key });
+    };
+
+    if (tab === 'notes') {
+      H(L0, 'Notes', `Septembre - jour ${this.host.day() + 1}`);
+      const o = this.host.objective();
+      let y = 80;
+      if (!o) { pxText(g, 'Nothing pressing.', L0, y, { color: PAL.ink2 }); y += 18; pxText(g, 'Keep the stove fed.', L0, y, { color: PAL.ink2 }); }
+      else {
+        if (o.kicker) { pxText(g, o.kicker, L0, y, { color: PAL.red, max: PWX }); y += 18; }
+        y = pxWrap(g, o.text, L0, y, PWX, { lh: 18 }) + 6;
+        o.steps.forEach((st, i) => {
+          pxBox(g, L0, y - 9, !!st.done);
+          const yy = y;
+          const lines = pxWrap(g, st.text, L0 + 14, y, PWX - 14, { lh: 18, color: st.done ? PAL.ink2 : PAL.ink, maxLines: 3 });
+          if (st.done) pxLine(g, L0 + 13, yy - 5, L0 + 14 + Math.min(PWX - 14, pxWidth(g, st.text)), yy - 6, PAL.ink, { wob: true, seed: i + 5 });
+          y = lines + 2;
+        });
+        if (o.hint && y < TH - 50) pxWrap(g, '- ' + o.hint, L0 + 4, y + 6, PWX - 4, { lh: 18, color: PAL.pencil, maxLines: 2 });
+      }
+      H(R0, 'Done');
+      const hist = this.host.history().slice(-7).reverse();
+      let hy = 80;
+      if (!hist.length) pxText(g, 'Not yet.', R0, hy, { color: PAL.ink2 });
+      for (const t of hist) { const w = pxText(g, t, R0, hy, { color: PAL.ink2, max: PWX }); pxLine(g, R0 - 1, hy - 5, R0 + w + 1, hy - 6, PAL.ink, { wob: true, seed: t.length }); hy += 18; }
+      pxDoodle(g, R0 + 2, TH - 92, PWX - 6, 54, 7);
+      pxText(g, 'Kettle Lake, from the dock', R0 + 4, TH - 24, { color: PAL.ink2, max: PWX });
+    } else if (tab === 'settings') {
+      H(L0, 'Settings', 'in pencil, so it can change');
+      let y = 82;
+      slider(L0, y, 'Mouse', 'sensitivity', 0.3, 2.5, 0.05, (v) => v.toFixed(1) + 'x'); y += 22;
+      slider(L0, y, 'Volume', 'volume', 0, 1, 0.02, (v) => `${Math.round(v * 100)}`); y += 22;
+      slider(L0, y, 'Pixel size', 'pixel', 2, 5, 1, (v) => `${Math.round(v)}`); y += 24;
+      pxText(g, 'Quality', L0, y); y += 18;
+      picks(L0 + 10, y, 'quality', [['low', 'Low'], ['medium', 'Med'], ['high', 'High'], ['ultra', 'Ultra']]); y += 24;
+      pxText(g, 'Texture', L0, y); y += 18;
+      picks(L0 + 10, y, 'crunch', [['off', 'off'], ['subtle', 'subtle'], ['strong', 'strong']]); y += 24;
+      check(L0, y, 'Shadows', 'shadows'); y += 20;
+      check(L0, y, 'Motion blur', 'motionBlur'); y += 22;
+      slider(L0, y, 'Blur', 'blurStrength', 0, 2, 0.1, (v) => v.toFixed(1));
+      H(R0, 'The words');
+      let ry = 82;
+      pxText(g, 'Text size', R0, ry); picks(R0 + 78, ry, 'uiScale', [[0.9, 'S'], [1, 'M'], [1.2, 'L'], [1.4, 'XL']], 8); ry += 22;
+      check(R0, ry, 'High contrast', 'contrast'); ry += 20;
+      check(R0, ry, 'Objective marker', 'marker'); ry += 20;
+      check(R0, ry, 'Name the speakers', 'captions'); ry += 26;
+      pxText(g, 'Font', R0, ry); ry += 18;
+      const cur = this.host.get('face');
+      UI_FACES.forEach((f, i) => {
+        const col = i % 2, x = R0 + 4 + col * 92, y2 = ry + Math.floor(i / 2) * 18;
+        let w: number;
+        if (f.id === 'Alagard') w = pxText(g, f.name, x, y2, { color: f.id === cur ? PAL.ink : PAL.ink2, max: 84 });
+        else {
+          // each name in its own face, then made hard (crisp)
+          g.save(); g.font = `${Math.round(15 * f.k)}px '${f.id}', Georgia, serif`; g.fillStyle = f.id === cur ? PAL.ink : PAL.ink2;
+          let t = f.name; while (t.length > 3 && g.measureText(t).width > 84) t = t.slice(0, -1);
+          if (t !== f.name) t = t.trimEnd() + '.';
+          w = Math.round(g.measureText(t).width); g.fillText(t, x, y2); g.restore();
+        }
+        if (f.id === cur) pxRing(g, x + w / 2, y2 - 5, w / 2 + 4, 8, PAL.red, i + 2);
+        else if (isHover('face', f.id)) pxLine(g, x, y2 + 3, x + w, y2 + 3, PAL.red2);
+        reg(x - 3, y2 - 13, w + 6, 17, { kind: 'pick', key: 'face', value: f.id });
+      });
+    } else if (tab === 'keys') {
+      H(L0, 'Keys', 'what the hands know');
+      const Lk: [string, string][] = [['W A S D', 'walk'], ['Shift', 'run'], ['Ctrl', 'crouch'], ['E', 'use, take, talk'], ['Left click', 'swing, place'], ['Right click', 'look closer'], ['Q', 'set it down'], ['R', 'turn it'], ['B', 'pocket it']];
+      const Rk: [string, string][] = [['1 - 5', 'the belt'], ['F', 'flashlight'], ['Tab', 'the phone'], ['J', 'the Book'], ['I', 'the pack'], ['Space', 'jump, hold to skip'], ['Esc', 'this notebook']];
+      let y = 84;
+      for (const [k, v] of Lk) { pxText(g, k, L0, y); pxText(g, v, L0 + 80, y, { color: PAL.ink2, max: PWX - 80 }); y += 22; }
+      H(R0, 'More');
+      y = 84;
+      for (const [k, v] of Rk) { pxText(g, k, R0, y); pxText(g, v, R0 + 50, y, { color: PAL.ink2, max: PWX - 50 }); y += 22; }
+    } else {
+      H(L0, 'Leave', 'or don’t');
+      let y = 96;
+      act(L0, y, 'Back to the bush', 'resume'); y += 40;
+      act(L0, y, 'Write the day down', 'save', 'saves the game'); y += 44;
+      act(L0, y, 'Go back to the start', 'quit', 'to the title (unsaved');
+      pxText(g, 'days are lost)', L0 + 2, y + 32, { color: PAL.ink2 });
+      pxWrap(g, 'The bush waits. It is good at waiting.', R0, 110, PWX, { lh: 20 });
+      pxText(g, '- R.T.', R0 + 6, 160, { color: PAL.red });
+      pxText(g, 'A click off the page', R0, TH - 42, { color: PAL.ink2 });
+      pxText(g, 'puts it back in the coat.', R0, TH - 24, { color: PAL.ink2, max: PWX });
+    }
+    crisp(c);
+    if (tab === 'settings') askFaces(() => { if (this.visible) this.repaint(); });
+    if (c === this.base) this.regions = regions;
+    else this.pending = regions;
+  }
   /** after a turn lands, the regions of the new spread are live */
   private landed(): void { if (this.pending) { this.regions = this.pending; this.pending = null; } if (this.stale) this.repaint(); }
 }
@@ -562,7 +725,19 @@ function askFaces(then: () => void): void {
   facesAsked = true;
   try { void Promise.all(UI_FACES.map((f) => document.fonts.load(`31px '${f.id}'`))).then(then, then); } catch { /* fine */ }
 }
+/** r9-story: a pixel index tab: a paper tongue in the tab's colour, square corners clipped, the label in Alagard */
 function tabTex(label: string, col: string): THREE.CanvasTexture {
+  const c = pxCanvas(TAB_W, TAB_H), g = c.getContext('2d', { willReadFrequently: true })!;
+  pxPaper(g, 0, 0, TAB_W, TAB_H, label.length, { tint: col, edge: 0.6 });
+  g.clearRect(TAB_W - 1, 0, 1, 2); g.clearRect(TAB_W - 2, 0, 1, 1); g.clearRect(TAB_W - 1, TAB_H - 2, 1, 2); g.clearRect(TAB_W - 2, TAB_H - 1, 1, 1);
+  pxRect(g, 0, 0, TAB_W - 2, 1, PAL.paper5); pxRect(g, 0, TAB_H - 1, TAB_W - 2, 1, PAL.paper5); pxRect(g, TAB_W - 1, 2, 1, TAB_H - 4, PAL.paper5);
+  pxText(g, label, 10, 15, { color: col === '#6e7a6a' || col === '#a2503c' ? PAL.white : PAL.ink });
+  crisp(c);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nearest(t);
+  return t;
+}
+/** the smooth tab (unused since r9) */
+export function tabTexSmooth(label: string, col: string): THREE.CanvasTexture {
   const c = canvas(192, 166), g = c.getContext('2d')!;
   g.fillStyle = col; g.beginPath(); g.roundRect(0, 4, 186, 158, [0, 26, 26, 0]); g.fill();
   paper(g, 0, 4, 186, 158, label.length, { tint: col });
@@ -573,6 +748,18 @@ function tabTex(label: string, col: string): THREE.CanvasTexture {
   g.fillText(label, 122, 86, 126);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
+}
+/** r9-story: the treeline across the lake in pixels: spruce spires, the waterline, broken reflections, the moon */
+function pxDoodle(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, seed: number): void {
+  const R = new Rnd(seed), water = Math.round(y + h * 0.62);
+  pxLine(g, x, water, x + w, water, PAL.ink);
+  for (let i = 0; i < 22; i++) {
+    const tx = Math.round(x + 2 + (i / 21) * (w - 4) + (R.r() - 0.5) * 3), th = Math.round(h * (0.22 + R.r() * 0.36));
+    pxLine(g, tx, water - 1, tx, water - th, PAL.ink);
+    for (let k = 1; k < th - 2; k += 2) { const sp = Math.max(0, Math.round((k / th) * 3.2)); if (sp) pxLine(g, tx - sp, water - th + k + 1, tx + sp, water - th + k + 1, PAL.ink); }
+    for (let k = 2; k < th * 0.5; k += 2) g.fillRect(tx, water + k, 1, 1);
+  }
+  pxRing(g, x + Math.round(w * 0.8), y + 6, 4, 4, PAL.ink, 3);
 }
 /** a quick ink doodle: the treeline across the lake and its reflection */
 function doodle(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, seed: number): void {

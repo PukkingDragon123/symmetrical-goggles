@@ -13,6 +13,9 @@ import { recipe } from './head/params'; // r7-faces
 import { bodyData } from './body/data'; // r7-faces
 import { prepareBody, buildBody } from './body/build'; // r7-faces
 
+// r9-humans: MakeHuman heads / bodies only on request
+const MH = typeof location !== 'undefined' && new URLSearchParams(location.search).has('mhheads');
+
 /** the person's material, darkened and glossier when wet (G.uWet, rain) */
 export function wetMaterial<M extends THREE.Material>(m: M): M {
   m.onBeforeCompile = (sh) => {
@@ -49,7 +52,9 @@ export interface HumanModel {
 export function buildHuman(look: HumanLook | LookId, opts: { lazy?: boolean; realHead?: boolean; realBody?: boolean } = {}): HumanModel {
   const L = typeof look === 'string' ? makeLook(look) : look;
   // r7-faces: a real 3D head (MakeHuman CC0, ./head) instead of GG's box head, as soon as the head library is in
-  const real = opts.realHead ?? !headsFailed();
+  // r9-humans: ART DIRECTION v4 brings the Gacha Garage people back (box-modelled, pixel-painted); the MakeHuman
+  // heads and bodies stay behind ?mhheads for comparison
+  const real = opts.realHead ?? (MH && !headsFailed());
   const spec = lookToSpec(L);
   // r7-faces pass 2: and a real body (MakeHuman CC0, ./body) when both libraries are in: its proportions go into
   // GG's skeleton, then it is dressed and skinned to it

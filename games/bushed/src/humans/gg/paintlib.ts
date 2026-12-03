@@ -44,14 +44,15 @@ export function over(o: Float32Array, c: C3, t: number): Float32Array {
  * hair: { col, hi } — base colour and sheen colour.
  */
 export function hairPx(o: Float32Array, hair: Hair, u: number, v: number, k = 1, sheen = 0): Float32Array {
-  const s = Math.floor(u);
+  // r9-humans: locks two texels wide with a softer tone spread (single-texel stripes read as noise in pixel art)
+  const s = Math.floor(u / 2);
   const ha = h2(s, 7, 3), hb = h2(s >> 1, 9, 4);
   const strand = ha * 0.55 + hb * 0.45; // per-strand tone
-  const along = 0.5 + 0.5 * Math.sin(v * 0.33 + ha * 6.28) * Math.sin(v * 0.11 + hb * 4);
-  let t = 0.72 + strand * 0.42 + (along - 0.5) * 0.3;
+  const along = 0.5 + 0.5 * Math.sin(v * 0.2 + ha * 6.28) * Math.sin(v * 0.07 + hb * 4);
+  let t = 0.8 + strand * 0.26 + (along - 0.5) * 0.2;
   // clumps: darker gaps between hair locks
-  const clump = Math.sin((u + Math.sin(v * 0.12 + s * 0.7) * 1.6) * 0.9);
-  if (clump < 0) t += clump * 0.18;
+  const clump = Math.sin((u * 0.5 + Math.sin(v * 0.08 + s * 0.7) * 1.2) * 0.9);
+  if (clump < -0.35) t -= 0.1; // r9-humans: a clean dark gap between locks
   const c = hair.col, kt = t * k;
   o[0] = c[0] * kt; o[1] = c[1] * kt; o[2] = c[2] * kt; o[3] = 255;
   if (sheen > 0) {
