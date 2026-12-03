@@ -33,8 +33,8 @@ const KEYS: Key[] = [
   { h: 9.0, zen: [0.18, 0.36, 0.70], mid: [0.38, 0.54, 0.76], hor: [0.68, 0.76, 0.84], glow: [0.86, 0.84, 0.80], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.92, 0.80], sunI: 3.7, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 1.05, fogD: 0.0029, exp: 1.0, stars: 0, sat: 1, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.03 },
   { h: 13, zen: [0.17, 0.35, 0.70], mid: [0.36, 0.53, 0.76], hor: [0.66, 0.75, 0.82], glow: [0.82, 0.84, 0.84], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.96, 0.88], sunI: 3.9, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 1.1, fogD: 0.0025, exp: 1.0, stars: 0, sat: 1.04, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.05, con: 1.04 },
   { h: 16.4, zen: [0.18, 0.34, 0.64], mid: [0.40, 0.52, 0.70], hor: [0.78, 0.76, 0.70], glow: [0.98, 0.86, 0.66], fog: [0.64, 0.64, 0.60], sun: [1.0, 0.84, 0.64], sunI: 3.9, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 1.05, fogD: 0.0026, exp: 1.0, stars: 0, sat: 1.04, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.35, con: 1.05 },
-  { h: 18.1, zen: [0.15, 0.26, 0.54], mid: [0.36, 0.45, 0.62], hor: [0.9, 0.72, 0.54], glow: [1.0, 0.68, 0.38], fog: [0.62, 0.52, 0.4], sun: [1, 0.58, 0.28], sunI: 4.6, hemiS: [0.32, 0.4, 0.62], hemiG: [0.22, 0.15, 0.09], hemiI: 0.8, fogD: 0.0029, exp: 1.22, stars: 0, sat: 1.1, lift: [0.006, 0.003, 0.01], mist: 0.0, air: 0.7, warm: 0.8, con: 1.08 },
-  { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.36, 0.38, 0.5], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.58, 0.47, 0.42], sun: [1, 0.42, 0.16], sunI: 3.2, hemiS: [0.3, 0.31, 0.46], hemiG: [0.17, 0.10, 0.07], hemiI: 0.7, fogD: 0.0038, exp: 1.2, stars: 0, sat: 1.06, lift: [0.008, 0.004, 0.012], mist: 0.1, air: 0.8, warm: 0.75, con: 1.06 },
+  { h: 18.1, zen: [0.14, 0.24, 0.52], mid: [0.42, 0.44, 0.56], hor: [1, 0.68, 0.4], glow: [1, 0.58, 0.26], fog: [0.66, 0.5, 0.34], sun: [1, 0.54, 0.22], sunI: 5, hemiS: [0.3, 0.34, 0.62], hemiG: [0.24, 0.15, 0.08], hemiI: 0.8, fogD: 0.0029, exp: 1.22, stars: 0, sat: 1.14, lift: [0.006, 0.003, 0.01], mist: 0.0, air: 0.7, warm: 1, con: 1.08 },
+  { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.36, 0.38, 0.5], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.58, 0.47, 0.42], sun: [1, 0.42, 0.16], sunI: 3.2, hemiS: [0.3, 0.29, 0.5], hemiG: [0.17, 0.10, 0.07], hemiI: 0.7, fogD: 0.0038, exp: 1.2, stars: 0, sat: 1.06, lift: [0.008, 0.004, 0.012], mist: 0.1, air: 0.8, warm: 0.75, con: 1.06 },
   { h: 19.9, zen: [0.05, 0.06, 0.16], mid: [0.13, 0.14, 0.26], hor: [0.62, 0.32, 0.24], glow: [0.86, 0.30, 0.14], fog: [0.17, 0.16, 0.21], sun: [1.0, 0.38, 0.22], sunI: 0.5, hemiS: [0.24, 0.24, 0.38], hemiG: [0.06, 0.05, 0.05], hemiI: 0.6, fogD: 0.0052, exp: 1.22, stars: 0.12, sat: 0.95, lift: [0.006, 0.006, 0.02], mist: 0.25, air: 0.7, warm: 0.3, con: 1.06 },
   { h: 20.9, zen: [0.012, 0.018, 0.045], mid: [0.025, 0.03, 0.07], hor: [0.07, 0.07, 0.12], glow: [0.16, 0.08, 0.10], fog: [0.04, 0.042, 0.065], sun: [0.42, 0.52, 0.82], sunI: 0.28, hemiS: [0.1, 0.13, 0.26], hemiG: [0.025, 0.022, 0.03], hemiI: 0.42, fogD: 0.0055, exp: 1.6, stars: 0.75, sat: 0.7, lift: [0.002, 0.006, 0.016], mist: 0.15, air: 0.45, warm: -0.15, con: 1.04 },
   { h: 24, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.09, 0.12, 0.24], hemiG: [0.02, 0.022, 0.03], hemiI: 0.4, fogD: 0.005, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
@@ -129,10 +129,10 @@ vec3 skyColor(vec3 d, float detail) {
         vec3 L = vec3(sin(uMoonPhase), 0.0, cos(uMoonPhase));
         float lit = smoothstep(-0.08, 0.12, dot(n, L));
         float maria = 0.72 + 0.28 * smoothstep(0.35, 0.7, skFbm(q * 2.2 + 4.0));
-        col = mix(col, vec3(0.012, 0.014, 0.022), 0.9) + vec3(0.95, 0.96, 1.0) * (lit * maria * 2.2 + 0.035) * uStars;
+        col = mix(col, vec3(0.012, 0.014, 0.022), 0.9) + vec3(0.95, 0.96, 1.0) * (lit * maria * 2.2 + 0.035) * uStars * (0.3 + 0.7 * detail);
       }
     }
-    col += vec3(0.35, 0.42, 0.6) * pow(max(mm, 0.0), 300.0) * 0.5 * uStars * uMoonLit + vec3(0.12, 0.15, 0.24) * pow(max(mm, 0.0), 24.0) * 0.12 * uStars * uMoonLit;
+    col += (vec3(0.35, 0.42, 0.6) * pow(max(mm, 0.0), 300.0) * 0.5 * (0.4 + 0.6 * detail) + vec3(0.12, 0.15, 0.24) * pow(max(mm, 0.0), 24.0) * 0.12) * uStars * uMoonLit;
     // aurora borealis: curtains of light in layers over the north, green below, violet above
     if (uAurora > 0.001 && y > 0.03) {
       vec3 acc = vec3(0.0);
@@ -372,12 +372,15 @@ export class Sky {
     grade.saturation = k.sat * (1 - 0.28 * gloom);
     grade.lift.set(k.lift[0], k.lift[1] + 0.006 * weather.fog, k.lift[2] + 0.008 * weather.fog);
     grade.warm = k.warm * (1 - 0.8 * gloom) - 0.12 * rain;
+    // white balance (a camera left on daylight): golden hour and sunrise print warm amber all over, the night cool
+    const wb = grade.warm;
+    if (!look.pixelArt) grade.gain.set(1 + 0.1 * Math.max(wb, 0) - 0.05 * Math.max(-wb, 0), 1 + 0.012 * wb, 1 - 0.17 * Math.max(wb, 0) + 0.06 * Math.max(-wb, 0));
     grade.contrast = k.con - 0.06 * gloom - 0.05 * weather.fog;
     grade.shafts = 0.7 * (1 - cloud * 0.75) * (0.4 + 0.6 * k.air);
     grade.mie = 0.4 * (1 - 0.5 * cloud) * (1 + weather.fog);
     grade.air = k.air * (1 - 0.6 * cloud) * (1 + 0.5 * weather.fog);
     // bloom: a soft glow around the sun, its glints and the lamps; a touch more in the low golden sun and at night
-    grade.bloom = 0.42 + 0.33 * this.darkness + 0.18 * lowSun * dayAmt * (1 - cloud);
+    grade.bloom = 0.42 + 0.18 * this.darkness + 0.18 * lowSun * dayAmt * (1 - cloud);
     // aerial perspective by day (the probe is dark at night: the fog does the work then), stronger in haze
     grade.aerial = (0.16 + 0.25 * weather.fog) * dayAmt * (1 - 0.4 * rain);
   }

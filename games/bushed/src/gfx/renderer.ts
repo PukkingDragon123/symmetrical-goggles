@@ -624,7 +624,9 @@ export class Renderer {
           // (photographic: a light white-balance style warmth only, no stylised teal shadows)
           col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.8 : 1.0);
           // (photographic: the shade takes a little of the blue sky that fills it: warm key, cool fill)
-          col += (uPhoto > 0.5 ? 0.45 + max(-uWarm, 0.0) * 0.6 : 0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
+          // (golden hour: the shadows go blue-violet against the amber light)
+          vec3 coolT = uPhoto > 0.5 ? mix(vec3(-0.010, 0.003, 0.016), vec3(-0.003, -0.004, 0.02), clamp(uWarm - 0.3, 0.0, 1.0)) : vec3(-0.010, 0.003, 0.016);
+          col += (uPhoto > 0.5 ? 0.45 + max(-uWarm, 0.0) * 0.6 + max(uWarm - 0.5, 0.0) * 0.8 : 0.35 + max(-uWarm, 0.0) * 1.0) * coolT * (1.0 - smoothstep(0.0, 0.32, l));
           col = max(col, 0.0);
           l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           col = mix(vec3(l), col, uSat);

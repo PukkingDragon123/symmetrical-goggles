@@ -99,7 +99,24 @@ export function clothMat(fabric: Fabric, col: RGB | null, check?: Check | null, 
     m.name = 'cloth:' + fabric;
     m.onBeforeCompile = (sh) => {
       sh.uniforms.uWet = G.uWet;
+      // r8-humans: wrinkles where the body bends (the 'fold' attribute, body/build.ts): a bump from the fold's
+      // height, its valleys a shade darker. Meshes without the attribute read (0, 0, 0): no folds
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute vec3 fold;\nvarying vec3 vFold;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFold = fold;');
       sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vFold;')
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+          if (vFold.z > 0.002) {
+            float fph = vFold.x + 1.3 * sin(vFold.y * 2.0 + vFold.x * 0.21);
+            float fh = vFold.z * (0.5 + 0.5 * sin(fph)) * 0.0018;
+            vec3 fsp = -vViewPosition, fsx = dFdx(fsp), fsy = dFdy(fsp);
+            vec2 fdh = vec2(dFdx(fh), dFdy(fh));
+            vec3 fr1 = cross(fsy, normal), fr2 = cross(normal, fsx);
+            float fdet = dot(fsx, fr1) * faceDirection;
+            normal = normalize(abs(fdet) * normal - sign(fdet) * (fdh.x * fr1 + fdh.y * fr2));
+            diffuseColor.rgb *= 1.0 - 0.18 * vFold.z * (0.5 - 0.5 * sin(fph));
+          }`)
         .replace('#include <common>', '#include <common>\nuniform float uWet;')
         .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.35 * uWet;')
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.5, uWet * 0.6);');

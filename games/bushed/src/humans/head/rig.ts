@@ -527,7 +527,9 @@ export class HeadRig {
     this.eyeAim[0] += (yaw - this.eyeAim[0]) * k; this.eyeAim[1] += (pitch - this.eyeAim[1]) * k;
     for (let i = 0; i < 2; i++) {
       // a touch of convergence when the target is close
-      const conv = target ? clamp(0.06 / Math.max(0.3, _v.length()), 0, 0.08) * (i === 0 ? -1 : 1) : 0;
+      // r8-humans: each eye turns in by its own angle to the target (half the eye spacing over the distance), not twice
+      // that (which read as cross-eyed in a close-up)
+      const conv = target ? Math.atan(Math.abs(this.eyeRest[0].x - this.eyeRest[1].x) / 2 / Math.max(0.35, _v.length())) * (i === 0 ? -1 : 1) : 0;
       _e.set(-this.eyeAim[1], this.eyeAim[0] + conv, 0, 'YXZ');
       this.eyes[i].quaternion.setFromEuler(_e);
     }

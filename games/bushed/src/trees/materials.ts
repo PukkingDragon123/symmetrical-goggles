@@ -157,7 +157,8 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
     if (kind === 'foliage') {
       shader.uniforms.uTrans = trans;
       shader.uniforms.uBackTint = back;
-      fs = fs.replace('#include <common>', '#include <common>\nuniform float uTrans;\nuniform vec3 uBackTint;\n');
+      shader.uniforms.uDarkness = G.uDarkness;
+      fs = fs.replace('#include <common>', '#include <common>\nuniform float uTrans;\nuniform vec3 uBackTint;\nuniform float uDarkness;\n');
       // keep the outward-bent normal on back faces (soft, volumetric crowns)
       fs = fs.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
@@ -168,9 +169,10 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
       fs = fs.replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
         #if NUM_DIR_LIGHTS > 0
         {
-          float twT = pow(max(dot(-geometryViewDir, directLight.direction), 0.0), 3.0);
+          // (not by moonlight: under the night's exposure the backlit crowns read as frost)
+          float twT = pow(max(dot(-geometryViewDir, directLight.direction), 0.0), 3.0) * (1.0 - 0.92 * uDarkness);
           reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * twT * uTrans;
-          reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * 0.08 * uTrans;
+          reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * 0.08 * uTrans * (1.0 - 0.9 * uDarkness);
         }
         #endif`);
     }

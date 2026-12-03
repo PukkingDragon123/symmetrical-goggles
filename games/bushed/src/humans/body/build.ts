@@ -662,8 +662,54 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     }
   }
 
+  // ---- r8-humans: where the cloth wrinkles (drawn per pixel by the cloth shader as a bump, cloth.ts): compression
+  // rings in the crook of the elbow and behind the knee, the sleeve bunching above the cuff, the shirt blousing over
+  // the waistband, trouser legs stacking over the boots, whiskers at the crotch. Per vertex: the fold's phase, the
+  // angle round the limb (the rings wobble with it) and how strong they are there
+  const TAU = Math.PI * 2;
+  const tops = new Set<THREE.Material>([L.top.mat, L.outer.mat, mUnder]), legs = new Set<THREE.Material>([L.pants.mat]);
+  const ph0 = (spec.seed % 97) * 0.37;
+  const gs = (v: number, w: number) => Math.exp(-((v / w) ** 2));
+  const boneKind = (si4: number[], sw4: number[], o: number) => {
+    let bi = 0, bw = -1;
+    for (let k = 0; k < 4; k++) if (sw4[o + k] > bw) { bw = sw4[o + k]; bi = si4[o + k]; }
+    return bi;
+  };
+  const armB = new Set([BONE_INDEX.armL, BONE_INDEX.foreL, BONE_INDEX.armR, BONE_INDEX.foreR]);
+  const legB = new Set([BONE_INDEX.thighL, BONE_INDEX.shinL, BONE_INDEX.thighR, BONE_INDEX.shinR]);
+  const foldAt = (m: THREE.Material, x: number, y: number, z: number, bone: number, o: number[]) => {
+    const isTop = tops.has(m), isPants = legs.has(m);
+    if (!isTop && !isPants) { o.push(0, 0, 0); return; }
+    if (armB.has(bone) && isTop) {
+      const S = x > 0 ? 'L' : 'R', e = J['fore' + S], t = Math.atan2(x - e[0], z - e[2]);
+      const el = gs(y - e[1], 0.065) * (0.4 + 0.6 * Math.max(0, Math.cos(t)));
+      const cuff = top.sleeve === 'rolled' || top.sleeve === 'short' ? 0 : gs(y - (sleeveEnd + 0.04), 0.035) * 0.8;
+      if (el >= cuff) o.push((y - e[1]) * TAU / 0.024 + ph0, t, el);
+      else o.push((y - sleeveEnd) * TAU / 0.02 + ph0, t, cuff);
+      return;
+    }
+    if (legB.has(bone) && (isPants || bk === 'coveralls')) {
+      const S = x > 0 ? 'L' : 'R', k = J['shin' + S], t = Math.atan2(x - k[0], z - k[2]);
+      const knee = gs(y - k[1], 0.075) * (0.35 + 0.65 * Math.max(0, -Math.cos(t)) + 0.25 * Math.max(0, Math.cos(t)));
+      const stack = gs(y - (bootTop + 0.05), 0.045) * 0.9;
+      const crotch = gs(y - (P.crotchY - 0.04), 0.05) * Math.max(0, Math.cos(t)) * 0.8;
+      const best = Math.max(knee, stack, crotch);
+      if (best === knee) o.push((y - k[1]) * TAU / 0.03 + ph0, t, knee);
+      else if (best === stack) o.push((y - bootTop) * TAU / 0.026 + ph0, t, stack);
+      else o.push((y + Math.abs(x) * 0.9) * TAU / 0.032 + ph0, t, crotch);
+      return;
+    }
+    if (isTop) {
+      const t = Math.atan2(x, z);
+      const blouse = gs(y - (waistLine + 0.035), 0.035) * (top.tuck && !(out && outerHem < waistLine) ? 1 : 0.35) * (0.55 + 0.45 * (1 - Math.cos(t)) / 2);
+      o.push((y - waistLine) * TAU / 0.028 + ph0, t * 1.5, blouse);
+      return;
+    }
+    o.push(0, 0, 0);
+  };
+
   // ---- one skinned mesh, a group per material
-  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], col: number[] = [], si: number[] = [], sw: number[] = [];
+  const pos: number[] = [], nrm: number[] = [], uv: number[] = [], col: number[] = [], si: number[] = [], sw: number[] = [], fold: number[] = [];
   const geo = new THREE.BufferGeometry();
   const mats: THREE.Material[] = [];
   for (const [m, g] of groups) {
@@ -671,7 +717,9 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     geo.addGroup(pos.length / 3, g.pos.length / 3, mats.length);
     mats.push(m);
     pos.push(...g.pos); nrm.push(...g.nrm); uv.push(...g.uv); col.push(...g.col); si.push(...g.si); sw.push(...g.sw);
+    for (let v = 0; v < g.pos.length / 3; v++) foldAt(m, g.pos[v * 3], g.pos[v * 3 + 1], g.pos[v * 3 + 2], boneKind(g.si, g.sw, v * 4), fold);
   }
+  geo.setAttribute('fold', new THREE.Float32BufferAttribute(fold, 3));
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));

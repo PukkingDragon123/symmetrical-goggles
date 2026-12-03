@@ -141,6 +141,14 @@ const pick = <T>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
 const AXES = /axe|hatchet|maul/;
 const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const _to = new THREE.Vector3(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
+// r8-humans: the floor under someone walking: the store's boards, the porch, a step (the physics world), else the
+// terrain. Only a step up a person could take (a log bench or a crate in the way is walked past, not climbed)
+const _fo = new THREE.Vector3(), _fd = new THREE.Vector3(0, -1, 0);
+function floorAt(x: number, z: number, yNow: number): number {
+  const t = heightAt(x, z);
+  const hit = physics.ray(_fo.set(x, Math.max(yNow, t) + 0.45, z), _fd, 1.4);
+  return hit && hit.normal.y > 0.7 && hit.point.y - yNow < 0.3 && hit.point.y > t - 0.05 ? hit.point.y : t;
+}
 
 export class Npc {
   readonly model: HumanModel;
@@ -391,7 +399,7 @@ export class Npc {
         m.anim.play('walk');
         const step = Math.min(d, (this.override?.speed ?? 1.25) * dt);
         root.position.addScaledVector(_to.normalize(), step);
-        root.position.y = heightAt(root.position.x, root.position.z);
+        root.position.y = floorAt(root.position.x, root.position.z, root.position.y); // r8-humans: floors and porches too
         root.rotation.y = Math.atan2(_to.x, _to.z);
       }
     }
@@ -714,7 +722,7 @@ export class Npc {
       const d = _to.length() - 2.2;
       m.anim.play('walk');
       root.position.addScaledVector(_to.normalize(), Math.min(d, (dist > 8 ? 3.2 : 1.8) * dt));
-      root.position.y = heightAt(root.position.x, root.position.z);
+      root.position.y = floorAt(root.position.x, root.position.z, root.position.y); // r8-humans
       root.rotation.y = Math.atan2(_to.x, _to.z);
     } else if (m.anim.state === 'walk') m.anim.play('idle');
     this.walking = false;

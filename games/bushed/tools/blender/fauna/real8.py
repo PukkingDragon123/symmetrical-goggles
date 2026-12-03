@@ -257,12 +257,13 @@ def build(kind):
     newsp = [mid(L['pelvis'])] + [mid(p) for p in L['back']] + [mid(L['chest'])]
     newnk = [mid(L['chest'])] + [mid(p) for p in L['neck']] + [mid(L['skull'])]
     fb = fractions([BH[b] for b in sp[:ci + 1]]); fn = fractions([BH[b] for b in sp[ci:]])
+    CH = {}   # chain bones: (base point, new point) of the next joint; the bone's tail turns with that segment
     for b, f in zip(sp[:ci + 1], fb):
         NH[b] = polyline_at(newsp, f)
     for b, f in zip(sp[ci:], fn):
         NH[b] = polyline_at(newnk, f)
     for i, b in enumerate(sp[:-1]):
-        NT[b] = NH[sp[i + 1]]
+        CH[b] = (BH[sp[i + 1]], NH[sp[i + 1]])
     # head group: a similarity taking the base's head joint -> nose onto the new skull -> nose
     skull, nose = NH['head'], mid(L['nose'])
     db, dn = base_nose - BH['head'], nose - skull
@@ -281,7 +282,7 @@ def build(kind):
         if i < len(tl):
             NH[tl[i]] = p
         if i > 0:
-            NT[tl[i - 1]] = p
+            CH[tl[i - 1]] = (base_tail[i], p)
     # legs
     body_s = (NH[sp[ci]] - NH[sp[0]]).length / (BH[sp[ci]] - BH[sp[0]]).length
     for part in ('front', 'hind'):
@@ -303,11 +304,16 @@ def build(kind):
             base_pts = [BH[b] for b in bn] + [BT[bn[-1]]]
             m = map_chain(base_pts, anchors, pts)
             for i, b in enumerate(bn):
-                NH[b] = m[i]; NT[b] = m[i + 1]
+                NH[b] = m[i]; CH[b] = (base_pts[i + 1], m[i + 1])
             if R['scap']:
                 scn = R['scap'] + sd
                 NH[scn] = NH[bn[0]] + body_s * (BH[scn] - BH[bn[0]])
                 NT[scn] = NH[bn[0]] + body_s * (BT[scn] - BH[bn[0]])
+    for b, (bp, np_) in CH.items():
+        ub, un = bp - BH[b], np_ - NH[b]
+        if ub.length < 1e-9 or un.length < 1e-9:
+            NT[b] = NH[b] + (BT[b] - BH[b]) * body_s; continue
+        NT[b] = NH[b] + (un.length / ub.length) * (ub.rotation_difference(un).to_matrix() @ (BT[b] - BH[b]))
     # root: under the middle of the body
     for b in ORDER:
         if b not in NH:
