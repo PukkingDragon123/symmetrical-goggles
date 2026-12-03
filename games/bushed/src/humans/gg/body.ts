@@ -125,8 +125,8 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   // across the face at the nose from low angles), and the back of that piece is the skull base sloping to the neck
   const chinSec: Sec = [0, P.zf - 0.02 * hu - 0.15 * hu, chinW, 0.15 * hu], yC = P.chin + 0.035 * hu, fC = (yC - P.chin) / (P.mouthY - P.chin);
   const chinUp: Sec = [0, chinSec[1] + (jawMid[1] - chinSec[1]) * fC, chinSec[2] + (jawMid[2] - chinSec[2]) * fC, chinSec[3] + (jawMid[3] - chinSec[3]) * fC];
-  add('jaw', 'head', 'head', P.chin, yC, [0, P.zf - 0.2 * hu, chinW * 0.74, 0.1 * hu], chinUp, { ch: 0.36, caps: 'bot', block: 'face' });
-  add('jaw', 'head', 'head', yC, P.mouthY, chinUp, jawMid, { ch: 0.36, caps: 'none', block: 'face' });
+  add('jaw', 'head', 'head', P.chin, yC, [0, P.zf - 0.2 * hu, chinW * 0.74, 0.1 * hu], chinUp, { ch: 0.3, caps: 'bot', block: 'face' });
+  add('jaw', 'head', 'head', yC, P.mouthY, chinUp, jawMid, { ch: 0.3, caps: 'none', block: 'face' });
   add('jaw', 'head', 'head', P.mouthY, P.noseY, jawMid, crSecs[0][1], { ch: 0.3, caps: 'none', block: 'face' });
   const nz = P.kid ? 0.72 : P.f ? 0.84 : 1;
   // r9-humans: a nose wedge (a ridge in front: the ring puts a point there) standing clear of the face plane

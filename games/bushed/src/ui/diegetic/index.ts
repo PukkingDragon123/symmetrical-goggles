@@ -121,7 +121,7 @@ export class Slips {
         const q = this.queue[qi], slot = slotOf(q.kind);
         const cur = this.live.find((s) => s.on && slotOf(s.kind) === slot);
         // the slot's slip makes way once it has been read a moment
-        if (cur) { if (cur.t > 1.2) { cur.on = false; cur.t = Math.max(cur.t, cur.dur); } continue; }
+        if (cur) { if (cur.t > Math.min(cur.dur, 2.4)) { cur.on = false; cur.t = Math.max(cur.t, cur.dur); } continue; }
         if (this.live.some((s) => !s.on && slotOf(s.kind) === slot && s.mesh.visible)) continue; // still tucking away
         const s = this.pool.find((p) => !p.mesh.visible);
         if (!s) break;
@@ -159,7 +159,7 @@ export class Slips {
 }
 
 // ---------------------------------------------------------------------------------------------- the prompt tag
-const TCW = 168, TCH = 42;
+const TCW = 168, TCH = 42; // r9-story: the canvas; the tag itself is cut to its words
 export class Tag {
   readonly group = new THREE.Group();
   private card: THREE.Mesh;
@@ -201,26 +201,29 @@ export class Tag {
     };
     const rows = parts.map((p, i) => keyed(p, i ? 'RMB' : 'E'));
     // width to fit the words (a manila tag: a clipped left end with a reinforced hole, the string out of it)
+    // r9-story: small print (Micro 5) unless the Text size asks for more; the key in an ink box
+    const S = pxSmall(), sz = S.size, rh = S.big ? 16 : 11, kh = S.big ? 14 : 9;
     let w = 0;
-    for (const [k, r] of rows) w = Math.max(w, 18 + pxWidth(g, k) + 8 + 7 + pxWidth(g, r) + 6);
-    w = Math.min(TCW, Math.max(60, w));
-    const h = 6 + rows.length * 16;
+    for (const [k, r] of rows) w = Math.max(w, 14 + pxWidth(g, k, sz) + 4 + 5 + pxWidth(g, r, sz) + 5);
+    w = Math.min(TCW, Math.max(44, w));
+    const h = 5 + rows.length * rh;
+    const cut = S.big ? 5 : 4;
     pxPaper(g, 0, 0, w, h, text.length + 3, { tint: '#dccb9e', edge: 0.7 });
     // clip the left corners into a point, ink the edge
-    for (let y = 0; y < 5; y++) { g.clearRect(0, y, 5 - y, 1); g.clearRect(0, h - 1 - y, 5 - y, 1); }
+    for (let y = 0; y < cut; y++) { g.clearRect(0, y, cut - y, 1); g.clearRect(0, h - 1 - y, cut - y, 1); }
     g.fillStyle = PAL.paper4;
-    for (let y = 0; y < 5; y++) { g.fillRect(5 - y, y, 1, 1); g.fillRect(5 - y, h - 1 - y, 1, 1); }
-    pxRect(g, 5, 0, w - 5, 1, PAL.paper4); pxRect(g, 5, h - 1, w - 5, 1, PAL.paper4); pxRect(g, w - 1, 0, 1, h, PAL.paper4); pxRect(g, 0, 5, 1, h - 10, PAL.paper4);
+    for (let y = 0; y < cut; y++) { g.fillRect(cut - y, y, 1, 1); g.fillRect(cut - y, h - 1 - y, 1, 1); }
+    pxRect(g, cut, 0, w - cut, 1, PAL.paper4); pxRect(g, cut, h - 1, w - cut, 1, PAL.paper4); pxRect(g, w - 1, 0, 1, h, PAL.paper4); pxRect(g, 0, cut, 1, h - 2 * cut, PAL.paper4);
     // the hole: a ring of reinforcement, the dark through it
     const hy = Math.round(h / 2);
-    pxRect(g, 5, hy - 2, 5, 5, PAL.paper2); pxRect(g, 6, hy - 1, 3, 3, PAL.black);
-    let y = 15;
+    pxRect(g, 4, hy - 2, 5, 5, PAL.paper2); pxRect(g, 5, hy - 1, 3, 3, PAL.black);
+    let y = 3 + (S.big ? 12 : 8);
     rows.forEach(([k, r], i) => {
-      const kw = pxWidth(g, k) + 6;
-      pxRect(g, 14, y - 12, kw, 14, i ? PAL.paper2 : PAL.ink);
-      pxText(g, k, 17, y, { color: i ? PAL.ink : PAL.white });
-      pxText(g, r, 14 + kw + 6, y, { color: i ? PAL.ink2 : PAL.ink, max: TCW - (14 + kw + 6) - 4 });
-      y += 16;
+      const kw = pxWidth(g, k, sz) + 4;
+      pxRect(g, 12, y - kh + 2, kw, kh, i ? PAL.paper2 : PAL.ink);
+      pxText(g, k, 14, y, { size: sz, color: i ? PAL.ink : PAL.white });
+      pxText(g, r, 12 + kw + 5, y, { size: sz, color: i ? PAL.ink2 : PAL.ink, max: TCW - (12 + kw + 5) - 4 });
+      y += rh;
     });
     crisp(this.c);
     this.used = w;
@@ -251,9 +254,12 @@ export class Tag {
 // What people say in the world: a small torn note of paper by the speaker, their name in red and the words in ink
 // (no text on a dark blur). One note per speaker (a new line replaces the old); two speakers' notes never overlap:
 // they stack, the lower one under the higher. A speaker behind you: the note waits at the edge on their side.
-const NCW = 148, NCH = 66;
+// r9-story: small (a 92-texel note, Micro 5), two at most (a third speaker takes the oldest), each gone 1.5 s after
+// its line has had time to be read, and never over the middle third of the view (it moves out to the speaker's side).
+const NCW = 148, NCH = 72, NPW = 92;
+const CENTRE = 1 / 3;
 type SpeechAt = THREE.Object3D | THREE.Vector3 | null;
-interface Note { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; at: SpeechAt; lift: number; t: number; dur: number; on: boolean; a: number; used: number; seed: number; rot: number; nx: number; ny: number; ok: boolean }
+interface Note { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; at: SpeechAt; lift: number; t: number; dur: number; on: boolean; a: number; used: number; pw: number; seed: number; rot: number; nx: number; ny: number; ok: boolean }
 const byHeight = (p: Note, q: Note) => q.ny - p.ny;
 export class SpeechNotes {
   readonly group = new THREE.Group();
@@ -263,14 +269,14 @@ export class SpeechNotes {
   private readonly order: Note[] = [];
   constructor() {
     this.group.name = 'diegetic-speech';
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       const c = pxCanvas(NCW, NCH);
       const tex = pxTexture(c);
-      const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, -0.5, 0); // hangs from its top edge
+      const geo = new THREE.PlaneGeometry(1, 1); geo.translate(0.5, -0.5, 0); // hangs from its top-left corner
       const m = new THREE.Mesh(geo, pxMat(tex));
       m.renderOrder = 20; m.visible = false; m.frustumCulled = false;
       this.group.add(m);
-      this.pool.push({ mesh: m, c, tex, at: null, lift: 0.42, t: 0, dur: 0, on: false, a: 0, used: 1, seed: 0, rot: 0, nx: 0, ny: 0, ok: false });
+      this.pool.push({ mesh: m, c, tex, at: null, lift: 0.42, t: 0, dur: 0, on: false, a: 0, used: 1, pw: NPW, seed: 0, rot: 0, nx: 0, ny: 0, ok: false });
     }
   }
   say(text: string, who: string, at: SpeechAt, dur: number, lift: number): void {
@@ -278,20 +284,28 @@ export class SpeechNotes {
     for (const p of this.pool) if (p.on && p.at === at) n = p;
     if (!n) for (const p of this.pool) if (!p.mesh.visible) { n = p; break; }
     if (!n) { n = this.pool[0]; for (const p of this.pool) if (p.t > n.t) n = p; }
-    n.seed = ++this.seed * 11; n.rot = 0; n.at = at; n.lift = lift; n.t = 0; n.dur = dur; n.on = true; n.mesh.visible = true;
+    // the line's own time (about 15 characters a second, a beat to start) and 1.5 s after it
+    const read = 0.8 + text.length / 15;
+    n.seed = ++this.seed * 11; n.rot = 0; n.at = at; n.lift = lift; n.t = 0; n.dur = Math.min(dur, read) + 1.5; n.on = true; n.mesh.visible = true;
     this.paint(n, text, who);
   }
   private paint(n: Note, text: string, who: string): void {
     const g = n.c.getContext('2d', { willReadFrequently: true })!;
     g.clearRect(0, 0, NCW, NCH);
-    const x = 8, maxW = NCW - 18;
-    const all = pxLines(g, text, maxW), lines = all.slice(0, 3);
-    const h = Math.min(NCH, 6 + (who ? 15 : 0) + lines.length * 15 + 5);
-    n.used = h / NCH;
-    tornPaper(g, NCW, 0, h, n.seed, PAL.paper);
-    let y = 14;
-    if (who) { const w = pxText(g, who, x, y, { color: PAL.red, max: maxW }); pxLine(g, x, y + 2, x + Math.min(w, 36), y + 2, PAL.red); y += 15; }
-    lines.forEach((ln, i) => { pxText(g, i === 2 && all.length > 3 ? ln.replace(/[\s.,;:]*$/, '') + '...' : ln, x, y); y += 15; });
+    const S = pxSmall(), pw = S.big ? NCW : NPW, x = 6, maxW = pw - 12;
+    const all = pxLines(g, text, maxW, S.size), lines = all.slice(0, S.big ? 3 : 4);
+    if (all.length > lines.length) lines[lines.length - 1] = lines[lines.length - 1].replace(/[\s.,;:]*$/, '') + '...';
+    // as wide as the longest line needs (a short line is a short note)
+    let tw = who ? pxWidth(g, who) : 0;
+    for (const ln of lines) tw = Math.max(tw, pxWidth(g, ln, S.size));
+    const w = Math.min(pw, Math.max(36, tw + 12));
+    const h = Math.min(NCH, 4 + (who ? 16 : 0) + S.asc + (lines.length - 1) * S.lh + 5);
+    n.used = h / NCH; n.pw = w;
+    tornPaper(g, w, 0, h, n.seed, PAL.paper);
+    let y = 4;
+    if (who) { y += 12; const ww = pxText(g, who, x, y, { color: PAL.red, max: maxW }); pxLine(g, x, y + 2, x + Math.min(ww, 30), y + 2, PAL.red); y += 4; }
+    y += S.asc;
+    for (const ln of lines) { pxText(g, ln, x, y, { size: S.size }); y += S.lh; }
     crisp(n.c);
     n.tex.needsUpdate = true;
   }
@@ -314,22 +328,27 @@ export class SpeechNotes {
       if (!n.ok) { n.nx = this.v.x >= 0 ? 0.82 : -0.82; n.ny = 0.3; }
       else {
         this.v.applyMatrix4(world.projectionMatrix);
-        n.nx = THREE.MathUtils.clamp(this.v.x, -0.82, 0.82); n.ny = THREE.MathUtils.clamp(this.v.y, -0.5, 0.86);
+        n.nx = THREE.MathUtils.clamp(this.v.x, -0.92, 0.92); n.ny = THREE.MathUtils.clamp(this.v.y, -0.5, 0.86);
       }
       this.order.push(n);
     }
     this.order.sort(byHeight);
-    const wN = (nw / halfW) * 1.04;
+    const gap = (4 * tx) / halfH, edge = (6 * tx) / halfW;
     for (let i = 0; i < this.order.length; i++) {
       const n = this.order[i];
+      const wN = (n.pw * tx) / halfW, hN = (nh * n.used) / halfH;
+      // the note's left edge in ndc: centred on the speaker
+      let left = n.nx - wN / 2;
       for (let j = 0; j < i; j++) {
-        const m = this.order[j];
-        const hM = ((nh * m.used) / halfH) + (4 * tx) / halfH;
-        if (Math.abs(n.nx - m.nx) < wN && n.ny > m.ny - hM) n.ny = m.ny - hM;
+        const m = this.order[j], mw = (m.pw * tx) / halfW, mh = (nh * m.used) / halfH, ml = m.nx - mw / 2;
+        if (left < ml + mw && ml < left + wN && n.ny > m.ny - mh - gap) n.ny = m.ny - mh - gap;
       }
-      // the note hangs from its top edge, its middle at the speaker's point
+      // out of the middle third: to the speaker's side (both ways if it would overlap the box)
+      if (left < CENTRE && left + wN > -CENTRE && n.ny - hN < CENTRE && n.ny > -CENTRE) left = n.nx >= 0 ? CENTRE + edge : -CENTRE - edge - wN;
+      left = THREE.MathUtils.clamp(left, -1 + edge, 1 - edge - wN);
+      n.nx = left + wN / 2;
       n.mesh.scale.set(nw, nh, 1);
-      n.mesh.position.set(snap(n.nx * halfW, tx), snap(n.ny * halfH, tx), -depth);
+      n.mesh.position.set(snap(left * halfW, tx), snap(n.ny * halfH, tx), -depth);
       n.mesh.rotation.set(0, 0, 0);
       n.mesh.visible = n.a > 0.5;
     }
