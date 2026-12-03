@@ -846,6 +846,28 @@ Required attribution:
 * `billdad.glb`: This work is based on "Rabbit Rigged" (https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5) by FourthGreen (https://sketchfab.com/FourthGreen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (scaled up, ears shrunk, whiskers removed, hind feet spread, a made bill and paddle tail added, bead eyes, decimated, texture rebaked and repainted).
 * `wapaloosie.glb`: This work is based on "Realistic_squirrel_3d_model" (https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828) by mgddeldeen9020 (https://sketchfab.com/mgddeldeen9020) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (scaled up, the body stretched long, legs thickened, bead eyes, decimated, texture rebaked and repainted).
 
+### Cryptids on scanned and sculpted real animals (CC BY 4.0, attribution required)
+
+Bigfoot, the hidebehind, squonk, snow wasset, teakettler and gumberoo (`public/assets/models/creatures/cryptids/baked/`), rebuilt by `tools/blender/lowpoly/real8b.py`: decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py). Each was reshaped and recoloured into its cryptid (details in `../cryptids/ATTRIBUTION.json`). Changes were made.
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| `baked/bigfoot.glb` | [chimpanzee Monkey 3d model free](https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) | [iRahulRajput](https://sketchfab.com/rt699448) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `baked/hidebehind.glb` | [chimpanzee Monkey 3d model free](https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) | [iRahulRajput](https://sketchfab.com/rt699448) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `baked/squonk.glb` | [Naked_mole_rat](https://sketchfab.com/3d-models/naked-mole-rat-c64889cea3b94fbeb5e57a366b7cb500) | [barlarkey](https://sketchfab.com/barlarkey) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `baked/wasset.glb` | [Hermine (Mustela erminea) naturalisé](https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) | [JChanteloupUPS](https://sketchfab.com/JChanteloupUPS) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `baked/teakettler.glb` | [Hermine (Mustela erminea) naturalisé](https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) | [JChanteloupUPS](https://sketchfab.com/JChanteloupUPS) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `baked/gumberoo.glb` | [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+
+Required attribution:
+
+* `baked/bigfoot.glb`: This work is based on "chimpanzee Monkey 3d model free" (https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) by iRahulRajput (https://sketchfab.com/rt699448) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `baked/hidebehind.glb`: This work is based on "chimpanzee Monkey 3d model free" (https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17) by iRahulRajput (https://sketchfab.com/rt699448) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `baked/squonk.glb`: This work is based on "Naked_mole_rat" (https://sketchfab.com/3d-models/naked-mole-rat-c64889cea3b94fbeb5e57a366b7cb500) by barlarkey (https://sketchfab.com/barlarkey) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `baked/wasset.glb`: This work is based on "Hermine (Mustela erminea) naturalisé" (https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) by JChanteloupUPS (https://sketchfab.com/JChanteloupUPS) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `baked/teakettler.glb`: This work is based on "Hermine (Mustela erminea) naturalisé" (https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec) by JChanteloupUPS (https://sketchfab.com/JChanteloupUPS) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+* `baked/gumberoo.glb`: This work is based on "Realistic Animated Bear 3D Model" (https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) by WildMesh 3D (https://sketchfab.com/WildMesh_3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
+
 ### Real animals from Sketchfab (CC BY 4.0, attribution required)
 
 The camp dog (the Axehandle Hound), the white-tailed deer and moose of the hunt, the red squirrel and the snowshoe hare (`public/assets/models/creatures/dog|deer|moose|squirrel|hare/`), rebuilt by `tools/blender/fauna/*.py`: rebaked onto game skeletons, rescaled, decimated, textures merged into one atlas and repainted where cel-shaded, eyes darkened to small beads, clips trimmed, renamed and (where missing) authored. Changes were made. Details in `ATTRIBUTION.json` in each folder.

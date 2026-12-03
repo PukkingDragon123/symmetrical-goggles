@@ -106,6 +106,66 @@
     "licence": "CC-BY-4.0",
     "used": "the game's red squirrel (public/assets/models/creatures/squirrel/squirrel.glb): body, rig and clips; scaled 2.1x, stretched long (front half moved forward on the rig), legs thickened, bead eyes; ~2.1k faceted triangles, texture rebaked and repainted (slate fur, lichen, banded tail)"
    }
+  ],
+  "baked/bigfoot.glb": [
+   {
+    "name": "chimpanzee Monkey 3d model free",
+    "author": "iRahulRajput",
+    "author_url": "https://sketchfab.com/rt699448",
+    "source": "https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17",
+    "licence": "CC-BY-4.0",
+    "used": "Bigfoot: the chimpanzee stood upright, legs 1.3x longer, shoulders broader, a crest on the crown, the muzzle flattened under a heavier brow, ears shrunk into the hair, the skin recoloured a dark grey-brown; 2.7 m; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+   }
+  ],
+  "baked/hidebehind.glb": [
+   {
+    "name": "chimpanzee Monkey 3d model free",
+    "author": "iRahulRajput",
+    "author_url": "https://sketchfab.com/rt699448",
+    "source": "https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17",
+    "licence": "CC-BY-4.0",
+    "used": "the hidebehind: the same chimpanzee starved thin, on tiptoe, long-necked, a long pale skull-like muzzle with sunken dark sockets, mangy black hair; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+   }
+  ],
+  "baked/squonk.glb": [
+   {
+    "name": "Naked_mole_rat",
+    "author": "barlarkey",
+    "author_url": "https://sketchfab.com/barlarkey",
+    "source": "https://sketchfab.com/3d-models/naked-mole-rat-c64889cea3b94fbeb5e57a366b7cb500",
+    "licence": "CC-BY-4.0",
+    "used": "the squonk: plinth cut away, straightened and shortened, raised warts added, the skin recoloured a mottled sallow grey-brown; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+   }
+  ],
+  "baked/wasset.glb": [
+   {
+    "name": "Hermine (Mustela erminea) naturalisé",
+    "author": "JChanteloupUPS",
+    "author_url": "https://sketchfab.com/JChanteloupUPS",
+    "source": "https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec",
+    "licence": "CC-BY-4.0",
+    "used": "the snow wasset: the stoat recoloured to its white winter (ermine) coat with a black tail tip; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+   }
+  ],
+  "baked/teakettler.glb": [
+   {
+    "name": "Hermine (Mustela erminea) naturalisé",
+    "author": "JChanteloupUPS",
+    "author_url": "https://sketchfab.com/JChanteloupUPS",
+    "source": "https://sketchfab.com/3d-models/hermine-mustela-erminea-naturalise-1d939ebad06448e0963896638b7f53ec",
+    "licence": "CC-BY-4.0",
+    "used": "the teakettler: the same stoat in its brown summer coat, forelegs stood straight; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+   }
+  ],
+  "baked/gumberoo.glb": [
+   {
+    "name": "Realistic Animated Bear 3D Model",
+    "author": "WildMesh 3D",
+    "author_url": "https://sketchfab.com/WildMesh_3D",
+    "source": "https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1",
+    "licence": "CC-BY-4.0",
+    "used": "the gumberoo: the game's black bear (creatures/bear) balded to a leathery hide and fattened round; decimated to 7.5-12k triangles, colour and normals baked from the source in Blender, re-rigged to the game's existing skeleton (tools/blender/lowpoly/real8b.py)"
+   }
   ]
  }
 }

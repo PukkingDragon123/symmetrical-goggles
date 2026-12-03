@@ -79,7 +79,7 @@ export function prepareBody(d: BodyData, L: HumanLook, spec: Spec): BodyFit {
 // retarget bone -> GG bone
 function ggBone(rb: string): number {
   if (rb === 'hips' || rb === 'spine' || rb === 'chest' || rb === 'neck') return BONE_INDEX[rb];
-  const s = rb.endsWith('L') ? 'L' : 'R';
+  const s = /L\d*$/.test(rb) ? 'L' : 'R'; // r8-humans: 'foreL1' / 'foreL2' end in a digit (the left forearm went to foreR)
   if (rb.startsWith('fore')) return BONE_INDEX['fore' + s];
   if (rb.startsWith('f')) return rb.startsWith('foot') ? BONE_INDEX['foot' + s] : BONE_INDEX['hand' + s];
   return BONE_INDEX[rb.replace(/[0-9]/g, '')];

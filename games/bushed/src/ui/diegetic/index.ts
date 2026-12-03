@@ -271,6 +271,7 @@ class Diegetic {
   }
   private jT = 0;
   private peeking = false;
+  private peekIn = -1;
   private update(dt: number): void {
     const g = this.g;
     if (!g) return;
@@ -278,7 +279,9 @@ class Diegetic {
     const P = (globalThis as { __pause?: { peek(on: boolean): void; open: boolean } }).__pause;
     if (P && g.mode === 'walk' && input.held('KeyJ')) {
       this.jT += dt;
-      if (this.jT > 0.42 && !this.peeking) { this.peeking = true; if (g.journal?.open) g.journal.toggle(); P.peek(true); }
+      // the Book the tap opened snaps shut first, then the notebook comes out of the coat
+      if (this.jT > 0.42 && !this.peeking) { this.peeking = true; this.peekIn = g.journal?.open ? 0.35 : 0; if (g.journal?.open) g.journal.toggle(); }
+      if (this.peeking && this.peekIn >= 0) { this.peekIn -= dt; if (this.peekIn < 0) P.peek(true); }
     } else {
       this.jT = 0;
       if (this.peeking) { this.peeking = false; P?.peek(false); }

@@ -825,10 +825,12 @@ def hidebehind_shape(P):
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
     # a long skull: the muzzle drawn forward, the lips drawn thin and tight over the teeth, the eye sockets sunk in
     wm = ss(0.78, 0.80, z) * (1 - ss(0.90, 0.92, z)) * (1 - ss(0.07, 0.10, np.abs(x)))
-    y[:] = np.where(y < -0.10, y + (y + 0.10) * 0.35 * wm, y)
     wl = ss(0.775, 0.79, z) * (1 - ss(0.835, 0.85, z)) * (1 - ss(0.05, 0.08, np.abs(x)))
     ylip = -0.155
     y[:] = np.where(y < ylip, y + (ylip - y) * 0.7 * wl, y)
+    # then the whole face drawn out into a long, narrow muzzle (a baboon's skull more than a chimp's face)
+    y[:] = np.where(y < -0.10, y + (y + 0.10) * 1.1 * wm, y)
+    x *= 1 - 0.25 * wm * ss(-0.11, -0.16, y)
     for sx in (1, -1):
         c = np.array([0.027 * sx, -0.126, 0.904]); d = np.linalg.norm(P - c, axis=1)
         y += 0.012 * (1 - ss(0.01, 0.024, d)) * (d > 0.004)

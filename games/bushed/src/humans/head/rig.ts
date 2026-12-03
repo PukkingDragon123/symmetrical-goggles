@@ -90,6 +90,7 @@ export class HeadRig {
   private lids = 0;
   private skinMat: THREE.MeshStandardMaterial;
   private mats: THREE.Material[] = [];
+  private beardSoft: THREE.MeshStandardMaterial | null = null;
   private eyeLocal = new THREE.Vector3();
   private hair: THREE.Mesh | null = null;
   private cardsMat: THREE.Material | null = null;
@@ -301,6 +302,9 @@ export class HeadRig {
     // (morph normals left out: half the memory; the lids and the jaw keep their rest shading, which reads fine)
     geo.morphTargetsRelative = true;
     for (const g of groups) geo.addGroup(g.start, g.count, g.mat);
+    // r8-humans: the beard drawn twice: an opaque pass for the strand cores, then a blended pass for the soft edges
+    const bg = groups.find((g) => g.mat === 2);
+    if (bg) geo.addGroup(bg.start, bg.count, 4);
     geo.computeBoundingSphere();
 
     // ---- materials
@@ -320,10 +324,13 @@ export class HeadRig {
     const beardTex = headTex('beardstrands.png'); // r8-humans: thin strands (tools/blender/heads/make_beard_strands.py)
     const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
     beardMat.name = 'head:beard';
+    beardMat.alphaTest = 0.5;
+    const beardSoft = this.beardSoft = new THREE.MeshStandardMaterial({ map: beardMat.map, color: beardMat.color, vertexColors: true, transparent: true, depthWrite: false, alphaTest: 0.03, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
+    beardSoft.name = 'head:beardSoft';
     const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, color: new THREE.Color().setRGB(...(R.hairCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.45 });
     hairMat.name = 'head:hair';
-    wetHead(skinMat); wetHead(cardsMat); wetHead(beardMat, true); wetHead(hairMat, true);
-    this.mats = [skinMat, cardsMat, beardMat, hairMat];
+    wetHead(skinMat); wetHead(cardsMat); wetHead(beardMat, 'core'); wetHead(beardSoft, 'soft'); wetHead(hairMat, true);
+    this.mats = [skinMat, cardsMat, beardMat, hairMat, beardSoft];
     this.cardsMat = cardsMat;
     const mesh = this.mesh = new THREE.SkinnedMesh(geo, this.mats);
     mesh.name = 'head';
@@ -497,6 +504,7 @@ export class HeadRig {
     if (lod !== this.lod) {
       this.lod = lod;
       if (this.cardsMat) this.cardsMat.visible = lod <= 1;
+      if (this.beardSoft) this.beardSoft.visible = lod <= 1;
       for (const e of this.eyes) e.visible = lod <= 1;
       for (const x of this.extras) if (x.name === 'glasses') x.visible = lod <= 1;
     }
@@ -602,14 +610,20 @@ export class HeadRig {
 }
 
 /** darker and glossier in the rain (G.uWet), like the body */
-function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards = false): M {
+function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards: boolean | 'core' | 'soft' = false): M {
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWet = G.uWet;
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uWet;')
       .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uWet;')
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.35, uWet * 0.6);');
-    if (cards) {
+    if (cards === 'core' || cards === 'soft') {
+      // r8-humans: beard strands, lit like the hair cards; the core pass a crisp cut at 0.5, the soft pass only the
+      // fringe under it (blended), so strand edges and tips fade instead of ending in a hard cut-out
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '1.0'));
+      if (cards === 'soft') sh.fragmentShader = sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\nif (diffuseColor.a >= 0.5) discard;');
+    } else if (cards) {
       // hair cards: lit with the skin's normal on both faces (a card seen from behind is not a dark paper back), and
       // a dithered alpha test (an ordered 4x4 threshold) so strand edges and thin mip levels fray instead of
       // turning into a solid cut-out
@@ -626,7 +640,7 @@ function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards = false): M {
           #endif`);
     }
   };
-  m.customProgramCacheKey = () => (cards ? 'bushedHeadCards' : 'bushedHead');
+  m.customProgramCacheKey = () => (cards === 'core' || cards === 'soft' ? 'bushedHeadBeard' + cards : cards ? 'bushedHeadCards' : 'bushedHead');
   return m;
 }
 
