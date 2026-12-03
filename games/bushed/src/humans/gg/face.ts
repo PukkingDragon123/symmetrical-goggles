@@ -56,6 +56,10 @@ export class FacePainter {
     L.eh = s * (kid ? 2.7 : f ? 2.2 : 2.0) * (F.eyeH || 1) * (F.lid === 'mono' && !kid ? 0.9 : 1);
     L.tilt = s * (F.tilt ?? 0.7);
     L.ir = L.ew * (kid ? 0.5 : 0.44);
+    // r9-humans: pixel-art eyes. At 240 px/m a real eye opens ~2 px and read as a dark slit (the iris filled it): keep
+    // at least ~3 px of opening and 7 px of width, the iris inside it, and centre both eyes on whole pixels
+    L.eyeX = Math.round(L.eyeX); L.eyeY = Math.floor(L.eyeY) + 0.5;
+    L.eh = Math.max(L.eh, 1.9); L.ew = Math.max(L.ew, 3.7); L.ir = Math.min(Math.max(L.ir, 1.3), L.eh * 0.8);
     L.browIn = L.hw * 0.15; L.browOut = L.hw * 0.66;
     L.browTh = s * (F.browW || 1) * (kid ? 1.35 : f ? 1.7 : 2.4);
     L.browArch = s * (F.browArch ?? (f || kid ? 1.6 : 0.9));

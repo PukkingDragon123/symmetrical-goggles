@@ -18,10 +18,10 @@ const PAD = 1;
 const SIDE_K = qn('ggsides', 1);
 // r9-humans: points per cross-section by part (a superellipse through them; boxes with no chamfer stay boxes)
 const SIDES: Record<string, number> = {
-  cranium: 16, jaw: 16, scalp: 16, hairCap: 16, hatCrown: 16, hatCuff: 16, brim: 20, visor: 14, beard: 12, stache: 8,
+  cranium: 16, jaw: 16, nose: 6, scalp: 16, hairCap: 16, hatCrown: 16, hatCuff: 16, brim: 20, visor: 14, beard: 12, stache: 8,
   hipsLo: 16, hipsUp: 16, spine: 16, chestLo: 16, chestHi: 16, traps: 16, neck: 12, hairLong: 12, hairBack: 10, hairSide: 8,
-  uarm: 10, farm: 10, thigh: 12, calf: 12, shin: 10, foot: 10, toe: 10, palm: 6, fingers: 6, thumb: 6, nose: 8, ear: 6,
-  tail: 10, bun: 12, pom: 10, flap: 8, bangs: 10, fringe: 10,
+  uarm: 10, farm: 10, thigh: 12, calf: 12, shin: 10, foot: 10, toe: 10, palm: 6, fingers: 6, thumb: 6, ear: 6,
+  tail: 10, bun: 12, pom: 10, flap: 8, bangs: 10, fringe: 10, // r9-humans: the nose is a 6-point wedge (a point in front)
 };
 /** r9-humans: the number of points round one of this segment's cross-sections */
 export function sidesOf(s: Seg): number {
@@ -29,13 +29,13 @@ export function sidesOf(s: Seg): number {
   return Math.max(6, Math.round((SIDES[s.part] ?? 8) * SIDE_K / 2) * 2);
 }
 
-function ring(y: number, r: Sec, ch: number, n = 8): V3[] {
+function ring(y: number, r: Sec, ch: number, n = 8, point = false): V3[] {
   const [cx, cz, hx, hz] = r;
   // r9-humans: a superellipse (squarer for a small chamfer, an ellipse at 0.5), one face centred on the front
   if (n !== 8 && ch >= 0.05) {
     const p = Math.min(4.5, Math.max(2, 2 + (0.5 - ch) * 6)), e = 2 / p, out: V3[] = [];
     for (let k = 0; k < n; k++) {
-      const t = Math.PI / 2 + Math.PI / n + (2 * Math.PI * k) / n, co = Math.cos(t), si = Math.sin(t);
+      const t = Math.PI / 2 + (point ? 0 : Math.PI / n) + (2 * Math.PI * k) / n, co = Math.cos(t), si = Math.sin(t);
       out.push([cx + hx * Math.sign(co) * Math.abs(co) ** e, y, cz + hz * Math.sign(si) * Math.abs(si) ** e]);
     }
     return out;
@@ -54,7 +54,8 @@ const norm = (a: V3 | number[]): V3 => { const l = Math.hypot(a[0], a[1], a[2]) 
 /** Faces of one segment (rest pose) with their outward normal and an in-plane basis (U right, V up). */
 function segFaces(s: Seg): MeshFace[] {
   const ns = sidesOf(s); // r9-humans
-  const B = ring(s.y0, s.b, s.ch, ns), T = ring(s.y1, s.t, s.ch, ns);
+  const pt = s.part === 'nose'; // r9-humans: a ridge down the front
+  const B = ring(s.y0, s.b, s.ch, ns, pt), T = ring(s.y1, s.t, s.ch, ns, pt);
   if (s.rot) {
     const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(s.rot.e[0], s.rot.e[1], s.rot.e[2], 'XYZ'));
     const v = new THREE.Vector3();
@@ -130,7 +131,9 @@ function domed(segs: Seg[]): Seg[] {
   return out;
 }
 
-const NOSE_N = (n: V3): V3 => norm([n[0] * 0.25, n[1] * 0.25 + 0.08, n[2] * 0.25 + 0.75]); // r9-humans
+// the face image takes the front faces of the head's block parts and the nose's flanks (a light dashed line in pixel art otherwise)
+const isBlock = (f: MeshFace) => f.seg.block === 'face' && f.kind !== 'bot' && (f.N[2] > 0.45 || (f.seg.part === 'nose' && f.N[2] > -0.2));
+const NOSE_N = (n: V3): V3 => norm([n[0] * 0.6, n[1] * 0.6 + 0.04, n[2] * 0.6 + 0.4]); // r9-humans: part real, part face plane
 
 /** Skyline bottom-left packing of rectangles ({w, h}) into ATLAS x ATLAS; returns false on overflow. */
 function pack(rects: { w: number; h: number; x?: number; y?: number }[]): boolean {
@@ -164,13 +167,16 @@ export function buildMesh(plan: Plan): { geometry: THREE.BufferGeometry; faces: 
   const faces: MeshFace[] = [];
   for (const s of domed(plan.segs)) for (const f of segFaces(s)) faces.push(f);
   // face block: everything front-facing on segments marked block:'face', planar-projected on x / y
-  const fd = Math.round(P.hw * 2 * FACE_DENS) | 1; // odd width -> centre column
-  const dens = fd / (P.hw * 2);
-  const block: FaceBlock = { x: 0, y: 0, rect: { w: 0, h: 0, x: 0, y: 0 }, w: fd, h: Math.ceil((P.crown - P.chin) * dens) + 1, x0: -P.hw, y1: P.crown, dens };
   const loose: MeshFace[] = [];
+  // r9-humans: the block spans whatever the face's front faces span (the cheekbones and jaw are wider than hw now)
+  let bx = P.hw;
+  for (const f of faces) if (isBlock(f)) for (const p of f.pts) bx = Math.max(bx, Math.abs(p[0]) + 0.001);
+  const fd = Math.round(bx * 2 * FACE_DENS) | 1; // odd width -> centre column
+  const dens = fd / (bx * 2);
+  const block: FaceBlock = { x: 0, y: 0, rect: { w: 0, h: 0, x: 0, y: 0 }, w: fd, h: Math.ceil((P.crown - P.chin) * dens) + 1, x0: -bx, y1: P.crown, dens };
   for (const f of faces) {
     // r9-humans: the nose's flanks too (they showed as a light dashed line in the pixel-art close-ups)
-    if (f.seg.block === 'face' && f.kind !== 'bot' && (f.N[2] > 0.45 || (f.seg.part === 'nose' && f.N[2] > -0.2))) { f.block = true; continue; }
+    if (isBlock(f)) { f.block = true; continue; }
     loose.push(f);
   }
   const blockRect = { w: block.w + PAD * 2, h: block.h + PAD * 2, x: 0, y: 0 };

@@ -44,8 +44,11 @@ export function proportions(s: Spec): Props {
   P.hcz = hu * 0.03;
   P.zf = P.hcz + P.hd; // face plane
   const fy = (kid: number, adult: number) => P.chin + hu * (kid + (adult - kid) * a);
-  P.eyeY = fy(0.43, 0.5); P.browY = fy(0.53, 0.6); P.noseY = fy(0.26, 0.29); P.mouthY = fy(0.16, 0.18); P.hairY = fy(0.8, 0.86);
-  P.earTop = P.browY + hu * 0.02; P.earBot = P.noseY + hu * 0.01; P.napeY = P.chin + hu * 0.12;
+  P.eyeY = fy(0.43, 0.5); P.browY = fy(0.53, 0.6); P.noseY = fy(0.26, 0.29); P.mouthY = fy(0.16, 0.18); P.hairY = fy(0.78, 0.81);
+  P.earTop = P.browY - hu * 0.01; P.earBot = P.noseY + hu * 0.03; P.napeY = P.chin + hu * 0.12;
+  // r9-humans: a shorter cranium (the heads read as tall eggs): the crown 5-8% of a head lower, the hairline and
+  // smaller ears with it (was crown = H, hairline 0.86, ears brow+0.02 .. nose+0.01)
+  P.crown = P.chin + hu * (P.kid ? 0.95 : 0.92);
   return P;
 }
 
@@ -85,23 +88,28 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   // trapezius wedge: slopes from the shoulders up to the neck
   add('traps', 'chest', 'body', P.shoulderY - 0.004 * h, P.neckBase + 0.006 * h, [0, -0.004 * h, P.chestTopX * 1.04, P.chestZ * 0.8], [0, -0.009 * h, hu * 0.3, P.chestZ * 0.55], { ch: 0.45, caps: 'top' });
   // --- neck + head (cranium / jaw / nose / ears)
-  add('neck', 'neck', 'skin', P.neckBase - 0.03 * h, P.chin + 0.16 * hu, [0, -0.012 * h, hu * (P.f ? 0.2 : 0.225), hu * 0.22], [0, -0.008 * h, hu * (P.f ? 0.19 : 0.215), hu * 0.21], { ch: 0.38, caps: 'none' });
+  // r9-humans: a thicker neck (heads looked perched on a stalk)
+  add('neck', 'neck', 'skin', P.neckBase - 0.03 * h, P.chin + 0.16 * hu, [0, -0.012 * h, hu * (P.f ? 0.235 : 0.275), hu * 0.255], [0, -0.008 * h, hu * (P.f ? 0.22 : 0.255), hu * 0.24], { ch: 0.38, caps: 'none' });
   const sl = 0.06 * hu; // forehead slope
   // r9-humans: a rounded skull: the old prism (cs) up to the hairline, then a dome inside its flat top (the hair shells
   // and hats, built round the prism, still enclose it)
   const cs = (y: number, k = 1): Sec => { const t = Math.max(0, Math.min(1, (y - P.noseY) / (P.crown - P.noseY))); return [0, P.hcz - sl * 0.6 * t, P.hw * (1 - 0.1 * t) * k, (P.hd - sl * 0.4 * t) * k]; };
-  const yD = P.chin + 0.93 * hu;
-  const crSecs: [number, Sec][] = [[P.noseY, cs(P.noseY, 0.97)], [P.eyeY, cs(P.eyeY)], [P.hairY, cs(P.hairY)], [yD, cs(yD, 0.92)],
-    [P.crown, [0, P.hcz - sl * 0.7, P.hw * 0.52, P.hd * 0.6]]];
+  const yD = P.crown - 0.06 * hu;
+  // cheekbones a little wider than the skull, the eyes a touch recessed under a slight brow ridge, a fuller top
+  const wide = (c: Sec, kx: number, dz = 0): Sec => [c[0], c[1] + dz / 2, c[2] * kx, c[3] + dz / 2];
+  const crSecs: [number, Sec][] = [[P.noseY, wide(cs(P.noseY), 1.03)], [P.eyeY, wide(cs(P.eyeY), 1.02, -0.012 * hu)], [P.browY, wide(cs(P.browY), 1, 0.012 * hu)],
+    [P.hairY, cs(P.hairY)], [yD, cs(yD, 0.93)], [P.crown, [0, P.hcz - sl * 0.7, P.hw * 0.62, P.hd * 0.68]]];
   for (let i = 0; i + 1 < crSecs.length; i++) add('cranium', 'head', 'head', crSecs[i][0], crSecs[i + 1][0], crSecs[i][1], crSecs[i + 1][1], { ch: 0.3, block: 'face', caps: i === 0 ? 'bot' : i === crSecs.length - 2 ? 'top' : 'none' });
-  const jawTop = P.hw * (P.f ? 0.92 : 0.95), chinW = hu * (P.kid ? 0.23 : P.f ? 0.165 : 0.2);
+  const jawTop = P.hw * (P.f ? 0.98 : 1.02), chinW = hu * (P.kid ? 0.23 : P.f ? 0.18 : 0.225); // r9-humans: wider (was 0.92 / 0.95, 0.165 / 0.2)
   // r9-humans: the jaw in two: chin, the cheeks at the mouth, the cheekbones under the cranium
-  const jawMid: Sec = [0, P.zf - 0.01 * hu - 0.27 * hu, chinW + (jawTop - chinW) * 0.78, 0.27 * hu];
+  const jawMid: Sec = [0, P.zf - 0.01 * hu - 0.27 * hu, chinW + (jawTop - chinW) * 0.86, 0.27 * hu];
   add('jaw', 'head', 'head', P.chin, P.mouthY, [0, P.zf - 0.02 * hu - 0.15 * hu, chinW, 0.15 * hu], jawMid, { ch: 0.36, caps: 'bot', block: 'face' });
   add('jaw', 'head', 'head', P.mouthY, P.noseY + 0.02 * hu, jawMid, [0, P.zf - 0.33 * hu, jawTop, 0.33 * hu], { ch: 0.36, caps: 'none', block: 'face' });
   const nz = P.kid ? 0.72 : P.f ? 0.84 : 1;
-  add('nose', 'head', 'nose', P.noseY - 0.012 * hu, P.eyeY - 0.035 * hu, [0, P.zf + 0.042 * hu * nz, 0.062 * hu * nz, 0.046 * hu * nz], [0, P.zf + 0.004 * hu, 0.03 * hu, 0.02 * hu], { ch: 0.45, caps: 'bot', block: 'face' });
-  add('ear', 'head', 'ear', P.earBot, P.earTop, [P.hw + 0.012 * hu, P.hcz - 0.1 * hu, 0.04 * hu, 0.07 * hu], [P.hw + 0.02 * hu, P.hcz - 0.12 * hu, 0.045 * hu, 0.08 * hu], { ch: 0.4, mirror: true, dens: 1.3 });
+  // r9-humans: a nose wedge (a ridge in front: the ring puts a point there) standing clear of the face plane
+  add('nose', 'head', 'nose', P.noseY - 0.012 * hu, P.eyeY - 0.03 * hu, [0, P.zf + 0.048 * hu * nz, 0.06 * hu * nz, 0.056 * hu * nz], [0, P.zf + 0.002 * hu, 0.03 * hu, 0.022 * hu], { ch: 0.5, caps: 'bot', block: 'face' });
+  // r9-humans: smaller ears set back on the skull, standing out a centimetre
+  add('ear', 'head', 'ear', P.earBot, P.earTop, [P.hw * 1.02 + 0.016 * hu, P.hcz - 0.09 * hu, 0.022 * hu, 0.05 * hu], [P.hw * 1.02 + 0.024 * hu, P.hcz - 0.11 * hu, 0.026 * hu, 0.06 * hu], { ch: 0.4, mirror: true, dens: 1.3 });
   // --- arms (left; mirrored)
   const ax = P.shX, aw = P.armX;
   add('uarm', 'armL', 'body', P.elbowY - 0.01 * h, P.shoulderY - 0.012 * h, [ax, 0, aw * 0.76, aw * 0.8], [ax, -0.001 * h, aw * 0.98, aw * 1.04], { ch: 0.34, mirror: true, caps: 'bot' });

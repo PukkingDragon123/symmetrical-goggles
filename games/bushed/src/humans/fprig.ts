@@ -59,7 +59,7 @@ function partsFor(look: HumanLook): Parts {
   const hands = scanGeometry(dims, bi);
   // worn work leather: a shade darker and browner than the painted swatch, so it never reads as skin
   const gloves = g ? scanGeometry(dims, bi, 0.0017) : null;
-  const parts: Parts = { human, dims, sleeves, hands, gloves, skinMat: scanSkinMaterial(new THREE.Color(1.14, 1.05, 0.97)), gloveMat: g ? scanGloveMaterial(rgbC(g.col).multiply(new THREE.Color(0.7, 0.6, 0.5))) : null, mat };
+  const parts: Parts = { human, dims, sleeves, hands, gloves, skinMat: scanSkinMaterial(new THREE.Color(1.14, 1.05, 0.97)), gloveMat: g ? scanGloveMaterial(rgbC(g.col).multiplyScalar(0.8)) : null /* r9-humans: the painted gloves' own leather, a shade darker (the old warm multiply went orange) */, mat };
   cache.set(key, parts);
   return parts;
 }
