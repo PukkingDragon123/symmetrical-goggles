@@ -432,12 +432,20 @@ export class HeadRig {
           if (Ly.m === 3 && Math.abs(p.x) > 0.022) dir.x += Math.sign(p.x) * 0.25;
           if (Ly.m === 2 && n.y < -0.3) dir.addScaledVector(chin.clone().sub(p).setY(0), 2);
           dir.normalize();
+          // r8-humans: not combed flat: each clump leans its own way (a turn about the skin normal), bends as it
+          // goes (the tip swings sideways), and a few beard clumps are stray wisps, thinner, longer, standing off
+          const wisp = Ly.m === 2 && !Ly.inner && rnd() < 0.14;
+          dir.applyAxisAngle(n, (rnd() - 0.5) * (Ly.m === 3 ? 0.35 : Ly.inner ? 0.45 : 0.7));
           w.crossVectors(dir, n);
           if (w.lengthSq() < 1e-6) w.set(1, 0, 0);
-          w.normalize().multiplyScalar(Ly.width * (0.8 + 0.4 * rnd()) / 2);
+          w.normalize();
+          const bend = (rnd() - 0.5) * (Ly.m === 3 ? 0.25 : 0.6);
+          const L2 = wisp ? len * 1.35 : len;
+          const side0 = w.clone();
+          w.multiplyScalar(Ly.width * (wisp ? 0.5 : 0.8 + 0.4 * rnd()) / 2);
           const root = p.clone().addScaledVector(n, Ly.inner ? 0.0008 : 0.002);
-          const mid = root.clone().addScaledVector(dir, len * 0.5).addScaledVector(n, len * (Ly.inner ? 0.02 : 0.05));
-          const tip = mid.clone().addScaledVector(dir, len * 0.5).addScaledVector(down, len * 0.12 * Ly.droop).addScaledVector(n, -len * 0.04);
+          const mid = root.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(n, L2 * (wisp ? 0.16 : Ly.inner ? 0.02 : 0.05)).addScaledVector(side0, bend * L2 * 0.15);
+          const tip = mid.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(down, L2 * 0.12 * Ly.droop).addScaledVector(n, wisp ? L2 * 0.08 : -L2 * 0.04).addScaledVector(side0, bend * L2 * 0.45);
           const col = Math.floor(rnd() * 4) * 0.25;
           const shade = (Ly.inner ? 0.72 : 0.9) * (0.82 + 0.36 * rnd());
           const g = rnd() < grey ? 1.9 : 1;      // a white hair clump among the dark

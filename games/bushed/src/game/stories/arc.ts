@@ -41,6 +41,7 @@ import { buildProduct } from '../../places/products';
 import { puffs } from '../../gfx/particles';
 import { objectiveSources, installObjectives, type Objective } from '../../ui/objectives';
 import { chapterCard, cineUI } from '../cinematic/overlay';
+import { prologue } from './prologue'; // r8-qa
 
 // ---------------------------------------------------------------------------------------------- chapters
 interface Step { id: string; todo: (g: Game) => string; done: (g: Game) => boolean }
@@ -110,7 +111,9 @@ export function todoBlocks(g: Game): { title: string; lines: { text: string; don
 // ---------------------------------------------------------------------------------------------- the objective line
 let arcW: StoryWorld | null = null;
 let arcNow: { finaleQuiet: boolean } | null = null;
-const introDone = (g: Game) => g.flags.has('intro_done') || g.flags.has('free') || g.day >= 1;
+// r8-qa: past midnight during the prologue's first night is still the prologue (no Chapter One card or line yet)
+const prologueRunning = () => prologue.beat !== 'off' && prologue.beat !== 'done';
+const introDone = (g: Game) => g.flags.has('intro_done') || g.flags.has('free') || (g.day >= 1 && !prologueRunning());
 const _tp = new THREE.Vector3();
 /** where a step happens (for the objective's distance, direction and pin) */
 function stepTarget(g: Game, id: string): THREE.Vector3 | THREE.Object3D | null {
@@ -390,7 +393,7 @@ export class Arc {
     if (has(g, 'supper') && !W.supper && !this.finale) { const f = [...g.flags].find((x) => x.startsWith('st:supper_id:')); this.showSupper(f ? f.slice(13) : 'beans'); }
     // chapter title cards
     const ch = chapter(g);
-    if (g.mode === 'walk' && this.walkT > 4.5 && (g.flags.has('free') || g.day >= 1) && !has(g, `ch:${ch}`)) {
+    if (g.mode === 'walk' && this.walkT > 4.5 && introDone(g) && !has(g, `ch:${ch}`)) { // r8-qa: introDone (not mid-prologue)
       set(g, `ch:${ch}`);
       if (ch <= 5) { const c = CHAPTERS[ch - 1]; void chapterCard({ kicker: `${ACTS[ch - 1]} · Chapter ${WORDS[ch - 1]}`, title: c.title, sub: c.hint, secs: 6 }); dirty(); }
     }

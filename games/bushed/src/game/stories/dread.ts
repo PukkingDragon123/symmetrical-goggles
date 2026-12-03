@@ -13,6 +13,7 @@ import type { Game } from '../game';
 import { audio } from '../../audio/audio';
 import { voice } from '../../audio/voice';
 import { floatText } from '../../ui/float';
+import { uiFlicker } from '../../ui/type';
 import { talk } from '../talk';
 import { heightAt, SPOTS } from '../../world/layout';
 import { has, set, count, think, clang } from './kit';
@@ -140,6 +141,8 @@ export function installDread(g: Game, W: StoryWorld, radio: THREE.Object3D | nul
       set(g, `dread:${b.id}`);
       if (b.id === 'stove') away = 0;
       try { b.run(g); } catch (e) { console.warn('[story] dread', b.id, e); }
+      // r8: a letter of the words on screen gutters once, a beat after (the thought is up by then)
+      setTimeout(uiFlicker, 1600 + Math.random() * 1400);
       break;
     }
   });

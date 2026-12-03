@@ -495,7 +495,7 @@ export class Hotbar {
     cv.id = 'hotbar';
     // r7-pack: the canvas is backed at device resolution (k x devicePixelRatio) and drawn in bar units, so the
     // high-resolution icons stay crisp; the frame and digits are rectangles and stay sharp at any scale
-    cv.style.cssText = 'position:fixed;left:50%;bottom:6px;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0';
+    cv.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0'; // r8-story: 10px off the edge
     document.body.appendChild(cv);
     this.cv = cv;
     this.cx = cv.getContext('2d')!;
@@ -503,24 +503,26 @@ export class Hotbar {
     // r7-story: the item name in the UI serif (src/ui/type.ts), small caps, soft shadow (no pixel outline)
     nm.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0;white-space:nowrap;'
       + 'font-family:var(--ui-serif, Georgia, serif);font-optical-sizing:auto;font-variation-settings:var(--ui-soft);-webkit-font-smoothing:antialiased;'
-      + 'font-weight:500;letter-spacing:.14em;font-variant:small-caps;text-transform:lowercase;color:var(--ui-ink, #f2efe8);'
+      + 'font-weight:500;letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:var(--ui-ink-2, #e8e1d1);' // r8-story: spaced capitals
       + 'text-shadow:var(--ui-shadow, 0 1px 3px rgba(0,0,0,.7))';
     document.body.appendChild(nm);
     this.nameEl = nm;
     const layout = () => {
-      this.k = Math.max(1, Math.floor(innerHeight / 540));
+      // r8-story: a slim strip, about 40% of the old 1080p size, scaling smoothly with the window height (0.9x at 768p)
+      this.k = 0.8 * Math.min(1.4, Math.max(0.9, 0.5 + innerHeight / 2160));
       cv.style.width = `${BAR_W * this.k}px`; cv.style.height = `${CV_H * this.k}px`;
-      const S = this.k * Math.max(1, Math.min(3, devicePixelRatio || 1)); // r7-pack
+      const S = Math.max(1, this.k * Math.max(1, Math.min(3, devicePixelRatio || 1))); // r7-pack; r8-story: never below 1 (crisp when k < 1)
       cv.width = Math.round(BAR_W * S); cv.height = Math.round(CV_H * S);
       this.cx!.setTransform(S, 0, 0, S, 0, 0);
       this.cx!.imageSmoothingEnabled = true;
       this.cx!.imageSmoothingQuality = 'high';
       this.dirty = true;
-      nm.style.fontSize = `${15 * this.k}px`; // r7-story
-      nm.style.bottom = `${6 + (ROW_H + 6) * this.k}px`;
+      nm.style.fontSize = 'max(8.5px, calc(9.5 * var(--ui-u, 1px)))'; // r8-story
+      nm.style.bottom = `${10 + (ROW_H + 4) * this.k}px`;
     };
     addEventListener('resize', layout);
     layout();
+    try { void document.fonts?.ready.then(() => { this.dirty = true; }); } catch { /* r8-story: redraw the digits once the UI serif is in */ }
   }
 
   private draw(): void {
@@ -545,10 +547,10 @@ export class Hotbar {
         c.globalAlpha = sel && !held ? 0.6 : 1;
         c.drawImage(icon, x + 2, y + 2, ICON_PX, ICON_PX); // r7-pack: logical size
         c.globalAlpha = 1;
-        if (s.n > 1) this.number(c, s.n, x + SLOT - 3, y + SLOT - 3, 2, '#f6ecd0');
+        if (s.n > 1) this.number(c, s.n, x + SLOT - 3, y + SLOT - 3, 2, '#ece5d5');
         if (isTwoHand(s.id)) this.twoHand(c, x, y);
       }
-      this.number(c, i + 1, x + 6, y + 8, 1, sel ? '#fff0c0' : '#a8916a', true);
+      this.number(c, i + 1, x + 6, y + 9, 1, sel ? '#efe8d8' : 'rgba(232,225,209,0.42)', true); // r8-story: bone
     }
     // the stash row while you look at the crate
     if (this.stashFocus) {
@@ -566,44 +568,46 @@ export class Hotbar {
         this.slotFrame(c, x, y, on, on);
         this.watch(id);
         c.drawImage(itemIcon(id), x + 2, y + 2, ICON_PX, ICON_PX); // r7-pack: logical size
-        if (k > 1) this.number(c, k, x + SLOT - 3, y + SLOT - 3, 2, '#f6ecd0');
+        if (k > 1) this.number(c, k, x + SLOT - 3, y + SLOT - 3, 2, '#ece5d5'); // r8-story
       }
       if (start > 0) this.arrow(c, 2, ROW_H / 2, -1);
       if (start + SLOTS < l.length) this.arrow(c, BAR_W - 3, ROW_H / 2, 1);
     }
   }
 
-  /** r7-story: a smoked-glass pane with a hairline edge (the strip, the stash row) */
+  /** r8-story: a slim band of near-black that fades out at both ends, hairlines above and below (the strip, the stash row) */
   private panel(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
-    const gr = c.createLinearGradient(0, y, 0, y + h);
-    gr.addColorStop(0, 'rgba(18,16,14,0.38)'); gr.addColorStop(1, 'rgba(10,9,8,0.55)');
-    c.fillStyle = gr;
-    c.beginPath(); c.roundRect(x, y, w, h, 7); c.fill();
-    c.strokeStyle = 'rgba(242,239,232,0.14)'; c.lineWidth = 0.75; c.stroke();
+    const gr = c.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, 'rgba(9,8,7,0)'); gr.addColorStop(0.1, 'rgba(9,8,7,0.5)'); gr.addColorStop(0.9, 'rgba(9,8,7,0.5)'); gr.addColorStop(1, 'rgba(9,8,7,0)');
+    c.fillStyle = gr; c.fillRect(x, y, w, h);
+    const hl = c.createLinearGradient(x, 0, x + w, 0);
+    hl.addColorStop(0, 'rgba(232,225,209,0)'); hl.addColorStop(0.5, 'rgba(232,225,209,0.22)'); hl.addColorStop(1, 'rgba(232,225,209,0)');
+    c.fillStyle = hl; c.fillRect(x, y, w, 0.6); c.fillRect(x, y + h - 0.6, w, 0.6);
   }
 
-  /** r7-story: a slot is a soft rounded well with a hairline; the selected one has a warm rim and a faint glow (brighter when it's in your hands) */
+  /** r8-story: no wells; a hairline between slots; the selected one has a faint pale ground and a thin underline (bright with a soft glow when it's in your hands) */
   private slotFrame(c: CanvasRenderingContext2D, x: number, y: number, sel: boolean, held: boolean): void {
     c.save();
-    c.beginPath(); c.roundRect(x + 0.5, y + 0.5, SLOT - 1, SLOT - 1, 5);
-    c.fillStyle = sel ? 'rgba(242,232,210,0.10)' : 'rgba(0,0,0,0.22)';
-    c.fill();
-    if (sel) { c.shadowColor = held ? 'rgba(236,200,140,0.75)' : 'rgba(220,196,160,0.4)'; c.shadowBlur = held ? 9 : 5; }
-    c.strokeStyle = sel ? (held ? 'rgba(232,206,160,0.95)' : 'rgba(214,196,166,0.7)') : 'rgba(242,239,232,0.16)';
-    c.lineWidth = sel ? 1.25 : 0.75;
-    c.stroke();
+    if (x > PAD + 1) { c.fillStyle = 'rgba(232,225,209,0.12)'; c.fillRect(x - GAP / 2 - 0.3, y + SLOT * 0.28, 0.6, SLOT * 0.44); }
+    if (sel) {
+      const g = c.createRadialGradient(x + SLOT / 2, y + SLOT * 0.55, 1, x + SLOT / 2, y + SLOT * 0.55, SLOT * 0.62);
+      g.addColorStop(0, held ? 'rgba(232,225,209,0.13)' : 'rgba(232,225,209,0.08)'); g.addColorStop(1, 'rgba(232,225,209,0)');
+      c.fillStyle = g; c.fillRect(x, y, SLOT, SLOT);
+      c.shadowColor = 'rgba(232,225,209,0.6)'; c.shadowBlur = held ? 6 : 0;
+      c.fillStyle = held ? 'rgba(239,232,216,0.95)' : 'rgba(232,225,209,0.55)';
+      c.fillRect(x + SLOT * 0.22, y + SLOT - 1.5, SLOT * 0.56, 0.9);
+    }
     c.restore();
   }
 
-  /** two little brass bars: held in both hands */
+  /** r8-story: two short hairlines in the corner: held in both hands */
   private twoHand(c: CanvasRenderingContext2D, x: number, y: number): void {
-    c.fillStyle = '#120d0a'; c.fillRect(x + SLOT - 12, y + 3, 9, 7);
-    c.fillStyle = '#d9a54a'; c.fillRect(x + SLOT - 11, y + 4, 3, 5); c.fillRect(x + SLOT - 7, y + 4, 3, 5);
+    c.fillStyle = 'rgba(232,225,209,0.7)'; c.fillRect(x + SLOT - 9, y + 4, 0.8, 6); c.fillRect(x + SLOT - 6, y + 4, 0.8, 6);
   }
 
   /** r7-story: a thin chevron (more in the stash this way) */
   private arrow(c: CanvasRenderingContext2D, x: number, y: number, dir: number): void {
-    c.strokeStyle = 'rgba(232,214,180,0.8)'; c.lineWidth = 1.1; c.lineCap = 'round';
+    c.strokeStyle = 'rgba(232,225,209,0.7)'; c.lineWidth = 0.9; c.lineCap = 'round'; // r8-story: bone
     const ox = x - dir * 2.5;
     c.beginPath(); c.moveTo(ox, y - 4); c.lineTo(ox + dir * 3, y); c.lineTo(ox, y + 4); c.stroke();
   }
@@ -614,7 +618,7 @@ export class Hotbar {
    */
   private number(c: CanvasRenderingContext2D, n: number, x: number, y: number, s: number, col: string, left = false): void {
     c.save();
-    c.font = `${s > 1 ? 600 : 500} ${s > 1 ? 12 : 9.5}px Fraunces, Georgia, serif`;
+    c.font = `500 ${s > 1 ? 12 : 10}px 'EB Garamond', Georgia, serif`; // r8-story: the quiet book serif
     c.textAlign = left ? 'left' : 'right';
     c.textBaseline = 'alphabetic';
     c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3; c.shadowOffsetY = 0.5;

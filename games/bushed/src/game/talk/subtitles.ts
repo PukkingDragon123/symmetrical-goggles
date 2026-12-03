@@ -1,4 +1,4 @@
-// Dialogue subtitles: the speaker's name in brass small caps over the line, the line in the UI serif typed out in
+// Dialogue subtitles: the speaker's name in spaced red capitals over the line, the line in the display serif typed out in
 // step with the voice (each syllable reveals its letters as it is spoken, the newest letters still coming up out of
 // the dark), set low in the letterbox. A thought is italic with no name; your own lines are a cooler cream; a
 // cryptid's words are italic and a little green. When a line is fully out and there's more, a key cap says so.
@@ -8,22 +8,23 @@ import type { VoiceLine } from '../../audio/voice';
 import { ensureUiType } from '../../ui/type';
 
 const css = `
-#talk-sub { position: fixed; left: 50%; bottom: calc(max(56px, (100vh - 100vw / 2.39) / 2) * .28 + 6px); transform: translate(-50%, 6px); width: min(84vw, calc(980px * var(--ui-scale)));
-  text-align: center; z-index: 26; pointer-events: none; font-family: var(--ui-serif); font-optical-sizing: auto; font-variation-settings: var(--ui-soft);
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; opacity: 0; transition: opacity .3s var(--ui-ease), transform .45s var(--ui-ease-out); }
-#talk-sub.on { opacity: 1; transform: translate(-50%, 0); }
-#talk-sub .who { display: inline-block; font-size: calc(14px * var(--ui-scale)); font-weight: 600; letter-spacing: .24em; margin-right: -.24em; font-variant: small-caps; text-transform: lowercase;
-  color: var(--ui-brass); margin-bottom: .45em; text-shadow: var(--ui-shadow-soft); }
-#talk-sub .line { display: block; font-size: calc(clamp(19px, 1vw + 11px, 27px) * var(--ui-scale)); line-height: 1.34; color: var(--ui-ink); text-shadow: var(--ui-shadow); white-space: pre-wrap; text-wrap: balance; }
-.ui-contrast #talk-sub .line { background: var(--ui-plate); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .3em; border-radius: .2em; display: inline; }
-#talk-sub .line .edge { opacity: .45; }
+#talk-sub { position: fixed; left: 50%; bottom: calc(max(56px, (100vh - 100vw / 2.39) / 2) * .3 + 4px); transform: translate(-50%, 3px); width: min(80vw, calc(760 * var(--ui-u)));
+  text-align: center; z-index: 26; pointer-events: none; font-family: var(--ui-display); font-kerning: normal;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; opacity: 0; filter: blur(3px);
+  transition: opacity .45s var(--ui-ease), transform .7s var(--ui-ease-out), filter .5s var(--ui-ease); }
+#talk-sub.on { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
+#talk-sub .who { display: inline-block; font-family: var(--ui-serif); font-size: max(8.5px, calc(9.5 * var(--ui-u))); font-weight: 500; letter-spacing: var(--ui-track); margin-right: calc(-1 * var(--ui-track)); text-transform: uppercase;
+  color: var(--ui-accent-ink); margin-bottom: .7em; text-shadow: var(--ui-shadow-soft); }
+#talk-sub .line { display: block; font-size: calc(21 * var(--ui-u)); font-weight: 500; line-height: 1.28; letter-spacing: .005em; color: var(--ui-ink); text-shadow: var(--ui-shadow); white-space: pre-wrap; text-wrap: balance; }
+.ui-contrast #talk-sub .line { background: var(--ui-plate); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .3em; border-radius: 1px; display: inline; }
+#talk-sub .line .edge { opacity: .35; filter: blur(.6px); }
 #talk-sub .line .rest { color: transparent; text-shadow: none; }
-#talk-sub.thought .line { font-style: italic; font-variation-settings: var(--ui-wonk); color: #eadfc6; }
-#talk-sub.you .who { color: #b9c9cf; }
-#talk-sub.you .line { color: #eef0ea; }
-#talk-sub.creature .line { font-style: italic; font-variation-settings: var(--ui-wonk); color: #d4dfc0; letter-spacing: .02em; }
-#talk-sub .hint { display: inline-block; margin-left: .55em; vertical-align: .1em; font-size: .62em; color: var(--ui-ink-3); opacity: 0; transition: opacity .35s; }
-#talk-sub .hint.on { opacity: .75; }
+#talk-sub.thought .line { font-style: italic; color: #e2d9c6; }
+#talk-sub.you .who { color: var(--ui-ink-3); }
+#talk-sub.you .line { color: #dcdad2; font-style: italic; }
+#talk-sub.creature .line { font-style: italic; color: #c9cfb4; letter-spacing: .03em; }
+#talk-sub .hint { display: inline-block; margin-left: .6em; vertical-align: .12em; font-size: .56em; color: var(--ui-ink-3); opacity: 0; transition: opacity .5s; }
+#talk-sub .hint.on { opacity: .7; }
 `;
 
 export class Subtitles {

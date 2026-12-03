@@ -265,7 +265,7 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
   const P = f.P, hu = P.hu;
   const kind = spec.kind === 'trapper' ? 'trapper' : spec.kind === 'cap' ? 'cap' : 'toque';
   const y0 = hatLine(f.browY, hu, kind);
-  const N = 40;
+  const N = 48; // r8-humans: 8 samples per cap panel (the seams fall on samples)
   let crownY = -Infinity;
   for (let i = 0; i < f.ND; i++) crownY = Math.max(crownY, f.rows[i * 3 + 1]);
   // the skull in slices (every 5 mm from just under the band to the crown): per azimuth, the largest radius
@@ -342,8 +342,19 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const mat2 = shared('hat:' + fab + ':' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col2), roughness: 0.92 }));
     const puff = kind === 'trapper' ? 0.0022 : 0.0012;
     const yTop = topY + (kind === 'cap' ? 0.006 : 0.012);
-    // the crown stands up a little at the front (a structured panel), rounds over to the button
-    const crownR = (b: number, y: number, th: number) => (domeR(b, y, yTop, 0.3) + puff) * (1 + (kind === 'cap' ? 0.03 : 0.03) * Math.sin(clamp((y - y0) / (yTop - y0), 0, 1) * Math.PI) * (0.55 + 0.45 * Math.cos(th)));
+    // r8-humans: soft cloth, not a shell. The front panels stand up (a ball cap's front is nearly upright, its top
+    // slopes away to the back; a hunting cap's crown is flatter all round), the six panels pillow out between their
+    // seams and pinch in at them, and the cloth has a little give (a slow wobble) instead of a perfect dome
+    const seams = 6;
+    const panel = (th: number) => Math.abs(Math.sin((th * seams) / 2));          // 0 on a seam, 1 mid-panel
+    const midF = kind === 'cap' ? 0.6 : 0.5, midB = kind === 'cap' ? 0.2 : 0.42;
+    const crownR = (b: number, y: number, th: number) => {
+      const t = clamp((y - y0) / (yTop - y0), 0, 1), front = 0.5 + 0.5 * Math.cos(th);
+      const base = (domeR(b, y, yTop, midB + (midF - midB) * front) + puff) * (1 + 0.03 * Math.sin(t * Math.PI) * (0.55 + 0.45 * Math.cos(th)));
+      const pillow = (kind === 'cap' ? 0.0024 : 0.0032) * Math.sin(Math.min(1, t * 1.2) * Math.PI) * (Math.pow(panel(th), 0.6) - 0.62);
+      const give = 0.0011 * Math.sin(th * 5 + 1.3) * Math.sin(t * Math.PI) + 0.0008 * Math.sin(th * 3 - 0.7) * t;
+      return base + pillow + give;
+    };
     const rings: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
     const K = 14, H = yTop - y0 + 0.004;
     for (let k = 0; k < K; k++) {

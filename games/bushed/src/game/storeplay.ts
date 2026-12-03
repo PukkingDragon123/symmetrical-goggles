@@ -19,6 +19,8 @@ import { anchorPos } from './flow';
 import { Rng } from '../core/rng';
 
 const GERARD = 'Gérard';
+/** r8-qa: the wallet in whole cents (float sums drift: 120 - 6.48 = 113.52000000000001) */
+const cents = (x: number): number => Math.round(x * 100) / 100;
 const say = (t: string, s = 5) => hud.say(speak(GERARD, t), s);
 const think = (t: string, s = 3) => hud.say(`<i>${t}</i>`, s);
 
@@ -128,7 +130,7 @@ export class StorePlay {
     const deck = [...(this.zones.get('log_deck')?.inside ?? [])].filter((p) => !p.stacked);
     if (deck.length) {
       const sale = scaleTimber(deck);
-      g.inv.money += sale.total;
+      g.inv.money = cents(g.inv.money + sale.total); // r8-qa
       for (const p of deck) g.chop.removePiece(p);
       g.readPaper(receipt('LOG SCALE / MESURAGE', sale.lines, `Paid  $${sale.total.toFixed(2)}`), 900 + g.day);
       say(sale.remark || line(ODILE.buy, 'buy'));
@@ -141,7 +143,7 @@ export class StorePlay {
     }
     const sale = ringUp(goods.map((x) => x.id));
     if (g.inv.money < sale.total) { say(line(ODILE.poor, 'poor')); return; }
-    g.inv.money -= sale.total;
+    g.inv.money = cents(g.inv.money - sale.total); // r8-qa
     g.sound('cash_register', at, 0.9);
     g.sound('bag_rustle', at, 0.8);
     // everything goes into a kraft bag on the counter
@@ -184,7 +186,7 @@ export class StorePlay {
     if (!forage.length) { say(line(ODILE.sellMushrooms, 'mush0').replace(/^.*$/, 'Bring me something to weigh. Chanterelles, berries, a nice trout.')); return; }
     const sale = weighForage(forage);
     for (const id of forage) g.take(id);
-    g.inv.money += sale.total;
+    g.inv.money = cents(g.inv.money + sale.total); // r8-qa
     g.readPaper(receipt('BALANCE / SCALE', sale.lines, `Paid  $${sale.total.toFixed(2)}`), 800 + g.day);
     g.sound('coins', undefined, 0.7);
     say(sale.remark);
@@ -204,7 +206,7 @@ export class StorePlay {
       }
       if (c.id === 'lost_axe') g.take('lachance_axe');
       c.state = 'paid';
-      g.inv.money += c.pay;
+      g.inv.money = cents(g.inv.money + c.pay); // r8-qa
       paid = true;
       g.readPaper(receipt('CONTRACT PAID', [`${c.title}`, `— ${c.from}`], `$${c.pay.toFixed(2)}`), 600 + c.paperSeed);
       say(c.id === 'lost_axe' ? "That's his. That's really his. ...Thank you. Here. She would want you to have this." : `${c.title}? Done properly, I hear. Here.`);
@@ -235,7 +237,7 @@ export class StorePlay {
         c.state = 'done';
         hud.say(`<i>${c.title}: done. ${c.id === 'camp_wood' ? 'Doug will want to see that.' : 'Back to Pruneau\'s to get paid.'}</i>`, 3.5);
         if (c.id === 'camp_wood') {
-          c.state = 'paid'; g.inv.money += c.pay;
+          c.state = 'paid'; g.inv.money = cents(g.inv.money + c.pay); // r8-qa
           hud.say(speak('Doug', line(DOUG.paid, 'dougpaid')), 5);
           g.sound('coins', undefined, 0.8);
         }

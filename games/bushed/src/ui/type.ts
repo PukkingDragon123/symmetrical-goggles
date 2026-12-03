@@ -1,56 +1,101 @@
-// The words on screen, one voice, set like a film's titles and subtitles: a sharp old-style serif (Fraunces with its
-// softness and wonk axes at zero, optical sizes on) in warm white with soft shadows, a muted brass accent for names
-// and kickers in small caps, and a plain italic for thoughts. Clean, minimal, nothing bouncy. Every text UI
-// (floating words, prompts, objectives, toasts, subtitles, dialogue choices) takes its tokens from here.
+// The words on screen, one voice: an old-money hotel crossed with folk horror. Titles, objectives, captions and
+// dialogue are set in a high-contrast display serif (Cormorant Garamond); body text, prompts and toasts in a quiet
+// book serif (EB Garamond); kickers in spaced capitals. Muted bone ink on deep near-black, thin hairline rules, and
+// one accent, dried-blood red, for marks and names. Words arrive with a slow ink-bleed (blur to sharp), cards carry a
+// faint grain, and on a dread beat a letter somewhere on screen may flicker once (uiFlicker). Nothing bounces.
 //
 //   ensureUiType()                 once (idempotent): @font-face, the :root tokens, the accessibility classes
 //   uiPrefs.scale / contrast / marker / captions     persisted per viewer (localStorage), applied live
 //   uiPrefs.set({ scale: 1.25 })   1 = default; 0.85 .. 1.6
 //   uiSettingsPanel()              a small DOM block with those settings (for the pause menu)
+//   uiFlicker()                    a dread beat: one letter of the words on screen gutters like a candle, once
 //
-// Accessibility: --ui-scale scales every size; high contrast puts a solid plate behind words and pushes the ink to
-// white; the marker can be turned off; captions name who is talking even off screen.
+// Sizes: every text size is a multiple of --ui-u, one CSS pixel at 1080p that scales with the window height
+// (0.9 px at 768p and below, 1.4 px at most) and with the text-size setting (--ui-scale). The sizes themselves are
+// small (a 1080p objective line is 18u): the UI should sit in the corner of the eye, not on the picture.
+// Accessibility: high contrast puts a solid plate behind words and pushes the ink to white; the marker can be
+// turned off; captions name who is talking even off screen.
 
-export const UI_SERIF = `'Fraunces', 'IM Fell English', Georgia, 'Times New Roman', serif`;
+export const UI_SERIF = `'EB Garamond', 'Cormorant', Georgia, 'Times New Roman', serif`;
+export const UI_DISPLAY = `'Cormorant', 'EB Garamond', Georgia, 'Times New Roman', serif`;
+
+/** faint film grain as a tile (feTurbulence), for the backs of cards */
+const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .92 0 0 0 0 .89 0 0 0 0 .82 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 
 const CSS = `
-@font-face { font-family: 'Fraunces'; src: url(assets/fonts/Fraunces.woff2) format('woff2'); font-weight: 100 900; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Fraunces'; src: url(assets/fonts/Fraunces-Italic.woff2) format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Cormorant'; src: url(assets/fonts/Cormorant.woff2) format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Cormorant'; src: url(assets/fonts/Cormorant-Italic.woff2) format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url(assets/fonts/EBGaramond.woff2) format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: 'EB Garamond'; src: url(assets/fonts/EBGaramond-Italic.woff2) format('woff2'); font-weight: 400 800; font-style: italic; font-display: swap; }
 :root {
   --ui-serif: ${UI_SERIF};
+  --ui-display: ${UI_DISPLAY};
   --ui-scale: 1;
-  --ui-ink: #f2efe8;
-  --ui-ink-2: rgba(242, 239, 232, .74);
-  --ui-ink-3: rgba(242, 239, 232, .5);
-  --ui-brass: #cfae7e;
-  --ui-brass-2: rgba(207, 174, 126, .72);
-  --ui-ember: #f0a35e;
-  --ui-night: rgba(12, 10, 8, .62);
+  --ui-u: calc(var(--ui-scale) * clamp(0.9px, 0.5px + 100vh / 2160, 1.4px));
+  --ui-ink: #e8e1d1;
+  --ui-ink-2: rgba(232, 225, 209, .7);
+  --ui-ink-3: rgba(232, 225, 209, .46);
+  --ui-hair: rgba(232, 225, 209, .24);
+  --ui-accent: #9a3326;
+  --ui-accent-ink: #bf5a48;
+  --ui-brass: var(--ui-accent-ink);
+  --ui-brass-2: rgba(191, 90, 72, .8);
+  --ui-ember: #c9703f;
+  --ui-night: rgba(9, 8, 7, .74);
   --ui-plate: transparent;
-  --ui-shadow: 0 1px 1px rgba(0,0,0,.55), 0 1px 3px rgba(0,0,0,.6), 0 2px 16px rgba(0,0,0,.55);
-  --ui-shadow-soft: 0 1px 2px rgba(0,0,0,.45), 0 2px 12px rgba(0,0,0,.4);
+  --ui-grain: ${GRAIN};
+  --ui-shadow: 0 1px 1px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.5), 0 2px 22px rgba(0,0,0,.35);
+  --ui-shadow-soft: 0 1px 1px rgba(0,0,0,.5), 0 0 10px rgba(0,0,0,.35);
   --ui-ease: cubic-bezier(.22,.61,.36,1);
   --ui-ease-out: cubic-bezier(.16,1,.3,1);
-  --ui-soft: "SOFT" 0, "WONK" 0;
-  --ui-wonk: "SOFT" 0, "WONK" 0;
+  --ui-soft: normal;
+  --ui-wonk: normal;
+  --ui-track: .32em;
 }
 :root.ui-contrast {
-  --ui-ink: #ffffff; --ui-ink-2: rgba(255,255,255,.92); --ui-ink-3: rgba(255,255,255,.8);
-  --ui-brass: #ffd27a; --ui-brass-2: #ffd27a; --ui-plate: rgba(0,0,0,.78);
+  --ui-ink: #ffffff; --ui-ink-2: rgba(255,255,255,.92); --ui-ink-3: rgba(255,255,255,.8); --ui-hair: rgba(255,255,255,.6);
+  --ui-accent: #ff8a70; --ui-accent-ink: #ffa38c; --ui-brass: #ffa38c; --ui-brass-2: #ffa38c; --ui-plate: rgba(0,0,0,.8);
   --ui-shadow: 0 1px 0 #000, 0 0 3px #000, 0 2px 8px rgba(0,0,0,.9);
 }
-.ui-serif { font-family: var(--ui-serif); font-optical-sizing: auto; font-variation-settings: var(--ui-soft); font-kerning: normal;
+.ui-serif { font-family: var(--ui-serif); font-kerning: normal; font-feature-settings: "kern", "liga", "onum";
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-.ui-key { display: inline-flex; align-items: center; justify-content: center; min-width: 1.55em; height: 1.55em; padding: 0 .38em; box-sizing: border-box;
-  border-radius: .36em; border: 1px solid rgba(245,237,219,.55); background: rgba(14,11,9,.42); color: var(--ui-ink);
-  font: 600 .7em/1 var(--ui-serif); letter-spacing: .04em; box-shadow: 0 1px 0 rgba(0,0,0,.5), inset 0 -1px 0 rgba(255,255,255,.08); vertical-align: .08em; }
+.ui-display { font-family: var(--ui-display); font-kerning: normal; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.ui-kick { font-family: var(--ui-serif); text-transform: uppercase; letter-spacing: var(--ui-track); font-weight: 500; }
+.ui-key { display: inline-flex; align-items: center; justify-content: center; min-width: 1.6em; height: 1.6em; padding: 0 .4em; box-sizing: border-box;
+  border-radius: 1px; border: 1px solid var(--ui-hair); background: rgba(9,8,7,.5); color: var(--ui-ink);
+  font: 500 .66em/1 var(--ui-serif); letter-spacing: .08em; text-transform: uppercase; box-shadow: 0 1px 6px rgba(0,0,0,.3); vertical-align: .08em; }
 .ui-contrast .ui-key { background: #000; border-color: #fff; }
-/* the cinematics' words (src/game/cinematic/overlay.ts) set in the same serif */
-body .cine, body .chcard { font-family: var(--ui-serif); font-optical-sizing: auto; font-variation-settings: var(--ui-soft); -webkit-font-smoothing: antialiased; }
-body .cine__sub { text-shadow: var(--ui-shadow); letter-spacing: .01em; font-size: calc(clamp(17px, 1.05vw + 9px, 26px) * var(--ui-scale)); }
-body .cine__who { font-variant: small-caps; text-transform: lowercase; letter-spacing: .16em; font-size: .7em; color: var(--ui-brass); }
+/* ink-bleed: words arrive soft and spread, then settle sharp (like ink taking to paper) */
+@keyframes ui-bleed { 0% { opacity: 0; filter: blur(4px); } 45% { opacity: .7; filter: blur(1.2px); } 100% { opacity: 1; filter: blur(0); } }
+.ui-bleed { animation: ui-bleed 1.1s var(--ui-ease) both; }
+/* a dread beat: one letter gutters like a candle, once (uiFlicker) */
+@keyframes ui-flk { 0%, 100% { opacity: 1; } 3% { opacity: .18; } 5% { opacity: .85; } 8% { opacity: .1; } 11% { opacity: 1; }
+  52% { opacity: 1; } 53% { opacity: .35; } 55% { opacity: 1; } 81% { opacity: .55; } 82% { opacity: 1; } }
+.ui-flk { animation: ui-flk 2.8s steps(1, end) 1; color: inherit; }
+@media (prefers-reduced-motion: reduce) { .ui-bleed { animation-duration: .01s; } .ui-flk { animation: none; } }
+/* the cinematics' words (src/game/cinematic/overlay.ts): subtitles, the title card, chapter cards, the skip ring */
+body .cine, body .chcard { font-family: var(--ui-display); -webkit-font-smoothing: antialiased; color: var(--ui-ink); }
+body .cine__sub { text-shadow: var(--ui-shadow); letter-spacing: .01em; font-weight: 500; font-size: calc(21 * var(--ui-u)); line-height: 1.3; }
+body .cine__sub .w { transform: none; animation-name: ui-bleed; animation-duration: 1s; }
+body .cine__who { font-family: var(--ui-serif); font-variant: normal; text-transform: uppercase; letter-spacing: var(--ui-track); font-size: max(9px, calc(9.5 * var(--ui-u))); font-weight: 500;
+  color: var(--ui-accent-ink); opacity: .95; margin-bottom: .55em; }
+body .cine__name { font-weight: 300; font-size: clamp(40px, 5.2vw, 104px); color: #ebe4d4; text-shadow: 0 0 30px rgba(0,0,0,.6); }
+body .cine__name .l { animation-name: ui-bleed; animation-duration: 1.8s; }
+body .cine__hair { height: 1px; width: min(18vw, 200px); background: linear-gradient(90deg, transparent, var(--ui-accent) 30%, var(--ui-accent) 70%, transparent); }
+body .cine__tsub { font-family: var(--ui-serif); font-size: max(9px, calc(10.5 * var(--ui-u))); letter-spacing: .42em; color: var(--ui-ink-2); }
+body .cine__skip { font-family: var(--ui-serif); font-size: max(9px, calc(9.5 * var(--ui-u))); letter-spacing: var(--ui-track); color: var(--ui-ink-2); }
+body .cine__skip svg { width: calc(22 * var(--ui-u)); height: calc(22 * var(--ui-u)); }
+body .cine__skip circle { stroke-width: 1.2; } body .cine__skip .bg { stroke: var(--ui-hair); } body .cine__skip .fg { stroke: var(--ui-ink); }
+body .chcard::before { background: radial-gradient(50% 36% at 50% 46%, rgba(6,5,4,.72) 0%, rgba(6,5,4,.4) 55%, rgba(6,5,4,0) 100%); }
+body .chcard::after { content: ''; position: absolute; inset: 0; background: var(--ui-grain); opacity: .07; mix-blend-mode: screen;
+  -webkit-mask: radial-gradient(50% 36% at 50% 46%, #000, transparent); mask: radial-gradient(50% 36% at 50% 46%, #000, transparent); }
+body .chcard__in { text-shadow: 0 0 18px rgba(0,0,0,.55), 0 1px 1px rgba(0,0,0,.6); z-index: 1; }
+body .chcard__k { font-family: var(--ui-serif); font-size: max(9px, calc(10 * var(--ui-u))); letter-spacing: .46em; margin-right: -.46em; font-weight: 500; color: var(--ui-ink-2); }
+body .chcard__hair { width: calc(64 * var(--ui-u)); margin: calc(14 * var(--ui-u)) auto calc(12 * var(--ui-u)); background: var(--ui-accent); opacity: .9; }
+body .chcard__t { font-weight: 300; font-size: calc(46 * var(--ui-u)); letter-spacing: .04em; line-height: 1.05; color: #ece5d5; }
+body .chcard.is-in .chcard__t .l { animation-name: ui-bleed; animation-duration: 1.6s; animation-timing-function: var(--ui-ease); animation-delay: calc(.6s + min(var(--i), 40) * 55ms); }
+body .chcard__s { font-family: var(--ui-display); font-style: italic; font-weight: 400; font-size: calc(16 * var(--ui-u)); color: var(--ui-ink-2); max-width: min(64vw, calc(460 * var(--ui-u))); margin-top: .8em; letter-spacing: .01em; }
 `;
-
 export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean }
 const KEY = 'bushed.ui';
 const DEF: UiPrefs = { scale: 1, contrast: false, marker: true, captions: true };
@@ -101,7 +146,7 @@ export function ensureUiType(): void {
   // start the download now (the first words should not flash in a fallback face)
   try {
     const fs = (document as unknown as { fonts?: { load(spec: string): Promise<unknown> } }).fonts;
-    void fs?.load(`20px Fraunces`); void fs?.load(`italic 20px Fraunces`);
+    void fs?.load(`20px Cormorant`); void fs?.load(`italic 20px Cormorant`); void fs?.load(`20px 'EB Garamond'`); void fs?.load(`italic 20px 'EB Garamond'`);
   } catch { /* fine */ }
   // URL switches for testing and players who know: ?uiscale=1.3, ?contrast
   try {
@@ -115,8 +160,8 @@ export function ensureUiType(): void {
 export function uiSettingsPanel(): HTMLElement {
   ensureUiType();
   const el = document.createElement('div');
-  el.className = 'ui-serif';
-  el.style.cssText = 'display:grid;grid-template-columns:auto auto;gap:8px 16px;align-items:center;color:var(--ui-ink);font-size:15px';
+  el.className = 'ui-serif ui-prefs';
+  el.style.cssText = 'display:grid;grid-template-columns:1fr auto;gap:calc(7 * var(--ui-u)) calc(16 * var(--ui-u));align-items:center;color:var(--ui-ink);font-size:calc(13 * var(--ui-u))';
   const row = (label: string, input: HTMLElement) => { const l = document.createElement('span'); l.textContent = label; el.append(l, input); };
   const size = document.createElement('select');
   for (const [v, t] of [[0.9, 'Small'], [1, 'Normal'], [1.2, 'Large'], [1.4, 'Larger']] as [number, string][]) {
@@ -133,4 +178,39 @@ export function uiSettingsPanel(): HTMLElement {
   row('Objective marker', box('marker'));
   row('Name speakers in captions', box('captions'));
   return el;
+}
+
+/**
+ * a dread beat: somewhere in the words on screen (the objective, a thought, a toast, a subtitle) one letter gutters
+ * like a candle, once, and steadies. Rare by design: call it on the beat, not on a timer. No-op with reduced motion.
+ */
+export function uiFlicker(): void {
+  if (typeof document === 'undefined') return;
+  try { if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch { /* fine */ }
+  const els = [...document.querySelectorAll<HTMLElement>('.bobj.is-on .bobj__t, .ft.thought.in, .ft.toast.in .tx, #talk-sub .line, .cine__sub.is-on, .ft.speech')]
+    .filter((e) => e.offsetParent !== null || getComputedStyle(e).position === 'fixed');
+  if (!els.length) return;
+  const el = els[(Math.random() * els.length) | 0];
+  // a text node with a letter in it
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const nodes: Text[] = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/\p{L}/u.test(n.nodeValue ?? '')) nodes.push(n as Text);
+  if (!nodes.length) return;
+  const tn = nodes[(Math.random() * nodes.length) | 0];
+  const txt = tn.nodeValue!;
+  const idx: number[] = [];
+  for (let i = 0; i < txt.length; i++) if (/\p{L}/u.test(txt[i])) idx.push(i);
+  const i = idx[(Math.random() * idx.length) | 0];
+  const after = tn.splitText(i);
+  after.splitText(1);
+  const sp = document.createElement('span');
+  sp.className = 'ui-flk';
+  after.replaceWith(sp);
+  sp.append(after);
+  setTimeout(() => {
+    if (!sp.isConnected) return;
+    const p = sp.parentNode!;
+    sp.replaceWith(after);
+    p.normalize();
+  }, 3000);
 }

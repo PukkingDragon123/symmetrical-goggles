@@ -146,11 +146,15 @@ export class CabinPlay {
       const hours = ((24 - g.hour) + 7) % 24 || 9;
       for (let i = 0; i < hours * 6; i++) g.stove.update(600, -1);
       const cold = g.stove.roomTemp < 6;
-      g.day++; g.survival.day = g.day;
+      // r8-qa: after midnight the clock already rolled the day over (and rolled the weather): don't skip a day; before
+      // midnight the new day starts here, with its weather and contract deadlines (newDay), like the midnight roll
+      const newDay = g.hour > 12;
+      if (newDay) { g.day++; g.survival.day = g.day; g.newDay(); }
       g.hour = 7;
       g.survival.warmth = cold ? 0.45 : 0.9;
       g.survival.stamina = 1;
       g.survival.kcal = Math.max(300, g.survival.kcal - 900);
+      g.events.emit('slept', { day: g.day }); // r8-qa: the prologue's "sleep in his bunk" listens (before the save)
       g.save();
       g.mode = 'walk';
       g.player.enabled = true;

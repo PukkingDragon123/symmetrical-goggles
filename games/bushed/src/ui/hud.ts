@@ -4,13 +4,13 @@ import { floatText } from './float';
 import { ensureUiType } from './type';
 
 const css = `
-#hud-dot { position: fixed; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%;
-  background: rgba(248,240,222,.78); box-shadow: 0 0 0 1px rgba(0,0,0,.28), 0 0 6px rgba(0,0,0,.35); transition: transform .16s var(--ui-ease), opacity .25s, background .2s; }
-#hud-dot.charge { background: #ffe2a8; transform: scale(1.35); }
+#hud-dot { position: fixed; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
+  background: rgba(232,225,209,.72); box-shadow: 0 0 0 1px rgba(0,0,0,.22), 0 0 5px rgba(0,0,0,.3); transition: transform .2s var(--ui-ease), opacity .3s, background .25s; }
+#hud-dot.charge { background: #efe6d2; transform: scale(1.3); }
 #hud-label { display: none; }
 #hud-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
-#hud-charge { position: fixed; left: 50%; top: calc(50% + 11px); width: 0; height: 2px; border-radius: 2px; transform: translateX(-50%);
-  background: linear-gradient(90deg, rgba(255,226,168,.2), rgba(255,226,168,.9), rgba(255,226,168,.2)); box-shadow: 0 0 6px rgba(0,0,0,.4); transition: width .05s linear; }
+#hud-charge { position: fixed; left: 50%; top: calc(50% + 10px); width: 0; height: 1px; border-radius: 0; transform: translateX(-50%);
+  background: linear-gradient(90deg, rgba(232,225,209,0), rgba(232,225,209,.85), rgba(232,225,209,0)); box-shadow: 0 0 6px rgba(0,0,0,.4); transition: width .05s linear; }
 `;
 
 class Hud {

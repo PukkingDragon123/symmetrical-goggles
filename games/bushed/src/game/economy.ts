@@ -40,6 +40,7 @@ export function ringUp(items: string[]): Sale {
   let total = 0;
   const lines: string[] = [];
   for (const id of items) { const d = ITEMS[id]; if (!d) continue; total += d.price; lines.push(`${d.name}  $${d.price.toFixed(2)}`); }
+  total = Math.round(total * 100) / 100; // r8-qa: whole cents (no $6.4799999 totals)
   let remark = line(ODILE.buy, 'buy');
   if (items.includes('jerky')) remark = line(ODILE.buyJerky, 'jerky');
   else if (items.some((i) => ITEMS[i]?.tool?.kind === 'axe')) remark = line(ODILE.buyAxe, 'axe');
@@ -51,5 +52,6 @@ export function weighForage(items: string[]): Sale {
   let total = 0;
   const lines: string[] = [];
   for (const id of items) { const d = ITEMS[id]; if (!d?.sell) continue; total += d.sell; lines.push(`${d.name}  $${d.sell.toFixed(2)}`); }
+  total = Math.round(total * 100) / 100; // r8-qa
   return { total, lines, remark: items.includes('chanterelle') ? line(ODILE.sellMushrooms, 'mush') : line(ODILE.buy, 'buy') };
 }

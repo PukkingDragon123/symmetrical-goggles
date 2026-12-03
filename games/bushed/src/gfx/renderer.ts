@@ -166,7 +166,15 @@ export class Renderer {
   private envAt = -1e9;
   private envSun = new THREE.Vector3();
   /** how strongly the sky lights and reflects in standard materials (the hemisphere light carries the rest) */
-  envIntensity = 0.55;
+  envIntensity = 0.4;
+  /** height fog (full-resolution look): the world fog's density applies at y = hfogY and falls off by hfogFall per
+   *  metre above it; fogSun = the sun's / moon's forward-scatter glow in the haze */
+  hfogY = 12;
+  hfogFall = 0.01;
+  /** the height fog's density relative to the world fog's (which also sets the fog culling distance): clear air
+   *  over the first few hundred metres, the far ridges still dissolve before the culling distance */
+  fogScale = 0.62;
+  fogSun = 0.16;
   /**
    * eye adaptation (the full-resolution look): the exposure follows the scene's mean brightness part of the way, so
    * the deep forest at dusk is not a black hole and an open lake at noon does not burn. `adapt` 0..1 = how much of
@@ -192,6 +200,12 @@ export class Renderer {
    *  game object (window.__game.interiors) */
   mistHoles: THREE.Box3[] | null = null;
   private holeCount = -1;
+  // dust motes: specks drifting in a box around the camera, lit only where the sun's shadow map lets the light in
+  // (they sparkle in a window's beam and in the canopy's shafts and vanish in the shade); one draw call
+  private motes: THREE.Points | null = null;
+  private moteScene = new THREE.Scene();
+  /** dust motes outdoors (pollen in the low sun's shafts) relative to indoors (0..1) */
+  motesOutdoor = 0.3;
 
   constructor(canvas: HTMLCanvasElement) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -235,7 +249,7 @@ export class Renderer {
         uniform sampler2D tMist; uniform vec4 uMistBox; uniform float uMist;
         uniform mat4 uInvProj; uniform mat4 uCamWorld; uniform vec3 uCamPos; uniform float uNear; uniform float uFar;
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmb; uniform float uAir; uniform vec2 uRes;
-        uniform float uTime; uniform vec2 uWindDir;
+        uniform float uTime; uniform vec2 uWindDir; uniform float uDust;
         uniform vec4 uL[${MAX_LIGHTS}]; uniform vec4 uLC[${MAX_LIGHTS}]; uniform vec4 uLS[${MAX_LIGHTS}]; uniform int uNL; uniform int uSteps; uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4];
         varying vec2 vUv;
         ${COMMON}
@@ -263,14 +277,14 @@ export class Renderer {
           }
           return k;
         }
-        float mistAt(vec3 p) {
-          if (indoor(p) > 0.99) return 0.0;
+        float mistAt(vec3 p, float ind) {
+          if (ind > 0.99) return 0.0;
           vec2 m = texture2D(tMist, (p.xz - uMistBox.xy) / uMistBox.zw).rg;
           float k = clamp((m.r - p.y) / 2.2, 0.0, 1.0);
           if (k <= 0.0) return 0.0;
           vec2 q = p.xz * 0.045 - uWindDir * uTime * 0.25;
           float n = vn(q) * 0.6 + vn(q * 2.7 + vec2(uTime * 0.05, 3.0)) * 0.4;
-          return k * k * (0.25 + 0.75 * smoothstep(0.2, 0.75, n)) * (1.0 - indoor(p));
+          return k * k * (0.25 + 0.75 * smoothstep(0.2, 0.75, n)) * (1.0 - ind);
         }
         void main() {
           float d = texture2D(tDepth, vUv).r;
@@ -293,14 +307,18 @@ export class Renderer {
             float t = maxT * f0 * f0, dt = maxT * 2.0 * f0 / N;
             vec3 p = uCamPos + rd * t;
             float lit = sunLit(p);
+            float ind = indoor(p);
             float air = uAir * 0.0018 * (1.0 - smoothstep(42.0, 60.0, t));
-            float dm = mistOn > 0.001 ? mistOn * 0.0045 * mistAt(p) : 0.0;
+            float dm = mistOn > 0.001 ? mistOn * 0.0045 * mistAt(p, ind) : 0.0;
             vec3 Ls = uSunCol * phase * lit;
-            S += T * (air * Ls + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
+            // indoors: dusty air (drifting, uneven), so the low sun through a window stands in the room as a beam
+            float dust = ind > 0.0 ? uDust * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
+            S += T * (air * Ls + dust * uSunCol * (phase * 0.7 + 0.05) * lit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
             T *= exp(-dm * dt);
           }
           // practical lights: analytic single scattering along the ray (lantern and campfire halos in the air)
-          float dens = 0.012 + 0.08 * uMist * mistAt(uCamPos + rd * min(dist, 6.0));
+          vec3 pm = uCamPos + rd * min(dist, 6.0);
+          float dens = 0.012 + 0.08 * uMist * mistAt(pm, indoor(pm));
           for (int i = 0; i < ${MAX_LIGHTS}; i++) {
             if (i >= uNL) break;
             vec3 v = uL[i].xyz - uCamPos;
@@ -323,7 +341,7 @@ export class Renderer {
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
         uNear: { value: 0.1 }, uFar: { value: 1000 },
         uSunDir: G.uSunDir, uSunCol: G.uSunCol, uAmb: { value: new THREE.Color() }, uAir: { value: 1 }, uRes: { value: new THREE.Vector2() },
-        uTime: G.uTime, uWindDir: G.uWindDir,
+        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.05 },
         uL: lightsU, uLC: lightsC, uLS: lightsS, uNL: { value: 0 }, uSteps: { value: 22 },
         uHoleC: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 0)) }, uHoleH: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1, -1, -1)) },
       },
@@ -403,7 +421,7 @@ export class Renderer {
         uniform float uExposure; uniform vec3 uLift; uniform vec3 uGamma; uniform vec3 uGain; uniform float uSat; uniform float uWarm; uniform float uCon;
         uniform float uVig; uniform float uGrain; uniform float uShafts; uniform float uBloom; uniform float uMie; uniform float uQuant;
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
-        uniform sampler2D tAO; uniform float uAO;
+        uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
         uniform mat4 uPrevVP; uniform float uMB; uniform float uMBMax; uniform sampler2D tVel; uniform float uVelOn;
         varying vec2 vUv;
         ${COMMON}
@@ -534,9 +552,27 @@ export class Renderer {
             col = mix(col, refl, k);
           }
 
-          // ---- aerial perspective: past the near ground, the land takes on the colour of the sky low behind it
-          // (warm toward the sun, cool blue away from it), so ridges and the far shore stack up in soft planes
-          if (sky < 0.5 && uAerial > 0.0 && d > ${VM_DEPTH.toFixed(3)}) {
+          // ---- height fog (full-resolution look; it replaces the materials' flat grey exp2 fog): denser low (the
+          // lake, the hollows), thinner up the ridges, in the colour of the sky low in the same direction (warm
+          // toward the sun, blue away from it, navy at night) plus the sun's / moon's forward scatter (a glow in the
+          // haze around the light), so the far shore melts into the sky behind it instead of a milky grey veil.
+          // Transmittance falls as exp(-(density * length)^2) like the old fog: clear air near, solid far
+          if (uHFog.x > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) {
+            float kf = uHFog.y;
+            float kfy = kf * rd.y * dist;
+            float hf = exp(-kf * clamp(uCamPos.y - uHFog.z, -40.0, 200.0));
+            float Lf = dist * hf * (abs(kfy) > 1e-3 ? (1.0 - exp(-kfy)) / kfy : 1.0 - 0.5 * kfy);
+            float od = Lf * uHFog.x;
+            float fogT = exp(-od * od);
+            vec3 fc = probe(normalize(vec3(rd.x, max(rd.y, 0.0) * 0.5 + 0.03, rd.z)));
+            float fmu = dot(rd, uLightDir);
+            float fhg = 0.0337 / pow(1.5776 - 1.52 * fmu, 1.5);
+            fc += uLightCol * fhg * uFogSun;
+            col = mix(fc, col, fogT);
+          }
+          // ---- aerial perspective (pixel-art look): past the near ground, the land takes on the colour of the sky
+          // low behind it (warm toward the sun, cool blue away from it), so ridges and the far shore stack up
+          else if (sky < 0.5 && uAerial > 0.0 && d > ${VM_DEPTH.toFixed(3)}) {
             float ap = (1.0 - exp(-max(dist - 25.0, 0.0) * 0.0045)) * uAerial;
             vec3 hz = probe(normalize(vec3(rd.x, max(rd.y, 0.0) * 0.4 + 0.035, rd.z)));
             col = mix(col, hz, ap);
@@ -571,11 +607,13 @@ export class Renderer {
           if (uPhoto > 0.5) {
             col = AgXToneMapping(col * 1.1);
             float al = dot(col, vec3(0.2126, 0.7152, 0.0722));
-            col = mix(vec3(al), col, 1.12);
+            col = mix(vec3(al), col, 1.16);
             col = max(col, 0.0);
-            // a gentle print-film S-curve in display space (AgX alone reads flat): deeper shadows, brighter mids
+            // a print-film S-curve in display space (AgX alone reads flat and grey): deeper, richer shadows and
+            // brighter mids; the toe is weighted so the darks go dense, not milky
             vec3 dc = pow(col, vec3(1.0 / 2.2));
-            dc = mix(dc, dc * dc * (3.0 - 2.0 * dc), 0.28);
+            dc = mix(dc, dc * dc * (3.0 - 2.0 * dc), 0.42);
+            dc *= mix(vec3(0.9), vec3(1.0), smoothstep(0.0, 0.35, dc));
             col = pow(dc, vec3(2.2));
           } else col = filmic(col);
           // grade
@@ -585,7 +623,8 @@ export class Renderer {
           // split toning: warm highlights / teal shadows by day, blue shadows at night (firelight stays orange)
           // (photographic: a light white-balance style warmth only, no stylised teal shadows)
           col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.8 : 1.0);
-          col += (uPhoto > 0.5 ? 0.1 : 0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
+          // (photographic: the shade takes a little of the blue sky that fills it: warm key, cool fill)
+          col += (uPhoto > 0.5 ? 0.45 + max(-uWarm, 0.0) * 0.6 : 0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
           col = max(col, 0.0);
           l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           col = mix(vec3(l), col, uSat);
@@ -621,7 +660,7 @@ export class Renderer {
         uVig: { value: 0.3 }, uGrain: { value: 0.04 },
         uShafts: { value: 0.6 }, uBloom: { value: 0.5 }, uMie: { value: 0.6 }, uQuant: { value: 48 },
         uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 }, uPhoto: { value: 1 }, toneMappingExposure: { value: 1 },
-        tAO: { value: null }, uAO: { value: 0 },
+        tAO: { value: null }, uAO: { value: 0 }, uHFog: { value: new THREE.Vector3() }, uFogSun: { value: 0.16 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
       },
       defines: { MB_TAPS: 10 },
@@ -801,9 +840,69 @@ export class Renderer {
       uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() } },
       depthTest: false, depthWrite: false,
     });
+    this.buildMotes();
     this.quad = fsQuad(this.mComp);
     this.scene.add(this.quad);
     this.resize();
+  }
+
+  private buildMotes(): void {
+    const N = 640;
+    const seed = new Float32Array(N * 4);
+    for (let i = 0; i < N * 4; i++) seed[i] = Math.random();
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    g.setAttribute('seed', new THREE.BufferAttribute(seed, 4));
+    const vu = this.mVol.uniforms;
+    const m = new THREE.ShaderMaterial({
+      vertexShader: /* glsl */`
+        precision highp sampler2DShadow;
+        uniform vec3 uCam; uniform float uTime; uniform sampler2DShadow tShadow; uniform mat4 uShadowMatrix; uniform float uShadowOn;
+        uniform vec3 uSunCol; uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uOut; uniform float uSize;
+        attribute vec4 seed;
+        varying vec3 vCol;
+        float indoor(vec3 p) {
+          float k = 0.0;
+          for (int i = 0; i < 4; i++) {
+            vec3 d = p - uHoleC[i].xyz;
+            float c = cos(uHoleC[i].w), s = sin(uHoleC[i].w);
+            vec3 l = abs(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z));
+            vec3 a = 1.0 - smoothstep(uHoleH[i] - 0.3, uHoleH[i], l);
+            k = max(k, a.x * a.y * a.z);
+          }
+          return k;
+        }
+        void main() {
+          const float B = 7.0;
+          float ph = seed.w * 6.2831853;
+          vec3 drift = vec3(sin(uTime * 0.13 + ph), 0.6 * sin(uTime * 0.07 + ph * 1.7), cos(uTime * 0.11 + ph * 2.3)) * 0.3
+            + vec3(0.03, -0.012, 0.02) * uTime;
+          vec3 p = uCam + mod(seed.xyz * B + drift - uCam, B) - B * 0.5;
+          float lit = 0.0;
+          vec4 sc = uShadowMatrix * vec4(p, 1.0);
+          sc.xyz /= sc.w;
+          if (uShadowOn > 0.5 && sc.x > 0.001 && sc.y > 0.001 && sc.x < 0.999 && sc.y < 0.999 && sc.z < 1.0) lit = texture(tShadow, vec3(sc.xy, sc.z - 0.0015));
+          float amt = lit * mix(uOut, 1.0, indoor(p));
+          vec4 mv = modelViewMatrix * vec4(p, 1.0);
+          float dist = -mv.z;
+          // they glint as they tumble
+          float tw = 0.25 + 0.75 * pow(0.5 + 0.5 * sin(uTime * (1.1 + 2.0 * seed.w) + seed.x * 40.0), 4.0);
+          vCol = uSunCol * amt * tw * 0.3 * smoothstep(0.3, 0.7, dist) * (1.0 - smoothstep(2.6, 3.4, dist));
+          gl_Position = projectionMatrix * mv;
+          gl_PointSize = dot(vCol, vec3(1.0)) > 1e-3 ? clamp(uSize / dist, 1.0, 4.0) : 0.0;
+        }`,
+      fragmentShader: /* glsl */`
+        varying vec3 vCol;
+        void main() { vec2 c = gl_PointCoord - 0.5; gl_FragColor = vec4(vCol * exp(-dot(c, c) * 12.0), 1.0); }`,
+      uniforms: {
+        uCam: { value: new THREE.Vector3() }, uTime: G.uTime, tShadow: G.uShadowMap, uShadowMatrix: G.uShadowMatrix, uShadowOn: G.uShadowOn,
+        uSunCol: G.uSunCol, uHoleC: vu.uHoleC, uHoleH: vu.uHoleH, uOut: { value: 0.3 }, uSize: { value: 4 },
+      },
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+    });
+    this.motes = new THREE.Points(g, m);
+    this.motes.frustumCulled = false;
+    this.moteScene.add(this.motes);
   }
 
   /** screen-space effect knobs driven by the game (0..1 each) */
@@ -1179,7 +1278,22 @@ export class Renderer {
     gl.setRenderTarget(this.rt);
     gl.setClearColor(this.fogColor, 1);
     gl.clear(true, true, false);
+    // full-resolution look: the materials draw without fog (a uniform, no recompile) and the composite's height
+    // fog takes over with the same density, so the fog culling above is unchanged
+    const postFog = !this.lookPixel && fog && (fog as THREE.FogExp2).isFogExp2 ? fog.density : 0;
+    if (postFog > 0) fog!.density = 0;
     gl.render(world, camera);
+    if (postFog > 0) fog!.density = postFog;
+    // dust motes in the sunlight (not on Low, not at night: the moon's light is too dim to catch them)
+    if (this.motes && !this.lookPixel && q.name !== 'low' && G.uSunDir.value.y > 0.02 && G.uShadowMap.value) {
+      const mu = (this.motes.material as THREE.ShaderMaterial).uniforms;
+      G.uShadowOn.value = gl.shadowMap.enabled ? 1 : 0;
+      mu.uCam.value.copy(G.uCamPos.value);
+      mu.uOut.value = this.motesOutdoor * (1 - THREE.MathUtils.smoothstep(G.uSunDir.value.y, 0.15, 0.5) * 0.6);
+      mu.uSize.value = (this.h * 0.5) / Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5) * 0.012;
+      this.motes.geometry.setDrawRange(0, q.name === 'medium' ? 320 : 640);
+      gl.render(this.moteScene, camera);
+    }
     if (view && viewCam) {
       // the viewmodel's depth squashed in front of the world's (the world's depth survives for the post chain)
       const vc = viewCam as THREE.PerspectiveCamera;
@@ -1300,13 +1414,17 @@ export class Renderer {
     u.uBloom.value = g.bloom; u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1);
     u.uQuant.value = this.lookPixel ? (g.quant > 0 ? g.quant : 48) : 0;
     u.uAerial.value = g.aerial ?? 0;
+    // height fog: the world fog's density at y = hfogY, thinning by hfogFall per metre above it
+    (u.uHFog.value as THREE.Vector3).set(postFog * this.fogScale, this.hfogFall, this.hfogY);
+    u.uFogSun.value = this.fogSun;
     u.uPhoto.value = this.lookPixel ? 0 : 1;
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
-    // (the night keeps its darkness: less adaptation and at most a stop and a half up)
+    // (the night keeps its darkness: a little less adaptation, but enough that the moonlit trunks and the sky
+    // gaps read in the deep forest)
     const dark = G.uDarkness.value;
     const lowSun = 1 - THREE.MathUtils.smoothstep(this.sunDir.y, 0.05, 0.35);
-    u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.4 * dark) * (1 - 0.35 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
-    u.uAdaptMax.value = 2.4 - 0.6 * dark;
+    u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.2 * dark) * (1 - 0.15 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
+    u.uAdaptMax.value = 2.4 + 0.4 * dark;
     u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width

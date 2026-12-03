@@ -560,7 +560,6 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     const rowsY: number[] = [];
     for (let y = yTop; y > yHem; y -= 0.035) rowsY.push(y);
     rowsY.push(yHem);
-    const C = 8;
     // the panel hangs from what sticks out most (chest, then belly) and falls straight past the thighs
     const zf: number[] = rowsY.map((y) => { let z = -1; for (let x = -0.09; x <= 0.091; x += 0.03) { const zz = surfZ(x, y, 1, outerAt(y)); if (zz !== null && zz > z) z = zz; } return z; });
     let zMax = -1;
@@ -568,35 +567,95 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
       if (zf[r] < 0) zf[r] = r ? zf[r - 1] : 0.12;
       if (rowsY[r] < yWaist) { zMax = Math.max(zMax, zf[r]); zf[r] = Math.max(zf[r], zMax - (yWaist - rowsY[r]) * 0.08); }
     }
-    const grid: THREE.Vector3[][] = [];
-    rowsY.forEach((y, r) => {
-      const half = y > yWaist ? 0.11 : 0.2 + Math.min(0.03, (yWaist - y) * 0.15);
-      const row: THREE.Vector3[] = [];
-      for (let c = 0; c <= C; c++) {
-        const u = c / C - 0.5, x = u * 2 * half;
-        const curve = (y > yWaist ? 0.03 : 0.06) * (u * 2) ** 2;   // wraps round toward the sides
-        row.push(V(x, y, zf[r] + 0.007 - curve));
-      }
-      grid.push(row);
-    });
+    // r8-humans: cloth, not a board. The skirt is gathered at the waist tie and falls in soft vertical folds that
+    // deepen and widen toward the hem (which flares a little); the bib stays taut. Smooth normals across the grid, the
+    // fold valleys a shade darker than the ridges, a sewn hem round the edges, a patch pocket, the tie round the back
+    const CC = 22;
+    const span = rowsY[0] - rowsY[rowsY.length - 1];
+    const below = (y: number) => clamp((yWaist - y) / Math.max(0.05, yWaist - yHem), 0, 1);
+    const fold = (u: number, y: number) => {
+      const k = below(y), t = Math.pow(k, 0.75);
+      return t * (0.0075 * Math.sin(u * Math.PI * 2 * 3.2 + 0.7 + k * 0.9) + 0.0035 * Math.sin(u * Math.PI * 2 * 6.7 + 2.2 - k * 1.3)) * (1 - 0.35 * Math.abs(u * 2) ** 3);
+    };
+    const zAt = (y: number) => {
+      const fy = clamp((rowsY[0] - y) / span, 0, 1) * (rowsY.length - 1), r0 = Math.floor(fy), r1 = Math.min(rowsY.length - 1, r0 + 1);
+      return zf[r0] + (zf[r1] - zf[r0]) * (fy - r0);
+    };
+    const halfAt = (y: number) => (y > yWaist ? 0.11 + Math.max(0, 0.02 - (y - yWaist)) * 1.5 : 0.2 + Math.min(0.03, (yWaist - y) * 0.15) + 0.018 * below(y) ** 2);
+    /** a point on the apron: u -0.5..0.5 across, at height y (folds, the wrap round the sides, the flared hem) */
+    const apronAt = (u: number, y: number, out = V()) => {
+      const half = halfAt(y), x = u * 2 * half;
+      const curve = (y > yWaist ? 0.03 : 0.06) * (u * 2) ** 2;
+      const flare = 0.012 * below(y) ** 3;
+      return out.set(x, y, zAt(y) + 0.007 - curve + flare + fold(u, y));
+    };
+    const grid: THREE.Vector3[][] = rowsY.map((y) => Array.from({ length: CC + 1 }, (_, c) => apronAt(c / CC - 0.5, y)));
+    const nrmAt = (u: number, y: number) => {
+      const e = 0.01, du = apronAt(u + e, y).sub(apronAt(u - e, y)), dv = apronAt(u, y + 0.02).sub(apronAt(u, y - 0.02));
+      const n = du.cross(dv).normalize();
+      return n.z < 0 ? n.negate() : n;
+    };
+    const shadeAt = (u: number, y: number) => clamp(1 + (fold(u, y) / 0.011) * 0.13 - (y < yWaist && y > yWaist - 0.03 ? 0.08 : 0), 0.78, 1.14);
     const bones = (p: THREE.Vector3): [number, number][] => {
       if (p.y > yWaist) { const i = nearest(p); const si: number[] = [], sw: number[] = []; gw(i, si, sw); return si.map((b, k) => [b, sw[k]] as [number, number]); }
       const k = clamp((P.hipY - p.y) / 0.15, 0, 1);
       return [[BONE_INDEX.hips, 1 - k], [BONE_INDEX.skirt, k]];
     };
-    for (let r = 0; r + 1 < grid.length; r++) for (let c = 0; c < C; c++) {
-      const q = [grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]];
-      const n = q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize();
-      if (n.z < 0) n.negate();
-      for (const kk of [0, 2, 1, 0, 3, 2]) {
-        const p = q[kk];
-        g.pos.push(p.x, p.y, p.z); g.nrm.push(n.x, n.y, n.z); g.uv.push(p.x / TILE, p.y / TILE); g.col.push(1, 1, 1);
-        const bw = bones(p); for (let j = 0; j < 4; j++) { g.si.push(bw[j]?.[0] ?? 0); g.sw.push(bw[j]?.[1] ?? 0); }
+    const quads = (pts: THREE.Vector3[][], uvs: [number, number][][], off: number, shade: number) => {
+      for (let r = 0; r + 1 < pts.length; r++) for (let c = 0; c + 1 < pts[r].length; c++) {
+        for (const [rr, cc] of [[r, c], [r + 1, c + 1], [r, c + 1], [r, c], [r + 1, c], [r + 1, c + 1]]) {
+          const [u, y] = uvs[rr][cc], n = nrmAt(u, y), p = pts[rr][cc].clone().addScaledVector(n, off);
+          const sh = shadeAt(u, y) * shade;
+          g.pos.push(p.x, p.y, p.z); g.nrm.push(n.x, n.y, n.z); g.uv.push(p.x / TILE, p.y / TILE); g.col.push(sh, sh, sh);
+          const bw = bones(p); for (let j = 0; j < 4; j++) { g.si.push(bw[j]?.[0] ?? 0); g.sw.push(bw[j]?.[1] ?? 0); }
+        }
+      }
+    };
+    quads(grid, rowsY.map((y) => Array.from({ length: CC + 1 }, (_, c) => [c / CC - 0.5, y] as [number, number])), 0, 1);
+    // a patch pocket on the skirt, following its folds
+    {
+      const py0 = yWaist - 0.05, py1 = yWaist - 0.17, pu0 = -0.3, pu1 = 0.3, R = 4, C2 = 8;
+      const pts: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
+      for (let r = 0; r <= R; r++) { const y = py0 + (py1 - py0) * (r / R); pts.push([]); uvs.push([]); for (let c = 0; c <= C2; c++) { const u = pu0 + (pu1 - pu0) * (c / C2); pts[r].push(apronAt(u, y)); uvs[r].push([u, y]); } }
+      quads(pts, uvs, 0.0022, 0.97);
+      // its stitched top edge
+      const top = pts[0].map((p, c) => p.clone().addScaledVector(nrmAt(uvs[0][c][0], py0), 0.0032)), outs = top.map((_, c) => nrmAt(uvs[0][c][0], py0));
+      strip(top, outs, 0.007, m, 0.8, bones);
+    }
+    // the sewn hem round the sides and the bottom
+    for (const side of [-1, 1]) {
+      const pts: THREE.Vector3[] = [], outs: THREE.Vector3[] = [];
+      for (const y of rowsY) { const u = side * 0.5 - side * 0.012; pts.push(apronAt(u, y).addScaledVector(nrmAt(u, y), 0.0012)); outs.push(nrmAt(u, y)); }
+      strip(pts, outs, 0.014, m, 0.86, bones);
+    }
+    {
+      const pts: THREE.Vector3[] = [], outs: THREE.Vector3[] = [];
+      for (let c = 0; c <= CC; c++) { const u = c / CC - 0.5, y = yHem + 0.008; pts.push(apronAt(u, y).addScaledVector(nrmAt(u, y), 0.0012)); outs.push(nrmAt(u, y)); }
+      strip(pts, outs, 0.016, m, 0.84, bones);
+    }
+    // the tie: from the skirt's top corners round the back of the waist, the ends hanging in a bow at the back
+    {
+      const yT = yWaist - 0.004, pts: THREE.Vector3[] = [], outs: THREE.Vector3[] = [];
+      for (let k = 0; k <= 32; k++) {
+        const th = 1.15 + (k / 32) * (Math.PI * 2 - 2.3), dx = Math.sin(th), dz = Math.cos(th);
+        let r = 0;
+        for (const i of torsoIds) {
+          if (Math.abs(P0[i * 3 + 1] - yT) > 0.022) continue;
+          const px = P0[i * 3], pz = P0[i * 3 + 2], rr = Math.hypot(px, pz);
+          if (rr > 1e-4 && (px * dx + pz * dz) / rr > 0.97) r = Math.max(r, rr + L[outerAt(yT)].t);
+        }
+        if (r > 0) { pts.push(V(dx * (r + 0.004), yT, dz * (r + 0.004))); outs.push(V(dx, 0, dz)); }
+      }
+      if (pts.length > 3) strip(pts, outs, 0.016, m, 0.9, () => [[BONE_INDEX.hips, 1]]);
+      const back = pts[Math.floor(pts.length / 2)];
+      if (back) for (const s of [-1, 1]) {
+        const tail = [back.clone().add(V(0, -0.004, -0.004)), back.clone().add(V(s * 0.03, -0.09, -0.012)), back.clone().add(V(s * 0.045, -0.2, -0.016))];
+        strip(tail, tail.map(() => V(0, 0, -1)), 0.015, m, 0.88, () => [[BONE_INDEX.hips, 1]]);
       }
     }
     // the neck strap from the bib's corners round the back of the neck
     for (const sx of [1, -1]) {
-      const a = grid[0][sx > 0 ? C : 0];
+      const a = grid[0][sx > 0 ? CC : 0];
       const pts = [a, V(sx * 0.07, P.shoulderY + 0.01, 0.02), V(sx * 0.06, P.neckBase + 0.01, zNeck - 0.02), V(0, P.neckBase + 0.005, zNeck - 0.055)];
       const outs = [V(0, 0, 1), V(0, 1, 0.5).normalize(), V(sx, 0.5, -0.5).normalize(), V(0, 0.2, -1).normalize()];
       strip(pts, outs, 0.016, m, 0.95);

@@ -25,19 +25,19 @@ interface Key {
 
 // colour script. Sunrise ~5.5, sunset ~19.5 (late summer, 49 N)
 const KEYS: Key[] = [
-  { h: 0, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.11, 0.15, 0.28], hemiG: [0.02, 0.022, 0.03], hemiI: 0.45, fogD: 0.0065, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
-  { h: 4.2, zen: [0.006, 0.009, 0.022], mid: [0.01, 0.014, 0.03], hor: [0.026, 0.028, 0.05], glow: [0.04, 0.03, 0.05], fog: [0.02, 0.022, 0.034], sun: [0.42, 0.52, 0.82], sunI: 0.26, hemiS: [0.10, 0.12, 0.22], hemiG: [0.02, 0.02, 0.028], hemiI: 0.42, fogD: 0.007, exp: 1.65, stars: 0.9, sat: 0.62, lift: [0.002, 0.006, 0.018], mist: 0.45, air: 0.4, warm: -0.2, con: 1.04 },
-  { h: 5.0, zen: [0.03, 0.045, 0.10], mid: [0.08, 0.08, 0.14], hor: [0.34, 0.24, 0.24], glow: [0.55, 0.26, 0.18], fog: [0.13, 0.13, 0.17], sun: [1.0, 0.5, 0.36], sunI: 0.3, hemiS: [0.22, 0.23, 0.34], hemiG: [0.05, 0.045, 0.045], hemiI: 0.45, fogD: 0.008, exp: 1.3, stars: 0.35, sat: 0.78, lift: [0.004, 0.003, 0.016], mist: 0.6, air: 0.8, warm: 0.0, con: 1.04 },
-  { h: 5.8, zen: [0.12, 0.18, 0.34], mid: [0.36, 0.36, 0.46], hor: [0.92, 0.60, 0.46], glow: [1.0, 0.56, 0.32], fog: [0.42, 0.4, 0.43], sun: [1.0, 0.58, 0.36], sunI: 1.3, hemiS: [0.4, 0.42, 0.52], hemiG: [0.10, 0.08, 0.07], hemiI: 0.75, fogD: 0.0065, exp: 0.94, stars: 0.05, sat: 0.9, lift: [0.006, 0.004, 0.012], mist: 0.45, air: 0.8, warm: 0.45, con: 1.02 },
-  { h: 7.0, zen: [0.18, 0.32, 0.60], mid: [0.42, 0.52, 0.68], hor: [0.82, 0.74, 0.64], glow: [1.0, 0.80, 0.58], fog: [0.64, 0.64, 0.62], sun: [1.0, 0.80, 0.60], sunI: 2.4, hemiS: [0.45, 0.52, 0.66], hemiG: [0.16, 0.14, 0.10], hemiI: 0.95, fogD: 0.005, exp: 1.0, stars: 0, sat: 0.94, lift: [0.0, 0.004, 0.012], mist: 0.4, air: 0.75, warm: 0.3, con: 1.03 },
-  { h: 9.0, zen: [0.18, 0.36, 0.70], mid: [0.38, 0.54, 0.76], hor: [0.68, 0.76, 0.84], glow: [0.86, 0.84, 0.80], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.92, 0.80], sunI: 3.0, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 1.05, fogD: 0.0035, exp: 1.0, stars: 0, sat: 0.95, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.03 },
-  { h: 13, zen: [0.17, 0.35, 0.70], mid: [0.36, 0.53, 0.76], hor: [0.66, 0.75, 0.82], glow: [0.82, 0.84, 0.84], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.96, 0.88], sunI: 3.25, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 1.1, fogD: 0.003, exp: 1.0, stars: 0, sat: 0.98, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.05, con: 1.02 },
-  { h: 16.4, zen: [0.18, 0.34, 0.64], mid: [0.40, 0.52, 0.70], hor: [0.78, 0.76, 0.70], glow: [0.98, 0.86, 0.66], fog: [0.64, 0.64, 0.60], sun: [1.0, 0.84, 0.64], sunI: 3.0, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 1.05, fogD: 0.0032, exp: 1.0, stars: 0, sat: 0.97, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.3, con: 1.03 },
-  { h: 18.1, zen: [0.20, 0.31, 0.56], mid: [0.44, 0.5, 0.62], hor: [0.96, 0.76, 0.54], glow: [1.0, 0.68, 0.38], fog: [0.62, 0.52, 0.4], sun: [1.0, 0.66, 0.36], sunI: 3.3, hemiS: [0.44, 0.46, 0.58], hemiG: [0.22, 0.15, 0.09], hemiI: 0.75, fogD: 0.0026, exp: 1.02, stars: 0, sat: 1.05, lift: [0.006, 0.003, 0.01], mist: 0.0, air: 0.7, warm: 0.75, con: 1.06 },
-  { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.36, 0.38, 0.5], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.58, 0.47, 0.42], sun: [1.0, 0.42, 0.16], sunI: 2.4, hemiS: [0.4, 0.38, 0.48], hemiG: [0.17, 0.10, 0.07], hemiI: 0.8, fogD: 0.0038, exp: 1.08, stars: 0, sat: 1.06, lift: [0.008, 0.004, 0.012], mist: 0.1, air: 0.8, warm: 0.75, con: 1.04 },
-  { h: 19.9, zen: [0.05, 0.06, 0.16], mid: [0.13, 0.14, 0.26], hor: [0.62, 0.32, 0.24], glow: [0.86, 0.30, 0.14], fog: [0.17, 0.16, 0.21], sun: [1.0, 0.38, 0.22], sunI: 0.5, hemiS: [0.24, 0.24, 0.38], hemiG: [0.06, 0.05, 0.05], hemiI: 0.6, fogD: 0.006, exp: 1.22, stars: 0.12, sat: 0.95, lift: [0.006, 0.006, 0.02], mist: 0.25, air: 0.7, warm: 0.3, con: 1.06 },
-  { h: 20.9, zen: [0.012, 0.018, 0.045], mid: [0.025, 0.03, 0.07], hor: [0.07, 0.07, 0.12], glow: [0.16, 0.08, 0.10], fog: [0.04, 0.042, 0.065], sun: [0.42, 0.52, 0.82], sunI: 0.28, hemiS: [0.13, 0.15, 0.28], hemiG: [0.025, 0.022, 0.03], hemiI: 0.48, fogD: 0.0065, exp: 1.6, stars: 0.75, sat: 0.7, lift: [0.002, 0.006, 0.016], mist: 0.15, air: 0.45, warm: -0.15, con: 1.04 },
-  { h: 24, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.11, 0.15, 0.28], hemiG: [0.02, 0.022, 0.03], hemiI: 0.45, fogD: 0.0065, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
+  { h: 0, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.09, 0.12, 0.24], hemiG: [0.02, 0.022, 0.03], hemiI: 0.4, fogD: 0.005, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
+  { h: 4.2, zen: [0.006, 0.009, 0.022], mid: [0.01, 0.014, 0.03], hor: [0.026, 0.028, 0.05], glow: [0.04, 0.03, 0.05], fog: [0.02, 0.022, 0.034], sun: [0.42, 0.52, 0.82], sunI: 0.26, hemiS: [0.09, 0.11, 0.2], hemiG: [0.02, 0.02, 0.028], hemiI: 0.38, fogD: 0.0055, exp: 1.65, stars: 0.9, sat: 0.62, lift: [0.002, 0.006, 0.018], mist: 0.45, air: 0.4, warm: -0.2, con: 1.04 },
+  { h: 5.0, zen: [0.03, 0.045, 0.10], mid: [0.08, 0.08, 0.14], hor: [0.34, 0.24, 0.24], glow: [0.55, 0.26, 0.18], fog: [0.13, 0.13, 0.17], sun: [1.0, 0.5, 0.36], sunI: 0.3, hemiS: [0.22, 0.23, 0.34], hemiG: [0.05, 0.045, 0.045], hemiI: 0.45, fogD: 0.0062, exp: 1.3, stars: 0.35, sat: 0.78, lift: [0.004, 0.003, 0.016], mist: 0.5, air: 0.8, warm: 0.0, con: 1.04 },
+  { h: 5.8, zen: [0.12, 0.18, 0.34], mid: [0.36, 0.36, 0.46], hor: [0.92, 0.60, 0.46], glow: [1.0, 0.56, 0.32], fog: [0.42, 0.4, 0.43], sun: [1, 0.56, 0.32], sunI: 1.9, hemiS: [0.34, 0.4, 0.56], hemiG: [0.10, 0.08, 0.07], hemiI: 0.75, fogD: 0.0046, exp: 1, stars: 0.05, sat: 0.9, lift: [0.006, 0.004, 0.012], mist: 0.36, air: 0.8, warm: 0.55, con: 1.05 },
+  { h: 7.0, zen: [0.18, 0.32, 0.60], mid: [0.42, 0.52, 0.68], hor: [0.82, 0.74, 0.64], glow: [1.0, 0.80, 0.58], fog: [0.64, 0.64, 0.62], sun: [1.0, 0.80, 0.60], sunI: 3, hemiS: [0.45, 0.52, 0.66], hemiG: [0.16, 0.14, 0.10], hemiI: 0.95, fogD: 0.0036, exp: 1.0, stars: 0, sat: 0.94, lift: [0.0, 0.004, 0.012], mist: 0.3, air: 0.75, warm: 0.3, con: 1.03 },
+  { h: 9.0, zen: [0.18, 0.36, 0.70], mid: [0.38, 0.54, 0.76], hor: [0.68, 0.76, 0.84], glow: [0.86, 0.84, 0.80], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.92, 0.80], sunI: 3.7, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 1.05, fogD: 0.0029, exp: 1.0, stars: 0, sat: 1, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.03 },
+  { h: 13, zen: [0.17, 0.35, 0.70], mid: [0.36, 0.53, 0.76], hor: [0.66, 0.75, 0.82], glow: [0.82, 0.84, 0.84], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.96, 0.88], sunI: 3.9, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 1.1, fogD: 0.0025, exp: 1.0, stars: 0, sat: 1.04, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.05, con: 1.04 },
+  { h: 16.4, zen: [0.18, 0.34, 0.64], mid: [0.40, 0.52, 0.70], hor: [0.78, 0.76, 0.70], glow: [0.98, 0.86, 0.66], fog: [0.64, 0.64, 0.60], sun: [1.0, 0.84, 0.64], sunI: 3.9, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 1.05, fogD: 0.0026, exp: 1.0, stars: 0, sat: 1.04, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.35, con: 1.05 },
+  { h: 18.1, zen: [0.15, 0.26, 0.54], mid: [0.36, 0.45, 0.62], hor: [0.9, 0.72, 0.54], glow: [1.0, 0.68, 0.38], fog: [0.62, 0.52, 0.4], sun: [1, 0.58, 0.28], sunI: 4.6, hemiS: [0.32, 0.4, 0.62], hemiG: [0.22, 0.15, 0.09], hemiI: 0.8, fogD: 0.0029, exp: 1.22, stars: 0, sat: 1.1, lift: [0.006, 0.003, 0.01], mist: 0.0, air: 0.7, warm: 0.8, con: 1.08 },
+  { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.36, 0.38, 0.5], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.58, 0.47, 0.42], sun: [1, 0.42, 0.16], sunI: 3.2, hemiS: [0.3, 0.31, 0.46], hemiG: [0.17, 0.10, 0.07], hemiI: 0.7, fogD: 0.0038, exp: 1.2, stars: 0, sat: 1.06, lift: [0.008, 0.004, 0.012], mist: 0.1, air: 0.8, warm: 0.75, con: 1.06 },
+  { h: 19.9, zen: [0.05, 0.06, 0.16], mid: [0.13, 0.14, 0.26], hor: [0.62, 0.32, 0.24], glow: [0.86, 0.30, 0.14], fog: [0.17, 0.16, 0.21], sun: [1.0, 0.38, 0.22], sunI: 0.5, hemiS: [0.24, 0.24, 0.38], hemiG: [0.06, 0.05, 0.05], hemiI: 0.6, fogD: 0.0052, exp: 1.22, stars: 0.12, sat: 0.95, lift: [0.006, 0.006, 0.02], mist: 0.25, air: 0.7, warm: 0.3, con: 1.06 },
+  { h: 20.9, zen: [0.012, 0.018, 0.045], mid: [0.025, 0.03, 0.07], hor: [0.07, 0.07, 0.12], glow: [0.16, 0.08, 0.10], fog: [0.04, 0.042, 0.065], sun: [0.42, 0.52, 0.82], sunI: 0.28, hemiS: [0.1, 0.13, 0.26], hemiG: [0.025, 0.022, 0.03], hemiI: 0.42, fogD: 0.0055, exp: 1.6, stars: 0.75, sat: 0.7, lift: [0.002, 0.006, 0.016], mist: 0.15, air: 0.45, warm: -0.15, con: 1.04 },
+  { h: 24, zen: [0.004, 0.007, 0.018], mid: [0.007, 0.011, 0.026], hor: [0.016, 0.022, 0.04], glow: [0.016, 0.022, 0.04], fog: [0.012, 0.016, 0.028], sun: [0.42, 0.52, 0.82], sunI: 0.32, hemiS: [0.09, 0.12, 0.24], hemiG: [0.02, 0.022, 0.03], hemiI: 0.4, fogD: 0.005, exp: 1.85, stars: 1, sat: 0.62, lift: [0.002, 0.006, 0.016], mist: 0.12, air: 0.4, warm: -0.2, con: 1.04 },
 ];
 
 const NUM_KEYS = ['sunI', 'hemiI', 'fogD', 'exp', 'stars', 'sat', 'mist', 'air', 'warm', 'con'] as const;
@@ -283,16 +283,18 @@ export class Sky {
     const dim = 1 - 0.6 * cloud - 0.25 * rain;
     this.sun.color.setRGB(k.sun[0], k.sun[1], k.sun[2]);
     if (this.isNight) {
-      this.sun.color.setRGB(0.42, 0.52, 0.82);
-      this.sun.intensity = 0.34 * (0.35 + 0.65 * moonLit) * moonK * (1 - 0.7 * cloud);
+      // moonlight: a blue-silver key (the eye's night vision), strong enough to cut silhouettes and lay shadows
+      this.sun.color.setRGB(0.5, 0.62, 0.95);
+      this.sun.intensity = 0.42 * (0.35 + 0.65 * moonLit) * moonK * (1 - 0.7 * cloud);
     } else this.sun.intensity = k.sunI * dim * sunK;
     // overcast light is cooler and flatter
     if (cloud > 0.5) this.sun.color.lerp(this.tmpColor.setRGB(0.85, 0.88, 0.92), (cloud - 0.5) * 1.2);
     this.lightColor.copy(this.sun.color);
     this.hemi.color.setRGB(k.hemiS[0], k.hemiS[1], k.hemiS[2]);
     this.hemi.groundColor.setRGB(k.hemiG[0], k.hemiG[1], k.hemiG[2]);
-    // (in the photoreal look the sky's image-based light carries part of the fill: Renderer.updateEnvironment)
-    this.hemi.intensity = k.hemiI * (1 - 0.2 * rain) * (1 + 0.35 * cloud * dayAmt) * (look.pixelArt ? 1 : 0.72);
+    // (in the photoreal look the sky's image-based light carries part of the fill: Renderer.updateEnvironment; the
+    // fill is kept well under the sun, about 1:4 on open ground at noon, so sunlight reads as sunlight)
+    this.hemi.intensity = k.hemiI * (1 - 0.2 * rain) * (1 + 0.35 * cloud * dayAmt) * (look.pixelArt ? 1 : 0.5);
 
     const grey = (c: V3, amt: number): V3 => {
       const l = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
@@ -374,7 +376,8 @@ export class Sky {
     grade.shafts = 0.7 * (1 - cloud * 0.75) * (0.4 + 0.6 * k.air);
     grade.mie = 0.4 * (1 - 0.5 * cloud) * (1 + weather.fog);
     grade.air = k.air * (1 - 0.6 * cloud) * (1 + 0.5 * weather.fog);
-    grade.bloom = 0.4 + 0.4 * this.darkness;
+    // bloom: a soft glow around the sun, its glints and the lamps; a touch more in the low golden sun and at night
+    grade.bloom = 0.42 + 0.33 * this.darkness + 0.18 * lowSun * dayAmt * (1 - cloud);
     // aerial perspective by day (the probe is dark at night: the fog does the work then), stronger in haze
     grade.aerial = (0.16 + 0.25 * weather.fog) * dayAmt * (1 - 0.4 * rain);
   }

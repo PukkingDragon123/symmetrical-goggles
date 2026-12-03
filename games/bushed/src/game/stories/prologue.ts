@@ -22,6 +22,7 @@ import { NPCS } from '../npcs';
 import { ITEMS } from '../items';
 import { installObjectives, setObjective, completeObjective, tickObjective } from '../../ui/objectives';
 import { floatText } from '../../ui/float';
+import { uiFlicker } from '../../ui/type';
 import { think, mealsHeld, set, has } from './kit';
 import { talk } from '../talk';
 
@@ -66,7 +67,8 @@ function watchSupper(g: Game): { done: () => boolean; off: () => void } {
   const orig = s.eat?.bind(s);
   const stove = anchorPos(g, 'stove', new THREE.Vector3(SPOTS.cabin.x, 0, SPOTS.cabin.z));
   if (orig) s.eat = (kcal: number, warmth: number) => { orig(kcal, warmth); if (kcal >= 150 && g.player.pos.distanceTo(stove) < 7) ate = true; };
-  const onCook = () => { ate = true; };
+  // r8-qa: a cup of coffee is not supper (the coffee pot emits 'cooked' too, with drink: true)
+  const onCook = (e?: { drink?: boolean }) => { if (!e?.drink) ate = true; };
   g.events.on('cooked', onCook);
   const meals0 = mealsHeld(g, ITEMS).length;
   return {
@@ -240,6 +242,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   // it comes when you go out to the woodpile (no waiting forever indoors: the growl brings you out)
   await d.either(() => !game.indoors, 50);
   game.events.emit('intro_hound');
+  setTimeout(uiFlicker, 2200); // r8: the words on screen gutter once
   completeObjective();
   setObjective({ id: 'intro:hound', kicker: 'The first night', text: 'Something at the woodpile. Jerky, he said: hold it out and stand still.', target: block.clone().setY(block.y + 0.4), reach: 2 });
   await d.until(() => game.flags.has('hound_fed'));
@@ -250,7 +253,10 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   think('His bunk. Sleep. Tomorrow: the woodshed, his letter said. Under the bottom row, by the block.', 5.5);
   const bed = anchorObj(game, 'cabin', 'bed');
   setObjective({ id: 'intro:sleep', kicker: 'The first night', text: 'Sleep in Pépère\'s bunk', target: bed, reach: 1.6 });
-  await d.until(() => game.day >= 1);
+  // r8-qa: done when you really sleep (cabinplay emits 'slept'), not when the clock passes midnight on the way to bed
+  let slept = false;
+  game.events.on('slept', () => { if (slept || prologue.beat === 'done') return; slept = true; game.flags.add('intro_done'); if (!has(game, 'ch:0')) set(game, 'ch:0'); });
+  await d.until(() => slept || game.day >= 2);
   completeObjective();
   game.flags.add('intro_done');
   if (!has(game, 'ch:0')) set(game, 'ch:0');
