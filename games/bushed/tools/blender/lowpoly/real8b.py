@@ -465,25 +465,42 @@ def ss(a, b, x):
 
 
 def bigfoot_shape(P):
-    """the chimpanzee made a Bigfoot (prep units, height 1): legs 1.3x longer (the stretch fades in below the hips),
-    shoulders and chest 18% broader, the muzzle pushed back to a flatter face, a heavier brow, the ears shrunk"""
+    """the chimpanzee made a Bigfoot (prep units, height 1): upright (the torso tilted back over the hips, the head
+    carried over the shoulders), the pot belly drawn in, shoulders and chest 30% broader, a crest on the crown, the
+    muzzle pushed back to a flatter face under a heavier brow, the ears shrunk into the hair, legs 1.3x longer"""
     P = P.copy(); x, y, z = P[:, 0], P[:, 1], P[:, 2]
     # ears (before anything moves): shrunk toward their base
     for sx in (1, -1):
         c = np.array([0.075 * sx, -0.03, 0.895])
-        d = np.linalg.norm(P - c, axis=1); w = (1 - ss(0.025, 0.055, d)) * (x * sx > 0.068)
-        P[:] = P + (c - P) * (0.45 * w)[:, None]
+        d = np.linalg.norm(P - c, axis=1); w = (1 - ss(0.025, 0.06, d)) * (x * sx > 0.066)
+        P[:] = P + (c - P) * (0.7 * w)[:, None]
     x, y, z = P[:, 0], P[:, 1], P[:, 2]
-    # the muzzle back, the brow forward and down
+    # the muzzle back, the brow forward and down, a crest on the crown
     wf = ss(0.79, 0.815, z) * (1 - ss(0.875, 0.895, z)) * (1 - ss(0.06, 0.09, np.abs(x)))
-    y[:] = np.where(y < -0.14, y + (-0.14 - y) * 0.55 * wf, y)
+    y[:] = np.where(y < -0.135, y + (-0.135 - y) * 0.7 * wf, y)
     wb = ss(0.895, 0.91, z) * (1 - ss(0.935, 0.95, z)) * (1 - ss(0.065, 0.09, np.abs(x))) * ss(-0.10, -0.13, y)
-    y -= 0.014 * wb; z -= 0.005 * wb
+    y -= 0.022 * wb; z -= 0.008 * wb
+    wc = ss(0.91, 0.99, z) * (1 - ss(0.025, 0.07, np.abs(x))) * ss(-0.12, -0.08, y) * (1 - ss(0.03, 0.08, y))
+    z += 0.03 * wc
+    # the pot belly drawn in
+    wbel = ss(0.44, 0.50, z) * (1 - ss(0.62, 0.68, z)) * (1 - ss(0.10, 0.14, np.abs(x)))
+    y[:] = np.where(y < -0.05, y + (-0.05 - y) * 0.5 * wbel, y)
     # broader shoulders and chest (the T-posed arms ride out with them)
-    wt = ss(0.45, 0.6, z) * (1 - ss(0.80, 0.86, z))
-    x += np.sign(x) * np.minimum(np.abs(x), 0.14) * 0.18 * wt
+    wt = ss(0.48, 0.62, z) * (1 - ss(0.82, 0.88, z))
+    x += np.sign(x) * np.minimum(np.abs(x), 0.14) * 0.30 * wt
+    # upright: the torso rotated back about the hips (more toward the shoulders); above the neck a plain shift that
+    # carries the head (level, so the face still looks ahead) back over the shoulders
+    yp, zp = 0.07, 0.44
+    def tilt(yy, zz):
+        a = 0.18 * ss(0.44, 0.66, zz); dy, dz = yy - yp, zz - zp
+        return yp + dy * np.cos(a) + dz * np.sin(a), zp - dy * np.sin(a) + dz * np.cos(a)
+    ty, tz = tilt(y, z)
+    ny, nz = tilt(np.array([0.0]), np.array([0.77]))
+    hy, hz = y + (ny[0] - 0.0) + 0.02, z + (nz[0] - 0.77)
+    h = ss(0.76, 0.82, z)
+    y[:], z[:] = ty * (1 - h) + hy * h, tz * (1 - h) + hz * h
     # longer legs: z' = integral of the local stretch (1.3 below the hips, 1 above)
-    g = np.linspace(-0.01, 1.2, 2421); k = 1 + 0.3 * (1 - ss(0.40, 0.48, g))
+    g = np.linspace(-0.01, 1.3, 2621); k = 1 + 0.3 * (1 - ss(0.40, 0.48, g))
     G = np.concatenate([[0], np.cumsum((k[1:] + k[:-1]) / 2 * np.diff(g))]) + g[0]
     z[:] = np.interp(z, g, G)
     return P
