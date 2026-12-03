@@ -116,12 +116,18 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   // r9-humans: a thicker neck (heads looked perched on a stalk)
   add('neck', 'neck', 'skin', P.neckBase - 0.03 * h, P.chin + 0.16 * hu, [0, -0.012 * h, hu * (P.f ? 0.235 : 0.275), hu * 0.255], [0, -0.008 * h, hu * (P.f ? 0.22 : 0.255), hu * 0.24], { ch: 0.38, caps: 'none' });
   const crSecs = craniumSecs(P);
-  for (let i = 0; i + 1 < crSecs.length; i++) add('cranium', 'head', 'head', crSecs[i][0], crSecs[i + 1][0], crSecs[i][1], crSecs[i + 1][1], { ch: 0.3, block: 'face', caps: i === 0 ? 'bot' : i === crSecs.length - 2 ? 'top' : 'none' });
+  for (let i = 0; i + 1 < crSecs.length; i++) add('cranium', 'head', 'head', crSecs[i][0], crSecs[i + 1][0], crSecs[i][1], crSecs[i + 1][1], { ch: 0.3, block: 'face', caps: i === crSecs.length - 2 ? 'top' : 'none' }); // r9-humans: the jaw closes the bottom
   const jawTop = P.hw * (P.f ? 0.98 : 1.02), chinW = hu * (P.kid ? 0.23 : P.f ? 0.18 : 0.225); // r9-humans: wider (was 0.92 / 0.95, 0.165 / 0.2)
   // r9-humans: the jaw in two: chin, the cheeks at the mouth, the cheekbones under the cranium
   const jawMid: Sec = [0, P.zf - 0.01 * hu - 0.27 * hu, chinW + (jawTop - chinW) * 0.86, 0.27 * hu];
-  add('jaw', 'head', 'head', P.chin, P.mouthY, [0, P.zf - 0.02 * hu - 0.15 * hu, chinW, 0.15 * hu], jawMid, { ch: 0.36, caps: 'bot', block: 'face' });
-  add('jaw', 'head', 'head', P.mouthY, P.noseY + 0.02 * hu, jawMid, [0, P.zf - 0.33 * hu, jawTop, 0.33 * hu], { ch: 0.36, caps: 'none', block: 'face' });
+  // the chin rounds under (a flat plate under it read as a black band from below), the cheeks run up into the
+  // cranium's own bottom section (it used to overlap it with a different rounding: a dark ledge and an ink line
+  // across the face at the nose from low angles), and the back of that piece is the skull base sloping to the neck
+  const chinSec: Sec = [0, P.zf - 0.02 * hu - 0.15 * hu, chinW, 0.15 * hu], yC = P.chin + 0.035 * hu, fC = (yC - P.chin) / (P.mouthY - P.chin);
+  const chinUp: Sec = [0, chinSec[1] + (jawMid[1] - chinSec[1]) * fC, chinSec[2] + (jawMid[2] - chinSec[2]) * fC, chinSec[3] + (jawMid[3] - chinSec[3]) * fC];
+  add('jaw', 'head', 'head', P.chin, yC, [0, P.zf - 0.2 * hu, chinW * 0.74, 0.1 * hu], chinUp, { ch: 0.36, caps: 'bot', block: 'face' });
+  add('jaw', 'head', 'head', yC, P.mouthY, chinUp, jawMid, { ch: 0.36, caps: 'none', block: 'face' });
+  add('jaw', 'head', 'head', P.mouthY, P.noseY, jawMid, crSecs[0][1], { ch: 0.3, caps: 'none', block: 'face' });
   const nz = P.kid ? 0.72 : P.f ? 0.84 : 1;
   // r9-humans: a nose wedge (a ridge in front: the ring puts a point there) standing clear of the face plane
   add('nose', 'head', 'nose', P.noseY - 0.012 * hu, P.eyeY - 0.03 * hu, [0, P.zf + 0.048 * hu * nz, 0.06 * hu * nz, 0.056 * hu * nz], [0, P.zf + 0.002 * hu, 0.03 * hu, 0.022 * hu], { ch: 0.5, caps: 'bot', block: 'face' });
