@@ -1,15 +1,13 @@
-// Materials for the first-person arms (no pixel filter: everything here is full-resolution, linear, mipmapped).
-//   skin     bare hands: a soft wrapped diffuse that lets red light bleed past the terminator (cheap subsurface),
-//            triplanar pores and fine skin lines in rest space (they stick to the hand, never swim), knuckle
-//            wrinkles and palmar creases drawn per pixel from the hand mesh's joint attributes, nails with a cuticle,
-//            a pale half-moon and a white free edge, palm lines (heart, head, life)
-//   leather  work gloves: pebbled grain, darker worn creases over the knuckles and in the palm, stitched seams
-//            down the sides of the fingers
-//   flannel  the shirt sleeves woven from the look's sett: a 2/2 twill drawn thread by thread, brushed fuzz
-//            (sheen), a bump from the thread floats
-// The hand mesh (./handmesh.ts) supplies: position (rest pose, body space), aDet (along the finger / palm in m,
-// dorsal factor -1 palm .. 1 back, nail u, nail v or palm z / y), aCrease (signed distance to the nearest joint in m,
-// joint strength; 2 = palm).
+// Materials for the round-7 photo-scanned first-person hand (?fphand=scan, src/humans/fprig.ts): no pixel filter,
+// full-resolution, linear, mipmapped.
+//   scan skin  the photographic albedo, a normal map high-passed from it, a soft wrapped diffuse that lets red light
+//              bleed past the terminator (cheap subsurface), pores up close
+//   leather    work gloves: the same hand a little fuller, pebbled grain
+//   flannel    the shirt sleeves woven from the look's sett: a 2/2 twill drawn thread by thread, brushed fuzz
+//              (sheen), a bump from the thread floats
+// r9-fp: the default hands are Gacha Garage's low-poly hands again (src/humans/fprig.ts, GG paint on a pixel swatch);
+// the lofted hand's procedural skin / leather shader that lived here is gone. setHandsWet still drives the rain on
+// the scan materials.
 import * as THREE from 'three';
 import type { Sett } from '../../humans/looks';
 import { crunchTexture } from '../../gfx/crunch';
@@ -116,125 +114,6 @@ const NEAR_FADE = /* glsl */`
 }
 `;
 
-// ------------------------------------------------------------------ skin / leather shader
-const VERT_HEAD = /* glsl */`
-attribute vec4 aDet;
-attribute vec2 aCrease;
-varying vec4 vDet;
-varying vec2 vCrease;
-varying vec3 vRest;
-varying vec3 vRestN;
-`;
-const VERT_MAIN = /* glsl */`
-vDet = aDet; vCrease = aCrease; vRest = position; vRestN = normal;
-`;
-const FRAG_HEAD = /* glsl */`
-uniform sampler2D tRelief;
-uniform float uTile;
-uniform float uGlove;
-uniform float uWet;
-varying vec4 vDet;
-varying vec2 vCrease;
-varying vec3 vRest;
-varying vec3 vRestN;
-float skTri(vec3 p, vec3 n) {
-  vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-5);
-  return texture2D(tRelief, p.yz * uTile).r * w.x + texture2D(tRelief, p.zx * uTile + 0.37).r * w.y + texture2D(tRelief, p.xy * uTile + 0.71).r * w.z;
-}
-float skGauss(float d, float w) { return exp(-(d * d) / (w * w)); }
-`;
-// after <color_fragment>: albedo detail; leaves skH (height), skNail (nail mask), skRough (roughness target)
-const FRAG_COLOR = /* glsl */`
-float skH = 0.0, skNail = 0.0, skRough = -1.0;
-{
-  float rel = skTri(vRest, vRestN) - 0.62;            // pores / grain, about zero
-  float dors = vDet.y;
-  float mm = vCrease.x * 1000.0;                       // mm from the nearest joint
-  float jS = vCrease.y;
-  float wig = rel * 1.2;
-  float crease = 0.0;
-  if (jS < 1.5) {
-    // fingers: the angle round the finger from its back (vDet.z * 0.98), its sideways component
-    float ang = vDet.z * 0.98, lat = sin(ang);
-    float back = smoothstep(1.25, 0.6, abs(ang)), front = smoothstep(2.0, 2.6, abs(ang));
-    // knuckle wrinkles: short arcs bowed round the joint, fading to the sides
-    float dor = 0.0;
-    for (int k = -1; k <= 2; k++) {
-      float o = float(k) * 1.15 - 0.4;
-      dor += skGauss(mm + wig * 0.25 - o - 1.4 * lat * lat, 0.4) * (1.0 - 0.22 * abs(float(k) - 0.5));
-    }
-    dor *= back * skGauss(lat, 0.62);
-    // palm side: one or two fine flexion creases, across the pad only
-    float pal = (skGauss(mm + wig * 0.3 - 0.65, 0.26) + skGauss(mm + wig * 0.3 + 0.65, 0.26) * step(0.9, jS)) * front * skGauss(lat, 0.7);
-    crease = jS * (dor * 0.55 + pal * 0.75);
-  } else if (dors < -0.2) {
-    // palm lines (palm-local mm: z across toward the thumb, y down from the wrist)
-    float z = vDet.z * 1000.0, y = vDet.w * 1000.0;
-    float zz = z + 35.0;
-    float heart = skGauss(y - (-61.0 - 0.18 * zz - 0.0045 * zz * zz) + wig, 0.55) * smoothstep(-37.0, -31.0, z) * (1.0 - smoothstep(10.0, 16.0, z));
-    float head = skGauss(y - (-49.0 + 0.11 * (z - 28.0)) + wig, 0.5) * smoothstep(-26.0, -18.0, z) * (1.0 - smoothstep(26.0, 31.0, z));
-    float t = clamp((-y - 6.0) / 42.0, 0.0, 1.0);
-    float life = skGauss(z - (4.0 + 22.0 * sqrt(t)) + wig, 0.55) * smoothstep(4.0, 10.0, -y) * (1.0 - smoothstep(46.0, 50.0, -y));
-    crease = (heart + head + life * 1.1) * smoothstep(-0.2, -0.6, dors);
-  }
-  if (uGlove > 0.5) {
-    // leather: creases worn darker and glossier, grime in the palm, stitched seams down the finger sides
-    vec3 base = diffuseColor.rgb;
-    diffuseColor.rgb *= 0.9 + rel * 0.55;
-    diffuseColor.rgb *= 1.0 - 0.35 * clamp(crease, 0.0, 1.0);
-    float worn = smoothstep(0.3, -0.7, dors) * 0.25;
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.62, 0.55, 0.48), worn);
-    float seam = skGauss(dors - 0.0, 0.05) * step(jS, 1.5);
-    float dash = step(0.45, fract(vDet.x * 1000.0 / 2.6));
-    diffuseColor.rgb = mix(diffuseColor.rgb, base * vec3(1.25, 1.18, 1.05), seam * dash * 0.8);
-    skH = rel * 0.6 - crease * 0.9 - seam * 0.35;
-    skRough = 0.72 - crease * 0.18;
-  } else {
-    float por = clamp(-rel * 2.2, 0.0, 1.0);
-    diffuseColor.rgb *= 1.0 - 0.045 * por;
-    diffuseColor.rgb *= 1.0 - 0.1 * clamp(crease, 0.0, 1.2);
-    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.04, 0.9, 0.88), clamp(crease, 0.0, 1.0) * 0.35);
-    skH = rel * 0.35 - crease * 0.6;
-    skRough = 0.52 + por * 0.12;
-    // fingernails
-    if (jS < 1.5 && vDet.w > -0.5) {
-      float u = vDet.z, v = vDet.w;
-      float e = max(abs(u) - 1.0, 0.2 * u * u - v);
-      e = max(e, v - 1.08);
-      float aa = fwidth(e) * 1.5 + 0.015;
-      float m = 1.0 - smoothstep(-aa, aa, e);
-      vec3 bed = diffuseColor.rgb * vec3(1.12, 0.84, 0.84) + vec3(0.04, 0.02, 0.02);
-      float lun = (1.0 - smoothstep(0.0, 0.14, v - 0.2 * u * u - 0.06)) * (1.0 - smoothstep(0.55, 0.9, abs(u)));
-      vec3 nail = mix(bed, bed * vec3(1.12, 1.08, 1.06) + 0.03, lun * 0.5);
-      nail = mix(nail, vec3(0.84, 0.8, 0.72), smoothstep(0.93, 1.03, v) * 0.8);
-      // the cuticle fold just behind the nail: a darker, redder line
-      float cut = skGauss(e, 0.07) * step(v, 0.35) * (1.0 - m);
-      diffuseColor.rgb *= 1.0 - cut * 0.28;
-      diffuseColor.rgb = mix(diffuseColor.rgb, nail, m);
-      skNail = m;
-      skH += m * 0.55 - cut * 0.4;
-      skRough = mix(skRough, 0.26, m);
-    }
-  }
-  skRough = mix(skRough, 0.3, uWet * 0.6);
-}
-`;
-const FRAG_ROUGH = /* glsl */`
-if (skRough >= 0.0) roughnessFactor = skRough;
-`;
-const FRAG_NORMAL = /* glsl */`
-{
-  // bump from the procedural height (screen-space derivatives, like three's perturbNormalArb), faded with distance
-  vec3 dpx = dFdx(-vViewPosition), dpy = dFdy(-vViewPosition);
-  float hx = dFdx(skH), hy = dFdy(skH);
-  vec3 r1 = cross(dpy, normal), r2 = cross(normal, dpx);
-  float det = dot(dpx, r1);
-  float fade = 1.0 - smoothstep(0.6, 1.6, length(vViewPosition));
-  vec3 grad = sign(det) * (hx * r1 + hy * r2);
-  normal = normalize(abs(det) * normal - grad * (uGlove > 0.5 ? 0.001 : 0.00045) * fade);
-}
-`;
-
 /**
  * Red wraps further round the form than green and blue: soft, warm shading like light inside skin. desat (0..1)
  * takes that much of the colour out of the light falling on it, so firelight, lamplight and daylight all leave the
@@ -253,33 +132,6 @@ function wrapLight(src: string, w: string, desat = 0): string {
 const wetU = { value: 0 };
 /** set the hands' wetness (rain) 0..1 */
 export function setHandsWet(w: number): void { wetU.value = w; }
-
-function handMaterial(color: THREE.Color, glove: boolean): THREE.MeshStandardMaterial {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: glove ? 0.72 : 0.52, metalness: 0, vertexColors: true });
-  m.name = glove ? 'fp_glove' : 'fp_skin';
-  m.userData.noMatte = true;
-  const relief = glove ? grain() : pores();
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.tRelief = { value: relief };
-    sh.uniforms.uTile = { value: glove ? 1 / 0.014 : 1 / 0.021 };
-    sh.uniforms.uGlove = { value: glove ? 1 : 0 };
-    sh.uniforms.uWet = wetU;
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\n' + VERT_HEAD)
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VERT_MAIN);
-    sh.fragmentShader = wrapLight(sh.fragmentShader
-      .replace('#include <common>', '#include <common>\n' + FRAG_HEAD)
-      .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + NEAR_FADE)
-      .replace('#include <color_fragment>', '#include <color_fragment>\n' + FRAG_COLOR)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
-      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_NORMAL), glove ? 'vec3(0.16, 0.12, 0.1)' : 'vec3(0.55, 0.26, 0.17)');
-  };
-  m.customProgramCacheKey = () => (glove ? 'fpGlove2' : 'fpSkin2');
-  return m;
-}
-
-export const skinMaterial = (skin: THREE.Color) => handMaterial(skin, false);
-export const gloveMaterial = (leather: THREE.Color) => handMaterial(leather, true);
 
 // ------------------------------------------------------------------ flannel
 const flannelCache = new Map<string, { map: THREE.DataTexture; bump: THREE.DataTexture; repeat: number }>();

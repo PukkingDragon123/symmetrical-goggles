@@ -1545,6 +1545,12 @@ export class FPArms {
       // a hand that holds nothing is never still: the fingers drift a little, out of step with each other
       const idle = 1 - cl(P[sd].w * 2);
       if (idle > 0.01) for (let f = 0; f < 4; f++) { const ph = T * (0.45 + f * 0.07) + f * 1.9 + (sd === 'L' ? 2.3 : 0); const k = (Math.sin(ph) * 0.6 + Math.sin(ph * 2.3) * 0.4) * 0.07 * idle; for (let j = 0; j < 3; j++) want[f * 3 + j] += k * (1 - j * 0.25); }
+      // r9-fp: GG FPBody.blend: a change of hold opens the hand on the way (let go, then close on the new thing)
+      if (this.heldBlend < 1) {
+        const bump = Math.sin(Math.PI * sm(this.heldBlend)) * 0.45;
+        for (let i = 0; i < 12; i++) want[i] *= 1 - bump;
+        for (let i = 14; i < NF; i++) want[i] *= 1 - bump * 0.7;
+      }
       const cur = this.sfing[sd];
       if (this.first) cur.set(want);
       else mixFingers(cur, cur, want, 1 - Math.exp(-dt * 18));

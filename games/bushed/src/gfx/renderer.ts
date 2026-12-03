@@ -868,16 +868,20 @@ export class Renderer {
               // variant B: hard creases too (wall corners, box edges), near the camera only
               if (uCrease > 0.0 && d > ${VM_DEPTH.toFixed(3)} && iC > 1.0 / 40.0) edge = max(edge, uCrease * step(0.035, max(abs(sx), abs(sy))) * step(-0.09, min(sx, sy)));
               edge *= smoothstep(1.0 / 400.0, 1.0 / 150.0, iC); // (inverse depth: fades out from 150 to 400 m)
-              // r9-look: no ink on thin things (twigs, wires, stems at most 2 px across: farther on both sides
-              // within 2 px), which it would turn into black lines, and none against leaves (a twig among leaf cards)
+              // r9-look: no ink on thin things (twigs, wires, stems at most 4 px across: farther on both sides
+              // within 4 px), which it would turn into black sticks, and none against leaves (a twig among leaf cards)
               if (edge > 0.0) {
-                float dL2 = texture2D(tDepth, uv - vec2(2.0 * tx.x, 0.0)).r, dR2 = texture2D(tDepth, uv + vec2(2.0 * tx.x, 0.0)).r;
-                float dD2 = texture2D(tDepth, uv - vec2(0.0, 2.0 * tx.y)).r, dU2 = texture2D(tDepth, uv + vec2(0.0, 2.0 * tx.y)).r;
-                float iL2 = dL2 < 0.99999 ? 1.0 / linDepth(dL2, uNear, uFar) : 0.0, iR2 = dR2 < 0.99999 ? 1.0 / linDepth(dR2, uNear, uFar) : 0.0;
-                float iD2 = dD2 < 0.99999 ? 1.0 / linDepth(dD2, uNear, uFar) : 0.0, iU2 = dU2 < 0.99999 ? 1.0 / linDepth(dU2, uNear, uFar) : 0.0;
                 float fr = iC * 0.92;
-                float thin = max(step(iL, fr) * max(step(iR, fr), step(iR2, fr)) + step(iR, fr) * max(step(iL, fr), step(iL2, fr)),
-                                 step(iD, fr) * max(step(iU, fr), step(iU2, fr)) + step(iU, fr) * max(step(iD, fr), step(iD2, fr)));
+                // per side: is a pixel 1..4 px away farther (or sky)?
+                vec4 fS = vec4(step(iL, fr), step(iR, fr), step(iD, fr), step(iU, fr));
+                vec4 fW = fS;
+                for (int k = 2; k <= 4; k++) {
+                  float o = float(k);
+                  vec4 dk = vec4(texture2D(tDepth, uv - vec2(o * tx.x, 0.0)).r, texture2D(tDepth, uv + vec2(o * tx.x, 0.0)).r,
+                                 texture2D(tDepth, uv - vec2(0.0, o * tx.y)).r, texture2D(tDepth, uv + vec2(0.0, o * tx.y)).r);
+                  for (int j = 0; j < 4; j++) fW[j] = max(fW[j], dk[j] < 0.99999 ? step(1.0 / linDepth(dk[j], uNear, uFar), fr) : 1.0);
+                }
+                float thin = max(fS.x * fW.y + fS.y * fW.x, fS.z * fW.w + fS.w * fW.z);
                 float aL = texture2D(tColor, uv - vec2(tx.x, 0.0)).a, aR = texture2D(tColor, uv + vec2(tx.x, 0.0)).a;
                 float aD = texture2D(tColor, uv - vec2(0.0, tx.y)).a, aU = texture2D(tColor, uv + vec2(0.0, tx.y)).a;
                 float fN = max(max(step(0.9955, aL) * step(aL, 0.9985), step(0.9955, aR) * step(aR, 0.9985)),

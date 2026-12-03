@@ -42,7 +42,9 @@ export function foliageTexture(species: SpeciesId): THREE.Texture {
   if (look.pixelArt) return loadTex(`trees/foliage_${species}.png`, {});
   // texture crunch: needles are fine detail, so the cards keep twice the world density of bark (subtle = the
   // 512 atlas, strong = 256)
-  return crunchTexture(loadTex(`trees/foliage_${species}_hd.png`, {}), 400);
+  // (r9-look: in the pixel presentation leaves crunch as 'plant', 128 px/m: at the prop density, 32 px/m, the 1024
+  // atlas fell to 82 px and a near spray was a scatter of single magnified texels, flat green diamonds)
+  return crunchTexture(loadTex(`trees/foliage_${species}_hd.png`, {}), 400, 'plant');
 }
 
 export const ATLAS = { cols: 2, rows: 4, w: 512, h: 512 };

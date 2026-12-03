@@ -295,11 +295,11 @@ export class Sky {
       this.sun.color.setRGB(0.5, 0.62, 0.95);
       this.sun.intensity = 0.44 * (0.35 + 0.65 * moonLit) * moonK * (1 - 0.7 * cloud);
     } else this.sun.intensity = k.sunI * dim * sunK;
-    // r9-look (pixel art): the low sun's colour a little less saturated, so the folk palette does not snap whole
-    // forest floors to rust at golden hour
+    // r9-look (pixel art): the low sun's colour eased from red-orange toward a warm tan of the same brightness, so
+    // the folk palette snaps forest floors neither to rust nor (eased toward grey) the road to salmon pink
     if (pixelPresentation() && !this.isNight && k.warm > 0) {
-      const c = this.sun.color, l = c.r * 0.3 + c.g * 0.55 + c.b * 0.15;
-      c.lerp(this.tmpColor.setRGB(l, l, l), 0.3 * Math.min(1, k.warm));
+      const c = this.sun.color, l = c.r * 0.3 + c.g * 0.55 + c.b * 0.15, t = l / 0.8225;
+      c.lerp(this.tmpColor.setRGB(t, 0.8 * t, 0.55 * t), 0.35 * Math.min(1, k.warm));
     }
     // overcast light is cooler and flatter
     if (cloud > 0.5) this.sun.color.lerp(this.tmpColor.setRGB(0.85, 0.88, 0.92), (cloud - 0.5) * 1.2);
@@ -388,7 +388,8 @@ export class Sky {
     grade.warm = k.warm * (pixelPresentation() && k.warm > 0 ? 0.7 : 1) * (1 - 0.8 * gloom) - 0.12 * rain; // r9-look: a softer amber
     // white balance (a camera left on daylight): golden hour and sunrise print warm amber all over, the night cool
     const wb = grade.warm;
-    if (!look.pixelArt) grade.gain.set(1 + 0.1 * Math.max(wb, 0) - 0.05 * Math.max(-wb, 0), 1 + 0.012 * wb, 1 - 0.17 * Math.max(wb, 0) + 0.06 * Math.max(-wb, 0));
+    // (r9-look, pixel art: a touch more green in the warm print, amber-tan rather than red-pink)
+    if (!look.pixelArt) grade.gain.set(1 + 0.1 * Math.max(wb, 0) - 0.05 * Math.max(-wb, 0), 1 + (pixelPresentation() ? 0.05 : 0.012) * wb, 1 - 0.17 * Math.max(wb, 0) + 0.06 * Math.max(-wb, 0));
     grade.contrast = k.con - 0.06 * gloom - 0.05 * weather.fog;
     grade.shafts = 0.7 * (1 - cloud * 0.75) * (0.4 + 0.6 * k.air);
     grade.mie = 0.4 * (1 - 0.5 * cloud) * (1 + weather.fog);
