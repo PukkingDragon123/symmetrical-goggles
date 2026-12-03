@@ -218,8 +218,14 @@ function fireAndControls(group: THREE.Group, body: THREE.Object3D, doorPivot: TH
 
   let t = 0;
   let doorOpen = 0, doorTarget = 0;
-  // r8-qa: the game's stove state, once CabinPlay has tagged the cabin's objects with the game (cabinplay.attach)
-  const gameStove = (): { doorOpen: boolean } | null => (doorPivot.userData.game as { stove?: { doorOpen: boolean } } | undefined)?.stove ?? null;
+  // r8-qa: the game's stove state, for the cabin's stove only (CabinPlay tags the cabin's objects with the game; the
+  // store's are tagged too, but its stove is not the one the game burns)
+  const gameStove = (): { doorOpen: boolean } | null => {
+    const g = doorPivot.userData.game as { stove?: { doorOpen: boolean }; cabin?: { group: THREE.Object3D } } | undefined;
+    if (!g?.stove || !g.cabin) return null;
+    for (let p = doorPivot.parent; p; p = p.parent) if (p === g.cabin.group) return g.stove;
+    return null;
+  };
   const st: Stove = {
     group, light, door, fire, top, level: 0.7,
     setFire(level: number) { st.level = Math.max(0, Math.min(1, level)); },

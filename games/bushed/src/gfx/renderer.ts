@@ -211,6 +211,17 @@ export class Renderer {
   private moteScene = new THREE.Scene();
   /** dust motes outdoors (pollen in the low sun's shafts) relative to indoors (0..1) */
   motesOutdoor = 0.3;
+  // indoors: a small sun-depth map of the building alone (the cabin's walls, roof and furniture: layer 4), so the
+  // window beams in the dusty air survive the trees outside blocking the real sun
+  private bldRT: THREE.WebGLRenderTarget | null = null;
+  private bldCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.5, 120);
+  private bldCast: THREE.Mesh[] = [];
+  private bldHide: THREE.Mesh[] = [];
+  private bldScanAt = -1e9;
+  private bldAt = -1e9;
+  private bldHole = -1;
+  private bldDepth = new THREE.MeshDepthMaterial();
+  private bldBias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
   constructor(canvas: HTMLCanvasElement) {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
@@ -255,6 +266,7 @@ export class Renderer {
         uniform mat4 uInvProj; uniform mat4 uCamWorld; uniform vec3 uCamPos; uniform float uNear; uniform float uFar;
         uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uAmb; uniform float uAir; uniform vec2 uRes;
         uniform float uTime; uniform vec2 uWindDir; uniform float uDust;
+        uniform sampler2DShadow tBld; uniform mat4 uBldMatrix; uniform float uBldOn;
         uniform vec4 uL[${MAX_LIGHTS}]; uniform vec4 uLC[${MAX_LIGHTS}]; uniform vec4 uLS[${MAX_LIGHTS}]; uniform int uNL; uniform int uSteps; uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4];
         varying vec2 vUv;
         ${COMMON}
@@ -267,6 +279,14 @@ export class Renderer {
           sc.xyz /= sc.w;
           if (sc.x < 0.001 || sc.y < 0.001 || sc.x > 0.999 || sc.y > 0.999 || sc.z > 1.0) return 1.0;
           return texture(tShadow, vec3(sc.xy, sc.z - 0.0015));
+        }
+        // indoors: the sun through the building's own openings (a small sun-depth map of the walls and roof alone, so
+        // the trees outside do not put the window beam out; it is weaker where they do block the real sun)
+        float bldLit(vec3 p) {
+          vec4 sc = uBldMatrix * vec4(p, 1.0);
+          sc.xyz /= sc.w;
+          if (sc.x < 0.001 || sc.y < 0.001 || sc.x > 0.999 || sc.y > 0.999 || sc.z > 1.0) return 1.0;
+          return texture(tBld, vec3(sc.xy, sc.z - 0.002));
         }
         // the buildings' interiors as oriented boxes (centre + rotation about Y, half extents): mist fades out over the
         // last 0.3 m inside the walls, so nothing outside a rotated cabin's corners is cut away
@@ -321,7 +341,9 @@ export class Renderer {
             vec3 Ls = uSunCol * phase * lit;
             // indoors: dusty air (drifting, uneven), so the low sun through a window stands in the room as a beam
             float dust = ind > 0.0 && dustOn > 0.0 ? dustOn * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
-            S += T * (air * Ls + dust * uSunCol * (phase * 0.7 + 0.05) * lit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
+            float dlit = lit;
+            if (dust > 0.0 && uBldOn > 0.5) dlit = bldLit(p) * (0.45 + 0.55 * lit);
+            S += T * (air * Ls + dust * uSunCol * (phase * 0.7 + 0.05) * dlit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
             T *= exp(-dm * dt);
           }
           // practical lights: analytic single scattering along the ray (lantern and campfire halos in the air)
@@ -350,6 +372,7 @@ export class Renderer {
         uNear: { value: 0.1 }, uFar: { value: 1000 },
         uSunDir: G.uSunDir, uSunCol: G.uSunCol, uAmb: { value: new THREE.Color() }, uAir: { value: 1 }, uRes: { value: new THREE.Vector2() },
         uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.1 },
+        tBld: { value: null }, uBldMatrix: { value: new THREE.Matrix4() }, uBldOn: { value: 0 },
         uL: lightsU, uLC: lightsC, uLS: lightsS, uNL: { value: 0 }, uSteps: { value: 22 },
         uHoleC: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 0)) }, uHoleH: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1, -1, -1)) },
       },
@@ -430,6 +453,18 @@ export class Renderer {
         uniform float uVig; uniform float uGrain; uniform float uShafts; uniform float uBloom; uniform float uMie; uniform float uQuant;
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
+        uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm;
+        float indoorC(vec3 p) {
+          float k = 0.0;
+          for (int i = 0; i < 4; i++) {
+            vec3 d = p - uHoleC[i].xyz;
+            float c = cos(uHoleC[i].w), s = sin(uHoleC[i].w);
+            vec3 l = abs(vec3(c * d.x - s * d.z, d.y, s * d.x + c * d.z));
+            vec3 a = 1.0 - smoothstep(uHoleH[i] - 0.3, uHoleH[i], l);
+            k = max(k, a.x * a.y * a.z);
+          }
+          return k;
+        }
         uniform mat4 uPrevVP; uniform float uMB; uniform float uMBMax; uniform sampler2D tVel; uniform float uVelOn;
         varying vec2 vUv;
         ${COMMON}
@@ -520,6 +555,9 @@ export class Renderer {
             }
           }
 
+          // ---- indoors by day: the warm bounce off the log walls and the floorboards (the sky light that the image-based
+          // light brings in is cool and flat)
+          if (uIndoorWarm > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(vec3(1.0), vec3(1.2, 1.1, 0.97), uIndoorWarm * indoorC(uCamPos + rd * dist));
           // ---- ambient occlusion: contact darkening in the creases of the world (not the sky, not the viewmodel)
           if (uAO > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(1.0, texture2D(tAO, uv).r, uAO);
 
@@ -633,8 +671,18 @@ export class Renderer {
           col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.8 : 1.0);
           // (photographic: the shade takes a little of the blue sky that fills it: warm key, cool fill)
           // (golden hour: the shadows go blue-violet against the amber light)
-          vec3 coolT = uPhoto > 0.5 ? mix(vec3(-0.010, 0.003, 0.016), vec3(-0.003, -0.004, 0.02), clamp(uWarm - 0.3, 0.0, 1.0)) : vec3(-0.010, 0.003, 0.016);
-          col += (uPhoto > 0.5 ? 0.45 + max(-uWarm, 0.0) * 0.6 + max(uWarm - 0.5, 0.0) * 0.8 : 0.35 + max(-uWarm, 0.0) * 1.0) * coolT * (1.0 - smoothstep(0.0, 0.32, l));
+          // (hue-limited: only the neutral darks take it, so red-brown bark in shade never turns magenta)
+          vec3 coolT = uPhoto > 0.5 ? mix(vec3(-0.010, 0.003, 0.016), vec3(-0.007, 0.002, 0.016), clamp(uWarm - 0.3, 0.0, 1.0)) : vec3(-0.010, 0.003, 0.016);
+          float chroma = (max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) / max(max(col.r, max(col.g, col.b)), 1e-3);
+          float coolK = uPhoto > 0.5 ? 1.0 - 0.75 * smoothstep(0.15, 0.5, chroma) : 1.0;
+          col += (uPhoto > 0.5 ? 0.45 + max(-uWarm, 0.0) * 0.6 + max(uWarm - 0.5, 0.0) * 0.8 : 0.35 + max(-uWarm, 0.0) * 1.0) * coolT * coolK * (1.0 - smoothstep(0.0, 0.32, l));
+          // a faint magenta cast (red and blue over green: violet fill on red bark, the warm white balance) is pulled
+          // back toward brown; strong magentas (fireweed) keep their colour
+          if (uPhoto > 0.5) {
+            float mg = max(min(col.r, col.b) - col.g, 0.0);
+            float mk = mg * (1.0 - smoothstep(0.03, 0.09, mg));
+            col.b -= mk * 0.8; col.g += mk * 0.25;
+          }
           col = max(col, 0.0);
           l = dot(col, vec3(0.2126, 0.7152, 0.0722));
           col = mix(vec3(l), col, uSat);
@@ -671,6 +719,7 @@ export class Renderer {
         uShafts: { value: 0.6 }, uBloom: { value: 0.5 }, uMie: { value: 0.6 }, uQuant: { value: 48 },
         uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 }, uPhoto: { value: 1 }, toneMappingExposure: { value: 1 },
         tAO: { value: null }, uAO: { value: 0 }, uHFog: { value: new THREE.Vector3() }, uFogSun: { value: 0.16 },
+        uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
       },
       defines: { MB_TAPS: 10 },
@@ -851,6 +900,8 @@ export class Renderer {
       depthTest: false, depthWrite: false,
     });
     this.buildMotes();
+    // the composite reads the interior boxes too (the warm bounce indoors)
+    this.mComp.uniforms.uHoleC = this.mVol.uniforms.uHoleC; this.mComp.uniforms.uHoleH = this.mVol.uniforms.uHoleH;
     this.quad = fsQuad(this.mComp);
     this.scene.add(this.quad);
     this.resize();
@@ -913,6 +964,65 @@ export class Renderer {
     this.motes = new THREE.Points(g, m);
     this.motes.frustumCulled = false;
     this.moteScene.add(this.motes);
+  }
+
+  /** the interior box (index into the mist holes) the camera stands in, or -1 */
+  private cameraHole(): number {
+    const u = this.mVol.uniforms, p = G.uCamPos.value;
+    for (let i = 0; i < 4; i++) {
+      const C = u.uHoleC.value[i] as THREE.Vector4, H = u.uHoleH.value[i] as THREE.Vector3;
+      if (H.x <= 0) continue;
+      const dx = p.x - C.x, dz = p.z - C.z, c = Math.cos(C.w), sn = Math.sin(C.w);
+      if (Math.abs(c * dx - sn * dz) < H.x && Math.abs(p.y - C.y) < H.y && Math.abs(sn * dx + c * dz) < H.z) return i;
+    }
+    return -1;
+  }
+
+  /** refresh the building's own sun-depth map while the camera is indoors (every few frames); true when usable */
+  private updateBuildingSun(world: THREE.Scene, hole: number): boolean {
+    if (hole < 0 || G.uSunDir.value.y < 0.02) return false;
+    if (this.frame - this.bldScanAt > 120) {
+      this.bldScanAt = this.frame; this.bldCast.length = 0; this.bldHide.length = 0;
+      world.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && m.layers.isEnabled(4)) (m.castShadow ? this.bldCast : this.bldHide).push(m);
+      });
+    }
+    if (!this.bldCast.length) return false;
+    if (!this.bldRT) {
+      this.bldRT = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: true });
+      const dt = new THREE.DepthTexture(512, 512);
+      dt.compareFunction = THREE.LessEqualCompare;
+      dt.minFilter = dt.magFilter = THREE.LinearFilter;
+      this.bldRT.depthTexture = dt;
+    }
+    if (hole === this.bldHole && this.frame - this.bldAt < 6) return true;
+    this.bldHole = hole; this.bldAt = this.frame;
+    const u = this.mVol.uniforms;
+    const C = u.uHoleC.value[hole] as THREE.Vector4, H = u.uHoleH.value[hole] as THREE.Vector3;
+    const R = Math.max(H.x, H.y, H.z) + 3;
+    const cam = this.bldCam;
+    cam.left = -R; cam.right = R; cam.top = R; cam.bottom = -R; cam.near = 0.5; cam.far = 120;
+    cam.updateProjectionMatrix();
+    cam.position.set(C.x, C.y, C.z).addScaledVector(G.uSunDir.value, 60);
+    cam.lookAt(C.x, C.y, C.z);
+    cam.updateMatrixWorld();
+    cam.layers.set(4);
+    const gl = this.gl;
+    const sm = gl.shadowMap.needsUpdate, smAuto = gl.shadowMap.autoUpdate;
+    gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = false;
+    for (const m of this.bldHide) m.userData.bldVis = m.visible, m.visible = false;
+    const ov = world.overrideMaterial, bg = world.background;
+    world.overrideMaterial = this.bldDepth; world.background = null;
+    gl.setRenderTarget(this.bldRT);
+    gl.clear(true, true, false);
+    gl.render(world, cam);
+    world.overrideMaterial = ov; world.background = bg;
+    for (const m of this.bldHide) m.visible = m.userData.bldVis as boolean;
+    gl.shadowMap.autoUpdate = smAuto; gl.shadowMap.needsUpdate = sm;
+    (u.uBldMatrix.value as THREE.Matrix4).copy(this.bldBias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
+    u.tBld.value = this.bldRT.depthTexture;
+    return true;
   }
 
   /** screen-space effect knobs driven by the game (0..1 each) */
@@ -1358,6 +1468,7 @@ export class Renderer {
 
     // atmosphere
     const volOn = this.atmosphere;
+    const camHole = this.cameraHole();
     if (volOn) {
       const u = this.mVol.uniforms;
       u.tDepth.value = this.rt.depthTexture;
@@ -1374,6 +1485,7 @@ export class Renderer {
       if (this.frame % 60 === 1) this.updateHoles(world);
       // march steps scale with the preset (the jittered start hides the banding)
       u.uSteps.value = Math.max(4, Math.min(32, q.atmoSteps | 0));
+      u.uBldOn.value = q.name !== 'low' && !this.lookPixel && this.updateBuildingSun(world, camHole) ? 1 : 0;
       this.pass(this.mVol, this.volRT);
     }
 
@@ -1428,6 +1540,7 @@ export class Renderer {
     (u.uHFog.value as THREE.Vector3).set(postFog * this.fogScale, this.hfogFall, this.hfogY);
     // (by moonlight the haze barely glows: a bright halo around the moon frosts the far treeline)
     u.uFogSun.value = this.fogSun * (1 - 0.9 * G.uDarkness.value);
+    u.uIndoorWarm.value = camHole >= 0 && !this.lookPixel ? 0.8 * (1 - G.uDarkness.value) : 0;
     u.uPhoto.value = this.lookPixel ? 0 : 1;
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
     // (the night keeps its darkness: a little less adaptation, but enough that the moonlit trunks and the sky
@@ -1435,7 +1548,7 @@ export class Renderer {
     const dark = G.uDarkness.value;
     const lowSun = 1 - THREE.MathUtils.smoothstep(this.sunDir.y, 0.05, 0.35);
     u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.2 * dark) * (1 - 0.15 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
-    u.uAdaptMax.value = 2.4 + 0.9 * dark;
+    u.uAdaptMax.value = 2.4 + 2.2 * dark;
     u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width

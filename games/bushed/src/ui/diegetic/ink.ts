@@ -5,7 +5,7 @@
 import { uiFace, uiFaceK } from '../type';
 
 export const INK = '#241913';
-export const INK_2 = 'rgba(36,25,19,.62)';
+export const INK_2 = 'rgba(36,25,19,.76)';
 export const RED = '#7e2618';
 export const PENCIL = 'rgba(58,56,54,.78)';
 export const PAPER = '#e6dbc1';

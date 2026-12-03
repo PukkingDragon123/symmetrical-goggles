@@ -420,6 +420,14 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | Homemade Apple | Font Diner | Apache 2.0 (`HomemadeApple-LICENSE.txt`) |
 | Cormorant Garamond (the UI display serif: objectives, captions, thoughts, subtitles, choices, chapter cards, the title; subset to Latin, woff2 as `Cormorant*.woff2`) | Christian Thalmann (Catharsis Fonts) | SIL OFL 1.1 (`Cormorant-OFL.txt`) |
 | EB Garamond (the UI body serif: prompts, toasts, kickers, steps, the pause card, the hotbar; subset to Latin, woff2) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 (`EBGaramond-OFL.txt`) |
+| Grenze Gotisch (the default display face, chosen in the pause notebook's Font list; subset to Latin, woff2) | Omnibus-Type (Renata Polastri, Pablo Cosgaya) | SIL OFL 1.1 (`GrenzeGotisch-OFL.txt`) |
+| IM Fell English SC (Font list; subset to Latin, woff2) | Igino Marini | SIL OFL 1.1 (`IMFellEnglishSC-OFL.txt`) |
+| Cormorant Unicase (Font list; subset to Latin, woff2) | Christian Thalmann (Catharsis Fonts) | SIL OFL 1.1 (`CormorantUnicase-OFL.txt`) |
+| Kings (Font list; subset to Latin, woff2) | Robert Leuschke (TypeSETit) | SIL OFL 1.1 (`Kings-OFL.txt`) |
+| Cinzel Decorative (Font list; shipped unmodified, Reserved Font Name) | Natanael Gama | SIL OFL 1.1 (`CinzelDecorative-OFL.txt`) |
+| UnifrakturCook (Font list; shipped unmodified, Reserved Font Name) | j. 'mach' wust, Peter Wiegel | SIL OFL 1.1 (`UnifrakturCook-OFL.txt`) |
+| Almendra (Font list; shipped unmodified, Reserved Font Name) | Ana Sanfelippo | SIL OFL 1.1 (`Almendra-OFL.txt`) |
+| Federant (Font list; shipped unmodified, Reserved Font Name) | Cyreal | SIL OFL 1.1 (`Federant-OFL.txt`) |
 
 All downloaded from the Google Fonts repository (github.com/google/fonts).
 

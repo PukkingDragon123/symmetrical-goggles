@@ -146,7 +146,11 @@ export class FieldNotebook {
     this.pickables = [this.pageL, this.pageR, ...this.tabs];
     this.object.visible = false;
     this.object.traverse((o) => { o.renderOrder = 2; });
-    uiPrefs.onChange(() => { if (this.visible) this.repaint(); });
+    uiPrefs.onChange(() => {
+      // the face changed (or came in): the tabs' labels and the open spread are written again
+      this.tabs.forEach((m, i) => { const mat = m.material as THREE.MeshStandardMaterial; mat.map?.dispose(); mat.map = mat.emissiveMap = tabTex(NOTE_TABS[i].label, NOTE_TABS[i].col); mat.needsUpdate = true; });
+      if (this.visible) this.repaint();
+    });
     this.pose();
   }
 
@@ -203,7 +207,7 @@ export class FieldNotebook {
   private pose(): void {
     const s = this.s, rise = smooth(clamp01(s / 0.75)), open = smooth(clamp01((s - 0.45) / 0.55));
     const bob = Math.sin(this.t * 1.3) * 0.0012 * rise, sway = Math.sin(this.t * 0.7) * 0.004 * rise;
-    this.object.position.set(THREE.MathUtils.lerp(0.06, 0, rise), THREE.MathUtils.lerp(-0.34, -0.036, rise) + bob, THREE.MathUtils.lerp(-0.24, -0.312, rise));
+    this.object.position.set(THREE.MathUtils.lerp(0.06, 0, rise), THREE.MathUtils.lerp(-0.34, -0.03, rise) + bob, THREE.MathUtils.lerp(-0.24, -0.298, rise));
     this.object.rotation.set(THREE.MathUtils.lerp(-1.3, -0.36, rise) + sway * 0.4, THREE.MathUtils.lerp(-0.4, 0, rise) + sway, THREE.MathUtils.lerp(0.35, 0.012, rise));
     // closed: the left half folded over the right about a hinge just above the pages; it opens as it arrives
     this.halfL.rotation.y = Math.PI * (1 - open) * 0.995;
@@ -349,31 +353,31 @@ export class FieldNotebook {
     g.fillStyle = gs; g.fillRect(HW - 60, 0, 120, CH);
     // page heads: the tab's name, a red rule; the page numbers
     const pageNo = 12 + NOTE_TABS.findIndex((t) => t.id === tab) * 2;
-    ink(g, String(pageNo), 40, CH - 34, 20, { color: INK_2 }); ink(g, String(pageNo + 1), CW - 40, CH - 34, 20, { color: INK_2, align: 'right' });
+    ink(g, String(pageNo), 40, CH - 34, 24, { color: INK_2 }); ink(g, String(pageNo + 1), CW - 40, CH - 34, 24, { color: INK_2, align: 'right' });
     const H = (x: number, t: string, sub?: string) => {
-      ink(g, t, x, 104, 56, { weight: 600, seed: t.length });
-      if (sub) ink(g, sub, x, 136, 21, { color: INK_2, italic: true });
-      hand(g, x, 116, x + Math.min(240, 30 + t.length * 22), 113, { color: RED, width: 2.2, seed: t.length + 3 });
+      ink(g, t, x, 104, 66, { weight: 600, seed: t.length });
+      if (sub) ink(g, sub, x, 142, 25, { color: INK_2, italic: true });
+      hand(g, x, 118, x + Math.min(260, 30 + t.length * 26), 115, { color: RED, width: 2.2, seed: t.length + 3 });
     };
     const P = this.hover;
     const isHover = (key: string, value?: unknown) => !!P && P.key === key && (value === undefined || P.value === value);
-    const row = (x: number, y: number, label: string) => ink(g, label, x, y, 31, { weight: 500 });
+    const row = (x: number, y: number, label: string) => ink(g, label, x, y, 36, { weight: 500 });
     const slider = (x: number, y: number, label: string, key: string, min: number, max: number, step: number, fmt: (v: number) => string) => {
       row(x, y, label);
-      const v = Number(this.host.get(key)), sx = x + 250, sw = 250;
+      const v = Number(this.host.get(key)), sx = x + 205, sw = 225;
       pencilSlider(g, sx, y - 10, sw, (v - min) / (max - min), key.length);
-      ink(g, fmt(v), sx + sw + 22, y, 24, { color: INK_2, italic: true });
+      ink(g, fmt(v), sx + sw + 20, y, 28, { color: INK_2, italic: true });
       if (isHover(key)) hand(g, sx, y + 12, sx + sw, y + 13, { color: 'rgba(126,38,24,.35)', width: 1.4, seed: 3 });
       regions.push({ x: sx, y: y - 30, w: sw, h: 40, kind: 'slider', key, min, max, step });
     };
     const picks = (x: number, y: number, label: string, key: string, opts: [string | number, string][], px = 27, gap = 26) => {
       if (label) row(x, y, label);
-      let cx = x + (label ? 250 : 0);
+      let cx = x + (label ? 205 : 0);
       const cur = this.host.get(key);
       for (const [v, t] of opts) {
         g.font = face(px, 500); const w = g.measureText(t).width;
         ink(g, t, cx, y, px, { color: v === cur ? INK : INK_2, weight: v === cur ? 600 : 500 });
-        if (v === cur) ring(g, cx + w / 2, y - px * 0.33, w / 2 + 12, px * 0.62, String(v).length * 7 + 1);
+        if (v === cur) ring(g, cx + w / 2, y - px * 0.33, w / 2 + 9, px * 0.6, String(v).length * 7 + 1);
         else if (isHover(key, v)) hand(g, cx, y + 7, cx + w, y + 8, { color: 'rgba(126,38,24,.45)', width: 1.6, seed: 9 });
         regions.push({ x: cx - 6, y: y - px, w: w + 12, h: px + 12, kind: 'pick', key, value: v });
         cx += w + gap;
@@ -381,10 +385,10 @@ export class FieldNotebook {
     };
     const check = (x: number, y: number, label: string, key: string) => {
       const on = !!this.host.get(key);
-      box(g, x, y - 24, 26, on, key.length * 5);
-      const w = ink(g, label, x + 46, y, 30, { color: on ? INK : INK_2 });
-      if (isHover(key)) hand(g, x + 46, y + 8, x + 46 + w, y + 9, { color: 'rgba(126,38,24,.4)', width: 1.4, seed: 4 });
-      regions.push({ x: x - 6, y: y - 32, w: w + 60, h: 42, kind: 'box', key });
+      box(g, x, y - 27, 29, on, key.length * 5);
+      const w = ink(g, label, x + 50, y, 35, { color: on ? INK : INK_2 });
+      if (isHover(key)) hand(g, x + 50, y + 8, x + 50 + w, y + 9, { color: 'rgba(126,38,24,.4)', width: 1.4, seed: 4 });
+      regions.push({ x: x - 6, y: y - 34, w: w + 64, h: 46, kind: 'box', key });
     };
     const act = (x: number, y: number, label: string, key: string, px = 40) => {
       const w = ink(g, label, x, y, px, { weight: 600, italic: true });
@@ -398,52 +402,52 @@ export class FieldNotebook {
       H(110, 'Notes', `Septembre · jour ${day + 1}`);
       const o = this.host.objective();
       let y = 230;
-      if (!o) { ink(g, 'Nothing pressing.', 110, y, 34, { italic: true, color: INK_2 }); y += 50; ink(g, 'Keep the stove fed.', 110, y, 30, { color: INK_2 }); }
+      if (!o) { ink(g, 'Nothing pressing.', 110, y, 42, { italic: true, color: INK_2 }); y += 58; ink(g, 'Keep the stove fed.', 110, y, 36, { color: INK_2 }); }
       else {
-        if (o.kicker) { ink(g, o.kicker.toUpperCase(), 110, y - 36, 19, { color: RED, weight: 600 }); }
-        y = inkWrap(g, o.text, 110, y + 6, 40, HW - 170, 46, { weight: 600 }) + 22;
+        if (o.kicker) { ink(g, o.kicker.toUpperCase(), 110, y - 38, 23, { color: RED, weight: 600, max: HW - 170 }); }
+        y = inkWrap(g, o.text, 110, y + 12, 46, HW - 160, 52, { weight: 600 }) + 24;
         o.steps.forEach((st, i) => {
-          box(g, 112, y - 24, 24, !!st.done, i * 11 + 3);
+          box(g, 112, y - 27, 27, !!st.done, i * 11 + 3);
           const yy = y;
-          const end = inkWrap(g, st.text, 156, y, 29, HW - 210, 38, { color: st.done ? INK_2 : INK });
-          if (st.done) { g.font = face(29); strike(g, 156, yy - 9, Math.min(HW - 210, g.measureText(st.text).width), i + 5); }
-          y = end + 6;
+          const end = inkWrap(g, st.text, 158, y, 34, HW - 200, 42, { color: st.done ? INK_2 : INK });
+          if (st.done) { g.font = face(34); strike(g, 158, yy - 10, Math.min(HW - 200, g.measureText(st.text).width), i + 5); }
+          y = end + 8;
         });
-        if (o.hint) { y += 10; ink(g, '— ' + o.hint, 120, y, 26, { color: PENCIL, italic: true }); }
+        if (o.hint) { y += 10; inkWrap(g, '— ' + o.hint, 120, y, 31, HW - 180, 38, { color: PENCIL, italic: true, maxLines: 3 }); }
       }
       // the facing page: what is done, struck through, and a doodle of the treeline
       H(HW + 70, 'Done');
-      const hist = this.host.history().slice(-9).reverse();
-      let hy = 210;
-      if (!hist.length) ink(g, 'Not yet.', HW + 74, hy, 30, { italic: true, color: INK_2 });
-      for (const t of hist) { g.font = face(27); const w = Math.min(HW - 160, g.measureText(t).width); ink(g, t, HW + 74, hy, 27, { color: INK_2, max: HW - 160 }); strike(g, HW + 74, hy - 8, w, t.length); hy += 40; }
+      const hist = this.host.history().slice(-8).reverse();
+      let hy = 222;
+      if (!hist.length) ink(g, 'Not yet.', HW + 74, hy, 36, { italic: true, color: INK_2 });
+      for (const t of hist) { g.font = face(31); const w = Math.min(HW - 150, g.measureText(t).width); ink(g, t, HW + 74, hy, 31, { color: INK_2, max: HW - 150 }); strike(g, HW + 74, hy - 9, w, t.length); hy += 46; }
       doodle(g, HW + 90, CH - 190, HW - 200, 120, 7);
-      ink(g, 'Kettle Lake, from the dock', HW + 96, CH - 56, 22, { italic: true, color: INK_2 });
+      ink(g, 'Kettle Lake, from the dock', HW + 96, CH - 56, 26, { italic: true, color: INK_2 });
     } else if (tab === 'settings') {
       H(110, 'Settings', 'in pencil, so it can change');
-      let y = 236;
-      slider(110, y, 'Mouse', 'sensitivity', 0.3, 2.5, 0.05, (v) => v.toFixed(2) + '×'); y += 66;
-      slider(110, y, 'Volume', 'volume', 0, 1, 0.02, (v) => `${Math.round(v * 100)}`); y += 74;
-      picks(110, y, 'Quality', 'quality', [['low', 'Low'], ['medium', 'Med'], ['high', 'High'], ['ultra', 'Ultra']], 26, 20); y += 66;
-      picks(110, y, 'Texture', 'crunch', [['off', 'off'], ['subtle', 'subtle'], ['strong', 'strong']], 26, 20); y += 70;
-      check(112, y, 'Shadows', 'shadows'); y += 56;
-      check(112, y, 'Motion blur', 'motionBlur'); y += 66;
+      let y = 244;
+      slider(110, y, 'Mouse', 'sensitivity', 0.3, 2.5, 0.05, (v) => v.toFixed(1) + '×'); y += 78;
+      slider(110, y, 'Volume', 'volume', 0, 1, 0.02, (v) => `${Math.round(v * 100)}`); y += 84;
+      picks(110, y, 'Quality', 'quality', [['low', 'Low'], ['medium', 'Med'], ['high', 'High'], ['ultra', 'Ultra']], 28, 27); y += 80;
+      picks(110, y, 'Texture', 'crunch', [['off', 'off'], ['subtle', 'subtle'], ['strong', 'strong']], 28, 30); y += 84;
+      check(112, y, 'Shadows', 'shadows'); y += 66;
+      check(112, y, 'Motion blur', 'motionBlur'); y += 78;
       slider(110, y, 'Blur', 'blurStrength', 0, 2, 0.1, (v) => v.toFixed(1));
       // the facing page: the words
       H(HW + 70, 'The words');
-      let ry = 236;
-      picks(HW + 70, ry, 'Text size', 'uiScale', [[0.9, 'S'], [1, 'M'], [1.2, 'L'], [1.4, 'XL']], 28, 22); ry += 70;
-      check(HW + 72, ry, 'High contrast', 'contrast'); ry += 52;
-      check(HW + 72, ry, 'Objective marker', 'marker'); ry += 52;
-      check(HW + 72, ry, 'Name the speakers', 'captions'); ry += 72;
-      row(HW + 70, ry, 'Font'); ry += 46;
+      let ry = 244;
+      picks(HW + 70, ry, 'Text size', 'uiScale', [[0.9, 'S'], [1, 'M'], [1.2, 'L'], [1.4, 'XL']], 32, 32); ry += 74;
+      check(HW + 72, ry, 'High contrast', 'contrast'); ry += 58;
+      check(HW + 72, ry, 'Objective marker', 'marker'); ry += 58;
+      check(HW + 72, ry, 'Name the speakers', 'captions'); ry += 76;
+      row(HW + 70, ry, 'Font'); ry += 50;
       const cur = this.host.get('face');
       UI_FACES.forEach((f, i) => {
-        const col = i % 2, x = HW + 80 + col * 260, y2 = ry + Math.floor(i / 2) * 50;
-        g.save(); g.font = `500 ${Math.round(28 * f.k)}px '${f.id}', Georgia, serif`;
-        const w = Math.min(230, g.measureText(f.name).width);
-        g.fillStyle = f.id === cur ? INK : INK_2; g.fillText(f.name, x, y2, 230); g.restore();
-        if (f.id === cur) ring(g, x + w / 2, y2 - 9, w / 2 + 12, 20, i + 2);
+        const col = i % 2, x = HW + 80 + col * 262, y2 = ry + Math.floor(i / 2) * 52;
+        g.save(); g.font = `500 ${Math.round(31 * f.k)}px '${f.id}', Georgia, serif`;
+        const w = Math.min(232, g.measureText(f.name).width);
+        g.fillStyle = f.id === cur ? INK : INK_2; g.fillText(f.name, x, y2, 232); g.restore();
+        if (f.id === cur) ring(g, x + w / 2, y2 - 10, w / 2 + 12, 22, i + 2);
         else if (isHover('face', f.id)) hand(g, x, y2 + 8, x + w, y2 + 9, { color: 'rgba(126,38,24,.45)', width: 1.6, seed: i });
         regions.push({ x: x - 6, y: y2 - 30, w: w + 12, h: 42, kind: 'pick', key: 'face', value: f.id });
       });
@@ -452,21 +456,22 @@ export class FieldNotebook {
       const L: [string, string][] = [['W A S D', 'walk'], ['Shift', 'run'], ['Ctrl', 'crouch'], ['E', 'use, take, talk'], ['Left click', 'swing, place'], ['Right click', 'look closer'], ['Q', 'set it down'], ['R', 'turn it'], ['B', 'pocket it']];
       const R: [string, string][] = [['1 – 5', 'the belt'], ['F', 'flashlight'], ['Tab', 'the phone'], ['J', 'the Book'], ['I', 'the pack'], ['Space', 'jump, hold to skip'], ['Esc', 'this notebook']];
       let y = 230;
-      for (const [k, v] of L) { ink(g, k, 110, y, 29, { weight: 600 }); ink(g, v, 330, y, 29, { color: INK_2 }); y += 64; }
+      for (const [k, v] of L) { ink(g, k, 110, y, 33, { weight: 600 }); ink(g, v, 318, y, 33, { color: INK_2, max: HW - 350 }); y += 70; }
       H(HW + 70, 'More');
       y = 230;
-      for (const [k, v] of R) { ink(g, k, HW + 70, y, 29, { weight: 600 }); ink(g, v, HW + 250, y, 29, { color: INK_2 }); y += 64; }
+      for (const [k, v] of R) { ink(g, k, HW + 70, y, 33, { weight: 600 }); ink(g, v, HW + 240, y, 33, { color: INK_2, max: HW - 290 }); y += 70; }
     } else {
       H(110, 'Leave', 'or don’t');
       let y = 280;
       act(110, y, 'Back to the bush', 'resume', 44); y += 110;
-      act(110, y, 'Write the day down', 'save', 40); ink(g, 'saves the game', 116, y + 40, 22, { color: INK_2, italic: true }); y += 130;
-      act(110, y, 'Go back to the start', 'quit', 40); ink(g, 'to the title (unsaved days are lost)', 116, y + 40, 22, { color: INK_2, italic: true });
-      inkWrap(g, 'The bush waits. It is good at waiting.', HW + 80, 330, 40, HW - 170, 52, { italic: true, color: INK_2 });
-      ink(g, '— R.T.', HW + 90, 470, 30, { color: RED, italic: true });
-      ink(g, 'A click off the page', HW + 80, CH - 120, 22, { color: INK_2, italic: true });
-      ink(g, 'puts it back in the coat.', HW + 80, CH - 92, 22, { color: INK_2, italic: true });
+      act(110, y, 'Write the day down', 'save', 40); ink(g, 'saves the game', 116, y + 44, 27, { color: INK_2, italic: true }); y += 130;
+      act(110, y, 'Go back to the start', 'quit', 40); ink(g, 'to the title (unsaved days are lost)', 116, y + 44, 27, { color: INK_2, italic: true, max: HW - 160 });
+      inkWrap(g, 'The bush waits. It is good at waiting.', HW + 80, 330, 46, HW - 160, 58, { italic: true, color: INK_2 });
+      ink(g, '— R.T.', HW + 90, 490, 34, { color: RED, italic: true });
+      ink(g, 'A click off the page', HW + 80, CH - 126, 27, { color: INK_2, italic: true });
+      ink(g, 'puts it back in the coat.', HW + 80, CH - 92, 27, { color: INK_2, italic: true });
     }
+    if (tab === 'settings') askFaces(() => { if (this.visible && this.tab === 'settings') this.repaint(); });
     if (c === this.base) this.regions = regions;
     else this.pending = regions;
   }
@@ -536,6 +541,13 @@ function edgeTex(): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+/** every face in the Font list, so each name is written in its own face (once; the page repaints when they are in) */
+let facesAsked = false;
+function askFaces(then: () => void): void {
+  if (facesAsked || typeof document === 'undefined' || !document.fonts) return;
+  facesAsked = true;
+  try { void Promise.all(UI_FACES.map((f) => document.fonts.load(`31px '${f.id}'`))).then(then, then); } catch { /* fine */ }
+}
 function tabTex(label: string, col: string): THREE.CanvasTexture {
   const c = canvas(192, 166), g = c.getContext('2d')!;
   g.fillStyle = col; g.beginPath(); g.roundRect(0, 4, 186, 158, [0, 26, 26, 0]); g.fill();
@@ -543,8 +555,8 @@ function tabTex(label: string, col: string): THREE.CanvasTexture {
   g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.roundRect(0, 4, 186, 158, [0, 26, 26, 0]); g.fill();
   g.globalCompositeOperation = 'source-over';
   g.strokeStyle = 'rgba(30,20,12,.35)'; g.lineWidth = 2; g.beginPath(); g.roundRect(1, 5, 184, 156, [0, 25, 25, 0]); g.stroke();
-  g.fillStyle = '#1f1510'; g.font = face(label.length > 6 ? 34 : 40, 600); g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(label, 108, 86, 150);
+  g.fillStyle = '#1f1510'; g.font = face(label.length > 6 ? 32 : 40, 600); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(label, 122, 86, 126);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }

@@ -66,8 +66,9 @@ const css = `
 #pause-veil { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .7s var(--ui-ease, ease);
   -webkit-backdrop-filter: blur(var(--vb, 7px)) saturate(.82) brightness(.82); backdrop-filter: blur(var(--vb, 7px)) saturate(.82) brightness(.82);
   --cx: 50%; --cy: 55%; --rx: 30%; --ry: 42%;
-  -webkit-mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 70%, #000 100%); mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 70%, #000 100%); }
+  -webkit-mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 80%, #000 100%); mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 80%, #000 100%); }
 #pause-veil.on { opacity: 1; pointer-events: auto; }
+body.nb-up #hotbar, body.nb-up #hud-dot, body.nb-up .bobj, body.nb-up .bobjm, body.nb-up .ft.label { opacity: 0 !important; transition: opacity .35s; }
 #pause-vig { position: fixed; inset: 0; z-index: 39; pointer-events: none; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(6,5,4,0) 55%, rgba(6,5,4,.55)); }
 #pause-vig.on { opacity: 1; }
 `;
@@ -157,6 +158,7 @@ export class Pause {
   private holding = false;
   private readonly still = { speed: 0, sprint: false, crouch: false, breath: 0, shiver: 0, aimPitch: 0, swingCharge: 0 };
   private readonly v3 = new THREE.Vector3();
+  private readonly mask = [-1, -1, -1];
   /** the notebook (tests, the contact sheet) */
   get notebook(): FieldNotebook | null { return this.nb; }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -191,9 +193,15 @@ export class Pause {
 
   /** open at a tab (the objectives' "hold J" opens it at the notes) */
   openAt(tab: NoteTab): void { if (this.nb) this.nb.show(tab); }
+  /** hold J: the notebook comes up at the notes while you keep walking (no pause, no veil); let go and it goes back */
+  peek(on: boolean): void {
+    const g = this.game();
+    if (!g || this.open || !this.notebook3d(g)) return;
+    if (on) { this.raise(g, false); this.nb!.show('notes'); } else this.nb?.hide();
+  }
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private raise(g: any): void {
+  private raise(g: any, veil = true): void {
     const nb = this.nb!;
     // the hands take it, unless they are full (a log, the phone, the Book): then it is just there, in front of you
     const arms = g.arms, hands = g.hands;
@@ -202,7 +210,8 @@ export class Pause {
       try { arms.setHeld('read', nb.grip, { own: false }); this.holding = true; } catch { this.holding = false; }
     }
     nb.show(nb.visible ? nb.tab : 'notes');
-    this.veil?.classList.add('on'); this.vig?.classList.add('on');
+    document.body.classList.add('nb-up');
+    if (veil) { this.veil?.classList.add('on'); this.vig?.classList.add('on'); }
     if (!this.loopOn) { this.loopOn = true; this.lastT = performance.now(); requestAnimationFrame(this.loop); }
   }
   private lower(): void {
@@ -210,6 +219,7 @@ export class Pause {
     this.veil?.classList.remove('on'); this.vig?.classList.remove('on');
   }
   private letGo(): void {
+    document.body.classList.remove('nb-up');
     const g = this.game();
     if (this.holding && g) {
       this.holding = false;
@@ -227,13 +237,16 @@ export class Pause {
       try { g.arms.update(dt, this.still); } catch { /* the hands are not ready */ }
     }
     // the clear hole in the veil follows the book on screen
-    if (this.veil && nb.visible) {
+    if (this.veil && nb.visible && this.veil.classList.contains('on')) {
+      // whole percent steps, and only when they change (the mask and the blur re-raster on every change)
       nb.object.getWorldPosition(this.v3).project(g.viewCam);
-      this.veil.style.setProperty('--cx', `${((this.v3.x + 1) * 50).toFixed(1)}%`);
-      this.veil.style.setProperty('--cy', `${((1 - this.v3.y) * 50 + 6).toFixed(1)}%`);
       const asp = (g.viewCam.aspect as number) || 16 / 9;
-      this.veil.style.setProperty('--rx', `${(34 / Math.max(1, asp / 1.6)).toFixed(1)}%`);
-      this.veil.style.setProperty('--ry', '52%');
+      const cx = Math.round((this.v3.x + 1) * 50), cy = Math.round((1 - this.v3.y) * 50 + 8), rx = Math.round(46 / Math.max(1, asp / 1.6));
+      if (cx !== this.mask[0] || cy !== this.mask[1] || rx !== this.mask[2]) {
+        this.mask[0] = cx; this.mask[1] = cy; this.mask[2] = rx;
+        this.veil.style.setProperty('--cx', cx + '%'); this.veil.style.setProperty('--cy', cy + '%');
+        this.veil.style.setProperty('--rx', rx + '%'); this.veil.style.setProperty('--ry', '66%');
+      }
     }
     if (nb.visible) requestAnimationFrame(this.loop); else this.loopOn = false;
   };

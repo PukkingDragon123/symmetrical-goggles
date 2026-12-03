@@ -34,6 +34,9 @@ import { Hotbar } from '../ui/inventory/hotbar';
 import { SlotInventory } from '../ui/inventory/slots';
 import { makeSlashGatherable } from './cabinplay';
 import { writeSave, type SaveData } from './save';
+import { Breath } from '../player/breath'; // r8-qa
+/** r8-qa: breath tint when the scene has no fog */
+const _breathTint = new THREE.Color(0.82, 0.86, 0.92);
 
 export type Mode = 'loading' | 'menu' | 'drive' | 'walk' | 'cutscene' | 'sleep';
 
@@ -101,6 +104,7 @@ export class Game {
   flashlight: THREE.SpotLight;
   flashOn = false;
   private breathT = 0;
+  private readonly breathFx = new Breath(this.view); // r8-qa
   private stepVoices = 0;
   private bodyT = 3;
 
@@ -304,8 +308,12 @@ export class Game {
   readPaper(blocks: Block[], seed = 1): void {
     if (this.reading) return;
     const m = paperMesh(paintPaper(blocks, { style: 'notebook', seed }), 0.2);
-    m.position.set(0, -0.03, -0.3);
-    m.rotation.set(-0.12, 0, 0.03);
+    // r8-qa: the whole sheet in view above the subtitles and the hotbar (it was low and close: its last lines sat under
+    // them), and drawn over the hands, so the fingertips gripping it from behind don't poke through the paper
+    m.position.set(0, 0.052, -0.37);
+    m.rotation.set(-0.08, 0, 0.03);
+    m.renderOrder = 20;
+    m.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.Material | undefined; if (mm) { mm.depthTest = false; mm.depthWrite = false; } });
     this.reading = m;
     this.readAt = G.uTime.value; // r8-qa
     const a = this.arms as unknown as { setHeld(k: string, o?: THREE.Object3D, opts?: unknown): void } | null;
@@ -593,11 +601,14 @@ export class Game {
     this.R.fx.cold = Math.max(0, Math.min(1, (0.45 - this.survival.warmth) * 2.2));
     this.R.fx.damage = Math.max(0, this.R.fx.damage - dt * 0.6);
     // breath condensation in the cold
+    // r8-qa: a faint unlit soft puff in the viewmodel scene, fog-tinted (src/player/breath.ts), not a lit, crunched
+    // world particle in front of the eye (a big white pixel disc indoors, orange at golden hour)
+    this.breathFx.update(dt);
     this.breathT -= dt;
-    if (this.breathT <= 0 && this.survival.breath > 0.05 && this.mode !== 'menu') {
+    if (this.breathT <= 0 && this.survival.breath > 0.05 && this.mode !== 'menu' && this.mode !== 'cutscene' && !this.reading) {
       this.breathT = (this.survival.winded > 0.3 ? 1.6 : 3.4) * (0.8 + Math.random() * 0.4);
-      const f = new THREE.Vector3(0, -0.12, -0.35).applyQuaternion(cam.quaternion).add(cam.position);
-      puffs.emit(f, new THREE.Vector3(0, -0.05, -0.5).applyQuaternion(cam.quaternion), { size: 0.12, grow: 3, life: 1.6, color: new THREE.Color(0.9, 0.92, 0.95), alpha: 0.28 * this.survival.breath, rise: 0.15, n: 3, spread: 0.08 });
+      const fog = this.scene.fog as THREE.Fog | THREE.FogExp2 | null;
+      this.breathFx.puff(this.survival.breath, fog ? fog.color : _breathTint, this.survival.winded);
     }
     // sky and light
     G.uWindStrength.value = 0.3 + 0.25 * Math.sin(G.uTime.value * 0.05) + this.weather.storm * 0.6;

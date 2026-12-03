@@ -11,6 +11,7 @@ import * as THREE from 'three';
 import { floatText } from '../float';
 import { objectiveUI } from '../objective';
 import { uiPrefs } from '../type';
+import { input } from '../../core/input';
 import { INK, INK_2, RED, Wob, face, paper, ink, inkWrap, hand } from './ink';
 
 export type SlipKind = 'objective' | 'step' | 'done' | 'toast' | 'thought' | 'note';
@@ -21,7 +22,7 @@ const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const SW = 0.104, SH = 0.044, CW = 720, CH = 304;
 interface Slip { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; t: number; dur: number; on: boolean; y: number; rot: number; seed: number; kind: SlipKind }
 
-class Slips {
+export class Slips {
   readonly group = new THREE.Group();
   private pool: Slip[] = [];
   private queue: { text: string; kind: SlipKind; kicker: string; dur: number }[] = [];
@@ -129,7 +130,7 @@ class Slips {
 
 // ---------------------------------------------------------------------------------------------- the prompt tag
 const TW = 0.07, TH = 0.032, TCW = 640, TCH = 292;
-class Tag {
+export class Tag {
   readonly group = new THREE.Group();
   private card: THREE.Mesh;
   private string: THREE.Line;
@@ -270,9 +271,20 @@ class Diegetic {
     g.updaters?.push(up);
     void uiPrefs;
   }
+  private jT = 0;
+  private peeking = false;
   private update(dt: number): void {
     const g = this.g;
     if (!g) return;
+    // hold J: the notebook at the notes (a tap still opens the Book; holding it puts the Book back and takes this out)
+    const P = (globalThis as { __pause?: { peek(on: boolean): void; open: boolean } }).__pause;
+    if (P && g.mode === 'walk' && input.held('KeyJ')) {
+      this.jT += dt;
+      if (this.jT > 0.42 && !this.peeking) { this.peeking = true; if (g.journal?.open) g.journal.toggle(); P.peek(true); }
+    } else {
+      this.jT = 0;
+      if (this.peeking) { this.peeking = false; P?.peek(false); }
+    }
     const walk = g.mode === 'walk' || g.mode === 'drive';
     const cine = !!document.querySelector('.cine.is-box') || !!g.cutscene;
     this.slips.update(dt, g.viewCam, walk && !cine);
