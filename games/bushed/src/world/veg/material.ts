@@ -16,6 +16,10 @@ import { marks } from '../marks';
 import { trample } from './trample';
 import { look, pixelPresentation } from '../../game/quality';
 
+/** r9-look: the ground colour a blade's root fades from (linear; about the terrain's re-tinted meadow layer, a shade
+ * darker: the soil between the stems) */
+export const GROUND_COL = { value: new THREE.Vector3(0.11, 0.128, 0.034) };
+
 export const TRAIL_N = 8;
 /** recent player positions (xyz) and age in seconds (w); maintained by GroundCover.update */
 export const TRAIL = { value: Array.from({ length: TRAIL_N }, () => new THREE.Vector4(0, -999, 0, 99)) };
@@ -54,7 +58,7 @@ uniform float uTime; uniform vec2 uWindDir; uniform float uWindStrength; uniform
 uniform vec3 uCamPos; uniform vec4 uPushers[${MAX_PUSHERS}]; uniform vec4 uTrail[${TRAIL_N}];
 uniform vec2 uFade; uniform float uTintAmt;
 uniform sampler2D uFlatMap; uniform vec3 uFlatWin; uniform sampler2D uMarksMap; uniform vec2 uMarksOrigin; uniform float uMarksSize;
-varying float vVegFade; varying vec3 vVegW; varying vec3 vVegN; varying vec3 vVegTint;
+varying float vVegFade; varying vec3 vVegW; varying vec3 vVegN; varying vec3 vVegTint; varying float vVegBase;
 float vegHv(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vegVNv(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(vegHv(i), vegHv(i + vec2(1, 0)), f.x), mix(vegHv(i + vec2(0, 1)), vegHv(i + vec2(1, 1)), f.x), f.y); }
@@ -124,6 +128,7 @@ const V_BEGIN = /* glsl */ `
   vec3 o = vM[3].xyz;
   vVegFade = distance(o.xz, uCamPos.xz);
   vec3 wp = (vM * vec4(transformed, 1.0)).xyz;
+  vVegBase = max(wp.y - o.y, 0.0); // r9-look: height above the root (blades fade from the ground's colour)
   vec3 off = vec3(0.0);
   vVegTint = vec3(1.0);
   #ifdef VEG_WIND
@@ -162,8 +167,8 @@ const V_BEGIN = /* glsl */ `
 
 const F_COMMON = /* glsl */ `
 uniform vec2 uFade; uniform float uWet; uniform float uSnow; uniform float uMoss; uniform float uTri; uniform float uTrans; uniform float uLichen;
-uniform sampler2D uMossMap;
-varying float vVegFade; varying vec3 vVegW; varying vec3 vVegN; varying vec3 vVegTint;
+uniform sampler2D uMossMap; uniform vec3 uVegSun; uniform vec3 uGroundCol;
+varying float vVegFade; varying vec3 vVegW; varying vec3 vVegN; varying vec3 vVegTint; varying float vVegBase;
 float vegIGN(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
 float vegH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vegVN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
@@ -201,7 +206,7 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
     Object.assign(sh.uniforms, {
       uTime: G.uTime, uWindDir: G.uWindDir, uWindStrength: G.uWindStrength, uGust: G.uGust, uCamPos: G.uCamPos,
       uPushers: G.uPushers, uTrail: TRAIL, uFade: fade, uWet: G.uWet, uSnow: G.uSnow, uMoss: moss, uTri: tri,
-      uMossMap: { value: mossTex }, uTrans: trans, uTintAmt: tint, uLichen: lichen,
+      uMossMap: { value: mossTex }, uTrans: trans, uTintAmt: tint, uLichen: lichen, uVegSun: G.uSunDir, uGroundCol: GROUND_COL,
       uFlatMap: { value: trample.texture }, uFlatWin: trample.uWin, uMarksMap: { value: marks.texture }, uMarksOrigin: marks.uOrigin, uMarksSize: marks.uSize,
     });
     let vs = sh.vertexShader;
@@ -286,16 +291,29 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
         #endif` : '';
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>${strokes}
         diffuseColor.rgb *= vVegTint;
+        {
+          // r9-look: one ground, not two worlds: the cards' green a little less saturated and warmer (toward the
+          // terrain's meadow layer, which is pulled the other way in terrain.ts), and every blade rooted in the
+          // ground's colour, fading to its own toward the tip
+          float vl = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+          diffuseColor.rgb = mix(vec3(vl), diffuseColor.rgb, 0.78) * vec3(1.06, 0.98, 0.86);
+          diffuseColor.rgb = mix(uGroundCol, diffuseColor.rgb, 0.3 + 0.7 * smoothstep(0.0, 0.2, vVegBase));
+        }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.95), step(0.7, uSnow * (0.5 + 0.6 * vVegN.y)));
         diffuseColor.rgb *= 1.0 - 0.2 * uWet;`);
       if (o.keepNormal !== false) {
         fs = fs.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
       }
+      // r9-look: plants light like the ground they stand on: the shading normal leans well toward up (the terrain's),
+      // so a sward is not brighter or darker than the soil beside it
+      fs = fs.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+        normal = normalize(mix(normal, normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz), 0.6));`);
+      // light through the leaves only against a low sun (golden hour), never a self-lit glow at noon
       fs = fs.replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
         #if NUM_DIR_LIGHTS > 0
         {
           float tt = pow(max(dot(-geometryViewDir, directLight.direction), 0.0), 3.0);
-          reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * (tt + 0.1) * uTrans;
+          reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * tt * uTrans * (1.0 - smoothstep(0.12, 0.45, uVegSun.y));
         }
         #endif`);
     }
@@ -303,7 +321,7 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
     if (isPlant) fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
     sh.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => `bushed-veg2:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}:${o.nearCap ? 1 : 0}`;
+  m.customProgramCacheKey = () => `bushed-veg3:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}:${o.nearCap ? 1 : 0}`;
   m.userData.fade = fade;
   return m;
 }

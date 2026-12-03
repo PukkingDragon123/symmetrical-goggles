@@ -67,6 +67,8 @@ const css = `
 #pause-veil { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #pause-veil.on { pointer-events: auto; }
 body.nb-up #hotbar, body.nb-up #hud-dot, body.nb-up .bobj, body.nb-up .bobjm, body.nb-up .ft.label { opacity: 0 !important; transition: opacity .35s; }
+/* r9-story: a conversation's words wait under the book (a choice, the line being said, the subtitles): hidden while it is up, back as it was when it is put away */
+body.nb-up #talk-choice, body.nb-up #talk-sub, body.nb-up #dg-sub, body.nb-up .cine__sub, body.nb-up .ft.speech, body.nb-up .ft.thought, body.nb-up .ft.toast, body.nb-up .cine-place { visibility: hidden !important; }
 #pause-vig { position: fixed; inset: 0; z-index: 39; pointer-events: none; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(6,5,4,0) 55%, rgba(6,5,4,.55)); }
 #pause-vig.on { opacity: 1; }
 `;
