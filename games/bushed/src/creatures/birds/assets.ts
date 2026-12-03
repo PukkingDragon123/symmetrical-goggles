@@ -1,11 +1,12 @@
 // Bird models: real rigged birds (tools/blender/birds_bugs, credits in CREDITS.md and
 // public/assets/models/creatures/birds/ATTRIBUTION.json), loaded once and cloned per bird (SkeletonUtils.clone: shared
 // geometry, material and clips; one skinned mesh = one draw call per bird).
-//   songbird.glb   one feathered small-bird rig worn by the chickadee, the Canada jay, and the flying doubles of the
+//   songbird.glb   one feathered small-bird rig worn by the chickadee, the Canada jay, the American robin (the flocks'
+//                  near robins, r8-wild) and the flying doubles of the
 //                  woodpecker and the grouse; each gets its own painted coat (coat_*.webp) and size
 //                  clips: idle, idle2, call, call2, eat, eat2, walk, fly, glide
 //   raven          the clean crow the goofus bird wears (cryptids/goofus.glb, "Crow" by Alexei Ostapenko, CC BY;
-//                  loaded read-only), 1.2x up and glossy blue-black: idle, look, peck, takeoff, fly, glide, land
+//                  loaded read-only), 1.2x up and blue-black with a soft sheen (r8: less plastic): idle, look, peck, takeoff, fly, glide, land
 //   woodpecker.glb a hairy woodpecker scan: idle, drum, peck, hitch (it clings to bark; it flies as the songbird double)
 //   grouse.glb     a ruffed grouse scan: idle, walk, drum, alert (it bursts away as the songbird double)
 //   loon.glb       a swimming common loon: idle (head turns)
@@ -16,7 +17,7 @@ import { crunchTexture } from '../../gfx/crunch';
 
 export type BirdKind = 'chickadee' | 'jay' | 'raven' | 'woodpecker' | 'grouse' | 'loon';
 /** a body: a model file worn at a size, optionally in another coat */
-export type BodyId = 'chickadee' | 'jay' | 'woodfly' | 'grousefly' | 'raven' | 'woodpecker' | 'grouse' | 'loon';
+export type BodyId = 'chickadee' | 'jay' | 'woodfly' | 'grousefly' | 'raven' | 'woodpecker' | 'grouse' | 'loon' | 'robin';
 
 interface BodySpec {
   file: string; coat?: string; scale: number;
@@ -33,10 +34,12 @@ const BASE = 'assets/models/creatures/birds/';
 export const BODY: Record<BodyId, BodySpec> = {
   // the source robin is 10.9 cm bill to tail
   chickadee: { file: 'songbird.glb', coat: 'coat_chickadee.webp', scale: 1.2, lift: 0.0095, rough: 0.85 },
+  // r8-wild: the American robin the flocks' near robins wear (25 cm; the long tail)
+  robin: { file: 'songbird.glb', coat: 'coat_robin.webp', scale: 1.95, lift: 0.0095, bones: [['Tail_1', 1, 1.1, 1]], rough: 0.85 },
   jay: { file: 'songbird.glb', coat: 'coat_jay.webp', scale: 2.55, lift: 0.0095, bones: [['Tail_1', 1, 1.35, 1], ['Head', 1.08, 1.08, 1.08]], rough: 0.9 },
   woodfly: { file: 'songbird.glb', coat: 'coat_woodpecker.webp', scale: 2.1, lift: 0.0095, bones: [['Tail_1', 1, 1.2, 1]], rough: 0.8 },
   grousefly: { file: 'songbird.glb', coat: 'coat_grouse.webp', scale: 3.9, lift: 0.0095, bones: [['Tail_1', 1.3, 1.3, 1.3]], rough: 0.9 },
-  raven: { file: 'assets/models/creatures/cryptids/goofus.glb', scale: 1.2, lift: 0, rough: 0.36, tint: [0.62, 0.68, 0.86], alias: { idle2: 'look', eat: 'peck', eat2: 'peck', call: 'look', call2: 'look', caw: 'look' } },
+  raven: { file: 'assets/models/creatures/cryptids/goofus.glb', scale: 1.2, lift: 0, rough: 0.5, tint: [0.62, 0.68, 0.86], alias: { idle2: 'look', eat: 'peck', eat2: 'peck', call: 'look', call2: 'look', caw: 'look' } },
   woodpecker: { file: 'woodpecker.glb', scale: 1, lift: 0, rough: 0.85 },
   grouse: { file: 'grouse.glb', scale: 1, lift: 0, rough: 0.9 },
   loon: { file: 'loon.glb', scale: 1, lift: 0, rough: 0.55 },

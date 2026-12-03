@@ -485,7 +485,20 @@ def build(kind):
     m = o.modifiers.new('Armature', 'ARMATURE'); m.object = ao
     for pb in ao.pose.bones:
         pb.rotation_mode = 'QUATERNION'
-    # re-ground: the lowest foot on 0
+    # re-ground: the lowest foot on 0 (straightening a crouched model's legs into the base stance pushes the feet
+    # below the ground; a straight-legged one can end up standing above it). The tail is left out.
+    print(kind, 'matrices identity', ao.matrix_world == Matrix.Identity(4), o.matrix_world == Matrix.Identity(4), 'parent', o.parent and o.parent.name)
+    tg = {o.vertex_groups[b].index for b in R['tail'] if b in o.vertex_groups}
+    zs = [v.co.z for v in o.data.vertices if v.groups and max(v.groups, key=lambda g: g.weight).group not in tg]
+    dz = -min(zs)
+    o.data.transform(Matrix.Translation((0, 0, dz)))
+    bpy.ops.object.select_all(action='DESELECT')
+    ao.select_set(True); bpy.context.view_layer.objects.active = ao
+    bpy.ops.object.mode_set(mode='EDIT')
+    for eb in ao.data.edit_bones:
+        eb.head.z += dz; eb.tail.z += dz
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print(kind, 're-ground dz', round(dz, 4))
     return ao, o, acts
 
 

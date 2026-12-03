@@ -97,6 +97,7 @@ export class Game {
   private frameNo = 0;
   private models = new Map<string, THREE.Object3D>();
   private reading: THREE.Object3D | null = null;
+  private readAt = -1; // r8-qa: the clock when it was picked up (the E or click that opened it must not also close it)
   flashlight: THREE.SpotLight;
   flashOn = false;
   private breathT = 0;
@@ -306,6 +307,7 @@ export class Game {
     m.position.set(0, -0.03, -0.3);
     m.rotation.set(-0.12, 0, 0.03);
     this.reading = m;
+    this.readAt = G.uTime.value; // r8-qa
     const a = this.arms as unknown as { setHeld(k: string, o?: THREE.Object3D, opts?: unknown): void } | null;
     if (a) a.setHeld('read', m, { own: false }); else this.view.add(m);
     this.sound('paper_rustle', undefined, 0.7);
@@ -538,7 +540,9 @@ export class Game {
       if (input.pressed('KeyH')) j.headlights = !j.headlights;
       if (input.pressed('Tab') && this.phone) this.phone.toggle(); // r7-opening: the phone off the dash and back
     }
-    if (this.reading && (input.pressed('Mouse0') || input.pressed('KeyE') || input.pressed('Escape') || input.pressed('Tab'))) {
+    // r8-qa: not in the frame it was opened (hands.update above handles the same E/click: a note, a letter read with E
+    // used to close in the very frame it opened, so it was never seen)
+    if (this.reading && G.uTime.value > this.readAt && (input.pressed('Mouse0') || input.pressed('KeyE') || input.pressed('Escape') || input.pressed('Tab'))) {
       this.reading.removeFromParent(); this.reading = null; this.sound('paper_rustle', undefined, 0.5, 1.1);
       const cur = this.hands.heldItem; this.hands.equip(null); if (cur && ITEMS[cur]) this.hands.equip(cur);
       input.endFrame();

@@ -182,6 +182,15 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   game.take('axe_old');
   const block = anchorPos(game, 'chopping_block', new THREE.Vector3(SPOTS.woodyard.x, heightAt(SPOTS.woodyard.x, SPOTS.woodyard.z) + 0.55, SPOTS.woodyard.z));
   const axeInBlock = game.axeInBlock(block);
+  // r8-qa: the block's hit volume (a little larger than the block) takes the ray before the axe head buried in it, so
+  // E at the objective's marker said "Chopping block"; while the axe is in it, the block hands you the axe
+  const blockIt = game.cabin?.group.getObjectByName('hit_block')?.userData.__interact as DoorIt | undefined;
+  const axeIt = axeInBlock?.userData.__interact as DoorIt | undefined;
+  const blockLabel = blockIt?.label, blockUse = blockIt?.use;
+  if (blockIt && blockLabel && blockUse && axeIt) {
+    blockIt.label = (c) => (axeInBlock?.parent ? 'Pull the axe out' : blockLabel.call(blockIt, c));
+    blockIt.use = (c) => (axeInBlock?.parent ? axeIt.use(c) : blockUse.call(blockIt, c));
+  }
   const kitSteps = [
     { id: 'matches', text: 'Matches, in the table drawer', done: game.owns('matches') },
     { id: 'axe', text: 'His axe, stuck in the chopping block', done: game.owns('axe_old') },
@@ -197,6 +206,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     return game.owns('axe_old') && (game.owns('matches') || !box);
   });
   axeInBlock?.removeFromParent();
+  if (blockIt && blockLabel && blockUse) { blockIt.label = blockLabel; blockIt.use = blockUse; } // r8-qa
   completeObjective();
   think('Right. A little spruce with orange tape, behind the shed.', 4);
   game.flagIntroTree();

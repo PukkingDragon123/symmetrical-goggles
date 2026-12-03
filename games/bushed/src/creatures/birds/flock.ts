@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { FlockMesh } from './flockmesh';
 import { FLOCK_SPECIES, type BirdSpecies } from './flockspecies';
+import { Body, loadBodies, type BodyId } from './assets';
 import type { BirdWorld } from './index';
 
 const TAU = Math.PI * 2;
@@ -74,6 +75,14 @@ class Agent {
 }
 
 const CALL_GAP = 0.12;
+// round 8 (r8-wild): the flock birds most often seen up close wear the real rigged bodies within NEAR_BODY m (the
+// instanced, shader-flapped bird beyond): the crow the goofus bird's crow ("Crow", Alexei Ostapenko, CC BY), the robin
+// the songbird rig in an American robin coat. k: the body's size on the instanced bird's (matched side by side);
+// flap: the fly clip's time scale (the instanced wingbeat)
+const NEAR_BODY: Partial<Record<string, { id: BodyId; k: number; flap: number }>> = {
+  crow: { id: 'raven', k: 0.65, flap: 1.7 }, robin: { id: 'robin', k: 1, flap: 10 / 1.5 },
+};
+const NEAR_BODY_M = 14, NEAR_BODY_MAX = 8;
 
 export class Flocks {
   readonly object = new THREE.Group();
@@ -94,8 +103,19 @@ export class Flocks {
   /** events: 'flush', 'mob', 'catch', 'call', 'dive', 'slap' with { who, pos } */
   onEvent: ((ev: string, d: { who: string; pos: THREE.Vector3 }) => void) | null = null;
   private world: FlockWorld | null = null;
+  /** r8-wild: near birds in real bodies (agent -> body), spare bodies per model */
+  private near = new Map<Agent, Body>();
+  private nearSeen = new Set<Agent>();
+  private bodyPool = new Map<BodyId, Body[]>();
+  private bodiesOk = false;
+  private dt = 0;
+  private release = (b: Body, a: Agent): void => {
+    if (this.nearSeen.has(a)) return;
+    this.near.delete(a); this.object.remove(b.root); this.bodyPool.get(b.id)?.push(b);
+  };
 
   constructor() {
+    loadBodies(['raven', 'robin']).then(() => { this.bodiesOk = true; }, () => { /* the instanced birds stay */ });
     this.object.name = 'Flocks';
     const cap: Record<string, number> = { siskin: 48, grosbeak: 28, junco: 24, waxwing: 36, robin: 8, crow: 14, hawk: 3, owl: 2, heron: 3, merganser: 3, merganser_m: 8, duckling: 20, mallard: 8, hummer: 4 };
     for (const [id, s] of Object.entries(FLOCK_SPECIES)) {
@@ -387,6 +407,7 @@ export class Flocks {
       const ddt = dt + a.far; a.far = 0;
       this.think(a, w, ddt);
     }
+    this.dt = dt;
     this.draw(w);
   }
 
@@ -855,8 +876,39 @@ export class Flocks {
       const d = Math.hypot(a.pos.x - P.x, a.pos.z - P.z);
       if (d > 150) continue;
       // a perched bird sits 'on' its perch: the model's feet are its origin
+      if (d < NEAR_BODY_M && this.bodiesOk && this.wearBody(a)) continue;
       a.fm.add(a.pos.x, a.pos.y, a.pos.z, a.yaw, a.pitch, a.roll, a.scale, a.phase, a.fold, a.hy, a.hp, a.amp, a.lift, 0, 0);
     }
     for (const m of this.meshes.values()) m.end();
+    // bodies of birds gone out of range (or away) go back to the spares
+    this.near.forEach(this.release);
+    this.nearSeen.clear();
+  }
+  /** r8-wild: draw a near crow or robin as its real rigged body: placed like the instanced bird, clip from its state */
+  private wearBody(a: Agent): boolean {
+    const nb = NEAR_BODY[a.sp.id];
+    if (!nb) return false;
+    let b = this.near.get(a);
+    if (!b) {
+      if (this.near.size >= NEAR_BODY_MAX) return false;
+      let pool = this.bodyPool.get(nb.id);
+      if (!pool) { pool = []; this.bodyPool.set(nb.id, pool); }
+      b = pool.pop() ?? new Body(nb.id);
+      b.root.rotation.order = 'YXZ';
+      this.near.set(a, b); this.object.add(b.root);
+    }
+    this.nearSeen.add(a);
+    b.root.position.copy(a.pos);
+    b.root.rotation.set(a.pitch, a.yaw, a.roll);
+    b.root.scale.setScalar(a.scale * nb.k);
+    const s = a.state;
+    if (s === 'perch' || s === 'ground') {
+      if (a.hp > 0.6 && b.has('eat')) b.play('eat', 0.2);
+      else if (s === 'ground' && a.vel.lengthSq() > 0.04 && b.has('walk')) b.play('walk', 0.15, 1.5);
+      else b.play('idle', 0.3);
+    } else if (a.amp > 0.12 || s === 'hover') b.play('fly', 0.12, nb.flap);
+    else b.play('glide', 0.25);
+    b.update(this.dt);
+    return true;
   }
 }
