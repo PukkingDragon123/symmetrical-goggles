@@ -108,7 +108,7 @@ export function buildGlasses(spec: Glasses, f: GlassesFit, headJ: THREE.Vector3)
   grp.name = 'glasses';
   const reading = !!spec.chain || spec.kind === 'round';
   const frameMat = shared('glasses:frame:' + spec.col.join(','), () => new THREE.MeshStandardMaterial({ color: css(spec.col), metalness: 1, roughness: 0.32 }));
-  const lensMat = shared('glasses:lens', () => new THREE.MeshStandardMaterial({ color: 0xdfe8ea, metalness: 0.0, roughness: 0.03, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 2.2 }));
+  const lensMat = shared('glasses:lens', () => new THREE.MeshStandardMaterial({ color: 0xdfe8ea, metalness: 0.0, roughness: 0.03, transparent: true, opacity: 0.12, depthWrite: false, envMapIntensity: 0.8 })); // r8-humans: less sky in the lenses (they read as white eyes in daylight)
   // lenses: small ovals in front of the eyes (readers sit low, down the nose)
   const w = reading ? 0.0205 : 0.023, h = reading ? 0.0135 : 0.017;
   const drop = reading ? 0.0075 : 0.002;

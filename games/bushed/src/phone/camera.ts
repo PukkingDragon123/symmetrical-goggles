@@ -167,8 +167,8 @@ export class CameraApp {
       g.drawImage(this.lastThumb, 0, this.lastThumb.height * 0.2, this.lastThumb.width, this.lastThumb.width * 1.1, 40, h - 136, 66, 72);
       g.restore();
     }
-    g.fillStyle = '#f2ead6'; g.font = '500 20px Fredoka, sans-serif';
-    g.fillText('Clic · photo    Molette · zoom', w / 2, top + 44);
+    g.fillStyle = '#f2ead6'; g.font = '500 28px Fredoka, sans-serif'; // r8-story: hints at 28 canvas px (about 11 CSS px at 768p)
+    g.fillText('Clic · photo    Molette · zoom', w / 2, top + 46);
     g.textAlign = 'left';
     if (this.toast > 0) {
       g.globalAlpha = Math.min(1, this.toast);
@@ -219,7 +219,7 @@ export class GalleryApp {
       g.fillStyle = '#f2ead6'; g.font = '500 24px Fredoka, sans-serif';
       const hr = p.hour;
       g.fillText(`${p.where} · jour ${p.day + 1}, ${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.floor((hr % 1) * 60)).padStart(2, '0')}`, 20, h - 70);
-      g.fillStyle = '#a89c84'; g.font = '400 20px Fredoka, sans-serif';
+      g.fillStyle = '#b4a890'; g.font = '500 28px Fredoka, sans-serif'; // r8-story: the hint at 28 canvas px
       g.fillText(`${this.sel + 1} / ${list.length}    ← →  ·  clic droit: grille`, 20, h - 36);
       return;
     }

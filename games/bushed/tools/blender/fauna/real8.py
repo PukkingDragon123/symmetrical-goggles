@@ -163,9 +163,10 @@ LM = {
                            [(-0.24, 0.32), (-0.22, 0.188), (-0.182, 0.054), (-0.23, 0.01)]],
                     hind=[[(0.163, 0.36), (0.12, 0.22), (0.15, 0.04), (0.07, 0.01)],
                           [(0.163, 0.36), (0.2, 0.22), (0.24, 0.05), (0.17, 0.01)]]),
-    'beaver': dict(tail_keep=True, stretch=(1.22, 0.85), coat=(0.56, 0.47, 0.42), rough=0.6, scale=0.9 / 0.36, nose=(-0.495, 0.276), skull=(-0.303, 0.32), pelvis=(0.07, 0.25), chest=(-0.12, 0.25),
+    'beaver': dict(tail_keep=True, stretch=(1.22, 0.85),
+                   tail_lift=0.07, paddle=dict(cut=0.285, y0=0.21, y1=0.52, x0=0.0, w=0.072, t0=0.028, t=0.012, z0=0.10, z1=0.026), coat=(0.56, 0.47, 0.42), rough=0.6, scale=0.9 / 0.36, nose=(-0.495, 0.276), skull=(-0.303, 0.32), pelvis=(0.07, 0.25), chest=(-0.12, 0.25),
                    back=[(-0.02, 0.28)], neck=[(-0.24, 0.29)],
-                   tail=[(0.196, 0.109), (0.34, 0.061), (0.483, 0.038)],
+                   tail=[(0.196, 0.108), (0.36, 0.03), (0.515, 0.026)],
                    front=[[(-0.217, 0.167), (-0.255, 0.09), (-0.303, 0.042), (-0.38, 0.027)]],
                    hind=[[(0.033, 0.196), (-0.035, 0.119), (0.013, 0.023), (-0.092, 0.008)]]),
     'chipmunk': dict(scale=0.2 / 0.72, nose=(-0.495, 0.613), skull=(-0.24, 0.565), pelvis=(0.03, 0.22), chest=(-0.11, 0.44),
@@ -220,6 +221,79 @@ def map_chain(base_pts, anchors, new_anchor_pts):
     return out
 
 
+def paddle(o, P):
+    """the beaver's tail: the source's thin, curled tail cut off past its furry root and replaced with a broad, flat,
+    scaly paddle lying on the ground behind (prep units: forward -y, length 1, feet at 0). It gets its own material
+    and scale texture ('paddle'), packed into a strip of the atlas."""
+    print('paddle: object matrix identity', o.matrix_world == Matrix.Identity(4))
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    cut = [v for v in bm.verts if v.co.y > P['cut']]
+    print('paddle: cut', len(cut), 'verts')
+    bmesh.ops.delete(bm, geom=cut, context='VERTS')
+    bm.to_mesh(o.data); bm.free()
+    y0, y1, x0 = P['y0'], P['y1'], P['x0']
+    us = [0, 0.07, 0.14, 0.22, 0.30, 0.38, 0.46, 0.55, 0.64, 0.72, 0.80, 0.87, 0.93, 0.97]
+    NS = 8
+    sstep = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(min(1.0, max(0.0, (x - a) / (b - a))))
+    def hw(u):
+        e = 0.42 + 0.58 * math.sin(math.pi / 2 * u / 0.55) if u <= 0.55 else math.sqrt(max(0.0, 1 - ((u - 0.55) / 0.45) ** 2))
+        return P['w'] * e
+    ht = lambda u: P['t0'] + (P['t'] - P['t0']) * sstep(0, 0.3, u)
+    zc = lambda u: P['z0'] + (P['z1'] - P['z0']) * sstep(0, 0.35, u)
+    verts, faces, fuv = [], [], []
+    for u in us:
+        for k in range(NS):
+            th = math.tau * k / NS
+            verts.append((x0 + hw(u) * math.cos(th), y0 + (y1 - y0) * u, zc(u) + ht(u) * math.sin(th)))
+    tip = len(verts); verts.append((x0, y1, zc(1.0)))
+    def uvof(u, k, half):   # top half (k 0..4) on the strip's left, bottom half (k 4..8) on its right
+        return (0.5 * u + 0.5 * half, (k - 4 * half) / 4)
+    for i in range(len(us) - 1):
+        for k in range(NS):
+            half = 0 if k < 4 else 1
+            a, b = i * NS + k, i * NS + (k + 1) % NS
+            c, d = (i + 1) * NS + (k + 1) % NS, (i + 1) * NS + k
+            faces.append((a, d, c, b))   # outward (counter-clockwise seen from outside)
+            fuv.append({a: uvof(us[i], k, half), d: uvof(us[i + 1], k, half), c: uvof(us[i + 1], k + 1, half), b: uvof(us[i], k + 1, half)})
+    last = (len(us) - 1) * NS
+    for k in range(NS):
+        half = 0 if k < 4 else 1
+        faces.append((last + k, tip, last + (k + 1) % NS))
+        fuv.append({last + k: uvof(us[-1], k, half), tip: uvof(1.0, k + 0.5, half), last + (k + 1) % NS: uvof(us[-1], k + 1, half)})
+    me = bpy.data.meshes.new('paddle'); me.from_pydata(verts, [], faces); me.update()
+    pb = bmesh.new(); pb.from_mesh(me); bmesh.ops.recalc_face_normals(pb, faces=pb.faces[:]); pb.to_mesh(me); pb.free()
+    uvl = me.uv_layers.new(name=o.data.uv_layers.active.name)
+    for poly, uv in zip(me.polygons, fuv):   # by vertex: the normal fix may have reversed a face's loops
+        for li in poly.loop_indices:
+            uvl.data[li].uv = uv[me.loops[li].vertex_index]
+    # the scale texture: a lattice of rounded, overlapping scales, dark grey-brown, the furry root fading in
+    TW, TH = 1024, 128
+    X, Y = np.meshgrid((np.arange(TW) + 0.5) / TW, (np.arange(TH) + 0.5) / TH)
+    U = np.where(X < 0.5, X * 2, X * 2 - 1)
+    a = U * 22 + Y * 3; b = U * 22 - Y * 3
+    ga, gb = a - np.floor(a), b - np.floor(b)
+    e = np.minimum(np.minimum(ga, 1 - ga), np.minimum(gb, 1 - gb))   # 0 on a groove, 0.5 mid-scale
+    sh = np.clip(e / 0.18, 0, 1)
+    rng = np.random.default_rng(7)
+    n = rng.normal(0, 0.018, (TH, TW))
+    base = np.array([0.21, 0.185, 0.165]); groove = np.array([0.085, 0.072, 0.064]); hi = np.array([0.31, 0.28, 0.25])
+    col = groove + (base - groove) * sh[..., None] + (hi - base) * (np.clip((e - 0.2) / 0.3, 0, 1) * (ga > 0.5))[..., None]
+    col = col + n[..., None]
+    fur = np.array([0.24, 0.14, 0.085]); fk = 1 - np.clip((U - 0.05) / 0.08, 0, 1)
+    col = col * (1 - fk[..., None]) + fur * fk[..., None]
+    px = np.concatenate([np.clip(col, 0, 1), np.ones((TH, TW, 1))], axis=2).astype(np.float32)
+    img = bpy.data.images.new('paddle_col', TW, TH, alpha=True); img.pixels.foreach_set(px.ravel())
+    m = bpy.data.materials.new('paddle'); m.use_nodes = True
+    tn = m.node_tree.nodes.new('ShaderNodeTexImage'); tn.image = img
+    m.node_tree.links.new(tn.outputs['Color'], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    me.materials.append(m)
+    po = bpy.data.objects.new('paddle', me); bpy.context.scene.collection.objects.link(po)
+    bpy.ops.object.select_all(action='DESELECT')
+    po.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.join()
+    print('paddle: faces', len(faces), 'materials', [s_.material.name for s_ in o.material_slots])
+
+
 def build(kind):
     S, L = SPEC[kind], LM[kind]
     R = RIGS[S['base']]
@@ -249,6 +323,8 @@ def build(kind):
     o = dst.objects[0]; bpy.context.scene.collection.objects.link(o)
     for x in bms:
         bpy.data.objects.remove(x, do_unlink=True)
+    if L.get('paddle'):
+        paddle(o, L['paddle'])
     s = L['scale']
     sy, sz = L.get('stretch', (1.0, 1.0))   # the beaver: a longer, lower body than the hunched source
     o.data.transform(Matrix.Diagonal((s, s * sy, s * sz, 1.0)))
@@ -469,6 +545,10 @@ if STAGE == 'build':
         S = SPEC[k]
         ao, o, acts = build(k)
         R = RIGS[S['base']]
+        if LM[k].get('paddle'):   # the bear's clips swing its tail down; a beaver's paddle lies on the ground (beasts.ts sways it)
+            for a in acts:
+                for fc in [fc for fc in a.fcurves if any(f'"{b}"' in fc.data_path for b in R['tail'])]:
+                    a.fcurves.remove(fc)
         nat = measure(ao, acts, R)
         print(k, 'NAT', json.dumps(nat))
         ao.animation_data.action = None
@@ -483,7 +563,10 @@ if STAGE == 'build':
         coat = LM[k].get('coat')
         # the beaver's coat: the source's ginger darkened to a wet, dark chestnut, a little glossy
         recolor = {mn: (lambda a, c=coat: np.concatenate([np.clip(a[..., :3] * np.array(c, np.float32), 0, 1), a[..., 3:]], axis=2))} if coat else None
-        mat = C.atlas([o], {mn: (0, 0, tex, tex)}, (tex, tex), os.path.join(WORK, '_tex'), k, rough={mn: LM[k].get('rough', 0.92)}, normals=True, recolor=recolor)
+        layout, rough = {mn: (0, 0, tex, tex)}, {mn: LM[k].get('rough', 0.92)}
+        if LM[k].get('paddle'):   # the beaver's scaly paddle in a strip along the top of the atlas
+            layout = {mn: (0, 0, tex, tex - 128), 'paddle': (0, tex - 128, tex, 128)}; rough['paddle'] = 0.5
+        mat = C.atlas([o], layout, (tex, tex), os.path.join(WORK, '_tex'), k, rough=rough, normals=True, recolor=recolor)
         tris = C.finish_mesh(o, mat, 1.0)
         C.limit_weights(o)
         lo, hi = C.bbox([o])

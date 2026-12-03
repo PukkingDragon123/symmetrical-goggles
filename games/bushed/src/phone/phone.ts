@@ -449,8 +449,10 @@ export class Phone {
       g.fillStyle = '#f6ecd2'; g.font = '500 21px Fredoka, sans-serif';
       g.fillText(a.name, x, y + s / 2 + 30);
     });
-    g.font = '400 20px Fredoka, sans-serif'; g.fillStyle = 'rgba(246,236,210,0.85)';
-    g.fillText('molette / ← → choisir · clic ouvrir · Tab ranger', W / 2, H - 40);
+    // r8-story: the hints at 28 canvas px (about 11 CSS px on a 768p screen), on two lines
+    g.font = '500 28px Fredoka, sans-serif'; g.fillStyle = 'rgba(246,236,210,0.9)';
+    g.fillText('molette / ← → choisir · clic ouvrir', W / 2, H - 80);
+    g.fillText('Tab ranger', W / 2, H - 42);
     g.textAlign = 'left';
   }
 
@@ -479,6 +481,7 @@ export class Phone {
       mail: ['Boîte de réception: 0', 'Envoi en attente: 1'],
     };
     (extra[app] ?? []).forEach((l, i) => g.fillText(l, W / 2, 660 + i * 36));
+    g.font = '500 28px Fredoka, sans-serif'; // r8-story: the hint at 28 canvas px (about 11 CSS px at 768p)
     g.fillText('clic droit · retour', W / 2, H - 50);
     g.textAlign = 'left';
   }

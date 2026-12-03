@@ -272,7 +272,7 @@ export class Sweep {
     const c = this.game.camera as THREE.PerspectiveCamera;
     const f0 = c.fov;
     if (pos && look) { c.position.copy(pos); c.lookAt(look); if (fov) { c.fov = fov; c.updateProjectionMatrix(); } c.updateMatrixWorld(true); G.uCamPos.value.copy(pos); }
-    this.rnd(); this.rnd();   // (twice: no motion blur from the jump)
+    this.rnd();
     const img = this.game.R.gl.domElement.toDataURL('image/jpeg', q);
     if (fov) { c.fov = f0; c.updateProjectionMatrix(); }
     return img;

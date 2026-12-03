@@ -12,10 +12,19 @@ const CSS = `
 .cine__bar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; transform: scaleY(0); transition: transform 1.3s var(--ease); }
 .cine__bar.t { top: 0; transform-origin: top; } .cine__bar.b { bottom: 0; transform-origin: bottom; }
 .cine.is-box .cine__bar { transform: scaleY(1); }
-.cine__sub { position: absolute; left: 50%; bottom: calc(var(--bar) * 0.5); transform: translate(-50%, 50%); width: min(84vw, 980px);
+/* r8-story: the subtitle sits in the bottom bar, centred in it while it fits and growing upward from a safe margin when
+   it doesn't (a small window: never off the bottom); at most two lines (subtitle() shrinks and widens a longer one) */
+.cine__sub { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(max(84vw, 100vw - 120px), 980px);
+  min-height: var(--bar); box-sizing: border-box; padding: 4px 0 max(6px, env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
   text-align: center; font-size: clamp(15px, 1.05vw + 8px, 24px); line-height: 1.35; letter-spacing: 0.4px;
   text-shadow: 0 2px 0 rgba(0,0,0,.9), 0 0 8px rgba(0,0,0,.7); opacity: 0; transition: opacity .6s ease; }
-.cine:not(.is-box) .cine__sub { bottom: 9vh; transform: translate(-50%, 0); }
+.cine__tx { display: block; max-width: 100%; }
+.cine__sub.is-long { width: min(96vw, 1120px); }
+.cine__sub.is-long .cine__tx { font-size: .86em; }
+.cine:not(.is-box) .cine__sub { bottom: 9vh; min-height: 0; padding: 0; }
+@media (max-width: 960px) { .cine.is-box .cine__skip { bottom: auto; top: calc(var(--bar) * 0.5 - 15px); } }
+@media (max-height: 560px) { .cine.is-box .cine__who { display: inline; margin-right: .9em; } }
 .cine__sub.is-on { opacity: 1; }
 .cine__sub .w { opacity: 0; display: inline-block; transform: translateY(3px); animation: cine-w .55s var(--ease) forwards; animation-delay: calc(var(--i) * 45ms); }
 .cine__who { display: block; font-size: 0.62em; letter-spacing: 0.32em; text-transform: uppercase; color: #c9a86a; opacity: .8; margin-bottom: .25em; }
@@ -61,6 +70,12 @@ function spans(text: string, cls: 'w' | 'l'): string {
   let i = 0;
   const parts = cls === 'w' ? text.split(/(\s+)/) : [...text];
   return parts.map((p) => (/^\s+$/.test(p) ? (cls === 'l' ? '&nbsp;' : ' ') : `<span class="${cls}" style="--i:${i++}">${esc(p)}</span>`)).join('');
+}
+/** r8-story: how many lines a subtitle's words wrap to (one layout read when a line is set, not per frame) */
+function subLines(sub: HTMLElement): number {
+  let n = 0, top = -1e9;
+  for (const w of sub.querySelectorAll<HTMLElement>('.cine__tx .w')) if (w.offsetTop > top + 2) { n++; top = w.offsetTop; }
+  return n;
 }
 
 let css = false;
@@ -126,7 +141,10 @@ class CineUI {
     if (this.closed || !this.ensure()) return;
     clearTimeout(this.subT);
     const show = () => {
-      this.subEl.innerHTML = (who ? `<span class="cine__who">${esc(who)}</span>` : '') + spans(text, 'w');
+      // r8-story: the words in their own block (the sub is a flex column), and a line that wraps past two shrinks and widens
+      this.subEl.classList.remove('is-long');
+      this.subEl.innerHTML = `<span class="cine__tx">${who ? `<span class="cine__who">${esc(who)}</span>` : ''}${spans(text, 'w')}</span>`;
+      if (subLines(this.subEl) > 2) this.subEl.classList.add('is-long');
       void this.subEl.offsetWidth;
       this.subEl.classList.add('is-on');
       if (dur > 0) this.subT = window.setTimeout(() => this.clearSub(), dur * 1000);

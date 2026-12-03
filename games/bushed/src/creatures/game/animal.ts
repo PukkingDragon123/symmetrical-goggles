@@ -592,9 +592,10 @@ export class GameAnimal {
     // round 8: a whitetail carries its neck up and its head level (the source's idle and walk let both sag, which
     // read as sick); grazing, lying and dying keep the clip's own neck
     if (this.species === 'deer') {
-      const up = clip === 'idle' || clip === 'walk' || clip === 'limp' || clip === 'trot' || clip === 'alert' ? (clip === 'alert' ? 0.4 : 1) : 0;
+      // how far each clip's neck comes up (the source idle hangs its head near the knees; its walk is nearly right)
+      const up = clip === 'idle' ? 1 : clip === 'limp' ? 0.6 : clip === 'walk' ? 0.35 : clip === 'trot' ? 0.3 : clip === 'alert' ? 0.15 : 0;
       a.carry = damp(a.carry, up, 3, dt);
-      if (a.carry > 0.01) { b.turn(B('neck1'), AX.x, -0.34 * a.carry); b.turn(B('neck2'), AX.x, -0.12 * a.carry); b.turn(B('head'), AX.x, 0.3 * a.carry); }
+      if (a.carry > 0.01) { b.turn(B('neck1'), AX.x, -0.95 * a.carry); b.turn(B('neck2'), AX.x, -0.25 * a.carry); b.turn(B('head'), AX.x, -0.12 * a.carry); }
     }
     b.turn(B('neck2'), AX.y, a.lookYaw * 0.35); b.turn(B('head'), AX.y, a.lookYaw * 0.5);
     b.turn(B('head'), AX.x, -a.lookPitch * 0.5);

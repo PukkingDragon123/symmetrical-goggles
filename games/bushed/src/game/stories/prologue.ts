@@ -144,12 +144,24 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   if (doorObj) { doorObj.add(note); note.position.set(0, 0.15, 0.06); note.rotation.set(0, 0, 0.04); } else game.scene.add(note);
   let read = false;
   prologue.note = note;
-  registerInteractable(note, { kind: 'paper', label: () => 'Read his note', use: () => { game.readPaper(RAY_NOTE, 42); read = true; } });
+  const readNote = () => { game.readPaper(RAY_NOTE, 42); read = true; };
+  registerInteractable(note, { kind: 'paper', label: () => 'Read his note', use: readNote });
+  // r8-qa: the door's invisible hit slab stands 2 cm proud of the leaf, so it always took the ray before the note
+  // pinned on it: E said "Open the door", swung the note away inside and the beat could not be finished. Until the
+  // note is read, the door itself reads it (then it is a door again).
+  type DoorIt = { label: (c: unknown) => string; use: (c: unknown) => void };
+  const doorIt = doorObj?.userData.interactable as DoorIt | undefined;
+  const doorLabel = doorIt?.label, doorUse = doorIt?.use;
+  if (doorIt && doorLabel && doorUse) {
+    doorIt.label = (c) => (read ? doorLabel.call(doorIt, c) : 'Read his note');
+    doorIt.use = (c) => (read ? doorUse.call(doorIt, c) : readNote());
+  }
   setObjective({ id: 'intro:note', kicker: 'Lot 14, Rang 4', text: 'Read the note pinned to the door', target: note, reach: 1.2 });
   await d.either(() => read, 60);
   if (!read) think('There\'s a note on the door. His hand.', 3);
   await d.until(() => read);
   await d.until(() => !(game as unknown as { reading?: unknown }).reading);
+  if (doorIt && doorLabel && doorUse) { doorIt.label = doorLabel; doorIt.use = doorUse; }
   completeObjective();
   unregisterInteractable(note);
   note.removeFromParent();

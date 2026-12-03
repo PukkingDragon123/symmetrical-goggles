@@ -75,7 +75,8 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .ui-bleed { animation-duration: .01s; } .ui-flk { animation: none; } }
 /* the cinematics' words (src/game/cinematic/overlay.ts): subtitles, the title card, chapter cards, the skip ring */
 body .cine, body .chcard { font-family: var(--ui-display); -webkit-font-smoothing: antialiased; color: var(--ui-ink); }
-body .cine__sub { text-shadow: var(--ui-shadow); letter-spacing: .01em; font-weight: 600; font-size: calc(21 * var(--ui-u)); line-height: 1.3; }
+body .cine__sub { text-shadow: var(--ui-shadow); letter-spacing: .01em; font-weight: 600; line-height: 1.3;
+  font-size: max(12px, min(calc(21 * var(--ui-u)), calc(var(--bar, 12.5vh) * .32))); } /* r8-story: two lines fit the bar in a small window */
 body .cine__sub .w { transform: none; animation-name: ui-bleed; animation-duration: 1s; }
 body .cine__who { font-family: var(--ui-serif); font-variant: normal; text-transform: uppercase; letter-spacing: var(--ui-track); font-size: max(9px, calc(9.5 * var(--ui-u))); font-weight: 500;
   color: var(--ui-accent-ink); opacity: .95; margin-bottom: .55em; }

@@ -484,7 +484,10 @@ export class Game {
     hud.fadeTo(true, 3);
     this.mode = 'cutscene';
     setTimeout(() => {
-      this.hour = 7.5; this.day++;
+      // r8-qa: before 7:30 it is still the same day (the midnight roll already ran newDay); after, the next day starts
+      // here with its weather and contract deadlines, like the midnight roll (was day++ always, without newDay)
+      if (this.hour >= 7.5) { this.day++; this.survival.day = this.day; this.newDay(); }
+      this.hour = 7.5;
       // r7-cabin: wake on the porch boards (cabin.x+1, cabin.z+1 is inside the cabin's solid floor collider)
       const porch = (this.cabin?.anchors?.porch as THREE.Object3D | undefined)?.getWorldPosition(new THREE.Vector3());
       if (porch) this.player.teleport(porch.x, porch.y, porch.z);

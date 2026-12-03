@@ -79,7 +79,7 @@ const GAITS: Record<string, string[]> = { bear: ['amble', 'walk', 'trot', 'run',
 const LIVE: Record<BeastKind, { tail: number; tailHz: number; ears: boolean; scan: number; breath: number }> = {
   bear: { tail: 0.05, tailHz: 0.3, ears: true, scan: 0.25, breath: 3.4 }, cub: { tail: 0.05, tailHz: 0.4, ears: true, scan: 0.35, breath: 2.2 },
   porcupine: { tail: 0.08, tailHz: 0.25, ears: false, scan: 0.2, breath: 2.2 }, raccoon: { tail: 0.12, tailHz: 0.35, ears: true, scan: 0.35, breath: 2 },
-  beaver: { tail: 0.04, tailHz: 0.2, ears: true, scan: 0.25, breath: 2.6 }, fox: { tail: 0.14, tailHz: 0.3, ears: true, scan: 0.4, breath: 1.6 },
+  beaver: { tail: 0.08, tailHz: 0.2, ears: true, scan: 0.25, breath: 2.6 }, fox: { tail: 0.14, tailHz: 0.3, ears: true, scan: 0.4, breath: 1.6 },
   chipmunk: { tail: 0.25, tailHz: 0.9, ears: false, scan: 0.5, breath: 0.6 },
 };
 const SIZE: Record<BeastKind, { base: string; k: number }> = {
