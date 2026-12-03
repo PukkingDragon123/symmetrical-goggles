@@ -137,6 +137,7 @@ const PIXEL_CSS = `
    shadows, no blurred plates, no letter-spacing, no italics or faux bold: the glyphs land on whole pixels. */
 @font-face { font-family: 'Alagard UI'; src: url(assets/fonts/AlagardUI.ttf); font-display: block; }
 @font-face { font-family: 'Alagard'; src: url(assets/fonts/Alagard.ttf); font-display: block; }
+@font-face { font-family: 'Micro 5'; src: url(assets/fonts/Micro5.ttf); font-display: block; } /* the small print on the in-view paper (OFL) */
 :root.ui-pixel {
   --px: 2; --pxs: 1;
   --fs: calc(16px * var(--px)); --fs2: calc(32px * var(--px)); --fss: calc(16px * var(--pxs)); --lh: calc(18px * var(--px)); --b: calc(1px * var(--px));
@@ -238,7 +239,7 @@ export function ensureUiType(): void {
   // start the download now (the first words should not flash in a fallback face)
   try {
     const fs = (document as unknown as { fonts?: { load(spec: string): Promise<unknown> } }).fonts;
-    void fs?.load(`16px 'Alagard UI'`); void fs?.load(`16px Alagard`); // r9-story
+    void fs?.load(`16px 'Alagard UI'`); void fs?.load(`16px Alagard`); void fs?.load(`11px 'Micro 5'`); // r9-story
     void fs?.load(`20px Cormorant`); void fs?.load(`italic 20px Cormorant`); void fs?.load(`20px 'EB Garamond'`); void fs?.load(`italic 20px 'EB Garamond'`);
   } catch { /* fine */ }
   // URL switches for testing and players who know: ?uiscale=1.3, ?contrast

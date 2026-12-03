@@ -416,6 +416,7 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | Font | Author | Licence |
 |---|---|---|
 | Alagard (the game's typeface: all UI, the notebook, slips, tags, subtitles; `public/assets/fonts/Alagard.ttf`, and `AlagardUI.ttf` = the same with composite accented letters and curly punctuation added for French names) | Hewett Tsoi (Pix3M), via DaFont ("100% Free") | author's terms: "Give credit if used. That's it." (full text: `public/assets/fonts/Alagard-LICENSE.txt`) |
+| Micro 5 (the small print on the in-view paper: slips, speech notes, tags; `public/assets/fonts/Micro5.ttf`) | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-micro), via Google Fonts | SIL OFL 1.1 (`public/assets/fonts/Micro5-OFL.txt`) |
 | Caveat | Impallari Type | SIL OFL 1.1 (`Caveat-OFL.txt`) |
 | Patrick Hand | Patrick Wagesreiter | SIL OFL 1.1 (`PatrickHand-OFL.txt`) |
 | IM Fell English | Igino Marini | SIL OFL 1.1 (`IMFell-OFL.txt`) |

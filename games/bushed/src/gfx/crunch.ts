@@ -32,7 +32,7 @@ export const CRUNCH_LEVELS: CrunchLevel[] = ['off', 'subtle', 'strong'];
 export type CrunchKind = 'prop' | 'terrain' | 'face' | 'plant';
 const PIX = pixelPresentation();
 const TARGET: Record<CrunchLevel, number> = PIX ? { off: 0, subtle: 64, strong: 32 } : { off: 0, subtle: 256, strong: 128 };
-const KIND: Record<CrunchKind, number> = { prop: 1, terrain: PIX ? 0.75 : 1, face: PIX ? 2 : 1, plant: PIX ? 2 : 1 };
+const KIND: Record<CrunchKind, number> = { prop: 1, terrain: PIX ? 0.75 : 1, face: PIX ? 2 : 1, plant: PIX ? 4 : 1 }; // r9-look: plants 128 px/m (fine near blades)
 
 const KEY = PIX ? 'bushed.crunch4' : 'bushed.crunch';
 export const crunch: { level: CrunchLevel } = { level: PIX ? 'strong' : 'subtle' };

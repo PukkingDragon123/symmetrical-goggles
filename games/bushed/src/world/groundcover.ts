@@ -45,7 +45,7 @@ import type { SpeciesId } from '../trees/species';
 import { vegMaterial, vegDepthMaterial, TRAIL, TRAIL_N, type VegMatOpts } from './veg/material';
 import { trample } from './veg/trample';
 import * as P from './veg/protos';
-import { currentQuality, look } from '../game/quality';
+import { currentQuality, look, pixelPresentation } from '../game/quality';
 import { crunchTexture, crunchMaterial } from '../gfx/crunch';
 
 export interface Solid {
@@ -131,6 +131,8 @@ export class GroundCover {
   private dirty = true;
   private frame = 0;
   private noise = new Noise(WORLD.seed + 901);
+  /** the grasses' fade band (r9-look: the near cap keys on it) */
+  private grassFade: [number, number] | null = null;
   private solidId = 0;
   private statsText = '';
   private genMs = 0;
@@ -152,7 +154,7 @@ export class GroundCover {
     this.group.name = 'groundcover';
     scene.add(this.group);
     // (the full-colour atlas; the pixel-art look keeps the palette one)
-    this.atlas = look.pixelArt ? loadTex('veg/veg_atlas.png', {}) : crunchTexture(loadTex('veg/veg_atlas_hd.png', {}), 256, 'plant'); // r9-look: 64 px/m at the feet
+    this.atlas = look.pixelArt ? loadTex('veg/veg_atlas.png', {}) : crunchTexture(loadTex('veg/veg_atlas_hd.png', {}), 256, 'plant'); // r9-look: 128 px/m at the feet (fine blades)
     this.buildProtos();
     this.loadModels();
     // the chunks right around the camera, synchronously
@@ -175,9 +177,11 @@ export class GroundCover {
   private fade(a: number, b: number): [number, number] { return [Math.round(a * this.fm), Math.round(b * this.fm)]; }
 
   private plantMat(fade: [number, number], push = true, tint = 1): { mat: THREE.Material; depth: THREE.Material } {
-    const key = `p:${fade}:${push}:${tint}`;
+    // r9-look: the grasses (their own fade band) are held low right around the camera in the pixel presentation
+    const nearCap = pixelPresentation() && fade === this.grassFade;
+    const key = `p:${fade}:${push}:${tint}:${nearCap}`;
     if (!this.mats.has(key)) {
-      const o: VegMatOpts = { kind: 'plant', map: this.atlas, fade, push, tint };
+      const o: VegMatOpts = { kind: 'plant', map: this.atlas, fade, push, tint, nearCap };
       this.mats.set(key, vegMaterial(o));
       this.depths.set(key, vegDepthMaterial(o));
     }
@@ -239,8 +243,17 @@ export class GroundCover {
     return this.addProto(group, 0, fade[1], name, [{ geo: mb.build({ moss: false }), mat, depth }], shadow, cap);
   }
 
+  /** r9-look (pixel presentation): fewer, lower seed heads and no pale hair-grass sprays (their wisps read as grey
+   * blocks at this resolution); the timothy and bluejoint spikes stay, in green and gold */
+  private heads(o: P.MeadowSpec): P.MeadowSpec {
+    if (!pixelPresentation() || !o.heads) return o;
+    const hd = o.heads;
+    return { ...o, heads: { ...hd, cells: hd.cells.map((c) => (c === 'seed_hair' ? 'seed_timothy' : c)), n: Math.max(1, Math.round(hd.n * 0.5)), h: [hd.h[0] * 0.8, hd.h[1] * 0.8] } };
+  }
+
   /** a grass clump with a lighter far version (same layout, half the blades, one segment) */
   private grass(group: string, name: string, seed: number, o: P.MeadowSpec, fade: [number, number], cap = 2048): void {
+    o = this.heads(o);
     const near = this.plant(group, name, P.meadow(seed, o), fade, false, cap);
     const { mat, depth } = this.plantMat(fade, true, 1);
     this.protos[near].lod = this.makeProto(`${name}_far`, [{ geo: P.meadow(seed, o, true).build({ moss: false }), mat, depth }], false, cap * 2);
@@ -249,6 +262,7 @@ export class GroundCover {
   private buildProtos(): void {
     const GR = this.fade(30, 42), SM = this.fade(34, 46), FE = this.fade(46, 60), BU = this.fade(62, 80);
     const LITTER = this.fade(22, 32);
+    this.grassFade = GR;
     // ---- grass: forest-gap mixes, lush meadow with seed heads, dry, sedge, shade wisps
     this.grass('grass', 'grass_a', 11, { blades: [['grass_green', 3], ['grass_fine', 2], ['grass_short', 2]], n: 34, h: [0.18, 0.45], spread: 0.26 }, GR);
     this.grass('grass', 'grass_b', 12, {
@@ -267,10 +281,10 @@ export class GroundCover {
       blades: [['grass_thatch', 2], ['grass_dry', 1], ['grass_lush', 2]], n: 36, h: [0.25, 0.6], spread: 0.32,
       heads: { cells: ['seed_hair', 'seed_bluejoint'], n: 2, h: [0.6, 0.9] },
     }, GR);
-    this.plant('grass_dry', 'grass_dry', P.meadow(16, {
+    this.plant('grass_dry', 'grass_dry', P.meadow(16, this.heads({
       blades: [['grass_dry', 2], ['grass_yellow', 1], ['grass_thatch', 2]], n: 28, h: [0.2, 0.5], spread: 0.26,
       heads: { cells: ['seed_hair'], n: 3, h: [0.45, 0.7] },
-    }), GR, false, 1024);
+    })), GR, false, 1024);
     this.plant('sedge', 'sedge', P.meadow(17, { blades: [['grass_sedge', 3], ['grass_lush', 1]], n: 22, h: [0.4, 0.8], spread: 0.2, w: 1.15 }), GR, false, 1024);
     this.plant('wisp', 'wisp', P.meadow(18, { blades: [['grass_fine', 2], ['grass_short', 1]], n: 12, h: [0.12, 0.3], spread: 0.18 }), GR, false, 1024);
     // ---- ferns

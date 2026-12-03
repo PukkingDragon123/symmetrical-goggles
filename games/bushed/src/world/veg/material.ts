@@ -44,6 +44,8 @@ export interface VegMatOpts {
   tint?: number;
   /** rocks: crustose lichen blotches 0..1 */
   lichen?: number;
+  /** r9-look (pixel presentation): grass held low right around the camera (fine blades the player sees over) */
+  nearCap?: boolean;
 }
 
 const V_COMMON = /* glsl */ `
@@ -145,6 +147,11 @@ const V_BEGIN = /* glsl */ `
   #ifdef VEG_PUSH
   off += vegPush(o, wp, aWind.y);
   #endif
+  #ifdef VEG_NEARCAP
+  // r9-look: within a few metres of the camera the tufts shrink to half height, so the near meadow reads as fine
+  // blades at the feet instead of a wall of magnified cards
+  off.y -= max(wp.y - o.y, 0.0) * 0.5 * (1.0 - smoothstep(1.5, 7.0, vVegFade));
+  #endif
   mat3 vM3 = mat3(vM);
   float vS2 = max(1e-6, dot(vM3[0], vM3[0]));
   transformed += (transpose(vM3) * off) / vS2;
@@ -198,7 +205,7 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
       uFlatMap: { value: trample.texture }, uFlatWin: trample.uWin, uMarksMap: { value: marks.texture }, uMarksOrigin: marks.uOrigin, uMarksSize: marks.uSize,
     });
     let vs = sh.vertexShader;
-    vs = vs.replace('#include <common>', `#include <common>\n${wind ? '#define VEG_WIND\n' : ''}${push ? '#define VEG_PUSH\n' : ''}${V_COMMON}`);
+    vs = vs.replace('#include <common>', `#include <common>\n${wind ? '#define VEG_WIND\n' : ''}${push ? '#define VEG_PUSH\n' : ''}${o.nearCap ? '#define VEG_NEARCAP\n' : ''}${V_COMMON}`);
     vs = vs.replace('#include <begin_vertex>', V_BEGIN);
     sh.vertexShader = vs;
     let fs = sh.fragmentShader;
@@ -271,7 +278,9 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
           diffuseColor.rgb = mix(av * ra, diffuseColor.rgb, 0.3);
           // blades fatten into tufts: coverage from a slightly coarser mip, cut low (the atlas's clear texels carry
           // the blades' colour, so the filled gaps match)
-          diffuseColor.a = max(diffuseColor.a, smoothstep(0.12, 0.3, textureLod(map, vMapUv, max(lod, min(lod + 1.5, 3.0))).a));
+          // (none where the texels are magnified: near blades stay fine; full from about two mips down)
+          float fat = smoothstep(0.12, 0.3, textureLod(map, vMapUv, max(lod, min(lod + 1.5, 3.0))).a) * smoothstep(0.0, 2.0, lod);
+          diffuseColor.a = max(diffuseColor.a, fat);
         }
         #endif` : '';
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>${strokes}
@@ -293,7 +302,7 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
     if (isPlant) fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
     sh.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => `bushed-veg2:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}`;
+  m.customProgramCacheKey = () => `bushed-veg2:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}:${o.nearCap ? 1 : 0}`;
   m.userData.fade = fade;
   return m;
 }
@@ -310,11 +319,11 @@ export function vegDepthMaterial(o: VegMatOpts): THREE.MeshDepthMaterial {
       uPushers: G.uPushers, uTrail: TRAIL, uFade: fade, uTintAmt: { value: 0 },
       uFlatMap: { value: trample.texture }, uFlatWin: trample.uWin, uMarksMap: { value: marks.texture }, uMarksOrigin: marks.uOrigin, uMarksSize: marks.uSize,
     });
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${wind ? '#define VEG_WIND\n' : ''}${o.push ? '#define VEG_PUSH\n' : ''}${V_COMMON}`)
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\n${wind ? '#define VEG_WIND\n' : ''}${o.push ? '#define VEG_PUSH\n' : ''}${o.nearCap ? '#define VEG_NEARCAP\n' : ''}${V_COMMON}`)
       .replace('#include <begin_vertex>', V_BEGIN.replace('vVegN = normalize(vM3 * objectNormal);', 'vVegN = vec3(0.0, 1.0, 0.0);'));
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uFade; varying float vVegFade;\nfloat vegIGN(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }')
       .replace(/void main\(\)\s*\{/, F_DITHER);
   };
-  m.customProgramCacheKey = () => `bushed-veg2-depth:${wind ? 1 : 0}${o.push ? 1 : 0}:${o.map ? 1 : 0}`;
+  m.customProgramCacheKey = () => `bushed-veg2-depth:${wind ? 1 : 0}${o.push ? 1 : 0}:${o.map ? 1 : 0}:${o.nearCap ? 1 : 0}`;
   return m;
 }

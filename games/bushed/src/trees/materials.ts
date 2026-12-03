@@ -12,7 +12,7 @@ import { G } from '../gfx/globals';
 import { barkNormal, barkTexture, foliageTexture } from './textures';
 import { loadTex } from '../gfx/tex';
 import { SPECIES, type SpeciesId } from './species';
-import { look } from '../game/quality';
+import { look, pixelPresentation } from '../game/quality';
 
 export type TreeMatKind = 'bark' | 'foliage' | 'impostor';
 
@@ -170,7 +170,18 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
       // keep the outward-bent normal on back faces (soft, volumetric crowns)
       fs = fs.replace('#include <normal_fragment_begin>', THREE.ShaderChunk.normal_fragment_begin.replace('normal *= faceDirection;', ''));
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
-        if (!gl_FrontFacing) diffuseColor.rgb *= uBackTint;
+        if (!gl_FrontFacing) diffuseColor.rgb *= uBackTint;${pixelPresentation() ? `
+        #ifdef USE_MAP
+        {
+          // r9-look (pixel art): a leaf seen close (its texels magnified) gets a dark rim and a lit core from a
+          // coarser coverage mip, so near sprays read as drawn leaves instead of flat green diamonds
+          vec2 lfTs = vec2(textureSize(map, 0));
+          vec2 lfDx = dFdx(vMapUv * lfTs), lfDy = dFdy(vMapUv * lfTs);
+          float lfLod = 0.5 * log2(max(max(dot(lfDx, lfDx), dot(lfDy, lfDy)), 1e-8));
+          float core = textureLod(map, vMapUv, max(lfLod, 0.0) + 1.5).a;
+          diffuseColor.rgb *= mix(1.0, mix(0.68, 1.14, smoothstep(0.45, 0.92, core)), 1.0 - smoothstep(-0.5, 1.5, lfLod));
+        }
+        #endif` : ''}
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.95), step(0.62, uSnow * (0.55 + 0.6 * vTwUp)));
         diffuseColor.rgb *= 1.0 - 0.25 * uWet;`);
       // light through the leaves: when looking toward the sun, lit foliage glows (uses the shadowed sun colour)

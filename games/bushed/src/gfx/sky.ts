@@ -295,6 +295,12 @@ export class Sky {
       this.sun.color.setRGB(0.5, 0.62, 0.95);
       this.sun.intensity = 0.44 * (0.35 + 0.65 * moonLit) * moonK * (1 - 0.7 * cloud);
     } else this.sun.intensity = k.sunI * dim * sunK;
+    // r9-look (pixel art): the low sun's colour a little less saturated, so the folk palette does not snap whole
+    // forest floors to rust at golden hour
+    if (pixelPresentation() && !this.isNight && k.warm > 0) {
+      const c = this.sun.color, l = c.r * 0.3 + c.g * 0.55 + c.b * 0.15;
+      c.lerp(this.tmpColor.setRGB(l, l, l), 0.3 * Math.min(1, k.warm));
+    }
     // overcast light is cooler and flatter
     if (cloud > 0.5) this.sun.color.lerp(this.tmpColor.setRGB(0.85, 0.88, 0.92), (cloud - 0.5) * 1.2);
     this.lightColor.copy(this.sun.color);
@@ -377,9 +383,9 @@ export class Sky {
     // grade: per time of day, then weather (overcast and rain flatten, cool and desaturate; fog lifts the blacks)
     const gloom = Math.min(1, cloud * 0.7 + rain * 0.6);
     grade.exposure = k.exp * (1 + 0.08 * gloom * dayAmt);
-    grade.saturation = k.sat * (1 - 0.28 * gloom);
+    grade.saturation = (pixelPresentation() ? Math.min(k.sat, 1.04) : k.sat) * (1 - 0.28 * gloom); // r9-look
     grade.lift.set(k.lift[0], k.lift[1] + 0.006 * weather.fog, k.lift[2] + 0.008 * weather.fog);
-    grade.warm = k.warm * (1 - 0.8 * gloom) - 0.12 * rain;
+    grade.warm = k.warm * (pixelPresentation() && k.warm > 0 ? 0.7 : 1) * (1 - 0.8 * gloom) - 0.12 * rain; // r9-look: a softer amber
     // white balance (a camera left on daylight): golden hour and sunrise print warm amber all over, the night cool
     const wb = grade.warm;
     if (!look.pixelArt) grade.gain.set(1 + 0.1 * Math.max(wb, 0) - 0.05 * Math.max(-wb, 0), 1 + 0.012 * wb, 1 - 0.17 * Math.max(wb, 0) + 0.06 * Math.max(-wb, 0));

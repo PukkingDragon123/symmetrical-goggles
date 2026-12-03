@@ -3,7 +3,7 @@
 // (or 32 px, twice), set on whole pixels, then one pass (crisp) snaps every pixel to the UI's folk palette with a 4x4
 // ordered dither in the gradients and a hard alpha. No antialiasing, no shadows, no blobs.
 //
-//   pxText(g, s, x, y, { size, color, align })   Alagard on the pixel grid (accented letters drawn on top)
+//   pxText(g, s, x, y, { size, color, align })   Alagard on the pixel grid (size 11: Micro 5, the small print)
 //   pxWrap(g, s, x, y, maxW, { lh })              word-wrapped; returns the y under the last line
 //   pxPaper(g, x, y, w, h, seed, { rule, margin }) aged paper in palette tones, dithered foxing, darker edges
 //   pxLine / pxRect / pxBox / pxRing / pxSlider   pixel marks (Bresenham lines, ticks, a ring round a choice)
@@ -43,13 +43,21 @@ export function pxCanvas(w: number, h: number): HTMLCanvasElement {
 /** what 'Alagard UI' (public/assets/fonts/AlagardUI.ttf: Alagard plus composite accents and curly punctuation) lacks */
 const SUBST: Record<string, string> = { '\u00ab': '"', '\u00bb': '"', '\u00ee': 'i', '\u2009': ' ', '\u202f': ' ' };
 export function pxPlain(s: string): string { let o = ''; for (const ch of s) o += SUBST[ch] ?? ch; return o; }
-const font = (size: number) => `${size}px '${uiPrefs.face}', '${PIXEL_FONT}', Alagard, monospace`; // the player's Font line wins
+const font = (size: number) => size === 11 ? `11px '${SMALL_FONT}', monospace` : `${size}px '${uiPrefs.face}', '${PIXEL_FONT}', Alagard, monospace`; // the player's Font line wins
+/** the small print beside Alagard: Micro 5 (Sarah Cadigan-Fried, OFL) at its native 11 px, 5 px capitals */
+export const SMALL_FONT = 'Micro 5';
+/** the body size of the in-view paper (slips, notes, tags): Micro 5 by default; a bigger Text size or another Font
+ *  line puts it back to 16 px in that face. asc: rows above the baseline; lh: line pitch */
+export function pxSmall(): { size: 11 | 16; lh: number; asc: number; big: boolean } {
+  const big = uiPrefs.scale > 1.05 || !/^Alagard/.test(uiPrefs.face ?? 'Alagard UI');
+  return big ? { size: 16, lh: 15, asc: 12, big } : { size: 11, lh: 9, asc: 7, big };
+}
 export function pxWidth(g: CanvasRenderingContext2D, s: string, size = 16): number {
   g.font = font(size);
   return Math.round(g.measureText(pxPlain(s)).width);
 }
 /** Alagard on the pixel grid, baseline at y; returns the width */
-export function pxText(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: { size?: 16 | 32; color?: Hex; align?: 'left' | 'center' | 'right'; max?: number } = {}): number {
+export function pxText(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: { size?: 11 | 16 | 32; color?: Hex; align?: 'left' | 'center' | 'right'; max?: number } = {}): number {
   const size = o.size ?? 16;
   let txt = pxPlain(s);
   let w = pxWidth(g, txt, size);
@@ -62,7 +70,7 @@ export function pxText(g: CanvasRenderingContext2D, s: string, x: number, y: num
 }
 
 /** words wrapped to maxW; returns the y below the last line */
-export function pxWrap(g: CanvasRenderingContext2D, s: string, x: number, y: number, maxW: number, o: { size?: 16 | 32; color?: Hex; lh?: number; maxLines?: number; align?: 'left' | 'center' } = {}): number {
+export function pxWrap(g: CanvasRenderingContext2D, s: string, x: number, y: number, maxW: number, o: { size?: 11 | 16 | 32; color?: Hex; lh?: number; maxLines?: number; align?: 'left' | 'center' } = {}): number {
   const size = o.size ?? 16, lh = o.lh ?? (size === 32 ? 30 : 15);
   const lines = pxLines(g, s, maxW, size);
   const n = Math.min(lines.length, o.maxLines ?? 99);

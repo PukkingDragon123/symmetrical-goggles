@@ -12,7 +12,7 @@ import { floatText } from '../float';
 import { objectiveUI } from '../objective';
 import { uiPrefs } from '../type';
 import { input } from '../../core/input';
-import { PAL, Rnd, pxCanvas, pxTexture, pxText, pxLines, pxWidth, pxLine, pxRect, pxPaper, crisp } from './pixink'; // r9-story: pixel art
+import { PAL, Rnd, pxCanvas, pxTexture, pxText, pxLines, pxWidth, pxLine, pxRect, pxPaper, pxSmall, crisp } from './pixink'; // r9-story: pixel art
 
 export type SlipKind = 'objective' | 'step' | 'done' | 'toast' | 'thought' | 'note';
 const smooth = (t: number) => t * t * (3 - 2 * t);
@@ -40,8 +40,12 @@ function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: numbe
 }
 
 // ---------------------------------------------------------------------------------------------- slips
-const SCW = 156, SCH = 66;
-interface Slip { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; t: number; dur: number; on: boolean; y: number; rot: number; seed: number; kind: SlipKind; h: number }
+// r9-story: small. A kicker in Alagard over the words in Micro 5 on a 96-texel slip; at most one objective-kind slip
+// (objective, step, done) and one aside (thought, toast, note) at a time, a newer one taking the older one's place.
+// The objective reads in full for 4 s, then folds to one short line until it goes.
+const SCW = 156, SCH = 72, SPW = 96, FOLD_AT = 4;
+interface Slip { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; t: number; dur: number; on: boolean; y: number; rot: number; seed: number; kind: SlipKind; h: number; text: string; kicker: string; folded: boolean }
+const slotOf = (k: SlipKind) => (k === 'objective' || k === 'step' || k === 'done' ? 0 : 1);
 
 export class Slips {
   readonly group = new THREE.Group();
@@ -59,52 +63,71 @@ export class Slips {
       const m = new THREE.Mesh(geo, pxMat(tex));
       m.renderOrder = 20; m.visible = false; m.frustumCulled = false;
       this.group.add(m);
-      this.pool.push({ mesh: m, c, tex, t: 0, dur: 0, on: false, y: 0, rot: 0, seed: 0, kind: 'note', h: SCH });
+      this.pool.push({ mesh: m, c, tex, t: 0, dur: 0, on: false, y: 0, rot: 0, seed: 0, kind: 'note', h: SCH, text: '', kicker: '', folded: false });
     }
   }
 
   push(text: string, kind: SlipKind, kicker = '', dur = 5): void {
     text = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
     if (!text) return;
-    if (this.queue.some((q) => q.text === text) || this.live.some((s) => s.on && s.mesh.userData.text === text)) return;
-    this.queue.push({ text, kind, kicker, dur });
-    if (this.queue.length > 6) this.queue.shift();
+    if (this.queue.some((q) => q.text === text) || this.live.some((s) => s.on && s.text === text)) return;
+    // one waiting per slot: a newer line replaces a queued older one of its kind
+    const slot = slotOf(kind), qi = this.queue.findIndex((q) => slotOf(q.kind) === slot && !(slot === 0 && q.kind === 'objective' && kind !== 'objective'));
+    if (qi >= 0) this.queue.splice(qi, 1);
+    this.queue.push({ text, kind, kicker, dur: kind === 'objective' ? Math.max(dur, FOLD_AT + 6) : dur });
+    if (this.queue.length > 4) this.queue.shift();
   }
 
-  private paint(s: Slip, text: string, kind: SlipKind, kicker: string): void {
+  private paint(s: Slip, fold: boolean): void {
     const g = s.c.getContext('2d', { willReadFrequently: true })!;
     g.clearRect(0, 0, SCW, SCH);
-    const x = 9, maxW = SCW - 20 - (kind === 'step' ? 12 : 0);
-    const lines = pxLines(g, text, maxW).slice(0, 3);
-    const h = Math.min(SCH, 9 + (kicker ? 15 : 0) + lines.length * 15 + 3);
+    const S = pxSmall(), kind = s.kind, x = 7;
+    let pw = S.big ? SCW : SPW, lines: string[], kicker = s.kicker;
+    if (fold) {
+      // one short line: the words as far as they go on the widest slip
+      kicker = '';
+      const all = pxLines(g, s.text, SCW - 14, S.size);
+      lines = [all.length > 1 ? all[0].replace(/[\s.,;:]*$/, '') + '...' : all[0]];
+      pw = Math.min(SCW, Math.max(40, pxWidth(g, lines[0], S.size) + 14));
+    } else {
+      const maxW = pw - 14 - (kind === 'step' ? 10 : 0), all = pxLines(g, s.text, maxW, S.size);
+      lines = all.slice(0, 3);
+      if (all.length > 3) lines[2] = lines[2].replace(/[\s.,;:]*$/, '') + '...';
+    }
+    const h = Math.min(SCH, 4 + (kicker ? 16 : 0) + S.asc + (lines.length - 1) * S.lh + 5);
     const y0 = SCH - h;
-    tornPaper(g, SCW, y0, SCH, s.seed, kind === 'toast' ? '#e2d6b6' : kind === 'thought' ? PAL.white : PAL.paper);
-    // a strip of old tape across the top on the objective slips
-    if (kind === 'objective' || kind === 'done' || kind === 'step') { pxRect(g, SCW / 2 - 18, y0 - 1, 36, 5, PAL.paper2); pxRect(g, SCW / 2 - 18, y0 - 1, 36, 1, PAL.bone); }
-    let y = y0 + 15;
-    if (kicker) { const w = pxText(g, kicker, x, y, { color: PAL.red, max: maxW }); pxLine(g, x, y + 2, x + Math.min(w, 40), y + 2, PAL.red); y += 15; }
+    tornPaper(g, pw, y0, SCH, s.seed, kind === 'toast' ? '#e2d6b6' : kind === 'thought' ? PAL.white : PAL.paper);
+    // a strip of old tape across the top of the objective slips
+    if (slotOf(kind) === 0 && !fold) { pxRect(g, pw / 2 - 12, y0 - 1, 24, 4, PAL.paper2); pxRect(g, pw / 2 - 12, y0 - 1, 24, 1, PAL.bone); }
+    if (fold) pxRect(g, 0, y0 + 2, 2, h - 4, PAL.red); // a red edge: the objective, folded
+    let y = y0 + 4;
+    if (kicker) { y += 12; const w = pxText(g, kicker, x, y, { color: PAL.red, max: pw - 14 }); pxLine(g, x, y + 2, x + Math.min(w, 32), y + 2, PAL.red); y += 4; }
+    y += S.asc;
     lines.forEach((ln, i) => {
-      const t = i === 2 && pxLines(g, text, maxW).length > 3 ? ln.replace(/[\s.,;:]*$/, '') + '...' : ln;
-      const w = pxText(g, t, x, y, { color: kind === 'done' ? PAL.ink2 : kind === 'thought' ? PAL.ink2 : PAL.ink });
-      if (kind === 'done') pxLine(g, x - 1, y - 5, x + w + 1, y - 6, PAL.ink, { wob: true, seed: s.seed + i });
-      y += 15;
+      const w = pxText(g, ln, x, y, { size: S.size, color: kind === 'done' || kind === 'thought' ? PAL.ink2 : PAL.ink });
+      if (kind === 'done') pxLine(g, x - 1, y - Math.round(S.asc / 2) + 1, x + w + 1, y - Math.round(S.asc / 2), PAL.ink, { wob: true, seed: s.seed + i });
+      y += S.lh;
     });
-    if (kind === 'step') { for (const [a, b] of [[0, 4], [1, 5], [2, 6], [3, 5], [4, 4], [5, 3], [6, 2], [7, 1], [8, 0]]) pxRect(g, SCW - 20 + a, SCH - 14 + b, 1, 2, PAL.red); }
+    if (kind === 'step') { for (const [a, b] of [[0, 3], [1, 4], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]]) pxRect(g, pw - 13 + a, SCH - 11 + b, 1, 2, PAL.red); }
     crisp(s.c);
-    s.h = h;
+    s.h = h; s.folded = fold;
     s.tex.needsUpdate = true;
-    s.mesh.userData.text = text;
+    s.mesh.userData.text = s.text;
   }
 
   update(dt: number, cam: THREE.PerspectiveCamera, show: boolean): void {
-    let onCount = 0;
-    for (const s of this.live) if (s.on) onCount++;
-    if (show && this.queue.length && onCount < 2) {
-      const s = this.pool.find((p) => !p.mesh.visible);
-      if (s) {
-        const q = this.queue.shift()!;
-        s.seed = ++this.seed * 7; s.kind = q.kind; s.t = 0; s.dur = q.dur; s.on = true; s.rot = 0;
-        this.paint(s, q.text, q.kind, q.kicker);
+    if (show && this.queue.length) {
+      for (let qi = 0; qi < this.queue.length; qi++) {
+        const q = this.queue[qi], slot = slotOf(q.kind);
+        const cur = this.live.find((s) => s.on && slotOf(s.kind) === slot);
+        // the slot's slip makes way once it has been read a moment
+        if (cur) { if (cur.t > 1.2) { cur.on = false; cur.t = Math.max(cur.t, cur.dur); } continue; }
+        if (this.live.some((s) => !s.on && slotOf(s.kind) === slot && s.mesh.visible)) continue; // still tucking away
+        const s = this.pool.find((p) => !p.mesh.visible);
+        if (!s) break;
+        this.queue.splice(qi, 1); qi--;
+        s.seed = ++this.seed * 7; s.kind = q.kind; s.t = 0; s.dur = q.dur; s.on = true; s.rot = 0; s.text = q.text; s.kicker = q.kicker;
+        this.paint(s, false);
         s.mesh.visible = true;
         this.live.push(s);
       }
@@ -116,22 +139,23 @@ export class Slips {
       const s = this.live[i];
       s.t += dt;
       if (s.on && (s.t >= s.dur || !show)) { s.on = false; s.t = Math.max(s.t, s.dur); }
+      if (s.on && s.kind === 'objective' && !s.folded && s.t >= FOLD_AT) this.paint(s, true);
       const rise = smooth(clamp01(s.t / 0.45)), out = s.on ? 0 : smooth(clamp01((s.t - s.dur) / 0.5));
       // the canvas is SCH tall with the paper at its bottom h rows: the stack counts the paper only
-      const targetY = -halfH + 8 * tx - (SCH - s.h) * tx + acc;
+      const targetY = -halfH + 6 * tx - (SCH - s.h) * tx + acc;
       s.y += (targetY - s.y) * Math.min(1, dt * 10);
       const yy = THREE.MathUtils.lerp(-halfH - SCH * tx, s.y, rise) - out * (SCH * tx * 1.2);
       s.mesh.scale.set(SCW * tx, SCH * tx, 1);
-      s.mesh.position.set(snap(-halfW + 8 * tx + (SCW * tx) / 2, tx), snap(yy, tx), -depth);
+      s.mesh.position.set(snap(-halfW + 6 * tx + (SCW * tx) / 2, tx), snap(yy, tx), -depth);
       s.mesh.rotation.set(0, 0, 0);
-      if (s.on) acc += (s.h + 5) * tx;
+      if (s.on) acc += (s.h + 3) * tx;
       if (!s.on && out >= 1) { s.mesh.visible = false; this.live.splice(i, 1); }
     }
   }
   /** shader warm-up: the idle slips drawable for one compile call */
   warmParts(on: boolean): void { for (const p of this.pool) if (!this.live.includes(p)) p.mesh.visible = on; }
   /** what is up (tests) */
-  get showing(): string[] { return this.live.filter((s) => s.on).map((s) => s.mesh.userData.text as string); }
+  get showing(): string[] { return this.live.filter((s) => s.on).map((s) => s.text); }
 }
 
 // ---------------------------------------------------------------------------------------------- the prompt tag
