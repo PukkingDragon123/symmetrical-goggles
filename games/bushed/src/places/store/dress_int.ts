@@ -389,7 +389,7 @@ export function dressInterior(c: DressStore): void {
     // stock (r7-pack: the real products, instanced): milk, butter and cheddar, Old Stump stubbies, spruce beer; a gap
     // or two where it sold
     const coolStock = new ShelfStock(), coolFrame = new THREE.Object3D();
-    const rowsOf = [['milk'], ['butter', 'cheese'], ['beer'], ['pop_can']];
+    const rowsOf = [['milk'], ['butter', 'eggs', 'cheese'], ['beer'], ['pop_can']]; // r9-props: eggs in the cooler
     shelves.forEach((y, si) => {
       const ids = rowsOf[si];
       let x = x0 + 0.1, n = 0;

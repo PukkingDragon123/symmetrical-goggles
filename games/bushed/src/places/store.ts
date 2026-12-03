@@ -29,6 +29,9 @@ import { prop } from './packaging/realprops'; // r7-pack: the store loads realis
 import { dressExterior, type DressStore } from './store/dress_ext';
 import { dressInterior } from './store/dress_int';
 import * as LP from './store/lowprops';
+import { loadTex, canvasTex } from '../gfx/tex'; // r9-props
+import { crunchTexture } from '../gfx/crunch'; // r9-props
+import { envLit } from './packaging/mats'; // r9-props (used, not edited)
 
 // ---------------------------------------------------------------------------------------------- plan
 export const STORE = {
@@ -59,6 +62,45 @@ const HOLES: Hole[] = [
 ];
 
 /** wall frame: X along the wall (left->right seen from outside), +Z out of the wall, origin at wall centre at grade */
+// r9-props: the counter top's own wood. In photorealStore the kit's board_warm becomes stained_pine (256 px over 0.9 m),
+// which the pixel crunch's power-of-two steps land at 35 px/m: 30-40 screen-pixel blocks at the counter. The same scan
+// laid over exactly 1 m steps down to the prop target (64 px/m), toned down from red.
+function counterMat(): THREE.MeshStandardMaterial {
+  const T = (suf: string, srgb: boolean): THREE.Texture => crunchTexture(loadTex(`store_pbr/stained_pine_${suf}.jpg`, { repeat: true, srgb, aniso: 8 }).clone(), 256, 'prop');
+  const arm = T('arm', false);
+  const m = new THREE.MeshStandardMaterial({ name: 'place_r9_counter', map: T('diff', true), normalMap: T('nor', false), aoMap: arm, roughnessMap: arm, metalnessMap: arm, roughness: 1, metalness: 1, color: 0xd2b89c });
+  m.aoMapIntensity = 0.8;
+  return envLit(m, 0.35, 0.35);
+}
+
+// r9-props: the upper walls. trim_cream became a fine white beadboard scan crunched to 35 px/m: flat beige. This is the
+// grey plank scan (seams, nail heads, grain) at exactly 64 px/m, repainted an aged cream: painted shiplap.
+function wallMat(): THREE.MeshStandardMaterial {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 96; // 1.5 m at 64 px/m
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  g.fillStyle = '#c9b48e'; g.fillRect(0, 0, 96, 96);
+  const map = canvasTex(cv, { repeat: true, srgb: true });
+  map.repeat.set(1 / 1.5, 1 / 1.5);
+  const img = new Image();
+  img.onload = () => {
+    g.drawImage(img, 0, 0, 96, 96);
+    const d = g.getImageData(0, 0, 96, 96), p = d.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const f = Math.min(1.08, 0.42 + 1.35 * ((0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255));
+      p[i] = 236 * f; p[i + 1] = 218 * f; p[i + 2] = 180 * f;
+    }
+    g.putImageData(d, 0, 0);
+    map.needsUpdate = true;
+  };
+  img.src = 'assets/textures/store_pbr/wood_planks_grey_diff.jpg';
+  const nor = crunchTexture(loadTex('store_pbr/wood_planks_grey_nor.jpg', { repeat: true, srgb: false, aniso: 8 }).clone(), 256, 'prop');
+  nor.repeat.set(1 / 1.5, 1 / 1.5);
+  const m = new THREE.MeshStandardMaterial({ name: 'place_r9_walls', map, normalMap: nor, roughness: 0.9, metalness: 0 });
+  m.normalScale.set(0.8, 0.8);
+  return envLit(m, 0.35, 0.25);
+}
+
 function wallFrame(wall: Hole['wall']): THREE.Matrix4 {
   switch (wall) {
     case 'front': return tf(0, 0, D / 2 - T / 2, 0);
@@ -72,6 +114,7 @@ const wallLen = (wall: Hole['wall']) => (wall === 'front' || wall === 'back' ? W
 // ---------------------------------------------------------------------------------------------- shell
 function shell(ms: Mesher, cols: Cols, glass: string): void {
   const rnd = new Rand(808);
+  if (!hasMat('r9_walls')) defineMat('r9_walls', wallMat()); // r9-props
   for (const wall of ['front', 'back', 'left', 'right'] as const) {
     const len = wallLen(wall);
     const holes = HOLES.filter((h) => h.wall === wall).map((h) => [h.c - h.w / 2, h.c + h.w / 2, h.y0, h.y1] as [number, number, number, number]);
@@ -108,7 +151,7 @@ function shell(ms: Mesher, cols: Cols, glass: string): void {
       const split = FLOOR + 1.05;
       const parts: [number, number, string][] = [];
       if (ya < split) parts.push([ya, Math.min(yb, split), 'boards_green']);
-      if (yb > split) parts.push([Math.max(ya, split), yb, 'trim_cream']);
+      if (yb > split) parts.push([Math.max(ya, split), yb, 'r9_walls']); // r9-props: painted plank walls (was flat trim_cream)
       for (const [pa, pb, m] of parts) {
         // vertical boards: u along y (grain), v along x
         ms.quad(m, V(xb, pa, zi), V(xa, pa, zi), V(xa, pb, zi), V(xb, pb, zi), [pa, xb], [pa, xa], [pb, xa], [pb, xb]);
@@ -307,7 +350,9 @@ function shelfUnit(ms: Mesher, rnd: Rand, x: number, z: number, ry: number, len:
   board(ms, 'board_dark', rnd, 0, top + 0.05, 0.02, len + 0.08, 0.1, depth + 0.06, 0, { grain: 'x' });
   board(ms, 'board_dark', rnd, 0, top + 0.115, 0.03, len + 0.12, 0.03, depth + 0.09, 0, { grain: 'x' }); // r9-props: cap moulding
   board(ms, 'board_warm', rnd, 0, FLOOR + 0.06, depth / 2 - 0.02, len, 0.12, 0.02, 0, { grain: 'x' });
-  if (back) ms.quad('board_dark', V(len / 2, FLOOR, -depth / 2 + 0.005), V(-len / 2, FLOOR, -depth / 2 + 0.005), V(-len / 2, top, -depth / 2 + 0.005), V(len / 2, top, -depth / 2 + 0.005), [0, 0], [len, 0], [len, top], [0, top]);
+  // r9-props: the back panel was a quad wound to face the wall (culled from the front, so the wall showed through):
+  // now a thin board panel, seen from both sides
+  if (back) boxAt(ms, 'board_dark', 0, (FLOOR + top) / 2, -depth / 2 + 0.008, len, top - FLOOR, 0.012, 0, { grain: 'y', bevel: 0 });
   ms.pop();
   return levels.map((y) => ({ y, len, depth }));
 }
@@ -514,7 +559,16 @@ export async function buildStore(): Promise<Place> {
     ms.pop();
     for (let z = cz0 + 0.3; z < cz1; z += 0.6) boxAt(ms, 'board_dark', cx - cd / 2 - 0.02, (F + ch) / 2, z, 0.025, ch - F - 0.1, 0.07, 0, { grain: 'y' });
     board(ms, 'board_dark', rnd, cx - cd / 2 - 0.02, F + 0.07, czc, 0.04, 0.14, len, 0, { grain: 'z' });
-    for (let i = 0; i < 3; i++) board(ms, 'board_warm', rnd, cx - cd / 2 + 0.04 + i * (cd + 0.08) / 3 + 0.06, ch - 0.025, czc, (cd + 0.08) / 3 - 0.004, 0.05, len + 0.06, 0, { grain: 'z' });
+    // r9-props: the top on its own wood at prop crunch (counterMat): five worn planks, a bullnose overhanging the
+    // front, a cove moulding under it and an apron board over the beadboard (was three slabs of board_warm)
+    if (!hasMat('r9_counter')) defineMat('r9_counter', counterMat());
+    {
+      const xf = cx - cd / 2 - 0.07, xb = cx + cd / 2 + 0.06, np = 5, pw = (xb - xf - 0.055) / np, zl = len + 0.06;
+      for (let i = 0; i < np; i++) board(ms, 'r9_counter', rnd, xf + 0.055 + (i + 0.5) * pw, ch - 0.024, czc, pw - 0.004, 0.048, zl, 0, { grain: 'z', bevel: 0.005 });
+      boxAt(ms, 'r9_counter', xf + 0.03, ch - 0.029, czc, 0.06, 0.058, zl, 0, { grain: 'z', bevel: 0.02 });
+      boxAt(ms, 'board_dark', cx - cd / 2 - 0.046, ch - 0.066, czc, 0.026, 0.03, zl - 0.05, 0, { grain: 'z', bevel: 0.01 });
+      board(ms, 'board_dark', rnd, cx - cd / 2 - 0.041, ch - 0.115, czc, 0.018, 0.075, zl - 0.07, 0, { grain: 'z' });
+    }
     // behind the counter: open shelves under the top (seen by the shopkeeper)
     board(ms, 'board_dark', rnd, cx + 0.1, F + 0.45, czc, cd - 0.1, 0.025, len - 0.1, 0, { grain: 'z' });
     for (const z of [cz0, cz1]) board(ms, 'board_dark', rnd, cx, (F + ch) / 2, z, cd, ch - F - 0.05, 0.03, 0, { grain: 'y' });
