@@ -21,14 +21,14 @@ interface Pbr { tex: string; size: number; color?: number; rough?: number; metal
 /** kit material -> scanned set (size = metres the texture covers) */
 const SWAP: Record<string, Pbr> = {
   floor: { tex: 'wood_floor_worn', size: 2.0, normal: 1.0, env: 0.35 },
-  board_warm: { tex: 'stained_pine', size: 0.9, env: 0.4 },
+  board_warm: { tex: 'stained_pine', size: 1.0, env: 0.4 }, // r9: 1.0/2.0 m lands crunch on 64 px/m
   board_dark: { tex: 'wood_cabinet_worn_long', size: 1.0, color: 0x8a7a6c, env: 0.3 },
   board_grey: { tex: 'wood_planks_grey', size: 1.5 },
   planks_grey: { tex: 'wood_planks_grey', size: 1.5 },
-  trim_cream: { tex: 'white_planks_clean', size: 1.8, color: 0xefe2c4, env: 0.25 },
-  boards_green: { tex: 'white_planks_clean', size: 1.8, color: 0x56705a, env: 0.25 },
-  siding_red: { tex: 'weathered_brown_planks', size: 1.8 },
-  corrugated: { tex: 'worn_corrugated_iron', size: 1.8, metal: 1, env: 0.6 },
+  trim_cream: { tex: 'white_planks_clean', size: 2.0, color: 0xefe2c4, env: 0.25 },
+  boards_green: { tex: 'white_planks_clean', size: 2.0, color: 0x56705a, env: 0.25 },
+  siding_red: { tex: 'weathered_brown_planks', size: 2.0 },
+  corrugated: { tex: 'worn_corrugated_iron', size: 2.0, metal: 1, env: 0.6 },
   iron: { tex: 'rusty_metal_02', size: 0.6, color: 0x9a948c, env: 0.5 },
   rusty_red: { tex: 'rusty_painted_metal', size: 1.2, env: 0.5 },
 };

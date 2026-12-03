@@ -1112,4 +1112,114 @@ function livedIn(c: DressStore): void { // r9-props
   ms.quad('r9_paper', V(-0.15, 0.004, 0.19), V(0.15, 0.004, 0.19), V(0.15, 0.004, -0.19), V(-0.15, 0.004, -0.19), [0, 0], [0.5, 0], [0.5, 1], [0, 1]);
   ms.pop();
   ms.pop();
+  hungStock(c);
+}
+
+// r9-props: fur for the pelts, 256x128: beaver on the left half (dark brown, paler guard-hair streaks), red fox on the
+// right (v along the pelt: white tail tip at the bottom, orange body, darker head and a black-edged nose at the top)
+function furTex(): THREE.Texture {
+  const cv = document.createElement('canvas');
+  cv.width = 256; cv.height = 128;
+  const g = cv.getContext('2d')!;
+  const rnd = new Rand(4242);
+  g.fillStyle = '#5a3a22'; g.fillRect(0, 0, 128, 128);
+  const fox = g.createLinearGradient(0, 128, 0, 0);
+  fox.addColorStop(0, '#efe8dc'); fox.addColorStop(0.08, '#efe8dc'); fox.addColorStop(0.12, '#3a2a20'); fox.addColorStop(0.2, '#b8642a');
+  fox.addColorStop(0.75, '#c8763a'); fox.addColorStop(0.9, '#9a5426'); fox.addColorStop(0.97, '#2a1c14'); fox.addColorStop(1, '#2a1c14');
+  g.fillStyle = fox; g.fillRect(128, 0, 128, 128);
+  for (let i = 0; i < 2600; i++) {
+    const right = i % 2 === 1, x = (right ? 128 : 0) + rnd.range(0, 128), y = rnd.range(0, 128), l = rnd.next() < 0.5;
+    g.fillStyle = right ? (l ? 'rgba(250,210,160,0.16)' : 'rgba(80,36,12,0.16)') : (l ? 'rgba(170,130,90,0.18)' : 'rgba(30,18,10,0.2)');
+    g.fillRect(x, y, 1, 2 + rnd.range(0, 4));
+  }
+  return canvasTex(cv, { repeat: false, srgb: true });
+}
+
+function hungStock(c: DressStore): void { // r9-props: meaningful stock round the lamps, not empty hooks
+  if (!hasMat('r9_fur')) defineMat('r9_fur', new THREE.MeshStandardMaterial({ name: 'place_r9_fur', map: furTex(), roughness: 1 }));
+  const ms = c.dms;
+  const { FLOOR: F, CEIL, IX } = c.dims;
+  const JY = CEIL - 0.12;
+  const r = new Rand(3131);
+  const link = new THREE.TorusGeometry(0.009, 0.0024, 4, 8);
+  const chain = (x: number, y0: number, y1: number, z: number): void => {
+    for (let i = 0, y = y0; y > y1; i++, y -= 0.017) {
+      ms.geom('iron', link, new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationY(i % 2 ? Math.PI / 2 : 0)).multiply(new THREE.Matrix4().makeScale(1, 1.5, 1)));
+    }
+  };
+  const jaws = (rad: number): THREE.Vector3[] => Array.from({ length: 14 }, (_, i) => V(Math.cos((i / 14) * Math.PI * 2) * rad, Math.sin((i / 14) * Math.PI * 2) * rad * 0.9, 0));
+  /** a leghold trap hanging by its chain from the joist at (x, z): jaws closed, the long spring below */
+  const trap = (x: number, z: number, y: number, ry: number): void => {
+    chain(x, JY - 0.01, y + 0.06, z);
+    ms.pushT(x, y, z, ry, 0, r.range(-0.15, 0.15));
+    tb(ms, 'iron', jaws(0.062), 0.0045, 4, { closed: true });
+    ms.pushT(0, 0, 0.007); tb(ms, 'iron', jaws(0.058), 0.004, 4, { closed: true }); ms.pop();
+    boxAt(ms, 'iron', 0, 0, -0.006, 0.15, 0.022, 0.004);
+    ms.pushT(0, 0, -0.004, 0, Math.PI / 2); lathe(ms, 'iron', [[0.0001, 0], [0.026, 0], [0.026, 0.004], [0.0001, 0.005]], 8); ms.pop();
+    tb(ms, 'iron', [V(-0.07, 0, 0), V(-0.045, -0.12, 0.004), V(0, -0.2, 0.006), V(0.045, -0.12, 0.004), V(0.07, 0, 0)], 0.006, 4);
+    ms.pop();
+  };
+  /** a coil of rope hung on an S-hook from the joist, loops in the local XY plane */
+  const coil = (x: number, z: number, top: number, ry: number, rad: number, seed: number): void => {
+    tb(ms, 'iron', [V(x, JY, z), V(x, top + 0.02, z)], 0.003, 3);
+    ms.pushT(x, top, z, ry);
+    const rr = new Rand(seed);
+    for (let l = 0; l < 6; l++) {
+      const wk = rad * rr.range(0.85, 1.05), hk = rad * 2.4 * rr.range(0.9, 1.05), zk = -0.025 + l * 0.009, tw = rr.range(-0.04, 0.04);
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2, d = (1 - Math.cos(a)) / 2;
+        pts.push(V(Math.sin(a) * wk * (0.75 + 0.25 * d) + tw * d * 2, -d * hk, zk + 0.012 * Math.sin(a)));
+      }
+      tb(ms, 'rope', pts, 0.0095, 5, { closed: true });
+    }
+    for (let k = 0; k < 3; k++) tb(ms, 'rope', ringXZ(-0.05 - k * 0.016, 0.042, 10), 0.008, 4, { closed: true });
+    ms.pop();
+  };
+
+  // over the middle aisle, joist by joist from the back: traps, cased fox pelts on a pole, lanterns, rope
+  for (const [x, ry] of [[-0.1, 0.3], [0.22, -0.2], [0.52, 0.5]] as [number, number][]) trap(x, -1.14, JY - 0.34 - r.range(0, 0.08), ry);
+  {
+    const z = 0.06, yp = 3.24;
+    tb(ms, 'board_warm', [V(-0.35, yp, z), V(0.75, yp, z)], 0.016, 6);
+    for (const x of [-0.28, 0.68]) tb(ms, 'rope', [V(x, yp, z), V(x, JY, z)], 0.006, 4);
+    for (const x of [-0.18, 0.08, 0.34, 0.6]) {
+      // a cased pelt on its stretcher: flat, the nose at the top, the forelegs and hind legs hanging as flaps, the
+      // brush below with its white tip
+      const L = r.range(0.62, 0.7), w = r.range(0.95, 1.1), yb = yp - 0.03 - L;
+      const prof: [number, number][] = [[0.0001, 0], [0.016, 0.025], [0.03, 0.09], [0.032, 0.2], [0.024, 0.26], [0.058, 0.29], [0.07, 0.34], [0.068, 0.46], [0.056, 0.54], [0.04, 0.6], [0.018, 0.645], [0.0001, 0.66]];
+      const ry = r.range(-0.5, 0.5);
+      ms.push(new THREE.Matrix4().compose(V(x, yb, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, r.range(-0.04, 0.04))), V(w, L / 0.66, 0.2)));
+      lathe(ms, 'r9_fur', prof, 10, { uNorm: true, vNorm: true, uv: [0.5, 0, 1, 1] });
+      for (const s of [-1, 1]) {
+        tb(ms, 'r9_fur', [V(s * 0.05, 0.53, 0), V(s * 0.075, 0.47, 0), V(s * 0.082, 0.4, 0)], 0.012, 4, { rEnd: 0.006 });
+        tb(ms, 'r9_fur', [V(s * 0.06, 0.32, 0), V(s * 0.085, 0.26, 0), V(s * 0.09, 0.18, 0)], 0.013, 4, { rEnd: 0.006 });
+      }
+      ms.pop();
+      tb(ms, 'rope', [V(x, yp - 0.03, z), V(x, yp + 0.018, z)], 0.004, 3);
+    }
+  }
+  for (const x of [-0.05, 0.3, 0.62]) {
+    const y = JY - 0.12 - 0.27 - r.range(0, 0.06);
+    tb(ms, 'iron', [V(x, y + 0.27, 1.26), V(x, JY, 1.26)], 0.003, 3);
+    LP.lantern(ms, x, y, 1.26, r.range(0, 6));
+  }
+  coil(0.2, -2.34, JY - 0.1, 0, 0.13, 11);
+  coil(0.55, -2.34, JY - 0.14, 0.4, 0.15, 12);
+
+  // beaver pelts sewn into willow hoops on the left wall over the shelf units
+  for (const z of [-2.6, 0.1]) {
+    const y = F + 2.74;
+    ms.pushT(-IX + 0.02, y, z, Math.PI / 2);
+    ms.push(new THREE.Matrix4().compose(V(0, 0, 0.012), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)), V(0.86, 1, 1)));
+    lathe(ms, 'r9_fur', [[0.0001, 0.035], [0.1, 0.03], [0.19, 0.012], [0.215, 0]], 14, { uNorm: true, vNorm: true, uv: [0, 0, 0.5, 1] });
+    ms.pop();
+    const hoop: THREE.Vector3[] = [];
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; hoop.push(V(Math.cos(a) * 0.25, Math.sin(a) * 0.26, 0.016)); }
+    tb(ms, 'bark', hoop, 0.009, 5, { closed: true });
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; tb(ms, 'rope', [V(Math.cos(a) * 0.18, Math.sin(a) * 0.2, 0.02), V(Math.cos(a) * 0.25, Math.sin(a) * 0.26, 0.018)], 0.0025, 3); }
+    tb(ms, 'iron', [V(0, 0.26, 0), V(0, 0.264, 0.04)], 0.003, 4);
+    ms.pop();
+  }
+  link.dispose();
 }
