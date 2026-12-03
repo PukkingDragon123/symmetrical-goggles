@@ -158,9 +158,13 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
       let prev = hand;
       for (let k = 1; k <= 3; k++) {
         const piv = lm[`finger${f}-${k}${S}`].clone().applyMatrix4(prev);
-        const c = f === 1 ? [0.12, 0.18, 0.15][k - 1] : [0.28, 0.42, 0.3][k - 1] + (f - 2) * 0.05;
+        // r8-humans: a relaxed hand bends most at the knuckles and the middle joints, least at the tips (tips bent
+        // more than the knuckles read as a claw), a little more toward the little finger, the fingers fanned a touch
+        const RELAX = [[0.3, 0.5, 0.26], [0.36, 0.55, 0.28], [0.42, 0.58, 0.3], [0.48, 0.6, 0.32]];
+        const c = f === 1 ? [0.12, 0.18, 0.15][k - 1] : RELAX[f - 2][k - 1];
         const axis = f === 1 ? V(0, 1, 0.4).normalize() : V(0, 0, 1);
         const rot = new THREE.Matrix4().makeRotationAxis(axis, -c * sx);
+        if (f > 1 && k === 1) rot.premultiply(new THREE.Matrix4().makeRotationAxis(V(1, 0, 0), [-0.05, 0, 0.04, 0.09][f - 2]));
         const m = new THREE.Matrix4().makeTranslation(piv.x, piv.y, piv.z).multiply(rot).multiply(new THREE.Matrix4().makeTranslation(-piv.x, -piv.y, -piv.z)).multiply(prev);
         set(`f${f}${k}${S}`, m);
         prev = m;

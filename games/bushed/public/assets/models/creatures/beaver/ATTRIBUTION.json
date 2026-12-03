@@ -1,0 +1,13 @@
+[
+ {
+  "file": "beaver.glb",
+  "title": "Medium Beaver Standing Realistic",
+  "author": "Pigcraft",
+  "author_url": "https://sketchfab.com/s8819296",
+  "source": "https://sketchfab.com/3d-models/medium-beaver-standing-realistic-f8c13f8d81cf42789a9172b1f09c68ad",
+  "licence": "CC BY 4.0",
+  "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+  "changes": "Decimated to the game budget, texture rebaked onto a fresh UV layout, rigged to the bear rig of bear/bear.glb (heat weights, posed to its rest stance) so the game's clips play on it. Built by games/bushed/tools/blender/fauna/real8.py",
+  "attribution": "This work is based on \"Medium Beaver Standing Realistic\" (https://sketchfab.com/3d-models/medium-beaver-standing-realistic-f8c13f8d81cf42789a9172b1f09c68ad) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED."
+ }
+]

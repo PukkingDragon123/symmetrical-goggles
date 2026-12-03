@@ -1,0 +1,13 @@
+[
+ {
+  "file": "raccoon.glb",
+  "title": "Realistic Raccoon 3D Model",
+  "author": "Pigcraft",
+  "author_url": "https://sketchfab.com/s8819296",
+  "source": "https://sketchfab.com/3d-models/realistic-raccoon-3d-model-9adf6992732941c3bd1b2c591211749c",
+  "licence": "CC BY 4.0",
+  "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+  "changes": "Decimated to the game budget, texture rebaked onto a fresh UV layout, rigged to the bear rig of bear/bear.glb (heat weights, posed to its rest stance) so the game's clips play on it. Built by games/bushed/tools/blender/fauna/real8.py",
+  "attribution": "This work is based on \"Realistic Raccoon 3D Model\" (https://sketchfab.com/3d-models/realistic-raccoon-3d-model-9adf6992732941c3bd1b2c591211749c) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED."
+ }
+]

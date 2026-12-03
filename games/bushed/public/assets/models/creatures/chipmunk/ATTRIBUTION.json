@@ -1,0 +1,13 @@
+[
+ {
+  "file": "chipmunk.glb",
+  "title": "Animated Chipmunk",
+  "author": "igor-lir",
+  "author_url": "https://sketchfab.com/igor-lir",
+  "source": "https://sketchfab.com/3d-models/animated-chipmunk-209cfae5e4c647df8fca2691647229ff",
+  "licence": "CC BY 4.0",
+  "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+  "changes": "Decimated to the game budget, texture rebaked onto a fresh UV layout, rigged to the squirrel rig of squirrel/squirrel.glb (heat weights, posed to its rest stance) so the game's clips play on it. Built by games/bushed/tools/blender/fauna/real8.py",
+  "attribution": "This work is based on \"Animated Chipmunk\" (https://sketchfab.com/3d-models/animated-chipmunk-209cfae5e4c647df8fca2691647229ff) by igor-lir (https://sketchfab.com/igor-lir) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED."
+ }
+]

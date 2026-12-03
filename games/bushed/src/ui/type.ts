@@ -44,8 +44,8 @@ const CSS = `
   --ui-night: rgba(9, 8, 7, .74);
   --ui-plate: transparent;
   --ui-grain: ${GRAIN};
-  --ui-shadow: 0 1px 1px rgba(0,0,0,.6), 0 0 10px rgba(0,0,0,.5), 0 2px 22px rgba(0,0,0,.35);
-  --ui-shadow-soft: 0 1px 1px rgba(0,0,0,.5), 0 0 10px rgba(0,0,0,.35);
+  --ui-shadow: 0 0 1px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.65), 0 0 10px rgba(0,0,0,.5), 0 2px 22px rgba(0,0,0,.35);
+  --ui-shadow-soft: 0 0 1px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.55), 0 0 10px rgba(0,0,0,.35);
   --ui-ease: cubic-bezier(.22,.61,.36,1);
   --ui-ease-out: cubic-bezier(.16,1,.3,1);
   --ui-soft: normal;
@@ -75,7 +75,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .ui-bleed { animation-duration: .01s; } .ui-flk { animation: none; } }
 /* the cinematics' words (src/game/cinematic/overlay.ts): subtitles, the title card, chapter cards, the skip ring */
 body .cine, body .chcard { font-family: var(--ui-display); -webkit-font-smoothing: antialiased; color: var(--ui-ink); }
-body .cine__sub { text-shadow: var(--ui-shadow); letter-spacing: .01em; font-weight: 500; font-size: calc(21 * var(--ui-u)); line-height: 1.3; }
+body .cine__sub { text-shadow: var(--ui-shadow); letter-spacing: .01em; font-weight: 600; font-size: calc(21 * var(--ui-u)); line-height: 1.3; }
 body .cine__sub .w { transform: none; animation-name: ui-bleed; animation-duration: 1s; }
 body .cine__who { font-family: var(--ui-serif); font-variant: normal; text-transform: uppercase; letter-spacing: var(--ui-track); font-size: max(9px, calc(9.5 * var(--ui-u))); font-weight: 500;
   color: var(--ui-accent-ink); opacity: .95; margin-bottom: .55em; }
@@ -92,9 +92,18 @@ body .chcard::after { content: ''; position: absolute; inset: 0; background: var
 body .chcard__in { text-shadow: 0 0 18px rgba(0,0,0,.55), 0 1px 1px rgba(0,0,0,.6); z-index: 1; }
 body .chcard__k { font-family: var(--ui-serif); font-size: max(9px, calc(10 * var(--ui-u))); letter-spacing: .46em; margin-right: -.46em; font-weight: 500; color: var(--ui-ink-2); }
 body .chcard__hair { width: calc(64 * var(--ui-u)); margin: calc(14 * var(--ui-u)) auto calc(12 * var(--ui-u)); background: var(--ui-accent); opacity: .9; }
-body .chcard__t { font-weight: 300; font-size: calc(46 * var(--ui-u)); letter-spacing: .04em; line-height: 1.05; color: #ece5d5; }
+body .chcard__t { font-weight: 400; font-size: calc(46 * var(--ui-u)); letter-spacing: .04em; line-height: 1.05; color: #ece5d5; }
 body .chcard.is-in .chcard__t .l { animation-name: ui-bleed; animation-duration: 1.6s; animation-timing-function: var(--ui-ease); animation-delay: calc(.6s + min(var(--i), 40) * 55ms); }
-body .chcard__s { font-family: var(--ui-display); font-style: italic; font-weight: 400; font-size: calc(16 * var(--ui-u)); color: var(--ui-ink-2); max-width: min(64vw, calc(460 * var(--ui-u))); margin-top: .8em; letter-spacing: .01em; }
+body .chcard__s { font-family: var(--ui-display); font-style: italic; font-weight: 600; font-size: calc(16 * var(--ui-u)); color: var(--ui-ink-2); max-width: min(64vw, calc(460 * var(--ui-u))); margin-top: .8em; letter-spacing: .01em; }
+/* the cryptids' on-screen words (src/creatures/cryptids/marks.ts scout marks, companions.ts radial) in the same voice */
+body #scout-marks .m { font-family: var(--ui-serif); font-weight: 500; font-size: max(11px, calc(12 * var(--ui-u))); letter-spacing: .02em; color: var(--ui-ink); text-shadow: var(--ui-shadow); }
+body #scout-marks .m b { font-size: .78em; font-weight: 500; letter-spacing: .24em; text-transform: uppercase; opacity: .75; margin-top: .2em; }
+body #scout-marks .m i { width: 6px; height: 6px; border-width: 1px; margin-top: 4px; }
+body #scout-marks .m.cache { color: #e2d3ad; } body #scout-marks .m.cryptid { color: #cbd6b8; }
+body > div[style*="PatrickHand"] { font: 500 max(11.5px, calc(12.5 * var(--ui-u)))/1.3 var(--ui-serif) !important; color: var(--ui-ink) !important; text-shadow: var(--ui-shadow-soft) !important; }
+body > div[style*="PatrickHand"] > div { border-radius: 1px !important; border: 1px solid var(--ui-hair) !important; padding: .35em .9em .4em !important; letter-spacing: .02em; }
+body > div[style*="PatrickHand"] > div[style*="rgba(20, 16, 12"] { background: rgba(9,8,7,.72) !important; }
+body > div[style*="PatrickHand"] > div[style*="rgba(120, 90, 40"] { background: rgba(9,8,7,.86) !important; border-color: rgba(232,225,209,.7) !important; box-shadow: 0 0 10px rgba(232,225,209,.18); }
 `;
 export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean }
 const KEY = 'bushed.ui';
@@ -194,7 +203,7 @@ export function uiFlicker(): void {
   // a text node with a letter in it
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
   const nodes: Text[] = [];
-  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/\p{L}/u.test(n.nodeValue ?? '')) nodes.push(n as Text);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) if (/\p{L}/u.test(n.nodeValue ?? '') && !n.parentElement?.closest('.ui-flk')) nodes.push(n as Text);
   if (!nodes.length) return;
   const tn = nodes[(Math.random() * nodes.length) | 0];
   const txt = tn.nodeValue!;
@@ -210,7 +219,7 @@ export function uiFlicker(): void {
   setTimeout(() => {
     if (!sp.isConnected) return;
     const p = sp.parentNode!;
-    sp.replaceWith(after);
+    sp.replaceWith(...sp.childNodes);
     p.normalize();
   }, 3000);
 }

@@ -1,0 +1,13 @@
+[
+ {
+  "file": "fox.glb",
+  "title": "Red Fox Standing Pose Realistic",
+  "author": "Pigcraft",
+  "author_url": "https://sketchfab.com/s8819296",
+  "source": "https://sketchfab.com/3d-models/red-fox-standing-pose-realistic-3278bddb17024f3287aa374cc1e9f6f6",
+  "licence": "CC BY 4.0",
+  "licence_url": "http://creativecommons.org/licenses/by/4.0/",
+  "changes": "Decimated to the game budget, texture rebaked onto a fresh UV layout, rigged to the dog rig of fox/fox_base.glb (heat weights, posed to its rest stance) so the game's clips play on it. Built by games/bushed/tools/blender/fauna/real8.py",
+  "attribution": "This work is based on \"Red Fox Standing Pose Realistic\" (https://sketchfab.com/3d-models/red-fox-standing-pose-realistic-3278bddb17024f3287aa374cc1e9f6f6) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED."
+ }
+]

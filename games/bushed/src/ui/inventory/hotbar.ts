@@ -550,7 +550,7 @@ export class Hotbar {
         if (s.n > 1) this.number(c, s.n, x + SLOT - 3, y + SLOT - 3, 2, '#ece5d5');
         if (isTwoHand(s.id)) this.twoHand(c, x, y);
       }
-      this.number(c, i + 1, x + 6, y + 9, 1, sel ? '#efe8d8' : 'rgba(232,225,209,0.42)', true); // r8-story: bone
+      this.number(c, i + 1, x + 6, y + 9, 1, sel ? '#f4eee2' : 'rgba(232,225,209,0.62)', true); // r8-story: bone
     }
     // the stash row while you look at the crate
     if (this.stashFocus) {
@@ -585,17 +585,20 @@ export class Hotbar {
     c.fillStyle = hl; c.fillRect(x, y, w, 0.6); c.fillRect(x, y + h - 0.6, w, 0.6);
   }
 
-  /** r8-story: no wells; a hairline between slots; the selected one has a faint pale ground and a thin underline (bright with a soft glow when it's in your hands) */
+  /** r8-story: no wells; a hairline between slots; the selected one has a pale ground, a thin bone frame with a soft glow and an underline (brighter when it's in your hands) */
   private slotFrame(c: CanvasRenderingContext2D, x: number, y: number, sel: boolean, held: boolean): void {
     c.save();
-    if (x > PAD + 1) { c.fillStyle = 'rgba(232,225,209,0.12)'; c.fillRect(x - GAP / 2 - 0.3, y + SLOT * 0.28, 0.6, SLOT * 0.44); }
+    if (x > PAD + 1) { c.fillStyle = 'rgba(232,225,209,0.14)'; c.fillRect(x - GAP / 2 - 0.3, y + SLOT * 0.28, 0.6, SLOT * 0.44); }
     if (sel) {
-      const g = c.createRadialGradient(x + SLOT / 2, y + SLOT * 0.55, 1, x + SLOT / 2, y + SLOT * 0.55, SLOT * 0.62);
-      g.addColorStop(0, held ? 'rgba(232,225,209,0.13)' : 'rgba(232,225,209,0.08)'); g.addColorStop(1, 'rgba(232,225,209,0)');
-      c.fillStyle = g; c.fillRect(x, y, SLOT, SLOT);
-      c.shadowColor = 'rgba(232,225,209,0.6)'; c.shadowBlur = held ? 6 : 0;
-      c.fillStyle = held ? 'rgba(239,232,216,0.95)' : 'rgba(232,225,209,0.55)';
-      c.fillRect(x + SLOT * 0.22, y + SLOT - 1.5, SLOT * 0.56, 0.9);
+      const g = c.createRadialGradient(x + SLOT / 2, y + SLOT * 0.55, 1, x + SLOT / 2, y + SLOT * 0.55, SLOT * 0.7);
+      g.addColorStop(0, held ? 'rgba(232,225,209,0.2)' : 'rgba(232,225,209,0.13)'); g.addColorStop(1, 'rgba(232,225,209,0.02)');
+      c.fillStyle = g;
+      c.beginPath(); c.roundRect(x + 0.5, y + 0.5, SLOT - 1, SLOT - 1, 2); c.fill();
+      c.shadowColor = 'rgba(236,228,210,0.75)'; c.shadowBlur = held ? 8 : 5;
+      c.strokeStyle = held ? 'rgba(239,232,216,0.85)' : 'rgba(232,225,209,0.6)'; c.lineWidth = 0.8;
+      c.stroke();
+      c.fillStyle = held ? 'rgba(246,240,228,1)' : 'rgba(232,225,209,0.8)';
+      c.fillRect(x + SLOT * 0.24, y + SLOT - 3, SLOT * 0.52, 1.1);
     }
     c.restore();
   }

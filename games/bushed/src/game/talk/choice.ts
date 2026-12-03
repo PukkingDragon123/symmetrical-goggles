@@ -14,15 +14,15 @@ const css = `
   display: flex; flex-direction: column; align-items: flex-start; gap: .42em; font-family: var(--ui-display); font-kerning: normal;
   -webkit-font-smoothing: antialiased; color: var(--ui-ink); opacity: 0; filter: blur(4px); text-shadow: var(--ui-shadow);
   transition: opacity .7s var(--ui-ease), transform .9s var(--ui-ease-out), filter .8s var(--ui-ease); }
-#talk-choice::before { content: ''; position: absolute; inset: -2.4em -7em; z-index: -1; background: radial-gradient(closest-side, rgba(6,5,4,.8), rgba(6,5,4,.55) 45%, rgba(6,5,4,.18) 78%, rgba(6,5,4,0)); }
+#talk-choice::before { content: ''; position: absolute; inset: -2.6em -7em; z-index: -1; background: radial-gradient(closest-side, rgba(6,5,4,.86), rgba(6,5,4,.7) 50%, rgba(6,5,4,.26) 80%, rgba(6,5,4,0)); }
 #talk-choice::after { content: ''; position: absolute; inset: -1.2em -2.4em; z-index: -1; background: var(--ui-grain); opacity: .06; mix-blend-mode: screen;
   -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
 #talk-choice.on { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
 #talk-choice .ask { align-self: center; font-family: var(--ui-serif); font-size: max(8.5px, calc(9.5 * var(--ui-u))); letter-spacing: var(--ui-track); margin-right: calc(-1 * var(--ui-track)); text-transform: uppercase;
   font-weight: 500; color: var(--ui-ink-3); margin-bottom: .5em; display: flex; align-items: center; gap: 1em; }
 #talk-choice .ask::before, #talk-choice .ask::after { content: ''; width: calc(26 * var(--ui-u)); height: 1px; background: var(--ui-hair); }
-#talk-choice .opt { position: relative; display: flex; align-items: baseline; gap: .75em; font-size: calc(18.5 * var(--ui-u)); font-style: italic; font-weight: 500;
-  line-height: 1.25; opacity: .62; transform: translateX(0); transition: opacity .4s, transform .5s var(--ui-ease-out), color .4s; padding-bottom: .1em; }
+#talk-choice .opt { position: relative; display: flex; align-items: baseline; gap: .75em; font-size: calc(18.5 * var(--ui-u)); font-style: italic; font-weight: 600;
+  line-height: 1.25; opacity: .7; transform: translateX(0); transition: opacity .4s, transform .5s var(--ui-ease-out), color .4s; padding-bottom: .1em; }
 #talk-choice .opt .n { flex: none; font-family: var(--ui-serif); font-style: normal; font-weight: 500; font-size: .66em; width: 1.4em; text-align: right; display: inline-block;
   color: var(--ui-ink-2); font-feature-settings: "onum"; transition: color .4s; }
 #talk-choice .opt .t { background: linear-gradient(var(--ui-accent), var(--ui-accent)) no-repeat 0 100% / 0% 1px; transition: background-size .6s var(--ui-ease); padding-bottom: .06em; }

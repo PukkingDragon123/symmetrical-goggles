@@ -1,0 +1,40 @@
+{
+ "tris": 2998,
+ "bones": 69,
+ "dims": {
+  "length": 1.6279976963996887,
+  "height": 1.1332243494689465,
+  "width": 0.37904246151447296
+ },
+ "clips": [
+  "alert",
+  "bark",
+  "beg",
+  "blink",
+  "catch",
+  "chew",
+  "dig",
+  "flinch",
+  "happy",
+  "howl",
+  "idle",
+  "lunge",
+  "run",
+  "shake",
+  "sit",
+  "sleep",
+  "snarl",
+  "stalk",
+  "stand",
+  "trot",
+  "walk",
+  "wiggle"
+ ],
+ "nat": {
+  "run": 3.202,
+  "stalk": 0.489,
+  "trot": 1.343,
+  "walk": 0.542
+ },
+ "base": "fox/fox_base.glb"
+}

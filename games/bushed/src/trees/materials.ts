@@ -150,6 +150,14 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
     const decl = 'uniform float uWet;\nuniform float uSnow;\n' + (extra ? 'varying vec2 vTwSeed;\nvarying float vTwUp;\nvarying float vTwMoss;\n' : '');
     fs = fs.replace('#include <common>', '#include <common>\n' + decl);
     if (kind === 'foliage' || kind === 'impostor') {
+      // needles and leaves are rough: a glossy crown catches a grazing sheen from any light behind it, which under the
+      // night's exposure turns a moonlit treeline to frost
+      fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = max(roughnessFactor, 0.86);');
+      // by moonlight the crowns stay dim blue-grey silhouettes (the moon still lights the ground, the water and the
+      // trunks): its direct light on needles and impostor crowns is held back as the night deepens
+      shader.uniforms.uNightK = G.uDarkness;
+      fs = fs.replace('#include <common>', '#include <common>\nuniform float uNightK;\n');
+      fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= 1.0 - 0.6 * uNightK;\nreflectedLight.directSpecular *= 1.0 - 0.85 * uNightK;');
       // impostor crowns are baked small (128 x 256 per view): their mips thin out much faster than the near cards',
       // so distant forest read as bare poles; they keep their coverage twice as hard
       fs = fs.replace('#include <map_fragment>', kind === 'impostor' ? ALPHA_MIP_F.replace('* 0.3;', '* 0.65;') : ALPHA_MIP_F);

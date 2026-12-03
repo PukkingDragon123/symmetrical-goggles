@@ -418,7 +418,8 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | IM Fell English | Igino Marini | SIL OFL 1.1 (`IMFell-OFL.txt`) |
 | Special Elite | Astigmatic | Apache 2.0 (`SpecialElite-LICENSE.txt`) |
 | Homemade Apple | Font Diner | Apache 2.0 (`HomemadeApple-LICENSE.txt`) |
-| Fraunces (the UI serif: objectives, subtitles, prompts, thoughts; subset to Latin, woff2) | Undercase Type, Phaedra Charles, Flavia Zimbardi | SIL OFL 1.1 (`Fraunces-OFL.txt`) |
+| Cormorant Garamond (the UI display serif: objectives, captions, thoughts, subtitles, choices, chapter cards, the title; subset to Latin, woff2 as `Cormorant*.woff2`) | Christian Thalmann (Catharsis Fonts) | SIL OFL 1.1 (`Cormorant-OFL.txt`) |
+| EB Garamond (the UI body serif: prompts, toasts, kickers, steps, the pause card, the hotbar; subset to Latin, woff2) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 (`EBGaramond-OFL.txt`) |
 
 All downloaded from the Google Fonts repository (github.com/google/fonts).
 
@@ -850,6 +851,10 @@ The camp dog (the Axehandle Hound), the white-tailed deer and moose of the hunt,
 | `squirrel/squirrel.glb` | [Realistic_squirrel_3d_model](https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828) | [mgddeldeen9020](https://sketchfab.com/mgddeldeen9020) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `hare/hare.glb` | [Rabbit Rigged](https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5) | [FourthGreen](https://sketchfab.com/FourthGreen) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 | `bear/bear.glb` (r7-wild: the black bear; the raccoon, beaver and porcupine are made from it, the red fox from `dog/dog.glb` and the chipmunk from `squirrel/squirrel.glb`, at load time) | [Realistic Animated Bear 3D Model](https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) | [WildMesh 3D](https://sketchfab.com/WildMesh_3D) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `fox/fox.glb` (r8-wild) | [Red Fox Standing Pose Realistic](https://sketchfab.com/3d-models/red-fox-standing-pose-realistic-3278bddb17024f3287aa374cc1e9f6f6) | [Pigcraft](https://sketchfab.com/s8819296) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `raccoon/raccoon.glb` (r8-wild) | [Realistic Raccoon 3D Model](https://sketchfab.com/3d-models/realistic-raccoon-3d-model-9adf6992732941c3bd1b2c591211749c) | [Pigcraft](https://sketchfab.com/s8819296) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `beaver/beaver.glb` (r8-wild) | [Medium Beaver Standing Realistic](https://sketchfab.com/3d-models/medium-beaver-standing-realistic-f8c13f8d81cf42789a9172b1f09c68ad) | [Pigcraft](https://sketchfab.com/s8819296) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
+| `chipmunk/chipmunk.glb` (r8-wild) | [Animated Chipmunk](https://sketchfab.com/3d-models/animated-chipmunk-209cfae5e4c647df8fca2691647229ff) | [igor-lir](https://sketchfab.com/igor-lir) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 Required attribution:
 
@@ -860,6 +865,10 @@ Required attribution:
 * `squirrel/squirrel.glb`: This work is based on "Realistic_squirrel_3d_model" (https://sketchfab.com/3d-models/realistic-squirrel-3d-model-b492079385ff407ab68aa7f72c88f828) by mgddeldeen9020 (https://sketchfab.com/mgddeldeen9020) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `hare/hare.glb`: This work is based on "Rabbit Rigged" (https://sketchfab.com/3d-models/rabbit-rigged-e7213589744d436b9d96e2dbb31198a5) by FourthGreen (https://sketchfab.com/FourthGreen) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED.
 * `bear/bear.glb` (and the raccoon, beaver and porcupine made from it): This work is based on "Realistic Animated Bear 3D Model" (https://sketchfab.com/3d-models/realistic-animated-bear-3d-model-bffc3c87d2d148ff8533e1cc8a11c9f1) by WildMesh 3D (https://sketchfab.com/WildMesh_3D) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (rebaked onto a game skeleton, recoloured as a black bear, reshaped and repainted for the smaller animals).
+* `fox/fox.glb`: This work is based on "Red Fox Standing Pose Realistic" (https://sketchfab.com/3d-models/red-fox-standing-pose-realistic-3278bddb17024f3287aa374cc1e9f6f6) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (decimated to 1.8-3k triangles, texture rebaked, rigged to the game's skeleton with the game's clips).
+* `raccoon/raccoon.glb`: This work is based on "Realistic Raccoon 3D Model" (https://sketchfab.com/3d-models/realistic-raccoon-3d-model-9adf6992732941c3bd1b2c591211749c) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (decimated to 1.8-3k triangles, texture rebaked, rigged to the game's skeleton with the game's clips).
+* `beaver/beaver.glb`: This work is based on "Medium Beaver Standing Realistic" (https://sketchfab.com/3d-models/medium-beaver-standing-realistic-f8c13f8d81cf42789a9172b1f09c68ad) by Pigcraft (https://sketchfab.com/s8819296) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (decimated to 1.8-3k triangles, texture rebaked, rigged to the game's skeleton with the game's clips).
+* `chipmunk/chipmunk.glb`: This work is based on "Animated Chipmunk" (https://sketchfab.com/3d-models/animated-chipmunk-209cfae5e4c647df8fca2691647229ff) by igor-lir (https://sketchfab.com/igor-lir) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (decimated to 1.8-3k triangles, texture rebaked, rigged to the game's skeleton with the game's clips).
 
 ### Photographed creature detail (r7-wild: `public/assets/textures/creatures/detail_*.png`)
 

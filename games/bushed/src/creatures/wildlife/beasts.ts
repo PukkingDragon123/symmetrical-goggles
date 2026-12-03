@@ -15,9 +15,12 @@
 //                 chatters its teeth, and swats with its tail if you push it
 //   chipmunk      dashes about logs and stumps by day, tail straight up; stops to stuff its cheeks; chips an
 //                 alarm and dives into its burrow
-// Bodies (realbody.ts): the bear from WildMesh's bear (bear/bear.glb); the raccoon, beaver and porcupine are made
-// from the bear, the fox from the camp dog and the chipmunk from the red squirrel (realVariant: reshaped by bone
-// groups, scaled, repainted with hand-painted coats).
+// Bodies (realbody.ts): the bear from WildMesh's bear (bear/bear.glb); the porcupine is the bear reshaped and
+// repainted (realVariant). Round 8: the red fox, raccoon, beaver and chipmunk are real-anatomy models (CC-BY Sketchfab
+// sculpts, fox/raccoon/beaver/chipmunk.glb), decimated and fitted to the dog, bear and squirrel rigs by
+// tools/blender/fauna/real8.py, so they play those rigs' clips. Each gait plays at the rate its measured foot plants
+// call for (NAT), the body pitches and rolls with the ground, and the head scans, ears flick, chest breathes and tail
+// sways on top of the clips.
 //   const b = new Beasts(); scene.add(b.object); b.update(world); b.noise(pos, level, kind)
 import * as THREE from 'three';
 import { RealBody, realAsset, realAssetNow, realVariant, AX, type RealAsset, type VariantSpec } from '../game/realbody';
@@ -34,33 +37,9 @@ const C = (h: number): [number, number, number] => [(h >> 16) & 255, (h >> 8) & 
 const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
   cub: { base: 'bear/bear_small.glb', scale: 0.42, reshape: [{ bones: ['head'], scale: [1.18, 1.18, 1.1] }, { bones: ['earL', 'earR'], scale: [1.3, 1.3, 1.3] }],
     paint: () => ({ style: 'fur', len: 0.045, bead: 0.006 }) },
-  raccoon: {
-    base: 'bear/bear_small.glb', scale: 0.33,
-    reshape: [{ bones: ['tail1', 'tail2'], scale: [2.6, 2.4, 8], move: [0, 0.05, 0] }, { bones: ['head'], scale: [0.92, 0.95, 1.05] }],
-    paint: (b) => {
-      const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
-      return { style: 'fur', len: 0.04, bead: 0.005, coat: [
-        { col: C(0x8a8478), mode: 'lum', mid0: 0.2 },                                                                   // grizzled grey
-        { col: C(0x55504a), mode: 'lum', mid0: 0.2, above: [b.min.y + H * 0.75, H * 0.08] },                            // darker back
-        { col: C(0xe4ded2), mode: 'set', k: 0.85, aroundEyes: [0.05, 0.045, 0.06, 0.35] },                              // the pale face...
-        { col: C(0x121010), mode: 'set', k: 0.95, aroundEyes: [0.032, 0.014, 0.022, 0.3] },                             // ...and the black mask
-        { col: C(0x1a1816), mode: 'set', k: 0.85, rings: [0, 0, z0 + L * 0.2, 0, 0, -1, L * 0.055, 0.45], behind: [z0 + L * 0.2, 0.01] }, // tail rings
-        { col: C(0x2a2622), mode: 'lum', mid0: 0.2, below: [b.min.y + H * 0.18, H * 0.05] },                          // dark feet
-      ] };
-    },
-  },
-  beaver: {
-    base: 'bear/bear_small.glb', scale: 0.36,
-    reshape: [{ bones: ['tail1', 'tail2'], scale: [3.4, 0.35, 4.2], move: [0, -0.03, -0.02] }, { bones: ['earL', 'earR'], scale: [0.6, 0.6, 0.6] }],
-    paint: (b) => {
-      const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
-      return { style: 'fur', len: 0.035, bead: 0.0045, coat: [
-        { col: C(0x3e2616), mode: 'lum', mid0: 0.42 },                                                                     // rich dark brown
-        { col: C(0x2c2824), mode: 'set', k: 0.92, behind: [z0 + L * 0.2, 0.02] },                                         // the scaly paddle
-        { col: C(0xc86a18), mode: 'set', k: 0.9, ellipsoid: [0, b.min.y + H * 0.47, b.max.z - L * 0.02, L * 0.025, H * 0.05, L * 0.03, 0.2] }, // orange incisors
-      ] };
-    },
-  },
+  // round 8: real-anatomy bodies in the source rig's frame (scale = SIZE k); the photographed coats are kept as they are
+  raccoon: { base: 'raccoon/raccoon.glb', scale: 0.33, paint: () => ({ style: 'fur' }) },
+  beaver: { base: 'beaver/beaver.glb', scale: 0.36, paint: () => ({ style: 'fur' }) },
   porcupine: {
     base: 'bear/bear_small.glb', scale: 0.3,
     reshape: [{ bones: ['tail1', 'tail2'], scale: [2.4, 1.4, 2.4] }, { bones: ['spine1', 'spine2'], scale: [1.15, 1.2, 1] }],
@@ -72,39 +51,8 @@ const VARIANTS: Record<Exclude<BeastKind, 'bear'>, VariantSpec> = {
       ] };
     },
   },
-  fox: {
-    base: 'fox/fox_base.glb', scale: 0.6, shineCol: 0xf0e0a0,
-    reshape: [
-      { bones: ['tail1', 'tail2', 'tail3', 'tail4'], scale: [2.3, 2.3, 1.15] },
-      { bones: ['uarmL', 'uarm2L', 'farmL', 'farm2L', 'uarmR', 'uarm2R', 'farmR', 'farm2R', 'thighL', 'thigh2L', 'shinL', 'shin2L', 'thighR', 'thigh2R', 'shinR', 'shin2R'], scale: [0.78, 1, 0.82] },
-      { bones: ['jaw'], scale: [0.8, 0.9, 1.05] },
-      { bones: ['earL', 'earR', 'ear2L', 'ear2R'], scale: [1.15, 1.2, 1.1] },
-    ],
-    paint: (b) => {
-      const L = b.max.z - b.min.z, H = b.max.y - b.min.y, z0 = b.min.z;
-      return { style: 'fur', len: 0.035, bead: 0.0045, coat: [
-        { col: C(0xc0581c), mode: 'lum', mid0: 0.3 },                                                                    // the red coat
-        { col: C(0xece4d4), mode: 'lum', mid0: 0.3, k: 0.95, facesDown: [0.25, 0.2], ahead: [z0 + L * 0.55, 0.05] },     // white bib and throat
-        { col: C(0xece4d4), mode: 'lum', mid0: 0.3, ellipsoid: [0, b.min.y + H * 0.66, b.max.z - L * 0.05, L * 0.07, H * 0.06, L * 0.07, 0.3] }, // white chin and lips
-        { col: C(0x1a1410), mode: 'set', k: 0.9, below: [b.min.y + H * 0.28, H * 0.06] },                                // black stockings
-        { col: C(0xf2eee6), mode: 'set', k: 0.95, behind: [z0 + L * 0.05, 0.015] },                                      // the white tail tip
-      ] };
-    },
-  },
-  chipmunk: {
-    base: 'squirrel/squirrel_low.glb', scale: 0.72,
-    reshape: [{ bones: ['tail1', 'tail2', 'tail3', 'tail4', 'tail5'], scale: [0.55, 0.55, 0.95] }],
-    paint: (b) => {
-      const H = b.max.y - b.min.y;
-      return { style: 'fur', len: 0.02, bead: 0.0035, coat: [
-        { col: C(0xa86a34), mode: 'lum', mid0: 0.35 },
-        { col: C(0xe8dcc4), mode: 'lum', mid0: 0.35, facesDown: [0.2, 0.25] },
-        { col: C(0x1a120c), mode: 'set', k: 0.85, mid: [0.004, 0.002], above: [b.min.y + H * 0.45, H * 0.05] },          // the dark spine stripe
-        { col: C(0x1c140e), mode: 'set', k: 0.8, xband: [0.011, 0.015, 0.0015], above: [b.min.y + H * 0.35, H * 0.05] },  // dark side stripes
-        { col: C(0xf0e6d0), mode: 'set', k: 0.8, xband: [0.016, 0.02, 0.0015], above: [b.min.y + H * 0.3, H * 0.05] },   // the pale stripes
-      ] };
-    },
-  },
+  fox: { base: 'fox/fox.glb', scale: 0.6, shineCol: 0xf0e0a0, paint: () => ({ style: 'fur' }) },
+  chipmunk: { base: 'chipmunk/chipmunk.glb', scale: 0.72, paint: () => ({ style: 'fur' }) },
 };
 const BEAR_FILE = 'bear/bear.glb';
 function asset(k: BeastKind): RealAsset | null { return k === 'bear' ? realAssetNow(BEAR_FILE) : realAssetNow(k); }
@@ -113,11 +61,26 @@ export function beastAssetsAsync(): Promise<unknown> {
 }
 registerPreload('beasts', () => beastAssetsAsync());
 
-/** each gait's ground speed at playback rate 1 (m/s); the variants scale theirs by their size */
-const NAT: Record<string, Record<string, number>> = {
-  bear: { walk: 1.25, amble: 0.8, sneak: 0.7, trot: 2.8, run: 6, sprint: 8 },
-  dog: { walk: 0.75, trot: 1.6, run: 3.3, stalk: 0.5 },
-  squirrel: { run: 1.2 },
+/** each gait's ground speed at playback rate 1, in the rig's own frame (x SIZE k = m/s): measured from the clips' foot
+ *  plants (tools/blender/fauna/real8.py measure: how fast a planted foot slides back under the body), so every gait
+ *  plays at the rate that keeps its feet planted. (Round 8: the old hand-set table ran the bear's and dog's walks at
+ *  about twice their stride, so the feet skated.) */
+const BEAR_NAT = { amble: 0.26, walk: 0.554, sneak: 0.108, trot: 2.4, run: 3.29, sprint: 6.39 };
+const NAT: Record<BeastKind, Record<string, number>> = {
+  bear: BEAR_NAT, cub: BEAR_NAT, porcupine: BEAR_NAT,
+  raccoon: { amble: 0.271, walk: 0.651, sneak: 0.107, trot: 2.544, run: 3.557, sprint: 7.024 },
+  beaver: { amble: 0.239, walk: 0.633, sneak: 0.074, trot: 2.162, run: 3.168, sprint: 4.898 },
+  fox: { walk: 0.542, trot: 1.343, run: 3.202, stalk: 0.489 },
+  chipmunk: { run: 0.927 },
+};
+/** the travelling gaits each rig picks from by speed (the one whose natural speed is nearest, in ratio) */
+const GAITS: Record<string, string[]> = { bear: ['amble', 'walk', 'trot', 'run', 'sprint'], dog: ['walk', 'trot', 'run'], squirrel: ['run'] };
+/** the procedural layers: tail sway (rad), its rate (Hz), ear flicks, the idle head scan (rad) */
+const LIVE: Record<BeastKind, { tail: number; tailHz: number; ears: boolean; scan: number; breath: number }> = {
+  bear: { tail: 0.05, tailHz: 0.3, ears: true, scan: 0.25, breath: 3.4 }, cub: { tail: 0.05, tailHz: 0.4, ears: true, scan: 0.35, breath: 2.2 },
+  porcupine: { tail: 0.08, tailHz: 0.25, ears: false, scan: 0.2, breath: 2.2 }, raccoon: { tail: 0.12, tailHz: 0.35, ears: true, scan: 0.35, breath: 2 },
+  beaver: { tail: 0.04, tailHz: 0.2, ears: true, scan: 0.25, breath: 2.6 }, fox: { tail: 0.14, tailHz: 0.3, ears: true, scan: 0.4, breath: 1.6 },
+  chipmunk: { tail: 0.25, tailHz: 0.9, ears: false, scan: 0.5, breath: 0.6 },
 };
 const SIZE: Record<BeastKind, { base: string; k: number }> = {
   bear: { base: 'bear', k: 1 }, cub: { base: 'bear', k: 0.42 }, raccoon: { base: 'bear', k: 0.33 }, beaver: { base: 'bear', k: 0.36 }, porcupine: { base: 'bear', k: 0.3 },
@@ -154,12 +117,15 @@ export class Beast {
   target = new THREE.Vector3(); home = new THREE.Vector3(); hasTarget = false;
   alarm = 0; dist = 0; mom: Beast | null = null; clip = ''; lookYaw = 0; lookPitch = 0; swimY = 0; stick: THREE.Object3D | null = null; carrying = false;
   quills = 0; toP = 0;
+  /** the procedural layers' state: ground pitch / roll, the idle head scan, the last ear flick */
+  tilt = 0; roll = 0; scan = 0; scanTo = 0; scanAt = 0; flickT = -9; flickAt = 0; flickSide = 1;
   /** turn the head to the player (bound once: no closure per frame) */
   readonly lookAtP = () => { this.lookYaw = clamp(wrapAngle(this.toP - this.heading), -1.1, 1.1); };
   constructor(readonly kind: BeastKind, a: RealAsset) {
     this.body = new RealBody(a);
     this.object.add(this.body.object);
     this.object.name = 'beast:' + kind;
+    this.object.rotation.order = 'YXZ';   // heading, then the ground's pitch, then its roll
     this.object.userData.creature = true;
     this.body.play('idle', { fade: 0, at: Math.random() });
     if (kind === 'porcupine') {
@@ -170,7 +136,7 @@ export class Beast {
       });
     }
   }
-  get nat(): Record<string, number> { return NAT[SIZE[this.kind].base]; }
+  get nat(): Record<string, number> { return NAT[this.kind]; }
 }
 
 export class Beasts {
@@ -344,19 +310,34 @@ export class Beasts {
     // move
     b.speed = damp(b.speed, b.want, b.want > b.speed ? 3 : 5, dt);
     b.pos.x += Math.sin(b.heading) * b.speed * dt; b.pos.z += Math.cos(b.heading) * b.speed * dt;
-    const gy = w.heightAt(b.pos.x, b.pos.z);
-    if (b.kind === 'beaver' && (b.state === 'swim' || b.state === 'slap' || b.state === 'dive')) b.pos.y = damp(b.pos.y, b.state === 'dive' ? w.waterY - 1.2 : w.waterY - 0.24, 4, dt);
-    else b.pos.y = gy;
-    b.object.position.copy(b.pos); b.object.rotation.set(0, b.heading, 0);
+    const swim = b.kind === 'beaver' && (b.state === 'swim' || b.state === 'slap' || b.state === 'dive');
+    if (swim) b.pos.y = damp(b.pos.y, b.state === 'dive' ? w.waterY - 1.2 : w.waterY - 0.24, 4, dt);
+    else b.pos.y = w.heightAt(b.pos.x, b.pos.z);
+    // stand on the slope: pitch to the ground under the fore and hind feet, roll half the side slope (a body stays
+    // nearer level than the ground), the feet at both ends on it; far animals skip the probes
+    let tp = 0, tr = 0;
+    if (!swim && b.dist < 70) {
+      const box = b.body.asset.box, hl = (box.max.z - box.min.z) * 0.3, hw = (box.max.x - box.min.x) * 0.35;
+      const sx = Math.sin(b.heading), cz = Math.cos(b.heading);
+      const hf = w.heightAt(b.pos.x + sx * hl, b.pos.z + cz * hl), hb = w.heightAt(b.pos.x - sx * hl, b.pos.z - cz * hl);
+      const hL = w.heightAt(b.pos.x + cz * hw, b.pos.z - sx * hw), hR = w.heightAt(b.pos.x - cz * hw, b.pos.z + sx * hw);
+      tp = Math.atan2(hb - hf, 2 * hl); tr = 0.5 * Math.atan2(hL - hR, 2 * hw);
+      b.pos.y = (hf + hb) * 0.5;
+    }
+    b.tilt = damp(b.tilt, clamp(tp, -0.5, 0.5), 8, dt); b.roll = damp(b.roll, clamp(tr, -0.2, 0.2), 8, dt);
+    b.object.position.copy(b.pos); b.object.rotation.set(b.tilt, b.heading, b.roll);
     b.object.visible = b.state !== 'dive' || b.st < 0.6;
     // clips: the gait from the speed unless the AI asked for a clip
     const nat = b.nat, sk = SIZE[b.kind].k;
     if (!clip) {
       const sp = b.speed / sk;
       const base = SIZE[b.kind].base;
-      if (base === 'bear') clip = sp < 0.15 ? 'idle' : sp < 1 ? 'amble' : sp < 2 ? 'walk' : sp < 4.5 ? 'trot' : sp < 7 ? 'run' : 'sprint';
-      else if (base === 'dog') clip = sp < 0.15 ? 'idle' : sp < 1.1 ? 'walk' : sp < 2.4 ? 'trot' : 'run';
-      else clip = sp < 0.12 ? 'idle' : 'run';
+      // the gait whose natural speed is nearest (in ratio): its feet stay planted within the rate clamp below
+      if (sp < (base === 'squirrel' ? 0.12 : 0.15)) clip = 'idle';
+      else {
+        let best = 1e9;
+        for (const g of GAITS[base]) { const n = nat[g]; if (!n) continue; const e = Math.abs(Math.log(sp / n)); if (e < best) { best = e; clip = g; } }
+      }
     }
     const body = b.body;
     if (clip !== body.current) body.play(clip, { fade: 0.3, once: ONCE.has(clip), at: ONCE.has(clip) ? 0 : Math.random() * 0.5 });
@@ -366,8 +347,30 @@ export class Beasts {
     if (b.dist < 60 || Math.floor(b.t * 20) % 3 === 0) body.update(b.dist < 60 ? dt : dt * 3);
     // the head turns to what it watches
     const head = body.bone('head'), neck = body.bone('neck2') ?? body.bone('neck1') ?? body.bone('neck');
-    if (Math.abs(b.lookYaw) > 0.01) { body.turn(neck, AX.y, b.lookYaw * 0.45); body.turn(head, AX.y, b.lookYaw * 0.55); }
+    // alive on top of the clips (near animals): standing, the head looks about in held glances; the chest breathes;
+    // an ear flicks now and then; the tail sways
+    const lv = LIVE[b.kind], near = b.dist < 45, still = near && b.speed < 0.1 * sk && !ONCE.has(clip);
+    if (still && Math.abs(b.lookYaw) < 0.01) {
+      if (b.t > b.scanAt) { b.scanAt = b.t + rnd(1.5, 4.5); b.scanTo = Math.random() < 0.35 ? 0 : rnd(-1, 1) * lv.scan; }
+    } else b.scanTo = 0;
+    b.scan = damp(b.scan, b.scanTo, 5, dt);
+    const yaw = b.lookYaw + b.scan;
+    if (Math.abs(yaw) > 0.01) { body.turn(neck, AX.y, yaw * 0.45); body.turn(head, AX.y, yaw * 0.55); }
     if (Math.abs(b.lookPitch) > 0.01) body.turn(head, AX.x, b.lookPitch);
+    if (near) {
+      const tt = b.t + b.seed * 17;
+      if (still) {
+        const br = 0.018 * Math.sin(TAU * tt / lv.breath);
+        body.turn(body.bone('spine1') ?? body.bone('spine'), AX.x, br); body.turn(body.bone('chest'), AX.x, -br);
+      }
+      if (lv.ears) {
+        if (b.t > b.flickAt) { b.flickAt = b.t + rnd(2, 7); b.flickT = b.t; b.flickSide = Math.random() < 0.5 ? 1 : -1; }
+        const e = b.t - b.flickT, f = e < 0.6 ? Math.sin(Math.PI * Math.min(1, e / 0.12)) * Math.exp(-e * 6) : 0;
+        if (f > 0.01) body.turn(body.bone(b.flickSide > 0 ? 'earL' : 'earR'), AX.y, b.flickSide * 0.6 * f);
+      }
+      const sw = Math.sin(TAU * lv.tailHz * tt) * lv.tail * (b.speed > 0.5 * sk ? 0.5 : 1);
+      body.turn(body.bone('tail1'), AX.y, sw); body.turn(body.bone('tail2'), AX.y, Math.sin(TAU * lv.tailHz * tt - 0.9) * lv.tail * 0.7);
+    }
     // the porcupine's quills rise
     if (b.fur) b.fur.update(dt);
     // night eyes in the flashlight
@@ -413,11 +416,11 @@ export class Beasts {
         else this.go(b, 'forage');
         return '';
       }
-      case 'walk': { if (!this.walk(b, w, dt, 1.4) || b.st > 40) this.go(b, 'forage'); return ''; }
+      case 'walk': { if (!this.walk(b, w, dt, 1.1) || b.st > 40) this.go(b, 'forage'); return ''; }
       case 'trash': {
         // the cabin's trash can at night: walk over, stand up into it, eat what spills
         b.target.copy(w.trash);
-        if (this.walk(b, w, dt, 1.2, 1.1)) return '';
+        if (this.walk(b, w, dt, 1.0, 1.1)) return '';
         b.heading = dampAngle(b.heading, Math.atan2(w.trash.x - b.pos.x, w.trash.z - b.pos.z), 3, dt);
         if (b.st > b.next) { b.next = b.st + rnd(4, 9); if (Math.random() < 0.5) { this.emit('trash', b); this.say(w, 'beartrash', 'Something big is in the trash can. Bear. Of course it\'s a bear.', b); } }
         if (d < 30 * k && w.player.light) { this.go(b, 'stand'); return ''; }

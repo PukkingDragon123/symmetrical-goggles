@@ -1,0 +1,21 @@
+{
+ "tris": 1798,
+ "bones": 23,
+ "dims": {
+  "length": 0.34595218300819397,
+  "height": 0.13852312183007598,
+  "width": 0.08323189988732338
+ },
+ "clips": [
+  "alert",
+  "beg",
+  "eat",
+  "freeze",
+  "idle",
+  "run"
+ ],
+ "nat": {
+  "run": 0.927
+ },
+ "base": "squirrel/squirrel_low.glb"
+}

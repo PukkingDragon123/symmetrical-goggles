@@ -171,7 +171,7 @@ Object.assign(EXTRA_POSES, {
   sit(t: number, h: Human, g: GPose) {
     const { m, P } = frame(h), H = hands(g);
     // hips down onto a ~0.46 m seat, a little back; the feet forward under the knees
-    const seat = m(0.47), drop = P.hipY - seat;
+    const seat = m(0.47) - h.seatDrop, drop = P.hipY - seat; // r8-humans: a lower seat (h.seatDrop), the feet still on the ground
     g.hips[1] = -drop; g.hips[2] = -m(0.07);
     g.hipsR[0] = -0.1;
     const thigh = P.hipY - P.kneeY;

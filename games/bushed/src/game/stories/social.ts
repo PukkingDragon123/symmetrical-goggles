@@ -48,10 +48,19 @@ export class Mail {
     // Ray's cubbyhole: the drawer cabinet behind the counter
     const found: THREE.Object3D[] = [];
     g.store?.group.traverse((o) => { if (o.userData.propId === 'drawer_cabinet') found.push(o); });
+    // r8-qa: his last letter is Odile's to hand over (her scene at the wicket); the cubbyhole sat over the counter in the
+    // line of sight to Gérard, and E on it skipped her scene and ticked "Odile, at the post wicket" in the prologue
+    const odileHasIt = () => { const o = NPCS.get('odile'); return !!o && !o.hidden; };
+    const inBox = () => waitingMail(g).filter((id) => !(id === 'ray' && odileHasIt()));
     if (found[0]) registerInteractable(found[0], {
       kind: 'container', reach: 3.2,
-      label: () => { const n = waitingMail(g).length; return n ? `Ray's cubbyhole (${n} letter${n > 1 ? 's' : ''})` : 'Ray\'s cubbyhole'; },
-      use: () => { const w = waitingMail(g); if (w.length) deliver(g, w[0]); else think('Empty. A dead moth and the smell of stamps.', 2.5); },
+      label: () => { const n = inBox().length; return n ? `Ray's cubbyhole (${n} letter${n > 1 ? 's' : ''})` : 'Ray\'s cubbyhole'; },
+      use: () => {
+        const w = inBox();
+        if (w.length) deliver(g, w[0]);
+        else if (waitingMail(g).includes('ray')) think('Empty. Odile has his letter, the notary said. The post wicket.', 3);
+        else think('Empty. A dead moth and the smell of stamps.', 2.5);
+      },
     });
   }
   /** a letter Odile has handed over, opened when the scene is over */

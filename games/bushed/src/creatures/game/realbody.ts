@@ -13,6 +13,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as skClone } from 'three/addons/utils/SkeletonUtils.js';
 import { creatureMaterial, type CreatureFx } from '../rig';
 import { applyPixelTex } from '../../gfx/tex';
+import { crunchMaterial } from '../../gfx/crunch';
 import type { PaintOpts } from '../handpainted';
 
 export const REAL_BASE = 'assets/models/creatures/';
@@ -58,6 +59,7 @@ export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentatio
       g.scene.updateMatrixWorld(true);
       const { mat, depth, fx } = creatureMaterial(map, sd, { shineCol: o.shineCol ?? 0xd8f0b0, paint: { mesh: m, opts: o.paint ?? REAL_ASSET_PAINT[file] ?? { style: 'fur' }, name: file } });
       if (src.normalMap) { mat.normalMap = src.normalMap; applyPixelTex(mat.normalMap, { srgb: false }); mat.normalScale.set(0.8, 0.8); }
+      crunchMaterial(mat);   // the v3 texel look on every map (colour, normal, roughness / eye-shine)
       mat.side = THREE.FrontSide;
       depth.side = THREE.FrontSide;
       src.dispose();
@@ -135,6 +137,7 @@ export function realVariant(id: string, v: VariantSpec): Promise<RealAsset> {
       applyPixelTex(raw.map, { srgb: true }); applyPixelTex(raw.sd, { srgb: false });
       const { mat, depth, fx } = creatureMaterial(raw.map, raw.sd, { shineCol: v.shineCol ?? 0xd8f0b0, paint: { mesh: m, opts: v.paint ? v.paint(box) : { style: 'fur' }, name: id, key: 'variant:' + id } });
       if (raw.normal) { mat.normalMap = raw.normal; mat.normalScale.set(0.8, 0.8); }
+      crunchMaterial(mat);
       mat.side = THREE.FrontSide; depth.side = THREE.FrontSide;
       m.material = mat;
       geo.computeBoundingBox(); geo.computeBoundingSphere();

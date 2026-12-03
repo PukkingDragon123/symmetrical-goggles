@@ -41,16 +41,16 @@ interface Pending { kind: 'thought' | 'toast'; text: string; html: string; dur: 
 const CSS = `
 .ft { position: fixed; left: 0; top: 0; pointer-events: none; text-align: center; color: var(--ui-ink); will-change: transform, opacity;
   font-family: var(--ui-display); font-kerning: normal; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-.ft::before { content: ''; position: absolute; inset: -.6em -1.2em; z-index: -1; border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(7,6,5,.5), rgba(7,6,5,.2) 62%, rgba(7,6,5,0)); }
+.ft::before { content: ''; position: absolute; inset: -.7em -1.3em; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(7,6,5,.6), rgba(7,6,5,.3) 60%, rgba(7,6,5,0)); }
 .ui-contrast .ft::before { inset: -.3em -.6em; border-radius: 2px; background: var(--ui-plate); }
-.ft.speech { font-size: calc(17 * var(--ui-u)); font-weight: 500; line-height: 1.22; max-width: calc(340 * var(--ui-u)); text-shadow: var(--ui-shadow); transform-origin: 50% 100%; letter-spacing: .005em; }
+.ft.speech { font-size: max(15.5px, calc(17 * var(--ui-u))); font-weight: 600; line-height: 1.22; max-width: calc(340 * var(--ui-u)); text-shadow: var(--ui-shadow); transform-origin: 50% 100%; letter-spacing: .005em; }
 .ft.speech .who { display: block; font-family: var(--ui-serif); font-size: max(8.5px, calc(9 * var(--ui-u))); font-weight: 500; letter-spacing: var(--ui-track); text-transform: uppercase;
   color: var(--ui-ink-2); margin-bottom: .5em; }
 .ft.speech .chev { position: absolute; top: 50%; width: .42em; height: .42em; border-top: 1px solid var(--ui-ink-2); border-right: 1px solid var(--ui-ink-2); opacity: 0; transition: opacity .3s; }
 .ft.speech.edge-l .chev { left: -1em; transform: translateY(-50%) rotate(-135deg); opacity: .9; }
 .ft.speech.edge-r .chev { right: -1em; transform: translateY(-50%) rotate(45deg); opacity: .9; }
-.ft.thought { left: 50%; top: auto; bottom: calc(14vh + 8px); font-style: italic; font-weight: 500; font-size: calc(19 * var(--ui-u));
+.ft.thought { left: 50%; top: auto; bottom: calc(14vh + 8px); font-style: italic; font-weight: 600; font-size: calc(19 * var(--ui-u));
   line-height: 1.28; max-width: min(70vw, calc(560 * var(--ui-u))); color: var(--ui-ink); text-shadow: var(--ui-shadow); letter-spacing: .01em;
   opacity: 0; transform: translate(-50%, 4px); filter: blur(5px);
   transition: opacity 1.1s var(--ui-ease), transform 1.4s var(--ui-ease-out), filter 1.2s var(--ui-ease); }
@@ -60,7 +60,7 @@ const CSS = `
 .ft.thought.hi { color: #f6f0e4; }
 .ft.toast { left: auto; right: max(calc(20 * var(--ui-u)), calc(env(safe-area-inset-right) + 16px)); top: max(calc(18 * var(--ui-u)), calc(env(safe-area-inset-top) + 14px)); text-align: left;
   display: flex; align-items: center; gap: .85em; font-family: var(--ui-serif); font-size: calc(12.5 * var(--ui-u)); line-height: 1.3; max-width: min(34vw, calc(300 * var(--ui-u)));
-  padding: .55em 1.05em .6em .8em; border-radius: 0; background: linear-gradient(100deg, rgba(9,8,7,.8), rgba(9,8,7,.5) 70%, rgba(9,8,7,.32));
+  padding: .55em 1.05em .6em .8em; border-radius: 0; background: linear-gradient(100deg, rgba(9,8,7,.84), rgba(9,8,7,.66) 70%, rgba(9,8,7,.52));
   border-top: 1px solid rgba(232,225,209,.08); border-bottom: 1px solid rgba(232,225,209,.08);
   text-shadow: var(--ui-shadow-soft); overflow: hidden;
   opacity: 0; filter: blur(4px); transform: translate(6px, var(--ty, 0px)); transition: opacity 1s var(--ui-ease), transform 1.2s var(--ui-ease-out), filter 1s var(--ui-ease); }
@@ -70,10 +70,10 @@ const CSS = `
 .ft.toast.in { opacity: 1; filter: blur(0); transform: translate(0, var(--ty, 0px)); }
 .ft.toast.out { opacity: 0; filter: blur(3px); transform: translate(6px, var(--ty, 0px)); transition-duration: .7s, .8s, .7s; }
 .ft.toast .ic { flex: none; align-self: stretch; width: 1px; background: var(--ui-accent); font-size: 0; color: transparent; }
-.ft.toast .tx { font-style: italic; color: var(--ui-ink-2); }
-.ft.toast .tx b, .ft.toast .tx strong { font-style: normal; font-weight: 500; color: var(--ui-ink); letter-spacing: .01em; }
-.ft.pop { font-family: var(--ui-serif); font-size: calc(12 * var(--ui-u)); font-weight: 500; color: var(--ui-ink); text-shadow: var(--ui-shadow); letter-spacing: .08em; }
-.ft.label { text-align: left; font-family: var(--ui-serif); font-size: calc(13.5 * var(--ui-u)); line-height: 1.25; text-shadow: var(--ui-shadow); display: flex; flex-direction: column; gap: .35em; transition: opacity .25s; letter-spacing: .01em; }
+.ft.toast .tx { font-style: italic; font-weight: 500; color: rgba(232,225,209,.82); }
+.ft.toast .tx b, .ft.toast .tx strong { font-style: normal; font-weight: 600; color: var(--ui-ink); letter-spacing: .01em; }
+.ft.pop { font-family: var(--ui-serif); font-size: calc(12 * var(--ui-u)); font-weight: 600; color: var(--ui-ink); text-shadow: var(--ui-shadow); letter-spacing: .08em; }
+.ft.label { text-align: left; font-family: var(--ui-serif); font-weight: 500; font-size: max(12.5px, calc(13.5 * var(--ui-u))); line-height: 1.25; text-shadow: var(--ui-shadow); display: flex; flex-direction: column; gap: .35em; transition: opacity .25s; letter-spacing: .01em; }
 .ft.label::before { inset: -.7em -1.2em -.7em -.9em; }
 .ft.label .ln { display: flex; align-items: center; gap: .55em; white-space: nowrap; }
 .ft.label .ln.alt { font-size: .82em; color: var(--ui-ink-2); }
@@ -88,7 +88,7 @@ const CSS = `
 .ft-mark .k { font-size: max(8.5px, calc(9.5 * var(--ui-u))); letter-spacing: .42em; text-transform: uppercase; color: var(--ui-ink-2); font-weight: 500; }
 .ft-mark .n { font-family: var(--ui-display); font-weight: 300; font-size: calc(68 * var(--ui-u)); letter-spacing: .32em; line-height: 1; margin: .14em 0 0 -.04em; color: #ece5d5; }
 .ft-mark .r { width: calc(46 * var(--ui-u)); height: 1px; background: var(--ui-accent); margin: calc(14 * var(--ui-u)) 0 calc(10 * var(--ui-u)); }
-.ft-mark .s { font-family: var(--ui-display); font-style: italic; font-size: calc(15 * var(--ui-u)); color: var(--ui-ink-2); }
+.ft-mark .s { font-family: var(--ui-display); font-style: italic; font-weight: 600; font-size: calc(15 * var(--ui-u)); color: var(--ui-ink-2); }
 .ft-mark .h { margin-top: calc(22 * var(--ui-u)); font-size: max(8.5px, calc(9 * var(--ui-u))); letter-spacing: .34em; text-transform: uppercase; color: var(--ui-ink-3); }
 .ui-contrast .ft-mark::before { background: var(--ui-plate); inset: -12px -16px; border-radius: 2px; }
 .ft.title.in { opacity: 1; filter: blur(0); letter-spacing: .16em; }
@@ -393,7 +393,7 @@ class FloatText {
           x = right ? W - it.w * 0.5 - 34 : it.w * 0.5 + 34;
           y = THREE.MathUtils.clamp(pr.behind ? H * 0.42 : y, it.h + 40, H * 0.62);
         }
-        const s = THREE.MathUtils.clamp(7 / Math.max(pr.d, 1), 0.78, 1);
+        const s = THREE.MathUtils.clamp(7 / Math.max(pr.d, 1), 0.9, 1); // r8: never below ~14 px
         it.x = x; it.y = y; it.vis = a; it.edge = edge; it.s = s;
         if (a > 0.01) speech.push(it); else this.write(it, -9999, -9999, 0, 1);
         continue;

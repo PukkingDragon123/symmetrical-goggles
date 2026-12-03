@@ -184,6 +184,11 @@ const headOf = (id: string, out: THREE.Vector3): THREE.Vector3 | null => {
 export async function runIntro(game: Game, d: Director): Promise<void> {
   installObjectives(game);
   game.day = 0;
+  // r8-qa: a new season starts without Pépère's axe and matches on your belt: they wait at his cabin (the axe in the
+  // chopping block, the matches in the table drawer; prologue.ts), so you don't drive into town carrying "his" axe
+  game.hands?.equip(null);
+  game.inv.items.set('axe_old', 0);
+  game.inv.items.set('matches', 0);
   // Grosnez at golden hour, as a film (cinematic/opening.ts): it ends with you in the driver's seat, engine off,
   // the phone lit up on the dash; then Boog's driving lesson takes you out of town and east to Pruneau's
   await playOpening(game, d);

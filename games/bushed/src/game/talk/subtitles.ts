@@ -15,7 +15,7 @@ const css = `
 #talk-sub.on { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
 #talk-sub .who { display: inline-block; font-family: var(--ui-serif); font-size: max(8.5px, calc(9.5 * var(--ui-u))); font-weight: 500; letter-spacing: var(--ui-track); margin-right: calc(-1 * var(--ui-track)); text-transform: uppercase;
   color: var(--ui-accent-ink); margin-bottom: .7em; text-shadow: var(--ui-shadow-soft); }
-#talk-sub .line { display: block; font-size: calc(21 * var(--ui-u)); font-weight: 500; line-height: 1.28; letter-spacing: .005em; color: var(--ui-ink); text-shadow: var(--ui-shadow); white-space: pre-wrap; text-wrap: balance; }
+#talk-sub .line { display: block; font-size: calc(21 * var(--ui-u)); font-weight: 600; line-height: 1.28; letter-spacing: .005em; color: var(--ui-ink); text-shadow: var(--ui-shadow); white-space: pre-wrap; text-wrap: balance; }
 .ui-contrast #talk-sub .line { background: var(--ui-plate); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .3em; border-radius: 1px; display: inline; }
 #talk-sub .line .edge { opacity: .35; filter: blur(.6px); }
 #talk-sub .line .rest { color: transparent; text-shadow: none; }

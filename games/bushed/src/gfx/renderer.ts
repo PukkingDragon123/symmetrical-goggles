@@ -1418,7 +1418,8 @@ export class Renderer {
     u.uAerial.value = g.aerial ?? 0;
     // height fog: the world fog's density at y = hfogY, thinning by hfogFall per metre above it
     (u.uHFog.value as THREE.Vector3).set(postFog * this.fogScale, this.hfogFall, this.hfogY);
-    u.uFogSun.value = this.fogSun;
+    // (by moonlight the haze barely glows: a bright halo around the moon frosts the far treeline)
+    u.uFogSun.value = this.fogSun * (1 - 0.9 * G.uDarkness.value);
     u.uPhoto.value = this.lookPixel ? 0 : 1;
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
     // (the night keeps its darkness: a little less adaptation, but enough that the moonlit trunks and the sky
@@ -1426,7 +1427,7 @@ export class Renderer {
     const dark = G.uDarkness.value;
     const lowSun = 1 - THREE.MathUtils.smoothstep(this.sunDir.y, 0.05, 0.35);
     u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.2 * dark) * (1 - 0.15 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
-    u.uAdaptMax.value = 2.4 + 0.4 * dark;
+    u.uAdaptMax.value = 2.4 + 0.9 * dark;
     u.uGrain.value = this.lookPixel ? g.grain : g.grain * 0.4;
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width

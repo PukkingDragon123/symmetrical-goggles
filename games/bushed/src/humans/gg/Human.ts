@@ -101,6 +101,8 @@ export class Human {
   faceRig: { update(E: Expr, blink: number, eyeX: number, eyeY: number, dt: number, target: THREE.Vector3 | null): void; dispose(): void } | null = null;
   /** r7-faces: the point the person is looking at this frame (world), if any */
   lookTarget: THREE.Vector3 | null = null;
+  /** r8-humans: how much lower than the sit pose's ~0.47 m the seat is (a log by the fire): the feet stay on the ground */
+  seatDrop = 0;
   /** r7-faces: built without GG's box head (cranium, face block, hair, hats), for a 3D head to be attached */
   readonly noHead: boolean;
   /** r7-faces: built without GG's box body (a MakeHuman body, ../body/build.ts, is skinned to this skeleton) */

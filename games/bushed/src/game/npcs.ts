@@ -460,7 +460,23 @@ export class Npc {
     // noticing you
     this.reactT -= dt;
     if (this.reactT <= 0) { this.reactT = 0.3; this.notice(dist); }
+    this.seatFix(); // r8-humans
     m.anim.update(dt);
+  }
+
+  /**
+   * r8-humans: a 'sit' stop set below the ground brings the hips down onto a low seat (a log by the fire), but it sank
+   * the feet into the ground with it. Stand the root on the floor and lower the seat in the pose instead.
+   */
+  private seatFix(): void {
+    const m = this.model, root = m.root, t = this.target;
+    if (m.anim.state !== 'sit' || this.walking || !t) { m.human.seatDrop = 0; return; }
+    // (the ground where the feet go, ahead of the seat: under the hips is the seat itself)
+    const fx = t.at.x + Math.sin(t.face) * 0.42 * m.height / 1.75, fz = t.at.z + Math.cos(t.face) * 0.42 * m.height / 1.75;
+    const floor = floorAt(fx, fz, t.at.y + 0.1);
+    const drop = Math.min(0.2, Math.max(0, floor - t.at.y));
+    m.human.seatDrop = drop;
+    root.position.y = t.at.y + drop;
   }
 
   // ------------------------------------------------------------------------------------------ talking to you

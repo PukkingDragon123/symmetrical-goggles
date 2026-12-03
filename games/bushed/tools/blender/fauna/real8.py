@@ -65,9 +65,37 @@ def prep(kind):
     s = 1.0 / (hi[1] - lo[1])
     o.data.transform(Matrix.Scale(s, 4) @ Matrix.Translation((-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])))
     o.data.calc_loop_triangles(); n0 = len(o.data.loop_triangles)
+    hi = o
+    o = hi.copy(); o.data = hi.data.copy(); bpy.context.scene.collection.objects.link(o)
     C.decimate(o, min(1.0, S['tris'] / n0))
     o.data.calc_loop_triangles()
     print(kind, 'tris', n0, '->', len(o.data.loop_triangles))
+    # a clean texture: the decimated mesh's UVs smear across the source's seams, so unwrap it afresh and bake the
+    # source's colour onto it (selected to active)
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True); bpy.context.view_layer.objects.active = o
+    while len(o.data.uv_layers) > 1:
+        o.data.uv_layers.remove(o.data.uv_layers[-1])
+    bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(70), island_margin=0.004)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    T = 1024 if S['tris'] > 2000 else 512
+    img = bpy.data.images.new(kind + '_bake', T * 2, T * 2)
+    m = bpy.data.materials.new(kind + '_bake'); m.use_nodes = True
+    tn = m.node_tree.nodes.new('ShaderNodeTexImage'); tn.image = img
+    m.node_tree.links.new(tn.outputs[0], m.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+    m.node_tree.nodes.active = tn
+    o.data.materials.clear(); o.data.materials.append(m)
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.device = 'CPU'
+    sc.render.bake.use_selected_to_active = True; sc.render.bake.cage_extrusion = 0.008; sc.render.bake.max_ray_distance = 0.03
+    sc.render.bake.margin = 12
+    hi.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, use_selected_to_active=True, cage_extrusion=0.008, max_ray_distance=0.03, margin=12)
+    img.scale(T, T)
+    img.filepath_raw = os.path.join(WORK, f'{kind}_bake.png'); img.file_format = 'PNG'; img.save()
+    bpy.data.objects.remove(hi, do_unlink=True)
+    o.name = kind
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(WORK, f'{kind}_prep.blend'))
     look(o, os.path.join(WORK, f'{kind}_look'))
 
@@ -123,19 +151,19 @@ if STAGE == 'prep':
 # hand-read landmarks, in prep units (model facing -y, bbox length 1, ground 0); (y, z) pairs, x is found on the mesh.
 # legs: [top joint, elbow/knee, wrist/hock, toe tip]; one chain = both sides; two chains = each its own side (found)
 LM = {
-    'fox': dict(scale=0.92 / 0.6, nose=(-0.489, 0.483), skull=(-0.316, 0.502), pelvis=(0.07, 0.42), chest=(-0.15, 0.42),
-                back=[(-0.04, 0.43)], neck=[(-0.25, 0.45)],
+    'fox': dict(tail_lift=0.75, scale=0.92 / 0.6, nose=(-0.489, 0.483), skull=(-0.316, 0.502), pelvis=(0.07, 0.42), chest=(-0.21, 0.43),
+                back=[(-0.07, 0.43)], neck=[(-0.27, 0.46)],
                 tail=[(0.096, 0.454), (0.19, 0.36), (0.29, 0.22), (0.40, 0.13), (0.49, 0.09)],
                 front=[[(-0.259, 0.358), (-0.268, 0.243), (-0.288, 0.09), (-0.349, 0.004)]],
                 hind=[[(0.048, 0.368), (0.029, 0.224), (0.096, 0.15), (-0.029, 0.004)]]),
-    'raccoon': dict(scale=0.72 / 0.33, nose=(-0.495, 0.39), skull=(-0.345, 0.40), pelvis=(0.2, 0.40), chest=(-0.12, 0.38),
+    'raccoon': dict(tail_keep=True, scale=0.72 / 0.33, nose=(-0.495, 0.39), skull=(-0.345, 0.40), pelvis=(0.2, 0.40), chest=(-0.12, 0.38),
                     back=[(0.04, 0.42)], neck=[(-0.25, 0.38)],
                     tail=[(0.24, 0.38), (0.364, 0.245), (0.49, 0.14)],
                     front=[[(-0.24, 0.32), (-0.288, 0.197), (-0.355, 0.054), (-0.422, 0.01)],
                            [(-0.24, 0.32), (-0.22, 0.188), (-0.182, 0.054), (-0.23, 0.01)]],
                     hind=[[(0.163, 0.36), (0.12, 0.22), (0.15, 0.04), (0.07, 0.01)],
                           [(0.163, 0.36), (0.2, 0.22), (0.24, 0.05), (0.17, 0.01)]]),
-    'beaver': dict(scale=1.0 / 0.36, nose=(-0.495, 0.276), skull=(-0.303, 0.32), pelvis=(0.07, 0.25), chest=(-0.12, 0.25),
+    'beaver': dict(tail_keep=True, scale=1.0 / 0.36, nose=(-0.495, 0.276), skull=(-0.303, 0.32), pelvis=(0.07, 0.25), chest=(-0.12, 0.25),
                    back=[(-0.02, 0.28)], neck=[(-0.24, 0.29)],
                    tail=[(0.196, 0.109), (0.34, 0.061), (0.483, 0.038)],
                    front=[[(-0.217, 0.167), (-0.255, 0.09), (-0.303, 0.042), (-0.38, 0.027)]],
@@ -361,9 +389,12 @@ def build(kind):
     for b in ORDER:
         p = PAR[b]
         cur = (Ppose[p] @ Mrest[p].inverted() @ Mrest[b]) if p else Mrest[b]
-        # the tail keeps the model's own carriage (a fox's brush hangs, a raccoon's is held out): the clips' tail
-        # rotations play on top of it
-        D = cur if b in R['tail'] else Matrix.Translation(cur.translation) @ BM[b].to_3x3().normalized().to_4x4()
+        # the raccoon's and beaver's tails keep the model's own carriage (the bear's stub would point them into the
+        # ground): the clips' tail rotations play on top of it
+        D = cur if (b in R['tail'] and L.get('tail_keep')) else Matrix.Translation(cur.translation) @ BM[b].to_3x3().normalized().to_4x4()
+        if b == R['tail'][0] and L.get('tail_lift'):
+            # a fox's brush is longer than the dog's tail: carried lifted off the ground (the clips droop it from here)
+            D = Matrix.Translation(cur.translation) @ Matrix.Rotation(L['tail_lift'], 4, 'X') @ D.to_3x3().to_4x4()
         ao.pose.bones[b].matrix_basis = cur.inverted() @ D
         Ppose[b] = D
     bpy.context.view_layer.update()

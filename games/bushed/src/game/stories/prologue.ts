@@ -129,7 +129,9 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   await d.until(() => near(SPOTS.cabin.x, SPOTS.cabin.z, 30));
   completeObjective();
   think('That must be it. His smoke used to come out of that chimney.', 3.5);
-  game.timeScale = 20;
+  // r8-qa: you arrive near sunset (the film is at 18:30, the shop and the road take an hour): a slower clock keeps the
+  // last of the light for the note, the axe and the tree (20x had it pitch dark before the first swing)
+  game.timeScale = 10;
   await d.until(() => game.mode === 'walk');
   think('Cold. Colder than the letter made it sound.', 3.5);
 
@@ -228,7 +230,9 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   await d.sleep(2);
   think('He never measured anything. "Hot, and enough of it." Bacon, eggs. Bannock if I\'m brave.', 5);
   // a supper, or the night comes on regardless (jerky is supper too)
-  await d.until(() => sup.done() || game.hour > 20.3 || game.hour < 5);
+  // r8-qa: the wood beat ends well after 20:30 in a real playthrough, so the old "or past 20:18" gave up on supper the
+  // moment it was set; now you get seven minutes at the stove, whatever the clock says
+  await d.either(() => sup.done(), 420);
   sup.off();
   if (sup.done()) { completeObjective(); set(game, 'first_supper'); think('Not bad. He\'d have put more salt on it and said nothing.', 4); }
   else { setObjective(null); think('No supper. Jerky in the pocket and a lot of dark outside.', 4); }
