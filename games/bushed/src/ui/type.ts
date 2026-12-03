@@ -22,7 +22,7 @@ export const UI_DISPLAY = `'Cormorant', 'EB Garamond', Georgia, 'Times New Roman
 // r8b-story: THE FACE. One font sets the words that matter: titles, objectives, dialogue, chapter cards, the
 // notebook's ink, the slips and the tags (--ui-display, and uiFace() for canvas ink). Swapping it is this one line
 // (or the "Font" line in the pause notebook, which is the player's own choice and wins over it):
-export const UI_FACE = 'Cormorant';
+export const UI_FACE = 'Grenze Gotisch'; // the coordinator's interim pick (sheet no. 1) until the user chooses
 /** the faces on offer (all OFL, public/assets/fonts; credited in CREDITS.md). k: optical size next to Cormorant */
 export const UI_FACES: { id: string; name: string; file: string; k: number; weight?: string }[] = [
   { id: 'Cormorant', name: 'Cormorant', file: 'Cormorant.woff2', k: 1, weight: '300 700' },
