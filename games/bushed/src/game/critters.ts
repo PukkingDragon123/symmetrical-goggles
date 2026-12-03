@@ -457,6 +457,9 @@ export class Critters {
     const t0 = performance.now();
     const check = (): boolean => {
       if (this.game.flags.has('hound_fed')) return true;
+      // r8-qa: not while you hold the jerky out as he said (it creeps in for ~40 s from the clearing's edge: the timer
+      // knocked the "axe" out of your hands mid-approach, which emptied them of the jerky too and sent it back to lurk)
+      if (this.game.hands.heldItem === 'jerky') return false;
       const near = h.object.position.distanceTo(this.game.player.pos) < 2.4;
       const timed = performance.now() - t0 > 40000;
       if ((h.state === 'lunge' && near) || timed) {

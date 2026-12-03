@@ -19,6 +19,28 @@
 export const UI_SERIF = `'EB Garamond', 'Cormorant', Georgia, 'Times New Roman', serif`;
 export const UI_DISPLAY = `'Cormorant', 'EB Garamond', Georgia, 'Times New Roman', serif`;
 
+// r8b-story: THE FACE. One font sets the words that matter: titles, objectives, dialogue, chapter cards, the
+// notebook's ink, the slips and the tags (--ui-display, and uiFace() for canvas ink). Swapping it is this one line
+// (or the "Font" line in the pause notebook, which is the player's own choice and wins over it):
+export const UI_FACE = 'Cormorant';
+/** the faces on offer (all OFL, public/assets/fonts; credited in CREDITS.md). k: optical size next to Cormorant */
+export const UI_FACES: { id: string; name: string; file: string; k: number; weight?: string }[] = [
+  { id: 'Cormorant', name: 'Cormorant', file: 'Cormorant.woff2', k: 1, weight: '300 700' },
+  { id: 'Grenze Gotisch', name: 'Grenze Gotisch', file: 'GrenzeGotisch.woff2', k: 1.02, weight: '100 900' },
+  { id: 'IM Fell English SC', name: 'IM Fell English SC', file: 'IMFellEnglishSC.woff2', k: 0.98 },
+  { id: 'Cinzel Decorative', name: 'Cinzel Decorative', file: 'CinzelDecorative.ttf', k: 0.86 },
+  { id: 'UnifrakturCook', name: 'UnifrakturCook', file: 'UnifrakturCook.ttf', k: 0.95 },
+  { id: 'Almendra', name: 'Almendra', file: 'Almendra.ttf', k: 0.97 },
+  { id: 'Cormorant Unicase', name: 'Cormorant Unicase', file: 'CormorantUnicase.woff2', k: 0.98 },
+  { id: 'Federant', name: 'Federant', file: 'Federant.ttf', k: 0.94 },
+  { id: 'Kings', name: 'Kings', file: 'Kings.woff2', k: 1.02 },
+];
+const faceFaces = UI_FACES.filter((f) => f.id !== 'Cormorant').map((f) => `@font-face { font-family: '${f.id}'; src: url(assets/fonts/${f.file}); font-weight: ${f.weight ?? '400 700'}; font-display: swap; }`).join('\n');
+/** the face in use (the player's pick, else UI_FACE), as a CSS / canvas font-family list */
+export function uiFace(): string { return `'${uiPrefs.face}', 'Cormorant', 'EB Garamond', Georgia, serif`; }
+/** the face's optical size next to Cormorant (multiply canvas font sizes by it) */
+export function uiFaceK(): number { return UI_FACES.find((f) => f.id === uiPrefs.face)?.k ?? 1; }
+
 /** faint film grain as a tile (feTurbulence), for the backs of cards */
 const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .92 0 0 0 0 .89 0 0 0 0 .82 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 
@@ -27,6 +49,7 @@ const CSS = `
 @font-face { font-family: 'Cormorant'; src: url(assets/fonts/Cormorant-Italic.woff2) format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
 @font-face { font-family: 'EB Garamond'; src: url(assets/fonts/EBGaramond.woff2) format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
 @font-face { font-family: 'EB Garamond'; src: url(assets/fonts/EBGaramond-Italic.woff2) format('woff2'); font-weight: 400 800; font-style: italic; font-display: swap; }
+${faceFaces}
 :root {
   --ui-serif: ${UI_SERIF};
   --ui-display: ${UI_DISPLAY};
@@ -106,7 +129,7 @@ body > div[style*="PatrickHand"] > div { border-radius: 1px !important; border: 
 body > div[style*="PatrickHand"] > div[style*="rgba(20, 16, 12"] { background: rgba(9,8,7,.72) !important; }
 body > div[style*="PatrickHand"] > div[style*="rgba(120, 90, 40"] { background: rgba(9,8,7,.86) !important; border-color: rgba(232,225,209,.7) !important; box-shadow: 0 0 10px rgba(232,225,209,.18); }
 `;
-export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean }
+export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean; face?: string }
 const KEY = 'bushed.ui';
 const DEF: UiPrefs = { scale: 1, contrast: false, marker: true, captions: true };
 
@@ -121,10 +144,13 @@ function load(): UiPrefs {
 class Prefs {
   private v: UiPrefs = load();
   private subs: ((p: UiPrefs) => void)[] = [];
+  private loadedFace = '';
   get scale(): number { return this.v.scale; }
   get contrast(): boolean { return this.v.contrast; }
   get marker(): boolean { return this.v.marker; }
   get captions(): boolean { return this.v.captions; }
+  /** r8b-story: the face (UI_FACE unless the player picked one) */
+  get face(): string { const f = this.v.face; return f && UI_FACES.some((x) => x.id === f) ? f : UI_FACE; }
   get all(): UiPrefs { return { ...this.v }; }
   set(p: Partial<UiPrefs>): void {
     this.v = { ...this.v, ...p };
@@ -138,6 +164,9 @@ class Prefs {
     if (typeof document === 'undefined') return;
     const r = document.documentElement;
     r.style.setProperty('--ui-scale', String(this.v.scale));
+    // r8b-story: the face drives the display stack (and loads; canvas ink repaints on onChange once it is in)
+    r.style.setProperty('--ui-display', uiFace());
+    try { void document.fonts?.load(`20px '${this.face}'`).then(() => { if (this.loadedFace !== this.face) { this.loadedFace = this.face; for (const s of this.subs) s(this.all); } }); } catch { /* fine */ }
     r.classList.toggle('ui-contrast', this.v.contrast);
   }
 }
@@ -163,6 +192,7 @@ export function ensureUiType(): void {
     const q = new URLSearchParams(location.search);
     if (q.has('uiscale')) uiPrefs.set({ scale: Number(q.get('uiscale')) || 1 });
     if (q.has('contrast')) uiPrefs.set({ contrast: q.get('contrast') !== '0' });
+    if (q.has('font')) uiPrefs.set({ face: q.get('font') ?? undefined }); // r8b-story: ?font=Kings
   } catch { /* fine */ }
 }
 

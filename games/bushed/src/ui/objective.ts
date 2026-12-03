@@ -84,6 +84,21 @@ class ObjectiveUI {
   private hidden = false;
   /** the id of what's showing (null when nothing) */
   current: string | null = null;
+  // r8b-story: what the notebook and the slips read (the objective in full, the hint, what is done)
+  /** the objective as last set (steps with their done state) */
+  view: ObjectiveView | null = null;
+  /** the hint line as last set */
+  hintText: string | null = null;
+  /** finished objectives, oldest first */
+  readonly history: string[] = [];
+  /** a new objective (isNew) or a step ticked: the 3D slip shows it */
+  readonly onShow: ((o: ObjectiveView, what: 'new' | 'tick' | 'done', step?: string) => void)[] = [];
+  /** the notebook's Notes page */
+  notes(): { kicker?: string; text: string; steps: { text: string; done?: boolean }[]; hint?: string } | null {
+    const o = this.view;
+    return o ? { kicker: o.kicker, text: o.text, steps: (o.steps ?? []).map((s) => ({ text: s.text, done: !!s.done })), hint: this.hintText ?? undefined } : null;
+  }
+  private emit(o: ObjectiveView, what: 'new' | 'tick' | 'done', step?: string): void { for (const f of this.onShow) { try { f(o, what, step); } catch { /* a listener */ } } }
 
   private ensure(): boolean {
     if (this.el) return true;
@@ -120,6 +135,8 @@ class ObjectiveUI {
     }
     this.key = key;
     this.current = o.id;
+    this.view = { ...o, steps: (o.steps ?? []).map((s) => ({ ...s })) }; // r8b-story
+    this.emit(this.view, 'new');
     clearTimeout(this.timer);
     const show = () => {
       el.classList.remove('is-done');
@@ -138,6 +155,7 @@ class ObjectiveUI {
 
   /** a checklist step done (any order) */
   tick(id: string): void {
+    { const st = this.view?.steps?.find((s) => s.id === id); if (st && !st.done) { st.done = true; this.emit(this.view!, 'tick', st.text); } } // r8b-story
     const li = this.el?.querySelector(`.bobj__s[data-id="${CSS.escape(id)}"]`);
     if (!li || li.classList.contains('is-done')) return;
     li.classList.add('is-done');
@@ -152,6 +170,7 @@ class ObjectiveUI {
   /** the line under it: "120 m, ahead on the left" with a little arrow turned the way to go (angle: 0 = ahead) */
   hint(text: string | null, angle = 0): void {
     if (!this.el) return;
+    this.hintText = text; // r8b-story
     const k = text === null ? '' : `${text}|${Math.round(angle * 8)}`;
     if (k === this.hintKey) return;
     this.hintKey = k;
@@ -165,6 +184,7 @@ class ObjectiveUI {
   /** struck through, then gone */
   done(): void {
     if (!this.el || !this.current) return;
+    if (this.view) { this.history.push(this.view.text); if (this.history.length > 40) this.history.shift(); this.emit(this.view, 'done'); this.view = null; } // r8b-story
     this.current = null;
     this.key = '';
     this.marker(null);

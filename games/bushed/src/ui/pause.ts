@@ -1,10 +1,18 @@
-// Pause: when the mouse is released the world holds its breath and a small dark card comes up with the few settings
-// a person might need. Click the card's "Back to the bush" (or the world) to continue. Settings persist locally.
-import { uiSettingsPanel, ensureUiType } from './type'; // r8-story
+// Pause: when the mouse is released the world holds its breath and you take your field notebook out of your coat
+// (r8b-story: src/ui/diegetic/notebook.ts, a 3D book in the hands; the world behind it goes soft). The settings are
+// written in it; its tabs turn to your notes (the objectives), the keys, and leaving. Click off the page (or Esc
+// back, or "Back to the bush") to continue. Without a game view (the menu, a test page) the small dark card of
+// round 8 stands in. Settings persist locally.
+import * as THREE from 'three';
+import { uiSettingsPanel, ensureUiType, uiPrefs } from './type'; // r8-story
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
 import { motionBlur, setMotionBlur } from '../game/quality';
-import { crunch, setCrunch, CRUNCH_LEVELS } from '../gfx/crunch'; // r7-look
+import { crunch, setCrunch, CRUNCH_LEVELS, type CrunchLevel } from '../gfx/crunch'; // r7-look
+import { FieldNotebook, type NoteHost, type NoteTab } from './diegetic/notebook'; // r8b-story
+import { objectiveUI } from './objective';
+import { writeSave } from '../game/save';
+import { installDiegetic, diegetic } from './diegetic'; // r8b-story
 
 export interface Settings { sensitivity: number; volume: number; pixel: number; shadows: boolean; quality?: string }
 
@@ -52,6 +60,16 @@ const css = `
   background-image: linear-gradient(var(--ui-accent), var(--ui-accent)); background-repeat: no-repeat; background-position: 50% 100%; background-size: 30% 1px; transition: background-size .5s var(--ui-ease); }
 #pause button:hover { background-size: 100% 1px; }
 #pause .keys { font-size: max(8.5px, calc(10 * var(--ui-u))); color: var(--ui-ink-3); margin-top: calc(16 * var(--ui-u)); line-height: 1.6; text-align: center; letter-spacing: .02em; text-wrap: balance; }
+#pause.nb3d { display: none; }
+/* r8b-story: the veil over the world while the notebook is up: the world behind it goes soft (a backdrop blur with a
+   clear hole where the book and the hands are) and a little darker at the edges; it takes the mouse for the pages */
+#pause-veil { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .7s var(--ui-ease, ease);
+  -webkit-backdrop-filter: blur(var(--vb, 7px)) saturate(.82) brightness(.82); backdrop-filter: blur(var(--vb, 7px)) saturate(.82) brightness(.82);
+  --cx: 50%; --cy: 55%; --rx: 30%; --ry: 42%;
+  -webkit-mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 70%, #000 100%); mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 70%, #000 100%); }
+#pause-veil.on { opacity: 1; pointer-events: auto; }
+#pause-vig { position: fixed; inset: 0; z-index: 39; pointer-events: none; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(6,5,4,0) 55%, rgba(6,5,4,.55)); }
+#pause-vig.on { opacity: 1; }
 `;
 
 export class Pause {
@@ -111,8 +129,150 @@ export class Pause {
   armed = false;
 
   set(v: boolean): void {
+    if (v === this.open && (!v || this.nb?.visible)) return;
     this.open = v;
+    // r8b-story: the notebook when there is a game view to hold it in; the card otherwise
+    const g = this.game();
+    if (g && this.notebook3d(g)) {
+      this.el?.classList.remove('on');
+      if (v) this.raise(g); else this.lower();
+      clearTimeout(this.audioT);
+      if (v) this.audioT = window.setTimeout(() => audio.setPaused(this.open), 650); else audio.setPaused(false);
+      return;
+    }
     this.el?.classList.toggle('on', v);
     audio.setPaused(v);
+  }
+
+  // ---------------------------------------------------------------------------------------------- r8b-story: 3D
+  private nb: FieldNotebook | null = null;
+  private veil: HTMLDivElement | null = null;
+  private vig: HTMLDivElement | null = null;
+  private loopOn = false;
+  private lastT = 0;
+  private audioT = 0;
+  private prevHeld: string | null = null;
+  private holding = false;
+  private readonly still = { speed: 0, sprint: false, crouch: false, breath: 0, shiver: 0, aimPitch: 0, swingCharge: 0 };
+  private readonly v3 = new THREE.Vector3();
+  /** the notebook (tests, the contact sheet) */
+  get notebook(): FieldNotebook | null { return this.nb; }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private game(): any { return (globalThis as { __game?: unknown }).__game ?? null; }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private notebook3d(g: any): boolean {
+    if (!g?.view || !g?.viewCam || new URLSearchParams(location.search).has('cardpause')) return false;
+    if (this.nb) return true;
+    installDiegetic(g);
+    this.nb = new FieldNotebook(this.host(g));
+    g.view.add(this.nb.object);
+    this.nb.onPutAway = () => this.letGo();
+    this.el?.classList.add('nb3d');
+    const veil = document.createElement('div'); veil.id = 'pause-veil';
+    const vig = document.createElement('div'); vig.id = 'pause-vig';
+    document.body.append(vig, veil);
+    this.veil = veil; this.vig = vig;
+    const ev = (kind: 'down' | 'move' | 'up') => (e: PointerEvent) => {
+      if (!this.nb || !this.open) return;
+      const r = (g.R?.gl?.domElement as HTMLCanvasElement | undefined)?.getBoundingClientRect() ?? { left: 0, top: 0, width: innerWidth, height: innerHeight };
+      const x = ((e.clientX - r.left) / r.width) * 2 - 1, y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      const res = this.nb.pointer(kind, x, y, g.viewCam);
+      veil.style.cursor = res.cursor;
+      if (kind === 'down') { e.preventDefault(); try { veil.setPointerCapture(e.pointerId); } catch { /* fine */ } }
+    };
+    veil.addEventListener('pointerdown', ev('down'));
+    veil.addEventListener('pointermove', ev('move'));
+    veil.addEventListener('pointerup', ev('up'));
+    veil.addEventListener('contextmenu', (e) => e.preventDefault());
+    return true;
+  }
+
+  /** open at a tab (the objectives' "hold J" opens it at the notes) */
+  openAt(tab: NoteTab): void { if (this.nb) this.nb.show(tab); }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private raise(g: any): void {
+    const nb = this.nb!;
+    // the hands take it, unless they are full (a log, the phone, the Book): then it is just there, in front of you
+    const arms = g.arms, hands = g.hands;
+    if (!this.holding && arms && !hands?.busy && g.mode === 'walk' && !['read', 'phone', 'book', 'log', 'two_hand', 'drag'].includes(arms.held)) {
+      this.prevHeld = hands?.heldItem || null;
+      try { arms.setHeld('read', nb.grip, { own: false }); this.holding = true; } catch { this.holding = false; }
+    }
+    nb.show(nb.visible ? nb.tab : 'notes');
+    this.veil?.classList.add('on'); this.vig?.classList.add('on');
+    if (!this.loopOn) { this.loopOn = true; this.lastT = performance.now(); requestAnimationFrame(this.loop); }
+  }
+  private lower(): void {
+    this.nb?.hide();
+    this.veil?.classList.remove('on'); this.vig?.classList.remove('on');
+  }
+  private letGo(): void {
+    const g = this.game();
+    if (this.holding && g) {
+      this.holding = false;
+      try { if (g.hands) g.hands.equip(this.prevHeld); else g.arms?.setHeld('none'); } catch { g.arms?.setHeld?.('none'); }
+    }
+  }
+  /** while the book is out: it moves on its own clock; while paused the hands follow it here (the game is stopped) */
+  private loop = (now: number): void => {
+    const dt = Math.min(0.05, Math.max(0, (now - this.lastT) / 1000)); this.lastT = now;
+    const g = this.game(), nb = this.nb;
+    if (!nb || !g) { this.loopOn = false; return; }
+    nb.update(dt);
+    if (this.open && this.holding && g.arms) {
+      this.still.aimPitch = g.player?.pitch ?? 0;
+      try { g.arms.update(dt, this.still); } catch { /* the hands are not ready */ }
+    }
+    // the clear hole in the veil follows the book on screen
+    if (this.veil && nb.visible) {
+      nb.object.getWorldPosition(this.v3).project(g.viewCam);
+      this.veil.style.setProperty('--cx', `${((this.v3.x + 1) * 50).toFixed(1)}%`);
+      this.veil.style.setProperty('--cy', `${((1 - this.v3.y) * 50 + 6).toFixed(1)}%`);
+      const asp = (g.viewCam.aspect as number) || 16 / 9;
+      this.veil.style.setProperty('--rx', `${(34 / Math.max(1, asp / 1.6)).toFixed(1)}%`);
+      this.veil.style.setProperty('--ry', '52%');
+    }
+    if (nb.visible) requestAnimationFrame(this.loop); else this.loopOn = false;
+  };
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  private host(g: any): NoteHost {
+    const s = this.s;
+    const qName = () => { try { return s.quality ?? localStorage.getItem('bushed.quality') ?? g.quality?.name ?? 'high'; } catch { return 'high'; } };
+    return {
+      get: (k) => {
+        switch (k) {
+          case 'sensitivity': return s.sensitivity; case 'volume': return s.volume; case 'shadows': return s.shadows;
+          case 'quality': return qName(); case 'crunch': return crunch.level;
+          case 'motionBlur': return motionBlur.on; case 'blurStrength': return motionBlur.strength;
+          case 'uiScale': return uiPrefs.scale; case 'contrast': return uiPrefs.contrast; case 'marker': return uiPrefs.marker; case 'captions': return uiPrefs.captions;
+          case 'face': return uiPrefs.face;
+        }
+        return 0;
+      },
+      set: (k, v) => {
+        switch (k) {
+          case 'sensitivity': s.sensitivity = Number(v); break; case 'volume': s.volume = Number(v); break; case 'shadows': s.shadows = !!v; break;
+          case 'quality': s.quality = String(v); break;
+          case 'crunch': setCrunch(v as CrunchLevel); return;
+          case 'motionBlur': setMotionBlur({ on: !!v }); return; case 'blurStrength': setMotionBlur({ strength: Number(v) }); return;
+          case 'uiScale': uiPrefs.set({ scale: Number(v) }); return;
+          case 'contrast': case 'marker': case 'captions': uiPrefs.set({ [k]: !!v }); return;
+          case 'face': uiPrefs.set({ face: String(v) }); return;
+          default: return;
+        }
+        saveSettings(s); this.onChange(s);
+      },
+      act: (k) => {
+        if (k === 'resume') { input.lock(); audio.unlock(); return; }
+        if (k === 'save') { try { writeSave(g.save()); diegetic.slip('Written down. The day is saved.', 'note'); } catch { diegetic.slip('The pencil broke. Not saved.', 'note'); } return; }
+        if (k === 'quit') { location.href = location.pathname; }
+      },
+      objective: () => objectiveUI.notes(),
+      history: () => objectiveUI.history,
+      day: () => g.day ?? 0,
+      sfx: (k) => { try { g.sound?.(k === 'page' ? 'page_turn' : k === 'pencil' ? 'pencil_scribble' : 'paper_rustle', undefined, k === 'tick' ? 0.35 : 0.6); } catch { /* fine */ } },
+    };
   }
 }

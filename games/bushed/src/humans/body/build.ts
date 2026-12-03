@@ -323,6 +323,17 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
         q[i * 3 + 1] = Math.max(0, q[i * 3 + 1] - 0.004);
       }
     }
+    if (key === 'boots') {
+      // r8-humans: the MakeHuman sole rests ~1.2-1.6 cm over its ground landmark (the feet floated): a deeper sole takes
+      // the lowest ring down to y = 0, fading out 2 cm up (monotonic, so the sole band only stretches)
+      let fmin = Infinity;
+      for (let i = 0; i < ND; i++) if (inS[i]) fmin = Math.min(fmin, q[i * 3 + 1]);
+      if (fmin > 0 && fmin < 0.03) for (let i = 0; i < ND; i++) {
+        if (!inS[i]) continue;
+        const y = q[i * 3 + 1];
+        if (y < fmin + 0.02) q[i * 3 + 1] = y - fmin * (1 - (y - fmin) / 0.02);
+      }
+    }
     // normals of the dressed surface
     const qn = new Float32Array(ND * 3);
     for (let t = 0; t < NT; t++) {
@@ -642,13 +653,22 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
       const yT = yWaist - 0.004, pts: THREE.Vector3[] = [], outs: THREE.Vector3[] = [];
       for (let k = 0; k <= 32; k++) {
         const th = 1.15 + (k / 32) * (Math.PI * 2 - 2.3), dx = Math.sin(th), dz = Math.cos(th);
-        let r = 0;
+        // the body's surface in this direction: the nearest shell only (r8-humans: the max over the cone also caught
+        // stray vertices out by the bind-pose hands, and the tie stuck out sideways to the wrist)
+        let r = 0, rmin = Infinity;
+        const rs: number[] = [];
         for (const i of torsoIds) {
           if (Math.abs(P0[i * 3 + 1] - yT) > 0.022) continue;
           const px = P0[i * 3], pz = P0[i * 3 + 2], rr = Math.hypot(px, pz);
-          if (rr > 1e-4 && (px * dx + pz * dz) / rr > 0.97) r = Math.max(r, rr + L[outerAt(yT)].t);
+          if (rr > 1e-4 && (px * dx + pz * dz) / rr > 0.97) { rs.push(rr); rmin = Math.min(rmin, rr); }
         }
+        for (const rr of rs) if (rr <= rmin + 0.035) r = Math.max(r, rr + L[outerAt(yT)].t);
         if (r > 0) { pts.push(V(dx * (r + 0.004), yT, dz * (r + 0.004))); outs.push(V(dx, 0, dz)); }
+      }
+      // r8-humans: and no spikes: a point well out of the ring is dropped (the strip takes the chord)
+      if (pts.length > 4) {
+        const rad = pts.map((p) => Math.hypot(p.x, p.z)), med = [...rad].sort((a, b) => a - b)[rad.length >> 1];
+        for (let k = pts.length - 1; k >= 0; k--) if (rad[k] > med * 1.3) { pts.splice(k, 1); outs.splice(k, 1); }
       }
       if (pts.length > 3) strip(pts, outs, 0.016, m, 0.9, () => [[BONE_INDEX.hips, 1]]);
       const back = pts[Math.floor(pts.length / 2)];

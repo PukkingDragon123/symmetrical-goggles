@@ -149,6 +149,14 @@ function floorAt(x: number, z: number, yNow: number): number {
   const hit = physics.ray(_fo.set(x, Math.max(yNow, t) + 0.45, z), _fd, 1.4);
   return hit && hit.normal.y > 0.7 && hit.point.y - yNow < 0.3 && hit.point.y > t - 0.05 ? hit.point.y : t;
 }
+/** r8-humans: a stop on open ground stands on the terrain as built (the 1 m physics / LOD0 grid), not on the smooth
+ *  heightAt it was laid out with: on the ruts those differ by 3-4 cm (feet floating or sunk). Floors and seats keep their y. */
+function standY(at: THREE.Vector3): number {
+  const t = heightAt(at.x, at.z);
+  if (!physics.world || Math.abs(at.y - t) > 0.06) return at.y;
+  const f = floorAt(at.x, at.z, at.y);
+  return Math.abs(f - t) < 0.06 ? f : at.y;
+}
 
 export class Npc {
   readonly model: HumanModel;
@@ -373,6 +381,7 @@ export class Npc {
     const w = this.want(this.g.hour);
     this.target = w; this.walking = false;
     this.model.root.position.copy(w.at); this.model.root.rotation.y = w.face;
+    this.model.root.position.y = standY(w.at); // r8-humans
     this.model.anim.play(w.anim);
   }
 
@@ -394,7 +403,7 @@ export class Npc {
     else if (this.walking) {
       _to.copy(w.at).sub(root.position); _to.y = 0;
       const d = _to.length();
-      if (d < 0.15) { this.walking = false; m.anim.play(w.anim); root.rotation.y = w.face; root.position.y = w.at.y; }
+      if (d < 0.15) { this.walking = false; m.anim.play(w.anim); root.rotation.y = w.face; root.position.y = standY(w.at); /* r8-humans */ }
       else {
         m.anim.play('walk');
         const step = Math.min(d, (this.override?.speed ?? 1.25) * dt);
