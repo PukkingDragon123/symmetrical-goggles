@@ -98,20 +98,22 @@ export class FieldNotebook {
     const leather = new THREE.MeshStandardMaterial({ map: leatherTex(), roughness: 0.78, metalness: 0.02, color: 0xffffff });
     crunchMaterial(leather, 900);
     const edgeM = new THREE.MeshStandardMaterial({ map: edgeTex(), roughness: 0.95 });
-    const pageM = new THREE.MeshStandardMaterial({ map: this.baseTex, roughness: 0.94, emissive: 0xffffff, emissiveMap: this.baseTex, emissiveIntensity: 0.22 });
+    // paper takes the light it is held in (a whisper of self-light so it reads in a dark cabin, never enough to bloom)
+    const pageM = new THREE.MeshStandardMaterial({ map: this.baseTex, roughness: 0.96, color: 0xf2ebdc, emissive: 0xffffff, emissiveMap: this.baseTex, emissiveIntensity: 0.05 });
     for (const side of [-1, 1] as const) {
       const half = side < 0 ? this.innerL : this.halfR;
       const page = new THREE.Mesh(pageGeo(side), pageM);
       page.userData.page = side;
       half.add(page);
       half.add(new THREE.Mesh(wallGeo(side), edgeM));
-      const cover = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.007, PH + 0.009, 0.0034), leather);
-      cover.position.set(side * (PW / 2 + 0.0022), 0, -BLOCK - 0.0018);
+      // the boards stand proud of the block all round (the leather shows round the pages)
+      const cover = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.013, PH + 0.017, 0.0036), leather);
+      cover.position.set(side * (PW / 2 + 0.0045), 0, -BLOCK - 0.0019);
       half.add(cover);
       if (side < 0) this.pageL = page; else this.pageR = page;
     }
     // the spine, a round of leather behind the gutter
-    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, PH + 0.009, 10, 1, true, Math.PI * 0.5, Math.PI), leather);
+    const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0075, PH + 0.017, 10, 1, true, Math.PI * 0.5, Math.PI), leather);
     spine.position.set(0, 0, -BLOCK - 0.001);
     spine.rotation.set(0, 0, 0);
     this.book.add(spine);
@@ -122,7 +124,7 @@ export class FieldNotebook {
     this.halfR.add(ribbon);
     // ---- the index tabs on the right fore-edge
     NOTE_TABS.forEach((tb, i) => {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.026), new THREE.MeshStandardMaterial({ map: tabTex(tb.label, tb.col), roughness: 0.9, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.15, transparent: true, alphaTest: 0.5 }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.026), new THREE.MeshStandardMaterial({ map: tabTex(tb.label, tb.col), roughness: 0.9, side: THREE.DoubleSide, emissive: 0xffffff, emissiveIntensity: 0.05, transparent: true, alphaTest: 0.5 }));
       (m.material as THREE.MeshStandardMaterial).emissiveMap = (m.material as THREE.MeshStandardMaterial).map;
       m.position.set(PW + 0.004, PH / 2 - 0.03 - i * 0.032, zs(PW) - 0.0035 - i * 0.0006);
       m.userData.tab = tb.id;
@@ -132,13 +134,18 @@ export class FieldNotebook {
     // ---- the turning leaf (front: the page it was; back: the page it will be)
     this.leafGeo = new THREE.PlaneGeometry(PW, PH, 24, 1);
     this.leafGeo.translate(PW / 2, 0, 0);
-    const fm = new THREE.MeshStandardMaterial({ map: this.oldTex, roughness: 0.94, emissive: 0xffffff, emissiveMap: this.oldTex, emissiveIntensity: 0.22, side: THREE.FrontSide });
-    const bm = new THREE.MeshStandardMaterial({ map: this.nextTex, roughness: 0.94, emissive: 0xffffff, emissiveMap: this.nextTex, emissiveIntensity: 0.22, side: THREE.BackSide });
+    const fm = new THREE.MeshStandardMaterial({ map: this.oldTex, roughness: 0.96, color: 0xf2ebdc, emissive: 0xffffff, emissiveMap: this.oldTex, emissiveIntensity: 0.05, side: THREE.FrontSide });
+    const bm = new THREE.MeshStandardMaterial({ map: this.nextTex, roughness: 0.96, color: 0xf2ebdc, emissive: 0xffffff, emissiveMap: this.nextTex, emissiveIntensity: 0.05, side: THREE.BackSide });
     this.leaf = new THREE.Mesh(this.leafGeo, fm);
     this.leafBack = new THREE.Mesh(this.leafGeo, bm);
     this.leaf.visible = this.leafBack.visible = false;
     this.leaf.frustumCulled = this.leafBack.frustumCulled = false;
     this.book.add(this.leaf, this.leafBack);
+    // ---- its own soft key: a low warm light up and in front of the spread (it reads the same at noon and by the stove,
+    // and the fold of each page shades into the gutter); it rides with the book
+    const key = new THREE.PointLight(0xffe2bc, 0.022, 0.9, 2);
+    key.position.set(-0.05, 0.11, 0.2);
+    this.object.add(key);
     // ---- the grip box (hands): a little wider and taller than the spread so the thumbs sit on the page margins
     this.grip = new THREE.Mesh(new THREE.BoxGeometry(SW + 0.012, 0.3, 0.02), new THREE.MeshBasicMaterial());
     this.grip.visible = false;
@@ -207,8 +214,8 @@ export class FieldNotebook {
   private pose(): void {
     const s = this.s, rise = smooth(clamp01(s / 0.75)), open = smooth(clamp01((s - 0.45) / 0.55));
     const bob = Math.sin(this.t * 1.3) * 0.0012 * rise, sway = Math.sin(this.t * 0.7) * 0.004 * rise;
-    this.object.position.set(THREE.MathUtils.lerp(0.06, 0, rise), THREE.MathUtils.lerp(-0.34, -0.03, rise) + bob, THREE.MathUtils.lerp(-0.24, -0.298, rise));
-    this.object.rotation.set(THREE.MathUtils.lerp(-1.3, -0.36, rise) + sway * 0.4, THREE.MathUtils.lerp(-0.4, 0, rise) + sway, THREE.MathUtils.lerp(0.35, 0.012, rise));
+    this.object.position.set(THREE.MathUtils.lerp(0.06, 0, rise), THREE.MathUtils.lerp(-0.34, -0.016, rise) + bob, THREE.MathUtils.lerp(-0.24, -0.318, rise));
+    this.object.rotation.set(THREE.MathUtils.lerp(-1.3, -0.2, rise) + sway * 0.4, THREE.MathUtils.lerp(-0.4, 0, rise) + sway, THREE.MathUtils.lerp(0.35, 0.012, rise));
     // closed: the left half folded over the right about a hinge just above the pages; it opens as it arrives
     this.halfL.rotation.y = Math.PI * (1 - open) * 0.995;
     // closed, the whole book sits centred on its right half
@@ -348,9 +355,9 @@ export class FieldNotebook {
     paper(g, 0, 0, HW, CH, 11 + tab.length, { rule: 40, y0: 150, margin: 74 });
     paper(g, HW, 0, HW, CH, 29 + tab.length, { rule: 40, y0: 150 });
     // the gutter's shade
-    const gs = g.createLinearGradient(HW - 60, 0, HW + 60, 0);
-    gs.addColorStop(0, 'rgba(60,40,20,0)'); gs.addColorStop(0.45, 'rgba(60,40,20,.22)'); gs.addColorStop(0.5, 'rgba(40,26,12,.34)'); gs.addColorStop(0.55, 'rgba(60,40,20,.22)'); gs.addColorStop(1, 'rgba(60,40,20,0)');
-    g.fillStyle = gs; g.fillRect(HW - 60, 0, 120, CH);
+    const gs = g.createLinearGradient(HW - 110, 0, HW + 110, 0);
+    gs.addColorStop(0, 'rgba(60,40,20,0)'); gs.addColorStop(0.36, 'rgba(60,40,20,.14)'); gs.addColorStop(0.47, 'rgba(50,32,16,.36)'); gs.addColorStop(0.5, 'rgba(30,18,8,.58)'); gs.addColorStop(0.53, 'rgba(50,32,16,.36)'); gs.addColorStop(0.64, 'rgba(60,40,20,.14)'); gs.addColorStop(1, 'rgba(60,40,20,0)');
+    g.fillStyle = gs; g.fillRect(HW - 110, 0, 220, CH);
     // page heads: the tab's name, a red rule; the page numbers
     const pageNo = 12 + NOTE_TABS.findIndex((t) => t.id === tab) * 2;
     ink(g, String(pageNo), 40, CH - 34, 24, { color: INK_2 }); ink(g, String(pageNo + 1), CW - 40, CH - 34, 24, { color: INK_2, align: 'right' });

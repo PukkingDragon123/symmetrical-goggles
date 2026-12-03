@@ -131,7 +131,7 @@ export class SnowWasset extends Cryptid {
   depth = 0;
   private wantDepth = 0; private dug = 0; private nips = 0; private nipPhase = 0; private puffT = 0; private lastBurrow = 0; private popAt = new THREE.Vector3(); private hasPop = false; private fleeT = 0;
   constructor(o: { pos?: THREE.Vector3; heading?: number } = {}) {
-    super(wassetModel(), wassetClips(wassetBones()), { pos: o.pos, heading: o.heading, shineCol: 0xc8e0ff, fur: WS_FUR_SPEC, paint: { style: 'fur', bead: 0.0045, detail: 'fur', detailScale: 0.09 }, name: 'wasset', legs: [
+    super(wassetModel(), wassetClips(wassetBones()), { pos: o.pos, heading: o.heading, shineCol: 0xc8e0ff, fur: WS_FUR_SPEC, paint: { style: 'fur', bead: 0.0045, detail: 'fur', detailScale: 0.09, detailK: 0.5 }, name: 'wasset', legs: [
       { up: 'fuL', lo: 'flL', foot: 'ffL', fore: true }, { up: 'fuR', lo: 'flR', foot: 'ffR', fore: true },
       { up: 'huL', lo: 'hlL', foot: 'hfL' }, { up: 'huR', lo: 'hlR', foot: 'hfR' }] });
     this.object.name = 'SnowWasset';

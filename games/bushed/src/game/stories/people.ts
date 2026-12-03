@@ -115,10 +115,12 @@ export function spawnPeople(g: Game): Npc[] {
   // Jojo's wander: to the Kettle with Doug's thermos while Doug's quest is open
   const jojo = NPCS.get('jojo')!;
   const kettleSpot = new THREE.Vector3(kettle.x - 2.2, heightAt(kettle.x - 2.2, kettle.z - 1.5), kettle.z - 1.5);
+  // r8-humans: only ever clear the override this wander set (a script or cutscene that places or seats Jojo keeps hers)
+  let wander: typeof jojo.override = null;
   g.updaters.push(() => {
     const away = has(g, 'q:doug:jojo:on') && !has(g, 'jojo_found');
-    if (away && !jojo.override) jojo.override = { at: kettleSpot, face: Math.atan2(kettle.x - kettleSpot.x, kettle.z - kettleSpot.z), anim: 'idle' };
-    if (!away && jojo.override) jojo.override = null;
+    if (away && !jojo.override) jojo.override = wander = { at: kettleSpot, face: Math.atan2(kettle.x - kettleSpot.x, kettle.z - kettleSpot.z), anim: 'idle' };
+    if (!away && wander) { if (jojo.override === wander) jojo.override = null; wander = null; }
   });
   return out;
 }

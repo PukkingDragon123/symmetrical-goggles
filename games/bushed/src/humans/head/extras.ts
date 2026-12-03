@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import type { Glasses, Hat, Props } from '../gg/types';
 import { crunchTexture } from '../../gfx/crunch';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { clothTile } from '../body/cloth';
+import { clothTile, plaid } from '../body/cloth';
 
 /** one draw per material: merge a group's meshes that share one (glasses rims and temples, a cap and its visor) */
 function mergeByMaterial(grp: THREE.Group): THREE.Group {
@@ -344,9 +344,13 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     // ball cap / hunting cap: a six-panel crown, a curved visor, (hunting cap) ear flaps
     // cotton twill for a ball cap, felted wool for a hunting cap (Poly Haven scans, tinted)
     const fab = kind === 'trapper' ? 'wool' : 'linen';
-    const mat = shared('hat:' + fab + ':vc:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col), roughness: 0.9, vertexColors: true }));
+    // r8-humans: a hunting cap in a brushed wool buffalo check (its colour and a near-black), not a plain shell
+    const dark = col.map((v) => Math.round(v * 0.22 + 6)) as [number, number, number];
+    const mat = kind === 'trapper'
+      ? shared('hat:plaid:vc:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: plaid({ stripes: [[col, 0.045], [dark, 0.045]], twill: true, brushed: 0.9 }, 'wool'), color: 0xffffff, roughness: 0.97, vertexColors: true }))
+      : shared('hat:' + fab + ':vc:' + col.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col), roughness: 0.9, vertexColors: true }));
     const mat2 = shared('hat:' + fab + ':' + col2.join(','), () => new THREE.MeshStandardMaterial({ map: clothTile(fab), color: css(col2), roughness: 0.92 }));
-    const puff = kind === 'trapper' ? 0.0022 : 0.0012;
+    const puff = kind === 'trapper' ? 0.0034 : 0.0012; // r8-humans: a padded wool crown stands off more
     const yTop = topY + (kind === 'cap' ? 0.006 : 0.008); // r8-humans: a hunting cap's crown sits lower (was 0.012)
     // r8-humans: soft cloth, not a shell. The front panels stand up (a ball cap's front is nearly upright, its top
     // slopes away to the back; a hunting cap's crown is flatter all round), the six panels pillow out between their
@@ -357,8 +361,9 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
     const crownR = (b: number, y: number, th: number) => {
       const t = clamp((y - y0) / (yTop - y0), 0, 1), front = 0.5 + 0.5 * Math.cos(th);
       const base = (domeR(b, y, yTop, midB + (midF - midB) * front) + puff) * (1 + 0.03 * Math.sin(t * Math.PI) * (0.55 + 0.45 * Math.cos(th)));
-      const pillow = (kind === 'cap' ? 0.0024 : 0.0032) * Math.sin(Math.min(1, t * 1.2) * Math.PI) * (Math.pow(panel(th), 0.6) - 0.62);
-      const give = 0.0011 * Math.sin(th * 5 + 1.3) * Math.sin(t * Math.PI) + 0.0008 * Math.sin(th * 3 - 0.7) * t;
+      const pillow = (kind === 'cap' ? 0.0024 : 0.0046) * Math.sin(Math.min(1, t * 1.2) * Math.PI) * (Math.pow(panel(th), 0.6) - 0.62);
+      const gv = kind === 'cap' ? 1 : 1.9;   // r8-humans: the wool crown slumps and creases more than twill
+      const give = gv * (0.0011 * Math.sin(th * 5 + 1.3) * Math.sin(t * Math.PI) + 0.0008 * Math.sin(th * 3 - 0.7) * t + 0.0005 * Math.sin(th * 11 + 0.4) * Math.sin(t * Math.PI * 2));
       return base + pillow + give;
     };
     const rings: THREE.Vector3[][] = [], uvs: [number, number][][] = [];
@@ -463,7 +468,7 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
           const y = yTopF + (yBot - yTopF) * t;
           const base = Math.max(skullRadius1(b, y), earR[b] + 0.005);
           // floppy: it stands off more at the hem, and the felt has a slow wave in it (r8-humans: not a rigid shell)
-          const r = base + puff + 0.004 + 0.013 * t * t * (0.5 + 0.5 * side) + 0.0035 * t * Math.sin(u * 17 + 0.8) * (0.4 + 0.6 * side);
+          const r = base + puff + 0.004 + 0.016 * t * t * (0.5 + 0.5 * side) + 0.005 * t * Math.sin(u * 17 + 0.8) * (0.4 + 0.6 * side) + 0.0018 * Math.sin(t * Math.PI) * Math.sin(u * 7.3 + 2.1);
           ro.push(V3(Math.sin(th) * r - headJ.x, y - headJ.y, f.zc + Math.cos(th) * r - headJ.z));
           ri.push(V3(Math.sin(th) * (r - 0.006) - headJ.x, y + 0.0015 - headJ.y, f.zc + Math.cos(th) * (r - 0.006) - headJ.z));
         }
@@ -483,12 +488,20 @@ export function buildHat(spec: Hat, f: HatFit, headJ: THREE.Vector3): THREE.Grou
       sheet(outer, mat, false);
       sheet(inner, fur, true);
       // the hem and the front edges: a thick rolled edge of fur
-      const hemPts = outer[K].map((p, c) => p.clone().lerp(inner[K][c], 0.5));
-      grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hemPts), 40, 0.0045, 6, false), fur));
-      for (const c of [0, C]) {
-        const edge = outer.map((row, k) => row[c].clone().lerp(inner[k][c], 0.5));
-        grp.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge), 8, 0.005, 6, false), fur));
-      }
+      // (r8-humans: a fluffy fur trim, tufted, not a smooth piping)
+      const furRoll = (pts: THREE.Vector3[], segs: number, r: number) => {
+        const g = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs, r, 8, false);
+        const pa = g.attributes.position as THREE.BufferAttribute, na = g.attributes.normal as THREE.BufferAttribute;
+        for (let i = 0; i < pa.count; i++) {
+          const x = pa.getX(i), y = pa.getY(i), z = pa.getZ(i);
+          const tuft = r * (0.45 * Math.abs(Math.sin(x * 900 + z * 700)) * Math.abs(Math.sin(y * 800 + 1.7)) + 0.2 * Math.sin(i * 12.9898) ** 2);
+          pa.setXYZ(i, x + na.getX(i) * tuft, y + na.getY(i) * tuft, z + na.getZ(i) * tuft);
+        }
+        g.computeVertexNormals();
+        const me = new THREE.Mesh(g, fur); me.castShadow = true; grp.add(me);
+      };
+      furRoll(outer[K].map((p, c) => p.clone().lerp(inner[K][c], 0.5)), 56, 0.0068);
+      for (const c of [0, C]) furRoll(outer.map((row, k) => row[c].clone().lerp(inner[k][c], 0.5)), 12, 0.0062);
     }
   }
   return mergeByMaterial(grp);

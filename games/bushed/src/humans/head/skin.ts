@@ -12,14 +12,19 @@ let scratch: HTMLCanvasElement | null = null;
 /** mean sRGB colour of each skin photo's cheeks (for toning), measured once */
 const means = new Map<string, [number, number, number]>();
 
-function layer(g: CanvasRenderingContext2D, img: HTMLImageElement, rgb: number[], alpha: number, op: GlobalCompositeOperation = 'source-over'): void {
+function layer(g: CanvasRenderingContext2D, img: HTMLImageElement, rgb: number[], alpha: number, op: GlobalCompositeOperation = 'source-over',
+  soft = 0, mask: HTMLCanvasElement | null = null): void {
   if (alpha <= 0.003) return;
   const s = scratch || (scratch = document.createElement('canvas'));
   if (s.width !== SIZE) { s.width = SIZE; s.height = SIZE; }
   const t = s.getContext('2d')!;
   t.globalCompositeOperation = 'source-over';
   t.clearRect(0, 0, SIZE, SIZE);
+  // r8-humans: soft (px of blur) melts a grainy mask into a shadow; mask keeps the layer inside a zone
+  if (soft > 0) t.filter = `blur(${soft}px)`;
   t.drawImage(img, 0, 0, SIZE, SIZE);
+  t.filter = 'none';
+  if (mask) { t.globalCompositeOperation = 'destination-in'; t.filter = 'blur(10px)'; t.drawImage(mask, 0, 0); t.filter = 'none'; }
   t.globalCompositeOperation = 'source-in';
   t.fillStyle = `rgb(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0})`;
   t.fillRect(0, 0, SIZE, SIZE);
@@ -68,7 +73,42 @@ export interface SkinTex { tex: THREE.CanvasTexture; ready: Promise<THREE.Textur
  * The person's head texture: a flat skin-coloured placeholder now; `ready` resolves with the composite (a new texture:
  * a texture's GPU storage keeps its first size, so the placeholder is swapped out rather than resized).
  */
-export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
+/**
+ * r8-humans: where stubble grows, from the fitted head (rows): the jaw and chin up to just over the mouth line, and the
+ * upper lip under the nose. Painted into UV space per triangle (alpha = the zone), blurred where it is used. The
+ * beard masks alone also reached the nose and the cheekbones.
+ */
+function stubbleZone(d: HeadData, rows: Float32Array): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = SIZE; c.height = SIZE;
+  const g = c.getContext('2d')!;
+  const ND = d.man.counts.head;
+  const L = (n: string) => { const r = d.lm[n] * 3; return [rows[r], rows[r + 1], rows[r + 2]]; };
+  const mo = L('mouth'), no = L('noseTip');
+  const ss = (a: number, b: number, x: number) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const lipTop = mo[1] + (no[1] - mo[1]) * 0.62;
+  const w = new Float32Array(ND);
+  for (let i = 0; i < ND; i++) {
+    const x = rows[i * 3], y = rows[i * 3 + 1], z = rows[i * 3 + 2];
+    const jaw = 1 - ss(mo[1] - 0.006, mo[1] + 0.014, y);
+    const lip = (1 - ss(lipTop - 0.006, lipTop, y)) * (1 - ss(0.02, 0.03, Math.abs(x))) * ss(mo[2] - 0.026, mo[2] - 0.014, z);
+    w[i] = Math.max(jaw, lip);
+  }
+  const vmap = d.arr('head:vmap') as Uint16Array, huv = d.arr('head:uv') as Float32Array, hidx = d.arr('head:index') as Uint16Array;
+  const wv = (i: number) => (vmap[i] < ND ? w[vmap[i]] : 0);
+  for (let t = 0; t < hidx.length; t += 3) {
+    const a = hidx[t], b = hidx[t + 1], cc = hidx[t + 2];
+    const k = (wv(a) + wv(b) + wv(cc)) / 3;
+    if (k < 0.02) continue;
+    g.fillStyle = `rgba(255,255,255,${k.toFixed(3)})`;
+    g.beginPath();
+    g.moveTo(huv[a * 2] * SIZE, huv[a * 2 + 1] * SIZE); g.lineTo(huv[b * 2] * SIZE, huv[b * 2 + 1] * SIZE); g.lineTo(huv[cc * 2] * SIZE, huv[cc * 2 + 1] * SIZE);
+    g.closePath(); g.fill();
+  }
+  return c;
+}
+
+export function skinTexture(d: HeadData, R: HeadRecipe, rows: Float32Array | null = null): SkinTex {
   const c = document.createElement('canvas');
   c.width = 4; c.height = 4;
   const g0 = c.getContext('2d')!;
@@ -85,6 +125,8 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
     cv.width = SIZE; cv.height = SIZE;
     const g = cv.getContext('2d')!;
     g.drawImage(skin, 0, 0, SIZE, SIZE);
+    // r8-humans: even skin: half of a softened copy over the photo evens out its pores and blotches, keeps the features
+    g.globalAlpha = 0.5; g.filter = 'blur(2.5px)'; g.drawImage(skin, 0, 0, SIZE, SIZE); g.filter = 'none'; g.globalAlpha = 1;
     // tone a little toward the person's skin (the body is painted in it): the photo keeps most of its own colour
     const m = meanOf(R.skin, skin, d), s = R.skinRGB;
     const lum = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
@@ -105,13 +147,14 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
       g.drawImage(skin, x * skin.width / SIZE, y * skin.height / SIZE, w * skin.width / SIZE, h * skin.height / SIZE, x, y, w, h);
     }
     // weathered red: cheeks, nose, ears
-    layer(g, ruddy, [196, 74, 62], 0.12 + R.ruddy * 0.42, 'multiply');
-    layer(g, ruddy, [214, 120, 100], R.ruddy * 0.18);
+    // (r8-humans: a soft flush, not dark red blotches)
+    layer(g, ruddy, [214, 128, 112], 0.06 + R.ruddy * 0.22, 'multiply', 4);
+    layer(g, ruddy, [222, 132, 112], R.ruddy * 0.12, 'source-over', 4);
     // hair on the scalp (under the hair cards it reads as density; on its own it is a crop)
     // a bare scalp is not face skin: warmer, mottled, a little darker (and it doesn't glow under a lamp)
     if (zone && bare) {
-      layer(g, zone, [176, 126, 104], 0.62, 'multiply');
-      layer(g, ruddy, [170, 96, 80], 0.08, 'multiply');
+      layer(g, zone, [176, 126, 104], 0.5, 'multiply', 3);
+      layer(g, ruddy, [170, 96, 80], 0.06, 'multiply', 4);
     }
     if (scalp && R.scalp) {
       const root = R.hairCol.map((v) => v * 0.78);
@@ -120,8 +163,10 @@ export function skinTexture(d: HeadData, R: HeadRecipe): SkinTex {
     }
     // stubble / the shadow of a shaved beard
     const bc = R.beardCol.map((v) => v * 0.7);
-    layer(g, beard, bc, R.stubble * (R.beardLen > 0 ? 0.85 : 0.55));
-    layer(g, must, bc, R.mustStubble * (R.must !== 'none' ? 0.8 : 0.55));
+    // (r8-humans: only on the jaw, chin and upper lip, soft edged, a shadow rather than grain)
+    const sz = rows ? stubbleZone(d, rows) : null;
+    layer(g, beard, bc, R.stubble * (R.beardLen > 0 ? 0.8 : 0.5), 'source-over', 1.2, sz);
+    layer(g, must, bc, R.mustStubble * (R.must !== 'none' ? 0.75 : 0.5), 'source-over', 1.2, sz);
     const out = new THREE.CanvasTexture(cv);
     out.colorSpace = THREE.SRGBColorSpace;
     // realistic low-poly: crisp texels close up, mipmapped at range (subtle -> 512 px, strong -> 256, off -> 1024)

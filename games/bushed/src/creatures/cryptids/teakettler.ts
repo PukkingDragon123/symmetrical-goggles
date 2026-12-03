@@ -120,7 +120,7 @@ export class Teakettler extends Cryptid {
   private voice: Voice | null = null; private whistleT = 0; private puffT = 0; private lastWhistle = -99; private lastWarn = -99;
   private lidAxis: THREE.Vector3[]; private steam = 0; private jet = 0; private lookSide = 1; private mouthT = 0;
   constructor(o: { pos?: THREE.Vector3; heading?: number } = {}) {
-    super(teakettlerModel(), teakettlerClips(teakettlerBones()), { pos: o.pos, heading: o.heading, shineCol: 0xffd090, fur: TK_FUR_SPEC, paint: { style: 'fur', bead: 0.005, detail: 'fur', detailScale: 0.07, detailK: 1.2, tameReds: 0.6, coat: [
+    super(teakettlerModel(), teakettlerClips(teakettlerBones()), { pos: o.pos, heading: o.heading, shineCol: 0xffd090, fur: TK_FUR_SPEC, paint: { style: 'fur', bead: 0.005, detail: 'fur', detailScale: 0.07, detailK: 0.4, tameReds: 0.6, coat: [
         { col: [104, 70, 42], mode: 'lum', mid0: 0.5 },
         { col: [52, 36, 24], mode: 'lum', mid0: 0.5, below: [0.1, 0.05] },
         { col: [214, 170, 104], mode: 'lum', mid0: 0.5, k: 0.85, facesDown: [0.35, 0.2], ahead: [0.05, 0.06] },

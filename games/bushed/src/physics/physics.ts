@@ -107,11 +107,29 @@ class Physics {
 
   ray(origin: THREE.Vector3, dir: THREE.Vector3, max: number, filter = 0xffff & ~GROUP.PLAYER & ~GROUP.HELD, exclude?: RAPIER.RigidBody, pred?: (c: RAPIER.Collider) => boolean):
     { point: THREE.Vector3; normal: THREE.Vector3; collider: RAPIER.Collider; toi: number } | null {
-    const r = new RAPIER.Ray(origin, dir);
-    const hit = this.world.castRayAndGetNormal(r, max, true, undefined, groups(0xffff, filter), undefined, exclude, pred);
+    const hit = this.cast(origin, dir, max, filter, exclude, pred);
     if (!hit) return null;
     const p = origin.clone().addScaledVector(dir, hit.timeOfImpact);
     return { point: p, normal: new THREE.Vector3(hit.normal.x, hit.normal.y, hit.normal.z), collider: hit.collider, toi: hit.timeOfImpact };
+  }
+
+  /** r8-humans: one Ray for every cast (its origin and direction just point at the caller's vectors) */
+  private _ray: RAPIER.Ray | null = null;
+  private cast(origin: THREE.Vector3, dir: THREE.Vector3, max: number, filter: number, exclude?: RAPIER.RigidBody, pred?: (c: RAPIER.Collider) => boolean) {
+    const r = this._ray || (this._ray = new RAPIER.Ray(origin, dir));
+    r.origin = origin; r.dir = dir;
+    return this.world.castRayAndGetNormal(r, max, true, undefined, groups(0xffff, filter), undefined, exclude, pred);
+  }
+
+  /**
+   * r8-humans: a cast for per-frame callers: the distance to the hit (or -1), its normal's y in `out.y` when given;
+   * no THREE objects made (the result record rapier hands back is its own)
+   */
+  rayToi(origin: THREE.Vector3, dir: THREE.Vector3, max: number, out?: { y: number }, filter = 0xffff & ~GROUP.PLAYER & ~GROUP.HELD): number {
+    const hit = this.cast(origin, dir, max, filter);
+    if (!hit) return -1;
+    if (out) out.y = hit.normal.y;
+    return hit.timeOfImpact;
   }
 }
 

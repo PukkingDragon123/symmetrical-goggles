@@ -61,13 +61,10 @@ const css = `
 #pause button:hover { background-size: 100% 1px; }
 #pause .keys { font-size: max(8.5px, calc(10 * var(--ui-u))); color: var(--ui-ink-3); margin-top: calc(16 * var(--ui-u)); line-height: 1.6; text-align: center; letter-spacing: .02em; text-wrap: balance; }
 #pause.nb3d { display: none; }
-/* r8b-story: the veil over the world while the notebook is up: the world behind it goes soft (a backdrop blur with a
-   clear hole where the book and the hands are) and a little darker at the edges; it takes the mouse for the pages */
-#pause-veil { position: fixed; inset: 0; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .7s var(--ui-ease, ease);
-  -webkit-backdrop-filter: blur(var(--vb, 7px)) saturate(.82) brightness(.82); backdrop-filter: blur(var(--vb, 7px)) saturate(.82) brightness(.82);
-  --cx: 50%; --cy: 55%; --rx: 30%; --ry: 42%;
-  -webkit-mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 80%, #000 100%); mask-image: radial-gradient(var(--rx) var(--ry) at var(--cx) var(--cy), transparent 80%, #000 100%); }
-#pause-veil.on { opacity: 1; pointer-events: auto; }
+/* r8b-story: while the notebook is up the world goes soft behind it (the renderer's defocus: the hands and the book
+   stay sharp) and a little darker at the edges; the veil is clear and only takes the mouse for the pages */
+#pause-veil { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+#pause-veil.on { pointer-events: auto; }
 body.nb-up #hotbar, body.nb-up #hud-dot, body.nb-up .bobj, body.nb-up .bobjm, body.nb-up .ft.label { opacity: 0 !important; transition: opacity .35s; }
 #pause-vig { position: fixed; inset: 0; z-index: 39; pointer-events: none; opacity: 0; transition: opacity .8s ease; background: radial-gradient(ellipse 75% 70% at 50% 52%, rgba(6,5,4,0) 55%, rgba(6,5,4,.55)); }
 #pause-vig.on { opacity: 1; }
@@ -157,8 +154,7 @@ export class Pause {
   private prevHeld: string | null = null;
   private holding = false;
   private readonly still = { speed: 0, sprint: false, crouch: false, breath: 0, shiver: 0, aimPitch: 0, swingCharge: 0 };
-  private readonly v3 = new THREE.Vector3();
-  private readonly mask = [-1, -1, -1];
+  private focus = 0;
   /** the notebook (tests, the contact sheet) */
   get notebook(): FieldNotebook | null { return this.nb; }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -236,19 +232,12 @@ export class Pause {
       this.still.aimPitch = g.player?.pitch ?? 0;
       try { g.arms.update(dt, this.still); } catch { /* the hands are not ready */ }
     }
-    // the clear hole in the veil follows the book on screen
-    if (this.veil && nb.visible && this.veil.classList.contains('on')) {
-      // whole percent steps, and only when they change (the mask and the blur re-raster on every change)
-      nb.object.getWorldPosition(this.v3).project(g.viewCam);
-      const asp = (g.viewCam.aspect as number) || 16 / 9;
-      const cx = Math.round((this.v3.x + 1) * 50), cy = Math.round((1 - this.v3.y) * 50 + 8), rx = Math.round(46 / Math.max(1, asp / 1.6));
-      if (cx !== this.mask[0] || cy !== this.mask[1] || rx !== this.mask[2]) {
-        this.mask[0] = cx; this.mask[1] = cy; this.mask[2] = rx;
-        this.veil.style.setProperty('--cx', cx + '%'); this.veil.style.setProperty('--cy', cy + '%');
-        this.veil.style.setProperty('--rx', rx + '%'); this.veil.style.setProperty('--ry', '66%');
-      }
-    }
-    if (nb.visible) requestAnimationFrame(this.loop); else this.loopOn = false;
+    // the world behind the book goes soft as it comes up (paused only: a peek while walking keeps the world sharp)
+    const want = this.open && nb.visible ? nb.up : 0;
+    this.focus += (want - this.focus) * Math.min(1, dt * 6);
+    if (g.R) g.R.defocus = this.focus < 0.01 ? 0 : this.focus;
+    if (nb.visible) requestAnimationFrame(this.loop);
+    else { this.loopOn = false; this.focus = 0; if (g.R) g.R.defocus = 0; }
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -143,11 +143,12 @@ const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 const _to = new THREE.Vector3(), _v = new THREE.Vector3(), _w = new THREE.Vector3();
 // r8-humans: the floor under someone walking: the store's boards, the porch, a step (the physics world), else the
 // terrain. Only a step up a person could take (a log bench or a crate in the way is walked past, not climbed)
-const _fo = new THREE.Vector3(), _fd = new THREE.Vector3(0, -1, 0);
+const _fo = new THREE.Vector3(), _fd = new THREE.Vector3(0, -1, 0), _fn = { y: 0 };
 function floorAt(x: number, z: number, yNow: number): number {
   const t = heightAt(x, z);
-  const hit = physics.ray(_fo.set(x, Math.max(yNow, t) + 0.45, z), _fd, 1.4);
-  return hit && hit.normal.y > 0.7 && hit.point.y - yNow < 0.3 && hit.point.y > t - 0.05 ? hit.point.y : t;
+  const o = _fo.set(x, Math.max(yNow, t) + 0.45, z), toi = physics.rayToi(o, _fd, 1.4, _fn); // r8-humans: no allocation per frame
+  const hy = o.y - toi;
+  return toi >= 0 && _fn.y > 0.7 && hy - yNow < 0.3 && hy > t - 0.05 ? hy : t;
 }
 /** r8-humans: a stop on open ground stands on the terrain as built (the 1 m physics / LOD0 grid), not on the smooth
  *  heightAt it was laid out with: on the ruts those differ by 3-4 cm (feet floating or sunk). Floors and seats keep their y. */

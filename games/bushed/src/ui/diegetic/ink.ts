@@ -4,11 +4,11 @@
 // seeded, so a page repaints the same way twice.
 import { uiFace, uiFaceK } from '../type';
 
-export const INK = '#241913';
-export const INK_2 = 'rgba(36,25,19,.76)';
+export const INK = '#1a110b';
+export const INK_2 = 'rgba(30,20,13,.8)';
 export const RED = '#7e2618';
 export const PENCIL = 'rgba(58,56,54,.78)';
-export const PAPER = '#e6dbc1';
+export const PAPER = '#e2d5b8';
 
 /** a seeded wobble: the same page draws the same */
 export class Wob {
@@ -39,9 +39,9 @@ export function paper(g: CanvasRenderingContext2D, x: number, y: number, w: numb
   }
   // fibres and specks
   g.lineWidth = 1;
-  for (let i = 0; i < (w * h) / 900; i++) {
+  for (let i = 0; i < (w * h) / 600; i++) {
     const px = x + W.r() * w, py = y + W.r() * h;
-    g.strokeStyle = `rgba(90,70,44,${0.04 + W.r() * 0.06})`;
+    g.strokeStyle = `rgba(90,70,44,${0.05 + W.r() * 0.08})`;
     g.beginPath(); g.moveTo(px, py); g.lineTo(px + W.n(5), py + W.n(5)); g.stroke();
   }
   // rules
@@ -52,10 +52,10 @@ export function paper(g: CanvasRenderingContext2D, x: number, y: number, w: numb
   if (o.margin !== undefined) { g.strokeStyle = 'rgba(150,60,50,.28)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(o.margin, y); g.lineTo(o.margin + W.n(1), y + h); g.stroke(); }
   // foxing and handling: darker edges
   const e = g.createLinearGradient(x, 0, x + w, 0);
-  e.addColorStop(0, 'rgba(110,80,40,.16)'); e.addColorStop(0.06, 'rgba(110,80,40,0)'); e.addColorStop(0.94, 'rgba(110,80,40,0)'); e.addColorStop(1, 'rgba(110,80,40,.18)');
+  e.addColorStop(0, 'rgba(100,70,34,.3)'); e.addColorStop(0.09, 'rgba(110,80,40,0)'); e.addColorStop(0.91, 'rgba(110,80,40,0)'); e.addColorStop(1, 'rgba(100,70,34,.32)');
   g.fillStyle = e; g.fillRect(x, y, w, h);
   const ev = g.createLinearGradient(0, y, 0, y + h);
-  ev.addColorStop(0, 'rgba(110,80,40,.12)'); ev.addColorStop(0.05, 'rgba(110,80,40,0)'); ev.addColorStop(0.95, 'rgba(110,80,40,0)'); ev.addColorStop(1, 'rgba(110,80,40,.16)');
+  ev.addColorStop(0, 'rgba(100,70,34,.26)'); ev.addColorStop(0.07, 'rgba(110,80,40,0)'); ev.addColorStop(0.93, 'rgba(110,80,40,0)'); ev.addColorStop(1, 'rgba(100,70,34,.3)');
   g.fillStyle = ev; g.fillRect(x, y, w, h);
   for (let i = 0; i < 6; i++) {
     const cx = x + W.r() * w, cy = y + W.r() * h, r = 3 + W.r() * 9;
@@ -75,6 +75,7 @@ export function ink(g: CanvasRenderingContext2D, text: string, x: number, y: num
   g.fillStyle = o.color ?? INK;
   g.globalAlpha = 0.22; g.fillText(text, x + 0.7 + W.n(0.3), y + 0.6);
   g.globalAlpha = 0.95; g.fillText(text, x, y);
+  if (px >= 18) { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(0.6, px * 0.022); g.lineJoin = 'round'; g.globalAlpha = 0.7; g.strokeText(text, x, y); }
   g.restore();
   return w;
 }

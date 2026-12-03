@@ -37,9 +37,14 @@ SPEC = {
 }
 
 SPEC['hidebehind'] = dict(SPEC['bigfoot'])
+# the gumberoo: the game's own black bear (a Sketchfab model already credited in creatures/bear), balded and fattened
+SPEC['gumberoo'] = dict(uid=os.path.join(os.path.dirname(BAKED), '..', 'bear', 'bear.glb'), fwd='-y', norm='y', tris=10000, tex=1024,
+                        boost=(lambda c: c[1] < -0.3 and c[2] > 0.35, 2.5))
 
 
 def src(uid):
+    if uid.endswith('.glb') or uid.endswith('.gltf'):
+        return uid
     return os.path.join(DL, uid, f'sketchfab_{uid}', 'scene.gltf')
 
 
@@ -65,6 +70,9 @@ def prep(kind):
             bpy.data.objects.remove(o, do_unlink=True)
     o = C.join(meshes, kind)
     o.shape_key_clear() if o.data.shape_keys else None
+    o.vertex_groups.clear()
+    for m in list(o.modifiers):
+        o.modifiers.remove(m)
     bm = bmesh.new(); bm.from_mesh(o.data)
     P = np.array([v.co[:] for v in bm.verts]); ext = np.ptp(P, axis=0).max()
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=ext * 2e-5)
@@ -245,7 +253,26 @@ LM['hidebehind'] = dict(prep_from='bigfoot', ref=('head', 'footL'), height=2.44,
                                'claL': (0.04, -0.02, 0.78), 'armL': (0.164, -0.035, 0.775), 'elbL': (0.38, -0.035, 0.76), 'handL': (0.60, -0.035, 0.74),
                                'fingL': (0.66, -0.035, 0.735), 'fing2L': (0.70, -0.035, 0.733),
                                'thighL': (0.08, 0.06, 0.43), 'shinL': (0.09, 0.066, 0.21), 'metaL': (0.10, 0.08, 0.055), 'footL': (0.10, -0.06, 0.012)})
+# the gumberoo: a black bear gone bald (leathery hide over the photographed coat's wrinkles), fattened round
+LM['gumberoo'] = dict(ref=('fuL', 'huL'), height=1.15, eyes=(0.04, -0.43, 0.50), eye_r=0.005, eye_texel=True, eye_search=0.05, eye_xmin=0.022,
+                      nodeform=('eye', 'lid', 'brow'), rough=0.45,
+                      bones={'root': (0.06, 0.40), 'belly': (0.06, 0.26), 'head': (-0.32, 0.52), 'jaw': (-0.418, 0.45), 'eyeL': (-0.427, 0.527),
+                             'lidL': (-0.427, 0.527), 'tail': (0.47, 0.46),
+                             'fuL': (0.12, -0.08, 0.31), 'flL': (0.11, -0.095, 0.15), 'ffL': (0.11, -0.10, 0.02),
+                             'huL': (0.12, 0.25, 0.33), 'hlL': (0.11, 0.27, 0.15), 'hfL': (0.11, 0.27, 0.02)})
+# the teakettler: the same stoat in its brown summer coat (the game paints its coat zones over it), the forelegs
+# stood straight under it, the tail bushy (its tail stays a stoat's: curling it over the back twisted the rump)
+LM['teakettler'] = dict(prep_from='wasset', ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.006, eye_texel=True, nodeform=('eye', 'lid', 'jaw', 'nose'),
+                        fur=True, fur_len=0.2, fur_dens=0.5, rough=0.8, bushy=('tail', 0.6),
+                        face=dict(nose_x=0.012, nose_r=0.011, pad_r=0.03, bare=0.014, thin=0.04, head=0.14, head_k=(0.45, 0.4), nose_col=(0.12, 0.08, 0.07)),
+                        bones={'root': (-0.015, 0.23), 'chest': (-0.16, 0.20), 'neck': (-0.236, 0.26), 'head': (-0.30, 0.29), 'jaw': (-0.40, 0.27),
+                               'nose': (-0.47, 0.28), 'eyeL': (0.029, -0.427, 0.31), 'lidL': (0.029, -0.427, 0.31), 'earL': (0.054, -0.35, 0.335),
+                               'fuL': (-0.15, 0.21), 'flL': (-0.18, 0.115), 'ffL': (-0.245, 0.02), 'hips': (0.157, 0.17),
+                               'huL': (0.147, 0.17), 'hlL': (0.19, 0.06), 'hfL': (0.15, 0.015),
+                               'tail0': (0.22, 0.14), 'tail1': (0.27, 0.10), 'tail2': (0.33, 0.115), 'tail3': (0.39, 0.135), 'tail4': (0.45, 0.15)})
+SPEC['teakettler'] = dict(SPEC['wasset'])
 REPOSE = {
+    'teakettler': [(a + sd, b + sd) for sd in 'LR' for a, b in (('fu', 'fl'), ('fl', 'ff'))],
     'hidebehind': [(a + sd, b + sd) for sd in 'LR' for a, b in (('cla', 'arm'), ('arm', 'elb'), ('elb', 'hand'), ('hand', 'fing'), ('fing', 'fing2'),
                                                                ('thigh', 'shin'), ('shin', 'meta'), ('meta', 'foot'))],
     'bigfoot': [(a + sd, b + sd) for sd in 'LR' for a, b in (('cla', 'arm'), ('arm', 'elb'), ('elb', 'hand'), ('hand', 'fing'), ('fing', 'fing2'),
@@ -392,7 +419,7 @@ def build(kind):
         bc = np.array([(i / 5, j / 5, 1 - i / 5 - j / 5) for i in range(6) for j in range(6 - i)])
         for lt in o.data.loop_triangles:
             V = P[list(lt.vertices)]
-            if np.linalg.norm(V.mean(0) - eye) > L.get('eye_search', 0.03) or V[:, 0].mean() <= xm:
+            if np.linalg.norm(V.mean(0) - eye) > L.get('eye_search', 0.03) or V[:, 0].mean() <= xm + L.get('eye_xmin', 0.0):
                 continue
             U = np.array([uvl[li].uv[:] for li in lt.loops]); Q = bc @ V; UV = bc @ U
             lv = lumi[np.clip((UV[:, 1] * Hd).astype(int), 0, Hd - 1), np.clip((UV[:, 0] * Wd).astype(int), 0, Wd - 1)]
@@ -588,16 +615,18 @@ def pages(kind, ao, o, eye, s):
         nf = np.where(dn < F['nose_r'] * s)[0].tolist()
         wp = np.where((dn >= F['nose_r'] * s) & (dn < F['pad_r'] * s) & (np.abs(Pc[:, 0]) > F['nose_r'] * 0.6 * s))[0].tolist()
         rings = [(np.where(dd < F['bare'] * s)[0].tolist(), 0.0, 0.3), (np.where((dd >= F['bare'] * s) & (dd < F['thin'] * s))[0].tolist(), 0.6, 0.45),
-                 (np.where((dd >= F['thin'] * s) & (dn < F['head'] * s))[0].tolist(), 0.8, 0.6)]
+                 (np.where((dd >= F['thin'] * s) & (dn < F['head'] * s))[0].tolist(), F.get('head_k', (0.8, 0.6))[0], F.get('head_k', (0.8, 0.6))[1])]
         print(kind, 'nose at', nose.round(3), 'nose faces', len(nf), 'pad faces', len(wp))
 
     def post(col, sd, nrm):
         lum0 = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
         skin = rc(o, col, T) if rc else None
         if wart_f:
-            wm = C.raster_faces(o, wart_f, T, T); rm = C.raster_faces(o, ring_f, T, T) & ~wm
-            col[..., :3][wm] = col[..., :3][wm] * np.array([0.62, 0.52, 0.42], np.float32); sd[..., 1][wm] = 0.75
-            col[..., :3][rm] *= 0.85
+            us = (col[..., 3] > 0.5).astype(np.float32) if col.shape[-1] > 3 else np.ones((T, T), np.float32)
+            wmf = np.clip(nblur(C.raster_faces(o, wart_f, T, T).astype(np.float32), us, 6) * 1.3, 0, 1)
+            rmf = nblur(C.raster_faces(o, ring_f, T, T).astype(np.float32), us, 8) * (1 - wmf)
+            tint = 1 - wmf[..., None] * (1 - np.array([0.62, 0.52, 0.42], np.float32)) - 0.15 * rmf[..., None]
+            col[..., :3] = col[..., :3] * tint; sd[..., 1] = sd[..., 1] * (1 - wmf) + 0.75 * wmf
         if tear_f:
             tm = C.raster_faces(o, tear_f, T, T); col[..., :3][tm] *= 0.82; sd[..., 1][tm] = 0.1
         if L.get('socket'):
@@ -629,6 +658,13 @@ def pages(kind, ao, o, eye, s):
                 bald = C.raster_faces(o, np.where(nz > 0.35)[0].tolist(), T, T); thin = C.raster_faces(o, np.where((nz > 0.1) & (nz <= 0.35))[0].tolist(), T, T)
                 dens = dens * np.where(bald, 0.0, np.where(thin, 0.5, 1.0))
             f[..., 0] = dens * L.get('fur_dens', 0.8); f[..., 1] = L.get('fur_len', 0.35); f[..., 2] = 0.75; f[..., 3] = 0.5
+            if L.get('bushy'):
+                # a bushy tail: long fur on the faces behind the rump
+                gi = {g.index for g in o.vertex_groups if g.name.startswith(L['bushy'][0])}
+                vt = np.array([sum(g.weight for g in v.groups if g.group in gi) for v in o.data.vertices])
+                tf = [p.index for p in o.data.polygons if vt[list(p.vertices)].mean() > 0.5]
+                tb = C.raster_faces(o, tf, T, T)
+                f[..., 1][tb] = L['bushy'][1]; f[..., 0][tb] = np.maximum(f[..., 0][tb], 0.85)
             if L.get('mane'):
                 # longer, lank hair over the shoulders, nape and crown
                 zt = Pc0[:, 2].max(); hi_ = C.raster_faces(o, np.where(Pc0[:, 2] > zt * L['mane'])[0].tolist(), T, T)
@@ -770,6 +806,7 @@ def recolor_squonk(o, col, T):
     blot = np.zeros(lum.shape, np.float32)
     for lo_, hi_, v in ((0.15, 0.35, 0.4), (0.35, 0.55, 0.75), (0.55, 2.0, 1.0)):
         blot[C.raster_faces(o, np.where((nz >= lo_) & (nz < hi_))[0].tolist(), T, T)] = v
+    blot = nblur(blot, used, 5)          # soft-edged blotches (the face-by-face paint would show the polygons)
     base = np.array([0.56, 0.46, 0.44], np.float32); brown = np.array([0.50, 0.38, 0.27], np.float32); crease = np.array([0.33, 0.26, 0.27], np.float32)
     skin = base * (1 - blot[..., None]) + brown * blot[..., None]
     kb = ss(0.35, 0.85, np.clip(bl / ref, 0, 2))[..., None]
@@ -838,6 +875,33 @@ def hidebehind_skin(o, col, T):
     return m
 
 
+def gumberoo_shape(P):
+    """the bear fattened round: the trunk swollen out from its axis (most at the belly), the neck thickened"""
+    P = P.copy(); x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    w = ss(-0.30, -0.18, y) * (1 - ss(0.40, 0.50, y)) * ss(0.12, 0.24, z)
+    zc = 0.40
+    k = 1 + 0.42 * w * (1 + 0.4 * ss(0.4, 0.2, z))
+    x *= k; z[:] = zc + (z - zc) * (1 + (k - 1) * 0.8)
+    return P
+
+
+def gumberoo_skin(o, col, T):
+    """a bald bear's hide: slate grey-brown leather with the coat's wrinkles and creases, pinker grey where the coat
+    was pale (muzzle, belly), the claws and nose left dark"""
+    lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    used = (lum > 0.004).astype(np.float32)
+    ref = max(1e-3, float(np.percentile(lum[lum > 0.01], 60)))
+    bl = nblur(lum, used, 5); low = nblur(lum, used, 30)
+    det = np.clip(nblur(lum, used, 1) / np.maximum(bl, 1e-3), 0.7, 1.35)[..., None]
+    pale = ss(1.1, 1.8, low / ref)[..., None]
+    hide = np.array([0.30, 0.255, 0.24], np.float32) * (1 - pale) + np.array([0.50, 0.40, 0.38], np.float32) * pale
+    crease = np.clip(bl / np.maximum(low, 1e-3), 0.55, 1.25)[..., None]
+    dark = (1 - ss(0.03, 0.08, low))[..., None]
+    col[..., :3] = np.clip(hide * det * crease * (1 - 0.6 * dark), 0, 1)
+
+
+LM['gumberoo']['reshape'] = gumberoo_shape
+LM['gumberoo']['recolor'] = gumberoo_skin
 LM['hidebehind']['reshape'] = hidebehind_shape
 LM['hidebehind']['recolor'] = hidebehind_skin
 LM['squonk']['reshape'] = squonk_shape_fn()

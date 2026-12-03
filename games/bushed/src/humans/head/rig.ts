@@ -304,7 +304,7 @@ export class HeadRig {
     geo.computeBoundingSphere();
 
     // ---- materials
-    const sk = skinTexture(d, R);
+    const sk = skinTexture(d, R, rows); // r8-humans: rows for the stubble zone
     const bald = look.hair.style === 'bald' || look.hair.style === 'receding' || look.hair.style === 'thin';
     const skinMat = this.skinMat = new THREE.MeshStandardMaterial({ map: sk.tex, roughness: bald ? 0.8 : 0.64, metalness: 0 });
     skinMat.name = 'head:skin';
@@ -317,7 +317,7 @@ export class HeadRig {
     });
     const cardsMat = new THREE.MeshStandardMaterial({ map: cardsTexture(R.brow, R.lash), vertexColors: true, transparent: true, depthWrite: false, roughness: 0.8, alphaTest: 0.02 });
     cardsMat.name = 'head:cards';
-    const beardTex = headTex('beardcards.png');
+    const beardTex = headTex('beardstrands.png'); // r8-humans: thin strands (tools/blender/heads/make_beard_strands.py)
     const beardMat = new THREE.MeshStandardMaterial({ map: crunchTexture(beardTex), color: new THREE.Color().setRGB(...(R.beardCol.map((v) => Math.min(1, v / 255 * (v > 150 ? 1 : 1.4))) as [number, number, number]), THREE.SRGBColorSpace), vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.85, envMapIntensity: 0.18 });
     beardMat.name = 'head:beard';
     const hairMat = new THREE.MeshStandardMaterial({ map: R.hairTex ? crunchTexture(headTex('hair_' + R.hairTex + '.png')) : null, color: new THREE.Color().setRGB(...(R.hairCol.map((v) => v / 255) as [number, number, number]), THREE.SRGBColorSpace), alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, envMapIntensity: 0.45 });
@@ -378,13 +378,14 @@ export class HeadRig {
     const layers: { m: number; inner: boolean; density: number; len: (y: number, under: number) => number; droop: number; width: number }[] = [];
     if (R.beardLen > 0) {
       const full = R.beardLen > 0.012;
-      layers.push({ m: 2, inner: true, density: 15000, len: () => (full ? 0.012 : 0.007) * (0.8 + 0.4 * rnd()), droop: 0.5, width: 0.014 });
-      layers.push({ m: 2, inner: false, density: 9000, len: (y, under) => (full ? 0.022 + 0.03 * under : 0.012 + 0.008 * under) * (0.75 + 0.5 * rnd()), droop: 0.75, width: 0.016 });
+      // (r8-humans: many thin strand cards, not a few broad shards; denser along the jaw)
+      layers.push({ m: 2, inner: true, density: 38000, len: () => (full ? 0.012 : 0.007) * (0.8 + 0.4 * rnd()), droop: 0.5, width: 0.008 });
+      layers.push({ m: 2, inner: false, density: 21000, len: (y, under) => (full ? 0.021 + 0.028 * under : 0.012 + 0.008 * under) * (0.75 + 0.5 * rnd()), droop: 0.75, width: 0.009 });
     }
     if (R.must !== 'none') {
       const walrus = R.must === 'walrus';
-      layers.push({ m: 3, inner: true, density: walrus ? 40000 : 34000, len: () => (walrus ? 0.014 : 0.0055) * (0.85 + 0.3 * rnd()), droop: 0.9, width: walrus ? 0.015 : 0.013 });
-      layers.push({ m: 3, inner: false, density: walrus ? 28000 : 20000, len: () => (walrus ? 0.02 : 0.0075) * (0.85 + 0.3 * rnd()), droop: walrus ? 1.0 : 0.85, width: walrus ? 0.017 : 0.014 });
+      layers.push({ m: 3, inner: true, density: walrus ? 90000 : 76000, len: () => (walrus ? 0.014 : 0.0055) * (0.85 + 0.3 * rnd()), droop: 0.9, width: walrus ? 0.01 : 0.008 });
+      layers.push({ m: 3, inner: false, density: walrus ? 60000 : 44000, len: () => (walrus ? 0.02 : 0.0075) * (0.85 + 0.3 * rnd()), droop: walrus ? 1.0 : 0.85, width: walrus ? 0.011 : 0.009 });
     }
     // a fringe of short hair round the sides and back of a bald or thinning head (the scalp layer is the stubble)
     const fringe = R.hair === 'receding';
@@ -392,8 +393,8 @@ export class HeadRig {
     const lum = (c: number[]) => 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
     const fringeTint = lum(R.hairCol) / Math.max(1, lum(R.beardCol));
     if (fringe) {
-      layers.push({ m: 1, inner: true, density: 9000, len: () => 0.012 * (0.8 + 0.4 * rnd()), droop: 0.35, width: 0.014 });
-      layers.push({ m: 1, inner: false, density: 5000, len: () => 0.018 * (0.8 + 0.4 * rnd()), droop: 0.45, width: 0.016 });
+      layers.push({ m: 1, inner: true, density: 20000, len: () => 0.012 * (0.8 + 0.4 * rnd()), droop: 0.35, width: 0.009 });
+      layers.push({ m: 1, inner: false, density: 11000, len: () => 0.018 * (0.8 + 0.4 * rnd()), droop: 0.45, width: 0.01 });
     }
     if (!layers.length) return;
     const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), p = new THREE.Vector3(), n = new THREE.Vector3(), dir = new THREE.Vector3(), w = new THREE.Vector3();
@@ -434,7 +435,7 @@ export class HeadRig {
           dir.normalize();
           // r8-humans: not combed flat: each clump leans its own way (a turn about the skin normal), bends as it
           // goes (the tip swings sideways), and a few beard clumps are stray wisps, thinner, longer, standing off
-          const wisp = Ly.m === 2 && !Ly.inner && rnd() < 0.14;
+          const wisp = Ly.m === 2 && !Ly.inner && rnd() < 0.06;
           dir.applyAxisAngle(n, (rnd() - 0.5) * (Ly.m === 3 ? 0.35 : Ly.inner ? 0.45 : 0.7));
           w.crossVectors(dir, n);
           if (w.lengthSq() < 1e-6) w.set(1, 0, 0);
@@ -443,12 +444,21 @@ export class HeadRig {
           const L2 = wisp ? len * 1.35 : len;
           const side0 = w.clone();
           w.multiplyScalar(Ly.width * (wisp ? 0.5 : 0.8 + 0.4 * rnd()) / 2);
-          const root = p.clone().addScaledVector(n, Ly.inner ? 0.0008 : 0.002);
-          const mid = root.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(n, L2 * (wisp ? 0.16 : Ly.inner ? 0.02 : 0.05)).addScaledVector(side0, bend * L2 * 0.15);
-          const tip = mid.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(down, L2 * 0.12 * Ly.droop).addScaledVector(n, wisp ? L2 * 0.08 : -L2 * 0.04).addScaledVector(side0, bend * L2 * 0.45);
+          // (r8-humans: a tight silhouette: rooted in the skin, lying close along the face)
+          const root = p.clone().addScaledVector(n, Ly.inner ? 0.0006 : 0.0014);
+          const mid = root.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(n, L2 * (wisp ? 0.07 : Ly.inner ? 0.015 : 0.03)).addScaledVector(side0, bend * L2 * 0.15);
+          const tip = mid.clone().addScaledVector(dir, L2 * 0.5).addScaledVector(down, L2 * 0.12 * Ly.droop).addScaledVector(n, wisp ? L2 * 0.03 : -L2 * 0.06).addScaledVector(side0, bend * L2 * 0.45);
           const col = Math.floor(rnd() * 4) * 0.25;
-          const shade = (Ly.inner ? 0.72 : 0.9) * (0.82 + 0.36 * rnd());
-          const g = rnd() < grey ? 1.9 : 1;      // a white hair clump among the dark
+          const shade = (Ly.inner ? 0.72 : 0.9) * (0.86 + 0.28 * rnd());
+          // salt and pepper per card: white, mid grey and dark pepper strands in a grey beard (warm pepper), white
+          // strands among the dark with age, and a little warm / cool drift card to card
+          let g = 1, tr = 1, tg = 1, tb = 1;
+          const pick = rnd();
+          if (lightHair) { if (pick < 0.38) g = 1.12; else if (pick < 0.72) g = 0.86; else { g = 0.5; tr = 1.04; tg = 0.97; tb = 0.88; } }
+          else if (pick < grey) g = 1.9;
+          else if (pick > 0.92) g = 1.25;   // a sun-bleached strand
+          const drift = (rnd() - 0.5) * 0.08;
+          tr *= 1 + drift; tb *= 1 - drift;
           const sh = Math.min(1.6, shade * g) * (Ly.m === 1 ? fringeTint : 1);
           const rowsAt = [ia, ib, ic], wts = [w0, u, v];
           const ids: number[] = [];
@@ -456,8 +466,9 @@ export class HeadRig {
           for (const [pt, vv, k] of [[root, 1, taper[0]], [mid, 0.5, taper[1]], [tip, 0.02, taper[2]]] as [THREE.Vector3, number, number][]) {
             for (const side of [-1, 1]) {
               const q = pt.clone().addScaledVector(w, side * k);
-              const rootDark = vv > 0.9 ? (lightHair ? 0.8 : 0.55) : vv > 0.4 ? (lightHair ? 0.93 : 0.84) : 1;   // darker at the roots
-              ids.push(pushV(q.x, q.y, q.z, n.x, n.y, n.z, col + (side < 0 ? 0.01 : 0.24), vv, sh * rootDark, sh * rootDark, sh * rootDark, 1, false));
+              const rootDark = vv > 0.9 ? (lightHair ? 0.6 : 0.5) : vv > 0.4 ? (lightHair ? 0.9 : 0.82) : 1;   // darker at the roots
+              const sv = sh * rootDark;
+              ids.push(pushV(q.x, q.y, q.z, n.x, n.y, n.z, col + (side < 0 ? 0.01 : 0.24), vv, sv * tr, sv * tg, sv * tb, 1, false));
               for (let mi = 0; mi < MORPHS.length; mi++) {
                 let dx = 0, dy = 0, dz = 0;
                 for (let j = 0; j < 3; j++) { const rq = rowsAt[j] * 3; dx += ex[mi][rq] * wts[j]; dy += ex[mi][rq + 1] * wts[j]; dz += ex[mi][rq + 2] * wts[j]; }
@@ -608,6 +619,9 @@ function wetHead<M extends THREE.MeshStandardMaterial>(m: M, cards = false): M {
           #ifdef USE_ALPHATEST
           { vec2 q = mod(floor(gl_FragCoord.xy), 4.0);
             float b = mod(q.x + 2.0 * q.y, 4.0) * 0.25 + (mod(q.x, 2.0) * 2.0 + mod(q.y, 2.0)) * 0.0625;
+            #ifdef USE_MAP
+            diffuseColor.a *= 1.0 + 0.4 * clamp(log2(max(max(abs(dFdx(vMapUv.x)), abs(dFdy(vMapUv.y))) * 512.0, 1.0)), 0.0, 3.0); // r8-humans: thin strands keep their body down the mips
+            #endif
             if (diffuseColor.a < alphaTest * (0.35 + 1.3 * b)) discard; }
           #endif`);
     }

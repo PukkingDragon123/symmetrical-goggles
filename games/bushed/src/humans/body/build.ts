@@ -599,8 +599,11 @@ export function buildBody(human: Human, fit: BodyFit, skinKey: string, skinTint:
     const halfAt = (y: number) => (y > yWaist ? 0.11 + Math.max(0, 0.02 - (y - yWaist)) * 1.5 : 0.2 + Math.min(0.03, (yWaist - y) * 0.15) + 0.018 * below(y) ** 2);
     /** a point on the apron: u -0.5..0.5 across, at height y (folds, the wrap round the sides, the flared hem) */
     const apronAt = (u: number, y: number, out = V()) => {
-      const half = halfAt(y), x = u * 2 * half;
-      const curve = (y > yWaist ? 0.03 : 0.06) * (u * 2) ** 2;
+      // r8-humans: gathered by the tie at the waist (narrower, wrapping round the hips) and opening out below it; the
+      // flat 40 cm top edge stuck out past the hips at the sides like a plate under the arms
+      const gth = y > yWaist ? 0 : 1 - clamp((yWaist - y) / 0.09, 0, 1) ** 1.5;
+      const half = halfAt(y) * (1 - 0.28 * gth), x = u * 2 * half;
+      const curve = (y > yWaist ? 0.03 : 0.06 + 0.045 * gth) * (u * 2) ** 2;
       const flare = 0.012 * below(y) ** 3;
       return out.set(x, y, zAt(y) + 0.007 - curve + flare + fold(u, y));
     };

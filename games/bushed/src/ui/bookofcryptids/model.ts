@@ -506,9 +506,11 @@ export class GrimoireModel {
       g.computeVertexNormals();
       return g;
     };
-    const upper = new THREE.Mesh(lipGeo(true), lipM);
+    // the cover's lips are older than the fore-edge's: darker, liverish, cracked
+    const coverLip = (lipM as THREE.MeshStandardMaterial).clone(); coverLip.color.setHex(0x9c5c50); coverLip.roughness = 0.42;
+    const upper = new THREE.Mesh(lipGeo(true), coverLip);
     const jaw = new THREE.Group();
-    const lower = new THREE.Mesh(lipGeo(false), lipM);
+    const lower = new THREE.Mesh(lipGeo(false), coverLip);
     jaw.add(lower);
     // the throat: a dark wet hollow, deeper in the middle
     const cav = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x1c0607, roughness: 0.25, emissive: 0x160203, emissiveIntensity: 0.6 }));
@@ -534,6 +536,27 @@ export class GrimoireModel {
     teeth(true, holder); teeth(false, jaw);
     holder.add(cav, gum(true), upper, jaw);
     jaw.add(gum(false));
+    // the mouth sits in the board, not on it: a bruised, puckered hollow of leather round the lips (radial creases)
+    {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 224;
+      const g = c.getContext('2d')!;
+      g.save(); g.translate(256, 112); g.scale(2.2, 1);
+      const gr = g.createRadialGradient(0, 0, 8, 0, 0, 104);
+      gr.addColorStop(0, 'rgba(26,6,5,.95)'); gr.addColorStop(0.5, 'rgba(52,14,10,.9)'); gr.addColorStop(0.78, 'rgba(62,24,14,.55)'); gr.addColorStop(1, 'rgba(60,30,16,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 104, 0, Math.PI * 2); g.fill();
+      g.restore();
+      g.lineCap = 'round';
+      for (let i = 0; i < 46; i++) {
+        const a = (i / 46) * Math.PI * 2 + hash2(i, 41) * 0.12, r0 = 0.6 + hash2(i, 43) * 0.1, r1 = r0 + 0.18 + hash2(i, 47) * 0.2;
+        g.strokeStyle = `rgba(28,10,6,${0.28 + hash2(i, 53) * 0.3})`; g.lineWidth = 1.5 + hash2(i, 59) * 2.2;
+        g.beginPath(); g.moveTo(256 + Math.cos(a) * 228 * r0, 112 + Math.sin(a) * 104 * r0); g.lineTo(256 + Math.cos(a) * 228 * r1, 112 + Math.sin(a) * 104 * r1); g.stroke();
+      }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+      const pucker = new THREE.Mesh(new THREE.PlaneGeometry(HWm * 2.9, HWm * 1.27).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -1 }));
+      pucker.position.y = 0.0002;
+      pucker.renderOrder = -1;
+      holder.add(pucker);
+    }
     // the stitches it chewed through: a few still crossing, the rest hanging loose
     const threadM = new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 0.8 });
     for (let i = 0; i < 6; i++) {
@@ -731,7 +754,8 @@ export class GrimoireModel {
   // ------------------------------------------------------------------------------------------------ per frame
   update(q: BookPose): void {
     const o = clamp01(q.open);
-    const alpha = 0.075 * o + q.jaw + q.breath * 0.012;
+    // r8b-story: shut, the cover mouth does the talking; the boards only twitch
+    const alpha = 0.075 * o + q.jaw * (0.2 + 0.8 * smooth(clamp01(o * 2.2))) + q.breath * 0.012;
     const a = Math.PI * (1 - smooth(o));
     // page blocks: thickness by how far through the book we are
     this.pR = 0.0045 + 0.012 * (1 - q.through);

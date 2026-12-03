@@ -141,6 +141,8 @@ export class Renderer {
   // motion blur
   /** debug / capture: a fixed frame time for the blur (seconds); 0 = measured */
   fixedDt = 0;
+  /** r8b-story: the pause notebook's defocus, 0..1: the world goes soft behind the book; the viewmodel stays sharp */
+  defocus = 0;
   /** debug: the size culling's focal length in pixels (0 = from the internal resolution and the camera) */
   cullFocal = 0;
   private lastT = 0;
@@ -322,17 +324,18 @@ export class Renderer {
           float g = 0.6, hg = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5);
           float phase = 0.02 + hg * 0.12;
           float jit = bayer4(gl_FragCoord.xy) + vh(gl_FragCoord.xy + fract(uTime) * 61.0) * 0.25;
-          float maxT = min(dist, 150.0);
+          // dusty air only while the camera itself is indoors (a small interior cell seen from outside would glow as
+          // a lit ball in the open); indoors the steps are spread evenly over the room so a narrow window beam is not
+          // skipped between two far-apart samples
+          float dustOn = uDust * step(0.5, indoor(uCamPos));
+          float maxT = min(dist, dustOn > 0.0 ? 16.0 : 150.0);
           float T = 1.0; vec3 S = vec3(0.0);
           float mistOn = uMist;
-          // dusty air only while the camera itself is indoors (a small interior cell seen from outside would glow as
-          // a lit ball in the open)
-          float dustOn = uDust * step(0.5, indoor(uCamPos));
           float N = float(uSteps);
           for (int i = 0; i < 32; i++) {
             if (i >= uSteps) break;
             float f0 = (float(i) + jit) / N;
-            float t = maxT * f0 * f0, dt = maxT * 2.0 * f0 / N;
+            float t = dustOn > 0.0 ? maxT * f0 : maxT * f0 * f0, dt = dustOn > 0.0 ? maxT / N : maxT * 2.0 * f0 / N;
             vec3 p = uCamPos + rd * t;
             float lit = sunLit(p);
             float ind = indoor(p);
@@ -343,7 +346,7 @@ export class Renderer {
             float dust = ind > 0.0 && dustOn > 0.0 ? dustOn * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
             float dlit = lit;
             if (dust > 0.0 && uBldOn > 0.5) dlit = bldLit(p) * (0.45 + 0.55 * lit);
-            S += T * (air * Ls + dust * uSunCol * (phase * 0.7 + 0.05) * dlit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
+            S += T * (air * Ls + dust * uSunCol * (phase * 0.9 + 0.035) * dlit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
             T *= exp(-dm * dt);
           }
           // practical lights: analytic single scattering along the ray (lantern and campfire halos in the air)
@@ -371,7 +374,7 @@ export class Renderer {
         uInvProj: { value: new THREE.Matrix4() }, uCamWorld: { value: new THREE.Matrix4() }, uCamPos: { value: new THREE.Vector3() },
         uNear: { value: 0.1 }, uFar: { value: 1000 },
         uSunDir: G.uSunDir, uSunCol: G.uSunCol, uAmb: { value: new THREE.Color() }, uAir: { value: 1 }, uRes: { value: new THREE.Vector2() },
-        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.1 },
+        uTime: G.uTime, uWindDir: G.uWindDir, uDust: { value: 0.15 },
         tBld: { value: null }, uBldMatrix: { value: new THREE.Matrix4() }, uBldOn: { value: 0 },
         uL: lightsU, uLC: lightsC, uLS: lightsS, uNL: { value: 0 }, uSteps: { value: 22 },
         uHoleC: { value: Array.from({ length: 4 }, () => new THREE.Vector4(1e6, 1e6, 1e6, 0)) }, uHoleH: { value: Array.from({ length: 4 }, () => new THREE.Vector3(-1, -1, -1)) },
@@ -453,7 +456,7 @@ export class Renderer {
         uniform float uVig; uniform float uGrain; uniform float uShafts; uniform float uBloom; uniform float uMie; uniform float uQuant;
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
-        uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm;
+        uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
         float indoorC(vec3 p) {
           float k = 0.0;
           for (int i = 0; i < 4; i++) {
@@ -466,6 +469,7 @@ export class Renderer {
           return k;
         }
         uniform mat4 uPrevVP; uniform float uMB; uniform float uMBMax; uniform sampler2D tVel; uniform float uVelOn;
+        uniform float uDefocus; // r8b-story
         varying vec2 vUv;
         ${COMMON}
         ${WATER_GLSL}
@@ -487,11 +491,15 @@ export class Renderer {
           vec2 hres = uRes * 0.5;
           vec2 base = floor(uv * hres - 0.5) + 0.5;
           vec4 acc = vec4(0.0); float tw = 0.0;
-          for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
-            vec2 tuv = (base + vec2(float(i), float(j))) / hres;
+          // indoors the dusty-air march is dithered: a wider (4x4 tent) gather melts the dither into a smooth beam
+          int n = uVolSoft > 0.5 ? 4 : 2; float o = uVolSoft > 0.5 ? -1.0 : 0.0, fk = uVolSoft > 0.5 ? 0.4 : 1.0;
+          for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+            if (i >= n || j >= n) continue;
+            vec2 tp = base + vec2(float(i) + o, float(j) + o);
+            vec2 tuv = tp / hres;
             float td = linDepth(texture2D(tDepth, tuv).r, uNear, uFar);
-            vec2 f = abs(uv * hres - (base + vec2(float(i), float(j))));
-            float w = (1.0 - f.x) * (1.0 - f.y) + 1e-3;
+            vec2 f = abs(uv * hres - tp);
+            float w = max(1.0 - f.x * fk, 0.0) * max(1.0 - f.y * fk, 0.0) + 1e-3;
             w *= 1.0 / (1e-3 + abs(td - dl) / max(dl, 1.0) * 30.0);
             acc += texture2D(tVol, tuv) * w; tw += w;
           }
@@ -553,6 +561,21 @@ export class Renderer {
               }
               col = acc / tw;
             }
+          }
+
+          // ---- r8b-story: the pause notebook's defocus: a golden-angle disc gathered from the world only (the hands and
+          // the book, at the viewmodel's squashed depth, stay sharp and are never gathered)
+          if (uDefocus > 0.0 && d > ${VM_DEPTH.toFixed(3)}) {
+            float rad = uDefocus * uRes.y * 0.012, rot = bayer4(px) * 6.2832;
+            vec3 acc = col; float tw = 1.0;
+            for (int i = 0; i < 16; i++) {
+              float fi = float(i);
+              float a = fi * 2.39996 + rot, r = sqrt((fi + 0.5) / 16.0) * rad;
+              vec2 q = uv + vec2(cos(a), sin(a)) * r / uRes;
+              float w = step(${VM_DEPTH.toFixed(3)}, texture2D(tDepth, q).r);
+              acc += texture2D(tColor, q).rgb * w; tw += w;
+            }
+            col = mix(col, acc / tw, min(1.0, uDefocus * 1.5));
           }
 
           // ---- indoors by day: the warm bounce off the log walls and the floorboards (the sky light that the image-based
@@ -719,8 +742,9 @@ export class Renderer {
         uShafts: { value: 0.6 }, uBloom: { value: 0.5 }, uMie: { value: 0.6 }, uQuant: { value: 48 },
         uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 }, uPhoto: { value: 1 }, toneMappingExposure: { value: 1 },
         tAO: { value: null }, uAO: { value: 0 }, uHFog: { value: new THREE.Vector3() }, uFogSun: { value: 0.16 },
-        uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 },
+        uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
+        uDefocus: { value: 0 }, // r8b-story
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -1541,6 +1565,7 @@ export class Renderer {
     // (by moonlight the haze barely glows: a bright halo around the moon frosts the far treeline)
     u.uFogSun.value = this.fogSun * (1 - 0.9 * G.uDarkness.value);
     u.uIndoorWarm.value = camHole >= 0 && !this.lookPixel ? 0.8 * (1 - G.uDarkness.value) : 0;
+    u.uVolSoft.value = camHole >= 0 ? 1 : 0;
     u.uPhoto.value = this.lookPixel ? 0 : 1;
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
     // (the night keeps its darkness: a little less adaptation, but enough that the moonlit trunks and the sky
@@ -1557,6 +1582,7 @@ export class Renderer {
     u.uMB.value = mbOn && this.hasPrev ? motionBlur.strength * (1 / 40) / dt : 0;
     u.uMBMax.value = this.w * 0.07;
     u.tVel.value = this.velRT.texture; u.uVelOn.value = velOn ? 1 : 0;
+    u.uDefocus.value = this.defocus; // r8b-story
     this.pass(this.mComp, this.ldr);
     this.prevVP.copy(this.curVP);
     this.prevCamPos.copy(camera.position); camera.getWorldDirection(this.prevCamDir);
