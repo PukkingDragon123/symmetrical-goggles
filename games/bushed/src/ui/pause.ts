@@ -247,6 +247,7 @@ export class Pause {
     if (!nb || !g) { this.loopOn = false; return; }
     if (g.R?.h) nb.screenH = g.R.h; if (g.viewCam?.fov) nb.fov = g.viewCam.fov; // r9-story: whole-pixel texels
     nb.update(dt);
+    diegetic.root.visible = !(nb.visible && nb.up > 0.02); // r9-story: no slips or notes over the pages
     if (this.open && this.holding && g.arms) {
       this.still.aimPitch = g.player?.pitch ?? 0;
       try { g.arms.update(dt, this.still); } catch { /* the hands are not ready */ }
@@ -256,7 +257,7 @@ export class Pause {
     this.focus += (want - this.focus) * Math.min(1, dt * 6);
     if (g.R) g.R.defocus = this.focus < 0.01 ? 0 : this.focus;
     if (nb.visible) requestAnimationFrame(this.loop);
-    else { this.loopOn = false; this.focus = 0; if (g.R) g.R.defocus = 0; }
+    else { this.loopOn = false; this.focus = 0; if (g.R) g.R.defocus = 0; diegetic.root.visible = true; }
   };
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

@@ -326,6 +326,8 @@ class Diegetic {
   private tagWas = false;
   get parts(): THREE.Object3D[] { return [this.slips.group, this.tag.group, this.speech.group]; }
   installed = false;
+  /** r9-story: one parent for the slips, tag and notes, so the notebook can stand them down while it is up */
+  readonly root = new THREE.Group();
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private g: any = null;
   slip(text: string, kind: SlipKind = 'note', kicker = '', dur = 4.5): void { this.slips.push(text, kind, kicker, dur); }
@@ -334,7 +336,7 @@ class Diegetic {
     if (this.installed || !g?.view) return;
     try { if (new URLSearchParams(location.search).has('flatui')) return; } catch { /* fine */ }
     this.installed = true; this.g = g;
-    g.view.add(this.slips.group, this.tag.group, this.speech.group);
+    this.root.add(this.slips.group, this.tag.group, this.speech.group); g.view.add(this.root); // r9-story
     // the objective: a slip comes up with it in ink when it changes; a ticked step and a finished one get theirs
     objectiveUI.onShow.push((o, what, step) => {
       if (what === 'new') this.slips.push(o.text, 'objective', o.kicker ?? 'New', 6.5);

@@ -106,7 +106,7 @@ export class FieldNotebook {
     this.baseTex = this.tex(this.base); this.oldTex = this.tex(this.old); this.nextTex = this.tex(this.next);
     // ---- leather, page edges, the pages
     const leather = new THREE.MeshStandardMaterial({ map: leatherTex(), roughness: 0.78, metalness: 0.02, color: 0xffffff });
-    crunchMaterial(leather, 900);
+    crunchMaterial(leather, 900, 'face'); // r9-story: 64 px/m, the look worker's face rate
     const edgeM = new THREE.MeshStandardMaterial({ map: edgeTex(), roughness: 0.95 });
     // paper takes the light it is held in (a whisper of self-light so it reads in a dark cabin, never enough to bloom)
     const pageM = new THREE.MeshBasicMaterial({ map: this.baseTex, color: 0xe4e0d8 }); // r9-story: flat, the palette holds

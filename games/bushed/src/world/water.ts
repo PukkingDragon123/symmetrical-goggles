@@ -74,7 +74,11 @@ export function makeLake(): THREE.Mesh {
         diffuseColor.a = max(diffuseColor.a, scum * 0.7);
         diffuseColor.a = min(diffuseColor.a, 0.99);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(0.34 + 0.12 * wpat, 0.8, foam);`)
+        roughnessFactor = mix(${pixelPresentation() ? '0.15 + 0.05 * wpat' : '0.34 + 0.12 * wpat'}, 0.8, foam);`)
+      // r9-look (pixel art): the glossier lake above narrows the sun's and the moon's highlight from a broad soft
+      // column into a tight run that the ripples break into glints; its energy is held back so it does not bloom out
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
+        ${pixelPresentation() ? 'reflectedLight.directSpecular *= 0.55;' : ''}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         vec3 wnW = waterNormal(vWP.xz, 1.0 - foam);
         normal = normalize((viewMatrix * vec4(wnW, 0.0)).xyz);`)
