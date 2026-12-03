@@ -660,6 +660,17 @@ export class GroundCover {
       const sc = g === 'meadow' ? rng.range(0.9, 1.4) * (1 + 0.2 * zn.verge) : rng.range(0.8, 1.3);
       this.push(c, g, rng.next(), x, zn.y, z, rng.range(0, 6.28), sc * (zn.trail > 0.3 ? 0.7 : 1));
     });
+    // r9-look: the bare yard, pads and worn paths do not stop at a hard line: sparse, short dry grass along their edges
+    // (the band just inside where the sward gives out, and the trail shoulders)
+    tryN(300, (x, z, r) => {
+      const zn = zone(x, z);
+      if (zn.y < W + 0.12) return;
+      const yard = zn.cl >= 0.015 && zn.cl < 0.14 ? 1 - Math.abs(zn.cl - 0.07) / 0.07 : 0;
+      const path = zn.trail > 0.35 && zn.trail < 0.9 ? 1 - Math.abs(zn.trail - 0.62) / 0.28 : 0;
+      const p = Math.max(yard, path) * (0.35 + 0.4 * patch(x, z, 5, 7));
+      if (r > p) return;
+      P_(rng.chance(0.75) ? 'grass_dry' : 'wisp', x, z, 0.45, 0.8);
+    });
     // ---- wildflowers: roadside mix on the verges, goldenrod / asters / everlasting / fireweed in clearings,
     // gaps, edges and the burn (patchy: flowers come in drifts)
     tryN(90, (x, z, r) => {

@@ -507,8 +507,9 @@ export class Renderer {
     this.mBright = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: /* glsl */`
-        uniform sampler2D tSrc; uniform float uThresh; uniform vec2 uTexel; varying vec2 vUv;
-        vec3 tap(vec2 o) { vec3 c = texture2D(tSrc, vUv + o * uTexel).rgb; return min(c, vec3(60.0)); }
+        uniform sampler2D tSrc; uniform float uThresh; uniform vec2 uTexel; uniform float uClamp; varying vec2 vUv;
+        // (r9-look: capped keeping the hue, lower indoors: a bulb in a shade glows warm, not a white blob)
+        vec3 tap(vec2 o) { vec3 c = texture2D(tSrc, vUv + o * uTexel).rgb; float m = max(c.r, max(c.g, c.b)); return m > uClamp ? c * (uClamp / m) : c; }
         void main() {
           // 4-tap box (the source is 4x larger) so small lamps and sparks are not missed
           vec3 c = (tap(vec2(-1.0, -1.0)) + tap(vec2(1.0, -1.0)) + tap(vec2(-1.0, 1.0)) + tap(vec2(1.0, 1.0))) * 0.25;
@@ -520,7 +521,7 @@ export class Renderer {
           float w = max(s, l - uThresh) / max(l, 1e-4);
           gl_FragColor = vec4(c * w, 1.0);
         }`,
-      uniforms: { tSrc: { value: null }, uThresh: { value: 1.0 }, uTexel: { value: new THREE.Vector2() } },
+      uniforms: { tSrc: { value: null }, uThresh: { value: 1.0 }, uTexel: { value: new THREE.Vector2() }, uClamp: { value: 60 } },
       depthTest: false, depthWrite: false,
     });
     this.mBlur = new THREE.ShaderMaterial({
@@ -550,7 +551,7 @@ export class Renderer {
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
         uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
-        uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease; uniform float uStyl;
+        uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease; uniform float uStyl; uniform float uHdrCap;
         uniform highp sampler3D tPal;
         float indoorC(vec3 p) {
           float k = 0.0;
@@ -631,6 +632,8 @@ export class Renderer {
               col = ws > 0.5 ? (nL * w4.x + nR * w4.y + nD * w4.z + nU * w4.w) / ws : (nL + nR + nD + nU) * 0.25;
             }
           }
+          // r9-look: indoors the brightest surfaces (a bulb, the inside of its shade) are capped, keeping their hue
+          if (uHdrCap < 1e3) { float hm = max(col.r, max(col.g, col.b)); if (hm > uHdrCap) col *= uHdrCap / hm; }
           float d = texture2D(tDepth, uv).r;
 
           // view ray + linear distance
@@ -927,7 +930,7 @@ export class Renderer {
         uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
-        uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, uStyl: { value: 1 }, tPal: { value: null }, // r9-look
+        uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, uStyl: { value: 1 }, uHdrCap: { value: 1e4 }, tPal: { value: null }, // r9-look
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -1779,6 +1782,9 @@ export class Renderer {
     // bloom: threshold follows the exposure, so a lantern blooms the same at noon and at night
     this.mBright.uniforms.tSrc.value = this.rt.texture;
     this.mBright.uniforms.uThresh.value = 1.05 / Math.max(0.5, g.exposure);
+    // r9-look: indoors a lamp's bloom source is capped low (a warm bulb in a shade, not a white blob)
+    const indoorCam = camHole >= 0;
+    this.mBright.uniforms.uClamp.value = indoorCam ? 2.2 / Math.max(0.5, g.exposure) : 60;
     this.mBright.uniforms.uTexel.value.set(1 / this.w, 1 / this.h);
     this.pass(this.mBright, this.qA);
     this.blur(this.qA, this.qB, this.qA);
@@ -1804,7 +1810,9 @@ export class Renderer {
     u.uExposure.value = g.exposure; u.uLift.value.copy(g.lift); u.uGamma.value.copy(g.gamma); u.uGain.value.copy(g.gain);
     u.uSat.value = g.saturation; u.uWarm.value = g.warm; u.uCon.value = g.contrast;
     u.uVig.value = g.vignette; u.uGrain.value = g.grain; u.uShafts.value = g.shafts * vis;
-    u.uBloom.value = g.bloom; u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1);
+    u.uBloom.value = g.bloom * (camHole >= 0 ? 0.4 : 1); // r9-look: a softer glow indoors
+    u.uHdrCap.value = camHole >= 0 ? 4 / Math.max(0.5, g.exposure) : 1e4;
+    u.uMie.value = g.mie * THREE.MathUtils.smoothstep(this.sunDir.y, -0.1, 0.05) * (volOn ? 0.35 : 1);
     u.uQuant.value = this.lookPixel ? (g.quant > 0 ? g.quant : 48) : 0;
     u.uAerial.value = g.aerial ?? 0;
     // height fog: the world fog's density at y = hfogY, thinning by hfogFall per metre above it

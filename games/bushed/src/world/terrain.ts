@@ -38,6 +38,16 @@ const nr = new Noise(WORLD.seed + 202);
 
 type Bio = ReturnType<typeof biome> & { conv: number };
 
+/** r9-look: albedo re-tint targets (hue in degrees, saturation, value multiplier) for the photo layers */
+const RETINT: Partial<Record<(typeof LAYERS)[number], { h: number; s: number; v: number }>> = {
+  grass: { h: 70, s: 0.46, v: 1.0 },
+  moss: { h: 72, s: 0.55, v: 1.0 },
+};
+function hsv(h: number, s: number, v: number): [number, number, number] {
+  const f = (n: number) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)];
+}
+
 /** the 12 layer weights + site values for one vertex (written into out / site) */
 function weightsAt(x: number, z: number, h: number, slope: number, b: Bio, out: Float32Array, site: Float32Array): void {
   const r = roadInfo(x, z);
@@ -823,6 +833,19 @@ export class Terrain {
       }
       const px = pixels(img);
       for (let p = 0; p < TEX * TEX * 4; p++) data[base + p] = px[p];
+      // r9-look: the meadow and moss layers pulled toward the ground cover's hue and value (olive-yellow scans under
+      // green grass cards read as two worlds): each layer's mean is moved to a target colour by per-channel gains,
+      // the texture's own variation kept (the cards are pulled the other way in veg/material.ts)
+      const tgt = RETINT[LAYERS[i]];
+      if (tgt && String(urls[LAYERS[i]] ?? '').includes('terrain_hd/')) {
+        const m = [0, 0, 0];
+        for (let p = 0; p < TEX * TEX; p++) { m[0] += px[p * 4]; m[1] += px[p * 4 + 1]; m[2] += px[p * 4 + 2]; }
+        for (let c = 0; c < 3; c++) m[c] /= TEX * TEX;
+        const v = Math.max(m[0], m[1], m[2]) / 255 * tgt.v;
+        const t = hsv(tgt.h, tgt.s, v);
+        const gain = [0, 1, 2].map((c) => (t[c] * 255) / Math.max(1, m[c]));
+        for (let p = 0; p < TEX * TEX; p++) for (let c = 0; c < 3; c++) data[base + p * 4 + c] = Math.min(255, Math.round(px[p * 4 + c] * gain[c]));
+      }
       const h = hts[i] ? pixels(hts[i]!) : null;
       for (let p = 0; p < TEX * TEX; p++) {
         const o = p * 4;

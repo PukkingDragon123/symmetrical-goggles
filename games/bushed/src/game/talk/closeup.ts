@@ -186,8 +186,10 @@ export class CloseUp {
     this.pickSide();
     this.lines = 0;
     this.last = null;
-    // the opening shot: wide the first time you meet, a two-shot after that
-    this.cut(o.first ? 'wide' : 'two', 'npc', true);
+    // r9-story: the opening is over your shoulder onto their face, first meeting or not (an establishing wide or a
+    // two-shot across a shop counter left the storekeeper small behind his till, your stand-in filling the frame)
+    void o.first;
+    this.cut('ots', 'npc', true);
     return true;
   }
 
@@ -355,14 +357,23 @@ export class CloseUp {
     else if (words >= 16) want = this.last === 'ots' ? 'two' : 'ots';
     else want = this.last === 'ots' ? (Math.random() < 0.5 ? 'two' : 'close') : 'ots';
     if (this.npc?.kind !== 'person') want = 'insert';
+    // r9-story: in a conversation the faces stay large: a {wide} direction is over the shoulder instead, and a two-shot
+    // only when the two stand close enough for both faces to read (not across a counter)
+    else if (want === 'wide' || (want === 'two' && (first || this.apart() > 1.3))) want = heavy ? 'close' : who === 'you' ? 'rev' : !first && this.last === 'ots' ? 'close' : 'ots';
     const on: Speaker = want === 'rev' || want === 'react' ? 'you' : want === 'ots' ? 'npc' : who;
     // keep the shot: a close-up held through the lines that land, or a two-shot racking to the new speaker
     if (cur && cur.kind === want && want === 'close' && cur.on === on && heavy) { cur.heavy = true; cur.dur += 4; this.lastSpeaker = who; return; }
     if (cur && cur.kind === 'two' && want === 'two' && !first) { this.rackTo(who); cur.dur += 4; this.lastSpeaker = who; return; }
     if (cur && first && cur.kind === want) { this.focusOn = who; this.lastSpeaker = who; return; }
     this.cut(want, on, false, heavy);
-    this.focusOn = want === 'two' || want === 'wide' ? who : on;
+    this.focusOn = want === 'two' ? who : on; // r9-story: (no wide here any more)
     this.lastSpeaker = who;
+  }
+
+  /** how far apart the two faces stand (metres, across the floor) */
+  private apart(): number {
+    const A = this.eyeOf('you', _a), B = this.eyeOf('npc', _b);
+    return Math.hypot(B.x - A.x, B.z - A.z);
   }
 
   private rackTo(who: Speaker): void {
@@ -383,7 +394,7 @@ export class CloseUp {
     this.focusOn = on;
     this.rackT = 1;
     // a shot that can't see its subject (a wall, a shelf, a trunk) gives way to one that can
-    const order: ShotKind[] = [kind, ...(['ots', 'close', 'two', 'rev', 'wide'] as ShotKind[]).filter((k) => k !== kind)];
+    const order: ShotKind[] = [kind, ...(['ots', 'close', 'rev', 'two', 'wide'] as ShotKind[]).filter((k) => k !== kind)]; // r9-story: faces before the two-shot
     search: for (const k of order) {
       if (this.npc?.kind !== 'person' && k !== 'insert') break;
       // a new line is a cut: a stand-in for a blocked shot must not be the shot already on screen
