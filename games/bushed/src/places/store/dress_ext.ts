@@ -67,7 +67,7 @@ export function dressExterior(c: DressStore): void {
   {
     const x = -3.62, z = D / 2 + 0.42, w = 0.92, h = 1.28, d = 0.72;
     ms.pushT(x, deck, z);
-    boxAt(ms, white, 0, 0.11 + (h - 0.1) / 2, 0, w, h - 0.1, d);
+    boxAt(ms, white, 0, 0.11 + (h - 0.1) / 2, 0, w, h - 0.1, d, 0, { bevel: 0.02 }); // r9-props: rounded cabinet edges
     // feet, the compressor grille, the door with its print, the hinge side, a gasket line
     for (const sx of [-1, 1]) for (const sz2 of [-1, 1]) boxAt(ms, 'iron', sx * (w / 2 - 0.06), 0.05, sz2 * (d / 2 - 0.06), 0.05, 0.1, 0.05);
     boxAt(ms, black, 0, 0.17, d / 2 + 0.003, w - 0.1, 0.11, 0.01);
@@ -89,13 +89,14 @@ export function dressExterior(c: DressStore): void {
   {
     const x = 2.08, z = D / 2 + 0.38, w = 0.68, h = 1.42, d = 0.6;
     ms.pushT(x, deck, z, -0.04);
-    boxAt(ms, white, 0, 0.08 + (h - 0.16) / 2, 0, w, h - 0.16, d);
+    // r9-props: a rounded fifties body and crown (big radius chamfers), not a white box
+    boxAt(ms, white, 0, 0.08 + (h - 0.16) / 2, 0, w, h - 0.16, d, 0, { bevel: 0.045 });
     // the crown, a little proud and rounded off by eye
-    boxAt(ms, white, 0, h - 0.04, 0, w - 0.03, 0.08, d - 0.03);
+    boxAt(ms, white, 0, h - 0.04, 0, w - 0.03, 0.08, d - 0.03, 0, { bevel: 0.03 });
     boxAt(ms, 'galv', 0, h - 0.085, d / 2 - 0.005, w - 0.04, 0.012, 0.012);
     boxAt(ms, 'iron', 0, 0.04, 0, w - 0.04, 0.08, d - 0.04);
     // door seam, chrome handle, the card and its tape
-    boxAt(ms, 'galv', 0, h * 0.62, d / 2 + 0.002, w - 0.02, 0.008, 0.006);
+    boxAt(ms, 'galv', 0, h * 0.62, d / 2 + 0.002, w - 0.1, 0.008, 0.006); // r9-props: inside the rounded edges
     tb(ms, 'galv', [V(w / 2 - 0.07, 0.7, d / 2), V(w / 2 - 0.07, 0.7, d / 2 + 0.04), V(w / 2 - 0.07, 1.02, d / 2 + 0.04), V(w / 2 - 0.07, 1.02, d / 2)], 0.01, 6, { smooth: false });
     cardAt(ms, 'bait_card', -0.03, 1.02, d / 2 + 0.01, 0, ...sz('bait_card', 230), 0.04);
     for (const sx of [-1, 1]) boxAt(ms, 'wrap', -0.03 + sx * 0.19, 1.15, d / 2 + 0.012, 0.05, 0.02, 0.002, 0, {}, 0, sx * 0.6);

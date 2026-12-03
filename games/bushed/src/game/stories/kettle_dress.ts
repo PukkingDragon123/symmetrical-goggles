@@ -106,8 +106,7 @@ export function dressKettle(grp: THREE.Group, f: KettleFrame): Promise<unknown> 
   {
     const x = bk.x + 2.6, z = bk.z + 2.0, g = hAt(x, z);
     ms.pushT(x, g, z, 0.5);
-    boxAt(ms, 'planks_old', 0, 0.24, 0, 0.8, 0.48, 0.5);
-    boxAt(ms, 'planks_old', 0.05, 0.49, -0.04, 0.84, 0.03, 0.54, 0.08, {}, 0.04);
+    LP.plankCrate(ms, 'planks_old', 0.8, 0.46, 0.5, r, { lid: 2 }); // r9-props: planks, not a solid block
     dms.pushT(x, g, z, 0.5);
     dms.pushT(0, 0.26, 0.252); card(dms, 'kettle_stencil', 0.7, 0.18); dms.pop();
     dms.pop();
@@ -193,7 +192,12 @@ export function dressKettle(grp: THREE.Group, f: KettleFrame): Promise<unknown> 
     ms.pop();
     boxAt(ms, colorMat('black', 0x1c1c1e, 0.5), -w / 2 + 0.22, h - 0.4, d / 2 + 0.05, 0.03, 0.03, 0.02);
     // the seat box inside
-    boxAt(ms, 'planks_old', 0, 0.22, -d / 2 + 0.25, w - 0.05, 0.44, 0.45);
+    // r9-props: the seat box in boards: a front of three planks, a two-board seat with the hole between, the riser
+    for (let k = 0; k < 3; k++) board(ms, 'planks_old', r, 0, 0.075 + k * 0.145, -d / 2 + 0.465, w - 0.05, 0.14, 0.025, 0, { grain: 'x' });
+    board(ms, 'planks_old', r, 0, 0.43, -d / 2 + 0.1, w - 0.05, 0.03, 0.17, 0, { grain: 'x' });
+    board(ms, 'planks_old', r, 0, 0.43, -d / 2 + 0.4, w - 0.05, 0.03, 0.12, 0, { grain: 'x' });
+    for (const sx of [-1, 1]) board(ms, 'planks_old', r, sx * 0.3, 0.43, -d / 2 + 0.25, 0.28, 0.03, 0.15, 0, { grain: 'x' });
+    boxAt(ms, 'soot', 0, 0.3, -d / 2 + 0.25, 0.3, 0.24, 0.16, 0, { bevel: 0 });
     ms.pop();
     f.solid(x, g + h / 2, z, [w / 2 + 0.05, h / 2, d / 2 + 0.05], 0.35);
     gd('g_moss', x + 0.3, z + 0.7, 1.4, 1.0, 0.3);

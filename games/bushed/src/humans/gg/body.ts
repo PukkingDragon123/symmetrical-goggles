@@ -119,7 +119,9 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   for (let i = 0; i + 1 < crSecs.length; i++) add('cranium', 'head', 'head', crSecs[i][0], crSecs[i + 1][0], crSecs[i][1], crSecs[i + 1][1], { ch: 0.3, block: 'face', caps: i === crSecs.length - 2 ? 'top' : 'none' }); // r9-humans: the jaw closes the bottom
   const jawTop = P.hw * (P.f ? 0.98 : 1.02), chinW = hu * (P.kid ? 0.23 : P.f ? 0.18 : 0.225); // r9-humans: wider (was 0.92 / 0.95, 0.165 / 0.2)
   // r9-humans: the jaw in two: chin, the cheeks at the mouth, the cheekbones under the cranium
-  const jawMid: Sec = [0, P.zf - 0.01 * hu - 0.27 * hu, chinW + (jawTop - chinW) * 0.86, 0.27 * hu];
+  // r9b-humans: the jaw's back runs down to the neck's back (a long slope from the skull's back to the jaw angle read as a wedge)
+  const jzb = P.hcz - 0.3 * hu, jzf = P.zf - 0.01 * hu;
+  const jawMid: Sec = [0, (jzf + jzb) / 2, chinW + (jawTop - chinW) * 0.86, (jzf - jzb) / 2];
   // the chin rounds under (a flat plate under it read as a black band from below), the cheeks run up into the
   // cranium's own bottom section (it used to overlap it with a different rounding: a dark ledge and an ink line
   // across the face at the nose from low angles), and the back of that piece is the skull base sloping to the neck

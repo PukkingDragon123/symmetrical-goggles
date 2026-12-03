@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { SPOTS, heightAt } from '../world/layout';
 import {
   Place, Mesher, Rand, Cols, V, tf, box, boxAt, board, logAB, log, lathe, tube, rectsMinus, anchor, interiorBoxes,
-  flicker, shadowy, defineMat, placeTex, hasMat, lightCuller, placeMat,
+  flicker, shadowy, defineMat, placeTex, hasMat, lightCuller, placeMat, extrude, // r9-props: + extrude
 } from './kit';
 import { windowUnit, doorFrame, glassMat, glassMaterial } from './fixtures';
 import { buildStove, STOVE } from './stove';
@@ -245,7 +245,9 @@ function porch(ms: Mesher, cols: Cols): void {
   // steps: three treads in front of the door
   for (let i = 0; i < 2; i++) {
     const y = deck - 0.14 * (i + 1), z = z1 + 0.15 + i * 0.28;
-    board(ms, 'planks_grey', rnd, 0, y, z, 2.2, 0.04, 0.3, 0, { grain: 'x' });
+    // r9-props: each tread is two planks with a gap, nosing proud of the riser, on three cut stringers
+    for (const dz of [-0.074, 0.074]) board(ms, 'planks_grey', rnd, 0, y, z + dz + 0.01, 2.2, 0.04, 0.142, 0, { grain: 'x' });
+    for (const sx of [-1.02, 0, 1.02]) boxAt(ms, 'board_grey', sx, y - 0.075, z - 0.01, 0.045, 0.11, 0.26, 0, { grain: 'z' });
     board(ms, 'board_grey', rnd, 0, y - 0.07, z + 0.14, 2.2, 0.12, 0.03, 0, { grain: 'x' });
     cols.box(0, y / 2, z, 1.1, y / 2 + 0.02, 0.15);
   }
@@ -290,6 +292,8 @@ function shelfUnit(ms: Mesher, rnd: Rand, x: number, z: number, ry: number, len:
   if (len > 1.5) board(ms, 'board_warm', rnd, 0, (FLOOR + top) / 2, -depth / 2 + 0.02, 0.05, top - FLOOR, 0.035, 0, { grain: 'y' });
   for (const y of levels) {
     board(ms, 'board_warm', rnd, 0, y - 0.012, 0, len, 0.024, depth, 0, { grain: 'x' });
+    // r9-props: the board rests on cleats screwed to the uprights
+    for (const sx of [-1, 1]) boxAt(ms, 'board_dark', sx * (len / 2 - 0.0315), y - 0.04, 0, 0.028, 0.032, depth - 0.04, 0, { grain: 'z' });
     board(ms, 'board_dark', rnd, 0, y - 0.04, depth / 2 - 0.01, len, 0.05, 0.02, 0, { grain: 'x' });
     // price tags along the lip, not quite straight, a few missing
     for (let tx = -len / 2 + 0.12; tx < len / 2 - 0.08; tx += rnd.range(0.2, 0.42)) {
@@ -301,6 +305,7 @@ function shelfUnit(ms: Mesher, rnd: Rand, x: number, z: number, ry: number, len:
     }
   }
   board(ms, 'board_dark', rnd, 0, top + 0.05, 0.02, len + 0.08, 0.1, depth + 0.06, 0, { grain: 'x' });
+  board(ms, 'board_dark', rnd, 0, top + 0.115, 0.03, len + 0.12, 0.03, depth + 0.09, 0, { grain: 'x' }); // r9-props: cap moulding
   board(ms, 'board_warm', rnd, 0, FLOOR + 0.06, depth / 2 - 0.02, len, 0.12, 0.02, 0, { grain: 'x' });
   if (back) ms.quad('board_dark', V(len / 2, FLOOR, -depth / 2 + 0.005), V(-len / 2, FLOOR, -depth / 2 + 0.005), V(-len / 2, top, -depth / 2 + 0.005), V(len / 2, top, -depth / 2 + 0.005), [0, 0], [len, 0], [len, top], [0, top]);
   ms.pop();
@@ -472,6 +477,9 @@ export async function buildStore(): Promise<Place> {
     board(ms, 'board_warm', rnd, tx, F + 0.72, tz, 1.2, 0.04, 0.6, 0, { grain: 'x' });
     for (const [lx, lz] of [[-0.55, -0.25], [0.55, -0.25], [-0.55, 0.25], [0.55, 0.25]] as [number, number][]) boxAt(ms, 'board_warm', tx + lx, F + 0.35, tz + lz, 0.05, 0.7, 0.05, 0, { grain: 'y' });
     board(ms, 'board_dark', rnd, tx, F + 0.2, tz, 1.1, 0.025, 0.5, 0, { grain: 'x' });
+    // r9-props: aprons under the top so it reads as a joined table, not a slab on sticks
+    for (const s of [-1, 1]) board(ms, 'board_warm', rnd, tx, F + 0.65, tz + s * 0.25, 1.05, 0.09, 0.022, 0, { grain: 'x' });
+    for (const s of [-1, 1]) board(ms, 'board_warm', rnd, tx + s * 0.55, F + 0.65, tz, 0.022, 0.09, 0.45, 0, { grain: 'z' });
     cols.box(tx, F + 0.37, tz, 0.6, 0.37, 0.3);
     const goods: [string, number, number, number][] = [['lantern', -0.4, 0.0, 0.3], ['pot', 0.0, 0.05, 0.4], ['first_aid', 0.42, -0.05, -0.2], ['gloves', 0.3, 0.15, 0.9], ['pan', -0.1, 0.0, 0.2]];
     for (const [id, ox, oz, ry] of goods) {
@@ -592,7 +600,7 @@ export async function buildStore(): Promise<Place> {
     // a spike of receipts, a pencil, the radio behind the counter
     product(group, 'pencil', cx - 0.15, ch, czc - 0.05, 0.6);
     // the radio behind the counter: a cabinet set, two knobs, a cloth grille
-    boxAt(ms, 'board_dark', cx + 0.15, F + 0.6, czc - 1.2, 0.3, 0.28, 0.42);
+    boxAt(ms, 'board_dark', cx + 0.15, F + 0.6, czc - 1.2, 0.3, 0.28, 0.42, 0, { bevel: 0.035 }); // r9-props: a rounded cabinet
     boxAt(ms, 'blanket', cx + 0.15 - 0.151, F + 0.62, czc - 1.25, 0.004, 0.18, 0.22);
     for (const dz of [-0.12, 0.12]) boxAt(ms, 'iron', cx + 0.15 - 0.16, F + 0.5, czc - 1.2 + dz, 0.03, 0.04, 0.04);
     // Ray's cubbyhole: the drawer cabinet (its own little mesh: the story finds it by propId)
@@ -611,7 +619,13 @@ export async function buildStore(): Promise<Place> {
     const dx0 = 1.05, dx1 = 2.55, dz = 2.55, dd = 0.55, dh2 = F + 0.95;
     const dcx = (dx0 + dx1) / 2;
     // wooden base cabinet
-    board(ms, 'boards_green', rnd, dcx, F + 0.25, dz, dx1 - dx0, 0.5, dd, 0, { grain: 'x' });
+    // r9-props: a carcass clad in vertical tongue-and-groove boards on a proud plinth (was one solid green block)
+    boxAt(ms, 'board_dark', dcx, F + 0.26, dz, dx1 - dx0 - 0.03, 0.48, dd - 0.03, 0, { bevel: 0 });
+    boxAt(ms, 'board_dark', dcx, F + 0.04, dz, dx1 - dx0 + 0.012, 0.08, dd + 0.012, 0, { grain: 'x' });
+    vBoards(ms, rnd, dcx, F + 0.08, dz + dd / 2 - 0.01, dx1 - dx0, 0.415, 0);
+    vBoards(ms, rnd, dcx, F + 0.08, dz - dd / 2 + 0.01, dx1 - dx0, 0.415, Math.PI);
+    vBoards(ms, rnd, dx0 + 0.01, F + 0.08, dz, dd - 0.04, 0.415, -Math.PI / 2);
+    vBoards(ms, rnd, dx1 - 0.01, F + 0.08, dz, dd - 0.04, 0.415, Math.PI / 2);
     board(ms, 'board_dark', rnd, dcx, F + 0.51, dz, dx1 - dx0 + 0.04, 0.03, dd + 0.04, 0, { grain: 'x' });
     // glass box: wooden posts + glass panes + a top glass
     const gy0 = F + 0.53, gy1 = dh2;
@@ -1107,6 +1121,19 @@ export async function buildStore(): Promise<Place> {
 }
 
 // ---------------------------------------------------------------------------------------------- helpers
+/** r9-props: vertical tongue-and-groove boards (~95 mm, chamfered so the joints read) over a len x h face whose
+ *  centre-bottom is (x, y0, z), facing local +Z after the yaw; 20 mm thick, centred on that plane, no back faces */
+function vBoards(ms: Mesher, rnd: Rand, x: number, y0: number, z: number, len: number, h: number, ry: number, mat = 'boards_green'): void {
+  const nb = Math.max(1, Math.round(len / 0.095)), bw = len / nb;
+  ms.pushT(x, y0 + h / 2, z, ry);
+  for (let i = 0; i < nb; i++) {
+    ms.pushT(-len / 2 + (i + 0.5) * bw, rnd.range(-0.002, 0.002), 0, 0, 0, rnd.range(-0.002, 0.002));
+    box(ms, mat, bw - 0.003, h, 0.02, { grain: 'y', uv: [rnd.range(0, 2), rnd.range(0, 2)], bevel: 0.004, faces: { nz: null } });
+    ms.pop();
+  }
+  ms.pop();
+}
+
 function toWorld(sp: { x: number; z: number; rot?: number }, lx: number, lz: number): [number, number] {
   const c = Math.cos(sp.rot ?? 0), s = Math.sin(sp.rot ?? 0);
   return [sp.x + c * lx + s * lz, sp.z - s * lx + c * lz];
@@ -1124,10 +1151,20 @@ function gasPump(ms: Mesher, x: number, y: number, z: number, ry: number): void 
   const r = new Rand(4);
   ms.pushT(x, y, z, ry);
   // base plinth and the tapered body (red painted, rusty)
-  boxAt(ms, 'iron', 0, 0.06, 0, 0.5, 0.12, 0.42);
-  ms.pushT(0, 0.12, 0);
-  lathe(ms, 'rusty_red', [[0.0, 0], [0.26, 0], [0.24, 0.05], [0.22, 1.15], [0.24, 1.2], [0.25, 1.45], [0.2, 1.5], [0, 1.52]], 4, { phase: Math.PI / 4 });
-  ms.pop();
+  boxAt(ms, 'iron', 0, 0.06, 0, 0.5, 0.12, 0.42, 0, { bevel: 0.02 });
+  // r9-props: the body in rounded-corner sections (plinth, cabinet, collar, head, cap), not a four-sided lathe
+  const rr = (hx: number, hz: number, rad: number) => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-hx + rad, -hz); sh.lineTo(hx - rad, -hz); sh.quadraticCurveTo(hx, -hz, hx, -hz + rad);
+    sh.lineTo(hx, hz - rad); sh.quadraticCurveTo(hx, hz, hx - rad, hz); sh.lineTo(-hx + rad, hz);
+    sh.quadraticCurveTo(-hx, hz, -hx, hz - rad); sh.lineTo(-hx, -hz + rad); sh.quadraticCurveTo(-hx, -hz, -hx + rad, -hz);
+    return sh;
+  };
+  for (const [y0, y1, hx, rad, bv] of [[0.12, 0.17, 0.175, 0.03, 0.008], [0.17, 1.27, 0.152, 0.04, 0.006], [1.27, 1.32, 0.168, 0.04, 0.006], [1.32, 1.57, 0.172, 0.045, 0.01], [1.57, 1.63, 0.13, 0.04, 0.012]] as [number, number, number, number, number][]) {
+    ms.pushT(0, y0 + bv, 0, 0, -Math.PI / 2);
+    extrude(ms, 'rusty_red', rr(hx - bv, hx - bv, rad), y1 - y0 - 2 * bv, { bevel: bv, curveSegments: 3 });
+    ms.pop();
+  }
   // face plates front and back
   const [u0, v0, u1, v1] = SIGNS.uv('pump_face');
   for (const s of [1, -1]) {

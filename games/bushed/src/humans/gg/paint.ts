@@ -771,10 +771,12 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     return y > P.hairY;
   }
   function headPx(c: Tex, o: Float32Array) {
-    let k = (c.part === 'scalp' ? 0.86 - 0.08 * Math.abs(c.nx) - 0.08 * Math.max(0, -c.nz) : 0.86) * (c.kind === 'bot' ? 0.62 : 1) * (1 + (h2(c.i, c.j, 21) - 0.5) * 0.035);
-    if (c.kind === 'side' && Math.abs(c.nx) > 0.4) k *= 0.96 - 0.06 * clamp01((P.zf - c.z) / (2 * P.hd));
+    // r9b-humans: the face image's own tone at its edge (it is lit by the scene now, smooth-shaded: no painted side shade)
+    let k = (c.part === 'scalp' ? 0.92 - 0.04 * Math.abs(c.nx) : 0.93) * (c.kind === 'bot' ? 0.8 : 1) * (1 + (h2(c.i, c.j, 21) - 0.5) * 0.02) * photoK('skin', c.x, c.y, c.z, c.nx, c.nz, 0.5);
     shadeInto(o, skin, k, 0.25);
     if (c.kind === 'bot') { if (spec.face.stubble) over(o, C_70_72_84, spec.face.stubble * 0.3 * h2(c.i, c.j, 77)); return; }
+    // r9b-humans: a full beard carries on round the jaw's sides (it stopped in a staircase at the face image's edge)
+    if ((spec.face.beard || 0) > 0.25 && c.kind === 'side' && (c.part === 'jaw' || c.part === 'cranium') && c.y < P.earBot - 0.01 * hu + (h2(c.i, c.j, 63) - 0.5) * 0.02 * hu) { hairPx(o, hair, c.i, c.j, 0.78, 0); return; }
     if (spec.face.stubble && c.part === 'jaw' && c.y < P.mouthY + 0.05 * hu) over(o, C_70_72_84, spec.face.stubble * (0.15 + 0.2 * h2(c.i, c.j, 77)));
     // ear shadow on the head side
     if (Math.abs(c.nx) > 0.5 && c.y > P.earBot - 0.03 * hu && c.y < P.earTop + 0.02 * hu && Math.abs(c.z - (P.hcz - 0.11 * hu)) < 0.1 * hu) { o[0] *= 0.88; o[1] *= 0.86; o[2] *= 0.86; }

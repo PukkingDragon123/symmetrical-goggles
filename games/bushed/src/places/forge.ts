@@ -156,7 +156,7 @@ export async function buildForge(): Promise<ForgePlace> {
     box(ms, 'stone', H.x1 - H.x0, 0.7, H.z1 - H.z0, { uv: [0.4, 0.1] });
     ms.pop();
     // proud fieldstones in the base (lumpy, not a box)
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 30; i++) { // r9-props: denser fieldstones (was 14) so the base reads as laid stone, not a block
       const side = i % 3;
       const x = side === 2 ? H.x1 + 0.01 : H.x0 + rnd.range(0.1, H.x1 - H.x0 - 0.1);
       const z = side === 2 ? H.z0 + rnd.range(0.1, H.z1 - H.z0 - 0.1) : H.z1 + 0.01;

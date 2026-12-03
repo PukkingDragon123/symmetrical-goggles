@@ -198,7 +198,7 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
 }
 
 function handMat(name: string, map: THREE.Texture, roughness: number, fill: number): THREE.MeshStandardMaterial {
-  // the NPCs' GG material (MeshStandardMaterial, matte), the per-facet tints in the vertex colours; GG FPBody's little
+  // the NPCs' GG material (MeshStandardMaterial, matte), the per-vertex tints in the vertex colours; GG FPBody's little
   // fill light of their own (emissive from the same swatch) so the hands always read, even in the dark
   const m = wetMaterial(new THREE.MeshStandardMaterial({ map, vertexColors: true, roughness, metalness: 0, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: fill }));
   m.name = name;
@@ -326,7 +326,7 @@ function wristSize(g: THREE.BufferGeometry, bone: number, wrist: number[], top: 
 }
 
 /**
- * GG's articulated hand for both sides (built left, mirrored): vertex colours are per-facet tints relative to the
+ * GG's articulated hand for both sides (built left, mirrored): vertex colours are per-vertex tints relative to the
  * swatch's base colour (palm side pinker, nails lighter, knuckles darker), linear. `fat` thickens it (gloves).
  */
 function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.Bone[], C: HandCols, cuff: Cuff | null, fat = 1): THREE.BufferGeometry {

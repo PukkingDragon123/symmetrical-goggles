@@ -252,8 +252,16 @@ export function buildPantry(ms: Mesher, rnd: Rand): void {
   for (const x of [x0 + 0.05, x1 - 0.05]) {
     // the left trestle stands on the floor beside the hearth, the right one on the flagstones
     const f = x < -0.75 ? -0.1 : 0;
-    board(ms, 'board_dark', rnd, x, (y - 0.04 + f) / 2, cz, 0.04, y - 0.04 - f, z1 - z0 - 0.08, 0, { grain: 'y' });
+    // r9-props: an open trestle (two legs, a top cleat, a foot, a diagonal brace), not a solid end slab
+    for (const z of [z0 + 0.07, z1 - 0.07]) board(ms, 'board_dark', rnd, x, (y - 0.04 + f) / 2, z, 0.045, y - 0.04 - f, 0.05, 0, { grain: 'y' });
+    board(ms, 'board_dark', rnd, x, y - 0.07, cz, 0.05, 0.06, z1 - z0 - 0.04, 0, { grain: 'z' });
     board(ms, 'board_dark', rnd, x, f + 0.03, cz, 0.06, 0.05, z1 - z0 - 0.02, 0, { grain: 'z' });
+    {
+      const ya = f + 0.07, yb = y - 0.11, za = z0 + 0.1, zb = z1 - 0.1;
+      ms.pushT(x, (ya + yb) / 2, (za + zb) / 2, 0, -Math.atan2(yb - ya, zb - za));
+      box(ms, 'board_dark', 0.03, 0.045, Math.hypot(yb - ya, zb - za), { grain: 'z' });
+      ms.pop();
+    }
   }
   board(ms, 'board_dark', rnd, cx, 0.3, cz, x1 - x0 - 0.1, 0.05, 0.03, 0, { grain: 'x' });
 }

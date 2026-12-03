@@ -151,6 +151,9 @@ export function drawerCabinet(ms: Mesher, x: number, y: number, z: number, ry = 
       ms.pop();
     }
     boxAt(ms, 'board_dark', 0, h + 0.03, 0.01, w + 0.06, 0.06, d + 0.06);
+    // r9-props: a proud plinth and a cap moulding, so the carcass reads as joinery, not a box
+    boxAt(ms, 'board_dark', 0, 0.03, 0.006, w + 0.03, 0.06, d + 0.012);
+    boxAt(ms, 'board_dark', 0, h + 0.075, 0.02, w + 0.1, 0.03, d + 0.09);
   });
 }
 function subName(k: number): [number, number, number, number] { return PSUB('mail_names', k / 8, (k + 1) / 8); }
@@ -218,21 +221,31 @@ export const bedFrame: W = (ms, x, y, z, ry = 0) => at(ms, x, y, z, ry, () => {
   ms.quad('wiremesh', V(-w / 2, 0.36, L / 2), V(w / 2, 0.36, L / 2), V(w / 2, 0.3, -L / 2), V(-w / 2, 0.3, -L / 2), [0, 0], [w, 0], [w, L], [0, L]);
 });
 
+/** r9-props: a plank crate (origin at the foot, centred): a dark core seen through the gaps, three planks a face with
+ *  ~6 mm gaps, end battens at the corners, a plank lid (lid: 0 = none, 1 = on, 2 = askew) with two cleats. Overall:
+ *  w + 0.044 x (y0 + h + 0.04 + 0.022) x d + 0.04. Use it for any crate instead of a solid box. */
+export function plankCrate(ms: Mesher, mat: string, w: number, h: number, d: number, r: Rand, o: { y0?: number; lid?: 0 | 1 | 2; rows?: number; core?: string } = {}): void {
+  const y0 = o.y0 ?? 0, rows = o.rows ?? 3, gap = 0.006, ph = (h - gap * (rows - 1)) / rows;
+  boxAt(ms, o.core ?? 'board_dark', 0, y0 + h / 2, 0, w - 0.05, h - 0.02, d - 0.05, 0, { bevel: 0 });
+  for (let k = 0; k < rows; k++) {
+    const yy = y0 + ph / 2 + k * (ph + gap);
+    for (const sz of [-1, 1]) board(ms, mat, r, 0, yy, sz * (d / 2 - 0.01), w, ph, 0.02, 0, { grain: 'x' });
+    for (const sx of [-1, 1]) board(ms, mat, r, sx * (w / 2 - 0.01), yy, 0, 0.02, ph, d - 0.04, 0, { grain: 'z' });
+  }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) board(ms, mat, r, sx * (w / 2 + 0.011), y0 + h / 2, sz * (d / 2 - 0.03), 0.022, h, 0.06, 0, { grain: 'y' });
+  const lid = o.lid ?? 1;
+  if (!lid) return;
+  ms.pushT(lid === 2 ? 0.05 : 0, 0, lid === 2 ? -0.04 : 0, lid === 2 ? 0.08 : 0, 0, lid === 2 ? 0.04 : 0);
+  const n = Math.max(2, Math.round((d + 0.04) / 0.135)), pw = (d + 0.04) / n;
+  for (let k = 0; k < n; k++) board(ms, mat, r, 0, y0 + h + 0.02, -(d + 0.04) / 2 + (k + 0.5) * pw, w + 0.04, 0.04, pw - 0.005, 0, { grain: 'x' });
+  for (const sx of [-1, 1]) board(ms, mat, r, sx * (w / 2 - 0.13), y0 + h + 0.051, 0, 0.07, 0.022, d + 0.04, 0, { grain: 'z' });
+  ms.pop();
+}
+
 /** an army surplus crate with rope handles and a stencil */
 export const armyCrate: W = (ms, x, y, z, ry = 0, seed = 1) => at(ms, x, y, z, ry, () => {
-  // r9-props: built from planks (was one solid block): a dark core seen through the gaps, three side planks a face,
-  // end planks with corner battens, a four-plank lid with two cleats. Same 1.24 x 0.49 x 0.54 envelope.
-  const r = new Rand(seed);
-  const w = 1.2, d = 0.5, ph = 0.14, gap = 0.006;
-  boxAt(ms, 'board_dark', 0, 0.23, 0, w - 0.05, 0.42, d - 0.05, 0, { bevel: 0 });
-  for (let k = 0; k < 3; k++) {
-    const yy = 0.01 + ph / 2 + k * (ph + gap);
-    for (const sz of [-1, 1]) board(ms, 'planks_grey', r, 0, yy, sz * (d / 2 - 0.01), w, ph, 0.02, 0, { grain: 'x' });
-    for (const sx of [-1, 1]) board(ms, 'planks_grey', r, sx * (w / 2 - 0.01), yy, 0, 0.02, ph, d - 0.04, 0, { grain: 'z' });
-  }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) board(ms, 'planks_grey', r, sx * (w / 2 + 0.011), 0.23, sz * (d / 2 - 0.03), 0.022, 0.44, 0.06, 0, { grain: 'y' });
-  for (let k = 0; k < 4; k++) board(ms, 'planks_grey', r, 0, 0.47, -0.27 + 0.0675 + k * 0.135, 1.24, 0.04, 0.13, 0, { grain: 'x' });
-  for (const sx of [-1, 1]) board(ms, 'planks_grey', r, sx * 0.47, 0.5, 0, 0.07, 0.022, 0.54, 0, { grain: 'z' });
+  // r9-props: built from planks (was one solid block), same 1.24 x 0.49 x 0.54 envelope
+  plankCrate(ms, 'planks_grey', 1.2, 0.44, 0.5, new Rand(seed), { y0: 0.01 });
   for (const s of [-1, 1]) tube(ms, 'rope', [V(s * 0.623, 0.32, -0.08), V(s * 0.67, 0.28, 0), V(s * 0.623, 0.32, 0.08)], 0.012, 4, { samples: 4 });
   ms.pushT(0, 0.25, 0.252); card(ms, 'kettle_stencil', 0.8, 0.2); ms.pop();
 });

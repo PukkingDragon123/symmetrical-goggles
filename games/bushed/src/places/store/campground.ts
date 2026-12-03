@@ -122,8 +122,8 @@ export function buildCampground(): Place {
     LP.boots(ms, door.x, ground(door.x, door.z), door.z, ry + 0.2);
     const cl = toW(Wd / 2 + 0.45, 0, L / 2 - 0.2);
     ms.pushT(cl.x, ground(cl.x, cl.z), cl.z, ry + 0.2);
-    boxAt(ms, cooler, 0, 0.19, 0, 0.6, 0.36, 0.38);
-    boxAt(ms, white, 0, 0.39, 0, 0.62, 0.05, 0.4);
+    boxAt(ms, cooler, 0, 0.19, 0, 0.6, 0.36, 0.38, 0, { bevel: 0.03 }); // r9-props: moulded cooler, rounded
+    boxAt(ms, white, 0, 0.39, 0, 0.62, 0.05, 0.4, 0, { bevel: 0.018 });
     tb(ms, white, [V(-0.2, 0.36, 0.2), V(-0.2, 0.42, 0.24), V(0.2, 0.42, 0.24), V(0.2, 0.36, 0.2)], 0.012, 4, { smooth: false });
     ms.pop();
     cols.box(cl.x, ground(cl.x, cl.z) + 0.2, cl.z, 0.3, 0.2, 0.2, ry + 0.2);
@@ -185,7 +185,7 @@ export function buildCampground(): Place {
     // cooler on the bench end, a bag of marshmallows, a paper-towel roll, a lantern, beer cans, a frying pan
     const [cx2, cz2] = at(0.6, 0.9);
     ms.pushT(cx2, g + 0.45, cz2, ry);
-    boxAt(ms, cooler, 0, 0.17, 0, 0.55, 0.32, 0.36); boxAt(ms, white, 0, 0.35, 0, 0.57, 0.05, 0.38);
+    boxAt(ms, cooler, 0, 0.17, 0, 0.55, 0.32, 0.36, 0, { bevel: 0.03 }); boxAt(ms, white, 0, 0.35, 0, 0.57, 0.05, 0.38, 0, { bevel: 0.018 }); // r9-props
     ms.pop();
     const [mx, mz] = at(-0.15, 0.25);
     ms.pushT(mx, ty + 0.06, mz, ry + 0.5);
@@ -302,7 +302,7 @@ export function buildCampground(): Place {
   {
     const x = 7.2, z = 1.4, g = ground(x, z), ry = -1.3;
     ms.pushT(x, g, z, ry);
-    boxAt(ms, colorMat('bin_g', 0x3a4a3a, 0.6, 0.3), 0, 0.55, 0, 1.2, 1.1, 0.7);
+    boxAt(ms, colorMat('bin_g', 0x3a4a3a, 0.6, 0.3), 0, 0.55, 0, 1.2, 1.1, 0.7, 0, { bevel: 0.035 }); // r9-props: rolled steel edges
     boxAt(ms, colorMat('bin_g', 0x3a4a3a, 0.6, 0.3), 0, 1.13, 0.0, 1.24, 0.06, 0.74, 0, {}, -0.05);
     boxAt(ms, 'galv', 0, 1.0, 0.36, 0.5, 0.06, 0.02);
     ms.pushT(0, 0.8, 0.352); card(ms, 'g_drip', 1.1, 0.6, 'grime'); ms.pop();

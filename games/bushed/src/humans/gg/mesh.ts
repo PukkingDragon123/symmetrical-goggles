@@ -12,7 +12,7 @@ import type { Seg, Sec, V3, MeshFace, FaceBlock, Plan } from './types';
 const _q = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
 const qn = (k: string, d: number) => { const v = Number(_q?.get(k)); return v > 0 ? v : d; };
 export const ATLAS = 1024; // r9b-humans: smooth painted look, finer (was 512 in r9, 256 before)
-export const DENS = { face: qn('ggface', 240), head: qn('gghead', 190), body: qn('ggbody', 128) }; // r9-humans
+export const DENS = { face: qn('ggface', 320), head: qn('gghead', 256), body: qn('ggbody', 192) }; // r9b-humans: finer, filtered smooth (r9: 240 / 190 / 128)
 const FACE_DENS = DENS.face; // px per metre on the face block (r9-humans: was 430)
 const PAD = 2; // r9b-humans: linear filtering and mipmaps sample past a rect's edge
 const SIDE_K = qn('ggsides', 1);
