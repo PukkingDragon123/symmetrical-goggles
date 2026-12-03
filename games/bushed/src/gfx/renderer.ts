@@ -213,16 +213,18 @@ export class Renderer {
   private moteScene = new THREE.Scene();
   /** dust motes outdoors (pollen in the low sun's shafts) relative to indoors (0..1) */
   motesOutdoor = 0.3;
-  // indoors: a small sun-depth map of the building alone (the cabin's walls, roof and furniture: layer 4), so the
-  // window beams in the dusty air survive the trees outside blocking the real sun
+  // indoors: a small sun-depth map of the building alone (its walls, roof and furniture: the cabin's lamp layer 4, or
+  // any shadow-casting mesh around the interior box, tagged with layer 7), so the window beams in the dusty air survive
+  // the trees outside blocking the real sun. Without it there is no dusty air at all (no veil over a whole room).
   private bldRT: THREE.WebGLRenderTarget | null = null;
   private bldCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.5, 120);
   private bldCast: THREE.Mesh[] = [];
-  private bldHide: THREE.Mesh[] = [];
   private bldScanAt = -1e9;
+  private bldScanHole = -1;
   private bldAt = -1e9;
   private bldHole = -1;
   private bldDepth = new THREE.MeshDepthMaterial();
+  private bldSph = new THREE.Sphere();
   private bldBias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
 
   constructor(canvas: HTMLCanvasElement) {
@@ -327,7 +329,7 @@ export class Renderer {
           // dusty air only while the camera itself is indoors (a small interior cell seen from outside would glow as
           // a lit ball in the open); indoors the steps are spread evenly over the room so a narrow window beam is not
           // skipped between two far-apart samples
-          float dustOn = uDust * step(0.5, indoor(uCamPos));
+          float dustOn = uBldOn > 0.5 ? uDust * step(0.5, indoor(uCamPos)) : 0.0;
           float maxT = min(dist, dustOn > 0.0 ? 16.0 : 150.0);
           float T = 1.0; vec3 S = vec3(0.0);
           float mistOn = uMist;
@@ -345,7 +347,7 @@ export class Renderer {
             // indoors: dusty air (drifting, uneven), so the low sun through a window stands in the room as a beam
             float dust = ind > 0.0 && dustOn > 0.0 ? dustOn * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
             float dlit = lit;
-            if (dust > 0.0 && uBldOn > 0.5) dlit = bldLit(p) * (0.45 + 0.55 * lit);
+            if (dust > 0.0) dlit = bldLit(p) * (0.45 + 0.55 * lit);
             S += T * (air * Ls + dust * uSunCol * (phase * 0.9 + 0.035) * dlit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
             T *= exp(-dm * dt);
           }
@@ -631,7 +633,8 @@ export class Renderer {
             float kfy = kf * rd.y * dist;
             float hf = exp(-kf * clamp(uCamPos.y - uHFog.z, -40.0, 200.0));
             float Lf = dist * hf * (abs(kfy) > 1e-3 ? (1.0 - exp(-kfy)) / kfy : 1.0 - 0.5 * kfy);
-            float od = Lf * uHFog.x;
+            // no fog on a building's indoor surfaces: the room's air reads clear
+            float od = Lf * uHFog.x * (1.0 - indoorC(uCamPos + rd * dist));
             float fogT = exp(-od * od);
             vec3 fc = probe(normalize(vec3(rd.x, max(rd.y, 0.0) * 0.5 + 0.03, rd.z)));
             float fmu = dot(rd, uLightDir);
@@ -657,6 +660,8 @@ export class Renderer {
           float mu = max(dot(rd, uSunDir), 0.0);
           float phase = pow(mu, 8.0) * 0.7 + pow(mu, 48.0) * 1.6;
           float haze = 1.0 - exp(-dist * 0.012);
+          // (none on indoor surfaces: the walls keep the sun out of the room's air)
+          if (sky < 0.5) haze *= 1.0 - indoorC(uCamPos + rd * dist);
           col += uSunCol * phase * haze * uMie * (1.0 - sky * 0.6);
 
           col += texture2D(tShaft, uv).rgb * uSunCol * uShafts;
@@ -1005,12 +1010,27 @@ export class Renderer {
   /** refresh the building's own sun-depth map while the camera is indoors (every few frames); true when usable */
   private updateBuildingSun(world: THREE.Scene, hole: number): boolean {
     if (hole < 0 || G.uSunDir.value.y < 0.02) return false;
-    if (this.frame - this.bldScanAt > 120) {
-      this.bldScanAt = this.frame; this.bldCast.length = 0; this.bldHide.length = 0;
+    if (this.frame - this.bldScanAt > 120 || hole !== this.bldScanHole) {
+      this.bldScanAt = this.frame; this.bldScanHole = hole;
+      for (const m of this.bldCast) m.layers.disable(7);
+      this.bldCast.length = 0;
+      const C = this.mVol.uniforms.uHoleC.value[hole] as THREE.Vector4, H = this.mVol.uniforms.uHoleH.value[hole] as THREE.Vector3;
+      const c = Math.cos(C.w), s = Math.sin(C.w), sph = this.bldSph;
       world.traverse((o) => {
         const m = o as THREE.Mesh;
-        if (m.isMesh && m.layers.isEnabled(4)) (m.castShadow ? this.bldCast : this.bldHide).push(m);
+        if (!m.isMesh || !m.castShadow || !m.visible || (m as THREE.InstancedMesh).isInstancedMesh || (m as THREE.SkinnedMesh).isSkinnedMesh) return;
+        if (!m.layers.isEnabled(4)) {
+          // the building around this interior: small enough not to be terrain or a forest chunk, and touching the box
+          const geo = m.geometry;
+          if (!geo.boundingSphere) geo.computeBoundingSphere();
+          sph.copy(geo.boundingSphere!).applyMatrix4(m.matrixWorld);
+          if (sph.radius > 30) return;
+          const dx = sph.center.x - C.x, dz = sph.center.z - C.z, r = sph.radius + 0.5;
+          if (Math.abs(c * dx - s * dz) > H.x + r || Math.abs(s * dx + c * dz) > H.z + r || Math.abs(sph.center.y - C.y) > H.y + r) return;
+        }
+        this.bldCast.push(m);
       });
+      for (const m of this.bldCast) m.layers.enable(7);
     }
     if (!this.bldCast.length) return false;
     if (!this.bldRT) {
@@ -1031,18 +1051,16 @@ export class Renderer {
     cam.position.set(C.x, C.y, C.z).addScaledVector(G.uSunDir.value, 60);
     cam.lookAt(C.x, C.y, C.z);
     cam.updateMatrixWorld();
-    cam.layers.set(4);
+    cam.layers.set(7);
     const gl = this.gl;
     const sm = gl.shadowMap.needsUpdate, smAuto = gl.shadowMap.autoUpdate;
     gl.shadowMap.autoUpdate = false; gl.shadowMap.needsUpdate = false;
-    for (const m of this.bldHide) m.userData.bldVis = m.visible, m.visible = false;
     const ov = world.overrideMaterial, bg = world.background;
     world.overrideMaterial = this.bldDepth; world.background = null;
     gl.setRenderTarget(this.bldRT);
     gl.clear(true, true, false);
     gl.render(world, cam);
     world.overrideMaterial = ov; world.background = bg;
-    for (const m of this.bldHide) m.visible = m.userData.bldVis as boolean;
     gl.shadowMap.autoUpdate = smAuto; gl.shadowMap.needsUpdate = sm;
     (u.uBldMatrix.value as THREE.Matrix4).copy(this.bldBias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
     u.tBld.value = this.bldRT.depthTexture;
@@ -1506,7 +1524,8 @@ export class Renderer {
       u.uAir.value = g.air;
       u.uRes.value.set(this.volRT.width, this.volRT.height);
       u.uNL.value = this.pickLights(camera);
-      if (this.frame % 60 === 1) this.updateHoles(world);
+      // (cheap: it re-reads the interiors only when their count changes, so a place streamed in is known at once)
+      if (this.frame % 10 === 1) this.updateHoles(world);
       // march steps scale with the preset (the jittered start hides the banding)
       u.uSteps.value = Math.max(4, Math.min(32, q.atmoSteps | 0));
       u.uBldOn.value = q.name !== 'low' && !this.lookPixel && this.updateBuildingSun(world, camHole) ? 1 : 0;

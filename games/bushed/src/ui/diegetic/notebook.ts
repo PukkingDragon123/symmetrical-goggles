@@ -146,6 +146,7 @@ export class FieldNotebook {
     this.grip.visible = false;
     this.book.add(this.grip);
     this.pickables = [this.pageL, this.pageR, ...this.tabs];
+    askFaces(() => { if (this.visible) this.repaint(); });
     this.object.visible = false;
     this.object.traverse((o) => { o.renderOrder = 2; });
     uiPrefs.onChange(() => {
@@ -184,7 +185,8 @@ export class FieldNotebook {
   get turning(): number { return this.leafT; }
 
   /** repaint the open spread (a value changed) */
-  repaint(): void { if (this.leafT >= 0) return; this.paint(this.base, this.tab); this.baseTex.needsUpdate = true; }
+  repaint(): void { if (this.leafT >= 0) { this.stale = true; return; } this.stale = false; this.paint(this.base, this.tab); this.baseTex.needsUpdate = true; }
+  private stale = false;
 
   update(dt: number): void {
     if (!this.visible) return;
@@ -483,12 +485,12 @@ export class FieldNotebook {
       ink(g, 'A click off the page', HW + 80, CH - 126, 27, { color: INK_2, italic: true });
       ink(g, 'puts it back in the coat.', HW + 80, CH - 92, 27, { color: INK_2, italic: true });
     }
-    if (tab === 'settings') askFaces(() => { if (this.visible && this.tab === 'settings') this.repaint(); });
+    if (tab === 'settings') askFaces(() => { if (this.visible) this.repaint(); });
     if (c === this.base) this.regions = regions;
     else this.pending = regions;
   }
   /** after a turn lands, the regions of the new spread are live */
-  private landed(): void { if (this.pending) { this.regions = this.pending; this.pending = null; } }
+  private landed(): void { if (this.pending) { this.regions = this.pending; this.pending = null; } if (this.stale) this.repaint(); }
 }
 
 // ---------------------------------------------------------------------------------------------- geometry

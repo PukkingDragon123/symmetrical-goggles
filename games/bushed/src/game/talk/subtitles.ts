@@ -25,6 +25,11 @@ const css = `
 #talk-sub.creature .line { font-style: italic; color: #c9cfb4; letter-spacing: .03em; }
 #talk-sub .hint { display: inline-block; margin-left: .6em; vertical-align: .12em; font-size: .56em; color: var(--ui-ink-3); opacity: 0; transition: opacity .5s; }
 #talk-sub .hint.on { opacity: .7; }
+/* r8b-story: the whole subtitle lives in the bottom letterbox bar: the speaker's name rides inline before the words
+   (above them it rose into the picture on a short bar and read as a name tag on the set), and two lines always fit */
+#talk-sub { bottom: 0; height: max(56px, calc((100vh - 100vw / 2.39) / 2)); display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; padding-bottom: env(safe-area-inset-bottom); }
+#talk-sub .line { font-size: max(12px, min(calc(21 * var(--ui-u)), calc(max(56px, (100vh - 100vw / 2.39) / 2) * .3))); }
+#talk-sub .line .who { margin: 0 .9em 0 0; vertical-align: .22em; font-size: max(8.5px, .45em); }
 `;
 
 export class Subtitles {
@@ -56,8 +61,8 @@ export class Subtitles {
     this.edgeEl = document.createElement('span'); this.edgeEl.className = 'edge';
     this.restEl = document.createElement('span'); this.restEl.className = 'rest';
     this.hintEl = document.createElement('span'); this.hintEl.className = 'hint';
-    ln.append(this.shownEl, this.edgeEl, this.restEl, this.hintEl);
-    r.append(this.whoEl, ln);
+    ln.append(this.whoEl, this.shownEl, this.edgeEl, this.restEl, this.hintEl); // r8b-story: the name inline
+    r.append(ln);
     document.body.appendChild(r);
   }
 

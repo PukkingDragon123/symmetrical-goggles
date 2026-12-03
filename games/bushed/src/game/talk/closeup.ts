@@ -345,7 +345,9 @@ export class CloseUp {
     let want: ShotKind;
     const forced = (['wide', 'two', 'ots', 'rev', 'close', 'react'] as ShotKind[]).find((k) => tags.has(k));
     if (forced) want = forced;
-    else if (first && cur && (cur.kind === 'wide' || cur.kind === 'two')) want = cur.kind; // the opening holds for the first line
+    // r8b-story: the opening is only the blend in; the first line is already on the speaker's face (a wide over a shop
+    // counter left the storekeeper small behind his till)
+    else if (first) want = who === 'you' ? 'rev' : heavy ? 'close' : 'ots';
     else if (who === 'you') want = heavy ? 'close' : cur?.kind === 'two' && this.lastSpeaker === 'npc' && Math.random() < 0.5 ? 'two' : 'rev';
     else if (heavy) want = 'close';
     else if (q) want = this.last === 'ots' ? 'close' : 'ots';
@@ -440,11 +442,12 @@ export class CloseUp {
       case 'two': {
         // profile two-shot: both faces at the edges of the frame, a slow push
         _s.copy(A).lerp(B, 0.5);
-        const d = L * 0.85 + 1.25 - 0.25 * easeOut(k);
+        // r8b-story: closer and longer, so the faces read (two people across a counter are not a landscape)
+        const d = L * 0.7 + 0.85 - 0.2 * easeOut(k);
         pos.copy(_s).addScaledVector(_r, d);
         pos.y = _s.y - 0.06;
         look.copy(_s).addScaledVector(UP, -0.06);
-        mm = 34;
+        mm = 38;
         break;
       }
       case 'ots': {
@@ -504,7 +507,7 @@ export class CloseUp {
     const target = s.kind === 'two' || s.kind === 'wide' ? (this.focusOn === 'you' ? A : B) : subj;
     // r7-faces: a small prop in the way of a face shot (a till, a jar, a lamp) is hidden for the shot, the way a crew
     // would move it; a close-up that would still be pulled in (and crop the head) gives way to another mark or shot
-    const faceShot = s.kind === 'close' || s.kind === 'react' || s.kind === 'ots' || s.kind === 'rev';
+    const faceShot = s.kind === 'close' || s.kind === 'react' || s.kind === 'ots' || s.kind === 'rev' || s.kind === 'two'; // r8b-story: 'two' too
     if (probe) this.toHide.length = 0;
     let clear = this.clearSight(target, pos, probe && faceShot);
     // a face is more than its eyes: on a close framing the mouth must be clear too (a till, a shelf, a jar)
@@ -512,6 +515,11 @@ export class CloseUp {
       _s.copy(target); _s.y -= 0.085;
       _l2.copy(pos); _l2.y -= 0.085;
       clear = Math.min(clear, this.clearSight(_s, _l2, true));
+      // r8b-story: face and shoulders: what stands in front of the chest (a till, the jars on a counter) is lifted out
+      // too (it does not move the lens: a counter edge below the face is fine to shoot over)
+      _s.copy(target); _s.y -= 0.3;
+      _l2.copy(pos); _l2.y -= 0.3;
+      this.clearSight(_s, _l2, true);
     }
     this.lastProbe = { kind: s.kind, clear, y: pos.y };
     // a close-up the set pulls the lens in on keeps its framing with a wider lens (never a cropped head)
