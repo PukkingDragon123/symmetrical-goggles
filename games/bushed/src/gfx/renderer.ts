@@ -3,11 +3,16 @@
 //   0. sky probe: the sky function baked into a small equirect target (reflections for the lake and puddles)
 //   1. atmosphere (half res): a jittered ray march through the sun's shadow map and the ground-mist field:
 //      god rays through the canopy, dawn mist in the hollows and over the lake (lit by the low sun, shadowed by the
-//      trees), and analytic in-scatter halos around practical lights (lanterns, windows, campfires)
+//      trees), dusty air inside the interiors (the sun through a window stands in the room as a beam), and analytic
+//      in-scatter halos around practical lights (lanterns, windows, campfires). Dust motes (one Points draw, not on
+//      Low) drift around the camera and sparkle only where the shadow map lets the sun in
 //   2. shafts: sky/sun mask at quarter res, radial blur toward the sun (light streaming past the treeline)
 //   3. bloom: soft-knee bright-pass at quarter res, blurred at 1/4, 1/8 and 1/16 (tight core + wide glow)
 //   4. composite at internal res: SSAO (half res, depth-aware blur), lake reflections (screen-space ray march, sky
-//      probe fallback, Fresnel, wind roughness, the sun's glitter path), aerial perspective toward the horizon sky,
+//      probe fallback, Fresnel, wind roughness, the sun's glitter path), height fog (full-resolution look: the
+//      materials draw unfogged and the world fog's density is applied here, thinning with height, in the colour of
+//      the sky low in the same direction plus the sun's / moon's forward scatter; the pixel-art look keeps the
+//      materials' fog and an aerial-perspective blend toward the horizon sky),
 //      atmosphere, Mie glow, shafts, bloom, eye adaptation (mean log luminance, part of the way), AgX tone map with a
 //      print-film S-curve (the pixel-art look: its old filmic curve), grade (exposure, contrast, lift/gamma/gain,
 //      white balance, saturation), vignette, fine grain (pixel-art look: ordered dither + quantise)

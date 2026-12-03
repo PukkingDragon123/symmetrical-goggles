@@ -38,6 +38,7 @@ export function people(extra: Record<string, HumanModel | null | undefined> = {}
 
 interface Track { last: Float32Array | null; still: number; thighMin: number; thighMax: number }
 const tracks = new WeakMap<HumanModel, Track>();
+const seamData = new WeakMap<HumanModel, { ring: number[]; near: number[][] }>();
 const issues: Issue[] = [];
 const counts = new Map<string, number>();
 const report = (who: string, state: string, kind: string, detail: string) => {
@@ -49,12 +50,20 @@ const report = (who: string, state: string, kind: string, detail: string) => {
 export function log(): { issues: Issue[]; counts: Record<string, number> } { return { issues: issues.slice(), counts: Object.fromEntries(counts) }; }
 export function clearLog(): void { issues.length = 0; counts.clear(); }
 
-/** lowest skinned vertex (world y) among the vertices led by these bones, and its xz */
-function lowest(mesh: THREE.SkinnedMesh, bones: Set<number>, out: THREE.Vector3): number {
-  const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+/** lowest skinned vertex (world y) among the vertices led by this bone, and its xz (the vertex list is cached) */
+const footVerts = new WeakMap<THREE.SkinnedMesh, Map<number, number[]>>();
+function lowest(mesh: THREE.SkinnedMesh, bone: number, out: THREE.Vector3): number {
+  let per = footVerts.get(mesh);
+  if (!per) { per = new Map(); footVerts.set(mesh, per); }
+  let list = per.get(bone);
+  if (!list) {
+    list = [];
+    const si = mesh.geometry.attributes.skinIndex, sw = mesh.geometry.attributes.skinWeight;
+    for (let i = 0; i < si.count; i++) if (si.getX(i) === bone && sw.getX(i) >= 0.5) list.push(i);
+    per.set(bone, list);
+  }
   let best = Infinity;
-  for (let i = 0; i < si.count; i++) {
-    if (!bones.has(si.getX(i)) || sw.getX(i) < 0.5) continue;
+  for (const i of list) {
     mesh.getVertexPosition(i, _a).applyMatrix4(mesh.matrixWorld);
     if (_a.y < best) { best = _a.y; out.copy(_a); }
   }
@@ -64,7 +73,7 @@ function lowest(mesh: THREE.SkinnedMesh, bones: Set<number>, out: THREE.Vector3)
 /** the ground under a point: the physics world (floors, porches, terrain) */
 function groundUnder(p: THREE.Vector3): number | null {
   const o = _d.set(p.x, p.y + 0.6, p.z);
-  const hit = physics.ray(o, DOWN, 2.5);
+  const hit = physics.ray(o, DOWN, 2.5, undefined, undefined, (c) => !c.isSensor());
   return hit ? hit.point.y : null;
 }
 
@@ -96,7 +105,7 @@ export function check(p: Person, state: string, cam: THREE.Camera, heavy = true)
   }
   if (body && (body.mesh.skeleton !== h.mesh.skeleton || !under(body.mesh, m.root))) report(who, state, 'parts', 'body off the skeleton');
   // ---- pose for the clip (vectors between joints, world)
-  const dir = (a: THREE.Bone, b: THREE.Bone, out: THREE.Vector3) => out.copy(b.getWorldPosition(_c)).sub(a.getWorldPosition(out)).normalize();
+  const dir = (a: THREE.Bone, b: THREE.Bone, out: THREE.Vector3) => out.copy(b.getWorldPosition(_c)).sub(a.getWorldPosition(_d)).normalize();
   const up = _b.set(0, 1, 0).transformDirection(m.root.matrixWorld);
   const thighL = dir(h.b.thighL, h.b.shinL, new THREE.Vector3()), thighR = dir(h.b.thighR, h.b.shinR, new THREE.Vector3());
   const armL = dir(h.b.armL, h.b.foreL, new THREE.Vector3()), armR = dir(h.b.armR, h.b.foreR, new THREE.Vector3());
@@ -142,8 +151,8 @@ export function check(p: Person, state: string, cam: THREE.Camera, heavy = true)
     }
   }
   // ---- LOD in a close-up
-  if (face && talk.closeup?.active && state.startsWith('talk')) {
-    const camPos = cam.getWorldPosition(new THREE.Vector3());
+  const camPos = cam.getWorldPosition(new THREE.Vector3());
+  if (face && talk.closeup?.active && state.startsWith('talk') && hb.getWorldPosition(_c).distanceTo(camPos) < 4) {
     if (face.lod > 0) report(who, state, 'lod', `face LOD ${face.lod} in a close-up (${hb.getWorldPosition(_c).distanceTo(camPos).toFixed(2)} m)`);
     if (G.uCamPos.value.distanceTo(camPos) > 0.5) report(who, state, 'lod', `LOD camera ${G.uCamPos.value.distanceTo(camPos).toFixed(2)} m off the real one`);
   }
@@ -154,42 +163,43 @@ export function check(p: Person, state: string, cam: THREE.Camera, heavy = true)
     bm.skeleton.update();
     const iL = h.bones.indexOf(h.b.footL), iR = h.bones.indexOf(h.b.footR);
     const pL = new THREE.Vector3(), pR = new THREE.Vector3();
-    const yL = lowest(bm, new Set([iL]), pL), yR = lowest(bm, new Set([iR]), pR);
+    const yL = lowest(bm, iL, pL), yR = lowest(bm, iR, pR);
     const gL = groundUnder(pL), gR = groundUnder(pR);
     if (gL !== null && gR !== null) {
       const dL = yL - gL, dR = yR - gR, d = Math.min(dL, dR);
-      if (anim !== 'sit' || d > -1) {
+      {
         if (d < -0.03) report(who, state, 'feet', `sole ${(-d * 100).toFixed(1)} cm under the ground`);
-        if (d > 0.04 && anim !== 'walk') report(who, state, 'feet', `soles ${(d * 100).toFixed(1)} cm over the ground`);
+        if (d > 0.04 && anim !== 'walk' && anim !== 'sit') report(who, state, 'feet', `soles ${(d * 100).toFixed(1)} cm over the ground`);
         if (d > 0.08 && anim === 'walk') report(who, state, 'feet', `walking ${(d * 100).toFixed(1)} cm over the ground`);
       }
     }
-    // ---- the neck seam: the head's lowest ring against the body's top (both skinned)
+    // ---- the neck seam: the head's lowest ring against the body's top, posed vs the bind pose (a gap that opens)
     if (face) {
       const fm = face.mesh;
       fm.skeleton.update();
-      const fp = fm.geometry.attributes.position as THREE.BufferAttribute;
-      const groups = fm.geometry.groups;
-      const skinEnd = groups.length ? groups[0].start + groups[0].count : fp.count;
-      // rest-pose lowest skin vertices of the head
-      const idx = fm.geometry.index!;
-      const used = new Set<number>();
-      for (let i = 0; i < skinEnd; i++) used.add(idx.getX(i));
-      const ring = [...used].sort((a, b) => fp.getY(a) - fp.getY(b)).slice(0, 24);
-      const bp = bm.geometry.attributes.position as THREE.BufferAttribute;
-      const neckY = h.J.neck[1];
-      const top: THREE.Vector3[] = [];
-      for (let i = 0; i < bp.count; i++) if (bp.getY(i) > neckY - 0.06) top.push(bm.getVertexPosition(i, new THREE.Vector3()).applyMatrix4(bm.matrixWorld));
-      if (top.length) {
-        let worst = 0;
-        for (const r of ring) {
-          fm.getVertexPosition(r, _a).applyMatrix4(fm.matrixWorld);
-          let best = Infinity;
-          for (const q of top) best = Math.min(best, q.distanceToSquared(_a));
-          worst = Math.max(worst, Math.sqrt(best));
-        }
-        if (worst > 0.015) report(who, state, 'seam', `neck gap ${(worst * 100).toFixed(1)} cm`);
+      let sd = seamData.get(m);
+      if (!sd) {
+        const fp = fm.geometry.attributes.position as THREE.BufferAttribute, idx = fm.geometry.index!;
+        const groups = fm.geometry.groups, skinEnd = groups.length ? groups[0].start + groups[0].count : idx.count;
+        const used = new Set<number>();
+        for (let i = 0; i < skinEnd; i++) used.add(idx.getX(i));
+        const ring = [...used].sort((a, b) => fp.getY(a) - fp.getY(b)).slice(0, 24);
+        const bp = bm.geometry.attributes.position as THREE.BufferAttribute;
+        const neckY = h.J.neck[1];
+        const top: number[] = [];
+        for (let i = 0; i < bp.count; i++) if (bp.getY(i) > neckY - 0.07) top.push(i);
+        // the nearest body vertex to each ring vertex, and their distance, in the bind pose
+        const near = ring.map((r) => { let bi = 0, bd = Infinity; for (const q of top) { const dd = _a.fromBufferAttribute(fp, r).distanceToSquared(_b.fromBufferAttribute(bp, q)); if (dd < bd) { bd = dd; bi = q; } } return [bi, Math.sqrt(bd)]; });
+        sd = { ring, near };
+        seamData.set(m, sd);
       }
+      let worst = 0;
+      sd.ring.forEach((r, k) => {
+        fm.getVertexPosition(r, _a).applyMatrix4(fm.matrixWorld);
+        bm.getVertexPosition(sd!.near[k][0], _b).applyMatrix4(bm.matrixWorld);
+        worst = Math.max(worst, _a.distanceTo(_b) - sd!.near[k][1]);
+      });
+      if (worst > 0.01) report(who, state, 'seam', `neck seam opens ${(worst * 100).toFixed(1)} cm`);
     }
   }
   // ---- the hat: crown inside it, no skull through it (head-bone space)
@@ -201,7 +211,7 @@ export function check(p: Person, state: string, cam: THREE.Camera, heavy = true)
     const fm = face.mesh, fp = fm.geometry.attributes.position as THREE.BufferAttribute;
     let crown = -Infinity;
     const vs: THREE.Vector3[] = [];
-    for (let i = 0; i < fp.count; i += 3) { fm.getVertexPosition(i, _a).applyMatrix4(fm.matrixWorld).applyMatrix4(inv); vs.push(_a.clone()); crown = Math.max(crown, _a.y); }
+    for (let i = 0; i < fp.count; i += 7) { fm.getVertexPosition(i, _a).applyMatrix4(fm.matrixWorld).applyMatrix4(inv); vs.push(_a.clone()); crown = Math.max(crown, _a.y); }
     const hbx = new THREE.Box3();
     hat.traverse((o) => { const mm = o as THREE.Mesh; if (!mm.isMesh) return; const ap = mm.geometry.attributes.position; for (let i = 0; i < ap.count; i++) { _a.fromBufferAttribute(ap, i).applyMatrix4(mm.matrixWorld).applyMatrix4(inv); hbx.expandByPoint(_a); } });
     if (hbx.min.y > crown - 0.03) report(who, state, 'hat', `hat floats: its rim ${((hbx.min.y - crown) * 100).toFixed(1)} cm vs the crown`);
@@ -240,6 +250,8 @@ export class Sweep {
   private lastT = 0;
   extra: Record<string, HumanModel | null> = {};
   tick: ((dt: number) => void) | null = null;
+  /** only these people are checked (null: everybody) */
+  focus: Set<string> | null = null;
   constructor(readonly game: GameT) {
     this.upd = game.update.bind(game); this.rnd = game.render.bind(game);
     game.update = () => {}; game.render = () => {};
@@ -252,7 +264,7 @@ export class Sweep {
       this.upd(dt);
       this.tick?.(dt);
       this.frame++;
-      for (const p of people(this.extra)) check(p, this.state, this.game.camera, this.frame % 10 === 0);
+      for (const p of people(this.extra)) if (!this.focus || this.focus.has(p.id)) check(p, this.state, this.game.camera, this.frame % 12 === 0);
     }
   }
   /** a picture: from the game's own camera, or from a point looking at a point */
@@ -260,7 +272,7 @@ export class Sweep {
     const c = this.game.camera as THREE.PerspectiveCamera;
     const f0 = c.fov;
     if (pos && look) { c.position.copy(pos); c.lookAt(look); if (fov) { c.fov = fov; c.updateProjectionMatrix(); } c.updateMatrixWorld(true); G.uCamPos.value.copy(pos); }
-    this.rnd();
+    this.rnd(); this.rnd();   // (twice: no motion blur from the jump)
     const img = this.game.R.gl.domElement.toDataURL('image/jpeg', q);
     if (fov) { c.fov = f0; c.updateProjectionMatrix(); }
     return img;

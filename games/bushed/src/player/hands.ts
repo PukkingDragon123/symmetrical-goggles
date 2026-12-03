@@ -669,6 +669,9 @@ export class Hands {
         return;
       }
       if (input.pressed('KeyE') && useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }
+      // r8-qa: E at the till with the goods still in your hands pays for them (the counter's drop target used to win the
+      // aim, so E did nothing there and only a click on the counter then E on the till worked)
+      if (input.pressed('KeyE') && focusIt?.it.kind === 'register' && h.obj.userData.unpaid) { focusIt.it.use(this.ctx(this.focus!.point)); return; }
       if (input.pressed('Mouse0')) {
         if (aim) { this.placeAt(h, aim, aim.kind); return; }
         if (useFocus) { focusIt!.it.use(this.ctx(this.focus!.point)); return; }

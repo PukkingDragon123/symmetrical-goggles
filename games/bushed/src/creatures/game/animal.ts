@@ -63,6 +63,9 @@ const SIZE: Record<string, { withers: number; width: number; den: number }> = {
   deerM: { withers: 1.0, width: 0.19, den: 560 }, deerF: { withers: 0.9, width: 0.17, den: 560 },
   mooseM: { withers: 1.85, width: 0.36, den: 380 }, mooseF: { withers: 1.72, width: 0.33, den: 380 },
 };
+/** round 8: a whitetail's legs are slender but not the source's matchsticks: each leg segment 22% thicker about its
+ *  own joint (side to side and front to back; lengths unchanged) */
+const DEER_LEGS = ['fl1', 'fl2', 'fl3', 'ff', 'hl1', 'hl2', 'hl3', 'hf'].flatMap((n) => ['L', 'R'].map((s) => ({ bones: [n + s], scale: [1.22, 1, 1.22] as [number, number, number] })));
 const models = new Map<string, Promise<CervidModel>>();
 /** a species' model (loaded once; every animal is a clone) */
 export function cervidModelAsync(species: Species, male: boolean, o: { cache?: boolean } = {}): Promise<CervidModel> {
@@ -70,7 +73,7 @@ export function cervidModelAsync(species: Species, male: boolean, o: { cache?: b
   const key = species + (male ? 'M' : 'F');
   let p = models.get(key);
   if (!p) {
-    p = realAsset(CERVID_FILES[key], { shineCol: 0xe8f2c0, cull: 1.8 }).then((asset) => {
+    p = realAsset(CERVID_FILES[key], { shineCol: 0xe8f2c0, cull: 1.8, reshape: species === 'deer' ? DEER_LEGS : undefined }).then((asset) => {
       const z = SIZE[key], box = asset.box;
       // the vitals: low in the chest just behind the elbow (the top of the foreleg)
       const fl = restPos(asset, 'fl1L'), head = restPos(asset, 'head'), jaw = restPos(asset, 'jaw');
@@ -126,8 +129,10 @@ const ONCE = new Set(['flinch', 'kick', 'death', 'lie', 'rise']);
 const LAYER: Record<string, number> = { stomp: 1.3, snort: 0.9, call: 2.6 };
 /** each gait's ground speed at playback rate 1 (m/s, from the clips' hoof travel) */
 const NATURAL: Record<Species, Record<string, number>> = {
-  deer: { walk: 1.4, limp: 1.0, trot: 2.3, run: 4.6, sprint: 5.8 },
-  moose: { walk: 2.0, limp: 1.5, trot: 3.6, run: 7.0, sprint: 9.2 },
+  // round 8: walk and limp re-measured from the planted hooves (tools/blender/fauna/real8.py measure); the old values
+  // skated the hooves forward by a third
+  deer: { walk: 1.1, limp: 0.78, trot: 2.3, run: 4.6, sprint: 5.8 },
+  moose: { walk: 1.57, limp: 1.1, trot: 3.6, run: 7.0, sprint: 9.2 },
 };
 const GAITS = new Set(['walk', 'limp', 'trot', 'run', 'sprint']);
 
@@ -157,7 +162,7 @@ export class GameAnimal {
   /** time since it last moved its home patch; the patch it grazes round */
   readonly home = new THREE.Vector3();
   id = 0;
-  private params = { lookYaw: 0, lookPitch: 0, ear: 0, earYaw: 0, flag: 0, chew: 0 };
+  private params = { lookYaw: 0, lookPitch: 0, ear: 0, earYaw: 0, flag: 0, chew: 0, carry: 0 };
   private zones: Zone[] = [];
   private t = 0; private st = 0; private next = 0; private sub = '';
   private target = new THREE.Vector3(); private wantSpeed = 0; private gait = 'walk'; private hold: string | null = null;
@@ -584,6 +589,13 @@ export class GameAnimal {
     a.lookYaw = damp(a.lookYaw, free ? ly : 0, 3, dt); a.lookPitch = damp(a.lookPitch, free ? lp : 0, 3, dt);
     a.earYaw = damp(a.earYaw, ly * 0.8, 5, dt);
     const B = (n: string) => b.bone(n);
+    // round 8: a whitetail carries its neck up and its head level (the source's idle and walk let both sag, which
+    // read as sick); grazing, lying and dying keep the clip's own neck
+    if (this.species === 'deer') {
+      const up = clip === 'idle' || clip === 'walk' || clip === 'limp' || clip === 'trot' || clip === 'alert' ? (clip === 'alert' ? 0.4 : 1) : 0;
+      a.carry = damp(a.carry, up, 3, dt);
+      if (a.carry > 0.01) { b.turn(B('neck1'), AX.x, -0.34 * a.carry); b.turn(B('neck2'), AX.x, -0.12 * a.carry); b.turn(B('head'), AX.x, 0.3 * a.carry); }
+    }
     b.turn(B('neck2'), AX.y, a.lookYaw * 0.35); b.turn(B('head'), AX.y, a.lookYaw * 0.5);
     b.turn(B('head'), AX.x, -a.lookPitch * 0.5);
     // ears: swivelled toward the danger, laid back in flight

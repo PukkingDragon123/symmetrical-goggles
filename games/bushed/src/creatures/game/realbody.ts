@@ -42,7 +42,7 @@ const ready = new Map<string, RealAsset>();
 let gltf: GLTFLoader | null = null;
 
 /** load a real animal (cached): '<kind>/<file>.glb' under assets/models/creatures/ */
-export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentation; cull?: number; paint?: PaintOpts } = {}): Promise<RealAsset> {
+export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentation; cull?: number; paint?: PaintOpts; reshape?: Reshape[] } = {}): Promise<RealAsset> {
   let p = pending.get(file);
   if (!p) {
     gltf ??= new GLTFLoader();
@@ -52,6 +52,8 @@ export function realAsset(file: string, o: { shineCol?: THREE.ColorRepresentatio
       g.scene.traverse((x) => { if ((x as THREE.SkinnedMesh).isSkinnedMesh && !mesh) mesh = x as THREE.SkinnedMesh; if ((x as THREE.Bone).isBone) bones++; });
       if (!mesh) throw new Error('no skinned mesh in ' + file);
       const m = mesh as THREE.SkinnedMesh;
+      // a load-time reshape (bone groups scaled about their joints) on the asset's own copy of the geometry
+      if (o.reshape?.length) { const geo = m.geometry.clone(); reshape(m, geo, o.reshape); m.geometry = geo; }
       const src = m.material as THREE.MeshStandardMaterial;
       const map = src.map!, sd = (src.roughnessMap ?? src.metalnessMap)!;
       applyPixelTex(map, { srgb: true });
