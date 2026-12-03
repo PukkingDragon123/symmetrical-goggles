@@ -237,17 +237,122 @@ export class Tag {
   }
 }
 
+// ---------------------------------------------------------------------------------------------- speech notes
+// What people say in the world: a small torn note of paper by the speaker, their name in red capitals and the words
+// in ink (no text on a dark blur). One note per speaker (a new line replaces the old); two speakers' notes never
+// overlap: they stack, the lower one under the higher.
+const NW = 0.118, NH = 0.067, NCW = 720, NCH = 410;
+type SpeechAt = THREE.Object3D | THREE.Vector3 | null;
+interface Note { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; at: SpeechAt; lift: number; t: number; dur: number; on: boolean; a: number; used: number; seed: number; rot: number; nx: number; ny: number; ok: boolean }
+const byHeight = (p: Note, q: Note) => q.ny - p.ny;
+export class SpeechNotes {
+  readonly group = new THREE.Group();
+  private pool: Note[] = [];
+  private seed = 3;
+  private readonly v = new THREE.Vector3();
+  private readonly order: Note[] = [];
+  constructor() {
+    this.group.name = 'diegetic-speech';
+    for (let i = 0; i < 4; i++) {
+      const c = document.createElement('canvas'); c.width = NCW; c.height = NCH;
+      const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.userData.keepSmooth = true;
+      const geo = new THREE.PlaneGeometry(NW, NH); geo.translate(0, -NH / 2, 0); // hangs from its top edge
+      const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.4, roughness: 0.95, transparent: true, alphaTest: 0.4, depthTest: false, depthWrite: false }));
+      m.renderOrder = 20; m.visible = false; m.frustumCulled = false;
+      this.group.add(m);
+      this.pool.push({ mesh: m, c, tex, at: null, lift: 0.42, t: 0, dur: 0, on: false, a: 0, used: 1, seed: 0, rot: 0, nx: 0, ny: 0, ok: false });
+    }
+  }
+  say(text: string, who: string, at: SpeechAt, dur: number, lift: number): void {
+    let n: Note | undefined;
+    for (const p of this.pool) if (p.on && p.at === at) n = p;
+    if (!n) for (const p of this.pool) if (!p.mesh.visible) { n = p; break; }
+    if (!n) { n = this.pool[0]; for (const p of this.pool) if (p.t > n.t) n = p; }
+    n.seed = ++this.seed * 11; n.rot = new Wob(n.seed).n(0.04); n.at = at; n.lift = lift; n.t = 0; n.dur = dur; n.on = true; n.mesh.visible = true;
+    this.paint(n, text, who);
+  }
+  private paint(n: Note, text: string, who: string): void {
+    const g = n.c.getContext('2d')!;
+    g.clearRect(0, 0, NCW, NCH);
+    const x = 38, maxW = NCW - 80;
+    let px = 50;
+    const lines = (p: number) => { g.font = face(p, 600); let k = 1, w = 0; for (const word of text.split(' ')) { const ww = g.measureText(word + ' ').width; if (w + ww > maxW && w > 0) { k++; w = ww; } else w += ww; } return k; };
+    while (px > 28 && lines(px) > 4) px -= 2;
+    const k = Math.min(4, lines(px)), lh = px * 1.12;
+    const top = 16, head = who ? 50 : 10;
+    const h = Math.min(NCH - 18, top + head + 18 + k * lh + 12);
+    n.used = (h + 18) / NCH;
+    const W = new Wob(n.seed);
+    g.save(); g.beginPath();
+    const l = 10, r = NCW - 10, b = h;
+    g.moveTo(l, top + W.n(3));
+    for (let xx = l; xx <= r; xx += 18) g.lineTo(xx, top + W.n(3));
+    for (let yy = top; yy <= b; yy += 14) g.lineTo(r + W.n(3), yy);
+    for (let xx = r; xx >= l; xx -= 12) g.lineTo(xx, b + W.n(6));
+    for (let yy = b; yy >= top; yy -= 16) g.lineTo(l + W.n(2), yy);
+    g.closePath(); g.clip();
+    paper(g, 0, 0, NCW, NCH, n.seed, { tint: '#e4d8bc' });
+    g.restore();
+    let y = top + 10;
+    if (who) { ink(g, who.toUpperCase(), x, y + 32, 34, { color: RED, weight: 700, max: maxW }); hand(g, x, y + 42, x + 90, y + 40, { color: RED, width: 2, seed: n.seed }); y += head; }
+    inkWrap(g, text, x, y + px * 0.95, px, maxW, lh, { weight: 600, maxLines: 4 });
+    n.tex.needsUpdate = true;
+  }
+  update(dt: number, world: THREE.Camera, cam: THREE.PerspectiveCamera, show: boolean): void {
+    const depth = 0.36;
+    const halfH = Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * depth, halfW = halfH * cam.aspect;
+    // where each speaker is on screen (ndc), then stacked so no two notes overlap
+    this.order.length = 0;
+    for (const n of this.pool) {
+      if (!n.mesh.visible) continue;
+      n.t += dt;
+      if (n.on && n.t >= n.dur) n.on = false;
+      n.a += ((n.on && show ? 1 : 0) - n.a) * Math.min(1, dt * (n.on && show ? 10 : 7));
+      if (!n.on && n.a < 0.02) { n.mesh.visible = false; continue; }
+      if (n.at instanceof THREE.Vector3) this.v.copy(n.at); else if (n.at) n.at.getWorldPosition(this.v); else this.v.set(0, 0, 0);
+      this.v.y += n.lift;
+      this.v.applyMatrix4(world.matrixWorldInverse);
+      // a speaker behind you: the note waits at the edge on their side, not mirrored into the middle of the view
+      n.ok = this.v.z < -0.2;
+      if (!n.ok) { n.nx = this.v.x >= 0 ? 0.82 : -0.82; n.ny = 0.3; }
+      else {
+        this.v.applyMatrix4(world.projectionMatrix);
+        n.nx = THREE.MathUtils.clamp(this.v.x, -0.82, 0.82); n.ny = THREE.MathUtils.clamp(this.v.y, -0.5, 0.86);
+      }
+      this.order.push(n);
+    }
+    this.order.sort(byHeight);
+    const wN = (NW / halfW) * 1.04;
+    for (let i = 0; i < this.order.length; i++) {
+      const n = this.order[i];
+      for (let j = 0; j < i; j++) {
+        const m = this.order[j];
+        const hM = ((NH * m.used) / halfH) * 1.06;
+        if (Math.abs(n.nx - m.nx) < wN && n.ny > m.ny - hM) n.ny = m.ny - hM;
+      }
+      // the note hangs from its top edge: the top at the speaker's point
+      n.mesh.position.set(n.nx * halfW, n.ny * halfH, -depth);
+      n.mesh.rotation.set(0, 0, n.rot);
+      (n.mesh.material as THREE.MeshStandardMaterial).opacity = n.a;
+      n.mesh.visible = n.a > 0.02;
+      n.mesh.scale.setScalar(0.96 + 0.04 * n.a);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------------------------- install
 class Diegetic {
   readonly slips = new Slips();
   readonly tag = new Tag();
+  readonly speech = new SpeechNotes(); // r8b-story
   /** shader warm-up (pause.ts): the slips and the tag drawable for one compile call, then hidden again */
   warmParts(on: boolean): void {
     this.slips.warmParts(on);
+    for (const c of this.speech.group.children) c.visible = on ? true : false;
     if (on) { this.tagWas = this.tag.group.visible; this.tag.group.visible = true; } else this.tag.group.visible = this.tagWas;
   }
   private tagWas = false;
-  get parts(): THREE.Object3D[] { return [this.slips.group, this.tag.group]; }
+  get parts(): THREE.Object3D[] { return [this.slips.group, this.tag.group, this.speech.group]; }
   installed = false;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private g: any = null;
@@ -257,7 +362,7 @@ class Diegetic {
     if (this.installed || !g?.view) return;
     try { if (new URLSearchParams(location.search).has('flatui')) return; } catch { /* fine */ }
     this.installed = true; this.g = g;
-    g.view.add(this.slips.group, this.tag.group);
+    g.view.add(this.slips.group, this.tag.group, this.speech.group);
     // the objective: a slip comes up with it in ink when it changes; a ticked step and a finished one get theirs
     objectiveUI.onShow.push((o, what, step) => {
       if (what === 'new') this.slips.push(o.text, 'objective', o.kicker ?? 'New', 6.5);
@@ -273,6 +378,7 @@ class Diegetic {
       thought: (text, dur) => { this.slips.push(text, 'thought', '', Math.min(7, dur + 0.6)); return true; },
       toast: (text, _icon, dur) => { this.slips.push(text, 'toast', 'Noted', Math.min(6, dur + 0.5)); return true; },
       label: (text, at) => { this.tag.set(text, at); return true; },
+      speech: (text, who, at, dur, lift) => { if (!at) return false; this.speech.say(text, who, at, dur, lift); return true; },
     };
     const up = (dt: number) => this.update(dt);
     g.updaters?.push(up);
@@ -297,8 +403,11 @@ class Diegetic {
     }
     const walk = g.mode === 'walk' || g.mode === 'drive';
     const cine = !!document.querySelector('.cine.is-box') || !!g.cutscene;
-    this.slips.update(dt, g.viewCam, walk && !cine);
-    this.tag.update(dt, g.camera, g.viewCam, walk && !cine);
+    // a conversation's close-up has its own subtitles: the notes, slips and the tag stand down
+    const talk = document.body.classList.contains('talk-closeup');
+    this.slips.update(dt, g.viewCam, walk && !cine && !talk);
+    this.tag.update(dt, g.camera, g.viewCam, walk && !cine && !talk);
+    this.speech.update(dt, g.camera, g.viewCam, walk && !cine && !talk);
   }
 }
 export const diegetic = new Diegetic();

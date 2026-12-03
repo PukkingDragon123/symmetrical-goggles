@@ -138,7 +138,7 @@ class FloatText {
   readonly blockers: (() => boolean)[] = [];
   /** r8b-story: the diegetic UI (src/ui/diegetic): when a hook takes a thought, a toast or the prompt (returns true),
    *  it is shown in the world (a paper slip, a tag on the thing) and the DOM word stays, unseen (.dg), for timing and tests */
-  diegetic: { thought?(text: string, dur: number, prio: number): boolean; toast?(text: string, icon: string, dur: number): boolean; label?(text: string, at: THREE.Vector3 | null): boolean } | null = null;
+  diegetic: { thought?(text: string, dur: number, prio: number): boolean; toast?(text: string, icon: string, dur: number): boolean; label?(text: string, at: THREE.Vector3 | null): boolean; speech?(text: string, who: string, at: THREE.Object3D | THREE.Vector3 | null, dur: number, lift: number): boolean } | null = null;
   private labelDg = false;
   enabled = true;
 
@@ -228,6 +228,8 @@ class FloatText {
     el.innerHTML = `<span class="chev"></span>${showWho ? `<span class="who">${escapeHtml(who!)}</span>` : ''}${markup(text)}`;
     if (o.color) el.style.color = o.color;
     el.style.opacity = '0';
+    // r8b-story: said on a torn note of paper by the speaker in the world (the DOM line stays, hidden, for its timing)
+    if (this.diegetic?.speech?.(plain(text), showWho ? who! : '', at, o.dur ?? readTime(text), o.lift ?? 0.42)) el.classList.add('dg');
     this.items.push(this.item(el, 'speech', at, o.dur ?? readTime(text), o.lift ?? 0.42, prio, plain(text), who ?? ''));
   }
 
