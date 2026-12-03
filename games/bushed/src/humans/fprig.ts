@@ -76,21 +76,24 @@ function partsGG(look: HumanLook): Parts {
   const dims = fpDims(human.P, human.J);
   const { bones, byName } = makeFPSkeleton(dims);
   const bi = (n: string) => bones.indexOf(byName[n]);
-  const sleeves = cutArms(human, { armL: bi('uarmL'), foreL: bi('ftwL'), armR: bi('uarmR'), foreR: bi('ftwR') });
+  const sleeves = cutArms(human, { armL: bi('uarmL'), foreL: bi('ftwL'), armR: bi('uarmR'), foreR: bi('ftwR') }, human.P.wristY);
   const mat = wetMaterial(human.mat);
   mat.name = 'fp_sleeves';
+  // the forearm is an open tube at the wrist now (its cap would show as a dark disc round a bent wrist): the inside
+  // of the cuff shows instead
+  mat.side = THREE.DoubleSide;
   // the skin as the GG painter paints the hands (skinPx(c, o, 0.94) at hand height): the player's own tone
   const skin = spec.skin as RGB;
-  const skinSw = swatch('skin', skin, 0.91, 0.8);
+  const skinSw = swatch('skin', skin, 0.91, 0.7);
   const hands = handGeometry(dims, byName, bones, { base: skin, palm: mixc(skin, [236, 170, 160], 0.18), nail: mixc(skin, [246, 214, 206], 0.45), knuckle: mixc(skin, [150, 70, 60], 0.12) }, null);
   const skinMat = handMat('fp_skin', skinSw, 0.8);
   let gloves: THREE.BufferGeometry | null = null, gloveMat: THREE.Material | null = null;
   if (gl) {
     // GG's glovePx: leather (or knit) on the photo of it, the palm side worn paler, a darker cuff
     const col = gl.col as RGB, cuff = (gl.cuff || mixc(col, [40, 34, 40], 0.25)) as RGB;
-    const gsw = swatch(gl.kind === 'knit' ? 'knit' : 'leather', col, 0.9, 1);
+    const gsw = swatch(gl.kind === 'knit' ? 'knit' : 'leather', col, 0.9, 2.2);
     gloves = handGeometry(dims, byName, bones, { base: col, palm: mixc(col, [235, 210, 170], 0.15).map((v) => v * 1.04) as RGB, nail: col, knuckle: mixc(col, [40, 30, 24], 0.18) },
-      { col: cuff, aw: human.P.armX, H: human.P.H, cuffY: Math.max(0.012, human.P.H * 0.008) }, 1.06);
+      { col: cuff, ...wristSize(sleeves, bi('ftwL'), dims.rest.handL, Math.max(0.012, human.P.H * 0.008) + 0.008) }, 1.03);
     gloveMat = handMat('fp_glove', gsw, 0.88);
   }
   return { human, dims, sleeves, hands, gloves, skinMat, gloveMat, mat, fist: new THREE.Vector3(FIST_C[0] * dims.hand, FIST_C[1] * dims.hand, FIST_C[2] * dims.hand) };
@@ -122,7 +125,7 @@ function partsScan(look: HumanLook): Parts {
 }
 
 /** The person's painted arm triangles (upper arm + forearm) in body space, re-skinned onto the FP rig's bones. */
-function cutArms(h: Human, map: Record<string, number>): THREE.BufferGeometry {
+function cutArms(h: Human, map: Record<string, number>, wristY = -1): THREE.BufferGeometry {
   const src = h.mesh.geometry, si = src.attributes.skinIndex, idx = src.index!.array;
   const want = new Map<number, number>(Object.entries(map).map(([n, i]) => [BONE_INDEX[n], i]));
   const pos: number[] = [], nrm: number[] = [], uv: number[] = [], sk: number[] = [], out: number[] = [];
@@ -131,6 +134,9 @@ function cutArms(h: Human, map: Record<string, number>): THREE.BufferGeometry {
   for (let i = 0; i < idx.length; i += 3) {
     const a = idx[i], b = idx[i + 1], c = idx[i + 2];
     if (!want.has(si.getX(a)) || !want.has(si.getX(b)) || !want.has(si.getX(c))) continue;
+    // r9-fp: leave out the forearm's end cap at the wrist (flat, facing down, at the wrist's height)
+    const sa = si.getX(a), atWrist = (v: number) => Math.abs(P.getY(v) - wristY) < 0.004;
+    if (wristY > 0 && (sa === BONE_INDEX.foreL || sa === BONE_INDEX.foreR) && atWrist(a) && atWrist(b) && atWrist(c)) continue;
     for (const v of [a, b, c]) {
       let n = remap.get(v);
       if (n === undefined) {
@@ -152,10 +158,11 @@ function cutArms(h: Human, map: Record<string, number>): THREE.BufferGeometry {
 }
 
 // ---------------------------------------------------------------- r9-fp: the hands' pixel swatch
-/** texels per side: one photo tile (gg/photo.ts) at the GG body density, so it repeats seamlessly */
-const SW = 48;
-/** swatch density in the world (texels per metre): the NPC painter's body density */
-const SW_PPM = DENS.body;
+/** texels per side: one photo tile (gg/photo.ts, 48 photo pixels at the GG body density) at half that density, so
+ *  it repeats seamlessly */
+const SW = 24;
+/** swatch density in the world (texels per metre): half the NPC painter's body density, about 64 px/m */
+const SW_PPM = DENS.body / 2;
 /**
  * A small repeating texture of the GG painter's colour for `kind` (skin, leather, knit): the base colour shaded like
  * the painter does (shadeInto, warm in the darks) on the photo tile's local contrast. Painted flat at once and again
@@ -168,7 +175,11 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
   const img = g.createImageData(SW, SW), o = new Float32Array(3);
   const paint = () => {
     for (let j = 0; j < SW; j++) for (let i = 0; i < SW; i++) {
-      const pk = photoK(kind, (i + 0.5) / SW_PPM, -(j + 0.5) / SW_PPM, 0, 0, 1, amt);
+      // the photo's 2 x 2 pixels under this texel, averaged, kept gentle and quantised into a few clean steps
+      let pk = 0;
+      for (let dj = 0; dj < 2; dj++) for (let di = 0; di < 2; di++) pk += photoK(kind, (i * 2 + di + 0.5) / DENS.body, -(j * 2 + dj + 0.5) / DENS.body, 0, 0, 1, amt);
+      pk = Math.min(1.09, Math.max(0.91, pk / 4));
+      pk = 1 + Math.round((pk - 1) / 0.03) * 0.03;
       shadeInto(o, base, k * pk, kind === 'skin' ? 0.25 : 0.12);
       const p = (j * SW + i) * 4;
       img.data[p] = o[0]; img.data[p + 1] = o[1]; img.data[p + 2] = o[2]; img.data[p + 3] = 255;
@@ -275,7 +286,23 @@ function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, 
 }
 
 interface HandCols { base: RGB; palm: RGB; nail: RGB; knuckle: RGB }
-interface Cuff { col: RGB; aw: number; H: number; cuffY: number }
+/** a gauntlet: half widths of the forearm it must cover (x, z, at the wrist and at the top) and its height */
+interface Cuff { col: RGB; hx0: number; hz0: number; hx1: number; hz1: number; top: number }
+
+/** r9-fp: how big the cut sleeve's forearm is just above the wrist (left side), so a gauntlet can cover it */
+function wristSize(g: THREE.BufferGeometry, bone: number, wrist: number[], top: number): Omit<Cuff, 'col'> {
+  const P = g.attributes.position, si = g.attributes.skinIndex;
+  let hx0 = 0.02, hz0 = 0.024, hx1 = 0.02, hz1 = 0.024;
+  for (let i = 0; i < P.count; i++) {
+    if (si.getX(i) !== bone) continue;
+    const y = P.getY(i) - wrist[1];
+    if (y < -0.004 || y > top + 0.01) continue;
+    const ax = Math.abs(P.getX(i) - wrist[0]), az = Math.abs(P.getZ(i) - wrist[2]);
+    if (y < top * 0.5) { hx0 = Math.max(hx0, ax); hz0 = Math.max(hz0, az); } else { hx1 = Math.max(hx1, ax); hz1 = Math.max(hz1, az); }
+  }
+  // the gauntlet's chamfered octagon must clear the sleeve's rounder ring: a little bigger all round
+  return { hx0: hx0 * 1.12, hz0: hz0 * 1.12, hx1: Math.max(hx0, hx1) * 1.16, hz1: Math.max(hz0, hz1) * 1.16, top };
+}
 
 /**
  * GG's articulated hand for both sides (built left, mirrored): vertex colours are per-facet tints relative to the
@@ -303,9 +330,10 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
     [S(-0.081), F(0.0112), F(0.0375), S(-0.001)], [S(-0.089), F(0.0078), F(0.031), S(-0.0005)]], bi('handL'), at([0, 0, 0]), tint('palm'));
   // a glove's gauntlet over the wrist, flaring up round the forearm to just under the shirt cuff
   if (cuff) {
-    const CC = ratio(cuff.col), aw = cuff.aw, top = cuff.cuffY + 0.006;
-    const ct: Tint = () => CC;
-    prism(G, [[top, aw * 0.6, aw * 0.72], [top * 0.45, aw * 0.56, aw * 0.68], [0, aw * 0.5, aw * 0.62], [S(-0.012), F(0.0128), F(0.0245)]], bi('handL'), at([0, 0, 0]), ct);
+    const CC = ratio(cuff.col), top = cuff.top, DK = CC.clone().multiplyScalar(0.8);
+    // the cuff's rim reads as a dark seam (GG glovePx inks the gauntlet's edge)
+    const ct: Tint = (_n, _t, ring) => (ring === 0 ? DK : CC);
+    prism(G, [[top, cuff.hx1, cuff.hz1], [top * 0.8, cuff.hx1 * 0.98, cuff.hz1 * 0.98], [0, cuff.hx0, cuff.hz0], [S(-0.014), F(0.0128), F(0.0245)]], bi('handL'), at([0, 0, 0]), ct);
   }
   // fingers
   FINGERS.forEach((fn) => {

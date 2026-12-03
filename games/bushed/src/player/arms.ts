@@ -901,9 +901,11 @@ export class FPArms {
     const sw = (side === 'L' ? -1 : 1) * Math.cos(u) * this.walkAmt;      // + forward
     const run = this.sprintK;
     const stepK = Math.abs(Math.sin(u)) * this.walkAmt;
-    let x = sd * (0.27 - Math.max(0, sw) * 0.03), y = -0.4 + br * 0.004 + sw * 0.035 - stepK * 0.01, z = 0.4 + sw * 0.07;
+    // r9-fp: GG FPBody.freePose's place on screen (the wrist on the bottom edge, the fingers in the lower corners);
+    // the viewmodel's 58 degree view is narrower than GG's 72, so the hands sit a little higher than GG's numbers
+    let x = sd * (0.27 - Math.max(0, sw) * 0.03), y = -0.335 + br * 0.004 + sw * 0.035 - stepK * 0.01, z = 0.4 + sw * 0.07;
     // running: loose fists pump up into view with the stride
-    x = lerp(x, sd * 0.22, run); y = lerp(y, -0.36 + Math.max(0, sw) * 0.13 - stepK * 0.012, run); z = lerp(z, 0.4 + sw * 0.12, run);
+    x = lerp(x, sd * 0.22, run); y = lerp(y, -0.31 + Math.max(0, sw) * 0.13 - stepK * 0.012, run); z = lerp(z, 0.4 + sw * 0.12, run);
     // looking down they drop out of view (the body's own arms hang at your sides there)
     y -= this.lookDownK * 0.24;
     let grip = G_RELAX.map((v, i) => lerp(v, G_FIST[i] * 0.95, run));

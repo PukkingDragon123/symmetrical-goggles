@@ -527,7 +527,7 @@ export class FieldNotebook {
     const H = (x: number, t: string, sub?: string) => {
       const w = pxText(g, t, x, 38, { size: 32 });
       pxLine(g, x, 42, x + w + 4, 42, PAL.red, { wob: true, seed: t.length });
-      if (sub) pxText(g, sub, x, 56, { color: PAL.ink2 });
+      if (sub) pxText(g, sub, x, 56, { color: PAL.ink2, max: (x < THW ? THW : TW) - x - 14 }); // r9-story: never over the gutter
     };
     const P = this.hover;
     const isHover = (key: string, value?: unknown) => !!P && P.key === key && (value === undefined || P.value === value);
@@ -591,7 +591,7 @@ export class FieldNotebook {
       pxDoodle(g, R0 + 2, TH - 92, PWX - 6, 54, 7);
       pxText(g, 'Kettle Lake, from the dock', R0 + 4, TH - 24, { color: PAL.ink2, max: PWX });
     } else if (tab === 'settings') {
-      H(L0, 'Settings', 'in pencil, so it can change');
+      H(L0, 'Settings', 'in pencil, it can change');
       let y = 82;
       slider(L0, y, 'Mouse', 'sensitivity', 0.3, 2.5, 0.05, (v) => v.toFixed(1) + 'x'); y += 22;
       slider(L0, y, 'Volume', 'volume', 0, 1, 0.02, (v) => `${Math.round(v * 100)}`); y += 22;
