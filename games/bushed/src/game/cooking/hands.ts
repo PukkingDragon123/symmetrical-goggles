@@ -60,7 +60,7 @@ export class StationHands {
   shiver = 0;
 
   constructor() {
-    this.fp = new FPRig(makeLook('player'));
+    this.fp = new FPRig(makeLook('player'), { world: true }); // r9-fp: the GG hand, in the world's own light
     const d = this.fp.dims;
     this.bones = this.fp.bones;
     this.mesh = this.fp.mesh;

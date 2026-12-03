@@ -364,6 +364,19 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
   return G.geometry();
 }
 
+/** a world-scene copy of a viewmodel material: no emissive fill (cached, shared by every world rig) */
+const unfilledCache = new WeakMap<THREE.Material, THREE.MeshStandardMaterial>();
+function unfilled(m: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial {
+  let c = unfilledCache.get(m);
+  if (!c) {
+    c = wetMaterial(m.clone());
+    c.emissiveIntensity = 0; c.emissiveMap = null; c.emissive.setRGB(0, 0, 0);
+    c.name = m.name + '_world';
+    unfilledCache.set(m, c);
+  }
+  return c;
+}
+
 // ---------------------------------------------------------------- the rig
 const _q = new THREE.Quaternion(), _qU = new THREE.Quaternion(), _qL = new THREE.Quaternion(), _qC = new THREE.Quaternion(), _qF = new THREE.Quaternion();
 const _base = new THREE.Vector3(), _pole = new THREE.Vector3(), _ax = new THREE.Vector3(0, 1, 0);
@@ -383,7 +396,11 @@ export class FPRig {
   readonly look: HumanLook;
   private sockets: { L: THREE.Object3D; R: THREE.Object3D };
 
-  constructor(look: HumanLook = makeLook('player')) {
+  /**
+   * opts.world: the rig lives in the world scene (the station hands, the hands on the wheel) rather than the viewmodel:
+   * no GG fill light of its own there (the world's light and shade are real), like the NPCs.
+   */
+  constructor(look: HumanLook = makeLook('player'), opts: { world?: boolean } = {}) {
     this.look = look;
     const parts = partsFor(look);
     const d = this.dims = parts.dims;
@@ -402,6 +419,8 @@ export class FPRig {
     this.gloves = parts.gloves && parts.gloveMat ? new THREE.SkinnedMesh(parts.gloves, parts.gloveMat) : null;
     if (this.gloves) { this.gloves.name = 'fp-gloves'; this.gloves.bind(skel, this.mesh.matrixWorld); this.mesh.add(this.gloves); this.gloves.visible = false; }
     for (const m of [this.mesh, this.hands, this.gloves]) if (m) { m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; }
+    // r9-fp: world rigs share the geometry but not the viewmodel's fill light
+    if (opts.world && MODE === 'gg') for (const m of [this.mesh, this.hands, this.gloves]) if (m) m.material = unfilled(m.material as THREE.MeshStandardMaterial);
     const sock = (side: 'L' | 'R') => {
       const k = side === 'L' ? 1 : -1, o = new THREE.Object3D(), f = parts.fist;
       o.name = 'socket' + side;
