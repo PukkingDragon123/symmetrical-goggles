@@ -200,9 +200,11 @@ export class FacePainter {
       }
       if (F.mustache) {
         const mw = L.mouthW * 1.3 + 1.5 * s, u = dx / mw; // r9b-humans: a full moustache over the mouth's width (a narrow block read badly)
-        if (Math.abs(u) < 1.05 && y > L.noseY + 1.2 * s && y < L.mouthY - 0.4 * s + Math.abs(u) * 1.5 * s) {
+        // r9b-humans: a full moustache: follows the nose base, thick in the middle with a soft philtrum, drooping and thinning to the corners
+        if (Math.abs(u) < 1.05 && y > L.noseY + 1.4 * s + Math.abs(u) * 1.4 * s && y < L.mouthY - 0.1 * s + Math.abs(u) * 2.2 * s) {
           hairPx(c, this.hair, i, j, 0.85, 0.1);
-          const t = 0.85 * sstep(1.05, 0.7, Math.abs(u)) * sstep(L.noseY + 1.2 * s, L.noseY + 2.6 * s, y) * (0.6 + 0.4 * vnoise(i * 1.2, j * 0.35, 61)); // r9b-humans: soft strands, soft edges
+          const yt = L.noseY + 1.4 * s + Math.abs(u) * 1.4 * s;
+          const t = 0.8 * sstep(1.05, 0.6, Math.abs(u)) * sstep(yt, yt + 1.6 * s, y) * (1 - 0.35 * G(dx, 0, 0.9 * s, 1)) * (0.55 + 0.45 * vnoise(i * 1.3 + j * 0.4 * Math.sign(dx), j * 0.3, 61)); // r9b-humans: soft strands combed out from the middle
           o[0] = o[0] * (1 - t) + c[0] * t; o[1] = o[1] * (1 - t) + c[1] * t; o[2] = o[2] * (1 - t) + c[2] * t; a = a + (1 - a) * t;
         }
       }

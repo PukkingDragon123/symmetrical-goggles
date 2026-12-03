@@ -49,7 +49,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
   const back = (th: number, y0: number, y1: number, w = 1, flare = 0) => {
     const c0 = cs(P, y0), c1 = cs(P, y1);
     const t1 = th * 0.6; // r9-humans: the top tucked just inside the side shell, and narrower (its corners stood off the round skull)
-    add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * 0.5 * (1 + flare) / 2, (c0[2] + th) * w * 0.9 + flare * th, th * 0.5 * (1 + flare) / 2 + 0.03 * hu] /* r9b-humans: thin at the nape */, [0, c1[1] - c1[3] + 0.03 * hu - t1 / 2, (c1[2] + t1) * w * 0.8, t1 / 2 + 0.03 * hu], { ch: 0.42, caps: 'bot' });
+    add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * 0.5 * (1 + flare) / 2, (c0[2] + th) * w * 0.64 + flare * th, th * 0.5 * (1 + flare) / 2 + 0.03 * hu] /* r9b-humans: thin and narrower at the nape (it stood out past the neck like a card) */, [0, c1[1] - c1[3] + 0.03 * hu - t1 / 2, (c1[2] + t1) * w * 0.8, t1 / 2 + 0.03 * hu], { ch: 0.42, caps: 'bot' });
   };
   const bangs = (yb: number, w = 0.86, th = 0.035 * hu, cut = 'straight') => {
     const c = cs(P, P.hairY);

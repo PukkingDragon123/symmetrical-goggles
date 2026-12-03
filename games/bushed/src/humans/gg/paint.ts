@@ -895,7 +895,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
       // r9b-humans: a soft fur trim round the rounded edge (the lower piece, the rims, the inside), no dark ink line
       const inner = c.nx * Math.sign(c.x || 1) < -0.4;
       const fur = () => { shadeInto(o, mixc(Hh.col2 || [90, 70, 50], [128, 104, 80], 0.45), 0.72 + 0.34 * vnoise(c.i * 0.7, c.j * 0.35, 19) + 0.08 * h2(c.i, c.j, 20)); };
-      if (inner || c.seg.cut === 'fur' || c.kind === 'bot' || Math.abs(c.e) > 0.86 - 0.06 * vnoise(c.j * 0.5, 0.5, 23)) { fur(); return; }
+      if (inner || c.seg.cut === 'fur' || c.kind === 'bot' || Math.abs(c.e) > 0.7 - 0.08 * vnoise(c.j * 0.5, 0.5, 23)) { fur(); return; }
       shadeInto(o, Hh.col, (0.9 + 0.08 * (1 - c.e * c.e)) * fabricK(c, 'wool'));
       return;
     }
@@ -910,7 +910,7 @@ function makePainters(spec: Spec, P: Props): Record<string, Painter> {
     if ((k === 'sunhat' || k === 'bucket') && c.kind === 'side' && c.rb < 0.02 * hu + 0.012) shadeInto(o, Hh.col2 || mixc(col, INK, 0.3), 0.9);
     if (k === 'schoolhat' && c.kind === 'side' && c.rb < 0.012) shadeInto(o, mixc(col, WHITE, 0.4), 0.95);
     if (k === 'headband') { shadeInto(o, col, 0.95 * (c.i % 3 ? 1 : 0.93)); if (front(c) && Math.abs(c.x) < 0.02) over(o, C_40_60_120, 0.15); }
-    if (c.kind === 'side' && c.rb < c.px * 1.2) over(o, INK, 0.25);
+    if (c.kind === 'side' && c.rb < c.px * 1.2) { o[0] *= 0.9; o[1] *= 0.9; o[2] *= 0.9; } // r9b-humans: no dark ink line
   }
   function hat2Px(c: Tex, o: Float32Array) {
     const Hh = spec.hat!;
