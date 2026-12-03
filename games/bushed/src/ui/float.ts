@@ -39,6 +39,7 @@ interface Item {
 interface Pending { kind: 'thought' | 'toast'; text: string; html: string; dur: number; prio: number; at: number; icon?: string; color?: string }
 
 const CSS = `
+.ft.dg { visibility: hidden !important; } /* r8b-story: said as a paper slip in the world instead */
 .ft { position: fixed; left: 0; top: 0; pointer-events: none; text-align: center; color: var(--ui-ink); will-change: transform, opacity;
   font-family: var(--ui-display); font-kerning: normal; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 .ft::before { content: ''; position: absolute; inset: -.7em -1.3em; z-index: -1; border-radius: 50%;
@@ -135,6 +136,10 @@ class FloatText {
   readonly onSay: ((text: string, o: FloatOpts & { who?: string; kind: FloatKind }) => void)[] = [];
   /** while any of these is true, thoughts wait their turn (a dialogue subtitle, a cinematic line) */
   readonly blockers: (() => boolean)[] = [];
+  /** r8b-story: the diegetic UI (src/ui/diegetic): when a hook takes a thought, a toast or the prompt (returns true),
+   *  it is shown in the world (a paper slip, a tag on the thing) and the DOM word stays, unseen (.dg), for timing and tests */
+  diegetic: { thought?(text: string, dur: number, prio: number): boolean; toast?(text: string, icon: string, dur: number): boolean; label?(text: string, at: THREE.Vector3 | null): boolean } | null = null;
+  private labelDg = false;
   enabled = true;
 
   mount(root: HTMLElement, cam: THREE.Camera | null): void {
@@ -256,7 +261,10 @@ class FloatText {
   }
 
   /** the interaction label, every frame: text next to a world point (null hides it) */
-  label(text: string, at: THREE.Vector3 | null): void { this.labelText = text; this.labelAt = at ? (this.labelAt ?? new THREE.Vector3()).copy(at) : null; }
+  label(text: string, at: THREE.Vector3 | null): void {
+    this.labelText = text; this.labelAt = at ? (this.labelAt ?? new THREE.Vector3()).copy(at) : null;
+    this.labelDg = !this.menuOn && !!this.diegetic?.label?.(this.enabled ? text : '', this.labelAt); // r8b-story: a tag on the thing
+  }
 
   /** anything said or thought on screen, or waiting to be */
   get speaking(): boolean { return !!this.thought || this.queue.some((q) => q.kind === 'thought') || this.items.some((i) => i.kind === 'speech' && !i.out); }
@@ -322,6 +330,7 @@ class FloatText {
         if (q.prio < 2 && nowS() - q.at > 25) return;
         const el = this.mk('thought');
         el.innerHTML = q.html;
+        if (this.diegetic?.thought?.(q.text, q.dur, q.prio)) el.classList.add('dg'); // r8b-story
         if (q.prio >= 2) el.classList.add('hi');
         if (q.color) el.style.color = q.color;
         const it = this.item(el, 'thought', null, q.dur, 0, q.prio, q.text, '');
@@ -343,6 +352,7 @@ class FloatText {
         const q = this.queue.splice(i, 1)[0];
         const el = this.mk('toast');
         el.innerHTML = `<span class="ic">${escapeHtml(GLYPH[q.icon ?? 'book'] ?? (q.icon ?? '✎').slice(0, 2))}</span><span class="tx">${q.html}</span>`;
+        if (this.diegetic?.toast?.(q.text, q.icon ?? 'book', q.dur)) el.classList.add('dg'); // r8b-story
         const it = this.item(el, 'toast', null, q.dur, 0, q.prio, q.text, '');
         this.toasts.unshift(it);
         requestAnimationFrame(() => el.classList.add('in'));
@@ -458,7 +468,7 @@ class FloatText {
   private updateLabel(dt: number, W: number, H: number): void {
     const L = this.labelEl;
     if (!L) return;
-    const want = this.labelText && this.labelAt && this.enabled ? 1 : 0;
+    const want = this.labelText && this.labelAt && this.enabled && !this.labelDg ? 1 : 0; // r8b-story
     let tx = this.labelX, ty = this.labelY;
     if (want) {
       const pr = this.project(this.labelAt!);
