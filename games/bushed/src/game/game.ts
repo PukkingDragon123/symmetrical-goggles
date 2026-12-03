@@ -150,6 +150,8 @@ export class Game {
     this.beam = new THREE.Mesh(beamGeo, beamMat);
     this.beam.position.set(0.18, -0.14, -0.2);
     this.beam.frustumCulled = false;
+    // r8: the beam is light, not a thing: never let it catch the focus ray (it blocked E on everything while the torch was on)
+    this.beam.name = 'flash_beam'; this.beam.raycast = () => {};
     this.camera.add(this.beam);
     this.journal.contracts = this.contracts;
   }

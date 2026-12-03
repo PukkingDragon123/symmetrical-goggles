@@ -123,7 +123,7 @@ export class Slips {
     }
   }
   /** shader warm-up: the idle slips drawable for one compile call */
-  warmParts(on: boolean): void { for (const p of this.pool) if (!p.on) p.mesh.visible = on && !p.on ? true : p.mesh.visible && this.live.includes(p); }
+  warmParts(on: boolean): void { for (const p of this.pool) if (!this.live.includes(p)) p.mesh.visible = on; }
   /** what is up (tests) */
   get showing(): string[] { return this.live.filter((s) => s.on).map((s) => s.mesh.userData.text as string); }
 }

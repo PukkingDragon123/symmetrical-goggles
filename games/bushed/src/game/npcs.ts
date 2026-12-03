@@ -159,6 +159,8 @@ function standY(at: THREE.Vector3): number {
   return Math.abs(f - t) < 0.06 ? f : at.y;
 }
 
+const NPC_HIT_GEO = new THREE.CapsuleGeometry(0.26, 1.2, 3, 8);
+const NPC_HIT_MAT = new THREE.MeshBasicMaterial({ visible: false });
 export class Npc {
   readonly model: HumanModel;
   /** a scripted place that wins over the timetable (null: follow the stops) */
@@ -204,6 +206,12 @@ export class Npc {
     g.scene.add(this.model.root);
     floatText.speakers.set(def.name, this.model.root);
     this.model.root.userData.npc = this;
+    // r8: the focus ray takes a plain hit capsule, not the skinned body (skinned meshes missed the ray: E on a person did
+    // nothing; and testing every skinned vertex each frame is costly)
+    const hit = new THREE.Mesh(NPC_HIT_GEO, NPC_HIT_MAT);
+    hit.name = 'npc_hit'; hit.position.y = 0.88;
+    this.model.root.traverse((o) => { if ((o as THREE.SkinnedMesh).isSkinnedMesh) o.raycast = () => {}; });
+    this.model.root.add(hit);
     const s = def.stops[0];
     this.model.root.position.copy(s.at);
     this.model.root.rotation.y = s.face;

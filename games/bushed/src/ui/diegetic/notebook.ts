@@ -180,6 +180,8 @@ export class FieldNotebook {
   /** close it and put it away */
   hide(): void { if (this.want !== 0 && this.visible) this.host.sfx?.('close'); this.want = 0; this.drag = null; this.hover = null; }
   get up(): number { return this.s; }
+  /** the turning leaf's progress 0..1, or -1 (tests) */
+  get turning(): number { return this.leafT; }
 
   /** repaint the open spread (a value changed) */
   repaint(): void { if (this.leafT >= 0) return; this.paint(this.base, this.tab); this.baseTex.needsUpdate = true; }
