@@ -260,13 +260,18 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
         #ifdef USE_MAP
         {
           vec3 W3 = vec3(0.2126, 0.7152, 0.0722);
-          vec3 av = texture2D(map, vMapUv, 3.0).rgb;
-          float ra = clamp(dot(diffuseColor.rgb, W3) / (dot(av, W3) + 1e-3), 0.62, 1.3);
-          ra = mix(ra, ra > 1.0 ? 1.16 : 0.84, 0.65);
-          diffuseColor.rgb = mix(av * ra, diffuseColor.rgb, 0.22);
-          // blades fatten into tufts: coverage from a coarser mip, cut low (the atlas's clear texels carry the
-          // blades' colour, so the filled gaps match)
-          diffuseColor.a = max(diffuseColor.a, smoothstep(0.12, 0.3, texture2D(map, vMapUv, 1.5).a));
+          // the average is taken a couple of mips up but never wider than ~11 texels, so it stays inside this
+          // plant's card (a plain bias reached across the whole atlas far away and turned every plant grey-olive)
+          vec2 tsz = vec2(textureSize(map, 0));
+          vec2 ddx = dFdx(vMapUv) * tsz, ddy = dFdy(vMapUv) * tsz;
+          float lod = 0.5 * log2(max(max(dot(ddx, ddx), dot(ddy, ddy)), 1e-6));
+          vec3 av = textureLod(map, vMapUv, max(lod, min(lod + 2.0, 3.5))).rgb;
+          float ra = clamp(dot(diffuseColor.rgb, W3) / (dot(av, W3) + 1e-3), 0.65, 1.25);
+          ra = mix(ra, ra > 1.0 ? 1.12 : 0.86, 0.55);
+          diffuseColor.rgb = mix(av * ra, diffuseColor.rgb, 0.3);
+          // blades fatten into tufts: coverage from a slightly coarser mip, cut low (the atlas's clear texels carry
+          // the blades' colour, so the filled gaps match)
+          diffuseColor.a = max(diffuseColor.a, smoothstep(0.12, 0.3, textureLod(map, vMapUv, max(lod, min(lod + 1.5, 3.0))).a));
         }
         #endif` : '';
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>${strokes}
