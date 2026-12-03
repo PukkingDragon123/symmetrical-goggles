@@ -601,11 +601,10 @@ export class Hands {
     this.ray.intersectObjects(this.targets.length ? this.targets : [g.scene], true, this.hits);
     let surface: THREE.Vector3 | null = null;
     let first = -1;
-    let looked: THREE.Intersection | null = null; // r8-qa: what food is held out to (the hound has no interactable)
+    let offerTo: THREE.Object3D | null = null; // r8-qa: the creature food is held out to (set on LMB below)
     for (const h of this.hits) {
       if (!shown(h.object) || !solid(h)) continue;
       if (!surface) surface = h.point.clone();
-      if (!looked) looked = h;
       // look a hand's depth past the first thing hit: invisible ray stand-ins (a building's collider boxes), grass
       // and decals sit flush with what is on them and must not hide it
       if (first < 0) first = h.distance;
@@ -755,12 +754,12 @@ export class Hands {
         if (focusIt && focusIt.it.kind === 'pickup') { this.startReach(focusIt.obj, focusIt.it, this.focus!.point, false); return; }
         if (this.focus && focusIt) {
           if (!g.useItem(h.item, { obj: focusIt.obj, point: this.focus.point })) focusIt.it.use(this.ctx(this.focus.point));
-        } else if (looked && ITEMS[h.item]?.food && heldOutTo(g.game, looked.object)) {
+        } else if (ITEMS[h.item]?.food && (offerTo = heldOutTo(g.game, this.hits, origin, dir))) {
           // r8-qa: food held out to a creature (the hound, bigfoot...: they aren't interactables, so LMB always ate it
           // and the prologue's "hold the jerky out" could never finish). Refused, it stays in the hand.
-          const offer = { item: h.item, obj: looked.object, taken: false };
+          const offer = { item: h.item, obj: offerTo, taken: false };
           g.game.events?.emit('offer', offer);
-          if (offer.taken) { g.game.take(h.item); g.arms?.play('offer', { target: looked.point.clone() } as never); if (!g.owns(h.item)) this.equip(null); }
+          if (offer.taken) { g.game.take(h.item); g.arms?.play('offer', { target: offerTo.getWorldPosition(new THREE.Vector3()) } as never); if (!g.owns(h.item)) this.equip(null); }
         } else g.useItem(h.item, { obj: null, point: null });
       }
       return;
@@ -839,13 +838,29 @@ export function groundAlong(o: THREE.Vector3, d: THREE.Vector3, max: number, flo
   return null;
 }
 
-/** r8-qa: is this hit part of a creature you can hold food out to (critters.ts's offer listener decides who takes it) */
-function heldOutTo(game: any, o: THREE.Object3D): boolean {
+/**
+ * r8-qa: the creature food is held out to (critters.ts's offer listener decides whether it takes it): one the focus
+ * ray hit, else one standing right in front of you (skinned bodies are not reliably hit by the ray)
+ */
+function heldOutTo(game: any, hits: THREE.Intersection[], origin: THREE.Vector3, dir: THREE.Vector3): THREE.Object3D | null {
   const c = game?.critters;
-  if (!c) return false;
-  const roots = [c.hound, c.bigfoot, c.granny, c.gumberoo, c.wildlife, c.dingbats, ...(c.extra ?? [])].map((x) => x?.object).filter(Boolean);
-  for (let p: THREE.Object3D | null = o; p; p = p.parent) if (p.userData.creature || roots.includes(p)) return true;
-  return false;
+  if (!c) return null;
+  const bodies: THREE.Object3D[] = [c.hound, c.bigfoot, c.granny, c.gumberoo, ...(c.extra ?? [])].map((x) => x?.object).filter(Boolean);
+  const roots = [...bodies, c.wildlife?.object, c.dingbats?.object].filter(Boolean);
+  for (const h of hits) {
+    if (!shown(h.object)) continue;
+    for (let p: THREE.Object3D | null = h.object; p; p = p.parent) if (p.userData.creature || roots.includes(p)) return h.object;
+  }
+  let best: THREE.Object3D | null = null, bestK = 0.92;
+  for (const b of bodies) {
+    if (!b.visible) continue;
+    const v = b.getWorldPosition(_p).add(_d.set(0, 0.35, 0)).sub(origin);
+    const dist = v.length();
+    if (dist < 0.2 || dist > 2.8) continue;
+    const k = v.dot(dir) / dist;
+    if (k > bestK) { bestK = k; best = b; }
+  }
+  return best;
 }
 
 /** really on screen: it and its parents visible, and not part of the player's own body */

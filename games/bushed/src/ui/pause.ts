@@ -120,6 +120,8 @@ export class Pause {
     };
     for (const id of ['p-sens', 'p-vol', 'p-sh']) q(id).addEventListener('input', apply);
     q('p-back').addEventListener('click', () => { input.lock(); audio.unlock(); });
+    { const g = this.game(); if (g?.view) installDiegetic(g); } // r8b-story: slips and tags from the start
+    (globalThis as { __pause?: Pause }).__pause = this; // r8b-story: tests open the notebook without the pointer
     document.addEventListener('pointerlockchange', () => this.set(!document.pointerLockElement && this.armed));
     void canvas;
     this.onChange(this.s);

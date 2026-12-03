@@ -194,6 +194,7 @@ class ObjectiveUI {
   }
 
   clear(): void {
+    this.view = null; // r8b-story
     this.current = null;
     this.key = '';
     this.marker(null);

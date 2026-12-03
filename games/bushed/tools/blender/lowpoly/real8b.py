@@ -28,7 +28,7 @@ SPEC = {
     # uid: the source; fwd: its forward axis (after the glTF import); norm: the axis normalised to 1 ('y' length,
     # 'z' height); tris: the budget (the old bake's); tex: the atlas size
     'squonk': dict(uid='32e5227db2264d0a9f3a685497c40196', fwd='-y', norm='y', tris=10000, tex=1024),
-    'bigfoot': dict(uid='24b5305fd671484d90d0f0c7f051ea17', fwd='+x', norm='z', tris=12000, tex=1024),
+    'bigfoot': dict(uid='24b5305fd671484d90d0f0c7f051ea17', fwd='+x', norm='z', tris=12000, tex=1024, boost=(lambda c: c[2] > 0.79 and abs(c[0]) < 0.13, 2.2)),
     'wasset': dict(uid='1d939ebad06448e0963896638b7f53ec', fwd='-x', norm='y', tris=9000, tex=1024),
 }
 
@@ -83,6 +83,20 @@ def prep(kind):
     bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.003)
     bpy.ops.object.mode_set(mode='OBJECT')
+    if S.get('boost'):
+        # the face gets more texels: its islands scaled up, then everything re-packed (relative sizes kept)
+        pred, k = S['boost']
+        uvl = o.data.uv_layers.active.data
+        n = 0
+        for p in o.data.polygons:
+            if pred(tuple(p.center)):
+                n += 1
+                for li in p.loop_indices:
+                    uvl[li].uv = (uvl[li].uv[0] * k, uvl[li].uv[1] * k)
+        bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT')
+        bpy.ops.uv.pack_islands(rotate=True, scale=True, margin=0.003)
+        bpy.ops.object.mode_set(mode='OBJECT')
+        print(kind, 'boosted', n, 'faces x', k)
     T = S['tex']
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 1; sc.cycles.device = 'CPU'
@@ -97,9 +111,15 @@ def prep(kind):
         tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = img; nt.nodes.active = tn
         bpy.ops.object.select_all(action='DESELECT')
         hi_o.select_set(True); o.select_set(True); bpy.context.view_layer.objects.active = o
-        kw = dict(use_selected_to_active=True, cage_extrusion=0.008 * span, max_ray_distance=0.03 * span, margin=12)
+        kw = dict(use_selected_to_active=True, cage_extrusion=0.015 * span, max_ray_distance=0.05 * span, margin=12)
         if pas == 'col':
             bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, **kw)
+            # rays that missed leave black specks: fill them from their neighbours
+            a = np.empty(size * size * 4, np.float32); img.pixels.foreach_get(a); a = a.reshape(size, size, 4)
+            miss = a[..., :3].max(-1) < 0.012
+            print(kind, 'black texels filled', int(miss.sum()))
+            a = C.dilate(a, ~miss, it=6)
+            img.pixels.foreach_set(a.ravel())
             img.scale(T, T)
             nt.links.new(tn.outputs[0], nt.nodes['Principled BSDF'].inputs['Base Color'])
         else:
@@ -167,21 +187,22 @@ if STAGE == 'prep':
 # `repose`: (bone, chain child) pairs posed onto the old rig's directions. `nodeform`: bones left without weights.
 LM = {
     # a chimpanzee in T-pose (height 1): Bigfoot's long-haired ape
-    'bigfoot': dict(ref=('hips', 'head'), eyes=(0.027, -0.126, 0.904), eye_r=0.008, nodeform=('eye', 'lid', 'brow', 'lip', 'jaw'),
-                    fur=lambda lum: np.clip((0.25 - lum) / 0.07, 0, 1), fur_len=0.6, rough=0.8,
+    'bigfoot': dict(ref=('head', 'footL'), eyes=(0.027, -0.126, 0.904), eye_r=0.0055, nodeform=('eye', 'lid', 'brow', 'lip', 'jaw'),
+                    fur=lambda lum: np.clip((0.25 - lum) / 0.07, 0, 1), fur_len=0.26, fur_dens=0.65, rough=0.8, eye_dir='-y',
                     bones={'hips': (0.06, 0.44), 'spine': (0.055, 0.56), 'chest': (0.045, 0.66), 'neck': (0.0, 0.77), 'head': (-0.03, 0.84),
                            'eyeL': (0.027, -0.126, 0.904),
                            'claL': (0.04, -0.02, 0.78), 'armL': (0.164, -0.035, 0.775), 'elbL': (0.38, -0.035, 0.76), 'handL': (0.60, -0.035, 0.74), 'fingL': (0.66, -0.035, 0.735),
+                           'fing2L': (0.70, -0.035, 0.733), 'thumbL': (0.623, -0.055, 0.725),
                            'thighL': (0.08, 0.06, 0.43), 'shinL': (0.09, 0.066, 0.21), 'footL': (0.10, 0.08, 0.055), 'toesL': (0.10, -0.06, 0.012)}),
     # a stoat (length 1, tail included), recoloured to its winter ermine coat
-    'wasset': dict(ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.009, nodeform=('eye', 'jaw'), recolor=None, fur=True, fur_len=0.5, rough=0.85,
+    'wasset': dict(ref=('chest', 'hips'), eyes=(0.029, -0.427, 0.31), eye_r=0.009, nodeform=('eye', 'jaw'), recolor=None, fur=True, fur_len=0.24, fur_dens=0.7, rough=0.85, eye_dir='x',
                    bones={'root': (-0.015, 0.23), 'back': (0.08, 0.22), 'hips': (0.157, 0.17), 'tail1': (0.25, 0.095), 'tail2': (0.35, 0.125), 'tail3': (0.435, 0.15),
                           'chest': (-0.16, 0.20), 'neck': (-0.236, 0.26), 'neck2': (-0.28, 0.28), 'head': (-0.34, 0.30), 'jaw': (-0.455, 0.27),
                           'eyeL': (0.029, -0.427, 0.31), 'earL': (0.054, -0.35, 0.335),
                           'fuL': (-0.15, 0.21), 'flL': (-0.18, 0.115), 'ffL': (-0.245, 0.02), 'huL': (0.147, 0.17), 'hlL': (0.19, 0.06), 'hfL': (0.15, 0.015)}),
 }
 REPOSE = {
-    'bigfoot': [(a + sd, b + sd) for sd in 'LR' for a, b in (('cla', 'arm'), ('arm', 'elb'), ('elb', 'hand'), ('hand', 'fing'),
+    'bigfoot': [(a + sd, b + sd) for sd in 'LR' for a, b in (('cla', 'arm'), ('arm', 'elb'), ('elb', 'hand'), ('hand', 'fing'), ('fing', 'fing2'),
                                                             ('thigh', 'shin'), ('shin', 'foot'), ('foot', 'toes'))],
 }
 
@@ -236,7 +257,7 @@ def build(kind):
         y, z = yz; sg = side(name)
         xc = xmid(y, z)
         if not sg or name in L.get('centre', ()):
-            return np.array([xc, y, z])
+            return np.array([0.0, y, z])     # the prep is centred: a centre bone sits on x = 0
         q = near(y, z)
         if len(q) < 3:
             q = near(y, z, r * 2.5)
@@ -248,13 +269,38 @@ def build(kind):
         ctrl[b] = at(b, yz)
         tw = b[:-1] + ('R' if b.endswith('L') else 'L') if side(b) else None
         if tw and tw in J0 and tw not in L['bones']:
-            p = ctrl[b].copy(); xc = 0.0 if len(yz) == 3 else xmid(yz[0], yz[1]); p[0] = 2 * xc - p[0]; ctrl[tw] = p
+            p = ctrl[b].copy(); p[0] = -p[0]; ctrl[tw] = p
     eye = at('eyeL', L['eyes'])
     # onto the surface: the nearest vertex in front of the guess (eyes are read off a side view, a little deep)
-    cand = P[(P[:, 0] > 0) & (P[:, 1] < eye[1] + 0.01)]
-    eye = cand[np.argmin(np.linalg.norm(cand - eye, axis=1))].astype(float)
+    if L.get('eye_auto', True):
+        # the scan's own eye: the darkest texel-sampled vertex within 3 cm-ish of the guess
+        img = C.base_image(o.material_slots[0].material); Wd, Hd = img.size
+        px = np.empty(Wd * Hd * 4, np.float32); img.pixels.foreach_get(px); lumi = px.reshape(Hd, Wd, 4)[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+        uvl = o.data.uv_layers.active.data
+        near_v = np.where((np.linalg.norm(P - eye, axis=1) < L.get('eye_search', 0.03)) & (P[:, 0] > 0))[0]
+        acc = {int(v): [] for v in near_v}
+        for lp in o.data.loops:
+            if lp.vertex_index in acc:
+                u, v = uvl[lp.index].uv
+                acc[lp.vertex_index].append(lumi[min(Hd - 1, max(0, int(v * Hd))), min(Wd - 1, max(0, int(u * Wd)))])
+        if acc:
+            best = min(acc, key=lambda v: float(np.mean(acc[v])) if acc[v] else 9)
+            print(kind, 'eye by colour: vertex', best, 'lum', round(float(np.mean(acc[best])), 3), 'of', len(acc))
+            eye = P[best].astype(float)
+    elif L.get('eye_dir') == 'x':
+        cand = P[(P[:, 0] > 0) & (np.abs(P[:, 1] - eye[1]) < 0.015) & (np.abs(P[:, 2] - eye[2]) < 0.015)]
+        eye = cand[np.argmax(cand[:, 0])].astype(float) if len(cand) else eye
+    else:
+        cand = P[(P[:, 0] > 0) & (P[:, 1] < eye[1] + 0.01)]
+        eye = cand[np.argmin(np.linalg.norm(cand - eye, axis=1))].astype(float)
     print(kind, 'eye on the surface at', eye.round(3))
     # into the old rig's frame: uniform scale by the reference pair, the midline on x = 0, the old y position kept
+    if L.get('reshape'):
+        Pm = mesh_points(o); Pm = L['reshape'](Pm.astype(np.float64)).astype(np.float32)
+        o.data.vertices.foreach_set('co', Pm.ravel()); o.data.update()
+        for n in list(ctrl):
+            ctrl[n] = L['reshape'](ctrl[n][None].astype(np.float64))[0]
+        eye = L['reshape'](eye[None].astype(np.float64))[0]
     a, b = L['ref']
     s = float(np.linalg.norm(J0[a] - J0[b]) / np.linalg.norm(ctrl[a] - ctrl[b]))
     names = [n for n in ctrl if n in J0]
@@ -270,6 +316,12 @@ def build(kind):
     TT1 = dict(zip(allb, warp(np.array([T0[n] for n in allb]))))
     for n in names:
         H1[n] = C1[names.index(n)]
+    # symmetric: an R bone is its L twin mirrored, a centre bone sits on the midline
+    for n in allb:
+        if side(n) < 0 and n[:-1] + 'L' in H1:
+            H1[n] = H1[n[:-1] + 'L'] * np.array([-1, 1, 1]); TT1[n] = TT1[n[:-1] + 'L'] * np.array([-1, 1, 1])
+        elif side(n) == 0:
+            H1[n] = H1[n] * np.array([0, 1, 1]); TT1[n] = TT1[n] * np.array([0, 1, 1])
     if 'eyeL' in H1:
         H1['eyeL'] = eye.copy(); e2 = eye.copy(); e2[0] = -e2[0]; H1['eyeR'] = e2
     # the armature
@@ -369,16 +421,18 @@ def pages(kind, ao, o, eye, s):
     fur = {}
 
     def post(col, sd, nrm):
+        lum0 = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+        skin = rc(o, col, T) if rc else None
         em = C.raster_faces(o, efaces, T, T)
         sd[..., 0][em] = 1.0
-        col[..., :3][em] = col[..., :3][em] * 0.35
-        if rc:
-            rc(o, col, T)
+        col[..., :3][em] = np.minimum(col[..., :3][em] * 0.4, 0.06)
+        sd[..., 1][em] = 0.2
         f = np.zeros((T, T, 4), np.float32)
         if L.get('fur'):
-            lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
-            dens = L['fur'](lum) if callable(L['fur']) else np.ones_like(lum)
-            f[..., 0] = dens; f[..., 1] = L.get('fur_len', 0.55); f[..., 2] = 0.7; f[..., 3] = 0.55
+            dens = L['fur'](lum0) if callable(L['fur']) else np.ones_like(lum0)
+            if skin is not None:
+                dens = dens * (1 - skin)
+            f[..., 0] = dens * L.get('fur_dens', 0.8); f[..., 1] = L.get('fur_len', 0.35); f[..., 2] = 0.75; f[..., 3] = 0.5
             f[..., 0][em] = 0
         fur['a'] = f
 
@@ -389,19 +443,66 @@ def pages(kind, ao, o, eye, s):
 
 
 def recolor_winter(o, col, T):
-    """the snow wasset: a stoat in its winter coat (ermine): white, the photographed fur's light and shade kept,
-    faintly warm on the belly; the black tail tip"""
+    """the snow wasset: a stoat in its winter coat (ermine): white with the photographed fur's light and shade (and
+    cool grey in its creases), the dark features (eyes, nose, lip line, whisker pads) kept dark; the black tail tip"""
     lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
-    k = np.clip(lum / max(1e-3, float(np.percentile(lum[lum > 0.02], 60))), 0.35, 1.4)
-    white = np.array([0.93, 0.92, 0.88], np.float32)
-    col[..., :3] = np.clip(white[None, None] * (0.55 + 0.45 * k[..., None]), 0, 1)
+    ref = max(1e-3, float(np.percentile(lum[lum > 0.02], 60)))
+    k = np.clip(lum / ref, 0.2, 1.35)
+    white = np.array([0.92, 0.915, 0.89], np.float32); grey = np.array([0.55, 0.57, 0.60], np.float32)
+    shade = ss(0.3, 1.0, k)[..., None]
+    coat = grey * (1 - shade) + white * shade
+    coat = coat * (0.62 + 0.38 * k[..., None])
+    dark = 1 - ss(0.07, 0.16, lum)                       # the scan's own dark eyes, nose and lip line
+    col[..., :3] = np.clip(coat * (1 - dark[..., None]) + np.array([0.05, 0.045, 0.045], np.float32) * dark[..., None], 0, 1)
     P = np.array([o.matrix_world @ p.center for p in o.data.polygons])
-    ymax = P[:, 1].max(); tail = [i for i, p in enumerate(P) if p[1] > ymax - 0.07 * (ymax - P[:, 1].min())]
+    ymax = P[:, 1].max(); tail = [i for i, p in enumerate(P) if p[1] > ymax - 0.11 * (ymax - P[:, 1].min())]
     tm = C.raster_faces(o, tail, T, T)
     col[..., :3][tm] = np.array([0.06, 0.055, 0.05], np.float32) * (0.7 + 0.5 * k[tm][..., None])
 
 
+def ss(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def bigfoot_shape(P):
+    """the chimpanzee made a Bigfoot (prep units, height 1): legs 1.3x longer (the stretch fades in below the hips),
+    shoulders and chest 18% broader, the muzzle pushed back to a flatter face, a heavier brow, the ears shrunk"""
+    P = P.copy(); x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    # ears (before anything moves): shrunk toward their base
+    for sx in (1, -1):
+        c = np.array([0.075 * sx, -0.03, 0.895])
+        d = np.linalg.norm(P - c, axis=1); w = (1 - ss(0.025, 0.055, d)) * (x * sx > 0.068)
+        P[:] = P + (c - P) * (0.45 * w)[:, None]
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    # the muzzle back, the brow forward and down
+    wf = ss(0.79, 0.815, z) * (1 - ss(0.875, 0.895, z)) * (1 - ss(0.06, 0.09, np.abs(x)))
+    y[:] = np.where(y < -0.14, y + (-0.14 - y) * 0.55 * wf, y)
+    wb = ss(0.895, 0.91, z) * (1 - ss(0.935, 0.95, z)) * (1 - ss(0.065, 0.09, np.abs(x))) * ss(-0.10, -0.13, y)
+    y -= 0.014 * wb; z -= 0.005 * wb
+    # broader shoulders and chest (the T-posed arms ride out with them)
+    wt = ss(0.45, 0.6, z) * (1 - ss(0.80, 0.86, z))
+    x += np.sign(x) * np.minimum(np.abs(x), 0.14) * 0.18 * wt
+    # longer legs: z' = integral of the local stretch (1.3 below the hips, 1 above)
+    g = np.linspace(-0.01, 1.2, 2421); k = 1 + 0.3 * (1 - ss(0.40, 0.48, g))
+    G = np.concatenate([[0], np.cumsum((k[1:] + k[:-1]) / 2 * np.diff(g))]) + g[0]
+    z[:] = np.interp(z, g, G)
+    return P
+
+
+def bigfoot_skin(o, col, T):
+    """the chimp's pink face, hands and feet to a dark grey-brown hide (the photographed detail kept)"""
+    lum = col[..., :3] @ np.array([0.3, 0.59, 0.11], np.float32)
+    red = col[..., 0] - col[..., 2]
+    m = ss(0.17, 0.27, lum) * ss(0.02, 0.08, red)
+    hide = np.array([0.20, 0.175, 0.155], np.float32)
+    det = np.clip(lum / 0.32, 0.45, 1.35)[..., None]
+    col[..., :3] = col[..., :3] * (1 - m[..., None]) + hide * det * m[..., None]
+    return m
+
+
 LM['wasset']['recolor'] = recolor_winter
+LM['bigfoot']['reshape'] = bigfoot_shape
+LM['bigfoot']['recolor'] = bigfoot_skin
 
 if STAGE == 'build':
     for k in KINDS:
