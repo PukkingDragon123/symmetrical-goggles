@@ -74,6 +74,31 @@ export function joints(P: Props): Joints {
  */
 export const seg = (part: string, bone: string, mat: string, y0: number, y1: number, b: Sec, t?: Sec | null, o: SegOpts = {}): Seg => ({ part, bone, mat, y0, y1, b, t: t || b, ch: 0, caps: 'both', dens: 1, ...o });
 
+/**
+ * r9-humans: the cranium's cross-sections bottom to top ([y, section]): the old prism up to the hairline, then a
+ * dome inside its flat top; cheekbones a little wider than the skull, the eyes a touch recessed under a slight brow
+ * ridge, a fuller top. The hair shells hug it (skullAt).
+ */
+export function craniumSecs(P: Props): [number, Sec][] {
+  const hu = P.hu, sl = 0.06 * hu; // forehead slope
+  const cs = (y: number, k = 1): Sec => { const t = Math.max(0, Math.min(1, (y - P.noseY) / (P.crown - P.noseY))); return [0, P.hcz - sl * 0.6 * t, P.hw * (1 - 0.1 * t) * k, (P.hd - sl * 0.4 * t) * k]; };
+  const yD = P.crown - 0.06 * hu;
+  const wide = (c: Sec, kx: number, dz = 0): Sec => [c[0], c[1] + dz / 2, c[2] * kx, c[3] + dz / 2];
+  return [[P.noseY, wide(cs(P.noseY), 1.03)], [P.eyeY, wide(cs(P.eyeY), 1.02, -0.012 * hu)], [P.browY, wide(cs(P.browY), 1, 0.012 * hu)],
+    [P.hairY, cs(P.hairY)], [yD, cs(yD, 0.93)], [P.crown, [0, P.hcz - sl * 0.7, P.hw * 0.62, P.hd * 0.68]]];
+}
+
+/** r9-humans: the skull's cross-section at height y (clamped to the cranium) */
+export function skullAt(P: Props, y: number): Sec {
+  const S = craniumSecs(P);
+  if (y <= S[0][0]) return S[0][1];
+  for (let i = 0; i + 1 < S.length; i++) {
+    const [ya, a] = S[i], [yb, b] = S[i + 1];
+    if (y <= yb) { const f = (y - ya) / (yb - ya || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f, a[3] + (b[3] - a[3]) * f]; }
+  }
+  return S[S.length - 1][1];
+}
+
 export function bodySegments(s: Spec, P: Props): Seg[] {
   const { H, hu } = P;
   const S: Seg[] = [];
@@ -90,15 +115,7 @@ export function bodySegments(s: Spec, P: Props): Seg[] {
   // --- neck + head (cranium / jaw / nose / ears)
   // r9-humans: a thicker neck (heads looked perched on a stalk)
   add('neck', 'neck', 'skin', P.neckBase - 0.03 * h, P.chin + 0.16 * hu, [0, -0.012 * h, hu * (P.f ? 0.235 : 0.275), hu * 0.255], [0, -0.008 * h, hu * (P.f ? 0.22 : 0.255), hu * 0.24], { ch: 0.38, caps: 'none' });
-  const sl = 0.06 * hu; // forehead slope
-  // r9-humans: a rounded skull: the old prism (cs) up to the hairline, then a dome inside its flat top (the hair shells
-  // and hats, built round the prism, still enclose it)
-  const cs = (y: number, k = 1): Sec => { const t = Math.max(0, Math.min(1, (y - P.noseY) / (P.crown - P.noseY))); return [0, P.hcz - sl * 0.6 * t, P.hw * (1 - 0.1 * t) * k, (P.hd - sl * 0.4 * t) * k]; };
-  const yD = P.crown - 0.06 * hu;
-  // cheekbones a little wider than the skull, the eyes a touch recessed under a slight brow ridge, a fuller top
-  const wide = (c: Sec, kx: number, dz = 0): Sec => [c[0], c[1] + dz / 2, c[2] * kx, c[3] + dz / 2];
-  const crSecs: [number, Sec][] = [[P.noseY, wide(cs(P.noseY), 1.03)], [P.eyeY, wide(cs(P.eyeY), 1.02, -0.012 * hu)], [P.browY, wide(cs(P.browY), 1, 0.012 * hu)],
-    [P.hairY, cs(P.hairY)], [yD, cs(yD, 0.93)], [P.crown, [0, P.hcz - sl * 0.7, P.hw * 0.62, P.hd * 0.68]]];
+  const crSecs = craniumSecs(P);
   for (let i = 0; i + 1 < crSecs.length; i++) add('cranium', 'head', 'head', crSecs[i][0], crSecs[i + 1][0], crSecs[i][1], crSecs[i + 1][1], { ch: 0.3, block: 'face', caps: i === 0 ? 'bot' : i === crSecs.length - 2 ? 'top' : 'none' });
   const jawTop = P.hw * (P.f ? 0.98 : 1.02), chinW = hu * (P.kid ? 0.23 : P.f ? 0.18 : 0.225); // r9-humans: wider (was 0.92 / 0.95, 0.165 / 0.2)
   // r9-humans: the jaw in two: chin, the cheeks at the mouth, the cheekbones under the cranium

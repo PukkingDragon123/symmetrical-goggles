@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { WORLD, SPOTS, heightAt } from './layout';
 import { G, WATER_GLSL } from '../gfx/globals';
+import { pixelPresentation } from '../game/quality';
 
 function bakeDepth(cx: number, cz: number, size: number, n: number): THREE.DataTexture {
   const data = new Uint16Array(n * n);
@@ -84,7 +85,8 @@ export function makeLake(): THREE.Mesh {
           vec3 rr = reflect(vd, wnW);
           float s = max(dot(rr, uSunDirW), 0.0);
           float tw = wN(wxz * 9.0 + uTime * vec2(1.3, -0.9)) * wN(wxz * 23.0 - uTime * vec2(0.7, 1.1));
-          float sp = pow(s, 1600.0) * 2.5 + pow(s, 400.0) * smoothstep(0.45, 0.65, tw) * 0.9 + pow(s, 40.0) * 0.008;
+          // (r9-look, pixel art: a crisp disc and a narrow run of sparkles, no broad soft column)
+          float sp = ${pixelPresentation() ? 'pow(s, 2400.0) * 2.5 + pow(s, 1100.0) * smoothstep(0.5, 0.7, tw) * 0.7' : 'pow(s, 1600.0) * 2.5 + pow(s, 400.0) * smoothstep(0.45, 0.65, tw) * 0.9 + pow(s, 40.0) * 0.008'};
           float camD = distance(vWP, cameraPosition);
           totalEmissiveRadiance += uSunColW * sp * (1.0 - foam) * smoothstep(0.05, 0.4, wdep) * smoothstep(0.0, 0.06, uSunDirW.y) * (0.6 + 0.4 * smoothstep(200.0, 20.0, camD));
         }`);

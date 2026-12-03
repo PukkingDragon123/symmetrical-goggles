@@ -14,7 +14,7 @@ import { G, MAX_PUSHERS } from '../../gfx/globals';
 import { loadTex } from '../../gfx/tex';
 import { marks } from '../marks';
 import { trample } from './trample';
-import { look } from '../../game/quality';
+import { look, pixelPresentation } from '../../game/quality';
 
 export const TRAIL_N = 8;
 /** recent player positions (xyz) and age in seconds (w); maintained by GroundCover.update */
@@ -253,7 +253,23 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
         }`);
       fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.55, uWet);');
     } else {
-      fs = fs.replace('#include <color_fragment>', `#include <color_fragment>
+      // r9-look (pixel presentation): clumps and strokes, not salt and pepper. Each texel is measured against the card's
+      // own average colour (a coarse mip of the same spot): pale specks (seed heads, light texels) are clamped to it
+      // and the rest settles into two tones, a lit stroke and a shaded one
+      const strokes = pixelPresentation() ? `
+        #ifdef USE_MAP
+        {
+          vec3 W3 = vec3(0.2126, 0.7152, 0.0722);
+          vec3 av = texture2D(map, vMapUv, 3.0).rgb;
+          float ra = clamp(dot(diffuseColor.rgb, W3) / (dot(av, W3) + 1e-3), 0.62, 1.3);
+          ra = mix(ra, ra > 1.0 ? 1.16 : 0.84, 0.65);
+          diffuseColor.rgb = mix(av * ra, diffuseColor.rgb, 0.22);
+          // blades fatten into tufts: coverage from a coarser mip, cut low (the atlas's clear texels carry the
+          // blades' colour, so the filled gaps match)
+          diffuseColor.a = max(diffuseColor.a, smoothstep(0.12, 0.3, texture2D(map, vMapUv, 1.5).a));
+        }
+        #endif` : '';
+      fs = fs.replace('#include <color_fragment>', `#include <color_fragment>${strokes}
         diffuseColor.rgb *= vVegTint;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.95), step(0.7, uSnow * (0.5 + 0.6 * vVegN.y)));
         diffuseColor.rgb *= 1.0 - 0.2 * uWet;`);

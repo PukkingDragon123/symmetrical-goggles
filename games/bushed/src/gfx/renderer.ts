@@ -547,7 +547,7 @@ export class Renderer {
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
         uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
-        uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease;
+        uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease;
         uniform highp sampler3D tPal;
         float indoorC(vec3 p) {
           float k = 0.0;
@@ -620,7 +620,13 @@ export class Renderer {
             vec4 nl = log2(vec4(dot(nL, W3), dot(nR, W3), dot(nD, W3), dot(nU, W3)) + 1e-3);
             vec4 dn = abs(nl - c0);
             float nmin = min(min(nl.x, nl.y), min(nl.z, nl.w)), nmax = max(max(nl.x, nl.y), max(nl.z, nl.w));
+            // (and any local extreme: a speck brighter or darker than all four takes the middle two's colour)
             if (min(min(dn.x, dn.y), min(dn.z, dn.w)) > 0.55 && nmax - nmin < 0.5) col = (nL + nR + nD + nU) * 0.25;
+            else if (c0 > nmax + 0.35 || c0 < nmin - 0.6) {
+              vec4 w4 = step(vec4(nmin + 1e-4), nl) * step(nl, vec4(nmax - 1e-4)); // the two middle neighbours
+              float ws = w4.x + w4.y + w4.z + w4.w;
+              col = ws > 0.5 ? (nL * w4.x + nR * w4.y + nD * w4.z + nU * w4.w) / ws : (nL + nR + nD + nU) * 0.25;
+            }
           }
           float d = texture2D(tDepth, uv).r;
 
@@ -701,7 +707,11 @@ export class Renderer {
             vec3 refl = probe(r);
             // the sun's own reflection: a hot core and a soft glitter path (the probe is too coarse to hold the disc)
             float smu = max(dot(r, uSunDir), 0.0);
-            refl += uSunCol * (pow(smu, 2400.0) * 12.0 + pow(smu, 260.0) * 0.12) * smoothstep(-0.02, 0.05, uSunDir.y);
+            // (r9-look, pixel art: a crisp disc and a short, narrow path instead of a broad soft column)
+            refl += uSunCol * (pow(smu, 2400.0) * 12.0 + (uPix > 0.5 ? pow(smu, 900.0) * 0.1 : pow(smu, 260.0) * 0.12)) * smoothstep(-0.02, 0.05, uSunDir.y);
+            // (r9-look, pixel art: the moon's reflection is a crisp disc and a short narrow path, drawn here: the
+            // coarse probe holds no moon in this look)
+            if (uPix > 0.5 && uMoonK > 0.001) { float lmu = max(dot(r, uLightDir), 0.0); refl += vec3(0.82, 0.88, 1.0) * (pow(lmu, 2600.0) * 2.6 + pow(lmu, 700.0) * 0.1) * uMoonK; }
             // screen-space march for the treeline, the cabin, the far shore
             float t = 0.6;
             float hitK = 0.0; vec3 hitC = vec3(0.0);
@@ -768,7 +778,9 @@ export class Renderer {
           col += uSunCol * phase * haze * uMie * (1.0 - sky * 0.6);
 
           col += texture2D(tShaft, uv).rgb * uSunCol * uShafts;
-          col += (texture2D(tBloom, uv).rgb * 0.5 + texture2D(tBloom2, uv).rgb * 0.7 + texture2D(tBloom3, uv).rgb * 0.9) * uBloom;
+          // (r9-look, pixel art: a tight core and a small halo; the wide soft glow mostly goes)
+          vec3 bw = uPix > 0.5 ? vec3(0.62, 0.26, 0.06) : vec3(0.5, 0.7, 0.9);
+          col += (texture2D(tBloom, uv).rgb * bw.x + texture2D(tBloom2, uv).rgb * bw.y + texture2D(tBloom3, uv).rgb * bw.z) * uBloom;
           col += vec3(1.0, 0.95, 0.85) * uFlash;
 
           col *= uExposure;
@@ -862,7 +874,7 @@ export class Renderer {
             float c0 = log2(dot(src.rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3);
             float gx = abs(log2(dot(texture2D(tColor, uv + vec2(tx.x, 0.0)).rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3) - c0);
             float gy = abs(log2(dot(texture2D(tColor, uv + vec2(0.0, tx.y)).rgb, vec3(0.2126, 0.7152, 0.0722)) + 1e-3) - c0);
-            float smoothK = max(sky, 1.0 - smoothstep(0.05, 0.22, max(gx, gy))) * (1.0 - edge);
+            float smoothK = max(sky, 1.0 - smoothstep(0.05, 0.22, max(gx, gy))) * (1.0 - edge) * (1.0 - fol);
             float bd = (bayer4(px) - 0.5) * uDither * smoothK;
             vec3 qc = floor(col * uBands + 0.5 + bd) / uBands;
             vec3 pc = texture(tPal, clamp(col + bd * 0.09, 0.0, 1.0) * (31.0 / 32.0) + 0.5 / 32.0).rgb;
@@ -891,7 +903,7 @@ export class Renderer {
         uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
-        uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, tPal: { value: null }, // r9-look
+        uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, tPal: { value: null }, // r9-look
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -1789,6 +1801,7 @@ export class Renderer {
     // r9-look: the pixel presentation's post
     u.uPix.value = this.pix ? 1 : 0;
     u.uVolK.value = this.pix ? 1 : 0.5;
+    u.uMoonK.value = this.pix ? G.uDarkness.value * SKY_UNIFORMS.uStars.value * (0.35 + 0.65 * SKY_UNIFORMS.uMoonLit.value) : 0;
     if (this.pix) {
       const pp = this.pixelPost;
       this.palLut ??= paletteLut();

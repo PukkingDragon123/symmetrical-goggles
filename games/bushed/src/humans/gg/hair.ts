@@ -1,6 +1,6 @@
 // Hair and hats as a few chunky shells around the cranium (all on the head bone, except long hair below the
 // nape which rides on the chest, and pony / twin tails which hang from spring-driven tail bones).
-import { seg } from './body';
+import { seg, skullAt } from './body';
 import type { Spec, Props, Joints, Seg, SegOpts, Sec } from './types';
 
 /** Cranium cross-section at height y, grown by (ex, ez) and shifted by dz. */
@@ -25,14 +25,30 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
   const vol = spec.hair.volume || 1;
   // --- the hair
   const cap = (th: number, y0: number, o: { dz?: number; round?: number; ch?: number } = {}) => add('hairCap', 'head', 'hair', y0, P.crown + th * 0.9, cs(P, y0, th, th, o.dz || 0), (() => { const c = cs(P, P.crown, th * 0.75, th * 0.8, (o.dz || 0) - th * 0.15); c[2] *= o.round ?? 0.9; c[3] *= o.round ?? 0.9; return enclose(P, c, 0.004 * hu, o.ch ?? 0.38); })(), { ch: o.ch ?? 0.38, caps: 'top' });
-  const sides = (th: number, y0: number, y1: number, zf: number, flare = 0) => {
+  // r9-humans: the hair over the ears and round the back is a shell on the skull's own (rounded) section, grown by th
+  // and pushed back until it comes out of the skull at zf: it used to be two flat slabs that stood off the rounded
+  // head like blinkers. open: the top edge sinks into the skull (no cap or hat above to hide it)
+  const shell = (y: number, th: number, zf: number): Sec => {
+    const S = skullAt(P, y), p = 3.2; // the cranium's superellipse (ch 0.3)
+    const X = (c: Sec, z: number) => { const q = Math.abs((z - c[1]) / c[3]); return q >= 1 ? -1 : c[2] * Math.pow(1 - Math.pow(q, p), 1 / p); };
+    const at = (d: number): Sec => [0, S[1] - d, S[2] + th, Math.max(0.01 * hu, S[3] + th - d)];
+    const xs = X(S, zf);
+    if (th <= 0 || xs < 0) return at(Math.max(0, (S[1] + S[3] + th - zf) / 2));
+    let lo = 0, hi = S[3] * 1.5;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (X(at(m), zf) > xs) lo = m; else hi = m; }
+    return at((lo + hi) / 2);
+  };
+  const sides = (th: number, y0: number, y1: number, zf: number, flare = 0, open = false) => {
+    if (y0 >= P.noseY) { add('hairSide', 'head', 'hair', y0, y1, shell(y0, th * (1 + 2 * flare), zf), shell(y1, open ? -0.003 : th, zf), { ch: 0.3, caps: 'none' }); return; }
+    // hair hanging below the skull (long, bob): the old pair of slabs (a closed shell would cross the throat)
     const zb = P.hcz - P.hd - th * 0.6, mid = (zf + zb) / 2, hz = (zf - zb) / 2;
     const x0 = cs(P, y0)[2], x1 = cs(P, y1)[2];
     add('hairSide', 'head', 'hair', y0, y1, [x0 + th * (0.5 + flare) - 0.004, mid, th * (0.5 + flare) + 0.004, hz], [x1 + th * 0.5 - 0.004, mid, th * 0.5 + 0.004, hz], { ch: 0.3, mirror: true, caps: 'bot' });
   };
   const back = (th: number, y0: number, y1: number, w = 1, flare = 0) => {
     const c0 = cs(P, y0), c1 = cs(P, y1);
-    add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * (1 + flare) / 2, (c0[2] + th) * w + flare * th, th * (1 + flare) / 2 + 0.03 * hu], [0, c1[1] - c1[3] + 0.03 * hu - th / 2, (c1[2] + th) * w, th / 2 + 0.03 * hu], { ch: 0.35, caps: 'bot' });
+    const t1 = th * 0.6; // r9-humans: the top tucked just inside the side shell, and narrower (its corners stood off the round skull)
+    add('hairBack', 'head', 'hair', y0, y1, [0, c0[1] - c0[3] + 0.03 * hu - th * (1 + flare) / 2, (c0[2] + th) * w * 0.9 + flare * th, th * (1 + flare) / 2 + 0.03 * hu], [0, c1[1] - c1[3] + 0.03 * hu - t1 / 2, (c1[2] + t1) * w * 0.8, t1 / 2 + 0.03 * hu], { ch: 0.42, caps: 'bot' });
   };
   const bangs = (yb: number, w = 0.86, th = 0.035 * hu, cut = 'straight') => {
     const c = cs(P, P.hairY);
@@ -91,7 +107,7 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
       back(0.08 * hu, P.napeY + 0.02 * hu, P.hairY, 1.04, 0.2);
       add('fringe', 'head', 'hair', P.hairY - 0.08 * hu, P.hairY + 0.05 * hu, [0, P.zf + 0.01 * hu, P.hw * 0.8, 0.03 * hu], [0, P.zf - 0.02 * hu, P.hw * 0.86, 0.04 * hu], { ch: 0.45, caps: 'none', cut: 'curly' });
     } else if (st === 'bald') {
-      sides(0.014 * hu, P.earBot + 0.02 * hu, P.earTop + 0.12 * hu, P.zf - 0.25 * hu);
+      sides(0.014 * hu, P.earBot + 0.02 * hu, P.earTop + 0.12 * hu, P.zf - 0.25 * hu, 0, true);
       back(0.016 * hu, P.napeY, P.earTop + 0.1 * hu);
     }
   }
@@ -114,19 +130,22 @@ export function hairSegments(spec: Spec, P: Props, J: Joints): Seg[] {
       sides(0.026 * hu, P.earTop - 0.03 * hu, yHat + 0.015 * hu, P.zf - 0.2 * hu);
       back(0.03 * hu, P.napeY, yHat + 0.015 * hu);
     } else if (st === 'bald') {
-      sides(0.014 * hu, P.earBot + 0.02 * hu, P.earTop + 0.1 * hu, P.zf - 0.25 * hu);
+      sides(0.014 * hu, P.earBot + 0.02 * hu, P.earTop + 0.1 * hu, P.zf - 0.25 * hu, 0, true);
       back(0.016 * hu, P.napeY, P.earTop + 0.08 * hu);
     }
     const y0 = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' ? 0.13 : hat === 'toque' ? 0.1 : 0.15) * hu /* r9-humans: lower on the brow (was 0.15 / 0.12 / 0.2) */;
     if (hat === 'toque') {
       // BUSHED: a knit toque: a snug dome, a folded cuff band, and a pom-pom on the bobble kind
       // the crown has to clear the cranium's flat top (the skull is a prism): straight sides up to it, then the dome
-      const ring = enclose(P, cs(P, P.crown, th + 0.02 * hu, th + 0.022 * hu, -0.008 * hu), 0.012 * hu, 0.45);
+      const ring = enclose(P, (() => { const c = cs(P, P.crown, th + 0.02 * hu, th + 0.022 * hu, -0.008 * hu); c[2] *= 0.8; c[3] *= 0.82; return c; })(), 0.012 * hu, 0.45); // r9-humans: tapered to the domed skull (it was a straight cylinder)
       add('hatCrown', 'head', 'hat', y0 + 0.08 * hu, P.crown + 0.01 * hu, cs(P, y0 + 0.08 * hu, th + 0.012 * hu, th + 0.014 * hu), ring, { ch: 0.45, caps: 'none' });
       const tip: typeof ring = [ring[0], ring[1] - 0.03 * hu, ring[2] * 0.5, ring[3] * 0.52];
       add('hatCrown', 'head', 'hat', P.crown + 0.01 * hu, P.crown + 0.08 * hu, ring, tip, { ch: 0.5, caps: 'top' }); // r9-humans: lower (the dome adds the rest)
       add('hatCuff', 'head', 'hat2', y0 - 0.012 * hu, y0 + 0.1 * hu, cs(P, y0, th + 0.02 * hu, th + 0.022 * hu), cs(P, y0 + 0.1 * hu, th + 0.019 * hu, th + 0.021 * hu), { ch: 0.42, caps: 'none' });
-      if (spec.hat?.pom) add('pom', 'head', 'hat2', P.crown + 0.08 * hu, P.crown + 0.26 * hu, /* r9-humans: on the lower tip */ [0, P.hcz - 0.05 * hu, 0.09 * hu, 0.09 * hu], [0, P.hcz - 0.06 * hu, 0.075 * hu, 0.075 * hu], { ch: 0.5, dens: 1.4 });
+      if (spec.hat?.pom) { // r9-humans: a fluffy ball on the lower tip (it was a thin stub): swells out, then the dome rounds it off
+        add('pom', 'head', 'hat2', P.crown + 0.06 * hu, P.crown + 0.15 * hu, [0, P.hcz - 0.05 * hu, 0.08 * hu, 0.08 * hu], [0, P.hcz - 0.055 * hu, 0.145 * hu, 0.14 * hu], { ch: 0.5, dens: 1.4, caps: 'bot' });
+        add('pom', 'head', 'hat2', P.crown + 0.15 * hu, P.crown + 0.24 * hu, [0, P.hcz - 0.055 * hu, 0.145 * hu, 0.14 * hu], [0, P.hcz - 0.06 * hu, 0.11 * hu, 0.105 * hu], { ch: 0.5, dens: 1.4, caps: 'top' });
+      }
     } else if (hat === 'trapper') {
       // BUSHED: a hunting cap with fur-lined ear flaps down over the ears and a short visor
       add('hatCrown', 'head', 'hat', y0, P.crown + 0.02 * hu /* r9-humans: shallower (was 0.06) */, cs(P, y0, th + 0.018 * hu, th + 0.016 * hu), (() => { const c = cs(P, P.crown, th * 0.7, th * 0.7, -0.02 * hu); c[2] *= 0.72; c[3] *= 0.76; /* r9-humans: tapered */ return enclose(P, c, 0.012 * hu, 0.44); })(), { ch: 0.44, caps: 'top' });

@@ -19,7 +19,7 @@ const SIDE_K = qn('ggsides', 1);
 // r9-humans: points per cross-section by part (a superellipse through them; boxes with no chamfer stay boxes)
 const SIDES: Record<string, number> = {
   cranium: 16, jaw: 16, nose: 6, scalp: 16, hairCap: 16, hatCrown: 16, hatCuff: 16, brim: 20, visor: 14, beard: 12, stache: 8,
-  hipsLo: 16, hipsUp: 16, spine: 16, chestLo: 16, chestHi: 16, traps: 16, neck: 12, hairLong: 12, hairBack: 10, hairSide: 8,
+  hipsLo: 16, hipsUp: 16, spine: 16, chestLo: 16, chestHi: 16, traps: 16, neck: 12, hairLong: 12, hairBack: 10, hairSide: 16,
   uarm: 10, farm: 10, thigh: 12, calf: 12, shin: 10, foot: 10, toe: 10, palm: 6, fingers: 6, thumb: 6, ear: 6,
   tail: 10, bun: 12, pom: 10, flap: 8, bangs: 10, fringe: 10, // r9-humans: the nose is a 6-point wedge (a point in front)
 };

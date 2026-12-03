@@ -130,10 +130,14 @@ vec3 skyColor(vec3 d, float detail) {
         vec3 L = vec3(sin(uMoonPhase), 0.0, cos(uMoonPhase));
         float lit = smoothstep(-0.08, 0.12, dot(n, L));
         float maria = 0.72 + 0.28 * smoothstep(0.35, 0.7, skFbm(q * 2.2 + 4.0));
-        col = mix(col, vec3(0.012, 0.014, 0.022), 0.9) + vec3(0.95, 0.96, 1.0) * (lit * maria * 2.2 + 0.035) * uStars * (0.3 + 0.7 * detail);
+        // (r9-look, pixel art: no moon in the coarse reflection probe; the lake draws a crisp one itself)
+        float pm = uPaint > 0.5 ? detail : 0.3 + 0.7 * detail;
+        col = mix(col, vec3(0.012, 0.014, 0.022), 0.9 * pm / (0.3 + 0.7 * detail)) + vec3(0.95, 0.96, 1.0) * (lit * maria * 2.2 + 0.035) * uStars * pm;
       }
     }
-    col += (vec3(0.35, 0.42, 0.6) * pow(max(mm, 0.0), 300.0) * 0.5 * (0.4 + 0.6 * detail) + vec3(0.12, 0.15, 0.24) * pow(max(mm, 0.0), 24.0) * 0.12) * uStars * uMoonLit;
+    // the halo (r9-look, pixel art: a small tight ring of light, not a wide soft glow; none in the probe)
+    if (uPaint > 0.5) col += (vec3(0.35, 0.42, 0.6) * pow(max(mm, 0.0), 2200.0) * 0.55 + vec3(0.12, 0.15, 0.24) * pow(max(mm, 0.0), 160.0) * 0.06) * uStars * uMoonLit * detail;
+    else col += (vec3(0.35, 0.42, 0.6) * pow(max(mm, 0.0), 300.0) * 0.5 * (0.4 + 0.6 * detail) + vec3(0.12, 0.15, 0.24) * pow(max(mm, 0.0), 24.0) * 0.12) * uStars * uMoonLit;
     // aurora borealis: curtains of light in layers over the north, green below, violet above
     if (uAurora > 0.001 && y > 0.03) {
       vec3 acc = vec3(0.0);

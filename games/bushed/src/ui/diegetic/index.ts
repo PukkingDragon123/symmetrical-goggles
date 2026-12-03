@@ -27,7 +27,8 @@ const VIEW = { h: 360 };
 const texelAt = (cam: THREE.PerspectiveCamera, depth: number) => (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * depth) / Math.max(120, VIEW.h);
 const snap = (v: number, t: number) => Math.round(v / t) * t;
 function pxMat(tex: THREE.Texture): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ map: tex, color: 0xe8e4dc, transparent: true, alphaTest: 0.5, depthTest: false, depthWrite: false });
+  // depth written (the view's squashed depth): the look's ink-outline pass then sees paper here, not the world behind it
+  return new THREE.MeshBasicMaterial({ map: tex, color: 0xe8e4dc, transparent: false, alphaTest: 0.5, depthTest: false, depthWrite: true });
 }
 /** a torn paper ground in rows y0..y1 of a texel canvas: ragged top and right edges, foxed, the palette paper */
 function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: number, seed: number, tint: string): void {
@@ -39,7 +40,7 @@ function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: numbe
 }
 
 // ---------------------------------------------------------------------------------------------- slips
-const SCW = 184, SCH = 66;
+const SCW = 156, SCH = 66;
 interface Slip { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; t: number; dur: number; on: boolean; y: number; rot: number; seed: number; kind: SlipKind; h: number }
 
 export class Slips {
@@ -226,7 +227,7 @@ export class Tag {
 // What people say in the world: a small torn note of paper by the speaker, their name in red and the words in ink
 // (no text on a dark blur). One note per speaker (a new line replaces the old); two speakers' notes never overlap:
 // they stack, the lower one under the higher. A speaker behind you: the note waits at the edge on their side.
-const NCW = 172, NCH = 80;
+const NCW = 148, NCH = 66;
 type SpeechAt = THREE.Object3D | THREE.Vector3 | null;
 interface Note { mesh: THREE.Mesh; c: HTMLCanvasElement; tex: THREE.CanvasTexture; at: SpeechAt; lift: number; t: number; dur: number; on: boolean; a: number; used: number; seed: number; rot: number; nx: number; ny: number; ok: boolean }
 const byHeight = (p: Note, q: Note) => q.ny - p.ny;
@@ -260,13 +261,13 @@ export class SpeechNotes {
     const g = n.c.getContext('2d', { willReadFrequently: true })!;
     g.clearRect(0, 0, NCW, NCH);
     const x = 8, maxW = NCW - 18;
-    const all = pxLines(g, text, maxW), lines = all.slice(0, 4);
+    const all = pxLines(g, text, maxW), lines = all.slice(0, 3);
     const h = Math.min(NCH, 6 + (who ? 15 : 0) + lines.length * 15 + 5);
     n.used = h / NCH;
     tornPaper(g, NCW, 0, h, n.seed, PAL.paper);
     let y = 14;
     if (who) { const w = pxText(g, who, x, y, { color: PAL.red, max: maxW }); pxLine(g, x, y + 2, x + Math.min(w, 36), y + 2, PAL.red); y += 15; }
-    lines.forEach((ln, i) => { pxText(g, i === 3 && all.length > 4 ? ln.replace(/[\s.,;:]*$/, '') + '...' : ln, x, y); y += 15; });
+    lines.forEach((ln, i) => { pxText(g, i === 2 && all.length > 3 ? ln.replace(/[\s.,;:]*$/, '') + '...' : ln, x, y); y += 15; });
     crisp(n.c);
     n.tex.needsUpdate = true;
   }
