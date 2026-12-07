@@ -6,7 +6,7 @@ The Elder Guardian's eye set in a cage of guardian scales, like a conduit: a lat
 pale prismarine knobs at its corners, a teal guardian scale at each of the eight corners with an orange spike
 pointing out (the guardian's own spikes), and floating in the middle the elder guardian's own eye as vanilla draws
 it: a cube-ish eyeball, pale cream-grey with ridges, and on a card over the front its orange-red iris band round a dark
-rectangular pupil (the same eye as the Elder Guardian Eye item, examples/src/winterworks_icons16.py).
+rectangular pupil (the same eye as the Elder Guardian Eye item, examples/src/winterworks_icons32.py).
 
 Units are Minecraft pixels, density 2. The model's centre is the block's centre (0, 8, 0); the eye looks along +Z.
 

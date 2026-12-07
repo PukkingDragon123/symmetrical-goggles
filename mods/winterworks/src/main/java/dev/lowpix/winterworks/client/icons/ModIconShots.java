@@ -41,7 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * makes a flat creative world, shoots every page of every Winterworks creative tab, then opens chests holding each of our
  * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs; the
  * weapons, shields and elixirs show their 3D models), saves screenshots/winterworks_modicons_*.png and quits (the
- * committed ones are docs/screenshots/icons16_*.png).
+ * committed ones are docs/screenshots/icons32_*.png). GUI scale 2 (-Dwinterworks.modiconshots.gui=n), where a
+ * 32 x 32 icon is drawn pixel for pixel; -Dwinterworks.modiconshots.pairs=ours:vanilla,... shoots only those pairs.
  * Does nothing in normal play.
  */
 public final class ModIconShots {
@@ -51,21 +52,30 @@ public final class ModIconShots {
     private static final BlockPos CHEST = new BlockPos(0, -60, 2);
     /** Ours, then vanilla's counterpart ("+n" after an id: that many egg cracks). */
     private static final String[][] PAIRS = {
+            // 2D icons (32 x 32) beside vanilla's
+            {"raw_anglerfish", "cod"}, {"cooked_anglerfish", "cooked_cod"}, {"lionfish", "tropical_fish"},
+            {"cooked_lionfish", "cooked_salmon"}, {"raw_oyster", "beef"}, {"cooked_oyster", "cooked_beef"},
+            {"stew_of_eclipse", "beetroot_soup"}, {"end_bulb", "chorus_fruit"},
+            {"polar_bear_fur", "rabbit_hide"}, {"fur_coat", "leather_chestplate"}, {"fur_hood", "leather_helmet"},
+            {"fur_leggings", "leather_leggings"}, {"fur_boots", "leather_boots"}, {"turtle_shell_helmet", "turtle_helmet"},
+            {"iron_soul_bull_armor", "iron_horse_armor"}, {"golden_soul_bull_armor", "golden_horse_armor"},
+            {"diamond_soul_bull_armor", "diamond_horse_armor"}, {"turtle_shell_shard", "turtle_scute"},
+            {"guardian_scale", "armadillo_scute"}, {"shell_fragments", "nautilus_shell"}, {"shell_grit", "bone_meal"},
+            {"aqua_sea_glass", "prismarine_crystals"}, {"amber_sea_glass", "prismarine_shard"},
+            {"green_sea_glass", "emerald"}, {"white_sea_glass", "quartz"}, {"ambergris", "clay_ball"},
+            {"hexed_book", "enchanted_book"}, {"cursed_book", "book"},
+            {"wither_bone", "bone"}, {"mauler_fang", "pointed_dripstone"}, {"elder_guardian_eye", "spider_eye"},
+            {"angler_lure", "glow_berries"}, {"anglerfish_bucket", "cod_bucket"}, {"amber_shard", "amethyst_shard"},
+            {"obsidian_shard", "echo_shard"}, {"frost_crystal", "prismarine_crystals"}, {"icicle", "pointed_dripstone"},
+            {"icebreaker_horn", "goat_horn"}, {"heavy_shears", "shears"}, {"cobble_ball", "fire_charge"},
+            {"void_rod", "breeze_rod"}, {"monolith_eye", "ender_eye"}, {"monolith_crest", "heart_of_the_sea"},
+            {"monolith_plate", "netherite_scrap"}, {"end_pollen", "glowstone_dust"}, {"enderfly_wing", "phantom_membrane"},
+            {"amberwood_bloom", "torchflower"}, {"gilded_binding", "lead"}, {"withered_spearhead", "flint"},
+            // 3D in the slot
             {"fang_dagger", "iron_sword"}, {"withered_javelin", "trident"}, {"monolith_wand", "blaze_rod"},
             {"lionfish_dart", "arrow"}, {"obsidian_shield", "shield"}, {"monolith_bulwark", "shield"},
             {"snowball_launcher", "crossbow"}, {"end_glider", "elytra"}, {"soul_elixir", "honey_bottle"},
-            {"elixir_of_greed", "potion"}, {"cursed_book", "enchanted_book"}, {"hexed_book_lesser", "book"},
-            {"amber_shard", "amethyst_shard"}, {"obsidian_shard", "echo_shard"}, {"frost_crystal", "prismarine_crystals"},
-            {"icicle", "pointed_dripstone"}, {"icebreaker_horn", "goat_horn"}, {"heavy_shears", "shears"},
-            {"fur_coat", "leather_chestplate"}, {"polar_bear_fur", "leather"}, {"wither_bone", "bone"},
-            {"void_rod", "breeze_rod"}, {"monolith_eye", "ender_eye"}, {"end_pollen", "glowstone_dust"},
-            {"stew_of_eclipse", "beetroot_soup"}, {"enderfly_wing", "phantom_membrane"}, {"end_bulb", "chorus_fruit"},
-            {"monolith_crest", "heart_of_the_sea"},
-            {"elder_guardian_eye", "spider_eye"}, {"eye_of_the_ocean", "conduit"}, {"raw_anglerfish", "cod"},
-            {"lionfish", "tropical_fish"}, {"anglerfish_bucket", "cod_bucket"}, {"guardian_scale", "armadillo_scute"},
-            {"turtle_shell_helmet", "turtle_helmet"}, {"turtle_shell_shard", "turtle_scute"},
-            {"amber_sea_glass", "prismarine_shard"}, {"shell_grit", "bone_meal"}, {"mauler_fang", "pointed_dripstone"},
-            {"cobble_ball", "fire_charge"}, {"gilded_binding", "lead"}, {"withered_spearhead", "flint"},
+            {"elixir_of_greed", "potion"}, {"eye_of_the_ocean", "conduit"},
     };
     private static boolean created;
     private static int ticks, step;
@@ -84,21 +94,32 @@ public final class ModIconShots {
         });
         at(t += 10, () -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.options.guiScale().set(3);
+            mc.options.guiScale().set(Integer.getInteger("winterworks.modiconshots.gui", 2));
             mc.resizeDisplay();
             for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 6000",
                     "weather clear", "tp @s 0.5 -60 0.5 0 10"}) {
                 cmd(c);
             }
         });
-        t = tab(t, WWItems.TAB, "main");
-        t = tab(t, EndItems.TAB, "end");
-        if (OceanItems.READY) {
-            t = tab(t, OceanItems.TAB, "ocean");
+        // -Dwinterworks.modiconshots.pairs=ours:vanilla,...: only these pairs, no creative tabs (a quick sample)
+        String only = System.getProperty("winterworks.modiconshots.pairs", "");
+        String[][] wanted = PAIRS;
+        if (only.isEmpty()) {
+            t = tab(t, WWItems.TAB, "main");
+            t = tab(t, EndItems.TAB, "end");
+            if (OceanItems.READY) {
+                t = tab(t, OceanItems.TAB, "ocean");
+            }
+        } else {
+            String[] items = only.split(",");
+            wanted = new String[items.length][];
+            for (int i = 0; i < items.length; i++) {
+                wanted[i] = items[i].split(":");
+            }
         }
         // our icons beside vanilla's: a chest (4 pairs a row) and the inventory below it (4 pairs a row)
         List<String[]> pairs = new ArrayList<>();
-        for (String[] p : PAIRS) {
+        for (String[] p : wanted) {
             if (BuiltInRegistries.ITEM.containsKey(id(p[0].split("\\+")[0]))) {
                 pairs.add(p);
             }

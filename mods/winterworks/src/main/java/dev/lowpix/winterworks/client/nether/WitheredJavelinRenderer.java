@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * hands, on the ground and in item frames, its grip at the item origin and the blade up, posed by the item model's
  * display transforms (tools/data_weapons.py; while it is charged in third person the `winterworks:throwing` override
  * lays it over the shoulder, point forward). In slots it is the same 3D model laid on the diagonal (WeaponIcons#gui), hotter
- * with Soul Heat; its flat 16 x 16 icon (examples/src/winterworks_icons16.py) is the particle and fallback.
+ * with Soul Heat; its flat 32 x 32 icon (examples/src/winterworks_icons32.py) is the particle and fallback.
  *
  * <p>Two emissive passes over the model's glow layer: the blaze rod smoulders with a slow uneven flicker, and the soul
  * fire (the blade's edge and runes, the skull's eyes, the caged flame) burns brighter per Soul Heat stack, the caged

@@ -471,7 +471,7 @@ if __name__ == "__main__":
     ap.add_argument("--preview")
     a = ap.parse_args()
     build()
-    from winterworks_vanilla_icons import OWNED   # the 16 x 16 icons: winterworks_icons16.py draws those
+    from winterworks_vanilla_icons import OWNED   # the 32 x 32 icons: winterworks_icons32.py draws those
     for k, im in OUT.items():
         if f"textures/{k}.png" in OWNED:
             continue

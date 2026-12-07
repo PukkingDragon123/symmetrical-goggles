@@ -6,12 +6,12 @@ three-quarters and sized to fill the slot, in the GUI (client.weapons.WeaponIcon
 
 * `<name>.json`: `builtin/entity` with the display transforms that hold the 3D model, lit from the side in the GUI like
   a block (`gui_light: side`). Their `gui` transform is the identity: the renderer turns and fits the model itself.
-* `<name>_icon.json`: the flat 16 x 16 icon (`item/generated`, or `item/handheld` for the long ones), only the slot's
+* `<name>_icon.json`: the flat 32 x 32 icon (`item/generated`, or `item/handheld` for the long ones), only the slot's
   fallback while a 3D export is missing; its texture is also the item's particle.
 
 The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Obsidian Shield, the Snowball Launcher and
-the Lionfish Dart. The End Glider is gear, not a weapon (data_end_gear.py). The flat icons are 16 x 16
-(examples/src/winterworks_icons16.py); the javelin's Soul Heat shows on its 3D model. Charged in third person it is laid
+the Lionfish Dart. The End Glider is gear, not a weapon (data_end_gear.py). The flat icons are 32 x 32
+(examples/src/winterworks_icons32.py); the javelin's Soul Heat shows on its 3D model. Charged in third person it is laid
 over the shoulder, point forward (the `winterworks:throwing` override, as vanilla's trident_throwing).
 """
 import os

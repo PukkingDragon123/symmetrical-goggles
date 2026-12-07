@@ -1,5 +1,5 @@
 """Builds examples/lionfish_dart.json (the Lionfish Dart held in 3D, Winterworks Tides & Treasures, mods/winterworks/docs/
-ROUND_2.md section 2) and its 16 x 16 icon item/lionfish_dart.png.
+ROUND_2.md section 2) and its older icon item/lionfish_dart.png (now winterworks_icons32.py's).
 
     python examples/src/lionfish_dart.py                     # the spec and the icon (written into the mod)
     python examples/src/lionfish_dart.py --preview DIR       # also the icon at 8x in DIR

@@ -29,8 +29,8 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
   detail or fur; cubes may be rotated (any axis, any angle) to build beautiful advanced shapes; no odd stacked slabs
   or "stairs" of parts. Every texel shaded with intent (light from above, shaded undersides, edge highlights, fur
   strands, scales, scars). Eyes are painted flat on the face, never a separate eye block sticking out, unless this
-  file says otherwise. Item and block sprites are 16 x 16 vanilla-quality pixel art: clean silhouette, **never a black outline** (outline pixels, where
-  vanilla would have them, are a darker shade of the neighbouring colour), top-left light, no blur, no anti-aliasing, no noise soup.
+  file says otherwise. Item icons are 32 x 32 in Mojang's item style (section 10) and block sprites 16 x 16: clean silhouette, **never a black outline** (outline pixels
+  are a darker shade of the item's own colour), top-left light, no blur, no anti-aliasing, no noise soup.
 * Efficiency is a user requirement: nothing scans big areas each tick; heavy logic only near players; cache.
 * Registries: add what you need in the registry class of your area. If you touch a shared file
   (`winterworks.mixins.json`, tags, `tools/gen_data.py` areas, lang), add your lines without disturbing others'.
@@ -213,7 +213,7 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
 * No black outlines on any icon or sprite, anywhere.
 * No sawtooth, zigzag or row-of-triangles ("teeth saw") patterns or serrated trims on any model, texture or effect.
 * Bosses read as majestic, not creepy: stylised gem-like eyes, no fleshy or veiny details.
-* The vanilla icon pack is withdrawn. (Superseded by section 9: 16 x 16 in exact vanilla style.) ~~**Mod item icons are 32 x 32, detailed, original designs**~~ with a crisp
+* The vanilla icon pack is withdrawn. (Superseded by section 9, which section 10 supersedes in turn: 32 x 32 in Mojang's item style.) ~~**Mod item icons are 32 x 32, detailed, original designs**~~ with a crisp
   Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
   hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
   models in the inventory.
@@ -229,9 +229,11 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   surfacing and shard drops stay; hidden, vanilla's head and flippers tuck in). The Turtle Shell diving set keeps its
   construction, made of textured turtle ("a lot more like a turtle, a lot more textured"): real scutes (seams, raised
   bevels, growth rings, worn chips) in the vanilla turtle's greens, a cream plastron, olive and green skin scales,
-  prismarine only as small teal accents, no brass; its four icons are 16 x 16 originals in that look (section 9). See OCEAN_UPDATE.md sections 4 and 5.
+  prismarine only as small teal accents, no brass; its four icons are 32 x 32 originals in that look (section 10). See OCEAN_UPDATE.md sections 4 and 5.
 
 ## 9. Round 4: every icon 16 x 16 in exact vanilla style; weapons 3D in slots (owner: ICONS)
+
+(The 16 x 16 icons were rejected and are replaced by section 10's 32 x 32 icons. Everything else here stands: the 3D weapons and elixirs in slots, the Elder Guardian Eye, the books' animation.)
 
 The user's final direction (it overrides the 32 x 32 rule of sections 1.4 and 8): "Remake ALL icons in exact Minecraft
 style. Weapons etc. use 3D models. No slop, no lazy."
@@ -256,6 +258,31 @@ style. Weapons etc. use 3D models. No slop, no lazy."
   same eye (its texture and glow repainted: examples/src/eye_of_the_ocean.py, exported with `--texture-only`).
 * The Gucker Dust request was dropped (the Gucker and its drops are being removed in another change); the Pearl items
   and oysters are their owners'. Those textures are left as they are.
-* Tests: tests/test_winterworks_icons.py (`Icons16Test`: every item texture 16 px wide, the grids match the committed
-  textures and .mcmeta, small palettes, hard alpha, no black outline; the weapons draw `WeaponIcons.gui` in the GUI).
-  Screenshots: docs/screenshots/icons16_*.png (`-Dwinterworks.modiconshots=true`, client.icons.ModIconShots).
+* Tests and screenshots: see section 10.
+
+## 10. Round 5: 32 x 32 icons in Mojang's item style (owner: ICONS)
+
+The user on the 16 x 16 icons: "items still look very weird, a little higher res and Mojang style; this feels like a
+3-year-old drew it." Every 2D item icon is redrawn at **32 x 32**, with the craft of Mojang's item artists (vanilla 1.21
+was studied for technique only; no vanilla pixel is copied or shipped).
+
+* **How they are drawn**: `examples/src/winterworks_icons32.py`, on the small painter in `examples/src/icon32_kit.py`.
+  Each icon is built the way an item artist works: a bold silhouette angled like vanilla's tools and food, flat parts,
+  then light. Every material has its own ramp of 4-5 tones plus an outline and a highlight, hue-shifted in OKLCH (cooler,
+  more violet shadows; warmer, yellower highlights). Each part is shaded as a form (dome, slab, tube, flat face or cut
+  facets) from one top-left light, so there is no pillow shading; see-through materials (amber, ice, sea glass, liquids)
+  gather the light on the far side. The 1 px outline is the darkest shade of the part's own ramp, never black (no
+  silhouette pixel has a luma under 48), and it breaks to a lighter tone on edges facing the light; a part over another
+  gets an inner outline. Metal, gems and glass get crisp specular pixels. Texture is drawn as deliberate marks (fur
+  locks, scute seams, rings, ridges, rays), never noise, random dithering or single-pixel speckle, and the recipes use
+  no randomness. A last pass merges lone shading pixels into their neighbours.
+* **Which icons**: all 67 flat item textures (foods and meats, fur and turtle armour, Soul Bull armour, shells, sea glass,
+  books, mob drops and the End's items, plus the particle and fallback textures of the 3D weapons and elixirs). The books
+  keep their 8-frame emblem glow. Not redrawn: the Nautilus Horn, the whale lure, angler light and spotlight (other
+  areas'), block items, and the Amberwood wood set (vanilla's oak recoloured).
+* **Kept from section 9**: weapons, shields, the launcher, the glider and the elixirs draw their 3D models in slots; the
+  Elder Guardian Eye.
+* Tests: tests/test_winterworks_icons.py (`Icons32Test`: every item texture 32 px wide outside the list above, the
+  recipes match the committed textures and .mcmeta, hard alpha, at most 36 colours, no black or near-black outline, no
+  single-pixel speckle, no randomness). Screenshots: docs/screenshots/icons32_*.png (`-Dwinterworks.modiconshots=true`,
+  client.icons.ModIconShots; ours beside vanilla's at GUI scale 2, where a 32 x 32 icon is drawn pixel for pixel).
