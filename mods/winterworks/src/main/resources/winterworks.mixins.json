@@ -59,6 +59,7 @@
     "StructurePieceAccessor",
     "FortressCommanderMixin",
     "RegistryAliasMixin",
+    "eagle.BrushItemEagleMixin",
     "harvester.BlockStateLightAccessor",
     "harvester.PlantAnimateTickMixin",
     "harvester.PlantDefenceMixin",
@@ -106,6 +107,8 @@
     "client.JavelinMinecraftMixin",
     "client.JavelinHandMixin",
     "client.JavelinPoseMixin",
+    "client.eagle.GloveHandRendererMixin",
+    "client.eagle.GloveArmPoseMixin",
     "harvester.client.SnifferSneezeModelMixin",
     "harvester.client.SpriteSourcesAccessor"
   ],

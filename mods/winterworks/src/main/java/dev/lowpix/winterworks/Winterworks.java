@@ -73,6 +73,8 @@ public final class Winterworks implements ModInitializer {
         // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester", the Amber Age plants and sniffers)
         dev.lowpix.winterworks.harvester.HarvesterFeature.init();
         // ---- end 0.4 fixes: Harvester
+        // ---- Feathers & Flight: eagles (docs/feathers/EAGLES.md)
+        dev.lowpix.winterworks.eagle.EagleFeature.init();
         FabricBrewingRecipeRegistryBuilder.BUILD.register(b -> {
             b.addMix(Potions.AWKWARD, WWItems.ICEBREAKER_HORN, WWEffects.RAMMING_POTION);
             b.addMix(WWEffects.RAMMING_POTION, Items.REDSTONE, WWEffects.LONG_RAMMING_POTION);

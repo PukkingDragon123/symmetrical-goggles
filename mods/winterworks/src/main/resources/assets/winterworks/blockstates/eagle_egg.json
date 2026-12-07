@@ -1,0 +1,76 @@
+{
+  "variants": {
+    "eggs=1": [
+      {
+        "model": "winterworks:block/eagle_egg_1",
+        "y": 0
+      },
+      {
+        "model": "winterworks:block/eagle_egg_1",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/eagle_egg_1",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/eagle_egg_1",
+        "y": 270
+      }
+    ],
+    "eggs=2": [
+      {
+        "model": "winterworks:block/eagle_egg_2",
+        "y": 0
+      },
+      {
+        "model": "winterworks:block/eagle_egg_2",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/eagle_egg_2",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/eagle_egg_2",
+        "y": 270
+      }
+    ],
+    "eggs=3": [
+      {
+        "model": "winterworks:block/eagle_egg_3",
+        "y": 0
+      },
+      {
+        "model": "winterworks:block/eagle_egg_3",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/eagle_egg_3",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/eagle_egg_3",
+        "y": 270
+      }
+    ],
+    "eggs=4": [
+      {
+        "model": "winterworks:block/eagle_egg_4",
+        "y": 0
+      },
+      {
+        "model": "winterworks:block/eagle_egg_4",
+        "y": 90
+      },
+      {
+        "model": "winterworks:block/eagle_egg_4",
+        "y": 180
+      },
+      {
+        "model": "winterworks:block/eagle_egg_4",
+        "y": 270
+      }
+    ]
+  }
+}

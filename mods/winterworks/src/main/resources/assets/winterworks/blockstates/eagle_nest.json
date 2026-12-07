@@ -1,0 +1,117 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "winterworks:block/eagle_nest"
+      }
+    },
+    {
+      "when": {
+        "eggs": "1",
+        "hatch": "0"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_1_0"
+      }
+    },
+    {
+      "when": {
+        "eggs": "1",
+        "hatch": "1"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_1_1"
+      }
+    },
+    {
+      "when": {
+        "eggs": "1",
+        "hatch": "2"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_1_2"
+      }
+    },
+    {
+      "when": {
+        "eggs": "2",
+        "hatch": "0"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_2_0"
+      }
+    },
+    {
+      "when": {
+        "eggs": "2",
+        "hatch": "1"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_2_1"
+      }
+    },
+    {
+      "when": {
+        "eggs": "2",
+        "hatch": "2"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_2_2"
+      }
+    },
+    {
+      "when": {
+        "eggs": "3",
+        "hatch": "0"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_3_0"
+      }
+    },
+    {
+      "when": {
+        "eggs": "3",
+        "hatch": "1"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_3_1"
+      }
+    },
+    {
+      "when": {
+        "eggs": "3",
+        "hatch": "2"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_3_2"
+      }
+    },
+    {
+      "when": {
+        "eggs": "4",
+        "hatch": "0"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_4_0"
+      }
+    },
+    {
+      "when": {
+        "eggs": "4",
+        "hatch": "1"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_4_1"
+      }
+    },
+    {
+      "when": {
+        "eggs": "4",
+        "hatch": "2"
+      },
+      "apply": {
+        "model": "winterworks:block/eagle_nest_eggs_4_2"
+      }
+    }
+  ]
+}

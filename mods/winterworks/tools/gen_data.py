@@ -450,6 +450,7 @@ def areas():
     for name in ("data_cold", "data_boss", "data_bear", "data_dagger", "data_archaeology", "data_amber", "data_golem", "data_hex", "data_curses", "data_nether",
                  "data_end_world", "data_end_mobs", "data_end_gear", "data_end_boss", "data_end_meteor",
                  "data_soulbull", "data_harvester", "data_rails", "data_weapons",
+                 "data_eagle",
                  "data_icons"):     # last: our 2D icons as vanilla's restyled (they replace models written above)
         importlib.import_module(name).run(Ctx)
 
