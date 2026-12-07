@@ -72,7 +72,7 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
      from our own mobs' models and colours: the Enderfly's lavender wing, the Icebreaker's pale spiral horn, the Frost
      Mauler's ivory fang. The fur armour is our own design (thick white fur with bone toggles and leather straps),
      not vanilla armour recoloured.
-     docs/screenshots/icons32_sample.png is the approved sample.
+     (Its screenshots were replaced by section 12's docs/screenshots/icons_mc_*.png.)
    * **Recoloured variants only for the Amberwood wood set** (vanilla's oak set in another wood): the boat, chest boat,
      sign, hanging sign and door icons and the door and trapdoor block textures, recoloured by vanilla's own
      `paletted_permutations` atlas source as the atlas is built (a palette key of vanilla colour values and our palette
@@ -89,7 +89,7 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
    * Not ours: the elixirs (their owner restores their first design), weapon icons, the javelin, spearhead and Gilded
      Binding. `tools/data_icons.py` writes our atlas entries and item models last in gen_data.py, keeping every other
      area's atlas sources; the older art scripts still draw their old icons for their previews but no longer write them.
-     In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/mod_icons_*.png.
+     In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/icons_mc_*.png (section 12).
 
 ## 2. 3D weapons (owner: WEAPONS)
 
@@ -246,8 +246,7 @@ was studied for technique only; no vanilla pixel is copied or shipped).
 * **Kept from section 9**: weapons, shields, the launcher, the glider and the elixirs draw their 3D models in slots.
 * Tests: tests/test_winterworks_icons.py (`Icons32Test`: every item texture 32 px wide outside the list above, the
   recipes match the committed textures and .mcmeta, hard alpha, at most 36 colours, no black or near-black outline, no
-  single-pixel speckle, no randomness). Screenshots: docs/screenshots/icons32_*.png (`-Dwinterworks.modiconshots=true`,
-  client.icons.ModIconShots; ours beside vanilla's at GUI scale 2, where a 32 x 32 icon is drawn pixel for pixel).
+  single-pixel speckle, no randomness). Screenshots: replaced by section 12's docs/screenshots/icons_mc_*.png.
 
 ## 11. Round 5: blocks (owner: BLOCKS)
 
