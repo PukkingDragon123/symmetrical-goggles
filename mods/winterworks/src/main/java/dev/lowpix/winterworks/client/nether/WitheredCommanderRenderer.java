@@ -19,7 +19,8 @@ import net.minecraft.util.Mth;
 /**
  * The Withered Commander: a skeleton renderer (walk, attack swing, the arms-up pose, vanilla riding, armour layers, the
  * held item) at 1.4 x a skeleton (a Wither Skeleton is 1.2), with {@link WitheredCommanderModel} and its texture, the
- * ember eyes full-bright with a slow flicker, and the spin of its sweep. Its spear is the main-hand item.
+ * soul fire (its eyes, the soul in its ribs and the cracks it shines through, the wisp over its skull) full-bright with
+ * a slow flicker, and the spin of its sweep. Its spear is the main-hand item.
  */
 public class WitheredCommanderRenderer extends SkeletonRenderer<WitheredCommander> {
     public static final float SCALE = 1.4f;
@@ -52,7 +53,7 @@ public class WitheredCommanderRenderer extends SkeletonRenderer<WitheredCommande
         }
     }
 
-    /** The ember eyes, full-bright, flickering a little. */
+    /** The soul fire, full-bright (added over the scene, so the wisp is faint and see-through), flickering a little. */
     static class GlowLayer extends RenderLayer<WitheredCommander, SkeletonModel<WitheredCommander>> {
         GlowLayer(RenderLayerParent<WitheredCommander, SkeletonModel<WitheredCommander>> parent) {
             super(parent);

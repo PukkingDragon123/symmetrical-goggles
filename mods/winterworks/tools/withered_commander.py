@@ -1,9 +1,14 @@
-"""The Withered Commander, v3: a vanilla skeleton model with a few extra cubes, the way the Piglin Brute adds to the piglin.
+"""The Withered Commander, v4: a vanilla skeleton model with a few extra cubes, the way the Piglin Brute adds to the piglin.
+
+A wither skeleton soldier with a soul trapped in it and no armour: bare charcoal bones (cracked and scarred), soul-fire
+eyes, a soul burning in the ribcage that leaks through the cracks in its ribs, a faint soul-flame wisp over the skull,
+tattered soul-wrap on the forearms, a cracked horn-like brow ridge, a broken rib, and one piece of gold: a thin circlet.
 
 The geometry lives in Java (client.nether.WitheredCommanderModel#createBodyLayer: HumanoidModel.createMesh plus the
-skeleton's 2 x 12 x 2 limbs, and nine extra cubes); PARTS below mirrors it for the Blockbench file. This script draws
-its 64 x 64 texture in vanilla mob-texture style (flat tone ramps, light from the top, no noise, no outlines; original
-pixels, not Mojang's), the glow texture (its ember eyes) and writes blockbench/withered_commander.bbmodel.
+skeleton's 2 x 12 x 2 limbs and its extra cubes); PARTS below mirrors it for the Blockbench file. This script draws its
+64 x 64 texture in vanilla mob-texture style (flat tone ramps, light from the top, no noise, no outlines; original
+pixels, not Mojang's), the glow texture (eyes, soul, wisp: drawn full-bright) and writes
+blockbench/withered_commander.bbmodel.
 
     python3 mods/winterworks/tools/withered_commander.py [--preview out/commander_tex_x8.png]
 """
@@ -26,14 +31,15 @@ BBMODEL = os.path.join(MOD, "blockbench", "withered_commander.bbmodel")
 BONE = [(20, 19, 18), (30, 29, 28), (42, 40, 38), (56, 53, 51), (72, 69, 66), (90, 86, 82)]
 CRACK = (9, 8, 8)
 VOID = (7, 5, 6)
-# blackened netherite: violet-brown greys
-NETH = [(26, 21, 26), (38, 31, 37), (52, 43, 50), (68, 57, 65), (88, 76, 84)]
 GOLD = [(104, 56, 10), (158, 96, 16), (208, 144, 26), (238, 192, 54), (255, 234, 124)]
-RED = [(38, 8, 11), (60, 13, 17), (84, 19, 23), (110, 29, 31), (136, 42, 39)]
-LEATHER = [(30, 19, 14), (46, 30, 21)]
-GEM = [(120, 20, 22), (196, 58, 48)]
-# the ember eyes (also drawn full-bright by the glow layer)
-EMBER = {"r": (178, 52, 14), "e": (255, 150, 40)}
+# soul fire: deep teal -> near-white (glows)
+SOUL = [(8, 52, 60), (14, 102, 112), (32, 160, 170), (96, 222, 228), (200, 255, 255)]
+# the faint wisp over the skull (glow only: added over the scene)
+WISP = {"x": (8, 58, 66), "X": (18, 112, 122), "W": (52, 176, 186)}
+# soul-wrap: grave cloth gone dark and cold
+WRAP = [(20, 25, 29), (30, 37, 42), (42, 51, 57), (56, 67, 73)]
+# the eyes (glow)
+EYE = {"e": (140, 245, 250), "r": (32, 160, 170)}
 
 # ------------------------------------------------------------------------------------------------ geometry
 # (name, parent, pivot relative to the parent, rotation (rad), cubes: (u, v, x, y, z, w, h, d, inflate, mirror))
@@ -41,17 +47,19 @@ EMBER = {"r": (178, 52, 14), "e": (255, 150, 40)}
 PARTS = [
     ("head", None, (0, 0, 0), (0, 0, 0), [(0, 0, -4, -8, -4, 8, 8, 8, 0.0, False)]),
     ("hat", None, (0, 0, 0), (0, 0, 0), [(32, 0, -4, -8, -4, 8, 8, 8, 0.5, False)]),
-    ("crest", "head", (0, 0, 0), (0, 0, 0), [(52, 32, -1, -7, -5, 2, 2, 1, 0.0, False)]),
+    ("right_brow", "head", (-0.5, -4.5, -4.5), (0, 0, 0.2), [(0, 32, -3, -0.5, -0.5, 3, 1, 1, 0.0, False)]),
+    ("left_brow", "head", (0.5, -4.5, -4.5), (0, 0, -0.2), [(8, 32, 0, -0.5, -0.5, 4, 1, 1, 0.0, False)]),
+    ("wisp", "head", (0, -8, 0), (0, 0, 0), [(32, 32, -3, -8, 0, 6, 8, 0, 0.0, False),
+                                             (44, 32, 0, -8, -3, 0, 8, 6, 0.0, False)]),
     ("body", None, (0, 0, 0), (0, 0, 0), [(16, 16, -4, 0, -2, 8, 12, 4, 0.0, False)]),
-    ("cuirass", "body", (0, 0, 0), (0, 0, 0), [(0, 32, -4, 0, -2, 8, 9, 4, 0.45, False)]),
-    ("tabard", "body", (0, 8.5, -2.5), (0, 0, 0), [(20, 45, -2.5, 0, -1, 5, 9, 1, 0.0, False)]),
-    ("cape", "body", (0, 0, 2.45), (0.08, 0, 0), [(0, 45, -4.5, 0, 0, 9, 17, 1, 0.0, False)]),
+    ("soul", "body", (0, 0, 0), (0, 0, 0), [(0, 36, -2.5, 1, -1.5, 5, 6, 3, 0.0, False)]),
+    ("broken_rib", "body", (-3.5, 5.5, -1), (0, -0.55, -0.35), [(20, 32, -3, -0.5, -0.5, 3, 1, 1, 0.0, False)]),
     ("right_arm", None, (-5, 2, 0), (0, 0, 0), [(40, 16, -1, -2, -1, 2, 12, 2, 0.0, False)]),
-    ("right_pauldron", "right_arm", (0, 0, 0), (0, 0, 0), [(24, 32, -3, -3, -2.5, 5, 4, 5, 0.0, False)]),
-    ("right_vambrace", "right_arm", (0, 0, 0), (0, 0, 0), [(44, 32, -1, 4, -1, 2, 5, 2, 0.3, False)]),
+    ("right_wrap", "right_arm", (0, 0, 0), (0, 0, 0), [(16, 36, -1, 5, -1, 2, 4, 2, 0.25, False)]),
+    ("right_wrap_tail", "right_arm", (-1.3, 7, 0), (0, 0, 0), [(24, 36, 0, 0, -0.5, 0, 5, 1, 0.0, False)]),
     ("left_arm", None, (5, 2, 0), (0, 0, 0), [(40, 16, -1, -2, -1, 2, 12, 2, 0.0, True)]),
-    ("left_pauldron", "left_arm", (0, 0, 0), (0, 0, 0), [(24, 32, -2, -3, -2.5, 5, 4, 5, 0.0, True)]),
-    ("left_vambrace", "left_arm", (0, 0, 0), (0, 0, 0), [(44, 32, -1, 4, -1, 2, 5, 2, 0.3, True)]),
+    ("left_wrap", "left_arm", (0, 0, 0), (0, 0, 0), [(16, 36, -1, 5, -1, 2, 4, 2, 0.25, True)]),
+    ("left_wrap_tail", "left_arm", (1.3, 7, 0), (0, 0, 0), [(24, 36, 0, 0, -0.5, 0, 5, 1, 0.0, True)]),
     ("right_leg", None, (-2, 12, 0), (0, 0, 0), [(0, 16, -1, 0, -1, 2, 12, 2, 0.0, False)]),
     ("left_leg", None, (2, 12, 0), (0, 0, 0), [(0, 16, -1, 0, -1, 2, 12, 2, 0.0, True)]),
 ]
@@ -77,12 +85,17 @@ class Canvas:
         if glow:
             self.glow.putpixel((x, y), tuple(c) + (255,))
 
-    def rect(self, r, fn):
+    def glow_only(self, x, y, c):
+        """Drawn only by the full-bright glow layer (the base texture stays clear there)."""
+        self.img.putpixel((x, y), (0, 0, 0, 0))
+        self.glow.putpixel((x, y), tuple(c) + (255,))
+
+    def rect(self, r, fn, glow=False):
         """fn(col, row, w, h) -> colour (or None for clear) for every texel of a face."""
         x0, y0, w, h = r
         for j in range(h):
             for i in range(w):
-                self.px(x0 + i, y0 + j, fn(i, j, w, h))
+                self.px(x0 + i, y0 + j, fn(i, j, w, h), glow)
 
     def fill(self, r, c):
         self.rect(r, lambda i, j, w, h: c)
@@ -91,20 +104,19 @@ class Canvas:
         x0, y0, w, h = r
         for j, row in enumerate(rows):
             for i, ch in enumerate(row.split()):
-                if ch in EMBER:
-                    self.px(x0 + i, y0 + j, EMBER[ch], glow=True)
+                if ch in EYE:
+                    self.px(x0 + i, y0 + j, EYE[ch], glow=True)
                 else:
                     self.px(x0 + i, y0 + j, legend[ch])
 
-    def cracks(self, r, pts, ramp, base_of):
+    def cracks(self, r, pts, base_of):
         """Scars and cracks: a dark groove with its lower lip catching the light (one tone up), never an outline."""
         x0, y0, w, h = r
         for (i, j) in pts:
-            self.px(x0 + i, y0 + j, CRACK if ramp is BONE else ramp[0])
+            self.px(x0 + i, y0 + j, CRACK)
         for (i, j) in pts:
             if j + 1 < h and (i, j + 1) not in pts:
-                t = min(base_of(i, j + 1) + 1, len(ramp) - 1)
-                self.px(x0 + i, y0 + j + 1, ramp[t])
+                self.px(x0 + i, y0 + j + 1, clamp(base_of(i, j + 1) + 1, BONE))
 
 
 def clamp(t, ramp):
@@ -114,9 +126,9 @@ def clamp(t, ramp):
 # ------------------------------------------------------------------------------------------------ painting
 def paint_head(cv):
     f = faces(0, 0, 8, 8, 8)
-    B = {"h": BONE[5], "l": BONE[4], "m": BONE[3], "d": BONE[2], "k": BONE[1], "v": VOID, "c": CRACK}
-    # The face: a plain wither-skeleton skull. Square sockets with ember eyes painted flat, a small nasal hole, a plain
-    # mouth slot (no teeth), and a scar from the crown down over its right eye to the jaw.
+    B = {"h": BONE[5], "l": BONE[4], "m": BONE[3], "d": BONE[2], "k": BONE[1], "v": VOID}
+    # The face: a plain wither-skeleton skull. Square sockets with soul-fire eyes painted flat, a small nasal hole, a
+    # plain mouth slot (no teeth), and a scar from the crown down over its right eye to the jaw.
     cv.grid(f["front"], [
         "l h h h h h h l",
         "m l l l l l l m",
@@ -128,7 +140,7 @@ def paint_head(cv):
         "d m m m m m m d",
     ], B)
     tone = {0: 5, 1: 4, 2: 3, 3: 2, 4: 3, 5: 4, 6: 3, 7: 2}
-    cv.cracks(f["front"], [(3, 0), (2, 1), (1, 3), (1, 6), (0, 7)], BONE, lambda i, j: tone[j])
+    cv.cracks(f["front"], [(3, 0), (2, 1), (1, 3), (1, 6), (0, 7)], lambda i, j: tone[j])
 
     def side(lit_front):
         def fn(i, j, w, h):
@@ -140,21 +152,21 @@ def paint_head(cv):
         return fn
 
     cv.rect(f["right"], side(True))
-    cv.cracks(f["right"], [(5, 1), (4, 2), (4, 3), (3, 4)], BONE, lambda i, j: 3)
+    cv.cracks(f["right"], [(5, 1), (4, 2), (4, 3), (3, 4)], lambda i, j: 3)
     cv.px(f["right"][0] + 2, f["right"][1] + 5, BONE[1])   # the ear hole
     cv.rect(f["left"], side(False))
-    cv.cracks(f["left"], [(2, 2), (3, 2), (3, 3)], BONE, lambda i, j: 3)
+    cv.cracks(f["left"], [(2, 2), (3, 2), (3, 3)], lambda i, j: 3)
     cv.px(f["left"][0] + 5, f["left"][1] + 5, BONE[1])
     cv.rect(f["back"], lambda i, j, w, h: BONE[{0: 3, 7: 1}.get(j, 2)])
-    cv.cracks(f["back"], [(2, 1), (2, 2), (3, 3), (5, 4), (5, 5)], BONE, lambda i, j: 2)
+    cv.cracks(f["back"], [(2, 1), (2, 2), (3, 3), (5, 4), (5, 5)], lambda i, j: 2)
     cv.rect(f["top"], lambda i, j, w, h: BONE[4] if j >= 2 else BONE[3])
-    # the skull scar runs on over the crown from the forehead (front edge, the entity's right)
-    cv.cracks(f["top"], [(3, 7), (4, 6), (4, 5), (5, 4), (5, 3)], BONE, lambda i, j: 4 if j >= 2 else 3)
+    # the skull scar runs on over the crown from the forehead
+    cv.cracks(f["top"], [(3, 7), (4, 6), (4, 5), (5, 4), (5, 3)], lambda i, j: 4 if j >= 2 else 3)
     cv.fill(f["bottom"], BONE[1])
 
 
 def paint_circlet(cv):
-    """The hat layer: clear but for a thin gold circlet round the brow."""
+    """The hat layer: clear but for its one piece of gold, a thin circlet round the brow with a small point in front."""
     f = faces(32, 0, 8, 8, 8)
     for k in ("top", "bottom", "right", "front", "left", "back"):
         cv.fill(f[k], None)
@@ -162,16 +174,27 @@ def paint_circlet(cv):
         x0, y0, w, h = f[k]
         for i in range(w):
             lit = k in ("front", "right")
-            c = GOLD[4] if k == "front" and i in (1, 6) else GOLD[3] if lit else GOLD[2]
+            c = GOLD[4] if k == "front" and i in (3, 4) else GOLD[3] if lit else GOLD[2]
             cv.px(x0 + i, y0 + 2, GOLD[1] if i % 4 == 3 and k != "front" else c)
-    # the crest: a garnet set in the circlet over the brow
-    c = faces(52, 32, 2, 2, 1)
-    cv.grid(c["front"], ["G g", "g g"], {"g": GEM[0], "G": GEM[1]})
-    cv.fill(c["top"], GOLD[4])
-    cv.fill(c["bottom"], GOLD[1])
-    cv.fill(c["right"], GOLD[2])
-    cv.fill(c["left"], GOLD[1])
-    cv.fill(c["back"], GOLD[1])
+    x0, y0, _, _ = f["front"]
+    cv.px(x0 + 3, y0 + 1, GOLD[4])
+    cv.px(x0 + 4, y0 + 1, GOLD[3])
+
+
+def paint_brows(cv):
+    """The brow ridge: two heavy bone ledges over the sockets, the right one cracked and broken short."""
+    for (u, w, cracked) in ((0, 3, True), (8, 4, False)):
+        f = faces(u, 32, w, 1, 1)
+        cv.fill(f["top"], BONE[5])
+        cv.rect(f["front"], lambda i, j, ww, hh: BONE[4])
+        cv.fill(f["right"], BONE[3])
+        cv.fill(f["left"], BONE[2])
+        cv.fill(f["back"], BONE[2])
+        cv.fill(f["bottom"], BONE[1])
+        if cracked:
+            cv.px(f["front"][0] + 1, f["front"][1], CRACK)
+            cv.px(f["top"][0] + 1, f["top"][1], BONE[3])
+            cv.px(f["right"][0], f["right"][1], BONE[2])   # the broken end
 
 
 def paint_limb(cv, u, v, leg):
@@ -183,7 +206,7 @@ def paint_limb(cv, u, v, leg):
         def fn(i, j, w, h, a=a, b=b):
             t = a if i == 0 else b
             if j <= 1:
-                t += 1 if leg else 0
+                t += 1
             if j == joint:
                 t += 1   # the knob of the elbow or knee
             if j == joint + 1:
@@ -192,173 +215,154 @@ def paint_limb(cv, u, v, leg):
                 t -= 1   # wrist and hand, ankle and foot
             return clamp(t, BONE)
         cv.rect(f[k], fn)
-    cv.cracks(f["front"], [(1, 2), (0, 3)] if not leg else [(1, 8), (1, 9)], BONE, lambda i, j: 2)
-    cv.cracks(f["right"], [(0, 8)] if not leg else [(0, 2), (1, 3)], BONE, lambda i, j: 2)
-    cv.cracks(f["back"], [(1, 7)], BONE, lambda i, j: 1)
+    cv.cracks(f["front"], [(1, 2), (0, 3)] if not leg else [(1, 8), (1, 9)], lambda i, j: 2)
+    cv.cracks(f["right"], [(0, 3)] if not leg else [(0, 2), (1, 3)], lambda i, j: 2)
+    cv.cracks(f["back"], [(1, 7)], lambda i, j: 1)
     cv.fill(f["top"], BONE[3])
     cv.fill(f["bottom"], BONE[1])
 
 
+RIB_ROWS = {0: 4, 1: 4, 3: 3, 5: 3, 7: 2}   # row: tone (0 is the collarbones)
+GLOW_CRACKS = {"front": [(5, 3), (2, 5)], "left": [(1, 3)], "back": [(6, 5)]}   # soul light through the ribs
+
+
 def paint_body(cv):
-    """The torso: solid under the cuirass, then the spine and the pelvis with the air between."""
+    """The ribcage with the air between its ribs (the soul inside shows through), the spine and the pelvis."""
     f = faces(16, 16, 8, 12, 4)
 
-    def front(i, j, w, h, base=0):
-        if j <= 8:
-            return BONE[1]
-        if j == 9:
-            return BONE[3 + base] if i == 3 else BONE[2 + base] if i == 4 else None
-        t = 3 if j == 10 else 2
-        if i in (0, w - 1):
-            t -= 1
-        return BONE[t + base]
+    def front(i, j, w, h):
+        if j in RIB_ROWS:
+            if j == 7 and i in (0, 3, 4, w - 1):
+                return None   # the floating ribs
+            t = RIB_ROWS[j] - (1 if i in (0, w - 1) else 0)
+            return BONE[t]
+        if j <= 6 and i in (3, 4):
+            return BONE[3 if i == 3 else 2]   # the sternum
+        if j >= 10:
+            return BONE[(3 if j == 10 else 2) - (1 if i in (0, w - 1) else 0)]   # the pelvis
+        return None
+
+    def side(i, j, w, h):
+        if j in RIB_ROWS:
+            return BONE[RIB_ROWS[j] - 1]
+        if j >= 10:
+            return BONE[2 if j == 10 else 1]
+        return None
+
+    def back(i, j, w, h):
+        if i in (3, 4):
+            return BONE[2 if i == 3 else 1]   # the spine
+        if j in RIB_ROWS:
+            return BONE[RIB_ROWS[j] - 1]
+        if j >= 10:
+            return BONE[2 if j == 10 else 1]
+        return None
 
     cv.rect(f["front"], front)
-    cv.rect(f["back"], lambda i, j, w, h: front(i, j, w, h, -1))
-    cv.rect(f["right"], lambda i, j, w, h: BONE[1] if j <= 8 else None if j == 9 else BONE[2 if j == 10 else 1])
-    cv.rect(f["left"], lambda i, j, w, h: BONE[1] if j <= 8 else None if j == 9 else BONE[1 if j == 10 else 0])
-    cv.cracks(f["front"], [(5, 10)], BONE, lambda i, j: 2)
-    cv.fill(f["top"], BONE[1])
-    cv.fill(f["bottom"], BONE[0])
+    cv.rect(f["right"], side)
+    cv.rect(f["left"], side)
+    cv.rect(f["back"], back)
+    cv.px(f["front"][0], f["front"][1] + 5, None)            # the broken rib's stump stands out of the cage here
+    cv.px(f["right"][0] + 3, f["right"][1] + 5, None)
+    for k, pts in GLOW_CRACKS.items():
+        for (i, j) in pts:
+            cv.px(f[k][0] + i, f[k][1] + j, SOUL[3], glow=True)
+    cv.fill(f["top"], BONE[2])
+    cv.fill(f["bottom"], BONE[1])
 
 
-def paint_cuirass(cv):
-    f = faces(0, 32, 8, 9, 4)
-    row_tone = {1: 3, 2: 3, 3: 2, 4: 1, 5: 2, 6: 1}
+def paint_soul(cv):
+    """The soul in the ribcage: a teal fire, brightest at its heart."""
+    f = faces(0, 36, 5, 6, 3)
 
-    def plate(off):
-        def fn(i, j, w, h):
-            if j == 0:
-                return GOLD[3 + min(off, 0)] if 0 < i < w - 1 else GOLD[2 + min(off, 0)]
-            if j == 7:
-                return GOLD[3 + min(off, 0)] if 0 < i < w - 1 else GOLD[2 + min(off, 0)]
-            if j == 8:
-                return LEATHER[1 if off == 0 else 0]
-            t = row_tone[j] + off
-            if i in (0, w - 1):
-                t -= 1
-            return clamp(t, NETH)
-        return fn
+    def blaze(i, j, w, h):
+        dx, dy = abs(i - (w - 1) / 2) / (w / 2), abs(j - (h - 1) / 2 - 0.5) / (h / 2)
+        r = max(dx, dy)
+        return SOUL[4] if r < 0.25 else SOUL[3] if r < 0.5 else SOUL[2] if r < 0.8 else SOUL[1]
 
-    cv.rect(f["front"], plate(0))
-    x0, y0, _, _ = f["front"]
-    # the breastplate: a raised ridge down the middle, lit pectoral plates, the plackart seam
-    for j in range(1, 7):
-        t = row_tone[j]
-        cv.px(x0 + 3, y0 + j, clamp(t + 1, NETH))
-        cv.px(x0 + 4, y0 + j, clamp(t - 1, NETH))
-    for i in (1, 2, 5, 6):
-        cv.px(x0 + i, y0 + 2, NETH[4])
-    cv.px(x0 + 1, y0 + 1, NETH[4])
-    # a sword-cut across the right breast
-    cv.cracks(f["front"], [(6, 2), (5, 3)], NETH, lambda i, j: row_tone.get(j, 2))
-    # the buckle over the trim and belt
-    cv.px(x0 + 3, y0 + 7, GOLD[4])
-    cv.px(x0 + 4, y0 + 7, GOLD[3])
-    cv.px(x0 + 3, y0 + 8, GOLD[3])
-    cv.px(x0 + 4, y0 + 8, GOLD[1])
-    cv.rect(f["right"], plate(0))
-    cv.rect(f["left"], plate(-1))
-    cv.rect(f["back"], plate(-1))
-
-    def top(i, j, w, h):
-        return GOLD[2] if j == h - 1 else NETH[3]
-    cv.rect(f["top"], top)
-    cv.fill(f["bottom"], NETH[0])
+    for k in ("front", "back"):
+        cv.rect(f[k], blaze, glow=True)
+    for k in ("right", "left"):
+        cv.rect(f[k], lambda i, j, w, h: SOUL[2] if 1 <= j <= 4 else SOUL[1], glow=True)
+    cv.rect(f["top"], lambda i, j, w, h: SOUL[2], glow=True)
+    cv.rect(f["bottom"], lambda i, j, w, h: SOUL[1], glow=True)
 
 
-def paint_pauldron(cv):
-    f = faces(24, 32, 5, 4, 5)
-    rows = {"right": (4, 3, 2, 3), "front": (4, 3, 2, 3), "back": (3, 2, 1, 2), "left": (2, 2, 1, 1)}
-    for k, (a, b, c, g) in rows.items():
-        def fn(i, j, w, h, a=a, b=b, c=c, g=g):
-            return NETH[(a, b, c)[j]] if j < 3 else GOLD[g if 0 < i < w - 1 else g - 1]
+def paint_broken_rib(cv):
+    f = faces(20, 32, 3, 1, 1)
+    cv.fill(f["top"], BONE[4])
+    cv.rect(f["front"], lambda i, j, w, h: BONE[3] if i else BONE[2])   # col 0 is the snapped end
+    cv.fill(f["back"], BONE[2])
+    cv.fill(f["right"], BONE[1])   # the snapped end
+    cv.fill(f["left"], BONE[2])
+    cv.fill(f["bottom"], BONE[1])
+    cv.px(f["top"][0], f["top"][1], BONE[2])
+
+
+# the soul-wrap's tatters: texels torn away on each face (col, row)
+WRAP_TORN = {"front": {(1, 0), (0, 3)}, "right": {(0, 0), (1, 3)}, "left": {(1, 0)}, "back": {(0, 3), (1, 0)}}
+
+
+def paint_wrap(cv):
+    """Tattered grave cloth wound round the forearm in strips, a loose end hanging from it."""
+    f = faces(16, 36, 2, 4, 2)
+    tone = {"front": 2, "right": 2, "left": 1, "back": 1}
+    for k, t in tone.items():
+        def fn(i, j, w, h, t=t, k=k):
+            if (i, j) in WRAP_TORN[k]:
+                return None
+            edge = (i + j) % 2 == 0   # the strips wind on a slant
+            return WRAP[t + (1 if edge and j < 2 else 0) - (1 if j == h - 1 else 0)]
         cv.rect(f[k], fn)
-    cv.cracks(f["right"], [(1, 1), (2, 1)], NETH, lambda i, j: 2)   # a dent
-    cv.grid(f["top"], [
-        "m m m m m",
-        "m h h m m",
-        "m h g m d",
-        "m m m d d",
-        "m m d d d",
-    ], {"h": NETH[4], "m": NETH[3], "d": NETH[2], "g": GOLD[3]})
-    cv.fill(f["bottom"], NETH[0])
-
-
-def paint_vambrace(cv):
-    f = faces(44, 32, 2, 5, 2)
-    tones = {"front": (3, 2, 3), "right": (2, 3, 3), "left": (2, 1, 2), "back": (1, 2, 2)}
-    for k, (a, b, g) in tones.items():
-        def fn(i, j, w, h, a=a, b=b, g=g):
-            if j == 0:
-                return GOLD[g]
-            if j == h - 1:
-                return NETH[1]
-            return clamp((a if i == 0 else b) - (1 if j == 3 else 0), NETH)
-        cv.rect(f[k], fn)
-    cv.fill(f["top"], NETH[3])
-    cv.fill(f["bottom"], NETH[0])
-
-
-# the cape and the tabard are torn: rows of cloth left in each column, counted from the entity's right
-CAPE_LEFT = [16, 13, 17, 15, 11, 16, 17, 14, 15]
-CAPE_HOLES = {(2, 9), (6, 5), (6, 6)}   # a stab hole and a slash
-TABARD_LEFT = [8, 9, 7, 9, 8]
-
-
-def paint_cloth(cv, u, v, w, h, left, holes, tone_of, outer):
-    f = faces(u, v, w, h, 1)
-
-    def cloth(i, j, inner):
-        if j >= left[i] or (i, j) in holes:
-            return None
-        t = tone_of(i, j) - (1 if inner else 0)
-        if j == left[i] - 1 and left[i] < h:
-            t -= 1   # the frayed edge of a tear
-        return clamp(t, RED)
-
-    cv.rect(f["back"], lambda c, j, ww, hh: cloth(w - 1 - c, j, outer != "back"))
-    cv.rect(f["front"], lambda c, j, ww, hh: cloth(c, j, outer != "front"))
-    cv.rect(f["right"], lambda c, j, ww, hh: cloth(0, j, True))
-    cv.rect(f["left"], lambda c, j, ww, hh: cloth(w - 1, j, True))
-    cv.fill(f["top"], RED[3])
+    cv.fill(f["top"], None)
     cv.fill(f["bottom"], None)
-    return f
+    tail = faces(24, 36, 0, 5, 1)
+    for k in ("right", "left"):
+        cv.rect(tail[k], lambda i, j, w, h: None if j == h - 1 and k == "right" else WRAP[2 if j < 2 else 1])
 
 
-def paint_cape(cv):
-    folds = [2, 3, 3, 2, 1, 2, 3, 2, 1]
-
-    def tone(i, j):
-        return folds[i] + (1 if j <= 2 else 0) - (1 if j >= 12 else 0)
-
-    paint_cloth(cv, 0, 45, 9, 17, CAPE_LEFT, CAPE_HOLES, tone, "back")
-
-
-def paint_tabard(cv):
-    def tone(i, j):
-        return (2 if i in (0, 4) else 3) + (0 if j <= 4 else -1)
-
-    f = paint_cloth(cv, 20, 45, 5, 9, TABARD_LEFT, set(), tone, "front")
-    x0, y0, w, h = f["front"]
-    # a small gold crown
-    for (i, j, c) in [(2, 1, GOLD[3]), (1, 2, GOLD[3]), (2, 2, GOLD[2]), (3, 2, GOLD[3]), (1, 3, GOLD[2]),
-                      (2, 3, GOLD[2]), (3, 3, GOLD[2])]:
-        cv.px(x0 + i, y0 + j, c)
+def paint_wisp(cv):
+    """The faint soul flame over the skull: two crossed planes, drawn only by the glow layer (both sides of each)."""
+    shapes = [[
+        ". . . x . .",
+        ". . x . . .",
+        ". . x x . .",
+        ". x X x . .",
+        ". x X X x .",
+        "x X W X x .",
+        "x X W W X x",
+        ". x X X x .",
+    ], [
+        ". . x . . .",
+        ". . . x . .",
+        ". . x x . .",
+        ". . x X x .",
+        ". x X X x .",
+        ". x X W X x",
+        "x X W W X x",
+        ". x X X x .",
+    ]]
+    a, b = faces(32, 32, 6, 8, 0), faces(44, 32, 0, 8, 6)
+    for shape, (r1, r2) in zip(shapes, ((a["front"], a["back"]), (b["right"], b["left"]))):
+        for j, row in enumerate(shape):
+            for i, ch in enumerate(row.split()):
+                if ch in WISP:
+                    cv.glow_only(r1[0] + i, r1[1] + j, WISP[ch])
+                    cv.glow_only(r2[0] + 5 - i, r2[1] + j, WISP[ch])   # its other side, mirrored
 
 
 def paint():
     cv = Canvas()
     paint_head(cv)
     paint_circlet(cv)
+    paint_brows(cv)
     paint_body(cv)
+    paint_soul(cv)
+    paint_broken_rib(cv)
     paint_limb(cv, 40, 16, leg=False)
     paint_limb(cv, 0, 16, leg=True)
-    paint_cuirass(cv)
-    paint_pauldron(cv)
-    paint_vambrace(cv)
-    paint_cape(cv)
-    paint_tabard(cv)
+    paint_wrap(cv)
+    paint_wisp(cv)
     return cv
 
 
@@ -421,7 +425,7 @@ def bbmodel(img):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--preview", help="also save the texture 8x here")
+    ap.add_argument("--preview", help="also save the texture and its glow 8x here")
     a = ap.parse_args()
     cv = paint()
     cv.img.save(os.path.join(TEX, "withered_commander.png"))
@@ -431,9 +435,10 @@ def main():
         json.dump(bbmodel(cv.img), fh, indent=1)
         fh.write("\n")
     if a.preview:
-        big = Image.new("RGBA", (64, 64), (120, 160, 200, 255))
+        big = Image.new("RGBA", (128, 64), (120, 160, 200, 255))
         big.alpha_composite(cv.img)
-        big.resize((512, 512), Image.NEAREST).save(a.preview)
+        big.alpha_composite(cv.glow, (64, 0))
+        big.resize((1024, 512), Image.NEAREST).save(a.preview)
     print("wrote", os.path.relpath(TEX), "and", os.path.relpath(BBMODEL))
 
 

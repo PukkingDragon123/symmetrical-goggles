@@ -18,9 +18,11 @@ import net.minecraft.world.entity.HumanoidArm;
 /**
  * The Withered Commander's model, built the way Mojang built the Piglin Brute on the piglin: the vanilla skeleton
  * (HumanoidModel#createMesh with the skeleton's 2 x 12 x 2 limbs, so it walks, swings, raises its arms when aggressive
- * and sits a mount like any skeleton) plus nine cubes of its own: a gold-trimmed netherite cuirass over the ribcage,
- * pauldrons and vambraces, a garnet on its circlet (the gold circlet itself is painted on the hat layer), and a torn
- * crimson cape and tabard. Texture 64 x 64 (tools/withered_commander.py, which also writes the Blockbench file).
+ * and sits a mount like any skeleton) plus a few cubes of its own. A soldier with a soul trapped in it, no armour: a
+ * cracked horn-like brow ridge, a broken rib standing out of the cage, the soul burning inside the ribcage (seen
+ * between the ribs), tattered soul-wrap on the forearms with loose ends, and a faint soul-flame wisp over the skull
+ * (two crossed planes drawn only by the glow layer). Its one piece of gold, a thin circlet, is painted on the hat
+ * layer. Texture 64 x 64 (tools/withered_commander.py, which also writes the Blockbench file).
  *
  * <p>Its moves (the old lowpix clips) are poses over the vanilla ones: the lunge (wind up, thrust the spear level),
  * the spin (arms out; the renderer turns it round), the war cry (spear and fist raised, head back) and the death
@@ -28,14 +30,16 @@ import net.minecraft.world.entity.HumanoidArm;
  * about the fist so it stays level in a thrust or upright at rest.
  */
 public class WitheredCommanderModel extends SkeletonModel<WitheredCommander> {
-    private final ModelPart cape, tabard;
+    private final ModelPart wisp, soul, rightTail, leftTail;
     /** The spear's extra pitch about the right fist (radians; + toward the arm's length). */
     private float spearTilt;
 
     public WitheredCommanderModel(ModelPart root) {
         super(root);
-        cape = body.getChild("cape");
-        tabard = body.getChild("tabard");
+        wisp = head.getChild("wisp");
+        soul = body.getChild("soul");
+        rightTail = rightArm.getChild("right_wrap_tail");
+        leftTail = leftArm.getChild("left_wrap_tail");
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -46,20 +50,26 @@ public class WitheredCommanderModel extends SkeletonModel<WitheredCommander> {
         PartDefinition body = root.getChild("body");
         PartDefinition rightArm = root.getChild("right_arm");
         PartDefinition leftArm = root.getChild("left_arm");
-        head.addOrReplaceChild("crest", CubeListBuilder.create().texOffs(52, 32).addBox(-1f, -7f, -5f, 2, 2, 1), PartPose.ZERO);
-        body.addOrReplaceChild("cuirass", CubeListBuilder.create().texOffs(0, 32).addBox(-4f, 0f, -2f, 8, 9, 4, new CubeDeformation(0.45f)),
-                PartPose.ZERO);
-        body.addOrReplaceChild("tabard", CubeListBuilder.create().texOffs(20, 45).addBox(-2.5f, 0f, -1f, 5, 9, 1),
-                PartPose.offset(0f, 8.5f, -2.5f));
-        body.addOrReplaceChild("cape", CubeListBuilder.create().texOffs(0, 45).addBox(-4.5f, 0f, 0f, 9, 17, 1),
-                PartPose.offsetAndRotation(0f, 0f, 2.45f, 0.08f, 0f, 0f));
-        rightArm.addOrReplaceChild("right_pauldron", CubeListBuilder.create().texOffs(24, 32).addBox(-3f, -3f, -2.5f, 5, 4, 5), PartPose.ZERO);
-        leftArm.addOrReplaceChild("left_pauldron", CubeListBuilder.create().texOffs(24, 32).mirror().addBox(-2f, -3f, -2.5f, 5, 4, 5),
-                PartPose.ZERO);
-        rightArm.addOrReplaceChild("right_vambrace", CubeListBuilder.create().texOffs(44, 32)
-                .addBox(-1f, 4f, -1f, 2, 5, 2, new CubeDeformation(0.3f)), PartPose.ZERO);
-        leftArm.addOrReplaceChild("left_vambrace", CubeListBuilder.create().texOffs(44, 32).mirror()
-                .addBox(-1f, 4f, -1f, 2, 5, 2, new CubeDeformation(0.3f)), PartPose.ZERO);
+        // a cracked horn-like brow ridge over the sockets (the right one broken short) and the soul-flame wisp
+        head.addOrReplaceChild("right_brow", CubeListBuilder.create().texOffs(0, 32).addBox(-3f, -0.5f, -0.5f, 3, 1, 1),
+                PartPose.offsetAndRotation(-0.5f, -4.5f, -4.5f, 0f, 0f, 0.2f));
+        head.addOrReplaceChild("left_brow", CubeListBuilder.create().texOffs(8, 32).addBox(0f, -0.5f, -0.5f, 4, 1, 1),
+                PartPose.offsetAndRotation(0.5f, -4.5f, -4.5f, 0f, 0f, -0.2f));
+        head.addOrReplaceChild("wisp", CubeListBuilder.create().texOffs(32, 32).addBox(-3f, -8f, 0f, 6, 8, 0)
+                .texOffs(44, 32).addBox(0f, -8f, -3f, 0, 8, 6), PartPose.offset(0f, -8f, 0f));
+        // the soul in the ribcage, and a rib broken out of it
+        body.addOrReplaceChild("soul", CubeListBuilder.create().texOffs(0, 36).addBox(-2.5f, 1f, -1.5f, 5, 6, 3), PartPose.ZERO);
+        body.addOrReplaceChild("broken_rib", CubeListBuilder.create().texOffs(20, 32).addBox(-3f, -0.5f, -0.5f, 3, 1, 1),
+                PartPose.offsetAndRotation(-3.5f, 5.5f, -1f, 0f, -0.55f, -0.35f));
+        // soul-wrap on the forearms, a loose end hanging from each
+        rightArm.addOrReplaceChild("right_wrap", CubeListBuilder.create().texOffs(16, 36)
+                .addBox(-1f, 5f, -1f, 2, 4, 2, new CubeDeformation(0.25f)), PartPose.ZERO);
+        leftArm.addOrReplaceChild("left_wrap", CubeListBuilder.create().texOffs(16, 36).mirror()
+                .addBox(-1f, 5f, -1f, 2, 4, 2, new CubeDeformation(0.25f)), PartPose.ZERO);
+        rightArm.addOrReplaceChild("right_wrap_tail", CubeListBuilder.create().texOffs(24, 36).addBox(0f, 0f, -0.5f, 0, 5, 1),
+                PartPose.offset(-1.3f, 7f, 0f));
+        leftArm.addOrReplaceChild("left_wrap_tail", CubeListBuilder.create().texOffs(24, 36).mirror().addBox(0f, 0f, -0.5f, 0, 5, 1),
+                PartPose.offset(1.3f, 7f, 0f));
         return LayerDefinition.create(mesh, 64, 64);
     }
 
@@ -69,8 +79,19 @@ public class WitheredCommanderModel extends SkeletonModel<WitheredCommander> {
         boolean riding = this.riding;
         // the spear at rest: upright beside it on foot, a lance on its bull; level in the arms-up (aggressive) pose
         spearTilt = e.isAggressive() ? 1.45f : riding ? -0.55f : -1.3f;
-        cape.xRot = riding ? 1.0f : 0.08f + limbAmount * 0.55f + 0.03f * Mth.sin(age * 0.07f);
-        tabard.xRot = riding ? -1.15f : Math.min(0f, Math.min(rightLeg.xRot, leftLeg.xRot));
+        // the wisp sways, flickers taller and trails back as it moves; the soul swells and ebbs; the loose ends of the
+        // soul-wrap stir and swing out with the arms
+        wisp.xRot = -0.08f - limbAmount * 0.5f + 0.05f * Mth.sin(age * 0.11f);
+        wisp.zRot = 0.08f * Mth.sin(age * 0.17f);
+        wisp.yScale = 1f + 0.12f * Mth.sin(age * 0.31f) + 0.05f * Mth.sin(age * 0.73f);
+        float pulse = 1f + 0.04f * Mth.sin(age * 0.2f);
+        soul.xScale = pulse;
+        soul.yScale = pulse;
+        soul.zScale = pulse;
+        float stir = 0.06f * Mth.sin(age * 0.13f);
+        rightTail.zRot = 0.08f + stir + limbAmount * 0.2f;
+        leftTail.zRot = -0.08f - stir - limbAmount * 0.2f;
+        rightTail.xRot = leftTail.xRot = 0.1f * Mth.sin(age * 0.09f);
 
         float lunge = seconds(e.lungeState, age), spin = seconds(e.spinState, age), cry = seconds(e.warCryState, age);
         if (lunge >= 0f) {
@@ -107,7 +128,6 @@ public class WitheredCommanderModel extends SkeletonModel<WitheredCommander> {
         if (!riding) {
             rightLeg.xRot = Mth.lerp(thrust, rightLeg.xRot, 0.5f);
             leftLeg.xRot = Mth.lerp(thrust, leftLeg.xRot, -0.55f);
-            tabard.xRot = Math.min(tabard.xRot, leftLeg.xRot);
         }
     }
 
@@ -120,7 +140,8 @@ public class WitheredCommanderModel extends SkeletonModel<WitheredCommander> {
         leftArm.xRot = Mth.lerp(u, leftArm.xRot, -0.1f);
         leftArm.zRot = Mth.lerp(u, leftArm.zRot, -1.2f);
         spearTilt = Mth.lerp(u, spearTilt, 1.2f);
-        cape.xRot = Mth.lerp(u, cape.xRot, 1.1f);
+        rightTail.zRot = Mth.lerp(u, rightTail.zRot, 0.9f);   // flung out by the turn
+        leftTail.zRot = Mth.lerp(u, leftTail.zRot, -0.9f);
     }
 
     /** Spear and fist raised high, head thrown back, a shudder at the cry itself. */

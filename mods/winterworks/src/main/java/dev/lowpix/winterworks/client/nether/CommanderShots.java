@@ -35,11 +35,10 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Dev-only screenshots of the Withered Commander (v3: a vanilla skeleton model with a few extra cubes): with
+ * Dev-only screenshots of the Withered Commander (v4: a vanilla skeleton model with a few extra cubes, a soul inside): with
  * -Dwinterworks.commandershots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a
- * flat world and saves screenshots/commander_v3_*.png at noon on a nether-brick floor: the Commander between a Piglin
- * Brute and a vanilla Wither Skeleton, from behind, riding a Soul Bull, a close-up of its face, and its lunge. Then it
- * quits.
+ * flat world and saves screenshots/commander_v4_*.png at noon on a nether-brick floor: the Commander between a Piglin
+ * Brute and a vanilla Wither Skeleton, riding a Soul Bull, a close-up of its face, and its lunge. Then it quits.
  */
 final class CommanderShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.commandershots");
@@ -76,16 +75,14 @@ final class CommanderShots {
             }
         });
         at(t += 20, () -> server(CommanderShots::stage));
-        // 1. between a Piglin Brute and a vanilla Wither Skeleton (all facing the camera), then from behind
-        at(t += 40, () -> server(srv -> look(srv, new Vec3(0.5, Y + 2.0, 5.6), new Vec3(0.5, Y + 1.5, 0.5))));
-        at(t += 40, () -> shot("beside_wither_skeleton_and_brute"));
-        at(t += 2, () -> server(srv -> look(srv, new Vec3(1.2, Y + 2.3, -4.0), new Vec3(0.5, Y + 1.6, 0.5))));
-        at(t += 40, () -> shot("back"));
+        // 1. between a Piglin Brute and a vanilla Wither Skeleton (all facing the camera)
+        at(t += 40, () -> server(srv -> look(srv, new Vec3(0.5, Y + 3.0, 5.4), new Vec3(0.5, Y + 1.4, 0.5))));
+        at(t += 40, () -> shot("beside_wither_skeleton"));
         // 2. riding its Soul Bull, three-quarters from the front
-        at(t += 2, () -> server(srv -> look(srv, new Vec3(-13.4, Y + 3.0, 5.2), new Vec3(-10.5, Y + 2.3, 0.5))));
+        at(t += 2, () -> server(srv -> look(srv, new Vec3(-13.4, Y + 3.8, 5.2), new Vec3(-10.5, Y + 2.3, 0.5))));
         at(t += 40, () -> shot("riding_soul_bull"));
         // 3. a close-up of the face
-        at(t += 2, () -> server(srv -> look(srv, new Vec3(0.8, Y + 2.5, 2.3), new Vec3(0.5, Y + 2.25, 0.5))));
+        at(t += 2, () -> server(srv -> look(srv, new Vec3(0.8, Y + 3.2, 2.4), new Vec3(0.5, Y + 2.45, 0.5))));
         at(t += 40, () -> shot("face"));
         // 4. attacking: the arms-up pose, then the lunge at its thrust, from the side
         at(t += 2, () -> server(srv -> look(srv, new Vec3(15.0, Y + 2.0, 2.2), new Vec3(10.5, Y + 1.6, 2.2))));
@@ -182,7 +179,7 @@ final class CommanderShots {
         while (!PENDING.isEmpty() && frames >= PENDING_FRAME.get(0)) {
             String name = PENDING.remove(0);
             PENDING_FRAME.remove(0);
-            Screenshot.grab(mc.gameDirectory, "commander_v3_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
+            Screenshot.grab(mc.gameDirectory, "commander_v4_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
             Winterworks.LOG.info("commandershots: {}", name);
         }
     }
