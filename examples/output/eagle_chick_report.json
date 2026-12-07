@@ -1,136 +1,90 @@
 {
   "name": "Eagle Chick",
-  "parts": 30,
-  "instances": 30,
-  "faces": 122,
-  "triangles": 244,
-  "vertices_flat": 488,
-  "vertices_unique": 184,
+  "parts": 24,
+  "instances": 24,
+  "faces": 116,
+  "triangles": 232,
+  "vertices_flat": 464,
+  "vertices_unique": 148,
   "atlas": [
     64,
-    128
+    64
   ],
-  "atlas_fill": 0.638,
-  "texel_density": 2.0,
-  "colors_used": 23,
+  "atlas_fill": 0.524,
+  "texel_density": 1.0,
+  "colors_used": 14,
   "palette": {
     "brown": [
-      "#140c0d",
-      "#21130f",
-      "#2f1b13",
-      "#3e2418",
-      "#4f2f1d",
-      "#623b23",
-      "#774a2a",
-      "#8c5a32",
-      "#a26d3e"
+      "#2c1b1b",
+      "#3d2520",
+      "#523225",
+      "#69422c",
+      "#825636",
+      "#9b6c42"
     ],
     "white": [
-      "#45414b",
-      "#5d5965",
-      "#78747f",
-      "#94909a",
-      "#afacb4",
-      "#c8c5cb",
-      "#dcd9da",
-      "#ebe8e3",
-      "#f7f5ee"
+      "#a8a5ad",
+      "#cac7ca",
+      "#e2dfd8",
+      "#f4f2ec",
+      "#fffdf7"
     ],
     "quill": [
-      "#0e0b0e",
-      "#171316",
-      "#211b1f",
-      "#2d2529",
-      "#3a3035",
-      "#493d42",
-      "#5a4d52",
-      "#6e6065"
-    ],
-    "bar": [
-      "#29282e",
-      "#38373f",
-      "#4a4952",
-      "#5e5d67",
-      "#74737d",
-      "#8c8b94"
-    ],
-    "bill": [
-      "#6a3606",
-      "#8e4f08",
-      "#b16c0c",
-      "#cd8a12",
-      "#e3a81e",
-      "#f1c234",
-      "#f9d95c",
-      "#fdec98"
+      "#151012",
+      "#201819",
+      "#2d2222",
+      "#3d2f2c",
+      "#52413a"
     ],
     "yellow": [
-      "#5a3a07",
-      "#7d540a",
-      "#a2700e",
-      "#c38e15",
-      "#dcab26",
-      "#ecc546",
-      "#f6dc7c",
-      "#fcefb5"
+      "#7a4310",
+      "#b8690f",
+      "#de9a1c",
+      "#f2c23a",
+      "#fae27a"
     ],
     "talon": [
-      "#121217",
-      "#1d1d24",
-      "#2a2a33",
-      "#393943",
-      "#4b4b56",
-      "#60606b",
-      "#787883"
+      "#111014",
+      "#212027",
+      "#383641"
     ],
     "eye": [
-      "#4b3b12",
-      "#6c5819",
-      "#8f7a25",
-      "#b39d3b",
-      "#d2bf5c",
-      "#e8d985",
-      "#f5ecb6"
+      "#c4a944",
+      "#ead574",
+      "#f6eeb4"
     ],
     "ink": [
-      "#0b0708",
-      "#1a1112",
-      "#f4e6c8"
+      "#120c0d",
+      "#2a2023"
     ],
     "down": [
-      "#5d5a66",
-      "#76737f",
+      "#6f6c78",
       "#8f8c98",
-      "#a9a7b1",
-      "#c3c1c9",
-      "#d9d8de",
-      "#ebeaef",
-      "#f8f8fa"
+      "#b3b1bb",
+      "#d6d4da",
+      "#f2f1f3"
     ],
     "chickbill": [
-      "#17161b",
-      "#25232a",
-      "#36343c",
-      "#4a4851",
-      "#615f68",
-      "#7a7881"
+      "#1e1c22",
+      "#312e36",
+      "#47434d"
     ]
   },
   "bounds": {
     "min": [
-      -4.125,
+      -4.977,
       0.0,
-      -3.27
+      -3.5
     ],
     "max": [
-      4.125,
-      13.182,
-      7.532
+      4.977,
+      13.5,
+      7.0
     ],
     "size": [
-      8.251,
-      13.182,
-      10.802
+      9.955,
+      13.5,
+      10.5
     ]
   },
   "warnings": [],
@@ -144,13 +98,7 @@
   "joints": [
     "body",
     "torso",
-    "fluff",
-    "down_side_l",
-    "down_side_r",
-    "down_back",
     "head",
-    "cheek_l",
-    "cheek_r",
     "crest",
     "cere",
     "beak",
@@ -179,7 +127,7 @@
     "eagle_chick.mtl": "examples/output/eagle_chick.mtl",
     "eagle_chick.bbmodel": "examples/output/eagle_chick.bbmodel",
     "eagle_chick_texture.png": "examples/output/eagle_chick_texture.png",
-    "eagle_chick_texture_x8.png": "examples/output/eagle_chick_texture_x8.png",
+    "eagle_chick_texture_x16.png": "examples/output/eagle_chick_texture_x16.png",
     "eagle_chick_hero.png": "examples/output/eagle_chick_hero.png",
     "eagle_chick_sheet.png": "examples/output/eagle_chick_sheet.png",
     "eagle_chick_turntable.gif": "examples/output/eagle_chick_turntable.gif",

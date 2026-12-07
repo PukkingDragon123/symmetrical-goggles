@@ -9,11 +9,15 @@ Falconer's Glove.
 
 ## The eagle
 
-* **Look.** A lowpix box model (`examples/src/eagle.py`, exported to `assets/winterworks/lowpix/eagle.*`): white
-  head and neck down to the shoulders, white tail fan, dark chocolate body and wings, a big all-yellow hooked beak with a
-  yellow cere, pale yellow eyes painted flat under a heavy brow, yellow scaled feet with dark talons. Chicks
-  (`eagle_chick.*`) are grey-white down with a dark bill. Clips: idle, preen, walk, flap, soar, stoop, strike, carry,
-  sit, perch_arm, screech, feed; the chick has idle, cry, walk, eat and sleep. The renderer eases pitch and bank from
+* **Look.** A lowpix box model at one texel per pixel, painted like a vanilla mob texture (flat feather clusters on
+  hue-shifted ramps, lit from the top; `examples/src/eagle.py`, exported to `assets/winterworks/lowpix/eagle.*`): a big
+  square bright-white head under a heavy brow, a deep-set pale yellow eye, a massive hooked four-tone yellow bill (about
+  a third of the head) with a cere and gape line, broad chocolate shoulders, a deep chest, feathered trousers, big
+  yellow scaled feet with black talons, long broad wings with fingered primaries and a white wedge tail. It is drawn at
+  0.78 scale: about 3 blocks of wingspan soaring and 1.2 blocks tall perched (0.55 on the glove). Chicks
+  (`eagle_chick.*`) are fluffy grey-white down with a pale face and a dark bill. Clips: idle, preen, walk, flap, soar,
+  stoop (wings swept back, talons thrown forward), strike, mantle (wings spread over a kill, played when it eats one),
+  carry, sit, perch_arm, screech (beak wide, wings half open), feed; the chick has idle, cry, walk, eat and sleep. The renderer eases pitch and bank from
   the flight path and blends soaring into flapping by climb rate (`client.eagle.EagleRenderer`).
 * **Spawns** in `#winterworks:eagle_habitat` (`#is_mountain`, `#is_taiga`, `#is_savanna`, the windswept biomes),
   weight 2, singly, on solid ground or leaves under open sky.
@@ -76,12 +80,13 @@ Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
   * at anything else: the eagle comes back.
 * A tame eagle never attacks its owner, the owner's pets (anything they own), their allies, creative players, or
   players PvP spares. Hurt, it strikes back at the attacker under the same rules.
-* **Look.** In slots it is a 16 x 16 leather icon in vanilla colours. Everywhere else it is a blocky undyed-leather
-  gauntlet with no fingers (`examples/src/winterworks_eagle_art.py`):
-  * a snug sleeve over the forearm and hand, half a pixel bigger than the arm cube and closed over the fist, with a
-    1 px quilted perch pad on top;
-  * a stitched cuff 1 px bigger than the arm, and a brass buckle on a strap;
-  * a feather tassel.
+* **Look.** In slots it is a 16 x 16 leather-armour-style icon (an upright gauntlet with a quilted back, strap and
+  buckle, a flared stitched cuff and a tassel). Everywhere else it is a blocky undyed-leather gauntlet with no fingers,
+  painted on 4-5 tone leather ramps (`examples/src/winterworks_eagle_art.py`):
+  * a snug sleeve over the forearm and hand, half a pixel bigger than the arm cube and closed over the fist, with
+    stitched seams and scuffed knuckles, and a quilted padded perch block on top with talon scratches;
+  * a darker rolled cuff band with stitching, and a riveted strap with a brass buckle;
+  * a layered feather tassel tied with cord.
 
   The gauntlet wraps the arm that holds it, in third person (item models `falconers_glove_gauntlet` and `_left`, put
   where vanilla's item layer puts the forearm; `mixin.client.eagle.GloveArmPoseMixin` holds the arm out) and in first
@@ -114,7 +119,8 @@ Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
   `examples/src/winterworks_eagle_art.py` (icons, egg and nest block models, gauntlet).
 * Data: `tools/data_eagle.py` (blockstates, item models, recipes, loot, tags, worldgen, sounds, `lang/eagle.json`).
 * Tests: `test/EagleTests.java` (`./gradlew runGametest`).
-* Model sample: `../screenshots/eagle_model_sample.png`. Screenshots: `-Dwinterworks.eagleshots=all` (or `soar,stoop,perch,nest,eggs,chick`) with `./gradlew runClient`
+* Model samples: `../screenshots/eagle_model_v2_sample.png` (shape, poses, vanilla parrot comparison) and
+  `eagle_model_v2b_sample.png` (face, chick and glove close-ups). Screenshots: `-Dwinterworks.eagleshots=all` (or `soar,stoop,perch,nest,eggs,chick`) with `./gradlew runClient`
   saves `run/client/screenshots/winterworks_eagle_*.png`.
 
 ## Sounds

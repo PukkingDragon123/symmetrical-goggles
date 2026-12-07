@@ -35,7 +35,7 @@ public final class Eagles {
 
     // ------------------------------------------------------------------------------------------------ entity
     public static final EntityType<EagleEntity> EAGLE = Registry.register(BuiltInRegistries.ENTITY_TYPE, Winterworks.id("eagle"),
-            EntityType.Builder.of(EagleEntity::new, MobCategory.CREATURE).sized(0.8f, 0.9f).eyeHeight(0.75f)
+            EntityType.Builder.of(EagleEntity::new, MobCategory.CREATURE).sized(0.95f, 1.2f).eyeHeight(1.0f)
                     .clientTrackingRange(10).updateInterval(2).build(Winterworks.id("eagle").toString()));
 
     // ------------------------------------------------------------------------------------------------ blocks
