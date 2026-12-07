@@ -143,10 +143,13 @@ public final class FletchingShots {
         at(t += 10, () -> shot("hotbar"));
         // ---- arrows in flight, slowed down
         at(t += 5, () -> {
+            cmd("setblock 0 -60 2 minecraft:air");
             cmd("fill 10 -60 -2 10 -55 12 minecraft:target");
-            cmd("fill -12 -60 11 10 -54 11 minecraft:spruce_planks");
-            cmd("tp @s 0.5 -59 -2.5 0 6");
+            cmd("fill -14 -60 10 10 -54 10 minecraft:spruce_planks");
+            cmd("tp @s 0.5 -59 0.5 0 2");
             cmd("tick rate 5");
+            Minecraft mc = Minecraft.getInstance();
+            mc.player.getInventory().selected = 8;   // an empty hand: the hotbar's last slot
             server((level, player) -> {
                 player.getInventory().selected = 8;
                 player.getInventory().setItem(8, ItemStack.EMPTY);
@@ -158,8 +161,8 @@ public final class FletchingShots {
                     new ArrowSpec(Head.FLINT, Fletching.GOLDEN), new ArrowSpec(Head.GOLD, Fletching.EAGLE),
                     new ArrowSpec(Head.FLINT, Fletching.PARROT, 0x2F5FD0), new ArrowSpec(Head.IRON, Fletching.PARROT, 0x5DBE2D)}) {
                 FletchedArrow a = new FletchedArrow(level, player, FletchingItems.arrow(spec, 1), null);
-                a.setPos(-9.0 - 1.5 * i, -58.4 + 0.35 * i, 3.5 + 1.3 * i);
-                a.shoot(1, 0.06, 0, 1.3f, 0f);
+                a.setPos(-9.0 - 1.5 * i, -57.9 + 0.3 * i, 3.0 + 1.0 * i);
+                a.shoot(1, 0.04, 0, 1.2f, 0f);
                 a.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                 if (spec.fletching() == Fletching.PARROT) {
                     a.setCurve(i % 2 == 0 ? 1 : -1);
