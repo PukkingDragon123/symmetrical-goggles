@@ -35,10 +35,10 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Dev-only screenshots of the Withered Commander (v4: a vanilla skeleton model with a few extra cubes, a soul inside): with
+ * Dev-only screenshots of the Withered Commander (v5: vanilla's wither skeleton with its soul overlay): with
  * -Dwinterworks.commandershots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a
- * flat world and saves screenshots/commander_v4_*.png at noon on a nether-brick floor: the Commander between a Piglin
- * Brute and a vanilla Wither Skeleton, riding a Soul Bull, a close-up of its face, and its lunge. Then it quits.
+ * flat world and saves screenshots/commander_v5_*.png at noon on a nether-brick floor: the Commander between a Piglin
+ * Brute and a vanilla Wither Skeleton, riding a Soul Bull, and a close-up of its face. Then it quits.
  */
 final class CommanderShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.commandershots");
@@ -51,8 +51,6 @@ final class CommanderShots {
     private static boolean created, stopWhenDone;
     private static int ticks, step;
     private static volatile int frames, settleUntil;
-    private static WitheredCommander attacker;
-    private static Mob target;
 
     private CommanderShots() {}
 
@@ -84,10 +82,6 @@ final class CommanderShots {
         // 3. a close-up of the face
         at(t += 2, () -> server(srv -> look(srv, new Vec3(0.8, Y + 3.2, 2.4), new Vec3(0.5, Y + 2.45, 0.5))));
         at(t += 40, () -> shot("face"));
-        // 4. attacking: the arms-up pose, then the lunge at its thrust, from the side
-        at(t += 2, () -> server(srv -> look(srv, new Vec3(15.0, Y + 2.0, 2.2), new Vec3(10.5, Y + 1.6, 2.2))));
-        at(t += 40, () -> server(CommanderShots::lunge));
-        at(t += 9, () -> shot("attacking"));
         at(t += 10, () -> stopWhenDone = true);
     }
 
@@ -107,17 +101,6 @@ final class CommanderShots {
         brute.setImmuneToZombification(true);
         brute.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_AXE));
         place(level, brute, -1.9, 0.5);
-        // the attacker and its mark (a wither skeleton: its spear spares those)
-        WitheredCommander a = WWEntities.WITHERED_COMMANDER.create(level);
-        place(level, a, 10.5, 0.5);
-        a.setAggressive(true);
-        attacker = a;
-        Mob mark = EntityType.WITHER_SKELETON.create(level);
-        place(level, mark, 10.5, 4.6);
-        mark.setYRot(180f);
-        mark.setYHeadRot(180f);
-        mark.setYBodyRot(180f);
-        target = mark;
         SoulBull bull = SoulBull.createPenBull(level, -10.5, Y, 0.5, 0f, false);
         bull.setNoAi(true);
         level.addFreshEntity(bull);
@@ -125,12 +108,6 @@ final class CommanderShots {
         place(level, rider, -10.5, 0.5);
         rider.startRiding(bull, true);
         Winterworks.LOG.info("commandershots: staged; rider at {} on {}", rider.position(), bull.position());
-    }
-
-    private static void lunge(MinecraftServer srv) {
-        if (attacker != null && target != null) {
-            attacker.startLunge(target);
-        }
     }
 
     private static void place(ServerLevel level, Mob m, double x, double z) {
@@ -179,7 +156,7 @@ final class CommanderShots {
         while (!PENDING.isEmpty() && frames >= PENDING_FRAME.get(0)) {
             String name = PENDING.remove(0);
             PENDING_FRAME.remove(0);
-            Screenshot.grab(mc.gameDirectory, "commander_v4_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
+            Screenshot.grab(mc.gameDirectory, "commander_v5_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
             Winterworks.LOG.info("commandershots: {}", name);
         }
     }
