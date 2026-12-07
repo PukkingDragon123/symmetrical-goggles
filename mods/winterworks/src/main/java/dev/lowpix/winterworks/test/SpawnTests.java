@@ -1,15 +1,9 @@
 package dev.lowpix.winterworks.test;
 
 import dev.lowpix.winterworks.end.EndWorldgen;
-import dev.lowpix.winterworks.oceanfarm.HermitCrab;
-import dev.lowpix.winterworks.oceanmob.OceanMobFeature;
-import dev.lowpix.winterworks.ocean.OceanWorldgen;
 import dev.lowpix.winterworks.registry.EndEntities;
-import dev.lowpix.winterworks.registry.OceanEntities;
-import dev.lowpix.winterworks.registry.OceanFarmEntities;
 import dev.lowpix.winterworks.registry.WWEntities;
 import dev.lowpix.winterworks.soulbull.SoulBullFeature;
-import dev.lowpix.winterworks.whale.WhaleSpawns;
 import dev.lowpix.winterworks.world.WWWorldgen;
 import java.util.ArrayList;
 import java.util.List;
@@ -46,16 +40,12 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class SpawnTests implements FabricGameTest {
     private static final String BATCH = "winterworks_spawns";
-    private static final String SEA = "winterworks:whale_sea";
 
     // ------------------------------------------------------------------------------------------ spawn entries
 
     private record Entry(EntityType<?> type, MobCategory category, int weight, List<ResourceKey<Biome>> biomes) {}
 
     private static List<Entry> entries() {
-        List<ResourceKey<Biome>> deepOceans = List.of(Biomes.DEEP_OCEAN, Biomes.DEEP_COLD_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.DEEP_FROZEN_OCEAN);
-        List<ResourceKey<Biome>> whaleWaters = new ArrayList<>(deepOceans);
-        whaleWaters.addAll(List.of(OceanWorldgen.ABYSSAL_TRENCH, OceanWorldgen.VOLCANIC_DEPTHS));
         return List.of(
                 new Entry(WWEntities.ICEBREAKER, MobCategory.CREATURE, 5, List.of(Biomes.FROZEN_RIVER, Biomes.SNOWY_PLAINS, Biomes.ICE_SPIKES,
                         Biomes.SNOWY_BEACH, Biomes.FROZEN_OCEAN, Biomes.DEEP_FROZEN_OCEAN, Biomes.SNOWY_TAIGA)),
@@ -63,17 +53,6 @@ public class SpawnTests implements FabricGameTest {
                 new Entry(WWEntities.ZOMBIE_POLAR_BEAR, MobCategory.MONSTER, 12, List.of(WWWorldgen.ICE_CAVES)),
                 new Entry(WWEntities.MOSQUITO, MobCategory.MONSTER, 25, List.of(WWWorldgen.DEAD_CAVES)),
                 new Entry(WWEntities.SOUL_BULL, MobCategory.MONSTER, SoulBullFeature.SPAWN_WEIGHT, List.of(Biomes.SOUL_SAND_VALLEY)),
-                new Entry(OceanFarmEntities.HERMIT_CRAB, MobCategory.CREATURE, 8, List.of(Biomes.BEACH)),
-                new Entry(OceanFarmEntities.HERMIT_CRAB, MobCategory.CREATURE, 4, List.of(Biomes.WARM_OCEAN, Biomes.LUKEWARM_OCEAN)),
-                new Entry(OceanEntities.ANGLERFISH, MobCategory.UNDERGROUND_WATER_CREATURE, OceanMobFeature.ANGLER_DEEP_WEIGHT, deepOceans),
-                new Entry(OceanEntities.ANGLERFISH, MobCategory.UNDERGROUND_WATER_CREATURE, 10, List.of(OceanWorldgen.ABYSSAL_TRENCH)),
-                new Entry(OceanEntities.ANGLERFISH, MobCategory.UNDERGROUND_WATER_CREATURE, 8, List.of(OceanWorldgen.VOLCANIC_DEPTHS)),
-                new Entry(OceanEntities.ANGLERFISH, MobCategory.UNDERGROUND_WATER_CREATURE, 2, List.of(Biomes.OCEAN, Biomes.COLD_OCEAN,
-                        Biomes.LUKEWARM_OCEAN, Biomes.WARM_OCEAN, Biomes.FROZEN_OCEAN)),
-                new Entry(OceanEntities.LIONFISH, MobCategory.WATER_AMBIENT, OceanMobFeature.LIONFISH_WARM_WEIGHT, List.of(Biomes.WARM_OCEAN)),
-                new Entry(OceanEntities.LIONFISH, MobCategory.WATER_AMBIENT, OceanMobFeature.LIONFISH_LUKEWARM_WEIGHT,
-                        List.of(Biomes.LUKEWARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN)),
-                new Entry(OceanEntities.WHALE, MobCategory.WATER_CREATURE, WhaleSpawns.WEIGHT, whaleWaters),
                 new Entry(EndEntities.ENDERFLY, MobCategory.MONSTER, 8, List.of(EndWorldgen.CHORUS_MEADOWS)),
                 new Entry(EndEntities.ENDERFLY, MobCategory.MONSTER, 2, List.of(EndWorldgen.DEAD_END)),
                 new Entry(EndEntities.OBOLISK, MobCategory.MONSTER, 2, List.of(EndWorldgen.DEAD_END)),
@@ -98,26 +77,12 @@ public class SpawnTests implements FabricGameTest {
                 h.assertTrue(w == e.weight(), name + " should spawn in " + key.location() + " at weight " + e.weight() + ", has " + w);
             }
         }
-        // the biomes they live in are in the world (the cave and deep-ocean biomes come in through the biome builder)
+        // the biomes they live in are in the world (the cave biomes come in through the biome builder)
         var params = h.getLevel().registryAccess().registryOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
                 .getHolderOrThrow(MultiNoiseBiomeSourceParameterLists.OVERWORLD).value().parameters();
-        for (ResourceKey<Biome> b : List.of(WWWorldgen.ICE_CAVES, WWWorldgen.DEAD_CAVES, OceanWorldgen.VOLCANIC_DEPTHS, OceanWorldgen.ABYSSAL_TRENCH,
-                Biomes.WARM_OCEAN, Biomes.LUKEWARM_OCEAN, Biomes.DEEP_OCEAN, Biomes.BEACH, Biomes.FROZEN_RIVER, Biomes.SNOWY_PLAINS)) {
+        for (ResourceKey<Biome> b : List.of(WWWorldgen.ICE_CAVES, WWWorldgen.DEAD_CAVES, Biomes.FROZEN_RIVER, Biomes.SNOWY_PLAINS)) {
             h.assertTrue(params.values().stream().anyMatch(p -> p.getSecond().is(b)), b.location() + " should generate in the overworld");
         }
-        // fair shares beside vanilla: anglerfish count with the glow squid (deep-dark water), not in the water-creature
-        // cap where they crowded out squid, dolphins and whales; lionfish at about the pufferfish's weight; whales rare
-        for (ResourceKey<Biome> key : List.of(Biomes.DEEP_OCEAN, Biomes.DEEP_COLD_OCEAN, OceanWorldgen.ABYSSAL_TRENCH, OceanWorldgen.VOLCANIC_DEPTHS)) {
-            Biome b = biome(h, key);
-            h.assertTrue(weightOf(b, MobCategory.WATER_CREATURE, OceanEntities.ANGLERFISH) == 0, "no anglerfish in " + key.location() + "'s water creatures");
-            h.assertTrue(weightOf(b, MobCategory.UNDERGROUND_WATER_CREATURE, EntityType.GLOW_SQUID) > 0, "the glow squid keeps its place in " + key.location());
-            h.assertTrue(weightOf(b, MobCategory.WATER_CREATURE, EntityType.SQUID) > 0, "squid still spawn in " + key.location());
-        }
-        Biome warm = biome(h, Biomes.WARM_OCEAN);
-        h.assertTrue(weightOf(warm, MobCategory.WATER_AMBIENT, OceanEntities.LIONFISH) <= weightOf(warm, MobCategory.WATER_AMBIENT, EntityType.PUFFERFISH),
-                "lionfish no commoner than pufferfish");
-        h.assertTrue(WhaleSpawns.WEIGHT <= weightOf(biome(h, Biomes.DEEP_OCEAN), MobCategory.WATER_CREATURE, EntityType.SQUID) && WhaleSpawns.RARITY >= 4,
-                "whales stay rare");
         h.succeed();
     }
 
@@ -131,7 +96,7 @@ public class SpawnTests implements FabricGameTest {
         }
         boolean rules = false;
         RandomSource dice = RandomSource.create(20261129L);   // one stream: the first rolls of nearby seeds are alike
-        for (int roll = 0; roll < 96 && !rules; roll++) {   // some rules roll dice (the whale's rarity, a monster's light test)
+        for (int roll = 0; roll < 96 && !rules; roll++) {   // some rules roll dice (a monster's light test)
             rules = SpawnPlacements.checkSpawnRules(type, level, MobSpawnType.NATURAL, pos, dice);
         }
         if (!rules) {
@@ -159,10 +124,6 @@ public class SpawnTests implements FabricGameTest {
         h.assertTrue(p == null, p);
     }
 
-    private static void assertRefused(GameTestHelper h, EntityType<?> type, BlockPos abs, String why) {
-        h.assertTrue(problem(h.getLevel(), type, abs) != null, BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath() + " should not spawn " + why);
-    }
-
     /** A closed stone box (blocks 0..6 each way from `corner`, inside 1..5) with a floor of `floor`: dark inside. */
     private static void darkBox(ServerLevel level, BlockPos corner, BlockState floor) {
         for (int x = 0; x <= 6; x++) {
@@ -176,21 +137,7 @@ public class SpawnTests implements FabricGameTest {
         }
     }
 
-    /** Still water inside glass walls over a floor of `floor`, from `corner` (the floor) up `height` blocks of water. */
-    private static void waterBox(ServerLevel level, BlockPos corner, int size, int height, BlockState floor) {
-        for (int x = 0; x < size; x++) {
-            for (int z = 0; z < size; z++) {
-                level.setBlock(corner.offset(x, 0, z), floor, Block.UPDATE_ALL);
-                for (int y = 1; y <= height + 1; y++) {
-                    boolean wall = x == 0 || z == 0 || x == size - 1 || z == size - 1;
-                    BlockState s = wall ? Blocks.GLASS.defaultBlockState() : y > height ? Blocks.AIR.defaultBlockState() : Blocks.WATER.defaultBlockState();
-                    level.setBlock(corner.offset(x, y, z), s, Block.UPDATE_ALL);
-                }
-            }
-        }
-    }
-
-    /** Clears a box built by waterBox or darkBox (water first, in one go, so nothing flows). */
+    /** Clears a box built by darkBox. */
     private static void clear(ServerLevel level, BlockPos corner, int size, int height) {
         for (int x = 0; x < size; x++) {
             for (int z = 0; z < size; z++) {
@@ -226,9 +173,14 @@ public class SpawnTests implements FabricGameTest {
     public void zombieBearsSpawnInTheIceCaves(GameTestHelper h) {
         ServerLevel level = h.getLevel();
         BlockPos corner = h.absolutePos(BlockPos.ZERO).offset(-4100, 0, 4300);
+        // the biome is filled a cell (4 blocks) beyond the box each way: Level.getBiome fuzzes the cell it reads by up to
+        // one cell, so with the box alone a spot near its edge could read the unfilled cell next to it (it depended on
+        // where the test server put the test)
+        BlockPos lo = new BlockPos(corner.getX() - 4, Math.max(level.getMinBuildHeight(), corner.getY() - 4), corner.getZ() - 4);
+        BlockPos hi = corner.offset(10, 10, 10);
         List<int[]> chunks = new ArrayList<>();
-        for (int cx = corner.getX() >> 4; cx <= (corner.getX() + 6) >> 4; cx++) {
-            for (int cz = corner.getZ() >> 4; cz <= (corner.getZ() + 6) >> 4; cz++) {
+        for (int cx = lo.getX() >> 4; cx <= hi.getX() >> 4; cx++) {
+            for (int cz = lo.getZ() >> 4; cz <= hi.getZ() >> 4; cz++) {
                 level.setChunkForced(cx, cz, true);   // fillbiome does nothing while a chunk in its box is still loading
                 level.getChunk(cx, cz);
                 chunks.add(new int[]{cx, cz});
@@ -238,8 +190,8 @@ public class SpawnTests implements FabricGameTest {
         BlockPos spot = corner.offset(3, 1, 3);
         h.assertTrue(problem(level, WWEntities.ZOMBIE_POLAR_BEAR, spot) != null, "not outside the Ice Caves");
         level.getServer().getCommands().performPrefixedCommand(level.getServer().createCommandSourceStack().withSuppressedOutput().withLevel(level),
-                String.format("fillbiome %d %d %d %d %d %d winterworks:ice_caves", corner.getX(), corner.getY(), corner.getZ(), corner.getX() + 6,
-                        corner.getY() + 6, corner.getZ() + 6));
+                String.format(java.util.Locale.ROOT, "fillbiome %d %d %d %d %d %d winterworks:ice_caves", lo.getX(), lo.getY(), lo.getZ(),
+                        hi.getX(), hi.getY(), hi.getZ()));
         h.succeedWhen(() -> {
             h.assertTrue(level.getBiome(spot).is(WWWorldgen.ICE_CAVES), "the box is in the Ice Caves");
             assertSpawns(h, WWEntities.ZOMBIE_POLAR_BEAR, spot);
@@ -276,82 +228,6 @@ public class SpawnTests implements FabricGameTest {
             for (EntityType<?> t : List.of(EndEntities.ENDERFLY, EndEntities.OBOLISK, EndEntities.MONOLITH_BRUTE)) {
                 assertSpawns(h, t, spot);
             }
-        });
-    }
-
-    // ---- the sea
-
-    /** Hermit crabs: on beach sand by the sea, and on the sandy floor of the shallows. */
-    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 40)
-    public void hermitCrabsSpawnOnBeachesAndInTheShallows(GameTestHelper h) {
-        ServerLevel level = h.getLevel();
-        int sea = level.getSeaLevel();
-        h.assertTrue(HermitCrab.SHALLOWS_DEPTH >= 12, "the shallows reach down to the warm reefs' floor");
-        // a beach: sand at sea level + 1, open sky over it
-        BlockPos beach = new BlockPos(h.absolutePos(new BlockPos(2, 0, 2)).getX(), sea + 2, h.absolutePos(new BlockPos(2, 0, 2)).getZ());
-        level.setBlock(beach.below(), Blocks.SAND.defaultBlockState(), Block.UPDATE_ALL);
-        for (int y = beach.getY(); y < h.absolutePos(BlockPos.ZERO).getY() + 4; y++) {
-            level.setBlock(beach.atY(y), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-        }
-        // the shallows: water over sand, inside glass
-        BlockPos pool = new BlockPos(h.absolutePos(new BlockPos(4, 0, 4)).getX(), sea + 1, h.absolutePos(new BlockPos(4, 0, 4)).getZ());
-        waterBox(level, pool, 3, 2, Blocks.SAND.defaultBlockState());
-        BlockPos wet = pool.offset(1, 1, 1);
-        h.succeedWhen(() -> {
-            assertSpawns(h, OceanFarmEntities.HERMIT_CRAB, beach);
-            assertSpawns(h, OceanFarmEntities.HERMIT_CRAB, wet);
-            clear(level, pool, 3, 3);
-        });
-    }
-
-    /** Lionfish in the shallow warm water (above y 40), never in the deep. */
-    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 40)
-    public void lionfishSpawnInShallowWater(GameTestHelper h) {
-        ServerLevel level = h.getLevel();
-        BlockPos base = h.absolutePos(BlockPos.ZERO);
-        BlockPos reef = new BlockPos(base.getX(), 44, base.getZ()), deep = base;
-        waterBox(level, reef, 5, 4, Blocks.SAND.defaultBlockState());
-        waterBox(level, deep, 5, 4, Blocks.SAND.defaultBlockState());
-        h.succeedWhen(() -> {
-            assertSpawns(h, OceanEntities.LIONFISH, reef.offset(2, 2, 2));
-            assertRefused(h, OceanEntities.LIONFISH, deep.offset(2, 2, 2), "deep down (y " + (deep.getY() + 2) + ")");
-            clear(level, reef, 5, 5);
-            clear(level, deep, 5, 5);
-        });
-    }
-
-    /** Anglerfish deep down (below y 20), never in the shallows. */
-    @GameTest(template = EMPTY_STRUCTURE, batch = BATCH, timeoutTicks = 40)
-    public void anglerfishSpawnInTheDeep(GameTestHelper h) {
-        ServerLevel level = h.getLevel();
-        BlockPos deep = h.absolutePos(BlockPos.ZERO), shallow = new BlockPos(deep.getX(), 50, deep.getZ());
-        waterBox(level, deep, 5, 4, Blocks.GRAVEL.defaultBlockState());
-        waterBox(level, shallow, 5, 4, Blocks.GRAVEL.defaultBlockState());
-        h.succeedWhen(() -> {
-            assertSpawns(h, OceanEntities.ANGLERFISH, deep.offset(2, 2, 2));
-            assertRefused(h, OceanEntities.ANGLERFISH, shallow.offset(2, 2, 2), "in the shallows (y " + (shallow.getY() + 2) + ")");
-            clear(level, deep, 5, 5);
-            clear(level, shallow, 5, 5);
-        });
-    }
-
-    /** A whale in deep open water (it needs 15 blocks of water over it and no other whale near). */
-    @GameTest(template = SEA, batch = BATCH + "_whale", timeoutTicks = 40)
-    public void whalesSpawnInDeepWater(GameTestHelper h) {
-        ServerLevel level = h.getLevel();
-        BlockPos corner = h.absolutePos(new BlockPos(10, 0, 10));
-        waterBox(level, corner, 17, 18, Blocks.SAND.defaultBlockState());
-        // whales other tests left in the world would (rightly) keep a new pod away: this spot has none near
-        BlockPos spot = corner.offset(8, 1, 8);
-        level.getEntitiesOfClass(dev.lowpix.winterworks.whale.Whale.class,
-                new net.minecraft.world.phys.AABB(spot).inflate(WhaleSpawns.POD_SPACING + 16, 112, WhaleSpawns.POD_SPACING + 16), w -> true)
-                .forEach(w -> w.discard());
-        h.succeedWhen(() -> {
-            h.assertTrue(WhaleSpawns.deepEnough(level, spot), "deep enough");
-            h.assertTrue(WhaleSpawns.podAllowed(level, spot), "no other whale near");
-            assertSpawns(h, OceanEntities.WHALE, spot);
-            assertRefused(h, OceanEntities.WHALE, corner.offset(8, 10, 8), "near the surface");
-            clear(level, corner, 17, 19);
         });
     }
 }

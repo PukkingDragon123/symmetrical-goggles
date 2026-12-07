@@ -2,6 +2,8 @@
 
 `winterworks-0.5.0.jar` in this folder is the whole mod: the winter base, the Cold Zone, the Amber Age,
 Hexes & Havoc and The Living End, the 0.4 fixes, the 0.4.1 update, and 0.5.0: **Tides & Treasures** (the ocean update: deep oceans and trenches, vents, anglerfish, lionfish, hermit crabs, pearl oysters, sea glass, blue and sperm whales you can build on, the harder Elder Guardian, Turtle Shell diving gear) plus round 2 (the new Harvester, Frost Mauler and its den, the Monolith and Monolith Brute, the asteroid glider, rails and the Locomotive Engineer, the Withered Javelin, 3D weapons and elixirs).
+
+**The next release comes without the ocean update.** Tides & Treasures has been removed from the mod's source, so the release after 0.5.0 has none of the ocean content above; everything else (round 2, End Power, the Soul Bull armour and the rest) stays. `winterworks-0.5.0.jar` is the old release and still contains it. In a world played with 0.5.0, the ocean mobs, blocks and items are dropped (blocks and items become air) when it is opened with the next release, and the biomes already generated keep their terrain. The ocean update can be restored from git history: commit `bf2b57c` is the last one with it.
 It is a **Fabric** mod for **Minecraft Java 1.21.1**.
 
 ## Download it from GitHub

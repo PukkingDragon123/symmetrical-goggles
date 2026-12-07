@@ -1,8 +1,8 @@
-# Round 2 rework (0.4.2 and Tides & Treasures 0.5)
+# Round 2 rework (0.4.2 and 0.5)
 
 Everything the user asked for after 0.4.1. Each section has an owner (an agent); read §0 first, then your sections, and
 skim the rest so you don't collide. Older contracts still apply where this file doesn't change them: END_UPDATE.md,
-FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
+FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
 
 ## 0. Rules for every agent
 
@@ -17,9 +17,9 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
   (`/tmp/claude-0/-home-user-symmetrical-goggles/4e2a9742-8eab-5c71-b027-2e2945c3194a/images/9.jpg`..`12.jpg`) are
   style references only and never go in the repo. No trademarked characters. Sounds CC0/PD only, with credits.
 * Tests: `python -m unittest discover -s tests` (lowpix) and, in mods/winterworks,
-  `JAVA_TOOL_OPTIONS=-Xmx2500m ./gradlew runGametest --offline` (add `-Dwinterworks.ocean=true` for ocean content;
-  results in build/gametest/junit.xml). Delete `build/gametest/world` after every run (the disk has filled up before).
-  The full suite must pass both with and without the ocean flag. Never write eula.txt; never run a dedicated server.
+  `JAVA_TOOL_OPTIONS=-Xmx2500m ./gradlew runGametest --offline` (results in build/gametest/junit.xml). Delete
+  `build/gametest/world` after every run (the disk has filled up before). The full suite must pass. Never write
+  eula.txt; never run a dedicated server.
 * Look at what you make: lowpix sheets for models, 8x previews for sprites, and for gameplay a few in-game screenshots
   (`xvfb-run -a -s "-screen 0 1280x720x24" env LIBGL_ALWAYS_SOFTWARE=1 ./gradlew runClient --offline` with a
   system-property-switched harness, like client/*/…Shots.java). Commit the best shots to `docs/screenshots/`. Keep
@@ -64,22 +64,20 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
 4. **Our icons (round 3; what the user meant by 3).** The user's final rules: "higher res, more detailed, and don't copy
    Minecraft 1:1"; recolour vanilla only for true variants ("just boats"); "some items can use 3D models, like most
    blocks and cores"; "NO black outline"; creature drops "based a lot more on the real models and animals". So:
-   * **32 x 32 original icons** for every 2D Winterworks item (36 of them, `examples/src/winterworks_icons32.py`): lowpix
+   * **32 x 32 original icons** for every 2D Winterworks item (21 of them, `examples/src/winterworks_icons32.py`): lowpix
      sprite specs (shapes, hue-shifted material ramps, form-following strokes, the outline in a darker shade of the local
      colour) with hand pixels for details, and a rim pass that keeps every outline above ~22 % value. Creature drops come
-     from our own mobs' models and colours: the anglerfish (its maroon head, gape of needle teeth, single pale eye and
-     cyan lure), the lionfish
-     (red and cream bars, banded spines, gold eye), the Enderfly's lavender wing, the Elder Guardian's amber eye, the
-     Icebreaker's pale spiral horn, the Frost Mauler's ivory fang. The fur and turtle shell armour are our own designs
-     (thick white fur with bone toggles and leather straps; green scute plating), not vanilla armour recoloured.
+     from our own mobs' models and colours: the Enderfly's lavender wing, the Icebreaker's pale spiral horn, the Frost
+     Mauler's ivory fang. The fur armour is our own design (thick white fur with bone toggles and leather straps),
+     not vanilla armour recoloured.
      docs/screenshots/icons32_sample.png is the approved sample.
    * **Recoloured variants only for the Amberwood wood set** (vanilla's oak set in another wood): the boat, chest boat,
      sign, hanging sign and door icons and the door and trapdoor block textures, recoloured by vanilla's own
      `paletted_permutations` atlas source as the atlas is built (a palette key of vanilla colour values and our palette
      in `textures/palette/icons/`), so no Mojang pixel ships. The cracked dragon eggs are vanilla's 3D egg with our calm
      violet cracks stacked on its texture (`winterworks:overlay`, client.icons.OverlaySource).
-   * **3D**: block items show their block's own model in slots with vanilla's block display (the Harvester Egg, Tube
-     Worms and the Nautilus Horn moved from flat to 3D; the hex blocks, Hex Core, skulls and snow globe were 3D already).
+   * **3D**: block items show their block's own model in slots with vanilla's block display (the Harvester Egg moved
+     from flat to 3D; the hex blocks, Hex Core, skulls and snow globe were 3D already).
      Plants (the Amberwood Bloom's block, End grasses and dry bush, the End Bloom) keep their own art.
    * **No black outlines** anywhere (tests/test_winterworks_icons.py checks every icon, animation frame and spawn egg);
      dark spawn egg colours are lifted so vanilla's tinted rim stays a colour. **No sawtooth** rows of teeth or spines.
@@ -95,7 +93,7 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
 
 Every Winterworks weapon is drawn as a 3D model in hand (first and third person, item frames, dropped), with a
 16 x 16 pixel-art icon in the GUI (the vanilla trident and spyglass approach). Inventory them (grep for weapon-like
-items: daggers, spear, launcher, wand, any sword/axe/bow-likes, the ocean darts' launcher if any) and give each one that
+items: daggers, spear, launcher, wand, any sword/axe/bow-likes) and give each one that
 is still flat a lowpix model (density 2 or 4, rich detail) and its renderer, plus first-person animations where the
 item is used (swing, charge, fire). Keep the existing 3D ones; fix any that look worse than the rest.
 
@@ -178,35 +176,9 @@ Keep every gameplay feature (eggs and hatching, taming, riding with a saddle sea
 herding) but re-rig and re-animate for two legs: walk and run with a bird-like gait, the arms rake crops in a reel-like
 motion when harvesting, idle preening, a threat display with the arms spread. Update the egg item too.
 
-## 7. Tides & Treasures, round 2 (owners: OCEAN-ART, OCEAN, WHALE)
+## 7. Tides & Treasures, round 2 (removed)
 
-1. **Remove our nautilus** (vanilla has one): entity, items, spawns, model, tests, docs.
-2. **Eyes**: on every sea creature, eyes are painted flat on the head, never a box sticking out; several (turtle,
-   lionfish, anglerfish male) get vanilla-like eyes.
-3. **Elder Guardian**: a Monster Hunter-style ancient sea beast: massive, armoured plates and spikes, old scars and
-   barnacled wounds, a fin crest, and **one giant fantasy eye** (stylised, glowing, painted iris rings and a slit
-   pupil; not a realistic eyeball). Density 2. Keep the boss code's locators (`mouth`, `laser`) meaningful.
-4. **Turtles**: fully remade, fatter and very detailed (a domed shell built from rotated plates, a beaked head,
-   wrinkled skin, flipper scales); the baby to match. **Turtles hide in their shells a lot**: when hurt or when a
-   hostile mob or a player sprinting at them comes near, they pull in head and flippers for 3-6 s and take 80% less
-   damage while hidden, so they are hard to kill. New `hide` clip.
-5. **Turtle Shell armour**: remodelled and very detailed. **The retreat ability is removed** (the swim speed bonus
-   stays).
-6. **Anglerfish**: the male must be clearly visible and its own design: a small, pale, big-eyed fish that swims in
-   small groups and latches onto females (riding them). Both sexes keep their behaviours.
-7. **The Whale**: a little more fantasy, but more whale-like: still built from big blocks, textured with real whale
-   features (blowhole, throat grooves, a long jaw with teeth, flukes, flippers, barnacle patches, scars). **Colour
-   variants** (slate grey, deep blue, dusk brown, rare white) and a **baby (calf)** that follows its mother. Keep the
-   flat 9 x 21 deck at y = 96 px on the adult and the `deck`, `spout` and `mouth` locators.
-8. **Ambergris**: a rare drop (whales occasionally leave a floating lump; killed whales drop 1). Brewed (awkward potion
-   + ambergris) into the **Potion of Calm Seas** (normal, splash, lingering, longer and stronger forms): while it
-   lasts, whales won't attack you and an angry whale hit by the splash calms down at once.
-9. **Ocean monuments must look different from vanilla from the outside too**: the user saw no change. Rework the
-   exterior: broken and coral-crusted towers, kelp-draped arches, glowing sea-lantern windows, collapsed wings, a
-   sunken outer courtyard, and keep the reworked interior. Verify natural monuments in a fresh world.
-10. **The whale's gameplay** (section 8 of OCEAN_UPDATE.md: deck, belly, barnacles, irritation, feeding, lure and song
-   taming, Nautilus Horn, cannons) is still to be built (the first attempt was lost). The WHALE owner builds it on the
-   new model, with variants, the calf and Calm Seas.
+**Tides & Treasures (the ocean update) was removed at the user's request**; it can be restored from git history before that removal: commit `bf2b57c` (bf2b57c70373b2e55a57fa8821cd7583b3d3df9a) is the last one with it.
 
 ## 8. Round 3 corrections (the user's verdicts)
 
@@ -217,16 +189,7 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
   hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
   models in the inventory.
-* The ocean creatures use the old detailed high-res designs, and the whale is a natural-looking whale with a calf.
-  (Round 4: the Elder Guardian looks exactly like vanilla's again and only its fight changed, much harder: see
-  OCEAN_UPDATE.md section 6. This replaces 7.3 and "the old model made cooler".)
 * The Obsidian Shield and the Obolisk go back to their old high-resolution models.
 * The Netherite Spear duplicated a vanilla item: it becomes the **Withered Javelin** (the user's later design, which
   replaces the "Withered Glaive"): see FIXES_0_4.md "The Withered Javelin".
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.
-* **Turtles** (later verdict: "Keep the turtle vanilla, and make the armour look like the vanilla turtle"): turtles are
-  drawn by vanilla's renderer, model and texture again (this replaces 7.4's new models; the hiding, clutches, basking,
-  surfacing and shard drops stay; hidden, vanilla's head and flippers tuck in). The Turtle Shell diving set keeps its
-  construction, made of textured turtle ("a lot more like a turtle, a lot more textured"): real scutes (seams, raised
-  bevels, growth rings, worn chips) in the vanilla turtle's greens, a cream plastron, olive and green skin scales,
-  prismarine only as small teal accents, no brass; its four icons stay 32 x 32 originals in that look. See OCEAN_UPDATE.md sections 4 and 5.

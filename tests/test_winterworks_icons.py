@@ -171,10 +171,14 @@ class VanillaIconsTest(unittest.TestCase):
 
     def test_other_art_scripts_no_longer_write_them(self):   # (the 32 px icons and the recoloured ones)
         import tempfile
-        import winterworks_ocean_art as ocean
-        self.assertIn("textures/item/raw_anglerfish.png", ocean.OUT)          # still drawn, for its own previews
+        import winterworks_cold_art as cold
+        self.assertIn("textures/item/fur_coat.png", cold.OUT)                 # still drawn, for its own previews
         with tempfile.TemporaryDirectory() as tmp:
-            ocean.write_all(Path(tmp))
+            assets, cold.ASSETS = cold.ASSETS, Path(tmp)
+            try:
+                cold.write_all()
+            finally:
+                cold.ASSETS = assets
             for rel in self.icons.OWNED:
                 self.assertFalse((Path(tmp) / rel).exists(), rel)
             self.assertTrue(any(Path(tmp).rglob("*.png")))                       # the rest is still written
@@ -227,7 +231,7 @@ class NoBlackOutlineTest(unittest.TestCase):
     """The user's rule: no icon in the mod has a black or near-black outline."""
     # weapon icons (being redone by the weapons owner) and particle-only textures of 3D items (never a GUI icon)
     ELSEWHERE = {"fang_dagger", "snowball_launcher", "netherite_spear_icon", "monolith_wand_icon",
-                 "obsidian_shield_icon", "end_glider_icon", "lionfish_dart", "withered_glaive", "locomotive",
+                 "obsidian_shield_icon", "end_glider_icon", "withered_glaive", "locomotive",
                  "dragon_locomotive", "fox_cart",
                  "zombie_cart"}
 
@@ -279,59 +283,6 @@ class NoBlackOutlineTest(unittest.TestCase):
                 found += 1
                 self.assertFalse(dark_edge_pixels(im), f"{m.group(1)} spawn egg: near-black rim")
         self.assertGreater(found, 10)
-
-
-def rgb(h):
-    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
-
-
-class TurtleVanillaTest(unittest.TestCase):
-    """Turtles keep vanilla's look, and the Turtle Shell diving set is textured turtle in the vanilla turtle's palette: no
-    brass, prismarine only as small accents, no flat areas (mods/winterworks/docs/OCEAN_UPDATE.md sections 4 and 5)."""
-
-    def test_vanilla_draws_turtles(self):
-        java = ROOT / "mods/winterworks/src/main/java/dev/lowpix/winterworks"
-        self.assertNotIn("EntityType.TURTLE", (java / "client/oceanmob/OceanMobClient.java").read_text())
-        self.assertFalse(list(java.rglob("SeaTurtle*Model*.java")) + list(java.rglob("SeaTurtleRenderer.java")))
-        self.assertFalse(list(ASSETS.rglob("sea_turtle*")))
-        self.assertFalse(list((ROOT / "examples").rglob("sea_turtle*")))
-        mixins = json.loads((ROOT / "mods/winterworks/src/main/resources/winterworks.mixins.json").read_text())
-        self.assertIn("oceanmob.client.TurtleModelMixin", mixins["client"])     # the hide tuck on vanilla's model
-
-    def test_gear_icons_and_layers_in_the_vanilla_turtle_palette(self):
-        import winterworks_ocean_art as ocean
-        import turtle_shell_armor as gear
-        allowed = {rgb(h) for h in ocean.TSG32.values()}
-        prism = {rgb(h) for h in gear.RAMPS["prism"]}
-        for piece in ("helmet", "chestplate", "leggings", "boots"):
-            rel = f"textures/item/turtle_shell_{piece}.png"
-            im = ocean.OUT[rel].convert("RGBA")
-            self.assertEqual(im.size, (32, 32), rel)
-            self.assertTrue(same(im, ASSETS / rel), rel)
-            colours = {p[:3] for p in im.getdata() if p[3]}
-            self.assertLessEqual(colours, allowed, rel)
-            px = [p[:3] for p in im.getdata() if p[3]]
-            green = sum(1 for p in px if p[1] > p[0] + 10 and p[1] > p[2])
-            self.assertGreater(green, 0.5 * len(px), f"{rel}: mostly turtle green and olive")
-            teal = sum(1 for p in px if p in prism)
-            self.assertLess(teal, (0.25 if piece == "helmet" else 0.08) * len(px), f"{rel}: prismarine accents only")
-            self.assertGreaterEqual(len(colours), 18, f"{rel}: textured, not flat")
-        for n in (1, 2):
-            rel = f"textures/models/armor/turtle_shell_layer_{n}.png"
-            self.assertTrue(same(ocean.OUT[rel], ASSETS / rel), rel)
-            px = [p[:3] for p in ocean.OUT[rel].convert("RGBA").getdata() if p[3]]
-            self.assertLess(sum(1 for p in px if p in prism), 0.02 * len(px), rel)
-            self.assertGreaterEqual(len(set(px)), 15, f"{rel}: textured, not flat")
-
-    def test_gear_model_texture_has_no_brass(self):
-        import turtle_shell_armor as gear
-        self.assertNotIn("brass", gear.RAMPS)
-        allowed = {rgb(h) for ramp in gear.RAMPS.values() for h in ramp}
-        im = Image.open(ASSETS / "textures/entity/turtle_shell_armor.png").convert("RGBA")
-        px = [p[:3] for p in im.getdata() if p[3]]
-        self.assertLessEqual(set(px), allowed)
-        prism = {rgb(h) for h in gear.RAMPS["prism"]}
-        self.assertLess(sum(1 for p in px if p in prism), 0.08 * len(px), "prismarine accents only")
 
 
 if __name__ == "__main__":

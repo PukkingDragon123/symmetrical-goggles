@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/inner_stairs",
-  "textures": {
-    "bottom": "winterworks:block/nacre_bricks",
-    "side": "winterworks:block/nacre_bricks",
-    "top": "winterworks:block/nacre_bricks"
-  }
-}

@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.client.weapons;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endgear.MonolithWandItem;
 import dev.lowpix.winterworks.registry.EndItems;
-import dev.lowpix.winterworks.registry.OceanItems;
 import dev.lowpix.winterworks.registry.WWItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +47,7 @@ import net.minecraft.core.BlockPos;
  */
 final class WeaponShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.weaponshots");
-    /** Only these weapons (comma-separated names, e.g. -Dwinterworks.weaponshots.only=lionfish_dart), or all. */
+    /** Only these weapons (comma-separated names, e.g. -Dwinterworks.weaponshots.only=monolith_wand), or all. */
     private static final String ONLY = System.getProperty("winterworks.weaponshots.only", "");
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
@@ -64,7 +63,6 @@ final class WeaponShots {
         new Weapon("monolith_wand", EndItems.MONOLITH_WAND, 1),
         new Weapon("obsidian_shield", EndItems.OBSIDIAN_SHIELD, 1),
         new Weapon("snowball_launcher", WWItems.SNOWBALL_LAUNCHER, 1),
-        new Weapon("lionfish_dart", OceanItems.LIONFISH_DART, 16),
     };
 
     private WeaponShots() {}
@@ -208,11 +206,6 @@ final class WeaponShots {
             case "snowball_launcher" -> {
                 at(t += 2, () -> mc.options.keyUse.setDown(true));
                 at(t += 12, () -> shot(w.name() + "_firing"));
-            }
-            case "lionfish_dart" -> {
-                at(t += 2, () -> KeyMapping.click(mc.options.keyUse.getDefaultKey()));
-                at(t += 2, () -> shot(w.name() + "_throw"));
-                at(t += 12, () -> shot(w.name() + "_flying"));
             }
             default -> { }
         }

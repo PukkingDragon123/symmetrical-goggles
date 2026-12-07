@@ -264,8 +264,7 @@ BLOCK_DISPLAY = {
     "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 2.5, 0], "scale": [0.375, 0.375, 0.375]},
     "firstperson_righthand": {"rotation": [0, 45, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]},
     "firstperson_lefthand": {"rotation": [0, 225, 0], "translation": [0, 0, 0], "scale": [0.4, 0.4, 0.4]}}
-THREE_D = {"harvester_egg": f"{M}:block/harvester_egg_not_cracked", "tube_worms": f"{M}:block/tube_worms",
-           "nautilus_horn": f"{M}:block/nautilus_horn"}
+THREE_D = {"harvester_egg": f"{M}:block/harvester_egg_not_cracked"}
 
 # block textures that are vanilla's restyled: the Amberwood set's oak door and trapdoor and its bloom (data_amber.py
 # points its models at these), the End's plants (data_end_world.py)
@@ -282,10 +281,7 @@ REPLACED = ([f"textures/item/{n}.png" for n in ICONS] + [f"textures/block/{n}.pn
 # the 32 x 32 icons drawn by examples/src/winterworks_icons32.py (its ICONS; tests check the two lists agree)
 DRAWN32 = ("fur_coat", "amber_shard", "frost_crystal", "monolith_eye", "heavy_shears", "icebreaker_horn", "icicle",
            "cobble_ball", "polar_bear_fur", "mauler_fang", "wither_bone", "fur_hood", "fur_leggings", "fur_boots",
-           "raw_anglerfish", "cooked_anglerfish", "obsidian_shard", "void_rod",
-           "enderfly_wing", "end_pollen", "end_bulb", "stew_of_eclipse", "angler_lure",
-           "anglerfish_bucket", "lionfish", "cooked_lionfish", "elder_guardian_eye", "guardian_scale",
-           "turtle_shell_shard",
+           "obsidian_shard", "void_rod", "enderfly_wing", "end_pollen", "end_bulb", "stew_of_eclipse",
            "amberwood_bloom")
 OWNED = set(REPLACED) | {f"textures/item/{n}.png" for n in [*REDRAWN, *DRAWN32]}
 

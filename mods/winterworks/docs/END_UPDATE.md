@@ -597,5 +597,4 @@ When it runs out it breaks"; then "to repair, use things like obsidian shards or
   petrification 10 -> 8 s; Withered Javelin jab 9 -> 7.7, thrown 10 -> 8.5, Soul Heat burst 8 -> 6.8 (Pyre +2 ->
   +1.7 a level), Plunge shockwave 85% of before; Fang Daggers 5 -> 4.5, frenzy and pounce 3 -> 2.7; Obsidian Shield
   shockwave 4 -> 3.4 and knockback 1.8 -> 1.53; Bulwark shockwave 6 -> 5.1 and 2.4 -> 2.04; Snowball Launcher ice
-  shot 1 -> 0.9 (blazes 4 -> 3.6), cobble 7 + 5 x power -> 6.3 + 4.5 x power; Lionfish Dart 1.6 -> 1.44 from a bow,
-  1.25 -> 1.12 thrown.
+  shot 1 -> 0.9 (blazes 4 -> 3.6), cobble 7 + 5 x power -> 6.3 + 4.5 x power.

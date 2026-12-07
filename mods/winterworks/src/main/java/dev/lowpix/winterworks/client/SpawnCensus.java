@@ -2,9 +2,6 @@ package dev.lowpix.winterworks.client;
 
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.end.EndWorldgen;
-import dev.lowpix.winterworks.ocean.OceanWorldgen;
-import dev.lowpix.winterworks.registry.OceanEntities;
-import dev.lowpix.winterworks.registry.OceanFarmItems;
 import dev.lowpix.winterworks.world.WWWorldgen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -17,7 +14,6 @@ import java.util.TreeMap;
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Screenshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -26,8 +22,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -43,8 +37,7 @@ import net.minecraft.world.phys.AABB;
 /**
  * Dev-only spawn census: with -Dwinterworks.spawncensus=true the client makes a fresh normal world (creative), finds
  * each Winterworks mob's biome (/locate's search), stands there a while with natural spawning on and counts every mob
- * within 128 blocks, mod and vanilla alike, into spawn_census.txt in the run folder; then it takes a close-up of a
- * lionfish (its dot eyes) and the oyster icons in the hotbar (screenshots/winterworks_census_*.png) and quits.
+ * within 128 blocks, mod and vanilla alike, into spawn_census.txt in the run folder, and quits.
  * -Dwinterworks.spawncensus.wait=N sets the ticks spent at each site (default 400).
  */
 final class SpawnCensus {
@@ -82,14 +75,9 @@ final class SpawnCensus {
             mc.options.pauseOnLostFocus = false;
             return true;
         });
-        // yMode: 0 the surface, 1 under water (sea level - 4), 2 deep water (y 0), 3 a cave (the biome's own y), 4 mid water (y 30)
+        // yMode: 0 the surface, 3 a cave (the biome's own y)
         BlockPos o = BlockPos.ZERO;
         for (Site s : List.of(
-                new Site("warm_ocean", Level.OVERWORLD, Biomes.WARM_OCEAN, 1, o),
-                new Site("lukewarm_ocean", Level.OVERWORLD, Biomes.LUKEWARM_OCEAN, 1, o),
-                new Site("deep_ocean", Level.OVERWORLD, Biomes.DEEP_OCEAN, 4, o),
-                new Site("abyssal_trench", Level.OVERWORLD, OceanWorldgen.ABYSSAL_TRENCH, 2, o),
-                new Site("beach", Level.OVERWORLD, Biomes.BEACH, 0, o),
                 new Site("snowy_plains", Level.OVERWORLD, Biomes.SNOWY_PLAINS, 0, o),
                 new Site("frozen_river", Level.OVERWORLD, Biomes.FROZEN_RIVER, 0, o),
                 new Site("ice_caves", Level.OVERWORLD, WWWorldgen.ICE_CAVES, 3, o),
@@ -108,7 +96,6 @@ final class SpawnCensus {
             Winterworks.LOG.info("spawncensus:\n{}", OUT);
             return true;
         });
-        closeUps();
         add(mc -> {
             mc.stop();
             return true;
@@ -127,13 +114,7 @@ final class SpawnCensus {
             }
             BlockPos p = hit.getFirst();
             level.getChunk(p);
-            int y = switch (s.yMode()) {
-                case 1 -> level.getSeaLevel() - 4;
-                case 2 -> 0;
-                case 4 -> 30;
-                case 3 -> p.getY();
-                default -> level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) + 1;
-            };
+            int y = s.yMode() == 3 ? p.getY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getX(), p.getZ()) + 1;
             found = new BlockPos(p.getX(), y, p.getZ());
         });
         add(mc -> {
@@ -157,62 +138,6 @@ final class SpawnCensus {
             }
             OUT.append(String.format(Locale.ROOT, "%-17s at %s (%d ticks): %s%n", s.name(), found.toShortString(), WAIT, n));
         });
-    }
-
-    /** A lionfish close up (its dot eyes) in warm water, and the oyster icons in the hotbar. */
-    private static void closeUps() {
-        server(srv -> {
-            ServerLevel level = srv.overworld();
-            var hit = level.findClosestBiome3d(h -> h.is(Biomes.WARM_OCEAN), BlockPos.ZERO, 6400, 32, 64);
-            found = hit == null ? null : new BlockPos(hit.getFirst().getX(), level.getSeaLevel() - 3, hit.getFirst().getZ());
-        });
-        add(mc -> {
-            if (found != null) {
-                cmd(String.format(Locale.ROOT, "execute in minecraft:overworld run tp @s %d %d %d -90 15", found.getX(), found.getY(), found.getZ()));
-                cmd("effect give @s minecraft:night_vision 600 0 true");
-                cmd("effect give @s minecraft:water_breathing 600 0 true");
-                mc.options.hideGui = true;
-                mc.player.getAbilities().flying = true;
-            }
-            return true;
-        });
-        wait(60);
-        server(srv -> {
-            if (found == null) {
-                return;
-            }
-            ServerLevel level = srv.overworld();
-            var f = OceanEntities.LIONFISH.create(level);
-            f.moveTo(found.getX() + 2.6, found.getY() + 1.0, found.getZ() + 0.5, 90f, 0f);
-            f.setNoAi(true);
-            f.finalizeSpawn(level, level.getCurrentDifficultyAt(found), MobSpawnType.COMMAND, null);
-            level.addFreshEntity(f);
-        });
-        wait(40);
-        add(mc -> {
-            Screenshot.grab(mc.gameDirectory, "winterworks_census_lionfish.png", mc.getMainRenderTarget(), m -> {});
-            mc.options.hideGui = false;
-            mc.player.getInventory().setItem(0, new ItemStack(OceanFarmItems.RAW_OYSTER, 12));
-            mc.player.getInventory().setItem(1, new ItemStack(OceanFarmItems.COOKED_OYSTER, 5));
-            mc.player.getInventory().selected = 0;
-            return true;
-        });
-        server(srv -> {
-            var p = srv.getPlayerList().getPlayers().get(0);
-            p.getInventory().setItem(0, new ItemStack(OceanFarmItems.RAW_OYSTER, 12));
-            p.getInventory().setItem(1, new ItemStack(OceanFarmItems.COOKED_OYSTER, 5));
-        });
-        add(mc -> {
-            mc.options.guiScale().set(4);
-            mc.resizeDisplay();
-            return true;
-        });
-        wait(30);
-        add(mc -> {
-            Screenshot.grab(mc.gameDirectory, "winterworks_census_oysters.png", mc.getMainRenderTarget(), m -> {});
-            return true;
-        });
-        wait(10);
     }
 
     // ------------------------------------------------------------------------------------------ plumbing

@@ -288,53 +288,6 @@ ICONS["fur_boots"] = spec([
      "part": "lace2", "z": 3},
 ], {"fur": FUR, "leather": LEATHER}, seed=59)
 
-# ---------------------------------------------------------------- the anglerfish, from our female anglerfish model
-# (examples/src/anglerfish.py, textures/entity/anglerfish.png): a boxy dark maroon head, a wide gape with the lower jaw
-# jutting past the upper, red gums and a few long pale needle teeth, one small pale eye, a stalk arching forward from
-# its brow to a glowing cyan bulb, two dorsal spines and a fan tail. Raw, and cooked (browned, the lure gone dull).
-def anglerfish(c):
-    return spec([
-        {"type": "polygon", "points": [[25, 12], [31, 7], [31, 23], [25, 19]], "material": "skin", "form": "bevel",
-         "bevel": 1.5, "part": "tail", "z": 0, "bias": -0.15},
-        {"type": "stroke", "points": [[19, 8], [20, 3]], "width": 1.4, "material": "skin", "form": "cylinder",
-         "part": "spine1", "z": 0.2},
-        {"type": "stroke", "points": [[22, 9], [25, 5]], "width": 1.3, "material": "skin", "form": "cylinder",
-         "part": "spine2", "z": 0.2, "bias": -0.08},
-        {"type": "polygon", "points": [[6, 7], [16, 5], [24, 7], [27, 12], [27, 19], [23, 23], [12, 24], [6, 20]],
-         "material": "skin", "form": "pillow", "bevel": 3, "part": "body", "z": 1},
-        {"type": "polygon", "points": [[1, 17], [13, 18], [14, 21], [12, 25], [4, 26], [1, 22]], "material": "skin",
-         "form": "pillow", "bevel": 1.6, "part": "jaw", "z": 2, "bias": -0.06},
-        {"type": "polygon", "points": [[2, 9], [13, 11.5], [13, 18], [1, 17]], "material": "maw", "form": "flat",
-         "part": "maw", "z": 2.5},
-        {"type": "stroke", "points": [[2, 9], [13, 11.5]], "width": 1.4, "material": "gum", "form": "cylinder",
-         "part": "gum1", "z": 3},
-        {"type": "stroke", "points": [[1, 17], [13, 18]], "width": 1.4, "material": "gum", "form": "cylinder",
-         "part": "gum2", "z": 3},
-        {"type": "polygon", "points": [[19, 16], [24, 19], [22, 23], [17, 20]], "material": "skin", "form": "bevel",
-         "bevel": 1, "part": "fin", "z": 3, "bias": 0.14},
-        {"type": "stroke", "points": [[14, 6], [13, 2.5], [9, 1.5], [6, 3]], "width": 1.7, "material": "stalk",
-         "form": "cylinder", "part": "stalk", "z": 2},
-        {"type": "pixels", "at": [3, 10], "art": ["t..t..t...", "t..t..t...", "...t......", "..........", "..........",
-                                               ".T..T..T..", ".T..T.TT.."],
-         "key": {"t": c["tooth"], "T": c["tooth2"]}},
-        {"type": "pixels", "at": [15, 9], "art": ["eE"], "key": {"e": c["eye"], "E": c["eye2"]}},
-        {"type": "pixels", "at": [2, 2], "art": [".bbb.", "bWwbb", "bwbbB", "bbbbB", ".BBB."],
-         "key": {"b": c["bulb"], "W": c["bulbW"], "w": c["bulbw"], "B": c["bulbB"]}},
-    ], {"skin": {"base": c["skin"], "steps": 7, "hue_shift": c.get("shift", 12), "contrast": 1.35, "texture": "organic"},
-        "maw": {"base": c["maw"], "steps": 3},
-        "gum": {"base": c["gum"], "steps": 4, "hue_shift": 10},
-        "stalk": {"base": c["stalk"], "steps": 4, "hue_shift": 10}}, seed=11)
-
-
-ICONS["raw_anglerfish"] = anglerfish({
-    "skin": "#5a343c", "maw": "#3a0e1a", "gum": "#8a3044", "stalk": "#72484b", "tooth": "#eef4f2", "tooth2": "#c8d2d0",
-    "eye": "#d2dcdb", "eye2": "#7b878d", "bulb": "#5ad8de", "bulbW": "#ffffff", "bulbw": "#c8fbff", "bulbB": "#19a3ac"})
-ICONS["cooked_anglerfish"] = anglerfish({
-    "skin": "#8a5a36", "maw": "#4a2818", "gum": "#a0583a", "stalk": "#8a5a3a", "tooth": "#f2e8d0", "tooth2": "#d8c8a8",
-    "eye": "#f0e6cc", "eye2": "#b09a78", "bulb": "#b08858", "bulbW": "#f0dcb0", "bulbw": "#d8bc88", "bulbB": "#86643c",
-    "shift": 16})
-
-
 # ---------------------------------------------------------------- the End
 # Obsidian shard: a knapped blade of obsidian, glassy violet-black, a sharp lit edge and a violet sheen
 ICONS["obsidian_shard"] = spec([
@@ -424,114 +377,6 @@ ICONS["stew_of_eclipse"] = spec([
     "gold": {"base": "#f0c050", "steps": 4, "emissive": 1.0},
     "dark": {"base": "#1c0c2a", "steps": 2}}, seed=89)
 
-# ---------------------------------------------------------------- the sea
-# Angler Lure: the anglerfish's lure, cut free: its curled maroon stalk ending in a glowing cyan bulb
-ICONS["angler_lure"] = spec([
-    {"type": "stroke", "points": [[6, 29], [7, 23], [12, 19], [16, 17], [17, 13]], "width": 2.0, "material": "stalk",
-     "form": "cylinder", "part": "stalk"},
-    {"type": "ellipse", "center": [19, 9], "radii": [6, 6], "material": "bulb", "form": "dome", "part": "bulb", "z": 2},
-    {"type": "pixels", "at": [15, 5], "art": ["WW.", "Ww.", "w.."], "key": {"W": "#ffffff", "w": "#c8fbff"}},
-    {"type": "pixels", "at": [23, 2], "art": ["..f", ".f.", "..."], "key": {"f": "#9af6f2"}},
-], {"stalk": {"base": "#72484b", "steps": 6, "hue_shift": 12, "texture": "organic"},
-    "bulb": {"base": "#5ad8de", "steps": 7, "hue_shift": 18, "emissive": 1.0, "spec": 1.0}}, seed=97)
-
-# Bucket of Anglerfish: an iron bucket of sea water, our anglerfish's toothy head and glowing lure poking out
-ICONS["anglerfish_bucket"] = spec([
-    {"type": "polygon", "points": [[5, 13], [27, 13], [25, 29], [7, 29]], "material": "iron", "form": "pillow",
-     "bevel": 3, "part": "bucket"},
-    {"type": "ellipse", "center": [16, 13], "radii": [11.5, 3.6], "material": "iron", "form": "flat", "part": "rim",
-     "z": 1, "bias": 0.18},
-    {"type": "ellipse", "center": [16, 13], "radii": [10, 2.6], "material": "water", "form": "dome", "part": "water",
-     "z": 2},
-    {"type": "polygon", "points": [[9, 13], [12, 6], [20, 5], [24, 9], [23, 13]], "material": "skin", "form": "pillow",
-     "bevel": 2, "part": "head", "z": 3},
-    {"type": "polygon", "points": [[10, 11], [16, 9], [16, 13], [10, 13]], "material": "maw", "form": "flat",
-     "part": "maw", "z": 4},
-    {"type": "pixels", "at": [11, 10], "art": ["t.t..", ".....", "T..T."], "key": {"t": "#eef4f2", "T": "#c8d2d0"}},
-    {"type": "pixels", "at": [18, 7], "art": ["e"], "key": {"e": "#d2dcdb"}},
-    {"type": "stroke", "points": [[17, 5], [16, 2], [12, 1.5]], "width": 1.3, "material": "skin", "form": "cylinder",
-     "part": "stalk", "z": 3},
-    {"type": "pixels", "at": [8, 0], "art": [".bb.", "bWbB", ".BB."], "key": {"b": "#5ad8de", "W": "#ffffff", "B": "#19a3ac"}},
-], {"iron": {"base": "#a8adb6", "steps": 7, "hue_shift": 16, "spec": 0.9, "contrast": 1.4, "texture": "metal"},
-    "water": {"base": "#3a6ad0", "steps": 5, "hue_shift": 16, "texture": "liquid"},
-    "skin": {"base": "#5a343c", "steps": 6, "hue_shift": 12, "texture": "organic"},
-    "maw": {"base": "#3a0e1a", "steps": 2}}, seed=101)
-
-
-# the lionfish, from our lionfish model (examples/src/lionfish.py, textures/entity/lionfish.png): a red body barred with
-# cream, a big gold eye, long banded spines fanned up from its back and down from its chest. Raw, and cooked.
-def lionfish(c):
-    spines = [([10, 12], [5, 3]), ([13, 11], [11, 1]), ([16, 11], [17, 1]), ([19, 12], [23, 3]), ([21, 14], [28, 7]),
-              ([11, 21], [6, 30]), ([15, 22], [14, 31]), ([18, 22], [22, 30])]
-    bars = [([8, 11], [7, 23]), ([12, 10], [11, 24]), ([16, 10], [16, 24]), ([20, 12], [20, 22])]
-    return spec([
-        {"type": "polygon", "points": [[22, 14], [30, 9], [30, 25], [22, 20]], "material": "fin", "form": "bevel",
-         "bevel": 1.2, "part": "tail", "z": 0, "bias": -0.1},
-        *[{"type": "stroke", "points": [a, b], "width": 1.6, "material": "spine", "form": "cylinder", "part": f"sp{i}",
-           "z": 0.5, "stripes": {"from": a, "to": b, "period": 2.6, "duty": 0.5, "amount": -0.9}}
-          for i, (a, b) in enumerate(spines)],
-        {"type": "ellipse", "center": [14, 17], "radii": [9.5, 6.8], "material": "body", "form": "dome", "part": "body",
-         "z": 1},
-        *[{"type": "stroke", "points": [a, b], "width": 1.5, "material": "bar", "form": "flat", "part": f"bar{i}",
-           "z": 2, "clip": ["body"]} for i, (a, b) in enumerate(bars)],
-        {"type": "pixels", "at": [7, 13], "art": [".gg.", "gGkg", "gkkg", ".gg."],
-         "key": {"g": c["eye"], "G": c["eyeW"], "k": c["pupil"]}},
-    ], {"body": {"base": c["body"], "steps": 7, "hue_shift": 14, "contrast": 1.35, "texture": "scales"},
-        "bar": {"base": c["bar"], "steps": 4, "hue_shift": 10},
-        "spine": {"base": c["spine"], "steps": 5, "hue_shift": 12},
-        "fin": {"base": c["fin"], "steps": 5, "hue_shift": 12}}, seed=103)
-
-ICONS["lionfish"] = lionfish({"body": "#c0442a", "bar": "#f2ecdd", "spine": "#e8d8c4", "fin": "#d8b8a0", "eye": "#e6c15e",
-                              "eyeW": "#fff2b0", "pupil": "#3a0b10"})
-ICONS["cooked_lionfish"] = lionfish({"body": "#a8683c", "bar": "#e0c49a", "spine": "#d8c4a0", "fin": "#c0a078",
-                                     "eye": "#f0e6cc",
-                                     "eyeW": "#fff8e8", "pupil": "#6a4a32"})
-
-# Elder Guardian eye: the elder guardian's great eye, gem-like: an amber iris with a dark slit pupil in a teal-green rim
-ICONS["elder_guardian_eye"] = spec([
-    {"type": "ellipse", "center": [16, 16], "radii": [12, 12], "material": "rim", "form": "dome", "part": "orb"},
-    {"type": "ellipse", "center": [16, 16], "radii": [9, 9], "material": "iris", "form": "dome", "part": "iris", "z": 2},
-    {"type": "ellipse", "center": [16, 16], "radii": [1.6, 6.5], "material": "pupil", "form": "flat", "part": "pupil",
-     "z": 3},
-    {"type": "pixels", "at": [10, 9], "art": ["WW.", "Ww.", "w.."], "key": {"W": "#fff6d8", "w": "#ffe0a0"}},
-], {"rim": {"base": "#3c8a74", "steps": 7, "hue_shift": 20, "contrast": 1.35, "spec": 0.8, "texture": "crystal"},
-    "iris": {"base": "#e0a032", "steps": 7, "hue_shift": 22, "spec": 1.0, "contrast": 1.5},
-    "pupil": {"base": "#2a1408", "steps": 2}}, seed=107)
-
-# Guardian scale: a plate off the elder guardian's mossy teal hide, layered, a short teal spike at its crown
-ICONS["guardian_scale"] = spec([
-    {"type": "stroke", "points": [[16, 9], [17, 2]], "width": [3.0, 0.8], "material": "spike", "form": "cylinder",
-     "part": "spike", "z": 0},
-    {"type": "polygon", "points": [[16, 7], [25, 11], [27, 19], [22, 27], [16, 29], [10, 27], [5, 19], [7, 11]],
-     "material": "plate", "form": "pillow", "bevel": 3, "part": "plate", "z": 1},
-    {"type": "polygon", "points": [[16, 13], [22, 16], [21, 23], [16, 26], [11, 23], [10, 16]], "material": "plate",
-     "form": "pillow", "bevel": 2, "part": "inner", "z": 2, "bias": 0.12},
-], {"plate": {"base": "#5a8a72", "steps": 7, "hue_shift": 20, "contrast": 1.35, "texture": "scales"},
-    "spike": {"base": "#6ac8b4", "steps": 5, "hue_shift": 18, "spec": 1.0}}, seed=109)
-
-
-# ---------------------------------------------------------------- turtle shell: green scute plating
-def scutes(points, part, z=2):
-    return {"type": "polygon", "points": points, "material": "scute", "form": "pillow", "bevel": 1.2, "part": part,
-            "z": z, "clip": ["shell"]}
-
-
-SHELL = {"shell": {"base": "#3e7a32", "steps": 7, "hue_shift": 18, "contrast": 1.35, "texture": "scales"},
-         "scute": {"base": "#6aa848", "steps": 6, "hue_shift": 16, "contrast": 1.25},
-         "strap": {"base": "#c8b070", "steps": 5, "hue_shift": 12, "texture": "leather"}}
-
-# Turtle shell shard: a curved piece of green turtle shell, two scute plates on it, its broken edge cream
-ICONS["turtle_shell_shard"] = spec([
-    {"type": "polygon", "points": [[4, 18], [8, 9], [16, 6], [25, 8], [29, 15], [26, 22], [16, 25], [7, 24]],
-     "material": "shell", "form": "dome", "part": "shell"},
-    scutes([[9, 12], [15, 9], [17, 16], [11, 19]], "s1"),
-    scutes([[18, 10], [24, 11], [25, 18], [19, 18]], "s2"),
-    {"type": "stroke", "points": [[6, 23], [16, 25], [26, 22]], "width": 1.6, "material": "strap", "form": "cylinder",
-     "part": "edge", "z": 3},
-], SHELL, seed=113)
-
-# (the Turtle Shell diving-gear icons are drawn with their armour; see the ocean art)
-
 ICONS["amberwood_bloom"] = spec([
     {"type": "stroke", "points": [[16, 30], [16, 20], [16, 12]], "width": 3.6, "material": "stem", "form": "cylinder",
      "part": "stem"},
@@ -550,7 +395,7 @@ ICONS["amberwood_bloom"] = spec([
 ], {"stem": {"base": "#7a8c5c", "steps": 6, "hue_shift": 16, "contrast": 1.3, "texture": "organic"},
     "petal": {"ramp": ["#b89a80", "#d8c0a6", "#efe0cc", "#fff4e6", "#ffffff"]}}, seed=139)
 
-SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "obsidian_shard", "monolith_eye", "heavy_shears",
+SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "enderfly_wing", "obsidian_shard", "monolith_eye", "heavy_shears",
           "icebreaker_horn"]
 
 

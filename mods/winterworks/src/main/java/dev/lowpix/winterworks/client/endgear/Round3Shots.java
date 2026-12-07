@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.client.endgear;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endmob.Obolisk;
 import dev.lowpix.winterworks.registry.EndItems;
-import dev.lowpix.winterworks.registry.OceanItems;
 import dev.lowpix.winterworks.registry.WWItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -130,7 +129,7 @@ final class Round3Shots {
         at(t += 10, () -> server((level, p) -> {
             p.getInventory().clearContent();
             ItemStack[] bar = {new ItemStack(WWItems.FANG_DAGGER), new ItemStack(WWItems.WITHERED_JAVELIN), new ItemStack(EndItems.MONOLITH_WAND),
-                    new ItemStack(EndItems.OBSIDIAN_SHIELD), new ItemStack(WWItems.SNOWBALL_LAUNCHER), new ItemStack(OceanItems.LIONFISH_DART, 16),
+                    new ItemStack(EndItems.OBSIDIAN_SHIELD), new ItemStack(WWItems.SNOWBALL_LAUNCHER),
                     new ItemStack(Items.SHIELD), new ItemStack(Items.TRIDENT), new ItemStack(Items.BLAZE_ROD)};
             for (int i = 0; i < bar.length; i++) {
                 p.getInventory().setItem(i, bar[i]);

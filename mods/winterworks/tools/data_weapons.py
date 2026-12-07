@@ -9,8 +9,8 @@ approach). So each one gets two item models:
 * `<name>_icon.json`: the flat icon (`item/generated`, or `item/handheld` for the long ones), drawn by the renderer in
   the GUI (client.weapons.WeaponIcons).
 
-The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Obsidian Shield, the Snowball Launcher and
-the Lionfish Dart. The End Glider is gear, not a weapon (data_end_gear.py). The javelin's icons are 32 x 32 and come
+The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Obsidian Shield, the Monolith Bulwark and
+the Snowball Launcher. The End Glider is gear, not a weapon (data_end_gear.py). The javelin's icons are 32 x 32 and come
 in four heats (examples/src/withered_javelin_icons.py); charged in third person it is laid over the shoulder, point
 forward (the `winterworks:throwing` override, as vanilla's trident_throwing).
 """
@@ -111,7 +111,6 @@ WEAPONS = {
     "obsidian_shield": ("item/obsidian_shield_icon", "minecraft:item/generated", SHIELD),
     "monolith_bulwark": ("item/monolith_bulwark_icon", "minecraft:item/generated", BULWARK),
     "snowball_launcher": ("item/snowball_launcher", "minecraft:item/generated", LAUNCHER),
-    "lionfish_dart": ("item/lionfish_dart", "minecraft:item/handheld", handheld(5.6)),
 }
 
 

@@ -30,7 +30,7 @@ More layer processing (any layer): "gran": {"out": s, "grain": s, "dens": grains
 the clip), "spread": 0..1, "jit": semitones, "pitch": factor, "seed"} granular resynthesis of the clip;
 "warble": [Hz, depth] pitch wobble; "trem": [Hz, depth 0..1] amplitude wobble; "ring": [Hz, mix] ring modulation;
 "comb": [Hz, feedback, mix] resonator (glassy / metallic ring). A "tone" synth takes "fenv": [[s, Hz], ...], a pitch
-contour interpolated in log frequency (glides, scoops, whale song), in place of its "f"/"f1" sweep.
+contour interpolated in log frequency (glides, scoops, calls), in place of its "f"/"f1" sweep.
 """
 import argparse
 import hashlib
@@ -364,7 +364,7 @@ def synth(L, rng, channels):
             freq = f0 * (f1 / f0) ** (t / d)
         else:
             freq = f0 + (f1 - f0) * t / d
-        if "fenv" in L:  # pitch contour [[s, Hz], ...], interpolated in log frequency (glides, scoops, whale song)
+        if "fenv" in L:  # pitch contour [[s, Hz], ...], interpolated in log frequency (glides, scoops, calls)
             freq = np.exp(np.interp(t, [p[0] for p in L["fenv"]], [math.log(p[1]) for p in L["fenv"]]))
         if "vib" in L:
             vr, vd = L["vib"]

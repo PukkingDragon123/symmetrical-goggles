@@ -63,32 +63,7 @@
     "harvester.PlantAnimateTickMixin",
     "harvester.PlantDefenceMixin",
     "harvester.PitcherCropScentMixin",
-    "harvester.SnifferWaterMixin",
-    "ocean.OceanBiomeBuilderMixin",
-    "ocean.MonumentBuildingMixin",
-    "ocean.MonumentPieceMixin",
-    "ocean.WingRoomAccessor",
-    "ocean.DeepOceanStructureMixin",
-    "ocean.MonumentStructureMixin",
-    "ocean.CalmSeasMixin",
-    "ocean.CalmSplashMixin",
-    "oceanmob.TurtleMixin",
-    "oceanmob.TurtleLayEggGoalMixin",
-    "oceanmob.NightVisionBrewingMixin",
-    "oceangear.ElderGuardianMixin",
-    "oceangear.GuardianMixin",
-    "oceangear.ShellLivingEntityMixin",
-    "oceangear.ShellPlayerMixin",
-    "whale.WhalePartsMixin",
-    "whale.DeckCollisionMixin",
-    "whale.WhaleReachMixin",
-    "whale.GameTestBellyMixin",
-    "oceanfarm.CropGrowthMixin",
-    "oceanfarm.StemFarmlandMixin",
-    "oceanfarm.CropBonusDropMixin",
-    "oceanfarm.FilterMobMixin",
-    "oceanfarm.FilterFishMixin",
-    "oceanfarm.CropBlockAccessor"
+    "harvester.SnifferWaterMixin"
   ],
   "client": [
     "client.GameRendererMixin",
@@ -132,12 +107,7 @@
     "client.JavelinHandMixin",
     "client.JavelinPoseMixin",
     "harvester.client.SnifferSneezeModelMixin",
-    "harvester.client.SpriteSourcesAccessor",
-    "oceanmob.client.GrabbedRiderPoseMixin",
-    "oceanmob.client.TurtleModelMixin",
-    "oceangear.client.GuardianRendererMixin",
-    "whale.client.DeckPickMixin",
-    "whale.client.DeckInputMixin"
+    "harvester.client.SpriteSourcesAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

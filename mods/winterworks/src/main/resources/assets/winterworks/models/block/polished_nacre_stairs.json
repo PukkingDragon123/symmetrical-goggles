@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stairs",
-  "textures": {
-    "bottom": "winterworks:block/polished_nacre",
-    "side": "winterworks:block/polished_nacre",
-    "top": "winterworks:block/polished_nacre"
-  }
-}

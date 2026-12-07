@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "winterworks:block/ashstone",
-    "side": "winterworks:block/ashstone",
-    "top": "winterworks:block/ashstone"
-  }
-}

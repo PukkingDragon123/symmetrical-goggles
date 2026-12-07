@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "minecraft:turtle",
-    "minecraft:axolotl",
-    "minecraft:frog",
-    "winterworks:hermit_crab"
-  ]
-}

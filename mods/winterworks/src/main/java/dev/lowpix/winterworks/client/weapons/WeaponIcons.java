@@ -24,7 +24,6 @@ public final class WeaponIcons {
     public static final ResourceLocation OBSIDIAN_SHIELD = icon("obsidian_shield");
     public static final ResourceLocation MONOLITH_BULWARK = icon("monolith_bulwark");
     public static final ResourceLocation SNOWBALL_LAUNCHER = icon("snowball_launcher");
-    public static final ResourceLocation LIONFISH_DART = icon("lionfish_dart");
 
     private WeaponIcons() {}
 
@@ -34,7 +33,7 @@ public final class WeaponIcons {
 
     static void init() {
         ModelLoadingPlugin.register(ctx -> {
-            ctx.addModels(FANG_DAGGER, MONOLITH_WAND, OBSIDIAN_SHIELD, MONOLITH_BULWARK, SNOWBALL_LAUNCHER, LIONFISH_DART);
+            ctx.addModels(FANG_DAGGER, MONOLITH_WAND, OBSIDIAN_SHIELD, MONOLITH_BULWARK, SNOWBALL_LAUNCHER);
             ctx.addModels(WITHERED_JAVELIN);
         });
     }

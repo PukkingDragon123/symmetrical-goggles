@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/template_glass_pane_side",
-  "textures": {
-    "pane": "winterworks:block/amber_frosted_sea_glass",
-    "edge": "winterworks:block/amber_frosted_sea_glass_pane_top"
-  }
-}

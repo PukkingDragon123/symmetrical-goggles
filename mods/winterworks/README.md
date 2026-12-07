@@ -297,8 +297,7 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
   glowing heart of pollen); shearing an open one also gives **End Pollen**, which makes the **Stew of Eclipse**: a
   boss-fight feast when eaten under an End Eclipse, a thin broth otherwise.
 * **Every weapon is a 3D model** in the hands, on the ground and in item frames, with a 16 x 16 pixel-art icon in
-  slots. New: the **Lionfish Dart** (a banded venomous spine with a barbed head, a glowing venom sac and striped fin
-  fletching; after a throw the next one twirls up into the hand, and it flies as the same model). Remade: the **Fang
+  slots. Remade: the **Fang
   Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
   of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
   **Obsidian Shield** (it slams forward with its shockwave; round 3 brought back its high-resolution model). Screenshots:
@@ -369,7 +368,7 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
   feet in about a second, the mob showing through the gaps until it closes, with glowing violet cracks and small
   crystal shards jutting out; when it ends it shatters into chips with a glassy crack.
 * **Weapons a little weaker** (about 10-20%): the wand's meteorite (12, a 16 s cooldown) and its petrification (8 s),
-  the Withered Javelin, the Fang Daggers, the shields' shockwaves, the Snowball Launcher and Lionfish Darts.
+  the Withered Javelin, the Fang Daggers, the shields' shockwaves and the Snowball Launcher.
 
 ## The Withered Javelin
 
@@ -436,4 +435,4 @@ Screenshots taken by `runShowcase` (the real client, software-rendered):
 | ![Glowing torchflowers and pitcher plants](docs/screenshots/amber_plants_glow_close.png) | ![A mosquito burnt by a torchflower](docs/screenshots/amber_mosquito_torchflower_burning.png) |
 | ![A mosquito sipping Amberwood resin](docs/screenshots/amber_mosquito_resin.png) | ![A sniffer sneezing over crops](docs/screenshots/amber_sniffer_sneeze.png) |
 | ![The 3D weapons and their icons: Fang Daggers](docs/screenshots/weapons_3d_fang_dagger_first_person.png) | ![The Monolith Wand fires](docs/screenshots/weapons_3d_monolith_wand_fire.png) |
-| ![The Obsidian Shield](docs/screenshots/weapons_3d_obsidian_shield_third_person.png) | ![A Lionfish Dart](docs/screenshots/weapons_3d_lionfish_dart_first_person.png) |
+| ![The Obsidian Shield](docs/screenshots/weapons_3d_obsidian_shield_third_person.png) | ![The Snowball Launcher firing](docs/screenshots/weapons_3d_snowball_launcher_firing.png) |

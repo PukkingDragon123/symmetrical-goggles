@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "winterworks:block/green_frosted_sea_glass"
-  }
-}

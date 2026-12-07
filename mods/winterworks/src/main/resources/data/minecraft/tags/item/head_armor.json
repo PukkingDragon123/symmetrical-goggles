@@ -1,7 +1,6 @@
 {
   "replace": false,
   "values": [
-    "winterworks:fur_hood",
-    "winterworks:turtle_shell_helmet"
+    "winterworks:fur_hood"
   ]
 }

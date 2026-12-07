@@ -4,7 +4,6 @@ import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.mixin.client.icons.CreativeScreenAccessor;
 import dev.lowpix.winterworks.registry.EndEffects;
 import dev.lowpix.winterworks.registry.EndItems;
-import dev.lowpix.winterworks.registry.OceanItems;
 import dev.lowpix.winterworks.registry.WWItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -37,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Dev-only screenshots of our 2D icons in game (docs/ROUND_2.md section 1): with -Dwinterworks.modiconshots=true (in
- * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run; add -Dwinterworks.ocean=true for the ocean tab) the client
+ * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client
  * makes a flat creative world, shoots every page of every Winterworks creative tab, then opens chests holding each of our
  * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs),
  * shoots the Amberwood door, trapdoor and blooms where they stand, saves screenshots/winterworks_modicons_*.png and quits.
@@ -62,16 +61,10 @@ public final class ModIconShots {
             {"end_bulb", "chorus_fruit"}, {"stew_of_eclipse", "beetroot_soup"}, {"harvester_egg", "turtle_egg"},
             {"dry_end_bush", "dead_bush"}, {"end_grass", "short_grass"}, {"tall_end_grass", "tall_grass"},
             {"end_bloom", "allium"}, {"soul_tank", "soul_lantern"}, {"elixir_jar", "lantern"}, {"hex_core", "heart_of_the_sea"},
-            {"hexing_table", "enchanting_table"}, {"tube_worms", "candle"},
+            {"hexing_table", "enchanting_table"},
             {"minecraft:dragon_egg+1", "dragon_egg"}, {"minecraft:dragon_egg+2", "dragon_egg"},
             {"elixir_bottle", "glass_bottle"}, {"soul_elixir", "honey_bottle"}, {"elixir_of_greed", "honey_bottle"},
             {"cursed_elixir", "potion"},
-            {"angler_lure", "spider_eye"}, {"raw_anglerfish", "cod"},
-            {"cooked_anglerfish", "cooked_cod"}, {"anglerfish_bucket", "cod_bucket"}, {"lionfish", "tropical_fish"},
-            {"cooked_lionfish", "cooked_cod"}, {"elder_guardian_eye", "ender_eye"},
-            {"guardian_scale", "armadillo_scute"}, {"turtle_shell_shard", "turtle_scute"},
-            {"turtle_shell_chestplate", "turtle_helmet"}, {"turtle_shell_leggings", "iron_leggings"},
-            {"turtle_shell_boots", "iron_boots"}, {"nautilus_horn", "nautilus_shell"},
     };
     private static boolean created;
     private static int ticks, step;
@@ -99,9 +92,6 @@ public final class ModIconShots {
         });
         t = tab(t, WWItems.TAB, "main");
         t = tab(t, EndItems.TAB, "end");
-        if (OceanItems.READY) {
-            t = tab(t, OceanItems.TAB, "ocean");
-        }
         // our icons beside vanilla's: a chest (4 pairs a row) and the inventory below it (4 pairs a row)
         List<String[]> pairs = new ArrayList<>();
         for (String[] p : PAIRS) {
