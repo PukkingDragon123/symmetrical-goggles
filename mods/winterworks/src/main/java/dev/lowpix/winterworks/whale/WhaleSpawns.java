@@ -27,13 +27,15 @@ import org.jetbrains.annotations.Nullable;
 public final class WhaleSpawns {
     public static final int POD_SPACING = 160;
     /** One in this many otherwise good spots gets a whale. */
-    static final int RARITY = 6;
+    public static final int RARITY = 8;
+    /** Weight in the deep oceans' water creatures (vanilla deep ocean: squid 1, dolphin 1). */
+    public static final int WEIGHT = 1;
 
     private WhaleSpawns() {}
 
     static void init() {
         BiomeModifications.addSpawn(BiomeSelectors.tag(BiomeTags.IS_DEEP_OCEAN).or(BiomeSelectors.includeByKey(OceanWorldgen.ABYSSAL_TRENCH)),
-                MobCategory.WATER_CREATURE, OceanEntities.WHALE, 2, 1, 1);
+                MobCategory.WATER_CREATURE, OceanEntities.WHALE, WEIGHT, 1, 1);
         SpawnPlacements.register(OceanEntities.WHALE, SpawnPlacementTypes.IN_WATER, Heightmap.Types.OCEAN_FLOOR, WhaleSpawns::canSpawn);
     }
 

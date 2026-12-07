@@ -1,13 +1,14 @@
 """Builds examples/lionfish.json: the Lionfish (Winterworks, Tides & Treasures; round 3: the detailed
-design; round 5: polished at density 4).
+design; round 5: polished at density 4; 0.5.1: dot eyes).
 
     python examples/src/lionfish.py examples/lionfish.json
 
 An elegant reef predator: a deep, flat body striped in broad coral-red bands and thin cream ones (the stripes bend
-round the head and through the eye), a big mouth, round red-gold eyes under frilly brow tentacles, a crest of long
+round the head and through the eye), a big mouth, small dark dot eyes under frilly brow tentacles, a crest of long
 venomous dorsal `spines` (banded, with torn membrane flags, the tips bare), huge feathery pectoral `fins` spread like
 fans (banded rays reaching past a spotted membrane), little pelvic fins, spotted soft fins at the back and a rounded,
-spotted tail fan. The eyes are painted flat on the head's sides (`eye_l` / `eye_r` are empty bones there).
+spotted tail fan. The eyes are painted flat on the head's sides (`eye_l` / `eye_r` are empty bones there): one dark
+pixel each (DENSITY x DENSITY texels), the way vanilla's fish have them.
 
 Units are Minecraft pixels (16 per block), density 4 (round 5): every box is a whole number of texels, so the model exports 1:1
 to a vanilla entity model:
@@ -29,8 +30,8 @@ import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from sea_detail_kit import (FINISH_LIGHT, GLOSS, LIGHT, bevelled, finish_brush, finish_rim, LR, M, ROOT, Canvas, Rig, add, dump, fan_fin, flat_eye,  # noqa
-                            keys, osc, pos, r, ramps, rest_on_ground, ring, round_eye, rounded, sc, shake, timeline, wave)
+from sea_detail_kit import (FINISH_LIGHT, GLOSS, LIGHT, bevelled, finish_brush, finish_rim, LR, M, ROOT, Canvas, Rig, add, dot_eye, dump, fan_fin, flat_eye,  # noqa
+                            keys, osc, pos, r, ramps, rest_on_ground, ring, rounded, sc, shake, timeline, wave)
 
 DENSITY = 4
 KD = DENSITY // 2               # card art is drawn at twice the texels of the round-3 (density 2) design
@@ -176,10 +177,9 @@ styles = {
             "art_key": {"r": "coral:4", "w": "cream:6", "t": "coral:6", "e": "veil:4", "s": "coral:3"}},
 }
 
-# the eyes: big and round, painted flat on the cheeks: a dark ring, a red-gold iris lit low, a round black pupil
-# and a catch-light, a pale rim of skin round it
-flat_eye(R, "head", EYE, round_eye(12, pupil=4),
-         {"k": "coral:1", "i": "amber:3", "I": "amber:5", "J": "amber:7", "p": "pupil:0", "W": "cream:7"})
+# the eyes (0.5.1, the user: "simple dot eyes, a single dark pixel per eye, like vanilla fish"): one dark pixel of
+# the model (DENSITY x DENSITY texels) painted flat on each cheek, nothing round it
+flat_eye(R, "head", EYE, dot_eye(size=DENSITY), {"p": "pupil:0"})
 
 # ======================================================================= animation
 REST = {}
@@ -232,8 +232,8 @@ for clip in ANIM.values():
 
 spec = {
     "name": "Lionfish",
-    "description": "The Winterworks lionfish: an elegant striped reef predator, coral-red and cream bands, round "
-                   "red-gold eyes under frilly brow tentacles, a crest of long banded venomous spines with torn "
+    "description": "The Winterworks lionfish: an elegant striped reef predator, coral-red and cream bands, small dark "
+                   "dot eyes under frilly brow tentacles, a crest of long banded venomous spines with torn "
                    "membranes, huge feathery spotted pectoral fans and a spotted tail fan. Minecraft pixel units, "
                    "density 4: exports 1:1 to a vanilla entity model.",
     "author": "lowpix example", "license": "CC0-1.0",

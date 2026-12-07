@@ -11,7 +11,7 @@ import net.minecraft.world.entity.MobCategory;
 /** Tides & Treasures entities (docs/OCEAN_UPDATE.md). Spawn rules belong to the owning feature. */
 public final class OceanEntities {
     public static final EntityType<dev.lowpix.winterworks.oceanmob.Anglerfish> ANGLERFISH = reg("anglerfish",
-            EntityType.Builder.of(dev.lowpix.winterworks.oceanmob.Anglerfish::new, MobCategory.WATER_CREATURE).sized(0.9f, 0.6f)
+            EntityType.Builder.of(dev.lowpix.winterworks.oceanmob.Anglerfish::new, MobCategory.UNDERGROUND_WATER_CREATURE).sized(0.9f, 0.6f)
                     .clientTrackingRange(10));
     public static final EntityType<dev.lowpix.winterworks.oceanmob.Lionfish> LIONFISH = reg("lionfish",
             EntityType.Builder.of(dev.lowpix.winterworks.oceanmob.Lionfish::new, MobCategory.WATER_AMBIENT).sized(0.6f, 0.5f)

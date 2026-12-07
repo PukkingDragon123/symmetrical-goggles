@@ -80,6 +80,7 @@ public final class WinterworksClient implements ClientModInitializer {
         dev.lowpix.winterworks.client.icons.OverlaySource.register();
         dev.lowpix.winterworks.client.icons.ModIconShots.init();   // dev only: -Dwinterworks.modiconshots=true
         BlockWallShots.init();   // dev only: -Dwinterworks.blockwallshots=true
+        SpawnCensus.init();   // dev only: -Dwinterworks.spawncensus=true
         // ---- round 2: the 3D weapons and their icons (docs/ROUND_2.md section 2)
         dev.lowpix.winterworks.client.weapons.WeaponsClient.init();
         ShowcaseDirector.init();

@@ -80,7 +80,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "winterworks:pearl",
+          "name": "winterworks:raw_oyster",
           "functions": [
             {
               "function": "minecraft:set_count",

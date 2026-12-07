@@ -4746,35 +4746,6 @@
     ],
     "subtitle": "subtitles.winterworks.block.oyster_cluster.deposit"
   },
-  "block.pearl_sprinkler.mist": {
-    "sounds": [
-      {
-        "name": "minecraft:ambient/weather/rain1",
-        "pitch": 1.5
-      },
-      {
-        "name": "minecraft:ambient/weather/rain4",
-        "pitch": 1.6
-      },
-      {
-        "name": "minecraft:random/fizz",
-        "pitch": 1.9
-      }
-    ],
-    "subtitle": "subtitles.winterworks.block.pearl_sprinkler.mist"
-  },
-  "block.pearl_sprinkler.drip": {
-    "sounds": [
-      {
-        "name": "minecraft:block/pointed_dripstone/drip_water1",
-        "pitch": 1.2
-      },
-      {
-        "name": "minecraft:block/pointed_dripstone/drip_water4",
-        "pitch": 1.3
-      }
-    ]
-  },
   "item.shell_grit.use": {
     "sounds": [
       {

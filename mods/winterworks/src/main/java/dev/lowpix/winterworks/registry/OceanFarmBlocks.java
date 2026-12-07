@@ -5,7 +5,6 @@ import dev.lowpix.winterworks.RegistryAliases;
 import dev.lowpix.winterworks.oceanfarm.EnrichedFarmlandBlock;
 import dev.lowpix.winterworks.oceanfarm.OysterClusterBlock;
 import dev.lowpix.winterworks.oceanfarm.ShellBlock;
-import dev.lowpix.winterworks.oceanfarm.PearlSprinklerBlock;
 import dev.lowpix.winterworks.oceanfarm.SeaGlassBlock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -35,11 +34,10 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 
 /**
- * Blocks of the pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13), and the two points of interest
- * that let them find each other cheaply: oysters (the water they filter) and Pearl Sprinklers (the farmland they keep
- * wet). Vanilla's POI index is kept up to date on every block change and chunk load, so nothing here ever scans an
- * area for these blocks. The Crab Burrow is gone (a tamed crab's home is where it was tamed or told to stay): in old
- * worlds its id names air, so placed burrows load as air.
+ * Blocks of the oysters, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13), and the point of interest that
+ * lets them be found cheaply: oysters (the water they filter). Vanilla's POI index is kept up to date on every block
+ * change and chunk load, so nothing here ever scans an area for these blocks. The Crab Burrow is gone (a tamed crab's
+ * home is where it was tamed or told to stay): in old worlds its id names air, so placed burrows load as air.
  */
 public final class OceanFarmBlocks {
     public static final List<Block> ALL = new ArrayList<>();
@@ -53,8 +51,6 @@ public final class OceanFarmBlocks {
     public static final Block OYSTER_CLUSTER = reg("oyster_cluster", new OysterClusterBlock(Properties.of().mapColor(MapColor.TERRACOTTA_LIGHT_GRAY)
             .strength(0.6f).sound(SoundType.CORAL_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)
             .lightLevel(OysterClusterBlock::light)));
-    public static final Block PEARL_SPRINKLER = reg("pearl_sprinkler", new PearlSprinklerBlock(Properties.of().mapColor(MapColor.COLOR_ORANGE)
-            .strength(2.0f, 6f).sound(SoundType.COPPER).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.DESTROY)));
     public static final Block POLISHED_NACRE = reg("polished_nacre", new Block(nacre()));
     public static final Block POLISHED_NACRE_STAIRS = reg("polished_nacre_stairs", new StairBlock(POLISHED_NACRE.defaultBlockState(), nacre()));
     public static final Block POLISHED_NACRE_SLAB = reg("polished_nacre_slab", new SlabBlock(nacre()));
@@ -93,7 +89,6 @@ public final class OceanFarmBlocks {
 
     // ---- points of interest (every state of the block)
     public static final ResourceKey<PoiType> OYSTER_POI = poi("oyster_cluster");
-    public static final ResourceKey<PoiType> SPRINKLER_POI = poi("pearl_sprinkler");
 
     // ---- tags
     /** Where oyster patches generate: sand, red sand, gravel, ash sand (placed oysters sit on anything). */
@@ -130,7 +125,6 @@ public final class OceanFarmBlocks {
 
     public static void init() {
         PointOfInterestHelper.register(OYSTER_POI.location(), 0, 1, OYSTER_CLUSTER);
-        PointOfInterestHelper.register(SPRINKLER_POI.location(), 0, 1, PEARL_SPRINKLER);
         RegistryAliases.add(Registries.BLOCK, Winterworks.id("crab_burrow"), BuiltInRegistries.BLOCK.getKey(Blocks.AIR));
     }
 }

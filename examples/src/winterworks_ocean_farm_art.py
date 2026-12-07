@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Winterworks pixel art for the pearls, sea glass and hermit crabs (mods/winterworks/docs/OCEAN_UPDATE.md section 13).
+"""Winterworks pixel art for the oysters, sea glass and hermit crabs (mods/winterworks/docs/OCEAN_UPDATE.md section 13).
 
     python examples/src/winterworks_ocean_farm_art.py                 # write the PNGs into the mod
     python examples/src/winterworks_ocean_farm_art.py --preview DIR   # also an 8x contact sheet in DIR
 
-* Item icons are 32 x 32 (the newer icon standard): the pearl, the Pearl Compass (32 needle frames), the Pearl Necklace,
-  Shell Fragments, Shell Grit and four sea glass pebbles. Drawn from shapes (circles, ellipses, polygons) and lit from
+* Raw Oyster and Cooked Oyster are 16 x 16 in vanilla's food-item style (a half shell with the oyster in it).
+* Item icons are 32 x 32 (the newer icon standard): Shell Fragments, Shell Grit and four sea glass pebbles. Drawn from shapes (circles, ellipses, polygons) and lit from
   the top left: every form is shaded by its own normal into a hand-picked hue-shifted ramp (cool shadows, warm lights),
   a catch-light where light would catch, never a black outline (a form's edge is a darker step of its own ramp only
   where it turns away from the light), no anti-aliasing, no noise soup, no saw-tooth edges.
 * Block textures that sit beside vanilla's are 16 x 16: polished nacre (2 x 2 iridescent tiles), nacre bricks, four
   frosted sea glasses and their pane edges, greenhouse glass and its pane edge, and the speckled grit laid over
   vanilla's farmland for Enriched Farmland. Each tiles evenly.
-* Particles (frame sequences): filtered_water (4 glints), sprinkler_mist (6 puffs), sprinkler_drop (2 falling + splash).
-* textures/entity/pearl_necklace.png (32 x 32): the worn necklace's pearls and pendant (client.oceanfarm.NecklaceRenderer).
+* Particles (frame sequences): filtered_water (4 glints).
 """
 from __future__ import annotations
 
@@ -146,114 +145,88 @@ def shade_mask(c, m, ramp, lo, hi, ridge=None):
     return dist
 
 
+# ====================================================================== the oysters' meat (16 x 16, vanilla food style)
+OYSTER_SHELL = hexes("#3b342f", "#594f46", "#7a6e62", "#9c8f80", "#bdb1a1", "#d9cfc0")
+OYSTER_NACRE = hexes("#8f8aa3", "#b7b3c9", "#dcdae6", "#f4f2f6")
+RAW_MEAT = hexes("#4c4a3e", "#747059", "#9a957c", "#b9b398", "#d3cdb3", "#f1ecdc")
+COOKED_MEAT = hexes("#5c3315", "#86501f", "#b0702c", "#d0923f", "#e8b765", "#f8dc9c")
+
+
+# rows of the half shell: y -> (outer span, cup span, oyster span); the hinge at the top left, the broad lip at the
+# bottom right, a two-pixel lip of shell there and a one-pixel one on the lit side
+OYSTER_ROWS = {
+    1: ((3, 6), None, None),
+    2: ((2, 8), (4, 6), None),
+    3: ((1, 10), (3, 7), (5, 6)),
+    4: ((1, 11), (2, 9), (4, 8)),
+    5: ((1, 12), (2, 10), (3, 9)),
+    6: ((0, 13), (2, 11), (3, 10)),
+    7: ((1, 14), (2, 11), (3, 10)),
+    8: ((1, 14), (3, 11), (4, 10)),
+    9: ((2, 15), (3, 11), (4, 10)),
+    10: ((2, 14), (4, 11), (5, 10)),
+    11: ((3, 14), (5, 11), (6, 9)),
+    12: ((4, 13), (6, 10), None),
+    13: ((5, 12), None, None),
+    14: ((6, 10), None, None),
+}
+
+
+def _span_mask(k):
+    m = np.zeros((16, 16), bool)
+    for y, spans in OYSTER_ROWS.items():
+        if spans[k]:
+            m[y, spans[k][0]:spans[k][1] + 1] = True
+    return m
+
+
+def _inside(m):
+    """Pixels of m whose four neighbours are all in m (the image border counts as outside)."""
+    p = np.pad(m, 1)
+    return m & p[:-2, 1:-1] & p[2:, 1:-1] & p[1:-1, :-2] & p[1:-1, 2:]
+
+
+def oyster_icon(cooked):
+    """A half-shell oyster seen from above, hinge to the top left: a rough, layered grey shell whose rim catches the light,
+    a pearly lining, and the oyster lying in it (raw: wet grey-cream with a dark frilled mantle; cooked: plump, golden
+    brown, browned at the edge). Its edge is a darker step of the shell's own ramp (never black), lit from the top left."""
+    shell, cup, meat = _span_mask(0), _span_mask(1), _span_mask(2)
+    c = Canvas(16)
+    yy, xx = np.mgrid[0:16, 0:16]
+    lam = np.clip((24.0 - (xx + yy * 1.1)) / 16.0, 0, 1)        # 1 at the top left, 0 at the bottom right
+    p = np.pad(shell, 1)
+    lit_edge = shell & (~p[:-2, 1:-1] | ~p[1:-1, :-2])          # the outside is above or to the left
+    edge = shell & ~_inside(shell)
+    band = shell & ~cup & ~edge
+    # the shell's band: light on the lit side, its growth layers a step darker now and then
+    layer = ((xx * 2 + yy * 3) % 5 == 0)
+    c.paint(band, OYSTER_SHELL, np.where(lam > 0.55, 4, np.where(lam > 0.3, 3, 2)) - layer)
+    c.paint(edge, OYSTER_SHELL, np.where(lit_edge, np.where(lam > 0.6, 2, 1), 0))
+    # the pearly lining: bright on the far wall the light falls on, in shadow under the near lip
+    lining = cup & ~meat
+    q = np.pad(cup, 1)
+    near = lining & (~q[2:, 1:-1] | ~q[1:-1, 2:])               # next to the lip below or to the right
+    c.paint(lining, OYSTER_NACRE, np.where(near, 0, np.where(xx + yy <= 6, 3, np.where(lam > 0.55, 2, 1))))
+    # the oyster
+    ramp = COOKED_MEAT if cooked else RAW_MEAT
+    rim = meat & ~_inside(meat)
+    body = meat & ~rim
+    mlam = np.clip((19.0 - (xx + yy)) / 9.0, 0, 1)
+    c.paint(body, ramp, np.where(mlam > 0.66, 4, np.where(mlam > 0.33, 3, 2)))
+    if cooked:   # browned and firm all round, darkest where it lies in shadow
+        c.paint(rim, ramp, np.where(mlam > 0.5, 2, 1))
+    else:        # the dark mantle, frilled: dark and mid steps in turn round the edge
+        c.paint(rim, ramp, np.where((xx + yy) % 2 == 0, 0, 1))
+    # a wet (raw) or glazed (cooked) highlight on its top left, and a catch-light on the shell's lit rim
+    c.px(5, 5, ramp[5])
+    c.px(6, 5, ramp[4])
+    c.px(5, 6, ramp[4])
+    c.px(3, 2, OYSTER_SHELL[5])
+    c.px(2, 3, OYSTER_SHELL[4])
+    return c.img()
+
+
 # ====================================================================== items (32 x 32)
-def pearl_icon():
-    c = Canvas(32)
-    # a soft shadow of the pearl's own colour underneath first, then the pearl
-    sphere(c, 16.0, 17.0, 11.0, R["pearl"], lo=1.0, sheen=R["blush"])
-    # a faint aqua flash on the far side and the catch-lights
-    for x, y in ((22, 21), (23, 20), (21, 22)):
-        c.px(x, y, R["aqua"][1])
-    glint(c, 10, 10, size=2)
-    c.px(12, 9, R["pearl"][6])
-    c.px(9, 12, R["pearl"][6])
-    c.px(13, 12, R["pearl"][7])
-    return c.img()
-
-
-def needle_frame(base, frame):
-    """A compass frame: `base` with the needle turned (frame 16 points up, clockwise as frames go up). The needle is a
-    clean pixel line (teal toward the target, coral behind) with a darker line along its shaded side for body."""
-    c = Canvas(32)
-    c.a[:] = np.array(base)
-    th = math.radians((frame - 16) * 360 / 32)
-    ux, uy = math.sin(th), -math.cos(th)
-    cx, cy = 15.5, 16.5
-    # the shaded side: perpendicular, toward the bottom right
-    px_, py_ = -uy, ux
-    if px_ * LIGHT[0] + py_ * LIGHT[1] > 0:
-        px_, py_ = -px_, -py_
-    seen = {}
-    for t in np.arange(-5.0, 8.01, 0.1):
-        p = (int(math.floor(cx + ux * t)), int(math.floor(cy + uy * t)))
-        seen.setdefault(p, t)
-    shade = {}
-    for t in np.arange(-3.5, 5.51, 0.1):
-        p = (int(math.floor(cx + ux * t - px_ * 0.9)), int(math.floor(cy + uy * t - py_ * 0.9)))
-        if p not in seen:
-            shade.setdefault(p, t)
-    for (x, y), t in shade.items():
-        c.px(x, y, R["teal"][1] if t > 0 else R["coral"][0])
-    for (x, y), t in seen.items():
-        if t > 0:
-            c.px(x, y, R["teal"][4] if t > 6.6 else R["teal"][3])
-        else:
-            c.px(x, y, R["coral"][3] if t > -4.2 else R["coral"][2])
-    sphere(c, cx, cy, 1.6, R["pearl"], lo=2.5, rim_dark=False)
-    c.px(int(cx) - 1, int(cy) - 1, R["pearl"][7])
-    return c.img()
-
-
-def compass_base():
-    c = Canvas(32)
-    # gold rim, a ring of nacre, the pale dial, and a pearl set at the top
-    sphere(c, 15.5, 16.5, 13.0, R["gold"], lo=1.0)
-    ring = ((c.x - 15.5) ** 2 + (c.y - 16.5) ** 2) <= 11.0 ** 2
-    dx, dy = (c.x - 15.5) / 11.0, (c.y - 16.5) / 11.0
-    lam = np.clip(-dx * 0.6 - dy * 0.7 + 0.4, 0, 1)
-    c.paint(ring, R["dial"], 1 + lam * 3)
-    dial = ((c.x - 15.5) ** 2 + (c.y - 16.5) ** 2) <= 9.0 ** 2
-    c.paint(dial, R["dial"], 2.6 + lam * 2.6)
-    # a blush of mother-of-pearl in the dial's lower right
-    blush = dial & (np.hypot(c.x - 20, c.y - 21) < 5.0)
-    c.paint(blush, R["blush"], 2.2 + lam)
-    # the four cardinal marks in gold
-    for ang in (0, 90, 180, 270):
-        a = math.radians(ang)
-        for rr in (7.6, 8.4):
-            c.px(int(15.5 + math.sin(a) * rr), int(16.5 - math.cos(a) * rr), R["gold"][3 if ang in (0, 270) else 2])
-    # the crown pearl
-    sphere(c, 15.5, 3.6, 3.0, R["pearl"], lo=1.5, sheen=R["blush"])
-    c.px(14, 2, R["pearl"][7])
-    # bezel catch-light along the top left
-    for a in np.linspace(math.radians(-150), math.radians(-100), 9):
-        c.px(int(15.5 + math.cos(a) * 12.4), int(16.5 + math.sin(a) * 12.4), R["gold"][6])
-    return c.img()
-
-
-def necklace_icon():
-    c = Canvas(32)
-    # the string's path: a teardrop loop, clasp at the top, pendant at the bottom
-    pts = []
-    for i in range(17):
-        u = i / 16.0
-        a = math.pi * (0.62 + 1.76 * u)   # from the upper left round the bottom to the upper right
-        x = 16 + math.cos(a) * 11.5
-        y = 13 + math.sin(a) * 11.5 * (0.82 if math.sin(a) > 0 else 0.72)
-        pts.append((x, y))
-    # thread between the pearls
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        for t in np.linspace(0, 1, 8):
-            c.px(int(x0 + (x1 - x0) * t), int(y0 + (y1 - y0) * t), R["string"][1])
-    for x0, y0 in [(10, 4), (22, 4)]:   # the two ends running up to the clasp
-        for t in np.linspace(0, 1, 6):
-            c.px(int(x0 + (16 - x0) * t * 0.9), int(y0 - 1.5 * t), R["string"][0])
-    sphere(c, 16, 3, 1.8, R["gold"], lo=2.0, rim_dark=False)
-    for k, (x, y) in enumerate(pts):
-        if k in (7, 8, 9):
-            continue
-        sphere(c, x, y, 2.2, R["pearl"], lo=1.0, sheen=None)
-        c.px(int(x - 0.8), int(y - 0.8), R["pearl"][7])
-    # the scallop pendant at the bottom: a fan with ribs (soft, rounded lobes)
-    px, py = 16.0, 25.0
-    fan = ((c.x - px) ** 2 / 25 + (c.y - (py - 1)) ** 2 / 20 <= 1) & (c.y > py - 5)
-    ribs = (np.round(np.degrees(np.arctan2(c.x - px, py + 3 - c.y)) / 16) % 2) == 0
-    shade_mask(c, fan, R["shell"], 1.5, 6.0, ridge=np.where(ribs, 0.0, -0.9))
-    sphere(c, px, py - 3.2, 1.7, R["pearl"], lo=2.0, rim_dark=False)
-    c.px(int(px) - 1, int(py - 4), R["pearl"][7])
-    return c.img()
-
-
 def fragments_icon():
     c = Canvas(32)
     shards = [
@@ -449,57 +422,11 @@ def glints():
     return out
 
 
-def mists():
-    out = []
-    for f in range(6):
-        c = Canvas(16)
-        r = 3.0 + f * 0.9
-        d = np.hypot(c.x - 8, c.y - 8.5)
-        a = np.clip((1 - d / r) * 2.2, 0, 1) * (1 - f * 0.12)
-        m = a > 0.08
-        tone = np.where(d < r * 0.55, 2, 1)
-        c.paint(m, hexes("#c9dde4", "#e4f0f3", "#ffffff"), tone, alpha=(np.round(a * 6) / 6 * 200).astype(np.uint8))
-        out.append(c.img())
-    return out
-
-
-def drops():
-    out = []
-    water = hexes("#3f78b0", "#6aa2d6", "#b5dcf5")
-    for f in range(2):
-        c = Canvas(8)
-        for x, y, t in ((3, 2 + f, 1), (3, 3 + f, 1), (4, 3 + f, 0), (3, 4 + f, 0), (4, 4 + f, 0), (3, 1 + f, 2)):
-            c.px(x, y, water[t])
-        out.append(c.img())
-    c = Canvas(8)
-    for x, y, t in ((1, 6, 1), (2, 5, 2), (5, 5, 2), (6, 6, 1), (3, 6, 0), (4, 6, 0), (3, 4, 2)):
-        c.px(x, y, water[t])
-    out.append(c.img())
-    return out
-
-
-def necklace_entity():
-    """32 x 32: a 1 px pearl cube's faces at (0,0) (4 x 2 box UV) and the 3 x 3 x 1 pendant at (0,4) (8 x 4)."""
-    c = Canvas(32)
-    for x, y, t in ((1, 0, 6), (2, 0, 5), (0, 1, 4), (1, 1, 7), (2, 1, 4), (3, 1, 3)):
-        c.px(x, y, R["pearl"][t])
-    # pendant: top/bottom strips (row 4) and the front/back faces (rows 5-7): a ribbed scallop
-    for x in range(8):
-        c.px(x, 4, R["shell"][4])
-        for y in range(5, 8):
-            rib = (x % 2 == 0)
-            c.px(x, y, R["shell"][(5 if rib else 3) - (y - 5)])
-    return c.img()
-
-
 # ====================================================================== write
 def build():
     item = "item/"
-    OUT[item + "pearl"] = pearl_icon()
-    base = compass_base()
-    for f in range(32):
-        OUT[f"{item}pearl_compass_{f:02d}"] = needle_frame(base, f)
-    OUT[item + "pearl_necklace"] = necklace_icon()
+    OUT[item + "raw_oyster"] = oyster_icon(False)
+    OUT[item + "cooked_oyster"] = oyster_icon(True)
     OUT[item + "shell_fragments"] = fragments_icon()
     OUT[item + "shell_grit"] = grit_icon()
     for colour in GLASS:
@@ -513,24 +440,22 @@ def build():
     OUT["block/enriched_farmland_overlay"] = enriched_overlay()
     for i, im in enumerate(glints()):
         OUT[f"particle/filtered_water_{i}"] = im
-    for i, im in enumerate(mists()):
-        OUT[f"particle/sprinkler_mist_{i}"] = im
-    for i, im in enumerate(drops()):
-        OUT[f"particle/sprinkler_drop_{i}"] = im
-    OUT["entity/pearl_necklace"] = necklace_entity()
 
 
 def preview(path):
-    """An 8x contact sheet: the icons (and a few compass frames) on a slot-grey ground, the blocks tiled 3 x 3."""
-    tiles = [k for k in OUT if k.startswith("item/") and ("compass" not in k or k.endswith(("_16", "_20", "_24", "_04")))]
+    """An 8x contact sheet: the icons on a slot-grey ground (16 x 16 ones drawn at the same pixel size, centred), the
+    blocks tiled 3 x 3."""
+    tiles = [k for k in OUT if k.startswith("item/")]
     blocks = [k for k in OUT if k.startswith("block/") and "pane_top" not in k]
     cell = 32 * 6
     w = 8 * cell
     rows = (len(tiles) + 7) // 8 + (len(blocks) + 7) // 8
     sheet = Image.new("RGBA", (w, rows * cell), (139, 139, 139, 255))
     for i, k in enumerate(tiles):
-        im = OUT[k].resize((cell - 12, cell - 12), Image.NEAREST)
-        sheet.alpha_composite(im, ((i % 8) * cell + 6, (i // 8) * cell + 6))
+        size = (cell - 12) * OUT[k].width // 32
+        im = OUT[k].resize((size, size), Image.NEAREST)
+        off = (cell - size) // 2
+        sheet.alpha_composite(im, ((i % 8) * cell + off, (i // 8) * cell + off))
     r0 = (len(tiles) + 7) // 8
     for i, k in enumerate(blocks):
         t = Image.new("RGBA", (48, 48), (70, 90, 60, 255))

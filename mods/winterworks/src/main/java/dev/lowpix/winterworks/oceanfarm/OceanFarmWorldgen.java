@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * Worldgen of the pearls and sea glass (docs/OCEAN_UPDATE.md section 13; placed features from
+ * Worldgen of the oysters and sea glass (docs/OCEAN_UPDATE.md section 13; placed features from
  * tools/data_ocean_farm.py), both vegetal decoration and both clipped to the chunk being decorated:
  * <ul>
  * <li>{@code oyster_patch}: a patch of 3-8 spots of pearl oysters (1-4 to a spot, most often 2 or 3) on a sand or
@@ -29,7 +29,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * temperate ocean), their pearls at every stage, a few ripe; they glow softly in the water.</li>
  * <li>{@code beach_sea_glass}: on beaches, now and then a pebble or a little pile of sea glass on the sand (green most
  * often, then white, aqua, amber), and sometimes a block of suspicious sand just under it
- * ({@code archaeology/beach_sand}: more sea glass, shell fragments, the odd pearl).</li>
+ * ({@code archaeology/beach_sand}: more sea glass, shell fragments, the odd nautilus shell).</li>
  * </ul>
  */
 public final class OceanFarmWorldgen {

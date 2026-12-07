@@ -45,9 +45,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * ({@link #OYSTERS}; use an oyster on one to add another), each its own little model, sitting straight on whatever is
  * under them (no bed). Waterlogged they glow softly like sea pickles ({@link #light}: 6, 9, 12, 15) and grow a pearl
  * together in four visible stages ({@link #PEARL} 0-3; a random tick has a 1 in {@link #GROW_CHANCE} chance to move it
- * on: about 17 minutes from shut to ripe). Shears open ripe oysters for a pearl each (one in eight gives two) and they
- * start again; a ripe pearl also sinks into a hopper or dropper right under the oysters ({@link #deposit}), so a row of
- * oysters on hoppers is a pearl farm. They filter the water round them (OysterFilter). Everything runs on random
+ * on: about 17 minutes from shut to ripe). Shears open ripe oysters for a Raw Oyster each (one in eight gives two) and
+ * they start again; ripe ones also drop a Raw Oyster each into a hopper or dropper right under them ({@link #deposit}), so
+ * a row of oysters on hoppers is an oyster farm. They filter the water round them (OysterFilter). Everything runs on random
  * ticks: no block entity.
  */
 public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock {
@@ -59,8 +59,8 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
     public static final int RIPE = 3;
     /** A random tick moves a growing pearl on one stage with this chance (1 in n). */
     public static final int GROW_CHANCE = 5;
-    /** One pearl in this many comes out as two. */
-    public static final int TWO_PEARLS = 8;
+    /** One harvest in this many comes out as two Raw Oysters. */
+    public static final int TWO_OYSTERS = 8;
     private static final VoxelShape[] SHAPES = {box(5, 0, 5, 11, 4, 11), box(2, 0, 3, 14, 4, 13), box(2, 0, 2, 14, 4, 14),
             box(2, 0, 2, 14, 5, 14)};
 
@@ -165,16 +165,16 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         return be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity ? (Container) be : null;
     }
 
-    /** The pearls a block of ripe oysters gives: one an oyster, one in eight of them two. */
-    public static int pearls(BlockState state, RandomSource random) {
+    /** The Raw Oysters a block of ripe oysters gives: one an oyster, one in eight of them two. */
+    public static int harvest(BlockState state, RandomSource random) {
         int n = 0;
         for (int i = 0; i < state.getValue(OYSTERS); i++) {
-            n += random.nextInt(TWO_PEARLS) == 0 ? 2 : 1;
+            n += random.nextInt(TWO_OYSTERS) == 0 ? 2 : 1;
         }
         return n;
     }
 
-    /** Ripe pearls sink into the collector under the oysters (if it has room); the oysters start new ones. */
+    /** Ripe oysters drop their Raw Oysters into the collector under them (if it has room) and start again. */
     public static boolean deposit(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (state.getValue(PEARL) < RIPE) {
             return false;
@@ -183,9 +183,9 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         if (c == null) {
             return false;
         }
-        ItemStack pearls = new ItemStack(OceanFarmItems.PEARL, pearls(state, random));
-        ItemStack left = HopperBlockEntity.addItem(null, c, pearls.copy(), Direction.UP);
-        if (left.getCount() == pearls.getCount()) {
+        ItemStack crop = new ItemStack(OceanFarmItems.RAW_OYSTER, harvest(state, random));
+        ItemStack left = HopperBlockEntity.addItem(null, c, crop.copy(), Direction.UP);
+        if (left.getCount() == crop.getCount()) {
             return false;
         }
         c.setChanged();
@@ -197,7 +197,7 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         return true;
     }
 
-    /** Shears open ripe oysters: a pearl each (one in eight two), then they start growing new ones. */
+    /** Shears open ripe oysters: a Raw Oyster each (one in eight two), then they start again. */
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand,
                                               BlockHitResult hit) {
@@ -214,15 +214,15 @@ public class OysterClusterBlock extends Block implements SimpleWaterloggedBlock 
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
-    /** Opens ripe oysters (shears): pops their pearls out of the top and resets them. */
+    /** Opens ripe oysters (shears): pops their Raw Oysters out of the top and resets them. */
     public static void shear(BlockState state, Level level, BlockPos pos, Player player) {
-        Block.popResourceFromFace(level, pos, Direction.UP, new ItemStack(OceanFarmItems.PEARL, pearls(state, level.random)));
+        Block.popResourceFromFace(level, pos, Direction.UP, new ItemStack(OceanFarmItems.RAW_OYSTER, harvest(state, level.random)));
         level.setBlock(pos, state.setValue(PEARL, 0), Block.UPDATE_ALL);
         level.playSound(null, pos, OceanFarmSounds.OYSTER_OPEN, SoundSource.BLOCKS, 1f, 0.9f + level.random.nextFloat() * 0.2f);
         level.gameEvent(player, GameEvent.SHEAR, pos);
     }
 
-    /** Filtered water: a few clear glints drift round them; ripe pearls glimmer. */
+    /** Filtered water: a few clear glints drift round them; ripe ones glimmer. */
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource r) {
         if (!state.getValue(WATERLOGGED)) {

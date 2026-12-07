@@ -325,7 +325,7 @@ def run(ctx):
         {"type": "minecraft:rarity_filter", "chance": 4}] + floor})
 
     # ---------------------------------------------------------------------------------------- the biomes
-    def biome(name, temp, water, fog, creatures, ambient, features, particle=None):
+    def biome(name, temp, water, fog, creatures, ambient, deep_dark, features, particle=None):
         effects = {"fog_color": 12638463, "sky_color": 8103167, "water_color": water, "water_fog_color": fog,
                    "mood_sound": {"sound": "minecraft:ambient.cave", "tick_delay": 6000, "block_search_extent": 8, "offset": 2.0}}
         if particle:
@@ -334,21 +334,24 @@ def run(ctx):
             "has_precipitation": True, "temperature": temp, "downfall": 0.5, "effects": effects,
             "spawners": {"monster": MONSTERS, "creature": [], "ambient": [spawn("minecraft:bat", 10, 8, 8)],
                          "water_creature": creatures, "water_ambient": ambient,
-                         "underground_water_creature": [spawn("minecraft:glow_squid", 10, 4, 6)], "axolotls": [], "misc": []},
+                         "underground_water_creature": [spawn("minecraft:glow_squid", 10, 4, 6)] + deep_dark,
+                         "axolotls": [], "misc": []},
             "spawn_costs": {}, "carvers": {"air": ["minecraft:cave", "minecraft:cave_extra_underground", "minecraft:canyon"]},
             "features": features})
 
     # what lives where (section 1): anglerfish in the deep and the abyss (their spawn rules sort males from
-    # females by depth, in groups of males); whales come in through the whale's own spawn settings
+    # females by depth, in groups of males), counted with the glow squid in the deep-dark water cap so they leave the
+    # water-creature cap to squid, dolphins and whales; whales come in through the whale's own spawn settings
     # down in the dark and the heat hardly anything grows: no kelp, only a little seagrass where the floor was cut
     biome("volcanic_depths", 0.8, 0x3A5550, 0x14211E,
-          [spawn("minecraft:squid", 6, 1, 4), spawn("minecraft:dolphin", 1, 1, 2),
-           spawn(f"{M}:anglerfish", 8, 2, 4)],
+          [spawn("minecraft:squid", 6, 1, 4), spawn("minecraft:dolphin", 1, 1, 2)],
           [spawn("minecraft:tropical_fish", 20, 8, 8), spawn("minecraft:pufferfish", 5, 1, 3), spawn("minecraft:cod", 8, 3, 6)],
+          [spawn(f"{M}:anglerfish", 8, 2, 4)],
           ocean_features(["minecraft:seagrass_simple"], [f"{M}:volcanic_vents"]))
     biome("abyssal_trench", 0.5, 0x1F3A66, 0x02060F,
-          [spawn("minecraft:squid", 4, 1, 4), spawn(f"{M}:anglerfish", 10, 2, 4)],
+          [spawn("minecraft:squid", 4, 1, 4)],
           [spawn("minecraft:cod", 10, 3, 6), spawn("minecraft:salmon", 5, 1, 5)],
+          [spawn(f"{M}:anglerfish", 10, 2, 4)],
           ocean_features(["minecraft:seagrass_simple"]),
           {"options": {"type": f"{M}:bioluminescence"}, "probability": 0.004})
     both = [f"{M}:volcanic_depths", f"{M}:abyssal_trench"]

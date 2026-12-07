@@ -83,7 +83,6 @@
     "whale.DeckCollisionMixin",
     "whale.WhaleReachMixin",
     "whale.GameTestBellyMixin",
-    "oceanfarm.FarmBlockMixin",
     "oceanfarm.CropGrowthMixin",
     "oceanfarm.StemFarmlandMixin",
     "oceanfarm.CropBonusDropMixin",
