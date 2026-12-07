@@ -24,12 +24,6 @@
     "creature": [],
     "monster": [
       {
-        "type": "winterworks:gucker",
-        "weight": 6,
-        "minCount": 1,
-        "maxCount": 2
-      },
-      {
         "type": "winterworks:obolisk",
         "weight": 2,
         "minCount": 1,

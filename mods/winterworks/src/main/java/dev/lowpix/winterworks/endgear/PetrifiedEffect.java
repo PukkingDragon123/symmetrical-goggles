@@ -12,8 +12,12 @@ import net.minecraft.world.phys.Vec3;
  * no damage for the invulnerable shell) lives in mixin.endgear and EndGearFeature.
  */
 public class PetrifiedEffect extends MobEffect {
+    /** The crust takes this long to spread over the body (the effect's blend factor; client.endgear.PetrifyShell). */
+    public static final int CRUST_TICKS = 20;
+
     public PetrifiedEffect() {
         super(MobEffectCategory.HARMFUL, 0x1A1026);
+        setBlendDuration(CRUST_TICKS);
     }
 
     @Override

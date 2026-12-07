@@ -190,8 +190,15 @@ public class RailsTests implements FabricGameTest {
 
     // ------------------------------------------------------------------------------------------------ the engineer
 
-    @GameTest(template = TRACK, timeoutTicks = 900)
+    /**
+     * A villager walks to a job site only in its idle, work or play hours (vanilla GoToPotentialJobSite), not while it
+     * meets (9000-11000) or rests (12000-24000): the GameTest server's day runs on, so this test pins the morning (its
+     * own batch, so no other test sees the clock move) and gives the day its time back after.
+     */
+    @GameTest(template = TRACK, batch = "rails_engineer", timeoutTicks = 900)
     public void anUnemployedVillagerTakesARailJob(GameTestHelper h) {
+        long dayTime = h.getLevel().getDayTime(), gameTime = h.getLevel().getGameTime();
+        h.getLevel().setDayTime(Math.floorDiv(dayTime, 24000L) * 24000L + 1000L);   // the villagers' idle morning, before work
         for (int x = 0; x <= 12; x++) {
             for (int z = 0; z <= 8; z++) {
                 h.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
@@ -207,6 +214,7 @@ public class RailsTests implements FabricGameTest {
                     "the villager should take the rail and become a Locomotive Engineer, is " + v.getVillagerData().getProfession());
             h.assertTrue(h.getLevel().getPoiManager().getCountInRange(p -> p.is(LocomotiveEngineer.POI), h.absolutePos(rail), 1,
                     PoiManager.Occupancy.IS_OCCUPIED) == 1, "his rail should be taken");
+            h.getLevel().setDayTime(dayTime + h.getLevel().getGameTime() - gameTime);
         });
     }
 

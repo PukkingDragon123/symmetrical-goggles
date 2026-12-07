@@ -204,12 +204,49 @@ public class IcebreakerEntity extends Animal {
                 .add(Attributes.STEP_HEIGHT, 1.0);
     }
 
+    /**
+     * Vanilla's ON_GROUND placement, but ice counts as ground: vanilla ice takes only polar bear spawns
+     * (Block#isValidSpawn), which kept icebreakers off every frozen lake, river and sea they live on.
+     */
+    public static final net.minecraft.world.entity.SpawnPlacementType ON_ICE_OR_GROUND = new net.minecraft.world.entity.SpawnPlacementType() {
+        @Override
+        public boolean isSpawnPositionOk(net.minecraft.world.level.LevelReader level, BlockPos pos, @Nullable EntityType<?> type) {
+            if (net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND.isSpawnPositionOk(level, pos, type)) {
+                return true;
+            }
+            BlockState below = level.getBlockState(pos.below());
+            return type != null && level.getWorldBorder().isWithinBounds(pos) && below.is(BlockTags.ICE)
+                    && below.isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP) && empty(level, pos, type) && empty(level, pos.above(), type);
+        }
+
+        private boolean empty(net.minecraft.world.level.LevelReader level, BlockPos p, EntityType<?> type) {
+            BlockState s = level.getBlockState(p);
+            return net.minecraft.world.level.NaturalSpawner.isValidEmptySpawnBlock(level, p, s, s.getFluidState(), type);
+        }
+
+        @Override
+        public BlockPos adjustSpawnPosition(net.minecraft.world.level.LevelReader level, BlockPos pos) {
+            return net.minecraft.world.entity.SpawnPlacementTypes.ON_GROUND.adjustSpawnPosition(level, pos);
+        }
+    };
+
     public static boolean checkIcebreakerSpawnRules(EntityType<IcebreakerEntity> type, LevelAccessor level, MobSpawnType reason,
                                                    BlockPos pos, RandomSource random) {
         BlockState below = level.getBlockState(pos.below());
         boolean icy = below.is(BlockTags.ICE) || below.is(Blocks.SNOW_BLOCK) || below.is(Blocks.SNOW) || below.is(Blocks.GRASS_BLOCK)
                 || below.is(BlockTags.SAND) || below.is(Blocks.GRAVEL);
         return icy && level.getRawBrightness(pos, 0) > 8;
+    }
+
+    /**
+     * It likes the ice and snow it lives on, by day and by night (Animal's value off grass is the light level, below
+     * zero at night, which kept it from spawning on ice and snow after dark: a mob's checkSpawnRules wants it at least 0).
+     */
+    @Override
+    public float getWalkTargetValue(BlockPos pos, net.minecraft.world.level.LevelReader level) {
+        BlockState below = level.getBlockState(pos.below());
+        return below.is(BlockTags.ICE) || below.is(Blocks.SNOW_BLOCK) || below.is(Blocks.GRASS_BLOCK) || level.getBlockState(pos).is(Blocks.SNOW)
+                ? 10.0f : super.getWalkTargetValue(pos, level);
     }
 
     @Override

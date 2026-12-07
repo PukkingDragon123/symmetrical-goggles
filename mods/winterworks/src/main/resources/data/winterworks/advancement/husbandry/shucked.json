@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:husbandry/root",
+  "display": {
+    "icon": {
+      "id": "winterworks:raw_oyster"
+    },
+    "title": {
+      "translate": "advancements.winterworks.shucked.title"
+    },
+    "description": {
+      "translate": "advancements.winterworks.shucked.description"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": false
+  },
+  "criteria": {
+    "oyster": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "winterworks:raw_oyster"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "oyster"
+    ]
+  ]
+}

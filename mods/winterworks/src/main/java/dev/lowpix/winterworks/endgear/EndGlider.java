@@ -17,7 +17,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ElytraItem;
 import net.minecraft.world.item.ItemStack;
@@ -65,12 +64,12 @@ public final class EndGlider {
     /** Sinking faster than this is a dive, not a glide: fall damage counts again. */
     public static final double SAFE_SINK = 0.5;
 
-    /** Full charge: one unit per tick of the End's 30-minute recharge. */
-    public static final int MAX_CHARGE = 36000;
+    /** Full charge: the glider runs on End Power (endgear.EndPower), one unit per tick of the End's 30-minute recharge. */
+    public static final int MAX_CHARGE = EndPower.MAX;
     /** Recharge per tick in the End; drain per tick hang-gliding (7.5 min from full) and flying on an Elytra; per beat. */
-    public static final int RECHARGE = 1, HANG_DRAIN = 4, FLIGHT_DRAIN = 2, BEAT_COST = 80;
+    public static final int RECHARGE = EndPower.PASSIVE, HANG_DRAIN = 4, FLIGHT_DRAIN = 2, BEAT_COST = 80;
     /** Below this share of charge the wings flicker. */
-    public static final float LOW = 0.15f;
+    public static final float LOW = EndPower.LOW;
     /** Speeds (blocks/tick) above which flying heats the glider: alone and on an Elytra. */
     public static final double HOT_ALONE = 0.45, HOT_ELYTRA = 1.0;
     /** Heat per tick: a base while too fast plus this much per block/tick over the line; cooling in the air and landed. */
@@ -89,19 +88,18 @@ public final class EndGlider {
 
     // ------------------------------------------------------------------------------------------------ the item's state
 
+    /** The glider's charge: its End Power. */
     public static int charge(ItemStack stack) {
-        return stack.getOrDefault(EndEffects.GLIDER_CHARGE, MAX_CHARGE);
+        return EndPower.get(stack);
     }
 
     public static float chargeFraction(ItemStack stack) {
-        return charge(stack) / (float) MAX_CHARGE;
+        return EndPower.fraction(stack);
     }
 
+    /** Sets the charge; at 0 the glider is Depleted (broken until repaired with Enderfly Wings). */
     public static void setCharge(ItemStack stack, int charge) {
-        int c = Mth.clamp(charge, 0, MAX_CHARGE);
-        if (c != charge(stack)) {
-            stack.set(EndEffects.GLIDER_CHARGE, c);
-        }
+        EndPower.set(stack, charge);
     }
 
     /** 0..1. */
@@ -124,9 +122,9 @@ public final class EndGlider {
         return stack.getOrDefault(EndEffects.GLIDER_OVERHEATED, false);
     }
 
-    /** Charged and not cooling off an overheat: it can carry you. */
+    /** Charged (not Depleted) and not cooling off an overheat: it can carry you. */
     public static boolean ready(ItemStack stack) {
-        return stack.is(EndItems.END_GLIDER) && charge(stack) > 0 && !overheated(stack);
+        return stack.is(EndItems.END_GLIDER) && EndPower.usable(stack) && !overheated(stack);
     }
 
     // ------------------------------------------------------------------------------------------------ flying
@@ -284,19 +282,11 @@ public final class EndGlider {
     public static void update(Player p, ItemStack stack, Level level, int ticks, double speed) {
         boolean carrying = inUse(p) && held(p) == stack;
         boolean elytra = carrying && freeFlight(p);
-        int before = charge(stack), charge = before;
-        if (carrying) {
-            if (!p.getAbilities().instabuild) {
-                charge -= ticks * (elytra ? FLIGHT_DRAIN : HANG_DRAIN);
-            }
-        } else if (level.dimension() == Level.END) {
-            charge += ticks * RECHARGE;
-        }
-        setCharge(stack, charge);
-        if (before > 0 && charge(stack) == 0) {
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), EndSounds.GLIDER_EMPTY, SoundSource.PLAYERS, 0.8f, 0.9f);
-        } else if (before < MAX_CHARGE && charge(stack) == MAX_CHARGE) {
-            p.level().playSound(null, p.getX(), p.getY(), p.getZ(), EndSounds.GLIDER_RECHARGE, SoundSource.PLAYERS, 0.6f, 1.2f);
+        if (carrying) {   // flight drains it; run flat, it breaks (Depleted) and lets go of you
+            EndPower.normalize(stack);
+            EndPower.drain(p, stack, ticks * (elytra ? FLIGHT_DRAIN : HANG_DRAIN));
+        } else {   // the End refills it (fast under an eclipse), unless it is Depleted
+            EndPower.tick(p, stack, level, ticks, false);
         }
         float heat = heat(stack);
         if (heat <= 0f && !carrying) {
@@ -331,23 +321,12 @@ public final class EndGlider {
 
     /** One wing beat's charge (EndGliderItem.use, server). */
     public static void spendBeat(Player p, ItemStack stack) {
-        if (!p.getAbilities().instabuild) {
-            setCharge(stack, charge(stack) - BEAT_COST);
-        }
+        EndPower.drain(p, stack, BEAT_COST);
     }
 
-    /** Adds `fraction` of a full charge to every End Glider in the player's inventory (an End Bulb: a quarter). */
+    /** Adds `fraction` of a full charge to every End item in the player's inventory (an End Bulb: a quarter; EndPower). */
     public static int restore(Player p, float fraction) {
-        int n = 0;
-        Inventory inv = p.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            ItemStack s = inv.getItem(i);
-            if (s.is(EndItems.END_GLIDER)) {
-                setCharge(s, charge(s) + Math.round(fraction * MAX_CHARGE));
-                n++;
-            }
-        }
-        return n;
+        return EndPower.restoreAll(p, fraction);
     }
 
     /** How fast (blocks/tick) the server last saw this player moving (smoothed over a few ticks), 0 if unknown. */

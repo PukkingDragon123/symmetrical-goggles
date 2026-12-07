@@ -164,16 +164,20 @@ public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.Dynam
         }
         pose.scale(1f, -1f, -1f);   // the BEWLR shield space: vanilla draws its ShieldModel here
         float surge = 1.3f * rise * raise + 1.6f * Math.abs(slam);
+        dead = dev.lowpix.winterworks.endgear.EndPower.depleted(stack);   // Depleted: dull, its glow gone
         draw(m, pose, buffers, light, overlay, stack.hasFoil(), now, raise, hit, burst, surge);
         pose.popPose();
     }
+
+    /** The stack being drawn is Depleted. */
+    private boolean dead;
 
     private void draw(GearModel m, PoseStack pose, MultiBufferSource buffers, int light, int overlay, boolean foil, float now,
                       float raise, float hit, float burst, float surge) {
         RenderType base = RenderType.entityCutoutNoCull(m.texture);
         VertexConsumer vc = foil ? ItemRenderer.getFoilBufferDirect(buffers, base, false, true) : buffers.getBuffer(base);
-        m.model.renderToBuffer(pose, vc, light, overlay, 0xFFFFFFFF);
-        if (m.glow == null) {
+        m.model.renderToBuffer(pose, vc, light, overlay, dead ? MonolithWandRenderer.DULL : 0xFFFFFFFF);
+        if (m.glow == null || dead) {
             return;
         }
         VertexConsumer g = buffers.getBuffer(RenderType.eyes(m.glow));

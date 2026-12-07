@@ -68,7 +68,7 @@ FIXES_0_4.md, OCEAN_UPDATE.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
      sprite specs (shapes, hue-shifted material ramps, form-following strokes, the outline in a darker shade of the local
      colour) with hand pixels for details, and a rim pass that keeps every outline above ~22 % value. Creature drops come
      from our own mobs' models and colours: the anglerfish (its maroon head, gape of needle teeth, single pale eye and
-     cyan lure), the Gucker (a cut of its mottled grey-violet tail with violet back bars and a vertebra), the lionfish
+     cyan lure), the lionfish
      (red and cream bars, banded spines, gold eye), the Enderfly's lavender wing, the Elder Guardian's amber eye, the
      Icebreaker's pale spiral horn, the Frost Mauler's ivory fang. The fur and turtle shell armour are our own designs
      (thick white fur with bone toggles and leather straps; green scute plating), not vanilla armour recoloured.
@@ -115,8 +115,9 @@ item is used (swing, charge, fire). Keep the existing 3D ones; fix any that look
    * Look: wings of floating asteroid and meteorite fragments held together by glowing violet energy membranes; a
      rocky handle bar. It leaves an **asteroid trail** in flight (small tumbling rock-chunk particles, violet sparks,
      ember streaks at high speed).
-   * **Charge instead of durability.** The item bar is a **glowing purple charge bar** (pulsing colour) and never
-     breaks the item. Flight drains charge. At 0 it can't glide.
+   * **Charge instead of durability.** The item bar is a **glowing purple charge bar** (pulsing colour). Flight
+     drains charge. At 0 it can't glide. (Round 4: the charge is now End Power, shared by all End gear, and at 0 the
+     glider is Depleted until repaired with Enderfly Wings: END_UPDATE.md section 19.)
    * **Recharge** is slow by design: it only recharges **in the End**, while in your inventory, from empty to full in
      about 30 real minutes. **Eating an End Bulb** anywhere restores 25% to every glider in your inventory. No repair
      with phantom membrane.

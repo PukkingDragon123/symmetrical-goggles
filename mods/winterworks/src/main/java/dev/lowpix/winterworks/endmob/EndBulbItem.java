@@ -14,8 +14,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 /**
- * The End Bulb (docs/END_UPDATE.md section 6): food that gives {@code end_glow}. Its pollen-charged seeds also top up every
- * End Glider you carry by a quarter of a full charge (docs/ROUND_2.md section 3.3), wherever you eat it.
+ * The End Bulb (docs/END_UPDATE.md section 6): food that gives {@code end_glow}. Its pollen-charged seeds also top up the
+ * End Power of every End item you carry by a quarter (sections 12 and 19; not a Depleted one), wherever you eat it.
  */
 public class EndBulbItem extends Item {
     public static final float GLIDER_RESTORE = 0.25f;

@@ -46,6 +46,8 @@ import org.joml.Vector3f;
  */
 public class MonolithWandRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
     private static final float SCALE = 0.55f;
+    /** A Depleted End item is drawn in this dull grey tint (End Power, docs/END_UPDATE.md section 19). */
+    public static final int DULL = 0xFF6A6470;
     /** Ticks of the petrify kick, of the release animation. */
     private static final float KICK = 10f, RELEASE = 18f;
     private static final float EYE_LIMIT = 70f * Mth.DEG_TO_RAD;
@@ -167,9 +169,10 @@ public class MonolithWandRenderer implements BuiltinItemRendererRegistry.Dynamic
         }
 
         // ---- draw: the model, extra glow on the crystal and eye as it charges, and a halo
-        m.drawModelSpace(pose, buffers, light, overlay, stack.hasFoil(), 0xFFFFFFFF);
+        boolean dead = dev.lowpix.winterworks.endgear.EndPower.depleted(stack);   // Depleted: dull, its glow gone
+        m.drawModelSpace(pose, buffers, light, overlay, stack.hasFoil(), dead ? DULL : 0xFFFFFFFF);
         int passes = (int) Math.ceil(2.5f * ease + 2f * blast);
-        if (passes > 0 && m.glow != null) {
+        if (passes > 0 && m.glow != null && !dead) {
             m.model.mask(n -> n.startsWith("crystal") || n.startsWith("eye") || n.equals("finial"));
             for (int i = 0; i < passes; i++) {
                 m.model.renderToBuffer(pose, buffers.getBuffer(RenderType.eyes(m.glow)), 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);

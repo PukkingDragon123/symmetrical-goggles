@@ -30,12 +30,11 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 /**
- * Pearls, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13), a Tides & Treasures feature of its own
+ * Oysters, sea glass and hermit crabs (docs/OCEAN_UPDATE.md section 13), a Tides & Treasures feature of its own
  * (package oceanfarm): oyster patches on the warm and lukewarm reefs and the temperate shelf, sea glass on beaches,
  * hermit crabs on beaches and in the warm shallows, treasure loot (buried treasure, shipwrecks, sunken treasure, deep
  * shipwrecks, ocean ruin archaeology), and dispensers spreading Shell Grit. Its blocks keep the rest: oysters
- * (OysterClusterBlock, OysterFilter), the Pearl Sprinkler, Enriched Farmland, Greenhouse Glass (Greenhouse), the Pearl
- * Compass and the crabs (HermitCrab). Data: tools/data_ocean_farm.py.
+ * (OysterClusterBlock, OysterFilter), Enriched Farmland, Greenhouse Glass (Greenhouse) and the crabs (HermitCrab). Data: tools/data_ocean_farm.py.
  */
 public final class OceanFarmFeature {
     private OceanFarmFeature() {}
@@ -71,7 +70,7 @@ public final class OceanFarmFeature {
         return OceanFarmBlocks.SEA_GLASS.values().stream().map(Block::asItem).toList();
     }
 
-    /** Pearls and sea glass in the sea's treasure. */
+    /** Sea glass (and shell grit) in the sea's treasure and supplies. */
     private static void loot() {
         Map<ResourceKey<LootTable>, Kind> pools = Map.of(
                 table("minecraft:chests/buried_treasure"), Kind.BEACH,
@@ -101,13 +100,11 @@ public final class OceanFarmFeature {
         LootPool.Builder p = LootPool.lootPool().setRolls(ConstantValue.exactly(1));
         switch (kind) {
             case BEACH -> {
-                p.add(LootItem.lootTableItem(OceanFarmItems.PEARL).setWeight(6).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3))));
                 glass().forEach(g -> p.add(LootItem.lootTableItem(g).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5)))));
-                p.add(LootItem.lootTableItem(OceanFarmItems.PEARL_NECKLACE).setWeight(1));
                 p.add(EmptyLootItem.emptyItem().setWeight(3));
             }
             case WRECK -> {
-                p.add(LootItem.lootTableItem(OceanFarmItems.PEARL).setWeight(3).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 2))));
+                glass().forEach(g -> p.add(LootItem.lootTableItem(g).setWeight(1).apply(SetItemCountFunction.setCount(UniformGenerator.between(1, 3)))));
                 p.add(EmptyLootItem.emptyItem().setWeight(3));
             }
             case SUPPLY -> {
@@ -116,8 +113,7 @@ public final class OceanFarmFeature {
                 p.add(EmptyLootItem.emptyItem().setWeight(4));
             }
             case TREASURE -> {
-                p.add(LootItem.lootTableItem(OceanFarmItems.PEARL).setWeight(5).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 4))));
-                p.add(LootItem.lootTableItem(OceanFarmItems.PEARL_NECKLACE).setWeight(1));
+                glass().forEach(g -> p.add(LootItem.lootTableItem(g).setWeight(2).apply(SetItemCountFunction.setCount(UniformGenerator.between(2, 5)))));
                 p.add(EmptyLootItem.emptyItem().setWeight(2));
             }
         }

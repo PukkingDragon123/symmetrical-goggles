@@ -10,12 +10,11 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 
 /**
- * The mobs' particles (docs/END_UPDATE.md sections 4 and 7): `blinding_dust` (the Gucker's spit and its cloud),
- * `gucker_breath` (the puffs from its vents) and `enderfly_scale` (scales an Enderfly sheds). They use the art's frames
+ * The mobs' particles (docs/END_UPDATE.md section 4): `enderfly_scale` (scales an Enderfly sheds). They use the art's frames
  * (particles/*.json) when it has them, else vanilla sprites tinted to match (data_end_mobs.py lists those).
  */
 public class EndMobParticles extends TextureSheetParticle {
-    public enum Kind { BLINDING_DUST, GUCKER_BREATH, ENDERFLY_SCALE }
+    public enum Kind { ENDERFLY_SCALE }
 
     private final Kind kind;
     private final SpriteSet sprites;
@@ -32,22 +31,6 @@ public class EndMobParticles extends TextureSheetParticle {
         this.hasPhysics = false;
         this.swayPhase = random.nextFloat() * Mth.TWO_PI;
         switch (kind) {
-            case BLINDING_DUST -> {
-                lifetime = 30 + random.nextInt(25);
-                baseSize = 0.22f + random.nextFloat() * 0.15f;
-                endSize = baseSize * 2.2f;
-                baseAlpha = 0.75f;
-                gravity = -0.002f;
-                friction = 0.92f;
-            }
-            case GUCKER_BREATH -> {
-                lifetime = 16 + random.nextInt(10);
-                baseSize = 0.08f + random.nextFloat() * 0.04f;
-                endSize = baseSize * 2.6f;
-                baseAlpha = 0.6f;
-                gravity = -0.004f;
-                friction = 0.9f;
-            }
             default -> {
                 lifetime = 30 + random.nextInt(30);
                 baseSize = endSize = 0.05f + random.nextFloat() * 0.035f;
@@ -62,8 +45,6 @@ public class EndMobParticles extends TextureSheetParticle {
         if ("minecraft".equals(sprite.contents().name().getNamespace())) {
             // vanilla stand-in sprites: tint them
             switch (kind) {
-                case BLINDING_DUST -> setColor(0.72f + random.nextFloat() * 0.08f, 0.68f, 0.78f);
-                case GUCKER_BREATH -> setColor(0.78f, 0.75f, 0.68f);
                 default -> setColor(0.78f + random.nextFloat() * 0.2f, 0.45f + random.nextFloat() * 0.2f, 1.0f);
             }
         }

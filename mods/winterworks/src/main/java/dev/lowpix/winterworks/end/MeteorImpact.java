@@ -55,7 +55,7 @@ public final class MeteorImpact {
     public static final int MAX_BURN_SECONDS = 8;
     /** The wand meteor's blast: its radius, its damage at the heart and at the edge, the crater's radius. */
     public static final double WAND_RADIUS = 6.0;
-    public static final float WAND_DAMAGE = 16f, WAND_EDGE_DAMAGE = 4f;
+    public static final float WAND_DAMAGE = 12f, WAND_EDGE_DAMAGE = 3f;
     public static final double WAND_CRATER = 2.6;
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Winterworks.id("meteorite"));
 

@@ -1,6 +1,6 @@
 {
  "name": "Lionfish",
- "description": "The Winterworks lionfish: an elegant striped reef predator, coral-red and cream bands, round red-gold eyes under frilly brow tentacles, a crest of long banded venomous spines with torn membranes, huge feathery spotted pectoral fans and a spotted tail fan. Minecraft pixel units, density 4: exports 1:1 to a vanilla entity model.",
+ "description": "The Winterworks lionfish: an elegant striped reef predator, coral-red and cream bands, small dark dot eyes under frilly brow tentacles, a crest of long banded venomous spines with torn membranes, huge feathery spotted pectoral fans and a spotted tail fan. Minecraft pixel units, density 4: exports 1:1 to a vanilla entity model.",
  "author": "lowpix example",
  "license": "CC0-1.0",
  "density": 4,
@@ -477,30 +477,25 @@
       "art": [
        "................",
        "................",
-       "......kkkk......",
-       "....kkiiiikk....",
-       "...kiiiiiiiik...",
-       "...kiiiiiiiik...",
-       "..kiiiipWiiiik..",
-       "..kIIIppppIIIk..",
-       "..kIIIppppIIIk..",
-       "..kJJJJppJJJJk..",
-       "...kJJJJJJJJk...",
-       "...kJJJJJJJJk...",
-       "....kkJJJJkk....",
-       "......kkkk......",
+       "................",
+       "................",
+       "................",
+       "................",
+       "......pppp......",
+       "......pppp......",
+       "......pppp......",
+       "......pppp......",
+       "................",
+       "................",
+       "................",
+       "................",
        "................",
        "................",
        "................",
        "................"
       ],
       "key": {
-       "k": "coral:1",
-       "i": "amber:3",
-       "I": "amber:5",
-       "J": "amber:7",
-       "p": "pupil:0",
-       "W": "cream:7"
+       "p": "pupil:0"
       }
      },
      {
@@ -509,30 +504,25 @@
       "art": [
        "................",
        "................",
-       "......kkkk......",
-       "....kkiiiikk....",
-       "...kiiiiiiiik...",
-       "...kiiiiiiiik...",
-       "..kiiiiWpiiiik..",
-       "..kIIIppppIIIk..",
-       "..kIIIppppIIIk..",
-       "..kJJJJppJJJJk..",
-       "...kJJJJJJJJk...",
-       "...kJJJJJJJJk...",
-       "....kkJJJJkk....",
-       "......kkkk......",
+       "................",
+       "................",
+       "................",
+       "................",
+       "......pppp......",
+       "......pppp......",
+       "......pppp......",
+       "......pppp......",
+       "................",
+       "................",
+       "................",
+       "................",
        "................",
        "................",
        "................",
        "................"
       ],
       "key": {
-       "k": "coral:1",
-       "i": "amber:3",
-       "I": "amber:5",
-       "J": "amber:7",
-       "p": "pupil:0",
-       "W": "cream:7"
+       "p": "pupil:0"
       }
      }
     ]

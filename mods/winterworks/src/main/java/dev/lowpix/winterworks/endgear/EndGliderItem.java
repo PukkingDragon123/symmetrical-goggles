@@ -6,8 +6,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.Util;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
+import dev.lowpix.winterworks.registry.EndItems;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,11 +23,15 @@ import net.minecraft.world.level.Level;
 
 /**
  * The End Glider, the asteroid glider (docs/ROUND_2.md section 3.3; the flight, charge and heat are endgear.EndGlider).
- * Hold use in the air to glide (alone), or press it while flying on an Elytra for a wing beat. No durability: a charge
- * (the glowing purple bar) that flight drains and only the End (or an End Bulb) refills; it never breaks. The server
- * keeps its charge and heat here, in {@link #inventoryTick}, every {@link EndGlider#STEP} ticks.
+ * Hold use in the air to glide (alone), or press it while flying on an Elytra for a wing beat. No durability: it runs
+ * on End Power (endgear.EndPower, the glowing purple bar) that flight drains and the End (fast under an eclipse) or an
+ * End Bulb refills; run flat, it is Depleted until repaired with Enderfly Wings. The server keeps its charge and heat
+ * here, in {@link #inventoryTick}, every {@link EndGlider#STEP} ticks.
  */
-public class EndGliderItem extends Item {
+public class EndGliderItem extends Item implements EndPowered {
+    /** Each Enderfly Wing restores this share of a full charge. */
+    public static final float WING_REPAIR = 0.25f;
+
     public EndGliderItem(Properties p) {
         super(p);
     }
@@ -93,7 +100,19 @@ public class EndGliderItem extends Item {
         return 72000;
     }
 
-    // ------------------------------------------------------------------------------------------------ the charge bar
+    // ------------------------------------------------------------------------------------------------ End Power
+
+    @Override
+    public float repairFraction(ItemStack material) {
+        return material.is(EndItems.ENDERFLY_WING) ? WING_REPAIR : 0f;
+    }
+
+    /** Click Enderfly Wings onto it (right click) to repair it. */
+    @Override
+    public boolean overrideOtherStackedOnMe(ItemStack stack, ItemStack other, Slot slot, ClickAction action, Player player,
+                                            SlotAccess access) {
+        return EndPower.clickRepair(stack, other, action, player);
+    }
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
@@ -102,28 +121,17 @@ public class EndGliderItem extends Item {
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        float f = EndGlider.chargeFraction(stack);
-        return f <= 0f ? 0 : Math.max(1, Math.round(13f * f));
+        return EndPower.barWidth(stack);
     }
 
-    /** A glowing purple that pulses (quicker and dimmer when low; a sullen ember while overheated). */
+    /** A glowing purple that pulses (quicker and dimmer when low; a sullen ember while overheated; dull when Depleted). */
     @Override
     public int getBarColor(ItemStack stack) {
-        float f = EndGlider.chargeFraction(stack);
-        double t = Util.getMillis() / 1000.0;
-        float pulse = 0.5f + 0.5f * (float) Math.sin(t * (f < EndGlider.LOW ? 9.0 : 3.2));
-        if (EndGlider.overheated(stack)) {
-            return mix(0xB0302A, 0xFF8A3A, pulse);
+        if (EndGlider.overheated(stack) && !EndPower.depleted(stack)) {
+            float pulse = 0.5f + 0.5f * (float) Math.sin(Util.getMillis() / 1000.0 * 9.0);
+            return EndPower.mix(0xB0302A, 0xFF8A3A, pulse);
         }
-        int lo = f < EndGlider.LOW ? 0x6A1FB0 : 0x9B3BFF, hi = f < EndGlider.LOW ? 0xC070FF : 0xE6B8FF;
-        return mix(lo, hi, pulse);
-    }
-
-    private static int mix(int a, int b, float t) {
-        int r = (int) Mth.lerp(t, (a >> 16) & 255, (b >> 16) & 255);
-        int g = (int) Mth.lerp(t, (a >> 8) & 255, (b >> 8) & 255);
-        int bl = (int) Mth.lerp(t, a & 255, b & 255);
-        return (r << 16) | (g << 8) | bl;
+        return EndPower.barColor(stack);
     }
 
     /** Charge and heat change all the time: no re-equip bob in hand when the server sends the new numbers. */
@@ -139,8 +147,7 @@ public class EndGliderItem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
-        int pct = Math.round(100f * EndGlider.chargeFraction(stack));
-        lines.add(Component.translatable("item.winterworks.end_glider.charge", pct).withStyle(ChatFormatting.LIGHT_PURPLE));
+        EndPower.tooltip(stack, lines);
         if (EndGlider.overheated(stack)) {
             lines.add(Component.translatable("item.winterworks.end_glider.overheated").withStyle(ChatFormatting.RED));
         } else if (EndGlider.heat(stack) > 0.05f) {
@@ -149,7 +156,6 @@ public class EndGliderItem extends Item {
         }
         lines.add(Component.translatable("item.winterworks.end_glider.tip").withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("item.winterworks.end_glider.tip2").withStyle(ChatFormatting.GRAY));
-        lines.add(Component.translatable("item.winterworks.end_glider.tip3").withStyle(ChatFormatting.DARK_PURPLE));
         lines.add(Component.translatable("item.winterworks.end_glider.tip4").withStyle(ChatFormatting.DARK_GRAY));
     }
 }

@@ -3,7 +3,6 @@ package dev.lowpix.winterworks.client.oceanfarm;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.oceanfarm.HermitCrab;
 import dev.lowpix.winterworks.oceanfarm.OysterClusterBlock;
-import dev.lowpix.winterworks.oceanfarm.PearlSprinklerBlock;
 import dev.lowpix.winterworks.oceanfarm.SeaGlassBlock;
 import dev.lowpix.winterworks.oceanfarm.ShellBlock;
 import dev.lowpix.winterworks.registry.OceanFarmBlocks;
@@ -46,10 +45,10 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /**
- * Dev-only screenshots of the pearls, sea glass and hermit crabs: with -Dwinterworks.oceanfarmshots=true (in
+ * Dev-only screenshots of the oysters, sea glass and hermit crabs: with -Dwinterworks.oceanfarmshots=true (in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run, with -Dwinterworks.ocean=true) the client makes a flat
  * world, builds the scenes and saves screenshots/winterworks_oceanfarm_*.png, then quits: an oyster reef, an oyster bed
- * over hoppers, a sprinkler-watered field misting, a greenhouse in the snow, tamed crabs carrying items to a chest, a
+ * over hoppers, a greenhouse in the snow, tamed crabs carrying items to a chest, a
  * beach with sea glass, and the new icons in the hotbar. With -Dwinterworks.oceanfarmshots2=true instead (the round-4
  * shots, docs/screenshots/ocean_more_v2_*.png): hermit crabs close up in their four shells, crabs wearing blocks beside
  * a naked one and the shell decorations, a Heart Crab glowing under water at night, and pearl oysters stacked 1-4
@@ -92,18 +91,12 @@ final class OceanFarmShots {
         t += 220;   // let every scene's chunks load and mesh (they all lie within a few chunks of spawn)
         t = shot(t, "reef", new double[]{-25.5, Y + 2.2, -30.5}, new double[]{-25.5, Y + 0.2, -25.0}, 400);
         t = shot(t, "bed", new double[]{1.5, Y + 3.2, -33.5}, new double[]{4.5, Y + 0.6, -28.0}, 0);
-        at(t + 40, () -> server(level -> {   // a redstone pulse's mist, started directly (no redstone in the picture)
-            BlockPos s = new BlockPos(34, Y + 2, -26);
-            level.setBlock(s, level.getBlockState(s).setValue(PearlSprinklerBlock.MIST, 1), Block.UPDATE_CLIENTS);
-            level.scheduleTick(s, OceanFarmBlocks.PEARL_SPRINKLER, 1);
-        }));
-        t = shot(t + 6, "sprinkler", new double[]{34.5, Y + 3.6, -33.0}, new double[]{34.5, Y + 0.6, -26.5}, 0);
         t = shot(t, "greenhouse", new double[]{-21.5, Y + 6.5, 15.0}, new double[]{-25.5, Y + 0.5, 24.0}, 0);
         t = shot(t, "crabs", new double[]{5.0, Y + 1.5, 19.5}, new double[]{5.0, Y + 0.1, 24.5}, 0);
         t = shot(t, "beach", new double[]{34.0, Y + 1.3, 19.5}, new double[]{35.0, Y - 0.3, 25.0}, 0);
         // the new icons in the hotbar, over the beach
         at(t, () -> {
-            hotbar(OceanFarmItems.PEARL, OceanFarmItems.PEARL_COMPASS, OceanFarmItems.PEARL_NECKLACE, OceanFarmItems.SHELL_FRAGMENTS,
+            hotbar(OceanFarmItems.RAW_OYSTER, OceanFarmItems.COOKED_OYSTER, OceanFarmItems.SHELL_FRAGMENTS,
                     OceanFarmItems.SHELL_GRIT, OceanFarmBlocks.SEA_GLASS.get("green").asItem(), OceanFarmBlocks.SEA_GLASS.get("aqua").asItem(),
                     OceanFarmBlocks.SEA_GLASS.get("amber").asItem(), OceanFarmBlocks.SEA_GLASS.get("white").asItem());
             Minecraft.getInstance().options.hideGui = false;
@@ -112,7 +105,7 @@ final class OceanFarmShots {
             look(35.0, Y + 1.9, 17.0, 35.0, Y - 0.4, 26.0);
         });
         at(t + 40, () -> grab("icons_items"));
-        at(t + 45, () -> hotbar(OceanFarmBlocks.OYSTER_CLUSTER.asItem(), OceanFarmBlocks.PEARL_SPRINKLER.asItem(),
+        at(t + 45, () -> hotbar(OceanFarmBlocks.OYSTER_CLUSTER.asItem(),
                 OceanFarmBlocks.CRAB_BURROW.asItem(), OceanFarmBlocks.POLISHED_NACRE.asItem(), OceanFarmBlocks.NACRE_BRICKS.asItem(),
                 OceanFarmBlocks.ENRICHED_FARMLAND.asItem(), OceanFarmBlocks.GREENHOUSE_GLASS.asItem(),
                 OceanFarmBlocks.FROSTED_SEA_GLASS.get("aqua").asItem(), OceanFarmItems.HERMIT_CRAB_SPAWN_EGG));
@@ -227,7 +220,6 @@ final class OceanFarmShots {
         Z0 = -30;
         reef(level, -30, r);
         bed(level, 0);
-        field(level, 30);
         Z0 = 20;
         greenhouse(level, -30);
         crabs(level, 0, r);
@@ -320,26 +312,8 @@ final class OceanFarmShots {
         }
         set(level, x0 + 9, hop, 2, Blocks.CHEST.defaultBlockState());
         if (level.getBlockEntity(new BlockPos(x0 + 9, hop, 2 + Z0)) instanceof Container c) {
-            c.setItem(0, new ItemStack(OceanFarmItems.PEARL, 23));
+            c.setItem(0, new ItemStack(OceanFarmItems.RAW_OYSTER, 23));
         }
-    }
-
-    /** A field watered by a sprinkler on a fence post, in mist (the redstone block is set just before the shot). */
-    private static void field(ServerLevel level, int x0) {
-        int f = Y - 1;
-        for (int x = x0; x <= x0 + 8; x++) {
-            for (int z = 0; z <= 8; z++) {
-                set(level, x, f, z, Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7));
-                Block crop = z < 3 ? Blocks.WHEAT : z < 6 ? Blocks.CARROTS : Blocks.BEETROOTS;
-                int max = ((CropBlock) crop).getMaxAge();
-                set(level, x, f + 1, z, ((CropBlock) crop).getStateForAge(Math.min(max, (x + z) % (max + 1))));
-            }
-        }
-        set(level, x0 + 4, f, 4, Blocks.STONE.defaultBlockState());
-        set(level, x0 + 4, f + 1, 4, Blocks.OAK_FENCE.defaultBlockState());
-        set(level, x0 + 4, f + 2, 4, Blocks.OAK_FENCE.defaultBlockState());
-        set(level, x0 + 4, f + 3, 4, OceanFarmBlocks.PEARL_SPRINKLER.defaultBlockState());
-        set(level, x0 + 4, f + 1, 3, Blocks.AIR.defaultBlockState());
     }
 
     /** A greenhouse of greenhouse glass in snow: crops thriving inside, snow and bare dirt outside. */
@@ -368,7 +342,6 @@ final class OceanFarmShots {
         set(level, x0 + 4, Y, 0, Blocks.OAK_DOOR.defaultBlockState());
         set(level, x0 + 4, Y + 1, 0, Blocks.OAK_DOOR.defaultBlockState().setValue(net.minecraft.world.level.block.DoorBlock.HALF,
                 net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER));
-        set(level, x0 + 4, Y + 3, 4, OceanFarmBlocks.PEARL_SPRINKLER.defaultBlockState().setValue(PearlSprinklerBlock.HANGING, true));
     }
 
     /** Tamed hermit crabs carrying seeds and crops from a harvested patch to a chest by their burrows. */
