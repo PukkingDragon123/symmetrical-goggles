@@ -243,3 +243,13 @@ was studied for technique only; no vanilla pixel is copied or shipped).
   recipes match the committed textures and .mcmeta, hard alpha, at most 36 colours, no black or near-black outline, no
   single-pixel speckle, no randomness). Screenshots: docs/screenshots/icons32_*.png (`-Dwinterworks.modiconshots=true`,
   client.icons.ModIconShots; ours beside vanilla's at GUI scale 2, where a 32 x 32 icon is drawn pixel for pixel).
+
+## 11. Round 5: blocks (owner: BLOCKS)
+
+* Every block texture is redrawn 16 x 16 a face in vanilla's own construction by `examples/src/winterworks_blocks16.py`
+  (toolkit `winterworks_blocks16_kit.py`): clustered stone and sand on a torus (seamless), masonry layouts, vanilla
+  plank and log builds, hand-placed stamps for features; 4-8 colours a texture, top-left light, no outlines, no
+  sawtooth. It runs after, and overrides, the older art scripts' block textures; a full run also writes the Chorus
+  Cocoon's 3D model. Second pass (user feedback): fleshy, veined, softly glowing chorus (the cocoon and the chorus
+  blocks). Every item icon is left to the icons owner. Sheets: docs/screenshots/blocks16_*.png (in game:
+  `-Dwinterworks.blockwallshots=true`).
