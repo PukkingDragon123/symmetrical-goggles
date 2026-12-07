@@ -66,8 +66,9 @@ Falconer's Glove.
 
 Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
 
-* **Held in either hand,** your tame eagles fly to that arm and perch on it, riding along. Your arm is raised with the
-  eagle on the gauntlet's padded block.
+* **Held in either hand,** that arm is held out level in front of the shoulder, like a crossbow hold, and your tame
+  eagle flies to it and stands on the gauntlet's pad, facing forward, riding along. The arm stays steady while you walk
+  and sneak.
 * **Put away,** they take off and circle about 7 blocks above you.
 * **Right-click whistles** (64 blocks, aimed along your view):
   * at a dropped item: the eagle flies out, takes it and brings it back to your inventory;
@@ -77,16 +78,19 @@ Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
   players PvP spares. Hurt, it strikes back at the attacker under the same rules.
 * **Look.** In slots it is a 16 x 16 leather icon in vanilla colours. Everywhere else it is a blocky undyed-leather
   gauntlet with no fingers (`examples/src/winterworks_eagle_art.py`):
-  * a sleeve a little bigger than the arm cube, with a thick padded perch block on top;
-  * a stitched cuff band and a brass buckle on a strap;
+  * a snug sleeve over the forearm and hand, half a pixel bigger than the arm cube and closed over the fist, with a
+    1 px quilted perch pad on top;
+  * a stitched cuff 1 px bigger than the arm, and a brass buckle on a strap;
   * a feather tassel.
 
   The gauntlet wraps the arm that holds it, in third person (item models `falconers_glove_gauntlet` and `_left`, put
-  where vanilla's item layer puts the forearm) and in first person (`mixin.client.eagle.GloveHandRendererMixin` draws
-  the bare arm and puts the gauntlet on it, with the perched eagle standing on the pad).
+  where vanilla's item layer puts the forearm; `mixin.client.eagle.GloveArmPoseMixin` holds the arm out) and in first
+  person (`mixin.client.eagle.GloveHandRendererMixin` draws the bare arm and puts the gauntlet on it, the raised fist
+  at the lower right, or lower left for the off hand). The perched eagle is drawn standing on the pad from the arm's
+  own pose (`client.eagle.GlovePerchLayer` in third person), so it stays on the fist while walking and sneaking.
 
 ![Perched on the glove](../screenshots/eagle_perch_glove.png)
-![The glove arm raised, from behind](../screenshots/eagle_perch_glove_back.png)
+![The glove arm held out, from behind](../screenshots/eagle_perch_glove_back.png)
 ![First person, the eagle items in the hotbar](../screenshots/eagle_glove_first_person.png)
 
 ## Items
@@ -103,7 +107,8 @@ Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
 
 * Server: `eagle/` (Eagles registry, EagleEntity, EagleNestBlock and its block entity, EagleEggBlock, EagleEggItem,
   EagleEggs, FalconersGloveItem, EagleNestFeature, EagleFeature), `mixin/eagle/BrushItemEagleMixin`.
-* Client: `client/eagle/` (EagleClient, EagleRenderer, FalconersGloveRenderer, EagleShots), `mixin/client/eagle/`
+* Client: `client/eagle/` (EagleClient, EagleRenderer, FalconersGloveRenderer, GlovePerchLayer, EagleShots),
+  `mixin/client/eagle/`
   (GloveHandRendererMixin, GloveArmPoseMixin), `client/lowpix/EagleModel`, `EagleChickModel`.
 * Art: `examples/src/eagle.py` (models, `python examples/src/eagle.py` then `python -m lowpix mc export`),
   `examples/src/winterworks_eagle_art.py` (icons, egg and nest block models, gauntlet).

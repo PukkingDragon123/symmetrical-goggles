@@ -33,7 +33,7 @@ import org.joml.Vector3f;
  */
 public class FalconersGloveRenderer implements BuiltinItemRendererRegistry.DynamicItemRenderer {
     /** Item-space points (blocks): the forearm's axis at the hand end, and the pad's top centre where an eagle stands. */
-    private static final Vector3f HAND_END = new Vector3f(0.5f, 6f / 16f, 7.5f / 16f), PAD = new Vector3f(0.5f, 10f / 16f, 10f / 16f);
+    private static final Vector3f HAND_END = new Vector3f(0.5f, 6f / 16f, 7.5f / 16f), PAD = new Vector3f(0.5f, 9.5f / 16f, 10.25f / 16f);
     /**
      * Arm-local frame (the vanilla arm cube, in blocks) to item space: px P of the arm is item px Q = (8 - s - P.x,
      * 6 - P.z, 18 - P.y), s = 1 right, -1 left, where the third-person item layer puts it. A half turn about (0, 1, -1).
@@ -51,7 +51,7 @@ public class FalconersGloveRenderer implements BuiltinItemRendererRegistry.Dynam
                 || mode == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         pose.pushPose();
         if (!worn) {
-            pose.translate(0f, 0f, -3.5f / 16f);   // on the ground or in a frame: centred (worn, it sits up the forearm)
+            pose.translate(0f, 0f, -3.25f / 16f);   // on the ground or in a frame: centred (worn, it sits on the forearm)
         }
         gauntlet(stack, left, pose, buffers, light, overlay);
         pose.popPose();
@@ -70,52 +70,57 @@ public class FalconersGloveRenderer implements BuiltinItemRendererRegistry.Dynam
     /**
      * First person (view space: the camera at the origin looking down -Z): the forearm held out from the lower corner
      * of the view toward the middle, the pad on top, wearing the gauntlet over the player's own arm, which dips while
-     * the glove is equipped and with a swing (the whistle). A perched eagle stands upright on the pad, turned to look
-     * across the view.
+     * the glove is equipped and with a swing (the whistle). A perched eagle stands upright on the pad.
      */
     public static void firstPerson(AbstractClientPlayer player, HumanoidArm arm, float partial, float equip, float swing, PoseStack pose,
                                    MultiBufferSource buffers, int light, ItemStack stack) {
-        Minecraft mc = Minecraft.getInstance();
-        EntityRenderDispatcher dispatcher = mc.getEntityRenderDispatcher();
+        EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         boolean left = arm == HumanoidArm.LEFT;
-        float s = left ? -1f : 1f;
-        float sw = Mth.sin(Mth.sqrt(swing) * Mth.PI);
         pose.pushPose();
-        pose.translate(s * 0.36f, -0.62f - equip * 0.6f - sw * 0.1f, -1.7f);
-        pose.mulPose(Axis.XP.rotationDegrees(20f - sw * 12f));
-        pose.mulPose(Axis.YP.rotationDegrees(s * 28f));
-        pose.translate(-HAND_END.x, -HAND_END.y, -HAND_END.z);   // item space, its hand end at the point above
+        holdOut(pose, left, equip, swing);
         if (dispatcher.getRenderer(player) instanceof PlayerRenderer pr && !player.isInvisible()) {
             bareArm(pr.getModel(), left, player.getSkin().texture(), pose, buffers, light);
         }
         gauntlet(stack, left, pose, buffers, light, OverlayTexture.NO_OVERLAY);
-        Vector3f at = pose.last().pose().transformPosition(PAD, new Vector3f());
         pose.popPose();
-        EagleEntity eagle = EagleClient.perched(player);
-        if (eagle == null || eagle.perchArm() != arm) {
+        EagleEntity eagle = EagleClient.onArm(player);
+        if (eagle == null || EagleClient.armOf(eagle, player) != arm) {
             return;
         }
-        // Upright in view space and side-on, looking out past the glove arm (as an entity yaw of `want` would face
-        // here). Riding, the renderer turns its body with the vehicle's (the player's world yaw), so that turn is
-        // undone here and the head is kept straight on the body.
-        float want = left ? -70f : 70f;
+        // Standing on the pad, upright in view space (the hand pose: vanilla starts it with the inverse of the camera's
+        // turn, so it has to be built on, not on a fresh stack), facing forward and turned a little outward, past the
+        // glove arm, its head straight; a little smaller than in the world, it is held close to the eye.
+        PoseStack onPad = new PoseStack();
+        holdOut(onPad, left, equip, swing);
+        Vector3f at = onPad.last().pose().transformPosition(PAD, new Vector3f());
         float body = Mth.rotLerp(partial, player.yBodyRotO, player.yBodyRot);
         float hy = eagle.yHeadRot, hyo = eagle.yHeadRotO, xr = eagle.getXRot(), xro = eagle.xRotO;
         eagle.yHeadRot = eagle.yHeadRotO = body;
         eagle.setXRot(0f);
         eagle.xRotO = 0f;
-        eagle.renderPitch = eagle.renderBank = 0f;   // standing on the arm: upright
-        PoseStack view = new PoseStack();
-        view.translate(at.x, at.y, at.z);
-        view.mulPose(Axis.YP.rotationDegrees(body - want));
-        view.scale(0.75f, 0.75f, 0.75f);   // a smaller bird than in the world: it is held close to the eye
-        dispatcher.setRenderShadow(false);
-        dispatcher.render(eagle, 0, 0, 0, body, partial, view, buffers, light);
-        dispatcher.setRenderShadow(true);
+        pose.pushPose();
+        pose.translate(at.x, at.y, at.z);
+        pose.mulPose(Axis.YP.rotationDegrees(left ? 50f : -50f));
+        pose.scale(0.85f, 0.85f, 0.85f);
+        EagleRenderer.drawOnArm(eagle, partial, pose, buffers, light);
+        pose.popPose();
         eagle.yHeadRot = hy;
         eagle.yHeadRotO = hyo;
         eagle.setXRot(xr);
         eagle.xRotO = xro;
+    }
+
+    /**
+     * From the hand's view space to the gauntlet's item space: the forearm held out from the lower corner of the view
+     * toward the middle, dipping while the glove is equipped and with a swing (the whistle).
+     */
+    private static void holdOut(PoseStack pose, boolean left, float equip, float swing) {
+        float s = left ? -1f : 1f;
+        float sw = Mth.sin(Mth.sqrt(swing) * Mth.PI);
+        pose.translate(s * 0.36f, -0.62f - equip * 0.6f - sw * 0.1f, -1.7f);
+        pose.mulPose(Axis.XP.rotationDegrees(20f - sw * 12f));
+        pose.mulPose(Axis.YP.rotationDegrees(s * 28f));
+        pose.translate(-HAND_END.x, -HAND_END.y, -HAND_END.z);   // item space, its hand end at the point above
     }
 
     /** The player's own arm and sleeve, in item space (the pose), where the third-person item layer has it. */

@@ -18,6 +18,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Vector3f;
@@ -28,7 +29,7 @@ import org.joml.Vector3f;
  * flap by how hard it is working (climbing, slow or loaded), stoops in a dive with its wings tucked, carries its catch
  * in its feet (drawn at the `grip` bone), and tilts with its flight: nose down when it descends, banked into turns.
  * Perched it plays idle, sit (in the nest), perch_arm (on a glove) and the one-off clips (strike, screech, feed, preen).
- * Perched on the camera's own arm in first person it is drawn by the hand renderer instead (FalconersGloveRenderer).
+ * On a player's glove it is drawn on the arm by GlovePerchLayer (third person) and FalconersGloveRenderer (first person).
  */
 public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model> {
     private final Model adult, chick;
@@ -44,15 +45,30 @@ public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model>
         addLayer(new CarryLayer(this));
     }
 
+    /** Riding a player it stands on the glove, and is drawn there instead (drawOnArm). */
     @Override
     public boolean shouldRender(EagleEntity e, Frustum frustum, double x, double y, double z) {
-        return !onCameraArm(e) && super.shouldRender(e, frustum, x, y, z);
+        return !(e.getVehicle() instanceof Player) && super.shouldRender(e, frustum, x, y, z);
     }
 
-    /** Perched on the camera player's arm in first person: the hand renderer draws it there. */
-    static boolean onCameraArm(EagleEntity e) {
-        Minecraft mc = Minecraft.getInstance();
-        return e.getVehicle() != null && e.getVehicle() == mc.getCameraEntity() && mc.options.getCameraType().isFirstPerson();
+    /** How much more upright than its perch clip it stands on a glove (degrees), its tail clear of the falconer's face. */
+    private static final float ARM_UPRIGHT = 18f;
+    /** Where its toes are in the perch_arm clip (model px above and ahead of its origin): curled to grip a perch. */
+    private static final float FEET_UP = 2.45f, FEET_FORWARD = 2.8f;
+    /** True while drawOnArm draws: the caller's pose has already placed and turned the bird. */
+    private static boolean onArm;
+
+    /**
+     * Draws `e` with its feet at the origin of `pose`, upright and facing that frame's -Z, at the glove's scale
+     * (GlovePerchLayer in third person, FalconersGloveRenderer in first person).
+     */
+    static void drawOnArm(EagleEntity e, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        onArm = true;
+        try {
+            Minecraft.getInstance().getEntityRenderDispatcher().render(e, 0, 0, 0, 0f, partial, pose, buffers, light);
+        } finally {
+            onArm = false;
+        }
     }
 
     @Override
@@ -70,13 +86,19 @@ public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model>
 
     @Override
     protected void scale(EagleEntity e, PoseStack pose, float partial) {
-        float k = e.isBaby() ? 0.6f : e.isPassenger() ? 0.7f : 0.9f;
+        float k = e.isBaby() ? 0.6f : onArm ? EagleEntity.ARM_SCALE : 0.9f;
         pose.scale(k, k, k);
     }
 
     /** Flight pitch and bank, about the body's centre. */
     @Override
     protected void setupRotations(EagleEntity e, PoseStack pose, float bob, float bodyYaw, float partial, float scale) {
+        if (onArm) {   // standing on the glove: the pose is already turned the way it faces
+            float k = EagleEntity.ARM_SCALE / 16f;
+            pose.mulPose(Axis.XP.rotationDegrees(ARM_UPRIGHT));   // a little more upright, about its feet (forward is -Z)
+            pose.translate(0f, -FEET_UP * k, FEET_FORWARD * k);     // its toes, not its origin, on the pad
+            return;
+        }
         super.setupRotations(e, pose, bob, bodyYaw, partial, scale);
         if (!e.isBaby() && (Math.abs(e.renderPitch) > 0.5f || Math.abs(e.renderBank) > 0.5f)) {
             pose.translate(0f, 0.5f, 0f);

@@ -809,35 +809,51 @@ public class EagleEntity extends TamableAnimal {
         approach(at, 0.7);
     }
 
-    /** Which arm the glove is on (main hand first), or null if the player holds none. */
+    /** Which arm the glove is on (main hand first), or null if `e` holds none. */
     @Nullable
-    public static HumanoidArm gloveArm(Player p) {
-        if (p.getMainHandItem().is(Eagles.FALCONERS_GLOVE)) {
-            return p.getMainArm();
+    public static HumanoidArm gloveArm(LivingEntity e) {
+        if (e.getMainHandItem().is(Eagles.FALCONERS_GLOVE)) {
+            return e.getMainArm();
         }
-        if (p.getOffhandItem().is(Eagles.FALCONERS_GLOVE)) {
-            return p.getMainArm().getOpposite();
+        if (e.getOffhandItem().is(Eagles.FALCONERS_GLOVE)) {
+            return e.getMainArm().getOpposite();
         }
         return null;
     }
 
-    /** How far the glove arm is raised forward for a perched eagle (radians; client.eagle.EagleClient poses it). */
-    public static final float ARM_RAISE = 1.22f;
+    /**
+     * The glove arm's pose (radians, mixin.client.eagle.GloveArmPoseMixin): held out level in front of the shoulder,
+     * the forearm's front (the gauntlet's pad) up, turned a little outward so the eagle stands clear of the head.
+     */
+    public static final float ARM_PITCH = 1.5f, ARM_YAW = 0.2f;
+    /**
+     * The top of the gauntlet's pad, where the eagle's feet are, in the right arm's own frame (vanilla model px: x
+     * across, y down the arm from the shoulder pivot, -z the arm's front); the left arm's is mirrored in x. The
+     * gauntlet (winterworks_eagle_art.py) has it at item px (8, 9.5, 10.25).
+     */
+    public static final float PAD_X = -1f, PAD_Y = 7.75f, PAD_Z = -3.5f;
+    /** A perched eagle's size on the glove (its renderer's scale there; 0.9 in the world). */
+    public static final float ARM_SCALE = 0.5f;
 
     /**
-     * Where a perched eagle's feet are: on the gauntlet's perch pad, 8 px down the raised glove arm from the shoulder
-     * (22 px up, 6 px out) and 4 px off the arm's front, which faces up when the arm is raised.
+     * Where a perched eagle's feet are: on the gauntlet's pad, worked out the way the player model poses the arm
+     * (pivot 5 px out and 22 px up, 3.2 px lower and the whole model 2 px lower when sneaking; the pose above; the
+     * model drawn at 15/16). The client draws the eagle at the arm itself (client.eagle.GlovePerchLayer); this keeps
+     * the entity (its hitbox and sounds) in the same place.
      */
     public static Vec3 perchPoint(Player p, HumanoidArm arm) {
+        float s = arm == HumanoidArm.RIGHT ? 1f : -1f;   // the right arm is on the model's -x side
+        float a = -ARM_PITCH, b = s * ARM_YAW;
+        double lx = s * PAD_X, ly = PAD_Y, lz = PAD_Z;
+        double y1 = ly * Mth.cos(a) - lz * Mth.sin(a), z1 = ly * Mth.sin(a) + lz * Mth.cos(a);   // xRot, then yRot
+        double x2 = lx * Mth.cos(b) + z1 * Mth.sin(b), z2 = -lx * Mth.sin(b) + z1 * Mth.cos(b);
+        boolean crouch = p.isCrouching();
+        double mx = -5.0 * s + x2, my = (crouch ? 5.2 : 2.0) + y1;   // model px, y down from the neck
+        double k = p.getScale() * 0.9375 / 16.0;
+        double up = (24.016 - my) * k - (crouch ? p.getScale() * 2.0 / 16.0 : 0.0), right = -mx * k, forward = -z2 * k;
         float yaw = p.yBodyRot * Mth.DEG_TO_RAD;
-        Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-        double side = (arm == HumanoidArm.RIGHT ? 6.0 : -6.0) / 16.0;
-        float s = Mth.sin(ARM_RAISE), c = Mth.cos(ARM_RAISE);
-        double along = 8.0 / 16.0, off = 4.0 / 16.0;
-        double up = (p.isCrouching() ? 19.0 : 22.0) / 16.0 - along * c + off * s;
-        double forward = along * s + off * c;
-        return p.position().add(fwd.scale(forward)).add(right.scale(side)).add(0, up, 0);
+        Vec3 fwd = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw)), rightDir = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
+        return p.position().add(fwd.scale(forward)).add(rightDir.scale(right)).add(0, up, 0);
     }
 
     @Override

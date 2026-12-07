@@ -24,6 +24,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Rabbit;
 import net.minecraft.world.entity.decoration.ArmorStand;
@@ -62,6 +63,8 @@ final class EagleShots {
     private static volatile int trackId = -1;
     private static BiFunction<Entity, Vec3, Vec3> trackOffset;
     private static ArmorStand camera;
+    /** The player's body yaw while held (playerView), else null. */
+    private static Float bodyHold;
 
     private record Step(int tick, Runnable job, BooleanSupplier until, int timeout) {}
 
@@ -253,15 +256,47 @@ final class EagleShots {
         }));
         at(t += 2, () -> cmd(String.format(java.util.Locale.ROOT, "tp @s %.2f %d %.2f 0 0", x0 + 0.5, Y, z0 + 0.5)));
         t += 4;
-        when(t, () -> perched(perchId), 400, () -> {});
-        // the local player is only drawn when it is the camera: its own third-person views, turned so the raised glove
-        // arm faces the camera (the body stays put, only the head and camera turn)
-        at(t += 30, () -> playerView(CameraType.THIRD_PERSON_FRONT, 38f, 12f));
+        when(t, () -> perched(perchId, HumanoidArm.RIGHT), 400, () -> {});
+        // the local player is only drawn when it is the camera: its own third-person views, the body held facing +Z
+        // while the head (and so the camera) turns, to see the glove arm side-on
+        at(t += 30, () -> playerView(CameraType.THIRD_PERSON_FRONT, 76f, 8f, 0f));
         at(t += 15, () -> shot("perch"));
-        at(t += 2, () -> playerView(CameraType.THIRD_PERSON_BACK, -32f, 18f));
+        at(t += 2, () -> playerView(CameraType.THIRD_PERSON_BACK, -48f, 16f, 0f));
         at(t += 15, () -> shot("perch_back"));
-        at(t += 2, () -> {   // first person, looking out over the plain, the hotbar showing
-            playerView(CameraType.FIRST_PERSON, -60f, 4f);
+        // checks, not for the docs: sneaking, walking, and the glove in the off hand (the left arm), in both views
+        at(t += 2, () -> {
+            playerView(CameraType.THIRD_PERSON_FRONT, 80f, 6f, 0f);
+            Minecraft.getInstance().options.keyShift.setDown(true);
+        });
+        at(t += 15, () -> shot("check_sneak"));
+        at(t += 1, () -> {
+            Minecraft.getInstance().options.keyShift.setDown(false);
+            playerView(CameraType.THIRD_PERSON_BACK, -40f, 14f, null);
+            Minecraft.getInstance().options.keyUp.setDown(true);
+        });
+        at(t += 12, () -> shot("check_walk"));
+        at(t += 1, () -> {
+            Minecraft.getInstance().options.keyUp.setDown(false);
+            server(level -> {
+                ServerPlayer p = player(level);
+                p.setItemInHand(InteractionHand.OFF_HAND, p.getMainHandItem().copy());
+                p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            });
+        });
+        when(t += 2, () -> perched(perchId, HumanoidArm.LEFT), 100, () -> playerView(CameraType.THIRD_PERSON_FRONT, -62f, 10f, 0f));
+        at(t += 15, () -> shot("check_left"));
+        at(t += 2, () -> {   // (the hands are only drawn with the GUI on)
+            playerView(CameraType.FIRST_PERSON, -60f, 4f, null);
+            Minecraft.getInstance().options.hideGui = false;
+        });
+        at(t += 15, () -> shot("check_first_person_left"));
+        at(t += 1, () -> server(level -> {
+            ServerPlayer p = player(level);
+            p.setItemInHand(InteractionHand.MAIN_HAND, p.getOffhandItem().copy());
+            p.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        }));
+        when(t += 2, () -> perched(perchId, HumanoidArm.RIGHT), 100, () -> {   // first person, the hotbar showing
+            playerView(CameraType.FIRST_PERSON, -60f, 4f, null);
             Minecraft.getInstance().options.hideGui = false;
         });
         at(t += 30, () -> shot("glove_first_person"));
@@ -363,8 +398,11 @@ final class EagleShots {
         c.zo = before.z + off.z;
     }
 
-    /** The local player as the camera, in `type` view, looking along `yaw` (degrees) and `pitch` down. */
-    private static void playerView(CameraType type, float yaw, float pitch) {
+    /**
+     * The local player as the camera, in `type` view, looking along `yaw` (degrees) and `pitch` down; its body held
+     * facing `body` (degrees) from now on, or left free (null).
+     */
+    private static void playerView(CameraType type, float yaw, float pitch, Float body) {
         Minecraft mc = Minecraft.getInstance();
         mc.setCameraEntity(mc.player);
         mc.options.setCameraType(type);
@@ -374,11 +412,21 @@ final class EagleShots {
         mc.player.yHeadRotO = yaw;
         mc.player.setXRot(pitch);
         mc.player.xRotO = pitch;
+        bodyHold = body;
+        holdBody(mc);
     }
 
-    private static boolean perched(int id) {
+    /** Keeps the player's body at bodyHold after its own tick (which turns it toward the head) has run. */
+    private static void holdBody(Minecraft mc) {
+        if (bodyHold != null && mc.player != null) {
+            mc.player.yBodyRot = bodyHold;
+            mc.player.yBodyRotO = bodyHold;
+        }
+    }
+
+    private static boolean perched(int id, HumanoidArm arm) {
         Minecraft mc = Minecraft.getInstance();
-        return mc.level != null && mc.level.getEntity(id) instanceof EagleEntity e && e.isPerched();
+        return mc.level != null && mc.level.getEntity(id) instanceof EagleEntity e && e.isPerched() && e.perchArm() == arm;
     }
 
     private static boolean crying(int id) {
@@ -451,6 +499,7 @@ final class EagleShots {
         }
         ticks++;
         follow(mc);
+        holdBody(mc);
         mc.gui.getChat().clearMessages(false);
         mc.getToasts().clear();
         while (step < PLAN.size() && ticks >= PLAN.get(step).tick()) {

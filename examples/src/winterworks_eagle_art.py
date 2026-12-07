@@ -509,21 +509,22 @@ def icons():
 
 
 # ---------------------------------------------------------------------------------------------------------- the gauntlet
-# The Falconer's Glove as worn: a blocky leather gauntlet round the player's forearm cube, a little bigger than the arm,
-# in item space where vanilla's third-person item layer puts the lower forearm (x 6..10, y 4..8, z 8..14 px for either
-# arm, the hand end at z = 8, the arm's front facing +y). The hand section (5 px square), a thick quilted pad on its
-# front where the eagle perches, a dark wrist strap with a brass buckle on the outer side, the flared cuff (6 px) and
-# its rolled edge (open in the middle, where the arm comes out), and an eagle feather tied to the buckle, hanging. The
-# left-arm model is its mirror image, so the buckle and feather are on the outer side of either arm. A 32 x 32 texture
-# at one texel a pixel (uvs are in sixteenths of it, so a texel is half a uv unit).
+# The Falconer's Glove as worn: a snug blocky leather sleeve over the forearm and hand of the player's arm cube, in item
+# space where vanilla's third-person item layer puts the lower arm (x 6..10, y 4..8, z 8..14 px for either arm, the
+# hand end at z = 8, the arm's front facing +y; arm px P is item px (7 - P.x, 6 - P.z, 18 - P.y) on the right arm). The
+# sleeve is half a pixel bigger than the arm all round and closed over the fist; a 1 px quilted pad on its front, where
+# the eagle stands (its top centre at (8, 9.5, 10.25): EagleEntity.PAD_*); a dark wrist strap with a brass buckle on
+# the outer side; the cuff, 1 px bigger than the arm, open at the elbow end; and an eagle feather tied to the buckle,
+# hanging. The left-arm model is its mirror image, so the buckle and feather are on the outer side of either arm. A
+# 32 x 32 texture at one texel a pixel (uvs are in sixteenths of it, so a texel is half a uv unit).
 LEATHER = ["#3f2819", "#4a2e1d", "#5e3b25", "#70462c", "#815133", "#93603d", "#a6714a"]   # vanilla's undyed leather
 THREAD = "#c49a6c"
 BRASS = ["#6e5422", "#9c7a36", "#d4b25e", "#ecd48a"]
 QUILL = ["#3f2a20", "#5a3c2a", "#6e4b36", "#c9c2b5", "#eae5da"]                             # feather: brown to white
 # texel regions (x, y, w, h) of the gauntlet texture
 GT = {"hand": (0, 0, 5, 5), "hand_end": (5, 0, 5, 5), "cuff_side": (10, 0, 3, 6), "cuff_ring": (13, 0, 6, 6),
-      "welt_side": (19, 0, 1, 6), "welt_ring": (20, 0, 6, 6), "strap_side": (26, 0, 1, 5), "buckle": (27, 0, 2, 2),
-      "cuff_top": (0, 6, 6, 3), "welt_top": (0, 9, 6, 1), "pad_top": (0, 10, 6, 4), "pad_side": (6, 10, 4, 2),
+      "welt_ring": (20, 0, 6, 6), "strap_side": (26, 0, 1, 5), "buckle": (27, 0, 2, 2),
+      "cuff_top": (0, 6, 6, 3), "pad_top": (0, 10, 6, 4), "pad_side": (6, 10, 4, 2),
       "pad_end": (10, 10, 6, 2), "strap_top": (0, 14, 5, 1), "feather": (0, 16, 6, 2)}
 
 
@@ -578,8 +579,6 @@ def gauntlet_texture():
     region("cuff_top", cuff_top)
     region("cuff_ring", lambda x, y, w, h: ring(x, y, w, h, False))
     region("welt_ring", lambda x, y, w, h: ring(x, y, w, h, True))
-    region("welt_side", lambda x, y, w, h: L[4] if y == 0 else (L[2] if y == h - 1 else L[3]))
-    region("welt_top", lambda x, y, w, h: L[4] if x == 0 else L[3])
     region("strap_side", lambda x, y, w, h: L[3] if y == 0 else L[1] if y == h - 1 else L[2])
     region("strap_top", lambda x, y, w, h: L[2] if x else L[3])
     region("buckle", lambda x, y, w, h: [[BRASS[3], BRASS[2]], [BRASS[2], BRASS[1]]][y][x])
@@ -608,7 +607,7 @@ def gauntlet_model(left=False):
     els = [
         {"name": "hand", "from": [5.5, 3.5, 7.5], "to": [10.5, 8.5, 12.5],
          "faces": faces(north=side("hand_end"), east=side("hand"), west=side("hand"), up=side("hand"), down=side("hand"))},
-        {"name": "pad", "from": [5, 8.5, 8], "to": [11, 10, 12],
+        {"name": "pad", "from": [5, 8.5, 8], "to": [11, 9.5, 12.5],
          "faces": faces(up=side("pad_top"), north=side("pad_end"), south=side("pad_end"), east=side("pad_side"),
                         west=side("pad_side"))},
         {"name": "strap", "from": [5.3, 3.3, 10.5], "to": [10.7, 8.7, 11.5],
@@ -616,12 +615,9 @@ def gauntlet_model(left=False):
         {"name": "buckle", "from": [10.7, 5.25, 10.25], "to": [11.2, 6.75, 11.75],
          "faces": faces(east=side("buckle"), north=side("buckle"), south=side("buckle"), up=side("buckle"),
                         down=side("buckle"))},
-        {"name": "cuff", "from": [5, 3, 12.5], "to": [11, 9, 15.5],
-         "faces": faces(north=side("cuff_ring"), east=side("cuff_side"), west=side("cuff_side"), up=side("cuff_top"),
-                        down=side("cuff_top"))},
-        {"name": "welt", "from": [4.75, 2.75, 15.5], "to": [11.25, 9.25, 16.5],
-         "faces": faces(north=side("welt_ring"), south=side("welt_ring"), east=side("welt_side"),
-                        west=side("welt_side"), up=side("welt_top"), down=side("welt_top"))},
+        {"name": "cuff", "from": [5, 3, 12.5], "to": [11, 9, 15],
+         "faces": faces(north=side("cuff_ring"), south=side("welt_ring"), east=side("cuff_side"), west=side("cuff_side"),
+                        up=side("cuff_top"), down=side("cuff_top"))},
         # tied at the buckle, hanging at 45 degrees between the hand end and the arm's back: down whether the arm
         # hangs or is raised for the eagle
         {"name": "feather", "from": [11.35, 5, 5.5], "to": [11.35, 7, 11],

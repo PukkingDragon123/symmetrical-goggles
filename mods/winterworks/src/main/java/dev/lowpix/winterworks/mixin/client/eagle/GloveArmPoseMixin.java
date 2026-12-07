@@ -14,9 +14,10 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * An eagle perched on a player's glove (docs/feathers/EAGLES.md): that arm is held up and forward, the forearm's front
- * (the gauntlet's pad) facing up, where the eagle stands (eagle.EagleEntity.perchPoint). PlayerModel copies the arm to
- * its sleeve after this.
+ * The Falconer's Glove arm (docs/feathers/EAGLES.md): held, or with an eagle on it, that arm is held out level in front
+ * of the shoulder, like a crossbow hold, turned a little outward, the forearm's front (the gauntlet's pad) up. It stays
+ * steady while walking and sneaking (sneaking only lowers the shoulder), so the eagle on the pad stays put
+ * (client.eagle.GlovePerchLayer). PlayerModel copies the arm to its sleeve after this.
  */
 @Mixin(HumanoidModel.class)
 public abstract class GloveArmPoseMixin<T extends LivingEntity> {
@@ -29,14 +30,14 @@ public abstract class GloveArmPoseMixin<T extends LivingEntity> {
     public ModelPart leftArm;
 
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
-    private void ww$eagleOnArm(T entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, CallbackInfo ci) {
-        HumanoidArm arm = EagleClient.perchArm(entity);
+    private void ww$gloveArm(T entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, CallbackInfo ci) {
+        HumanoidArm arm = EagleClient.gloveArm(entity);
         if (arm == null) {
             return;
         }
         ModelPart p = arm == HumanoidArm.RIGHT ? rightArm : leftArm;
-        p.xRot = -EagleEntity.ARM_RAISE;
-        p.yRot = arm == HumanoidArm.RIGHT ? -0.12f : 0.12f;
+        p.xRot = -EagleEntity.ARM_PITCH;
+        p.yRot = (arm == HumanoidArm.RIGHT ? 1f : -1f) * EagleEntity.ARM_YAW;
         p.zRot = 0f;
     }
 }
