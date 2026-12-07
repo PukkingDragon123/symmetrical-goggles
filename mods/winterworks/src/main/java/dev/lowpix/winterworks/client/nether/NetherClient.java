@@ -55,6 +55,7 @@ public final class NetherClient {
         JavelinClient.init();   // the Withered Javelin: blaze, wither netherite and soul fire, thrown (docs/FIXES_0_4.md)
         JavelinShots.init();
         NetherShots.init();
+        CommanderShots.init();   // dev only: -Dwinterworks.commandershots=true
     }
 
     private static ModelLayerLocation layer(String name) {

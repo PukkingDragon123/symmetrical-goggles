@@ -362,8 +362,11 @@ contract for the Java side.
   hoglins far more: they ride them into fights, and herd them in pens at bastions and Hex Fortresses.
 * **Wither skeletons ride the unarmoured Soul Bulls** (as above).
 * **The Withered Commander** (`withered_commander`, a new mob): a mini-boss of vanilla **Nether fortresses** (one per
-  fortress, on a bridge crossing or courtyard), a towering wither skeleton officer in cool blackened-netherite armour
-  (spiked pauldrons, a crested helm, a torn banner cape) wielding a **netherite spear**, riding an unarmoured Soul Bull.
+  fortress, on a bridge crossing or courtyard), a towering wither skeleton officer wielding a **netherite spear**,
+  riding an unarmoured Soul Bull. Round 3 look ("a wither skeleton in a suit, with scars"): a Wither Skeleton's
+  proportions and charcoal bones at 1.3 times its size (cubic skull, square hollow sockets with small ember glints,
+  bare ribs, spine and long limbs), scarred with cracks and gouges, in a commander's suit of gold-trimmed netherite
+  (circlet, gorget, cuirass, pauldrons, vambraces, greaves), a war belt and crimson tabard and a torn crimson cape.
   * Very strong: 150 health, armour 12, a boss bar; spear **lunges** (long reach, knockback, Wither II), a **sweeping
     spin**, and a **war cry** that rallies wither skeletons and blazes nearby (Strength I). Charges on its bull.
   * **When its bull dies it fights on** on foot (faster, angrier).

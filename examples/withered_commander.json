@@ -1,6 +1,6 @@
 {
  "name": "Withered Commander",
- "description": "The Winterworks Withered Commander: a towering wither-skeleton officer, charcoal-grey bones with deep round ember-lit eye sockets, in blackened netherite plate trimmed in gold and split by glowing ember cracks (a crested, plumed helm with a raised slit visor, huge spiked pauldrons, a breastplate over the ribs, greaves and spurred sabatons) under a torn crimson banner cape, holding a long netherite spear with a leaf blade. Minecraft pixel units, density 2: exports 1:1 to a vanilla entity model.",
+ "description": "The Winterworks Withered Commander: a Wither Skeleton officer in a commander's suit. A Wither Skeleton's proportions and charcoal bones (a cubic skull with square hollow sockets, each with a small ember glint, a bare ribcage and spine, long thin limbs), scarred with cracks and gouges; blackened netherite trimmed in gold (a circlet, a gorget, a cuirass, layered pauldrons, vambraces, greaves and sabatons), a leather war belt and crimson tabard, a torn crimson cape with a gold sigil, and a long netherite spear with a leaf blade. Minecraft pixel units, density 2: exports 1:1 to a vanilla entity model.",
  "author": "lowpix example",
  "license": "CC0-1.0",
  "density": 2,
@@ -136,7 +136,7 @@
  "styles": {
   "bone": {
    "ramp": "bone",
-   "tone": 4.6,
+   "tone": 3.8,
    "rim": {
     "light": 1,
     "dark": 1,
@@ -160,7 +160,7 @@
     {
      "id": "pits",
      "op": "spots",
-     "count": 3,
+     "count": 2,
      "radius": [
       0.3,
       0.5
@@ -172,6 +172,19 @@
      "op": "gradient",
      "axis": "y",
      "amount": 0.8
+    },
+    {
+     "id": "scars",
+     "op": "cracks",
+     "scale": 0.9,
+     "width": 0.05,
+     "threshold": 0.74,
+     "shift": -3.0,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
     },
     {
      "id": "sheen",
@@ -187,11 +200,52 @@
   },
   "bone_dark": {
    "ramp": "bone",
-   "tone": 3.2,
+   "tone": 2.8,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "soot",
+     "op": "patches",
+     "scale": 1.1,
+     "threshold": 0.55,
+     "shift": -1.2
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 2,
+     "radius": [
+      0.3,
+      0.5
+     ],
+     "shift": -1.6
+    },
+    {
+     "id": "under",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
+    }
+   ]
+  },
+  "joint": {
+   "ramp": "bone",
+   "tone": 3.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.2,
     "dark_shift": -1.2
    },
    "layers": [
@@ -218,7 +272,7 @@
   },
   "rib": {
    "ramp": "bone",
-   "tone": 4.8,
+   "tone": 5.2,
    "rim": {
     "light": 1,
     "dark": 1,
@@ -226,7 +280,7 @@
     "dark_shift": -1.2
    },
    "brush": {
-    "flow": "long"
+    "flow": "horizontal"
    },
    "layers": [
     {
@@ -242,6 +296,19 @@
      "amount": -0.6
     },
     {
+     "id": "scars",
+     "op": "cracks",
+     "scale": 0.9,
+     "width": 0.05,
+     "threshold": 0.74,
+     "shift": -3.0,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
      "id": "sheen",
      "op": "gloss",
      "post": true,
@@ -255,7 +322,7 @@
   },
   "skull": {
    "ramp": "bone",
-   "tone": 5.2,
+   "tone": 4.0,
    "rim": {
     "light": 1,
     "dark": 1,
@@ -279,7 +346,7 @@
     {
      "id": "pits",
      "op": "spots",
-     "count": 3,
+     "count": 2,
      "radius": [
       0.3,
       0.5
@@ -287,94 +354,17 @@
      "shift": -1.6
     },
     {
-     "id": "sutures",
+     "id": "scars",
      "op": "cracks",
-     "scale": 1.6,
-     "width": 0.04,
-     "shift": -2.0
-    },
-    {
-     "id": "sheen",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.4,
-     "shift": 2.0
-    }
-   ]
-  },
-  "brow": {
-   "ramp": "bone",
-   "tone": 5.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 3.0,
-    "dark_shift": -1.2
-   },
-   "brush": {
-    "flow": "x"
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.6,
-     "amount": 0.7
-    },
-    {
-     "id": "soot",
-     "op": "patches",
-     "scale": 1.1,
-     "threshold": 0.55,
-     "shift": -1.2
-    },
-    {
-     "id": "sheen",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.4,
-     "shift": 2.0
-    }
-   ]
-  },
-  "jaw": {
-   "ramp": "bone",
-   "tone": 4.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.6,
-    "dark_shift": -1.2
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.6,
-     "amount": 0.7
-    },
-    {
-     "id": "soot",
-     "op": "patches",
-     "scale": 1.1,
-     "threshold": 0.55,
-     "shift": -1.2
-    },
-    {
-     "id": "pits",
-     "op": "spots",
-     "count": 3,
-     "radius": [
-      0.3,
-      0.5
-     ],
-     "shift": -1.6
+     "scale": 0.9,
+     "width": 0.05,
+     "threshold": 0.7,
+     "shift": -3.0,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
     },
     {
      "id": "sheen",
@@ -389,18 +379,170 @@
    ],
    "stamps": [
     {
-     "face": "front",
-     "at": "top",
+     "face": "top",
      "art": [
-      "tTtTtvtTtTvtTtTt"
+      "d....",
+      "lc...",
+      ".lc..",
+      "..lc.",
+      "...ld",
+      "....l"
      ],
      "key": {
-      "t": "bone:9",
-      "T": "bone:11",
-      "v": "void:1"
-     }
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      3,
+      4
+     ]
+    },
+    {
+     "face": "top",
+     "art": [
+      "d.....",
+      "lc....",
+      ".lc...",
+      "..lc..",
+      "...lc.",
+      "....ld",
+      ".....l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      8,
+      3
+     ]
+    },
+    {
+     "face": "top",
+     "art": [
+      "d....",
+      "lc...",
+      ".lc..",
+      "..lc.",
+      "...ld",
+      "....l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      13,
+      4
+     ]
+    },
+    {
+     "face": "left",
+     "art": [
+      "........d",
+      ".......cl",
+      "......cl.",
+      ".....cl..",
+      "....cl...",
+      "...cl....",
+      "..cl.....",
+      ".cl......",
+      "dl.......",
+      "l........"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      5,
+      3
+     ]
+    },
+    {
+     "face": "right",
+     "art": [
+      "d...",
+      "lc..",
+      ".lc.",
+      "..ld",
+      "...l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      12,
+      9
+     ]
+    },
+    {
+     "face": "back",
+     "art": [
+      "....d",
+      "...cl",
+      "..cl.",
+      ".cl..",
+      "dl...",
+      "l...."
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      15,
+      5
+     ]
     }
    ]
+  },
+  "face": {
+   "ramp": "bone",
+   "tone": 4.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "face_soot",
+     "op": "patches",
+     "scale": 1.4,
+     "threshold": 0.62,
+     "shift": -1.0
+    }
+   ]
+  },
+  "socket_wall": {
+   "ramp": "bone",
+   "tone": 2.0,
+   "light": 0.3,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 0,
+    "dark": 0
+   }
   },
   "void": {
    "ramp": "void",
@@ -414,29 +556,14 @@
     "dark": 0
    }
   },
-  "teeth": {
-   "ramp": "bone",
-   "tone": 9.0,
-   "light": 0.3,
-   "brush": {
-    "off": true
-   },
-   "art_key": {
-    "t": "bone:9",
-    "T": "bone:11",
-    "r": "bone:5",
-    "g": "gold:6"
-   }
-  },
   "plate": {
    "ramp": "netherite",
-   "tone": 4.2,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -450,29 +577,10 @@
      "amount": 0.55
     },
     {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
-    },
-    {
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -492,13 +600,12 @@
   },
   "plate_dark": {
    "ramp": "netherite",
-   "tone": 3.0,
+   "tone": 3.6,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -515,246 +622,8 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "plate_plain": {
-   "ramp": "netherite",
-   "tone": 4.4,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "plate_trim": {
-   "ramp": "netherite",
-   "tone": 4.2,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
-    },
-    {
-     "id": "trim",
-     "op": "band",
-     "axis": "y",
-     "from": -1.01,
-     "to": -0.7,
-     "ramp": "gold",
-     "tone": 5.4,
-     "faces": [
-      "sides"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 1,
-      "shadow_shift": -1.6,
-      "highlight_shift": 1.6
-     }
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "plate_trim_top": {
-   "ramp": "netherite",
-   "tone": 4.2,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
-    },
-    {
-     "id": "trim_top",
-     "op": "band",
-     "axis": "y",
-     "from": 0.7,
-     "to": 1.01,
-     "ramp": "gold",
-     "tone": 5.4,
-     "faces": [
-      "sides"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 1,
-      "shadow_shift": -1.6,
-      "highlight_shift": 1.6
-     }
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "spike": {
-   "ramp": "netherite",
-   "tone": 4.6,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 3.0,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "layers": [
-    {
-     "id": "rise",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.2
     },
     {
      "id": "gloss",
@@ -778,8 +647,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.2,
-    "dark_shift": -1.8,
-    "outline": "dark"
+    "dark_shift": -1.8
    },
    "brush": {
     "off": true
@@ -807,8 +675,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.2,
-    "dark_shift": -1.8,
-    "outline": "dark"
+    "dark_shift": -1.8
    },
    "brush": {
     "off": true
@@ -827,32 +694,18 @@
     "off": true
    }
   },
-  "ember_core": {
-   "ramp": "ember",
-   "tone": 1.2,
-   "light": 0.1,
+  "strap": {
+   "ramp": "leather",
+   "tone": 3.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
    "brush": {
     "off": true
-   },
-   "rim": {
-    "light": 0,
-    "dark": 0
-   },
-   "layers": [
-    {
-     "id": "hot",
-     "op": "patches",
-     "scale": 0.7,
-     "threshold": 0.6,
-     "shift": 2.2
-    },
-    {
-     "id": "heat",
-     "op": "gradient",
-     "axis": "y",
-     "amount": -0.8
-    }
-   ]
+   }
   },
   "cape_card": {
    "ramp": "crimson",
@@ -873,25 +726,19 @@
     }
    ]
   },
-  "plume": {
+  "ribbon": {
    "ramp": "crimson",
    "tone": 5.0,
    "brush": {
     "off": true
    },
+   "light": 0.5,
    "art_key": {
-    "t": "crimson:8",
-    "m": "crimson:6",
-    "k": "crimson:2"
-   },
-   "layers": [
-    {
-     "id": "root",
-     "op": "gradient",
-     "axis": "y",
-     "amount": 1.0
-    }
-   ]
+    "c": "crimson:6",
+    "C": "crimson:7",
+    "k": "crimson:3",
+    "g": "gold:6"
+   }
   },
   "grip": {
    "ramp": "leather",
@@ -927,8 +774,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -964,8 +810,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1000,7 +845,7 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -1025,8 +870,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1083,45 +927,342 @@
     "G": "gold:7"
    }
   },
-  "belt": {
-   "ramp": "netherite",
-   "tone": 3.6,
+  "brow": {
+   "ramp": "bone",
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "light_shift": 3.0,
+    "dark_shift": -1.2
    },
    "brush": {
-    "off": true
+    "flow": "x"
    },
-   "dither": 0.0,
    "layers": [
     {
-     "id": "hammer",
+     "id": "grain",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
+     "scale": 0.6,
+     "amount": 0.7
     },
     {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
+     "id": "soot",
+     "op": "patches",
+     "scale": 1.1,
+     "threshold": 0.55,
+     "shift": -1.2
     },
     {
-     "id": "gloss",
+     "id": "sheen",
      "op": "gloss",
      "post": true,
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
+     "density": 0.4,
+     "shift": 2.0
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": [
+      15,
+      0
+     ],
+     "art": [
+      "l.d..",
+      ".dc..",
+      ".dcl.",
+      "..dc.",
+      "..dcl"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     }
+    },
+    {
+     "face": "top",
+     "at": [
+      16,
+      18
+     ],
+     "art": [
+      "..d",
+      ".dc",
+      "dcl"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     }
+    }
+   ]
+  },
+  "cheeks": {
+   "ramp": "bone",
+   "tone": 4.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "face_soot",
+     "op": "patches",
+     "scale": 1.4,
+     "threshold": 0.62,
+     "shift": -1.0
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": [
+      10,
+      0
+     ],
+     "art": [
+      "vVVv",
+      ".VV."
+     ],
+     "key": {
+      "v": "void:3",
+      "V": "void:0"
+     }
+    },
+    {
+     "face": "front",
+     "at": [
+      3,
+      0
+     ],
+     "art": [
+      "dc",
+      ".l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     }
+    }
+   ]
+  },
+  "maxilla": {
+   "ramp": "bone",
+   "tone": 4.0,
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "brush": {
+    "off": true
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": "bottom",
+     "art": [
+      "vTtvTtvTtvTtvTtvTtvTtv",
+      "vtrvtrvtrvtrvtrvtrvtrv"
+     ],
+     "key": {
+      "t": "bone:9",
+      "T": "bone:11",
+      "r": "bone:7",
+      "v": "void:1"
+     }
+    }
+   ]
+  },
+  "jaw": {
+   "ramp": "bone",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "soot",
+     "op": "patches",
+     "scale": 1.1,
+     "threshold": 0.55,
+     "shift": -1.2
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 2,
+     "radius": [
+      0.3,
+      0.5
+     ],
+     "shift": -1.6
+    },
+    {
+     "id": "under",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
+    },
+    {
+     "id": "scars",
+     "op": "cracks",
+     "scale": 0.9,
+     "width": 0.05,
+     "threshold": 0.74,
+     "shift": -3.0,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "sheen",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 1,
+     "density": 0.4,
+     "shift": 2.0
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": "top",
+     "art": [
+      "TtvTtvTtvTtvTtvTtvTtvTt",
+      "trvtrvtrvtrvtrvtrvtrvtr"
+     ],
+     "key": {
+      "t": "bone:9",
+      "T": "bone:11",
+      "r": "bone:7",
+      "v": "void:1"
+     }
+    },
+    {
+     "face": "left",
+     "art": [
+      "d..",
+      "lc.",
+      ".ld",
+      "..l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      14,
+      0
+     ]
+    }
+   ]
+  },
+  "socket": {
+   "ramp": "void",
+   "tone": 0.6,
+   "light": 0.1,
+   "brush": {
+    "off": true
+   },
+   "rim": {
+    "light": 0,
+    "dark": 0
+   },
+   "layers": [
+    {
+     "id": "depth",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
+    }
+   ]
+  },
+  "eye_ember": {
+   "ramp": "ember",
+   "tone": 4,
+   "light": 0,
+   "brush": {
+    "off": true
+   },
+   "art_key": {
+    "a": "ember:3",
+    "E": "ember:7",
+    "b": "ember:1"
+   }
+  },
+  "belt": {
+   "ramp": "leather",
+   "tone": 3.4,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "flow": "x"
+   },
+   "layers": [
+    {
+     "id": "stitch",
+     "op": "band",
+     "axis": "y",
+     "from": 0.55,
+     "to": 0.75,
+     "shift": 1.2,
+     "faces": [
+      "sides"
+     ]
+    },
+    {
+     "id": "studs",
+     "op": "rivets",
+     "inset": 1,
+     "spacing": 3,
+     "ramp": "gold",
+     "tone": 5.0,
+     "faces": [
+      "sides"
      ]
     }
    ]
@@ -1133,8 +1274,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.2,
-    "dark_shift": -1.8,
-    "outline": "dark"
+    "dark_shift": -1.8
    },
    "brush": {
     "off": true
@@ -1159,28 +1299,107 @@
      "face": "front",
      "at": "center",
      "art": [
-      "vbbv",
-      "bvvb",
       "bbbb",
-      ".vv.",
-      "b.b."
+      "bvvb",
+      "bbbb"
      ],
      "key": {
-      "v": "netherite:1",
-      "b": "gold:3"
+      "v": "leather:1",
+      "b": "gold:4"
+     }
+    }
+   ]
+  },
+  "tabard": {
+   "ramp": "crimson",
+   "tone": 4.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "flow": "y"
+   },
+   "layers": [
+    {
+     "id": "fold",
+     "op": "stripes",
+     "axis": "x",
+     "period": 1.5,
+     "width": 0.3,
+     "shift": -0.8
+    },
+    {
+     "id": "hem",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.8,
+     "ramp": "gold",
+     "tone": 4.8,
+     "faces": [
+      "front",
+      "back",
+      "sides"
+     ]
+    },
+    {
+     "id": "edge",
+     "op": "band",
+     "axis": "x",
+     "from": -1.01,
+     "to": -0.62,
+     "ramp": "gold",
+     "tone": 4.2,
+     "faces": [
+      "front",
+      "back"
+     ]
+    },
+    {
+     "id": "edge2",
+     "op": "band",
+     "axis": "x",
+     "from": 0.62,
+     "to": 1.01,
+     "ramp": "gold",
+     "tone": 4.2,
+     "faces": [
+      "front",
+      "back"
+     ]
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": [
+      2,
+      3
+     ],
+     "art": [
+      ".G",
+      "GG",
+      ".g",
+      ".g"
+     ],
+     "key": {
+      "G": "gold:7",
+      "g": "gold:4"
      }
     }
    ]
   },
   "breastplate": {
    "ramp": "netherite",
-   "tone": 4.4,
+   "tone": 4.8,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1194,29 +1413,10 @@
      "amount": 0.55
     },
     {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
-    },
-    {
      "id": "neck_trim",
      "op": "band",
      "axis": "y",
-     "from": 0.78,
+     "from": 0.7,
      "to": 1.01,
      "ramp": "gold",
      "tone": 5.4,
@@ -1232,11 +1432,30 @@
      }
     },
     {
+     "id": "waist_trim",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.78,
+     "ramp": "gold",
+     "tone": 4.6,
+     "faces": [
+      "front",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.6,
+      "highlight_shift": 1.6
+     }
+    },
+    {
      "id": "keel",
      "op": "band",
      "axis": "x",
-     "from": -0.07,
-     "to": 0.07,
+     "from": -0.06,
+     "to": 0.06,
      "ramp": "gold",
      "tone": 5.0,
      "faces": [
@@ -1248,28 +1467,125 @@
      }
     },
     {
-     "id": "plates",
-     "op": "scales",
-     "shape": "square",
-     "along": "x",
-     "size": [
-      5.0,
-      2.5
-     ],
-     "gap": 0.5,
-     "highlight": 1.0,
-     "shadow": -1.2,
-     "jitter": 0.3,
-     "faces": [
-      "sides",
-      "back"
+     "id": "scuff",
+     "op": "wear",
+     "width": 1,
+     "density": 0.1,
+     "shift": 1.8
+    },
+    {
+     "id": "gloss",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 1,
+     "density": 0.6,
+     "shift": 2.4,
+     "ramps": [
+      "netherite"
      ]
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "at": [
+      15,
+      4
+     ],
+     "art": [
+      "dl...",
+      ".dl..",
+      "..dl.",
+      "...dl"
+     ],
+     "key": {
+      "d": "netherite:1",
+      "c": "netherite:0",
+      "l": "netherite:10"
+     }
+    },
+    {
+     "face": "front",
+     "at": [
+      3,
+      6
+     ],
+     "art": [
+      "..ld",
+      ".ld.",
+      "ld.."
+     ],
+     "key": {
+      "d": "netherite:1",
+      "c": "netherite:0",
+      "l": "netherite:10"
+     }
+    },
+    {
+     "face": "left",
+     "art": [
+      "d.d",
+      ".d.",
+      ".l."
+     ],
+     "key": {
+      "d": "netherite:1",
+      "c": "netherite:0",
+      "l": "netherite:10"
+     },
+     "at": [
+      4,
+      1
+     ]
+    }
+   ]
+  },
+  "plackart": {
+   "ramp": "netherite",
+   "tone": 4.2,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.8,
+    "dark_shift": -1.4
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "layers": [
+    {
+     "id": "hammer",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.55
+    },
+    {
+     "id": "plackart_trim",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.3,
+     "ramp": "gold",
+     "tone": 4.4,
+     "faces": [
+      "front",
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.6,
+      "highlight_shift": 1.6
+     }
     },
     {
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -1294,8 +1610,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.2,
-    "dark_shift": -1.8,
-    "outline": "dark"
+    "dark_shift": -1.8
    },
    "brush": {
     "off": true
@@ -1305,27 +1620,27 @@
      "face": "front",
      "at": "center",
      "art": [
-      ".ee.",
-      "eEEe",
-      "eEEe",
-      ".ee."
+      ".cc.",
+      "cCCc",
+      "cCkc",
+      ".cc."
      ],
      "key": {
-      "e": "ember:4",
-      "E": "ember:6"
+      "c": "crimson:5",
+      "C": "crimson:8",
+      "k": "crimson:3"
      }
     }
    ]
   },
-  "helm": {
+  "gorget": {
    "ramp": "netherite",
    "tone": 4.4,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1339,163 +1654,14 @@
      "amount": 0.55
     },
     {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "helm_top": {
-   "ramp": "netherite",
-   "tone": 4.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "helm_cheek": {
-   "ramp": "netherite",
-   "tone": 4.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "visor": {
-   "ramp": "netherite",
-   "tone": 4.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "visor_trim",
+     "id": "gorget_trim",
      "op": "band",
      "axis": "y",
-     "from": 0.72,
+     "from": 0.3,
      "to": 1.01,
      "ramp": "gold",
-     "tone": 4.6,
+     "tone": 5.4,
      "faces": [
-      "front",
       "sides"
      ],
      "bevel": {
@@ -1509,7 +1675,121 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
+     "shift": 1.8
+    },
+    {
+     "id": "gloss",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 1,
+     "density": 0.6,
+     "shift": 2.4,
+     "ramps": [
+      "netherite"
+     ]
+    }
+   ]
+  },
+  "crest": {
+   "ramp": "gold",
+   "tone": 5.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.2,
+    "dark_shift": -1.8
+   },
+   "brush": {
+    "off": true
+   },
+   "stamps": [
+    {
+     "face": "front",
+     "at": "center",
+     "art": [
+      "..cc..",
+      ".cCCc.",
+      ".ckkc.",
+      "..cc.."
+     ],
+     "key": {
+      "c": "crimson:5",
+      "C": "crimson:8",
+      "k": "crimson:3"
+     }
+    }
+   ]
+  },
+  "ribbon_knot": {
+   "ramp": "crimson",
+   "tone": 5.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "brush": {
+    "off": true
+   }
+  },
+  "pauldron": {
+   "ramp": "netherite",
+   "tone": 5.0,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.8,
+    "dark_shift": -1.4
+   },
+   "brush": {
+    "off": true
+   },
+   "dither": 0.0,
+   "layers": [
+    {
+     "id": "hammer",
+     "op": "noise",
+     "scale": 0.9,
+     "amount": 0.55
+    },
+    {
+     "id": "pauldron_trim",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.6,
+     "ramp": "gold",
+     "tone": 5.4,
+     "faces": [
+      "sides"
+     ],
+     "bevel": {
+      "shadow": 1,
+      "highlight": 1,
+      "shadow_shift": -1.6,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "bands",
+     "op": "stripes",
+     "axis": "z",
+     "period": 3.0,
+     "width": 0.12,
+     "shift": -1.2,
+     "faces": [
+      "top"
+     ]
+    },
+    {
+     "id": "scuff",
+     "op": "wear",
+     "width": 1,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -1528,347 +1808,49 @@
    ],
    "stamps": [
     {
-     "face": "front",
-     "at": [
-      2,
-      3
-     ],
+     "face": "left",
      "art": [
-      "vvvvvvvvvvvvvvvvvv",
-      "llllllllllllllllll"
+      "d.d",
+      ".d.",
+      ".l."
      ],
      "key": {
-      "v": "void:0",
-      "l": "netherite:8"
-     }
-    }
-   ]
-  },
-  "tasset": {
-   "ramp": "netherite",
-   "tone": 4.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "lame",
-     "op": "stripes",
-     "axis": "y",
-     "period": 1.75,
-     "width": 0.18,
-     "shift": -1.6,
-     "faces": [
-      "front",
-      "flanks"
+      "d": "netherite:1",
+      "c": "netherite:0",
+      "l": "netherite:10"
+     },
+     "at": [
+      5,
+      1
      ]
     },
     {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "tasset_low": {
-   "ramp": "netherite",
-   "tone": 3.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "tasset_trim",
-     "op": "band",
-     "axis": "y",
-     "from": -1.01,
-     "to": -0.6,
-     "ramp": "gold",
-     "tone": 4.4,
-     "faces": [
-      "sides"
+     "face": "right",
+     "art": [
+      "d.d",
+      ".d.",
+      ".l."
      ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 1,
-      "shadow_shift": -1.6,
-      "highlight_shift": 1.6
-     }
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "strap": {
-   "ramp": "leather",
-   "tone": 3.0,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.6,
-    "dark_shift": -1.2
-   },
-   "brush": {
-    "off": true
-   }
-  },
-  "socket_rim": {
-   "ramp": "bone",
-   "tone": 5.4,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.4,
-    "dark_shift": -1.2
-   },
-   "brush": {
-    "off": true
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.6,
-     "amount": 0.7
-    }
-   ]
-  },
-  "ribcage": {
-   "ramp": "bone",
-   "tone": 4.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.6,
-    "dark_shift": -1.2
-   },
-   "brush": {
-    "flow": "horizontal"
-   },
-   "layers": [
-    {
-     "id": "grain",
-     "op": "noise",
-     "scale": 0.6,
-     "amount": 0.7
-    },
-    {
-     "id": "gaps",
-     "op": "stripes",
-     "axis": "y",
-     "period": 1.5,
-     "width": 0.36,
-     "ramp": "void",
-     "tone": 2.0,
-     "faces": [
-      "sides",
-      "back"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 1,
-      "shadow_shift": -1.4,
-      "highlight_shift": 1.6
-     }
-    },
-    {
-     "id": "spine",
-     "op": "band",
-     "axis": "x",
-     "from": -0.12,
-     "to": 0.12,
-     "ramp": "bone",
-     "tone": 5.4,
-     "faces": [
-      "back"
-     ]
-    },
-    {
-     "id": "sheen",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.4,
-     "shift": 2.0
-    }
-   ]
-  },
-  "crest_spikes": {
-   "ramp": "netherite",
-   "tone": 5.0,
-   "brush": {
-    "off": true
-   },
-   "art_key": {
-    "t": "gold:8",
-    "m": "gold:5",
-    "f": "netherite:6",
-    "g": "gold:4"
-   }
-  },
-  "pauldron": {
-   "ramp": "netherite",
-   "tone": 4.6,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
-    },
-    {
-     "id": "pauldron_trim",
-     "op": "band",
-     "axis": "y",
-     "from": -1.01,
-     "to": -0.62,
-     "ramp": "gold",
-     "tone": 5.4,
-     "faces": [
-      "sides"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 1,
-      "shadow_shift": -1.6,
-      "highlight_shift": 1.6
-     }
-    },
-    {
-     "id": "ribs",
-     "op": "stripes",
-     "axis": "z",
-     "period": 2.5,
-     "width": 0.15,
-     "shift": -1.4,
-     "faces": [
-      "top"
-     ]
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
+     "key": {
+      "d": "netherite:1",
+      "c": "netherite:0",
+      "l": "netherite:10"
+     },
+     "at": [
+      7,
+      1
      ]
     }
    ]
   },
   "pauldron_lame": {
    "ramp": "netherite",
-   "tone": 4.0,
+   "tone": 4.4,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1885,7 +1867,7 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -1905,13 +1887,12 @@
   },
   "pauldron_lame_trim": {
    "ramp": "netherite",
-   "tone": 3.8,
+   "tone": 4.2,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1946,7 +1927,7 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -1966,13 +1947,12 @@
   },
   "vambrace": {
    "ramp": "netherite",
-   "tone": 4.2,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -1986,22 +1966,21 @@
      "amount": 0.55
     },
     {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
+     "id": "vambrace_trim",
+     "op": "band",
+     "axis": "y",
+     "from": -1.01,
+     "to": -0.72,
+     "ramp": "gold",
+     "tone": 4.6,
      "faces": [
-      "front",
-      "sides",
-      "top"
+      "sides"
      ],
      "bevel": {
       "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
+      "highlight": 1,
+      "shadow_shift": -1.6,
+      "highlight_shift": 1.6
      }
     },
     {
@@ -2020,7 +1999,7 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -2038,26 +2017,44 @@
     }
    ]
   },
-  "gauntlet": {
-   "ramp": "netherite",
-   "tone": 3.8,
+  "hand": {
+   "ramp": "bone",
+   "tone": 3.6,
    "rim": {
     "light": 1,
     "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "light_shift": 2.6,
+    "dark_shift": -1.2
    },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
    "layers": [
     {
-     "id": "hammer",
+     "id": "grain",
      "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "soot",
+     "op": "patches",
+     "scale": 1.1,
+     "threshold": 0.55,
+     "shift": -1.2
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 2,
+     "radius": [
+      0.3,
+      0.5
+     ],
+     "shift": -1.6
+    },
+    {
+     "id": "under",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
     },
     {
      "id": "fingers",
@@ -2065,86 +2062,33 @@
      "axis": "x",
      "period": 0.75,
      "width": 0.3,
-     "shift": -1.6,
+     "ramp": "void",
+     "tone": 2.0,
      "faces": [
       "front",
       "bottom"
      ]
     },
     {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
+     "id": "sheen",
      "op": "gloss",
      "post": true,
      "dash": true,
      "length": 2,
      "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
-    }
-   ]
-  },
-  "poleyn": {
-   "ramp": "netherite",
-   "tone": 4.8,
-   "rim": {
-    "light": 1,
-    "dark": 1,
-    "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
-   },
-   "brush": {
-    "off": true
-   },
-   "dither": 0.0,
-   "layers": [
-    {
-     "id": "hammer",
-     "op": "noise",
-     "scale": 0.9,
-     "amount": 0.55
-    },
-    {
-     "id": "scuff",
-     "op": "wear",
-     "width": 1,
-     "density": 0.12,
-     "shift": 1.8
-    },
-    {
-     "id": "gloss",
-     "op": "gloss",
-     "post": true,
-     "dash": true,
-     "length": 2,
-     "inset": 1,
-     "density": 0.6,
-     "shift": 2.4,
-     "ramps": [
-      "netherite"
-     ]
+     "density": 0.4,
+     "shift": 2.0
     }
    ]
   },
   "greave": {
    "ramp": "netherite",
-   "tone": 4.2,
+   "tone": 4.6,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -2156,25 +2100,6 @@
      "op": "noise",
      "scale": 0.9,
      "amount": 0.55
-    },
-    {
-     "id": "embers",
-     "op": "cracks",
-     "scale": 0.55,
-     "width": 0.03,
-     "threshold": 0.6,
-     "ramp": "ember",
-     "tone": 3.0,
-     "faces": [
-      "front",
-      "sides",
-      "top"
-     ],
-     "bevel": {
-      "shadow": 1,
-      "highlight": 0,
-      "shadow_shift": -1.8
-     }
     },
     {
      "id": "ridge",
@@ -2191,7 +2116,7 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -2207,17 +2132,35 @@
       "netherite"
      ]
     }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "art": [
+      "d.d",
+      ".d.",
+      ".l."
+     ],
+     "key": {
+      "d": "netherite:1",
+      "c": "netherite:0",
+      "l": "netherite:10"
+     },
+     "at": [
+      2,
+      4
+     ]
+    }
    ]
   },
   "sabaton": {
    "ramp": "netherite",
-   "tone": 3.8,
+   "tone": 4.0,
    "rim": {
     "light": 1,
     "dark": 1,
     "light_shift": 2.8,
-    "dark_shift": -1.4,
-    "outline": "dark"
+    "dark_shift": -1.4
    },
    "brush": {
     "off": true
@@ -2246,7 +2189,7 @@
      "id": "scuff",
      "op": "wear",
      "width": 1,
-     "density": 0.12,
+     "density": 0.1,
      "shift": 1.8
     },
     {
@@ -2264,75 +2207,6 @@
     }
    ]
   },
-  "socket": {
-   "ramp": "void",
-   "tone": 0.6,
-   "light": 0.1,
-   "brush": {
-    "off": true
-   },
-   "rim": {
-    "light": 0,
-    "dark": 0
-   },
-   "stamps": [
-    {
-     "face": "front",
-     "at": "top-left",
-     "art": [
-      ".......",
-      "..ccc..",
-      ".c...c.",
-      ".c...c.",
-      ".a...a.",
-      "..aaa..",
-      "......."
-     ],
-     "key": {
-      "a": "ember:1",
-      "c": "ember:0"
-     }
-    }
-   ]
-  },
-  "eye_ember": {
-   "ramp": "ember",
-   "tone": 2.0,
-   "light": 0,
-   "brush": {
-    "off": true
-   },
-   "rim": {
-    "light": 0,
-    "dark": 0
-   },
-   "stamps": [
-    {
-     "face": "front",
-     "at": "top-left",
-     "art": [
-      "ab",
-      "bc"
-     ],
-     "key": {
-      "a": "ember:4",
-      "b": "ember:2",
-      "c": "ember:1"
-     }
-    }
-   ]
-  },
-  "rowel": {
-   "ramp": "gold",
-   "tone": 5,
-   "light": 0.3,
-   "brush": {
-    "off": true
-   },
-   "art_key": {
-    "s": "gold:6"
-   }
-  },
   "cape_upper": {
    "ramp": "crimson",
    "tone": 4.6,
@@ -2340,8 +2214,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.6,
-    "dark_shift": -1.2,
-    "outline": "dark"
+    "dark_shift": -1.2
    },
    "brush": {
     "flow": "y"
@@ -2474,8 +2347,7 @@
     "light": 1,
     "dark": 1,
     "light_shift": 2.6,
-    "dark_shift": -1.2,
-    "outline": "dark"
+    "dark_shift": -1.2
    },
    "brush": {
     "flow": "y"
@@ -2591,6 +2463,212 @@
      "key": {}
     }
    ]
+  },
+  "long_bone_l": {
+   "ramp": "bone",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "soot",
+     "op": "patches",
+     "scale": 1.1,
+     "threshold": 0.55,
+     "shift": -1.2
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 2,
+     "radius": [
+      0.3,
+      0.5
+     ],
+     "shift": -1.6
+    },
+    {
+     "id": "under",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
+    },
+    {
+     "id": "scars",
+     "op": "cracks",
+     "scale": 0.9,
+     "width": 0.05,
+     "threshold": 0.74,
+     "shift": -3.0,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "sheen",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 1,
+     "density": 0.4,
+     "shift": 2.0
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "art": [
+      "d..",
+      "lc.",
+      ".ld",
+      "..l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      1,
+      4
+     ]
+    },
+    {
+     "face": "left",
+     "art": [
+      "...d",
+      "..cl",
+      ".cl.",
+      "dl..",
+      "l..."
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      0,
+      9
+     ]
+    }
+   ]
+  },
+  "long_bone_r": {
+   "ramp": "bone",
+   "tone": 3.8,
+   "rim": {
+    "light": 1,
+    "dark": 1,
+    "light_shift": 2.6,
+    "dark_shift": -1.2
+   },
+   "layers": [
+    {
+     "id": "grain",
+     "op": "noise",
+     "scale": 0.6,
+     "amount": 0.7
+    },
+    {
+     "id": "soot",
+     "op": "patches",
+     "scale": 1.1,
+     "threshold": 0.55,
+     "shift": -1.2
+    },
+    {
+     "id": "pits",
+     "op": "spots",
+     "count": 2,
+     "radius": [
+      0.3,
+      0.5
+     ],
+     "shift": -1.6
+    },
+    {
+     "id": "under",
+     "op": "gradient",
+     "axis": "y",
+     "amount": 0.8
+    },
+    {
+     "id": "scars",
+     "op": "cracks",
+     "scale": 0.9,
+     "width": 0.05,
+     "threshold": 0.74,
+     "shift": -3.0,
+     "bevel": {
+      "shadow": 0,
+      "highlight": 1,
+      "highlight_shift": 1.6
+     }
+    },
+    {
+     "id": "sheen",
+     "op": "gloss",
+     "post": true,
+     "dash": true,
+     "length": 2,
+     "inset": 1,
+     "density": 0.4,
+     "shift": 2.0
+    }
+   ],
+   "stamps": [
+    {
+     "face": "front",
+     "art": [
+      "...d",
+      "..cl",
+      ".cl.",
+      "dl..",
+      "l..."
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      0,
+      8
+     ]
+    },
+    {
+     "face": "right",
+     "art": [
+      "d..",
+      "lc.",
+      ".ld",
+      "..l"
+     ],
+     "key": {
+      "d": "bone:1",
+      "c": "bone:0",
+      "l": "bone:8"
+     },
+     "at": [
+      1,
+      3
+     ]
+    }
+   ]
   }
  },
  "parts": [
@@ -2599,7 +2677,7 @@
    "shape": "bone",
    "pivot": [
     0.0,
-    19.2377,
+    19.2448,
     0.0
    ],
    "style": "bone"
@@ -2609,14 +2687,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    5.0,
+    6.0,
     2.5,
     3.5
    ],
    "pivot": [
     0.0,
     -0.25,
-    -0.5
+    -0.6
    ],
    "style": "bone_dark"
   },
@@ -2630,9 +2708,9 @@
     3.0
    ],
    "pivot": [
-    2.7,
-    0.85,
-    -0.3
+    2.9,
+    0.65,
+    -0.2
    ],
    "rotation": [
     0.0,
@@ -2651,9 +2729,9 @@
     3.0
    ],
    "pivot": [
-    -2.7,
-    0.85,
-    -0.3
+    -2.9,
+    0.65,
+    -0.2
    ],
    "rotation": [
     0.0,
@@ -2667,14 +2745,14 @@
    "shape": "box",
    "parent": "body",
    "size": [
-    10.0,
+    9.5,
     2.0,
-    6.5
+    5.5
    ],
    "pivot": [
     0.0,
     1.6,
-    -0.4
+    -0.6
    ],
    "style": "belt"
   },
@@ -2685,28 +2763,60 @@
    "size": [
     3.0,
     2.5,
-    1.0
+    0.5
    ],
    "pivot": [
     0.0,
     0.0,
-    3.6
+    3.0
    ],
    "style": "buckle"
+  },
+  {
+   "id": "tabard",
+   "shape": "bone",
+   "parent": "belt",
+   "pivot": [
+    0.0,
+    -0.6,
+    3.05
+   ],
+   "style": "bone"
+  },
+  {
+   "id": "tabard_cloth",
+   "shape": "box",
+   "parent": "tabard",
+   "size": [
+    3.0,
+    7.0,
+    0.5
+   ],
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "offset": [
+    0.0,
+    -3.5,
+    0.0
+   ],
+   "style": "tabard"
   },
   {
    "id": "spine_lo",
    "shape": "box",
    "parent": "body",
    "size": [
-    1.5,
+    2.0,
     4.5,
-    1.5
+    2.0
    ],
    "pivot": [
     0.0,
-    4.0,
-    -1.6
+    4.6,
+    -1.4
    ],
    "style": "bone"
   },
@@ -2717,14 +2827,14 @@
    "size": [
     3.0,
     1.0,
-    2.0
+    2.5
    ],
    "pivot": [
     0.0,
-    -0.8,
+    -1.0,
     -0.1
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "vert_1",
@@ -2733,14 +2843,14 @@
    "size": [
     3.0,
     1.0,
-    2.0
+    2.5
    ],
    "pivot": [
     0.0,
     0.8,
     -0.1
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "chest",
@@ -2754,282 +2864,199 @@
    "style": "bone"
   },
   {
-   "id": "spine_up",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    1.5,
-    4.0,
-    1.5
-   ],
-   "pivot": [
-    0.0,
-    2.0,
-    -1.6
-   ],
-   "style": "bone"
-  },
-  {
-   "id": "rib_0l",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    1.0,
-    4.0,
-    1.0
-   ],
-   "pivot": [
-    0.8,
-    2.2,
-    -1.4
-   ],
-   "offset": [
-    0.0,
-    -1.75,
-    0.0
-   ],
-   "rotation": [
-    -32.506,
-    -0.0,
-    79.992
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_0l_lo",
-   "shape": "box",
-   "parent": "rib_0l",
-   "size": [
-    1.0,
-    3.0,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    -4.0,
-    -0.0
-   ],
-   "offset": [
-    0.0,
-    -1.25,
-    0.0
-   ],
-   "rotation": [
-    -81.461,
-    19.383,
-    -146.487
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_0r",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    1.0,
-    4.0,
-    1.0
-   ],
-   "pivot": [
-    -0.8,
-    2.2,
-    -1.4
-   ],
-   "offset": [
-    0.0,
-    -1.75,
-    0.0
-   ],
-   "rotation": [
-    -32.506,
-    -0.0,
-    -79.992
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_0r_lo",
-   "shape": "box",
-   "parent": "rib_0r",
-   "size": [
-    1.0,
-    3.0,
-    1.0
-   ],
-   "pivot": [
-    -0.0,
-    -4.0,
-    -0.0
-   ],
-   "offset": [
-    0.0,
-    -1.25,
-    0.0
-   ],
-   "rotation": [
-    -81.461,
-    -19.383,
-    146.487
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_1l",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    1.0,
-    4.0,
-    1.0
-   ],
-   "pivot": [
-    0.8,
-    0.6,
-    -1.4
-   ],
-   "offset": [
-    0.0,
-    -1.75,
-    0.0
-   ],
-   "rotation": [
-    -35.72,
-    -0.0,
-    78.69
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_1l_lo",
-   "shape": "box",
-   "parent": "rib_1l",
-   "size": [
-    1.0,
-    3.0,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    -4.0,
-    -0.0
-   ],
-   "offset": [
-    0.0,
-    -1.25,
-    0.0
-   ],
-   "rotation": [
-    -80.068,
-    19.291,
-    -150.873
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_1r",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    1.0,
-    4.0,
-    1.0
-   ],
-   "pivot": [
-    -0.8,
-    0.6,
-    -1.4
-   ],
-   "offset": [
-    0.0,
-    -1.75,
-    0.0
-   ],
-   "rotation": [
-    -35.72,
-    -0.0,
-    -78.69
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "rib_1r_lo",
-   "shape": "box",
-   "parent": "rib_1r",
-   "size": [
-    1.0,
-    3.0,
-    1.0
-   ],
-   "pivot": [
-    -0.0,
-    -4.0,
-    -0.0
-   ],
-   "offset": [
-    0.0,
-    -1.25,
-    0.0
-   ],
-   "rotation": [
-    -80.068,
-    -19.291,
-    150.873
-   ],
-   "style": "rib"
-  },
-  {
-   "id": "ember_heart",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    4.0,
-    2.5,
-    3.0
-   ],
-   "pivot": [
-    0.0,
-    1.6,
-    0.4
-   ],
-   "style": "ember_core"
-  },
-  {
    "id": "ribcage",
    "shape": "box",
    "parent": "chest",
    "size": [
-    8.0,
+    7.5,
+    10.0,
+    4.0
+   ],
+   "pivot": [
+    0.0,
+    6.5,
+    0.0
+   ],
+   "style": "void"
+  },
+  {
+   "id": "spine_up",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    2.0,
+    11.0,
+    2.0
+   ],
+   "pivot": [
+    0.0,
+    6.5,
+    -2.4
+   ],
+   "style": "bone"
+  },
+  {
+   "id": "rib_0",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
     8.5,
+    1.0,
+    5.0
+   ],
+   "pivot": [
+    0.0,
+    2.0,
+    0.1
+   ],
+   "rotation": [
+    9.0,
+    -0.0,
+    0.0
+   ],
+   "style": "rib",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "rib_1",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    10.0,
+    1.0,
     5.5
    ],
    "pivot": [
     0.0,
-    7.6,
-    0.2
+    3.8,
+    0.1
    ],
    "rotation": [
-    -4.0,
+    9.0,
     -0.0,
     0.0
    ],
-   "style": "ribcage"
+   "style": "rib",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "rib_2",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    11.0,
+    1.0,
+    6.0
+   ],
+   "pivot": [
+    0.0,
+    5.6,
+    0.1
+   ],
+   "rotation": [
+    9.0,
+    -0.0,
+    0.0
+   ],
+   "style": "rib",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "rib_3",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    11.0,
+    1.0,
+    6.0
+   ],
+   "pivot": [
+    0.0,
+    7.4,
+    0.1
+   ],
+   "rotation": [
+    9.0,
+    -0.0,
+    0.0
+   ],
+   "style": "rib",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "rib_4",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    10.5,
+    1.0,
+    5.5
+   ],
+   "pivot": [
+    0.0,
+    9.2,
+    0.1
+   ],
+   "rotation": [
+    9.0,
+    -0.0,
+    0.0
+   ],
+   "style": "rib",
+   "hide": [
+    "top",
+    "bottom"
+   ]
+  },
+  {
+   "id": "sternum",
+   "shape": "box",
+   "parent": "chest",
+   "size": [
+    1.5,
+    6.0,
+    1.0
+   ],
+   "pivot": [
+    0.0,
+    6.0,
+    3.0
+   ],
+   "rotation": [
+    -6.0,
+    -0.0,
+    0.0
+   ],
+   "style": "bone_dark"
   },
   {
    "id": "breastplate",
    "shape": "box",
    "parent": "chest",
    "size": [
-    10.0,
-    8.0,
-    2.5
+    11.5,
+    6.5,
+    2.0
    ],
    "pivot": [
     0.0,
-    7.8,
-    3.1
+    9.0,
+    3.3
    ],
    "rotation": [
-    -4.0,
+    -5.0,
     -0.0,
     0.0
    ],
@@ -3041,20 +3068,20 @@
    "parent": "breastplate",
    "size": [
     9.0,
-    2.5,
-    2.5
+    1.5,
+    1.5
    ],
    "pivot": [
     0.0,
-    -3.5982,
-    -0.1514
+    -3.4045,
+    -0.0971
    ],
    "rotation": [
-    12.0,
+    11.0,
     -0.0,
     0.0
    ],
-   "style": "plate_trim"
+   "style": "plackart"
   },
   {
    "id": "medallion",
@@ -3067,36 +3094,15 @@
    ],
    "pivot": [
     0.0,
-    0.4974,
-    1.4883
+    0.4975,
+    1.1979
    ],
    "rotation": [
-    -1.169,
-    -2.827,
-    44.93
+    -1.46,
+    -3.533,
+    44.891
    ],
    "style": "medallion"
-  },
-  {
-   "id": "backplate",
-   "shape": "box",
-   "parent": "chest",
-   "size": [
-    9.0,
-    7.0,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    8.0,
-    -2.6
-   ],
-   "rotation": [
-    -4.0,
-    -0.0,
-    0.0
-   ],
-   "style": "plate"
   },
   {
    "id": "strap_l",
@@ -3108,9 +3114,9 @@
     7.0
    ],
    "pivot": [
-    3.2,
-    11.6,
-    0.4
+    3.6,
+    12.2,
+    0.3
    ],
    "style": "strap"
   },
@@ -3124,9 +3130,9 @@
     7.0
    ],
    "pivot": [
-    -3.2,
-    11.6,
-    0.4
+    -3.6,
+    12.2,
+    0.3
    ],
    "style": "strap"
   },
@@ -3135,16 +3141,16 @@
    "shape": "box",
    "parent": "chest",
    "size": [
-    7.0,
-    2.0,
+    7.5,
+    1.5,
     6.0
    ],
    "pivot": [
     0.0,
-    12.4,
-    0.3
+    12.6,
+    0.4
    ],
-   "style": "plate_trim_top"
+   "style": "gorget"
   },
   {
    "id": "neck",
@@ -3158,25 +3164,9 @@
    "pivot": [
     0.0,
     13.6,
-    -0.2
+    0.0
    ],
    "style": "bone"
-  },
-  {
-   "id": "neck_knob",
-   "shape": "box",
-   "parent": "neck",
-   "size": [
-    3.0,
-    1.0,
-    2.0
-   ],
-   "pivot": [
-    0.0,
-    0.2,
-    -0.4
-   ],
-   "style": "bone_dark"
   },
   {
    "id": "head",
@@ -3184,8 +3174,8 @@
    "parent": "chest",
    "pivot": [
     0.0,
-    14.0,
-    0.4
+    13.75,
+    0.5
    ],
    "style": "bone"
   },
@@ -3194,14 +3184,14 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    10.5,
-    8.0,
-    7.0
+    12.0,
+    9.5,
+    10.5
    ],
    "pivot": [
     0.0,
-    5.5,
-    -1.0
+    6.75,
+    -0.75
    ],
    "style": "skull",
    "hide": [
@@ -3209,34 +3199,18 @@
    ]
   },
   {
-   "id": "forehead",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    10.5,
-    2.0,
-    2.0
-   ],
-   "pivot": [
-    0.0,
-    8.5,
-    3.5
-   ],
-   "style": "skull"
-  },
-  {
    "id": "brow",
    "shape": "box",
    "parent": "head",
    "size": [
-    10.5,
-    1.5,
-    2.5
+    12.0,
+    2.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    6.75,
-    3.5
+    10.25,
+    5.0
    ],
    "style": "brow"
   },
@@ -3245,32 +3219,32 @@
    "shape": "box",
    "parent": "head",
    "size": [
-    1.5,
+    2.0,
     3.5,
-    2.0
+    1.0
    ],
    "pivot": [
     0.0,
-    4.25,
-    3.5
+    7.25,
+    5.0
    ],
-   "style": "skull"
+   "style": "face"
   },
   {
    "id": "temple_l",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.0,
+    1.5,
     3.5,
-    2.0
+    1.0
    ],
    "pivot": [
-    4.75,
-    4.25,
-    3.5
+    5.25,
+    7.25,
+    5.0
    ],
-   "style": "skull"
+   "style": "face"
   },
   {
    "id": "socket_l",
@@ -3282,159 +3256,118 @@
     0.5
    ],
    "pivot": [
-    2.5,
-    4.25,
-    2.75
+    2.75,
+    7.25,
+    4.25
    ],
    "style": "socket"
-  },
-  {
-   "id": "socket_l_c0",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    4.25,
-    6.0,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
-  },
-  {
-   "id": "socket_l_c1",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    0.75,
-    6.0,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
-  },
-  {
-   "id": "socket_l_c2",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    4.25,
-    2.5,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
-  },
-  {
-   "id": "socket_l_c3",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    0.75,
-    2.5,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
   },
   {
    "id": "eye_l",
    "shape": "bone",
    "parent": "head",
    "pivot": [
-    2.5,
-    4.0,
-    3.05
+    2.75,
+    7.0,
+    4.52
    ],
    "style": "bone"
   },
   {
    "id": "eye_l_ember",
-   "shape": "box",
+   "shape": "card",
    "parent": "eye_l",
-   "size": [
-    1.0,
-    1.0,
-    0.5
-   ],
    "pivot": [
     0.0,
     0.0,
     0.0
    ],
-   "style": "eye_ember"
+   "style": "eye_ember",
+   "plane": "xy",
+   "art": [
+    "aE",
+    "ba"
+   ]
   },
   {
-   "id": "cheekbone_l",
+   "id": "socket_l_c0",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.5,
-    2.0,
-    3.5
+    0.5,
+    0.5,
+    1.0
    ],
    "pivot": [
-    5.1,
-    1.5,
-    2.4
+    4.25,
+    8.75,
+    5.0
    ],
-   "rotation": [
-    0.0,
-    8.0,
-    -6.0
+   "style": "socket_wall"
+  },
+  {
+   "id": "socket_l_c1",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    0.5,
+    1.0
    ],
-   "style": "brow"
+   "pivot": [
+    1.25,
+    8.75,
+    5.0
+   ],
+   "style": "socket_wall"
+  },
+  {
+   "id": "socket_l_c2",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    4.25,
+    5.75,
+    5.0
+   ],
+   "style": "socket_wall"
+  },
+  {
+   "id": "socket_l_c3",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    1.25,
+    5.75,
+    5.0
+   ],
+   "style": "socket_wall"
   },
   {
    "id": "temple_r",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.0,
+    1.5,
     3.5,
-    2.0
+    1.0
    ],
    "pivot": [
-    -4.75,
-    4.25,
-    3.5
+    -5.25,
+    7.25,
+    5.0
    ],
-   "style": "skull"
+   "style": "face"
   },
   {
    "id": "socket_r",
@@ -3446,299 +3379,155 @@
     0.5
    ],
    "pivot": [
-    -2.5,
-    4.25,
-    2.75
+    -2.75,
+    7.25,
+    4.25
    ],
    "style": "socket"
-  },
-  {
-   "id": "socket_r_c0",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    -0.75,
-    6.0,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
-  },
-  {
-   "id": "socket_r_c1",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    -4.25,
-    6.0,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
-  },
-  {
-   "id": "socket_r_c2",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    -0.75,
-    2.5,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
-  },
-  {
-   "id": "socket_r_c3",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    1.5,
-    1.5,
-    1.5
-   ],
-   "pivot": [
-    -4.25,
-    2.5,
-    3.75
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    45.0
-   ],
-   "style": "socket_rim"
   },
   {
    "id": "eye_r",
    "shape": "bone",
    "parent": "head",
    "pivot": [
-    -2.5,
-    4.0,
-    3.05
+    -2.75,
+    7.0,
+    4.52
    ],
    "style": "bone"
   },
   {
    "id": "eye_r_ember",
-   "shape": "box",
+   "shape": "card",
    "parent": "eye_r",
-   "size": [
-    1.0,
-    1.0,
-    0.5
-   ],
    "pivot": [
     0.0,
     0.0,
     0.0
    ],
-   "style": "eye_ember"
+   "style": "eye_ember",
+   "plane": "xy",
+   "art": [
+    "Ea",
+    "ab"
+   ]
   },
   {
-   "id": "cheekbone_r",
+   "id": "socket_r_c0",
    "shape": "box",
    "parent": "head",
    "size": [
-    1.5,
-    2.0,
-    3.5
+    0.5,
+    0.5,
+    1.0
    ],
    "pivot": [
-    -5.1,
-    1.5,
-    2.4
+    -1.25,
+    8.75,
+    5.0
    ],
-   "rotation": [
+   "style": "socket_wall"
+  },
+  {
+   "id": "socket_r_c1",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    -4.25,
+    8.75,
+    5.0
+   ],
+   "style": "socket_wall"
+  },
+  {
+   "id": "socket_r_c2",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    -1.25,
+    5.75,
+    5.0
+   ],
+   "style": "socket_wall"
+  },
+  {
+   "id": "socket_r_c3",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    0.5,
+    0.5,
+    1.0
+   ],
+   "pivot": [
+    -4.25,
+    5.75,
+    5.0
+   ],
+   "style": "socket_wall"
+  },
+  {
+   "id": "cheeks",
+   "shape": "box",
+   "parent": "head",
+   "size": [
+    12.0,
+    2.0,
+    1.0
+   ],
+   "pivot": [
     0.0,
-    -8.0,
-    6.0
+    4.5,
+    5.0
    ],
-   "style": "brow"
+   "style": "cheeks"
   },
   {
    "id": "maxilla",
    "shape": "box",
    "parent": "head",
    "size": [
-    8.5,
-    2.0,
-    2.5
+    11.0,
+    1.5,
+    1.0
    ],
    "pivot": [
     0.0,
-    1.5,
-    3.25
-   ],
-   "style": "skull",
-   "paint": {
-    "stamps": [
-     {
-      "face": "front",
-      "at": "top",
-      "art": [
-       "vVVv",
-       "vVVv",
-       ".vv."
-      ],
-      "key": {
-       "v": "void:3",
-       "V": "void:0"
-      }
-     },
-     {
-      "face": "front",
-      "at": "bottom",
-      "art": [
-       "tTtTvtTtTtTvtTtTt"
-      ],
-      "key": {
-       "t": "bone:9",
-       "T": "bone:11",
-       "v": "void:1"
-      }
-     }
-    ]
-   }
-  },
-  {
-   "id": "palate",
-   "shape": "box",
-   "parent": "head",
-   "size": [
-    7.0,
-    1.0,
+    2.75,
     5.0
    ],
-   "pivot": [
-    0.0,
-    1.0,
-    -0.5
-   ],
-   "style": "void"
-  },
-  {
-   "id": "fangs_up",
-   "shape": "card",
-   "parent": "maxilla",
-   "pivot": [
-    0.0,
-    -1.0,
-    0.75
-   ],
-   "offset": [
-    0.0,
-    -0.5,
-    0.0
-   ],
-   "style": "teeth",
-   "plane": "xy",
-   "art": [
-    "tTtTtTtTtTtTtT",
-    "t.T.tt.Tt.tT.t"
-   ]
+   "style": "maxilla"
   },
   {
    "id": "jaw",
    "shape": "box",
    "parent": "head",
    "size": [
-    8.0,
-    1.5,
-    6.0
+    11.5,
+    2.0,
+    11.0
    ],
    "pivot": [
     0.0,
-    0.6,
-    -1.5
+    2.0,
+    -5.0
    ],
    "offset": [
     0.0,
-    -0.75,
-    3.0
+    -1.0,
+    4.75
    ],
    "style": "jaw"
-  },
-  {
-   "id": "fangs_lo",
-   "shape": "card",
-   "parent": "jaw",
-   "pivot": [
-    0.0,
-    0.0,
-    5.4
-   ],
-   "offset": [
-    0.0,
-    0.5,
-    0.0
-   ],
-   "style": "teeth",
-   "plane": "xy",
-   "art": [
-    "t.T.tt.Tt.tT",
-    "tTtTtTtTtTtT"
-   ]
-  },
-  {
-   "id": "jaw_ramus_l",
-   "shape": "box",
-   "parent": "jaw",
-   "size": [
-    1.0,
-    3.0,
-    2.0
-   ],
-   "pivot": [
-    3.6,
-    0.8,
-    0.6
-   ],
-   "style": "bone_dark"
-  },
-  {
-   "id": "jaw_ramus_r",
-   "shape": "box",
-   "parent": "jaw",
-   "size": [
-    1.0,
-    3.0,
-    2.0
-   ],
-   "pivot": [
-    -3.6,
-    0.8,
-    0.6
-   ],
-   "style": "bone_dark"
   },
   {
    "id": "helm",
@@ -3746,380 +3535,108 @@
    "parent": "head",
    "pivot": [
     0.0,
-    8.5,
+    10.0,
     -0.5
    ],
    "style": "bone"
   },
   {
-   "id": "helm_dome",
+   "id": "circlet",
    "shape": "box",
    "parent": "helm",
    "size": [
-    11.5,
-    2.5,
-    11.0
-   ],
-   "pivot": [
-    0.0,
-    0.75,
-    0.0
-   ],
-   "style": "helm"
-  },
-  {
-   "id": "helm_dome_1",
-   "shape": "box",
-   "parent": "helm_dome",
-   "size": [
-    10.0,
+    12.5,
     1.0,
-    9.5
+    12.0
    ],
    "pivot": [
     0.0,
-    1.75,
-    -0.25
-   ],
-   "style": "helm_top"
-  },
-  {
-   "id": "helm_dome_2",
-   "shape": "box",
-   "parent": "helm_dome_1",
-   "size": [
-    7.5,
-    0.5,
-    7.0
-   ],
-   "pivot": [
     0.0,
-    0.75,
-    0.0
-   ],
-   "style": "helm_top"
-  },
-  {
-   "id": "helm_rim",
-   "shape": "box",
-   "parent": "helm_dome",
-   "size": [
-    12.0,
-    0.5,
-    11.5
-   ],
-   "pivot": [
-    0.0,
-    -1.25,
-    0.0
+    0.25
    ],
    "style": "gold"
   },
   {
-   "id": "helm_neckguard",
+   "id": "circlet_crest",
    "shape": "box",
    "parent": "helm",
    "size": [
-    11.5,
-    4.5,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    -1.4,
-    -5.9
-   ],
-   "offset": [
-    0.0,
-    -0.6,
-    0.0
-   ],
-   "rotation": [
-    16.0,
-    0.0,
-    0.0
-   ],
-   "style": "plate_plain"
-  },
-  {
-   "id": "helm_neckguard_rim",
-   "shape": "box",
-   "parent": "helm_neckguard",
-   "size": [
-    12.0,
-    0.5,
-    1.5
-   ],
-   "pivot": [
-    0.0,
-    -2.85,
-    0.0
-   ],
-   "style": "gold_dark"
-  },
-  {
-   "id": "helm_cheek_l",
-   "shape": "box",
-   "parent": "helm",
-   "size": [
-    1.0,
-    5.5,
-    6.0
-   ],
-   "pivot": [
-    5.9,
-    -2.8,
-    0.6
-   ],
-   "rotation": [
-    0.0,
-    -6.0,
-    4.0
-   ],
-   "style": "helm_cheek"
-  },
-  {
-   "id": "helm_cheek_l_stud",
-   "shape": "box",
-   "parent": "helm_cheek_l",
-   "size": [
-    0.5,
-    1.0,
-    1.0
-   ],
-   "pivot": [
-    0.6,
-    1.4,
-    -1.6
-   ],
-   "style": "gold"
-  },
-  {
-   "id": "helm_cheek_r",
-   "shape": "box",
-   "parent": "helm",
-   "size": [
-    1.0,
-    5.5,
-    6.0
-   ],
-   "pivot": [
-    -5.9,
-    -2.8,
-    0.6
-   ],
-   "rotation": [
-    0.0,
-    6.0,
-    -4.0
-   ],
-   "style": "helm_cheek"
-  },
-  {
-   "id": "helm_cheek_r_stud",
-   "shape": "box",
-   "parent": "helm_cheek_r",
-   "size": [
-    0.5,
-    1.0,
-    1.0
-   ],
-   "pivot": [
-    -0.6,
-    1.4,
-    -1.6
-   ],
-   "style": "gold"
-  },
-  {
-   "id": "helm_visor",
-   "shape": "box",
-   "parent": "helm",
-   "size": [
-    11.0,
     3.0,
-    1.0
+    2.0,
+    0.5
    ],
-   "pivot": [
-    0.0,
-    0.2,
-    5.9
-   ],
-   "offset": [
-    0.0,
-    1.0,
-    0.0
-   ],
-   "rotation": [
-    -34.0,
-    0.0,
-    0.0
-   ],
-   "style": "visor"
-  },
-  {
-   "id": "helm_visor_pin_l",
-   "shape": "box",
-   "parent": "helm",
-   "size": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "pivot": [
-    5.7,
-    0.4,
-    4.6
-   ],
-   "style": "gold"
-  },
-  {
-   "id": "helm_visor_pin_r",
-   "shape": "box",
-   "parent": "helm",
-   "size": [
-    1.0,
-    1.0,
-    1.0
-   ],
-   "pivot": [
-    -5.7,
-    0.4,
-    4.6
-   ],
-   "style": "gold"
-  },
-  {
-   "id": "helm_comb",
-   "shape": "box",
-   "parent": "helm_dome_2",
-   "size": [
-    1.0,
-    1.0,
-    8.5
-   ],
-   "pivot": [
-    0.0,
-    0.75,
-    0.0
-   ],
-   "style": "plate_plain"
-  },
-  {
-   "id": "helm_spikes",
-   "shape": "card",
-   "parent": "helm_comb",
    "pivot": [
     0.0,
     0.5,
-    0.0
+    6.25
    ],
-   "offset": [
-    0.0,
-    1.5,
-    0.0
-   ],
-   "style": "crest_spikes",
-   "plane": "yz",
-   "art": [
-    "......t..t..t....",
-    "..t...m..m..m..t.",
-    ".mf..mf.mf.mf.mf.",
-    ".mf..mf.mf.mf.mf.",
-    "mff.mffmffmffmff.",
-    "ggggggggggggggggg"
-   ]
+   "style": "crest"
   },
   {
    "id": "plume",
    "shape": "bone",
-   "parent": "helm_comb",
+   "parent": "helm",
    "pivot": [
     0.0,
-    0.8,
-    -3.6
+    0.0,
+    -6.4
    ],
    "style": "bone"
   },
   {
-   "id": "plume_hair",
-   "shape": "card",
+   "id": "ribbon_knot",
+   "shape": "box",
    "parent": "plume",
+   "size": [
+    2.0,
+    1.5,
+    0.5
+   ],
    "pivot": [
     0.0,
-    0.0,
+    -0.25,
     0.0
    ],
-   "offset": [
-    0.0,
-    -5.0,
-    -3.8
-   ],
-   "style": "plume",
-   "plane": "yz",
-   "art": [
-    ".ttttttttttttt....",
-    "tffmffffmffffft...",
-    "fmffffmfffffffft..",
-    "fff.....ffffmffft.",
-    "..........fffmfmft",
-    "...........fmfmfmf",
-    "............fmffff",
-    "............ffffff",
-    "............ffffff",
-    ".............fffff",
-    ".............fffff",
-    ".............ffffm",
-    ".............fffff",
-    ".............ffffm",
-    ".............fffmf",
-    ".............ffmff",
-    ".............fmfff",
-    ".............fffff",
-    ".............fmfff",
-    ".............mffff",
-    ".............fffff",
-    ".............fffft",
-    ".............ffff.",
-    ".............tttt."
-   ]
+   "style": "ribbon_knot"
   },
   {
-   "id": "plume_fall",
+   "id": "ribbon_tails",
    "shape": "card",
    "parent": "plume",
    "pivot": [
     0.0,
-    -3.0,
-    -7.2
+    -0.5,
+    -0.05
    ],
    "offset": [
     0.0,
-    -3.5,
+    -4.0,
     0.0
    ],
    "rotation": [
-    12.0,
+    14.0,
     0.0,
     0.0
    ],
-   "style": "plume",
+   "style": "ribbon",
    "plane": "xy",
    "art": [
-    "ffffff",
-    "ffffff",
-    "ffffff",
-    "ffffff",
-    "ffffff",
-    "fffffm",
-    "fffmft",
-    "mfftf.",
-    "tfm.m.",
-    ".ft.t.",
-    ".f....",
-    ".m....",
-    ".t....",
-    "......"
+    "....gCckCg....",
+    "....gCckCg....",
+    "...gCkcckCg...",
+    "...gCkcckCg...",
+    "...gCkcckCg...",
+    "...gCkcckCg...",
+    "...gCkcckCg...",
+    "..gckc..ckcg..",
+    "..gckc..ckcg..",
+    "..gckc..ckcg..",
+    "..gckc..ckcg..",
+    "..gckc..ckcg..",
+    ".gckc....ckcg.",
+    ".gckc....ckcg.",
+    ".g..c....c..g.",
+    ".g..c....c..g."
    ]
   },
   {
@@ -4127,9 +3644,9 @@
    "shape": "bone",
    "parent": "chest",
    "pivot": [
-    6.4,
-    12.0,
-    0.2
+    6.9,
+    12.6,
+    0.1
    ],
    "style": "bone"
   },
@@ -4138,34 +3655,50 @@
    "shape": "box",
    "parent": "pauldron_l",
    "size": [
-    6.5,
-    3.0,
-    7.5
+    5.5,
+    2.5,
+    6.5
    ],
    "pivot": [
-    0.9,
-    -0.4,
+    0.6,
+    -0.2,
     0.0
    ],
    "rotation": [
     0.0,
     0.0,
-    -22.0
+    -20.0
    ],
    "style": "pauldron"
+  },
+  {
+   "id": "pauldron_l_ridge",
+   "shape": "box",
+   "parent": "pauldron_l_plate",
+   "size": [
+    3.5,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    0.4,
+    1.5,
+    0.0
+   ],
+   "style": "gold"
   },
   {
    "id": "pauldron_l_lame_0",
    "shape": "box",
    "parent": "pauldron_l",
    "size": [
-    6.0,
+    5.0,
     1.5,
-    7.0
+    6.0
    ],
    "pivot": [
-    2.8,
-    -2.6,
+    2.5,
+    -2.3,
     0.0
    ],
    "rotation": [
@@ -4180,13 +3713,13 @@
    "shape": "box",
    "parent": "pauldron_l",
    "size": [
-    5.5,
+    4.5,
     1.5,
-    6.5
+    5.5
    ],
    "pivot": [
-    3.9,
-    -4.0,
+    3.4,
+    -3.6,
     0.0
    ],
    "rotation": [
@@ -4203,227 +3736,23 @@
    "size": [
     1.0,
     1.0,
-    1.0
+    0.5
    ],
    "pivot": [
-    1.6,
-    1.4,
-    2.6
+    0.8,
+    0.0,
+    3.3
    ],
    "style": "gold"
-  },
-  {
-   "id": "pauldron_l_spike_0",
-   "shape": "box",
-   "parent": "pauldron_l_plate",
-   "size": [
-    1.5,
-    3.0,
-    1.5
-   ],
-   "pivot": [
-    0.8,
-    1.2,
-    -2.4
-   ],
-   "offset": [
-    0.0,
-    1.5,
-    0.0
-   ],
-   "rotation": [
-    9.6,
-    0.0,
-    -4.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_l_spike_0_tip",
-   "shape": "box",
-   "parent": "pauldron_l_spike_0",
-   "size": [
-    1.0,
-    1.5,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    3.6,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    -8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_l_spike_0_cap",
-   "shape": "box",
-   "parent": "pauldron_l_spike_0_tip",
-   "size": [
-    0.5,
-    1.0,
-    0.5
-   ],
-   "pivot": [
-    -0.0,
-    1.1,
-    -0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    -6.0
-   ],
-   "style": "gold_tip"
-  },
-  {
-   "id": "pauldron_l_spike_1",
-   "shape": "box",
-   "parent": "pauldron_l_plate",
-   "size": [
-    1.5,
-    4.5,
-    1.5
-   ],
-   "pivot": [
-    0.8,
-    1.2,
-    0.2
-   ],
-   "offset": [
-    0.0,
-    2.25,
-    0.0
-   ],
-   "rotation": [
-    -0.8,
-    0.0,
-    -8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_l_spike_1_tip",
-   "shape": "box",
-   "parent": "pauldron_l_spike_1",
-   "size": [
-    1.0,
-    1.5,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    5.1,
-    -0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    -8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_l_spike_1_cap",
-   "shape": "box",
-   "parent": "pauldron_l_spike_1_tip",
-   "size": [
-    0.5,
-    1.0,
-    0.5
-   ],
-   "pivot": [
-    -0.0,
-    1.1,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    -6.0
-   ],
-   "style": "gold_tip"
-  },
-  {
-   "id": "pauldron_l_spike_2",
-   "shape": "box",
-   "parent": "pauldron_l_plate",
-   "size": [
-    1.5,
-    2.5,
-    1.5
-   ],
-   "pivot": [
-    0.8,
-    1.2,
-    2.6
-   ],
-   "offset": [
-    0.0,
-    1.25,
-    0.0
-   ],
-   "rotation": [
-    -10.4,
-    0.0,
-    0.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_l_spike_2_tip",
-   "shape": "box",
-   "parent": "pauldron_l_spike_2",
-   "size": [
-    1.0,
-    1.5,
-    1.0
-   ],
-   "pivot": [
-    -0.0,
-    3.1,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    -8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_l_spike_2_cap",
-   "shape": "box",
-   "parent": "pauldron_l_spike_2_tip",
-   "size": [
-    0.5,
-    1.0,
-    0.5
-   ],
-   "pivot": [
-    -0.0,
-    1.1,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    -6.0
-   ],
-   "style": "gold_tip"
   },
   {
    "id": "pauldron_r",
    "shape": "bone",
    "parent": "chest",
    "pivot": [
-    -6.4,
-    12.0,
-    0.2
+    -6.9,
+    12.6,
+    0.1
    ],
    "style": "bone"
   },
@@ -4432,34 +3761,50 @@
    "shape": "box",
    "parent": "pauldron_r",
    "size": [
-    6.5,
-    3.0,
-    7.5
+    5.5,
+    2.5,
+    6.5
    ],
    "pivot": [
-    -0.9,
-    -0.4,
+    -0.6,
+    -0.2,
     0.0
    ],
    "rotation": [
     0.0,
     0.0,
-    22.0
+    20.0
    ],
    "style": "pauldron"
+  },
+  {
+   "id": "pauldron_r_ridge",
+   "shape": "box",
+   "parent": "pauldron_r_plate",
+   "size": [
+    3.5,
+    1.0,
+    1.0
+   ],
+   "pivot": [
+    -0.4,
+    1.5,
+    0.0
+   ],
+   "style": "gold"
   },
   {
    "id": "pauldron_r_lame_0",
    "shape": "box",
    "parent": "pauldron_r",
    "size": [
-    6.0,
+    5.0,
     1.5,
-    7.0
+    6.0
    ],
    "pivot": [
-    -2.8,
-    -2.6,
+    -2.5,
+    -2.3,
     0.0
    ],
    "rotation": [
@@ -4474,13 +3819,13 @@
    "shape": "box",
    "parent": "pauldron_r",
    "size": [
-    5.5,
+    4.5,
     1.5,
-    6.5
+    5.5
    ],
    "pivot": [
-    -3.9,
-    -4.0,
+    -3.4,
+    -3.6,
     0.0
    ],
    "rotation": [
@@ -4497,218 +3842,14 @@
    "size": [
     1.0,
     1.0,
-    1.0
+    0.5
    ],
    "pivot": [
-    -1.6,
-    1.4,
-    2.6
+    -0.8,
+    0.0,
+    3.3
    ],
    "style": "gold"
-  },
-  {
-   "id": "pauldron_r_spike_0",
-   "shape": "box",
-   "parent": "pauldron_r_plate",
-   "size": [
-    1.5,
-    3.0,
-    1.5
-   ],
-   "pivot": [
-    -0.8,
-    1.2,
-    -2.4
-   ],
-   "offset": [
-    0.0,
-    1.5,
-    0.0
-   ],
-   "rotation": [
-    9.6,
-    0.0,
-    4.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_r_spike_0_tip",
-   "shape": "box",
-   "parent": "pauldron_r_spike_0",
-   "size": [
-    1.0,
-    1.5,
-    1.0
-   ],
-   "pivot": [
-    -0.0,
-    3.6,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_r_spike_0_cap",
-   "shape": "box",
-   "parent": "pauldron_r_spike_0_tip",
-   "size": [
-    0.5,
-    1.0,
-    0.5
-   ],
-   "pivot": [
-    0.0,
-    1.1,
-    -0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    6.0
-   ],
-   "style": "gold_tip"
-  },
-  {
-   "id": "pauldron_r_spike_1",
-   "shape": "box",
-   "parent": "pauldron_r_plate",
-   "size": [
-    1.5,
-    4.5,
-    1.5
-   ],
-   "pivot": [
-    -0.8,
-    1.2,
-    0.2
-   ],
-   "offset": [
-    0.0,
-    2.25,
-    0.0
-   ],
-   "rotation": [
-    -0.8,
-    0.0,
-    8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_r_spike_1_tip",
-   "shape": "box",
-   "parent": "pauldron_r_spike_1",
-   "size": [
-    1.0,
-    1.5,
-    1.0
-   ],
-   "pivot": [
-    -0.0,
-    5.1,
-    -0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_r_spike_1_cap",
-   "shape": "box",
-   "parent": "pauldron_r_spike_1_tip",
-   "size": [
-    0.5,
-    1.0,
-    0.5
-   ],
-   "pivot": [
-    0.0,
-    1.1,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    6.0
-   ],
-   "style": "gold_tip"
-  },
-  {
-   "id": "pauldron_r_spike_2",
-   "shape": "box",
-   "parent": "pauldron_r_plate",
-   "size": [
-    1.5,
-    2.5,
-    1.5
-   ],
-   "pivot": [
-    -0.8,
-    1.2,
-    2.6
-   ],
-   "offset": [
-    0.0,
-    1.25,
-    0.0
-   ],
-   "rotation": [
-    -10.4,
-    0.0,
-    0.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_r_spike_2_tip",
-   "shape": "box",
-   "parent": "pauldron_r_spike_2",
-   "size": [
-    1.0,
-    1.5,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    3.1,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    8.0
-   ],
-   "style": "spike"
-  },
-  {
-   "id": "pauldron_r_spike_2_cap",
-   "shape": "box",
-   "parent": "pauldron_r_spike_2_tip",
-   "size": [
-    0.5,
-    1.0,
-    0.5
-   ],
-   "pivot": [
-    0.0,
-    1.1,
-    0.0
-   ],
-   "rotation": [
-    0.0,
-    0.0,
-    6.0
-   ],
-   "style": "gold_tip"
   },
   {
    "id": "arm_l",
@@ -4720,109 +3861,104 @@
     3.0
    ],
    "pivot": [
-    6.6,
-    10.2,
-    0.2
+    7.25,
+    10.5,
+    0.1
    ],
    "rotation": [
     0.0,
     0.0,
-    6.0
+    4.0
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "humerus_l",
    "shape": "box",
    "parent": "arm_l",
    "size": [
-    2.0,
+    3.0,
     8.0,
-    2.0
+    3.0
    ],
    "pivot": [
-    0.0,
-    -4.6,
+    -0.0,
+    -3.4,
     0.0
    ],
-   "style": "bone"
+   "style": "long_bone_l"
   },
   {
    "id": "elbow_l",
    "shape": "box",
    "parent": "arm_l",
    "size": [
-    2.5,
+    3.5,
     2.0,
-    2.5
+    3.5
    ],
    "pivot": [
-    -0.0,
-    -8.8,
-    0.0
+    0.0,
+    -7.6,
+    -0.2
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "forearm_l",
    "shape": "box",
    "parent": "arm_l",
    "size": [
-    3.0,
-    6.0,
-    3.0
+    2.5,
+    7.0,
+    2.5
    ],
    "pivot": [
-    -0.0,
-    -9.0,
+    0.0,
+    -7.8,
     0.0
    ],
    "offset": [
     0.0,
-    -3.6,
+    -3.4,
     0.0
    ],
    "rotation": [
-    -14.0,
+    -12.0,
     0.0,
-    -4.0
+    -3.0
    ],
-   "style": "vambrace"
+   "style": "bone"
   },
   {
-   "id": "couter_l",
+   "id": "vambrace_l",
    "shape": "box",
    "parent": "forearm_l",
    "size": [
-    2.5,
-    2.5,
-    1.0
+    3.5,
+    3.5,
+    3.5
    ],
    "pivot": [
-    -0.0,
-    -0.4,
-    -1.6
-   ],
-   "rotation": [
-    -20.0,
     0.0,
+    -5.0,
     0.0
    ],
-   "style": "plate_dark"
+   "style": "vambrace"
   },
   {
    "id": "cuff_l",
    "shape": "box",
    "parent": "forearm_l",
    "size": [
-    3.5,
+    4.0,
     1.0,
-    3.5
+    4.0
    ],
    "pivot": [
-    -0.0,
-    -6.6,
-    0.0
+    0.0,
+    -3.0,
+    -0.0
    ],
    "style": "gold"
   },
@@ -4836,8 +3972,8 @@
     3.0
    ],
    "pivot": [
-    0.0,
-    -7.4,
+    -0.0,
+    -7.0,
     0.0
    ],
    "offset": [
@@ -4845,7 +3981,7 @@
     -1.6,
     0.2
    ],
-   "style": "gauntlet"
+   "style": "hand"
   },
   {
    "id": "knuckles_l",
@@ -4859,9 +3995,9 @@
    "pivot": [
     -0.0,
     -2.4,
-    1.4
+    1.3
    ],
-   "style": "gold_dark"
+   "style": "joint"
   },
   {
    "id": "arm_r",
@@ -4873,109 +4009,104 @@
     3.0
    ],
    "pivot": [
-    -6.6,
-    10.2,
-    0.2
+    -7.25,
+    10.5,
+    0.1
    ],
    "rotation": [
     0.0,
     0.0,
-    -6.0
+    -4.0
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "humerus_r",
    "shape": "box",
    "parent": "arm_r",
    "size": [
-    2.0,
+    3.0,
     8.0,
-    2.0
+    3.0
    ],
    "pivot": [
-    -0.0,
-    -4.6,
+    0.0,
+    -3.4,
     0.0
    ],
-   "style": "bone"
+   "style": "long_bone_r"
   },
   {
    "id": "elbow_r",
    "shape": "box",
    "parent": "arm_r",
    "size": [
-    2.5,
+    3.5,
     2.0,
-    2.5
+    3.5
    ],
    "pivot": [
-    0.0,
-    -8.8,
-    0.0
+    -0.0,
+    -7.6,
+    -0.2
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "forearm_r",
    "shape": "box",
    "parent": "arm_r",
    "size": [
-    3.0,
-    6.0,
-    3.0
+    2.5,
+    7.0,
+    2.5
    ],
    "pivot": [
-    0.0,
-    -9.0,
+    -0.0,
+    -7.8,
     0.0
    ],
    "offset": [
     0.0,
-    -3.6,
+    -3.4,
     0.0
    ],
    "rotation": [
     -72.0,
     0.0,
-    6.0
+    4.0
    ],
-   "style": "vambrace"
+   "style": "bone"
   },
   {
-   "id": "couter_r",
+   "id": "vambrace_r",
    "shape": "box",
    "parent": "forearm_r",
    "size": [
-    2.5,
-    2.5,
-    1.0
+    3.5,
+    3.5,
+    3.5
    ],
    "pivot": [
     -0.0,
-    -0.4,
-    -1.6
-   ],
-   "rotation": [
-    -20.0,
-    0.0,
+    -5.0,
     0.0
    ],
-   "style": "plate_dark"
+   "style": "vambrace"
   },
   {
    "id": "cuff_r",
    "shape": "box",
    "parent": "forearm_r",
    "size": [
-    3.5,
+    4.0,
     1.0,
-    3.5
+    4.0
    ],
    "pivot": [
     -0.0,
-    -6.6,
-    0.0
+    -3.0,
+    -0.0
    ],
    "style": "gold"
   },
@@ -4990,7 +4121,7 @@
    ],
    "pivot": [
     -0.0,
-    -7.4,
+    -7.0,
     -0.0
    ],
    "offset": [
@@ -4998,7 +4129,7 @@
     -1.6,
     0.2
    ],
-   "style": "gauntlet"
+   "style": "hand"
   },
   {
    "id": "knuckles_r",
@@ -5012,9 +4143,9 @@
    "pivot": [
     0.0,
     -2.4,
-    1.4
+    1.3
    ],
-   "style": "gold_dark"
+   "style": "joint"
   },
   {
    "id": "spear",
@@ -5028,7 +4159,7 @@
    "rotation": [
     72.0,
     -0.0,
-    -0.0
+    0.0
    ],
    "style": "bone"
   },
@@ -5390,89 +4521,37 @@
    "shape": "box",
    "parent": "body",
    "size": [
+    3.5,
     2.5,
-    2.5,
-    2.5
+    3.5
    ],
    "pivot": [
-    2.8,
-    -0.4,
-    -0.2
+    3.25,
+    -0.5,
+    -0.4
    ],
    "rotation": [
     0.0,
     0.0,
-    3.0
+    2.0
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "femur_l",
    "shape": "box",
    "parent": "leg_l",
    "size": [
-    2.0,
-    8.0,
-    2.0
+    3.0,
+    7.5,
+    3.0
    ],
    "pivot": [
-    -0.0,
-    -4.6,
-    0.0
-   ],
-   "style": "bone"
-  },
-  {
-   "id": "tasset_l",
-   "shape": "box",
-   "parent": "leg_l",
-   "size": [
-    4.0,
-    3.5,
-    1.0
-   ],
-   "pivot": [
-    0.8,
-    0.8,
-    1.7
-   ],
-   "offset": [
     0.0,
-    -1.75,
+    -4.4,
     0.0
    ],
-   "rotation": [
-    -10.0,
-    -20.0,
-    8.0
-   ],
-   "style": "tasset"
-  },
-  {
-   "id": "tasset_l_1",
-   "shape": "box",
-   "parent": "tasset_l",
-   "size": [
-    3.5,
-    2.5,
-    1.0
-   ],
-   "pivot": [
-    -0.0,
-    -3.2,
-    0.3
-   ],
-   "offset": [
-    0.0,
-    -1.1,
-    0.0
-   ],
-   "rotation": [
-    -4.0,
-    0.0,
-    0.0
-   ],
-   "style": "tasset_low"
+   "style": "long_bone_r"
   },
   {
    "id": "shin_l",
@@ -5480,41 +4559,36 @@
    "parent": "leg_l",
    "size": [
     3.5,
-    3.0,
+    2.5,
     3.5
    ],
    "pivot": [
-    0.0,
-    -9.0,
-    0.3
+    -0.0,
+    -8.5,
+    0.2
    ],
    "rotation": [
     0.0,
     0.0,
-    -3.0
+    -2.0
    ],
-   "style": "poleyn"
+   "style": "joint"
   },
   {
-   "id": "poleyn_spike_l",
+   "id": "tibia_l",
    "shape": "box",
    "parent": "shin_l",
    "size": [
-    1.0,
-    1.5,
-    1.0
+    2.5,
+    4.0,
+    2.5
    ],
    "pivot": [
     -0.0,
-    0.4,
-    2.0
-   ],
-   "rotation": [
-    60.0,
-    0.0,
+    -2.8,
     0.0
    ],
-   "style": "gold_tip"
+   "style": "bone"
   },
   {
    "id": "greave_l",
@@ -5522,12 +4596,12 @@
    "parent": "shin_l",
    "size": [
     3.5,
-    6.5,
+    4.5,
     3.5
    ],
    "pivot": [
-    0.0,
-    -4.6,
+    -0.0,
+    -6.5,
     0.0
    ],
    "style": "greave"
@@ -5542,8 +4616,8 @@
     4.0
    ],
    "pivot": [
-    0.0,
-    -7.6,
+    -0.0,
+    -4.4,
     0.0
    ],
    "style": "gold"
@@ -5558,19 +4632,19 @@
     6.0
    ],
    "pivot": [
-    0.0,
-    -8.0,
+    -0.0,
+    -8.2,
     0.0
    ],
    "offset": [
     -0.0837,
-    -0.6,
+    -0.8,
     1.1971
    ],
    "rotation": [
     0.0,
     4.0,
-    -0.0
+    0.0
    ],
    "style": "sabaton"
   },
@@ -5584,135 +4658,48 @@
     1.5
    ],
    "pivot": [
-    -0.0,
+    0.0,
     -0.8,
     3.6
    ],
    "style": "sabaton"
   },
   {
-   "id": "spur_l",
-   "shape": "box",
-   "parent": "foot_l",
-   "size": [
-    0.5,
-    0.5,
-    2.0
-   ],
-   "pivot": [
-    0.0,
-    -0.2,
-    -2.6
-   ],
-   "style": "gold"
-  },
-  {
-   "id": "rowel_l",
-   "shape": "card",
-   "parent": "spur_l",
-   "pivot": [
-    0.0,
-    0.0,
-    -1.2
-   ],
-   "style": "rowel",
-   "plane": "yz",
-   "art": [
-    "s.s.s",
-    ".sss.",
-    "ss.ss",
-    ".sss.",
-    "s.s.s"
-   ]
-  },
-  {
    "id": "leg_r",
    "shape": "box",
    "parent": "body",
    "size": [
+    3.5,
     2.5,
-    2.5,
-    2.5
+    3.5
    ],
    "pivot": [
-    -2.8,
-    -0.4,
-    -0.2
+    -3.25,
+    -0.5,
+    -0.4
    ],
    "rotation": [
     0.0,
     0.0,
-    -3.0
+    -2.0
    ],
-   "style": "bone_dark"
+   "style": "joint"
   },
   {
    "id": "femur_r",
    "shape": "box",
    "parent": "leg_r",
    "size": [
-    2.0,
-    8.0,
-    2.0
+    3.0,
+    7.5,
+    3.0
    ],
    "pivot": [
-    0.0,
-    -4.6,
+    -0.0,
+    -4.4,
     0.0
    ],
-   "style": "bone"
-  },
-  {
-   "id": "tasset_r",
-   "shape": "box",
-   "parent": "leg_r",
-   "size": [
-    4.0,
-    3.5,
-    1.0
-   ],
-   "pivot": [
-    -0.8,
-    0.8,
-    1.7
-   ],
-   "offset": [
-    0.0,
-    -1.75,
-    0.0
-   ],
-   "rotation": [
-    -10.0,
-    20.0,
-    -8.0
-   ],
-   "style": "tasset"
-  },
-  {
-   "id": "tasset_r_1",
-   "shape": "box",
-   "parent": "tasset_r",
-   "size": [
-    3.5,
-    2.5,
-    1.0
-   ],
-   "pivot": [
-    0.0,
-    -3.2,
-    0.3
-   ],
-   "offset": [
-    0.0,
-    -1.1,
-    0.0
-   ],
-   "rotation": [
-    -4.0,
-    0.0,
-    0.0
-   ],
-   "style": "tasset_low"
+   "style": "long_bone_l"
   },
   {
    "id": "shin_r",
@@ -5720,41 +4707,36 @@
    "parent": "leg_r",
    "size": [
     3.5,
-    3.0,
+    2.5,
     3.5
    ],
    "pivot": [
-    -0.0,
-    -9.0,
-    0.3
+    0.0,
+    -8.5,
+    0.2
    ],
    "rotation": [
     0.0,
     0.0,
-    3.0
+    2.0
    ],
-   "style": "poleyn"
+   "style": "joint"
   },
   {
-   "id": "poleyn_spike_r",
+   "id": "tibia_r",
    "shape": "box",
    "parent": "shin_r",
    "size": [
-    1.0,
-    1.5,
-    1.0
+    2.5,
+    4.0,
+    2.5
    ],
    "pivot": [
     0.0,
-    0.4,
-    2.0
-   ],
-   "rotation": [
-    60.0,
-    0.0,
+    -2.8,
     0.0
    ],
-   "style": "gold_tip"
+   "style": "bone"
   },
   {
    "id": "greave_r",
@@ -5762,12 +4744,12 @@
    "parent": "shin_r",
    "size": [
     3.5,
-    6.5,
+    4.5,
     3.5
    ],
    "pivot": [
-    -0.0,
-    -4.6,
+    0.0,
+    -6.5,
     0.0
    ],
    "style": "greave"
@@ -5782,8 +4764,8 @@
     4.0
    ],
    "pivot": [
-    -0.0,
-    -7.6,
+    0.0,
+    -4.4,
     0.0
    ],
    "style": "gold"
@@ -5798,19 +4780,19 @@
     6.0
    ],
    "pivot": [
-    -0.0,
-    -8.0,
+    0.0,
+    -8.2,
     0.0
    ],
    "offset": [
     0.0837,
-    -0.6,
+    -0.8,
     1.1971
    ],
    "rotation": [
     0.0,
     -4.0,
-    0.0
+    -0.0
    ],
    "style": "sabaton"
   },
@@ -5824,46 +4806,11 @@
     1.5
    ],
    "pivot": [
-    0.0,
+    -0.0,
     -0.8,
     3.6
    ],
    "style": "sabaton"
-  },
-  {
-   "id": "spur_r",
-   "shape": "box",
-   "parent": "foot_r",
-   "size": [
-    0.5,
-    0.5,
-    2.0
-   ],
-   "pivot": [
-    -0.0,
-    -0.2,
-    -2.6
-   ],
-   "style": "gold"
-  },
-  {
-   "id": "rowel_r",
-   "shape": "card",
-   "parent": "spur_r",
-   "pivot": [
-    -0.0,
-    0.0,
-    -1.2
-   ],
-   "style": "rowel",
-   "plane": "yz",
-   "art": [
-    "s.s.s",
-    ".sss.",
-    "ss.ss",
-    ".sss.",
-    "s.s.s"
-   ]
   },
   {
    "id": "cape",
@@ -5871,8 +4818,8 @@
    "parent": "chest",
    "pivot": [
     0.0,
-    11.6,
-    -3.2
+    12.4,
+    -3.7
    ],
    "rotation": [
     6.0,
@@ -5982,21 +4929,19 @@
    ],
    "offset": [
     0.0,
-    -2.25,
+    -1.75,
     0.0
    ],
    "style": "cape_card",
    "plane": "xy",
    "art": [
     "fffffffffffffttttffffff",
-    "mfmffffffffff....ffffff",
-    "tmtffffffffff.....ffff.",
-    ".t.ffffffffff....fff.ff",
-    "...ffffffffff....ffffff",
-    "...mmfffmmffm....fffmff",
-    "...ttmmmttmmt....mmmtmm",
-    ".....ttt..tt.....ttt.tt",
-    "......................."
+    "mfmffffffffff.....fffff",
+    "tmtffffffffff....ffffff",
+    ".t.fff.ffmffm....fffmff",
+    "...mmfffmtmmt....mmmtmm",
+    "...ttmmmt.tt.....ttt.tt",
+    ".....ttt..............."
    ]
   }
  ],
@@ -6195,6 +5140,15 @@
      "axis": "y"
     },
     {
+     "part": "tabard",
+     "osc": {
+      "amp": 4.0,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "x"
+    },
+    {
      "part": "eye_l",
      "osc": {
       "amp": [
@@ -6228,7 +5182,7 @@
        0.0,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ],
@@ -6236,7 +5190,7 @@
        3.9833,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ]
@@ -6564,6 +5518,15 @@
      "axis": "y"
     },
     {
+     "part": "tabard",
+     "osc": {
+      "amp": 7.2,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "x"
+    },
+    {
      "part": "eye_l",
      "osc": {
       "amp": [
@@ -6597,23 +5560,15 @@
        0.0,
        [
         0.0,
-        -0.222,
+        -0.664,
         0.0
        ]
       ],
       [
-       0.1333,
+       0.0667,
        [
         0.0,
-        -0.389,
-        0.0
-       ]
-      ],
-      [
-       0.1667,
-       [
-        0.0,
-        -0.236,
+        -0.58,
         0.0
        ]
       ],
@@ -6621,7 +5576,7 @@
        0.2,
        [
         0.0,
-        -0.017,
+        -0.07,
         0.0
        ]
       ],
@@ -6629,15 +5584,23 @@
        0.2167,
        [
         0.0,
-        0.054,
+        0.068,
         0.0
        ]
       ],
       [
-       0.2833,
+       0.2667,
        [
         0.0,
-        1.003,
+        0.802,
+        0.0
+       ]
+      ],
+      [
+       0.3,
+       [
+        0.0,
+        1.209,
         0.0
        ]
       ],
@@ -6645,7 +5608,7 @@
        0.3333,
        [
         0.0,
-        1.535,
+        1.529,
         0.0
        ]
       ],
@@ -6653,7 +5616,7 @@
        0.3667,
        [
         0.0,
-        1.76,
+        1.737,
         0.0
        ]
       ],
@@ -6661,7 +5624,7 @@
        0.3833,
        [
         0.0,
-        1.809,
+        1.776,
         0.0
        ]
       ],
@@ -6669,7 +5632,7 @@
        0.4,
        [
         0.0,
-        1.804,
+        1.761,
         0.0
        ]
       ],
@@ -6677,7 +5640,7 @@
        0.4167,
        [
         0.0,
-        1.739,
+        1.684,
         0.0
        ]
       ],
@@ -6685,7 +5648,7 @@
        0.4333,
        [
         0.0,
-        1.612,
+        1.544,
         0.0
        ]
       ],
@@ -6693,7 +5656,7 @@
        0.45,
        [
         0.0,
-        1.423,
+        1.34,
         0.0
        ]
       ],
@@ -6701,7 +5664,15 @@
        0.4667,
        [
         0.0,
-        1.173,
+        1.074,
+        0.0
+       ]
+      ],
+      [
+       0.4833,
+       [
+        0.0,
+        0.754,
         0.0
        ]
       ],
@@ -6709,7 +5680,7 @@
        0.5,
        [
         0.0,
-        0.559,
+        0.388,
         0.0
        ]
       ],
@@ -6717,7 +5688,15 @@
        0.5167,
        [
         0.0,
-        0.439,
+        0.13,
+        0.0
+       ]
+      ],
+      [
+       0.6333,
+       [
+        0.0,
+        -0.529,
         0.0
        ]
       ],
@@ -6725,31 +5704,15 @@
        0.6833,
        [
         0.0,
-        -0.254,
+        -0.668,
         0.0
        ]
       ],
       [
-       0.8167,
+       0.7333,
        [
         0.0,
-        -0.43,
-        0.0
-       ]
-      ],
-      [
-       0.8333,
-       [
-        0.0,
-        -0.411,
-        0.0
-       ]
-      ],
-      [
-       0.8667,
-       [
-        0.0,
-        -0.258,
+        -0.673,
         0.0
        ]
       ],
@@ -6757,7 +5720,7 @@
        0.9,
        [
         0.0,
-        -0.019,
+        -0.073,
         0.0
        ]
       ],
@@ -6765,15 +5728,23 @@
        0.9167,
        [
         0.0,
-        0.054,
+        0.075,
         0.0
        ]
       ],
       [
-       0.9833,
+       0.9667,
        [
         0.0,
-        1.006,
+        0.806,
+        0.0
+       ]
+      ],
+      [
+       1.0,
+       [
+        0.0,
+        1.211,
         0.0
        ]
       ],
@@ -6781,7 +5752,7 @@
        1.0333,
        [
         0.0,
-        1.535,
+        1.529,
         0.0
        ]
       ],
@@ -6789,7 +5760,7 @@
        1.0667,
        [
         0.0,
-        1.76,
+        1.737,
         0.0
        ]
       ],
@@ -6797,7 +5768,7 @@
        1.0833,
        [
         0.0,
-        1.809,
+        1.776,
         0.0
        ]
       ],
@@ -6805,7 +5776,7 @@
        1.1,
        [
         0.0,
-        1.804,
+        1.761,
         0.0
        ]
       ],
@@ -6813,7 +5784,7 @@
        1.1167,
        [
         0.0,
-        1.739,
+        1.684,
         0.0
        ]
       ],
@@ -6821,7 +5792,7 @@
        1.1333,
        [
         0.0,
-        1.612,
+        1.544,
         0.0
        ]
       ],
@@ -6829,7 +5800,7 @@
        1.15,
        [
         0.0,
-        1.423,
+        1.34,
         0.0
        ]
       ],
@@ -6837,7 +5808,15 @@
        1.1667,
        [
         0.0,
-        1.173,
+        1.074,
+        0.0
+       ]
+      ],
+      [
+       1.1833,
+       [
+        0.0,
+        0.754,
         0.0
        ]
       ],
@@ -6845,7 +5824,7 @@
        1.2,
        [
         0.0,
-        0.538,
+        0.388,
         0.0
        ]
       ],
@@ -6853,7 +5832,15 @@
        1.2167,
        [
         0.0,
-        0.417,
+        0.135,
+        0.0
+       ]
+      ],
+      [
+       1.3333,
+       [
+        0.0,
+        -0.507,
         0.0
        ]
       ],
@@ -6861,7 +5848,7 @@
        1.3833,
        [
         0.0,
-        -0.212,
+        -0.651,
         0.0
        ]
       ]
@@ -7233,61 +6220,39 @@
       [
        0.0,
        [
-        17.81,
-        -0.622,
-        -0.076
+        17.828,
+        -0.415,
+        -0.051
        ]
       ],
       [
        2.0,
        [
-        17.81,
-        -0.622,
-        -0.076
+        17.828,
+        -0.415,
+        -0.051
        ]
       ]
      ]
     },
     {
-     "part": "tasset_l",
+     "part": "tabard",
      "channel": "rotation",
      "keys": [
       [
        0.0,
        [
-        -14.0,
+        -62.0,
         0.0,
-        10.0
+        0.0
        ]
       ],
       [
        2.0,
        [
-        -14.0,
+        -62.0,
         0.0,
-        10.0
-       ]
-      ]
-     ]
-    },
-    {
-     "part": "tasset_r",
-     "channel": "rotation",
-     "keys": [
-      [
-       0.0,
-       [
-        -14.0,
-        0.0,
-        -10.0
-       ]
-      ],
-      [
-       2.0,
-       [
-        -14.0,
-        0.0,
-        -10.0
+        0.0
        ]
       ]
      ]
@@ -7445,6 +6410,15 @@
       "phase": 0.1
      },
      "axis": "y"
+    },
+    {
+     "part": "tabard",
+     "osc": {
+      "amp": 4.8,
+      "cycles": 1,
+      "phase": 0.25
+     },
+     "axis": "x"
     },
     {
      "part": "eye_l",
@@ -8393,27 +7367,27 @@
       [
        0.24,
        [
-        133.789,
-        -14.973,
-        124.719
+        133.044,
+        -14.37,
+        124.472
        ],
        "out"
       ],
       [
        0.38,
        [
-        54.897,
-        -7.468,
-        96.733
+        57.463,
+        -7.915,
+        95.507
        ],
        "out_back"
       ],
       [
        0.52,
        [
-        54.897,
-        -7.468,
-        96.733
+        57.463,
+        -7.915,
+        95.507
        ],
        "ease"
       ],
@@ -8580,63 +7554,71 @@
        0.0,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
+       ]
+      ],
+      [
+       0.0167,
+       [
+        0.0,
+        0.195,
+        -0.218
        ]
       ],
       [
        0.0333,
        [
         0.0,
-        0.353,
+        0.348,
         -0.433
        ]
       ],
       [
-       0.0667,
+       0.05,
        [
         0.0,
-        0.543,
-        -0.845
+        0.46,
+        -0.643
        ]
       ],
       [
-       0.1,
+       0.0833,
        [
         0.0,
-        0.591,
-        -1.218
+        0.566,
+        -1.038
        ]
       ],
       [
-       0.15,
+       0.1167,
        [
         0.0,
-        0.495,
-        -1.663
+        0.549,
+        -1.383
        ]
       ],
       [
-       0.1833,
+       0.1667,
        [
         0.0,
-        0.397,
-        -1.864
+        0.406,
+        -1.774
        ]
       ],
       [
-       0.2167,
+       0.2,
        [
         0.0,
-        0.328,
-        -1.977
+        0.312,
+        -1.932
        ]
       ],
       [
        0.2333,
        [
         0.0,
-        0.313,
+        0.266,
         -1.998
        ]
       ],
@@ -8644,7 +7626,7 @@
        0.25,
        [
         0.0,
-        -0.154,
+        -0.243,
         0.737
        ]
       ],
@@ -8652,7 +7634,7 @@
        0.2667,
        [
         0.0,
-        -1.481,
+        -1.47,
         4.137
        ]
       ],
@@ -8660,7 +7642,7 @@
        0.2833,
        [
         0.0,
-        -2.14,
+        -2.008,
         6.297
        ]
       ],
@@ -8668,7 +7650,7 @@
        0.3,
        [
         0.0,
-        -2.512,
+        -2.37,
         7.464
        ]
       ],
@@ -8676,7 +7658,7 @@
        0.3167,
        [
         0.0,
-        -2.657,
+        -2.512,
         7.883
        ]
       ],
@@ -8684,7 +7666,7 @@
        0.3333,
        [
         0.0,
-        -2.628,
+        -2.484,
         7.801
        ]
       ],
@@ -8692,7 +7674,7 @@
        0.3667,
        [
         0.0,
-        -2.397,
+        -2.258,
         7.118
        ]
       ],
@@ -8700,7 +7682,7 @@
        0.3833,
        [
         0.0,
-        -2.358,
+        -2.221,
         7.001
        ]
       ],
@@ -8708,7 +7690,7 @@
        0.4167,
        [
         0.0,
-        -2.358,
+        -2.221,
         7.096
        ]
       ],
@@ -8716,7 +7698,7 @@
        0.4833,
        [
         0.0,
-        -2.358,
+        -2.221,
         7.504
        ]
       ],
@@ -8724,7 +7706,7 @@
        0.5167,
        [
         0.0,
-        -2.358,
+        -2.221,
         7.599
        ]
       ],
@@ -8732,7 +7714,7 @@
        0.5333,
        [
         0.0,
-        -2.33,
+        -2.193,
         7.558
        ]
       ],
@@ -8740,7 +7722,7 @@
        0.55,
        [
         0.0,
-        -2.217,
+        -2.086,
         7.387
        ]
       ],
@@ -8748,7 +7730,7 @@
        0.5667,
        [
         0.0,
-        -2.027,
+        -1.904,
         7.091
        ]
       ],
@@ -8756,7 +7738,7 @@
        0.5833,
        [
         0.0,
-        -1.776,
+        -1.664,
         6.68
        ]
       ],
@@ -8764,7 +7746,7 @@
        0.6,
        [
         0.0,
-        -1.338,
+        -1.386,
         6.169
        ]
       ],
@@ -8772,7 +7754,7 @@
        0.6167,
        [
         0.0,
-        -0.723,
+        -0.841,
         5.576
        ]
       ],
@@ -8780,7 +7762,7 @@
        0.6333,
        [
         0.0,
-        -0.161,
+        -0.264,
         4.92
        ]
       ],
@@ -8788,7 +7770,7 @@
        0.65,
        [
         0.0,
-        0.297,
+        0.211,
         4.225
        ]
       ],
@@ -8796,7 +7778,7 @@
        0.6667,
        [
         0.0,
-        0.616,
+        0.547,
         3.516
        ]
       ],
@@ -8804,7 +7786,7 @@
        0.6833,
        [
         0.0,
-        0.784,
+        0.73,
         2.816
        ]
       ],
@@ -8812,7 +7794,7 @@
        0.7,
        [
         0.0,
-        0.808,
+        0.768,
         2.151
        ]
       ],
@@ -8820,7 +7802,7 @@
        0.7167,
        [
         0.0,
-        0.715,
+        0.688,
         1.543
        ]
       ],
@@ -8828,7 +7810,7 @@
        0.7333,
        [
         0.0,
-        0.546,
+        0.529,
         1.014
        ]
       ],
@@ -8836,7 +7818,7 @@
        0.75,
        [
         0.0,
-        0.349,
+        0.339,
         0.582
        ]
       ],
@@ -8844,7 +7826,7 @@
        0.7667,
        [
         0.0,
-        0.169,
+        0.165,
         0.263
        ]
       ],
@@ -8852,7 +7834,7 @@
        0.7833,
        [
         0.0,
-        0.044,
+        0.043,
         0.066
        ]
       ],
@@ -8860,7 +7842,7 @@
        0.8,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ]
@@ -9773,36 +8755,36 @@
       [
        0.26,
        [
-        71.607,
-        14.166,
-        176.691
+        71.596,
+        14.023,
+        176.536
        ],
        "out"
       ],
       [
        0.52,
        [
-        67.482,
-        10.332,
-        181.759
+        67.459,
+        10.19,
+        181.602
        ],
        "in"
       ],
       [
        0.74,
        [
-        67.482,
-        10.332,
-        181.759
+        67.459,
+        10.19,
+        181.602
        ],
        "linear"
       ],
       [
        0.9,
        [
-        29.362,
-        -13.38,
-        121.512
+        29.793,
+        -13.709,
+        121.856
        ],
        "out"
       ],
@@ -9953,7 +8935,7 @@
        0.0,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ],
@@ -9961,7 +8943,7 @@
        0.05,
        [
         0.0,
-        0.369,
+        0.372,
         0.0
        ]
       ],
@@ -9969,7 +8951,7 @@
        0.1,
        [
         0.0,
-        0.587,
+        0.592,
         0.0
        ]
       ],
@@ -9977,15 +8959,15 @@
        0.2833,
        [
         0.0,
-        0.693,
+        0.694,
         0.0
        ]
       ],
       [
-       0.35,
+       0.3667,
        [
         0.0,
-        0.576,
+        0.538,
         0.0
        ]
       ],
@@ -9993,7 +8975,7 @@
        0.4333,
        [
         0.0,
-        0.228,
+        0.276,
         0.0
        ]
       ],
@@ -10001,7 +8983,7 @@
        0.5167,
        [
         0.0,
-        0.06,
+        0.162,
         0.0
        ]
       ],
@@ -10009,7 +8991,7 @@
        0.5667,
        [
         0.0,
-        0.383,
+        0.487,
         0.0
        ]
       ],
@@ -10017,7 +8999,7 @@
        0.6,
        [
         0.0,
-        0.463,
+        0.568,
         0.0
        ]
       ],
@@ -10025,7 +9007,7 @@
        0.6333,
        [
         0.0,
-        0.409,
+        0.514,
         0.0
        ]
       ],
@@ -10033,7 +9015,7 @@
        0.7333,
        [
         0.0,
-        -0.137,
+        -0.032,
         0.0
        ]
       ],
@@ -10041,7 +9023,7 @@
        0.75,
        [
         0.0,
-        -0.04,
+        0.053,
         0.0
        ]
       ],
@@ -10049,7 +9031,7 @@
        0.8,
        [
         0.0,
-        0.535,
+        0.58,
         0.0
        ]
       ],
@@ -10057,7 +9039,7 @@
        0.8167,
        [
         0.0,
-        0.656,
+        0.689,
         0.0
        ]
       ],
@@ -10065,7 +9047,7 @@
        0.8333,
        [
         0.0,
-        0.693,
+        0.717,
         0.0
        ]
       ],
@@ -10073,7 +9055,7 @@
        0.9,
        [
         0.0,
-        0.558,
+        0.567,
         0.0
        ]
       ],
@@ -10081,7 +9063,7 @@
        1.0167,
        [
         0.0,
-        0.443,
+        0.45,
         0.0
        ]
       ],
@@ -10097,7 +9079,7 @@
        1.2,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ]
@@ -11225,27 +10207,27 @@
       [
        0.3,
        [
-        32.51,
-        -2.633,
-        5.924
+        32.462,
+        -2.854,
+        5.763
        ],
        "ease"
       ],
       [
        0.5,
        [
-        130.267,
-        -21.951,
-        -5.426
+        129.984,
+        -18.246,
+        -3.966
        ],
        "out_back"
       ],
       [
        1.1,
        [
-        130.267,
-        -21.951,
-        -5.426
+        129.984,
+        -18.246,
+        -3.966
        ],
        "ease"
       ],
@@ -11808,7 +10790,7 @@
        0.0,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ],
@@ -11816,7 +10798,7 @@
        0.15,
        [
         0.0,
-        0.272,
+        0.259,
         0.0
        ]
       ],
@@ -11824,7 +10806,7 @@
        0.3,
        [
         0.0,
-        0.095,
+        0.06,
         0.0
        ]
       ],
@@ -11832,7 +10814,7 @@
        0.3167,
        [
         0.0,
-        -0.096,
+        -0.073,
         0.0
        ]
       ],
@@ -11840,23 +10822,15 @@
        0.3333,
        [
         0.0,
-        -0.461,
+        -0.396,
         0.0
        ]
       ],
       [
-       0.35,
+       0.4167,
        [
         0.0,
-        -0.54,
-        0.0
-       ]
-      ],
-      [
-       0.4,
-       [
-        0.0,
-        -0.649,
+        -0.518,
         0.0
        ]
       ],
@@ -11864,15 +10838,15 @@
        1.1333,
        [
         0.0,
-        -0.564,
+        -0.44,
         0.0
        ]
       ],
       [
-       1.3167,
+       1.3,
        [
         0.0,
-        0.018,
+        0.04,
         0.0
        ]
       ],
@@ -11880,7 +10854,7 @@
        1.5,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ]
@@ -13336,54 +12310,54 @@
       [
        0.18,
        [
-        19.832,
-        -31.904,
-        39.674
+        19.526,
+        -32.151,
+        39.504
        ],
        "out"
       ],
       [
        0.55,
        [
-        135.097,
-        -30.699,
-        8.89
+        135.183,
+        -30.422,
+        9.045
        ],
        "in"
       ],
       [
        0.8,
        [
-        131.728,
-        -32.525,
-        8.82
+        131.815,
+        -32.248,
+        8.972
        ],
        "ease"
       ],
       [
        1.15,
        [
-        46.469,
-        -75.026,
-        77.187
+        47.8,
+        -75.045,
+        79.749
        ],
        "in"
       ],
       [
        1.25,
        [
-        46.469,
-        -75.026,
-        77.187
+        47.8,
+        -75.045,
+        79.749
        ],
        "out"
       ],
       [
        1.5,
        [
-        46.469,
-        -75.026,
-        77.187
+        47.8,
+        -75.045,
+        79.749
        ],
        "ease"
       ]
@@ -13507,7 +12481,7 @@
        0.0,
        [
         0.0,
-        -0.0,
+        0.0,
         0.0
        ]
       ],
@@ -13515,7 +12489,7 @@
        0.0333,
        [
         0.0,
-        0.319,
+        0.313,
         0.0
        ]
       ],
@@ -13523,7 +12497,7 @@
        0.0667,
        [
         0.0,
-        0.534,
+        0.522,
         0.0
        ]
       ],
@@ -13531,7 +12505,7 @@
        0.1167,
        [
         0.0,
-        0.689,
+        0.668,
         0.0
        ]
       ],
@@ -13539,7 +12513,7 @@
        0.2,
        [
         0.0,
-        0.745,
+        0.72,
         0.0
        ]
       ],
@@ -13547,7 +12521,7 @@
        0.3167,
        [
         0.0,
-        1.161,
+        1.133,
         0.0
        ]
       ],
@@ -13555,7 +12529,7 @@
        0.3333,
        [
         0.0,
-        1.169,
+        1.142,
         0.0
        ]
       ],
@@ -13563,7 +12537,7 @@
        0.35,
        [
         0.0,
-        1.131,
+        1.108,
         0.0
        ]
       ],
@@ -13571,7 +12545,7 @@
        0.3667,
        [
         0.0,
-        1.036,
+        1.018,
         0.0
        ]
       ],
@@ -13579,7 +12553,7 @@
        0.3833,
        [
         0.0,
-        0.871,
+        0.861,
         0.0
        ]
       ],
@@ -13595,7 +12569,7 @@
        0.4167,
        [
         0.0,
-        0.291,
+        0.304,
         0.0
        ]
       ],
@@ -13603,7 +12577,7 @@
        0.4333,
        [
         0.0,
-        -0.141,
+        -0.113,
         0.0
        ]
       ],
@@ -13611,7 +12585,7 @@
        0.45,
        [
         0.0,
-        -0.675,
+        -0.631,
         0.0
        ]
       ],
@@ -13619,7 +12593,7 @@
        0.4667,
        [
         0.0,
-        -1.315,
+        -1.25,
         0.0
        ]
       ],
@@ -13627,7 +12601,7 @@
        0.4833,
        [
         0.0,
-        -2.06,
+        -1.972,
         0.0
        ]
       ],
@@ -13635,7 +12609,7 @@
        0.5,
        [
         0.0,
-        -2.906,
+        -2.793,
         0.0
        ]
       ],
@@ -13643,7 +12617,7 @@
        0.5167,
        [
         0.0,
-        -3.846,
+        -3.707,
         0.0
        ]
       ],
@@ -13651,7 +12625,7 @@
        0.5333,
        [
         0.0,
-        -4.856,
+        -4.705,
         0.0
        ]
       ],
@@ -13659,7 +12633,7 @@
        0.55,
        [
         0.0,
-        -5.933,
+        -5.773,
         0.0
        ]
       ],
@@ -13667,7 +12641,7 @@
        0.8,
        [
         0.0,
-        -5.933,
+        -5.773,
         0.0
        ]
       ],
@@ -13675,7 +12649,7 @@
        0.8167,
        [
         0.0,
-        -5.884,
+        -5.728,
         0.0
        ]
       ],
@@ -13683,7 +12657,7 @@
        0.8333,
        [
         0.0,
-        -5.739,
+        -5.597,
         0.0
        ]
       ],
@@ -13691,7 +12665,7 @@
        0.85,
        [
         0.0,
-        -5.502,
+        -5.381,
         0.0
        ]
       ],
@@ -13699,7 +12673,7 @@
        0.8667,
        [
         0.0,
-        -5.179,
+        -5.089,
         0.0
        ]
       ],
@@ -13707,15 +12681,15 @@
        0.8833,
        [
         0.0,
-        -4.783,
+        -4.731,
         0.0
        ]
       ],
       [
-       0.9167,
+       0.95,
        [
         0.0,
-        -3.834,
+        -3.004,
         0.0
        ]
       ],
@@ -13723,7 +12697,7 @@
        0.9667,
        [
         0.0,
-        -2.34,
+        -2.54,
         0.0
        ]
       ],
@@ -13731,7 +12705,7 @@
        0.9833,
        [
         0.0,
-        -1.896,
+        -2.163,
         0.0
        ]
       ],
@@ -13739,7 +12713,7 @@
        1.0,
        [
         0.0,
-        -1.586,
+        -1.917,
         0.0
        ]
       ],
@@ -13747,7 +12721,7 @@
        1.0167,
        [
         0.0,
-        -1.457,
+        -1.846,
         0.0
        ]
       ],
@@ -13755,7 +12729,7 @@
        1.0333,
        [
         0.0,
-        -1.553,
+        -1.992,
         0.0
        ]
       ],
@@ -13763,7 +12737,7 @@
        1.05,
        [
         0.0,
-        -1.892,
+        -2.371,
         0.0
        ]
       ],
@@ -13771,7 +12745,7 @@
        1.0667,
        [
         0.0,
-        -2.497,
+        -3.001,
         0.0
        ]
       ],
@@ -13779,7 +12753,7 @@
        1.0833,
        [
         0.0,
-        -3.406,
+        -3.921,
         0.0
        ]
       ],
@@ -13787,7 +12761,7 @@
        1.1,
        [
         0.0,
-        -4.618,
+        -5.126,
         0.0
        ]
       ],
@@ -13795,7 +12769,7 @@
        1.1167,
        [
         0.0,
-        -6.11,
+        -6.597,
         0.0
        ]
       ],
@@ -13803,7 +12777,7 @@
        1.1333,
        [
         0.0,
-        -7.826,
+        -8.296,
         0.0
        ]
       ],
@@ -13811,7 +12785,7 @@
        1.15,
        [
         0.0,
-        -7.92,
+        -9.174,
         0.0
        ]
       ],
@@ -13819,7 +12793,7 @@
        1.1667,
        [
         0.0,
-        -7.924,
+        -9.174,
         0.0
        ]
       ],
@@ -13827,7 +12801,7 @@
        1.2167,
        [
         0.0,
-        -8.186,
+        -9.37,
         0.0
        ]
       ],
@@ -13835,7 +12809,7 @@
        1.2333,
        [
         0.0,
-        -8.179,
+        -9.364,
         0.0
        ]
       ],
@@ -13843,7 +12817,7 @@
        1.25,
        [
         0.0,
-        -8.031,
+        -9.249,
         0.0
        ]
       ],
@@ -13851,7 +12825,7 @@
        1.2833,
        [
         0.0,
-        -7.527,
+        -8.857,
         0.0
        ]
       ],
@@ -13859,7 +12833,7 @@
        1.3,
        [
         0.0,
-        -7.332,
+        -8.706,
         0.0
        ]
       ],
@@ -13867,7 +12841,7 @@
        1.3167,
        [
         0.0,
-        -7.253,
+        -8.645,
         0.0
        ]
       ],
@@ -13875,7 +12849,7 @@
        1.3333,
        [
         0.0,
-        -7.31,
+        -8.691,
         0.0
        ]
       ],
@@ -13883,7 +12857,7 @@
        1.35,
        [
         0.0,
-        -7.463,
+        -8.81,
         0.0
        ]
       ],
@@ -13891,7 +12865,7 @@
        1.3833,
        [
         0.0,
-        -7.872,
+        -9.131,
         0.0
        ]
       ],
@@ -13899,15 +12873,15 @@
        1.4,
        [
         0.0,
-        -8.01,
+        -9.239,
         0.0
        ]
       ],
       [
-       1.4167,
+       1.4333,
        [
         0.0,
-        -8.057,
+        -9.281,
         0.0
        ]
       ],
@@ -13915,7 +12889,7 @@
        1.5,
        [
         0.0,
-        -7.92,
+        -9.174,
         0.0
        ]
       ]
