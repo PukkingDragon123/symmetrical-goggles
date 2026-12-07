@@ -332,7 +332,10 @@ public class FletchingTableMenu extends AbstractContainerMenu {
         data.set(D_MADE, made);
         data.set(D_PROBLEM, plan.problem());
         data.set(D_POURS, pours);
-        data.set(D_BLOCKED, plan.ok() && !fits(plan.result()) || !rack.isEmpty() && progress >= duration && !fits(rack) ? 1 : 0);
+        // blocked: the finished arrow can't go out, or (with an empty rack) the next one couldn't; an arrow still being
+        // made is never blocked, so it plays out to the end
+        boolean blocked = rack.isEmpty() ? plan.ok() && !fits(plan.result()) : progress >= duration && !fits(rack);
+        data.set(D_BLOCKED, blocked ? 1 : 0);
         shown.setItem(0, plan.result().copy());
         shown.setItem(1, rack.copy());
     }

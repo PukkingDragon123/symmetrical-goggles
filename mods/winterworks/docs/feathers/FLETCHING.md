@@ -86,7 +86,8 @@ Draw time is 20 ticks x head x fletching, at least 6 ticks.
   * Feathers: the `#winterworks:fletching/feathers`, `/parrot_feathers`, `/golden_feathers` and `/eagle_feathers`
     tags.
   * Arrowheads: or finished, uncoated arrows to tip.
-  * Coating: potions, splash and lingering potions stack to 16 here, or glowstone dust.
+  * Coating: potions, splash and lingering potions stack to 16 here, or glowstone dust. Only potions with an effect
+    are taken: water, awkward, mundane, thick and Blood bottles would tip arrows with nothing.
   * Output.
 
   All slots stack, and shift-click sends each item to its own slot.
