@@ -72,6 +72,8 @@ public final class WinterworksClient implements ClientModInitializer {
         // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester", the Amber Age plants and sniffers)
         dev.lowpix.winterworks.client.harvester.HarvesterClient.init();
         // ---- end 0.4 fixes: Harvester
+        // ---- Feathers & Flight: eagles (docs/feathers/EAGLES.md)
+        dev.lowpix.winterworks.client.eagle.EagleClient.init();
         // ---- Round 2 section 1: our 2D icons are vanilla's, restyled at atlas build time (docs/ROUND_2.md)
         dev.lowpix.winterworks.client.icons.OverlaySource.register();
         dev.lowpix.winterworks.client.icons.ModIconShots.init();   // dev only: -Dwinterworks.modiconshots=true

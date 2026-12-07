@@ -76,6 +76,8 @@ public final class Winterworks implements ModInitializer {
         // ---- end 0.4 fixes: Harvester
         // ---- Feathers & Flight: parrots (docs/feathers/PARROTS.md)
         dev.lowpix.winterworks.parrot.ParrotFeature.init();
+        // ---- Feathers & Flight: eagles (docs/feathers/EAGLES.md)
+        dev.lowpix.winterworks.eagle.EagleFeature.init();
         FabricBrewingRecipeRegistryBuilder.BUILD.register(b -> {
             b.addMix(Potions.AWKWARD, WWItems.ICEBREAKER_HORN, WWEffects.RAMMING_POTION);
             b.addMix(WWEffects.RAMMING_POTION, Items.REDSTONE, WWEffects.LONG_RAMMING_POTION);
