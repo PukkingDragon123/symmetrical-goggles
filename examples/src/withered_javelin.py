@@ -1,6 +1,6 @@
 """Builds examples/withered_javelin.json: the Withered Javelin's 3D model (Winterworks, mods/winterworks/docs/FIXES_0_4.md
-"The Withered Javelin"; round 3: its own model, no longer the Withered Commander's old spear). Its 32 x 32 icon (the particle; slots
-show the 3D model) is drawn by winterworks_icons32.py.
+"The Withered Javelin"; round 3: its own model, no longer the Withered Commander's old spear). Its 16 x 16 icon (the particle; slots
+show the 3D model) is drawn by winterworks_icons16.py.
 
     python examples/src/withered_javelin.py                  # the spec
 

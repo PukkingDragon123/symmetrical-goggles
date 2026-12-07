@@ -7,8 +7,8 @@
 
 The user's rules: only the Amberwood wood set, which IS vanilla's oak set in another wood, keeps vanilla's icons and
 door and trapdoor textures recoloured as the game builds its block/item atlas (so no Mojang pixel ships in our jar);
-every other icon is an original 32 x 32 design in Mojang's item style (examples/src/winterworks_icons32.py), and block items show their 3D
-block models (`THREE_D` here). Vanilla's own `paletted_permutations` atlas source does the recolouring (the source armour
+every other icon is an original 16 x 16 design drawn to Mojang's item conventions (examples/src/winterworks_icons16.py,
+mods/winterworks/docs/ICON_STYLE.md), and block items show their 3D block models (`THREE_D` here). Vanilla's own `paletted_permutations` atlas source does the recolouring (the source armour
 trims use; assets/minecraft/atlases/blocks.json): for every texture of a *family* it reads a palette key (a strip of the
 vanilla colours we recolour) and, per permutation, our palette strip of the same length, and adds the sprite
 `<texture>_winterworks_<permutation>` (e.g. minecraft:item/oak_boat_winterworks_amberwood) in which every key colour is
@@ -277,13 +277,13 @@ BLOCKS = {
 REPLACED = ([f"textures/item/{n}.png" for n in ICONS] + [f"textures/block/{n}.png" for n in BLOCKS]
             + [f"textures/item/{n}.png" for n in [*EGGS, *THREE_D]])
 # what the other art scripts must not write any more (winterworks_*_art.py, *_pixels.py skip these)
-# the 32 x 32 icons drawn by examples/src/winterworks_icons32.py: DRAWN are those whose plain item model we write here,
-# ICONS32 every texture that script owns (books, armour, the 3D items' particles too)
-import winterworks_icons32 as _icons32  # noqa: E402  (no side effects)
-DRAWN = tuple(_icons32.MODELS)
-ICONS32 = tuple(_icons32.ICONS)
-HANDHELD = set(_icons32.HANDHELD)
-OWNED = set(REPLACED) | {f"textures/item/{n}.png" for n in [*REDRAWN, *ICONS32]}
+# the 16 x 16 icons drawn by examples/src/winterworks_icons16.py: DRAWN are those whose plain item model we write here,
+# ICONS16 every texture that script owns (books, armour, the 3D items' particles too)
+import winterworks_icons16 as _icons16  # noqa: E402  (no side effects)
+DRAWN = tuple(_icons16.MODELS)
+ICONS16 = tuple(_icons16.ICONS)
+HANDHELD = set(_icons16.HANDHELD)
+OWNED = set(REPLACED) | {f"textures/item/{n}.png" for n in [*REDRAWN, *ICONS16]}
 
 
 # ====================================================================== writing

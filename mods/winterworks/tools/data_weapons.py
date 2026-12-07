@@ -10,8 +10,8 @@ three-quarters and sized to fill the slot, in the GUI (client.weapons.WeaponIcon
   fallback while a 3D export is missing; its texture is also the item's particle.
 
 The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Obsidian Shield, the Monolith Bulwark and
-the Snowball Launcher. The End Glider is gear, not a weapon (data_end_gear.py). The flat icons are 32 x 32
-(examples/src/winterworks_icons32.py); the javelin's Soul Heat shows on its 3D model. Charged in third person it is laid
+the Snowball Launcher. The End Glider is gear, not a weapon (data_end_gear.py). The flat icons are 16 x 16
+(examples/src/winterworks_icons16.py); the javelin's Soul Heat shows on its 3D model. Charged in third person it is laid
 over the shoulder, point forward (the `winterworks:throwing` override, as vanilla's trident_throwing).
 """
 import os

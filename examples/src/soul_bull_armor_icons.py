@@ -125,7 +125,7 @@ def main():
     ap.add_argument("--preview")
     a = ap.parse_args()
     icons = {m: icon(m) for m in RAMPS}
-    from winterworks_vanilla_icons import OWNED   # the 32 x 32 icons: winterworks_icons32.py draws those
+    from winterworks_vanilla_icons import OWNED   # the 16 x 16 icons: winterworks_icons16.py draws those
     for m, im in icons.items():
         p = ITEMS / f"{m}_soul_bull_armor.png"
         if f"textures/item/{m}_soul_bull_armor.png" in OWNED:

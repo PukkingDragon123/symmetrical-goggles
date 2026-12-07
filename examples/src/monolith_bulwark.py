@@ -1,6 +1,6 @@
 """Builds examples/monolith_bulwark.json: the Monolith Bulwark, a tower shield made from the Obsidian Shield, the
 Monolith Brute's crest and its plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md section 18),
-and older 32 x 32 drawings of their icons, kept as previews (the 32 x 32 icons are winterworks_icons32.py's).
+and older 32 x 32 drawings of their icons, kept as previews (the 16 x 16 icons are winterworks_icons16.py's).
 
     python examples/src/monolith_bulwark.py examples/monolith_bulwark.json [--preview DIR]
 

@@ -281,10 +281,11 @@ and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
 
 ## Our icons
 
-Every Winterworks item icon is an original 32 x 32 design, detailed in a Minecraft pixel-art spirit (creature drops
-drawn from our own mobs); only the Amberwood wood set keeps vanilla's oak icons, recoloured as the game loads its
-textures; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md section 1.4,
-`docs/screenshots/icons32_sample.png` and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
+Every Winterworks item icon is an original 16 x 16 drawing made to the conventions measured on vanilla's own item
+art ([docs/ICON_STYLE.md](docs/ICON_STYLE.md): vanilla-sized palettes, a selective outline in the item's own colour,
+light from the top left, textured materials; creature drops drawn from our own mobs); only the Amberwood wood set keeps
+vanilla's oak icons, recoloured as the game loads its textures; blocks show their 3D models in slots; no icon has a
+black outline. See docs/ROUND_2.md section 12 and `docs/screenshots/icons_mc_*.png` (ours beside vanilla's).
 
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 

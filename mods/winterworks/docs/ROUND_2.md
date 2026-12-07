@@ -29,8 +29,9 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
   detail or fur; cubes may be rotated (any axis, any angle) to build beautiful advanced shapes; no odd stacked slabs
   or "stairs" of parts. Every texel shaded with intent (light from above, shaded undersides, edge highlights, fur
   strands, scales, scars). Eyes are painted flat on the face, never a separate eye block sticking out, unless this
-  file says otherwise. Item icons are 32 x 32 in Mojang's item style (section 10) and block sprites 16 x 16: clean silhouette, **never a black outline** (outline pixels
-  are a darker shade of the item's own colour), top-left light, no blur, no anti-aliasing, no noise soup.
+  file says otherwise. Item icons are 16 x 16, drawn to vanilla's measured item conventions (section 12, docs/ICON_STYLE.md), and block
+  sprites 16 x 16: clean silhouette, **never a black outline** (outline pixels are a darker shade of the item's own
+  colour), top-left light, no blur, no anti-aliasing, no noise soup.
 * Efficiency is a user requirement: nothing scans big areas each tick; heavy logic only near players; cache.
 * Registries: add what you need in the registry class of your area. If you touch a shared file
   (`winterworks.mixins.json`, tags, `tools/gen_data.py` areas, lang), add your lines without disturbing others'.
@@ -64,7 +65,8 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
 4. **Our icons (round 3; what the user meant by 3).** The user's final rules: "higher res, more detailed, and don't copy
    Minecraft 1:1"; recolour vanilla only for true variants ("just boats"); "some items can use 3D models, like most
    blocks and cores"; "NO black outline"; creature drops "based a lot more on the real models and animals". So:
-   * **32 x 32 original icons** for every 2D Winterworks item (21 of them, `examples/src/winterworks_icons32.py`): lowpix
+   * (Superseded twice: by section 10's 32 x 32 icons, then by section 12's 16 x 16 ones.) **32 x 32 original icons**
+     for every 2D Winterworks item (21 of them, the since-removed `winterworks_icons32.py`): lowpix
      sprite specs (shapes, hue-shifted material ramps, form-following strokes, the outline in a darker shade of the local
      colour) with hand pixels for details, and a rim pass that keeps every outline above ~22 % value. Creature drops come
      from our own mobs' models and colours: the Enderfly's lavender wing, the Icebreaker's pale spiral horn, the Frost
@@ -221,6 +223,9 @@ style. Weapons etc. use 3D models. No slop, no lazy."
 
 ## 10. Round 5: 32 x 32 icons in Mojang's item style (owner: ICONS)
 
+**Superseded by section 12** (the user: "the resolution doesn't match Minecraft"): the 32 x 32 script and its painter
+are removed, and every icon below is now 16 x 16. Kept as history.
+
 The user on the 16 x 16 icons: "items still look very weird, a little higher res and Mojang style; this feels like a
 3-year-old drew it." Every 2D item icon is redrawn at **32 x 32**, with the craft of Mojang's item artists (vanilla 1.21
 was studied for technique only; no vanilla pixel is copied or shipped).
@@ -253,3 +258,28 @@ was studied for technique only; no vanilla pixel is copied or shipped).
   Cocoon's 3D model. Second pass (user feedback): fleshy, veined, softly glowing chorus (the cocoon and the chorus
   blocks). Every item icon is left to the icons owner. Sheets: docs/screenshots/blocks16_*.png (in game:
   `-Dwinterworks.blockwallshots=true`).
+
+## 12. Round 6: 16 x 16 icons drawn to vanilla's measured conventions (owner: ICONS)
+
+The user on the 32 x 32 icons: "The resolution doesn't match Minecraft. Make the items exactly Minecraft art style, do
+research, and make the icons textured like real Minecraft icons." (The 16 x 16 set before them was "drawn by a
+3-year-old": flat fills inside an outline, generic shapes.)
+
+* **Research first**: about 60 vanilla 1.21.1 items measured (colours, fill, outline, light, texture, angle) plus the
+  Minecraft Wiki on JAPPA's texture update, Faithful's guidelines and Lospec on selective outlines. The numbers and
+  the rules they give are in docs/ICON_STYLE.md. Vanilla is studied for technique only; no Mojang pixel is copied.
+* **How they are drawn**: `examples/src/winterworks_icons16.py`, every icon by hand as sixteen strings of sixteen tone
+  letters (`examples/src/icon16_kit.py`: hue-shifted ramps, `draw`, the measuring `metrics` and `problems`). Each is
+  studied beside its vanilla counterparts at 1x and 8x (`--compare`, `STUDIED`): the bone beside the bone, the ram horn
+  beside the goat horn, the books on vanilla's book silhouette, the Soul Bull armour beside the horse armour, the flasks
+  beside the potion. The 32 x 32 script and its painter are removed.
+* **Which icons**: the same 44 textures as section 10 (the books keep their 8-frame emblem glow; the 3D weapons', the
+  glider's and the elixirs' textures stay their particles and fallbacks, their slots show the models; the Amberwood
+  wood set stays vanilla's oak recoloured; block items show their blocks).
+* **Tests**: tests/test_winterworks_icons.py `Icons16Test`: every item texture 16 px wide, every frame passes
+  ICON_STYLE.md's rules (books and flasks excused only what vanilla's books and bottles break), colour counts in
+  vanilla's range, no near-black outline, at most two single-pixel specks, the drawings match the committed textures
+  and .mcmeta, no randomness, and the rules still pass most of the vanilla study set.
+* **Screenshots**: docs/screenshots/icons_mc_sample.png (the approved first eight), icons_mc_pairs_*.png (ours beside
+  vanilla's in a chest at GUI scale 3) and icons_mc_tab_*.png (the creative tabs); `-Dwinterworks.modiconshots=true`,
+  client.icons.ModIconShots.

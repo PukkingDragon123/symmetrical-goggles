@@ -43,8 +43,10 @@ import net.minecraft.world.phys.Vec3;
  * makes a flat creative world, shoots every page of every Winterworks creative tab, then opens chests holding each of our
  * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs; the
  * weapons, shields and elixirs show their 3D models), saves screenshots/winterworks_modicons_*.png and quits (the
- * committed ones are docs/screenshots/icons32_*.png). GUI scale 2 (-Dwinterworks.modiconshots.gui=n), where a
- * 32 x 32 icon is drawn pixel for pixel; -Dwinterworks.modiconshots.pairs=ours:vanilla,... shoots only those pairs.
+ * committed ones are docs/screenshots/icons_mc_*.png). GUI scale 3 (-Dwinterworks.modiconshots.gui=n), where each
+ * 16 x 16 icon pixel is 3 x 3 screen pixels; -Dwinterworks.modiconshots.pairs=ours:vanilla,... (ours=vanilla when the
+ * ids carry a namespace) shoots only those pairs. An id may end in "+n" (that many egg cracks), "@enchantment" (stored
+ * on a book: a curse or a sin shows our cursed books) or "#sin" / "#hidden" (a hexed book's tier).
  * Does nothing in normal play.
  */
 public final class ModIconShots {
@@ -52,15 +54,17 @@ public final class ModIconShots {
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
     private static final BlockPos CHEST = new BlockPos(0, -60, 2);
-    /** Ours, then vanilla's counterpart ("+n" after an id: that many egg cracks). */
+    /** Ours, then vanilla's counterpart (the suffixes are in the class comment). */
     private static final String[][] PAIRS = {
-            // 2D icons (32 x 32) beside vanilla's
+            // 2D icons (16 x 16) beside vanilla's
             {"stew_of_eclipse", "beetroot_soup"}, {"end_bulb", "chorus_fruit"},
             {"polar_bear_fur", "rabbit_hide"}, {"fur_coat", "leather_chestplate"}, {"fur_hood", "leather_helmet"},
             {"fur_leggings", "leather_leggings"}, {"fur_boots", "leather_boots"},
             {"iron_soul_bull_armor", "iron_horse_armor"}, {"golden_soul_bull_armor", "golden_horse_armor"},
             {"diamond_soul_bull_armor", "diamond_horse_armor"},
-            {"hexed_book", "enchanted_book"}, {"cursed_book", "book"},
+            {"hexed_book", "enchanted_book"}, {"hexed_book#sin", "enchanted_book"},
+            {"hexed_book#hidden", "enchanted_book"}, {"minecraft:enchanted_book@minecraft:binding_curse", "book"},
+            {"minecraft:enchanted_book@winterworks:greed", "enchanted_book"},
             {"wither_bone", "bone"}, {"mauler_fang", "pointed_dripstone"},
             {"amber_shard", "amethyst_shard"},
             {"obsidian_shard", "echo_shard"}, {"frost_crystal", "prismarine_crystals"}, {"icicle", "pointed_dripstone"},
@@ -91,7 +95,7 @@ public final class ModIconShots {
         });
         at(t += 10, () -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.options.guiScale().set(Integer.getInteger("winterworks.modiconshots.gui", 2));
+            mc.options.guiScale().set(Integer.getInteger("winterworks.modiconshots.gui", 3));
             mc.resizeDisplay();
             for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 6000",
                     "weather clear", "tp @s 0.5 -60 0.5 0 10"}) {
