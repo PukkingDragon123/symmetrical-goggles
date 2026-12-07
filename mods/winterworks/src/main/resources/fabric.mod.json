@@ -41,6 +41,7 @@
       "dev.lowpix.winterworks.test.SoulBullTests",
       "dev.lowpix.winterworks.test.HarvesterTests",
       "dev.lowpix.winterworks.test.JavelinTests",
+      "dev.lowpix.winterworks.test.FletchingTests",
       "dev.lowpix.winterworks.test.SpawnTests"
     ]
   },

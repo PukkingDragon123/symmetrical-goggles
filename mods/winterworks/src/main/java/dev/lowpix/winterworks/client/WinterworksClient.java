@@ -59,6 +59,7 @@ public final class WinterworksClient implements ClientModInitializer {
         dev.lowpix.winterworks.client.hex.HexClient.init();
         dev.lowpix.winterworks.client.curse.CurseClient.init();
         dev.lowpix.winterworks.client.nether.NetherClient.init();
+        dev.lowpix.winterworks.client.fletching.FletchingClient.init();   // ---- Feathers & Flight: the Fletching Table
         dev.lowpix.winterworks.client.end.EndWorldClient.init();
         dev.lowpix.winterworks.client.endmob.EndMobClient.init();
         dev.lowpix.winterworks.client.endgear.EndGearClient.init();
