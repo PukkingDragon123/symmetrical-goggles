@@ -17,7 +17,7 @@ public final class FletchingRegistry {
     /** Every fletched and golden arrow in flight (vanilla arrows stay vanilla). */
     public static final EntityType<FletchedArrow> FLETCHED_ARROW = Registry.register(BuiltInRegistries.ENTITY_TYPE,
             Winterworks.id("fletched_arrow"), EntityType.Builder.<FletchedArrow>of(FletchedArrow::new, MobCategory.MISC)
-                    .sized(0.5f, 0.5f).eyeHeight(0.13f).clientTrackingRange(6).updateInterval(20).build("fletched_arrow"));
+                    .sized(0.5f, 0.5f).eyeHeight(0.13f).clientTrackingRange(6).updateInterval(20).build(Winterworks.id("fletched_arrow").toString()));
 
     public static final MenuType<FletchingTableMenu> FLETCHING_TABLE = Registry.register(BuiltInRegistries.MENU,
             Winterworks.id("fletching_table"), new MenuType<>(FletchingTableMenu::new, FeatureFlags.VANILLA_SET));

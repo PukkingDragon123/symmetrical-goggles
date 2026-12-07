@@ -127,6 +127,7 @@ public final class FletchingShots {
             }
             player.getInventory().selected = 0;
         }));
+        at(t += 5, () -> cmd("gamemode survival"));   // the survival inventory (creative opens its own screen)
         at(t += 10, () -> {
             Minecraft mc = Minecraft.getInstance();
             mc.setScreen(new InventoryScreen(mc.player));
@@ -137,14 +138,19 @@ public final class FletchingShots {
             mouseX = 2;
             mouseY = 2;
             Minecraft.getInstance().setScreen(null);
+            cmd("gamemode creative");
         });
         at(t += 10, () -> shot("hotbar"));
         // ---- arrows in flight, slowed down
         at(t += 5, () -> {
-            cmd("fill 9 -60 -3 9 -55 14 minecraft:target");
-            cmd("fill -14 -61 -6 12 -61 18 minecraft:moss_block");
-            cmd("tp @s -1.5 -59 -3.5 -60 8");
+            cmd("fill 10 -60 -2 10 -55 12 minecraft:target");
+            cmd("fill -12 -60 11 10 -54 11 minecraft:spruce_planks");
+            cmd("tp @s 0.5 -59 -2.5 0 6");
             cmd("tick rate 5");
+            server((level, player) -> {
+                player.getInventory().selected = 8;
+                player.getInventory().setItem(8, ItemStack.EMPTY);
+            });
         });
         at(t += 10, () -> server((level, player) -> {
             int i = 0;
@@ -152,8 +158,8 @@ public final class FletchingShots {
                     new ArrowSpec(Head.FLINT, Fletching.GOLDEN), new ArrowSpec(Head.GOLD, Fletching.EAGLE),
                     new ArrowSpec(Head.FLINT, Fletching.PARROT, 0x2F5FD0), new ArrowSpec(Head.IRON, Fletching.PARROT, 0x5DBE2D)}) {
                 FletchedArrow a = new FletchedArrow(level, player, FletchingItems.arrow(spec, 1), null);
-                a.setPos(-8.0, -58.2 + 0.7 * i, 0.5 + 2.2 * i);
-                a.shoot(1, 0.08, -0.02 * i, 1.6f, 0f);
+                a.setPos(-9.0 - 1.5 * i, -58.4 + 0.35 * i, 3.5 + 1.3 * i);
+                a.shoot(1, 0.06, 0, 1.3f, 0f);
                 a.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
                 if (spec.fletching() == Fletching.PARROT) {
                     a.setCurve(i % 2 == 0 ? 1 : -1);

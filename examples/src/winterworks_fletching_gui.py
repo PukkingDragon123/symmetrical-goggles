@@ -257,7 +257,6 @@ def rack(im):
     # chalk marks where the head and vanes go
     for cxm in (41, 69, 116):
         fill(im, cxm, 27, 1, 3, "#c9b9a0")
-    fill(im, 116, 44, 18, 1, "#a99a84")
     # the ruler
     rx, ry, rw = 32, 18, 87
     fill(im, rx, ry, rw, 4, BRASS[2])
@@ -413,7 +412,7 @@ def shaft(ramp):
 
 HEAD_PAL = {
     "flint": ["#353a48", "#4b5161", "#666c7b", "#868c98", "#acb0b6", "#d6d5cf", "#f1efe8"],
-    "iron": ["#424957", "#5f6777", "#7f8795", "#a3a9b4", "#c6cad1", "#e4e6ea", "#ffffff"],
+    "iron": ["#363c49", "#4d5464", "#687080", "#87909e", "#aab1bc", "#d2d6dc", "#f3f5f7"],
     "gold": ["#6e320b", "#99500e", "#c97b18", "#eaa92b", "#f9cc52", "#feea98", "#fff9de"],
     "gunpowder": ["#5f261d", "#843a28", "#a6543a", "#c47450", "#dc9a70", "#ecbf98", "#f7dcc0"],
 }
@@ -425,8 +424,8 @@ def _profile(head):
     """Half-widths of the head per column (22 columns, the socket on the left)."""
     if head == "flint":      # a knapped leaf
         return [1.6] * 5 + [2.5, 3.6, 4.6, 5.4, 6.0, 6.4, 6.4, 6.1, 5.6, 5.0, 4.3, 3.6, 2.8, 2.1, 1.4, 0.8, 0.3]
-    if head == "iron":       # a long, heavy bodkin with a socket ring
-        return [2.1] * 6 + [2.6, 3.4, 4.0, 4.4, 4.5, 4.4, 4.1, 3.8, 3.4, 3.0, 2.6, 2.1, 1.6, 1.1, 0.7, 0.3]
+    if head == "iron":       # a long, heavy bodkin: a socket tube, a collar, a four-sided point
+        return [1.7] * 5 + [2.4, 3.1, 3.6, 3.8, 3.7, 3.4, 3.1, 2.8, 2.5, 2.2, 1.9, 1.6, 1.3, 1.0, 0.7, 0.4, 0.2]
     if head == "gold":       # a barbed broadhead
         return [1.6] * 4 + [7.6, 7.2, 6.6, 6.1, 5.6, 5.1, 4.6, 4.2, 3.8, 3.4, 3.0, 2.6, 2.2, 1.8, 1.4, 1.0, 0.6, 0.3]
     return [3.5] + [4.5] * 14 + [4.1, 3.5, 2.8, 2.1, 1.5, 0.9, 0.4]   # a paper cartridge with a powder cone
@@ -472,15 +471,18 @@ def head_sprite(head):
             if inside(x, y) and inside(x + 1, y):
                 im.putpixel((x, y), t[2] if y < 8 else t[0])
                 im.putpixel((x + 1, y), t[4] if y < 8 else t[2])
-    if head == "iron":                                               # a socket ring and a second, softer bevel line
-        for y in range(5, 12):
+    if head == "iron":                                               # the collar, then lit and shaded facets
+        for y in range(h):
             if inside(5, y):
-                im.putpixel((5, y), t[5] if y < 8 else t[1])
+                im.putpixel((5, y), t[5] if y < 8 else t[2] if y == 8 else t[0])
             if inside(4, y):
-                im.putpixel((4, y), t[1])
-        for x in range(8, 18):
-            if inside(x, 6):
-                im.putpixel((x, 6), t[5] if x % 4 else t[6])
+                im.putpixel((4, y), t[2] if y < 8 else t[0])
+        for x in range(7, w):
+            for y in range(h):
+                if inside(x, y) and inside(x, y - 1) and inside(x, y + 1):
+                    dy = y - 8
+                    im.putpixel((x, y), t[6] if dy == 0 else t[4] if dy == -1 else t[3] if dy < 0 else
+                                t[1] if dy == 1 else t[0] if dy >= 3 else t[1])
     if head == "gold":                                               # shine on the barbs, a fuller (groove)
         for (x, y) in ((4, 1), (5, 2), (4, 15)):
             if inside(x, y):
@@ -503,13 +505,13 @@ def head_sprite(head):
         for (x, y, c) in ((6, 3, "#6a646c"), (6, 2, "#6a646c"), (7, 1, "#6a646c"), (8, 0, "#ff7a3a"),
                           (9, 0, "#ffd36a")):
             im.putpixel((x, y), C(c))
-    else:                                                            # sinew lashing the socket to the shaft
+    else:                                                            # sinew wrapped round the socket, turn by turn
         for x in range(0, 4):
-            for y in range(5, 12):
-                if abs(y - 8) <= 2:
-                    stripe = (x + y) % 2 == 0
-                    im.putpixel((x, y), C(SINEW[3] if y < 8 and stripe else SINEW[2] if stripe else
-                                          SINEW[1] if y <= 8 else SINEW[0]))
+            for y in range(6, 11):
+                turn = x % 2 == 0
+                dy = y - 8
+                im.putpixel((x, y), C((SINEW[3] if dy < 0 else SINEW[2] if dy == 0 else SINEW[1]) if turn
+                                      else (SINEW[1] if dy <= 0 else SINEW[0])))
     return im
 
 

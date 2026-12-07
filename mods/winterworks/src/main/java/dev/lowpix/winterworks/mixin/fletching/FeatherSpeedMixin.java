@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 abstract class FeatherSpeedMixin {
     @ModifyArg(method = "shoot", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerLevel;addFreshEntity(Lnet/minecraft/world/entity/Entity;)Z"))
-    private Entity ww$featherSpeed(Entity projectile, @Local(argsOnly = true) LivingEntity shooter) {
+    private Entity ww$featherSpeed(Entity projectile, @Local(argsOnly = true, ordinal = 0) LivingEntity shooter) {
         if (shooter instanceof Player && (projectile.getClass() == Arrow.class || projectile.getClass() == SpectralArrow.class)) {
             float k = ArrowSpec.PLAIN.speed();
             projectile.setDeltaMovement(projectile.getDeltaMovement().scale(k));

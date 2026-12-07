@@ -308,7 +308,7 @@ public class FletchingTableScreen extends AbstractContainerScreen<FletchingTable
         int coat = coatOf(rack);
         if (menu.rackMode() == FletchingRecipes.Mode.TIP) {   // a finished arrow slides in to be dipped
             int dx = t < 0.25f ? Math.round(-(1f - easeOut(t / 0.25f)) * 80) : 0;
-            float coatA = coat == -1 ? 0f : Mth.clamp((t - DRIP_LAND) / 0.08f, 0f, 1f) * 0.65f;
+            float coatA = coat == -1 ? 0f : Mth.clamp((t - DRIP_LAND) / 0.08f, 0f, 1f) * 0.5f;
             g.enableScissor(x + FletchingGui.RACK.x() + 1, y + 16, x + FletchingGui.RACK.x() + FletchingGui.RACK.w() - 1, y + 52);
             drawArrow(g, x + dx, y, spec, coat, 0, 0, FletchingGui.VANE_W, true, 1f, coatA);
             g.disableScissor();
@@ -329,7 +329,7 @@ public class FletchingTableScreen extends AbstractContainerScreen<FletchingTable
         }
         int vanes = t < HEAD_END ? 0 : t < VANES_END ? Math.round(FletchingGui.VANE_W * easeOut((t - HEAD_END) / (VANES_END - HEAD_END)))
                 : FletchingGui.VANE_W;
-        float coatA = coat == -1 ? 0f : Mth.clamp((t - DRIP_LAND) / (COAT_END - DRIP_LAND), 0f, 1f) * 0.65f;
+        float coatA = coat == -1 ? 0f : Mth.clamp((t - DRIP_LAND) / (COAT_END - DRIP_LAND), 0f, 1f) * 0.5f;
         g.enableScissor(x + FletchingGui.RACK.x() + 1, y + 10, x + FletchingGui.RACK.x() + FletchingGui.RACK.w() - 1, y + 52);
         drawArrow(g, x + dx, y, spec, coat, headDy, 0, vanes, headDy != Integer.MIN_VALUE, 1f, coatA);
         g.disableScissor();
