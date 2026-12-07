@@ -135,7 +135,22 @@ ICONS["heavy_shears"] = spec([
     "leather": {"base": "#7a4c2c", "steps": 6, "hue_shift": 14, "texture": "leather"},
     "brass": {"base": "#d8aa48", "steps": 6, "hue_shift": 20, "spec": 1.0}}, seed=19)
 
-# (the Icebreaker Horn's icon is drawn by winterworks_blocks16.py, round 5)
+# ---------------------------------------------------------------- Icebreaker horn: the Icebreaker's great curved horn,
+# icy blue-white with growth rings, sheared flat at the base
+ICONS["icebreaker_horn"] = spec([
+    {"type": "stroke", "points": [[6, 26], [10, 20], [15, 15], [21, 10], [26, 7], [29, 4]],
+     "width": [6.0, 5.4, 4.6, 3.4, 2.2, 0.8], "material": "horn", "form": "cylinder", "part": "horn"},
+    {"type": "stroke", "points": [[7.5, 18.5], [12, 22]], "width": 0.9, "material": "ring", "form": "flat",
+     "part": "ring1", "z": 2, "clip": ["horn"]},
+    {"type": "stroke", "points": [[12.5, 13], [17, 17]], "width": 0.9, "material": "ring", "form": "flat",
+     "part": "ring2", "z": 2, "clip": ["horn"]},
+    {"type": "stroke", "points": [[18.5, 8.5], [22, 12]], "width": 0.8, "material": "ring", "form": "flat",
+     "part": "ring3", "z": 2, "clip": ["horn"]},
+    {"type": "ellipse", "center": [6, 26], "radii": [3.2, 2.4], "angle": -35, "material": "cut", "form": "flat",
+     "part": "cut", "z": 3},
+], {"horn": {"base": "#d4d8e2", "steps": 8, "hue_shift": 22, "contrast": 1.4, "spec": 0.7, "texture": "stone"},
+    "ring": {"base": "#8a98b0", "steps": 3},
+    "cut": {"base": "#cfe2ee", "steps": 4}}, seed=23)
 
 # ---------------------------------------------------------------- shared materials of the cold set
 FUR = {"base": "#eeebe6", "steps": 7, "hue_shift": 24, "contrast": 1.3, "texture": "fur"}
@@ -535,7 +550,8 @@ ICONS["amberwood_bloom"] = spec([
 ], {"stem": {"base": "#7a8c5c", "steps": 6, "hue_shift": 16, "contrast": 1.3, "texture": "organic"},
     "petal": {"ramp": ["#b89a80", "#d8c0a6", "#efe0cc", "#fff4e6", "#ffffff"]}}, seed=139)
 
-SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "obsidian_shard", "monolith_eye", "heavy_shears"]
+SAMPLE = ["fur_coat", "amber_shard", "frost_crystal", "raw_anglerfish", "obsidian_shard", "monolith_eye", "heavy_shears",
+          "icebreaker_horn"]
 
 
 # ====================================================================== output

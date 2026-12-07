@@ -39,9 +39,6 @@ class Blocks16Test(unittest.TestCase):
             self.assertLessEqual(len(colours), 16, name)
             self.assertFalse(any(max(p[:3]) < 8 for p in frame.getdata() if p[3]), f"{name}: no black pixels")
 
-    def test_the_icebreaker_horn_icon_matches(self):
-        self.assertTrue(same(self.b16.icebreaker_horn_icon().image(), ASSETS / "textures/item/icebreaker_horn.png"))
-
     def test_models_are_legal_and_committed(self):
         from mc_blockmodel import Resources
         res = Resources([str(ASSETS.parents[1])])
