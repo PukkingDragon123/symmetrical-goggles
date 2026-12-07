@@ -1657,6 +1657,8 @@ def write_all():
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)
     for rel, body in sorted(JSON.items()):
+        if rel.removesuffix(".mcmeta") in OWNED:   # an animation of a texture that is no longer ours to write
+            continue
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         dst.write_text(json.dumps(body, indent=2) + "\n")

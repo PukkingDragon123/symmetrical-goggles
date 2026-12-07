@@ -1,8 +1,8 @@
-"""Data for the gear (docs/END_UPDATE.md sections 9, 11-13): End Glider, Obsidian Shield, Monolith Wand, petrification,
-Dragon Egg cracking, Dragonling. Called by gen_data.py with ctx = gen_data.Ctx.
+"""Data for the gear (docs/END_UPDATE.md sections 11-13 and 18): End Glider, Monolith Bulwark, Monolith Wand,
+petrification, Dragon Egg cracking, Dragonling. Called by gen_data.py with ctx = gen_data.Ctx.
 
 Item models (the glider is 3D everywhere, drawn by client.endgear's BuiltinItemRenderer with identity transforms; the
-shield's and the wand's are in data_weapons.py with the other weapons), the cracked Dragon Egg item models and the
+Bulwark's and the wand's are in data_weapons.py with the other weapons), the cracked Dragon Egg item models and the
 override on minecraft:dragon_egg, recipes, the petrify_immune entity tag, enchantability tags, placeholder sounds for
 any gear event sounds.json doesn't map yet, and lang/end_gear.json.
 """
@@ -21,8 +21,8 @@ PLACEHOLDER_SOUNDS = {
     "item.end_glider.empty": ([("block/beacon/deactivate", 1.4), ("block/respawn_anchor/deplete1", 1.5)], "Glider runs flat"),
     "item.end_glider.recharge": ([("block/beacon/activate", 1.7), ("block/amethyst/resonate3", 1.3)], "Glider charges"),
     "item.end_glider.boost": ([("fireworks/launch1", 0.8), ("mob/breeze/shoot", 0.7)], "Glider boosts"),
-    "item.obsidian_shield.reflect": ([("random/anvil_land", 1.6), ("random/glass1", 0.6)], "Shield reflects"),
-    "item.obsidian_shield.shockwave": ([("random/explode1", 1.4), ("mob/warden/sonic_boom1", 1.6)], "Shield shockwave"),
+    "item.monolith_bulwark.reflect": ([("random/anvil_land", 1.6), ("random/glass1", 0.6)], "Shield reflects"),
+    "item.monolith_bulwark.shockwave": ([("random/explode1", 1.4), ("mob/warden/sonic_boom1", 1.6)], "Shield shockwave"),
     "item.monolith_wand.petrify": ([("block/beacon/power1", 1.6), ("mob/evocation_illager/cast1", 0.6)], "Wand petrifies"),
     "effect.petrified.encase": ([("dig/stone1", 0.5), ("dig/stone2", 0.55), ("block/respawn_anchor/charge1", 0.6)],
                                 "Encased in obsidian"),
@@ -60,7 +60,7 @@ def item_models(ctx):
     def item(name, obj):
         ctx.write(os.path.join(models, name + ".json"), obj)
 
-    # (the Obsidian Shield's and the Monolith Wand's item models: data_weapons.py)
+    # (the Monolith Bulwark's and the Monolith Wand's item models: data_weapons.py)
     item("end_glider", {"parent": "minecraft:builtin/entity", "gui_light": "front",
                         "textures": {"particle": "minecraft:item/phantom_membrane"}, "display": IDENTITY})
     item("dragonling_spawn_egg", {"parent": "minecraft:item/template_spawn_egg"})
@@ -81,15 +81,12 @@ def recipe(ctx, name, pattern, key):
 
 def recipes(ctx):
     M = ctx.M
-    recipe(ctx, "obsidian_shield", ["SIS", "SSS", " S "], {"S": f"{M}:obsidian_shard", "I": "minecraft:iron_ingot"})
-    # the Monolith Brute's plates (section 17): a second way to the Obsidian Shield, and its upgrade, the Bulwark
-    ctx.write(os.path.join(ctx.D, M, "recipe", "obsidian_shield_from_plates.json"), {
-        "type": "minecraft:crafting_shaped", "category": "equipment", "pattern": ["SPS", "SPS", " S "],
-        "key": {"S": {"item": f"{M}:obsidian_shard"}, "P": {"item": f"{M}:monolith_plate"}},
-        "result": {"id": f"{M}:obsidian_shield", "count": 1}})
+    # the Monolith Bulwark (section 18): a vanilla shield, the Monolith Crest (only the Monolith drops it) and a Monolith
+    # Plate in a smithing table. It starts at full End Power: the shield's wear and banner don't carry over
+    # (mixin.endgear.EndGearSmithingMixin).
     ctx.write(os.path.join(ctx.D, M, "recipe", "monolith_bulwark_smithing.json"), {
         "type": "minecraft:smithing_transform", "template": {"item": f"{M}:monolith_crest"},
-        "base": {"item": f"{M}:obsidian_shield"}, "addition": {"item": f"{M}:monolith_plate"},
+        "base": {"item": "minecraft:shield"}, "addition": {"item": f"{M}:monolith_plate"},
         "result": {"id": f"{M}:monolith_bulwark", "count": 1}})
     recipe(ctx, "monolith_wand", [" E ", "OCO", " R "], {"E": f"{M}:monolith_eye", "O": "minecraft:obsidian",
                                                           "C": f"{M}:meteorite_core", "R": f"{M}:void_rod"})
@@ -127,11 +124,9 @@ def placeholder_sounds(ctx):
 
 def lang(ctx, subtitles):
     L = {
-        "item.winterworks.obsidian_shield": "Obsidian Shield",
-        "item.winterworks.obsidian_shield.tip": "Throws half of every blocked hit back at the attacker",
-        "item.winterworks.obsidian_shield.tip2": "Sneak as you raise it: a knockback shockwave (5 s cooldown)",
         "item.winterworks.monolith_bulwark": "Monolith Bulwark",
         "item.winterworks.monolith_bulwark.tip": "A tower shield: it stops blows from wider round you",
+        "item.winterworks.monolith_bulwark.reflect": "Throws half of every blocked hit back at the attacker",
         "item.winterworks.monolith_bulwark.tip2": "Sneak as you raise it: a mighty shockwave (5 s cooldown)",
         "item.winterworks.monolith_wand": "Monolith Wand",
         "item.winterworks.monolith_wand.tip": "Petrifies a creature in obsidian for 8 s. Bosses resist",
@@ -149,7 +144,6 @@ def lang(ctx, subtitles):
         "item.winterworks.end_power.depleted": "Depleted",
         "item.winterworks.end_power.depleted2": "Its power is spent: useless until repaired",
         "item.winterworks.end_power.recharge": "Recharges slowly in the End, fast under an eclipse; End Bulbs top it up",
-        "item.winterworks.obsidian_shield.repair": "Repair: Obsidian Shards (+25%) or Monolith Plates (+50%), in an anvil or clicked onto it",
         "item.winterworks.monolith_bulwark.repair": "Repair: Obsidian Shards (+25%) or Monolith Plates (+50%), in an anvil or clicked onto it",
         "item.winterworks.monolith_wand.repair": "Repair: a Monolith Eye (full power), in an anvil or clicked onto it",
         "item.winterworks.end_glider.repair": "Repair: Enderfly Wings (+25% each), in an anvil or clicked onto it",

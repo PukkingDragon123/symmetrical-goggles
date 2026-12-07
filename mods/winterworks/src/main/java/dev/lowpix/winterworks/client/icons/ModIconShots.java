@@ -3,6 +3,8 @@ package dev.lowpix.winterworks.client.icons;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.hex.HexComponents;
 import dev.lowpix.winterworks.mixin.client.icons.CreativeScreenAccessor;
+import dev.lowpix.winterworks.endmob.EndBloomBlock;
+import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEffects;
 import dev.lowpix.winterworks.registry.EndItems;
 import dev.lowpix.winterworks.registry.WWItems;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
@@ -42,8 +45,9 @@ import net.minecraft.world.phys.Vec3;
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client
  * makes a flat creative world, shoots every page of every Winterworks creative tab, then opens chests holding each of our
  * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs; the
- * weapons, shields and elixirs show their 3D models), saves screenshots/winterworks_modicons_*.png and quits (the
- * committed ones are docs/screenshots/icons_mc_*.png). GUI scale 3 (-Dwinterworks.modiconshots.gui=n), where each
+ * weapons, the Bulwark and the elixirs show their 3D models), then the End Bulb close up (in the hand, dropped on End
+ * Stone between two End Blooms; shot "end_bulb", unless only some pairs are asked for), saves
+ * screenshots/winterworks_modicons_*.png and quits (the committed ones are docs/screenshots/icons_mc_*.png). GUI scale 3 (-Dwinterworks.modiconshots.gui=n), where each
  * 16 x 16 icon pixel is 3 x 3 screen pixels; -Dwinterworks.modiconshots.pairs=ours:vanilla,... (ours=vanilla when the
  * ids carry a namespace) shoots only those pairs. An id may end in "+n" (that many egg cracks), "@enchantment" (stored
  * on a book: a curse or a sin shows our cursed books) or "#sin" / "#hidden" (a hexed book's tier).
@@ -60,10 +64,8 @@ public final class ModIconShots {
             {"stew_of_eclipse", "beetroot_soup"}, {"end_bulb", "chorus_fruit"},
             {"polar_bear_fur", "rabbit_hide"}, {"fur_coat", "leather_chestplate"}, {"fur_hood", "leather_helmet"},
             {"fur_leggings", "leather_leggings"}, {"fur_boots", "leather_boots"},
-            {"iron_soul_bull_armor", "iron_horse_armor"}, {"golden_soul_bull_armor", "golden_horse_armor"},
-            {"diamond_soul_bull_armor", "diamond_horse_armor"},
             {"hexed_book", "enchanted_book"}, {"hexed_book#sin", "enchanted_book"},
-            {"hexed_book#hidden", "enchanted_book"}, {"minecraft:enchanted_book@minecraft:binding_curse", "book"},
+            {"hexed_book#hidden", "enchanted_book"}, {"minecraft:enchanted_book@minecraft:binding_curse", "enchanted_book"},
             {"minecraft:enchanted_book@winterworks:greed", "enchanted_book"},
             {"wither_bone", "bone"}, {"mauler_fang", "pointed_dripstone"},
             {"amber_shard", "amethyst_shard"},
@@ -74,7 +76,7 @@ public final class ModIconShots {
             {"amberwood_bloom", "torchflower"}, {"gilded_binding", "lead"}, {"withered_spearhead", "flint"},
             // 3D in the slot
             {"fang_dagger", "iron_sword"}, {"withered_javelin", "trident"}, {"monolith_wand", "blaze_rod"},
-            {"obsidian_shield", "shield"}, {"monolith_bulwark", "shield"},
+            {"monolith_bulwark", "shield"},
             {"snowball_launcher", "crossbow"}, {"end_glider", "elytra"}, {"soul_elixir", "honey_bottle"},
             {"elixir_of_greed", "potion"},
     };
@@ -154,7 +156,41 @@ public final class ModIconShots {
             at(t += 40, () -> shot("pairs_" + n));   // time for the chest and inventory to sync, even under load
         }
         at(t += 5, () -> Minecraft.getInstance().setScreen(null));
+        if (only.isEmpty() || only.contains("end_bulb")) {
+            t = endBulb(t);
+        }
         at(t += 5, () -> Minecraft.getInstance().stop());
+    }
+
+    /** The End Bulb close up: held, and dropped on End Stone between a closed and an open End Bloom (its plant). */
+    private static int endBulb(int t) {
+        at(t += 5, () -> {
+            cmd("gamerule randomTickSpeed 0");
+            server((level, player) -> {
+                if (level.getBlockEntity(CHEST) instanceof ChestBlockEntity chest) {
+                    chest.clearContent();   // or breaking the chest spills the last pairs over the scene
+                }
+                level.setBlock(CHEST, Blocks.AIR.defaultBlockState(), 3);
+                player.getInventory().clearContent();
+                player.getInventory().setItem(0, new ItemStack(EndItems.END_BULB));
+                for (int x = -2; x <= 3; x++) {
+                    for (int z = 1; z <= 4; z++) {
+                        level.setBlock(new BlockPos(x, -61, z), Blocks.END_STONE.defaultBlockState(), 3);
+                    }
+                }
+                level.setBlock(new BlockPos(-1, -60, 2), EndBlocks.END_BLOOM.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(1, -60, 2), EndBlocks.END_BLOOM.defaultBlockState().setValue(EndBloomBlock.OPEN, true), 3);
+                ItemEntity drop = new ItemEntity(level, 0.5, -60.0, 1.5, new ItemStack(EndItems.END_BULB), 0, 0, 0);
+                drop.setPickUpDelay(Short.MAX_VALUE);   // never picked up
+                drop.setUnlimitedLifetime();
+                level.addFreshEntity(drop);
+            });
+            cmd("tp @s 0.5 -60 0.3 0 38");
+        });
+        at(t += 30, () -> Minecraft.getInstance().options.fov().set(50));   // the GUI stays: the hotbar and the hand
+        at(t += 10, () -> shot("end_bulb"));
+        at(t += 2, () -> Minecraft.getInstance().options.fov().set(70));
+        return t;
     }
 
     /** Open the creative inventory on a tab and shoot each page of it. */

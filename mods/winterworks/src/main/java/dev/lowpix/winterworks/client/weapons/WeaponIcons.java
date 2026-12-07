@@ -33,7 +33,6 @@ public final class WeaponIcons {
     public static final ResourceLocation FANG_DAGGER = icon("fang_dagger");
     public static final ResourceLocation WITHERED_JAVELIN = icon("withered_javelin");
     public static final ResourceLocation MONOLITH_WAND = icon("monolith_wand");
-    public static final ResourceLocation OBSIDIAN_SHIELD = icon("obsidian_shield");
     public static final ResourceLocation MONOLITH_BULWARK = icon("monolith_bulwark");
     public static final ResourceLocation SNOWBALL_LAUNCHER = icon("snowball_launcher");
 
@@ -73,8 +72,8 @@ public final class WeaponIcons {
     }
 
     static void init() {
-        ModelLoadingPlugin.register(ctx -> ctx.addModels(FANG_DAGGER, WITHERED_JAVELIN, MONOLITH_WAND, OBSIDIAN_SHIELD,
-                MONOLITH_BULWARK, SNOWBALL_LAUNCHER));
+        ModelLoadingPlugin.register(ctx -> ctx.addModels(FANG_DAGGER, WITHERED_JAVELIN, MONOLITH_WAND, MONOLITH_BULWARK,
+                SNOWBALL_LAUNCHER));
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {

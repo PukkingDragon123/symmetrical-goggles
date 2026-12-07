@@ -9,8 +9,5 @@
   "message.winterworks.soul_bull.ram_weak": "Not enough soul energy to ram",
   "message.winterworks.soul_bull.rises": "The Soul Bull rises",
   "message.winterworks.soul_bull.elixir_full": "Its soul fire is already full",
-  "message.winterworks.soul_bull.soul_low": "Its soul fire gutters low: feed it soul",
-  "item.winterworks.iron_soul_bull_armor": "Iron Soul Bull Armor",
-  "item.winterworks.golden_soul_bull_armor": "Golden Soul Bull Armor",
-  "item.winterworks.diamond_soul_bull_armor": "Diamond Soul Bull Armor"
+  "message.winterworks.soul_bull.soul_low": "Its soul fire gutters low: feed it soul"
 }

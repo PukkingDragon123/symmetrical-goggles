@@ -7,7 +7,11 @@ inside an outline). So this file starts from vanilla's own item art, measured, a
 that the icon script and the tests check.
 
 Vanilla was studied for technique and proportion only. No Mojang pixel is copied, traced or recoloured into our
-textures; the study sheets live in the scratchpad and are never committed.
+textures; the study sheets live in the scratchpad and are never committed. A few items are vanilla's own icon on
+purpose, recoloured by the game itself as it builds its texture atlas (the `paletted_permutations` source, as vanilla
+does for armour trims): the Amberwood wood set (oak), the cursed and hexed books (the enchanted book) and the Wither
+Bone (the bone). For those we ship only palette strips and a small mark of our own layered on top (the books' glowing
+emblems, the bone's soul cracks), never Mojang's pixels (examples/src/winterworks_vanilla_icons.py).
 
 ## Sources
 
@@ -57,10 +61,9 @@ Measured on the vanilla items (16 x 16, one frame):
    grain, horn growth ridges, bone with a knob at each end, stone as cobbles, metal with a bright edge and a specular
    pixel, glass as an outline with glints. No flat runs, no single-pixel noise, no dithering, no sawtooth or zigzag
    edges, no randomness anywhere.
-7. **Vanilla's exceptions are ours too.** Books keep vanilla's book silhouette, white pages low and right (so their
-   lightest pixels sit low and their lit edge is the dark cover); glass bottles and flasks are hollow, so their
-   "outline" is the glass itself and the empty neck counts as edge. Those two families are excused the rules vanilla's
-   own books and bottles break, and nothing else is.
+7. **Vanilla's exceptions are ours too.** Glass bottles and flasks are hollow, so their "outline" is the glass
+   itself and the empty neck counts as edge. That family is excused the rules vanilla's own bottles break, and nothing
+   else is. (The books are no longer drawn: they are vanilla's enchanted book recoloured, above.)
 
 ## How the rules are checked
 
@@ -71,15 +74,14 @@ Measured on the vanilla items (16 x 16, one frame):
 colours 4-18 · fill 0.13-0.66 · span 8-16 px · outline >= 0.5 · lit edge >= +2 · flat <= 0.22 · highlight <= 2.5 rows below centre
 ```
 
-Against the 51 vanilla items our icons were studied beside, 36 pass every rule (the near-black check aside, which
-vanilla does not keep). The 15 that don't are the families above and the thinnest items: book and enchanted book (lit
-edge, highlight, the enchanted book's 19 colours), glass bottle and potion (hollow: outline, lit edge), the three horse
-armours (their dark saddle pulls the inside's mean down, so the outline does not count as darker), feather, string and
-pointed dripstone (one or two pixels wide), leather helmet and boots (lit edge about 0), goat horn and the crossbow
-(outline 0.34 and 0.48), and the dandelion (fill 0.12).
+Against the 45 vanilla items our icons were studied beside, 35 pass every rule (the near-black check aside, which
+vanilla does not keep). The 10 that don't are the bottles and the thinnest items: glass bottle and potion (hollow:
+outline, lit edge), feather, string and pointed dripstone (one or two pixels wide), leather helmet and boots (lit edge
+about 0), goat horn and the crossbow (outline 0.34 and 0.48), and the dandelion (fill 0.12). (Vanilla's books, with
+the enchanted book's 19 colours, and its horse armour fail too; we no longer draw either.)
 
-Ours: every frame of every icon passes `problems`, except that the five books are excused `lit_edge` and
-`highlight_y`, and the four flasks `outline` and `lit_edge` (the vanilla precedents above). tests/test_winterworks_icons.py
+Ours: every frame of every icon passes `problems`, except that the four flasks are excused `outline` and `lit_edge`
+(the vanilla precedent above). tests/test_winterworks_icons.py
 (`Icons16Test`) runs all of it: the rules, the colour range, at most two single-pixel specks an icon, the near-black
 check, the committed PNGs and .mcmeta equal to what the script draws, no randomness, and that the rules still pass at
 least 65 % of the vanilla study set when the game's jar is in the Gradle cache.
@@ -87,7 +89,8 @@ least 65 % of the vanilla study set when the game's jar is in the Gradle cache.
 ## Workflow
 
 ```
-python examples/src/winterworks_icons16.py                       # write every icon (and the books' .mcmeta)
+python examples/src/winterworks_icons16.py                       # write every icon
+python examples/src/winterworks_vanilla_icons.py                 # the recoloured ones: palettes, marks (the books' emblems), models
 python examples/src/winterworks_icons16.py --no-write --only wither_bone --compare $SCRATCH   # beside vanilla, 8x and 1x
 python examples/src/winterworks_icons16.py --no-write --preview $SCRATCH                    # the whole set at 8x
 ```

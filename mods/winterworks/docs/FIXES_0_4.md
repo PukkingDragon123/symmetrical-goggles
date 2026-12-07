@@ -229,11 +229,11 @@ contract for the Java side.
 * **Riding burns soul** (round 3): a ridden bull loses soul energy all the time, faster on the move: standing still a
   full bar lasts about 90 s, walking or galloping about 50 s (1.8x), charging, ramming or pinning about 20 s (4.5x, on top
   of the ram's own cost). It never drains below 5% (the rider is warned once: "Its soul fire gutters low").
-* **Soul Bull armour** (round 3): Iron, Golden and Diamond Soul Bull Armor (armour 5, 7, 11), shapeless from the
-  matching horse armour and two Wither Bones; vanilla horse armour still fits and looks the same. Worn, it is riveted
-  plate in vanilla horse armour's shading language (a chanfron with a ridge, a crinet of lames, a peytral, upright flank
-  lames and a crupper: examples/src/soul_bull.py "armour variants"); the icons are 16 x 16 originals in the manner of
-  vanilla's horse armour icons (examples/src/soul_bull_armor_icons.py).
+* **Its armour** (round 3): vanilla's iron, golden and diamond horse armour (armour 5, 7, 11). Worn, it is drawn as
+  riveted plate cut to the bull in vanilla horse armour's shading language (a chanfron with a ridge, a crinet of lames,
+  a peytral, upright flank lames and a crupper: examples/src/soul_bull.py "armour variants"). Round 3 also added
+  separate Iron, Golden and Diamond Soul Bull Armor items; they were removed again (ROUND_2.md section 13), and old
+  saves' pieces load as the matching horse armour.
 * **Armoured variant**: blackened, gilded blackstone plates bolted to its bones (more armour, +50% health). Armoured
   bulls are seen with **piglins**: round bastion remnants and in Hex Fortress pens (sometimes a piglin or brute rides
   one). The **unarmoured** wild bulls of the Soul Sand Valleys are the ones **Wither Skeletons** ride. The bones of every Soul Bull are the colour of

@@ -1,5 +1,7 @@
 package dev.lowpix.winterworks.endgear;
 
+import dev.lowpix.winterworks.RegistryAliases;
+import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.end.Petrify;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -12,6 +14,8 @@ import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
@@ -19,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * The Living End's gear (docs/END_UPDATE.md sections 9, 11-13): wiring for the Obsidian Shield, the Monolith Wand and
+ * The Living End's gear (docs/END_UPDATE.md sections 11-13 and 18): wiring for the Monolith Bulwark, the Monolith Wand and
  * petrification, the End Glider, Dragon Egg cracking and the Dragonling. The behaviour lives in the classes named.
  */
 public final class EndGearFeature {
@@ -49,8 +53,10 @@ public final class EndGearFeature {
             return Petrify.isFrozen(player) ? InteractionResultHolder.fail(stack) : InteractionResultHolder.pass(stack);
         });
 
-        // the shield's reflection, the glider's wear
-        ServerLivingEntityEvents.AFTER_DAMAGE.register(ObsidianShieldItem::afterDamage);
+        // the Bulwark's reflection, the glider's wear
+        ServerLivingEntityEvents.AFTER_DAMAGE.register(MonolithBulwarkItem::afterDamage);
+        // the Obsidian Shield is gone (the Bulwark is made from a vanilla shield): old saves' shields load as vanilla's
+        RegistryAliases.add(Registries.ITEM, Winterworks.id("obsidian_shield"), ResourceLocation.withDefaultNamespace("shield"));
         ServerTickEvents.END_SERVER_TICK.register(EndGlider::serverTick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> EndGlider.forget(handler.player));
     }

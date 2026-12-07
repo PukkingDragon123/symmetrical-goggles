@@ -5,9 +5,11 @@
     python examples/src/winterworks_vanilla_icons.py --preview DIR   # also simulate the icons against the game's
                                                                      # own textures (Gradle cache) into DIR, to study
 
-The user's rules: only the Amberwood wood set, which IS vanilla's oak set in another wood, keeps vanilla's icons and
-door and trapdoor textures recoloured as the game builds its block/item atlas (so no Mojang pixel ships in our jar);
-every other icon is an original 16 x 16 design drawn to Mojang's item conventions (examples/src/winterworks_icons16.py,
+The user's rules: only true variants of a vanilla item keep vanilla's icon, recoloured as the game builds its
+block/item atlas (so no Mojang pixel ships in our jar): the Amberwood wood set (vanilla's oak set in another wood, with
+its door and trapdoor textures), the cursed and hexed books (vanilla's enchanted book, each kind its own cover and
+ribbon, with a small emblem of ours on top) and the Wither Bone (vanilla's bone, charred, with our soul cracks on top).
+Every other icon is an original 16 x 16 design drawn to Mojang's item conventions (examples/src/winterworks_icons16.py,
 mods/winterworks/docs/ICON_STYLE.md), and block items show their 3D block models (`THREE_D` here). Vanilla's own `paletted_permutations` atlas source does the recolouring (the source armour
 trims use; assets/minecraft/atlases/blocks.json): for every texture of a *family* it reads a palette key (a strip of the
 vanilla colours we recolour) and, per permutation, our palette strip of the same length, and adds the sprite
@@ -15,7 +17,7 @@ vanilla colours we recolour) and, per permutation, our palette strip of the same
 swapped for ours; colours not in the key (a chest's, a chain's, a hinge's) stay vanilla. The key strips hold only
 colour values; our strips are ours. Our palettes are hue-shifted ramps mapped by luminance (`Ramp`), so vanilla's
 shading, outline and light direction survive. The cracked dragon eggs are vanilla's 3D egg with our cracks composited
-over its texture (`winterworks:overlay`, client icons.OverlaySource). `MARKS` and `REDRAWN` are empty now.
+over its texture (`winterworks:overlay`, client icons.OverlaySource). `REDRAWN` is empty now.
 
 This script owns textures/palette/icons, textures/item/icon_marks and textures/icon_marks, and in
 assets/minecraft/atlases/blocks.json only the entries whose palette keys live in palette/icons (plus the eggs' overlay):
@@ -58,6 +60,9 @@ VANILLA = {
     "block/oak_door_top": "513d24 67502c 7e6237 6f6f6f 6b6f7a 967441 a6824d 808b95 b58d50 b8945f",
     "block/oak_door_bottom": "513d24 67502c 7e6237 6b6f7a 967441 a6824d 808b95 b58d50 b8945f",
     "block/oak_trapdoor": "4a3c20 625029 735d31 8b7141 9c794a b38c51",
+    "item/enchanted_book": "161005 312104 611414 44250a 6c1717 443310 522e10 543e13 892120 9d1b37 c51339 654b17 "
+                           "a42c2b 5b5b5b 999999 d4961a d3a216 b7b7b7 d6d6d6",
+    "item/bone": "7b7e6b cbc6a5 e8e5d2 fcfbed fffffd",
 }
 
 
@@ -178,10 +183,47 @@ def union(textures, keep=""):
     return out
 
 
+# the books: vanilla's enchanted book, its brown cover (7 tones, the outline included, re-toned by brightness through 5
+# anchors), its red ribbon (6 tones, mapped one for one: the dark end over the top, the bright body, the lower end
+# over the pages) and its gold clasp (2 tones, for the cursed books silver); the grey pages stay vanilla's
+BOOK = "item/enchanted_book"
+BOOK_COVER = "161005 312104 44250a 443310 522e10 543e13 654b17"
+BOOK_ANCHORS = "161005 312104 44250a 543e13 654b17"
+BOOK_RIBBON = "611414 6c1717 892120 9d1b37 c51339 a42c2b"
+BOOK_CLASP = "d4961a d3a216"
+
+
+def book(cover, ribbon, clasp=""):
+    """A book's palette: `cover` 5 tones (dark -> light; the darkest are the outline, so never near-black),
+    `ribbon` 6 tones in BOOK_RIBBON's order, `clasp` 2 (or vanilla's gold)."""
+    groups = [Ramp(BOOK_COVER, BOOK_ANCHORS, cover),
+              Pairs([f"{k}:{v}" for k, v in zip(cols(BOOK_RIBBON), cols(ribbon))])]
+    if clasp:
+        groups.append(Pairs([f"{k}:{v}" for k, v in zip(cols(BOOK_CLASP), cols(clasp))]))
+    return groups
+
+
 FAMILIES = [
     # ---------------------------------------------------------------- the Amberwood wood set (vanilla's oak in amber)
     Family("oak", OAK_TEXTURES, {
         "amberwood": [Ramp(union(OAK_TEXTURES, OAK_KEEP), cols(OAK_WOOD), cols(AMBER_WOOD))]}),
+    # ---------------------------------------------------------------- the cursed and hexed books (vanilla's enchanted book)
+    Family("book", [BOOK], {
+        # a curse: violet leather, a soul-teal ribbon, silver
+        "cursed_book": book("3a2a56 4a3070 583a84 6e489c 8458b4", "1a5a64 1e6a72 24808a 2a9aa0 5ad0cc 3cb0b4",
+                            "9ea2ae c0c4ce"),
+        # a sin: crimson leather, a gold ribbon, silver
+        "cursed_book_sin": book("5a1a28 6a1e2e 7c2436 922c40 a8384e", "7a4a10 8a5a14 a8701a b47e1c f2cc54 d4a22a",
+                                "9ea2ae c0c4ce"),
+        # the Hexed Book's tiers: Lesser deep blue with a cyan ribbon, Sin burnt orange with a blood ribbon, a hidden
+        # hex slate with a pale blue one; all keep vanilla's gold
+        "hexed_book": book("20305e 28407e 30509a 3c62b2 5078c8", "14607a 1a7088 1c8aa8 2aa0bc 64d8ee 30b4d0"),
+        "hexed_book_sin": book("5a2412 6e2c14 843418 a0421c b85424", "5a1410 6a1814 8a1e1a a02424 d83a30 b82c28"),
+        "hexed_book_hidden": book("3c3e4c 4c4e5e 5c5f70 6c7082 808496", "3a6080 44708e 5084a8 5c94b8 98cce8 70a8cc"),
+    }),
+    # ---------------------------------------------------------------- the Wither Bone (vanilla's bone, charred)
+    Family("bone", ["item/bone"], {
+        "withered": [Pairs("7b7e6b:36323e cbc6a5:4c4854 e8e5d2:64606c fcfbed:7e7a86 fffffd:9c98a0")]}),
 ]
 FAM = {f.name: f for f in FAMILIES}
 
@@ -194,8 +236,27 @@ def S(family, texture, perm):
 
 # ====================================================================== marks: small extra layers we draw
 # 16 x 16 hand-placed grids ('.' transparent) drawn over a recoloured icon as the item model's next layer, adding only
-# what the vanilla shape lacks. None is needed at the moment.
-MARKS: dict[str, tuple[dict, str]] = {}
+# what the vanilla shape lacks: the Wither Bone's soul cracks, across its shaft. The books' emblems (animated) are
+# drawn in winterworks_icons16.py (EMBLEMS) and written here beside them.
+MARKS: dict[str, tuple[dict, str]] = {
+    "wither_bone": ({".": None, "C": "#7ae8e0", "c": "#2a9aa0"}, """
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ........Cc......
+        .......c........
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................
+        ................"""),
+}
 
 # the cracked dragon eggs: vanilla's 3D egg with these cracks drawn over its texture (the `winterworks:overlay`
 # source; textures/mark is in no atlas of its own). The egg's faces sample the texture where they stand, so a crack
@@ -249,12 +310,22 @@ REDRAWN: dict[str, tuple[dict, str]] = {}
 
 # ====================================================================== which item gets which layers
 ICONS = {
+    "cursed_book": [S("book", BOOK, "cursed_book"), f"{M}:{MARKS_DIR}/cursed_book"],
+    "cursed_book_sin": [S("book", BOOK, "cursed_book_sin"), f"{M}:{MARKS_DIR}/cursed_book_sin"],
+    "hexed_book": [S("book", BOOK, "hexed_book"), f"{M}:{MARKS_DIR}/hexed_book_lesser"],
+    "hexed_book_sin": [S("book", BOOK, "hexed_book_sin"), f"{M}:{MARKS_DIR}/hexed_book_sin"],
+    "hexed_book_hidden": [S("book", BOOK, "hexed_book_hidden"), f"{M}:{MARKS_DIR}/hexed_book_hidden"],
+    "wither_bone": [S("bone", "item/bone", "withered"), f"{M}:{MARKS_DIR}/wither_bone"],
     "amberwood_boat": [S("oak", "item/oak_boat", "amberwood")],
     "amberwood_chest_boat": [S("oak", "item/oak_chest_boat", "amberwood")],
     "amberwood_sign": [S("oak", "item/oak_sign", "amberwood")],
     "amberwood_hanging_sign": [S("oak", "item/oak_hanging_sign", "amberwood")],
     "amberwood_door": [S("oak", "item/oak_door", "amberwood")],
 }
+# the Hexed Book's tiers (winterworks:hex_tier, client.hex.HexClient: 0 lesser, 0.5 sin, 1 hidden); the cursed books are
+# overrides client.hex.CursedBooks adds to vanilla's enchanted book model as it loads
+OVERRIDES = {"hexed_book": [{"predicate": {f"{M}:hex_tier": 0.5}, "model": f"{M}:item/hexed_book_sin"},
+                            {"predicate": {f"{M}:hex_tier": 1.0}, "model": f"{M}:item/hexed_book_hidden"}]}
 # block items whose flat icon gave way to the block's own 3D model (vanilla's block display: gui 30/225/0, 0.625)
 BLOCK_DISPLAY = {
     "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
@@ -275,10 +346,10 @@ BLOCKS = {
 
 # our old drawings these replace (removed from the generators that drew them)
 REPLACED = ([f"textures/item/{n}.png" for n in ICONS] + [f"textures/block/{n}.png" for n in BLOCKS]
-            + [f"textures/item/{n}.png" for n in [*EGGS, *THREE_D]])
+            + [f"textures/item/{n}.png" for n in [*EGGS, *THREE_D, "hexed_book_lesser"]])
 # what the other art scripts must not write any more (winterworks_*_art.py, *_pixels.py skip these)
 # the 16 x 16 icons drawn by examples/src/winterworks_icons16.py: DRAWN are those whose plain item model we write here,
-# ICONS16 every texture that script owns (books, armour, the 3D items' particles too)
+# ICONS16 every texture that script owns (the fur armour, the 3D items' particles too)
 import winterworks_icons16 as _icons16  # noqa: E402  (no side effects)
 DRAWN = tuple(_icons16.MODELS)
 ICONS16 = tuple(_icons16.ICONS)
@@ -304,11 +375,22 @@ def images():
             out[f"textures/{PALETTES}/{f.name}_{p}.png"] = strip(f.palette(p))
     for name, (palette, grid) in MARKS.items():
         out[f"textures/{MARKS_DIR}/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
+    for name, (fn, n, _) in _icons16.EMBLEMS.items():      # the books' emblems: frames stacked down
+        strip_im = Image.new("RGBA", (16, 16 * n), (0, 0, 0, 0))
+        for i in range(n):
+            strip_im.paste(fn(i), (0, 16 * i))
+        out[f"textures/{MARKS_DIR}/{name}.png"] = strip_im
     for name, (palette, grid) in CRACKS.items():
         out[f"textures/{CRACKS_DIR}/{name}.png"] = draw(parse(grid), palette, (16, 16), name)
     for name, (palette, grid) in REDRAWN.items():
         out[f"textures/item/{name}.png"] = draw(parse(grid), {".": None, **palette}, (16, 16), name)
     return out
+
+
+def metas():
+    """Relative path -> .mcmeta body for the animated textures this script owns (the books' emblems)."""
+    return {f"textures/{MARKS_DIR}/{name}.png.mcmeta": {"animation": {"frametime": ft, "interpolate": False}}
+            for name, (_, n, ft) in _icons16.EMBLEMS.items() if n > 1}
 
 
 def item_model(name):
@@ -322,7 +404,10 @@ def item_model(name):
         return {"parent": parent, "textures": {"layer0": f"{M}:item/{name}"}}
     layers = ICONS[name]
     parent = "minecraft:item/handheld" if name in HANDHELD else "minecraft:item/generated"
-    return {"parent": parent, "textures": {f"layer{i}": t for i, t in enumerate(layers)}}
+    model = {"parent": parent, "textures": {f"layer{i}": t for i, t in enumerate(layers)}}
+    if name in OVERRIDES:
+        model["overrides"] = OVERRIDES[name]
+    return model
 
 
 def atlas():
@@ -358,13 +443,15 @@ def write_all():
         dst = ASSETS / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst)
+    for rel, body in sorted(metas().items()):
+        (ASSETS / rel).write_text(json.dumps(body, indent=2) + "\n")
     for rel in REPLACED:
-        p = ASSETS / rel
-        if p.exists():
-            p.unlink()
-    owned = set(images())
+        for p in (ASSETS / rel, ASSETS / (rel + ".mcmeta")):
+            if p.exists():
+                p.unlink()
+    owned = set(images()) | set(metas())
     for folder in (f"textures/{PALETTES}", f"textures/{MARKS_DIR}", f"textures/{CRACKS_DIR}"):   # ours alone
-        for p in (ASSETS / folder).glob("*.png"):
+        for p in [*(ASSETS / folder).glob("*.png"), *(ASSETS / folder).glob("*.png.mcmeta")]:
             if f"{folder}/{p.name}" not in owned:
                 p.unlink()
     write_data()
@@ -401,7 +488,7 @@ class Game:
             fam = next(f for f in FAMILIES if path in f.textures and perm in f.perms)
             return paletted(self.tex(base), fam.key, fam.palette(perm))
         if ident.startswith(f"{M}:{MARKS_DIR}/"):
-            return images()[f"textures/{MARKS_DIR}/{ident.split('/')[-1]}.png"]
+            return images()[f"textures/{MARKS_DIR}/{ident.split('/')[-1]}.png"].crop((0, 0, 16, 16))   # frame 0
         if ident.startswith(f"{M}:block/dragon_egg_cracked_"):
             im = self.tex("block/dragon_egg")
             im.alpha_composite(images()[f"textures/{CRACKS_DIR}/{EGGS[ident.split('/')[-1]]}.png"])

@@ -29,7 +29,7 @@ import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
 
 /**
- * Client side of the Living End's gear (docs/END_UPDATE.md sections 9, 11-13): the 3D Obsidian Shield and Monolith Wand
+ * Client side of the Living End's gear (docs/END_UPDATE.md sections 11-13 and 18): the 3D Monolith Bulwark and Monolith Wand
  * and End Glider (all 3D in slots too), the Dragonling renderer, the petrification shell, the
  * obsidian_crack particle, the wand beam, the glider's jets, the cracked-egg item models and the dragon breath key.
  */
@@ -41,9 +41,7 @@ public final class EndGearClient {
 
     public static void init() {
         GearLayers.init();
-        BuiltinItemRendererRegistry.INSTANCE.register(EndItems.OBSIDIAN_SHIELD, new ObsidianShieldRenderer());
-        BuiltinItemRendererRegistry.INSTANCE.register(EndItems.MONOLITH_BULWARK, new ObsidianShieldRenderer(GearLayers.MONOLITH_BULWARK,
-                "monolith_bulwark", WeaponIcons.MONOLITH_BULWARK, "eye"));
+        BuiltinItemRendererRegistry.INSTANCE.register(EndItems.MONOLITH_BULWARK, new MonolithBulwarkRenderer());
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.MONOLITH_WAND, new MonolithWandRenderer());
         BuiltinItemRendererRegistry.INSTANCE.register(EndItems.END_GLIDER, new EndGliderRenderer());
         EntityRendererRegistry.register(EndEntities.DRAGONLING, DragonlingRenderer::new);
@@ -62,11 +60,9 @@ public final class EndGearClient {
             }
         });
 
-        // item model overrides: the shield's blocking pose; the cracked dragon eggs (item/dragon_egg_cracked_1, _2)
-        for (net.minecraft.world.item.Item shield : new net.minecraft.world.item.Item[]{EndItems.OBSIDIAN_SHIELD, EndItems.MONOLITH_BULWARK}) {
-            ItemProperties.register(shield, ResourceLocation.withDefaultNamespace("blocking"),
-                    (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1f : 0f);
-        }
+        // item model overrides: the Bulwark's blocking pose; the cracked dragon eggs (item/dragon_egg_cracked_1, _2)
+        ItemProperties.register(EndItems.MONOLITH_BULWARK, ResourceLocation.withDefaultNamespace("blocking"),
+                (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1f : 0f);
         ItemProperties.register(Items.DRAGON_EGG, Winterworks.id("egg_cracks"),
                 (stack, level, entity, seed) -> Math.min(2, DragonEggs.cracks(stack)) / 2f);
 

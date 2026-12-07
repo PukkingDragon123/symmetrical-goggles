@@ -39,6 +39,7 @@
     "endgear.EndGearEntityMixin",
     "endgear.EndGearItemEntityMixin",
     "endgear.EndPowerAnvilMixin",
+    "endgear.EndGearSmithingMixin",
     "end.SuspiciousEndSandMixin",
     "end.ChorusSoilMixin",
     "end.ChorusFlowerSoilMixin",

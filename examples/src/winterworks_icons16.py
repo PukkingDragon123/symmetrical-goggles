@@ -10,9 +10,10 @@ Every icon is drawn by hand, pixel by pixel: sixteen rows of sixteen characters 
 (examples/src/icon16_kit.py). `--compare` reads vanilla's textures from the Gradle cache for the side-by-side study
 sheet only (write it to the scratchpad; no Mojang pixel is copied, traced or committed).
 
-Weapons, shields, the launcher, the glider and the elixirs show their 3D models in slots (client.weapons.WeaponIcons
-#gui); their textures here are the particles and the fallback. The Amberwood wood set stays vanilla's oak recoloured
-(winterworks_vanilla_icons.py) and block items show their block models.
+Weapons, the Monolith Bulwark, the launcher, the glider and the elixirs show their 3D models in slots
+(client.weapons.WeaponIcons#gui); their textures here are the particles and the fallback. The Amberwood wood set, the
+cursed and hexed books and the Wither Bone are vanilla's oak, enchanted book and bone recoloured as the game builds its
+atlas (winterworks_vanilla_icons.py; the books' emblems are drawn here), and block items show their block models.
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from icon16_kit import N, draw, overlay, pal, problems  # noqa: E402
+from icon16_kit import N, draw, hexrgb, pal, problems  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "mods/winterworks/src/main/resources/assets/winterworks"
@@ -34,7 +35,7 @@ ITEMS = ASSETS / "textures/item"
 ICONS: dict[str, tuple] = {}
 # name -> the vanilla items it was studied beside (ICON_STYLE.md; the --compare sheet and the in-game pairs)
 STUDIED: dict[str, tuple[str, ...]] = {}
-# rules an icon is excused from, with the vanilla precedent (books: white pages are their lightest pixels, low down)
+# rules an icon is excused from, with the vanilla precedent (the flasks: clear glass, as vanilla's bottles)
 EXCUSED: dict[str, tuple[str, ...]] = {}
 
 
@@ -132,31 +133,6 @@ def stew_of_eclipse(f):
         "D": "#24163a", "G": "#e2a82c", "H": "#fff0a0"})
 
 
-ASH = pal("0123456", ["#46444f", "#5a5864", "#6e6c76", "#85838a", "#9d9a9c", "#b6b2ac", "#cdc8bd"])
-
-
-@icon("wither_bone", "bone")
-def wither_bone(f):
-    return draw([
-        "................",
-        "..........22....",
-        ".........2452...",
-        ".........2543...",
-        ".........244322.",
-        "........24433541",
-        ".......24431110.",
-        "......2x430.....",
-        ".....244y0......",
-        ".22224430.......",
-        "24544310........",
-        ".114330.........",
-        "...2530.........",
-        "...1420.........",
-        "....10..........",
-        "................",
-    ], {**ASH, "x": "#2a8a8e", "y": "#62e0d4"})
-
-
 AMBER = pal("0123456", ["#7a3c0c", "#a85a10", "#d0801a", "#e8a42c", "#f6c650", "#ffe48a", "#fffad0"])
 
 
@@ -207,71 +183,70 @@ def icebreaker_horn(f):
     ], {**HORN, **pal("abc", ["#5c5672", "#7e7896", "#a49cb8"])})
 
 
-BULB = pal("0123456", ["#4c2a6c", "#6a3c92", "#8452b0", "#9e6ccc", "#b88ae0", "#d4aef0", "#f0dcfa"])
+# the End Bloom's bulb, as its open flower holds it (winterworks_blocks16.py: violet petals round a gold core): a
+# half-open pale lilac bud whose petals curl outward at the tips round a glowing pollen core, a curled tendril and a
+# short twisted grey stalk
+BULB = pal("0123456", ["#3e2858", "#56357a", "#704896", "#8e62b4", "#ae84d0", "#ccaae6", "#ecdcfa"])
+POLLEN_CORE = pal("bcde", ["#9a5212", "#d88a1c", "#f6c040", "#fff4b0"])
+STALK = pal("stu", ["#3a3540", "#56505c", "#77707c"])
 
 
-@icon("end_bulb", "chorus_fruit", "apple")
+@icon("end_bulb", "chorus_fruit", "block/torchflower")
 def end_bulb(f):
     return draw([
         "................",
-        "........s.......",
-        ".......sSTT.....",
-        "......sS.sTT....",
-        ".....11S110.....",
-        "...1156445431...",
-        "..156543443320..",
-        ".15654344433320.",
-        ".15543444433220.",
-        ".14543444433220.",
-        ".14434444332210.",
-        "..143443332210..",
-        "..012333222100..",
-        "....00111000....",
-        "................",
-        "................",
-    ], {**BULB, **pal("sST", ["#2c5a48", "#3e8462", "#66b47e"])})
+        ".....d..........",
+        "..4.......c...3.",
+        ".264..cdc...341.",
+        "...53ceddb.41...",
+        "...53cddcb.41...",
+        "...542b651331...",
+        "...5421651430...",
+        "...4432652430...",
+        "....43254230....",
+        "....13254220....",
+        "...u.124310.....",
+        "...tts1210......",
+        ".......us.......",
+        "........t.......",
+        ".......s........",
+    ], {**BULB, **POLLEN_CORE, **STALK})
 
 
-PAGES = pal("pqr", ["#958c7a", "#c9c0a6", "#eee8d4"])
+# ================================================================================================ the books' emblems
+# The cursed and hexed books are vanilla's enchanted book recoloured as the game builds its atlas (each kind its own
+# cover and ribbon: winterworks_vanilla_icons.py), so the shape is exactly vanilla's. Each wears one small emblem of ours
+# on the clear right-hand side of its cover, a layer of its own whose glow breathes over 8 frames.
 PULSE = (0, 1, 2, 3, 3, 2, 1, 0)
+# name -> (function(frame) -> Image, frame count, frametime); written to textures/item/icon_marks by
+# winterworks_vanilla_icons.py, which layers them over the recoloured book
+EMBLEMS: dict[str, tuple] = {}
 
 
-def book(cover, metal, glow, emblem, frame):
-    """A closed book on vanilla's book build (the same silhouette and angle), our own pixels: the cover in `cover`
-    (6 tones), raised bands on the spine in `metal`, and one small emblem whose glow (`glow`, 6 tones) pulses."""
-    p = PULSE[frame]
-    rows = [
-        "................",
-        "........111.....",
-        "......114431....",
-        "....114454331...",
-        "..114444433331..",
-        "114444443333321.",
-        "1h34444433333321",
-        "1h233344333321rr",
-        "1233333333321rrq",
-        "1h2333332221rrqq",
-        ".1h233321rrqqpp0",
-        "..1h221rrqqpp0..",
-        "...12rrqqpp0....",
-        "....1hqpp0......",
-        ".....100........",
-        "................",
-    ]
-    marks = {}
-    for (x, y), t in emblem.items():
-        marks[(x, y)] = "xyz"[min(2, t)] if p < 2 else "yzZ"[min(2, t)]
-    rows = overlay(rows, marks)
-    g = glow
-    tones = {"x": g[1 + min(p, 2)], "y": g[2 + min(p, 2)], "z": g[3 + min(p, 2) // 2 * 1], "Z": g[5]}
-    return draw(rows, {**pal("012345", cover), **PAGES, "h": metal, **tones})
+def emblem(name, glow, pixels):
+    """`pixels`: {(x, y): 0-2} (the emblem's dim edge to its bright heart); `glow`: 6 tones, dark -> light."""
+    def fn(frame):
+        p = PULSE[frame]
+        tones = [glow[1 + min(p, 2)], glow[2 + min(p, 2)], glow[3 + min(p, 2) // 2], glow[5]]
+        im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+        for (x, y), t in pixels.items():
+            im.putpixel((x, y), hexrgb(tones[min(2, t) + (1 if p >= 2 else 0)]) + (255,))
+        return im
+    EMBLEMS[name] = (fn, len(PULSE), 3)
 
 
-@icon("cursed_book", "book", "enchanted_book", frames=8, frametime=3, excused=("highlight_y", "lit_edge"))
-def cursed_book(f):
-    return book(["#3a2252", "#4e2c70", "#603888", "#72449c", "#8656b2", "#9e70c8"], "#b4b8c4",
-                ["#5a1a78", "#8a2ab0", "#b444d8", "#d870f0", "#f0a8ff", "#ffe4ff"],
-                {(7, 4): 0, (6, 5): 0, (7, 5): 2, (8, 5): 0, (7, 6): 0}, f)
+# a soul flame (cursed: a curse), a gold drop (cursed: a sin), the hex ring round its eye (Lesser Hex), a flame
+# (Sin Hex) and a shut eye (a hidden hex)
+emblem("cursed_book", ["#1a6a70", "#2a9aa0", "#3cc8c8", "#7ae8e0", "#b8f8f2", "#eafffc"],
+       {(11, 4): 0, (10, 5): 0, (11, 5): 2, (12, 5): 0, (11, 6): 0})
+emblem("cursed_book_sin", ["#8a5a14", "#c8902a", "#f2cc54", "#ffe680", "#fff4c0", "#fffbe8"],
+       {(11, 4): 0, (10, 5): 1, (11, 5): 2, (10, 6): 1, (11, 6): 1})
+emblem("hexed_book_lesser", ["#14607a", "#1c8aa8", "#30b4d0", "#64d8ee", "#a8f0fa", "#eaffff"],
+       {(10, 4): 0, (11, 4): 0, (9, 5): 0, (10, 5): 2, (11, 5): 2, (12, 5): 0, (10, 6): 0, (11, 6): 0})
+emblem("hexed_book_sin", ["#8a3a08", "#c05a0c", "#e8861a", "#ffb43c", "#ffd884", "#fff4d0"],
+       {(11, 3): 1, (10, 4): 0, (11, 4): 2, (10, 5): 1, (11, 5): 2, (12, 5): 0, (10, 6): 0, (11, 6): 1})
+emblem("hexed_book_hidden", ["#3a6080", "#5084a8", "#70a8cc", "#98cce8", "#c4e8f8", "#f0faff"],
+       {(9, 5): 0, (10, 5): 1, (11, 5): 2, (12, 5): 1, (10, 6): 0, (12, 6): 0})
 
 
 LINING = {"k": "#5e4434", "K": "#7a5a44"}
@@ -723,75 +698,6 @@ def gilded_binding(f):
     ], {**GOLD, "r": "#a01e2e", "R": "#f06070"})
 
 
-@icon("cursed_book_sin", "book", "enchanted_book", frames=8, frametime=3, excused=("highlight_y", "lit_edge"))
-def cursed_book_sin(f):
-    return book(["#5a1a28", "#721f32", "#8a283e", "#a2344a", "#ba485c", "#d06474"], "#b4b8c4",
-                ["#7a1020", "#b01c30", "#e03448", "#ff6070", "#ffa0a8", "#ffe4e6"],
-                {(7, 4): 0, (6, 5): 1, (7, 5): 2, (6, 6): 1, (7, 6): 1}, f)
-
-
-@icon("hexed_book_lesser", "book", "enchanted_book", frames=8, frametime=3, excused=("highlight_y", "lit_edge"))
-def hexed_book_lesser(f):
-    return book(["#1e2e5e", "#28407e", "#30509a", "#3c62b2", "#5078c8", "#6c94dc"], "#d8a83a",
-                ["#14607a", "#1c8aa8", "#30b4d0", "#64d8ee", "#a8f0fa", "#eaffff"],
-                {(6, 4): 0, (7, 4): 0, (5, 5): 0, (6, 5): 2, (7, 5): 2, (8, 5): 0, (6, 6): 0, (7, 6): 0}, f)
-
-
-@icon("hexed_book_sin", "book", "enchanted_book", frames=8, frametime=3, excused=("highlight_y", "lit_edge"))
-def hexed_book_sin(f):
-    return book(["#5a2010", "#7a2c14", "#9a3a18", "#b44c20", "#c8642c", "#dc8240"], "#d8a83a",
-                ["#8a3a08", "#c05a0c", "#e8861a", "#ffb43c", "#ffd884", "#fff4d0"],
-                {(7, 3): 1, (6, 4): 0, (7, 4): 2, (6, 5): 1, (7, 5): 2, (8, 5): 0, (6, 6): 0, (7, 6): 1}, f)
-
-
-@icon("hexed_book_hidden", "book", "enchanted_book", frames=8, frametime=3, excused=("highlight_y", "lit_edge"))
-def hexed_book_hidden(f):
-    return book(["#3c3e4c", "#4c4e5e", "#5c5f70", "#6c7082", "#808496", "#989caa"], "#d8a83a",
-                ["#3a6080", "#5084a8", "#70a8cc", "#98cce8", "#c4e8f8", "#f0faff"],
-                {(5, 5): 0, (6, 5): 1, (7, 5): 2, (8, 5): 1, (6, 6): 0, (8, 6): 0}, f)
-
-
-def bull_armor(metal, cloth):
-    """A Soul Bull's barding, side on like vanilla's horse armour: the head plate with its horn, the neck and back plate
-    in `metal` (six tones) over a soul cloth (three tones)."""
-    return draw([
-        "................",
-        "..........h...H.",
-        "..........hh.Hh.",
-        "...........hHh..",
-        ".....11111115540",
-        "...11555554k4430",
-        ".154444443344330",
-        ".143333332243320",
-        ".1ccbccbcc23320.",
-        ".1cbbcbbcb12210.",
-        ".1bbabbaba1000..",
-        ".1baabaaba0.....",
-        "..0aaaaaa0......",
-        "................",
-        "................",
-        "................",
-    ], {**pal("012345", metal), **pal("abc", cloth), "H": "#f2ead2", "h": "#b0a484", "k": "#2c2834"})
-
-
-@icon("iron_soul_bull_armor", "iron_horse_armor")
-def iron_soul_bull_armor(f):
-    return bull_armor(["#56585e", "#7a7c84", "#9a9ca4", "#babcc2", "#d8dade", "#f2f3f5"],
-                      ["#1a5a64", "#24808a", "#3cb0b4"])
-
-
-@icon("golden_soul_bull_armor", "golden_horse_armor")
-def golden_soul_bull_armor(f):
-    return bull_armor(["#7a4a10", "#a46c16", "#d4a22a", "#ecc444", "#f8de78", "#fff4c0"],
-                      ["#6a1a24", "#982834", "#c4404a"])
-
-
-@icon("diamond_soul_bull_armor", "diamond_horse_armor")
-def diamond_soul_bull_armor(f):
-    return bull_armor(["#1e6a72", "#2a9aa0", "#3cc4c4", "#6ae2dc", "#a8f4ee", "#e4fffc"],
-                      ["#2c2c6e", "#3e44a0", "#5c66d0"])
-
-
 WOOD_DARK = pal("wxy", ["#3e2a20", "#5a3e2c", "#7a5438"])
 
 
@@ -840,31 +746,9 @@ def monolith_wand_icon(f):
 
 
 def shield(rows):
-    """Both shields face the viewer with the Monolith's eye on an obsidian face (a ring of violet glass round a dark
-    pupil, lit from the top left)."""
+    """The Monolith Bulwark faces the viewer with the Monolith's eye on an obsidian face (a ring of violet glass round a
+    dark pupil, lit from the top left)."""
     return draw(rows, {**PLATE, **GLASS_EYE, **GOLD})
-
-
-@icon("obsidian_shield_icon", "iron_chestplate", "heart_of_the_sea")
-def obsidian_shield_icon(f):
-    return shield([
-        "................",
-        "..OOOOOOOOOOOO..",
-        "..o6555555541o..",
-        "..o5443333221o..",
-        "..o533bccb221o..",
-        "..o53bckkca21o..",
-        "..o53ckkkka21o..",
-        "..o53ckkkka11o..",
-        "..o53bckkaa11o..",
-        "..o532baaa211o..",
-        "..o5322221111o..",
-        "...o53222111o...",
-        "....o422111o....",
-        ".....o4211o.....",
-        "......o41o......",
-        ".......oo.......",
-    ])
 
 
 @icon("monolith_bulwark_icon", "iron_chestplate", "heart_of_the_sea")
@@ -1012,7 +896,7 @@ def fang_dagger(f):
 # Items whose plain item model (`item/generated`, `item/handheld` for HANDHELD) tools/data_icons.py writes; every other
 # icon here is a texture whose item model its own area writes (the books' overrides, the armour, the 3D items).
 MODELS = ("fur_coat", "amber_shard", "frost_crystal", "monolith_eye", "heavy_shears", "icebreaker_horn", "icicle",
-          "cobble_ball", "polar_bear_fur", "mauler_fang", "wither_bone", "fur_hood", "fur_leggings", "fur_boots",
+          "cobble_ball", "polar_bear_fur", "mauler_fang", "fur_hood", "fur_leggings", "fur_boots",
           "obsidian_shard", "void_rod", "enderfly_wing", "end_pollen", "end_bulb", "stew_of_eclipse", "amberwood_bloom")
 HANDHELD = {"heavy_shears", "void_rod"}
 

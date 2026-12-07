@@ -35,7 +35,7 @@ public final class HexComponents {
             hidden = List.copyOf(hidden);
         }
 
-        /** The book's texture: item/hexed_book_lesser, _sin or _hidden (a hidden curse wins). */
+        /** The book's look: its model item/hexed_book, _sin or _hidden (a hidden curse wins). */
         public int look() {
             return hidden.isEmpty() ? (tier == SIN ? SIN : LESSER) : HIDDEN;
         }

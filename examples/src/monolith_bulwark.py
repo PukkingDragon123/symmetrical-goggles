@@ -1,11 +1,12 @@
-"""Builds examples/monolith_bulwark.json: the Monolith Bulwark, a tower shield made from the Obsidian Shield, the
-Monolith Brute's crest and its plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md section 18),
-and older 32 x 32 drawings of their icons, kept as previews (the 16 x 16 icons are winterworks_icons16.py's).
+"""Builds examples/monolith_bulwark.json: the Monolith Bulwark, a tower shield made from a vanilla shield, the
+Monolith's crest and the Monolith Brute's plates (Winterworks "Living End" gear, mods/winterworks/docs/END_UPDATE.md
+section 18), and older 32 x 32 drawings of the crest's and the plate's icons, kept as previews (the 16 x 16 icons are
+winterworks_icons16.py's).
 
     python examples/src/monolith_bulwark.py examples/monolith_bulwark.json [--preview DIR]
 
-A tower shield 14 x 28 px (the vanilla shield is 12 x 22), density 4, grown from the Obsidian Shield of the first
-release (git 2ab4d5c, examples/src/obsidian_shield.py): its fitted mosaic of glassy obsidian plates (here eight, two
+A tower shield 14 x 28 px (the vanilla shield is 12 x 22), density 4, grown from the first release's obsidian
+shield (git 2ab4d5c): its fitted mosaic of glassy obsidian plates (here eight, two
 set with a meteorite inlay with a molten heart) with violet energy burning in the seams between them, and in the
 middle its round domed boss in a violet-gold ring with the round eye looking out through a socket (eyeball, a round
 glowing violet iris, a heavy obsidian lid that blinks). Grown up: a banded meteorite rim with gold bands and rivets,
@@ -14,14 +15,14 @@ their wrists meeting over the eye, their armoured fingers reaching out over the 
 crystal claws at their tips, knuckle bars set with meteorite studs, a glowing seam under each. A crest with a crystal
 on top, a pointed foot, the grip behind.
 
-Laid out like the vanilla ShieldModel in Minecraft model space, as obsidian_shield.py is (the root at lowpix
+Laid out like the vanilla ShieldModel in Minecraft model space (the root at lowpix
 (0, 24, 0) = Minecraft (0, 0, 0); the plate at Minecraft z -2..-1; the grip behind it), so the vanilla shield's item
 display transforms hold it. Units are Minecraft pixels, density 4 (every size a multiple of 0.25).
 
 Contract (END_UPDATE.md section 18). Bones: shield (root), handle, block_0..7 (the plates), seam_0..4 (the glowing
 energy behind them, top to bottom), stud_0..9, gauntlet_l / gauntlet_r (finger_<n>_0..3 with _tip, _claw; thumb_<n>),
 eye (eye_ball, eye_iris, eye_lid: the lid's pivot is its top edge, scaling it in y blinks), crest. Clips, all played by
-client.endgear.ObsidianShieldRenderer over idle: idle (4 s loop: the eye looks about and blinks slowly, the fingers
+client.endgear.MonolithBulwarkRenderer over idle: idle (4 s loop: the eye looks about and blinks slowly, the fingers
 stir), block (0.3 s, held: the gauntlets clench, the eye opens wide), flex (0.5 s: a blow lands: the gauntlets flare
 and clench again), burst (0.6 s: the shockwave: the plates part and close). Glow: the iris, seams, studs, claws and
 every crying-obsidian, eye and molten texel; the renderer pulses the seams, ripples a flash down them on a hit, surges
@@ -53,7 +54,7 @@ bone("shield", None, at=(0, C, 0))
 SEAM_ROWS = [(31.5, 37.0), (26.5, 31.5), (18.5, 26.5), (13.5, 18.5), (9.0, 13.5)]   # top to bottom
 for k, (y0, y1) in enumerate(SEAM_ROWS):
     part(f"seam_{k}", "shield", [13, y1 - y0, 1], "core", centre=(0, (y0 + y1) / 2, 1.5))
-# ======================================================================= the obsidian plates (the Obsidian Shield's mosaic)
+# ======================================================================= the obsidian plates (a fitted mosaic)
 # (x0, x1, y0, y1, z-rotation, inlay): the gaps between them are the glowing seams
 PLATES = [(-5.25, 5.25, 31.75, 35.0, 1.5, False), (-5.25, -0.25, 26.75, 31.25, -1.0, False),
           (0.25, 5.25, 26.75, 31.25, 1.0, False), (-5.25, -0.5, 17.75, 26.25, -1.0, False),
@@ -105,7 +106,7 @@ for s, n in ((1, "l"), (-1, "r")):
     part(f"thumb_{n}_claw", th["id"], [0.5, 0.75, 0.5], "claw", rel=(0, -1.75, 0), offset=(0, -0.375, 0))
 
 
-# ======================================================================= the boss and the eye (the Obsidian Shield's, grown)
+# ======================================================================= the boss and the eye
 def disc(id_, parent, r, z_front, style, depth=0.5):
     """A stepped disc of radius r px (four boxes; the second, the one that holds the eye socket, frontmost)."""
     q = lambda v: round(v * 4) / 4      # noqa: E731  (whole texels)
@@ -165,7 +166,7 @@ styles = {
                          "tone": 3.8, "faces": ["back"]},
                         {"id": "straps", "op": "stripes", "axis": "y", "period": 3.5, "width": 0.42, "phase": 1.0,
                          "ramp": "meteor", "tone": 4.0, "faces": ["back"], "bevel": {"shadow": 1, "highlight": 1}}]},
-    # the plates: the Obsidian Shield's glassy obsidian (facets, fractures, fine violet veins, glints, a sheen)
+    # the plates: glassy obsidian (facets, fractures, fine violet veins, glints, a sheen)
     "slab": {"ramp": "obsidian", "tone": 3.4, "rim": MASONRY_RIM, "brush": {"off": True},
              "layers": [FACETS, FRACTURES, VEINS, GLINT, {"id": "sheen", "op": "gradient", "axis": [-1, 1, 0],
                                                           "amount": 0.7}]},
@@ -258,7 +259,7 @@ ANIM["burst"] = timeline(0.6, [(0.0, {}, None), (0.1, add(PART, fingers(-20, -24
 
 spec = {
     "name": "Monolith Bulwark",
-    "description": "The Winterworks Monolith Bulwark, grown from the Obsidian Shield: fitted obsidian plates (two "
+    "description": "The Winterworks Monolith Bulwark: fitted obsidian plates (two "
                    "with meteorite inlays) with violet energy in the seams, a banded meteorite rim with gold bands and "
                    "rivets, gold corner caps and crystal studs round the edge, two stone gauntlets gripping the rim, and "
                    "the round eye in a gold-ringed domed boss. Vanilla shield layout, larger; Minecraft pixel units, "
@@ -532,65 +533,8 @@ def crest_grid():
     return _rows(g)
 
 
-# ---- the Bulwark's icon, grown from the Obsidian Shield's (the first release's design, examples/src/obsidian_shield.py):
-# its plates, glowing seams, gold-ringed boss and round eye kept as they are; the iron rim turned to banded meteorite
-# with gold rivets, gold corner caps, crystal studs down the rim, a crystal on the crest, and the two gauntlets gripping
-# the rim at the top, their claws over its edge and a glowing rune on each back.
-def bulwark_icon():
-    import obsidian_shield
-    key = dict(obsidian_shield.ICON_KEY)
-    key.update({"1": M_[4], "2": M_[5], "3": M_[6], "4": M_[7], "5": M_[8], "6": G_[6],
-                "E": X_[2], "F": X_[4], "H": X_[5], "K": M_[4], "L": M_[7]})
-    g = [list(r) for r in obsidian_shield.icon_grid()]
-
-    def put(x, y, c):
-        g[y][x] = c
-    X0, X1 = 7, 24
-    for y in (10, 16, 22):                               # gold bands across the side rims
-        for x, c in ((X0, "k"), (X0 + 1, "j"), (X1 - 1, "i"), (X1, "h")):
-            put(x, y, c)
-    for y in (6, 13, 19, 25):                            # crystal studs down the rims
-        for x0 in (X0, X1 - 1):
-            put(x0, y, "H")
-            put(x0 + 1, y, "F")
-            put(x0, y + 1, "F")
-            put(x0 + 1, y + 1, "E")
-    for cx, cy in ((6, 1), (22, 1), (6, 27), (22, 27)):  # gold corner caps, a bolt in each
-        for y in range(cy, cy + 4):
-            for x in range(cx, cx + 4):
-                put(x, y, "l" if (x == cx or y == cy) else ("h" if (x == cx + 3 or y == cy + 3) else "j"))
-        put(cx + 1, cy + 1, "m")
-        put(cx + 2, cy + 2, "i")
-    for x, c in ((15, "H"), (16, "F")):                  # the crest's crystal
-        put(x, 0, c)
-    for s in (1, -1):                                    # the gauntlets gripping the rim, wrists toward the middle
-        def px(x):
-            return x if s > 0 else 31 - x
-        for y in range(4, 9):                            # the armoured back, a glowing rune ring on it
-            for x in range(11, 15):
-                put(px(x), y, "e" if y == 4 else ("b" if y == 8 else ("d" if x < 13 else "c")))
-        put(px(12), 6, "s")
-        put(px(13), 6, "r")
-        put(px(12), 5, "r")
-        put(px(13), 7, "q")
-        for y in range(4, 9):                            # the knuckle bar
-            put(px(10), y, "L" if y % 2 == 0 else "K")
-        for y in (4, 6, 8):                              # fingers over the rim, claws at its outer edge
-            put(px(9), y, "4")
-            put(px(8), y, "3")
-            put(px(7), y, "F")
-        put(px(7), 5, "2")
-        put(px(7), 7, "2")
-    return ["".join(r) for r in g], key
-
-
-ICON, BULWARK_KEY = bulwark_icon()
 PLATE = plate_grid()
 CREST = crest_grid()
-
-
-def icon_image():
-    return weapon_icons.icon(ICON, BULWARK_KEY)
 
 
 def plate_icon_image():
@@ -605,9 +549,8 @@ if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default=os.path.join(ROOT, "examples", "monolith_bulwark.json"))
-    ap.add_argument("--preview", default=None, help="also write the icons at 8x into this folder")
+    ap.add_argument("--preview", default=None, help="also write the crest's and the plate's old icons at 8x here")
     a = ap.parse_args()
     dump(spec, a.out)
-    weapon_icons.save(icon_image(), "monolith_bulwark_icon", preview=a.preview)
     weapon_icons.save(plate_icon_image(), "monolith_plate", preview=a.preview)
     weapon_icons.save(crest_icon_image(), "monolith_crest", preview=a.preview)

@@ -23,7 +23,7 @@ textures 256 x 256.
 Java packages and owners (one agent each; other agents only call the public API named here):
 * `end/` **world**: biomes, terrain features, structures, the new blocks' behaviour, End City loot.
 * `endmob/` **mobs**: Enderfly, Obolisk, Chorus Cocoon, End Bloom, End Bulb, `end_glow`, Recall potion.
-* `endgear/` **gear**: End Glider, Obsidian Shield, Monolith Wand, petrification (`end/Petrify` API), Dragon Egg cracking, Dragonling.
+* `endgear/` **gear**: End Glider, Monolith Bulwark (section 18), Monolith Wand, petrification (`end/Petrify` API), Dragon Egg cracking, Dragonling.
 * `endboss/` **bosses**: the eclipse (`end/Eclipse` API, sky, lighting), the Ender Dragon rework, the Monolith.
 
 ## 1. Biomes and terrain
@@ -113,7 +113,7 @@ entities; its meat loads as porkchops (raw and cooked) and its gland as End Poll
 ## 8. (removed: the Endling)
 The Endling is gone (ROUND_2.md section 3.1). Old worlds drop saved Endlings and their eggs.
 
-## 9. Obolisks (`obolisk`) and the Obsidian Shield
+## 9. Obolisks (`obolisk`)
 Giant one-eyed obsidian monoliths on four thick clawed legs, 1.8 x 3.6 (eye height 2.25), 100 health, armour 15: the
 high-resolution design (density 2) made into a boss of a mob (round 3): glassy faceted plates, massive sloping shoulders
 and a jagged crown bristling with crystals that burn violet at the core, a ridge of crystal spines, a frowning brow over
@@ -124,19 +124,17 @@ It breathes, glares, treads heavily, and rears high before it slams.
 * **Slam**: rears up and slams (range 3.5): 14 damage, heavy knockback, and breaks blocks in radius 2 round the impact
   (hardness < 50, not in `winterworks:obolisk_unbreakable`; obeys mobGriefing).
 * Only pickaxes hurt them properly: a melee hit with a pickaxe does full damage, everything else 15%.
-* Drop `obsidian_shard` 2-4 (+Looting).
+* Drop `obsidian_shard` 2-4 (+Looting): it repairs the Monolith Bulwark (section 19).
 * API: `Obolisk.spawnDisguised(ServerLevel, BlockPos)`, `Obolisk.spawnAwake(ServerLevel, BlockPos, LivingEntity target)`.
 * Bones: `body`, `eye`, `eyelid`, `leg_fl`, `leg_fr`, `leg_bl`, `leg_br`; also `core`, `pupil` (the iris card), `lids`,
   `brow_l/r`, `shoulder_l/r`, `crown` (spires `crown_4`, `crown_5`), `shard_*`, `spine_*`, `foot_*`. Clips: `disguised`
   (loop), `rise` (2.0 s), `idle`, `walk`, `slam` (1.2 s, the impact at 0.68 s), `settle` (1.5 s). Glow: the iris and
   every crying-obsidian texel.
-* **Obsidian Shield** (`obsidian_shield`; 6 shards + 1 iron ingot, shield shape, or `SPS` / `SPS` / ` S ` with
-  S obsidian_shard and P `monolith_plate` (section 18); End Power, not durability: section 19): a shield that
-  reflects 50% of blocked damage back at the attacker, and when you start blocking while sneaking, releases a knockback
-  shockwave (radius 4.5, 3.4 damage, no block damage; 5 s cooldown). The high-resolution 3D model (density 4, vanilla
-  shield size and layout: fitted obsidian plates with glowing seams in a riveted iron rim, a round gold-ringed boss with
-  the Obolisk's eye) in the hands, on the ground and in frames; a 32 x 32 icon in slots. Bones: `shield`, `handle`,
-  `eye`, `crest`.
+* **The Obsidian Shield is gone** (ROUND_2.md section 13). It was a shard-made shield that threw half of every
+  blocked hit back and released a sneak-block shockwave; the Monolith Bulwark (section 18) keeps all of that and is
+  now made from a vanilla shield. Its item, recipes, model, renderer, textures and lang are removed; its sounds are the
+  Bulwark's (`item.monolith_bulwark.reflect`, `.shockwave`). Old saves' Obsidian Shields load as vanilla shields
+  (`winterworks:obsidian_shield` is a registry alias of `minecraft:shield`, `endgear.EndGearFeature`).
 
 ## 10. The Ender Dragon, harder
 * **Dives**: every 10-16 s it dives at a player (a faster charge).
@@ -353,8 +351,8 @@ P phantom_membrane). No durability: it runs on **charge**, its End Power (sectio
   `breath` (1.0 s), `sit`; baby also `hatch` (1.5 s).
 
 ## 14. Ids
-Blocks: section 2. Items (besides block items): `end_bulb`, `enderfly_wing`, `obsidian_shard`, `obsidian_shield`,
-`end_glider`, `monolith_eye`, `void_rod`, `monolith_wand`, spawn eggs `enderfly_`, `obolisk_`, `dragonling_`,
+Blocks: section 2. Items (besides block items): `end_bulb`, `enderfly_wing`, `obsidian_shard`, `monolith_plate`,
+`monolith_crest`, `monolith_bulwark`, `end_glider`, `monolith_eye`, `void_rod`, `monolith_wand`, spawn eggs `enderfly_`, `obolisk_`, `dragonling_`,
 `monolith_spawn_egg`. Entities: `enderfly`, `obolisk`, `monolith`, `monolith_hand`, `dragonling`, `dragon_light_beam`.
 Effects: `end_glow`,
 `petrified`, `recall` (instant). Potion: `recall`. Component: `egg_cracks`. Biomes: `chorus_meadows`, `dead_end`.
@@ -380,9 +378,10 @@ and the components `end_power` and `end_depleted` (section 19; `glider_charge` s
   age 3. Round 5: written by examples/src/winterworks_blocks16.py over three 16 x 16 textures painted where the boxes
   lie (`block/chorus_cocoon` sides, `block/chorus_cocoon_ripe` age 3's sides, `block/chorus_cocoon_cap` tops and
   bottoms); it replaces winterworks_end_pixels.py's cocoon, like the round's other block textures.
-* Items (16 x 16, vanilla style): `item/end_bulb`, `item/enderfly_wing`, `item/obsidian_shard`, `item/monolith_eye`, `item/void_rod`, `item/dragon_egg_cracked_1`,
-  `item/dragon_egg_cracked_2`, `item/end_bloom` (the flower's inventory icon). The shield, glider and wand are 3D
-  models everywhere (GUI included), with 16 x 16 2D icons `item/obsidian_shield_icon`, `item/end_glider_icon`,
+* Items (16 x 16, vanilla style): `item/end_bulb` (since ROUND_2.md section 13 a strange End flower bud: pale lilac
+  petals curling half open round a glowing pollen core, on a short twisted stem, the End Bloom's colours), `item/enderfly_wing`, `item/obsidian_shard`, `item/monolith_eye`, `item/void_rod`, `item/dragon_egg_cracked_1`,
+  `item/dragon_egg_cracked_2`, `item/end_bloom` (the flower's inventory icon). The Bulwark, glider and wand are 3D
+  models everywhere (GUI included), with 16 x 16 2D icons `item/monolith_bulwark_icon`, `item/end_glider_icon`,
   `item/monolith_wand_icon` for first person if a renderer wants them. Round 2: `item/end_pollen`,
   `item/stew_of_eclipse`, and the End Bloom (every stage, its glow and icon), End Bulb and glider icon redrawn as the
   alien root bloom and the asteroid glider, all by `examples/src/winterworks_end_gear_pixels.py`. The glider also has
@@ -397,7 +396,7 @@ and the components `end_power` and `end_depleted` (section 19; `glider_charge` s
 * Entity models (lowpix specs in `examples/src/`, exported with `python -m lowpix mc export` to
   `client/lowpix/<Name>Model.java` and `entity/<name>.png` + `_glow` / `_tint`): `enderfly`,
   `obolisk`, `dragonling_baby`, `dragonling_teen` (+ `dragonling_teen_armor_iron|gold|diamond` texture variants),
-  `monolith`, `monolith_hand`, `end_glider`, `obsidian_shield`, `monolith_wand`.
+  `monolith`, `monolith_hand`, `end_glider`, `monolith_bulwark`, `monolith_wand`.
 
 ## 16. Additions after review
 * **The Monolith Wand, cooler and more meteorite**: a remade 3D model: the round Monolith eye held in a crown of jagged,
@@ -519,17 +518,17 @@ of the End update you pushed, but make it 100x cooler" and "make it run on purpl
 * **Drops** (`entities/monolith_brute`): 2-3 `monolith_plate` (+Looting) and a
   `monolith_eye` 12% of the time (15% +3% per Looting level).
 * **Monolith Plate** (`monolith_plate`): a thick faceted obsidian armour plate with a glowing rune, gold trim and
-  meteorite studs (32 x 32 icon). The Obsidian Shield's second recipe; the Bulwark's upgrade material; repairs both.
-* **Monolith Crest** (`monolith_crest`): a gem eye in a gold setting (32 x 32 icon): the Bulwark's smithing template.
+  meteorite studs (16 x 16 icon). The Bulwark's upgrade material; repairs it.
+* **Monolith Crest** (`monolith_crest`): a gem eye in a gold setting (16 x 16 icon): the Bulwark's smithing template.
   It drops only from the Monolith (always one; section 19), not from the Brute.
-* **Monolith Bulwark** (`monolith_bulwark`; smithing table: `monolith_crest` + `obsidian_shield` + `monolith_plate`,
-  keeping the shield's enchantments and power; End Power, section 19, lasting longer than the shield's; rare, fire
-  resistant): a tower shield that does all the Obsidian Shield does (half of every blocked hit thrown back, wear, axes
-  knock it down) and
+* **Monolith Bulwark** (`monolith_bulwark`; smithing table: `monolith_crest` (template) + a vanilla `shield` (base) +
+  `monolith_plate` (addition), keeping the shield's enchantments but not its wear or banner (`mixin.endgear.EndGearSmithingMixin`): it
+  starts at full End Power, section 19; rare, fire resistant; endgear.MonolithBulwarkItem): a tower shield that throws half of every
+  blocked hit back at a living attacker (as thorns), is worn by blocked hits and knocked down by axes like a shield, and
   more: it covers a wider arc (blows from up to 120 degrees off where you face; vanilla's shield 90;
   `mixin.endgear.EndGearLivingEntityMixin`) and its sneak-block shockwave is stronger (radius 6, 5.1 damage, a harder
   shove; 5 s cooldown). The 3D model (examples/src/monolith_bulwark.py, density 4, the vanilla shield's layout, 14 x 28
-  px) is grown from the Obsidian Shield of the first release (git 2ab4d5c): its fitted mosaic of glassy obsidian plates
+  px) is grown from the first release's obsidian shield (git 2ab4d5c): its fitted mosaic of glassy obsidian plates
   (eight, two with a meteorite inlay with a molten heart) with violet energy burning in the seams, its round domed boss
   in a violet-gold ring with the round eye looking out (eyeball, a round glowing iris, a heavy obsidian lid), and, grown
   up, a banded meteorite rim with gold bands and rivets, gold corner caps, ten crystal studs round the edge, two stone
@@ -538,14 +537,13 @@ of the End update you pushed, but make it 100x cooler" and "make it run on purpl
   and behind, the side you see in first person, the grip and violet energy in channels between banded meteorite straps,
   so the pulses, surges and flashes show from behind too (bones `shield`, `handle`, `block_0..7`, `seam_0..4`,
   `stud_0..9`, `gauntlet_l/r`, `eye` with `eye_ball`, `eye_iris`, `eye_lid`, `crest`).
-  It is alive in the hand (client.endgear.ObsidianShieldRenderer, from the holder's state): idle, the eye looks about
+  It is alive in the hand (client.endgear.MonolithBulwarkRenderer, from the holder's state): idle, the eye looks about
   and blinks slowly, the seams breathe violet energy course by course and the studs shimmer (clip `idle`); raised to
   block, energy surges through the seams, the gauntlets clench round the rim and the eye opens wide and blazes
   (`block`); taking a blow (the holder's hurt time, or a blow its shield stopped: entity event 29,
   `mixin.endgear.client.ShieldHitMixin`), a flash ripples down the seams and the gauntlets flare and clench (`flex`);
-  the shockwave, the plates part and violet energy bursts out (`burst`). The Obsidian Shield gets the light version:
-  its idle eye glances and blinks, its seams breathe, and the same energy surges through them on the block, a blow and
-  the shockwave. The 32 x 32 icon in slots, grown from the Obsidian Shield's.
+  the shockwave, the plates part and violet energy bursts out (`burst`). The 3D model in slots too, its 16 x 16 icon
+  the particle and fallback.
 
 ## 19. End Power, Depleted gear and repairs (round 4)
 The user: "Make the Bulwark only craftable by defeating the boss, and make all End items use End power like the glider.
@@ -554,28 +552,27 @@ When it runs out it breaks"; then "to repair, use things like obsidian shards or
   (always one, with its eyes and core); the Brute no longer drops it (it keeps its plates and the odd eye).
 * **End Power** (`endgear.EndPower`; components `winterworks:end_power`, 0..36000, absent = full, and
   `winterworks:end_depleted`): the glider's charge, grown into what every End gear item runs on instead of durability:
-  the End Glider, the Monolith Wand, the Obsidian Shield and the Monolith Bulwark (interface `endgear.EndPowered`; no
+  the End Glider, the Monolith Wand and the Monolith Bulwark (interface `endgear.EndPowered`; no
   other End tool or weapon exists). No durability, so no Unbreaking or Mending. The item bar is the power, the
   glider's glowing purple that pulses (faster and dimmer below 15%); the tooltip reads `End Power: n%`, what repairs
   it, and how it recharges.
 * **Use drains it.** Glider: as section 12 (4 a tick hang-gliding, 2 on an Elytra, 80 a beat). Wand: 4 a tick while
   charging (up to the full 3 s), 300 a petrification (120 from full; a resisted one costs nothing), 1200 a meteorite.
-  Obsidian Shield: 36 per point a vanilla shield would wear (a blocked hit of 3 or more: 1 + its damage), 900 a
-  shockwave. Bulwark: 21 a point (it lasts longer), 720 a shockwave. Creative players spend nothing.
+  Bulwark: 21 per point a vanilla shield would wear (a blocked hit of 3 or more: 1 + its damage), 720 a shockwave. Creative players spend nothing.
 * **At 0 the item breaks: it becomes Depleted.** It is not destroyed: it stays where it is, unusable (the glider won't
-  glide or beat, the wand won't charge or petrify, the shields won't rise, so no blocking, reflection or shockwave), a
+  glide or beat, the wand won't charge or petrify, the Bulwark won't rise, so no blocking, reflection or shockwave), a
   crack sounds, and it looks dead: a full bar in dull violet-grey, a dark bold `Depleted` line in its tooltip, and a
   dark veil over its slot (`mixin.endgear.client.DepletedSlotMixin`, whatever the icon is). A Depleted item takes no
   recharge: it needs at least one repair unit before it works again.
 * **Repair with the item's own material**, in an anvil (`mixin.endgear.EndPowerAnvilMixin`: as many units as it takes
   to fill it, one level each, a rename one more) or by right-clicking the material onto it in an inventory (one unit):
-  Obsidian Shield and Bulwark: Obsidian Shards (+25%) or Monolith Plates (+50%); End Glider: Enderfly Wings (+25%);
+  Bulwark: Obsidian Shards (+25%) or Monolith Plates (+50%); End Glider: Enderfly Wings (+25%);
   Monolith Wand: a Monolith Eye (full; there is no meteorite fragment item). End Pollen repairs nothing.
 * **Recharge**, while it sits in a player's inventory and isn't in use (server, every 4 ticks): in the End slowly, 1 a
   tick (empty to full in 30 minutes, the glider's old rate); **under an End Eclipse fast**, 15 a tick (full in 2
   minutes), the only quick way to fill one. An End Bulb eaten anywhere adds a quarter to every End item you carry
   (not a Depleted one).
-* **Old saves**: an item from before End Power reads its old durability as the same share of power (shield 1008, Bulwark
+* **Old saves**: an item from before End Power reads its old durability as the same share of power (Bulwark
   1680, wand 128), a glider its old `glider_charge`; each is rewritten in End Power on its next inventory tick.
 * GameTests: `EndGearTests.everyEndItemRunsOnEndPower`, `endItemsBreakIntoDepletedNotDeleted`,
   `endItemsRepairWithTheirOwnMaterials`, `eclipseRechargesEndItemsFast`; the crest:
@@ -598,6 +595,6 @@ When it runs out it breaks"; then "to repair, use things like obsidian shards or
   allocation). The old tinted body and the box shell are gone.
 * **Weapons, about 10-20% weaker**: Monolith Wand meteor 16 -> 12 at the heart (edge 4 -> 3), its cooldown 12 -> 16 s,
   petrification 10 -> 8 s; Withered Javelin jab 9 -> 7.7, thrown 10 -> 8.5, Soul Heat burst 8 -> 6.8 (Pyre +2 ->
-  +1.7 a level), Plunge shockwave 85% of before; Fang Daggers 5 -> 4.5, frenzy and pounce 3 -> 2.7; Obsidian Shield
-  shockwave 4 -> 3.4 and knockback 1.8 -> 1.53; Bulwark shockwave 6 -> 5.1 and 2.4 -> 2.04; Snowball Launcher ice
+  +1.7 a level), Plunge shockwave 85% of before; Fang Daggers 5 -> 4.5, frenzy and pounce 3 -> 2.7; the Obsidian
+  Shield's shockwave 4 -> 3.4 and knockback 1.8 -> 1.53 (the shield is gone since); Bulwark shockwave 6 -> 5.1 and 2.4 -> 2.04; Snowball Launcher ice
   shot 1 -> 0.9 (blazes 4 -> 3.6), cobble 7 + 5 x power -> 6.3 + 4.5 x power.

@@ -468,7 +468,7 @@ public class SoulBull extends AbstractHorse {
         return true;
     }
 
-    /** Its own Soul Bull armour, or vanilla horse armour (iron, gold and diamond: the ones it has art for). */
+    /** Vanilla horse armour (iron, gold and diamond: the ones it has art for). */
     @Override
     public boolean isBodyArmorItem(ItemStack stack) {
         return armorMetal(stack) != null;
@@ -477,13 +477,13 @@ public class SoulBull extends AbstractHorse {
     /** "iron", "gold" or "diamond" for armour it can wear (the texture it is drawn with), else null. */
     @Nullable
     public static String armorMetal(ItemStack stack) {
-        if (stack.is(WWItems.IRON_SOUL_BULL_ARMOR) || stack.is(Items.IRON_HORSE_ARMOR)) {
+        if (stack.is(Items.IRON_HORSE_ARMOR)) {
             return "iron";
         }
-        if (stack.is(WWItems.GOLDEN_SOUL_BULL_ARMOR) || stack.is(Items.GOLDEN_HORSE_ARMOR)) {
+        if (stack.is(Items.GOLDEN_HORSE_ARMOR)) {
             return "gold";
         }
-        if (stack.is(WWItems.DIAMOND_SOUL_BULL_ARMOR) || stack.is(Items.DIAMOND_HORSE_ARMOR)) {
+        if (stack.is(Items.DIAMOND_HORSE_ARMOR)) {
             return "diamond";
         }
         return null;
