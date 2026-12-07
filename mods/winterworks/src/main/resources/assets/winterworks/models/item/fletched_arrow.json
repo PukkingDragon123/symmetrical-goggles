@@ -1,0 +1,266 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "winterworks:item/arrow_shaft",
+    "layer1": "winterworks:item/arrow_head_iron",
+    "layer2": "winterworks:item/arrow_fletching_feather"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/flint_feather"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/flint_feather_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/flint_parrot"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/flint_parrot_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/flint_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/flint_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/flint_eagle"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/flint_eagle_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/iron_feather"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/iron_feather_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/iron_parrot"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/iron_parrot_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/iron_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/iron_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/iron_eagle"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/iron_eagle_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gold_feather"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gold_feather_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gold_parrot"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gold_parrot_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gold_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gold_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gold_eagle"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gold_eagle_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_feather"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.0,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_feather_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_parrot"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.1,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_parrot_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.2,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_eagle"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:fletching": 0.3,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_eagle_tipped"
+    }
+  ]
+}

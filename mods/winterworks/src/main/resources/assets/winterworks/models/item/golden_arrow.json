@@ -1,0 +1,66 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "winterworks:item/arrow_shaft_gilded",
+    "layer1": "winterworks:item/arrow_head_flint",
+    "layer2": "winterworks:item/arrow_fletching_golden"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/flint_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.0,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/flint_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/iron_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.1,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/iron_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gold_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.2,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gold_golden_tipped"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:tipped": 0
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_golden"
+    },
+    {
+      "predicate": {
+        "winterworks:head": 0.3,
+        "winterworks:tipped": 1
+      },
+      "model": "winterworks:item/fletched_arrow/gunpowder_golden_tipped"
+    }
+  ]
+}

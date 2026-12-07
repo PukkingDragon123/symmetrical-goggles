@@ -1,0 +1,341 @@
+{
+ "textures": {
+  "gauntlet": "winterworks:item/falconers_glove_gauntlet",
+  "particle": "winterworks:item/falconers_glove_gauntlet"
+ },
+ "elements": [
+  {
+   "name": "hand",
+   "from": [
+    5.5,
+    3.5,
+    7.5
+   ],
+   "to": [
+    10.5,
+    8.5,
+    12.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.5,
+      0.0,
+      5.0,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "east": {
+     "uv": [
+      0.0,
+      0.0,
+      2.5,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      0.0,
+      2.5,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      0.0,
+      2.5,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      0.0,
+      2.5,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    }
+   }
+  },
+  {
+   "name": "pad",
+   "from": [
+    5,
+    8.5,
+    8
+   ],
+   "to": [
+    11,
+    9.5,
+    12.5
+   ],
+   "faces": {
+    "up": {
+     "uv": [
+      0.0,
+      5.0,
+      3.0,
+      7.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "north": {
+     "uv": [
+      5.0,
+      5.0,
+      8.0,
+      6.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "south": {
+     "uv": [
+      5.0,
+      5.0,
+      8.0,
+      6.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "east": {
+     "uv": [
+      3.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "west": {
+     "uv": [
+      3.0,
+      5.0,
+      5.0,
+      6.0
+     ],
+     "texture": "#gauntlet"
+    }
+   }
+  },
+  {
+   "name": "strap",
+   "from": [
+    5.3,
+    3.3,
+    10.5
+   ],
+   "to": [
+    10.7,
+    8.7,
+    11.5
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      13.0,
+      0.0,
+      13.5,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "west": {
+     "uv": [
+      13.0,
+      0.0,
+      13.5,
+      2.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      7.0,
+      2.5,
+      7.5
+     ],
+     "texture": "#gauntlet"
+    }
+   }
+  },
+  {
+   "name": "buckle",
+   "from": [
+    10.7,
+    5.25,
+    10.25
+   ],
+   "to": [
+    11.2,
+    6.75,
+    11.75
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      13.5,
+      0.0,
+      14.5,
+      1.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "north": {
+     "uv": [
+      13.5,
+      0.0,
+      14.5,
+      1.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "south": {
+     "uv": [
+      13.5,
+      0.0,
+      14.5,
+      1.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "up": {
+     "uv": [
+      13.5,
+      0.0,
+      14.5,
+      1.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "down": {
+     "uv": [
+      13.5,
+      0.0,
+      14.5,
+      1.0
+     ],
+     "texture": "#gauntlet"
+    }
+   }
+  },
+  {
+   "name": "cuff",
+   "from": [
+    5,
+    3,
+    12.5
+   ],
+   "to": [
+    11,
+    9,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.5,
+      0.0,
+      9.5,
+      3.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "south": {
+     "uv": [
+      10.0,
+      0.0,
+      13.0,
+      3.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "east": {
+     "uv": [
+      5.0,
+      0.0,
+      6.5,
+      3.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "west": {
+     "uv": [
+      5.0,
+      0.0,
+      6.5,
+      3.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      3.0,
+      3.0,
+      4.5
+     ],
+     "texture": "#gauntlet"
+    },
+    "down": {
+     "uv": [
+      0.0,
+      3.0,
+      3.0,
+      4.5
+     ],
+     "texture": "#gauntlet"
+    }
+   }
+  },
+  {
+   "name": "feather",
+   "from": [
+    11.35,
+    5,
+    5.5
+   ],
+   "to": [
+    11.35,
+    7,
+    11
+   ],
+   "rotation": {
+    "origin": [
+     11.35,
+     6,
+     11
+    ],
+    "axis": "x",
+    "angle": -45
+   },
+   "faces": {
+    "east": {
+     "uv": [
+      0.0,
+      8.0,
+      3.0,
+      9.0
+     ],
+     "texture": "#gauntlet"
+    },
+    "west": {
+     "uv": [
+      3.0,
+      8.0,
+      0.0,
+      9.0
+     ],
+     "texture": "#gauntlet"
+    }
+   }
+  }
+ ]
+}

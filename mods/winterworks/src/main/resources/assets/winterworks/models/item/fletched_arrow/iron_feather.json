@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "winterworks:item/arrow_shaft",
+    "layer1": "winterworks:item/arrow_head_iron",
+    "layer2": "winterworks:item/arrow_fletching_feather"
+  }
+}

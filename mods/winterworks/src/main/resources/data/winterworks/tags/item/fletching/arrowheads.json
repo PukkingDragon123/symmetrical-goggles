@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "winterworks:flint_arrowhead",
+    "winterworks:iron_arrowhead",
+    "winterworks:golden_arrowhead",
+    "winterworks:gunpowder_arrowhead"
+  ]
+}

@@ -59,6 +59,7 @@ public final class WinterworksClient implements ClientModInitializer {
         dev.lowpix.winterworks.client.hex.HexClient.init();
         dev.lowpix.winterworks.client.curse.CurseClient.init();
         dev.lowpix.winterworks.client.nether.NetherClient.init();
+        dev.lowpix.winterworks.client.fletching.FletchingClient.init();   // ---- Feathers & Flight: the Fletching Table
         dev.lowpix.winterworks.client.end.EndWorldClient.init();
         dev.lowpix.winterworks.client.endmob.EndMobClient.init();
         dev.lowpix.winterworks.client.endgear.EndGearClient.init();
@@ -71,6 +72,8 @@ public final class WinterworksClient implements ClientModInitializer {
         // ---- 0.4 fixes: Harvester (docs/FIXES_0_4.md "The Harvester", the Amber Age plants and sniffers)
         dev.lowpix.winterworks.client.harvester.HarvesterClient.init();
         // ---- end 0.4 fixes: Harvester
+        // ---- Feathers & Flight: eagles (docs/feathers/EAGLES.md)
+        dev.lowpix.winterworks.client.eagle.EagleClient.init();
         // ---- Round 2 section 1: our 2D icons are vanilla's, restyled at atlas build time (docs/ROUND_2.md)
         dev.lowpix.winterworks.client.icons.OverlaySource.register();
         dev.lowpix.winterworks.client.icons.ModIconShots.init();   // dev only: -Dwinterworks.modiconshots=true
@@ -78,6 +81,8 @@ public final class WinterworksClient implements ClientModInitializer {
         SpawnCensus.init();   // dev only: -Dwinterworks.spawncensus=true
         // ---- round 2: the 3D weapons and their icons (docs/ROUND_2.md section 2)
         dev.lowpix.winterworks.client.weapons.WeaponsClient.init();
+        // ---- Feathers & Flight: parrots (docs/feathers/PARROTS.md)
+        dev.lowpix.winterworks.client.parrot.ParrotClient.init();
         ShowcaseDirector.init();
     }
 }

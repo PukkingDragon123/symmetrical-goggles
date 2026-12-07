@@ -8,8 +8,6 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionBrewing;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import dev.lowpix.winterworks.hex.ElixirType;
 import dev.lowpix.winterworks.hex.HexComponents;
 import dev.lowpix.winterworks.hex.HexingTableMenu;
@@ -465,8 +463,7 @@ public class HexTests implements FabricGameTest {
         var strong = WWEffects.STRONG_DECAY_POTION.value().getEffects().get(0);
         h.assertTrue(strong.getAmplifier() == 1 && strong.getDuration() == 400, "strong Decay is Wither II for 0:20");
         h.assertTrue(WWEffects.BURNING_POTION.value().getEffects().get(0).getDuration() == 3600, "Burning lasts 3:00");
-        // every mod potion: splash with gunpowder, lingering with dragon's breath, tipped arrows from lingering
-        var recipes = h.getLevel().getRecipeManager();
+        // every mod potion: splash with gunpowder, lingering with dragon's breath, tipped arrows at the fletching table
         for (List<Holder<Potion>> family : PotionFeature.families()) {
             for (Holder<Potion> p : family) {
                 ItemStack splash = b.mix(new ItemStack(Items.GUNPOWDER), potion(Items.POTION, p));
@@ -474,15 +471,16 @@ public class HexTests implements FabricGameTest {
                 ItemStack lingering = b.mix(new ItemStack(Items.DRAGON_BREATH), splash);
                 h.assertTrue(lingering.is(Items.LINGERING_POTION) && lingering.get(DataComponents.POTION_CONTENTS).is(p),
                         p.getRegisteredName() + " lingers");
-                List<ItemStack> grid = new java.util.ArrayList<>();
-                for (int i = 0; i < 9; i++) {
-                    grid.add(i == 4 ? lingering : new ItemStack(Items.ARROW));
+                // tipped arrows are made at the Fletching Table now (Feathers & Flight), from potions with an effect
+                var plan = dev.lowpix.winterworks.fletching.FletchingRecipes.plan(ItemStack.EMPTY, new ItemStack(Items.ARROW, 16),
+                        lingering, new dev.lowpix.winterworks.fletching.TableStore.Reservoir());
+                if (!lingering.get(DataComponents.POTION_CONTENTS).hasEffects()) {   // a base like Blood has nothing to give
+                    h.assertTrue(!plan.ok(), p.getRegisteredName() + " has no effect, so the table won't pour it");
+                    continue;
                 }
-                CraftingInput input = CraftingInput.of(3, 3, grid);
-                ItemStack arrows = recipes.getRecipeFor(RecipeType.CRAFTING, input, h.getLevel())
-                        .map(r -> r.value().assemble(input, h.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
-                h.assertTrue(arrows.is(Items.TIPPED_ARROW) && arrows.getCount() == 8 && arrows.get(DataComponents.POTION_CONTENTS).is(p),
-                        p.getRegisteredName() + " tips 8 arrows, got " + arrows);
+                ItemStack arrows = plan.result();
+                h.assertTrue(plan.ok() && arrows.is(Items.TIPPED_ARROW) && arrows.get(DataComponents.POTION_CONTENTS).is(p),
+                        p.getRegisteredName() + " tips arrows at the fletching table, got " + arrows);
             }
         }
         h.succeed();

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " F ",
+    "LSL",
+    " L "
+  ],
+  "key": {
+    "F": {
+      "item": "winterworks:eagle_feather"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "minecraft:string"
+    }
+  },
+  "result": {
+    "id": "winterworks:falconers_glove",
+    "count": 1
+  }
+}
