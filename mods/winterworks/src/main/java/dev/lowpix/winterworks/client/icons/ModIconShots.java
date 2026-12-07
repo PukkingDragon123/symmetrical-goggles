@@ -1,6 +1,7 @@
 package dev.lowpix.winterworks.client.icons;
 
 import dev.lowpix.winterworks.Winterworks;
+import dev.lowpix.winterworks.hex.HexComponents;
 import dev.lowpix.winterworks.mixin.client.icons.CreativeScreenAccessor;
 import dev.lowpix.winterworks.registry.EndEffects;
 import dev.lowpix.winterworks.registry.EndItems;
@@ -13,6 +14,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -23,6 +25,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -105,13 +108,13 @@ public final class ModIconShots {
             String[] items = only.split(",");
             wanted = new String[items.length][];
             for (int i = 0; i < items.length; i++) {
-                wanted[i] = items[i].split(":");
+                wanted[i] = items[i].split(items[i].contains("=") ? "=" : ":");   // ours=vanilla when ids carry a namespace
             }
         }
         // our icons beside vanilla's: a chest (4 pairs a row) and the inventory below it (4 pairs a row)
         List<String[]> pairs = new ArrayList<>();
         for (String[] p : wanted) {
-            if (BuiltInRegistries.ITEM.containsKey(id(p[0].split("\\+")[0]))) {
+            if (BuiltInRegistries.ITEM.containsKey(id(p[0].split("[+@#]")[0]))) {
                 pairs.add(p);
             }
         }
@@ -127,7 +130,7 @@ public final class ModIconShots {
                     for (int i = 0; i < chunk.size(); i++) {
                         int row = i / 4, col = (i % 4) * 2;
                         for (int k = 0; k < 2; k++) {
-                            ItemStack s = stack(chunk.get(i)[k], k == 0);
+                            ItemStack s = stack(level, chunk.get(i)[k], k == 0);
                             int slot = row * 9 + col + k;
                             if (row < 3) {
                                 chest.setItem(slot, s);
@@ -199,13 +202,32 @@ public final class ModIconShots {
         return s.contains(":") ? ResourceLocation.parse(s) : Winterworks.id(s);
     }
 
-    /** An item stack: ours (default namespace winterworks) or vanilla's. */
-    private static ItemStack stack(String s, boolean ours) {
+    /**
+     * An item stack: ours (default namespace winterworks) or vanilla's. "+n" after an id: that many egg cracks;
+     * "@enchantment": a book storing that enchantment (a cursed book); "#sin" or "#hidden": a Hexed Book of that look.
+     */
+    private static ItemStack stack(ServerLevel level, String s, boolean ours) {
+        String hex = s.contains("#") ? s.substring(s.indexOf('#') + 1) : "";
+        s = s.contains("#") ? s.substring(0, s.indexOf('#')) : s;
+        String ench = s.contains("@") ? s.substring(s.indexOf('@') + 1) : "";
+        s = s.contains("@") ? s.substring(0, s.indexOf('@')) : s;
         String[] p = s.split("\\+");
         ResourceLocation key = ours ? id(p[0]) : ResourceLocation.parse(p[0]);
         ItemStack st = new ItemStack(BuiltInRegistries.ITEM.get(key));
         if (p.length > 1) {
             st.set(EndEffects.EGG_CRACKS, Integer.parseInt(p[1]));
+        }
+        if (!ench.isEmpty()) {
+            var holder = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                    .getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(ench)));
+            var book = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+            book.set(holder, 1);
+            st.set(DataComponents.STORED_ENCHANTMENTS, book.toImmutable());
+        }
+        if (hex.equals("sin")) {
+            st.set(HexComponents.HEX, new HexComponents.HexInfo(HexComponents.SIN, List.of()));
+        } else if (hex.equals("hidden")) {
+            st.set(HexComponents.HEX, new HexComponents.HexInfo(HexComponents.LESSER, List.of(Winterworks.id("cain"))));
         }
         return st;
     }
