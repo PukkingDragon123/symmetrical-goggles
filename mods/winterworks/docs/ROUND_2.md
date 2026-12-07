@@ -238,7 +238,10 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   (toolkit `winterworks_blocks16_kit.py`): clustered stone and sand on a torus (seamless), masonry layouts, vanilla
   plank and log builds, hand-placed stamps for features; 4-8 colours a texture, top-left light, no outlines, no
   sawtooth. It runs after, and overrides, the older art scripts' block textures; a full run also writes the small
-  decorative blocks' 3D models (oysters, shells, sea glass, tube worms, the vent). The Nautilus Horn (the whale
+  decorative blocks' 3D models (oysters, shells, sea glass, tube worms, the vent, the Chorus Cocoon). Second pass
+  (user feedback): real oysters (rough, layered, frilled grey-brown valves, pearly nacre inside), real tube worms
+  (white ringed chitin tubes, red feathery plumes on crossed planes) and fleshy, veined, softly glowing chorus (the
+  cocoon and the chorus blocks); before and after: docs/screenshots/blocks16_models_v2.png. The Nautilus Horn (the whale
   owner's) and every item icon (the icons owner's) are left to their owners. Sheets: docs/screenshots/blocks16_*.png
   (in game: `-Dwinterworks.blockwallshots=true`).
 

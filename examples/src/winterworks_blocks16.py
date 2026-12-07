@@ -1123,92 +1123,235 @@ def end_bloom_glow():
     return frames, {"animation": {"frametime": 4, "interpolate": True, "frames": [0, 1, 2, 3, 3, 2, 1, 0]}}
 
 
-@tex("chorus_cocoon", refs=("chorus_flower", "chorus_plant", "purpur_block"))
-def chorus_cocoon():
-    """The cocoon's UV sheet (models chorus_cocoon_age*): its 8 x 8 sides at the top left with silk wound round
-    them in slanting bands, its 8 x 8 cap below, the collar strip and the stalk at the right."""
-    r = R("chorus_cocoon")
-    cv = sprite(END_GRASS + ramp("#e3d3ee"))
-    side = Canvas(END_GRASS, 8, 8, fill=4)
-    stone(side, r, 8, [3, 4, 4, 5], bevel=1) if False else None
-    for y in range(8):
-        for x in range(8):
-            band = (x + 2 * y) % 6
-            side.a[y, x] = 5 if band == 0 else 4 if band < 3 else 3
-    for y in range(8):
-        side.a[y, 7] -= 1
-        side.a[0, :] = np.maximum(side.a[0, :], 5)
-    cv.a[0:8, 0:8] = side.a
-    for y in range(8, 16):
-        for x in range(0, 8):
-            d = max(abs(x - 3.5), abs(y - 11.5))
-            cv.set(x, y, 5 if d < 1.5 else 4 if d < 2.5 else 3 if d < 3.5 else 2)
-    cv.set(3, 11, 6); cv.set(4, 12, 3)
-    for x in range(8, 14):
-        cv.set(x, 14, 3); cv.set(x, 15, 2)
-    for (x, y) in ((14, 8), (15, 8), (14, 9), (15, 9)):
-        cv.set(x, y, 1 if x == 15 else 2)
-    return cv.clamp(0, 7)
+# ---------------------------------------------------------------------- the End: chorus flesh (cocoon, wood and fruit)
+# Chorus is flesh, not wood: purple, soft, lit from inside. Dark veins (1) run through it, creases go deep (0), and
+# a pale inner glow (8, 9) shows through the thinnest skin.
+CHORUS = ramp("#2a1130", "#45193f", "#5d2656", "#77346c", "#914683", "#aa5d99", "#c37bb0", "#d99ec8",
+              "#eec4e1", "#fce7f5")
+CHK = "0123456789"
 
 
-# ---------------------------------------------------------------------- the End: chorus wood and fruit
-CHORUS = ramp("#2b1530", "#40203f", "#582e55", "#713f6c", "#8b5584", "#a76f9e", "#c493ba", "#dfbad6")
+def tdist(x, y, cx, cy, w=16, h=16):
+    dx = (x - cx + w / 2) % w - w / 2
+    dy = (y - cy + h / 2) % h - h / 2
+    return dx, dy
 
 
-@tex("chorus_fruit_block", refs=("chorus_flower", "chorus_plant", "nether_wart_block", "purpur_block"))
+def lobes(cv, blobs, base=4, crease=0.16, glow=()):
+    """Rounded fleshy lobes on the torus: each pixel belongs to the lobe it lies deepest in (distance over radius),
+    shaded as a ball lit from the upper left, with a pale shine; where two lobes meet, a dark crease (its upper-left
+    side the deepest). `glow`: lobes with a soft inner light under the skin."""
+    H, W = cv.h, cv.w
+    for y in range(H):
+        for x in range(W):
+            ds = []
+            for k, (cx, cy, r) in enumerate(blobs):
+                dx, dy = tdist(x + 0.5, y + 0.5, cx, cy, W, H)
+                ds.append((math.hypot(dx, dy) / r, k, dx, dy, r))
+            ds.sort()
+            d, k, dx, dy, r = ds[0]
+            lit = -(dx + dy) / (r * 1.4)
+            v = base + int(round(1.3 * lit + 1.1 * (1 - min(1.0, d) ** 2) - 0.6))
+            if ds[1][0] - d < crease:
+                v = 0 if lit > 0 else 1
+            elif ds[1][0] - d < crease * 2.2:
+                v = min(v, 2)
+            cv.set(x, y, max(1, v) if v else 0)
+    for (cx, cy, r) in blobs:          # the shine: up and left of the middle
+        sx, sy = int(cx - 0.45 * r), int(cy - 0.45 * r)
+        if cv.get(sx, sy) >= base:
+            cv.set(sx, sy, 7)
+            cv.add(sx + 1, sy, 1)
+    for k in glow:                     # a soft light under the skin, a little below the shine
+        cx, cy, r = blobs[k]
+        cv.stamp(int(cx) - 1, int(cy) - 1, ["77.", "797", ".7."], {"7": 7, "9": 9})
+    return cv
+
+
+def vein(cv, start, steps, idx=1, glow_end=False):
+    """A vein: a 1 px dark line along a walk(), ending in a glowing pore if asked."""
+    pts = walk(start, steps)
+    for (x, y) in pts:
+        cv.set(x, y, idx)
+    if glow_end:
+        x, y = pts[-1]
+        cv.set(x, y, 8)
+    return cv
+
+
+FRUIT_LOBES = [(3.5, 3.0, 4.2), (11.0, 2.5, 4.6), (7.5, 9.0, 4.8), (14.5, 10.0, 3.6), (2.0, 12.5, 3.8),
+               (10.5, 15.5, 3.2)]
+
+
+@tex("chorus_fruit_block", refs=("chorus_flower", "chorus_plant", "nether_wart_block", "melon_side"))
 def chorus_fruit_block():
-    """Packed chorus fruit: rounded lobes, each lit on its upper left with a pale shine, shaded into the creases."""
-    r = R("chorus_fruit_block")
+    """Packed chorus fruit: six round fleshy lobes over the tile (it repeats seamlessly), each lit on its upper left
+    with a pale shine, deep creases between them, fine dark veins across two of them and a soft glow under the skin
+    of two."""
     cv = Canvas(CHORUS, fill=4)
-    gravel(cv, r, 9, shades=(3, 4, 4, 5), gap=1)
-    lab_pts = scatter(cv, r, 6, 7, mind=5.5)
-    for (x, y) in lab_pts:
-        cv.set(x + 1, y, 6)
+    lobes(cv, FRUIT_LOBES, glow=(2, 4))
+    vein(cv, (9, 12), "rdR")
+    vein(cv, (12, 4), "dLd")
     return cv
 
 
-@tex("chorus_fruit_block_top", refs=("chorus_flower", "chorus_plant", "nether_wart_block"))
+@tex("chorus_fruit_block_top", refs=("chorus_flower", "chorus_plant", "melon_top"))
 def chorus_fruit_block_top():
-    cv = chorus_fruit_block()
-    cv.stamp(6, 6, [".22.", "2112", "2112", ".22."], {"1": 1, "2": 2})
+    """The same lobes from above, the middle one with the dry, dark scar where the bunch grew from its stem."""
+    cv = Canvas(CHORUS, fill=4)
+    lobes(cv, FRUIT_LOBES, glow=(4,))
+    vein(cv, (12, 4), "dLd")
+    cv.stamp(6, 8, [".32.", "3102", "2002", ".22."], {"0": 0, "1": 1, "2": 2, "3": 3})
     return cv
 
 
-@tex("chorus_stem", refs=("chorus_plant", "mushroom_stem", "crimson_stem", "warped_stem"))
+def strands(cv, widths, sway, base=4, groove=1, pores=()):
+    """A fleshy stalk's side: vertical strands (lit left edge, flesh, shaded right edge) parted by dark grooves,
+    each wavering sideways with the rows (whole periods over 16 rows, so the stalk repeats up and down), and pale
+    glowing pores."""
+    x0 = 0
+    for k, w in enumerate(widths):
+        for y in range(16):
+            off = sway[k][y % len(sway[k])]
+            for i in range(w):
+                v = base + (2 if i == 0 else 1 if i == 1 and w > 3 else -1 if i == w - 1 else 0)
+                cv.set(x0 + i + off, y, v)
+            cv.set(x0 + w + off, y, groove)
+        x0 += w + 1
+    for (x, y) in pores:
+        cv.set(x, y, 9)
+        cv.set(x, y + 1, 7)
+        cv.set(x + 1, y, 7)
+    return cv
+
+
+@tex("chorus_stem", refs=("chorus_plant", "crimson_stem", "warped_stem", "mushroom_stem"))
 def chorus_stem():
-    """A thick chorus stalk: pale violet fibres running up it, lit on the left of each strand."""
-    r = R("chorus_stem")
-    cv = Canvas(CHORUS, fill=4)
-    return bark(cv, r, lo=2, ridges=(3, 2, 3, 2, 3, 3))
+    """A thick chorus stalk: four soft strands of purple flesh running up it, parted by dark grooves, wavering a
+    pixel left and right; two glowing pores and a vein branching between the strands."""
+    cv = Canvas(CHORUS, fill=3)
+    sway = [[0] * 5 + [1] * 6 + [0] * 5, [0] * 16, [0] * 3 + [-1] * 5 + [0] * 8, [0] * 9 + [1] * 4 + [0] * 3]
+    strands(cv, (3, 4, 3, 3), sway, pores=((5, 4), (13, 11)))
+    vein(cv, (9, 9), "dRd")
+    return cv
 
 
-@tex("chorus_stem_top", refs=("chorus_plant", "mushroom_stem", "crimson_stem_top"))
+@tex("chorus_stem_top", refs=("chorus_plant", "crimson_stem_top", "mushroom_block_inside"))
 def chorus_stem_top():
+    """The stalk cut across: a dark skin round soft rings of flesh, veins running out from a pale glowing core."""
     cv = Canvas(CHORUS, fill=4)
-    return rings(cv, wood=(3, 4, 5, 6), bark_idx=2, pith=7)
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = max(abs(dx), abs(dy)) * 0.7 + min(abs(dx), abs(dy)) * 0.3
+            v = 5 if int(d) % 3 == 0 else 4
+            if d < 2.2:
+                v = 8 if d < 1.0 else 7
+            elif d < 3.0:
+                v = 6
+            if max(abs(dx), abs(dy)) > 6.6:
+                v = 2 if (dx + dy) > 0 else 3
+            cv.set(x, y, v)
+    for (start, steps) in (((9, 5), "UuU"), ((10, 9), "rRr"), ((6, 10), "Ldd"), ((5, 6), "lul")):
+        vein(cv, start, steps, idx=2)
+    cv.set(7, 7, 9); cv.set(8, 8, 9)
+    return cv
+
+
+ROOT_CORDS = [("v", 2, 1.5, 0.0), ("v", 7, 1.2, 2.1), ("v", 12, 1.5, 4.2), ("h", 4, 1.2, 1.0), ("h", 11, 1.4, 3.0)]
 
 
 @tex("chorus_roots", refs=("mangrove_roots_side", "crimson_stem", "chorus_plant"))
 def chorus_roots():
-    """A woven mass of dark chorus roots: twisting strands crossing over each other, deep gaps between."""
+    """A woven mass of chorus roots: fleshy cords, three running up, two across, each lit on its upper left,
+    crossing over and under each other over deep dark gaps; it repeats seamlessly."""
     cv = Canvas(CHORUS, fill=0)
-    for k, x0 in enumerate((1, 6, 11)):
-        for y in range(16):
-            x = x0 + int(round(1.5 * math.sin(2 * math.pi * (y / 16) + k * 2.1)))
-            cv.set(x, y, 3); cv.set(x + 1, y, 2); cv.set(x - 1, y, 4)
-    for k, y0 in enumerate((4, 12)):
+    for y in range(16):
         for x in range(16):
-            y = y0 + int(round(1.2 * math.sin(2 * math.pi * (x / 16) + k * 1.7)))
-            if (x + k * 3) % 8 < 6:
-                cv.set(x, y, 4); cv.set(x, y + 1, 2)
+            if (x * 3 + y * 5) % 11 == 0:
+                cv.set(x, y, 1)
+    for k, (axis, at, amp, ph) in enumerate(ROOT_CORDS):
+        for t in range(16):
+            c = at + int(round(amp * math.sin(2 * math.pi * t / 16 + ph)))
+            over = (t // 4 + k) % 2 == 0 or axis == "v"
+            for i, v in enumerate((6, 5, 3)):
+                x, y = (c - 1 + i, t) if axis == "v" else (t, c - 1 + i)
+                if axis == "h" and not over and cv.get(x, y) >= 3:
+                    continue          # under a cord that runs up
+                cv.set(x, y, v)
+        if axis == "h":
+            continue
+    cv.set(3, 6, 8); cv.set(12, 13, 8)
     return cv
 
 
 @tex("chorus_roots_top", refs=("mangrove_roots_top", "crimson_stem_top", "chorus_plant"))
 def chorus_roots_top():
-    cv = Canvas(CHORUS, fill=1)
-    for (x, y) in ((2, 2), (9, 3), (5, 9), (12, 11), (1, 13)):
-        cv.stamp(x, y, [".43.", "4532", "3321", ".21."], {"1": 1, "2": 2, "3": 3, "4": 4, "5": 5})
+    """Root ends cut across, packed over dark gaps: each a round of flesh with a darker rim and a pale core."""
+    cv = Canvas(CHORUS, fill=0)
+    end = [".432.", "46653", "36873", "35532", ".321."]
+    for (x, y) in ((1, 1), (9, 2), (5, 8), (12, 10), (0, 12)):
+        cv.stamp(x, y, end, {c: int(c) for c in "2345678"})
+    for (x, y) in ((7, 0), (15, 6), (10, 14)):
+        cv.stamp(x, y, [".3.", "352", ".2."], {"2": 2, "3": 3, "5": 5})
+    return cv
+
+
+# The Chorus Cocoon (models chorus_cocoon_age0-3): a soft, fleshy pod hanging from a stalk under the block above,
+# growing from a bud to a big ripe pod. Its sides and its top and bottom are painted where the model puts them
+# (vanilla's default UVs: a side at (x or z, 16 - y), a top at (x, z)), so one painting serves every age.
+COCOON_KEY = {c: int(c) for c in CHK}
+
+
+def cocoon_side(ripe=False):
+    """The pod's sides: smooth flesh, lit on the left and shaded to the right, a little darker toward the tip; three
+    thin veins running down from the stalk, one branching; a soft glow under the skin in the middle; the stalk's
+    pale grey-violet at the top middle. Ripe, the glow brightens and a thin glowing crack opens across it."""
+    cv = Canvas(CHORUS, fill=5)
+    for y in range(16):
+        for x in range(16):
+            v = 6 if x <= 5 else 5 if x <= 9 else 4 if x <= 11 else 3
+            if y >= 12:
+                v -= 1
+            cv.set(x, y, v)
+    for (start, steps, idx) in (((5, 4), "dddRdddd", 4), ((10, 4), "ddLdddd", 3), ((12, 5), "dddRdd", 2),
+                                ((8, 9), "Rdd", 3)):
+        vein(cv, start, steps, idx=idx)
+    cv.stamp(6, 6, ["77.", "787", ".7."] if not ripe else ["787", "898", ".87"], COCOON_KEY)
+    cv.set(3, 9, 7); cv.set(11, 11, 6)
+    for y in range(0, 4):                               # the stalk
+        cv.set(7, y, 5); cv.set(8, y, 4)
+    if ripe:
+        for k, (x, y) in enumerate(walk((4, 8), "rUr") + walk((10, 10), "rd")):
+            cv.set(x, y, 9 if k in (1, 2) else 8)
+            cv.add(x, y + 1, -2)
+    return cv
+
+
+@tex("chorus_cocoon", refs=("chorus_flower", "chorus_plant", "cocoa_stage2", "turtle_egg"))
+def chorus_cocoon():
+    return cocoon_side()
+
+
+@tex("chorus_cocoon_ripe", refs=("chorus_flower", "chorus_plant", "cocoa_stage2", "turtle_egg"))
+def chorus_cocoon_ripe():
+    return cocoon_side(ripe=True)
+
+
+@tex("chorus_cocoon_cap", refs=("chorus_flower", "chorus_plant", "cocoa_stage2"))
+def chorus_cocoon_cap():
+    """The pod's top and bottom: rings of flesh round a pale glowing heart (the bottom's soft light; above, the
+    stalk's cut end), lit on the upper left, four short veins running out."""
+    cv = Canvas(CHORUS, fill=4)
+    for y in range(16):
+        for x in range(16):
+            d = math.hypot(x - 7.5, y - 7.5)
+            v = 8 if d < 1.2 else 7 if d < 2.2 else 6 if d < 3.6 else 5 if d < 5.2 else 4
+            if x + y < 13 and 3.6 <= d:
+                v += 1
+            cv.set(x, y, v)
+    for (start, steps, idx) in (((7, 4), "uul", 4), ((11, 7), "rUr", 3), ((8, 11), "dRd", 3), ((4, 8), "lLl", 4)):
+        vein(cv, start, steps, idx=idx)
     return cv
 
 
@@ -1848,63 +1991,137 @@ for _c in SEA_GLASS_TINT:
 
 
 # ---------------------------------------------------------------------- pearl oysters
-OYSTER = ramp("#3b3340", "#544a58", "#6e6371", "#8a7f89", "#a69ba3", "#c2b9bd",       # 0-5 rough outer valve
-              "#d9c8dc", "#ece1f0", "#fbf6fd", "#c9dff0", "#f4d8e6",                      # 6-10 nacre
-              "#c8c2c6", "#efeaec", "#ffffff")                                            # 11-13 pearl
+# A Pacific oyster's colours: a rough, layered outside in grey-browns, violet rays and chalky lamella edges; a pearly
+# inside (nacre with pink, lilac and blue sheens) round the purple scar of the muscle.
+OYSTER = ramp("#2f2629", "#47393b", "#625250", "#7e6c63", "#9b8979", "#baa994", "#dbcfb9",   # a-g rough shell
+              "#735b70", "#a08aa0",                                                          # p q violet rays
+              "#e7e1e9", "#fbf8f4", "#d4c8e3", "#c7dce7", "#f0d3d9", "#85628f", "#b5abbc")    # N W L B K M S
+OYK = "abcdefgpqNWLBKMS"
+OY_W, OY_L = 6, 9            # one oyster: 6 wide, 9 from the hinge to the bill
+
+# The upper valve from above, hinge at the top: shingled growth lamellae in arcs round the hinge (a chalky lit edge,
+# a dark gap under it), violet rays out to the frilled bill. Rows 0-1 are the narrow heel by the hinge.
+OY_LID = [".efed.",
+          ".egfd.",
+          "cgedeb",
+          "ecgfbc",
+          "geccde",
+          "cgffeb",
+          "eccbbc",
+          "fqddpd",
+          "fgqfed"]
+# The inside, as both valves show it when open: a rough lip round pearly nacre, the dark ligament at the hinge, the
+# muscle's purple scar, soft sheens lit from the upper left.
+OY_INSIDE = [".fbbe.",
+             "fSbbSd",
+             "eWNNSd",
+             "fWKNLc",
+             "eNBMLc",
+             "fNNMSd",
+             "eWLNSc",
+             "fNKNSc",
+             "egffed"]
+# Edges, 16 long: the upper valve's frilled lamella edge (row 9), the lower valve's cupped, layered side (10-11),
+# its underside (12).
+OY_SIDES = ["fgfeefggfeefgfee",
+            "ffgeefqfeeffgfed",
+            "cdcbcddcbccdcbcc",
+            "bcbbcbbbcbbcbbcb"]
+OY_UV = {"lid": (0, 0), "inside": (6, 0), "edge": 9, "cup": 10, "belly": 12, "pearl": (12, 0), "seed": (14, 0)}
+
+
+def paint(cv, x0, y0, rows, keys):
+    cv.stamp(x0, y0, rows, {ch: i for i, ch in enumerate(keys)})
 
 
 @tex("oyster_cluster", refs=("sea_pickle", "turtle_egg", "brain_coral_block", "calcite"))
 def oyster_cluster():
-    """The oyster's sheet: the top valve's rough outer face (growth lamellae in rings round the hinge) at (0, 0), the
-    nacre inside at (0, 5), the lower valve's underside at (0, 10), valve edges at (6, 0) and (6, 3), small pearl at
-    (12, 0), big pearl at (12, 2)."""
+    """The oyster sheet, painted as the models lay it (each 6 x 9 panel has the hinge at its top): the upper valve
+    from above at (0, 0), the pearly inside at (6, 0), the pearls at (12, 0) and (14, 0), the edges from row 9."""
     cv = sprite(OYSTER)
-    for y in range(5):
-        for x in range(6):
-            d = math.hypot(x - 2.5, (y - 4.5) * 1.2)                 # rings round the hinge (back edge)
-            cv.set(x, y, 2 + (int(d) % 2) + (1 if d < 1.5 else 0) + (1 if (x + y) % 4 == 0 else 0))
-    for x in range(6):
-        cv.set(x, 0, 2)                                              # the frilly front edge, shaded
-    for y in range(5, 10):
-        for x in range(6):
-            cv.set(x, y, 7 if (x + y) % 3 else 6)
-    cv.stamp(1, 6, ["89", "a8"], {"8": 8, "9": 9, "a": 10})
-    for x in range(6):
-        cv.set(x, 5, 5); cv.set(x, 9, 6)
-    for y in range(10, 15):
-        for x in range(6):
-            cv.set(x, y, 1 + ((x * 3 + y) % 3 == 0))
-    for x in range(6, 12):                                           # valve edges: layered shell, lit top row
-        cv.set(x, 0, 5); cv.set(x, 1, 3); cv.set(x, 2, 2)
-        cv.set(x, 3, 4); cv.set(x, 4, 2); cv.set(x, 5, 1)
-    cv.set(12, 0, 13)
-    cv.stamp(12, 2, ["dc", "cb"], {"b": 11, "c": 12, "d": 13})
+    paint(cv, *OY_UV["lid"], OY_LID, OYK)
+    paint(cv, *OY_UV["inside"], OY_INSIDE, OYK)
+    paint(cv, *OY_UV["pearl"], ["WN", "NS"], OYK)
+    paint(cv, *OY_UV["seed"], ["W"], OYK)
+    paint(cv, 0, OY_UV["edge"], OY_SIDES, OYK)
     return cv
 
 
-OY_POS = {1: [(8, 8, "z")], 2: [(5, 9, "z"), (11, 6, "x")], 3: [(5, 10, "z"), (11, 10, "x"), (8, 4.5, "z")],
-          4: [(4.5, 10.5, "z"), (11.5, 11, "x"), (11, 4.5, "z"), (4.5, 5, "x")]}
+# Each oyster is built in its own frame (x across, 0-6; z from the hinge, 0, to the bill, 9) and turned to face its
+# bill south, north, east or west: (x, z) -> world (x, z) offsets. The upper valve opens about the hinge; the angle
+# that lifts the bill for each facing (vanilla turns elements by the right-hand rule).
+OY_TURN = {"S": lambda x, z: (x, z), "N": lambda x, z: (OY_W - x, OY_L - z),
+           "E": lambda x, z: (z, OY_W - x), "W": lambda x, z: (OY_L - z, x)}
+OY_OPEN = {"S": ("x", -1), "N": ("x", 1), "E": ("z", 1), "W": ("z", -1)}
+OY_UP_ROT = {"S": 0, "N": 180, "E": 270, "W": 90}        # turns the top panels with the oyster
+OY_DOWN_ROT = {"S": 0, "N": 180, "E": 90, "W": 270}      # (the undersides' panels flipped top to bottom)
+# Where the oysters sit, hinges toward the middle, bills out: (world x, z of the footprint's corner, facing).
+OY_POS = {1: [(5, 3, "S")],
+          2: [(1, 1, "E"), (6, 9, "W")],
+          3: [(1, 1, "N"), (7, 1, "E"), (9, 7, "S")],
+          4: [(0, 0, "W"), (10, 0, "N"), (7, 10, "E"), (0, 7, "S")]}
 
 
-def oyster(cx, cz, hinge, stage):
-    """One oyster at (cx, cz): the lower valve, the upper valve hinged at its back (turned open about the hinge: shut,
-    22.5 (ajar), 22.5, 45 (gaping)), a pearl inside at stages 2 and 3."""
-    w, d = (5, 4) if hinge == "z" else (4, 5)
-    x0, z0 = cx - w / 2, cz - d / 2
-    angle = [0, 22.5, 22.5, 45][stage]
-    edge = {"side": (6, 3), "top": (0, 5), "bottom": (0, 10)}
-    lid = {"side": (6, 0), "top": (0, 0), "bottom": (0, 5)}
-    els = [cuboid((x0, 0, z0), (x0 + w, 1.5, z0 + d), edge)]
-    if hinge == "z":    # hinge along the back (north) edge, opens toward the south: turns about x
-        rot = ("x", angle, (cx, 1.5, z0)) if angle else None
-        els.append(cuboid((x0, 1.5, z0), (x0 + w, 2.5, z0 + d), lid, rot=rot))
-    else:               # hinge along the west edge, opens toward the east: turns about z
-        rot = ("z", -angle, (x0, 1.5, cz)) if angle else None
-        els.append(cuboid((x0, 1.5, z0), (x0 + w, 2.5, z0 + d), lid, rot=rot))
+def oy_box(frm, to, faces, place, lid=None):
+    """One box of an oyster in its own frame -> a model element. faces: {face: (kind, ...)} with kind 'top' (a
+    panel at (u, v) painted in the oyster's frame), 'down' (the same, seen from below) or 'strip' (an edge row)."""
+    ox, oz, d = place
+    turn = OY_TURN[d]
+    (ax, az), (bx, bz) = turn(frm[0], frm[2]), turn(to[0], to[2])
+    lo = (ox + min(ax, bx), frm[1], oz + min(az, bz))
+    hi = (ox + max(ax, bx), to[1], oz + max(az, bz))
+    out = {}
+    local = {"north": "north", "south": "south", "east": "east", "west": "west"}
+    for f, spec in faces.items():
+        kind = spec[0]
+        if kind == "strip":
+            for wf in (("north", "south", "east", "west") if f == "sides" else (f,)):
+                w = hi[0] - lo[0] if wf in ("north", "south") else hi[2] - lo[2]
+                h = hi[1] - lo[1]
+                u = spec[2] if len(spec) > 2 else 0
+                out[local[wf]] = {"uv": [u, spec[1], u + w, spec[1] + h], "texture": "#t"}
+            continue
+        u0, v0 = spec[1]
+        uv = [u0 + frm[0], v0 + frm[2], u0 + to[0], v0 + to[2]]
+        if kind == "top":
+            out["up"] = {"uv": uv, "texture": "#t"}
+            if OY_UP_ROT[d]:
+                out["up"]["rotation"] = OY_UP_ROT[d]
+        else:
+            out["down"] = {"uv": [uv[0], uv[3], uv[2], uv[1]], "texture": "#t"}
+            if OY_DOWN_ROT[d]:
+                out["down"]["rotation"] = OY_DOWN_ROT[d]
+    el = {"from": [round(c, 3) for c in lo], "to": [round(c, 3) for c in hi], "faces": out}
+    if lid:
+        axis, sign = OY_OPEN[d]
+        hx, hz = turn(OY_W / 2, 0)
+        el["rotation"] = {"origin": [ox + hx, 3, oz + hz], "axis": axis, "angle": sign * lid}
+    return el
+
+
+def oyster(place, stage):
+    """One oyster: the lower valve (a deep cup on a rounded belly, its narrow heel at the hinge, a thin lip at the bill
+    under the upper valve's overhang; pearly inside), the flatter upper valve with an older, raised layer on it (rough
+    above, pearly below), hinged at the back and opening 0, 22.5, 22.5 and 45 degrees; a small pearl at stage 2, a big
+    one at 3."""
+    lid = [None, 22.5, 22.5, 45][stage]
+    shut = stage == 0
+    L, IN = OY_UV["lid"], OY_UV["inside"]
+    cup = {"sides": ("strip", OY_UV["cup"])}
+    els = [oy_box((1, 0, 2), (5, 1, 7), {"sides": ("strip", OY_UV["belly"])}, place),
+           oy_box((0, 1, 2), (6, 3, 8), dict(cup, **({} if shut else {"up": ("top", IN)})), place),
+           oy_box((1, 1, 0), (5, 3, 2), dict(cup, up=("top", IN)) if not shut else cup, place),
+           oy_box((1, 2, 8), (5, 3, 9), {"sides": ("strip", OY_UV["cup"], 4), "up": ("top", IN)}, place)]
+    edge = ("strip", OY_UV["edge"])
+    els += [oy_box((0, 3, 2), (6, 4, 9), dict({"sides": edge, "up": ("top", L)}, **({} if shut else {"down": ("down", IN)})),
+                   place, lid),
+            oy_box((1, 3, 0), (5, 4, 2), dict({"sides": edge, "up": ("top", L)}, **({} if shut else {"down": ("down", IN)})),
+                   place, lid),
+            oy_box((1, 4, 1), (5, 5, 7), {"sides": ("strip", OY_UV["edge"], 3), "up": ("top", L)}, place, lid)]
     if stage == 2:
-        els.append(cuboid((cx - 0.5, 1.5, cz - 0.5), (cx + 0.5, 2.5, cz + 0.5), {"side": (12, 0)}))
+        els.append(oy_box((2.5, 3, 5), (3.5, 4, 6), {"sides": ("strip", 0, 14), "up": ("top", (11.5, -5))}, place))
     elif stage == 3:
-        els.append(cuboid((cx - 1, 1.5, cz - 1), (cx + 1, 3.5, cz + 1), {"side": (12, 2)}))
+        els.append(oy_box((2, 3, 4.5), (4, 5, 6.5), {"sides": ("strip", 0, 12), "up": ("top", (10, -4.5))}, place))
     return els
 
 
@@ -1913,9 +2130,7 @@ def oyster_models():
     out = {}
     for n in (1, 2, 3, 4):
         for st in range(4):
-            els = []
-            for (cx, cz, hinge) in OY_POS[n]:
-                els += oyster(cx, cz, hinge, st)
+            els = [e for place in OY_POS[n] for e in oyster(place, st)]
             out[f"oyster_cluster_{n}_{st}"] = block_model({"t": "winterworks:block/oyster_cluster"}, els)
     return out
 
@@ -2026,43 +2241,76 @@ def turban_shell_model():
 
 
 # ---------------------------------------------------------------------- tube worms
-WORM = ramp("#5a5450", "#8a837c", "#bdb6aa", "#e2dccf", "#f6f2e8",           # 0-4 chalky tubes
-            "#4a0c12", "#7c1420", "#b02232", "#e0443e", "#ff8a6a")           # 5-9 plumes
+# Giant tube worms: white chitin tubes with growth rings (a lit lip, a shadow under it), stained by the vent's silt at
+# the foot, and vivid red, feathery gill plumes out of the mouths.
+WORM = ramp("#5d564f", "#8f887d", "#bcb5a7", "#dfd9cb", "#f8f5ec",         # 0-4 chitin
+            "#76664e", "#3b2b2d",                                          # 5 silt, 6 the dark of a mouth
+            "#5a0d18", "#8c1626", "#c02233", "#ea3b3a", "#ff7660", "#ffb497")   # 7-12 plume
+WMK = "0123456abcdef"       # the plume's 7..12 as a..f: a darkest red .. f the palest tip
+# The tubes' sides, bottom-aligned (a tube h tall uses rows 16 - h to 16): A and B 2 wide, C 3 wide. Each ring: a lit
+# lip on the left (4) over the body, the ring's shadow under it; silt at the foot.
+TUBE_SIDES = {"A": (0, ["43", "21", "32", "32", "43", "32", "21", "32", "32", "43", "21", "32", "32", "21", "51", "05"]),
+              "B": (2, ["32", "43", "21", "32", "32", "43", "32", "21", "32", "43", "21", "32", "21", "51", "05", "50"]),
+              "C": (4, ["432", "321", "332", "443", "221", "332", "332", "432", "211", "332", "443", "321", "332", "521",
+                        "150", "505"])}
+TUBE_MOUTH = {2: (7, 0, ["36", "62"]), 3: (7, 2, ["434", "362", "322"])}
+CORE_TOP, CORE_SIDE = (9, 0, ["f"]), (9, 1, ["d"])      # the plume's base in the mouth
+# A plume (two crossed planes, 4 x 5): soft clumps of red gill filaments, lit from the upper left, pale at the tips,
+# a few gaps between the strands at the top, darkening into the mouth.
+PLUMES = {"A": (10, 0, [".fe.",
+                        "efde",
+                        "dedc",
+                        "cdcb",
+                        ".ba."]),
+          "B": (10, 5, [".ef.",
+                        "edfd",
+                        "dcdc",
+                        "bccb",
+                        ".ab."])}
 
 
-@tex("tube_worms", refs=("tube_coral", "fire_coral", "bamboo_stalk", "sea_pickle"))
+@tex("tube_worms", refs=("tube_coral", "fire_coral_fan", "bamboo_stalk", "sea_pickle"))
 def tube_worms_tex():
-    """Tube worm sheet: chalky white tubes ringed every few pixels (columns 0-7, two px a tube, darker toward the
-    foot), the tube mouth at (8, 0), red feathery plumes at (8, 4) (sides) and (12, 4) (top)."""
+    """Tube worm sheet: tube sides at the left (A, B 2 wide; C 3 wide), the mouths at (7, 0) and (7, 2), the plume's
+    base at (9, 0) and (9, 1), the plumes at (10, 0) and (10, 5)."""
     cv = sprite(WORM)
-    for x in range(8):
-        for y in range(16):
-            v = 3 if x % 2 == 0 else 2
-            if (y + x // 2 * 2) % 4 == 0:
-                v = 4 if x % 2 == 0 else 3                              # a growth ring, lit on the left
-            if y >= 12:
-                v -= 1
-            cv.set(x, y, v)
-    cv.stamp(8, 0, ["3443", "4002", "4002", "3221"], {str(i): i for i in range(5)})
-    cv.stamp(8, 4, ["9898", "8787", "7676", "6565"], {str(i): i for i in range(10)})
-    cv.stamp(12, 4, ["8989", "9878", "8787", "7876"], {str(i): i for i in range(10)})
+    key = {ch: i for i, ch in enumerate(WMK)}
+    for u, rows in TUBE_SIDES.values():
+        cv.stamp(u, 0, rows, key)
+    for u, v, rows in list(TUBE_MOUTH.values()) + list(PLUMES.values()) + [CORE_TOP, CORE_SIDE]:
+        cv.stamp(u, v, rows, key)
     return cv
 
 
-TUBES = [(4, 4, 11), (8.5, 3.5, 9), (11.5, 6, 10), (5, 9, 8), (9, 9.5, 12), (12, 11, 7), (6.5, 12.5, 9)]
+# (x, z of the tube's corner, width, height, side painting, plume): eight tubes, the tallest in the middle.
+TUBES = [(2, 2, 2, 9, "A", "A"), (6, 1, 2, 7, "B", "B"), (10, 3, 3, 10, "C", "B"), (3, 7, 3, 8, "C", "A"),
+         (7, 6, 2, 11, "A", "B"), (12, 9, 2, 6, "B", "A"), (8, 11, 2, 9, "B", "A"), (3, 12, 2, 5, "A", "B")]
 
 
 def tube_els(extended):
+    """Each tube a box (its sides from the tube painting, bottom-aligned, its mouth on top), and if extended its
+    plume: a base in the mouth and two crossed planes turned 45 degrees (unshaded, like vanilla's plants)."""
     els = []
-    for k, (x, z, h) in enumerate(TUBES):
-        h = h if extended else min(h, 9) - (k % 2)
-        u = (k % 4) * 2
-        els.append(cuboid((x - 1, 0, z - 1), (x + 1, h, z + 1), {"side": (u, 16 - h), "top": (9, 1)}))
-        if extended:
-            els.append(cuboid((x - 1.5, h, z - 1.5), (x + 1.5, h + 1.5, z + 1.5), {"side": (8, 4), "top": (12, 4)},
-                              shade=False))
-            els.append(cuboid((x - 1, h + 1.5, z - 1), (x + 1, h + 2.5, z + 1), {"side": (8, 4), "top": (12, 5)},
-                              rot=("y", 45, (x, h, z)), shade=False))
+    for (x, z, w, h, side, plume) in TUBES:
+        u = TUBE_SIDES[side][0]
+        mu, mv, _ = TUBE_MOUTH[w]
+        faces = {f: {"uv": [u, 16 - h, u + w, 16], "texture": "#t"} for f in ("north", "south", "east", "west")}
+        faces["up"] = {"uv": [mu, mv, mu + w, mv + w], "texture": "#t"}
+        els.append({"from": [x, 0, z], "to": [x + w, h, z + w], "faces": faces})
+        if not extended:
+            continue
+        cx, cz = x + w / 2, z + w / 2
+        core = {f: {"uv": [CORE_SIDE[0], CORE_SIDE[1], CORE_SIDE[0] + 1, CORE_SIDE[1] + 1], "texture": "#t"}
+                for f in ("north", "south", "east", "west")}
+        core["up"] = {"uv": [CORE_TOP[0], CORE_TOP[1], CORE_TOP[0] + 1, CORE_TOP[1] + 1], "texture": "#t"}
+        els.append({"from": [cx - 0.5, h, cz - 0.5], "to": [cx + 0.5, h + 1, cz + 0.5], "faces": core, "shade": False})
+        pu, pv, _ = PLUMES[plume]
+        uv = [pu, pv, pu + 4, pv + 5]
+        rot = {"origin": [cx, h, cz], "axis": "y", "angle": 45}
+        els.append({"from": [cx - 2, h, cz], "to": [cx + 2, h + 5, cz], "rotation": rot, "shade": False,
+                    "faces": {"north": {"uv": uv, "texture": "#t"}, "south": {"uv": uv, "texture": "#t"}}})
+        els.append({"from": [cx, h, cz - 2], "to": [cx, h + 5, cz + 2], "rotation": rot, "shade": False,
+                    "faces": {"east": {"uv": uv, "texture": "#t"}, "west": {"uv": uv, "texture": "#t"}}})
     return els
 
 
@@ -2070,6 +2318,35 @@ def tube_els(extended):
 def tube_worm_models():
     return {"tube_worms": block_model({"t": "winterworks:block/tube_worms"}, tube_els(True), ao=False),
             "tube_worms_retracted": block_model({"t": "winterworks:block/tube_worms"}, tube_els(False), ao=False)}
+
+
+# ---------------------------------------------------------------------- the Chorus Cocoon's models
+def cocoon_els(age):
+    """Each age a pod of stacked boxes (widest in the middle, a narrower shoulder and a tip below), hanging on a
+    stalk from the block above, with a ring of calyx petals where the stalk meets the pod."""
+    # (half width, y0, y1) of each layer, top down; the stalk's bottom; the petal ring's y (or None)
+    pods = {0: ([(1, 10, 11), (2, 7, 10), (1, 6, 7)], 11, None),
+            1: ([(2, 11, 12), (3, 6, 11), (2, 5, 6)], 12, 12),
+            2: ([(3, 11, 13), (4, 5, 11), (3, 4, 5), (2, 3, 4)], 13, 13),
+            3: ([(4, 11, 13), (5, 4, 11), (4, 3, 4), (2, 2, 3)], 13, 13)}
+    layers, stalk_y, ring = pods[age]
+    side = "#ripe" if age == 3 else "#side"
+    els = [cuboid((7, stalk_y, 7), (9, 16, 9), {"side": (side, "P")}, skip=("down", "up"))]
+    if ring is not None:
+        els.append(cuboid((6, ring, 6), (10, ring + 1, 10), {"side": (side, "P"), "top": ("#cap", "P")},
+                          skip=("down",)))
+    for k, (hw, y0, y1) in enumerate(layers):
+        els.append(cuboid((8 - hw, y0, 8 - hw), (8 + hw, y1, 8 + hw), {"side": (side, "P"), "top": ("#cap", "P"),
+                                                                      "bottom": ("#cap", "P")}))
+    return els
+
+
+@model_def("chorus_cocoon")
+def cocoon_models():
+    tex_ = {"side": "winterworks:block/chorus_cocoon", "ripe": "winterworks:block/chorus_cocoon_ripe",
+            "cap": "winterworks:block/chorus_cocoon_cap"}
+    return {f"chorus_cocoon_age{a}": block_model(tex_, cocoon_els(a), particle="winterworks:block/chorus_cocoon",
+                                                 ao=False) for a in range(4)}
 
 
 # ---------------------------------------------------------------------- the hydrothermal vent
@@ -2165,7 +2442,8 @@ DEAD = ["booster_rail", "booster_rail_on", "booster_rail_ties", "coaster_rail", 
 PREVIEW = [("moon_shell", 0), ("conch_shell", 0), ("turban_shell", 0),
            ("oyster_cluster_1_0", 0), ("oyster_cluster_2_1", 0), ("oyster_cluster_3_2", 0), ("oyster_cluster_4_3", 0),
            ("tube_worms", 0), ("tube_worms_retracted", 0), ("hydrothermal_vent", 0), ("green_sea_glass_3", 0),
-           ("aqua_sea_glass_2", 0), ("amber_sea_glass_1", 0), ("white_sea_glass_3", 0), ("chorus_cocoon_age3", 0)]
+           ("aqua_sea_glass_2", 0), ("amber_sea_glass_1", 0), ("white_sea_glass_3", 0), ("chorus_cocoon_age1", 0),
+           ("chorus_cocoon_age2", 0), ("chorus_cocoon_age3", 0)]
 
 
 def preview_models(dst):

@@ -375,8 +375,11 @@ and the components `end_power` and `end_depleted` (section 19; `glider_charge` s
   `block/dry_end_bush`, `block/meteorite`, `block/meteorite_core`, `block/polished_meteorite`, `block/meteorite_bricks`,
   `block/polished_obsidian`, `block/obsidian_bricks`, `block/cracked_obsidian_bricks`, `block/obsidian_tiles`,
   `block/cracked_obsidian_tiles`, `block/chiseled_obsidian`, `block/chiseled_obsidian_top`. The Chorus Cocoon is a
-  vanilla-style block model like cocoa (`models/block/chorus_cocoon_age0..3`: a few boxes over the one 16 x 16
-  `block/chorus_cocoon`), written by winterworks_end_pixels.py.
+  vanilla-style block model like cocoa (`models/block/chorus_cocoon_age0..3`): a fleshy purple pod of stacked boxes
+  on a stalk, veined, with a soft glow under the skin, growing from a bud to a big pod whose glowing cracks open at
+  age 3. Round 5: written by examples/src/winterworks_blocks16.py over three 16 x 16 textures painted where the boxes
+  lie (`block/chorus_cocoon` sides, `block/chorus_cocoon_ripe` age 3's sides, `block/chorus_cocoon_cap` tops and
+  bottoms); it replaces winterworks_end_pixels.py's cocoon, like the round's other block textures.
 * Items (16 x 16, vanilla style): `item/end_bulb`, `item/enderfly_wing`, `item/obsidian_shard`, `item/monolith_eye`, `item/void_rod`, `item/dragon_egg_cracked_1`,
   `item/dragon_egg_cracked_2`, `item/end_bloom` (the flower's inventory icon). The shield, glider and wand are 3D
   models everywhere (GUI included), with 16 x 16 2D icons `item/obsidian_shield_icon`, `item/end_glider_icon`,
