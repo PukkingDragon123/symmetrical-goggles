@@ -45,6 +45,8 @@ table takes feathers, arrowheads and a potion (or glowstone), and builds the arr
   * layer 2: the vanes (tinted with the feather's colour for parrot feathers);
   * layer 3: the dipped tip (tinted with the potion's colour).
 
+  ![Arrow icons in the hotbar](../screenshots/fletching_hotbar.png)
+
 ## Numbers
 
 An arrow hits for `ceil(speed x base damage)`, so a fast arrow would hit harder for free. To prevent that, the
@@ -79,6 +81,10 @@ Draw time is 20 ticks x head x fletching, at least 6 ticks.
   Spread is 0.3x (golden arrows 0.6x).
 * **Potions.** A potion's effects last 1/8 as long on an arrow, as on vanilla tipped arrows. A glow coat (glowstone)
   gives Glowing for 10 s. As on vanilla arrows, the coat dries off 30 s after the arrow lands.
+
+In flight, eagle arrows leave air rings, golden arrows gold sparks and parrot arrows down in their feather's colour:
+
+![Arrows in flight with their trails](../screenshots/fletching_flight.png)
 
 ## The table
 
