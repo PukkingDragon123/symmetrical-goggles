@@ -451,6 +451,7 @@ def areas():
                  "data_end_world", "data_end_mobs", "data_end_gear", "data_end_boss", "data_end_meteor",
                  "data_soulbull", "data_harvester", "data_rails", "data_weapons",
                  "data_parrots",   # Feathers & Flight: the parrots (docs/feathers/PARROTS.md)
+                 "data_fletching",   # Feathers & Flight: the Fletching Table (docs/feathers/FLETCHING.md)
                  "data_icons"):     # last: our 2D icons as vanilla's restyled (they replace models written above)
         importlib.import_module(name).run(Ctx)
 

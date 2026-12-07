@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "winterworks:item/arrow_shaft_gilded",
+    "layer1": "winterworks:item/arrow_head_flint",
+    "layer2": "winterworks:item/arrow_fletching_golden",
+    "layer3": "winterworks:item/arrow_tip"
+  }
+}

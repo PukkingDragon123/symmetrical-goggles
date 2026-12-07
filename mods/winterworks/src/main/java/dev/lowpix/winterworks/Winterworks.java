@@ -53,6 +53,7 @@ public final class Winterworks implements ModInitializer {
         dev.lowpix.winterworks.hex.HexFeature.init();
         dev.lowpix.winterworks.curse.CurseFeature.init();
         dev.lowpix.winterworks.nether.NetherFeature.init();
+        dev.lowpix.winterworks.fletching.FletchingFeature.init();   // ---- Feathers & Flight: the Fletching Table (docs/feathers/FLETCHING.md)
         // ---- The Living End (docs/END_UPDATE.md)
         dev.lowpix.winterworks.registry.EndSounds.init();
         dev.lowpix.winterworks.registry.EndParticles.init();
