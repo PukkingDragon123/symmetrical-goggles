@@ -91,10 +91,11 @@ public final class WWEntities {
                     .clientTrackingRange(10));
 
     // ---- 0.4 fixes: Nether (docs/FIXES_0_4.md "Piglins, hoglins and the Withered Commander", "The Hex Fortress, reworked")
-    /** A towering wither skeleton officer (about 1.3 x a wither skeleton); it rides an unarmoured Soul Bull. */
+    /** A towering wither skeleton officer: a skeleton model at 1.4 x (a wither skeleton is 1.2) with its circlet's crest; it
+     * rides an unarmoured Soul Bull. */
     public static final EntityType<dev.lowpix.winterworks.nether.WitheredCommander> WITHERED_COMMANDER = reg("withered_commander",
-            EntityType.Builder.of(dev.lowpix.winterworks.nether.WitheredCommander::new, MobCategory.MONSTER).sized(0.9f, 3.1f)
-                    .eyeHeight(2.75f).ridingOffset(-1.15f).fireImmune().immuneTo(net.minecraft.world.level.block.Blocks.WITHER_ROSE)
+            EntityType.Builder.of(dev.lowpix.winterworks.nether.WitheredCommander::new, MobCategory.MONSTER).sized(0.85f, 2.9f)
+                    .eyeHeight(2.4f).ridingOffset(-1.15f).fireImmune().immuneTo(net.minecraft.world.level.block.Blocks.WITHER_ROSE)
                     .clientTrackingRange(10));
     /** The Piglin Witch's homing soul-fire bolt. */
     public static final EntityType<dev.lowpix.winterworks.nether.HexBolt> HEX_BOLT = reg("hex_bolt",

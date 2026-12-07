@@ -22,6 +22,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.piglin.PiglinBrute;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameRules;
@@ -34,10 +35,11 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Dev-only screenshots of the Withered Commander's round-3 look ("a wither skeleton in a suit, with scars"): with
+ * Dev-only screenshots of the Withered Commander (v3: a vanilla skeleton model with a few extra cubes): with
  * -Dwinterworks.commandershots=true (in JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a
- * flat world and saves screenshots/winterworks_commander_*.png at noon on a nether-brick floor: the Commander standing
- * beside a vanilla Wither Skeleton, riding a Soul Bull, and a close-up of its face. Then it quits.
+ * flat world and saves screenshots/commander_v3_*.png at noon on a nether-brick floor: the Commander between a Piglin
+ * Brute and a vanilla Wither Skeleton, from behind, riding a Soul Bull, a close-up of its face, and its lunge. Then it
+ * quits.
  */
 final class CommanderShots {
     private static final boolean ENABLED = Boolean.getBoolean("winterworks.commandershots");
@@ -50,6 +52,8 @@ final class CommanderShots {
     private static boolean created, stopWhenDone;
     private static int ticks, step;
     private static volatile int frames, settleUntil;
+    private static WitheredCommander attacker;
+    private static Mob target;
 
     private CommanderShots() {}
 
@@ -72,21 +76,27 @@ final class CommanderShots {
             }
         });
         at(t += 20, () -> server(CommanderShots::stage));
-        // 1. beside a vanilla Wither Skeleton (both facing the camera)
-        at(t += 40, () -> server(srv -> look(srv, new Vec3(1.6, Y + 2.0, 6.2), new Vec3(1.6, Y + 1.45, 0.5))));
-        at(t += 40, () -> shot("beside_wither_skeleton"));
+        // 1. between a Piglin Brute and a vanilla Wither Skeleton (all facing the camera), then from behind
+        at(t += 40, () -> server(srv -> look(srv, new Vec3(0.5, Y + 2.0, 5.6), new Vec3(0.5, Y + 1.5, 0.5))));
+        at(t += 40, () -> shot("beside_wither_skeleton_and_brute"));
+        at(t += 2, () -> server(srv -> look(srv, new Vec3(1.2, Y + 2.3, -4.0), new Vec3(0.5, Y + 1.6, 0.5))));
+        at(t += 40, () -> shot("back"));
         // 2. riding its Soul Bull, three-quarters from the front
-        at(t += 2, () -> server(srv -> look(srv, new Vec3(-12.5, Y + 3.2, 7.5), new Vec3(-8.5, Y + 2.0, 0.5))));
+        at(t += 2, () -> server(srv -> look(srv, new Vec3(-13.4, Y + 3.0, 5.2), new Vec3(-10.5, Y + 2.3, 0.5))));
         at(t += 40, () -> shot("riding_soul_bull"));
         // 3. a close-up of the face
-        at(t += 2, () -> server(srv -> look(srv, new Vec3(0.75, Y + 2.85, 2.55), new Vec3(0.5, Y + 2.75, 0.5))));
+        at(t += 2, () -> server(srv -> look(srv, new Vec3(0.8, Y + 2.5, 2.3), new Vec3(0.5, Y + 2.25, 0.5))));
         at(t += 40, () -> shot("face"));
+        // 4. attacking: the arms-up pose, then the lunge at its thrust, from the side
+        at(t += 2, () -> server(srv -> look(srv, new Vec3(15.0, Y + 2.0, 2.2), new Vec3(10.5, Y + 1.6, 2.2))));
+        at(t += 40, () -> server(CommanderShots::lunge));
+        at(t += 9, () -> shot("attacking"));
         at(t += 10, () -> stopWhenDone = true);
     }
 
     private static void stage(MinecraftServer srv) {
         ServerLevel level = srv.overworld();
-        for (int x = -16; x <= 8; x++) {
+        for (int x = -18; x <= 16; x++) {
             for (int z = -6; z <= 10; z++) {
                 level.setBlockAndUpdate(new BlockPos(x, (int) Y - 1, z), Blocks.NETHER_BRICKS.defaultBlockState());
             }
@@ -95,14 +105,35 @@ final class CommanderShots {
         place(level, c, 0.5, 0.5);
         Mob w = EntityType.WITHER_SKELETON.create(level);
         w.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
-        place(level, w, 2.7, 0.5);
-        SoulBull bull = SoulBull.createPenBull(level, -8.5, Y, 0.5, 0f, false);
+        place(level, w, 2.9, 0.5);
+        PiglinBrute brute = EntityType.PIGLIN_BRUTE.create(level);
+        brute.setImmuneToZombification(true);
+        brute.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_AXE));
+        place(level, brute, -1.9, 0.5);
+        // the attacker and its mark (a wither skeleton: its spear spares those)
+        WitheredCommander a = WWEntities.WITHERED_COMMANDER.create(level);
+        place(level, a, 10.5, 0.5);
+        a.setAggressive(true);
+        attacker = a;
+        Mob mark = EntityType.WITHER_SKELETON.create(level);
+        place(level, mark, 10.5, 4.6);
+        mark.setYRot(180f);
+        mark.setYHeadRot(180f);
+        mark.setYBodyRot(180f);
+        target = mark;
+        SoulBull bull = SoulBull.createPenBull(level, -10.5, Y, 0.5, 0f, false);
         bull.setNoAi(true);
         level.addFreshEntity(bull);
         WitheredCommander rider = WWEntities.WITHERED_COMMANDER.create(level);
-        place(level, rider, -8.5, 0.5);
+        place(level, rider, -10.5, 0.5);
         rider.startRiding(bull, true);
         Winterworks.LOG.info("commandershots: staged; rider at {} on {}", rider.position(), bull.position());
+    }
+
+    private static void lunge(MinecraftServer srv) {
+        if (attacker != null && target != null) {
+            attacker.startLunge(target);
+        }
     }
 
     private static void place(ServerLevel level, Mob m, double x, double z) {
@@ -151,7 +182,7 @@ final class CommanderShots {
         while (!PENDING.isEmpty() && frames >= PENDING_FRAME.get(0)) {
             String name = PENDING.remove(0);
             PENDING_FRAME.remove(0);
-            Screenshot.grab(mc.gameDirectory, "winterworks_commander_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
+            Screenshot.grab(mc.gameDirectory, "commander_v3_" + name + ".png", mc.getMainRenderTarget(), msg -> {});
             Winterworks.LOG.info("commandershots: {}", name);
         }
     }

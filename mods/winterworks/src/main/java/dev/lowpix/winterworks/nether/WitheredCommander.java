@@ -84,8 +84,8 @@ import org.joml.Vector3f;
  * <li>when the bull dies it fights on on foot, faster and harder hitting.</li>
  * </ul>
  * 150 health, armour 12, a boss bar. Drops (its loot table) 1-3 Ancient Debris, always its Withered Spearhead, Wither Bones,
- * and 150 XP. Moves are synced ({@link #move()}) for the lowpix clips (client.nether.WitheredCommanderRenderer); the
- * death clip plays out in full (1.5 s).
+ * and 150 XP. Moves are synced ({@link #move()}) for its poses (client.nether.WitheredCommanderModel); the
+ * death takes 1.5 s (it slumps and topples).
  */
 public class WitheredCommander extends WitherSkeleton {
     public static final byte MOVE_NONE = 0, MOVE_LUNGE = 1, MOVE_SPIN = 2, MOVE_WAR_CRY = 3;
@@ -103,11 +103,9 @@ public class WitheredCommander extends WitherSkeleton {
     private static final ResourceLocation ON_FOOT_DAMAGE = Winterworks.id("withered_commander_on_foot_damage");
     private static final DustParticleOptions EMBER = new DustParticleOptions(new Vector3f(1.0f, 0.45f, 0.1f), 1.0f);
 
-    public final AnimationState idleState = new AnimationState();
     public final AnimationState lungeState = new AnimationState();
     public final AnimationState spinState = new AnimationState();
     public final AnimationState warCryState = new AnimationState();
-    public final AnimationState deathState = new AnimationState();
 
     private final ServerBossEvent bossEvent = (ServerBossEvent) new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.NOTCHED_10).setDarkenScreen(false);
@@ -455,7 +453,6 @@ public class WitheredCommander extends WitherSkeleton {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            idleState.startIfStopped(tickCount);
             if (random.nextInt(6) == 0 && !isDeadOrDying()) {   // embers drift off its armour
                 level().addParticle(EMBER, getRandomX(0.6), getY() + getBbHeight() * (0.3 + random.nextDouble() * 0.6), getRandomZ(0.6),
                         0, 0.02, 0);
@@ -497,26 +494,16 @@ public class WitheredCommander extends WitherSkeleton {
         bossEvent.removeAllPlayers();
         if (!level().isClientSide) {
             setMove(MOVE_NONE);
-            level().broadcastEntityEvent(this, (byte) 74);
         }
     }
 
-    /** The death clip is 1.5 s: it stays (lying down) until that has played. */
+    /** Its death takes 1.5 s: it slumps, topples and lies there a moment before it goes. */
     @Override
     protected void tickDeath() {
         deathTime++;
         if (deathTime >= DEATH_TICKS && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
-        }
-    }
-
-    @Override
-    public void handleEntityEvent(byte id) {
-        if (id == 74) {
-            deathState.start(tickCount);
-        } else {
-            super.handleEntityEvent(id);
         }
     }
 

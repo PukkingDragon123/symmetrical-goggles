@@ -42,15 +42,20 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hex_kit import ROOT, Rig, dump, osc, wave  # noqa: E402
-from withered_commander import RAMPS as CMD  # noqa: E402
 
 # ======================================================================= palette
 RAMPS = {
-    "netherite": CMD["netherite"],
-    "gold": CMD["gold"],
-    "crimson": CMD["crimson"],
-    "bone": CMD["bone"],
-    "void": CMD["void"],
+    # blackened netherite: warm violet-brown greys, a cool sheen on the edges
+    "netherite": ["#09070a", "#100d10", "#171316", "#1f191d", "#282025", "#31292e", "#3c3238", "#493e45", "#574b53",
+                  "#675b63", "#7a6e76", "#8f848b"],
+    "gold": ["#2c1503", "#4a2405", "#6e3706", "#94500a", "#b86b0e", "#d68b12", "#eaa91c", "#f6c934", "#fde35c",
+             "#fff399"],
+    # deep crimson ribbons
+    "crimson": ["#16040a", "#25060f", "#370a16", "#4c0e1d", "#631426", "#7c1b2f", "#962539", "#b03243", "#c9444f"],
+    # wither bone: charcoal greys, lighter worn edges
+    "bone": ["#0b0b0c", "#111112", "#171718", "#1d1d1e", "#232424", "#2a2b2b", "#323333", "#3b3d3d", "#464949",
+             "#525656", "#606464", "#727675"],
+    "void": ["#020103", "#050307", "#09060c", "#0e0a12"],
     # the blaze rod's body: burnt orange-brown -> orange -> gold (lit by the painted light, not emissive)
     "blaze": ["#3f1704", "#5a2206", "#7a3008", "#9b410a", "#ba550c", "#d36d10", "#e88a18", "#f5a826", "#fcc63c"],
     # the blaze rod's fire (emissive): its glowing core, the ember bands and the floating ember specks
