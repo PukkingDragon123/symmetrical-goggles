@@ -27,8 +27,8 @@ import org.jetbrains.annotations.Nullable;
  * wither-skull socket and a wither-black netherite blade with gold trim, soul-fire runes and a soul-fire edge) in the
  * hands, on the ground and in item frames, its grip at the item origin and the blade up, posed by the item model's
  * display transforms (tools/data_weapons.py; while it is charged in third person the `winterworks:throwing` override
- * lays it over the shoulder, point forward). In slots it is a 32 x 32 icon (WeaponIcons, examples/src/
- * withered_javelin_icons.py), hotter with Soul Heat.
+ * lays it over the shoulder, point forward). In slots it is the same 3D model laid on the diagonal (WeaponIcons#gui), hotter
+ * with Soul Heat; its flat 32 x 32 icon (examples/src/winterworks_icons32.py) is the particle and fallback.
  *
  * <p>Two emissive passes over the model's glow layer: the blaze rod smoulders with a slow uneven flicker, and the soul
  * fire (the blade's edge and runes, the skull's eyes, the caged flame) burns brighter per Soul Heat stack, the caged
@@ -56,8 +56,11 @@ public class WitheredJavelinRenderer implements BuiltinItemRendererRegistry.Dyna
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft mc = Minecraft.getInstance();
         int heat = mc.level == null ? 0 : Javelin.heat(stack, mc.level);
-        if (mode == ItemDisplayContext.GUI) {
-            WeaponIcons.draw(WeaponIcons.javelin(heat), stack, mode, pose, buffers, light, overlay);
+        if (mode == ItemDisplayContext.GUI) {   // the 3D javelin in slots too, laid on the diagonal (its heat shows)
+            if (!WeaponIcons.gui("withered_javelin", WeaponIcons.SPEAR, 1.0f, pose, buffers,
+                    (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+                WeaponIcons.draw(WeaponIcons.WITHERED_JAVELIN, stack, mode, pose, buffers, light, overlay);
+            }
             return;
         }
         WWModel<Entity> m = model();

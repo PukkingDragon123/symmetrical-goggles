@@ -86,8 +86,9 @@ def run(ctx):
 
     # ---------------------------------------------------------------------------------------- items
     # The elixirs: 3D flasks (lowpix models of the same names, client.hex.ElixirFlaskRenderer) in the hands, on the
-    # ground, in item frames and on the head, held upright like a bottle; in slots their 32 x 32 icons (<name>_icon),
-    # so the gui transform is the identity.
+    # ground, in item frames and on the head, held upright like a bottle, and in slots too (turned three-quarters by the
+    # renderer, lit from the side like a block), so the gui transform is the identity; <name>_icon is the flat 16 x 16
+    # fallback while a model is missing.
     flask = {
         "gui": {"rotation": [0, 0, 0], "translation": [0, 0, 0], "scale": [1, 1, 1]},
         "ground": {"rotation": [0, 0, 0], "translation": [0, 2, 0], "scale": [0.5] * 3},
@@ -100,7 +101,7 @@ def run(ctx):
     }
     for name in ("elixir_bottle", "soul_elixir", "elixir_of_greed", "cursed_elixir"):
         item_model(name + "_icon", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{name}"}})
-        item_model(name, {"parent": "minecraft:builtin/entity", "gui_light": "front",
+        item_model(name, {"parent": "minecraft:builtin/entity", "gui_light": "side",
                           "textures": {"particle": f"{M}:item/{name}"}, "display": flask})
     # the hex core: a 3D hexagon everywhere, slots included (client.hex.HexCoreRenderer), its 2D icon while the model
     # is missing

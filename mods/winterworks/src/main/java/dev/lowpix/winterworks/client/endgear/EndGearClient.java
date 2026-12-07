@@ -30,7 +30,7 @@ import org.lwjgl.glfw.GLFW;
 
 /**
  * Client side of the Living End's gear (docs/END_UPDATE.md sections 9, 11-13): the 3D Obsidian Shield and Monolith Wand
- * (with 16 x 16 icons in slots) and End Glider (3D in slots too), the Dragonling renderer, the petrification shell, the
+ * and End Glider (all 3D in slots too), the Dragonling renderer, the petrification shell, the
  * obsidian_crack particle, the wand beam, the glider's jets, the cracked-egg item models and the dragon breath key.
  */
 public final class EndGearClient {

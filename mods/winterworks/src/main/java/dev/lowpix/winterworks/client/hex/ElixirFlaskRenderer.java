@@ -3,6 +3,7 @@ package dev.lowpix.winterworks.client.hex;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.lowpix.winterworks.Winterworks;
+import dev.lowpix.winterworks.client.weapons.WeaponIcons;
 import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -22,7 +23,8 @@ import net.minecraft.world.item.ItemStack;
 /**
  * The elixirs in 3D (the Elixir Bottle, Soul Elixir, Elixir of Greed and Cursed Elixir; docs/HEXES_UPDATE.md section 1):
  * the lowpix models of the same names (examples/src/elixir_flasks.py), the first version's round gold-banded flask, in
- * the hands, on the ground, in item frames and on the head; in slots their 32 x 32 icons (item/{@code <name>_icon}).
+ * the hands, on the ground, in item frames and on the head, and in slots too (three-quarters from above, client.weapons.WeaponIcons#gui; the flat
+ * 16 x 16 item/{@code <name>_icon} only while a model is missing).
  *
  * <p>Passes: the gold, cork, wax, label and the motifs inside (cutout); the liquid ({@code liquid*}, {@code bubble*}),
  * translucent and emissive, so it glows in the dark and the motifs show through it; their glow layer (the soul gems,
@@ -88,11 +90,14 @@ public class ElixirFlaskRenderer implements BuiltinItemRendererRegistry.DynamicI
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (mode == ItemDisplayContext.GUI) {
-            HexRender.icon(icon, stack, mode, pose, buffers, light, overlay);
+        HexModel m = model();
+        if (mode == ItemDisplayContext.GUI) {   // the 3D flask in slots too, three-quarters from above
+            if (m.missing() || !WeaponIcons.gui(name, WeaponIcons.BOTTLE, 0.94f, pose, buffers,
+                    (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+                HexRender.icon(icon, stack, mode, pose, buffers, light, overlay);
+            }
             return;
         }
-        HexModel m = model();
         if (m.missing()) {
             HexRender.icon(icon, stack, mode, pose, buffers, light, overlay);
             return;

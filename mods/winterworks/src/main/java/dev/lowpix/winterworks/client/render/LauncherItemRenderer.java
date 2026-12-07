@@ -45,8 +45,11 @@ public class LauncherItemRenderer implements BuiltinItemRendererRegistry.Dynamic
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (mode == ItemDisplayContext.GUI) {   // the 16 x 16 icon in slots (docs/ROUND_2.md section 2)
-            WeaponIcons.draw(WeaponIcons.SNOWBALL_LAUNCHER, stack, mode, pose, buffers, light, overlay);
+        if (mode == ItemDisplayContext.GUI) {   // the 3D model in slots too, side on and three-quarters
+            if (!WeaponIcons.gui("snowball_launcher", WeaponIcons.GUN, 1.0f, pose, buffers,
+                    (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+                WeaponIcons.draw(WeaponIcons.SNOWBALL_LAUNCHER, stack, mode, pose, buffers, light, overlay);
+            }
             return;
         }
         Minecraft mc = Minecraft.getInstance();

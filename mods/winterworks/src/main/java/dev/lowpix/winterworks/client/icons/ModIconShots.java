@@ -38,8 +38,10 @@ import net.minecraft.world.phys.Vec3;
  * Dev-only screenshots of our 2D icons in game (docs/ROUND_2.md section 1): with -Dwinterworks.modiconshots=true (in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client
  * makes a flat creative world, shoots every page of every Winterworks creative tab, then opens chests holding each of our
- * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs),
- * shoots the Amberwood door, trapdoor and blooms where they stand, saves screenshots/winterworks_modicons_*.png and quits.
+ * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs; the
+ * weapons, shields and elixirs show their 3D models), saves screenshots/winterworks_modicons_*.png and quits (the
+ * committed ones are docs/screenshots/icons32_*.png). GUI scale 2 (-Dwinterworks.modiconshots.gui=n), where a
+ * 32 x 32 icon is drawn pixel for pixel; -Dwinterworks.modiconshots.pairs=ours:vanilla,... shoots only those pairs.
  * Does nothing in normal play.
  */
 public final class ModIconShots {
@@ -49,22 +51,25 @@ public final class ModIconShots {
     private static final BlockPos CHEST = new BlockPos(0, -60, 2);
     /** Ours, then vanilla's counterpart ("+n" after an id: that many egg cracks). */
     private static final String[][] PAIRS = {
-            {"amberwood_boat", "oak_boat"}, {"amberwood_chest_boat", "oak_chest_boat"}, {"amberwood_sign", "oak_sign"},
-            {"amberwood_hanging_sign", "oak_hanging_sign"}, {"amberwood_door", "oak_door"}, {"amberwood_trapdoor", "oak_trapdoor"},
-            {"amberwood_bloom", "cherry_sapling"}, {"amber_shard", "amethyst_shard"}, {"icicle", "pointed_dripstone"},
-            {"frost_crystal", "prismarine_crystals"}, {"icebreaker_horn", "goat_horn"}, {"heavy_shears", "shears"},
-            {"cobble_ball", "fire_charge"}, {"polar_bear_fur", "leather"}, {"fur_hood", "leather_helmet"},
-            {"fur_coat", "leather_chestplate"}, {"fur_leggings", "leather_leggings"}, {"fur_boots", "leather_boots"},
-            {"mauler_fang", "pointed_dripstone"}, {"wither_bone", "bone"}, {"obsidian_shard", "echo_shard"}, {"void_rod", "breeze_rod"},
-            {"monolith_eye", "ender_eye"}, {"enderfly_wing", "phantom_membrane"},
-            {"end_pollen", "glowstone_dust"},
-            {"end_bulb", "chorus_fruit"}, {"stew_of_eclipse", "beetroot_soup"}, {"harvester_egg", "turtle_egg"},
-            {"dry_end_bush", "dead_bush"}, {"end_grass", "short_grass"}, {"tall_end_grass", "tall_grass"},
-            {"end_bloom", "allium"}, {"soul_tank", "soul_lantern"}, {"elixir_jar", "lantern"}, {"hex_core", "heart_of_the_sea"},
-            {"hexing_table", "enchanting_table"},
-            {"minecraft:dragon_egg+1", "dragon_egg"}, {"minecraft:dragon_egg+2", "dragon_egg"},
-            {"elixir_bottle", "glass_bottle"}, {"soul_elixir", "honey_bottle"}, {"elixir_of_greed", "honey_bottle"},
-            {"cursed_elixir", "potion"},
+            // 2D icons (32 x 32) beside vanilla's
+            {"stew_of_eclipse", "beetroot_soup"}, {"end_bulb", "chorus_fruit"},
+            {"polar_bear_fur", "rabbit_hide"}, {"fur_coat", "leather_chestplate"}, {"fur_hood", "leather_helmet"},
+            {"fur_leggings", "leather_leggings"}, {"fur_boots", "leather_boots"},
+            {"iron_soul_bull_armor", "iron_horse_armor"}, {"golden_soul_bull_armor", "golden_horse_armor"},
+            {"diamond_soul_bull_armor", "diamond_horse_armor"},
+            {"hexed_book", "enchanted_book"}, {"cursed_book", "book"},
+            {"wither_bone", "bone"}, {"mauler_fang", "pointed_dripstone"},
+            {"amber_shard", "amethyst_shard"},
+            {"obsidian_shard", "echo_shard"}, {"frost_crystal", "prismarine_crystals"}, {"icicle", "pointed_dripstone"},
+            {"icebreaker_horn", "goat_horn"}, {"heavy_shears", "shears"}, {"cobble_ball", "fire_charge"},
+            {"void_rod", "breeze_rod"}, {"monolith_eye", "ender_eye"}, {"monolith_crest", "heart_of_the_sea"},
+            {"monolith_plate", "netherite_scrap"}, {"end_pollen", "glowstone_dust"}, {"enderfly_wing", "phantom_membrane"},
+            {"amberwood_bloom", "torchflower"}, {"gilded_binding", "lead"}, {"withered_spearhead", "flint"},
+            // 3D in the slot
+            {"fang_dagger", "iron_sword"}, {"withered_javelin", "trident"}, {"monolith_wand", "blaze_rod"},
+            {"obsidian_shield", "shield"}, {"monolith_bulwark", "shield"},
+            {"snowball_launcher", "crossbow"}, {"end_glider", "elytra"}, {"soul_elixir", "honey_bottle"},
+            {"elixir_of_greed", "potion"},
     };
     private static boolean created;
     private static int ticks, step;
@@ -83,18 +88,29 @@ public final class ModIconShots {
         });
         at(t += 10, () -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.options.guiScale().set(3);
+            mc.options.guiScale().set(Integer.getInteger("winterworks.modiconshots.gui", 2));
             mc.resizeDisplay();
             for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 6000",
                     "weather clear", "tp @s 0.5 -60 0.5 0 10"}) {
                 cmd(c);
             }
         });
-        t = tab(t, WWItems.TAB, "main");
-        t = tab(t, EndItems.TAB, "end");
+        // -Dwinterworks.modiconshots.pairs=ours:vanilla,...: only these pairs, no creative tabs (a quick sample)
+        String only = System.getProperty("winterworks.modiconshots.pairs", "");
+        String[][] wanted = PAIRS;
+        if (only.isEmpty()) {
+            t = tab(t, WWItems.TAB, "main");
+            t = tab(t, EndItems.TAB, "end");
+        } else {
+            String[] items = only.split(",");
+            wanted = new String[items.length][];
+            for (int i = 0; i < items.length; i++) {
+                wanted[i] = items[i].split(":");
+            }
+        }
         // our icons beside vanilla's: a chest (4 pairs a row) and the inventory below it (4 pairs a row)
         List<String[]> pairs = new ArrayList<>();
-        for (String[] p : PAIRS) {
+        for (String[] p : wanted) {
             if (BuiltInRegistries.ITEM.containsKey(id(p[0].split("\\+")[0]))) {
                 pairs.add(p);
             }
@@ -130,29 +146,7 @@ public final class ModIconShots {
             });
             at(t += 40, () -> shot("pairs_" + n));   // time for the chest and inventory to sync, even under load
         }
-        // the Amberwood door, trapdoor and blooms where they stand
         at(t += 5, () -> Minecraft.getInstance().setScreen(null));
-        at(t += 5, () -> {
-            cmd("fill -6 -61 6 6 -61 12 minecraft:sand");
-            cmd("setblock -2 -60 8 winterworks:amberwood_door[facing=south,half=lower,hinge=left]");
-            cmd("setblock -2 -59 8 winterworks:amberwood_door[facing=south,half=upper,hinge=left]");
-            cmd("setblock 0 -60 8 winterworks:amberwood_trapdoor[facing=south,half=bottom,open=false]");
-            cmd("setblock 1 -60 8 winterworks:amberwood_trapdoor[facing=south,half=bottom,open=true]");
-            cmd("setblock 3 -60 8 winterworks:amberwood_bloom");
-            cmd("setblock 4 -60 8 winterworks:potted_amberwood_bloom");
-            cmd("setblock -4 -60 8 winterworks:amberwood_bloom");
-            cmd("fill -5 -60 9 -3 -60 9 winterworks:amberwood_planks");
-        });
-        at(t += 5, () -> server((level, player) -> level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE)
-                .getHolder(ResourceKey.create(Registries.CONFIGURED_FEATURE, Winterworks.id("amberwood")))
-                .ifPresent(f -> {
-                    for (int i = 0; i < 6 && !f.value().place(level, level.getChunkSource().getGenerator(),
-                            net.minecraft.util.RandomSource.create(5 + i), new BlockPos(6, -60, 13)); i++) {
-                        Winterworks.LOG.info("modiconshots: amberwood try {}", i);
-                    }
-                })));
-        at(t += 5, () -> cmd("tp @s 0.5 -59.2 3.5 0 18"));
-        at(t += 80, () -> shot("amberwood_blocks"));
         at(t += 5, () -> Minecraft.getInstance().stop());
     }
 
