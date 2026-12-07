@@ -3908,5 +3908,74 @@
       }
     ],
     "subtitle": "subtitles.winterworks.entity.monolith.coil_sweep"
+  },
+  "entity.parrot.scream": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/hurt1",
+        "pitch": 1.55
+      },
+      {
+        "name": "minecraft:mob/parrot/hurt2",
+        "pitch": 1.6
+      },
+      {
+        "name": "minecraft:mob/parrot/idle5",
+        "pitch": 1.7
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.parrot.scream"
+  },
+  "entity.parrot.call": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/idle1",
+        "pitch": 1.3
+      },
+      {
+        "name": "minecraft:mob/parrot/idle2",
+        "pitch": 1.35
+      },
+      {
+        "name": "minecraft:mob/parrot/idle3",
+        "pitch": 1.3
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.parrot.call"
+  },
+  "entity.parrot.grumble": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/parrot/idle4",
+        "pitch": 0.7
+      },
+      {
+        "name": "minecraft:mob/parrot/idle6",
+        "pitch": 0.72
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.parrot.grumble"
+  },
+  "entity.parrot.deliver": {
+    "sounds": [
+      {
+        "name": "minecraft:item/bundle/drop_contents1",
+        "pitch": 1.2
+      },
+      {
+        "name": "minecraft:mob/parrot/idle2",
+        "pitch": 1.5
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.parrot.deliver"
+  },
+  "entity.parrot.shed": {
+    "sounds": [
+      {
+        "name": "minecraft:mob/chicken/plop",
+        "pitch": 1.6
+      }
+    ],
+    "subtitle": "subtitles.winterworks.entity.parrot.shed"
   }
 }

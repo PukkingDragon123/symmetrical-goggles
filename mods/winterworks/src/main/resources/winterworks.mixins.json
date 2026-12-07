@@ -62,6 +62,9 @@
     "harvester.BlockStateLightAccessor",
     "harvester.PlantAnimateTickMixin",
     "harvester.PlantDefenceMixin",
+    "parrot.ParrotMixin",
+    "parrot.NoteBlockMixin",
+    "parrot.PlayerShoulderInvoker",
     "harvester.PitcherCropScentMixin",
     "harvester.SnifferWaterMixin"
   ],
@@ -107,6 +110,10 @@
     "client.JavelinHandMixin",
     "client.JavelinPoseMixin",
     "harvester.client.SnifferSneezeModelMixin",
+    "parrot.client.ParrotRendererMixin",
+    "parrot.client.ParrotModelMixin",
+    "parrot.client.ParrotOnShoulderLayerMixin",
+    "parrot.client.ParrotBabyScaleMixin",
     "harvester.client.SpriteSourcesAccessor"
   ],
   "injectors": {

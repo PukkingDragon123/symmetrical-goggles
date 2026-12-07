@@ -77,6 +77,8 @@ public final class WinterworksClient implements ClientModInitializer {
         SpawnCensus.init();   // dev only: -Dwinterworks.spawncensus=true
         // ---- round 2: the 3D weapons and their icons (docs/ROUND_2.md section 2)
         dev.lowpix.winterworks.client.weapons.WeaponsClient.init();
+        // ---- Feathers & Flight: parrots (docs/feathers/PARROTS.md)
+        dev.lowpix.winterworks.client.parrot.ParrotClient.init();
         ShowcaseDirector.init();
     }
 }

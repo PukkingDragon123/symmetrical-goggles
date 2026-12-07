@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "winterworks:item/parrot_feather",
+    "layer1": "winterworks:item/parrot_feather_shade",
+    "layer2": "winterworks:item/parrot_feather_light",
+    "layer3": "winterworks:item/parrot_feather_rim",
+    "layer4": "winterworks:item/parrot_feather_quill"
+  }
+}
