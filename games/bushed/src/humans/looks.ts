@@ -105,8 +105,8 @@ export function makeLook(id: LookId): HumanLook {
     };
     case 'shopkeeper': return {
       name: 'Gérard, the storekeeper', seed: 202,
-      build: B({ s: 0.95, bw: 0.96, mass: 1.06, belly: 0.55, fem: 0, hunch: 0.55, shoulders: 0.94, neckLen: 0.92 }),
-      age: 0.92, skin: { tone: 0.12, ruddy: 0.35 },
+      build: B({ s: 0.95, bw: 0.96, mass: 1.06, belly: 0.55, fem: 0, hunch: 0.28, shoulders: 0.94, neckLen: 0.92 }), // r10-humans: hunch 0.55 read as a stoop in the store (0.28: a storekeeper's belly, not the stooped body)
+      age: 0.92, skin: { tone: 0.2, ruddy: 0.5 }, // r10-humans: a shade deeper and more weathered (0.12, 0.35 went white under the store lamps)
       face: { jaw: 0.96, chin: 0.98, cheek: 0.95, wide: 1.02, long: 1.06, hollow: 0.3, brow: 1.6, nose: { w: 1.15, len: 1.25, bump: 0.003, crook: 0, bulb: 0.9 }, ears: 1.2, eye: '#6a5a3a', eyeTilt: -0.3, lips: 0.7 },
       hair: { style: 'receding', color: '#e8e4dc', grey: 1 },
       facial: 'walrus',

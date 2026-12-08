@@ -281,15 +281,27 @@ if ONLY in (None, 'exhibits'):
     # the jackalope on a shield plaque: a hare's head, glass eyes, long ears laid back, a pair of little antlers
     hd = MB([('E', (0, -0.02, 0.0), (0.06, 0.08, 0.06)), ('E', (0, -0.09, -0.015), (0.04, 0.05, 0.04)), ('E', (0, -0.13, -0.025), (0.025, 0.03, 0.025)),
              ('E', (0.035, -0.06, 0.0), (0.03, 0.04, 0.035)), ('E', (-0.035, -0.06, 0.0), (0.03, 0.04, 0.035)),
-             ('C', (0, 0.06, -0.06), (0, 0.0, 0.0), 0.06),
-             ('C', (0.025, 0.0, 0.05), (0.05, 0.12, 0.13), 0.022), ('C', (-0.025, 0.0, 0.05), (-0.05, 0.12, 0.13), 0.022)], 0.006, 'jk')
+             ('C', (0, 0.06, -0.06), (0, 0.0, 0.0), 0.06)] +
+            [('E', (sx * (0.045 + 0.085 * u), 0.002 + 0.04 * u, 0.035 + 0.075 * u), (0.022 - 0.006 * u, 0.011, 0.03)) for sx in (1, -1) for u in np.linspace(0, 1, 6)] +
+            [('E', (sx * 0.062, -0.075, -0.03), (0.02, 0.025, 0.02)) for sx in (1, -1)] +
+            [('E', (sx * 0.075 * math.cos(a), 0.035, -0.07 + 0.06 * math.sin(a)), (0.03, 0.03, 0.022)) for sx in (1, -1) for a in (-0.6, 0.2, 1.0)],
+            0.006, 'jk')
     finish(hd, 4000)
-    region(hd, lambda c, n: furw if (c[1] < -0.1 and c[2] < -0.02) else fur)
+    jfur = tkit.photo_mat('ex_jfur', 'faux_fur_geometric', 0.12, tint=(0.62, 0.42, 0.26), sat=0.7, ao=0.85, ao_dist=0.02, bump=0.6)
+    jfurw = tkit.photo_mat('ex_jfurw', 'faux_fur_geometric', 0.12, tint=(0.95, 0.88, 0.76), sat=0.3, val=1.3, ao=0.7, ao_dist=0.02, bump=0.6)
+    jdark = tkit.photo_mat('ex_jdark', 'faux_fur_geometric', 0.12, tint=(0.3, 0.2, 0.13), sat=0.6, ao=0.85, ao_dist=0.02, bump=0.6)
+    jpink = P('ex_jpink', (0.5, 0.22, 0.2), 0.6, ao=0.8)
+    region(hd, lambda c, n: jpink if (abs(c[0]) > 0.075 and n[1] < -0.35 and c[2] > 0.06) else jfurw if (c[1] < -0.1 and c[2] < -0.02) else
+           jdark if (c[2] > 0.06 or abs(c[0]) > 0.11) else jfur)
     eyes = []
     for s in (1, -1):
-        e = tk.lathe('e', [(0, -0.01), (0.008, -0.007), (0.011, 0), (0.008, 0.007), (0, 0.01)], n=10)
-        tk.move(e, (s * 0.052, -0.06, 0.012))
+        e = tk.lathe('e', [(0, -0.013), (0.009, -0.009), (0.0125, 0), (0.009, 0.009), (0, 0.013)], n=12)
+        tk.rotate(e, 90, 'Y')
+        tk.move(e, (s * 0.061, -0.062, 0.014))
         eyes.append(e)
+    jn = MB([('E', (0, -0.158, -0.012), (0.011, 0.007, 0.008)), ('E', (0, -0.152, -0.03), (0.012, 0.009, 0.006))], 0.002, 'jnose')
+    tkit.assign(jn, P('ex_jnose', (0.35, 0.13, 0.12), 0.45, ao=0.6))
+    hd = tkit.obj_join([hd, jn], hd.name)
     ant = []
     for s in (1, -1):
         b0 = (s * 0.02, -0.03, 0.05)
@@ -407,11 +419,15 @@ if ONLY in (None, 'souvenirs'):
     bot = tk.slab('bot', [(x, y + 0.075) for x, y in leaf], 0.03, plane='XZ', at=0.0, bevel=0.009, segs=3)
     neck = tk.lathe('neck', [(0, 0.14), (0.011, 0.14), (0.01, 0.17), (0.012, 0.172), (0, 0.172)], n=14)
     capm = tk.lathe('capm', [(0, 0.168), (0.014, 0.168), (0.014, 0.19), (0, 0.192)], n=14)
-    syr = P('sv_syrup', (0.36, 0.14, 0.02), 0.05, ao=0.3, var=0.1)
-    tkit.assign(bot, syr)
-    tkit.assign(neck, syr)
+    syr = P('sv_syrup', (0.34, 0.085, 0.006), 0.06, ao=0.25, var=0.18)
+    glass_b = tkit.glass_mat('glass_syrup', (0.96, 0.95, 0.9), 0.03)
+    tkit.assign(bot, glass_b)
+    tkit.assign(neck, glass_b)
+    fill = tk.slab('fill', [(x * 0.86, y * 0.86 + 0.075) for x, y in leaf], 0.022, plane='XZ', at=0.0, bevel=0.006, segs=2)
+    tk.bisect(fill, (0, 0, 0.128), (0, 0, -1), keep='+')  # filled to the shoulder, a meniscus of air above
+    tkit.assign(fill, syr)
     tkit.assign(capm, P('sv_cap', (0.6, 0.06, 0.04), 0.35))
-    sv.append(tkit.obj_join([bot, neck, capm], 'sv_syrup'))
+    sv.append(tkit.obj_join([bot, neck, fill, capm], 'sv_syrup'))
     tkit.bake(sv[-1], 512, SMP)
     # Big Foot Billy: a varnished oval plaque, a Sasquatch bust that turns and sings (the head is its own node)
     pl = tk.slab('plq', tk.circle_pts(1.0, 28), 0.022, plane='XZ', at=0.011, bevel=0.007, segs=2)
@@ -425,12 +441,40 @@ if ONLY in (None, 'souvenirs'):
     tkit.assign(bp, brass)
     billy = tkit.obj_join([pl, btn, bp], 'sv_billy')
     tkit.bake(billy, 512, SMP)
-    bh = MB([('E', (0, -0.03, 0.0), (0.05, 0.045, 0.055)), ('E', (0, -0.075, -0.01), (0.035, 0.03, 0.03)), ('E', (0, -0.07, 0.025), (0.045, 0.02, 0.012)),
-             ('E', (0, -0.01, 0.045), (0.02, 0.04, 0.03)), ('E', (0, -0.02, -0.06), (0.075, 0.04, 0.035)), ('E', (0.03, -0.095, 0.012), (0.012, 0.01, 0.01), True),
-             ('E', (-0.03, -0.095, 0.012), (0.012, 0.01, 0.01), True), ('C', (-0.025, -0.105, -0.03), (0.025, -0.105, -0.03), 0.008, True)], 0.004, 'billyhead')
-    finish(bh, 3000)
-    bface = P('sv_bface', (0.08, 0.06, 0.05), 0.4, ao=0.7)
-    region(bh, lambda c, n: bface if (c[1] < -0.075 and abs(c[0]) < 0.04 and c[2] < 0.02) else bfur)
+    tufts = []
+    for sx in (1, -1):
+        for (x, y, z, r) in [(0.056, -0.042, -0.012, 0.016), (0.05, -0.05, -0.036, 0.015), (0.04, -0.056, -0.054, 0.014),
+                             (0.06, -0.02, 0.014, 0.015), (0.05, -0.012, 0.04, 0.016), (0.026, -0.03, 0.056, 0.017),
+                             (0.085, -0.004, -0.07, 0.02), (0.06, -0.03, -0.082, 0.02)]:
+            tufts.append(('E', (sx * x, y, z), (r * 0.9, r, r * 1.25)))
+    tufts += [('E', (0, -0.024, 0.06), (0.03, 0.03, 0.018)), ('E', (0, -0.052, -0.082), (0.03, 0.02, 0.02))]
+    bh = MB([('E', (0, -0.02, 0.0), (0.058, 0.05, 0.052)), ('E', (0, -0.006, 0.036), (0.036, 0.04, 0.022)),
+             ('E', (0, -0.06, 0.02), (0.054, 0.022, 0.013)), ('E', (0, -0.068, -0.026), (0.04, 0.03, 0.028)),
+             ('E', (0.032, -0.058, -0.006), (0.024, 0.02, 0.02)), ('E', (-0.032, -0.058, -0.006), (0.024, 0.02, 0.02)),
+             ('E', (0.054, -0.02, 0.006), (0.01, 0.012, 0.016)), ('E', (-0.054, -0.02, 0.006), (0.01, 0.012, 0.016)),
+             ('E', (0, -0.012, -0.07), (0.09, 0.04, 0.03))] + tufts +
+            [('E', (0, -0.098, -0.036), (0.022, 0.02, 0.014), True)], 0.003, 'billyhead')
+    finish(bh, 3500)
+    bface = P('sv_bface', (0.2, 0.12, 0.08), 0.45, ao=0.7, bump=0.3, bump_scale=300)
+    bfur2 = tkit.photo_mat('sv_bfur2', 'faux_fur_geometric', 0.09, tint=(0.36, 0.22, 0.12), sat=0.75, ao=0.9, ao_dist=0.015, bump=0.7)
+    bfur3 = tkit.photo_mat('sv_bfur3', 'faux_fur_geometric', 0.09, tint=(0.22, 0.13, 0.07), sat=0.7, ao=0.9, ao_dist=0.015, bump=0.7)
+    region(bh, lambda c, n: bface if (c[1] < -0.058 and abs(c[0]) < 0.04 and -0.05 < c[2] < 0.01) else bfur3 if (c[2] > 0.03 or c[2] < -0.06) else bfur2)
+    bits = []
+    for sx in (1, -1):
+        w_ = tk.lathe('bw', [(0, -0.011), (0.008, -0.008), (0.011, 0), (0.008, 0.008), (0, 0.011)], n=12)
+        tk.move(w_, (sx * 0.022, -0.068, 0.006))
+        tkit.assign(w_, P('sv_beye', (0.82, 0.8, 0.76), 0.25, ao=0.3))
+        pu = tk.lathe('bp', [(0, -0.0055), (0.004, -0.004), (0.0055, 0), (0.004, 0.004), (0, 0.0055)], n=10)
+        tk.move(pu, (sx * 0.021, -0.077, 0.005))
+        tkit.assign(pu, P('sv_bpupil', (0.01, 0.01, 0.01), 0.15, ao=0.1))
+        bits += [w_, pu]
+    nose = MB([('E', (0, -0.097, -0.006), (0.017, 0.011, 0.01))], 0.002, 'bnose')
+    tkit.assign(nose, P('sv_bnose', (0.025, 0.018, 0.015), 0.3, ao=0.4))
+    gul = MB([('E', (0, -0.086, -0.036), (0.019, 0.012, 0.011))], 0.002, 'bmouth')
+    tkit.assign(gul, P('sv_bmouth', (0.11, 0.012, 0.012), 0.5, ao=1.0, ao_dist=0.02))
+    teeth = tk.rbox('bteeth', (0.026, 0.006, 0.005), (0, -0.1, -0.026), bevel=0.002, segs=1)
+    tkit.assign(teeth, P('sv_bteeth', (0.75, 0.72, 0.62), 0.3, ao=0.3))
+    bh = tkit.obj_join([bh, nose, gul, teeth] + bits, 'billyhead')
     tk.move(bh, (0, 0, 0.0))
     bh.name = 'sv_billy_head'
     tkit.bake(bh, 512, SMP)
@@ -547,4 +591,15 @@ for o in allp:
         keys.append(k)
     i = keys.index(k)
     o.location = Vector(o.location) + Vector(((i % 8) * 0.3 - 1.05, (i // 8) * 0.45, 0))
-tkit.preview(os.path.join(B, f'props_{ONLY or "all"}.png'), cam=((0.0, -2.2, 1.1), (0.0, 0.5, 0.05)), lens=40, res=(1600, 900), samples=16)
+if ONLY == 'bobble':  # the figures close up, one row, the box and foil out of shot
+    figs = [k for k in keys if k.startswith('bb_') and k not in ('bb_box', 'bb_lid', 'bb_foil_a', 'bb_foil_b')]
+    for o in allp:
+        k = o.name.rsplit('_', 1)[0] if o.name.split('_')[-1] in ('body', 'head') else o.name
+        if k in figs:
+            i = figs.index(k)
+            o.location = Vector(((i - (len(figs) - 1) / 2) * 0.115, 0, o.location.z if o.name.endswith('_head') else 0))
+        else:
+            o.location = Vector((0, 5, 0))
+    tkit.preview(os.path.join(B, 'props_bobble_close.png'), cam=((0.25, -1.45, 0.3), (0.0, 0.0, 0.12)), lens=50, res=(2400, 640), samples=24)
+else:
+    tkit.preview(os.path.join(B, f'props_{ONLY or "all"}.png'), cam=((0.0, -2.2, 1.1), (0.0, 0.5, 0.05)), lens=40, res=(1600, 900), samples=16)

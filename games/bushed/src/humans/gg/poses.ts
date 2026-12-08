@@ -7,6 +7,7 @@
 //   flinch   startled: arms up in front of the face, a step back (one-shot)
 //   sit      on a log / stump ~0.46 m: hips down, feet forward, forearms on the thighs (full body)
 // Poses can set pose.hands (finger direction + palm normal per hand, chest space), honoured by Human.update.
+import * as THREE from 'three';
 import { GESTURES, EXTRA_POSES } from './gestures';
 import { EXPRESSIONS } from './face';
 import type { Human } from './Human';
@@ -50,6 +51,12 @@ function frame(h: Human) {
   return { P, k, sx: P.shX, sy: P.shoulderY - P.waistY, eye: P.eyeY - P.waistY, zf: P.zf, m: (v: number) => v * k };
 }
 const hands = (g: GPose) => (g.hands = { L: null, R: null } as { L: number[] | null; R: number[] | null });
+// r10-humans: a point / direction in the person's root frame (feet on y = 0, facing +z) as chest space, through the
+// chest's last drawn pose (poses that hold onto the world: the counter under the shopkeeper's hands)
+const _rc = new THREE.Matrix4(), _rv = new THREE.Vector3();
+function rootToChest(h: Human): THREE.Matrix4 { return _rc.copy(h.b.chest.matrixWorld).invert().multiply(h.root.matrixWorld); }
+const at = (M: THREE.Matrix4, x: number, y: number, z: number): [number, number, number] => { _rv.set(x, y, z).applyMatrix4(M); return [_rv.x, _rv.y, _rv.z]; };
+const dirIn = (M: THREE.Matrix4, x: number, y: number, z: number): number[] => { _rv.set(x, y, z).transformDirection(M); return [_rv.x, _rv.y, _rv.z]; };
 
 /** chop timeline (seconds of a 1.9 s loop): 0 rest low, 0.55 axe up, 0.95 top, 1.18 impact, 1.45 pull free */
 export const CHOP_T = 1.9, CHOP_IMPACT = 1.18;
@@ -105,15 +112,21 @@ Object.assign(EXTRA_POSES, {
   },
   // ---------------------------------------------------------------- BUSHED
   lean(t: number, h: Human, g: GPose) {
-    const { m, sx } = frame(h), H = hands(g);
+    const { m } = frame(h), H = hands(g);
     const sh = Math.sin(t * 0.35 + h.seedF * 6) * 0.5 + 0.5;
-    g.spine[0] = 0.2; g.chest[0] = 0.12; g.hips[2] = -m(0.05);
-    // forearms flat on the counter, hands loosely together (weight shifting between the elbows)
-    g.L = arm(sx * 0.45, -m(0.13) - sh * m(0.01), m(0.38), 1, -0.3, -1, 0, 0, 0);
-    g.R = arm(-sx * 0.45, -m(0.13) - (1 - sh) * m(0.01), m(0.38), -1, -0.3, -1, 0, 0, 0);
-    H.L = [-0.55, -0.25, 0.8, -0.1, -1, 0.1]; H.R = [0.55, -0.25, 0.8, 0.1, -1, 0.1];
-    g.grip = [0.35, 0.35];
-    g.neck[0] = -0.12; g.head[0] = -0.2 + Math.sin(t * 0.21) * 0.05; g.head[1] = Math.sin(t * 0.17 + 1) * 0.25;
+    // r10-humans: hands planted on the store counter's top (0.96 m above the floor, its back edge 0.48 m ahead of the
+    // shopkeeper's spot), arms out to it, a slight forward lean. The targets are fixed in the person's own (root)
+    // frame and taken into chest space through last frame's chest, so the hands stay on the counter however the chest
+    // turns to look at you (they used to be chest-space numbers under the waist: the hands hung at the thighs and
+    // swung out sideways with every glance)
+    g.spine[0] = 0.13; g.chest[0] = 0.03; g.hips[2] = -m(0.02);
+    const M = rootToChest(h), top = 0.96 + 0.032, z = 0.5 + 0.012 * (sh - 0.5);
+    g.L = arm(...at(M, 0.165, top, z), 1, -0.5, -0.6, 0, 0, 0);
+    g.R = arm(...at(M, -0.165, top, z), -1, -0.5, -0.6, 0, 0, 0);
+    H.L = [...dirIn(M, -0.32, -0.12, 0.94), ...dirIn(M, 0.04, -1, 0.05)];
+    H.R = [...dirIn(M, 0.32, -0.12, 0.94), ...dirIn(M, -0.04, -1, 0.05)];
+    g.grip = [0.2, 0.2];
+    g.neck[0] = -0.08; g.head[0] = -0.12 + Math.sin(t * 0.21) * 0.05; g.head[1] = Math.sin(t * 0.17 + 1) * 0.2;
   },
   count(t: number, h: Human, g: GPose) {
     const { m } = frame(h), H = hands(g);

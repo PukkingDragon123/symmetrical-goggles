@@ -21,8 +21,13 @@ CAPS = {
     'exhibits': (512, 256, 128),
     'souvenirs': (1024, 256, 128),
     'bobble': (512, 128, 128),
+    'museum2': (1024, 512, 256),
+    'shop2': (1024, 512, 256),
 }
 TILE_CAP = {'annex': 512}
+# printed matter (lettering, maps, photographs) keeps its full resolution whatever the cap
+KEEP = {'m2_notes': 2048, 'map_laurentides': 2048, 'diorama_back': 1536, 's2_prints': 2048, 's2_tees': 2048, 's2_photoop_art': 1536,
+        's2_rack_col': 2048, 'bull_col': 1024}
 
 
 def shrink(name):
@@ -39,7 +44,10 @@ def shrink(name):
     def mark(tex, c, kind):
         if tex is None:
             return
-        src = j['textures'][tex['index']]['source']
+        t = j['textures'][tex['index']]
+        src = t.get('source', t.get('extensions', {}).get('EXT_texture_webp', {}).get('source'))
+        if src is None:
+            return
         old = cap.get(src)
         if old is None or c > old[0]:
             cap[src] = (c, kind)
@@ -62,6 +70,9 @@ def shrink(name):
             ii = img_view[vi]
             im = Image.open(io.BytesIO(data))
             c, kind = cap.get(ii, (mc, 'color'))
+            nm = j['images'][ii].get('name', '')
+            if nm in KEEP:
+                c = KEEP[nm]
             if kind == 'color' and im.width == im.height and name in TILE_CAP:
                 c = min(c, TILE_CAP[name])
             before += im.width * im.height

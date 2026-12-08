@@ -43,7 +43,7 @@ export const ITEMS: Record<string, ItemDef> = {
   // ---------------------------------------------------------------- tools
   axe_old: {
     id: 'axe_old', name: "Grandpa's felling axe", desc: 'A 3½ lb felling axe with a rehung hickory handle. The edge has seen better decades.',
-    price: 0, mass: 2.4, model: 'wooden_axe_03', pocket: false,
+    price: 0, mass: 2.4, model: 'felling_axe', pocket: false, // r10-humans: modelled in Blender (tools/felling_axe.py; was the converted 'wooden_axe_03')
     tool: { kind: 'axe', sharp: 0.55, headMass: 1.6, reach: 0.55, swingTime: 0.62, fell: 1, split: 0.7, limb: 0.9, stamina: 0.06 },
   },
   hatchet: {

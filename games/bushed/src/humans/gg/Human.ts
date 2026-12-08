@@ -61,14 +61,45 @@ const WAIT = Symbol('wait'); // r9-humans: a paint job waiting for the photo det
 // talking mouth shapes: open, round, width
 const MOUTHS = [[0, 0, 1], [1.3, 0, 1], [2.5, 0.1, 1.04], [2.1, 0.9, 0.8], [3.1, 0.3, 1]];
 let pumpAt = -1;
+// r10-humans: who paints first: the person nearest the camera among those drawn in the last second and a half (the
+// rest after them, nearest first); a job waiting for the photos steps aside for a moment
+function nextJob(now: number): Human | null {
+  let best: Human | null = null, bs = Infinity;
+  for (const h of JOBS) {
+    if (h.waitUntil > now) continue;
+    const s = h.camD2 + (now - h.seenAt > 1500 ? 1e7 : 0);
+    if (s < bs) { bs = s; best = h; }
+  }
+  return best;
+}
+function runJobs(t0: number, budget: number) {
+  for (let h = nextJob(t0); h && performance.now() - t0 < budget; h = nextJob(t0)) {
+    while (performance.now() - t0 < budget) if (h.stepPaint()) break;
+  }
+}
 function pump(budget = 3) {
   const now = performance.now();
   if (now - pumpAt < 6) return; // already pumped this frame
   pumpAt = now;
-  for (const h of JOBS) {
-    while (performance.now() - now < budget) if (h.stepPaint()) break;
-    if (performance.now() - now >= budget) break;
-  }
+  // r10-humans: someone close by and still unpainted gets a bigger slice (a second or so, then back to 3 ms)
+  const h = nextJob(now);
+  runJobs(now, h && h.camD2 < 64 && now - h.seenAt < 500 ? Math.max(budget, 7) : budget);
+  idlePump();
+}
+// r10-humans: and the time left over between frames paints too (requestIdleCallback): people finish even when the
+// game's own frame never has a spare 3 ms, or isn't stepping at all (paused, menus, a gated capture)
+let idleOn = false;
+function idlePump() {
+  if (idleOn || !JOBS.size || typeof window === 'undefined') return;
+  idleOn = true;
+  const run = (dl?: { timeRemaining(): number }) => {
+    idleOn = false;
+    if (!JOBS.size) return;
+    runJobs(performance.now(), dl ? Math.min(12, Math.max(2, dl.timeRemaining() - 1)) : 4);
+    idlePump();
+  };
+  const ric = (window as unknown as { requestIdleCallback?: (f: (dl: { timeRemaining(): number }) => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (ric) ric(run, { timeout: 400 }); else setTimeout(run, 40);
 }
 
 // r7-faces: GG's head parts a 3D head replaces (cranium, face block, ears, neck, hair shells, beard blocks, hats)
@@ -78,6 +109,8 @@ const HEAD_PARTS = new Set(['neck', 'cranium', 'jaw', 'nose', 'ear', 'hairCap', 
   'head', 'hairShell', 'quiff', 'spike', 'tuft', 'cuff', 'furBand', 'fullBeard', 'sideburn', 'mask', 'maskLoop', 'cigar']);
 /** r10-humans: beyond this distance (metres) the far mesh (about a third of the triangles, same atlas) is drawn */
 const LOD_FAR = 11;
+/** r10-humans: nearer than this (metres) an unpainted face is painted at once (Human.lod) */
+const FACE_NOW = 4.5;
 /** r10-humans: a hidden prop's bone scale (not 0: zero-size triangles give NaN skinned normals, which bloom spreads) */
 const HIDE = 1e-4;
 
@@ -92,6 +125,10 @@ const _bx = new THREE.Vector3(), _by = new THREE.Vector3(), _bz = new THREE.Vect
 export class Human {
   spec: Spec; preset: string; height: number; P: Props; J: Joints; tris: number;
   pix: Pix; face: FacePainterT; E: Expr; tex: THREE.CanvasTexture; job: Generator<unknown> | null = null;
+  /** r10-humans: paint order: squared distance to the camera when last drawn, when that was, a photo wait (ms) */
+  camD2 = 1e6; seenAt = -1e9; waitUntil = 0;
+  /** r10-humans: the detailed face is up (the job got past it, or there is no painted face) */
+  faceUp = false;
   mat: THREE.MeshStandardMaterial; bones: THREE.Bone[] = []; b: Record<string, THREE.Bone>;
   mesh: THREE.SkinnedMesh; root: THREE.Group; rest: Record<string, THREE.Vector3>;
   geoNear!: THREE.BufferGeometry; geoFar: THREE.BufferGeometry | null = null; trisFar = 0;
@@ -140,6 +177,7 @@ export class Human {
     this.preset = spec.id;
     this.height = spec.H;
     this.noHead = !!opts.noHead;
+    this.faceUp = this.noHead; // r10-humans: no painted face to wait for
     const plan = buildPlan(spec, opts.adjust);
     // r7-faces: the 3D head replaces the box head, its hair and hat (the neck too: the head mesh has its own)
     if (this.noHead) plan.segs = plan.segs.filter((sg) => !HEAD_PARTS.has(sg.part));
@@ -166,9 +204,15 @@ export class Human {
         // r9-humans: give the photo detail (gg/photo.ts) a moment to arrive; finishPaint() doesn't wait
         const t0 = performance.now();
         while (!photosLoaded() && !h.noWait && performance.now() - t0 < 5000) yield WAIT;
-        yield* paintAtlasJob(spec, h.P, m.faces, h.pix, true); if (!h.noHead) yield* h.face.bakeJob(); // r10-humans: a coarse pass first
+        // r10-humans: a coarse pass first, then the face (what people look at), then the body's full detail
+        const it = paintAtlasJob(spec, h.P, m.faces, h.pix, true);
+        for (let r = it.next(); !r.done; r = it.next()) {
+          yield r.value;
+          if (r.value === 'coarse' && !h.noHead) { yield* h.face.bakeJob(); yield 'face'; }
+        }
       })(this); // r7-faces: no painted face under a 3D head
       JOBS.add(this);
+      idlePump();
     }
     this.mat = new THREE.MeshStandardMaterial({ map: this.tex, roughness: 1, metalness: 0, alphaTest: 0.5, envMapIntensity: 0.35 }); // r9b-humans: matte (no shine)
     // skeleton (rest pose = the modelled pose; all bones axis-aligned)
@@ -184,7 +228,7 @@ export class Human {
     this.mesh = new THREE.SkinnedMesh(m.geometry, this.mat);
     // r10-humans: level of detail (the remake's far mesh): picked per camera just before the person is drawn
     this.geoNear = m.geometry; this.geoFar = m.geometryFar || null; this.trisFar = m.trisFar || m.tris;
-    if (this.geoFar) this.mesh.onBeforeRender = (_r, _sc, cam) => this.lod(cam);
+    this.mesh.onBeforeRender = (_r, _sc, cam) => this.lod(cam); // r10-humans: always (it also ranks the paint jobs)
     this.mesh.add(this.bones[0]);
     this.mesh.updateMatrixWorld(true);
     this.mesh.bind(new THREE.Skeleton(this.bones));
@@ -250,10 +294,11 @@ export class Human {
   stepPaint() {
     if (!this.job) return true;
     const r = this.job.next();
-    if (r.value === WAIT && !r.done) return true; // r9-humans: waiting for the photos: let the next person paint
+    if (r.value === WAIT && !r.done) { this.waitUntil = performance.now() + 100; return true; } // r9-humans: waiting for the photos: let the next person paint
     if (r.value === 'coarse' && !r.done) { this.pix.flush(); this.tex.needsUpdate = true; return true; } // r10-humans: the quick first pass is up
+    if (r.value === 'face' && !r.done) { this.faceUp = true; this.face.paint(this.E); this.pix.flush(); this.tex.needsUpdate = true; this.faceExprKey = null; return true; } // r10-humans: and the face
     if (!r.done) return false;
-    this.job = null;
+    this.job = null; this.faceUp = true;
     JOBS.delete(this);
     this.face.paint(this.E);
     this.pix.flush();
@@ -263,6 +308,8 @@ export class Human {
   }
   /** Finish painting the detailed atlas now (e.g. for a close-up right after creation). */
   finishPaint() { this.noWait = true; while (this.job) this.stepPaint(); return this; }
+  /** r10-humans: paint up to the detailed face now (the coarse body pass, the face), the body's detail stays time-sliced */
+  finishFace() { this.noWait = true; while (this.job && !this.faceUp) this.stepPaint(); return this; }
   /** r9-humans: paint without waiting for the photo detail */
   noWait = false;
 
@@ -708,6 +755,12 @@ export class Human {
     const dx = e[12] - c[12], dy = e[13] - c[13], dz = e[14] - c[14];
     const zoom = (cam as THREE.PerspectiveCamera).zoom || 1;
     const d2 = (dx * dx + dy * dy + dz * dz) / Math.max(0.3, zoom) ** 2;
+    if (this.job) {
+      // r10-humans: paint order; and a face this close is never left unpainted: if the time-sliced job hasn't got to
+      // it yet (a slow machine, a paused or gated game, someone spawned at your elbow), finish it now (~0.3 s, once)
+      this.camD2 = d2; this.seenAt = performance.now();
+      if (!this.faceUp && d2 < FACE_NOW * FACE_NOW) this.finishFace();
+    }
     const far = this.mesh.geometry === this.geoFar;
     const want = d2 > (far ? LOD_FAR * 0.9 : LOD_FAR) ** 2;
     if (want === far || !this.geoFar) return;

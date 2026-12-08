@@ -19,6 +19,7 @@ import { floatText } from '../../ui/float';
 import type { Block } from '../../ui/paper';
 import { BobbleShop, bobbleUpdate } from '../../game/blindbox';
 import { installCastQuest, castHome, type PlinthHook } from './quest';
+import { fillMuseum, fillShop } from './museum';
 
 /** where things are, store-local */
 export const TOURIST = {
@@ -79,6 +80,7 @@ const SOUVENIRS: Record<string, { name: string; price: number; mass: number; alt
   sv_keychain: { name: 'Sasquatch footprint keychain', price: 4, mass: 0.03 },
   sv_billy: { name: 'Big Foot Billy singing plaque', price: 25, mass: 1.1 },
   sv_postcard: { name: 'postcard', price: 1, mass: 0.01 },
+  sv_plush: { name: 'plush Sasquatch', price: 15, mass: 0.35, alt: ['Squeeze it', 'It smells of new car and, faintly, wet dog. Something inside squeaks. You squeeze it again. Nothing. You put your ear to it.'] },
 };
 
 // ---------------------------------------------------------------------------------------------- the hook
@@ -166,10 +168,62 @@ export function dressTourist(c: DressStore): void {
     ];
     let k = 0;
     if (fig) registerInteractable(fig, { kind: 'custom', label: () => 'Look up at him', use: () => floatText.say(`<i>${looks[k++ % looks.length]}</i>`, { dur: 5 }), reach: 4 });
+    // round 2: the roadside furniture round him, each piece set on the ground where it stands (statue frame: +Z = his front)
+    const onGround = (lx: number, lz: number) => {
+      const cs = Math.cos(St.ry), sn = Math.sin(St.ry);
+      return new THREE.Vector3(lx, c.ground(St.x + cs * lx + sn * lz, St.z - sn * lx + cs * lz) - sg, lz);
+    };
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const pay = (ctx: any, amt: number, ok: string, at: THREE.Object3D): boolean => {
+      const gm = ctx?.game;
+      if (!gm?.inv) { floatText.say(`<i>${ok}</i>`, { dur: 5 }); return true; }
+      if (gm.inv.money < amt) { floatText.say(`<i>You need $${amt.toFixed(2)}. You have $${gm.inv.money.toFixed(2)}.</i>`, { dur: 4 }); return false; }
+      gm.inv.money = Math.round((gm.inv.money - amt) * 100) / 100;
+      gm.sound?.('coins', at.getWorldPosition(new THREE.Vector3()), 0.6);
+      floatText.say(`<i>${ok}</i>`, { dur: 6 });
+      return true;
+    };
+    const VIEW = [
+      'Clunk. The shutter lifts on two minutes of his face, a metre wide: a fibreglass nostril, a chip of white gelcoat, an amber eye. You could swear the eye was looking at the road a moment ago.',
+      'Clunk. You swing the viewer past him to the treeline across the highway. Spruce, spruce, fog, spruce. Something tall steps back behind a trunk. The shutter drops.',
+      'Clunk. A crow sits on his raised hand, looking down the lens at you. Neither of you blinks. The shutter drops.',
+    ];
+    let vk = 0, dons = 0;
+    const furn: [string, number, number, number][] = [['viewer', 2.3, 1.9, Math.PI + 0.3], ['donation', -1.85, 1.5, 0.12], ['photo_spot', 0.2, 3.4, 0.05], ['photo_spot', -3.15, 3.1, 0.2]];
+    for (const [n, x, z, ry] of furn) {
+      const o = part(g, n);
+      if (!o) continue;
+      o.position.copy(onGround(x, z));
+      o.rotation.y = ry;
+      statue.add(o);
+      const gy = o.position.y;
+      if (n === 'viewer') {
+        sbox(x, gy + 0.8, z, 0.2, 0.8, 0.2);
+        registerInteractable(o, { kind: 'custom', label: () => 'Look through the viewer  25¢', use: (ctx) => { pay(ctx, 0.25, VIEW[vk++ % VIEW.length], o); }, reach: 2.2 });
+      } else if (n === 'donation') {
+        sbox(x, gy + 0.65, z, 0.17, 0.65, 0.13);
+        registerInteractable(o, { kind: 'custom', label: () => 'Put a dollar in for his paint job', use: (ctx) => { pay(ctx, 1, ++dons > 1 ? 'Another dollar rattles down. Merci! He will be a lovely brown again by 2031.' : 'The dollar rattles down onto what sounds like very few others. DONS · DONATIONS: to repaint the Sasquatch. Merci!', o); }, reach: 2.2 });
+      } else {
+        registerInteractable(o, { kind: 'custom', label: () => 'Photo spot', use: () => floatText.say('<i>PHOTO ICI · HERE: two yellow Sasquatch footprints, a long stride apart. You stand in them and smile at nobody.</i>', { dur: 5 }), reach: 2.0 });
+      }
+    }
+    // the stand-in-and-smile board from the gift shop's set, beside the plinth
+    void loadTourist('shop2').then((s2) => {
+      const p = onGround(-3.0, 0.55);
+      for (const n of ['s2_photoop', 's2_photoop_face', 's2_photoop_cap']) {
+        const o = part(s2, n);
+        if (!o) continue;
+        o.position.copy(p);
+        o.rotation.y = 0.22;
+        statue.add(o);
+        if (n === 's2_photoop') registerInteractable(o, { kind: 'custom', label: () => 'Put your face in the hole', use: () => floatText.say('<i>You put your face through the hole. The board smells of sun-warmed plywood. Out on the highway a trucker honks twice.</i>', { dur: 5 }), reach: 2.4 });
+      }
+      sbox(-3.0, p.y + 1.0, 0.75, 0.55, 1.0, 0.25);
+    }).catch(() => { /* optional */ });
   });
 
   // ---- the annex shell, the museum, the gift shop
-  void Promise.all([loadTourist('annex'), loadTourist('exhibits'), loadTourist('souvenirs'), loadTourist('bobble')]).then(([an, ex, sv, bb]) => {
+  void Promise.all([loadTourist('annex'), loadTourist('exhibits'), loadTourist('souvenirs'), loadTourist('bobble'), loadTourist('shop2')]).then(([an, ex, sv, bb, s2]) => {
     for (const n of ['annex_static', 'annex_glass', 'annex_signs', 'annex_labels']) { const p = part(an, n, true); if (p) annex.add(p); }
     // the case glass lets the interaction ray through (you read the exhibits through it)
     annex.getObjectByName('annex_glass')?.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.raycast = () => { /* see-through */ }; });
@@ -253,8 +307,14 @@ export function dressTourist(c: DressStore): void {
       sound: 'log_thud', reach: 2.6,
     });
 
+    // ---- round 2: the museum filled wall to wall, the shop's big pieces (./museum.ts)
+    const read = (cd: Block[], seed: number) => (root.userData.game as { readPaper?: (b: Block[], s: number) => void } | undefined)?.readPaper?.(cd, seed);
+    const mus = fillMuseum({ annex, box, at, read });
+    c.updaters.push(mus.update);
+    fillShop({ annex, box, at, read }, s2);
+
     // ---- gift shop + blind boxes + the quest: they need the live game and the scene (physics props)
-    const shop = { annex, sp, ex, sv, bb, at };
+    const shop = { annex, sp, ex, sv, bb, at, s2 };
     let started = false;
     c.updaters.push(() => {
       if (started) return;
@@ -284,7 +344,7 @@ export function dressTourist(c: DressStore): void {
 }
 
 // ---------------------------------------------------------------------------------------------- the gift shop
-interface Shop { annex: THREE.Group; sp: Record<string, THREE.Object3D>; ex: THREE.Object3D; sv: THREE.Object3D; bb: THREE.Object3D; at: (n: string, dx?: number, dy?: number, dz?: number) => THREE.Vector3 }
+interface Shop { annex: THREE.Group; sp: Record<string, THREE.Object3D>; ex: THREE.Object3D; sv: THREE.Object3D; bb: THREE.Object3D; at: (n: string, dx?: number, dy?: number, dz?: number) => THREE.Vector3; s2: THREE.Object3D }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function giftShop(g: any, s: Shop, live = true): void {
@@ -294,7 +354,7 @@ function giftShop(g: any, s: Shop, live = true): void {
   const scene: THREE.Object3D = g.scene;
   const goods: THREE.Object3D[] = [];
   const spawn = (node: string, id: string, p: THREE.Vector3, ry: number, asleep = true): THREE.Object3D | null => {
-    const src = part(sv, node);
+    const src = part(sv, node) ?? part(s.s2, node);
     if (!src) return null;
     const o = new THREE.Group();
     o.name = `souvenir_${id}`;
@@ -341,12 +401,12 @@ function giftShop(g: any, s: Shop, live = true): void {
   shelf(2, 'sv_snowglobe', 'sv_snowglobe', 8, 6);
   shelf(3, 'sv_billy', 'sv_billy', 4, 0);
   // keychains on the pegs, antler hats on the tree: they hang (no body) until taken, then they are props in the hand
-  const hanging = (node: string, id: string, p: THREE.Vector3, ry: number) => {
-    if (!live) { spawn(node, id, p, ry); return; }
-    const src = part(sv, node);
+  const hanging = (node: string, id: string, p: THREE.Vector3, ry: number, rx = 0, rz = 0) => {
+    if (!live) { const o = spawn(node, id, p, ry); o?.children[0]?.rotation.set(rx, 0, rz); return; }
+    const src = part(sv, node) ?? part(s.s2, node);
     if (!src) return;
     src.position.copy(p);
-    src.rotation.y = ry;
+    src.rotation.set(rx, ry, rz, 'YXZ');
     annex.add(src);
     const d = SOUVENIRS[id];
     registerInteractable(src, {
@@ -364,6 +424,14 @@ function giftShop(g: any, s: Shop, live = true): void {
   for (let k = 0; k < 3; k++) {
     const h = at(`hat_${k}`), out = new THREE.Vector3(h.x - 2.75, 0, h.z - 3.3).normalize().multiplyScalar(0.12);
     hanging('sv_antlerhat', 'sv_antlerhat', h.add(out).add(new THREE.Vector3(0, -0.06, 0)), Math.atan2(out.x, out.z));
+  }
+  // the plush bin: a heap of Sasquatches in the half-barrel, still until one is taken
+  {
+    const pile: [number, number, number, number, number, number][] = [
+      [0.0, 0.0, 0.0, 0.3, 0, 0], [0.13, 0.03, 0.08, 2.2, 0.3, 0.2], [-0.12, 0.02, -0.06, -1.9, -0.25, -0.3], [0.05, 0.02, -0.15, 3.0, 0.2, 0.5],
+      [-0.06, 0.1, 0.1, 1.2, 1.25, 0], [0.12, 0.12, -0.08, -0.6, -1.3, 0.2], [-0.02, 0.16, 0.0, 0.9, 0.1, 1.5],
+    ];
+    for (const [dx, dy, dz, ry, rx, rz] of pile) hanging('s2_plush', 'sv_plush', new THREE.Vector3(-1.6 + dx, FL + 0.32 + dy, 1.3 + dz), ry, rx, rz);
   }
   // the postcard spinner: cards in its wire pockets; take one (it goes in the hands) for $1 at the till
   {

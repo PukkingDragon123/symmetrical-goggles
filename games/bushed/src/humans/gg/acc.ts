@@ -178,6 +178,7 @@ function faceGear(spec, P, a) {
 
 // ------------------------------------------------------------------ r10-humans: BUSHED's own pieces
 const W1 = (b) => [[b, 1]];
+const WB = (a, b, t) => (t <= 0.001 ? W1(a) : t >= 0.999 ? W1(b) : [[a, 1 - t], [b, t]]); // r10-humans
 
 /**
  * r10-humans: a shop apron's skirt as a thin curved shell: wrapped round the front of the hips at the waist tie, falling
@@ -226,17 +227,21 @@ function apronShell(P, yb, yt, out) {
   const front = Math.max(P.waistZ + 0.014 * H + out + th + 0.003 * H, tcz + thz + 0.012 * H + (P.belly || 0) * 0.5);
   const hx = Math.max(thx + 0.012 * H, aw + th + 0.003 * H), backZ = tcz - thz - 0.011 * H, cz = (front + backZ) / 2;
   const band = (y) => { const e = Math.abs(y - ym) / ((y1 - y0) / 2), k = 1 - 0.0025 * H / hx * e * e; return { hx: hx * k, hzF: (front - cz) * k, hzB: (cz - backZ) * k, cz, p: 3.2 }; };
-  S.push(vtube({ part: 'apronTie', mat: 'acc', N: 32, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTie' } }, [y0, y0 + 0.0025 * H, ym, y1 - 0.0025 * H, y1], band, () => W1('hips')));
+  // r10-humans: the band, knot and tails' tops move with the torso under them (the torso's own weights at that height:
+  // hips into spine into chest), not with the hips alone: bending over a counter left the band floating off the back
+  const tw = (y: number) => (y < P.pelvisY + 0.02 * H ? WB('hips', 'spine', (y - P.pelvisY + 0.03 * H) / (0.05 * H)) : y < P.waistY - 0.025 * H ? W1('spine')
+    : y < P.waistY + 0.03 * H ? WB('spine', 'chest', (y - P.waistY + 0.025 * H) / (0.055 * H)) : W1('chest'));
+  S.push(vtube({ part: 'apronTie', mat: 'acc', N: 32, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTie' } }, [y0, y0 + 0.0025 * H, ym, y1 - 0.0025 * H, y1], band, () => tw(ym)));
   const kz = backZ - 0.004 * H, kr = 0.009 * H;
   S.push(vtube({ part: 'apronTie', mat: 'acc', N: 12, lodMinN: 99, dens: 1.1, meta: { kind: 'apronKnot' } }, [ym - kr, ym - kr * 0.6, ym, ym + kr * 0.6, ym + kr], (y) => {
     const e = Math.min(1, Math.abs(y - ym) / kr), k = Math.sqrt(Math.max(0.02, 1 - e * e));
     return { hx: 0.013 * H * k, hzF: 0.006 * H * k, hzB: 0.005 * H * k, cz: kz, p: 2.2 };
-  }, () => W1('hips')));
+  }, () => tw(ym)));
   for (const sx of [-1, 1]) {
     const path = [];
     for (let i = 0; i <= 5; i++) {
       const t = i / 5, len = (sx > 0 ? 0.15 : 0.12) * H;
-      path.push({ c: [sx * (0.006 * H + 0.022 * H * Math.sin(t * 1.4)), ym - 0.004 * H - len * t, kz - 0.0015 * H - 0.008 * H * t * t], s: { hx: 0.0085 * H * (1 - 0.15 * t), hzF: 0.0011 * H, hzB: 0.0011 * H }, w: t < 0.3 ? W1('hips') : W1('skirt') });
+      path.push({ c: [sx * (0.006 * H + 0.022 * H * Math.sin(t * 1.4)), ym - 0.004 * H - len * t, kz - 0.0015 * H - 0.008 * H * t * t], s: { hx: 0.0085 * H * (1 - 0.15 * t), hzF: 0.0011 * H, hzB: 0.0011 * H }, w: t < 0.3 ? tw(ym) : W1('skirt') });
     }
     S.push(ptube({ part: 'apronTie', mat: 'acc', N: 8, box: 0.5, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTail' } }, path, [0, 0, -1]));
   }

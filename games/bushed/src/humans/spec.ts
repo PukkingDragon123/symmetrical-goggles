@@ -71,7 +71,7 @@ export function lookToSpec(L: HumanLook): Spec {
     id: L.name, name: L.name, seed: L.seed, body: bodyOf(L, kid),
     sex, age, H, build: cl(0.55 + 0.25 * b.bw + 0.2 * b.mass, 0.85, 1.25), belly: b.belly * 1.1, bust: b.fem > 0.5 ? 0.9 : 0,
     skin: skinOf(L.skin.tone, L.skin.ruddy), hair, face,
-    glasses: L.glasses === 'none' ? null : { kind: 'round', col: [150, 120, 70], thick: 1, chain: L.glasses === 'readingChain' },
+    glasses: L.glasses === 'none' ? null : { kind: 'round', col: [112, 84, 46], thick: 1.7, chain: L.glasses === 'readingChain' }, // r10-humans: a heavier, darker wire (was 1 px of pale gold: lost in-game)
     hat, top, outer, bottom, shoes, socks: { col: [120, 110, 100] }, legs: 'socks',
     acc, suspenders: L.suspenders ? rgb(L.suspenders) : null, gloves,
     wear: L.wear, grease: L.grease || 0,

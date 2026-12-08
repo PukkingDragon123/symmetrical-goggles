@@ -31,6 +31,7 @@ TABLE: dict[str, tuple[str, float, float | None, str, str]] = {
     "wooden_axe": ("Felling axe", 2.2, 45, H, "A long-handled felling axe. The bit is rusty and chipped but it still bites."),
     "wooden_axe_02": ("Old axe", 2.4, 38, H, "A heavy, well-worn axe with a pale ash handle."),
     "wooden_axe_03": ("Camp axe", 1.9, 35, H, "A camp axe with a dark handle and a scarred head."),
+    "felling_axe": ("Felling axe", 2.4, None, H, "A 3½ lb felling axe: a forged head on a curved hickory handle."),  # r10-humans: tools/felling_axe.py
     "hatchet": ("Hatchet", 0.8, 22, H, "A one-hand hatchet for kindling and limbing."),
     "handsaw_wood": ("Handsaw", 0.7, 18, H, "A wooden-handled crosscut handsaw."),
     "sledgehammer_01": ("Sledgehammer", 5.0, 40, H, "Eight pounds of steel on a hickory handle. Drives wedges."),
@@ -150,6 +151,7 @@ TABLE: dict[str, tuple[str, float, float | None, str, str]] = {
     "wine_bottle_champagne": ("Sparkling wine", 1.5, 14, H, "A bottle of fizz."),
 }
 CATEGORY_FALLBACK = "store"
+CATEGORY = {"felling_axe": "tool"}  # r10-humans: props made here (no convert report to read it from)
 LIGHT_OVERRIDE = {  # local light position for lights without glass/flame nodes, as fractions of the bounds
     "caged_hanging_light": (0.5, 0.25, 0.5),
 }
@@ -232,7 +234,7 @@ def main():
         rep_p = os.path.join(PREVIEW, pid, "report.json")
         rep = json.load(open(rep_p)) if os.path.exists(rep_p) else {}
         name, mass, price, coll, desc = TABLE.get(pid, (rep.get("name", pid), 1.0, None, H, ""))
-        cat = rep.get("category", CATEGORY_FALLBACK)
+        cat = rep.get("category", CATEGORY.get(pid, CATEGORY_FALLBACK))
         light = None
         for k in ("flame", "glass"):
             if k in parts and pid not in ("vintage_cabinet_01", "CashRegister_01", "mantel_clock_01", "wall_clock",

@@ -65,7 +65,7 @@ async function main(): Promise<void> {
   scene.add(st.group);
   scene.add(groundPatch(SPOTS.store.x, SPOTS.store.z, 60, 1));
   st.group.traverse((o) => { o.userData.game = { hour }; });
-  await Promise.all(['annex', 'bigfoot_statue', 'exhibits', 'souvenirs', 'bobble'].map((n) => loadTourist(n)));
+  await Promise.all(['annex', 'bigfoot_statue', 'exhibits', 'souvenirs', 'bobble', 'museum2', 'shop2'].map((n) => loadTourist(n)));
   let shop: BobbleShop | null = null;
   W.__shoot = async (v: Shot) => {
     hour = v.hour;

@@ -93,9 +93,9 @@ function partsGG(look: HumanLook): Parts {
   if (gl) {
     // GG's glovePx: leather (or knit) on the photo of it, the palm side worn paler, a darker cuff
     const col = gl.col as RGB, cuff = (gl.cuff || mixc(col, [40, 34, 40], 0.25)) as RGB;
-    const gsw = swatch(gl.kind === 'knit' ? 'knit' : 'leather', col, 0.9, 2.2);
+    const gsw = swatch(gl.kind === 'knit' ? 'knit' : 'leather', col, 0.84, 2.5); // r10-humans: a shade darker, more grain (was 0.9, 2.2: smooth tan; 3.0 read as cork)
     gloves = handGeometry(dims, byName, bones, { base: col, palm: mixc(col, [235, 210, 170], 0.15).map((v) => v * 1.04) as RGB, nail: col, knuckle: mixc(col, [40, 30, 24], 0.18) },
-      { col: cuff, ...wristSize(sleeves, bi('ftwL'), dims.rest.handL, Math.max(0.012, human.P.H * 0.008) + 0.008) }, 1.03);
+      { col: cuff, ...wristSize(sleeves, bi('ftwL'), dims.rest.handL, Math.max(0.012, human.P.H * 0.008) + 0.016) }, 1.05); // r10-humans: a real cuff's length, a fuller glove
     gloveMat = handMat('fp_glove', gsw, 0.92, 0.04);
   }
   return { human, dims, sleeves, hands, gloves, skinMat, gloveMat, mat, fist: new THREE.Vector3(FIST_C[0] * dims.hand, FIST_C[1] * dims.hand, FIST_C[2] * dims.hand) };
@@ -178,7 +178,8 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
   const paint = () => {
     for (let j = 0; j < SW; j++) for (let i = 0; i < SW; i++) {
       // the photo's pixel under this texel, kept gentle (pores, creases and grain, no blotches)
-      const pk = Math.min(1.12, Math.max(0.88, photoK(kind, (i + 0.5) / SW_PPM, -(j + 0.5) / SW_PPM, 0, 0, 1, amt)));
+      const lim = kind === 'skin' ? 0.12 : 0.16; // r10-humans: leather keeps more of its grain
+      const pk = Math.min(1 + lim, Math.max(1 - lim, photoK(kind, (i + 0.5) / SW_PPM, -(j + 0.5) / SW_PPM, 0, 0, 1, amt)));
       shadeInto(o, base, k * pk, kind === 'skin' ? 0.25 : 0.12);
       const p = (j * SW + i) * 4;
       img.data[p] = o[0]; img.data[p + 1] = o[1]; img.data[p + 2] = o[2]; img.data[p + 3] = 255;
@@ -252,7 +253,8 @@ class HandGeo {
  * ellipse, higher = squarer: the palm), domed at both ends, rigidly skinned to `bone`; normals smoothed across the
  * segment's own surface (area weighted), so it shades like flesh, not facets.
  */
-function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, tint: Tint, ex = 2.3) {
+function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, tint: Tint, ex = 2.3, o: { caps?: boolean; inward?: boolean } = {}) {
+  const caps = o.caps ?? true, inward = !!o.inward; // r10-humans: open tubes (a glove's cuff: its outside and its lining)
   const nr = rings.length, e = 2 / ex;
   const P: THREE.Vector3[] = [], ringOf: number[] = [], U: number[] = [], V: number[] = [];
   const axis = rings.map(([y, , , cx = 0, cz = 0]) => new THREE.Vector3(cx, y, cz).applyMatrix4(mat));
@@ -284,7 +286,7 @@ function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, 
       tris.push([id(r, k), id(r, k + 1), id(r + 1, k + 1)], [id(r, k), id(r + 1, k + 1), id(r + 1, k)]); refs.push(mid, mid);
     }
   }
-  for (let k = 0; k < NS; k++) { tris.push([c0, id(0, k + 1), id(0, k)], [c1, id(nr - 1, k), id(nr - 1, k + 1)]); refs.push(axis[1], axis[nr - 2]); }
+  if (caps) for (let k = 0; k < NS; k++) { tris.push([c0, id(0, k + 1), id(0, k)], [c1, id(nr - 1, k), id(nr - 1, k + 1)]); refs.push(axis[1], axis[nr - 2]); }
   // orient every triangle outward (away from the axis), then sum area-weighted normals per point (the seam column
   // k = NS shares its normal with k = 0)
   const N = P.map(() => new THREE.Vector3());
@@ -293,7 +295,7 @@ function prism(G: HandGeo, rings: number[][], bone: number, mat: THREE.Matrix4, 
     const [a, b, c] = t;
     _fn.subVectors(P[b], P[a]).cross(_e2.subVectors(P[c], P[a]));
     _rf.copy(P[a]).add(P[b]).add(P[c]).multiplyScalar(1 / 3).sub(refs[ti]);
-    if (_fn.dot(_rf) < 0) { _fn.negate(); t[1] = c; t[2] = b; }
+    if ((_fn.dot(_rf) < 0) !== inward) { _fn.negate(); t[1] = c; t[2] = b; }
     for (const v of t) N[key(v)].add(_fn);
   });
   for (let i = 0; i < N.length; i++) { const kk = key(i); if (kk !== i) N[i].copy(N[kk]); }
@@ -321,7 +323,7 @@ function wristSize(g: THREE.BufferGeometry, bone: number, wrist: number[], top: 
     if (y < top * 0.5) { hx0 = Math.max(hx0, ax); hz0 = Math.max(hz0, az); } else { hx1 = Math.max(hx1, ax); hz1 = Math.max(hz1, az); }
   }
   // the gauntlet's chamfered octagon must clear the sleeve's rounder ring: a little bigger all round
-  return { hx0: hx0 * 1.12, hz0: hz0 * 1.12, hx1: Math.max(hx0, hx1) * 1.16, hz1: Math.max(hz0, hz1) * 1.16, top };
+  return { hx0: hx0 * 1.07, hz0: hz0 * 1.07, hx1: Math.max(hx0, hx1) * 1.1, hz1: Math.max(hz0, hz1) * 1.1, top }; // r10-humans: snug round tubes (was 1.12 / 1.16 round a squarer block)
 }
 
 /**
@@ -340,21 +342,37 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
   const ONE = new THREE.Color(1, 1, 1), PALM = ratio(C.palm), NAIL = ratio(C.nail), KNUCK = ratio(C.knuckle);
   const NAIL2 = ONE.clone().lerp(NAIL, 0.45);
   // r9-fp: per vertex now (smooth): the tints fade across the neighbouring band instead of stopping at a facet
+  // r10-humans: a work glove (cuff given) is rounder than the bare hand (stuffed leather, not knuckles and tendons),
+  // its fingertips scuffed darker, the palm side worn paler (C.palm)
+  const glove = !!cuff, TIP = KNUCK.clone().lerp(new THREE.Color(0.55, 0.55, 0.6), 0.35);
   const tint = (kind: string): Tint => (n, tip, ring) => {
     if (n.x < -0.55) return PALM;                                     // the palm side faces the body (-x, left hand)
+    if (glove && kind === 'nail' && tip && ring >= 3) return TIP;     // r10-humans: scuffed glove fingertips
     if (kind === 'nail' && tip && n.x > 0.35) return ring >= 3 ? NAIL : NAIL2; // the nail on the back of the tip
     if (kind !== 'palm' && ring <= 1 && n.x > 0.3) return KNUCK;        // the knuckle bulge over the joint
     return ONE;
   };
+  const exF = glove ? 2.0 : 2.3, exP = glove ? 2.45 : 2.75; // r10-humans: rounder sections (the palm was a squarish 3: a box)
   // palm (a squarer section than the fingers)
   prism(G, [[S(0.016), F(0.0098), F(0.019), S(0.001)], [0, F(0.0118), F(0.0225)], [S(-0.03), F(0.0135), F(0.031), S(-0.0008)], [S(-0.06), F(0.0132), F(0.0365), S(-0.001)],
-    [S(-0.081), F(0.0112), F(0.0375), S(-0.001)], [S(-0.089), F(0.0078), F(0.031), S(-0.0005)]], bi('handL'), at([0, 0, 0]), tint('palm'), 3);
-  // a glove's gauntlet over the wrist, flaring up round the forearm to just under the shirt cuff
+    [S(-0.081), F(0.0112), F(0.0375), S(-0.001)], [S(-0.089), F(0.0078), F(0.031), S(-0.0005)]], bi('handL'), at([0, 0, 0]), tint('palm'), exP);
+  // r10-humans: a work glove's cuff: an open leather tube (was a capped, squarish block on the hand bone, which swung
+  // out of the sleeve as a box whenever the wrist bent): the wrist band rides the hand, sewn on with a dark welt seam;
+  // the cuff above it rides the forearm, flaring a little round the sleeve, a rolled hem at the top and the paler
+  // lining showing inside it
   if (cuff) {
-    const CC = ratio(cuff.col), top = cuff.top, DK = CC.clone().multiplyScalar(0.8);
-    // the cuff's rim reads as a dark seam (GG glovePx inks the gauntlet's edge)
-    const ct: Tint = (_n, _t, ring) => (ring === 0 ? DK : CC);
-    prism(G, [[top, cuff.hx1, cuff.hz1], [top * 0.8, cuff.hx1 * 0.98, cuff.hz1 * 0.98], [0, cuff.hx0, cuff.hz0], [S(-0.014), F(0.0128), F(0.0245)]], bi('handL'), at([0, 0, 0]), ct, 2.6);
+    const CC = ratio(cuff.col), top = cuff.top, SEAM = CC.clone().multiplyScalar(0.58), HEM = CC.clone().multiplyScalar(0.8);
+    const LIN = ratio(mixc(cuff.col, [226, 206, 172], 0.45));
+    const fx = (f: number) => cuff.hx0 + (cuff.hx1 - cuff.hx0) * f, fz = (f: number) => cuff.hz0 + (cuff.hz1 - cuff.hz0) * f;
+    // the wrist band (hand bone): from the back of the hand to just past the wrist joint
+    const band = [[S(-0.018), F(0.012), F(0.023)], [S(-0.013), F(0.0127), F(0.0243)], [S(-0.008), cuff.hx0 * 0.9, cuff.hz0 * 0.9], [0.002, cuff.hx0 * 0.93, cuff.hz0 * 0.93], [0.007, cuff.hx0 * 0.92, cuff.hz0 * 0.92]];
+    prism(G, band, bi('handL'), at([0, 0, 0]), (_n, _t, ring) => (ring === 1 ? SEAM : ring === 0 ? KNUCK : CC), 2.05, { caps: false });
+    // the cuff (forearm): overlapping the band, flaring to the hem
+    // (a rounded-box section like the sleeve's, a little over it: an ellipse let the sleeve's corners poke through)
+    const cf = [[-0.004, cuff.hx0 * 0.97, cuff.hz0 * 0.97], [top * 0.3, fx(0.25) * 1.03, fz(0.25) * 1.03], [top * 0.65, fx(0.6) * 1.05, fz(0.6) * 1.05], [top * 0.9, fx(0.92) * 1.08, fz(0.92) * 1.08], [top, fx(1) * 1.06, fz(1) * 1.06]];
+    prism(G, cf, bi('ftwL'), at([0, 0, 0]), (_n, _t, ring) => (ring >= 3 ? HEM : CC), 2.6, { caps: false });
+    const lining = [[top, fx(1) * 1.06, fz(1) * 1.06], [top - 0.004, fx(1) * 1.0, fz(1) * 1.0], [top * 0.5, fx(0.4) * 0.96, fz(0.4) * 0.96]];
+    prism(G, lining, bi('ftwL'), at([0, 0, 0]), () => LIN, 2.6, { caps: false, inward: true });
   }
   // fingers
   FINGERS.forEach((fn) => {
@@ -364,7 +382,7 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
       const tp = j === 2 ? 0.86 : 0.93, w = F(Fd.w * (1 - j * 0.07)), t = F(Fd.t * (1 - j * 0.08)), L = S(len);
       const rings = [[w * 0.55, t * 0.72, w * 0.7], [0, t, w], [-L, t * tp, w * tp]];
       rings.push(j === 2 ? [-L - w * 0.55, t * 0.55, w * 0.58] : [-L - w * 0.45, t * 0.78, w * 0.76]);
-      prism(G, rings, bi(n), at(rel(n)), tint(j === 2 ? 'nail' : 'finger'));
+      prism(G, rings, bi(n), at(rel(n)), tint(j === 2 ? 'nail' : 'finger'), exF);
     });
   });
   // thumb (its base pad blends into the palm), along the thumb's rest direction
@@ -374,7 +392,7 @@ function handGeometry(d: Dims, byName: Record<string, THREE.Bone>, bones: THREE.
     const w = F(THUMB.w * (1 - j * 0.06)), t = F(THUMB.t * (1 - j * 0.06)), L = S(len);
     const rings = j === 0 ? [[S(0.012), t * 0.9, w * 0.9], [0, t * 1.25, w * 1.2], [-L, t, w], [-L - w * 0.4, t * 0.8, w * 0.8]]
       : [[w * 0.5, t * 0.75, w * 0.75], [0, t, w], [-L, t * 0.88, w * 0.88], [-L - w * (j === 2 ? 0.55 : 0.4), t * 0.6, w * 0.62]];
-    prism(G, rings, bi(n), at(rel(n), tq), tint(j === 2 ? 'nail' : j === 0 ? 'palm' : 'finger'));
+    prism(G, rings, bi(n), at(rel(n), tq), tint(j === 2 ? 'nail' : j === 0 ? 'palm' : 'finger'), exF);
   });
   // the right hand mirrors the left (vertices reflected through x = 0; the rest pose is symmetric)
   const L2R = (b: number) => bones.indexOf(byName[bones[b].name.replace(/L$/, 'R')]);

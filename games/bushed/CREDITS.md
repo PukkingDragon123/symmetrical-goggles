@@ -1252,3 +1252,48 @@ Modelled in Blender 4.2 by script (`tools/blender/tourist/*.py`): the roadside S
 | [Lakeside Dawn](https://polyhaven.com/a/lakeside_dawn) | Greg Zaal, Jarod Guest | CC0 1.0 | postcard |
 
 Lettering: Liberation Serif and Liberation Sans (SIL Open Font License 1.1), rendered into the textures.
+
+### Round 2: the museum filled, the gift shop stocked, the statue resculpted (`museum2.glb`, `shop2.glb`, `footage.jpg`)
+
+Modelled in Blender 4.2 by script (`tools/blender/tourist/museum2.py`, `shop2.py`, `statue.py`, `footage.py`, `footage_post.py`; 2D sources by `print2d_m2.py`). The Sasquatch skeleton, the moulded pedestals, the wall map board, the diorama cabinet, the trapper's wall, the VHS deck and television, the T-shirt and hoodie rack, the patch and sticker pegboard, the plush Bigfoot and its barrel, the maple-candy jar, the photo-op board, the coin-op viewer, the donation box and the footprint photo spot are original models. The statue's face, hands, feet and fur clumps were resculpted. The graffiti on its plinth is lettering.
+
+Further Poly Haven photo scans (CC0), in addition to those above:
+
+| Asset | Authors | Licence | Used for |
+|---|---|---|---|
+| [Bark Willow](https://polyhaven.com/a/bark_willow) | Dario Barresi, Dimitrios Savva | CC0 1.0 | diorama log, the tree in the sighting footage |
+| [Forest Ground 01](https://polyhaven.com/a/forrest_ground_01) | Rob Tuytel | CC0 1.0 | diorama ground |
+| [Rock Face](https://polyhaven.com/a/rock_face) | Greg Zaal, Dario Barresi | CC0 1.0 | diorama rocks |
+| [Misty Pines](https://polyhaven.com/a/misty_pines) (HDRI) | Greg Zaal | CC0 1.0 | diorama backdrop, the sighting footage's forest |
+
+Faux Fur Geometric (the plush Bigfoot, the Big Foot Billy bust, the jackalope), Denim Fabric and Wool Boucle (garments, felt), Stained Pine and Wood Cabinet Worn Long (cabinets, rack, hangers, shields), Weathered Brown Planks, Chipped Concrete, Rusty Metal 02, Metal Plate, Clay Plaster, Painted Plaster Wall, Green Metal Rust and Fabric Leather 01 are the same scans credited in the table above.
+
+Paper: ambientCG [Paper001](https://ambientcg.com/view?id=Paper001), [Paper002](https://ambientcg.com/view?id=Paper002) and [Cardboard004](https://ambientcg.com/view?id=Cardboard004) (CC0 1.0) under the sighting notes, labels, VHS sleeves and shop cards.
+
+Public-domain pictures (already in `src/places/tools/print/posters_sources.json`, the posters' downloads, reused here):
+
+| Picture | Author, date | Source | Used for |
+|---|---|---|---|
+| Le Parc national des Laurentides: The fisherman's paradise (map spread, p. n13) | Quebec Department of Mines and Fisheries, 1939 | [Internet Archive](https://archive.org/details/leparcnationalde00queb/page/n13/mode/1up) | the museum's pinned wall map |
+| Moose and wolves, a narrow escape | Currier & Ives, 1850-1900 | [LoC 90708646](https://www.loc.gov/pictures/item/90708646/) | T-shirt, patch |
+| American brook trout | Currier & Ives, c1872 | [LoC 90708498](https://www.loc.gov/pictures/item/90708498/) | T-shirt, patch |
+| Great loon or diver | E. S. M. Haines | [LoC 2022654632](https://www.loc.gov/pictures/item/2022654632/) | T-shirt, patch |
+| The national parks preserve wild life | Frank S. Nicholson, WPA Federal Art Project, 1936-39 | [LoC 98518597](https://www.loc.gov/pictures/item/98518597/) | hoodie, patch |
+| Wild life: the national parks preserve all life | Frank S. Nicholson, 1936-40 | [LoC 92522682](https://www.loc.gov/pictures/item/92522682/) | patch, sticker |
+| Fire wrecks a forest | WPA Federal Art Project, 1936-39 | [LoC 98508191](https://www.loc.gov/pictures/item/98508191/) | patch, sticker |
+| Protect your parks | Stanley Thomas Clough, 1938 | [LoC 98517128](https://www.loc.gov/pictures/item/98517128/) | patch, sticker |
+| Zoo, Washington, D.C.: black bear | Harris & Ewing, 1916 | [LoC 2016867185](https://www.loc.gov/pictures/item/2016867185/) | patch, sticker |
+| Two baby moose | Detroit Publishing Co., 1900-27 | [LoC 99614612](https://www.loc.gov/pictures/item/99614612/) | patch, sticker |
+| Tadousac Landing and mouth of the Saguenay River | Detroit Photographic Co., c1901 | [LoC 2008679511](https://www.loc.gov/pictures/item/2008679511/) | patch, sticker |
+| Moraine Lake, Alberta | Detroit Photographic Co., c1903 | [LoC 2008679648](https://www.loc.gov/pictures/item/2008679648/) | patch, sticker |
+
+The framed prints and clippings on the museum walls are the game's poster atlas (`src/places/posters`, credited in its own section).
+
+Models of other people reused, with changes (CC BY 4.0):
+
+* The diorama's juvenile hodag is the game's `creatures/cryptids/hodag.glb`, built on "Animated Baurusuchus" by Anees Animates (https://sketchfab.com/3d-models/animated-baurusuchus-df9dfe0920d54faf99f94e88b33d7a8d, CC BY 4.0). Here it is posed with the head raised and turned and the jaw open, and scaled to about four tenths.
+* The gift shop's mounted moose head is cut from the game's `creatures/moose/bull.glb`, built on "Moose Animated Cel Shading 3D Model" by WildMesh 3D (https://sketchfab.com/3d-models/moose-animated-cel-shading-3d-model-33ce37106a24493ba4a6a6e2a9433bb6, CC BY 4.0). Here it is bisected at the neck, scaled and set on an oak shield.
+* The walker in the VHS sighting footage is the game's `creatures/cryptids/baked/bigfoot.glb`, built on "chimpanzee Monkey 3d model free" by iRahulRajput (https://sketchfab.com/3d-models/chimpanzee-monkey-3d-model-free-24b5305fd671484d90d0f0c7f051ea17, CC BY 4.0). Here it is rendered side-on in an eight-frame stride.
+* The photo-op board is a render of this section's own statue.
+
+Lettering (SIL Open Font License 1.1): Caveat, Caveat Brush, Oswald, Barlow Condensed, Alfa Slab One, Limelight and Courier Prime (Google Fonts), plus DejaVu Sans and Serif (Bitstream Vera licence). It is rendered into the textures and the text meshes.

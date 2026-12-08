@@ -348,7 +348,7 @@ def bbox(o):
     return V.min(0), V.max(0)
 
 
-def text_mesh(name, s, size, font=FONT_SANS, depth=0.002, align='CENTER', bevel_d=0.0, spacing=1.0, width=None):
+def text_mesh(name, s, size, font=FONT_SANS, depth=0.002, align='CENTER', bevel_d=0.0, spacing=1.0, width=None, res=12):
     """Raised letters: a text object converted to a mesh in the XY plane (reads along +X, up +Y), extruded along +Z."""
     cu = bpy.data.curves.new(name, 'FONT')
     cu.body = s
@@ -359,6 +359,7 @@ def text_mesh(name, s, size, font=FONT_SANS, depth=0.002, align='CENTER', bevel_
     cu.align_y = 'CENTER'
     cu.space_line = 1.05
     cu.space_character = spacing
+    cu.resolution_u = res
     if width:
         cu.text_boxes[0].width = width
     try:
@@ -692,8 +693,9 @@ def card(name, w, h, mat, at=(0, 0, 0), plane='XZ', thick=0.0):
         V = [(-hw, -hh, 0), (hw, -hh, 0), (hw, hh, 0), (-hw, hh, 0)]
     o = tk.from_pydata(name, V, [[0, 1, 2, 3]])
     uvl = o.data.uv_layers.new(name='UVMap')
-    for i, (u, v) in enumerate([(0, 0), (1, 0), (1, 1), (0, 1)]):
-        uvl.data[i].uv = (u, v)
+    corner = [(0, 0), (1, 0), (1, 1), (0, 1)]
+    for li in o.data.polygons[0].loop_indices:  # by vertex: from_pydata's normal fix may have turned the loop round
+        uvl.data[li].uv = corner[o.data.loops[li].vertex_index]
     if plane == 'XZ':
         # make the normal face -Y
         if o.data.polygons[0].normal.y > 0:

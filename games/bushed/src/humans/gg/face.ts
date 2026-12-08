@@ -209,6 +209,17 @@ export class FacePainter {
       if ((j & 15) === 15) yield;
     }
     const sk = this.skin, buzz = st === 'buzz' || st === 'spiky';
+    // r10-humans: the face's depth once per pixel (+ a 1 px margin), slopes from its neighbours (was five faceZ calls a
+    // pixel); the tint accumulator and its colours made once (was a closure and arrays per pixel: half the bake was GC)
+    const hd = this.head, zg = new Float32Array(W2 * (B.h + 2));
+    for (let j = -1; j <= B.h; j++) {
+      for (let i = -1; i <= B.w; i++) zg[(j + 1) * W2 + i + 1] = hd.faceZ(B.y1 - (j + 0.5) / B.dens, (i + 0.5) / B.dens + B.x0);
+      if ((j & 15) === 15) yield;
+    }
+    const gs = B.dens / 2;
+    let A = 1; const Bc = [0, 0, 0];
+    const tint = (col, t) => { if (t <= 0.001) return; t = Math.min(1, t); A *= 1 - t; for (let m = 0; m < 3; m++) Bc[m] = Bc[m] * (1 - t) + col[m] * t; };
+    const T_WARM = [210, 120, 110], T_BLUSH = [214, 108, 100], T_UNDER = [108, 82, 98], T_INNER = [118, 74, 70], T_BEARD = [92, 96, 112], T_STUB = [70, 72, 84], T_SHINE = [255, 240, 225];
     for (let j = 0; j < B.h; j++) for (let i = 0; i < B.w; i++) {
       if (i === 0 && (j & 7) === 7) yield;
       const x = i + 0.5, y = j + 0.5, dx = x - L.cx, ax = Math.abs(dx), q = j * B.w + i;
@@ -224,8 +235,8 @@ export class FacePainter {
       // r10-humans: the same photo skin as the head's sides (paint.ts headPx), and towards the block's edge (where the head
       // turns away: the head's quads with nz < 0.64 are painted by headPx) everything face-specific fades into headPx's
       // plain skin, so the edge doesn't show as a seam
-      const xm = x / B.dens + B.x0, ym = B.y1 - y / B.dens, zm = this.head.faceZ(ym, xm), hd = this.head, e2 = 0.002;
-      const gx = (hd.faceZ(ym, xm + e2) - hd.faceZ(ym, xm - e2)) / (2 * e2), gy = (hd.faceZ(ym + e2, xm) - hd.faceZ(ym - e2, xm)) / (2 * e2);
+      const xm = x / B.dens + B.x0, ym = B.y1 - y / B.dens, zq = (j + 1) * W2 + i + 1, zm = zg[zq];
+      const gx = (zg[zq + 1] - zg[zq - 1]) * gs, gy = (zg[zq - W2] - zg[zq + W2]) * gs;
       const nzf = 1 / Math.sqrt(1 + gx * gx + gy * gy), nyf = -gy * nzf, ee = sstep(0.92, 0.7, nzf);
       const pk = photoK('skin', xm, ym, zm, 0, 1, 0.5);
       k *= pk;
@@ -233,16 +244,15 @@ export class FacePainter {
       this.ee[q] = ee;
       this.kk[q] = k;
       // tints as one affine map: start from 'identity' (A = 1, B = 0) and fold each over() into it
-      let A = 1; const Bc = [0, 0, 0];
-      const tint = (col, t) => { if (t <= 0.001) return; t = Math.min(1, t); A *= 1 - t; for (let m = 0; m < 3; m++) Bc[m] = Bc[m] * (1 - t) + col[m] * t; };
-      tint([210, 120, 110], 0.055); // warm, like the head's sides
-      tint([214, 108, 100], (F.blush ?? 0.25) * 0.24 * G(ax - L.hw * 0.52, y - (L.eyeY + 6.5 * s), 5 * s, 3.6 * s) + 0.08 * G(dx, y - L.tipY, 2.6 * s, 2.2 * s));
-      tint([108, 82, 98], (0.07 + 0.05 * this.age) * G(ax - L.eyeX + 0.4 * s, y - (L.eyeY + L.eh * 0.6 + 2.2 * s), L.ew * 0.9, 1.7 * s)); // cool under the eyes
-      tint([118, 74, 70], 0.08 * G(ax - L.eyeX + L.ew * 0.85, y - (L.eyeY - 0.6 * s), 1.8 * s, 2.4 * s)); // the inner corners by the bridge
+      A = 1; Bc[0] = Bc[1] = Bc[2] = 0;
+      tint(T_WARM, 0.055); // warm, like the head's sides
+      tint(T_BLUSH, (F.blush ?? 0.25) * 0.24 * G(ax - L.hw * 0.52, y - (L.eyeY + 6.5 * s), 5 * s, 3.6 * s) + 0.08 * G(dx, y - L.tipY, 2.6 * s, 2.2 * s));
+      tint(T_UNDER, (0.07 + 0.05 * this.age) * G(ax - L.eyeX + 0.4 * s, y - (L.eyeY + L.eh * 0.6 + 2.2 * s), L.ew * 0.9, 1.7 * s)); // cool under the eyes
+      tint(T_INNER, 0.08 * G(ax - L.eyeX + L.ew * 0.85, y - (L.eyeY - 0.6 * s), 1.8 * s, 2.4 * s)); // the inner corners by the bridge
       if (this.male || F.stubble) {
         // beard shadow over the jaw and the upper lip (stubble adds grain)
         const z = G(dx, y - (L.mouthY + 2 * s), L.mouthW * 1.5, 7 * s) * sstep(L.noseY + 0.5 * s, L.noseY + 2.2 * s, y) + 0.8 * sstep(L.hw * 0.62, L.hw * 0.86, ax) * sstep(L.noseY, L.mouthY, y);
-        if (z > 0.05) tint([92, 96, 112], clamp01(z) * (0.05 * this.male + (F.stubble || 0) * (0.12 + (h2(i, j, 77) > 0.55 ? 0.3 : 0.06))));
+        if (z > 0.05) tint(T_BEARD, clamp01(z) * (0.05 * this.male + (F.stubble || 0) * (0.12 + (h2(i, j, 77) > 0.55 ? 0.3 : 0.06))));
       }
       if (F.spots && this.age > 0.5 && h2(i, j, 91) > 0.988 && (y < L.browY - 2 * s || ax > L.hw * 0.5)) tint([150, 100, 72], 0.28);
       if (F.freckles && y > L.eyeY + 2 * s && y < L.noseY + 2 * s && ax < L.hw * 0.7 && h2(i, j, 92) > 0.93) tint([168, 102, 70], 0.36 * F.freckles);
@@ -251,12 +261,12 @@ export class FacePainter {
       if (mk?.blush) tint(mk.blush, 0.2 * G(ax - L.hw * 0.52, y - (L.eyeY + 6 * s), 5 * s, 3.5 * s));
       if (ee > 0) {
         A += (0.945 - A) * ee; Bc[0] += (0.055 * 210 - Bc[0]) * ee; Bc[1] += (0.055 * 120 - Bc[1]) * ee; Bc[2] += (0.055 * 110 - Bc[2]) * ee;
-        if (F.stubble && ym < P.mouthY + 0.06 * P.hu) tint([70, 72, 84], ee * F.stubble * (0.14 + 0.24 * h2(i, j, 77)) * (nyf < -0.2 ? 1.2 : 1)); // (headPx's stubble)
+        if (F.stubble && ym < P.mouthY + 0.06 * P.hu) tint(T_STUB, ee * F.stubble * (0.14 + 0.24 * h2(i, j, 77)) * (nyf < -0.2 ? 1.2 : 1)); // (headPx's stubble)
       }
       if (st === 'bald' && ym > P.browY) {
         // r10-humans: the skull's shine, continuous with headPx's (it used to stop at the face block: the bald seam)
-        const e = 0.003, dzy = (this.head.faceZ(ym + e, xm) - this.head.faceZ(ym - e, xm)) / (2 * e), ny = -dzy / Math.sqrt(dzy * dzy + 1);
-        if (ny > 0.2) tint([255, 240, 225], 0.16 * G(xm, zm - P.hcz - 0.02, 0.035, 0.04) * ny);
+        const ny = -gy / Math.sqrt(gy * gy + 1);
+        if (ny > 0.2) tint(T_SHINE, 0.16 * G(xm, zm - P.hcz - 0.02, 0.035, 0.04) * ny);
       }
       if (mk?.highlight) tint([255, 246, 236], mk.highlight * (0.5 * G(dx, y - (L.eyeY + 1 * s), 1.2 * s, 5 * s) + 0.6 * G(ax - L.eyeX, y - (L.eyeY + L.eh + 2.2 * s), L.ew * 0.7, 1 * s)));
       this.tA[q] = A; this.tB[q * 3] = Bc[0]; this.tB[q * 3 + 1] = Bc[1]; this.tB[q * 3 + 2] = Bc[2];

@@ -58,6 +58,7 @@ def build(MB, finish, region, plaid, P, SMP):
     lip = P('bb_mouth', (0.22, 0.04, 0.03), 0.3, ao=0.3, var=0.0, bump=0.0)
     wire = P('bb_wire', (0.5, 0.42, 0.22), 0.3, metal=1.0, ao=0.2, var=0.0, bump=0.0)
     steel = P('bb_steel', (0.18, 0.18, 0.18), 0.35, metal=1.0, ao=0.3, var=0.05, bump=0.0)
+    letters = P('bb_letters', vinyl('#f0c858'), 0.3, metal=0.4, ao=0.2, var=0.0, bump=0.0)
     wood = tkit.photo_mat('bb_wood', 'stained_pine', 0.25, tint=(1.0, 0.85, 0.65), ao=0.5, ao_dist=0.01)
 
     def base(name, secret):
@@ -65,13 +66,13 @@ def build(MB, finish, region, plaid, P, SMP):
         top = tk.rbox('btop', (0.062, 0.05, 0.008), (0, 0, 0.018), bevel=0.003, segs=3)
         tkit.assign(b, gold if secret else base_black)
         tkit.assign(top, gold if secret else base_black)
-        t = tkit.text_mesh('name', name.upper(), 0.0095, font=tkit.FONT_SANS, depth=0.0009, spacing=1.08)
+        t = tkit.text_mesh('name', name.upper(), 0.0112, font=tkit.FONT_SANS, depth=0.0009, spacing=1.06)
         lo, hi = tkit.bbox(t)
         w = hi[0] - lo[0]
         if w > 0.062:
             tk.scale(t, (0.062 / w, 1, 1))
         tkit.to_plane(t, 'XZ', (0, -0.029 - 0.0002, 0.0082))
-        tkit.assign(t, base_black if secret else gold)
+        tkit.assign(t, base_black if secret else letters)
         s1 = tkit.text_mesh('ser', 'BUSHED BOBBLERS  SERIES 1', 0.0036, font=tkit.FONT_COND, depth=0.0005)
         tkit.to_plane(s1, 'XZ', (0, 0, 0.008), yaw=180)
         tk.move(s1, (0, 0.029 + 0.0002, 0))
@@ -103,7 +104,7 @@ def build(MB, finish, region, plaid, P, SMP):
         kid = look.get('age', 0.5) < 0.1
         s = 0.9 if kid else 1.0
         hr = 0.04 if kid else 0.042
-        name = look['name'].split(',')[0].split(' ')[0]
+        name = {'gerard': 'Gérard', 'odile': 'Odile', 'doug': 'Doug', 'jojo': 'Jojo', 'lucien': 'Lucien', 'hollis': 'Hollis', 'esko': 'Esko', 'megan': 'Megan'}[fid]
         skin_c = vinyl(spec['skin'], 1.12, 1.0)
         m_skin = P(f'bb_skin_{fid}', skin_c, 0.38, ao=0.55, var=0.03, bump=0.05)
         blush = tuple(min(1, x * k) for x, k in zip(skin_c, (1.12, 0.78, 0.74)))
@@ -132,48 +133,54 @@ def build(MB, finish, region, plaid, P, SMP):
         boots_c = {'jojo': '#c23a2a', 'megan': '#4a3020', 'esko': '#3a2618'}.get(fid, '#3a2a1e')
         m_boot = P(f'bb_boot_{fid}', vinyl(boots_c), 0.3, ao=0.6)
 
-        # ---------------------------------------------------------------- the body (feet at z = 0)
-        el = [('E', (0, 0.0, 0.06 * s), (0.026 * s, 0.019 * s, 0.022 * s)), ('E', (0, -0.002, 0.045 * s), (0.025 * s, 0.019 * s, 0.017 * s)),
-              ('E', (0, 0.0, 0.075 * s), (0.03 * s, 0.018 * s, 0.011 * s)), ('C', (0, 0, 0.076 * s), (0, 0, 0.086 * s), 0.0075 * s)]
-        for sx in (1, -1):
-            el += [('C', (sx * 0.011 * s, 0, 0.036 * s), (sx * 0.012 * s, -0.001, 0.012), 0.0098 * s),
-                   ('E', (sx * 0.012 * s, -0.007, 0.0065), (0.0105, 0.0165, 0.0068)),
-                   ('C', (sx * 0.03 * s, 0, 0.074 * s), (sx * 0.036 * s, -0.004, 0.052 * s), 0.0078 * s),
-                   ('C', (sx * 0.036 * s, -0.004, 0.052 * s), (sx * 0.034 * s, -0.012, 0.037 * s), 0.0071 * s),
-                   ('E', (sx * 0.033 * s, -0.014, 0.031 * s), (0.0068, 0.0062, 0.0078))]
-        if okind == 'parka':
-            el += [('E', (0, 0.0, 0.04 * s), (0.028 * s, 0.021 * s, 0.02 * s))]
-        if fid == 'hollis' or fid == 'lucien':
-            el += [('E', (0, -0.006, 0.047 * s), (0.026 * s, 0.021 * s, 0.017 * s))]  # a belly
-        body = MB(el, 0.0021, 'b')
-        finish(body, 4200)
-        hip, rolled = 0.034 * s, sh.get('sleeve') == 'rolled'
+        # ---------------------------------------------------------------- the body (feet at z = 0): assembled from parts
+        # like a real vinyl figure (shoes, legs, torso, shirt front, sleeves, hands, neck), so every colour edge is a
+        # clean seam where two pieces meet, never a jagged run of faces
+        rolled = sh.get('sleeve') == 'rolled'
+        sleeve_m = m_out if (m_out is not None and okind != 'quiltVest') else m_shirt
+        torso_m = m_out if m_out is not None else m_shirt
 
-        def mb(c, n):
-            x, y, z = c
-            if z < 0.0125:
-                return m_boot
-            ax = abs(x)
-            if ax > 0.026 * s and z < 0.036 * s and y < -0.006:
-                return m_skin  # hands
-            if rolled and ax > 0.03 * s and z < 0.05 * s:
-                return m_skin  # forearms
-            if z > 0.079 * s:
-                return m_skin  # the neck
-            if z < hip:
-                return m_out if okind == 'parka' and z > 0.024 else m_legs
-            if fid == 'lucien' and y < -0.012 and ax < 0.017 and z < 0.074 * s:
-                return P('bb_apron', (0.8, 0.79, 0.75), 0.5, ao=0.7, bump=0.3, bump_scale=700)
-            if m_out is not None:
-                if okind == 'parka':
-                    return m_out
-                arm = ax > 0.026 * s
-                if okind == 'quiltVest':
-                    return m_shirt if arm else (m_out if (ax > 0.008 or y > 0) else m_shirt)
-                return m_out if (arm or ax > 0.0085 * s or y > 0.0) else m_shirt
-            return m_shirt
-        region(body, mb)
-        parts = [body]
+        def pc(elems, mat, tris, res=0.0019):
+            o = MB(elems, res, 'p')
+            if not len(o.data.vertices):
+                tk.delete(o)
+                return None
+            finish(o, tris)
+            tkit.assign(o, mat)
+            return o
+        parts = []
+        parts.append(pc([('E', (sx * 0.012 * s, -0.007, 0.0065), (0.0108, 0.0168, 0.0068)) for sx in (1, -1)] +
+                        [('C', (sx * 0.012 * s, -0.001, 0.008), (sx * 0.012 * s, -0.001, 0.016), 0.0085 * s) for sx in (1, -1)], m_boot, 1600))
+        legs = [('C', (sx * 0.011 * s, 0, 0.038 * s), (sx * 0.012 * s, -0.001, 0.014), 0.0098 * s) for sx in (1, -1)] + [('E', (0, 0.0, 0.037 * s), (0.022 * s, 0.017 * s, 0.011))]
+        parts.append(pc(legs, m_legs, 2000))
+        tor = [('E', (0, 0.0, 0.06 * s), (0.026 * s, 0.019 * s, 0.022 * s)), ('E', (0, -0.002, 0.045 * s), (0.025 * s, 0.019 * s, 0.016 * s)),
+               ('E', (0, 0.0, 0.074 * s), (0.029 * s, 0.018 * s, 0.01 * s))]
+        if okind == 'parka':
+            tor += [('E', (0, 0.0, 0.036 * s), (0.028 * s, 0.021 * s, 0.017 * s))]
+        if fid in ('hollis', 'lucien', 'gerard'):
+            tor += [('E', (0, -0.006, 0.047 * s), (0.026 * s, 0.021 * s, 0.017 * s))]  # a belly
+        parts.append(pc(tor, torso_m, 3200))
+        if okind in ('cardigan', 'mackinaw', 'quiltVest'):  # the shirt showing down the open front
+            parts.append(pc([('E', (0, -0.0175 * s, 0.059 * s), (0.0088 * s, 0.0052, 0.02 * s)), ('E', (0, -0.019 * s, 0.045 * s), (0.0086 * s, 0.0056, 0.014 * s))], m_shirt, 900, 0.0012))
+        if fid == 'lucien':  # a cook's apron, its neck strap
+            parts.append(pc([('E', (0, -0.0205, 0.05 * s), (0.0165, 0.0034, 0.025))], P('bb_apron', (0.72, 0.71, 0.67), 0.5, ao=0.7, bump=0.3, bump_scale=700), 900, 0.0012))
+        parts.append(pc([('C', (0, 0, 0.074 * s), (0, 0, 0.088 * s), 0.0074 * s)], m_skin, 500))
+        for sx in (1, -1):
+            sh_, el_, wr_ = Vector((sx * 0.03 * s, 0, 0.074 * s)), Vector((sx * 0.036 * s, -0.004, 0.052 * s)), Vector((sx * 0.034 * s, -0.012, 0.037 * s))
+            if rolled:
+                parts.append(pc([('C', tuple(sh_), tuple(el_), 0.0078 * s), ('C', tuple(el_), tuple(el_.lerp(wr_, 0.25)), 0.0076 * s)], sleeve_m, 1100))
+                parts.append(pc([('C', tuple(el_.lerp(wr_, 0.2)), tuple(wr_), 0.0064 * s)], m_skin, 600))
+                cuff = ring(tuple(el_.lerp(wr_, 0.24)), 0.0072 * s, 0.0016, axis='Z', n=16)
+                d = (wr_ - el_).normalized()
+                q = Vector((0, 0, 1)).rotation_difference(d)
+                cc_ = el_.lerp(wr_, 0.24)
+                tk.transform(cuff, Matrix.Translation(cc_) @ q.to_matrix().to_4x4() @ Matrix.Translation(-cc_))
+                tkit.assign(cuff, sleeve_m)
+                parts.append(cuff)
+            else:
+                parts.append(pc([('C', tuple(sh_), tuple(el_), 0.0078 * s), ('C', tuple(el_), tuple(wr_), 0.0071 * s)], sleeve_m, 1500))
+            parts.append(pc([('E', (sx * 0.033 * s, -0.014, 0.03 * s), (0.0068, 0.0062, 0.0078))], m_skin, 500, 0.0012))
+        parts = [o for o in parts if o]
         # open-front edges and buttons (cardigan, mackinaw, vest), the parka's zip and hood ruff
         if okind in ('cardigan', 'mackinaw', 'quiltVest'):
             band = m_out
@@ -264,22 +271,34 @@ def build(MB, finish, region, plaid, P, SMP):
         face = look.get('face') or {}
         noseK = spec.get('face', {}).get('noseK', 1.0) if isinstance(spec.get('face'), dict) else 1.0
         hel = [('E', tuple(c), (hr, hr * 0.94, hr * 1.02)), ('E', tuple(c + Vector((0, -0.012, -0.019))), (hr * 0.8, hr * 0.7, hr * 0.56)),
-               ('E', tuple(c + Vector((0, -hr * 0.97, -0.004))), (0.0062 * noseK, 0.0058, 0.0068 * noseK))]
+               ('E', tuple(c + Vector((0, -hr * 1.0, -0.005))), (0.0074 * noseK, 0.0068, 0.008 * noseK))]
         for sx in (1, -1):
             hel += [('E', tuple(c + Vector((sx * hr * 0.96, 0.002, -0.003))), (0.0042, 0.0075, 0.0105))]
         hd = MB(hel, 0.0016, 'h')
         finish(hd, 3800)
         cheek = [c + Vector((sx * 0.021, -hr * 0.8, -0.011)) for sx in (1, -1)]
-        jaw_y = -0.012
+        stubble = look.get('facial') == 'stubble'
 
-        def mh(cc, n):
-            p = Vector(cc)
-            if min((p - q).length for q in cheek) < 0.0085:
-                return m_blush
-            if look.get('facial') == 'stubble' and p.z < c.z - 0.012 and p.y < jaw_y:
-                return P(f'bb_stubble_{fid}', tuple(x * 0.62 for x in skin_c), 0.45, ao=0.55, var=0.25, var_scale=900, bump=0.3, bump_scale=2000)
-            return m_skin
-        region(hd, mh)
+        def face_post(t, col, co, cheek=cheek, blush=blush, stubble=stubble, skin_c=skin_c, cz=c.z):
+            # painted cheeks (soft round blush) and, for Doug, a sprayed-on five o'clock shadow on the jaw
+            f = None
+            for q in cheek:
+                vm = t.n('ShaderNodeVectorMath', operation='DISTANCE')
+                t.l(co, vm.inputs[0])
+                vm.inputs[1].default_value = tuple(q)
+                k = t.math('DIVIDE', t.math('SUBTRACT', 0.0125, vm.outputs['Value']), 0.0075, True)
+                f = k if f is None else t.math('MAXIMUM', f, k)
+            col = t.mix(col, blush, t.math('MULTIPLY', f, 0.7))
+            if stubble:
+                sx_ = t.n('ShaderNodeSeparateXYZ')
+                t.l(co, sx_.inputs[0])
+                fz = t.math('DIVIDE', t.math('SUBTRACT', cz - 0.01, sx_.outputs[2]), 0.007, True)
+                fy = t.math('DIVIDE', t.math('SUBTRACT', -0.006, sx_.outputs[1]), 0.012, True)
+                nz = t.noise(1400, 2, 0.5, co)
+                fs = t.math('MULTIPLY', t.math('MULTIPLY', fz, fy), t.math('ADD', 0.45, t.math('MULTIPLY', nz, 0.7)))
+                col = t.mix(col, tuple(x * 0.45 for x in skin_c), t.math('MINIMUM', fs, 0.8))
+            return col
+        tkit.assign(hd, P(f'bb_face_{fid}', skin_c, 0.38, ao=0.55, var=0.03, bump=0.05, post=face_post))
         hp = [hd]
         # eyes: white, a coloured iris, a black pupil, a catchlight; brows; a smile
         iris = vinyl(spec.get('face', {}).get('iris', [80, 60, 40]) if isinstance(spec.get('face'), dict) else [80, 60, 40], 1.2, 1.0)
@@ -305,18 +324,21 @@ def build(MB, finish, region, plaid, P, SMP):
                          0.0021 if bushy else 0.0014, n=6, squash=0.6)
             tkit.assign(br, m_hair)
             hp += [w, ir, pu, hl_, br]
-        my = -hr * 0.885
-        mouth = tk.tube('mouth', [tuple(c + Vector((x, my - 0.0035 + 30 * x * x, -0.0185 + 22 * x * x))) for x in np.linspace(-0.0085, 0.0085, 7)], 0.0011, n=5, squash=0.7)
+        # the smile sits on the face's real surface (overlapping blobs bulge the face out past their half-axes)
+        Vh = tk.verts(hp[0])
+        sel = Vh[(np.abs(Vh[:, 0]) < 0.004) & (np.abs(Vh[:, 2] - (c.z - 0.0195)) < 0.003)]
+        my = (sel[:, 1].min() - c.y + 0.0003) if len(sel) else -0.044
+        mouth = tk.tube('mouth', [tuple(c + Vector((x, my + 28 * x * x, -0.0195 + 24 * x * x))) for x in np.linspace(-0.0095, 0.0095, 9)], 0.0013, n=6, squash=0.75)
         tkit.assign(mouth, lip)
         hp.append(mouth)
         # ---- hair
         hs = look['hair']['style']
         hl = []
         if hs in ('receding', 'thin'):
-            hl += [('E', tuple(c + Vector((0, 0.008, 0.002))), (hr * 1.06, hr * 0.98, hr * 0.92)),
-                   ('E', tuple(c + Vector((0, -0.034, 0.0))), (hr * 1.4, hr * 0.72, hr * 1.2), True),
-                   ('E', tuple(c + Vector((0, -0.002, 0.032))), (hr * 0.82, hr * 0.92, 0.02), True),
-                   ('E', tuple(c + Vector((0, 0.0, -0.034))), (hr * 1.2, hr * 1.2, 0.014), True)]
+            hl += [('E', tuple(c + Vector((0, 0.008, 0.0))), (hr * 1.1, hr * 1.04, hr * 0.9)),
+                   ('E', tuple(c + Vector((0, -0.042, 0.0))), (hr * 1.4, hr * 0.62, hr * 1.2), True),
+                   ('E', tuple(c + Vector((0, -0.004, 0.034))), (hr * 0.8, hr * 0.9, 0.02 if hs == 'receding' else 0.017), True),
+                   ('E', tuple(c + Vector((0, 0.0, -0.036))), (hr * 1.2, hr * 1.2, 0.014), True)]
         elif hs == 'perm':
             gr = (1 + 5 ** 0.5) / 2
             for k in range(90):
@@ -342,24 +364,30 @@ def build(MB, finish, region, plaid, P, SMP):
                 for sx in (1, -1):
                     hl += [('C', tuple(c + Vector((sx * 0.036, 0.008, -0.004))), tuple(c + Vector((sx * 0.054, 0.012, -0.03))), 0.0095),
                            ('E', tuple(c + Vector((sx * 0.056, 0.012, -0.036))), (0.008, 0.008, 0.01))]
+        fl, ml = [], []
         if look.get('facial') in ('beard', 'fullBeard'):
             full = look['facial'] == 'fullBeard'
-            hl += [('E', tuple(c + Vector((0, -0.016, -0.026 - (0.006 if full else 0)))), (hr * 0.86, hr * 0.64, hr * (0.66 if full else 0.48))),
-                   ('E', tuple(c + Vector((0, -0.044, -0.012))), (0.012, 0.012, 0.009), True)]
+            fl += [('E', tuple(c + Vector((0, -0.025, -0.03 - (0.006 if full else 0)))), (hr * 0.92, hr * 0.6, hr * (0.7 if full else 0.55))),
+                   ('E', tuple(c + Vector((0, -0.034, -0.045 if full else -0.042))), (0.019 if full else 0.016, 0.014, 0.016 if full else 0.012)),
+                   ('E', tuple(c + Vector((0, -0.047, -0.016))), (0.011, 0.012, 0.0055), True)]
             for sx in (1, -1):
-                hl += [('C', tuple(c + Vector((sx * hr * 0.9, -0.004, -0.0))), tuple(c + Vector((sx * hr * 0.8, -0.012, -0.022))), 0.0065)]
+                fl += [('C', tuple(c + Vector((sx * hr * 0.92, -0.004, 0.0))), tuple(c + Vector((sx * hr * 0.82, -0.016, -0.024))), 0.0075)]
             if full:
-                hl += [('C', tuple(c + Vector((0, -0.028, -0.04))), tuple(c + Vector((0, -0.03, -0.066))), 0.013)]
+                fl += [('C', tuple(c + Vector((0, -0.036, -0.05))), tuple(c + Vector((0, -0.038, -0.084))), 0.016),
+                       ('C', tuple(c + Vector((0.012, -0.034, -0.05))), tuple(c + Vector((0.01, -0.035, -0.076))), 0.012),
+                       ('C', tuple(c + Vector((-0.012, -0.034, -0.05))), tuple(c + Vector((-0.01, -0.035, -0.076))), 0.012)]
         if look.get('facial') in ('walrus', 'moustache', 'beard', 'fullBeard'):
             walrus = look['facial'] == 'walrus'
-            w_ = 0.0115 if walrus else 0.0085
+            w_ = 0.0125 if walrus else 0.0092
             for sx in (1, -1):
-                hl += [('E', tuple(c + Vector((sx * w_ * 0.62, -hr * 0.97, -0.0118))), (w_ * 0.72, 0.0055, 0.0055 if walrus else 0.0038), ),
-                       ('C', tuple(c + Vector((sx * w_ * 1.1, -hr * 0.95, -0.013))), tuple(c + Vector((sx * w_ * 1.5, -hr * 0.88, -0.026 if walrus else -0.019))), 0.0034 if walrus else 0.0024)]
-        if hl:
-            hh = MB(hl, 0.0015, 'hair')
+                ml += [('E', tuple(c + Vector((sx * w_ * 0.6, -0.0445, -0.0125))), (w_ * 0.74, 0.0058, 0.006 if walrus else 0.0042)),
+                       ('C', tuple(c + Vector((sx * w_ * 1.05, -0.0435, -0.014))), tuple(c + Vector((sx * w_ * 1.45, -0.039, -0.03 if walrus else -0.021))), 0.0038 if walrus else 0.0026)]
+        for els, nm, tris in ((hl, 'hair', 4200), (fl, 'beard', 3000), (ml, 'tache', 1200)):
+            if not els:
+                continue
+            hh = MB(els, 0.0014, nm)
             if len(hh.data.vertices):
-                finish(hh, 4200)
+                finish(hh, tris)
                 tkit.assign(hh, m_hair)
                 hp.append(hh)
             else:
@@ -371,7 +399,7 @@ def build(MB, finish, region, plaid, P, SMP):
             c1 = vinyl(hat['color'])
             c2 = vinyl(hat.get('color2', hat['color']))
             m_hat = P(f'bb_hat_{fid}', c1, 0.62, ao=0.7, bump=0.9, bump_scale=700, bump_stretch=(1, 1, 3.0), var=0.04)
-            z0 = c.z + 0.006
+            z0 = c.z + 0.014
             tq = tk.lathe('tq', [(hr * 1.06, z0 + 0.004), (hr * 1.08, z0 + 0.016), (hr * 1.0, z0 + 0.03), (hr * 0.76, z0 + 0.044), (hr * 0.36, z0 + 0.052), (0, z0 + 0.053)], n=28)
             cuff = tk.lathe('cuff', [(hr * 1.06, z0 - 0.004), (hr * 1.12, z0 - 0.001), (hr * 1.13, z0 + 0.008), (hr * 1.12, z0 + 0.014), (hr * 1.06, z0 + 0.016)], n=28)
             tkit.assign(tq, m_hat)
@@ -466,13 +494,15 @@ def build(MB, finish, region, plaid, P, SMP):
     out.append(body)
     c = Vector((0, 0, 0.05))
     hel = [('E', tuple(c), (0.04, 0.038, 0.042)), ('E', tuple(c + Vector((0, 0.008, 0.034))), (0.012, 0.026, 0.016)),
-           ('E', tuple(c + Vector((0, -0.032, 0.011))), (0.033, 0.012, 0.009)), ('E', tuple(c + Vector((0, -0.032, -0.014))), (0.024, 0.016, 0.014))]
+           ('E', tuple(c + Vector((0, -0.033, 0.013))), (0.03, 0.01, 0.007)), ('E', tuple(c + Vector((0, -0.03, -0.016))), (0.022, 0.014, 0.013)),
+           ('E', tuple(c + Vector((0, -0.04, -0.004))), (0.007, 0.006, 0.007))]
     hd = MB(hel, 0.0016, 'bfh')
     finish(hd, 3600)
-    region(hd, lambda cc, n: face if (cc[1] < -0.024 and abs(cc[0]) < 0.026 and cc[2] < c.z + 0.008) else fur)
+    face_l = P('bb_bf_face2', vinyl('#8a644a'), 0.4, ao=0.6)
+    region(hd, lambda cc, n: face_l if (cc[1] < -0.026 and abs(cc[0]) < 0.024 and c.z - 0.034 < cc[2] < c.z + 0.009) else fur)
     hp = [hd]
     for sx in (1, -1):
-        ec = c + Vector((sx * 0.012, -0.0375, 0.002))
+        ec = c + Vector((sx * 0.012, -0.0395, 0.004))
         w = tk.lathe('ew', [(0, -0.003), (0.0034, -0.0024), (0.0045, 0), (0.0034, 0.0024), (0, 0.003)], n=12, axis='Y')
         tk.move(w, tuple(ec))
         tkit.assign(w, P('bb_bf_eye', vinyl('#e0b040'), 0.12, ao=0.1, var=0, bump=0))

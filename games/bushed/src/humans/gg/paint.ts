@@ -327,7 +327,10 @@ export function makePainters(spec, P) {
   /** Hands: pink palms with their creases, knuckles and tendons on the back, finger joints, nails with a moon and a free edge. */
   function handPx(c, o) {
     if (gloves) { glovePx(c, o); return; } // BUSHED
-    skinPx(c, o, 0.96)
+    // r10-humans: hands a shade darker and ruddier than the face (sun, work, age): at 0.96 they lit up chalk-white
+    // under a shop lamp (Gerard's hands on the counter) while his face, painted warmer, read fine
+    skinPx(c, o, 0.88)
+    over(o, C_210_120_110, 0.1)
     const sx = Math.sign(c.x) || 1
     const palm = -sx * c.nx, bk = -palm; // palm faces the thigh (left hand: -x)
     if (palm > 0.25) over(o, C_236_170_160, 0.2 * palm)
