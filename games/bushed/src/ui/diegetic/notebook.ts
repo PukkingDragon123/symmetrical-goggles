@@ -597,7 +597,7 @@ export class FieldNotebook {
       let y = 82;
       slider(L0, y, 'Mouse', 'sensitivity', 0.3, 2.5, 0.05, (v) => v.toFixed(1) + 'x'); y += 22;
       slider(L0, y, 'Volume', 'volume', 0, 1, 0.02, (v) => `${Math.round(v * 100)}`); y += 22;
-      slider(L0, y, 'Pixel size', 'pixel', 2, 5, 1, (v) => `${Math.round(v)}`); y += 24;
+      y += 2; // r10-look: the Pixel size slider is gone (full native resolution)
       pxText(g, 'Quality', L0, y); y += 18;
       picks(L0 + 10, y, 'quality', [['low', 'Low'], ['medium', 'Med'], ['high', 'High'], ['ultra', 'Ultra']]); y += 24;
       pxText(g, 'Texture', L0, y); y += 18;
