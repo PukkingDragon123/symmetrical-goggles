@@ -143,7 +143,7 @@ export function dressTourist(c: DressStore): void {
     const night = h > 19.5 || h < 6 ? 1 : h > 18 ? (h - 18) / 1.5 : h < 7.5 ? (7.5 - h) / 1.5 : 0;
     // intensities only: toggling .visible changes the light count and recompiles every material in the scene
     for (const l of lamps) l.intensity = near ? 9 : 0;
-    flood.intensity = 60 * night;
+    flood.intensity = 40 * night;
     bobbleUpdate(dt);
   });
 
@@ -323,19 +323,22 @@ function giftShop(g: any, s: Shop, live = true): void {
     return o;
   };
   // the souvenir shelf (left wall): four shelves, the goods face into the room
-  const shelf = (i: number, node: string, id: string, n: number, dyRot = 0) => {
+  // two rows deep (an even count per row keeps the middle clear of the shelf's centre upright)
+  const shelf = (i: number, node: string, id: string, front: number, back: number) => {
     const len = 2.2;
-    for (let k = 0; k < n; k++) {
-      const z = -len / 2 + (k + 0.5) * (len / n);
-      spawn(node, id, at(`shelf_${i}`, 0.02, 0.002, z), Math.PI / 2 + dyRot + (k % 2 ? 0.12 : -0.1));
+    for (const [n, dx] of [[front, 0.08], [back, -0.08]] as const) {
+      for (let k = 0; k < n; k++) {
+        const z = -len / 2 + (k + 0.5) * (len / n);
+        spawn(node, id, at(`shelf_${i}`, dx, 0.002, z), Math.PI / 2 + Math.sin(k * 3.7 + dx * 40) * 0.18);
+      }
     }
   };
-  shelf(0, 'sv_mug', 'sv_mug', 5);
-  shelf(1, 'sv_syrup', 'sv_syrup', 6);
-  shelf(2, 'sv_snowglobe', 'sv_snowglobe', 5);
-  shelf(3, 'sv_billy', 'sv_billy', 2);
+  shelf(0, 'sv_mug', 'sv_mug', 8, 6);
+  shelf(1, 'sv_syrup', 'sv_syrup', 8, 6);
+  shelf(2, 'sv_snowglobe', 'sv_snowglobe', 8, 6);
+  shelf(3, 'sv_billy', 'sv_billy', 4, 0);
   // keychains on the pegs, antler hats on the tree
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) if ((i + j) % 2 === 0) spawn('sv_keychain', 'sv_keychain', at(`key_${i}_${j}`, 0, -0.08, 0.004), 0);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) spawn('sv_keychain', 'sv_keychain', at(`key_${i}_${j}`, 0, -0.08, 0.004), 0);
   for (let k = 0; k < 3; k++) {
     const h = at(`hat_${k}`), out = new THREE.Vector3(h.x - 2.75, 0, h.z - 3.3).normalize().multiplyScalar(0.12);
     spawn('sv_antlerhat', 'sv_antlerhat', h.add(out).add(new THREE.Vector3(0, -0.06, 0)), Math.atan2(out.x, out.z));

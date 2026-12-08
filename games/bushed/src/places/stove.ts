@@ -27,8 +27,8 @@ export const STOVE = { R, L, AXIS_Y };
  * origin = this group's origin) with its cast door as a separate node whose origin is the hinge; only the fire
  * effects, the light and the anchors are made here. Without a model the whole stove is built procedurally (the store).
  */
-export function buildStove(o: { pipeTop: number; seed?: number; legs?: number; model?: { body: THREE.Object3D; door: THREE.Object3D } }): Stove {
-  if (o.model) return modelStove(o.model, o.legs ?? AXIS_Y);
+export function buildStove(o: { pipeTop: number; seed?: number; legs?: number; model?: StoveModel }): Stove {
+  if (o.model) return modelStove(o.model, o.legs ?? AXIS_Y, o.pipeTop);
   const r = new Rand(o.seed ?? 9);
   const group = new THREE.Group();
   group.name = 'stove';
@@ -162,8 +162,13 @@ export function buildStove(o: { pipeTop: number; seed?: number; legs?: number; m
   return fireAndControls(group, body, doorPivot, ay, fz);
 }
 
-/** the stove from the cabin glb: body + door node (hinge origin), parented into a stove group at the body's origin */
-function modelStove(model: { body: THREE.Object3D; door: THREE.Object3D }, ay: number): Stove {
+/** a modelled stove: the body and the door (its origin the hinge); r10-shop: and optionally the stovepipe lengths
+ *  (store: tools/blender/store/hero.py, a 0.6 m length and the 0.3 m damper length, origins at their crimped bottoms) */
+export interface StoveModel { body: THREE.Object3D; door: THREE.Object3D; pipe?: { length: THREE.Object3D; damper: THREE.Object3D } }
+
+/** the stove from the cabin glb (or the store's, r10-shop): body + door node (hinge origin), parented into a stove
+ *  group at the body's origin; with pipe lengths, the stovepipe stacked from the flue collar up to pipeTop */
+function modelStove(model: StoveModel, ay: number, pipeTop = 0): Stove {
   const group = new THREE.Group();
   group.name = 'stove';
   const body = model.body, door = model.door;
@@ -174,6 +179,25 @@ function modelStove(model: { body: THREE.Object3D; door: THREE.Object3D }, ay: n
   group.add(door);
   body.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
   door.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+  // r10-shop: the stovepipe, length on length (each crimped end 5 cm into the one below), the damper's length first;
+  // the last length is cut to reach pipeTop
+  if (model.pipe && pipeTop > 0) {
+    const CRIMP = 0.05, fzc = -L / 2 + 0.2;
+    let y = ay + R - 0.024 + 0.08 - CRIMP;
+    const stack = (src: THREE.Object3D, len: number): void => {
+      const left = pipeTop - y;
+      if (left <= 0.02) return;
+      const c = src.clone();
+      c.position.set(0, y, fzc);
+      c.rotation.set(0, (y * 7.3) % (Math.PI * 2), 0); // the seams wander round, as they do
+      if (left < len) c.scale.set(1, left / len, 1);
+      c.traverse((m) => { if ((m as THREE.Mesh).isMesh) { m.castShadow = false; m.receiveShadow = true; } });
+      body.add(c);
+      y += Math.min(left, len) - CRIMP;
+    };
+    stack(model.pipe.damper, 0.3);
+    for (let i = 0; i < 12 && y < pipeTop - 0.02; i++) stack(model.pipe.length, 0.6);
+  }
   // the cabin turns raycasts off on its detailed meshes: invisible boxes take the interaction ray instead
   const hitMat = new THREE.MeshBasicMaterial({ visible: false });
   const bodyHit = new THREE.Mesh(new THREE.BoxGeometry(R * 2 + 0.06, ay + R + 0.04, L + 0.04), hitMat);

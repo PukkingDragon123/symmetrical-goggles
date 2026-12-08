@@ -491,7 +491,7 @@ function reserveSigns(c: DressStore): void {
     const [w, h] = posterSize('tc_sign');
     const y = 1.3;
     ms.pushT(x, gy, z, ry);
-    for (const sx of [-1, 1]) logAB(ms, V(sx * (w / 2 + 0.07), -0.4, 0.025), V(sx * (w / 2 + 0.07), y + h / 2 + 0.16, 0.025), 0.075, { seed: 9100 + sx, seg: 7, capA: -1, capB: 2, matFor: () => 'bark' });
+    for (const sx of [-1, 1]) logAB(ms, V(sx * (w / 2 + 0.07), -0.4, 0.025), V(sx * (w / 2 + 0.07), y + h / 2 + 0.16, 0.025), 0.075, { seed: 9100 + sx, seg: 7, capA: -1, capB: 2 }); // r10-posters: peeled, weathered cedar (log_ext)
     ms.pushT(0, y, 0);
     signBoard(ms, 'tc_sign', { depth: 0.05, edge: 'sign_edge_dark' });
     ms.pop();
@@ -508,7 +508,7 @@ function reserveSigns(c: DressStore): void {
     const [w, h] = posterSize('tc_map');
     const by = 1.4;
     ms.pushT(x, gy, z, ry);
-    for (const sx of [-1, 1]) logAB(ms, V(sx * (w / 2 + 0.09), -0.4, 0), V(sx * (w / 2 + 0.09), by + h / 2 + 0.4, 0), 0.06, { seed: 9200 + sx, seg: 7, capA: -1, capB: 2, matFor: () => 'bark' });
+    for (const sx of [-1, 1]) logAB(ms, V(sx * (w / 2 + 0.09), -0.4, 0), V(sx * (w / 2 + 0.09), by + h / 2 + 0.26, 0), 0.06, { seed: 9200 + sx, seg: 7, capA: -1, capB: 2 }); // r10-posters: peeled, weathered cedar (log_ext)
     boxAt(ms, 'board_grey', 0, by, -0.02, w + 0.12, h + 0.12, 0.035);
     for (const [fx, fy, fw, fh] of [[0, by + h / 2 + 0.03, w + 0.12, 0.06], [0, by - h / 2 - 0.03, w + 0.12, 0.06], [-w / 2 - 0.03, by, 0.06, h], [w / 2 + 0.03, by, 0.06, h]] as [number, number, number, number][]) boxAt(ms, 'sign_edge_dark', fx, fy, 0.005, fw, fh, 0.04);
     ms.pushT(0, by, -0.0025);

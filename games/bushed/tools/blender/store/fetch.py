@@ -26,6 +26,10 @@ TEXTURES = {  # id -> {map: res}
     'worn_planks': '1k', 'beige_wall_001': '1k', 'metal_plate': '1k', 'leather_red_02': '1k', 'church_bricks_02': '1k',
     'distressed_painted_planks': '1k', 'blue_painted_planks': '1k', 'rusty_metal_sheet': '1k', 'metal_plate_02': '1k', 'rusty_metal_03': '1k',
     'chipped_concrete': '1k', 'painted_concrete': '1k', 'peeling_painted_wall': '1k', 'poly_wool_herringbone': '1k',
+    # round 2: the stove, the cooler, the chainsaw, the pelts / snowshoes / blankets / rope / chinking
+    'rusty_metal_04': '1k', 'rusty_metal_05': '1k', 'rust_coarse_01': '1k', 'metal_grate_rusty': '1k', 'rusty_metal_grid': '1k',
+    'wool_boucle': '1k', 'knitted_fleece': '1k', 'brown_leather': '1k', 'fabric_leather_01': '1k', 'rough_linen': '1k',
+    'clay_plaster': '1k', 'white_plaster_rough_01': '1k', 'rubberized_track': '1k', 'blue_metal_plate': '1k', 'faux_fur_geometric': '1k', 'curly_teddy_natural': '1k',
 }
 
 

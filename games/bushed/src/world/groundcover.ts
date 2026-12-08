@@ -246,9 +246,14 @@ export class GroundCover {
   /** r9-look (pixel presentation): fewer, lower seed heads and no pale hair-grass sprays (their wisps read as grey
    * blocks at this resolution); the timothy and bluejoint spikes stay, in green and gold */
   private heads(o: P.MeadowSpec): P.MeadowSpec {
-    if (!pixelPresentation() || !o.heads) return o;
+    if (look.pixelArt || !o.heads) return o;
     const hd = o.heads;
-    return { ...o, heads: { ...hd, cells: hd.cells.map((c) => (c === 'seed_hair' ? 'seed_timothy' : c)), n: Math.max(1, Math.round(hd.n * 0.5)), h: [hd.h[0] * 0.8, hd.h[1] * 0.8] } };
+    // r10-look: the full-resolution default drops the hair-grass sprays too: a few metres out their wisps average,
+    // a couple of mips down, into a half-clear cloud that the alpha test cuts into pale grey-pink blobs all over
+    // the meadow. The timothy spikes take their place; how many and how tall stay as authored.
+    const cells = hd.cells.map((c) => (c === 'seed_hair' ? 'seed_timothy' : c));
+    if (!pixelPresentation()) return { ...o, heads: { ...hd, cells } };
+    return { ...o, heads: { ...hd, cells, n: Math.max(1, Math.round(hd.n * 0.5)), h: [hd.h[0] * 0.8, hd.h[1] * 0.8] } };
   }
 
   /** a grass clump with a lighter far version (same layout, half the blades, one segment) */

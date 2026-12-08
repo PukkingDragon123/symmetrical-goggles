@@ -318,7 +318,7 @@ export function buildCampground(): Place {
     posterAt(ms, 'sg_camp_rules', 0, 1.25, -0.0012, 0, { w: 0.66, wave: 0, pins: 'none' }); // r10-posters: painted board, OFL type on real planks
     // r10-posters: a real WPA fire-prevention poster (LoC, public domain) pinned over the corner of the rules
     posterAt(ms, 'fl_fireposter', 0.25, 0.98, 0.003, 0, { w: 0.15, wave: 0.5, curl: 0.25, corner: 'br' }, 0.06);
-    ms.pushT(0, 1.25, 0.008); card(ms, 'g_drip', 0.7, 0.8, 'grime'); ms.pop();
+    // r10-posters: no drip card over the rules: the baked board carries its own real rain runs (it read as red smears)
     ms.pop();
     cols.box(rx, rg + 0.9, rz, 0.45, 0.9, 0.06, rry);
     anchors.rules = anchor(group, 'rules_board', rx, rg + 1.2, rz, rry);

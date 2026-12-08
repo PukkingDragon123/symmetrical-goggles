@@ -21,6 +21,7 @@ import { coolerHum } from './hum';
 import { cornerWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
 import { model } from './models'; // r10-shop: modelled CC0 props at full resolution
+import { ensureFabricMats } from '../packaging/storepbr'; // r10-shop (round 2): pbr_leather for the snowshoe lacing
 import { posterAt, posterCard } from '../posters'; // r10-posters
 import { ShelfStock } from '../packaging/shelf'; // r7-pack: real products in the cooler
 import { productSize } from '../products'; // r7-pack
@@ -170,7 +171,7 @@ export function dressInterior(c: DressStore): void {
       const frame: THREE.Vector3[] = [];
       for (let i = 0; i <= 16; i++) { const t = (i / 16) * Math.PI * 2; frame.push(V(Math.sin(t) * 0.14 * (1 - 0.35 * Math.max(0, -Math.cos(t))), Math.cos(t) * 0.42 - (Math.cos(t) < 0 ? 0.08 : 0), 0)); }
       tb(ms, 'board_warm', frame, 0.012, 5, { closed: true });
-      ms.quad('rope', V(-0.12, -0.35, 0.002), V(0.12, -0.35, 0.002), V(0.12, 0.3, 0.002), V(-0.12, 0.3, 0.002), [0, 0], [0.24, 0], [0.24, 0.65], [0, 0.65]);
+      lacing(ms, frame, 0.002); // r10-shop (round 2): woven babiche, not a flat card
       for (const y of [-0.1, 0.15]) boxAt(ms, 'board_warm', 0, y, 0, 0.26, 0.02, 0.02);
       ms.pop();
     }
@@ -385,12 +386,10 @@ export function dressInterior(c: DressStore): void {
   {
     const x0 = 0.52, x1 = 1.66, zb = -IZ + 0.02, d = 0.68, h = 2.02, zf = zb + d;
     const xc = (x0 + x1) / 2, w = x1 - x0;
-    // body: sides, top, kick plate with its grille, the lit back and the shelves
-    boxAt(ms, white, x0 + 0.03, F + h / 2, zb + d / 2, 0.06, h, d);
-    boxAt(ms, white, x1 - 0.03, F + h / 2, zb + d / 2, 0.06, h, d);
-    boxAt(ms, white, xc, F + h - 0.05, zb + d / 2, w, 0.1, d);
-    boxAt(ms, black, xc, F + 0.08, zb + d / 2, w, 0.16, d);
-    for (let i = 0; i < 12; i++) boxAt(ms, 'galv', x0 + 0.08 + i * (w - 0.16) / 11, F + 0.08, zf + 0.002, 0.01, 0.1, 0.006);
+    // r10-shop (round 2): the cabinet is modelled (tools/blender/store/hero.py: white enamel sides and top, a plain red
+    // enamel header with aluminium strips, aluminium door frames with gaskets and bar handles, the louvred compressor
+    // grille, levelling feet); the lit back, the shelves, the stock, the glass and the frost are built here
+    c.pending.push(model(c.group, 'drinks_cooler', xc, F, zb + d / 2, 0));
     ms.quad('cool_lit', V(x1 - 0.06, F + 0.16, zb + 0.03), V(x0 + 0.06, F + 0.16, zb + 0.03), V(x0 + 0.06, F + h - 0.1, zb + 0.03), V(x1 - 0.06, F + h - 0.1, zb + 0.03), [0, 0], [1, 0], [1, 1], [0, 1]);
     boxAt(ms, 'cool_lit', xc, F + h - 0.14, zb + d / 2 - 0.05, w - 0.14, 0.02, 0.05);
     const shelves = [F + 0.2, F + 0.62, F + 1.04, F + 1.46];
@@ -419,19 +418,12 @@ export function dressInterior(c: DressStore): void {
     const gmat = glassMat('cooler');
     for (let k = 0; k < 2; k++) {
       const a = x0 + 0.06 + k * (w - 0.12) / 2, b = a + (w - 0.12) / 2;
-      for (const xx of [a + 0.02, b - 0.02]) boxAt(ms, 'galv', xx, F + 0.16 + (h - 0.26) / 2, zf, 0.04, h - 0.26, 0.04);
-      for (const yy of [F + 0.18, F + h - 0.12]) boxAt(ms, 'galv', (a + b) / 2, yy, zf, b - a, 0.04, 0.04);
       ms.quad(gmat, V(a + 0.04, F + 0.2, zf), V(b - 0.04, F + 0.2, zf), V(b - 0.04, F + h - 0.14, zf), V(a + 0.04, F + h - 0.14, zf), [0, 0], [b - a, 0], [b - a, h], [0, h]);
-      const hx = k === 0 ? b - 0.06 : a + 0.06;
-      tb(ms, 'galv', [V(hx, F + 0.8, zf + 0.02), V(hx, F + 0.8, zf + 0.06), V(hx, F + 1.4, zf + 0.06), V(hx, F + 1.4, zf + 0.02)], 0.01, 5, { smooth: false });
       ms.pushT((a + b) / 2, F + 0.32, zf + 0.025);
       card(ms, 'g_frost', b - a - 0.06, 0.25, 'grime');
       ms.pop();
     }
-    // a plain white header (round 6: no lit lettering, no price card on the glass)
-    ms.pushT(xc, F + h + 0.12, zf - 0.02);
-    boxAt(ms, white, 0, 0, -0.04, w, 0.26, 0.1);
-    ms.pop();
+    // (the header is the model's: plain enamel, no lettering, no price card on the glass)
     void x0;
     cols.box(xc, F + h / 2, zb + d / 2, w / 2, h / 2, d / 2);
     floorDecal(ms, 'g_pool', xc, F + 0.005, zf + 0.6, 1.6, 1.3, 0, 'glowcool');
@@ -925,7 +917,7 @@ function livedIn(c: DressStore): void { // r9-props
       fr.push(V(Math.sin(t) * 0.15 * (1 - 0.6 * Math.max(0, -ct) ** 1.5), ct * 0.42 - (ct < 0 ? 0.1 * -ct : 0), 0));
     }
     tb(ms, 'board_warm', fr, 0.012, 5, { closed: true });
-    ms.quad('leather', V(-0.115, -0.2, -0.002), V(0.115, -0.2, -0.002), V(0.115, 0.25, -0.002), V(-0.115, 0.25, -0.002), [0, 0], [0.23, 0], [0.23, 0.45], [0, 0.45]);
+    lacing(ms, fr, -0.002); // r10-shop (round 2): woven babiche, not a flat card
     for (const y of [-0.12, 0.16]) boxAt(ms, 'board_warm', 0, y, 0, 0.26, 0.02, 0.02);
     tb(ms, 'leather', [V(-0.08, 0.03, 0.01), V(0, 0.07, 0.03), V(0.08, 0.03, 0.01)], 0.008, 4);
     ms.pop();
@@ -989,10 +981,11 @@ function livedIn(c: DressStore): void { // r9-props
     for (const x of [1.25, 2.35]) tb(ms, 'rope', [V(x, yr, z), V(x, JY, z)], 0.006, 4);
     // r10-shop: the reserve's canoe-trip life jackets on the rail (Poly Haven life_jacket), modelled, in place of
     // the box boots
+    // r10-shop (round 2): 0.7 scale, hung flat to the room (barely any twist) a hand under the rail
     [1.45, 2.15].forEach((x, k) => {
-      const ry = r.range(-0.25, 0.25) + (k ? Math.PI : 0), by = yr - 0.62;
-      c.pending.push(model(c.group, 'life_jacket', x, by, z, ry, { s: 0.6, cast: false }));
-      tb(ms, 'rope', [V(x, by + 0.58, z), V(x, yr + 0.022, z)], 0.004, 3);
+      const LJ = 0.7, ry = r.range(-0.05, 0.05) + (k ? Math.PI : 0), by = yr - 0.994 * LJ - 0.05;
+      c.pending.push(model(c.group, 'life_jacket', x, by, z, ry, { s: LJ, cast: false }));
+      tb(ms, 'rope', [V(x, by + 0.994 * LJ - 0.03, z), V(x, yr + 0.022, z)], 0.004, 3);
     });
   }
   const pail = (mat: string, x: number, z: number, rb: number, h: number, wood: boolean): void => {
@@ -1123,6 +1116,34 @@ function livedIn(c: DressStore): void { // r9-props
   hungStock(c);
 }
 
+// r10-shop (round 2): rawhide snowshoe lacing, a diagonal lattice of babiche strands clipped to the frame's
+// outline (in the frame's local XY plane at depth z), on the scanned leather (pbr_leather)
+function lacing(ms: Mesher, frame: THREE.Vector3[], z: number, step = 0.028, inset = 0.01): void {
+  ensureFabricMats();
+  const cut = (o: THREE.Vector2, d: THREE.Vector2): [number, number] | null => {
+    const ts: number[] = [];
+    for (let i = 0; i < frame.length; i++) {
+      const a = frame[i], b = frame[(i + 1) % frame.length];
+      const ex = b.x - a.x, ey = b.y - a.y, den = d.x * ey - d.y * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((a.x - o.x) * ey - (a.y - o.y) * ex) / den, u = ((a.x - o.x) * d.y - (a.y - o.y) * d.x) / den;
+      if (u >= 0 && u <= 1) ts.push(t);
+    }
+    if (ts.length < 2) return null;
+    return [Math.min(...ts) + inset, Math.max(...ts) - inset];
+  };
+  for (const sg of [-1, 1]) {
+    const d = new THREE.Vector2(0.6, sg * 0.8).normalize(), nrm = new THREE.Vector2(-d.y, d.x);
+    for (let c = -0.5; c <= 0.5; c += step) {
+      const o = nrm.clone().multiplyScalar(c);
+      const tt = cut(o, d);
+      if (!tt || tt[1] - tt[0] < 0.02) continue;
+      const a = o.clone().addScaledVector(d, tt[0]), b = o.clone().addScaledVector(d, tt[1]);
+      tb(ms, 'pbr_leather', [V(a.x, a.y, z + sg * 0.0015), V((a.x + b.x) / 2, (a.y + b.y) / 2, z), V(b.x, b.y, z - sg * 0.0015)], 0.0022, 3);
+    }
+  }
+}
+
 // r9-props: fur for the pelts, 256x128: beaver on the left half (dark brown, paler guard-hair streaks), red fox on the
 // right (v along the pelt: white tail tip at the bottom, orange body, darker head and a black-edged nose at the top)
 function furTex(): THREE.Texture {
@@ -1144,7 +1165,16 @@ function furTex(): THREE.Texture {
 }
 
 function hungStock(c: DressStore): void { // r9-props: meaningful stock round the lamps, not empty hooks
-  if (!hasMat('r9_fur')) defineMat('r9_fur', new THREE.MeshStandardMaterial({ name: 'place_r9_fur', map: furTex(), roughness: 1 }));
+  // r10-shop (round 2): the fur is a scan now (store_hd/pelt_fur, tools/blender/store/derive_tex.py: Poly Haven's
+  // curly_teddy pile in the same beaver / fox layout as furTex(), 1024 x 512, with the pile's own normal map)
+  if (!hasMat('r9_fur')) {
+    const fm = new THREE.MeshStandardMaterial({ name: 'place_r9_fur', map: loadTex('store_hd/pelt_fur_diff.jpg', { srgb: true, aniso: 8, nearest: false }),
+      normalMap: loadTex('store_hd/pelt_fur_nor.jpg', { srgb: false, aniso: 8, nearest: false }), roughness: 1 });
+    fm.normalScale.setScalar(1.3);
+    fm.map!.userData.keepSmooth = true;
+    defineMat('r9_fur', fm);
+  }
+  void furTex;
   const ms = c.dms;
   const { FLOOR: F, CEIL, IX } = c.dims;
   const JY = CEIL - 0.12;

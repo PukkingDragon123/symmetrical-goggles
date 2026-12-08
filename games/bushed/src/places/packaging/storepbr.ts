@@ -19,7 +19,9 @@ const PX: Record<string, number> = {
 /** r10-shop: sets shipped at full resolution in public/assets/textures/store_hd */
 const HD = new Set(['wood_floor_worn', 'stained_pine', 'wood_cabinet_worn_long', 'fine_grained_wood', 'white_planks_clean', 'weathered_brown_planks',
   'worn_corrugated_iron', 'rusty_metal_02', 'rusty_painted_metal', 'wood_planks_grey', 'plywood', 'wood_peeling_paint_weathered', 'old_planks_02', 'distressed_painted_planks', 'rusty_metal_sheet',
-  'chipped_concrete', 'poly_wool_herringbone']);
+  'chipped_concrete', 'poly_wool_herringbone',
+  // round 2 (tools/blender/store/derive_tex.py): lime chinking, the wool plaid, hemp rope, white and blue enamel
+  'chink_lime', 'blanket_plaid', 'rope_hemp', 'enamel_white', 'blue_metal_plate']);
 
 interface Pbr { tex: string; size: number; color?: number; rough?: number; metal?: number; normal?: number; env?: number; flatRough?: boolean; /** r10-shop: the scan's grain runs along the image's v: turn it 90 degrees so it runs along the kit's u (board length) */ vGrain?: boolean }
 
@@ -41,6 +43,12 @@ const SWAP: Record<string, Pbr> = {
   corrugated: { tex: 'worn_corrugated_iron', size: 2.0, metal: 1, env: 0.5 },
   iron: { tex: 'rusty_metal_02', size: 0.6, color: 0x9a948c, env: 0.4 },
   rusty_red: { tex: 'rusty_painted_metal', size: 1.2, env: 0.4 },
+  // r10-shop (round 2): the last pixel kit textures in the store, on scans
+  chink: { tex: 'chink_lime', size: 0.8, env: 0.15, flatRough: true, rough: 0.95 },
+  blanket: { tex: 'blanket_plaid', size: 0.45, env: 0.05, flatRough: true, rough: 0.97 },
+  rope: { tex: 'rope_hemp', size: 0.06, env: 0.05, flatRough: true, rough: 0.95, normal: 1.4 },
+  enamel: { tex: 'enamel_white', size: 0.5, env: 0.6 },
+  enamel_blue: { tex: 'blue_metal_plate', size: 0.5, env: 0.6, rough: 0.6 },
 };
 
 const made = new Map<string, THREE.MeshStandardMaterial>();

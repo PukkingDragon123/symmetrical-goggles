@@ -32,7 +32,7 @@ import * as LP from './store/lowprops';
 import { loadTex, canvasTex } from '../gfx/tex'; // r9-props
 import { crunchTexture } from '../gfx/crunch'; // r9-props
 import { envLit } from './packaging/mats'; // r9-props (used, not edited)
-import { model, mergeModels, makeLoose } from './store/models'; // r10-shop: modelled CC0 props at full resolution
+import { model, mergeModels, makeLoose, storeModel } from './store/models'; // r10-shop: modelled CC0 props at full resolution
 import { posterCard, posterAt, signBoard, type PosterOpts } from './posters'; // r10-posters: real public-domain prints, real signs
 import { dressTourist } from './tourist'; // r10-tourist
 
@@ -727,8 +727,17 @@ export async function buildStore(): Promise<Place> {
       }
     }
     anchors.display_case = anchor(group, 'display_case', dcx, gy0, dz, 0);
-    // the chainsaw sits on top of the case where everybody can covet it
-    stock('chainsaw', dcx + 0.1, gy1 + 0.012, dz, -1.9);
+    // the chainsaw sits on top of the case where everybody can covet it. r10-shop (round 2): the modelled one
+    // (tools/blender/store/hero.py: orange housing, black handles, starter, brake guard, muffler, the bar and its
+    // chain), bought like the case's other modelled goods; the generated one if the model does not load
+    pending.push(storeModel('chainsaw_r10').then((o) => {
+      o.position.set(dcx + 0.1, gy1 + 0.012, dz);
+      o.rotation.y = -1.9;
+      o.userData.itemId = 'chainsaw';
+      o.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.castShadow = false; });
+      group.add(o);
+      stockList.push({ obj: o, itemId: 'chainsaw' });
+    }).catch(() => { stock('chainsaw', dcx + 0.1, gy1 + 0.012, dz, -1.9); }));
   }
   // ---- pegboard (back wall, right): axes, saws, rope, maul
   {
@@ -785,7 +794,13 @@ export async function buildStore(): Promise<Place> {
     ms.pushT(sx, F + 0.02, sz + 0.05);
     box(ms, 'chink', 1.5, 0.04, 1.4);
     ms.pop();
-    stove = buildStove({ pipeTop: CEIL + 0.1 - F - 0.06, seed: 19 });
+    // r10-shop (round 2): the Blender stove (tools/blender/store/hero.py: lathed drum in stove black burned to rust,
+    // cast legs, door kit and collar, crimped stovepipe lengths and the damper) on the fire, light and controls of
+    // stove.ts; the procedural one if the model does not load
+    const sm = await storeModel('barrel_stove_r10').catch(() => null);
+    const node = (n: string): THREE.Object3D | undefined => sm?.getObjectByName(n) ?? undefined;
+    const sb = node('stove_body'), sd = node('stove_door'), sp = node('stove_pipe'), sdm = node('stove_damper');
+    stove = buildStove({ pipeTop: CEIL + 0.1 - F - 0.06, seed: 19, model: sb && sd ? { body: sb, door: sd, pipe: sp && sdm ? { length: sp, damper: sdm } : undefined } : undefined });
     stove.group.position.set(sx, F + 0.06, sz);
     stove.group.rotation.y = 0.0;
     group.add(stove.group);

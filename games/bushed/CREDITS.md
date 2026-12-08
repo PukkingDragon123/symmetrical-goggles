@@ -528,6 +528,28 @@ scans in `public/assets/textures/store_hd/`. All CC0 1.0.
 | [Rusty Painted Metal](https://polyhaven.com/a/rusty_painted_metal), [Rusty Metal Sheet](https://polyhaven.com/a/rusty_metal_sheet), [Chipped Concrete](https://polyhaven.com/a/chipped_concrete) | Amal Kumar |
 | [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers |
 
+Round 2 of round 10. The barrel stove, the drinks cooler's cabinet and the chainsaw (`barrel_stove_r10.glb`,
+`drinks_cooler.glb`, `chainsaw_r10.glb`) are modelled for the game in Blender by `tools/blender/store/hero.py`. Their
+surfaces are new sets that `tools/blender/store/derive_tex.py` derives from the CC0 scans below: stove black burned
+through to rust, cast iron, stovepipe steel, white and red enamel, brushed aluminium, orange and black moulded plastic.
+The same script makes the hemp rope, the lime chinking, the plaid blankets and the pelts' fur. All the scans are CC0 1.0.
+
+| Texture | Author(s) | Used for |
+|---|---|---|
+| [Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04), [Rusty Metal 05](https://polyhaven.com/a/rusty_metal_05), [Clay Plaster](https://polyhaven.com/a/clay_plaster) | Amal Kumar | the stove's drum, the stovepipe, the chinking |
+| [Rust Coarse 01](https://polyhaven.com/a/rust_coarse_01) | Dimitrios Savva, Rico Cilliers | cast iron (stove legs, door, faceplate; the chain) |
+| [Blue Metal Plate](https://polyhaven.com/a/blue_metal_plate) | Rob Tuytel | white and red enamel, aluminium trim, blue enamelware |
+| [Rubberized Track](https://polyhaven.com/a/rubberized_track) | Charlotte Baglioni | the chainsaw's plastics, the cooler's grille |
+| [Rough Linen](https://polyhaven.com/a/rough_linen), [Wool Boucle](https://polyhaven.com/a/wool_boucle), [Curly Teddy Natural](https://polyhaven.com/a/curly_teddy_natural) | colormass, Rico Cilliers | hemp rope; the blankets; the pelts' fur |
+| [Brown Leather](https://polyhaven.com/a/brown_leather) | Rob Tuytel | the snowshoes' babiche lacing |
+
+The shop cat (`public/assets/models/store/cat_orange.glb`) is the Gacha Garage's low-poly cat, Mikan, posed in her
+curled sleep by the Gacha Garage's CatRig and exported skinned, with her coat repainted as a ginger tabby (fleece
+grain from Curly Teddy Natural). Her body, head and skeleton are from "3d modelling my cat: Fripouille" by guillaume
+bolis (https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c), licensed
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The Gacha Garage reposed and decimated it and added her
+eyes, eyelids and mouth.
+
 ### The cabin (round 7)
 
 Pépère's cabin, its porch, woodshed, outhouse and yard (`src/places/cabin.ts`, `public/assets/models/cabin/`) are

@@ -99,24 +99,25 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
     pat.setTransform(new DOMMatrix().translate(R() * 512, R() * 512).scale(sc));
     into.save(); into.globalAlpha = alpha; into.globalCompositeOperation = op; into.fillStyle = pat; into.fillRect(0, 0, o.w, o.h); into.restore();
   };
-  if (o.grain !== false && wearImg) layer(wearImg, Math.min(1, wear * 0.85));
-  else if (chipsImg && wear > 0) {
-    // chips knocked out along the edges and round the screw holes: the scan's chips, masked to a frame
-    const k = document.createElement('canvas'); k.width = o.w; k.height = o.h;
-    const kg = k.getContext('2d')!;
-    layer(chipsImg, 1, 'source-over', kg);
-    const e = Math.max(6, Math.min(o.w, o.h) * 0.09) * (0.6 + wear);
-    kg.globalCompositeOperation = 'destination-in';
-    const frame = (x0: number, y0: number, x1: number, y1: number) => { const gr = kg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); return gr; };
-    const m = document.createElement('canvas'); m.width = o.w; m.height = o.h;
-    const mg = m.getContext('2d')!;
+  // the scan's wear (boards) or chips (metal), weighted to the edges where hands, weather and knocks wear a sign:
+  // `base` of it everywhere, all of it within `ew` of an edge
+  const edgeWorn = (img: HTMLImageElement, alpha: number, base: number, ew: number) => {
+    const k = document.createElement('canvas'); k.width = Math.round(o.w * res); k.height = Math.round(o.h * res);
+    const kg = k.getContext('2d')!; kg.scale(res, res);
+    layer(img, 1, 'source-over', kg);
+    const m = document.createElement('canvas'); m.width = k.width; m.height = k.height;
+    const mg = m.getContext('2d')!; mg.scale(res, res);
+    mg.fillStyle = `rgba(0,0,0,${base})`; mg.fillRect(0, 0, o.w, o.h);
     mg.globalCompositeOperation = 'lighter';
-    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, o.h], [o.w, 0, o.w - e, 0, o.w - e, 0, e, o.h], [0, 0, 0, e, 0, 0, o.w, e], [0, o.h, 0, o.h - e, 0, o.h - e, o.w, e]]) {
-      mg.fillStyle = frame(x0, y0, x1, y1); mg.fillRect(rx, ry, rw, rh);
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, ew, 0, 0, 0, ew, o.h], [o.w, 0, o.w - ew, 0, o.w - ew, 0, ew, o.h], [0, 0, 0, ew, 0, 0, o.w, ew], [0, o.h, 0, o.h - ew, 0, o.h - ew, o.w, ew]]) {
+      const gr = mg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      mg.fillStyle = gr; mg.fillRect(rx, ry, rw, rh);
     }
-    kg.drawImage(m, 0, 0);
-    g.drawImage(k, 0, 0);
-  }
+    kg.setTransform(1, 0, 0, 1, 0, 0); kg.globalCompositeOperation = 'destination-in'; kg.drawImage(m, 0, 0);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = alpha; g.drawImage(k, 0, 0); g.restore();
+  };
+  if (o.grain !== false && wearImg) edgeWorn(wearImg, Math.min(1, wear * 1.1), 0.28, Math.min(o.w, o.h) * 0.2);
+  else if (chipsImg && wear > 0) edgeWorn(chipsImg, 1, 0, Math.max(6, Math.min(o.w, o.h) * 0.09) * (0.6 + wear));
   if (grimeImg) layer(grimeImg, 0.25 + 0.45 * wear);
   for (const [sx, sy] of [[0.04, 0.12], [0.96, 0.12], [0.04, 0.88], [0.96, 0.88]]) {
     const x = sx * o.w, y = sy * o.h, r = Math.max(2, o.h * 0.02);
