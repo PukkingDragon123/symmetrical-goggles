@@ -308,8 +308,13 @@ class Icons16Test(unittest.TestCase):
         self.assertNotIn("import random", src)
         self.assertNotIn("np.random", src)
 
+    # Textures of 3D held-item models (not icons) that live under textures/item.
+    MODEL_TEXTURES = {"falconers_glove_gauntlet"}
+
     def test_every_item_texture_is_16px(self):
         for path in sorted((ASSETS / "textures/item").glob("*.png")):
+            if path.stem in self.MODEL_TEXTURES:
+                continue
             im = Image.open(path)
             self.assertEqual(im.width, 16, path.name)
             self.assertEqual(im.height % 16, 0, path.name)
