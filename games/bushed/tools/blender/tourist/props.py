@@ -284,7 +284,7 @@ if ONLY in (None, 'exhibits'):
              ('C', (0, 0.06, -0.06), (0, 0.0, 0.0), 0.06)] +
             [('E', (sx * (0.045 + 0.085 * u), 0.002 + 0.04 * u, 0.035 + 0.075 * u), (0.022 - 0.006 * u, 0.011, 0.03)) for sx in (1, -1) for u in np.linspace(0, 1, 6)] +
             [('E', (sx * 0.062, -0.075, -0.03), (0.02, 0.025, 0.02)) for sx in (1, -1)] +
-            [('E', (sx * 0.075 * math.cos(a), 0.035, -0.07 + 0.06 * math.sin(a)), (0.03, 0.03, 0.022)) for sx in (1, -1) for a in (-0.6, 0.2, 1.0)],
+            [('E', (sx * 0.075 * math.cos(a), 0.035, -0.07 + 0.06 * math.sin(a)), (0.03, 0.03, 0.022)) for sx in (1, -1) for a in (0.1, 0.55, 1.0)],
             0.006, 'jk')
     finish(hd, 4000)
     jfur = tkit.photo_mat('ex_jfur', 'faux_fur_geometric', 0.12, tint=(0.62, 0.42, 0.26), sat=0.7, ao=0.85, ao_dist=0.02, bump=0.6)
@@ -315,6 +315,7 @@ if ONLY in (None, 'exhibits'):
     shield = tk.slab('shield', [(-0.13, -0.17), (0.13, -0.17), (0.14, 0.08), (0.08, 0.17), (0, 0.19), (-0.08, 0.17), (-0.14, 0.08)], 0.025, plane='XZ', at=0.06, bevel=0.008, segs=2)
     tkit.assign(shield, pine)
     jk = tkit.obj_join([hd, an, ey, shield], 'ex_jackalope')
+    tk.move(jk, (0, -0.055, 0))  # the shield's back on the wall, not inside it (the spot is 2 cm proud of the boards)
     tk.rotate(jk, 0, 'X')
     tkit.bake(jk, 1024, SMP)
     ex.append(jk)
@@ -419,10 +420,13 @@ if ONLY in (None, 'souvenirs'):
     bot = tk.slab('bot', [(x, y + 0.075) for x, y in leaf], 0.03, plane='XZ', at=0.0, bevel=0.009, segs=3)
     neck = tk.lathe('neck', [(0, 0.14), (0.011, 0.14), (0.01, 0.17), (0.012, 0.172), (0, 0.172)], n=14)
     capm = tk.lathe('capm', [(0, 0.168), (0.014, 0.168), (0.014, 0.19), (0, 0.192)], n=14)
-    syr = P('sv_syrup', (0.34, 0.085, 0.006), 0.06, ao=0.25, var=0.18)
+    syr = P('sv_syrup', (0.24, 0.06, 0.004), 0.14, ao=0.2, var=0.12)
     glass_b = tkit.glass_mat('glass_syrup', (0.96, 0.95, 0.9), 0.03)
     tkit.assign(bot, glass_b)
     tkit.assign(neck, glass_b)
+    # below the syrup line the glass is all syrup: two clear layers over it would only wash the amber out, so the glass
+    # shell stays where it is empty (the shoulder and neck) and the syrup itself carries the gloss
+    tk.bisect(bot, (0, 0, 0.122), (0, 0, 1), keep='+')
     fill = tk.slab('fill', [(x * 0.86, y * 0.86 + 0.075) for x, y in leaf], 0.022, plane='XZ', at=0.0, bevel=0.006, segs=2)
     tk.bisect(fill, (0, 0, 0.128), (0, 0, -1), keep='+')  # filled to the shoulder, a meniscus of air above
     tkit.assign(fill, syr)
