@@ -48,13 +48,15 @@ public final class NetherClient {
         });
         ClientTickEvents.END_CLIENT_TICK.register(NetherClient::glints);
         // ---- 0.4 fixes: Nether: the Withered Commander, its spear, the witch's hex bolts; the dev screenshots
-        reg(WITHERED_COMMANDER, "withered_commander");
+        // the Commander is vanilla's wither skeleton; this layer is its overlay (WitheredCommanderModel.Overlay)
+        EntityModelLayerRegistry.registerModelLayer(WITHERED_COMMANDER, WitheredCommanderModel.Overlay::createLayer);
         reg(WITHERED_JAVELIN, "withered_javelin");
         EntityRendererRegistry.register(WWEntities.WITHERED_COMMANDER, WitheredCommanderRenderer::new);
         EntityRendererRegistry.register(WWEntities.HEX_BOLT, net.minecraft.client.renderer.entity.NoopRenderer::new);
         JavelinClient.init();   // the Withered Javelin: blaze, wither netherite and soul fire, thrown (docs/FIXES_0_4.md)
         JavelinShots.init();
         NetherShots.init();
+        CommanderShots.init();   // dev only: -Dwinterworks.commandershots=true
     }
 
     private static ModelLayerLocation layer(String name) {

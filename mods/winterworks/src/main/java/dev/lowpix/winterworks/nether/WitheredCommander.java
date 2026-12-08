@@ -70,8 +70,8 @@ import org.joml.Vector3f;
 
 /**
  * The Withered Commander (docs/FIXES_0_4.md "The Withered Commander"): the mini-boss of vanilla Nether fortresses,
- * one per fortress (mixin.FortressCommanderMixin, {@link #spawnInFortress}), a towering wither-skeleton officer in
- * blackened netherite with a netherite spear, riding an unarmoured Soul Bull. A wither skeleton at heart (it counts as
+ * one per fortress (mixin.FortressCommanderMixin, {@link #spawnInFortress}), a towering wither-skeleton soldier, bare
+ * charcoal bones with a trapped soul burning in its ribs, a gold circlet and a netherite spear, riding an unarmoured Soul Bull. A wither skeleton at heart (it counts as
  * one for piglins and its bull), with its own fight:
  * <ul>
  * <li>{@link #MOVE_LUNGE} (0.8 s): a spear thrust that reaches {@link #LUNGE_REACH} blocks (more from the saddle) with
@@ -84,8 +84,8 @@ import org.joml.Vector3f;
  * <li>when the bull dies it fights on on foot, faster and harder hitting.</li>
  * </ul>
  * 150 health, armour 12, a boss bar. Drops (its loot table) 1-3 Ancient Debris, always its Withered Spearhead, Wither Bones,
- * and 150 XP. Moves are synced ({@link #move()}) for the lowpix clips (client.nether.WitheredCommanderRenderer); the
- * death clip plays out in full (1.5 s).
+ * and 150 XP. Moves are synced ({@link #move()}) for its poses (client.nether.WitheredCommanderModel); the
+ * death takes 1.5 s (it slumps and topples).
  */
 public class WitheredCommander extends WitherSkeleton {
     public static final byte MOVE_NONE = 0, MOVE_LUNGE = 1, MOVE_SPIN = 2, MOVE_WAR_CRY = 3;
@@ -101,13 +101,12 @@ public class WitheredCommander extends WitherSkeleton {
             EntityDataSerializers.BOOLEAN);
     private static final ResourceLocation ON_FOOT_SPEED = Winterworks.id("withered_commander_on_foot_speed");
     private static final ResourceLocation ON_FOOT_DAMAGE = Winterworks.id("withered_commander_on_foot_damage");
-    private static final DustParticleOptions EMBER = new DustParticleOptions(new Vector3f(1.0f, 0.45f, 0.1f), 1.0f);
+    /** Soul-fire teal motes: its sweep and its war cry. */
+    private static final DustParticleOptions SOUL_MOTE = new DustParticleOptions(new Vector3f(0.3f, 0.9f, 0.95f), 1.0f);
 
-    public final AnimationState idleState = new AnimationState();
     public final AnimationState lungeState = new AnimationState();
     public final AnimationState spinState = new AnimationState();
     public final AnimationState warCryState = new AnimationState();
-    public final AnimationState deathState = new AnimationState();
 
     private final ServerBossEvent bossEvent = (ServerBossEvent) new ServerBossEvent(getDisplayName(), BossEvent.BossBarColor.RED,
             BossEvent.BossBarOverlay.NOTCHED_10).setDarkenScreen(false);
@@ -373,7 +372,7 @@ public class WitheredCommander extends WitherSkeleton {
             double r = reach * (0.5 + 0.25 * i);
             sl.sendParticles(ParticleTypes.SWEEP_ATTACK, c.x - Math.sin(a) * r, c.y, c.z + Math.cos(a) * r, 1, 0, 0, 0, 0);
         }
-        sl.sendParticles(EMBER, c.x - Math.sin(a) * reach, c.y, c.z + Math.cos(a) * reach, 2, 0.1, 0.1, 0.1, 0);
+        sl.sendParticles(SOUL_MOTE, c.x - Math.sin(a) * reach, c.y, c.z + Math.cos(a) * reach, 2, 0.1, 0.1, 0.1, 0);
         AABB box = getBoundingBox().inflate(reach, 1.0, reach);
         for (LivingEntity e : sl.getEntitiesOfClass(LivingEntity.class, box, this::foe)) {
             if (e.distanceToSqr(getX(), e.getY(), getZ()) > reach * reach || !hitThisMove.add(e.getUUID())) {
@@ -403,7 +402,7 @@ public class WitheredCommander extends WitherSkeleton {
             sl.sendParticles(ParticleTypes.ANGRY_VILLAGER, m.getX(), m.getY() + m.getBbHeight() + 0.3, m.getZ(), 2, 0.2, 0.1, 0.2, 0);
         }
         addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 200, 0), this);
-        sl.sendParticles(EMBER, getX(), getY() + getBbHeight() * 0.8, getZ(), 40, 0.8, 0.6, 0.8, 0.02);
+        sl.sendParticles(SOUL_MOTE, getX(), getY() + getBbHeight() * 0.8, getZ(), 40, 0.8, 0.6, 0.8, 0.02);
         sl.sendParticles(ParticleTypes.SOUL, getX(), getY() + getBbHeight() * 0.7, getZ(), 16, 1.2, 0.5, 1.2, 0.04);
     }
 
@@ -455,10 +454,16 @@ public class WitheredCommander extends WitherSkeleton {
     public void tick() {
         super.tick();
         if (level().isClientSide) {
-            idleState.startIfStopped(tickCount);
-            if (random.nextInt(6) == 0 && !isDeadOrDying()) {   // embers drift off its armour
-                level().addParticle(EMBER, getRandomX(0.6), getY() + getBbHeight() * (0.3 + random.nextDouble() * 0.6), getRandomZ(0.6),
-                        0, 0.02, 0);
+            if (!isDeadOrDying()) {   // the soul inside it: a flicker of soul fire over the skull, now and then a soul
+                float yaw = yBodyRot * Mth.DEG_TO_RAD;
+                if (random.nextInt(10) == 0) {
+                    level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getX() + (random.nextDouble() - 0.5) * 0.3,
+                            getY() + getBbHeight() - 0.05, getZ() + (random.nextDouble() - 0.5) * 0.3, 0, 0.015, 0);
+                }
+                if (random.nextInt(60) == 0) {   // out between the ribs
+                    level().addParticle(ParticleTypes.SOUL, getX() - Mth.sin(yaw) * 0.2, getY() + getBbHeight() * 0.62,
+                            getZ() + Mth.cos(yaw) * 0.2, 0, 0.02, 0);
+                }
             }
         }
     }
@@ -497,26 +502,16 @@ public class WitheredCommander extends WitherSkeleton {
         bossEvent.removeAllPlayers();
         if (!level().isClientSide) {
             setMove(MOVE_NONE);
-            level().broadcastEntityEvent(this, (byte) 74);
         }
     }
 
-    /** The death clip is 1.5 s: it stays (lying down) until that has played. */
+    /** Its death takes 1.5 s: it slumps, topples and lies there a moment before it goes. */
     @Override
     protected void tickDeath() {
         deathTime++;
         if (deathTime >= DEATH_TICKS && !level().isClientSide() && !isRemoved()) {
             level().broadcastEntityEvent(this, (byte) 60);
             remove(RemovalReason.KILLED);
-        }
-    }
-
-    @Override
-    public void handleEntityEvent(byte id) {
-        if (id == 74) {
-            deathState.start(tickCount);
-        } else {
-            super.handleEntityEvent(id);
         }
     }
 

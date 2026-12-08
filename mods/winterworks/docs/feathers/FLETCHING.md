@@ -3,7 +3,7 @@
 Arrows are made at the Fletching Table now: vanilla's arrow, spectral arrow and tipped arrow recipes are gone. The
 table takes feathers, arrowheads and a potion (or glowstone), and builds the arrows one at a time while you watch.
 
-![The table mid-craft](../screenshots/fletching_ui.png)
+![The table mid-craft](../screenshots/fletching_ui_v2.png)
 
 ## Code map
 
@@ -115,9 +115,10 @@ In flight, eagle arrows leave air rings, golden arrows gold sparks and parrot ar
 ## The screen
 
 The screen is 176 x 190, in vanilla's style: a warm grey frame and the standard inventory below. The work area is a
-birch work-top drawn from `textures/gui/fletching_table.png`:
+birch work-top (vanilla-style planks: 4 px planks, staggered joints, short grain dashes, 5 flat tones) drawn from
+`textures/gui/fletching_table.png`:
 
-* **Rack.** A walnut jig with a brass ruler and clips. Each arrow is built on it:
+* **Rack.** A dark-oak plank jig with a brass ruler and clips. Each arrow is built on it:
   * 0–22 %: the shaft slides in;
   * 22–40 %: the head drops and seats, with a tap and a few chips;
   * 40–62 %: the vanes are laid from the nock forwards, shedding fluff;

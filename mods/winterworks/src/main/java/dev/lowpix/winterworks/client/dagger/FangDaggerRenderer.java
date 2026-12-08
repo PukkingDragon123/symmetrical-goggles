@@ -29,8 +29,8 @@ import org.joml.Vector4f;
 
 /**
  * The Fang Dagger: the lowpix model {@code fang_dagger} (bone {@code dagger}) in first and third person (the pair draws
- * one in each hand: mixin.client.DaggerHandRendererMixin), on the ground and in item frames; in slots its 16 x 16 icon
- * (client.weapons.WeaponIcons, docs/ROUND_2.md section 2).
+ * one in each hand: mixin.client.DaggerHandRendererMixin), on the ground, in item frames and in slots, turned
+ * three-quarters there (client.weapons.WeaponIcons#gui).
  *
  * <p>The model is fitted to the vanilla handheld layout, so the item model's display transforms (vanilla
  * {@code item/handheld}'s) hold it like a sword in either hand: its long axis is laid along the sprite diagonal with
@@ -67,7 +67,11 @@ public class FangDaggerRenderer implements BuiltinItemRendererRegistry.DynamicIt
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
         Minecraft mc = Minecraft.getInstance();
         WWModel<Entity> m = model();
-        if (mode == ItemDisplayContext.GUI || fit == null) {   // the 16 x 16 icon in slots (and if the 3D model is missing)
+        if (mode == ItemDisplayContext.GUI && fit != null && WeaponIcons.gui("fang_dagger", WeaponIcons.BLADE, 1.0f, pose, buffers,
+                (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+            return;   // the 3D model in slots too, turned three-quarters
+        }
+        if (mode == ItemDisplayContext.GUI || fit == null) {   // the flat icon only while the 3D model is missing
             WeaponIcons.draw(WeaponIcons.FANG_DAGGER, stack, mode, pose, buffers, light, overlay);
             return;
         }

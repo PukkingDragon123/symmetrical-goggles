@@ -315,11 +315,18 @@ for _kind in KINDS:
 
 
 def write_all():
+    """Nothing of the icons any more: winterworks_icons32.py draws the elixirs' 32 x 32 particles (their slots show the
+    3D flasks); these 32 x 32 drawings stay for the hex previews."""
+    from winterworks_vanilla_icons import OWNED
     for rel, im in OUT.items():
+        if rel in OWNED or rel + ".mcmeta" in OWNED:
+            continue
         p = ASSETS / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         im.save(p)
     for kind in KINDS:          # a still icon leaves no stale animation behind
+        if f"textures/item/{kind}.png" in OWNED:
+            continue
         meta = ASSETS / f"textures/item/{kind}.png.mcmeta"
         if f"textures/item/{kind}.png.mcmeta" in JSON:
             meta.write_text(json.dumps(JSON[f"textures/item/{kind}.png.mcmeta"], indent=2) + "\n")

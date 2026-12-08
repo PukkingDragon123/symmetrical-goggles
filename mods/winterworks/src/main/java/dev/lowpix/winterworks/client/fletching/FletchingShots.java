@@ -45,7 +45,8 @@ import net.minecraft.world.phys.Vec3;
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a flat creative world, opens a Fletching
  * Table with feathers, iron arrowheads and a potion in it, starts it and shoots the screen mid-craft a few times; then
  * the inventory full of the new arrows with a golden arrow's tooltip, the hotbar, and arrows in flight with their trails
- * (the tick rate turned down so the trails can be seen). Saves screenshots/winterworks_fletching_*.png and quits. Does
+ * (the tick rate turned down so the trails can be seen). Also shoots vanilla's crafting table screen for comparison
+ * (with -Dwinterworks.fletchingshots.uionly=true it stops there). Saves screenshots/winterworks_fletching_*.png and quits. Does
  * nothing in normal play.
  */
 public final class FletchingShots {
@@ -53,6 +54,7 @@ public final class FletchingShots {
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
     private static final BlockPos TABLE = new BlockPos(0, -60, 2);
+    private static final BlockPos CRAFTING = new BlockPos(1, -60, 2);
     private static boolean created;
     private static int ticks, step;
     private static double mouseX = 2, mouseY = 2;
@@ -105,6 +107,18 @@ public final class FletchingShots {
             at(t += 3 + (k == 0 ? 12 : 0), () -> shot("ui_" + n));
         }
         at(t += 30, () -> shot("ui_later"));
+        // ---- vanilla's crafting table at the same GUI scale, to compare the two screens side by side
+        at(t += 5, () -> Minecraft.getInstance().setScreen(null));
+        at(t += 5, () -> server((level, player) -> level.setBlock(CRAFTING, Blocks.CRAFTING_TABLE.defaultBlockState(), 3)));
+        at(t += 5, () -> {
+            Minecraft mc = Minecraft.getInstance();
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(CRAFTING), Direction.UP, CRAFTING, false));
+        });
+        at(t += 15, () -> shot("crafting_table"));
+        if (Boolean.getBoolean("winterworks.fletchingshots.uionly")) {   // only the screens: quit here
+            at(t += 5, () -> Minecraft.getInstance().stop());
+            return;
+        }
         // ---- a golden arrow's tooltip in the inventory, then the hotbar
         at(t += 5, () -> Minecraft.getInstance().setScreen(null));
         at(t += 5, () -> server((level, player) -> {

@@ -362,17 +362,25 @@ contract for the Java side.
   hoglins far more: they ride them into fights, and herd them in pens at bastions and Hex Fortresses.
 * **Wither skeletons ride the unarmoured Soul Bulls** (as above).
 * **The Withered Commander** (`withered_commander`, a new mob): a mini-boss of vanilla **Nether fortresses** (one per
-  fortress, on a bridge crossing or courtyard), a towering wither skeleton officer in cool blackened-netherite armour
-  (spiked pauldrons, a crested helm, a torn banner cape) wielding a **netherite spear**, riding an unarmoured Soul Bull.
+  fortress, on a bridge crossing or courtyard), a towering wither skeleton soldier wielding a **netherite spear**,
+  riding an unarmoured Soul Bull. Its look (round 5, "keep the skeleton head, face and rig the same"): vanilla's own
+  wither skeleton (its model, rig, animation and texture, referred to by the game and not shipped), larger, with a
+  soul trapped inside it in an overlay of ours: the soul burning in its ribcage and shining through cracks in the
+  ribs, a faint soul-flame wisp over the skull, soul particles, a broken rib, tattered soul-wrap on the forearms, and
+  its one piece of gold, a thin circlet.
   * Very strong: 150 health, armour 12, a boss bar; spear **lunges** (long reach, knockback, Wither II), a **sweeping
     spin**, and a **war cry** that rallies wither skeletons and blazes nearby (Strength I). Charges on its bull.
   * **When its bull dies it fights on** on foot (faster, angrier).
   * Drops 1-3 **Ancient Debris**, always its **Withered Spearhead** (the head of the Withered Javelin, below), wither
     bones and XP 150. (Until 0.4.2 it sometimes dropped a long-reach `netherite_spear`; that duplicated vanilla's
     newer spear and is gone: old saves' spears load as Withered Javelins.)
-  * Model `withered_commander` (bones `body`, `head`, `helm`, `cape`, `arm_l`, `arm_r`, `spear` (in `arm_r`),
-    `leg_l`, `leg_r`, `pauldron_l`, `pauldron_r`; clips `idle`, `walk`, `ride`, `lunge` (0.8 s), `spin` (1.2 s),
-    `war_cry` (1.5 s), `death` (1.5 s)). It still wields the old spear (its own `spear` bone).
+  * Model: vanilla's `ModelLayers.WITHER_SKELETON` with vanilla's texture
+    (`minecraft:textures/entity/skeleton/wither_skeleton.png`), drawn by a `SkeletonRenderer` at 1.4 x (a Wither
+    Skeleton is 1.2), so it walks, swings, raises its arms and rides like one. Over it an overlay model on the same
+    bones (no bones of its own; client.nether.WitheredCommanderModel.Overlay) posed like armour, lit for the circlet,
+    wraps and rib and full-bright for the soul fire. Overlay texture 64 x 64 (tools/withered_commander.py, which also
+    writes `blockbench/withered_commander.bbmodel`). Its spear is the held Withered Javelin; the lunge, spin, war cry and
+    death are arm and body rotations over the vanilla animation.
 
 ## The Withered Javelin (round 3: the Netherite Spear's replacement)
 

@@ -40,7 +40,7 @@ import net.minecraft.core.BlockPos;
 /**
  * Dev-only screenshots of the 3D weapons (docs/ROUND_2.md section 2): with -Dwinterworks.weaponshots=true (e.g. in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a flat world with a little training yard,
- * puts every weapon in the hotbar (their 16 x 16 icons), and for each weapon takes it in first person, in use (a swing,
+ * puts every weapon in the hotbar (3D in their slots), and for each weapon takes it in first person, in use (a swing,
  * a draw, a beam, a block, a volley, a throw) and in third person from the front; then the weapons in item frames and
  * on the ground. It saves screenshots/weapons_3d_*.png and quits. Each step waits its ticks and a few rendered frames,
  * so a slow software-GL client keeps up.

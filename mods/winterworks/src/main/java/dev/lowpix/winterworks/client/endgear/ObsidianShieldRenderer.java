@@ -27,8 +27,8 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 /**
- * The Obsidian Shield and the Monolith Bulwark in 3D (docs/END_UPDATE.md sections 9 and 18), their 32 x 32 icons in
- * slots (client.weapons.WeaponIcons). Both are authored on the vanilla ShieldModel's layout and drawn where vanilla's
+ * The Obsidian Shield and the Monolith Bulwark in 3D (docs/END_UPDATE.md sections 9 and 18), in slots too at
+ * vanilla's shield angle (client.weapons.WeaponIcons#gui). Both are authored on the vanilla ShieldModel's layout and drawn where vanilla's
  * BEWLR draws the shield; the item models' display transforms (vanilla shield.json and shield_blocking.json, the
  * "blocking" override) hold them like a shield.
  *
@@ -93,8 +93,11 @@ public class ObsidianShieldRenderer implements BuiltinItemRendererRegistry.Dynam
 
     @Override
     public void render(ItemStack stack, ItemDisplayContext mode, PoseStack pose, MultiBufferSource buffers, int light, int overlay) {
-        if (mode == ItemDisplayContext.GUI) {   // the 32 x 32 icon in slots (docs/ROUND_2.md sections 2 and 8)
-            WeaponIcons.draw(icon, stack, mode, pose, buffers, light, overlay);
+        if (mode == ItemDisplayContext.GUI) {   // the 3D shield in slots too, at vanilla's shield angle
+            if (!WeaponIcons.gui(name, WeaponIcons.SHIELD, 0.98f, pose, buffers,
+                    (p, b) -> render(stack, ItemDisplayContext.NONE, p, b, light, overlay))) {
+                WeaponIcons.draw(icon, stack, mode, pose, buffers, light, overlay);
+            }
             return;
         }
         GearModel m = model();
