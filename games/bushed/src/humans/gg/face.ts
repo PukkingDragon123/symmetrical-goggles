@@ -456,7 +456,6 @@ export class FacePainter {
    */
   handLines(tint, x, y, dx, ax, i, j) {
     const L = this.L, s = this.s, wr = this.wr, ink = this.ink, kid = this.P.kid;
-    const wob = (v, sd) => (vnoise(v * 0.35 / Math.max(1, s * 0.55), sd, 57) - 0.5) * 1.2 * s; // r10-humans: the wobble at the features' scale (full res)
     // the nose: a highlight down the bridge on the lit side, the warm tip, the creases round the wings, its shadow
     if (y > L.noseT && y < L.tipY + 0.5 * s && dx > -0.3 * s && dx < Math.max(1.0 * s, L.bridgeW * 0.7)) tint([255, 238, 224], 0.07 * sstep(L.noseT, L.noseT + 4 * s, y));
     for (const sd of [-1, 1]) {
@@ -479,9 +478,16 @@ export class FacePainter {
     }
     if (wr <= 0.02) return this.marks(tint, x, y, i, j);
     // forehead lines: two or three long wobbly strokes, broken in places
+    // r10-humans: soft creases at full resolution (a shaded groove under a lit fold, long gentle waves, fading out at
+    // the ends and in places) instead of hard inked squiggles
     for (let k = 0; k < (wr > 0.6 ? 3 : 2); k++) {
-      const yl = L.browY - (4.2 + k * 2.6) * s + (dx * dx) / (L.hw * L.hw) * 1.6 * s + wob(x, 10 + k);
-      if (Math.abs(y - yl) < 0.4 * s && ax < L.hw * (0.6 - k * 0.08) && vnoise(x * 0.18 / Math.max(1, s * 0.55), k, 70) > 0.32) tint(LINE, 0.34 * wr * ink);
+      const yl = L.browY - (4.2 + k * 2.6) * s + (dx * dx) / (L.hw * L.hw) * 1.6 * s + (vnoise(x * 0.06 / s, 10 + k, 57) - 0.5) * 1.3 * s;
+      const d = y - yl, w0 = L.hw * (0.62 - k * 0.08);
+      if (Math.abs(d) < 1.6 * s && ax < w0) {
+        const fade = sstep(0.22, 0.48, vnoise(x * 0.05 / s, k, 70)) * (1 - sstep(w0 * 0.7, w0, ax));
+        tint([128, 82, 70], 0.24 * wr * ink * fade * G(d, 0, 0.3 * s, 1));
+        tint([255, 238, 226], 0.1 * wr * fade * G(d + 0.8 * s, 0, 0.45 * s, 1));
+      }
     }
     // crow's feet: three short strokes fanning from each outer eye corner
     if (wr > 0.25) for (const sd of [-1, 1]) {
@@ -492,13 +498,18 @@ export class FacePainter {
     for (const sd of [-1, 1]) {
       const t0 = (y - (L.tipY + 0.5 * s)) / (L.mouthY + 3 * s - L.tipY);
       if (t0 > 0 && t0 < 1) {
-        const xl = L.cx + sd * (L.noseW + 1.4 * s + t0 * (L.mouthW * 0.7)) + wob(y, 20 + sd);
-        if (Math.abs(x - xl) < 0.45 * s) tint(LINE, (0.14 + 0.34 * wr) * Math.sin(Math.PI * Math.min(1, t0 * 1.1)) * ink);
+        const xl = L.cx + sd * (L.noseW + 1.4 * s + t0 * (L.mouthW * 0.7)) + (vnoise(y * 0.08 / s, 20 + sd, 57) - 0.5) * 0.8 * s;
+        // r10-humans: a soft fold (shaded groove, lit cheek above it), not an inked line
+        if (Math.abs(x - xl) < 1.4 * s) {
+          const a = Math.sin(Math.PI * Math.min(1, t0 * 1.1));
+          tint([128, 82, 70], (0.1 + 0.22 * wr) * a * ink * G(x - xl, 0, 0.36 * s, 1));
+          tint([255, 236, 224], 0.06 * a * G(x - xl - sd * 0.9 * s, 0, 0.5 * s, 1));
+        }
       }
       if (wr > 0.5) {
         const t1 = (y - (L.mouthY + 1.5 * s)) / (L.chinY - L.mouthY - 3 * s);
         const xj = L.cx + sd * (L.mouthW * 1.08 + t1 * 0.8 * s);
-        if (t1 > 0 && t1 < 1 && Math.abs(x - xj) < 0.4 * s) tint(LINE, 0.26 * wr * (1 - t1) * ink);
+        if (t1 > 0 && t1 < 1 && Math.abs(x - xj) < 1.2 * s) tint([128, 82, 70], 0.16 * wr * (1 - t1) * ink * G(x - xj, 0, 0.34 * s, 1));
       }
     }
     return this.marks(tint, x, y, i, j);

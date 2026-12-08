@@ -248,9 +248,9 @@ def d_store(P, W, H):
     for x, a, b in ((W * 0.165, 'MAGASIN', 'GÉNÉRAL'), (W * 0.835, 'GENERAL', 'STORE')):
         P.text(a, 'oswald', H * 0.13, x, H * 0.25, GREEN, maxw=W * 0.19)
         P.text(b, 'oswald', H * 0.13, x, H * 0.43, GREEN, maxw=W * 0.19)
-    P.rect(W * 0.1, H * 0.6, W * 0.8, H * 0.2, GREEN)
-    P.text("CENTRE D'ACCUEIL · RÉSERVE FAUNIQUE · VISITOR CENTRE", 'oswald', H * 0.12, W / 2, H * 0.7, CREAM, maxw=W * 0.76, track=2)
-    P.text('ESSENCE · APPÂTS · BUREAU DE POSTE · EST. 1931', 'barlow', H * 0.075, W / 2, H * 0.86, 0x2a2018, maxw=W * 0.7, track=3)
+    P.rect(W * 0.1, H * 0.575, W * 0.8, H * 0.19, GREEN)
+    P.text("CENTRE D'ACCUEIL · RÉSERVE FAUNIQUE · VISITOR CENTRE", 'oswald', H * 0.115, W / 2, H * 0.67, CREAM, maxw=W * 0.76, track=2)
+    P.text('ESSENCE · APPÂTS · BUREAU DE POSTE · EST. 1931', 'barlow', H * 0.068, W / 2, H * 0.825, 0x2a2018, maxw=W * 0.7, track=3)  # r10-posters: clear of the frame
 
 
 def d_tc(P, W, H, ink):

@@ -1403,13 +1403,14 @@ export function makePainters(spec, P) {
         if (c.lu > 0.5 && c.nz > 0.3 && c.y > P.chin) { o[3] = 0; return; } // (its inside, against the face)
       }
       // strands: the moustache's comb outwards and down from the philtrum, the beard's down the jaw
-      const u = p === 'stache' ? (c.x * 260 - Math.sign(c.x) * c.y * 220) : Math.atan2(c.x, c.z - P.hcz) * 52
-      const fall = p === 'stache' ? (c.y * 60 + Math.abs(c.x) * 40) : c.y * 22
-      const s1 = vnoise(u, fall, 63), s2 = vnoise(u * 2.6 + 3, fall * 0.5, 64), fine = vnoise(u * 7, fall * 2, 65)
-      let k0 = (0.66 + 0.36 * s1 + 0.12 * s2 + 0.1 * (fine - 0.5)) * (0.74 + 0.3 * clamp01(c.ny * 0.45 + c.nz * 0.55 + 0.5))
+      // (r10-humans: fine strands, a few hair widths per texel at full resolution, with real light and dark between them)
+      const u = p === 'stache' ? (c.x * 640 - Math.sign(c.x) * c.y * 540) : Math.atan2(c.x, c.z - P.hcz) * 52
+      const fall = p === 'stache' ? (c.y * 90 + Math.abs(c.x) * 60) : c.y * 22
+      const s1 = vnoise(u, fall, 63), s2 = vnoise(u * 2.6 + 3, fall * 0.5, 64), fine = vnoise(u * 3.2, fall * 2, 65)
+      let k0 = (0.6 + 0.42 * s1 + 0.14 * s2 + 0.18 * (fine - 0.5)) * (0.72 + 0.32 * clamp01(c.ny * 0.45 + c.nz * 0.55 + 0.5))
       if (c.ny < -0.4) k0 *= 0.72
       shadeInto(o, col, k0)
-      if (spec.hair.grey) { if (fine > 0.72) over(o, [150, 146, 140], 0.25); }
+      if (spec.hair.grey) { if (fine > 0.64) over(o, [128, 124, 118], 0.3 * sstep(0.64, 0.85, fine)); }
       else if (fine > 0.8) over(o, [255, 244, 222], 0.12)
       // ragged tips: the moustache's lower edge, the beard's bottom
       if (p === 'stache' && c.ny < -0.3) scaleO(o, 0.8) // (its underside in its own shadow)

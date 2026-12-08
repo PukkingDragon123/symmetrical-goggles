@@ -473,11 +473,12 @@ function bushHats(spec, P, head, th, yBand, crown, visor) {
       for (let i = 0; i <= n; i++) {
         const t = i / n, y = y1 + (y0 - y1) * t;
         const w = wA * (t < 0.6 ? 1 : Math.sqrt(Math.max(0.02, 1 - ((t - 0.6) / 0.4) ** 2)));
-        const off = th + (0.05 + 0.025 * t) * hu, out_ = [], in_ = [];
+        // (r10-humans: hugging the head and the cheek below the ear, a thick padded flap: it stood off the head like a board)
+        const off = th + (0.03 - 0.012 * t) * hu, out_ = [], in_ = [];
         const M = 8;
         for (let k = 0; k <= M; k++) {
           const u = k / M - 0.5, a = a0 + u * 2 * w, edge = Math.sqrt(Math.max(0, 1 - (2 * u) ** 4)); // rounded edges
-          const T = (0.012 + 0.03 * edge) * hu; // the flap's thickness: a fur-lined pad, thin at its rim
+          const T = (0.02 + 0.045 * edge) * hu; // the flap's thickness: a fur-lined pad, thin at its rim
           out_.push(head.at(a, Math.max(y, P.chin + 0.05 * hu), off + T * 0.6));
           in_.push(head.at(a, Math.max(y, P.chin + 0.05 * hu), off - T * 0.4));
         }

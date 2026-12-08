@@ -92,14 +92,14 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
   // weather (r10-posters: from real scans, see the header): sun-chalk, the paint worn through to the wood (boards) or
   // the enamel chipped to the steel along the edges (metal), grime, the screws, a dirt gradient at the bottom
   g.fillStyle = `rgba(235,228,210,${0.06 * wear})`; g.fillRect(0, 0, o.w, o.h);
-  const sc = Math.max(0.22, o.h / 512);
+  const sc = Math.min(0.42, Math.max(0.22, o.h / 512)); // r10-posters: flakes stay flake-sized on the big boards
   const layer = (img: HTMLImageElement, alpha: number, op: GlobalCompositeOperation = 'source-over', into = g) => {
     const pat = into.createPattern(img, 'repeat');
     if (!pat) return;
     pat.setTransform(new DOMMatrix().translate(R() * 512, R() * 512).scale(sc));
     into.save(); into.globalAlpha = alpha; into.globalCompositeOperation = op; into.fillStyle = pat; into.fillRect(0, 0, o.w, o.h); into.restore();
   };
-  if (o.grain !== false && wearImg) layer(wearImg, Math.min(1, wear * 1.1));
+  if (o.grain !== false && wearImg) layer(wearImg, Math.min(1, wear * 0.85));
   else if (chipsImg && wear > 0) {
     // chips knocked out along the edges and round the screw holes: the scan's chips, masked to a frame
     const k = document.createElement('canvas'); k.width = o.w; k.height = o.h;

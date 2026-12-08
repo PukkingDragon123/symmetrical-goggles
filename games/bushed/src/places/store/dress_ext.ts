@@ -287,7 +287,7 @@ export function dressExterior(c: DressStore): void {
   }
   // ---- the community corner: a roofed bulletin board, a pay phone, the rural-route mailboxes
   communityCorner(c, r);
-  // ---- r10-posters: the reserve's routed sign by the lot and the trail-map kiosk by the steps
+  // ---- r10-posters: the reserve's routed sign by the lot and the trail-map kiosk on the walk to the steps
   reserveSigns(c);
   // ---- orb webs in the porch corners, post to beam (thread geometry: glints, sways, dew in the morning)
   {
@@ -501,9 +501,10 @@ function reserveSigns(c: DressStore): void {
     blob(ms, x, gy + 0.02, z, w + 0.6, 0.7, ry);
     cols.box(x, gy + 1.0, z, w / 2 + 0.15, 1.0, 0.1, ry);
   }
-  // ---- the trail-map kiosk right of the steps, turned a little to the path from the lot
+  // ---- the trail-map kiosk on the walk up from the lot, left of where the jeep parks, turned a little to the drive
+  // (clear of the sandwich board right of the steps, the pump island and the jeep's spot)
   {
-    const x = 1.85, z = D / 2 + PORCH + 1.35, ry = -0.15, gy = ground(x, z);
+    const x = -1.95, z = D / 2 + PORCH + 4.0, ry = 0.25, gy = ground(x, z);
     const [w, h] = posterSize('tc_map');
     const by = 1.4;
     ms.pushT(x, gy, z, ry);

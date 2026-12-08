@@ -209,6 +209,9 @@ export class BobbleShop {
     }
   }
 
+  /** tear one open right now (the opening in front of g.camera), no purchase: dev views, quest rewards */
+  openAt(from: THREE.Vector3): void { if (!this.opening) this.open(from); }
+
   /** the first-person opening, then the figure goes in your hand */
   private open(from: THREE.Vector3): void {
     const g = this.g;

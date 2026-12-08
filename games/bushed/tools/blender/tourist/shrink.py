@@ -14,13 +14,15 @@ import io, json, struct, sys, os
 from PIL import Image
 
 OUT = os.path.join(os.path.dirname(__file__), '..', '..', '..', 'public', 'assets', 'models', 'tourist')
+# (colour, normal, ORM) caps; TILE_CAP applies to square tiling photo maps (walls, floors: 512 px per metre is plenty)
 CAPS = {
-    'bigfoot_statue': (2048, 1024, 1024),
-    'annex': (1024, 512, 512),
-    'exhibits': (1024, 512, 256),
-    'souvenirs': (2048, 256, 256),
-    'bobble': (512, 256, 256),
+    'bigfoot_statue': (2048, 1024, 512),
+    'annex': (2048, 512, 256),
+    'exhibits': (512, 256, 128),
+    'souvenirs': (1024, 256, 128),
+    'bobble': (512, 128, 128),
 }
+TILE_CAP = {'annex': 512}
 
 
 def shrink(name):
@@ -60,6 +62,8 @@ def shrink(name):
             ii = img_view[vi]
             im = Image.open(io.BytesIO(data))
             c, kind = cap.get(ii, (mc, 'color'))
+            if kind == 'color' and im.width == im.height and name in TILE_CAP:
+                c = min(c, TILE_CAP[name])
             before += im.width * im.height
             if max(im.size) > c:
                 k = c / max(im.size)
@@ -90,6 +94,39 @@ def shrink(name):
     print(f'{name}: texels {before / 1e6:.1f}M -> {after / 1e6:.1f}M, file {len(b) / 1e6:.1f} -> {len(glb) / 1e6:.1f} MB')
 
 
+def swap(name, material, image_path):
+    """put a regenerated print (print2d.py) into a built GLB in place: the base colour image of `material`"""
+    path = os.path.join(OUT, name + '.glb')
+    b = open(path, 'rb').read()
+    jl = struct.unpack('<I', b[12:16])[0]
+    j = json.loads(b[20:20 + jl])
+    mat = next(m for m in j['materials'] if m['name'] == material)
+    img = j['textures'][mat['pbrMetallicRoughness']['baseColorTexture']['index']]['source']
+    new = open(image_path, 'rb').read()
+    bin_start = 20 + jl + 8
+    blob = b[bin_start:bin_start + struct.unpack('<I', b[20 + jl:24 + jl])[0]]
+    out = bytearray()
+    for vi, v in enumerate(j['bufferViews']):
+        data = new if vi == j['images'][img]['bufferView'] else blob[v.get('byteOffset', 0):v.get('byteOffset', 0) + v['byteLength']]
+        while len(out) % 4:
+            out.append(0)
+        v['byteOffset'] = len(out)
+        v['byteLength'] = len(data)
+        out += data
+    while len(out) % 4:
+        out.append(0)
+    j['images'][img]['mimeType'] = 'image/png' if image_path.endswith('.png') else 'image/jpeg'
+    j['buffers'][0]['byteLength'] = len(out)
+    js = json.dumps(j, separators=(',', ':')).encode()
+    while len(js) % 4:
+        js += b' '
+    open(path, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(js) + len(out)) + struct.pack('<II', len(js), 0x4E4F534A) + js + struct.pack('<II', len(out), 0x004E4942) + bytes(out))
+    print(f'{name}: {material} <- {image_path}')
+
+
 if __name__ == '__main__':
-    for n in sys.argv[1:] or list(CAPS):
-        shrink(n)
+    if sys.argv[1:2] == ['--swap']:
+        swap(*sys.argv[2:5])
+    else:
+        for n in sys.argv[1:] or list(CAPS):
+            shrink(n)

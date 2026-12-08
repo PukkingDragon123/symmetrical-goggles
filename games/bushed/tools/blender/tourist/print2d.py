@@ -88,7 +88,7 @@ def paint_text(base, lines, colour=(232, 222, 196), worn=0.35, seed=3):
 
 def museum_sign(out):
     b = wood(2048, 384, 5)
-    b = paint_text(b, [('CRYPTID MUSEUM  ·  MUSÉE DES CRYPTIDES', F(SERIF, 84), 52),
+    b = paint_text(b, [('CRYPTID MUSEUM  ·  MUSÉE DES CRYPTIDES', F(SERIF, 66), 60),
                        ("TOURIST CENTRE  ·  CENTRE D'ACCUEIL  ·  SOUVENIRS", F(SANS, 64), 196),
                        ('KETTLE LAKE WILDLIFE RESERVE  —  RÉSERVE FAUNIQUE DU LAC-KETTLE', F(SANS, 44), 296)])
     b.save(out, quality=92)

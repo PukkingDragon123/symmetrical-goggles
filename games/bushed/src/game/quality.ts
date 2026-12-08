@@ -18,9 +18,11 @@
 // Frame budgets (renderer.info with autoReset off, shadow passes included, measured at the cabin yard, the store and
 // the deep forest): high and medium stay under 1500 draw calls and 6M triangles a frame, low under 900 calls and 3M.
 //
-// Motion blur (camera + per-object, see src/gfx/renderer.ts) is a player setting, ON by default:
+// Motion blur (camera + per-object, see src/gfx/renderer.ts) is a player setting, OFF by default (r10-look: as in
+// Gacha Garage, where the lens is off in play; a crisp full-resolution picture; stored under a new key so round 9's
+// stored "on" does not carry over):
 //   motionBlur.on / motionBlur.strength (0..2) are read by the renderer every frame; setMotionBlur() changes and
-//   stores them (localStorage 'bushed.motionblur'). Settings UI hook: a checkbox -> setMotionBlur({ on }) and a
+//   stores them (localStorage 'bushed.motionblur2'). Settings UI hook: a checkbox -> setMotionBlur({ on }) and a
 //   slider 0..2 -> setMotionBlur({ strength }).
 import * as THREE from 'three';
 
@@ -156,15 +158,15 @@ export function applyRuntime(q: Quality, gl: THREE.WebGLRenderer, scene: THREE.S
 
 // ------------------------------------------------------------------------------------------------ motion blur
 export interface MotionBlurSettings {
-  /** on by default */
+  /** off by default (r10-look) */
   on: boolean;
   /** 0..2: 1 = a 1/40 s shutter (strong, cinematic), 2 = twice that */
   strength: number;
 }
 
-const MB_KEY = 'bushed.motionblur';
+const MB_KEY = 'bushed.motionblur2'; // r10-look: a new key (the default changed to off)
 /** live settings, read by the renderer every frame */
-export const motionBlur: MotionBlurSettings = { on: true, strength: 1 };
+export const motionBlur: MotionBlurSettings = { on: false, strength: 1 };
 try {
   const s = JSON.parse(localStorage.getItem(MB_KEY) ?? 'null') as Partial<MotionBlurSettings> | null;
   if (s && typeof s.on === 'boolean') motionBlur.on = s.on;

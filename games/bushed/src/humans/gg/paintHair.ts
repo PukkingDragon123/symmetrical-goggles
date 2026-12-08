@@ -13,8 +13,11 @@ const INK = [28, 22, 22], WHITE = [244, 242, 236];
 export function makeHairPainters(spec, P, fabricK) {
   const hair = spec.hair, hu = P.hu;
   const col = hair.col, hi = mixc(hair.hi, [214, 200, 186], 0.45);
-  const dark = mixc(col, [20, 14, 24], 0.55), shadow = mixc(col, [36, 26, 44], 0.3);
   const grey = hair.grey ? 1 : 0;
+  // r10-humans: white / grey hair at full resolution keeps soft, low-contrast locks (the dark lock gaps read as black
+  // scratches on white hair)
+  const gk = grey ? 0.42 : 1;
+  const dark = mixc(col, [20, 14, 24], 0.55 * gk), shadow = mixc(col, [36, 26, 44], 0.3 * gk);
   const lum01 = Math.min(1, (col[0] * 0.3 + col[1] * 0.59 + col[2] * 0.11) / 160); // dark hair keeps a subtler sheen
 
   /** Shade one hair texel. u: across strands (px), v: along (px, increasing towards the tips), light: 0..1 form light. */
@@ -31,7 +34,7 @@ export function makeHairPainters(spec, P, fabricK) {
     // the long wave along a lock (clusters, not noise)
     k += (vnoise(lock * 0.7, v * 0.045, seed + 3) - 0.5) * 0.18;
     // dark gaps between locks
-    if (q < 0.1 || q > 0.94) k *= 0.62;
+    if (q < 0.1 || q > 0.94) k *= 1 - 0.38 * gk;
     k *= 0.55 + 0.6 * light;
     let c = k < 0.62 ? mixT(dark, shadow, clamp01((k - 0.35) / 0.27)) : k < 0.9 ? mixT(shadow, col, (k - 0.62) / 0.28) : mixT(col, mixT(col, hi, 0.2), clamp01((k - 0.9) / 0.35));
     o[0] = c[0]; o[1] = c[1]; o[2] = c[2]; o[3] = 255;
@@ -154,9 +157,12 @@ export function makeHairPainters(spec, P, fabricK) {
     const cov = clamp01(edge + 0.5);
     if (st === 'bald') {
       // a horseshoe of short hair round the back and sides, from temple to temple above the ears
-      if (A < 1.2) return 0;
-      const top = P.earTop + 0.09 * hu + Math.sin((A - 1.2) * 1.6) * 0.03 * hu + (vnoise(A * 9, 3, 77) - 0.5) * 0.03 * hu;
-      return c.y < top ? cov : 0;
+      // (r10-humans: thinning to a sideburn at the temple and fading into the scalp at its top edge, not a cut-out block)
+      if (A < 1.0) return 0;
+      const fr = sstep(1.0, 1.6, A);
+      const top = P.earTop + (0.11 * fr - 0.03) * hu + Math.sin((A - 1.2) * 1.6) * 0.03 * hu * fr + (vnoise(A * 9, 3, 77) - 0.5) * 0.03 * hu;
+      const soft = clamp01((top - c.y) / (0.025 * hu) + (h2(c.i, c.j, 78) - 0.5) * 0.7);
+      return Math.min(cov, soft) * (0.35 + 0.65 * fr);
     }
     return cov;
   }
@@ -166,7 +172,9 @@ export function makeHairPainters(spec, P, fabricK) {
     if (cov <= 0) return false;
     if (st === 'bald') {
       // short combed hair: little strokes running back, lighter tips at the top edge
+      const sk0 = o[0], sk1 = o[1], sk2 = o[2];
       strands(o, c.i * 1.3, c.j * 0.5, 3, 0.55 + 0.4 * clamp01(c.ny + 0.6), 0.1, 9);
+      if (cov < 1) { const t = 1 - cov * (0.7 + 0.3 * h2(c.i, c.j, 79)); o[0] += (sk0 - o[0]) * t; o[1] += (sk1 - o[1]) * t; o[2] += (sk2 - o[2]) * t; }
       return true;
     }
     const buzz = st === 'buzz' || st === 'spiky' || hat === 'hood';

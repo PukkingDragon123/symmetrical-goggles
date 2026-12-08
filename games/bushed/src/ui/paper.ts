@@ -134,7 +134,8 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
     const flush = (ln: string) => {
       // hand jitter: every line slightly rotated and offset
       g.save();
-      g.translate(left + (b.t === 'sig' ? maxW * 0.45 : 0) + r.range(-1.5, 1.5), y);
+      // r10-posters: a long signature is pulled left so it stays on the sheet
+      g.translate(left + (b.t === 'sig' ? Math.max(0, Math.min(maxW * 0.45, maxW - g.measureText(ln).width)) : 0) + r.range(-1.5, 1.5), y);
       g.rotate(r.range(-0.012, 0.012));
       if (b.t === 'price') { g.textAlign = 'right'; g.fillText(ln, maxW, 0); } else g.fillText(ln, 0, 0);
       if (b.struck) { const w = g.measureText(ln).width; g.strokeStyle = g.fillStyle as string; g.lineWidth = 2; g.beginPath(); g.moveTo(-2, -6); g.lineTo(w + 2, -8); g.stroke(); }

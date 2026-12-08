@@ -111,7 +111,7 @@ export function blockyTubes(spec, P, J) {
   // ---------------- a modelled collar round the neck (shirts, polos, blouses, jackets, the gakuran's standing collar)
   {
     const k = spec.top.kind, base = P.neckBase;
-    const top = ['suit', 'flannel', 'workjacket'].includes(k) || (k === 'shirt' && !spec.top.open) ? base + 0.03 * H : k === 'gakuran' ? base + 0.04 * H
+    const top = k === 'suit' ? base + 0.03 * H : ['flannel', 'workjacket'].includes(k) || (k === 'shirt' && !spec.top.open) ? base + 0.022 * H // r10-humans: a work shirt's collar sits lower (was 0.03 H: a turtleneck) : k === 'gakuran' ? base + 0.04 * H
       : ['polo', 'jacket', 'blazer', 'cardigan', 'blouse'].includes(k) ? base + 0.022 * H : 0;
     if (top) {
       const nw = hu * (f ? 0.205 : kid ? 0.215 : 0.245), nd = hu * (f ? 0.215 : 0.23), y0 = base - 0.012 * H, stand = k === 'gakuran';

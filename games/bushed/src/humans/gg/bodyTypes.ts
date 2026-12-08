@@ -103,7 +103,7 @@ export function resolveBody(spec) {
   const B = { id, gait: raw.gait || null, H: raw.H || [1, 1], bellyHi: raw.bellyHi ?? 0.67, bellyT: raw.bellyT ?? 0.45 };
   // r10-humans: BUSHED's people already carry their build (widths, mass) from the look; the type's girths go on top at
   // 60% so a stocky or heavy man stays a real man (GG's full factors are gacha-figure exaggerations: 1.5x arms)
-  for (const m of MULT) B[m] = 1 + ((raw[m] ?? 1) - 1) * k * 0.6;
+  for (const m of MULT) B[m] = 1 + ((raw[m] ?? 1) - 1) * k * (m === 'sh' ? 0.3 : 0.6); // (the build already sets the shoulders)
   for (const a of ADD) B[a] = (raw[a] ?? 0) * k;
   B.pace = raw.pace ?? 1; // (walking speed: not eased)
   return B;

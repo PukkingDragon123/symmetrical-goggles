@@ -877,7 +877,7 @@ export async function buildStore(): Promise<Place> {
     for (const [k, x, y, a] of old) {
       nm.pushT(x, y, 0.017, 0, 0, a);
       const [, h] = posterCard(nm, k, { w: 0.15, curl: 0.3, corner: a < 0 ? 'br' : 'bl', wave: 0.45, pins: 'none' });
-      boxAt(nm, 'blanket', 0, h / 2 - 0.02, 0.008, 0.01, 0.01, 0.008);
+      boxAt(nm, 'blanket', 0, h / 2 - 0.009, 0.008, 0.01, 0.01, 0.008); // r10-posters: pinned above the heading
       nm.pop();
     }
     nb.add(nm.build({ name: 'noticeboard' }));
@@ -1039,8 +1039,10 @@ export async function buildStore(): Promise<Place> {
     logAB(dm, V(2.6, -0.2, 3.3), V(2.6, 1.9, 3.3), 0.06, { seed: 1330, seg: 7, capA: -1, capB: 3 });
     {
       dm.pushT(2.6, 1.55, 3.37, -0.5);
+      dm.pushT(0, 0, 0.06); // r10-posters: on the post's face, not through it
       boxAt(dm, 'board_grey', 0, 0, -0.025, 0.86, 0.36, 0.03);
       posterCard(dm, 'sg_logs', { w: 0.8, wave: 0, pins: 'none' }); // r10-posters: painted board, OFL type on real planks
+      dm.pop();
       dm.pop();
     }
     // a few stones and a stump to sit on
@@ -1269,7 +1271,7 @@ function gasPump(ms: Mesher, x: number, y: number, z: number, ry: number): void 
   // face plates front and back
   // r10-posters: porcelain enamel face plates (OFL type, chips from a real chipped-enamel scan)
   for (const s of [1, -1]) {
-    ms.pushT(0, 0.12 + 0.95, s * 0.17 - s * 0.0015, s > 0 ? 0 : Math.PI, -0.02 * s);
+    ms.pushT(0, 0.12 + 0.86, s * 0.17 - s * 0.0015, s > 0 ? 0 : Math.PI, -0.02 * s); // r10-posters: top clear of the collar
     posterCard(ms, 'sg_pump', { w: 0.3, wave: 0, pins: 'none' });
     ms.pop();
   }
