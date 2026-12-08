@@ -2396,32 +2396,32 @@
     ],
     "subtitle": "subtitles.winterworks.item.end_glider.boost"
   },
-  "item.obsidian_shield.reflect": {
+  "item.monolith_bulwark.reflect": {
     "sounds": [
       {
-        "name": "winterworks:obsidian_shield/reflect1"
+        "name": "winterworks:monolith_bulwark/reflect1"
       },
       {
-        "name": "winterworks:obsidian_shield/reflect2"
+        "name": "winterworks:monolith_bulwark/reflect2"
       },
       {
-        "name": "winterworks:obsidian_shield/reflect3"
+        "name": "winterworks:monolith_bulwark/reflect3"
       }
     ],
-    "subtitle": "subtitles.winterworks.item.obsidian_shield.reflect"
+    "subtitle": "subtitles.winterworks.item.monolith_bulwark.reflect"
   },
-  "item.obsidian_shield.shockwave": {
+  "item.monolith_bulwark.shockwave": {
     "sounds": [
       {
-        "name": "winterworks:obsidian_shield/shockwave1",
+        "name": "winterworks:monolith_bulwark/shockwave1",
         "attenuation_distance": 32
       },
       {
-        "name": "winterworks:obsidian_shield/shockwave2",
+        "name": "winterworks:monolith_bulwark/shockwave2",
         "attenuation_distance": 32
       }
     ],
-    "subtitle": "subtitles.winterworks.item.obsidian_shield.shockwave"
+    "subtitle": "subtitles.winterworks.item.monolith_bulwark.shockwave"
   },
   "item.monolith_wand.petrify": {
     "sounds": [

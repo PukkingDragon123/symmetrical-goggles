@@ -46,15 +46,7 @@ def run(ctx):
             {"function": "minecraft:enchanted_count_increase", "enchantment": "minecraft:looting",
              "count": {"type": "minecraft:uniform", "min": 0, "max": 1}}]}]}])
 
-    # ---- Soul Bull armour: 32 x 32 icons (examples/src/soul_bull_armor_icons.py); made from horse armour and Wither Bones
-    for metal in ("iron", "golden", "diamond"):
-        ctx.write(itm(f"{metal}_soul_bull_armor"), {"parent": "minecraft:item/generated",
-                                                    "textures": {"layer0": f"{M}:item/{metal}_soul_bull_armor"}})
-        ctx.write(os.path.join(D, M, "recipe", f"{metal}_soul_bull_armor.json"), {
-            "type": "minecraft:crafting_shapeless", "category": "misc",
-            "ingredients": [{"item": f"minecraft:{metal}_horse_armor"}, {"item": f"{M}:wither_bone"},
-                            {"item": f"{M}:wither_bone"}],
-            "result": {"id": f"{M}:{metal}_soul_bull_armor", "count": 1}})
+    # (the Soul Bull wears vanilla horse armour: the Soul Bull armour items are gone, their old ids load as horse armour)
 
     # ---- the piglins' structures, where armoured bulls spawn (soulbull.SoulBullFeature.PIGLIN_LANDS)
     ctx.write(os.path.join(D, M, "tags", "worldgen", "structure", "soul_bull_piglin_lands.json"), {"replace": False, "values": [
@@ -78,7 +70,4 @@ def run(ctx):
         "message.winterworks.soul_bull.rises": "The Soul Bull rises",
         "message.winterworks.soul_bull.elixir_full": "Its soul fire is already full",
         "message.winterworks.soul_bull.soul_low": "Its soul fire gutters low: feed it soul",
-        "item.winterworks.iron_soul_bull_armor": "Iron Soul Bull Armor",
-        "item.winterworks.golden_soul_bull_armor": "Golden Soul Bull Armor",
-        "item.winterworks.diamond_soul_bull_armor": "Diamond Soul Bull Armor",
     })

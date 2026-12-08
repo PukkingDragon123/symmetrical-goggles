@@ -61,7 +61,7 @@ final class WeaponShots {
         new Weapon("fang_dagger", WWItems.FANG_DAGGER, 1),
         new Weapon("withered_javelin", WWItems.WITHERED_JAVELIN, 1),
         new Weapon("monolith_wand", EndItems.MONOLITH_WAND, 1),
-        new Weapon("obsidian_shield", EndItems.OBSIDIAN_SHIELD, 1),
+        new Weapon("monolith_bulwark", EndItems.MONOLITH_BULWARK, 1),
         new Weapon("snowball_launcher", WWItems.SNOWBALL_LAUNCHER, 1),
     };
 
@@ -194,7 +194,7 @@ final class WeaponShots {
                 }));
                 at(t += 3, () -> shot(w.name() + "_fire"));
             }
-            case "obsidian_shield" -> {
+            case "monolith_bulwark" -> {
                 at(t += 2, () -> mc.options.keyUse.setDown(true));
                 at(t += 10, () -> shot(w.name() + "_blocking"));
                 at(t += 1, WeaponShots::release);

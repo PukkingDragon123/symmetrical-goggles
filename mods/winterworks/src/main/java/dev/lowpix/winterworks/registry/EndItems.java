@@ -44,13 +44,11 @@ public final class EndItems {
                     .saturationModifier(0.6f).alwaysEdible().usingConvertsTo(Items.BOWL).build())));
     public static final Item ENDERFLY_WING = reg("enderfly_wing", new Item(new Item.Properties()));
     public static final Item OBSIDIAN_SHARD = reg("obsidian_shard", new Item(new Item.Properties()));
-    public static final Item OBSIDIAN_SHIELD = reg("obsidian_shield", new dev.lowpix.winterworks.endgear.ObsidianShieldItem(
-            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant()));
-    /** The Monolith Brute's armour plate (section 18): the Obsidian Shield's second recipe and the Bulwark's upgrade. */
+    /** The Monolith Brute's armour plate (section 18): the Bulwark's upgrade and its best repair. */
     public static final Item MONOLITH_PLATE = reg("monolith_plate", new Item(new Item.Properties().rarity(Rarity.UNCOMMON).fireResistant()));
     /** The Monolith's crest (sections 18-19; only the Monolith boss drops it, always one): the Bulwark's smithing template. */
     public static final Item MONOLITH_CREST = reg("monolith_crest", new Item(new Item.Properties().rarity(Rarity.RARE).fireResistant()));
-    /** The Monolith Bulwark (section 18): a tower shield from the Obsidian Shield and Monolith Plates (smithing). */
+    /** The Monolith Bulwark (section 18): a tower shield from a vanilla shield, the Monolith Crest and a Monolith Plate (smithing). */
     public static final Item MONOLITH_BULWARK = reg("monolith_bulwark", new dev.lowpix.winterworks.endgear.MonolithBulwarkItem(
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE).fireResistant()));
     public static final Item END_GLIDER = reg("end_glider", new dev.lowpix.winterworks.endgear.EndGliderItem(

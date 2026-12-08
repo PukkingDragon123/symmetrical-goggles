@@ -1,5 +1,6 @@
 package dev.lowpix.winterworks.soulbull;
 
+import dev.lowpix.winterworks.RegistryAliases;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.registry.WWEntities;
 import dev.lowpix.winterworks.registry.WWItems;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jetbrains.annotations.Nullable;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -90,6 +92,11 @@ public final class SoulBullFeature {
     }
 
     public static void init() {
+        // the Soul Bull armour items are gone (it wears vanilla horse armour): old saves' pieces load as the matching horse armour
+        for (String metal : new String[]{"iron", "golden", "diamond"}) {
+            RegistryAliases.add(Registries.ITEM, Winterworks.id(metal + "_soul_bull_armor"),
+                    ResourceLocation.withDefaultNamespace(metal + "_horse_armor"));
+        }
         FabricDefaultAttributeRegistry.register(WWEntities.SOUL_BULL, SoulBull.createAttributes());
         SpawnPlacements.register(WWEntities.SOUL_BULL, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 SoulBull::checkSoulBullSpawnRules);
@@ -103,8 +110,7 @@ public final class SoulBullFeature {
         });
         ResourceKey<CreativeModeTab> tab = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Winterworks.id("main"));
         ItemGroupEvents.modifyEntriesEvent(tab).register(entries -> {
-            for (Item i : new Item[]{WWItems.SOUL_BULL_SKULL, WWItems.SOUL_BULL_SPAWN_EGG, WWItems.IRON_SOUL_BULL_ARMOR,
-                    WWItems.GOLDEN_SOUL_BULL_ARMOR, WWItems.DIAMOND_SOUL_BULL_ARMOR}) {
+            for (Item i : new Item[]{WWItems.SOUL_BULL_SKULL, WWItems.SOUL_BULL_SPAWN_EGG}) {
                 if (entries.getDisplayStacks().stream().noneMatch(s -> s.is(i))) {
                     entries.accept(i);
                 }

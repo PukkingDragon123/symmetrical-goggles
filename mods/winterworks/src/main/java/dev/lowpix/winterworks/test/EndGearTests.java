@@ -11,7 +11,6 @@ import dev.lowpix.winterworks.end.MeteorImpact;
 import dev.lowpix.winterworks.Winterworks;
 import dev.lowpix.winterworks.endgear.MonolithBulwarkItem;
 import dev.lowpix.winterworks.endgear.MonolithWandItem;
-import dev.lowpix.winterworks.endgear.ObsidianShieldItem;
 import dev.lowpix.winterworks.endmob.EndBloomBlock;
 import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEffects;
@@ -42,7 +41,6 @@ import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.SmithingRecipeInput;
@@ -57,7 +55,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * GameTests for the Living End's gear (docs/END_UPDATE.md sections 9, 11-13 and 17): petrification, the Monolith Wand
  * (petrifying, and its charge and meteorite), the
- * Obsidian Shield, the End Glider's rules, Dragon Egg cracking and hatching, and the Dragonling. ./gradlew runGametest
+ * Monolith Bulwark, the End Glider's rules, Dragon Egg cracking and hatching, and the Dragonling. ./gradlew runGametest
  * Mock players don't tick on their own: tests call {@code doTick()} where using an item over time matters.
  */
 public class EndGearTests implements FabricGameTest {
@@ -396,21 +394,21 @@ public class EndGearTests implements FabricGameTest {
         });
     }
 
-    // ------------------------------------------------------------------------------------------------ the shield
+    // ------------------------------------------------------------------------------------------------ the Bulwark
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 100)
-    public void shieldReflectsHalfTheBlockedHit(GameTestHelper h) {
+    public void bulwarkReflectsHalfTheBlockedHit(GameTestHelper h) {
         floor(h);
         IronGolem z = h.spawn(EntityType.IRON_GOLEM, new BlockPos(3, 1, 3));   // no armour
         z.setNoAi(true);
         ServerPlayer p = player(h, new Vec3(1.5, 1, 3.5));
         p.setGameMode(GameType.SURVIVAL);
-        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.OBSIDIAN_SHIELD));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
         p.startUsingItem(InteractionHand.OFF_HAND);
         for (int i = 0; i < 6; i++) {
             p.doTick();
         }
-        h.assertTrue(p.isBlocking(), "the player should be blocking with the offhand shield");
+        h.assertTrue(p.isBlocking(), "the player should be blocking with the offhand Bulwark");
         h.runAfterDelay(62, () -> {   // past a new player's spawn invulnerability (the server ticks it down)
             h.assertTrue(p.isBlocking(), "still blocking");
             float hp = p.getHealth(), zhp = z.getHealth();
@@ -419,11 +417,11 @@ public class EndGearTests implements FabricGameTest {
             h.assertTrue(p.getHealth() == hp, "a blocked hit does no damage, health " + p.getHealth());
             if (dealt > 0) {
                 float lost = zhp - z.getHealth();
-                h.assertTrue(Math.abs(lost - dealt * ObsidianShieldItem.REFLECT) < 0.01f,
+                h.assertTrue(Math.abs(lost - dealt * MonolithBulwarkItem.REFLECT) < 0.01f,
                         "half of the blocked " + dealt + " goes back at the attacker, it lost " + lost);
                 int spent = EndPower.MAX - EndPower.get(p.getOffhandItem());
-                h.assertTrue(spent == (1 + (int) dealt) * ObsidianShieldItem.POWER_PER_POINT,
-                        "the shield spends End Power for what a vanilla one would wear: " + spent);
+                h.assertTrue(spent == (1 + (int) dealt) * MonolithBulwarkItem.POWER_PER_POINT,
+                        "the Bulwark spends End Power for what a vanilla shield would wear: " + spent);
             }
             leave(h, p);
             h.succeed();
@@ -431,7 +429,7 @@ public class EndGearTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 40)
-    public void shieldShockwaveOnSneakBlock(GameTestHelper h) {
+    public void bulwarkShockwaveOnSneakBlock(GameTestHelper h) {
         floor(h);
         h.setBlock(new BlockPos(3, 1, 5), Blocks.DIRT);
         Pig near = h.spawn(EntityType.PIG, new BlockPos(4, 1, 3));
@@ -440,27 +438,25 @@ public class EndGearTests implements FabricGameTest {
         far.setNoAi(true);
         ServerPlayer p = player(h, new Vec3(1.5, 1, 3.5));
         p.setGameMode(GameType.SURVIVAL);
-        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.OBSIDIAN_SHIELD));
+        p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
         float nearHp = near.getHealth(), farHp = far.getHealth();
         // blocking without sneaking: no shockwave
-        EndItems.OBSIDIAN_SHIELD.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
-        h.assertTrue(near.getHealth() == nearHp && !p.getCooldowns().isOnCooldown(EndItems.OBSIDIAN_SHIELD), "no shockwave unless sneaking");
+        EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        h.assertTrue(near.getHealth() == nearHp && !p.getCooldowns().isOnCooldown(EndItems.MONOLITH_BULWARK), "no shockwave unless sneaking");
         p.stopUsingItem();
         p.setShiftKeyDown(true);
-        EndItems.OBSIDIAN_SHIELD.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
+        EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.MAIN_HAND);
         h.assertTrue(p.isUsingItem(), "it still raises the shield");
-        h.assertTrue(Math.abs(nearHp - near.getHealth() - ObsidianShieldItem.SHOCKWAVE_DAMAGE) < 0.01f,
-                "the shockwave deals 3.4, the near pig lost " + (nearHp - near.getHealth()));
+        h.assertTrue(Math.abs(nearHp - near.getHealth() - MonolithBulwarkItem.DAMAGE) < 0.01f,
+                "the shockwave deals 5.1, the near pig lost " + (nearHp - near.getHealth()));
         h.assertTrue(near.getDeltaMovement().x > 0.5, "and throws it back hard, " + near.getDeltaMovement());
         h.assertTrue(far.getHealth() == farHp, "a pig 7 blocks away is out of range");
-        h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.OBSIDIAN_SHIELD), "5 s cooldown");
-        h.assertTrue(EndPower.MAX - EndPower.get(p.getMainHandItem()) == ObsidianShieldItem.SHOCKWAVE_COST, "a shockwave costs End Power");
+        h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_BULWARK), "5 s cooldown");
+        h.assertTrue(EndPower.MAX - EndPower.get(p.getMainHandItem()) == MonolithBulwarkItem.SHOCKWAVE_COST, "a shockwave costs End Power");
         h.assertBlockPresent(Blocks.DIRT, new BlockPos(3, 1, 5));
         leave(h, p);
         h.succeed();
     }
-
-    // ------------------------------------------------------------------------------------------------ the Bulwark
 
     @SuppressWarnings("unchecked")
     private static <I extends net.minecraft.world.item.crafting.RecipeInput> Recipe<I> recipe(GameTestHelper h, String id) {
@@ -469,21 +465,31 @@ public class EndGearTests implements FabricGameTest {
         return (Recipe<I>) r.value();
     }
 
+    /** A vanilla shield, the Monolith Crest and a Monolith Plate make the Bulwark; old saves' Obsidian Shields are shields. */
     @GameTest(template = EMPTY_STRUCTURE)
-    public void monolithPlatesMakeTheShields(GameTestHelper h) {
-        ItemStack s = new ItemStack(EndItems.OBSIDIAN_SHARD), p = new ItemStack(EndItems.MONOLITH_PLATE), e = ItemStack.EMPTY;
-        Recipe<CraftingInput> shield = recipe(h, "obsidian_shield_from_plates");
-        CraftingInput grid = CraftingInput.of(3, 3, List.of(s, p, s, s, p, s, e, s, e));
-        h.assertTrue(shield.matches(grid, h.getLevel()), "plates and shards make an Obsidian Shield");
-        h.assertTrue(shield.assemble(grid, h.getLevel().registryAccess()).is(EndItems.OBSIDIAN_SHIELD), "an Obsidian Shield");
+    public void theCrestMakesABulwarkFromAShield(GameTestHelper h) {
+        ItemStack p = new ItemStack(EndItems.MONOLITH_PLATE);
         Recipe<SmithingRecipeInput> bulwark = recipe(h, "monolith_bulwark_smithing");
-        ItemStack worn = new ItemStack(EndItems.OBSIDIAN_SHIELD);
-        EndPower.set(worn, 20000);
+        ItemStack worn = new ItemStack(Items.SHIELD);
+        worn.setDamageValue(200);
+        worn.set(DataComponents.BASE_COLOR, net.minecraft.world.item.DyeColor.RED);
         SmithingRecipeInput in = new SmithingRecipeInput(new ItemStack(EndItems.MONOLITH_CREST), worn, p.copy());
-        h.assertTrue(bulwark.matches(in, h.getLevel()), "the Monolith's crest, the shield and a plate in a smithing table");
+        h.assertTrue(bulwark.matches(in, h.getLevel()), "the Monolith's crest, a vanilla shield and a plate in a smithing table");
         ItemStack out = bulwark.assemble(in, h.getLevel().registryAccess());
-        h.assertTrue(out.is(EndItems.MONOLITH_BULWARK) && EndPower.get(out) == 20000, "make the Bulwark (keeping the shield's power)");
+        h.assertTrue(out.is(EndItems.MONOLITH_BULWARK) && EndPower.get(out) == EndPower.MAX,
+                "make the Bulwark, at full End Power (the shield's wear doesn't carry over): " + EndPower.get(out));
+        h.assertFalse(out.has(DataComponents.DAMAGE) || out.has(DataComponents.BASE_COLOR), "nor its wear or banner colour, " + out.getComponents());
         h.assertFalse(bulwark.matches(new SmithingRecipeInput(p.copy(), worn, p.copy()), h.getLevel()), "not without the crest");
+        h.assertFalse(bulwark.matches(new SmithingRecipeInput(new ItemStack(EndItems.MONOLITH_CREST), new ItemStack(Items.IRON_INGOT), p.copy()),
+                h.getLevel()), "not without a shield");
+        // the Obsidian Shield is gone: an old save's loads as a vanilla shield
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putString("id", "winterworks:obsidian_shield");
+        tag.putInt("count", 1);
+        ItemStack loaded = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
+        h.assertTrue(loaded.is(Items.SHIELD), "an old save's Obsidian Shield loads as a shield, got " + loaded);
+        h.assertFalse(net.minecraft.core.registries.BuiltInRegistries.ITEM.keySet().contains(Winterworks.id("obsidian_shield")),
+                "the item itself is gone (only its alias is left)");
         h.succeed();
     }
 
@@ -498,13 +504,13 @@ public class EndGearTests implements FabricGameTest {
         Pig pig = h.spawn(EntityType.PIG, new Vec3(3.5, 1, 3.5 + 5.3));
         pig.setNoAi(true);
         DamageSource fromFlank = h.getLevel().damageSources().mobAttack(flank), fromBack = h.getLevel().damageSources().mobAttack(back);
-        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.OBSIDIAN_SHIELD));
+        p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
         p.startUsingItem(InteractionHand.OFF_HAND);
         for (int i = 0; i < 6; i++) {
             p.doTick();
         }
-        h.assertTrue(p.isBlocking(), "blocking with the Obsidian Shield");
-        h.assertFalse(p.isDamageSourceBlocked(fromFlank), "the Obsidian Shield doesn't cover a blow from 117 degrees round");
+        h.assertTrue(p.isBlocking(), "blocking with a vanilla shield");
+        h.assertFalse(p.isDamageSourceBlocked(fromFlank), "a vanilla shield doesn't cover a blow from 117 degrees round");
         p.stopUsingItem();
         p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.MONOLITH_BULWARK));
         p.startUsingItem(InteractionHand.OFF_HAND);
@@ -519,7 +525,7 @@ public class EndGearTests implements FabricGameTest {
         p.setShiftKeyDown(true);
         EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.OFF_HAND);
         h.assertTrue(Math.abs(hp - pig.getHealth() - MonolithBulwarkItem.DAMAGE) < 0.01f,
-                "its shockwave reaches 5.3 blocks (the Obsidian Shield's 4.5 doesn't) and deals 5.1: lost " + (hp - pig.getHealth()));
+                "its shockwave reaches 5.3 blocks (a radius of 6) and deals 5.1: lost " + (hp - pig.getHealth()));
         h.assertTrue(p.getCooldowns().isOnCooldown(EndItems.MONOLITH_BULWARK), "5 s cooldown");
         leave(h, p);
         h.succeed();
@@ -730,7 +736,7 @@ public class EndGearTests implements FabricGameTest {
         ItemStack second = new ItemStack(EndItems.END_GLIDER);
         EndGlider.setCharge(second, EndGlider.MAX_CHARGE - 1000);
         p.getInventory().setItem(7, second);
-        ItemStack wand = new ItemStack(EndItems.MONOLITH_WAND), broken = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        ItemStack wand = new ItemStack(EndItems.MONOLITH_WAND), broken = new ItemStack(EndItems.MONOLITH_BULWARK);
         EndPower.set(wand, 2000);
         EndPower.set(broken, 0);
         p.getInventory().setItem(8, wand);
@@ -760,16 +766,16 @@ public class EndGearTests implements FabricGameTest {
     /** Every End item runs on End Power: no durability, a purple bar, and the old wear is power now. */
     @GameTest(template = EMPTY_STRUCTURE)
     public void everyEndItemRunsOnEndPower(GameTestHelper h) {
-        for (var item : List.of(EndItems.END_GLIDER, EndItems.MONOLITH_WAND, EndItems.OBSIDIAN_SHIELD, EndItems.MONOLITH_BULWARK)) {
+        for (var item : List.of(EndItems.END_GLIDER, EndItems.MONOLITH_WAND, EndItems.MONOLITH_BULWARK)) {
             ItemStack s = new ItemStack(item);
             h.assertTrue(EndPower.is(s) && !s.isDamageableItem(), item + " runs on End Power, not durability");
             h.assertTrue(EndPower.get(s) == EndPower.MAX && s.getItem().getBarWidth(s) == 13, item + " starts full");
             h.assertFalse(saysDepleted(s), item + " isn't Depleted");
         }
         // old saves: durability becomes the same share of power, the glider's old charge carries over
-        ItemStack old = new ItemStack(EndItems.OBSIDIAN_SHIELD);
-        old.set(DataComponents.DAMAGE, 504);   // half of its old 1008
-        h.assertTrue(EndPower.get(old) == EndPower.MAX / 2, "a half-worn old shield has half its power, " + EndPower.get(old));
+        ItemStack old = new ItemStack(EndItems.MONOLITH_BULWARK);
+        old.set(DataComponents.DAMAGE, 840);   // half of its old 1680
+        h.assertTrue(EndPower.get(old) == EndPower.MAX / 2, "a half-worn old Bulwark has half its power, " + EndPower.get(old));
         EndPower.normalize(old);
         h.assertTrue(!old.has(DataComponents.DAMAGE) && old.get(EndEffects.END_POWER) == EndPower.MAX / 2, "and is rewritten as power");
         ItemStack oldWand = new ItemStack(EndItems.MONOLITH_WAND);
@@ -813,7 +819,7 @@ public class EndGearTests implements FabricGameTest {
         Pig pig = h.spawn(EntityType.PIG, new Vec3(3.5, 1, 3.5));
         pig.setNoAi(true);
         ItemStack bulwark = new ItemStack(EndItems.MONOLITH_BULWARK);
-        EndPower.set(bulwark, MonolithBulwarkItem.BULWARK_SHOCKWAVE_COST);
+        EndPower.set(bulwark, MonolithBulwarkItem.SHOCKWAVE_COST);
         p.setItemInHand(InteractionHand.OFF_HAND, bulwark);
         p.setShiftKeyDown(true);
         float hp = pig.getHealth();
@@ -839,8 +845,8 @@ public class EndGearTests implements FabricGameTest {
         h.assertTrue(EndPower.depleted(gl) && g.getMainHandItem() == gl, "flown flat, the glider is Depleted but still in hand");
         h.assertFalse(EndGlider.hangGliding(g) || EndGlider.canHangGlide(g), "and won't carry you");
         leave(h, g);
-        // the Obsidian Shield: a blocked hit empties it (past a new player's spawn invulnerability)
-        ItemStack shield = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        // a fresh Bulwark: a blocked hit empties it (past a new player's spawn invulnerability)
+        ItemStack shield = new ItemStack(EndItems.MONOLITH_BULWARK);
         EndPower.set(shield, 50);
         p.setItemInHand(InteractionHand.OFF_HAND, shield);
         p.startUsingItem(InteractionHand.OFF_HAND);
@@ -852,11 +858,11 @@ public class EndGearTests implements FabricGameTest {
             p.hurt(h.getLevel().damageSources().mobAttack(z), 8f);   // the petrified zombie, still before it
             ItemStack s = p.getOffhandItem();
             if (scaled(h, 8f) >= 3f) {   // (a hit under 3 wears no shield, vanilla's rule)
-                h.assertTrue(s.is(EndItems.OBSIDIAN_SHIELD) && EndPower.depleted(s), "the hit spends its last power: Depleted, kept");
+                h.assertTrue(s.is(EndItems.MONOLITH_BULWARK) && EndPower.depleted(s), "the hit spends its last power: Depleted, kept");
                 h.assertFalse(p.isBlocking(), "and it drops from the guard");
             }
             EndPower.set(s, 0);
-            h.assertFalse(EndItems.OBSIDIAN_SHIELD.use(h.getLevel(), p, InteractionHand.OFF_HAND).getResult().consumesAction(),
+            h.assertFalse(EndItems.MONOLITH_BULWARK.use(h.getLevel(), p, InteractionHand.OFF_HAND).getResult().consumesAction(),
                     "Depleted, it won't rise again");
             z.discard();
             z2.discard();
@@ -874,12 +880,12 @@ public class EndGearTests implements FabricGameTest {
         p.giveExperienceLevels(30);
         var menu = new net.minecraft.world.inventory.AnvilMenu(0, p.getInventory(),
                 net.minecraft.world.inventory.ContainerLevelAccess.NULL);
-        ItemStack broken = new ItemStack(EndItems.OBSIDIAN_SHIELD);
+        ItemStack broken = new ItemStack(EndItems.MONOLITH_BULWARK);
         EndPower.set(broken, 0);
         menu.getSlot(0).set(broken.copy());
         menu.getSlot(1).set(new ItemStack(EndItems.OBSIDIAN_SHARD));
         ItemStack out = menu.getSlot(2).getItem();
-        h.assertTrue(out.is(EndItems.OBSIDIAN_SHIELD) && !EndPower.depleted(out) && EndPower.get(out) == EndPower.MAX / 4,
+        h.assertTrue(out.is(EndItems.MONOLITH_BULWARK) && !EndPower.depleted(out) && EndPower.get(out) == EndPower.MAX / 4,
                 "one shard in an anvil: Depleted no more, a quarter of its power, " + EndPower.get(out));
         h.assertTrue(menu.getCost() == 1, "one level a unit, " + menu.getCost());
         menu.getSlot(1).set(new ItemStack(EndItems.OBSIDIAN_SHARD, 6));
@@ -894,8 +900,7 @@ public class EndGearTests implements FabricGameTest {
         menu.getSlot(1).set(ItemStack.EMPTY);
         // each item's own material
         Object[][] cases = {{EndItems.MONOLITH_BULWARK, EndItems.MONOLITH_PLATE, 0.5f}, {EndItems.MONOLITH_BULWARK, EndItems.OBSIDIAN_SHARD, 0.25f},
-                {EndItems.END_GLIDER, EndItems.ENDERFLY_WING, 0.25f}, {EndItems.MONOLITH_WAND, EndItems.MONOLITH_EYE, 1f},
-                {EndItems.OBSIDIAN_SHIELD, EndItems.MONOLITH_PLATE, 0.5f}};
+                {EndItems.END_GLIDER, EndItems.ENDERFLY_WING, 0.25f}, {EndItems.MONOLITH_WAND, EndItems.MONOLITH_EYE, 1f}};
         for (Object[] c : cases) {
             var item = (net.minecraft.world.item.Item) c[0];
             var mat = (net.minecraft.world.item.Item) c[1];
@@ -929,7 +934,7 @@ public class EndGearTests implements FabricGameTest {
         h.assertTrue(end != null, "the End is loaded");
         Eclipse.stop(level);
         ServerPlayer p = player(h, new Vec3(3.5, 1, 3.5));
-        ItemStack shield = new ItemStack(EndItems.OBSIDIAN_SHIELD), wand = new ItemStack(EndItems.MONOLITH_WAND);
+        ItemStack shield = new ItemStack(EndItems.MONOLITH_BULWARK), wand = new ItemStack(EndItems.MONOLITH_WAND);
         EndPower.set(shield, 1);
         EndPower.set(wand, 1);
         p.getInventory().setItem(3, shield);

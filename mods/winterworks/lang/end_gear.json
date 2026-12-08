@@ -1,9 +1,7 @@
 {
-  "item.winterworks.obsidian_shield": "Obsidian Shield",
-  "item.winterworks.obsidian_shield.tip": "Throws half of every blocked hit back at the attacker",
-  "item.winterworks.obsidian_shield.tip2": "Sneak as you raise it: a knockback shockwave (5 s cooldown)",
   "item.winterworks.monolith_bulwark": "Monolith Bulwark",
   "item.winterworks.monolith_bulwark.tip": "A tower shield: it stops blows from wider round you",
+  "item.winterworks.monolith_bulwark.reflect": "Throws half of every blocked hit back at the attacker",
   "item.winterworks.monolith_bulwark.tip2": "Sneak as you raise it: a mighty shockwave (5 s cooldown)",
   "item.winterworks.monolith_wand": "Monolith Wand",
   "item.winterworks.monolith_wand.tip": "Petrifies a creature in obsidian for 8 s. Bosses resist",
@@ -20,7 +18,6 @@
   "item.winterworks.end_power.depleted": "Depleted",
   "item.winterworks.end_power.depleted2": "Its power is spent: useless until repaired",
   "item.winterworks.end_power.recharge": "Recharges slowly in the End, fast under an eclipse; End Bulbs top it up",
-  "item.winterworks.obsidian_shield.repair": "Repair: Obsidian Shards (+25%) or Monolith Plates (+50%), in an anvil or clicked onto it",
   "item.winterworks.monolith_bulwark.repair": "Repair: Obsidian Shards (+25%) or Monolith Plates (+50%), in an anvil or clicked onto it",
   "item.winterworks.monolith_wand.repair": "Repair: a Monolith Eye (full power), in an anvil or clicked onto it",
   "item.winterworks.end_glider.repair": "Repair: Enderfly Wings (+25% each), in an anvil or clicked onto it",

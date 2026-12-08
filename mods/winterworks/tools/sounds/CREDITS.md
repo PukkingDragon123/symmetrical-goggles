@@ -22,7 +22,7 @@ Rebuild: `python3 mods/winterworks/tools/sounds/build_sounds.py fetch` then `...
 | [A Mirror Explodes](https://bigsoundbank.com/mirror-explodes-s0387.html) (`bsb_0387`) | Joseph Sardin | CC0 1.0 | `block.ancient_ice.burst`, `block.frost_mauler_skull.revive`, `effect.petrified.shatter`, `entity.frost_mauler.explode`, `entity.frost_mauler.wake` |
 | [Air](https://bigsoundbank.com/air-s0138.html) (`bsb_0138`) | Joseph Sardin | CC0 1.0 | `item.snowball_launcher.fire` |
 | [An arrow on a target](https://bigsoundbank.com/an-arrow-on-a-target-s0548.html) (`bsb_0548`) | Joseph Sardin | CC0 1.0 | `entity.mosquito.stab` |
-| [Anvil #1](https://bigsoundbank.com/anvil-1-s3589.html) (`bsb_3589`) | Joseph Sardin | CC0 1.0 | `entity.golden_piglin.hurt`, `item.obsidian_shield.reflect`, `item.obsidian_shield.shockwave`, `item.snowball_launcher.overheat` |
+| [Anvil #1](https://bigsoundbank.com/anvil-1-s3589.html) (`bsb_3589`) | Joseph Sardin | CC0 1.0 | `entity.golden_piglin.hurt`, `item.monolith_bulwark.reflect`, `item.monolith_bulwark.shockwave`, `item.snowball_launcher.overheat` |
 | [Applause #3](https://bigsoundbank.com/applause-3-s1767.html) (`bsb_1767`) | Joseph Sardin | CC0 1.0 | `entity.monolith.clap` |
 | [Apple crunched #1](https://bigsoundbank.com/apple-crunched-1-s1113.html) (`bsb_1113`) | Joseph Sardin | CC0 1.0 | `entity.dragonling.eat` |
 | [Big Branching Fire #1](https://bigsoundbank.com/big-branching-fire-1-s0987.html) (`bsb_0987`) | Joseph Sardin | CC0 1.0 | `block.hexing_table.hex`, `block.meteorite.hum` |
@@ -71,8 +71,8 @@ Rebuild: `python3 mods/winterworks/tools/sounds/build_sounds.py fetch` then `...
 | [Champagne Cork #1](https://bigsoundbank.com/champagne-cork-s0211.html) (`bsb_0211`) | Joseph Sardin | CC0 1.0 | `entity.pot_golem.build` |
 | [Champagne cork #2](https://bigsoundbank.com/champagne-cork-2-s0648.html) (`bsb_0648`) | Joseph Sardin | CC0 1.0 | `block.amber.release`, `entity.pot_golem.build` |
 | [Chattering teeth #2](https://bigsoundbank.com/chattering-teeth-2-s2190.html) (`bsb_2190`) | Joseph Sardin | CC0 1.0 | `entity.player.shiver` |
-| [Cheers, Champagne Flute #1](https://bigsoundbank.com/cheers-champagne-flute-1-s1335.html) (`bsb_1335`) | Joseph Sardin | CC0 1.0 | `effect.recall.teleport`, `entity.ender_dragon.crystal_regrow`, `entity.enderfly.teleport`, `item.fang_dagger.ready`, `item.obsidian_shield.reflect` |
-| [Cheers, red wine glass #1](https://bigsoundbank.com/cheers-red-wine-glass-1-s1328.html) (`bsb_1328`) | Joseph Sardin | CC0 1.0 | `effect.recall.teleport`, `entity.ender_dragon.crystal_regrow`, `entity.enderfly.teleport`, `item.obsidian_shield.reflect` |
+| [Cheers, Champagne Flute #1](https://bigsoundbank.com/cheers-champagne-flute-1-s1335.html) (`bsb_1335`) | Joseph Sardin | CC0 1.0 | `effect.recall.teleport`, `entity.ender_dragon.crystal_regrow`, `entity.enderfly.teleport`, `item.fang_dagger.ready`, `item.monolith_bulwark.reflect` |
+| [Cheers, red wine glass #1](https://bigsoundbank.com/cheers-red-wine-glass-1-s1328.html) (`bsb_1328`) | Joseph Sardin | CC0 1.0 | `effect.recall.teleport`, `entity.ender_dragon.crystal_regrow`, `entity.enderfly.teleport`, `item.monolith_bulwark.reflect` |
 | [Chick 1 (Stuffings)](https://bigsoundbank.com/chick-1-stuffings-s0430.html) (`bsb_0430`) | Joseph Sardin | CC0 1.0 | `entity.dragonling.ambient`, `entity.dragonling.death`, `entity.dragonling.eat`, `entity.dragonling.hatch`, `entity.dragonling.hurt`, `entity.dragonling.roar` |
 | [Chick 2 (Stuffings)](https://bigsoundbank.com/chick-2-stuffings-s0431.html) (`bsb_0431`) | Joseph Sardin | CC0 1.0 | `entity.dragonling.ambient`, `entity.dragonling.death`, `entity.dragonling.hatch`, `entity.dragonling.hurt` |
 | [Chick that chirp](https://bigsoundbank.com/chick-that-chirp-s0672.html) (`bsb_0672`) | Joseph Sardin | CC0 1.0 | `entity.dragonling.ambient`, `entity.dragonling.hurt`, `entity.dragonling.roar` |
@@ -102,7 +102,7 @@ Rebuild: `python3 mods/winterworks/tools/sounds/build_sounds.py fetch` then `...
 | [Drops of water #2](https://bigsoundbank.com/drops-of-water-2-s1385.html) (`bsb_1385`) | Joseph Sardin | CC0 1.0 | `ambient.ice_caves.additions` |
 | [Electric shock](https://bigsoundbank.com/electric-shock-s0134.html) (`bsb_0134`) | Joseph Sardin | CC0 1.0 | `block.booster_rail.boost`, `item.monolith_wand.petrify` |
 | [Eructation](https://bigsoundbank.com/eructation-s1338.html) (`bsb_1338`) | Joseph Sardin | CC0 1.0 | `entity.piglin_witch.burp` |
-| [Fall of Stone](https://bigsoundbank.com/fall-of-stone-s1022.html) (`bsb_1022`) | Joseph Sardin | CC0 1.0 | `effect.petrified.encase`, `effect.petrified.shatter`, `entity.ender_dragon.tower_grow`, `entity.monolith.death`, `entity.monolith.slam`, `entity.obolisk.ambient`, `entity.obolisk.death`, `entity.obolisk.rise`, `entity.obolisk.settle`, `entity.obolisk.slam`, `item.obsidian_shield.shockwave` |
+| [Fall of Stone](https://bigsoundbank.com/fall-of-stone-s1022.html) (`bsb_1022`) | Joseph Sardin | CC0 1.0 | `effect.petrified.encase`, `effect.petrified.shatter`, `entity.ender_dragon.tower_grow`, `entity.monolith.death`, `entity.monolith.slam`, `entity.obolisk.ambient`, `entity.obolisk.death`, `entity.obolisk.rise`, `entity.obolisk.settle`, `entity.obolisk.slam`, `item.monolith_bulwark.shockwave` |
 | [Fermentation airlock #2](https://bigsoundbank.com/fermentation-airlock-2-s3561.html) (`bsb_3561`) | Joseph Sardin | CC0 1.0 | `block.elixir_jar.bubble` |
 | [Fermentation airlock #3](https://bigsoundbank.com/fermentation-airlock-3-s3562.html) (`bsb_3562`) | Joseph Sardin | CC0 1.0 | `block.elixir_jar.bubble` |
 | [Field cricket](https://bigsoundbank.com/field-cricket-s1020.html) (`bsb_1020`) | Joseph Sardin | CC0 1.0 | `block.chorus_cocoon.hatch`, `entity.enderfly.ambient`, `entity.enderfly.dive`, `entity.enderfly.hurt` |
@@ -166,7 +166,7 @@ Rebuild: `python3 mods/winterworks/tools/sounds/build_sounds.py fetch` then `...
 | [Medium chain](https://bigsoundbank.com/medium-chain-s0619.html) (`bsb_0619`) | Joseph Sardin | CC0 1.0 | `block.lift_rail.clank` |
 | [Medium Chain #1](https://bigsoundbank.com/medium-chain-1-s0360.html) (`bsb_0360`) | Joseph Sardin | CC0 1.0 | `entity.minecart.couple` |
 | [Medium chain #2](https://bigsoundbank.com/medium-chain-2-s0361.html) (`bsb_0361`) | Joseph Sardin | CC0 1.0 | `entity.minecart.couple` |
-| [Metal ball, bounce #2](https://bigsoundbank.com/metal-ball-bounce-2-s2243.html) (`bsb_2243`) | Joseph Sardin | CC0 1.0 | `item.obsidian_shield.reflect`, `item.snowball_launcher.overheat` |
+| [Metal ball, bounce #2](https://bigsoundbank.com/metal-ball-bounce-2-s2243.html) (`bsb_2243`) | Joseph Sardin | CC0 1.0 | `item.monolith_bulwark.reflect`, `item.snowball_launcher.overheat` |
 | [Metal grinding](https://bigsoundbank.com/metal-grinding-s0779.html) (`bsb_0779`) | Joseph Sardin | CC0 1.0 | `entity.golden_piglin.groan` |
 | [Mouth Noises #1](https://bigsoundbank.com/mouth-noises-1-s0352.html) (`bsb_0352`) | Joseph Sardin | CC0 1.0 | `entity.polar_bear.munch` |
 | [Music box, C #1](https://bigsoundbank.com/music-box-c-1-s1867.html) (`bsb_1867`) | Joseph Sardin | CC0 1.0 | `block.snow_globe.shake` |
@@ -195,7 +195,7 @@ Rebuild: `python3 mods/winterworks/tools/sounds/build_sounds.py fetch` then `...
 | [Raw carrot crunched #1](https://bigsoundbank.com/raw-carrot-crunched-1-s1594.html) (`bsb_1594`) | Joseph Sardin | CC0 1.0 | `entity.dragonling.eat` |
 | [Scissors](https://bigsoundbank.com/scissors-s0008.html) (`bsb_0008`) | Joseph Sardin | CC0 1.0 | `entity.icebreaker.shear`, `entity.polar_bear.shear` |
 | [Short welds](https://bigsoundbank.com/short-welds-s0952.html) (`bsb_0952`) | Joseph Sardin | CC0 1.0 | `block.booster_rail.boost`, `item.monolith_wand.petrify` |
-| [Shot of shovel](https://bigsoundbank.com/shot-shovel-s1084.html) (`bsb_1084`) | Joseph Sardin | CC0 1.0 | `item.obsidian_shield.reflect` |
+| [Shot of shovel](https://bigsoundbank.com/shot-shovel-s1084.html) (`bsb_1084`) | Joseph Sardin | CC0 1.0 | `item.monolith_bulwark.reflect` |
 | [Sigh by the Mouth](https://bigsoundbank.com/sigh-by-the-mouth-s1405.html) (`bsb_1405`) | Joseph Sardin | CC0 1.0 | `entity.frost_mauler.breath`, `entity.polar_bear.calm`, `item.fang_dagger.tired` |
 | [Sigh by the nose](https://bigsoundbank.com/sigh-by-the-nose-s1404.html) (`bsb_1404`) | Joseph Sardin | CC0 1.0 | `entity.polar_bear.calm`, `entity.pot_golem.sneeze`, `item.fang_dagger.tired` |
 | [Sika deer rut call #1](https://bigsoundbank.com/sika-deer-rut-call-1-s3617.html) (`bsb_3617`) | Joseph Sardin | CC0 1.0 | `entity.frost_mauler.roar` |
@@ -271,7 +271,7 @@ Rebuild: `python3 mods/winterworks/tools/sounds/build_sounds.py fetch` then `...
 | [100 CC0 metal and wood SFX](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) (`oga_rd_metalwood`) | rubberduck | CC0 1.0 | `entity.golden_piglin.death`, `entity.golden_piglin.hurt`, `entity.piglin_witch.rummage` |
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) (`oga_rd_100`) | rubberduck | CC0 1.0 | `entity.pot_golem.crack`, `entity.pot_golem.death`, `entity.pot_golem.hurt`, `entity.pot_golem.repair`, `entity.pot_golem.shatter` |
 | [12 wet towel hitting/falling/punching floor sounds](https://opengameart.org/content/12-wet-towel-hittingfallingpunching-floor-sounds) (`oga_towel`) | qubodup | CC0 1.0 [10] | `entity.icebreaker.death`, `entity.icebreaker.slap`, `entity.icebreaker.step` |
-| [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) (`oga_rd_bang`) | rubberduck | CC0 1.0 | `block.frost_mauler_skull.revive`, `entity.frost_mauler.explode`, `entity.monolith.clap`, `entity.monolith.death`, `entity.monolith.slam`, `entity.pot_golem.beam`, `item.obsidian_shield.shockwave`, `item.snowball_launcher.heavy` |
+| [25 CC0 bang / firework SFX](https://opengameart.org/content/25-cc0-bang-firework-sfx) (`oga_rd_bang`) | rubberduck | CC0 1.0 | `block.frost_mauler_skull.revive`, `entity.frost_mauler.explode`, `entity.monolith.clap`, `entity.monolith.death`, `entity.monolith.slam`, `entity.pot_golem.beam`, `item.monolith_bulwark.shockwave`, `item.snowball_launcher.heavy` |
 | [4 dry snow steps](https://opengameart.org/content/4-dry-snow-steps) (`oga_dry_snow`) | qubodup | CC0 1.0 | `entity.frost_zombie.step`, `entity.icebreaker.slap`, `entity.polar_bear.slam`, `item.snowball_launcher.load` |
 | [40 CC0 water / splash / slime SFX](https://opengameart.org/content/40-cc0-water-splash-slime-sfx) (`oga_rd_water`) | rubberduck | CC0 1.0 | `entity.icebreaker.splash`, `entity.piglin_witch.drink`, `entity.polar_bear.munch`, `entity.pot_golem.death`, `entity.pot_golem.hurt`, `entity.pot_golem.step`, `item.blood.splash`, `item.elixir.drink` |
 | [42 Snow and Gravel Footsteps (recorded by Corsica_S, cut by qubodup)](https://opengameart.org/content/42-snow-and-gravel-footsteps) (`oga_snow42`) | qubodup / Corsica_S | CC0 1.0 [11] | `block.ancient_ice.fall`, `block.ancient_ice.step`, `entity.frost_mauler.step`, `entity.frost_zombie.step` |
@@ -496,8 +496,8 @@ Notes:
 | `item.end_glider.flap` | 3 | bsb_1788, bsb_2891, bsb_2893 | noise, whoosh |
 | `item.end_glider.jet` | 3 | bsb_0930 | noise, tone |
 | `item.end_glider.boost` | 2 | bsb_0930, bsb_1796, bsb_1801 | thump, whoosh |
-| `item.obsidian_shield.reflect` | 3 | bsb_1084, bsb_1328, bsb_1335, bsb_2243, bsb_3589 | noise, thump |
-| `item.obsidian_shield.shockwave` | 2 | bsb_1022, bsb_3589, oga_rd_bang | thump, whoosh |
+| `item.monolith_bulwark.reflect` | 3 | bsb_1084, bsb_1328, bsb_1335, bsb_2243, bsb_3589 | noise, thump |
+| `item.monolith_bulwark.shockwave` | 2 | bsb_1022, bsb_3589, oga_rd_bang | thump, whoosh |
 | `item.monolith_wand.petrify` | 3 | bsb_0134, bsb_0952, bsb_2205, bsb_2206, bsb_2207 | chime, tone |
 | `effect.petrified.encase` | 3 | bsb_0580, bsb_1022, bsb_2205, bsb_2206, bsb_2207 | crackle, thump |
 | `effect.petrified.shatter` | 3 | bsb_0148, bsb_0387, bsb_1022, bsb_1643, bsb_1645, bsb_1647, oga_rd_break | thump |

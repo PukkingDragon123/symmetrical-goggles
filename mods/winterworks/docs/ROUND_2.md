@@ -29,8 +29,9 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
   detail or fur; cubes may be rotated (any axis, any angle) to build beautiful advanced shapes; no odd stacked slabs
   or "stairs" of parts. Every texel shaded with intent (light from above, shaded undersides, edge highlights, fur
   strands, scales, scars). Eyes are painted flat on the face, never a separate eye block sticking out, unless this
-  file says otherwise. Item icons are 32 x 32 in Mojang's item style (section 10) and block sprites 16 x 16: clean silhouette, **never a black outline** (outline pixels
-  are a darker shade of the item's own colour), top-left light, no blur, no anti-aliasing, no noise soup.
+  file says otherwise. Item icons are 16 x 16, drawn to vanilla's measured item conventions (section 12, docs/ICON_STYLE.md), and block
+  sprites 16 x 16: clean silhouette, **never a black outline** (outline pixels are a darker shade of the item's own
+  colour), top-left light, no blur, no anti-aliasing, no noise soup.
 * Efficiency is a user requirement: nothing scans big areas each tick; heavy logic only near players; cache.
 * Registries: add what you need in the registry class of your area. If you touch a shared file
   (`winterworks.mixins.json`, tags, `tools/gen_data.py` areas, lang), add your lines without disturbing others'.
@@ -64,13 +65,14 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
 4. **Our icons (round 3; what the user meant by 3).** The user's final rules: "higher res, more detailed, and don't copy
    Minecraft 1:1"; recolour vanilla only for true variants ("just boats"); "some items can use 3D models, like most
    blocks and cores"; "NO black outline"; creature drops "based a lot more on the real models and animals". So:
-   * **32 x 32 original icons** for every 2D Winterworks item (21 of them, `examples/src/winterworks_icons32.py`): lowpix
+   * (Superseded twice: by section 10's 32 x 32 icons, then by section 12's 16 x 16 ones.) **32 x 32 original icons**
+     for every 2D Winterworks item (21 of them, the since-removed `winterworks_icons32.py`): lowpix
      sprite specs (shapes, hue-shifted material ramps, form-following strokes, the outline in a darker shade of the local
      colour) with hand pixels for details, and a rim pass that keeps every outline above ~22 % value. Creature drops come
      from our own mobs' models and colours: the Enderfly's lavender wing, the Icebreaker's pale spiral horn, the Frost
      Mauler's ivory fang. The fur armour is our own design (thick white fur with bone toggles and leather straps),
      not vanilla armour recoloured.
-     docs/screenshots/icons32_sample.png is the approved sample.
+     (Its screenshots were replaced by section 12's docs/screenshots/icons_mc_*.png.)
    * **Recoloured variants only for the Amberwood wood set** (vanilla's oak set in another wood): the boat, chest boat,
      sign, hanging sign and door icons and the door and trapdoor block textures, recoloured by vanilla's own
      `paletted_permutations` atlas source as the atlas is built (a palette key of vanilla colour values and our palette
@@ -87,7 +89,7 @@ FIXES_0_4.md, HEXES_UPDATE.md, docs/MINECRAFT.md.
    * Not ours: the elixirs (their owner restores their first design), weapon icons, the javelin, spearhead and Gilded
      Binding. `tools/data_icons.py` writes our atlas entries and item models last in gen_data.py, keeping every other
      area's atlas sources; the older art scripts still draw their old icons for their previews but no longer write them.
-     In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/mod_icons_*.png.
+     In game: `-Dwinterworks.modiconshots=true` (client.icons.ModIconShots) -> docs/screenshots/icons_mc_*.png (section 12).
 
 ## 2. 3D weapons (owner: WEAPONS)
 
@@ -189,7 +191,8 @@ motion when harvesting, idle preening, a threat display with the arms spread. Up
   Minecraft pixel-art feel (never 1:1 copies of vanilla icons). Only true wood-set variants (boat, chest boat, sign,
   hanging sign, door, trapdoor) are vanilla recolours. Blocks and block-like items (cores, skulls, eggs) show their 3D
   models in the inventory.
-* The Obsidian Shield and the Obolisk go back to their old high-resolution models.
+* The Obsidian Shield and the Obolisk go back to their old high-resolution models. (The Obsidian Shield was later
+  removed: section 13.)
 * The Netherite Spear duplicated a vanilla item: it becomes the **Withered Javelin** (the user's later design, which
   replaces the "Withered Glaive"): see FIXES_0_4.md "The Withered Javelin".
 * The Monolith keeps its pillar concept, but with the old model's detail and a strong aura.
@@ -221,6 +224,9 @@ style. Weapons etc. use 3D models. No slop, no lazy."
 
 ## 10. Round 5: 32 x 32 icons in Mojang's item style (owner: ICONS)
 
+**Superseded by section 12** (the user: "the resolution doesn't match Minecraft"): the 32 x 32 script and its painter
+are removed, and every icon below is now 16 x 16. Kept as history.
+
 The user on the 16 x 16 icons: "items still look very weird, a little higher res and Mojang style; this feels like a
 3-year-old drew it." Every 2D item icon is redrawn at **32 x 32**, with the craft of Mojang's item artists (vanilla 1.21
 was studied for technique only; no vanilla pixel is copied or shipped).
@@ -241,8 +247,7 @@ was studied for technique only; no vanilla pixel is copied or shipped).
 * **Kept from section 9**: weapons, shields, the launcher, the glider and the elixirs draw their 3D models in slots.
 * Tests: tests/test_winterworks_icons.py (`Icons32Test`: every item texture 32 px wide outside the list above, the
   recipes match the committed textures and .mcmeta, hard alpha, at most 36 colours, no black or near-black outline, no
-  single-pixel speckle, no randomness). Screenshots: docs/screenshots/icons32_*.png (`-Dwinterworks.modiconshots=true`,
-  client.icons.ModIconShots; ours beside vanilla's at GUI scale 2, where a 32 x 32 icon is drawn pixel for pixel).
+  single-pixel speckle, no randomness). Screenshots: replaced by section 12's docs/screenshots/icons_mc_*.png.
 
 ## 11. Round 5: blocks (owner: BLOCKS)
 
@@ -253,3 +258,72 @@ was studied for technique only; no vanilla pixel is copied or shipped).
   Cocoon's 3D model. Second pass (user feedback): fleshy, veined, softly glowing chorus (the cocoon and the chorus
   blocks). Every item icon is left to the icons owner. Sheets: docs/screenshots/blocks16_*.png (in game:
   `-Dwinterworks.blockwallshots=true`).
+
+## 12. Round 6: 16 x 16 icons drawn to vanilla's measured conventions (owner: ICONS)
+
+The user on the 32 x 32 icons: "The resolution doesn't match Minecraft. Make the items exactly Minecraft art style, do
+research, and make the icons textured like real Minecraft icons." (The 16 x 16 set before them was "drawn by a
+3-year-old": flat fills inside an outline, generic shapes.)
+
+* **Research first**: about 60 vanilla 1.21.1 items measured (colours, fill, outline, light, texture, angle) plus the
+  Minecraft Wiki on JAPPA's texture update, Faithful's guidelines and Lospec on selective outlines. The numbers and
+  the rules they give are in docs/ICON_STYLE.md. Vanilla is studied for technique only; no Mojang pixel is copied.
+* **How they are drawn**: `examples/src/winterworks_icons16.py`, every icon by hand as sixteen strings of sixteen tone
+  letters (`examples/src/icon16_kit.py`: hue-shifted ramps, `draw`, the measuring `metrics` and `problems`). Each is
+  studied beside its vanilla counterparts at 1x and 8x (`--compare`, `STUDIED`): the bone beside the bone, the ram horn
+  beside the goat horn, the books on vanilla's book silhouette, the Soul Bull armour beside the horse armour, the flasks
+  beside the potion. The 32 x 32 script and its painter are removed. (Section 13 then made the books and the Wither
+  Bone vanilla's own recoloured, redrew the End Bulb, and removed the Soul Bull armour and the Obsidian Shield.)
+* **Which icons**: the same 44 textures as section 10 (the books keep their 8-frame emblem glow; the 3D weapons', the
+  glider's and the elixirs' textures stay their particles and fallbacks, their slots show the models; the Amberwood
+  wood set stays vanilla's oak recoloured; block items show their blocks).
+* **Tests**: tests/test_winterworks_icons.py `Icons16Test`: every item texture 16 px wide, every frame passes
+  ICON_STYLE.md's rules (books and flasks excused only what vanilla's books and bottles break), colour counts in
+  vanilla's range, no near-black outline, at most two single-pixel specks, the drawings match the committed textures
+  and .mcmeta, no randomness, and the rules still pass most of the vanilla study set.
+* **Screenshots**: docs/screenshots/icons_mc_sample.png (the approved first eight), icons_mc_pairs_*.png (ours beside
+  vanilla's in a chest at GUI scale 3) and icons_mc_tab_*.png (the creative tabs); `-Dwinterworks.modiconshots=true`,
+  client.icons.ModIconShots.
+
+## 13. Round 7: vanilla's books and bone recoloured, a stranger End Bulb, two items removed (owner: ICONS)
+
+The user on section 12's set: "the art style is good", but:
+
+* **The books**: "copy the book 1:1, just change the texture and look a little." The cursed and hexed books are now
+  vanilla's enchanted book itself, recoloured by the game as it builds its atlas (the `paletted_permutations` source in
+  `assets/minecraft/atlases/blocks.json`, the way the Amberwood boat and sign items are vanilla's oak): the shape is
+  exactly vanilla's and no Mojang pixel ships, only palette strips (`textures/palette/icons/book_*`). Each kind has its
+  own cover and ribbon: the cursed book violet with a teal ribbon and silver clasp, the cursed book of a sin crimson
+  with gold, the Lesser Hex deep blue, the Sin Hex rust red, a hidden hex slate grey. On the clear right of the cover
+  each wears one small emblem of ours as layer1 (`textures/item/icon_marks/<book>.png`, 5-8 pixels: a soul flame, a
+  gold drop, the hex ring round its eye, a flame, a shut eye) whose glow breathes over 8 frames (an .mcmeta strip,
+  3 ticks a frame). The emblems are drawn in `examples/src/winterworks_icons16.py` (`EMBLEMS`), the palettes, models
+  and atlas entries written by `examples/src/winterworks_vanilla_icons.py` (tools/data_icons.py). The enchanted glint
+  is vanilla's.
+* **The Wither Bone**: vanilla's bone recoloured the same way into charred black-greys (`palette/icons/bone_withered`:
+  luma 53 to 154, never black, the bone's shading order kept), with a tiny soul crack of ours across its shaft in
+  soul-fire teal (`icon_marks/wither_bone`, three pixels).
+* **The End Bulb**: "more unique and weird, like a flower". Redrawn as a strange End flower bud: pale lilac petals
+  curling half open round a glowing gold pollen core (a few grains drifting off it), on a short twisted grey stem, in
+  the End Bloom's own violet, gold and stem grey, so it reads as the bloom's picked head. It has no 3D model (a plain
+  generated item), and the End Bloom's art already matches it, so nothing else changed.
+* **The Soul Bull armour is removed**: Iron, Golden and Diamond Soul Bull Armor (items, recipes, icons, models, lang,
+  `examples/src/soul_bull_armor_icons.py`, tests and shots). The bull wears vanilla's iron, golden and diamond horse
+  armour (armour 5, 7, 11), drawn with the same worn-armour textures as before. Old saves' pieces load as the matching
+  horse armour (registry aliases in `soulbull.SoulBullFeature`; GameTest `SoulBullTests`).
+* **The Obsidian Shield is removed**: its item, recipes (shards and iron, shards and plates), 3D model and textures,
+  renderer, End Power hooks, lang, the example spec and its outputs, its screenshots, tests and docs. Old saves'
+  shields load as vanilla shields (`obsidian_shield` is an alias of `minecraft:shield`). The **Monolith Bulwark** is now
+  made in a smithing table from a vanilla shield (base) with the Monolith Crest (template) and a Monolith Plate
+  (addition), and starts at full End Power (the shield's wear and banner don't carry over, `mixin.endgear.EndGearSmithingMixin`; its enchantments do). It
+  keeps everything it had: half of every blocked hit thrown back, the wider arc, its shockwave, End Power, and its
+  repairs with Obsidian Shards (+25%) and Monolith Plates (+50%); `endgear.MonolithBulwarkItem` holds what the shield's
+  class used to, `client.endgear.MonolithBulwarkRenderer` draws it, and the shield's sounds are now the Bulwark's
+  (`item.monolith_bulwark.reflect`, `.shockwave`). GameTests: `EndGearTests` (the Bulwark's reflection, shockwave,
+  arc, End Power, repairs and the new smithing recipe with the alias).
+* **Tests**: tests/test_winterworks_icons.py `VanillaIconsTest` (what is recoloured, each book's own cover and animated
+  emblem, the charred bone, the marks folder holding only what the script draws; no near-black edge on any recoloured
+  icon). 34 icons are drawn now; only the four flasks are excused any rule.
+* **Screenshots**: docs/screenshots/icons_mc_pairs_*.png again (ours beside vanilla's in a chest at GUI scale 3: the
+  books beside the enchanted book, the Wither Bone beside the bone, the End Bulb beside the chorus fruit) and
+  docs/screenshots/icons_mc_end_bulb.png (the End Bulb close up).

@@ -6038,7 +6038,7 @@
     {"synth": "thump", "d": 0.4, "f": 90, "f1": 45, "gain": -8}
    ]}
   ]},
-  "item.obsidian_shield.reflect": {"group": "obsidian_shield", "name": "reflect", "subtitle": "Shield reflects", "variants": [
+  "item.monolith_bulwark.reflect": {"group": "monolith_bulwark", "name": "reflect", "subtitle": "Shield reflects", "variants": [
    {"fx": [{"t": "reverb", "rt": 0.9, "mix": 0.18, "lp": 7000}], "len": 1.0, "lenfade": 0.3, "layers": [
     {"src": "bsb_3589", "t": 0.12, "d": 0.7, "pitch": 0.7},
     {"src": "bsb_1328", "t": 0.03, "d": 0.4, "pitch": 0.5, "gain": -4},
@@ -6061,7 +6061,7 @@
     {"synth": "thump", "d": 0.3, "f": 120, "f1": 60, "gain": -8}
    ]}
   ]},
-  "item.obsidian_shield.shockwave": {"group": "obsidian_shield", "name": "shockwave", "subtitle": "Shield shockwave", "entry": {"attenuation_distance": 32}, "variants": [
+  "item.monolith_bulwark.shockwave": {"group": "monolith_bulwark", "name": "shockwave", "subtitle": "Shield shockwave", "entry": {"attenuation_distance": 32}, "variants": [
    {"fx": [{"t": "reverb", "rt": 1.6, "mix": 0.22, "lp": 5000}], "len": 2.0, "lenfade": 0.6, "layers": [
     {"synth": "thump", "d": 1.2, "f": 75, "f1": 28, "click": 0.3},
     {"src": "oga_rd_bang/cannon_01.ogg", "pitch": 0.6, "gain": -4},
