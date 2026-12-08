@@ -27,7 +27,7 @@ models/block:
     eagle_egg_1..4.json (the eggs on the ground), eagle_nest.json,
     eagle_nest_eggs_<count>_<stage>.json (count 1-4, stage 0-2: the eggs in a nest)
 textures/item: eagle_feather, eagle_egg, eagle_nest, falconers_glove (16 x 16 icons, docs/ICON_STYLE.md),
-    falconers_glove_gauntlet (the worn gauntlet's texture)
+textures/item/worn: falconers_glove_gauntlet (the worn gauntlet's 64 x 64 model texture, kept out of the icon folder)
 models/item: falconers_glove_gauntlet.json and falconers_glove_gauntlet_left.json (the gauntlet as worn on either arm)
 """
 from __future__ import annotations
@@ -37,6 +37,7 @@ import json
 import math
 import random
 import sys
+import zlib
 from pathlib import Path
 
 from PIL import Image
@@ -430,56 +431,31 @@ FEATHER_PAL = {"a": "#3f2a20", "b": "#5a3c2a", "c": "#6e4b36", "d": "#80583f", "
                "q": "#b6a07c", "v": "#b3a999", "w": "#d9d2c5", "W": "#f2eee5"}
 
 # The Falconer's Glove: an upright leather falconry gauntlet as a vanilla leather piece (the gauntlet's palette, GPAL).
-def glove_rows():
-    """A blocky gloved forearm standing upright, fist up, like the player's arm cube seen from the front left: the lit
-    front face, the shaded outer side and the knuckle end on top. A leather glove over the fist, a dark strap with a
-    rivet and a brass buckle at the wrist, the stitched sleeve and its darker rolled band below, a cord from the buckle
-    and a small tassel of a white and a brown feather on the outer side. Outlined in the leather's own dark brown."""
-    fill = {}
-    # the knuckle end (top face), receding up and right
-    for y, x0, row in ((1, 6, "888877"), (2, 5, "888887"), (3, 4, "888888")):
-        for k, c in enumerate(row):
-            fill[(x0 + k, y)] = c
-    # the front face, x 3..8: fist, strap and buckle, sleeve, stitched seam, rolled band
-    front = ["766666",
-             "766666",
-             "766666",
-             "766665",
-             "555554",
-             "2b2b2d",
-             "766cdd",
-             "765554",
-             "T5T5T4",
-             "444443",
-             "333332"]
-    for j, row in enumerate(front):
-        for k, c in enumerate(row):
-            fill[(3 + k, 4 + j)] = c
-    for (x, y), c in {(6, 8): "a", (7, 8): "b", (8, 8): "c", (6, 9): "b", (7, 9): "2", (8, 9): "d"}.items():
-        fill[(x, y)] = c                                        # the buckle frame over the strap
-    # the outer side, x 9..11, shaded; its rows rise one per column
-    side = {4: "5", 5: "4", 6: "4", 7: "4", 8: "3", 9: "1", 10: "4", 11: "3", 12: "t", 13: "2"}
-    for k in range(3):
-        for r, c in side.items():
-            y = r - k
-            if y >= 4 - k and (9 + k, y) not in fill:
-                fill[(9 + k, y)] = c
-    # the tassel: a cord from the buckle, a white and a brown feather hanging on the outer side
-    tassel = {(9, 10): "C", (10, 10): "D", (11, 10): "C",
-              (12, 10): "W", (12, 11): "w", (13, 12): "w", (13, 13): "x", (14, 14): "y",
-              (11, 12): "h", (11, 13): "g", (12, 14): "x"}
-    fill.update(tassel)
-    g = [["."] * 16 for _ in range(16)]
-    for (x, y), c in fill.items():
-        g[y][x] = c
-    feathers = set("Wwxyhgf")
-    for (x, y) in list(fill):                                   # colour edges, never black
-        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            nx, ny = x + dx, y + dy
-            if 0 <= nx < 16 and 0 <= ny < 16 and g[ny][nx] == ".":
-                c = fill[(x, y)]
-                g[ny][nx] = ("y" if c in "Wwxy" else "f") if c in feathers else "1"
-    return ["".join(r) for r in g]
+# The Falconer's Glove icon: a gloved fist seen from the front, in vanilla item style (docs/ICON_STYLE.md, checked with
+# examples/src/icon16_kit.py): four curled fingers lit on their left with worn knuckles, the thumb across them, a dark
+# strap with a brass rivet and buckle, a flared cuff with a stitched seam over a darker rolled band, and a small brown
+# feather tassel with a pale tip tied to the buckle. Light from the top left; the silhouette in the leather's own tones,
+# lighter on the lit side, never black. Leather ramp 0-5 (icon16_kit.ramp("#56301d", "#e0a06a", 6, shift=8)), brass
+# e-i, feather m-o and x.
+GLOVE_ICON = ["................",
+              "................",
+              "......2222......",
+              "....22535321....",
+              "...2534242530...",
+              "...2424242420...",
+              "...1313131310...",
+              ".245544432310...",
+              ".234333321210...",
+              "..12111112320...",
+              "...1221gih110...",
+              "...01h11g1e10f..",
+              "..24444443332.o.",
+              "..23442442441onm",
+              ".221111111110nnm",
+              "..............x."]
+GLOVE_ICON_PAL = {"0": "#56301d", "1": "#71442d", "2": "#8c593c", "3": "#a67149", "4": "#c28958", "5": "#e0a06a",
+                  "e": "#6e4c18", "f": "#947140", "g": "#b59c65", "h": "#d7c88e", "i": "#fff3b8",
+                  "m": "#4c3226", "n": "#694838", "o": "#866148", "x": "#b9adb2"}
 
 
 EGG_PAL = {"A": "#8c7758", "B": "#ad9874", "C": "#cbb892", "D": "#e2d4b0", "E": "#f2e9d0", "F": "#fffaec",
@@ -535,7 +511,7 @@ NEST = ["................",
 
 def icons():
     return {"eagle_feather": draw(FEATHER, FEATHER_PAL), "eagle_egg": draw(egg_icon_rows(), EGG_PAL),
-            "eagle_nest": draw(NEST, NEST_PAL), "falconers_glove": draw(glove_rows(), GPAL)}
+            "eagle_nest": draw(NEST, NEST_PAL), "falconers_glove": draw(GLOVE_ICON, GLOVE_ICON_PAL)}
 
 
 # ---------------------------------------------------------------------------------------------------------- the gauntlet
@@ -550,53 +526,343 @@ def icons():
 # on the outer side of either arm. A 32 x 32 texture at one texel a pixel (uvs are in sixteenths of it, so a texel is
 # half a uv unit), every face its own region.
 LEATHER = ["#2f1d12", "#3f2819", "#4a2e1d", "#5e3b25", "#70462c", "#815133", "#93603d", "#a6714a", "#bf8a5c"]
+BRASS = ["#4f3812", "#7d5c22", "#ab8636", "#d4b257", "#f1dc93", "#fff6d6"]
 GPAL = {str(i): c for i, c in enumerate(LEATHER)}
-GPAL.update({"T": "#dcbb86", "t": "#a98a5e",                                      # waxed thread, lit and shaded
-             "a": "#f0dc98", "b": "#d4b25e", "c": "#9c7a36", "d": "#6e5422",       # brass, light to dark
-             "k": "#c9a173",                                                      # a talon scratch, scuffed pale
-             "W": "#fffdf6", "w": "#f4f0e6", "x": "#cfc8bb", "y": "#9e978b",       # white feather
-             "f": "#2e1f19", "g": "#4a3226", "h": "#6e4b36",                       # brown feather
-             "C": "#c8a46e", "D": "#8c6a42"})                                      # cord
-# Every face's art: rows top to bottom, u left to right as the face's uv runs. Sleeve sides: u runs along the arm
-# (east: the elbow end at u = 0; west: the hand end at u = 0), v down from the arm's front.
-GART = {
-    # the sleeve over the hand: broad leather, a dashed seam along the middle of each side, the knuckle end worn pale
-    "hand_east": ["66667", "55567", "TT5TT", "44555", "33344"],
-    "hand_west": ["76666", "76555", "TT5TT", "55544", "44333"],
-    "hand_up": ["66666", "66666", "66666", "66666", "66666"],
-    # the palm side: a seam along the arm
-    "hand_down": ["44T44", "44T44", "44444", "44T44", "33T43"],
-    # the fist: a broad worn patch over the knuckles, a crease under them
-    "hand_end": ["66766", "67776", "55555", "44444", "33333"],
-    # the quilted perch pad: a darker welt round the edge, a broad top with one quilting crease, a scuff and two talon
-    # scratches; its stitching runs along the lit top edge of each side
-    "pad_top": ["555555", "566665", "565565", "56kk75", "555555"],
-    "pad_north": ["7TT7TT", "455554"], "pad_south": ["TT7TT7", "455554"],
-    "pad_east": ["7TT7T", "44544"], "pad_west": ["T7TT7", "44544"],
-    # the rolled cuff band, darker, a lit roll at its edge, a dashed stitch line round it
-    "cuff_up": ["666666", "TT5TT5", "333333"],
-    "cuff_down": ["555555", "TT4TT4", "222222"],
-    "cuff_east": ["535", "5T3", "5T3", "535", "5T3", "5T3"],
-    "cuff_west": ["535", "3T5", "3T5", "535", "3T5", "3T5"],
-    "cuff_ring": ["444444", "433334", "432234", "432234", "433334", "333333"],
-    "welt_ring": ["444444", "4....3", "4....3", "4....3", "4....3", "333333"],
-    # the strap, riveted
-    "strap_east": ["32", "22", "bc", "22", "21"], "strap_west": ["23", "22", "cb", "22", "12"],
-    "strap_down": ["2b22b", "22222"],
-    # the brass buckle: a lit frame, the prong over the strap
-    "buckle": ["aab", "bcd", "bdd"],
-    "cord": ["CC", "DC"],
-    # the tassel, u from the tie to the tip: a white tail feather, a dark flight feather with a pale tip, a short one
-    "feather_a": ["CxwwwwW", "Dyxxwwx"],
-    "feather_b": ["Chhghxw", "Dgfgfyx"],
-    "feather_c": ["Chghg", "Dgfgf"],
-}
-# texel regions (x, y) of each face's art in the texture (sizes from the art)
-GT = {"hand_east": (0, 0), "hand_west": (5, 0), "hand_up": (10, 0), "hand_down": (15, 0), "hand_end": (20, 0),
-      "buckle": (26, 0), "cord": (29, 0), "strap_east": (26, 4), "strap_west": (28, 4), "strap_down": (25, 10),
-      "pad_top": (0, 6), "pad_north": (6, 6), "pad_south": (6, 8), "pad_east": (12, 6), "pad_west": (12, 8),
-      "cuff_up": (0, 12), "cuff_down": (6, 12), "cuff_east": (12, 12), "cuff_west": (16, 12),
-      "cuff_ring": (0, 18), "welt_ring": (6, 18), "feather_a": (12, 18), "feather_b": (12, 20), "feather_c": (12, 22)}
+GPAL.update({"T": "#c9a878", "t": "#a3855a",                                      # waxed thread, lit and shaded
+             "a": BRASS[5], "b": BRASS[4], "c": BRASS[3], "d": BRASS[2], "e": BRASS[1], "z": BRASS[0],   # brass
+             "W": "#fffdf6", "w": "#f1ede3", "x": "#d3ccbf", "y": "#a39c90",       # white feather
+             "f": "#2b1d17", "g": "#46302a", "h": "#6b4a37", "s": "#b8a07e",       # brown feather and its shaft
+             "C": "#d1ae78", "D": "#9b7748", "E": "#6a4e2e"})                      # cord
+GS = 2                                    # texels per pixel on the worn gauntlet
+GTEX = 64                                 # its texture size
+
+
+class Face:
+    """A face's art as a grid of palette keys; leather tones are the digits 0-8."""
+
+    def __init__(self, w, h, tone=5):
+        self.w, self.h = w, h
+        self.g = [[str(tone)] * w for _ in range(h)]
+
+    def get(self, x, y):
+        return self.g[y][x] if 0 <= x < self.w and 0 <= y < self.h else None
+
+    def set(self, x, y, k):
+        if 0 <= x < self.w and 0 <= y < self.h:
+            self.g[y][x] = k
+
+    def shift(self, x, y, d):
+        k = self.get(x, y)
+        if k is not None and k.isdigit():
+            self.g[y][x] = str(max(0, min(len(LEATHER) - 1, int(k) + d)))
+
+    def rows(self):
+        return ["".join(r) for r in self.g]
+
+    # --------------------------------------------------------------- leather modelling
+    def grain(self, salt, every=(4, 3), p=0.4):
+        """Leather grain: short, sparse dark creases on a staggered lattice, each with a lit texel over its left end."""
+        p *= 0.5
+        cw, ch = every
+        for r in range(-1, self.h // ch + 2):
+            for c in range(-1, self.w // cw + 2):
+                if _hh(salt, r, c) > p:
+                    continue
+                x = c * cw + (r % 2) * (cw // 2) + int(_hh(salt, r, c, "x") * (cw - 1))
+                y = r * ch + int(_hh(salt, r, c, "y") * ch)
+                self.shift(x, y, -1)
+                self.shift(x + 1, y, -1)
+                self.shift(x, y - 1, 1)
+
+    def vgrad(self, top=1, bottom=-1, n=2):
+        for y in range(self.h):
+            d = top if y < n else bottom if y >= self.h - n else 0
+            for x in range(self.w):
+                self.shift(x, y, d)
+
+    def wear(self, top=True, left=True, bottom=False, right=False, d=1):
+        """Worn, lighter edges (corners twice)."""
+        for x in range(self.w):
+            if top:
+                self.shift(x, 0, d)
+            if bottom:
+                self.shift(x, self.h - 1, d)
+        for y in range(self.h):
+            if left:
+                self.shift(0, y, d)
+            if right:
+                self.shift(self.w - 1, y, d)
+
+    def seam_h(self, y, x0=0, x1=None, stitch=(2, 1)):
+        """A stitched seam along a row: a dark groove with a lit lip under it and stitches over it."""
+        x1 = self.w if x1 is None else x1
+        on, off = stitch
+        for x in range(x0, x1):
+            self.shift(x, y, -2)
+            self.shift(x, y + 1, 1)
+            if (x - x0) % (on + off) < on:
+                self.set(x, y - 1, "t")
+
+    def seam_v(self, x, y0=0, y1=None, stitch=(2, 1)):
+        y1 = self.h if y1 is None else y1
+        on, off = stitch
+        for y in range(y0, y1):
+            self.shift(x, y, -2)
+            self.shift(x + 1, y, 1)
+            if (y - y0) % (on + off) < on:
+                self.set(x - 1, y, "t")
+
+    def crease_v(self, x, wobble=(0, 0, 1, 1, 0)):
+        """A wrist crease across the arm: a dark fold with a lit ridge beside it, wavering a texel."""
+        for y in range(self.h):
+            xx = x + wobble[y % len(wobble)]
+            self.shift(xx, y, -2)
+            self.shift(xx - 1, y, 1)
+
+    def crease_h(self, y, wobble=(0, 0, 1, 1, 0)):
+        for x in range(self.w):
+            yy = y + wobble[x % len(wobble)]
+            self.shift(x, yy, -2)
+            self.shift(x, yy - 1, 1)
+
+    def rivet(self, x, y):
+        for (dx, dy), k in {(0, 0): "a", (1, 0): "c", (0, 1): "d", (1, 1): "e"}.items():
+            self.set(x + dx, y + dy, k)
+
+    def scratch(self, pts):
+        """A talon scratch: a dark gouge with a scuffed, lighter lip along its upper side."""
+        for x, y in pts:
+            self.set(x, y, "3")
+            self.shift(x, y - 1, 1)
+
+
+def _hh(*k):
+    return (zlib.crc32("/".join(map(str, k)).encode()) & 0xFFFF) / 0xFFFF
+
+
+def hand_side(east):
+    """A sleeve side, 5 x 5 px: u along the arm (east: elbow end at u = 0), v down from the pad. The pad hides the top
+    row; under it a band of shadow, a stitched seam along the middle, a wrist crease by the strap, a worn knuckle end."""
+    f = Face(10, 10, 5)
+    f.grain("hand_side", p=0.3)
+    for x in range(10):
+        f.shift(x, 2, -2)
+        f.shift(x, 3, -1)
+    f.vgrad(0, -1, 2)
+    f.seam_h(6, 0, 10, stitch=(2, 2))
+    f.crease_v(6, (0, 0, 0, 1, 1, 1, 0, 0, 0, 0))
+    for y in range(10):
+        f.shift(9, y, 1)
+    if not east:
+        f.g = [r[::-1] for r in f.g]
+    return f
+
+
+def hand_down():
+    """The palm side: a stitched seam along the arm, two palm creases, grain."""
+    f = Face(10, 10, 4)
+    f.grain("palm")
+    f.seam_v(5, 0, 10)
+    f.crease_h(3, (0, 1, 1, 0, 0))
+    f.crease_h(7, (0, 0, 1, 1, 0))
+    return f
+
+
+def hand_end():
+    """The fist: four scuffed knuckles under the pad, a crease under them, the fingers' ends below."""
+    f = Face(10, 10, 5)
+    f.grain("fist", p=0.3)
+    for k in range(4):
+        x0 = 1 + k * 2
+        f.shift(x0, 2, 3)
+        f.shift(x0 + 1, 2, 2)
+        f.shift(x0, 3, 1)
+        f.shift(x0 + 1, 3, 0)
+        f.shift(x0 + 1, 4, -1)
+    f.crease_h(5, (0, 0, 0, 0, 0))
+    for k in range(1, 4):
+        for y in range(6, 10):
+            f.shift(k * 2 + 1, y, -1)
+    f.vgrad(0, -1, 2)
+    for x in range(10):
+        f.shift(x, 0, -2)
+        f.shift(x, 1, -1)
+    f.wear(top=False, left=True, right=True)
+    return f
+
+
+def pad_top():
+    """The quilted perch block: three padded channels stitched down along the arm, each cushion modelled as a roll
+    (lit left edge, its crown, a shaded right side), the welt worn lighter along the top edge and darker along the
+    bottom, and three talon gouges where the eagle grips."""
+    f = Face(12, 10, 5)
+    roll = {0: 6, 1: 6, 2: 5, 3: 4}
+    for y in range(10):
+        for x in range(12):
+            if x in (4, 8):
+                f.set(x, y, "t" if y % 4 in (1, 2) else "2")
+            else:
+                f.set(x, y, str(roll[(x - (0 if x < 4 else 5 if x < 8 else 9)) if x < 4 else min(3, x - (5 if x < 8 else 9))]))
+    for x in range(12):
+        if x not in (4, 8):
+            f.shift(x, 0, 1)
+            f.shift(x, 9, -1)
+    f.scratch([(1, 4), (2, 5)])
+    f.scratch([(6, 3), (7, 4)])
+    f.scratch([(10, 6), (11, 7)])
+    return f
+
+
+def pad_side(w):
+    """The padded block's side: a worn, lit welt, its stitching, the padding bulging, shadow under it."""
+    f = Face(w, 4, 5)
+    for x in range(w):
+        f.shift(x, 0, 2)
+        f.set(x, 1, "t" if x % 4 in (0, 1) else "4")
+        f.shift(x, 3, -2)
+    f.grain("pad_side" + str(w), every=(4, 2), p=0.3)
+    return f
+
+
+def cuff_band(n, across):
+    """The rolled cuff band, `across` texels from the hand side to the elbow opening: a shadowed joint, the lit roll,
+    a stitched seam, darker leather to the worn rim."""
+    prof = ["2", "5", "4", "s", "3", "2"]
+    f = Face(n, across, 4)
+    for y, k in enumerate(prof[:across]):
+        for x in range(n):
+            if k == "s":
+                f.set(x, y, "t" if x % 4 in (0, 1) else "3")
+            else:
+                f.set(x, y, k)
+    f.grain("cuff" + str(n), every=(4, 3), p=0.25)
+    for x in range(n):
+        f.shift(x, across - 1, 1)                     # the worn rim of the opening
+    return f
+
+
+def transpose(f, flip=False):
+    g = Face(f.h, f.w)
+    g.g = [[f.g[y][x] for y in (range(f.h - 1, -1, -1) if flip else range(f.h))] for x in range(f.w)]
+    return g
+
+
+def cuff_ring():
+    f = Face(12, 12, 2)
+    for y in range(12):
+        for x in range(12):
+            if x in (0, 11) or y in (0, 11):
+                f.set(x, y, "4" if x == 0 or y == 0 else "3")
+    return f
+
+
+def welt_ring():
+    """The open elbow end: a two-texel rolled rim, lit on its upper left, the opening transparent."""
+    f = Face(12, 12, 4)
+    for y in range(12):
+        for x in range(12):
+            if 2 <= x < 10 and 2 <= y < 10:
+                f.set(x, y, ".")
+            elif x in (1, 10) or y in (1, 10):
+                f.set(x, y, "2")
+            elif x == 0 or y == 0:
+                f.set(x, y, "5")
+            else:
+                f.set(x, y, "3")
+    return f
+
+
+def strap(w, h, rivets, vertical=True):
+    """The dark riveted wrist strap: lit and shaded edges, brass rivets."""
+    f = Face(w, h, 2)
+    for y in range(h):
+        for x in range(w):
+            if (vertical and x == 0) or (not vertical and y == 0):
+                f.set(x, y, "3")
+            elif (vertical and x == w - 1) or (not vertical and y == h - 1):
+                f.set(x, y, "1")
+    for x, y in rivets:
+        f.rivet(x, y)
+    return f
+
+
+def buckle():
+    """A brass buckle frame: lit top-left, dark bottom-right, a highlight, the prong over the strap in the opening."""
+    f = Face(6, 6, "c")
+    rows = ["bbbbbc",
+            "baddcd",
+            "bd1cze",
+            "bd1cze",
+            "bdzzze",
+            "cdeeee"]
+    f.g = [list(r) for r in rows]
+    return f
+
+
+def cord():
+    f = Face(4, 4)
+    f.g = [["C" if (x - y) % 4 < 2 else "D" for x in range(4)] for y in range(4)]
+    return f
+
+
+def feather(n, kind):
+    """A tassel feather, u from the tie to the tip: cord-wrapped root, the vane edges, a shaft, a rounded tip."""
+    f = Face(n, 4, "w")
+    for x in range(n):
+        for y in range(4):
+            if kind == "white":
+                k = "W" if y == 0 else "w" if y == 1 else "x" if y == 2 else "y"
+                if y == 2 and 2 < x < n - 2:
+                    k = "x"
+                if y == 1 and 2 < x < n - 2:
+                    k = "w"
+            else:
+                k = "h" if y == 0 else "g" if y == 1 else "s" if y == 2 and 2 < x < n - 2 else "f"
+                if kind == "tipped" and x >= n - 3:
+                    k = "W" if y < 2 else "x"
+            f.g[y][x] = k
+        if x < 2:
+            for y in range(4):
+                f.g[y][x] = "C" if (x + y) % 2 == 0 else "D"
+    for y in (0, 3):
+        f.g[y][n - 1] = "."
+    return f
+
+
+def gauntlet_faces():
+    return {
+        "hand_east": hand_side(True), "hand_west": hand_side(False), "hand_up": Face(10, 10, 4),
+        "hand_down": hand_down(), "hand_end": hand_end(),
+        "pad_top": pad_top(), "pad_north": pad_side(12), "pad_south": pad_side(12),
+        "pad_east": pad_side(10), "pad_west": pad_side(10),
+        "cuff_up": cuff_band(12, 6), "cuff_down": cuff_band(12, 6),
+        "cuff_east": transpose(cuff_band(12, 6), flip=True), "cuff_west": transpose(cuff_band(12, 6), flip=False),
+        "cuff_ring": cuff_ring(), "welt_ring": welt_ring(),
+        "strap_east": strap(4, 10, [(1, 4)]), "strap_west": strap(4, 10, [(1, 4)]),
+        "strap_down": strap(10, 4, [(2, 1), (6, 1)], vertical=False),
+        "buckle": buckle(), "cord": cord(),
+        "feather_a": feather(14, "white"), "feather_b": feather(14, "tipped"), "feather_c": feather(10, "brown"),
+    }
+
+
+GART = {k: f.rows() for k, f in gauntlet_faces().items()}
+
+
+def _pack():
+    """Shelf-pack every face's art into the texture."""
+    pos, x, y, shelf = {}, 0, 0, 0
+    for name in sorted(GART, key=lambda n: (-len(GART[n]), n)):
+        w, h = len(GART[name][0]), len(GART[name])
+        if x + w > GTEX:
+            x, y, shelf = 0, y + shelf, 0
+        pos[name] = (x, y)
+        x += w
+        shelf = max(shelf, h)
+    assert y + shelf <= GTEX
+    return pos
+
+
+GT = _pack()
 
 
 def _size(name):
@@ -605,7 +871,7 @@ def _size(name):
 
 
 def gauntlet_texture():
-    im = new(32, 32)
+    im = new(GTEX, GTEX)
     for name, (x0, y0) in GT.items():
         for y, row in enumerate(GART[name]):
             for x, ch in enumerate(row):
@@ -617,7 +883,8 @@ def gauntlet_texture():
 def _uv(name, flip=False):
     x, y = GT[name]
     w, h = _size(name)
-    u0, v0, u1, v1 = x / 2, y / 2, (x + w) / 2, (y + h) / 2
+    k = GTEX / 16
+    u0, v0, u1, v1 = x / k, y / k, (x + w) / k, (y + h) / k
     return [u1, v0, u0, v1] if flip else [u0, v0, u1, v1]
 
 
@@ -664,8 +931,8 @@ def gauntlet_model(left=False):
                 r = e["rotation"]
                 e["rotation"] = {"origin": [16 - r["origin"][0]] + r["origin"][1:], "axis": r["axis"],
                                  "angle": -r["angle"] if r["axis"] != "x" else r["angle"]}
-    return {"textures": {"gauntlet": "winterworks:item/falconers_glove_gauntlet",
-                         "particle": "winterworks:item/falconers_glove_gauntlet"},
+    return {"textures": {"gauntlet": "winterworks:item/worn/falconers_glove_gauntlet",
+                         "particle": "winterworks:item/worn/falconers_glove_gauntlet"},
             "elements": els}
 
 
@@ -696,7 +963,8 @@ def write_all():
     (RES / "textures/item").mkdir(parents=True, exist_ok=True)
     for name, im in icons().items():
         im.save(RES / "textures/item" / f"{name}.png")
-    gauntlet_texture().save(RES / "textures/item/falconers_glove_gauntlet.png")
+    (RES / "textures/item/worn").mkdir(parents=True, exist_ok=True)
+    gauntlet_texture().save(RES / "textures/item/worn/falconers_glove_gauntlet.png")
     (RES / "models/item").mkdir(parents=True, exist_ok=True)
     for name, left in (("falconers_glove_gauntlet", False), ("falconers_glove_gauntlet_left", True)):
         (RES / "models/item" / f"{name}.json").write_text(json.dumps(gauntlet_model(left), indent=1) + "\n")

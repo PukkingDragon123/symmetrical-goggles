@@ -83,11 +83,13 @@ Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
   * at anything else: the eagle comes back.
 * A tame eagle never attacks its owner, the owner's pets (anything they own), their allies, creative players, or
   players PvP spares. Hurt, it strikes back at the attacker under the same rules.
-* **Look.** In slots it is a 16 x 16 vanilla-style icon of a blocky gloved forearm (the player's square arm and fist
-  in the leather glove and sleeve, a strap with a brass buckle, a stitched cuff and a small feather tassel). Everywhere else it is a blocky undyed-leather gauntlet with no fingers,
-  painted on 4-5 tone leather ramps (`examples/src/winterworks_eagle_art.py`):
+* **Look.** In slots it is a 16 x 16 vanilla-style icon of a gloved fist (curled fingers with worn knuckles, the thumb
+  across them, a strap with a brass rivet and buckle, a stitched flared cuff and a small feather tassel). Everywhere
+  else it is a blocky undyed-leather gauntlet with no fingers, painted on a 64 x 64 texture at two texels per pixel
+  in vanilla leather browns (`examples/src/winterworks_eagle_art.py`):
   * a snug sleeve over the forearm and hand, half a pixel bigger than the arm cube and closed over the fist, with
-    stitched seams and scuffed knuckles, and a quilted padded perch block on top with talon scratches;
+    stitched seams, creases, fine grain and scuffed knuckles, and a padded perch block on top quilted in rolled
+    channels, with talon gouges;
   * a darker rolled cuff band with stitching, and a riveted strap with a brass buckle;
   * a layered feather tassel tied with cord.
 
@@ -123,7 +125,7 @@ Crafted from 3 leather, a string and an eagle feather (` F ` / `LSL` / ` L `).
 * Data: `tools/data_eagle.py` (blockstates, item models, recipes, loot, tags, worldgen, sounds, `lang/eagle.json`).
 * Tests: `test/EagleTests.java` (`./gradlew runGametest`).
 * Model samples: `../screenshots/eagle_model_v2_sample.png` (shape, poses, vanilla parrot comparison) and
-  `eagle_model_v3_sample.png` (the two-texel texture: chick face, adult, glove and icon). Screenshots: `-Dwinterworks.eagleshots=all` (or `soar,stoop,perch,nest,eggs,chick`) with `./gradlew runClient`
+  `eagle_model_v3_sample.png` (the two-texel texture: chick face and adult; the glove there is an earlier draft). Screenshots: `-Dwinterworks.eagleshots=all` (or `soar,stoop,perch,nest,eggs,chick`) with `./gradlew runClient`
   saves `run/client/screenshots/winterworks_eagle_*.png`.
 
 ## Sounds
