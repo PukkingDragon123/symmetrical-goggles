@@ -13,6 +13,7 @@
 import { clamp01, sstep, lerp, mixc, G, h2, vnoise, shadeInto, over, hairPx, q8 } from './paintlib';
 import { headShape, noseDims } from './head';
 import { hairlineAt, shellHem } from './hair';
+import { photoK } from './photo'; // r10-humans
 
 /** Expression parameters (all optional, 0 = neutral). Units: face pixels. */
 export const EXPRESSIONS = {
@@ -54,21 +55,23 @@ export class FacePainter {
     };
     // eyes at their real size: ~3 cm wide, ~6 cm apart, an opening a third of their width
     L.eyeX = fw * (kid ? 0.4 : 0.385);
-    L.ew = fw * (kid ? 0.215 : 0.19) * (F.eyeW || 1);
-    L.eh = s * (kid ? 2.9 : f ? 2.55 : 2.35) * (F.eyeH || 1) * (F.lid === 'mono' && !kid ? 0.94 : 1);
+    L.ew = fw * (kid ? 0.228 : 0.19) * (F.eyeW || 1); // r10-humans: a child's eyes bigger
+    L.eh = s * (kid ? 3.15 : f ? 2.6 : 2.35) * (F.eyeH || 1) * (F.lid === 'mono' && !kid ? 0.94 : 1);
     L.tilt = s * (F.tilt ?? 0.7) * 0.8;
     L.ir = L.ew * (kid ? 0.47 : 0.43);
     L.pk = -0.12; L.pl = 0.18; // where the upper lid peaks (towards the nose) and the lower lid dips (towards the temple)
     L.browIn = fw * 0.13; L.browOut = fw * 0.64;
-    L.browTh = s * (F.browW || 1) * (kid ? 1.45 : f ? 1.7 : 2.25);
-    L.browArch = s * (F.browArch ?? (f || kid ? 1.4 : 0.8));
+    L.browTh = s * (F.browW || 1) * (kid ? 1.4 : f ? 1.42 : 2.25); // r10-humans: women's brows finer, more arched
+    L.browArch = s * (F.browArch ?? (f && !kid ? 1.75 : kid ? 1.4 : 0.8));
     L.mouthW = s * (kid ? 6.2 : f ? 7.4 : 8.2);
     L.lipU = s * (kid ? 1.4 : f ? 1.9 : 1.55) * (F.lipFull || 1);
     L.lipL = s * (kid ? 2.0 : f ? 2.6 : 2.25) * (F.lipFull || 1);
     const nd = noseDims(spec, P);
     L.noseW = nd.wW * d; L.bridgeW = nd.wB * d; L.tipY = Y(nd.tipY); L.noseB = Y(nd.nb); L.noseT = Y(nd.nt);
     this.skin = spec.skin;
-    this.lip = F.lipstick || mixc(mixc(spec.skin, [172, 86, 84], f ? 0.48 : kid ? 0.4 : 0.32), [116, 58, 56], 0.1);
+    // r10-humans: women's lips rosier (no lipstick), a child's pink
+    this.lip = F.lipstick || mixc(mixc(spec.skin, f && !kid ? (spec.age === 'elder' ? [172, 66, 88] : [178, 78, 92]) : [172, 86, 84], f && !kid ? 0.6 : kid ? 0.44 : 0.32), [116, 58, 56], 0.1);
+    this.fLash = f && !kid ? (spec.age === 'elder' ? 0.25 : 0.5) : 0;
     const hc = spec.hair.col;
     this.brow = F.browCol || mixc(mixc(hc, [34, 24, 22], spec.hair.grey ? 0 : 0.3), spec.skin, spec.hair.grey ? 0.22 : kid ? 0.25 : 0.12);
     this.lash = mixc(LASH, hc, 0.15);
@@ -192,7 +195,7 @@ export class FacePainter {
       if ((j & 7) === 7) yield;
     }
     const N = B.w * B.h;
-    this.kk = new Float32Array(N); this.tA = new Float32Array(N); this.tB = new Float32Array(N * 3);
+    this.kk = new Float32Array(N); this.tA = new Float32Array(N); this.tB = new Float32Array(N * 3); this.ee = new Float32Array(N); // r10-humans: ee
     this.lay = new Float32Array(N * 4); // hair + glasses over everything: rgb + alpha
     const o = new Float32Array(4), c = new Float32Array(4);
     // per pixel: the hairline and the fringe's hem (face px) at that point's head angle
@@ -218,6 +221,16 @@ export class FacePainter {
       const hy = HL[q], hem = HM[q];
       if (hem > hy + 0.5 && y > hy && y < hem + 2.5 * s) k *= 1 - 0.16 * sstep(hem + 2.5 * s, hem - 1 * s, y);
       if (y > hy + 1.5 * s && y < hy + 5 * s) k *= 1 - 0.07 * (1 - (y - hy - 1.5 * s) / (3.5 * s));
+      // r10-humans: the same photo skin as the head's sides (paint.ts headPx), and towards the block's edge (where the head
+      // turns away: the head's quads with nz < 0.64 are painted by headPx) everything face-specific fades into headPx's
+      // plain skin, so the edge doesn't show as a seam
+      const xm = x / B.dens + B.x0, ym = B.y1 - y / B.dens, zm = this.head.faceZ(ym, xm), hd = this.head, e2 = 0.002;
+      const gx = (hd.faceZ(ym, xm + e2) - hd.faceZ(ym, xm - e2)) / (2 * e2), gy = (hd.faceZ(ym + e2, xm) - hd.faceZ(ym - e2, xm)) / (2 * e2);
+      const nzf = 1 / Math.sqrt(1 + gx * gx + gy * gy), nyf = -gy * nzf, ee = sstep(0.92, 0.7, nzf);
+      const pk = photoK('skin', xm, ym, zm, 0, 1, 0.5);
+      k *= pk;
+      if (ee > 0) k += (0.9 * (1 + (vnoise(i * 0.3, j * 0.3, 21) - 0.5) * 0.05) * pk * (nyf < -0.2 ? 0.82 + 0.18 * (1 + nyf) : 1) - k) * ee;
+      this.ee[q] = ee;
       this.kk[q] = k;
       // tints as one affine map: start from 'identity' (A = 1, B = 0) and fold each over() into it
       let A = 1; const Bc = [0, 0, 0];
@@ -236,6 +249,15 @@ export class FacePainter {
       this.handLines(tint, x, y, dx, ax, i, j);
       const mk = F.makeup;
       if (mk?.blush) tint(mk.blush, 0.2 * G(ax - L.hw * 0.52, y - (L.eyeY + 6 * s), 5 * s, 3.5 * s));
+      if (ee > 0) {
+        A += (0.945 - A) * ee; Bc[0] += (0.055 * 210 - Bc[0]) * ee; Bc[1] += (0.055 * 120 - Bc[1]) * ee; Bc[2] += (0.055 * 110 - Bc[2]) * ee;
+        if (F.stubble && ym < P.mouthY + 0.06 * P.hu) tint([70, 72, 84], ee * F.stubble * (0.14 + 0.24 * h2(i, j, 77)) * (nyf < -0.2 ? 1.2 : 1)); // (headPx's stubble)
+      }
+      if (st === 'bald' && ym > P.browY) {
+        // r10-humans: the skull's shine, continuous with headPx's (it used to stop at the face block: the bald seam)
+        const e = 0.003, dzy = (this.head.faceZ(ym + e, xm) - this.head.faceZ(ym - e, xm)) / (2 * e), ny = -dzy / Math.sqrt(dzy * dzy + 1);
+        if (ny > 0.2) tint([255, 240, 225], 0.16 * G(xm, zm - P.hcz - 0.02, 0.035, 0.04) * ny);
+      }
       if (mk?.highlight) tint([255, 246, 236], mk.highlight * (0.5 * G(dx, y - (L.eyeY + 1 * s), 1.2 * s, 5 * s) + 0.6 * G(ax - L.eyeX, y - (L.eyeY + L.eh + 2.2 * s), L.ew * 0.7, 1 * s)));
       this.tA[q] = A; this.tB[q * 3] = Bc[0]; this.tB[q * 3 + 1] = Bc[1]; this.tB[q * 3 + 2] = Bc[2];
       // hair + glasses layer (painted over transparent black, alpha tracked separately)
@@ -291,7 +313,8 @@ export class FacePainter {
       const nl = 1 / Math.sqrt(gx * gx + gy * gy + 1);
       const dif = (-gx * LIGHT[0] + gy * LIGHT[1] + LIGHT[2]) * nl;
       const cav = (hb[k0 - 1] + hb[k0 + 1] + hb[k0 - hw] + hb[k0 + hw]) * 0.25 - hb[k0];
-      shadeInto(o, skin, kk[q] * (1 + (dif - DIF0) * 0.85) * (1 - Math.max(0, cav) * 0.05), 0.28);
+      const fe = 1 - this.ee[q]; // r10-humans: no relief at the block's edge
+      shadeInto(o, skin, kk[q] * (1 + (dif - DIF0) * 0.85 * fe) * (1 - Math.max(0, cav) * 0.05 * fe), 0.25 + 0.03 * fe);
       o[3] = 255;
       const A = tA[q];
       if (A < 0.999) { o[0] = o[0] * A + tB[q * 3]; o[1] = o[1] * A + tB[q * 3 + 1]; o[2] = o[2] * A + tB[q * 3 + 2]; }
@@ -361,7 +384,7 @@ export class FacePainter {
     const top = yClosed + (yTopOpen - yClosed) * Math.min(open, 1.45);
     const bot = Math.max(top, yC + L.eh * 0.5 * Math.pow(lo, 0.8) * (1 - (E.lower || 0) * 0.5));
     const mk = F.makeup || {};
-    const liner = (mk.liner || 0) * s * 0.7, lash = mk.lash || 0;
+    const liner = (mk.liner || 0) * s * 0.7, lash = mk.lash || this.fLash || 0; // r10-humans: women's natural lashes
     const inside = t > -1 && t < 1 && y > top && y < bot + 0.2;
     if (inside && open > 0.08) {
       const ix = ecx + (E.lookX || 0), iy = ecy - 0.12 * L.eh + (E.lookY || 0) * 0.6 * s;
@@ -377,7 +400,13 @@ export class FacePainter {
         if (di < ir * 0.4) { o[0] = o[0] * 0.3 + 6; o[1] = o[1] * 0.3 + 5; o[2] = o[2] * 0.3 + 5; } // pupil
         if (di > ir - 0.3) { o[0] += (this.sclera[0] * shade - o[0]) * 0.25; o[1] += (this.sclera[1] * shade - o[1]) * 0.25; o[2] += (this.sclera[2] * shade - o[2]) * 0.25; }
         // a small soft catchlight (the same for both eyes) keeps the eye alive
-        if (open > 0.45 && Math.abs(x - (ix - ir * 0.36)) < 0.62 && Math.abs(y - (iy - ir * 0.3)) < 0.62) over(o, [246, 240, 232], 0.62);
+        // r10-humans: a round specular catch-light (soft edged, upper left of the pupil) and a faint second one below
+        if (open > 0.45) {
+          const cr = Math.max(0.75, ir * 0.22), dc = Math.hypot(x - (ix - ir * 0.34), y - (iy - ir * 0.34));
+          if (dc < cr + 0.6) over(o, [252, 250, 246], 0.92 * clamp01((cr + 0.6 - dc) / 1.1));
+          const dc2 = Math.hypot(x - (ix + ir * 0.3), y - (iy + ir * 0.42));
+          if (dc2 < 0.9) over(o, [236, 238, 240], 0.28 * (1 - dc2 / 0.9));
+        }
       } else {
         const sc = this.sclera, corner = Math.pow(Math.abs(tc), 3), k = (0.95 - corner * 0.24) * shade;
         o[0] = sc[0] * k; o[1] = sc[1] * k; o[2] = sc[2] * k;
@@ -401,6 +430,8 @@ export class FacePainter {
     // the lid above: its crease (double lids) or a soft shadow (mono lids), eye shadow
     if (t > -0.9 && t < 1.1 && y < top - lw && y > top - lw - 3.6 * s) {
       const gap = top - lw - y;
+      // r10-humans: the lid's rounded edge over the eyeball catches the light, the socket above it shades
+      if (open > 0.2) { over(o, [252, 226, 212], 0.13 * clamp01(1 - gap / (1.3 * s)) * sstep(-0.95, -0.4, t) * sstep(1.1, 0.7, t)); over(o, [96, 60, 56], 0.1 * G(gap - 2.6 * s, 0, 1.0 * s, 1)); }
       if (mk.shadow) over(o, mk.shadow, 0.38 * (1 - gap / (3.6 * s)));
       if (F.lid !== 'mono' && open > 0.3 && Math.abs(gap - (1.5 * s * Math.min(1, open) + 0.4)) < 0.5 && t > -0.5) over(o, LINE, 0.34 + 0.1 * this.ink);
       else if (F.lid === 'mono' && gap < 1.6 * s) over(o, [120, 80, 72], 0.07);
@@ -425,12 +456,16 @@ export class FacePainter {
     const lip = this.lip;
     if (y > yT - upTh - 0.6 && y < yT + 0.2 && au < 1.02) {
       const a = sstep(yT - upTh - 0.6, yT - upTh + 0.5, y) * (1 - 0.6 * sstep(0.78, 1.02, au));
-      over(o, [lip[0] * 0.8, lip[1] * 0.72, lip[2] * 0.74], a * 0.85);
+      // r10-humans: volume: the upper lip turns down into shadow towards the line, its top edge (the vermilion border) lit
+      const v = clamp01((y - (yT - upTh)) / Math.max(0.8, upTh)), lk = 0.9 - 0.2 * v;
+      over(o, [lip[0] * lk, lip[1] * (lk - 0.08), lip[2] * (lk - 0.06)], a * 0.88);
     } else if (y > yT - upTh - 1.5 && y <= yT - upTh - 0.6 && au < 0.9) over(o, [255, 238, 226], 0.1 * sh); // the lit rim above it
     if (y > yB - 0.2 && y < yB + loTh + 0.6 && au < 0.98) {
       const a = sstep(yB + loTh + 0.6, yB + loTh - 0.6, y) * (1 - 0.65 * sstep(0.72, 0.98, au));
-      const hi = G(u, y - (yB + loTh * 0.4), 0.34, 0.8);
-      over(o, [lip[0] * (1.0 + hi * 0.2), lip[1] * (0.97 + hi * 0.2), lip[2] * (0.98 + hi * 0.2)], a * 0.78);
+      // r10-humans: the lower lip's fullness: a soft highlight on its upper half, shading off towards its lower edge
+      const hi = G(u * 1.2, (y - (yB + loTh * 0.38)) / Math.max(0.6, loTh * 0.45), 0.36, 1), v = clamp01((y - yB) / Math.max(0.8, loTh));
+      const lk = 1.0 + hi * 0.24 - 0.14 * sstep(0.55, 1.0, v) - 0.08 * sstep(0.25, 0, v);
+      over(o, [lip[0] * lk, lip[1] * (lk - 0.03), lip[2] * (lk - 0.02)], a * 0.84);
     }
     // the shadow under the lower lip
     const yl = yB + loTh + 0.6;
@@ -460,7 +495,7 @@ export class FacePainter {
     if (y > L.noseT && y < L.tipY + 0.5 * s && dx > -0.3 * s && dx < Math.max(1.0 * s, L.bridgeW * 0.7)) tint([255, 238, 224], 0.07 * sstep(L.noseT, L.noseT + 4 * s, y));
     for (const sd of [-1, 1]) {
       const wx = L.cx + sd * (L.noseW + 0.2 * s), wd = Math.abs(Math.hypot((x - wx) * 0.9, y - (L.tipY + 0.2 * s)) - 1.5 * s);
-      if (wd < 0.45 * s && y > L.tipY - 1.6 * s && y < L.noseB + 0.6 * s && (x - L.cx) * sd > L.noseW * 0.7) tint(LINE, 0.3 * ink);
+      if (wd < 0.45 * s && y > L.tipY - 1.6 * s && y < L.tipY + 0.6 * s && (x - L.cx) * sd > L.noseW * 0.7) tint(LINE, 0.14 * ink); // r10-humans: the wings are modelled: only a soft upper crease
     }
     tint([112, 66, 58], 0.12 * G(dx + L.noseW + 1.4 * s, y - (L.tipY + 0.8 * s), 1.8 * s, 2.6 * s)); // the nose's shadow away from the light
     if (Math.abs(y - (L.mouthY + L.lipL + 2.2 * s)) < 0.45 * s && ax < L.mouthW * 0.45) tint(LINE, 0.12 * ink); // under the lower lip

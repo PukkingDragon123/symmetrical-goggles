@@ -7,7 +7,7 @@
 import { seg } from './body';
 import { ptube, vtube } from './anatomy';
 import { headShape } from './blocky';
-import { torsoFront } from './bodyTypes';
+import { torsoFront, torsoAt } from './bodyTypes'; // r10-humans: torsoAt
 
 export function accSegments(spec, P, J) {
   const S = [], H = P.H, hu = P.hu;
@@ -33,7 +33,7 @@ export function accSegments(spec, P, J) {
     if (k === 'apron') {
       // (tied under a belly: its top stands off the body as far as it does on the average body)
       const yt = P.pelvisY + 0.004 * H, out = P.avg ? Math.max(0, torsoFront(P, yt) - torsoFront(P.avg, yt) - (P.waistZ - P.avg.waistZ)) : 0;
-      S.push(apronShell(P, P.kneeY + 0.02 * H, yt, out)); // r10-humans: a curved cloth shell (was a flat board)
+      S.push(...apronShell(P, P.kneeY + 0.02 * H, yt, out)); // r10-humans: a cloth shell (was a flat board), its waist tie
     }
     else if (k === 'briefcase' || k === 'handbag' || k === 'ecobag') {
       const [w, h, d] = k === 'briefcase' ? [0.21, 0.29, 0.045] : k === 'handbag' ? [0.13, 0.2, 0.05] : [0.17, 0.34, 0.06];
@@ -185,10 +185,16 @@ const W1 = (b) => [[b, 1]];
  * Same footprint and part name ('apron', painted by paint.ts) as GG's slab.
  */
 function apronShell(P, yb, yt, out) {
-  const H = P.H, th = 0.0032 * H, M = 14, rings = [];
-  const rows = [[yb, 0], [yb + 0.004 * H, 0.02], [yb + (yt - yb) * 0.4, 0.4], [yb + (yt - yb) * 0.78, 0.78], [yt - 0.006 * H, 0.97], [yt, 1]];
+  // r10-humans: cloth, not a board: soft vertical folds that open up towards the hem (flat where it is gathered under
+  // the tie), a hem that dips with them, a little flare; 30 points across so the folds read in silhouette
+  const H = P.H, th = 0.0028 * H, M = 30, rings = [], ph = (P.seed || 0) * 0.37;
+  const T = [0, 0.02, 0.1, 0.2, 0.32, 0.45, 0.58, 0.7, 0.8, 0.88, 0.95, 1];
+  const rip = (s, t) => {
+    const g = Math.pow(1 - t, 1.25) * (1 - 0.35 * s * s);
+    return 0.0072 * H * g * (Math.sin(s * Math.PI * 2.3 + 0.6 + ph) * 0.75 + Math.sin(s * Math.PI * 4.1 + 1.9 + ph) * 0.35);
+  };
   const at = (t, s, side) => {
-    const w = (P.hipsX * 1.0 + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2) * 1.0;
+    const w = (P.hipsX * 1.0 + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2) * (1 + 0.06 * (1 - t) ** 2);
     // (clear of the thighs when the knees bend; under a belly the cloth falls from the belly's front, so the hem stands out too)
     const z0 = P.hipsZ + 0.02 * H + out * 0.6 + (P.belly || 0) * 0.35;
     const zf = z0 + (P.waistZ + 0.014 * H + out - z0) * t ** 2;
@@ -196,20 +202,42 @@ function apronShell(P, yb, yt, out) {
     const u = Math.max(0.0, 1 - (wrap * s) ** 2), z = zf * (1 - wrap + wrap * Math.sqrt(u));
     // the curve's normal (in x, z) for the thickness
     const dz = zf * wrap * (-(wrap ** 2) * s) / Math.max(0.05, Math.sqrt(u)) / w, nl = Math.hypot(dz, 1);
-    const nx = -dz / nl, nz = 1 / nl;
-    return [s * w + side * nx * th * 0.5, z + side * nz * th * 0.5];
+    const nx = -dz / nl, nz = 1 / nl, r = rip(s, t);
+    return [s * w + side * nx * th * 0.5 + nx * r * 0.4, z + side * nz * th * 0.5 + nz * r];
   };
-  const ring = (y, t, k) => {
+  const yOf = (t, s) => yb + (yt - yb) * t - (t < 0.05 ? 0.35 * Math.max(0, rip(s, 0)) * (1 - t / 0.05) : 0);
+  const ring = (t, k) => {
     const pts = [];
-    for (let i = 0; i <= M; i++) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, k); pts.push([x, y, z]); }
-    for (let i = M; i >= 0; i--) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, -k); pts.push([x, y, z]); }
+    for (let i = 0; i <= M; i++) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, k); pts.push([x, yOf(t, s), z]); }
+    for (let i = M; i >= 0; i--) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, -k); pts.push([x, yOf(t, s), z]); }
     return pts;
   };
-  const wt = (t) => (t > 0.9 ? [['skirt', 0.5], ['hips', 0.5]] : W1('skirt'));
-  rings.push({ pts: ring(yb, 0, 0), c: [0, yb, 0], w: wt(0), keep: true });
-  for (const [y, t] of rows) rings.push({ pts: ring(y, t, 1), c: [0, y, 0], w: wt(t), keep: true });
-  rings.push({ pts: ring(yt, 1, 0), c: [0, yt, 0], w: wt(1), keep: true });
-  return { tube: true, closed: true, part: 'apron', mat: 'acc', N: rings[0].pts.length, lodMinN: 99, rings, dens: 0.9, meta: { kind: 'apron' } };
+  const wt = (t) => (t > 0.9 ? [['skirt', 0.5], ['hips', 0.5]] : t > 0.7 ? [['skirt', 0.8], ['hips', 0.2]] : W1('skirt'));
+  rings.push({ pts: ring(0, 0), c: [0, yb, 0], w: wt(0), keep: true });
+  for (const t of T) rings.push({ pts: ring(t, 1), c: [0, yb + (yt - yb) * t, 0], w: wt(t), keep: t === 0 || t === 0.45 || t === 1 });
+  rings.push({ pts: ring(1, 0), c: [0, yt, 0], w: wt(1), keep: true });
+  const S = [{ tube: true, closed: true, part: 'apron', mat: 'acc', N: rings[0].pts.length, lodMinN: 99, rings, dens: 0.9, meta: { kind: 'apron' } }];
+  // the waist tie: a cloth band round the waist over the apron's gathered top, a knot at the back, two tails hanging
+  const ta = torsoAt(P), y0 = yt - 0.011 * H, y1 = yt - 0.001 * H, ym = (y0 + y1) / 2;
+  const [thx, thz, tcz] = ta(ym), aw = P.waistX * 1.06 + (P.bellyW || 0);
+  const front = Math.max(P.waistZ + 0.014 * H + out + th + 0.0025 * H, tcz + thz + 0.007 * H);
+  const hx = Math.max(thx + 0.007 * H, aw + th + 0.002 * H), backZ = tcz - thz - 0.006 * H, cz = (front + backZ) / 2;
+  const band = (y) => { const e = Math.abs(y - ym) / ((y1 - y0) / 2), k = 1 - 0.0025 * H / hx * e * e; return { hx: hx * k, hzF: (front - cz) * k, hzB: (cz - backZ) * k, cz, p: 3.2 }; };
+  S.push(vtube({ part: 'apronTie', mat: 'acc', N: 32, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTie' } }, [y0, y0 + 0.0025 * H, ym, y1 - 0.0025 * H, y1], band, () => W1('hips')));
+  const kz = backZ - 0.004 * H, kr = 0.009 * H;
+  S.push(vtube({ part: 'apronTie', mat: 'acc', N: 12, lodMinN: 99, dens: 1.1, meta: { kind: 'apronKnot' } }, [ym - kr, ym - kr * 0.6, ym, ym + kr * 0.6, ym + kr], (y) => {
+    const e = Math.min(1, Math.abs(y - ym) / kr), k = Math.sqrt(Math.max(0.02, 1 - e * e));
+    return { hx: 0.013 * H * k, hzF: 0.006 * H * k, hzB: 0.005 * H * k, cz: kz, p: 2.2 };
+  }, () => W1('hips')));
+  for (const sx of [-1, 1]) {
+    const path = [];
+    for (let i = 0; i <= 5; i++) {
+      const t = i / 5, len = (sx > 0 ? 0.15 : 0.12) * H;
+      path.push({ c: [sx * (0.006 * H + 0.022 * H * Math.sin(t * 1.4)), ym - 0.004 * H - len * t, kz - 0.0015 * H - 0.008 * H * t * t], s: { hx: 0.0085 * H * (1 - 0.15 * t), hzF: 0.0011 * H, hzB: 0.0011 * H }, w: t < 0.3 ? W1('hips') : W1('skirt') });
+    }
+    S.push(ptube({ part: 'apronTie', mat: 'acc', N: 8, box: 0.5, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTail' } }, path, [0, 0, -1]));
+  }
+  return S;
 }
 /**
  * Long coats (parka, mackinaw, chore coat) get a tail below the hips that rides on the skirt bone (it swings with the

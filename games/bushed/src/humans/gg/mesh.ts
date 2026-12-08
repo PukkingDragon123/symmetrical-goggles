@@ -102,8 +102,8 @@ function segFaces(s) {
 // between. Skin weights of new rings blend their neighbours'. The far level of detail keeps only the authored rings and
 // about the authored sides (as before). part: [sides x, rings added per long span, span length (m) that earns one]
 const DETAIL = {
-  torso: [1.75, 1, 0.045], neck: [1.5, 0, 1], collar: [1.4, 0, 1], arm: [1.67, 1, 0.06], leg: [1.72, 1, 0.07],
-  head: [1.5, 1, 0.035], nose: [1.34, 0, 1], ear: [1, 0, 1], palm: [1.34, 0, 1], fingers: [1.5, 0, 1], thumb: [1.5, 0, 1],
+  torso: [1.75, 1, 0.045], neck: [1.5, 0, 1], collar: [1.4, 0, 1], arm: [1.5, 1, 0.05], leg: [1.5, 1, 0.06], /* r10-humans: 12 authored sides */
+  head: [2.5, 2, 0.011], nose: [2, 2, 0.005], ear: [1.5, 1, 0.008], // r10-humans: real resolution on the head palm: [1.34, 0, 1], fingers: [1.5, 0, 1], thumb: [1.5, 0, 1],
   foot: [1.34, 0, 1], sole: [1.5, 0, 1], heel: [1.5, 0, 1], skirt: [1.5, 1, 0.08],
   hairShell: [1.5, 1, 0.04], tail: [1.34, 1, 0.05], bun: [1.5, 0, 1], quiff: [1.5, 0, 1], spike: [1, 0, 1], tuft: [1, 0, 1],
   hatCrown: [1.5, 1, 0.03], brim: [1.6, 0, 1], visor: [1, 0, 1], headband: [1.3, 0, 1],
@@ -365,7 +365,7 @@ function emit(plan, faces, tubes, block, size, lod) {
       const bvert = (r, k) => {
         const key = r * 1000 + k;
         let v = bvid.get(key);
-        if (v === undefined) { const p = R[r].pts[k % N]; const [U, V] = blockUV(p); v = pushV(p, t.nrm[r][k % N], U, V, R[r].w, mirror); bvid.set(key, v); }
+        if (v === undefined) { const p = R[r].pts[k % N]; const [U, V] = blockUV(mirror ? [-p[0], p[1], p[2]] : p); /* r10-humans: a mirrored part samples its own side */ v = pushV(p, t.nrm[r][k % N], U, V, R[r].w, mirror); bvid.set(key, v); }
         return v;
       };
       const flat = t.flat !== false, qn = [0, 0, 0];
@@ -389,7 +389,7 @@ function emit(plan, faces, tubes, block, size, lod) {
             const ny = flat ? qn[1] * 4 : n0[1] + n1[1] + n2[1] + n3[1];
             if (nz / 4 > (t.blockNz ?? 0.45) && ny / 4 > (t.blockNy ?? -0.7)) { V = bvert; blk = true; }
           }
-          if (flat) V = (r, k) => { const p = R[r].pts[k % N], [U, Vv] = blk ? blockUV(p) : tubeUV(t, r, k); return pushV(p, qn, U, Vv, R[r].w, mirror); };
+          if (flat) V = (r, k) => { const p = R[r].pts[k % N], [U, Vv] = blk ? blockUV(mirror ? [-p[0], p[1], p[2]] : p) : tubeUV(t, r, k); return pushV(p, qn, U, Vv, R[r].w, mirror); };
           const a = V(r0, k0), b = V(r0, k1), c = V(r1, k1), d = V(r1, k0);
           const f = t.flip !== mirror;
           if (!degBot) { if (f) idx.push(a, c, b); else idx.push(a, b, c); }

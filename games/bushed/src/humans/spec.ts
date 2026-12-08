@@ -20,7 +20,7 @@ function skinOf(tone: number, ruddy: number): RGB {
 const check = (s: { stripes: [string, number][]; twill?: boolean; brushed?: number }): Check =>
   ({ stripes: s.stripes.map(([c, w]) => [rgb(c), w / 1000 * 1.35]), twill: s.twill, brushed: s.brushed });
 
-const HAIR: Record<string, string> = { bald: 'bald', short: 'short', crew: 'buzz', receding: 'bald', thin: 'buzz', shaggy: 'messy', ponytail: 'ponytail' };
+const HAIR: Record<string, string> = { bald: 'bald', short: 'short', crew: 'buzz', receding: 'bald', thin: 'buzz', shaggy: 'messy', ponytail: 'ponytail', long: 'long', bob: 'bob', perm: 'perm', bun: 'bun', twintails: 'twintails' }; // r10-humans: + long, bob, perm, bun, twintails
 
 export function lookToSpec(L: HumanLook): Spec {
   const b = L.build, kid = b.s < 0.82;

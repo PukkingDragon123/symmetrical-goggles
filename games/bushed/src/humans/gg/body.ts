@@ -33,7 +33,7 @@ export function proportions(s) {
   const P = {
     H, hu, f, a, w, kid: a < 0.5,
     crown: H, chin: H - hu,
-    neckBase: k(0.79, 0.84), shoulderY: k(0.762, 0.806), bustY: k(0.7, 0.728), waistY: k(0.618, 0.632),
+    neckBase: k(0.802, 0.84), /* r10-humans: a child's shorter neck (was 0.79) */ shoulderY: k(0.762, 0.806), bustY: k(0.7, 0.728), waistY: k(0.618, 0.632),
     pelvisY: k(0.572, 0.588), hipY: k(0.492, 0.52), crotchY: k(0.442, 0.468), kneeY: k(0.268, 0.285), ankleY: k(0.05, 0.046),
     elbowY: k(0.6, 0.625), wristY: k(0.462, 0.48), tipY: k(0.375, 0.374),
     shX: k(0.1, f ? 0.092 : 0.1) * (0.5 + 0.5 * w) * (1 + (abulk - 1) * 0.25), hipX: k(0.052, f ? 0.056 : 0.052) * w,

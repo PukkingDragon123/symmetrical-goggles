@@ -59,9 +59,11 @@ export function makeHairPainters(spec, P, fabricK) {
     const U = t.U, n = t.nc, N = M.colA.length, x = c.lu * U[n];
     let k = 0;
     while (k < n - 1 && U[k + 1] <= x) k++;
-    const f = (x - U[k]) / ((U[k + 1] - U[k]) || 1), a0 = M.colA[k % N];
-    const d = Math.atan2(Math.sin(M.colA[(k + 1) % N] - a0), Math.cos(M.colA[(k + 1) % N] - a0));
-    return Math.atan2(Math.sin(a0 + d * f), Math.cos(a0 + d * f));
+    // r10-humans: the refined shell (mesh.ts DETAIL) has more columns than the authored colA: map back to the authored
+    // columns (the refinement spaces its points evenly in the authored column parameter)
+    const f = (x - U[k]) / ((U[k + 1] - U[k]) || 1), u = ((k + f) * N) / n, k0 = Math.floor(u), f0 = u - k0, a0 = M.colA[k0 % N];
+    const d = Math.atan2(Math.sin(M.colA[(k0 + 1) % N] - a0), Math.cos(M.colA[(k0 + 1) % N] - a0));
+    return Math.atan2(Math.sin(a0 + d * f0), Math.cos(a0 + d * f0));
   }
   function shellPx(c, o) {
     const M = c.seg.meta, sty = M.sty, R = c.seg.rect;
@@ -76,7 +78,9 @@ export function makeHairPainters(spec, P, fabricK) {
       const uu = u + Math.sin(v * 0.09 + lock * 1.7 + M.seed) * 1.3;
       const q = uu / lockW - Math.floor(uu / lockW);
       const tip = hem - h2(lock, 9, M.seed) * 0.03 * hu * jag + Math.abs(q - 0.5) * 2 * 0.022 * hu * (sty.blunt ? 0.3 : 1) * Math.min(1.4, jag + 0.4);
-      if (c.y < tip) { o[3] = 0; return; }
+      // r10-humans: a sub-texel alpha ramp (alphaTest 0.5 on the filtered texture lands the edge exactly on `tip`), not a
+      // hard 0 / 255 cut that showed every texel as a stair step
+      if (c.y < tip + c.px) { o[3] = 255 * clamp01(0.5 + (c.y - tip) / (c.px * 1.2)); if (o[3] < 1) return; }
       // ends lighter and thinner just above the tip
       if (c.y < tip + 0.02 * hu) over(o, mixT(col, hi, 0.2), 0.12);
     }
@@ -113,7 +117,7 @@ export function makeHairPainters(spec, P, fabricK) {
     // the hem: curls, not a straight line
     const M = c.seg.meta, a = shellAng(c);
     const hem = M.hem(a) - Math.abs(Math.sin(u * 0.55)) * 0.025 * hu;
-    if (c.y < hem) o[3] = 0;
+    if (c.y < hem + c.px) o[3] = 255 * clamp01(0.5 + (c.y - hem) / (c.px * 1.2)); // r10-humans: soft alpha ramp
   }
 
   // ---------------------------------------------------------------- tails, buns, quiffs, spikes
@@ -131,7 +135,7 @@ export function makeHairPainters(spec, P, fabricK) {
       if (c.lt > 0.03 && c.lt < 0.075) { shadeInto(o, spec.hair.tie || [60, 40, 90], 0.75 + 0.3 * formLight(c)); if (Math.abs(c.lt - 0.05) < 0.006) over(o, WHITE, 0.12); }
       if (c.lt < 0.03) { o[0] *= 0.8; o[1] *= 0.8; o[2] *= 0.8; }
       const tipStart = 0.78 + h2(lock, 4, M.seed) * 0.16;
-      if (c.lt > tipStart + (1 - Math.abs(((u % 4) / 4) - 0.5) * 2) * 0.06) o[3] = 0;
+      { const tl = tipStart + (1 - Math.abs(((u % 4) / 4) - 0.5) * 2) * 0.06, dl = c.px / Math.max(1e-4, M.len); if (c.lt > tl - dl) o[3] = 255 * clamp01(0.5 - (c.lt - tl) / (dl * 1.2)); } // r10-humans: soft alpha ramp
       return;
     }
     if (M.kind === 'quiff') {

@@ -80,7 +80,7 @@ export function recipe(L: HumanLook, skinRGB: [number, number, number], skins: s
   // (thin white hair too: sparse cards read as patches on an old man's crown)
   // receding and thinning hair: a fringe of short cards round the sides and back, lying close to the scalp
   const hairCards: HairCards = st === 'bald' ? null : st === 'receding' || st === 'thin' ? 'receding' : st === 'short' ? 'short' : st === 'crew' ? 'crew' : st === 'shaggy' ? 'shaggy'
-    : st === 'ponytail' ? 'ponytail' : 'short';
+    : st === 'ponytail' || st === 'twintails' || st === 'bun' ? 'ponytail' : st === 'long' || st === 'bob' || st === 'perm' ? 'bob' : 'short'; // r10-humans: + the new cuts
   const hairTex = hairCards === 'receding' ? 'crew' : hairCards;
   const scalp: ScalpLayer = st === 'bald' ? 'reced' : st === 'receding' ? 'reced' : st === 'thin' ? 'thin' : 'scalp';
   const scalpAmt = st === 'bald' ? 0.35 : st === 'thin' ? 1.1 : st === 'receding' ? 1.15 : 1;

@@ -14,7 +14,7 @@ export function odileLook(): HumanLook {
   return {
     ...b, name: 'Odile Pruneau', seed: 2031, age: 0.82,
     build: { ...b.build, fem: 0.92, belly: 0.3, s: 0.9, shoulders: 0.86, hunch: 0.25, mass: 0.98 },
-    facial: 'none', hair: { style: 'ponytail', color: '#d4cfc6', grey: 1 },
+    facial: 'none', hair: { style: 'perm', color: '#d4cfc6', grey: 1 }, // r10-humans: a set grey perm with volume (was a tight ponytail that read as a man's crop)
     outer: { kind: 'cardigan', color: '#6a3a48', color2: '#3a2028', open: true },
     shirt: { kind: 'henley', color: '#d8cdb8', sleeve: 'long', tucked: true },
     extras: undefined,

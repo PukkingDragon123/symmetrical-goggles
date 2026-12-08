@@ -326,7 +326,7 @@ export class Renderer {
    */
   adapt = 0.55;
   /** r10-look: indoors, the warm bounce fill as a fraction of the room's mean light (0 = none) */
-  bounce = 0.22;
+  bounce = 0.4; // r10-look: 0.22 was invisible after the polish (indoor shadows went darker)
   adaptSpeed = 1.1;
   adaptKey = 0.085;
   private mVel: THREE.ShaderMaterial;

@@ -5,6 +5,7 @@
 //   await __face({ who, yaw, dist, mm, up })                              a portrait (yaw: degrees off the face)
 //   await __talk({ who, line, tags })                                     a real CloseUp shot on someone
 //   __expr(who, name) / __talking(who, on)                                expressions, the talking mouth
+import { odileLook, rayLook } from '../humans/cast'; // r10-humans
 import * as THREE from 'three';
 import { Renderer } from '../gfx/renderer';
 import { Sky } from '../gfx/sky';
@@ -30,17 +31,8 @@ const sky = new Sky(scene);
 sky.shadowSize = 12;
 
 // ---- the cast (the story's people as the game builds them)
-function odile(): HumanLook {
-  const b = makeLook('shopkeeper');
-  return { ...b, name: 'Odile Pruneau', seed: 2031, age: 0.82, build: { ...b.build, fem: 0.92, belly: 0.3, s: 0.9, shoulders: 0.86, hunch: 0.25, mass: 0.98 },
-    facial: 'none', hair: { style: 'ponytail', color: '#d4cfc6', grey: 1 }, outer: { kind: 'cardigan', color: '#6a3a48', color2: '#3a2028', open: true },
-    shirt: { kind: 'henley', color: '#d8cdb8', sleeve: 'long', tucked: true }, extras: undefined };
-}
-function ray(): HumanLook {
-  const b = makeLook('player');
-  return { ...b, name: 'Ray Tremblay', seed: 1923, age: 0.93, build: { ...b.build, hunch: 0.35, belly: 0.4, mass: 1.05 },
-    hair: { style: 'thin', color: '#e6e2da', grey: 1 }, facial: 'fullBeard', outer: { kind: 'chore', color: '#7a5a34', color2: '#3a2818', open: true } };
-}
+// r10-humans: Odile and Ray from the cast module (the game's own look data)
+const odile = odileLook, ray = rayLook;
 const CAST: Record<string, () => HumanLook> = {
   gerard: () => makeLook('shopkeeper'), odile, lucien: () => makeLook('camp_cook'), megan: () => makeLook('ranger'), ray,
   hollis: () => makeLook('old_timer'), esko: () => makeLook('trapper'), jojo: () => makeLook('kid'), doug: () => makeLook('campDad'),

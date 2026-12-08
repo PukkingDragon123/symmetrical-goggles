@@ -67,7 +67,8 @@ function styleOf(spec, P) {
     };
     case 'perm': return {
       th: 0.1, mode: 'follow', locks: 3, curls: true, jag: 1.2,
-      hem: keys([[0, hairY - 0.06 * hu], [1.1, earTop + 0.03 * hu], [1.7, earBot + 0.07 * hu], [2.3, napeY + 0.04 * hu], [Math.PI, napeY + 0.02 * hu]]),
+      // r10-humans: an older woman's set perm lifts off the forehead
+      hem: keys([[0, hairY - (spec.age === 'elder' ? 0.015 : 0.06) * hu], [1.1, earTop + 0.03 * hu], [1.7, earBot + 0.07 * hu], [2.3, napeY + 0.04 * hu], [Math.PI, napeY + 0.02 * hu]]),
     };
     case 'pompadour': return spec.hair.regent ? {
       // the regent (hair.regent; Tetsu): slicked tight to the skull, swept back above the ears behind a sideburn, the two
@@ -100,6 +101,9 @@ export function hairSegments(spec, P, J) {
   const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : hat === 'hood' ? 0.07 : hat === 'toque' ? 0.13 : hat === 'trapper' ? 0.14 : 0.2) * hu; // r10-humans: toque, trapper
   const sty = styleOf(spec, P);
   const seed = (spec.seed || 1) * 31 + st.length;
+  // r10-humans: long hair and bobs hang out from under a hat (women in toques read as women), tails poke out below it
+  const below = !!(covered && hat !== 'scarf' && hat !== 'hood' && sty && (sty.long || st === 'bob'));
+  const tucked = covered && hat !== 'scarf' && !below;
   // ---------------- the shell
   let shellTh = 0;
   if (sty) {
@@ -132,7 +136,7 @@ export function hairSegments(spec, P, J) {
     const point = (k, s) => {
       const yh = colHem[k];
       const y = P.crown - (P.crown - yh) * s * s;
-      const yc = clamp(y, P.chin + 0.12 * hu, P.crown), a = head.ang(k, sty.mode === 'follow' || (covered && hat !== 'scarf') ? yc : Math.max(yc, yFall));
+      const yc = clamp(y, P.chin + 0.12 * hu, P.crown), a = head.ang(k, sty.mode === 'follow' || tucked ? yc : Math.max(yc, yFall));
       const Aa = Math.abs(a);
       // short cuts taper to the skin at the nape and over the ears (a fade); at the front every cut thins out to its
       // hairline, so the hair grows out of the scalp (fringes keep a little body down to their tips)
@@ -143,7 +147,7 @@ export function hairSegments(spec, P, J) {
       // a little more volume over the crown
       th *= 1 + 0.25 * smooth((y - P.hairY) / (P.crown - P.hairY)) * (1 - 0.5 * fr);
       if (covered && y > yBand + 0.005 * hu) return head.at(a, y, 0.004 * hu); // tucked under the hat
-      if (sty.mode === 'follow' || y >= yFall || (covered && hat !== 'scarf')) {
+      if (sty.mode === 'follow' || y >= yFall || tucked) {
         const p = head.at(a, yc, th);
         if (y < P.chin + 0.12 * hu) p[1] = y;
         // down the back of the neck below the skull base (not into it)
@@ -182,7 +186,7 @@ export function hairSegments(spec, P, J) {
     S.push({
       tube: true, closed: true, part: 'hairShell', mat: 'hair', N, lodMinN: 8, rings, dens: 1.05,
       double: sty.long ? 0.003 * hu : 0,
-      meta: { sty, P, hem: (a) => (covered && hat !== 'scarf' ? bandHem(hat, yBand, hu, a) : hemAt(sty, P, a)), A0: Math.PI, colA, seed, covered },
+      meta: { sty, P, hem: (a) => (tucked ? bandHem(hat, yBand, hu, a) : hemAt(sty, P, a)), A0: Math.PI, colA, seed, covered },
     });
   }
   // ---------------- tails, buns, quiffs, spikes, tufts
@@ -199,7 +203,7 @@ export function hairSegments(spec, P, J) {
     S.push(ptubeH({ part: 'tail', mat: 'hair', N: 6, lodMinN: 8, dens: 1.1, meta: { kind: 'tail', len, seed: seed + x * 100 } }, path, [0, 0, -1]));
   };
   const tie = (bone) => { /* the hair tie is painted at the top of the tail */ void bone; };
-  if (!covered && sty) {
+  if (sty && (!covered || (hat !== 'hood' && hat !== 'scarf' && (st === 'twintails' || st === 'pigtails')))) {
     const zb = P.hcz - P.hd;
     if (st === 'ponytail') { tailTube('tailL', H * (spec.age === 'kid' ? 0.11 : 0.15) * (spec.hair.volume || 1), 0.03 * H * Math.sqrt(spec.hair.volume || 1), 0, P.eyeY + 0.12 * hu, zb - shellTh * 0.6, 0); tie('tailL'); }
     else if (st === 'twintails' || st === 'pigtails') {
@@ -269,7 +273,7 @@ export function shellHem(spec, P) {
   const sty = styleOf(spec, P);
   if (!sty) return null;
   const hat = spec.hat?.kind, hu = P.hu;
-  if (hat && hat !== 'headband' && hat !== 'hood' && hat !== 'scarf') {
+  if (hat && hat !== 'headband' && hat !== 'hood' && hat !== 'scarf' && !(sty.long || spec.hair.style === 'bob')) { // r10-humans: long hair / bobs below a hat
     const yBand = P.browY + (hat === 'schoolhat' || hat === 'bucket' || hat === 'sunhat' || hat === 'fedora' ? 0.15 : hat === 'scarf' ? 0.1 : hat === 'hood' ? 0.07 : hat === 'toque' ? 0.13 : hat === 'trapper' ? 0.14 : 0.2) * hu; // r10-humans: toque, trapper
     return (a) => bandHem(hat, yBand, hu, a);
   }

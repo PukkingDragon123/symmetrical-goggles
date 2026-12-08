@@ -23,7 +23,7 @@ export type LegKind = 'jeans' | 'canvas' | 'wool' | 'khaki' | 'coveralls';
 export type FeetKind = 'logger' | 'hiker' | 'work' | 'shoe';
 export type HandKind = 'bare' | 'leather' | 'knit';
 export type HatKind = 'none' | 'toque' | 'toquePom' | 'cap' | 'capFlaps';
-export type HairStyle = 'bald' | 'short' | 'crew' | 'receding' | 'thin' | 'shaggy' | 'ponytail';
+export type HairStyle = 'bald' | 'short' | 'crew' | 'receding' | 'thin' | 'shaggy' | 'ponytail' | 'long' | 'bob' | 'perm' | 'bun' | 'twintails'; // r10-humans: + women's and children's cuts
 export type FacialHair = 'none' | 'stubble' | 'beard' | 'fullBeard' | 'moustache' | 'walrus' | 'whiteStubble';
 
 export interface HumanLook {
@@ -238,7 +238,7 @@ export function makeLook(id: LookId): HumanLook {
       build: B({ s: 0.98, bw: 0.96, mass: 0.96, fem: 0.8, headS: 0.94, handS: 0.95, footS: 0.95 }),
       age: 0.35, skin: { tone: 0.62, ruddy: 0.15 },
       face: { jaw: 0.96, chin: 0.98, cheek: 1.02, wide: 0.98, long: 1.02, hollow: 0, brow: 0.8, nose: { w: 1.0, len: 0.95, bump: 0, crook: 0, bulb: 0.1 }, ears: 0.95, eye: '#3a2614', eyeTilt: 0.1, lips: 1.1 },
-      hair: { style: 'ponytail', color: '#1e1612', grey: 0 },
+      hair: { style: 'long', color: '#1e1612', grey: 0 }, // r10-humans: hair down under the toque (was a hidden ponytail)
       facial: 'none',
       shirt: { kind: 'henley', color: '#8a7a50', sleeve: 'long', tucked: true },
       outer: { kind: 'parka', color: '#3a4a2a', color2: '#6a5a44', open: false },
@@ -271,7 +271,7 @@ export function makeLook(id: LookId): HumanLook {
       build: B({ s: 0.72, bw: 0.84, mass: 0.82, fem: 0.85, headS: 1.08, legLen: 0.9, armLen: 0.92, handS: 0.85, footS: 0.85, shoulders: 0.84 }),
       age: 0, skin: { tone: 0.35, ruddy: 0.45 },
       face: { jaw: 0.9, chin: 0.94, cheek: 1.1, wide: 1.0, long: 0.94, hollow: 0, brow: 0.6, nose: { w: 0.9, len: 0.85, bump: 0, crook: 0, bulb: 0.1 }, ears: 1.0, eye: '#4a6a8a', eyeTilt: 0, lips: 1.0 },
-      hair: { style: 'ponytail', color: '#8a5a32', grey: 0 },
+      hair: { style: 'twintails', color: '#8a5a32', grey: 0 }, // r10-humans: two tails out from under the toque
       facial: 'none',
       shirt: { kind: 'flannel', sett: SETTS.buffalo, sleeve: 'long', tucked: false, undershirt: '#d8d0bc' },
       outer: { kind: 'none', open: true },

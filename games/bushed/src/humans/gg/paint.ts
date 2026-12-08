@@ -1142,7 +1142,7 @@ export function makePainters(spec, P) {
     // behind / round the ear a little darker, the back of the head away from the light
     if (Math.abs(c.nx) > 0.5 && c.y > P.earBot - 0.04 * hu && c.y < P.earTop + 0.03 * hu && Math.abs(c.z - (P.hcz - 0.11 * hu)) < 0.08 * hu) k *= 0.86
     shadeInto(o, skin, k, 0.25)
-    over(o, C_210_120_110, 0.06 * clamp01(c.nz)); // warm cheeks / temples
+    over(o, C_210_120_110, 0.055 * sstep(-0.2, 0.5, c.nz)); // warm cheeks / temples (r10-humans: matches the face block)
     if (spec.face.stubble && c.y < P.mouthY + 0.06 * hu && c.z > P.hcz - 0.12 * hu) over(o, C_70_72_84, spec.face.stubble * (0.14 + 0.24 * h2(c.i, c.j, 77)) * (c.ny < -0.2 ? 1.2 : 1))
     if (spec.face.spots && h2(c.i >> 1, c.j >> 1, 93) > 0.975) over(o, C_150_100_70, 0.28)
     if (hair.style === 'bald' && c.ny > 0.2) over(o, C_255_240_225, 0.16 * G(c.x, c.z - P.hcz - 0.02, 0.035, 0.04) * c.ny); // a shine on the skull
@@ -1174,10 +1174,15 @@ export function makePainters(spec, P) {
     if (c.ny < -0.3) {
       shadeInto(o, skin, 0.7, 0.35)
       // the nostrils: two dark ovals under the tip, set in from the wings
-      const zt = c.seg.tipZ ?? (c.seg.tipZ = c.seg.rings[2].pts.reduce((m, p) => Math.max(m, p[2]), -1)); // the tip's front
+      const zt = c.seg.tipZ ?? (c.seg.tipZ = c.seg.rings.reduce((m0, r) => r.pts.reduce((m, p) => Math.max(m, p[2]), m0), -1)); // the tip's front (r10-humans: any ring)
       const nx = (Math.abs(c.x) - ND.wW * 0.46) / (ND.wW * 0.3), nz = (c.z - (zt - 0.026 * hu)) / (0.013 * hu)
       if (nx * nx + nz * nz < 1) shadeInto(o, [78, 42, 40], 1)
       else if (nx * nx + nz * nz < 1.8) { o[0] *= 0.88; o[1] *= 0.84; o[2] *= 0.84; }
+      return
+    }
+    if (c.seg.wing) { // r10-humans: a nostril wing: the face's skin, its crease against the cheek a little shaded
+      shadeInto(o, skin, 0.9 * (1 + (vnoise(c.i * 0.3, c.j * 0.3, 21) - 0.5) * 0.05) * (1 - 0.1 * clamp01(-c.nz * 1.5)), 0.25)
+      over(o, C_210_120_110, 0.08)
       return
     }
     // the sides: the same skin as the face, a little shaded (no pale wedge, no dark blade)
@@ -1448,9 +1453,19 @@ export function makePainters(spec, P) {
       return
     }
     const acc = (k: string) => a.find((x) => x.kind === k)!
+    if (p === 'apronTie') { // r10-humans: the waist tie, its knot and tails
+      const A = acc('apron'), M = c.seg.meta || {}
+      let k = 0.86 * fabricK(c, 'cotton')
+      if (M.kind === 'apronTie') { const e = Math.abs(c.lt - 0.5) * 2; k *= 1 - 0.18 * sstep(0.6, 1, e); if (Math.abs(e - 0.78) < 0.05) k *= 0.9; }
+      else if (M.kind === 'apronKnot') k *= 0.8 + 0.25 * clamp01(-c.nz) * (0.7 + 0.3 * Math.sin(c.x * 900))
+      else { k *= 0.84 + 0.12 * clamp01(-c.nz); if (c.lt > 0.96) k *= 0.85; }
+      shadeInto(o, A.col, k)
+      return
+    }
     if (p === 'apron') {
       const A = acc('apron')
-      shadeInto(o, A.col, (c.kind === 'side' ? 0.92 : 0.6) * fabricK(c, 'cotton') * fold(c, 0.12, 160, 1, c.x * 2))
+      // r10-humans: the folds are modelled now (the old painted pin-stripe folds went); the inside a little darker
+      shadeInto(o, A.col, (c.nz < -0.2 && Math.abs(c.x) < P.hipsX * 0.6 ? 0.72 : 0.9) * fabricK(c, 'cotton') * fold(c, 0.05, 46, 1, c.x * 2))
       if (front(c) && Math.abs(c.x) < 0.08 * H && Math.abs(c.y - (P.hipY - 0.0 * H)) < 0.05 * H) { if (Math.abs(Math.abs(c.x) - 0.08 * H) < c.px || Math.abs(c.y - (P.hipY + 0.05 * H)) < c.px) over(o, INK, 0.35); if (Math.abs(c.x) < c.px * 0.6) over(o, INK, 0.3); }
       if (c.rb < c.px * 1.2) over(o, INK, 0.3)
       return
