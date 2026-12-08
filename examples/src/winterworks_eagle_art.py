@@ -431,54 +431,54 @@ FEATHER_PAL = {"a": "#3f2a20", "b": "#5a3c2a", "c": "#6e4b36", "d": "#80583f", "
 
 # The Falconer's Glove: an upright leather falconry gauntlet as a vanilla leather piece (the gauntlet's palette, GPAL).
 def glove_rows():
-    """An upright falconer's gauntlet: four thick fingers and a thumb, a quilted back, a riveted strap with a brass
-    buckle, a long flared cuff with a stitched seam and a dark rolled band, a feather tassel hanging from the buckle."""
-    g = [["."] * 16 for _ in range(16)]
+    """A blocky gloved forearm standing upright, fist up, like the player's arm cube seen from the front left: the lit
+    front face, the shaded outer side and the knuckle end on top. A leather glove over the fist, a dark strap with a
+    rivet and a brass buckle at the wrist, the stitched sleeve and its darker rolled band below, a cord from the buckle
+    and a small tassel of a white and a brown feather on the outer side. Outlined in the leather's own dark brown."""
     fill = {}
-    for x0, top in ((4, 3), (6, 2), (8, 2), (10, 4)):          # fingers, 2 px each
-        for y in range(top, 7):
-            fill[(x0, y)] = "8" if y == top else "7"
-            fill[(x0 + 1, y)] = "6" if y == top else "5"
-    for y in (6, 7, 8):                                         # the thumb, angled out
-        for x in ((2, 3) if y > 6 else (3,)):
-            fill[(x, y)] = "7" if x == 2 or y == 6 else "6"
-    for y in range(7, 10):                                      # the back of the hand: quilted
-        for x in range(4, 12):
-            fill[(x, y)] = "6"
-    for x, y in ((7, 7), (8, 7), (6, 8), (9, 8), (7, 9), (8, 9)):     # a diamond of quilting stitches
-        fill[(x, y)] = "T"
-    for x, y in ((7, 8), (8, 8)):
-        fill[(x, y)] = "7"
-    for x, y in ((4, 6), (6, 6), (8, 6)):                       # scuffed knuckles
-        fill[(x, y)] = "8"
-    for x in range(3, 13):                                      # the strap
-        fill[(x, 10)] = "3"
-    fill[(5, 10)] = "b"
-    fill[(9, 10)], fill[(10, 10)], fill[(11, 10)] = "a", "b", "c"
-    buckle_low = {(9, 11): "c", (10, 11): "2", (11, 11): "d"}
-    for y, (x0, x1) in ((11, (3, 12)), (12, (2, 13)), (13, (2, 13)), (14, (1, 14))):   # the flared cuff
-        for x in range(x0, x1 + 1):
-            if y == 14:
-                c = "3"                                             # the rolled band
-            elif y == 13:
-                c = "5" if x < 8 else "4"                           # its lit roll
-            elif y == 12:
-                c = "T" if x % 2 == 0 else "5"                      # the stitched seam
-            else:
-                c = "6" if x < 6 else "5" if x < 10 else "4"
-            fill[(x, y)] = c
-    fill[(1, 14)] = "4"
-    fill.update(buckle_low)
+    # the knuckle end (top face), receding up and right
+    for y, x0, row in ((1, 6, "888877"), (2, 5, "888887"), (3, 4, "888888")):
+        for k, c in enumerate(row):
+            fill[(x0 + k, y)] = c
+    # the front face, x 3..8: fist, strap and buckle, sleeve, stitched seam, rolled band
+    front = ["766666",
+             "766666",
+             "766666",
+             "766665",
+             "555554",
+             "2b2b2d",
+             "766cdd",
+             "765554",
+             "T5T5T4",
+             "444443",
+             "333332"]
+    for j, row in enumerate(front):
+        for k, c in enumerate(row):
+            fill[(3 + k, 4 + j)] = c
+    for (x, y), c in {(6, 8): "a", (7, 8): "b", (8, 8): "c", (6, 9): "b", (7, 9): "2", (8, 9): "d"}.items():
+        fill[(x, y)] = c                                        # the buckle frame over the strap
+    # the outer side, x 9..11, shaded; its rows rise one per column
+    side = {4: "5", 5: "4", 6: "4", 7: "4", 8: "3", 9: "1", 10: "4", 11: "3", 12: "t", 13: "2"}
+    for k in range(3):
+        for r, c in side.items():
+            y = r - k
+            if y >= 4 - k and (9 + k, y) not in fill:
+                fill[(9 + k, y)] = c
+    # the tassel: a cord from the buckle, a white and a brown feather hanging on the outer side
+    tassel = {(9, 10): "C", (10, 10): "D", (11, 10): "C",
+              (12, 10): "W", (12, 11): "w", (13, 12): "w", (13, 13): "x", (14, 14): "y",
+              (11, 12): "h", (11, 13): "g", (12, 14): "x"}
+    fill.update(tassel)
+    g = [["."] * 16 for _ in range(16)]
     for (x, y), c in fill.items():
         g[y][x] = c
-    for (x, y) in list(fill):                                   # outline in the leather's own dark
+    feathers = set("Wwxyhgf")
+    for (x, y) in list(fill):                                   # colour edges, never black
         for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             nx, ny = x + dx, y + dy
-            if 0 <= nx < 16 and 0 <= ny < 16 and (nx, ny) not in fill and g[ny][nx] == ".":
-                g[ny][nx] = "2" if (dx < 0 or dy < 0) else "1"
-    for (x, y), c in {(12, 11): "C", (13, 11): "D", (13, 12): "x", (14, 12): "h", (12, 13): "w", (13, 13): "x",
-                      (14, 13): "g", (12, 14): "W", (13, 14): "y", (14, 14): "h", (12, 15): "x"}.items():
-        g[y][x] = c                                             # the tassel: cord, white and brown feathers
+            if 0 <= nx < 16 and 0 <= ny < 16 and g[ny][nx] == ".":
+                c = fill[(x, y)]
+                g[ny][nx] = ("y" if c in "Wwxy" else "f") if c in feathers else "1"
     return ["".join(r) for r in g]
 
 

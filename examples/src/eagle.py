@@ -10,18 +10,21 @@ gape line, and a lower mandible that drops to scream. Long, broad wings built as
 plate, a row of secondaries hanging from its trailing edge, and six separate primaries fanned from the hand into
 "fingers". A white wedge tail. Thick feathered trousers over big yellow feet with long, curved black talons.
 
-Texture: vanilla mob style at one texel per pixel. Flat colour regions with clean edges between zones, small
-hue-shifted ramps (3-6 tones), deliberate 2-3 texel feather-edge clusters (a lit fringe over a shadow) laid in rows that
-run on round every face of a box, light from the top. No noise, no dithering, no outlines.
+Texture: hand-painted Minecraft style at two texels per pixel (32x-pack density). Hue-shifted ramps of up to 8 tones;
+every feathered face painted as rows of overlapping feathers (a shaded base under the row above, a lit tip edge, the
+shaded far vane), shafted flight feathers, layered white on the head and tail, baked occlusion under the brow, wings,
+trousers and tail, gloss on the bill and talons, an iris ring and catchlight, scaled feet. Light from the top. No noise,
+no dithering, no outlines.
 
 The rest pose is the bird in flight (body level, wings spread, legs down): every clip keys from it. Perched clips add
 PERCH (body stood up, wings folded along the flanks with the hand crossing over the tail, legs under it, the head
 carried forward).
 
-The chick is a separate model in the same style: a downy eaglet, soft grey-white down in big clean shapes, a big head,
-a dark hooked beak with a yellow gape, a small grey brow line over dark eyes, wing buds and big yellow feet.
+The chick is a separate model in the same style: a downy eaglet, soft layered grey-white down, a big head with a pale
+flat face and both dark eyes on it looking forward (like an owlet's) under grey brows, a dark hooked beak with a yellow
+gape, wing buds and big yellow feet.
 
-Units are Minecraft pixels (16 per block), density 1 (vanilla). Faces +Z, ground at y = 0, "left" is +X.
+Units are Minecraft pixels (16 per block), density 2. Faces +Z, ground at y = 0, "left" is +X.
 Exported into the mod with a fixed hash seed:
 
     PYTHONHASHSEED=0 python -m lowpix mc export examples/eagle.json --mod mods/winterworks --modid winterworks \\
@@ -47,27 +50,27 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from hex_kit import ROOT, Rig, add, r, sc  # noqa: E402
 from end_kit import finish  # noqa: E402
 
-DENSITY = 1
+DENSITY = 2
 SIDES = ((1, "l"), (-1, "r"))
 
 RAMPS = {
-    # dark chocolate body plumage: cool, purple-brown shadows, warm golden-brown fringes
-    "brown": ["#2c1b1b", "#3d2520", "#523225", "#69422c", "#825636", "#9b6c42"],
-    # the white head, neck and tail: cool lilac-grey shadows, warm cream lights
-    "white": ["#a8a5ad", "#cac7ca", "#e2dfd8", "#f4f2ec", "#fffdf7"],
-    # flight feathers: near-black brown
-    "quill": ["#151012", "#201819", "#2d2222", "#3d2f2c", "#52413a"],
-    # bill, cere, gape, shanks and toes: bright yellow, orange in the shadows
-    "yellow": ["#7a4310", "#b8690f", "#de9a1c", "#f2c23a", "#fae27a"],
-    # talons: black with a cool slate gleam
-    "talon": ["#111014", "#212027", "#383641"],
-    # the iris: pale straw yellow
-    "eye": ["#c4a944", "#ead574", "#f6eeb4"],
-    "ink": ["#120c0d", "#2a2023"],
-    # the chick's down: grey-white, cool shadows
-    "down": ["#6f6c78", "#8f8c98", "#b3b1bb", "#d6d4da", "#f2f1f3"],
+    # dark chocolate body plumage: cool, purple-brown shadows up to warm golden-brown feather edges (8 tones)
+    "brown": ["#1f1417", "#2c1b1c", "#3b2420", "#4e3025", "#633d2b", "#7a4d33", "#93613e", "#ad7a4e"],
+    # the white head, neck and tail: lilac-grey shadows, warm cream lights
+    "white": ["#8b8794", "#a6a2ad", "#c0bcc2", "#d7d3d2", "#e8e5df", "#f4f2ec", "#fbf9f2", "#fffefa"],
+    # flight feathers: near-black brown, a warm grey-brown sheen on the edges and shafts
+    "quill": ["#0e0a0d", "#171114", "#211819", "#2c2120", "#3a2c28", "#4b3a33", "#5f4b40", "#7a6352"],
+    # bill, cere, gape, shanks and toes: orange-brown shadows up to a pale gloss
+    "yellow": ["#5c2c0d", "#87420e", "#b2620f", "#d48717", "#eaaa27", "#f5c840", "#fbe07a", "#fff3c2"],
+    # talons: black with a cool slate gloss
+    "talon": ["#0b0a0e", "#141319", "#1e1d25", "#2b2a34", "#3f3e4a", "#64636f"],
+    # the iris: a darker gold ring round pale straw yellow
+    "eye": ["#7c5a17", "#a8862a", "#cfb145", "#e6d275", "#f6ebb3"],
+    "ink": ["#0c080a", "#1c1417", "#2d2226"],
+    # the chick's down: grey-white, cool lilac shadows
+    "down": ["#545160", "#696675", "#7f7c8a", "#9693a0", "#adabb6", "#c5c3cc", "#dcdae1", "#f1f0f4"],
     # the chick's dark beak
-    "chickbill": ["#1e1c22", "#312e36", "#47434d"],
+    "chickbill": ["#141216", "#201d24", "#2f2c35", "#433f4a", "#5f5a67"],
 }
 LIGHT = {"dir": [-0.45, 1.0, 0.6], "strength": 0.5, "gradient": 0.3, "ao": 0.5, "ao_height": 4.0}
 FLAT = {"light": 0, "dark": 0}
@@ -105,40 +108,63 @@ def mirror_card(ak):
     return [row[::-1] for row in ak[0]], ak[1]
 
 
-# ======================================================================= feather clusters
-# Feathers are drawn as deliberate clusters on a staggered lattice: each cell of the lattice holds at most one, a 2-3
-# texel lit fringe (a feather's edge catching the light) over a 2-3 texel shadow (under its tip). The lattice is laid
-# in rest-pose world space (rows down the vertical faces, rows back along the horizontal ones), so the rows run on
-# round every face of a box and across neighbouring boxes.
-PATTERN = {
-    # ramp: (cell width, cell height, chance a cell holds a cluster, fringe shift, shadow shift)
-    "brown": (4, 3, 0.62, 1, -1),
-    "white": (4, 3, 0.38, 1, -1),
-    "quill": (4, 3, 0.45, 1, 0),
-    "down": (4, 3, 0.7, 1, -1),
+# ======================================================================= overlapping feathers
+# Every feathered face is painted as rows of overlapping feathers laid in rest-pose world space (rows down the vertical
+# faces, back along the horizontal ones, mirrored about the midline), so the rows run on round every face of a box and
+# across neighbouring boxes. Each row is staggered half a feather against the one above and lies under it: a feather
+# shows only its rounded tip below the row above. Inside each feather the base is shaded where the feather above
+# overlaps it, the tip edge catches the light, and a few whole feathers sit a tone lighter or darker (hand-painted
+# variety, never per-texel noise).
+PLUME = {
+    # kind: feather width w, row height h, tip depth d (texels), tip shape, base shading by texel (from the row above),
+    # lit edge by texel (from the tip), vane: tone shift of the shaded (right) vane, shaft: tone shift of the shaft,
+    # var: the share of feathers a tone lighter
+    "body": dict(w=8, h=4, d=3.0, tip="round", base=(-2, -1), edge=(2,), vane=-1, shaft=0, var=0.1),
+    "covert": dict(w=6, h=3, d=2.8, tip="round", base=(-2, -1), edge=(2,), vane=-1, shaft=0, var=0.1),
+    "head": dict(w=5, h=3, d=2.0, tip="round", base=(-2, -1), edge=(1,), vane=0, shaft=0, var=0.05),
+    "white": dict(w=6, h=3, d=2.5, tip="round", base=(-2, -1), edge=(1,), vane=-1, shaft=0, var=0.05),
+    "trouser": dict(w=5, h=4, d=3.5, tip="point", base=(-2, -1), edge=(2, 1), vane=-1, shaft=0, var=0.1),
+    "down": dict(w=7, h=4, d=3.0, tip="tuft", base=(-1,), edge=(1,), vane=0, shaft=0, var=0.05),
+    "down_s": dict(w=5, h=3, d=2.0, tip="tuft", base=(-1,), edge=(1,), vane=0, shaft=0, var=0.05),
 }
-SHAPES = (("++", "--"), ("+++", "--."), ("+++", ".--"), ("++.", ".--"))
 
 
-def cluster(ramp, a, b, salt, density=1.0):
-    pat = PATTERN.get(ramp)
-    if not pat:
-        return 0
-    cw, ch, p, up, dn = pat
-    row = math.floor(a / ch)
-    bb = b + (row % 2) * (cw // 2)
-    col = math.floor(bb / cw)
-    ia, ib = math.floor(a - row * ch), math.floor(bb - col * cw)
-    if _h(salt, row, col) > p * density or ia > 1:
-        return 0
-    shape = SHAPES[int(_h(salt, row, col, "s") * len(SHAPES))]
-    L = len(shape[0])
-    x0 = int(_h(salt, row, col, "x") * (cw - L + 1))
-    k = ib - x0
-    if not 0 <= k < L:
-        return 0
-    c = shape[ia][k]
-    return up if c == "+" else dn if c == "-" else 0
+def plume(kind, a, b, salt):
+    """The tone shift at texel (a down the rows, b across them) of a feathered face."""
+    P = PLUME[kind]
+    cw, ch, d, tip = P["w"], P["h"], P["d"], P["tip"]
+    prev = None
+    r0 = math.floor(a / ch) - 3
+    for r in range(r0, r0 + 7):
+        off = (r % 2) * cw / 2
+        col = math.floor((b - off) / cw)
+        k = int(b - off - col * cw)                     # texel column inside the feather
+        u = (k + 0.5) / cw * 2 - 1
+        if tip == "point":
+            arc = 1 - abs(u)
+        else:
+            arc = math.sqrt(max(0.0, 1 - u * u))
+        end = (r + 1) * ch + d * arc
+        if tip == "tuft" and k % 2 == 1 and _h(salt, "w", r, col, k) < 0.5:
+            end += 1.0                                  # wisps: a soft, broken tuft edge
+        if a < end:
+            break
+        prev = end
+    t = 0
+    du = a - prev if prev is not None else 99
+    dt = end - a
+    base, edge = P["base"], P["edge"]
+    if du < len(base):
+        t += base[int(du)]
+    elif dt < len(edge):
+        t += edge[int(dt)]
+    elif k == cw // 2 and P["shaft"]:
+        t += P["shaft"]
+    elif k > cw // 2 and P["vane"]:
+        t += P["vane"]
+    if _h(salt, r, col) < P["var"]:
+        t += 1
+    return t
 
 
 # ======================================================================= box painting
@@ -153,10 +179,16 @@ BOX_FACES = {
 NORMALS = {"front": (0, 0, 1), "back": (0, 0, -1), "right": (1, 0, 0), "left": (-1, 0, 0), "top": (0, 1, 0),
            "bottom": (0, -1, 0)}
 
-# Materials: base ramp and tone, then zones in order: (ramp, tone, test(world point, part-local point, half size,
-# face normal in world)); the first that matches decides the colour. `lit`: the tone shift on top / bottom faces.
-# `scutes`: a darker line every n texels along the given world axis (bare yellow skin).
+# Materials: base ramp, tone and feather kind (`plume`), then zones in order: (ramp, tone, test(world point, part-local
+# point, half size, face normal in world)[, kind]); the first that matches decides the colour (a zone keeps the feather
+# kind when it keeps the ramp, unless it names one). `lit`: the tone shift on top / bottom faces. `grad`: vertical faces
+# a tone lighter along their top and darker along their bottom. `ao`: baked occlusion, functions returning a tone
+# shift. `fx(ctx)`: a material's own modelling (bill gloss, scutes, talon shine), returning a tone shift.
 MAT = {}
+
+
+class Ctx:
+    __slots__ = ("pw", "l", "h", "n", "i", "j", "W", "H")
 
 
 def paint_face(pid, mat, face):
@@ -171,28 +203,35 @@ def paint_face(pid, mat, face):
     lit = top if nw[1] > 0.6 else bot if nw[1] < -0.6 else 0
     horizontal = abs(nw[1]) > 0.6
     small = min(Wf, Hf) < 2
+    c = Ctx()
+    c.h, c.n, c.W, c.H = half, nw, Wf, Hf
     g = []
     for j in range(Hf):
         row = []
         for i in range(Wf):
             pl = C[0] + (C[1] - C[0]) * (i + 0.5) / Wf + (C[3] - C[0]) * (j + 0.5) / Hf
             pw = at + Rw @ pl
-            ramp, tone = m["ramp"], m["tone"]
-            for zr, zt, test in m.get("zones", ()):
-                if test(pw, pl - off, half, nw):
-                    ramp, tone = zr, zt
+            l = pl - off
+            ramp, tone, kind = m["ramp"], m["tone"], m.get("plume")
+            for z in m.get("zones", ()):
+                if z[2](pw, l, half, nw):
+                    kind = z[3] if len(z) > 3 else (kind if z[0] == ramp else None)
+                    ramp, tone = z[0], z[1]
                     break
             if horizontal:
-                a, b = -pw[2] * DENSITY, pw[0] * DENSITY
+                a, b = -pw[2] * DENSITY, abs(pw[0]) * DENSITY
             else:
-                a, b = -pw[1] * DENSITY, (pw[0] + pw[2]) * DENSITY
-            if not small and m.get("feathers", True):
-                tone += cluster(ramp, a, b, m.get("salt", ramp), m.get("density", 1.0))
-            sc_ = m.get("scutes")
-            if sc_ and ramp == "yellow":
-                axis, n = sc_
-                if math.floor(pw[axis] * DENSITY) % n == 0:
-                    tone -= 1
+                a, b = -pw[1] * DENSITY, (abs(pw[0]) + pw[2]) * DENSITY
+            if kind and not small:
+                tone += plume(kind, a, b, m.get("salt", kind))
+            if not horizontal and m.get("grad", True) and half[1] >= 1:
+                v = l[1] / half[1]
+                tone += 1 if v > 0.7 else -1 if v < -0.6 else 0
+            for fn in m.get("ao", ()):
+                tone += fn(pw, l, half, nw)
+            if "fx" in m:
+                c.pw, c.l, c.i, c.j = pw, l, i, j
+                tone += m["fx"](c)
             tone += lit
             row.append((ramp, clampt(ramp, tone)))
         g.append(row)
@@ -212,51 +251,137 @@ def art_stamp(face, grid):
     return {"face": face, "at": "top-left", "art": art, "key": {v: k for k, v in keys_.items()}}
 
 
+# ---------------------------------------------------------------------- bare parts: bill, scutes, talons
+def yfrac(c):
+    """0 at the bottom texel row of a vertical face, 1 at the top."""
+    return (c.l[1] + c.h[1]) / (2 * c.h[1]) if c.h[1] > 0 else 0.5
+
+
+def fx_bill(c):
+    """The upper mandible: a lit ridge with a gloss streak, darkening to the cutting edge; shaded at the cere."""
+    t = -1 if c.l[2] < -c.h[2] + 0.5 else 0
+    if c.n[1] > 0.6:
+        return t + (2 if abs(c.l[0]) < 0.5 and c.l[2] > -c.h[2] + 1 else 0)
+    if c.n[1] < -0.6:
+        return t - 1
+    y = yfrac(c)
+    if y > 0.83:
+        t += 2 if abs(c.n[0]) > 0.6 and 0 < c.l[2] < c.h[2] - 0.25 else 1
+    elif y > 0.5:
+        t += 0
+    elif y > 0.17:
+        t -= 1
+    else:
+        t -= 2
+    return t
+
+
+def fx_hook(c):
+    """The hook: glossy at its root, darkening down to a sharp, near-black-orange tip."""
+    if c.n[1] > 0.6:
+        return 1
+    y = yfrac(c)
+    t = 1 if y > 0.83 else 0 if y > 0.5 else -1 if y > 0.33 else -2 if y > 0.17 else -3
+    if y > 0.66 and c.n[2] > 0.6 and c.i == 0:
+        t += 2                                          # a gloss spot on the front of the hook
+    return t
+
+
+def fx_scutes(axis, period=3):
+    """Bare scaly skin: plates `period` texels long along a local axis, a lit edge and a crease each, bricked on the
+    sides."""
+    def fx(c):
+        if c.n[1] < -0.6:
+            return -1
+        k = math.floor((c.l[axis] + c.h[axis]) * DENSITY)
+        if axis == 1 and abs(c.n[0]) > 0.6:
+            k += (math.floor((c.l[2] + c.h[2]) * DENSITY) // 2) % 2
+        if axis == 2 and abs(c.n[0]) > 0.6:
+            k += (math.floor((c.l[1] + c.h[1]) * DENSITY)) % 2
+        p = k % period
+        return 1 if p == period - 1 else -1 if p == 0 else 0
+    return fx
+
+
+def fx_talon(c):
+    """A talon: black, a slate gloss down its upper edge and one bright glint."""
+    y = yfrac(c)
+    t = 2 if y > 0.75 else 1 if y > 0.5 else 0 if y > 0.25 else -1
+    if 0.5 < y <= 0.75 and c.i == 0 and abs(c.n[1]) < 0.6:
+        t += 3
+    return t
+
+
 # ======================================================================= card art
-def primary_art(L, W=3, emarg=0.4):
-    """One primary lying flat (card plane xz, left wing): column 0 its root at the hand, the last column its tip.
-    Row W-1 is the lit outer (leading) vane; past the notch (`emarg` of the length from the tip) the inner vane steps in,
-    so a spread hand opens into fingers. The tip is rounded off by one texel on the trailing side."""
-    g = [[None] * L for _ in range(W)]
-    cut = int(round(L * (1 - emarg)))
-    for x in range(L):
-        top = 0 if x < cut else 1
-        if x == L - 1:
-            top += 1
-        for y in range(top, W):
-            t = 2 if y == W - 1 else 1
-            if x < 3:
-                t = 1                                  # the root, under the hand coverts
+def primary_art(L, W=6, emarg=0.4, root=6):
+    """One primary lying flat (card plane xz, left wing), L px long, W texels wide: column 0 its root at the hand.
+    Row W-1 is the lit leading edge, row W-3 the pale shaft, the rows below it the broad inner vane shading to its
+    trailing edge; past the notch (`emarg` of the length from the tip) the inner vane steps in so a spread hand opens into
+    fingers. The root is shaded under the hand coverts, the tip rounded and a tone darker."""
+    n = L * DENSITY
+    g = [[None] * n for _ in range(W)]
+    cut = int(round(n * (1 - emarg))) if emarg else n
+    for x in range(n):
+        lo, hi = (2 if x >= cut else 0), W - 1
+        if x == n - 1:
+            lo, hi = lo + 1, hi - 1
+        for y in range(lo, hi + 1):
+            if x < root:
+                g[y][x] = ("brown", 1 if x < root - 1 else 0) if y < W - 1 else ("brown", 2)
+                continue
+            if y == W - 1:
+                t = 4
+            elif y == W - 2:
+                t = 3
+            elif y == W - 3:
+                t = 5 if x < n - 4 else 3
+            elif y == lo:
+                t = 1
+            else:
+                t = 2
+            if x >= n - 3:
+                t -= 1
+            if x < root + 2 and y < W - 1:
+                t -= 1                                   # still in the shadow of the coverts
             g[y][x] = ("quill", t)
     return grid_card(g)
 
 
-def feather_row(w, h, ramp, tone, fw=3, root=("brown", 2), root_rows=2, profile=None, tip_shift=-1):
-    """A row of flight (or tail) feathers lying flat (card plane xz): the bottom rows their roots, the top row their
-    tips. Each feather `fw` texels wide: a lit leading column, a shaded far column; the tips one tone down. `profile(u)`
-    shortens the row smoothly across its width (whole texels, at most one step per feather: no saw)."""
+def feather_row(w, h, ramp, tone, fw=5, root=("brown", 2), root_rows=4, profile=None, shaft=2):
+    """A row of flight (or tail) feathers lying flat (card plane xz), w x h texels: the bottom rows their roots (in the
+    shadow of the coverts), the top row their tips. Each feather `fw` texels wide: a lit leading edge, its vane, a shaft
+    hinted down the middle (`shaft` tones lighter, or darker on white), the vane, a shaded trailing edge where the next
+    feather lies over it. Tips rounded, a tone darker. `profile(u)` shortens the row smoothly across its width."""
     g = [[None] * w for _ in range(h)]
     for x in range(w):
         f, k = divmod(x, fw)
         cut = int(round(profile((f * fw + fw / 2) / w))) if profile else 0
         L = h - cut
+        mid = fw // 2
         for j in range(L):
             y = h - 1 - j
+            if j == L - 1 and k in (0, fw - 1):
+                continue                                 # the rounded tip
             rr, t = ramp, tone
             if k == 0:
                 t += 1
             elif k == fw - 1:
-                t -= 1 if fw > 2 else 0
-            if j >= L - 1:
-                t += tip_shift
+                t -= 1
+            elif k == mid and root_rows + 1 <= j < L - 3:
+                t += shaft
+            if j >= L - 2:
+                t -= 1
             if j < root_rows and root:
-                rr, t = root
+                rr, t = root[0], root[1] - (1 if j == root_rows - 1 else 0)
+            elif j < root_rows + 2:
+                t -= 1                                   # the coverts' shadow
             g[y][x] = (rr, t)
     return grid_card(g)
 
 
-EYE_ART = ["apa", "aaA"]   # 3 texels along z, 2 high: the dark pupil forward, the pale iris behind it
-EYE_KEY = {"a": "eye:1", "A": "eye:2", "p": "ink:0"}
+# the eye, 3 x 2 px: a dark gold iris ring shadowed by the brow, a pale iris, the pupil with a catchlight
+EYE_ART = ["srrrrs", "ricpir", "rIppIr", "srIIrs"]
+EYE_KEY = {"s": "white:2", "r": "eye:0", "i": "eye:2", "I": "eye:3", "p": "ink:0", "c": "white:7"}
 
 
 # ======================================================================= the rig
@@ -302,42 +427,47 @@ def side(nw):
 
 
 def adult_mats():
+    def under(n1, n2):
+        """Baked occlusion along the top of a part tucked under another: -2 within n1 px of its top, -1 within n2."""
+        return lambda w, l, h, n: -2 if l[1] > h[1] - n1 else -1 if l[1] > h[1] - n2 else 0
+
     MAT.clear()
     MAT.update({
-        "body": dict(ramp="brown", tone=2),
-        "breast": dict(ramp="brown", tone=2),
-        "mantle": dict(ramp="brown", tone=2, salt="brown"),
-        "rump": dict(ramp="brown", tone=2),
-        "vent": dict(ramp="white", tone=3),
-        "neck": dict(ramp="white", tone=3,
-                     zones=[("white", 2, lambda w, l, h, n: l[1] < -h[1] + 1 and not n[1] < -0.6)]),
-        "head": dict(ramp="white", tone=3, zones=[
-            # the gape: a strong yellow line from the corner of the bill back under the eye
-            ("yellow", 2, lambda w, l, h, n: side(n) and GAPE_Y < w[1] < GAPE_Y + 1 and w[2] > FRONT_Z - 4),
-            # deep-set eyes: the shadow under the brow, round the eye and in front of it
-            ("white", 0, lambda w, l, h, n: side(n) and BROW_Y - 1 < w[1] < BROW_Y and w[2] > FRONT_Z - 5),
-            ("white", 2, lambda w, l, h, n: side(n) and BROW_Y - 3 < w[1] < BROW_Y and w[2] > FRONT_Z - 5),
-            ("white", 2, lambda w, l, h, n: n[2] > 0.6 and w[1] > BROW_Y - 2),
+        "body": dict(ramp="brown", tone=3, plume="body", salt="body",
+                     ao=[lambda w, l, h, n: -1 if side(n) and l[1] > h[1] - 1.5 and l[2] > -3 else 0]),
+        "breast": dict(ramp="brown", tone=3, plume="body", salt="body"),
+        "mantle": dict(ramp="brown", tone=3, plume="body", salt="body"),
+        "rump": dict(ramp="brown", tone=3, plume="body", salt="body"),
+        "vent": dict(ramp="white", tone=4, plume="white"),
+        "neck": dict(ramp="white", tone=5, plume="white", salt="hood",
+                     ao=[lambda w, l, h, n: -1 if l[1] < -h[1] + 1 and not n[1] < -0.6 else 0]),
+        "head": dict(ramp="white", tone=5, plume="head", zones=[
+            # the gape: a strong yellow line from the corner of the bill back under the eye, tapering
+            ("yellow", 4, lambda w, l, h, n: side(n) and GAPE_Y + 0.5 <= w[1] < GAPE_Y + 1 and w[2] > FRONT_Z - 4.5),
+            ("yellow", 2, lambda w, l, h, n: side(n) and GAPE_Y <= w[1] < GAPE_Y + 0.5 and w[2] > FRONT_Z - 3.5),
+            # deep-set eyes: the brow's shadow, then a smooth socket round the eye
+            ("white", 1, lambda w, l, h, n: side(n) and BROW_Y - 0.5 <= w[1] < BROW_Y and w[2] > FRONT_Z - 5, None),
+            ("white", 3, lambda w, l, h, n: side(n) and BROW_Y - 1 <= w[1] < BROW_Y and w[2] > FRONT_Z - 5, None),
+            ("white", 4, lambda w, l, h, n: side(n) and BROW_Y - 3 < w[1] < BROW_Y and w[2] > FRONT_Z - 5.5, None),
+            ("white", 2, lambda w, l, h, n: n[2] > 0.6 and w[1] > BROW_Y - 1, None),
+            ("white", 4, lambda w, l, h, n: n[2] > 0.6 and w[1] > BROW_Y - 2),
         ]),
-        "brow": dict(ramp="white", tone=3, lit=(1, -3)),
-        "thigh": dict(ramp="brown", tone=3, salt="trouser",
-                      zones=[("brown", 2, lambda w, l, h, n: l[1] > h[1] - 1.5)]),
-        "coverts": dict(ramp="brown", tone=2, lit=(1, 0), zones=[("brown", 3, lambda w, l, h, n: l[2] > h[2] - 1)]),
-        "hand_cov": dict(ramp="quill", tone=2, lit=(1, 0), zones=[("brown", 2, lambda w, l, h, n: l[2] > h[2] - 1)]),
-        "tail_cov": dict(ramp="white", tone=3),
-        "cere": dict(ramp="yellow", tone=3, feathers=False,
-                     zones=[("yellow", 1, lambda w, l, h, n: side(n) and l[2] > h[2] - 1 and abs(l[1]) < 0.5)]),
-        "beak": dict(ramp="yellow", tone=3, feathers=False,
-                     zones=[("yellow", 4, lambda w, l, h, n: side(n) and l[1] > h[1] - 1)]),
-        # the hook darkens to its sharp tip
-        "beak_hook": dict(ramp="yellow", tone=3, feathers=False,
-                          zones=[("yellow", 0, lambda w, l, h, n: l[1] < -h[1] + 0.6),
-                                 ("yellow", 1, lambda w, l, h, n: l[1] < -h[1] + 1.6)]),
-        "jaw": dict(ramp="yellow", tone=2, feathers=False),
-        "shank": dict(ramp="yellow", tone=2, feathers=False, scutes=(1, 2)),
-        "toe": dict(ramp="yellow", tone=2, feathers=False, scutes=(2, 2)),
-        "talon": dict(ramp="talon", tone=0, feathers=False, lit=(2, 0),
-                      zones=[("talon", 1, lambda w, l, h, n: l[1] > h[1] - 1)]),
+        "brow": dict(ramp="white", tone=5, plume="head", lit=(1, -4)),
+        "thigh": dict(ramp="brown", tone=4, plume="trouser", ao=[under(1, 2)], lit=(1, -2)),
+        "coverts": dict(ramp="brown", tone=3, plume="covert", lit=(1, -1),
+                        zones=[("brown", 5, lambda w, l, h, n: l[2] > h[2] - 1)]),
+        "hand_cov": dict(ramp="quill", tone=3, plume="covert", lit=(1, -1),
+                         zones=[("brown", 4, lambda w, l, h, n: l[2] > h[2] - 1, "covert")]),
+        "tail_cov": dict(ramp="white", tone=5, plume="white",
+                         ao=[lambda w, l, h, n: -1 if l[2] > h[2] - 1 else 0]),
+        "cere": dict(ramp="yellow", tone=4, grad=False,
+                     zones=[("yellow", 1, lambda w, l, h, n: side(n) and l[2] > 0 and -0.5 < l[1] < 0)]),
+        "beak": dict(ramp="yellow", tone=4, grad=False, lit=(1, 0), fx=fx_bill),
+        "beak_hook": dict(ramp="yellow", tone=4, grad=False, lit=(0, 0), fx=fx_hook),
+        "jaw": dict(ramp="yellow", tone=3, lit=(1, -1)),
+        "shank": dict(ramp="yellow", tone=4, grad=False, lit=(1, 0), fx=fx_scutes(1)),
+        "toe": dict(ramp="yellow", tone=4, grad=False, lit=(1, 0), fx=fx_scutes(2)),
+        "talon": dict(ramp="talon", tone=1, grad=False, lit=(1, 0), fx=fx_talon),
     })
 
 
@@ -371,10 +501,10 @@ def build_adult():
     TAIL_AT = P0 + np.array([0, 1.5, -10.0])
     R.bone("tail", "torso", at=TAIL_AT)
     box("tail_cov", "tail", [6, 1, 4], "plume_tail_cov", rel=(0, 0.0, -1.0))
-    card("tail_c", "tail", "xz", feather_row(6, 9, "white", 3, root=("white", 2)),
+    card("tail_c", "tail", "xz", feather_row(12, 18, "white", 5, fw=4, root=("white", 3), shaft=-1),
          rel=(0, -0.55, 0.5), offset=(0, 0, -4.5))
     for s, n in SIDES:
-        ak = feather_row(6, 8, "white", 3, root=("white", 2))
+        ak = feather_row(12, 16, "white", 5, fw=4, root=("white", 3), shaft=-1)
         card(f"tail_{n}", "tail", "xz", ak if s > 0 else mirror_card(ak), rel=(s * 1.0, -0.6, 0.5),
              rot=(0, s * TAIL_FAN, 0), offset=(0, 0, -4.0))
 
@@ -383,13 +513,14 @@ def build_adult():
         SH = P0 + np.array([s * 5.0, 3.0, 3.0])
         R.bone(f"wing_{n}", "torso", at=SH)
         box(f"arm_{n}", f"wing_{n}", [ARM, 1, CHORD], "plume_coverts", rel=(0, 0, 0), offset=(s * ARM / 2, 0, -0.5))
-        ak = feather_row(SEC[0], SEC[1], "quill", 1, root=("brown", 2), profile=lambda u: 1 if u > 0.75 else 0)
+        ak = feather_row(SEC[0] * DENSITY, SEC[1] * DENSITY, "quill", 3, root=("brown", 2),
+                         profile=lambda u: 2 if u > 0.75 else 0)
         card(f"sec_{n}", f"arm_{n}", "xz", ak if s > 0 else mirror_card(ak), rel=(s * 0.0, -0.55, -2.5),
              offset=(s * SEC[0] / 2, 0, -SEC[1] / 2))
         R.bone(f"hand_{n}", f"arm_{n}", rel=(s * ARM, 0, 0))
         box(f"hcov_{n}", f"hand_{n}", [5, 1, 4], "plume_hand_cov", rel=(0, 0.02, 0), offset=(s * 2.5, 0, -0.5))
         for k, (L, a) in enumerate(zip(PRIM_LEN, PRIM_FAN)):
-            ak = primary_art(L, W=3, emarg=0.4 if k < 4 else 0.0)
+            ak = primary_art(L, emarg=0.4 if k < 4 else 0.0)
             ak = (list(reversed(ak[0])), ak[1])        # xz image-top is -Z: put the leading vane at +Z
             card(f"prim_{n}{k}", f"hand_{n}", "xz", ak if s > 0 else mirror_card(ak),
                  rel=(s * (1.0 + 0.4 * k), -0.08 * k - 0.12, 1.0 - 0.8 * k), rot=(0, s * a, 0),
@@ -739,27 +870,33 @@ C_EYE_Y = C_HC[1] + 0.5                           # eye centre
 def chick_mats():
     MAT.clear()
     MAT.update({
-        # grey down on the back and flanks, a big pale bib on the breast and belly
-        "down_body": dict(ramp="down", tone=2, zones=[
-            ("down", 3, lambda w, l, h, n: n[2] > 0.6 or n[1] < -0.6),
-            ("down", 3, lambda w, l, h, n: side(n) and w[2] > 1.0 and w[1] < C0[1] + 1.5),
-            ("down", 1, lambda w, l, h, n: n[2] < -0.6 and w[1] > C0[1] + 1.5)]),
-        # a paler head with a grey cap, a white face, a grey brow line over the eye, the yellow gape
-        "down_head": dict(ramp="down", tone=3, zones=[
-            ("yellow", 3, lambda w, l, h, n: side(n) and C_EYE_Y - 2.5 < w[1] < C_EYE_Y - 1.5 and w[2] > C_FZ - 1.5),
-            ("down", 1, lambda w, l, h, n: side(n) and C_EYE_Y + 1 < w[1] < C_EYE_Y + 2 and C_FZ - 4 < w[2] < C_FZ - 0.5),
-            ("down", 4, lambda w, l, h, n: n[2] > 0.6),
-            ("down", 2, lambda w, l, h, n: n[1] > 0.6 or n[2] < -0.6 or (side(n) and w[1] > C_EYE_Y + 2)),
-            ("down", 4, lambda w, l, h, n: side(n) and w[2] > C_FZ - 1.5)]),
-        "crest": dict(ramp="down", tone=3, lit=(1, 0)),
-        "down_wing": dict(ramp="down", tone=1, zones=[("down", 2, lambda w, l, h, n: l[1] > h[1] - 1)]),
-        "down_leg": dict(ramp="down", tone=3),
-        "cere": dict(ramp="yellow", tone=3, feathers=False),
-        "cbeak": dict(ramp="chickbill", tone=1, feathers=False, lit=(1, -1)),
-        "cbeak_tip": dict(ramp="chickbill", tone=0, feathers=False, lit=(1, 0)),
-        "cjaw": dict(ramp="yellow", tone=2, feathers=False),
-        "skin": dict(ramp="yellow", tone=2, feathers=False),
-        "toe": dict(ramp="yellow", tone=3, feathers=False),
+        # layered grey down on the back and flanks, a pale bib on the breast and belly
+        "down_body": dict(ramp="down", tone=4, plume="down", salt="cdown", zones=[
+            ("down", 5, lambda w, l, h, n: n[2] > 0.6 or n[1] < -0.6),
+            ("down", 5, lambda w, l, h, n: side(n) and w[2] > 1.0 and w[1] < C0[1] + 1.5),
+            ("down", 3, lambda w, l, h, n: n[2] < -0.6 and w[1] > C0[1] + 1.5),
+            ("down", 3, lambda w, l, h, n: n[1] > 0.6 and w[2] < 0)]),
+        # a pale, flat face under a grey cap, a grey brow over each forward-facing eye, the yellow gape
+        "down_head": dict(ramp="down", tone=5, plume="down_s", salt="chead", zones=[
+            ("yellow", 4, lambda w, l, h, n: side(n) and C_EYE_Y - 2 <= w[1] < C_EYE_Y - 1.5 and w[2] > C_FZ - 1.5),
+            ("yellow", 2, lambda w, l, h, n: side(n) and C_EYE_Y - 2.5 <= w[1] < C_EYE_Y - 2 and w[2] > C_FZ - 1),
+            ("down", 2, lambda w, l, h, n: n[2] > 0.6 and C_EYE_Y + 1 <= w[1] < C_EYE_Y + 1.5 and abs(w[0]) > 0.5,
+             None),
+            ("down", 6, lambda w, l, h, n: n[2] > 0.6, None),
+            ("down", 3, lambda w, l, h, n: n[1] > 0.6 or n[2] < -0.6 or (side(n) and w[1] > C_EYE_Y + 1.5)),
+            ("down", 6, lambda w, l, h, n: side(n) and w[2] > C_FZ - 1.5)]),
+        "crest": dict(ramp="down", tone=4, plume="down_s", lit=(1, 0)),
+        "down_wing": dict(ramp="down", tone=3, plume="down_s", salt="cwing",
+                          zones=[("down", 4, lambda w, l, h, n: l[1] > h[1] - 1)]),
+        "down_leg": dict(ramp="down", tone=5, plume="down_s", ao=[lambda w, l, h, n: -1 if l[1] > h[1] - 0.5 else 0]),
+        "cere": dict(ramp="yellow", tone=5, grad=False),
+        "cbeak": dict(ramp="chickbill", tone=2, grad=False, lit=(1, -1),
+                      fx=lambda c: 2 if c.n[1] > 0.6 and c.i == 1 else 0),
+        "cbeak_tip": dict(ramp="chickbill", tone=2, grad=False, lit=(1, 0),
+                          fx=lambda c: 1 if yfrac(c) > 0.7 else -1 if yfrac(c) < 0.3 else 0),
+        "cjaw": dict(ramp="yellow", tone=4, grad=False),
+        "skin": dict(ramp="yellow", tone=4, grad=False),
+        "toe": dict(ramp="yellow", tone=5, grad=False, lit=(1, 0), fx=fx_scutes(2, 2)),
     })
 
 
@@ -777,9 +914,10 @@ def build_chick():
     box("beak_hook", "beak", [2, 2, 1], "plume_cbeak_tip", rel=(0, 0.0, 1.0), offset=(0, -1.0, 0.5))
     box("jaw", "head", [2, 1, 1], "plume_cjaw", at=(0, C_EYE_Y - 2.5, C_FZ), offset=(0, -0.5, 0.5))
     for s, n in SIDES:
-        ak = grid_card([[("down", 4), ("ink", 0)], [("ink", 0), ("ink", 1)]])
-        card(f"eye_{n}", "head", "yz", ak if s > 0 else mirror_card(ak),
-             centre=(s * (C_HEAD[0] / 2 + 0.02), C_EYE_Y, C_FZ - 2.0))
+        ak = grid_card([[("down", 3), ("ink", 2), ("ink", 2), ("down", 3)], [("ink", 2), ("down", 7), ("ink", 0), ("ink", 2)],
+                         [("ink", 2), ("ink", 0), ("ink", 0), ("ink", 1)], [("down", 3), ("ink", 1), ("ink", 1), ("down", 3)]])
+        # both eyes on the face, looking forward like an owlet's, either side of the bill
+        card(f"eye_{n}", "head", "xy", ak if s > 0 else mirror_card(ak), centre=(s * 1.98, C_EYE_Y, C_FZ + 0.02))
         box(f"wing_{n}", "torso", [1, 4, 4], "plume_down_wing", at=C0 + np.array([s * 3.5, 2.5, 0.5]),
             offset=(s * 0.5, -1.5, -1.0), rot=(0, 0, s * 8))
         HIP = C0 + np.array([s * 1.5, -1.5, 0.5])
@@ -869,7 +1007,7 @@ def main():
                      "a white head, neck and wedge tail, a heavy overhanging brow over deep-set pale yellow eyes, a "
                      "massive hooked yellow bill, broad shoulders, long broad wings of layered covert, secondary and "
                      "fingered primary planes, thick feathered trousers over big yellow feet and black talons. "
-                     "Vanilla-style texture, Minecraft pixel units, density 1.", R.P, styles(), adult_anims(),
+                     "Hand-painted Minecraft-style texture at two texels a pixel (32x pack density).", R.P, styles(), adult_anims(),
                      {"tris": 2400, "colors": 64})
     feet = [p["id"] for p in R.P if p["id"].startswith(("toe_", "hallux_", "talon_"))]
     finish(adult, os.path.join(ROOT, "examples", "eagle.json"), feet=feet)
@@ -877,7 +1015,7 @@ def main():
     paint_boxes()
     chick = spec_for("Eagle Chick", "A downy eaglet: grey-white down in big clean shapes, a big head, a dark hooked "
                      "beak with a yellow gape, wing buds and big yellow feet. Vanilla-style texture, Minecraft pixel "
-                     "units, density 1.", R.P, chick_styles(), chick_anims(), {"tris": 900, "colors": 32})
+                     "units, two texels a pixel.", R.P, chick_styles(), chick_anims(), {"tris": 900, "colors": 32})
     cfeet = [p["id"] for p in R.P if p["id"].startswith("toe_")]
     finish(chick, os.path.join(ROOT, "examples", "eagle_chick.json"), feet=cfeet)
 

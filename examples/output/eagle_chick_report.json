@@ -8,66 +8,88 @@
   "vertices_unique": 148,
   "atlas": [
     64,
-    64
+    128
   ],
-  "atlas_fill": 0.524,
-  "texel_density": 1.0,
-  "colors_used": 14,
+  "atlas_fill": 0.644,
+  "texel_density": 2.0,
+  "colors_used": 20,
   "palette": {
     "brown": [
-      "#2c1b1b",
-      "#3d2520",
-      "#523225",
-      "#69422c",
-      "#825636",
-      "#9b6c42"
+      "#1f1417",
+      "#2c1b1c",
+      "#3b2420",
+      "#4e3025",
+      "#633d2b",
+      "#7a4d33",
+      "#93613e",
+      "#ad7a4e"
     ],
     "white": [
-      "#a8a5ad",
-      "#cac7ca",
-      "#e2dfd8",
+      "#8b8794",
+      "#a6a2ad",
+      "#c0bcc2",
+      "#d7d3d2",
+      "#e8e5df",
       "#f4f2ec",
-      "#fffdf7"
+      "#fbf9f2",
+      "#fffefa"
     ],
     "quill": [
-      "#151012",
-      "#201819",
-      "#2d2222",
-      "#3d2f2c",
-      "#52413a"
+      "#0e0a0d",
+      "#171114",
+      "#211819",
+      "#2c2120",
+      "#3a2c28",
+      "#4b3a33",
+      "#5f4b40",
+      "#7a6352"
     ],
     "yellow": [
-      "#7a4310",
-      "#b8690f",
-      "#de9a1c",
-      "#f2c23a",
-      "#fae27a"
+      "#5c2c0d",
+      "#87420e",
+      "#b2620f",
+      "#d48717",
+      "#eaaa27",
+      "#f5c840",
+      "#fbe07a",
+      "#fff3c2"
     ],
     "talon": [
-      "#111014",
-      "#212027",
-      "#383641"
+      "#0b0a0e",
+      "#141319",
+      "#1e1d25",
+      "#2b2a34",
+      "#3f3e4a",
+      "#64636f"
     ],
     "eye": [
-      "#c4a944",
-      "#ead574",
-      "#f6eeb4"
+      "#7c5a17",
+      "#a8862a",
+      "#cfb145",
+      "#e6d275",
+      "#f6ebb3"
     ],
     "ink": [
-      "#120c0d",
-      "#2a2023"
+      "#0c080a",
+      "#1c1417",
+      "#2d2226"
     ],
     "down": [
-      "#6f6c78",
-      "#8f8c98",
-      "#b3b1bb",
-      "#d6d4da",
-      "#f2f1f3"
+      "#545160",
+      "#696675",
+      "#7f7c8a",
+      "#9693a0",
+      "#adabb6",
+      "#c5c3cc",
+      "#dcdae1",
+      "#f1f0f4"
     ],
     "chickbill": [
-      "#1e1c22",
-      "#312e36",
-      "#47434d"
+      "#141216",
+      "#201d24",
+      "#2f2c35",
+      "#433f4a",
+      "#5f5a67"
     ]
   },
   "bounds": {
@@ -127,7 +149,7 @@
     "eagle_chick.mtl": "examples/output/eagle_chick.mtl",
     "eagle_chick.bbmodel": "examples/output/eagle_chick.bbmodel",
     "eagle_chick_texture.png": "examples/output/eagle_chick_texture.png",
-    "eagle_chick_texture_x16.png": "examples/output/eagle_chick_texture_x16.png",
+    "eagle_chick_texture_x8.png": "examples/output/eagle_chick_texture_x8.png",
     "eagle_chick_hero.png": "examples/output/eagle_chick_hero.png",
     "eagle_chick_sheet.png": "examples/output/eagle_chick_sheet.png",
     "eagle_chick_turntable.gif": "examples/output/eagle_chick_turntable.gif",
