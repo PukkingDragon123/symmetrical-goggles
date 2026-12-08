@@ -31,7 +31,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 /**
  * The Fletching Table screen (docs/feathers/FLETCHING.md "The screen"), drawn from textures/gui/fletching_table.png
  * (region map: {@link FletchingGui}). A birch work-top: the feather and arrowhead slots on the left with the quill
- * holder between them, the walnut rack in the middle where each arrow is put together (the shaft slides in, the head
+ * holder between them, the dark-oak rack in the middle where each arrow is put together (the shaft slides in, the head
  * drops onto it, the vanes are laid along it, a drop from the vial's siphon coats the head, and the finished arrow
  * flies into the output), the vial on the right, which drains a dose an arrow, and a parchment card with the next
  * arrow and its numbers. Everything is driven by the server's data slots; the screen only animates.

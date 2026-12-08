@@ -10,11 +10,11 @@ REGION MAP (mirrored by mods/winterworks/src/main/java/dev/lowpix/winterworks/cl
 
     element            sheet (u, v, w, h)       at / notes
     panel              0, 0, 176, 190           0, 0. Title 8,6, "Inventory" 8,96 (0x4A3A2C). A birch work-top
-                                                (7,16)-(168,92) holds everything; inventory 8 + 18c, 108 + 18r, hotbar 166
+                                                (7,16)-(168,92) holds everything (vanilla-style planks); inventory 8 + 18c, 108 + 18r, hotbar 166
     feather slot       (panel)                  item 12,21 (pocket 11,20); quill groove 11,39 18x5 (pips at 12 + 6i, 40)
     head slot          (panel)                  item 12,46 (pocket 11,45)
     run button         5 x (20 x 20) at 0,226   10,67: normal, hover, running, running+hover (stop), disabled
-    rack               (panel)                  board 32,25 108x25, ruler 32,18; the big arrow: shaft at 38,35,
+    rack               (panel)                  dark-oak planks 32,25 108x25, ruler 32,18; the big arrow: shaft at 38,35,
                                                 vanes at 41,31, head at 116,31 (so the tip is at 133,37)
     shaft              0,190 82x5 (wood)        38,35
                        0,195 82x5 (gilded)
@@ -96,8 +96,8 @@ def hsh(*a):
 
 # --------------------------------------------------------------------------------------------- palettes
 GREY = {"o": "#2e2723", "w": "#fbf7f0", "f": "#cbc5bd", "s": "#5f5750", "slot": "#8c857d", "sd": "#3c3631"}
-BIRCH = ["#7a5634", "#966c43", "#ae8455", "#c39b68", "#d5b27f", "#e6c997"]      # 0 seam .. 5 lit edge
-WALNUT = ["#3e2b1d", "#573d28", "#6e4f34", "#866440", "#9d7b50"]
+BIRCH = ["#8d774c", "#a48c5c", "#b7a06a", "#c7b178", "#d8c48a"]      # the work-top: 0 seam, 1 grain, 2-3 body, 4 lit top
+DARK_OAK = ["#2a1b0d", "#382412", "#452e17", "#52381c", "#614323"]   # the rack, same roles
 BRASS = ["#6b4718", "#956623", "#c2903a", "#e4bb5e", "#fae3a0"]
 POCKET = {"top": "#4d3724", "bot": "#ecd4a4", "in": "#7b5c3d", "in2": "#735538"}
 PAPER = ["#9c7f55", "#c7ad80", "#e2cfa6", "#efe2c4", "#f8f0dc"]
@@ -158,63 +158,59 @@ def inv_slot(im, x, y):
     px_set(im, x, y + 17, GREY["slot"])
 
 
+# Vanilla-style planks: our own 16 x 16 tile, drawn in the structure of vanilla's planks (studied, never copied):
+# planks 4 px tall (a lit top row, two body rows with short dark grain dashes, a dark seam row), one butt joint per
+# plank, staggered from plank to plank, and 5 flat tones (0 seam .. 4 lit top). No gradients, no noise.
+PLANK_TILE = [
+    "2443344434443344",   # plank A, joint at 0
+    "1332311333342333",
+    "1233322332113323",
+    "0101100100010110",
+    "4434443434244434",   # plank B, joint at 10
+    "3323343113133243",
+    "2333211333123332",
+    "1100010001001001",
+    "3444423443443344",   # plank C, joint at 5
+    "3343313113334332",
+    "2333212333233113",
+    "0010011001100100",
+    "4434443344443244",   # plank D, joint at 13
+    "3311334332333133",
+    "3332332113323123",
+    "1010000110000100",
+]
+
+
+def plank_fill(im, x0, y0, w, h, ramp, ox=0, oy=0):
+    """Fill a rectangle with the plank tile in a 5-tone ramp; (ox, oy) shift the tile so joints don't line up."""
+    cols = [C(c) for c in ramp]
+    for y in range(h):
+        row = PLANK_TILE[(y + oy) % 16]
+        for x in range(w):
+            im.putpixel((x0 + x, y0 + y), cols[int(row[(x + ox) % 16])])
+
+
+def shade(im, x, y, w, h, ramp, steps=2):
+    """A cast shadow: every wood pixel in the box drops `steps` tones down its own ramp (the planks show through)."""
+    cols = [C(c) for c in ramp]
+    down = {c: cols[max(0, i - steps)] for i, c in enumerate(cols)}
+    for yy in range(y, y + h):
+        for xx in range(x, x + w):
+            c = im.getpixel((xx, yy))
+            if c in down:
+                im.putpixel((xx, yy), down[c])
+
+
 def planks(im, x0, y0, w, h):
-    """The birch work-top: five horizontal planks, staggered joints with nails, long wavy grain, two knots."""
-    fill(im, x0, y0, w, h, BIRCH[3])
-    ph = 15
-    for p in range((h + ph - 1) // ph):
-        top = y0 + p * ph
-        bot = min(y0 + h, top + ph)
-        joint = x0 + 18 + (hsh(p, 7) % (w - 40))
-        for y in range(top, bot):                   # each plank a touch lighter towards its top edge
-            row = y - top
-            base = BIRCH[4] if row == 1 else BIRCH[3]
-            if row >= ph - 3:
-                base = BIRCH[2] if row == ph - 1 else BIRCH[3]
-            fill(im, x0, y, w, 1, base)
-        if p:
-            fill(im, x0, top, w, 1, BIRCH[0])        # the seam
-        # grain: long streaks that drift up or down a row, slowly
-        for k in range(7):
-            gy = top + 3 + hsh(p, k, 1) % (ph - 6)
-            gx = x0 + hsh(p, k, 2) % w
-            ln = 14 + hsh(p, k, 3) % 40
-            tone = BIRCH[2] if k % 3 else BIRCH[4]
-            drift = 1 if hsh(p, k, 4) % 2 else -1
-            for i in range(ln):
-                x = gx + i
-                if x >= x0 + w:
-                    break
-                yy = gy + (drift if i > ln // 2 else 0)
-                if top + 2 <= yy < bot - 2 and not (i in (0, ln - 1) and tone == BIRCH[4]):
-                    px_set(im, x, yy, tone)
-        # the joint: a dark line, a lit edge after it, two nails
-        if p < 5:
-            for y in range(top + (1 if p else 0), bot):
-                px_set(im, joint, y, BIRCH[0])
-                px_set(im, joint + 1, y, BIRCH[4])
-            for ny in (top + 3, bot - 5):
-                if ny + 1 < bot:
-                    px_set(im, joint - 3, ny, "#8c8f96")
-                    px_set(im, joint - 2, ny, "#5e626b")
-                    px_set(im, joint - 3, ny + 1, "#5e626b")
-                    px_set(im, joint - 2, ny + 1, "#464950")
-    # two knots
-    for (kx, ky) in ((x0 + 44, y0 + 57), (x0 + 128, y0 + 8)):
-        for dx in range(-3, 4):
-            for dy in range(-1, 2):
-                if abs(dx) / 3.5 + abs(dy) / 1.5 <= 1.0:
-                    px_set(im, kx + dx, ky + dy, BIRCH[1] if abs(dx) <= 1 and dy == 0 else BIRCH[2])
-        px_set(im, kx - 4, ky, BIRCH[2])
-        px_set(im, kx + 4, ky, BIRCH[2])
-    # the frame's shadow falls on the wood
-    fill(im, x0, y0, w, 1, BIRCH[1])
-    fill(im, x0, y0, 1, h, BIRCH[1])
+    """The birch work-top: vanilla-style planks running left to right, the frame's shadow along the top and left."""
+    plank_fill(im, x0, y0, w, h, BIRCH, ox=3, oy=3)
+    shade(im, x0, y0, w, 1, BIRCH)
+    shade(im, x0, y0 + 1, 1, h - 1, BIRCH)
 
 
 def pocket(im, x, y, w=18, h=18, studs=True):
     """A slot cut into the wood: dark top-left lip, lit bottom-right lip, a walnut floor with a faint grain."""
-    fill(im, x - 1, y - 1, w + 2, h + 2, BIRCH[1])
+    shade(im, x - 1, y - 1, w + 2, h + 2, BIRCH, 3)
     bevel(im, x, y, w, h, POCKET["top"], POCKET["bot"], inner=POCKET["in"])
     for i in range(1, w - 2, 5):
         fill(im, x + 1 + i, y + 3 + (i * 7) % (h - 6), 3, 1, POCKET["in2"])
@@ -234,18 +230,15 @@ def brass_ring(im, x, y, w, h):
 
 
 def rack(im):
-    """The walnut jig the arrow is built on, the brass ruler above it and the two clips."""
+    """The dark-oak jig the arrow is built on, the brass ruler above it and the two clips."""
     x, y, w, h = 32, 25, 108, 25
-    fill(im, x + 1, y + h, w, 1, BIRCH[1])                       # its shadow on the table
-    fill(im, x + w, y + 1, 1, h, BIRCH[1])
-    bevel(im, x, y, w, h, WALNUT[4], WALNUT[0], inner=WALNUT[2])
-    for k in range(9):                                              # grain
-        gy = y + 2 + hsh(k, 11) % (h - 4)
-        gx = x + 2 + hsh(k, 12) % (w - 30)
-        fill(im, gx, gy, 10 + hsh(k, 13) % 22, 1, WALNUT[1] if k % 2 else WALNUT[3])
-    fill(im, x + 2, 36, w - 4, 3, WALNUT[1])                        # the groove the shaft lies in
-    fill(im, x + 2, 36, w - 4, 1, WALNUT[0])
-    fill(im, x + 2, 39, w - 4, 1, WALNUT[3])
+    shade(im, x + 1, y + h, w, 1, BIRCH)                            # its shadow on the table
+    shade(im, x + w, y + 1, 1, h, BIRCH)
+    plank_fill(im, x + 1, y + 1, w - 2, h - 2, DARK_OAK, ox=9, oy=0)
+    bevel(im, x, y, w, h, DARK_OAK[4], DARK_OAK[0])
+    fill(im, x + 2, 36, w - 4, 3, DARK_OAK[1])                      # the groove the shaft lies in
+    fill(im, x + 2, 36, w - 4, 1, DARK_OAK[0])
+    fill(im, x + 2, 39, w - 4, 1, DARK_OAK[4])
     for cx in (66, 100):                                             # brass clips under the shaft
         fill(im, cx, 32, 4, 11, BRASS[2])
         fill(im, cx, 32, 1, 11, BRASS[3])
@@ -262,8 +255,8 @@ def rack(im):
     fill(im, rx, ry, rw, 4, BRASS[2])
     fill(im, rx, ry, rw, 1, BRASS[4])
     fill(im, rx, ry + 3, rw, 1, BRASS[0])
-    fill(im, rx + rw, ry + 1, 1, 4, BIRCH[1])
-    fill(im, rx + 1, ry + 4, rw, 1, BIRCH[1])
+    shade(im, rx + rw, ry + 1, 1, 4, BIRCH)
+    shade(im, rx + 1, ry + 4, rw, 1, BIRCH)
     for i in range(2, rw - 1, 4):
         tall = (i - 2) % 16 == 0
         fill(im, rx + i, ry + 1, 1, 2 if tall else 1, BRASS[1] if not tall else BRASS[0])
@@ -316,7 +309,7 @@ def vial(im):
 
 def output_frame(im):
     x, y = 112, 61
-    fill(im, x - 1, y - 1, 28, 28, BIRCH[1])
+    shade(im, x - 1, y - 1, 28, 28, BIRCH, 3)
     brass_ring(im, x, y, 26, 26)
     bevel(im, x + 1, y + 1, 24, 24, POCKET["top"], POCKET["bot"], inner=POCKET["in"])
     fill(im, x + 2, y + 2, 22, 1, "#5f4630")
@@ -327,8 +320,9 @@ def output_frame(im):
 def card(im):
     """The parchment spec card, pinned to the table, a corner turned up."""
     x, y, w, h = 34, 59, 74, 31
-    fill(im, x + 1, y + h, w, 1, BIRCH[1])
-    fill(im, x + w, y + 1, 1, h, BIRCH[1])
+    shade(im, x + 1, y + h, w, 1, BIRCH)
+    shade(im, x + w, y + 1, 1, h, BIRCH)
+    under = im.crop((x + w - 4, y + h - 4, x + w, y + h))            # the table, seen past the turned-up corner
     fill(im, x, y, w, h, PAPER[3])
     fill(im, x, y, w, 1, PAPER[4])
     fill(im, x, y, 1, h, PAPER[4])
@@ -339,10 +333,8 @@ def card(im):
         fy = y + 3 + hsh(k, 22) % (h - 6)
         fill(im, fx, fy, 2 + hsh(k, 23) % 3, 1, PAPER[2])
     for i in range(4):                                               # the turned-up corner
-        fill(im, x + w - 4 + i, y + h - 4 + (3 - i), 4 - (3 - i) if False else 1, 1 + i, BIRCH[3])
-    for i in range(4):
         for j in range(4 - i):
-            px_set(im, x + w - 4 + i + j, y + h - 1 - i, BIRCH[3] if j > 0 else PAPER[1])
+            px_set(im, x + w - 4 + i + j, y + h - 1 - i, under.getpixel((i + j, 3 - i)) if j > 0 else PAPER[1])
     fill(im, x + w - 5, y + h - 5, 3, 1, PAPER[2])
     fill(im, x + w - 5, y + h - 5, 1, 3, PAPER[2])
     px_set(im, x + w - 4, y + h - 4, PAPER[1])
