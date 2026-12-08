@@ -441,7 +441,7 @@ BX, BY = X1 - T - 0.36, -1.0
 cabinet(BX, BY, 1.5, 0.6, 0.92, -90, glass_h=0.0)
 spot('blindbox_display', (BX + 0.05, BY - 0.35, FL + 0.93), -90)
 spot('blindbox_card', (BX - 0.2, BY + 0.45, FL + 0.93), -90)
-for i, (h, dx) in enumerate(((0.06, 0.12), (0.14, 0.0), (0.22, -0.12))):
+for i, (h, dx) in enumerate(((0.06, -0.12), (0.14, 0.0), (0.22, 0.12))):  # steps up toward the wall
     box('dark', (0.14, 0.8, h), (BX + dx + 0.05, BY + 0.25, FL + 0.93 + h / 2), 0.008)
     spot(f'riser_{i}', (BX + dx + 0.05, BY + 0.25, FL + 0.93 + h), -90, length=0.78)
 label('bobble', (BX - 0.24, BY - 0.35, FL + 0.95), -90 + 180, 25, 0.24)
