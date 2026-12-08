@@ -27,8 +27,7 @@ import { makeLook } from './looks';
 import { lookToSpec } from './spec';
 import { Human } from './gg/Human';
 import { BONE_INDEX } from './gg/body';
-import { DENS } from './gg/mesh';
-import { photoK, photosReady } from './gg/photo';
+import { photoK, photosReady, PHOTO_TILE, PHOTO_PPM } from './gg/photo';
 import { shadeInto, mixc } from './gg/paintlib';
 import type { RGB } from './gg/types';
 import { FINGERS, FING, THUMB, FIST_C, tdir, fpDims, makeFPSkeleton, twoBone, setFrameRot, frameRot, framePos, twistAboutY } from './rig';
@@ -162,9 +161,9 @@ function cutArms(h: Human, map: Record<string, number>, wristY = -1): THREE.Buff
 
 // ---------------------------------------------------------------- r9-fp: the hands' photo swatch
 /** texels per side: one photo tile (gg/photo.ts: 48 photo pixels at the GG body density), so it repeats seamlessly */
-const SW = 48;
+const SW = PHOTO_TILE; // r10-humans: the photo tile at full resolution
 /** swatch density in the world (texels per metre): the NPC painter's body density, 128 px/m */
-const SW_PPM = DENS.body;
+const SW_PPM = PHOTO_PPM;
 /**
  * A small repeating texture of the GG painter's colour for `kind` (skin, leather, knit): the base colour shaded like
  * the painter does (shadeInto, warm in the darks) on the photo tile's local contrast, one photo pixel per texel.
@@ -179,7 +178,7 @@ function swatch(kind: string, base: RGB, k: number, amt: number): THREE.CanvasTe
   const paint = () => {
     for (let j = 0; j < SW; j++) for (let i = 0; i < SW; i++) {
       // the photo's pixel under this texel, kept gentle (pores, creases and grain, no blotches)
-      const pk = Math.min(1.12, Math.max(0.88, photoK(kind, (i + 0.5) / DENS.body, -(j + 0.5) / DENS.body, 0, 0, 1, amt)));
+      const pk = Math.min(1.12, Math.max(0.88, photoK(kind, (i + 0.5) / SW_PPM, -(j + 0.5) / SW_PPM, 0, 0, 1, amt)));
       shadeInto(o, base, k * pk, kind === 'skin' ? 0.25 : 0.12);
       const p = (j * SW + i) * 4;
       img.data[p] = o[0]; img.data[p + 1] = o[1]; img.data[p + 2] = o[2]; img.data[p + 3] = 255;

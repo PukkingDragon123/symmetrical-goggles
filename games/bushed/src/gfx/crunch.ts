@@ -36,8 +36,11 @@ const PIX = pixelPresentation();
 const TARGET: Record<CrunchLevel, number> = PIX ? { off: 0, subtle: 128, strong: 64 } : { off: 0, subtle: 256, strong: 128 };
 const KIND: Record<CrunchKind, number> = { prop: 1, terrain: PIX ? 0.75 : 1, face: PIX ? 2 : 1, plant: PIX ? 2 : 1 };
 
-const KEY = PIX ? 'bushed.crunch5' : 'bushed.crunch';
-export const crunch: { level: CrunchLevel } = { level: PIX ? 'strong' : 'subtle' };
+// r10-look: the full-resolution default keeps every texture whole (level 'off': full resolution, linear
+// magnification, trilinear mipmaps, anisotropy); 'subtle' / 'strong' stay as player opt-ins. A new key, so the
+// round 7-9 choices stored under 'bushed.crunch' / 'bushed.crunch5' never keep anyone's textures crunched.
+const KEY = PIX ? 'bushed.crunch5' : 'bushed.crunch6';
+export const crunch: { level: CrunchLevel } = { level: PIX ? 'strong' : 'off' };
 try {
   const s = localStorage.getItem(KEY) as CrunchLevel | null;
   if (s && CRUNCH_LEVELS.includes(s)) crunch.level = s;

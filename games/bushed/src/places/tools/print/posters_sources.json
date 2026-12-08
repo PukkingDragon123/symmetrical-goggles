@@ -1,0 +1,282 @@
+{
+ "wpa_bighorn": {
+  "file": "loc/wpa_bighorn.jpg",
+  "title": "The national parks preserve wild life",
+  "author": "Frank S. Nicholson, WPA Federal Art Project",
+  "date": "between 1936 and 1939]",
+  "page": "https://www.loc.gov/pictures/item/98518597/",
+  "image": "https://cdn.loc.gov/service/pnp/ppmsca/23000/23061v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_deer": {
+  "file": "loc/wpa_deer.jpg",
+  "title": "Wild life The national parks preserve all life.",
+  "author": "Nicholson, Frank S.",
+  "date": "[between 1936 and 1940]",
+  "page": "https://www.loc.gov/pictures/item/92522682/",
+  "image": "https://cdn.loc.gov/service/pnp/cph/3b40000/3b48000/3b48900/3b48915v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_dontkill": {
+  "file": "loc/wpa_dontkill.jpg",
+  "title": "Don't kill our wild life",
+  "author": "WPA Federal Art Project",
+  "date": "[between 1936 and 1940]",
+  "page": "https://www.loc.gov/pictures/item/92509203/",
+  "image": "https://cdn.loc.gov/service/pnp/ppmsca/58100/58156v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_fire": {
+  "file": "loc/wpa_fire.jpg",
+  "title": "Fire wrecks a forest",
+  "author": "WPA Federal Art Project, New York City",
+  "date": "[between 1936 and 1939]",
+  "page": "https://www.loc.gov/pictures/item/98508191/",
+  "image": "https://cdn.loc.gov/service/pnp/cph/3b40000/3b48000/3b48700/3b48759v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_protect": {
+  "file": "loc/wpa_protect.jpg",
+  "title": "Protect your parks",
+  "author": "Clough, Stanley Thomas, 1905-",
+  "date": "1938.",
+  "page": "https://www.loc.gov/pictures/item/98517128/",
+  "image": "https://cdn.loc.gov/service/pnp/cph/3f00000/3f05000/3f05400/3f05415v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_gamecrop": {
+  "file": "loc/wpa_gamecrop.jpg",
+  "title": "A game crop is a community asset",
+  "author": "WPA Federal Art Project, Pennsylvania",
+  "date": "1936 or 1937]",
+  "page": "https://www.loc.gov/pictures/item/98516769/",
+  "image": "https://cdn.loc.gov/service/pnp/cph/3f00000/3f05000/3f05300/3f05396v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_letgrow": {
+  "file": "loc/wpa_letgrow.jpg",
+  "title": "Let them grow",
+  "author": "Clough, Stanley Thomas, 1905-",
+  "date": "1938.",
+  "page": "https://www.loc.gov/pictures/item/98517179/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3b40000/3b48000/3b48800/3b48809v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_clean": {
+  "file": "loc/wpa_clean.jpg",
+  "title": "Please keep the park clean",
+  "author": "Clough, Stanley Thomas, 1905-",
+  "date": "1938.",
+  "page": "https://www.loc.gov/pictures/item/98517123/",
+  "image": "https://cdn.loc.gov/service/pnp/cph/3f00000/3f05000/3f05400/3f05414v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "ci_trout": {
+  "file": "loc/ci_trout.jpg",
+  "title": "American brook trout",
+  "author": "Currier & Ives.",
+  "date": "c1872.",
+  "page": "https://www.loc.gov/pictures/item/90708498/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/pga/05700/05777v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "ci_moose": {
+  "file": "loc/ci_moose.jpg",
+  "title": "Moose and wolves a narrow escape.",
+  "author": "Currier & Ives.",
+  "date": "[between 1850 and 1900]",
+  "page": "https://www.loc.gov/pictures/item/90708646/",
+  "image": "https://cdn.loc.gov/service/pnp/pga/09400/09470v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "pl_loon": {
+  "file": "loc/pl_loon.jpg",
+  "title": "Great loon or diver",
+  "author": "Haines, E. S. M. (Eugene S. M.)",
+  "date": "",
+  "page": "https://www.loc.gov/pictures/item/2022654632/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/stereo/1s40000/1s44000/1s44200/1s44235v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "ph_moose": {
+  "file": "loc/ph_moose.jpg",
+  "title": "Two baby moose",
+  "author": "Detroit Publishing Co.",
+  "date": "[between ca. 1900 and 1927]",
+  "page": "https://www.loc.gov/pictures/item/99614612/",
+  "image": "https://cdn.loc.gov/service/pnp/ppmsc/01800/01887v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "ph_puppies": {
+  "file": "loc/ph_puppies.jpg",
+  "title": "[Boy holding up 2 puppies]",
+  "author": "unknown photographer",
+  "date": "[ca. 1900-1910]",
+  "page": "https://www.loc.gov/pictures/item/2002699159/",
+  "image": "https://cdn.loc.gov/service/pnp/cph/3b20000/3b24000/3b24100/3b24179r.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "ph_beagle": {
+  "file": "loc/ph_beagle.jpg",
+  "title": "NATIONAL BEAGLE CLUB OF AMERICA. DOGS OWNED BY RAYMOND BELMONT",
+  "author": "Harris & Ewing",
+  "date": "1914.",
+  "page": "https://www.loc.gov/pictures/item/2016865901/",
+  "image": "https://cdn.loc.gov/service/pnp/hec/04900/04963v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "ph_bear": {
+  "file": "loc/ph_bear.jpg",
+  "title": "ZOO, WASHINGTON, D.C.: BLACK BEAR",
+  "author": "Harris & Ewing",
+  "date": "1916.",
+  "page": "https://www.loc.gov/pictures/item/2016867185/",
+  "image": "https://cdn.loc.gov/service/pnp/hec/07500/07511v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "pc_moraine": {
+  "file": "loc/pc_moraine.jpg",
+  "title": "Moraine Lake, Alberta",
+  "author": "Detroit Photographic Co.",
+  "date": "c1903.",
+  "page": "https://www.loc.gov/pictures/item/2008679648/",
+  "image": "https://cdn.loc.gov/service/pnp/ppmsca/18200/18247v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "pc_tadousac": {
+  "file": "loc/pc_tadousac.jpg",
+  "title": "Tadousac Landing and mouth of the Saguenay River",
+  "author": "Detroit Photographic Co.",
+  "date": "c1901.",
+  "page": "https://www.loc.gov/pictures/item/2008679511/",
+  "image": "https://cdn.loc.gov/service/pnp/ppmsca/18100/18111v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "pc_emerald": {
+  "file": "loc/pc_emerald.jpg",
+  "title": "Emerald Lake and Van Horn [i.e., Horne] Range, British Columbia",
+  "author": "Detroit Photographic Co.",
+  "date": "c1902.",
+  "page": "https://www.loc.gov/pictures/item/2008679615/",
+  "image": "https://cdn.loc.gov/service/pnp/ppmsca/18200/18214v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "news_wildman_1907": {
+  "file": "news/n1907.jpg",
+  "title": "\"Hairy Wild Man Is Captured in Mexico\", Barbour County Index (Medicine Lodge, Kan.), 6 Feb 1907, p. 3",
+  "author": "Barbour County Index (newspaper, syndicated story)",
+  "date": "1907-02-06",
+  "page": "https://www.loc.gov/resource/sn82015080/1907-02-06/ed-1/?sp=3",
+  "image": "https://tile.loc.gov/image-services/iiif/service:ndnp:khi:batch_khi_harvey_ver03:data:sn82015080:00212473868:1907020601:0290/1960,4481,1470,2450/full/0/default.jpg",
+  "licence": "Public domain (US, published 1907); Chronicling America, Library of Congress",
+  "source": "Library of Congress, Chronicling America"
+ },
+ "news_hairyman_1885": {
+  "file": "news/n1885.jpg",
+  "title": "\"The Hairy Man\", Morning Appeal (Carson City, Nev.), 16 Jun 1885, p. 3",
+  "author": "Morning Appeal (newspaper, reprinted from the San Francisco Examiner)",
+  "date": "1885-06-16",
+  "page": "https://www.loc.gov/resource/sn86076999/1885-06-16/ed-1/?sp=3",
+  "image": "https://tile.loc.gov/image-services/iiif/service:ndnp:nvln:batch_nvln_ely_ver01:data:sn86076999:00416150023:1885061601:0764/2543,317,1218,1854/full/0/default.jpg",
+  "licence": "Public domain (US, published 1885); Chronicling America, Library of Congress",
+  "source": "Library of Congress, Chronicling America"
+ },
+ "map_champlain_1612": {
+  "file": "maps/champlain1612.jpg",
+  "title": "Geographical Map of New France Made by Mr. de Champlain of Saintonge (Carte geographique de la Nouvelle Franse)",
+  "author": "Samuel de Champlain; engraved by David Pelletier",
+  "date": "1612",
+  "page": "https://www.loc.gov/item/2021668652/",
+  "image": "https://tile.loc.gov/image-services/iiif/service:gdc:gdcwdl:wd:l_:15:55:5:wdl_15555:3816241/full/pct:25/0/default.jpg",
+  "licence": "Public domain (1612); LoC World Digital Library: no known restrictions",
+  "source": "Library of Congress, Geography and Map Division / World Digital Library"
+ },
+ "acg_Paper001": {
+  "file": "acg/Paper001.jpg",
+  "title": "Paper 001 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=Paper001",
+  "image": "https://ambientcg.com/get?file=Paper001_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_Paper002": {
+  "file": "acg/Paper002.jpg",
+  "title": "Paper 002 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=Paper002",
+  "image": "https://ambientcg.com/get?file=Paper002_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_Paper003": {
+  "file": "acg/Paper003.jpg",
+  "title": "Paper 003 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=Paper003",
+  "image": "https://ambientcg.com/get?file=Paper003_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_Paper004": {
+  "file": "acg/Paper004.jpg",
+  "title": "Paper 004 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=Paper004",
+  "image": "https://ambientcg.com/get?file=Paper004_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_SurfaceImperfections003": {
+  "file": "acg/SurfaceImperfections003.jpg",
+  "title": "Surface Imperfections 003 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=SurfaceImperfections003",
+  "image": "https://ambientcg.com/get?file=SurfaceImperfections003_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_SurfaceImperfections005": {
+  "file": "acg/SurfaceImperfections005.jpg",
+  "title": "Surface Imperfections 005 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=SurfaceImperfections005",
+  "image": "https://ambientcg.com/get?file=SurfaceImperfections005_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_SurfaceImperfections007": {
+  "file": "acg/SurfaceImperfections007.jpg",
+  "title": "Surface Imperfections 007 (paper/grime scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=SurfaceImperfections007",
+  "image": "https://ambientcg.com/get?file=SurfaceImperfections007_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ }
+}

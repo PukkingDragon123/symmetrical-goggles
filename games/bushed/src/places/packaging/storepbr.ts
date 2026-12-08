@@ -16,21 +16,31 @@ const PX: Record<string, number> = {
   worn_corrugated_iron: 512, poly_wool_herringbone: 128, brown_leather: 128, rusty_metal_02: 256, rusty_painted_metal: 256, plywood: 256, blue_metal_plate: 256,
 };
 
-interface Pbr { tex: string; size: number; color?: number; rough?: number; metal?: number; normal?: number; env?: number; flatRough?: boolean }
+/** r10-shop: sets shipped at full resolution in public/assets/textures/store_hd */
+const HD = new Set(['wood_floor_worn', 'stained_pine', 'wood_cabinet_worn_long', 'fine_grained_wood', 'white_planks_clean', 'weathered_brown_planks',
+  'worn_corrugated_iron', 'rusty_metal_02', 'rusty_painted_metal', 'wood_planks_grey', 'plywood', 'wood_peeling_paint_weathered', 'old_planks_02', 'distressed_painted_planks', 'rusty_metal_sheet',
+  'chipped_concrete', 'poly_wool_herringbone']);
 
-/** kit material -> scanned set (size = metres the texture covers) */
+interface Pbr { tex: string; size: number; color?: number; rough?: number; metal?: number; normal?: number; env?: number; flatRough?: boolean; /** r10-shop: the scan's grain runs along the image's v: turn it 90 degrees so it runs along the kit's u (board length) */ vGrain?: boolean }
+
+/** kit material -> scanned set (size = metres the texture covers)
+ *  r10-shop: full-resolution Poly Haven sets (store_hd/, 1024 px, the floor 2048) at real-world scale, no crunch:
+ *  worn amber varnish on the fixtures, dark oiled wood for the trim, a matte finish throughout */
 const SWAP: Record<string, Pbr> = {
-  floor: { tex: 'wood_floor_worn', size: 2.0, normal: 1.0, env: 0.35 },
-  board_warm: { tex: 'stained_pine', size: 1.0, env: 0.4 }, // r9: 1.0/2.0 m lands crunch on 64 px/m
-  board_dark: { tex: 'wood_cabinet_worn_long', size: 1.0, color: 0x8a7a6c, env: 0.3 },
-  board_grey: { tex: 'wood_planks_grey', size: 1.5 },
-  planks_grey: { tex: 'wood_planks_grey', size: 1.5 },
-  trim_cream: { tex: 'white_planks_clean', size: 2.0, color: 0xefe2c4, env: 0.25 },
-  boards_green: { tex: 'white_planks_clean', size: 2.0, color: 0x56705a, env: 0.25 },
+  floor: { tex: 'wood_floor_worn', size: 2.0, normal: 1.0, env: 0.3 },
+  board_warm: { tex: 'wood_cabinet_worn_long', size: 1.2, color: 0xe0cbb0, env: 0.3, vGrain: true },
+  board_dark: { tex: 'fine_grained_wood', size: 1.0, color: 0xc4ae9a, env: 0.25, vGrain: true },
+  board_grey: { tex: 'wood_planks_grey', size: 1.5, vGrain: true },
+  planks_grey: { tex: 'wood_planks_grey', size: 1.5, vGrain: true },
+  trim_cream: { tex: 'white_planks_clean', size: 2.0, color: 0xefe2c4, env: 0.2, vGrain: true },
+  boards_green: { tex: 'distressed_painted_planks', size: 1.5, color: 0x9ab49a, env: 0.2, vGrain: true }, // old green paint, chipped to red primer
+  galv: { tex: 'rusty_metal_sheet', size: 1.0, color: 0xd8d8d4, env: 0.45 },
+  stone: { tex: 'chipped_concrete', size: 1.5, env: 0.2 },
+  wool_grey: { tex: 'poly_wool_herringbone', size: 0.4, color: 0x5a6a58, env: 0.05, flatRough: true, rough: 0.97, normal: 1.2 }, // the display case's baize
   siding_red: { tex: 'weathered_brown_planks', size: 2.0 },
-  corrugated: { tex: 'worn_corrugated_iron', size: 2.0, metal: 1, env: 0.6 },
-  iron: { tex: 'rusty_metal_02', size: 0.6, color: 0x9a948c, env: 0.5 },
-  rusty_red: { tex: 'rusty_painted_metal', size: 1.2, env: 0.5 },
+  corrugated: { tex: 'worn_corrugated_iron', size: 2.0, metal: 1, env: 0.5 },
+  iron: { tex: 'rusty_metal_02', size: 0.6, color: 0x9a948c, env: 0.4 },
+  rusty_red: { tex: 'rusty_painted_metal', size: 1.2, env: 0.4 },
 };
 
 const made = new Map<string, THREE.MeshStandardMaterial>();
@@ -40,9 +50,12 @@ function pbrMat(name: string, p: Pbr, side: THREE.Side = THREE.FrontSide): THREE
   let m = made.get(key);
   if (m) return m;
   const T = (suf: string, srgb: boolean) => {
-    const t = loadTex(`store_pbr/${p.tex}_${suf}.jpg`, { repeat: true, srgb, aniso: 8 }).clone();
+    // r10-shop: the full-resolution set when there is one (store_hd/), else the old 256-512 px scan
+    const dir = HD.has(p.tex) ? 'store_hd' : 'store_pbr';
+    const t = loadTex(`${dir}/${p.tex}_${suf}.jpg`, { repeat: true, srgb, aniso: 16 }).clone();
     t.repeat.set(1 / p.size, 1 / p.size);
-    return crunchTexture(t, (PX[p.tex] ?? 256) / p.size);
+    if (p.vGrain) t.rotation = Math.PI / 2; // r10-shop: grain along the board, not across it (the old look's grid)
+    return crunchTexture(t, (HD.has(p.tex) ? 1024 * (p.tex === 'wood_floor_worn' && suf === 'diff' ? 2 : 1) : (PX[p.tex] ?? 256)) / p.size);
   };
   const arm = T('arm', false);
   m = new THREE.MeshStandardMaterial({

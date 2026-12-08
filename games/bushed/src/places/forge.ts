@@ -14,6 +14,7 @@ import { rock, colorMat, tb, prop, r5off } from './store/inst';
 import { ensurePrintMats, LABELS } from './signs';
 import { G as GFX } from '../gfx/globals';
 import { ensureStoreMats, card, cardAt, floorDecal, groundDecal } from './store/print';
+import { posterAt } from './posters'; // r10-posters
 import { writeRound, writeSplit } from './products';
 import { loadProp } from './props';
 import { flameCards } from './fixtures';
@@ -601,8 +602,9 @@ function dressForge(ms: Mesher, dms: Mesher, cols: Cols, group: THREE.Group, gh:
   for (let i = 0; i < 3; i++) writeHorseshoe(dms, 0.9 + i * 0.16, F.hf + 0.02, hd + 0.08, 0);
   // ---- paper by the slate: jobs, the hardware calendar, a feed-store card
   cardAt(dms, 'forge_note', 0.35, 1.5, -hd + 0.045, 0, 0.22, 0.12, 0.05);
-  cardAt(dms, 'forge_cal', 0.36, 1.18, -hd + 0.045, 0, 0.17, 0.25, -0.03);
-  cardAt(dms, 'fl_card2', 1.3, 1.02, -hd + 0.045, 0, 0.12, 0.07, 0.08);
+  // r10-posters: the hardware calendar (a real 1901 photochrom of Tadoussac) and a business card, on real paper
+  posterAt(dms, 'forge_cal', 0.36, 1.18, -hd + 0.0435, 0, { w: 0.19, curl: 0.35, corner: 'bl', wave: 0.4 }, -0.03);
+  posterAt(dms, 'fl_card2', 1.3, 1.02, -hd + 0.0435, 0, { w: 0.1, pins: 'none', curl: 0.3, corner: 'tr' }, 0.08);
   // ---- the apron on a nail at the front-left post, a pair of gloves stuffed in its pocket
   dms.pushT(-hw + 0.09, 1.55, hd - 0.05, Math.PI / 2 + 0.2);
   for (const s of [1, -1]) {

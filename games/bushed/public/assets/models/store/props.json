@@ -1,0 +1,244 @@
+{
+ "CashRegister_01": {
+  "kb": 987,
+  "mats": 2,
+  "size": [
+   0.6,
+   0.621,
+   0.624
+  ],
+  "src_tris": 9927,
+  "tris": 7000
+ },
+ "barrel_03": {
+  "kb": 292,
+  "mats": 1,
+  "size": [
+   0.634,
+   0.93,
+   0.639
+  ],
+  "src_tris": 1473,
+  "tris": 1473
+ },
+ "dustpan": {
+  "kb": 115,
+  "mats": 1,
+  "size": [
+   0.332,
+   0.1,
+   0.368
+  ],
+  "src_tris": 4332,
+  "tris": 1200
+ },
+ "folding_wooden_stool": {
+  "kb": 171,
+  "mats": 1,
+  "size": [
+   0.527,
+   0.441,
+   0.546
+  ],
+  "src_tris": 6324,
+  "tris": 2000
+ },
+ "life_jacket": {
+  "kb": 770,
+  "mats": 1,
+  "size": [
+   0.697,
+   0.994,
+   0.184
+  ],
+  "src_tris": 8968,
+  "tris": 2500
+ },
+ "metal_jug": {
+  "kb": 78,
+  "mats": 1,
+  "size": [
+   0.197,
+   0.288,
+   0.196
+  ],
+  "src_tris": 6040,
+  "tris": 1800
+ },
+ "metal_trash_can": {
+  "kb": 481,
+  "mats": 3,
+  "size": [
+   1.778,
+   0.906,
+   0.558
+  ],
+  "src_tris": 13960,
+  "tris": 2999
+ },
+ "old_tyre": {
+  "kb": 791,
+  "mats": 1,
+  "size": [
+   0.6,
+   0.604,
+   0.166
+  ],
+  "src_tris": 2880,
+  "tris": 1600
+ },
+ "painted_wooden_bench": {
+  "kb": 648,
+  "mats": 1,
+  "size": [
+   1.165,
+   0.889,
+   0.497
+  ],
+  "src_tris": 630,
+  "tris": 630
+ },
+ "painted_wooden_chair_01": {
+  "kb": 290,
+  "mats": 1,
+  "size": [
+   0.432,
+   0.956,
+   0.54
+  ],
+  "src_tris": 724,
+  "tris": 724
+ },
+ "propane_tank": {
+  "kb": 859,
+  "mats": 1,
+  "size": [
+   0.337,
+   0.554,
+   0.336
+  ],
+  "src_tris": 5238,
+  "tris": 2400
+ },
+ "rubber_boots": {
+  "kb": 574,
+  "mats": 2,
+  "size": [
+   0.891,
+   0.373,
+   0.267
+  ],
+  "src_tris": 56128,
+  "tris": 3000
+ },
+ "standing_chalkboard_01": {
+  "kb": 880,
+  "mats": 2,
+  "size": [
+   0.92,
+   1.509,
+   0.759
+  ],
+  "src_tris": 2372,
+  "tris": 2372
+ },
+ "wicker_basket_01": {
+  "kb": 226,
+  "mats": 1,
+  "size": [
+   0.384,
+   0.119,
+   0.293
+  ],
+  "src_tris": 22276,
+  "tris": 3500
+ },
+ "wicker_basket_02": {
+  "kb": 210,
+  "mats": 1,
+  "size": [
+   0.347,
+   0.2,
+   0.254
+  ],
+  "src_tris": 17850,
+  "tris": 3499
+ },
+ "wine_barrel_01": {
+  "kb": 438,
+  "mats": 1,
+  "size": [
+   0.742,
+   0.87,
+   0.753
+  ],
+  "src_tris": 10820,
+  "tris": 3000
+ },
+ "wooden_broom": {
+  "kb": 1848,
+  "mats": 2,
+  "size": [
+   0.488,
+   1.455,
+   0.113
+  ],
+  "src_tris": 14258,
+  "tris": 1999
+ },
+ "wooden_bucket_01": {
+  "kb": 175,
+  "mats": 1,
+  "size": [
+   0.367,
+   0.55,
+   0.341
+  ],
+  "src_tris": 5116,
+  "tris": 2400
+ },
+ "wooden_bucket_02": {
+  "kb": 860,
+  "mats": 1,
+  "size": [
+   0.614,
+   0.351,
+   0.615
+  ],
+  "src_tris": 7252,
+  "tris": 2400
+ },
+ "wooden_ladder": {
+  "kb": 963,
+  "mats": 1,
+  "size": [
+   0.959,
+   1.335,
+   0.5
+  ],
+  "src_tris": 8492,
+  "tris": 2400
+ },
+ "wooden_lantern_01": {
+  "kb": 475,
+  "mats": 2,
+  "size": [
+   0.221,
+   0.529,
+   0.235
+  ],
+  "src_tris": 8321,
+  "tris": 2400
+ },
+ "wooden_military_crate": {
+  "kb": 1047,
+  "mats": 1,
+  "size": [
+   1.241,
+   0.464,
+   0.519
+  ],
+  "src_tris": 22986,
+  "tris": 2999
+ }
+}

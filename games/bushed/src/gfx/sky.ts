@@ -200,6 +200,10 @@ vec3 skyColor(vec3 d, float detail) {
 
 const DAY_S = 24;
 
+/** r10-look: the camera's horizontal forward (the Renderer writes it every frame): the sun's shadow box leans a third
+ * of its half-width toward where you look (GG fitSunShadow), so the 120 m box covers what is on screen */
+export const SHADOW_LEAN = new THREE.Vector3();
+
 export class Sky {
   readonly sun = new THREE.DirectionalLight(0xffffff, 2);
   readonly hemi = new THREE.HemisphereLight(0x8899aa, 0x332211, 0.8);
@@ -235,9 +239,11 @@ export class Sky {
     scene.fog = this.fog;
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
-    this.sun.shadow.bias = -0.0004;
+    // r10-look: a smaller depth bias (the 400 m deep box made -0.0004 lift shadows ~16 cm off their casters: light
+    // under logs and at trunk feet); the normal bias, scaled with the texel in update(), keeps the acne away
+    this.sun.shadow.bias = look.pixelArt ? -0.0004 : -0.0002;
     this.sun.shadow.normalBias = 0.04;
-    this.sun.shadow.radius = look.pixelArt ? 2 : 2.6;
+    this.sun.shadow.radius = look.pixelArt ? 2 : 2.2; // (quality.ts applyRuntime sets the preset's shadowSoft)
     const sc = this.sun.shadow.camera;
     sc.near = 1; sc.far = 400;
     scene.add(this.sun, this.sun.target, this.hemi);
@@ -370,7 +376,9 @@ export class Sky {
     const sc = this.sun.shadow.camera;
     if (sc.left !== -S) { sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.updateProjectionMatrix(); }
     const texel = (2 * S) / this.sun.shadow.mapSize.x;
+    if (!look.pixelArt) this.sun.shadow.normalBias = Math.max(0.03, texel * 1.5); // r10-look (GG: with the texel)
     const f = this.tmpF.copy(focus);
+    if (!look.pixelArt && SHADOW_LEAN.lengthSq() > 0.5) f.addScaledVector(SHADOW_LEAN, S * 0.35); // r10-look
     const lq = this.tmpQ.setFromUnitVectors(this.zAxis, this.tmpV.copy(this.lightDir).negate());
     const inv = this.tmpQi.copy(lq).invert();
     f.applyQuaternion(inv);

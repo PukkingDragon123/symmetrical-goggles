@@ -35,7 +35,7 @@ function groundPatch(cx: number, cz: number, half: number, step: number): THREE.
   return m;
 }
 
-interface Shot { place: string; at: [number, number, number]; look: [number, number, number]; hour: number; frames?: number }
+interface Shot { place: string; at: [number, number, number]; look: [number, number, number]; hour: number; frames?: number; grab?: boolean; fov?: number; near?: number }
 const frames: Record<string, THREE.Object3D> = {};
 const places: Place[] = [];
 
@@ -60,6 +60,7 @@ async function main(): Promise<void> {
     scene.add(groundPatch(SPOTS.campsite.x, SPOTS.campsite.z, 24, 0.5));
   }
   for (const p of places) p.group.traverse((o) => { o.userData.game = { hour: hour }; });
+  (window as unknown as { __findStore: () => THREE.Object3D }).__findStore = () => frames.store; // r10-shop: for draw-call counts
   W.__shoot = async (v: Shot) => {
     hour = v.hour;
     for (const p of places) p.group.traverse((o) => { if (o.userData.game) o.userData.game.hour = v.hour; });
@@ -70,8 +71,10 @@ async function main(): Promise<void> {
     for (let i = 0; i < (v.frames ?? 8); i++) { step(1 / 30); await new Promise((r) => setTimeout(r, 0)); }
     const gl = R.gl;
     gl.info.autoReset = false; gl.info.reset();
+    camera.fov = v.fov ?? 62; camera.near = v.near ?? 0.05; camera.updateProjectionMatrix(); // r10-shop: per-shot lens (near > 0 cuts the ceiling away for a plan view)
     step(1 / 30);
-    const r = { calls: gl.info.render.calls, tris: gl.info.render.triangles };
+    const r: { calls: number; tris: number; png?: string } = { calls: gl.info.render.calls, tris: gl.info.render.triangles };
+    if (v.grab) r.png = canvas.toDataURL('image/png'); // r10-shop: read back in the same task as the render (fast, no compositor)
     gl.info.autoReset = true;
     return r;
   };

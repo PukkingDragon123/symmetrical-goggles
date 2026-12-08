@@ -1,3 +1,15 @@
+// r10-look (ART DIRECTION v5, "Gacha Garage realism"): the DEFAULT is now the full-resolution path below, with the
+// light of the current Gacha Garage renderer (gg-latest src/core/renderer.js) ported in: the world drawn at native
+// resolution (devicePixelRatio-aware, capped by the preset's maxDpr / maxPx) into a 4x multisampled HDR target on High /
+// Ultra (MSAA; FXAA on Low / Medium), GTAO (horizon-based ambient occlusion from the depth buffer, at the preset's
+// aoScale, depth-aware blur and upsample), soft PCF sun shadows (gfx/shadowkernel.ts: the GG 12-16 tap kernel, the box
+// fading at its edge; a 4096 map on High), bloom on real highlights only (the threshold above a sunlit wall by day,
+// capped so a sun glint never balloons), eye adaptation, and the GG grade: saturation, hue-true contrast in log space
+// round mid grey, a light lift floor, a hint of warm highlights / cool shade, AgX with Blender's "punchy" look, a light
+// lens vignette, no chromatic aberration, almost no grain; then FXAA (no MSAA) and the GG finish: a contrast-adaptive
+// sharpen. A triangular dither goes in before the 8-bit target (no banding). Every mipmapped texture gets anisotropic
+// filtering (installAniso, as in GG). No ink outlines, no palette, no pixel filter.
+// What follows describes round 9's pixel presentation, now a hidden opt-in only ('?pixel=N', quality.ts):
 // r9-look (ART DIRECTION v4, retuned): the default is the PIXEL PRESENTATION: world + viewmodel drawn at about 540
 // px tall (an integer number of device pixels each: quality.ts pixelSizeFor / the Pixel size setting), every step
 // below at that resolution with the full r8 light, then in the composite the pixel stage and an exact integer
@@ -42,6 +54,8 @@ import { MatteWatcher } from './matte';
 import { crunchFlush, setCrunchAnisotropy } from './crunch';
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
 import { motionBlur, currentQuality, look, pixelPresentation, pixelSizeFor } from '../game/quality';
+import { setShadowTaps } from './shadowkernel'; // r10-look: the GG soft-shadow kernel (patches three's chunks at import)
+import { SHADOW_LEAN } from './sky';
 
 /** the viewmodel's share of the depth range (window depth 0..VM_DEPTH); world depths are always above it */
 const VM_DEPTH = 0.04;
@@ -70,9 +84,31 @@ export function defaultGrade(): Grade {
     lift: new THREE.Vector3(0.0, 0.004, 0.012),
     gamma: new THREE.Vector3(1.0, 1.0, 1.0),
     gain: new THREE.Vector3(1.0, 1.0, 1.0),
-    saturation: 0.92, vignette: 0.28, grain: 0.04, shafts: 0.6, bloom: 0.5, mie: 0.6, quant: 0,
+    saturation: 0.92, vignette: 0.14, grain: 0.04, shafts: 0.6, bloom: 0.5, mie: 0.6, quant: 0, // r10-look: a light lens vignette (GG 0.1)
     warm: 0.2, contrast: 1.05, air: 0.6, aerial: 0.3,
   };
+}
+
+/**
+ * r10-look (ported from GG installAniso): anisotropic filtering on every mipmapped 2D texture at the preset's level,
+ * whatever made it (three only sets it where a texture asks, and never for nearest magnification): the context's
+ * texParameteri is hooked so a mipmapped minification filter brings the anisotropy with it; a higher own setting stays.
+ */
+function installAniso(r: THREE.WebGLRenderer, level: () => number): void {
+  const gl = r.getContext() as WebGL2RenderingContext & { bshAniso?: boolean };
+  const ext = gl.getExtension('EXT_texture_filter_anisotropic') as { MAX_TEXTURE_MAX_ANISOTROPY_EXT: number; TEXTURE_MAX_ANISOTROPY_EXT: number } | null;
+  if (!ext || gl.bshAniso) return;
+  gl.bshAniso = true;
+  const max = Number(gl.getParameter(ext.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) || 1;
+  const MIP = new Set<number>([gl.LINEAR_MIPMAP_LINEAR, gl.NEAREST_MIPMAP_LINEAR, gl.LINEAR_MIPMAP_NEAREST, gl.NEAREST_MIPMAP_NEAREST]);
+  const T2D = new Set<number>([gl.TEXTURE_2D, gl.TEXTURE_2D_ARRAY]);
+  const pi = gl.texParameteri.bind(gl), pf = gl.texParameterf.bind(gl), A = ext.TEXTURE_MAX_ANISOTROPY_EXT;
+  gl.texParameteri = (target: number, pname: number, param: number) => {
+    pi(target, pname, param);
+    const a = level();
+    if (pname === gl.TEXTURE_MIN_FILTER && T2D.has(target) && MIP.has(param) && a > 1) pf(target, A, Math.min(max, a));
+  };
+  gl.texParameterf = (target: number, pname: number, param: number) => pf(target, pname, pname === A ? Math.min(max, Math.max(param, level() || 1)) : param);
 }
 
 function fsQuad(mat: THREE.Material): THREE.Mesh {
@@ -188,6 +224,15 @@ export class Renderer {
   fogColor = new THREE.Color(0.5, 0.55, 0.6);
   /** the half-res atmosphere pass (god rays, mist, light halos); off = cheaper */
   atmosphere = true;
+  /** r10-look: anisotropic filtering level for every mipmapped texture (installAniso; the preset's, set each frame) */
+  anisoLevel = 16;
+  /** r10-look: samples of the scene's multisampled target (0 = none), as of the last resize */
+  msaa = 0;
+  /** r10-look: AgX exposure (the GG grade's tone exposure; calibrated so the mid-tones sit where the r8 curve had them) */
+  toneExposure = 2.0;
+  /** r10-look: Blender's "punchy" look on top of AgX (GG: power 1.35, saturation 1.3) */
+  agxPower = 1.3;
+  agxSat = 1.18;
 
   private rt!: THREE.WebGLRenderTarget;
   private ldr!: THREE.WebGLRenderTarget;
@@ -326,6 +371,7 @@ export class Renderer {
     this.gl.toneMapping = THREE.NoToneMapping;
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.gl.autoClear = false;
+    installAniso(this.gl, () => this.anisoLevel); // r10-look
 
     // ---- sky probe (equirect: u = azimuth, v = elevation)
     this.probe = new THREE.WebGLRenderTarget(128, 64, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
@@ -553,6 +599,7 @@ export class Renderer {
         uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
         uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease; uniform float uStyl; uniform float uHdrCap;
         uniform highp sampler3D tPal;
+        uniform vec2 uAORes; uniform float uToneExp; uniform float uAgxPow; uniform float uAgxSat; // r10-look
         float indoorC(vec3 p) {
           float k = 0.0;
           for (int i = 0; i < 4; i++) {
@@ -577,6 +624,39 @@ export class Renderer {
           return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
         }
         vec3 toSRGB(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+        // r10-look: AgX with Blender's "punchy" look (gg-latest renderer.js ggAgX: three's AgX, Filament's fit of
+        // Blender's, then a power and a saturation round the luminance): a film shoulder that keeps hues true in the
+        // highlights and real blacks. In: scene-referred linear; out: display-referred linear (before the sRGB curve)
+        float bshAgxSig(float x) { float x2 = x * x, x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }
+        vec3 bshAgX(vec3 color) {
+          const mat3 toR2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+          const mat3 fromR2020 = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+          const mat3 inset = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+          const mat3 outset = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+          const float minEv = -12.47393, maxEv = 4.026069;
+          color = inset * (toR2020 * (color * uToneExp));
+          color = clamp((log2(max(color, vec3(1e-10))) - minEv) / (maxEv - minEv), 0.0, 1.0);
+          color = vec3(bshAgxSig(color.r), bshAgxSig(color.g), bshAgxSig(color.b));
+          float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+          color = pow(max(color, vec3(0.0)), vec3(uAgxPow));
+          color = luma + uAgxSat * (color - luma);
+          color = fromR2020 * pow(max(outset * color, vec3(0.0)), vec3(2.2));
+          return clamp(color, 0.0, 1.0);
+        }
+        // r10-look: GTAO at a reduced resolution, brought up depth-aware (GG AOUpsampleShader): the four nearest AO
+        // texels blended like a bilinear lookup, each weighted by how close its depth is to this pixel's (no halos)
+        float aoAt(vec2 uv, float vz) {
+          vec2 p = uv * uAORes - 0.5, b = floor(p), f = p - b;
+          float ao = 0.0, ws = 0.0;
+          for (int j = 0; j < 2; j++) for (int i = 0; i < 2; i++) {
+            vec2 t = (b + vec2(float(i), float(j)) + 0.5) / uAORes;
+            vec2 a = texture2D(tAO, t).rg;
+            float bw = (i == 0 ? 1.0 - f.x : f.x) * (j == 0 ? 1.0 - f.y : f.y);
+            float w = bw / (0.01 + abs(a.g - vz) / max(-vz, 1e-3));
+            ao += a.r * w; ws += w;
+          }
+          return clamp(ao / max(ws, 1e-6), 0.0, 1.0);
+        }
         vec3 probe(vec3 d) {
           d.y = max(d.y, 0.0);
           vec2 uv = vec2(atan(d.z, d.x) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.14159265 + 0.5);
@@ -607,12 +687,12 @@ export class Renderer {
           vec2 uv = px / uRes;
           // subtle chromatic fringing toward the edges
           vec2 cc = uv - 0.5;
-          float ca = uPix > 0.5 ? 0.0 : dot(cc, cc) * 0.002; // (r9-look: none in pixel art)
+          // (r10-look: no chromatic aberration, as GG: it smeared the frame's edges)
           vec4 src = texture2D(tColor, uv);
-          vec3 col;
-          col.r = texture2D(tColor, uv + cc * ca).r;
-          col.g = src.g;
-          col.b = texture2D(tColor, uv - cc * ca).b;
+          vec3 col = src.rgb;
+          // (r10-look, GG black-frame guard: a NaN / Inf from one material never reaches the bloom or the frame)
+          if (any(isnan(col)) || any(isinf(col))) col = vec3(0.0);
+          col = min(col, vec3(256.0));
           // r9-look (pixel presentation): no orphan pixels in foliage and grass: a lone speck unlike all four of its
           // (mutually alike) neighbours takes their colour, so a meadow reads as clumps, not salt and pepper
           if (uPix > 0.5 && src.a > 0.9955 && src.a < 0.9985) {
@@ -699,7 +779,7 @@ export class Renderer {
           // light brings in is cool and flat)
           if (uIndoorWarm > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(vec3(1.0), vec3(1.2, 1.1, 0.97), uIndoorWarm * indoorC(uCamPos + rd * dist));
           // ---- ambient occlusion: contact darkening in the creases of the world (not the sky, not the viewmodel)
-          if (uAO > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(1.0, texture2D(tAO, uv).r, uAO);
+          if (uAO > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(1.0, aoAt(uv, vp.z), uAO);
 
           // ---- lake: the water material marks its pixels with alpha < 1 (alpha = its opacity)
           vec3 wp = uCamPos + rd * dist;
@@ -795,46 +875,45 @@ export class Renderer {
             float lm = exp2(texture2D(tLum, vec2(0.5)).r);
             col *= clamp(pow(uAdaptKey / max(lm * uExposure, 1e-4), uAdapt), 0.55, uAdaptMax);
           }
-          // contrast in log space around mid grey (the shoulder handles the highlights)
-          col = 0.18 * pow(max(col, vec3(1e-5)) / 0.18, vec3(uCon));
-          // photographic: AgX (film-like highlight roll-off, no hue skews in the sunset), a touch of contrast and
-          // saturation back ("punchy"); the pixel-art look keeps its old curve
+          float l;
           if (uPhoto > 0.5) {
-            col = AgXToneMapping(col * 1.1);
-            float al = dot(col, vec3(0.2126, 0.7152, 0.0722));
-            col = mix(vec3(al), col, 1.16);
+            // ---- r10-look: the Gacha Garage grade (gg-latest GradeShader) in scene-referred linear, then AgX punchy.
+            // saturation, then contrast in log space round mid grey on the luminance only (hues and saturation kept): the
+            // darks settle into real blacks, the highlights open up before the shoulder rolls them off
+            col = max(col, vec3(0.0));
+            l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            col = mix(vec3(l), col, uSat);
+            float lc = 0.18 * pow(max(l, 1e-5) / 0.18, uCon);
+            col *= lc / max(l, 1e-5);
+            l = lc;
+            // the time of day's white balance (sky.ts: a camera left on daylight prints golden hour amber, night cool)
+            col *= uGain;
+            // a light lift floor (GG: added to the darkest tones, gone by the mid-tones)
+            col += uLift * 0.08 * (0.05 / (0.05 + l));
+            // a hint of warm highlights; the shade takes a little of the blue sky that fills it (warm key, cool fill),
+            // hue-limited: only neutral darks take it, so red-brown bark in shade never turns magenta
+            col *= 1.0 + vec3(0.05, 0.02, -0.035) * max(uWarm, 0.0) * smoothstep(0.08, 1.0, l);
+            float chroma = (max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) / max(max(col.r, max(col.g, col.b)), 1e-4);
+            float coolK = (0.5 + max(-uWarm, 0.0) * 0.8 + max(uWarm - 0.5, 0.0) * 0.6) * (1.0 - 0.7 * smoothstep(0.15, 0.5, chroma));
+            col *= 1.0 + vec3(-0.035, 0.0, 0.05) * coolK * (1.0 - smoothstep(0.0, 0.16, l));
+            col = bshAgX(col);
+            col = pow(max(col, 0.0), 1.0 / uGamma);
+          } else {
+            // contrast in log space around mid grey (the shoulder handles the highlights)
+            col = 0.18 * pow(max(col, vec3(1e-5)) / 0.18, vec3(uCon));
+            col = filmic(col);
+            // grade
+            col = pow(max(col, 0.0), 1.0 / uGamma);
+            col = col * uGain + uLift * (1.0 - col);
+            l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            // split toning: warm highlights / teal shadows by day, blue shadows at night (firelight stays orange)
+            col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l);
+            col += (0.35 + max(-uWarm, 0.0) * 1.0) * vec3(-0.010, 0.003, 0.016) * (1.0 - smoothstep(0.0, 0.32, l));
             col = max(col, 0.0);
-            // a print-film S-curve in display space (AgX alone reads flat and grey): deeper, richer shadows and
-            // brighter mids; the toe is weighted so the darks go dense, not milky
-            vec3 dc = pow(col, vec3(1.0 / 2.2));
-            dc = mix(dc, dc * dc * (3.0 - 2.0 * dc), 0.42);
-            dc *= mix(vec3(0.9), vec3(1.0), smoothstep(0.0, 0.35, dc));
-            col = pow(dc, vec3(2.2));
-          } else col = filmic(col);
-          // grade
-          col = pow(max(col, 0.0), 1.0 / uGamma);
-          col = col * uGain + uLift * (1.0 - col);
-          float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-          // split toning: warm highlights / teal shadows by day, blue shadows at night (firelight stays orange)
-          // (photographic: a light white-balance style warmth only, no stylised teal shadows)
-          col += max(uWarm, 0.0) * vec3(0.055, 0.022, -0.04) * smoothstep(0.25, 0.85, l) * (uPhoto > 0.5 ? 0.8 : 1.0);
-          // (photographic: the shade takes a little of the blue sky that fills it: warm key, cool fill)
-          // (golden hour: the shadows go blue-violet against the amber light)
-          // (hue-limited: only the neutral darks take it, so red-brown bark in shade never turns magenta)
-          vec3 coolT = uPhoto > 0.5 ? mix(vec3(-0.010, 0.003, 0.016), vec3(-0.007, 0.002, 0.016), clamp(uWarm - 0.3, 0.0, 1.0)) : vec3(-0.010, 0.003, 0.016);
-          float chroma = (max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b))) / max(max(col.r, max(col.g, col.b)), 1e-3);
-          float coolK = uPhoto > 0.5 ? 1.0 - 0.75 * smoothstep(0.15, 0.5, chroma) : 1.0;
-          col += (uPhoto > 0.5 ? 0.45 + max(-uWarm, 0.0) * 0.6 + max(uWarm - 0.5, 0.0) * 0.8 : 0.35 + max(-uWarm, 0.0) * 1.0) * coolT * coolK * (1.0 - smoothstep(0.0, 0.32, l));
-          // a faint magenta cast (red and blue over green: violet fill on red bark, the warm white balance) is pulled
-          // back toward brown; strong magentas (fireweed) keep their colour
-          if (uPhoto > 0.5) {
-            float mg = max(min(col.r, col.b) - col.g, 0.0);
-            float mk = mg * (1.0 - smoothstep(0.03, 0.09, mg));
-            col.b -= mk * 0.8; col.g += mk * 0.25;
+            l = dot(col, vec3(0.2126, 0.7152, 0.0722));
+            col = mix(vec3(l), col, uSat);
           }
-          col = max(col, 0.0);
           l = dot(col, vec3(0.2126, 0.7152, 0.0722));
-          col = mix(vec3(l), col, uSat);
           // cold: desaturate and push blue at the edges
           float r2 = dot(cc, cc);
           col = mix(col, mix(vec3(l), col, 0.6) * vec3(0.88, 0.95, 1.08), uCold * smoothstep(0.05, 0.4, r2));
@@ -907,8 +986,9 @@ export class Renderer {
             vec3 pc = texture(tPal, clamp(col + bd * 0.09, 0.0, 1.0) * (31.0 / 32.0) + 0.5 / 32.0).rgb;
             col = mix(qc, pc, uPalMix);
           }
-          // full-resolution look: a whisper of blue-noise-ish dither kills 8-bit banding in the sky and fog
-          else col += (hash(px * 1.37 + 3.1) - 0.5) / 255.0;
+          // full-resolution look: a triangular dither before the 8-bit target kills banding in the sky, the fog and
+          // dim interiors (r10-look, GG finish)
+          else col += (hash(px * 1.37 + 3.1) + hash(px * 0.71 + 11.3) - 1.0) / 255.0;
           col *= 1.0 - uFade;
           gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
         }`,
@@ -930,6 +1010,7 @@ export class Renderer {
         uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
+        uAORes: { value: new THREE.Vector2(1, 1) }, uToneExp: { value: 2 }, uAgxPow: { value: 1.3 }, uAgxSat: { value: 1.18 }, // r10-look
         uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, uStyl: { value: 1 }, uHdrCap: { value: 1e4 }, tPal: { value: null }, // r9-look
       },
       defines: { MB_TAPS: 10 },
@@ -991,7 +1072,18 @@ export class Renderer {
           // r9-look: the pixel presentation: each art pixel is exactly uPx x uPx device pixels (nearest)
           if (uPx > 0.5) { gl_FragColor = vec4(texture2D(tSrc, (floor(gl_FragCoord.xy / uPx) + 0.5) * uTexel).rgb, 1.0); return; }
           vec3 rgbM = texture2D(tSrc, vUv).rgb;
-          if (uAA < 0.5) { gl_FragColor = vec4(rgbM, 1.0); return; }
+          // r10-look: with MSAA (no FXAA) the GG finish alone: a light contrast-adaptive sharpen (less where the local
+          // contrast is already high: no halos)
+          if (uAA < 0.5) {
+            if (uSharp <= 0.0) { gl_FragColor = vec4(rgbM, 1.0); return; }
+            vec3 n = texture2D(tSrc, vUv + vec2(0.0, uTexel.y)).rgb, s = texture2D(tSrc, vUv - vec2(0.0, uTexel.y)).rgb;
+            vec3 e = texture2D(tSrc, vUv + vec2(uTexel.x, 0.0)).rgb, w = texture2D(tSrc, vUv - vec2(uTexel.x, 0.0)).rgb;
+            vec3 mn = min(rgbM, min(min(n, s), min(e, w))), mx = max(rgbM, max(max(n, s), max(e, w)));
+            vec3 amt = clamp(min(mn, 1.0 - mx) / max(mx, vec3(1e-3)), 0.0, 1.0);
+            vec3 k = -sqrt(amt) * uSharp * 0.2;
+            gl_FragColor = vec4(clamp((rgbM + (n + s + e + w) * k) / (1.0 + 4.0 * k), 0.0, 1.0), 1.0);
+            return;
+          }
           vec3 rgbNW = texture2D(tSrc, vUv + vec2(-1.0, -1.0) * uTexel).rgb;
           vec3 rgbNE = texture2D(tSrc, vUv + vec2(1.0, -1.0) * uTexel).rgb;
           vec3 rgbSW = texture2D(tSrc, vUv + vec2(-1.0, 1.0) * uTexel).rgb;
@@ -1007,10 +1099,12 @@ export class Renderer {
           vec3 b = a * 0.5 + 0.25 * (texture2D(tSrc, vUv - dir * 0.5).rgb + texture2D(tSrc, vUv + dir * 0.5).rgb);
           float lB = dot(b, LU);
           vec3 c = (lB < lMin || lB > lMax) ? a : b;
-          // sharpen what FXAA and the upscale soften, only where the edge search left the pixel alone
+          // sharpen what FXAA and the upscale soften (r10-look: GG's contrast-adaptive amount, only where the edge
+          // search left the pixel alone)
           float edge = clamp((lMax - lMin) * 4.0, 0.0, 1.0);
           vec3 blur = (rgbNW + rgbNE + rgbSW + rgbSE) * 0.25;
-          c += (rgbM - blur) * uSharp * (1.0 - edge);
+          vec3 camt = clamp(min(min(rgbM, blur), 1.0 - max(rgbM, blur)) / max(max(rgbM, blur), vec3(1e-3)), 0.0, 1.0);
+          c += (rgbM - blur) * uSharp * sqrt(camt) * (1.0 - edge);
           gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
         }`,
       uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 }, uPx: { value: 0 } },
@@ -1049,48 +1143,77 @@ export class Renderer {
       uniforms: { tPrev: { value: null }, tNow: { value: null }, uRate: { value: 1 } },
       depthTest: false, depthWrite: false,
     });
-    // ---- SSAO: view-space positions from depth, 12 hemisphere taps around the surface normal (rotated per pixel),
-    // range-checked so a tree in front of a far hill does not darken it. out: r = visibility, g = view depth
+    // ---- r10-look: GTAO (ground-truth ambient occlusion, the horizon-based method GG gets from three's GTAOPass; here
+    // straight from the scene's depth buffer, no normal pass, no extra draw calls). Per pixel: the normal rebuilt from
+    // depth, then uDirs slices round the view vector (rotated per pixel); in each slice the highest horizon on both
+    // sides within uRadius metres (6 steps each way, denser near the pixel, falling off toward the radius so a tree in
+    // front of a far hill does not darken it), and the cosine-weighted visible arc between them against the normal.
+    // out: r = visibility, g = view depth (the blur and the composite's depth-aware upsample read it)
     this.mSSAO = new THREE.ShaderMaterial({
       vertexShader: VERT,
       fragmentShader: /* glsl */`
-        uniform sampler2D tDepth; uniform mat4 uProj; uniform mat4 uInvProj; uniform vec2 uRes; uniform float uRadius;
+        uniform sampler2D tDepth; uniform mat4 uProj; uniform mat4 uInvProj; uniform vec2 uRes; uniform vec2 uDepthRes; uniform float uRadius; uniform int uDirs;
         varying vec2 vUv;
         vec3 vpos(vec2 uv) { float d = texture2D(tDepth, uv).r; vec4 p = uInvProj * vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0); return p.xyz / p.w; }
         float ign(vec2 p) { return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+        float facos(float x) { float a = abs(x); float r = (-0.156583 * a + 1.5707963) * sqrt(max(1.0 - a, 0.0)); return x >= 0.0 ? r : 3.14159265 - r; }
         void main() {
           float d = texture2D(tDepth, vUv).r;
           if (d > 0.99999 || d < ${VM_DEPTH.toFixed(3)}) { gl_FragColor = vec4(1.0, -1e4, 0.0, 1.0); return; }
           vec3 P = vpos(vUv);
           if (-P.z > 90.0) { gl_FragColor = vec4(1.0, P.z, 0.0, 1.0); return; }
-          vec2 px = 1.0 / uRes;
+          // the normal from the full-resolution depth (the neighbour on the nearer side of each axis: no seams at edges)
+          vec2 px = 1.0 / uDepthRes;
           vec3 px1 = vpos(vUv + vec2(px.x, 0.0)), px0 = vpos(vUv - vec2(px.x, 0.0));
           vec3 py1 = vpos(vUv + vec2(0.0, px.y)), py0 = vpos(vUv - vec2(0.0, px.y));
           vec3 dx = abs(px1.z - P.z) < abs(P.z - px0.z) ? px1 - P : P - px0;
           vec3 dy = abs(py1.z - P.z) < abs(P.z - py0.z) ? py1 - P : P - py0;
           vec3 N = normalize(cross(dx, dy));
-          if (dot(N, -P) < 0.0) N = -N;
-          vec3 T = normalize(abs(N.y) < 0.95 ? cross(N, vec3(0.0, 1.0, 0.0)) : cross(N, vec3(1.0, 0.0, 0.0)));
-          vec3 B = cross(N, T);
-          float rad = uRadius * (1.0 + 0.01 * -P.z);
-          float rot = ign(gl_FragCoord.xy) * 6.2831853;
-          float occ = 0.0;
-          for (int i = 0; i < 12; i++) {
-            float t = (float(i) + 0.5) / 12.0;
-            float r = sqrt(t), a = float(i) * 2.3999632 + rot;
-            vec3 S = P + (T * (cos(a) * r) + B * (sin(a) * r) + N * (0.2 + 0.8 * (1.0 - t))) * rad * (0.25 + 0.75 * t);
-            vec4 c = uProj * vec4(S, 1.0);
-            vec2 suv = c.xy / c.w * 0.5 + 0.5;
-            if (suv.x < 0.0 || suv.y < 0.0 || suv.x > 1.0 || suv.y > 1.0) continue;
-            float sz = vpos(suv).z;
-            float range = smoothstep(0.0, 1.0, rad / max(abs(P.z - sz), 1e-3));
-            occ += step(S.z + 0.03 + 0.002 * -P.z, sz) * range;
+          vec3 V = normalize(-P);
+          if (dot(N, V) < 0.0) N = -N;
+          // the radius grows a little with distance (contact shadows still read at the far side of the yard)
+          float R = uRadius * (1.0 + 0.012 * -P.z);
+          float rPx = R * uProj[1][1] * 0.5 * uRes.y / -P.z;
+          rPx = min(rPx, uRes.y * 0.1);
+          if (rPx < 1.5) { gl_FragColor = vec4(1.0, P.z, 0.0, 1.0); return; }
+          float fRange = 0.615 * R, fMul = -1.0 / fRange, fAdd = (R - fRange) / fRange + 1.0;
+          float n0 = ign(gl_FragCoord.xy), n1 = fract(n0 * 7.31 + ign(gl_FragCoord.yx + 13.0) * 0.5);
+          float vis = 0.0; float nd = float(uDirs);
+          for (int di = 0; di < 4; di++) {
+            if (di >= uDirs) break;
+            float phi = (float(di) + n0) * 3.14159265 / nd;
+            vec2 om = vec2(cos(phi), sin(phi));
+            vec3 dir3 = vec3(om, 0.0);
+            vec3 ortho = dir3 - dot(dir3, V) * V;
+            vec3 axis = normalize(cross(ortho, V));
+            vec3 pn = N - axis * dot(N, axis);
+            float pnl = length(pn);
+            float cn = clamp(dot(pn, V) / max(pnl, 1e-4), 0.0, 1.0);
+            float n = sign(dot(ortho, pn)) * facos(cn);
+            float lo0 = cos(n + 1.5707963), lo1 = cos(n - 1.5707963);
+            float hc0 = lo0, hc1 = lo1;
+            for (int si = 0; si < 6; si++) {
+              float t = (float(si) + n1) / 6.0;
+              vec2 o = om * max(t * t * rPx, float(si) + 1.0) / uRes;
+              vec3 s0 = vpos(vUv + o) - P, s1 = vpos(vUv - o) - P;
+              float l0 = length(s0), l1 = length(s1);
+              float c0 = dot(s0, V) / max(l0, 1e-4), c1 = dot(s1, V) / max(l1, 1e-4);
+              c0 = mix(lo0, c0, clamp(l0 * fMul + fAdd, 0.0, 1.0));
+              c1 = mix(lo1, c1, clamp(l1 * fMul + fAdd, 0.0, 1.0));
+              hc0 = max(hc0, c0); hc1 = max(hc1, c1);
+            }
+            pnl = mix(pnl, 1.0, 0.05);
+            float h0 = -facos(hc1), h1 = facos(hc0);
+            h0 = n + clamp(h0 - n, -1.5707963, 1.5707963);
+            h1 = n + clamp(h1 - n, -1.5707963, 1.5707963);
+            float sn = sin(n);
+            vis += pnl * ((cn + 2.0 * h0 * sn - cos(2.0 * h0 - n)) + (cn + 2.0 * h1 * sn - cos(2.0 * h1 - n))) * 0.25;
           }
-          float vis = 1.0 - occ / 12.0;
+          vis = clamp(vis / nd, 0.0, 1.0);
           vis = mix(vis, 1.0, smoothstep(55.0, 90.0, -P.z));
           gl_FragColor = vec4(vis, P.z, 0.0, 1.0);
         }`,
-      uniforms: { tDepth: { value: null }, uProj: { value: new THREE.Matrix4() }, uInvProj: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2() }, uRadius: { value: 0.7 } },
+      uniforms: { tDepth: { value: null }, uProj: { value: new THREE.Matrix4() }, uInvProj: { value: new THREE.Matrix4() }, uRes: { value: new THREE.Vector2() }, uDepthRes: { value: new THREE.Vector2() }, uRadius: { value: 0.55 }, uDirs: { value: 3 } },
       depthTest: false, depthWrite: false,
     });
     this.mAOBlur = new THREE.ShaderMaterial({
@@ -1291,7 +1414,9 @@ export class Renderer {
       this.h = Math.max(64, Math.round(H / px));
     } else {
       // full resolution (HiDPI up to the preset's cap), the preset's render scale, FXAA on the way to the screen
-      const dpr = Math.min(window.devicePixelRatio || 1, q.maxDpr ?? 1);
+      // (r10-look, as GG pixelRatioFor: devicePixelRatio-aware, capped by maxDpr and by the preset's most pixels)
+      let dpr = Math.min(window.devicePixelRatio || 1, q.maxDpr ?? 1);
+      if (q.maxPx && W * H * dpr * dpr > q.maxPx) dpr = Math.sqrt(q.maxPx / Math.max(1, W * H));
       const bw = Math.max(1, Math.round(W * dpr)), bh = Math.max(1, Math.round(H * dpr));
       this.gl.setSize(bw, bh, false);
       const sc = Math.max(0.5, Math.min(1, q.renderScale ?? 1));
@@ -1304,8 +1429,13 @@ export class Renderer {
     for (const t of [this.rt, this.ldr, this.volRT, this.qA, this.qB, this.eA, this.eB, this.sA, this.sB, this.shaftRT]) t?.dispose();
     const depth = new THREE.DepthTexture(this.w, this.h);
     depth.type = THREE.UnsignedIntType;
+    // r10-look: MSAA (GG High / Ultra): the scene and the viewmodel go into a multisampled HDR target, resolved (colour
+    // and depth) after each draw; the post chain reads the resolved textures. Not in the pixel looks. '?msaa=N' overrides.
+    let ms = this.lookPixel || this.pix ? 0 : (q.msaa ?? 0);
+    try { const u = new URLSearchParams(location.search).get('msaa'); if (u !== null) ms = Number(u) || 0; } catch { /* no location */ }
+    this.msaa = Math.max(0, Math.min(ms, this.gl.capabilities.maxSamples || 0));
     this.rt = new THREE.WebGLRenderTarget(this.w, this.h, {
-      type: THREE.HalfFloatType, minFilter: filt, magFilter: filt, depthTexture: depth, samples: 0,
+      type: THREE.HalfFloatType, minFilter: filt, magFilter: filt, depthTexture: depth, samples: this.msaa,
     });
     this.ldr = new THREE.WebGLRenderTarget(this.w, this.h, { minFilter: filt, magFilter: filt, depthBuffer: false });
     const mk = (w: number, h: number, near = false) => new THREE.WebGLRenderTarget(Math.max(8, w), Math.max(8, h), {
@@ -1315,8 +1445,10 @@ export class Renderer {
     this.volRT = this.pix ? mk(this.w, this.h, true) : mk(this.w >> 1, this.h >> 1, true);
     this.aoRT?.dispose(); this.aoRT2?.dispose();
     // (the pixel presentation: occlusion at the full art resolution, it is small; no half-res blocks crawling)
-    const ar = this.pix ? 0 : 1;
-    this.aoRT = mk(this.w >> ar, this.h >> ar, true); this.aoRT2 = mk(this.w >> ar, this.h >> ar);
+    // (r10-look: the preset's aoScale, GG: half on High, full on Ultra)
+    const ak = this.pix ? 1 : Math.max(0.25, Math.min(1, q.aoScale ?? 0.5));
+    const aw = Math.round(this.w * ak), ah = Math.round(this.h * ak);
+    this.aoRT = mk(aw, ah, true); this.aoRT2 = mk(aw, ah, true);
     this.qA = mk(this.w >> 2, this.h >> 2); this.qB = mk(this.w >> 2, this.h >> 2);
     this.eA = mk(this.w >> 3, this.h >> 3); this.eB = mk(this.w >> 3, this.h >> 3);
     this.sA = mk(this.w >> 4, this.h >> 4); this.sB = mk(this.w >> 4, this.h >> 4);
@@ -1640,7 +1772,10 @@ export class Renderer {
     this.frame++;
     // newly added objects (places, props, creatures streaming in) get the matte shading model
     this.matte.watch(world); if (view) this.matte.watch(view, true);
-    const aniso = Math.min(this.lookPixel ? 8 : currentQuality().name === 'low' ? 4 : 16, this.gl.capabilities.getMaxAnisotropy());
+    const qn = currentQuality().name;
+    const aniso = Math.min(this.lookPixel ? 8 : qn === 'low' ? 4 : qn === 'medium' ? 8 : 16, this.gl.capabilities.getMaxAnisotropy());
+    this.anisoLevel = aniso; // r10-look: every mipmapped texture (installAniso)
+    setShadowTaps(currentQuality().shadowTaps ?? 12); // r10-look: the GG soft-shadow kernel's taps for new shaders
     setCrunchAnisotropy(aniso);
     this.matte.flush(this.frame, aniso);
     // textures handed to the texture crunch whose images arrived since: downsampled before their first upload
@@ -1656,6 +1791,9 @@ export class Renderer {
     setFogCull(fog && (fog as THREE.FogExp2).isFogExp2 && fog.density > 1e-4 ? 2.2 / fog.density : 1e9);
     camera.updateMatrixWorld();
     G.uCamPos.value.setFromMatrixPosition(camera.matrixWorld);
+    // r10-look: the sun's shadow box leans toward where you look (sky.ts, next frame: GG fitSunShadow)
+    camera.getWorldDirection(SHADOW_LEAN); SHADOW_LEAN.y = 0;
+    if (SHADOW_LEAN.lengthSq() > 1e-6) SHADOW_LEAN.normalize();
     // sky probe first: the lake and wet ground read it this frame
     this.pass(this.mProbe, this.probe);
     G.uSkyProbe.value = this.probe.texture;
@@ -1713,6 +1851,8 @@ export class Renderer {
       su.tDepth.value = this.rt.depthTexture;
       su.uProj.value.copy(camera.projectionMatrix); su.uInvProj.value.copy(camera.projectionMatrixInverse);
       su.uRes.value.set(this.aoRT.width, this.aoRT.height);
+      su.uDepthRes.value.set(this.w, this.h); // r10-look: GTAO
+      su.uDirs.value = this.pix ? 2 : Math.max(1, Math.min(4, q.aoDirs || 2));
       this.pass(this.mSSAO, this.aoRT);
       this.mAOBlur.uniforms.tSrc.value = this.aoRT.texture;
       this.mAOBlur.uniforms.uTexel.value.set(1 / this.aoRT.width, 1 / this.aoRT.height);
@@ -1781,10 +1921,14 @@ export class Renderer {
 
     // bloom: threshold follows the exposure, so a lantern blooms the same at noon and at night
     this.mBright.uniforms.tSrc.value = this.rt.texture;
-    this.mBright.uniforms.uThresh.value = 1.05 / Math.max(0.5, g.exposure);
+    // r10-look (GG): only real highlights bloom, and lightly: by day the threshold sits above a sunlit pale wall (no
+    // glow haze over the lit ground), lower at night for the lamps and windows against the dark; the source is capped
+    // a little over the threshold (GG: + 1.2) so the sun's disc or a glint never balloons into a white halo
+    const thr = (this.pix ? 1.05 : 2.0 - 0.8 * G.uDarkness.value) / Math.max(0.5, g.exposure);
+    this.mBright.uniforms.uThresh.value = thr;
     // r9-look: indoors a lamp's bloom source is capped low (a warm bulb in a shade, not a white blob)
     const indoorCam = camHole >= 0;
-    this.mBright.uniforms.uClamp.value = indoorCam ? 2.2 / Math.max(0.5, g.exposure) : 60;
+    this.mBright.uniforms.uClamp.value = indoorCam ? 2.2 / Math.max(0.5, g.exposure) : this.pix ? 60 : thr + 1.5 / Math.max(0.5, g.exposure);
     this.mBright.uniforms.uTexel.value.set(1 / this.w, 1 / this.h);
     this.pass(this.mBright, this.qA);
     this.blur(this.qA, this.qB, this.qA);
@@ -1819,17 +1963,20 @@ export class Renderer {
     (u.uHFog.value as THREE.Vector3).set(postFog * this.fogScale, this.hfogFall, this.hfogY);
     // (by moonlight the haze barely glows: a bright halo around the moon frosts the far treeline)
     u.uFogSun.value = this.fogSun * (1 - 0.9 * G.uDarkness.value);
-    u.uIndoorWarm.value = camHole >= 0 && !this.lookPixel ? 0.8 * (1 - G.uDarkness.value) : 0;
+    // (r10-look: a whisper of it: the muddy orange cast is gone, the lamps and the sun bring their own colour)
+    u.uIndoorWarm.value = camHole >= 0 && !this.lookPixel ? (this.pix ? 0.8 : 0.25) * (1 - G.uDarkness.value) : 0;
     u.uVolSoft.value = camHole >= 0 ? 1 : 0;
     u.uPhoto.value = this.lookPixel ? 0 : 1;
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;
+    u.uAORes.value.set(this.aoRT2.width, this.aoRT2.height);
+    u.uToneExp.value = this.toneExposure; u.uAgxPow.value = this.agxPower; u.uAgxSat.value = this.agxSat; // r10-look
     // (the night keeps its darkness: a little less adaptation, but enough that the moonlit trunks and the sky
     // gaps read in the deep forest)
     const dark = G.uDarkness.value;
     const lowSun = 1 - THREE.MathUtils.smoothstep(this.sunDir.y, 0.05, 0.35);
     u.tLum.value = this.lumA.texture; u.uAdapt.value = adaptOn ? this.adapt * (1 - 0.2 * dark) * (1 - 0.15 * lowSun * (1 - dark)) : 0; u.uAdaptKey.value = this.adaptKey;
     u.uAdaptMax.value = 2.4 + 2.2 * dark;
-    u.uGrain.value = this.lookPixel ? g.grain : this.pix ? 0 : g.grain * 0.4;
+    u.uGrain.value = this.lookPixel ? g.grain : this.pix ? 0 : g.grain * 0.1; // (r10-look: GG's near-zero grain)
     // r9-look: the pixel presentation's post
     u.uPix.value = this.pix ? 1 : 0;
     u.uVolK.value = this.pix ? 1 : 0.5;
@@ -1856,9 +2003,9 @@ export class Renderer {
     const bu = this.mBlit.uniforms;
     bu.tSrc.value = this.ldr.texture;
     bu.uTexel.value.set(1 / this.w, 1 / this.h);
-    bu.uAA.value = this.lookPixel || this.pix ? 0 : 1;
-    // a lighter sharpen at native resolution, more where the preset upscales
-    bu.uSharp.value = this.lookPixel || this.pix ? 0 : this.w < this.gl.domElement.width * 0.95 ? 0.45 : 0.22;
+    // (r10-look: FXAA only where there is no MSAA; the preset's finishing sharpen, firmer where it upscales)
+    bu.uAA.value = this.lookPixel || this.pix || this.msaa > 0 ? 0 : 1;
+    bu.uSharp.value = this.lookPixel || this.pix ? 0 : (q.sharp ?? 0.22) + (this.w < this.gl.domElement.width * 0.95 ? 0.25 : 0);
     bu.uPx.value = this.pix ? this.pixSize : 0;
     this.pass(this.mBlit, null);
   }

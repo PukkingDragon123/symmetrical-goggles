@@ -9,11 +9,13 @@ import * as THREE from 'three';
 import { Mesher, Rand, Cols, V, box, boxAt, board, logAB, lathe, defineMat, hasMat, placeMat } from '../kit';
 import { LABELS } from '../signs';
 import { writeSplit } from '../products';
-import { PUV, PSUB, card, cardAt, floorDecal, groundDecal } from './print';
+import { PUV, card, cardAt, floorDecal, groundDecal } from './print';
 import { colorMat, propInstances, blob, prop, tb, type Xf } from './inst';
 import { neonMats, neonWord, neonRect, neonHalo } from './neon';
 import { orbWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
+import { model } from './models'; // r10-shop
+import { posterCard } from '../posters'; // r10-posters
 import { PRINT_RECTS } from './print_rects';
 
 export interface StoreDims { W: number; D: number; T: number; FLOOR: number; CEIL: number; IX: number; IZ: number; PORCH: number }
@@ -121,7 +123,10 @@ export function dressExterior(c: DressStore): void {
     floorDecal(ms, 'g_butts', bx + 0.6, deck + 0.004, bz + 0.35, 0.7, 0.6, 0.5);
     floorDecal(ms, 'g_leaves', -3.9, deck + 0.004, D / 2 + PORCH - 0.35, 0.7, 0.7, 0.3);
     floorDecal(ms, 'g_leaves', 3.85, deck + 0.004, D / 2 + 0.3, 0.6, 0.6, 1.3);
-    floorDecal(ms, 'fl_faded', bx - 0.25, deck + 0.462, bz + 0.02, 0.2, 0.27, 0.4, 'sp');
+    // r10-posters: a bingo flyer someone left on the bench
+    ms.pushT(bx - 0.25, deck + 0.462, bz + 0.02, 0.4, -Math.PI / 2);
+    posterCard(ms, 'fl_bingo', { w: 0.2, pins: 'none', wave: 0.7, curl: 0.35, corner: 'tr' });
+    ms.pop();
     // worn path across the boards, muddy prints from the steps
     floorDecal(ms, 'g_wear', 0, deck + 0.003, D / 2 + PORCH / 2, 1.1, PORCH - 0.1);
     for (let i = 0; i < 7; i++) floorDecal(ms, 'g_mud', r.range(-0.5, 0.5), deck + 0.005, D / 2 + 0.25 + i * 0.32, 0.32, 0.32, r.range(0, 6));
@@ -245,7 +250,7 @@ export function dressExterior(c: DressStore): void {
       const lx = -0.4 + i * 0.4 + r.range(-0.03, 0.03), lz = r.range(-0.05, 0.05);
       tanks.push({ x: x + cc * lx + ss * lz, y: gy + (row ? 0.725 : 0.1), z: z - ss * lx + cc * lz, ry: r.range(0, 6) });
     }
-    for (const t of tanks) LP.propane(ms, t.x, t.y, t.z, t.ry);
+    for (const t of tanks) c.pending.push(model(c.group, 'propane_tank', t.x, t.y, t.z, t.ry)); // r10-shop: modelled cylinders (Poly Haven propane_tank)
     cols.box(x, gy + h / 2, z, w / 2 + 0.05, h / 2 + 0.05, d / 2 + 0.05, 0.06);
   }
   // ---- firewood bundles on a steel rack by the steps
@@ -384,26 +389,23 @@ function communityCorner(c: DressStore, r: Rand): void {
     ms.pop();
     // the paper: older layers first (faded, torn), then this season's, business cards, tabs
     // (round 6: half the paper it had; room between the sheets)
-    const keys = ['fl_faded', 'fl_dog', 'fl_moose', 'fl_bingo', 'fl_guide', 'fl_puppies', 'fl_fireban', 'fl_card1', 'fl_card2'];
+    // r10-posters: every picture here is a real public-domain photo or print (LoC), photocopied onto real paper
+    const keys = ['fl_faded', 'fl_dog', 'fl_moose', 'fl_bingo', 'fl_derby', 'fl_puppies', 'fl_fireposter', 'fl_card1', 'fl_card2'];
     const spots: [number, number][] = [[-0.46, 0.2], [0.42, -0.16], [-0.02, 0.18], [-0.4, -0.2], [0.05, -0.2], [0.45, 0.24], [0.2, 0.02], [-0.6, 0.38], [0.6, 0.4]];
     const n = q === 0 ? 6 : keys.length;
     let zz = 0.0;
     for (let i = 0; i < n; i++) {
-      const k = keys[i], [w, h] = sz(k, 290);
+      const k = keys[i];
       const [sx, sy] = spots[i];
       zz += 0.0018;
       const rot = r.range(-0.09, 0.09);
       ms.pushT(sx, by + sy, zz, 0, 0, rot);
-      card(ms, k, w, h);
+      const [w, h] = posterCard(ms, k, { curl: i % 3 === 1 ? 0.45 : 0.1, corner: i % 2 ? 'bl' : 'br', wave: 0.6, pins: 'none', seed: i * 3.1 });
       // staples at the top corners, sometimes a coloured push pin instead
       if (r.next() < 0.6) for (const s of [-1, 1]) boxAt(ms, 'galv', s * (w / 2 - 0.015), h / 2 - 0.012, 0.002, 0.012, 0.003, 0.003);
       else { const pm = pin[r.int(0, 3)]; boxAt(ms, pm, 0, h / 2 - 0.02, 0.006, 0.014, 0.014, 0.012); }
       ms.pop();
     }
-    // a curled-up flyer corner hanging loose at the bottom
-    ms.pushT(-0.25, by - bh / 2 + 0.06, zz + 0.01, 0, -0.5, 0.3);
-    card(ms, 'fl_faded', 0.12, 0.08, 'sp_ds', PSUB('fl_faded', 0, 0.6, 0.6, 1));
-    ms.pop();
     ms.pop();
     blob(ms, x, gy + 0.02, z, 1.8, 0.6, ry);
     c.cols.box(x, gy + 1.2, z, bw / 2 + 0.1, 1.2, 0.08, ry);

@@ -11,6 +11,7 @@ import { ensureStoreMats, card, cardAt, floorDecal } from '../../places/store/pr
 import { colorMat, tb } from '../../places/store/inst';
 import * as LP from '../../places/store/lowprops';
 import { PSUB } from '../../places/store/print';
+import { posterAt } from '../../places/posters'; // r10-posters
 
 export interface KettleFrame {
   /** world ground height at camp-local x, z */
@@ -97,8 +98,9 @@ export function dressKettle(grp: THREE.Group, f: KettleFrame): Promise<unknown> 
     for (const s of [-1, 1]) { tb(dms, 'planks_old', [V(s * 0.8, 0.0, 0.01), V(s * 0.86, 0.22, 0.01)], 0.018, 5); }
     dms.pop();
     for (const dx of [-0.5, 0.5]) boxAt(ms, 'iron', x + dx, y + 0.04, zW + 0.03, 0.008, 0.008, 0.06);
-    cardAt(dms, 'kettle_poster', ck.x - 1.4, ckBase + 1.35, zW + 0.02, 0, 0.3, 0.41, 0.06);
-    cardAt(dms, 'kettle_cal', ck.x - 2.4, ckBase + 1.45, zW + 0.02, 0, 0.26, 0.37, -0.04);
+    // r10-posters: a torn WPA fire-prevention poster and the 1951 company calendar (a real photochrom), both real
+    posterAt(dms, 'kettle_poster', ck.x - 1.4, ckBase + 1.35, zW + 0.0185, 0, { w: 0.32, curl: 0.5, corner: 'br', wave: 0.7 }, 0.06);
+    posterAt(dms, 'kettle_cal', ck.x - 2.4, ckBase + 1.45, zW + 0.0185, 0, { w: 0.27, curl: 0.4, corner: 'bl', wave: 0.6 }, -0.04);
     cardAt(dms, 'kettle_stencil', ck.x + 0.2, ckBase + 0.95, zW + 0.02, 0, 0.9, 0.22, 0.01);
   }
 

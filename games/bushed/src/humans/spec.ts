@@ -2,6 +2,7 @@
 // people Spec that the body plan, the atlas painter and the face painter read (./gg).
 import type { HumanLook } from './looks';
 import type { Spec, RGB, Check, Top, Outer, Bottom, Shoes, Hat, FaceSpec, Acc, Gloves } from './gg/types';
+import { applyFaceType } from './gg/faceTypes'; // r10-humans
 
 const rgb = (h: string): RGB => { const n = parseInt(h.replace('#', ''), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
@@ -31,8 +32,9 @@ export function lookToSpec(L: HumanLook): Spec {
     hi: L.hair.grey > 0.5 ? [250, 250, 248] as RGB : hairCol[0] < 80 ? mix(hairCol, [176, 180, 214], 0.75) : mix(hairCol, [255, 244, 222], 0.55) };
   const fh = L.facial;
   const face: FaceSpec = {
+    ...faceTypeOf(L), // r10-humans
     iris: rgb(L.face.eye), lid: 'double', tilt: 0.25 + L.face.eyeTilt * 0.4, blush: 0.15 + L.skin.ruddy * 0.35,
-    browW: 0.8 + L.face.brow * 0.35, lipFull: L.face.lips, wrinkles: L.age > 0.5 ? 1 : 0, spots: L.age > 0.8 ? 1 : 0,
+    browW: 0.8 + L.face.brow * 0.35, lipFull: L.face.lips, wrinkles: L.age > 0.5 ? +(0.35 + 0.65 * (L.age - 0.5) / 0.5).toFixed(2) : 0, spots: L.age > 0.8 ? 1 : 0, // r10-humans: graded
     stubble: fh === 'stubble' ? 0.75 : fh === 'whiteStubble' ? 0.6 : fh === 'beard' || fh === 'fullBeard' ? 0.5 : fh === 'moustache' ? 0.3 : sex === 'm' && !kid ? 0.12 : 0,
     mustache: fh === 'walrus' ? 'walrus' : fh === 'moustache' || fh === 'beard' || fh === 'fullBeard',
     beard: fh === 'fullBeard' ? 1 : fh === 'beard' ? 0.55 : 0,
@@ -53,7 +55,8 @@ export function lookToSpec(L: HumanLook): Spec {
   // bottoms
   const bottom: Bottom = { kind: L.legs.kind === 'khaki' ? 'slacks' : L.legs.kind, col: rgb(L.legs.color), belt: L.belt ? rgb(L.belt) : undefined, stagged: L.legs.stagged, noCrease: true };
   if (L.legs.kind === 'coveralls') { bottom.col = top.col; top.tuck = true; }
-  const shoes: Shoes = { kind: L.feet.kind === 'shoe' ? 'oxford' : L.feet.kind, col: rgb(L.feet.color), col2: L.feet.kind === 'hiker' ? mix(rgb(L.feet.color), [190, 60, 40], 0.5) : undefined };
+  const fk = L.feet.kind, boot = fk === 'logger' || fk === 'hiker' || fk === 'work'; // r10-humans: the remake's boots + a style
+  const shoes: Shoes = { kind: fk === 'shoe' ? 'oxford' : boot ? 'boots' : fk, style: boot ? fk : undefined, col: rgb(L.feet.color), col2: fk === 'hiker' ? mix(rgb(L.feet.color), [190, 60, 40], 0.5) : undefined };
   // hats
   const hk = L.hat.kind;
   const hat: Hat | null = hk === 'none' ? null : {
@@ -64,8 +67,8 @@ export function lookToSpec(L: HumanLook): Spec {
   const acc: Acc[] = [];
   if (L.apron) acc.push({ kind: 'apron', col: rgb(L.apron) });
   const style = kid ? 'kid' : L.age > 0.75 ? 'elder' : b.mass > 1.15 ? 'heavy' : b.fem > 0.5 ? 'normal' : L.age < 0.15 ? 'young' : 'normal';
-  return {
-    id: L.name, name: L.name, seed: L.seed,
+  const spec: Spec = {
+    id: L.name, name: L.name, seed: L.seed, body: bodyOf(L, kid),
     sex, age, H, build: cl(0.55 + 0.25 * b.bw + 0.2 * b.mass, 0.85, 1.25), belly: b.belly * 1.1, bust: b.fem > 0.5 ? 0.9 : 0,
     skin: skinOf(L.skin.tone, L.skin.ruddy), hair, face,
     glasses: L.glasses === 'none' ? null : { kind: 'round', col: [150, 120, 70], thick: 1, chain: L.glasses === 'readingChain' },
@@ -75,4 +78,34 @@ export function lookToSpec(L: HumanLook): Spec {
     walk: { style, hunch: b.hunch },
     bulk: outer?.kind === 'parka' ? 1 : outer?.kind === 'mackinaw' ? 0.45 : outer?.kind === 'chore' ? 0.3 : outer?.kind === 'quiltVest' ? 0.35 : 0,
   };
+  applyFaceType(spec); // r10-humans: whatever the look leaves open, seeded from the person
+  return spec;
+}
+
+/** r10-humans: the remake's body type for a look (its build numbers stay on top: bulk, belly, hunch) */
+function bodyOf(L: HumanLook, kid: boolean): string {
+  const b = L.build;
+  if (kid) return b.mass > 1.1 ? 'chubby' : 'average';
+  if (L.age > 0.75 && b.hunch > 0.3) return 'stooped';
+  if (b.mass > 1.18 && b.belly > 0.5) return 'heavy';
+  if (b.mass > 1.15 && b.bw > 1.1) return 'stocky';
+  if (b.belly > 0.45 && b.mass > 1.0) return 'chubby';
+  if (b.s > 1.03 && b.mass < 0.95) return 'lanky';
+  if (b.mass < 0.9) return b.fem > 0.5 ? 'petite' : 'slim';
+  return 'average';
+}
+
+/** r10-humans: the look's own face numbers as the remake's face types (the rest is seeded: gg/faceTypes.ts) */
+function faceTypeOf(L: HumanLook): Partial<FaceSpec> {
+  const f = L.face, n = f.nose, F: Partial<FaceSpec> = {};
+  F.jaw = f.jaw >= 1.06 ? 'square' : f.wide >= 1.04 ? 'wide' : f.long >= 1.05 ? 'long' : f.jaw <= 0.95 ? 'narrow' : f.cheek >= 1.05 ? 'round' : undefined;
+  F.chinW = 0.9 + (f.chin - 0.9) * 1.2;
+  F.nose = n.bulb >= 0.7 ? 'broad' : n.len >= 1.15 ? 'long' : n.bump >= 0.0025 ? 'roman' : n.crook >= 0.002 ? 'hooked' : n.w <= 0.92 ? 'small' : undefined;
+  F.noseK = 0.92 + (n.len - 1) * 0.4 + (n.w - 1) * 0.3;
+  F.earK = f.ears;
+  F.browShape = f.brow >= 1.4 ? 'bushy' : f.brow >= 1.2 ? 'thick' : f.brow <= 0.8 ? 'thin' : undefined;
+  F.eyeShape = f.eyeTilt <= -0.2 ? 'droopy' : L.age > 0.8 ? 'hooded' : f.eyeTilt >= 0.3 ? 'upturned' : undefined;
+  F.mouthShape = f.lips <= 0.8 ? 'thin' : f.lips >= 1.15 ? 'full' : undefined;
+  for (const k of Object.keys(F) as (keyof FaceSpec)[]) if (F[k] === undefined) delete F[k];
+  return F;
 }

@@ -494,6 +494,39 @@ converted Poly Haven models credited with the props.
 | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey) (`wood_planks_grey`) | Rob Tuytel | CC0 1.0 | `planks_grey` |
 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) (`wood_table_worn`) | Dimitrios Savva, Rico Cilliers | CC0 1.0 | `board_grey`, `board_warm`, `log_int` |
 
+### Pruneau's, round 10: modelled props and full-resolution scans
+
+The store's props in `public/assets/models/store/` are the CC0 Poly Haven models below, prepared in Blender by
+`tools/blender/store/props.py` (joined, decimated to a game budget, weighted normals, origin at the base, the source's
+1k albedo / normal / AO-roughness-metal maps kept at full resolution); `tools/blender/store/fetch.py` downloads them.
+The store's wood, paint, metal, concrete and felt surfaces use the full-resolution (1k, the floor 2k) Poly Haven
+scans in `public/assets/textures/store_hd/`. All CC0 1.0.
+
+| Model / texture | Author(s) |
+|---|---|
+| [Cash Register 01](https://polyhaven.com/a/CashRegister_01) | Joe Seabuhr |
+| [Propane Tank](https://polyhaven.com/a/propane_tank) | Slinc |
+| [Wine Barrel 01](https://polyhaven.com/a/wine_barrel_01), [Wooden Bucket 01](https://polyhaven.com/a/wooden_bucket_01), [Wooden Bucket 02](https://polyhaven.com/a/wooden_bucket_02), [Wooden Lantern 01](https://polyhaven.com/a/wooden_lantern_01) | James Ray Cock |
+| [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench) | Kirill Sannikov |
+| [Metal Jug](https://polyhaven.com/a/metal_jug) | Anzor Lezhava |
+| [Standing Chalkboard 01](https://polyhaven.com/a/standing_chalkboard_01) | ParzivalCG |
+| [Barrel 03](https://polyhaven.com/a/barrel_03) | Serhii Khromov |
+| [Old Tyre](https://polyhaven.com/a/old_tyre) | MP |
+| [Wooden Military Crate](https://polyhaven.com/a/wooden_military_crate) | Prabhjinder Singh |
+| [Metal Trash Can](https://polyhaven.com/a/metal_trash_can) | GurJas Studios |
+| [Wooden Ladder](https://polyhaven.com/a/wooden_ladder) | Miroslav Turura |
+| [Wicker Basket 01](https://polyhaven.com/a/wicker_basket_01), [Wicker Basket 02](https://polyhaven.com/a/wicker_basket_02), [Painted Wooden Chair 01](https://polyhaven.com/a/painted_wooden_chair_01) | Kuutti Siitonen |
+| [Rubber Boots](https://polyhaven.com/a/rubber_boots) | L |
+| [Life Jacket](https://polyhaven.com/a/life_jacket) | PierreB3D |
+| [Wooden Broom](https://polyhaven.com/a/wooden_broom), [Dustpan](https://polyhaven.com/a/dustpan) | Balen |
+| [Folding Wooden Stool](https://polyhaven.com/a/folding_wooden_stool) | Ulan Cabanilla |
+| [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn), [Wood Cabinet Worn Long](https://polyhaven.com/a/wood_cabinet_worn_long), [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Dimitrios Savva, Rico Cilliers |
+| [Stained Pine](https://polyhaven.com/a/stained_pine) | Dario Barresi, Jenelle van Heerden |
+| [Fine Grained Wood](https://polyhaven.com/a/fine_grained_wood), [White Planks Clean](https://polyhaven.com/a/white_planks_clean), [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), [Plywood](https://polyhaven.com/a/plywood), [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02), [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks) | Rob Tuytel |
+| [Worn Corrugated Iron](https://polyhaven.com/a/worn_corrugated_iron) | Jenelle van Heerden, Dimitrios Savva |
+| [Rusty Painted Metal](https://polyhaven.com/a/rusty_painted_metal), [Rusty Metal Sheet](https://polyhaven.com/a/rusty_metal_sheet), [Chipped Concrete](https://polyhaven.com/a/chipped_concrete) | Amal Kumar |
+| [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) | colormass, Rico Cilliers |
+
 ### The cabin (round 7)
 
 Pépère's cabin, its porch, woodshed, outhouse and yard (`src/places/cabin.ts`, `public/assets/models/cabin/`) are
@@ -1072,3 +1105,92 @@ its texture de-lit and a normal map derived from it; the right hand is the left 
 | `src/player/fp/handscan.json`, `textures/fp_hand_albedo.jpg`, `textures/fp_hand_normal.jpg` | [male-hand-26b30d91fa114254a8defeca49042434](https://sketchfab.com/3d-models/male-hand-26b30d91fa114254a8defeca49042434) | Lassi Kaukonen (thesidekick) | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
 
 Required attribution: This work is based on "Male Hand" (https://sketchfab.com/3d-models/male-hand-26b30d91fa114254a8defeca49042434) by Lassi Kaukonen (https://sketchfab.com/thesidekick) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/). Modified for BUSHED (re-posed, rescaled, re-skinned, texture de-lit, normal map derived).
+
+## Posters, flyers, calendars, clippings and framed prints (round 10: `public/assets/textures/places/posters.webp`)
+
+<!-- r10-posters -->
+Every picture on the printed matter of the reserve (the tourist centre and store, its porch board, the forge, Camp
+Kettle, the campground) is a real public-domain image; nothing is drawn by us. `src/places/tools/print/bake_posters.py`
+crops them, prints them into real CC0 paper scans and ages them (sun fade, yellowing, folds, creases, rain runs,
+masking tape, torn corners) with `paperkit.py` and `printkit.py`, copied from the Gacha Garage project
+(`tools/paperkit.py`, `tools/printkit.py`), the owner's own game. The type on the community flyers, business
+cards and calendars (names, dates, phone numbers: all invented, 555 numbers) is set at bake time in Oswald, Barlow
+Condensed, Alfa Slab One, Caveat and Courier Prime (all SIL OFL 1.1, Google Fonts repository). Changes were made to
+every image (cropped, resized, toned, aged). Machine-readable list: `src/places/tools/print/posters_sources.json`.
+
+| Source | Author / agency | Date | Licence | Used by |
+|---|---|---|---|---|
+| [The national parks preserve wild life](https://www.loc.gov/pictures/item/98518597/) | Frank S. Nicholson, WPA Federal Art Project | between 1936 and 1939] | Public domain; LoC: "No known restrictions on publication." | `st_poster_a` |
+| [Wild life The national parks preserve all life.](https://www.loc.gov/pictures/item/92522682/) | Nicholson, Frank S. | [between 1936 and 1940] | Public domain; LoC: "No known restrictions on publication." | `st_poster_b` |
+| [Don't kill our wild life](https://www.loc.gov/pictures/item/92509203/) | WPA Federal Art Project | [between 1936 and 1940] | Public domain; LoC: "No known restrictions on publication." | `wpa_dontkill` |
+| [Fire wrecks a forest](https://www.loc.gov/pictures/item/98508191/) | WPA Federal Art Project, New York City | [between 1936 and 1939] | Public domain; LoC: "No known restrictions on publication." | `fl_fireposter`, `kettle_poster` |
+| [Protect your parks](https://www.loc.gov/pictures/item/98517128/) | Clough, Stanley Thomas, 1905- | 1938. | Public domain; LoC: "No known restrictions on publication." | `wpa_protect` |
+| [A game crop is a community asset](https://www.loc.gov/pictures/item/98516769/) | WPA Federal Art Project, Pennsylvania | 1936 or 1937] | Public domain; LoC: "No known restrictions on publication." | `wpa_gamecrop` |
+| [Let them grow](https://www.loc.gov/pictures/item/98517179/) | Clough, Stanley Thomas, 1905- | 1938. | Public domain; LoC: "No known restrictions on publication." | (spare) |
+| [Please keep the park clean](https://www.loc.gov/pictures/item/98517123/) | Clough, Stanley Thomas, 1905- | 1938. | Public domain; LoC: "No known restrictions on publication." | `fl_faded` |
+| [American brook trout](https://www.loc.gov/pictures/item/90708498/) | Currier & Ives. | c1872. | Public domain; LoC: "No known restrictions on publication." | `fl_derby`, `pr_brook_trout` |
+| [Moose and wolves a narrow escape.](https://www.loc.gov/pictures/item/90708646/) | Currier & Ives. | [between 1850 and 1900] | Public domain; LoC: "No known restrictions on publication." | `pr_moose_wolves` |
+| [Great loon or diver](https://www.loc.gov/pictures/item/2022654632/) | Haines, E. S. M. (Eugene S. M.) |  | Public domain; LoC: "No known restrictions on publication." | `pr_loon_stereo` |
+| [Two baby moose](https://www.loc.gov/pictures/item/99614612/) | Detroit Publishing Co. | [between ca. 1900 and 1927] | Public domain; LoC: "No known restrictions on publication." | `fl_moose` |
+| [[Boy holding up 2 puppies]](https://www.loc.gov/pictures/item/2002699159/) | unknown photographer | [ca. 1900-1910] | Public domain; LoC: "No known restrictions on publication." | `fl_puppies` |
+| [NATIONAL BEAGLE CLUB OF AMERICA. DOGS OWNED BY RAYMOND BELMONT](https://www.loc.gov/pictures/item/2016865901/) | Harris & Ewing | 1914. | Public domain; LoC: "No known restrictions on publication." | `fl_dog` |
+| [ZOO, WASHINGTON, D.C.: BLACK BEAR](https://www.loc.gov/pictures/item/2016867185/) | Harris & Ewing | 1916. | Public domain; LoC: "No known restrictions on publication." | `ph_bear_1916` |
+| [Moraine Lake, Alberta](https://www.loc.gov/pictures/item/2008679648/) | Detroit Photographic Co. | c1903. | Public domain; LoC: "No known restrictions on publication." | `st_calendar` |
+| [Tadousac Landing and mouth of the Saguenay River](https://www.loc.gov/pictures/item/2008679511/) | Detroit Photographic Co. | c1901. | Public domain; LoC: "No known restrictions on publication." | `forge_cal` |
+| [Emerald Lake and Van Horn [i.e., Horne] Range, British Columbia](https://www.loc.gov/pictures/item/2008679615/) | Detroit Photographic Co. | c1902. | Public domain; LoC: "No known restrictions on publication." | `kettle_cal` |
+| ["Hairy Wild Man Is Captured in Mexico", Barbour County Index (Medicine Lodge, Kan.), 6 Feb 1907, p. 3](https://www.loc.gov/resource/sn82015080/1907-02-06/ed-1/?sp=3) | Barbour County Index (newspaper, syndicated story) | 1907-02-06 | Public domain (US, published 1907); Chronicling America, Library of Congress | `clip_wildman_1907` |
+| ["The Hairy Man", Morning Appeal (Carson City, Nev.), 16 Jun 1885, p. 3](https://www.loc.gov/resource/sn86076999/1885-06-16/ed-1/?sp=3) | Morning Appeal (newspaper, reprinted from the San Francisco Examiner) | 1885-06-16 | Public domain (US, published 1885); Chronicling America, Library of Congress | `clip_hairyman_1885` |
+| [Geographical Map of New France Made by Mr. de Champlain of Saintonge (Carte geographique de la Nouvelle Franse)](https://www.loc.gov/item/2021668652/) | Samuel de Champlain; engraved by David Pelletier | 1612 | Public domain (1612); LoC World Digital Library: no known restrictions | `st_map` |
+| [Paper 001 (paper/grime scan)](https://ambientcg.com/view?id=Paper001) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+| [Paper 002 (paper/grime scan)](https://ambientcg.com/view?id=Paper002) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+| [Paper 003 (paper/grime scan)](https://ambientcg.com/view?id=Paper003) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+| [Paper 004 (paper/grime scan)](https://ambientcg.com/view?id=Paper004) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+| [Surface Imperfections 003 (paper/grime scan)](https://ambientcg.com/view?id=SurfaceImperfections003) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+| [Surface Imperfections 005 (paper/grime scan)](https://ambientcg.com/view?id=SurfaceImperfections005) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+| [Surface Imperfections 007 (paper/grime scan)](https://ambientcg.com/view?id=SurfaceImperfections007) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+
+## The Kettle Lake tourist centre (round 10: `public/assets/models/tourist/`, `src/places/tourist/`, `src/game/blindbox/`)
+
+Modelled in Blender 4.2 by script (`tools/blender/tourist/*.py`): the roadside Sasquatch statue, the annex (gift shop and cryptid museum), the exhibits, the souvenirs and the BUSHED BOBBLERS figures and boxes are original models. Their surfaces are Poly Haven photo scans (CC0), box-projected or baked into each model's own maps. The printed matter (the bilingual plaque, museum sign, exhibit labels, blind-box print, mug and syrup labels, postcards, the Kettle Lake Photograph) is typography set over the CC0 photos listed below. Nothing is drawn by hand.
+
+### Photo-scanned textures (Poly Haven, CC0)
+
+| Asset | Authors | Licence | Used for |
+|---|---|---|---|
+| [Bark Brown 02](https://polyhaven.com/a/bark_brown_02) | Rob Tuytel | CC0 1.0 | carving, snowshoe frames |
+| [Black Painted Planks](https://polyhaven.com/a/black_painted_planks) | Dimitrios Savva | CC0 1.0 | trim, signs |
+| [Chipped Concrete](https://polyhaven.com/a/chipped_concrete) | Amal Kumar | CC0 1.0 | statue plinth cap and foot |
+| [Clay Plaster](https://polyhaven.com/a/clay_plaster) | Amal Kumar | CC0 1.0 | plaster casts |
+| [Denim Fabric](https://polyhaven.com/a/denim_fabric) | Rob Tuytel | CC0 1.0 | bobblehead jeans |
+| [Fabric Leather 01](https://polyhaven.com/a/fabric_leather_01) | Rob Tuytel | CC0 1.0 | trapline relics, snowshoe lacing |
+| [Faux Fur Geometric](https://polyhaven.com/a/faux_fur_geometric) | colormass, Rico Cilliers | CC0 1.0 | jackalope, Sasquatch figure |
+| [Gravel](https://polyhaven.com/a/gravel) | Dimitrios Savva | CC0 1.0 | plinth footing |
+| [Green Metal Rust](https://polyhaven.com/a/green_metal_rust) | Rob Tuytel | CC0 1.0 | museum cases, bronze plaque base |
+| [Grey Plaster](https://polyhaven.com/a/grey_plaster) | Rob Tuytel | CC0 1.0 | museum walls |
+| [Knitted Fleece](https://polyhaven.com/a/knitted_fleece) | colormass, Rico Cilliers | CC0 1.0 | toques, scarves, plush hat |
+| [Metal Plate](https://polyhaven.com/a/metal_plate) | Rob Tuytel | CC0 1.0 | case fittings, trap |
+| [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Amal Kumar | CC0 1.0 | gift-shop walls |
+| [Peeling Painted Wall](https://polyhaven.com/a/peeling_painted_wall) | Dimitrios Savva | CC0 1.0 | statue weathered paint |
+| [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) | Charlotte Baglioni | CC0 1.0 | annex roof |
+| [Rusty Metal 02](https://polyhaven.com/a/rusty_metal_02) | Rob Tuytel | CC0 1.0 | trap, tobacco tin |
+| [Stacked Stone Wall](https://polyhaven.com/a/stacked_stone_wall) | Dimitrios Savva | CC0 1.0 | statue plinth fieldstone |
+| [Stained Pine](https://polyhaven.com/a/stained_pine) | Dario Barresi, Jenelle van Heerden | CC0 1.0 | shelves, frames |
+| [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Dimitrios Savva, Rico Cilliers | CC0 1.0 | museum sign board, siding |
+| [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | CC0 1.0 | wainscot |
+| [Wood Cabinet Worn Long](https://polyhaven.com/a/wood_cabinet_worn_long) | Dimitrios Savva, Rico Cilliers | CC0 1.0 | display cabinets |
+| [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Dimitrios Savva | CC0 1.0 | annex floor |
+| [Wood Planks](https://polyhaven.com/a/wood_planks) | Amal Kumar | CC0 1.0 | porch, steps |
+| [Wool Boucle](https://polyhaven.com/a/wool_boucle) | colormass, Rico Cilliers | CC0 1.0 | felt, case linings |
+| [Worn Corrugated Iron](https://polyhaven.com/a/worn_corrugated_iron) | Jenelle van Heerden, Dimitrios Savva | CC0 1.0 | roof edges |
+
+### Photographs (Poly Haven HDRIs, CC0, tonemapped crops)
+
+| Asset | Authors | Licence | Used for |
+|---|---|---|---|
+| [Misty Pines](https://polyhaven.com/a/misty_pines) | Greg Zaal | CC0 1.0 | the Kettle Lake Photograph (museum exhibit) |
+| [Lakeside](https://polyhaven.com/a/lakeside) | Greg Zaal | CC0 1.0 | postcard |
+| [Autumn Forest 01](https://polyhaven.com/a/autumn_forest_01) | Andreas Mischok | CC0 1.0 | postcard |
+| [Frozen Lake](https://polyhaven.com/a/frozen_lake) | Alexander Scholten | CC0 1.0 | postcard |
+| [Lakeside Dawn](https://polyhaven.com/a/lakeside_dawn) | Greg Zaal, Jarod Guest | CC0 1.0 | postcard |
+
+Lettering: Liberation Serif and Liberation Sans (SIL Open Font License 1.1), rendered into the textures.

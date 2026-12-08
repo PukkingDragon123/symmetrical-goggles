@@ -23,6 +23,9 @@ export interface FaceSpec {
   /** a full beard painted over the jaw and chin (0..1 fullness), with its own geometry under the chin */
   beard?: number;
   makeup?: { liner?: number; lash?: number; lower?: boolean; shadow?: RGB | null; highlight?: number; blush?: RGB } | null;
+  // r10-humans: the remake's face types (gg/faceTypes.ts; seeded from the person, a look can fix any of them)
+  eyeShape?: string; browShape?: string; nose?: string; noseK?: number; mouthShape?: string; jaw?: string; chinW?: number; chinZ?: number;
+  earK?: number; bags?: number; moles?: [number, number][]; cheekLine?: number; lidCrease?: number; browGap?: number; ink?: number; cheekK?: number;
 }
 export interface Glasses { kind: string; col: RGB; thick: number; chain?: boolean }
 export interface Hat { kind: string; col: RGB; col2?: RGB; pom?: boolean }
@@ -42,7 +45,11 @@ export interface Top {
 /** an outer layer over the top: parka, chore coat, vests, cardigan */
 export interface Outer { kind: 'parka' | 'chore' | 'quiltVest' | 'blazeVest' | 'cardigan' | 'mackinaw'; col: RGB; col2?: RGB; open: boolean; check?: Check }
 export interface Bottom { kind: string; col: RGB; belt?: RGB; cut?: string; plaid?: RGB; wide?: boolean; noCrease?: boolean; stagged?: boolean }
-export interface Shoes { kind: string; col: RGB; col2?: RGB }
+export interface Shoes {
+  kind: string; col: RGB; col2?: RGB;
+  /** r10-humans: BUSHED's boots are the remake's 'boots' with a style (shaft height, lugs, laces) */
+  style?: 'logger' | 'hiker' | 'work';
+}
 export interface Acc { kind: string; col: RGB; col2?: RGB; side?: number; leek?: boolean; poster?: boolean; school?: boolean }
 export interface Gloves { kind: 'leather' | 'knit' | 'work'; col: RGB; cuff?: RGB }
 
@@ -61,6 +68,9 @@ export interface Spec {
   walk: { style: string; hunch?: number; look?: number };
   /** puffy outerwear: widens the torso and the arms (0..1) */
   bulk?: number;
+  /** r10-humans: the remake's body type (gg/bodyTypes.ts: average, slim, lanky, petite, stocky, buff, bigchest, chubby,
+   *  heavy, pear, stooped) and single overrides of its shape values */
+  body?: string; bodyMod?: Record<string, number>;
 }
 
 /** body landmarks (metres; feet at y = 0, facing +z, +x = the character's left) */

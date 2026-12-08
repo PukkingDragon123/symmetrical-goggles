@@ -3,9 +3,13 @@
 // boiled down to small luminance tiles, one photo pixel per atlas texel at the body density, so the weave, slubs,
 // wear and mottling of a real photo come through as clean pixel-art clusters instead of hashed noise. Painters ask
 // photoK(kind, ...) for a brightness factor at a rest-pose surface point; before the photos are in it returns 1.
-import { DENS } from './mesh';
-
-const TILE = 48; // photo pixels per tile side (one per texel at the body density)
+// r10-humans: full resolution: bigger tiles at a fixed density in the world (the atlas density changes person to
+// person now: one photo pixel per texel of a well-packed person, the same scale on everyone and on the FP hands)
+/** photo pixels per tile side */
+export const PHOTO_TILE = 128;
+/** photo pixels per metre of surface (a tile repeats every PHOTO_TILE / PHOTO_PPM = 27 cm) */
+export const PHOTO_PPM = 480;
+const TILE = PHOTO_TILE;
 const SRC: Record<string, [string, number, number, number, number, number]> = {
   // kind: [file, crop x0, y0, x1, y1 (0..1 of the photo), contrast]
   knit: ['cloth_knit.jpg', 0, 0, 1, 1, 0.9],
@@ -37,10 +41,10 @@ async function tileOf(file: string, x0: number, y0: number, x1: number, y1: numb
   for (let i = 0; i < out.length; i++) { out[i] = 0.2126 * d[i * 4] + 0.7152 * d[i * 4 + 1] + 0.0722 * d[i * 4 + 2]; m += out[i]; }
   m /= out.length;
   // a brightness factor round 1: the photo's local contrast (its broad gradient removed), clamped so it never blotches
-  const blur = new Float32Array(out.length), R = 6;
+  const blur = new Float32Array(out.length), R = 12; // r10-humans: (twice the radius on the bigger tile)
   for (let y = 0; y < TILE; y++) for (let x = 0; x < TILE; x++) {
     let s = 0, n = 0;
-    for (let dy = -R; dy <= R; dy += 2) for (let dx = -R; dx <= R; dx += 2) { s += out[((y + dy + TILE) % TILE) * TILE + ((x + dx + TILE) % TILE)]; n++; }
+    for (let dy = -R; dy <= R; dy += 4) for (let dx = -R; dx <= R; dx += 4) { s += out[((y + dy + TILE) % TILE) * TILE + ((x + dx + TILE) % TILE)]; n++; }
     blur[y * TILE + x] = s / n;
   }
   for (let i = 0; i < out.length; i++) {
@@ -63,7 +67,7 @@ export function photosLoaded(): boolean { return ready; }
 export function photoK(kind: string, x: number, y: number, z: number, nx: number, nz: number, amt = 1): number {
   const t = tiles.get(kind);
   if (!t) return 1;
-  const sc = DENS.body; // texels per metre
+  const sc = PHOTO_PPM; // photo pixels per metre (r10-humans: was the body density)
   const u = Math.abs(nz) >= Math.abs(nx) ? x : z;
   let i = Math.floor(u * sc + (kind.length * 7)) % TILE, j = Math.floor(-y * sc) % TILE;
   if (i < 0) i += TILE;

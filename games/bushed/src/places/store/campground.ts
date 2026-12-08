@@ -12,6 +12,7 @@ import { writeSplit, writeRound } from '../products';
 import { LABELS } from '../signs';
 import { ensurePrintMats } from '../signs';
 import { ensureStoreMats, card, cardAt, floorDecal, groundDecal } from './print';
+import { posterAt } from '../posters'; // r10-posters
 import { colorMat, qualityLevel, prop, tb } from './inst';
 import * as LP from './lowprops';
 import { PRINT_RECTS } from './print_rects';
@@ -315,7 +316,8 @@ export function buildCampground(): Place {
     for (const s of [-0.4, 0.4]) logAB(ms, V(s, -0.3, 0), V(s, 1.85, 0), 0.05, { seed: 70 + s * 10, seg: 6, capA: -1, capB: 1, matFor: () => 'bark' });
     boxAt(ms, 'board_grey', 0, 1.25, -0.02, 0.72, 0.84, 0.03);
     cardAt(ms, 'camp_rules', 0, 1.25, 0.0, 0, 0.66, 0.77);
-    cardAt(ms, 'fl_fireban', 0.22, 0.82, 0.004, 0, ...sz('fl_fireban', 260), 0.08);
+    // r10-posters: a real WPA fire-prevention poster (LoC, public domain) pinned over the corner of the rules
+    posterAt(ms, 'fl_fireposter', 0.25, 0.98, 0.003, 0, { w: 0.15, wave: 0.5, curl: 0.25, corner: 'br' }, 0.06);
     ms.pushT(0, 1.25, 0.008); card(ms, 'g_drip', 0.7, 0.8, 'grime'); ms.pop();
     ms.pop();
     cols.box(rx, rg + 0.9, rz, 0.45, 0.9, 0.06, rry);

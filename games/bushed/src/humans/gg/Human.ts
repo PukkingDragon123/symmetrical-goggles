@@ -3,16 +3,32 @@
 // blended gestures (arm IK), painted expressions with blinks, eye darts and talking mouths, and spring-driven
 // ponytails, bags and skirts.
 import * as THREE from 'three';
-import { BONES, BONE_INDEX, buildPlan } from './body';
-import { buildMesh, ATLAS } from './mesh';
+import * as bodyMod from './body';
+import * as meshMod from './mesh';
 import { Pix } from './pix';
-import { FacePainter, exprParams, EXPRESSIONS } from './face';
-import { paintAtlas, paintAtlasJob, paintAtlasFlat } from './paint';
+import * as faceMod from './face';
+import * as paintMod from './paint';
 import { GESTURES, FIDGETS, gesturePose } from './gestures';
 import type { GestureOpts } from './gestures';
 import './poses';
 import { photosLoaded } from './photo'; // r9-humans
-import type { Spec, Props, Joints, Expr, GPose } from './types';
+import type { Spec, Props, Joints, Expr, GPose, Plan } from './types';
+
+// r10-humans: the remake's modules are untyped JavaScript ports (// @ts-nocheck); their surface, typed here
+const BONES = bodyMod.BONES as unknown as [string, string | null][];
+const BONE_INDEX = bodyMod.BONE_INDEX as unknown as Record<string, number>;
+const buildPlan = bodyMod.buildPlan as unknown as (spec: Spec, adjust?: (P: Props) => void) => Plan;
+interface MeshOut { geometry: THREE.BufferGeometry; geometryFar?: THREE.BufferGeometry; faces: unknown[]; block: unknown; tris: number; trisFar?: number; atlas: number; scale: number }
+const buildMesh = meshMod.buildMesh as unknown as (plan: Plan, size?: number) => MeshOut;
+const ATLAS = meshMod.ATLAS as number;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type FacePainterT = any;
+const FacePainter = (faceMod as unknown as { FacePainter: new (spec: Spec, P: Props, block: unknown, pix: Pix) => FacePainterT }).FacePainter;
+const exprParams = faceMod.exprParams as unknown as (name: string, out?: Expr) => Expr;
+const EXPRESSIONS = faceMod.EXPRESSIONS as unknown as Record<string, Partial<Expr>>;
+const paintAtlas = paintMod.paintAtlas as unknown as (spec: Spec, P: Props, faces: unknown[], pix: Pix) => void;
+const paintAtlasJob = paintMod.paintAtlasJob as unknown as (spec: Spec, P: Props, faces: unknown[], pix: Pix, coarse?: boolean) => Generator<unknown>;
+const paintAtlasFlat = paintMod.paintAtlasFlat as unknown as (spec: Spec, P: Props, faces: unknown[], pix: Pix) => void;
 
 interface Gest { name: string; t: number; w: number; v: number; dur: number; out: boolean; stop?: boolean; opts: GestureOpts; pose: GPose }
 interface Spring { x: number; z: number; vx: number; vz: number }
@@ -57,7 +73,13 @@ function pump(budget = 3) {
 
 // r7-faces: GG's head parts a 3D head replaces (cranium, face block, ears, neck, hair shells, beard blocks, hats)
 const HEAD_PARTS = new Set(['neck', 'cranium', 'jaw', 'nose', 'ear', 'hairCap', 'hairSide', 'hairBack', 'bangs', 'fringe', 'tail', 'bun', 'hairLong',
-  'beard', 'stache', 'scalp', 'hatCrown', 'hatCuff', 'pom', 'visor', 'flap', 'brim', 'headband']);
+  'beard', 'stache', 'scalp', 'hatCrown', 'hatCuff', 'pom', 'visor', 'flap', 'brim', 'headband',
+  // r10-humans: the remake's tube head and what grows on it
+  'head', 'hairShell', 'quiff', 'spike', 'tuft', 'cuff', 'furBand', 'fullBeard', 'sideburn', 'mask', 'maskLoop', 'cigar']);
+/** r10-humans: beyond this distance (metres) the far mesh (about a third of the triangles, same atlas) is drawn */
+const LOD_FAR = 11;
+/** r10-humans: a hidden prop's bone scale (not 0: zero-size triangles give NaN skinned normals, which bloom spreads) */
+const HIDE = 1e-4;
 
 // r7-faces: what a real body keeps of GG's segments (the props the gestures show)
 const KEEP_PROPS = new Set(['axeHandle', 'axeHead', 'parcel']);
@@ -69,9 +91,10 @@ const _bx = new THREE.Vector3(), _by = new THREE.Vector3(), _bz = new THREE.Vect
 
 export class Human {
   spec: Spec; preset: string; height: number; P: Props; J: Joints; tris: number;
-  pix: Pix; face: FacePainter; E: Expr; tex: THREE.CanvasTexture; job: Generator<unknown> | null = null;
+  pix: Pix; face: FacePainterT; E: Expr; tex: THREE.CanvasTexture; job: Generator<unknown> | null = null;
   mat: THREE.MeshStandardMaterial; bones: THREE.Bone[] = []; b: Record<string, THREE.Bone>;
   mesh: THREE.SkinnedMesh; root: THREE.Group; rest: Record<string, THREE.Vector3>;
+  geoNear!: THREE.BufferGeometry; geoFar: THREE.BufferGeometry | null = null; trisFar = 0;
   boxPos: number[]; hasCam: boolean;
   /** 0..1 per human (idle phases) */
   seedF: number;
@@ -143,7 +166,7 @@ export class Human {
         // r9-humans: give the photo detail (gg/photo.ts) a moment to arrive; finishPaint() doesn't wait
         const t0 = performance.now();
         while (!photosLoaded() && !h.noWait && performance.now() - t0 < 5000) yield WAIT;
-        yield* paintAtlasJob(spec, h.P, m.faces, h.pix); if (!h.noHead) yield* h.face.bakeJob();
+        yield* paintAtlasJob(spec, h.P, m.faces, h.pix, true); if (!h.noHead) yield* h.face.bakeJob(); // r10-humans: a coarse pass first
       })(this); // r7-faces: no painted face under a 3D head
       JOBS.add(this);
     }
@@ -159,6 +182,9 @@ export class Human {
     }
     const b = this.b = Object.fromEntries(this.bones.map((bn) => [bn.name, bn])) as Record<string, THREE.Bone>;
     this.mesh = new THREE.SkinnedMesh(m.geometry, this.mat);
+    // r10-humans: level of detail (the remake's far mesh): picked per camera just before the person is drawn
+    this.geoNear = m.geometry; this.geoFar = m.geometryFar || null; this.trisFar = m.trisFar || m.tris;
+    if (this.geoFar) this.mesh.onBeforeRender = (_r, _sc, cam) => this.lod(cam);
     this.mesh.add(this.bones[0]);
     this.mesh.updateMatrixWorld(true);
     this.mesh.bind(new THREE.Skeleton(this.bones));
@@ -169,7 +195,7 @@ export class Human {
     this.root.name = 'human:' + spec.id;
     this.root.add(this.mesh);
     this.rest = Object.fromEntries(this.bones.map((bn) => [bn.name, bn.position.clone()]));
-    b.prop.scale.setScalar(0); b.box.scale.setScalar(0); b.tool.scale.setScalar(0);
+    b.prop.scale.setScalar(HIDE); b.box.scale.setScalar(HIDE); b.tool.scale.setScalar(HIDE);
     this.seedF = ((spec.seed * 2654435761) >>> 0) / 4294967296;
     // palm sockets (BUSHED): in the hollow of the fist, +Y along a gripped handle out of the thumb side, +Z the knuckles
     const sock = (side: 'L' | 'R') => {
@@ -225,6 +251,7 @@ export class Human {
     if (!this.job) return true;
     const r = this.job.next();
     if (r.value === WAIT && !r.done) return true; // r9-humans: waiting for the photos: let the next person paint
+    if (r.value === 'coarse' && !r.done) { this.pix.flush(); this.tex.needsUpdate = true; return true; } // r10-humans: the quick first pass is up
     if (!r.done) return false;
     this.job = null;
     JOBS.delete(this);
@@ -244,7 +271,7 @@ export class Human {
     this.faceRig?.dispose(); this.faceRig = null; // r7-faces
     this.bodyRig?.dispose(); this.bodyRig = null; // r7-faces
     this.root.removeFromParent();
-    this.mesh.geometry.dispose(); this.tex.dispose(); this.mat.dispose();
+    this.geoNear.dispose(); this.geoFar?.dispose(); this.tex.dispose(); this.mat.dispose(); // r10-humans: both levels
     this.mesh.skeleton.dispose();
   }
 
@@ -481,7 +508,7 @@ export class Human {
       setQ(b['hand' + side], 0.08, sd * 0.12, sd * 0.06);
     }
     // gestures (slerp toward the gesture pose)
-    b.prop.scale.setScalar(0); b.box.scale.setScalar(0);
+    b.prop.scale.setScalar(HIDE); b.box.scale.setScalar(HIDE);
     let lift = 0, tool = 0, gl = 0.3, gr = 0.3, gw = 0;
     for (const g of this.gestures) {
       const w = smooth(g.w), G = g.pose;
@@ -498,14 +525,14 @@ export class Human {
       if (G.tool) tool = Math.max(tool, w);
       if (G.grip) { gl = lerp(gl, G.grip[0], w); gr = lerp(gr, G.grip[1], w); gw = Math.max(gw, w); }
     }
-    b.tool.scale.setScalar(tool > 0.35 ? 1 : 0);
+    b.tool.scale.setScalar(tool > 0.35 ? 1 : HIDE);
     this.grip[0] = lerp(this.grip[0], gl, 1 - Math.exp(-dt * 12)); this.grip[1] = lerp(this.grip[1], gr, 1 - Math.exp(-dt * 12));
     void gw;
     if (lift) { b.armL.position.y += lift; b.armR.position.y += lift; }
     if (b.box.scale.x) { b.box.position.set(this.boxPos[0], this.boxPos[1], this.boxPos[2]); b.box.quaternion.identity(); }
-    if (b.prop.scale.x) this.placeProp();
+    if (b.prop.scale.x > 0.5) this.placeProp(); // r10-humans: hidden = HIDE, not 0
     // the camera on the neck strap is the one in the hands while photographing
-    if (this.hasCam) b.bag.scale.setScalar(b.prop.scale.x ? 0 : 1);
+    if (this.hasCam) b.bag.scale.setScalar(b.prop.scale.x > 0.5 ? HIDE : 1);
     // --- secondary motion: tails, bag, skirt
     this.secondary(dt);
     // --- face
@@ -673,6 +700,20 @@ export class Human {
     if (exprKey !== this.faceExprKey) { this.faceExprKey = exprKey; this.faceEyeKey = eyeKey; this.faceMouthKey = mouthKey; f.paint(E); this.flushFace(null); return; }
     if (eyeKey !== this.faceEyeKey) { this.faceEyeKey = eyeKey; this.flushFace(f.paint(E, f.eyeRect())); }
     if (mouthKey !== this.faceMouthKey) { this.faceMouthKey = mouthKey; this.flushFace(f.paint(E, f.mouthRect())); }
+  }
+
+  /** r10-humans: the level of detail for this camera (takes effect from the next frame) */
+  lod(cam: THREE.Camera) {
+    const e = this.mesh.matrixWorld.elements, c = cam.matrixWorld.elements;
+    const dx = e[12] - c[12], dy = e[13] - c[13], dz = e[14] - c[14];
+    const zoom = (cam as THREE.PerspectiveCamera).zoom || 1;
+    const d2 = (dx * dx + dy * dy + dz * dz) / Math.max(0.3, zoom) ** 2;
+    const far = this.mesh.geometry === this.geoFar;
+    const want = d2 > (far ? LOD_FAR * 0.9 : LOD_FAR) ** 2;
+    if (want === far || !this.geoFar) return;
+    const g = want ? this.geoFar : this.geoNear;
+    this.mesh.geometry = g;
+    for (const ch of this.mesh.children) if ((ch as THREE.SkinnedMesh).isSkinnedMesh && ((ch as THREE.SkinnedMesh).geometry === this.geoNear || (ch as THREE.SkinnedMesh).geometry === this.geoFar)) (ch as THREE.SkinnedMesh).geometry = g;
   }
 
   flushFace(r: number[] | null) {

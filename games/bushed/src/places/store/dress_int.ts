@@ -20,6 +20,8 @@ import { sleepingCat } from './cat';
 import { coolerHum } from './hum';
 import { cornerWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
+import { model } from './models'; // r10-shop: modelled CC0 props at full resolution
+import { posterAt } from '../posters'; // r10-posters
 import { ShelfStock } from '../packaging/shelf'; // r7-pack: real products in the cooler
 import { productSize } from '../products'; // r7-pack
 import { ensureCandyMats, jawbreaker, gumdrop, licorice, chocolateBar, CANDY_KEYS } from '../packaging/candy'; // r7-pack
@@ -142,7 +144,9 @@ export function dressInterior(c: DressStore): void {
       ms.pop();
       blob(ms, x, F, z, 0.6 * s, 0.6 * s);
     }
-    cardAt(ms, 'calendar', 3.25, F + 1.62, -IZ + 0.006, 0, 0.3, 0.46, 0.02, 'signs', SIGNS.uv('calendar'));
+    // r10-posters: the store calendar, a real 1903 Detroit Publishing photochrom (Moraine Lake) over the month
+    posterAt(ms, 'st_calendar', 3.25, F + 1.64, -IZ + 0.002, 0, { w: 0.32, curl: 0.3, corner: 'br', wave: 0.2, pins: 'none' }, 0.02);
+    boxAt(ms, 'galv', 3.25 - 0.32 * 0.02, F + 1.64 + 0.235, -IZ + 0.008, 0.006, 0.006, 0.014);
     c.anchors.cubbyholes = anchor(group, 'cubbyholes', IX - 0.3, F + 1.6, -1.99, -Math.PI / 2);
   }
 
@@ -233,8 +237,14 @@ export function dressInterior(c: DressStore): void {
       }
     }
     // lanterns on hooks over the counter end, rubber boots by their pull loops (props, instanced)
-    for (const [x, z] of [[1.0, 3.66], [1.35, 3.66], [-1.3, 4.86]]) { hook(x, z, 3.25); LP.lantern(ms, x, 2.98, z, r.range(0, 6)); }
-    [[-2.45, 0.06], [-2.15, 0.06], [-1.85, 0.06]].forEach(([x, z], i) => { hook(x, z, 3.05); LP.boots(ms, x, 2.7, z, i * 0.6 + 0.3); });
+    // r10-shop: modelled lanterns (Poly Haven wooden_lantern_01: frame, glass, tin hood, bail) and willow baskets
+    // hung by their handles, in place of the six-sided lathe lanterns and the box boots
+    for (const [x, z] of [[1.0, 3.66], [1.35, 3.66], [-1.3, 4.86]]) { hook(x, z, 3.25); c.pending.push(model(group, 'wooden_lantern_01', x, 3.25 - 0.36, z, r.range(0, 6), { s: 0.68, cast: false })); }
+    [[-2.45, 0.06], [-2.15, 0.06], [-1.85, 0.06]].forEach(([x, z], i) => { hook(x, z, 3.05); c.pending.push(model(group, 'wooden_bucket_01', x, 3.05 - 0.55 * 0.78 + 0.02, z, i * 1.9 + 0.3, { s: 0.78, cast: false })); });
+    // willow baskets stacked on the caps of the grocery units
+    for (const [id, z, ry] of [['wicker_basket_02', -3.15, 0.2], ['wicker_basket_01', -2.1, 1.4], ['wicker_basket_01', 0.55, -0.3]] as [string, number, number][]) {
+      c.pending.push(model(group, id, -IX + 0.22, F + 2.12 + 0.32 + 0.13, z, ry, { cast: false }));
+    }
     // fly paper spirals: one over the counter, one by the stove, a few flies stuck
     for (const [x, z] of [[2.2, 0.9], [-1.6, -3.0]] as [number, number][]) {
       tb(ms, 'galv', [V(x, CEIL, z), V(x, 3.05, z)], 0.002, 3);
@@ -493,7 +503,8 @@ export function dressInterior(c: DressStore): void {
         ms.pop();
       }
     }
-    cardAt(ms, 'wmu_map', IX - 0.006, F + 2.12, zc, -Math.PI / 2, ...sz('wmu_map', 190), 0.01);
+    // r10-posters: Champlain's 1612 map of New France (LoC, public domain), folded, taped at the corners
+    posterAt(ms, 'st_map', IX - 0.002, F + 2.12, zc, -Math.PI / 2, { w: 0.64, wave: 0.45, pins: 'none' }, 0.01);
     floorDecal(ms, 'g_wear', x - dep / 2 - 0.35, F + 0.003, zc, 0.6, L + 0.4, 0);
     blob(ms, x, F, zc, dep + 0.3, L + 0.3);
     cols.box(x, F + 0.55, zc, dep / 2, 0.55, L / 2);
@@ -658,14 +669,13 @@ export function dressInterior(c: DressStore): void {
     boxAt(ms, colorMat('mat', 0x2a2622, 1), 0, F + 0.007, IZ - 0.42, 0.95, 0.014, 0.6);
     for (let i = 0; i < 4; i++) floorDecal(ms, 'g_mud', r.range(-0.3, 0.3), F + 0.016, IZ - 0.42 + r.range(-0.2, 0.2), 0.32, 0.32, r.range(0, 6));
     boxAt(ms, black, -1.0, F + 0.02, IZ - 0.25, 0.7, 0.03, 0.38);
-    LP.boots(ms, -1.18, F + 0.035, IZ - 0.26, 0.15);
-    LP.boots(ms, -0.82, F + 0.035, IZ - 0.24, -0.4);
+    // r10-shop: two pairs of real rubber boots on the tray (Poly Haven rubber_boots), a push broom and a dustpan you
+    // can knock over
+    c.pending.push(model(group, 'rubber_boots', -1.0, F + 0.035, IZ - 0.25, 0.08, { s: 0.78, cast: false }));
     floorDecal(ms, 'g_mud', -1.0, F + 0.037, IZ - 0.25, 0.65, 0.34, 0);
     // broom leaning in the corner by the door
-    tb(ms, 'board_warm', [V(0.78, F + 0.2, IZ - 0.08), V(0.86, F + 1.45, IZ - 0.06)], 0.012, 5);
-    ms.pushT(0.775, F + 0.12, IZ - 0.085, 0, 0, 0.06);
-    lathe(ms, colorMat('straw', 0xc8a858, 1), [[0.0001, -0.12], [0.11, -0.11], [0.05, 0.08], [0.015, 0.12], [0.0001, 0.12]], 8);
-    ms.pop();
+    c.pending.push(model(group, 'wooden_broom', 0.84, F, IZ - 0.17, 0.1, { rx: 0.075, loose: 0.9, label: 'push broom', cast: false }));
+    c.pending.push(model(group, 'dustpan', 0.55, F, IZ - 0.28, 0.4, { loose: 0.3, label: 'dustpan', cast: false }));
   }
 
   // ================================================================== wear, dust, cobwebs, light pools
@@ -978,13 +988,12 @@ function livedIn(c: DressStore): void { // r9-props
     const z = 2.46, yr = 3.1;
     tb(ms, 'board_warm', [V(1.15, yr, z), V(2.45, yr, z)], 0.017, 6);
     for (const x of [1.25, 2.35]) tb(ms, 'rope', [V(x, yr, z), V(x, JY, z)], 0.006, 4);
-    [1.42, 1.8, 2.18].forEach((x, k) => {
-      const ry = r.range(-0.4, 0.4) + (k === 1 ? Math.PI : 0), by = yr - 0.44;
-      LP.boots(ms, x, by, z, ry);
-      for (const s of [-0.065, 0.065]) {
-        const cx = x + Math.cos(ry) * s, cz = z - Math.sin(ry) * s;
-        tb(ms, 'rope', [V(cx, by + 0.33, cz), V((cx + x) / 2, yr + 0.022, z)], 0.004, 3);
-      }
+    // r10-shop: the reserve's canoe-trip life jackets on the rail (Poly Haven life_jacket), modelled, in place of
+    // the box boots
+    [1.45, 2.15].forEach((x, k) => {
+      const ry = r.range(-0.25, 0.25) + (k ? Math.PI : 0), by = yr - 0.62;
+      c.pending.push(model(c.group, 'life_jacket', x, by, z, ry, { s: 0.6, cast: false }));
+      tb(ms, 'rope', [V(x, by + 0.58, z), V(x, yr + 0.022, z)], 0.004, 3);
     });
   }
   const pail = (mat: string, x: number, z: number, rb: number, h: number, wood: boolean): void => {
@@ -1202,7 +1211,7 @@ function hungStock(c: DressStore): void { // r9-props: meaningful stock round th
   for (const x of [-0.05, 0.3, 0.62]) {
     const y = JY - 0.12 - 0.27 - r.range(0, 0.06);
     tb(ms, 'iron', [V(x, y + 0.27, 1.26), V(x, JY, 1.26)], 0.003, 3);
-    LP.lantern(ms, x, y, 1.26, r.range(0, 6));
+    c.pending.push(model(c.group, 'wooden_lantern_01', x, y + 0.27 - 0.36, 1.26, r.range(0, 6), { s: 0.68, cast: false })); // r10-shop
   }
   coil(0.2, -2.34, JY - 0.1, 0, 0.13, 11);
   coil(0.55, -2.34, JY - 0.14, 0.4, 0.15, 12);

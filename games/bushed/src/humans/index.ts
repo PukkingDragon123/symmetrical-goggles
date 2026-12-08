@@ -1,5 +1,5 @@
-// BUSHED's people on Gacha Garage's human model (./gg, ported from the author's didactic-broccoli src/people): one
-// rigidly skinned low-poly mesh and one painted pixel-art atlas per person, a face painted live (expressions, blinks,
+// BUSHED's people on Gacha Garage's human model (./gg, r10: ported from the author's current Gacha Garage src/people):
+// one skinned smooth low-poly mesh (and a far level of detail) and one painted full-resolution atlas per person, a face painted live (expressions, blinks,
 // eye darts, a talking mouth), procedural walking with IK-planted feet, arm-IK gestures and poses, dressed in bush
 // clothing painted in GG's style (flannel checks, suspenders, toques, work gloves, jeans, logger boots, parkas...).
 //
@@ -20,6 +20,7 @@ export type { NpcAnim, NpcEvent } from './anim';
 export { makeLook, variant, LOOK_IDS, SETTS } from './looks';
 export type { HumanLook, LookId, Sett, Build } from './looks';
 export { lookToSpec } from './spec';
+export { CAST, CAST_IDS, castLook, castSpec, odileLook, rayLook } from './cast'; // r10-humans: the named people as plain data
 export { FPRig } from './fprig';
 export { Human } from './gg/Human';
 export { EXPRESSIONS } from './gg/face';

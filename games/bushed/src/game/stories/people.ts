@@ -18,28 +18,9 @@ import { TRAP_HEAD, LOOKOUT, HOLLIS_SEAT } from './sites';
 import { cryptidSpots } from '../../creatures/cryptids';
 
 // ---------------------------------------------------------------------------------------------- looks
-/** Odile: Gérard's wife, from the same store (cardigan, reading glasses on a chain) */
-function odileLook(): HumanLook {
-  const b = makeLook('shopkeeper');
-  return {
-    ...b, name: 'Odile Pruneau', seed: 2031, age: 0.82,
-    build: { ...b.build, fem: 0.92, belly: 0.3, s: 0.9, shoulders: 0.86, hunch: 0.25, mass: 0.98 },
-    facial: 'none', hair: { style: 'ponytail', color: '#d4cfc6', grey: 1 },
-    outer: { kind: 'cardigan', color: '#6a3a48', color2: '#3a2028', open: true },
-    shirt: { kind: 'henley', color: '#d8cdb8', sleeve: 'long', tucked: true },
-    extras: undefined,
-  };
-}
-/** Ray: the player's build, forty years on (the eyebrows, mostly) */
-export function rayLook(): HumanLook {
-  const b = makeLook('player');
-  return {
-    ...b, name: 'Ray Tremblay', seed: 1923, age: 0.93,
-    build: { ...b.build, hunch: 0.35, belly: 0.4, mass: 1.05 },
-    hair: { style: 'thin', color: '#e6e2da', grey: 1 }, facial: 'fullBeard',
-    outer: { kind: 'chore', color: '#7a5a34', color2: '#3a2818', open: true },
-  };
-}
+// r10-humans: Odile's and Ray's looks live with the rest of the cast as plain data (src/humans/cast.ts)
+export { rayLook } from '../../humans/cast';
+import { odileLook } from '../../humans/cast';
 
 // ---------------------------------------------------------------------------------------------- places
 interface StoreFrame { at(lx: number, lz: number): THREE.Vector3; yaw(localYaw: number): number }

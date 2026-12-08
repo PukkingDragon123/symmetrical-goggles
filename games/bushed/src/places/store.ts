@@ -32,6 +32,9 @@ import * as LP from './store/lowprops';
 import { loadTex, canvasTex } from '../gfx/tex'; // r9-props
 import { crunchTexture } from '../gfx/crunch'; // r9-props
 import { envLit } from './packaging/mats'; // r9-props (used, not edited)
+import { model, mergeModels, makeLoose } from './store/models'; // r10-shop: modelled CC0 props at full resolution
+import { posterCard, posterAt, type PosterOpts } from './posters'; // r10-posters: real public-domain prints
+import { dressTourist } from './tourist'; // r10-tourist
 
 // ---------------------------------------------------------------------------------------------- plan
 export const STORE = {
@@ -66,7 +69,8 @@ const HOLES: Hole[] = [
 // which the pixel crunch's power-of-two steps land at 35 px/m: 30-40 screen-pixel blocks at the counter. The same scan
 // laid over exactly 1 m steps down to the prop target (64 px/m), toned down from red.
 function counterMat(): THREE.MeshStandardMaterial {
-  const T = (suf: string, srgb: boolean): THREE.Texture => crunchTexture(loadTex(`store_pbr/stained_pine_${suf}.jpg`, { repeat: true, srgb, aniso: 8 }).clone(), 256, 'prop');
+  // r10-shop: the full 1024 px scan over 1 m (store_hd), no crunch
+  const T = (suf: string, srgb: boolean): THREE.Texture => crunchTexture(loadTex(`store_hd/stained_pine_${suf}.jpg`, { repeat: true, srgb, aniso: 16 }).clone(), 1024, 'prop');
   const arm = T('arm', false);
   const m = new THREE.MeshStandardMaterial({ name: 'place_r9_counter', map: T('diff', true), normalMap: T('nor', false), aoMap: arm, roughnessMap: arm, metalnessMap: arm, roughness: 1, metalness: 1, color: 0xd2b89c });
   m.aoMapIntensity = 0.8;
@@ -76,16 +80,19 @@ function counterMat(): THREE.MeshStandardMaterial {
 // r9-props: the upper walls. trim_cream became a fine white beadboard scan crunched to 35 px/m: flat beige. This is the
 // grey plank scan (seams, nail heads, grain) at exactly 64 px/m, repainted an aged cream: painted shiplap.
 function wallMat(): THREE.MeshStandardMaterial {
+  // r10-shop: the full 1024 px grey plank scan over 1.5 m (was a 96 px canvas: 64 px/m), repainted the same cream
+  const N = 1024;
   const cv = document.createElement('canvas');
-  cv.width = cv.height = 96; // 1.5 m at 64 px/m
+  cv.width = cv.height = N;
   const g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.fillStyle = '#c9b48e'; g.fillRect(0, 0, 96, 96);
+  g.fillStyle = '#c9b48e'; g.fillRect(0, 0, N, N);
   const map = canvasTex(cv, { repeat: true, srgb: true });
   map.repeat.set(1 / 1.5, 1 / 1.5);
+  map.anisotropy = 16;
   const img = new Image();
   img.onload = () => {
-    g.drawImage(img, 0, 0, 96, 96);
-    const d = g.getImageData(0, 0, 96, 96), p = d.data;
+    g.drawImage(img, 0, 0, N, N);
+    const d = g.getImageData(0, 0, N, N), p = d.data;
     for (let i = 0; i < p.length; i += 4) {
       const f = Math.min(1.08, 0.42 + 1.35 * ((0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255));
       p[i] = 236 * f; p[i + 1] = 218 * f; p[i + 2] = 180 * f;
@@ -93,8 +100,8 @@ function wallMat(): THREE.MeshStandardMaterial {
     g.putImageData(d, 0, 0);
     map.needsUpdate = true;
   };
-  img.src = 'assets/textures/store_pbr/wood_planks_grey_diff.jpg';
-  const nor = crunchTexture(loadTex('store_pbr/wood_planks_grey_nor.jpg', { repeat: true, srgb: false, aniso: 8 }).clone(), 256, 'prop');
+  img.src = 'assets/textures/store_hd/wood_planks_grey_diff.jpg';
+  const nor = crunchTexture(loadTex('store_hd/wood_planks_grey_nor.jpg', { repeat: true, srgb: false, aniso: 16 }).clone(), 683, 'prop');
   nor.repeat.set(1 / 1.5, 1 / 1.5);
   const m = new THREE.MeshStandardMaterial({ name: 'place_r9_walls', map, normalMap: nor, roughness: 0.9, metalness: 0 });
   m.normalScale.set(0.8, 0.8);
@@ -579,9 +586,12 @@ export async function buildStore(): Promise<Place> {
     const regZ = czc + 0.55;
     // r7-faces: the register is its own mesh (not merged into store_static), so the dialogue camera can lift it out of
     // a close-up on the storekeeper the way a crew would
-    const regMs = new Mesher();
-    LP.register(regMs, cx + 0.05, ch, regZ, -Math.PI / 2);
-    group.add(regMs.build({ name: 'store_register' }));
+    // r10-shop: a real modelled register (Poly Haven CashRegister_01: enamelled case, key bank, cash drawer, receipt
+    // window) at full resolution, keys toward Gérard, scaled to the 0.47 m footprint the counter had for it
+    const regG = new THREE.Group();
+    regG.name = 'store_register';
+    group.add(regG);
+    pending.push(model(regG, 'CashRegister_01', cx + 0.05, ch, regZ, Math.PI / 2, { s: 0.78, keep: true }));
     anchors.register = anchor(group, 'register', cx + 0.05, ch, regZ, -Math.PI / 2);
     const regHit = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.4, 0.45), new THREE.MeshBasicMaterial({ visible: false }));
     regHit.position.set(cx + 0.05, ch + 0.2, regZ);
@@ -789,10 +799,10 @@ export async function buildStore(): Promise<Place> {
     // r7-pack: real (Poly Haven PBR) rocking chair, stool and drum instead of the low-poly stand-ins
     pending.push(prop(group, 'Rockingchair_01', sx + 1.15, F, sz + 0.95, -2.3));
     pending.push(prop(group, 'wooden_stool_01', sx - 1.0, F, sz + 1.0, 0.6));
-    pending.push(prop(group, 'Barrel_01', sx + 0.95, F, sz + 2.0, 0.3));
+    pending.push(model(group, 'wine_barrel_01', sx + 0.95, F, sz + 2.0, 0.3, { s: 0.92 })); // r10-shop: a cracker barrel for the checkers (was a fuel drum with an explosives label)
     {
       // a checkerboard on the barrel head
-      const top = F + 0.885;
+      const top = F + 0.87 * 0.92 - 0.012; // r10-shop: the barrel head, just inside the chime
       const g = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.015, 0.36), new THREE.MeshStandardMaterial({ map: checkerTex(), roughness: 0.6 }));
       g.position.set(sx + 0.95, top + 0.008, sz + 2.0);
       g.rotation.y = 0.4;
@@ -807,6 +817,11 @@ export async function buildStore(): Promise<Place> {
       writeSplit(ms, wr, 0.38, 0.12, wr.int(0, 9999));
       ms.pop();
     }
+    // r10-shop: a painted kitchen chair, a folding stool and a pail by the stove (Poly Haven CC0 models, loose: in the
+    // game they are Rapier bodies you can pick up, knock over and throw)
+    pending.push(model(group, 'painted_wooden_chair_01', sx - 1.32, F, sz + 0.12, Math.PI / 2 - 0.3, { loose: 4.5, label: 'kitchen chair' }));
+    pending.push(model(group, 'folding_wooden_stool', sx - 1.05, F, sz - 0.95, 0.5, { loose: 2.2, label: 'folding stool', cast: false }));
+    pending.push(model(group, 'wooden_bucket_01', sx - 0.78, F, sz + 0.55, 0.3, { loose: 1.6, label: 'wooden pail', cast: false }));
   }
   // ---- posters and signs on the walls
   {
@@ -822,8 +837,15 @@ export async function buildStore(): Promise<Place> {
     // wall-frame "along" is mirrored for interior viewing (the frame looks from outside)
     // 'along' is the wall frame's x: front = local x, back = -local x, right = -local z, left = +local z
     // round 6: three left of nine (no price board, credit card, hours, beer sign, dog poster or fire card)
-    sign('coffee_poster', 0.45, 0.6, 'back', 0.55, F + 1.85, 0.02);
-    sign('chainsaw_poster', 0.45, 0.6, 'back', -0.05, F + 1.8, -0.02);
+    // r10-posters: two real WPA National Park Service posters (Library of Congress, public domain), aged where they hang
+    const poster = (key: string, w: number, wall: 'left' | 'right' | 'back' | 'front', along: number, y: number, tilt = 0, o: PosterOpts = {}) => {
+      ms.push(wallFrame(wall));
+      ms.pushT(along, y, -T / 2 - 0.002, Math.PI, 0, tilt);
+      posterCard(ms, key, { w, ...o });
+      ms.pop(); ms.pop();
+    };
+    poster('st_poster_a', 0.5, 'back', 0.6, F + 1.86, 0.012, { curl: 0.35, corner: 'br', wave: 0.3 });
+    poster('st_poster_b', 0.46, 'back', -0.06, F + 1.82, -0.015, { curl: 0.2, corner: 'bl', wave: 0.35 });
     sign('sign_bait', 0.4, 0.2, 'back', -2.2, F + 2.32, 0.01);
     pending.push(prop(group, 'wall_clock', IX - 0.03, F + 2.45, 0.05, -Math.PI / 2));
   }
@@ -846,7 +868,13 @@ export async function buildStore(): Promise<Place> {
       nm.quad('signs', V(-0.6, bh / 2 + 0.08, 0.04), V(0.6, bh / 2 + 0.08, 0.04), V(0.6, bh / 2 + 0.26, 0.04), V(-0.6, bh / 2 + 0.26, 0.04), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
     }
     // old notices already pinned, leaving 6 slots for contracts
-    const old: [string, number, number, number][] = [['notice_0', -0.5, 0.22, 0.05], ['notice_1', 0.52, -0.25, -0.06], ['notice_2', -0.52, -0.22, 0.03], ['notice_3', 0.5, 0.24, -0.04]];
+    // r10-posters: two of the old notes are now real newspaper clippings (Chronicling America, public domain): the
+    // 1907 "Hairy Wild Man" story and the 1885 "Hairy Man", pinned up by whoever runs the cryptid side of the counter
+    const old: [string, number, number, number][] = [['notice_1', 0.52, -0.25, -0.06], ['notice_2', -0.52, -0.22, 0.03]];
+    posterAt(nm, 'clip_wildman_1907', -0.5, 0.2, 0.017, 0, { w: 0.09, curl: 0.25, corner: 'bl', wave: 0.4, pins: 'none' }, 0.04);
+    boxAt(nm, 'blanket', -0.5, 0.31, 0.025, 0.01, 0.01, 0.008);
+    posterAt(nm, 'clip_hairyman_1885', 0.5, 0.22, 0.017, 0, { w: 0.085, curl: 0.2, corner: 'br', wave: 0.4, pins: 'none' }, -0.035);
+    boxAt(nm, 'blanket', 0.5, 0.325, 0.025, 0.01, 0.01, 0.008);
     for (const [k, x, y, a] of old) {
       const [u0, v0, u1, v1] = SIGNS.uv(k);
       nm.pushT(x, y, 0.02, 0, 0, a);
@@ -886,9 +914,9 @@ export async function buildStore(): Promise<Place> {
     pending.push(prop(group, 'wooden_crate_01', pc + 1.05, F, -IZ + 0.4, 0.1));
     pending.push(prop(group, 'wooden_crate_01', pc + 1.0, F + 0.35, -IZ + 0.4, -0.12));
     pending.push(prop(group, 'CheeseBox_01', pc + 1.05, F + 0.7, -IZ + 0.38, 0.4));
-    pending.push(prop(group, 'Barrel_01', -IX + 0.42, F, -IZ + 0.5, 0));
+    pending.push(model(group, 'wine_barrel_01', -IX + 0.42, F, -IZ + 0.5, 1.2, { s: 0.92 })); // r10-shop: a wooden barrel (was the fuel drum)
     pending.push(prop(group, 'metal_jerrycan', 0.3, F, -IZ + 0.25, 0.2));
-    LP.propane(ms, -0.15, F, -IZ + 0.25, 0);
+    pending.push(model(group, 'propane_tank', -0.15, F, -IZ + 0.28, 0.4)); // r10-shop (was LP.propane)
     cols.box(pc + 1.05, F + 0.5, -IZ + 0.35, 0.42, 0.5, 0.25);
     cols.box(-IX + 0.4, F + 0.45, -IZ + 0.5, 0.3, 0.45, 0.3);
   }
@@ -943,12 +971,19 @@ export async function buildStore(): Promise<Place> {
   {
     // porch bench, a crate of empties, a barrel, a dog bowl
     const pz = D / 2 + 0.55;
-    LP.bench(ms, -2.3, FLOOR - 0.02, pz, 0, 5);
+    // r10-shop: the modelled CC0 pieces (painted settle with a shelf, milk can, tub, the A-frame chalkboard) in place
+    // of the box-built bench and can
+    pending.push(model(group, 'painted_wooden_bench', -2.3, FLOOR - 0.02, pz - 0.02, 0));
+    pending.push(model(group, 'metal_jug', -1.45, FLOOR - 0.02, pz - 0.1, 0.7, { s: 1.25, loose: 6, label: 'milk can' }));
+    pending.push(model(group, 'wooden_bucket_02', 3.75, FLOOR - 0.02, pz + 0.95, 0.3, { loose: 3.5, label: 'wooden tub' }));
     anchors.porch_bench = anchor(group, 'porch_bench', -2.3, FLOOR + 0.45, pz + 0.1, 0);
     cols.box(-2.3, FLOOR + 0.45, pz, 0.6, 0.45, 0.25);
     LP.crate(ms, 3.1, FLOOR - 0.02, pz, 0.2, 13);
     for (let i = 0; i < 6; i++) stock('beer', 3.1 - 0.15 + (i % 3) * 0.1, FLOOR + 0.02, pz - 0.05 + Math.floor(i / 3) * 0.1, i);
-    LP.trashCan(ms, 3.8, FLOOR - 0.02, pz + 0.9, 0.4);
+    {
+      const bx = 1.95, bz = D / 2 + PORCH + 0.95;
+      pending.push(model(group, 'standing_chalkboard_01', bx, heightAt(...toWorld(sp, bx, bz)) - gy, bz, -0.35, { loose: 7, label: 'sandwich board' }));
+    }
     // (round 6: no bait card on the post, no fire-danger board by the road: fewer signs, a calmer front)
     // the old gas pump on a concrete island in front of the porch, right side
     {
@@ -971,18 +1006,17 @@ export async function buildStore(): Promise<Place> {
   {
     const x = W / 2 + 0.45;
     const gh = (lz: number) => heightAt(...toWorld(sp, x, lz)) - gy;
-    LP.drum(ms, x, gh(-4.6), -4.6, 0.4);
-    ms.pushT(x + 0.05, gh(-3.6) + 0.29, -3.6, Math.PI / 2, Math.PI / 2 - 0.25);
-    LP.tyre(ms, 0, 0, 0, 0);
-    ms.pop();
-    LP.crate(ms, x, gh(1.0), 1.0, Math.PI / 2 + 0.1, 14);
-    LP.crate(ms, x + 0.05, gh(1.0) + 0.41, 1.0, Math.PI / 2 - 0.15, 15);
-    LP.trashCan(ms, x, gh(2.4), 2.4, 0.3);
-    ms.pushT(W / 2 + 0.55, gh(-1.0), -1.0, -Math.PI / 2, 0.2);
-    LP.ladder(ms, 0, 0, 0, 0);
-    ms.pop();
-    cols.box(x, 0.45, -4.6, 0.3, 0.45, 0.3);
-    cols.box(x, 0.4, 1.0, 0.25, 0.4, 0.45);
+    // r10-shop: modelled CC0 props (a blue steel drum, a bald tyre leaning on the siding, an army crate with a plank
+    // crate on it, the galvanised cans with their lids, a step ladder) in place of the box-built stand-ins
+    pending.push(model(group, 'barrel_03', x, gh(-4.6), -4.6, 0.4));
+    pending.push(model(group, 'old_tyre', x + 0.02, gh(-3.6), -3.6, Math.PI / 2, { rx: -0.16 }));
+    pending.push(model(group, 'wooden_military_crate', x, gh(1.0), 1.0, Math.PI / 2 + 0.04));
+    pending.push(prop(group, 'wooden_crate_01', x + 0.02, gh(1.0) + 0.464, 0.85, Math.PI / 2 - 0.15));
+    pending.push(model(group, 'metal_trash_can', x + 0.05, gh(2.6), 2.6, Math.PI / 2 + 0.05));
+    pending.push(model(group, 'wooden_ladder', x - 0.05, gh(-1.0), -1.0, -Math.PI / 2 + 0.1));
+    cols.box(x, 0.45, -4.6, 0.32, 0.45, 0.32);
+    cols.box(x, 0.4, 1.0, 0.27, 0.45, 0.63);
+    cols.box(x, 0.45, 2.6, 0.3, 0.45, 0.9);
   }
   // ---- log deck (right side): skids on the ground, a few logs already sold, a sign
   {
@@ -1032,6 +1066,7 @@ export async function buildStore(): Promise<Place> {
   };
   dressExterior(dctx);
   dressInterior(dctx);
+  dressTourist(dctx); // r10-tourist
   group.add(shelfStock.build(group)); // r7-pack: every stocked product and the depth of every shelf, batched
 
   // ---- static mesh
@@ -1050,6 +1085,9 @@ export async function buildStore(): Promise<Place> {
   }
   group.add(mesh);
   await Promise.all(pending);
+  // r10-shop: copies of a model share materials: one draw per material, the room's and the yard's apart (the room's
+  // go dark from afar with the rest of the interior)
+  const merged = mergeModels(group, (o) => (Math.abs(o.position.x) < IX && Math.abs(o.position.z) < IZ && o.position.y < CEIL ? 'in' : 'out'));
   photorealStore(group); // r7-pack: scanned PBR wood, paint and tin on the store's own meshes
   shelfStock.seal(); // r7-pack: the front facings draw as instances, their own meshes stay as pickup proxies
 
@@ -1073,7 +1111,7 @@ export async function buildStore(): Promise<Place> {
   mergeFlatColours(clutter);
   {
     const STILL = new Set(['Rockingchair_01', 'wooden_stool_01', 'Barrel_01', 'wall_clock', 'wooden_crate_01', 'CheeseBox_01', 'metal_jerrycan']);
-    group.add(bakeShadowCasters(group, [mesh, ...group.children.filter((o) => STILL.has(o.userData.propId) && !hasInteractable(o))]));
+    group.add(bakeShadowCasters(group, [mesh, ...merged.filter((m) => m.castShadow), ...group.children.filter((o) => STILL.has(o.userData.propId) && !hasInteractable(o))])); // r10-shop: + the merged models
   }
   {
     group.updateMatrixWorld(true);
@@ -1083,7 +1121,7 @@ export async function buildStore(): Promise<Place> {
     const inside: THREE.Object3D[] = [];
     const consider = (o: THREE.Object3D, top: boolean): void => {
       if (top && (o === mesh || o.name === 'store_register' || o.name === 'shadow_casters' || o.name.startsWith('neon') || o.userData.nearOnly)) return;
-      if (o.userData.lamp || (o as THREE.Light).isLight) return;
+      if (o.userData.lamp || (o as THREE.Light).isLight || o.userData.loose) return; // r10-shop: loose props get carried off
       let lit = false, draws = 0;
       bb.makeEmpty();
       o.traverse((c) => {
@@ -1145,6 +1183,17 @@ export async function buildStore(): Promise<Place> {
   });
   group.traverse((o) => { if (o.userData.lamp) ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity = 1.6; });
 
+  // r10-shop: in the game (physics up), the loose props become Rapier bodies you can pick up, knock over and throw
+  {
+    let asked = false;
+    updaters.push(() => {
+      if (asked) return;
+      const gm = group.userData.game as { hands?: unknown; scene?: THREE.Scene } | undefined;
+      if (!gm?.hands || !gm.scene || !group.parent) return;
+      asked = true;
+      makeLoose(group).catch((e) => console.warn('store loose props', e));
+    });
+  }
   const cull = lightCuller(new THREE.Vector3(sp.x, gy + 1.5, sp.z), lights, 90);
   updaters.push(() => {
     const k = cull();
@@ -1244,35 +1293,48 @@ let pegDone = false;
 function ensurePegMat(): void {
   if (pegDone) return;
   pegDone = true;
-  const c = document.createElement('canvas');
-  c.width = 4; c.height = 4;
+  // r10-shop: real pegboard holes (1/4" punched holes on a 1" grid: 2 x 2 per 5 cm tile) at 64 px per tile, round with a
+  // soft punched edge, linear filtered (was 2 x 2 nearest texels: square dots)
+  const N = 64, c = document.createElement('canvas');
+  c.width = c.height = N;
   const g = c.getContext('2d')!;
-  g.clearRect(0, 0, 4, 4);
-  g.fillStyle = 'rgba(10,8,6,1)';
-  g.fillRect(1, 1, 2, 2);
+  g.clearRect(0, 0, N, N);
+  for (const cx of [N / 4, (3 * N) / 4]) for (const cy of [N / 4, (3 * N) / 4]) {
+    const gr = g.createRadialGradient(cx - 0.6, cy - 0.6, 0, cx, cy, 4.6);
+    gr.addColorStop(0, 'rgba(6,5,4,1)'); gr.addColorStop(0.62, 'rgba(14,10,7,1)'); gr.addColorStop(0.82, 'rgba(60,44,30,0.9)'); gr.addColorStop(1, 'rgba(60,44,30,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, 4.6, 0, Math.PI * 2); g.fill();
+  }
   const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.colorSpace = THREE.SRGBColorSpace;
-  defineMat('pegholes', new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.5, roughness: 1, color: 0x222222 }));
+  // blended (not alpha-tested): from across the room the mipmapped holes read as the board's fine dark texture
+  defineMat('pegholes', new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 1, color: 0xffffff, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
 }
 
 let corkDone = false;
 function ensureCorkMat(): void {
   if (corkDone) return;
   corkDone = true;
-  const c = document.createElement('canvas');
-  c.width = 64; c.height = 64;
+  // r10-shop: agglomerated cork at 512 px over 0.5 m: thousands of granules in four browns, a few dark flecks and old
+  // pin holes, linear filtered (was a 64 px nearest noise tile)
+  const N = 512, c = document.createElement('canvas');
+  c.width = c.height = N;
   const g = c.getContext('2d')!;
   const r = new Rand(99);
-  for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
-    const k = 0.7 + r.next() * 0.45;
-    g.fillStyle = `rgb(${Math.round(150 * k)},${Math.round(104 * k)},${Math.round(64 * k)})`;
-    g.fillRect(x, y, 1, 1);
+  g.fillStyle = '#8a6040'; g.fillRect(0, 0, N, N);
+  const tones = ['#a47852', '#94683f', '#b98d62', '#7a5232', '#c49a6c', '#6c4428'];
+  for (let i = 0; i < 26000; i++) {
+    const x = r.next() * N, y = r.next() * N, rad = 0.6 + r.next() * r.next() * 3.4;
+    g.fillStyle = tones[r.int(0, tones.length - 1)];
+    g.globalAlpha = 0.55 + r.next() * 0.45;
+    g.beginPath(); g.ellipse(x, y, rad, rad * (0.6 + r.next() * 0.5), r.next() * 3, 0, Math.PI * 2); g.fill();
   }
-  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,40,20,0.8)'; g.fillRect(r.int(0, 63), r.int(0, 63), 1, 1); }
+  g.globalAlpha = 1;
+  for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(40,24,12,0.85)'; g.beginPath(); g.arc(r.next() * N, r.next() * N, 0.8 + r.next() * 1.2, 0, Math.PI * 2); g.fill(); }
   const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
-  t.repeat.set(4, 4);
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 8;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(2, 2);
   defineMat('cork', new THREE.MeshStandardMaterial({ map: t, roughness: 1 }));
 }
 
@@ -1287,16 +1349,34 @@ function ensureDsBlanket(): void {
 let checker: THREE.Texture | null = null;
 function checkerTex(): THREE.Texture {
   if (checker) return checker;
-  const c = document.createElement('canvas');
-  c.width = 32; c.height = 32;
+  // r10-shop: a hand-painted board at 512 px (worn squares with grain streaks, a border, turned checkers with rims and
+  // a soft shadow mid-game), linear filtered (was 32 px of nearest squares)
+  const N = 512, c = document.createElement('canvas');
+  c.width = c.height = N;
   const g = c.getContext('2d')!;
+  const r = new Rand(4242);
+  g.fillStyle = '#5a3a22'; g.fillRect(0, 0, N, N);
+  const m = 24, sq = (N - 2 * m) / 8;
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
-    g.fillStyle = (x + y) % 2 ? '#2a1a12' : '#c8b48a';
-    g.fillRect(x * 4, y * 4, 4, 4);
+    g.fillStyle = (x + y) % 2 ? '#2c1c12' : '#c9b386';
+    g.fillRect(m + x * sq, m + y * sq, sq, sq);
+    for (let k = 0; k < 9; k++) {
+      g.fillStyle = (x + y) % 2 ? 'rgba(70,46,28,0.35)' : 'rgba(150,120,80,0.35)';
+      g.fillRect(m + x * sq, m + y * sq + r.next() * sq, sq, 0.6 + r.next() * 1.6);
+    }
   }
-  g.fillStyle = '#8a1a14'; g.fillRect(5, 5, 2, 2); g.fillRect(13, 9, 2, 2); g.fillRect(21, 5, 2, 2);
-  g.fillStyle = '#101010'; g.fillRect(9, 21, 2, 2); g.fillRect(17, 25, 2, 2); g.fillRect(25, 21, 2, 2);
+  g.strokeStyle = 'rgba(20,12,8,0.8)'; g.lineWidth = 3; g.strokeRect(m - 2, m - 2, N - 2 * m + 4, N - 2 * m + 4);
+  const piece = (ix: number, iy: number, col: string, rim: string): void => {
+    const cx = m + (ix + 0.5) * sq + r.range(-3, 3), cy = m + (iy + 0.5) * sq + r.range(-3, 3), rad = sq * 0.38;
+    g.fillStyle = 'rgba(0,0,0,0.35)'; g.beginPath(); g.arc(cx + 3, cy + 4, rad, 0, Math.PI * 2); g.fill();
+    const gr = g.createRadialGradient(cx - rad * 0.3, cy - rad * 0.3, rad * 0.1, cx, cy, rad);
+    gr.addColorStop(0, rim); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, rad, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = rim; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, rad * 0.68, 0, Math.PI * 2); g.stroke();
+  };
+  for (const [x, y] of [[1, 0], [3, 0], [5, 0], [0, 1], [2, 1], [6, 1], [1, 2], [5, 2], [4, 3]]) piece(x, y, '#7a1410', '#c03a2a');
+  for (const [x, y] of [[0, 7], [2, 7], [6, 7], [1, 6], [3, 6], [7, 6], [2, 5], [6, 5], [3, 4]]) piece(x, y, '#141210', '#4a4440');
   checker = new THREE.CanvasTexture(c);
-  checker.magFilter = THREE.NearestFilter; checker.colorSpace = THREE.SRGBColorSpace;
+  checker.magFilter = THREE.LinearFilter; checker.minFilter = THREE.LinearMipmapLinearFilter; checker.anisotropy = 8; checker.colorSpace = THREE.SRGBColorSpace;
   return checker;
 }

@@ -2,18 +2,18 @@
 // Runtime knobs apply at once (render scale, shadow map size and refresh, point-light shadows, fur shells, atmosphere
 // steps, motion blur taps); the world's density, draw distance and terrain texture size apply at the next start.
 //
-// (r9-look: the default look is now the v4 pixel presentation, see "the look" below; what follows is the r7/r8
-// smooth look, still there behind look.smooth.)
-// The look (round 7, "realistic low-poly"): the world renders at full resolution with realistic light (AgX, sky
-// image-based light, SSAO, eye adaptation, FXAA: src/gfx/renderer.ts) and photo-sourced textures through the texture
-// crunch (src/gfx/crunch.ts: ~128-256 texels per metre, nearest up close, mipmapped far; the pause card's "Texture
-// crunch" slider: off / subtle / strong). The old pixel-art screen filter (low internal resolution, nearest texels,
-// ordered dither and posterise) survives only as an opt-in player setting:
-//   look.pixelArt is read by the renderer at every resize; setPixelLook({ pixelArt }) changes and stores it
-//   (localStorage 'bushed.look'; '?pixelart' in the URL forces it on). Settings UI hook: a checkbox ->
-//   setPixelLook({ pixelArt }) then game.onResize(). Its pixel size is Renderer.pixel (main.ts sets it from the
-//   preset; the pause card no longer has a slider for it).
-//   Texture filters are chosen when textures load, so switching the look fully applies at the next start.
+// r10-look (ART DIRECTION v5, "Gacha Garage realism"): the default look is FULL NATIVE RESOLUTION with the Gacha
+// Garage renderer's light (gg-latest src/core/renderer.js, ported into src/gfx/renderer.ts): the scene drawn into a 4x
+// multisampled HDR target on High / Ultra (FXAA on Low / Medium), horizon-based ambient occlusion (GTAO) from the
+// depth buffer, soft PCF sun shadows from a big map whose box follows you and leans toward where you look, bloom on
+// real highlights only, eye adaptation, and the Gacha Garage grade: hue-true contrast round mid grey, a hint of warm
+// highlights / cool shade, AgX with Blender's "punchy" look, a light lens vignette, almost no grain, then a
+// contrast-adaptive sharpen and a triangular dither (no banding). Every texture is full resolution with trilinear
+// mipmaps and anisotropic filtering (the texture crunch is OFF by default: src/gfx/crunch.ts). No pixel filter, no
+// palette, no dither pattern, no ink.
+// The round-9 pixel presentation survives only as hidden URL flags: '?pixel=N' (N >= 2 device pixels per art pixel),
+// '?pixstyle=a|b|r', '?ink'; '?pixelart' is the rounds 1-6 look. Stored settings from round 9 (bushed.pixelsize2,
+// bushed.crunch5, bushed.crunch) are no longer read, so no old player stays pixelated.
 //
 // Frame budgets (renderer.info with autoReset off, shadow passes included, measured at the cabin yard, the store and
 // the deep forest): high and medium stay under 1500 draw calls and 6M triangles a frame, low under 900 calls and 3M.
@@ -57,24 +57,42 @@ export interface Quality {
   atmoSteps: number;
   /** most motion blur taps per pixel (fewer on short streaks) */
   blurTaps: number;
+  /** r10-look: samples of the scene's multisampled HDR target (0 = none: FXAA in the last pass instead) */
+  msaa: number;
+  /** r10-look: the most pixels a frame is drawn at (a 4K / HiDPI screen renders about this many, scaled up) */
+  maxPx: number;
+  /** r10-look: ambient occlusion: horizon directions per pixel (GTAO) and the fraction of the resolution it runs at */
+  aoDirs: number;
+  aoScale: number;
+  /** r10-look: soft-shadow kernel radius (shadow-map texels) and PCF taps (only the penumbra pays for the extra taps) */
+  shadowSoft: number;
+  shadowTaps: number;
+  /** r10-look: the finishing contrast-adaptive sharpen (0..1) */
+  sharp: number;
 }
 
 export const QUALITY: Record<QualityName, Quality> = {
+  // r10-look: native resolution everywhere above Low (HiDPI capped by maxDpr / maxPx); MSAA 4x on High / Ultra; sun
+  // shadows 4096 on High (2.9 cm texels over the 120 m box, like Gacha Garage's 2 cm), GTAO on Medium and up
   low: {
-    name: 'low', pixel: 3, renderScale: 0.75, maxDpr: 1, terrainTex: 512, ao: 0, shadowMap: 1024, shadowEvery: 3, lampShadows: false, lampCubesPerFrame: 0, lampShadowDist: 0,
+    name: 'low', pixel: 3, renderScale: 0.8, maxDpr: 1, terrainTex: 512, ao: 0, shadowMap: 2048, shadowEvery: 3, lampShadows: false, lampCubesPerFrame: 0, lampShadowDist: 0,
     forest: { lod0: 12, lod1: 40, far: 300, shadow: 22, density: 0.65 }, ground: 0.55, groundShadow: 0, fur: 0.4, atmoSteps: 8, blurTaps: 6,
+    msaa: 0, maxPx: 1.2e6, aoDirs: 0, aoScale: 0.5, shadowSoft: 1.6, shadowTaps: 5, sharp: 0.5,
   },
   medium: {
-    name: 'medium', pixel: 2, renderScale: 0.9, maxDpr: 1, terrainTex: 1024, ao: 0.6, shadowMap: 2048, shadowEvery: 2, lampShadows: true, lampCubesPerFrame: 0.34, lampShadowDist: 22,
+    name: 'medium', pixel: 2, renderScale: 1, maxDpr: 1, terrainTex: 1024, ao: 0.6, shadowMap: 2048, shadowEvery: 2, lampShadows: true, lampCubesPerFrame: 0.34, lampShadowDist: 22,
     forest: { lod0: 18, lod1: 56, far: 420, shadow: 32, density: 0.85 }, ground: 0.95, groundShadow: 14, fur: 0.7, atmoSteps: 14, blurTaps: 10,
+    msaa: 0, maxPx: 2.2e6, aoDirs: 2, aoScale: 0.5, shadowSoft: 1.8, shadowTaps: 8, sharp: 0.3,
   },
   high: {
-    name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.25, terrainTex: 1024, ao: 0.7, shadowMap: 2048, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
+    name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.5, terrainTex: 1024, ao: 0.75, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
     forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1.15, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
+    msaa: 4, maxPx: 3.7e6, aoDirs: 3, aoScale: 0.5, shadowSoft: 2.2, shadowTaps: 12, sharp: 0.2,
   },
   ultra: {
-    name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, ao: 0.75, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
+    name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, ao: 0.8, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
     forest: { lod0: 30, lod1: 90, far: 640, shadow: 56, density: 1.1 }, ground: 1.4, groundShadow: 32, fur: 1.2, atmoSteps: 24, blurTaps: 18,
+    msaa: 4, maxPx: 8.4e6, aoDirs: 4, aoScale: 1, shadowSoft: 2.4, shadowTaps: 16, sharp: 0.15,
   },
 };
 
@@ -120,6 +138,8 @@ export function currentQuality(): Quality {
 /** apply the runtime knobs to a scene */
 export function applyRuntime(q: Quality, gl: THREE.WebGLRenderer, scene: THREE.Scene, sun: THREE.DirectionalLight): void {
   applied = q;
+  // r10-look: the preset's soft-shadow radius (texels of the map; the GG kernel, gfx/shadowkernel.ts)
+  if (!look.pixelArt) sun.shadow.radius = q.shadowSoft ?? 2.2;
   if (sun.shadow.mapSize.x !== q.shadowMap) {
     sun.shadow.mapSize.set(q.shadowMap, q.shadowMap);
     sun.shadow.map?.dispose();
@@ -160,71 +180,65 @@ export function setMotionBlur(p: Partial<MotionBlurSettings>): MotionBlurSetting
 }
 
 // ------------------------------------------------------------------------------------------------ the look
-// r9-look: the default presentation (v4 retuned after the user's "not that pixelated, no black outline, more realistic
-// light and texture, no shiny surface"): the r8 light (AgX, sky light, soft shadows, AO, height fog, shafts, bloom)
-// rendered at about 540 px tall (an integer pixel size: 2 at 1080p, 1 below 900p) and scaled up nearest-neighbour, the
-// photo textures crunched lightly (crunch.ts 'strong': about 64 px/m props, 48 terrain, 128 plants and faces), a faint
-// folk-palette grade, no banding, a whisper of dither in smooth gradients only and NO ink outlines (style 'R').
-// Every material is matte (gfx/matte.ts). The stylised round-9 variants stay behind flags.
-//   look.smooth     the r8 full-resolution realistic look instead (no pixel presentation; '?smooth' in the URL)
-//   look.pixelSize  screen pixels per art pixel, 1..5, or 0 = automatic from the window height (about 540 px tall);
-//                   setPixelSize(n) changes and stores it ('bushed.pixelsize2'), then game.onResize(). Settings: the
-//                   "Pixel size" slider (pause host key 'pixel')
-//   look.style      the post: 'R' (default) photo-real with pixel crispness; 'A' subtler / 'B' stronger stylised
-//                   pixel art with palette, banding, dither and outlines ('?pixstyle=a|b|r')
-//   look.ink        1 px ink outlines on silhouettes ('?ink'; on in the A and B variants)
+// r10-look: the default is the full-resolution realistic look (see the top of this file). The round-9 pixel
+// presentation (low internal resolution at an integer pixel size, nearest upscale, palette / dither / banding / ink in
+// the composite, crunched textures) is a hidden opt-in only:
+//   look.pixelSize  device pixels per art pixel: 0 or 1 = native resolution (the default); 2..6 turns the pixel
+//                   presentation on, from the URL only ('?pixel=N'): nothing stored is read (round 9's
+//                   'bushed.pixelsize2' is ignored, so nobody keeps the old chunky look), and the settings' old "Pixel
+//                   size" slider (setPixelSize) no longer switches it on
+//   look.style      the pixel presentation's post: 'R' photo-real, 'A' subtler / 'B' stronger stylised ('?pixstyle=')
+//   look.ink        1 px ink outlines in the pixel presentation ('?ink'; never in the default look)
+//   look.smooth     true unless the pixel presentation is on (kept for code that still reads it)
 //   look.pixelArt   the OLD opt-in pixel look of rounds 1-6 (its own hand-painted textures, '?pixelart'); unchanged
 export interface LookSettings {
   /** opt-in: the old pixel-art filter (low internal resolution, nearest texels, dither + posterise). Off by default */
   pixelArt: boolean;
-  /** r9-look: the r8 smooth full-resolution look instead of the v4 pixel presentation */
+  /** the full-resolution look (r10-look: the default; false only while the pixel presentation is on) */
   smooth: boolean;
-  /** r9-look: screen pixels per art pixel (2..5), 0 = automatic */
+  /** device pixels per art pixel; 0 / 1 = native resolution (r10-look default), 2..6 = the pixel presentation */
   pixelSize: number;
-  /** r9-look: post variant */
+  /** r9-look: the pixel presentation's post variant */
   style: 'A' | 'B' | 'R';
-  /** r9-look: ink outlines on the default 'R' variant too ('?ink') */
+  /** r9-look: ink outlines in the pixel presentation ('?ink') */
   ink: boolean;
 }
 
-const LOOK_KEY = 'bushed.look';
-const PIX_KEY = 'bushed.pixelsize2'; // (r9-look: a new key, so the old chunky sizes saved in round 9 do not stick)
+const LOOK_KEY = 'bushed.look2'; // (r10-look: a new key: an old stored opt-in to the rounds 1-6 pixel look is not kept)
 /** live look settings, read by the renderer (every resize), the texture helpers and the matte pass (at load) */
-export const look: LookSettings = { pixelArt: false, smooth: false, pixelSize: 0, style: 'R', ink: false };
+export const look: LookSettings = { pixelArt: false, smooth: true, pixelSize: 0, style: 'R', ink: false };
 try {
   const s = JSON.parse(localStorage.getItem(LOOK_KEY) ?? 'null') as Partial<LookSettings> | null;
   if (s && typeof s.pixelArt === 'boolean') look.pixelArt = s.pixelArt;
-  const n = Number(localStorage.getItem(PIX_KEY) ?? 0);
-  if (n >= 1 && n <= 5) look.pixelSize = Math.round(n);
 } catch { /* defaults */ }
 try {
   if (typeof location !== 'undefined') {
     const u = new URLSearchParams(location.search);
     if (u.has('pixelart')) look.pixelArt = true;
-    if (u.has('smooth')) look.smooth = true;
     const ps = Number(u.get('pixel') ?? 0);
-    if (ps >= 1 && ps <= 6) look.pixelSize = Math.round(ps);
+    if (u.has('pixel')) look.pixelSize = ps >= 1 && ps <= 6 ? Math.round(ps) : 0;
     const st = (u.get('pixstyle') ?? '').toUpperCase();
-    if (st === 'A' || st === 'B' || st === 'R') look.style = st;
+    if (st === 'A' || st === 'B' || st === 'R') { look.style = st; if (look.pixelSize < 2) look.pixelSize = 2; }
     if (u.has('ink')) look.ink = true;
+    if (u.has('smooth')) look.pixelSize = 0;
   }
 } catch { /* no location */ }
+look.smooth = !(look.pixelSize >= 2) || look.pixelArt;
 
-/** r9-look: true while the v4 pixel presentation is on (the default: not the smooth look, not the old pixel look) */
-export function pixelPresentation(): boolean { return !look.smooth && !look.pixelArt; }
+/** r9-look: true while the pixel presentation is on (r10-look: only by the hidden opt-in, never by default) */
+export function pixelPresentation(): boolean { return !look.pixelArt && look.pixelSize >= 2; }
 
-/** r9-look: the pixel size for a window this many CSS pixels tall (the setting, or about 540 art pixels tall: 1 below
- * 900 px, 2 at 1080p) */
+/** device pixels per art pixel for a window this many CSS pixels tall: r10-look 1 (native) unless opted in */
 export function pixelSizeFor(cssHeight: number): number {
-  if (look.pixelSize > 0) return look.pixelSize;
-  return cssHeight < 900 ? 1 : Math.max(1, Math.min(5, Math.round(cssHeight / 540)));
+  void cssHeight;
+  return look.pixelSize >= 2 ? look.pixelSize : 1;
 }
 
-/** r9-look: set (and remember) the pixel size, 1..5 (0 = automatic); call game.onResize() after it */
+/** r10-look: the old settings slider's hook. The pixel presentation is a hidden URL opt-in now ('?pixel=N'), so this
+ * changes nothing and stores nothing; it returns the pixel size in use (1 = native resolution) */
 export function setPixelSize(n: number): number {
-  look.pixelSize = n >= 1 ? Math.max(1, Math.min(5, Math.round(n))) : 0;
-  try { localStorage.setItem(PIX_KEY, String(look.pixelSize)); } catch { /* ignore */ }
-  return look.pixelSize;
+  void n;
+  return pixelSizeFor(0);
 }
 
 /** change (and remember) the look; call game.onResize() after it so the renderer picks the new resolution */
