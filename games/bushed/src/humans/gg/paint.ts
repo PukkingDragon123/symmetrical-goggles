@@ -1465,7 +1465,8 @@ export function makePainters(spec, P) {
     if (p === 'apron') {
       const A = acc('apron')
       // r10-humans: the folds are modelled now (the old painted pin-stripe folds went); the inside a little darker
-      shadeInto(o, A.col, (c.nz < -0.2 && Math.abs(c.x) < P.hipsX * 0.6 ? 0.72 : 0.9) * fabricK(c, 'cotton') * fold(c, 0.05, 46, 1, c.x * 2))
+      const rv = c.seg.meta?.ripAt ? c.seg.meta.ripAt(c.x, c.y) : 0
+      shadeInto(o, A.col, (c.nz < -0.2 && Math.abs(c.x) < P.hipsX * 0.6 ? 0.72 : 0.9 * (1 + 0.16 * rv)) * fabricK(c, 'cotton') * fold(c, 0.04, 46, 1, c.x * 2))
       if (front(c) && Math.abs(c.x) < 0.08 * H && Math.abs(c.y - (P.hipY - 0.0 * H)) < 0.05 * H) { if (Math.abs(Math.abs(c.x) - 0.08 * H) < c.px || Math.abs(c.y - (P.hipY + 0.05 * H)) < c.px) over(o, INK, 0.35); if (Math.abs(c.x) < c.px * 0.6) over(o, INK, 0.3); }
       if (c.rb < c.px * 1.2) over(o, INK, 0.3)
       return

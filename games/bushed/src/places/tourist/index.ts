@@ -314,9 +314,12 @@ function giftShop(g: any, s: Shop, live = true): void {
     void prop;
     o.userData.souvenir = id;
     o.userData.unpaid = true;
-    const it = o.userData.__interact as { label: (c: unknown) => string; alt?: (c: unknown) => void; altLabel?: (c: unknown) => string };
+    const it = o.userData.__interact as { label: (c: unknown) => string; use: (c: unknown) => void; alt?: (c: unknown) => void; altLabel?: (c: unknown) => string };
     const base = it.label;
     it.label = (ctx) => { const l = base(ctx); return l && o.userData.unpaid ? `${l}  $${d.price}${d.alt || id === 'sv_billy' ? `  ·  RMB ${id === 'sv_billy' ? 'press the button' : d.alt![0].toLowerCase()}` : ''}` : l; };
+    // only what you have picked up counts at the till (the shelf stock stands within reach of it)
+    const take = it.use;
+    it.use = (c) => { o.userData.taken = true; take(c); };
     if (id === 'sv_billy') it.alt = () => billySings(g, o);
     else if (d.alt) it.alt = () => { floatText.say(`<i>${d.alt![1]}</i>`, { dur: 5 }); if (id === 'sv_snowglobe') g.sound('bottle_clink', o.position, 0.4); };
     goods.push(o);
@@ -337,11 +340,30 @@ function giftShop(g: any, s: Shop, live = true): void {
   shelf(1, 'sv_syrup', 'sv_syrup', 8, 6);
   shelf(2, 'sv_snowglobe', 'sv_snowglobe', 8, 6);
   shelf(3, 'sv_billy', 'sv_billy', 4, 0);
-  // keychains on the pegs, antler hats on the tree
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) spawn('sv_keychain', 'sv_keychain', at(`key_${i}_${j}`, 0, -0.08, 0.004), 0);
+  // keychains on the pegs, antler hats on the tree: they hang (no body) until taken, then they are props in the hand
+  const hanging = (node: string, id: string, p: THREE.Vector3, ry: number) => {
+    if (!live) { spawn(node, id, p, ry); return; }
+    const src = part(sv, node);
+    if (!src) return;
+    src.position.copy(p);
+    src.rotation.y = ry;
+    annex.add(src);
+    const d = SOUVENIRS[id];
+    registerInteractable(src, {
+      kind: 'custom', reach: 2.3,
+      label: () => (g.hands?.busy ? '' : `Pick up ${d.name}  $${d.price}`),
+      use: () => {
+        if (g.hands?.busy || !src.parent) return;
+        src.parent.remove(src);
+        const o = spawn(node, id, p.clone(), ry, false);
+        (o?.userData.__interact as { use: (x: unknown) => void } | undefined)?.use({ game: g, held: '', point: o!.position });
+      },
+    });
+  };
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) hanging('sv_keychain', 'sv_keychain', at(`key_${i}_${j}`, 0, -0.08, 0.004), 0);
   for (let k = 0; k < 3; k++) {
     const h = at(`hat_${k}`), out = new THREE.Vector3(h.x - 2.75, 0, h.z - 3.3).normalize().multiplyScalar(0.12);
-    spawn('sv_antlerhat', 'sv_antlerhat', h.add(out).add(new THREE.Vector3(0, -0.06, 0)), Math.atan2(out.x, out.z));
+    hanging('sv_antlerhat', 'sv_antlerhat', h.add(out).add(new THREE.Vector3(0, -0.06, 0)), Math.atan2(out.x, out.z));
   }
   // the postcard spinner: cards in its wire pockets; take one (it goes in the hands) for $1 at the till
   {
@@ -389,7 +411,7 @@ function giftShop(g: any, s: Shop, live = true): void {
   });
   function unpaid(): THREE.Object3D[] {
     const here = tillHit.getWorldPosition(new THREE.Vector3());
-    const list = propsNear(here, 3.2).map((p) => p.obj).filter((o) => o.userData.souvenir && o.userData.unpaid);
+    const list = propsNear(here, 3.2).map((p) => p.obj).filter((o) => o.userData.souvenir && o.userData.unpaid && o.userData.taken);
     const h = g.hands?.held;
     if (h?.kind === 'carry' && h.obj?.userData?.souvenir && h.obj.userData.unpaid && !list.includes(h.obj)) list.push(h.obj);
     return list;

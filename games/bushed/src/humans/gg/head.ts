@@ -89,7 +89,7 @@ export function headSections(spec, P) {
       if (kid) {
         h[2][0] *= 1.03; h[3][0] *= 1.02; for (const p of h.slice(0, 3)) p[1] -= 0.006;
         if (key === 'nose' || key === 'mouth') { h[2][0] *= 1.05; h[3][0] *= 1.05; h[2][1] += 0.008; }
-        if (key === 'jaw' || key === 'mouth') { h[3][0] *= 1.05; h[4][0] *= 1.02; h[3][1] += 0.006; } // full low cheeks
+        if (key === 'jaw' || key === 'mouth') { h[3][0] *= 1.07; h[4][0] *= 1.05; h[3][1] += 0.008; } // full low cheeks
         if (key === 'chin' || key === 'chinB') { h[1][0] *= 0.95; h[2][0] *= 0.95; } // a small chin
       }
       if (elder) { h[3][0] *= 1.025; h[2][1] -= 0.004; }

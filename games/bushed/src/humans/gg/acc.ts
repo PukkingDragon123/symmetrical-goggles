@@ -191,7 +191,7 @@ function apronShell(P, yb, yt, out) {
   const T = [0, 0.02, 0.1, 0.2, 0.32, 0.45, 0.58, 0.7, 0.8, 0.88, 0.95, 1];
   const rip = (s, t) => {
     const g = Math.pow(1 - t, 1.25) * (1 - 0.35 * s * s);
-    return 0.0072 * H * g * (Math.sin(s * Math.PI * 2.3 + 0.6 + ph) * 0.75 + Math.sin(s * Math.PI * 4.1 + 1.9 + ph) * 0.35);
+    return 0.0105 * H * g * (Math.sin(s * Math.PI * 2.3 + 0.6 + ph) * 0.75 + Math.sin(s * Math.PI * 4.1 + 1.9 + ph) * 0.35);
   };
   const at = (t, s, side) => {
     const w = (P.hipsX * 1.0 + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2) * (1 + 0.06 * (1 - t) ** 2);
@@ -216,12 +216,15 @@ function apronShell(P, yb, yt, out) {
   rings.push({ pts: ring(0, 0), c: [0, yb, 0], w: wt(0), keep: true });
   for (const t of T) rings.push({ pts: ring(t, 1), c: [0, yb + (yt - yb) * t, 0], w: wt(t), keep: t === 0 || t === 0.45 || t === 1 });
   rings.push({ pts: ring(1, 0), c: [0, yt, 0], w: wt(1), keep: true });
-  const S = [{ tube: true, closed: true, part: 'apron', mat: 'acc', N: rings[0].pts.length, lodMinN: 99, rings, dens: 0.9, meta: { kind: 'apron' } }];
+  // (the painter shades the folds: ridges lit, the hollows between them in shadow)
+  const ripAt = (x, y) => { const t = Math.max(0, Math.min(1, (y - yb) / (yt - yb))), w = P.hipsX + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2; return rip(Math.max(-1, Math.min(1, x / w)), t) / (0.0105 * H); };
+  const S = [{ tube: true, closed: true, part: 'apron', mat: 'acc', N: rings[0].pts.length, lodMinN: 99, rings, dens: 0.9, meta: { kind: 'apron', ripAt } }];
   // the waist tie: a cloth band round the waist over the apron's gathered top, a knot at the back, two tails hanging
   const ta = torsoAt(P), y0 = yt - 0.011 * H, y1 = yt - 0.001 * H, ym = (y0 + y1) / 2;
   const [thx, thz, tcz] = ta(ym), aw = P.waistX * 1.06 + (P.bellyW || 0);
-  const front = Math.max(P.waistZ + 0.014 * H + out + th + 0.0025 * H, tcz + thz + 0.007 * H);
-  const hx = Math.max(thx + 0.007 * H, aw + th + 0.002 * H), backZ = tcz - thz - 0.006 * H, cz = (front + backZ) / 2;
+  // (clear of the clothes over the torso: shirts and knits add their ease to the torso's own section)
+  const front = Math.max(P.waistZ + 0.014 * H + out + th + 0.003 * H, tcz + thz + 0.012 * H + (P.belly || 0) * 0.5);
+  const hx = Math.max(thx + 0.012 * H, aw + th + 0.003 * H), backZ = tcz - thz - 0.011 * H, cz = (front + backZ) / 2;
   const band = (y) => { const e = Math.abs(y - ym) / ((y1 - y0) / 2), k = 1 - 0.0025 * H / hx * e * e; return { hx: hx * k, hzF: (front - cz) * k, hzB: (cz - backZ) * k, cz, p: 3.2 }; };
   S.push(vtube({ part: 'apronTie', mat: 'acc', N: 32, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTie' } }, [y0, y0 + 0.0025 * H, ym, y1 - 0.0025 * H, y1], band, () => W1('hips')));
   const kz = backZ - 0.004 * H, kr = 0.009 * H;

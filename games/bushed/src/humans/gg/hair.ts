@@ -68,7 +68,8 @@ function styleOf(spec, P) {
     case 'perm': return {
       th: 0.1, mode: 'follow', locks: 3, curls: true, jag: 1.2,
       // r10-humans: an older woman's set perm lifts off the forehead
-      hem: keys([[0, hairY - (spec.age === 'elder' ? 0.015 : 0.06) * hu], [1.1, earTop + 0.03 * hu], [1.7, earBot + 0.07 * hu], [2.3, napeY + 0.04 * hu], [Math.PI, napeY + 0.02 * hu]]),
+      hem: keys(spec.age === 'elder' ? [[0, hairY - 0.03 * hu], [0.75, hairY - 0.07 * hu], [1.15, earTop - 0.01 * hu], [1.5, earBot + 0.02 * hu], [2.3, napeY + 0.01 * hu], [Math.PI, napeY - 0.01 * hu]]
+        : [[0, hairY - 0.06 * hu], [1.1, earTop + 0.03 * hu], [1.7, earBot + 0.07 * hu], [2.3, napeY + 0.04 * hu], [Math.PI, napeY + 0.02 * hu]]),
     };
     case 'pompadour': return spec.hair.regent ? {
       // the regent (hair.regent; Tetsu): slicked tight to the skull, swept back above the ears behind a sideburn, the two
