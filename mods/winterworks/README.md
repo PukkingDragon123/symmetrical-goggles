@@ -235,7 +235,7 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   rocks, cliffs and alien arches, rings and spires. Phantoms live out here too.
 * **Enderflies** hatch from chorus cocoons, teleport, dodge arrows and dive into you to teleport you; their wings brew the
   Potion of Recall. **End Eclipses**: a giant moon, violet-gold light, blooms open (shear them for glowing End Bulbs).
-* **Obolisks** disguise themselves as rock and only fear pickaxes (their shards make the Obsidian Shield).
+* **Obolisks** disguise themselves as rock and only fear pickaxes (their shards repair the Monolith Bulwark).
 * **The End Glider** (momentum and skill: dive for speed, pull up to climb, stall if too slow; with an Elytra, press use
   for a wing beat), **End Bulbs** (eat one to shine like a torch), **Dragonlings** (throw the egg into the void three
   times; tame, grow, saddle, armour and ride them, with fire breath), a **harder Ender Dragon** (dives, grabs, a
@@ -248,9 +248,10 @@ vanilla style (16 x 16 blocks and items, mobs at one texel per pixel with flat p
   **Monolith Brute**: a giant obsidian golem (2.5 x 5 blocks, a boss bar) with three gem eyes, giant arms ending in
   stone gauntlets and a tower shield that blocks everything from the front until an axe staggers it or you flank it;
   it punches, shield-bashes, slams the ground, grabs and throws. Brutes also guard the tower and the Obsidian Ruins.
-  Their **Monolith Plates** make the Obsidian Shield; the **Monolith Crest** (only the Monolith drops it), an Obsidian
-  Shield and a plate make the **Monolith Bulwark**, a tower shield that blocks a wider arc with a stronger shockwave.
-* **End Power**: all End gear (glider, wand, shields) runs on it instead of durability, and breaks into *Depleted*
+  The **Monolith Crest** (only the Monolith drops it), a vanilla shield and one of their **Monolith Plates** make the
+  **Monolith Bulwark**, a tower shield that throws half of every blocked hit back, blocks a wider arc and releases a
+  shockwave when raised while sneaking.
+* **End Power**: all End gear (glider, wand, Bulwark) runs on it instead of durability, and breaks into *Depleted*
   (kept, but useless) when it runs out; repair it with its own material, recharge it in the End, fast under an eclipse.
 * Obsidian and meteorite building sets, Obsidian Ruins and End Shrines.
 
@@ -276,15 +277,19 @@ harsher cold in four levels.
 
 ## Soul glint and books
 
-The soul glint is pixel art (three souls, one glint pixel per item pixel), and the cursed and hexed books are 32 x 32
-and animated (`examples/src/winterworks_soul_art.py`, `winterworks_hex_art.py`).
+The soul glint is pixel art (three souls, one glint pixel per item pixel; `examples/src/winterworks_soul_art.py`). The
+cursed and hexed books are vanilla's enchanted book, recoloured as the game loads its textures (each kind its own cover
+and ribbon) with a small glowing emblem of ours on the cover (`examples/src/winterworks_vanilla_icons.py`).
 
 ## Our icons
 
-Every Winterworks item icon is an original 32 x 32 design, detailed in a Minecraft pixel-art spirit (creature drops
-drawn from our own mobs); only the Amberwood wood set keeps vanilla's oak icons, recoloured as the game loads its
-textures; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md section 1.4,
-`docs/screenshots/icons32_sample.png` and `docs/screenshots/mod_icons_*.png` (ours beside vanilla's).
+Every Winterworks item icon is an original 16 x 16 drawing made to the conventions measured on vanilla's own item
+art ([docs/ICON_STYLE.md](docs/ICON_STYLE.md): vanilla-sized palettes, a selective outline in the item's own colour,
+light from the top left, textured materials; creature drops drawn from our own mobs). The Amberwood wood set, the
+cursed and hexed books and the Wither Bone are vanilla's oak, enchanted book and bone recoloured as the game loads its
+textures, with a mark of ours on top (the books' emblems, the bone's soul cracks); the End Bulb is a strange End flower
+bud; blocks show their 3D models in slots; no icon has a black outline. See docs/ROUND_2.md sections 12 and 13 and
+`docs/screenshots/icons_mc_*.png` (ours beside vanilla's).
 
 ## 0.4.2: the asteroid glider (round 2, [docs/ROUND_2.md](docs/ROUND_2.md))
 
@@ -299,30 +304,22 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 * **Every weapon is a 3D model** in the hands, on the ground and in item frames, with a 16 x 16 pixel-art icon in
   slots. Remade: the **Fang
   Dagger** (an ivory fang with a rimed frost edge, an ice-crystal guard, a fur-wound grip), the **Monolith Wand** (a cage
-  of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires) and the
-  **Obsidian Shield** (it slams forward with its shockwave; round 3 brought back its high-resolution model). Screenshots:
-  `docs/screenshots/weapons_3d_*`.
+  of white-hot meteorite talons round a floating, four-eyed splinter of the Monolith; it kicks when it fires).
+  Screenshots: `docs/screenshots/weapons_3d_*`.
 
 ## Round 3 fixes ([docs/ROUND_2.md](docs/ROUND_2.md) section 8)
 
-* **The Obsidian Shield** is its old high-resolution model again: fitted obsidian plates with glowing crying-obsidian
-  seams in a riveted iron rim, a round gold-ringed boss with the Obolisk's eye (the iris glances about, the lid
-  blinks). It is vanilla's shield in size and layout, so held and blocking it fills the view exactly like vanilla's;
-  it still slams forward with its shockwave or when an axe knocks it down.
+* **The Obsidian Shield** got its old high-resolution model back (it has since been removed: the Monolith Bulwark,
+  made from a vanilla shield, carries its plates, eye, reflection and shockwave on).
 * **The Obolisk** is the old high-resolution one-eyed monolith, made a boss: massive shoulders and a crown bristling
   with crystals that burn violet, a ridge of crystal spines, a frowning brow over one big eye like a glowing violet gem,
   crying-obsidian veins, specks and tears glowing through it, thick clawed legs. It breathes and glares, treads heavily,
   rises with a rumble and rears high before it slams. Hitbox 1.8 x 3.6.
-* **The shield's icon** is redrawn at 32 x 32, detailed and our own, with **no black outline**: outlines are a darker
-  shade of the colour they border (`examples/src/weapon_icons.py`; `tests/test_winterworks_icons.py` fails on black or
-  near-black outline pixels).
-
-![The hotbar: the shield's 32 x 32 icon in the fourth slot](docs/screenshots/round3_fix_hotbar_icons_zoom.png)
+* **No black outlines** on our icons: outlines are a darker shade of the colour they border
+  (`examples/src/weapon_icons.py`; `tests/test_winterworks_icons.py` fails on black or near-black outline pixels).
 
 | | |
 |---|---|
-| ![The Obsidian Shield held](docs/screenshots/round3_fix_shield_first_person.png) | ![The shield's slam with its shockwave](docs/screenshots/round3_fix_shield_slam.png) |
-| ![Blocking with the Obsidian Shield](docs/screenshots/round3_fix_shield_blocking.png) | ![Blocking with vanilla's shield, for size](docs/screenshots/round3_fix_shield_blocking_vanilla.png) |
 | ![The Obolisk awake](docs/screenshots/round3_fix_obolisk_awake.png) | ![An Obolisk disguised as rock](docs/screenshots/round3_fix_obolisk_disguised.png) |
 | ![The Obolisk rears to slam](docs/screenshots/round3_fix_obolisk_slam_rear.png) | ![It rises with a blazing stare](docs/screenshots/round3_fix_obolisk_rise.png) |
 
@@ -336,12 +333,12 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
   arrows are blocked; flank it, or shatter it with an axe), and it punishes: punches, bashes, grabs and throws, and
   two-fisted slams that crack the floor with a flash and a shockwave. It keeps the
   Monolith Tower's door and the Obsidian Ruins, roams the Dead End, and joins the Monolith's second phase. It drops
-  Monolith Plates (a new Obsidian Shield recipe) and sometimes a Monolith Eye.
-* **The Monolith Bulwark** (Monolith Crest + Obsidian Shield + Monolith Plate in a smithing table): the Obsidian Shield
-  grown into a tower shield: its obsidian plates and round eye in a meteorite and gold rim with crystal studs, two
-  gauntlets gripping it, purple energy in the seams; alive in the hand (it looks about and blinks, clenches and glares
-  when raised, flashes and flexes when struck, bursts open on its shockwave, the energy surging each time); it blocks a
-  wider arc and its shockwave is stronger. The Obsidian Shield's eye glances and blinks and its seams breathe and surge.
+  Monolith Plates (the Bulwark's upgrade and repair) and sometimes a Monolith Eye.
+* **The Monolith Bulwark** (Monolith Crest + a vanilla shield + Monolith Plate in a smithing table): a tower shield of
+  obsidian plates and a round eye in a meteorite and gold rim with crystal studs, two gauntlets gripping it, purple
+  energy in the seams; alive in the hand (it looks about and blinks, clenches and glares when raised, flashes and flexes
+  when struck, bursts open on its shockwave, the energy surging each time); it throws half of every blocked hit back,
+  blocks a wider arc than a shield and its sneak-block shockwave hurls everything round you away.
 * **The Monolith** lost Medusa and the crown-bearers: one great obsidian serpent now coils round the pillar from the
   plinth to the crown, its head rearing among the cobras. The serpents attack: the **Cobra Strike** (on or near the
   pillar), the **Venom Spit** (across the arena) and, in the last phase, the **Coil Sweep** (off its ledges).
@@ -357,18 +354,18 @@ textures; blocks show their 3D models in slots; no icon has a black outline. See
 
 * **The Bulwark is earned from the boss**: the Monolith Crest, its smithing template, drops only from the Monolith
   (always one), no longer from the Brute.
-* **End Power** on every End item (End Glider, Monolith Wand, Obsidian Shield, Monolith Bulwark) instead of durability:
+* **End Power** on every End item (End Glider, Monolith Wand, Monolith Bulwark) instead of durability:
   a pulsing purple bar and an `End Power: n%` tooltip. Flight, casting, charging, blocking and shockwaves drain it. At 0
   the item **breaks into Depleted**: it stays in your inventory but does nothing, with a dim bar, a dark "Depleted"
   tooltip and a dulled slot. **Repair** it with its own material in an anvil, or click the material onto it: Obsidian
-  Shards (+25%) or Monolith Plates (+50%) for the shields, Enderfly Wings (+25%) for the glider, a Monolith Eye (full)
+  Shards (+25%) or Monolith Plates (+50%) for the Bulwark, Enderfly Wings (+25%) for the glider, a Monolith Eye (full)
   for the wand. **Recharge**: slowly in the End, **fast under an End Eclipse** (full in about 2 minutes), and an End
   Bulb adds a quarter; a Depleted item needs a repair first. Old worn items convert to the same share of power.
 * **Petrification looks like stone growing over you**: an obsidian crust spreads up the mob (or player) from the
   feet in about a second, the mob showing through the gaps until it closes, with glowing violet cracks and small
   crystal shards jutting out; when it ends it shatters into chips with a glassy crack.
 * **Weapons a little weaker** (about 10-20%): the wand's meteorite (12, a 16 s cooldown) and its petrification (8 s),
-  the Withered Javelin, the Fang Daggers, the shields' shockwaves and the Snowball Launcher.
+  the Withered Javelin, the Fang Daggers, the Bulwark's shockwave and the Snowball Launcher.
 
 ## The Withered Javelin
 
@@ -435,4 +432,4 @@ Screenshots taken by `runShowcase` (the real client, software-rendered):
 | ![Glowing torchflowers and pitcher plants](docs/screenshots/amber_plants_glow_close.png) | ![A mosquito burnt by a torchflower](docs/screenshots/amber_mosquito_torchflower_burning.png) |
 | ![A mosquito sipping Amberwood resin](docs/screenshots/amber_mosquito_resin.png) | ![A sniffer sneezing over crops](docs/screenshots/amber_sniffer_sneeze.png) |
 | ![The 3D weapons and their icons: Fang Daggers](docs/screenshots/weapons_3d_fang_dagger_first_person.png) | ![The Monolith Wand fires](docs/screenshots/weapons_3d_monolith_wand_fire.png) |
-| ![The Obsidian Shield](docs/screenshots/weapons_3d_obsidian_shield_third_person.png) | ![The Snowball Launcher firing](docs/screenshots/weapons_3d_snowball_launcher_firing.png) |
+| ![The Snowball Launcher firing](docs/screenshots/weapons_3d_snowball_launcher_firing.png) | |

@@ -4,7 +4,7 @@
     "item": "winterworks:monolith_crest"
   },
   "base": {
-    "item": "winterworks:obsidian_shield"
+    "item": "minecraft:shield"
   },
   "addition": {
     "item": "winterworks:monolith_plate"

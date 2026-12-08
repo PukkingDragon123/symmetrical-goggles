@@ -1352,8 +1352,7 @@ def items():
     item("monolith_eye", grid(*MONOLITH_EYE, name="monolith_eye"))
     void_rod_item()
     dragon_egg_items()
-    # (the Monolith Wand's and the Obsidian Shield's icons come with their 3D models: examples/src/monolith_wand.py and
-    # obsidian_shield.py)
+    # (the Monolith Wand's icon comes with its 3D model: examples/src/monolith_wand.py)
 
 
 # ====================================================================== the Chorus Cocoon (a block model, like cocoa)

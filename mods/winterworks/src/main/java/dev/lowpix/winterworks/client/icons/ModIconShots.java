@@ -1,7 +1,10 @@
 package dev.lowpix.winterworks.client.icons;
 
 import dev.lowpix.winterworks.Winterworks;
+import dev.lowpix.winterworks.hex.HexComponents;
 import dev.lowpix.winterworks.mixin.client.icons.CreativeScreenAccessor;
+import dev.lowpix.winterworks.endmob.EndBloomBlock;
+import dev.lowpix.winterworks.registry.EndBlocks;
 import dev.lowpix.winterworks.registry.EndEffects;
 import dev.lowpix.winterworks.registry.EndItems;
 import dev.lowpix.winterworks.registry.WWItems;
@@ -13,6 +16,7 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -21,8 +25,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
@@ -39,9 +45,12 @@ import net.minecraft.world.phys.Vec3;
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client
  * makes a flat creative world, shoots every page of every Winterworks creative tab, then opens chests holding each of our
  * icons beside its vanilla counterpart (ours, vanilla, ours, vanilla ...; the inventory below continues the pairs; the
- * weapons, shields and elixirs show their 3D models), saves screenshots/winterworks_modicons_*.png and quits (the
- * committed ones are docs/screenshots/icons32_*.png). GUI scale 2 (-Dwinterworks.modiconshots.gui=n), where a
- * 32 x 32 icon is drawn pixel for pixel; -Dwinterworks.modiconshots.pairs=ours:vanilla,... shoots only those pairs.
+ * weapons, the Bulwark and the elixirs show their 3D models), then the End Bulb close up (in the hand, dropped on End
+ * Stone between two End Blooms; shot "end_bulb", unless only some pairs are asked for), saves
+ * screenshots/winterworks_modicons_*.png and quits (the committed ones are docs/screenshots/icons_mc_*.png). GUI scale 3 (-Dwinterworks.modiconshots.gui=n), where each
+ * 16 x 16 icon pixel is 3 x 3 screen pixels; -Dwinterworks.modiconshots.pairs=ours:vanilla,... (ours=vanilla when the
+ * ids carry a namespace) shoots only those pairs. An id may end in "+n" (that many egg cracks), "@enchantment" (stored
+ * on a book: a curse or a sin shows our cursed books) or "#sin" / "#hidden" (a hexed book's tier).
  * Does nothing in normal play.
  */
 public final class ModIconShots {
@@ -49,15 +58,15 @@ public final class ModIconShots {
     private static final List<Runnable> PLAN = new ArrayList<>();
     private static final List<Integer> AT = new ArrayList<>();
     private static final BlockPos CHEST = new BlockPos(0, -60, 2);
-    /** Ours, then vanilla's counterpart ("+n" after an id: that many egg cracks). */
+    /** Ours, then vanilla's counterpart (the suffixes are in the class comment). */
     private static final String[][] PAIRS = {
-            // 2D icons (32 x 32) beside vanilla's
+            // 2D icons (16 x 16) beside vanilla's
             {"stew_of_eclipse", "beetroot_soup"}, {"end_bulb", "chorus_fruit"},
             {"polar_bear_fur", "rabbit_hide"}, {"fur_coat", "leather_chestplate"}, {"fur_hood", "leather_helmet"},
             {"fur_leggings", "leather_leggings"}, {"fur_boots", "leather_boots"},
-            {"iron_soul_bull_armor", "iron_horse_armor"}, {"golden_soul_bull_armor", "golden_horse_armor"},
-            {"diamond_soul_bull_armor", "diamond_horse_armor"},
-            {"hexed_book", "enchanted_book"}, {"cursed_book", "book"},
+            {"hexed_book", "enchanted_book"}, {"hexed_book#sin", "enchanted_book"},
+            {"hexed_book#hidden", "enchanted_book"}, {"minecraft:enchanted_book@minecraft:binding_curse", "enchanted_book"},
+            {"minecraft:enchanted_book@winterworks:greed", "enchanted_book"},
             {"wither_bone", "bone"}, {"mauler_fang", "pointed_dripstone"},
             {"amber_shard", "amethyst_shard"},
             {"obsidian_shard", "echo_shard"}, {"frost_crystal", "prismarine_crystals"}, {"icicle", "pointed_dripstone"},
@@ -67,7 +76,7 @@ public final class ModIconShots {
             {"amberwood_bloom", "torchflower"}, {"gilded_binding", "lead"}, {"withered_spearhead", "flint"},
             // 3D in the slot
             {"fang_dagger", "iron_sword"}, {"withered_javelin", "trident"}, {"monolith_wand", "blaze_rod"},
-            {"obsidian_shield", "shield"}, {"monolith_bulwark", "shield"},
+            {"monolith_bulwark", "shield"},
             {"snowball_launcher", "crossbow"}, {"end_glider", "elytra"}, {"soul_elixir", "honey_bottle"},
             {"elixir_of_greed", "potion"},
     };
@@ -88,7 +97,7 @@ public final class ModIconShots {
         });
         at(t += 10, () -> {
             Minecraft mc = Minecraft.getInstance();
-            mc.options.guiScale().set(Integer.getInteger("winterworks.modiconshots.gui", 2));
+            mc.options.guiScale().set(Integer.getInteger("winterworks.modiconshots.gui", 3));
             mc.resizeDisplay();
             for (String c : new String[]{"gamerule doDaylightCycle false", "gamerule doMobSpawning false", "time set 6000",
                     "weather clear", "tp @s 0.5 -60 0.5 0 10"}) {
@@ -105,13 +114,13 @@ public final class ModIconShots {
             String[] items = only.split(",");
             wanted = new String[items.length][];
             for (int i = 0; i < items.length; i++) {
-                wanted[i] = items[i].split(":");
+                wanted[i] = items[i].split(items[i].contains("=") ? "=" : ":");   // ours=vanilla when ids carry a namespace
             }
         }
         // our icons beside vanilla's: a chest (4 pairs a row) and the inventory below it (4 pairs a row)
         List<String[]> pairs = new ArrayList<>();
         for (String[] p : wanted) {
-            if (BuiltInRegistries.ITEM.containsKey(id(p[0].split("\\+")[0]))) {
+            if (BuiltInRegistries.ITEM.containsKey(id(p[0].split("[+@#]")[0]))) {
                 pairs.add(p);
             }
         }
@@ -127,7 +136,7 @@ public final class ModIconShots {
                     for (int i = 0; i < chunk.size(); i++) {
                         int row = i / 4, col = (i % 4) * 2;
                         for (int k = 0; k < 2; k++) {
-                            ItemStack s = stack(chunk.get(i)[k], k == 0);
+                            ItemStack s = stack(level, chunk.get(i)[k], k == 0);
                             int slot = row * 9 + col + k;
                             if (row < 3) {
                                 chest.setItem(slot, s);
@@ -147,7 +156,41 @@ public final class ModIconShots {
             at(t += 40, () -> shot("pairs_" + n));   // time for the chest and inventory to sync, even under load
         }
         at(t += 5, () -> Minecraft.getInstance().setScreen(null));
+        if (only.isEmpty() || only.contains("end_bulb")) {
+            t = endBulb(t);
+        }
         at(t += 5, () -> Minecraft.getInstance().stop());
+    }
+
+    /** The End Bulb close up: held, and dropped on End Stone between a closed and an open End Bloom (its plant). */
+    private static int endBulb(int t) {
+        at(t += 5, () -> {
+            cmd("gamerule randomTickSpeed 0");
+            server((level, player) -> {
+                if (level.getBlockEntity(CHEST) instanceof ChestBlockEntity chest) {
+                    chest.clearContent();   // or breaking the chest spills the last pairs over the scene
+                }
+                level.setBlock(CHEST, Blocks.AIR.defaultBlockState(), 3);
+                player.getInventory().clearContent();
+                player.getInventory().setItem(0, new ItemStack(EndItems.END_BULB));
+                for (int x = -2; x <= 3; x++) {
+                    for (int z = 1; z <= 4; z++) {
+                        level.setBlock(new BlockPos(x, -61, z), Blocks.END_STONE.defaultBlockState(), 3);
+                    }
+                }
+                level.setBlock(new BlockPos(-1, -60, 2), EndBlocks.END_BLOOM.defaultBlockState(), 3);
+                level.setBlock(new BlockPos(1, -60, 2), EndBlocks.END_BLOOM.defaultBlockState().setValue(EndBloomBlock.OPEN, true), 3);
+                ItemEntity drop = new ItemEntity(level, 0.5, -60.0, 1.5, new ItemStack(EndItems.END_BULB), 0, 0, 0);
+                drop.setPickUpDelay(Short.MAX_VALUE);   // never picked up
+                drop.setUnlimitedLifetime();
+                level.addFreshEntity(drop);
+            });
+            cmd("tp @s 0.5 -60 0.3 0 38");
+        });
+        at(t += 30, () -> Minecraft.getInstance().options.fov().set(50));   // the GUI stays: the hotbar and the hand
+        at(t += 10, () -> shot("end_bulb"));
+        at(t += 2, () -> Minecraft.getInstance().options.fov().set(70));
+        return t;
     }
 
     /** Open the creative inventory on a tab and shoot each page of it. */
@@ -199,13 +242,32 @@ public final class ModIconShots {
         return s.contains(":") ? ResourceLocation.parse(s) : Winterworks.id(s);
     }
 
-    /** An item stack: ours (default namespace winterworks) or vanilla's. */
-    private static ItemStack stack(String s, boolean ours) {
+    /**
+     * An item stack: ours (default namespace winterworks) or vanilla's. "+n" after an id: that many egg cracks;
+     * "@enchantment": a book storing that enchantment (a cursed book); "#sin" or "#hidden": a Hexed Book of that look.
+     */
+    private static ItemStack stack(ServerLevel level, String s, boolean ours) {
+        String hex = s.contains("#") ? s.substring(s.indexOf('#') + 1) : "";
+        s = s.contains("#") ? s.substring(0, s.indexOf('#')) : s;
+        String ench = s.contains("@") ? s.substring(s.indexOf('@') + 1) : "";
+        s = s.contains("@") ? s.substring(0, s.indexOf('@')) : s;
         String[] p = s.split("\\+");
         ResourceLocation key = ours ? id(p[0]) : ResourceLocation.parse(p[0]);
         ItemStack st = new ItemStack(BuiltInRegistries.ITEM.get(key));
         if (p.length > 1) {
             st.set(EndEffects.EGG_CRACKS, Integer.parseInt(p[1]));
+        }
+        if (!ench.isEmpty()) {
+            var holder = level.registryAccess().registryOrThrow(Registries.ENCHANTMENT)
+                    .getHolderOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse(ench)));
+            var book = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+            book.set(holder, 1);
+            st.set(DataComponents.STORED_ENCHANTMENTS, book.toImmutable());
+        }
+        if (hex.equals("sin")) {
+            st.set(HexComponents.HEX, new HexComponents.HexInfo(HexComponents.SIN, List.of()));
+        } else if (hex.equals("hidden")) {
+            st.set(HexComponents.HEX, new HexComponents.HexInfo(HexComponents.LESSER, List.of(Winterworks.id("cain"))));
         }
         return st;
     }

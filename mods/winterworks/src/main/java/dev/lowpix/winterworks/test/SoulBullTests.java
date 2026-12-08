@@ -22,6 +22,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.level.GameType;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -648,16 +649,26 @@ public class SoulBullTests implements FabricGameTest {
         b.mobInteract(p, InteractionHand.MAIN_HAND);
         h.assertTrue(p.getMainHandItem().getCount() == 1, "a full bull doesn't take it");
         h.assertTrue(SoulBull.isSoulBottle(new ItemStack(WWItems.SOUL_ELIXIR)), "the Soul Elixir is a soul bottle");
-        // its armour: its own, and vanilla horse armour, drawn with the matching texture
-        for (Item i : new Item[]{WWItems.IRON_SOUL_BULL_ARMOR, WWItems.GOLDEN_SOUL_BULL_ARMOR, WWItems.DIAMOND_SOUL_BULL_ARMOR,
-                Items.IRON_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR}) {
+        // its armour: vanilla horse armour, drawn with the matching texture
+        for (Item i : new Item[]{Items.IRON_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR}) {
             h.assertTrue(b.isBodyArmorItem(new ItemStack(i)), i + " fits it");
         }
         h.assertFalse(b.isBodyArmorItem(new ItemStack(Items.LEATHER_HORSE_ARMOR)), "no art for leather");
+        // the old Soul Bull armour items are gone: an old save's pieces load as the matching horse armour
+        for (String metal : new String[]{"iron", "golden", "diamond"}) {
+            net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+            tag.putString("id", "winterworks:" + metal + "_soul_bull_armor");
+            tag.putInt("count", 1);
+            ItemStack loaded = ItemStack.parseOptional(h.getLevel().registryAccess(), tag);
+            h.assertTrue(BuiltInRegistries.ITEM.getKey(loaded.getItem()).toString().equals("minecraft:" + metal + "_horse_armor"),
+                    "an old save's " + metal + " Soul Bull armour loads as horse armour, got " + loaded);
+        }
+        h.assertFalse(BuiltInRegistries.ITEM.keySet().contains(dev.lowpix.winterworks.Winterworks.id("diamond_soul_bull_armor")),
+                "the item itself is gone (only its alias is left)");
         double bare = b.getAttributeValue(Attributes.ARMOR);
-        b.setBodyArmorItem(new ItemStack(WWItems.DIAMOND_SOUL_BULL_ARMOR));
+        b.setBodyArmorItem(new ItemStack(Items.DIAMOND_HORSE_ARMOR));
         h.runAfterDelay(2, () -> {
-            h.assertTrue(b.getAttributeValue(Attributes.ARMOR) >= bare + 11 - 0.01, "diamond Soul Bull armour gives 11 armour ("
+            h.assertTrue(b.getAttributeValue(Attributes.ARMOR) >= bare + 11 - 0.01, "diamond horse armour gives it 11 armour ("
                     + b.getAttributeValue(Attributes.ARMOR) + ")");
             cleanup(h, p);
             h.succeed();

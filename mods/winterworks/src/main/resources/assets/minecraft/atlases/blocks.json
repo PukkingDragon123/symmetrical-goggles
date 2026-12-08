@@ -44,6 +44,30 @@
       }
     },
     {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/enchanted_book"
+      ],
+      "palette_key": "winterworks:palette/icons/book_key",
+      "permutations": {
+        "winterworks_cursed_book": "winterworks:palette/icons/book_cursed_book",
+        "winterworks_cursed_book_sin": "winterworks:palette/icons/book_cursed_book_sin",
+        "winterworks_hexed_book": "winterworks:palette/icons/book_hexed_book",
+        "winterworks_hexed_book_sin": "winterworks:palette/icons/book_hexed_book_sin",
+        "winterworks_hexed_book_hidden": "winterworks:palette/icons/book_hexed_book_hidden"
+      }
+    },
+    {
+      "type": "paletted_permutations",
+      "textures": [
+        "minecraft:item/bone"
+      ],
+      "palette_key": "winterworks:palette/icons/bone_key",
+      "permutations": {
+        "winterworks_withered": "winterworks:palette/icons/bone_withered"
+      }
+    },
+    {
       "type": "winterworks:overlay",
       "sprites": {
         "winterworks:block/dragon_egg_cracked_1": [

@@ -270,7 +270,7 @@ final class SoulBullShots {
         at(t += 5, () -> Minecraft.getInstance().stop());
     }
 
-    /** The three Soul Bull armours worn (front and back three-quarter views), their icons, and the rise text. */
+    /** The three horse armours worn (front and back three-quarter views), their icons, and the rise text. */
     private static void armorPlan() {
         int t = 40;
         at(t, () -> {
@@ -288,8 +288,7 @@ final class SoulBullShots {
         at(t += 80, () -> nether(SoulBullShots::buildRoom));
         at(t += 20, () -> cmd("fillbiome -24 80 -24 24 120 24 minecraft:soul_sand_valley"));
         at(t += 20, () -> nether(level -> {
-            net.minecraft.world.item.Item[] armour = {dev.lowpix.winterworks.registry.WWItems.IRON_SOUL_BULL_ARMOR,
-                    dev.lowpix.winterworks.registry.WWItems.GOLDEN_SOUL_BULL_ARMOR, dev.lowpix.winterworks.registry.WWItems.DIAMOND_SOUL_BULL_ARMOR};
+            net.minecraft.world.item.Item[] armour = {Items.IRON_HORSE_ARMOR, Items.GOLDEN_HORSE_ARMOR, Items.DIAMOND_HORSE_ARMOR};
             ServerPlayer sp = player(level);
             for (int i = 0; i < 3; i++) {
                 SoulBull b = bull(level, -4.0 + i * 4.0, 2.0 - i * 1.5, 0f);
@@ -311,8 +310,8 @@ final class SoulBullShots {
             cmd("gamemode creative");
             cmd("tp @s 0.5 90 -6.5 0 25");
             cmd("clear @s");
-            for (String i : new String[]{"winterworks:iron_soul_bull_armor", "winterworks:golden_soul_bull_armor",
-                    "winterworks:diamond_soul_bull_armor", "winterworks:soul_elixir", "winterworks:elixir_bottle", "minecraft:saddle"}) {
+            for (String i : new String[]{"minecraft:iron_horse_armor", "minecraft:golden_horse_armor",
+                    "minecraft:diamond_horse_armor", "winterworks:soul_elixir", "winterworks:elixir_bottle", "minecraft:saddle"}) {
                 cmd("give @s " + i);
             }
         });
@@ -324,7 +323,7 @@ final class SoulBullShots {
         at(t += 10, () -> shot("armor_v2_hotbar"));
         at(t += 2, () -> nether(level -> {
             List<SoulBull> bulls = level.getEntitiesOfClass(SoulBull.class, new AABB(-10, 85, -10, 10, 100, 10));
-            bulls.stream().filter(b -> b.getBodyArmorItem().is(dev.lowpix.winterworks.registry.WWItems.DIAMOND_SOUL_BULL_ARMOR))
+            bulls.stream().filter(b -> b.getBodyArmorItem().is(Items.DIAMOND_HORSE_ARMOR))
                     .findFirst().ifPresent(b -> b.openCustomInventoryScreen(player(level)));
         }));
         at(t += 20, () -> shot("armor_v2_inventory"));

@@ -42,8 +42,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Dev-only screenshots of the round 3 fixes (docs/ROUND_2.md section 8): with -Dwinterworks.round3shots=true (e.g. in
  * JAVA_TOOL_OPTIONS for ./gradlew runClient under xvfb-run) the client makes a flat world and saves
- * screenshots/round3_fix_*.png, then quits: the weapons' hotbar icons; the high-resolution Obsidian Shield held, blocking
- * (and vanilla's shield blocking, for size), slamming with its shockwave and from the front; then out in the End the
+ * screenshots/round3_fix_*.png, then quits: the weapons' hotbar icons; the Monolith Bulwark held, blocking
+ * (and vanilla's shield blocking, for size), bursting with its shockwave and from the front; then out in the End the
  * Obolisk disguised as a rock, awake, rearing to slam and rising (only these with -Dwinterworks.round3shots.only=obolisk).
  * Each step waits its ticks and a few rendered frames, and a camera move waits until the player is there, so a slow
  * software-GL client keeps up.
@@ -124,12 +124,12 @@ final class Round3Shots {
         at(t += 5, () -> Minecraft.getInstance().stop());
     }
 
-    /** The hotbar icons and the Obsidian Shield in first and third person; returns the plan's tick after them. */
+    /** The hotbar icons and the Monolith Bulwark in first and third person; returns the plan's tick after them. */
     private static int shield(int t) {
         at(t += 10, () -> server((level, p) -> {
             p.getInventory().clearContent();
             ItemStack[] bar = {new ItemStack(WWItems.FANG_DAGGER), new ItemStack(WWItems.WITHERED_JAVELIN), new ItemStack(EndItems.MONOLITH_WAND),
-                    new ItemStack(EndItems.OBSIDIAN_SHIELD), new ItemStack(WWItems.SNOWBALL_LAUNCHER),
+                    new ItemStack(EndItems.MONOLITH_BULWARK), new ItemStack(WWItems.SNOWBALL_LAUNCHER),
                     new ItemStack(Items.SHIELD), new ItemStack(Items.TRIDENT), new ItemStack(Items.BLAZE_ROD)};
             for (int i = 0; i < bar.length; i++) {
                 p.getInventory().setItem(i, bar[i]);
@@ -145,7 +145,7 @@ final class Round3Shots {
             camera(CameraType.FIRST_PERSON);
             look(0f, 8f);
         });
-        // the Obsidian Shield: held, blocking, vanilla's shield blocking (the same size on screen), the slam
+        // the Monolith Bulwark: held, blocking, vanilla's shield blocking (for size), the shockwave's burst
         at(t += 20, () -> shot("shield_first_person"));
         at(t += 2, () -> Minecraft.getInstance().options.keyUse.setDown(true));
         at(t += 12, () -> shot("shield_blocking"));
@@ -156,7 +156,7 @@ final class Round3Shots {
         at(t += 1, Round3Shots::release);
         at(t += 2, () -> select(SHIELD_SLOT));
         at(t += 10, () -> cmd("tick rate 5"));
-        at(t += 2, () -> Minecraft.getInstance().options.keyShift.setDown(true));   // sneak + use: the shockwave and its slam
+        at(t += 2, () -> Minecraft.getInstance().options.keyShift.setDown(true));   // sneak + use: the shockwave and its burst
         at(t += 2, () -> KeyMapping.click(Minecraft.getInstance().options.keyUse.getDefaultKey()));
         at(t += 2, () -> shot("shield_slam"));
         at(t += 2, () -> {

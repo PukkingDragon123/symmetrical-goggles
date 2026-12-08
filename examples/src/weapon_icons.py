@@ -2,7 +2,7 @@
 in the hands and a flat icon in slots, the vanilla trident approach): 16 x 16, or 32 x 32 for the detailed ones
 (section 8: higher resolution, more detail, original, never Minecraft's icons copied).
 
-Used by monolith_wand.py and obsidian_shield.py (both in this folder). An icon is
+Used by monolith_wand.py and monolith_bulwark.py (both in this folder). An icon is
 a hand-drawn grid, one character per pixel ('.' empty), and a key from characters to colours. Light from the top left,
 no anti-aliasing.
 
@@ -117,20 +117,20 @@ def dark_edges(im, limit=NEAR_BLACK):
     return out
 
 
-def owned_by_icons32(name):
+def owned_by_icons16(name):
     import sys
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import winterworks_icons32
-    return name in winterworks_icons32.ICONS
+    import winterworks_icons16
+    return name in winterworks_icons16.ICONS
 
 
 def save(im, name, item_dir=ITEM_DIR, preview=None, background=(139, 139, 139, 255)):
     """Writes textures/item/<name>.png (and a 256 px preview on a slot-grey ground into `preview`, if given); returns the
-    path. An icon examples/src/winterworks_icons32.py owns (the 32 x 32 icons in Mojang's item style) is not written: the
+    path. An icon examples/src/winterworks_icons16.py owns (the 16 x 16 icons in Mojang's item style) is not written: the
     older 32 x 32 drawings stay previews."""
     path = os.path.join(item_dir, name + ".png")
-    if item_dir == ITEM_DIR and owned_by_icons32(name):
-        print("skipped (winterworks_icons32.py draws it):", name)
+    if item_dir == ITEM_DIR and owned_by_icons16(name):
+        print("skipped (winterworks_icons16.py draws it):", name)
     else:
         os.makedirs(item_dir, exist_ok=True)
         im.save(path)

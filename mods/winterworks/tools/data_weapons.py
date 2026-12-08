@@ -6,12 +6,12 @@ three-quarters and sized to fill the slot, in the GUI (client.weapons.WeaponIcon
 
 * `<name>.json`: `builtin/entity` with the display transforms that hold the 3D model, lit from the side in the GUI like
   a block (`gui_light: side`). Their `gui` transform is the identity: the renderer turns and fits the model itself.
-* `<name>_icon.json`: the flat 32 x 32 icon (`item/generated`, or `item/handheld` for the long ones), only the slot's
+* `<name>_icon.json`: the flat 16 x 16 icon (`item/generated`, or `item/handheld` for the long ones), only the slot's
   fallback while a 3D export is missing; its texture is also the item's particle.
 
-The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Obsidian Shield, the Monolith Bulwark and
-the Snowball Launcher. The End Glider is gear, not a weapon (data_end_gear.py). The flat icons are 32 x 32
-(examples/src/winterworks_icons32.py); the javelin's Soul Heat shows on its 3D model. Charged in third person it is laid
+The weapons: the Fang Dagger, the Withered Javelin, the Monolith Wand, the Monolith Bulwark and
+the Snowball Launcher. The End Glider is gear, not a weapon (data_end_gear.py). The flat icons are 16 x 16
+(examples/src/winterworks_icons16.py); the javelin's Soul Heat shows on its 3D model. Charged in third person it is laid
 over the shoulder, point forward (the `winterworks:throwing` override, as vanilla's trident_throwing).
 """
 import os
@@ -61,7 +61,7 @@ SPEAR_THROWING = dict(SPEAR, **{
     "thirdperson_righthand": disp((0, 90, 180), (0, 0, 1), 1), "thirdperson_lefthand": disp((0, 90, 180), (0, 0, 1), 1),
 })
 
-# The Obsidian Shield: vanilla shield.json and shield_blocking.json (the model is authored on the vanilla shield's layout)
+# Vanilla shield.json and shield_blocking.json (the Bulwark's model is authored on the vanilla shield's layout)
 SHIELD = {
     "gui": IDENTITY,
     "thirdperson_righthand": disp((0, 90, 0), (10, 6, -4), 1),
@@ -78,7 +78,7 @@ SHIELD_BLOCKING = dict(SHIELD, **{
     "firstperson_lefthand": disp((0, 180, -5), (5, 5, -11), 1.25),
 })
 
-# The Monolith Bulwark: the Obsidian Shield's layout, a tower shield (drawn at about vanilla-shield size in first
+# The Monolith Bulwark: the vanilla shield's layout, a tower shield (drawn at about vanilla-shield size in first
 # person, so it doesn't fill the view)
 BULWARK = dict(SHIELD, **{
     "firstperson_righthand": disp((0, 180, 5), (-12, -1, -10), 0.75),
@@ -108,7 +108,6 @@ WEAPONS = {
     "fang_dagger": ("item/fang_dagger", "minecraft:item/handheld", handheld(6.0)),
     "withered_javelin": ("item/withered_javelin_icon", "minecraft:item/handheld", SPEAR),
     "monolith_wand": ("item/monolith_wand_icon", "minecraft:item/handheld", handheld(3.2)),
-    "obsidian_shield": ("item/obsidian_shield_icon", "minecraft:item/generated", SHIELD),
     "monolith_bulwark": ("item/monolith_bulwark_icon", "minecraft:item/generated", BULWARK),
     "snowball_launcher": ("item/snowball_launcher", "minecraft:item/generated", LAUNCHER),
 }
@@ -120,7 +119,7 @@ def item_models(ctx):
     for name, (icon, parent, display) in WEAPONS.items():
         model = {"parent": "minecraft:builtin/entity", "gui_light": "side",
                  "textures": {"particle": f"{M}:{icon}"}, "display": display}
-        if name in ("obsidian_shield", "monolith_bulwark"):
+        if name == "monolith_bulwark":
             model["overrides"] = [{"predicate": {"minecraft:blocking": 1}, "model": f"{M}:item/{name}_blocking"}]
         if name == "withered_javelin":
             model["overrides"] = [{"predicate": {f"{M}:throwing": 1}, "model": f"{M}:item/withered_javelin_throwing"}]
@@ -129,9 +128,6 @@ def item_models(ctx):
     ctx.write(os.path.join(models, "withered_javelin_throwing.json"), {
         "parent": "minecraft:builtin/entity", "gui_light": "side",
         "textures": {"particle": f"{M}:item/withered_javelin_icon"}, "display": SPEAR_THROWING})
-    ctx.write(os.path.join(models, "obsidian_shield_blocking.json"), {
-        "parent": "minecraft:builtin/entity", "gui_light": "side",
-        "textures": {"particle": f"{M}:item/obsidian_shield_icon"}, "display": SHIELD_BLOCKING})
     ctx.write(os.path.join(models, "monolith_bulwark_blocking.json"), {
         "parent": "minecraft:builtin/entity", "gui_light": "side",
         "textures": {"particle": f"{M}:item/monolith_bulwark_icon"}, "display": BULWARK_BLOCKING})

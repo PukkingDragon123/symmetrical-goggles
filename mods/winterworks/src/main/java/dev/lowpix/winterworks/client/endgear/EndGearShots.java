@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Dev-only screenshots of the gear: with -Dwinterworks.endgearshots=true (e.g. in JAVA_TOOL_OPTIONS for ./gradlew
- * runClient under xvfb-run) the client makes a flat world and shoots the 3D items in the hotbar, the Obsidian Shield
+ * runClient under xvfb-run) the client makes a flat world and shoots the 3D items in the hotbar, the Monolith Bulwark
  * blocking, the Monolith Wand petrifying a zombie (and a petrified player), the End Glider overhead in flight (cruise and
  * boost, logging the client's and the server's speed every tick so the steering can be checked for smoothness), and a
  * baby and a saddled, armoured teen Dragonling; saves screenshots/winterworks_endgear_*.png and quits.
@@ -73,7 +73,7 @@ final class EndGearShots {
         // ---- the 3D items in the hotbar
         at(t += 10, () -> server((level, p) -> {
             p.getInventory().clearContent();
-            p.getInventory().setItem(0, new ItemStack(EndItems.OBSIDIAN_SHIELD));
+            p.getInventory().setItem(0, new ItemStack(EndItems.MONOLITH_BULWARK));
             p.getInventory().setItem(1, new ItemStack(EndItems.MONOLITH_WAND));
             p.getInventory().setItem(2, new ItemStack(EndItems.END_GLIDER));
             ItemStack e1 = new ItemStack(Items.DRAGON_EGG);
@@ -101,7 +101,7 @@ final class EndGearShots {
 
         // ---- the shield blocking, seen from the front
         // ... next to a vanilla shield, for the pose
-        at(t += 5, () -> server((level, p) -> p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.OBSIDIAN_SHIELD))));
+        at(t += 5, () -> server((level, p) -> p.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(EndItems.MONOLITH_BULWARK))));
         at(t += 2, () -> select(8));
         at(t += 5, () -> {
             camera(CameraType.THIRD_PERSON_FRONT);

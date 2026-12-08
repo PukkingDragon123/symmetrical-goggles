@@ -315,7 +315,7 @@ for _kind in KINDS:
 
 
 def write_all():
-    """Nothing of the icons any more: winterworks_icons32.py draws the elixirs' 32 x 32 particles (their slots show the
+    """Nothing of the icons any more: winterworks_icons16.py draws the elixirs' 16 x 16 particles (their slots show the
     3D flasks); these 32 x 32 drawings stay for the hex previews."""
     from winterworks_vanilla_icons import OWNED
     for rel, im in OUT.items():

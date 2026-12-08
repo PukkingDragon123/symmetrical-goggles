@@ -78,8 +78,8 @@ public final class EndSounds {
     public static final SoundEvent GLIDER_COOLED = reg("item.end_glider.cooled");
     public static final SoundEvent GLIDER_EMPTY = reg("item.end_glider.empty");
     public static final SoundEvent GLIDER_RECHARGE = reg("item.end_glider.recharge");
-    public static final SoundEvent SHIELD_REFLECT = reg("item.obsidian_shield.reflect");
-    public static final SoundEvent SHIELD_SHOCKWAVE = reg("item.obsidian_shield.shockwave");
+    public static final SoundEvent SHIELD_REFLECT = reg("item.monolith_bulwark.reflect");
+    public static final SoundEvent SHIELD_SHOCKWAVE = reg("item.monolith_bulwark.shockwave");
     public static final SoundEvent WAND_PETRIFY = reg("item.monolith_wand.petrify");
     // the Monolith Wand's charge and meteor (docs/END_UPDATE.md section 17)
     public static final SoundEvent WAND_CHARGE = reg("item.monolith_wand.charge");

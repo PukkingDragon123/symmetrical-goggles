@@ -135,10 +135,7 @@ public final class WWItems {
             new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final Item SOUL_BULL_SPAWN_EGG = reg("soul_bull_spawn_egg",
             new SpawnEggItem(WWEntities.SOUL_BULL, 0x62606E, 0x46D2F2, new Item.Properties()));
-    /** Soul Bull armour (riveted horse-armour plates cut to its bones; vanilla horse armour fits it too): armour 5, 7, 11. */
-    public static final Item IRON_SOUL_BULL_ARMOR = reg("iron_soul_bull_armor", soulBullArmor("iron", 5, Rarity.COMMON));
-    public static final Item GOLDEN_SOUL_BULL_ARMOR = reg("golden_soul_bull_armor", soulBullArmor("golden", 7, Rarity.COMMON));
-    public static final Item DIAMOND_SOUL_BULL_ARMOR = reg("diamond_soul_bull_armor", soulBullArmor("diamond", 11, Rarity.UNCOMMON));
+    // (the Soul Bull wears vanilla horse armour; the old Soul Bull armour items load as it: soulbull.SoulBullFeature)
 
     // ---- 0.4 fixes: Nether (docs/FIXES_0_4.md "Piglins, hoglins and the Withered Commander"; creative tab entries: nether.NetherFeature)
     /** The Withered Javelin (docs/FIXES_0_4.md "The Withered Javelin"); old saves' `netherite_spear` loads as this. */
@@ -229,15 +226,6 @@ public final class WWItems {
     /** A plain block item named after its block. */
     private static Item block(net.minecraft.world.level.block.Block b) {
         return reg(BuiltInRegistries.BLOCK.getKey(b).getPath(), new BlockItem(b, new Item.Properties()));
-    }
-
-    private static Item soulBullArmor(String metal, double armor, Rarity rarity) {
-        var mods = net.minecraft.world.item.component.ItemAttributeModifiers.builder()
-                .add(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR, new net.minecraft.world.entity.ai.attributes.AttributeModifier(
-                        Winterworks.id("soul_bull_armor." + metal), armor, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE),
-                        net.minecraft.world.entity.EquipmentSlotGroup.BODY)
-                .build();
-        return new Item(new Item.Properties().stacksTo(1).rarity(rarity).attributes(mods));
     }
 
     private static Item reg(String name, Item item) {

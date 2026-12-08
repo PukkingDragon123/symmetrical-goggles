@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "winterworks:item/hexed_book_hidden"
+    "layer0": "minecraft:item/enchanted_book_winterworks_hexed_book_hidden",
+    "layer1": "winterworks:item/icon_marks/hexed_book_hidden"
   }
 }

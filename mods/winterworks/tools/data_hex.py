@@ -119,18 +119,11 @@ def run(ctx):
             "firstperson_lefthand": {"rotation": [0, 90, -25], "translation": [1.13, 3.2, 1.13], "scale": [0.68] * 3},
             "head": {"rotation": [0, 180, 0], "translation": [0, 13, 7], "scale": [1, 1, 1]},
         }})
-    # Hexed Books: winterworks:hex_tier is 0 lesser, 0.5 sin, 1 hidden (client.hex.HexClient)
-    for tier in ("sin", "hidden"):
-        item_model(f"hexed_book_{tier}", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/hexed_book_{tier}"}})
-    item_model("hexed_book", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/hexed_book_lesser"},
-                              "overrides": [{"predicate": {f"{M}:hex_tier": 0.5}, "model": f"{M}:item/hexed_book_sin"},
-                                            {"predicate": {f"{M}:hex_tier": 1.0}, "model": f"{M}:item/hexed_book_hidden"}]})
-    # ---- 0.4 fixes: hexes. Cursed books: vanilla's enchanted book model gets overrides to these at load time
-    # (client.hex.CursedBooks, property winterworks:cursed: 0.5 a curse, 1 a sin)
-    for name in ("cursed_book", "cursed_book_sin"):
-        item_model(name, {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/{name}"}})
-    # the Wither Bone (registered with the shared 0.4 pieces; it brews the Potion of Decay): its plain item model
-    item_model("wither_bone", {"parent": "minecraft:item/generated", "textures": {"layer0": f"{M}:item/wither_bone"}})
+    # The Hexed Books (winterworks:hex_tier: 0 lesser, 0.5 sin, 1 hidden; client.hex.HexClient), the cursed books
+    # (vanilla's enchanted book model gets overrides to cursed_book and cursed_book_sin at load time: client.hex.CursedBooks,
+    # property winterworks:cursed: 0.5 a curse, 1 a sin) and the Wither Bone are vanilla's enchanted book and bone
+    # recoloured as the atlas is built, with an emblem of ours on top: their item models are written by tools/data_icons.py
+    # (examples/src/winterworks_vanilla_icons.py).
 
     # ---------------------------------------------------------------------------------------- recipes
     ctx.shaped("elixir_bottle", [" G ", "GBG", " G "], {"G": "minecraft:gold_ingot", "B": "minecraft:glass_bottle"},
