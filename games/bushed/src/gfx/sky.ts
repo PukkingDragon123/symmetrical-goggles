@@ -383,7 +383,7 @@ export class Sky {
     const sc = this.sun.shadow.camera;
     if (sc.left !== -S) { sc.left = -S; sc.right = S; sc.top = S; sc.bottom = -S; sc.updateProjectionMatrix(); }
     const texel = (2 * S) / this.sun.shadow.mapSize.x;
-    if (!look.pixelArt) this.sun.shadow.normalBias = Math.max(0.03, texel * 1.5); // r10-look (GG: with the texel)
+    if (!look.pixelArt) this.sun.shadow.normalBias = Math.max(0.03, texel * 2.0); // r10-look (GG: with the texel)
     const f = this.tmpF.copy(focus);
     if (!look.pixelArt && SHADOW_LEAN.lengthSq() > 0.5) f.addScaledVector(SHADOW_LEAN, S * 0.35); // r10-look
     const lq = this.tmpQ.setFromUnitVectors(this.zAxis, this.tmpV.copy(this.lightDir).negate());
