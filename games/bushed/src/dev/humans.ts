@@ -7,6 +7,7 @@
 //             arms=1 (FP arms), action=<arms action>, held=<kind>, shot=1 (sets window.__ready when settled)
 import * as THREE from 'three';
 import { buildHuman, makeLook, variant, LOOK_IDS, NPC_ANIMS } from '../humans';
+import { CAST, castLook } from '../humans/cast'; // r11-humans: ?look=gerard,odile (the cast's ids too)
 import type { HumanModel, NpcAnim, LookId } from '../humans';
 import { FPArms, fitTool } from '../player/arms';
 import type { HeldKind, ArmsAction, ArmsInput } from '../player/arms';
@@ -203,7 +204,7 @@ function runLineup() {
   const ids: LookId[] = single ? single.split(',') as LookId[] : LOOK_IDS;
   const people: HumanModel[] = [];
   const t0 = performance.now();
-  for (const id of ids) people.push(buildHuman(makeLook(id), { lazy: false }));
+  for (const id of ids) people.push(buildHuman(CAST[id] && !LOOK_IDS.includes(id) ? castLook(id) : makeLook(id), { lazy: false })); // r11-humans
   if (Q.get('variants') === '1') for (const [id, sd] of [['hunter', 7], ['player', 11], ['camper', 23], ['oldLogger', 31]] as [LookId, number][]) people.push(buildHuman(variant(makeLook(id), sd), { lazy: false }));
   const buildMs = performance.now() - t0;
   const spacing = 0.95;
