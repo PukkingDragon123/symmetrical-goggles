@@ -101,7 +101,7 @@ public class FalconersGloveRenderer implements BuiltinItemRendererRegistry.Dynam
         pose.pushPose();
         pose.translate(at.x, at.y, at.z);
         pose.mulPose(Axis.YP.rotationDegrees(left ? 50f : -50f));
-        pose.scale(0.85f, 0.85f, 0.85f);
+        pose.scale(0.72f, 0.72f, 0.72f);
         EagleRenderer.drawOnArm(eagle, partial, pose, buffers, light);
         pose.popPose();
         eagle.yHeadRot = hy;

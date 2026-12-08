@@ -1,136 +1,112 @@
 {
   "name": "Eagle",
-  "parts": 77,
-  "instances": 77,
-  "faces": 273,
-  "triangles": 546,
-  "vertices_flat": 1092,
-  "vertices_unique": 428,
+  "parts": 65,
+  "instances": 65,
+  "faces": 241,
+  "triangles": 482,
+  "vertices_flat": 964,
+  "vertices_unique": 372,
   "atlas": [
     128,
     256
   ],
-  "atlas_fill": 0.528,
+  "atlas_fill": 0.723,
   "texel_density": 2.0,
-  "colors_used": 46,
+  "colors_used": 40,
   "palette": {
     "brown": [
-      "#140c0d",
-      "#21130f",
-      "#2f1b13",
-      "#3e2418",
-      "#4f2f1d",
-      "#623b23",
-      "#774a2a",
-      "#8c5a32",
-      "#a26d3e"
+      "#1f1417",
+      "#2c1b1c",
+      "#3b2420",
+      "#4e3025",
+      "#633d2b",
+      "#7a4d33",
+      "#93613e",
+      "#ad7a4e"
     ],
     "white": [
-      "#45414b",
-      "#5d5965",
-      "#78747f",
-      "#94909a",
-      "#afacb4",
-      "#c8c5cb",
-      "#dcd9da",
-      "#ebe8e3",
-      "#f7f5ee"
+      "#8b8794",
+      "#a6a2ad",
+      "#c0bcc2",
+      "#d7d3d2",
+      "#e8e5df",
+      "#f4f2ec",
+      "#fbf9f2",
+      "#fffefa"
     ],
     "quill": [
-      "#0e0b0e",
-      "#171316",
-      "#211b1f",
-      "#2d2529",
-      "#3a3035",
-      "#493d42",
-      "#5a4d52",
-      "#6e6065"
-    ],
-    "bar": [
-      "#29282e",
-      "#38373f",
-      "#4a4952",
-      "#5e5d67",
-      "#74737d",
-      "#8c8b94"
-    ],
-    "bill": [
-      "#6a3606",
-      "#8e4f08",
-      "#b16c0c",
-      "#cd8a12",
-      "#e3a81e",
-      "#f1c234",
-      "#f9d95c",
-      "#fdec98"
+      "#0e0a0d",
+      "#171114",
+      "#211819",
+      "#2c2120",
+      "#3a2c28",
+      "#4b3a33",
+      "#5f4b40",
+      "#7a6352"
     ],
     "yellow": [
-      "#5a3a07",
-      "#7d540a",
-      "#a2700e",
-      "#c38e15",
-      "#dcab26",
-      "#ecc546",
-      "#f6dc7c",
-      "#fcefb5"
+      "#5c2c0d",
+      "#87420e",
+      "#b2620f",
+      "#d48717",
+      "#eaaa27",
+      "#f5c840",
+      "#fbe07a",
+      "#fff3c2"
     ],
     "talon": [
-      "#121217",
-      "#1d1d24",
-      "#2a2a33",
-      "#393943",
-      "#4b4b56",
-      "#60606b",
-      "#787883"
+      "#0b0a0e",
+      "#141319",
+      "#1e1d25",
+      "#2b2a34",
+      "#3f3e4a",
+      "#64636f"
     ],
     "eye": [
-      "#4b3b12",
-      "#6c5819",
-      "#8f7a25",
-      "#b39d3b",
-      "#d2bf5c",
-      "#e8d985",
-      "#f5ecb6"
+      "#7c5a17",
+      "#a8862a",
+      "#cfb145",
+      "#e6d275",
+      "#f6ebb3"
     ],
     "ink": [
-      "#0b0708",
-      "#1a1112",
-      "#f4e6c8"
+      "#0c080a",
+      "#1c1417",
+      "#2d2226"
     ],
     "down": [
-      "#5d5a66",
-      "#76737f",
-      "#8f8c98",
-      "#a9a7b1",
-      "#c3c1c9",
-      "#d9d8de",
-      "#ebeaef",
-      "#f8f8fa"
+      "#545160",
+      "#696675",
+      "#7f7c8a",
+      "#9693a0",
+      "#adabb6",
+      "#c5c3cc",
+      "#dcdae1",
+      "#f1f0f4"
     ],
     "chickbill": [
-      "#17161b",
-      "#25232a",
-      "#36343c",
-      "#4a4851",
-      "#615f68",
-      "#7a7881"
+      "#141216",
+      "#201d24",
+      "#2f2c35",
+      "#433f4a",
+      "#5f5a67"
     ]
   },
   "bounds": {
     "min": [
-      -24.625,
-      -0.0,
-      -14.767
+      -30.784,
+      0.0,
+      -18.5
     ],
     "max": [
-      24.625,
-      16.204,
-      14.259
+      30.784,
+      19.471,
+      19.5
     ],
     "size": [
-      49.25,
-      16.204,
-      29.027
+      61.568,
+      19.47,
+      38.0
     ]
   },
   "warnings": [],
@@ -146,7 +122,8 @@
     "sit": 4.0,
     "perch_arm": 4.0,
     "screech": 1.2,
-    "feed": 1.6
+    "feed": 1.6,
+    "mantle": 2.4
   },
   "joints": [
     "body",
@@ -155,21 +132,15 @@
     "mantle",
     "rump",
     "vent",
-    "belly",
     "neck",
     "head",
     "brow",
     "cere",
     "beak",
-    "beak_mid",
     "beak_hook",
     "jaw",
-    "gape_l",
     "eye_l",
-    "gape_r",
     "eye_r",
-    "hackles",
-    "hackles_low",
     "tail",
     "tail_cov",
     "tail_c",
@@ -180,7 +151,6 @@
     "sec_l",
     "hand_l",
     "hcov_l",
-    "alula_l",
     "prim_l0",
     "prim_l1",
     "prim_l2",
@@ -192,7 +162,6 @@
     "sec_r",
     "hand_r",
     "hcov_r",
-    "alula_r",
     "prim_r0",
     "prim_r1",
     "prim_r2",
@@ -200,8 +169,6 @@
     "prim_r4",
     "prim_r5",
     "thigh_l",
-    "trouser_l",
-    "trouser_f_l",
     "shank_l",
     "foot_l",
     "toe_l0",
@@ -213,8 +180,6 @@
     "hallux_l",
     "talon_l3",
     "thigh_r",
-    "trouser_r",
-    "trouser_f_r",
     "shank_r",
     "foot_r",
     "toe_r0",
@@ -248,6 +213,7 @@
     "eagle_sit.gif": "examples/output/eagle_sit.gif",
     "eagle_perch_arm.gif": "examples/output/eagle_perch_arm.gif",
     "eagle_screech.gif": "examples/output/eagle_screech.gif",
-    "eagle_feed.gif": "examples/output/eagle_feed.gif"
+    "eagle_feed.gif": "examples/output/eagle_feed.gif",
+    "eagle_mantle.gif": "examples/output/eagle_mantle.gif"
   }
 }

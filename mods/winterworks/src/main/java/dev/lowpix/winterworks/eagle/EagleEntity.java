@@ -95,11 +95,12 @@ public class EagleEntity extends TamableAnimal {
     private static final EntityDataAccessor<Byte> DATA_ARM = SynchedEntityData.defineId(EagleEntity.class, EntityDataSerializers.BYTE);
     private static final EntityDataAccessor<ItemStack> DATA_CARRY = SynchedEntityData.defineId(EagleEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> DATA_CRYING = SynchedEntityData.defineId(EagleEntity.class, EntityDataSerializers.BOOLEAN);
-    public static final byte EVENT_STRIKE = 70, EVENT_FEED = 71, EVENT_SCREECH = 72, EVENT_EAT = 73;
+    public static final byte EVENT_STRIKE = 70, EVENT_FEED = 71, EVENT_SCREECH = 72, EVENT_EAT = 73, EVENT_MANTLE = 74;
 
     // ------------------------------------------------------------------------------------------------ client animation
     public final AnimationState idleState = new AnimationState(), preenState = new AnimationState(),
             strikeState = new AnimationState(), feedState = new AnimationState(), screechState = new AnimationState(),
+            mantleState = new AnimationState(),
             eatState = new AnimationState(), cryState = new AnimationState(), sleepState = new AnimationState();
     /** Client: smoothed flight pitch and bank (degrees) and the soar/flap blend, kept by the renderer. */
     public float renderPitch, renderBank, flapBlend;
@@ -682,7 +683,7 @@ public class EagleEntity extends TamableAnimal {
         if (!carried().isEmpty()) {
             heal(4f);
             setCarried(ItemStack.EMPTY);
-            level().broadcastEntityEvent(this, EVENT_FEED);
+            level().broadcastEntityEvent(this, EVENT_MANTLE);   // mantles over its kill, then tears at it
         }
         task = Task.SOAR;
         taskTicks = 400;
@@ -832,8 +833,10 @@ public class EagleEntity extends TamableAnimal {
      * gauntlet (winterworks_eagle_art.py) has it at item px (8, 9.5, 10.25).
      */
     public static final float PAD_X = -1f, PAD_Y = 7.75f, PAD_Z = -3.5f;
-    /** A perched eagle's size on the glove (its renderer's scale there; 0.9 in the world). */
-    public static final float ARM_SCALE = 0.5f;
+    /** A perched eagle's size on the glove (its renderer's scale there; WORLD_SCALE in the world). */
+    public static final float ARM_SCALE = 0.55f;
+    /** The adult's size in the world: about 3 blocks of wingspan soaring, 1.2 blocks tall perched. */
+    public static final float WORLD_SCALE = 0.78f;
 
     /**
      * Where a perched eagle's feet are: on the gauntlet's pad, worked out the way the player model poses the arm
@@ -1154,6 +1157,7 @@ public class EagleEntity extends TamableAnimal {
             case EVENT_STRIKE -> strikeState.start(tickCount);
             case EVENT_FEED -> feedState.start(tickCount);
             case EVENT_SCREECH -> screechState.start(tickCount);
+            case EVENT_MANTLE -> mantleState.start(tickCount);
             case EVENT_EAT -> eatState.start(tickCount);
             default -> super.handleEntityEvent(id);
         }

@@ -28,7 +28,8 @@ import org.joml.Vector3f;
  * two models. The adult's rest pose is the bird in flight; in the air it blends soar (wings held, fingers spread) and
  * flap by how hard it is working (climbing, slow or loaded), stoops in a dive with its wings tucked, carries its catch
  * in its feet (drawn at the `grip` bone), and tilts with its flight: nose down when it descends, banked into turns.
- * Perched it plays idle, sit (in the nest), perch_arm (on a glove) and the one-off clips (strike, screech, feed, preen).
+ * Perched it plays idle, sit (in the nest), perch_arm (on a glove) and the one-off clips (strike, mantle over a kill,
+ * screech, feed, preen).
  * On a player's glove it is drawn on the arm by GlovePerchLayer (third person) and FalconersGloveRenderer (first person).
  */
 public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model> {
@@ -54,7 +55,7 @@ public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model>
     /** How much more upright than its perch clip it stands on a glove (degrees), its tail clear of the falconer's face. */
     private static final float ARM_UPRIGHT = 18f;
     /** Where its toes are in the perch_arm clip (model px above and ahead of its origin): curled to grip a perch. */
-    private static final float FEET_UP = 2.45f, FEET_FORWARD = 2.8f;
+    private static final float FEET_UP = 3.4f, FEET_FORWARD = 3.9f;
     /** True while drawOnArm draws: the caller's pose has already placed and turned the bird. */
     private static boolean onArm;
 
@@ -74,7 +75,7 @@ public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model>
     @Override
     public void render(EagleEntity e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
         model = e.isBaby() ? chick : adult;
-        shadowRadius = e.isBaby() ? 0.22f : e.isPassenger() ? 0f : e.isFlying() ? 0.35f : 0.45f;
+        shadowRadius = e.isBaby() ? 0.25f : e.isPassenger() ? 0f : e.isFlying() ? 0.5f : 0.55f;
         flight(e);
         super.render(e, yaw, partial, pose, buffers, light);
     }
@@ -86,7 +87,7 @@ public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model>
 
     @Override
     protected void scale(EagleEntity e, PoseStack pose, float partial) {
-        float k = e.isBaby() ? 0.6f : onArm ? EagleEntity.ARM_SCALE : 0.9f;
+        float k = e.isBaby() ? 0.6f : onArm ? EagleEntity.ARM_SCALE : EagleEntity.WORLD_SCALE;
         pose.scale(k, k, k);
     }
 
@@ -188,7 +189,9 @@ public class EagleRenderer extends MobRenderer<EagleEntity, EagleRenderer.Model>
                 }
                 return;
             }
-            if (running(e.screechState, "screech", age)) {
+            if (running(e.mantleState, "mantle", age)) {
+                play(e.mantleState, "mantle", age, 1f);
+            } else if (running(e.screechState, "screech", age)) {
                 play(e.screechState, "screech", age, 1f);
             } else if (running(e.feedState, "feed", age)) {
                 play(e.feedState, "feed", age, 1f);

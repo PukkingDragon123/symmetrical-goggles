@@ -429,28 +429,58 @@ FEATHER = ["................",
 FEATHER_PAL = {"a": "#3f2a20", "b": "#5a3c2a", "c": "#6e4b36", "d": "#80583f", "e": "#996c4e", "s": "#b39a7a",
                "q": "#b6a07c", "v": "#b3a999", "w": "#d9d2c5", "W": "#f2eee5"}
 
-# The Falconer's Glove: the blocky leather gauntlet as a vanilla leather piece, in the undyed leather-armour browns. It
-# lies on the tool diagonal, the hand end low left: a closed, rounded hand end, two dark straps (a brass buckle on the
-# upper one, an eagle feather tied to it), and the wider cuff with a stitched seam and its open end showing dark inside.
-GLOVE = ["................",
-         "..........pq....",
-         ".........pooq...",
-         "........pHHooq..",
-         ".......pStssooo.",
-         ".......ppstrqoo.",
-         "......qSsprtqo..",
-         ".....pqprrpqo...",
-         "....qSspBBoo....",
-         "...pqprrbb......",
-         "...ssppqof......",
-         "...sqroo.Ff.....",
-         "....qqo..Ff.....",
-         ".........Ww.....",
-         "..........w.....",
-         "................"]
-GLOVE_PAL = {"o": "#4a2e1d", "p": "#5e3b25", "q": "#70462c", "r": "#815133", "s": "#93603d", "S": "#a6714a",
-             "H": "#c99463", "t": "#c49a6c", "B": "#d4b25e", "b": "#9c7a36", "f": "#4d3628", "F": "#6a4c38",
-             "W": "#c9c2b5", "w": "#a39b8e"}
+# The Falconer's Glove: an upright leather falconry gauntlet as a vanilla leather piece (the gauntlet's palette, GPAL).
+def glove_rows():
+    """A blocky gloved forearm standing upright, fist up, like the player's arm cube seen from the front left: the lit
+    front face, the shaded outer side and the knuckle end on top. A leather glove over the fist, a dark strap with a
+    rivet and a brass buckle at the wrist, the stitched sleeve and its darker rolled band below, a cord from the buckle
+    and a small tassel of a white and a brown feather on the outer side. Outlined in the leather's own dark brown."""
+    fill = {}
+    # the knuckle end (top face), receding up and right
+    for y, x0, row in ((1, 6, "888877"), (2, 5, "888887"), (3, 4, "888888")):
+        for k, c in enumerate(row):
+            fill[(x0 + k, y)] = c
+    # the front face, x 3..8: fist, strap and buckle, sleeve, stitched seam, rolled band
+    front = ["766666",
+             "766666",
+             "766666",
+             "766665",
+             "555554",
+             "2b2b2d",
+             "766cdd",
+             "765554",
+             "T5T5T4",
+             "444443",
+             "333332"]
+    for j, row in enumerate(front):
+        for k, c in enumerate(row):
+            fill[(3 + k, 4 + j)] = c
+    for (x, y), c in {(6, 8): "a", (7, 8): "b", (8, 8): "c", (6, 9): "b", (7, 9): "2", (8, 9): "d"}.items():
+        fill[(x, y)] = c                                        # the buckle frame over the strap
+    # the outer side, x 9..11, shaded; its rows rise one per column
+    side = {4: "5", 5: "4", 6: "4", 7: "4", 8: "3", 9: "1", 10: "4", 11: "3", 12: "t", 13: "2"}
+    for k in range(3):
+        for r, c in side.items():
+            y = r - k
+            if y >= 4 - k and (9 + k, y) not in fill:
+                fill[(9 + k, y)] = c
+    # the tassel: a cord from the buckle, a white and a brown feather hanging on the outer side
+    tassel = {(9, 10): "C", (10, 10): "D", (11, 10): "C",
+              (12, 10): "W", (12, 11): "w", (13, 12): "w", (13, 13): "x", (14, 14): "y",
+              (11, 12): "h", (11, 13): "g", (12, 14): "x"}
+    fill.update(tassel)
+    g = [["."] * 16 for _ in range(16)]
+    for (x, y), c in fill.items():
+        g[y][x] = c
+    feathers = set("Wwxyhgf")
+    for (x, y) in list(fill):                                   # colour edges, never black
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nx, ny = x + dx, y + dy
+            if 0 <= nx < 16 and 0 <= ny < 16 and g[ny][nx] == ".":
+                c = fill[(x, y)]
+                g[ny][nx] = ("y" if c in "Wwxy" else "f") if c in feathers else "1"
+    return ["".join(r) for r in g]
+
 
 EGG_PAL = {"A": "#8c7758", "B": "#ad9874", "C": "#cbb892", "D": "#e2d4b0", "E": "#f2e9d0", "F": "#fffaec",
            "R": "#6e3b22", "S": "#8f5530", "T": "#b07a4c"}
@@ -505,93 +535,88 @@ NEST = ["................",
 
 def icons():
     return {"eagle_feather": draw(FEATHER, FEATHER_PAL), "eagle_egg": draw(egg_icon_rows(), EGG_PAL),
-            "eagle_nest": draw(NEST, NEST_PAL), "falconers_glove": draw(GLOVE, GLOVE_PAL)}
+            "eagle_nest": draw(NEST, NEST_PAL), "falconers_glove": draw(glove_rows(), GPAL)}
 
 
 # ---------------------------------------------------------------------------------------------------------- the gauntlet
 # The Falconer's Glove as worn: a snug blocky leather sleeve over the forearm and hand of the player's arm cube, in item
 # space where vanilla's third-person item layer puts the lower arm (x 6..10, y 4..8, z 8..14 px for either arm, the
 # hand end at z = 8, the arm's front facing +y; arm px P is item px (7 - P.x, 6 - P.z, 18 - P.y) on the right arm). The
-# sleeve is half a pixel bigger than the arm all round and closed over the fist; a 1 px quilted pad on its front, where
-# the eagle stands (its top centre at (8, 9.5, 10.25): EagleEntity.PAD_*); a dark wrist strap with a brass buckle on
-# the outer side; the cuff, 1 px bigger than the arm, open at the elbow end; and an eagle feather tied to the buckle,
-# hanging. The left-arm model is its mirror image, so the buckle and feather are on the outer side of either arm. A
-# 32 x 32 texture at one texel a pixel (uvs are in sixteenths of it, so a texel is half a uv unit).
-LEATHER = ["#3f2819", "#4a2e1d", "#5e3b25", "#70462c", "#815133", "#93603d", "#a6714a"]   # vanilla's undyed leather
-THREAD = "#c49a6c"
-BRASS = ["#6e5422", "#9c7a36", "#d4b25e", "#ecd48a"]
-QUILL = ["#3f2a20", "#5a3c2a", "#6e4b36", "#c9c2b5", "#eae5da"]                             # feather: brown to white
-# texel regions (x, y, w, h) of the gauntlet texture
-GT = {"hand": (0, 0, 5, 5), "hand_end": (5, 0, 5, 5), "cuff_side": (10, 0, 3, 6), "cuff_ring": (13, 0, 6, 6),
-      "welt_ring": (20, 0, 6, 6), "strap_side": (26, 0, 1, 5), "buckle": (27, 0, 2, 2),
-      "cuff_top": (0, 6, 6, 3), "pad_top": (0, 10, 6, 4), "pad_side": (6, 10, 4, 2),
-      "pad_end": (10, 10, 6, 2), "strap_top": (0, 14, 5, 1), "feather": (0, 16, 6, 2)}
+# sleeve is half a pixel bigger than the arm all round and closed over the fist, with stitched seams along it and worn,
+# scuffed knuckles; a thick quilted perch pad on its front (diamond stitching, talon scratches), where the eagle stands
+# (its top centre at (8, 9.5, 10.25): EagleEntity.PAD_*); a dark riveted wrist strap with a brass buckle on the outer
+# side; a rolled, stitched cuff band 1 px bigger than the arm, open at the elbow end; and a tassel of three eagle
+# feathers tied to the buckle with a cord, hanging. The left-arm model is its mirror image, so the buckle and tassel are
+# on the outer side of either arm. A 32 x 32 texture at one texel a pixel (uvs are in sixteenths of it, so a texel is
+# half a uv unit), every face its own region.
+LEATHER = ["#2f1d12", "#3f2819", "#4a2e1d", "#5e3b25", "#70462c", "#815133", "#93603d", "#a6714a", "#bf8a5c"]
+GPAL = {str(i): c for i, c in enumerate(LEATHER)}
+GPAL.update({"T": "#dcbb86", "t": "#a98a5e",                                      # waxed thread, lit and shaded
+             "a": "#f0dc98", "b": "#d4b25e", "c": "#9c7a36", "d": "#6e5422",       # brass, light to dark
+             "k": "#c9a173",                                                      # a talon scratch, scuffed pale
+             "W": "#fffdf6", "w": "#f4f0e6", "x": "#cfc8bb", "y": "#9e978b",       # white feather
+             "f": "#2e1f19", "g": "#4a3226", "h": "#6e4b36",                       # brown feather
+             "C": "#c8a46e", "D": "#8c6a42"})                                      # cord
+# Every face's art: rows top to bottom, u left to right as the face's uv runs. Sleeve sides: u runs along the arm
+# (east: the elbow end at u = 0; west: the hand end at u = 0), v down from the arm's front.
+GART = {
+    # the sleeve over the hand: broad leather, a dashed seam along the middle of each side, the knuckle end worn pale
+    "hand_east": ["66667", "55567", "TT5TT", "44555", "33344"],
+    "hand_west": ["76666", "76555", "TT5TT", "55544", "44333"],
+    "hand_up": ["66666", "66666", "66666", "66666", "66666"],
+    # the palm side: a seam along the arm
+    "hand_down": ["44T44", "44T44", "44444", "44T44", "33T43"],
+    # the fist: a broad worn patch over the knuckles, a crease under them
+    "hand_end": ["66766", "67776", "55555", "44444", "33333"],
+    # the quilted perch pad: a darker welt round the edge, a broad top with one quilting crease, a scuff and two talon
+    # scratches; its stitching runs along the lit top edge of each side
+    "pad_top": ["555555", "566665", "565565", "56kk75", "555555"],
+    "pad_north": ["7TT7TT", "455554"], "pad_south": ["TT7TT7", "455554"],
+    "pad_east": ["7TT7T", "44544"], "pad_west": ["T7TT7", "44544"],
+    # the rolled cuff band, darker, a lit roll at its edge, a dashed stitch line round it
+    "cuff_up": ["666666", "TT5TT5", "333333"],
+    "cuff_down": ["555555", "TT4TT4", "222222"],
+    "cuff_east": ["535", "5T3", "5T3", "535", "5T3", "5T3"],
+    "cuff_west": ["535", "3T5", "3T5", "535", "3T5", "3T5"],
+    "cuff_ring": ["444444", "433334", "432234", "432234", "433334", "333333"],
+    "welt_ring": ["444444", "4....3", "4....3", "4....3", "4....3", "333333"],
+    # the strap, riveted
+    "strap_east": ["32", "22", "bc", "22", "21"], "strap_west": ["23", "22", "cb", "22", "12"],
+    "strap_down": ["2b22b", "22222"],
+    # the brass buckle: a lit frame, the prong over the strap
+    "buckle": ["aab", "bcd", "bdd"],
+    "cord": ["CC", "DC"],
+    # the tassel, u from the tie to the tip: a white tail feather, a dark flight feather with a pale tip, a short one
+    "feather_a": ["CxwwwwW", "Dyxxwwx"],
+    "feather_b": ["Chhghxw", "Dgfgfyx"],
+    "feather_c": ["Chghg", "Dgfgf"],
+}
+# texel regions (x, y) of each face's art in the texture (sizes from the art)
+GT = {"hand_east": (0, 0), "hand_west": (5, 0), "hand_up": (10, 0), "hand_down": (15, 0), "hand_end": (20, 0),
+      "buckle": (26, 0), "cord": (29, 0), "strap_east": (26, 4), "strap_west": (28, 4), "strap_down": (25, 10),
+      "pad_top": (0, 6), "pad_north": (6, 6), "pad_south": (6, 8), "pad_east": (12, 6), "pad_west": (12, 8),
+      "cuff_up": (0, 12), "cuff_down": (6, 12), "cuff_east": (12, 12), "cuff_west": (16, 12),
+      "cuff_ring": (0, 18), "welt_ring": (6, 18), "feather_a": (12, 18), "feather_b": (12, 20), "feather_c": (12, 22)}
+
+
+def _size(name):
+    art = GART[name]
+    return len(art[0]), len(art)
 
 
 def gauntlet_texture():
     im = new(32, 32)
-    L = LEATHER
-
-    def region(name, fn):
-        x0, y0, w, h = GT[name]
-        for y in range(h):
-            for x in range(w):
-                c = fn(x, y, w, h)
-                if c:
-                    put(im, x0 + x, y0 + y, c)
-
-    def hand(x, y, w, h):          # leather over the hand: a lit top edge, two creases at the knuckles
-        if y == 0:
-            return L[5]
-        if y == h - 1:
-            return L[3]
-        return L[3] if (y, x) in ((2, 1), (2, 2), (3, 3)) else L[4]
-
-    def hand_end(x, y, w, h):      # the closed end over the fist: a rim and a seam down the middle
-        if x in (0, w - 1) or y in (0, h - 1):
-            return L[3] if (x == 0 or y == 0) else L[2]
-        return L[2] if x == 2 else (L[5] if (x, y) == (1, 1) else L[4])
-
-    def cuff_side(x, y, w, h):     # u along the arm: a stitched seam round the cuff
-        if x == 1 and y % 2 == 1:
-            return THREAD
-        return L[6] if y == 0 else (L[3] if y == h - 1 else L[5])
-
-    def cuff_top(x, y, w, h):      # u across, v along the arm
-        if y == 1 and x % 2 == 1:
-            return THREAD
-        return L[6] if x == 0 else (L[4] if x == w - 1 else L[5])
-
-    def ring(x, y, w, h, hole):
-        edge = x in (0, w - 1) or y in (0, h - 1)
-        if hole and not edge:
-            return None
-        return L[3] if edge and (x == 0 or y == 0) else (L[2] if edge else L[3])
-
-    def pad_top(x, y, w, h):       # quilted: a seam all round and one across
-        if x in (0, w - 1) or y in (0, h - 1):
-            return L[5]
-        return THREAD if y == 2 and x in (1, 4) else L[6]
-
-    region("hand", hand)
-    region("hand_end", hand_end)
-    region("cuff_side", cuff_side)
-    region("cuff_top", cuff_top)
-    region("cuff_ring", lambda x, y, w, h: ring(x, y, w, h, False))
-    region("welt_ring", lambda x, y, w, h: ring(x, y, w, h, True))
-    region("strap_side", lambda x, y, w, h: L[3] if y == 0 else L[1] if y == h - 1 else L[2])
-    region("strap_top", lambda x, y, w, h: L[2] if x else L[3])
-    region("buckle", lambda x, y, w, h: [[BRASS[3], BRASS[2]], [BRASS[2], BRASS[1]]][y][x])
-    region("pad_top", pad_top)
-    region("pad_side", lambda x, y, w, h: L[6] if y == 0 else L[4])
-    region("pad_end", lambda x, y, w, h: L[6] if y == 0 else L[4])
-    # the feather, tie end at u = 0, white tip at u = 5
-    region("feather", lambda x, y, w, h: [L[3], QUILL[1 - y], QUILL[2 - y], QUILL[1 + y], QUILL[4 - y], QUILL[3 + y]][x])
+    for name, (x0, y0) in GT.items():
+        for y, row in enumerate(GART[name]):
+            for x, ch in enumerate(row):
+                if ch != ".":
+                    put(im, x0 + x, y0 + y, GPAL[ch])
     return im
 
 
 def _uv(name, flip=False):
-    x, y, w, h = GT[name]
+    x, y = GT[name]
+    w, h = _size(name)
     u0, v0, u1, v1 = x / 2, y / 2, (x + w) / 2, (y + h) / 2
     return [u1, v0, u0, v1] if flip else [u0, v0, u1, v1]
 
@@ -601,28 +626,31 @@ def gauntlet_model(left=False):
     T = "#gauntlet"
 
     def faces(**kw):
-        return {f: {"uv": _uv(r, flip), "texture": T} for f, (r, flip) in kw.items()}
+        return {f: {"uv": _uv(*(r if isinstance(r, tuple) else (r,))), "texture": T} for f, r in kw.items()}
 
-    side = lambda r: (r, False)
+    def feather(name, x, y, length, angle):
+        return {"name": name, "from": [x, y - 1, 11 - length], "to": [x, y + 1, 11],
+                "rotation": {"origin": [x, y, 11], "axis": "x", "angle": angle},
+                "faces": faces(east=(name, True), west=name)}
+
     els = [
         {"name": "hand", "from": [5.5, 3.5, 7.5], "to": [10.5, 8.5, 12.5],
-         "faces": faces(north=side("hand_end"), east=side("hand"), west=side("hand"), up=side("hand"), down=side("hand"))},
-        {"name": "pad", "from": [5, 8.5, 8], "to": [11, 9.5, 12.5],
-         "faces": faces(up=side("pad_top"), north=side("pad_end"), south=side("pad_end"), east=side("pad_side"),
-                        west=side("pad_side"))},
-        {"name": "strap", "from": [5.3, 3.3, 10.5], "to": [10.7, 8.7, 11.5],
-         "faces": faces(east=side("strap_side"), west=side("strap_side"), down=side("strap_top"))},
-        {"name": "buckle", "from": [10.7, 5.25, 10.25], "to": [11.2, 6.75, 11.75],
-         "faces": faces(east=side("buckle"), north=side("buckle"), south=side("buckle"), up=side("buckle"),
-                        down=side("buckle"))},
-        {"name": "cuff", "from": [5, 3, 12.5], "to": [11, 9, 15],
-         "faces": faces(north=side("cuff_ring"), south=side("welt_ring"), east=side("cuff_side"), west=side("cuff_side"),
-                        up=side("cuff_top"), down=side("cuff_top"))},
-        # tied at the buckle, hanging at 45 degrees between the hand end and the arm's back: down whether the arm
-        # hangs or is raised for the eagle
-        {"name": "feather", "from": [11.35, 5, 5.5], "to": [11.35, 7, 11],
-         "rotation": {"origin": [11.35, 6, 11], "axis": "x", "angle": -45},
-         "faces": faces(east=("feather", False), west=("feather", True))},
+         "faces": faces(north="hand_end", east="hand_east", west="hand_west", up="hand_up", down="hand_down")},
+        {"name": "pad", "from": [5, 7.5, 7.75], "to": [11, 9.5, 12.75],
+         "faces": faces(up="pad_top", north="pad_north", south="pad_south", east="pad_east", west="pad_west")},
+        {"name": "strap", "from": [5.3, 3.3, 10], "to": [10.7, 8.7, 12],
+         "faces": faces(east="strap_east", west="strap_west", down="strap_down")},
+        {"name": "buckle", "from": [10.7, 4.5, 9.5], "to": [11.2, 7.5, 12.5],
+         "faces": faces(east="buckle", north="buckle", south="buckle", up="buckle", down="buckle")},
+        {"name": "cuff", "from": [5, 3, 12], "to": [11, 9, 15],
+         "faces": faces(north="cuff_ring", south="welt_ring", east="cuff_east", west="cuff_west", up="cuff_up",
+                        down="cuff_down")},
+        {"name": "cord", "from": [11.2, 5, 10.5], "to": [11.7, 6, 11.5],
+         "faces": faces(east="cord", north="cord", south="cord", up="cord", down="cord")},
+        # tied at the buckle, hanging between the hand end and the arm's back: down whether the arm hangs or is raised
+        feather("feather_a", 11.45, 5.5, 7, -45),
+        feather("feather_b", 11.6, 5.5, 7, -22.5),
+        feather("feather_c", 11.75, 5.0, 5, -45),
     ]
     if left:                                       # mirror x: every face's u flips with it
         for e in els:
