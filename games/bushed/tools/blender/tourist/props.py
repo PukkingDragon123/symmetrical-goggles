@@ -466,159 +466,9 @@ if ONLY in (None, 'souvenirs'):
 # ================================================================== the BUSHED BOBBLERS
 if ONLY in (None, 'bobble'):
     bo = out['bobble']
-    SKIN = {0.12: (0.86, 0.68, 0.58), 0.2: (0.82, 0.62, 0.5), 0.24: (0.8, 0.6, 0.48), 0.3: (0.76, 0.56, 0.42), 0.35: (0.74, 0.54, 0.4), 0.62: (0.5, 0.33, 0.22)}
-    hx = lambda h: tuple(int(h[i:i + 2], 16) / 255 for i in (1, 3, 5))  # noqa: E731
-    SER = [
-        # id, skin, hair (style, colour), facial, shirt (plaid colours or plain), outer (colour or None), legs, boots, hat (kind, colour, colour2), kid
-        ('gerard', 0.12, ('receding', '#e8e4dc'), 'walrus', ('#21412f', '#14203a', '#8a1d1c'), '#8a6a44', '#4a4036', '#3a2416', None, False),
-        ('odile', 0.2, ('ponytail', '#d4cfc6'), None, '#d8cdb8', '#6a3a48', '#3a3a40', '#2a1e14', None, False),
-        ('doug', 0.24, ('short', '#5a3e26'), 'stubble', ('#2a5a8a', '#1c2c48', '#d9d4c4'), '#2f4a3a', '#7a6a4c', '#5a4028', ('cap', '#2a3a4a', '#2a3a4a'), False),
-        ('jojo', 0.35, ('ponytail', '#8a5a32'), None, ('#a3161b', '#141012', None), None, '#3a4e70', '#6a4a2a', ('pom', '#2a5a8a', '#e8e0cc'), True),
-        ('lucien', 0.2, ('short', '#3a2a1c'), 'moustache', '#d8ccb4', None, '#6a5a40', '#3a2a1c', ('toque', '#e6e0d2', '#e6e0d2'), False),
-        ('hollis', 0.18, ('thin', '#ece8e0'), 'fullBeard', ('#7a3a1e', '#3a2618', '#b88a52'), '#5a4a3a', '#3a3a36', '#2a1e14', None, False),
-        ('esko', 0.3, ('shaggy', '#5a3a22'), 'beard', ('#a3161b', '#141012', None), None, '#4a4236', '#3a2618', ('cap', '#5a4430', '#8a6a48'), False),
-        ('megan', 0.62, ('ponytail', '#1e1612'), None, '#8a7a50', '#3a4a2a', '#4e5038', '#4a3020', ('toque', '#2f4a2a', '#c8a020'), False),
-    ]
-    vinyl_black = P('bb_base', (0.04, 0.035, 0.03), 0.25, ao=0.5)
-    gold = tkit.photo_mat('bb_gold', 'metal_plate', 0.2, tint=(1.0, 0.78, 0.3), sat=0.2, metal=1.0, ao=0.5, ao_dist=0.01, rough_k=0.5)
-    eye_m = P('bb_eye', (0.02, 0.018, 0.016), 0.08, ao=0.1, var=0)
-    white_m = P('bb_white', (0.95, 0.94, 0.9), 0.2, ao=0.2, var=0)
-
-    def bobble(fid, skin_t, hairs, facial, shirt, outer, legs, boots, hat, kid, secret=False):
-        sk = SKIN.get(skin_t, (0.8, 0.6, 0.48))
-        m_skin = P(f'bb_skin_{fid}', sk, 0.45, ao=0.6, var=0.05)
-        m_hair = P(f'bb_hair_{fid}', hx(hairs[1]), 0.6, ao=0.8, bump=0.6, bump_scale=600, bump_stretch=(1, 1, 0.3))
-        m_shirt = plaid(f'bb_shirt_{fid}', hx(shirt[0]), hx(shirt[1]), hx(shirt[2]) if shirt[2] else None) if isinstance(shirt, tuple) else P(f'bb_shirt_{fid}', hx(shirt), 0.7, ao=0.7)
-        m_out = P(f'bb_out_{fid}', hx(outer), 0.75, ao=0.7) if outer else m_shirt
-        m_legs = P(f'bb_legs_{fid}', hx(legs), 0.8, ao=0.7)
-        m_boot = P(f'bb_boot_{fid}', hx(boots), 0.45, ao=0.7)
-        s = 0.86 if kid else 1.0
-        # ---- base: a black vinyl puck with a gold name plate (gold base for the secret)
-        base = tk.lathe('base', [(0, 0), (0.045, 0), (0.047, 0.004), (0.046, 0.014), (0.043, 0.016), (0, 0.016)], n=28)
-        tkit.assign(base, gold if secret else vinyl_black)
-        plate = tk.rbox('plate', (0.04, 0.004, 0.008), (0, -0.045, 0.009), bevel=0.001, segs=1)
-        tkit.assign(plate, gold if not secret else vinyl_black)
-        if secret:
-            body = MB([('E', (0, 0.0, 0.065), (0.03, 0.025, 0.035)), ('E', (0, -0.003, 0.09), (0.028, 0.022, 0.022)),
-                       ('C', (0.012, 0, 0.05), (0.014, -0.004, 0.025), 0.011), ('C', (-0.012, 0, 0.05), (-0.014, -0.004, 0.025), 0.011),
-                       ('E', (0.014, -0.01, 0.02), (0.012, 0.02, 0.007)), ('E', (-0.014, -0.01, 0.02), (0.012, 0.02, 0.007)),
-                       ('C', (0.03, 0, 0.095), (0.04, -0.01, 0.045), 0.009), ('C', (-0.03, 0, 0.095), (-0.04, -0.01, 0.045), 0.009)], 0.0025, 'b')
-            finish(body, 2500)
-            tkit.assign(body, m_hair)
-            neck_z = 0.108
-        else:
-            el = [('E', (0, 0.0, 0.075 * s), (0.024 * s, 0.018 * s, 0.024 * s)), ('E', (0, 0.0, 0.095 * s), (0.027 * s, 0.019 * s, 0.017 * s)),
-                  ('E', (0, 0.0, 0.055 * s), (0.022 * s, 0.017 * s, 0.014 * s))]
-            for sx in (1, -1):
-                el += [('C', (sx * 0.009 * s, 0, 0.05 * s), (sx * 0.01 * s, -0.002, 0.024), 0.0085 * s), ('E', (sx * 0.01 * s, -0.006, 0.019), (0.009, 0.015, 0.006)),
-                       ('C', (sx * 0.026 * s, 0, 0.1 * s), (sx * 0.032 * s, -0.008, 0.07 * s), 0.0065 * s), ('C', (sx * 0.032 * s, -0.008, 0.07 * s), (sx * 0.03 * s, -0.016, 0.052 * s), 0.0058 * s),
-                       ('E', (sx * 0.03 * s, -0.018, 0.047 * s), (0.006, 0.006, 0.007))]
-            body = MB(el, 0.0022, 'b')
-            finish(body, 3000)
-            hip, chest = 0.058 * s, 0.11 * s
-            def mb(c, n):
-                x, y, z = c
-                if z < 0.026:
-                    return m_boot
-                if abs(x) > 0.024 * s and z < 0.075 * s and y < -0.008:
-                    return m_skin  # hands
-                if z < hip:
-                    return m_legs
-                if outer and (abs(x) > 0.012 * s or y > 0.0):
-                    return m_out
-                return m_shirt
-            region(body, mb)
-            neck_z = 0.104 * s
-        tk.move(body, (0, 0, 0.016))
-        body = tkit.obj_join([base, plate, body], f'bb_{fid}_body')
-        tkit.bake(body, 512, SMP)
-        # ---- the head: big and round, the neck spring's pivot at its origin
-        hr = 0.034 if not kid else 0.032
-        if secret:
-            hel = [('E', (0, 0, 0.035), (0.034, 0.033, 0.036)), ('E', (0, 0.006, 0.065), (0.012, 0.024, 0.016)), ('E', (0, -0.028, 0.042), (0.03, 0.012, 0.008)),
-                   ('E', (0, -0.033, 0.022), (0.02, 0.014, 0.012)), ('E', (0.012, -0.036, 0.036), (0.008, 0.007, 0.007), True), ('E', (-0.012, -0.036, 0.036), (0.008, 0.007, 0.007), True)]
-            hd = MB(hel, 0.0018, 'h')
-            finish(hd, 3500)
-            face = P('bb_bfface', (0.09, 0.07, 0.06), 0.4, ao=0.6)
-            region(hd, lambda c, n: face if (c[1] < -0.026 and abs(c[0]) < 0.022 and c[2] < 0.045) else m_hair)
-        else:
-            hel = [('E', (0, 0, 0.034), (hr, hr * 0.95, hr * 1.02)), ('E', (0, -0.012, 0.016), (hr * 0.8, hr * 0.7, hr * 0.55)),
-                   ('E', (0, -0.034, 0.03), (0.006, 0.006, 0.007)), ('E', (hr * 0.95, 0.0, 0.03), (0.004, 0.007, 0.009)), ('E', (-hr * 0.95, 0.0, 0.03), (0.004, 0.007, 0.009)),
-                   ('C', (-0.009, -0.03, 0.016), (0.009, -0.03, 0.016), 0.0022, True)]
-            hd = MB(hel, 0.0016, 'h')
-            finish(hd, 2500)
-            tkit.assign(hd, m_skin)
-            parts_h = [hd]
-            style = hairs[0]
-            hl = []
-            if style in ('short', 'crew', 'shaggy', 'ponytail', 'thin', 'receding'):
-                top = 0.4 if style in ('receding', 'thin') else 0.0
-                hl.append(('E', (0, 0.004, 0.046 + top * 0.004), (hr * 1.04, hr * 1.0, hr * 0.8 - top * 0.008)))
-                hl.append(('E', (0, -0.024 + top * 0.02, 0.034), (hr * 1.2, hr * 0.6, hr * 0.75), True))  # the face shows
-                hl.append(('E', (0, -0.02, 0.0), (hr, hr, 0.02), True))
-                if style == 'shaggy':
-                    hl.append(('E', (0, 0.012, 0.02), (hr * 1.06, hr * 0.9, hr * 0.6)))
-                if style == 'ponytail':
-                    hl.append(('C', (0, 0.03, 0.045), (0, 0.045, 0.012), 0.008))
-            if facial in ('beard', 'fullBeard'):
-                hl.append(('E', (0, -0.018, 0.012), (hr * 0.85, hr * 0.6, hr * 0.55 if facial == 'fullBeard' else hr * 0.42)))
-                hl.append(('E', (0, -0.04, 0.028), (0.012, 0.012, 0.008), True))
-            if facial in ('walrus', 'moustache', 'beard', 'fullBeard'):
-                w_ = 0.016 if facial == 'walrus' else 0.011
-                hl.append(('E', (0, -0.033, 0.022), (w_, 0.006, 0.004 if facial != 'walrus' else 0.006)))
-            if hl:
-                hh = MB(hl, 0.0016, 'hair')
-                if len(hh.data.vertices):
-                    finish(hh, 2500)
-                    tkit.assign(hh, m_hair)
-                    parts_h.append(hh)
-                else:
-                    tk.delete(hh)
-            if hat:
-                kind, c1, c2 = hat
-                m_hat = P(f'bb_hat_{fid}', hx(c1), 0.85, ao=0.7, bump=0.5, bump_scale=900)
-                if kind in ('toque', 'pom'):
-                    tq = tk.lathe('tq', [(hr * 1.06, 0.034), (hr * 1.08, 0.044), (hr * 1.0, 0.058), (hr * 0.75, 0.07), (hr * 0.35, 0.076), (0, 0.077)], n=24)
-                    cuff = tk.lathe('cuff', [(hr * 1.09, 0.03), (hr * 1.12, 0.034), (hr * 1.12, 0.046), (hr * 1.07, 0.048)], n=24)
-                    tkit.assign(tq, m_hat)
-                    tkit.assign(cuff, P(f'bb_hat2_{fid}', hx(c2), 0.85, ao=0.6, bump=0.5, bump_scale=900) if kind == 'pom' or c2 != c1 else m_hat)
-                    parts_h += [tq, cuff]
-                    if kind == 'pom':
-                        pom = MB([('E', (0, 0, 0.082), (0.011, 0.011, 0.01))], 0.0015, 'pom')
-                        finish(pom, 600)
-                        tkit.assign(pom, P(f'bb_pom_{fid}', hx(c2), 0.95, ao=0.5, bump=0.9, bump_scale=1500))
-                        parts_h.append(pom)
-                else:
-                    crown = tk.lathe('crown', [(hr * 1.05, 0.036), (hr * 1.06, 0.05), (hr * 0.85, 0.066), (hr * 0.4, 0.073), (0, 0.074)], n=24)
-                    brim = tk.slab('brim', [(-0.022, 0), (0.022, 0), (0.02, -0.018), (0.0, -0.024), (-0.02, -0.018)], 0.003, plane='XY', at=0.04, bevel=0.0012, segs=1)
-                    tk.move(brim, (0, -hr * 0.98, 0.0))
-                    tkit.assign(crown, m_hat)
-                    tkit.assign(brim, m_hat)
-                    parts_h += [crown, brim]
-            # eyes: glossy black, a white catchlight; brows
-            for sx in (1, -1):
-                e = tk.lathe('e', [(0, -0.005), (0.0035, -0.0035), (0.0048, 0), (0.0035, 0.0035), (0, 0.005)], n=10)
-                tk.scale(e, (1, 0.5, 1.15))
-                tk.move(e, (sx * 0.0115, -hr * 0.93, 0.037))
-                tkit.assign(e, eye_m)
-                hl_ = tk.lathe('hl', [(0, -0.0012), (0.0012, 0), (0, 0.0012)], n=6)
-                tk.move(hl_, (sx * 0.0115 + 0.0015, -hr * 0.93 - 0.0026, 0.0395))
-                tkit.assign(hl_, white_m)
-                br = tk.tube('br', [(sx * 0.006, -hr * 0.92, 0.046), (sx * 0.0115, -hr * 0.95, 0.048), (sx * 0.017, -hr * 0.9, 0.046)], 0.0013, n=5)
-                tkit.assign(br, m_hair)
-                parts_h += [e, hl_, br]
-            hd = tkit.obj_join(parts_h, 'head')
-        hd.name = f'bb_{fid}_head'
-        tk.move(hd, (0, 0, 0))
-        tkit.bake(hd, 512, SMP)
-        hd.location = (0, 0, neck_z + 0.016)
-        hd['spring'] = 1
-        body['bobble'] = fid
-        return [body, hd]
-
-    for spec in SER:
-        bo += bobble(*spec)
-    bo += bobble('bigfoot', 0.3, ('shaggy', '#3a2416'), None, '#3a2416', None, '#3a2416', '#3a2416', None, False, secret=True)
+    # round 2: the figures are built from the cast's real looks (bobblers.py, cast_looks.json)
+    import bobblers  # noqa: E402
+    bo += bobblers.build(MB, finish, region, plaid, P, SMP)
     # ---- the blind box: five faces with the printed atlas (cells 256 x 384 of 1024 x 768), the lid, the foil bag
     BW, BD, BH = 0.075, 0.075, 0.11
     def face(name, V, cell, rot=0):
@@ -640,14 +490,25 @@ if ONLY in (None, 'bobble'):
     sol = bx.modifiers.new('s', 'SOLIDIFY')
     sol.thickness = 0.0012
     sol.offset = -1
+    sol.material_offset = 1
+    sol.material_offset_rim = 1
     tk.apply(bx)
     pmat = tkit.image_mat('bb_print', os.path.join(B, 'box.jpg'), 0.55)
+    kraft = bpy.data.materials.new('bb_kraft')
+    kraft.use_nodes = True
+    kp = kraft.node_tree.nodes['Principled BSDF']
+    kp.inputs['Base Color'].default_value = (0.28, 0.17, 0.08, 1)
+    kp.inputs['Roughness'].default_value = 0.92
     tkit.assign(bx, pmat)
+    bx.data.materials.append(kraft)
     lid = face('bb_lid', [(-x, 0, 0), (x, 0, 0), (x, -BD, 0), (-x, -BD, 0)], (0, 1))
     sol = lid.modifiers.new('s', 'SOLIDIFY')
     sol.thickness = 0.0012
+    sol.material_offset = 1
+    sol.material_offset_rim = 1
     tk.apply(lid)
     tkit.assign(lid, pmat)
+    lid.data.materials.append(kraft)
     lid.location = (0, y, BH)
     # foil bag: a pillow, crimped at the ends, in two halves (it tears across the middle)
     foil_m = P('bb_foil', (0.78, 0.8, 0.84), 0.22, metal=1.0, ao=0.4, bump=0.8, bump_scale=120, var=0.08)

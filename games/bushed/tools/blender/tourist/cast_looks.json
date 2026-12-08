@@ -1,0 +1,2263 @@
+{
+    "gerard": {
+        "look": {
+            "name": "G\u00e9rard, the storekeeper",
+            "seed": 202,
+            "build": {
+                "s": 0.95,
+                "bw": 0.96,
+                "mass": 1.06,
+                "belly": 0.55,
+                "chest": 0,
+                "fem": 0,
+                "headS": 0.955,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 1,
+                "footS": 1,
+                "shoulders": 0.94,
+                "neckLen": 0.92,
+                "hunch": 0.55
+            },
+            "age": 0.92,
+            "skin": {
+                "tone": 0.12,
+                "ruddy": 0.35
+            },
+            "face": {
+                "jaw": 0.96,
+                "chin": 0.98,
+                "cheek": 0.95,
+                "wide": 1.02,
+                "long": 1.06,
+                "hollow": 0.3,
+                "brow": 1.6,
+                "nose": {
+                    "w": 1.15,
+                    "len": 1.25,
+                    "bump": 0.003,
+                    "crook": 0,
+                    "bulb": 0.9
+                },
+                "ears": 1.2,
+                "eye": "#6a5a3a",
+                "eyeTilt": -0.3,
+                "lips": 0.7
+            },
+            "hair": {
+                "style": "receding",
+                "color": "#e8e4dc",
+                "grey": 1
+            },
+            "facial": "walrus",
+            "shirt": {
+                "kind": "flannel",
+                "sett": {
+                    "stripes": [
+                        [
+                            "#21412f",
+                            18
+                        ],
+                        [
+                            "#14203a",
+                            4
+                        ],
+                        [
+                            "#21412f",
+                            4
+                        ],
+                        [
+                            "#14203a",
+                            14
+                        ],
+                        [
+                            "#8a1d1c",
+                            2
+                        ],
+                        [
+                            "#14203a",
+                            14
+                        ],
+                        [
+                            "#21412f",
+                            4
+                        ],
+                        [
+                            "#14203a",
+                            4
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.5
+                },
+                "sleeve": "long",
+                "tucked": true
+            },
+            "outer": {
+                "kind": "cardigan",
+                "color": "#8a6a44",
+                "color2": "#5a4128",
+                "open": true
+            },
+            "legs": {
+                "kind": "wool",
+                "color": "#4a4036"
+            },
+            "belt": "#3a2618",
+            "apron": "#c9b48c",
+            "feet": {
+                "kind": "shoe",
+                "color": "#3a2416"
+            },
+            "hands": {
+                "kind": "bare"
+            },
+            "hat": {
+                "kind": "none"
+            },
+            "glasses": "readingChain",
+            "wear": 0.25,
+            "extras": {
+                "pencil": true
+            }
+        },
+        "spec": {
+            "id": "G\u00e9rard, the storekeeper",
+            "name": "G\u00e9rard, the storekeeper",
+            "seed": 202,
+            "body": "stooped",
+            "sex": "m",
+            "age": "elder",
+            "H": 1.6909999999999998,
+            "build": 1.002,
+            "belly": 0.6050000000000001,
+            "bust": 0,
+            "skin": [
+                222.8518832128,
+                183.53849472000002,
+                161.7571792896
+            ],
+            "hair": {
+                "style": "bald",
+                "col": [
+                    232,
+                    228,
+                    220
+                ],
+                "grey": 1,
+                "part": -1,
+                "volume": 1,
+                "hi": [
+                    250,
+                    250,
+                    248
+                ]
+            },
+            "face": {
+                "jaw": "long",
+                "chinW": 0.996,
+                "nose": "broad",
+                "noseK": 1.065,
+                "earK": 1.2,
+                "browShape": "bushy",
+                "eyeShape": "droopy",
+                "mouthShape": "thin",
+                "iris": [
+                    106,
+                    90,
+                    58
+                ],
+                "lid": "double",
+                "tilt": 0.13,
+                "blush": 0.27249999999999996,
+                "browW": 1.3599999999999999,
+                "lipFull": 0.7,
+                "wrinkles": 0.9,
+                "spots": 1,
+                "stubble": 0.12,
+                "mustache": "walrus",
+                "beard": 0,
+                "chinZ": 0.008463691750541331,
+                "bags": 0.9390068835578859,
+                "moles": [],
+                "freckles": 0,
+                "cheekLine": 0,
+                "lidCrease": 0.6717762413900346,
+                "browGap": 1.0814301763079128,
+                "ink": 1.0721631803316996,
+                "cheekK": 1.0380861815507525
+            },
+            "glasses": {
+                "kind": "round",
+                "col": [
+                    150,
+                    120,
+                    70
+                ],
+                "thick": 1,
+                "chain": true
+            },
+            "hat": null,
+            "top": {
+                "kind": "flannel",
+                "col": [
+                    33,
+                    65,
+                    47
+                ],
+                "sleeve": "long",
+                "tuck": true,
+                "check": {
+                    "stripes": [
+                        [
+                            [
+                                33,
+                                65,
+                                47
+                            ],
+                            0.0243
+                        ],
+                        [
+                            [
+                                20,
+                                32,
+                                58
+                            ],
+                            0.0054
+                        ],
+                        [
+                            [
+                                33,
+                                65,
+                                47
+                            ],
+                            0.0054
+                        ],
+                        [
+                            [
+                                20,
+                                32,
+                                58
+                            ],
+                            0.0189
+                        ],
+                        [
+                            [
+                                138,
+                                29,
+                                28
+                            ],
+                            0.0027
+                        ],
+                        [
+                            [
+                                20,
+                                32,
+                                58
+                            ],
+                            0.0189
+                        ],
+                        [
+                            [
+                                33,
+                                65,
+                                47
+                            ],
+                            0.0054
+                        ],
+                        [
+                            [
+                                20,
+                                32,
+                                58
+                            ],
+                            0.0054
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.5
+                }
+            },
+            "outer": {
+                "kind": "cardigan",
+                "col": [
+                    138,
+                    106,
+                    68
+                ],
+                "col2": [
+                    90,
+                    65,
+                    40
+                ],
+                "open": true
+            },
+            "bottom": {
+                "kind": "wool",
+                "col": [
+                    74,
+                    64,
+                    54
+                ],
+                "belt": [
+                    58,
+                    38,
+                    24
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "oxford",
+                "col": [
+                    58,
+                    36,
+                    22
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [
+                {
+                    "kind": "apron",
+                    "col": [
+                        201,
+                        180,
+                        140
+                    ]
+                }
+            ],
+            "suspenders": null,
+            "gloves": null,
+            "wear": 0.25,
+            "grease": 0,
+            "walk": {
+                "style": "elder",
+                "hunch": 0.55
+            },
+            "bulk": 0
+        }
+    },
+    "odile": {
+        "look": {
+            "name": "Odile Pruneau",
+            "seed": 2031,
+            "build": {
+                "s": 0.9,
+                "bw": 0.96,
+                "mass": 0.98,
+                "belly": 0.3,
+                "chest": 0,
+                "fem": 0.92,
+                "headS": 0.955,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 1,
+                "footS": 1,
+                "shoulders": 0.86,
+                "neckLen": 0.92,
+                "hunch": 0.25
+            },
+            "age": 0.82,
+            "skin": {
+                "tone": 0.12,
+                "ruddy": 0.35
+            },
+            "face": {
+                "jaw": 0.96,
+                "chin": 0.98,
+                "cheek": 0.95,
+                "wide": 1.02,
+                "long": 1.06,
+                "hollow": 0.3,
+                "brow": 1.6,
+                "nose": {
+                    "w": 1.15,
+                    "len": 1.25,
+                    "bump": 0.003,
+                    "crook": 0,
+                    "bulb": 0.9
+                },
+                "ears": 1.2,
+                "eye": "#6a5a3a",
+                "eyeTilt": -0.3,
+                "lips": 0.7
+            },
+            "hair": {
+                "style": "perm",
+                "color": "#d4cfc6",
+                "grey": 1
+            },
+            "facial": "none",
+            "shirt": {
+                "kind": "henley",
+                "color": "#d8cdb8",
+                "sleeve": "long",
+                "tucked": true
+            },
+            "outer": {
+                "kind": "cardigan",
+                "color": "#6a3a48",
+                "color2": "#3a2028",
+                "open": true
+            },
+            "legs": {
+                "kind": "wool",
+                "color": "#4a4036"
+            },
+            "belt": "#3a2618",
+            "apron": "#c9b48c",
+            "feet": {
+                "kind": "shoe",
+                "color": "#3a2416"
+            },
+            "hands": {
+                "kind": "bare"
+            },
+            "hat": {
+                "kind": "none"
+            },
+            "glasses": "readingChain",
+            "wear": 0.25
+        },
+        "spec": {
+            "id": "Odile Pruneau",
+            "name": "Odile Pruneau",
+            "seed": 2031,
+            "body": "average",
+            "sex": "f",
+            "age": "elder",
+            "H": 1.602,
+            "build": 0.986,
+            "belly": 0.33,
+            "bust": 0.9,
+            "skin": [
+                222.8518832128,
+                183.53849472000002,
+                161.7571792896
+            ],
+            "hair": {
+                "style": "perm",
+                "col": [
+                    212,
+                    207,
+                    198
+                ],
+                "grey": 1,
+                "part": 1,
+                "volume": 1,
+                "hi": [
+                    250,
+                    250,
+                    248
+                ]
+            },
+            "face": {
+                "jaw": "long",
+                "chinW": 0.996,
+                "nose": "broad",
+                "noseK": 1.065,
+                "earK": 1.2,
+                "browShape": "bushy",
+                "eyeShape": "droopy",
+                "mouthShape": "thin",
+                "iris": [
+                    106,
+                    90,
+                    58
+                ],
+                "lid": "double",
+                "tilt": 0.13,
+                "blush": 0.27249999999999996,
+                "browW": 1.3599999999999999,
+                "lipFull": 0.7,
+                "wrinkles": 0.77,
+                "spots": 1,
+                "stubble": 0,
+                "mustache": false,
+                "beard": 0,
+                "chinZ": -0.008001507870852947,
+                "bags": 0.8080739428754896,
+                "moles": [],
+                "freckles": 0,
+                "cheekLine": 0,
+                "lidCrease": 1.0024198996368796,
+                "browGap": 0.8914189036935568,
+                "ink": 0.9747106347698719,
+                "cheekK": 1.0335976204741746
+            },
+            "glasses": {
+                "kind": "round",
+                "col": [
+                    150,
+                    120,
+                    70
+                ],
+                "thick": 1,
+                "chain": true
+            },
+            "hat": null,
+            "top": {
+                "kind": "henley",
+                "col": [
+                    216,
+                    205,
+                    184
+                ],
+                "sleeve": "long",
+                "tuck": true
+            },
+            "outer": {
+                "kind": "cardigan",
+                "col": [
+                    106,
+                    58,
+                    72
+                ],
+                "col2": [
+                    58,
+                    32,
+                    40
+                ],
+                "open": true
+            },
+            "bottom": {
+                "kind": "wool",
+                "col": [
+                    74,
+                    64,
+                    54
+                ],
+                "belt": [
+                    58,
+                    38,
+                    24
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "oxford",
+                "col": [
+                    58,
+                    36,
+                    22
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [
+                {
+                    "kind": "apron",
+                    "col": [
+                        201,
+                        180,
+                        140
+                    ]
+                }
+            ],
+            "suspenders": null,
+            "gloves": null,
+            "wear": 0.25,
+            "grease": 0,
+            "walk": {
+                "style": "elder",
+                "hunch": 0.25
+            },
+            "bulk": 0
+        }
+    },
+    "doug": {
+        "look": {
+            "name": "Doug",
+            "seed": 1212,
+            "build": {
+                "s": 1,
+                "bw": 1.04,
+                "mass": 1.14,
+                "belly": 0.5,
+                "chest": 0.1,
+                "fem": 0,
+                "headS": 0.955,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 1,
+                "footS": 1,
+                "shoulders": 1,
+                "neckLen": 1,
+                "hunch": 0
+            },
+            "age": 0.42,
+            "skin": {
+                "tone": 0.24,
+                "ruddy": 0.5
+            },
+            "face": {
+                "jaw": 1.02,
+                "chin": 0.98,
+                "cheek": 1.04,
+                "wide": 1.04,
+                "long": 0.98,
+                "hollow": 0,
+                "brow": 1.05,
+                "nose": {
+                    "w": 1.08,
+                    "len": 1,
+                    "bump": 0.001,
+                    "crook": 0,
+                    "bulb": 0.4
+                },
+                "ears": 1.05,
+                "eye": "#4a5a6a",
+                "eyeTilt": 0,
+                "lips": 1
+            },
+            "hair": {
+                "style": "short",
+                "color": "#5a3e26",
+                "grey": 0.15
+            },
+            "facial": "stubble",
+            "shirt": {
+                "kind": "flannel",
+                "sett": {
+                    "stripes": [
+                        [
+                            "#2a5a8a",
+                            14
+                        ],
+                        [
+                            "#1c2c48",
+                            6
+                        ],
+                        [
+                            "#2f6a4a",
+                            12
+                        ],
+                        [
+                            "#1c2c48",
+                            6
+                        ],
+                        [
+                            "#d9d4c4",
+                            2
+                        ],
+                        [
+                            "#2a5a8a",
+                            14
+                        ],
+                        [
+                            "#1c2c48",
+                            6
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.5
+                },
+                "sleeve": "rolled",
+                "tucked": false,
+                "undershirt": "#3a3a3c"
+            },
+            "outer": {
+                "kind": "quiltVest",
+                "color": "#2f4a3a",
+                "color2": "#1a2a22",
+                "open": true
+            },
+            "legs": {
+                "kind": "khaki",
+                "color": "#7a6a4c"
+            },
+            "feet": {
+                "kind": "hiker",
+                "color": "#5a4028"
+            },
+            "hands": {
+                "kind": "bare"
+            },
+            "hat": {
+                "kind": "cap",
+                "color": "#2a3a4a"
+            },
+            "glasses": "none",
+            "wear": 0.3
+        },
+        "spec": {
+            "id": "Doug",
+            "name": "Doug",
+            "seed": 1212,
+            "body": "chubby",
+            "sex": "m",
+            "age": "adult",
+            "H": 1.78,
+            "build": 1.038,
+            "belly": 0.55,
+            "bust": 0,
+            "skin": [
+                216.96990310400002,
+                171.5986496,
+                143.958595072
+            ],
+            "hair": {
+                "style": "short",
+                "col": [
+                    90,
+                    62,
+                    38
+                ],
+                "grey": 0,
+                "part": -1,
+                "volume": 1,
+                "hi": [
+                    180.75,
+                    162.10000000000002,
+                    139.2
+                ]
+            },
+            "face": {
+                "jaw": "wide",
+                "chinW": 0.996,
+                "noseK": 0.9440000000000001,
+                "earK": 1.05,
+                "iris": [
+                    74,
+                    90,
+                    106
+                ],
+                "lid": "double",
+                "tilt": 0.25,
+                "blush": 0.32499999999999996,
+                "browW": 1.1675,
+                "lipFull": 1,
+                "wrinkles": 0,
+                "spots": 0,
+                "stubble": 0.75,
+                "mustache": false,
+                "beard": 0,
+                "eyeShape": "round",
+                "browShape": "bushy",
+                "nose": "broad",
+                "mouthShape": "even",
+                "chinZ": -0.013185553984716535,
+                "bags": 0.22060114798368888,
+                "moles": [
+                    [
+                        0.16360493341460824,
+                        0.14382243105210363
+                    ]
+                ],
+                "freckles": 0,
+                "cheekLine": 0.9744538063649089,
+                "lidCrease": 1.0138375624548643,
+                "browGap": 1.181116326258052,
+                "ink": 0.9783975709229707,
+                "cheekK": 0.9689905318478123
+            },
+            "glasses": null,
+            "hat": {
+                "kind": "cap",
+                "col": [
+                    42,
+                    58,
+                    74
+                ],
+                "pom": false
+            },
+            "top": {
+                "kind": "flannel",
+                "col": [
+                    42,
+                    90,
+                    138
+                ],
+                "sleeve": "rolled",
+                "tuck": false,
+                "under": [
+                    58,
+                    58,
+                    60
+                ],
+                "check": {
+                    "stripes": [
+                        [
+                            [
+                                42,
+                                90,
+                                138
+                            ],
+                            0.0189
+                        ],
+                        [
+                            [
+                                28,
+                                44,
+                                72
+                            ],
+                            0.008100000000000001
+                        ],
+                        [
+                            [
+                                47,
+                                106,
+                                74
+                            ],
+                            0.016200000000000003
+                        ],
+                        [
+                            [
+                                28,
+                                44,
+                                72
+                            ],
+                            0.008100000000000001
+                        ],
+                        [
+                            [
+                                217,
+                                212,
+                                196
+                            ],
+                            0.0027
+                        ],
+                        [
+                            [
+                                42,
+                                90,
+                                138
+                            ],
+                            0.0189
+                        ],
+                        [
+                            [
+                                28,
+                                44,
+                                72
+                            ],
+                            0.008100000000000001
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.5
+                }
+            },
+            "outer": {
+                "kind": "quiltVest",
+                "col": [
+                    47,
+                    74,
+                    58
+                ],
+                "col2": [
+                    26,
+                    42,
+                    34
+                ],
+                "open": true
+            },
+            "bottom": {
+                "kind": "slacks",
+                "col": [
+                    122,
+                    106,
+                    76
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "boots",
+                "style": "hiker",
+                "col": [
+                    90,
+                    64,
+                    40
+                ],
+                "col2": [
+                    140,
+                    62,
+                    40
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [],
+            "suspenders": null,
+            "gloves": null,
+            "wear": 0.3,
+            "grease": 0,
+            "walk": {
+                "style": "normal",
+                "hunch": 0
+            },
+            "bulk": 0.35
+        }
+    },
+    "jojo": {
+        "look": {
+            "name": "Kid",
+            "seed": 1111,
+            "build": {
+                "s": 0.72,
+                "bw": 0.84,
+                "mass": 0.82,
+                "belly": 0,
+                "chest": 0,
+                "fem": 0.85,
+                "headS": 1.08,
+                "legLen": 0.9,
+                "armLen": 0.92,
+                "handS": 0.85,
+                "footS": 0.85,
+                "shoulders": 0.84,
+                "neckLen": 1,
+                "hunch": 0
+            },
+            "age": 0,
+            "skin": {
+                "tone": 0.35,
+                "ruddy": 0.45
+            },
+            "face": {
+                "jaw": 0.9,
+                "chin": 0.94,
+                "cheek": 1.1,
+                "wide": 1,
+                "long": 0.94,
+                "hollow": 0,
+                "brow": 0.6,
+                "nose": {
+                    "w": 0.9,
+                    "len": 0.85,
+                    "bump": 0,
+                    "crook": 0,
+                    "bulb": 0.1
+                },
+                "ears": 1,
+                "eye": "#4a6a8a",
+                "eyeTilt": 0,
+                "lips": 1
+            },
+            "hair": {
+                "style": "twintails",
+                "color": "#8a5a32",
+                "grey": 0
+            },
+            "facial": "none",
+            "shirt": {
+                "kind": "flannel",
+                "sett": {
+                    "stripes": [
+                        [
+                            "#a3161b",
+                            32
+                        ],
+                        [
+                            "#141012",
+                            32
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.8
+                },
+                "sleeve": "long",
+                "tucked": false,
+                "undershirt": "#d8d0bc"
+            },
+            "outer": {
+                "kind": "none",
+                "open": true
+            },
+            "legs": {
+                "kind": "jeans",
+                "color": "#3a4e70"
+            },
+            "feet": {
+                "kind": "hiker",
+                "color": "#6a4a2a"
+            },
+            "hands": {
+                "kind": "bare"
+            },
+            "hat": {
+                "kind": "toquePom",
+                "color": "#2a5a8a",
+                "color2": "#e8e0cc"
+            },
+            "glasses": "none",
+            "wear": 0.35
+        },
+        "spec": {
+            "id": "Kid",
+            "name": "Kid",
+            "seed": 1111,
+            "body": "average",
+            "sex": "f",
+            "age": "kid",
+            "H": 1.15344,
+            "build": 0.924,
+            "belly": 0,
+            "bust": 0.9,
+            "skin": [
+                208.26706816,
+                158.21287999999998,
+                124.99889472000001
+            ],
+            "hair": {
+                "style": "twintails",
+                "col": [
+                    138,
+                    90,
+                    50
+                ],
+                "grey": 0,
+                "part": 1,
+                "volume": 1,
+                "hi": [
+                    202.35000000000002,
+                    174.7,
+                    144.60000000000002
+                ]
+            },
+            "face": {
+                "jaw": "narrow",
+                "chinW": 0.948,
+                "nose": "small",
+                "noseK": 0.83,
+                "earK": 1,
+                "browShape": "thin",
+                "iris": [
+                    74,
+                    106,
+                    138
+                ],
+                "lid": "double",
+                "tilt": 0.25,
+                "blush": 0.3075,
+                "browW": 1.01,
+                "lipFull": 1,
+                "wrinkles": 0,
+                "spots": 0,
+                "stubble": 0,
+                "mustache": false,
+                "beard": 0,
+                "eyeShape": "round",
+                "mouthShape": "even",
+                "chinZ": 0.0028922084689140324,
+                "bags": 0,
+                "moles": [],
+                "freckles": 0.6015444563119672,
+                "cheekLine": 0,
+                "lidCrease": 0.8114662092179059,
+                "browGap": 1.1577275760588237,
+                "ink": 1.1346782993059605,
+                "cheekK": 0.982582267918624
+            },
+            "glasses": null,
+            "hat": {
+                "kind": "toque",
+                "col": [
+                    42,
+                    90,
+                    138
+                ],
+                "col2": [
+                    232,
+                    224,
+                    204
+                ],
+                "pom": true
+            },
+            "top": {
+                "kind": "flannel",
+                "col": [
+                    163,
+                    22,
+                    27
+                ],
+                "sleeve": "long",
+                "tuck": false,
+                "under": [
+                    216,
+                    208,
+                    188
+                ],
+                "check": {
+                    "stripes": [
+                        [
+                            [
+                                163,
+                                22,
+                                27
+                            ],
+                            0.0432
+                        ],
+                        [
+                            [
+                                20,
+                                16,
+                                18
+                            ],
+                            0.0432
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.8
+                }
+            },
+            "outer": null,
+            "bottom": {
+                "kind": "jeans",
+                "col": [
+                    58,
+                    78,
+                    112
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "boots",
+                "style": "hiker",
+                "col": [
+                    106,
+                    74,
+                    42
+                ],
+                "col2": [
+                    148,
+                    67,
+                    41
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [],
+            "suspenders": null,
+            "gloves": null,
+            "wear": 0.35,
+            "grease": 0,
+            "walk": {
+                "style": "kid",
+                "hunch": 0
+            },
+            "bulk": 0
+        }
+    },
+    "lucien": {
+        "look": {
+            "name": "Camp Cook",
+            "seed": 808,
+            "build": {
+                "s": 0.97,
+                "bw": 1.08,
+                "mass": 1.24,
+                "belly": 0.9,
+                "chest": 0.2,
+                "fem": 0,
+                "headS": 0.955,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 1,
+                "footS": 1,
+                "shoulders": 1,
+                "neckLen": 0.92,
+                "hunch": 0
+            },
+            "age": 0.55,
+            "skin": {
+                "tone": 0.2,
+                "ruddy": 0.6
+            },
+            "face": {
+                "jaw": 1.08,
+                "chin": 0.96,
+                "cheek": 1.08,
+                "wide": 1.06,
+                "long": 0.96,
+                "hollow": 0,
+                "brow": 1.1,
+                "nose": {
+                    "w": 1.2,
+                    "len": 1,
+                    "bump": 0,
+                    "crook": 0,
+                    "bulb": 0.7
+                },
+                "ears": 1.05,
+                "eye": "#5a4a3a",
+                "eyeTilt": 0.1,
+                "lips": 1.05
+            },
+            "hair": {
+                "style": "short",
+                "color": "#3a2a1c",
+                "grey": 0.4
+            },
+            "facial": "moustache",
+            "shirt": {
+                "kind": "thermal",
+                "color": "#d8ccb4",
+                "sleeve": "rolled",
+                "tucked": true
+            },
+            "outer": {
+                "kind": "none",
+                "open": true
+            },
+            "legs": {
+                "kind": "canvas",
+                "color": "#6a5a40"
+            },
+            "suspenders": "#2a2a2a",
+            "apron": "#e8e0cc",
+            "feet": {
+                "kind": "work",
+                "color": "#3a2a1c"
+            },
+            "hands": {
+                "kind": "bare"
+            },
+            "hat": {
+                "kind": "toque",
+                "color": "#e6e0d2"
+            },
+            "glasses": "none",
+            "wear": 0.45
+        },
+        "spec": {
+            "id": "Camp Cook",
+            "name": "Camp Cook",
+            "seed": 808,
+            "body": "heavy",
+            "sex": "m",
+            "age": "adult",
+            "H": 1.7266,
+            "build": 1.068,
+            "belly": 0.9900000000000001,
+            "bust": 0,
+            "skin": [
+                218.70116352000002,
+                174.16380800000002,
+                148.62418176
+            ],
+            "hair": {
+                "style": "short",
+                "col": [
+                    58,
+                    42,
+                    28
+                ],
+                "grey": 0,
+                "part": -1,
+                "volume": 1,
+                "hi": [
+                    146.5,
+                    145.5,
+                    167.5
+                ]
+            },
+            "face": {
+                "jaw": "square",
+                "chinW": 0.972,
+                "nose": "broad",
+                "noseK": 0.98,
+                "earK": 1.05,
+                "iris": [
+                    90,
+                    74,
+                    58
+                ],
+                "lid": "double",
+                "tilt": 0.29000000000000004,
+                "blush": 0.36,
+                "browW": 1.185,
+                "lipFull": 1.05,
+                "wrinkles": 0.42,
+                "spots": 0,
+                "stubble": 0.3,
+                "mustache": true,
+                "beard": 0,
+                "eyeShape": "narrow",
+                "browShape": "arched",
+                "mouthShape": "thin",
+                "chinZ": 0.005464278890751304,
+                "bags": 0.4446195060038008,
+                "moles": [],
+                "freckles": 0,
+                "cheekLine": 0,
+                "lidCrease": 1.0103750288486482,
+                "browGap": 0.9534967573941685,
+                "ink": 0.9220704693580046,
+                "cheekK": 1.047991991576273
+            },
+            "glasses": null,
+            "hat": {
+                "kind": "toque",
+                "col": [
+                    230,
+                    224,
+                    210
+                ],
+                "pom": false
+            },
+            "top": {
+                "kind": "thermal",
+                "col": [
+                    216,
+                    204,
+                    180
+                ],
+                "sleeve": "rolled",
+                "tuck": true
+            },
+            "outer": null,
+            "bottom": {
+                "kind": "canvas",
+                "col": [
+                    106,
+                    90,
+                    64
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "boots",
+                "style": "work",
+                "col": [
+                    58,
+                    42,
+                    28
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [
+                {
+                    "kind": "apron",
+                    "col": [
+                        232,
+                        224,
+                        204
+                    ]
+                }
+            ],
+            "suspenders": [
+                42,
+                42,
+                42
+            ],
+            "gloves": null,
+            "wear": 0.45,
+            "grease": 0,
+            "walk": {
+                "style": "heavy",
+                "hunch": 0
+            },
+            "bulk": 0
+        }
+    },
+    "hollis": {
+        "look": {
+            "name": "Old-Timer",
+            "seed": 909,
+            "build": {
+                "s": 0.96,
+                "bw": 0.96,
+                "mass": 0.86,
+                "belly": 0,
+                "chest": 0,
+                "fem": 0,
+                "headS": 0.955,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 1.08,
+                "footS": 1,
+                "shoulders": 0.96,
+                "neckLen": 0.92,
+                "hunch": 0.5
+            },
+            "age": 0.96,
+            "skin": {
+                "tone": 0.18,
+                "ruddy": 0.55
+            },
+            "face": {
+                "jaw": 0.98,
+                "chin": 1.04,
+                "cheek": 0.94,
+                "wide": 0.96,
+                "long": 1.1,
+                "hollow": 0.9,
+                "brow": 1.6,
+                "nose": {
+                    "w": 1.1,
+                    "len": 1.25,
+                    "bump": 0.004,
+                    "crook": 0.002,
+                    "bulb": 0.8
+                },
+                "ears": 1.25,
+                "eye": "#7a8a96",
+                "eyeTilt": -0.3,
+                "lips": 0.6
+            },
+            "hair": {
+                "style": "thin",
+                "color": "#ece8e0",
+                "grey": 1
+            },
+            "facial": "fullBeard",
+            "shirt": {
+                "kind": "wool",
+                "sett": {
+                    "stripes": [
+                        [
+                            "#7a3a1e",
+                            16
+                        ],
+                        [
+                            "#3a2618",
+                            8
+                        ],
+                        [
+                            "#b88a52",
+                            4
+                        ],
+                        [
+                            "#3a2618",
+                            8
+                        ],
+                        [
+                            "#7a3a1e",
+                            16
+                        ],
+                        [
+                            "#22180f",
+                            10
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.7
+                },
+                "sleeve": "long",
+                "tucked": true
+            },
+            "outer": {
+                "kind": "cardigan",
+                "color": "#5a4a3a",
+                "color2": "#3a2c20",
+                "open": true
+            },
+            "legs": {
+                "kind": "wool",
+                "color": "#3a3a36"
+            },
+            "suspenders": "#6a1e1a",
+            "feet": {
+                "kind": "logger",
+                "color": "#2a1e14"
+            },
+            "hands": {
+                "kind": "bare"
+            },
+            "hat": {
+                "kind": "none"
+            },
+            "glasses": "reading",
+            "wear": 0.55
+        },
+        "spec": {
+            "id": "Old-Timer",
+            "name": "Old-Timer",
+            "seed": 909,
+            "body": "stooped",
+            "sex": "m",
+            "age": "elder",
+            "H": 1.7087999999999999,
+            "build": 0.9620000000000001,
+            "belly": 0,
+            "bust": 0,
+            "skin": [
+                219.72114882559998,
+                176.37626944,
+                151.7781124608
+            ],
+            "hair": {
+                "style": "buzz",
+                "col": [
+                    236,
+                    232,
+                    224
+                ],
+                "grey": 1,
+                "part": 1,
+                "volume": 1,
+                "hi": [
+                    250,
+                    250,
+                    248
+                ]
+            },
+            "face": {
+                "jaw": "long",
+                "chinW": 1.068,
+                "nose": "broad",
+                "noseK": 1.05,
+                "earK": 1.25,
+                "browShape": "bushy",
+                "eyeShape": "droopy",
+                "mouthShape": "thin",
+                "iris": [
+                    122,
+                    138,
+                    150
+                ],
+                "lid": "double",
+                "tilt": 0.13,
+                "blush": 0.3425,
+                "browW": 1.3599999999999999,
+                "lipFull": 0.6,
+                "wrinkles": 0.95,
+                "spots": 1,
+                "stubble": 0.5,
+                "mustache": true,
+                "beard": 1,
+                "chinZ": -0.013306143464520574,
+                "bags": 0.9754508859943598,
+                "moles": [
+                    [
+                        0.2944537846278399,
+                        0.24383898774161936
+                    ]
+                ],
+                "freckles": 0,
+                "cheekLine": 0,
+                "lidCrease": 0.7294453212060034,
+                "browGap": 0.9253731419681571,
+                "ink": 1.073433537594974,
+                "cheekK": 1.0469592792796902
+            },
+            "glasses": {
+                "kind": "round",
+                "col": [
+                    150,
+                    120,
+                    70
+                ],
+                "thick": 1,
+                "chain": false
+            },
+            "hat": null,
+            "top": {
+                "kind": "wool",
+                "col": [
+                    122,
+                    58,
+                    30
+                ],
+                "sleeve": "long",
+                "tuck": true,
+                "check": {
+                    "stripes": [
+                        [
+                            [
+                                122,
+                                58,
+                                30
+                            ],
+                            0.0216
+                        ],
+                        [
+                            [
+                                58,
+                                38,
+                                24
+                            ],
+                            0.0108
+                        ],
+                        [
+                            [
+                                184,
+                                138,
+                                82
+                            ],
+                            0.0054
+                        ],
+                        [
+                            [
+                                58,
+                                38,
+                                24
+                            ],
+                            0.0108
+                        ],
+                        [
+                            [
+                                122,
+                                58,
+                                30
+                            ],
+                            0.0216
+                        ],
+                        [
+                            [
+                                34,
+                                24,
+                                15
+                            ],
+                            0.013500000000000002
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.7
+                }
+            },
+            "outer": {
+                "kind": "cardigan",
+                "col": [
+                    90,
+                    74,
+                    58
+                ],
+                "col2": [
+                    58,
+                    44,
+                    32
+                ],
+                "open": true
+            },
+            "bottom": {
+                "kind": "wool",
+                "col": [
+                    58,
+                    58,
+                    54
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "boots",
+                "style": "logger",
+                "col": [
+                    42,
+                    30,
+                    20
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [],
+            "suspenders": [
+                106,
+                30,
+                26
+            ],
+            "gloves": null,
+            "wear": 0.55,
+            "grease": 0,
+            "walk": {
+                "style": "elder",
+                "hunch": 0.5
+            },
+            "bulk": 0
+        }
+    },
+    "esko": {
+        "look": {
+            "name": "Trapper",
+            "seed": 707,
+            "build": {
+                "s": 1,
+                "bw": 1.06,
+                "mass": 1.04,
+                "belly": 0.1,
+                "chest": 0.4,
+                "fem": 0,
+                "headS": 0.955,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 1.06,
+                "footS": 1,
+                "shoulders": 1,
+                "neckLen": 1,
+                "hunch": 0
+            },
+            "age": 0.55,
+            "skin": {
+                "tone": 0.3,
+                "ruddy": 0.65
+            },
+            "face": {
+                "jaw": 1.06,
+                "chin": 1,
+                "cheek": 0.98,
+                "wide": 1,
+                "long": 1.06,
+                "hollow": 0.4,
+                "brow": 1.4,
+                "nose": {
+                    "w": 1.1,
+                    "len": 1.1,
+                    "bump": 0.003,
+                    "crook": 0.002,
+                    "bulb": 0.3
+                },
+                "ears": 1.05,
+                "eye": "#4a5a3a",
+                "eyeTilt": -0.1,
+                "lips": 0.85
+            },
+            "hair": {
+                "style": "shaggy",
+                "color": "#5a3a22",
+                "grey": 0.3
+            },
+            "facial": "beard",
+            "shirt": {
+                "kind": "wool",
+                "sett": {
+                    "stripes": [
+                        [
+                            "#3b5a2c",
+                            26
+                        ],
+                        [
+                            "#131512",
+                            26
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.9
+                },
+                "sleeve": "long",
+                "tucked": true
+            },
+            "outer": {
+                "kind": "mackinaw",
+                "color": "#7a2a1e",
+                "color2": "#2a1a12",
+                "open": true,
+                "sett": {
+                    "stripes": [
+                        [
+                            "#a3161b",
+                            32
+                        ],
+                        [
+                            "#141012",
+                            32
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.8
+                }
+            },
+            "legs": {
+                "kind": "wool",
+                "color": "#4a4236",
+                "stagged": true
+            },
+            "belt": "#2a1c12",
+            "feet": {
+                "kind": "logger",
+                "color": "#3a2618"
+            },
+            "hands": {
+                "kind": "leather",
+                "color": "#7a5434"
+            },
+            "hat": {
+                "kind": "capFlaps",
+                "color": "#5a4430",
+                "color2": "#8a6a48"
+            },
+            "glasses": "none",
+            "wear": 0.75
+        },
+        "spec": {
+            "id": "Trapper",
+            "name": "Trapper",
+            "seed": 707,
+            "body": "average",
+            "sex": "m",
+            "age": "adult",
+            "H": 1.78,
+            "build": 1.0230000000000001,
+            "belly": 0.11000000000000001,
+            "bust": 0,
+            "skin": [
+                212.29602048,
+                163.22432,
+                132.84228736
+            ],
+            "hair": {
+                "style": "messy",
+                "col": [
+                    90,
+                    58,
+                    34
+                ],
+                "grey": 0,
+                "part": 1,
+                "volume": 1,
+                "hi": [
+                    180.75,
+                    160.3,
+                    137.4
+                ]
+            },
+            "face": {
+                "jaw": "square",
+                "chinW": 1.02,
+                "nose": "roman",
+                "noseK": 0.9900000000000001,
+                "earK": 1.05,
+                "browShape": "bushy",
+                "iris": [
+                    74,
+                    90,
+                    58
+                ],
+                "lid": "double",
+                "tilt": 0.21,
+                "blush": 0.37749999999999995,
+                "browW": 1.29,
+                "lipFull": 0.85,
+                "wrinkles": 0.42,
+                "spots": 0,
+                "stubble": 0.5,
+                "mustache": true,
+                "beard": 0.55,
+                "eyeShape": "sleepy",
+                "mouthShape": "even",
+                "chinZ": 0.004071697381325066,
+                "bags": 0.1775826666271314,
+                "moles": [],
+                "freckles": 0,
+                "cheekLine": 0,
+                "lidCrease": 0.7354335334617644,
+                "browGap": 0.8856433578999713,
+                "ink": 1.1523649700917304,
+                "cheekK": 0.9516353084612638
+            },
+            "glasses": null,
+            "hat": {
+                "kind": "trapper",
+                "col": [
+                    90,
+                    68,
+                    48
+                ],
+                "col2": [
+                    138,
+                    106,
+                    72
+                ],
+                "pom": false
+            },
+            "top": {
+                "kind": "wool",
+                "col": [
+                    59,
+                    90,
+                    44
+                ],
+                "sleeve": "long",
+                "tuck": true,
+                "check": {
+                    "stripes": [
+                        [
+                            [
+                                59,
+                                90,
+                                44
+                            ],
+                            0.0351
+                        ],
+                        [
+                            [
+                                19,
+                                21,
+                                18
+                            ],
+                            0.0351
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.9
+                }
+            },
+            "outer": {
+                "kind": "mackinaw",
+                "col": [
+                    122,
+                    42,
+                    30
+                ],
+                "col2": [
+                    42,
+                    26,
+                    18
+                ],
+                "open": true,
+                "check": {
+                    "stripes": [
+                        [
+                            [
+                                163,
+                                22,
+                                27
+                            ],
+                            0.0432
+                        ],
+                        [
+                            [
+                                20,
+                                16,
+                                18
+                            ],
+                            0.0432
+                        ]
+                    ],
+                    "twill": true,
+                    "brushed": 0.8
+                }
+            },
+            "bottom": {
+                "kind": "wool",
+                "col": [
+                    74,
+                    66,
+                    54
+                ],
+                "belt": [
+                    42,
+                    28,
+                    18
+                ],
+                "stagged": true,
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "boots",
+                "style": "logger",
+                "col": [
+                    58,
+                    38,
+                    24
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [],
+            "suspenders": null,
+            "gloves": {
+                "kind": "work",
+                "col": [
+                    122,
+                    84,
+                    52
+                ],
+                "cuff": [
+                    100.3,
+                    68.6,
+                    44.3
+                ]
+            },
+            "wear": 0.75,
+            "grease": 0,
+            "walk": {
+                "style": "normal",
+                "hunch": 0
+            },
+            "bulk": 0.45
+        }
+    },
+    "megan": {
+        "look": {
+            "name": "Ranger",
+            "seed": 1010,
+            "build": {
+                "s": 0.98,
+                "bw": 0.96,
+                "mass": 0.96,
+                "belly": 0,
+                "chest": 0,
+                "fem": 0.8,
+                "headS": 0.94,
+                "legLen": 1,
+                "armLen": 1,
+                "handS": 0.95,
+                "footS": 0.95,
+                "shoulders": 1,
+                "neckLen": 1,
+                "hunch": 0
+            },
+            "age": 0.35,
+            "skin": {
+                "tone": 0.62,
+                "ruddy": 0.15
+            },
+            "face": {
+                "jaw": 0.96,
+                "chin": 0.98,
+                "cheek": 1.02,
+                "wide": 0.98,
+                "long": 1.02,
+                "hollow": 0,
+                "brow": 0.8,
+                "nose": {
+                    "w": 1,
+                    "len": 0.95,
+                    "bump": 0,
+                    "crook": 0,
+                    "bulb": 0.1
+                },
+                "ears": 0.95,
+                "eye": "#3a2614",
+                "eyeTilt": 0.1,
+                "lips": 1.1
+            },
+            "hair": {
+                "style": "long",
+                "color": "#1e1612",
+                "grey": 0
+            },
+            "facial": "none",
+            "shirt": {
+                "kind": "henley",
+                "color": "#8a7a50",
+                "sleeve": "long",
+                "tucked": true
+            },
+            "outer": {
+                "kind": "parka",
+                "color": "#3a4a2a",
+                "color2": "#6a5a44",
+                "open": false
+            },
+            "legs": {
+                "kind": "khaki",
+                "color": "#4e5038"
+            },
+            "belt": "#2a1c12",
+            "feet": {
+                "kind": "hiker",
+                "color": "#4a3020"
+            },
+            "hands": {
+                "kind": "knit",
+                "color": "#4a4a44"
+            },
+            "hat": {
+                "kind": "toque",
+                "color": "#2f4a2a",
+                "color2": "#c8a020"
+            },
+            "glasses": "none",
+            "wear": 0.3
+        },
+        "spec": {
+            "id": "Ranger",
+            "name": "Ranger",
+            "seed": 1010,
+            "body": "average",
+            "sex": "f",
+            "age": "adult",
+            "H": 1.7444,
+            "build": 0.982,
+            "belly": 0,
+            "bust": 0.9,
+            "skin": [
+                177.90884986880002,
+                121.47993199999999,
+                83.59646264319998
+            ],
+            "hair": {
+                "style": "long",
+                "col": [
+                    30,
+                    22,
+                    18
+                ],
+                "grey": 0,
+                "part": -1,
+                "volume": 1,
+                "hi": [
+                    139.5,
+                    140.5,
+                    165
+                ]
+            },
+            "face": {
+                "chinW": 0.996,
+                "noseK": 0.9,
+                "earK": 0.95,
+                "browShape": "thin",
+                "iris": [
+                    58,
+                    38,
+                    20
+                ],
+                "lid": "double",
+                "tilt": 0.29000000000000004,
+                "blush": 0.20249999999999999,
+                "browW": 1.08,
+                "lipFull": 1.1,
+                "wrinkles": 0,
+                "spots": 0,
+                "stubble": 0,
+                "mustache": false,
+                "beard": 0,
+                "eyeShape": "hooded",
+                "nose": "long",
+                "mouthShape": "bow",
+                "jaw": "wide",
+                "chinZ": 0.0014371725302189595,
+                "bags": 0.22358454235363753,
+                "moles": [
+                    [
+                        0.3180580192059278,
+                        0.232884980738163
+                    ]
+                ],
+                "freckles": 0,
+                "cheekLine": 0,
+                "lidCrease": 0.7420884788967669,
+                "browGap": 0.8860658274963498,
+                "ink": 1.0645007206359878,
+                "cheekK": 1.0120981054916047
+            },
+            "glasses": null,
+            "hat": {
+                "kind": "toque",
+                "col": [
+                    47,
+                    74,
+                    42
+                ],
+                "col2": [
+                    200,
+                    160,
+                    32
+                ],
+                "pom": false
+            },
+            "top": {
+                "kind": "henley",
+                "col": [
+                    138,
+                    122,
+                    80
+                ],
+                "sleeve": "long",
+                "tuck": true
+            },
+            "outer": {
+                "kind": "parka",
+                "col": [
+                    58,
+                    74,
+                    42
+                ],
+                "col2": [
+                    106,
+                    90,
+                    68
+                ],
+                "open": false
+            },
+            "bottom": {
+                "kind": "slacks",
+                "col": [
+                    78,
+                    80,
+                    56
+                ],
+                "belt": [
+                    42,
+                    28,
+                    18
+                ],
+                "noCrease": true
+            },
+            "shoes": {
+                "kind": "boots",
+                "style": "hiker",
+                "col": [
+                    74,
+                    48,
+                    32
+                ],
+                "col2": [
+                    132,
+                    54,
+                    36
+                ]
+            },
+            "socks": {
+                "col": [
+                    120,
+                    110,
+                    100
+                ]
+            },
+            "legs": "socks",
+            "acc": [],
+            "suspenders": null,
+            "gloves": {
+                "kind": "knit",
+                "col": [
+                    74,
+                    74,
+                    68
+                ]
+            },
+            "wear": 0.3,
+            "grease": 0,
+            "walk": {
+                "style": "normal",
+                "hunch": 0
+            },
+            "bulk": 1
+        }
+    }
+}
