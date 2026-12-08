@@ -12,7 +12,7 @@ import { writeSplit, writeRound } from '../products';
 import { LABELS } from '../signs';
 import { ensurePrintMats } from '../signs';
 import { ensureStoreMats, card, cardAt, floorDecal, groundDecal } from './print';
-import { posterAt } from '../posters'; // r10-posters
+import { posterAt, posterCard } from '../posters'; // r10-posters
 import { colorMat, qualityLevel, prop, tb } from './inst';
 import * as LP from './lowprops';
 import { PRINT_RECTS } from './print_rects';
@@ -132,7 +132,7 @@ export function buildCampground(): Place {
     const sp = toW(-Wd / 2 - 1.2, 0, L / 2 + 0.6);
     const sg = ground(sp.x, sp.z);
     boxAt(ms, 'board_grey', sp.x, sg + 0.45, sp.z, 0.1, 1.0, 0.1, ry);
-    cardAt(ms, 'site_num', sp.x + Math.sin(ry) * 0.052, sg + 0.8, sp.z + Math.cos(ry) * 0.052, ry, 0.08, 0.08);
+    posterAt(ms, 'sg_site7', sp.x + Math.sin(ry) * 0.0505, sg + 0.8, sp.z + Math.cos(ry) * 0.0505, ry, { w: 0.08, wave: 0, pins: 'none' }); // r10-posters
     anchors.tent = anchor(group, 'tent', door.x, ground(door.x, door.z), door.z, ry);
   }
   // ---- a nylon dome tent north of the fire, half zipped, a tarp-blue fly flapping loose
@@ -284,7 +284,7 @@ export function buildCampground(): Place {
     }
     boxAt(ms, 'galv', 0.25, 0.42, d / 2 + 0.06, 0.16, 0.2, 0.1);
     boxAt(ms, black, 0.25, 0.5, d / 2 + 0.1, 0.06, 0.008, 0.012);
-    cardAt(ms, 'honour_box', -0.18, 0.42, d / 2 + 0.016, 0, ...sz('honour_box', 240), 0.03);
+    posterAt(ms, 'sg_honour', -0.18, 0.42, d / 2 + 0.012, 0, { w: 0.27, wave: 0.3, curl: 0.1, corner: 'tr', pins: 'none' }, 0.03); // r10-posters: marker on real cardboard
     ms.pop();
     cols.box(wx, wg + h / 2, wz, w / 2, h / 2, d / 2, ry);
     floorDecal(ms, 'g_blob', wx, wg + 0.03, wz, w + 0.6, d + 0.6, ry);
@@ -294,7 +294,7 @@ export function buildCampground(): Place {
       ms.pushT(x, y, z, ry + 0.2 + k * 0.1);
       for (let i = 0; i < 6; i++) { ms.pushT(0, 0.06 + Math.floor(i / 3) * 0.1, (i % 3 - 1) * 0.1, Math.PI / 2, 0, r.range(0, 6)); writeSplit(ms, r, 0.4, 0.06, r.int(0, 9999)); ms.pop(); }
       boxAt(ms, 'wrap', 0, 0.12, 0, 0.42, 0.24, 0.34);
-      ms.pushT(0, 0.13, 0.172); card(ms, 'bundle_wrap', 0.16, 0.08); ms.pop();
+      ms.pushT(0, 0.13, 0.17); posterCard(ms, 'nb_bundle', { w: 0.16, wave: 0.15, pins: 'none' }); ms.pop(); // r10-posters
       ms.pop();
     }
     anchors.woodbox = anchor(group, 'woodbox', wx, wg + h, wz, ry);
@@ -315,7 +315,7 @@ export function buildCampground(): Place {
     ms.pushT(rx, rg, rz, rry);
     for (const s of [-0.4, 0.4]) logAB(ms, V(s, -0.3, 0), V(s, 1.85, 0), 0.05, { seed: 70 + s * 10, seg: 6, capA: -1, capB: 1, matFor: () => 'bark' });
     boxAt(ms, 'board_grey', 0, 1.25, -0.02, 0.72, 0.84, 0.03);
-    cardAt(ms, 'camp_rules', 0, 1.25, 0.0, 0, 0.66, 0.77);
+    posterAt(ms, 'sg_camp_rules', 0, 1.25, -0.0012, 0, { w: 0.66, wave: 0, pins: 'none' }); // r10-posters: painted board, OFL type on real planks
     // r10-posters: a real WPA fire-prevention poster (LoC, public domain) pinned over the corner of the rules
     posterAt(ms, 'fl_fireposter', 0.25, 0.98, 0.003, 0, { w: 0.15, wave: 0.5, curl: 0.25, corner: 'br' }, 0.06);
     ms.pushT(0, 1.25, 0.008); card(ms, 'g_drip', 0.7, 0.8, 'grime'); ms.pop();

@@ -33,7 +33,7 @@ export function accSegments(spec, P, J) {
     if (k === 'apron') {
       // (tied under a belly: its top stands off the body as far as it does on the average body)
       const yt = P.pelvisY + 0.004 * H, out = P.avg ? Math.max(0, torsoFront(P, yt) - torsoFront(P.avg, yt) - (P.waistZ - P.avg.waistZ)) : 0;
-      add('apron', 'skirt', P.kneeY + 0.02 * H, yt, [0, P.hipsZ + 0.012 * H, P.hipsX * 1.02, 0.004 * H], [0, P.waistZ + 0.012 * H + out, P.waistX * 1.1 + (P.bellyW || 0), 0.004 * H], { caps: 'bot' });
+      S.push(apronShell(P, P.kneeY + 0.02 * H, yt, out)); // r10-humans: a curved cloth shell (was a flat board)
     }
     else if (k === 'briefcase' || k === 'handbag' || k === 'ecobag') {
       const [w, h, d] = k === 'briefcase' ? [0.21, 0.29, 0.045] : k === 'handbag' ? [0.13, 0.2, 0.05] : [0.17, 0.34, 0.06];
@@ -178,6 +178,39 @@ function faceGear(spec, P, a) {
 
 // ------------------------------------------------------------------ r10-humans: BUSHED's own pieces
 const W1 = (b) => [[b, 1]];
+
+/**
+ * r10-humans: a shop apron's skirt as a thin curved shell: wrapped round the front of the hips at the waist tie, falling
+ * to a gentler curve at the hem (it hangs in front of the thighs, not round them), the edges rolled closed.
+ * Same footprint and part name ('apron', painted by paint.ts) as GG's slab.
+ */
+function apronShell(P, yb, yt, out) {
+  const H = P.H, th = 0.0032 * H, M = 14, rings = [];
+  const rows = [[yb, 0], [yb + 0.004 * H, 0.02], [yb + (yt - yb) * 0.4, 0.4], [yb + (yt - yb) * 0.78, 0.78], [yt - 0.006 * H, 0.97], [yt, 1]];
+  const at = (t, s, side) => {
+    const w = (P.hipsX * 1.0 + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2) * 1.0;
+    // (clear of the thighs when the knees bend; under a belly the cloth falls from the belly's front, so the hem stands out too)
+    const z0 = P.hipsZ + 0.02 * H + out * 0.6 + (P.belly || 0) * 0.35;
+    const zf = z0 + (P.waistZ + 0.014 * H + out - z0) * t ** 2;
+    const wrap = 0.3 + 0.62 * t; // how far round the sides it curls: gentle at the hem, round the hips at the tie
+    const u = Math.max(0.0, 1 - (wrap * s) ** 2), z = zf * (1 - wrap + wrap * Math.sqrt(u));
+    // the curve's normal (in x, z) for the thickness
+    const dz = zf * wrap * (-(wrap ** 2) * s) / Math.max(0.05, Math.sqrt(u)) / w, nl = Math.hypot(dz, 1);
+    const nx = -dz / nl, nz = 1 / nl;
+    return [s * w + side * nx * th * 0.5, z + side * nz * th * 0.5];
+  };
+  const ring = (y, t, k) => {
+    const pts = [];
+    for (let i = 0; i <= M; i++) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, k); pts.push([x, y, z]); }
+    for (let i = M; i >= 0; i--) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, -k); pts.push([x, y, z]); }
+    return pts;
+  };
+  const wt = (t) => (t > 0.9 ? [['skirt', 0.5], ['hips', 0.5]] : W1('skirt'));
+  rings.push({ pts: ring(yb, 0, 0), c: [0, yb, 0], w: wt(0), keep: true });
+  for (const [y, t] of rows) rings.push({ pts: ring(y, t, 1), c: [0, y, 0], w: wt(t), keep: true });
+  rings.push({ pts: ring(yt, 1, 0), c: [0, yt, 0], w: wt(1), keep: true });
+  return { tube: true, closed: true, part: 'apron', mat: 'acc', N: rings[0].pts.length, lodMinN: 99, rings, dens: 0.9, meta: { kind: 'apron' } };
+}
 /**
  * Long coats (parka, mackinaw, chore coat) get a tail below the hips that rides on the skirt bone (it swings with the
  * thighs), the parka a hood down on the shoulders; the axe sits in the right fist on the tool bone (shown by 'chop').

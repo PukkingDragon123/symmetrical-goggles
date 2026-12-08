@@ -278,5 +278,95 @@
   "image": "https://ambientcg.com/get?file=SurfaceImperfections007_1K-JPG.zip",
   "licence": "CC0 1.0",
   "source": "ambientCG"
+ },
+ "ia_laurentides_map_1939": {
+  "file": "ia/laurentides1939_n13.jpg",
+  "title": "Le Parc national des Laurentides, Province de Québec: The fisherman's paradise (Laurentides National Park brochure): the map spread (park, camps and Route 54), page n13",
+  "author": "Quebec (Province), Department of Mines and Fisheries (artist uncredited)",
+  "date": "1939",
+  "page": "https://archive.org/details/leparcnationalde00queb/page/n13/mode/1up",
+  "image": "https://archive.org/download/leparcnationalde00queb/page/n13.jpg",
+  "licence": "Public domain: Quebec government publication of 1939 (Crown copyright, 50 years from publication, expired 1989; public domain in the US as it was public domain in Canada on the URAA date)",
+  "source": "Internet Archive (leparcnationalde00queb), from Queen's University Library, W.D. Jordan Special Collections (Edith and Lorne Pierce Collection of Canadiana)"
+ },
+ "ia_laurentides_cover_1939a": {
+  "file": "ia/laurentides1939_n0.jpg",
+  "title": "Le Parc national des Laurentides, Province de Québec: The fisherman's paradise (Laurentides National Park brochure): front cover art (the angler), page n0",
+  "author": "Quebec (Province), Department of Mines and Fisheries (artist uncredited)",
+  "date": "1939",
+  "page": "https://archive.org/details/leparcnationalde00queb/page/n0/mode/1up",
+  "image": "https://archive.org/download/leparcnationalde00queb/page/n0.jpg",
+  "licence": "Public domain: Quebec government publication of 1939 (Crown copyright, 50 years from publication, expired 1989; public domain in the US as it was public domain in Canada on the URAA date)",
+  "source": "Internet Archive (leparcnationalde00queb), from Queen's University Library, W.D. Jordan Special Collections (Edith and Lorne Pierce Collection of Canadiana)"
+ },
+ "ia_laurentides_cover_1939b": {
+  "file": "ia/laurentides1939_n27.jpg",
+  "title": "Le Parc national des Laurentides, Province de Québec: The fisherman's paradise (Laurentides National Park brochure): back cover art (the net and the cabin), page n27",
+  "author": "Quebec (Province), Department of Mines and Fisheries (artist uncredited)",
+  "date": "1939",
+  "page": "https://archive.org/details/leparcnationalde00queb/page/n27/mode/1up",
+  "image": "https://archive.org/download/leparcnationalde00queb/page/n27.jpg",
+  "licence": "Public domain: Quebec government publication of 1939 (Crown copyright, 50 years from publication, expired 1989; public domain in the US as it was public domain in Canada on the URAA date)",
+  "source": "Internet Archive (leparcnationalde00queb), from Queen's University Library, W.D. Jordan Special Collections (Edith and Lorne Pierce Collection of Canadiana)"
+ },
+ "acg_PaintedWood007C": {
+  "file": "acg/PaintedWood007C.jpg",
+  "title": "PaintedWood007C (raw/stained wood scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=PaintedWood007C",
+  "image": "https://ambientcg.com/get?file=PaintedWood007C_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_PaintedWood008A": {
+  "file": "acg/PaintedWood008A.jpg",
+  "title": "PaintedWood008A (painted planks scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=PaintedWood008A",
+  "image": "https://ambientcg.com/get?file=PaintedWood008A_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_PaintedWood009B": {
+  "file": "acg/PaintedWood009B.jpg",
+  "title": "PaintedWood009B (worn painted planks (paint wear mask) scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=PaintedWood009B",
+  "image": "https://ambientcg.com/get?file=PaintedWood009B_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_PaintedMetal010": {
+  "file": "acg/PaintedMetal010.jpg",
+  "title": "PaintedMetal010 (chipped white enamel on steel (chips) scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=PaintedMetal010",
+  "image": "https://ambientcg.com/get?file=PaintedMetal010_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_PaintedMetal012": {
+  "file": "acg/PaintedMetal012.jpg",
+  "title": "PaintedMetal012 (white painted metal (enamel ripple) scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=PaintedMetal012",
+  "image": "https://ambientcg.com/get?file=PaintedMetal012_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
+ },
+ "acg_Cardboard004": {
+  "file": "acg/Cardboard004.jpg",
+  "title": "Cardboard004 (cardboard scan)",
+  "author": "ambientCG (Lennart Demes)",
+  "date": "",
+  "page": "https://ambientcg.com/view?id=Cardboard004",
+  "image": "https://ambientcg.com/get?file=Cardboard004_1K-JPG.zip",
+  "licence": "CC0 1.0",
+  "source": "ambientCG"
  }
 }

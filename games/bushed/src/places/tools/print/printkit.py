@@ -67,6 +67,7 @@ FONTS = {  # name: (file in the Google Fonts repo, variation name or None)
     'caveat': ('caveat/Caveat[wght].ttf', b'Bold'),
     'courier': ('courierprime/CourierPrime-Bold.ttf', None),
     'oldstd': ('oldstandardtt/OldStandardTT-Bold.ttf', None),
+    'brushhand': ('caveatbrush/CaveatBrush-Regular.ttf', None),
 }
 
 

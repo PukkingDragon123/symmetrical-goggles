@@ -22,7 +22,7 @@ import { ShelfStock } from './packaging/shelf'; // r7-pack
 import { mergeFlatColours, bakeShadowCasters, hasInteractable } from './packaging/batch'; // r7-pack: draw-call savers
 import { photorealStore, hardboardMat } from './packaging/storepbr'; // r7-pack
 import { SIGNS, ensurePrintMats } from './signs';
-import { ensureStoreMats, setGlow, PUV, PSUB } from './store/print';
+import { ensureStoreMats, setGlow, PSUB } from './store/print'; // r10-posters: (PUV no longer used here)
 import { G } from '../gfx/globals';
 import { qualityLevel, flagstones, rock } from './store/inst';
 import { prop } from './packaging/realprops'; // r7-pack: the store loads realistic (PBR) re-exports of its props
@@ -33,7 +33,7 @@ import { loadTex, canvasTex } from '../gfx/tex'; // r9-props
 import { crunchTexture } from '../gfx/crunch'; // r9-props
 import { envLit } from './packaging/mats'; // r9-props (used, not edited)
 import { model, mergeModels, makeLoose } from './store/models'; // r10-shop: modelled CC0 props at full resolution
-import { posterCard, posterAt, type PosterOpts } from './posters'; // r10-posters: real public-domain prints
+import { posterCard, posterAt, signBoard, type PosterOpts } from './posters'; // r10-posters: real public-domain prints, real signs
 import { dressTourist } from './tourist'; // r10-tourist
 
 // ---------------------------------------------------------------------------------------------- plan
@@ -192,8 +192,8 @@ function shell(ms: Mesher, cols: Cols, glass: string): void {
     // the sign board itself (painted), framed
     const sw = 5.6, sh = 1.15, sy = 4.75;
     ms.pushT(0, sy, z + 0.045);
-    const [u0, v0, u1, v1] = PUV('ff_sign');
-    ms.quad('sp', V(-sw / 2, -sh / 2, 0), V(sw / 2, -sh / 2, 0), V(sw / 2, sh / 2, 0), V(-sw / 2, sh / 2, 0), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
+    // r10-posters: one-shot sign paint on real planks (OFL type; bake_posters.py signs), now the tourist centre's too
+    posterCard(ms, 'sg_store', { w: sw, wave: 0, pins: 'none' });
     ms.pop();
     board(ms, 'trim_cream', rnd, 0, sy + sh / 2 + 0.04, z + 0.05, sw + 0.16, 0.08, 0.05, 0, { grain: 'x' });
     board(ms, 'trim_cream', rnd, 0, sy - sh / 2 - 0.04, z + 0.05, sw + 0.16, 0.08, 0.05, 0, { grain: 'x' });
@@ -825,15 +825,6 @@ export async function buildStore(): Promise<Place> {
   }
   // ---- posters and signs on the walls
   {
-    const sign = (key: string, w: number, h: number, wall: 'left' | 'right' | 'back' | 'front', along: number, y: number, tilt = 0) => {
-      ms.push(wallFrame(wall));
-      ms.pushT(along, y, -T / 2 - 0.006, Math.PI, 0, tilt);
-      const [u0, v0, u1, v1] = SIGNS.uv(key);
-      ms.quad('signs', V(-w / 2, -h / 2, 0), V(w / 2, -h / 2, 0), V(w / 2, h / 2, 0), V(-w / 2, h / 2, 0), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
-      // tacks
-      for (const [tx, ty] of [[-w / 2 + 0.02, h / 2 - 0.02], [w / 2 - 0.02, h / 2 - 0.02]]) boxAt(ms, 'galv', tx, ty, -0.003, 0.008, 0.008, 0.006);
-      ms.pop(); ms.pop();
-    };
     // wall-frame "along" is mirrored for interior viewing (the frame looks from outside)
     // 'along' is the wall frame's x: front = local x, back = -local x, right = -local z, left = +local z
     // round 6: three left of nine (no price board, credit card, hours, beer sign, dog poster or fire card)
@@ -846,7 +837,12 @@ export async function buildStore(): Promise<Place> {
     };
     poster('st_poster_a', 0.5, 'back', 0.6, F + 1.86, 0.012, { curl: 0.35, corner: 'br', wave: 0.3 });
     poster('st_poster_b', 0.46, 'back', -0.06, F + 1.82, -0.015, { curl: 0.2, corner: 'bl', wave: 0.35 });
-    sign('sign_bait', 0.4, 0.2, 'back', -2.2, F + 2.32, 0.01);
+    // r10-posters: the bait sign is a painted board now (OFL type on a real plank scan)
+    ms.push(wallFrame('back'));
+    ms.pushT(-2.2, F + 2.32, -T / 2 - 0.002, Math.PI, 0, 0.01);
+    signBoard(ms, 'sg_bait', { w: 0.4, depth: 0.018 });
+    for (const sx of [-1, 1]) boxAt(ms, 'galv', sx * 0.17, 0.07, 0.02, 0.008, 0.008, 0.006);
+    ms.pop(); ms.pop();
     pending.push(prop(group, 'wall_clock', IX - 0.03, F + 2.45, 0.05, -Math.PI / 2));
   }
   // ---- the noticeboard (left wall near the front): cork-ish board with contract pins
@@ -864,22 +860,24 @@ export async function buildStore(): Promise<Place> {
     for (const [x, y, w, h] of [[0, bh / 2 + 0.04, bw + 0.16, 0.06], [0, -bh / 2 - 0.04, bw + 0.16, 0.06], [-bw / 2 - 0.04, 0, 0.06, bh + 0.14], [bw / 2 + 0.04, 0, 0.06, bh + 0.14]] as [number, number, number, number][]) boxAt(nm, 'board_warm', x, y, 0.02, w, h, 0.03);
     // header sign
     {
-      const [u0, v0, u1, v1] = SIGNS.uv('sign_board');
-      nm.quad('signs', V(-0.6, bh / 2 + 0.08, 0.04), V(0.6, bh / 2 + 0.08, 0.04), V(0.6, bh / 2 + 0.26, 0.04), V(-0.6, bh / 2 + 0.26, 0.04), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
+      // r10-posters: a painted header board (OFL type on a real plank scan)
+      nm.pushT(0, bh / 2 + 0.17, 0.02);
+      signBoard(nm, 'sg_jobboard', { w: 1.2, depth: 0.02, edge: 'sign_edge_dark' });
+      nm.pop();
     }
     // old notices already pinned, leaving 6 slots for contracts
     // r10-posters: two of the old notes are now real newspaper clippings (Chronicling America, public domain): the
     // 1907 "Hairy Wild Man" story and the 1885 "Hairy Man", pinned up by whoever runs the cryptid side of the counter
-    const old: [string, number, number, number][] = [['notice_1', 0.52, -0.25, -0.06], ['notice_2', -0.52, -0.22, 0.03]];
+    // r10-posters: and the two old notes are a hand-written index card and a typed notice (OFL type on real paper)
+    const old: [string, number, number, number][] = [['nt_dogs', 0.52, -0.25, -0.06], ['nt_bears', -0.52, -0.22, 0.03]];
     posterAt(nm, 'clip_wildman_1907', -0.5, 0.2, 0.017, 0, { w: 0.09, curl: 0.25, corner: 'bl', wave: 0.4, pins: 'none' }, 0.04);
     boxAt(nm, 'blanket', -0.5, 0.31, 0.025, 0.01, 0.01, 0.008);
     posterAt(nm, 'clip_hairyman_1885', 0.5, 0.22, 0.017, 0, { w: 0.085, curl: 0.2, corner: 'br', wave: 0.4, pins: 'none' }, -0.035);
     boxAt(nm, 'blanket', 0.5, 0.325, 0.025, 0.01, 0.01, 0.008);
     for (const [k, x, y, a] of old) {
-      const [u0, v0, u1, v1] = SIGNS.uv(k);
-      nm.pushT(x, y, 0.02, 0, 0, a);
-      nm.quad('signs', V(-0.075, -0.09, 0), V(0.075, -0.09, 0), V(0.075, 0.09, 0), V(-0.075, 0.09, 0), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
-      boxAt(nm, 'blanket', 0, 0.07, 0.004, 0.01, 0.01, 0.008);
+      nm.pushT(x, y, 0.017, 0, 0, a);
+      const [, h] = posterCard(nm, k, { w: 0.15, curl: 0.3, corner: a < 0 ? 'br' : 'bl', wave: 0.45, pins: 'none' });
+      boxAt(nm, 'blanket', 0, h / 2 - 0.02, 0.008, 0.01, 0.01, 0.008);
       nm.pop();
     }
     nb.add(nm.build({ name: 'noticeboard' }));
@@ -1040,10 +1038,9 @@ export async function buildStore(): Promise<Place> {
     // sign on a post
     logAB(dm, V(2.6, -0.2, 3.3), V(2.6, 1.9, 3.3), 0.06, { seed: 1330, seg: 7, capA: -1, capB: 3 });
     {
-      const [u0, v0, u1, v1] = SIGNS.uv('sign_logs');
       dm.pushT(2.6, 1.55, 3.37, -0.5);
       boxAt(dm, 'board_grey', 0, 0, -0.025, 0.86, 0.36, 0.03);
-      dm.quad('signs', V(-0.4, -0.16, 0), V(0.4, -0.16, 0), V(0.4, 0.16, 0), V(-0.4, 0.16, 0), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
+      posterCard(dm, 'sg_logs', { w: 0.8, wave: 0, pins: 'none' }); // r10-posters: painted board, OFL type on real planks
       dm.pop();
     }
     // a few stones and a stump to sit on
@@ -1270,10 +1267,10 @@ function gasPump(ms: Mesher, x: number, y: number, z: number, ry: number): void 
     ms.pop();
   }
   // face plates front and back
-  const [u0, v0, u1, v1] = SIGNS.uv('pump_face');
+  // r10-posters: porcelain enamel face plates (OFL type, chips from a real chipped-enamel scan)
   for (const s of [1, -1]) {
-    ms.pushT(0, 0.12 + 0.95, s * 0.17, s > 0 ? 0 : Math.PI, -0.02 * s);
-    ms.quad('signs', V(-0.15, -0.28, 0), V(0.15, -0.28, 0), V(0.15, 0.28, 0), V(-0.15, 0.28, 0), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
+    ms.pushT(0, 0.12 + 0.95, s * 0.17 - s * 0.0015, s > 0 ? 0 : Math.PI, -0.02 * s);
+    posterCard(ms, 'sg_pump', { w: 0.3, wave: 0, pins: 'none' });
     ms.pop();
   }
   // globe: glass ball with a painted band

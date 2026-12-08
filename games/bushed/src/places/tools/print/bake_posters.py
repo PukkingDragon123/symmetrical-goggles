@@ -217,6 +217,342 @@ def card(lines):
     return fn
 
 
+# ================================================================== r10-posters follow-up: the signs (signs.webp)
+# The lettered signs of the store / tourist centre, the camp, the forge and Camp Kettle, made the way they are made:
+# OFL type on real scanned surfaces (signkit.py: painted planks, routed stained boards, burned boards, porcelain
+# enamel, cardboard, paper). They pack into their own atlas, public/assets/textures/places/signs.webp.
+import signkit as SK
+
+SIGN_KEYS = set()
+CREAM = 0xeadfbf; GREEN = 0x23432f; BROWN = 0x4a2f1e; BLUE_INK = 0x1f2f6e; PENCIL = 0x4a4a50
+
+
+def sign(key, w_m, h_m, ppm, maker, *a, uses=(), **kw):
+    W, H = size_px(w_m, h_m, ppm)
+    put(key, maker(W, H, ppm, *a, **kw), w_m, h_m, list(uses))
+    SIGN_KEYS.add(key)
+
+
+def note(key, w_m, h_m, draw, ppm=1500, uses=(), **age):
+    flyer(key, w_m, h_m, draw, list(uses), ppm=ppm, **age)
+    SIGN_KEYS.add(key)
+
+
+def d_store(P, W, H):
+    """the false-front sign: one-shot paint on six planks, the name in a shaded serif, the tourist-centre banner"""
+    RED_ = 0x8c2a1e
+    P.rect(H * 0.035, H * 0.035, W - H * 0.07, H - H * 0.07, RED_, line=H * 0.04)
+    P.rect(H * 0.11, H * 0.11, W - H * 0.22, H - H * 0.22, GREEN, line=H * 0.012)
+    P.text('PRUNEAU', 'serif', H * 0.44, W / 2 + H * 0.022, H * 0.33 + H * 0.026, 0x241812)
+    P.text('PRUNEAU', 'serif', H * 0.44, W / 2, H * 0.33, RED_)
+    for x, a, b in ((W * 0.165, 'MAGASIN', 'GÉNÉRAL'), (W * 0.835, 'GENERAL', 'STORE')):
+        P.text(a, 'oswald', H * 0.13, x, H * 0.25, GREEN, maxw=W * 0.19)
+        P.text(b, 'oswald', H * 0.13, x, H * 0.43, GREEN, maxw=W * 0.19)
+    P.rect(W * 0.1, H * 0.6, W * 0.8, H * 0.2, GREEN)
+    P.text("CENTRE D'ACCUEIL · RÉSERVE FAUNIQUE · VISITOR CENTRE", 'oswald', H * 0.12, W / 2, H * 0.7, CREAM, maxw=W * 0.76, track=2)
+    P.text('ESSENCE · APPÂTS · BUREAU DE POSTE · EST. 1931', 'barlow', H * 0.075, W / 2, H * 0.86, 0x2a2018, maxw=W * 0.7, track=3)
+
+
+def d_tc(P, W, H, ink):
+    """the reserve's routed sign by the lot (white = routed and painted)"""
+    P.rect(H * 0.045, H * 0.045, W - H * 0.09, H - H * 0.09, ink, line=H * 0.016)
+    P.text('RÉSERVE FAUNIQUE DU LAC KETTLE', 'oswald', H * 0.075, W / 2, H * 0.15, ink, maxw=W * 0.8, track=3)
+    P.text("CENTRE D'ACCUEIL", 'alfa', H * 0.165, W / 2, H * 0.32, ink, maxw=W * 0.84)
+    P.rect(W * 0.22, H * 0.455, W * 0.56, H * 0.014, ink)
+    P.text('VISITOR CENTRE', 'alfa', H * 0.165, W / 2, H * 0.59, ink, maxw=W * 0.84)
+    P.text('KETTLE LAKE WILDLIFE RESERVE', 'oswald', H * 0.075, W / 2, H * 0.755, ink, maxw=W * 0.8, track=3)
+    P.text('Information · Permis · Cartes   —   Information · Permits · Maps', 'barlow', H * 0.06, W / 2, H * 0.875, ink, maxw=W * 0.84)
+
+
+def d_jobboard(P, W, H):
+    P.text('BABILLARD · JOB BOARD', 'oswald', H * 0.46, W / 2, H * 0.4, CREAM, maxw=W * 0.9, track=3)
+    P.text('contrats · contracts — demandez au comptoir · ask at the counter', 'barlow', H * 0.2, W / 2, H * 0.8, 0xd9c9a0, maxw=W * 0.9)
+
+
+def d_camp(P, W, H):
+    P.rect(W * 0.035, W * 0.035, W - W * 0.07, H - W * 0.07, CREAM, line=W * 0.01)
+    P.text('CAMPING', 'alfa', H * 0.1, W / 2, H * 0.1, CREAM, maxw=W * 0.86)
+    P.text("DOUG'S LAKESIDE · AU BORD DU LAC", 'oswald', H * 0.043, W / 2, H * 0.19, 0xe2b94a, maxw=W * 0.86)
+    P.rect(W * 0.12, H * 0.235, W * 0.76, H * 0.006, CREAM)
+    rules = [('Silence après 23 h', 'Quiet after 11 pm'), ('Feux dans les foyers seulement', 'Fires in the rings only'),
+             ('Bois local seulement', 'Buy local wood'), ('Barrez votre glacière', 'Lock your cooler'),
+             ('Les ours savent lire', 'Bears can read'), ('Départ : quand vous voulez', 'Checkout: whenever'), ('Payez Doug', 'Pay Doug')]
+    y = H * 0.29
+    for fr, en in rules:
+        P.text(fr, 'barlow', H * 0.042, W / 2, y, CREAM, maxw=W * 0.86)
+        P.text(en, 'barlow', H * 0.034, W / 2, y + H * 0.041, 0xc9bb94, maxw=W * 0.86)
+        y += H * 0.096
+
+
+def d_bait(P, W, H):
+    P.rect(H * 0.05, H * 0.05, W - H * 0.1, H - H * 0.1, 0x24507a, line=H * 0.03)
+    P.text('APPÂTS', 'alfa', H * 0.3, W / 2, H * 0.3, 0x24507a, maxw=W * 0.84)
+    P.text('BAIT', 'oswald', H * 0.2, W / 2, H * 0.58, 0x2a1e16)
+    P.text('vers vivants · live worms · ménés · minnows', 'barlow', H * 0.1, W / 2, H * 0.8, 0x2a1e16, maxw=W * 0.84)
+
+
+def d_logs(P, W, H):
+    P.text('BOIS DE CHAUFFAGE', 'oswald', H * 0.2, W / 2, H * 0.24, 0x8c2a1e, maxw=W * 0.88)
+    P.text('FIREWOOD', 'alfa', H * 0.26, W / 2, H * 0.52, 0x2a1e16, maxw=W * 0.88)
+    P.text('déposez les bûches au quai · drop logs at the deck', 'barlow', H * 0.11, W / 2, H * 0.8, 0x2a1e16, maxw=W * 0.88)
+
+
+def d_forge(P, W, H, ink):
+    P.text('FORGE · CHAUD · HOT', 'serifb', H * 0.55, W / 2, H * 0.5, ink, maxw=W * 0.9)
+
+
+def d_site(P, W, H):
+    P.text('7', 'alfa', H * 0.7, W / 2, H * 0.5, CREAM)
+
+
+def en_ice(P, W, H):
+    P.rect(W * 0.06, H * 0.07, W * 0.88, H * 0.5, 0x2659a3)
+    P.rect(W * 0.09, H * 0.095, W * 0.82, H * 0.45, 0xeef2f6, line=W * 0.006)
+    P.text('GLACE', 'alfa', H * 0.2, W / 2, H * 0.25, 0xf4f7fa, maxw=W * 0.76)
+    P.text('ICE', 'oswald', H * 0.14, W / 2, H * 0.44, 0xf4f7fa)
+    P.text('SACS · BAGS  2,99 $', 'oswald', H * 0.075, W / 2, H * 0.67, 0x1c3f78, maxw=W * 0.86)
+    P.text("servez-vous, payez à l'intérieur", 'barlow', H * 0.05, W / 2, H * 0.78, 0x2a2a2a, maxw=W * 0.86)
+    P.text('help yourself, pay inside', 'barlow', H * 0.05, W / 2, H * 0.85, 0x2a2a2a, maxw=W * 0.86)
+
+
+def en_phone(P, W, H):
+    P.rect(0, 0, W, H * 0.2, 0x1f3a7a)
+    P.text('TÉLÉPHONE', 'oswald', H * 0.1, W / 2, H * 0.1, 0xf2f2ee, maxw=W * 0.86)
+    rows = [('Appels locaux · Local calls', '25¢'), ('Interurbain · Long distance', '0'), ('Opératrice · Operator', '0'), ('Urgence · Emergency', '911')]
+    for i, (a, b) in enumerate(rows):
+        y = H * (0.31 + i * 0.13)
+        P.text(a, 'barlow', H * 0.055, W * 0.08, y, 0x1c1c1c, anchor='lm', maxw=W * 0.66)
+        P.text(b, 'oswald', H * 0.06, W * 0.92, y, 0x8c2a1e, anchor='rm')
+    P.hline(W * 0.08, H * 0.84, W * 0.84, 0x1c1c1c, H * 0.006)
+    P.text('Déposez la pièce · Insert coin', 'barlow', H * 0.05, W / 2, H * 0.91, 0x1c1c1c, maxw=W * 0.84)
+
+
+def en_mail(P, W, H):
+    P.rect(H * 0.08, H * 0.08, W - H * 0.16, H - H * 0.16, 0xf0e8d6, line=H * 0.03)
+    P.text('POSTE · MAIL', 'oswald', H * 0.4, W / 2, H * 0.4, 0xf4ecda, maxw=W * 0.86, track=2)
+    P.text('R.R. 2 — CHEMIN DU LAC', 'barlow', H * 0.18, W / 2, H * 0.74, 0xf4ecda, maxw=W * 0.86, track=2)
+
+
+def en_post(P, W, H):
+    P.rect(H * 0.07, H * 0.07, W - H * 0.14, H - H * 0.14, 0xf0e8d6, line=H * 0.025)
+    P.text('BUREAU DE POSTE', 'oswald', H * 0.33, W / 2, H * 0.37, 0xf4ecda, maxw=W * 0.86, track=2)
+    P.text('POST OFFICE', 'oswald', H * 0.24, W / 2, H * 0.7, 0xf4ecda, maxw=W * 0.86, track=4)
+
+
+def en_pump(P, W, H):
+    P.rect(W * 0.1, H * 0.06, W * 0.8, H * 0.32, 0xe9e2d0)
+    P.rect(W * 0.1, H * 0.06, W * 0.8, H * 0.32, 0x2a2420, line=W * 0.012)
+    for i, (a, b) in enumerate((('0 0 1 4', 'LITRES'), ('0 0 2 1', '$  CENTS'))):
+        P.text(a, 'courier', H * 0.06, W * 0.5, H * (0.13 + i * 0.15), 0x1c1c1c)
+        P.text(b, 'barlow', H * 0.034, W * 0.5, H * (0.19 + i * 0.15), 0x5a5048)
+    P.text('BORÉAL', 'serif', H * 0.1, W / 2, H * 0.5, 0xf2ead6, maxw=W * 0.84)
+    P.text('ESSENCE', 'oswald', H * 0.055, W / 2, H * 0.62, 0xf2ead6, track=3)
+    P.text('GASOLINE', 'oswald', H * 0.055, W / 2, H * 0.69, 0xf2ead6, track=3)
+    P.text('ordinaire · regular', 'barlow', H * 0.04, W / 2, H * 0.78, 0xf2ead6)
+
+
+def n_dogs(P, W, H):
+    P.text('Chiens de traîneau', 'caveat', H * 0.115, W / 2, H * 0.13, BLUE_INK, maxw=W * 0.9)
+    P.text('à vendre!', 'caveat', H * 0.115, W / 2, H * 0.25, BLUE_INK)
+    for i, s in enumerate(['Sled dogs for sale', '3 huskies, harnais inclus', 'harness included', 'demandez Lucien, rang 6']):
+        P.text(s, 'caveat', H * 0.075, W / 2, H * (0.42 + i * 0.1), BLUE_INK, maxw=W * 0.9)
+    P.text('555-0177', 'caveat', H * 0.1, W / 2, H * 0.86, 0xa0201c)
+
+
+def n_bears(P, W, H):
+    P.text('AVIS · NOTICE', 'courier', H * 0.075, W / 2, H * 0.1, INK)
+    P.hline(W * 0.12, H * 0.16, W * 0.76, INK, 1)
+    for i, s in enumerate(['NE NOURRISSEZ PAS', 'LES OURS.', 'DO NOT FEED', 'THE BEARS.']):
+        P.text(s, 'courier', H * 0.075, W / 2, H * (0.26 + i * 0.09 + (0.04 if i > 1 else 0)), INK, maxw=W * 0.88)
+    P.text('— la Direction', 'courier', H * 0.05, W * 0.9, H * 0.66, INK, anchor='rm')
+    P.text('...ni les autres choses.', 'caveat', H * 0.075, W / 2, H * 0.79, PENCIL, maxw=W * 0.9, rot=3)
+    P.text('...or the other things.', 'caveat', H * 0.075, W / 2, H * 0.89, PENCIL, maxw=W * 0.9, rot=3)
+
+
+def n_forge(P, W, H):
+    for i, (s, c) in enumerate([('Lachance — chaîne', BLUE_INK), ('4 fers — Gagnon', BLUE_INK), ('fer de hache, Doug ???', BLUE_INK)]):
+        P.text(s, 'caveat', H * 0.16, W * 0.06, H * (0.15 + i * 0.2), c, anchor='lm', maxw=W * 0.9)
+    P.hline(W * 0.06, H * 0.71, W * 0.55, PENCIL, 1.2)
+    P.text('charbon : 2 sacs', 'caveat', H * 0.15, W * 0.06, H * 0.84, PENCIL, anchor='lm')
+
+
+def n_worms(P, W, H):
+    P.text('VERS', 'brushhand', H * 0.3, W / 2, H * 0.2, 0xa31c18, maxw=W * 0.9)
+    P.text('WORMS', 'brushhand', H * 0.2, W / 2, H * 0.45, 0x161412, maxw=W * 0.9)
+    P.hline(W * 0.12, H * 0.58, W * 0.76, 0x161412, H * 0.012)
+    P.text('gros vers · crawlers  4,50 $', 'brushhand', H * 0.1, W / 2, H * 0.68, 0x161412, maxw=W * 0.88)
+    P.text("ménés · minnows : à l'intérieur", 'brushhand', H * 0.09, W / 2, H * 0.79, 0x161412, maxw=W * 0.88)
+    P.text('voir Odile', 'brushhand', H * 0.1, W / 2, H * 0.9, 0xa31c18)
+
+
+def n_honour(P, W, H):
+    P.text('BOIS 5 $', 'brushhand', H * 0.28, W / 2, H * 0.2, 0x161412, maxw=W * 0.9)
+    P.text('WOOD $5', 'brushhand', H * 0.2, W / 2, H * 0.42, 0x161412)
+    P.text("boîte d'honneur · honour box", 'brushhand', H * 0.11, W / 2, H * 0.6, 0x161412, maxw=W * 0.9)
+    P.text('Doug vous surveille', 'brushhand', H * 0.11, W / 2, H * 0.75, 0xa31c18, maxw=W * 0.9)
+    P.text('(pas vraiment)', 'caveat', H * 0.11, W / 2, H * 0.88, PENCIL)
+
+
+def n_bundle(P, W, H):
+    P.text('BOIS DE FEU DE CAMP', 'oswald', H * 0.15, W / 2, H * 0.18, 0x1f3a22, maxw=W * 0.9)
+    P.text('CAMPFIRE WOOD', 'oswald', H * 0.15, W / 2, H * 0.38, 0x1f3a22, maxw=W * 0.9)
+    P.rect(W * 0.06, H * 0.55, W * 0.88, H * 0.3, 0x1f3a22)
+    P.text('BOIS LOCAL · LOCAL WOOD', 'barlow', H * 0.15, W / 2, H * 0.7, 0xeedc80, maxw=W * 0.84)
+
+
+def stencil(key, w_m, h_m, ppm, lines, seed):
+    """spray-stencilled letters straight on the cookhouse boards (alpha: the boards show between the letters)"""
+    W, H = size_px(w_m, h_m, ppm)
+    def dr(P, W_, H_, ink):
+        for s, face, sz, y in lines: P.text(s, face, H_ * sz, W_ / 2, H_ * y, ink, maxw=W_ * 0.94, track=4)
+    M = SK._mask(W, H, dr)
+    over = np.asarray(Image.fromarray((M * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(ppm * 0.0025)), np.float32) / 255
+    g = PK.tile(PK._opacity('SurfaceImperfections007')[..., None], W, H, 0.6, seed * 13, seed * 7)[..., 0]
+    al = np.clip(np.maximum(M, over * 0.35) * (1 - np.clip(g, 0, 1) * 0.7) * 0.88, 0, 1)
+    rgbv = np.zeros((H, W, 3), np.float32) + np.array([0.15, 0.13, 0.12], np.float32)
+    out = Image.fromarray((rgbv * 255).astype(np.uint8)).convert('RGBA'); out.putalpha(Image.fromarray((al * 255).astype(np.uint8)))
+    put(key, out, w_m, h_m, []); SIGN_KEYS.add(key)
+
+
+def trail_map(key, w_m, ppm=900):
+    """the trail-map board's print: the reserve's own header and key over the real 1939 park map (Quebec Department of
+    Mines and Fisheries), the 'you are here' sticker on it, behind plexi on the kiosk (sun-faded a little)"""
+    src = img('ia_laurentides_map_1939')                       # page n13: the park half of the spread, turned to read
+    src = src.crop((436, 0, src.width, src.height)).transpose(Image.ROTATE_270)
+    src = src.crop((int(src.width * 0.012), 0, src.width, int(src.height * 0.94)))
+    head = 0.15
+    map_h = w_m * src.height / src.width
+    h_m = map_h + head + 0.05
+    W, H = size_px(w_m, h_m, ppm)
+    P = Panel(W, H, 0xf1ead8)
+    hh = head * ppm
+    P.rect(0, 0, W, hh, GREEN)
+    P.text('SENTIERS ET CAMPS · TRAILS AND CAMPS', 'oswald', hh * 0.36, W / 2, hh * 0.36, CREAM, maxw=W * 0.92, track=3)
+    P.text('Réserve faunique · Wildlife Reserve   —   carte du parc, 1939 · the park map of 1939', 'barlow', hh * 0.2, W / 2, hh * 0.76, 0xd8cfae, maxw=W * 0.92)
+    mp = printed(src.resize((int(W * SS), int(map_h * ppm * SS)), Image.LANCZOS), sat=1.0, con=1.04)
+    P.paste(mp, 0, hh)
+    # the red 'you are here' dot sticker where Route 54 comes in at the south end
+    fx, fy = 0.628, hh + map_h * ppm * 0.955
+    P.ellipse(W * fx - W * 0.018, fy - W * 0.018, W * 0.036, W * 0.036, 0xc81e1e)
+    P.ellipse(W * fx - W * 0.006, fy - W * 0.006, W * 0.012, W * 0.012, 0xf4efe4)
+    P.rect(W * fx + W * 0.024, fy - hh * 0.13, W * 0.2, hh * 0.26, 0xc81e1e)
+    P.text('VOUS ÊTES ICI · YOU ARE HERE', 'oswald', hh * 0.15, W * fx + W * 0.124, fy, 0xf8f2e4, maxw=W * 0.19)
+    P.text("Carte : Le Parc national des Laurentides, ministère des Mines et des Pêcheries du Québec, 1939 (domaine public)", 'barlow', H * 0.018, W / 2, H - 0.025 * ppm, 0x3a342c, maxw=W * 0.95)
+    im = PK.age(P.image(), paper='Paper001', grain_k=0.5, fade=0.18, yellow=0.15, seed=61)
+    put(key, im, w_m, h_m, ['ia_laurentides_map_1939']); SIGN_KEYS.add(key)
+
+
+def build_signs():
+    # ---- the store, now the reserve's tourist centre
+    sign('sg_store', 5.6, 1.15, 300, SK.painted, 0xe4d6b0, d_store, seed=71, wear=0.25, grime=0.35, fade=0.08, runs=0.4, planks=0.19, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('tc_sign', 2.4, 1.2, 450, SK.routed, 0x5a3a26, 0xead9a6, d_tc, seed=73, grime=0.25, uses=['acg_PaintedWood007C'])
+    trail_map('tc_map', 1.2)
+    sign('sg_jobboard', 1.2, 0.18, 900, SK.painted, 0x4f3322, d_jobboard, seed=75, wear=0.15, grime=0.2, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('sg_bait', 0.4, 0.2, 1100, SK.painted, 0xe6dcc0, d_bait, seed=77, wear=0.12, grime=0.25, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('sg_bait_wide', 0.72, 0.2, 1000, SK.painted, 0xe6dcc0, d_bait, seed=78, wear=0.1, grime=0.2, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('sg_logs', 0.8, 0.32, 800, SK.painted, 0xe4d8b8, d_logs, seed=79, wear=0.3, grime=0.4, runs=0.5, fade=0.1, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('sg_ice', 0.86, 0.95, 520, SK.enamel, 0xf1f2ee, en_ice, seed=81, chips=0.35, grime=0.12, uses=['acg_PaintedMetal010', 'acg_PaintedMetal012'])
+    sign('sg_phone', 0.14, 0.19, 1600, SK.enamel, 0xdcdcd6, en_phone, seed=83, chips=0.3, grime=0.2, uses=['acg_PaintedMetal010', 'acg_PaintedMetal012'])
+    sign('sg_mail', 0.6, 0.15, 1000, SK.enamel, 0xa82a22, en_mail, seed=85, chips=0.4, grime=0.2, uses=['acg_PaintedMetal010', 'acg_PaintedMetal012'])
+    sign('sg_post', 0.72, 0.2, 900, SK.enamel, 0xa82a22, en_post, seed=87, chips=0.25, grime=0.1, uses=['acg_PaintedMetal010', 'acg_PaintedMetal012'])
+    sign('sg_pump', 0.3, 0.56, 1000, SK.enamel, 0xa82a22, en_pump, seed=89, chips=0.5, grime=0.3, uses=['acg_PaintedMetal010', 'acg_PaintedMetal012'])
+    out = dict(paper='Cardboard004', grain_k=1.0, crease=0.4, streak=0.4)
+    note('sg_wormcard', 0.42, 0.31, n_worms, ppm=1000, bg=0xc9a272, fade=0.1, seed=91, uses=['acg_Cardboard004'], **out)
+    note('sg_honour', 0.27, 0.16, n_honour, ppm=1400, bg=0xc9a272, fade=0.15, seed=93, uses=['acg_Cardboard004'], **out)
+    # ---- the job board's old notes
+    note('nt_dogs', 0.15, 0.18, n_dogs, ppm=1600, bg=0xf6f3ea, paper='Paper001', fade=0.12, crease=0.3, seed=95)
+    note('nt_bears', 0.15, 0.19, n_bears, ppm=1600, bg=0xf2eedf, paper='Paper001', fade=0.2, crease=0.5, yellow=0.4, seed=97)
+    note('nb_bundle', 0.16, 0.08, n_bundle, ppm=1600, bg=0xeedc80, paper='Paper001', fade=0.1, seed=99)
+    # ---- the camp, the forge, Camp Kettle
+    sign('sg_camp_rules', 0.66, 0.77, 750, SK.painted, 0x2c4a36, d_camp, seed=101, wear=0.35, grime=0.35, runs=0.5, fade=0.12, planks=0.128, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('sg_site7', 0.08, 0.08, 1600, SK.painted, 0x2c4a36, d_site, seed=103, wear=0.3, grime=0.3, uses=['acg_PaintedWood008A', 'acg_PaintedWood009B'])
+    sign('sg_forge', 0.7, 0.18, 900, SK.burned, d_forge, seed=105, uses=['acg_PaintedWood007C'])
+    note('nt_forge', 0.22, 0.12, n_forge, ppm=1500, bg=0xeee6d2, paper='Paper001', fade=0.25, crease=0.6, specks=0.5, yellow=0.5, seed=107)
+    stencil('st_kettle', 0.9, 0.22, 700, [('RANG 4 TIMBER CO.', 'courier', 0.42, 0.33), ('CAMP 3 — KETTLE', 'courier', 0.3, 0.78)], 109)
+
+
+# ================================================================== r10-posters follow-up: the town (Grosnez)
+TOWN = os.path.join(GAME, 'public', 'assets', 'textures', 'town')
+
+
+def mural(ppm=200):
+    """the ghost sign on the hardware's side wall (10.4 x 3.25 m): a 1939 tourist ad for the Laurentides park, its two
+    pictures the real covers of the Quebec government's brochure (public domain), the words in OFL type, painted on
+    the brick decades ago and weathered back to it (alpha: where the paint has gone, the brick shows)"""
+    w_m, h_m = 10.4, 3.25
+    W, H = size_px(w_m, h_m, ppm)
+    P = Panel(W, H, 0x2c1d14)
+    pad = H * 0.05
+    P.rect(H * 0.02, H * 0.02, W - H * 0.04, H - H * 0.04, 0xd9822b, line=H * 0.012)
+    left = img('ia_laurentides_cover_1939a', (0.0, 0.0, 1.0, 0.955))
+    lh = H - 2 * pad; lw = lh * left.width / left.height
+    P.paste(printed(left.resize((int(lw * SS), int(lh * SS)), Image.LANCZOS), sat=1.05, con=1.05, bright=1.25), pad, pad)
+    right = img('ia_laurentides_cover_1939b', (0.0, 0.3, 1.0, 0.955))
+    rw = lh * right.width / right.height
+    P.paste(printed(right.resize((int(rw * SS), int(lh * SS)), Image.LANCZOS), sat=1.05, con=1.05, bright=1.15), W - pad - rw, pad)
+    x0, x1 = pad * 2 + lw, W - pad * 2 - rw
+    cx, tw = (x0 + x1) / 2, (x1 - x0) * 0.94
+    P.text('PARC  NATIONAL', 'limelight', H * 0.2, cx, H * 0.2, 0xd9822b, maxw=tw, track=4)
+    P.text('DES  LAURENTIDES', 'limelight', H * 0.2, cx, H * 0.42, 0xd9822b, maxw=tw, track=4)
+    P.rect(x0 + tw * 0.15, H * 0.565, tw * 0.7, H * 0.012, 0xe8dcc0)
+    P.text('le paradis des pêcheurs · the fisherman\'s paradise', 'barlow', H * 0.095, cx, H * 0.665, 0xe8dcc0, maxw=tw)
+    P.text('CAMPS · CHALETS · PERMIS DE PÊCHE  —  PAR LA ROUTE 54', 'oswald', H * 0.075, cx, H * 0.82, 0xe8dcc0, maxw=tw, track=3)
+    a = np.asarray(P.image().convert('RGB'), np.float32) / 255
+    # decades of sun: chalky and pale
+    a = a * 0.72 + np.array([0.82, 0.78, 0.7], np.float32) * 0.28 * (0.5 + 0.5 * a)
+    # the paint gone back to the brick: the real flaking of PaintedWood009B (big patches) and SurfaceImperfections003
+    w9 = PK.stock('PaintedWood009B', W, H, 0.55, 300, 120)
+    flake = np.clip((0.16 - SK._sat(w9)) / 0.04, 0, 1)
+    g = PK.tile(PK._opacity('SurfaceImperfections003')[..., None], W, H, 0.7, 40, 80)[..., 0]
+    yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
+    al = np.clip(0.92 - flake * 0.8 - np.clip(g, 0, 1) * 0.3 - 0.12 * yy, 0, 1)
+    out = Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert('RGBA')
+    out.putalpha(Image.fromarray((al * 255).astype(np.uint8)))
+    p = os.path.join(TOWN, 'mural_laurentides.webp'); out.save(p, quality=88, method=6, alpha_quality=90)
+    USES['town_mural'] = ['ia_laurentides_cover_1939a', 'ia_laurentides_cover_1939b', 'acg_PaintedWood009B', 'acg_SurfaceImperfections003']
+    print('mural', out.size, os.path.getsize(p) // 1024, 'KB')
+    return out
+
+
+def town_weather():
+    """the real weathering layers the town's runtime sign painter (src/places/town/signs.ts) lays over its boards:
+    sign_wear.webp (bare grey wood where paint wore through, PaintedWood009B), enamel_chips.webp (chips to the steel,
+    PaintedMetal010) and sign_grime.webp (SurfaceImperfections003); 512 px tiles, RGBA"""
+    N = 512
+    w9 = PK.stock('PaintedWood009B', N, N, 0.5)
+    m = np.clip((0.21 - SK._sat(w9)) / 0.05, 0, 1)
+    L = PK._lum(w9); L = L / max(1e-3, L.mean())
+    bare = np.array([0.56, 0.53, 0.48], np.float32) * np.clip(1 + (L - 1) * 1.6, 0.5, 1.4)[..., None]
+    o = Image.fromarray((np.clip(bare, 0, 1) * 255).astype(np.uint8)).convert('RGBA'); o.putalpha(Image.fromarray((m * 255).astype(np.uint8)))
+    o.save(os.path.join(TOWN, 'sign_wear.webp'), quality=88, alpha_quality=90)
+    s = PK.stock('PaintedMetal010', N, N, 0.5)
+    Ls = PK._lum(s)
+    chip = np.clip((0.62 - Ls) / 0.1, 0, 1)
+    ring = np.asarray(Image.fromarray((chip * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(3)), np.float32) / 255
+    col = s * chip[..., None] + np.array([0.07, 0.07, 0.08], np.float32) * (1 - chip[..., None])
+    o = Image.fromarray((np.clip(col, 0, 1) * 255).astype(np.uint8)).convert('RGBA'); o.putalpha(Image.fromarray((ring * 255).astype(np.uint8)))
+    o.save(os.path.join(TOWN, 'enamel_chips.webp'), quality=88, alpha_quality=90)
+    g = PK.tile(PK._opacity('SurfaceImperfections003')[..., None], N, N, 0.5)[..., 0]
+    o = Image.new('RGBA', (N, N), (58, 44, 30, 0)); o.putalpha(Image.fromarray((np.clip(g, 0, 1) * 255).astype(np.uint8)))
+    o.save(os.path.join(TOWN, 'sign_grime.webp'), quality=88, alpha_quality=90)
+    print('town weather layers', N)
+
+
+def paper_scan():
+    """r10-posters: the real paper the job board's contract notes are painted on at runtime (src/ui/paper.ts,
+    `real: true`): Paper001's fibres with SurfaceImperfections007's specks, a neutral multiply layer (1 = white)."""
+    W, H = 512, 680
+    s = PK.stock('Paper001', W, H, 0.55, 211, 87)
+    L = PK._lum(s); L = L / max(1e-3, L.mean())
+    L = np.clip(1 + (L - 1) * 2.2, 0.7, 1.25)
+    g = PK.tile(PK._opacity('SurfaceImperfections007')[..., None], W, H, 0.6, 40, 300)[..., 0]
+    v = np.clip(L * 0.965, 0, 1) * (1 - 0.05 * np.clip(g, 0, 1))
+    rgb = np.stack([v, v * 0.995, v * 0.985], -1)
+    Image.fromarray((np.clip(rgb, 0, 1) * 255).astype(np.uint8)).save(os.path.join(GAME, 'public', 'assets', 'textures', 'places', 'paper_scan.webp'), quality=86)
+    USES['paper_scan'] = ['acg_Paper001', 'acg_SurfaceImperfections007']
+    print('paper scan', W, H)
+
+
 def build():
     fetch_all()
     # ---- the store / tourist centre interior
@@ -249,6 +585,9 @@ def build():
     poster('wpa_dontkill', 'wpa_dontkill', (0.023, 0.019, 0.978, 0.98), 0.46, fade=0.12, crease=0.4, yellow=0.25, tape=('tl', 'tr'), seed=45)
     poster('wpa_gamecrop', 'wpa_gamecrop', (0.067, 0.044, 0.934, 0.968), 0.46, fade=0.15, crease=0.4, yellow=0.3, tape=('tl', 'tr'), seed=46)
     poster('wpa_protect', 'wpa_protect', (0.047, 0.049, 0.94, 0.954), 0.46, fade=0.12, crease=0.4, yellow=0.25, tape=('tl', 'tr'), seed=47)
+    build_signs()  # r10-posters follow-up: the lettered signs, in their own atlas (signs.webp)
+    if '--only-signs' not in sys.argv:
+        mural(); town_weather(); paper_scan()  # the town's ghost sign, the weathering layers its sign painter uses, the notes' paper
     return PRINTS
 
 
@@ -272,20 +611,35 @@ def pack(ims, width=2048, gutter=3):
 
 if __name__ == '__main__':
     ims = build()
-    sheet, idx = pack(ims)
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    sheet.save(OUT, quality=90, method=6, alpha_quality=95)
+    if '--only-signs' in sys.argv:  # quick look while tuning the signs
+        sheet, idx = pack({k: v for k, v in ims.items() if k in SIGN_KEYS})
+        p = sys.argv[sys.argv.index('--only-signs') + 1]
+        bg = Image.new('RGBA', sheet.size, (92, 84, 74, 255)); bg.alpha_composite(sheet); bg.convert('RGB').save(p)
+        print('signs sheet', p, sheet.size); sys.exit()
+    # two atlases: the prints (posters.webp) and the signs (signs.webp)
+    atl = [('posters.webp', {k: v for k, v in ims.items() if k not in SIGN_KEYS}), ('signs.webp', {k: v for k, v in ims.items() if k in SIGN_KEYS})]
+    idx, of, sizes_px, sheets = {}, {}, [], []
+    for i, (name, part) in enumerate(atl):
+        sheet, ix = pack(part)
+        out = os.path.join(os.path.dirname(OUT), name)
+        sheet.save(out, quality=90, method=6, alpha_quality=95)
+        print(name, sheet.size, os.path.getsize(out) // 1024, 'KB', len(ix), 'prints')
+        idx.update(ix); of.update({k: i for k in ix}); sizes_px.append(list(sheet.size)); sheets.append(sheet)
     sizes = {k: v[1] for k, v in ims.items()}
     with open(TS, 'w') as f:
         f.write('// generated by src/places/tools/print/bake_posters.py: pixel rectangles [x, y, w, h] in\n'
-                '// public/assets/textures/places/posters.webp and each print\'s physical size [w, h] in metres. Do not edit by hand.\n'
-                '// Every picture is a real public-domain image (posters_sources.json, CREDITS.md).\n')
+                '// public/assets/textures/places/posters.webp (atlas 0) or signs.webp (atlas 1, POSTER_ATLAS_OF), and each\n'
+                '// print\'s physical size [w, h] in metres. Do not edit by hand.\n'
+                '// Every picture is a real public-domain image and every surface a real CC0 scan (posters_sources.json, CREDITS.md).\n')
         f.write('export const POSTER_RECTS: Record<string, [number, number, number, number]> = %s;\n' % json.dumps(idx, separators=(', ', ': ')))
         f.write('export const POSTER_SIZES: Record<string, [number, number]> = %s;\n' % json.dumps(sizes, separators=(', ', ': ')))
         f.write('export const POSTER_SOURCES: Record<string, string[]> = %s;\n' % json.dumps(USES, separators=(', ', ': ')))
-        f.write('export const POSTER_ATLAS: [number, number] = [%d, %d];\n' % sheet.size)
-    print('posters', sheet.size, os.path.getsize(OUT) // 1024, 'KB', len(idx), 'prints')
+        f.write('export const POSTER_ATLAS_OF: Record<string, number> = %s;\n' % json.dumps({k: v for k, v in of.items() if v}, separators=(', ', ': ')))
+        f.write('export const POSTER_ATLASES: [number, number][] = %s;\n' % json.dumps(sizes_px))
+        f.write('export const POSTER_ATLAS: [number, number] = [%d, %d];\n' % tuple(sizes_px[0]))
     if '--sheet' in sys.argv:
         p = sys.argv[sys.argv.index('--sheet') + 1]
-        bg = Image.new('RGBA', sheet.size, (92, 84, 74, 255)); bg.alpha_composite(sheet); bg.convert('RGB').save(p)
-        print('sheet', p)
+        for i, sh in enumerate(sheets):
+            bg = Image.new('RGBA', sh.size, (92, 84, 74, 255)); bg.alpha_composite(sh)
+            q = p if i == 0 else p.replace('.png', '_signs.png'); bg.convert('RGB').save(q)
+            print('sheet', q)

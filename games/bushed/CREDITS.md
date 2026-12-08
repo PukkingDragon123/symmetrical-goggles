@@ -421,6 +421,7 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | Patrick Hand | Patrick Wagesreiter | SIL OFL 1.1 (`PatrickHand-OFL.txt`) |
 | IM Fell English | Igino Marini | SIL OFL 1.1 (`IMFell-OFL.txt`) |
 | Special Elite | Astigmatic | Apache 2.0 (`SpecialElite-LICENSE.txt`) |
+| Courier Prime (the typed contract notes on the job board, real-paper mode of `src/ui/paper.ts`; `CourierPrime.ttf`, unmodified, from github.com/google/fonts ofl/courierprime) <!-- r10-posters --> | Alan Dague-Greene, The Courier Prime Project Authors | SIL OFL 1.1 (`CourierPrime-OFL.txt`) |
 | Homemade Apple | Font Diner | Apache 2.0 (`HomemadeApple-LICENSE.txt`) |
 | Cormorant Garamond (the UI display serif: objectives, captions, thoughts, subtitles, choices, chapter cards, the title; subset to Latin, woff2 as `Cormorant*.woff2`) | Christian Thalmann (Catharsis Fonts) | SIL OFL 1.1 (`Cormorant-OFL.txt`) |
 | EB Garamond (the UI body serif: prompts, toasts, kickers, steps, the pause card, the hotbar; subset to Latin, woff2) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 (`EBGaramond-OFL.txt`) |
@@ -1148,6 +1149,41 @@ every image (cropped, resized, toned, aged). Machine-readable list: `src/places/
 | [Surface Imperfections 003 (paper/grime scan)](https://ambientcg.com/view?id=SurfaceImperfections003) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
 | [Surface Imperfections 005 (paper/grime scan)](https://ambientcg.com/view?id=SurfaceImperfections005) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
 | [Surface Imperfections 007 (paper/grime scan)](https://ambientcg.com/view?id=SurfaceImperfections007) | ambientCG (Lennart Demes) |  | CC0 1.0 | paper and grime for every print |
+
+### Signs, the tourist-centre sign and trail map, the town signs and mural (round 10 follow-up: `public/assets/textures/places/signs.webp`, `public/assets/textures/town/`)
+
+<!-- r10-posters -->
+The lettered signs of the reserve (the tourist centre's fascia, its routed "Centre d'accueil · Réserve faunique" sign,
+the bait, log, ice, phone, mail, post-office and pump signs, the job-board header and its notes, the camp rules, the
+campsite number, the honour box, the forge board and job note, the Camp 3 stencil) are set in real type on real
+scanned boards: painted planks, routed and stained wood, pokerwork, vitreous enamel on steel, cardboard and paper
+(`src/places/tools/print/signkit.py`, `build_signs()` in `bake_posters.py`). The wording is ours. The paint wear,
+enamel chips, rain runs and grime come from the CC0 scans below; nothing is hand-drawn. The trail-map board by the
+entrance is the map page of the 1939 Laurentides park brochure (cropped to the park half, rotated, captioned and
+aged); the "vous êtes ici" sticker is ours. The town's mural (it replaces the painted Boogle Maps mural) is the same
+brochure's front and back cover art set into a sun-chalked painted wall advertisement. The town's canvas signs
+(`src/places/town/signs.ts`) keep their own lettering but take their paint wear, enamel chips and grime from
+`sign_wear.webp`, `enamel_chips.webp` and `sign_grime.webp`, cut from the same scans. The job board's contract notes
+(`src/game/storeplay.ts`, painted at runtime by `src/ui/paper.ts` with `real: true`) lie on `places/paper_scan.webp`
+(Paper001 with SurfaceImperfections007's specks), in Caveat, IM Fell English and Courier Prime.
+
+Type, rendered into the bitmaps at bake time (the font files are not shipped), all from the Google Fonts repository
+(github.com/google/fonts) under the SIL OFL 1.1: Oswald (Vernon Adams, Kalapi Gajjar, Cyreal), Barlow Condensed
+(Jeremy Tribby), Alfa Slab One (JM Solé), Playfair Display (Claus Eggers Sørensen), Limelight (Nicole Fally),
+Caveat and Caveat Brush (Impallari Type), Courier Prime (Alan Dague-Greene).
+
+| Source | Author / agency | Date | Licence | Used by |
+|---|---|---|---|---|
+| [Le Parc national des Laurentides, Province de Québec: The fisherman's paradise](https://archive.org/details/leparcnationalde00queb), map spread, [page n13](https://archive.org/details/leparcnationalde00queb/page/n13/mode/1up) | Quebec (Province), Department of Mines and Fisheries (artist uncredited) | 1939 | Public domain: Quebec government publication of 1939 (Crown copyright, 50 years from publication, expired 1989; public domain in the US as it was public domain in Canada on the URAA date). Internet Archive copy from Queen's University Library, W.D. Jordan Special Collections (Edith and Lorne Pierce Collection of Canadiana) | `tc_map` (the trail-map board) |
+| the same brochure, front cover art (the angler), [page n0](https://archive.org/details/leparcnationalde00queb/page/n0/mode/1up) | the same | 1939 | the same | `town/mural_laurentides.webp` |
+| the same brochure, back cover art (the net and the cabin), [page n27](https://archive.org/details/leparcnationalde00queb/page/n27/mode/1up) | the same | 1939 | the same | `town/mural_laurentides.webp` |
+| [Painted Wood 007 C](https://ambientcg.com/view?id=PaintedWood007C) | ambientCG (Lennart Demes) |  | CC0 1.0 | routed and pokerwork boards (`tc_sign`, `sg_forge`), raw wood under worn paint |
+| [Painted Wood 008 A](https://ambientcg.com/view?id=PaintedWood008A) | ambientCG (Lennart Demes) |  | CC0 1.0 | plank grain of every painted board |
+| [Painted Wood 009 B](https://ambientcg.com/view?id=PaintedWood009B) | ambientCG (Lennart Demes) |  | CC0 1.0 | paint-wear mask (painted boards, the mural, `town/sign_wear.webp`) |
+| [Painted Metal 010](https://ambientcg.com/view?id=PaintedMetal010) | ambientCG (Lennart Demes) |  | CC0 1.0 | enamel chips (`sg_ice`, `sg_phone`, `sg_mail`, `sg_post`, `sg_pump`, `town/enamel_chips.webp`) |
+| [Painted Metal 012](https://ambientcg.com/view?id=PaintedMetal012) | ambientCG (Lennart Demes) |  | CC0 1.0 | enamel surface ripple |
+| [Cardboard 004](https://ambientcg.com/view?id=Cardboard004) | ambientCG (Lennart Demes) |  | CC0 1.0 | `sg_wormcard`, `sg_honour` |
+| Paper 001, Paper 002, Surface Imperfections 003 and 007 (listed above) | ambientCG (Lennart Demes) |  | CC0 1.0 | the notes, rain runs and grime, `town/sign_grime.webp`, `places/paper_scan.webp` |
 
 ## The Kettle Lake tourist centre (round 10: `public/assets/models/tourist/`, `src/places/tourist/`, `src/game/blindbox/`)
 

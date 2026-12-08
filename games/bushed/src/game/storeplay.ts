@@ -63,7 +63,7 @@ export class StorePlay {
     let i = 0;
     for (const c of g.contracts) {
       if (c.state !== 'posted' || i >= pins.length) continue;
-      const m = paperMesh(paintPaper(contractPaper(c), { style: c.hand === 'type' ? 'notice' : 'notebook', seed: c.paperSeed, w: 256, h: 340 }), 0.17);
+      const m = paperMesh(paintPaper(contractPaper(c), { style: c.hand === 'type' ? 'notice' : 'notebook', seed: c.paperSeed, w: 256, h: 340, real: true }), 0.17); // r10-posters: real paper, OFL type
       m.rotation.z = (new Rng(c.paperSeed).next() - 0.5) * 0.12;
       pins[i++].add(m);
       this.papers.set(c.id, m);

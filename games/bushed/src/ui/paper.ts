@@ -13,11 +13,21 @@ export function loadFonts(): Promise<void> {
     ['Alagard', 'assets/fonts/Alagard.ttf'],
     ['Caveat', 'assets/fonts/Caveat.ttf'], ['SpecialElite', 'assets/fonts/SpecialElite.ttf'],
     ['IMFell', 'assets/fonts/IMFellEnglish.ttf'], ['HomemadeApple', 'assets/fonts/HomemadeApple.ttf'], ['PatrickHand', 'assets/fonts/PatrickHand.ttf'],
+    ['CourierPrime', 'assets/fonts/CourierPrime.ttf'], // r10-posters: the typewriter of the real-paper notes (OFL)
   ];
-  fontsReady = Promise.all(faces.map(async ([n, u]) => {
+  fontsReady = Promise.all([...faces.map(async ([n, u]) => {
     try { const f = new FontFace(n, `url(${u})`); await f.load(); (document as any).fonts.add(f); } catch { /* fall back to serif */ }
-  })).then(() => undefined);
+  }), paperScan(true)?.decode().catch(() => undefined)]).then(() => undefined);
   return fontsReady;
+}
+
+// r10-posters: real paper. A sheet painted with `real: true` lies on a scan of real paper (ambientCG Paper001 with
+// SurfaceImperfections007's specks, CC0, baked by src/places/tools/print/bake_posters.py paper_scan()), is painted at
+// twice the resolution in OFL faces and is shown smooth (no palette crunch). The job board's contract notes use it.
+let scanImg: HTMLImageElement | null = null;
+function paperScan(start = false): HTMLImageElement | null {
+  if (!scanImg && (start || typeof Image !== 'undefined')) { scanImg = new Image(); scanImg.src = 'assets/textures/places/paper_scan.webp'; }
+  return start ? scanImg : scanImg && scanImg.complete && scanImg.naturalWidth ? scanImg : null;
 }
 
 export type PaperStyle = 'notebook' | 'notice' | 'receipt' | 'journal' | 'card' | 'kraft';
@@ -36,17 +46,35 @@ export interface Block {
 
 const INK = ['#1d2433', '#22283a', '#2a2b33'];
 
-export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number; h?: number; seed?: number; title?: string } = {}): HTMLCanvasElement {
+export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number; h?: number; seed?: number; title?: string; real?: boolean } = {}): HTMLCanvasElement {
   const W = o.w ?? 384, H = o.h ?? 512;
   const r = new Rng(o.seed ?? 7);
   const c = document.createElement('canvas');
-  c.width = W; c.height = H;
+  const k = o.real ? 2 : 1; // r10-posters: real paper is painted at 2x; layout stays in sheet units
+  c.width = W * k; c.height = H * k;
   const g = c.getContext('2d')!;
+  if (k !== 1) g.scale(k, k);
   const style = o.style ?? 'notebook';
   // paper base
   const base = style === 'kraft' ? [176, 140, 98] : style === 'receipt' ? [236, 232, 220] : style === 'journal' ? [222, 206, 170] : style === 'notice' ? [230, 220, 192] : [232, 226, 206];
   g.fillStyle = `rgb(${base[0]},${base[1]},${base[2]})`;
   g.fillRect(0, 0, W, H);
+  if (o.real) {
+    // r10-posters: the real scan multiplied over the paper colour, then the edges browned by handling
+    const scan = paperScan();
+    g.save(); g.globalCompositeOperation = 'multiply';
+    if (scan) {
+      const fx = r.next() < 0.5, fy = r.next() < 0.5;
+      g.save(); g.translate(fx ? W : 0, fy ? H : 0); g.scale(fx ? -1 : 1, fy ? -1 : 1); g.drawImage(scan, 0, 0, W, H); g.restore();
+    }
+    const e = 16;
+    for (const [x0, y0, x1, y1] of [[0, 0, e, 0], [W, 0, W - e, 0], [0, 0, 0, e], [0, H, 0, H - e]]) {
+      const gr = g.createLinearGradient(x0, y0, x1, y1);
+      gr.addColorStop(0, 'rgba(176,146,104,0.55)'); gr.addColorStop(1, 'rgba(176,146,104,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    }
+    g.restore();
+  } else {
   // fibres, mottling, foxing
   const img = g.getImageData(0, 0, W, H);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -57,6 +85,7 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
     img.data[o4] = Math.max(0, img.data[o4] + n - age); img.data[o4 + 1] = Math.max(0, img.data[o4 + 1] + n - age * 1.2); img.data[o4 + 2] = Math.max(0, img.data[o4 + 2] + n - age * 1.8);
   }
   g.putImageData(img, 0, 0);
+  }
   // stains
   for (let k = 0; k < r.int(0, 2); k++) {
     const x = r.range(40, W - 40), y = r.range(60, H - 40), rr = r.range(18, 40);
@@ -85,7 +114,7 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   const scale = W / 384;
   const HANDS: Record<string, [face: string, h: number, p: number]> = {
     caveat: ['Caveat, cursive', 34, 23], apple: ['HomemadeApple, cursive', 24, 15], patrick: ['PatrickHand, sans-serif', 30, 19],
-    type: ['SpecialElite, monospace', 25, 15], fell: ['IMFell, serif', 30, 18], print: ['IMFell, serif', 30, 18],
+    type: [o.real ? 'CourierPrime, monospace' : 'SpecialElite, monospace', 25, 15], fell: ['IMFell, serif', 30, 18], print: ['IMFell, serif', 30, 18],
   };
   const sizeOf = (b: Block) => {
     const [, h, p] = HANDS[b.hand ?? 'print'] ?? HANDS.print;
@@ -120,6 +149,8 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
     if (line) flush(line);
     if (b.t === 'h') y += 4;
   }
+  // r10-posters: real paper stays smooth
+  if (o.real) { c.dataset.smooth = '1'; return c; }
   // r9-story: pixel art: the sheet snapped to the UI palette (ordered dither in its tones, hard alpha), shown nearest
   return crisp(c, { dither: 0.8 });
 }
@@ -138,6 +169,7 @@ export function paperMesh(canvas: HTMLCanvasElement, widthM = 0.216): THREE.Mesh
   // r7-crunch: ink on paper you read stays smooth up close (linear, mipmapped, anisotropic): it is text, like the UI,
   // so it is left out of the world's texture crunch on purpose
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; tex.needsUpdate = true; // r9-story: texels up close
+  if (canvas.dataset.smooth === '1') { tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; } // r10-posters: real paper is read smooth
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true;
   return m;

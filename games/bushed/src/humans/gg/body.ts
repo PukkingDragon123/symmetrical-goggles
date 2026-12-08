@@ -45,8 +45,8 @@ export function proportions(s) {
     footL: k(0.152, f ? 0.142 : 0.152), footX: k(0.031, f ? 0.027 : 0.03),
   };
   // head: width / depth from head height (kids slightly rounder), face landmarks measured from the chin
-  P.hw = hu * (P.kid ? 0.36 : f ? 0.338 : 0.35); // (a touch broader than a skull's 0.335: the faceted face reads narrow)
-  P.hd = hu * (P.kid ? 0.43 : 0.42);
+  P.hw = hu * (P.kid ? 0.378 : f ? 0.338 : 0.35); // r10-humans: kids a rounder, fuller face (0.36) // (a touch broader than a skull's 0.335: the faceted face reads narrow)
+  P.hd = hu * (P.kid ? 0.44 : 0.42);
   P.hcz = hu * 0.03;
   P.zf = P.hcz + P.hd; // face plane
   const fy = (kid, adult) => P.chin + hu * (kid + (adult - kid) * a);

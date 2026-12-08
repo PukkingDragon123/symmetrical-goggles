@@ -136,15 +136,21 @@ export function blockyTubes(spec, P, J) {
       [P.elbowY + 0.012 * H, aw * 0.76, aw * 0.8, aw * 0.8, 0, 0],
       ...(bi ? [[yBi, aw * (0.87 + 0.03 * bi), aw * (0.92 + 0.13 * bi), aw * (0.92 - 0.02 * bi), 0, 0.002 * h * bi]] : []),
       [P.shoulderY - 0.034 * H, aw * 0.98 * dl, aw * 1.04 * dl, aw * 1.04 * dl, 0, -0.001 * h],
-      [P.shoulderY - 0.012 * H, aw * 1.0 * dl, aw * 1.06 * dl, aw * 1.06 * dl, -aw * 0.04, -0.001 * h],
-      [P.shoulderY + 0.002 * H, aw * 0.82 * dl, aw * 0.9 * dl, aw * 0.9 * dl, -aw * 0.12, -0.002 * h],
-      [P.shoulderY + 0.006 * H, aw * 0.58 * dl, aw * 0.68 * dl, aw * 0.68 * dl, -aw * 0.24, -0.002 * h],
+      // r10-humans: a rounded deltoid cap that slopes up and in to the acromion under the torso's traps (was a flat
+      // topped block standing proud of the shoulder line: padded-shoulder epaulettes on every coat)
+      [P.shoulderY - 0.016 * H, aw * 0.97 * dl, aw * 1.03 * dl, aw * 1.03 * dl, -aw * 0.05, -0.001 * h],
+      [P.shoulderY - 0.005 * H, aw * 0.84 * dl, aw * 0.93 * dl, aw * 0.93 * dl, -aw * 0.17, -0.002 * h],
+      [P.shoulderY + 0.003 * H, aw * 0.6 * dl, aw * 0.74 * dl, aw * 0.74 * dl, -aw * 0.36, -0.002 * h],
+      [P.shoulderY + 0.007 * H, aw * 0.36 * dl, aw * 0.5 * dl, aw * 0.5 * dl, -aw * 0.56, -0.002 * h],
     ];
     const tb = lin(arow);
     const ys = arow.map((r) => r[0]);
     const hemR = cuff > P.wristY && cuff < P.shoulderY - 0.02 * H ? [cuff - lip, cuff] : [];
     const ease = (y) => (y >= cuff ? es + (y < cuff + 0.01 * H ? 0.001 * H * (1 - (y - cuff) / (0.01 * H)) : 0) * (g.sleeve === 'short' ? 1.6 : 0.8) : 0);
-    const wt = (y) => (y > P.elbowY + 0.022 * H ? W1('armL') : y < P.elbowY - 0.022 * H ? W1('foreL') : WB('foreL', 'armL', (y - P.elbowY + 0.022 * H) / (0.044 * H)));
+    // r10-humans: the deltoid cap shares the chest (up to 55% at the top) so an arm swung out or forward does not lift
+    // its outer corner proud of the shoulder line (rigid caps rose into a puffed-sleeve ball on the wide bodies)
+    const capY = P.shoulderY - 0.03 * H;
+    const wt = (y) => (y > capY ? WB('armL', 'chest', 0.55 * smooth((y - capY) / (0.037 * H))) : y > P.elbowY + 0.022 * H ? W1('armL') : y < P.elbowY - 0.022 * H ? W1('foreL') : WB('foreL', 'armL', (y - P.elbowY + 0.022 * H) / (0.044 * H)));
     const rows = uniq([...ys, ...hemR]).map((y) => {
       const [hx, hzF, hzB, ox, cz] = tb(y), e = y > P.shoulderY ? ease(y) * smooth((P.shoulderY + 0.007 * H - y) / (0.006 * H)) : ease(y);
       return { y, hx: hx + e, hzF: hzF + e, hzB: hzB + e, cx: ax + ox, cz, w: wt(y), keep: ys.some((v) => Math.abs(v - y) < 1e-6), ch: 0.4 };

@@ -1,11 +1,23 @@
 // Grosnez's signs, painted the way a sign painter would: a primed board with its grain showing through, one-stroke
 // lettering with a drop shade, the paint gone chalky in the sun, chips at the edges and rust weeping from the screws.
 // Also the painted interiors behind the shop windows (booths, shelves, a counter, warm light at dusk).
-import { BOOG, paintBoog } from '../../phone/boog';
+// r10-posters: the weather on every sign comes from real CC0 scans (ambientCG, baked by
+// src/places/tools/print/bake_posters.py into public/assets/textures/town/): paint worn through to grey wood where the
+// real worn paint of PaintedWood009B wore (sign_wear), porcelain enamel chipped to the steel along its edges as the real
+// chips of PaintedMetal010 are (enamel_chips), grime from SurfaceImperfections003 (sign_grime). The lettering is OFL.
+import { BOOG } from '../../phone/boog';
 
 let fontsP: Promise<void> | null = null;
 /** the photo-scanned painted planks the wooden signs are painted on (public/assets/textures/town/boards.jpg) */
 let woodImg: HTMLImageElement | null = null;
+/** r10-posters: the real weathering layers (see the header) */
+let wearImg: HTMLImageElement | null = null, chipsImg: HTMLImageElement | null = null, grimeImg: HTMLImageElement | null = null;
+const loadImg = (src: string): Promise<HTMLImageElement | null> => new Promise((res) => {
+  const im = new Image();
+  im.onload = () => res(im);
+  im.onerror = () => res(null);
+  im.src = src;
+});
 /** the sign painter's faces (OFL, public/assets/fonts): Alfa Slab One, Pacifico, Fredoka; and the sign board scan */
 export function loadTownFonts(): Promise<void> {
   fontsP ??= (async () => {
@@ -15,6 +27,7 @@ export function loadTownFonts(): Promise<void> {
       im.onerror = () => res();
       im.src = 'assets/textures/town/boards.jpg';
     });
+    [wearImg, chipsImg, grimeImg] = await Promise.all(['sign_wear', 'enamel_chips', 'sign_grime'].map((n) => loadImg(`assets/textures/town/${n}.webp`))); // r10-posters
     for (const [n, u] of [['AlfaSlab', 'assets/fonts/AlfaSlabOne.ttf'], ['Pacifico', 'assets/fonts/Pacifico.ttf'], ['Fredoka', 'assets/fonts/Fredoka.ttf']]) {
       try { const f = new FontFace(n, `url(${u})`); await f.load(); (document as unknown as { fonts: FontFaceSet }).fonts.add(f); } catch { /* fall back */ }
     }
@@ -28,13 +41,15 @@ function rng(seed: number): () => number {
 }
 
 export interface SignLine { text: string; font?: string; size: number; color?: string; y: number; shade?: string; outline?: string; x?: number; align?: CanvasTextAlign; spacing?: number }
-export interface SignOpts { w: number; h: number; bg: string; bg2?: string; border?: string; borderW?: number; lines: SignLine[]; seed?: number; wear?: number; grain?: boolean; draw?: (g: CanvasRenderingContext2D) => void }
+export interface SignOpts { w: number; h: number; bg: string; bg2?: string; border?: string; borderW?: number; lines: SignLine[]; seed?: number; wear?: number; grain?: boolean; draw?: (g: CanvasRenderingContext2D) => void; /** r10-posters: canvas pixels per layout pixel (sharper lettering, same layout) */ res?: number }
 
 /** paint a sign board into a new canvas */
 export function paintSign(o: SignOpts): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = o.w; c.height = o.h;
+  const res = o.res ?? 1; // r10-posters
+  c.width = Math.round(o.w * res); c.height = Math.round(o.h * res);
   const g = c.getContext('2d')!;
+  g.scale(res, res);
   const R = rng(o.seed ?? 1), wear = o.wear ?? 0.5;
   // the board: ground colour, brushed in horizontal strokes, the grain showing through
   const bg = g.createLinearGradient(0, 0, 0, o.h);
@@ -74,19 +89,39 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
     g.fillText(L.text, x, L.y);
     g.restore();
   }
-  // weather: chalky fade, chips, rust weeping from the screws, a dirt gradient at the bottom
-  g.fillStyle = `rgba(235,228,210,${0.08 * wear})`; g.fillRect(0, 0, o.w, o.h);
-  for (let i = 0; i < 90 * wear; i++) {
-    const x = R() * o.w, y = R() < 0.6 ? (R() < 0.5 ? R() * 12 : o.h - R() * 12) : R() * o.h;
-    g.fillStyle = R() < 0.5 ? 'rgba(120,96,70,0.55)' : 'rgba(225,215,195,0.5)';
-    g.beginPath(); g.ellipse(x, y, 1 + R() * 5 * wear, 1 + R() * 3, R() * 3, 0, Math.PI * 2); g.fill();
+  // weather (r10-posters: from real scans, see the header): sun-chalk, the paint worn through to the wood (boards) or
+  // the enamel chipped to the steel along the edges (metal), grime, the screws, a dirt gradient at the bottom
+  g.fillStyle = `rgba(235,228,210,${0.06 * wear})`; g.fillRect(0, 0, o.w, o.h);
+  const sc = Math.max(0.22, o.h / 512);
+  const layer = (img: HTMLImageElement, alpha: number, op: GlobalCompositeOperation = 'source-over', into = g) => {
+    const pat = into.createPattern(img, 'repeat');
+    if (!pat) return;
+    pat.setTransform(new DOMMatrix().translate(R() * 512, R() * 512).scale(sc));
+    into.save(); into.globalAlpha = alpha; into.globalCompositeOperation = op; into.fillStyle = pat; into.fillRect(0, 0, o.w, o.h); into.restore();
+  };
+  if (o.grain !== false && wearImg) layer(wearImg, Math.min(1, wear * 1.1));
+  else if (chipsImg && wear > 0) {
+    // chips knocked out along the edges and round the screw holes: the scan's chips, masked to a frame
+    const k = document.createElement('canvas'); k.width = o.w; k.height = o.h;
+    const kg = k.getContext('2d')!;
+    layer(chipsImg, 1, 'source-over', kg);
+    const e = Math.max(6, Math.min(o.w, o.h) * 0.09) * (0.6 + wear);
+    kg.globalCompositeOperation = 'destination-in';
+    const frame = (x0: number, y0: number, x1: number, y1: number) => { const gr = kg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); return gr; };
+    const m = document.createElement('canvas'); m.width = o.w; m.height = o.h;
+    const mg = m.getContext('2d')!;
+    mg.globalCompositeOperation = 'lighter';
+    for (const [x0, y0, x1, y1, rx, ry, rw, rh] of [[0, 0, e, 0, 0, 0, e, o.h], [o.w, 0, o.w - e, 0, o.w - e, 0, e, o.h], [0, 0, 0, e, 0, 0, o.w, e], [0, o.h, 0, o.h - e, 0, o.h - e, o.w, e]]) {
+      mg.fillStyle = frame(x0, y0, x1, y1); mg.fillRect(rx, ry, rw, rh);
+    }
+    kg.drawImage(m, 0, 0);
+    g.drawImage(k, 0, 0);
   }
+  if (grimeImg) layer(grimeImg, 0.25 + 0.45 * wear);
   for (const [sx, sy] of [[0.04, 0.12], [0.96, 0.12], [0.04, 0.88], [0.96, 0.88]]) {
-    const x = sx * o.w, y = sy * o.h;
-    g.fillStyle = '#5a4a3a'; g.beginPath(); g.arc(x, y, Math.max(2, o.h * 0.02), 0, Math.PI * 2); g.fill();
-    const rg = g.createLinearGradient(0, y, 0, y + o.h * 0.3);
-    rg.addColorStop(0, `rgba(120,60,20,${0.45 * wear})`); rg.addColorStop(1, 'rgba(120,60,20,0)');
-    g.fillStyle = rg; g.fillRect(x - 2, y, 4 + R() * 3, o.h * 0.3);
+    const x = sx * o.w, y = sy * o.h, r = Math.max(2, o.h * 0.02);
+    g.fillStyle = '#4a4038'; g.beginPath(); g.arc(x, y, r * 1.4, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#9a948a'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
   const dg = g.createLinearGradient(0, o.h * 0.6, 0, o.h);
   dg.addColorStop(0, 'rgba(60,44,30,0)'); dg.addColorStop(1, `rgba(60,44,30,${0.22 * wear})`);
@@ -207,7 +242,7 @@ export function paintAwning(a: string, b: string, w = 256, h = 128, seed = 3): H
 /** the plaque on Boog's plinth, and the town's welcome sign with the chibi painted on it */
 export function paintPlaque(): HTMLCanvasElement {
   return paintSign({
-    w: 512, h: 256, bg: '#3a2a1c', bg2: '#2a1e14', border: '#c9a24a', borderW: 8, seed: 11, wear: 0.5,
+    w: 512, h: 256, res: 1.5, bg: '#3a2a1c', bg2: '#2a1e14', border: '#c9a24a', borderW: 8, seed: 11, wear: 0.5,
     lines: [
       { text: 'BOOG', size: 86, color: '#e8c060', shade: '#120a04', y: 84 },
       { text: 'le géant gentil de Grosnez', font: 'IMFell, serif', size: 30, color: '#e8dcc0', y: 150 },
@@ -218,7 +253,7 @@ export function paintPlaque(): HTMLCanvasElement {
 
 export function paintWelcome(): HTMLCanvasElement {
   return paintSign({
-    w: 1024, h: 512, bg: '#2f5a52', bg2: '#244640', border: '#f0e4c4', borderW: 12, seed: 21, wear: 0.6,
+    w: 1024, h: 512, res: 1.5, bg: '#2f5a52', bg2: '#244640', border: '#f0e4c4', borderW: 12, seed: 21, wear: 0.6,
     lines: [
       { text: 'Bienvenue à · Welcome to', font: 'IMFell, serif', size: 46, color: '#f0e4c4', y: 70 },
       { text: 'GROSNEZ', size: 150, color: '#f2c652', shade: '#14302a', y: 180, spacing: 6 },
@@ -245,40 +280,7 @@ export function paintStop(): HTMLCanvasElement {
   return c;
 }
 
-/**
- * a ghost sign painted on brick decades ago and repainted once: the Boogle Maps ad on the hardware's side wall
- * (transparent where the paint has gone and the brick shows through)
- */
-export function paintMural(): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = 1024; c.height = 320;
-  const g = c.getContext('2d')!;
-  const R = rng(77);
-  g.fillStyle = 'rgba(236,226,196,0.92)'; g.fillRect(0, 0, 1024, 320);
-  g.fillStyle = 'rgba(58,106,96,0.95)'; g.fillRect(14, 14, 996, 292);
-  g.fillStyle = 'rgba(236,226,196,0.95)'; g.fillRect(24, 24, 976, 272);
-  // a big pointing hand, the sign painter's way of saying 'this way'
-  g.save(); g.translate(150, 160); g.fillStyle = '#c98f2e'; g.strokeStyle = '#3a2414'; g.lineWidth = 6;
-  g.beginPath(); g.moveTo(-110, -38); g.lineTo(40, -38); g.quadraticCurveTo(120, -40, 120, -10); g.quadraticCurveTo(120, 14, 40, 10);
-  g.lineTo(40, 50); g.quadraticCurveTo(0, 74, -110, 50); g.closePath(); g.fill(); g.stroke();
-  g.restore();
-  g.fillStyle = '#3a2414'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.font = '600 112px Fredoka, sans-serif'; g.fillText('Boogle', 330, 110);
-  const wB = g.measureText('B').width, wo = g.measureText('o').width;
-  for (let i = 0; i < 2; i++) { g.fillStyle = 'rgba(236,226,196,1)'; g.beginPath(); g.ellipse(330 + wB + wo * (i + 0.5), 112, wo * 0.27, 17, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = '#3a2414'; g.beginPath(); g.arc(330 + wB + wo * (i + 0.58), 116, 8, 0, Math.PI * 2); g.fill(); }
-  g.fillStyle = '#3a6a60'; g.font = '600 64px Fredoka, sans-serif'; g.fillText('MAPS', 720, 112);
-  g.fillStyle = '#b8302a'; g.font = '44px Pacifico, cursive'; g.fillText('On ne se perd jamais dans le bois', 330, 200);
-  g.fillStyle = '#3a2414'; g.font = '30px IMFell, serif'; g.fillText('Nobody gets lost in the bush. Not with Boog.', 334, 262);
-  // the weather took the paint: flakes down to the brick, streaks, a soft overall fade
-  g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 900; i++) {
-    g.fillStyle = `rgba(0,0,0,${0.2 + R() * 0.8})`;
-    g.beginPath(); g.ellipse(R() * 1024, R() * 320, 1 + R() * 10, 1 + R() * 4, R() * 3, 0, Math.PI * 2); g.fill();
-  }
-  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(0,0,0,0.25)'; const x = R() * 1024; g.fillRect(x, 0, 2 + R() * 6, 320); }
-  g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 0, 1024, 320);
-  g.globalCompositeOperation = 'source-over';
-  return c;
-}
+// r10-posters: the painted Boogle Maps ghost sign (paintMural) is gone: the wall carries a real 1939 public-domain ad
+// now (public/assets/textures/town/mural_laurentides.webp, baked by src/places/tools/print/bake_posters.py)
 
 export { BOOG };

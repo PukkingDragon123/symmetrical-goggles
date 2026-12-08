@@ -245,6 +245,10 @@ export function makePainters(spec, P) {
   }
   // world-ish horizontal coordinate around the torso / limbs (continuous across front/back/sides)
   const around = (c) => (Math.abs(c.nz) > 0.6 ? c.x * Math.sign(c.nz) : c.z * -Math.sign(c.nx || 1) + 0.3)
+  /** r10-humans: round a sleeve (metres along the cloth, the seam under the arm), a whole number of pattern repeats
+   *  so a check / tartan meets itself: the stripes run straight round and down the arm (was a y-sheared diagonal) */
+  const sleeveU = (c, per: number) => (c.tube ? c.lu * Math.max(1, Math.round((2 * Math.PI * P.armX * 0.95) / per)) * per : around(c))
+  const checkPer = (ck: Check) => ck.stripes.reduce((s2, st) => s2 + st[1], 0)
   /** A sewn-on button at (bx, by) on a front: a rim, a lit dome (school buttons: a stamped ring), a highlight, the
    *  little shadow it drops on the cloth below it. Returns true when the texel is the button itself. */
   function button(c, o, bx, by, r, col) {
@@ -375,8 +379,8 @@ export function makePainters(spec, P) {
     const arm = c.part === 'uarm' || c.part === 'farm'
     let fab = k === 'knit' || k === 'cardigan' || k === 'thermal' ? 'knit' : k === 'suit' || k === 'blazer' || k === 'wool' ? 'wool' : k === 'workjacket' || k === 'jacket' ? 'nylon' : 'cotton'
     let col = T.col
-    if (T.check) col = checkCol(T.check, arm ? c.y * 0.55 + around(c) * 0.5 : around(c), c.y, c)
-    else if (k === 'flannel') col = plaid(arm ? c.y * 0.6 + around(c) * 0.3 : around(c), c.y, T.col, T.col2 || INK)
+    if (T.check) col = checkCol(T.check, arm ? sleeveU(c, checkPer(T.check)) : around(c), c.y, c)
+    else if (k === 'flannel') col = plaid(arm ? sleeveU(c, 0.06) : around(c), c.y, T.col, T.col2 || INK)
     else if (k === 'aloha') col = aloha(c)
     else if (k === 'tee' && (T.print === 'border' || T.print === 'stripes') && !arm) col = (Math.floor(c.y / (T.print === 'border' ? 0.022 : 0.04) / (H / 1.7))) % 2 ? T.col2 || INK : T.col
     let kk = bodyK(c) * darkWeave(fabricK(c, fab), col)
@@ -877,7 +881,7 @@ export function makePainters(spec, P) {
     const L = O!, k = L.kind, ax = Math.abs(c.x), fr = front(c), bk = back(c)
     const arm = c.part === 'uarm' || c.part === 'farm'
     const fab = k === 'cardigan' ? 'knit' : k === 'mackinaw' ? 'wool' : k === 'chore' ? 'canvas' : 'nylon'
-    let col: RGB = L.check ? checkCol(L.check, arm ? c.y * 0.55 + around(c) * 0.5 : around(c), c.y, c) : L.col
+    let col: RGB = L.check ? checkCol(L.check, arm ? sleeveU(c, checkPer(L.check)) : around(c), c.y, c) : L.col
     let kk = bodyK(c) * fabricK(c, fab)
     if (k === 'parka' || k === 'quiltVest') {
       // stitched channels: horizontal baffles on the parka, diamonds on the vest, each one puffed

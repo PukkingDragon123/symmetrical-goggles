@@ -16,7 +16,7 @@ import type { Place, Collider } from '../kit';
 import { SPOTS, heightAt, ROADS } from '../../world/layout';
 import { TMesh } from './geo';
 import { canvasMat, uTownGround } from './mats';
-import { paintSign, paintInterior, paintAwning, paintWelcome, paintStop, paintMural, loadTownFonts, type InteriorKind, type SignLine } from './signs';
+import { paintSign, paintInterior, paintAwning, paintWelcome, paintStop, loadTownFonts, type InteriorKind, type SignLine } from './signs';
 import { buildBoogStatue } from './statue';
 import { loadProp } from '../props';
 import { G } from '../../gfx/globals';
@@ -161,7 +161,7 @@ function shop(ms: TMesh, cols: Collider[], o: ShopOpts, gy: number): void {
     const sy = o.storeys === 2 ? 3.45 : Math.min(H - 1.05, 3.55);
     const key = `sign_${o.seed}`;
     const ppm = 120;
-    ms.extra.set(key, canvasMat(paintSign({ w: Math.round(sw * ppm), h: Math.round(sh * ppm), bg: o.sign.bg, bg2: o.sign.bg2, border: o.sign.border, lines: o.sign.lines, seed: o.seed }), { rough: 0.7 }));
+    ms.extra.set(key, canvasMat(paintSign({ res: 1.6, w: Math.round(sw * ppm), h: Math.round(sh * ppm), bg: o.sign.bg, bg2: o.sign.bg2, border: o.sign.border, lines: o.sign.lines, seed: o.seed }), { rough: 0.7 }));
     ms.box(o.trim, 0, sy, 0.05, sw + 0.16, sh + 0.16, 0.08, { skip: 'k' });
     ms.quad(key, V(-sw / 2, sy - sh / 2, 0.092), V(sw / 2, sy - sh / 2, 0.092), V(sw / 2, sy + sh / 2, 0.092), V(-sw / 2, sy + sh / 2, 0.092), [0, 0], true);
   }
@@ -350,7 +350,7 @@ function gasStation(ms: TMesh, cols: Collider[], gy: number, signs: THREE.Group)
   ms.m.identity();
   // the price sign on a pole at the corner, both faces
   const price = paintSign({
-    w: 512, h: 640, bg: '#f2ece0', seed: 35, wear: 0.5, grain: false, border: '#a82a22',
+    w: 512, h: 640, res: 1.5, bg: '#f2ece0', seed: 35, wear: 0.5, grain: false, border: '#a82a22',
     lines: [
       { text: 'GAZ BAR', size: 74, color: '#a82a22', y: 70 }, { text: 'LAPOINTE', size: 52, color: '#2a2a28', y: 135 },
       { text: 'ESSENCE  1.67', font: 'SpecialElite, monospace', size: 46, color: '#1a1a18', y: 240 },
@@ -565,10 +565,17 @@ export async function buildTown(): Promise<Town> {
     const box = await glb('assets/models/town/utility_box_01.glb');
     if (box) { box.position.set(MX + 7.6, gy + 0.15, -657.8); box.rotation.y = -Math.PI / 2; group.add(box); }
   })();
-  // the Boogle Maps ghost sign on the hardware's south wall, above the diner's roof, seen from the junction
+  // the ghost sign on the hardware's south wall, above the diner's roof, seen from the junction. r10-posters: no longer
+  // the painted Boogle Maps ad: a 1939 tourist ad for the Laurentides park whose pictures are the real covers of the
+  // Quebec government's brochure (public domain), weathered back to the brick (bake_posters.py mural; CREDITS.md)
   {
-    const m = canvasMat(paintMural(), { rough: 0.9, alpha: true });
+    const c = document.createElement('canvas');
+    c.width = 2080; c.height = 650;
+    const m = canvasMat(c, { rough: 0.9, alpha: true }); // the town's sign shading, the baked image drawn in on load
     m.alphaTest = 0; m.transparent = true; m.depthWrite = false;
+    const im = new Image();
+    im.onload = () => { c.getContext('2d')!.drawImage(im, 0, 0, c.width, c.height); if (m.map) m.map.needsUpdate = true; };
+    im.src = 'assets/textures/town/mural_laurentides.webp';
     m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -2;
     const mural = new THREE.Mesh(new THREE.PlaneGeometry(10.4, 3.25), m);
     mural.position.set(-679.2, gy + 6.0, -630.96);

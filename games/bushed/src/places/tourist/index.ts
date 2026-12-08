@@ -260,7 +260,16 @@ export function dressTourist(c: DressStore): void {
       if (started) return;
       const g = root.userData.game;
       let top: THREE.Object3D = root; while (top.parent) top = top.parent;
-      if (!g?.hands || !g.scene || !(top as THREE.Scene).isScene) return;
+      if (!g || !(top as THREE.Scene).isScene) return;
+      if (!g.hands && !g.scene) {
+        // a viewer without the game (src/places/store/dev.html): the goods on display, nothing physical
+        started = true;
+        annex.updateWorldMatrix(true, true);
+        giftShop(g, shop, false);
+        new BobbleShop(g, annex, sp, bb);
+        return;
+      }
+      if (!g.hands || !g.scene) return;
       started = true;
       annex.updateWorldMatrix(true, true);
       giftShop(g, shop);
@@ -278,7 +287,7 @@ export function dressTourist(c: DressStore): void {
 interface Shop { annex: THREE.Group; sp: Record<string, THREE.Object3D>; ex: THREE.Object3D; sv: THREE.Object3D; bb: THREE.Object3D; at: (n: string, dx?: number, dy?: number, dz?: number) => THREE.Vector3 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-function giftShop(g: any, s: Shop): void {
+function giftShop(g: any, s: Shop, live = true): void {
   const { annex, sv, at } = s;
   const world = (p: THREE.Vector3) => annex.localToWorld(p.clone());
   const yaw = (ry: number) => new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry + new THREE.Euler().setFromQuaternion(annex.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y, 0));
@@ -296,6 +305,7 @@ function giftShop(g: any, s: Shop): void {
       const h = part(sv, 'sv_billy_head', true);
       if (h) { h.position.y += 0.125; h.name = 'billy_head'; o.add(h); }
     }
+    if (!live) { o.position.copy(p); o.rotation.y = ry; annex.add(o); return o; }
     o.position.copy(world(p));
     o.quaternion.copy(yaw(ry));
     scene.add(o);

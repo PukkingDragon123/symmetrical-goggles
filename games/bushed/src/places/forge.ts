@@ -597,11 +597,11 @@ function dressForge(ms: Mesher, dms: Mesher, cols: Cols, group: THREE.Group, gh:
   floorDecal(dms, 'g_leaves', hw - 0.2, 0.01, hd - 0.1, 0.8, 0.6, 0.3);
   floorDecal(dms, 'g_leaves', -hw + 0.3, 0.01, hd - 0.2, 0.7, 0.7, 2.1);
   // ---- the burned FORGE board on the front beam, horseshoes over it (ends up, the luck stays in)
-  cardAt(ms, 'forge_board', -1.0, F.hf - 0.2, hd + 0.04, 0, 0.7, 0.18, 0.03);
+  posterAt(ms, 'sg_forge', -1.0, F.hf - 0.2, hd + 0.0385, 0, { w: 0.7, wave: 0, pins: 'none' }, 0.03); // r10-posters: letters burned into a real board scan
   boxAt(ms, 'board_warm', -1.0, F.hf - 0.2, hd + 0.025, 0.74, 0.2, 0.025);
   for (let i = 0; i < 3; i++) writeHorseshoe(dms, 0.9 + i * 0.16, F.hf + 0.02, hd + 0.08, 0);
   // ---- paper by the slate: jobs, the hardware calendar, a feed-store card
-  cardAt(dms, 'forge_note', 0.35, 1.5, -hd + 0.045, 0, 0.22, 0.12, 0.05);
+  posterAt(dms, 'nt_forge', 0.35, 1.5, -hd + 0.0435, 0, { w: 0.22, curl: 0.3, corner: 'br', wave: 0.4, pins: 'none' }, 0.05); // r10-posters: pencil and ballpoint on real paper
   // r10-posters: the hardware calendar (a real 1901 photochrom of Tadoussac) and a business card, on real paper
   posterAt(dms, 'forge_cal', 0.36, 1.18, -hd + 0.0435, 0, { w: 0.19, curl: 0.35, corner: 'bl', wave: 0.4 }, -0.03);
   posterAt(dms, 'fl_card2', 1.3, 1.02, -hd + 0.0435, 0, { w: 0.1, pins: 'none', curl: 0.3, corner: 'tr' }, 0.08);

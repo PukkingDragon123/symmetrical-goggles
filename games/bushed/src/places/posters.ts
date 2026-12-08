@@ -11,10 +11,13 @@
 //   posterAt(ms, key, x, y, z, ry, o, rz)   the same at a place (rz: tilt in its own plane)
 //   framedPrint(ms, key, o)          a print behind a mat in a moulded wooden frame (o.w = the print's width)
 //   posterMesh(key, o)               a standalone THREE.Group (for code that does not use a Mesher)
+//   signBoard(ms, key, o)            a rigid lettered sign (atlas 1, signs.webp: painted planks, routed boards, enamel,
+//                                    cardboard, notes) on a board of o.depth with its edge in o.edge, facing +Z
+//                                    (r10-posters follow-up: every lettered sign is OFL type on a real CC0 scan)
 import * as THREE from 'three';
 import { loadTex } from '../gfx/tex';
 import { defineMat, hasMat, Mesher, V, boxAt } from './kit';
-import { POSTER_RECTS, POSTER_SIZES, POSTER_ATLAS } from './poster_rects';
+import { POSTER_RECTS, POSTER_SIZES, POSTER_ATLASES, POSTER_ATLAS_OF } from './poster_rects';
 
 export const POSTER_KEYS = Object.keys(POSTER_RECTS);
 export const posterSize = (k: string): [number, number] => {
@@ -28,7 +31,7 @@ type Rect = [number, number, number, number];
 export function posterUV(k: string): Rect {
   const r = POSTER_RECTS[k];
   if (!r) throw new Error(`no poster ${k}`);
-  const [W, H] = POSTER_ATLAS, e = 0.5;
+  const [W, H] = POSTER_ATLASES[POSTER_ATLAS_OF[k] ?? 0], e = 0.5;
   return [(r[0] + e) / W, 1 - (r[1] + r[3] - e) / H, (r[0] + r[2] - e) / W, 1 - (r[1] + e) / H];
 }
 
@@ -41,9 +44,28 @@ export function ensurePosterMats(): void {
   // matte paper: no gloss, no glare; alpha-tested torn corners, lost tabs and scissor cuts
   defineMat('poster', new THREE.MeshStandardMaterial({ name: 'place_poster', map: t, roughness: 0.93, metalness: 0, alphaTest: 0.5 }));
   defineMat('poster_ds', new THREE.MeshStandardMaterial({ name: 'place_poster_ds', map: t, roughness: 0.93, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide }));
+  // the signs atlas: painted and routed boards, cardboard and notes (matte), porcelain enamel (fired glaze: glossy)
+  const s = loadTex('places/signs.webp', { repeat: false, aniso: 16, nearest: false }); // lettering: always smooth
+  s.userData.keepSmooth = true;
+  defineMat('sign_print', new THREE.MeshStandardMaterial({ name: 'place_sign_print', map: s, roughness: 0.82, metalness: 0, alphaTest: 0.5 }));
+  defineMat('sign_print_ds', new THREE.MeshStandardMaterial({ name: 'place_sign_print_ds', map: s, roughness: 0.82, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide }));
+  defineMat('sign_enamel', new THREE.MeshStandardMaterial({ name: 'place_sign_enamel', map: s, roughness: 0.3, metalness: 0, alphaTest: 0.5 }));
+  defineMat('sign_edge', new THREE.MeshStandardMaterial({ name: 'place_sign_edge', color: 0x5a4a3a, roughness: 0.85 }));
+  defineMat('sign_edge_dark', new THREE.MeshStandardMaterial({ name: 'place_sign_edge_dark', color: 0x3a2618, roughness: 0.8 }));
+  defineMat('sign_steel', new THREE.MeshStandardMaterial({ name: 'place_sign_steel', color: 0x2a2826, roughness: 0.5, metalness: 0.6 }));
   // the frame moulding and the mat board
   defineMat('frame_wood', new THREE.MeshStandardMaterial({ name: 'place_frame_wood', color: 0x4a3222, roughness: 0.62 }));
   defineMat('frame_mat', new THREE.MeshStandardMaterial({ name: 'place_frame_mat', color: 0xe9e2d0, roughness: 0.95 }));
+}
+
+/** the enamel signs (glossy fired glaze); every other sign in atlas 1 is matte */
+const ENAMEL = new Set(['sg_ice', 'sg_phone', 'sg_mail', 'sg_post', 'sg_pump']);
+/** the material a print is drawn with: its atlas's, double-sided if asked ('poster_ds') */
+function matFor(key: string, want?: string): string {
+  if ((POSTER_ATLAS_OF[key] ?? 0) === 0) return want ?? 'poster';
+  if (want === 'poster_ds') return 'sign_print_ds';
+  if (want && want !== 'poster') return want;
+  return ENAMEL.has(key) ? 'sign_enamel' : 'sign_print';
 }
 
 export interface PosterOpts {
@@ -65,7 +87,7 @@ export function posterCard(ms: Mesher, key: string, o: PosterOpts = {}): [number
   const [w0, h0] = posterSize(key);
   const w = o.w ?? w0, h = w * (h0 / w0);
   const [u0, v0, u1, v1] = posterUV(key);
-  const mat = o.mat ?? 'poster';
+  const mat = matFor(key, o.mat);
   const curl = o.curl ?? 0, wave = o.wave ?? 0.25, seed = o.seed ?? key.length * 7.3;
   const cx = (o.corner ?? 'br').endsWith('r') ? 1 : -1, cy = (o.corner ?? 'br').startsWith('b') ? -1 : 1;
   const nx = Math.max(4, Math.min(14, Math.round(w / 0.04))), ny = Math.max(4, Math.min(18, Math.round(h / 0.04)));
@@ -126,6 +148,21 @@ export function framedPrint(ms: Mesher, key: string, o: { w?: number; matW?: num
   posterCard(ms, key, { w, wave: 0.02, pins: 'none' });
   ms.pop();
   return [W + 2 * r, H + 2 * r];
+}
+
+/**
+ * a rigid sign: the lettered face (flat, no tacks) on a board `depth` thick with its edges in `edge`, back at z = 0,
+ * face at z = depth (+0.5 mm), facing +Z. Returns [w, h].
+ */
+export function signBoard(ms: Mesher, key: string, o: { w?: number; depth?: number; edge?: string; mat?: string } = {}): [number, number] {
+  ensurePosterMats();
+  const [w0, h0] = posterSize(key);
+  const w = o.w ?? w0, h = w * (h0 / w0), d = o.depth ?? 0.025;
+  if (d > 0) boxAt(ms, o.edge ?? 'sign_edge', 0, 0, d / 2, w, h, d);
+  ms.pushT(0, 0, d - 0.001);
+  posterCard(ms, key, { w, wave: 0, curl: 0, pins: 'none', mat: o.mat });
+  ms.pop();
+  return [w, h];
 }
 
 /** a standalone mesh of a print (or a framed print) for code outside a Mesher */

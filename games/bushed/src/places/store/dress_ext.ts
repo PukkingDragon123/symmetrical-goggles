@@ -15,7 +15,7 @@ import { neonMats, neonWord, neonRect, neonHalo } from './neon';
 import { orbWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
 import { model } from './models'; // r10-shop
-import { posterCard } from '../posters'; // r10-posters
+import { posterCard, posterAt, signBoard, posterSize } from '../posters'; // r10-posters
 import { PRINT_RECTS } from './print_rects';
 
 export interface StoreDims { W: number; D: number; T: number; FLOOR: number; CEIL: number; IX: number; IZ: number; PORCH: number }
@@ -75,7 +75,7 @@ export function dressExterior(c: DressStore): void {
     boxAt(ms, black, 0, 0.17, d / 2 + 0.003, w - 0.1, 0.11, 0.01);
     for (let i = 0; i < 9; i++) boxAt(ms, 'galv', -w / 2 + 0.1 + i * (w - 0.2) / 8, 0.17, d / 2 + 0.01, 0.012, 0.09, 0.008);
     ms.pushT(0, 0.3 + 0.48, d / 2 + 0.008);
-    card(ms, 'ice_door', 0.86, 0.95);
+    posterCard(ms, 'sg_ice', { w: 0.86, wave: 0, pins: 'none' }); // r10-posters: porcelain enamel on the door
     ms.pop();
     boxAt(ms, 'galv', w / 2 - 0.12, 0.8, d / 2 + 0.03, 0.04, 0.3, 0.04);
     floorDecal(ms, 'g_frost', 0, h + 0.012, 0, w * 0.9, d * 0.8);
@@ -100,7 +100,7 @@ export function dressExterior(c: DressStore): void {
     // door seam, chrome handle, the card and its tape
     boxAt(ms, 'galv', 0, h * 0.62, d / 2 + 0.002, w - 0.1, 0.008, 0.006); // r9-props: inside the rounded edges
     tb(ms, 'galv', [V(w / 2 - 0.07, 0.7, d / 2), V(w / 2 - 0.07, 0.7, d / 2 + 0.04), V(w / 2 - 0.07, 1.02, d / 2 + 0.04), V(w / 2 - 0.07, 1.02, d / 2)], 0.01, 6, { smooth: false });
-    cardAt(ms, 'bait_card', -0.03, 1.02, d / 2 + 0.01, 0, ...sz('bait_card', 230), 0.04);
+    posterAt(ms, 'sg_wormcard', -0.03, 1.02, d / 2 + 0.006, 0, { w: 0.42, wave: 0.35, curl: 0.12, corner: 'br', pins: 'none' }, 0.04); // r10-posters: marker on real cardboard
     for (const sx of [-1, 1]) boxAt(ms, 'wrap', -0.03 + sx * 0.19, 1.15, d / 2 + 0.012, 0.05, 0.02, 0.002, 0, {}, 0, sx * 0.6);
     // the styrofoam cooler on top, lid askew
     boxAt(ms, styro, -0.05, h + 0.1, 0.02, 0.5, 0.2, 0.34, 0.1);
@@ -275,7 +275,7 @@ export function dressExterior(c: DressStore): void {
         }
         boxAt(ms, 'wrap', 0, 0.16, 0, 0.42, 0.31, 0.34);
         ms.pushT(0, 0.17, 0.172, 0);
-        card(ms, 'bundle_wrap', 0.16, 0.08);
+        posterCard(ms, 'nb_bundle', { w: 0.16, wave: 0.15, pins: 'none' }); // r10-posters
         ms.pop();
         ms.pop();
       }
@@ -287,6 +287,8 @@ export function dressExterior(c: DressStore): void {
   }
   // ---- the community corner: a roofed bulletin board, a pay phone, the rural-route mailboxes
   communityCorner(c, r);
+  // ---- r10-posters: the reserve's routed sign by the lot and the trail-map kiosk by the steps
+  reserveSigns(c);
   // ---- orb webs in the porch corners, post to beam (thread geometry: glints, sways, dew in the morning)
   {
     const wm = webMaterial({ dew: true });
@@ -423,7 +425,7 @@ function communityCorner(c: DressStore, r: Rand): void {
     // phone body, plate, handset, coiled cord, the book
     const dark = colorMat('phone', 0x2a2c30, 0.4, 0.3);
     boxAt(ms, dark, 0, 1.5, 0.02, 0.22, 0.42, 0.11);
-    cardAt(ms, 'phone_plate', 0.02, 1.48, 0.077, 0, 0.14, 0.19);
+    posterAt(ms, 'sg_phone', 0.02, 1.48, 0.0755, 0, { w: 0.14, wave: 0, pins: 'none' }); // r10-posters: enamel plate
     boxAt(ms, dark, -0.09, 1.58, 0.1, 0.05, 0.24, 0.06);
     const coil: THREE.Vector3[] = [];
     for (let i = 0; i <= 40; i++) { const t = i / 40, a = t * Math.PI * 22; coil.push(V(-0.09 + Math.cos(a) * 0.012, 1.45 - t * 0.38 + Math.sin(t * 3) * 0.02, 0.1 + Math.sin(a) * 0.012)); }
@@ -454,7 +456,7 @@ function communityCorner(c: DressStore, r: Rand): void {
       const k = i + j * 4;
       void k;
     }
-    cardAt(ms, 'mail_head', 0, y0 + h + 0.18, 0.05, 0, 0.6, 0.15);
+    posterAt(ms, 'sg_mail', 0, y0 + h + 0.18, 0.0485, 0, { w: 0.6, wave: 0, pins: 'none' }); // r10-posters: enamel header
     boxAt(ms, 'galv', 0, y0 + h + 0.18, 0.03, 0.62, 0.17, 0.02);
     // rust weeping from the doors
     ms.pushT(0, y0 + 0.25, d / 2 + 0.024);
@@ -472,4 +474,50 @@ function anchorAt(parent: THREE.Object3D, name: string, x: number, y: number, z:
   o.name = name; o.position.set(x, y, z); o.rotation.y = ry;
   parent.add(o);
   return o;
+}
+
+/**
+ * r10-posters: the store is the reserve's tourist centre now. By the lot, a routed sign on two cedar posts (stained
+ * planks, the letters routed and painted: OFL type on a real CC0 board scan); by the steps, the trail-map kiosk: the
+ * real 1939 map of the Parc national des Laurentides (Quebec Department of Mines and Fisheries, public domain) printed
+ * with the reserve's header and a 'you are here' sticker, framed under a shake roof. Prints: bake_posters.py signs.
+ */
+function reserveSigns(c: DressStore): void {
+  const { ms, cols, ground } = c;
+  const { D, PORCH } = c.dims;
+  // ---- the routed sign, facing the road
+  {
+    const x = -4.2, z = D / 2 + PORCH + 7.2, ry = 0.1, gy = ground(x, z);
+    const [w, h] = posterSize('tc_sign');
+    const y = 1.3;
+    ms.pushT(x, gy, z, ry);
+    for (const sx of [-1, 1]) logAB(ms, V(sx * (w / 2 + 0.07), -0.4, 0.025), V(sx * (w / 2 + 0.07), y + h / 2 + 0.16, 0.025), 0.075, { seed: 9100 + sx, seg: 7, capA: -1, capB: 2, matFor: () => 'bark' });
+    ms.pushT(0, y, 0);
+    signBoard(ms, 'tc_sign', { depth: 0.05, edge: 'sign_edge_dark' });
+    ms.pop();
+    boxAt(ms, 'sign_edge_dark', 0, y + h / 2 + 0.03, 0.025, w + 0.08, 0.06, 0.11); // the cap board over the face
+    for (const sx of [-1, 1]) for (const yy of [y - h / 4, y + h / 4]) boxAt(ms, 'sign_steel', sx * (w / 2 + 0.07), yy, 0.105, 0.03, 0.03, 0.01); // carriage bolts
+    ms.pop();
+    blob(ms, x, gy + 0.02, z, w + 0.6, 0.7, ry);
+    cols.box(x, gy + 1.0, z, w / 2 + 0.15, 1.0, 0.1, ry);
+  }
+  // ---- the trail-map kiosk right of the steps, turned a little to the path from the lot
+  {
+    const x = 1.85, z = D / 2 + PORCH + 1.35, ry = -0.15, gy = ground(x, z);
+    const [w, h] = posterSize('tc_map');
+    const by = 1.4;
+    ms.pushT(x, gy, z, ry);
+    for (const sx of [-1, 1]) logAB(ms, V(sx * (w / 2 + 0.09), -0.4, 0), V(sx * (w / 2 + 0.09), by + h / 2 + 0.4, 0), 0.06, { seed: 9200 + sx, seg: 7, capA: -1, capB: 2, matFor: () => 'bark' });
+    boxAt(ms, 'board_grey', 0, by, -0.02, w + 0.12, h + 0.12, 0.035);
+    for (const [fx, fy, fw, fh] of [[0, by + h / 2 + 0.03, w + 0.12, 0.06], [0, by - h / 2 - 0.03, w + 0.12, 0.06], [-w / 2 - 0.03, by, 0.06, h], [w / 2 + 0.03, by, 0.06, h]] as [number, number, number, number][]) boxAt(ms, 'sign_edge_dark', fx, fy, 0.005, fw, fh, 0.04);
+    ms.pushT(0, by, -0.0025);
+    posterCard(ms, 'tc_map', { w, wave: 0, pins: 'none' });
+    ms.pop();
+    ms.pushT(0, by + h / 2 + 0.3, 0.06, 0, 0.35);
+    box(ms, 'shakes', w + 0.55, 0.03, 0.6, { grain: 'x' });
+    ms.pop();
+    ms.pop();
+    blob(ms, x, gy + 0.02, z, w + 0.5, 0.6, ry);
+    cols.box(x, gy + 1.1, z, w / 2 + 0.15, 1.1, 0.08, ry);
+  }
 }

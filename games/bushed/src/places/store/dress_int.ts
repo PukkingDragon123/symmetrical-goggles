@@ -21,7 +21,7 @@ import { coolerHum } from './hum';
 import { cornerWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
 import { model } from './models'; // r10-shop: modelled CC0 props at full resolution
-import { posterAt } from '../posters'; // r10-posters
+import { posterAt, posterCard } from '../posters'; // r10-posters
 import { ShelfStock } from '../packaging/shelf'; // r7-pack: real products in the cooler
 import { productSize } from '../products'; // r7-pack
 import { ensureCandyMats, jawbreaker, gumdrop, licorice, chocolateBar, CANDY_KEYS } from '../packaging/candy'; // r7-pack
@@ -79,7 +79,7 @@ export function dressInterior(c: DressStore): void {
     tb(ms, brass, [V(x, yb, zm - hw), V(x, yb, zm + hw)], 0.007, 5);
     // header panel with the sign facing the customers (-X)
     boxAt(ms, 'boards_green', x, top + 0.22, zm, 0.04, 0.26, z1 - z0 + 0.06);
-    cardAt(ms, 'post_sign', x - 0.022, top + 0.22, zm, -Math.PI / 2, 0.72, 0.2);
+    posterAt(ms, 'sg_post', x - 0.0215, top + 0.22, zm, -Math.PI / 2, { w: 0.72, wave: 0, pins: 'none' }); // r10-posters: porcelain enamel
     // stamps under the bars, a stamp pad, a stamp on its rack, a letter scale
     floorDecal(ms, 'stamps', x - 0.12, ch + 0.002, zm + 0.12, 0.16, 0.12, 0.3, 'sp');
     boxAt(ms, black, x + 0.15, ch + 0.012, zm - 0.25, 0.1, 0.02, 0.07);
@@ -278,8 +278,7 @@ export function dressInterior(c: DressStore): void {
       }
     }
     ms.pushT((x0 + x1) / 2, yb + 0.12, z + 0.02);
-    const [u0, v0, u1, v1] = SIGNS.uv('sign_bait');
-    ms.quad('signs', V(-0.36, -0.1, 0), V(0.36, -0.1, 0), V(0.36, 0.1, 0), V(-0.36, 0.1, 0), [u0, v0], [u1, v0], [u1, v1], [u0, v1]);
+    posterCard(ms, 'sg_bait_wide', { w: 0.72, wave: 0, pins: 'none' }); // r10-posters: painted board, OFL type on real planks
     ms.pop();
     boxAt(ms, 'board_dark', (x0 + x1) / 2, yb + 0.12, z + 0.005, 0.76, 0.22, 0.02);
   }

@@ -101,7 +101,7 @@ export function dressKettle(grp: THREE.Group, f: KettleFrame): Promise<unknown> 
     // r10-posters: a torn WPA fire-prevention poster and the 1951 company calendar (a real photochrom), both real
     posterAt(dms, 'kettle_poster', ck.x - 1.4, ckBase + 1.35, zW + 0.0185, 0, { w: 0.32, curl: 0.5, corner: 'br', wave: 0.7 }, 0.06);
     posterAt(dms, 'kettle_cal', ck.x - 2.4, ckBase + 1.45, zW + 0.0185, 0, { w: 0.27, curl: 0.4, corner: 'bl', wave: 0.6 }, -0.04);
-    cardAt(dms, 'kettle_stencil', ck.x + 0.2, ckBase + 0.95, zW + 0.02, 0, 0.9, 0.22, 0.01);
+    posterAt(dms, 'st_kettle', ck.x + 0.2, ckBase + 0.95, zW + 0.0185, 0, { w: 0.9, wave: 0, pins: 'none' }, 0.01); // r10-posters: spray stencil
   }
 
   // ---- a stencilled crate and a broken chair in the bunkhouse, bottles and cans in the leaves
