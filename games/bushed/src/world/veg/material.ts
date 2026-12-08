@@ -14,7 +14,7 @@ import { G, MAX_PUSHERS } from '../../gfx/globals';
 import { loadTex } from '../../gfx/tex';
 import { marks } from '../marks';
 import { trample } from './trample';
-import { look, pixelPresentation } from '../../game/quality';
+import { alphaToCoverage, look, pixelPresentation } from '../../game/quality';
 
 /** r9-look: the ground colour a blade's root fades from (linear; about the terrain's re-tinted meadow layer, a shade
  * darker: the soil between the stems) */
@@ -188,7 +188,8 @@ let mossTex: THREE.Texture | null = null;
 export function vegMaterial(o: VegMatOpts): THREE.Material {
   const isPlant = o.kind === 'plant';
   const m: THREE.MeshLambertMaterial | THREE.MeshStandardMaterial = isPlant
-    ? new THREE.MeshLambertMaterial({ map: o.map ?? null, alphaTest: o.alphaTest ?? 0.5, side: o.side ?? THREE.DoubleSide, vertexColors: o.vertexColors ?? true })
+    // (r10-look polish: alpha-to-coverage under MSAA: anti-aliased blade and leaf edges)
+    ? new THREE.MeshLambertMaterial({ map: o.map ?? null, alphaTest: o.alphaTest ?? 0.5, side: o.side ?? THREE.DoubleSide, vertexColors: o.vertexColors ?? true, alphaToCoverage: alphaToCoverage() })
     : new THREE.MeshStandardMaterial({
       map: o.map ?? null, normalMap: o.normalMap ?? null, roughness: o.roughness ?? 1, metalness: 0, envMapIntensity: 0.35,
       vertexColors: o.vertexColors ?? false, side: o.side ?? THREE.FrontSide, alphaTest: o.alphaTest ?? 0,
@@ -288,7 +289,28 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
           float fat = smoothstep(0.12, 0.3, textureLod(map, vMapUv, max(lod, min(lod + 1.5, 3.0))).a) * smoothstep(0.0, 2.0, lod);
           diffuseColor.a = max(diffuseColor.a, fat);
         }
-        #endif` : '';
+        #endif` : look.pixelArt ? '' : `
+        #ifdef USE_MAP
+        {
+          // r10-look (polish): coverage kept on the distant mips (as the tree crowns): a thin blade's alpha averages
+          // below the cut a few metres out and the sward thinned to stalks and seed heads; scaled up with the mip
+          // level it stays a full, dense sward into the distance
+          vec2 cvTs = vec2(textureSize(map, 0));
+          vec2 cvDx = dFdx(vMapUv * cvTs), cvDy = dFdy(vMapUv * cvTs);
+          float cvLod = 0.5 * log2(max(max(dot(cvDx, cvDx), dot(cvDy, cvDy)), 1e-8));
+          diffuseColor.a *= 1.0 + clamp(cvLod, 0.0, 4.0) * 0.32;
+        }
+        #endif`;
+      // r10-look (polish): the full-resolution look keeps the cards' own green (r9 pulled it toward the soil's olive
+      // for the pixel palette) and roots each blade in a deep, shaded green rather than bare soil, so a sward reads
+      // lush and dense at its base
+      const photo = !look.pixelArt && !pixelPresentation();
+      const tone = photo
+        ? `diffuseColor.rgb = mix(vec3(vl), diffuseColor.rgb, 0.95) * vec3(0.98, 1.03, 0.9);
+          vec3 root = mix(uGroundCol, diffuseColor.rgb * vec3(0.4, 0.5, 0.3), 0.6);
+          diffuseColor.rgb = mix(root, diffuseColor.rgb, 0.22 + 0.78 * smoothstep(0.0, 0.28, vVegBase));`
+        : `diffuseColor.rgb = mix(vec3(vl), diffuseColor.rgb, 0.78) * vec3(1.06, 0.98, 0.86);
+          diffuseColor.rgb = mix(uGroundCol, diffuseColor.rgb, 0.3 + 0.7 * smoothstep(0.0, 0.2, vVegBase));`;
       fs = fs.replace('#include <color_fragment>', `#include <color_fragment>${strokes}
         diffuseColor.rgb *= vVegTint;
         {
@@ -296,8 +318,7 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
           // terrain's meadow layer, which is pulled the other way in terrain.ts), and every blade rooted in the
           // ground's colour, fading to its own toward the tip
           float vl = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-          diffuseColor.rgb = mix(vec3(vl), diffuseColor.rgb, 0.78) * vec3(1.06, 0.98, 0.86);
-          diffuseColor.rgb = mix(uGroundCol, diffuseColor.rgb, 0.3 + 0.7 * smoothstep(0.0, 0.2, vVegBase));
+          ${tone}
         }
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.9, 0.95), step(0.7, uSnow * (0.5 + 0.6 * vVegN.y)));
         diffuseColor.rgb *= 1.0 - 0.2 * uWet;`);
@@ -318,10 +339,11 @@ export function vegMaterial(o: VegMatOpts): THREE.Material {
         #endif`);
     }
     // r9-look: plants mark their pixels (alpha 0.997) so the pixel presentation draws no ink outlines inside them
-    if (isPlant) fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
+    // (r10-look: not under alpha-to-coverage, whose coverage is the fragment's alpha)
+    if (isPlant && !m.alphaToCoverage) fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
     sh.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => `bushed-veg3:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}:${o.nearCap ? 1 : 0}`;
+  m.customProgramCacheKey = () => `bushed-veg4:${o.kind}:${wind ? 1 : 0}${push ? 1 : 0}:${o.triplanar ? 1 : 0}:${o.keepNormal === false ? 0 : 1}:${o.nearCap ? 1 : 0}`;
   m.userData.fade = fade;
   return m;
 }

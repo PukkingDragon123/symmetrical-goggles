@@ -89,7 +89,7 @@ export const QUALITY: Record<QualityName, Quality> = {
   high: {
     name: 'high', pixel: 2, renderScale: 1, maxDpr: 1.5, terrainTex: 1024, ao: 0.75, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 0.5, lampShadowDist: 30,
     forest: { lod0: 22, lod1: 68, far: 500, shadow: 40, density: 1 }, ground: 1.15, groundShadow: 22, fur: 1, atmoSteps: 18, blurTaps: 14,
-    msaa: 4, maxPx: 3.7e6, aoDirs: 3, aoScale: 0.5, shadowSoft: 2.2, shadowTaps: 12, sharp: 0.2,
+    msaa: 4, maxPx: 3.7e6, aoDirs: 3, aoScale: 0.5, shadowSoft: 2.2, shadowTaps: 16, sharp: 0.2, // r10-look (polish): 16 taps, smooth penumbrae
   },
   ultra: {
     name: 'ultra', pixel: 2, renderScale: 1, maxDpr: 2, terrainTex: 1024, ao: 0.8, shadowMap: 4096, shadowEvery: 1, lampShadows: true, lampCubesPerFrame: 1, lampShadowDist: 40,
@@ -249,4 +249,17 @@ export function setPixelLook(p: Partial<LookSettings>): LookSettings {
   if (p.style === 'A' || p.style === 'B' || p.style === 'R') look.style = p.style;
   try { localStorage.setItem(LOOK_KEY, JSON.stringify({ pixelArt: look.pixelArt })); } catch { /* ignore */ }
   return look;
+}
+
+/**
+ * r10-look (polish): alpha-to-coverage for the cut-out foliage and plant cards while the frame is multisampled (High /
+ * Ultra MSAA, or '?msaa=N'): each leaf's and blade's edge becomes 4 coverage samples instead of a hard alpha cut, so
+ * near sprays have smooth, anti-aliased outlines and far ones shimmer less. The pixel looks and the single-sampled
+ * presets keep the plain alpha test (three's shader does the same cut there).
+ */
+export function alphaToCoverage(): boolean {
+  if (look.pixelArt || pixelPresentation()) return false;
+  let ms = currentQuality().msaa ?? 0;
+  try { const u = new URLSearchParams(location.search).get('msaa'); if (u !== null) ms = Number(u) || 0; } catch { /* no location */ }
+  return ms > 0;
 }

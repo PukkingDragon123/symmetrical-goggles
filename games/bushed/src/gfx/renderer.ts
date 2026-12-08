@@ -325,6 +325,8 @@ export class Renderer {
    * once), `adaptKey` = the mean luminance the time-of-day exposures were tuned for
    */
   adapt = 0.55;
+  /** r10-look: indoors, the warm bounce fill as a fraction of the room's mean light (0 = none) */
+  bounce = 0.22;
   adaptSpeed = 1.1;
   adaptKey = 0.085;
   private mVel: THREE.ShaderMaterial;
@@ -469,6 +471,7 @@ export class Renderer {
           float dustOn = uBldOn > 0.5 ? uDust * step(0.5, indoor(uCamPos)) : 0.0;
           float maxT = min(dist, dustOn > 0.0 ? 16.0 : 150.0);
           float T = 1.0; vec3 S = vec3(0.0);
+          vec3 Sa = vec3(0.0); float litN = 0.0, airN = 0.0;
           float mistOn = uMist;
           float N = float(uSteps);
           for (int i = 0; i < 32; i++) {
@@ -485,9 +488,15 @@ export class Renderer {
             float dust = ind > 0.0 && dustOn > 0.0 ? dustOn * ind * (0.45 + 0.55 * vn(p.xz * 2.3 + vec2(p.y * 1.7, uTime * 0.04))) : 0.0;
             float dlit = lit;
             if (dust > 0.0) dlit = bldLit(p) * (0.45 + 0.55 * lit);
-            S += T * (air * Ls + dust * uSunCol * (phase * 0.9 + 0.035) * dlit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
+            Sa += T * air * Ls * dt; litN += lit * air; airN += air;
+            S += T * (dust * uSunCol * (phase * 0.9 + 0.035) * dlit + dm * (min(Ls * 0.25, vec3(0.35)) + uAmb)) * dt;
             T *= exp(-dm * dt);
           }
+          // r10-look: the sunlit air reads as shafts only where the ray also crosses shade: a ray through the canopy
+          // (mostly shadowed, lit in gaps) is lifted, so the beams stand out between the trunks, while a ray across an
+          // open clearing (lit all the way) is held back and leaves no grey veil over the treeline
+          float shade = airN > 0.0 ? 1.0 - litN / airN : 0.0;
+          S += Sa * (uStable > 0.5 ? 1.0 : mix(0.3, 2.6, smoothstep(0.08, 0.75, shade)));
           // practical lights: analytic single scattering along the ray (lantern and campfire halos in the air)
           vec3 pm = uCamPos + rd * min(dist, 6.0);
           float dens = 0.012 + 0.08 * uMist * mistAt(pm, indoor(pm));
@@ -596,7 +605,7 @@ export class Renderer {
         uniform float uVig; uniform float uGrain; uniform float uShafts; uniform float uBloom; uniform float uMie; uniform float uQuant;
         uniform float uFlash; uniform float uDamage; uniform float uCold; uniform float uFade; uniform float uAerial; uniform float uPhoto;
         uniform sampler2D tAO; uniform float uAO; uniform vec3 uHFog; uniform float uFogSun;
-        uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft;
+        uniform vec4 uHoleC[4]; uniform vec3 uHoleH[4]; uniform float uIndoorWarm; uniform float uVolSoft; uniform float uBounce;
         uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease; uniform float uStyl; uniform float uHdrCap;
         uniform highp sampler3D tPal;
         uniform vec2 uAORes; uniform float uToneExp; uniform float uAgxPow; uniform float uAgxSat; // r10-look
@@ -777,7 +786,14 @@ export class Renderer {
 
           // ---- indoors by day: the warm bounce off the log walls and the floorboards (the sky light that the image-based
           // light brings in is cool and flat)
-          if (uIndoorWarm > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(vec3(1.0), vec3(1.2, 1.1, 0.97), uIndoorWarm * indoorC(uCamPos + rd * dist));
+          if (uIndoorWarm > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) {
+            float ik = indoorC(uCamPos + rd * dist);
+            // r10-look: a warm fill in proportion to the room's own mean light (the frame's measured luminance, before
+            // the exposure): light off the sunlit floorboards and the lamp-lit log walls, laid in before the ambient
+            // occlusion so the corners and the undersides of the shelves stay dark
+            if (uBounce > 0.0) col += vec3(1.0, 0.72, 0.46) * exp2(texture2D(tLum, vec2(0.5)).r) * uBounce * ik;
+            col *= mix(vec3(1.0), vec3(1.2, 1.1, 0.97), uIndoorWarm * ik);
+          }
           // ---- ambient occlusion: contact darkening in the creases of the world (not the sky, not the viewmodel)
           if (uAO > 0.0 && sky < 0.5 && d > ${VM_DEPTH.toFixed(3)}) col *= mix(1.0, aoAt(uv, vp.z), uAO);
 
@@ -858,7 +874,9 @@ export class Renderer {
           // Mie forward scatter: haze glows toward the sun, stronger with distance
           float mu = max(dot(rd, uSunDir), 0.0);
           float phase = pow(mu, 8.0) * 0.7 + pow(mu, 48.0) * 1.6;
-          float haze = 1.0 - exp(-dist * 0.012);
+          // (r10-look: none over the first 35 m and thinner after, so the clearing and the treeline across it stay
+          // crisp instead of greyed; the old pixel-art look keeps its haze)
+          float haze = uPhoto > 0.5 ? 1.0 - exp(-max(dist - 35.0, 0.0) * 0.008) : 1.0 - exp(-dist * 0.012);
           // (none on indoor surfaces: the walls keep the sun out of the room's air)
           if (sky < 0.5) haze *= 1.0 - indoorC(uCamPos + rd * dist);
           col += uSunCol * phase * haze * uMie * (1.0 - sky * 0.6);
@@ -1007,7 +1025,7 @@ export class Renderer {
         uShafts: { value: 0.6 }, uBloom: { value: 0.5 }, uMie: { value: 0.6 }, uQuant: { value: 48 },
         uFlash: { value: 0 }, uDamage: { value: 0 }, uCold: { value: 0 }, uFade: { value: 0 }, uAerial: { value: 0.3 }, uPhoto: { value: 1 }, toneMappingExposure: { value: 1 },
         tAO: { value: null }, uAO: { value: 0 }, uHFog: { value: new THREE.Vector3() }, uFogSun: { value: 0.16 },
-        uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 },
+        uHoleC: { value: null }, uHoleH: { value: null }, uIndoorWarm: { value: 0 }, uVolSoft: { value: 0 }, uBounce: { value: 0 },
         uPrevVP: { value: new THREE.Matrix4() }, uMB: { value: 0 }, uMBMax: { value: 40 }, tVel: { value: null }, uVelOn: { value: 0 },
         uDefocus: { value: 0 }, // r8b-story
         uAORes: { value: new THREE.Vector2(1, 1) }, uToneExp: { value: 2 }, uAgxPow: { value: 1.3 }, uAgxSat: { value: 1.18 }, // r10-look
@@ -1965,6 +1983,8 @@ export class Renderer {
     u.uFogSun.value = this.fogSun * (1 - 0.9 * G.uDarkness.value);
     // (r10-look: a whisper of it: the muddy orange cast is gone, the lamps and the sun bring their own colour)
     u.uIndoorWarm.value = camHole >= 0 && !this.lookPixel ? (this.pix ? 0.8 : 0.25) * (1 - G.uDarkness.value) : 0;
+    // r10-look: the warm bounce fill indoors (full-resolution look, needs the measured luminance)
+    u.uBounce.value = camHole >= 0 && !this.lookPixel && !this.pix && adaptOn ? this.bounce : 0;
     u.uVolSoft.value = camHole >= 0 ? 1 : 0;
     u.uPhoto.value = this.lookPixel ? 0 : 1;
     u.tAO.value = this.aoRT2.texture; u.uAO.value = aoOn ? aoAmt : 0;

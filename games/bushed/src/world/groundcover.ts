@@ -256,9 +256,18 @@ export class GroundCover {
     return { ...o, heads: { ...hd, cells, n: Math.max(1, Math.round(hd.n * 0.5)), h: [hd.h[0] * 0.8, hd.h[1] * 0.8] } };
   }
 
+  /** r10-look (polish): the full-resolution look's sward: a quarter more blades per clump on High and Ultra, a wider
+   * spread of heights (short regrowth under the tall blades) and fewer seed heads, so a meadow reads lush and full
+   * rather than scraggly stalks under pale heads */
+  private lush(o: P.MeadowSpec): P.MeadowSpec {
+    if (look.pixelArt || pixelPresentation()) return o;
+    const k = this.density >= 1 ? 1.25 : 1;
+    return { ...o, n: Math.round(o.n * k), h: [o.h[0] * 0.75, o.h[1]], heads: o.heads && { ...o.heads, n: Math.max(1, Math.round(o.heads.n * 0.6)) } };
+  }
+
   /** a grass clump with a lighter far version (same layout, half the blades, one segment) */
   private grass(group: string, name: string, seed: number, o: P.MeadowSpec, fade: [number, number], cap = 2048): void {
-    o = this.heads(o);
+    o = this.lush(this.heads(o));
     const near = this.plant(group, name, P.meadow(seed, o), fade, false, cap);
     const { mat, depth } = this.plantMat(fade, true, 1);
     this.protos[near].lod = this.makeProto(`${name}_far`, [{ geo: P.meadow(seed, o, true).build({ moss: false }), mat, depth }], false, cap * 2);

@@ -227,6 +227,14 @@ export class BobbleShop {
     const fa = part(this.bb, 'bb_foil_a')!, fb = part(this.bb, 'bb_foil_b')!;
     const pack = new THREE.Group();
     pack.add(fa, fb);
+    // the foil reads as foil: a little metal, a little grey (the bake is the crinkle; the sheen is added here)
+    for (const f of [fa, fb]) f.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mat = (m.material as THREE.MeshStandardMaterial).clone();
+      mat.color.multiplyScalar(0.78); mat.metalness = 0.55; mat.roughness = 0.42;
+      m.material = mat;
+    });
     const fig = makeBobble(this.bb, pick.id);
     fig.visible = false;
     const lidPivot = new THREE.Group();
@@ -237,7 +245,7 @@ export class BobbleShop {
     boxG.add(box, lidPivot, pack);
     hold.add(boxG, fig);
     // a little light of its own so the reveal reads in a dark shop
-    const key = new THREE.PointLight(0xfff0dc, 0.6, 1.2, 2);
+    const key = new THREE.PointLight(0xfff0dc, 0.05, 1.2, 2);
     key.position.set(0.12, 0.18, 0.1);
     hold.add(key);
     const cam = g.camera;
@@ -258,7 +266,7 @@ export class BobbleShop {
       const fly = ease(t / 0.35);
       const local = rig.worldToLocal(start.clone());
       hold.position.lerpVectors(local, new THREE.Vector3(0, -0.075, -0.3), fly);
-      hold.rotation.set(0.5 * fly, -0.35 + Math.sin(t * 1.3) * 0.05, 0);
+      hold.rotation.set(0.5 * fly * (1 - 0.8 * ease((t - 1.45) / 0.6)), -0.35 + Math.sin(t * 1.3) * 0.05, 0);
       // lid
       lidPivot.rotation.x = -2.05 * ease((t - 0.35) / 0.45);
       cue('lid', 0.35, () => g.sound('paper_rustle', camPos, 0.55, 1.3));
@@ -275,9 +283,9 @@ export class BobbleShop {
       if (t > 1.45) {
         fig.visible = true;
         const r = ease((t - 1.45) / 0.9);
-        fig.position.set(0, 0.11 - 0.07 * r, 0.03 * r);
-        fig.scale.setScalar(0.85 + 0.45 * r);
-        fig.rotation.set(0.3 * r, Math.PI * 2 * ease((t - 1.6) / 1.2), 0);
+        fig.position.set(0, 0.06 - 0.09 * r, 0);
+        fig.scale.setScalar(0.9 + 0.2 * r);
+        fig.rotation.set(0.12 * r, Math.PI * 2 * ease((t - 1.6) / 1.2), 0);
         boxG.position.y = -0.2 * ease((t - 1.8) / 0.6);
         boxG.visible = t < 2.4;
       }

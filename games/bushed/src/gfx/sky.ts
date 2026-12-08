@@ -30,9 +30,11 @@ const KEYS: Key[] = [
   { h: 5.0, zen: [0.03, 0.045, 0.10], mid: [0.08, 0.08, 0.14], hor: [0.34, 0.24, 0.24], glow: [0.55, 0.26, 0.18], fog: [0.13, 0.13, 0.17], sun: [1.0, 0.5, 0.36], sunI: 0.3, hemiS: [0.22, 0.23, 0.34], hemiG: [0.05, 0.045, 0.045], hemiI: 0.45, fogD: 0.0062, exp: 1.3, stars: 0.35, sat: 0.78, lift: [0.004, 0.003, 0.016], mist: 0.5, air: 0.8, warm: 0.0, con: 1.04 },
   { h: 5.8, zen: [0.12, 0.18, 0.34], mid: [0.36, 0.36, 0.46], hor: [0.92, 0.60, 0.46], glow: [1.0, 0.56, 0.32], fog: [0.42, 0.4, 0.43], sun: [1, 0.56, 0.32], sunI: 1.9, hemiS: [0.34, 0.4, 0.56], hemiG: [0.10, 0.08, 0.07], hemiI: 0.75, fogD: 0.0046, exp: 1, stars: 0.05, sat: 0.9, lift: [0.006, 0.004, 0.012], mist: 0.36, air: 0.8, warm: 0.55, con: 1.05 },
   { h: 7.0, zen: [0.18, 0.32, 0.60], mid: [0.42, 0.52, 0.68], hor: [0.82, 0.74, 0.64], glow: [1.0, 0.80, 0.58], fog: [0.64, 0.64, 0.62], sun: [1.0, 0.80, 0.60], sunI: 3, hemiS: [0.45, 0.52, 0.66], hemiG: [0.16, 0.14, 0.10], hemiI: 0.95, fogD: 0.0036, exp: 1.0, stars: 0, sat: 0.94, lift: [0.0, 0.004, 0.012], mist: 0.3, air: 0.75, warm: 0.3, con: 1.03 },
-  { h: 9.0, zen: [0.18, 0.36, 0.70], mid: [0.38, 0.54, 0.76], hor: [0.68, 0.76, 0.84], glow: [0.86, 0.84, 0.80], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.92, 0.80], sunI: 3.7, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 1.05, fogD: 0.0029, exp: 1.0, stars: 0, sat: 1, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.03 },
-  { h: 13, zen: [0.17, 0.35, 0.70], mid: [0.36, 0.53, 0.76], hor: [0.66, 0.75, 0.82], glow: [0.82, 0.84, 0.84], fog: [0.60, 0.66, 0.70], sun: [1.0, 0.96, 0.88], sunI: 3.9, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 1.1, fogD: 0.0025, exp: 1.0, stars: 0, sat: 1.04, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.05, con: 1.04 },
-  { h: 16.4, zen: [0.18, 0.34, 0.64], mid: [0.40, 0.52, 0.70], hor: [0.78, 0.76, 0.70], glow: [0.98, 0.86, 0.66], fog: [0.64, 0.64, 0.60], sun: [1.0, 0.84, 0.64], sunI: 3.9, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 1.05, fogD: 0.0026, exp: 1.0, stars: 0, sat: 1.04, lift: [0.0, 0.004, 0.012], mist: 0.0, air: 0.35, warm: 0.35, con: 1.05 },
+  // r10-look (polish): the 9:00, 13:00 and 16:24 keys: a stronger sun over a lower sky fill, a deeper blue sky and a
+  // cleaner horizon and fog colour, a little more contrast (sunlight reads as sunlight, the clearing not hazy)
+  { h: 9.0, zen: [0.15, 0.33, 0.72], mid: [0.34, 0.51, 0.78], hor: [0.62, 0.72, 0.85], glow: [0.86, 0.84, 0.80], fog: [0.57, 0.65, 0.72], sun: [1.0, 0.92, 0.80], sunI: 4.0, hemiS: [0.48, 0.57, 0.72], hemiG: [0.19, 0.17, 0.12], hemiI: 0.95, fogD: 0.0029, exp: 1.0, stars: 0, sat: 1, lift: [0.0, 0.004, 0.012], mist: 0.08, air: 0.45, warm: 0.1, con: 1.03 },
+  { h: 13, zen: [0.14, 0.31, 0.72], mid: [0.32, 0.50, 0.78], hor: [0.60, 0.71, 0.84], glow: [0.82, 0.84, 0.84], fog: [0.56, 0.65, 0.73], sun: [1.0, 0.96, 0.88], sunI: 4.2, hemiS: [0.50, 0.58, 0.72], hemiG: [0.20, 0.18, 0.13], hemiI: 0.98, fogD: 0.0022, exp: 1.0, stars: 0, sat: 1.06, lift: [0.0, 0.002, 0.008], mist: 0.0, air: 0.35, warm: 0.05, con: 1.07 },
+  { h: 16.4, zen: [0.16, 0.32, 0.66], mid: [0.37, 0.50, 0.72], hor: [0.74, 0.74, 0.71], glow: [0.98, 0.86, 0.66], fog: [0.62, 0.63, 0.61], sun: [1.0, 0.84, 0.64], sunI: 4.1, hemiS: [0.48, 0.53, 0.64], hemiG: [0.21, 0.17, 0.11], hemiI: 0.95, fogD: 0.0024, exp: 1.0, stars: 0, sat: 1.05, lift: [0.0, 0.003, 0.01], mist: 0.0, air: 0.35, warm: 0.35, con: 1.06 },
   { h: 18.1, zen: [0.12, 0.22, 0.52], mid: [0.34, 0.42, 0.62], hor: [1, 0.68, 0.4], glow: [1, 0.58, 0.26], fog: [0.66, 0.5, 0.34], sun: [1, 0.54, 0.22], sunI: 5, hemiS: [0.3, 0.38, 0.6], hemiG: [0.24, 0.15, 0.08], hemiI: 0.8, fogD: 0.0029, exp: 1.3, stars: 0, sat: 1.14, lift: [0.006, 0.003, 0.01], mist: 0.0, air: 0.7, warm: 1, con: 1.08 },
   { h: 19.15, zen: [0.13, 0.17, 0.36], mid: [0.36, 0.38, 0.5], hor: [1.0, 0.50, 0.26], glow: [1.0, 0.40, 0.14], fog: [0.58, 0.47, 0.42], sun: [1, 0.42, 0.16], sunI: 3.2, hemiS: [0.3, 0.29, 0.5], hemiG: [0.17, 0.10, 0.07], hemiI: 0.7, fogD: 0.0038, exp: 1.2, stars: 0, sat: 1.06, lift: [0.008, 0.004, 0.012], mist: 0.1, air: 0.8, warm: 0.75, con: 1.06 },
   { h: 19.9, zen: [0.05, 0.06, 0.16], mid: [0.13, 0.14, 0.26], hor: [0.62, 0.32, 0.24], glow: [0.86, 0.30, 0.14], fog: [0.17, 0.16, 0.21], sun: [1.0, 0.38, 0.22], sunI: 0.5, hemiS: [0.24, 0.24, 0.38], hemiG: [0.06, 0.05, 0.05], hemiI: 0.6, fogD: 0.0052, exp: 1.22, stars: 0.12, sat: 0.95, lift: [0.006, 0.006, 0.02], mist: 0.25, air: 0.7, warm: 0.3, con: 1.06 },
@@ -276,6 +278,11 @@ export class Sky {
     this.lastHour = hour;
     const k = sample(hour);
     const cloud = weather.cloud, rain = weather.rain;
+    // r10-look (polish): scattered cloud is a few cumulus in a blue sky, not a grey veil: the light, the sky's colour
+    // and the grade feel the cover only as it closes toward overcast (0.3 counts as ~3 %, 0.6 as ~48 %, 1 as 1).
+    // The cloud deck itself, the sun disc and the stars still take the raw cover. The pixel-art look keeps the old
+    // linear response.
+    const cl = look.pixelArt ? cloud : THREE.MathUtils.smoothstep(cloud, 0.22, 1);
 
     // sun path: rises in the east (+x) at SUNRISE, sets in the west at SUNSET, culminating low in the south (+z)
     const a = ((hour - SUNRISE) / (SUNSET - SUNRISE)) * Math.PI;
@@ -294,12 +301,12 @@ export class Sky {
     if (this.isNight) this.lightDir.copy(this.moonDir);
     else this.lightDir.copy(this.sunDir).setY(Math.max(sy, 0.04)).normalize();
 
-    const dim = 1 - 0.6 * cloud - 0.25 * rain;
+    const dim = 1 - 0.6 * cl - 0.25 * rain;
     this.sun.color.setRGB(k.sun[0], k.sun[1], k.sun[2]);
     if (this.isNight) {
       // moonlight: a blue-silver key (the eye's night vision), strong enough to cut silhouettes and lay shadows
       this.sun.color.setRGB(0.5, 0.62, 0.95);
-      this.sun.intensity = 0.44 * (0.35 + 0.65 * moonLit) * moonK * (1 - 0.7 * cloud);
+      this.sun.intensity = 0.44 * (0.35 + 0.65 * moonLit) * moonK * (1 - 0.7 * cl);
     } else this.sun.intensity = k.sunI * dim * sunK;
     // r9-look (pixel art): the low sun's colour eased from red-orange toward a warm tan of the same brightness, so
     // the folk palette snaps forest floors neither to rust nor (eased toward grey) the road to salmon pink
@@ -314,13 +321,13 @@ export class Sky {
     this.hemi.groundColor.setRGB(k.hemiG[0], k.hemiG[1], k.hemiG[2]);
     // (in the photoreal look the sky's image-based light carries part of the fill: Renderer.updateEnvironment; the
     // fill is kept well under the sun, about 1:4 on open ground at noon, so sunlight reads as sunlight)
-    this.hemi.intensity = k.hemiI * (1 - 0.2 * rain) * (1 + 0.35 * cloud * dayAmt) * (look.pixelArt ? 1 : 0.5);
+    this.hemi.intensity = k.hemiI * (1 - 0.2 * rain) * (1 + 0.35 * cl * dayAmt) * (look.pixelArt ? 1 : 0.5);
 
     const grey = (c: V3, amt: number): V3 => {
       const l = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15;
       return [c[0] + (l - c[0]) * amt, c[1] + (l - c[1]) * amt, c[2] + (l - c[2]) * amt];
     };
-    const fogC = grey(k.fog, 0.55 * cloud + 0.35 * rain);
+    const fogC = grey(k.fog, 0.55 * cl + 0.35 * rain);
     this.fogColor.setRGB(fogC[0], fogC[1], fogC[2]).multiplyScalar(1 - 0.35 * rain);
     this.fog.color.copy(this.fogColor);
     this.fog.density = k.fogD * (1 + 1.1 * weather.fog + 0.9 * rain);
@@ -332,7 +339,7 @@ export class Sky {
 
     const u = SKY_UNIFORMS;
     const sat = (c: V3, amt: number, mul = 1): V3 => grey(c, amt).map((v) => v * mul) as V3;
-    const zen = sat(k.zen, 0.65 * cloud, 1 - 0.4 * rain), mid = sat(k.mid, 0.6 * cloud, 1 - 0.4 * rain), hor = sat(k.hor, 0.5 * cloud, 1 - 0.4 * rain);
+    const zen = sat(k.zen, 0.65 * cl, 1 - 0.4 * rain), mid = sat(k.mid, 0.6 * cl, 1 - 0.4 * rain), hor = sat(k.hor, 0.5 * cl, 1 - 0.4 * rain);
     u.uZen.value.setRGB(zen[0], zen[1], zen[2]);
     u.uMid.value.setRGB(mid[0], mid[1], mid[2]);
     u.uHor.value.setRGB(hor[0], hor[1], hor[2]);
@@ -389,7 +396,7 @@ export class Sky {
     this.sun.target.updateMatrixWorld();
 
     // grade: per time of day, then weather (overcast and rain flatten, cool and desaturate; fog lifts the blacks)
-    const gloom = Math.min(1, cloud * 0.7 + rain * 0.6);
+    const gloom = Math.min(1, cl * 0.7 + rain * 0.6);
     grade.exposure = k.exp * (1 + 0.08 * gloom * dayAmt);
     grade.saturation = (pixelPresentation() ? Math.min(k.sat, 1.04) : k.sat) * (1 - 0.28 * gloom); // r9-look
     grade.lift.set(k.lift[0], k.lift[1] + 0.006 * weather.fog, k.lift[2] + 0.008 * weather.fog);
@@ -399,9 +406,9 @@ export class Sky {
     // (r9-look, pixel art: a touch more green in the warm print, amber-tan rather than red-pink)
     if (!look.pixelArt) grade.gain.set(1 + 0.1 * Math.max(wb, 0) - 0.05 * Math.max(-wb, 0), 1 + (pixelPresentation() ? 0.05 : 0.012) * wb, 1 - 0.17 * Math.max(wb, 0) + 0.06 * Math.max(-wb, 0));
     grade.contrast = k.con - 0.06 * gloom - 0.05 * weather.fog;
-    grade.shafts = 0.7 * (1 - cloud * 0.75) * (0.4 + 0.6 * k.air);
-    grade.mie = 0.4 * (1 - 0.5 * cloud) * (1 + weather.fog);
-    grade.air = k.air * (1 - 0.6 * cloud) * (1 + 0.5 * weather.fog);
+    grade.shafts = 0.7 * (1 - cl * 0.75) * (0.4 + 0.6 * k.air);
+    grade.mie = 0.4 * (1 - 0.5 * cl) * (1 + weather.fog);
+    grade.air = k.air * (1 - 0.6 * cl) * (1 + 0.5 * weather.fog);
     // bloom: a soft glow around the sun, its glints and the lamps; a touch more in the low golden sun and at night
     grade.bloom = 0.42 + 0.18 * this.darkness + 0.18 * lowSun * dayAmt * (1 - cloud);
     // aerial perspective by day (the probe is dark at night: the fog does the work then), stronger in haze

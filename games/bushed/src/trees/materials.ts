@@ -12,7 +12,7 @@ import { G } from '../gfx/globals';
 import { barkNormal, barkTexture, foliageTexture } from './textures';
 import { loadTex } from '../gfx/tex';
 import { SPECIES, type SpeciesId } from './species';
-import { look, pixelPresentation } from '../game/quality';
+import { alphaToCoverage, look, pixelPresentation } from '../game/quality';
 
 export type TreeMatKind = 'bark' | 'foliage' | 'impostor';
 
@@ -105,6 +105,33 @@ const ALPHA_MIP_F = /* glsl */ `
 #endif
 `;
 
+// r10-look (polish): a magnified leaf card's alpha, read through a cubic B-spline (4 bilinear taps) instead of the
+// plain bilinear lookup: up close the alpha cut follows smooth, rounded leaf outlines instead of the bilinear
+// filter's diamonds and stair-steps. Where the texels are magnified or about one per pixel (lod < 1, faded out
+// toward the first mip; the coverage boost of ALPHA_MIP_F kept).
+const CUBIC_A = /* glsl */ `
+float bshCubicA(sampler2D t, vec2 uv, vec2 ts) {
+  vec2 st = uv * ts - 0.5, i = floor(st), f = st - i;
+  vec2 f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (-f3 + 3.0 * f2 - 3.0 * f + 1.0) / 6.0, w1 = (3.0 * f3 - 6.0 * f2 + 4.0) / 6.0;
+  vec2 w2 = (-3.0 * f3 + 3.0 * f2 + 3.0 * f + 1.0) / 6.0, w3 = f3 / 6.0;
+  vec2 g0 = w0 + w1, g1 = w2 + w3;
+  vec2 h0 = (i - 0.5 + w1 / g0) / ts, h1 = (i + 1.5 + w3 / g1) / ts;
+  return g0.y * (g0.x * textureLod(t, vec2(h0.x, h0.y), 0.0).a + g1.x * textureLod(t, vec2(h1.x, h0.y), 0.0).a)
+       + g1.y * (g0.x * textureLod(t, vec2(h0.x, h1.y), 0.0).a + g1.x * textureLod(t, vec2(h1.x, h1.y), 0.0).a);
+}
+`;
+const CUBIC_A_F = /* glsl */ `
+#ifdef USE_MAP
+{
+  vec2 caTs = vec2(textureSize(map, 0));
+  vec2 caDx = dFdx(vMapUv * caTs), caDy = dFdy(vMapUv * caTs);
+  float caLod = 0.5 * log2(max(max(dot(caDx, caDx), dot(caDy, caDy)), 1e-8));
+  if (caLod < 1.0) diffuseColor.a = mix(diffuseColor.a, bshCubicA(map, vMapUv, caTs) * (1.0 + max(caLod, 0.0) * 0.3), smoothstep(1.0, 0.0, caLod));
+}
+#endif
+`;
+
 function baseUniforms(shader: THREE.WebGLProgramParametersWithUniforms, u: TreeUniforms): void {
   shader.uniforms.uTime = G.uTime;
   shader.uniforms.uWindDir = G.uWindDir;
@@ -129,7 +156,7 @@ function patchFragmentCommon(fs: string): string {
   return fs;
 }
 
-export interface FoliageOpts { translucency?: number; backTint?: THREE.Color }
+export interface FoliageOpts { translucency?: number; backTint?: THREE.Color; /** r10-look: cubic alpha up close (broad leaves) */ smoothAlpha?: boolean }
 
 function makeUniforms(lod?: THREE.Vector4): TreeUniforms {
   return { uWindAmt: { value: 1 }, uLod: { value: (lod ?? ALWAYS).clone() } };
@@ -138,6 +165,8 @@ function makeUniforms(lod?: THREE.Vector4): TreeUniforms {
 /** patch a standard material for tree use (kind decides the extras). Returns its uniforms */
 export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKind, u: TreeUniforms, fo: FoliageOpts = {}): TreeUniforms {
   const trans = { value: fo.translucency ?? 0.6 };
+  // r10-look (polish): alpha-to-coverage on the cut-out cards under MSAA (anti-aliased leaf and needle edges)
+  if ((kind === 'foliage' || kind === 'impostor') && alphaToCoverage()) m.alphaToCoverage = true;
   const back = { value: fo.backTint ?? new THREE.Color(1, 1, 1) };
   const moss = { value: loadTex('veg/moss.png', { repeat: true }) };
   m.onBeforeCompile = (shader) => {
@@ -160,7 +189,8 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
       fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\nreflectedLight.directDiffuse *= 1.0 - 0.6 * uNightK;\nreflectedLight.directSpecular *= 1.0 - 0.85 * uNightK;');
       // impostor crowns are baked small (128 x 256 per view): their mips thin out much faster than the near cards',
       // so distant forest read as bare poles; they keep their coverage twice as hard
-      fs = fs.replace('#include <map_fragment>', kind === 'impostor' ? ALPHA_MIP_F.replace('* 0.3;', '* 0.65;') : ALPHA_MIP_F);
+      fs = fs.replace('#include <map_fragment>', kind === 'impostor' ? ALPHA_MIP_F.replace('* 0.3;', '* 0.65;') : ALPHA_MIP_F + (fo.smoothAlpha && !look.pixelArt ? CUBIC_A_F : ''));
+      if (fo.smoothAlpha && !look.pixelArt) fs = fs.replace('#include <common>', '#include <common>\n' + CUBIC_A);
     }
     if (kind === 'foliage') {
       shader.uniforms.uTrans = trans;
@@ -230,10 +260,11 @@ export function patchTreeMaterial(m: THREE.MeshStandardMaterial, kind: TreeMatKi
     }
     // r9-look: leaves and impostor cards mark their pixels (alpha 0.997): the pixel presentation inks no outlines
     // inside a crown
-    if (kind !== 'bark') fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
+    // (r10-look: not under alpha-to-coverage, whose coverage is the fragment's alpha)
+    if (kind !== 'bark' && !m.alphaToCoverage) fs = fs.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a = 0.997;');
     shader.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => `bushed-tree:${kind}`;
+  m.customProgramCacheKey = () => `bushed-tree:${kind}${fo.smoothAlpha && !look.pixelArt ? ':ca' : ''}`;
   m.userData.tree = { kind, uniforms: u };
   return u;
 }
@@ -265,7 +296,7 @@ const FOLIAGE_OPTS: Record<SpeciesId, FoliageOpts> = {
   spruce: { translucency: 0.35, backTint: new THREE.Color(0.95, 1.0, 1.04) },
   fir: { translucency: 0.35, backTint: new THREE.Color(1.12, 1.18, 1.16) },
   pine: { translucency: 0.45 },
-  birch: { translucency: 0.8, backTint: new THREE.Color(1.08, 1.1, 0.95) },
+  birch: { translucency: 0.8, backTint: new THREE.Color(1.08, 1.1, 0.95), smoothAlpha: true }, // r10-look: no leaf diamonds up close
   cedar: { translucency: 0.55, backTint: new THREE.Color(1.05, 1.08, 1.0) },
 };
 
