@@ -41,7 +41,7 @@ export function pxCanvas(w: number, h: number): HTMLCanvasElement {
 
 // ------------------------------------------------------------------------------------------------ words
 /** what 'Alagard UI' (public/assets/fonts/AlagardUI.ttf: Alagard plus composite accents and curly punctuation) lacks */
-const SUBST: Record<string, string> = { '\u00ab': '"', '\u00bb': '"', '\u00ee': 'i', '\u2009': ' ', '\u202f': ' ' };
+const SUBST: Record<string, string> = { '\u2009': ' ', '\u202f': ' ' }; // r11-fonts: « » î are in Alagard UI now (alagard_ui_patch.py)
 export function pxPlain(s: string): string { let o = ''; for (const ch of s) o += SUBST[ch] ?? ch; return o; }
 // r11-fonts: the player's face at its own native grid (its em x its UI multiple per 16 Alagard px), pixel faces only
 const font = (size: number) => {

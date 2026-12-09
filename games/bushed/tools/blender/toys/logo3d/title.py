@@ -82,7 +82,7 @@ def letter_paint(v, rn):
 
 
 # the two lines' finishes: a buffalo-check mackinaw for BUSHED, mustard sign paint with a wood grain for BOBBLERS
-CHECK = dict(f=0xc23428, s=0x5a1410, L=[dict(k='checker', sc=2.6, asp=1.0, c=0x1c1614, w=0.0, a=0.92)], chip=0xe8d8c0)
+CHECK = dict(f=0xd23c2a, s=0x5a1410, L=[dict(k='checker', sc=1.5, asp=1.0, c=0x5a160e, w=0.0, a=0.8)], chip=0xf0dcc0)  # (big, dark-red checks: the letters must still read)
 MUST = dict(f=0xf0b030, s=0x8a4a14, L=[dict(k='stripes', sc=11.0, thr=0.18, c=0xc88a1c, ax=(0.15, 0, 1), w=0.35, a=1.0)], chip=0xfff0c8)
 
 

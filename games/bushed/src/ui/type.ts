@@ -35,7 +35,7 @@ export const UI_FACES: { id: string; name: string; file: string; k: number; em: 
   { id: 'Alagard UI', name: 'Alagard', file: 'AlagardUI.ttf', k: 1, em: 16, pix: 'display', weight: '400' }, // r9-story: Alagard + accents (Alagard-LICENSE.txt)
   { id: 'Jersey 10', name: 'Jersey', file: 'Jersey10.ttf', k: 1, em: 1400 / 75, pix: 'body' }, // r11-fonts (OFL)
   { id: 'Silkscreen', name: 'Silkscreen', file: 'Silkscreen.ttf', k: 2, em: 8, pix: 'label' }, // r11-fonts (OFL)
-  { id: 'Tiny5 Hand', name: 'Tiny5', file: 'Tiny5-Italic.ttf', k: 2, em: 8, pix: 'hand' }, // r11-fonts (OFL)
+  { id: 'Tiny5 Hand', name: 'Tiny5', file: 'Tiny5-Italic.ttf', k: 1, em: 16, pix: 'hand' }, // r11-fonts (OFL; its slant's native grid is 16 px)
   { id: 'Micro 5', name: 'Micro 5', file: 'Micro5.ttf', k: 2, em: 11, pix: 'small' }, // r9-story (OFL)
 ];
 const faceFaces = UI_FACES.map((f) => `@font-face { font-family: '${f.id}'; src: url(assets/fonts/${f.file}); font-weight: ${f.weight ?? '400'}; font-display: block; }`).join('\n')

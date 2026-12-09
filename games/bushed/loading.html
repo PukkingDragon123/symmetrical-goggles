@@ -18,6 +18,7 @@
       const q = new URLSearchParams(location.search);
       const doc = new DOMParser().parseFromString(await (await fetch('./index.html')).text(), 'text/html');
       document.head.appendChild(document.importNode(doc.getElementById('bushed-loading-css'), true));
+      document.head.appendChild(document.importNode(doc.getElementById('bushed-loading-px'), true)); // r11-fonts: the pixel layer too
       document.body.prepend(document.importNode(doc.getElementById('bushed-loading'), true));
       new Function(doc.getElementById('bushed-loading-js').textContent)();
       const L = window.__bushedLoading;

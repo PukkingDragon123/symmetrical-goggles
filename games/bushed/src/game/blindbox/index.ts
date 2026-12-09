@@ -144,6 +144,14 @@ export class BobbleShop {
         registerInteractable(f, { kind: 'custom', reach: 2.2, label: () => `Flick ${who.name}'s head`, use: () => { flick(f); this.g.sound('gumberoo_boing', f.getWorldPosition(new THREE.Vector3()), 0.18, 2.2); } });
       }
     }
+    // ---- the display card (r11-toys: GG's banner-card layout on a kraft easel) at the far end of the boxes, turned to the door
+    const card = part(bb, 'bb_card');
+    if (card) {
+      card.position.copy(base).add(new THREE.Vector3(-0.1, 0, 0.31));
+      card.rotation.y = -Math.PI / 2 - 0.3;
+      annex.add(card);
+      registerInteractable(card, { kind: 'custom', reach: 2.2, label: () => 'Read: BUSHED BOBBLERS checklist', use: () => this.g.readPaper(this.checklist(), 909) });
+    }
     // ---- the checklist card
     for (const n of ['blindbox_card', 'label_bobble']) {
       const s = sp[n];

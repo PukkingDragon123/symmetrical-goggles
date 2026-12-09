@@ -241,8 +241,6 @@ class Canvas:
         for a texel falls back to one 4096-master pixel per font pixel."""
         face = PK_FACE.get(fkey.partition(':')[0], PT.face_for(fkey))
         cap_t = self.p(size_mm) * 0.7 / G  # the design's cap height in 2048 texels
-        if face == 'hand' and cap_t / 5 >= 2.6:
-            face = 'display'  # big script words: Tiny5 gets ambiguous that large, Alagard carries the flourish
         chain = PK_CHAIN[face]
         cands = []
         for i, f in enumerate(chain):

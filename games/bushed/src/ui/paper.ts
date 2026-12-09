@@ -110,12 +110,12 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   // print in Micro 5. The hand's wobble is whole-pixel: each line nudged a pixel left or right, never rotated.
   const k0 = W / 384;
   const HANDS: Record<string, [face: PixFace, h: number, p: number]> = {
-    caveat: ['hand', 3, 2], apple: ['hand', 3, 2], patrick: ['hand', 3, 2],
+    caveat: ['hand', 1.5, 1], apple: ['hand', 1.5, 1], patrick: ['hand', 1.5, 1], // (Tiny5 Italic: 16 px a step)
     type: ['body', 2, 1], fell: ['display', 2, 1], print: ['display', 2, 1],
   };
   const spec = (b: Block): { face: PixFace; s: number } => {
     const [face, h, p] = HANDS[b.hand ?? 'print'] ?? HANDS.print;
-    if (b.t === 'small') return { face: face === 'hand' ? 'hand' : 'small', s: Math.max(1, Math.round((face === 'hand' ? 2 : 1) * k0)) };
+    if (b.t === 'small') return { face: face === 'hand' ? 'hand' : 'small', s: Math.max(1, Math.round(k0)) };
     return { face, s: Math.max(1, Math.round((b.t === 'h' ? h : p) * k0)) };
   };
   const lh = (b: Block) => { const { face, s } = spec(b); const d = PIX[face]; return (d.asc + d.desc + (b.t === 'h' ? 1 : 2)) * s; };

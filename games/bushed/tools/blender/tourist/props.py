@@ -512,7 +512,9 @@ if ONLY in (None, 'souvenirs'):
         sv.append(o)
 
 # ================================================================== the BUSHED BOBBLERS
-if ONLY in (None, 'bobble'):
+if ONLY == 'bobble':  # r11-toys: retired, the GG-style series is tools/blender/toys/bobblers (assemble.py writes bobble.glb)
+    sys.exit('props.py --only bobble is retired (r11): build bobble.glb with tools/blender/toys/bobblers/assemble.py')
+if False:  # r11-toys: the r10 bobble series, kept for reference, never built (it would overwrite the r11 bobble.glb)
     bo = out['bobble']
     # round 2: the figures are built from the cast's real looks (bobblers.py, cast_looks.json)
     import bobblers  # noqa: E402

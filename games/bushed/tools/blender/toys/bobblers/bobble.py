@@ -695,7 +695,7 @@ def col_of(key, default):
 
 def sett_cols(o):
     st = ((o or {}).get('sett') or {}).get('stripes') or []
-    return list(dict.fromkeys(c for c, _ in st))
+    return list(dict.fromkeys(hx(c) for c, _ in st))
 
 
 def plaid(P, m, cols, sh, period=3.2, brush='cloth'):

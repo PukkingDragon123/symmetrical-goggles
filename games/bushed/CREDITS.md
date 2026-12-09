@@ -447,6 +447,11 @@ Micro 5, Tiny5 Italic), drawn at their native em times a whole number with no sm
 them (Caveat, Patrick Hand, IM Fell, Special Elite, Courier Prime, Homemade Apple, Cormorant, EB Garamond, Grenze,
 Kings, Cinzel Decorative, UnifrakturCook, Almendra, Federant) are no longer loaded by the UI; their files stay for
 the other modules that still read them.
+Titles (the loading screen's and the porch menu's BUSHED, `pixelTitle()` in `src/ui/pixfont.ts`) are set in GG Display,
+Gacha Garage's own hand-pixelled title face (the owner's project: `gg-latest/tools/fonts/gg_display.py`, copied to
+`tools/fonts/gg_display.py`; glyph table `src/ui/ggdisplay_glyphs.ts` and `public/assets/boot/title_bushed.png` made by
+`src/places/tools/print/gg_title_ts.py`), as GG sets its gacha card titles: chunky pixel-block letters with an ink keyline
+and a stepped block extrusion. The French accent marks and `: · /` were cut for it in BUSHED (round 11).
 
 ## Code
 
@@ -1329,3 +1334,33 @@ Models of other people reused, with changes (CC BY 4.0):
 * The photo-op board is a render of this section's own statue.
 
 Lettering (SIL Open Font License 1.1): Caveat, Caveat Brush, Oswald, Barlow Condensed, Alfa Slab One, Limelight and Courier Prime (Google Fonts), plus DejaVu Sans and Serif (Bitstream Vera licence). It is rendered into the textures and the text meshes.
+
+### Round 11: the faceted toys, the GG-style blind box, the pixel lettering (`bobble.glb`, `bigfoot_statue.glb`, `annex.glb`) <!-- r11-toys -->
+
+Modelled in Blender 4.2 by script. The nine BUSHED BOBBLERS (`tools/blender/toys/bobblers/bobble.py`), the giant Sasquatch
+statue (`tools/blender/toys/statue/sasquatch.py`) and the 3D pixel-block "BUSHED BOBBLERS" title (`tools/blender/toys/logo3d/title.py`)
+are original models, built with the faceted toy pipeline (`tools/blender/toys/lib`: a faceted low mesh, its maps baked from
+subdivided highs, hand-set brush painting) and the pixel lettering tools (`tools/fonts/pxtext.py`, `pxfont.py`, `pxgeo.py`)
+copied from Gacha Garage, the owner's own game, with changes. The museum room is gone: its relics hang on the walls, sit
+in two wall cases and on and behind the new info counter (`tools/blender/tourist/annex.py`). The sculpted props were
+decimated to faceted low poly (`tools/blender/tourist/facet_pass.py`); the skeleton, the diorama and the pedestals were dropped.
+
+Every letter printed in this round (the blind box, the display card, the statue plaque and its donation box, viewer and
+photo spot, the exhibit labels, the shelf labels, the museum sign, the shirts, patches and stickers, the graffiti) is a
+pixel face, set on its own pixel grid without smoothing:
+
+| Font | Author | Licence |
+|---|---|---|
+| GG Display (the title and display face; `tools/fonts/gg_display.py`, plus the glyphs `$ ¢ ♥ + : / ( ) # · –` drawn for it in `pxtext.py`) | Gacha Garage (the owner's game), hand-pixelled | the owner's own work |
+| Press Start 2P (`tools/fonts/px/PressStart2P-Regular.ttf`) | CodeMan38 (Cody Boisclair), via Google Fonts | SIL OFL 1.1 (`tools/fonts/px/OFL_pressstart2p.txt`) |
+| Silkscreen, Silkscreen Bold (`tools/fonts/px`) | Jason Kottke, via Google Fonts | SIL OFL 1.1 (`tools/fonts/px/OFL_silkscreen.txt`) |
+| Jersey 10, Jersey 15, Micro 5 (`tools/fonts/px`), Tiny5 Italic (`public/assets/fonts`) | as in the Fonts section above | SIL OFL 1.1 (`tools/fonts/px/OFL_jersey.txt`, `OFL_micro5.txt`) |
+
+Photographs on the blind box and the display card (`tools/blender/toys/bobblers/photos`):
+
+| Photo | Author | Source | Licence |
+|---|---|---|---|
+| Algonquin Provincial Park, Ontario: a lake under autumn hills | W. Bayer | [Flickr 23946186058](https://www.flickr.com/photos/76319087@N08/23946186058) | CC0 1.0 |
+| Algonquin Provincial Park, Ontario: canoes on the shore | W. Bayer | [Flickr 23946188588](https://www.flickr.com/photos/76319087@N08/23946188588) | CC0 1.0 |
+
+The barcode on the box is a valid EAN-13 of a made-up maker number. "Pruneau Novelty Co." is a made-up maker.

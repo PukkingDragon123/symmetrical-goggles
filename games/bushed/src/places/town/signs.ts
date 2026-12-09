@@ -78,6 +78,7 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
   // every font pixel is a whole block of texels; the weather below wears the paint off them like any other paint)
   for (const L of o.lines) {
     const face = pixFaceFor(L.font ?? 'AlfaSlab'), s = Math.max(1, Math.round(pixelScale(face, L.size) * res));
+    // r11-fonts: painted scripts (Chez Ginette, Home of BOOG) stay in Tiny5 Italic: on its 16 px grid it is clean at any whole scale
     const al = L.align === 'left' || L.align === 'start' ? 'left' : L.align === 'right' || L.align === 'end' ? 'right' : 'center';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     pixelText(g, L.text, (L.x ?? o.w / 2) * res, L.y * res, {

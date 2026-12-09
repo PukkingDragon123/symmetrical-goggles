@@ -16,6 +16,9 @@ secret Sasquatch stands on a gold base with black letters). Signature pieces per
 Colours are the look's sRGB hex converted to linear (Blender's colour sockets are linear) and pushed a little brighter
 and more saturated, as factory vinyl paint is.
 """
+import sys as _sys  # r11-toys: retired. The BUSHED BOBBLERS are tools/blender/toys/bobblers (bobble.py, packaging.py,
+_sys.exit('bobblers.py is retired (r11): build bobble.glb with tools/blender/toys/bobblers/assemble.py')  # assemble.py)
+
 import colorsys
 import json
 import math

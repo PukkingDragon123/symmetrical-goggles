@@ -9,7 +9,7 @@ a font pixel is always a whole block of output pixels.
   big      Jersey 15     27 px em, caps 15     sign lettering, brand names, big numbers (OFL)
   label    Silkscreen    8 px em, caps 5       small caps: tags, badges, stamps (OFL)
   small    Micro 5       11 px em, caps 5      the fine print (OFL)
-  hand     Tiny5 Italic  8 px em, caps 5       handwriting, markers, chalk (OFL)
+  hand     Tiny5 Italic  16 px em, caps 10     handwriting, markers, chalk (OFL; its slant needs the 16 px grid)
 
   mask(s, face, k=1, track=0, bold=False) -> Mask(im 'L' 0/255, ox pen-start column, base baseline row, adv width)
   width(s, face, k=1, track=0)              advance width in output px
@@ -34,12 +34,11 @@ FACES = {  # key: (file, native em px, cap px, ascent rows above baseline incl. 
     'big': ('Jersey15.ttf', 27, 15, 21, 5),
     'label': ('Silkscreen.ttf', 8, 5, 9, 2),
     'small': ('Micro5.ttf', 11, 5, 8, 2),
-    'hand': ('Tiny5-Italic.ttf', 8, 5, 9, 2),
+    'hand': ('Tiny5-Italic.ttf', 16, 10, 18, 4),  # its slant steps on half pixels: 16 px is the clean native grid (8 px garbles)
 }
 # what Alagard UI lacks, swapped for what it has
 FRAC = {'½': '1/2', '¼': '1/4', '¾': '3/4', '⅓': '1/3', '²': '2', '³': '3'}
-SUBST = {'display': {**FRAC, '«': '"', '»': '"', 'œ': 'oe', 'Œ': 'OE', '°': 'o', 'î': 'i', 'ï': 'i', 'û': 'u', 'ù': 'u', '×': 'x',
-                     'Ë': 'E', 'Ä': 'A', 'Û': 'U', 'Ù': 'U', 'Î': 'I', 'Ï': 'I', '©': '(c)', '®': '(r)', '™': 'TM'},
+SUBST = {'display': {**FRAC, 'œ': 'oe', 'Œ': 'OE', '×': 'x', '©': '(c)', '®': '(r)', '™': 'TM'},  # (« » ° î ï Î Ï Û Ù Ë Ä Ÿ ÿ: alagard_ui_patch.py)
          'body': FRAC, 'big': FRAC, 'small': FRAC, 'label': {'⅓': '1/3'}}  # what each face lacks (checked against its cmap)
 SPACES = {' ': ' ', ' ': ' ', ' ': ' ', ' ': ' ', ' ': ' '}
 Mask = namedtuple('Mask', 'im ox base adv')

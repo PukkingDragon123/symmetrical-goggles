@@ -30,6 +30,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tk  # noqa: E402
 import tkit  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts'))
+import pxgeo  # noqa: E402  (r11-toys)
+
 FAST = '--fast' in sys.argv
 SMP = 4 if FAST else 12
 B = tkit.BUILD
@@ -483,8 +486,7 @@ for k_ in range(5):
     bt = tk.rbox('bt', (0.018, 0.006, 0.01), (0.04 + k_ * 0.024, -0.171, VZ + 0.025), bevel=0.0015, segs=1)
     tkit.assign(bt, silver)
     tv.append(bt)
-clock = tkit.text_mesh('clock', '12:00', 0.018, font=tkit.FONT_SANS, depth=0.001)
-tkit.to_plane(clock, 'XZ', (0.09, -0.171, VZ + 0.058))
+clock = pxgeo.words('12:00', 'ps2p', height=0.012, at=(0.09, -0.172, VZ + 0.052), depth=0.001)  # r11-toys: pixel type
 tkit.assign(clock, tkit.paint_mat('m2_led', (0.9, 0.05, 0.02), rough=0.3, ao=0.0, var=0, bump=0, emit=((0.9, 0.05, 0.02), 2.0)))
 tv.append(clock)
 tapes = []

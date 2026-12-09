@@ -266,7 +266,7 @@ export class MapsApp {
       // r11-fonts: upright pixel type with a hard cream halo, set in screen pixels (the map's turn undone exactly)
       g.save(); g.translate(x, z); const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
       const sz = o.size ?? 26;
-      pixelText(g, text, m.e, m.f + (o.dy ?? 0), { face: o.italic ? 'hand' : 'display', s: o.italic ? Math.max(2, Math.round(sz / 11)) : Math.max(1, Math.round(sz / 16)), align: 'center', baseline: 'middle', color: o.color ?? BOOG.ink, outline: { n: 1, color: 'rgba(246,236,210,0.92)' } });
+      pixelText(g, text, m.e, m.f + (o.dy ?? 0), { face: o.italic ? 'hand' : 'display', s: Math.max(1, Math.round(sz / 16)), align: 'center', baseline: 'middle', color: o.color ?? BOOG.ink, outline: { n: 1, color: 'rgba(246,236,210,0.92)' } });
       g.restore();
     };
     label(SPOTS.lake.x, SPOTS.lake.z, 'Kettle Lake', { size: 30, color: '#3a5a6a', italic: true });

@@ -11,6 +11,7 @@
   <link rel="preload" href="./assets/fonts/AlagardUI.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story -->
   <link rel="preload" href="./assets/fonts/Micro5.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story: the small print -->
   <link rel="preload" href="./assets/boot/loading.jpg" as="image" />
+  <link rel="preload" href="./assets/boot/title_bushed.png" as="image" /><!-- r11-fonts -->
   <style>
     html, body { margin: 0; height: 100%; background: #070605; overflow: hidden; }
     #game { width: 100vw; height: 100vh; display: block; cursor: none; }
@@ -62,6 +63,7 @@
     #bushed-loading .bl-k { font-weight: 400; font-size: calc(16px * var(--px)); letter-spacing: 0; margin: 0; text-transform: none; color: #c4583a; animation: bl-fade .5s steps(4, end) .3s forwards; }
     #bushed-loading .bl-n { font-weight: 400; font-size: calc(32px * var(--px)); letter-spacing: calc(2px * var(--px)); margin: calc(4px * var(--px)) 0 0; filter: none; color: #ecdfbf;
       animation: bl-fade .8s steps(4, end) .2s forwards; }
+    #bushed-loading .bl-n img { display: block; margin: 0 auto; width: calc(186px * var(--px)); height: calc(44px * var(--px)); image-rendering: pixelated; } /* r11-fonts: 2 UI px a block pixel */
     #bushed-loading .bl-rule { width: calc(180px * var(--px)); height: calc(1px * var(--px)); margin-top: calc(10px * var(--px)); background: #4b3525; }
     #bushed-loading .bl-rule i { background: #ecdfbf; transition: transform .6s steps(12, end); }
     #bushed-loading .bl-rule b { top: calc(-1px * var(--px)); width: calc(1px * var(--px)); height: calc(3px * var(--px)); box-shadow: none; background: #c4583a;
@@ -83,7 +85,7 @@
     <div class="bl-bg"></div><div class="bl-shade"></div><div class="bl-grain"></div>
     <div class="bl-in">
       <div class="bl-k">Kettle Lake · Northern Ontario</div>
-      <div class="bl-n">BUSHED</div>
+      <div class="bl-n" role="img" aria-label="BUSHED"><img src="./assets/boot/title_bushed.png" alt="BUSHED" width="93" height="22" /></div><!-- r11-fonts: GG Display block title (src/places/tools/print/gg_title_ts.py) -->
       <div class="bl-rule"><i></i><b></b></div>
       <div class="bl-meta"><span>Loading</span><span class="bl-pct">0</span></div>
       <div class="bl-s off"></div>

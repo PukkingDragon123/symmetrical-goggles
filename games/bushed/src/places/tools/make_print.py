@@ -77,7 +77,6 @@ def _pix(f, size):
     if size <= 8 and face != "hand": face = "small"
     elif size <= 10 and face != "hand": face = "label"  # r11-fonts: small headings in Silkscreen's bold capitals
     elif size <= 11 and face != "hand": face = "body"  # a vector 11 (caps ~8) sits between the 5- and 10-row faces
-    if face == "hand" and PT.scale_for(face, size) >= 2: face = "body"  # r11-fonts: big marker words in block capitals (Tiny5 gets ambiguous past 1x)
     return face, PT.scale_for(face, size)
 
 

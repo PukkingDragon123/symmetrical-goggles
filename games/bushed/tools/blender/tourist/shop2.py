@@ -30,6 +30,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import tk  # noqa: E402
 import tkit  # noqa: E402
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts'))
+import pxgeo  # noqa: E402  (r11-toys)
+
 FAST = '--fast' in sys.argv
 SMP = 4 if FAST else 12
 B = tkit.BUILD
@@ -133,9 +136,17 @@ def mirror_outline(half):
     return half + left
 
 
-def text(s, size, font, at, mat, depth=0.003, spacing=1.0):
-    o = tkit.text_mesh('txt', s, size, font=font, depth=depth, spacing=spacing, res=3)
-    tkit.to_plane(o, 'XZ', at)
+def text(s, size, font, at, mat, depth=0.003, spacing=1.0, maxw=None, face='silkb'):
+    """r11-toys: raised pixel type (tools/fonts/pxgeo.py; no vector font anywhere). size is the old em size: the caps come
+    out 0.7 of it, centred where the old caps sat (baseline at[2]), squeezed to maxw; font is ignored"""
+    W_ = pxgeo.mask(s, face).shape[1]
+    cap = {'silkb': 5, 'silk': 5, 'micro': 5, 'ps2p': 7, 'j10': 10, 'j15': 15, 'ggd': 16}[face]
+    px = 0.7 * size / cap
+    if maxw:
+        px = min(px, maxw / W_)
+    o = pxgeo.words(s, face, px=px, at=(0, 0, 0), depth=depth)
+    V = tk.verts(o)
+    tk.set_verts(o, V + np.array([at[0], at[1] + 0.001, at[2] + 0.35 * size - (V[:, 2].min() + V[:, 2].max()) / 2]))
     tkit.assign(o, mat)
     return o
 
@@ -258,7 +269,7 @@ def build_rack():
     hb = tk.rbox('hdr', (1.5, 0.03, 0.16), (0, -0.03, Z1 + 0.1), bevel=0.008, segs=2)
     tkit.assign(hb, green_paint)
     parts.append(hb)
-    parts.append(text('T-SHIRTS  ·  KANGOUROUS  ·  HOODIES', 0.068, OSWALD, (0, -0.046, Z1 + 0.074), cream_paint, depth=0.004))
+    parts.append(text('T-SHIRTS · KANGOUROUS · HOODIES', 0.068, OSWALD, (0, -0.046, Z1 + 0.074), cream_paint, depth=0.004, maxw=1.36))
     # garments
     tee = tee_master()
     hood, _ = hoodie_master()
@@ -338,8 +349,8 @@ def build_patches():
     hb = tk.rbox('hdr', (W + 0.08, 0.03, 0.15), (0, -0.03, H + 0.115), bevel=0.008, segs=2)
     tkit.assign(hb, green_paint)
     parts.append(hb)
-    parts.append(text('ÉCUSSONS · PATCHES', 0.058, OSWALD, (0, -0.046, H + 0.12), cream_paint, depth=0.004))
-    parts.append(text('6 $  brodés · embroidered      AUTOCOLLANTS 3 $', 0.026, OSWALD, (0, -0.046, H + 0.064), cream_paint, depth=0.003))
+    parts.append(text('ÉCUSSONS · PATCHES', 0.058, OSWALD, (0, -0.046, H + 0.12), cream_paint, depth=0.004, maxw=W - 0.04))
+    parts.append(text('6 $ BRODÉS · EMBROIDERED     AUTOCOLLANTS 3 $', 0.026, OSWALD, (0, -0.046, H + 0.064), cream_paint, depth=0.003, maxw=W - 0.04))
     cells = [(i, 2) for i in range(8)] + [(i, 3) for i in range(4)]
     random.shuffle(cells)
     k = 0
@@ -576,7 +587,7 @@ def build_moose():
     tkit.assign(shield, oak)
     plate = tk.rbox('plate', (0.2, 0.004, 0.05), (0, -0.047, -0.38), bevel=0.003, segs=2)
     tkit.assign(plate, brass)
-    txt = text('ALCES ALCES · LAC KETTLE 1958', 0.0125, OSWALD, (0, -0.049, -0.383), tkit.paint_mat('s2_engr', (0.03, 0.02, 0.01), rough=0.6, bump=0.0), depth=0.001)
+    txt = text('ALCES ALCES · LAC KETTLE 1958', 0.0125, OSWALD, (0, -0.049, -0.383), tkit.paint_mat('s2_engr', (0.03, 0.02, 0.01), rough=0.6, bump=0.0), depth=0.001, maxw=0.18)
     m = tkit.obj_join([shield, plate, txt], 's2_moose_mount')
     done(m, 1024)
 
@@ -590,7 +601,7 @@ def build_photoop():
     hide = [o for o in new if o not in fig]
     for o in hide:
         bpy.data.objects.remove(o, do_unlink=True)
-    S, Z0 = 0.356, 1.128
+    S, Z0 = 0.377, 1.15  # r11-toys: the faceted statue (its soles 1.15 m up on the plinth, the face 4.12 m over them)
     BASE = 0.06
     xs = []
     for o in fig:
@@ -711,7 +722,7 @@ def build_photoop():
     board = tk.slab('board', outline, 0.018, plane='XZ', at=0.0, bevel=0.003, segs=1)
     # the face hole
     ec = np.concatenate([V[V[:, 2] > 5.5]]).mean(0) if False else None
-    fcx, fcz = 0.0, (5.52 - Z0) * S + BASE - 0.015
+    fcx, fcz = 0.0, (Z0 + 4.12 - Z0) * S + BASE - 0.015  # r11-toys
     hole = tk.cyl('hole', 0.105, -0.05, 0.05, n=40, at=(fcx, fcz), axis='Y', bevel=0.0, segs=0)
     bm = board.modifiers.new('cut', 'BOOLEAN')
     bm.operation = 'DIFFERENCE'
@@ -777,6 +788,17 @@ for o in out:
     o.location = (0, 0, 0)
 print('tris', tkit.tris(out))
 if not ONLY:
+    tkit.export(out, 'shop2.glb')
+else:  # r11-toys: rebuild just these parts into the shipped shop2.glb, the rest (facet pass included) kept as it is
+    names = {o.name for o in out}
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=os.path.join(tkit.OUT, 'shop2.glb'))
+    for o in set(bpy.data.objects) - before:
+        if o.name.split('.')[0] in names:
+            bpy.data.objects.remove(o, do_unlink=True)
+        else:
+            o.location = (0, 0, 0)
+            out.append(o)
     tkit.export(out, 'shop2.glb')
 # preview: lay the pieces out in a row
 lay = {'s2_rack': (0, 0, 0), 's2_rack_prints': (0, 0, 0), 's2_patches': (1.5, 0, 0.6), 's2_patch_faces': (1.5, 0, 0.6), 's2_plush': (1.25, -0.6, 0.5),

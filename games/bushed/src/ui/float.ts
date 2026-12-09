@@ -12,7 +12,8 @@
 // DOM projected from 3D every frame, drawn over the picture (never graded or grained). Speech captions push each
 // other apart so nothing overlaps; the label steers clear of the thought lane. No per-frame allocation.
 import * as THREE from 'three';
-import { ensureUiType, uiPrefs } from './type';
+import { ensureUiType, uiPrefs, uiPx } from './type';
+import { pixelTitleCanvas, TITLE_BUSHED } from './pixfont'; // r11-fonts
 
 export type FloatKind = 'speech' | 'thought' | 'label' | 'pop' | 'title' | 'toast';
 
@@ -158,8 +159,14 @@ class FloatText {
     if (!this.markEl && on) {
       const el = document.createElement('div');
       el.className = 'ft-mark';
-      el.innerHTML = '<div class="k">Kettle Lake · Northern Ontario</div><div class="n">BUSHED</div><div class="r"></div>'
+      el.innerHTML = '<div class="k">Kettle Lake · Northern Ontario</div><div class="n" role="img" aria-label="BUSHED"></div><div class="r"></div>'
         + '<div class="s">a game about wood, cold, and the things in the bush</div><div class="h">Look to the stump · click a paper</div>';
+      // r11-fonts: the title as Gacha Garage sets its card titles: GG Display in chunky 3D pixel blocks, a whole scale
+      const logo = pixelTitleCanvas('BUSHED', TITLE_BUSHED).c;
+      logo.style.cssText = 'display:block;image-rendering:pixelated;margin:6px 0 2px';
+      const fit = () => { const k = uiPx() + 1; logo.style.width = `${logo.width * k}px`; logo.style.height = `${logo.height * k}px`; };
+      fit(); addEventListener('resize', fit); uiPrefs.onChange(fit);
+      el.querySelector('.n')?.appendChild(logo);
       this.root.appendChild(el);
       this.markEl = el;
     }

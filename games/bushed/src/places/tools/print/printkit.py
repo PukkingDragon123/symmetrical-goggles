@@ -434,7 +434,6 @@ def _text_px(self, s, face, size, x, y, fill, anchor='mm', stroke=None, stroke2=
     pf = PT.face_for(face)
     k0 = PT.scale_for(pf, size)
     tr = int(round(track / k0)) if track else 0
-    if pf == 'hand' and k0 >= 5: pf = 'body'; k0 = PT.scale_for(pf, size)  # big marker headings: Tiny5's caps get ambiguous (V / Y) that large
     pf, k = PT.fit(s, pf, size, (maxh if rot in (90, 270) and maxh else maxw), tr)
     if maxh and not rot:
         while k > 1 and PT.FACES[pf][2] * k > maxh: k -= 1
