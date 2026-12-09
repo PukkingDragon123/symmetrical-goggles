@@ -3,7 +3,7 @@
 // dock bell, a fishing spot, skipping stones, the Nessie legend and the warnings) and the lookout on the bank above it
 // with a coin-operated telescope.
 import * as THREE from 'three';
-import { SPOTS, WORLD, BRUMES_LAUNCH, RESERVE_SPOTS, ROADS, heightAt, brumesRadius } from '../layout';
+import { SPOTS, WORLD, RESERVE_SPOTS, ROADS, heightAt } from '../layout';
 import { makeLake } from '../water';
 import { input } from '../../core/input';
 import { audio } from '../../audio/audio';
@@ -78,29 +78,30 @@ export function launch(g: G, rings: Rings): Launch {
   const lot: [number, number][] = [];
   for (let k = 0; k < 12; k++) { const a = (k / 12) * Math.PI * 2; lot.push([P.x + Math.cos(a) * 8.5, P.z + Math.sin(a) * 8.5]); }
   s.ms.groundPoly('r_gravel', lot, H, 0.04);
-  // the dock: 2 m wide, 16 m out from the bank, a T at the end; piles down to the bed
+  // the dock: 2 m wide, 16 m out from the bank, an L at the end (on the side away from the mooring, so the rowboat
+  // pulls straight out past it); piles down to the bed
   const DX = 4.2, D0 = -3, D1 = 15, DY = 0.55;
   s.at(DX, DY, (D0 + D1) / 2);
   s.ms.box('r_deck', 0, 0, 0, 2.0, 0.1, D1 - D0);
-  s.at(DX, DY, D1 + 1.2);
-  s.ms.box('r_deck', 0, 0, 0, 6, 0.1, 2.4);
+  s.at(DX - 1.0, DY, D1 + 1.2);
+  s.ms.box('r_deck', 0, 0, 0, 4, 0.1, 2.4);
   for (let z = D0 + 1; z <= D1 + 2; z += 2.5) for (const sx of [-1, 1]) {
-    const px = DX + sx * (z > D1 ? 2.9 : 0.95), bed = s.gy(px, z);
+    const px = DX + (z > D1 && sx < 0 ? -2.9 : sx * 0.95), bed = s.gy(px, z);
     s.at(px, 0, z);
     s.ms.box('r_logs', 0, (DY + bed) / 2 - 0.1, 0, 0.18, DY - bed + 0.3, 0.18);
   }
   s.at(DX, DY, (D0 + D1) / 2); for (const sx of [-1, 1]) s.ms.box('r_planks', sx * 1.02, -0.12, 0, 0.06, 0.2, D1 - D0);
   s.col(DX, DY - 0.05, (D0 + D1) / 2, 1.0, 0.07, (D1 - D0) / 2);
-  s.col(DX, DY - 0.05, D1 + 1.2, 3.0, 0.07, 1.2);
+  s.col(DX - 1.0, DY - 0.05, D1 + 1.2, 2.0, 0.07, 1.2);
   // cleats, a life ring on a post, the dock bell, a fishing spot at the end
   for (const z of [4, 9, 14]) { s.at(DX + 0.85, DY + 0.05, z); s.ms.box('r_iron', 0, 0.04, 0, 0.06, 0.06, 0.25); }
   post(s, DX - 0.9, 0.2, 1.6, 0.12, 'r_logs');
   const ring = part((ms) => { const n = 10, R = 0.32; for (let i = 0; i < n; i++) ms.tube(i % 2 ? 'r_white' : 'r_orange', [V(Math.cos((i / n) * 6.283) * R, Math.sin((i / n) * 6.283) * R, 0), V(Math.cos(((i + 1) / n) * 6.283) * R, Math.sin(((i + 1) / n) * 6.283) * R, 0)], 0.07, 5); }, 'lifering');
   s.put(ring, DX - 0.9, DY + 0.95 + (s.gy(DX - 0.9, 0.2) > DY ? s.gy(DX - 0.9, 0.2) - DY : 0), 0.32, 0);
   registerInteractable(ring, { kind: 'custom', reach: 2.2, label: () => 'Life ring', use: () => say('A life ring, sun-bleached. Somebody has written on it in marker: "for when, not if".') });
-  T.bell(s, DX + 2.6, DY + 2.1, D1 + 2.2, 0, { label: 'Ring the dock bell', onRing: () => { if (!g.flags.has('r11:dockbell')) { g.flags.add('r11:dockbell'); say('The sound goes out over the water and doesn\'t come back.'); } g.events.emit('reserve:bell', { at: s.w(DX, DY, D1) }); } });
-  s.at(DX + 2.6, DY, D1 + 2.2); s.ms.box('r_logs', 0, 1.1, 0, 0.12, 2.3, 0.12); s.ms.box('r_logs', 0, 2.2, -0.25, 0.08, 0.08, 0.6);
-  T.fishingSpot(s, g, DX - 2.2, DY + 0.06, D1 + 2.2, 0);
+  T.bell(s, DX - 2.7, DY + 2.1, D1 + 2.2, 0, { label: 'Ring the dock bell', onRing: () => { if (!g.flags.has('r11:dockbell')) { g.flags.add('r11:dockbell'); say('The sound goes out over the water and doesn\'t come back.'); } g.events.emit('reserve:bell', { at: s.w(DX, DY, D1) }); } });
+  s.at(DX - 2.7, DY, D1 + 2.2); s.ms.box('r_logs', 0, 1.1, 0, 0.12, 2.3, 0.12); s.ms.box('r_logs', 0, 2.2, -0.25, 0.08, 0.08, 0.6);
+  T.fishingSpot(s, g, DX - 0.9, DY + 0.06, D1 + 2.2, 0);
   // skipping stones on the shingle beside the ramp, a canoe rack, picnic table, bench
   T.skipStones(s, g, -4.0, 0.6, 0, (x, z, k) => rings.add(x, z, k));
   for (const sx of [-1, 1]) post(s, -7 + sx * 1.4, -6, 1.6, 0.12, 'r_logs');
@@ -110,7 +111,7 @@ export function launch(g: G, rings: Rings): Launch {
   const mooring = s.w(DX + 2.2, y, 8);
   // signs: the launch, the warnings, the legend
   sign(s, { x: -5.0, z: -12, y: 1.6, w: 2.8, h: 1.1, posts: 2, ry: Math.PI - 0.35, board: 'r_signbrown', ppm: 64, spec: { border: 3, lines: [fit('LAC DES BRUMES', 'big', 170, 2, { y: 18 }), { text: 'BOAT LAUNCH  -  DESCENTE', face: 'label', y: 40 }, { text: 'NO MOTORS OVER 10 HP', face: 'small', y: 56 }], icons: [{ kind: 'boat', x: 6, y: 47, s: 2 }, { kind: 'fish', x: 156, y: 47, s: 2 }] } });
-  sign(s, { x: 2.6, z: -3.5, y: 1.4, w: 1.2, h: 1.0, posts: 1, ry: Math.PI + 0.3, board: 'r_yellow', ppm: 72, spec: { ink: '#1a1410', border: 2, lines: [{ text: 'DANGER', face: 'big', y: 13 }, { text: 'DEEP COLD WATER', face: 'label', y: 30 }, { text: 'NO SWIMMING', face: 'label', y: 42 }, { text: 'BAIGNADE INTERDITE', face: 'small', y: 54 }] } });
+  sign(s, { x: 2.6, z: -3.5, y: 1.4, w: 1.35, h: 1.0, posts: 1, ry: Math.PI + 0.3, board: 'r_yellow', ppm: 72, spec: { ink: '#1a1410', border: 2, lines: [{ text: 'DANGER', face: 'big', y: 13 }, { text: 'DEEP COLD WATER', face: 'label', y: 30 }, { text: 'NO SWIMMING', face: 'label', y: 42 }, { text: 'BAIGNADE INTERDITE', face: 'small', y: 54 }] } });
   sign(s, {
     x: -4.3, z: -7.5, ry: Math.PI / 2 + 0.5, y: 1.55, w: 2.6, h: 1.8, posts: 2, roof: true, board: 'r_signgreen', ppm: 72, spec: {
       ink: '#f0ebe0', border: 3, lines: [
@@ -120,7 +121,7 @@ export function launch(g: G, rings: Rings): Launch {
         { text: 'a head like a horse, black,', face: 'small', y: 42, align: 'left', x: 54 },
         { text: 'and wet." Seen most in fog,', face: 'small', y: 50, align: 'left', x: 54 },
         { text: 'at dawn and at dusk.', face: 'small', y: 58, align: 'left', x: 54 },
-        { text: 'Sightings: 1871, 1912, 1938, 1958, 1977, 1987, 1994, 2003...', face: 'small', y: 74 },
+        { text: 'Seen: 1871 1912 1938 1958 1977 1987 1994 2003', face: 'small', y: 74 },
         fit('DO NOT APPROACH. DO NOT FEED.', 'label', 176, 1, { y: 88 }),
         { text: 'Stare too long and she dives.', face: 'small', y: 101 },
         { text: 'Report sightings at the Ranger Station.', face: 'small', y: 114, color: '#e8c25a' },
@@ -135,20 +136,9 @@ export function launch(g: G, rings: Rings): Launch {
 export interface Lookout { site: Site; eye: THREE.Vector3; dir: number }
 /** the lookout: a deck on the highest bank near the launch, a coin telescope and an interpretive board */
 export function lookout(g: G, scope: (eye: THREE.Vector3, yaw: number) => void): Lookout {
-  const B = SPOTS.brumes, aL = Math.atan2(BRUMES_LAUNCH.z - B.z, BRUMES_LAUNCH.x - B.x);
-  let best = { s: -1e9, x: 0, z: 0, a: 0 };
-  for (let a = aL - 0.7; a <= aL + 0.7; a += 0.02) {
-    if (Math.abs(a - aL) < 0.18) continue;
-    // the shoreline along this ray, then 5 m back from it
-    let r = brumesRadius(a) * 0.6;
-    while (r < B.r * 2.2 && H(B.x + Math.cos(a) * r, B.z + Math.sin(a) * r) < WORLD.waterY + 0.3) r += 0.5;
-    const x = B.x + Math.cos(a) * (r + 5), z = B.z + Math.sin(a) * (r + 5);
-    const sc = H(x, z) - Math.abs(a - aL) * 3;
-    if (sc > best.s) best = { s: sc, x, z, a };
-  }
-  const y = H(best.x, best.z);
-  const rot = Math.atan2(B.x - best.x, B.z - best.z);
-  const s = new Site('lookout', best.x, best.z, 420).frame(best.x, y, best.z, rot);
+  // where: chosen with the layout (RESERVE_SPOTS.lookout), so the forest leaves it and its view clear
+  const P = RESERVE_SPOTS.lookout, y = H(P.x, P.z), rot = P.rot ?? 0;
+  const s = new Site('lookout', P.x, P.z, 420).frame(P.x, y, P.z, rot);
   // a deck on posts, out over the bank
   const DY = 0.5;
   s.at(0, DY, 1.5); s.ms.box('r_deck', 0, 0, 0, 4.2, 0.12, 4.2);
@@ -170,8 +160,8 @@ export function lookout(g: G, scope: (eye: THREE.Vector3, yaw: number) => void):
     ms.box('r_chrome', 0.19, -0.02, 0, 0.02, 0.08, 0.06);
   }, 'telescope');
   s.put(head, 0.6, DY + 1.3, 3.0);
-  sign(s, { x: 0.6, z: 3.0 - 0.22, y: DY + 0.85, w: 0.24, h: 0.3, posts: 0, ry: Math.PI, board: 'r_yellow', ppm: 120, spec: { ink: '#1a1410', lines: [{ text: '25¢', face: 'big', y: 12 }, { text: '30 SEC', face: 'label', y: 28 }] } });
-  const eye = s.w(0.6, DY + 1.3 + 0.05, 2.7);
+  sign(s, { x: 0.6, z: 3.0 - 0.22, y: DY + 0.85, w: 0.38, h: 0.3, posts: 0, ry: Math.PI, board: 'r_yellow', ppm: 120, spec: { ink: '#1a1410', lines: [{ text: '25¢', face: 'big', y: 12 }, { text: '30 SEC', face: 'label', y: 28 }] } });
+  const eye = s.w(0.6, DY + 1.3 + 0.05, 3.55); // just past the objective lens (the head itself would fill the view)
   registerInteractable(head, {
     kind: 'custom', reach: 2.4, label: () => 'Look through the telescope (25¢)',
     use: (ctx) => {
@@ -191,7 +181,7 @@ export function lookout(g: G, scope: (eye: THREE.Vector3, yaw: number) => void):
   });
   s.at(-1.2, DY, 3.2); s.ms.box('r_logs', 0, 0.45, 0.05, 0.08, 0.9, 0.08);
   bench(s, -0.8, -2.2, 0, 1.8);
-  sign(s, { x: 0, z: -3.0, y: 1.4, w: 1.6, h: 0.5, posts: 2, ry: Math.PI, board: 'r_signbrown', ppm: 80, spec: { lines: [{ text: 'LOOKOUT  BELVÉDÈRE', face: 'label', s: 2 }], icons: [] } });
+  sign(s, { x: 0, z: -3.0, y: 1.4, w: 1.6, h: 0.62, posts: 2, ry: Math.PI, board: 'r_signbrown', ppm: 80, spec: { border: 2, lines: [fit('LOOKOUT', 'label', 110, 2, { y: 17 }), { text: 'BELVÉDÈRE', face: 'label', y: 37 }], icons: [{ kind: 'binoc', x: 8, y: 30, s: 1 }] } });
   fence(s, [[s.w(-2.1, 0, -0.6).x, s.w(-2.1, 0, -0.6).z], [s.w(-5, 0, -1).x, s.w(-5, 0, -1).z]], { rails: 2 });
   return { site: s, eye, dir: rot };
 }

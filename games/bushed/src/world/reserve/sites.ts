@@ -58,10 +58,10 @@ function gate(g: G): Site {
   T.boomGate(s, W - 0.2, -1.6, Math.PI, 4.2);
   T.fireDanger(s, -W - 1.6, -3.0, 0);
   sign(s, { x: -W - 1.6, z: -3.0, y: 1.3, w: 1.1, h: 1.1, posts: 1, board: 'r_signgreen', ppm: 72, spec: { ink: '#f0ebe0', lines: [{ text: 'FIRE DANGER', face: 'label', s: 1, y: 8 }, { text: 'DANGER D\'INCENDIE', face: 'small', y: 16 }] } });
-  sign(s, { x: W + 0.9, z: 6, y: 1.4, w: 0.7, h: 0.9, posts: 1, board: 'r_signwhite', ppm: 72, spec: { ink: '#1a1a1a', border: 2, lines: [{ text: 'MAX', face: 'label', y: 12 }, { text: '40', face: 'big', s: 2, y: 36 }, { text: 'km/h', face: 'small', y: 56 }] } });
+  sign(s, { x: W + 0.9, z: 6, y: 1.4, w: 0.8, h: 0.9, posts: 1, board: 'r_signwhite', ppm: 72, spec: { ink: '#1a1a1a', border: 2, lines: [{ text: 'MAX', face: 'label', y: 12 }, { text: '40', face: 'big', s: 2, y: 36 }, { text: 'km/h', face: 'small', y: 56 }] } });
   // a welcome board: the map and the rules, under a little roof
   sign(s, {
-    x: -W - 3.4, z: 2.5, ry: Math.PI / 2, y: 1.45, w: 2.4, h: 1.5, posts: 2, roof: true, board: 'r_signbrown', ppm: 80, spec: {
+    x: -W - 3.4, z: 2.5, ry: Math.PI / 2, y: 1.45, w: 2.9, h: 1.5, posts: 2, roof: true, board: 'r_signbrown', ppm: 80, spec: {
       border: 3, lines: [
         { text: 'WELCOME  BIENVENUE', face: 'big', y: 14 },
         { text: 'GATE CLOSES 10 PM', face: 'body', y: 38, align: 'left' },
@@ -69,7 +69,7 @@ function gate(g: G): Site {
         { text: 'FIRES IN RINGS ONLY', face: 'body', y: 66, align: 'left' },
         { text: 'DO NOT FEED THE BEARS', face: 'body', y: 80, align: 'left' },
         { text: 'NO SWIMMING IN LAC DES BRUMES', face: 'body', y: 94, align: 'left' },
-      ], icons: [{ kind: 'bear', x: 160, y: 66, s: 2 }, { kind: 'tent', x: 160, y: 30, s: 2 }],
+      ], icons: [{ kind: 'bear', x: 196, y: 64, s: 2 }, { kind: 'tent', x: 196, y: 26, s: 2 }],
     },
   });
   T.pin(s, g, -W - 3.32, 1.0, 2.0, Math.PI / 2, 'gate');
@@ -226,8 +226,8 @@ function campground(g: G): Site[] {
   const cs = gable(s, { x: 0, z: 0, w: 6, d: 4, e: 2.6, pitch: 0.35, wall: 'r_concrete', trim: 'r_signbrown', roof: 'r_corr_iron', found: 0.2, foundMat: 'r_concrete', open: [{ side: 'f', x: -1.5, door: true }, { side: 'f', x: 1.5, door: true }, { side: 'l', x: 0, y0: 1.7, h: 0.4 }, { side: 'r', x: 0, y0: 1.7, h: 0.4 }], interior: 'empty' });
   const msgs = ['"OCCUPIED," says somebody inside. Then, quieter: "is it still out there?"', 'Locked. A paper on the door: OUT OF ORDER. USE THE OUTHOUSE. SORRY. — M.'];
   cs.doors.forEach((d, i) => T.door(s, d, { mat: 'r_signbrown', locked: () => true, lockedSay: () => msgs[i] }));
-  sign(s, { x: -1.5, z: 2.03, y: 2.55, w: 0.9, h: 0.3, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'HOMMES  MEN', face: 'label' }] } });
-  sign(s, { x: 1.5, z: 2.03, y: 2.55, w: 0.9, h: 0.3, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'FEMMES  WOMEN', face: 'label' }] } });
+  sign(s, { x: -1.5, z: 2.03, y: 2.55, w: 1.1, h: 0.3, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'HOMMES  MEN', face: 'label' }] } });
+  sign(s, { x: 1.5, z: 2.03, y: 2.55, w: 1.1, h: 0.3, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'FEMMES  WOMEN', face: 'label' }] } });
   T.pump(s, g, 4.5, 2.5, Math.PI);
   sign(s, { x: -4.6, z: 2.4, y: 1.5, w: 1.8, h: 1.2, posts: 2, roof: true, board: 'r_plywood', ppm: 60, spec: { ink: '#2a1e14', lines: [{ text: 'CAMPGROUND NEWS', face: 'label', y: 7 }] } });
   T.note(s, g, -5.1, 1.6, 2.47, 0, 'QUIET HOURS', ['11 PM to 7 AM.', 'This means YOU', 'site 6.'], { color: '#f0ebe0' });
@@ -432,7 +432,7 @@ function motel(g: G): Site {
     s.at(x + 1.0, 0.3, 2.6, 0.3 * (k % 2 ? 1 : -1)); s.ms.box('r_red', 0, 0.42, 0, 0.5, 0.05, 0.5); s.ms.box('r_red', 0, 0.75, -0.24, 0.5, 0.6, 0.04);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) s.ms.box('r_chrome', sx * 0.22, 0.2, sz * 0.22, 0.03, 0.42, 0.03);
   }
-  sign(s, { x: W / 2 - 2.3, z: 1.52, y: 2.6 + 0.3, w: 1.8, h: 0.42, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#b8302a', lines: [{ text: 'OFFICE  BUREAU', face: 'label', s: 2 }] }, glow: 0.6 });
+  sign(s, { x: W / 2 - 2.3, z: 1.52, y: 2.6 + 0.3, w: 2.0, h: 0.42, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#b8302a', lines: [{ text: 'OFFICE  BUREAU', face: 'label', s: 2 }] }, glow: 0.6 });
   T.bell(s, W / 2 - 1.4, 0.3 + 1.05, 1.62, 0, { snd: 'bell_service', label: 'Ring the service bell', onRing: () => setTimeout(() => say(g.hour > 7 && g.hour < 22 ? '"Coming!" Nobody comes.' : 'Ding. The lake wind answers.'), 1200) });
   T.vending(s, g, W / 2 + 1.1, 1.0, Math.PI / 2, 'Buy a machine coffee ($1.25)', 1.25, 'coffee');
   T.vending(s, g, W / 2 + 1.1, -1.2, Math.PI / 2, 'Buy batteries ($2)', 2, 'batteries');
@@ -529,7 +529,7 @@ function ruins(g: G): Site {
   for (const [ax, az, bx, bz] of [[-3, 1, 2, 4.5], [-2.5, -1, -3.2, 5], [1, -3, 3.4, 3]]) logAB(s, s.w(ax, 0, az).setY(H(...xz(s, ax, az)) + 0.15), s.w(bx, 0, bz).setY(H(...xz(s, bx, bz)) + 0.2), 0.15, 'r_logs');
   // the stove, rusted through, and its pipe
   s.at(-1, s.gy(-1, -2), -2, 0.3); s.ms.box('r_rustmetal', 0, 0.35, 0, 0.6, 0.6, 0.9); s.ms.tube('r_rustmetal', [V(0, 0.6, -0.3), V(0, 1.6, -0.3), V(0.5, 1.9, -0.5)], 0.08, 6);
-  sign(s, { x: 6, z: 3, ry: -0.6, y: 1.1, w: 1.8, h: 1.0, posts: 2, board: 'r_signbrown', ppm: 70, spec: { lines: [fit('CAMP 7', 'big', 120, 2, { y: 16 }), { text: 'LOGGING CAMP 1931-1946', face: 'label', y: 38 }, { text: 'BUNKHOUSE FOR 40 MEN', face: 'small', y: 50 }, { text: 'NOTHING HERE TO TAKE', face: 'small', y: 60 }] } });
+  sign(s, { x: 6, z: 3, ry: -0.6, y: 1.1, w: 1.95, h: 1.0, posts: 2, board: 'r_signbrown', ppm: 70, spec: { lines: [fit('CAMP 7', 'big', 120, 2, { y: 16 }), { text: 'LOGGING CAMP 1931-1946', face: 'label', y: 38 }, { text: 'BUNKHOUSE FOR 40 MEN', face: 'small', y: 50 }, { text: 'NOTHING HERE TO TAKE', face: 'small', y: 60 }] } });
   T.note(s, g, 0.6, 1.2, -4.84, 0, 'CARVED IN A LOG', ['J.P.G. 1938', 'HE WALKS THE LAKE', 'AT NIGHT', 'DO NOT ANSWER'], { color: '#9a8060', hand: true });
   T.lightableFire(s, g, 0, 2);
   stump(s, 1.2, 3.0, 0.25, 0.42); stump(s, -1.1, 3.1, 0.25, 0.42);
@@ -544,11 +544,11 @@ function trails(g: G): Site[] {
     const s = new Site(id, x, z, 240).frame(x, y, z, 0);
     post(s, 0, 0, 2.6, 0.14, 'r_logs');
     arrows.forEach((a, i) => {
-      const L = 0.95, yy = 2.15 - i * 0.3;
+      const L = 1.2, yy = 2.15 - i * 0.3;
       const ry = a.dir - Math.PI / 2;
       const [bx, bz] = s.sub(0, 0, ry + Math.PI / 2, 0, 0);
       const [cx, cz] = s.sub(bx, bz, ry, L / 2 + 0.08, 0);
-      sign(s, { x: cx, z: cz, ry, y: yy, w: L, h: 0.24, posts: 0, board: 'r_signbrown', ppm: 96, t: 0.04, both: true, spec: { lines: [fit(a.text, 'label', 84, 1)] } });
+      sign(s, { x: cx, z: cz, ry, y: yy, w: L, h: 0.24, posts: 0, board: 'r_signbrown', ppm: 96, t: 0.04, both: true, spec: { lines: [fit(a.text, 'label', 108, 1)] } });
       void bx;
     });
     out.push(s);

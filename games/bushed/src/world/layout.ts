@@ -289,7 +289,9 @@ for (const p of PADS) p.h = Math.max(baseHeight(p.x, p.z), WORLD.waterY + 1.5);
 // sides; Esko's cabin is on dry ground above the north-west shore of Lac des Brumes.
 /** the campground's numbered sites (x, z, facing the lane), the comfort station, Esko's cabin */
 export const CAMP_SITES: { n: number; x: number; z: number; rot: number }[] = [];
-export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, esko: { x: 0, z: 0, r: 9, rot: 0 } as Spot, parking: { x: 0, z: 0, r: 9, rot: 0 } as Spot };
+export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, esko: { x: 0, z: 0, r: 9, rot: 0 } as Spot, parking: { x: 0, z: 0, r: 9, rot: 0 } as Spot, lookout: { x: 0, z: 0, r: 6, rot: 0 } as Spot };
+/** r11-world: ground kept free of trees and shrubs without levelling it (the lookout and its view over the lake) */
+export const CLEARINGS: { x: number; z: number; r: number }[] = [];
 {
   const roadPad = (x: number, z: number, r: number, fall: number, fx?: number, fz?: number): Pad => {
     const ri = roadInfo(fx ?? x, fz ?? z);
@@ -347,6 +349,24 @@ export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, es
     Object.assign(RESERVE_SPOTS.esko, { x, z, rot: Math.atan2(L.x - x, L.z - z) });
     groundPad(x, z, 9, 8); // a trodden yard round the cabin
   }
+  // the lookout: the highest bank near the launch (not right beside it), 5 m back from the water, facing the lake;
+  // the trees cleared round it and in a fan out to the shore so the view is the lake, not a trunk
+  {
+    const B = S.brumes, aL = Math.atan2(BRUMES_LAUNCH.z - B.z, BRUMES_LAUNCH.x - B.x);
+    let best = { s: -1e9, x: 0, z: 0 };
+    for (let a = aL - 0.7; a <= aL + 0.7; a += 0.02) {
+      if (Math.abs(a - aL) < 0.18) continue;
+      let r = brumesRadius(a) * 0.6;
+      while (r < B.r * 2.2 && baseHeight(B.x + Math.cos(a) * r, B.z + Math.sin(a) * r) < WORLD.waterY + 0.3) r += 0.5;
+      const x = B.x + Math.cos(a) * (r + 5), z = B.z + Math.sin(a) * (r + 5);
+      const sc = baseHeight(x, z) - Math.abs(a - aL) * 3;
+      if (sc > best.s) best = { s: sc, x, z };
+    }
+    const rot = Math.atan2(B.x - best.x, B.z - best.z);
+    Object.assign(RESERVE_SPOTS.lookout, { x: best.x, z: best.z, rot });
+    CLEARINGS.push({ x: best.x, z: best.z, r: 7 });
+    for (const [d, w] of [[-4, 3.5], [6, 5], [12, 7], [19, 9]]) for (const sd of d > 0 ? [-1, 0, 1] : [0]) CLEARINGS.push({ x: best.x + Math.sin(rot) * d + Math.cos(rot) * sd * w * 0.8, z: best.z + Math.cos(rot) * d - Math.sin(rot) * sd * w * 0.8, r: w });
+  }
 }
 /** 1 inside Grosnez (no highway ditches), 0 outside */
 function townK(x: number, z: number): number {
@@ -389,6 +409,7 @@ export function clearance(x: number, z: number): number {
   const r = roadInfo(x, z);
   if (r.road >= 0) c = Math.min(c, smoothstep(r.w + 0.8, r.w + 3.5, r.d));
   for (const p of PADS) c = Math.min(c, smoothstep(p.r * 0.75, p.r + 4, Math.hypot(x - p.x, z - p.z)));
+  for (const q of CLEARINGS) c = Math.min(c, smoothstep(q.r * 0.6, q.r + 3, Math.hypot(x - q.x, z - q.z))); // r11-world
   // r7-opening: Grosnez's streets, lots and buildings stay clear right out to the highway (a rounded rectangle)
   {
     const dx = Math.max(0, Math.abs(x - SPOTS.town.x) - 26), dz = Math.max(0, Math.abs(z + 652) - 56);

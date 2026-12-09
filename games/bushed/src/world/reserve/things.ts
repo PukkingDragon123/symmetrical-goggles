@@ -9,6 +9,7 @@ import { hud } from '../../ui/hud';
 import { heightAt, WORLD } from '../layout';
 import { Site, part, V } from './kit';
 import { signDecal, type SignSpec } from './mats';
+import { pixelFit } from '../../ui/pixfont';
 
 type G = any; // the game (loosely typed like the interaction contract)
 
@@ -425,9 +426,8 @@ export function woodpile(s: Site, g: G, x: number, z: number, ry: number, o: { h
 /** a paper pinned on a board: read it */
 export function note(s: Site, g: G, x: number, y: number, z: number, ry: number, title: string, body: string[], o: { w?: number; h?: number; color?: string; hand?: boolean } = {}): void {
   const w = o.w ?? 0.21, h = o.h ?? 0.28;
-  const c = document.createElement('canvas');
-  c.width = 32; c.height = 42;
-  const spec: SignSpec = { w: 32, h: 42, bg: o.color ?? '#ece4cf', ink: '#2a2b33', lines: [{ text: title.toUpperCase(), face: 'label', y: 6 }, ...body.slice(0, 4).map((t, i) => ({ text: t, face: 'small' as const, y: 16 + i * 7, s: 1 }))] };
+  // the paper at 96 x 128 px: the type at its own pixel size (a title in Silkscreen, the lines in Micro 5), never squeezed
+  const spec: SignSpec = { w: 96, h: 128, bg: o.color ?? '#ece4cf', ink: '#2a2b33', lines: [{ text: title.toUpperCase(), face: 'label', s: pixelFit(title.toUpperCase(), 'label', 88, 2), y: 12 }, ...body.slice(0, 5).map((t, i) => ({ text: t, face: 'small' as const, y: 32 + i * 13, s: 1 }))] };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), signDecal(spec));
   s.put(m, x, y, z, ry);
   m.rotation.z = (rnd() - 0.5) * 0.12;
