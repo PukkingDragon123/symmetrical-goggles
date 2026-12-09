@@ -40,6 +40,7 @@ export function door(s: Site, d: DoorAt, o: { mat?: string; locked?: () => boole
     if (o.moon) ms.box('r_black', d.w / 2, d.h * 0.86, 0.0, 0.16, 0.16, 0.06);
   }, 'reserve_door');
   s.put(leaf, d.x, d.y, d.z, d.ry);
+  leaf.userData.keepFar = true; // a building keeps its doors at any distance (no hole in the wall)
   const dd = hingedDoor(leaf, {
     openAngle: o.inward ? -1.6 : 1.6,
     locked: o.locked,

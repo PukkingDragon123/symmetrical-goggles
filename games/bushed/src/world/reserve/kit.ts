@@ -85,17 +85,39 @@ export class Site {
     }
     this.interior.push(b);
   }
+  /** take a nearby site's static writes into this site's merged mesh (TMesh writes world positions), so a cluster of
+   *  small sites (the campground's eight pads) draws once per material instead of once per material per site */
+  absorb(o: Site): void {
+    type Buf = { p: number[]; n: number[]; uv: number[] };
+    const mine = (this.ms as unknown as { bufs: Map<string, Buf> }).bufs, theirs = (o.ms as unknown as { bufs: Map<string, Buf> }).bufs;
+    for (const [mat, b] of theirs) {
+      let m = mine.get(mat);
+      if (!m) mine.set(mat, (m = { p: [], n: [], uv: [] }));
+      for (let i = 0; i < b.p.length; i++) m.p.push(b.p[i]), m.n.push(b.n[i]);
+      for (let i = 0; i < b.uv.length; i++) m.uv.push(b.uv[i]);
+    }
+    theirs.clear();
+    for (const [k, v] of o.ms.extra) this.ms.extra.set(k, v);
+  }
   /** build the static mesh and hand the game a Place (distance culled, its updates run only while in view range) */
+  /** past this the small things (props you use, lettering, notes, pins) are hidden: the buildings stay to `far` */
+  detail = 65;
   place(cam: THREE.Camera): Place {
     const g = this.ms.build({ name: `reserve_${this.name}_static` });
     this.group.add(g);
-    const c = V(this.cx, 0, this.cz);
+    // two levels: the merged static mesh (one draw per material) out to `far`; every separate small part (and its
+    // shadow) only within `detail`, unless it is a landmark (userData.keepFar: the big signs)
+    const small = this.group.children.filter((o) => o !== g && !o.userData.keepFar);
+    for (const o of small) o.traverse((m) => { if ((m as THREE.Mesh).isMesh && m.name === 'sign_decal') m.castShadow = false; });
+    const c = V(this.cx, 0, this.cz), detail = Math.min(this.far, this.detail);
+    let shown = true;
     return {
       group: this.group, colliders: this.cols, anchors: {}, lights: [], interior: this.interior,
       update: (dt) => {
         c.y = cam.position.y;
-        const near = cam.position.distanceTo(c) < this.far;
-        if (this.group.visible !== near) this.group.visible = near;
+        const d = cam.position.distanceTo(c), far = d < this.far, near = d < detail;
+        if (this.group.visible !== far) this.group.visible = far;
+        if (shown !== near) { shown = near; for (const o of small) o.visible = near; }
         if (near) for (const u of this.ups) u(dt);
       },
     };
@@ -362,10 +384,14 @@ export function sign(s: Site, o: SignOpts): THREE.Mesh {
   const geo = new THREE.PlaneGeometry(o.w * 0.96, o.h * 0.92);
   const m = new THREE.Mesh(geo, mat);
   m.name = 'sign_decal';
+  m.raycast = () => {}; // lettering is paint: the interaction ray goes through it to the board (or the pin on it)
+  // the big boards read from afar (the gate, the motel, the launch): they stay with the buildings past `detail`
+  if (o.w * o.h >= 1.9) m.userData.keepFar = true;
   const [fx, fz] = s.sub(o.x, o.z, ry, 0, t / 2 + 0.004);
   s.put(m, fx, yc, fz, ry);
   if (o.both) {
     const back = new THREE.Mesh(geo, mat);
+    back.name = 'sign_decal'; back.userData.keepFar = m.userData.keepFar; back.raycast = m.raycast;
     const [x, z] = s.sub(o.x, o.z, ry, 0, -t / 2 - 0.004);
     s.put(back, x, yc, z, ry + Math.PI);
   }

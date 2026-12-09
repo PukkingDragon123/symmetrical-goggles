@@ -90,11 +90,11 @@ function ranger(g: G): Site {
   sign(s, { x: 0, z: 2.0 + 2.2 + 0.2, y: 2.7, w: 3.6, h: 0.55, posts: 0, board: 'r_signbrown', ppm: 80, spec: { lines: [fit('RANGER STATION', 'big', 270, 1, { y: 12 }), fit('POSTE D\'ACCUEIL', 'body', 270, 1, { y: 32 })] } });
   // the porch: a corkboard of notices, a postcard rack, the bench
   const pz = 2 + 1.1;
-  sign(s, { x: 3.3, z: pz - 0.9, ry: -Math.PI / 2, y: 1.5, w: 1.6, h: 1.0, posts: 0, board: 'r_plywood', ppm: 60, spec: { ink: '#3a2a20', lines: [{ text: 'NOTICES', face: 'label', y: 7 }] } });
+  sign(s, { x: 3.3, z: pz - 0.9, ry: -Math.PI / 2, y: 2.0, w: 1.6, h: 1.0, posts: 0, board: 'r_plywood', ppm: 60, spec: { ink: '#3a2a20', lines: [{ text: 'NOTICES', face: 'label', y: 7 }] } });
   const nx = 3.3 - 0.045;
-  T.note(s, g, nx, 1.7 + 0.5, pz - 1.35, -Math.PI / 2, 'BEAR SEEN', ['Sow and two cubs', 'by the dump road.', 'Bins LOCKED please.', '— M.T.'], { color: '#f0ebe0' });
-  T.note(s, g, nx, 1.62 + 0.5, pz - 0.85, -Math.PI / 2, 'BOAT RULES', ['Life jackets.', 'Off the water by dusk.', 'Mind the fog.', 'Do not chase it.'], { color: '#e8f0e0' });
-  T.note(s, g, nx, 1.72 + 0.5, pz - 0.38, -Math.PI / 2, 'FOR SALE', ['Evinrude 9.9, runs', 'most of the time.', '$300 OBO', 'Hollis, by the lake'], { color: '#f4e9a8', hand: true });
+  T.note(s, g, nx, 1.53 + 0.5, pz - 1.35, -Math.PI / 2, 'BEAR SEEN', ['Sow and two cubs', 'by the dump road.', 'Bins LOCKED please.', '— M.T.'], { color: '#f0ebe0' });
+  T.note(s, g, nx, 1.45 + 0.5, pz - 0.85, -Math.PI / 2, 'BOAT RULES', ['Life jackets.', 'Off the water by dusk.', 'Mind the fog.', 'Do not chase it.'], { color: '#e8f0e0' });
+  T.note(s, g, nx, 1.55 + 0.5, pz - 0.38, -Math.PI / 2, 'FOR SALE', ['Evinrude 9.9, runs', 'most of the time.', '$300 OBO', 'Hollis, by the lake'], { color: '#f4e9a8', hand: true });
   T.postcardRack(s, g, -3.2, pz, 0);
   bench(s, 1.2, pz + 0.3, Math.PI, 1.8);
   T.radio(s, 2.6, 0.5 + 0.92, pz + 0.65, Math.PI);
@@ -196,7 +196,7 @@ function tower(g: G): Site {
   });
   s.col(0, CY + 0.5, 0, 0.3, 0.5, 0.3);
   s.col(0, CY - 0.05, 0, CW / 2 + 0.2, 0.08, CW / 2 + 0.2);
-  T.note(s, g, 0, CY + 1.4, -0.26, Math.PI, 'TOWER LOG', ['Sep 22 clear. Nil.', 'Sep 23 fog till 11.', 'Sep 24 SAW IT AGAIN', '(J.B., relief)'], { color: '#ece4cf', hand: true });
+  T.note(s, g, 0, CY + 0.72, -0.26, Math.PI, 'TOWER LOG', ['Sep 22 clear. Nil.', 'Sep 23 fog till 11.', 'Sep 24 SAW IT AGAIN', '(J.B., relief)'], { color: '#ece4cf', hand: true });
   T.pin(s, g, 0.2, CY + 1.05, 0.255, 0, 'tower');
   T.bell(s, -1.2, CY + 2.15, 1.2, 0, { label: 'Ring the alarm bell' });
   // the climb (a teleport up the stairs and down again)
@@ -281,6 +281,7 @@ function campground(g: G): Site[] {
     if (i === 7) T.trailCam(st, g, 3.8, 2.8, -2.4, ['A raccoon in the cooler.', 'Doug in his underwear at 2 AM.', 'Fog. Fog. Fog. Something tall in the fog, by the water.', 'A moose, very close, very wet.']);
     if (i === 0) T.pin(st, g, 0.8, 1.09, 4.53, 0, 'brumes');
   });
+  for (const o of out) if (o !== s) s.absorb(o); // one merged mesh for the whole campground
   return out;
 }
 const xz = (s: Site, lx: number, lz: number): [number, number] => { const p = s.w(lx, 0, lz); return [p.x, p.z]; };

@@ -54,9 +54,11 @@ export function registerReserveMats(): void {
   M.r_bark = scan('places/bark_light.png', 'places/bark_light_n.png', 1.5, { rough: 0.95 });
   M.r_endgrain = scan('places/endgrain.png', 'places/endgrain_n.png', 0.6, { rough: 0.9 });
   M.r_freshwood = scan('places/wood_fresh.png', 'places/wood_fresh_n.png', 2, { rough: 0.85 });
-  M.r_signbrown = scan('town/siding_old.jpg', 'town/siding_old_n.jpg', 3, { rough: 0.75, color: 0x6a4a32, mottle: 0.35 });
-  M.r_signgreen = scan('town/siding_old.jpg', 'town/siding_old_n.jpg', 3, { rough: 0.7, color: 0x3d5a40, mottle: 0.3 });
-  M.r_signwhite = scan('town/siding_old.jpg', 'town/siding_old_n.jpg', 3, { rough: 0.7, color: 0xf0ebe0, mottle: 0.25 });
+  M.r_signbrown = scan('store_pbr/white_planks_clean_diff.jpg', 'store_pbr/white_planks_clean_nor.jpg', 3, { rough: 0.75, color: 0x7a5234, mottle: 0.35 });
+  // the painted boards need a light base: the old siding scan is dark brown, so tinting it gave black "green" and
+  // brown "white" boards (dark ink on them read as nothing) and near-black "brown" ones
+  M.r_signgreen = scan('store_pbr/white_planks_clean_diff.jpg', 'store_pbr/white_planks_clean_nor.jpg', 3, { rough: 0.7, color: 0x4a6e4c, mottle: 0.3 });
+  M.r_signwhite = scan('store_pbr/white_planks_clean_diff.jpg', 'store_pbr/white_planks_clean_nor.jpg', 3, { rough: 0.7, color: 0xfffcf4, mottle: 0.2 });
   M.r_red = scan('places/rusty_red.png', 'places/rusty_red_n.png', 1, { rough: 0.6, metal: 0.2 });
   M.r_gravel = { tex: '../terrain_hd/gravel_albedo.jpg', normal: '../terrain_hd/gravel_normal.jpg', tile: 2.5, rough: 1, polygonOffset: -2, mottle: 0.6, roughMap: false };
   M.r_dirt = { tex: '../terrain_hd/dirt_albedo.jpg', normal: '../terrain_hd/dirt_normal.jpg', tile: 2.5, rough: 1, polygonOffset: -2, mottle: 0.6, roughMap: false };
