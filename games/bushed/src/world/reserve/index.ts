@@ -34,7 +34,8 @@ export async function installReserve(g: G): Promise<void> {
     const p = g.player.pos as THREE.Vector3, B = SPOTS.brumes;
     if (Math.hypot(p.x - B.x, p.z - B.z) > B.r * 2) return;
     const h = heightAt(p.x, p.z);
-    if (h > WORLD.waterY - 1.1) return;
+    // only feet in the water count: on the dock, the lookout or a deck the bed below is deep but you are not in it
+    if (h > WORLD.waterY - 1.1 || p.y > WORLD.waterY - 0.4) return;
     const e = 1.5, gx = heightAt(p.x + e, p.z) - heightAt(p.x - e, p.z), gz = heightAt(p.x, p.z + e) - heightAt(p.x, p.z - e), l = Math.hypot(gx, gz) || 1;
     g.player.teleport(p.x + (gx / l) * 3 * dt, null, p.z + (gz / l) * 3 * dt);
     if (!warned) { warned = true; hud.say('<i>Too deep, too cold. The bottom drops away like a cliff. Not without a boat.</i>', 4); setTimeout(() => { warned = false; }, 20000); }

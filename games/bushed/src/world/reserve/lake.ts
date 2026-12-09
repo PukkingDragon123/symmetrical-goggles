@@ -112,7 +112,7 @@ export function launch(g: G, rings: Rings): Launch {
   sign(s, { x: -5.0, z: -12, y: 1.6, w: 2.8, h: 1.1, posts: 2, ry: Math.PI - 0.35, board: 'r_signbrown', ppm: 64, spec: { border: 3, lines: [fit('LAC DES BRUMES', 'big', 170, 2, { y: 18 }), { text: 'BOAT LAUNCH  -  DESCENTE', face: 'label', y: 40 }, { text: 'NO MOTORS OVER 10 HP', face: 'small', y: 56 }], icons: [{ kind: 'boat', x: 6, y: 47, s: 2 }, { kind: 'fish', x: 156, y: 47, s: 2 }] } });
   sign(s, { x: 2.6, z: -3.5, y: 1.4, w: 1.2, h: 1.0, posts: 1, ry: Math.PI + 0.3, board: 'r_yellow', ppm: 72, spec: { ink: '#1a1410', border: 2, lines: [{ text: 'DANGER', face: 'big', y: 13 }, { text: 'DEEP COLD WATER', face: 'label', y: 30 }, { text: 'NO SWIMMING', face: 'label', y: 42 }, { text: 'BAIGNADE INTERDITE', face: 'small', y: 54 }] } });
   sign(s, {
-    x: -7.5, z: -1.5, ry: 2.1, y: 1.55, w: 2.6, h: 1.8, posts: 2, roof: true, board: 'r_signgreen', ppm: 72, spec: {
+    x: -4.3, z: -7.5, ry: Math.PI / 2 + 0.5, y: 1.55, w: 2.6, h: 1.8, posts: 2, roof: true, board: 'r_signgreen', ppm: 72, spec: {
       ink: '#f0ebe0', border: 3, lines: [
         fit('THE NESSIE OF LAC DES BRUMES', 'label', 170, 1, { y: 10 }),
         { text: 'First seen 1871 by a survey', face: 'small', y: 26, align: 'left', x: 54 },
@@ -126,7 +126,7 @@ export function launch(g: G, rings: Rings): Launch {
       ], icons: [{ kind: 'nessie', x: 10, y: 22, s: 4, color: '#e8c25a' }],
     },
   });
-  { const [px, pz] = s.sub(-7.5, -1.5, 2.1, 0.9, 0.05); T.pin(s, g, px, s.gy(-7.5, -1.5) + 0.75, pz, 2.1, 'nessie'); }
+  { const LR = Math.PI / 2 + 0.5, [px, pz] = s.sub(-4.3, -7.5, LR, 0.9, 0.05); T.pin(s, g, px, s.gy(-4.3, -7.5) + 0.75, pz, LR, 'nessie'); }
   return { site: s, mooring, mooringRot: s.rot, dockEnd: s.w(DX, DY, D1) };
 }
 

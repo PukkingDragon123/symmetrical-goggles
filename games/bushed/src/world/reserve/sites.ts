@@ -41,13 +41,14 @@ function gate(g: G): Site {
   const W = 2.4 + 2.2; // half span
   // two big log posts and a lettered crossbeam board over the road
   for (const sx of [-1, 1]) {
-    post(s, sx * W, 0, 6.2, 0.36, 'r_bark');
-    s.col(sx * W, 2, 0, 0.2, 2, 0.2);
+    post(s, sx * W, 0, 6.4, 0.44, 'r_logs');
+    s.col(sx * W, 2, 0, 0.24, 2, 0.24);
   }
-  s.at(0, 0, 0); s.ms.box('r_bark', 0, 5.6, 0, W * 2 + 0.8, 0.32, 0.32);
+  s.at(0, 0, 0); s.ms.box('r_logs', 0, 5.75, 0, W * 2 + 1.0, 0.4, 0.4);
+  // big routed letters, read from 60 m: 44 px per metre puts the capitals at a third of a metre
   sign(s, {
-    x: 0, z: 0.25, y: 4.75, w: W * 2 - 0.6, h: 1.15, posts: 0, both: true, board: 'r_signbrown', ppm: 64, spec: {
-      border: 3, lines: [fit('KETTLE LAKE WILDLIFE RESERVE', 'big', 520, 2, { y: 26 }), fit('RÉSERVE FAUNIQUE DU LAC KETTLE', 'body', 500, 2, { y: 54 })],
+    x: 0, z: 0.28, y: 4.7, w: W * 2 - 0.5, h: 1.45, posts: 0, both: true, board: 'r_signbrown', ppm: 44, spec: {
+      border: 3, lines: [fit('KETTLE LAKE WILDLIFE RESERVE', 'big', 360, 2, { y: 23 }), fit('RÉSERVE FAUNIQUE DU LAC KETTLE', 'body', 350, 2, { y: 47 })],
     },
   });
   // the gatehouse booth on the right, the boom across the inbound lane
@@ -142,7 +143,7 @@ function tower(g: G): Site {
   const P = SPOTS.tower, y = H(P.x, P.z);
   const rot = face(P.x, P.z, SPOTS.brumes.x, SPOTS.brumes.z);
   const s = new Site('tower', P.x, P.z, 900).frame(P.x, y, P.z, rot);
-  const ms = s.ms, TH = 14, B = 2.4, Tp = 1.3;
+  const ms = s.ms, TH = 24, B = 3.0, Tp = 1.3; // the cab clears the canopy (the pines here top out near 22 m)
   // four galvanised legs tapering in, cross-braced each 3.5 m, stairs zig-zagging up the middle
   const leg = (sx: number, sz: number, h: number) => V(sx * (B + (Tp - B) * (h / TH)), h, sz * (B + (Tp - B) * (h / TH)));
   s.at(0, 0, 0);
@@ -154,7 +155,7 @@ function tower(g: G): Site {
       ms.tube('r_galv', [leg(a[0], a[1], h), leg(b[0], b[1], h2)], 0.025, 3);
     }
   }
-  for (let k = 0; k < 7; k++) {
+  for (let k = 0; k < Math.ceil(TH / 2); k++) {
     const y0 = k * 2.0, sx = k % 2 ? 1 : -1;
     ms.box('r_deck', 0, y0 + 2.0, sx * 0.55, 1.4, 0.06, 0.8);
     for (let st = 0; st < 8; st++) ms.box('r_galv', -0.55 + (st / 8) * 1.1 * (k % 2 ? -1 : 1) + (k % 2 ? 1.1 : 0) - (k % 2 ? 0.55 : 0), y0 + st * 0.25, sx * 0.55, 0.14, 0.04, 0.7);

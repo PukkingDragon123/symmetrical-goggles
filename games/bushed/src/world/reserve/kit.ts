@@ -318,7 +318,9 @@ export function logAB(s: Site, a: THREE.Vector3, b: THREE.Vector3, r: number, ma
 export function post(s: Site, x: number, z: number, h: number, w = 0.14, mat = 'r_logs'): void {
   const y = s.gy(x, z);
   s.at(x, y, z, 0);
-  s.ms.box(mat, 0, h / 2 - 0.2, 0, w, h + 0.4, w, { skip: 'b' });
+  // logs are round (a faceted 7-sided pole with a cut top), sawn lumber is square
+  if (mat === 'r_logs' || mat === 'r_bark') { s.ms.tube(mat, [V(0, -0.4, 0), V(0, h, 0)], w / 2, 7); s.ms.box('r_endgrain', 0, h, 0, w * 0.9, 0.02, w * 0.9); }
+  else s.ms.box(mat, 0, h / 2 - 0.2, 0, w, h + 0.4, w, { skip: 'b' });
 }
 
 // ------------------------------------------------------------------------------------------------ signs

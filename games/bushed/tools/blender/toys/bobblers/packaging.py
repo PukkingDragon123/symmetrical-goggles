@@ -445,7 +445,7 @@ def face_bottom(n=264):
     P = Px(n, n)
     small_print(P, 6, 8, n // 2 - 12, ['BUSHED BOBBLERS · SERIES 1', 'SMALL PARTS. AGES 3 AND UP.', 'PETITES PIÈCES. 3 ANS ET +.'])
     age_mark(P, n // 2 - 16, 56, 9)
-    maker(P, 6, 96, compact=True)
+    maker(P, 6, 106, compact=True)
     P.onto(im)
     barcode(im, 50, 150, 40, 1)
     return im

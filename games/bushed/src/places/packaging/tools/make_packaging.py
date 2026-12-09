@@ -15,7 +15,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import designs
-from pk import Canvas
+from pk import Canvas, PIXEL  # r11-fonts: PIXEL picks the 2k filter
 
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 OUT_TEX = os.path.join(ROOT, 'public', 'assets', 'textures', 'packaging')
@@ -129,8 +129,9 @@ def main():
     # art direction v3 (texture crunch): ship 2048 and 1024 colour, 1024 normal and roughness/metal; the 4096 paint
     # is the master the smaller ones are filtered from
     ci = Image.fromarray(col)
-    ci.resize((S // 2, S // 2), Image.LANCZOS).save(os.path.join(OUT_TEX, 'pack_2k.jpg'), quality=90, subsampling=0, optimize=True)
-    ci.resize((S // 4, S // 4), Image.LANCZOS).save(os.path.join(OUT_TEX, 'pack_1k.jpg'), quality=92, subsampling=0, optimize=True)
+    # r11-fonts: the 2k colour by an exact 2:1 box in pixel mode, so pixel type set on whole 2k texels stays hard-edged
+    ci.resize((S // 2, S // 2), Image.BOX if PIXEL else Image.LANCZOS).save(os.path.join(OUT_TEX, 'pack_2k.jpg'), quality=90, subsampling=0, optimize=True)
+    ci.resize((S // 4, S // 4), Image.BOX if PIXEL else Image.LANCZOS).save(os.path.join(OUT_TEX, 'pack_1k.jpg'), quality=92, subsampling=0, optimize=True)  # r11-fonts: low/medium: an even average, no ringing
     Image.fromarray(nrm).resize((S // 4, S // 4), Image.LANCZOS).save(os.path.join(OUT_TEX, 'pack_n.jpg'), quality=92, subsampling=0, optimize=True)
     Image.fromarray(orm).resize((S // 4, S // 4), Image.BOX).save(os.path.join(OUT_TEX, 'pack_orm.jpg'), quality=92, subsampling=0, optimize=True)
     with open(OUT_TS, 'w') as f:

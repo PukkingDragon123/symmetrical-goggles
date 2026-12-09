@@ -421,32 +421,17 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | Jersey 15 (round 11: big pixel lettering: sign words, brand names, the Boogle wordmark, STOP; `Jersey15.ttf`, unmodified) <!-- r11-fonts --> | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jersey), via Google Fonts (ofl/jersey15) | SIL OFL 1.1 (`Jersey-OFL.txt`) |
 | Silkscreen (round 11: small pixel capitals: tags, badges, stamps, small headings; `Silkscreen.ttf`, unmodified) <!-- r11-fonts --> | Jason Kottke, via Google Fonts (ofl/silkscreen) | SIL OFL 1.1 (`Silkscreen-OFL.txt`) |
 | Tiny5 Italic (round 11: the pixel handwriting: notes, markers, chalk, the italics; family "Tiny5 Hand" in game; `Tiny5-Italic.ttf`, the variable font shipped unmodified) <!-- r11-fonts --> | Stefan Schmidt (github.com/Gissio/font_tiny5), via Google Fonts (ofl/tiny5) | SIL OFL 1.1 (`Tiny5-OFL.txt`) |
-| Caveat | Impallari Type | SIL OFL 1.1 (`Caveat-OFL.txt`) |
-| Patrick Hand | Patrick Wagesreiter | SIL OFL 1.1 (`PatrickHand-OFL.txt`) |
-| IM Fell English | Igino Marini | SIL OFL 1.1 (`IMFell-OFL.txt`) |
-| Special Elite | Astigmatic | Apache 2.0 (`SpecialElite-LICENSE.txt`) |
-| Courier Prime (the typed contract notes on the job board, real-paper mode of `src/ui/paper.ts`; `CourierPrime.ttf`, unmodified, from github.com/google/fonts ofl/courierprime) <!-- r10-posters --> | Alan Dague-Greene, The Courier Prime Project Authors | SIL OFL 1.1 (`CourierPrime-OFL.txt`) |
-| Homemade Apple | Font Diner | Apache 2.0 (`HomemadeApple-LICENSE.txt`) |
-| Cormorant Garamond (the UI display serif: objectives, captions, thoughts, subtitles, choices, chapter cards, the title; subset to Latin, woff2 as `Cormorant*.woff2`) | Christian Thalmann (Catharsis Fonts) | SIL OFL 1.1 (`Cormorant-OFL.txt`) |
-| EB Garamond (the UI body serif: prompts, toasts, kickers, steps, the pause card, the hotbar; subset to Latin, woff2) | Georg Duffner, Octavio Pardo | SIL OFL 1.1 (`EBGaramond-OFL.txt`) |
-| Grenze Gotisch (the default display face, chosen in the pause notebook's Font list; subset to Latin, woff2) | Omnibus-Type (Renata Polastri, Pablo Cosgaya) | SIL OFL 1.1 (`GrenzeGotisch-OFL.txt`) |
-| IM Fell English SC (Font list; subset to Latin, woff2) | Igino Marini | SIL OFL 1.1 (`IMFellEnglishSC-OFL.txt`) |
-| Cormorant Unicase (Font list; subset to Latin, woff2) | Christian Thalmann (Catharsis Fonts) | SIL OFL 1.1 (`CormorantUnicase-OFL.txt`) |
-| Kings (Font list; subset to Latin, woff2) | Robert Leuschke (TypeSETit) | SIL OFL 1.1 (`Kings-OFL.txt`) |
-| Cinzel Decorative (Font list; shipped unmodified, Reserved Font Name) | Natanael Gama | SIL OFL 1.1 (`CinzelDecorative-OFL.txt`) |
-| UnifrakturCook (Font list; shipped unmodified, Reserved Font Name) | j. 'mach' wust, Peter Wiegel | SIL OFL 1.1 (`UnifrakturCook-OFL.txt`) |
-| Almendra (Font list; shipped unmodified, Reserved Font Name) | Ana Sanfelippo | SIL OFL 1.1 (`Almendra-OFL.txt`) |
-| Federant (Font list; shipped unmodified, Reserved Font Name) | Cyreal | SIL OFL 1.1 (`Federant-OFL.txt`) |
 
-All downloaded from the Google Fonts repository (github.com/google/fonts).
+The OFL faces come from the Google Fonts repository (github.com/google/fonts); Alagard from DaFont.
 
 <!-- r11-fonts --> Round 11 (owner: every font in the game is a pixel font): the UI, papers, phone, Book, signs,
 posters, packaging and store print use only the six pixel faces above (Alagard UI, Jersey 10, Jersey 15, Silkscreen,
 Micro 5, Tiny5 Italic), drawn at their native em times a whole number with no smoothing
-(`src/ui/pixfont.ts` at runtime, `src/places/tools/print/pixtype.py` at bake time). The vector faces listed after
-them (Caveat, Patrick Hand, IM Fell, Special Elite, Courier Prime, Homemade Apple, Cormorant, EB Garamond, Grenze,
-Kings, Cinzel Decorative, UnifrakturCook, Almendra, Federant) are no longer loaded by the UI; their files stay for
-the other modules that still read them.
+(`src/ui/pixfont.ts` at runtime, `src/places/tools/print/pixtype.py` at bake time). The vector faces the game
+shipped before (Caveat, Patrick Hand, IM Fell English and SC, Special Elite, Courier Prime, Homemade Apple, Cormorant
+and Cormorant Unicase, EB Garamond, Grenze Gotisch, Kings, Cinzel Decorative, UnifrakturCook, Almendra, Federant,
+Alfa Slab One, Pacifico, Fredoka) are no longer loaded or baked from, and their files and licences have left
+`public/assets/fonts`.
 Titles (the loading screen's and the porch menu's BUSHED, `pixelTitle()` in `src/ui/pixfont.ts`) are set in GG Display,
 Gacha Garage's own hand-pixelled title face (the owner's project: `gg-latest/tools/fonts/gg_display.py`, copied to
 `tools/fonts/gg_display.py`; glyph table `src/ui/ggdisplay_glyphs.ts` and `public/assets/boot/title_bushed.png` made by
@@ -1071,9 +1056,6 @@ by `tools/blender/town/fetch_models.py`.
 | `models/town/utility_box_01.glb` | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | James Ray Cock | CC0 |
 | `models/town/street_lamp_01.glb`, `painted_wooden_bench.glb`, `metal_trash_can.glb`, `propane_tank.glb`, `wooden_crate_01.glb`, `Barrel_01.glb`, `old_tyre.glb`, `wooden_picnic_table.glb` (the original scans, decimated) | Poly Haven ([Street Lamp 01](https://polyhaven.com/a/street_lamp_01), [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench), [Metal Trash Can](https://polyhaven.com/a/metal_trash_can), [Propane Tank](https://polyhaven.com/a/propane_tank), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01), [Barrel 01](https://polyhaven.com/a/Barrel_01), [Old Tyre](https://polyhaven.com/a/old_tyre), [Wooden Picnic Table](https://polyhaven.com/a/wooden_picnic_table)) | see each asset page | CC0 |
 | `models/town/willys_pickup.glb` (parked trucks; textures resized to 1k, decimated) | ["1962 Willys Jeep Pick-Up"](https://sketchfab.com/3d-models/1962-willys-jeep-pick-up-43394652043a4387be183ef75d7af5a1) | LxNazarov | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
-| `fonts/AlfaSlabOne.ttf` (shop signs until round 11; now Jersey 15) | [Alfa Slab One](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | JM Solé | OFL 1.1 |
-| `fonts/Pacifico.ttf` (the diner's script until round 11; now Tiny5 Italic) | [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova | OFL 1.1 |
-| `fonts/Fredoka.ttf` (the phone's UI until round 11; now the pixel faces) | [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) | Milena Brandão, Hafontia | OFL 1.1 |
 
 ## Groceries
 

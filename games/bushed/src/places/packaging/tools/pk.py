@@ -119,6 +119,20 @@ INK = {
 }
 
 
+def _snap_texels(a, pos):
+    """r11-fonts: a hard type mask set finer than a texel, resampled onto the pack_2k texel grid: each texel inked when
+    at least half of it was ink (so a one-font-pixel stem survives as one texel), as whole texels, never grey"""
+    ox, oy = pos[0] % G, pos[1] % G
+    m = np.asarray(a, np.float32) / 255.0
+    H, W = m.shape
+    H2, W2 = -(-(H + oy) // G) * G, -(-(W + ox) // G) * G
+    p = np.zeros((H2, W2), np.float32)
+    p[oy:oy + H, ox:ox + W] = m
+    cov = p.reshape(H2 // G, G, W2 // G, G).mean(axis=(1, 3))
+    t = np.repeat(np.repeat(cov >= 0.5, G, 0), G, 1)
+    return Image.fromarray(t.astype(np.uint8) * 255)
+
+
 class Canvas:
     def __init__(self, w_mm: float, h_mm: float, dpm: float, bg='#ffffff', sub='paper', seed=1):
         self.w_mm, self.h_mm, self.dpm = w_mm, h_mm, dpm
@@ -238,7 +252,9 @@ class Canvas:
         first (a face's cap at most a third over the design's), down the face's chain (display -> body -> label ->
         small, big -> body -> small...), until the line fits maxw (mm) and the design's own vector line (so the
         layout holds: +30 %); at 2 texels or more a font pixel may lose a texel column (squeezed up to 15 %, never the italic). Type too small
-        for a texel falls back to one 4096-master pixel per font pixel."""
+        for a texel falls back to one 4096-master pixel per font pixel (snapped to whole texels when it is painted).
+        r11-fonts: before that fallback, a face may grow to one texel per font pixel (up to ~1.8x the design's cap) when
+        the line still fits; a paragraph that would grow too tall stays at the fallback (self._no_grow)."""
         face = PK_FACE.get(fkey.partition(':')[0], PT.face_for(fkey))
         cap_t = self.p(size_mm) * 0.7 / G  # the design's cap height in 2048 texels
         chain = PK_CHAIN[face]
@@ -247,7 +263,9 @@ class Canvas:
             x = cap_t / PT.FACES[f][2]
             for k in range(1, (int(x + 0.4) if x >= 0.75 else 0) + 1):
                 cands.append((PT.FACES[f][2] * k, -i, f, k))
-        cands = [(f, k * G, k) for _, _, f, k in sorted(cands, reverse=True)] + [(chain[-1], SS, 0)]
+        grow = [] if getattr(self, '_no_grow', False) else sorted(
+            ((PT.FACES[f][2], -i, f, 1) for i, f in enumerate(chain) if 0.55 <= cap_t / PT.FACES[f][2] < 0.75))  # r11-fonts
+        cands = [(f, k * G, k) for _, _, f, k in sorted(cands, reverse=True)] + [(f, G, 1) for _, _, f, _ in grow] + [(chain[-1], SS, 0)]
         lim = self.p(maxw) if maxw is not None else None
         vw = self._vecw(s, fkey, size_mm, tracking) if vec and not getattr(self, '_para_line', False) else None
         if vw:
@@ -309,6 +327,11 @@ class Canvas:
             X = px - adv * ax - ox
             Y = py - {'t': bb[1], 'm': base - cap / 2, 'b': bb[3], 's': base}[anchor[1]]
         pos = (int(round(X / g)) * g, int(round(Y / g)) * g)
+        if g != G:  # r11-fonts: type finer than a texel would average to grey in pack_2k: snap it to whole texels
+            a, pos0 = _snap_texels(a, pos), pos
+            if core is not None:
+                core = _snap_texels(core, pos0)
+            pos, unit = (pos0[0] // G * G, pos0[1] // G * G), G
         if shadow:
             sc, sdx, sdy = shadow
             dx = int(round(self.p(sdx) / unit)) * unit or (unit if sdx > 0 else -unit if sdx < 0 else 0)
@@ -418,9 +441,23 @@ class Canvas:
     def para(self, x, y, w, s, fkey, size_mm, fill='#000', lead=1.25, align='l', ink='ink'):
         """wrapped paragraph from the top-left; returns the height used (mm)"""
         if PIXEL:  # r11-fonts: wrap on the pixel face's widths; never a pitch tighter than the pixel line
+            def _wrap(face, unit):
+                lw = lambda t: PT.width(t, face, unit)
+                ld = max(lead, (PT.FACES[face][2] + PT.FACES[face][4] + 1) * unit / self.p(size_mm))
+                return lw, ld, self._wrapn(s, w, lw)
+            self._no_grow = False
             face, unit, _ = self._pick(s, fkey, size_mm, vec=False)
-            lw = lambda t: PT.width(t, face, unit)
-            lead = max(lead, (PT.FACES[face][2] + PT.FACES[face][4] + 1) * unit / self.p(size_mm))
+            lw, ld, n = _wrap(face, unit)
+            try:  # a paragraph grown to whole texels must not run much taller than the design's own
+                f0 = font(fkey, self.p(size_mm))
+                nv = self._wrapn(s, w, f0.getlength)
+            except Exception:
+                nv = n
+            if unit == G and n * ld > nv * lead * 1.2:
+                self._no_grow = True
+                face, unit, _ = self._pick(s, fkey, size_mm, vec=False)
+                lw, ld, n = _wrap(face, unit)
+            lead = ld
         else:
             f = font(fkey, self.p(size_mm))
             lw = f.getlength
@@ -445,7 +482,20 @@ class Canvas:
             finally:
                 self._para_line = False
             yy += size_mm * lead
+        self._no_grow = False
         return yy - y
+
+    def _wrapn(self, s, w, lw):
+        """how many lines s wraps to in w mm with the width function lw (working px)"""
+        n, cur = 0, ''
+        for wd in s.split(' '):
+            t = (cur + ' ' + wd).strip()
+            if lw(t) > self.p(w) and cur:
+                n += 1
+                cur = wd
+            else:
+                cur = t
+        return n + (1 if cur else 0)
 
     def arc_text(self, cx, cy, r, s, fkey, size_mm, fill, start_deg=-90, tracking=0.0, inside=False, ink='ink'):
         """text along a circle centred on start_deg (degrees, 0 = +x, -90 = top), reading clockwise on top"""
@@ -685,6 +735,14 @@ class Canvas:
         self.text(x0 + mod * 69, y + h * 0.88, s[6:11], 'mono', fs, color, tracking=fs * 0.12)
         self.text(x + w * 0.965, y + h * 0.88, s[11], 'mono', fs * 0.8, color)
 
+    def _trule(self, x, y, w, t, fill):
+        """r11-fonts: a hairline rule on whole pack_2k texels (a rule thinner than a texel would print grey)"""
+        if not PIXEL:
+            return self.rect(x, y, w, t, fill=fill)
+        k = G / self.s
+        y0 = round(y / k) * k
+        self.rect(x, y0, w, max(1, round(t / k)) * k, fill=fill)
+
     def nutrition(self, x, y, w, serving_en, serving_fr, cal, rows, fs=None, color='#111111', bg='#ffffff'):
         """Canadian bilingual Nutrition Facts / Valeur nutritive table; returns its height (mm).
         rows: list of (en, fr, amount, dv or '') with en starting '  ' for sub-rows"""
@@ -700,12 +758,12 @@ class Canvas:
         cy += fs * 1.65
         self.text(x + pad, cy, f'Per {serving_en} / pour {serving_fr}', 'narrow:400', fs * 0.82, color, anchor='lt', maxw=w - pad * 2)
         cy += fs * 1.05
-        self.rect(x + pad, cy, w - pad * 2, fs * 0.08, fill=color)
+        self._trule(x + pad, cy, w - pad * 2, fs * 0.08, color)
         cy += fs * 0.25
         self.text(x + pad, cy, f'Calories {cal}', 'narrow:700', fs * 1.15, color, anchor='lt')
         self.text(x + w - pad, cy + fs * 0.15, '% Daily Value* / % valeur quotidienne*', 'narrow:400', fs * 0.62, color, anchor='rt', maxw=w * 0.48)
         cy += fs * 1.3
-        self.rect(x + pad, cy, w - pad * 2, fs * 0.22, fill=color)
+        self._trule(x + pad, cy, w - pad * 2, fs * 0.22, color)
         cy += fs * 0.4
         for en, fr, amt, dv in rows:
             sub = en.startswith('  ')
@@ -714,7 +772,7 @@ class Canvas:
             if dv != '':
                 self.text(x + w - pad, cy, f'{dv} %', 'narrow:700', fs * 0.82, color, anchor='rt')
             cy += fs * 1.0
-            self.rect(x + pad, cy - fs * 0.1, w - pad * 2, fs * 0.04, fill=color)
+            self._trule(x + pad, cy - fs * 0.1, w - pad * 2, fs * 0.04, color)
         cy += fs * 0.15
         self.text(x + pad, cy, '*5% or less is a little, 15% or more is a lot', 'narrow:400', fs * 0.6, color, anchor='lt', maxw=w - pad * 2)
         cy += fs * 0.75
@@ -742,6 +800,19 @@ class Canvas:
         W = cols * dot * 1.05
         x0 = x - (W if anchor[0] == 'r' else (W / 2 if anchor[0] == 'm' else 0))
         rng = self.rng
+        if PIXEL and self.p(dot) < G * 1.5:  # r11-fonts: dots finer than a texel go grey: one whole texel per dot, on the grid
+            sx, sy = self.p(dot * 1.05), self.p(dot)
+            X0, Y0 = self.p(x0), self.p(y)
+            m = np.zeros((int(rows * sy / G) + 2, int(cols * sx / G) + 2), bool)
+            for j, i in zip(*np.nonzero(a)):
+                m[int((Y0 % G + j * sy) / G), int((X0 % G + i * sx) / G)] = True
+            im = Image.fromarray(np.repeat(np.repeat(m, G, 0), G, 1).astype(np.uint8) * 255)
+            pos = (int(X0 // G * G), int(Y0 // G * G))
+            self.col.paste(Image.new('RGB', im.size, hexc(color)), pos, im)
+            r_, m_ = self._inkmat('ink')
+            self.rough.paste(int(r_ * 255), pos, im)
+            self.metal.paste(int(m_ * 255), pos, im)
+            return
         for j in range(rows):
             for i in range(cols):
                 if a[j, i]:
@@ -750,12 +821,17 @@ class Canvas:
 
     def price_sticker(self, cx, cy, price, w=22.0, h=11.0, style='white', rot=0.0):
         """a price-gun label from Pruneau's (white with a red rule, or day-glo orange)"""
+        if PIXEL:  # r11-fonts: the price in Micro 5 at one pack_2k texel per font pixel, the sticker grown to hold it
+            t = G / self.s  # mm per texel
+            w = max(w, (PT.width(price, 'small', 1) + 6) * t)
+            h = max(h, (PT.FACES['small'][2] + 7) * t)
         S = Canvas(w, h, self.dpm, bg='#f7f4ea' if style == 'white' else '#f59a3a', sub='coated', seed=self.seed + 7)
         rc = '#c23a2a' if style == 'white' else '#7a2a10'
         S.rect(0.6, 0.6, w - 1.2, h - 1.2, outline=rc, width=0.35)
         if PIXEL:  # r11-fonts: the shop's name is too small for a texel of type: a red rule, and the price in pixels
             S.rect(1.4, h * 0.2, w - 2.8, h * 0.1, fill=rc)
-            S.text(w / 2, h * 0.64, price, 'oswald:700', h * 0.5, '#1a1410', maxw=w * 0.86)
+            t = G / S.s
+            S.text(w / 2, h - 2.5 * t, price, 'micro', PT.FACES['small'][2] * t / 0.7, '#1a1410', anchor='ms', maxw=w - 2 * t)
         else:
             S.text(w / 2, h * 0.24, "PRUNEAU · MAGASIN GÉNÉRAL", 'narrow:600', h * 0.13, rc, maxw=w * 0.86)
             S.text(w / 2, h * 0.62, price, 'oswald:700', h * 0.5, '#1a1410', maxw=w * 0.86)
@@ -941,7 +1017,8 @@ class Canvas:
     def render(self):
         """(rgb, rough, metal, height) at 1x"""
         size = (self.W // SS, self.H // SS)
-        return (self.col.resize(size, Image.LANCZOS), self.rough.resize(size, Image.BOX), self.metal.resize(size, Image.BOX),
+        cf = Image.BOX if PIXEL else Image.LANCZOS  # r11-fonts: an exact 2:1 box keeps texel-aligned pixel type hard (Lanczos rings: grey halos)
+        return (self.col.resize(size, cf), self.rough.resize(size, Image.BOX), self.metal.resize(size, Image.BOX),
                 self.height.resize(size, Image.BOX))
 
     def render_rgba(self, round_mm=0.0):

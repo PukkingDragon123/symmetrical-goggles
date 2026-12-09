@@ -30,11 +30,8 @@ import make_print as mp  # noqa: E402
 GAME = mp.GAME
 OUT = mp.OUT
 TS = os.path.join(HERE, "print_rects.ts")
-FD = os.path.join(GAME, "public", "assets", "fonts")
-mp.FONTS.update({
-    "hand": os.path.join(FD, "PatrickHand.ttf"), "cav": os.path.join(FD, "Caveat.ttf"), "type": os.path.join(FD, "SpecialElite.ttf"),
-    "fell": os.path.join(FD, "IMFellEnglish.ttf"), "alag": os.path.join(FD, "Alagard.ttf"),
-})
+# r11-fonts: the face keys used here (hand, cav, type, fell, alag) are pixel faces now (make_print.PIXFACE -> print/pixtype.py);
+# the vector files they once named are gone from public/assets/fonts.
 text, tiny, tiny_w, fit, aged, posterize, peel, rust_spots, scratches, noise = (
     mp.text, mp.tiny, mp.tiny_w, mp.fit, mp.aged, mp.posterize, mp.peel, mp.rust_spots, mp.scratches, mp.noise)
 rng = np.random.default_rng

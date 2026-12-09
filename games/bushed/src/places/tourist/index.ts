@@ -219,7 +219,7 @@ export function dressTourist(c: DressStore): void {
         statue.add(o);
         if (n === 's2_photoop') registerInteractable(o, { kind: 'custom', label: () => 'Put your face in the hole', use: () => floatText.say('<i>You put your face through the hole. The board smells of sun-warmed plywood. Out on the highway a trucker honks twice.</i>', { dur: 5 }), reach: 2.4 });
       }
-      sbox(-3.0, p.y + 1.0, 0.75, 0.55, 1.0, 0.25);
+      sbox(-3.0, p.y + 1.12, 0.75, 0.67, 1.12, 0.25); // r11-toys: the board cut from the faceted statue, 1.33 x 2.24 m
     }).catch(() => { /* optional */ });
   });
 

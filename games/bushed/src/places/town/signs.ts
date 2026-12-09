@@ -19,7 +19,7 @@ const loadImg = (src: string): Promise<HTMLImageElement | null> => new Promise((
   im.onerror = () => res(null);
   im.src = src;
 });
-/** the sign painter's faces (OFL, public/assets/fonts): Alfa Slab One, Pacifico, Fredoka; and the sign board scan */
+/** r11-fonts: the sign painter's pixel faces (src/ui/pixfont.ts; the font keys in the sign specs, AlfaSlab / Pacifico / Fredoka / IMFell..., only pick one) and the sign board scan */
 export function loadTownFonts(): Promise<void> {
   fontsP ??= (async () => {
     await new Promise<void>((res) => {

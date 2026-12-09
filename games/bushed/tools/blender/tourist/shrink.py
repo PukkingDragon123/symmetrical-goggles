@@ -27,7 +27,8 @@ CAPS = {
 TILE_CAP = {'annex': 512}
 # printed matter (lettering, maps, photographs) keeps its full resolution whatever the cap
 KEEP = {'m2_notes': 2048, 'map_laurentides': 2048, 'diorama_back': 1536, 's2_prints': 2048, 's2_tees': 2048, 's2_photoop_art': 1536,
-        's2_rack_col': 2048, 'bull_col': 1024}
+        's2_rack_col': 2048, 'bull_col': 1024,
+        'box_print': 2048, 'banner': 1024}  # r11-toys: the blind box's printed atlas and the counter's display card
 
 
 def shrink(name):

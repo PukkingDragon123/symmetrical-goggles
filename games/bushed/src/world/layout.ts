@@ -47,7 +47,7 @@ export const SPOTS = {
   brumes: { x: -500, z: -220, r: 140 } as Spot,
   gate: { x: -248, z: -472, r: 14 } as Spot,
   ranger: { x: -226, z: -482, r: 11 } as Spot,
-  tower: { x: -293, z: -444, r: 7 } as Spot,
+  tower: { x: -293, z: -444, r: 12 } as Spot, // a fire tower stands in its own clearing
   motel: { x: -150, z: -571, r: 20, rot: Math.PI } as Spot,
   dump: { x: 186, z: -708, r: 24 } as Spot,
   homeMarcel: { x: -576, z: -563, r: 11, rot: Math.PI } as Spot,
@@ -302,7 +302,7 @@ export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, es
   };
   const S = SPOTS;
   roadPad(S.ranger.x, S.ranger.z, S.ranger.r, 10, S.ranger.x - 14, S.ranger.z + 4);
-  groundPad(S.tower.x, S.tower.z, S.tower.r, 9);
+  groundPad(S.tower.x, S.tower.z, S.tower.r, 12);
   roadPad(S.motel.x, S.motel.z, S.motel.r, 14, S.motel.x, S.motel.z - 24);
   const dr = ROADS.find((r) => r.id === 'dump_road')!;
   roadPad(S.dump.x, S.dump.z, S.dump.r, 14, dr.pts[dr.pts.length - 1].x, dr.pts[dr.pts.length - 1].z);

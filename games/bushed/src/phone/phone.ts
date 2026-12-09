@@ -454,8 +454,8 @@ export class Phone {
     });
     // r8-story: the hints at 28 canvas px (about 11 CSS px on a 768p screen), on two lines
     g.font = '500 28px "Alagard UI", Alagard, monospace'; g.fillStyle = 'rgba(246,236,210,0.9)';
-    pxFill(g, 'molette / ← → choisir · clic ouvrir', W / 2, H - 80);
-    pxFill(g, 'Tab ranger', W / 2, H - 42);
+    pxFill(g, 'molette / ← → choisir', W / 2, H - 80, W - 48); // r11-fonts: split so the pixel line fits the screen
+    pxFill(g, 'clic ouvrir · Tab ranger', W / 2, H - 42, W - 48);
     g.textAlign = 'left';
   }
 
