@@ -434,11 +434,12 @@ function motel(g: G): Site {
   }
   sign(s, { x: W / 2 - 2.3, z: 1.52, y: 2.6 + 0.3, w: 1.8, h: 0.42, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#b8302a', lines: [{ text: 'OFFICE  BUREAU', face: 'label', s: 2 }] }, glow: 0.6 });
   T.bell(s, W / 2 - 1.4, 0.3 + 1.05, 1.62, 0, { snd: 'bell_service', label: 'Ring the service bell', onRing: () => setTimeout(() => say(g.hour > 7 && g.hour < 22 ? '"Coming!" Nobody comes.' : 'Ding. The lake wind answers.'), 1200) });
-  T.vending(s, g, W / 2 + 1.1, 1.0, Math.PI / 2, 'Buy a pop ($1.25)', 1.25, 'coffee');
-  T.vending(s, g, W / 2 + 1.1, -1.2, Math.PI / 2, 'Buy ice ($2)', 2, 'beer');
+  T.vending(s, g, W / 2 + 1.1, 1.0, Math.PI / 2, 'Buy a machine coffee ($1.25)', 1.25, 'coffee');
+  T.vending(s, g, W / 2 + 1.1, -1.2, Math.PI / 2, 'Buy batteries ($2)', 2, 'batteries');
   T.payphone(s, g, -W / 2 - 1.2, 2.5, -Math.PI / 2);
   // the parking lot and the big roadside sign (lit at night)
-  const lot: [number, number][] = [[-W / 2 - 1, 3.2], [W / 2 + 2, 3.2], [W / 2 + 2, 13], [-W / 2 - 1, 13]].map(([x, z]) => { const p = s.w(x, 0, z); return [p.x, p.z] as [number, number]; });
+  const hw = nearestOn('highway', P.x, P.z), lotZ = Math.max(13, Math.hypot(hw.x - P.x, hw.z - P.z) - 4.5); // out to the highway's shoulder
+  const lot: [number, number][] = [[-W / 2 - 1, 3.2], [W / 2 + 2, 3.2], [W / 2 + 2, lotZ], [-W / 2 - 1, lotZ]].map(([x, z]) => { const p = s.w(x, 0, z); return [p.x, p.z] as [number, number]; });
   s.ms.groundPoly('r_gravel', lot, H, 0.04);
   for (let k = 0; k < 6; k++) { s.at(-W / 2 + 2.2 + k * 3.4, s.gy(-W / 2 + 2.2 + k * 3.4, 4.5), 4.5); s.ms.box('r_concrete', 0, 0.08, 0, 1.6, 0.16, 0.22); }
   const sx = -W / 2 + 1, sz = 16;

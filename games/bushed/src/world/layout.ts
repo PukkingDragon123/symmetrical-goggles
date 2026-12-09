@@ -48,7 +48,7 @@ export const SPOTS = {
   gate: { x: -248, z: -472, r: 14 } as Spot,
   ranger: { x: -226, z: -482, r: 11 } as Spot,
   tower: { x: -293, z: -444, r: 12 } as Spot, // a fire tower stands in its own clearing
-  motel: { x: -150, z: -571, r: 20, rot: Math.PI } as Spot,
+  motel: { x: -150, z: -571, r: 26, rot: Math.PI } as Spot, // its lot runs out to the highway
   dump: { x: 186, z: -708, r: 24 } as Spot,
   homeMarcel: { x: -576, z: -563, r: 14, rot: Math.PI } as Spot,
   homeLucien: { x: -521, z: -622, r: 14, rot: 0 } as Spot,
