@@ -2,18 +2,22 @@
 after footage.py). 24 frames of 256 x 192 in a 6 x 4 sheet -> public/assets/models/tourist/footage.jpg.
 
 Background: Poly Haven 'misty_pines' (CC0). The walker: the game's Sasquatch rendered by footage.py. A tree trunk from
-Poly Haven 'bark_willow' (CC0). Timestamp in Courier Prime (OFL). Everything else is a VHS deck's mistakes.
+Poly Haven 'bark_willow' (CC0). The on-screen display in pixel type (r11-toys: Jersey 10 and Silkscreen, OFL, set by
+src/places/tools/print/pixtype.py on their native grids). Everything else is a VHS deck's mistakes.
 """
 import os
 import random
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import sys
+
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(HERE, '_build')
 OUT = os.path.join(HERE, '..', '..', '..', 'public', 'assets', 'models', 'tourist', 'footage.jpg')
-FONT = os.path.expanduser('~/.cache/bushed-print/fonts/CourierPrime-Bold.ttf')
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'src', 'places', 'tools', 'print'))
+import pixtype as PT  # noqa: E402  (r11-toys: pixel type only)
 random.seed(87)
 rs = np.random.RandomState(87)
 
@@ -22,8 +26,6 @@ bg = Image.open(os.path.join(HERE, '_cache', 'photo', 'misty_pines.jpg')).conver
 bg = bg.crop((2400, 1150, 6400, 2350)).resize((1600, 480), Image.LANCZOS)  # a strip of treeline at eye level
 bark = Image.open(os.path.join(HERE, '_cache', 'bark_willow_diff_1k.jpg')).convert('RGB').resize((120, 900))
 figs = [Image.open(os.path.join(B, f'fig_{f:02d}.png')).convert('RGBA') for f in range(8)]
-font = ImageFont.truetype(FONT, 15)
-small = ImageFont.truetype(FONT, 12)
 frames = []
 for k in range(N):
     t = k / (N - 1)
@@ -67,12 +69,10 @@ for k in range(N):
         y, x = rs.randint(0, H), rs.randint(0, W - 30)
         a[y, x:x + rs.randint(6, 30)] = 235
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
-    d = ImageDraw.Draw(im)
-    for (x, y, s, fnt) in ((12, 10, 'PLAY >', font), (12, H - 24, 'OCT.14 1987', font), (W - 84, H - 24, 'PM 6:%02d' % (42 + k // 12), font)):
-        d.text((x + 1, y + 1), s, font=fnt, fill=(20, 20, 20))
-        d.text((x, y), s, font=fnt, fill=(236, 236, 228))
+    for (x, y, s, anc) in ((12, 12, 'PLAY >', 'lt'), (12, H - 14, 'OCT.14 1987', 'ls'), (W - 12, H - 14, 'PM 6:%02d' % (42 + k // 12), 'rs')):
+        PT.put(im, s, x, y, 'body', 1, (236, 236, 228), anchor=anc, shadow=(1, 1, (20, 20, 20)))
     if k < 6:
-        d.text((W - 70, 10), 'SP', font=small, fill=(236, 236, 228))
+        PT.put(im, 'SP', W - 60, 12, 'label', 1, (236, 236, 228), anchor='lt', shadow=(1, 1, (20, 20, 20)))
     frames.append(im)
 sheet = Image.new('RGB', (W * 6, H * 4))
 for k, im in enumerate(frames):

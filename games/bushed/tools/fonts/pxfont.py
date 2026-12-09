@@ -17,7 +17,8 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 JSON = os.path.join(HERE, 'pxfonts.json')
 TTF = {'silk': ('Silkscreen-Regular.ttf', 8), 'silkb': ('Silkscreen-Bold.ttf', 8), 'ps2p': ('PressStart2P-Regular.ttf', 8),
-       'j10': ('Jersey10-Regular.ttf', 20), 'j15': ('Jersey15-Regular.ttf', 27), 'micro': ('Micro5-Regular.ttf', 10)}
+       'j10': ('Jersey10-Regular.ttf', 1400 / 75), 'j15': ('Jersey15-Regular.ttf', 27), 'micro': ('Micro5-Regular.ttf', 11)}
+# the native ems, as src/places/tools/print/pixtype.py FACES has them (Jersey 10 at 18.67 px, Micro 5 at 11 px: on their grids)
 CHARS = ''.join(chr(c) for c in range(32, 127)) + 'ÉÈÀÂÇÔÛÎéèàâçôûî·¢$×№'
 
 
@@ -25,7 +26,7 @@ def _bake():
     from PIL import Image, ImageDraw, ImageFont
     out = {}
     for name, (fn, px) in TTF.items():
-        f = ImageFont.truetype(os.path.join(HERE, 'px', fn), px)
+        f = ImageFont.truetype(os.path.join(HERE, 'px', fn), int(round(px)) if abs(px - round(px)) < 0.01 else px)
         asc, desc = f.getmetrics()
         H = asc + desc
         g = {}

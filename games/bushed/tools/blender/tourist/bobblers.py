@@ -30,6 +30,9 @@ from mathutils import Matrix, Vector
 import tk
 import tkit
 
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts'))
+import pxgeo  # noqa: E402  (r11-toys)
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 LOOKS = json.load(open(os.path.join(HERE, 'cast_looks.json')))
 BASE_H = 0.022
@@ -69,16 +72,14 @@ def build(MB, finish, region, plaid, P, SMP):
         top = tk.rbox('btop', (0.062, 0.05, 0.008), (0, 0, 0.018), bevel=0.003, segs=3)
         tkit.assign(b, gold if secret else base_black)
         tkit.assign(top, gold if secret else base_black)
-        t = tkit.text_mesh('name', name.upper(), 0.0112, font=tkit.FONT_SANS, depth=0.0009, spacing=1.06)
+        # r11-toys: pixel type (tools/fonts/pxgeo.py), never a vector face
+        t = pxgeo.words(name.upper(), 'silkb', height=0.008, at=(0, -0.029 - 0.0002, 0.0042), depth=0.0009)
         lo, hi = tkit.bbox(t)
         w = hi[0] - lo[0]
         if w > 0.062:
             tk.scale(t, (0.062 / w, 1, 1))
-        tkit.to_plane(t, 'XZ', (0, -0.029 - 0.0002, 0.0082))
         tkit.assign(t, base_black if secret else letters)
-        s1 = tkit.text_mesh('ser', 'BUSHED BOBBLERS  SERIES 1', 0.0036, font=tkit.FONT_COND, depth=0.0005)
-        tkit.to_plane(s1, 'XZ', (0, 0, 0.008), yaw=180)
-        tk.move(s1, (0, 0.029 + 0.0002, 0))
+        s1 = pxgeo.words('BUSHED BOBBLERS SERIES 1', 'micro', width=0.05, at=(0, 0.029 + 0.0002, 0.0065), yaw=180, depth=0.0005)
         tkit.assign(s1, base_black if secret else gold)
         return [b, top, t, s1]
 
