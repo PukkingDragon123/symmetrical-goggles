@@ -121,8 +121,9 @@ export function launch(g: G, rings: Rings): Launch {
         { text: 'and wet." Seen most in fog,', face: 'small', y: 50, align: 'left', x: 54 },
         { text: 'at dawn and at dusk.', face: 'small', y: 58, align: 'left', x: 54 },
         { text: 'Sightings: 1871, 1912, 1938, 1958, 1977, 1987, 1994, 2003...', face: 'small', y: 74 },
-        { text: 'DO NOT APPROACH. DO NOT FEED. STARE AND SHE DIVES.', face: 'label', y: 90 },
-        { text: 'Report sightings at the Ranger Station.', face: 'small', y: 106, color: '#e8c25a' },
+        fit('DO NOT APPROACH. DO NOT FEED.', 'label', 176, 1, { y: 88 }),
+        { text: 'Stare too long and she dives.', face: 'small', y: 101 },
+        { text: 'Report sightings at the Ranger Station.', face: 'small', y: 114, color: '#e8c25a' },
       ], icons: [{ kind: 'nessie', x: 10, y: 22, s: 4, color: '#e8c25a' }],
     },
   });

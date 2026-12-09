@@ -50,10 +50,10 @@ export const SPOTS = {
   tower: { x: -293, z: -444, r: 12 } as Spot, // a fire tower stands in its own clearing
   motel: { x: -150, z: -571, r: 20, rot: Math.PI } as Spot,
   dump: { x: 186, z: -708, r: 24 } as Spot,
-  homeMarcel: { x: -576, z: -563, r: 11, rot: Math.PI } as Spot,
-  homeLucien: { x: -521, z: -622, r: 11, rot: 0 } as Spot,
-  homeHollis: { x: -456, z: -557, r: 11, rot: Math.PI } as Spot,
-  homeGagnon: { x: -392, z: -611, r: 11, rot: 0 } as Spot,
+  homeMarcel: { x: -576, z: -563, r: 14, rot: Math.PI } as Spot,
+  homeLucien: { x: -521, z: -622, r: 14, rot: 0 } as Spot,
+  homeHollis: { x: -456, z: -557, r: 14, rot: Math.PI } as Spot,
+  homeGagnon: { x: -392, z: -611, r: 14, rot: 0 } as Spot,
 };
 
 /** road centrelines (control points, Catmull-Rom smoothed). w = half width of the driving surface */
@@ -289,7 +289,7 @@ for (const p of PADS) p.h = Math.max(baseHeight(p.x, p.z), WORLD.waterY + 1.5);
 // sides; Esko's cabin is on dry ground above the north-west shore of Lac des Brumes.
 /** the campground's numbered sites (x, z, facing the lane), the comfort station, Esko's cabin */
 export const CAMP_SITES: { n: number; x: number; z: number; rot: number }[] = [];
-export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, esko: { x: 0, z: 0, r: 7, rot: 0 } as Spot, parking: { x: 0, z: 0, r: 9, rot: 0 } as Spot };
+export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, esko: { x: 0, z: 0, r: 9, rot: 0 } as Spot, parking: { x: 0, z: 0, r: 9, rot: 0 } as Spot };
 {
   const roadPad = (x: number, z: number, r: number, fall: number, fx?: number, fz?: number): Pad => {
     const ri = roadInfo(fx ?? x, fz ?? z);
@@ -345,7 +345,7 @@ export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, es
     r += 10;
     const x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r;
     Object.assign(RESERVE_SPOTS.esko, { x, z, rot: Math.atan2(L.x - x, L.z - z) });
-    groundPad(x, z, 6, 7);
+    groundPad(x, z, 9, 8); // a trodden yard round the cabin
   }
 }
 /** 1 inside Grosnez (no highway ditches), 0 outside */

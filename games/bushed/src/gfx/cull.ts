@@ -108,6 +108,21 @@ export function installCulling(root: THREE.Object3D): void {
   });
 }
 
+/**
+ * r11-humans: a world mesh taken into the viewmodel scene (picked up, carried): its culling goes. It measured from the
+ * world camera, hundreds of metres from the view camera's origin, so a carried store prop was culled in the hands
+ * (invisible). The watcher installs it again when the thing rejoins the world.
+ */
+export function uncull(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || !tagged.has(o)) return;
+    tagged.delete(o);
+    if (m.intersectsFrustum === sizeCull) m.intersectsFrustum = base;
+    else if (m.intersectsFrustum === casterCull) { m.intersectsFrustum = base; m.frustumCulled = false; }
+  });
+}
+
 /** watches the world: new children get the culling on the next flush, plus a slow sweep for deeper additions */
 export class CullWatcher {
   private queue: THREE.Object3D[] = [];

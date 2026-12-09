@@ -7,7 +7,8 @@ public/assets/models/tourist, in place:
   * each listed node is collapse-decimated to its triangle budget (UV seams kept, so its baked map still fits),
     shaded flat (hard facets: the GG look) and loses its normal map (baked against the smooth surface, it fights
     the facets);
-  * the nodes of the museum room that was taken out (the skeleton, the diorama, the pedestals) are dropped.
+  * the nodes of the museum room that was taken out (the skeleton, the diorama, the pedestals) are dropped;
+  * museum2's VCR clock is retyped in pixel letters (retype_vcr_clock).
 
     blender -b -P tools/blender/tourist/facet_pass.py            # all four GLBs
     blender -b -P tools/blender/tourist/facet_pass.py -- shop2   # one
@@ -63,6 +64,45 @@ def facet(o, budget):
     return n0, tris(o)
 
 
+def retype_vcr_clock(objs):
+    """museum2's VCR still blinked '12:00' in the r10 vector letters (museum2.py now builds it in pixel type): cut the
+    old letters off m2_tv's front and join the pixel ones (Press Start 2P, the r11 museum2.py call) in a red LED"""
+    import bmesh
+    import numpy as np
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts'))
+    import pxgeo
+    o = objs.get('m2_tv')
+    if o is None or 'm2_led' in [m.name for m in o.data.materials if m]:
+        return
+    VZ = 0.17 + 0.0125
+    bm = bmesh.new()
+    bm.from_mesh(o.data)
+    inside = lambda v: 0.05 < v.co.x < 0.13 and VZ + 0.040 < v.co.z < VZ + 0.072 and -0.18 < v.co.y < -0.1705
+    cut = [f for f in bm.faces if all(inside(v) for v in f.verts)]
+    bmesh.ops.delete(bm, geom=cut, context='FACES')
+    bm.to_mesh(o.data)
+    bm.free()
+    led = bpy.data.materials.new('m2_led')
+    led.use_nodes = True
+    bsdf = next(n for n in led.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+    bsdf.inputs['Base Color'].default_value = (0.9, 0.05, 0.02, 1)
+    bsdf.inputs['Roughness'].default_value = 0.3
+    bsdf.inputs['Emission Color'].default_value = (0.9, 0.05, 0.02, 1)
+    bsdf.inputs['Emission Strength'].default_value = 2.0
+    clock = pxgeo.words('12:00', 'ps2p', height=0.012, at=(0.09, -0.172, VZ + 0.052), depth=0.001, mat=led)
+    for p in clock.data.polygons:
+        p.use_smooth = False
+    bpy.ops.object.select_all(action='DESELECT')
+    clock.select_set(True)
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.join()
+    print('museum2 m2_tv: VCR clock retyped,', len(cut), 'old faces cut')
+
+
+PATCH = {'museum2': retype_vcr_clock}  # r11-toys: run after the facets (so the decimation never eats the letters)
+
+
 def run(name):
     path = os.path.join(OUT, name + '.glb')
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -78,6 +118,8 @@ def run(name):
             print(name, 'MISSING', nm)
             continue
         print(name, nm, '%d -> %d tris' % facet(o, b))
+    if name in PATCH:
+        PATCH[name](objs)
     for o in bpy.data.objects:
         o.select_set(True)
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=True, export_yup=True,

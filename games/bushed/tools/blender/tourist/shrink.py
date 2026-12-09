@@ -60,8 +60,27 @@ def shrink(name):
         mark(m.get('normalTexture'), mn, 'normal')
         mark(pbr.get('metallicRoughnessTexture'), mo, 'orm')
         mark(m.get('occlusionTexture'), mo, 'orm')
-    # rebuild the binary chunk: every bufferView in order, images replaced
+    # r11-toys: Blender exports one copy of a print per material that uses it (s2_prints, s2_prints.001, ...): textures
+    # of a same-named image with the same pixels point at the first copy and the spare shrinks to 4 px (never loaded)
     views = j['bufferViews']
+    spare = set()
+    imgs = j.get('images', [])
+    for a in range(len(imgs)):
+        for c in range(a + 1, len(imgs)):
+            if c in spare or a in spare or imgs[a].get('name') != imgs[c].get('name') or 'bufferView' not in imgs[c]:
+                continue
+            ga, gc = (Image.open(io.BytesIO(blob[views[imgs[k]['bufferView']].get('byteOffset', 0):][:views[imgs[k]['bufferView']]['byteLength']]))
+                      for k in (a, c))
+            if ga.size != gc.size:
+                continue
+            pa, pc = (g.convert('L').resize((64, 64)).tobytes() for g in (ga, gc))
+            if sum(abs(x - y) for x, y in zip(pa, pc)) / 4096 < 3:
+                spare.add(c)
+                for t in j['textures']:
+                    if t.get('source') == c:
+                        t['source'] = a
+                cap[c] = (4, 'color')
+    # rebuild the binary chunk: every bufferView in order, images replaced
     img_view = {im['bufferView']: i for i, im in enumerate(j.get('images', [])) if 'bufferView' in im}
     out = bytearray()
     before = after = 0
@@ -72,7 +91,7 @@ def shrink(name):
             im = Image.open(io.BytesIO(data))
             c, kind = cap.get(ii, (mc, 'color'))
             nm = j['images'][ii].get('name', '')
-            if nm in KEEP:
+            if nm in KEEP and ii not in spare:
                 c = KEEP[nm]
             if kind == 'color' and im.width == im.height and name in TILE_CAP:
                 c = min(c, TILE_CAP[name])

@@ -117,6 +117,8 @@ const PICTO: Record<string, string[]> = {
   binoc: ['.........', '.##...##.', '####.####', '#########', '#########', '####.####', '.##...##.', '.........', '.........'],
 };
 
+let fontsIn = false;
+onPixelFonts(() => { fontsIn = true; });
 /** paint lettering (and pictograms) on a transparent canvas at native pixel scale */
 export function paintSign(spec: SignSpec, c?: HTMLCanvasElement): HTMLCanvasElement {
   const cv = c ?? document.createElement('canvas');
@@ -137,8 +139,9 @@ export function paintSign(spec: SignSpec, c?: HTMLCanvasElement): HTMLCanvasElem
     const face = L.face ?? 'big';
     const y = L.y ?? Math.round(((i + 0.5) / n) * spec.h);
     const x = L.x ?? (L.align === 'left' ? (spec.border ?? 0) + 4 : L.align === 'right' ? spec.w - (spec.border ?? 0) - 4 : spec.w / 2);
-    const s = L.s ?? 1;
-    pixelText(g, L.text, x, y, { face, s, color: L.color ?? ink, align: L.align ?? 'center', baseline: 'middle', maxW: spec.w - 2 * ((spec.border ?? 0) + 3) });
+    const s = L.s ?? 1, maxW = spec.w - 2 * ((spec.border ?? 0) + 3);
+    if (fontsIn && import.meta.env.DEV && pixelWidth(L.text, face, s) > maxW) console.warn(`[reserve sign] "${L.text}" is ${pixelWidth(L.text, face, s)} px on a ${maxW} px board`);
+    pixelText(g, L.text, x, y, { face, s, color: L.color ?? ink, align: L.align ?? 'center', baseline: 'middle', maxW });
   });
   for (const ic of spec.icons ?? []) {
     const P = PICTO[ic.kind]; if (!P) continue;

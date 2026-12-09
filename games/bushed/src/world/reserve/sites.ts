@@ -359,8 +359,13 @@ function boatOnStands(s: Site, x: number, z: number, ry: number): void {
 }
 function tyreSwing(s: Site, g: G, x: number, z: number): void {
   const y = s.gy(x, z);
-  logAB(s, s.w(x, -0.5, z - 0.6).setY(s.o.y + y - 0.4), s.w(x, 5.5, z - 0.6).setY(s.o.y + y + 6), 0.25, 'r_bark');
-  logAB(s, s.w(x, 3.6, z - 0.6).setY(s.o.y + y + 3.6), s.w(x, 3.6, z + 1.2).setY(s.o.y + y + 3.8), 0.08, 'r_bark');
+  // an old maple, its crown long gone: a tapering trunk, the swing branch, a few snapped stubs
+  const at = (lx: number, ly: number, lz: number) => s.w(lx, 0, lz).setY(s.o.y + y + ly);
+  logAB(s, at(x, -0.4, z - 0.6), at(x, 3.8, z - 0.6), 0.28, 'r_logs');
+  logAB(s, at(x, 3.8, z - 0.6), at(x + 0.15, 6.4, z - 0.7), 0.19, 'r_logs');
+  logAB(s, at(x, 3.5, z - 0.6), at(x, 3.95, z + 1.3), 0.11, 'r_logs');
+  logAB(s, at(x, 4.9, z - 0.6), at(x - 1.1, 5.6, z - 0.9), 0.08, 'r_logs');
+  logAB(s, at(x + 0.1, 5.6, z - 0.65), at(x + 0.9, 6.3, z - 0.2), 0.07, 'r_logs');
   const [cx, cz] = s.sub(0, 0, 0, x, z - 0.6);
   s.col(cx, y + 3, cz, 0.25, 3, 0.25);
   T.swing(s, x, 3.6, z + 0.7, 0, true);

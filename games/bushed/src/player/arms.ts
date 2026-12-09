@@ -43,6 +43,7 @@ import type { ObjShape, GripStyle } from './fp/fit';
 import { ViewMotion } from './fp/motion';
 import { FPBody } from './fp/body';
 import { crunchMaterial } from '../gfx/crunch';
+import { uncull } from '../gfx/cull'; // r11-humans
 
 export type HeldKind = 'none' | 'axe' | 'hatchet' | 'maul' | 'saw' | 'chainsaw' | 'bottle' | 'jerky' | 'flashlight' | 'item' | 'book'
   | 'read' | 'log' | 'two_hand' | 'drag' | 'rifle' | 'phone';
@@ -502,6 +503,7 @@ export class FPArms {
       holder.matrix.copy(h.side === 'carry' ? _m.multiplyMatrices(this.carryPose, h.place) : h.place);
       holder.matrixWorldNeedsUpdate = true;
       holder.add(obj);
+      uncull(obj); // r11-humans: the world's size cull measured from the world camera: a carried store prop vanished
       obj.matrixAutoUpdate = false;
       obj.matrix.makeScale(obj.scale.x, obj.scale.y, obj.scale.z);
       obj.matrixWorldNeedsUpdate = true;
