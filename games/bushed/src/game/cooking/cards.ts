@@ -8,6 +8,7 @@ import { canvasTex } from '../../gfx/tex';
 import { Mesher, V, lathe, boxAt, box } from '../../places/kit';
 import { ensureCookMats } from './cookware';
 import { RECIPES, GRADE_STARS, type Recipe, type Grade } from './recipes';
+import { pxFill, pxMeasure } from '../../ui/pixfont'; // r11-fonts: pixel type
 
 const CW = 480, CH = 300;
 
@@ -43,18 +44,18 @@ export function paintCard(r: Recipe, st: CardState, c?: HTMLCanvasElement): HTML
     g.strokeStyle = blue; g.lineWidth = 1;
     for (let y = 60; y < CH - 10; y += 22) { g.beginPath(); g.moveTo(10, y); g.lineTo(CW - 10, y); g.stroke(); }
     g.fillStyle = ink; g.font = '30px Alagard, serif'; g.textAlign = 'center';
-    g.fillText('?', CW / 2, 130);
+    pxFill(g, '?', CW / 2, 130);
     g.font = '20px PatrickHand, Caveat, cursive';
-    g.fillText('A blank card in the box...', CW / 2, 175);
+    pxFill(g, 'A blank card in the box...', CW / 2, 175);
     g.font = '17px PatrickHand, Caveat, cursive';
     g.fillStyle = '#4a3a2a';
     if (r.hint) {
       // a cryptid card: where to look for it
       const ls = wrap(g, r.hint, CW - 80);
-      ls.forEach((ln, i) => g.fillText(ln, CW / 2, 205 + i * 22));
+      ls.forEach((ln, i) => pxFill(g, ln, CW / 2, 205 + i * 22));
     } else {
-      g.fillText(st.from ? `${st.from} knows this one.` : 'Somebody around here knows this one.', CW / 2, 205);
-      g.fillText('Or work it out yourself at the stove.', CW / 2, 230);
+      pxFill(g, st.from ? `${st.from} knows this one.` : 'Somebody around here knows this one.', CW / 2, 205);
+      pxFill(g, 'Or work it out yourself at the stove.', CW / 2, 230);
     }
     g.textAlign = 'left';
     quant(g);
@@ -67,20 +68,20 @@ export function paintCard(r: Recipe, st: CardState, c?: HTMLCanvasElement): HTML
   for (let y = 70; y < CH - 6; y += 19) { g.beginPath(); g.moveTo(8, y); g.lineTo(CW - 8, y); g.stroke(); }
   // title, who gave it, stars
   g.fillStyle = ink; g.font = '26px Alagard, serif';
-  g.fillText(r.name, 16, 36);
+  pxFill(g, r.name, 16, 36);
   g.font = '15px PatrickHand, Caveat, cursive'; g.fillStyle = '#5a4a3a';
   const giver = st.from ?? r.from;
   const fromTxt = /^(Ray's card|a card|what you)/.test(giver) ? giver : `from ${giver}`;
-  const fromW = g.measureText(fromTxt).width;
-  g.fillText(fromTxt, CW - 16 - fromW, 18);
+  const fromW = pxMeasure(g, fromTxt);
+  pxFill(g, fromTxt, CW - 16 - fromW, 18);
   const stars = st.best ? GRADE_STARS[st.best] : -1;
   for (let i = 0; i < 3; i++) star(g, CW - 70 + i * 20, 36, 7, i < stars ? '#c88a1c' : 'rgba(80,70,60,0.3)');
-  if (st.pinned) { g.fillStyle = red; g.font = '13px Alagard, serif'; g.fillText('PINNED', CW - 150, 40); }
+  if (st.pinned) { g.fillStyle = red; g.font = '13px Alagard, serif'; pxFill(g, 'PINNED', CW - 150, 40); }
   // ingredients (left), steps (right)
   g.font = '15px PatrickHand, Caveat, cursive'; g.fillStyle = ink;
   let y = 66;
   for (const line of r.ingredients) {
-    for (const ln of wrap(g, line, 150)) { g.fillText(ln, 14, y); y += 19; }
+    for (const ln of wrap(g, line, 150)) { pxFill(g, ln, 14, y); y += 19; }
   }
   g.strokeStyle = 'rgba(180,50,40,0.35)'; g.beginPath(); g.moveTo(172, 52); g.lineTo(172, CH - 30); g.stroke();
   y = 66;
@@ -90,17 +91,17 @@ export function paintCard(r: Recipe, st: CardState, c?: HTMLCanvasElement): HTML
     if (tick) { g.strokeStyle = red; g.lineWidth = 2.4; g.beginPath(); g.moveTo(181, y - 5); g.lineTo(185, y); g.lineTo(194, y - 14); g.stroke(); }
     g.fillStyle = tick ? '#5a6070' : ink;
     const lines = wrap(g, `${i + 1}. ${s.t}`, CW - 214);
-    for (const ln of lines) { g.fillText(ln, 198, y); y += 19; }
+    for (const ln of lines) { pxFill(g, ln, 198, y); y += 19; }
   });
   // what it does for you
   g.font = '14px PatrickHand, Caveat, cursive'; g.fillStyle = '#6a3a28';
   const b = r.buff;
   const bits = [b.warm ? 'keeps the cold out' : '', b.hearty ? 'puts back your strength' : '', b.alert ? 'wakes you up' : '', b.sweet ? 'a sugar glow' : '', b.uncanny ? 'an uncanny calm' : ''].filter(Boolean);
-  g.fillText(`${bits.join(', ')} (${b.hours} h)`, 14, CH - 12);
+  pxFill(g, `${bits.join(', ')} (${b.hours} h)`, 14, CH - 12);
   if (r.loved) {
     // the cryptid cards: who goes mad for it, in red pencil up the margin
     g.save(); g.font = '15px PatrickHand, Caveat, cursive'; g.fillStyle = red;
-    g.fillText(`Loved by: ${r.loved}`, 14, CH - 33);
+    pxFill(g, `Loved by: ${r.loved}`, 14, CH - 33);
     g.restore();
   }
   quant(g);
@@ -117,7 +118,7 @@ function wrap(g: CanvasRenderingContext2D, s: string, w: number): string[] {
   let line = '';
   for (const word of s.split(' ')) {
     const t = line ? `${line} ${word}` : word;
-    if (g.measureText(t).width > w && line) { out.push(line); line = word; } else line = t;
+    if (pxMeasure(g, t) > w && line) { out.push(line); line = word; } else line = t;
   }
   if (line) out.push(line);
   return out;

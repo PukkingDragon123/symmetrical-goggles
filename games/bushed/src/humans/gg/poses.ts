@@ -4,7 +4,7 @@
 //   count    counting bills: the left palm holds the stack, the right thumb flicks through
 //   warm     hands held out to a fire, palms toward it, rubbed together now and then
 //   chop     two-handed overhead axe split onto a block (the axe shows in the fist; 'impact' at 1.18 s of 1.9 s)
-//   flinch   startled: arms up in front of the face, a step back (one-shot)
+//   flinch   startled: a half step back, one forearm up in front of the chest (one-shot) // r11-humans
 //   sit      on a log / stump ~0.46 m: hips down, feet forward, forearms on the thighs (full body)
 // Poses can set pose.hands (finger direction + palm normal per hand, chest space), honoured by Human.update.
 import * as THREE from 'three';
@@ -172,14 +172,19 @@ Object.assign(EXTRA_POSES, {
     g.hips[1] = -m(0.03) * Math.max(0, drive - 0.2);
   },
   flinch(t: number, h: Human, g: GPose) {
-    const { m, eye, zf } = frame(h), H = hands(g);
-    const e = smooth(t / 0.12) * (1 - smooth((t - 0.75) / 0.5));
-    g.L = arm(m(0.1), eye - m(0.12), zf + m(0.17), 1, -0.8, -0.6);
-    g.R = arm(-m(0.12), eye - m(0.18), zf + m(0.2), -1, -0.8, -0.6);
-    H.L = [-0.2, 1, 0.2, 0, 0, 1]; H.R = [0.2, 1, 0.2, 0, 0, 1];
-    g.spine[0] = -0.18 * e; g.chest[0] = -0.1 * e; g.head[0] = 0.2 * e; g.head[1] = 0.35 * e; g.hips[2] = -m(0.06) * e;
-    g.lift = m(0.02) * e;
-    g.eyes = [-1, -0.5];
+    // r11-humans: a small, believable startle (round 10's flung both arms up past the face with the torso thrown back
+    // and twisted): a half step back onto the heels, the shoulders jump up, the chin drops and the head turns a little
+    // away, the right forearm comes up in front of the chest (elbow down, palm out), the left hand to the belly
+    const { m, sy, zf } = frame(h), H = hands(g);
+    const e = smooth(t / 0.1) * (1 - smooth((t - 0.5) / 0.65));
+    g.R = arm(-m(0.05), sy - m(0.06), zf + m(0.22), -0.45, -1, -0.15);
+    g.L = arm(m(0.12), sy - m(0.27), zf + m(0.07), 0.7, -1, -0.1);
+    H.R = [0.15, 1, 0.1, 0.1, 0, 1]; H.L = [-0.7, 0.55, 0.3, 0, 0, -1];
+    g.spine[0] = -0.06 * e; g.chest[0] = -0.04 * e; g.neck[0] = 0.05 * e; g.head[0] = 0.08 * e; g.head[1] = 0.14 * e;
+    g.hips[2] = -m(0.035) * e;
+    g.lift = m(0.022) * e;
+    g.grip = [0.35, 0.15];
+    g.eyes = [-0.4, -0.2];
   },
   sit(t: number, h: Human, g: GPose) {
     const { m, P } = frame(h), H = hands(g);

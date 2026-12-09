@@ -25,8 +25,9 @@ const PAD = 2; // r10-humans: linear filtering and mipmaps sample past an island
 const BASE_DENS = 560 * ATLAS / 512; // px per metre before the packer scales everything down to fit
 /** r10-humans: the densities the last build packed at (px per metre): photo.ts / fprig.ts read DENS.body */
 export const DENS = { face: FACE_DENS * ATLAS / 512, head: BASE_DENS, body: BASE_DENS * 0.75 };
-/** r10-humans: smooth shading (rounded, refined tubes) instead of GG's flat facets; ?ggflat=1 brings the facets back */
-export const SMOOTH = !_q?.has('ggflat');
+/** r11-humans: GG's flat facets again (round 10 smoothed and refined every tube by default: 'circles blended together');
+ *  ?ggsmooth=1 is round 10's look, for comparisons only */
+export const SMOOTH = !!_q?.has('ggsmooth');
 
 function ring(y, r, ch) {
   const [cx, cz, hx, hz] = r;
@@ -102,13 +103,13 @@ function segFaces(s) {
 // between. Skin weights of new rings blend their neighbours'. The far level of detail keeps only the authored rings and
 // about the authored sides (as before). part: [sides x, rings added per long span, span length (m) that earns one]
 const DETAIL = {
-  torso: [1.75, 1, 0.045], neck: [1.5, 0, 1], collar: [1.4, 0, 1], arm: [1.5, 1, 0.05], leg: [1.5, 1, 0.06], /* r10-humans: 12 authored sides */
-  head: [2.5, 2, 0.011], nose: [2, 2, 0.005], ear: [1.5, 1, 0.008], // r10-humans: real resolution on the head palm: [1.34, 0, 1], fingers: [1.5, 0, 1], thumb: [1.5, 0, 1],
+  torso: [1.75, 1, 0.045], neck: [1.5, 0, 1], collar: [1.4, 0, 1], arm: [1.67, 1, 0.06], leg: [1.72, 1, 0.07], // r11-humans: GG's table again
+  head: [1.5, 1, 0.035], nose: [1.34, 0, 1], ear: [1, 0, 1], palm: [1.34, 0, 1], fingers: [1.5, 0, 1], thumb: [1.5, 0, 1],
   foot: [1.34, 0, 1], sole: [1.5, 0, 1], heel: [1.5, 0, 1], skirt: [1.5, 1, 0.08],
   hairShell: [1.5, 1, 0.04], tail: [1.34, 1, 0.05], bun: [1.5, 0, 1], quiff: [1.5, 0, 1], spike: [1, 0, 1], tuft: [1, 0, 1],
   hatCrown: [1.5, 1, 0.03], brim: [1.6, 0, 1], visor: [1, 0, 1], headband: [1.3, 0, 1],
 };
-const FLAT_PARTS = { sole: 1, heel: 1, brim: 1, visor: 1 }; // r10-humans: stay faceted when smooth
+const FLAT_PARTS = { sole: 1, heel: 1, brim: 1, visor: 1 }; // r10-humans: stay faceted under ?ggsmooth
 /** Catmull-Rom (centripetal) point between p1 and p2 at t, with neighbours p0, p3. */
 function crPoint(p0, p1, p2, p3, t, out) {
   const d01 = Math.sqrt(dist(p0, p1)) || 1e-4, d12 = Math.sqrt(dist(p1, p2)) || 1e-4, d23 = Math.sqrt(dist(p2, p3)) || 1e-4;
@@ -264,7 +265,7 @@ export function buildMesh(plan, size = ATLAS) {
   const { P } = plan;
   const faces = [], tubes = [];
   for (const s of plan.segs) {
-    // r10-humans: smooth, refined tubes by default (the soles and heels keep their crisp slab edges)
+    // r10-humans: ?ggsmooth: round 10's smooth, refined tubes (the soles and heels keep their crisp slab edges)
     if (s.tube && SMOOTH && s.flat === undefined && !FLAT_PARTS[s.part]) s.flat = false;
     if (s.tube) { refineTube(s); prepTube(s); tubes.push(s); faces.push(s); } else for (const f of segFaces(s)) faces.push(f);
   }

@@ -3,10 +3,11 @@
 //   * the giant roadside Sasquatch (1967, fibreglass, 5 m on a fieldstone plinth, cast-bronze bilingual plaque) by
 //     the lot, waving at the highway;
 //   * the annex: a board-and-batten tourist centre with the gift shop in front (souvenir shelf, the till, postcard
-//     spinner, keychain board, antler-hat tree, the BUSHED BOBBLERS blind-box counter) and the mini cryptid museum
-//     behind the partition (glass cases, a vitrine, plinths, stanchions, labels; every exhibit has a card to read);
+//     spinner, keychain board, antler-hat tree, the BUSHED BOBBLERS blind-box counter) and, across the back, the
+//     information counter with the curios round it (r11-toys: the mini museum room is gone; two wall cases, a bone
+//     shelf, the hodag's ledge, the map and the moose behind the counter; every curio has a card to read);
 //   * the gift-shop goods are real Rapier props (pick up, carry, knock over, throw) you pay for at the honour till.
-// The blind boxes and bobbleheads live in src/game/blindbox, the museum's mystery in ./quest.ts.
+// The blind boxes and bobbleheads live in src/game/blindbox, the counter's mystery in ./quest.ts.
 // Store-local frame (the store's own: front +Z); the annex and statue keep their own frames inside it.
 import * as THREE from 'three';
 import type { DressStore } from '../store/dress_ext';
@@ -31,7 +32,7 @@ const FL = 0.3;
 // ---------------------------------------------------------------------------------------------- exhibit cards
 const P = (text: string): Block => ({ t: 'p', text, hand: 'type' });
 const S = (text: string): Block => ({ t: 'small', text, hand: 'type' });
-const card = (title: string, fr: string, lines: string[], foot = 'Kettle Lake Cryptid Museum · Musée des cryptides'): Block[] => [
+const card = (title: string, fr: string, lines: string[], foot = 'Kettle Lake Tourist Centre · Centre d\'accueil du lac Kettle'): Block[] => [
   { t: 'h', text: title, hand: 'type' }, S(fr), { t: 'line' }, ...lines.map(P), { t: 'gap', h: 8 }, S(foot),
 ];
 export const EXHIBITS: Record<string, { label: string; card: Block[] }> = {
@@ -69,7 +70,7 @@ export const EXHIBITS: Record<string, { label: string; card: Block[] }> = {
     'Knife-cut from one piece of eastern white cedar. Camp cooks said a man in the bunkhouse carved them all winter, "so we\'d know it if we saw it".']) },
   grosnez: { label: 'THE GROSNEZ CAST (missing)', card: card('THE GROSNEZ CAST', 'Le moulage de Grosnez', [
     '43 cm. The largest track ever cast in Canada, poured on the Grosnez road in 1964 by Gérard Pruneau\'s father and two very nervous Mounties.',
-    'TEMPORARILY REMOVED  ·  RETIRÉ TEMPORAIREMENT', '(The dust on the plinth says: recently.)']) },
+    'TEMPORARILY REMOVED  ·  RETIRÉ TEMPORAIREMENT', '(The dust in the tray says: recently.)']) },
 };
 
 const SOUVENIRS: Record<string, { name: string; price: number; mass: number; alt?: [string, string] }> = {
@@ -125,7 +126,7 @@ export function dressTourist(c: DressStore): void {
 
   // ---- lights: two warm pendants inside, the statue's floodlight at night
   const lamps: THREE.PointLight[] = [];
-  for (const [x, z] of [[0, 2.0], [-0.3, -2.1]]) {
+  for (const [x, z] of [[0, 2.0], [-1.2, -2.3]]) { // r11-toys: the second pendant over the information counter
     const l = new THREE.PointLight(0xffc68a, 0, 8, 2);
     l.position.set(x, 2.55, z);
     annex.add(l);
@@ -255,8 +256,9 @@ export function dressTourist(c: DressStore): void {
     };
     exhibit('ex_cast_left', 'cast_left', at('case_a', 0, 0, 0.36), Math.PI / 2 + 0.08);
     exhibit('ex_cast_right', 'cast_right', at('case_a', 0, 0, -0.36), Math.PI / 2 - 0.1);
-    exhibit('ex_femur', 'femur', at('case_b', 0.02, 0, 0.12), Math.PI / 2 + 0.15);
-    exhibit('ex_jaw', 'jaw', at('case_b', 0.06, 0, -0.38), Math.PI / 2 + 0.4);
+    // r11-toys: the bones on the shelf over the counter's end (was case B in the museum room)
+    exhibit('ex_femur', 'femur', at('bones', 0.0, 0.002, 0.075), Math.PI / 2 + 0.04);
+    exhibit('ex_jaw', 'jaw', at('bones', 0.02, 0.012, 0.575), Math.PI / 2 + 0.5);
     exhibit('ex_trap', 'relics', at('case_c', 0.02, 0, -0.38), -Math.PI / 2 + 0.3);
     exhibit('ex_tin', 'relics', at('case_c', 0.08, 0, 0.12), -Math.PI / 2 - 0.2);
     for (const [s, dz, rz] of [[-1, 0.2, 0.08], [1, -0.22, -0.06]] as const) {
@@ -264,9 +266,9 @@ export function dressTourist(c: DressStore): void {
       if (o) o.rotation.z = rz;
     }
     exhibit('ex_hair_jar', 'hair', at('vitrine_d', 0, 0.005, 0), 0.4);
-    exhibit('ex_photo', 'photo', at('photo', 0, 0, 0.0), 0);
+    exhibit('ex_photo', 'photo', at('photo', 0, 0, 0.0), Math.PI / 2);
     exhibit('ex_jackalope', 'jackalope', at('jackalope', 0, 0, 0.0), 0);
-    exhibit('ex_carving', 'carving', at('carving'), -0.65);
+    exhibit('ex_carving', 'carving', at('carving'), 0.35);
     // Ovila's compass and knife from the store's prop set, in case C with the trap and the tin
     for (const [id, dx, dz, ry] of [['seadogs_compass', -0.1, -0.05, 0.4], ['fish_knife', 0.12, 0.48, 1.4]] as [string, number, number, number][]) {
       void loadProp(id).then((o) => {
@@ -287,12 +289,12 @@ export function dressTourist(c: DressStore): void {
       annex.add(hit);
       registerInteractable(hit, { kind: 'custom', label: () => `Read: ${e.label}`, use: (ctx) => ctx.game?.readPaper?.(e.card, 4100 + id.length), reach: 2.2 });
     }
-    // the empty plinth of the Grosnez Cast: its card, and (./quest.ts) the cast goes back here
+    // the Grosnez Cast's empty tray on the information counter: its card, and (./quest.ts) the cast goes back here
     const gpos = at('grosnez');
-    const ghit = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.1, 0.76), new THREE.MeshBasicMaterial({ visible: false }));
+    const ghit = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.1, 0.44), new THREE.MeshBasicMaterial({ visible: false }));
     ghit.position.copy(gpos).add(new THREE.Vector3(0, 0.02, 0));
     annex.add(ghit);
-    // one interactable for the plinth top: the quest (./quest.ts) has its say first (the note, the packed cast)
+    // one interactable for the tray: the quest (./quest.ts) has its say first (the note, the packed cast)
     let plinth: PlinthHook | null = null;
     registerInteractable(ghit, {
       kind: 'custom', reach: 2.6,
@@ -302,12 +304,12 @@ export function dressTourist(c: DressStore): void {
     registerDropTarget(ghit, {
       accepts: (_id, obj) => !!obj?.userData.grosnezCast,
       label: () => 'Put the Grosnez Cast back',
-      snap: () => ({ pos: annex.localToWorld(gpos.clone().add(new THREE.Vector3(0, 0.005, 0))), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, new THREE.Euler().setFromQuaternion(annex.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y + Math.PI / 2, 0)) }),
+      snap: () => ({ pos: annex.localToWorld(gpos.clone().add(new THREE.Vector3(0, 0.005, 0))), quat: new THREE.Quaternion().setFromEuler(new THREE.Euler(0, new THREE.Euler().setFromQuaternion(annex.getWorldQuaternion(new THREE.Quaternion()), 'YXZ').y, 0)) }),
       onDrop: (_id, obj, ctx) => { obj.userData.onCastHome?.(ctx?.game); return false; },
       sound: 'log_thud', reach: 2.6,
     });
 
-    // ---- round 2: the museum filled wall to wall, the shop's big pieces (./museum.ts)
+    // ---- round 2: the curios filled wall to wall, the shop's big pieces (./museum.ts)
     const read = (cd: Block[], seed: number) => (root.userData.game as { readPaper?: (b: Block[], s: number) => void } | undefined)?.readPaper?.(cd, seed);
     const mus = fillMuseum({ annex, box, at, read });
     c.updaters.push(mus.update);
@@ -420,9 +422,11 @@ function giftShop(g: any, s: Shop, live = true): void {
       },
     });
   };
-  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) hanging('sv_keychain', 'sv_keychain', at(`key_${i}_${j}`, 0, -0.08, 0.004), 0);
+  // r11-toys: the keychain board is on the left wall now (they face the room, +x), the hat tree by the right wall
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) hanging('sv_keychain', 'sv_keychain', at(`key_${i}_${j}`, 0.004, -0.08, 0), Math.PI / 2);
+  const tree = at('hat_tree');
   for (let k = 0; k < 3; k++) {
-    const h = at(`hat_${k}`), out = new THREE.Vector3(h.x - 2.75, 0, h.z - 3.3).normalize().multiplyScalar(0.12);
+    const h = at(`hat_${k}`), out = new THREE.Vector3(h.x - tree.x, 0, h.z - tree.z).normalize().multiplyScalar(0.12);
     hanging('sv_antlerhat', 'sv_antlerhat', h.add(out).add(new THREE.Vector3(0, -0.06, 0)), Math.atan2(out.x, out.z));
   }
   // the plush bin: a heap of Sasquatches in the half-barrel, still until one is taken

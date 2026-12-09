@@ -1,4 +1,6 @@
-// r10-tourist round 2: the cryptid museum filled wall to wall, and the gift shop's big pieces.
+// r10-tourist round 2: the curios filled wall to wall, and the gift shop's big pieces.
+// r11-toys: no mini museum room any more (the owner): a real park visitor centre / roadside stop. The curios hang on the
+// walls, sit in the two wall cases, on the bone shelf and the hodag's ledge, and on / behind the information counter.
 // Everything here is placed in the annex's own frame (three: x right, y up from the ground under the annex, z toward
 // the front door; the Blender frame's (x, y, z) is three's (x, z, -y)). The pieces come from museum2.glb and
 // shop2.glb (tools/blender/tourist/museum2.py, shop2.py), the prints from the shared posters atlas (src/places/posters),
@@ -14,15 +16,11 @@ const FL = 0.3;
 const P = (text: string): Block => ({ t: 'p', text, hand: 'type' });
 const S = (text: string): Block => ({ t: 'small', text, hand: 'type' });
 const card = (title: string, fr: string, lines: string[]): Block[] => [
-  { t: 'h', text: title, hand: 'type' }, S(fr), { t: 'line' }, ...lines.map(P), { t: 'gap', h: 8 }, S('Kettle Lake Cryptid Museum · Musée des cryptides'),
+  { t: 'h', text: title, hand: 'type' }, S(fr), { t: 'line' }, ...lines.map(P), { t: 'gap', h: 8 }, S('Kettle Lake Tourist Centre · Centre d\'accueil du lac Kettle'),
 ];
 export const MUSEUM2: Record<string, { label: string; card: Block[] }> = {
-  skeleton: { label: 'Sasquatch skeleton (cast)', card: card('SASQUATCH SKELETON (CAST)', 'Squelette de sasquatch (moulage)', [
-    'Plaster cast after the bones the Grosnez Rod & Gun Club dug out of the Burned Hill gravel pit in August 1931. Standing height 2.35 m.',
-    'The bones went to Ottawa in a cream can on the night train in 1932 and were never heard of again. The Club kept the moulds.',
-    'Note the arms: they reach the knee. Note the feet: no arch at all. Note the iron stay: he leans when the door is open.']) },
   hodag: { label: 'Hodag (juvenile), mounted', card: card('HODAG (JUVENILE)', 'Hodag (jeune), naturalisé', [
-    'Shot near Rhinelander, Wisconsin, in 1893, or so the dealer said. Bought at the Grosnez county fair in 1951 for eleven dollars and a canoe.',
+    'Shot near Rhinelander, Wisconsin, in 1893, or so the dealer said. Bought at the Grosnez county fair in 1951 for eleven dollars and a canoe. It has been on that ledge ever since.',
     'Horns of a bull, the grin of a dog, a back of spines, and it smells of smoke when the weather turns.',
     'The warden says the ones on the reserve are bigger. The warden says a lot of things.']) },
   map: { label: 'Sightings map, 1885 to today', card: card('SIGHTINGS · OBSERVATIONS', 'Carte des observations, 1885 –', [
@@ -39,7 +37,8 @@ export const MUSEUM2: Record<string, { label: string; card: Block[] }> = {
     'The Rod & Gun Club\'s 1950s expedition kit: a box camera with one exposure left, three reels of 8 mm film nobody has been able to develop, and sample vials.',
     'The vials are labelled HAIR, SCAT, BARK and, in a different hand, DO NOT.']) },
   skull: { label: 'Skull, plaster cast', card: card('SKULL (CAST)', 'Crâne (moulage)', [
-    'Cast from the skull of the 1931 skeleton before it went to Ottawa. The crest on top is real. The grin, we are told, is also real.']) },
+    'Cast from the skull the Rod & Gun Club dug out of the Burned Hill gravel pit in 1931, before the bones went to Ottawa in a cream can and were never heard of again.',
+    'The crest on top is real. The grin, we are told, is also real. Please do not put your fingers in the eyes.']) },
   jars: { label: 'Specimen jars', card: card('SPECIMEN JARS', 'Bocaux de spécimens', [
     'A squonk\'s tears (evaporated), an agropelter\'s branch, a gumberoo\'s tooth. Donated by a man from Bangor, Maine, 1966, in exchange for a coffee.']) },
 };
@@ -49,20 +48,19 @@ const WALL = {
   left: (z: number, y: number) => ({ p: new THREE.Vector3(-3.04, FL + y, z), ry: Math.PI / 2 }),
   right: (z: number, y: number) => ({ p: new THREE.Vector3(3.04, FL + y, z), ry: -Math.PI / 2 }),
   back: (x: number, y: number) => ({ p: new THREE.Vector3(x, FL + y, -3.84), ry: 0 }),
-  partM: (x: number, y: number) => ({ p: new THREE.Vector3(x, FL + y, -0.285), ry: Math.PI }),
-  partS: (x: number, y: number) => ({ p: new THREE.Vector3(x, FL + y, -0.115), ry: 0 }),
   front: (x: number, y: number) => ({ p: new THREE.Vector3(x, FL + y, 3.84), ry: Math.PI }),
 };
 type Wall = keyof typeof WALL;
 // framed public-domain prints, wall to wall: [key, wall, along, height above the floor, print width]
 const PRINTS: [string, Wall, number, number, number][] = [
-  ['ph_bear_1916', 'left', -0.78, 1.95, 0.36], ['clip_wildman_1907', 'left', -2.3, 1.95, 0.15], ['pr_moose_wolves', 'left', -3.0, 2.0, 0.62],
-  ['clip_hairyman_1885', 'left', -3.62, 1.95, 0.13],
-  ['wpa_dontkill', 'back', -2.6, 2.0, 0.4], ['pr_loon_stereo', 'back', -1.75, 1.6, 0.34], ['wpa_protect', 'back', -0.95, 1.92, 0.38],
-  ['fl_moose', 'back', 0.95, 2.25, 0.28], ['forge_cal', 'back', 0.95, 1.62, 0.24],
-  ['pr_brook_trout', 'right', -0.72, 1.95, 0.5], ['wpa_gamecrop', 'right', -3.3, 1.72, 0.4],
-  ['st_map', 'partM', 1.45, 2.08, 0.72], ['st_poster_a', 'partM', 2.5, 1.8, 0.42],
-  ['kettle_cal', 'partS', -1.15, 1.75, 0.27], ['fl_fireposter', 'front', 2.68, 1.6, 0.3], ['fl_faded', 'right', 0.55, 1.9, 0.26],
+  // left wall: over case A, over the bone shelf (the photo is between them), the front corner
+  ['ph_bear_1916', 'left', -0.78, 1.95, 0.36], ['clip_wildman_1907', 'left', -2.3, 1.95, 0.15], ['clip_hairyman_1885', 'left', -3.62, 1.95, 0.13],
+  // back wall, behind the counter: round the sightings map, the moose and the VHS cart
+  ['kettle_cal', 'back', -0.6, 1.62, 0.27], ['fl_fireposter', 'back', -0.6, 2.25, 0.3], ['fl_moose', 'back', 0.95, 2.42, 0.28], ['forge_cal', 'back', 0.95, 1.92, 0.24],
+  // right wall: over case C, by the blind boxes, under the hodag
+  ['pr_brook_trout', 'right', -0.72, 1.95, 0.5], ['fl_faded', 'right', 0.55, 1.9, 0.26], ['wpa_gamecrop', 'right', -3.25, 1.5, 0.4],
+  // front wall: beside the display window, by the door
+  ['pr_moose_wolves', 'front', -2.65, 2.0, 0.62], ['wpa_protect', 'front', 2.62, 2.15, 0.34],
 ];
 
 interface Ctx {
@@ -88,13 +86,12 @@ function put(root: THREE.Object3D, names: string[], parent: THREE.Object3D, p: T
 
 const seeThrough = (o: THREE.Object3D) => o.traverse((m) => { if ((m as THREE.Mesh).isMesh) m.raycast = () => { /* the ray reads through glass */ }; });
 
-/** the museum: pedestals, skeleton, the hodag diorama, the TV, the map, the trapper's wall, the cases filled */
+/** the curios: the hodag on its ledge, the TV cart, the map, the trapper's rail, the cases, the bone shelf, the counter */
 export function fillMuseum(c: Ctx): { update: (dt: number) => void } {
   const { annex, box, at, read } = c;
-  // colliders for the new floor pieces
-  box(2.5, FL + 1.2, -2.6, 0.45, 1.2, 0.375);
-  box(-1.6, FL + 0.71, -0.645, 0.725, 0.71, 0.375);
-  box(1.45, FL + 0.65, -0.56, 0.3, 0.65, 0.24);
+  // colliders: the information counter (annex.py: x -3.05..0.5, Blender y 2.24..2.86), the VHS cart
+  box(-1.275, FL + 0.49, -2.55, 1.775, 0.49, 0.31);
+  { const tv = at('tv'); box(tv.x, FL + 0.8, tv.z, 0.33, 0.8, 0.26, 0.2); }
   const ex = (o: THREE.Object3D | undefined, id: string, reach = 2.6) => {
     if (!o) return;
     const e = MUSEUM2[id];
@@ -102,17 +99,11 @@ export function fillMuseum(c: Ctx): { update: (dt: number) => void } {
   };
   let screen: THREE.MeshBasicMaterial | null = null;
   void loadTourist('museum2').then((m) => {
-    const B = (x: number, y: number, z = 0) => new THREE.Vector3(x, FL + z, -y); // Blender plan -> annex frame
-    put(m, ['m2_pedestal_c'], annex, B(-0.3, 2.1), 0);
-    put(m, ['m2_pedestal_v'], annex, B(1.55, 3.15), 0);
-    put(m, ['m2_pedestal_k'], annex, B(2.6, 3.4), 0);
-    const [sk] = put(m, ['m2_skeleton', 'm2_skeleton_lab'], annex, B(2.5, 2.6), 0);
-    ex(sk, 'skeleton', 3);
-    const dio = put(m, ['m2_diorama', 'm2_diorama_back', 'm2_hodag', 'm2_diorama_glass', 'm2_diorama_lab'], annex, B(-1.6, 0.645), Math.PI);
-    for (const o of dio) if (o.name === 'm2_diorama_glass') seeThrough(o);
-    for (const o of dio) if (o.name !== 'm2_diorama_glass') ex(o, 'hodag');
-    for (const o of put(m, ['m2_map', 'm2_map_print', 'm2_map_lab'], annex, new THREE.Vector3(-1.6, FL + 2.05, -0.285), Math.PI)) ex(o, 'map');
-    const tv = put(m, ['m2_tv', 'm2_tv_screen', 'm2_tv_lab'], annex, B(1.45, 0.56), Math.PI);
+    // the hodag on its ledge high on the right wall (it stood in a diorama box: its feet were 0.805 up)
+    const h = at('hodag');
+    for (const o of put(m, ['m2_hodag'], annex, h.clone().add(new THREE.Vector3(0, -0.805 + 0.002, 0)), -Math.PI / 2)) ex(o, 'hodag', 3.2);
+    for (const o of put(m, ['m2_map', 'm2_map_print', 'm2_map_lab'], annex, at('map'), 0)) ex(o, 'map', 3);
+    const tv = put(m, ['m2_tv', 'm2_tv_screen', 'm2_tv_lab'], annex, at('tv'), 0.2);
     for (const o of tv) ex(o, 'tv');
     for (const o of put(m, ['m2_trapper'], annex, new THREE.Vector3(2.0, FL, -3.84), 0)) ex(o, 'trapper');
     // the VHS loop on the screen: 24 frames, 6 x 4, a little over 8 fps, the deck's own flicker
@@ -126,18 +117,18 @@ export function fillMuseum(c: Ctx): { update: (dt: number) => void } {
       screen = new THREE.MeshBasicMaterial({ name: 'tourist_tv', map: tex, toneMapped: false, color: 0xd8d8d8 });
       scr.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).material = screen!; });
     }
-    // the cases, full: the field kit with the casts, the skull and the jars with the bones
+    // the field kit in case A with the casts; the skull on the counter; the specimen jars on the bone shelf
     const small = (name: string, id: string, p: THREE.Vector3, ry: number) => { const [o] = put(m, [name], annex, p, ry); ex(o, id, 2.4); };
     small('m2_camera', 'small', at('case_a', 0.02, 0, 0.62), Math.PI / 2 + 0.3);
     small('m2_reels', 'small', at('case_a', 0.0, 0, -0.64), Math.PI / 2);
     small('m2_vials', 'small', at('case_a', 0.06, 0, 0.0), Math.PI / 2);
-    small('m2_skull', 'skull', at('case_b', 0.03, 0, 0.5), Math.PI / 2 - 0.35);
-    small('m2_jars', 'jars', at('case_b', 0.05, 0, -0.58), Math.PI / 2);
+    small('m2_skull', 'skull', at('skull', 0, 0.002, 0), 0.35);
+    small('m2_jars', 'jars', at('bones', 0.02, 0.002, -0.53), Math.PI / 2);
   });
-  // the CC0 antiques that fill the rest: a tape measure by the casts, binoculars with Ovila's kit, a suitcase by the TV
+  // the CC0 antiques that fill the rest: a tape measure by the casts, binoculars with Ovila's kit, a suitcase by the VHS cart
   for (const [id, p, ry, rx] of [
     ['measuring_tape_01', at('case_a', -0.1, 0, 0.0), 0.5, 0], ['binoculars', at('case_c', 0.0, 0, 0.7), 1.1, 0],
-    ['vintage_suitcase', new THREE.Vector3(2.15, FL + 0.12, -0.55), 0.3, -Math.PI / 2],
+    ['vintage_suitcase', new THREE.Vector3(1.62, FL + 0.12, -3.45), 0.1, -Math.PI / 2],
   ] as [string, THREE.Vector3, number, number][]) {
     void loadProp(id).then((o) => { o.position.copy(p); o.rotation.set(rx, ry, 0, 'YXZ'); annex.add(o); }).catch(() => { /* optional */ });
   }
@@ -169,13 +160,13 @@ export function fillMuseum(c: Ctx): { update: (dt: number) => void } {
 /** the gift shop's big pieces: the T-shirt wall, the patch board, the moose, the candy jar, the plush bin */
 export function fillShop(c: Ctx, s2: THREE.Object3D): void {
   const { annex, box } = c;
-  // the T-shirt wall on the partition beside the museum door (clear of the door post and the blind-box counter),
-  // the patch board between the front door and the display window
-  box(1.86, FL + 1.25, 0.06, 0.74, 0.9, 0.18);
+  // the T-shirt wall on the right wall by the front corner (r11-toys: the partition is gone), the patch board between
+  // the front door and the display window, the moose over the information counter
+  box(3.04 - 0.19, FL + 1.4, 2.95, 0.19, 0.95, 0.8);
   box(-1.6, FL + 0.27, 1.3, 0.31, 0.27, 0.31);
-  for (const o of put(s2, ['s2_rack', 's2_rack_prints'], annex, new THREE.Vector3(1.86, FL, -0.115), 0)) o.scale.setScalar(0.92);
+  for (const o of put(s2, ['s2_rack', 's2_rack_prints'], annex, new THREE.Vector3(3.04, FL, 2.95), -Math.PI / 2)) o.scale.setScalar(0.92);
   put(s2, ['s2_patches', 's2_patch_faces'], annex, new THREE.Vector3(0.42, FL + 0.95, 3.84), Math.PI);
-  put(s2, ['s2_moose', 's2_moose_mount'], annex, new THREE.Vector3(3.04, FL + 2.02, 2.75), -Math.PI / 2);
+  put(s2, ['s2_moose', 's2_moose_mount'], annex, c.at('moose'), 0);
   put(s2, ['s2_candy', 's2_candy_label'], annex, new THREE.Vector3(-1.72, FL + 0.962, 3.0), Math.PI);
   put(s2, ['s2_bin', 's2_bin_card'], annex, new THREE.Vector3(-1.6, FL, 1.3), Math.PI - 0.5);
   const read = (lines: string) => () => c.read([{ t: 'p', text: lines, hand: 'type' }], 811);

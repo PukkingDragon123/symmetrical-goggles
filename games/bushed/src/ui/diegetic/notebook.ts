@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { crunchMaterial } from '../../gfx/crunch';
 import { UI_FACES, uiPrefs } from '../type';
 import { INK, INK_2, RED, PENCIL, Wob, face, paper, ink, inkWrap, hand, box, ring, pencilSlider, strike } from './ink';
+import { pixelText } from '../pixfont'; // r11-fonts
 import { PAL, Rnd, pxCanvas, pxText, pxWrap, pxWidth, pxLine, pxRect, pxBox, pxRing, pxSlider, pxPaper, crisp, nearest } from './pixink'; // r9-story
 
 export type NoteTab = 'notes' | 'settings' | 'keys' | 'leave';
@@ -475,7 +476,7 @@ export class FieldNotebook {
       const cur = this.host.get('face');
       UI_FACES.forEach((f, i) => {
         const col = i % 2, x = HW + 80 + col * 262, y2 = ry + Math.floor(i / 2) * 52;
-        g.save(); g.font = `500 ${Math.round(31 * f.k)}px '${f.id}', Georgia, serif`;
+        g.save(); g.font = `500 ${Math.round(31 * f.k)}px '${f.id}', monospace`; // r11-fonts: (the pre-r9 painter; unused)
         const w = Math.min(232, g.measureText(f.name).width);
         g.fillStyle = f.id === cur ? INK : INK_2; g.fillText(f.name, x, y2, 232); g.restore();
         if (f.id === cur) ring(g, x + w / 2, y2 - 10, w / 2 + 12, 22, i + 2);
@@ -617,13 +618,7 @@ export class FieldNotebook {
         const col = i % 2, x = R0 + 4 + col * 92, y2 = ry + Math.floor(i / 2) * 18;
         let w: number;
         if (f.id === 'Alagard UI') w = pxText(g, f.name, x, y2, { color: f.id === cur ? PAL.ink : PAL.ink2, max: 84 });
-        else {
-          // each name in its own face, then made hard (crisp)
-          g.save(); g.font = `${Math.round(15 * f.k)}px '${f.id}', Georgia, serif`; g.fillStyle = f.id === cur ? PAL.ink : PAL.ink2;
-          let t = f.name; while (t.length > 3 && g.measureText(t).width > 84) t = t.slice(0, -1);
-          if (t !== f.name) t = t.trimEnd() + '.';
-          w = Math.round(g.measureText(t).width); g.fillText(t, x, y2); g.restore();
-        }
+        else w = pixelText(g, f.name, x, y2, { face: f.pix, s: f.em < 12 ? 2 : 1, color: f.id === cur ? PAL.ink : PAL.ink2, maxW: 84 }).w; // r11-fonts: each name in its own pixel face
         if (f.id === cur) pxRing(g, x + w / 2, y2 - 5, w / 2 + 4, 8, PAL.red, i + 2);
         else if (isHover('face', f.id)) pxLine(g, x, y2 + 3, x + w, y2 + 3, PAL.red2);
         reg(x - 3, y2 - 13, w + 6, 17, { kind: 'pick', key: 'face', value: f.id });

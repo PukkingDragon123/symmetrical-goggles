@@ -41,6 +41,19 @@ export const SPOTS = {
   // r7-opening: Grosnez, the little town at the west end of the highway where the game starts (src/places/town).
   // Main Street runs north from the highway along x = town.x; the town pad is flat at the highway's height.
   town: { x: -664, z: -650, r: 58, rot: 0 } as Spot,
+  // r11-world: the reserve's own places (src/world/reserve). Lac des Brumes, Nessie's lake west of the cabin road: its
+  // boat launch, campground and lookout; the park gate and ranger station where the cabin road enters the reserve; the
+  // fire tower on the ridge west of the gate; homes along the highway; the Motel du Huard and the dump.
+  brumes: { x: -500, z: -220, r: 140 } as Spot,
+  gate: { x: -248, z: -472, r: 14 } as Spot,
+  ranger: { x: -226, z: -482, r: 11 } as Spot,
+  tower: { x: -293, z: -444, r: 7 } as Spot,
+  motel: { x: -150, z: -571, r: 20, rot: Math.PI } as Spot,
+  dump: { x: 186, z: -708, r: 24 } as Spot,
+  homeMarcel: { x: -576, z: -563, r: 11, rot: Math.PI } as Spot,
+  homeLucien: { x: -521, z: -622, r: 11, rot: 0 } as Spot,
+  homeHollis: { x: -456, z: -557, r: 11, rot: Math.PI } as Spot,
+  homeGagnon: { x: -392, z: -611, r: 11, rot: 0 } as Spot,
 };
 
 /** road centrelines (control points, Catmull-Rom smoothed). w = half width of the driving surface */
@@ -68,6 +81,8 @@ const ROAD_CTRL: { id: string; w: number; pts: [number, number][] }[] = [
 ];
 
 interface RoadSample { x: number; z: number; t: number; road: number; h: number; dx: number; dz: number }
+/** r11-world: Lac des Brumes' boat launch: the waterline at the end of the Brumes road (rot: facing out over the lake) */
+export const BRUMES_LAUNCH: Spot = { x: 0, z: 0, r: 8, rot: 0 };
 export interface RoadPoly { id: string; w: number; pts: { x: number; z: number; h: number }[] }
 
 const noise = new Noise(WORLD.seed);
@@ -83,6 +98,18 @@ function lakeDepth(x: number, z: number): number {
   const d = Math.sqrt(dx * dx + dz * dz) / rr;
   return d >= 1.25 ? 0 : (1 - smoothstep(0.55, 1.25, d));
 }
+/** r11-world: Lac des Brumes: long north-west to south-east, a rocky point on its east shore (the lookout) */
+export function brumesRadius(a: number): number {
+  const L = SPOTS.brumes;
+  return L.r * (1 + 0.24 * Math.sin(a * 2 + 0.9) + 0.09 * Math.sin(a * 5 + 2.2) + 0.1 * noiseB.n2(Math.cos(a) * 1.7 + 4, Math.sin(a) * 1.7));
+}
+function brumesDepth(x: number, z: number): number {
+  const L = SPOTS.brumes;
+  const dx = x - L.x, dz = z - L.z, R2 = dx * dx + dz * dz;
+  if (R2 > (L.r * 1.9) ** 2) return 0;
+  const d = Math.sqrt(R2) / brumesRadius(Math.atan2(dz, dx));
+  return d >= 1.25 ? 0 : (1 - smoothstep(0.5, 1.25, d));
+}
 
 function baseHeight(x: number, z: number): number {
   // broad rolling shield country with ridges
@@ -95,6 +122,9 @@ function baseHeight(x: number, z: number): number {
   // lake basin
   const ld = lakeDepth(x, z);
   if (ld > 0) h = lerp(h, WORLD.waterY - 6, smoothstep(0, 1, ld));
+  // r11-world: Lac des Brumes, deeper (8 m), the far bank steep
+  const bd = brumesDepth(x, z);
+  if (bd > 0) h = lerp(h, WORLD.waterY - 8, smoothstep(0, 1, bd));
   // the hollow is a damp low valley
   const hd = Math.hypot(x - SPOTS.hollow.x, z - SPOTS.hollow.z) / SPOTS.hollow.r;
   h -= 7 * (1 - smoothstep(0.2, 1.1, hd));
@@ -119,6 +149,25 @@ function catmull(p: [number, number][], seg: number): [number, number][] {
   return out;
 }
 
+// r11-world: the reserve's roads, added before the roads are built (they need the terrain): the gravel road from the
+// cabin road west to Lac des Brumes' boat launch, the campground lane, the fire tower trail, and the dump road
+(function reserveRoads() {
+  const L = SPOTS.brumes;
+  // the boat launch: where the east shore is, along the ray from the lake toward the junction
+  const a = Math.atan2(-292 - L.z, -232 - L.x);
+  let r = L.r * 0.5;
+  while (r < L.r * 2 && baseHeight(L.x + Math.cos(a) * r, L.z + Math.sin(a) * r) < WORLD.waterY + 1.4) r += 1;
+  const lx = L.x + Math.cos(a) * (r + 4), lz = L.z + Math.sin(a) * (r + 4);
+  BRUMES_LAUNCH.x = L.x + Math.cos(a) * r; BRUMES_LAUNCH.z = L.z + Math.sin(a) * r; BRUMES_LAUNCH.rot = Math.atan2(-Math.cos(a), -Math.sin(a));
+  // (the road runs on past the bank, 7 m into the water: the launch ramp)
+  const wx = L.x + Math.cos(a) * (r - 7), wz = L.z + Math.sin(a) * (r - 7);
+  ROAD_CTRL.push({ id: 'brumes_road', w: 2.4, pts: [[-205, -322], [-226, -312], [-252, -302], [(-252 + lx) / 2, (-302 + lz) / 2 - 6], [lx, lz], [wx, wz]] });
+  const mx = (-252 + lx) / 2, mz = (-302 + lz) / 2 - 6;
+  ROAD_CTRL.push({ id: 'camp_lane', w: 1.6, pts: [[mx - 2, mz - 2], [mx + 4, mz - 22], [mx - 10, mz - 42], [mx - 34, mz - 48], [mx - 52, mz - 36]] });
+  ROAD_CTRL.push({ id: 'tower_trail', w: 0.9, pts: [[-240, -446], [-256, -449], [-272, -446], [-285, -444]] });
+  ROAD_CTRL.push({ id: 'dump_road', w: 2.2, pts: [[176, -645], [178, -664], [183, -684], [186, -700]] });
+})();
+
 export const ROADS: RoadPoly[] = [];
 const ROAD_CELL = 32;
 const roadGrid = new Map<number, RoadSample[]>();
@@ -139,6 +188,15 @@ const gkey = (cx: number, cz: number) => (cx + 512) * 4096 + (cz + 512);
     }
     // keep roads above the water line
     hs = hs.map((h) => Math.max(h, WORLD.waterY + 1.2));
+    // r11-world: the Brumes road runs down its last 40 m into the lake: the boat launch ramp
+    if (rc.id === 'brumes_road') {
+      let acc = 0;
+      for (let i = hs.length - 1; i > 0 && acc < 40; i--) {
+        const k = 1 - acc / 40;
+        hs[i] = lerp(hs[i], WORLD.waterY - 0.8 + acc * 0.06, smoothstep(0, 1, k));
+        acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      }
+    }
     const poly: RoadPoly = { id: rc.id, w: rc.w, pts: pts.map(([x, z], i) => ({ x, z, h: hs[i] })) };
     ROADS.push(poly);
     let acc = 0;
@@ -226,6 +284,70 @@ for (const p of PADS) p.h = Math.max(baseHeight(p.x, p.z), WORLD.waterY + 1.5);
   TOWN_PAD.h = padH;
   PADS.push(TOWN_PAD);
 }
+// r11-world: the reserve's level ground. Pads beside a road take the road's height (no step where the lot meets the
+// road); the rest keep the ground's own height at their centre. Campsites go along the campground lane, alternating
+// sides; Esko's cabin is on dry ground above the north-west shore of Lac des Brumes.
+/** the campground's numbered sites (x, z, facing the lane), the comfort station, Esko's cabin */
+export const CAMP_SITES: { n: number; x: number; z: number; rot: number }[] = [];
+export const RESERVE_SPOTS = { comfort: { x: 0, z: 0, r: 6, rot: 0 } as Spot, esko: { x: 0, z: 0, r: 7, rot: 0 } as Spot, parking: { x: 0, z: 0, r: 9, rot: 0 } as Spot };
+{
+  const roadPad = (x: number, z: number, r: number, fall: number, fx?: number, fz?: number): Pad => {
+    const ri = roadInfo(fx ?? x, fz ?? z);
+    const p: Pad = { x, z, r, fall, h: ri.road >= 0 ? ri.h : Math.max(baseHeight(x, z), WORLD.waterY + 1.5) };
+    PADS.push(p); return p;
+  };
+  const groundPad = (x: number, z: number, r: number, fall: number): Pad => {
+    const p: Pad = { x, z, r, fall, h: Math.max(baseHeight(x, z), WORLD.waterY + 1.5) };
+    PADS.push(p); return p;
+  };
+  const S = SPOTS;
+  roadPad(S.ranger.x, S.ranger.z, S.ranger.r, 10, S.ranger.x - 14, S.ranger.z + 4);
+  groundPad(S.tower.x, S.tower.z, S.tower.r, 9);
+  roadPad(S.motel.x, S.motel.z, S.motel.r, 14, S.motel.x, S.motel.z - 24);
+  const dr = ROADS.find((r) => r.id === 'dump_road')!;
+  roadPad(S.dump.x, S.dump.z, S.dump.r, 14, dr.pts[dr.pts.length - 1].x, dr.pts[dr.pts.length - 1].z);
+  for (const k of ['homeMarcel', 'homeLucien', 'homeHollis', 'homeGagnon'] as const) groundPad(S[k].x, S[k].z, S[k].r, 10);
+  // the launch's parking lot at the end of the Brumes road
+  // (beside the road 30 m up from the water, off to the side, level with the road there)
+  const br = ROADS.find((r) => r.id === 'brumes_road')!;
+  let bi = br.pts.length - 1;
+  for (let acc = 0; bi > 1 && acc < 30; bi--) acc += Math.hypot(br.pts[bi].x - br.pts[bi - 1].x, br.pts[bi].z - br.pts[bi - 1].z);
+  const e = br.pts[br.pts.length - 1], e2 = br.pts[bi], dl = Math.hypot(e.x - e2.x, e.z - e2.z) || 1;
+  const pk = roadPad(e2.x + ((e.z - e2.z) / dl) * 11, e2.z - ((e.x - e2.x) / dl) * 11, 8, 6, e2.x, e2.z);
+  Object.assign(RESERVE_SPOTS.parking, { x: pk.x, z: pk.z, rot: Math.atan2(e.x - e2.x, e.z - e2.z) });
+  // campsites: every ~17 m along the lane, 8 m off it, alternating sides
+  const lane = ROADS.find((r) => r.id === 'camp_lane')!;
+  let acc = 0, next = 14, n = 1, side = 1;
+  for (let i = 1; i < lane.pts.length && n <= 8; i++) {
+    const a = lane.pts[i - 1], b = lane.pts[i], l = Math.hypot(b.x - a.x, b.z - a.z);
+    acc += l;
+    if (acc < next) continue;
+    next += 9;
+    const dx = (b.x - a.x) / l, dz = (b.z - a.z) / l;
+    const x = b.x - dz * 8 * side, z = b.z + dx * 8 * side;
+    if (baseHeight(x, z) < WORLD.waterY + 1.2) { side = -side; continue; }
+    CAMP_SITES.push({ n, x, z, rot: Math.atan2(b.x - x, b.z - z) });
+    groundPad(x, z, 3.8, 5);
+    n++; side = -side;
+  }
+  // the comfort station: beside the lane's mouth, away from the road
+  {
+    const a = lane.pts[2], b = lane.pts[8], l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+    const x = a.x + ((b.z - a.z) / l) * 9, z = a.z - ((b.x - a.x) / l) * 9;
+    Object.assign(RESERVE_SPOTS.comfort, { x, z, rot: Math.atan2(a.x - x, a.z - z) });
+    groundPad(x, z, 5, 6);
+  }
+  // Esko's trapper cabin: north-west shore, a few metres above the water
+  {
+    const L = S.brumes, a = Math.atan2(-0.8, -0.6);
+    let r = L.r * 0.6;
+    while (r < L.r * 2.2 && baseHeight(L.x + Math.cos(a) * r, L.z + Math.sin(a) * r) < WORLD.waterY + 3.5) r += 1;
+    r += 10;
+    const x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r;
+    Object.assign(RESERVE_SPOTS.esko, { x, z, rot: Math.atan2(L.x - x, L.z - z) });
+    groundPad(x, z, 6, 7);
+  }
+}
 /** 1 inside Grosnez (no highway ditches), 0 outside */
 function townK(x: number, z: number): number {
   return 1 - smoothstep(TOWN_PAD.r - 6, TOWN_PAD.r + 14, Math.hypot(x - TOWN_PAD.x, (z - TOWN_PAD.z) * 0.8));
@@ -240,7 +362,7 @@ export function heightAt(x: number, z: number): number {
   }
   const r = roadInfo(x, z);
   // only real roads are graded; trails follow the ground
-  if (r.road >= 0 && (r.id === 'highway' || r.id === 'cabin_road')) {
+  if (r.road >= 0 && (r.id === 'highway' || r.id === 'cabin_road' || r.id === 'brumes_road' || r.id === 'camp_lane' || r.id === 'dump_road')) { // r11-world: the reserve's gravel roads are graded too
     const shoulder = r.w + 7;
     if (r.d < shoulder) {
       // slight crown on the road surface, ditches just past the shoulder

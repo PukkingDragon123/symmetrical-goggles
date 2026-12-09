@@ -10,6 +10,32 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageOps
 
 SS = 2  # supersampling of the working canvas
 HERE = os.path.dirname(os.path.abspath(__file__))
+# r11-fonts: every word on the packaging is set in the game's pixel faces (src/places/tools/print/pixtype.py):
+# the sources.json vector fonts only say which pixel face stands in (PK_FACE). A font pixel is a whole texel of the
+# shipped 2048 atlas (G working px, the 4096 master being halved), aligned to that texel grid; type too small for
+# that falls back to one 4096-master pixel (fine print, which reads as grey texture in game anyway).
+# PACK_PIXEL=0 brings the vector type back.
+import sys
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools', 'print'))
+import pixtype as PT  # noqa: E402
+PIXEL = os.environ.get('PACK_PIXEL', '1') != '0'
+G = 2 * SS  # working px per texel of pack_2k.jpg
+PK_FACE = {
+    'playfair': 'display', 'playfair_sc': 'display', 'fell': 'display', 'fell_sc': 'display', 'fell_pica': 'display',
+    'oldstd': 'display', 'oldstd_b': 'display', 'cinzel': 'display',
+    'playfair_i': 'hand', 'oldstd_i': 'hand', 'crimson_i': 'hand',  # the italics: Tiny5 Italic
+    'crimson': 'body', 'crimson_b': 'body', 'inter': 'body', 'narrow': 'body', 'condensed': 'body', 'arvo': 'body',
+    'courier': 'body', 'typewriter': 'body', 'mono': 'body',
+    'abril': 'big', 'rye': 'big', 'sancreek': 'big', 'ewert': 'big', 'vast': 'big', 'bevan': 'big', 'alfa': 'big',
+    'graduate': 'big', 'oswald': 'big', 'bebas': 'big', 'fjalla': 'big', 'archivo_black': 'big', 'blackops': 'big',
+    'limelight': 'big', 'patua': 'big',
+    'stencil': 'label',
+    'hand': 'hand', 'caveat': 'hand',  # markers and pencil
+    'yesteryear': 'script', 'lobster': 'script', 'pacifico': 'script', 'vibes': 'script', 'kaushan': 'script',  # brand scripts
+}
+PK_CHAIN = {'display': ['display', 'body', 'label', 'small'], 'big': ['big', 'body', 'small'], 'body': ['body', 'small'],
+            'hand': ['hand', 'display', 'small'], 'script': ['display', 'hand', 'small'], 'label': ['label', 'body', 'small'],
+            'small': ['small']}  # script: Alagard while it fits, Tiny5 Italic below (Tiny5 gets ambiguous large)
 CACHE = os.path.expanduser('~/.cache/bushed-packaging')
 UA = 'Mozilla/5.0 (X11; Linux x86_64) bushed-packaging/1.0'
 SOURCES = json.load(open(os.path.join(HERE, 'sources.json')))
@@ -197,6 +223,112 @@ class Canvas:
             else:
                 self.rect(x, y + h * i / n, w, h / n + 0.02, fill=c, ink=ink)
 
+    # ---- pixel type (r11-fonts)
+    def _vecw(self, s, fkey, size_mm, tracking=0.0):
+        """the line's width (working px) in the vector face the design was drawn with, or None"""
+        try:
+            f = font(fkey, self.p(size_mm))
+            return f.getlength(s) + self.p(tracking) * max(0, len(s) - 1)
+        except Exception:
+            return None
+
+    def _pick(self, s, fkey, size_mm, tracking=0.0, maxw=None, squash=1.0, vec=True):
+        """(face, unit, limit): the pixel face standing in for a vector key at a size, working px per font pixel, and
+        the widest the line may print (working px). Candidates are whole 2048-atlas texels per font pixel, the biggest
+        first (a face's cap at most a third over the design's), down the face's chain (display -> body -> label ->
+        small, big -> body -> small...), until the line fits maxw (mm) and the design's own vector line (so the
+        layout holds: +30 %); at 2 texels or more a font pixel may lose a texel column (squeezed up to 15 %, never the italic). Type too small
+        for a texel falls back to one 4096-master pixel per font pixel."""
+        face = PK_FACE.get(fkey.partition(':')[0], PT.face_for(fkey))
+        cap_t = self.p(size_mm) * 0.7 / G  # the design's cap height in 2048 texels
+        if face == 'hand' and cap_t / 5 >= 2.6:
+            face = 'display'  # big script words: Tiny5 gets ambiguous that large, Alagard carries the flourish
+        chain = PK_CHAIN[face]
+        cands = []
+        for i, f in enumerate(chain):
+            x = cap_t / PT.FACES[f][2]
+            for k in range(1, (int(x + 0.4) if x >= 0.75 else 0) + 1):
+                cands.append((PT.FACES[f][2] * k, -i, f, k))
+        cands = [(f, k * G, k) for _, _, f, k in sorted(cands, reverse=True)] + [(chain[-1], SS, 0)]
+        lim = self.p(maxw) if maxw is not None else None
+        vw = self._vecw(s, fkey, size_mm, tracking) if vec and not getattr(self, '_para_line', False) else None
+        if vw:
+            lim = min(lim, vw * squash * 1.3) if lim else vw * squash * 1.3
+        if lim is None:
+            return cands[0][:2] + (None,)
+        for f, u, k in cands:
+            tr = int(round(self.p(tracking) / u)) if tracking else 0
+            sq = k >= 2 and f != 'hand'  # squeezing an italic's texel columns breaks its slant
+            w = PT.width(s, f, u, tr) * (squash if sq else 1.0)
+            if w <= lim or (sq and w * 0.85 <= lim):
+                return f, u, lim
+        return cands[-1][:2] + (lim,)
+
+    def _pmask(self, s, fkey, size_mm, tracking=0.0, maxw=None, squash=1.0):
+        """the line as a hard mask in working px: (mask, face, unit, pen-start x, baseline y, advance)"""
+        face, unit, lim = self._pick(s, fkey, size_mm, tracking, maxw, squash)
+        k = unit // G if unit % G == 0 else 0
+        tr = int(round(self.p(tracking) / unit)) if tracking else 0
+        m = PT.mask(s, face, 1, tr)
+        a, ox, base, adv = m.im, m.ox * unit, m.base * unit, m.adv * unit
+        a = a.resize((a.width * unit, a.height * unit), Image.NEAREST)
+        sx = squash if k >= 2 and face != 'hand' else 1.0  # a 1-texel font pixel is never squeezed by design (its stems would go)
+        if lim is not None and adv * sx > lim:
+            sx = lim / adv
+        if sx < 0.999:  # condense by dropping whole columns (texels at 2+ texels a font pixel, else font pixels)
+            c = G if k >= 2 else unit
+            t = a.resize((a.width // c, a.height // c), Image.NEAREST)
+            t = t.resize((max(1, int(round(t.width * sx))), t.height), Image.NEAREST)
+            a = t.resize((t.width * c, t.height * c), Image.NEAREST)
+            ox, adv = int(round(ox * sx / c)) * c, max(c, int(round(adv * sx / c)) * c)
+        return a, face, unit, ox, base, adv
+
+    def _ptext(self, x, y, s, fkey, size_mm, fill, anchor, tracking, maxw, ink, squash, stroke, stroke_fill, emboss, rot, shadow):
+        a, face, unit, ox, base, adv = self._pmask(s, fkey, size_mm, tracking, maxw, squash)
+        g = G if unit % G == 0 else SS
+        cap = PT.FACES[face][2] * unit
+        core = None
+        if stroke:
+            r = max(1, int(round(self.p(stroke) / unit))) * unit
+            big = Image.new('L', (a.width + 2 * r, a.height + 2 * r), 0)
+            big.paste(a, (r, r))
+            core = Image.new('L', big.size, 0)
+            core.paste(a, (r, r))
+            a = big.filter(ImageFilter.MaxFilter(2 * r + 1))
+            ox, base = ox + r, base + r
+        q = int(round((rot or 0) / 90.0)) % 4  # quarter turns only: a turned pixel stays a pixel
+        if q:
+            a = a.rotate(90 * q, expand=True, resample=Image.NEAREST)
+            if core is not None:
+                core = core.rotate(90 * q, expand=True, resample=Image.NEAREST)
+        px, py = self.pt(x, y)
+        ax = {'l': 0, 'm': 0.5, 'r': 1}[anchor[0]]
+        bb = a.getbbox() or (0, 0, a.width, a.height)
+        if q:
+            X = px - (bb[0] + (bb[2] - bb[0]) * ax)
+            Y = py - (bb[1] + (bb[3] - bb[1]) * {'t': 0, 'm': 0.5, 'b': 1, 's': 1}[anchor[1]])
+        else:
+            X = px - adv * ax - ox
+            Y = py - {'t': bb[1], 'm': base - cap / 2, 'b': bb[3], 's': base}[anchor[1]]
+        pos = (int(round(X / g)) * g, int(round(Y / g)) * g)
+        if shadow:
+            sc, sdx, sdy = shadow
+            dx = int(round(self.p(sdx) / unit)) * unit or (unit if sdx > 0 else -unit if sdx < 0 else 0)
+            dy = int(round(self.p(sdy) / unit)) * unit or (unit if sdy > 0 else -unit if sdy < 0 else 0)
+            self.col.paste(Image.new('RGB', a.size, hexc(sc)), (pos[0] + dx, pos[1] + dy), a)
+        if core is not None:
+            self.col.paste(Image.new('RGB', a.size, hexc(stroke_fill or '#000000')), pos, a)
+            self.col.paste(Image.new('RGB', core.size, hexc(fill)), pos, core)
+        else:
+            self.col.paste(Image.new('RGB', a.size, hexc(fill)), pos, a)
+        if ink is not None:
+            r_, m_ = self._inkmat(ink)
+            self.rough.paste(int(r_ * 255), pos, a)
+            self.metal.paste(int(m_ * 255), pos, a)
+            if emboss:
+                self.height.paste(int(128 + emboss * 120), pos, a)
+        return (a.width if q else adv) / self.s
+
     # ---- type
     def _textimg(self, s, fkey, size_mm, fill, tracking=0.0, stroke=0.0, stroke_fill=None):
         f = font(fkey, self.p(size_mm))
@@ -238,6 +370,8 @@ class Canvas:
         """text in mm; anchor like PIL ('mm', 'lm', 'rm', 'ls' ...): x/y are the anchor point; maxw condenses"""
         if not s:
             return 0
+        if PIXEL:  # r11-fonts
+            return self._ptext(x, y, s, fkey, size_mm, fill, anchor, tracking, maxw, ink, squash, stroke, stroke_fill, emboss, rot, shadow)
         im, core, base = self._textimg(s, fkey, size_mm, fill, tracking, stroke, stroke_fill)
         sx = squash
         if maxw is not None and im.width * sx > self.p(maxw):
@@ -278,17 +412,25 @@ class Canvas:
         return w / self.s
 
     def textw(self, s, fkey, size_mm, tracking=0.0):
+        if PIXEL:  # r11-fonts
+            return self._pmask(s, fkey, size_mm, tracking)[5] / self.s
         f = font(fkey, self.p(size_mm))
         return (f.getlength(s) + self.p(tracking) * (len(s) - 1)) / self.s
 
     def para(self, x, y, w, s, fkey, size_mm, fill='#000', lead=1.25, align='l', ink='ink'):
         """wrapped paragraph from the top-left; returns the height used (mm)"""
-        f = font(fkey, self.p(size_mm))
+        if PIXEL:  # r11-fonts: wrap on the pixel face's widths; never a pitch tighter than the pixel line
+            face, unit, _ = self._pick(s, fkey, size_mm, vec=False)
+            lw = lambda t: PT.width(t, face, unit)
+            lead = max(lead, (PT.FACES[face][2] + PT.FACES[face][4] + 1) * unit / self.p(size_mm))
+        else:
+            f = font(fkey, self.p(size_mm))
+            lw = f.getlength
         words = s.split(' ')
         lines, cur = [], ''
         for wd in words:
             t = (cur + ' ' + wd).strip()
-            if f.getlength(t) > self.p(w) and cur:
+            if lw(t) > self.p(w) and cur:
                 lines.append(cur)
                 cur = wd
             else:
@@ -299,12 +441,18 @@ class Canvas:
         for ln in lines:
             ax = {'l': 'l', 'c': 'm', 'r': 'r'}[align]
             xx = x if align == 'l' else (x + w / 2 if align == 'c' else x + w)
-            self.text(xx, yy, ln, fkey, size_mm, fill, anchor=ax + 't', ink=ink)
+            self._para_line = PIXEL  # r11-fonts: the paragraph's lines keep one face and size (wrapped to w already)
+            try:
+                self.text(xx, yy, ln, fkey, size_mm, fill, anchor=ax + 't', ink=ink, maxw=w if PIXEL else None)
+            finally:
+                self._para_line = False
             yy += size_mm * lead
         return yy - y
 
     def arc_text(self, cx, cy, r, s, fkey, size_mm, fill, start_deg=-90, tracking=0.0, inside=False, ink='ink'):
         """text along a circle centred on start_deg (degrees, 0 = +x, -90 = top), reading clockwise on top"""
+        if PIXEL:  # r11-fonts
+            return self._parc(cx, cy, r, s, fkey, size_mm, fill, start_deg, tracking, inside, ink)
         f = font(fkey, self.p(size_mm))
         widths = [f.getlength(ch) + self.p(tracking) for ch in s]
         total = sum(widths)
@@ -325,6 +473,31 @@ class Canvas:
                 rr, mm = self._inkmat(ink)
                 self.rough.paste(int(rr * 255), pos, g)
                 self.metal.paste(int(mm * 255), pos, g)
+            ang += sgn * wd / R
+
+    def _parc(self, cx, cy, r, s, fkey, size_mm, fill, start_deg, tracking, inside, ink):
+        """r11-fonts: pixel glyphs round a circle, each turned with nearest sampling (blocks stay hard-edged)"""
+        face, unit, _ = self._pick(s, fkey, size_mm, tracking)
+        tr = self.p(tracking)
+        glyphs = [PT.mask(ch, face, unit) for ch in s]
+        widths = [gm.adv + tr for gm in glyphs]
+        R = self.p(r)
+        sgn = -1 if inside else 1
+        ang = math.radians(start_deg) - sgn * (sum(widths) / R) / 2
+        cap = PT.FACES[face][2] * unit
+        for gm, wd in zip(glyphs, widths):
+            a = ang + sgn * (wd / 2) / R
+            if gm.im.getbbox():
+                gx, gy = cx * self.s + math.cos(a) * R, cy * self.s + math.sin(a) * R
+                g = gm.im.crop((gm.ox, gm.base - cap, gm.ox + gm.adv, gm.base + PT.FACES[face][4] * unit))
+                deg = -math.degrees(a) - 90 if not inside else -math.degrees(a) + 90
+                g = g.rotate(deg, resample=Image.NEAREST, expand=True)
+                pos = (int(gx - g.width / 2), int(gy - g.height / 2))
+                self.col.paste(Image.new('RGB', g.size, hexc(fill)), pos, g)
+                if ink is not None:
+                    rr, mm = self._inkmat(ink)
+                    self.rough.paste(int(rr * 255), pos, g)
+                    self.metal.paste(int(mm * 255), pos, g)
             ang += sgn * wd / R
 
     # ---- ornaments
@@ -552,15 +725,21 @@ class Canvas:
 
     def inkjet(self, x, y, s, size_mm, color='#1d1d2a', anchor='lt', rot=0.0):
         """a dot-matrix ink-jet code (best-before, lot): the text rasterised on a 7-row grid, one ink dot per cell"""
-        f = font('mono', 20)
-        w = int(f.getlength(s)) + 4
-        g = Image.new('L', (w, 22), 0)
-        ImageDraw.Draw(g).text((2, -1), s, font=f, fill=255)
-        bb = g.getbbox() or (0, 0, w, 22)
-        g = g.crop(bb)
-        rows = 7
-        cols = max(1, int(round(g.width * rows / max(1, g.height) * 0.8)))
-        a = np.asarray(g.resize((cols, rows), Image.BOX)) > 90
+        if PIXEL:  # r11-fonts: the dots are Micro 5's own pixels, one ink dot per font pixel
+            g = PT.mask(s, 'small').im
+            g = g.crop(g.getbbox() or (0, 0, g.width, g.height))
+            a = np.asarray(g) > 0
+            rows, cols = a.shape
+        else:
+            f = font('mono', 20)
+            w = int(f.getlength(s)) + 4
+            g = Image.new('L', (w, 22), 0)
+            ImageDraw.Draw(g).text((2, -1), s, font=f, fill=255)
+            bb = g.getbbox() or (0, 0, w, 22)
+            g = g.crop(bb)
+            rows = 7
+            cols = max(1, int(round(g.width * rows / max(1, g.height) * 0.8)))
+            a = np.asarray(g.resize((cols, rows), Image.BOX)) > 90
         dot = size_mm / rows
         W = cols * dot * 1.05
         x0 = x - (W if anchor[0] == 'r' else (W / 2 if anchor[0] == 'm' else 0))
@@ -576,9 +755,22 @@ class Canvas:
         S = Canvas(w, h, self.dpm, bg='#f7f4ea' if style == 'white' else '#f59a3a', sub='coated', seed=self.seed + 7)
         rc = '#c23a2a' if style == 'white' else '#7a2a10'
         S.rect(0.6, 0.6, w - 1.2, h - 1.2, outline=rc, width=0.35)
-        S.text(w / 2, h * 0.24, "PRUNEAU · MAGASIN GÉNÉRAL", 'narrow:600', h * 0.13, rc, maxw=w * 0.86)
-        S.text(w / 2, h * 0.62, price, 'oswald:700', h * 0.5, '#1a1410', maxw=w * 0.86)
+        if PIXEL:  # r11-fonts: the shop's name is too small for a texel of type: a red rule, and the price in pixels
+            S.rect(1.4, h * 0.2, w - 2.8, h * 0.1, fill=rc)
+            S.text(w / 2, h * 0.64, price, 'oswald:700', h * 0.5, '#1a1410', maxw=w * 0.86)
+        else:
+            S.text(w / 2, h * 0.24, "PRUNEAU · MAGASIN GÉNÉRAL", 'narrow:600', h * 0.13, rc, maxw=w * 0.86)
+            S.text(w / 2, h * 0.62, price, 'oswald:700', h * 0.5, '#1a1410', maxw=w * 0.86)
         im = S.render_rgba(round_mm=0.8)
+        if PIXEL and int(round(rot / 90.0)) % 4 == 0:  # r11-fonts: stuck on straight, on the texel grid, unscaled
+            ww, hh = im.width / self.s, im.height / self.s
+            pos = (int(round(self.p(cx - ww / 2) / G)) * G, int(round(self.p(cy - hh / 2) / G)) * G)
+            a = im.getchannel('A')
+            self.col.paste(im.convert('RGB'), pos, a)
+            self.rough.paste(int(0.6 * 255), pos, a)
+            self.metal.paste(0, pos, a)
+            self.height.paste(150, pos, a)
+            return
         if rot:
             im = im.rotate(rot, resample=Image.BICUBIC, expand=True)
         ww = w * im.width / S.W

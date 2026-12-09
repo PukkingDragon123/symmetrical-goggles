@@ -26,6 +26,7 @@ import { posterAt, posterCard } from '../posters'; // r10-posters
 import { ShelfStock } from '../packaging/shelf'; // r7-pack: real products in the cooler
 import { productSize } from '../products'; // r7-pack
 import { ensureCandyMats, jawbreaker, gumdrop, licorice, chocolateBar, CANDY_KEYS } from '../packaging/candy'; // r7-pack
+import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
 
 const sz = (k: string, ppm = 300): [number, number] => [PRINT_RECTS[k][2] / ppm, PRINT_RECTS[k][3] / ppm];
 const lUV = (k: string) => LABELS.uv(k);
@@ -757,11 +758,11 @@ function paperTex(): THREE.Texture { // r9-props: the newspaper (left half) and 
   const rnd = new Rand(919);
   g.fillStyle = '#b9b2a0'; g.fillRect(0, 0, 256, 320);
   g.fillStyle = '#2b2825'; g.textAlign = 'center';
-  g.font = 'bold 21px Georgia, serif'; g.fillText('The Northland Courier', 128, 30);
+  g.font = 'bold 21px Georgia, serif'; pxFill(g, 'The Northland Courier', 128, 30);
   g.fillRect(10, 36, 236, 2); g.fillRect(10, 52, 236, 1);
-  g.font = '9px Georgia, serif'; g.fillText('THURSDAY  ·  $1.25  ·  VOL. LXII  No. 31', 128, 47);
-  g.font = 'bold 17px Georgia, serif'; g.fillText('ICE OUT ON THE BIG LAKE', 128, 74);
-  g.font = 'bold 12px Georgia, serif'; g.fillText('Fire ban lifted for the long weekend', 128, 92);
+  g.font = '9px Georgia, serif'; pxFill(g, 'THURSDAY  ·  $1.25  ·  VOL. LXII  No. 31', 128, 47);
+  g.font = 'bold 17px Georgia, serif'; pxFill(g, 'ICE OUT ON THE BIG LAKE', 128, 74);
+  g.font = 'bold 12px Georgia, serif'; pxFill(g, 'Fire ban lifted for the long weekend', 128, 92);
   const ph = g.createLinearGradient(0, 100, 0, 180); ph.addColorStop(0, '#a19d93'); ph.addColorStop(1, '#67635b');
   g.fillStyle = ph; g.fillRect(12, 100, 130, 80);
   g.fillStyle = '#3f3c37';
@@ -770,7 +771,7 @@ function paperTex(): THREE.Texture { // r9-props: the newspaper (left half) and 
   g.fillStyle = '#4a4741';
   const col = (x0: number, y0: number, w: number, y1: number): void => { for (let y = y0; y < y1; y += 5) g.fillRect(x0, y, w - (rnd.next() < 0.12 ? rnd.range(10, w * 0.6) : 0), 3); };
   col(150, 100, 94, 248); col(12, 188, 64, 312); col(82, 188, 62, 312); col(150, 262, 94, 312);
-  g.fillStyle = '#2b2825'; g.font = 'bold 9px Georgia, serif'; g.textAlign = 'left'; g.fillText('Moose draw results', 150, 257);
+  g.fillStyle = '#2b2825'; g.font = 'bold 9px Georgia, serif'; g.textAlign = 'left'; pxFill(g, 'Moose draw results', 150, 257);
   const X = 256;
   g.fillStyle = '#b9a67c'; g.fillRect(X, 0, 256, 320);
   for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(120,90,40,${rnd.range(0.03, 0.08)})`; g.beginPath(); g.arc(X + rnd.range(0, 256), rnd.range(0, 320), rnd.range(8, 40), 0, 7); g.fill(); }
@@ -795,10 +796,10 @@ function paperTex(): THREE.Texture { // r9-props: the newspaper (left half) and 
   for (let x = X + 32; x < 512; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 320); g.stroke(); }
   for (let y = 24; y < 320; y += 48) { g.beginPath(); g.moveTo(X, y); g.lineTo(512, y); g.stroke(); }
   g.textAlign = 'center'; g.fillStyle = 'rgba(50,40,30,0.75)';
-  g.font = 'bold 13px Georgia, serif'; g.fillText('BIG PRUNEAU LAKE', X + 128, 18);
-  g.font = 'italic 9px Georgia, serif'; g.fillText('depth soundings  ·  1971', X + 128, 312);
+  g.font = 'bold 13px Georgia, serif'; pxFill(g, 'BIG PRUNEAU LAKE', X + 128, 18);
+  g.font = 'italic 9px Georgia, serif'; pxFill(g, 'depth soundings  ·  1971', X + 128, 312);
   g.font = '7px sans-serif'; g.fillStyle = 'rgba(40,60,80,0.6)';
-  for (let i = 0; i < 18; i++) g.fillText(String(rnd.int(4, 60)), X + 128 + rnd.range(-40, 40), 165 + rnd.range(-75, 75));
+  for (let i = 0; i < 18; i++) pxFill(g, String(rnd.int(4, 60)), X + 128 + rnd.range(-40, 40), 165 + rnd.range(-75, 75));
   g.fillStyle = 'rgba(80,60,30,0.12)'; g.fillRect(X + 127, 0, 2, 320); g.fillRect(X, 159, 256, 2);
   const eg = g.createRadialGradient(X + 128, 160, 90, X + 128, 160, 190);
   eg.addColorStop(0, 'rgba(0,0,0,0)'); eg.addColorStop(1, 'rgba(110,70,20,0.35)');

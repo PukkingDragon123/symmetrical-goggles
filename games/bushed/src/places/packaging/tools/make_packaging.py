@@ -30,6 +30,7 @@ def pack(sizes, width):
     pos, x, y, row = {}, 0, 0, 0
     for k in order:
         w, h = sizes[k][0] + PAD * 2, sizes[k][1] + PAD * 2
+        w, h = w + (w & 1), h + (h & 1)  # r11-fonts: even origins, so a pixel-type texel of pack_2k is a whole 2x2 here
         if x + w > width:
             x, y, row = 0, y + row, 0
         if w > width:

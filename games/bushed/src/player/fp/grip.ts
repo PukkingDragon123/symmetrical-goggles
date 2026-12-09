@@ -14,7 +14,9 @@
 // fingers, thumbOpp (0..1) swings the thumb across the palm and th1..th3 flex its joints toward the fingers.
 import * as THREE from 'three';
 import type { Dims } from '../../humans/rig';
-import { FINGERS, FING, THUMB, tdir } from '../../humans/rig';
+import { FINGERS, FING, FW, THUMB, THUMB_Q, tdir } from '../../humans/rig';
+import { separateThumb } from './handfit';
+import type { Digit } from './handfit';
 
 export const NF = 17;
 export type Fingers = Float32Array;
@@ -46,28 +48,35 @@ export function mixFingers(out: Fingers, a: Fingers, b: Fingers, t: number): Fin
 
 const _ax = new THREE.Vector3(), _v = new THREE.Vector3(), _v2 = new THREE.Vector3();
 const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
-const X = new THREE.Vector3(1, 0, 0);
-const flexAxis = (k: number) => {
-  const d = tdir(k);
-  // cross(d, n) with n = (-k, 0, 0)
-  const n = [-k, 0, 0];
-  const c = new THREE.Vector3(d[1] * n[2] - d[2] * n[1], d[2] * n[0] - d[0] * n[2], d[0] * n[1] - d[1] * n[0]);
-  return c.normalize();
-};
-const FLEX = { L: flexAxis(1), R: flexAxis(-1) };
-/** the thumb's rest direction per side (the rig default, or the scanned hand's: setThumbRest) */
+const X = new THREE.Vector3(1, 0, 0), Z = new THREE.Vector3(0, 0, 1);
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+/** the thumb's rest direction per side */
 const TDIR = { L: tdir(1) as number[], R: tdir(-1) as number[] };
+const _t1 = new THREE.Quaternion(), _t2 = new THREE.Quaternion(), _t3 = new THREE.Quaternion();
 /**
- * A hand mesh whose thumb rests in another direction (the scanned hand in src/humans/fprig.ts): the thumb flexes
- * about the axis across its own rest direction and the palm normal, and the contact solver walks the same chain.
+ * r11-humans: the thumb as Gacha Garage poses it (FPBody.fingers): its base turns from the relaxed frame to the
+ * opposed one (a[13]), then a little flex there (a[14]), and the two outer joints curl about the thumb's own z
+ * (a[15], a[16]). BUSHED's thumb bones rest with identity rotations along tdir(), so GG's frames are conjugated by the
+ * relaxed one (rig.ts THUMB_Q).
  */
-export function setThumbRest(dirL: THREE.Vector3): void {
-  const d = dirL.clone().normalize();
-  for (const [sd, k] of [['L', 1], ['R', -1]] as const) {
-    const dd = new THREE.Vector3(k * d.x, d.y, d.z);
-    TDIR[sd] = [dd.x, dd.y, dd.z];
-    FLEX[sd].copy(dd).cross(new THREE.Vector3(-k, 0, 0)).normalize();
-  }
+function thumbQs(side: 'L' | 'R', a: Fingers, q1: THREE.Quaternion, q2: THREE.Quaternion, q3: THREE.Quaternion) {
+  const T = THUMB_Q[side], sd = side === 'L' ? 1 : -1;
+  q1.slerpQuaternions(T.relax, T.oppose, clamp01(a[13])).multiply(_qb.setFromAxisAngle(Z, -sd * a[14])).multiply(T.inv);
+  q2.copy(T.relax).multiply(_qb.setFromAxisAngle(Z, -sd * a[15])).multiply(T.inv);
+  q3.copy(T.relax).multiply(_qb.setFromAxisAngle(Z, -sd * a[16])).multiply(T.inv);
+}
+
+// r11-humans: GG handFit: per posed hand, its digits as capsules so the thumb never sinks into the fingers
+interface HandFit { L: { fingers: Digit[]; thumb: Digit }; R: { fingers: Digit[]; thumb: Digit } }
+const FITS = new WeakMap<Record<string, THREE.Bone>, HandFit>();
+/** register a rig's bones for GG's thumb separation (src/humans/fprig.ts does, once per rig) */
+export function registerHandFit(b: Record<string, THREE.Bone>, d: Dims) {
+  const k = d.hand, rad = (w: number, t: number, j: number, dw: number, dt: number) => 0.5 * (w * (1 - j * dw) + t * (1 - j * dt)) * 0.97;
+  const side = (sd: 'L' | 'R') => ({
+    fingers: FINGERS.map((f) => { const F = FING[f]; return { b: [1, 2, 3].map((j) => b[f + j + sd]), tip: new THREE.Vector3(0, -F.len[2] * k, 0), r: [0, 1, 2].map((j) => rad(F.w * k * FW, F.t * k * 1.06, j, 0.06, 0.07)) }; }),
+    thumb: { b: [1, 2, 3].map((j) => b['th' + j + sd]), tip: new THREE.Vector3(...TDIR[sd]).multiplyScalar(THUMB.len[2] * k), r: [0, 1, 2].map((j) => rad(THUMB.w * k * 1.06, THUMB.t * k * 1.06, j, 0.06, 0.07)) },
+  });
+  FITS.set(b, { L: side('L'), R: side('R') });
 }
 
 /** pose the finger and thumb bones of one hand from joint angles */
@@ -79,13 +88,13 @@ export function applyFingers(b: Record<string, THREE.Bone>, side: 'L' | 'R', a: 
     for (let s = 0; s < 3; s++) {
       const bone = b[f + (s + 1) + side];
       bone.quaternion.setFromAxisAngle(_ax, a[i * 3 + s]);
-      if (s === 0) bone.quaternion.premultiply(_qb.setFromAxisAngle(X, sp));
+      if (s === 0) bone.quaternion.premultiply(_qa.setFromAxisAngle(X, sp));
     }
   });
-  const fl = FLEX[side];
-  b['th1' + side].quaternion.setFromAxisAngle(_v.set(0, -k, 0), 0.25 + a[13] * 0.55).multiply(_qa.setFromAxisAngle(fl, a[14]));
-  b['th2' + side].quaternion.setFromAxisAngle(fl, a[15]);
-  b['th3' + side].quaternion.setFromAxisAngle(fl, a[16]);
+  thumbQs(side, a, b['th1' + side].quaternion, b['th2' + side].quaternion, b['th3' + side].quaternion);
+  // r11-humans: GG: the thumb only ever touches the fingers (a pinch meets pad to pad, a fist folds it over them)
+  const fit = FITS.get(b);
+  if (fit) separateThumb(fit[side].fingers, fit[side].thumb);
 }
 
 // ------------------------------------------------------------------ object surface samples
@@ -183,20 +192,17 @@ function fingerFK(d: Dims, side: 'L' | 'R', fi: number, a: Fingers) {
 }
 const _L = [0, 0, 0];
 function thumbFK(d: Dims, side: 'L' | 'R', a: Fingers) {
-  const k = side === 'L' ? 1 : -1, h = d.hand, fl = FLEX[side];
+  const h = d.hand;
   const o = d.off['th1' + side], o2 = d.off['th2' + side], o3 = d.off['th3' + side];
   const dir = TDIR[side];
-  void k;
-  _q[0].setFromAxisAngle(_v.set(0, -k, 0), 0.25 + a[13] * 0.55).multiply(_qa.setFromAxisAngle(fl, a[14]));
-  _q[1].copy(_q[0]).multiply(_qa.setFromAxisAngle(fl, a[15]));
-  _q[2].copy(_q[1]).multiply(_qa.setFromAxisAngle(fl, a[16]));
+  thumbQs(side, a, _t1, _t2, _t3); // r11-humans: GG's thumb frames
+  _q[0].copy(_t1); _q[1].copy(_q[0]).multiply(_t2); _q[2].copy(_q[1]).multiply(_t3);
   _j[0].set(o[0], o[1], o[2]);
   _j[1].copy(_j[0]).add(_v.set(o2[0], o2[1], o2[2]).applyQuaternion(_q[0]));
   _j[2].copy(_j[1]).add(_v.set(o3[0], o3[1], o3[2]).applyQuaternion(_q[1]));
   _j[3].copy(_j[2]).add(_v.set(dir[0], dir[1], dir[2]).multiplyScalar((THUMB.len[2] + THUMB.w * 0.5) * h).applyQuaternion(_q[2]));
   return (THUMB.t + GLOVE) * h;
 }
-
 const _p = new THREE.Vector3();
 /** any sample on segments s0..2 (joints s0..3) within r of the surface */
 function touches(S: Surface, s0: number, r: number): boolean {

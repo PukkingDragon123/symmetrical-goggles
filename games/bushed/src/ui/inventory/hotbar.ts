@@ -29,6 +29,7 @@ import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource, ICON_PX 
 import { crateMesh, sackMesh, CRATE } from './drops';
 import { clearOf } from '../../player/drag';
 import { uiPx } from '../type'; // r9-story: the pixel UI scale
+import { pxFill } from '../pixfont'; // r11-fonts: pixel type
 
 // ------------------------------------------------------------------------------------------------ layout (px)
 const SLOT = 52, GAP = 4, PAD = 6;
@@ -681,7 +682,7 @@ export class Hotbar {
     c.textBaseline = 'alphabetic';
     c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3; c.shadowOffsetY = 0.5;
     c.fillStyle = col;
-    c.fillText(String(n), left ? x - 2 : x, left ? y + 1 : y);
+    pxFill(c, String(n), left ? x - 2 : x, left ? y + 1 : y);
     c.restore();
   }
 }

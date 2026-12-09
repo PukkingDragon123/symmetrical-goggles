@@ -188,7 +188,7 @@ export function canvasMat(c: HTMLCanvasElement, o: { rough?: number; glow?: numb
   t.generateMipmaps = true;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   // lettered signs stay smooth (text); the rooms behind the shop glass take the crunch like the walls around them
-  if (o.glass) crunchTexture(t); else t.userData.keepSmooth = true;
+  if (o.glass) crunchTexture(t); else { t.userData.keepSmooth = true; t.magFilter = THREE.NearestFilter; } // r11-fonts: pixel lettering stays hard up close (mipmapped far)
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: o.glass ? 0.04 : o.rough ?? 0.75, transparent: !!o.alpha, alphaTest: o.alpha ? 0.5 : 0 });
   const glow = o.glow ?? 0, day = o.day ?? 0.08;
   // glass (shop windows): the room behind is only what the reflection lets through; painted signs: a little gloss

@@ -39,13 +39,13 @@ let done = false;
 export function ensurePosterMats(): void {
   if (done && hasMat('poster')) return;
   done = true;
-  const t = loadTex('places/posters.webp', { repeat: false, aniso: 16 });
+  const t = loadTex('places/posters.webp', { repeat: false, aniso: 16, nearest: true }); // r11-fonts: the captions' pixel type stays hard up close
   t.userData.keepSmooth = true; // full-resolution print: never crunched
   // matte paper: no gloss, no glare; alpha-tested torn corners, lost tabs and scissor cuts
   defineMat('poster', new THREE.MeshStandardMaterial({ name: 'place_poster', map: t, roughness: 0.93, metalness: 0, alphaTest: 0.5 }));
   defineMat('poster_ds', new THREE.MeshStandardMaterial({ name: 'place_poster_ds', map: t, roughness: 0.93, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide }));
   // the signs atlas: painted and routed boards, cardboard and notes (matte), porcelain enamel (fired glaze: glossy)
-  const s = loadTex('places/signs.webp', { repeat: false, aniso: 16, nearest: false }); // lettering: always smooth
+  const s = loadTex('places/signs.webp', { repeat: false, aniso: 16, nearest: true }); // r11-fonts: pixel lettering, magnified nearest (mipmapped far)
   s.userData.keepSmooth = true;
   defineMat('sign_print', new THREE.MeshStandardMaterial({ name: 'place_sign_print', map: s, roughness: 0.82, metalness: 0, alphaTest: 0.5 }));
   defineMat('sign_print_ds', new THREE.MeshStandardMaterial({ name: 'place_sign_print_ds', map: s, roughness: 0.82, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide }));

@@ -18,8 +18,9 @@ import { buildPhoneMesh, PHONE, type PhoneMesh } from './model';
 import { MapsApp, type MapHost } from './maps';
 import { CameraApp, GalleryApp, viewfinderMaterial } from './camera';
 import { loadPhotos, type Photo } from './photos';
-import { BOOG, paintBoogleIcon, paintBoogleWordmark, boogSprite } from './boog';
+import { BOOG, paintBoogleIcon, paintBoogleWordmark, boogSprite, boogleWordmarkWidth } from './boog';
 import { SPOTS } from '../world/layout';
+import { pxFill, pxMeasure } from '../ui/pixfont'; // r11-fonts: pixel type
 
 export type AppId = 'home' | 'maps' | 'camera' | 'gallery' | 'messages' | 'web' | 'weather' | 'music' | 'mail';
 const APPS: { id: AppId; name: string; col: string; glyph: string }[] = [
@@ -384,11 +385,11 @@ export class Phone {
     const hr = this.game.hour, hh = Math.floor(hr), mm = Math.floor((hr % 1) * 60);
     g.fillStyle = dark || this.app === 'home' ? '#f6ecd2' : BOOG.ink;
     g.font = '600 26px "Alagard UI", Alagard, monospace'; g.textBaseline = 'middle';
-    g.fillText(`${hh}:${String(mm).padStart(2, '0')}`, 40, STATUS / 2 + 2);
+    pxFill(g, `${hh}:${String(mm).padStart(2, '0')}`, 40, STATUS / 2 + 2);
     // no service: empty bars with a cross; wifi off; GPS on; battery
     const x0 = W - 196;
     g.font = '500 18px "Alagard UI", Alagard, monospace';
-    g.fillText('Aucun service', x0 - 128, STATUS / 2 + 2);
+    pxFill(g, 'Aucun service', x0 - 128, STATUS / 2 + 2);
     for (let k = 0; k < 4; k++) { g.globalAlpha = 0.35; g.fillRect(x0 + k * 8, STATUS / 2 + 8 - (k + 1) * 4, 5, (k + 1) * 4); }
     g.globalAlpha = 1;
     g.lineWidth = 2.5; g.strokeStyle = g.fillStyle as string;
@@ -433,8 +434,8 @@ export class Phone {
     // the clock
     const hr = this.game.hour, hh = Math.floor(hr), mm = Math.floor((hr % 1) * 60);
     g.fillStyle = '#f6ecd2'; g.textAlign = 'center';
-    g.font = '300 110px "Alagard UI", Alagard, monospace'; g.fillText(`${hh}:${String(mm).padStart(2, '0')}`, W / 2, 200);
-    g.font = '400 26px "Alagard UI", Alagard, monospace'; g.fillText(`Septembre · jour ${this.game.day + 1}`, W / 2, 244);
+    g.font = '300 110px "Alagard UI", Alagard, monospace'; pxFill(g, `${hh}:${String(mm).padStart(2, '0')}`, W / 2, 200);
+    g.font = '400 26px "Alagard UI", Alagard, monospace'; pxFill(g, `Septembre · jour ${this.game.day + 1}`, W / 2, 244);
     // the apps
     const cols = 4, cell = W / cols;
     APPS.forEach((a, i) => {
@@ -445,16 +446,16 @@ export class Phone {
       else {
         g.fillStyle = a.col; g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, 22); g.fill();
         g.fillStyle = a.id === 'gallery' ? '#d86a4a' : '#f6ecd2'; g.font = `${a.id === 'camera' ? 58 : 50}px "Alagard UI", Alagard, monospace`; g.textBaseline = 'middle';
-        g.fillText(a.glyph, x, y + 3); g.textBaseline = 'alphabetic';
+        pxFill(g, a.glyph, x, y + 3); g.textBaseline = 'alphabetic';
         if (!['camera', 'gallery'].includes(a.id)) { g.fillStyle = 'rgba(20,20,20,0.35)'; g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, 22); g.fill(); }
       }
       g.fillStyle = '#f6ecd2'; g.font = '500 21px "Alagard UI", Alagard, monospace';
-      g.fillText(a.name, x, y + s / 2 + 30);
+      pxFill(g, a.name, x, y + s / 2 + 30);
     });
     // r8-story: the hints at 28 canvas px (about 11 CSS px on a 768p screen), on two lines
     g.font = '500 28px "Alagard UI", Alagard, monospace'; g.fillStyle = 'rgba(246,236,210,0.9)';
-    g.fillText('molette / ← → choisir · clic ouvrir', W / 2, H - 80);
-    g.fillText('Tab ranger', W / 2, H - 42);
+    pxFill(g, 'molette / ← → choisir · clic ouvrir', W / 2, H - 80);
+    pxFill(g, 'Tab ranger', W / 2, H - 42);
     g.textAlign = 'left';
   }
 
@@ -462,7 +463,7 @@ export class Phone {
     const a = APPS.find((x) => x.id === app)!;
     g.fillStyle = '#efe6d0'; g.fillRect(0, 0, W, H);
     g.fillStyle = a.col; g.fillRect(0, STATUS, W, 90);
-    g.fillStyle = '#f6ecd2'; g.font = '600 36px "Alagard UI", Alagard, monospace'; g.fillText(a.name, 28, STATUS + 60);
+    g.fillStyle = '#f6ecd2'; g.font = '600 36px "Alagard UI", Alagard, monospace'; pxFill(g, a.name, 28, STATUS + 60);
     g.textAlign = 'center';
     // a sad little cloud with a cross
     g.fillStyle = '#c8bca4';
@@ -471,9 +472,9 @@ export class Phone {
     g.strokeStyle = '#8a3a2a'; g.lineWidth = 9; g.lineCap = 'round';
     g.beginPath(); g.moveTo(W / 2 - 16, 360); g.lineTo(W / 2 + 34, 410); g.moveTo(W / 2 + 34, 360); g.lineTo(W / 2 - 16, 410); g.stroke();
     g.fillStyle = BOOG.ink; g.font = '600 40px "Alagard UI", Alagard, monospace';
-    g.fillText('Pas de connexion', W / 2, 540);
+    pxFill(g, 'Pas de connexion', W / 2, 540);
     g.font = '400 30px "Alagard UI", Alagard, monospace'; g.fillStyle = '#5a4a3a';
-    g.fillText('No connection', W / 2, 584);
+    pxFill(g, 'No connection', W / 2, 584);
     g.font = '400 24px "Alagard UI", Alagard, monospace'; g.fillStyle = '#7a6a56';
     const extra: Partial<Record<AppId, string[]>> = {
       messages: ['Dernière synchro: 3 sept.', '1 nouveau message (impossible à charger)', 'De: Pépère'],
@@ -482,9 +483,9 @@ export class Phone {
       music: ['Les chansons hors ligne: 1', '"Kettle Lake Waltz" (aucun son)'],
       mail: ['Boîte de réception: 0', 'Envoi en attente: 1'],
     };
-    (extra[app] ?? []).forEach((l, i) => g.fillText(l, W / 2, 660 + i * 36));
+    (extra[app] ?? []).forEach((l, i) => pxFill(g, l, W / 2, 660 + i * 36));
     g.font = '500 28px "Alagard UI", Alagard, monospace'; // r8-story: the hint at 28 canvas px (about 11 CSS px at 768p)
-    g.fillText('clic droit · retour', W / 2, H - 50);
+    pxFill(g, 'clic droit · retour', W / 2, H - 50);
     g.textAlign = 'left';
   }
 
@@ -505,12 +506,12 @@ export class Phone {
     const size = 340;
     g.drawImage(boogSprite({ pose, mouth: t < 1.4 ? 2 : 1, phase: ph }), (W - size) / 2, 268 + bob, size, size);
     g.font = '600 96px "Alagard UI", Alagard, monospace';
-    paintBoogleWordmark(g, (W - g.measureText('Boogle').width) / 2, 170, 96);
+    paintBoogleWordmark(g, (W - boogleWordmarkWidth(96)) / 2, 170, 96); // r11-fonts
     g.textAlign = 'center'; g.fillStyle = BOOG.ink;
-    g.font = '600 40px "Alagard UI", Alagard, monospace'; g.fillText('M A P S', W / 2, 226);
-    g.font = '500 30px "Alagard UI", Alagard, monospace'; g.fillText('Bonjour, friend!', W / 2, 660);
+    g.font = '600 40px "Alagard UI", Alagard, monospace'; pxFill(g, 'M A P S', W / 2, 226);
+    g.font = '500 30px "Alagard UI", Alagard, monospace'; pxFill(g, 'Bonjour, friend!', W / 2, 660);
     g.font = '400 24px "Alagard UI", Alagard, monospace'; g.fillStyle = 'rgba(58,36,20,0.75)';
-    g.fillText('cartes hors ligne prêtes · offline maps ready', W / 2, 700);
+    pxFill(g, 'cartes hors ligne prêtes · offline maps ready', W / 2, 700);
     g.textAlign = 'left';
   }
 
@@ -520,9 +521,9 @@ export class Phone {
     const y = STATUS + 14 - (1 - k) * 160;
     g.fillStyle = 'rgba(246,236,210,0.97)'; g.beginPath(); g.roundRect(14, y, W - 28, 132, 26); g.fill();
     paintBoogleIcon(g, 30, y + 22, 88);
-    g.fillStyle = BOOG.ink; g.font = '600 28px "Alagard UI", Alagard, monospace'; g.fillText(n.title, 136, y + 50);
+    g.fillStyle = BOOG.ink; g.font = '600 28px "Alagard UI", Alagard, monospace'; pxFill(g, n.title, 136, y + 50);
     g.font = '400 24px "Alagard UI", Alagard, monospace'; g.fillStyle = '#4a3a2a';
-    g.fillText(n.text.length > 32 ? n.text.slice(0, 31) + '…' : n.text, 136, y + 92);
+    pxFill(g, n.text.length > 32 ? n.text.slice(0, 31) + '…' : n.text, 136, y + 92);
   }
 
   // ---------------------------------------------------------------------------------------------- voice, sounds

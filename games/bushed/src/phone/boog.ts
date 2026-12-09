@@ -11,6 +11,7 @@
 //
 // Poses: idle (arms down, a little bob), talk (one hand up), point (arm out to the right, index finger), cheer (both
 // arms up), wipe (the back of the hand under the nose, the booger smeared along it).
+import { pixelText, pixelWidth } from '../ui/pixfont'; // r11-fonts
 
 export type BoogPose = 'idle' | 'talk' | 'point' | 'cheer' | 'wipe';
 export interface BoogFrame {
@@ -482,18 +483,17 @@ export function paintBoogleIcon(g: G, x: number, y: number, s: number): void {
   g.restore();
 }
 
+/** r11-fonts: the word mark's width at height h */
+export function boogleWordmarkWidth(h: number): number { return pixelWidth('Boogle', 'big', Math.max(1, Math.round((h * 0.72) / 15))); }
+
 /** the word mark: "Boogle" in a round, friendly face, brown with a cream edge; the double o are two eyes whose dot
  *  pupils look down the road */
 export function paintBoogleWordmark(g: G, x: number, y: number, h: number, color = BOOG.ink): void {
   g.save();
-  g.font = `600 ${h}px Fredoka, "PatrickHand", sans-serif`;
-  g.textBaseline = 'alphabetic';
-  g.lineJoin = 'round';
-  g.strokeStyle = BOOG.cream; g.lineWidth = h * 0.16;
-  g.strokeText('Boogle', x, y);
-  g.fillStyle = color;
-  g.fillText('Boogle', x, y);
-  const wB = g.measureText('B').width, wo = g.measureText('o').width;
+  // r11-fonts: the word mark in Jersey 15 at a whole scale, a hard cream outline one font pixel wide
+  const s = Math.max(1, Math.round((h * 0.72) / 15));
+  pixelText(g, 'Boogle', x, y, { face: 'big', s, color, outline: { n: 1, color: BOOG.cream } });
+  const wB = pixelWidth('B', 'big', s), wo = pixelWidth('o', 'big', s);
   for (let i = 0; i < 2; i++) {
     const cx = x + wB + wo * (i + 0.5);
     g.fillStyle = BOOG.cream;

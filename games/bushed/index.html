@@ -8,7 +8,6 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
-  <link rel="preload" href="./assets/fonts/Cormorant.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="./assets/fonts/AlagardUI.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story -->
   <link rel="preload" href="./assets/fonts/Micro5.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story: the small print -->
   <link rel="preload" href="./assets/boot/loading.jpg" as="image" />
@@ -18,10 +17,8 @@
     #ui { position: fixed; inset: 0; pointer-events: none; }
   </style>
   <style id="bushed-loading-css">
-    @font-face { font-family: 'Cormorant'; src: url(./assets/fonts/Cormorant.woff2) format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
-    @font-face { font-family: 'Cormorant'; src: url(./assets/fonts/Cormorant-Italic.woff2) format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
     #bushed-loading { --u: clamp(0.9px, 0.5px + 100vh / 2160, 1.4px); --p: 0; --ink: #e8e1d1; position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none;
-      background: #070605; color: var(--ink); font-family: 'Cormorant', 'EB Garamond', Georgia, serif; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+      background: #070605; color: var(--ink); font-family: 'Alagard UI', monospace; -webkit-font-smoothing: none; /* r11-fonts: pixel faces only */ text-rendering: optimizeLegibility;
       transition: opacity .95s cubic-bezier(.45,0,.55,1); }
     #bushed-loading.out { opacity: 0; }
     #bushed-loading .bl-bg { position: absolute; inset: -3%; background: #070605 url(./assets/boot/loading.jpg) center / cover no-repeat; opacity: 0;

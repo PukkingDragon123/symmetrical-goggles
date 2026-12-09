@@ -20,6 +20,7 @@ import { dressKettle } from './kettle_dress';
 import * as LP from '../../places/store/lowprops';
 import { buildCampground } from '../../places/store/campground';
 import { r5off } from '../../places/store/inst';
+import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
 
 export interface StoryWorld {
   /** interact hooks: the arc fills these in */
@@ -93,7 +94,7 @@ function lidTexture(n: number): THREE.CanvasTexture {
   const g = c.getContext('2d')!;
   g.fillStyle = '#8a8a84'; g.fillRect(0, 0, 32, 32);
   for (let i = 0; i < 70; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(120,60,30,0.5)' : 'rgba(180,180,170,0.4)'; g.fillRect(Math.random() * 32 | 0, Math.random() * 32 | 0, 2, 1); }
-  g.fillStyle = '#1a1612'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 16, 17);
+  g.fillStyle = '#1a1612'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; pxFill(g, String(n), 16, 17);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
   return t;
 }
@@ -489,8 +490,8 @@ function buildCamp(g: Game, W: StoryWorld, act: (n: string, l: string | (() => s
     gg.clearRect(0, 0, 256, 54);
     // carved letters show the paler wood under the weathered face
     gg.fillStyle = 'rgba(222,204,168,0.95)'; gg.textAlign = 'center';
-    gg.font = 'bold 26px Alagard, serif'; gg.fillText(CAMP_SIGN[0], 128, 26);
-    gg.font = '14px Alagard, serif'; gg.fillText(`${CAMP_SIGN[1]}  ·  ${CAMP_SIGN[2]}`, 128, 46);
+    gg.font = 'bold 26px Alagard, serif'; pxFill(gg, CAMP_SIGN[0], 128, 26);
+    gg.font = '14px Alagard, serif'; pxFill(gg, `${CAMP_SIGN[1]}  ·  ${CAMP_SIGN[2]}`, 128, 46);
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
     const letters = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.4), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 1, depthWrite: false }));
     letters.position.set(0, 1.38, 0.108);

@@ -286,6 +286,9 @@ function bakeMist(): THREE.DataTexture {
     // a thick bank over the lake that spills onto the low shore
     const dl = Math.hypot(x - L.x, z - L.z) / L.r;
     top = Math.max(top, WORLD.waterY + 3.5 * (1 - smoothstep(1.0, 1.4, dl)));
+    // r11-world: Lac des Brumes is named for its mist: a deeper bank over the whole lake
+    const db = Math.hypot(x - SPOTS.brumes.x, z - SPOTS.brumes.z) / SPOTS.brumes.r;
+    top = Math.max(top, WORLD.waterY + 4.5 * (1 - smoothstep(1.05, 1.5, db)));
     // the old-growth hollow is the wettest, mistiest place in the bush
     const dh = Math.hypot(x - SPOTS.hollow.x, z - SPOTS.hollow.z) / SPOTS.hollow.r;
     top += 2 * (1 - smoothstep(0.3, 1.0, dh));

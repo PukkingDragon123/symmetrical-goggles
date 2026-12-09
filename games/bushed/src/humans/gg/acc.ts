@@ -5,9 +5,9 @@
 // Painted by paint.js (mat 'acc' + part name). Props that only appear in gestures sit on their own bones
 // (prop / box) and are hidden by scaling those bones to zero.
 import { seg } from './body';
-import { ptube, vtube } from './anatomy';
+import { ptube, vtube, garmentLines } from './anatomy';
 import { headShape } from './blocky';
-import { torsoFront, torsoAt } from './bodyTypes'; // r10-humans: torsoAt
+import { torsoFront } from './bodyTypes';
 
 export function accSegments(spec, P, J) {
   const S = [], H = P.H, hu = P.hu;
@@ -33,7 +33,12 @@ export function accSegments(spec, P, J) {
     if (k === 'apron') {
       // (tied under a belly: its top stands off the body as far as it does on the average body)
       const yt = P.pelvisY + 0.004 * H, out = P.avg ? Math.max(0, torsoFront(P, yt) - torsoFront(P.avg, yt) - (P.waistZ - P.avg.waistZ)) : 0;
-      S.push(...apronShell(P, P.kneeY + 0.02 * H, yt, out)); // r10-humans: a cloth shell (was a flat board), its waist tie
+      // r11-humans: over a top that comes down past the apron's tie (a jacket, a cardigan) the apron is tied over it: it stands
+      // off by the garment's ease and its hem lip (GG's slab sat in the jacket, whose front panels poked through it)
+      const g = garmentLines(spec, P), y0 = P.kneeY + 0.02 * H, zb = P.hipsZ + 0.012 * H, zt = P.waistZ + 0.012 * H + out;
+      let over = 0;
+      if (g.topHem < yt + 0.01 * H) for (const y of [g.topHem, (g.topHem + yt) / 2, yt]) over = Math.max(over, torsoFront(P, y) + g.easeTop + 0.0012 * H + 0.0025 * H - (zb + (zt - zb) * (y - y0) / (yt - y0) - 0.004 * H));
+      add('apron', 'skirt', P.kneeY + 0.02 * H, yt, [0, P.hipsZ + 0.012 * H + over, P.hipsX * 1.02, 0.004 * H], [0, P.waistZ + 0.012 * H + out + over, P.waistX * 1.1 + (P.bellyW || 0), 0.004 * H], { caps: 'bot' }); // r11-humans: GG's slab again; its ties are painted (paint.ts apronBib), round 10's modelled tie band read as a white hoop round the hips
     }
     else if (k === 'briefcase' || k === 'handbag' || k === 'ecobag') {
       const [w, h, d] = k === 'briefcase' ? [0.21, 0.29, 0.045] : k === 'handbag' ? [0.13, 0.2, 0.05] : [0.17, 0.34, 0.06];
@@ -99,7 +104,7 @@ export function accSegments(spec, P, J) {
   if (cam) add('propCam', 'prop', p[1] - 0.04, p[1] + 0.04, [p[0], p[2], 0.06, 0.033], null, { ch: 0.2, dens: 1.6 });
   // (r10-humans: no phone in the bush: BUSHED's gestures never show one, and its atlas space goes to the person)
   const b = J.box;
-  add('parcel', 'box', b[1] - 0.11, b[1] + 0.11, [0, b[2], 0.18, 0.14], null, { ch: 0.06, dens: 0.25 });
+  add('parcel', 'box', b[1] - 0.11, b[1] + 0.11, [0, b[2], 0.18, 0.14], null, { ch: 0, dens: 0.25 }); // r11-humans: lower poly, a plain box
   S.push(...bushAcc(spec, P, J, add)); // r10-humans
   S.push(...facialHair(spec, P)); // r10-humans
   return S;
@@ -178,75 +183,7 @@ function faceGear(spec, P, a) {
 
 // ------------------------------------------------------------------ r10-humans: BUSHED's own pieces
 const W1 = (b) => [[b, 1]];
-const WB = (a, b, t) => (t <= 0.001 ? W1(a) : t >= 0.999 ? W1(b) : [[a, 1 - t], [b, t]]); // r10-humans
 
-/**
- * r10-humans: a shop apron's skirt as a thin curved shell: wrapped round the front of the hips at the waist tie, falling
- * to a gentler curve at the hem (it hangs in front of the thighs, not round them), the edges rolled closed.
- * Same footprint and part name ('apron', painted by paint.ts) as GG's slab.
- */
-function apronShell(P, yb, yt, out) {
-  // r10-humans: cloth, not a board: soft vertical folds that open up towards the hem (flat where it is gathered under
-  // the tie), a hem that dips with them, a little flare; 30 points across so the folds read in silhouette
-  const H = P.H, th = 0.0028 * H, M = 30, rings = [], ph = (P.seed || 0) * 0.37;
-  const T = [0, 0.02, 0.1, 0.2, 0.32, 0.45, 0.58, 0.7, 0.8, 0.88, 0.95, 1];
-  const rip = (s, t) => {
-    const g = Math.pow(1 - t, 1.25) * (1 - 0.35 * s * s);
-    return 0.0105 * H * g * (Math.sin(s * Math.PI * 2.3 + 0.6 + ph) * 0.75 + Math.sin(s * Math.PI * 4.1 + 1.9 + ph) * 0.35);
-  };
-  const at = (t, s, side) => {
-    const w = (P.hipsX * 1.0 + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2) * (1 + 0.06 * (1 - t) ** 2);
-    // (clear of the thighs when the knees bend; under a belly the cloth falls from the belly's front, so the hem stands out too)
-    const z0 = P.hipsZ + 0.02 * H + out * 0.6 + (P.belly || 0) * 0.35;
-    const zf = z0 + (P.waistZ + 0.014 * H + out - z0) * t ** 2;
-    const wrap = 0.3 + 0.62 * t; // how far round the sides it curls: gentle at the hem, round the hips at the tie
-    const u = Math.max(0.0, 1 - (wrap * s) ** 2), z = zf * (1 - wrap + wrap * Math.sqrt(u));
-    // the curve's normal (in x, z) for the thickness
-    const dz = zf * wrap * (-(wrap ** 2) * s) / Math.max(0.05, Math.sqrt(u)) / w, nl = Math.hypot(dz, 1);
-    const nx = -dz / nl, nz = 1 / nl, r = rip(s, t);
-    return [s * w + side * nx * th * 0.5 + nx * r * 0.4, z + side * nz * th * 0.5 + nz * r];
-  };
-  const yOf = (t, s) => yb + (yt - yb) * t - (t < 0.05 ? 0.35 * Math.max(0, rip(s, 0)) * (1 - t / 0.05) : 0);
-  const ring = (t, k) => {
-    const pts = [];
-    for (let i = 0; i <= M; i++) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, k); pts.push([x, yOf(t, s), z]); }
-    for (let i = M; i >= 0; i--) { const s = -1 + (2 * i) / M, [x, z] = at(t, s, -k); pts.push([x, yOf(t, s), z]); }
-    return pts;
-  };
-  const wt = (t) => (t > 0.9 ? [['skirt', 0.5], ['hips', 0.5]] : t > 0.7 ? [['skirt', 0.8], ['hips', 0.2]] : W1('skirt'));
-  rings.push({ pts: ring(0, 0), c: [0, yb, 0], w: wt(0), keep: true });
-  for (const t of T) rings.push({ pts: ring(t, 1), c: [0, yb + (yt - yb) * t, 0], w: wt(t), keep: t === 0 || t === 0.45 || t === 1 });
-  rings.push({ pts: ring(1, 0), c: [0, yt, 0], w: wt(1), keep: true });
-  // (the painter shades the folds: ridges lit, the hollows between them in shadow)
-  const ripAt = (x, y) => { const t = Math.max(0, Math.min(1, (y - yb) / (yt - yb))), w = P.hipsX + ((P.waistX * 1.06 + (P.bellyW || 0)) - P.hipsX) * t ** 2; return rip(Math.max(-1, Math.min(1, x / w)), t) / (0.0105 * H); };
-  const S = [{ tube: true, closed: true, part: 'apron', mat: 'acc', N: rings[0].pts.length, lodMinN: 99, rings, dens: 0.9, meta: { kind: 'apron', ripAt } }];
-  // the waist tie: a cloth band round the waist over the apron's gathered top, a knot at the back, two tails hanging
-  const ta = torsoAt(P), y0 = yt - 0.011 * H, y1 = yt - 0.001 * H, ym = (y0 + y1) / 2;
-  const [thx, thz, tcz] = ta(ym), aw = P.waistX * 1.06 + (P.bellyW || 0);
-  // (clear of the clothes over the torso: shirts and knits add their ease to the torso's own section)
-  const front = Math.max(P.waistZ + 0.014 * H + out + th + 0.003 * H, tcz + thz + 0.012 * H + (P.belly || 0) * 0.5);
-  const hx = Math.max(thx + 0.012 * H, aw + th + 0.003 * H), backZ = tcz - thz - 0.011 * H, cz = (front + backZ) / 2;
-  const band = (y) => { const e = Math.abs(y - ym) / ((y1 - y0) / 2), k = 1 - 0.0025 * H / hx * e * e; return { hx: hx * k, hzF: (front - cz) * k, hzB: (cz - backZ) * k, cz, p: 3.2 }; };
-  // r10-humans: the band, knot and tails' tops move with the torso under them (the torso's own weights at that height:
-  // hips into spine into chest), not with the hips alone: bending over a counter left the band floating off the back
-  const tw = (y: number) => (y < P.pelvisY + 0.02 * H ? WB('hips', 'spine', (y - P.pelvisY + 0.03 * H) / (0.05 * H)) : y < P.waistY - 0.025 * H ? W1('spine')
-    : y < P.waistY + 0.03 * H ? WB('spine', 'chest', (y - P.waistY + 0.025 * H) / (0.055 * H)) : W1('chest'));
-  S.push(vtube({ part: 'apronTie', mat: 'acc', N: 32, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTie' } }, [y0, y0 + 0.0025 * H, ym, y1 - 0.0025 * H, y1], band, () => tw(ym)));
-  const kz = backZ - 0.004 * H, kr = 0.009 * H;
-  S.push(vtube({ part: 'apronTie', mat: 'acc', N: 12, lodMinN: 99, dens: 1.1, meta: { kind: 'apronKnot' } }, [ym - kr, ym - kr * 0.6, ym, ym + kr * 0.6, ym + kr], (y) => {
-    const e = Math.min(1, Math.abs(y - ym) / kr), k = Math.sqrt(Math.max(0.02, 1 - e * e));
-    return { hx: 0.013 * H * k, hzF: 0.006 * H * k, hzB: 0.005 * H * k, cz: kz, p: 2.2 };
-  }, () => tw(ym)));
-  for (const sx of [-1, 1]) {
-    const path = [];
-    for (let i = 0; i <= 5; i++) {
-      const t = i / 5, len = (sx > 0 ? 0.15 : 0.12) * H;
-      path.push({ c: [sx * (0.006 * H + 0.022 * H * Math.sin(t * 1.4)), ym - 0.004 * H - len * t, kz - 0.0015 * H - 0.008 * H * t * t], s: { hx: 0.0085 * H * (1 - 0.15 * t), hzF: 0.0011 * H, hzB: 0.0011 * H }, w: t < 0.3 ? tw(ym) : W1('skirt') });
-    }
-    S.push(ptube({ part: 'apronTie', mat: 'acc', N: 8, box: 0.5, lodMinN: 99, dens: 1.1, meta: { kind: 'apronTail' } }, path, [0, 0, -1]));
-  }
-  return S;
-}
 /**
  * Long coats (parka, mackinaw, chore coat) get a tail below the hips that rides on the skirt bone (it swings with the
  * thighs), the parka a hood down on the shoulders; the axe sits in the right fist on the tool bone (shown by 'chop').
@@ -257,7 +194,7 @@ function bushAcc(spec, P, J, add) {
     const hem = O.kind === 'parka' ? P.kneeY + 0.1 * H : O.kind === 'mackinaw' ? P.kneeY + 0.15 * H : P.kneeY + 0.17 * H;
     const fl = O.kind === 'parka' ? 1.24 : 1.17, yh = P.hipY - 0.01 * H, yt = P.hipY + 0.035 * H;
     const k0 = 1 + (O.kind === 'parka' ? 0.07 : 0.04);
-    S.push(vtube({ part: 'coatTail', mat: 'acc', N: 16, box: 0.35, lodMinN: 99, dens: 0.95, meta: { kind: 'coat', hem, yt } }, [hem, (hem + yh) / 2, yh, yt], (y) => {
+    S.push(vtube({ part: 'coatTail', mat: 'acc', N: 8, box: 0.4, lodMinN: 99, /* r11-humans: GG's chamfered octagon (was 16 sides) */ dens: 0.95, meta: { kind: 'coat', hem, yt } }, [hem, (hem + yh) / 2, yh, yt], (y) => {
       const t = Math.max(0, Math.min(1, (yh - y) / (yh - hem)));
       const kx = y > yh ? k0 : k0 + (fl - k0) * t;
       return { hx: P.hipsX * kx + 0.004 * H, hzF: P.hipsZ * (kx + 0.06) + (P.belly || 0) * 0.6 + 0.004 * H, hzB: P.hipsZ * (kx + 0.1) + 0.004 * H, cz: -0.004 * H, p: 2.3 };
@@ -265,20 +202,20 @@ function bushAcc(spec, P, J, add) {
   }
   if (O && O.kind === 'parka') {
     // the hood, down: a soft roll lying round the back of the neck and on the shoulders
-    const path = [], n = 8, y = P.neckBase - 0.004 * H, R = hu * 0.36;
+    const path = [], n = 5, y = P.neckBase - 0.004 * H, R = hu * 0.36; // r11-humans: lower poly (was 8)
     for (let i = 0; i <= n; i++) {
       const a = -1.75 + (i / n) * 3.5, sag = 0.03 * H * Math.cos(a / 2) ** 2;
       path.push({ c: [Math.sin(a) * R * 1.05, y - sag * 0.3 + 0.01 * H * (1 - Math.abs(a) / 1.75), -Math.cos(a) * R * 0.95 - 0.012 * H], s: { hx: 0.045 * hu + 0.06 * hu * Math.cos(a / 2) ** 2, hzF: 0.05 * hu + 0.05 * hu * Math.cos(a / 2) ** 2, hzB: 0.05 * hu + 0.05 * hu * Math.cos(a / 2) ** 2, p: 2 }, w: W1('chest') });
     }
-    S.push(ptube({ part: 'hood', mat: 'acc', N: 10, lodMinN: 8, dens: 1.0, meta: { kind: 'hood' } }, path, [0, 1, 0]));
+    S.push(ptube({ part: 'hood', mat: 'acc', N: 8, lodMinN: 8, /* r11-humans: was 10 */ dens: 1.0, meta: { kind: 'hood' } }, path, [0, 1, 0]));
   }
   const tl = J.tool;
   if (tl) {
     // the handle runs through the fist along +z (thumb side), the head at the far end, edge down (-y)
     const hl = 0.7 * H / 1.72, z0 = tl[2] - 0.18 * H / 1.72, r = 0.0125;
-    const path = [0, 0.04, 0.5, 0.9, 0.97, 1].map((t, i) => ({ c: [tl[0], tl[1], z0 + hl * t], s: { hx: i === 0 || i === 5 ? r * 0.7 : r * (t > 0.9 ? 1.15 : 1), hzF: r * 1.3, hzB: r * 1.3, p: 2.2 }, w: W1('tool') }));
-    S.push(ptube({ part: 'axeHandle', mat: 'acc', N: 8, lodMinN: 9, dens: 0.5, meta: { kind: 'axe' } }, path, [0, 1, 0]));
-    add('axeHead', 'tool', tl[1] - 0.11, tl[1] + 0.03, [tl[0], z0 + hl - 0.03, 0.008, 0.035], [tl[0], z0 + hl - 0.025, 0.014, 0.03], { ch: 0.3, dens: 0.6 });
+    const path = [0, 0.04, 0.9, 1].map((t, i) => ({ c: [tl[0], tl[1], z0 + hl * t], s: { hx: i === 0 || i === 3 ? r * 0.7 : r * (t > 0.85 ? 1.15 : 1), hzF: r * 1.3, hzB: r * 1.3, p: 2.2 }, w: W1('tool') })); // r11-humans: lower poly (was 6 rings x 8)
+    S.push(ptube({ part: 'axeHandle', mat: 'acc', N: 6, lodMinN: 9, dens: 0.5, meta: { kind: 'axe' } }, path, [0, 1, 0]));
+    add('axeHead', 'tool', tl[1] - 0.11, tl[1] + 0.03, [tl[0], z0 + hl - 0.03, 0.008, 0.035], [tl[0], z0 + hl - 0.025, 0.014, 0.03], { ch: 0, dens: 0.6 }); // r11-humans: lower poly, a plain wedge
   }
   return S;
 }
@@ -300,7 +237,7 @@ function facialHair(spec, P) {
     // a moustache: two wings from the philtrum out over the mouth corners, full in the middle of each wing, tapering
     // to their tips; a walrus droops past the corners and hides the upper lip
     const walrus = st === 'walrus';
-    const A = walrus ? 0.66 : 0.5, n = 14, path = [];
+    const A = walrus ? 0.66 : 0.5, n = 6, path = []; // r11-humans: chunky (was 14 sections)
     const y0 = P.mouthY + (walrus ? 0.055 : 0.06) * hu;
     for (let i = 0; i <= n; i++) {
       const t = i / n, a = -A + 2 * A * t, e = Math.abs(t - 0.5) * 2;
@@ -313,11 +250,11 @@ function facialHair(spec, P) {
       const p = head.at(a, y, thick * 0.85 + 0.006 * hu);
       path.push({ c: p, s: { hx: thick, hzF: tall * 0.55, hzB: tall, p: 2.4 }, w: W });
     }
-    out.push(ptube({ part: 'stache', mat: 'acc', N: 10, lodMinN: 9, dens: 1.6, meta: { kind: 'stache', col, walrus } }, path, [0, 1, 0]));
+    out.push(ptube({ part: 'stache', mat: 'acc', N: 6, lodMinN: 9, /* r11-humans: was 10 */ dens: 1.6, meta: { kind: 'stache', col, walrus } }, path, [0, 1, 0]));
   }
   if (beard > 0.25) {
     // stacked crescents from below the chin up to the cheek line, as GG's face mask is built
-    const full = beard > 0.7, A = full ? 1.62 : 1.45, n = 16, NY = 9;
+    const full = beard > 0.7, A = full ? 1.62 : 1.45, n = 6, NY = 4; // r11-humans: lower poly (was 16 x 9)
     const yLo = P.chin - (full ? 0.2 : 0.1) * hu, yHi = full ? P.noseY + 0.02 * hu : P.mouthY + 0.03 * hu;
     const rings = [];
     for (let j = 0; j < NY; j++) {

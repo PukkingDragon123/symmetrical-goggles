@@ -91,6 +91,10 @@ export function wallMapTexture(): THREE.Texture {
   mark(SPOTS.hollow, 'CEDRES', '#2a2018', -10, 4);
   mark(SPOTS.burn, 'BRULE', '#2a2018', -10, 4);
   mark(SPOTS.campsite, 'CAMPING', '#2a2018', -12, 4);
+  // r11-world: Lac des Brumes and the park's places
+  mark(SPOTS.brumes, 'BRUMES', '#22304a', -10, -2);
+  mark(SPOTS.tower, 'TOUR', '#2a2018', 3, -2);
+  mark(SPOTS.motel, 'MOTEL', '#2a2018', 3, -2);
   // ominous pencil
   {
     const [x, y] = px(SPOTS.hollow.x, SPOTS.hollow.z);

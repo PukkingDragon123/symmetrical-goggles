@@ -417,6 +417,10 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 |---|---|---|
 | Alagard (the game's typeface: all UI, the notebook, slips, tags, subtitles; `public/assets/fonts/Alagard.ttf`, and `AlagardUI.ttf` = the same with composite accented letters and curly punctuation added for French names) | Hewett Tsoi (Pix3M), via DaFont ("100% Free") | author's terms: "Give credit if used. That's it." (full text: `public/assets/fonts/Alagard-LICENSE.txt`) |
 | Micro 5 (the small print on the in-view paper: slips, speech notes, tags; `public/assets/fonts/Micro5.ttf`) | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-micro), via Google Fonts | SIL OFL 1.1 (`public/assets/fonts/Micro5-OFL.txt`) |
+| Jersey 10 (round 11: the pixel body face of the UI, papers, phone, signs and packaging; `Jersey10.ttf`, unmodified) <!-- r11-fonts --> | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jersey), via Google Fonts (github.com/google/fonts ofl/jersey10) | SIL OFL 1.1 (`Jersey-OFL.txt`) |
+| Jersey 15 (round 11: big pixel lettering: sign words, brand names, the Boogle wordmark, STOP; `Jersey15.ttf`, unmodified) <!-- r11-fonts --> | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jersey), via Google Fonts (ofl/jersey15) | SIL OFL 1.1 (`Jersey-OFL.txt`) |
+| Silkscreen (round 11: small pixel capitals: tags, badges, stamps, small headings; `Silkscreen.ttf`, unmodified) <!-- r11-fonts --> | Jason Kottke, via Google Fonts (ofl/silkscreen) | SIL OFL 1.1 (`Silkscreen-OFL.txt`) |
+| Tiny5 Italic (round 11: the pixel handwriting: notes, markers, chalk, the italics; family "Tiny5 Hand" in game; `Tiny5-Italic.ttf`, the variable font shipped unmodified) <!-- r11-fonts --> | Stefan Schmidt (github.com/Gissio/font_tiny5), via Google Fonts (ofl/tiny5) | SIL OFL 1.1 (`Tiny5-OFL.txt`) |
 | Caveat | Impallari Type | SIL OFL 1.1 (`Caveat-OFL.txt`) |
 | Patrick Hand | Patrick Wagesreiter | SIL OFL 1.1 (`PatrickHand-OFL.txt`) |
 | IM Fell English | Igino Marini | SIL OFL 1.1 (`IMFell-OFL.txt`) |
@@ -435,6 +439,14 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | Federant (Font list; shipped unmodified, Reserved Font Name) | Cyreal | SIL OFL 1.1 (`Federant-OFL.txt`) |
 
 All downloaded from the Google Fonts repository (github.com/google/fonts).
+
+<!-- r11-fonts --> Round 11 (owner: every font in the game is a pixel font): the UI, papers, phone, Book, signs,
+posters, packaging and store print use only the six pixel faces above (Alagard UI, Jersey 10, Jersey 15, Silkscreen,
+Micro 5, Tiny5 Italic), drawn at their native em times a whole number with no smoothing
+(`src/ui/pixfont.ts` at runtime, `src/places/tools/print/pixtype.py` at bake time). The vector faces listed after
+them (Caveat, Patrick Hand, IM Fell, Special Elite, Courier Prime, Homemade Apple, Cormorant, EB Garamond, Grenze,
+Kings, Cinzel Decorative, UnifrakturCook, Almendra, Federant) are no longer loaded by the UI; their files stay for
+the other modules that still read them.
 
 ## Code
 
@@ -471,8 +483,9 @@ The cabin, the woodyard and Pruneau's General Store (`src/places/`). Building an
 textures below (downsampled to 256 px/m, lighting flattened, quantised onto photo palettes, procedural layouts for
 shakes, end grain, siding paint, plaid wool, grime). Signs, posters, labels and product surfaces (`signs.png`,
 `labels.png`) are original pixel art drawn by `src/places/tools/make_print.py`; every brand, slogan and character on
-them is invented. Their text is set in DejaVu Serif/Sans (Bitstream Vera licence), Caladea and Carlito (SIL OFL 1.1)
-and FreeSerif (GPL with font exception), rasterised to pixels. Firewood bark (`bark_light`) is the trees module's
+them is invented. Their text was set in DejaVu Serif/Sans (Bitstream Vera licence), Caladea and Carlito (SIL OFL 1.1)
+and FreeSerif (GPL with font exception), rasterised to pixels; since round 11 it is set in the game's pixel faces
+(see Fonts). Firewood bark (`bark_light`) is the trees module's
 `textures/trees/bark_spruce.png` (Poly Haven `bark_platanus`, Dimitrios Savva, CC0) brightened. Furniture props (stools, lanterns, rocker, register, barrels, crates...) are the
 converted Poly Haven models credited with the props.
 
@@ -494,6 +507,22 @@ converted Poly Haven models credited with the props.
 | [Wood Chips](https://polyhaven.com/a/wood_chips) (`wood_chips`) | eye-candy.xyz | CC0 1.0 | `woodchips` |
 | [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey) (`wood_planks_grey`) | Rob Tuytel | CC0 1.0 | `planks_grey` |
 | [Wood Table Worn](https://polyhaven.com/a/wood_table_worn) (`wood_table_worn`) | Dimitrios Savva, Rico Cilliers | CC0 1.0 | `board_grey`, `board_warm`, `log_int` |
+
+### The reserve, round 11 (`src/world/reserve/`, r11-world)
+
+Lac des Brumes, the park gate, ranger station, fire tower, campground, boat launch and lookout, the village homes, the
+Motel du Huard, the dump and the Camp 7 ruins are built in code (low-poly, `src/world/reserve/kit.ts`) from scans that
+are already credited in this file: the places textures above, the building and store scans (`textures/building/`,
+`textures/store_pbr/`, Poly Haven, CC0) and the terrain HD set (gravel, dirt, mud). No new image files.
+* All lettering (signs, notes, mailboxes, room numbers, the motel sign) is set in the game's OFL pixel faces (see Fonts)
+  on transparent decals; the pictograms (tent, boat, tower, fish, bear, Nessie...) and the Maple Leaf flag are
+  original 9x9 pixel art drawn in `src/world/reserve/mats.ts` and `sites.ts`.
+* Sounds (`public/assets/sfx/reserve/*.ogg`: water splash and plop, oar strokes, dock and alarm bells, service bell,
+  wind chimes, pump, radio static and tuning, creaks, pulley, vending, metal clanks, coin slot, Nessie's moan, blow,
+  surfacing and dive) are synthesised from scratch by `tools/reserve/make_sfx.py` (numpy, no samples). Original, CC0.
+* The Nessie of Lac des Brumes (`public/assets/models/reserve/nessie.glb`, 1328 triangles) is an original design,
+  modelled, rigged and baked in Blender 4.2 by `tools/blender/reserve/nessie.py` (procedural wet-skin texture,
+  no source images). Original, CC0.
 
 ### Pruneau's, round 10: modelled props and full-resolution scans
 
@@ -1037,9 +1066,9 @@ by `tools/blender/town/fetch_models.py`.
 | `models/town/utility_box_01.glb` | [Utility Box 01](https://polyhaven.com/a/utility_box_01) | James Ray Cock | CC0 |
 | `models/town/street_lamp_01.glb`, `painted_wooden_bench.glb`, `metal_trash_can.glb`, `propane_tank.glb`, `wooden_crate_01.glb`, `Barrel_01.glb`, `old_tyre.glb`, `wooden_picnic_table.glb` (the original scans, decimated) | Poly Haven ([Street Lamp 01](https://polyhaven.com/a/street_lamp_01), [Painted Wooden Bench](https://polyhaven.com/a/painted_wooden_bench), [Metal Trash Can](https://polyhaven.com/a/metal_trash_can), [Propane Tank](https://polyhaven.com/a/propane_tank), [Wooden Crate 01](https://polyhaven.com/a/wooden_crate_01), [Barrel 01](https://polyhaven.com/a/Barrel_01), [Old Tyre](https://polyhaven.com/a/old_tyre), [Wooden Picnic Table](https://polyhaven.com/a/wooden_picnic_table)) | see each asset page | CC0 |
 | `models/town/willys_pickup.glb` (parked trucks; textures resized to 1k, decimated) | ["1962 Willys Jeep Pick-Up"](https://sketchfab.com/3d-models/1962-willys-jeep-pick-up-43394652043a4387be183ef75d7af5a1) | LxNazarov | [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/) |
-| `fonts/AlfaSlabOne.ttf` (shop signs) | [Alfa Slab One](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | JM Solé | OFL 1.1 |
-| `fonts/Pacifico.ttf` (the diner's script) | [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova | OFL 1.1 |
-| `fonts/Fredoka.ttf` (the phone's UI) | [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) | Milena Brandão, Hafontia | OFL 1.1 |
+| `fonts/AlfaSlabOne.ttf` (shop signs until round 11; now Jersey 15) | [Alfa Slab One](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | JM Solé | OFL 1.1 |
+| `fonts/Pacifico.ttf` (the diner's script until round 11; now Tiny5 Italic) | [Pacifico](https://github.com/google/fonts/tree/main/ofl/pacifico) | Vernon Adams, Jacques Le Bailly, Botjo Nikoltchev, Ani Petrova | OFL 1.1 |
+| `fonts/Fredoka.ttf` (the phone's UI until round 11; now the pixel faces) | [Fredoka](https://github.com/google/fonts/tree/main/ofl/fredoka) | Milena Brandão, Hafontia | OFL 1.1 |
 
 ## Groceries
 
@@ -1082,7 +1111,8 @@ The package-design process is a reusable agent: `.claude/agents/package-designer
 | Cabane Lapointe maple syrup tin | [Snow Field, Morning, Roxbury](https://www.artic.edu/artworks/62393) | John La Farge, 1864 | CC0 (Art Institute of Chicago, public domain) |
 | coal sack | [Hessian 230](https://polyhaven.com/a/hessian_230) | Poly Haven | CC0 (Poly Haven) |
 
-Label typefaces (rendered into the atlas, not shipped), all from the Google Fonts repository
+Label typefaces (round 11: they only pick which of the game's pixel faces, see Fonts, sets each line; the atlas
+is lettered in those pixel faces), all from the Google Fonts repository
 (github.com/google/fonts): playfairdisplay (Claus Eggers Sorensen, SIL OFL 1.1); playfairdisplaysc (Claus Eggers Sorensen, SIL OFL 1.1); abrilfatface (TypeTogether, SIL OFL 1.1); rye (Nicole Fally, SIL OFL 1.1); sancreek (Vernon Adams, SIL OFL 1.1); ewert (Johan Kallas, Mihkel Virkus, SIL OFL 1.1); vastshadow (Nicole Fally, SIL OFL 1.1); bevan (Vernon Adams, SIL OFL 1.1); alfaslabone (JM Sole, SIL OFL 1.1); graduate (Eduardo Tunni, SIL OFL 1.1); oswald (Vernon Adams, Kalapi Gajjar, Cyreal, SIL OFL 1.1); bebasneue (Dharma Type, SIL OFL 1.1); fjallaone (Sorkin Type, SIL OFL 1.1); archivonarrow (Omnibus-Type, SIL OFL 1.1); robotocondensed (Christian Robertson, SIL OFL 1.1); archivoblack (Omnibus-Type, SIL OFL 1.1); inter (Rasmus Andersson, SIL OFL 1.1); imfellenglish (Igino Marini, SIL OFL 1.1); imfellenglishsc (Igino Marini, SIL OFL 1.1); imfelldwpica (Igino Marini, SIL OFL 1.1); oldstandardtt (Alexey Kryukov, SIL OFL 1.1); crimsontext (Sebastian Kosch, SIL OFL 1.1); cinzel (Natanael Gama, SIL OFL 1.1); yesteryear (Astigmatic, SIL OFL 1.1); lobster (Impallari Type, SIL OFL 1.1); pacifico (Vernon Adams, Jacques Le Bailly, SIL OFL 1.1); greatvibes (TypeSETit, SIL OFL 1.1); kaushanscript (Impallari Type, SIL OFL 1.1); courierprime (Alan Dague-Greene, SIL OFL 1.1); specialelite (Astigmatic, Apache 2.0); stardosstencil (Vernon Adams, SIL OFL 1.1); blackopsone (James Grieshaber, Eben Sorkin, SIL OFL 1.1); permanentmarker (Font Diner, Apache 2.0); caveat (Impallari Type, SIL OFL 1.1); limelight (Nicole Fally, SIL OFL 1.1); patuaone (LatinoType, SIL OFL 1.1); arvo (Anton Koovit, SIL OFL 1.1); sharetechmono (Carrois Apostrophe, SIL OFL 1.1).
 
 
@@ -1137,8 +1167,9 @@ Kettle, the campground) is a real public-domain image; nothing is drawn by us. `
 crops them, prints them into real CC0 paper scans and ages them (sun fade, yellowing, folds, creases, rain runs,
 masking tape, torn corners) with `paperkit.py` and `printkit.py`, copied from the Gacha Garage project
 (`tools/paperkit.py`, `tools/printkit.py`), the owner's own game. The type on the community flyers, business
-cards and calendars (names, dates, phone numbers: all invented, 555 numbers) is set at bake time in Oswald, Barlow
-Condensed, Alfa Slab One, Caveat and Courier Prime (all SIL OFL 1.1, Google Fonts repository). Changes were made to
+cards and calendars (names, dates, phone numbers: all invented, 555 numbers) was set at bake time in Oswald, Barlow
+Condensed, Alfa Slab One, Caveat and Courier Prime (all SIL OFL 1.1, Google Fonts repository); since round 11 it is
+set in the game's pixel faces instead (see Fonts; `pixtype.py`), the vector names only choosing the stand-in. Changes were made to
 every image (cropped, resized, toned, aged). Machine-readable list: `src/places/tools/print/posters_sources.json`.
 
 | Source | Author / agency | Date | Licence | Used by |
@@ -1192,7 +1223,8 @@ brochure's front and back cover art set into a sun-chalked painted wall advertis
 Type, rendered into the bitmaps at bake time (the font files are not shipped), all from the Google Fonts repository
 (github.com/google/fonts) under the SIL OFL 1.1: Oswald (Vernon Adams, Kalapi Gajjar, Cyreal), Barlow Condensed
 (Jeremy Tribby), Alfa Slab One (JM Solé), Playfair Display (Claus Eggers Sørensen), Limelight (Nicole Fally),
-Caveat and Caveat Brush (Impallari Type), Courier Prime (Alan Dague-Greene).
+Caveat and Caveat Brush (Impallari Type), Courier Prime (Alan Dague-Greene). Round 11: the lettering is now set
+in the game's pixel faces (see Fonts), the vector faces only naming which pixel face stands in.
 
 | Source | Author / agency | Date | Licence | Used by |
 |---|---|---|---|---|

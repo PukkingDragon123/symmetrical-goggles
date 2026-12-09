@@ -31,6 +31,7 @@ import type { Cab } from './cab';
 import type { TruckRadio } from './radio';
 import type { DriverHands } from './driverhands';
 import type { Mirrors } from './mirrors';
+import { pxFill } from '../ui/pixfont'; // r11-fonts: pixel type
 
 export interface TruckMeta {
   wheelRadius: number; wheelWidth: number; wheelbase: number; track: number; axleFront: number; axleRear: number;
@@ -274,9 +275,9 @@ function plateTexture(): THREE.Texture {
   g.fillStyle = grd; g.fillRect(0, 0, 512, 256);
   g.strokeStyle = '#26365c'; g.lineWidth = 10; g.strokeRect(10, 10, 492, 236);
   g.fillStyle = '#26365c'; g.textAlign = 'center';
-  g.font = 'bold 38px Georgia, serif'; g.fillText('KETTLE LAKE', 256, 64);
-  g.font = 'bold 120px "Arial Narrow", Arial, sans-serif'; g.fillText('BKT 471', 256, 182);
-  g.font = 'italic 28px Georgia, serif'; g.fillText('bush country', 256, 228);
+  g.font = 'bold 38px Georgia, serif'; pxFill(g, 'KETTLE LAKE', 256, 64);
+  g.font = 'bold 120px "Arial Narrow", Arial, sans-serif'; pxFill(g, 'BKT 471', 256, 182);
+  g.font = 'italic 28px Georgia, serif'; pxFill(g, 'bush country', 256, 228);
   // grime from the road and rust bleeding from the bolts
   for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${70 + Math.random() * 40},${52 + Math.random() * 20},30,${Math.random() * 0.18})`; g.fillRect(Math.random() * 512, 130 + Math.random() * 126, 3, 3); }
   for (const x of [52, 460]) { const rg = g.createLinearGradient(0, 30, 0, 120); rg.addColorStop(0, 'rgba(120,62,24,0.6)'); rg.addColorStop(1, 'rgba(120,62,24,0)'); g.fillStyle = rg; g.fillRect(x - 6, 30, 12, 90); g.fillStyle = '#7a7a72'; g.beginPath(); g.arc(x, 36, 9, 0, 7); g.fill(); }

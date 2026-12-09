@@ -18,6 +18,7 @@ import { Jeep, installTruck } from './vehicles/jeep';
 import { stockTruckParts } from './vehicles/truckstock';
 import { installPhone } from './phone';
 import { installTown } from './places/town';
+import { installReserve } from './world/reserve'; // r11-world
 import { readSave } from './game/save';
 import { FPArms } from './player/arms';
 import { buildProduct } from './places/products';
@@ -242,6 +243,7 @@ async function boot() {
   later.add('fauna', () => { installFauna(game as never); });
   later.add('creatures', () => critters.spawn());
   later.add('book', () => { installBook(game); });
+  later.add('reserve', () => installReserve(game)); // r11-world: Lac des Brumes, the park facilities, the village homes, Nessie
   later.start();
   installMusic(game);
   /** what the story needs before the menu hands over to the intro or a saved game */

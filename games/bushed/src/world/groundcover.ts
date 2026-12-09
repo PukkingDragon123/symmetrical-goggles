@@ -837,7 +837,7 @@ export class GroundCover {
       P_('puffball', x, z, 0.8, 1.2);
     });
     // ---- the lake shore: lily pads on still shallow water, cattails and reeds in the shallows, sedge on the margin
-    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.7) {
+    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.7 || Math.hypot(x0 + S / 2 - SPOTS.brumes.x, z0 + S / 2 - SPOTS.brumes.z) < SPOTS.brumes.r * 1.7) { // r11-world: Lac des Brumes' shore too
       tryN(90, (x, z, r) => {
         const y = hAt(x, z);
         if (y > W + 1.2 || y < W - 2.4) return;
@@ -921,7 +921,7 @@ export class GroundCover {
       this.placeLog(c, rng, k, x, z, hAt, clearOf, true);
     }
     // driftwood: bleached trunks thrown up on the beach
-    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.8) {
+    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.8 || Math.hypot(x0 + S / 2 - SPOTS.brumes.x, z0 + S / 2 - SPOTS.brumes.z) < SPOTS.brumes.r * 1.8) { // r11-world
       const drift = this.logSpecs.map((l, k) => k).filter((k) => this.logSpecs[k].drift);
       for (let i = 0; i < Math.round(26 * D); i++) {
         const x = x0 + rng.next() * S, z = z0 + rng.next() * S;

@@ -184,6 +184,21 @@ export const FIELD: FieldEntry[] = [
     food: { icon: 'fish', name: 'Lake trout' },
     taste: 'Cold. Musk and frozen hare. Its legs drop off in winter. It does not need them.', danger: 3, scene: 'snow',
   },
+  // r11-world: the Nessie of Lac des Brumes (src/world/reserve/nessie.ts adopts the same rules live)
+  {
+    id: 'nessie', alias: ['brumes', 'lake_monster', 'nessie_brumes'], name: 'Nessie of Lac des Brumes', latin: 'Aquadraco brumalis',
+    ray: ['Hollis swears she is longer than his boat and older than his father.', 'A neck like a stovepipe, a head like a horse, black and wet.', 'Comes up in the mist and goes down the moment you get sure of her.'],
+    rules: [
+      { id: 'r0', text: 'She lives in Lac des Brumes, deep. Most days nobody sees a thing.' },
+      { id: 'r1', text: 'She rises most in fog, and at dawn and dusk. Mist on the water is the time to watch.' },
+      { id: 'r2', text: 'Stare at her too long and she dives. Look away now and then and she stays up.' },
+      { id: 'r3', text: 'A boat on the water brings her up close. The swell she makes can rock it.' },
+      { id: 'r4', text: 'She answers the dock bell, sometimes, from far out. A low moan.' },
+    ],
+    habitat: 'Lac des Brumes, the deep water. Never the shallows.', active: 'Fog, dawn and dusk', size: 'Longer than a school bus. Mostly neck.',
+    food: { icon: 'fish', name: 'Lake trout', note: 'by the boatload' },
+    taste: 'Cold. Weed, iron and deep water. Older than the lake\'s name. She knows I am here.', danger: 2, scene: 'fog',
+  },
   // ---- four more on real models (src/creatures/cryptids: gouger, hoopsnake, splintercat, goofus). Rule texts match the
   // creatures' own `rules` (the Book adopts them live), ids r0.. by position, as critters.ts CRYPTID_RULES teaches them.
   {

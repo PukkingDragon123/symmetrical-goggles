@@ -110,7 +110,10 @@ export function hairSegments(spec, P, J) {
   if (sty) {
     // the shell's columns are the head's own (src/people/head.js): it lies parallel to the facets, so it sits on the head
     // instead of standing off it like a helmet
-    const N = head.N, M = sty.mode === 'fall' ? 8 : 6;
+    const N = head.N, M = 5; // r11-humans: lower poly (GG fall 8, else 6)
+    // r11-humans: under a hat the rings over the crown are hidden: tucked hair is one band from under the band to its hem,
+    // long hair hanging below a hat starts at the band
+    const SL = tucked ? [0, 0.5, 1] : covered ? [0, 0.5, 0.72, 0.87, 1] : Array.from({ length: M + 1 }, (_, i) => i / M);
     const th0 = sty.th * hu;
     shellTh = th0;
     // per column: thickness jitter (locks in the silhouette), the hem
@@ -174,15 +177,15 @@ export function hairSegments(spec, P, J) {
       return [x, y, z];
     };
     const rings = [];
-    for (let i = M; i >= 0; i--) {
-      const s = i / M;
+    for (let i = SL.length - 1; i >= 0; i--) {
+      const s = SL[i];
       const pts = [];
       for (let k = 0; k < N; k++) pts.push(point(k, s));
       const yAvg = pts.reduce((m, p) => m + p[1], 0) / N, yMin = Math.min(...pts.map((p) => p[1]));
       const c = [0, yAvg, head.sec(clamp(yAvg, P.chin + 0.12 * hu, P.crown)).cz];
       // long hair below the chin rides on the chest (the head turns inside it)
       const w = sty.long && yMin < P.chin ? (yMin < P.neckBase - 0.01 * H ? W1('chest') : WB('head', 'chest', (P.chin - yMin) / (P.chin - P.neckBase + 0.01 * H))) : W1('head');
-      rings.push({ pts, c, w, keep: i === M || i === 0 });
+      rings.push({ pts, c, w, keep: i === SL.length - 1 || i === 0 });
     }
     S.push({
       tube: true, closed: true, part: 'hairShell', mat: 'hair', N, lodMinN: 8, rings, dens: 1.05,
@@ -193,7 +196,7 @@ export function hairSegments(spec, P, J) {
   // ---------------- tails, buns, quiffs, spikes, tufts
   const tailTube = (bone, len, w, x, y, z, swing) => {
     J[bone] = [x, y, z];
-    const path = [], n = 7;
+    const path = [], n = 3; // r11-humans: lower poly (GG 7)
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       const bulge = t < 0.25 ? lerp(0.55, 1.0, t / 0.25) : lerp(1.0, 0.45, ((t - 0.25) / 0.75) ** 1.3);
@@ -341,7 +344,7 @@ function hatTubes(spec, P, head, hairTh, yBand) {
   const th = hat === 'scarf' ? hairTh * 1.2 + 0.01 * hu : Math.max(hairTh * 0.45, 0.01 * hu) + 0.012 * hu;
   // a crown that fits over the skull + hair from the band up, closed at the top (shape: top lift, front tilt)
   const crown = (part, lift, round, fwd = 0, N = 12, flat = false) => {
-    const M = 4, rings = [];
+    const M = 3, rings = []; // r11-humans: lower poly (GG 4)
     for (let i = 0; i <= M; i++) {
       const s = i / M; // 0 = band .. 1 = top
       const y = lerp(yBand, P.crown, Math.sin(s * Math.PI / 2) ** 0.9);
@@ -385,13 +388,13 @@ function hatTubes(spec, P, head, hairTh, yBand) {
   // a visor plate (caps) jutting forward from the band
   const visor = (len, wd, tilt) => {
     const f = head.at(0, yBand, th), path = [];
-    const n = 5;
+    const n = 3; // r11-humans: lower poly (GG 5, and 10 sides)
     for (let i = 0; i <= n; i++) {
       const t = i / n;
       const half = P.hw * wd * Math.sqrt(1 - (t * 0.92) ** 2);
       path.push({ c: [0, yBand - 0.004 * hu - tilt * t * t * hu, f[2] - 0.02 * hu + t * len * hu], s: { hx: Math.max(half, 0.002), hzF: 0.007 * hu, hzB: 0.007 * hu, p: 8 }, w: W1('head') });
     }
-    return { ...ptubeH({ part: 'visor', mat: 'hat', N: 10, lodMinN: 9, dens: 1.0, meta: { kind: hat } }, path, [0, 1, 0]) };
+    return { ...ptubeH({ part: 'visor', mat: 'hat', N: 8, lodMinN: 9, dens: 1.0, meta: { kind: hat } }, path, [0, 1, 0]) };
   };
   if (hat === 'cap') { out.push(crown('hatCrown', 0.0, 0.7, -0.01)); out.push(visor(0.42, 0.8, 0.06)); }
   else if (hat === 'flatcap') { out.push(crown('hatCrown', -0.01 * hu, 0.15, 0.04, 14, true)); out.push(visor(0.24, 0.86, 0.06)); }
@@ -434,12 +437,12 @@ function hatTubes(spec, P, head, hairTh, yBand) {
 function bushHats(spec, P, head, th, yBand, crown, visor) {
   const hu = P.hu, hat = spec.hat.kind, out = [], W = W1('head');
   if (hat === 'toque') {
-    const c = crown('hatCrown', 0.07 * hu, 0.92, -0.005, 16);
+    const c = crown('hatCrown', 0.07 * hu, 0.92, -0.005, 12); // r11-humans: GG's 12 sides (was 16)
     c.dens = 1.1;
     out.push(c);
     // the cuff: a ring from just under the band up ~0.11 hu, standing off the crown, its top edge rolled
-    const N = 18, rings = [];
-    const prof = [[-0.012, 0.004], [-0.004, 0.017], [0.05, 0.02], [0.094, 0.018], [0.108, 0.008], [0.112, -0.002]];
+    const N = 12, rings = []; // r11-humans: 12 sides, a blocky rolled cuff (was 18 sides, 6 rings)
+    const prof = [[-0.012, 0.004], [-0.004, 0.017], [0.094, 0.018], [0.112, -0.002]];
     for (const [dy, off] of prof) {
       const y = yBand + dy * hu, pts = [];
       for (let k = 0; k < N; k++) pts.push(head.at(Math.PI + (k / N) * Math.PI * 2, Math.min(y, P.crown - 0.05 * hu), th + off * hu));
@@ -449,20 +452,20 @@ function bushHats(spec, P, head, th, yBand, crown, visor) {
     if (spec.hat.pom) {
       const top = head.at(0, P.crown - 0.002 * hu, 0), cz = head.sec(P.crown - 0.01 * hu).cz, y0 = P.crown + th + 0.06 * hu, r = 0.15 * hu;
       void top;
-      out.push(vtubeH({ part: 'pom', mat: 'hat2', N: 12, lodMinN: 8, dens: 1.2, meta: { kind: hat } }, [0, 0.08, 0.25, 0.5, 0.75, 0.92, 1], (u) => {
+      out.push(vtubeH({ part: 'pom', mat: 'hat2', N: 8, lodMinN: 8, dens: 1.2, meta: { kind: hat } }, [0, 0.33, 0.67, 1], /* r11-humans: a chunky faceted pom (was 12 x 7) */ (u) => {
         const a = u * Math.PI, rr = Math.max(0.004 * hu, Math.sin(a) * r);
         return { hx: rr, hz: rr, y: y0 + (1 - Math.cos(a)) * r - 0.02 * hu, cz: cz - 0.01 * hu };
       }, W));
     }
   } else {
     // trapper: crown + a short peak at the front
-    const c = crown('hatCrown', 0.05 * hu, 0.8, 0, 16);
+    const c = crown('hatCrown', 0.05 * hu, 0.8, 0, 12); // r11-humans: was 16
     c.dens = 1.05;
     out.push(c);
     // the folded-up fur front over the brow (a ring band round the front half, mat 'hat2')
     {
-      const N = 12, rings = [];
-      for (const [dy, off] of [[-0.01, 0.006], [0.0, 0.026], [0.07, 0.03], [0.1, 0.012]]) {
+      const N = 4, rings = []; // r11-humans: lower poly (was 12)
+      for (const [dy, off] of [[-0.01, 0.01], [0.07, 0.03], [0.1, 0.012]]) { // r11-humans: lower poly (GG 4 rings)
         const y = yBand + dy * hu, pts = [];
         for (let k = 0; k <= N; k++) pts.push(head.at(-1.25 + (k / N) * 2.5, y, th + off * hu));
         for (let k = N; k >= 0; k--) pts.push(head.at(-1.25 + (k / N) * 2.5, y, th + (off - 0.016) * hu));
@@ -474,13 +477,13 @@ function bushHats(spec, P, head, th, yBand, crown, visor) {
     // a fur lining inside (painted: part 'flap', the inside face and the rim)
     for (const sx of [1, -1]) {
       const a0 = sx * (Math.PI / 2 + 0.05), y1 = yBand + 0.02 * hu, y0 = P.earBot - 0.1 * hu, rings = [];
-      const n = 6, wA = 0.42;
+      const n = 3, wA = 0.42; // r11-humans: lower poly (was 6)
       for (let i = 0; i <= n; i++) {
         const t = i / n, y = y1 + (y0 - y1) * t;
         const w = wA * (t < 0.6 ? 1 : Math.sqrt(Math.max(0.02, 1 - ((t - 0.6) / 0.4) ** 2)));
         // (r10-humans: hugging the head and the cheek below the ear, a thick padded flap: it stood off the head like a board)
         const off = th + (0.03 - 0.012 * t) * hu, out_ = [], in_ = [];
-        const M = 8;
+        const M = 3; // r11-humans: a chunky padded flap (was 8)
         for (let k = 0; k <= M; k++) {
           const u = k / M - 0.5, a = a0 + u * 2 * w, edge = Math.sqrt(Math.max(0, 1 - (2 * u) ** 4)); // rounded edges
           const T = (0.02 + 0.045 * edge) * hu; // the flap's thickness: a fur-lined pad, thin at its rim

@@ -431,7 +431,7 @@ export function handTubes(spec, P) {
   const k = H * hs; // hand scale
   const wr = P.wristY, kn = wr - 0.05 * k; // knuckle line
   // palm: thick at the heel, flatter and wider at the knuckles
-  out.push(vtube({ part: 'palm', mat: 'hand', N: 8, box: 0.4, lodMinN: 99, mirror: true, dens: 1.5, a0: -Math.PI / 2 }, [kn - 0.004 * k, kn + 0.006 * k, wr - 0.02 * k, wr + 0.008 * H], (y) => {
+  out.push(vtube({ part: 'palm', mat: 'hand', N: 8, box: 0.4, lodMinN: 99, mirror: true, dens: 1.5, a0: -Math.PI / 2 }, [kn - 0.004 * k, kn + 0.006 * k, wr + 0.008 * H], /* r11-humans: lower poly (GG + a ring at wr - 0.02 k) */ (y) => {
     const t = clamp((wr - y) / (wr - kn), 0, 1.1);
     return { hx: lerp(0.0092, 0.0074, t) * k, hzF: lerp(0.019, 0.0235, t) * k, hzB: lerp(0.019, 0.0228, t) * k, cx: ax - 0.0012 * k - t * 0.0016 * k, cz: hz + (y < kn ? 0.0005 * k : 0), p: 2.6 };
   }, () => W1('handL')));
@@ -453,8 +453,8 @@ export function handTubes(spec, P) {
       p = [p[0] + dir[0] * sl, p[1] + dir[1] * sl, p[2] + dir[2] * sl];
       acc += sl;
       const rr = r * (1 - 0.16 * (j + 1) / 3) * k;
-      if (j < 2) path.push({ c: p.slice(), s: { hx: rr * 0.95, hzF: rr * 1.02, hzB: rr * 1.02, p: 2.3 }, w: W1('handL'), keep: true });
-      else {
+      if (j === 0) path.push({ c: p.slice(), s: { hx: rr * 0.95, hzF: rr * 1.02, hzB: rr * 1.02, p: 2.3 }, w: W1('handL'), keep: true });
+      else if (j === 2) { // r11-humans: lower poly: no ring at the last knuckle (GG: j < 2)
         // a blunt box fingertip: the last section, then a small flat end
         path.push({ c: p.slice(), s: { hx: rr * 0.78, hzF: rr * 0.82, hzB: rr * 0.82, p: 2 }, w: W1('handL') });
         const tip = [p[0] + dir[0] * rr * 0.25, p[1] + dir[1] * rr * 0.25, p[2] + dir[2] * rr * 0.25];
@@ -520,8 +520,8 @@ export function shoeTubes(spec, P) {
   const path = zs.map((z, i) => {
     const b = base(z) - 0.0015 * H, tp = top(z), hy = Math.max(0.004, (tp - b) / 2), hx = width(z);
     const last = i === zs.length - 1, first = i === 0;
-    const sh = first || last ? 0.25 : 1;
-    return { c: [lx + (z - z0) / fl * 0.003 * H, b + hy * (last ? 0.7 : 1), z], s: { hx: hx * sh, hzF: hy * (last ? 0.3 : first ? 0.6 : 1), hzB: hy * (last ? 0.3 : first ? 0.6 : 1), p: 3.4, pB: 4.2 }, w: W1('footL') };
+    const sh = last ? 0.25 : first ? 0 : 1; // r11-humans: lower poly: the heel closes to a point (one fan, GG a quarter-size ring)
+    return { c: [lx + (z - z0) / fl * 0.003 * H, b + hy * (last ? 0.7 : 1), z], s: { hx: hx * sh, hzF: hy * (last ? 0.3 : first ? 0 : 1), hzB: hy * (last ? 0.3 : first ? 0 : 1), p: 3.4, pB: 4.2 }, w: W1('footL') };
   });
   out.push(ptube({ part: 'foot', mat: 'shoe', N: 8, box: 0.42, boxB: 0.3, lodMinN: 99, mirror: true, dens: 1.15, partAt: (c) => (c.z > z0 + 0.62 * fl ? 'toe' : 'foot'), meta: { z0, fl, base, top, lx, width, S } }, path, [0, 1, 0]));
   // the sole: a slab a little wider than the upper, following the heel lift

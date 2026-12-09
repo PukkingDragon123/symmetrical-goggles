@@ -5,19 +5,14 @@ import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { canvasTex } from '../gfx/tex';
 import { crisp } from './diegetic/pixink'; // r9-story
+import { PIX, loadPixelFonts, pixelText, pixelWidth, type PixFace } from './pixfont'; // r11-fonts
 
 let fontsReady: Promise<void> | null = null;
 export function loadFonts(): Promise<void> {
   if (fontsReady) return fontsReady;
-  const faces: [string, string][] = [
-    ['Alagard', 'assets/fonts/Alagard.ttf'],
-    ['Caveat', 'assets/fonts/Caveat.ttf'], ['SpecialElite', 'assets/fonts/SpecialElite.ttf'],
-    ['IMFell', 'assets/fonts/IMFellEnglish.ttf'], ['HomemadeApple', 'assets/fonts/HomemadeApple.ttf'], ['PatrickHand', 'assets/fonts/PatrickHand.ttf'],
-    ['CourierPrime', 'assets/fonts/CourierPrime.ttf'], // r10-posters: the typewriter of the real-paper notes (OFL)
-  ];
-  fontsReady = Promise.all([...faces.map(async ([n, u]) => {
-    try { const f = new FontFace(n, `url(${u})`); await f.load(); (document as any).fonts.add(f); } catch { /* fall back to serif */ }
-  }), paperScan(true)?.decode().catch(() => undefined)]).then(() => undefined);
+  // r11-fonts: the pixel faces only (src/ui/pixfont.ts); the vector hands (Caveat, Special Elite, IM Fell, Homemade
+  // Apple, Patrick Hand, Courier Prime) are retired
+  fontsReady = Promise.all([loadPixelFonts(), paperScan(true)?.decode().catch(() => undefined)]).then(() => undefined);
   return fontsReady;
 }
 
@@ -110,42 +105,44 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   }
   // text
   let y = style === 'notebook' || style === 'journal' ? 64 : 44;
-  // each hand its own face (Ray in Caveat, Délima in IM Fell, notices typed, kids in Patrick Hand); print in IM Fell
-  const scale = W / 384;
-  const HANDS: Record<string, [face: string, h: number, p: number]> = {
-    caveat: ['Caveat, cursive', 34, 23], apple: ['HomemadeApple, cursive', 24, 15], patrick: ['PatrickHand, sans-serif', 30, 19],
-    type: [o.real ? 'CourierPrime, monospace' : 'SpecialElite, monospace', 25, 15], fell: ['IMFell, serif', 30, 18], print: ['IMFell, serif', 30, 18],
+  // r11-fonts: every hand and every print is a pixel face (src/ui/pixfont.ts), set on whole pixels at a whole scale:
+  // handwriting (Ray's, Délima's, the kids') in Tiny5 Italic, typed notices in Jersey 10, print in Alagard, the small
+  // print in Micro 5. The hand's wobble is whole-pixel: each line nudged a pixel left or right, never rotated.
+  const k0 = W / 384;
+  const HANDS: Record<string, [face: PixFace, h: number, p: number]> = {
+    caveat: ['hand', 3, 2], apple: ['hand', 3, 2], patrick: ['hand', 3, 2],
+    type: ['body', 2, 1], fell: ['display', 2, 1], print: ['display', 2, 1],
   };
-  const sizeOf = (b: Block) => {
-    const [, h, p] = HANDS[b.hand ?? 'print'] ?? HANDS.print;
-    return (b.t === 'h' ? h : b.t === 'small' ? p * 0.82 : b.t === 'sig' ? p * 1.12 : p) * scale;
+  const spec = (b: Block): { face: PixFace; s: number } => {
+    const [face, h, p] = HANDS[b.hand ?? 'print'] ?? HANDS.print;
+    if (b.t === 'small') return { face: face === 'hand' ? 'hand' : 'small', s: Math.max(1, Math.round((face === 'hand' ? 2 : 1) * k0)) };
+    return { face, s: Math.max(1, Math.round((b.t === 'h' ? h : p) * k0)) };
   };
-  const fontOf = (b: Block) => `${b.t === 'h' && (b.hand === 'type' || !b.hand) ? 'bold ' : ''}${sizeOf(b).toFixed(1)}px ${(HANDS[b.hand ?? 'print'] ?? HANDS.print)[0]}`;
-  const lh = (b: Block) => Math.round(sizeOf(b) * (b.t === 'h' ? 1.15 : 1.22));
+  const lh = (b: Block) => { const { face, s } = spec(b); const d = PIX[face]; return (d.asc + d.desc + (b.t === 'h' ? 1 : 2)) * s; };
   for (const b of blocks) {
     if (b.t === 'gap') { y += b.h ?? 14; continue; }
-    if (b.t === 'line') { g.strokeStyle = 'rgba(30,30,40,0.5)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(left, y - 8); g.lineTo(W - left, y - 6); g.stroke(); y += 10; continue; }
+    if (b.t === 'line') { g.fillStyle = 'rgba(30,30,40,0.5)'; g.fillRect(left, Math.round(y - 8), W - left * 2, Math.max(1, Math.round(k0 * 1.5))); y += 10; continue; }
     if (b.t === 'sketch' && b.draw) { const h = b.h ?? 120; b.draw(g, left, y, W - left * 2, h); y += h + 8; continue; }
-    g.font = fontOf(b);
-    g.fillStyle = b.color ?? INK[r.int(0, INK.length - 1)];
+    const { face, s: ps } = spec(b);
+    const col = b.color ?? INK[r.int(0, INK.length - 1)];
     const words = (b.text ?? '').split(' ');
     let line = '';
     const maxW = W - left - 22;
     const flush = (ln: string) => {
-      // hand jitter: every line slightly rotated and offset
-      g.save();
-      // r10-posters: a long signature is pulled left so it stays on the sheet
-      g.translate(left + (b.t === 'sig' ? Math.max(0, Math.min(maxW * 0.45, maxW - g.measureText(ln).width)) : 0) + r.range(-1.5, 1.5), y);
-      g.rotate(r.range(-0.012, 0.012));
-      if (b.t === 'price') { g.textAlign = 'right'; g.fillText(ln, maxW, 0); } else g.fillText(ln, 0, 0);
-      if (b.struck) { const w = g.measureText(ln).width; g.strokeStyle = g.fillStyle as string; g.lineWidth = 2; g.beginPath(); g.moveTo(-2, -6); g.lineTo(w + 2, -8); g.stroke(); }
-      g.restore();
+      const w = pixelWidth(ln, face, ps, 0) + (b.t === 'h' && face !== 'hand' ? ps : 0);
+      // hand jitter: every line nudged a whole pixel (r11-fonts: never rotated, the letters stay on the grid)
+      const jx = face === 'hand' ? r.int(-1, 1) : 0;
+      const x0 = left + (b.t === 'sig' ? Math.max(0, Math.min(maxW * 0.45, maxW - w)) : 0) + jx; // r10-posters: a long signature is pulled left so it stays on the sheet
+      const yy = Math.round(y) + (face === 'hand' ? r.int(0, 1) : 0);
+      if (b.t === 'price') pixelText(g, ln, left + maxW, yy, { face, s: ps, color: col, align: 'right' });
+      else pixelText(g, ln, x0, yy, { face, s: ps, color: col, bold: b.t === 'h' && face !== 'hand' });
+      if (b.struck) { g.fillStyle = col; const lw = Math.max(1, Math.round(ps)); g.fillRect(Math.round(x0 - 2), yy - Math.round(PIX[face].cap * ps * 0.45), Math.round(w + 4), lw); }
       y += lh(b);
     };
     for (const w of words) {
       if (w === '\n') { flush(line); line = ''; continue; }
       const t = line ? line + ' ' + w : w;
-      if (g.measureText(t).width > maxW && line) { flush(line); line = w; } else line = t;
+      if (pixelWidth(t, face, ps) > maxW && line) { flush(line); line = w; } else line = t;
     }
     if (line) flush(line);
     if (b.t === 'h') y += 4;
@@ -170,7 +167,7 @@ export function paperMesh(canvas: HTMLCanvasElement, widthM = 0.216): THREE.Mesh
   // r7-crunch: ink on paper you read stays smooth up close (linear, mipmapped, anisotropic): it is text, like the UI,
   // so it is left out of the world's texture crunch on purpose
   tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 4; tex.needsUpdate = true; // r9-story: texels up close
-  if (canvas.dataset.smooth === '1') { tex.magFilter = THREE.LinearFilter; tex.anisotropy = 8; } // r10-posters: real paper is read smooth
+  if (canvas.dataset.smooth === '1') { tex.anisotropy = 8; } // r10-posters: real paper (r11-fonts: magnified nearest, so its pixel type stays hard)
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true;
   return m;

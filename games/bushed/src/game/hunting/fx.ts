@@ -7,6 +7,7 @@ import { heightAt, normalAt } from '../../world/layout';
 import { applyPixelTex } from '../../gfx/tex';
 import { paintPaper, paperMesh } from '../../ui/paper';
 import { buildProduct } from '../../places/products'; // r7-pack: the cartridge box is a packaging product
+import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
 
 // ------------------------------------------------------------------------------------------------ blood
 type BloodKind = 'bright' | 'frothy' | 'dark';
@@ -161,7 +162,7 @@ export function meatParcel(kind: 'venison' | 'moose_meat' | 'deer_liver'): THREE
     g.fillStyle = '#a8946f'; for (let k = 0; k < 6; k++) g.fillRect(4 + k * 10, 0, 1, 64);
     g.fillStyle = kind === 'deer_liver' ? '#5a1414' : '#7a2420'; g.fillRect(40, 44, 9, 5); g.fillRect(43, 49, 4, 3); g.fillStyle = '#9a3a2c'; g.fillRect(42, 45, 4, 2);
     g.fillStyle = '#e2d6b6'; g.fillRect(0, 30, 64, 3); g.fillRect(30, 0, 3, 64); g.fillStyle = '#8a7a5a'; g.fillRect(0, 33, 64, 1); g.fillRect(33, 0, 1, 64);
-    g.fillStyle = '#3a3530'; g.font = '8px monospace'; g.fillText(kind === 'moose_meat' ? 'MOOSE' : kind === 'deer_liver' ? 'HEART' : 'DEER', 6, 20);
+    g.fillStyle = '#3a3530'; g.font = '8px monospace'; pxFill(g, kind === 'moose_meat' ? 'MOOSE' : kind === 'deer_liver' ? 'HEART' : 'DEER', 6, 20);
   });
   const s = kind === 'moose_meat' ? 1.4 : kind === 'deer_liver' ? 0.8 : 1;
   const m = new THREE.Mesh(pillow(0.24 * s, 0.09 * s, 0.17 * s), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));

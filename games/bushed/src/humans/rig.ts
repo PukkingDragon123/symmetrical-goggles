@@ -11,21 +11,51 @@ import type { Props, Joints } from './gg/types';
 export type V3 = [number, number, number];
 export const FINGERS = ['ix', 'md', 'rg', 'pk'] as const;
 export type FingerName = typeof FINGERS[number];
-/** knuckle [z across the palm, y down the hand], phalanx lengths, half width (z), half thickness (x) */
-export const FING: Record<FingerName, { k: [number, number]; len: [number, number, number]; w: number; t: number }> = {
-  ix: { k: [0.026, -0.08], len: [0.034, 0.022, 0.018], w: 0.0092, t: 0.0083 },
-  md: { k: [0.0085, -0.083], len: [0.037, 0.025, 0.019], w: 0.0096, t: 0.0086 },
-  rg: { k: [-0.009, -0.081], len: [0.035, 0.023, 0.018], w: 0.009, t: 0.0081 },
-  pk: { k: [-0.0255, -0.075], len: [0.027, 0.017, 0.015], w: 0.0079, t: 0.0073 },
+/**
+ * r11-humans: Gacha Garage's CURRENT hand (gg-latest src/game/FPBody.js FING / THUMB / T_RELAX / T_OPPOSE / PALM_C, its
+ * calibrated fist): knuckle [x, y, z], phalanx lengths, half width (z), half thickness (x). The knuckles sit far enough
+ * apart for the fingers' own widths (FW), the index where GG's pinch was fitted.
+ */
+export const FING: Record<FingerName, { k: V3; len: [number, number, number]; w: number; t: number }> = {
+  ix: { k: [-0.001, -0.088, 0.0258], len: [0.04, 0.024, 0.0195], w: 0.0096, t: 0.0089 },
+  md: { k: [-0.0005, -0.0915, 0.0071], len: [0.044, 0.027, 0.0205], w: 0.0099, t: 0.0092 },
+  rg: { k: [-0.001, -0.0885, -0.0114], len: [0.041, 0.026, 0.0195], w: 0.0094, t: 0.0087 },
+  pk: { k: [-0.0015, -0.0815, -0.0285], len: [0.032, 0.0205, 0.0175], w: 0.0084, t: 0.0079 },
 };
-/** thumb: carpometacarpal joint (hand space), rest direction (left hand), phalanx lengths, half width / thickness */
-export const THUMB = { base: [-0.005, -0.012, 0.019] as V3, dir: [-0.3, -0.82, 0.5] as V3, len: [0.038, 0.03, 0.026], w: 0.0106, t: 0.0092 };
-/** inside a closed fist / palm surface centre / between the thumb and index tips (left hand, hand space) */
-export const FIST_C: V3 = [-0.028, -0.078, 0.004];
-export const PALM_C: V3 = [-0.0135, -0.05, 0.003];
+/** GG: the fingers are built this much narrower than FING.w (side by side they touch, never pass into each other) */
+export const FW = 0.95;
+/**
+ * thumb: carpometacarpal joint (hand space), rest direction and the way its nail faces (GG T_RELAX, left hand), the
+ * opposed pose (GG T_OPPOSE: with GG's pinch the pads meet), phalanx lengths, half width / thickness
+ */
+export const THUMB = {
+  base: [-0.0075, -0.017, 0.0205] as V3, dir: [-0.44, -0.76, 0.48] as V3, nail: [0.4, 0.1, 1] as V3,
+  oppDir: [-0.35, -0.936, 0.06] as V3, oppNail: [0.936, -0.35, -0.04] as V3,
+  len: [0.043, 0.031, 0.026], w: 0.0108, t: 0.0096,
+};
+/** inside a closed fist (GG calibrate(): between the curled middle finger and the palm) / the palm surface centre (left hand, hand space) */
+export const FIST_C: V3 = [-0.032, -0.082, 0.004];
+export const PALM_C: V3 = [-0.0172, -0.056, 0.002];
 
 /** the thumb's rest direction for side k (+1 left, -1 right), unit */
 export function tdir(k: number): V3 { const d = THUMB.dir; const l = Math.hypot(d[0], d[1], d[2]); return [k * d[0] / l, d[1] / l, d[2] / l]; }
+
+/** r11-humans: GG thumbBasis: a thumb bone frame (left hand) from where it points and which way its nail faces */
+function thumbBasis(d: V3, n: V3): THREE.Quaternion {
+  const y = new THREE.Vector3(-d[0], -d[1], -d[2]).normalize();
+  const x = new THREE.Vector3(n[0], n[1], n[2]); x.addScaledVector(y, -x.dot(y)).normalize();
+  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, y, new THREE.Vector3().crossVectors(x, y)));
+}
+const mirrorQ = (q: THREE.Quaternion) => new THREE.Quaternion(q.x, -q.y, -q.z, q.w);
+/**
+ * r11-humans: GG's thumb frames per side: relaxed and opposed (FPBody.thumbQ). BUSHED's thumb bones keep identity rest
+ * rotations (their chain runs along tdir()), so a GG thumb pose Q becomes Q * relax^-1 on th1 and relax * Q * relax^-1
+ * on th2 / th3 (src/player/fp/grip.ts thumbQs); the hand mesh is built in the relaxed frame (src/humans/fprig.ts).
+ */
+export const THUMB_Q = (() => {
+  const relax = thumbBasis(THUMB.dir, THUMB.nail), oppose = thumbBasis(THUMB.oppDir, THUMB.oppNail);
+  return { L: { relax, oppose, inv: relax.clone().invert() }, R: { relax: mirrorQ(relax), oppose: mirrorQ(oppose), inv: mirrorQ(relax).invert() } };
+})();
 
 /** The bones of the first-person arm rig (BUSHED names; the IK and the grips address them by these). */
 const sideBones = (s: 'L' | 'R') => ['clav' + s, 'uarm' + s, 'farm' + s, 'ftw' + s, 'hand' + s, 'th1' + s, 'th2' + s, 'th3' + s,
@@ -53,17 +83,17 @@ export interface Dims {
 }
 
 export function fpDims(P: Props, J: Joints): Dims {
-  const H = P.H, s = H / 1.72, hand = s * 0.93;
+  const H = P.H, s = H / 1.72, hand = s * (P.f ? 0.93 : 1); // r11-humans: GG's hand size (FPBody.k)
   const rest: Record<string, V3> = {};
   rest.hips = [...J.hips]; rest.spine = [...J.spine]; rest.chest = [...J.chest]; rest.neck = [...J.neck]; rest.head = [...J.head];
   for (const [sd, k] of [['L', 1], ['R', -1]] as const) {
     const a = J['arm' + sd], f = J['fore' + sd], h = J['hand' + sd];
     rest['clav' + sd] = [k * 0.018 * H, P.neckBase - 0.025 * H, 0.012 * H];
-    rest['uarm' + sd] = [...a]; rest['farm' + sd] = [...f]; rest['ftw' + sd] = [...f]; rest['hand' + sd] = [...h];
+    rest['uarm' + sd] = [...a]; rest['farm' + sd] = [...f]; rest['ftw' + sd] = [...f]; rest['hand' + sd] = [h[0], h[1], 0]; // r11-humans: GG's FP wrist (on the arm's line)
     const add = (n: string, p: string, o: V3) => { const q = rest[p]; rest[n] = [q[0] + o[0], q[1] + o[1], q[2] + o[2]]; };
     for (const fn of FINGERS) {
       const F = FING[fn];
-      add(fn + '1' + sd, 'hand' + sd, [k * -0.001 * hand, F.k[1] * hand, F.k[0] * hand]);
+      add(fn + '1' + sd, 'hand' + sd, [k * F.k[0] * hand, F.k[1] * hand, F.k[2] * hand]); // r11-humans: GG's knuckles
       add(fn + '2' + sd, fn + '1' + sd, [0, -F.len[0] * hand, 0]);
       add(fn + '3' + sd, fn + '2' + sd, [0, -F.len[1] * hand, 0]);
     }

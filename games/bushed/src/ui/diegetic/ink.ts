@@ -2,7 +2,8 @@
 // paper ground with faint rules, words in the face (src/ui/type.ts uiFace) in iron-gall ink that pools at stroke
 // ends, pencil lines, inked boxes and ticks, a hand-drawn circle round a choice. Every mark is a little wobbly and
 // seeded, so a page repaints the same way twice.
-import { uiFace, uiFaceK } from '../type';
+import { uiFace, uiFaceK, uiPix } from '../type';
+import { pixelText, pixelLines } from '../pixfont'; // r11-fonts
 
 export const INK = '#1a110b';
 export const INK_2 = 'rgba(30,20,13,.8)';
@@ -64,36 +65,19 @@ export function paper(g: CanvasRenderingContext2D, x: number, y: number, w: numb
   g.restore();
 }
 
-/** words in ink: a faint pooled double under the stroke; returns the width */
+/** words in ink (r11-fonts: the player's pixel face at a whole scale, hard pixels; the pooled double is a 1-px offset) */
+function inkScale(px: number): { face: ReturnType<typeof uiPix>['face']; s: number } { const u = uiPix(); return { face: u.face, s: Math.max(1, Math.round(px / (u.em * u.k))) * u.k }; }
 export function ink(g: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, o: { color?: string; weight?: number; italic?: boolean; align?: CanvasTextAlign; max?: number; seed?: number } = {}): number {
-  g.save();
-  g.font = face(px, o.weight ?? 500, o.italic);
-  g.textAlign = o.align ?? 'left'; g.textBaseline = 'alphabetic';
-  let w = g.measureText(text).width;
-  if (o.max && w > o.max) { const k = o.max / w; g.font = face(px * k, o.weight ?? 500, o.italic); w = o.max; }
-  const W = new Wob(o.seed ?? text.length * 31 + Math.round(x + y));
-  g.fillStyle = o.color ?? INK;
-  g.globalAlpha = 0.22; g.fillText(text, x + 0.7 + W.n(0.3), y + 0.6);
-  g.globalAlpha = 0.95; g.fillText(text, x, y);
-  if (px >= 18) { g.strokeStyle = g.fillStyle; g.lineWidth = Math.max(0.6, px * 0.022); g.lineJoin = 'round'; g.globalAlpha = 0.7; g.strokeText(text, x, y); }
-  g.restore();
-  return w;
+  const { face, s } = inkScale(px);
+  const al = o.align === 'center' ? 'center' : o.align === 'right' || o.align === 'end' ? 'right' : 'left';
+  return pixelText(g, text, x, y, { face, s, color: o.color ?? INK, align: al, maxW: o.max, bold: (o.weight ?? 500) >= 600, shadow: { dx: 1, dy: 0, color: 'rgba(26,17,11,0.22)' } }).w;
 }
 
 /** word-wrap in ink; returns the y after the last line */
 export function inkWrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, maxW: number, lh: number, o: { color?: string; weight?: number; italic?: boolean; maxLines?: number } = {}): number {
-  g.font = face(px, o.weight ?? 500, o.italic);
-  const words = text.split(/\s+/);
-  let line = '', n = 0;
-  for (const w of words) {
-    const t = line ? line + ' ' + w : w;
-    if (g.measureText(t).width > maxW && line) {
-      ink(g, line, x, y, px, o); y += lh; line = w; n++;
-      if (o.maxLines && n >= o.maxLines) return y;
-      g.font = face(px, o.weight ?? 500, o.italic);
-    } else line = t;
-  }
-  if (line) { ink(g, line, x, y, px, o); y += lh; }
+  const { face, s } = inkScale(px);
+  const lines = pixelLines(text, face, s, maxW);
+  for (let i = 0; i < lines.length && (!o.maxLines || i < o.maxLines); i++) { ink(g, lines[i], x, y, px, o); y += lh; }
   return y;
 }
 

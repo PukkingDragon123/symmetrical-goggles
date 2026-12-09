@@ -1,5 +1,7 @@
 // @ts-nocheck
-// r10-humans: ported verbatim from the author's current Gacha Garage (gg-latest src/people/head.js, Dec 3); BUSHED changes are tagged r10-humans.
+// r11-humans: GG's faceted head again, verbatim from the author's current Gacha Garage (gg-latest src/people/head.js):
+// its planes, 8-sided nose and ears (round 10's superellipse 'roundHead', domed skull, 12-sided nose, nostril blobs and
+// round ears are gone). BUSHED's women / children proportions are tagged r10-humans.
 // The people's heads (the owner's remake: "low poly but looks good and realistic, no round head / face, a unique art
 // style like the old one"): a sculpted, faceted low-poly head in the spirit of the blocky B humans. It is lofted from
 // authored cross-sections (src/people/mesh.js tube, flat-shaded), every section a polygon of 14 points placed by hand
@@ -17,8 +19,8 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const W1 = (b) => [[b, 1]];
 
-const HALF = 8; // points per half-section: front centre .. back centre on the +x side
-export const HEAD_N = HALF * 2 - 2; // 14 points round
+const HALF = 7; // points per half-section: front centre .. back centre on the +x side (r11-humans: lower poly, GG 8: the back inner column goes)
+export const HEAD_N = HALF * 2 - 2; // 12 points round
 
 // The base sculpt: an adult man, head units (y from the chin; x half-width; z absolute with the skull centre at 0.03
 // and the face plane at 0.45). Columns: 0 front centre, 1 inner (eyes, mouth corners), 2 outer (outer eye corner,
@@ -39,7 +41,7 @@ const BASE = {
   top: [[0, 0.332], [0.082, 0.322], [0.152, 0.292], [0.212, 0.2], [0.236, 0], [0.222, -0.2], [0.12, -0.29], [0, -0.302]],
   crown: [[0, 0.17], [0.05, 0.162], [0.09, 0.132], [0.12, 0.072], [0.13, -0.02], [0.12, -0.112], [0.062, -0.152], [0, -0.162]],
 };
-const ORDER = ['chinB', 'chin', 'jaw', 'mouth', 'nose', 'cheek', 'eyeLo', 'eyeHi', 'brow', 'fore', 'hair', 'top', 'crown'];
+const ORDER = ['chinB', 'chin', 'mouth', 'nose', 'cheek', 'eyeLo', 'brow', 'hair', 'top', 'crown']; // r11-humans: lower poly (GG + jaw, eyeHi, fore)
 // a heavy body's double chin (P.jowl, src/people/bodyTypes.js): a soft wedge under the jaw, set back from the chin point
 // and running back into the neck, plus fuller jaw angles; a section under the chin and the chin rows widened at the back
 const DBL = [[0, 0.3], [0.06, 0.296], [0.112, 0.28], [0.142, 0.25], [0.152, 0.2], [0.124, 0.12], [0.062, 0.08], [0, 0.07]];
@@ -84,7 +86,7 @@ export function headSections(spec, P) {
     // jaw type, chin
     if (low) {
       h[2][0] *= J[0]; h[3][0] *= J[1]; h[4][0] *= J[2];
-      // r10-humans: women a softer, narrower jaw that tapers to the chin; children full round cheeks over a small soft jaw
+      // r10-humans: women a softer, narrower jaw that tapers to the chin; children full low cheeks over a small jaw
       if (f && !kid) { h[2][0] *= 0.97; h[3][0] *= key === 'nose' ? 0.95 : 0.92; h[4][0] *= key === 'nose' ? 0.95 : key === 'mouth' ? 0.92 : 0.89; if (key === 'jaw' || key === 'chin') h[5][0] *= 0.93; }
       if (kid) {
         h[2][0] *= 1.03; h[3][0] *= 1.02; for (const p of h.slice(0, 3)) p[1] -= 0.006;
@@ -111,54 +113,12 @@ export function headSections(spec, P) {
     if (key === 'eyeHi' || key === 'eyeLo') h[1][1] += (1 - ridge) * 0.014;
     // sex / age silhouettes of the skull: a fuller crown on women and children
     if (kid && (key === 'top' || key === 'crown')) for (const p of h) p[0] *= 1.06;
+    h.splice(6, 1); // r11-humans: lower poly: the back inner column (6) goes, the back is one corner-to-centre facet a side
     // into metres
     return { key, y: yOf[key], keep: !!KEEP[key], h: h.map(([x, z]) => [x * kx * hu, (0.03 + (z - 0.03) * kz) * hu + (P.hcz - 0.03 * hu)]) };
   });
-  roundHead(rows, P, f, kid, elder); // r10-humans
   cache.set(P, { spec, rows });
   return rows;
-}
-
-/** r10-humans: real resolution instead of GG's planes. Each half-section is pulled part way onto a superellipse through
- *  its own extents (the cheek / jaw / temple corners soften, the planes between them bow out), more on women and
- *  children, and the skull above the forehead row is replaced by a dome closing to a pole at P.crown (GG capped it with
- *  a flat disc: the 'cylinder skull'). Every consumer (hair, hats, glasses, the face block) reads these rows, so they
- *  all follow the rounder head. */
-function roundHead(rows, P, f, kid, elder) {
-  const soft = kid ? 0.5 : f ? 0.46 : elder ? 0.3 : 0.34;
-  const SE = kid ? 2.25 : f ? 2.3 : 2.45; // superellipse exponent (2 = ellipse)
-  for (const r of rows) {
-    const h = r.h, cz = (h[0][1] + h[HALF - 1][1]) / 2;
-    let a = 0;
-    for (const p of h) a = Math.max(a, p[0]);
-    const bF = h[0][1] - cz, bB = cz - h[HALF - 1][1];
-    if (a < 1e-5 || bF < 1e-5 || bB < 1e-5) continue;
-    const al = r.key === 'chinB' || r.key === 'dbl' ? soft * 0.6 : r.key === 'nose' || r.key === 'mouth' ? soft * 0.85 : soft;
-    for (let i = 1; i < HALF - 1; i++) {
-      const [x, z] = h[i], b = z > cz ? bF : bB, u = x / a, v = (z - cz) / b, rr = Math.hypot(u, v) || 1e-6;
-      const cu = Math.abs(u) / rr, cv = Math.abs(v) / rr, rt = (cu ** SE + cv ** SE) ** (-1 / SE);
-      const k = lerp(rr, rt, al) / rr;
-      h[i] = [x * k, cz + (z - cz) * k];
-    }
-  }
-  // the dome: from the forehead row up, a superellipse profile closing at the crown
-  const iF = rows.findIndex((r) => r.key === 'fore');
-  if (iF < 0) return;
-  const F = rows[iF], yF = F.y, yC = P.crown, czF = (F.h[0][1] + F.h[HALF - 1][1]) / 2;
-  const old = rows.splice(iF + 1), hairR = old.find((r) => r.key === 'hair'), crownR = old[old.length - 1];
-  const czC = (crownR.h[0][1] + crownR.h[HALF - 1][1]) / 2, pE = kid ? 2.1 : 2.25;
-  const prof = (t) => Math.pow(Math.max(0, 1 - Math.pow(t, pE)), 1 / pE);
-  const dome = (key, t, keep) => {
-    const s = prof(t), cz = lerp(czF, czC, t);
-    return { key, y: lerp(yF, yC, t), keep, h: F.h.map(([x, z]) => [x * s, cz + (z - czF) * s]) };
-  };
-  if (hairR) {
-    // the hairline row: halfway between the authored row and the dome
-    const t = (hairR.y - yF) / (yC - yF), d = dome('hair', t, false);
-    rows.push({ ...hairR, h: hairR.h.map((p, i) => [lerp(p[0], d.h[i][0], 0.5), lerp(p[1], d.h[i][1], 0.5)]) });
-  }
-  for (const [key, t] of [['top', 0.78], ['cap1', 0.89], ['cap2', 0.955], ['cap3', 0.99]]) if (lerp(yF, yC, t) > rows[rows.length - 1].y + 1e-4) rows.push(dome(key, t, key === 'cap1'));
-  rows.push({ ...dome('crown', 1, true), y: yC });
 }
 
 /** Full ring (14 points [x, z], back centre first, then the right side, front centre, the left side) of half h. */
@@ -261,6 +221,8 @@ export function noseDims(spec, P) {
   return { NT, nb, nt, tipY: nb + 0.024 * hu, projB: 0.05 * hu * nz * NT[1], wW: 0.05 * hu * nz * NT[0], wB: 0.024 * hu * NT[2] * (P.kid ? 1.3 : 1) };
 }
 
+const HAT_CROWNS = new Set(['toque', 'trapper', 'cap', 'flatcap', 'bucket', 'sunhat', 'fedora', 'gakubo', 'hardhat', 'schoolhat']); // r11-humans
+
 /** The head (one faceted tube on the head bone, its front in the face block), a modest nose and the ears. */
 export function headTubes(spec, P) {
   const hu = P.hu, F = spec.face || {};
@@ -272,7 +234,10 @@ export function headTubes(spec, P) {
     const cz = cx / n;
     return { pts: fullRing(r.h).map(() => [0, r.y, cz]), c: [0, r.y, cz], w: W1('head'), keep: true };
   };
-  const rings = [cap(S[0]), ...S.map(ring), cap(S[S.length - 1])];
+  // r11-humans: lower poly: under a hat's crown (it covers the skull from its band up) the head tube skips the hairline and
+  // skull-top rings (hats and hair still fit the full sculpt: headShape)
+  const T = HAT_CROWNS.has(spec.hat?.kind) ? S.filter((r) => r.key !== 'hair' && r.key !== 'top') : S;
+  const rings = [cap(T[0]), ...T.map(ring), cap(T[T.length - 1])];
   const head = {
     // (far level of detail: every other column, every third ring + the jaw line, cheekbones, brow and crown)
     tube: true, closed: true, part: 'head', mat: 'head', N: HEAD_N, lodMinN: 12, lodStep: 3, rings, block: 'face', blockNz: 0.64, blockNy: -0.45, dens: 1.25,
@@ -285,20 +250,15 @@ export function headTubes(spec, P) {
   const back = (y, hx) => Math.min(shape.faceZ(y, 0), shape.faceZ(y, hx)) - 0.01 * hu;
   const nrow = (y, hx, front, ch = 0.45) => { const zb = back(y, hx); return { y, hx, hzF: (front - zb) / 2, hzB: (front - zb) / 2, cz: (front + zb) / 2, ch }; };
   const mid = lerp(tipY, nt, 0.5);
-  // r10-humans: a rounder nose (12 sides, refined): a narrower bulb over the tip, a soft bridge, the wings separate
   const nrows = [
     { ...nrow(nb + NT[5] * hu, 0, tipF - 0.016 * hu), hzF: 0, hzB: 0, cz: tipF - 0.028 * hu },
-    nrow(nb + NT[5] * hu, wW * 0.5, tipF - 0.011 * hu, 0.8),
-    nrow(tipY - 0.004 * hu, wW * 0.62, tipF, 0.85),
-    nrow(tipY + 0.012 * hu, wW * 0.56, tipF - 0.004 * hu, 0.8),
-    nrow(mid, lerp(wW * 0.6, wB, 0.62), lerp(tipF, nasion + 0.01 * hu, 0.56) + NT[4] * hu, 0.75),
-    nrow(nt, wB * 0.92, nasion + 0.004 * hu, 0.75),
-    { ...nrow(nt + 0.014 * hu, 0, nasion + 0.001 * hu), hzF: 0, hzB: 0 },
+    nrow(nb + NT[5] * hu, wW * 0.78, tipF - 0.012 * hu),
+    nrow(tipY, wW, tipF),
+    nrow(mid, lerp(wW, wB, 0.62), lerp(tipF, nasion + 0.01 * hu, 0.56) + NT[4] * hu),
+    nrow(nt, wB, nasion + 0.005 * hu),
+    { ...nrow(nt + 0.012 * hu, 0, nasion + 0.002 * hu), hzF: 0, hzB: 0 },
   ];
-  const nose = lofted({ part: 'nose', mat: 'nose', N: 12, tipZ: tipF, block: 'face', blockNz: 0.3, blockNy: -0.45, dens: 1.4 }, nrows, 0.75, [0, 2, 4, 6]);
-  // the nostril wings (left; mirrored): a soft bean either side of the tip, set back into the cheek
-  const wy = nb + NT[5] * hu + 0.008 * hu, wx = wW * 0.6, wz = Math.max(shape.faceZ(wy, wx), shape.faceZ(wy, 0) - 0.004 * hu) + projB * 0.2;
-  const wing = blob({ part: 'nose', mat: 'nose', mirror: true, wing: true, tipZ: tipF, block: 'face', blockNz: 0.3, blockNy: -0.45, dens: 1.4 }, [wx, wy, wz], wW * 0.3, 0.0095 * hu, projB * 0.34, projB * 0.46, 12, 6);
+  const nose = lofted({ part: 'nose', mat: 'nose', N: 8, block: 'face', blockNz: 0.3, blockNy: -0.45, dens: 1.4 }, nrows, 0.45, [0, 2, 4, 5]);
   // ---- ears (left; mirrored): a flat shell tilted back, its inner edge on the side of the head, a narrower lobe
   const ek = F.earK ?? 1, ez = P.hcz - 0.11 * hu;
   const eb = P.earBot - 0.01 * hu * ek, et = P.earTop + 0.012 * hu * ek, eh = et - eb;
@@ -306,23 +266,8 @@ export function headTubes(spec, P) {
     const y = eb + eh * t, side = shape.sideX(y, ez - 0.014 * hu * t);
     return { y, hx: 0.014 * hu * k, hzF: 0.046 * hu * ek * w, hzB: 0.05 * hu * ek * w, cx: side + 0.011 * hu * k + 0.006 * hu * t, cz: ez - 0.016 * hu * t, ch: 0.45 };
   };
-  // r10-humans: rounder ears (12 sides, soft rim), a fuller helix at the top, the lobe rounded off
-  const ear = lofted({ part: 'ear', mat: 'ear', N: 12, mirror: true, dens: 1.5, a0: -Math.PI / 2 }, [{ ...erow(-0.04, 0, 0.3), ch: 0.9 }, { ...erow(0.06, 0.6, 0.58), ch: 0.85 }, { ...erow(0.4, 1, 1), ch: 0.8 }, { ...erow(0.8, 1.08, 1.04), ch: 0.8 }, { ...erow(0.95, 0.8, 0.86), ch: 0.85 }, { ...erow(1, 0, 0.5), ch: 0.9 }], 0.8, [0, 2, 3, 5]);
-  return [head, nose, wing, ear];
-}
-
-// r10-humans: a closed ellipsoid tube (rings of ellipse points, back first like boxSection) round c
-function blob(o, c, rx, ry, rzF, rzB, N = 12, M = 6) {
-  const rings = [];
-  for (let i = 0; i <= M; i++) {
-    const ph = -Math.PI / 2 + (i / M) * Math.PI, s = Math.cos(ph), y = c[1] + ry * Math.sin(ph), pts = [];
-    for (let k = 0; k < N; k++) {
-      const a = Math.PI + (k / N) * Math.PI * 2, z = Math.cos(a);
-      pts.push([c[0] + rx * s * Math.sin(a), y, c[2] + (z > 0 ? rzF : rzB) * s * z]);
-    }
-    rings.push({ pts, c: [c[0], y, c[2]], w: W1('head'), keep: i === 0 || i === M || i === M / 2 });
-  }
-  return { tube: true, closed: true, lodMinN: 99, lodStep: 99, ...o, N, rings };
+  const ear = lofted({ part: 'ear', mat: 'ear', N: 8, mirror: true, dens: 1.5, a0: -Math.PI / 2 }, [erow(0, 0.55, 0.56), erow(0.62, 1.03, 1.02), erow(1, 0, 0.7)], 0.45, [0, 1, 2]); // r11-humans: lower poly (GG 4 rows)
+  return [head, nose, ear];
 }
 
 // a box-section tube from rows { y, hx, hzF, hzB, cx, cz, ch } (the same chamfered sections as the body)

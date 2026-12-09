@@ -1,11 +1,13 @@
-"""BUSHED r10-tourist: the Kettle Lake tourist centre annex beside Pruneau's: gift shop in front, the cryptid museum
-behind a partition (blender -b -P tools/blender/tourist/annex.py).
+"""BUSHED r10-tourist: the Kettle Lake tourist centre annex beside Pruneau's (blender -b -P tools/blender/tourist/annex.py).
+r11-toys: no more mini museum behind a partition (the owner: make it a real park visitor centre / roadside stop). One
+room: the gift shop in front, the information counter across the back with the curios on the walls, in two wall
+cases, on a bone shelf, on a ledge and on / behind the counter.
 
 Frame: origin at the centre of the footprint on the ground, the front (door, display window, sign) toward -Y (game
 +Z, the store's own front). Outside 6.4 x 8 m, floor 0.3 m above grade, walls to 3.3 m, a gable roof along Y.
 Board-and-batten siding stained brown, cream trim, a stone skirt, a worn corrugated roof; inside painted plank walls,
-a worn plank floor, a partition with a header sign into the museum, glass display cases on stained pine cabinets,
-a free-standing vitrine, white museum plinths, brass stanchions and a rope, a souvenir shelf, the till counter,
+a worn plank floor, the information counter (a cast tray and a glass cube on its top), two glass wall cases on
+stained pine cabinets, a bone shelf, a hodag ledge, a keychain board, a souvenir shelf, the till counter,
 the blind-box counter with its riser, a postcard spinner. Surfaces are tiled full-resolution Poly Haven scans
 (not baked: the game's SSAO and shadows add the occlusion); signs and labels are typography on photos.
 
@@ -29,7 +31,7 @@ tkit.reset()
 W, D, T, FL, WT = 6.4, 8.0, 0.15, 0.3, 3.3
 X0, X1, Y0, Y1 = -W / 2, W / 2, -D / 2, D / 2
 CEIL = 3.12
-PY = 0.2  # the partition between the gift shop (front) and the museum (back)
+PY = 99.0  # r11-toys: (was the partition between the gift shop and the museum; gone)
 
 M = {
     'siding': tkit.tile_mat('an_siding', 'weathered_brown_planks', 2.0, tint=(0.82, 0.7, 0.6)),
@@ -172,7 +174,7 @@ def wall(name, a, b, holes):
         spans = [(FL, CEIL)] if not hh else [(FL, max(FL, hh[0][2])), (hh[0][3], CEIL)]
         for z0, z1 in spans:
             pm = P(mid, 0)
-            for za, zb, k in ((z0, min(z1, FL + 1.0), 'wains'), (max(z0, FL + 1.0), z1, 'museum_wall' if pm.y > PY else 'wall')):
+            for za, zb, k in ((z0, min(z1, FL + 1.0), 'wains'), (max(z0, FL + 1.0), z1, 'wall')):
                 if zb - za > 0.01:
                     o = tk.rbox('lin', (s1 - s0, 0.012, zb - za), (0, 0, 0), bevel=0.0, segs=0)
                     tk.rotate(o, math.degrees(math.atan2(u.y, u.x)), 'Z')
@@ -278,19 +280,7 @@ tkit.cube_uv(door)
 # the leaf's frame: hinge at x = dx0 (in the frame mirrored: the front wall runs +X..-X, hole centre -1.7 -> world x 1.7)
 door.location = (dx0, Y0 + 0.03, FL)
 
-# ------------------------------------------------------------------ partition into the museum, with a header sign
-for xa, xb in ((X0 + T, -0.85), (0.85, X1 - T)):
-    box('wall', (xb - xa, 0.12, CEIL - FL), ((xa + xb) / 2, PY, (CEIL + FL) / 2), 0.006, 1)
-    box('wains', (xb - xa, 0.14, 1.0), ((xa + xb) / 2, PY, FL + 0.5), 0.006, 1)
-    box('dark', (xb - xa, 0.16, 0.06), ((xa + xb) / 2, PY, FL + 1.0), 0.008)
-box('wall', (1.7, 0.12, CEIL - 2.55), (0, PY, (CEIL + 2.55) / 2), 0.006, 1)
-for x in (-0.87, 0.87):
-    box('dark', (0.12, 0.18, 2.3), (x, PY, FL + 1.15), 0.012)
-box('dark', (1.86, 0.2, 0.14), (0, PY, 2.6), 0.012)
-signs.append(tkit.card('sign_header', 1.5, 0.28, tkit.image_mat('an_sign_head', os.path.join(tkit.BUILD, 'header_sign.jpg'), 0.8), at=(0, PY - 0.105, 2.87)))
-spot('partition', (0, PY, FL))
-
-# ------------------------------------------------------------------ museum furniture
+# ------------------------------------------------------------------ the curios: wall cases, the info counter, shelves
 def cabinet(cx, cy, L, dep, h, yaw, glass_h=0.55, name='case'):
     """A stained-pine cabinet with a kick, two drawer fronts with brass pulls, a felt-lined top and a glass box."""
     obs = []
@@ -339,41 +329,69 @@ def plinth(cx, cy, w, h, d=None, kind='white'):
     return Vector((cx, cy, FL + h))
 
 
-# case A (left wall): the casts; case B (left, back): bones; case C (right): Ovila's kit; snowshoes on the wall
+# r11-toys: a roadside visitor centre, not a museum. Case A (left wall): the casts and the field kit; case C (right):
+# Ovila's kit; the snowshoes on the wall above it. Across the back, the information counter: the Grosnez Cast's tray
+# and the hair jar under a glass cube on its top, the carving at its end; behind it the sightings map, the jackalope,
+# the moose (museum.ts), the VHS cart. A bone shelf over the counter's end (left wall), the hodag on a ledge (right).
 a = cabinet(X0 + T + 0.4, 1.3, 1.5, 0.62, 0.86, 90)
 spot('case_a', a, 90, exhibit='cast_left,cast_right')
-b = cabinet(X0 + T + 0.4, 3.05, 1.3, 0.62, 0.86, 90)
-spot('case_b', b, 90, exhibit='femur,jaw')
 c = cabinet(X1 - T - 0.4, 1.4, 1.6, 0.62, 0.86, -90)
 spot('case_c', c, -90, exhibit='relics')
 spot('snowshoes', (X1 - T - 0.03, 1.4, FL + 2.05), -90, exhibit='snowshoes')
-# vitrine D: the hair jar under a glass cube on a tall plinth
-p = plinth(1.55, 3.15, 0.5, 1.05)
-gl = [tk.rbox('g', (0.48, 0.005, 0.45), (0, sy * 0.24, 0.225), bevel=0, segs=0) for sy in (-1, 1)] + \
-     [tk.rbox('g', (0.005, 0.48, 0.45), (sx * 0.24, 0, 0.225), bevel=0, segs=0) for sx in (-1, 1)] + [tk.rbox('g', (0.48, 0.48, 0.005), (0, 0, 0.45), bevel=0, segs=0)]
+# the information counter: tongue-and-groove front, a dark top with a nosing, a kick, a raised ledge on the visitors'
+# side; open shelving on the staff side; it runs from the left wall to a staff gap at x 0.5
+CX0, CX1, CY, CD, CH = X0 + T, 0.5, 2.55, 0.62, 0.98
+cl = CX1 - CX0
+FY = CY + 0.01 - (CD - 0.06) / 2  # the front face
+box('dark', (cl - 0.06, CD - 0.1, 0.1), ((CX0 + CX1) / 2 + 0.03, CY + 0.02, FL + 0.05), 0.008, 1)
+box('wains', (cl, CD - 0.06, CH - 0.14), ((CX0 + CX1) / 2, CY + 0.01, FL + 0.1 + (CH - 0.14) / 2), 0.006, 1)
+box('dark', (cl + 0.04, CD + 0.06, 0.045), ((CX0 + CX1) / 2, CY, FL + CH - 0.02), 0.01, 1)
+for i, x in enumerate(np.linspace(CX0 + 0.5, CX1 - 0.35, 4)):  # pilasters on the front
+    box('dark', (0.08, 0.03, CH - 0.2), (x, FY - 0.013, FL + 0.1 + (CH - 0.2) / 2), 0.006, 1)
+box('wood', (cl - 0.1, 0.03, CH - 0.35), ((CX0 + CX1) / 2, CY + CD / 2 - 0.02, FL + 0.12 + (CH - 0.35) / 2), 0.004, 0)  # staff-side back
+for z in (0.42, 0.72):
+    box('wood', (cl - 0.12, 0.3, 0.025), ((CX0 + CX1) / 2, CY + 0.12, FL + z), 0.004, 0)
+spot('counter', ((CX0 + CX1) / 2, CY, FL + CH), 0, half=[cl / 2, CD / 2, CH / 2])
+# the Grosnez Cast's tray: a dark-stained board with a felt bed and a brass edge, on the counter (the cast lies in it)
+TXc = -0.45
+box('dark', (0.78, 0.44, 0.035), (TXc, CY - 0.02, FL + CH + 0.0175), 0.006, 1)
+box('felt', (0.72, 0.38, 0.006), (TXc, CY - 0.02, FL + CH + 0.038), 0.0, 0)
+spot('grosnez', (TXc, CY - 0.02, FL + CH + 0.041), 0, exhibit='grosnez')
+# the hair jar under a small glass cube on a dark base (was vitrine D on a tall plinth)
+HXc = -1.45
+box('dark', (0.24, 0.24, 0.03), (HXc, CY - 0.04, FL + CH + 0.015), 0.006, 1)
+gl = [tk.rbox('g', (0.22, 0.004, 0.24), (0, sy * 0.11, 0.12), bevel=0, segs=0) for sy in (-1, 1)] + \
+     [tk.rbox('g', (0.004, 0.22, 0.24), (sx * 0.11, 0, 0.12), bevel=0, segs=0) for sx in (-1, 1)] + [tk.rbox('g', (0.22, 0.22, 0.004), (0, 0, 0.24), bevel=0, segs=0)]
 for o in gl:
-    tk.move(o, p)
+    tk.move(o, (HXc, CY - 0.04, FL + CH + 0.03))
     glass.append(o)
-spot('vitrine_d', p, 0, exhibit='hair')
-# back wall: the photograph (centre), the jackalope (left); the carving on a plinth (back right corner)
-spot('photo', (0.2, Y1 - T - 0.02, FL + 1.75), 180, exhibit='photo')
-spot('jackalope', (-1.75, Y1 - T - 0.02, FL + 1.95), 180, exhibit='jackalope')
-p = plinth(X1 - T - 0.45, Y1 - T - 0.45, 0.6, 0.55, kind='dark')
-spot('carving', p, 200, exhibit='carving')
-# centre: the empty plinth for the Grosnez Cast, inside brass stanchions with a red rope
-p = plinth(-0.3, 2.1, 0.75, 0.95)
-spot('grosnez', p, 0, exhibit='grosnez')
-posts = [(-0.3 + sx * 0.75, 2.1 + sy * 0.75) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-for x, y in posts:
-    post = tk.lathe('st', [(0, 0), (0.14, 0), (0.15, 0.02), (0.12, 0.035), (0.03, 0.06), (0.022, 0.08), (0.022, 0.86), (0.035, 0.88), (0.04, 0.92), (0.03, 0.96), (0, 0.97)], n=16)
-    tk.move(post, (x, y, FL))
-    add('brass', post)
-for i in range(4):
-    (xa, ya), (xb, yb) = posts[i], posts[(i + 1) % 4]
-    if i == 0:
-        continue  # the open side faces the partition door
-    pts = [(xa + (xb - xa) * t, ya + (yb - ya) * t, FL + 0.9 - 0.16 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 9)]
-    add('rope', tk.tube('rope', pts, 0.016, n=8))
+spot('vitrine_d', (HXc, CY - 0.04, FL + CH + 0.03), 0, exhibit='hair')
+spot('carving', (CX1 - 0.2, CY + 0.05, FL + CH), 200, exhibit='carving')
+spot('skull', (CX0 + 0.55, CY - 0.05, FL + CH), 0)
+# behind the counter: the sightings map and the jackalope on the back wall, the photo over the bone shelf
+spot('map', (-1.55, Y1 - T - 0.012, FL + 2.0), 180)
+spot('jackalope', (-2.72, Y1 - T - 0.02, FL + 2.1), 180, exhibit='jackalope')
+spot('photo', (X0 + T + 0.02, 3.05, FL + 2.05), 90, exhibit='photo')
+spot('moose', (0.15, Y1 - T - 0.012, FL + 2.02), 180)
+spot('tv', (0.95, 3.45, FL), 0)
+# the bone shelf (left wall, over the counter's end): a plank on two iron brackets
+BSY0, BSY1, BSZ = 2.3, 3.75, FL + 1.45
+box('wood', (0.26, BSY1 - BSY0, 0.03), (X0 + T + 0.13, (BSY0 + BSY1) / 2, BSZ - 0.015), 0.006, 1)
+for y in (BSY0 + 0.15, BSY1 - 0.15):
+    box('iron', (0.2, 0.025, 0.025), (X0 + T + 0.1, y, BSZ - 0.05), 0.004, 0)
+    box('iron', (0.025, 0.025, 0.2), (X0 + T + 0.02, y, BSZ - 0.13), 0.004, 0)
+spot('bones', (X0 + T + 0.13, (BSY0 + BSY1) / 2, BSZ), 90)
+# the hodag's ledge (right wall, back corner): a cedar board on two braces, high
+HY0, HY1, HZ = 2.45, 3.55, FL + 2.0
+box('wood', (0.45, HY1 - HY0, 0.035), (X1 - T - 0.225, (HY0 + HY1) / 2, HZ - 0.0175), 0.006, 1)
+for y in (HY0 + 0.15, HY1 - 0.15):
+    o = tk.from_pydata('brace', [(0, 0, 0), (0, 0, -0.35), (-0.35, 0, 0)], [[0, 1, 2]])
+    sol = o.modifiers.new('s', 'SOLIDIFY')
+    sol.thickness = 0.03
+    tk.apply(o)
+    tk.move(o, (X1 - T, y + 0.015, HZ - 0.035))
+    add('wood', o)
+spot('hodag', (X1 - T - 0.225, (HY0 + HY1) / 2, HZ), -90)
 # labels: little card holders on brass stems (the cards are atlas tiles in labels.jpg, 4 x 4)
 LAB = ['cast_left', 'cast_right', 'femur', 'jaw', 'relics', 'snowshoes', 'hair', 'photo', 'jackalope', 'carving', 'grosnez', 'bobble']
 lab_mat = tkit.image_mat('an_labels', os.path.join(tkit.BUILD, 'labels.jpg'), 0.7)
@@ -408,15 +426,15 @@ def label(eid, at, yaw, tilt=25, w=0.22):
 
 label('cast_left', (X0 + T + 0.73, 0.95, FL + 0.6), 90)
 label('cast_right', (X0 + T + 0.73, 1.65, FL + 0.6), 90)
-label('femur', (X0 + T + 0.73, 2.75, FL + 0.6), 90)
-label('jaw', (X0 + T + 0.73, 3.35, FL + 0.6), 90)
+label('femur', (X0 + T + 0.265, 2.95, BSZ - 0.04), 90, 0, 0.16)
+label('jaw', (X0 + T + 0.265, 2.45, BSZ - 0.04), 90, 0, 0.16)
 label('relics', (X1 - T - 0.73, 1.4, FL + 0.6), -90)
 label('snowshoes', (X1 - T - 0.02, 0.45, FL + 1.5), -90, 0, 0.2)
-label('hair', (1.55, 2.88, FL + 0.8), 0)
-label('photo', (0.2 + 0.62, Y1 - T - 0.02, FL + 1.2), 180, 0, 0.2)
-label('jackalope', (-1.75, Y1 - T - 0.02, FL + 1.45), 180, 0, 0.2)
-label('carving', (X1 - T - 0.45, Y1 - T - 0.78, FL + 0.4), 0)
-label('grosnez', (-0.3, 2.1 - 0.39, FL + 0.7), 0, 0, 0.3)
+label('hair', (HXc + 0.24, CY - 0.2, FL + CH + 0.04), 0, 60, 0.16)
+label('photo', (X0 + T + 0.02, 3.05 - 0.45, FL + 1.75), 90, 0, 0.16)
+label('jackalope', (-2.72, Y1 - T - 0.02, FL + 1.75), 180, 0, 0.18)
+label('carving', (CX1 - 0.2, CY - 0.26, FL + CH + 0.04), 0, 60, 0.16)
+label('grosnez', (TXc, FY - 0.012, FL + CH - 0.14), 0, 0, 0.26)
 
 # ------------------------------------------------------------------ gift shop furniture
 # souvenir shelving along the left wall: four shelves on uprights, a cornice
@@ -455,14 +473,17 @@ for z in (0.55, 0.95, 1.35, 1.7):
         ring = tk.tube('wire', [(PX + math.cos(a_) * 0.04, PYc + math.sin(a_) * 0.04, FL + z), (PX + math.cos(a_) * 0.2, PYc + math.sin(a_) * 0.2, FL + z)], 0.005, n=5)
         add('iron', ring)
 spot('postcards', (PX, PYc, FL), 0)
-# keychain board on the partition (gift-shop side)
-box('wood', (1.0, 0.03, 0.7), (-1.9, PY - 0.08, FL + 1.55), 0.01)
+# keychain board on the left wall, between the souvenir shelves and case A (r11-toys: was on the partition)
+KY = -0.07
+box('wood', (0.03, 1.0, 0.7), (X0 + T + 0.03, KY, FL + 1.55), 0.01)
 for i in range(4):
     for j in range(3):
-        add('brass', tk.tube('peg', [(-2.25 + i * 0.24, PY - 0.095, FL + 1.35 + j * 0.2), (-2.25 + i * 0.24, PY - 0.2, FL + 1.37 + j * 0.2)], 0.005, n=5))
-        spot(f'key_{i}_{j}', (-2.25 + i * 0.24, PY - 0.19, FL + 1.36 + j * 0.2), 0)
+        y = KY + 0.36 - i * 0.24
+        add('brass', tk.tube('peg', [(X0 + T + 0.045, y, FL + 1.35 + j * 0.2), (X0 + T + 0.15, y, FL + 1.37 + j * 0.2)], 0.005, n=4))
+        spot(f'key_{i}_{j}', (X0 + T + 0.14, y, FL + 1.36 + j * 0.2), 90)
 # antler-hat rack: a coat tree by the door
-HX, HY = 2.75, -3.3
+HX, HY = X1 - T - 0.25, 0.2  # r11-toys: between the blind-box counter and case C (the T-shirt wall took the corner)
+spot('hat_tree', (HX, HY, FL), 0)
 add('dark', tk.lathe('tree', [(0, 0), (0.22, 0), (0.22, 0.04), (0.04, 0.08), (0.03, 1.7), (0.045, 1.74), (0.02, 1.8), (0, 1.81)], n=14))
 tk.move(parts['dark'][-1], (HX, HY, FL))
 for k in range(4):
@@ -470,7 +491,7 @@ for k in range(4):
     add('brass', tk.tube('hook', [(HX, HY, FL + 1.62), (HX + math.cos(a_) * 0.16, HY + math.sin(a_) * 0.16, FL + 1.7), (HX + math.cos(a_) * 0.2, HY + math.sin(a_) * 0.2, FL + 1.78)], 0.01, n=6))
     spot(f'hat_{k}', (HX + math.cos(a_) * 0.18, HY + math.sin(a_) * 0.18, FL + 1.7), 90 * k + 20)
 # lights: warm pendants (gift shop) and a spot over each case (museum)
-for x, y in ((0, -2.0), (-0.3, 2.1)):
+for x, y in ((0, -2.0), (-1.2, 2.3)):  # (the second over the information counter)
     add('iron', tk.lathe('shade', [(0.0, 0.3), (0.012, 0.3), (0.012, 0.18), (0.05, 0.16), (0.2, 0.02), (0.21, 0.0)], n=18))
     tk.move(parts['iron'][-1], (x, y, CEIL - 0.62))
     spot(f'lamp_{x:+.1f}_{y:+.1f}', (x, y, CEIL - 0.6), 0)
@@ -500,3 +521,4 @@ tkit.preview(os.path.join(tkit.BUILD, 'annex_out.png'), cam=((-7.5, -10.5, 4.0),
 for o in (static,):
     pass
 tkit.preview(os.path.join(tkit.BUILD, 'annex_in.png'), cam=((1.6, -3.6, 1.9), (-0.5, 2.5, 1.0)), lens=20, samples=12)
+tkit.preview(os.path.join(tkit.BUILD, 'annex_back.png'), cam=((1.2, -0.6, 1.7), (-1.2, 3.6, 1.3)), lens=22, samples=12)

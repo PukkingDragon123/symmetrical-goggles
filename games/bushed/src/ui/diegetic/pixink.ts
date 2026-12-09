@@ -10,7 +10,7 @@
 //   crisp(c)                                       palette snap + Bayer dither + hard alpha (call last)
 //   pxTexture(c)                                   a nearest-filtered texture for a crisp canvas
 import * as THREE from 'three';
-import { uiPrefs } from '../type';
+import { uiPrefs, UI_FACES } from '../type';
 
 export const PIXEL_FONT = 'Alagard UI';
 /** the UI's folk palette (inkblack, bone, rust, amber, moss, pine, teal, dusk violet, leather) */
@@ -43,7 +43,12 @@ export function pxCanvas(w: number, h: number): HTMLCanvasElement {
 /** what 'Alagard UI' (public/assets/fonts/AlagardUI.ttf: Alagard plus composite accents and curly punctuation) lacks */
 const SUBST: Record<string, string> = { '\u00ab': '"', '\u00bb': '"', '\u00ee': 'i', '\u2009': ' ', '\u202f': ' ' };
 export function pxPlain(s: string): string { let o = ''; for (const ch of s) o += SUBST[ch] ?? ch; return o; }
-const font = (size: number) => size === 11 ? `11px '${SMALL_FONT}', monospace` : `${size}px '${uiPrefs.face}', '${PIXEL_FONT}', Alagard, monospace`; // the player's Font line wins
+// r11-fonts: the player's face at its own native grid (its em x its UI multiple per 16 Alagard px), pixel faces only
+const font = (size: number) => {
+  if (size === 11) return `11px '${SMALL_FONT}', monospace`;
+  const f = UI_FACES.find((x) => x.id === uiPrefs.face) ?? UI_FACES[0];
+  return `${+((f.em * f.k * size) / 16).toFixed(4)}px '${f.id}', '${PIXEL_FONT}', monospace`;
+};
 /** the small print beside Alagard: Micro 5 (Sarah Cadigan-Fried, OFL) at its native 11 px, 5 px capitals */
 export const SMALL_FONT = 'Micro 5';
 /** the body size of the in-view paper (slips, notes, tags): Micro 5 by default; a bigger Text size or another Font

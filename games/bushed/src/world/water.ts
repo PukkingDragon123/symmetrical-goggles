@@ -23,9 +23,8 @@ function bakeDepth(cx: number, cz: number, size: number, n: number): THREE.DataT
   return t;
 }
 
-export function makeLake(): THREE.Mesh {
-  const L = SPOTS.lake;
-  const R = L.r * 1.6;
+export function makeLake(L: { x: number; z: number; r: number } = SPOTS.lake, o: { rMul?: number; global?: boolean } = {}): THREE.Mesh { // r11-world: also Lac des Brumes (src/world/reserve)
+  const R = L.r * (o.rMul ?? 1.6);
   const geo = new THREE.CircleGeometry(R, 96);
   geo.rotateX(-Math.PI / 2);
   const depthTex = bakeDepth(L.x, L.z, R * 2, 256);
@@ -100,6 +99,6 @@ export function makeLake(): THREE.Mesh {
   m.position.set(L.x, WORLD.waterY, L.z);
   m.receiveShadow = true;
   m.renderOrder = 1;
-  G.uLake.value.set(L.x, WORLD.waterY, L.z, R);
+  if (o.global ?? true) G.uLake.value.set(L.x, WORLD.waterY, L.z, R); // r11-world: the second lake leaves the global alone
   return m;
 }

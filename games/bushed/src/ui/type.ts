@@ -16,40 +16,41 @@
 // Accessibility: high contrast puts a solid plate behind words and pushes the ink to white; the marker can be
 // turned off; captions name who is talking even off screen.
 
-export const UI_SERIF = `'EB Garamond', 'Cormorant', Georgia, 'Times New Roman', serif`;
-export const UI_DISPLAY = `'Cormorant', 'EB Garamond', Georgia, 'Times New Roman', serif`;
+// r11-fonts: every face is a pixel-art face now (owner: "I better not see a single non-pixel-art font"); the vector
+// serifs (Cormorant, EB Garamond, Grenze, IM Fell, Cinzel, Unifraktur, Almendra, Federant, Kings) are gone from the UI.
+// The stacks fall back only to other pixel faces (src/ui/pixfont.ts PIX).
+import { loadPixelFonts, type PixFace } from './pixfont'; // r11-fonts
+
+export const UI_SERIF = `'Alagard UI', 'Jersey 10', 'Micro 5', monospace`;
+export const UI_DISPLAY = `'Alagard UI', 'Jersey 10', 'Micro 5', monospace`;
 
 // r8b-story: THE FACE. One font sets the words that matter: titles, objectives, dialogue, chapter cards, the
 // notebook's ink, the slips and the tags (--ui-display, and uiFace() for canvas ink). Swapping it is this one line
 // (or the "Font" line in the pause notebook, which is the player's own choice and wins over it):
 export const UI_FACE = 'Alagard UI'; // r9-story: the user's pick, Alagard (Hewett Tsoi), pixel art at 16 px x the UI scale
-/** the faces on offer (all OFL, public/assets/fonts; credited in CREDITS.md). k: optical size next to Cormorant */
-export const UI_FACES: { id: string; name: string; file: string; k: number; weight?: string }[] = [
-  { id: 'Alagard UI', name: 'Alagard', file: 'AlagardUI.ttf', k: 1, weight: '400' }, // r9-story: Alagard + accents (Alagard-LICENSE.txt)
-  { id: 'Cormorant', name: 'Cormorant', file: 'Cormorant.woff2', k: 1, weight: '300 700' },
-  { id: 'Grenze Gotisch', name: 'Grenze Gotisch', file: 'GrenzeGotisch.woff2', k: 1.02, weight: '100 900' },
-  { id: 'IM Fell English SC', name: 'IM Fell English SC', file: 'IMFellEnglishSC.woff2', k: 0.98 },
-  { id: 'Cinzel Decorative', name: 'Cinzel Decorative', file: 'CinzelDecorative.ttf', k: 0.86 },
-  { id: 'UnifrakturCook', name: 'UnifrakturCook', file: 'UnifrakturCook.ttf', k: 0.95 },
-  { id: 'Almendra', name: 'Almendra', file: 'Almendra.ttf', k: 0.97 },
-  { id: 'Cormorant Unicase', name: 'Cormorant Unicase', file: 'CormorantUnicase.woff2', k: 0.98 },
-  { id: 'Federant', name: 'Federant', file: 'Federant.ttf', k: 0.94 },
-  { id: 'Kings', name: 'Kings', file: 'Kings.woff2', k: 1.02 },
+/** r11-fonts: the faces on offer, all pixel art (public/assets/fonts; credited in CREDITS.md). em: the native pixel
+ *  em in CSS px; k: how many native ems make one UI text size (small-capped faces are shown at 2x so their capitals
+ *  match Alagard's); pix: the face's key in src/ui/pixfont.ts */
+export const UI_FACES: { id: string; name: string; file: string; k: number; em: number; pix: PixFace; weight?: string }[] = [
+  { id: 'Alagard UI', name: 'Alagard', file: 'AlagardUI.ttf', k: 1, em: 16, pix: 'display', weight: '400' }, // r9-story: Alagard + accents (Alagard-LICENSE.txt)
+  { id: 'Jersey 10', name: 'Jersey', file: 'Jersey10.ttf', k: 1, em: 1400 / 75, pix: 'body' }, // r11-fonts (OFL)
+  { id: 'Silkscreen', name: 'Silkscreen', file: 'Silkscreen.ttf', k: 2, em: 8, pix: 'label' }, // r11-fonts (OFL)
+  { id: 'Tiny5 Hand', name: 'Tiny5', file: 'Tiny5-Italic.ttf', k: 2, em: 8, pix: 'hand' }, // r11-fonts (OFL)
+  { id: 'Micro 5', name: 'Micro 5', file: 'Micro5.ttf', k: 2, em: 11, pix: 'small' }, // r9-story (OFL)
 ];
-const faceFaces = UI_FACES.filter((f) => f.id !== 'Cormorant').map((f) => `@font-face { font-family: '${f.id}'; src: url(assets/fonts/${f.file}); font-weight: ${f.weight ?? '400 700'}; font-display: swap; }`).join('\n');
-/** the face in use (the player's pick, else UI_FACE), as a CSS / canvas font-family list */
-export function uiFace(): string { return `'${uiPrefs.face}', 'Cormorant', 'EB Garamond', Georgia, serif`; }
-/** the face's optical size next to Cormorant (multiply canvas font sizes by it) */
-export function uiFaceK(): number { return UI_FACES.find((f) => f.id === uiPrefs.face)?.k ?? 1; }
+const faceFaces = UI_FACES.map((f) => `@font-face { font-family: '${f.id}'; src: url(assets/fonts/${f.file}); font-weight: ${f.weight ?? '400'}; font-display: block; }`).join('\n')
+  + `\n@font-face { font-family: 'Jersey 15'; src: url(assets/fonts/Jersey15.ttf); font-display: block; }`;
+/** the face in use (the player's pick, else UI_FACE), as a CSS / canvas font-family list (pixel faces only) */
+export function uiFace(): string { return `'${uiPrefs.face}', 'Alagard UI', 'Jersey 10', 'Micro 5', monospace`; }
+/** the face's optical size next to Alagard (multiply canvas font sizes by it) */
+export function uiFaceK(): number { const f = UI_FACES.find((x) => x.id === uiPrefs.face); return f ? (f.em * f.k) / 16 : 1; }
+/** r11-fonts: the pixel face key (src/ui/pixfont.ts) of the face in use, and its whole-number UI multiple */
+export function uiPix(): { face: PixFace; k: number; em: number } { const f = UI_FACES.find((x) => x.id === uiPrefs.face) ?? UI_FACES[0]; return { face: f.pix, k: f.k, em: f.em }; }
 
 /** faint film grain as a tile (feTurbulence), for the backs of cards */
 const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .92 0 0 0 0 .89 0 0 0 0 .82 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 
 const CSS = `
-@font-face { font-family: 'Cormorant'; src: url(assets/fonts/Cormorant.woff2) format('woff2'); font-weight: 300 700; font-style: normal; font-display: swap; }
-@font-face { font-family: 'Cormorant'; src: url(assets/fonts/Cormorant-Italic.woff2) format('woff2'); font-weight: 300 700; font-style: italic; font-display: swap; }
-@font-face { font-family: 'EB Garamond'; src: url(assets/fonts/EBGaramond.woff2) format('woff2'); font-weight: 400 800; font-style: normal; font-display: swap; }
-@font-face { font-family: 'EB Garamond'; src: url(assets/fonts/EBGaramond-Italic.woff2) format('woff2'); font-weight: 400 800; font-style: italic; font-display: swap; }
 ${faceFaces}
 :root {
   --ui-serif: ${UI_SERIF};
@@ -135,13 +136,11 @@ const PIXEL_CSS = `
    One face (Alagard UI), one text size: 16 px times the UI scale --px (a whole number: 2 at 720p, 3 at 1080p, set
    from the window height and the Text size setting), 32 px for titles, --pxs for small print. No antialiasing, no text
    shadows, no blurred plates, no letter-spacing, no italics or faux bold: the glyphs land on whole pixels. */
-@font-face { font-family: 'Alagard UI'; src: url(assets/fonts/AlagardUI.ttf); font-display: block; }
 @font-face { font-family: 'Alagard'; src: url(assets/fonts/Alagard.ttf); font-display: block; }
-@font-face { font-family: 'Micro 5'; src: url(assets/fonts/Micro5.ttf); font-display: block; } /* the small print on the in-view paper (OFL) */
 :root.ui-pixel {
-  --px: 2; --pxs: 1;
-  --fs: calc(16px * var(--px)); --fs2: calc(32px * var(--px)); --fss: calc(16px * var(--pxs)); --lh: calc(18px * var(--px)); --b: calc(1px * var(--px));
-  --ui-serif: 'Alagard UI', Alagard, monospace; --ui-display: 'Alagard UI', Alagard, monospace;
+  --px: 2; --pxs: 1; --fem: 16px; /* r11-fonts: --fem = the face's native em x its UI multiple (set by uiPrefs.apply) */
+  --fs: calc(var(--fem) * var(--px)); --fs2: calc(var(--fem) * 2 * var(--px)); --fss: calc(var(--fem) * var(--pxs)); --lh: calc(var(--fem) * 1.125 * var(--px)); --b: calc(1px * var(--px));
+  --ui-serif: 'Alagard UI', 'Jersey 10', 'Micro 5', monospace; --ui-display: 'Alagard UI', 'Jersey 10', 'Micro 5', monospace;
   --ui-shadow: none; --ui-shadow-soft: none; --ui-track: 0em; --ui-grain: none; --ui-soft: normal;
   --ui-ink: #ecdfbf; --ui-ink-2: #cdbb93; --ui-ink-3: #9d8c6c; --ui-hair: #6c5a44; --ui-accent: #8c2a1c; --ui-accent-ink: #c4583a;
   --ui-brass: #d29331; --ui-night: #0d0907; --ui-plate: #1b120c;
@@ -155,8 +154,8 @@ const PIXEL_CSS = `
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0 !important; box-shadow: none !important;
   image-rendering: pixelated;
 }
-:root.ui-pixel body :is(.cine__name, .chcard__t, .ft.title, .bl-n, .ui-title) { font-size: var(--fs2) !important; line-height: calc(34px * var(--px)) !important; }
-:root.ui-pixel body :is(.cine__tsub, .cine__skip, .chcard__k, .bobjm, .ui-small, #talk-sub .hint) { font-size: var(--fss) !important; line-height: calc(18px * var(--pxs)) !important; }
+:root.ui-pixel body :is(.cine__name, .chcard__t, .ft.title, .bl-n, .ui-title) { font-size: var(--fs2) !important; line-height: calc(var(--fem) * 2.125 * var(--px)) !important; }
+:root.ui-pixel body :is(.cine__tsub, .cine__skip, .chcard__k, .bobjm, .ui-small, #talk-sub .hint) { font-size: var(--fss) !important; line-height: calc(var(--fem) * 1.125 * var(--pxs)) !important; }
 :root.ui-pixel body :is(.cine__who, #talk-sub .who, .ft .who, .chcard__k) { color: var(--ui-accent-ink) !important; text-transform: none !important; }
 /* words arrive in four steps, not a blur */
 @keyframes ui-bleed { 0% { opacity: 0; } 100% { opacity: 1; } }
@@ -215,6 +214,7 @@ class Prefs {
     r.style.setProperty('--ui-scale', String(this.v.scale));
     // r8b-story: the face drives the display stack (and loads; canvas ink repaints on onChange once it is in)
     r.style.setProperty('--ui-display', uiFace());
+    { const f = UI_FACES.find((x) => x.id === this.face) ?? UI_FACES[0]; r.style.setProperty('--fem', `${+(f.em * f.k).toFixed(4)}px`); r.style.setProperty('--ui-serif', uiFace()); } // r11-fonts
     try { void document.fonts?.load(`20px '${this.face}'`).then(() => { if (this.loadedFace !== this.face) { this.loadedFace = this.face; for (const s of this.subs) s(this.all); } }); } catch { /* fine */ }
     r.classList.toggle('ui-contrast', this.v.contrast);
   }
@@ -240,7 +240,7 @@ export function ensureUiType(): void {
   try {
     const fs = (document as unknown as { fonts?: { load(spec: string): Promise<unknown> } }).fonts;
     void fs?.load(`16px 'Alagard UI'`); void fs?.load(`16px Alagard`); void fs?.load(`11px 'Micro 5'`); // r9-story
-    void fs?.load(`20px Cormorant`); void fs?.load(`italic 20px Cormorant`); void fs?.load(`20px 'EB Garamond'`); void fs?.load(`italic 20px 'EB Garamond'`);
+    void loadPixelFonts(); // r11-fonts: the pixel faces (canvas and DOM)
   } catch { /* fine */ }
   // URL switches for testing and players who know: ?uiscale=1.3, ?contrast
   try {

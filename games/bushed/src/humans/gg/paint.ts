@@ -1456,20 +1456,9 @@ export function makePainters(spec, P) {
       return
     }
     const acc = (k: string) => a.find((x) => x.kind === k)!
-    if (p === 'apronTie') { // r10-humans: the waist tie, its knot and tails
-      const A = acc('apron'), M = c.seg.meta || {}
-      let k = 0.86 * fabricK(c, 'cotton')
-      if (M.kind === 'apronTie') { const e = Math.abs(c.lt - 0.5) * 2; k *= 1 - 0.18 * sstep(0.6, 1, e); if (Math.abs(e - 0.78) < 0.05) k *= 0.9; }
-      else if (M.kind === 'apronKnot') k *= 0.8 + 0.25 * clamp01(-c.nz) * (0.7 + 0.3 * Math.sin(c.x * 900))
-      else { k *= 0.84 + 0.12 * clamp01(-c.nz); if (c.lt > 0.96) k *= 0.85; }
-      shadeInto(o, A.col, k)
-      return
-    }
     if (p === 'apron') {
       const A = acc('apron')
-      // r10-humans: the folds are modelled now (the old painted pin-stripe folds went); the inside a little darker
-      const rv = c.seg.meta?.ripAt ? c.seg.meta.ripAt(c.x, c.y) : 0
-      shadeInto(o, A.col, (c.nz < -0.2 && Math.abs(c.x) < P.hipsX * 0.6 ? 0.72 : 0.9 * (1 + 0.16 * rv)) * fabricK(c, 'cotton') * fold(c, 0.04, 46, 1, c.x * 2))
+      shadeInto(o, A.col, (c.kind === 'side' ? 0.92 : 0.6) * fabricK(c, 'cotton') * fold(c, 0.12, 160, 1, c.x * 2)) // r11-humans: GG's slab and its painted folds again
       if (front(c) && Math.abs(c.x) < 0.08 * H && Math.abs(c.y - (P.hipY - 0.0 * H)) < 0.05 * H) { if (Math.abs(Math.abs(c.x) - 0.08 * H) < c.px || Math.abs(c.y - (P.hipY + 0.05 * H)) < c.px) over(o, INK, 0.35); if (Math.abs(c.x) < c.px * 0.6) over(o, INK, 0.3); }
       if (c.rb < c.px * 1.2) over(o, INK, 0.3)
       return

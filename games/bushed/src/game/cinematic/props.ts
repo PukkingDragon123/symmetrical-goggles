@@ -12,6 +12,7 @@ import { solidBox } from '../stories/kit';
 import { WILL } from '../stories/text';
 import { buildHuman, makeLook, type HumanModel } from '../../humans';
 import type { VehicleLike } from './pilot';
+import { pixelText } from '../../ui/pixfont'; // r11-fonts
 
 // ---------------------------------------------------------------------------------------------- the will
 const LETTER_FACE: Block[] = [
@@ -101,17 +102,13 @@ function signFace(): HTMLCanvasElement {
   grad.addColorStop(0, 'rgba(210,190,150,0.16)'); grad.addColorStop(0.5, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.25)');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
   // routed letters: a dark cut shadow, then the cream paint, chipped
-  const routed = (text: string, x: number, y: number, size: number, spacing: number) => {
-    g.font = `${size}px Alagard, serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = `${spacing}px`;
-    g.fillStyle = 'rgba(14,9,5,0.95)'; g.fillText(text, x + 2, y + 2);
-    g.fillStyle = '#e9dcb6'; g.fillText(text, x, y);
+  const routed = (text: string, x: number, y: number, size: number, spacing: number) => { // r11-fonts: Alagard UI on whole pixels
+    const s = Math.max(1, Math.round(size / 16));
+    pixelText(g, text, x, y, { face: 'display', s, color: '#e9dcb6', align: 'center', baseline: 'middle', track: Math.round(spacing / s), shadow: { dx: 1, dy: 1, color: 'rgba(14,9,5,0.95)' } });
   };
   routed('TOWNSHIP OF  •  CANTON DE', W / 2, 30, 20, 3);
   routed('KETTLE LAKE', W / 2, 98, 74, 6);
   routed('POP. 41', W / 2, 166, 22, 4);
-  (g as CanvasRenderingContext2D & { letterSpacing?: string }).letterSpacing = '0px';
   // chips in the paint, lichen on the bottom edge, two bullet holes (it's the north)
   for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${40 + rnd() * 30 | 0},${32 + rnd() * 20 | 0},${22 + rnd() * 12 | 0},${0.5 + rnd() * 0.4})`; g.fillRect(rnd() * W | 0, rnd() * H | 0, 1 + (rnd() * 3 | 0), 1 + (rnd() * 2 | 0)); }
   for (let i = 0; i < 90; i++) { const x = rnd() * W, y = H - rnd() * rnd() * 46; g.fillStyle = `rgba(${150 + rnd() * 40 | 0},${160 + rnd() * 30 | 0},${100 + rnd() * 30 | 0},${0.35 + rnd() * 0.4})`; g.fillRect(x | 0, y | 0, 2 + (rnd() * 4 | 0), 2 + (rnd() * 3 | 0)); }

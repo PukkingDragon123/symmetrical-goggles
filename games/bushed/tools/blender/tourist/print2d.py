@@ -4,39 +4,37 @@
 
 Only type and rules are set here (cast letters, printed labels); every picture on a print is a real photo or a render
 of the game's own models, never drawn.
+r11-toys: every letter is pixel-art type now (tools/fonts/pxtext.py: GG Display, Silkscreen, Jersey, Micro 5, Press
+Start 2P, set on their native pixel grids at whole scales, never anti-aliased; the owner: "not a single non-pixel-art
+font").
 """
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
-SANS = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
-SERIF = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
-SERIF_I = '/usr/share/fonts/truetype/liberation/LiberationSerif-BoldItalic.ttf'
-COND = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'fonts'))
+import pxtext as T  # noqa: E402
 
 
-def F(path, n):
-    return ImageFont.truetype(path, n)
-
-
-def centred(d, lines, W):
-    for s, f, y in lines:
-        w = d.textlength(s, font=f)
-        d.text(((W - w) / 2, y), s, fill=255, font=f)
+def centred(im, lines, W, fill=255):
+    """lines: (text, face, scale, y top)"""
+    for s_, face, k, y in lines:
+        T.put(im, s_, W / 2, y, face, k, fill, anchor='mt')
 
 
 def plaque(out):
+    # r11-toys: cast-bronze letters in pixel type (the mask is the raised metal)
     m = Image.new('L', (1600, 992), 0)
     d = ImageDraw.Draw(m)
-    centred(d, [('SASQUATCH', F(SERIF, 150), 70), ('LE SASQUATCH', F(SERIF, 74), 250),
-                ('KETTLE LAKE WILDLIFE RESERVE', F(SANS, 50), 372), ('RÉSERVE FAUNIQUE DU LAC-KETTLE', F(SANS, 50), 440),
-                ('Erected 1967 by the Grosnez Chamber of Commerce', F(SANS, 38), 548),
-                ('Érigé en 1967 par la Chambre de commerce de Grosnez', F(SANS, 38), 600),
-                ('Height 5 m  ·  Hauteur 5 m', F(SANS, 40), 700), ('PLEASE DO NOT CLIMB  —  DÉFENSE DE GRIMPER', F(SANS, 40), 770),
-                ('"He was here first."  /  « Il était là avant nous. »', F(SERIF_I, 36), 862)], 1600)
-    d.rectangle([40, 40, 1559, 951], outline=255, width=10)
-    d.line([300, 345, 1300, 345], fill=255, width=6)
-    d.line([300, 520, 1300, 520], fill=255, width=6)
+    centred(m, [('SASQUATCH', 'ggd', 8, 70), ('LE SASQUATCH', 'ggd', 4, 236),
+                ('KETTLE LAKE WILDLIFE RESERVE', 'silkb', 7, 372), ('RÉSERVE FAUNIQUE DU LAC-KETTLE', 'silkb', 7, 436),
+                ('Erected 1967 by the Grosnez Chamber of Commerce', 'j10', 3, 540),
+                ('Érigé en 1967 par la Chambre de commerce de Grosnez', 'j10', 3, 596),
+                ('Height 5 m  ·  Hauteur 5 m', 'j10', 3, 690), ('PLEASE DO NOT CLIMB - DÉFENSE DE GRIMPER', 'silkb', 6, 768),
+                ('"He was here first." / « Il était là avant nous. »', 'j10', 3, 852)], 1600)
+    d.rectangle([40, 40, 1559, 951], outline=255, width=12)
+    d.rectangle([300, 340, 1300, 347], fill=255)
+    d.rectangle([300, 516, 1300, 523], fill=255)
     m.save(out)
 
 
@@ -73,12 +71,10 @@ def wood(w, h, seed=1, tid='weathered_brown_planks'):
 
 
 def paint_text(base, lines, colour=(232, 222, 196), worn=0.35, seed=3):
+    """lines: (text, face, scale, y top), painted on in pixel type, worn where the grain shows through"""
     W, H = base.size
     m = Image.new('L', base.size, 0)
-    d = ImageDraw.Draw(m)
-    for s, f, y in lines:
-        w = d.textlength(s, font=f)
-        d.text(((W - w) / 2, y), s, fill=255, font=f)
+    centred(m, lines, W)
     # wear: the paint is thin where the wood shows through (the scan's own light grain)
     g = base.convert('L').point(lambda v: 255 if v < 150 else int(255 * (1 - worn)))
     m = Image.composite(m, Image.new('L', base.size, 0), g)
@@ -88,15 +84,16 @@ def paint_text(base, lines, colour=(232, 222, 196), worn=0.35, seed=3):
 
 def museum_sign(out):
     b = wood(2048, 384, 5)
-    b = paint_text(b, [('CRYPTID MUSEUM  ·  MUSÉE DES CRYPTIDES', F(SERIF, 66), 60),
-                       ("TOURIST CENTRE  ·  CENTRE D'ACCUEIL  ·  SOUVENIRS", F(SANS, 64), 196),
-                       ('KETTLE LAKE WILDLIFE RESERVE  —  RÉSERVE FAUNIQUE DU LAC-KETTLE', F(SANS, 44), 296)])
+    # r11-toys: a visitor centre, not a museum: information, gifts, curios
+    b = paint_text(b, [("TOURIST CENTRE · CENTRE D'ACCUEIL", 'ggd', 4, 40),
+                       ('INFORMATION · GIFTS · CURIOS · SOUVENIRS', 'silkb', 7, 176),
+                       ('KETTLE LAKE WILDLIFE RESERVE - RÉSERVE FAUNIQUE DU LAC-KETTLE', 'silkb', 4, 290)])
     b.save(out, quality=92)
 
 
 def header_sign(out):
     b = wood(1024, 192, 9, 'stained_pine')
-    b = paint_text(b, [('MUSÉE  ·  MUSEUM', F(SERIF, 92), 18), ('rare cryptid relics  ·  reliques rares', F(SANS, 34), 128)], colour=(40, 30, 22), worn=0.15)
+    b = paint_text(b, [('INFORMATION', 'ggd', 5, 16), ('ACCUEIL · TRAIL MAPS · PERMITS · CURIOS', 'silkb', 3, 130)], colour=(40, 30, 22), worn=0.15)
     b.save(out, quality=92)
 
 
@@ -108,12 +105,14 @@ def labels(out):
         x, y = (i % 4) * W, (i // 4) * H
         d.rectangle([x, y, x + W - 1, y + H - 1], fill=(238, 233, 220) if eid not in ('grosnez', 'bobble') else (28, 26, 24))
         ink = (24, 22, 20) if eid not in ('grosnez', 'bobble') else (226, 208, 150)
-        d.rectangle([x + 14, y + 14, x + W - 15, y + H - 15], outline=ink, width=3)
-        fsz = 40 if len(en) < 26 else 32
-        d.text((x + 34, y + 40), en, font=F(SANS, fsz), fill=ink)
-        d.text((x + 34, y + 100), fr, font=F(SERIF_I, 30), fill=ink)
-        d.text((x + 34, y + 160), sub, font=F(SANS, 26), fill=ink)
-        d.line([x + 34, y + 148, x + W - 34, y + 148], fill=ink, width=2)
+        d.rectangle([x + 14, y + 14, x + W - 15, y + H - 15], outline=ink, width=4)
+        face, k = T.fit(en, W - 68, (('j15', 2), ('j10', 3), ('j10', 2)))
+        T.put(A, en, x + 34, y + 36, face, k, ink)
+        face, k = T.fit(fr, W - 68, (('j10', 2), ('micro', 3), ('micro', 2)))
+        T.put(A, fr, x + 34, y + 104, face, k, ink)
+        face, k = T.fit(sub, W - 68, (('micro', 3), ('micro', 2)))
+        T.put(A, sub, x + 34, y + 172, face, k, ink)
+        d.rectangle([x + 34, y + 150, x + W - 34, y + 153], fill=ink)
     A.save(out, quality=92)
 
 
@@ -170,55 +169,25 @@ def postcards(out):
                                             ('frozen_lake', 0.4, 0.52, 'I SAW HIM AT KETTLE LAKE'), ('lakeside_dawn', 0.7, 0.52, 'Wildlife Reserve · Réserve faunique')]):
         b = pano(pn, yaw, 1500, 1000, vy).resize((1012, 500), Image.LANCZOS)
         b = ImageEnhance.Color(b).enhance(1.25)
-        d = ImageDraw.Draw(b)
-        f = F(SERIF, 54)
-        w = d.textlength(line, font=f)
-        for dx, dy in ((3, 3), (2, 2)):
-            d.text(((1012 - w) / 2 + dx, 400 + dy), line, font=f, fill=(20, 16, 12))
-        d.text(((1012 - w) / 2, 400), line, font=f, fill=(250, 232, 120))
+        k = 3 if T.size(line, 'j15', 3)[0] < 960 else 2
+        T.put(b, line, 506, 470, 'j15', k, (250, 232, 120), anchor='mb', outline=[(1, (20, 16, 12))], shadow=(1, 1, (20, 16, 12)))
         x, y = (i % 2) * 1024 + 6, (i // 2) * 512 + 6
         A.paste(b, (x, y))
     A.save(out, quality=90)
 
 
 def box(out):
-    # the blind box: 4 x 2 cells of 256 x 384 (front, back, left, right / top, bottom, lid, -): print colour, type,
-    # and on the front a photo of the series' hero (a render of the game's own statue model)
-    A = Image.new('RGB', (1024, 768), (24, 58, 42))
-    d = ImageDraw.Draw(A)
-    cream, gold, red = (238, 226, 196), (226, 178, 64), (176, 40, 30)
-    for c in range(4):
-        x = c * 256
-        d.rectangle([x + 8, 8, x + 247, 375], outline=gold, width=4)
-        d.text((x + 128 - d.textlength('BUSHED', font=F(SERIF, 46)) / 2, 22), 'BUSHED', font=F(SERIF, 46), fill=cream)
-        d.text((x + 128 - d.textlength('BOBBLERS', font=F(SANS, 34)) / 2, 76), 'BOBBLERS', font=F(SANS, 34), fill=gold)
-    sil = Image.open(os.path.join(HERE, '_build', 'statue_front.png')).convert('RGB').crop((300, 40, 640, 600)).resize((170, 280))
-    A.paste(sil.resize((150, 170)), (53, 128))
-    d.rectangle([53, 128, 203, 298], outline=cream, width=3)
-    d.text((128 - d.textlength('?', font=F(SERIF, 90)) / 2, 160), '?', font=F(SERIF, 90), fill=cream)
-    for c, (a, b) in enumerate([('SERIES 1', 'SÉRIE 1'), ('9 TO COLLECT', '9 À COLLECTIONNER'), ('1 SECRET', 'CHASE FIGURE'), ('KETTLE LAKE', 'RÉSERVE FAUNIQUE')]):
-        x = c * 256
-        y0 = 306 if c == 0 else 150
-        d.text((x + 128 - d.textlength(a, font=F(SANS, 26)) / 2, y0), a, font=F(SANS, 26), fill=cream)
-        d.text((x + 128 - d.textlength(b, font=F(SANS, 20)) / 2, y0 + 34), b, font=F(SANS, 20), fill=gold)
-    names = ['Gérard', 'Odile', 'Doug', 'Jojo', 'Lucien', 'Hollis', 'Esko', 'Megan', '???']
-    for i, n in enumerate(names):
-        d.text((256 + 40 + (i % 2) * 96, 220 + (i // 2) * 28), n, font=F(SANS, 18), fill=cream if n != '???' else red)
-    for c in range(3):
-        x = c * 256
-        d.rectangle([x + 8, 392, x + 247, 759], outline=gold, width=4)
-        d.text((x + 128 - d.textlength('?', font=F(SERIF, 150)) / 2, 470), '?', font=F(SERIF, 150), fill=gold)
-    d.text((768 + 20, 420), 'Ages 8+ · 8 ans +', font=F(SANS, 18), fill=cream)
-    d.text((768 + 20, 450), 'Made for the Kettle Lake', font=F(SANS, 18), fill=cream)
-    d.text((768 + 20, 474), 'Tourist Centre', font=F(SANS, 18), fill=cream)
-    A.save(out, quality=92)
+    # r11-toys: the blind box's print is tools/blender/toys/bobblers/packaging.py now (photo, 3D pixel-block title, the
+    # line-up, price coin, callouts, the checklist strip); this copies it for the old pipeline
+    src = os.path.join(HERE, '..', 'toys', '_build', 'bobblers', 'box_print.png')
+    Image.open(src).convert('RGB').save(out, quality=92)
 
 
 def mug(out):
     m = Image.new('L', (1024, 384), 0)
     d = ImageDraw.Draw(m)
-    centred(d, [('I SURVIVED', F(SANS, 92), 30), ('KETTLE LAKE', F(SERIF, 84), 140), ('WILDLIFE RESERVE · RÉSERVE FAUNIQUE', F(SANS, 30), 260)], 1024)
-    d.rectangle([150, 245, 874, 249], fill=255)
+    centred(m, [('I SURVIVED', 'ggd', 5, 24), ('KETTLE LAKE', 'ggd', 5, 130), ('WILDLIFE RESERVE · RÉSERVE FAUNIQUE', 'silkb', 4, 262)], 1024)
+    d.rectangle([150, 240, 874, 245], fill=255)
     m.save(out)
 
 
@@ -226,10 +195,10 @@ def jar_label(out):
     b = Image.new('RGB', (512, 256), (232, 222, 190))
     d = ImageDraw.Draw(b)
     d.rectangle([8, 8, 503, 247], outline=(60, 40, 30), width=4)
-    d.text((24, 22), 'SAMPLE 79-3', font=F(SANS, 52), fill=(40, 30, 26))
-    d.text((24, 96), 'Concession 9 fence wire', font=F(SERIF_I, 32), fill=(40, 30, 26))
-    d.text((24, 146), 'Oct. 14 1979   — not bear', font=F(SERIF_I, 32), fill=(110, 30, 24))
-    d.text((24, 196), 'DO NOT OPEN', font=F(SANS, 30), fill=(40, 30, 26))
+    T.put(b, 'SAMPLE 79-3', 24, 22, 'silkb', 6, (40, 30, 26))
+    T.put(b, 'Concession 9 fence wire', 24, 96, 'j10', 2, (40, 30, 26))
+    T.put(b, 'Oct. 14 1979 - not bear', 24, 146, 'j10', 2, (110, 30, 24))
+    T.put(b, 'DO NOT OPEN', 24, 200, 'silkb', 4, (40, 30, 26))
     b.save(out, quality=90)
 
 

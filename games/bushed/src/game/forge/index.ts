@@ -31,6 +31,7 @@ import { buildForge, FORGE, type ForgePlace } from '../../places/forge';
 import { buildTongs, buildHammer } from '../../places/forge_parts';
 import { Workpiece, STOCK, heatColor, heatName, type Op } from './work';
 import { registerForgeItems, axeIds, maxSharp, setBit, applyToolMods, bitQuality } from './items';
+import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
 
 export { chewHandle, applyToolMods, registerForgeItems } from './items';
 
@@ -294,11 +295,11 @@ export class ForgeStation extends Station {
     x.fillStyle = '#e8e4d4';
     x.font = '32px Alagard, serif';
     x.textBaseline = 'top';
-    x.fillText('JOBS', 18, 10);
+    pxFill(x, 'JOBS', 18, 10);
     x.font = '16px Alagard, serif';
     x.fillStyle = '#bdb8a8';
     const fuel = `fuel: ${this.bed.fuel.toFixed(1)} kg in the forge`;
-    x.fillText(fuel, 200, 22);
+    pxFill(x, fuel, 200, 22);
     this.slateRows = [];
     let y = 58;
     for (const id of JOB_ORDER) {
@@ -307,8 +308,8 @@ export class ForgeStation extends Station {
       x.fillStyle = active ? '#ffd890' : st.ok ? '#ece8d8' : '#7c786c';
       let name = JOBS[id].name;
       if (JOBS[id].needsAxe) { const a = this.job?.axe ?? this.chooseAxe(); if (a) name += `: ${ITEMS[a].name.replace(/^Grandpa's /, '')}${id === 'sharpen' ? ` ${Math.round(ITEMS[a].tool!.sharp * 100)}%` : ''}`; }
-      x.fillText((active ? '> ' : '') + name, 18, y);
-      if (!st.ok || st.why) { x.fillStyle = '#8c887a'; x.fillText(st.why, 300, y); }
+      pxFill(x, (active ? '> ' : '') + name, 18, y);
+      if (!st.ok || st.why) { x.fillStyle = '#8c887a'; pxFill(x, st.why, 300, y); }
       // chalk underline
       x.fillStyle = 'rgba(230,226,210,0.25)';
       x.fillRect(18, y + 19, Math.min(260, name.length * 8), 1);

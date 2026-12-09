@@ -1,6 +1,6 @@
 """BUSHED r10-tourist round 2: the 2D sources for museum2.py / shop2.py / the statue's graffiti (python3 print2d_m2.py).
 
-Every picture is a real public-domain or CC0 image; every letter is an OFL typeface:
+Every picture is a real public-domain or CC0 image; every letter is an OFL pixel typeface (r11-toys, tools/fonts/pxtext.py):
   map_laurentides.jpg  "Le Parc national des Laurentides" fishing map, Quebec government 1939 (public domain; Internet
                        Archive scan, cached by src/places/tools/print/bake_posters.py as ia/laurentides1939_n13.jpg)
   diorama_back.jpg     Poly Haven 'misty_pines' (CC0, Greg Zaal / Poly Haven), tonemapped, cropped
@@ -22,9 +22,49 @@ os.makedirs(B, exist_ok=True)
 random.seed(31)
 
 
+import sys  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..', '..', 'fonts'))
+import pxtext as T  # noqa: E402
+
+# r11-toys: every letter is pixel type now (the owner: "not a single non-pixel-art font"). The old vector faces map to
+# pixel faces (handwriting -> Tiny5 Italic, condensed -> Jersey 10 / 15, slab and display -> GG Display) at the whole
+# scale nearest their old cap height; ImageDraw's text() on these prints goes through tools/fonts/pxtext.py.
+PXMAP = {'Caveat[wght].ttf': ('tiny5i', 10, 0.5), 'CaveatBrush-Regular.ttf': ('j15', 15, 0.62), 'Oswald[wght].ttf': ('j15', 15, 0.72),
+         'BarlowCondensed-Bold.ttf': ('j10', 10, 0.7), 'AlfaSlabOne-Regular.ttf': ('ggd', 16, 0.7), 'Limelight-Regular.ttf': ('ggd', 16, 0.68)}
+
+
+class PxF:
+    def __init__(s, face, k, size):
+        s.face, s.k, s.size = face, k, size
+
+
 def F(name, size):
-    f = ImageFont.truetype(os.path.join(FONTS, name), size)
-    return f
+    face, cap, r = PXMAP.get(name, ('j10', 10, 0.7))
+    return PxF(face, max(1, int(round(size * r / cap))), size)
+
+
+class _PD:
+    """ImageDraw with text() set in pixel type (pxtext) when the font is a PxF; everything else passes through."""
+    def __init__(s, im, d):
+        s._im, s._d = im, d
+
+    def text(s, xy, text, font=None, fill=None, anchor=None, **kw):
+        if not isinstance(font, PxF):
+            return s._d.text(xy, text, font=font, fill=fill, anchor=anchor, **kw)
+        a = {'mm': 'mm', 'la': 'lt', 'lt': 'lt', 'ls': 'lb', 'ms': 'mb', 'rm': 'rm'}.get(anchor or 'la', 'lt')
+        face, k = font.face, font.k
+        maxw = kw.get('maxw')
+        if maxw:  # shrink to fit: smaller whole scales, then the narrower faces
+            opts = [(face, j) for j in range(k, 0, -1)] + [('j10', j) for j in range(max(1, k), 0, -1)] + [('micro', 1)]
+            face, k = T.fit(text, maxw, opts)
+        T.put(s._im, text, xy[0], xy[1], face, k, fill if fill is not None else (0, 0, 0), anchor=a)
+
+    def __getattr__(s, k):
+        return getattr(s._d, k)
+
+
+_Draw = ImageDraw.Draw
+ImageDraw.Draw = lambda im, mode=None: _PD(im, _Draw(im, mode))
 
 
 def tone(im, warm=(1.0, 0.94, 0.82), k=0.35):
@@ -77,10 +117,10 @@ def write(x, y, w, lines, font, fill=ink, pad=14, lead=1.08, rot=0.0):
     ld = ImageDraw.Draw(layer)
     yy = pad
     for ln in lines:
-        ld.text((pad, yy), ln, font=font, fill=fill + (235,))
+        ld.text((pad, yy), ln, font=font, fill=fill + (235,), maxw=w - 2 * pad)
         yy += int(font.size * lead)
     if rot:
-        layer = layer.rotate(rot, resample=Image.BICUBIC)
+        layer = layer.rotate(rot, resample=Image.NEAREST)  # (pixel type stays on the grid)
     at.paste(layer, (x, y), layer)
 
 
@@ -114,7 +154,7 @@ for k, (t1, t2) in enumerate(VHS):
 # row 2: header strip for the map: "SIGHTINGS / OBSERVATIONS"
 x, y = cell(0, 2, 8, 1, src=card, tint=(40, 28, 20))
 fo = F('Oswald[wght].ttf', 120)
-write(x, y + 30, 8 * C, ['SIGHTINGS  ·  OBSERVATIONS   1885 – '], fo, fill=(236, 214, 160), pad=40)
+write(x, y + 30, 8 * C, ['SIGHTINGS  ·  OBSERVATIONS   1885 –'], fo, fill=(236, 214, 160), pad=40)
 # row 3: the brass-plate lines for the skeleton and the diorama (engraved look: dark on brass-coloured card)
 plates = [['SASQUATCH  (Gigantopithecus ? canadensis)', 'skeleton - plaster, after the 1931 Grosnez dig', 'squelette - plâtre, d\'après les fouilles de 1931'],
           ['HODAG  (juvenile / jeune)', 'Rhinelander stock, taken at Lac Grosnez, 1952', 'mounted by O. Pruneau, taxidermist']]
@@ -131,17 +171,17 @@ g = Image.new('RGBA', (2048, 1024), (0, 0, 0, 0))
 gd = ImageDraw.Draw(g)
 TAGS = [('KEVIN + JULIE 94', 'CaveatBrush-Regular.ttf', 110, (60, 80), -4), ('BIGFOOT IS REAL', 'CaveatBrush-Regular.ttf', 140, (900, 60), 3),
         ('Mathieu était ici', 'Caveat[wght].ttf', 96, (120, 330), 2), ('class of 88', 'Caveat[wght].ttf', 90, (1300, 330), -6),
-        ('J ♥ M', 'CaveatBrush-Regular.ttf', 150, (760, 520), 0), ('he waved at me!!', 'Caveat[wght].ttf', 86, (120, 620), -3),
+        ('J ♥ M', 'AlfaSlabOne-Regular.ttf', 120, (760, 520), 0), ('he waved at me!!', 'Caveat[wght].ttf', 86, (120, 620), -3),
         ('S.D. 1979', 'CaveatBrush-Regular.ttf', 120, (1350, 560), 5), ('ALLEZ LES BLEUETS', 'CaveatBrush-Regular.ttf', 88, (380, 820), -2)]
 for text, font, size, (x, y), rot in TAGS:
     try:
         f = F(font, size)
     except OSError:
         f = F('Caveat[wght].ttf', size)
-    lay = Image.new('RGBA', (1100, 260), (0, 0, 0, 0))
-    ImageDraw.Draw(lay).text((10, 20), text, font=f, fill=(255, 255, 255, 230))
-    lay = lay.rotate(rot, resample=Image.BICUBIC, expand=False)
-    g.alpha_composite(lay, (x, y))
+    lay = Image.new('RGBA', (1100, 360), (0, 0, 0, 0))  # (room above and below: a tilted tag must not clip)
+    ImageDraw.Draw(lay).text((10, 120), text, font=f, fill=(255, 255, 255, 230))
+    lay = lay.rotate(rot, resample=Image.NEAREST, expand=False)
+    g.alpha_composite(lay, (x, max(0, y - 100)))
 g.save(os.path.join(B, 'graffiti.png'))
 print('done')
 
@@ -189,7 +229,7 @@ mk = circle_mask(360, 300)
 sp.paste(r, (x + 76, y + 90), mk)
 sd.ellipse((x + 72, y + 86, x + 440, y + 394), outline=(30, 40, 30), width=8)
 sd.text((x + 256, y + 50), 'KETTLE LAKE', font=fb2, fill=(30, 40, 30), anchor='mm')
-sd.text((x + 256, y + 440), 'SASQUATCH COUNTRY', font=fo2, fill=(30, 40, 30), anchor='mm')
+sd.text((x + 256, y + 440), 'SASQUATCH COUNTRY', font=fo2, fill=(30, 40, 30), anchor='mm', maxw=470)
 # shirt B: words only
 x, y = 512, 0
 sp.paste((250, 250, 250), (x, y, x + 512, y + 512))
@@ -209,8 +249,8 @@ x, y = 1536, 0
 sp.paste((250, 250, 250), (x, y, x + 512, y + 512))
 r = screenprint(fit(pd('pl_loon', (0.1, 0.1, 0.9, 0.95)), 380, 220), (240, 236, 224), (40, 40, 44))
 sp.paste(r, (x + 66, y + 110), circle_mask(380, 220))
-sd.text((x + 256, y + 380), 'KETTLE LAKE', font=F('AlfaSlabOne-Regular.ttf', 64), fill=(40, 40, 44), anchor='mm')
-sd.text((x + 256, y + 450), 'WILDLIFE RESERVE', font=fo2, fill=(40, 40, 44), anchor='mm')
+sd.text((x + 256, y + 380), 'KETTLE LAKE', font=F('AlfaSlabOne-Regular.ttf', 64), fill=(40, 40, 44), anchor='mm', maxw=470)
+sd.text((x + 256, y + 450), 'WILDLIFE RESERVE', font=fo2, fill=(40, 40, 44), anchor='mm', maxw=470)
 # patches: twelve embroidered badges (an image crop on a twill ground, a stitched border is modelled)
 PATCH = [('ci_moose', (0.2, 0.1, 0.8, 0.9), (40, 70, 50)), ('wpa_bighorn', (0.15, 0.15, 0.85, 0.65), (150, 90, 30)), ('ci_trout', (0.05, 0.2, 0.95, 0.8), (30, 60, 110)),
          ('pl_loon', (0.15, 0.1, 0.85, 0.9), (20, 30, 40)), ('wpa_deer', (0.2, 0.18, 0.8, 0.72), (110, 50, 20)), ('ph_bear', (0.25, 0.1, 0.75, 0.9), (60, 40, 30)),
@@ -222,20 +262,20 @@ for k, ((nm, box, ink), t) in enumerate(zip(PATCH, PTXT)):
     sp.paste(ink, (x, y, x + C, y + C))
     r = screenprint(fit(pd(nm, box), 190, 150), (250, 244, 226), ink)
     sp.paste(r, (x + 33, y + 34))
-    sd.text((x + C // 2, y + 215), t, font=F('BarlowCondensed-Bold.ttf', 32), fill=(250, 240, 210), anchor='mm')
+    sd.text((x + C // 2, y + 215), t, font=F('BarlowCondensed-Bold.ttf', 32), fill=(250, 240, 210), anchor='mm', maxw=C - 16)
 # row 4: the candy label (2 cells), the photo-op caption (4 cells), a price card (2 cells)
 x, y = 0, 4 * C
 sp.paste(paper2.crop((0, 0, 2 * C, C)), (x, y))
-sd.text((x + C, y + 70), "SUCRE D'ÉRABLE", font=F('Limelight-Regular.ttf', 54), fill=(110, 40, 16), anchor='mm')
+sd.text((x + C, y + 70), "SUCRE D'ÉRABLE", font=F('Limelight-Regular.ttf', 54), fill=(110, 40, 16), anchor='mm', maxw=2 * C - 30)
 sd.text((x + C, y + 140), 'maple sugar candy', font=F('Caveat[wght].ttf', 50), fill=(110, 40, 16), anchor='mm')
 sd.text((x + C, y + 205), '25¢ chaque / each', font=F('BarlowCondensed-Bold.ttf', 40), fill=(60, 30, 16), anchor='mm')
 x = 2 * C
 sp.paste(card.crop((0, 0, 4 * C, C)), (x, y))
-sd.text((x + 2 * C, y + 80), 'I MET THE SASQUATCH', font=F('AlfaSlabOne-Regular.ttf', 72), fill=(250, 236, 200), anchor='mm')
-sd.text((x + 2 * C, y + 170), "J'AI RENCONTRÉ LE SASQUATCH  ·  KETTLE LAKE", font=F('BarlowCondensed-Bold.ttf', 50), fill=(250, 236, 200), anchor='mm')
+sd.text((x + 2 * C, y + 80), 'I MET THE SASQUATCH', font=F('AlfaSlabOne-Regular.ttf', 72), fill=(250, 236, 200), anchor='mm', maxw=4 * C - 40)
+sd.text((x + 2 * C, y + 170), "J'AI RENCONTRÉ LE SASQUATCH  ·  KETTLE LAKE", font=F('BarlowCondensed-Bold.ttf', 50), fill=(250, 236, 200), anchor='mm', maxw=4 * C - 40)
 x = 6 * C
 sp.paste(paper.crop((0, 0, 2 * C, C)), (x, y))
-sd.text((x + C, y + 60), 'PLUSH SASQUATCH', font=F('Oswald[wght].ttf', 50), fill=(30, 30, 30), anchor='mm')
+sd.text((x + C, y + 60), 'PLUSH SASQUATCH', font=F('Oswald[wght].ttf', 50), fill=(30, 30, 30), anchor='mm', maxw=2 * C - 30)
 sd.text((x + C, y + 135), '$15', font=F('AlfaSlabOne-Regular.ttf', 80), fill=(170, 30, 26), anchor='mm')
 sd.text((x + C, y + 210), 'hug at your own risk', font=F('Caveat[wght].ttf', 40), fill=(30, 30, 30), anchor='mm')
 # rows 5-6: two sticker sheets (round and die-cut stickers on a backing card)
@@ -248,7 +288,7 @@ for k in range(2):
         im = fit(pd(nm, box), 140, 140)
         sp.paste(im, (cx - 70, cy - 70), circle_mask(140, 140))
         sd.ellipse((cx - 72, cy - 72, cx + 72, cy + 72), outline=ink, width=6)
-        sd.text((cx, cy + 100), PTXT[(j + k * 6) % 12], font=F('BarlowCondensed-Bold.ttf', 26), fill=ink, anchor='mm')
+        sd.text((cx, cy + 100), PTXT[(j + k * 6) % 12], font=F('BarlowCondensed-Bold.ttf', 26), fill=ink, anchor='mm', maxw=150)
 sp.save(os.path.join(B, 's2_prints.jpg'), quality=92)
 # the garment prints as a decal sheet: the top two rows of the atlas keyed off their paper (ink stays, paper goes)
 import numpy as np  # noqa: E402

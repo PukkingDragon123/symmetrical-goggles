@@ -62,30 +62,48 @@ TINY = {
 }
 
 
+# r11-fonts: every word on these atlases is pixel type (print/pixtype.py: the game's own pixel faces at their native
+# grid times a whole number, no antialiasing). The vector faces above are no longer used; the hand-made 3x5 font
+# gives way to Micro 5. Each old face key maps to a pixel face:
+sys.path.insert(0, os.path.join(HERE, "print"))
+import pixtype as PT  # noqa: E402
+PIXFACE = {"serif": "display", "cal": "display", "cali": "hand", "free": "display", "freei": "hand", "sans": "big", "carl": "body",
+           "sansr": "body", "mono": "body", "hand": "hand", "cav": "hand", "type": "body", "fell": "display", "alag": "display"}
+
+
+def _pix(f, size):
+    face = PIXFACE.get(f, "body")
+    if face == "big" and size < 22: face = "body"
+    if size <= 8 and face != "hand": face = "small"
+    elif size <= 10 and face != "hand": face = "label"  # r11-fonts: small headings in Silkscreen's bold capitals
+    elif size <= 11 and face != "hand": face = "body"  # a vector 11 (caps ~8) sits between the 5- and 10-row faces
+    if face == "hand" and PT.scale_for(face, size) >= 2: face = "body"  # r11-fonts: big marker words in block capitals (Tiny5 gets ambiguous past 1x)
+    return face, PT.scale_for(face, size)
+
+
 def tiny(d: ImageDraw.ImageDraw, x, y, s, fill, scale=1, spacing=1):
-    s = s.upper()
-    cx = x
-    for ch in s:
-        g = TINY.get(ch, TINY[" "])
-        for i, b in enumerate(g):
-            if b == "1":
-                gx, gy = i % 3, i // 3
-                d.rectangle([cx + gx * scale, y + gy * scale, cx + gx * scale + scale - 1, y + gy * scale + scale - 1], fill=fill)
-        cx += (3 + spacing) * scale
-    return cx - x
+    """small print (was a 3x5 font): Micro 5 at a whole scale, capitals' top at y; returns the width"""
+    fill = tuple(fill) if not isinstance(fill, (int, str)) else fill
+    a = fill[3] if isinstance(fill, tuple) and len(fill) == 4 else 255
+    w, _ = PT.put(d._image, s, x, y, "small", max(1, int(scale)), fill, "lt", alpha=a)
+    return w
 
 
 def tiny_w(s, scale=1, spacing=1):
-    return len(s) * (3 + spacing) * scale - spacing * scale
+    return PT.width(s, "small", max(1, int(scale)))
 
 
 def text(d, xy, s, f, size, fill, anchor="la"):
-    d.fontmode = "1"
-    d.text(xy, s, font=font(f, size), fill=fill, anchor=anchor)
+    face, k = _pix(f, size)
+    fill = tuple(fill) if not isinstance(fill, (int, str)) else fill
+    a = fill[3] if isinstance(fill, tuple) and len(fill) == 4 else 255
+    ax, ay = anchor[0], (anchor[1] if len(anchor) > 1 else "a")
+    PT.put(d._image, s, xy[0], xy[1], face, k, fill, ax + {"a": "a", "t": "t", "m": "m", "s": "s", "b": "b", "d": "b"}.get(ay, "a"), alpha=a)
 
 
 def text_w(s, f, size):
-    return font(f, size).getlength(s)
+    face, k = _pix(f, size)
+    return PT.width(s, face, k)
 
 
 def fit(s, f, maxw, start, minsize=8):
@@ -432,8 +450,11 @@ def notices():
         W, H = 46, 56
         im = Image.new("RGB", (W, H), [(226, 214, 184), (214, 220, 200), (232, 220, 170), (220, 210, 196)][i])
         d = ImageDraw.Draw(im)
-        for k, s in enumerate(ls):
-            tiny(d, 3, 4 + k * 8, s, INK if k else RED)
+        k = 0
+        for j, s in enumerate(ls):
+            for part in PT.lines(s, "small", 1, W - 5):  # r11-fonts: Micro 5 is wider than the old 3x5: wrap
+                tiny(d, 3, 4 + k * 8, part, INK if j else RED)
+                k += 1
         out[f"notice_{i}"] = posterize(aged(im, 100 + i, 1.0, stains=0.7), 10)
     return out
 

@@ -2,6 +2,7 @@
 // texel into a Pix (an RGBA buffer), from palette ramps with ordered dithering, and set in crisp Alagard: glyphs
 // are rasterised once by the canvas, then thresholded to hard 1-bit pixels (no antialiasing, no smoothing).
 import { hash2 } from '../../core/rng';
+import { pixelPlain } from '../pixfont'; // r11-fonts
 
 export type RGB = [number, number, number];
 
@@ -41,7 +42,7 @@ export interface TextOpts {
 
 const scratch = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 const sctx = scratch?.getContext('2d', { willReadFrequently: true }) ?? null;
-const font = (size: number) => `${size}px Alagard, monospace`;
+const font = (size: number) => `${size}px 'Alagard UI', Alagard, monospace`; // r11-fonts: Alagard UI has the accented letters (plain Alagard fell back to a vector face)
 
 /** width of a string in pixels at a size */
 export function textWidth(s: string, size = 16): number {
@@ -66,7 +67,8 @@ export function wrap(s: string, size: number, maxW: number): string[] {
 
 /** a cache of thresholded glyph runs: text|size -> 1-bit mask */
 const runCache = new Map<string, { w: number; h: number; asc: number; m: Uint8Array }>();
-function run(s: string, size: number) {
+function run(s0: string, size: number) {
+  const s = pixelPlain(s0, 'display'); // r11-fonts: what Alagard UI lacks, swapped for what it has
   const key = size + '|' + s;
   let r = runCache.get(key);
   if (r) return r;
