@@ -99,7 +99,7 @@ export function launch(g: G, rings: Rings): Launch {
   const ring = part((ms) => { const n = 10, R = 0.32; for (let i = 0; i < n; i++) ms.tube(i % 2 ? 'r_white' : 'r_orange', [V(Math.cos((i / n) * 6.283) * R, Math.sin((i / n) * 6.283) * R, 0), V(Math.cos(((i + 1) / n) * 6.283) * R, Math.sin(((i + 1) / n) * 6.283) * R, 0)], 0.07, 5); }, 'lifering');
   s.put(ring, DX - 0.9, DY + 0.95 + (s.gy(DX - 0.9, 0.2) > DY ? s.gy(DX - 0.9, 0.2) - DY : 0), 0.32, 0);
   registerInteractable(ring, { kind: 'custom', reach: 2.2, label: () => 'Life ring', use: () => say('A life ring, sun-bleached. Somebody has written on it in marker: "for when, not if".') });
-  T.bell(s, DX - 2.7, DY + 2.1, D1 + 2.2, 0, { label: 'Ring the dock bell', onRing: () => { if (!g.flags.has('r11:dockbell')) { g.flags.add('r11:dockbell'); say('The sound goes out over the water and doesn\'t come back.'); } g.events.emit('reserve:bell', { at: s.w(DX, DY, D1) }); } });
+  T.bell(s, DX - 2.7, DY + 2.15, D1 + 1.7, 0, { label: 'Ring the dock bell', onRing: () => { if (!g.flags.has('r11:dockbell')) { g.flags.add('r11:dockbell'); say('The sound goes out over the water and doesn\'t come back.'); } g.events.emit('reserve:bell', { at: s.w(DX, DY, D1) }); } });
   s.at(DX - 2.7, DY, D1 + 2.2); s.ms.box('r_logs', 0, 1.1, 0, 0.12, 2.3, 0.12); s.ms.box('r_logs', 0, 2.2, -0.25, 0.08, 0.08, 0.6);
   T.fishingSpot(s, g, DX - 0.9, DY + 0.06, D1 + 2.2, 0);
   // skipping stones on the shingle beside the ramp, a canoe rack, picnic table, bench

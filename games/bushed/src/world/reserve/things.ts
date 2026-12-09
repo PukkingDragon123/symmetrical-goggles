@@ -656,10 +656,15 @@ export function fireDanger(s: Site, x: number, z: number, ry: number): void {
   const [ax, az] = s.sub(x, z, ry, 0, 0.06);
   s.put(arrow, ax, y + 1.55, az, ry);
   let lvl = 1, a = 0;
-  registerInteractable(arrow, {
-    kind: 'custom', reach: 2.6, label: () => `Fire danger: ${levels[lvl]}. Turn the arrow`,
-    use: (ctx) => { lvl = (lvl + 1) % 4; audio.play('creak', { pos: ctx.point, vol: 0.4, rate: 1.5 }); },
-  });
+  const it = {
+    kind: 'custom' as const, reach: 2.6, label: () => `Fire danger: ${levels[lvl]}. Turn the arrow`,
+    use: (ctx: InteractCtx) => { lvl = (lvl + 1) % 4; audio.play('creak', { pos: ctx.point, vol: 0.4, rate: 1.5 }); },
+  };
+  registerInteractable(arrow, it);
+  // the whole dial face takes the hand, not just the thin arrow (an invisible stand-in over the board)
+  const tgt = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.95), new THREE.MeshBasicMaterial({ visible: false }));
+  s.put(tgt, ax, y + 1.3, az, ry);
+  registerInteractable(tgt, it);
   s.ups.push((dt) => { a += ((-1.1 + lvl * 0.73) - a) * Math.min(1, dt * 6); arrow.rotation.z = -a; });
 }
 

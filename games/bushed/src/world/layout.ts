@@ -305,6 +305,7 @@ export const CLEARINGS: { x: number; z: number; r: number }[] = [];
   const S = SPOTS;
   roadPad(S.ranger.x, S.ranger.z, S.ranger.r, 10, S.ranger.x - 14, S.ranger.z + 4);
   groundPad(S.tower.x, S.tower.z, S.tower.r, 12);
+  CLEARINGS.push({ x: S.gate.x, z: S.gate.z, r: 11 }); // r11-world: the gate's kiosk and welcome board stand clear of the trees
   roadPad(S.motel.x, S.motel.z, S.motel.r, 14, S.motel.x, S.motel.z - 24);
   const dr = ROADS.find((r) => r.id === 'dump_road')!;
   roadPad(S.dump.x, S.dump.z, S.dump.r, 14, dr.pts[dr.pts.length - 1].x, dr.pts[dr.pts.length - 1].z);
