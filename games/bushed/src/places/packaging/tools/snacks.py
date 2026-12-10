@@ -128,7 +128,7 @@ def gum_bag(c: SC):
     PX.put(c, lx, 24, 'Ouvrir ici · Open here', 'micro', 1, INK, 'lt')
     y = 33
     PX.put(c, lx, y, 'Gumberoo', 'jq12', 2, INK, 'lt')
-    y += 30 * g
+    y += 36 * g
     y = para(c, lx, y, lw, "Le gumberoo vit dans les troncs creux du Brûlé. Il mange tout ce qu'il trouve, même les balles.", 'je10')
     y = para(c, lx, y + 1, lw, 'The gumberoo lives in the hollow trunks of the Burn. It eats whatever it finds, even bullets.', 'je10')
     y += 3
@@ -140,22 +140,23 @@ def gum_bag(c: SC):
              'vinegar, spices, paprika).')
     y = para(c, lx, y + 0.5, lw, 'Peut contenir : lait. May contain: milk.')
     y += 2
-    woodcut(c, 'snk_gumberoo', lx, y, lw, 52, box=(0.55, 0.18, 1.0, 0.82), ink=INK, lo=0.3, hi=0.8)
+    woodcut(c, 'snk_gumberoo', lx, y, lw, GH - 22 - y, box=(0.5, 0.12, 1.0, 0.95), ink=INK, lo=0.3, hi=0.8)
     # right column: the nutrition on a small glued label, the code, the maker
     nh = nutri(c, rx, 32, rw, 'par 28 g / per 28 g (15)', 160, GUM_NUTRI, INK, dry=True)
     label(c, rx - 3, 30, rw + 6, nh + 4, seed=12)
     nutri(c, rx, 32, rw, 'par 28 g / per 28 g (15)', 160, GUM_NUTRI, INK)
-    y = 32 + nh + 8
+    y = 32 + nh + 12
+    y = maker(c, rx, y, 'gum')
+    y += 6
+    mobius(c, rx + 6, y + 6, 5, INK)
+    PX.put(c, rx + 15, y + 3, 'Sac de papier', 'micro', 1, INK, 'lt')
+    PX.put(c, rx + 15, y + 7, 'Paper bag', 'micro', 1, INK, 'lt')
+    stamp(c, rx + 70, y + 1, [('TOUT', 'je10', 1), ('GARNI', 'je10', 1)], K['red'], seed=9, amt=0.8)
+    y = GH - 50
     label(c, rx - 3, y - 2, 52, 22, seed=13)
     upc(c, rx, y, '06742913052', h=17)
     jet(c, rx + 54, y + 1, 'MA/BB 2027 JA 14', 2.6, seed=7)
     jet(c, rx + 54, y + 5, 'L4213 14:22', 2.6, seed=8)
-    y += 26
-    y = maker(c, rx, y, 'gum')
-    y += 4
-    mobius(c, rx + 6, y + 6, 5, INK)
-    PX.put(c, rx + 15, y + 3, 'Sac de papier', 'micro', 1, INK, 'lt')
-    PX.put(c, rx + 15, y + 7, 'Paper bag', 'micro', 1, INK, 'lt')
     # the fin seal
     c.rect(fx, 14, 12, GH - 28, fill=K['kraft_d'])
     crimp_overlay(c, fx, 14, 12, GH - 28, pitch=1.3, amt=0.1, vertical=False)
@@ -296,14 +297,14 @@ def squonk_box(c: SC):
     PX.put(c, QW / 2, y0 + 16.5, 'Squonk', 'jq24', 2, INK, 'mt', under=(1, 1, red), maxw=QW - 8)
     woodcut(c, 'snk_squonk', 7, y0 + 35, QW - 14, 36, box=SQ_BOX, ink=sl, lo=0.3, hi=0.8)
     frame(c, 6.5, y0 + 34.5, QW - 13, 37, sl)
-    PX.put(c, QW / 2, y0 + 74.5, 'Squonk Tears', 'je15', 1, INK, 'mt')
-    PX.put(c, QW / 2, y0 + 80.5, 'Bonbons durs au bleuet', 'je10', 1, sl, 'mt', maxw=QW - 8)
-    PX.put(c, QW / 2, y0 + 84.6, 'Wild blueberry hard candy', 'je10', 1, sl, 'mt', maxw=QW - 8)
-    PX.put(c, QW / 2, y0 + 88.4, '45 g', 'je10', 1, INK, 'mt')
+    PX.put(c, QW / 2, y0 + 74, 'Squonk Tears', 'je15', 1, INK, 'mt')
+    PX.put(c, QW / 2, y0 + 79.6, 'Bonbons durs au bleuet', 'je10', 1, sl, 'mt', maxw=QW - 8)
+    PX.put(c, QW / 2, y0 + 83.4, 'Wild blueberry hard candy', 'je10', 1, sl, 'mt', maxw=QW - 8)
+    PX.put(c, QW / 2, y0 + 87.4, '45 g', 'je10', 1, INK, 'mt')
     # ---- right side: a tipped-in blueberry plate, the name upward
     x = QW
-    botanical(c, 'snk_blossom', x + 2, y0 + 6, QD - 4, 56)
-    PX.put(c, x + QD / 2, y0 + 80, 'Bleuets sauvages', 'bast9', 1, sl, 'mm', rot=90)
+    botanical(c, 'snk_blossom', x + 0.5, y0 + 3, QD - 1, 66)
+    PX.put(c, x + QD / 2, y0 + 81, 'Bleuets sauvages', 'bast9', 1, sl, 'mm', rot=90)
     # ---- back: a line about the squonk, the ingredients, the nutrition, the code
     x = QW + QD
     frame(c, x + 2, y0 + 2, QW - 4, QH - 4, sl)
@@ -316,7 +317,9 @@ def squonk_box(c: SC):
     upc(c, x + 5, y0 + QH - 17, '06742914045', h=12)
     # ---- left side: the maker, the caution
     x = 2 * QW + QD
-    yy = maker(c, x + 2.5, y0 + 6, 'sqk')
+    n, a1, a2 = MAKERS['sqk']
+    yy = para(c, x + 2.5, y0 + 6, QD - 5, n, 'je10', INK)
+    yy = para(c, x + 2.5, yy + 0.5, QD - 5, f'{a1}, {a2}. Produit du Canada · Product of Canada.')
     yy = para(c, x + 2.5, yy + 3, QD - 5, "Attention : risque d'étouffement. Ne convient pas aux enfants de moins de 3 ans.")
     para(c, x + 2.5, yy + 0.5, QD - 5, 'Caution: choking hazard. Not for children under 3.')
     mobius(c, x + QD / 2, y0 + QH - 14, 4.2, sl)

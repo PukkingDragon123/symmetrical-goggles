@@ -518,7 +518,7 @@ def build_squonk():
     # r12-toys2 (UPDATE 2): a toy-brick body, no belly: the hide's paler front is a print on the flat torso, the arms
     # held up to the face (it is wiping its eyes), the webbed feet moulded on
     brick_body(G, MOV, torso=('hide', [('belly', lambda C, N: (N[:, 1] < -0.7) & (np.abs(C[:, 0]) < 4.4))]), legs='hide',
-               arm='hide', hand='hide2', pose={1: ((2.0, -1.6, -4.6), (0.6, -6.0, 0.6)), -1: ((-2.0, -1.6, -4.6), (-0.6, -6.0, 0.6))})
+               arm='hide', hand='hide2', pose={1: ((2.2, -1.8, -4.4), (-0.2, -6.4, 2.6)), -1: ((-2.2, -1.8, -4.4), (0.2, -6.4, 2.6))})
     HC = SQ_HC
     HR = [R((0, 1.2, HC - 7.0), 14.0, 6.8, 6.8), R((0, 0.6, HC - 4.4), 22.0, 9.8, 8.4), R((0, 0.0, HC - 0.6), 24.0, 10.6, 9.0),
           R((0, 0.4, HC + 3.4), 22.4, 9.8, 9.2), R((0, 0.8, HC + 6.4), 18.0, 7.4, 8.0), R((0, 1.0, HC + 8.0), 11.0, 4.4, 5.0)]

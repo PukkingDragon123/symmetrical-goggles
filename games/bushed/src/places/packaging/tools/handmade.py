@@ -240,7 +240,7 @@ def nutri(c, x, y, w, serving, cal, rows, color=None, bg=None, face='micro', dry
     pitch = (cap + 4) * g
     pad = 3 * g
     n = len(rows)
-    h = pad * 2 + (12 + 3) * g + pitch * (n + 3) + 4 * g
+    h = pad * 2 + 34 * g + pitch * (n + 2) + cap * g
     x, y, w = snap(c, x), snap(c, y), snap(c, w)
     h = snap(c, h)
     if dry:
