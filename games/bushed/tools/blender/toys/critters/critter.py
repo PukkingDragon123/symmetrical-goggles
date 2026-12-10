@@ -499,6 +499,9 @@ def paint_nessie(P, sh, pt, face):
     P.lines(['hide'], ['belly', 'scute'], step=1)
 
 
+SQ_HC = BH + 1.4 + 34.0   # r12-toys2: the squonk's head centre (on the brick body's neck)
+
+
 def build_squonk():
     """THE SQUONK: knee-high and hunched in a hide two sizes too big: rolls of skin, a heavy apron, ear flaps hanging
     past the jowls, a bulb of a nose and a down-turned mouth, warts everywhere, weeping into its own puddle. The whole
@@ -512,23 +515,11 @@ def build_squonk():
     cone, coneh = lumps('cone', [((10.6, 7.6, G + 1.0), 1.0)], 1.6, 'cone', tris_each=20, squash=(1.0, 1.6, 0.9))
     add(STATIC, cone, coneh)
     PIV[:] = [0.0, 0.0, G]
-    TR = [R((0, 0.6, G + 0.2), 19.0, 8.0, 8.4, e=2.4), R((0, 0.4, G + 3.0), 21.5, 9.0, 8.6, e=2.4), R((0, 0.5, G + 7.2), 21.0, 9.2, 8.6, e=2.4),
-          R((0, 0.8, G + 10.2), 19.2, 8.4, 8.2, e=2.4), R((0, 0.8, G + 12.8), 20.4, 8.8, 8.4, e=2.4), R((0, 1.2, G + 16.0), 17.6, 7.8, 7.6, e=2.4),
-          R((0, 1.4, G + 18.6), 15.2, 7.0, 7.0, e=2.4), R((0, 1.4, G + 20.4), 16.0, 7.2, 7.2, e=2.4)]
-    t, th = loftp('torso', TR, up=(0, -1, 0), n=16, tris=300, cap0='flat', cap1='round',
-                  region=('hide', [('belly', lambda C, N: (N[:, 1] < -0.55) & (np.abs(C[:, 0]) < 6.5) & (C[:, 2] < G + 15))]))
-    tk.flat_bottom(t, G + 0.6)
-    add(MOV, t, th)
-    for sx in (1, -1):  # little feet peeking out under the apron (webbed toes on the left)
-        ft, fth = box(f'foot{sx}', (5.0, 5.6, 2.2), (sx * 5.4, -7.0, G + 1.1), bevel=0.9, region='hide2')
-        toes = [box(f'toe{sx}{k}', (1.4, 1.8, 1.3), (sx * 5.4 + (k - 1) * 1.6, -9.8, G + 0.65), bevel=0.4, region='hide2') for k in range(3)]
-        add(MOV, tk.join([ft] + [x[0] for x in toes], f'foot{sx}'), [fth] + [x[1] for x in toes])
-        # stubby arms folded on the belly, the skin bunched at the wrists
-        ap = [(sx * 9.0, 0.0, G + 17.0), (sx * 10.8, -2.4, G + 12.2), (sx * 6.4, -7.0, G + 10.4)]
-        ar, arh = tubep(f'arm{sx}', ap, [3.6, 3.2, 2.8], n=8, tris=50, region='hide')
-        hd, hdh = box(f'hand{sx}', (4.0, 3.2, 3.2), (sx * 4.4, -8.0, G + 10.2), bevel=1.0, region='hide2')
-        add(MOV, tk.join([ar, hd], f'arm{sx}'), [arh, hdh])
-    HC = G + 27.0
+    # r12-toys2 (UPDATE 2): a toy-brick body, no belly: the hide's paler front is a print on the flat torso, the arms
+    # held up to the face (it is wiping its eyes), the webbed feet moulded on
+    brick_body(G, MOV, torso=('hide', [('belly', lambda C, N: (N[:, 1] < -0.7) & (np.abs(C[:, 0]) < 4.4))]), legs='hide',
+               arm='hide', hand='hide2', pose={1: ((2.0, -1.6, -4.6), (0.6, -6.0, 0.6)), -1: ((-2.0, -1.6, -4.6), (-0.6, -6.0, 0.6))})
+    HC = SQ_HC
     HR = [R((0, 1.2, HC - 7.0), 14.0, 6.8, 6.8), R((0, 0.6, HC - 4.4), 22.0, 9.8, 8.4), R((0, 0.0, HC - 0.6), 24.0, 10.6, 9.0),
           R((0, 0.4, HC + 3.4), 22.4, 9.8, 9.2), R((0, 0.8, HC + 6.4), 18.0, 7.4, 8.0), R((0, 1.0, HC + 8.0), 11.0, 4.4, 5.0)]
     h, hh = loftp('head', HR, up=(0, -1, 0), n=16, tris=260, cap0='round', cap1='round',
@@ -546,9 +537,8 @@ def build_squonk():
     for sx in (1, -1):  # heavy brows pinched up at their inner ends
         bw, bwh = lumps(f'brow{sx}', [((sx * 5.4, -9.6, HC + 3.2), 1.0), ((sx * 2.6, -10.0, HC + 4.4), 0.8)], 1.6, 'face', tris_each=14, squash=(1.5, 0.7, 0.6))
         add(MOV, bw, bwh)
-    warts = [((-8.6, -4.0, G + 6.0), 0.9), ((7.8, -6.0, G + 9.6), 1.0), ((-4.0, -8.4, G + 13.4), 0.8), ((9.6, 2.0, G + 15.0), 1.0),
-             ((-9.4, 4.0, G + 11.0), 0.9), ((3.0, 7.6, G + 8.0), 1.1), ((-6.0, 6.0, HC + 5.0), 0.9), ((7.0, 4.6, HC + 6.0), 0.8),
-             ((0.0, 7.4, HC + 1.0), 1.0), ((-9.0, -5.2, HC - 1.0), 0.8)]
+    warts = [((-6.0, 6.0, HC + 5.0), 0.9), ((7.0, 4.6, HC + 6.0), 0.8), ((0.0, 7.4, HC + 1.0), 1.0), ((-9.0, -5.2, HC - 1.0), 0.8),
+             ((9.4, 1.0, HC - 2.4), 0.8)]
     wl, wh = lumps('warts', warts, 0.95, 'wart', tris_each=10)
     add(MOV, wl, wh)
     return G
@@ -556,7 +546,7 @@ def build_squonk():
 
 def paint_squonk(P, sh, pt, face):
     G = BH + 1.4
-    HC = G + 27.0
+    HC = SQ_HC
     HIDE = pt.ramp('#8a6a78', 7, shift=0.06)
     P.fill('hide', HIDE, tone=sh, base=0.0, brush='skin', tex='skin')
     P.fill(P.region('hide') & (P.on[:, :, 2] > 0.35) & (noise3(P.pos[..., :3].reshape(-1, 3), 1.0, 0.5, 4).reshape(P.X.shape) > 0.2),
