@@ -32,7 +32,7 @@ async function main(): Promise<void> {
   await preloadBuildings(names);
   names.forEach((n, i) => {
     const s = new Site(`v_${n}`, i * SP, 0).frame(i * SP, 0, 0, 0);
-    const glass = s.ms.extra.get(windowMat(s.ms, n === 'comfort' || n === 'outhouse' ? 'empty' : 'house', i)) ?? null;
+    const glass = n === 'tower' ? null : s.ms.extra.get(windowMat(s.ms, n === 'comfort' || n === 'outhouse' ? 'empty' : 'house', i)) ?? null;
     placeBuilding(s, n, 0, 0, 0, glass);
     // the leaves, shut, where the game hangs them
     const meta = (s.group.children[0]?.children.find((c) => c.userData.bld)?.userData.bld) as string | undefined;

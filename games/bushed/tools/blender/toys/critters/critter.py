@@ -389,7 +389,7 @@ def paint_nessie(P, sh, pt, face):
     HIDE = pt.ramp('#5a5a3a', 7, shift=0.07)
     P.fill('hide', HIDE, tone=sh, base=0.0, brush='frog', tex='skin')
     who, d = P.dabs(P.region('hide') & (P.on[:, :, 2] > -0.2), size=2.0, spacing=3.4, seed=21)
-    P.fill(P.region('hide') & (who >= 0) & (who % 2 == 0) & (d < 0.75), pt.ramp('#3e3e2a', 7, shift=0.07), tone=sh, base=-0.05, brush=False)
+    P.fill(P.region('hide') & (who >= 0) & (who % 3 == 0) & (d < 0.7), pt.ramp('#4c4c32', 7, shift=0.07), tone=sh, base=-0.02, brush=False)
     P.fill('belly', pt.ramp('#d8cca0', 7, shift=0.05), tone=sh, base=0.15, brush='frog', tex='skin')
     P.fill('scute', pt.ramp('#e8dcb8', 6), tone=sh, base=0.25, brush='shell')
     P.fill('fin', pt.ramp('#4a4a32', 6, shift=0.06), tone=sh, base=0.0, brush={'preset': 'skin', 'flow': 'along', 'axis': (1, 0, 0)})
@@ -679,7 +679,7 @@ def paint_teakettler(P, sh, pt, face):
     P.fill('saddle', pt.ramp('#8e4a22', 7, shift=0.07), tone=sh, base=0.0, brush=fur)
     P.fill('cream', pt.ramp('#efdcb8', 7, shift=0.05), tone=sh, base=0.12, brush=fur)
     P.fill('sock', pt.ramp('#2a2220', 6), tone=sh, base=0.1, brush=fur)
-    P.fill('mask', pt.ramp('#3a2a24', 6), tone=sh, base=0.05, brush='skin', tex=False)
+    P.fill('mask', pt.ramp('#e6cca4', 6), tone=sh, base=0.1, brush='skin', tex=False)  # a pale muzzle (a dark one hid the face)
     P.fill('earin', pt.ramp('#d89a7a', 6), tone=sh, base=0.0, brush='skin', tex=False)
     P.fill('nose', pt.ramp('#1e1816', 5, light=0.6), tone=sh, base=0.2, brush='frog', tex=False)
     P.fill('steam', pt.ramp('#f2f2ee', 5, dark=0.25), tone=sh * 0.6, base=0.25, brush={'preset': 'pvc', 'L': 2.0})
@@ -687,8 +687,8 @@ def paint_teakettler(P, sh, pt, face):
     P.fill('grass', pt.ramp('#5a7034', 7, shift=0.07), tone=sh, base=0.05, brush={'preset': 'fur', 'L': 1.5, 'W': 0.3})
     P.fill('stone', pt.ramp('#8a8680', 6), tone=sh, base=0.1, brush='shell')
     fc = face.Face(P, c=(hx, hy - 6.4, hz + 0.6), axis=(0, -1, 0), where=P.region('coat') | P.region('cream'), seed=51)
-    fc.species('dog')
-    fc.eyes('oval', spread=7.0, size=1.15, dy=0.6, uneven=0.15)
+    fc.species('hedgehog')  # (round dark eyes, no patch: 'dog' put a dark patch round each eye)
+    fc.eyes('oval', spread=7.0, size=0.95, dy=0.6, uneven=0.15)
     fm = face.Face(P, c=(hx, hy - 8.0, hz - 3.4), axis=(0, -1, 0), where=P.region('cream') | P.region('mask'), seed=52)
     fm.mouth('upturn', w=3.2, dy=-0.6, weight=0.4)
     fm.fangs(0, -1.0, gap=1.4, n=2, size=0.45)
@@ -760,8 +760,8 @@ def paint_wasset(P, sh, pt, face):
     P.flat(sm & (who >= 0) & (who % 3 == 0) & (d < 0.5) & (P.on[:, :, 2] > 0.4), '#ffffff')
     P.fill('hole', pt.ramp('#7a90b0', 6, dark=0.6), tone=sh, base=-0.35, brush=False)
     fc = face.Face(P, c=(0, -6.4, HC + 0.6), axis=(0, -1, 0), where=P.region('white') | P.region('cream') | P.region('crown'), seed=61)
-    fc.species('weasel')
-    fc.eyes('oval', spread=6.6, size=1.0, dy=0.8)
+    fc.species('hedgehog')  # (small round bead eyes: 'weasel' drew them half the face)
+    fc.eyes('oval', spread=6.0, size=0.6, dy=0.8)
     fm = face.Face(P, c=(0, -8.6, HC - 1.6), axis=(0, -1, 0), where=P.region('cream'), seed=62)
     fm.whiskers(0, 0.4, spread=2.2, n=3, length=3.6, weight=0.18)
     fm.mouth('w', w=2.4, dy=-0.8, weight=0.32)
@@ -935,8 +935,8 @@ def paint_hound(P, sh, pt, face):
     P.fill('dirt', pt.ramp('#6e5640', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'skin', 'L': 2.0})
     P.fill('chips', pt.ramp('#d8b884', 6), tone=sh, base=0.2, brush={'preset': 'wood', 'L': 2.0})
     fc = face.Face(P, c=(hx, hy - 4.6, hz + 0.6), axis=(0, -1, 0), where=P.region('tan') | P.region('black'), seed=81)
-    fc.species('dog')
-    fc.eyes('oval', spread=6.0, size=0.95, dy=0.6, uneven=0.12)
+    fc.species('hedgehog')
+    fc.eyes('oval', spread=6.0, size=0.85, dy=0.6, uneven=0.12)
     fc.brows('raised', spread=6.0, dy=2.4, w=2.0, weight=0.35)
     for sx in (1, -1):  # the tan brow spots of a black-and-tan
         fe = face.Face(P, c=(hx + sx * 3.0, hy - 4.4, hz + 2.6), axis=(0, -1, 0), where=P.region('black') | P.region('tan'), seed=82)
@@ -987,7 +987,8 @@ def build_gouger():
     hx, hy, hz = -9.2, yb - 3.4, zb + 10.2
     HR = [R((hx, hy + 1.4, hz - 2.6), 5.0, 2.6, 2.6), R((hx, hy + 0.4, hz - 0.6), 7.4, 3.4, 3.4), R((hx, hy, hz + 1.6), 7.2, 3.4, 3.2),
           R((hx, hy + 0.6, hz + 3.0), 4.6, 2.2, 2.4)]
-    h, hh = loftp('head', HR, up=(0, -1, 0), n=12, tris=120, cap0='round', cap1='round')
+    h, hh = loftp('head', HR, up=(0, -1, 0), n=12, tris=120, cap0='round', cap1='round',
+                  region=('coat', [('white', lambda C, N: (N[:, 1] < -0.6) & (C[:, 2] < hz - 1.0))]))  # (it had no paint region: it came out black)
     mz = tk.loft('muzzle', [R((hx, hy - 2.4, hz - 0.6), 4.6, 1.9, 2.0), R((hx, hy - 5.4, hz - 1.4), 3.4, 1.5, 1.6)], n=10, up=(0, 0, 1), cap0='round', cap1='round')
     m, mh = tk.lowhigh(mz, 'muzzle', lo=1, hi=2, region=('coat', [('white', lambda C, N: N[:, 2] < -0.3), ('nose', lambda C, N: C[:, 1] < hy - 5.6)]))
     tk.decimate(m, 40)
@@ -1155,19 +1156,20 @@ if '--preview' in ARGS:
 # ------------------------------------------------------------------ bake and paint
 import paint as pt  # noqa: E402
 import face  # noqa: E402
-from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+import subprocess  # noqa: E402
+import tempfile  # noqa: E402
 
 F.unwrap()
 F.bake(ao_samples=24 if '--fast' in ARGS else 64, ao_dist=6.0, reuse='--repaint' in ARGS)
 
 
 def type_mask(s, font, px):
-    """the text set in a real typeface (PIL, antialiased) as a mask: rows x cols, True where ink (> 50 %)"""
-    f = ImageFont.truetype(os.path.join(FONTS, font), px)
-    l, t, r, b = f.getbbox(s)
-    im = Image.new('L', (r - l + 4, b - t + 4), 0)
-    ImageDraw.Draw(im).text((2 - l, 2 - t), s, font=f, fill=255)
-    return np.asarray(im) > 127
+    """the text set in a real typeface as a mask: rows x cols, True where ink (> 50 %).
+    Blender's Python has no PIL, so typeset.py runs under the system python3."""
+    out = os.path.join(tempfile.mkdtemp(prefix='typeset_'), 'm.npy')
+    env = {k: v for k, v in os.environ.items() if not k.startswith('PYTHON')}
+    subprocess.run(['python3', os.path.join(HERE, 'typeset.py'), s, os.path.join(FONTS, font), str(px), out], check=True, env=env)
+    return np.load(out)
 
 
 def print_on(P, s, font, c, axis, width, height, col, where=None, up=(0, 0, 1), shadow=None, px=96):
@@ -1204,9 +1206,9 @@ def paint(P):
     P.flat(P.region('plate') & (np.abs(P.Z - BH * 0.86) < 0.16) & (np.abs(P.X) < W_ / 2 - 2.4), '#c8a24a' if not SECRET else '#6ac060')
     P.flat(P.region('plate') & (np.abs(P.Z - BH * 0.16) < 0.16) & (np.abs(P.X) < W_ / 2 - 2.4), '#c8a24a' if not SECRET else '#6ac060')
     name = NAMES[FID]
-    print_on(P, name, 'BarlowCondensed-ExtraBold.ttf', (0, -D_ / 2, BH * 0.5), (0, -1, 0), W_ - 6.0, BH * 0.5, ink, where=P.region('plate'),
+    print_on(P, name, 'BarlowCondensed-ExtraBold.ttf', (-1.8, -D_ / 2, BH * 0.5), (0, -1, 0), W_ - 13.0, BH * 0.5, ink, where=P.region('plate'),
              shadow='#0c0e0c')
-    print_on(P, f'No. {NUM[FID]:02d}', 'BarlowCondensed-SemiBold.ttf', (W_ / 2 - 3.2, -D_ / 2, BH * 0.5), (0, -1, 0), 3.2, 1.3,
+    print_on(P, f'No. {NUM[FID]:02d}', 'BarlowCondensed-SemiBold.ttf', (W_ / 2 - 3.4, -D_ / 2, BH * 0.5), (0, -1, 0), 3.6, 1.4,
              '#c8a24a' if not SECRET else '#6ac060', where=P.region('plate'))
     print_on(P, 'FEARSOME CRITTERS  ·  BUSHED BOBBLERS SERIES 2', 'BarlowCondensed-SemiBold.ttf', (0, D_ / 2, BH * 0.5), (0, 1, 0), W_ - 4.0, 1.5,
              '#c8a24a' if not SECRET else '#6ac060', where=P.region('base'))

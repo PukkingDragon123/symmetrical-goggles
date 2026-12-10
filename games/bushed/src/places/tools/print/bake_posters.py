@@ -158,63 +158,172 @@ def tabs_text(P, W, H, n, s):
         P.text(s, 'courier', H * 0.024, x, y0 + (H - y0) / 2, INK, rot=90, maxw=(H - y0) * 0.92)
 
 
+# ------------------------------------------------------------------ r12-fonts: the flyers, maximalist and image-led
+# Owner, round 12: "a lot more real posters, not just text, never just text, make it absolutely maximalist". Every
+# flyer is built on real public-domain photographs (FSA/OWI, Detroit Publishing, Harris & Ewing, Currier & Ives: LoC)
+# cut, screened, taped and stamped the way a church-basement print run and a glue stick would, with bold real type
+# (Alfa Slab One, Oswald, Source Serif 4, Courier Prime, Caveat: OFL). No flyer is only words.
+import collage as C
+
+NAVY = 0x16365a; GOLD = 0xf2c230; CREAMP = 0xf6efdc
+
+
 def fl_dog(P, W, H):
-    P.text('PERDU · LOST', 'oswald', H * 0.085, W / 2, H * 0.075, INK, maxw=W * 0.9)
-    pic = photocopy(cover(img('ph_beagle', (0.06, 0.06, 0.96, 0.92)), int(W * 0.84 * SS), int(H * 0.36 * SS), (0.55, 0.55, 1.35)))
-    P.paste(pic, W * 0.08, H * 0.14)
-    lines = ['Beagle « PISTACHE », 6 ans', 'Collier rouge. Peureuse.', 'Vue près du lac à la Truite.', 'Red collar. Shy, answers to', 'Pistache. Last seen by the lake.']
-    for i, s in enumerate(lines): P.text(s, 'courier', H * 0.03, W / 2, H * (0.54 + i * 0.045), INK, maxw=W * 0.88)
-    P.text('RÉCOMPENSE · REWARD', 'oswald', H * 0.045, W / 2, H * 0.8, RED, maxw=W * 0.9)
+    C.overprint(P, 'PERDU', 'alfa', H * 0.11, W * 0.5, H * 0.07, INK, rot=-2, mode='normal')
+    P.rect(W * 0.1, H * 0.125, W * 0.8, H * 0.008, RED)
+    P.text('LOST DOG · CHIENNE PERDUE', 'oswald', H * 0.034, W / 2, H * 0.155, INK, maxw=W * 0.9, track=1.5)
+    C.snapshot(P, img('ph_beagle'), W * 0.07, H * 0.19, W * 0.62, H * 0.36, f=(0.55, 0.55, 1.3), style='bw', rot=-3,
+               tapes=((0.12, 0.02, W * 0.18, -20), (0.88, 0.02, W * 0.18, 25)))
+    C.snapshot(P, img('ph_beagle'), W * 0.6, H * 0.29, W * 0.34, H * 0.22, f=(0.42, 0.62, 2.6), style='bw', rot=9, caption='Pistache', tapes=((0.5, 0.0, W * 0.16, -6),))
+    P.text("c'est elle!", 'caveat', H * 0.045, W * 0.77, H * 0.215, 0x1a3a8a, rot=8)
+    lines = ['Beagle « PISTACHE », 6 ans', 'Collier rouge. Peureuse.', 'Vue près du lac à la Truite.', 'Red collar. Shy, answers to Pistache.']
+    for i, s in enumerate(lines): P.text(s, 'courier', H * 0.028, W * 0.06, H * (0.6 + i * 0.04), INK, anchor='lm', maxw=W * 0.62)
+    C.starburst(P, W * 0.82, H * 0.66, W * 0.13, GOLD, [('RÉCOMPENSE', 'oswald', 0.2), ('50 $', 'alfa', 0.46)], edge=RED, rot=8)
+    C.stamp(P, W * 0.2, H * 0.79, W * 0.085, (180, 30, 26), 'URGENT · URGENT · ', 'APPELEZ', 'CALL', rot=-16, seed=4)
+    P.text('Lise · 555-0142', 'oswald', H * 0.038, W * 0.62, H * 0.795, RED, maxw=W * 0.6)
     tabs_text(P, W, H, 7, 'Lise 555-0142')
 
 
 def fl_puppies(P, W, H):
-    P.text('Chiots à donner!', 'caveat', H * 0.09, W / 2, H * 0.08, 0x1a3a8a, maxw=W * 0.92)
-    P.text('Free puppies', 'caveat', H * 0.06, W / 2, H * 0.155, 0x1a3a8a)
-    pic = photocopy(cover(img('ph_puppies', (0.01, 0.01, 0.99, 0.97)), int(W * 0.84 * SS), int(H * 0.4 * SS), (0.5, 0.45, 1.25)), con=1.3)
-    P.paste(pic, W * 0.08, H * 0.21)
+    P.text('Chiots à donner!', 'caveat', H * 0.095, W / 2, H * 0.07, 0x1a3a8a, maxw=W * 0.94, rot=-2)
+    P.text('Free puppies', 'caveat', H * 0.06, W / 2, H * 0.145, RED, rot=-2)
+    C.snapshot(P, img('ph_puppies'), W * 0.06, H * 0.19, W * 0.66, H * 0.38, f=(0.5, 0.45, 1.25), style='bw', rot=-4, tapes=((0.5, 0.0, W * 0.22, 3),))
+    C.snapshot(P, img('ph_puppies'), W * 0.58, H * 0.4, W * 0.36, H * 0.24, f=(0.3, 0.55, 2.4), style='bw', rot=10, caption='le petit brun', tapes=((0.5, 0.0, W * 0.15, -8),))
     for i, s in enumerate(['Bâtards, 8 semaines', 'propres, vaccinés', 'Rang 4, après le pont']):
-        P.text(s, 'caveat', H * 0.05, W / 2, H * (0.67 + i * 0.06), 0x1a3a8a, maxw=W * 0.9)
+        P.text(s, 'caveat', H * 0.048, W * 0.06, H * (0.65 + i * 0.055), 0x1a3a8a, anchor='lm', maxw=W * 0.6)
+    C.stamp(P, W * 0.8, H * 0.76, W * 0.1, (26, 58, 138), 'VACCINÉS · VACCINATED · ', '3 CHIOTS', 'RESTANTS', rot=12, seed=8)
     tabs_text(P, W, H, 6, 'Gilles 555-0187')
 
 
 def fl_moose(P, W, H):
-    P.rect(0, 0, W, H * 0.16, 0x1f3326)
-    P.text('POURVOIRIE DU LAC NOIR', 'oswald', H * 0.05, W / 2, H * 0.055, 0xf2ead6, maxw=W * 0.92)
-    P.text('guide de chasse · moose hunting guide', 'barlow', H * 0.032, W / 2, H * 0.115, 0xe0d4b0, maxw=W * 0.92)
-    pic = photocopy(cover(img('ph_moose', (0.02, 0.02, 0.98, 0.93)), int(W * SS), int(H * 0.42 * SS), (0.35, 0.55, 1.2)), con=1.25)
-    P.paste(pic, 0, H * 0.16)
-    for i, s in enumerate(['Orignal · chevreuil · ours', 'Chalets, canots, permis', 'Moose · deer · bear', 'Cabins, canoes, licences']):
-        P.text(s, 'barlow', H * 0.04, W / 2, H * (0.65 + i * 0.055), INK, maxw=W * 0.9)
-    P.text('Réservez tôt! 555-0119', 'oswald', H * 0.045, W / 2, H * 0.9, RED, maxw=W * 0.9)
+    P.rect(0, 0, W, H * 0.15, 0x1f3326)
+    P.text('POURVOIRIE', 'oswald', H * 0.05, W / 2, H * 0.042, 0xe2b94a, track=3)
+    P.text('DU LAC NOIR', 'alfa', H * 0.07, W / 2, H * 0.1, 0xf2ead6, maxw=W * 0.92)
+    C.snapshot(P, img('ph_moose'), 0, H * 0.15, W, H * 0.38, f=(0.35, 0.55, 1.2), style='duo', ink=(24, 44, 30), paper=(236, 226, 196), border=0)
+    C.overprint(P, 'ORIGNAL · CHEVREUIL · OURS', 'oswald', H * 0.032, W / 2, H * 0.185, 0xf2ead6, mode='normal', stroke=(H * 0.004, 0x1f3326), track=1)
+    C.snapshot(P, img('fsa_deerhunter'), W * 0.04, H * 0.47, W * 0.44, H * 0.24, f=(0.6, 0.45, 1.25), style='bw', rot=-6, tapes=((0.5, 0.0, W * 0.16, 4),))
+    C.snapshot(P, img('det_gogebic'), W * 0.5, H * 0.5, W * 0.46, H * 0.22, f=(0.5, 0.5, 1.1), style='photo', rot=5, tapes=((0.9, 0.05, W * 0.14, 30),))
+    C.banner(P, W * 0.06, H * 0.75, W * 0.88, H * 0.06, 0x8c2a1e, 'CHALETS · CANOTS · PERMIS · GUIDES')
+    for i, s in enumerate(['Moose · deer · bear — cabins, canoes, licences', 'Réservez tôt · book early']):
+        P.text(s, 'barlow', H * 0.029, W / 2, H * (0.835 + i * 0.038), INK, maxw=W * 0.9)
+    C.ticket(P, W * 0.05, H * 0.895, W * 0.5, H * 0.085, 0xf0dc9a, 'FORFAIT 3 JOURS', '45 $ / jour · repas compris', 'Nº 000318', rot=-4)
+    C.stamp(P, W * 0.8, H * 0.91, W * 0.085, (31, 51, 38), 'ACCRÉDITÉE · LICENSED · ', '555-0119', rot=10, seed=12)
 
 
 def fl_derby(P, W, H):
-    P.text('DERBY DE PÊCHE', 'alfa', H * 0.07, W / 2, H * 0.07, 0x16365a, maxw=W * 0.92)
-    P.text('FISHING DERBY · LAC À LA TRUITE', 'barlow', H * 0.032, W / 2, H * 0.13, 0x16365a, maxw=W * 0.92)
-    pic = cover(img('ci_trout', (0.13, 0.12, 0.88, 0.72)), int(W * 0.9 * SS), int(H * 0.4 * SS))
-    pic = ImageEnhance.Contrast(pic).enhance(1.1)
-    P.paste(pic, W * 0.05, H * 0.17)
-    for i, s in enumerate(['Samedi 6 h — dimanche midi', 'Plus grosse truite: 100 $', 'Inscription au magasin Pruneau', 'Biggest trout wins $100']):
-        P.text(s, 'barlow', H * 0.038, W / 2, H * (0.64 + i * 0.06), INK, maxw=W * 0.9)
-    P.text('2 $ · enfants gratuit', 'oswald', H * 0.04, W / 2, H * 0.9, RED)
+    C.overprint(P, 'DERBY', 'alfa', H * 0.12, W * 0.5, H * 0.075, NAVY, rot=-3, mode='normal', misreg=(1.2, 1.0, 0xd8461e))
+    C.banner(P, W * 0.05, H * 0.14, W * 0.9, H * 0.055, 0xd8461e, 'DE PÊCHE · FISHING DERBY · LAC À LA TRUITE', size=0.6)
+    C.snapshot(P, img('det_bass'), W * 0.05, H * 0.215, W * 0.9, H * 0.36, f=(0.5, 0.55, 1.15), style='duo', ink=(22, 54, 90), paper=(240, 232, 212), border=0.03, rot=1.5)
+    C.cutout(P, img('ci_trout', (0.13, 0.12, 0.88, 0.72)), W * 0.4, H * 0.48, W * 0.56, H * 0.2, rot=-7)
+    C.starburst(P, W * 0.2, H * 0.6, W * 0.15, GOLD, [('1er PRIX', 'oswald', 0.24), ('100 $', 'alfa', 0.48)], edge=0xd8461e, rot=-6)
+    for i, s in enumerate(['Samedi 6 h — dimanche midi', 'Pesée au magasin Pruneau', 'Biggest trout wins $100']):
+        P.text(s, 'barlow', H * 0.032, W * 0.05, H * (0.72 + i * 0.04), INK, anchor='lm', maxw=W * 0.43)  # r12-fonts
+    C.ticket(P, W * 0.5, H * 0.7, W * 0.45, H * 0.085, 0xf6efdc, 'INSCRIPTION', '2 $ · enfants gratuit', 'Nº 002201', rot=6)
+    C.stamp(P, W * 0.85, H * 0.8, W * 0.07, (184, 38, 28), 'OFFICIEL · OFFICIAL · ', 'DERBY', rot=-10, seed=15)
+    tabs_text(P, W, H, 7, 'Inscription 555-0131')
 
 
 def fl_bingo(P, W, H):
-    P.text('BINGO', 'alfa', H * 0.18, W / 2, H * 0.16, 0xa0182a, maxw=W * 0.92)
-    P.text('SALLE PAROISSIALE', 'oswald', H * 0.055, W / 2, H * 0.33, INK, maxw=W * 0.9)
-    P.text('PARISH HALL', 'oswald', H * 0.04, W / 2, H * 0.4, INK)
-    for i, s in enumerate(['tous les vendredis 19 h', 'every Friday 7 pm', 'gros lot 500 $', 'cantine · café · sucre à la crème']):
-        P.text(s, 'barlow', H * 0.045, W / 2, H * (0.52 + i * 0.075), INK, maxw=W * 0.9)
-    P.text('Au profit de la fabrique', 'caveat', H * 0.05, W / 2, H * 0.88, 0x3a3a3a)
+    C.snapshot(P, img('fsa_bingo', (0.03, 0.03, 0.97, 0.9)), 0, 0, W, H * 0.44, f=(0.5, 0.5, 1.0), style='halftone', ink=(150, 18, 44), paper=(246, 214, 220), border=0, cell=SS * 2.4)
+    C.overprint(P, 'BINGO', 'alfa', H * 0.2, W * 0.5, H * 0.24, 0xfdf6e6, rot=-5, mode='normal', stroke=(H * 0.01, 0x2a0c10), misreg=(1.8, 1.5, 0x1a3a8a))
+    C.banner(P, W * 0.05, H * 0.45, W * 0.9, H * 0.065, 0x1d1b19, 'SALLE PAROISSIALE · PARISH HALL', tcolour=GOLD)
+    bh = C.bingo_card(P, W * 0.06, H * 0.54, W * 0.4, ink=0x8a1430)
+    cw = W * 0.4 / 5
+    for (i, j) in ((0, 1), (1, 2), (3, 2), (2, 4), (4, 3)): C.dauber(P, W * 0.06 + cw * (i + 0.5), H * 0.54 + cw * (j + 1.5), cw * 0.42, seed=i * 7 + j)
+    P.text('VENDREDI', 'alfa', H * 0.05, W * 0.73, H * 0.565, 0x8a1430, maxw=W * 0.48)
+    P.text('19 h · Friday 7 pm', 'oswald', H * 0.034, W * 0.73, H * 0.615, INK, maxw=W * 0.48)
+    C.starburst(P, W * 0.73, H * 0.74, W * 0.15, GOLD, [('GROS LOT', 'oswald', 0.24), ('500 $', 'alfa', 0.48)], edge=0x8a1430, rot=6)
+    P.text('cantine · café · sucre à la crème', 'caveat', H * 0.032, W * 0.73, H * 0.865, 0x3a3a3a, maxw=W * 0.46)  # r12-fonts
+    C.ticket(P, W * 0.5, H * 0.895, W * 0.46, H * 0.08, 0xf0e2b0, 'ADMISSION', '2 $ la carte · 3 pour 5 $', 'Nº 004127', rot=-5)
+    C.stamp(P, W * 0.17, H * 0.92, W * 0.075, (26, 58, 138), 'FABRIQUE STE-ANNE · ', 'BINGO', rot=-14, seed=3)
 
 
-def card(lines):
-    def fn(P, W, H):
-        P.rect(W * 0.04, H * 0.08, W * 0.92, H * 0.84, 0x6a5a4a, line=0.6)
-        for i, (s, face, sz, col) in enumerate(lines):
-            P.text(s, face, H * sz, W / 2, H * (0.25 + i * 0.22), col, maxw=W * 0.86)
-    return fn
+def fl_dance(P, W, H):
+    P.rect(0, 0, W, H, 0xf3e6c4)
+    C.snapshot(P, img('fsa_dance_c', (0.03, 0.03, 0.97, 0.95)), W * 0.04, H * 0.14, W * 0.92, H * 0.42, f=(0.5, 0.5, 1.05), style='photo', rot=-1.5, border=0.03)
+    C.overprint(P, 'DANSE', 'alfa', H * 0.1, W * 0.5, H * 0.065, 0xb8261c, rot=-3, mode='normal', misreg=(1.2, 1.0, 0x1a3a8a))
+    C.banner(P, W * 0.08, H * 0.12, W * 0.84, H * 0.05, 0x1d1b19, 'CARRÉE · SOIRÉE CANADIENNE · SQUARE DANCE', tcolour=GOLD, size=0.6)
+    C.snapshot(P, img('fsa_dance', (0.04, 0.04, 0.96, 0.92)), W * 0.53, H * 0.47, W * 0.43, H * 0.22, style='halftone', ink=(30, 30, 60), paper=(246, 240, 226), rot=7, tapes=((0.5, 0.0, W * 0.16, -4),))
+    for i, (s, face, sz, col) in enumerate([('SAMEDI 20 h', 'alfa', 0.045, INK), ('Salle des Chevaliers', 'oswald', 0.034, INK), ('violon : Ti-Jean Lapointe', 'courier', 0.026, INK), ('câlleur : Rosaire', 'courier', 0.026, INK)]):
+        P.text(s, face, H * sz, W * 0.05, H * (0.62 + i * 0.05), col, anchor='lm', maxw=W * 0.42)
+    C.starburst(P, W * 0.76, H * 0.82, W * 0.14, GOLD, [('ENTRÉE', 'oswald', 0.26), ('1 $', 'alfa', 0.56)], edge=0xb8261c, rot=-8)
+    C.ticket(P, W * 0.05, H * 0.85, W * 0.48, H * 0.085, 0xe8c6c0, 'ADMIS UN', 'buffet · tirage · 50/50', 'Nº 000562', rot=3)
+    C.stamp(P, W * 0.42, H * 0.955, W * 0.05, (31, 51, 38), 'CERCLE DES FERMIÈRES · ', '1961', rot=-12, seed=21)
+    C.marks(P)
+
+
+def fl_carnival(P, W, H):
+    P.rect(0, 0, W, H, 0xe9eef2)
+    C.overprint(P, 'CARNAVAL', 'alfa', H * 0.085, W * 0.5, H * 0.06, 0x1a3a8a, rot=-2, mode='normal', misreg=(1.4, 1.2, 0xd8461e))
+    C.overprint(P, "D'HIVER", 'alfa', H * 0.075, W * 0.5, H * 0.13, 0xd8461e, rot=-2, mode='normal')
+    P.text('LAC KETTLE · WINTER CARNIVAL · 1-2 FÉVRIER', 'oswald', H * 0.024, W / 2, H * 0.18, INK, maxw=W * 0.92, track=1.5)
+    C.snapshot(P, img('fsa_carnival', (0.04, 0.04, 0.96, 0.93)), W * 0.04, H * 0.2, W * 0.56, H * 0.38, f=(0.5, 0.5, 1.0), style='duo', ink=(16, 34, 80), paper=(236, 242, 246), rot=-3, tapes=((0.5, 0.0, W * 0.18, 2),))
+    C.snapshot(P, img('fsa_carnival2', (0.06, 0.06, 0.95, 0.93)), W * 0.58, H * 0.21, W * 0.38, H * 0.3, f=(0.5, 0.5, 1.0), style='bw', rot=6, tapes=((0.5, 0.0, W * 0.14, -6),))
+    C.snapshot(P, img('fsa_snowshoe', (0.05, 0.05, 0.95, 0.9)), W * 0.6, H * 0.465, W * 0.36, H * 0.14, f=(0.55, 0.5, 1.2), style='halftone', ink=(16, 34, 80), paper=(238, 242, 246), rot=-5)
+    ev = [('SAMEDI', 'courses de raquettes · snowshoe race 10 h'), ('', 'patinage de vitesse · speed skating 13 h'), ('', 'tir au poignet · arm wrestling 15 h'),
+          ('DIMANCHE', 'pêche blanche · ice fishing 7 h'), ('', 'souper aux fèves · bean supper 17 h'), ('', 'feux · fireworks 20 h')]
+    y = H * 0.6  # r12-fonts: day headings on their own rows
+    for d, t in ev:
+        if d:
+            P.text(d, 'alfa', H * 0.024, W * 0.05, y, 0xd8461e, anchor='lm'); y += H * 0.028
+        P.text(t, 'courier', H * 0.018, W * 0.07, y, INK, anchor='lm', maxw=W * 0.6)
+        y += H * 0.026
+    C.starburst(P, W * 0.82, H * 0.72, W * 0.12, GOLD, [('MACARON', 'oswald', 0.24), ('2 $', 'alfa', 0.52)], edge=0x1a3a8a, rot=10)
+    C.ticket(P, W * 0.05, H * 0.84, W * 0.44, H * 0.07, 0xf2d7a0, 'BON POUR UN', 'chocolat chaud · hot chocolate', 'Nº 001956', rot=-4)
+    C.ticket(P, W * 0.5, H * 0.875, W * 0.4, H * 0.065, 0xd8e4c0, 'TIRAGE', 'une motoneige! 1 $', 'Nº 07731', rot=5)
+    C.stamp(P, W * 0.15, H * 0.955, W * 0.045, (184, 38, 28), 'COMITÉ DES LOISIRS · ', 'LAC KETTLE', rot=-8, seed=31)
+    C.colour_bars(P, W * 0.6, H * 0.975, W * 0.36, H * 0.012)
+    C.marks(P)
+
+
+def fl_icefish(P, W, H):
+    P.rect(0, 0, W, H * 0.5, 0x163a6e)  # r12-fonts: the FSA photo is mostly snow, so it sits as a taped strip on a navy field
+    C.snapshot(P, img('fsa_icefish', (0.03, 0.1, 0.97, 0.52)), W * 0.04, H * 0.27, W * 0.92, H * 0.2, f=(0.5, 0.5, 1.0), style='duo', ink=(14, 34, 72), paper=(236, 242, 248), rot=-2, tapes=((0.08, 0.0, W * 0.14, -20), (0.92, 0.0, W * 0.14, 20)))
+    C.overprint(P, 'PÊCHE', 'alfa', H * 0.11, W * 0.5, H * 0.09, 0xfdf6e6, rot=-4, mode='normal', misreg=(1.2, 1.0, 0xd8461e))
+    C.overprint(P, 'BLANCHE', 'alfa', H * 0.095, W * 0.52, H * 0.2, 0xd8461e, rot=-4, mode='normal', stroke=(H * 0.006, 0x0e1a30))
+    C.banner(P, W * 0.05, H * 0.5, W * 0.9, H * 0.06, 0x1d1b19, 'DERBY SUR GLACE · ICE FISHING DERBY', tcolour=GOLD)
+    C.cutout(P, img('ci_trout', (0.13, 0.12, 0.88, 0.72)), W * 0.05, H * 0.59, W * 0.5, H * 0.17, rot=5)
+    for i, s in enumerate(['Dimanche dès 7 h', 'Cabanes à louer : 10 $', 'Perchaude · doré · brochet']):
+        P.text(s, 'barlow', H * 0.03, W * 0.06, H * (0.8 + i * 0.037), INK, anchor='lm', maxw=W * 0.55)
+    C.starburst(P, W * 0.78, H * 0.68, W * 0.15, GOLD, [('PRIX', 'oswald', 0.26), ('200 $', 'alfa', 0.46)], edge=0xd8461e, rot=-6)
+    C.stamp(P, W * 0.8, H * 0.87, W * 0.08, (18, 44, 96), 'GLACE ÉPAISSE · THICK ICE · ', '40 cm', rot=12, seed=41)
+    C.ticket(P, W * 0.5, H * 0.92, W * 0.44, H * 0.065, 0xd8e4c0, 'CABANE Nº 12', 'poêle · bois · trous percés', 'Nº 001212', rot=-3)
+    C.colour_bars(P, W * 0.05, H * 0.975, W * 0.36, H * 0.012)
+
+
+def fl_lumber(P, W, H):
+    P.rect(0, 0, W, H, 0xefe6cf)
+    C.overprint(P, 'ON DEMANDE', 'alfa', H * 0.075, W * 0.5, H * 0.06, INK, rot=-1.5, mode='normal')
+    C.overprint(P, 'BÛCHERONS', 'alfa', H * 0.085, W * 0.5, H * 0.132, RED, rot=-1.5, mode='normal', misreg=(1.2, 1.0, 0x1d1b19))
+    P.text('MEN WANTED · CAMP 3 · RANG 4 TIMBER CO.', 'oswald', H * 0.024, W / 2, H * 0.197, INK, maxw=W * 0.92, track=1.5)
+    C.snapshot(P, img('fsa_lumberjack', (0.03, 0.03, 0.97, 0.93)), W * 0.05, H * 0.22, W * 0.62, H * 0.4, f=(0.55, 0.45, 1.1), style='halftone', ink=(29, 27, 25), paper=(239, 230, 207), rot=-2, tapes=((0.1, 0.0, W * 0.16, -25), (0.9, 0.0, W * 0.16, 25)))
+    C.snapshot(P, img('fsa_lumberjack', (0.03, 0.03, 0.97, 0.93)), W * 0.62, H * 0.3, W * 0.33, H * 0.24, f=(0.25, 0.65, 2.0), style='bw', rot=8)
+    rows = [('Bûcheron · cutter', '6,50 $ / corde'), ('Charretier · teamster', '4 $ / jour'), ('Cuisinier · cook', '5 $ / jour'), ('Logé, nourri · room & board', '')]
+    for i, (a, b) in enumerate(rows):
+        y = H * (0.67 + i * 0.045)
+        P.text(a, 'courier', H * 0.026, W * 0.06, y, INK, anchor='lm', maxw=W * 0.6)
+        if b: P.text(b, 'courier', H * 0.026, W * 0.94, y, RED, anchor='rm')
+        P.rect(W * 0.06, y + H * 0.018, W * 0.88, 0.6, 0x9a8a70)
+    C.stamp(P, W * 0.22, H * 0.89, W * 0.085, (184, 38, 28), 'RANG 4 TIMBER CO. · ', 'EMBAUCHE', 'HIRING', rot=-12, seed=51)
+    C.ticket(P, W * 0.45, H * 0.87, W * 0.5, H * 0.08, 0xe9d9a6, 'BON POUR 1 REPAS', 'cookerie du camp 3', 'Nº 000044', rot=4)
+
+
+def card_taxi(P, W, H):
+    C.snapshot(P, img('fsa_deerheads'), 0, 0, W * 0.38, H, f=(0.45, 0.5, 1.2), style='halftone', ink=(60, 30, 20), paper=(240, 232, 214), border=0, cell=SS * 1.6)
+    P.rect(W * 0.38, 0, W * 0.012, H, 0x7a2a1a)
+    P.text('Réjean Bouchard', 'serifb', H * 0.17, W * 0.69, H * 0.24, INK, maxw=W * 0.58)
+    P.text('TAXIDERMISTE', 'oswald', H * 0.13, W * 0.69, H * 0.46, 0x7a2a1a, track=1.2, maxw=W * 0.58)
+    P.text('têtes · poissons · oiseaux', 'caveat', H * 0.13, W * 0.69, H * 0.66, INK, maxw=W * 0.58)
+    P.text('Rang 2 · 555-0166', 'courier', H * 0.1, W * 0.69, H * 0.85, INK, maxw=W * 0.58)
+
+
+def card_body(P, W, H):
+    C.snapshot(P, img('fsa_truck', (0.45, 0.35, 0.98, 0.9)), W * 0.6, 0, W * 0.4, H, f=(0.5, 0.5, 1.0), style='halftone', ink=(26, 58, 106), paper=(236, 238, 240), border=0, cell=SS * 1.6)
+    P.rect(W * 0.588, 0, W * 0.012, H, 0x1a3a6a)
+    P.text('DÉBOSSELAGE', 'alfa', H * 0.15, W * 0.3, H * 0.22, 0x1a3a6a, maxw=W * 0.54)
+    P.text('GAGNON', 'alfa', H * 0.2, W * 0.3, H * 0.44, 0xb8261c, maxw=W * 0.54)
+    P.text('Auto · Ski-doo · VTT', 'oswald', H * 0.11, W * 0.3, H * 0.66, INK, maxw=W * 0.54)
+    P.text('555-0103', 'courier', H * 0.12, W * 0.3, H * 0.85, INK, maxw=W * 0.54)
 
 
 # ================================================================== r10-posters follow-up: the signs (signs.webp)
@@ -224,16 +333,21 @@ def card(lines):
 import signkit as SK
 
 SIGN_KEYS = set()
+# r12-fonts: signs cut from the world (src/places/posters.ts CUT_SIGNS): no longer baked
+CUT_SIGNS = {'tc_sign', 'sg_jobboard', 'sg_bait', 'sg_bait_wide', 'sg_logs', 'sg_ice', 'sg_phone', 'sg_mail', 'sg_post', 'sg_pump',
+             'sg_wormcard', 'sg_camp_rules', 'sg_forge', 'st_kettle'}
 CREAM = 0xeadfbf; GREEN = 0x23432f; BROWN = 0x4a2f1e; BLUE_INK = 0x1f2f6e; PENCIL = 0x4a4a50
 
 
 def sign(key, w_m, h_m, ppm, maker, *a, uses=(), **kw):
+    if key in CUT_SIGNS: return  # r12-fonts
     W, H = size_px(w_m, h_m, ppm)
     put(key, maker(W, H, ppm, *a, **kw), w_m, h_m, list(uses))
     SIGN_KEYS.add(key)
 
 
 def note(key, w_m, h_m, draw, ppm=1500, uses=(), **age):
+    if key in CUT_SIGNS: return  # r12-fonts
     flyer(key, w_m, h_m, draw, list(uses), ppm=ppm, **age)
     SIGN_KEYS.add(key)
 
@@ -402,6 +516,7 @@ def n_bundle(P, W, H):
 
 def stencil(key, w_m, h_m, ppm, lines, seed):
     """spray-stencilled letters straight on the cookhouse boards (alpha: the boards show between the letters)"""
+    if key in CUT_SIGNS: return  # r12-fonts
     W, H = size_px(w_m, h_m, ppm)
     def dr(P, W_, H_, ink):
         for s, face, sz, y in lines: P.text(s, face, H_ * sz, W_ / 2, H_ * y, ink, maxw=W_ * 0.94, track=4)
@@ -564,15 +679,22 @@ def build():
     clipping('clip_hairyman_1885', 'news_hairyman_1885', (0.012, 0.0, 0.575, 1.0), 0.09, paper='Paper002', fade=0.25, yellow=1.0, crease=0.8, specks=0.4, seed=13)
     # ---- the porch bulletin board (outdoors: rain runs, sun fade)
     out = dict(paper='Paper001', streak=0.5, rings=0.2, crease=0.6)
-    flyer('fl_dog', 0.216, 0.279, fl_dog, ['ph_beagle'], tabs=(7, (1, 4)), fade=0.15, seed=21, **out)
-    flyer('fl_puppies', 0.2, 0.26, fl_puppies, ['ph_puppies'], tabs=(6, (0, 2, 3)), fade=0.25, bg=0xf7f0da, seed=22, **out)
-    flyer('fl_moose', 0.216, 0.279, fl_moose, ['ph_moose'], fade=0.3, folds=(1, 0), seed=23, **out)
-    flyer('fl_derby', 0.216, 0.279, fl_derby, ['ci_trout'], fade=0.2, seed=24, **out)
-    flyer('fl_bingo', 0.2, 0.26, fl_bingo, [], fade=0.35, bg=0xf4c8cf, seed=25, **out)
+    flyer('fl_dog', 0.216, 0.279, fl_dog, ['ph_beagle'], ppm=2000, tabs=(7, (1, 4)), fade=0.15, seed=21, **out)
+    flyer('fl_puppies', 0.2, 0.26, fl_puppies, ['ph_puppies'], ppm=2000, tabs=(6, (0, 2, 3)), fade=0.25, bg=0xf7f0da, seed=22, **out)
+    flyer('fl_moose', 0.216, 0.279, fl_moose, ['ph_moose', 'fsa_deerhunter', 'det_gogebic'], ppm=2000, fade=0.3, folds=(1, 0), seed=23, **out)
+    flyer('fl_derby', 0.216, 0.279, fl_derby, ['det_bass', 'ci_trout'], ppm=2000, tabs=(7, (2,)), fade=0.2, seed=24, **out)
+    flyer('fl_bingo', 0.2, 0.26, fl_bingo, ['fsa_bingo'], ppm=2000, fade=0.3, bg=0xf6d6dc, seed=25, **out)
+    flyer('fl_dance', 0.216, 0.279, fl_dance, ['fsa_dance_c', 'fsa_dance'], ppm=2000, fade=0.2, seed=26, **out)
+    flyer('fl_carnival', 0.28, 0.43, fl_carnival, ['fsa_carnival', 'fsa_carnival2', 'fsa_snowshoe'], ppm=1700, fade=0.15, crease=0.5, seed=27, paper='Paper001', streak=0.4, rings=0.1)
+    flyer('fl_icefish', 0.216, 0.279, fl_icefish, ['fsa_icefish', 'ci_trout'], ppm=2000, fade=0.25, bg=0xeef2f4, seed=28, **out)
+    flyer('fl_lumber', 0.216, 0.279, fl_lumber, ['fsa_lumberjack'], ppm=2000, fade=0.45, yellow=0.5, specks=0.4, seed=29, paper='Paper001', crease=0.7, streak=0.3)
     poster('fl_fireposter', 'wpa_fire', (0.0, 0.0, 1.0, 0.985), 0.24, ppm=1300, fade=0.3, yellow=0.4, torn=('br',), seed=26, **out)
     poster('fl_faded', 'wpa_clean', (0.047, 0.052, 0.941, 0.949), 0.22, ppm=1300, fade=0.85, yellow=0.8, specks=0.5, torn=('bl',), seed=27, paper='Paper001', streak=0.9, crease=0.9)
-    flyer('fl_card1', 0.089, 0.051, card([('Réjean Bouchard', 'oswald', 0.2, INK), ('TAXIDERMISTE', 'barlow', 0.14, 0x7a2a1a), ('Rang 2 · 555-0166', 'courier', 0.12, INK)]), [], ppm=2400, fade=0.2, seed=28, paper='Paper001', crease=0.3)
-    flyer('fl_card2', 0.089, 0.051, card([('DÉBOSSELAGE GAGNON', 'oswald', 0.17, 0x1a3a6a), ('Auto · Ski-doo · VTT', 'barlow', 0.14, INK), ('555-0103', 'courier', 0.14, INK)]), [], ppm=2400, fade=0.3, seed=29, paper='Paper001', crease=0.3)
+    flyer('fl_card1', 0.089, 0.051, card_taxi, ['fsa_deerheads'], ppm=3000, fade=0.2, seed=28, paper='Paper001', crease=0.3)
+    flyer('fl_card2', 0.089, 0.051, card_body, ['fsa_truck'], ppm=3000, fade=0.3, seed=29, paper='Paper001', crease=0.3)
+    # ---- r12-fonts: more real posters (LoC WPA Federal Art Project, public domain), for the store, the museum, the kiosks
+    poster('wpa_seeamerica', 'wpa_seeamerica', (0.06, 0.115, 0.94, 0.875), 0.42, fade=0.12, crease=0.4, yellow=0.3, tape=('tl', 'tr'), seed=48)
+    poster('wpa_yellowstone', 'wpa_yellowstone', (0.025, 0.012, 0.975, 0.872), 0.42, fade=0.15, crease=0.45, yellow=0.25, tape=('tl', 'tr', 'bl'), seed=49)
     # ---- the forge lean-to and Camp Kettle (the camp's calendar stopped at April 1951, the month the camp closed)
     calendar('forge_cal', 'pc_tadousac', (0.02, 0.02, 0.98, 0.92), 0.2, 0.3, 3, 'QUINCAILLERIE PRUNEAU', 'Outils · ferronnerie · Tools and hardware', paper='Paper001', fade=0.35, crease=0.5, yellow=0.5, specks=0.4, seed=31)
     poster('kettle_poster', 'wpa_fire', (0.0, 0.0, 1.0, 0.985), 0.32, fade=0.45, yellow=0.7, crease=0.9, specks=0.5, torn=('bl', 'tr'), seed=33, paper='Paper001')
@@ -617,7 +739,18 @@ if __name__ == '__main__':
         bg = Image.new('RGBA', sheet.size, (92, 84, 74, 255)); bg.alpha_composite(sheet); bg.convert('RGB').save(p)
         print('signs sheet', p, sheet.size); sys.exit()
     # two atlases: the prints (posters.webp) and the signs (signs.webp)
-    atl = [('posters.webp', {k: v for k, v in ims.items() if k not in SIGN_KEYS}), ('signs.webp', {k: v for k, v in ims.items() if k in SIGN_KEYS})]
+    post, sg = {k: v for k, v in ims.items() if k not in SIGN_KEYS}, {k: v for k, v in ims.items() if k in SIGN_KEYS}
+    def tall(part, width=2048, gutter=3):  # r12-fonts: the packed height, without drawing
+        x = y = rh = 0
+        for k in sorted(part, key=lambda k: (-part[k][0].height, -part[k][0].width)):
+            w, h = part[k][0].size
+            if x + w + gutter * 2 > width: x = 0; y += rh + gutter * 2; rh = 0
+            x += w + gutter * 2; rh = max(rh, h)
+        return y + rh + gutter * 2
+    while tall(post) > 4096:  # r12-fonts: keep each atlas within 4096 px; the overflow (the largest prints) rides in signs.webp (matte too)
+        k = max(post, key=lambda k: post[k][0].width * post[k][0].height); sg[k] = post.pop(k)
+        print('  overflow to signs.webp:', k)
+    atl = [('posters.webp', post), ('signs.webp', sg)]
     idx, of, sizes_px, sheets = {}, {}, [], []
     for i, (name, part) in enumerate(atl):
         sheet, ix = pack(part)

@@ -1,4 +1,4 @@
-// The pages of the Book of Cryptids, painted texel by texel (Pix) in crisp Alagard:
+// The pages of the Book of Cryptids, painted on the Pix canvas in real type (r12-fonts: Source Serif 4, Inter):
 //   endpaper (marbled, Ray's bookplate) | title page | jobs | contents | for each cryptid a field-guide spread:
 //   a PLATE (the portrait in a framed vignette, name, latin name, habitat, abroad, size, danger, favourite food)
 //   facing its NOTES (Ray's taped-in scrap, the Book's own remark, the rules, known ones inked, unknown ones

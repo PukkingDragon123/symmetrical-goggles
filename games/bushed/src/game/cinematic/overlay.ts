@@ -1,5 +1,5 @@
 // The cinematics' screen layer: letterbox bars, fades, subtitles, the title card, the chapter cards and the
-// hold-to-skip ring. Alagard throughout, cream on black, nothing louder than it needs to be. Ported from the
+// hold-to-skip ring. Inter and Source Serif 4 (r12-fonts), cream on black, nothing louder than it needs to be. Ported from the
 // author's own game หลอนยันปลายทาง (effective-octo-train/src/ui/Chapter.js, src/ui/Subtitles.js and the letterbox
 // and fade of src/game/Cinematic.js), restyled for BUSHED.
 //

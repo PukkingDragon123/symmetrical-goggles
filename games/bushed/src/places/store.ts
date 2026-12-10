@@ -1,6 +1,7 @@
-// Pruneau's General Store / Magasin général at SPOTS.store: a false-front frame building with faded red lap
-// siding, a covered porch with a bench, an old gas pump, dusty display windows, warm hanging lamps and a bell
-// over the door. Inside: wall shelves and a central gondola stocked with pickable products, a glass display case
+// Pruneau's General Store / Magasin général at SPOTS.store. r12-shop: the shop is the front rooms of the Pruneau
+// house (src/places/store/house.ts, tools/blender/store/house.py): a two-storey clapboard house with a front gable, a
+// gallery across the front with a bench, an old gas pump, the shop's display windows, warm hanging lamps and a bell
+// over the door, the family's kitchen through the back door. Inside: wall shelves and a central gondola stocked with pickable products, a glass display case
 // (knives, files, flashlights), a pegboard with axes, saws and rope, the counter with the cash register, the
 // mushroom scale and the jerky jar, a barrel stove with the coffee pot, invented bilingual posters and the
 // contracts noticeboard (pins). Beside it, the log deck where timber is dropped for sale.
@@ -10,10 +11,10 @@
 import * as THREE from 'three';
 import { SPOTS, heightAt } from '../world/layout';
 import {
-  Place, Mesher, Rand, Cols, V, tf, box, boxAt, board, logAB, log, lathe, tube, rectsMinus, anchor, interiorBoxes,
+  Place, Mesher, Rand, Cols, V, tf, box, boxAt, board, logAB, log, lathe, tube, anchor, interiorBoxes, // r12-shop: - rectsMinus
   flicker, shadowy, defineMat, placeTex, hasMat, lightCuller, placeMat, extrude, // r9-props: + extrude
 } from './kit';
-import { windowUnit, doorFrame, glassMat, glassMaterial } from './fixtures';
+import { glassMat, glassMaterial } from './fixtures'; // r12-shop: the house's windows and doors are house.glb's
 import { buildStove, STOVE } from './stove';
 import { hingedDoor, registerInteractable } from '../game/interact';
 import { ITEMS } from '../game/items';
@@ -35,6 +36,8 @@ import { envLit } from './packaging/mats'; // r9-props (used, not edited)
 import { model, mergeModels, makeLoose, storeModel } from './store/models'; // r10-shop: modelled CC0 props at full resolution
 import { posterCard, posterAt, signBoard, type PosterOpts } from './posters'; // r10-posters: real public-domain prints, real signs
 import { dressTourist } from './tourist'; // r10-tourist
+import { dressSnacks } from './store/snack_display'; // r12-snacks
+import { loadHouse, houseColliders, houseDoorLeaf, stormDoor, dressHouse, HOUSE, KITCHEN_BOX } from './store/house'; // r12-shop
 
 // ---------------------------------------------------------------------------------------------- plan
 export const STORE = {
@@ -48,8 +51,6 @@ export const STORE = {
 };
 const { W, D, T, FLOOR, H, FRONT_H, PORCH } = STORE;
 const CEIL = FLOOR + H;
-const WALL_TOP = CEIL + 0.25;
-const RIDGE = WALL_TOP + 1.9;
 const IX = W / 2 - T, IZ = D / 2 - T; // interior half extents
 
 interface Hole { wall: 'front' | 'back' | 'left' | 'right'; c: number; w: number; y0: number; y1: number; kind: 'door' | 'window' | 'display' | 'pass' }
@@ -77,37 +78,6 @@ function counterMat(): THREE.MeshStandardMaterial {
   return envLit(m, 0.35, 0.35);
 }
 
-// r9-props: the upper walls. trim_cream became a fine white beadboard scan crunched to 35 px/m: flat beige. This is the
-// grey plank scan (seams, nail heads, grain) at exactly 64 px/m, repainted an aged cream: painted shiplap.
-function wallMat(): THREE.MeshStandardMaterial {
-  // r10-shop: the full 1024 px grey plank scan over 1.5 m (was a 96 px canvas: 64 px/m), repainted the same cream
-  const N = 1024;
-  const cv = document.createElement('canvas');
-  cv.width = cv.height = N;
-  const g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.fillStyle = '#c9b48e'; g.fillRect(0, 0, N, N);
-  const map = canvasTex(cv, { repeat: true, srgb: true });
-  map.repeat.set(1 / 1.5, 1 / 1.5);
-  map.anisotropy = 16;
-  const img = new Image();
-  img.onload = () => {
-    g.drawImage(img, 0, 0, N, N);
-    const d = g.getImageData(0, 0, N, N), p = d.data;
-    for (let i = 0; i < p.length; i += 4) {
-      const f = Math.min(1.08, 0.42 + 1.35 * ((0.3 * p[i] + 0.59 * p[i + 1] + 0.11 * p[i + 2]) / 255));
-      p[i] = 236 * f; p[i + 1] = 218 * f; p[i + 2] = 180 * f;
-    }
-    g.putImageData(d, 0, 0);
-    map.needsUpdate = true;
-  };
-  img.src = 'assets/textures/store_hd/wood_planks_grey_diff.jpg';
-  const nor = crunchTexture(loadTex('store_hd/wood_planks_grey_nor.jpg', { repeat: true, srgb: false, aniso: 16 }).clone(), 683, 'prop');
-  nor.repeat.set(1 / 1.5, 1 / 1.5);
-  const m = new THREE.MeshStandardMaterial({ name: 'place_r9_walls', map, normalMap: nor, roughness: 0.9, metalness: 0 });
-  m.normalScale.set(0.8, 0.8);
-  return envLit(m, 0.35, 0.25);
-}
-
 function wallFrame(wall: Hole['wall']): THREE.Matrix4 {
   switch (wall) {
     case 'front': return tf(0, 0, D / 2 - T / 2, 0);
@@ -116,220 +86,9 @@ function wallFrame(wall: Hole['wall']): THREE.Matrix4 {
     default: return tf(W / 2 - T / 2, 0, 0, Math.PI / 2);
   }
 }
-const wallLen = (wall: Hole['wall']) => (wall === 'front' || wall === 'back' ? W : D);
 
-// ---------------------------------------------------------------------------------------------- shell
-function shell(ms: Mesher, cols: Cols, glass: string): void {
-  const rnd = new Rand(808);
-  if (!hasMat('r9_walls')) defineMat('r9_walls', wallMat()); // r9-props
-  for (const wall of ['front', 'back', 'left', 'right'] as const) {
-    const len = wallLen(wall);
-    const holes = HOLES.filter((h) => h.wall === wall).map((h) => [h.c - h.w / 2, h.c + h.w / 2, h.y0, h.y1] as [number, number, number, number]);
-    const top = wall === 'front' ? FRONT_H : WALL_TOP;
-    ms.push(wallFrame(wall));
-    // ---- exterior lap siding (clapboards with real butt shadows), cut around the openings
-    const exp = 0.14, z0 = T / 2;
-    const yStart = 0.32;
-    for (let y = yStart; y < top - 0.02; y += exp) {
-      const ya = y, yb = Math.min(top, y + exp);
-      // horizontal segments not blocked by holes at this board's mid-height
-      const segs = rectsMinus(-len / 2, len / 2, ya, yb, holes.map((h) => [h[0] - 0.1, h[1] + 0.1, h[2] - 0.1, h[3] + 0.12]));
-      for (const [xa, xb, sa, sb] of segs) {
-        const butt = 0.022, thin = 0.004;
-        const A = V(xa, sa, z0 + butt), B = V(xb, sa, z0 + butt), C = V(xb, sb, z0 + thin), Dd = V(xa, sb, z0 + thin);
-        const uo = rnd.range(0, 1.5);
-        ms.quad('siding_red', A, B, C, Dd, [xa + uo, sa], [xb + uo, sa], [xb + uo, sb], [xa + uo, sb]);
-        // butt face
-        ms.quad('siding_red', V(xa, sa, z0), V(xb, sa, z0), B, A, [xa, sa], [xb, sa], [xb, sa + 0.02], [xa, sa + 0.02]);
-      }
-    }
-    // corner boards and the frieze under the eaves
-    for (const x of [-len / 2 + 0.06, len / 2 - 0.06]) board(ms, 'trim_cream', rnd, x, (top + 0.3) / 2, z0 + 0.03, 0.13, top - 0.3, 0.03, 0, { grain: 'y' });
-    board(ms, 'trim_cream', rnd, 0, Math.min(top, WALL_TOP) - 0.12, z0 + 0.03, len, 0.22, 0.03, 0, { grain: 'x' });
-    // stone/concrete skirt
-    ms.pushT(0, 0.17, z0 - 0.02);
-    box(ms, 'stone', len + 0.06, 0.4, 0.12, { uv: [rnd.range(0, 2), 0] });
-    ms.pop();
-    // ---- interior: green-painted wainscot up to 1.05 m, warm boards above (vertical boards)
-    const zi = -T / 2;
-    const ilen = len - 2 * T;
-    const ih: [number, number, number, number][] = holes.map((h) => [h[0], h[1], h[2], h[3]]);
-    for (const [xa, xb, ya, yb] of rectsMinus(-ilen / 2, ilen / 2, FLOOR, CEIL, ih)) {
-      const split = FLOOR + 1.05;
-      const parts: [number, number, string][] = [];
-      if (ya < split) parts.push([ya, Math.min(yb, split), 'boards_green']);
-      if (yb > split) parts.push([Math.max(ya, split), yb, 'r9_walls']); // r9-props: painted plank walls (was flat trim_cream)
-      for (const [pa, pb, m] of parts) {
-        // vertical boards: u along y (grain), v along x
-        ms.quad(m, V(xb, pa, zi), V(xa, pa, zi), V(xa, pb, zi), V(xb, pb, zi), [pa, xb], [pa, xa], [pb, xa], [pb, xb]);
-      }
-    }
-    // chair rail at the top of the wainscot, baseboard
-    board(ms, 'board_dark', rnd, 0, FLOOR + 1.06, zi - 0.012, ilen, 0.05, 0.024, 0, { grain: 'x' });
-    board(ms, 'board_dark', rnd, 0, FLOOR + 0.07, zi - 0.012, ilen, 0.14, 0.024, 0, { grain: 'x' });
-    // ---- openings
-    for (const h of HOLES.filter((q) => q.wall === wall)) {
-      ms.pushT(h.c, (h.y0 + h.y1) / 2, 0);
-      if (h.kind === 'door') doorFrame(ms, { w: h.w, h: h.y1 - h.y0, depth: T + 0.02, seed: 21, buck: 'trim_cream', casingOut: 'trim_cream', casingIn: 'board_dark', casingW: 0.13 });
-      else if (h.kind === 'pass') doorFrame(ms, { w: h.w, h: h.y1 - h.y0, depth: T + 0.02, seed: 23, buck: 'board_dark', casingOut: 'trim_cream', casingIn: 'board_dark', threshold: 'board_dark' });
-      else windowUnit(ms, {
-        w: h.w, h: h.y1 - h.y0, depth: T + 0.02, glass, seed: Math.round(h.c * 10) + 50, cols: h.kind === 'display' ? 3 : 2, rows: h.kind === 'display' ? 3 : 3,
-        buck: 'trim_cream', casingOut: 'trim_cream', casingIn: 'board_dark', sash: 'trim_cream', sill: 'trim_cream', casingW: 0.13,
-      });
-      ms.pop();
-    }
-    ms.pop();
-  }
-  // ---- false front: the parapet cap, cornice with brackets, the sign board
-  {
-    const z = D / 2 + 0.01;
-    board(ms, 'trim_cream', rnd, 0, FRONT_H + 0.06, z + 0.05, W + 0.4, 0.12, 0.22, 0, { grain: 'x' });
-    board(ms, 'trim_cream', rnd, 0, FRONT_H - 0.12, z + 0.04, W + 0.3, 0.2, 0.08, 0, { grain: 'x' });
-    for (let i = 0; i < 9; i++) {
-      const x = -W / 2 + 0.1 + i * (W - 0.2) / 8;
-      boxAt(ms, 'trim_cream', x, FRONT_H - 0.3, z + 0.08, 0.07, 0.18, 0.12);
-    }
-    // the sign board itself (painted), framed
-    const sw = 5.6, sh = 1.15, sy = 4.75;
-    ms.pushT(0, sy, z + 0.045);
-    // r10-posters: one-shot sign paint on real planks (OFL type; bake_posters.py signs), now the tourist centre's too
-    posterCard(ms, 'sg_store', { w: sw, wave: 0, pins: 'none' });
-    ms.pop();
-    board(ms, 'trim_cream', rnd, 0, sy + sh / 2 + 0.04, z + 0.05, sw + 0.16, 0.08, 0.05, 0, { grain: 'x' });
-    board(ms, 'trim_cream', rnd, 0, sy - sh / 2 - 0.04, z + 0.05, sw + 0.16, 0.08, 0.05, 0, { grain: 'x' });
-    // back of the false front (seen from the sides/back above the roof): plain boards
-    ms.quad('board_grey', V(W / 2, WALL_TOP, D / 2 - T), V(-W / 2, WALL_TOP, D / 2 - T), V(-W / 2, FRONT_H, D / 2 - T), V(W / 2, FRONT_H, D / 2 - T), [0, WALL_TOP], [W, WALL_TOP], [W, FRONT_H], [0, FRONT_H]);
-    // a pair of gooseneck lamps over the sign
-    for (const x of [-1.8, 1.8]) {
-      tube(ms, 'iron', [V(x, sy + 0.9, z + 0.02), V(x, sy + 1.0, z + 0.25), V(x, sy + 0.92, z + 0.45)], 0.012, 6);
-      ms.pushT(x, sy + 0.86, z + 0.47);
-      lathe(ms, 'enamel', [[0.03, 0.06], [0.06, 0.03], [0.11, -0.03], [0.1, -0.035], [0.055, 0.025], [0.025, 0.05]], 12);
-      ms.pop();
-    }
-  }
-  // ---- roof (gable along z behind the false front), corrugated iron, overhanging the sides and back
-  {
-    const K = (RIDGE - WALL_TOP) / (W / 2);
-    const xe = W / 2 + 0.45, z0 = -D / 2 - 0.4, z1 = D / 2 - T;
-    const yAt = (x: number) => WALL_TOP + K * (W / 2 - Math.abs(x));
-    const n = 70;
-    for (const s of [-1, 1]) {
-      for (let i = 0; i < n; i++) {
-        const za = z0 + (z1 - z0) * (i / n), zb = z0 + (z1 - z0) * ((i + 1) / n);
-        const wa = 0.018 * Math.sin(i * Math.PI / 2), wb = 0.018 * Math.sin((i + 1) * Math.PI / 2);
-        const A = V(0, RIDGE + 0.03 + wa, za), B = V(0, RIDGE + 0.03 + wb, zb), C = V(s * xe, yAt(xe) + 0.03 + wb, zb), Dd = V(s * xe, yAt(xe) + 0.03 + wa, za);
-        const L = Math.hypot(xe, RIDGE - yAt(xe));
-        if (s > 0) ms.quad('corrugated', A, B, C, Dd, [0, za], [0, zb], [L, zb], [L, za]);
-        else ms.quad('corrugated', A, Dd, C, B, [0, za], [L, za], [L, zb], [0, zb]);
-      }
-      // soffit (underside of the overhang) and fascia
-      const a = V(s * W / 2, WALL_TOP, z0), b = V(s * xe, yAt(xe), z0), c = V(s * xe, yAt(xe), z1), d = V(s * W / 2, WALL_TOP, z1);
-      if (s > 0) ms.quad('board_grey', a, b, c, d, [0, 0], [0.5, 0], [0.5, z1 - z0], [0, z1 - z0]);
-      else ms.quad('board_grey', a, d, c, b, [0, 0], [z1 - z0, 0], [z1 - z0, 0.5], [0, 0.5]);
-      ms.pushT(s * (xe + 0.01), yAt(xe) - 0.04, (z0 + z1) / 2);
-      box(ms, 'trim_cream', 0.025, 0.14, z1 - z0, { grain: 'z' });
-      ms.pop();
-    }
-    // back gable: siding triangle + rake trim
-    const zb = -D / 2 + T / 2;
-    for (let y = WALL_TOP; y < RIDGE; y += 0.14) {
-      const hw0 = (RIDGE - y) / K, hw1 = (RIDGE - Math.min(RIDGE, y + 0.14)) / K;
-      const A = V(hw0, y, zb - T / 2 - 0.02), B = V(-hw0, y, zb - T / 2 - 0.02), C = V(-hw1, y + 0.14, zb - T / 2 - 0.005), Dd = V(hw1, y + 0.14, zb - T / 2 - 0.005);
-      ms.quad('siding_red', A, B, C, Dd, [hw0, y], [-hw0, y], [-hw1, y + 0.14], [hw1, y + 0.14]);
-    }
-    for (const s of [-1, 1]) {
-      const a0 = V(0, RIDGE + 0.05, z0 - 0.02), a1 = V(s * xe, yAt(xe) + 0.0, z0 - 0.02);
-      ms.pushT((a0.x + a1.x) / 2, (a0.y + a1.y) / 2 - 0.05, z0 - 0.02, 0, 0, Math.atan2(a1.y - a0.y, a1.x - a0.x));
-      box(ms, 'trim_cream', a0.distanceTo(a1), 0.16, 0.03, { grain: 'x' });
-      ms.pop();
-    }
-    // roof colliders: a convex hull per slope
-    for (const s of [-1, 1]) {
-      const pts: number[] = [];
-      for (const [x, y] of [[0, RIDGE + 0.05], [s * xe, yAt(xe) + 0.05]] as [number, number][]) for (const z of [z0, z1]) pts.push(x, y, z, x, y - 0.12, z);
-      cols.hull(pts);
-    }
-  }
-  // ---- floor and ceiling
-  {
-    const bw = 0.13;
-    for (let x = -IX; x < IX - 0.01; x += bw) {
-      const w = Math.min(bw, IX - x);
-      ms.pushT(x + w / 2, FLOOR - 0.02 + rnd.range(-0.002, 0.002), 0, Math.PI / 2);
-      box(ms, 'floor', 2 * IZ, 0.04, w - 0.004, { grain: 'x', uv: [rnd.range(0, 2), rnd.range(0, 2)], faces: { ny: null } });
-      ms.pop();
-    }
-    ms.quad('board_dark', V(-IX, CEIL, -IZ), V(IX, CEIL, -IZ), V(IX, CEIL, IZ), V(-IX, CEIL, IZ), [0, 0], [2 * IX, 0], [2 * IX, 2 * IZ], [0, 2 * IZ]);
-    // ceiling joists (exposed, every 1.2 m)
-    for (let z = -IZ + 0.6; z < IZ; z += 1.2) boxAt(ms, 'board_dark', 0, CEIL - 0.06, z, 2 * IX, 0.12, 0.06, 0, { grain: 'x', uv: [rnd.range(0, 2), 0] });
-    cols.box(0, FLOOR / 2, 0, W / 2, FLOOR / 2, D / 2);
-  }
-  // ---- wall colliders (door gaps left open)
-  const door = HOLES[0], pass = HOLES[HOLES.length - 1];
-  const hy = (WALL_TOP) / 2;
-  cols.box((-W / 2 + (door.c - door.w / 2)) / 2, hy, D / 2 - T / 2, ((door.c - door.w / 2) + W / 2) / 2, hy, T / 2);
-  cols.box((W / 2 + (door.c + door.w / 2)) / 2, hy, D / 2 - T / 2, (W / 2 - (door.c + door.w / 2)) / 2, hy, T / 2);
-  cols.box(0, (door.y1 + WALL_TOP) / 2, D / 2 - T / 2, door.w / 2, (WALL_TOP - door.y1) / 2, T / 2);
-  cols.box(-W / 2 + T / 2, hy, 0, T / 2, hy, D / 2);
-  cols.box(W / 2 - T / 2, hy, 0, T / 2, hy, D / 2);
-  // back wall around the pass door (local x of the back wall is mirrored)
-  const pc = -pass.c;
-  cols.box((pc + pass.w / 2 + W / 2) / 2, hy, -D / 2 + T / 2, (W / 2 - (pc + pass.w / 2)) / 2, hy, T / 2);
-  cols.box((pc - pass.w / 2 - W / 2) / 2, hy, -D / 2 + T / 2, ((pc - pass.w / 2) + W / 2) / 2, hy, T / 2);
-}
-
-// ---------------------------------------------------------------------------------------------- porch
-function porch(ms: Mesher, cols: Cols): void {
-  const rnd = new Rand(919);
-  const z0 = D / 2, z1 = D / 2 + PORCH, x0 = -W / 2 - 0.2, x1 = W / 2 + 0.2;
-  const deck = FLOOR - 0.02;
-  // deck boards along x (store porches run boards along the front)
-  for (let z = z0 + 0.02; z < z1; z += 0.14) {
-    ms.pushT(0, deck - 0.018 + rnd.range(-0.003, 0.003), z + 0.065, rnd.range(-0.003, 0.003));
-    box(ms, 'planks_grey', x1 - x0, 0.036, 0.128, { grain: 'x', uv: [rnd.range(0, 2), rnd.range(0, 2)] });
-    ms.pop();
-  }
-  // rim joist and skirt boards
-  board(ms, 'board_grey', rnd, 0, deck - 0.15, z1 + 0.02, x1 - x0, 0.25, 0.04, 0, { grain: 'x' });
-  for (const x of [x0, x1]) board(ms, 'board_grey', rnd, x, deck - 0.15, (z0 + z1) / 2, 0.04, 0.25, PORCH, 0, { grain: 'z' });
-  // steps: three treads in front of the door
-  for (let i = 0; i < 2; i++) {
-    const y = deck - 0.14 * (i + 1), z = z1 + 0.15 + i * 0.28;
-    // r9-props: each tread is two planks with a gap, nosing proud of the riser, on three cut stringers
-    for (const dz of [-0.074, 0.074]) board(ms, 'planks_grey', rnd, 0, y, z + dz + 0.01, 2.2, 0.04, 0.142, 0, { grain: 'x' });
-    for (const sx of [-1.02, 0, 1.02]) boxAt(ms, 'board_grey', sx, y - 0.075, z - 0.01, 0.045, 0.11, 0.26, 0, { grain: 'z' });
-    board(ms, 'board_grey', rnd, 0, y - 0.07, z + 0.14, 2.2, 0.12, 0.03, 0, { grain: 'x' });
-    cols.box(0, y / 2, z, 1.1, y / 2 + 0.02, 0.15);
-  }
-  // posts (square, chamfered look via two boxes), beam, shed roof of corrugated iron
-  const postZ = z1 - 0.12, beamY = FLOOR + 2.62;
-  for (const x of [x0 + 0.12, -1.3, 1.3, x1 - 0.12]) {
-    board(ms, 'trim_cream', rnd, x, (deck + beamY) / 2, postZ, 0.13, beamY - deck, 0.13, 0, { grain: 'y' });
-    // brackets
-    for (const s of [-1, 1]) {
-      ms.pushT(x + s * 0.2, beamY - 0.16, postZ, 0, 0, s * 0.78);
-      box(ms, 'trim_cream', 0.42, 0.06, 0.06, { grain: 'x' });
-      ms.pop();
-    }
-    cols.box(x, (deck + beamY) / 2, postZ, 0.07, (beamY - deck) / 2, 0.07);
-  }
-  board(ms, 'trim_cream', rnd, 0, beamY + 0.1, postZ, x1 - x0 + 0.2, 0.2, 0.14, 0, { grain: 'x' });
-  {
-    const ya = FLOOR + 3.15, yb = beamY + 0.22, za = D / 2 + 0.02, zb = z1 + 0.35;
-    const n = 70;
-    for (let i = 0; i < n; i++) {
-      const xa = x0 - 0.2 + (x1 - x0 + 0.4) * (i / n), xb = x0 - 0.2 + (x1 - x0 + 0.4) * ((i + 1) / n);
-      const wa = 0.018 * Math.sin(i * Math.PI / 2), wb = 0.018 * Math.sin((i + 1) * Math.PI / 2);
-      const L = Math.hypot(zb - za, ya - yb);
-      ms.quad('corrugated', V(xa, ya + wa, za), V(xa, yb + wa, zb), V(xb, yb + wb, zb), V(xb, ya + wb, za), [0, xa], [L, xa], [L, xb], [0, xb]);
-      ms.quad('corrugated', V(xb, ya + wb - 0.01, za), V(xb, yb + wb - 0.01, zb), V(xa, yb + wa - 0.01, zb), V(xa, ya + wa - 0.01, za), [0, xb], [L, xb], [L, xa], [0, xa]);
-    }
-    // rafters under the porch roof
-    for (let x = x0; x <= x1 + 0.01; x += 1.0) boxAt(ms, 'board_grey', x, (ya + yb) / 2 - 0.08, (za + zb) / 2, 0.05, 0.12, Math.hypot(zb - za, ya - yb), 0, { grain: 'z' }, Math.atan2(ya - yb, zb - za));
-    cols.box(0, (ya + yb) / 2 + 0.03, (za + zb) / 2, (x1 - x0) / 2 + 0.2, 0.06, (zb - za) / 2);
-  }
-  cols.box(0, deck / 2, (z0 + z1) / 2, (x1 - x0) / 2, deck / 2, PORCH / 2);
-}
+// r12-shop: the old false-front shell and porch (shell(), porch()) are gone: the building is the house now
+// (src/places/store/house.ts: house.glb, its colliders, the gallery, the kitchen ell)
 
 // ---------------------------------------------------------------------------------------------- shelving
 interface ShelfRow { id: number; pos: THREE.Vector3; ry: number; len: number; depth: number }
@@ -391,14 +150,32 @@ export async function buildStore(): Promise<Place> {
   const rnd = new Rand(31337);
   const glass = glassMat('store');
 
-  shell(ms, cols, glass);
-  porch(ms, cols);
+  // r12-shop: the house (house.glb: clapboard, roofs, the gallery, windows, the shop's and the kitchen's finishes, the
+  // upstairs rooms seen through the glass) and its colliders; the shop's name board is the one sign it keeps
+  const house = await loadHouse();
+  if (house.root) group.add(house.root);
+  houseColliders(cols, HOLES[0], { x: -HOLES[HOLES.length - 1].c, w: HOLES[HOLES.length - 1].w });
+  {
+    const { w, y } = HOUSE.BOARD;
+    ms.pushT(0, y, D / 2 + 0.046);
+    posterCard(ms, 'sg_store', { w, wave: 0, pins: 'none' }); // r10-posters: painted board, OFL type on real planks
+    ms.pop();
+    // a pair of gooseneck lamps over it
+    for (const x of [-1.25, 1.25]) {
+      const z = D / 2 + 0.02, sy = y + 0.36;
+      tube(ms, 'iron', [V(x, sy + 0.1, z), V(x, sy + 0.2, z + 0.23), V(x, sy + 0.12, z + 0.43)], 0.012, 6);
+      ms.pushT(x, sy + 0.06, z + 0.45);
+      lathe(ms, 'enamel', [[0.03, 0.06], [0.06, 0.03], [0.11, -0.03], [0.1, -0.035], [0.055, 0.025], [0.025, 0.05]], 12);
+      ms.pop();
+    }
+  }
 
   // ---- the door: glazed upper half, panel below, push bar; the bell on a spring bracket inside
   const dh = HOLES[0];
   {
     const dms = new Mesher();
     const w = dh.w - 0.08, h = dh.y1 - dh.y0 - 0.05, t = 0.045;
+    // r12-shop: the house's own door leaf (glazed upper half, two panels, brass knobs); the old one if it is missing
     const r = new Rand(5);
     // stiles and rails (green-painted), panel, glass
     board(dms, 'boards_green', r, 0.06, h / 2, 0, 0.12, h, t, 0, { grain: 'y' });
@@ -412,7 +189,7 @@ export async function buildStore(): Promise<Place> {
     // push plate and pull handle
     boxAt(dms, 'galv', w - 0.08, 1.0, t / 2 + 0.003, 0.06, 0.25, 0.004);
     tube(dms, 'galv', [V(w - 0.09, 0.9, -t / 2), V(w - 0.09, 0.9, -t / 2 - 0.05), V(w - 0.09, 1.12, -t / 2 - 0.05), V(w - 0.09, 1.12, -t / 2)], 0.01, 6);
-    const leaf = dms.build({ name: 'store_door_leaf' });
+    const leaf = houseDoorLeaf(house) ?? dms.build({ name: 'store_door_leaf' }); // r12-shop
     leaf.position.set(0, 0, 0);
     const pivot = new THREE.Group();
     pivot.name = 'door';
@@ -908,15 +685,18 @@ export async function buildStore(): Promise<Place> {
     registerInteractable(hit, { kind: 'board', label: () => 'Read the job board', use: (ctx) => ctx.game?.placeAction?.('noticeboard', ctx) });
   }
   // ---- back room doorway curtain, crates and barrels for character
+  // r12-shop: the curtain is tied back to the jamb: through the doorway, the Pruneaus' kitchen
   {
     const pc = -HOLES[HOLES.length - 1].c; // back wall frame mirrors x
     const cz = -IZ + 0.02;
     const pts: THREE.Vector3[][] = [];
+    const rowsY = [F + 2.1, F + 1.25, F + 0.35], rowsW = [0.34, 0.1, 0.22];
     for (let i = 0; i <= 2; i++) {
       const row: THREE.Vector3[] = [];
-      for (let k = 0; k <= 8; k++) row.push(V(pc - 0.48 + 0.96 * (k / 8), F + 2.1 - i * 1.0, cz + 0.03 + 0.03 * Math.sin(k * 1.9 + i)));
+      for (let k = 0; k <= 8; k++) row.push(V(pc - 0.5 + rowsW[i] * (k / 8) + (i === 1 ? 0.03 : 0), rowsY[i], cz + 0.04 + 0.045 * Math.sin(k * 2.6 + i)));
       pts.push(row);
     }
+    tube(ms, 'rope', [V(pc - 0.52, F + 1.25, cz + 0.02), V(pc - 0.42, F + 1.27, cz + 0.1), V(pc - 0.36, F + 1.25, cz + 0.04)], 0.008, 4);
     for (let i = 0; i < 2; i++) for (let k = 0; k < 8; k++) {
       const a = pts[i][k], b = pts[i][k + 1], c = pts[i + 1][k + 1], d = pts[i + 1][k];
       ms.quad('blanket_ds', a, b, c, d, [a.x, a.y], [b.x, b.y], [c.x, c.y], [d.x, d.y]);
@@ -958,14 +738,14 @@ export async function buildStore(): Promise<Place> {
   // the gooseneck lamps over the sign
   {
     const l = new THREE.PointLight(0xffd6a0, 0, 6, 1.5);
-    l.position.set(0, 4.75 + 0.8, D / 2 + 0.75);
+    l.position.set(0, HOUSE.BOARD.y + 0.75, D / 2 + 0.75); // r12-shop: the name board on the house
     group.add(l);
     lights.push(l);
     lamps.push({ light: l, base: 4.5 });
   }
-  for (const x of [-1.8, 1.8]) {
+  for (const x of [-1.25, 1.25]) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: 0x302010, emissive: new THREE.Color(1.0, 0.8, 0.5), emissiveIntensity: 3 }));
-    bulb.position.set(x, 4.75 + 0.84, D / 2 + 0.47);
+    bulb.position.set(x, HOUSE.BOARD.y + 0.4, D / 2 + 0.47); // r12-shop
     bulb.userData.lamp = true;
     group.add(bulb);
   }
@@ -1081,6 +861,10 @@ export async function buildStore(): Promise<Place> {
   dressExterior(dctx);
   dressInterior(dctx);
   dressTourist(dctx); // r10-tourist
+  dressSnacks(dctx); // r12-snacks: the counter trays, the chip rack and the soda case (src/places/store/snack_display.ts)
+  // r12-shop: the house's side door (storm door), the kitchen and the yard, the snack rack on the counter
+  stormDoor(dctx, house);
+  for (const l of dressHouse(dctx, house)) { lights.push(l.light); lamps.push(l); }
   group.add(shelfStock.build(group)); // r7-pack: every stocked product and the depth of every shelf, batched
 
   // ---- static mesh
@@ -1125,7 +909,7 @@ export async function buildStore(): Promise<Place> {
   mergeFlatColours(clutter);
   {
     const STILL = new Set(['Rockingchair_01', 'wooden_stool_01', 'Barrel_01', 'wall_clock', 'wooden_crate_01', 'CheeseBox_01', 'metal_jerrycan']);
-    group.add(bakeShadowCasters(group, [mesh, ...merged.filter((m) => m.castShadow), ...group.children.filter((o) => STILL.has(o.userData.propId) && !hasInteractable(o))])); // r10-shop: + the merged models
+    group.add(bakeShadowCasters(group, [mesh, ...merged.filter((m) => m.castShadow), ...group.children.filter((o) => STILL.has(o.userData.propId) && !hasInteractable(o)), ...(house.root ? [house.root] : [])])); // r10-shop: + the merged models (r12-shop: + the house)
   }
   {
     group.updateMatrixWorld(true);
@@ -1194,6 +978,7 @@ export async function buildStore(): Promise<Place> {
     for (const l of lamps) l.light.intensity = l.base * lampLevel * (0.97 + 0.03 * flicker(t * 0.3, l.base));
     for (const s of spill) s.intensity = 7 * lampLevel;
     glassM.emissiveIntensity = 0.45 * lampLevel;
+    for (const m of house.up) m.emissiveIntensity = 0.5 * night; // r12-shop: the family's rooms upstairs, lit in the evening
   });
   group.traverse((o) => { if (o.userData.lamp) ((o as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity = 1.6; });
 
@@ -1214,6 +999,7 @@ export async function buildStore(): Promise<Place> {
     if (k < 1) for (const l of lights) l.intensity *= k;
   });
   const interior = interiorBoxes(sp.x, gy, sp.z, rot, -IX, IX, -IZ, IZ, FLOOR - 0.1, CEIL + 0.1);
+  { const k = KITCHEN_BOX; interior.push(...interiorBoxes(sp.x, gy, sp.z, rot, k.x0, k.x1, k.z0, k.z1, FLOOR - 0.1, k.y1 + 0.1)); } // r12-shop: the kitchen
   return {
     group,
     colliders: cols.toWorld(sp.x, gy, sp.z, rot),

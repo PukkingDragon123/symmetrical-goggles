@@ -19,7 +19,7 @@ const loadImg = (src: string): Promise<HTMLImageElement | null> => new Promise((
   im.onerror = () => res(null);
   im.src = src;
 });
-/** r11-fonts: the sign painter's pixel faces (src/ui/pixfont.ts; the font keys in the sign specs, AlfaSlab / Pacifico / Fredoka / IMFell..., only pick one) and the sign board scan */
+/** the sign painter's faces (r12-fonts: real OFL type via src/ui/typeset.ts faceFor: AlfaSlab → Alfa Slab One, Pacifico → Caveat, IMFell → Source Serif...) and the sign board scan */
 export function loadTownFonts(): Promise<void> {
   fontsP ??= (async () => {
     await new Promise<void>((res) => {
@@ -29,7 +29,7 @@ export function loadTownFonts(): Promise<void> {
       im.src = 'assets/textures/town/boards.jpg';
     });
     [wearImg, chipsImg, grimeImg] = await Promise.all(['sign_wear', 'enamel_chips', 'sign_grime'].map((n) => loadImg(`assets/textures/town/${n}.webp`))); // r10-posters
-    await loadFaces(); // r11-fonts: the sign painter letters in pixel faces now (src/ui/pixfont.ts)
+    await loadFaces(); // r12-fonts: the real faces (src/ui/typeset.ts)
   })();
   return fontsP;
 }
@@ -74,17 +74,16 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
     g.strokeRect(bw * 1.2, bw * 1.2, o.w - bw * 2.4, o.h - bw * 2.4);
   }
   o.draw?.(g);
-  // lettering: drop shade first, then the letter (r11-fonts: pixel faces at a whole scale, set in canvas pixels so
-  // every font pixel is a whole block of texels; the weather below wears the paint off them like any other paint)
+  // lettering: drop shade first, then the letter (r12-fonts: real OFL type at its true size, antialiased, kerned; the
+  // weather below wears the paint off them like any other paint)
   for (const L of o.lines) {
-    const face = faceFor(L.font ?? 'AlfaSlab'), s = Math.max(1, Math.round(typeScale(face, L.size) * res));
-    // r11-fonts: painted scripts (Chez Ginette, Home of BOOG) stay in Tiny5 Italic: on its 16 px grid it is clean at any whole scale
+    const face = faceFor(L.font ?? 'AlfaSlab'), s = typeScale(face, L.size) * res;
     const al = L.align === 'left' || L.align === 'start' ? 'left' : L.align === 'right' || L.align === 'end' ? 'right' : 'center';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     typeText(g, L.text, (L.x ?? o.w / 2) * res, L.y * res, {
-      face, s, color: L.color ?? '#2a1a10', align: al, baseline: 'middle', track: L.spacing ? Math.max(0, Math.round((L.spacing * res) / s)) : 0,
-      outline: L.outline ? { n: Math.max(1, Math.round((L.size * 0.07 * res) / s)), color: L.outline } : undefined,
-      shadow: L.shade ? { dx: Math.max(1, Math.round((L.size * 0.05 * res) / s)), dy: Math.max(1, Math.round((L.size * 0.06 * res) / s)), color: L.shade } : undefined,
+      face, s, color: L.color ?? '#2a1a10', align: al, baseline: 'middle', track: L.spacing ? (L.spacing * res) / s : 0,
+      outline: L.outline ? { n: (L.size * 0.07 * res) / s, color: L.outline } : undefined,
+      shadow: L.shade ? { dx: (L.size * 0.05 * res) / s, dy: (L.size * 0.06 * res) / s, color: L.shade } : undefined,
       maxW: (o.w - Math.max(12, o.h * 0.12)) * res,
     });
     g.restore();
@@ -275,7 +274,7 @@ export function paintStop(): HTMLCanvasElement {
   const oct = (r: number) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.closePath(); };
   oct(124); g.fillStyle = '#f2efe6'; g.fill();
   oct(114); g.fillStyle = '#b8241e'; g.fill();
-  // r11-fonts: Jersey 15 at 3x, bold by a font pixel
+  // r12-fonts: Oswald, the condensed capitals of road signs
   typeText(g, 'ARRÊT', 128, 100, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
   typeText(g, 'STOP', 128, 162, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
   const R = rng(5);

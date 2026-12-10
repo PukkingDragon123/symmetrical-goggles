@@ -30,8 +30,8 @@ import make_print as mp  # noqa: E402
 GAME = mp.GAME
 OUT = mp.OUT
 TS = os.path.join(HERE, "print_rects.ts")
-# r11-fonts: the face keys used here (hand, cav, type, fell, alag) are pixel faces now (make_print.PIXFACE -> print/pixtype.py);
-# the vector files they once named are gone from public/assets/fonts.
+# r12-fonts: the face keys used here (hand, cav, type, fell, alag) are real faces (make_print.PIXFACE -> print/realtype.py:
+# Caveat, Courier Prime, Source Serif 4), smooth antialiased type.
 text, tiny, tiny_w, fit, aged, posterize, peel, rust_spots, scratches, noise = (
     mp.text, mp.tiny, mp.tiny_w, mp.fit, mp.aged, mp.posterize, mp.peel, mp.rust_spots, mp.scratches, mp.noise)
 rng = np.random.default_rng

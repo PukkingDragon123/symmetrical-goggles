@@ -514,6 +514,157 @@ are already credited in this file: the places textures above, the building and s
   modelled, rigged and baked in Blender 4.2 by `tools/blender/reserve/nessie.py` (procedural wet-skin texture,
   no source images). Original, CC0.
 
+### Buildings, round 12 (`public/assets/models/buildings/`, r12-buildings)
+
+The reserve's buildings (park gate booth, ranger station, comfort station, outhouse, the four homes, Esko's cabin, the
+Motel du Huard, the fire tower, the Camp 7 ruins, the campground's canned-ham trailer) and Main Street's (Chez Ginette, the hardware, the post office, the
+Hotel Grosnez, the bait shop, the old magasin general, the Gaz Bar kiosk, the three houses, the Eglise Saint-Ignace)
+are original models built in Blender 4.2 by `tools/blender/buildings/` (`build.py`, `arch.py`, `tower.py`,
+`town.py`, `ruins.py`, `trailer.py`): no third-party meshes. They are textured in the game with the CC0 photo scans below
+(`public/assets/textures/bld/`, made by `tools/blender/buildings/textures.py`: resized to 1024 px, colour lifted and
+desaturated so the models' vertex colours paint them; sources and ids in `textures/bld/index.json`).
+
+| Source | Author | Licence | Used as |
+|---|---|---|---|
+| [Painted Wood 004](https://ambientcg.com/view?id=PaintedWood004) (`PaintedWood004`) | ambientCG (Lennart Demes) | CC0 1.0 | `bld_paint` (siding, trim) |
+| [Tree End 005](https://ambientcg.com/view?id=TreeEnd005) (`TreeEnd005`) | ambientCG (Lennart Demes) | CC0 1.0 | `bld_endgrain` (log ends) |
+| [Grey Roof 01](https://polyhaven.com/a/grey_roof_01) (`grey_roof_01`) | Rob Tuytel | CC0 1.0 | `bld_shingle` |
+| [Roof 09](https://polyhaven.com/a/roof_09) (`roof_09`) | Rob Tuytel | CC0 1.0 | `bld_shake` |
+| [Corrugated Iron](https://polyhaven.com/a/corrugated_iron) (`corrugated_iron`) | Jenelle van Heerden, Dimitrios Savva | CC0 1.0 | `bld_corr` |
+| [Rusty Corrugated Iron](https://polyhaven.com/a/rusty_corrugated_iron) (`rusty_corrugated_iron`) | Charlotte Baglioni | CC0 1.0 | `bld_corr_rust` |
+| [Rough Wood](https://polyhaven.com/a/rough_wood) (`rough_wood`) | Rob Tuytel | CC0 1.0 | `bld_log` |
+| [Concrete Block Wall](https://polyhaven.com/a/concrete_block_wall) (`concrete_block_wall`) | Charlotte Baglioni | CC0 1.0 | `bld_block` |
+| [Concrete Floor 02](https://polyhaven.com/a/concrete_floor_02) (`concrete_floor_02`) | Rob Tuytel | CC0 1.0 | `bld_concrete` |
+| [Old Stone Wall](https://polyhaven.com/a/old_stone_wall) (`old_stone_wall`) | Charlotte Baglioni | CC0 1.0 | `bld_stone` |
+| [Brick Wall 02](https://polyhaven.com/a/brick_wall_02) (`brick_wall_02`) | Dimitrios Savva | CC0 1.0 | `bld_brick` |
+| [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey) (`wood_planks_grey`) | Rob Tuytel | CC0 1.0 | `bld_deck` |
+| [Weathered Planks](https://polyhaven.com/a/weathered_planks) (`weathered_planks`) | Dario Barresi, Dimitrios Savva | CC0 1.0 | `bld_board` |
+| [Rough Pine Door](https://polyhaven.com/a/rough_pine_door) (`rough_pine_door`) | Dimitrios Savva | CC0 1.0 | `bld_door` (plank doors) |
+| [Metal Plate 02](https://polyhaven.com/a/metal_plate_02) (`metal_plate_02`) | Rob Tuytel | CC0 1.0 | `bld_metal` |
+| [Brown Planks 05](https://polyhaven.com/a/brown_planks_05) (`brown_planks_05`) | Rob Tuytel | CC0 1.0 | `bld_stain` |
+
+<!-- r12-props -->
+### Imported props, round 12 (`public/assets/models/imports/`, `src/places/imports/`, r12-props)
+
+A hundred real-world props placed around the reserve, the village, the motel, the dump, Pruneau's yard, the cabin
+and Grosnez's back lots, most of them physical (pick up, carry, throw). Downloaded by `tools/blender/imports/fetch.py`
+and prepared in Blender by `tools/blender/imports/prep.py`: every model was **modified** (joined, re-oriented,
+scaled to its real size, decimated to a game budget of at most 2,400 triangles with a coarser second mesh on the
+heavy ones, origin moved to its base, textures downsized and re-encoded); `catalog.py` lists the 42 candidates that
+were looked at and not used. Per-model sizes and triangle counts are in `imports.json`.
+
+Poly Haven models, CC0 1.0 (public domain; credit given anyway):
+
+| Model | Author(s) | Game id |
+|---|---|---|
+| [Adjustable Wrench](https://polyhaven.com/a/adjustable_wrench) | Mateusz Sadek | `adjustable_wrench` |
+| [Cement Bag](https://polyhaven.com/a/cement_bag) | PierreB3D | `cement_bag` |
+| [Compost Bags](https://polyhaven.com/a/compost_bags) | James Ray Cock | `compost_bags` |
+| [Concrete Road Barrier](https://polyhaven.com/a/concrete_road_barrier) | Amal Kumar | `concrete_road_barrier` |
+| [Cross Pein Hammer](https://polyhaven.com/a/cross_pein_hammer) | Tics | `cross_pein_hammer` |
+| [Electric Stove](https://polyhaven.com/a/electric_stove) | Kuutti Siitonen | `electric_stove` |
+| [Exterior Aircon Unit](https://polyhaven.com/a/exterior_aircon_unit) | Monsta3D | `exterior_aircon_unit` |
+| [Garden Gnome](https://polyhaven.com/a/garden_gnome) | Bhargav Kubal | `garden_gnome` |
+| [Garden Hose Wall Mounted 01](https://polyhaven.com/a/garden_hose_wall_mounted_01) | Kuutti Siitonen | `garden_hose_wall_mounted_01` |
+| [Hand Truck](https://polyhaven.com/a/hand_truck) | Mutanzom3D | `hand_truck` |
+| [Industrial Plastic Container](https://polyhaven.com/a/industrial_pastic_container) | Galo Benivegna | `industrial_pastic_container` |
+| [Ladder Sectioned 01](https://polyhaven.com/a/ladder_sectioned_01) | MP | `ladder_sectioned_01` |
+| [Lifebuoy](https://polyhaven.com/a/lifebuoy) | Hank Kaamura | `lifebuoy` |
+| [Metal Jerrycan Green](https://polyhaven.com/a/metal_jerrycan_green) | Ulan Cabanilla | `metal_jerrycan_green` |
+| [Metal Tool Chest](https://polyhaven.com/a/metal_tool_chest) | Yann Kervran, John Hutcheson | `metal_tool_chest` |
+| [Metal Toolbox](https://polyhaven.com/a/metal_toolbox) | Mateusz Sadek | `metal_toolbox` |
+| [Modified Thermos](https://polyhaven.com/a/modified_thermos) | Alex Weber | `modified_thermos` |
+| [Outdoor Table Chair Set 01](https://polyhaven.com/a/outdoor_table_chair_set_01) | James Ray Cock | `outdoor_table_chair_set_01` |
+| [Painted Wooden Chair 02](https://polyhaven.com/a/painted_wooden_chair_02) | Kirill Sannikov | `painted_wooden_chair_02` |
+| [Painted Wooden Sofa](https://polyhaven.com/a/painted_wooden_sofa) | Kirill Sannikov | `painted_wooden_sofa` |
+| [Painted Wooden Stool](https://polyhaven.com/a/painted_wooden_stool) | Kirill Sannikov | `painted_wooden_stool` |
+| [Planter Box 01](https://polyhaven.com/a/planter_box_01) | James Ray Cock | `planter_box_01` |
+| [Planter Pot Clay](https://polyhaven.com/a/planter_pot_clay) | Amal Kumar | `planter_pot_clay` |
+| [Plastic Broom](https://polyhaven.com/a/plastic_broom) | L | `plastic_broom` |
+| [Plastic Container](https://polyhaven.com/a/plastic_container) | PierreB3D | `plastic_container` |
+| [Plastic Crate 01](https://polyhaven.com/a/plastic_crate_01) | PierreB3D | `plastic_crate_01` |
+| [Plastic Crate 02](https://polyhaven.com/a/plastic_crate_02) | Fabi_G | `plastic_crate_02` |
+| [Plastic Jerrycan](https://polyhaven.com/a/plastic_jerrycan) | Ulan Cabanilla | `plastic_jerrycan` |
+| [Plastic Monobloc Chair 01](https://polyhaven.com/a/plastic_monobloc_chair_01) | Kuutti Siitonen | `plastic_monobloc_chair_01` |
+| [Plastic Thermos](https://polyhaven.com/a/plastic_thermos) | PierreB3D | `plastic_thermos` |
+| [Plastic Torch 6V](https://polyhaven.com/a/pastic_torch_6v) | James Cocks | `pastic_torch_6v` |
+| [Portable Searchlight](https://polyhaven.com/a/portable_searchlight) | Elijah Cragg | `portable_searchlight` |
+| [Power Box 01](https://polyhaven.com/a/power_box_01) | Rico Cilliers, Yann Kervran | `power_box_01` |
+| [Rusted Wheel Rim 01](https://polyhaven.com/a/rusted_wheel_rim_01) | John Hutcheson | `rusted_wheel_rim_01` |
+| [Television 01](https://polyhaven.com/a/Television_01) | Gabriel Radić | `Television_01` |
+| [Tool Cart](https://polyhaven.com/a/tool_cart) | Savva Zakharov | `tool_cart` |
+| [Trashbag](https://polyhaven.com/a/trashbag) | Benny Weimer | `trashbag` |
+| [Vintage Binoculars](https://polyhaven.com/a/vintage_binocular) | Luke | `vintage_binocular` |
+| [Vintage Microwave](https://polyhaven.com/a/vintage_microwave) | Adam Nekola | `vintage_microwave` |
+| [Wooden Ladder 02](https://polyhaven.com/a/wooden_ladder_02) | JN_3DPRINTINGNERD | `wooden_ladder_02` |
+
+Sketchfab models, **CC BY 4.0 (attribution required)**, https://creativecommons.org/licenses/by/4.0/ — each was
+modified as described above:
+
+| Model | Author | Game id |
+|---|---|---|
+| ["Adirondack Chair"](https://sketchfab.com/3d-models/adirondack-chair-e7ee61ce3f8448d39983edb5455c93c8) | [MoralesRandy](https://sketchfab.com/MoralesRandy) | `adirondack_old` |
+| ["another tree trunk with axe"](https://sketchfab.com/3d-models/another-tree-trunk-with-axe-857e9948267a4c1a86b98708d872baa1) | [YouniqueĪdeaStudio](https://sketchfab.com/sinnervoncrawsz) | `stump_axe` |
+| ["Apple Crate"](https://sketchfab.com/3d-models/apple-crate-4e5f481fd1894c788d94bc0f88254551) | [Becca Hallstedt](https://sketchfab.com/beccahallstedt) | `apple_crate` |
+| ["Bicycle"](https://sketchfab.com/3d-models/bicycle-5539b4d5610b4f53858b88daa4f9a749) | [Justiinsa](https://sketchfab.com/Justiinsa) | `bicycle_red` |
+| ["Blue Rain Barrel"](https://sketchfab.com/3d-models/blue-rain-barrel-cb1d88b0b3b548f6a1726351c3c43c19) | [Walor](https://sketchfab.com/Walor) | `rain_barrel` |
+| ["Boat Oar"](https://sketchfab.com/3d-models/boat-oar-4ef4122011094310b3e8e415782d12da) | [Zach Varmette](https://sketchfab.com/zachvarmette) | `boat_oar` |
+| ["Camping Chair"](https://sketchfab.com/3d-models/camping-chair-46b592f41c1f441ca19faadd2b4bb90a) | [lpfeffer](https://sketchfab.com/lpfeffer) | `camp_chair` |
+| ["Camping Oil Lantern"](https://sketchfab.com/3d-models/camping-oil-lantern-105f179ea9414ef38989fc94f082a184) | [casey.farina.GCC](https://sketchfab.com/casey.farina.GCC) | `camp_oil_lantern` |
+| ["Canoe"](https://sketchfab.com/3d-models/canoe-b2e32f87f5cc4d728404a62d6000f9ae) | [BoatUS Foundation](https://sketchfab.com/boatusfoundation) | `canoe_red` |
+| ["Cast Iron Skillet"](https://sketchfab.com/3d-models/cast-iron-skillet-52a8cf585c3a409b94030d109a098da8) | [pityafinwe](https://sketchfab.com/pityafinwe) | `skillet` |
+| ["Charcoal Grill"](https://sketchfab.com/3d-models/charcoal-grill-6dd3b89ed3314b00857b701574f4a195) | [cringecrimson](https://sketchfab.com/cringecrimson) | `kettle_grill` |
+| ["Cooler Box"](https://sketchfab.com/3d-models/cooler-box-2d02192c6be8434f9bb74de4e8a67ca4) | [Guy in a Poncho](https://sketchfab.com/ponchoguy) | `cooler_blue` |
+| ["CoolerBox"](https://sketchfab.com/3d-models/coolerbox-66b863640a69459b8995ea5897355218) | [chiwei](https://sketchfab.com/chiwei2333) | `cooler_box` |
+| ["Deer Antler"](https://sketchfab.com/3d-models/deer-antler-4e2aea066b5c4ef79f81612203da0cde) | [Bortabetchia](https://sketchfab.com/Bortabetchia) | `deer_antler` |
+| ["Dirty Modern Canoe"](https://sketchfab.com/3d-models/dirty-modern-canoe-1a0c1d88d5b6464a98e8b4e05233fc7e) | [Wesley Wanjohi](https://sketchfab.com/wwanj001) | `canoe_green` |
+| ["Dirty Oil Drum"](https://sketchfab.com/3d-models/dirty-oil-drum-b9dd8ee3474443a2be1e1ad1b22aedf8) | [Ajay Kumar](https://sketchfab.com/arvansajay) | `oil_drum` |
+| ["Dirty Shovel"](https://sketchfab.com/3d-models/dirty-shovel-7cf472435d454bbcad276fa4fc7ca832) | [tediuminteractive](https://sketchfab.com/tediuminteractive) | `shovel_dirty` |
+| ["Dog House Free"](https://sketchfab.com/3d-models/dog-house-free-fc9e3897b3564f36be62748aaf46adb5) | [donnichols](https://sketchfab.com/donnichols) | `dog_house` |
+| ["Dominican Foam Cooler (3D Scan)"](https://sketchfab.com/3d-models/dominican-foam-cooler-3d-scan-77a766a93b7d4a7baaa317770eab1278) | [Lino Valcarcel](https://sketchfab.com/linovalcarcel97) | `foam_cooler` |
+| ["Firewood LOW POLY"](https://sketchfab.com/3d-models/firewood-low-poly-4929d9f83c4c465792dcdc07fa342e57) | [Igor Snitzer](https://sketchfab.com/IgorSnitzer) | `firewood_stack` |
+| ["Firewood Pile (game ready asset)"](https://sketchfab.com/3d-models/firewood-pile-game-ready-asset-393e8b83dfdc455fa4f03dbd4f116e0c) | [Aparicio Silva 3D](https://sketchfab.com/apariciosilva3D) | `firewood_pile` |
+| ["Firewood Pile Scan LOWPOLY"](https://sketchfab.com/3d-models/firewood-pile-scan-lowpoly-d0853858be5f41beb4600f3b96ac7ef0) | [sixonetwo](https://sketchfab.com/evan4129) | `firewood_scan` |
+| ["Fishing Rod"](https://sketchfab.com/3d-models/fishing-rod-86c77e3d23d341cd90245c21402f68b9) | [emelyarules](https://sketchfab.com/emelyarules) | `fishing_rod` |
+| ["Fishing Tackle Box"](https://sketchfab.com/3d-models/fishing-tackle-box-cdadbdff6b2c48c394d0120ec0e2370b) | [Sebastian Webster](https://sketchfab.com/Sebastian.Hamish.Webster) | `tackle_box` |
+| ["Fruit Crate"](https://sketchfab.com/3d-models/fruit-crate-c26b14724fa7479f9e2dfb7a59ae9163) | [dgeraci](https://sketchfab.com/dgeraci) | `fruit_crate` |
+| ["Gardener's Rake"](https://sketchfab.com/3d-models/gardeners-rake-dc7dbd5901c14b57afd08631f9d25572) | [Incg5764](https://sketchfab.com/incg5764) | `rake` |
+| ["Hammock (low poly)"](https://sketchfab.com/3d-models/hammock-low-poly-c5fd4cef873f44f5a31db1fc6a04c572) | [AndreyUEDev](https://sketchfab.com/AndreyUEDev) | `hammock` |
+| ["Hockey Stick"](https://sketchfab.com/3d-models/hockey-stick-3f6b365520474d6c8353b40afece41dd) | [Duznot](https://sketchfab.com/duz_vr) | `hockey_stick` |
+| ["Lawn Mower"](https://sketchfab.com/3d-models/lawn-mower-0b63793c9cc44cd589938f940f9a0df6) | [sixpence](https://sketchfab.com/sixpence) | `lawn_mower` |
+| ["Log Pile (Game Ready / 2K PBR)"](https://sketchfab.com/3d-models/log-pile-game-ready-2k-pbr-3f4205a30a7d4adda50c775fb8cce06c) | [Meerschaum Digital](https://sketchfab.com/meerschaumdigital) | `log_pile_b` |
+| ["Log pile (game ready asset)"](https://sketchfab.com/3d-models/log-pile-game-ready-asset-0bad9fd158ab4cc187857609f710a440) | [Aparicio Silva 3D](https://sketchfab.com/apariciosilva3D) | `log_pile` |
+| ["Metal Fishing Bait Bucket"](https://sketchfab.com/3d-models/metal-fishing-bait-bucket-97195a30f56443e18e14729bb3718832) | [mili.aiesecer](https://sketchfab.com/mili.aiesecer) | `bait_bucket` |
+| ["Metal tub"](https://sketchfab.com/3d-models/metal-tub-a72cbe8056334c95ad41b54ee00537c0) | [DZs](https://sketchfab.com/DZs) | `washtub` |
+| ["Military Stove"](https://sketchfab.com/3d-models/military-stove-0383483530294083b294e0747c601a75) | [takeboncog](https://sketchfab.com/takeboncog) | `military_stove` |
+| ["Milk Can (Raw Scan)"](https://sketchfab.com/3d-models/milk-can-raw-scan-b29b378e04ee4da7b91158062b11becd) | [zmartin618](https://sketchfab.com/zmartin618) | `milk_can` |
+| ["Modern Camping Tent"](https://sketchfab.com/3d-models/modern-camping-tent-3f624d58d582430595179bdf9a156be3) | [Guy in a Poncho](https://sketchfab.com/ponchoguy) | `dome_tent` |
+| ["Moose skull"](https://sketchfab.com/3d-models/moose-skull-bb5923b5a837425b8de53a4dfe296886) | [Saralmai](https://sketchfab.com/solisti_earl_ahma) | `moose_skull` |
+| ["Mossy Wooden Pallet"](https://sketchfab.com/3d-models/mossy-wooden-pallet-ea155feb0fc54d48a137b48667e412b5) | [T3](https://sketchfab.com/t3r3nc3101) | `pallet_mossy` |
+| ["Oil Drum"](https://sketchfab.com/3d-models/oil-drum-b3ad1d2c0b03440eacacdee8478180ca) | [Heisenberg](https://sketchfab.com/Gertol) | `oil_drum_blue` |
+| ["Old Boat"](https://sketchfab.com/3d-models/old-boat-a9ce4ca0cac14f448c72bb94ad193437) | [donnichols](https://sketchfab.com/donnichols) | `old_rowboat` |
+| ["Old Lantern"](https://sketchfab.com/3d-models/old-lantern-689919de1fb646fcb90d5285a365cbe9) | [Cobernicus](https://sketchfab.com/Cobernicus) | `old_lantern_green` |
+| ["Old Rusted Bucket v3"](https://sketchfab.com/3d-models/old-rusted-bucket-v3-ca0755cc9e2d4dfd920e51b6ca9e1243) | [Coozy](https://sketchfab.com/GameDevNick) | `bucket_old` |
+| ["Old Shovel"](https://sketchfab.com/3d-models/old-shovel-5ea945cb4d9a4bd387fb9d6ed74527f1) | [Oliver Triplett](https://sketchfab.com/OliverTriplett) | `shovel_old` |
+| ["Portable Gas Camping Stove"](https://sketchfab.com/3d-models/portable-gas-camping-stove-4737490cbb4845c48ce6643ac3ddba86) | [Coozy](https://sketchfab.com/GameDevNick) | `gas_camp_stove` |
+| ["Propane Tank"](https://sketchfab.com/3d-models/propane-tank-0b9597d6959343409017ed7c96533f4a) | [CommonSpence](https://sketchfab.com/commonspence) | `propane_pig` |
+| ["Public Use Grill"](https://sketchfab.com/3d-models/public-use-grill-86d2276fbe094e0a9102404ff76da748) | [Methyltheobromine](https://sketchfab.com/Methyltheobromine) | `park_grill` |
+| ["Realism Study; Garbage Can / Trash can"](https://sketchfab.com/3d-models/realism-study-garbage-can-trash-can-f16b7d84113d4cba869412ee95769910) | [Lazaros Inepologlou](https://sketchfab.com/larry_3d) | `garbage_can` |
+| ["Rusty Metal Bucket"](https://sketchfab.com/3d-models/rusty-metal-bucket-eaf96841066648b1aaa00d3d31b84630) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | `bucket_rusty` |
+| ["Rusty Wheelbarrow"](https://sketchfab.com/3d-models/rusty-wheelbarrow-2be2971dbfa742c292bfff11451d5bb8) | [MrM0lten](https://sketchfab.com/MrM0lten) | `wheelbarrow_rusty` |
+| ["Sawhorse free download"](https://sketchfab.com/3d-models/sawhorse-free-download-db0e92694a3a4a478f089affbf64c228) | [blackmanticor](https://sketchfab.com/blackmanticor) | `sawhorse_log` |
+| ["Skull elk"](https://sketchfab.com/3d-models/skull-elk-7a8fb3ce814f46d296ff92f7e775c867) | [Dudosinka](https://sketchfab.com/aveter526) | `elk_skull` |
+| ["Sleeping bag"](https://sketchfab.com/3d-models/sleeping-bag-8098c046310445b6b15c0f1466509e35) | [Tactical_Beard](https://sketchfab.com/Tactical_Beard) | `sleeping_bag` |
+| ["Stack of Wooden Planks / Crafted by jerovdl"](https://sketchfab.com/3d-models/stack-of-wooden-planks-crafted-by-jerovdl-cd90d0faee6b4f9699bdcd7984a52205) | [Jerovdl](https://sketchfab.com/Jerovdl) | `plank_stack` |
+| ["Tarp-Covered Palettes"](https://sketchfab.com/3d-models/tarp-covered-palettes-f0eb9522edf14d94baf9f748f3a2e843) | [dayuchuu](https://sketchfab.com/dayuchuu) | `tarp_pallets` |
+| ["Tent"](https://sketchfab.com/3d-models/tent-9006af5d7af4491dbb573fdddaf8b30b) | [Tactical_Beard](https://sketchfab.com/Tactical_Beard) | `tent_green` |
+| ["Wood Bench Old 3D Scan - Retopo"](https://sketchfab.com/3d-models/wood-bench-old-3d-scan-retopo-d3abaaefbe434c0f9fe2c67ab3d5b710) | [grafi](https://sketchfab.com/zdenkoroman) | `bench_scan` |
+| ["Wooden Kayak & Paddle"](https://sketchfab.com/3d-models/wooden-kayak-paddle-01cc514c5ace410ea4e5710cbfe89bb8) | [Dominik Biały](https://sketchfab.com/crazyyuan) | `wooden_kayak` |
+| ["Wooden Pallet Low-poly"](https://sketchfab.com/3d-models/wooden-pallet-low-poly-2f1abd705d4f4118b4c8d0b275441505) | [MaX3Dd](https://sketchfab.com/MaX3Dd) | `pallet` |
+| ["Wooden Picnic Table - 4096px²"](https://sketchfab.com/3d-models/wooden-picnic-table-4096px2-c7d39c0bcee04553894d0de081d3aa9c) | [Mark Peters](https://sketchfab.com/mark-peters) | `picnic_table` |
+| ["Wooden Sawhorse Trestle - Construction"](https://sketchfab.com/3d-models/wooden-sawhorse-trestle-construction-08cbbc57d6464e0a8e0dbc4b37459dd5) | [zarrarabbas73](https://sketchfab.com/zarrarabbas73) | `sawhorse` |
+
+
 ### Pruneau's, round 10: modelled props and full-resolution scans
 
 The store's props in `public/assets/models/store/` are the CC0 Poly Haven models below, prepared in Blender by
@@ -1103,6 +1254,35 @@ is lettered in those pixel faces), all from the Google Fonts repository
 (github.com/google/fonts): playfairdisplay (Claus Eggers Sorensen, SIL OFL 1.1); playfairdisplaysc (Claus Eggers Sorensen, SIL OFL 1.1); abrilfatface (TypeTogether, SIL OFL 1.1); rye (Nicole Fally, SIL OFL 1.1); sancreek (Vernon Adams, SIL OFL 1.1); ewert (Johan Kallas, Mihkel Virkus, SIL OFL 1.1); vastshadow (Nicole Fally, SIL OFL 1.1); bevan (Vernon Adams, SIL OFL 1.1); alfaslabone (JM Sole, SIL OFL 1.1); graduate (Eduardo Tunni, SIL OFL 1.1); oswald (Vernon Adams, Kalapi Gajjar, Cyreal, SIL OFL 1.1); bebasneue (Dharma Type, SIL OFL 1.1); fjallaone (Sorkin Type, SIL OFL 1.1); archivonarrow (Omnibus-Type, SIL OFL 1.1); robotocondensed (Christian Robertson, SIL OFL 1.1); archivoblack (Omnibus-Type, SIL OFL 1.1); inter (Rasmus Andersson, SIL OFL 1.1); imfellenglish (Igino Marini, SIL OFL 1.1); imfellenglishsc (Igino Marini, SIL OFL 1.1); imfelldwpica (Igino Marini, SIL OFL 1.1); oldstandardtt (Alexey Kryukov, SIL OFL 1.1); crimsontext (Sebastian Kosch, SIL OFL 1.1); cinzel (Natanael Gama, SIL OFL 1.1); yesteryear (Astigmatic, SIL OFL 1.1); lobster (Impallari Type, SIL OFL 1.1); pacifico (Vernon Adams, Jacques Le Bailly, SIL OFL 1.1); greatvibes (TypeSETit, SIL OFL 1.1); kaushanscript (Impallari Type, SIL OFL 1.1); courierprime (Alan Dague-Greene, SIL OFL 1.1); specialelite (Astigmatic, Apache 2.0); stardosstencil (Vernon Adams, SIL OFL 1.1); blackopsone (James Grieshaber, Eben Sorkin, SIL OFL 1.1); permanentmarker (Font Diner, Apache 2.0); caveat (Impallari Type, SIL OFL 1.1); limelight (Nicole Fally, SIL OFL 1.1); patuaone (LatinoType, SIL OFL 1.1); arvo (Anton Koovit, SIL OFL 1.1); sharetechmono (Carrois Apostrophe, SIL OFL 1.1).
 
 
+### The snack displays (round 12: `public/assets/textures/packaging/snack_*.jpg`, `src/places/packaging/snacks.ts`) <!-- r12-snacks -->
+
+Five snacks and their store displays, drawn by `src/places/packaging/tools/make_snacks.py` (designs in `snacks.py`,
+print engine `snackkit.py`, sources in `sources.json`) on their own 4096 atlas, lettered in real typefaces (no pixel
+type). Brands, makers, addresses, phone numbers and barcodes are invented: Croustilles du Brûlé (Gumberoo chips),
+Chocolaterie Grosnez (Sasquatch bar), Fumoir Gagnon & Fils (Hodag pepperoni stick), Confiserie Boréale (Larmes de
+Squonk / Squonk Tears), Breuvages du Lac-des-Brumes (Brumes maple cream soda). The mascots are the game's own cryptids
+in public-domain pictures of them.
+
+| used on | source | author, date | licence |
+|---|---|---|---|
+| Gumberoo chips (bag, rack header) | [The Gumberoo, in *Fearsome Creatures of the Lumberwoods*](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois (ill.), William T. Cox, 1910 | Public domain (published 1910, US; archive.org NOT_IN_COPYRIGHT) |
+| Hodag pepperoni stick and tray | [The Hodag, same book](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois, 1910 | Public domain |
+| Squonk Tears box and tray | [The Squonk, same book](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois, 1910 | Public domain |
+| Gumberoo chips (the chips) | [Potato-Chips.jpg](https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg) | Evan-Amos, 2010 | Public domain (released by the author) |
+| Sasquatch bar crest, tray | [Shield with Greyhound Held by Wild Man](https://www.metmuseum.org/art/collection/search/336194) | Martin Schongauer, 1470-91 | CC0 (The Met Open Access) |
+| Sasquatch bar (back) | [Gathering sap in a maple sugar camp](https://www.loc.gov/item/2016805916/) | Detroit Publishing Co., c. 1900-1910 | Public domain (Library of Congress, no known restrictions) |
+| Brumes soda can | [Lair of the Sea Serpent](https://www.metmuseum.org/art/collection/search/13065) | Elihu Vedder, ca. 1899 | CC0 (The Met Open Access) |
+| Squonk Tears (the blueberries) | Black Bird with Blueberries and Apricots (the berry sprig only), Cooper Hewitt, Smithsonian Design Museum (Smithsonian Open Access CHSDM-A8BDB705CA022-000001) | anonymous, ca. 1800-1830 | CC0 (Smithsonian Open Access) |
+| Squonk Tears (top flap) | [Highbush Blueberry (Vaccinium corymbosum)](https://www.si.edu/object/saam_1970.355.566) | Mary Vaux Walcott, 1922 | CC0 (Smithsonian Open Access) |
+
+Typefaces (Google Fonts repository, github.com/google/fonts, used unmodified to rasterise the atlas): Shrikhand
+(Jonny Pinhorn, SIL OFL 1.1); Barlow Condensed (Jeremy Tribby, SIL OFL 1.1); Yellowtail (Astigmatic, Apache 2.0);
+Fraunces and Fraunces Italic (Undercase Type, SIL OFL 1.1); Ultra (Astigmatic, Apache 2.0); Smokum (Astigmatic,
+Apache 2.0); Mochiy Pop One (Fontworks Inc., SIL OFL 1.1); Chewy (Sideshow, Apache 2.0); Bungee and Bungee Inline
+(David Jonathan Ross, SIL OFL 1.1); Libre Franklin (Impallari Type, SIL OFL 1.1, the Nutrition Facts tables);
+Lobster (Impallari Type, SIL OFL 1.1); Share Tech Mono (Carrois Apostrophe, SIL OFL 1.1, sampled into the ink-jet
+dot codes).
+
 ### Photoscans and scanned PBR in the store (round 7 photoreal pass)
 
 Scans are decimated, scaled to real size and re-exported by `src/places/packaging/tools/scans_blender.py`
@@ -1346,3 +1526,33 @@ Photographs on the blind box and the display card (`tools/blender/toys/bobblers/
 | Algonquin Provincial Park, Ontario: canoes on the shore | W. Bayer | [Flickr 23946188588](https://www.flickr.com/photos/76319087@N08/23946188588) | CC0 1.0 |
 
 The barcode on the box is a valid EAN-13 of a made-up maker number. "Pruneau Novelty Co." is a made-up maker.
+
+### Round 12: FEARSOME CRITTERS, BUSHED BOBBLERS series 2 (`critters.glb`, `src/game/blindbox/critters.ts`) <!-- r12-toys2 -->
+
+Ten faceted vinyl figures of the game's cryptids (the Hodag, the Squonk, the Agropelter, the Teakettler, the Snow Wasset,
+the Hoop Snake, the Axehandle Hound, the Sidehill Gouger, Nessie of Lac des Brumes and the glow-in-the-dark Hidebehind),
+modelled and hand-painted in code for this game (`tools/blender/toys/critters/critter.py`, the copied Gacha Garage toy
+library in `tools/blender/toys/lib`), with their blind box, foil bag, display stand and header card
+(`packaging2.py`, `title.py`, `assemble2.py`). The creatures come from North American logging-camp folklore (William T.
+Cox, *Fearsome Creatures of the Lumberwoods*, 1910, public domain); the designs are our own.
+
+Typefaces (every letter on the toys, the box, the stand and the card is set in these; no pixel fonts):
+
+| Typeface | Designer | Source | Licence |
+|---|---|---|---|
+| Ultra (`tools/blender/toys/critters/fonts/Ultra-Regular.ttf`: the 3D title, the display lines, the price) | Astigmatic (Brian J. Bonislawsky) | [Google Fonts](https://github.com/google/fonts/tree/main/apache/ultra) | Apache 2.0 (`fonts/LICENSE-ultra.txt`) |
+| Alfa Slab One (the badges) | JM Solé | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | SIL OFL 1.1 (`fonts/OFL-alfaslabone.txt`) |
+| Barlow Condensed (the plinth names, callouts, tabs, checklist) | Jeremy Tribby | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) | SIL OFL 1.1 (`fonts/OFL-barlowcondensed.txt`) |
+| Barlow (small print, barcode digits) | Jeremy Tribby | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlow) | SIL OFL 1.1 (`fonts/OFL-barlow.txt`) |
+
+Photographs on the box, the stand's apron and the header card (`tools/blender/toys/critters/photos`, graded
+day-for-night in `packaging2.py`: the moon, the stars, the mist and the fireflies are drawn):
+
+| Photo | Author | Source | Licence |
+|---|---|---|---|
+| Algonquin Provincial Park, Ontario: the spruce shore of Lake Jake (`algonquin_jake_shore.jpg`) | W. Bayer | [Flickr 37089306064](https://www.flickr.com/photos/76319087@N08/37089306064) | CC0 1.0 |
+| Algonquin Provincial Park, Ontario: Lake Jake at dusk (`algonquin_jake_dusk.jpg`) | W. Bayer | [Flickr 23946188898](https://www.flickr.com/photos/76319087@N08/23946188898) | CC0 1.0 |
+| Algonquin, Ontario: clouds over Doe Lake (`algonquin_doe_clouds.jpg`) | W. Bayer | [Flickr 37775817622](https://www.flickr.com/photos/76319087@N08/37775817622) | CC0 1.0 |
+| Algonquin Provincial Park, Ontario: lily pads on Lake Jake (`algonquin_jake_lilies.jpg`) | W. Bayer | [Flickr 23946186718](https://www.flickr.com/photos/76319087@N08/23946186718) | CC0 1.0 |
+
+The barcode is a valid EAN-13 of a made-up maker number; "Pruneau Novelty Co." is a made-up maker.

@@ -10,7 +10,6 @@ import { audio } from '../../audio/audio';
 import { hud } from '../../ui/hud';
 import { registerInteractable } from '../../game/interact';
 import { Site, sign, bench, post, V, part, fence } from './kit';
-import { fit } from './sites';
 import * as T from './things';
 
 type G = any;
@@ -109,26 +108,19 @@ export function launch(g: G, rings: Rings): Launch {
   bench(s, 6.5, -5.5, Math.PI + 0.3, 1.6);
   // the moorings for the rowboat (on the outer side of the dock)
   const mooring = s.w(DX + 2.2, y, 8);
-  // signs: the launch, the warnings, the legend
-  sign(s, { x: -5.0, z: -12, y: 1.6, w: 2.8, h: 1.1, posts: 2, ry: Math.PI - 0.35, board: 'r_signbrown', ppm: 64, spec: { border: 3, lines: [fit('LAC DES BRUMES', 'big', 170, 2, { y: 18 }), { text: 'BOAT LAUNCH  -  DESCENTE', face: 'label', y: 40 }, { text: 'NO MOTORS OVER 10 HP', face: 'small', y: 56 }], icons: [{ kind: 'boat', x: 6, y: 47, s: 2 }, { kind: 'fish', x: 156, y: 47, s: 2 }] } });
-  sign(s, { x: 2.6, z: -3.5, y: 1.4, w: 1.35, h: 1.0, posts: 1, ry: Math.PI + 0.3, board: 'r_yellow', ppm: 72, spec: { ink: '#1a1410', border: 2, lines: [{ text: 'DANGER', face: 'big', y: 13 }, { text: 'DEEP COLD WATER', face: 'label', y: 30 }, { text: 'NO SWIMMING', face: 'label', y: 42 }, { text: 'BAIGNADE INTERDITE', face: 'small', y: 54 }] } });
+  // r12-fonts: the launch's signs are cut (signs back to the few a place needs); its kiosk stays, plain, with the
+  // legend and the sightings on paper (read them) and real printed flyers tacked round them
+  const LR = Math.PI / 2 + 0.5, ky = s.gy(-4.3, -7.5) + 1.55;
   sign(s, {
-    x: -4.3, z: -7.5, ry: Math.PI / 2 + 0.5, y: 1.55, w: 2.6, h: 1.8, posts: 2, roof: true, board: 'r_signgreen', ppm: 72, spec: {
-      ink: '#f0ebe0', border: 3, lines: [
-        fit('THE NESSIE OF LAC DES BRUMES', 'label', 170, 1, { y: 10 }),
-        { text: 'First seen 1871 by a survey', face: 'small', y: 26, align: 'left', x: 54 },
-        { text: 'crew: "a neck like a stovepipe,', face: 'small', y: 34, align: 'left', x: 54 },
-        { text: 'a head like a horse, black,', face: 'small', y: 42, align: 'left', x: 54 },
-        { text: 'and wet." Seen most in fog,', face: 'small', y: 50, align: 'left', x: 54 },
-        { text: 'at dawn and at dusk.', face: 'small', y: 58, align: 'left', x: 54 },
-        { text: 'Seen: 1871 1912 1938 1958 1977 1987 1994 2003', face: 'small', y: 74 },
-        fit('DO NOT APPROACH. DO NOT FEED.', 'label', 176, 1, { y: 88 }),
-        { text: 'Stare too long and she dives.', face: 'small', y: 101 },
-        { text: 'Report sightings at the Ranger Station.', face: 'small', y: 114, color: '#e8c25a' },
-      ], icons: [{ kind: 'nessie', x: 10, y: 22, s: 4, color: '#e8c25a' }],
-    },
+    x: -4.3, z: -7.5, ry: LR, y: 1.55, w: 2.6, h: 1.8, posts: 2, roof: true, board: 'r_signgreen',
+    prints: [{ key: 'fl_derby', x: 0.25, y: 0.25, w: 0.3, rz: -0.02 }, { key: 'fl_icefish', x: 0.82, y: 0.2, w: 0.3, rz: 0.03 },
+      { key: 'fl_lumber', x: -0.6, y: -0.35, w: 0.28, rz: 0.02 }, { key: 'fl_card2', x: 0.2, y: -0.4, w: 0.12, rz: -0.05 }],
   });
-  { const LR = Math.PI / 2 + 0.5, [px, pz] = s.sub(-4.3, -7.5, LR, 0.9, 0.05); T.pin(s, g, px, s.gy(-4.3, -7.5) + 0.75, pz, LR, 'nessie'); }
+  { const [nx, nz] = s.sub(-4.3, -7.5, LR, -0.85, 0.075);
+    T.note(s, g, nx, ky + 0.32, nz, LR, 'THE BEAST OF THE LAKE', ['First seen 1871:', '"a neck like a stovepipe,', 'a head like a horse."', 'Fog, dawn and dusk.', 'DO NOT APPROACH.'], { color: '#f0ebe0' }); }
+  { const [nx, nz] = s.sub(-4.3, -7.5, LR, -0.4, 0.075);
+    T.note(s, g, nx, ky + 0.28, nz, LR, 'SIGHTINGS', ['1871 · 1912 · 1938', '1958 · 1977 · 1987', '1994 · 2003', 'Report them at the', 'Ranger Station.'], { color: '#f4e9a8', hand: true }); }
+  { const [px, pz] = s.sub(-4.3, -7.5, LR, 0.9, 0.05); T.pin(s, g, px, s.gy(-4.3, -7.5) + 0.75, pz, LR, 'nessie'); }
   return { site: s, mooring, mooringRot: s.rot, dockEnd: s.w(DX, DY, D1) };
 }
 
@@ -172,16 +164,8 @@ export function lookout(g: G, scope: (eye: THREE.Vector3, yaw: number) => void):
       scope(eye, s.rot);
     },
   });
-  // the interpretive board and a bench
-  sign(s, {
-    x: -1.2, z: 3.2, y: DY + 0.9, w: 1.4, h: 0.8, posts: 0, ry: Math.PI + 0.0, board: 'r_signbrown', ppm: 90, spec: {
-      border: 2, lines: [{ text: 'LAC DES BRUMES', face: 'label', y: 8 }, { text: '4.1 km long, 46 m deep', face: 'small', y: 20 }, { text: 'Lake trout, pike, perch', face: 'small', y: 30 }, { text: 'Common loon nests: May', face: 'small', y: 40 }, { text: 'Mist: most mornings', face: 'small', y: 50 }, { text: 'Nessie: ask Hollis', face: 'small', y: 60, color: '#f4e9a8' }],
-      icons: [{ kind: 'binoc', x: 104, y: 50, s: 1 }],
-    },
-  });
-  s.at(-1.2, DY, 3.2); s.ms.box('r_logs', 0, 0.45, 0.05, 0.08, 0.9, 0.08);
+  // a bench (r12-fonts: the interpretive board and the LOOKOUT sign are cut)
   bench(s, -0.8, -2.2, 0, 1.8);
-  sign(s, { x: 0, z: -3.0, y: 1.4, w: 1.6, h: 0.62, posts: 2, ry: Math.PI, board: 'r_signbrown', ppm: 80, spec: { border: 2, lines: [fit('LOOKOUT', 'label', 110, 2, { y: 17 }), { text: 'BELVÉDÈRE', face: 'label', y: 37 }], icons: [{ kind: 'binoc', x: 8, y: 30, s: 1 }] } });
   fence(s, [[s.w(-2.1, 0, -0.6).x, s.w(-2.1, 0, -0.6).z], [s.w(-5, 0, -1).x, s.w(-5, 0, -1).z]], { rails: 2 });
   return { site: s, eye, dir: rot };
 }

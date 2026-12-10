@@ -16,15 +16,15 @@ OUT = os.path.join(ROOT, 'games', 'bushed', 'public', 'assets', 'textures', 'bld
 # game name -> (source, size, post)   source: 'ph:<id>' Poly Haven, 'acg:<id>' ambientCG
 SETS = {
     'paint': ('acg:PaintedWood004', 1024, 'whiten'),     # painted clapboard / trim / sash base (tinted per building)
-    'shingle': ('ph:grey_roof_01', 1024, None),           # asphalt shingles
+    'shingle': ('ph:grey_roof_01', 1024, 'lift'),           # asphalt shingles
     'shake': ('ph:roof_09', 1024, None),                  # cedar shakes
     'corr': ('ph:corrugated_iron', 1024, None),           # galvanised corrugated steel
     'corr_rust': ('ph:rusty_corrugated_iron', 1024, None),
     'log': ('ph:rough_wood', 1024, None),                 # peeled, weathered logs (grain along v)
-    'endgrain': ('acg:TreeEnd005', 512, None),
+    'endgrain': ('acg:TreeEnd005', 512, 'lift'),
     'block': ('ph:concrete_block_wall', 1024, 'lift'),      # concrete masonry units
     'concrete': ('ph:concrete_floor_02', 1024, 'lift'),     # poured foundations, slabs, steps
-    'stone': ('ph:stacked_stone_wall', 1024, None),       # fieldstone footings and chimneys
+    'stone': ('ph:old_stone_wall', 1024, None),       # fieldstone footings and chimneys
     'brick': ('ph:brick_wall_02', 1024, None),
     'deck': ('ph:wood_planks_grey', 1024, None),          # porch decks and stairs (weathered grey)
     'board': ('ph:weathered_planks', 1024, None),         # rough board-and-batten (outhouse, sheds)
@@ -73,9 +73,13 @@ def load(src):
 def whiten(im):
     """a painted surface to a near-white paint base: keep the wear and grain as value, drop the hue"""
     g = ImageOps.grayscale(im)
+    # high-pass: keep the grain and small chips, drop the big blotches (they read as dirt on a whole wall)
+    from PIL import ImageFilter, ImageChops
+    low = g.filter(ImageFilter.GaussianBlur(24))
+    g = ImageChops.add(ImageChops.subtract(g, low, 1, 128), Image.new('L', g.size, 0))
     g = ImageOps.autocontrast(g, cutoff=1)
     # lift: paint is light, worn spots stay a little darker
-    g = g.point(lambda v: int(188 + v * 0.26))
+    g = g.point(lambda v: int(196 + v * 0.22))
     return Image.merge('RGB', (g, g, g))
 
 
@@ -101,7 +105,7 @@ def main():
             if key == 'd' and post == 'whiten':
                 im = whiten(im)
             if key == 'd' and post == 'lift':
-                im = lift(im, 150 if name != 'metal' else 165)
+                im = lift(im, {'metal': 165, 'shingle': 100, 'endgrain': 118}.get(name, 150), 0.6 if name == 'shingle' else 0.35)
             im.save(os.path.join(OUT, f'{name}_{key}.jpg'), quality=86, optimize=True)
         credits[name] = {'source': 'Poly Haven' if kind == 'ph' else 'ambientCG', 'id': asset, 'licence': 'CC0',
                          'url': f'https://polyhaven.com/a/{asset}' if kind == 'ph' else f'https://ambientcg.com/view?id={asset}'}

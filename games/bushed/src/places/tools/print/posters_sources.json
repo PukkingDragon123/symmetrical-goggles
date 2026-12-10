@@ -368,5 +368,165 @@
   "image": "https://ambientcg.com/get?file=Cardboard004_1K-JPG.zip",
   "licence": "CC0 1.0",
   "source": "ambientCG"
+ },
+ "wpa_seeamerica": {
+  "file": "loc/wpa_seeamerica.jpg",
+  "title": "See America. Visit the national parks",
+  "author": "WPA Federal Art Project",
+  "date": "[between 1936 and 1939]",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/cph/3b40000/3b48000/3b48700/3b48733v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "wpa_yellowstone": {
+  "file": "loc/wpa_yellowstone.jpg",
+  "title": "Yellowstone National Park, Ranger Naturalist Service",
+  "author": "WPA Federal Art Project (C. Don Powell)",
+  "date": "[1938]",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/ppmsca/13300/13399v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_bingo": {
+  "file": "loc/fsa_bingo.jpg",
+  "title": "Bingo game. Las Vegas, Nevada",
+  "author": "Arthur Rothstein (FSA)",
+  "date": "1940",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19700/8b19734v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_dance": {
+  "file": "loc/fsa_dance.jpg",
+  "title": "Square dance, Skyline Farms, Alabama",
+  "author": "Ben Shahn (FSA)",
+  "date": "1937",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a17000/8a17100/8a17195v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_dance_c": {
+  "file": "loc/fsa_dance_c.jpg",
+  "title": "Scene at square dance, McIntosh County, Oklahoma",
+  "author": "Russell Lee (FSA), colour",
+  "date": "1939",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsac/1a34000/1a34000/1a34093v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_icefish": {
+  "file": "loc/fsa_icefish.jpg",
+  "title": "Ice fishing on Georgetown Lake, Granite County, Montana",
+  "author": "Russell Lee (FSA/OWI)",
+  "date": "1942",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8c21000/8c21600/8c21619v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_lumberjack": {
+  "file": "loc/fsa_lumberjack.jpg",
+  "title": "Lumberjack, Minnesota",
+  "author": "Russell Lee (FSA)",
+  "date": "1939",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a04000/8a04500/8a04595v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_deerhunter": {
+  "file": "loc/fsa_deerhunter.jpg",
+  "title": "Deer hunter. Huntingdon County, Pennsylvania",
+  "author": "Ben Shahn (FSA)",
+  "date": "1937",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b16000/8b16800/8b16881v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_deerheads": {
+  "file": "loc/fsa_deerheads.jpg",
+  "title": "Heads of deer shot by hunters. Mason, Texas",
+  "author": "Russell Lee (FSA)",
+  "date": "1939",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23600/8b23696v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_carnival": {
+  "file": "loc/fsa_carnival.jpg",
+  "title": "Snow carnival, Lancaster, New Hampshire",
+  "author": "Arthur Rothstein (FSA)",
+  "date": "1936",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a07000/8a07800/8a07873v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_carnival2": {
+  "file": "loc/fsa_carnival2.jpg",
+  "title": "Snow carnival, Lancaster, New Hampshire",
+  "author": "Arthur Rothstein (FSA)",
+  "date": "1936",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b26000/8b26800/8b26884v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_snowshoe": {
+  "file": "loc/fsa_snowshoe.jpg",
+  "title": "Son of Walter Gaylord putting on snowshoes before going to gather sap, Vermont",
+  "author": "Jack Delano (FSA)",
+  "date": "1940",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8a42000/8a42500/8a42540v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "fsa_truck": {
+  "file": "loc/fsa_truck.jpg",
+  "title": "Dugout home of the Caudills, with the pickup truck, Pie Town, New Mexico",
+  "author": "Russell Lee (FSA)",
+  "date": "1940",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b25000/8b25200/8b25223v.jpg",
+  "licence": "Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "det_bass": {
+  "file": "loc/det_bass.jpg",
+  "title": "Lake Gogebic, Mich., black bass fishing",
+  "author": "Detroit Publishing Co.",
+  "date": "[1898]",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/det/4a00000/4a04000/4a04100/4a04182v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "det_gogebic": {
+  "file": "loc/det_gogebic.jpg",
+  "title": "Lake Gogebic, Mich.",
+  "author": "Detroit Publishing Co.",
+  "date": "[1898]",
+  "page": "https://www.loc.gov/pictures/",
+  "image": "https://tile.loc.gov/storage-services/service/pnp/det/4a30000/4a32000/4a32900/4a32934v.jpg",
+  "licence": "Public domain; LoC: \"No known restrictions on publication.\"",
+  "source": "Library of Congress, Prints & Photographs Division"
+ },
+ "nga_loon": {
+  "file": "commons/nga_loon.jpg",
+  "title": "Great Northern Diver or Loon (Birds of America, plate 306)",
+  "author": "Robert Havell after John James Audubon",
+  "date": "1836",
+  "page": "https://commons.wikimedia.org/wiki/File:Robert_Havell_after_John_James_Audubon,_Great_Northern_Diver_or_Loon,_1836,_NGA_32447.jpg",
+  "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Robert_Havell_after_John_James_Audubon%2C_Great_Northern_Diver_or_Loon%2C_1836%2C_NGA_32447.jpg/1280px-Robert_Havell_after_John_James_Audubon%2C_Great_Northern_Diver_or_Loon%2C_1836%2C_NGA_32447.jpg",
+  "licence": "CC0 1.0 (National Gallery of Art, Washington, open access; the print is public domain)",
+  "source": "National Gallery of Art via Wikimedia Commons"
  }
 }

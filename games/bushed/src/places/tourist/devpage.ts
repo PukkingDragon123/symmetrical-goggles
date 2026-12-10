@@ -14,6 +14,7 @@ import { heightAt, SPOTS } from '../../world/layout';
 import type { Place } from '../kit';
 import { loadTourist, spots } from './assets';
 import { BobbleShop } from '../../game/blindbox';
+import { CritterShop } from '../../game/blindbox/critters'; // r12-toys2
 
 const q = new URLSearchParams(location.search);
 const W = window as unknown as Record<string, unknown> & { __errors: string[] };
@@ -65,7 +66,7 @@ async function main(): Promise<void> {
   scene.add(st.group);
   scene.add(groundPatch(SPOTS.store.x, SPOTS.store.z, 60, 1));
   st.group.traverse((o) => { o.userData.game = { hour }; });
-  await Promise.all(['annex', 'bigfoot_statue', 'exhibits', 'souvenirs', 'bobble', 'museum2', 'shop2'].map((n) => loadTourist(n)));
+  await Promise.all(['annex', 'bigfoot_statue', 'exhibits', 'souvenirs', 'bobble', 'museum2', 'shop2', 'critters'].map((n) => loadTourist(n).catch(() => new THREE.Group()))); // r12-toys2: + critters
   let shop: BobbleShop | null = null;
   W.__shoot = async (v: Shot) => {
     hour = v.hour;
@@ -89,6 +90,13 @@ async function main(): Promise<void> {
     }
     const from = camera.position.clone().add(new THREE.Vector3(0, -0.6, 0).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(0.8)));
     shop.openAt(from);
+  };
+  // r12-toys2: window.__open2() opens a FEARSOME CRITTERS box the same way
+  let shop2: CritterShop | null = null;
+  W.__open2 = async () => {
+    if (!shop2) shop2 = new CritterShop(fake as never, new THREE.Group(), await loadTourist('critters'), new THREE.Vector3(), 0);
+    const from = camera.position.clone().add(new THREE.Vector3(0, -0.6, 0).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(0.8)));
+    shop2.openAt(from);
   };
   W.__hide = (h: boolean) => { const t = scene.getObjectByName('tourist'); if (t) t.visible = !h; };
   setTimeout(() => { W.__ready = true; }, 1500);

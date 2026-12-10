@@ -91,7 +91,7 @@ export class Phone {
     this.tex = new THREE.CanvasTexture(this.canvas);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.anisotropy = 4;
-    // r9-story: pixel art: the screen's words in Alagard (was Fredoka), its texels nearest
+    // r12-fonts: the screen's words in real type (Inter), smooth
     this.tex.magFilter = THREE.LinearFilter; this.tex.minFilter = THREE.LinearMipmapLinearFilter; // r12-fonts: smooth
     if (!game.photos || !game.photos.length) game.photos = loadPhotos();
     const self = this;

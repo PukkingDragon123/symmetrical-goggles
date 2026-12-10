@@ -19,7 +19,20 @@ import { loadTex } from '../gfx/tex';
 import { defineMat, hasMat, Mesher, V, boxAt } from './kit';
 import { POSTER_RECTS, POSTER_SIZES, POSTER_ATLASES, POSTER_ATLAS_OF } from './poster_rects';
 
-export const POSTER_KEYS = Object.keys(POSTER_RECTS);
+/**
+ * r12-fonts: signs cut back to the few a real place has and the player needs (owner, round 12: "remove almost all
+ * signs"). These lettered signs stay out of the world wherever a place still asks for them: posterCard / posterAt /
+ * signBoard draw nothing and return [0, 0]. Kept: the store's name board (sg_store), the trail map (tc_map), and
+ * every poster, flyer, calendar, clipping and note (posters are not signs).
+ */
+export const CUT_SIGNS = new Set(['tc_sign', 'sg_jobboard', 'sg_bait', 'sg_bait_wide', 'sg_logs', 'sg_ice', 'sg_phone', 'sg_mail', 'sg_post',
+  'sg_pump', 'sg_wormcard', 'sg_camp_rules', 'sg_forge', 'st_kettle']);
+/** r12-fonts: where a cut sign's board stays (on its posts), flyers are pinned to it instead: [key, x, y, w, tilt] */
+const CUT_SUBST: Record<string, [string, number, number, number, number][]> = {
+  sg_camp_rules: [['fl_bingo', -0.15, 0.13, 0.22, 0.03], ['fl_derby', 0.14, 0.06, 0.23, -0.04], ['fl_card1', -0.17, -0.25, 0.12, 0.06]],
+  sg_logs: [['fl_moose', 0.18, 0, 0.2, -0.03], ['fl_card2', -0.18, 0.03, 0.15, 0.05], ['fl_puppies', -0.0, -0.01, 0.17, 0.02]],
+};
+export const POSTER_KEYS = Object.keys(POSTER_RECTS).filter((k) => !CUT_SIGNS.has(k));
 export const posterSize = (k: string): [number, number] => {
   const s = POSTER_SIZES[k];
   if (!s) throw new Error(`no poster ${k}`);
@@ -39,13 +52,13 @@ let done = false;
 export function ensurePosterMats(): void {
   if (done && hasMat('poster')) return;
   done = true;
-  const t = loadTex('places/posters.webp', { repeat: false, aniso: 16, nearest: true }); // r11-fonts: the captions' pixel type stays hard up close
+  const t = loadTex('places/posters.webp', { repeat: false, aniso: 16 }); // r12-fonts: real type, smooth (linear, mipmapped)
   t.userData.keepSmooth = true; // full-resolution print: never crunched
   // matte paper: no gloss, no glare; alpha-tested torn corners, lost tabs and scissor cuts
   defineMat('poster', new THREE.MeshStandardMaterial({ name: 'place_poster', map: t, roughness: 0.93, metalness: 0, alphaTest: 0.5 }));
   defineMat('poster_ds', new THREE.MeshStandardMaterial({ name: 'place_poster_ds', map: t, roughness: 0.93, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide }));
   // the signs atlas: painted and routed boards, cardboard and notes (matte), porcelain enamel (fired glaze: glossy)
-  const s = loadTex('places/signs.webp', { repeat: false, aniso: 16, nearest: true }); // r11-fonts: pixel lettering, magnified nearest (mipmapped far)
+  const s = loadTex('places/signs.webp', { repeat: false, aniso: 16 }); // r12-fonts: real type, smooth
   s.userData.keepSmooth = true;
   defineMat('sign_print', new THREE.MeshStandardMaterial({ name: 'place_sign_print', map: s, roughness: 0.82, metalness: 0, alphaTest: 0.5 }));
   defineMat('sign_print_ds', new THREE.MeshStandardMaterial({ name: 'place_sign_print_ds', map: s, roughness: 0.82, metalness: 0, alphaTest: 0.5, side: THREE.DoubleSide }));
@@ -83,6 +96,10 @@ export interface PosterOpts {
 
 /** a hung sheet: a subdivided card with a lifted corner and a little waviness, facing +Z, back at z = 0 */
 export function posterCard(ms: Mesher, key: string, o: PosterOpts = {}): [number, number] {
+  if (CUT_SIGNS.has(key) || !POSTER_RECTS[key]) { // r12-fonts: a cut sign (or one no longer baked): nothing, or flyers on its board
+    for (const [k, x, y, w, rz] of CUT_SUBST[key] ?? []) if (POSTER_RECTS[k]) { ms.pushT(x, y, 0.001, 0, 0, rz); posterCard(ms, k, { w, curl: 0.25, corner: rz < 0 ? 'bl' : 'br', wave: 0.4 }); ms.pop(); }
+    return [0, 0];
+  }
   ensurePosterMats();
   const [w0, h0] = posterSize(key);
   const w = o.w ?? w0, h = w * (h0 / w0);
@@ -155,6 +172,7 @@ export function framedPrint(ms: Mesher, key: string, o: { w?: number; matW?: num
  * face at z = depth (+0.5 mm), facing +Z. Returns [w, h].
  */
 export function signBoard(ms: Mesher, key: string, o: { w?: number; depth?: number; edge?: string; mat?: string } = {}): [number, number] {
+  if (CUT_SIGNS.has(key) || !POSTER_RECTS[key]) return [0, 0]; // r12-fonts: a cut sign draws nothing, board and all
   ensurePosterMats();
   const [w0, h0] = posterSize(key);
   const w = o.w ?? w0, h = w * (h0 / w0), d = o.depth ?? 0.025;

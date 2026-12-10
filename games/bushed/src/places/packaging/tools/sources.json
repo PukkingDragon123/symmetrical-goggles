@@ -149,7 +149,8 @@
   "lobster": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/Lobster-Regular.ttf",
    "author": "Impallari Type",
-   "licence": "SIL OFL 1.1"
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (Brumes soda)"
   },
   "pacifico": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf",
@@ -215,6 +216,108 @@
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/sharetechmono/ShareTechMono-Regular.ttf",
    "author": "Carrois Apostrophe",
    "licence": "SIL OFL 1.1"
+  },
+  "shrikhand": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/shrikhand/Shrikhand-Regular.ttf",
+   "author": "Jonny Pinhorn",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "barlow_c": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
+   "author": "Jeremy Tribby",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "barlow_cm": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Medium.ttf",
+   "author": "Jeremy Tribby",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "barlow_cs": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf",
+   "author": "Jeremy Tribby",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "barlow_cb": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
+   "author": "Jeremy Tribby",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "barlow_cx": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf",
+   "author": "Jeremy Tribby",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "barlow_ck": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Black.ttf",
+   "author": "Jeremy Tribby",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "yellowtail": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/apache/yellowtail/Yellowtail-Regular.ttf",
+   "author": "Astigmatic",
+   "licence": "Apache 2.0",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "fraunces": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf",
+   "author": "Undercase Type (Phaedra Charles, Flavia Zimbardi)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "fraunces_i": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces-Italic%5BSOFT,WONK,opsz,wght%5D.ttf",
+   "author": "Undercase Type (Phaedra Charles, Flavia Zimbardi)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "ultra": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/apache/ultra/Ultra-Regular.ttf",
+   "author": "Astigmatic",
+   "licence": "Apache 2.0",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "smokum": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/apache/smokum/Smokum-Regular.ttf",
+   "author": "Astigmatic",
+   "licence": "Apache 2.0",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "mochiy": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mochiypopone/MochiyPopOne-Regular.ttf",
+   "author": "Fontworks Inc.",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "chewy": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/apache/chewy/Chewy-Regular.ttf",
+   "author": "Sideshow",
+   "licence": "Apache 2.0",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "bungee": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/Bungee-Regular.ttf",
+   "author": "David Jonathan Ross",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "bungee_inline": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungeeinline/BungeeInline-Regular.ttf",
+   "author": "David Jonathan Ross",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
+  },
+  "franklin": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/librefranklin/LibreFranklin%5Bwght%5D.ttf",
+   "author": "Impallari Type",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks (snack_2k atlas)"
   }
  },
  "images": {
@@ -466,6 +569,143 @@
    "page": "https://polyhaven.com/a/hessian_230",
    "licence": "CC0 (Poly Haven)",
    "used": "coal sack"
+  },
+  "snk_gumberoo": {
+   "url": "https://archive.org/download/fearsomecreatur00coxgoog/page/n15.jpg",
+   "title": "The Gumberoo",
+   "author": "Coert Du Bois (illustrator), in William T. Cox, Fearsome Creatures of the Lumberwoods",
+   "date": "1910",
+   "page": "https://archive.org/details/fearsomecreatur00coxgoog",
+   "licence": "Public domain (published 1910 in the United States; archive.org: NOT_IN_COPYRIGHT)",
+   "rot": -90,
+   "crop": [
+    0.19,
+    0.08,
+    0.87,
+    0.83
+   ],
+   "used": "r12 Gumberoo Tout Garni chips (mascot, back panel story)"
+  },
+  "snk_hodag": {
+   "url": "https://archive.org/download/fearsomecreatur00coxgoog/page/n33.jpg",
+   "title": "The Hodag",
+   "author": "Coert Du Bois (illustrator), in William T. Cox, Fearsome Creatures of the Lumberwoods",
+   "date": "1910",
+   "page": "https://archive.org/details/fearsomecreatur00coxgoog",
+   "licence": "Public domain (published 1910 in the United States; archive.org: NOT_IN_COPYRIGHT)",
+   "rot": -90,
+   "crop": [
+    0.19,
+    0.1,
+    0.86,
+    0.86
+   ],
+   "used": "r12 Hodag smoked meat sticks and their counter box"
+  },
+  "snk_squonk": {
+   "url": "https://archive.org/download/fearsomecreatur00coxgoog/page/n35.jpg",
+   "title": "The Squonk",
+   "author": "Coert Du Bois (illustrator), in William T. Cox, Fearsome Creatures of the Lumberwoods",
+   "date": "1910",
+   "page": "https://archive.org/details/fearsomecreatur00coxgoog",
+   "licence": "Public domain (published 1910 in the United States; archive.org: NOT_IN_COPYRIGHT)",
+   "crop": [
+    0.1,
+    0.25,
+    0.88,
+    0.6
+   ],
+   "used": "r12 Larmes de Squonk / Squonk Tears candy box"
+  },
+  "snk_wildman": {
+   "url": "https://images.metmuseum.org/CRDImages/dp/original/DP-29035-001.jpg",
+   "title": "Shield with Greyhound Held by Wild Man",
+   "author": "Martin Schongauer",
+   "date": "1470-1491",
+   "page": "https://www.metmuseum.org/art/collection/search/336194",
+   "licence": "CC0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "used": "r12 Sasquatch chocolate bar (the crest)"
+  },
+  "snk_vedder": {
+   "url": "https://images.metmuseum.org/CRDImages/ad/original/ap1976.106.1.jpg",
+   "title": "Lair of the Sea Serpent",
+   "author": "Elihu Vedder",
+   "date": "ca. 1899",
+   "page": "https://www.metmuseum.org/art/collection/search/13065",
+   "licence": "CC0 (The Metropolitan Museum of Art Open Access, public domain)",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "used": "r12 Brumes maple cream soda can (the wrap-round painting)"
+  },
+  "snk_sap": {
+   "url": "https://tile.loc.gov/storage-services/service/pnp/det/4a10000/4a13000/4a13200/4a13229v.jpg",
+   "title": "Gathering sap in a maple sugar camp",
+   "author": "Detroit Publishing Co.",
+   "date": "c. 1900-1910",
+   "page": "https://www.loc.gov/item/2016805916/",
+   "licence": "Public domain (Library of Congress: no known restrictions on publication)",
+   "crop": [
+    0.05,
+    0.04,
+    0.95,
+    0.93
+   ],
+   "used": "r12 Sasquatch bar back panel, Brumes soda case"
+  },
+  "snk_chips": {
+   "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Potato-Chips.jpg",
+   "title": "Potato-Chips.jpg (kettle chips, close up)",
+   "author": "Evan-Amos (Vanamo Media)",
+   "date": "2010-10-30",
+   "page": "https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg",
+   "licence": "Public domain (released by the author, PD-self)",
+   "crop": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "used": "r12 Gumberoo chips bag (the hero photo)"
+  },
+  "snk_berries": {
+   "url": "https://ids.si.edu/ids/deliveryService?id=CHSDM-A8BDB705CA022-000001",
+   "title": "Black Bird with Blueberries and Apricots (the blueberry sprig only)",
+   "author": "Anonymous (India or Europe)",
+   "date": "ca. 1800-1830",
+   "page": "https://collection.cooperhewitt.org/ (Cooper Hewitt, Smithsonian Design Museum; Smithsonian Open Access record CHSDM-A8BDB705CA022-000001)",
+   "licence": "CC0 (Smithsonian Open Access)",
+   "crop": [
+    0.42,
+    0.75,
+    0.66,
+    0.96
+   ],
+   "used": "r12 snacks: Larmes de Squonk box (snack_2k atlas)"
+  },
+  "snk_blossom": {
+   "url": "https://ids.si.edu/ids/deliveryService?id=SAAM-1970.355.566_2",
+   "title": "Highbush Blueberry (Vaccinium corymbosum)",
+   "author": "Mary Vaux Walcott",
+   "date": "1922",
+   "page": "https://www.si.edu/object/saam_1970.355.566 (Smithsonian American Art Museum, gift of the artist)",
+   "licence": "CC0 (Smithsonian Open Access)",
+   "crop": [
+    0.08,
+    0.02,
+    1.0,
+    0.92
+   ],
+   "used": "r12 snacks: Larmes de Squonk box (snack_2k atlas)"
   }
  }
 }

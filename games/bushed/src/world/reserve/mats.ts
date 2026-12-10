@@ -5,9 +5,10 @@
 // weathered planks, painted metal, canvas), registered into the same TOWN_MATS table under r_* names so the town's
 // mesh writer (TMesh) builds them like its own.
 //
-// Signs are real boards (a bevelled plank box in a painted-wood material) with the lettering as a separate decal:
-// pixel-art type (src/ui/pixfont.ts) set at its native grid on a transparent canvas, nearest-sampled up close, so the
-// letters stay crisp pixel art on a realistic board, like routed and painted park signs.
+// Signs are real boards (a bevelled plank box in a painted-wood material) with the lettering as a separate decal.
+// r12-fonts: the lettering is real OFL type (src/ui/typeset.ts: Overpass for park signs, Inter for notes, Oswald for
+// numerals), set antialiased on a supersampled canvas and sampled smooth, like routed and painted park signs; a sign
+// that carries a picture carries a real one (a public-domain print). The pixel type and pixel pictograms are gone.
 import * as THREE from 'three';
 import { TOWN_MATS, townMat } from '../../places/town/mats';
 import { typeText, typeWidth, onFaces, type TypeFace } from '../../ui/typeset';
@@ -89,88 +90,83 @@ export interface SignLine {
   x?: number;
 }
 export interface SignSpec {
-  /** canvas size in pixels (the board's size in metres times its pixels per metre) */
+  /** the board's size in canvas units (its size in metres times its pixels per metre) */
   w: number; h: number;
   lines: SignLine[];
-  /** a routed border inset (px), drawn in the ink colour; 0 for none */
+  /** a routed border inset (units), drawn in the ink colour; 0 for none */
   border?: number;
   ink?: string;
-  /** small pictograms: 'tent' | 'boat' | 'tower' | 'arrowL' | 'arrowR' | 'arrowU' | 'fish' | 'fire' | 'nessie' | 'bear' | 'wc' | 'water' */
-  icons?: { kind: string; x: number; y: number; s?: number; color?: string }[];
   /** a solid background (default transparent: a decal over the board) */
   bg?: string;
+  /** r12-fonts: a real picture on the board (a public-domain print under public/assets/), in canvas units, cover-fitted */
+  image?: { src: string; x: number; y: number; w: number; h: number; frame?: string };
+  /** r12-fonts: painting under the lettering, in canvas units (a dial's colour bands) */
+  draw?: (g: CanvasRenderingContext2D, w: number, h: number) => void;
+  /** r12-fonts: canvas pixels per unit (supersampling: the type is set smooth at this resolution) */
+  k?: number;
 }
-
-const PICTO: Record<string, string[]> = {
-  // 9 x 9 pixel pictograms (# = ink)
-  tent: ['....#....', '...###...', '..##.##..', '..#...#..', '.##...##.', '.#..#..#.', '##.###.##', '#..###..#', '#########'],
-  boat: ['.........', '....#....', '....##...', '....###..', '....####.', '....#....', '#########', '.#######.', '..#####..'],
-  tower: ['...###...', '..#####..', '...#.#...', '...#.#...', '..#...#..', '..##.##..', '.#..#..#.', '.#.#.#.#.', '#.......#'],
-  arrowR: ['.........', '.....#...', '.....##..', '########.', '#########', '########.', '.....##..', '.....#...', '.........'],
-  arrowL: ['.........', '...#.....', '..##.....', '.########', '#########', '.########', '..##.....', '...#.....', '.........'],
-  arrowU: ['....#....', '...###...', '..#####..', '.#######.', '...###...', '...###...', '...###...', '...###...', '...###...'],
-  fish: ['.........', '.........', '..####..#', '.######.#', '#.#######', '.######.#', '..####..#', '.........', '.........'],
-  fire: ['....#....', '...##....', '...###.#.', '..#####..', '.###.###.', '.##...##.', '..#####..', '#.......#', '.#######.'],
-  nessie: ['.....##..', '....#.##.', '....#....', '....#....', '...#.....', '...#.....', '..#..##..', '##.##..##', '~~~~~~~~~'],
-  bear: ['.........', '##.......', '########.', '#########', '.########', '.########', '.##...##.', '.##...##.', '.........'],
-  wc: ['.#.....#.', '###...###', '.#.....#.', '###...###', '.#...#####', '.#.....#.', '.#.....#.', '.#....#.#', '.........'],
-  water: ['....#....', '....#....', '...###...', '..#####..', '.#######.', '.#######.', '.#######.', '..#####..', '...###...'],
-  phone: ['.#######.', '#.......#', '#.##.##.#', '..#####..', '.#.#.#.#.', '.#######.', '.#.#.#.#.', '.#######.', '.........'],
-  binoc: ['.........', '.##...##.', '####.####', '#########', '#########', '####.####', '.##...##.', '.........', '.........'],
-};
 
 let fontsIn = false;
 onFaces(() => { fontsIn = true; });
-/** paint lettering (and pictograms) on a transparent canvas at native pixel scale */
-export function paintSign(spec: SignSpec, c?: HTMLCanvasElement): HTMLCanvasElement {
+/** r12-fonts: paint the lettering (and a picture) on a transparent canvas, antialiased at k pixels per unit */
+export function paintSign(spec: SignSpec, c?: HTMLCanvasElement, pic?: HTMLImageElement): HTMLCanvasElement {
+  const k = spec.k ?? 4;
   const cv = c ?? document.createElement('canvas');
-  cv.width = spec.w; cv.height = spec.h;
+  cv.width = Math.max(1, Math.round(spec.w * k)); cv.height = Math.max(1, Math.round(spec.h * k));
   const g = cv.getContext('2d')!;
-  g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, spec.w, spec.h);
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, cv.width, cv.height);
+  g.setTransform(cv.width / spec.w, 0, 0, cv.height / spec.h, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
   if (spec.bg) { g.fillStyle = spec.bg; g.fillRect(0, 0, spec.w, spec.h); }
-  const ink = spec.ink ?? '#e8c25a';
-  if (spec.border) {
+  const ink = spec.ink ?? '#efe3c2';
+  if (spec.border) { // a routed groove: a rounded rectangle, the router's corner radius
     const b = spec.border;
-    g.fillStyle = ink;
-    g.fillRect(b, b, spec.w - 2 * b, 1); g.fillRect(b, spec.h - b - 1, spec.w - 2 * b, 1);
-    g.fillRect(b, b, 1, spec.h - 2 * b); g.fillRect(spec.w - b - 1, b, 1, spec.h - 2 * b);
+    g.strokeStyle = ink; g.lineWidth = Math.max(0.6, b * 0.32);
+    g.beginPath(); g.roundRect(b, b, spec.w - 2 * b, spec.h - 2 * b, b * 1.4); g.stroke();
   }
+  const im = spec.image;
+  if (im && pic && pic.naturalWidth) {
+    const a = im.w / im.h, pa = pic.naturalWidth / pic.naturalHeight;
+    const sw = pa > a ? pic.naturalHeight * a : pic.naturalWidth, sh = pa > a ? pic.naturalHeight : pic.naturalWidth / a;
+    g.drawImage(pic, (pic.naturalWidth - sw) / 2, (pic.naturalHeight - sh) / 2, sw, sh, im.x, im.y, im.w, im.h);
+    if (im.frame) { g.strokeStyle = im.frame; g.lineWidth = 1; g.strokeRect(im.x - 0.5, im.y - 0.5, im.w + 1, im.h + 1); }
+  }
+  spec.draw?.(g, spec.w, spec.h);
   const n = spec.lines.length;
   spec.lines.forEach((L, i) => {
-    const face = L.face ?? 'big';
-    const y = L.y ?? Math.round(((i + 0.5) / n) * spec.h);
+    const face = L.face ?? 'sign';
+    const y = L.y ?? ((i + 0.5) / n) * spec.h;
     const x = L.x ?? (L.align === 'left' ? (spec.border ?? 0) + 4 : L.align === 'right' ? spec.w - (spec.border ?? 0) - 4 : spec.w / 2);
     const s = L.s ?? 1, maxW = spec.w - 2 * ((spec.border ?? 0) + 3);
-    if (fontsIn && import.meta.env.DEV && typeWidth(L.text, face, s) > maxW) console.warn(`[reserve sign] "${L.text}" is ${typeWidth(L.text, face, s)} px on a ${maxW} px board`);
+    if (fontsIn && import.meta.env.DEV && typeWidth(L.text, face, s) > maxW) console.warn(`[reserve sign] "${L.text}" is ${typeWidth(L.text, face, s)} units on a ${maxW} unit board`);
     typeText(g, L.text, x, y, { face, s, color: L.color ?? ink, align: L.align ?? 'center', baseline: 'middle', maxW });
   });
-  for (const ic of spec.icons ?? []) {
-    const P = PICTO[ic.kind]; if (!P) continue;
-    const s = ic.s ?? 1;
-    g.fillStyle = ic.color ?? ink;
-    P.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#' || row[i] === '~') g.fillRect(ic.x + i * s, ic.y + j * s, s, s); });
-  }
   return cv;
 }
 
-/** the width of a line in canvas pixels (for sizing boards) */
-export function signTextWidth(text: string, face: TypeFace = 'big', s = 1): number { return typeWidth(text, face, s); }
+/** the width of a line in canvas units (for sizing boards) */
+export function signTextWidth(text: string, face: TypeFace = 'sign', s = 1): number { return typeWidth(text, face, s); }
 
 const decals: THREE.MeshStandardMaterial[] = [];
-/** a lettering decal material: nearest up close (crisp pixel type), mipmapped far; repainted when the fonts arrive */
-export function signDecal(spec: SignSpec, o: { glow?: number } = {}): THREE.MeshStandardMaterial {
-  const c = paintSign(spec);
+/** a lettering decal material: smooth real type (linear, mipmapped, anisotropic), alpha-blended over the board;
+ *  repainted when the fonts (and its picture) arrive. `ppm`: the board's units per metre (sets the supersampling) */
+export function signDecal(spec: SignSpec, o: { glow?: number; ppm?: number } = {}): THREE.MeshStandardMaterial {
+  const sp: SignSpec = { ...spec, k: spec.k ?? Math.max(3, Math.min(8, Math.round(256 / (o.ppm ?? 64)), Math.floor(4096 / Math.max(spec.w, spec.h)))) };
+  let pic: HTMLImageElement | undefined;
+  const c = paintSign(sp);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
-  t.magFilter = THREE.NearestFilter;
+  t.magFilter = THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.anisotropy = 8;
   t.userData.keepSmooth = true;
-  const m = new THREE.MeshStandardMaterial({ map: t, transparent: !spec.bg, alphaTest: spec.bg ? 0 : 0.5, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const m = new THREE.MeshStandardMaterial({ map: t, transparent: !sp.bg, depthWrite: !!sp.bg, alphaTest: sp.bg ? 0 : 0.01, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   if (o.glow) { m.emissiveMap = t; m.emissive.setRGB(o.glow, o.glow, o.glow); }
   m.name = 'reserve_sign';
   decals.push(m);
-  onFaces(() => { paintSign(spec, c); t.needsUpdate = true; });
+  const repaint = () => { paintSign(sp, c, pic); t.needsUpdate = true; };
+  onFaces(repaint);
+  if (sp.image) { const im = new Image(); im.onload = () => { pic = im; repaint(); }; im.src = sp.image.src; }
   return m;
 }

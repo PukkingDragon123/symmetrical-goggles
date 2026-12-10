@@ -41,7 +41,7 @@ const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
 // 3 x 5 pixel digits (rows top to bottom, 3 bits each)
 // r9-story: pixel art. The strip is drawn at half its bar units (one texel = 2 units: 144 x 66 texels), nearest,
 // shown at the UI's whole-number scale (uiPx): a leather strip, dark wells, a bone frame round the selected slot (amber
-// when it is in your hands), 3x5 pixel digits. The item name sits on a small ink plate above it in Alagard.
+// when it is in your hands), Inter digits. The item name sits on a small ink plate above it (r12-fonts: real type).
 const PIXEL_HB = false; // r12-fonts: the smooth strip (r8) again; no pixel art
 const PU = 2; // bar units per texel
 const GLYPH: Record<string, number[]> = {

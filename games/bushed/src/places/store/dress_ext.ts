@@ -15,7 +15,7 @@ import { neonMats, neonWord, neonRect, neonHalo } from './neon';
 import { orbWeb, webMaterial } from '../../world/fauna/webs';
 import * as LP from './lowprops';
 import { model } from './models'; // r10-shop
-import { posterCard, posterAt, signBoard, posterSize } from '../posters'; // r10-posters
+import { posterCard, posterAt, signBoard, posterSize, CUT_SIGNS } from '../posters'; // r10-posters, r12-fonts: CUT_SIGNS
 import { PRINT_RECTS } from './print_rects';
 
 export interface StoreDims { W: number; D: number; T: number; FLOOR: number; CEIL: number; IX: number; IZ: number; PORCH: number }
@@ -133,8 +133,9 @@ export function dressExterior(c: DressStore): void {
     for (let i = 0; i < 2; i++) floorDecal(ms, 'g_mud', r.range(-0.6, 0.6), deck - 0.14 * (i + 1) + 0.025, D / 2 + PORCH + 0.15 + i * 0.28, 0.5, 0.25, r.range(-0.3, 0.3));
   }
   // ---- a bare bulb in a wire cage over the door, its pool on the boards
+  // r12-shop: hung from the gallery's beadboard ceiling (the door has a transom over it now)
   {
-    const y = FLOOR + 2.42, z = D / 2 + 0.05;
+    const y = FLOOR + 3.12, z = D / 2 + 0.6;
     ms.pushT(0.0, y, z);
     lathe(ms, white, [[0.0001, 0], [0.05, 0], [0.05, 0.02], [0.03, 0.05], [0.0001, 0.05]], 8);
     ms.pop();
@@ -145,11 +146,7 @@ export function dressExterior(c: DressStore): void {
     ms.pop();
     floorDecal(ms, 'g_pool', 0, deck + 0.006, D / 2 + 1.0, 2.6, 2.0, 0, 'glowadd');
   }
-  // ---- painted fascia valance along the porch roof's front edge
-  {
-    const zf = D / 2 + PORCH + 0.37, y = FLOOR + 2.95;
-    board(ms, 'boards_green', r, 0, y, zf - 0.012, 7.75, 0.34, 0.025, 0, { grain: 'x' });
-  }
+  // (r12-shop: no painted valance on the gallery: the house's fascia and gutter)
   // ---- neon and light boxes inside the two display windows (read from outside), vinyl letters on the glass
   {
     const zi = D / 2 - T - 0.07, F = FLOOR;
@@ -194,11 +191,7 @@ export function dressExterior(c: DressStore): void {
       card(ms, 'g_drip', 1.6, 0.45, 'grime');
       ms.pop();
     }
-    for (const x of [-1.8, 1.8]) {
-      ms.pushT(x, 4.2, D / 2 + 0.06);
-      card(ms, 'g_drip', 0.35, 0.9, 'grime');
-      ms.pop();
-    }
+    // (r12-shop: no false front, no rust drips from its sign lamps)
     // moss and grime along the stone skirt
     for (let i = 0; i < 6; i++) {
       ms.pushT(-W / 2 + 0.5 + i * 1.4, 0.15, D / 2 + 0.05, 0);
@@ -208,9 +201,9 @@ export function dressExterior(c: DressStore): void {
   }
   // ---- the ghost ad on the right side wall, half weathered off
   {
-    // drips down the side wall below the eaves
-    for (const z of [-3.6, -1.9, 0.6, 2.9]) {
-      ms.pushT(W / 2 + 0.03, 3.25, z, Math.PI / 2);
+    // drips down the side wall below the upstairs sills (r12-shop: the house's windows)
+    for (const z of [-4.0, -1.0, 2.6]) {
+      ms.pushT(W / 2 + 0.03, 4.22, z + 0.08, Math.PI / 2);
       card(ms, 'g_drip', 0.9, 1.1, 'grime');
       ms.pop();
     }
@@ -325,16 +318,25 @@ export function dressExterior(c: DressStore): void {
     groundDecal(ms, 'g_stain', px0 - 0.6, pz + 1.0, 1.4, 1.2, 0.6, ground, { nx: 2, nz: 2, lift: 0.03 });
     cols.box(px0 + 1.0, gy + 0.9, pz - 0.2, 0.06, 0.9, 0.06);
   }
-  // ---- power drop: a pole by the road and the service wire to a mast on the false front's back
+  // ---- power drop: a pole by the road and the service wire to a mast up through the house's right eave
+  // (r12-shop: was on the false front's back), the conduit down the siding to the meter
   {
     const plx = 6.6, plz = D / 2 + PORCH + 8.5, gy = ground(plx, plz);
     LP.powerPole(ms, plx, gy, plz, -0.6);
-    const top = V(plx, gy + 5.98, plz), mast = V(3.3, 6.05, D / 2 - 0.25);
-    tb(ms, 'galv', [V(3.3, 5.0, D / 2 - 0.25), V(3.3, 6.3, D / 2 - 0.25)], 0.025, 6);
+    const mx = W / 2 + 0.08, mz = D / 2 - 0.9;
+    const top = V(plx, gy + 5.98, plz), mast = V(mx, 7.05, mz);
+    tb(ms, 'galv', [V(mx, 4.9, mz), V(mx, 7.2, mz)], 0.025, 6);
+    ms.pushT(mx, 7.2, mz);
+    lathe(ms, black, [[0.0001, -0.02], [0.04, -0.02], [0.045, 0.03], [0.02, 0.07], [0.0001, 0.075]], 8);
+    ms.pop();
     const pts: THREE.Vector3[] = [];
     for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(top.clone().lerp(mast, t).add(V(0, -Math.sin(Math.PI * t) * 0.55, 0))); }
     tb(ms, black, pts, 0.016, 4, { samples: 14 });
-    tb(ms, black, [V(3.3, 6.0, D / 2 - 0.22), V(3.32, 5.6, D / 2 - 0.2), V(3.4, 4.2, D / 2 - 0.12)], 0.007, 4);
+    tb(ms, 'galv', [V(mx, 4.9, mz), V(mx, 1.98, mz)], 0.014, 5);
+    boxAt(ms, 'galv', mx, 1.78, mz, 0.1, 0.36, 0.26);
+    ms.pushT(mx + 0.05, 1.8, mz, 0, 0, -Math.PI / 2);
+    lathe(ms, 'lab_gloss', [[0.0001, 0], [0.075, 0], [0.075, 0.09], [0.06, 0.12], [0.0001, 0.125]], 12);
+    ms.pop();
   }
 
   // ================================================================== the lot: ruts, puddles, gravel, oil
@@ -485,8 +487,8 @@ function anchorAt(parent: THREE.Object3D, name: string, x: number, y: number, z:
 function reserveSigns(c: DressStore): void {
   const { ms, cols, ground } = c;
   const { D, PORCH } = c.dims;
-  // ---- the routed sign, facing the road
-  {
+  // ---- the routed sign, facing the road (r12-fonts: cut, signs back to the few a place needs: CUT_SIGNS in posters.ts)
+  if (!CUT_SIGNS.has('tc_sign')) {
     const x = -4.2, z = D / 2 + PORCH + 7.2, ry = 0.1, gy = ground(x, z);
     const [w, h] = posterSize('tc_sign');
     const y = 1.3;

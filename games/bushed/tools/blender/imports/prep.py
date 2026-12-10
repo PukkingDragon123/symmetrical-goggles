@@ -5,7 +5,7 @@ slots kept: one draw per material), re-oriented and scaled to its real-world siz
 Sketchfab models get the size in catalog.py), decimated with Blender's edge collapse to the game budget (UV seams
 kept), weighted normals, origin at the bottom centre. Heavy models also carry a second, coarser mesh named
 `<id>_lod1` (same materials) for distance. Textures: the source's PBR maps (albedo, normal, ORM) capped by the prop's
-size (1k for big things, 512 for hand-sized, 256 for the smallest; normal / ORM one step lower), JPEG unless the
+size (1k only over 2.2 m, 512 down to 25 cm, 256 below; a step lower with 3+ materials; normal / ORM a step lower), JPEG unless the
 material needs alpha. Writes games/bushed/public/assets/models/imports/<id>.glb and imports.json (tris, size, credits).
 --probe only prints each source's raw size, triangle count, objects and materials (to fill catalog.py)."""
 import bpy, sys, json, os, math, mathutils, glob, re
@@ -42,6 +42,9 @@ def load(key, job):
         o.select_set(o in meshes)
     bpy.context.view_layer.objects.active = meshes[0]
     bpy.ops.object.make_single_user(object=True, obdata=True)
+    for o in meshes:
+        if o.data.shape_keys:  # baked to the basis: modifiers cannot be applied over shape keys
+            o.shape_key_clear()
     bpy.ops.object.parent_clear(type='CLEAR_KEEP_TRANSFORM')
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     for o in list(bpy.context.scene.objects):
@@ -77,16 +80,45 @@ def probe(key, job):
     print('PROBE', key, json.dumps({'size_xyz_zup': [round(s.x, 3), round(s.y, 3), round(s.z, 3)], 'tris': tris(ob), 'mats': mats[:8], 'nmats': len(mats), 'imgs': imgs}), flush=True)
 
 
-def uses_alpha(ob):
-    for m in ob.data.materials:
-        if not m or not m.use_nodes:
-            continue
-        if getattr(m, 'blend_method', 'OPAQUE') != 'OPAQUE':
-            return True
-        for n in m.node_tree.nodes:
-            if n.type == 'BSDF_PRINCIPLED' and n.inputs['Alpha'].is_linked:
-                return True
-    return False
+def uses_alpha(key, ob):
+    """alpha only where the source glTF says so (alphaMode BLEND / MASK on a material the joined mesh still uses)"""
+    f = source_file(key)
+    try:
+        if f.endswith('.glb'):
+            with open(f, 'rb') as fh:
+                fh.read(12)
+                n = int.from_bytes(fh.read(4), 'little')
+                fh.read(4)
+                doc = json.loads(fh.read(n))
+        else:
+            doc = json.load(open(f))
+    except Exception as e:  # noqa
+        print('alpha?', key, e)
+        return False
+    used = {m.name for m in ob.data.materials if m}
+    return any(m.get('alphaMode', 'OPAQUE') != 'OPAQUE' and m.get('name', '') in used for m in doc.get('materials', []))
+
+
+def flatten(ob):
+    """lay a long thin thing down: rotate its principal axis (PCA of the vertices) into the horizontal plane"""
+    vs = [ob.matrix_world @ v.co for v in ob.data.vertices]
+    c = sum(vs, mathutils.Vector()) / len(vs)
+    cov = mathutils.Matrix(((0, 0, 0), (0, 0, 0), (0, 0, 0)))
+    for v in vs:
+        d = v - c
+        for i in range(3):
+            for j in range(3):
+                cov[i][j] += d[i] * d[j]
+    a = mathutils.Vector((1, 1, 1)).normalized()
+    for _ in range(60):  # power iteration: the main axis
+        a = (cov @ a).normalized()
+    flat = mathutils.Vector((a.x, a.y, 0))
+    if flat.length < 1e-6:
+        flat = mathutils.Vector((0, 1, 0))
+    q = a.rotation_difference(flat.normalized())
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = q
+    bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
 
 def decimate(ob, budget):
@@ -119,6 +151,8 @@ def one(key, job, src_meta):
     if rx or ry or rz:
         ob.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz))
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
+    if job.get('flat'):
+        flatten(ob)
     # real-world size: Blender is Z-up here (glTF Y-up -> Blender Z-up on import)
     mn, mx = bounds(ob)
     s = mx - mn
@@ -142,6 +176,8 @@ def one(key, job, src_meta):
         bpy.context.scene.collection.objects.link(lod)
         decimate(lod, max(300, budget // 3))
     decimate(ob, budget)
+    if tris(ob) > budget * 1.3:
+        print('WARN', key, 'decimate stuck at', tris(ob), flush=True)
     normals(ob)
     if lod:
         normals(lod)
@@ -156,7 +192,9 @@ def one(key, job, src_meta):
     mn, mx = bounds(ob)
     size = mx - mn
     longest = max(size.x, size.y, size.z)
-    cap = job.get('tex', 1024 if longest > 1.0 else 512 if longest > 0.15 else 256)
+    cap = job.get('tex', 1024 if longest > 2.2 else 512 if longest > 0.25 else 256)
+    if len(ob.data.materials) >= 3 and 'tex' not in job:
+        cap = max(256, cap // 2)  # several material sets: each one smaller
     for img in bpy.data.images:
         if not img.size[0]:
             continue
@@ -165,7 +203,7 @@ def one(key, job, src_meta):
         if img.size[0] > c or img.size[1] > c:
             r = c / max(img.size[0], img.size[1])
             img.scale(max(4, int(img.size[0] * r)), max(4, int(img.size[1] * r)))
-    alpha = uses_alpha(ob) or job.get('alpha', False)
+    alpha = uses_alpha(key, ob) or job.get('alpha', False)
     ob.name = key
     ob.data.name = key
     if lod:

@@ -1,0 +1,1902 @@
+{
+ "Television_01": {
+  "alpha": false,
+  "author": "Gabriel Radi\u0107",
+  "kb": 200,
+  "licence": "CC0 1.0",
+  "lod1": 639,
+  "mats": 1,
+  "name": "Television 01",
+  "size": [
+   0.6,
+   0.457,
+   0.471
+  ],
+  "source": "Poly Haven",
+  "src_tris": 1918,
+  "tex": 512,
+  "tris": 1918,
+  "url": "https://polyhaven.com/a/Television_01"
+ },
+ "adirondack_old": {
+  "alpha": false,
+  "author": "MoralesRandy",
+  "kb": 135,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Adirondack Chair",
+  "size": [
+   0.807,
+   1.0,
+   0.954
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1072,
+  "tex": 512,
+  "tris": 1072,
+  "url": "https://sketchfab.com/3d-models/adirondack-chair-e7ee61ce3f8448d39983edb5455c93c8"
+ },
+ "adjustable_wrench": {
+  "alpha": false,
+  "author": "Mateusz Sadek",
+  "kb": 136,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Adjustable Wrench",
+  "size": [
+   0.069,
+   0.254,
+   0.033
+  ],
+  "source": "Poly Haven",
+  "src_tris": 5390,
+  "tex": 512,
+  "tris": 700,
+  "url": "https://polyhaven.com/a/adjustable_wrench"
+ },
+ "apple_crate": {
+  "alpha": false,
+  "author": "Becca Hallstedt",
+  "kb": 173,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Apple Crate",
+  "size": [
+   0.381,
+   0.336,
+   0.6
+  ],
+  "source": "Sketchfab",
+  "src_tris": 3980,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://sketchfab.com/3d-models/apple-crate-4e5f481fd1894c788d94bc0f88254551"
+ },
+ "bait_bucket": {
+  "alpha": false,
+  "author": "mili.aiesecer",
+  "kb": 115,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Metal Fishing Bait Bucket",
+  "size": [
+   0.227,
+   0.319,
+   0.224
+  ],
+  "source": "Sketchfab",
+  "src_tris": 14856,
+  "tex": 512,
+  "tris": 1199,
+  "url": "https://sketchfab.com/3d-models/metal-fishing-bait-bucket-97195a30f56443e18e14729bb3718832"
+ },
+ "bench_scan": {
+  "alpha": false,
+  "author": "grafi",
+  "kb": 134,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Wood Bench Old 3D Scan - Retopo",
+  "size": [
+   1.8,
+   0.421,
+   0.253
+  ],
+  "source": "Sketchfab",
+  "src_tris": 4962,
+  "tex": 512,
+  "tris": 1800,
+  "url": "https://sketchfab.com/3d-models/wood-bench-old-3d-scan-retopo-d3abaaefbe434c0f9fe2c67ab3d5b710"
+ },
+ "bicycle_red": {
+  "alpha": false,
+  "author": "Justiinsa",
+  "kb": 176,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 2,
+  "name": "Bicycle",
+  "size": [
+   0.511,
+   1.124,
+   1.755
+  ],
+  "source": "Sketchfab",
+  "src_tris": 7900,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/bicycle-5539b4d5610b4f53858b88daa4f9a749"
+ },
+ "boat_oar": {
+  "alpha": false,
+  "author": "Zach Varmette",
+  "kb": 53,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Boat Oar",
+  "size": [
+   0.296,
+   1.5,
+   0.039
+  ],
+  "source": "Sketchfab",
+  "src_tris": 204,
+  "tex": 512,
+  "tris": 204,
+  "url": "https://sketchfab.com/3d-models/boat-oar-4ef4122011094310b3e8e415782d12da"
+ },
+ "bucket_old": {
+  "alpha": false,
+  "author": "Coozy",
+  "kb": 174,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 4,
+  "name": "Old Rusted Bucket v3",
+  "size": [
+   0.284,
+   0.321,
+   0.284
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2936,
+  "tex": 256,
+  "tris": 1500,
+  "url": "https://sketchfab.com/3d-models/old-rusted-bucket-v3-ca0755cc9e2d4dfd920e51b6ca9e1243"
+ },
+ "bucket_rusty": {
+  "alpha": false,
+  "author": "MaX3Dd",
+  "kb": 84,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Rusty Metal Bucket",
+  "size": [
+   0.251,
+   0.3,
+   0.22
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1054,
+  "tex": 512,
+  "tris": 1054,
+  "url": "https://sketchfab.com/3d-models/rusty-metal-bucket-eaf96841066648b1aaa00d3d31b84630"
+ },
+ "camp_chair": {
+  "alpha": true,
+  "author": "lpfeffer",
+  "kb": 625,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Camping Chair",
+  "size": [
+   0.935,
+   0.9,
+   0.671
+  ],
+  "source": "Sketchfab",
+  "src_tris": 4836,
+  "tex": 512,
+  "tris": 1999,
+  "url": "https://sketchfab.com/3d-models/camping-chair-46b592f41c1f441ca19faadd2b4bb90a"
+ },
+ "camp_oil_lantern": {
+  "alpha": true,
+  "author": "casey.farina.GCC",
+  "kb": 462,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 2,
+  "name": "Camping Oil Lantern",
+  "size": [
+   0.127,
+   0.383,
+   0.115
+  ],
+  "source": "Sketchfab",
+  "src_tris": 25145,
+  "tex": 512,
+  "tris": 1400,
+  "url": "https://sketchfab.com/3d-models/camping-oil-lantern-105f179ea9414ef38989fc94f082a184"
+ },
+ "canoe_green": {
+  "alpha": false,
+  "author": "Wesley Wanjohi",
+  "kb": 908,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 12,
+  "name": "Dirty Modern Canoe",
+  "size": [
+   1.078,
+   0.596,
+   4.905
+  ],
+  "source": "Sketchfab",
+  "src_tris": 31304,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/dirty-modern-canoe-1a0c1d88d5b6464a98e8b4e05233fc7e"
+ },
+ "canoe_red": {
+  "alpha": false,
+  "author": "BoatUS Foundation",
+  "kb": 220,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Canoe",
+  "size": [
+   0.893,
+   0.647,
+   4.6
+  ],
+  "source": "Sketchfab",
+  "src_tris": 26364,
+  "tex": 1024,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/canoe-b2e32f87f5cc4d728404a62d6000f9ae"
+ },
+ "cement_bag": {
+  "alpha": false,
+  "author": "PierreB3D",
+  "kb": 81,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Cement Bag",
+  "size": [
+   0.462,
+   0.18,
+   0.7
+  ],
+  "source": "Poly Haven",
+  "src_tris": 844,
+  "tex": 512,
+  "tris": 844,
+  "url": "https://polyhaven.com/a/cement_bag"
+ },
+ "compost_bags": {
+  "alpha": false,
+  "author": "James Ray Cock",
+  "kb": 207,
+  "licence": "CC0 1.0",
+  "lod1": 799,
+  "mats": 1,
+  "name": "Compost Bags",
+  "size": [
+   1.829,
+   0.711,
+   0.928
+  ],
+  "source": "Poly Haven",
+  "src_tris": 18708,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://polyhaven.com/a/compost_bags"
+ },
+ "concrete_road_barrier": {
+  "alpha": false,
+  "author": "Amal Kumar",
+  "kb": 109,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Concrete Road Barrier",
+  "size": [
+   1.544,
+   0.832,
+   0.634
+  ],
+  "source": "Poly Haven",
+  "src_tris": 60928,
+  "tex": 512,
+  "tris": 1200,
+  "url": "https://polyhaven.com/a/concrete_road_barrier"
+ },
+ "cooler_blue": {
+  "alpha": false,
+  "author": "Guy in a Poncho",
+  "kb": 144,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Cooler Box",
+  "size": [
+   0.412,
+   0.727,
+   0.58
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2778,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://sketchfab.com/3d-models/cooler-box-2d02192c6be8434f9bb74de4e8a67ca4"
+ },
+ "cooler_box": {
+  "alpha": false,
+  "author": "chiwei",
+  "kb": 183,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 2,
+  "name": "CoolerBox",
+  "size": [
+   0.703,
+   0.477,
+   0.469
+  ],
+  "source": "Sketchfab",
+  "src_tris": 26855,
+  "tex": 512,
+  "tris": 1800,
+  "url": "https://sketchfab.com/3d-models/coolerbox-66b863640a69459b8995ea5897355218"
+ },
+ "cross_pein_hammer": {
+  "alpha": false,
+  "author": "Tics",
+  "kb": 85,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Cross Pein Hammer",
+  "size": [
+   0.099,
+   0.3,
+   0.024
+  ],
+  "source": "Poly Haven",
+  "src_tris": 2124,
+  "tex": 512,
+  "tris": 600,
+  "url": "https://polyhaven.com/a/cross_pein_hammer"
+ },
+ "deer_antler": {
+  "alpha": false,
+  "author": "Bortabetchia",
+  "kb": 98,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Deer Antler",
+  "size": [
+   0.497,
+   0.601,
+   0.314
+  ],
+  "source": "Sketchfab",
+  "src_tris": 8722,
+  "tex": 512,
+  "tris": 1200,
+  "url": "https://sketchfab.com/3d-models/deer-antler-4e2aea066b5c4ef79f81612203da0cde"
+ },
+ "dog_house": {
+  "alpha": false,
+  "author": "donnichols",
+  "kb": 216,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Dog House Free",
+  "size": [
+   0.806,
+   0.95,
+   0.923
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1346,
+  "tex": 512,
+  "tris": 1346,
+  "url": "https://sketchfab.com/3d-models/dog-house-free-fc9e3897b3564f36be62748aaf46adb5"
+ },
+ "dome_tent": {
+  "alpha": false,
+  "author": "Guy in a Poncho",
+  "kb": 196,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Modern Camping Tent",
+  "size": [
+   2.1,
+   1.419,
+   2.1
+  ],
+  "source": "Sketchfab",
+  "src_tris": 35880,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/modern-camping-tent-3f624d58d582430595179bdf9a156be3"
+ },
+ "electric_stove": {
+  "alpha": true,
+  "author": "Kuutti Siitonen",
+  "kb": 510,
+  "licence": "CC0 1.0",
+  "lod1": 666,
+  "mats": 2,
+  "name": "Electric Stove",
+  "size": [
+   0.503,
+   0.861,
+   0.648
+  ],
+  "source": "Poly Haven",
+  "src_tris": 13914,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://polyhaven.com/a/electric_stove"
+ },
+ "elk_skull": {
+  "alpha": false,
+  "author": "Dudosinka",
+  "kb": 230,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Skull elk",
+  "size": [
+   1.102,
+   0.578,
+   0.752
+  ],
+  "source": "Sketchfab",
+  "src_tris": 17804,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://sketchfab.com/3d-models/skull-elk-7a8fb3ce814f46d296ff92f7e775c867"
+ },
+ "exterior_aircon_unit": {
+  "alpha": true,
+  "author": "Monsta3D",
+  "kb": 305,
+  "licence": "CC0 1.0",
+  "lod1": 800,
+  "mats": 4,
+  "name": "Exterior Aircon Unit",
+  "size": [
+   1.799,
+   0.926,
+   0.375
+  ],
+  "source": "Poly Haven",
+  "src_tris": 18986,
+  "tex": 256,
+  "tris": 2400,
+  "url": "https://polyhaven.com/a/exterior_aircon_unit"
+ },
+ "firewood_pile": {
+  "alpha": false,
+  "author": "Aparicio Silva 3D",
+  "kb": 260,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Firewood Pile (game ready asset)",
+  "size": [
+   0.582,
+   0.627,
+   1.404
+  ],
+  "source": "Sketchfab",
+  "src_tris": 13200,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/firewood-pile-game-ready-asset-393e8b83dfdc455fa4f03dbd4f116e0c"
+ },
+ "firewood_scan": {
+  "alpha": false,
+  "author": "sixonetwo",
+  "kb": 257,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Firewood Pile Scan LOWPOLY",
+  "size": [
+   0.785,
+   0.407,
+   0.952
+  ],
+  "source": "Sketchfab",
+  "src_tris": 5067,
+  "tex": 512,
+  "tris": 2399,
+  "url": "https://sketchfab.com/3d-models/firewood-pile-scan-lowpoly-d0853858be5f41beb4600f3b96ac7ef0"
+ },
+ "firewood_stack": {
+  "alpha": false,
+  "author": "Igor Snitzer",
+  "kb": 320,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Firewood LOW POLY",
+  "size": [
+   0.823,
+   0.423,
+   0.611
+  ],
+  "source": "Sketchfab",
+  "src_tris": 16018,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/firewood-low-poly-4929d9f83c4c465792dcdc07fa342e57"
+ },
+ "fishing_rod": {
+  "alpha": false,
+  "author": "emelyarules",
+  "kb": 109,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Fishing Rod",
+  "size": [
+   0.098,
+   0.512,
+   2.1
+  ],
+  "source": "Sketchfab",
+  "src_tris": 11248,
+  "tex": 512,
+  "tris": 800,
+  "url": "https://sketchfab.com/3d-models/fishing-rod-86c77e3d23d341cd90245c21402f68b9"
+ },
+ "foam_cooler": {
+  "alpha": false,
+  "author": "Lino Valcarcel",
+  "kb": 111,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Dominican Foam Cooler (3D Scan)",
+  "size": [
+   0.357,
+   0.372,
+   0.435
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1201,
+  "tex": 512,
+  "tris": 1201,
+  "url": "https://sketchfab.com/3d-models/dominican-foam-cooler-3d-scan-77a766a93b7d4a7baaa317770eab1278"
+ },
+ "fruit_crate": {
+  "alpha": false,
+  "author": "dgeraci",
+  "kb": 156,
+  "licence": "CC BY 4.0",
+  "lod1": 799,
+  "mats": 2,
+  "name": "Fruit Crate",
+  "size": [
+   0.6,
+   0.453,
+   0.6
+  ],
+  "source": "Sketchfab",
+  "src_tris": 42412,
+  "tex": 512,
+  "tris": 2399,
+  "url": "https://sketchfab.com/3d-models/fruit-crate-c26b14724fa7479f9e2dfb7a59ae9163"
+ },
+ "garbage_can": {
+  "alpha": false,
+  "author": "Lazaros Inepologlou",
+  "kb": 158,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Realism Study; Garbage Can / Trash can",
+  "size": [
+   0.595,
+   0.75,
+   0.53
+  ],
+  "source": "Sketchfab",
+  "src_tris": 8716,
+  "tex": 512,
+  "tris": 1599,
+  "url": "https://sketchfab.com/3d-models/realism-study-garbage-can-trash-can-f16b7d84113d4cba869412ee95769910"
+ },
+ "garden_gnome": {
+  "alpha": false,
+  "author": "Bhargav Kubal",
+  "kb": 147,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Garden Gnome",
+  "size": [
+   0.258,
+   0.6,
+   0.21
+  ],
+  "source": "Poly Haven",
+  "src_tris": 28858,
+  "tex": 512,
+  "tris": 1499,
+  "url": "https://polyhaven.com/a/garden_gnome"
+ },
+ "garden_hose_wall_mounted_01": {
+  "alpha": false,
+  "author": "Kuutti Siitonen",
+  "kb": 140,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Garden Hose Wall Mounted 01",
+  "size": [
+   0.466,
+   0.555,
+   0.25
+  ],
+  "source": "Poly Haven",
+  "src_tris": 11684,
+  "tex": 512,
+  "tris": 1799,
+  "url": "https://polyhaven.com/a/garden_hose_wall_mounted_01"
+ },
+ "gas_camp_stove": {
+  "alpha": false,
+  "author": "Coozy",
+  "kb": 281,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 5,
+  "name": "Portable Gas Camping Stove",
+  "size": [
+   0.191,
+   0.26,
+   0.213
+  ],
+  "source": "Sketchfab",
+  "src_tris": 19446,
+  "tex": 256,
+  "tris": 1499,
+  "url": "https://sketchfab.com/3d-models/portable-gas-camping-stove-4737490cbb4845c48ce6643ac3ddba86"
+ },
+ "hammock": {
+  "alpha": false,
+  "author": "AndreyUEDev",
+  "kb": 393,
+  "licence": "CC BY 4.0",
+  "lod1": 665,
+  "mats": 1,
+  "name": "Hammock (low poly)",
+  "size": [
+   1.254,
+   0.983,
+   2.9
+  ],
+  "source": "Sketchfab",
+  "src_tris": 4180,
+  "tex": 1024,
+  "tris": 1999,
+  "url": "https://sketchfab.com/3d-models/hammock-low-poly-c5fd4cef873f44f5a31db1fc6a04c572"
+ },
+ "hand_truck": {
+  "alpha": false,
+  "author": "Mutanzom3D",
+  "kb": 269,
+  "licence": "CC0 1.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Hand Truck",
+  "size": [
+   0.593,
+   1.407,
+   0.693
+  ],
+  "source": "Poly Haven",
+  "src_tris": 13220,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://polyhaven.com/a/hand_truck"
+ },
+ "hockey_stick": {
+  "alpha": false,
+  "author": "Duznot",
+  "kb": 72,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Hockey Stick",
+  "size": [
+   1.003,
+   1.129,
+   0.127
+  ],
+  "source": "Sketchfab",
+  "src_tris": 124,
+  "tex": 512,
+  "tris": 124,
+  "url": "https://sketchfab.com/3d-models/hockey-stick-3f6b365520474d6c8353b40afece41dd"
+ },
+ "industrial_pastic_container": {
+  "alpha": false,
+  "author": "Galo Benivegna",
+  "kb": 116,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Industrial Plastic Container",
+  "size": [
+   0.457,
+   0.421,
+   0.633
+  ],
+  "source": "Poly Haven",
+  "src_tris": 7118,
+  "tex": 512,
+  "tris": 1200,
+  "url": "https://polyhaven.com/a/industrial_pastic_container"
+ },
+ "kettle_grill": {
+  "alpha": false,
+  "author": "cringecrimson",
+  "kb": 165,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Charcoal Grill",
+  "size": [
+   0.698,
+   0.95,
+   0.631
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2652,
+  "tex": 512,
+  "tris": 1999,
+  "url": "https://sketchfab.com/3d-models/charcoal-grill-6dd3b89ed3314b00857b701574f4a195"
+ },
+ "ladder_sectioned_01": {
+  "alpha": false,
+  "author": "MP",
+  "kb": 183,
+  "licence": "CC0 1.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Ladder Sectioned 01",
+  "size": [
+   0.662,
+   2.133,
+   0.178
+  ],
+  "source": "Poly Haven",
+  "src_tris": 29140,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://polyhaven.com/a/ladder_sectioned_01"
+ },
+ "lawn_mower": {
+  "alpha": false,
+  "author": "sixpence",
+  "kb": 220,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Lawn Mower",
+  "size": [
+   0.614,
+   1.001,
+   1.361
+  ],
+  "source": "Sketchfab",
+  "src_tris": 17885,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/lawn-mower-0b63793c9cc44cd589938f940f9a0df6"
+ },
+ "lifebuoy": {
+  "alpha": false,
+  "author": "Hank Kaamura",
+  "kb": 131,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Lifebuoy",
+  "size": [
+   0.786,
+   0.84,
+   0.155
+  ],
+  "source": "Poly Haven",
+  "src_tris": 10728,
+  "tex": 512,
+  "tris": 1199,
+  "url": "https://polyhaven.com/a/lifebuoy"
+ },
+ "log_pile": {
+  "alpha": false,
+  "author": "Aparicio Silva 3D",
+  "kb": 431,
+  "licence": "CC BY 4.0",
+  "lod1": 660,
+  "mats": 1,
+  "name": "Log pile (game ready asset)",
+  "size": [
+   3.108,
+   0.585,
+   1.113
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1980,
+  "tex": 1024,
+  "tris": 1980,
+  "url": "https://sketchfab.com/3d-models/log-pile-game-ready-asset-0bad9fd158ab4cc187857609f710a440"
+ },
+ "log_pile_b": {
+  "alpha": false,
+  "author": "Meerschaum Digital",
+  "kb": 828,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Log Pile (Game Ready / 2K PBR)",
+  "size": [
+   2.657,
+   0.744,
+   1.298
+  ],
+  "source": "Sketchfab",
+  "src_tris": 3858,
+  "tex": 1024,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/log-pile-game-ready-2k-pbr-3f4205a30a7d4adda50c775fb8cce06c"
+ },
+ "metal_jerrycan_green": {
+  "alpha": false,
+  "author": "Ulan Cabanilla",
+  "kb": 102,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Metal Jerrycan Green",
+  "size": [
+   0.361,
+   0.5,
+   0.172
+  ],
+  "source": "Poly Haven",
+  "src_tris": 9636,
+  "tex": 512,
+  "tris": 1200,
+  "url": "https://polyhaven.com/a/metal_jerrycan_green"
+ },
+ "metal_tool_chest": {
+  "alpha": false,
+  "author": "Yann Kervran, John Hutcheson",
+  "kb": 171,
+  "licence": "CC0 1.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Metal Tool Chest",
+  "size": [
+   0.689,
+   0.652,
+   0.409
+  ],
+  "source": "Poly Haven",
+  "src_tris": 13360,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://polyhaven.com/a/metal_tool_chest"
+ },
+ "metal_toolbox": {
+  "alpha": false,
+  "author": "Mateusz Sadek",
+  "kb": 124,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Metal Toolbox",
+  "size": [
+   0.4,
+   0.305,
+   0.271
+  ],
+  "source": "Poly Haven",
+  "src_tris": 14228,
+  "tex": 512,
+  "tris": 1600,
+  "url": "https://polyhaven.com/a/metal_toolbox"
+ },
+ "military_stove": {
+  "alpha": false,
+  "author": "takeboncog",
+  "kb": 174,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Military Stove",
+  "size": [
+   0.28,
+   0.322,
+   0.311
+  ],
+  "source": "Sketchfab",
+  "src_tris": 23187,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://sketchfab.com/3d-models/military-stove-0383483530294083b294e0747c601a75"
+ },
+ "milk_can": {
+  "alpha": false,
+  "author": "zmartin618",
+  "kb": 147,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Milk Can (Raw Scan)",
+  "size": [
+   0.328,
+   0.602,
+   0.329
+  ],
+  "source": "Sketchfab",
+  "src_tris": 49988,
+  "tex": 512,
+  "tris": 1600,
+  "url": "https://sketchfab.com/3d-models/milk-can-raw-scan-b29b378e04ee4da7b91158062b11becd"
+ },
+ "modified_thermos": {
+  "alpha": false,
+  "author": "Alex Weber",
+  "kb": 127,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Modified Thermos",
+  "size": [
+   0.142,
+   0.308,
+   0.102
+  ],
+  "source": "Poly Haven",
+  "src_tris": 11576,
+  "tex": 512,
+  "tris": 900,
+  "url": "https://polyhaven.com/a/modified_thermos"
+ },
+ "moose_skull": {
+  "alpha": false,
+  "author": "Saralmai",
+  "kb": 153,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Moose skull",
+  "size": [
+   1.247,
+   0.377,
+   1.297
+  ],
+  "source": "Sketchfab",
+  "src_tris": 18176,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://sketchfab.com/3d-models/moose-skull-bb5923b5a837425b8de53a4dfe296886"
+ },
+ "oil_drum": {
+  "alpha": false,
+  "author": "Ajay Kumar",
+  "kb": 137,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Dirty Oil Drum",
+  "size": [
+   0.539,
+   0.881,
+   0.537
+  ],
+  "source": "Sketchfab",
+  "src_tris": 26480,
+  "tex": 512,
+  "tris": 1599,
+  "url": "https://sketchfab.com/3d-models/dirty-oil-drum-b9dd8ee3474443a2be1e1ad1b22aedf8"
+ },
+ "oil_drum_blue": {
+  "alpha": false,
+  "author": "Heisenberg",
+  "kb": 67,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Oil Drum",
+  "size": [
+   0.559,
+   0.88,
+   0.562
+  ],
+  "source": "Sketchfab",
+  "src_tris": 450,
+  "tex": 512,
+  "tris": 450,
+  "url": "https://sketchfab.com/3d-models/oil-drum-b3ad1d2c0b03440eacacdee8478180ca"
+ },
+ "old_lantern_green": {
+  "alpha": true,
+  "author": "Cobernicus",
+  "kb": 711,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Old Lantern",
+  "size": [
+   0.239,
+   0.36,
+   0.234
+  ],
+  "source": "Sketchfab",
+  "src_tris": 19318,
+  "tex": 512,
+  "tris": 1400,
+  "url": "https://sketchfab.com/3d-models/old-lantern-689919de1fb646fcb90d5285a365cbe9"
+ },
+ "old_rowboat": {
+  "alpha": false,
+  "author": "donnichols",
+  "kb": 609,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Old Boat",
+  "size": [
+   1.485,
+   0.825,
+   3.797
+  ],
+  "source": "Sketchfab",
+  "src_tris": 8358,
+  "tex": 1024,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/old-boat-a9ce4ca0cac14f448c72bb94ad193437"
+ },
+ "outdoor_table_chair_set_01": {
+  "alpha": false,
+  "author": "James Ray Cock",
+  "kb": 318,
+  "licence": "CC0 1.0",
+  "lod1": 800,
+  "mats": 2,
+  "name": "Outdoor Table Chair Set 01",
+  "size": [
+   0.742,
+   0.859,
+   1.718
+  ],
+  "source": "Poly Haven",
+  "src_tris": 9828,
+  "tex": 512,
+  "tris": 2399,
+  "url": "https://polyhaven.com/a/outdoor_table_chair_set_01"
+ },
+ "painted_wooden_chair_02": {
+  "alpha": false,
+  "author": "Kirill Sannikov",
+  "kb": 119,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Painted Wooden Chair 02",
+  "size": [
+   0.639,
+   1.264,
+   0.662
+  ],
+  "source": "Poly Haven",
+  "src_tris": 1246,
+  "tex": 512,
+  "tris": 1246,
+  "url": "https://polyhaven.com/a/painted_wooden_chair_02"
+ },
+ "painted_wooden_sofa": {
+  "alpha": false,
+  "author": "Kirill Sannikov",
+  "kb": 842,
+  "licence": "CC0 1.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Painted Wooden Sofa",
+  "size": [
+   2.452,
+   1.281,
+   0.787
+  ],
+  "source": "Poly Haven",
+  "src_tris": 5826,
+  "tex": 1024,
+  "tris": 2400,
+  "url": "https://polyhaven.com/a/painted_wooden_sofa"
+ },
+ "painted_wooden_stool": {
+  "alpha": false,
+  "author": "Kirill Sannikov",
+  "kb": 103,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Painted Wooden Stool",
+  "size": [
+   0.385,
+   0.579,
+   0.406
+  ],
+  "source": "Poly Haven",
+  "src_tris": 676,
+  "tex": 512,
+  "tris": 676,
+  "url": "https://polyhaven.com/a/painted_wooden_stool"
+ },
+ "pallet": {
+  "alpha": false,
+  "author": "MaX3Dd",
+  "kb": 113,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Wooden Pallet Low-poly",
+  "size": [
+   1.196,
+   0.155,
+   1.2
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1372,
+  "tex": 512,
+  "tris": 1372,
+  "url": "https://sketchfab.com/3d-models/wooden-pallet-low-poly-2f1abd705d4f4118b4c8d0b275441505"
+ },
+ "pallet_mossy": {
+  "alpha": false,
+  "author": "T3",
+  "kb": 112,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Mossy Wooden Pallet",
+  "size": [
+   0.989,
+   0.213,
+   1.2
+  ],
+  "source": "Sketchfab",
+  "src_tris": 204,
+  "tex": 512,
+  "tris": 204,
+  "url": "https://sketchfab.com/3d-models/mossy-wooden-pallet-ea155feb0fc54d48a137b48667e412b5"
+ },
+ "park_grill": {
+  "alpha": false,
+  "author": "Methyltheobromine",
+  "kb": 244,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 6,
+  "name": "Public Use Grill",
+  "size": [
+   0.542,
+   1.001,
+   0.315
+  ],
+  "source": "Sketchfab",
+  "src_tris": 9444,
+  "tex": 256,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/public-use-grill-86d2276fbe094e0a9102404ff76da748"
+ },
+ "pastic_torch_6v": {
+  "alpha": true,
+  "author": "James Cocks",
+  "kb": 158,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 2,
+  "name": "Plastic Torch 6V",
+  "size": [
+   0.137,
+   0.144,
+   0.224
+  ],
+  "source": "Poly Haven",
+  "src_tris": 4352,
+  "tex": 256,
+  "tris": 899,
+  "url": "https://polyhaven.com/a/pastic_torch_6v"
+ },
+ "picnic_table": {
+  "alpha": false,
+  "author": "Mark Peters",
+  "kb": 175,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Wooden Picnic Table - 4096px\u00b2",
+  "size": [
+   1.803,
+   0.751,
+   1.77
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1714,
+  "tex": 512,
+  "tris": 1714,
+  "url": "https://sketchfab.com/3d-models/wooden-picnic-table-4096px2-c7d39c0bcee04553894d0de081d3aa9c"
+ },
+ "plank_stack": {
+  "alpha": false,
+  "author": "Jerovdl",
+  "kb": 512,
+  "licence": "CC BY 4.0",
+  "lod1": 736,
+  "mats": 2,
+  "name": "Stack of Wooden Planks | Crafted by jerovdl",
+  "size": [
+   1.094,
+   0.307,
+   3.338
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2208,
+  "tex": 1024,
+  "tris": 2208,
+  "url": "https://sketchfab.com/3d-models/stack-of-wooden-planks-crafted-by-jerovdl-cd90d0faee6b4f9699bdcd7984a52205"
+ },
+ "planter_box_01": {
+  "alpha": false,
+  "author": "James Ray Cock",
+  "kb": 145,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Planter Box 01",
+  "size": [
+   0.915,
+   0.426,
+   0.416
+  ],
+  "source": "Poly Haven",
+  "src_tris": 8094,
+  "tex": 512,
+  "tris": 1499,
+  "url": "https://polyhaven.com/a/planter_box_01"
+ },
+ "planter_pot_clay": {
+  "alpha": false,
+  "author": "Amal Kumar",
+  "kb": 82,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Planter Pot Clay",
+  "size": [
+   0.267,
+   0.222,
+   0.264
+  ],
+  "source": "Poly Haven",
+  "src_tris": 3080,
+  "tex": 512,
+  "tris": 799,
+  "url": "https://polyhaven.com/a/planter_pot_clay"
+ },
+ "plastic_broom": {
+  "alpha": true,
+  "author": "L",
+  "kb": 371,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 2,
+  "name": "Plastic Broom",
+  "size": [
+   0.406,
+   1.198,
+   0.558
+  ],
+  "source": "Poly Haven",
+  "src_tris": 18736,
+  "tex": 512,
+  "tris": 1400,
+  "url": "https://polyhaven.com/a/plastic_broom"
+ },
+ "plastic_container": {
+  "alpha": false,
+  "author": "PierreB3D",
+  "kb": 112,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Plastic Container",
+  "size": [
+   0.895,
+   0.429,
+   0.625
+  ],
+  "source": "Poly Haven",
+  "src_tris": 4070,
+  "tex": 512,
+  "tris": 1200,
+  "url": "https://polyhaven.com/a/plastic_container"
+ },
+ "plastic_crate_01": {
+  "alpha": false,
+  "author": "PierreB3D",
+  "kb": 162,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Plastic Crate 01",
+  "size": [
+   0.299,
+   0.264,
+   0.412
+  ],
+  "source": "Poly Haven",
+  "src_tris": 18320,
+  "tex": 512,
+  "tris": 1600,
+  "url": "https://polyhaven.com/a/plastic_crate_01"
+ },
+ "plastic_crate_02": {
+  "alpha": true,
+  "author": "Fabi_G",
+  "kb": 410,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Plastic Crate 02",
+  "size": [
+   0.506,
+   0.254,
+   0.405
+  ],
+  "source": "Poly Haven",
+  "src_tris": 5840,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://polyhaven.com/a/plastic_crate_02"
+ },
+ "plastic_jerrycan": {
+  "alpha": false,
+  "author": "Ulan Cabanilla",
+  "kb": 122,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Plastic Jerrycan",
+  "size": [
+   0.268,
+   0.319,
+   0.34
+  ],
+  "source": "Poly Haven",
+  "src_tris": 7348,
+  "tex": 512,
+  "tris": 1000,
+  "url": "https://polyhaven.com/a/plastic_jerrycan"
+ },
+ "plastic_monobloc_chair_01": {
+  "alpha": false,
+  "author": "Kuutti Siitonen",
+  "kb": 153,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Plastic Monobloc Chair 01",
+  "size": [
+   0.645,
+   0.881,
+   0.628
+  ],
+  "source": "Poly Haven",
+  "src_tris": 3356,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://polyhaven.com/a/plastic_monobloc_chair_01"
+ },
+ "plastic_thermos": {
+  "alpha": false,
+  "author": "PierreB3D",
+  "kb": 80,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Plastic Thermos",
+  "size": [
+   0.14,
+   0.321,
+   0.109
+  ],
+  "source": "Poly Haven",
+  "src_tris": 5514,
+  "tex": 512,
+  "tris": 799,
+  "url": "https://polyhaven.com/a/plastic_thermos"
+ },
+ "portable_searchlight": {
+  "alpha": true,
+  "author": "Elijah Cragg",
+  "kb": 346,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 2,
+  "name": "Portable Searchlight",
+  "size": [
+   0.164,
+   0.184,
+   0.253
+  ],
+  "source": "Poly Haven",
+  "src_tris": 18802,
+  "tex": 512,
+  "tris": 1199,
+  "url": "https://polyhaven.com/a/portable_searchlight"
+ },
+ "power_box_01": {
+  "alpha": false,
+  "author": "Rico Cilliers, Yann Kervran",
+  "kb": 153,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Power Box 01",
+  "size": [
+   0.461,
+   0.504,
+   0.399
+  ],
+  "source": "Poly Haven",
+  "src_tris": 21272,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://polyhaven.com/a/power_box_01"
+ },
+ "propane_pig": {
+  "alpha": false,
+  "author": "CommonSpence",
+  "kb": 175,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Propane Tank",
+  "size": [
+   0.667,
+   1.151,
+   2.4
+  ],
+  "source": "Sketchfab",
+  "src_tris": 460,
+  "tex": 1024,
+  "tris": 460,
+  "url": "https://sketchfab.com/3d-models/propane-tank-0b9597d6959343409017ed7c96533f4a"
+ },
+ "rain_barrel": {
+  "alpha": false,
+  "author": "Walor",
+  "kb": 83,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Blue Rain Barrel",
+  "size": [
+   0.534,
+   0.95,
+   0.535
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1916,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://sketchfab.com/3d-models/blue-rain-barrel-cb1d88b0b3b548f6a1726351c3c43c19"
+ },
+ "rake": {
+  "alpha": false,
+  "author": "Incg5764",
+  "kb": 130,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Gardener's Rake",
+  "size": [
+   1.6,
+   0.157,
+   0.381
+  ],
+  "source": "Sketchfab",
+  "src_tris": 3808,
+  "tex": 512,
+  "tris": 1200,
+  "url": "https://sketchfab.com/3d-models/gardeners-rake-dc7dbd5901c14b57afd08631f9d25572"
+ },
+ "rusted_wheel_rim_01": {
+  "alpha": false,
+  "author": "John Hutcheson",
+  "kb": 115,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Rusted Wheel Rim 01",
+  "size": [
+   0.403,
+   0.402,
+   0.156
+  ],
+  "source": "Poly Haven",
+  "src_tris": 16440,
+  "tex": 512,
+  "tris": 1400,
+  "url": "https://polyhaven.com/a/rusted_wheel_rim_01"
+ },
+ "sawhorse": {
+  "alpha": false,
+  "author": "zarrarabbas73",
+  "kb": 96,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 3,
+  "name": "Wooden Sawhorse Trestle - Construction",
+  "size": [
+   0.53,
+   0.856,
+   1.151
+  ],
+  "source": "Sketchfab",
+  "src_tris": 552,
+  "tex": 256,
+  "tris": 552,
+  "url": "https://sketchfab.com/3d-models/wooden-sawhorse-trestle-construction-08cbbc57d6464e0a8e0dbc4b37459dd5"
+ },
+ "sawhorse_log": {
+  "alpha": false,
+  "author": "blackmanticor",
+  "kb": 348,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Sawhorse free download",
+  "size": [
+   0.869,
+   0.416,
+   0.835
+  ],
+  "source": "Sketchfab",
+  "src_tris": 3412,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://sketchfab.com/3d-models/sawhorse-free-download-db0e92694a3a4a478f089affbf64c228"
+ },
+ "shovel_dirty": {
+  "alpha": false,
+  "author": "tediuminteractive",
+  "kb": 91,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Dirty Shovel",
+  "size": [
+   0.237,
+   1.05,
+   0.062
+  ],
+  "source": "Sketchfab",
+  "src_tris": 798,
+  "tex": 512,
+  "tris": 798,
+  "url": "https://sketchfab.com/3d-models/dirty-shovel-7cf472435d454bbcad276fa4fc7ca832"
+ },
+ "shovel_old": {
+  "alpha": false,
+  "author": "Oliver Triplett",
+  "kb": 105,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Old Shovel",
+  "size": [
+   0.183,
+   1.1,
+   0.257
+  ],
+  "source": "Sketchfab",
+  "src_tris": 1040,
+  "tex": 512,
+  "tris": 1040,
+  "url": "https://sketchfab.com/3d-models/old-shovel-5ea945cb4d9a4bd387fb9d6ed74527f1"
+ },
+ "skillet": {
+  "alpha": false,
+  "author": "pityafinwe",
+  "kb": 59,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Cast Iron Skillet",
+  "size": [
+   0.45,
+   0.027,
+   0.269
+  ],
+  "source": "Sketchfab",
+  "src_tris": 5184,
+  "tex": 512,
+  "tris": 898,
+  "url": "https://sketchfab.com/3d-models/cast-iron-skillet-52a8cf585c3a409b94030d109a098da8"
+ },
+ "sleeping_bag": {
+  "alpha": false,
+  "author": "Tactical_Beard",
+  "kb": 60,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Sleeping bag",
+  "size": [
+   1.002,
+   0.14,
+   2.0
+  ],
+  "source": "Sketchfab",
+  "src_tris": 378,
+  "tex": 512,
+  "tris": 378,
+  "url": "https://sketchfab.com/3d-models/sleeping-bag-8098c046310445b6b15c0f1466509e35"
+ },
+ "stump_axe": {
+  "alpha": false,
+  "author": "Younique\u012adeaStudio",
+  "kb": 281,
+  "licence": "CC BY 4.0",
+  "lod1": 799,
+  "mats": 1,
+  "name": "another tree trunk with axe",
+  "size": [
+   0.485,
+   0.852,
+   0.632
+  ],
+  "source": "Sketchfab",
+  "src_tris": 24470,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/another-tree-trunk-with-axe-857e9948267a4c1a86b98708d872baa1"
+ },
+ "tackle_box": {
+  "alpha": false,
+  "author": "Sebastian Webster",
+  "kb": 93,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Fishing Tackle Box",
+  "size": [
+   0.325,
+   0.242,
+   0.45
+  ],
+  "source": "Sketchfab",
+  "src_tris": 4174,
+  "tex": 512,
+  "tris": 1499,
+  "url": "https://sketchfab.com/3d-models/fishing-tackle-box-cdadbdff6b2c48c394d0120ec0e2370b"
+ },
+ "tarp_pallets": {
+  "alpha": false,
+  "author": "dayuchuu",
+  "kb": 217,
+  "licence": "CC BY 4.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Tarp-Covered Palettes",
+  "size": [
+   1.3,
+   0.704,
+   1.098
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2983,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://sketchfab.com/3d-models/tarp-covered-palettes-f0eb9522edf14d94baf9f748f3a2e843"
+ },
+ "tent_green": {
+  "alpha": false,
+  "author": "Tactical_Beard",
+  "kb": 51,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Tent",
+  "size": [
+   2.018,
+   1.29,
+   2.0
+  ],
+  "source": "Sketchfab",
+  "src_tris": 553,
+  "tex": 512,
+  "tris": 553,
+  "url": "https://sketchfab.com/3d-models/tent-9006af5d7af4491dbb573fdddaf8b30b"
+ },
+ "tool_cart": {
+  "alpha": false,
+  "author": "Savva Zakharov",
+  "kb": 219,
+  "licence": "CC0 1.0",
+  "lod1": 800,
+  "mats": 1,
+  "name": "Tool Cart",
+  "size": [
+   1.278,
+   0.969,
+   0.757
+  ],
+  "source": "Poly Haven",
+  "src_tris": 29394,
+  "tex": 512,
+  "tris": 2400,
+  "url": "https://polyhaven.com/a/tool_cart"
+ },
+ "trashbag": {
+  "alpha": false,
+  "author": "Benny Weimer",
+  "kb": 91,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Trashbag",
+  "size": [
+   0.523,
+   0.575,
+   0.466
+  ],
+  "source": "Poly Haven",
+  "src_tris": 4482,
+  "tex": 512,
+  "tris": 899,
+  "url": "https://polyhaven.com/a/trashbag"
+ },
+ "vintage_binocular": {
+  "alpha": false,
+  "author": "Luke",
+  "kb": 119,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Vintage Binoculars",
+  "size": [
+   0.2,
+   0.075,
+   0.2
+  ],
+  "source": "Poly Haven",
+  "src_tris": 19362,
+  "tex": 256,
+  "tris": 1400,
+  "url": "https://polyhaven.com/a/vintage_binocular"
+ },
+ "vintage_microwave": {
+  "alpha": true,
+  "author": "Adam Nekola",
+  "kb": 447,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 2,
+  "name": "Vintage Microwave",
+  "size": [
+   0.56,
+   0.275,
+   0.389
+  ],
+  "source": "Poly Haven",
+  "src_tris": 8120,
+  "tex": 512,
+  "tris": 1599,
+  "url": "https://polyhaven.com/a/vintage_microwave"
+ },
+ "washtub": {
+  "alpha": false,
+  "author": "DZs",
+  "kb": 92,
+  "licence": "CC BY 4.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Metal tub",
+  "size": [
+   0.8,
+   0.191,
+   0.401
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2932,
+  "tex": 512,
+  "tris": 1500,
+  "url": "https://sketchfab.com/3d-models/metal-tub-a72cbe8056334c95ad41b54ee00537c0"
+ },
+ "wheelbarrow_rusty": {
+  "alpha": false,
+  "author": "MrM0lten",
+  "kb": 209,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 1,
+  "name": "Rusty Wheelbarrow",
+  "size": [
+   0.619,
+   0.713,
+   1.449
+  ],
+  "source": "Sketchfab",
+  "src_tris": 4628,
+  "tex": 512,
+  "tris": 2000,
+  "url": "https://sketchfab.com/3d-models/rusty-wheelbarrow-2be2971dbfa742c292bfff11451d5bb8"
+ },
+ "wooden_kayak": {
+  "alpha": false,
+  "author": "Dominik Bia\u0142y",
+  "kb": 482,
+  "licence": "CC BY 4.0",
+  "lod1": 666,
+  "mats": 2,
+  "name": "Wooden Kayak & Paddle",
+  "size": [
+   4.0,
+   0.351,
+   1.123
+  ],
+  "source": "Sketchfab",
+  "src_tris": 2872,
+  "tex": 1024,
+  "tris": 2000,
+  "url": "https://sketchfab.com/3d-models/wooden-kayak-paddle-01cc514c5ace410ea4e5710cbfe89bb8"
+ },
+ "wooden_ladder_02": {
+  "alpha": false,
+  "author": "JN_3DPRINTINGNERD",
+  "kb": 147,
+  "licence": "CC0 1.0",
+  "lod1": 0,
+  "mats": 1,
+  "name": "Wooden Ladder 02",
+  "size": [
+   0.99,
+   1.722,
+   0.618
+  ],
+  "source": "Poly Haven",
+  "src_tris": 6126,
+  "tex": 512,
+  "tris": 1799,
+  "url": "https://polyhaven.com/a/wooden_ladder_02"
+ }
+}

@@ -3,16 +3,19 @@
 // on Lac des Brumes (numbered sites, a comfort station, registration, firewood), homes along the highway for the people
 // of Grosnez, Esko's trapper cabin on the far shore, the Motel du Huard and the dump. Positions come from
 // src/world/layout.ts (SPOTS, CAMP_SITES, RESERVE_SPOTS, ROADS); everything is low-poly in real scan materials, every
-// word is pixel type (src/ui/pixfont.ts via mats.ts signDecal).
+// word is real type (r12-fonts: src/ui/typeset.ts via mats.ts signDecal). r12-fonts: signs cut back to the few a
+// real park has and a player needs: the entrance sign, the fire-danger dial, the motel's sign, site and room numbers;
+// the notice boards stay, plain, with papers and real printed flyers (the places' poster atlas) on them.
 import * as THREE from 'three';
 import { SPOTS, ROADS, CAMP_SITES, RESERVE_SPOTS, heightAt, roadInfo, WORLD } from '../layout';
-import { typeFit, type TypeFace } from '../../ui/typeset';
+import { typeFit, typeText, type TypeFace } from '../../ui/typeset'; // r12-fonts: typeText (the fire-danger dial)
 import { hud } from '../../ui/hud';
 import { registerInteractable } from '../../game/interact';
 import { audio } from '../../audio/audio';
 import { Site, gable, fence, picnicTable, fireRing, bench, stump, logAB, post, sign, V, part } from './kit';
 import type { SignLine } from './mats';
 import * as T from './things';
+import { buildingCols, buildingPart, hasBuilding, placeBuilding } from './buildings'; // r12-buildings
 
 type G = any;
 const say = (t: string, d = 4) => hud.say(`<i>${t}</i>`, d);
@@ -20,6 +23,27 @@ const say = (t: string, d = 4) => hud.say(`<i>${t}</i>`, d);
 /** a sign line at the largest whole pixel scale that fits */
 export function fit(text: string, face: TypeFace, maxW: number, sMax: number, extra: Partial<SignLine> = {}): SignLine {
   return { text, face, s: typeFit(text, face, maxW, sMax), ...extra };
+}
+/** r12-fonts: the fire-danger board's dial (canvas units, 72 per metre): the four Canadian rating bands, blue, green,
+ *  yellow, red, centred on the arrow's four stops (things.ts fireDanger: pivot 0.05 m above the board's centre) */
+function fireDial(g: CanvasRenderingContext2D, w: number, h: number): void {
+  const cx = w / 2, cy = h / 2 - 0.05 * 72, R = 38, r = 8;
+  g.fillStyle = '#f2ecdc';
+  g.beginPath(); g.arc(cx, cy, R + 1.6, Math.PI, 0); g.closePath(); g.fill();
+  const bands: [string, string, string, string][] = [['#2f6db3', 'BAS', 'LOW', '#f6f1e4'], ['#3f8f3a', 'MODÉRÉ', 'MODERATE', '#f6f1e4'], ['#f2c230', 'ÉLEVÉ', 'HIGH', '#1a1410'], ['#c8322a', 'EXTRÊME', 'EXTREME', '#f6f1e4']];
+  bands.forEach(([col, fr, en, txt], i) => {
+    const th = -1.1 + i * 0.73, a0 = -Math.PI / 2 + th - 0.365, a1 = a0 + 0.73;
+    g.fillStyle = col;
+    g.beginPath(); g.arc(cx, cy, R, a0, a1); g.arc(cx, cy, r, a1, a0, true); g.closePath(); g.fill();
+    for (const [t, rr, face, sc] of [[fr, 29, 'label', 0.62], [en, 19.5, 'small', 0.48]] as [string, number, TypeFace, number][]) {
+      g.save(); g.translate(cx + Math.sin(th) * rr, cy - Math.cos(th) * rr); g.rotate(th);
+      typeText(g, t, 0, 0, { face, s: sc, color: txt, align: 'center', baseline: 'middle', maxW: rr * 0.66 });
+      g.restore();
+    }
+  });
+  g.strokeStyle = '#f2ecdc'; g.lineWidth = 0.7;
+  for (let i = 0; i <= 4; i++) { const a = -Math.PI / 2 - 1.465 + i * 0.73; g.beginPath(); g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); g.stroke(); }
+  g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(cx, cy, 2.6, 0, Math.PI * 2); g.fill();
 }
 /** the heading that faces from (x,z) toward (tx,tz) */
 const face = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);
@@ -45,33 +69,29 @@ function gate(g: G): Site {
     s.col(sx * W, 2, 0, 0.24, 2, 0.24);
   }
   s.at(0, 0, 0); s.ms.box('r_logs', 0, 5.75, 0, W * 2 + 1.0, 0.4, 0.4);
-  // big routed letters, read from 60 m: 44 px per metre puts the capitals at a third of a metre
+  // r12-fonts: the park's one entrance sign: routed letters on a stained board, read from 60 m (capitals ~0.45 m),
+  // French first as Quebec signs are, in Overpass (the Highway Gothic of park and road signs)
   sign(s, {
     x: 0, z: 0.28, y: 4.7, w: W * 2 - 0.5, h: 1.45, posts: 0, both: true, board: 'r_signbrown', ppm: 44, spec: {
-      border: 3, lines: [fit('KETTLE LAKE WILDLIFE RESERVE', 'big', 360, 2, { y: 23 }), fit('RÉSERVE FAUNIQUE DU LAC KETTLE', 'body', 350, 2, { y: 47 })],
+      border: 3, ink: '#efe3c2', lines: [fit('RÉSERVE FAUNIQUE DU LAC KETTLE', 'sign', 330, 2.2, { y: 24 }), fit('Kettle Lake Wildlife Reserve', 'sign', 290, 1.15, { y: 46 })],
     },
   });
   // the gatehouse booth on the right, the boom across the inbound lane
   const bx = W + 2.6, bz = -1.2;
-  const gh = gable(s, { x: bx, z: bz, ry: -Math.PI / 2, w: 2.6, d: 2.4, e: 2.6, pitch: 0.5, wall: 'r_logwall', trim: 'r_signgreen', roof: 'r_shakes', found: 0.25, open: [{ side: 'f', x: 0, w: 1.5, y0: 0.9, h: 1.0 }, { side: 'l', x: -0.4, door: true }, { side: 'r', x: 0, w: 1.0 }], interior: 'kiosk', seed: 1 });
+  const gh = gable(s, { x: bx, z: bz, ry: -Math.PI / 2, w: 2.6, d: 2.4, e: 2.6, pitch: 0.5, wall: 'r_logwall', trim: 'r_signgreen', roof: 'r_shakes', found: 0.25, open: [{ side: 'f', x: 0, w: 1.5, y0: 0.9, h: 1.0 }, { side: 'l', x: -0.4, door: true }, { side: 'r', x: 0, w: 1.0 }], interior: 'kiosk', seed: 1, model: 'gate_booth' }); // r12-buildings: model
   T.door(s, gh.doors[0], { locked: () => !(g.hour > 8 && g.hour < 17), lockedSay: () => 'Shut. "Back at eight. Register at the station. — M.T."' });
   T.boomGate(s, W - 0.2, -1.6, Math.PI, 4.2);
   T.fireDanger(s, -W - 1.6, -3.0, 0);
-  sign(s, { x: -W - 1.6, z: -3.0, y: 1.3, w: 1.1, h: 1.1, posts: 1, board: 'r_signgreen', ppm: 72, spec: { ink: '#f0ebe0', lines: [{ text: 'FIRE DANGER', face: 'label', s: 1, y: 8 }, { text: 'DANGER D\'INCENDIE', face: 'small', y: 16 }] } });
-  sign(s, { x: W + 0.9, z: 6, y: 1.4, w: 0.8, h: 0.9, posts: 1, board: 'r_signwhite', ppm: 72, spec: { ink: '#1a1a1a', border: 2, lines: [{ text: 'MAX', face: 'label', y: 12 }, { text: '40', face: 'big', s: 2, y: 36 }, { text: 'km/h', face: 'small', y: 56 }] } });
-  // a welcome board: the map and the rules, under a little roof
+  // r12-fonts: the fire-danger dial (a real Canadian rating board, 1.2 x 1.3 m): four bands round the arrow's pivot
+  sign(s, { x: -W - 1.6, z: -3.0, y: 1.5, w: 1.2, h: 1.3, posts: 1, board: 'r_signgreen', ppm: 72, spec: {
+    ink: '#f2ecdc', draw: fireDial, lines: [fit('DANGER D\'INCENDIE', 'sign', 72, 1, { y: 57 }), { text: 'AUJOURD\'HUI', face: 'label', s: 0.9, y: 67 }, { text: 'Fire danger today', face: 'small', s: 0.95, y: 76 }],
+  } });
+  // a welcome board under a little roof (r12-fonts: no lettering: the 1939 park map, the rules on paper, a flyer)
   sign(s, {
-    x: -W - 3.4, z: 2.5, ry: Math.PI / 2, y: 1.45, w: 2.9, h: 1.5, posts: 2, roof: true, board: 'r_signbrown', ppm: 80, spec: {
-      border: 3, lines: [
-        { text: 'WELCOME  BIENVENUE', face: 'big', y: 14 },
-        { text: 'GATE CLOSES 10 PM', face: 'body', y: 38, align: 'left' },
-        { text: 'CAMP IN NUMBERED SITES ONLY', face: 'body', y: 52, align: 'left' },
-        { text: 'FIRES IN RINGS ONLY', face: 'body', y: 66, align: 'left' },
-        { text: 'DO NOT FEED THE BEARS', face: 'body', y: 80, align: 'left' },
-        { text: 'NO SWIMMING IN LAC DES BRUMES', face: 'body', y: 94, align: 'left' },
-      ], icons: [{ kind: 'bear', x: 196, y: 64, s: 2 }, { kind: 'tent', x: 196, y: 26, s: 2 }],
-    },
+    x: -W - 3.4, z: 2.5, ry: Math.PI / 2, y: 1.45, w: 2.9, h: 1.5, posts: 2, roof: true, board: 'r_signbrown',
+    prints: [{ key: 'tc_map', x: 0.6, y: 0.15, w: 1.1, curl: 0.05 }, { key: 'fl_carnival', x: -1.1, y: 0.25, w: 0.26, rz: 0.03 }],
   });
+  T.note(s, g, -W - 3.33, 1.65, 3.0, Math.PI / 2, 'RULES', ['Gate closes 10 PM.', 'Camp in numbered sites.', 'Fires in rings only.', 'Do not feed the bears.', 'No swimming in the lake.'], { color: '#f0ebe0' });
   T.pin(s, g, -W - 3.32, 1.0, 2.0, Math.PI / 2, 'gate');
   T.note(s, g, -W - 3.33, 1.15, 3.3, Math.PI / 2, 'LOST DOG', ['Answers to Biscuit.', 'Brown, three legs.', 'Last seen by the dump.', 'Call Lucien.'], { color: '#f4e9a8' });
   return s;
@@ -85,18 +105,19 @@ function ranger(g: G): Site {
   const b = gable(s, {
     x: 0, z: -1, w: 8, d: 6, e: 3.0, pitch: 0.6, wall: 'r_logwall', trim: 'r_signgreen', roof: 'r_corr_iron', found: 0.5, porch: 2.2, chimney: [2.4, -2],
     open: [{ side: 'f', x: -0.8, door: true }, { side: 'f', x: -2.8 }, { side: 'f', x: 1.6, w: 1.6 }, { side: 'l', x: 0 }, { side: 'r', x: -1 }, { side: 'b', x: 1.5 }], interior: 'post', seed: 2,
+    model: 'ranger', // r12-buildings
   });
   T.door(s, b.doors[0], { mat: 'r_signgreen', locked: () => true, lockedSay: () => pick(['A card in the window: "Out on the lake. Register at the campground post. — Megan Tremblay, Park Warden."', 'Nobody answers. A radio inside says something about fog.', 'Locked. Through the glass: maps, a moose skull, a coffee maker that\'s still on.']) });
-  sign(s, { x: 0, z: 2.0 + 2.2 + 0.2, y: 2.7, w: 3.6, h: 0.55, posts: 0, board: 'r_signbrown', ppm: 80, spec: { lines: [fit('RANGER STATION', 'big', 270, 1, { y: 12 }), fit('POSTE D\'ACCUEIL', 'body', 270, 1, { y: 32 })] } });
   // the porch: a corkboard of notices, a postcard rack, the bench
   const pz = 2 + 1.1;
-  sign(s, { x: 3.3, z: pz - 0.9, ry: -Math.PI / 2, y: 2.0, w: 1.6, h: 1.0, posts: 0, board: 'r_plywood', ppm: 60, spec: { ink: '#3a2a20', lines: [{ text: 'NOTICES', face: 'label', y: 7 }] } });
+  sign(s, { x: 3.3, z: pz - 0.9, ry: -Math.PI / 2, y: 2.0, w: 1.6, h: 1.0, posts: 0, board: 'r_plywood', // r12-fonts: plain, papers and flyers
+    prints: [{ key: 'fl_icefish', x: -0.67, y: 0.02, w: 0.2, rz: -0.03 }, { key: 'fl_card1', x: 0.0, y: -0.38, w: 0.1, rz: 0.05 }, { key: 'fl_card2', x: 0.45, y: -0.36, w: 0.1, rz: -0.06 }] });
   const nx = 3.3 - 0.045;
   T.note(s, g, nx, 1.53 + 0.5, pz - 1.35, -Math.PI / 2, 'BEAR SEEN', ['Sow and two cubs', 'by the dump road.', 'Bins LOCKED please.', '— M.T.'], { color: '#f0ebe0' });
   T.note(s, g, nx, 1.45 + 0.5, pz - 0.85, -Math.PI / 2, 'BOAT RULES', ['Life jackets.', 'Off the water by dusk.', 'Mind the fog.', 'Do not chase it.'], { color: '#e8f0e0' });
   T.note(s, g, nx, 1.55 + 0.5, pz - 0.38, -Math.PI / 2, 'FOR SALE', ['Evinrude 9.9, runs', 'most of the time.', '$300 OBO', 'Hollis, by the lake'], { color: '#f4e9a8', hand: true });
-  T.postcardRack(s, g, -3.2, pz, 0);
-  bench(s, 1.2, pz + 0.3, Math.PI, 1.8);
+  T.postcardRack(s, g, -3.2, pz, 0, 0.5); // r12-buildings: on the porch deck (floor 0.5), not the ground under it
+  bench(s, 1.2, pz + 0.3, Math.PI, 1.8, 0.5);
   T.radio(s, 2.6, 0.5 + 0.92, pz + 0.65, Math.PI);
   s.at(2.6, 0.5, pz + 0.65); s.ms.box('r_planks', 0, 0.45, 0, 0.6, 0.04, 0.4); s.ms.box('r_planks', 0, 0.22, 0, 0.5, 0.44, 0.3);
   // flagpole with a pixel Maple Leaf and the provincial colours
@@ -146,43 +167,48 @@ function tower(g: G): Site {
   const ms = s.ms, TH = 24, B = 3.0, Tp = 1.3; // the cab clears the canopy (the pines here top out near 22 m)
   // four galvanised legs tapering in, cross-braced each 3.5 m, stairs zig-zagging up the middle
   const leg = (sx: number, sz: number, h: number) => V(sx * (B + (Tp - B) * (h / TH)), h, sz * (B + (Tp - B) * (h / TH)));
+  // r12-buildings: the realistic tower (tools/blender/buildings/tower.py: angle-iron legs, girts and rods, a stair
+  // column, the cab with its windows, hip roof and fire finder pedestal) replaces the faceted one; same numbers
+  const mdl = hasBuilding('tower');
+  if (mdl) { placeBuilding(s, 'tower', 0, 0, 0, null); for (const c of buildingCols('tower')) s.col(c.c[0], c.c[1], c.c[2], c.h[0], c.h[1], c.h[2], c.ry); }
   s.at(0, 0, 0);
-  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { ms.tube('r_galv', [leg(sx, sz, -0.3), leg(sx, sz, TH)], 0.07, 4); ms.box('r_concrete', sx * B, 0.1, sz * B, 0.6, 0.4, 0.6); s.col(sx * B, 1, sz * B, 0.12, 1, 0.12); }
-  for (let h = 0.6; h < TH; h += 3.5) {
+  for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { if (!mdl) { ms.tube('r_galv', [leg(sx, sz, -0.3), leg(sx, sz, TH)], 0.07, 4); ms.box('r_concrete', sx * B, 0.1, sz * B, 0.6, 0.4, 0.6); } s.col(sx * B, 1, sz * B, 0.12, 1, 0.12); }
+  if (!mdl) for (let h = 0.6; h < TH; h += 3.5) {
     const h2 = Math.min(TH, h + 3.5);
     for (const [a, b] of [[[-1, -1], [1, -1]], [[1, -1], [1, 1]], [[1, 1], [-1, 1]], [[-1, 1], [-1, -1]]] as [number, number][][]) {
       ms.tube('r_galv', [leg(a[0], a[1], h), leg(b[0], b[1], h)], 0.035, 3);
       ms.tube('r_galv', [leg(a[0], a[1], h), leg(b[0], b[1], h2)], 0.025, 3);
     }
   }
-  for (let k = 0; k < Math.ceil(TH / 2); k++) {
+  if (!mdl) for (let k = 0; k < Math.ceil(TH / 2); k++) {
     const y0 = k * 2.0, sx = k % 2 ? 1 : -1;
     ms.box('r_deck', 0, y0 + 2.0, sx * 0.55, 1.4, 0.06, 0.8);
     for (let st = 0; st < 8; st++) ms.box('r_galv', -0.55 + (st / 8) * 1.1 * (k % 2 ? -1 : 1) + (k % 2 ? 1.1 : 0) - (k % 2 ? 0.55 : 0), y0 + st * 0.25, sx * 0.55, 0.14, 0.04, 0.7);
   }
   // the cab: 3 x 3 m, windows all round, a hip roof
   const CY = TH, CW = 3.2;
-  ms.box('r_deck', 0, CY, 0, CW + 0.4, 0.14, CW + 0.4);
+  if (!mdl) ms.box('r_deck', 0, CY, 0, CW + 0.4, 0.14, CW + 0.4);
   for (const [r, i] of [[0, 0], [Math.PI / 2, 1], [Math.PI, 2], [-Math.PI / 2, 3]] as [number, number][]) {
     const [wx, wz] = s.sub(0, 0, r, 0, CW / 2);
     s.at(wx, CY, wz, r);
-    ms.wall('r_siding_green', -CW / 2, CW / 2, 0.07, 1.0, 0, []);
-    ms.wall('r_siding_green', -CW / 2, CW / 2, 0.07, 1.0, -0.06, [], true);
-    ms.box('r_white', 0, 1.0, 0.02, CW, 0.06, 0.08);
-    ms.box('r_white', 0, 2.2, 0.02, CW, 0.08, 0.08);
-    for (let k = 0; k <= 3; k++) ms.box('r_white', -CW / 2 + (k * CW) / 3, 1.6, 0.02, 0.06, 1.2, 0.06);
-    ms.quad('r_glass', V(-CW / 2, 1.03, 0), V(CW / 2, 1.03, 0), V(CW / 2, 2.17, 0), V(-CW / 2, 2.17, 0), [0, 0], true);
-    if (i === 2) ms.quad('r_glass', V(CW / 2, 1.03, -0.01), V(-CW / 2, 1.03, -0.01), V(-CW / 2, 2.17, -0.01), V(CW / 2, 2.17, -0.01), [0, 0], true);
-    // the roof facet over this side
-    s.at(0, CY, 0, r);
-    ms.quadN('r_corr_grey', V(-CW / 2 - 0.4, 2.25, CW / 2 + 0.4), V(CW / 2 + 0.4, 2.25, CW / 2 + 0.4), V(0.001, 3.1, 0.001), V(-0.001, 3.1, 0.001), V(0, 1, 1));
+    if (!mdl) {
+      ms.wall('r_siding_green', -CW / 2, CW / 2, 0.07, 1.0, 0, []);
+      ms.wall('r_siding_green', -CW / 2, CW / 2, 0.07, 1.0, -0.06, [], true);
+      ms.box('r_white', 0, 1.0, 0.02, CW, 0.06, 0.08);
+      ms.box('r_white', 0, 2.2, 0.02, CW, 0.08, 0.08);
+      for (let k = 0; k <= 3; k++) ms.box('r_white', -CW / 2 + (k * CW) / 3, 1.6, 0.02, 0.06, 1.2, 0.06);
+      ms.quad('r_glass', V(-CW / 2, 1.03, 0), V(CW / 2, 1.03, 0), V(CW / 2, 2.17, 0), V(-CW / 2, 2.17, 0), [0, 0], true);
+      if (i === 2) ms.quad('r_glass', V(CW / 2, 1.03, -0.01), V(-CW / 2, 1.03, -0.01), V(-CW / 2, 2.17, -0.01), V(CW / 2, 2.17, -0.01), [0, 0], true);
+      // the roof facet over this side
+      s.at(0, CY, 0, r);
+      ms.quadN('r_corr_grey', V(-CW / 2 - 0.4, 2.25, CW / 2 + 0.4), V(CW / 2 + 0.4, 2.25, CW / 2 + 0.4), V(0.001, 3.1, 0.001), V(-0.001, 3.1, 0.001), V(0, 1, 1));
+    }
     const [cx, cz] = s.sub(0, 0, r, 0, CW / 2);
     s.col(cx, CY + 0.6, cz, CW / 2, 0.55, 0.05, r);
   }
   // the fire finder on its pedestal in the middle
   s.at(0, CY, 0);
-  ms.box('r_planks', 0, 0.55, 0, 0.5, 1.0, 0.5);
-  ms.box('r_brass', 0, 1.08, 0, 0.8, 0.04, 0.8);
+  if (!mdl) { ms.box('r_planks', 0, 0.55, 0, 0.5, 1.0, 0.5); ms.box('r_brass', 0, 1.08, 0, 0.8, 0.04, 0.8); }
   const finder = part((m) => { m.box('r_brass', 0, 0.05, 0, 0.7, 0.04, 0.05); m.box('r_brass', -0.33, 0.14, 0, 0.03, 0.16, 0.03); m.box('r_brass', 0.33, 0.14, 0, 0.03, 0.16, 0.03); }, 'finder');
   s.put(finder, 0, CY + 1.1, 0);
   registerInteractable(finder, {
@@ -203,7 +229,7 @@ function tower(g: G): Site {
   const foot = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.4, 1.4), new THREE.MeshBasicMaterial({ visible: false }));
   s.put(foot, 0, 1.2, 0);
   const hatch = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.3, 0.9), new THREE.MeshBasicMaterial({ visible: false }));
-  s.put(hatch, 1.0, CY + 0.15, -1.0);
+  if (mdl) s.put(hatch, 0.03, CY + 0.15, -0.45); else s.put(hatch, 1.0, CY + 0.15, -1.0); // r12-buildings: over the model's trap opening
   const climb = (up: boolean) => {
     const p = up ? s.w(0.8, CY + 0.1, 0.8) : s.w(0, 0, B + 1.8);
     audio.play('foot_land_wood', { pos: p, vol: 0.7 });
@@ -212,7 +238,6 @@ function tower(g: G): Site {
   };
   registerInteractable(foot, { kind: 'custom', reach: 3, label: () => 'Climb the fire tower', use: () => climb(true) });
   registerInteractable(hatch, { kind: 'custom', reach: 2.6, label: () => 'Climb down', use: () => climb(false) });
-  sign(s, { x: 0, z: B + 2.6, y: 1.2, w: 1.8, h: 0.8, posts: 2, board: 'r_signbrown', ppm: 72, spec: { lines: [fit('FIRE TOWER', 'big', 120, 1), { text: 'EST. 1958', face: 'body' }, { text: 'CLIMB AT YOUR OWN RISK', face: 'small' }], icons: [{ kind: 'tower', x: 6, y: 4, s: 2 }] } });
   return s;
 }
 
@@ -223,24 +248,23 @@ function campground(g: G): Site[] {
   const s = new Site('campground', C.x, C.z, 380).frame(C.x, H(C.x, C.z), C.z, C.rot);
   out.push(s);
   // the comfort station: concrete block, two doors, a pump and a bulletin board
-  const cs = gable(s, { x: 0, z: 0, w: 6, d: 4, e: 2.6, pitch: 0.35, wall: 'r_concrete', trim: 'r_signbrown', roof: 'r_corr_iron', found: 0.2, foundMat: 'r_concrete', open: [{ side: 'f', x: -1.5, door: true }, { side: 'f', x: 1.5, door: true }, { side: 'l', x: 0, y0: 1.7, h: 0.4 }, { side: 'r', x: 0, y0: 1.7, h: 0.4 }], interior: 'empty' });
+  const cs = gable(s, { x: 0, z: 0, w: 6, d: 4, e: 2.6, pitch: 0.35, wall: 'r_concrete', trim: 'r_signbrown', roof: 'r_corr_iron', found: 0.2, foundMat: 'r_concrete', open: [{ side: 'f', x: -1.5, door: true }, { side: 'f', x: 1.5, door: true }, { side: 'l', x: 0, y0: 1.7, h: 0.4 }, { side: 'r', x: 0, y0: 1.7, h: 0.4 }], interior: 'empty', model: 'comfort' }); // r12-buildings: model
   const msgs = ['"OCCUPIED," says somebody inside. Then, quieter: "is it still out there?"', 'Locked. A paper on the door: OUT OF ORDER. USE THE OUTHOUSE. SORRY. — M.'];
   cs.doors.forEach((d, i) => T.door(s, d, { mat: 'r_signbrown', locked: () => true, lockedSay: () => msgs[i] }));
-  sign(s, { x: -1.5, z: 2.03, y: 2.55, w: 1.1, h: 0.3, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'HOMMES  MEN', face: 'label' }] } });
-  sign(s, { x: 1.5, z: 2.03, y: 2.55, w: 1.1, h: 0.3, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'FEMMES  WOMEN', face: 'label' }] } });
   T.pump(s, g, 4.5, 2.5, Math.PI);
-  sign(s, { x: -4.6, z: 2.4, y: 1.5, w: 1.8, h: 1.2, posts: 2, roof: true, board: 'r_plywood', ppm: 60, spec: { ink: '#2a1e14', lines: [{ text: 'CAMPGROUND NEWS', face: 'label', y: 7 }] } });
+  sign(s, { x: -4.6, z: 2.4, y: 1.5, w: 1.8, h: 1.2, posts: 2, roof: true, board: 'r_plywood', // r12-fonts: plain, papers and flyers
+    prints: [{ key: 'fl_bingo', x: -0.75, y: 0, w: 0.24, rz: 0.03 }, { key: 'fl_dance', x: 0.75, y: 0.02, w: 0.24, rz: -0.025 }, { key: 'fl_derby', x: -0.25, y: -0.38, w: 0.24, rz: -0.02 },
+      { key: 'fl_puppies', x: 0.25, y: -0.4, w: 0.22, rz: 0.04 }, { key: 'fl_card1', x: -0.2, y: 0.42, w: 0.12, rz: -0.05 }, { key: 'fl_card2', x: 0.35, y: 0.43, w: 0.12, rz: 0.04 }] });
   T.note(s, g, -5.1, 1.6, 2.47, 0, 'QUIET HOURS', ['11 PM to 7 AM.', 'This means YOU', 'site 6.'], { color: '#f0ebe0' });
   T.note(s, g, -4.6, 1.55, 2.47, 0, 'WHO TOOK', ['my green cooler', 'from site 2?', 'Not funny. — Doug'], { color: '#f4e9a8', hand: true });
   T.note(s, g, -4.1, 1.62, 2.47, 0, 'FISH FRY', ['Saturday, site 4.', 'Bring a plate.', 'Jojo is cooking', '(supervised)'], { color: '#e8f0e0', hand: true });
   T.woodpile(s, g, 0, -3.6, Math.PI, { honour: true });
-  sign(s, { x: 1.6, z: -4.3, ry: Math.PI, y: 1.1, w: 0.9, h: 0.45, posts: 1, board: 'r_signwhite', ppm: 80, spec: { ink: '#1d2433', lines: [{ text: 'FIREWOOD $5', face: 'label' }, { text: 'HONOUR BOX', face: 'small' }] } });
   // a swing set behind it
   { const sx = -1, sz = -7.5; for (const k of [-1.4, 1.4]) { logAB(s, s.w(sx + k, 0, sz - 0.9).setY(H(...xz(s, sx + k, sz - 0.9))), s.w(sx + k, 2.4, sz), 0.06, 'r_galv'); logAB(s, s.w(sx + k, 0, sz + 0.9).setY(H(...xz(s, sx + k, sz + 0.9))), s.w(sx + k, 2.4, sz), 0.06, 'r_galv'); } logAB(s, s.w(sx - 1.5, 2.4, sz).setY(s.o.y + s.gy(sx, sz) + 2.4), s.w(sx + 1.5, 2.4, sz).setY(s.o.y + s.gy(sx, sz) + 2.4), 0.05, 'r_galv');
     T.swing(s, sx - 0.6, 2.4, sz, Math.PI / 2); T.swing(s, sx + 0.6, 2.4, sz, Math.PI / 2, true); }
   // the outhouse
   { const ox = 7.5, oz = -2.5;
-    const oh = gable(s, { x: ox, z: oz, ry: -Math.PI / 2, w: 1.3, d: 1.3, e: 2.2, shed: true, wall: 'r_rough', trim: 'r_planks', roof: 'r_corr', found: 0.1, open: [{ side: 'f', x: 0, door: true, w: 0.75, h: 1.85 }], noCol: true });
+    const oh = gable(s, { x: ox, z: oz, ry: -Math.PI / 2, w: 1.3, d: 1.3, e: 2.2, shed: true, wall: 'r_rough', trim: 'r_planks', roof: 'r_corr', found: 0.1, open: [{ side: 'f', x: 0, door: true, w: 0.75, h: 1.85 }], noCol: true, model: 'outhouse' }); // r12-buildings: model
     T.door(s, oh.doors[0], { moon: true });
     // a walk-in outhouse: walls as colliders, a bench seat inside
     for (const [lx, lz, hx, hz] of [[0, -0.65, 0.65, 0.04], [-0.65, 0, 0.04, 0.65], [0.65, 0, 0.04, 0.65]] as number[][]) { const [cx, cz] = s.sub(ox, oz, -Math.PI / 2, lx, lz); s.col(cx, s.gy(ox, oz) + 1.1, cz, hx, 1.1, hz, -Math.PI / 2); }
@@ -257,7 +281,6 @@ function campground(g: G): Site[] {
   {
     const rot = Math.atan2(l1.x - l0.x, l1.z - l0.z);
     const e = new Site('campsign', l0.x, l0.z, 300).frame(l0.x, l0.h, l0.z, rot);
-    sign(e, { x: -3.6, z: 0, ry: Math.PI / 2 + 0.4, y: 1.6, w: 3.2, h: 1.2, posts: 2, board: 'r_signbrown', ppm: 64, spec: { border: 3, lines: [fit('CAMPING', 'big', 190, 2, { y: 20 }), fit('LAC DES BRUMES', 'body', 190, 1, { y: 44 }), { text: 'SITES 1 - 8', face: 'label', y: 60 }], icons: [{ kind: 'tent', x: 8, y: 8, s: 2 }, { kind: 'boat', x: 180, y: 8, s: 2 }] } });
     T.selfReg(e, g, 3.2, 1.5, -Math.PI / 2);
     out.push(e);
   }
@@ -305,8 +328,9 @@ function tent(s: Site, x: number, z: number, ry: number, mat: string): void {
 /** Doug and Jojo's little travel trailer (a boler-shaped box with a door that opens) */
 function trailer(s: Site, g: G, x: number, z: number, ry: number): void {
   const y = s.gy(x, z) + 0.45;
-  const t = gable(s, { x, z, ry, w: 2.2, d: 4.0, e: y + 1.9, pitch: 0.12, wall: 'r_whiteplanks', trim: 'r_red', roof: 'r_galv', found: y, foundMat: 'r_black', open: [{ side: 'r', x: 0.6, door: true, w: 0.7, h: 1.7 }, { side: 'f', x: 0, w: 1.4, h: 0.6, y0: 0.9 }, { side: 'l', x: 0, w: 1.6, h: 0.6, y0: 0.8 }], interior: 'house', seed: 5 });
+  const t = gable(s, { x, z, ry, w: 2.2, d: 4.0, e: y + 1.9, pitch: 0.12, wall: 'r_whiteplanks', trim: 'r_red', roof: 'r_galv', found: y, foundMat: 'r_black', open: [{ side: 'r', x: 0.6, door: true, w: 0.7, h: 1.7 }, { side: 'f', x: 0, w: 1.4, h: 0.6, y0: 0.9 }, { side: 'l', x: 0, w: 1.6, h: 0.6, y0: 0.8 }], interior: 'house', seed: 5, model: 'trailer', modelY: y - 0.45 }); // r12-buildings: the canned-ham trailer model
   T.door(s, t.doors[0], { mat: 'r_whiteplanks', locked: () => true, lockedSay: () => pick(['"DAD! Someone\'s knocking!" — "Tell them we gave at the office!"', 'A kid\'s voice through the door: "Are you the lake monster? Say the password."']) });
+  if (hasBuilding('trailer')) return; // r12-buildings: the model has its own wheels, tongue, jack and trim
   // wheels and the hitch
   for (const sx of [-1, 1]) { s.at(...xz0(s, x, z, ry, sx * 1.12, 0), ry); s.ms.box('rubber', 0, s.gy(x, z) + 0.3, 0, 0.18, 0.6, 0.6); }
   s.at(...xz0(s, x, z, ry, 0, 2.6), ry); s.ms.box('r_iron', 0, s.gy(x, z) + 0.45, 0, 0.1, 0.1, 1.4); s.ms.box('r_iron', 0, s.gy(x, z) + 0.25, 0.65, 0.06, 0.45, 0.06);
@@ -330,6 +354,7 @@ function homes(g: G): Site[] {
     const b = gable(s, {
       x: 0, z: -1.5, w: 7, d: 6.5, e: 2.8, pitch: 0.7, wall: h.wall, trim: h.trim, roof: h.roof, found: 0.6, porch: 1.8, chimney: [-2.2, -2.5],
       open: [{ side: 'f', x: 1.2, door: true }, { side: 'f', x: -1.6, w: 1.3 }, { side: 'l', x: -1 }, { side: 'l', x: 1.4 }, { side: 'r', x: 0 }, { side: 'b', x: -1.5 }, { side: 'b', x: 1.6 }], interior: 'house', seed: i,
+      model: 'home_' + h.key.slice(4).toLowerCase(), // r12-buildings: home_marcel, home_lucien, ...
     });
     T.door(s, b.doors[0], { mat: h.trim === 'r_white' ? 'door_wood' : 'r_planks', locked: () => true, lockedSay: () => pick(h.knock) });
     // the driveway out to the highway and the mailbox at its end
@@ -377,11 +402,12 @@ function tyreSwing(s: Site, g: G, x: number, z: number): void {
 function esko(g: G): Site {
   const P = RESERVE_SPOTS.esko, y = H(P.x, P.z);
   const s = new Site('esko', P.x, P.z, 330).frame(P.x, y, P.z, P.rot);
-  const b = gable(s, { x: 0, z: 0, w: 4.6, d: 4.0, e: 2.3, shed: true, wall: 'r_logwall', trim: 'r_rough', roof: 'r_shakes_grey', found: 0.35, open: [{ side: 'f', x: -0.9, door: true, w: 0.8, h: 1.8 }, { side: 'f', x: 1.1, w: 0.7, h: 0.6, y0: 1.0 }, { side: 'l', x: 0, w: 0.5, h: 0.5, y0: 1.1 }], interior: 'empty', chimney: [1.6, -1.4] });
+  const b = gable(s, { x: 0, z: 0, w: 4.6, d: 4.0, e: 2.3, shed: true, wall: 'r_logwall', trim: 'r_rough', roof: 'r_shakes_grey', found: 0.35, open: [{ side: 'f', x: -0.9, door: true, w: 0.8, h: 1.8 }, { side: 'f', x: 1.1, w: 0.7, h: 0.6, y0: 1.0 }, { side: 'l', x: 0, w: 0.5, h: 0.5, y0: 1.1 }], interior: 'empty', chimney: [1.6, -1.4], model: 'esko' }); // r12-buildings: model
   T.door(s, b.doors[0], { mat: 'r_rough', locked: () => true, lockedSay: () => pick(['Nobody. A note nailed up: "ON THE LINE. DON\'T TOUCH THE SETS. — E."', 'A smell of smoked fish and wet wool. Nobody home.']) });
   // pelt stretchers on the wall, a drying rack, a canoe on sawhorses, the woodpile, a chopping block
   s.at(0, 0, 0);
-  for (let k = 0; k < 3; k++) { s.at(-2.31, 0, -0.9 + k * 0.7, -Math.PI / 2); s.ms.tri('r_planks', V(-0.22, 0.8, 0.02), V(0.22, 0.8, 0.02), V(0, 1.9, 0.02), [0, 0], [1, 0], [0.5, 1]); }
+  // r12-buildings: the stretchers stand clear of the round logs (x -2.36)
+  for (let k = 0; k < 3; k++) { s.at(-2.36, 0, -0.9 + k * 0.7, -Math.PI / 2); s.ms.tri('r_planks', V(-0.22, 0.8, 0.02), V(0.22, 0.8, 0.02), V(0, 1.9, 0.02), [0, 0], [1, 0], [0.5, 1]); }
   for (const sx of [-1, 1]) logAB(s, s.w(3.6 + sx * 0.8, 0, 1.5).setY(s.o.y + s.gy(3.6 + sx * 0.8, 1.5) - 0.2), s.w(3.6 + sx * 0.8, 1.7, 1.5).setY(s.o.y + s.gy(3.6, 1.5) + 1.7), 0.05, 'r_bark');
   logAB(s, s.w(2.6, 1.6, 1.5).setY(s.o.y + s.gy(3.6, 1.5) + 1.6), s.w(4.6, 1.6, 1.5).setY(s.o.y + s.gy(3.6, 1.5) + 1.6), 0.04, 'r_bark');
   for (let k = 0; k < 4; k++) { s.at(3.0 + k * 0.4, s.gy(3.6, 1.5) + 1.25, 1.5); s.ms.box('r_red', 0, 0, 0, 0.06, 0.45, 0.14); }
@@ -420,7 +446,7 @@ function motel(g: G): Site {
   const open: { side: 'f' | 'b' | 'l' | 'r'; x: number; door?: boolean; w?: number; y0?: number; h?: number }[] = [];
   for (let k = 0; k < 6; k++) { const x = -W / 2 + 2.2 + k * 3.4; open.push({ side: 'f', x, door: true }, { side: 'f', x: x + 1.4, w: 1.1, y0: 1.0, h: 1.0 }); }
   open.push({ side: 'f', x: W / 2 - 3.2, door: true }, { side: 'f', x: W / 2 - 1.4, w: 1.8, y0: 0.8, h: 1.3 }, { side: 'r', x: 0, w: 1.4 });
-  const b = gable(s, { x: 0, z: -2, w: W, d: D, e: E, pitch: 0.28, wall: 'r_siding_brown', trim: 'r_white', roof: 'shingles', found: 0.3, porch: 2.0, open, interior: 'house', seed: 7 });
+  const b = gable(s, { x: 0, z: -2, w: W, d: D, e: E, pitch: 0.28, wall: 'r_siding_brown', trim: 'r_white', roof: 'shingles', found: 0.3, porch: 2.0, open, interior: 'house', seed: 7, model: 'motel' }); // r12-buildings: model
   const ROOM = ['Nobody answers. A television laughs at something.', '"Housekeeping is TUESDAYS," says a woman\'s voice.', 'Snoring. Heavy, contented snoring.', 'A man\'s voice: "If you\'re the guy about the boat, it\'s not for sale."', 'Silence. The doorknob is cold and wet.', 'Room 6. Empty, and the door is locked anyway.'];
   b.doors.forEach((d, k) => {
     if (k < 6) T.door(s, d, { mat: k === 4 ? 'r_bluemetal' : 'r_signgreen', locked: () => true, lockedSay: () => ROOM[k] });
@@ -433,7 +459,6 @@ function motel(g: G): Site {
     s.at(x + 1.0, 0.3, 2.6, 0.3 * (k % 2 ? 1 : -1)); s.ms.box('r_red', 0, 0.42, 0, 0.5, 0.05, 0.5); s.ms.box('r_red', 0, 0.75, -0.24, 0.5, 0.6, 0.04);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) s.ms.box('r_chrome', sx * 0.22, 0.2, sz * 0.22, 0.03, 0.42, 0.03);
   }
-  sign(s, { x: W / 2 - 2.3, z: 1.52, y: 2.6 + 0.3, w: 2.0, h: 0.42, posts: 0, board: 'r_signwhite', ppm: 80, spec: { ink: '#b8302a', lines: [{ text: 'OFFICE  BUREAU', face: 'label', s: 2 }] }, glow: 0.6 });
   T.bell(s, W / 2 - 1.4, 0.3 + 1.05, 1.62, 0, { snd: 'bell_service', label: 'Ring the service bell', onRing: () => setTimeout(() => say(g.hour > 7 && g.hour < 22 ? '"Coming!" Nobody comes.' : 'Ding. The lake wind answers.'), 1200) });
   T.vending(s, g, W / 2 + 1.1, 1.0, Math.PI / 2, 'Buy a machine coffee ($1.25)', 1.25, 'coffee');
   T.vending(s, g, W / 2 + 1.1, -1.2, Math.PI / 2, 'Buy batteries ($2)', 2, 'batteries');
@@ -447,7 +472,11 @@ function motel(g: G): Site {
   const sy = s.gy(sx, sz);
   for (const px of [-1.4, 1.4]) { s.at(sx + px, sy, sz); s.ms.box('r_white', 0, 2.8, 0, 0.18, 5.6, 0.18, { skip: 'b' }); }
   s.col(sx, sy + 3, sz, 1.6, 3, 0.15);
-  sign(s, { x: sx, z: sz, y: sy + 4.6 - s.gy(sx, sz) + s.gy(sx, sz), w: 3.4, h: 1.9, posts: 0, both: true, board: 'r_signgreen', ppm: 56, glow: 1.4, spec: { ink: '#f4e9a8', border: 2, lines: [fit('MOTEL', 'big', 170, 2, { y: 16 }), fit('DU HUARD', 'display', 170, 2, { y: 42 }), { text: 'COLOUR TV  -  CABLE', face: 'label', y: 62, color: '#f0ebe0' }, { text: 'NO VACANCY', face: 'body', y: 82, color: '#ff6a4a' }], icons: [{ kind: 'boat', x: 6, y: 64, s: 2 }] } });
+  // r12-fonts: the motel's lit sign: a real picture (Audubon's loon, 1836, public domain) beside the name
+  sign(s, { x: sx, z: sz, y: sy + 4.6 - s.gy(sx, sz) + s.gy(sx, sz), w: 3.4, h: 1.9, posts: 0, both: true, board: 'r_signgreen', ppm: 56, glow: 1.4, spec: {
+    ink: '#f4e9a8', border: 2, image: { src: 'assets/textures/reserve/motel_loon.jpg', x: 8, y: 8, w: 68, h: 82, frame: '#f4e9a8' },
+    lines: [fit('MOTEL', 'sign', 88, 2.6, { y: 22, x: 130 }), fit('du Huard', 'display', 88, 2.2, { y: 46, x: 130 }), fit('TÉLÉ COULEUR · CÂBLE', 'label', 88, 1.1, { y: 65, x: 130, color: '#f0ebe0' }), fit('COMPLET · NO VACANCY', 'sign', 88, 1, { y: 82, x: 130, color: '#ff6a4a' })],
+  } });
   T.pin(s, g, W / 2 - 1.0, 0.3 + 1.5, 1.51, 0, 'motel');
   return s;
 }
@@ -463,7 +492,6 @@ function dump(g: G): Site {
   const ring: [number, number][] = [];
   for (let k = 0; k <= 14; k++) { const a = Math.PI / 2 + 0.35 + (k / 14) * (Math.PI * 2 - 0.7); ring.push(xz(s, Math.cos(a) * R, Math.sin(a) * R)); }
   fence(s, ring, { mat: 'r_galv', h: 2.0, rails: 2, gap: 3 });
-  sign(s, { x: -4, z: R + 0.4, y: 1.7, w: 2.6, h: 1.1, posts: 2, board: 'r_signwhite', ppm: 64, spec: { ink: '#1a1a1a', border: 2, lines: [fit('DÉPOTOIR DE GROSNEZ', 'body', 160, 1, { y: 12 }), { text: 'MUNICIPAL LANDFILL', face: 'label', y: 26 }, { text: 'SAT 9-12  SAM', face: 'body', y: 42 }, { text: 'BEARS - OURS', face: 'label', y: 58, color: '#b8302a' }] } });
   // junk mounds (faceted heaps of mixed materials), an old car, a fridge with a door, dumpsters with lids, tyres
   const heap = (hx: number, hz: number, r: number, h: number, mats: string[]) => {
     const yy = s.gy(hx, hz);
@@ -520,17 +548,23 @@ function ruins(g: G): Site {
   const x = 118, z = -150, y = H(x, z);
   const s = new Site('ruins', x, z, 300).frame(x, y, z, 0.4);
   // footings and two walls standing, the rest fallen
-  for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { s.at(sx * 3.5, s.gy(sx * 3.5, -5 + k * 2), -5 + k * 2); s.ms.box('r_fieldstone', 0, 0.15, 0, 0.6, 0.5, 0.6); }
+  // r12-buildings: the modelled ruin (tools/blender/buildings/ruins.py: grey checked round logs, moss, a rotted gap,
+  // fieldstone footings, the stove), each part set on the ground where it stands; the old boxes without it
+  const mdl = hasBuilding('ruins');
+  const part2 = (node: string, x: number, z: number, ry: number) => { const o = buildingPart('ruins', node); if (o) { o.userData.keepFar = true; s.put(o, x, s.gy(x, z), z, ry); } };
+  for (let k = 0; k < 6; k++) for (const sx of [-1, 1]) { if (mdl) { part2('pier', sx * 3.5, -5 + k * 2, k * 1.3 + sx); continue; } s.at(sx * 3.5, s.gy(sx * 3.5, -5 + k * 2), -5 + k * 2); s.ms.box('r_fieldstone', 0, 0.15, 0, 0.6, 0.5, 0.6); }
+  if (mdl) { part2('wall_b', 0, -5, 0); part2('wall_s', 3.5, -2, Math.PI / 2); } else {
   s.at(0, s.gy(0, -5), -5);
   for (let r = 0; r < 6; r++) s.ms.box('r_logs', 0, 0.35 + r * 0.32, 0, 7.4 - r * 0.6 * (r % 2), 0.3, 0.3);
   s.at(3.5, s.gy(3.5, -2), -2, Math.PI / 2);
   for (let r = 0; r < 4; r++) s.ms.box('r_logs', 0, 0.35 + r * 0.32, 0, 5.5 - r * 1.1, 0.3, 0.3);
+  }
   { const [cx, cz] = s.sub(0, 0, 0, 0, -5); s.col(cx, s.gy(0, -5) + 1, cz, 3.7, 1, 0.2); }
   { const [cx, cz] = s.sub(0, 0, 0, 3.5, -2); s.col(cx, s.gy(3.5, -2) + 0.7, cz, 0.2, 0.7, 2.8); }
   for (const [ax, az, bx, bz] of [[-3, 1, 2, 4.5], [-2.5, -1, -3.2, 5], [1, -3, 3.4, 3]]) logAB(s, s.w(ax, 0, az).setY(H(...xz(s, ax, az)) + 0.15), s.w(bx, 0, bz).setY(H(...xz(s, bx, bz)) + 0.2), 0.15, 'r_logs');
   // the stove, rusted through, and its pipe
-  s.at(-1, s.gy(-1, -2), -2, 0.3); s.ms.box('r_rustmetal', 0, 0.35, 0, 0.6, 0.6, 0.9); s.ms.tube('r_rustmetal', [V(0, 0.6, -0.3), V(0, 1.6, -0.3), V(0.5, 1.9, -0.5)], 0.08, 6);
-  sign(s, { x: 6, z: 3, ry: -0.6, y: 1.1, w: 1.95, h: 1.0, posts: 2, board: 'r_signbrown', ppm: 70, spec: { lines: [fit('CAMP 7', 'big', 120, 2, { y: 16 }), { text: 'LOGGING CAMP 1931-1946', face: 'label', y: 38 }, { text: 'BUNKHOUSE FOR 40 MEN', face: 'small', y: 50 }, { text: 'NOTHING HERE TO TAKE', face: 'small', y: 60 }] } });
+  if (mdl) part2('stove', -1, -2, 0.3); // r12-buildings
+  else { s.at(-1, s.gy(-1, -2), -2, 0.3); s.ms.box('r_rustmetal', 0, 0.35, 0, 0.6, 0.6, 0.9); s.ms.tube('r_rustmetal', [V(0, 0.6, -0.3), V(0, 1.6, -0.3), V(0.5, 1.9, -0.5)], 0.08, 6); }
   T.note(s, g, 0.6, 1.2, -4.84, 0, 'CARVED IN A LOG', ['J.P.G. 1938', 'HE WALKS THE LAKE', 'AT NIGHT', 'DO NOT ANSWER'], { color: '#9a8060', hand: true });
   T.lightableFire(s, g, 0, 2);
   stump(s, 1.2, 3.0, 0.25, 0.42); stump(s, -1.1, 3.1, 0.25, 0.42);
@@ -540,28 +574,7 @@ function ruins(g: G): Site {
 /** trail furniture: signposts at the junctions, a few hunting stands, trail cams and birdhouses in the bush */
 function trails(g: G): Site[] {
   const out: Site[] = [];
-  const post4 = (id: string, x: number, z: number, arrows: { text: string; dir: number }[]) => {
-    const y = H(x, z);
-    const s = new Site(id, x, z, 240).frame(x, y, z, 0);
-    post(s, 0, 0, 2.6, 0.14, 'r_logs');
-    arrows.forEach((a, i) => {
-      const L = 1.2, yy = 2.15 - i * 0.3;
-      const ry = a.dir - Math.PI / 2;
-      const [bx, bz] = s.sub(0, 0, ry + Math.PI / 2, 0, 0);
-      const [cx, cz] = s.sub(bx, bz, ry, L / 2 + 0.08, 0);
-      sign(s, { x: cx, z: cz, ry, y: yy, w: L, h: 0.24, posts: 0, board: 'r_signbrown', ppm: 96, t: 0.04, both: true, spec: { lines: [fit(a.text, 'label', 108, 1)] } });
-      void bx;
-    });
-    out.push(s);
-  };
-  const br = ROADS.find((r) => r.id === 'brumes_road')!.pts;
-  const j = br[2];
-  const toLake = Math.atan2(br[8].x - j.x, br[8].z - j.z);
-  post4('jct_brumes', j.x + 4, j.z - 3, [{ text: 'LAC DES BRUMES 2 KM', dir: toLake }, { text: 'CAMPING', dir: toLake }, { text: 'STORE - MAGASIN', dir: Math.PI }]);
-  const tw = ROADS.find((r) => r.id === 'tower_trail')!.pts[0];
-  post4('jct_tower', tw.x + 2.5, tw.z + 2.5, [{ text: 'FIRE TOWER 0.5 KM', dir: -Math.PI / 2 }, { text: 'RANGER STATION', dir: 0.6 }]);
-  const dr = ROADS.find((r) => r.id === 'dump_road')!.pts[0];
-  post4('jct_dump', dr.x + 3.5, dr.z + 1, [{ text: 'DUMP - DÉPOTOIR', dir: Math.PI }]);
+  // r12-fonts: the junction signposts are gone (signs cut back to the few a place needs)
   // the bush: stands, cams and birdhouses (positions on dry, clear ground near trails and edges)
   const bush: [string, number, number][] = [['stand_a', 60, 230], ['stand_b', 330, -260], ['cam_a', 40, 255], ['cam_b', 140, 380], ['bh_a', -40, -60], ['bh_b', 250, 30], ['bh_c', -150, -330]];
   for (const [id, x, z] of bush) {

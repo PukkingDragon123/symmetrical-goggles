@@ -21,7 +21,7 @@ const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 // ---------------------------------------------------------------------------------------------- r9-story: pixels
 // The slips, the tag and the speech notes are pixel art: canvases at their texel size, nearest-filtered, square to
 // the eye and placed on whole render pixels, at the size where one texel is one pixel of the render target the view
-// scene is drawn into (VIEW.h: its height, set every frame from the renderer). Words in Alagard 16 px.
+// scene is drawn into (VIEW.h: its height, set every frame from the renderer). Words in Source Serif 4 (r12-fonts).
 const VIEW = { h: 360 };
 /** metres per render pixel at a view depth (the view camera's fov) */
 // r12-fonts: one layout unit is VIEW.h / 400 render pixels (the slips keep their size on the screen at any resolution;
@@ -46,7 +46,7 @@ function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: numbe
 }
 
 // ---------------------------------------------------------------------------------------------- slips
-// r9-story: small. A kicker in Alagard over the words in Micro 5 on a 96-texel slip; at most one objective-kind slip
+// r9-story: small. A kicker in Source Serif 4 over the words in Inter on a 96-unit slip (r12-fonts); at most one objective-kind slip
 // (objective, step, done) and one aside (thought, toast, note) at a time, a newer one taking the older one's place.
 // The objective reads in full for 4 s, then folds to one short line until it goes.
 const SCW = 156, SCH = 72, SPW = 96, FOLD_AT = 4;
@@ -363,7 +363,7 @@ export class SpeechNotes {
 }
 
 // ---------------------------------------------------------------------------------------------- r9-story: speech
-// What people say in the world, as a subtitle of the line being said: one line at a time, low in the middle, Alagard
+// What people say in the world, as a subtitle of the line being said: one line at a time, low in the middle, Source Serif 4 (r12-fonts)
 // on an ink plate (the pixel CSS), gone 1.5 s after it has had time to be read. The speaker's name only when they are
 // out of view (behind you, off the edge).
 class WorldSub {

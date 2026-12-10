@@ -7,6 +7,7 @@ import { ensurePackMats } from './mats';
 import { scan } from './scans';
 import { ensureFabricMats } from './storepbr';
 import { wrap, lathePiece, disc, flat, boxDie, bandBox, boxSw, sleeve, bag, pouch, pillow, gableCarton, pieceUV } from './forms';
+import { SNACK_BUILDERS } from './snacks'; // r12-snacks: the snack aisle's own atlas, builders and items
 
 type Builder = (ms: Mesher, r: Rand) => void;
 const MM = 0.001;
@@ -452,6 +453,8 @@ Object.assign(PACKAGED, {
   pop_grape(ms: Mesher) { ensurePackMats(); popBottle(ms, 'pop_grape', 'pk_jam'); },
   milk_choc(ms: Mesher) { ensurePackMats(); gableCarton(ms, 'milk_choc', 70, 190, 40, 32); },
 } as Record<string, Builder>);
+
+Object.assign(PACKAGED, SNACK_BUILDERS); // r12-snacks
 
 /** r9-pack: the shelf-only products added in round 9 */
 export const R9_DECOR = ['stew', 'soup_tomato', 'coffee_dark', 'corned_beef', 'crackers', 'spaghetti', 'candles', 'coils', 'soap_box', 'bandages', 'lamp_oil', 'bar_oil', 'pop_ginger', 'pop_grape', 'milk_choc'];

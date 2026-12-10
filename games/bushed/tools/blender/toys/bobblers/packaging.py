@@ -1,12 +1,14 @@
 """r11-toys: the BUSHED BOBBLERS packaging, built the way Gacha Garage builds its gacha banner cards (gg-latest
-tools/card6.py: the owner's reference structure): a real photo for the ground, the chunky 3D pixel-block title with
-toys sitting on it (../logo3d/title.py), the hero toy big with a hard contact shadow, a two-line tagline, the price coin
-and its ticket, the "9 TYPES" badge, feature callouts, the series line-up on numbered tabs with the secret one a black
-'?' silhouette, and the cream bottom strip: checklist, small print, age mark, barcode, maker's logo.
+tools/card6.py: the owner's reference structure): a real photo for the ground, the chunky title with toys sitting on
+it, the hero toy big with a hard contact shadow, a two-line tagline, the price coin and its ticket, the "9 TYPES"
+badge, feature callouts, the series line-up on numbered tabs with the secret one a black '?' silhouette, and the cream
+bottom strip: checklist, small print, age mark, barcode, maker's logo.
 
-Every letter is pixel type (tools/fonts/pxtext.py: GG Display, Silkscreen, Jersey, Micro 5; OFL). The pixel layer
-(type, rules, badges, tabs) is drawn on a half-resolution grid and blown up 2x nearest, so every type pixel is a hard
-2 x 2 block; the photo, the title and the toy renders sit underneath at full resolution.
+r12-fonts: every letter is real type now (tools/fonts/realtext.py over src/places/tools/print/realtype.py: Lilita One
+for the display lines and the title, Inter for the tabs, callouts and small print; SIL OFL 1.1), antialiased and
+kerned. The print layer (type, rules, badges, tabs) keeps the layout's half-resolution coordinates but is drawn at 4x
+and reduced, so every edge is smooth; the title is set in Lilita One with an inked outline and a stepped extrusion
+(no pixel blocks), the photo and the toy renders sit underneath at full resolution.
 
 Photos: CC0 (public domain dedication), W. Bayer, Algonquin Provincial Park, Ontario (Flickr 76319087@N08,
 photos 23946186058 and 23946188588), in ./photos (CREDITS.md).
@@ -15,8 +17,9 @@ photos 23946186058 and 23946188588), in ./photos (CREDITS.md).
       -> _build/bobblers/box_print.png   the box atlas, 2048 x 1024: four sides 512 x 750 (front, right, back, left)
                                         across the top, the lid and the bottom (264 x 264) below
          _build/bobblers/banner.png      the counter's display card, 640 x 560 (GG's card size, 2x)
-Needs: _build/bobblers/shots/<id>.png (shots.py) and _build/logo3d/bobblers_title.png (title.py).
+Needs: _build/bobblers/shots/<id>.png (shots.py).
 """
+import math
 import os
 import random
 import sys
@@ -26,11 +29,10 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'fonts'))
-import pxtext as T  # noqa: E402
+import realtext as T  # noqa: E402  (r12-fonts: real type, pxtext's call shape)
 
 BUILD = os.path.join(HERE, '..', '_build', 'bobblers')
 SHOTS = os.path.join(BUILD, 'shots')
-TITLE = os.path.join(HERE, '..', '_build', 'logo3d', 'bobblers_title.png')
 PHOTO = {k: os.path.join(HERE, 'photos', f'algonquin_{k}.jpg') for k in ('lake', 'canoes')}
 
 SERIES = [('gerard', 'GÉRARD', 'STOREKEEPER', 'c'), ('odile', 'ODILE', 'AT THE TILL', 'c'), ('doug', 'DOUG', 'CAMPING DAD', 'c'),
@@ -91,42 +93,143 @@ def figure(im, fid, cx, base, h, secret=False, shadow=True):
     return (int(cx - w / 2), int(base - h), int(cx + w / 2), int(base))
 
 
+_TITLE = None
+
+
+def _dilate(a, r):
+    """a round dilation of an 'L' mask by r px (a Gaussian spread, thresholded, its edge kept soft)"""
+    if r <= 0:
+        return a
+    big = Image.new('L', (a.width + 4 * r, a.height + 4 * r), 0)
+    big.paste(a, (2 * r, 2 * r))
+    big = big.filter(ImageFilter.GaussianBlur(r / 1.9)).point(lambda v: 255 if v > 9 else int(v * 28))
+    return big.filter(ImageFilter.GaussianBlur(0.8))
+
+
+def _title_art():
+    """r12-fonts: the BUSHED BOBBLERS title in Lilita One (OFL): BUSHED in red over BOBBLERS in mustard, a cream
+    highlight, an ink outline and a stepped extrusion down and to the right, tilted like a toy box's logo, with three
+    of the series standing on its top line. Drawn once at 1600 px wide, scaled down to each use."""
+    global _TITLE
+    if _TITLE is not None:
+        return _TITLE
+    K = 9.0  # Lilita One caps of 90 px (realtype 'toy': caps 10 px at k=1)
+    lines = [('BUSHED', RED, 0, 0), ('BOBBLERS', MUST, 70, 1)]
+    W, H = 1700, 640
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    top_y = 190
+    tops = []
+    for i, (t, col, dx, row) in enumerate(lines):
+        k = K * (1.0 if row == 0 else 1.06)
+        m = RT_mask(t, k)
+        x0, y0 = 60 + dx, top_y + row * int(K * 12.2) - int(round(m.base - 10 * k))
+        out = _dilate(m.im, int(K * 0.9))
+        o = int(K * 0.9) * 2
+        # the extrusion: the outlined silhouette stepped down-right in dark brown, then the outline, then the face
+        for step in range(int(K * 2.2), 0, -1):
+            lay.alpha_composite(_solid(out, (74, 34, 22)), (x0 - o + step, y0 - o + step))
+        lay.alpha_composite(_solid(out, INK), (x0 - o, y0 - o))
+        lay.alpha_composite(_solid(m.im, col), (x0, y0))
+        hl = m.im.point(lambda v: int(v * 0.35))  # a cream highlight on the upper half of each letter
+        hm = Image.new('L', m.im.size, 0)
+        hm.paste(255, (0, 0, m.im.width, int(m.base - 10 * k * 0.55)))
+        hl = Image.composite(hl, Image.new('L', m.im.size, 0), hm)
+        lay.alpha_composite(_solid(hl, (255, 236, 190)), (x0, y0))
+        tops.append((x0 + m.ox, y0 + int(round(m.base - 10 * k)), m.adv))
+    lay = lay.rotate(4, resample=Image.BICUBIC, center=(W / 2, H / 2))
+    # three of the series stand on the top line (their renders, small)
+    tx, ty, adv = tops[0]
+    for fid, f, hh in (('doug', 0.16, 150), ('megan', 0.52, 140), ('jojo', 0.86, 128)):
+        s = shot(fid)
+        if s is None:
+            continue
+        w = max(1, int(round(s.width * hh / s.height)))
+        s = s.resize((w, hh), Image.LANCZOS)
+        cx = tx + adv * f
+        cy = ty + 22 - (cx - W / 2) * math.tan(math.radians(4))  # standing on the top line, tilted with the title
+        lay.alpha_composite(s, (int(cx - w / 2), int(cy - hh)))
+    _TITLE = lay.crop(lay.getchannel('A').getbbox())
+    return _TITLE
+
+
+def RT_mask(t, k):
+    return T.RT.mask(t, 'toy', k)
+
+
+def _solid(a, col):
+    im = Image.new('RGBA', a.size, tuple(col[:3]) + (255,))
+    im.putalpha(a)
+    return im
+
+
 def title(im, x, y, w):
-    if not os.path.exists(TITLE):
-        return 0
-    t = Image.open(TITLE).convert('RGBA')
-    bb = t.getchannel('A').getbbox()
-    t = t.crop(bb)
+    t = _title_art()
     h = int(round(t.height * w / t.width))
-    t = t.resize((w, h), Image.NEAREST)  # (it is pixel-snapped already: stay hard)
-    im.alpha_composite(t, (int(x), int(y)))
+    im.alpha_composite(t.resize((w, h), Image.LANCZOS), (int(x), int(y)))
     return h
 
 
-def _top(t, face):
-    m = T.mask(t, face)
-    ys = np.nonzero(m.any(1))[0]
-    return int(ys[0]) if len(ys) else 0
+class _D4:
+    """ImageDraw on the 4x print layer, taking the layout's half-resolution coordinates (inclusive pixel boxes)"""
+    def __init__(s, d, f=4):
+        s.d, s.f = d, f
+
+    def _bb(s, xy):
+        x0, y0, x1, y1 = xy
+        f = s.f
+        return (x0 * f, y0 * f, x1 * f + f - 1, y1 * f + f - 1)
+
+    def rectangle(s, xy, fill=None, outline=None, width=1):
+        s.d.rectangle(s._bb(xy), fill=fill, outline=outline, width=width * s.f)
+
+    def ellipse(s, xy, fill=None, outline=None, width=1):
+        s.d.ellipse(s._bb(xy), fill=fill, outline=outline, width=width * s.f)
+
+    def arc(s, xy, start, end, fill=None, width=1):
+        s.d.arc(s._bb(xy), start, end, fill=fill, width=width * s.f)
+
+    def point(s, xy, fill=None):
+        x, y = xy
+        s.rectangle((x, y, x, y), fill=fill)
+
+    def line(s, xy, fill=None, width=1):
+        x0, y0, x1, y1 = xy
+        if y0 == y1 or x0 == x1:  # a rule: the pixel rows (or columns) it covered
+            a, b = (width - 1) // 2, width // 2
+            if y0 == y1:
+                s.rectangle((min(x0, x1), y0 - a, max(x0, x1), y0 + b), fill=fill)
+            else:
+                s.rectangle((x0 - a, min(y0, y1), x0 + b, max(y0, y1)), fill=fill)
+            return
+        f = s.f
+        s.d.line(((x0 + 0.5) * f, (y0 + 0.5) * f, (x1 + 0.5) * f, (y1 + 0.5) * f), fill=fill, width=width * f)
+
+    def polygon(s, xy, fill=None, outline=None):
+        f = s.f
+        s.d.polygon([((x + 0.5) * f, (y + 0.5) * f) for x, y in xy], fill=fill, outline=outline)
 
 
 class Px:
-    """the half-resolution pixel layer: rules, badges, tabs, type; blown up 2x nearest onto the face"""
+    """the print layer: rules, badges, tabs, type. r12-fonts: the layout's half-resolution coordinates, drawn at 4x
+    (2x the face) and reduced onto the face, so the type and every edge come out smooth"""
+    F = 4
+
     def __init__(s, w, h):
-        s.im = Image.new('RGBA', (w // 2, h // 2), (0, 0, 0, 0))
-        s.d = ImageDraw.Draw(s.im)
+        s.im = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0))
+        s.d = _D4(ImageDraw.Draw(s.im), s.F)
 
     def text(s, t, x, y, face='silkb', k=1, fill=WHITE, anchor='lt', outline=OUT, shadow=None, maxw=None, opts=None):
         if maxw:
             face, k = T.fit(t, maxw - (2 * outline[-1][0] * k if outline else 0), opts or [(face, j) for j in range(k, 0, -1)] + [('silkb', 1), ('micro', 1)])
-        if anchor[1] == 't':  # hang the line from the cap height, not from its accents (lines with É and È stay on the grid)
-            y += (_top(t, face) - _top('H', face)) * k
-        return T.put(s.im, t, x, y, face, k, fill, anchor=anchor, outline=outline, shadow=shadow)
+        F = s.F
+        b = T.put(s.im, t, x * F, y * F, face, k * F, fill, anchor=anchor, outline=outline, shadow=shadow)
+        return tuple(v / F for v in b)
 
     def box(s, x0, y0, x1, y1, fill=WHITE, line=INK, w=1):
         s.d.rectangle((x0, y0, x1, y1), fill=fill, outline=line, width=w)
 
     def onto(s, im):
-        im.alpha_composite(s.im.resize(im.size, Image.NEAREST))
+        im.alpha_composite(s.im.convert('RGBa').reduce(2).convert('RGBA'))
 
 
 def coin(P, cx, cy, r, price='$6', unit='CAD'):

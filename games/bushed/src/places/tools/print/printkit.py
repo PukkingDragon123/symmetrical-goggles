@@ -14,60 +14,37 @@ are only used at bake time, the game ships the baked PNGs), rules, flat ink fiel
   P.info(x, y, w, rows, ink, paper)       P.barcode(x, y, digits12, h)  P.image() -> PIL RGB at w x h
 All coordinates are output pixels (floats are fine). Downloads are cached in shots/.art-cache (gitignored).
 """
-import io, os, urllib.request, zipfile
+import io, os, sys, urllib.request, zipfile
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance, ImageOps
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..'))  # games/bushed
 CACHE = os.environ.get('ART_CACHE', os.path.join(os.path.expanduser('~'), '.cache', 'bushed-print'))
 UA = {'User-Agent': 'bushed-print-bake/1.0 (offline game asset bake)'}
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import realtype as RT  # noqa: E402  r12-fonts: the real faces
 SS = 4  # supersampling: panels are drawn at 4x and reduced with a Lanczos filter
 
 GF = 'https://raw.githubusercontent.com/google/fonts/main/ofl/'
-FONTS = {  # name: (file in the Google Fonts repo, variation name or None)
-    'dela': ('delagothicone/DelaGothicOne-Regular.ttf', None),
-    'antique': ('zenantique/ZenAntique-Regular.ttf', None),
-    'mincho': ('shipporiminchob1/ShipporiMinchoB1-ExtraBold.ttf', None),
-    'tokumin': ('kaiseitokumin/KaiseiTokumin-ExtraBold.ttf', None),
-    'rock': ('rocknrollone/RocknRollOne-Regular.ttf', None),
-    'mplus': ('mplus1p/MPLUS1p-Black.ttf', None),
-    'mplusb': ('mplus1p/MPLUS1p-Bold.ttf', None),
-    'kaku': ('zenkakugothicnew/ZenKakuGothicNew-Black.ttf', None),
-    'kakub': ('zenkakugothicnew/ZenKakuGothicNew-Bold.ttf', None),
-    'kakum': ('zenkakugothicnew/ZenKakuGothicNew-Medium.ttf', None),
-    'maru': ('zenmarugothic/ZenMaruGothic-Black.ttf', None),
-    'marub': ('zenmarugothic/ZenMaruGothic-Bold.ttf', None),
-    'brush': ('yujisyuku/YujiSyuku-Regular.ttf', None),
-    'biz': ('bizudpgothic/BIZUDPGothic-Regular.ttf', None),
-    'bizb': ('bizudpgothic/BIZUDPGothic-Bold.ttf', None),
-    'anton': ('anton/Anton-Regular.ttf', None),
-    'archivo': ('archivoblack/ArchivoBlack-Regular.ttf', None),
-    'barlow': ('barlowcondensed/BarlowCondensed-Bold.ttf', None),
-    'barlowx': ('barlowcondensed/BarlowCondensed-ExtraBold.ttf', None),
-    'barlows': ('barlowcondensed/BarlowCondensed-SemiBold.ttf', None),
-    'oswald': ('oswald/Oswald[wght].ttf', b'Bold'),
-    'serif': ('playfairdisplay/PlayfairDisplay[wght].ttf', b'Black'),
-    'serifb': ('playfairdisplay/PlayfairDisplay[wght].ttf', b'Bold'),
-    # phase 15 (graphic-design pass): period Japanese display faces and matching retro Latin, all OFL
-    'oldmincho': ('zenoldmincho/ZenOldMincho-Black.ttf', None),
-    'oldminchob': ('zenoldmincho/ZenOldMincho-Bold.ttf', None),
-    'shippori': ('shipporimincho/ShipporiMincho-ExtraBold.ttf', None),
-    'reggae': ('reggaeone/ReggaeOne-Regular.ttf', None),
-    'decol': ('kaiseidecol/KaiseiDecol-Bold.ttf', None),
-    'yusei': ('yuseimagic/YuseiMagic-Regular.ttf', None),
-    'dot': ('dotgothic16/DotGothic16-Regular.ttf', None),
-    'antiqueb': ('zenkakugothicantique/ZenKakuGothicAntique-Black.ttf', None),
-    'mochiy': ('mochiypopone/MochiyPopOne-Regular.ttf', None),
-    'train': ('trainone/TrainOne-Regular.ttf', None),
-    'abril': ('abrilfatface/AbrilFatface-Regular.ttf', None),
-    'alfa': ('alfaslabone/AlfaSlabOne-Regular.ttf', None),
-    'bebas': ('bebasneue/BebasNeue-Regular.ttf', None),
-    'limelight': ('limelight/Limelight-Regular.ttf', None),
-    # r10-posters: BUSHED's notices (hand-lettered, typed, newsprint)
-    'caveat': ('caveat/Caveat[wght].ttf', b'Bold'),
-    'courier': ('courierprime/CourierPrime-Bold.ttf', None),
-    'oldstd': ('oldstandardtt/OldStandardTT-Bold.ttf', None),
-    'brushhand': ('caveatbrush/CaveatBrush-Regular.ttf', None),
+# r12-fonts: every key sets one of BUSHED's eight real families (realtype.py: Inter, Source Serif 4, Overpass, Oswald,
+# Courier Prime, Caveat, Alfa Slab One, Lilita One, all SIL OFL); the old keys (Gacha Garage's Japanese faces, Barlow,
+# Playfair, Anton, Bebas, Limelight...) map onto the nearest of them, so no layout names a face outside the set.
+FONTS = {  # name: (realtype family, weight or None)
+    'oswald': ('oswald', 700), 'oswaldm': ('oswald', 500), 'oswaldl': ('oswald', 400),
+    'barlow': ('oswald', 600), 'barlowx': ('oswald', 700), 'barlows': ('oswald', 500), 'anton': ('oswald', 700), 'bebas': ('oswald', 500),
+    'archivo': ('inter', 900), 'inter': ('inter', 500), 'interb': ('inter', 700), 'interx': ('inter', 900), 'interl': ('inter', 400),
+    'serif': ('serif', 900), 'serifb': ('serif', 700), 'serifm': ('serif', 500), 'serifr': ('serif', 400), 'serifi': ('serif_i', 500), 'serifib': ('serif_i', 750),
+    'abril': ('serif', 900), 'oldstd': ('serif', 650), 'limelight': ('serif', 600),
+    'alfa': ('alfa', None), 'slab': ('alfa', None), 'lilita': ('lilita', None), 'toy': ('lilita', None),
+    'overpass': ('overpass', 700), 'overpassx': ('overpass', 900), 'overpassm': ('overpass', 500),
+    'caveat': ('caveat', 700), 'caveatm': ('caveat', 500), 'brushhand': ('caveat', 700),
+    'courier': ('courier_b', None), 'courierr': ('courier', None), 'courieri': ('courier_i', None),
+    # (Gacha Garage's keys, kept so old layouts resolve)
+    'dela': ('inter', 900), 'kaku': ('inter', 900), 'kakub': ('inter', 700), 'kakum': ('inter', 500), 'maru': ('inter', 900), 'marub': ('inter', 700),
+    'mplus': ('inter', 900), 'mplusb': ('inter', 700), 'biz': ('inter', 450), 'bizb': ('inter', 700), 'antiqueb': ('inter', 900),
+    'antique': ('serif', 600), 'mincho': ('serif', 800), 'tokumin': ('serif', 800), 'oldmincho': ('serif', 900), 'oldminchob': ('serif', 700),
+    'shippori': ('serif', 800), 'decol': ('serif', 700), 'brush': ('caveat', 700), 'yusei': ('caveat', 700), 'mochiy': ('lilita', None),
+    'rock': ('oswald', 600), 'reggae': ('alfa', None), 'train': ('alfa', None), 'dot': ('inter', 600),
 }
 
 
@@ -81,16 +58,9 @@ def fetch(url, path):
 
 _fonts = {}
 def font(name, px):
-    k = (name, px)
-    if k not in _fonts:
-        rel, var = FONTS[name]
-        p = fetch(GF + rel.replace('[', '%5B').replace(']', '%5D'), os.path.join(CACHE, 'fonts', os.path.basename(rel)))
-        f = ImageFont.truetype(p, max(1, int(round(px))))
-        if var:
-            try: f.set_variation_by_name(var)
-            except Exception: pass
-        _fonts[k] = f
-    return _fonts[k]
+    """r12-fonts: a FONTS key at px (supersampled px): the realtype family, weight by axis, optical size from the printed size"""
+    fam, w = FONTS[name]
+    return RT.ttf(fam, max(1.0, float(px)), w, opsz=max(8.0, px / SS * 0.75))
 
 
 _src = {}
@@ -371,25 +341,21 @@ def _draw_ean(im, x, y, d12, h, ink, bg, digits):
     for i, b in enumerate(bits):
         if b == '1': d.rectangle((x + i, y, x + i, y + h - 1 + (3 if i in guard and digits else 0)), fill=rgb(ink))
     if digits:
-        import pixtype as PT  # r11-fonts: the digits in Micro 5 (pixel type)
+        PT = RT  # r12-fonts: the digits in Inter (real type)
         PT.put(im, code[0], x - 6, y + h + 1, 'small', 1, ink, 'la')
         for i, c in enumerate(code[1:7]): PT.put(im, c, x + 4 + i * 7, y + h + 1, 'small', 1, ink, 'la')
         for i, c in enumerate(code[7:]): PT.put(im, c, x + 50 + i * 7, y + h + 1, 'small', 1, ink, 'la')
 
 
-# ================================================================== pixel type (r11-fonts: the game's pixel faces)
-# The owner's rule for every printed thing (round 11): pixel-art fonts only. Every P.text() / P.lines() / P.info() is
-# set in one of BUSHED's six pixel faces (pixtype.py, the same files the game ships: Alagard UI, Jersey 10 / 15,
-# Silkscreen, Micro 5, Tiny5 Italic) at its native grid times a whole number, laid in AFTER the photo work is reduced
-# to the output size, thresholded to hard edges: crisp under nearest filtering, no smoothing. Layouts written for
-# vector faces keep their positions and anchors; each vector face maps to a pixel face (pixtype.face_for) and the size
-# snaps to a whole scale (pixtype.scale_for); a line that would overflow maxw steps down a scale, then a face, then
-# drops whole columns. PRINT_PIXEL=0 restores the vector faces (not for shipping).
+# ================================================================== r12-fonts: real type only
+# Round 11 laid every P.text() in pixel faces here; round 12 (owner: "normal, professional fonts only") sets them as the
+# vector type the layouts were drawn for, in the realtype families (FONTS above). P.ptext / ptext_w / P.prect stay (a
+# few layouts call them) and now set real type too (realtype roles: display, body, big, label, small, hand, sign...).
 #   P.ptext(s, x, y, fill, face='body', k=1, anchor='ls', outline=None, shadow=None, bold=False, track=0, maxw=None, rot=0)
 #   ptext_w(s, face='body', k=1, track=0) -> width in px
-import pixtype as PT
+PT = RT
 
-PIXEL = os.environ.get('PRINT_PIXEL', '1') != '0'
+PIXEL = False  # r12-fonts: no pixel type
 HEAVY = {'dela', 'kaku', 'mplus', 'maru', 'rock', 'archivo', 'anton', 'barlowx', 'tokumin', 'mincho', 'alfa'}
 _orig_text, _orig_lines, _orig_info = Panel.text, Panel.lines, Panel.info
 
@@ -445,7 +411,21 @@ def _text_px(self, s, face, size, x, y, fill, anchor='mm', stroke=None, stroke2=
 
 
 def _lines_px(self, text, face, size, x, y, w, fill, lh=None, maxy=None, align='l'):
-    if not PIXEL: return _orig_lines(self, text, face, size, x, y, w, fill, lh, maxy, align)
+    if not PIXEL:  # r12-fonts: English wraps on words (the original wraps Japanese character by character)
+        f = font(face, size * SS); lh = lh or size * 1.25
+        out = []
+        for para in text.split('\n'):
+            cur = ''
+            for wd in para.split(' '):
+                t = (cur + ' ' + wd) if cur else wd
+                if cur and f.getlength(t) > w * SS: out.append(cur); cur = wd
+                else: cur = t
+            out.append(cur)
+        for l in out:
+            if maxy is not None and y + lh > maxy + 0.5: break
+            if l: self.text(l, face, size, x if align == 'l' else x + w / 2, y, fill, anchor=('l' if align == 'l' else 'm') + 't', maxw=w)
+            y += lh
+        return y
     pf = PT.face_for(face); k = PT.scale_for(pf, size)
     lh = max(lh or 0, PT.line_h(pf, k, 1))
     for l in PT.lines(text, pf, k, w):
@@ -456,7 +436,7 @@ def _lines_px(self, text, face, size, x, y, w, fill, lh=None, maxy=None, align='
 
 
 def _info_px(self, x, y, w, rows, ink=0x222222, paper=None, size=6.5, maxy=None, head=None):
-    if not PIXEL: return _orig_info(self, x, y, w, rows, ink, paper, size, maxy, head)
+    if not PIXEL: return _orig_info(self, x, y, w, rows, ink, paper, size, maxy, head)  # (bizb / biz: Inter)
     k = 1
     hw = max(PT.width(h, 'label', k) for h, _ in rows) + 4
     top = y

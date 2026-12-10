@@ -10,32 +10,33 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageOps
 
 SS = 2  # supersampling of the working canvas
 HERE = os.path.dirname(os.path.abspath(__file__))
-# r11-fonts: every word on the packaging is set in the game's pixel faces (src/places/tools/print/pixtype.py):
-# the sources.json vector fonts only say which pixel face stands in (PK_FACE). A font pixel is a whole texel of the
-# shipped 2048 atlas (G working px, the 4096 master being halved), aligned to that texel grid; type too small for
-# that falls back to one 4096-master pixel (fine print, which reads as grey texture in game anyway).
-# PACK_PIXEL=0 brings the vector type back.
+# r12-fonts: every word on the packaging is set in BUSHED's eight real typefaces (src/places/tools/print/realtype.py,
+# all SIL OFL, the families the game ships): smooth, antialiased, kerned vector type at the design's own sizes. The
+# sources.json font keys the designs name (40-odd display faces) only say which family and weight stands in (PK_MAP):
+# a small professional set, never a novelty face. PACK_PIXEL=1 would route through the old pixel-snapping code paths
+# (kept, unused: realtype has the same call shape); it is off.
 import sys
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'tools', 'print'))
-import pixtype as PT  # noqa: E402
-PIXEL = os.environ.get('PACK_PIXEL', '1') != '0'
+import realtype as PT  # noqa: E402
+PIXEL = os.environ.get('PACK_PIXEL', '0') == '1'
 G = 2 * SS  # working px per texel of pack_2k.jpg
-PK_FACE = {
-    'playfair': 'display', 'playfair_sc': 'display', 'fell': 'display', 'fell_sc': 'display', 'fell_pica': 'display',
-    'oldstd': 'display', 'oldstd_b': 'display', 'cinzel': 'display',
-    'playfair_i': 'hand', 'oldstd_i': 'hand', 'crimson_i': 'hand',  # the italics: Tiny5 Italic
-    'crimson': 'body', 'crimson_b': 'body', 'inter': 'body', 'narrow': 'body', 'condensed': 'body', 'arvo': 'body',
-    'courier': 'body', 'typewriter': 'body', 'mono': 'body',
-    'abril': 'big', 'rye': 'big', 'sancreek': 'big', 'ewert': 'big', 'vast': 'big', 'bevan': 'big', 'alfa': 'big',
-    'graduate': 'big', 'oswald': 'big', 'bebas': 'big', 'fjalla': 'big', 'archivo_black': 'big', 'blackops': 'big',
-    'limelight': 'big', 'patua': 'big',
-    'stencil': 'label',
-    'hand': 'hand', 'caveat': 'hand',  # markers and pencil
-    'yesteryear': 'script', 'lobster': 'script', 'pacifico': 'script', 'vibes': 'script', 'kaushan': 'script',  # brand scripts
+PK_MAP = {  # sources.json key: (realtype family, default weight; a design's key:weight overrides, shifted by the delta)
+    'playfair': ('serif', 700, 0), 'playfair_i': ('serif_i', 600, 0), 'playfair_sc': ('serif', 800, 0), 'abril': ('serif', 900, 0),
+    'fell': ('serif', 500, 0), 'fell_sc': ('serif', 600, 0), 'fell_pica': ('serif', 450, 0), 'oldstd': ('serif', 450, 0),
+    'oldstd_b': ('serif', 700, 0), 'oldstd_i': ('serif_i', 450, 0), 'crimson': ('serif', 420, 0), 'crimson_b': ('serif', 700, 0),
+    'crimson_i': ('serif_i', 450, 0), 'cinzel': ('serif', 650, 0),
+    'rye': ('alfa', None, 0), 'sancreek': ('alfa', None, 0), 'ewert': ('alfa', None, 0), 'vast': ('alfa', None, 0),
+    'bevan': ('alfa', None, 0), 'alfa': ('alfa', None, 0), 'graduate': ('alfa', None, 0), 'patua': ('alfa', None, 0), 'arvo': ('alfa', None, 0),
+    'oswald': ('oswald', 600, 0), 'bebas': ('oswald', 500, 0), 'fjalla': ('oswald', 500, 0), 'blackops': ('oswald', 700, 0),
+    'limelight': ('serif', 600, 0), 'narrow': ('oswald', 400, -150), 'condensed': ('oswald', 400, -150),
+    'archivo_black': ('inter', 900, 0), 'inter': ('inter', 500, 0), 'stencil': ('overpass', 800, 0),
+    'courier': ('courier_b', None, 0), 'typewriter': ('courier', None, 0), 'mono': ('courier', None, 0),
+    'hand': ('caveat', 700, 0), 'caveat': ('caveat', 700, 0),
+    'yesteryear': ('serif_i', 700, 0), 'lobster': ('serif_i', 750, 0), 'pacifico': ('serif_i', 700, 0), 'vibes': ('serif_i', 500, 0),
+    'kaushan': ('serif_i', 700, 0),
 }
-PK_CHAIN = {'display': ['display', 'body', 'label', 'small'], 'big': ['big', 'body', 'small'], 'body': ['body', 'small'],
-            'hand': ['hand', 'display', 'small'], 'script': ['display', 'hand', 'small'], 'label': ['label', 'body', 'small'],
-            'small': ['small']}  # script: Alagard while it fits, Tiny5 Italic below (Tiny5 gets ambiguous large)
+PK_FACE = {k: PT.face_for(k) for k in PK_MAP}  # (the pixel-era picker's roles; unused while PIXEL is off)
+PK_CHAIN = {f: [f, 'body', 'small'] for f in PT.ROLES}
 CACHE = os.path.expanduser('~/.cache/bushed-packaging')
 UA = 'Mozilla/5.0 (X11; Linux x86_64) bushed-packaging/1.0'
 SOURCES = json.load(open(os.path.join(HERE, 'sources.json')))
@@ -56,21 +57,13 @@ _fonts = {}
 
 
 def font(key: str, px: float) -> ImageFont.FreeTypeFont:
-    """a font from sources.json 'fonts' (key or key:weight for variable fonts), at a pixel size"""
+    """r12-fonts: a sources.json font key (key or key:weight) at a pixel size, set in the realtype family standing in
+    for it (PK_MAP); the optical size follows the printed size (working px / SS / 2: 2048-atlas px)"""
     k, _, wght = key.partition(':')
-    src = SOURCES['fonts'][k]
-    path = src['path'] if 'path' in src else fetch(src['url'], os.path.basename(src['url']).replace('%5B', '[').replace('%5D', ']'))
-    ck = (key, int(px))
-    f = _fonts.get(ck)
-    if f is None:
-        f = ImageFont.truetype(path, max(4, int(px)))
-        if wght:
-            try:
-                f.set_variation_by_axes([int(wght)])
-            except Exception:
-                pass
-        _fonts[ck] = f
-    return f
+    fam, w0, dw = PK_MAP.get(k, ('inter', 500, 0))
+    w = (int(wght) + dw) if (wght and w0 is not None) else w0
+    if w is not None: w = max(300, min(900, w))
+    return PT.ttf(fam, max(4.0, float(px)), w, opsz=max(8.0, px / (2 * SS)))
 
 
 _imgs = {}

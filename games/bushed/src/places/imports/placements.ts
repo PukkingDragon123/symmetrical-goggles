@@ -1,0 +1,222 @@
+// r12-props: where the imported props go. Each cluster sits in a frame: a reserve site's own frame (the same origin
+// and heading the site was built in, so "x 4, z -4.6" means "4 m right of the ranger station's centre, 4.6 m behind
+// it": local +Z is the way the place faces) or a plain world spot. Coordinates are where the prop is meant to be;
+// index.ts puts it down on whatever is really there and steps it clear of walls, doors, roads, trunks and the other
+// props when it has to (window.__imports.audit() lists every move).
+//
+// Item: id (public/assets/models/imports/<id>.glb, registry.ts), x, z (m, cluster frame), ry (yaw: 0 = the prop's
+// front looks along the frame's +Z), and:
+//   rx / rz  tilt (a lean against a wall, a canoe turned over, a paddle laid down)
+//   on       rests on that item of the same cluster (a canoe on the sawhorses, a lantern on the tool cart)
+//   wall     slides back (its -Z) up to this far until it touches a wall, so a lean really leans on the wall
+//   y        lifted this much above its support (wall-mounted things)
+//   top      the support rays start this high above the frame (the dock over the lake)
+//   wet      may stand in the shallows (a beached boat)    stay: put it exactly here (no stepping clear)
+import { SPOTS, heightAt } from '../../world/layout';
+import type * as THREE from 'three';
+
+export interface Item {
+  id: string; x: number; z: number; ry?: number; rx?: number; rz?: number; y?: number; s?: number;
+  on?: number; under?: number; wall?: number; top?: number; wet?: boolean; stay?: boolean; flat?: boolean; road?: boolean; fixed?: boolean;
+}
+export interface Frame { x: number; y: number; z: number; rot: number }
+export interface Cluster {
+  name: string;
+  /** the frame (null when its place is missing) */
+  at: (g: any) => Frame | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  /** rough radius (m): the cluster loads LOAD m from its edge */
+  r?: number;
+  /** support rays start this high above the frame's origin (decks over water) */
+  top?: number;
+  /** the site group whose meshes the props must not sink into (decks, stumps and fire rings drawn into its mesh) */
+  ctx?: (g: any) => THREE.Object3D | null; // eslint-disable-line @typescript-eslint/no-explicit-any
+  items: Item[];
+}
+
+const PI = Math.PI, P2 = Math.PI / 2;
+const I = (id: string, x: number, z: number, ry = 0, o: Partial<Item> = {}): Item => ({ id, x, z, ry, ...o });
+/** yaw that turns a prop at (x, z) to look at (tx, tz) */
+const face = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Site = { name: string; o: { x: number; y: number; z: number }; rot: number; group: THREE.Object3D };
+function reserveSite(name: string): Site | null {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const R = (window as any).__reserve;
+  if (!R) return null;
+  const all: Site[] = [...(R.sites ?? []), R.launch?.site, R.lookout?.site].filter(Boolean);
+  return all.find((s) => s.name === name) ?? null;
+}
+const site = (name: string) => () => { const s = reserveSite(name); return s ? { x: s.o.x, y: s.o.y, z: s.o.z, rot: s.rot } : null; };
+const siteGroup = (name: string) => () => reserveSite(name)?.group ?? null;
+const spot = (x: number, z: number, rot = 0) => () => ({ x, y: heightAt(x, z), z, rot });
+
+// ---------------------------------------------------------------------------------------------- the campground
+// Every site (sites.ts): picnic table at (-1.2, 0.4), fire ring at (1.6, -1.2), stumps at (2.8, -0.2) and (0.6, -2.3),
+// the number post at (0.8, 4.6) by the loop road; sites 1 and 7 have a tent at (-0.5, -2.2), site 4 a trailer.
+const F = [1.6, -1.2] as const;
+const chairs = (id = 'camp_chair'): Item[] => [
+  I(id, 2.75, -2.35, face(2.75, -2.35, F[0], F[1])),
+  I(id, 0.45, -0.05, face(0.45, -0.05, F[0], F[1])),
+];
+const grill = (): Item => I('park_grill', 3.7, 1.7, -P2);
+const camp = (n: number, items: Item[]): Cluster => ({ name: `site${n}`, at: site(`site${n}`), ctx: siteGroup(`site${n}`), r: 6, items });
+
+const campsites: Cluster[] = [
+  camp(1, [...chairs(), grill(), I('camp_oil_lantern', -1.5, 0.55), I('modified_thermos', -0.85, 0.25, 0.6), I('firewood_scan', 3.3, -3.1, 0.4)]),
+  camp(2, [...chairs(), grill(), I('dome_tent', -0.9, -3.0, 0.25), I('old_lantern_green', -1.4, 0.5), I('foam_cooler', -2.8, -0.9, 0.4), I('plastic_jerrycan', -2.6, 1.7, 1.1)]),
+  camp(3, [...chairs(), grill(), I('tent_green', -0.9, -3.0, -0.2), I('military_stove', -1.4, 0.45), I('skillet', -0.75, 0.3, 2.2), I('cooler_box', -2.9, -0.5, 0.3), I('sleeping_bag', -3.0, -1.7, P2 + 0.1)]),
+  camp(4, [...chairs('plastic_monobloc_chair_01'), grill(), I('pastic_torch_6v', -1.3, 0.5, 0.8), I('plastic_crate_02', 0.3, 1.9, 0.2), I('hockey_stick', 2.9, 1.4, 0.7)]),
+  camp(5, [...chairs(), grill(), I('hammock', -1.2, -3.3, P2), I('camp_oil_lantern', -1.5, 0.5), I('vintage_binocular', -0.85, 0.3, 0.4)]),
+  camp(6, [...chairs(), grill(), I('dome_tent', -0.9, -3.0, -0.15), I('gas_camp_stove', -1.4, 0.45), I('plastic_thermos', -0.8, 0.3), I('cooler_blue', -2.8, -0.7, 0.5)]),
+  camp(7, [...chairs(), grill(), I('plastic_container', -2.9, -0.6, 0.3), I('plastic_jerrycan', -2.7, 1.8, -0.4), I('foam_cooler', 3.3, -2.9, -0.6)]),
+  camp(8, [...chairs('plastic_monobloc_chair_01'), grill(), I('tent_green', -0.9, -3.0, 0.3), I('cooler_box', -2.9, -0.6, -0.2), I('camp_oil_lantern', -1.4, 0.5), I('bicycle_red', 3.0, 2.3, 0.5, { rz: 0.13 })]),
+];
+
+// the comfort station (6 x 4 at the origin, two doors on its front), the honour-box woodpile behind it, the swings
+const campground: Cluster = {
+  name: 'campground', at: site('campground'), ctx: siteGroup('campground'), r: 10, items: [
+    I('garbage_can', -3.55, 1.0, -P2), I('garbage_can', -3.55, 0.15, -P2 + 0.2),
+    I('firewood_stack', 2.5, -3.9, PI), I('plastic_broom', 2.3, -2.4, PI, { wall: 1.5, rx: -0.2 }),
+    I('picnic_table', -6.0, -5.6, 0.3), I('bench_scan', 3.4, -7.4, face(3.4, -7.4, -1, -7.5)),
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------- the lake
+// The launch frame: origin where the ramp meets the water, +Z out over the lake. The dock runs x 3.2..5.2 from
+// z -3 to 15 with a T across x 1.2..5.2 at z 15..17.5, its deck 0.6 m over the water. The shore is z < 0.
+const dock: Cluster = {
+  name: 'dock', at: site('launch'), ctx: siteGroup('launch'), r: 12, top: 1.6, items: [
+    I('tackle_box', 4.7, 5.6, 0.3), I('bait_bucket', 3.75, 6.2), I('fishing_rod', 4.3, 9.5, 0.06),
+    I('plastic_crate_02', 2.2, 16.4, 0.2), I('lifebuoy', 4.4, 16.6, 0.4, { rx: -P2 }),
+  ],
+};
+const shore: Cluster = {
+  name: 'shore', at: site('launch'), ctx: siteGroup('launch'), r: 14, items: [
+    I('sawhorse', -7.0, -5.2, P2), I('sawhorse', -7.0, -7.9, P2),
+    I('canoe_green', -7.0, -6.55, 0, { on: 0, rz: PI }),
+    I('canoe_red', -4.6, -1.6, 1.35), I('wooden_kayak', -8.2, -2.4, 1.45),
+    I('boat_oar', -4.4, -3.3, 1.2, { rx: -P2 }), I('boat_oar', -9.6, -4.3, 0.2, { rx: -P2 }),
+    I('old_rowboat', 8.8, -2.6, -0.5, { wet: true }), I('bucket_rusty', -5.6, -4.3),
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------- the park
+// Ranger station: the building spans x -4..4, z -4..2, its door at (-1.3, 2) on the front porch; the bench, the radio,
+// the bear bins and the pay phone are out front, so the work things go round the sides and the back.
+const ranger: Cluster = {
+  name: 'ranger', at: site('ranger'), ctx: siteGroup('ranger'), r: 9, items: [
+    I('tool_cart', 1.4, -4.7, PI, { wall: 1.5 }),
+    I('portable_searchlight', 1.0, -4.6, PI + 0.3, { on: 0 }), I('adjustable_wrench', 1.75, -4.75, 1.2, { on: 0 }), I('cross_pein_hammer', 1.95, -4.5, 2.6, { on: 0 }),
+    I('metal_tool_chest', -1.3, -4.6, PI, { wall: 1.5 }), I('vintage_binocular', -1.25, -4.6, PI - 0.4, { on: 4 }),
+    I('ladder_sectioned_01', 4.4, -1.2, P2, { wall: 2, rx: -0.24 }),
+    I('metal_jerrycan_green', 4.45, -3.0, P2, { wall: 1.5 }), I('industrial_pastic_container', 4.5, 0.4, P2, { wall: 1.5 }),
+    I('elk_skull', -5.2, -2.7, -1.2), I('moose_skull', -5.5, -0.5, -1.9), I('deer_antler', -6.3, -1.8, 0.7),
+  ],
+};
+const gate: Cluster = {
+  name: 'gate', at: site('gate'), ctx: siteGroup('gate'), r: 8, items: [
+    I('plastic_monobloc_chair_01', 5.5, -3.2, -P2 - 0.3), I('garbage_can', 9.7, -0.7),
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------- the village
+// Each home: the house spans x -3.6..3.6, z -4.75..1.75 with a porch to z 3.55, the door at (0.7, 1.9); the
+// woodpile at (-4.8, -1.5), the picnic table at (4.2, -3.5); Hollis's boat on stands at (4.5, 1.5); Gagnon's tyre swing
+// at (-5, 3.5). Front (+Z) looks at the highway.
+const home = (key: string, items: Item[]): Cluster => ({ name: key, at: site(key), ctx: siteGroup(key), r: 9, items });
+const homes: Cluster[] = [
+  home('homeMarcel', [
+    I('painted_wooden_chair_02', -2.3, 2.7, 0.15), I('painted_wooden_stool', -1.4, 3.0), I('milk_can', 2.95, 2.5),
+    I('planter_pot_clay', -0.45, 4.2), I('planter_pot_clay', 1.9, 4.2, 1), I('planter_box_01', -2.4, 4.6),
+    I('garden_gnome', 3.1, 5.6, -0.4), I('wheelbarrow_rusty', -5.7, 1.4, 0.5),
+    I('shovel_old', -4.0, 0.4, -P2, { wall: 1.5, rx: -0.22 }), I('rake', -6.4, -0.5, 0.3),
+    I('washtub', -1.8, -5.3, PI, { wall: 1.5 }), I('bucket_old', -0.5, -5.25, PI),
+  ]),
+  home('homeLucien', [
+    I('lawn_mower', -5.3, 2.6, 0.6), I('garden_hose_wall_mounted_01', 3.9, -0.6, P2, { wall: 1.2, y: 0.45 }),
+    I('compost_bags', 5.8, -1.6, -P2), I('dog_house', -5.9, -4.4, 0.9),
+    I('adirondack_old', 2.0, 5.3, -0.2), I('adirondack_old', 3.5, 5.0, -0.55), I('kettle_grill', 5.1, 0.9),
+    I('planter_pot_clay', -0.45, 4.1, 0.4),
+  ]),
+  home('homeHollis', [
+    I('propane_pig', -6.4, -2.0), I('rain_barrel', -4.15, 1.2), I('oil_drum', -5.0, -5.6),
+    I('plastic_crate_01', 2.4, -5.6, PI), I('plastic_crate_01', 2.4, -5.6, PI + 0.15, { on: 3 }),
+    I('boat_oar', -1.6, -5.2, PI, { wall: 1.5, rx: -0.18 }), I('garbage_can', -4.4, 3.4), I('trashbag', -5.0, 4.1, 0.6),
+  ]),
+  home('homeGagnon', [
+    I('plastic_monobloc_chair_01', 2.6, 2.8, 0.3), I('deer_antler', -2.6, 2.9, 1.1),
+    I('hand_truck', 4.0, 0.3, P2, { wall: 1.5, rx: -0.12 }), I('metal_toolbox', 5.0, -1.3, 0.3), I('plastic_jerrycan', 4.6, -2.3, 2.0),
+    I('rusted_wheel_rim_01', -5.6, -2.6, 0, { rx: P2 }), I('rusted_wheel_rim_01', -5.6, -2.6, 0.5, { rx: P2, on: 5 }),
+    I('oil_drum_blue', -5.0, -4.9),
+  ]),
+];
+
+// Esko's cabin on the north shore: the cabin spans x -2.3..2.3, z -2..2 (door at (-1.3, 2) on its front), his canoe
+// on horses at (-3.5, 3), the fire at (0.5, 3.6), the drying rack and woodpile at (2, -3.3)
+const esko: Cluster = {
+  name: 'esko', at: site('esko'), ctx: siteGroup('esko'), r: 8, items: [
+    I('sawhorse_log', 4.1, 0.6, 0.3), I('stump_axe', 3.7, 2.9, 0.8), I('firewood_pile', -1.0, -2.4, P2),
+    I('wooden_ladder_02', -3.1, -0.8, -P2), I('bucket_rusty', -2.9, 1.0), I('skillet', 1.4, 4.5, 0.9),
+    I('shovel_dirty', 2.7, -0.8, P2, { wall: 1.5, rx: -0.22 }),
+  ],
+};
+
+// The Starlite motel: the block spans x -13.2..12.8, z -5.5..1.6, the room doors along its front (+Z), the office at
+// the +X end with the vending machines beyond it, the pay phone at the -X end.
+const motel: Cluster = {
+  name: 'motel', at: site('motel'), ctx: siteGroup('motel'), r: 18, items: [
+    I('exterior_aircon_unit', -5.0, -6.0, PI, { wall: 1.5 }), I('exterior_aircon_unit', 6.0, -6.0, PI, { wall: 1.5 }),
+    I('garbage_can', -13.9, -2.2, -P2, { wall: 1.2 }), I('garbage_can', -13.9, -3.1, -P2, { wall: 1.2 }),
+    I('trashbag', -14.7, -4.3, 0.4), I('trashbag', -15.4, -3.4, 1.9),
+    I('outdoor_table_chair_set_01', 16.6, 3.0, -0.4),
+    I('plastic_monobloc_chair_01', -9.7, 2.7, 0.1), I('plastic_monobloc_chair_01', 3.9, 2.7, -0.15),
+    I('plastic_broom', 11.0, 1.9, 0, { wall: 1, rx: -0.2 }),
+  ],
+};
+
+// The dump: fence ring R 18, the road in from +Z between the dumpsters at (+-2, 9), heaps at (-6, -4) and (-2, -11),
+// the old car at (8, 4.5), the fridge at (-8, 5), tyres at (10..12, -3..-2).
+const dump: Cluster = {
+  name: 'dump', at: site('dump'), ctx: siteGroup('dump'), r: 18, items: [
+    I('Television_01', -9.6, -1.2, 0.5), I('vintage_microwave', -4.2, 1.7, -0.6), I('electric_stove', -11.2, 2.2, 0.9),
+    I('rusted_wheel_rim_01', 9.4, -0.4, 0, { rx: P2 }), I('rusted_wheel_rim_01', 6.6, -1.8, 1, { rx: P2 }),
+    I('oil_drum', 12.2, 3.2), I('oil_drum_blue', 5.6, -9.6, 0.6, { rz: P2 }), I('washtub', -6.4, 7.6, 0.3),
+    I('painted_wooden_sofa', -12.6, -5.2, 1.1),
+    I('trashbag', -4.4, 10.4), I('trashbag', 4.3, 10.6, 1.2), I('trashbag', -1.0, 7.2, 2.5),
+    I('concrete_road_barrier', -3.9, 14.5, P2), I('concrete_road_barrier', 6.1, 14.0, P2),
+  ],
+};
+
+// ---------------------------------------------------------------------------------------------- Pruneau's, the cabin, Grosnez
+// Pruneau's (store frame: front +Z toward the highway, the building x -4..4, z -8..8 with its porch; the drive passes
+// at x -5): the stock yard behind it.
+const S = SPOTS.store;
+const store: Cluster = {
+  name: 'storeyard', at: spot(S.x, S.z, S.rot ?? 0), r: 12, items: [
+    I('pallet', 1.6, -10.6, 0.1), I('pallet', 1.6, -10.6, 0.16, { on: 0 }), I('cement_bag', 1.4, -10.7, 0.1, { on: 1 }), I('cement_bag', 1.8, -10.4, -0.2, { on: 2 }),
+    I('pallet_mossy', 4.3, -10.9, -0.3), I('tarp_pallets', 6.8, -10.5, 0.2), I('plank_stack', 3.6, -13.8, P2 + 0.1),
+    I('milk_can', 0.4, -9.6), I('apple_crate', 7.9, -12.9, 0.3), I('apple_crate', 7.9, -12.9, 0.4, { on: 8 }), I('fruit_crate', 8.6, -14.2, -0.2),
+    I('hand_truck', -1.4, -8.4, PI, { wall: 1.6, rx: -0.12 }),
+  ],
+};
+const cabin: Cluster = {
+  name: 'cabinyard', at: spot(SPOTS.cabin.x, SPOTS.cabin.z, 0), r: 18, items: [
+    I('log_pile', -1.0, 16.5, 0.5), I('log_pile_b', 15.5, 4.0, 1.0), I('plastic_jerrycan', -9.4, -5.3, 0.4),
+  ],
+};
+// Grosnez: the back of the east-side row (back walls at x ~ -641.7) and the west row (x ~ -690)
+const townE: Cluster = {
+  name: 'townE', at: spot(-638, -640, 0), r: 10, items: [
+    I('power_box_01', -3.4, 4.0, P2, { wall: 2, y: 0.9 }), I('garbage_can', -3.0, -0.5, P2, { wall: 2 }), I('garbage_can', -3.0, -1.4, P2, { wall: 2 }),
+    I('trashbag', -2.2, 0.6, 0.7), I('pallet', 0.6, -3.5, 0.2), I('plastic_crate_01', 0.3, -3.7, 0.1, { on: 4 }), I('plastic_crate_01', 0.9, -3.3, 0.5, { on: 4 }),
+    I('hand_truck', -3.3, -5.5, P2, { wall: 2, rx: -0.12 }),
+  ],
+};
+const townW: Cluster = {
+  name: 'townW', at: spot(-693, -640, 0), r: 8, items: [
+    I('plastic_container', 1.6, -4.0, -P2, { wall: 2 }), I('garbage_can', 1.7, 3.5, -P2, { wall: 2 }), I('pallet_mossy', -0.6, 0.5, 1.3),
+  ],
+};
+
+export const CLUSTERS: Cluster[] = [...campsites, campground, dock, shore, ranger, gate, ...homes, esko, motel, dump, store, cabin, townE, townW];

@@ -16,12 +16,12 @@ import type { Place, Collider } from '../kit';
 import { SPOTS, heightAt, ROADS } from '../../world/layout';
 import { TMesh } from './geo';
 import { canvasMat, uTownGround } from './mats';
-import { paintSign, paintInterior, paintAwning, paintWelcome, paintStop, loadTownFonts, type InteriorKind, type SignLine } from './signs';
+import { paintSign, paintInterior, paintAwning, loadTownFonts, type InteriorKind, type SignLine } from './signs'; // r12-fonts: no welcome / STOP boards
 import { buildBoogStatue } from './statue';
 import { loadProp } from '../props';
 import { G } from '../../gfx/globals';
 import { crunchMaterial } from '../../gfx/crunch';
-import { typeText } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { TOWN_BUILDINGS, buildingCols, buildingObject, hasBuilding, mergeByMaterial, preloadBuildings } from '../../world/reserve/buildings'; // r12-buildings
 
 export const MX = SPOTS.town.x;
 /** half width of the street (curb line) and the sidewalk's outer edge (facade line) */
@@ -32,6 +32,9 @@ const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export const TRUCK_PARK = { x: MX - 4.25, z: -622.5, heading: 0 };
 
 // ---------------------------------------------------------------------------------------------- buildings
+/** r12-fonts: the shop fascias that stay (signs cut back to the few a place needs): Chez Ginette's diner (the opening
+ *  cinematic parks outside it) and the Gaz Bar's dépanneur at the pumps; the other storefronts carry no sign */
+const KEEP_TOWN_SIGNS = new Set([1, 10]);
 interface ShopOpts {
   /** centre of the facade along the street (world z) and which side (-1 west, facing east; +1 east, facing west) */
   zc: number; side: -1 | 1;
@@ -48,6 +51,29 @@ interface ShopOpts {
   seed: number;
   /** a ghost sign painted on the side wall */
   boarded?: boolean;
+  /** r12-buildings: the realistic model of this building (tools/blender/buildings/town.py); the sign and awning stay */
+  model?: string;
+  /** r12-buildings: draw only the sign and awning (the model is placed by the caller) */
+  bare?: boolean;
+}
+
+// r12-buildings: realistic models in place of the faceted buildings (same footprints). A model's frame is its footprint
+// centre; a facade frame's origin is the foot of the front wall, so it goes at (0, 0, -D/2) of that frame. They are
+// collected here and merged by material once the street is built (~20 draws for the whole of Main Street).
+const townModels: THREE.Object3D[] = [];
+function townModel(ms: TMesh, cols: Collider[], name: string | undefined, frame: THREE.Matrix4, D: number, glass: string): boolean {
+  if (!name || !hasBuilding(name)) return false;
+  const o = buildingObject(name, ms.extra.get(glass) ?? null);
+  if (!o) return false;
+  const m = frame.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, -D / 2));
+  o.applyMatrix4(m);
+  townModels.push(o);
+  const ry = new THREE.Euler().setFromRotationMatrix(m, 'YXZ').y;
+  for (const c of buildingCols(name)) {
+    const p = new THREE.Vector3(c.c[0], c.c[1], c.c[2]).applyMatrix4(m);
+    cols.push({ kind: 'box', pos: [p.x, p.y, p.z], half: [c.h[0], c.h[1], c.h[2]], rotY: ry + c.ry });
+  }
+  return true;
 }
 
 /** the local frame of a facade: origin at the bottom centre of the facade, +Z out to the street, +X to the right */
@@ -108,6 +134,7 @@ function shop(ms: TMesh, cols: Collider[], o: ShopOpts, gy: number): void {
   const W = o.w, D = o.d, H = o.h, E = o.eave;
   const holes: [number, number, number, number][] = [];
   const glass = interiorMat(ms, o.interior, o.seed);
+  const model = o.bare || townModel(ms, cols, o.model, facadeFrame(o, gy), D, glass); // r12-buildings
   // the storefront: big windows either side of a recessed door
   const doorX = o.door ?? 0;
   const dw = 1.05;
@@ -131,6 +158,7 @@ function shop(ms: TMesh, cols: Collider[], o: ShopOpts, gy: number): void {
     }
     holes.push(...upper);
   }
+  if (!model) { // r12-buildings: the faceted front only without a model
   if (o.boarded) {
     // boards nailed over the windows instead of glass
     ms.wall(o.wall, -W / 2, W / 2, 0, H, 0, holes);
@@ -156,8 +184,9 @@ function shop(ms: TMesh, cols: Collider[], o: ShopOpts, gy: number): void {
     const x = -W / 2 + 0.3 + ((W - 0.6) * k) / Math.round(W / 2.2);
     ms.box(o.trim, x, H - 0.58, 0.12, 0.14, 0.3, 0.2, { skip: 'k' });
   }
+  } // r12-buildings
   // the band over the storefront: sign board
-  if (o.sign) {
+  if (o.sign && KEEP_TOWN_SIGNS.has(o.seed)) { // r12-fonts
     const sw = o.sign.w ?? Math.min(W - 1.2, 9), sh = o.sign.h ?? 0.95;
     const sy = o.storeys === 2 ? 3.45 : Math.min(H - 1.05, 3.55);
     const key = `sign_${o.seed}`;
@@ -179,6 +208,7 @@ function shop(ms: TMesh, cols: Collider[], o: ShopOpts, gy: number): void {
     ms.quad(key, V(-W / 2 + 0.4, ay - drop - 0.25, out), V(W / 2 - 0.4, ay - drop - 0.25, out), V(W / 2 - 0.4, ay - drop, out), V(-W / 2 + 0.4, ay - drop, out), [0, 0], true);
     for (const sx of [-1, 1]) ms.quad(key, V(sx * (W / 2 - 0.4), ay - drop, out), V(sx * (W / 2 - 0.4), ay, 0.02), V(sx * (W / 2 - 0.4), ay - 0.02, 0.02), V(sx * (W / 2 - 0.4), ay - drop - 0.02, out), [0, 0], true);
   }
+  if (!model) { // r12-buildings: the faceted body only without a model
   // the body behind the front: side walls, back wall, roof
   const sideWin = (sx: number) => {
     const hs: [number, number, number, number][] = [];
@@ -210,16 +240,22 @@ function shop(ms: TMesh, cols: Collider[], o: ShopOpts, gy: number): void {
   }
   // a stone foundation skirt (hides where the ground meets the walls)
   ms.box('stone', 0, -0.25, -D / 2, W + 0.08, 0.6, D + 0.08, { skip: 'bt' });
+  } // r12-buildings
   // collider
   const c = new THREE.Vector3(0, E / 2, -D / 2).applyMatrix4(facadeFrame(o, gy));
   cols.push({ kind: 'box', pos: [c.x, c.y, c.z], half: [D / 2, E / 2, W / 2], rotY: 0 });
 }
 
 /** a small gabled house, gable end to the street, with a porch */
-function house(ms: TMesh, cols: Collider[], o: { zc: number; side: -1 | 1; back: number; w: number; d: number; wall: string; trim: string; seed: number }, gy: number): void {
+function house(ms: TMesh, cols: Collider[], o: { zc: number; side: -1 | 1; back: number; w: number; d: number; wall: string; trim: string; seed: number; model?: string }, gy: number): void {
   ms.m.copy(facadeFrame(o, gy));
   const W = o.w, D = o.d, E = 3.0, R = E + W * 0.42;
   const glass = interiorMat(ms, 'house', o.seed);
+  if (townModel(ms, cols, o.model, facadeFrame(o, gy), D, glass)) { // r12-buildings: the model (its porch and steps collide)
+    const c = new THREE.Vector3(0, E / 2, -D / 2).applyMatrix4(facadeFrame(o, gy));
+    cols.push({ kind: 'box', pos: [c.x, c.y, c.z], half: [D / 2, E / 2 + 0.6, W / 2], rotY: 0 });
+    return;
+  }
   const holes: [number, number, number, number][] = [[-W / 4 - 0.5, -W / 4 + 0.5, 1.0, 2.3], [W / 4 - 0.5, W / 4 + 0.5, 1.0, 2.3], [-0.5, 0.5, 0.6, 2.7]];
   ms.wall(o.wall, -W / 2, W / 2, 0.6, E, 0, holes);
   // the gable over the front wall
@@ -255,6 +291,10 @@ function church(ms: TMesh, cols: Collider[], gy: number): void {
   const cz = -718, W = 11, D = 19, E = 6.2, R = E + W * 0.5;
   ms.m.makeTranslation(MX, gy, cz);    // front (gable) faces +Z, down Main Street
   const glass = interiorMat(ms, 'church', 4);
+  if (townModel(ms, cols, 'town_church', new THREE.Matrix4().makeTranslation(MX, gy, cz), D, glass)) { // r12-buildings
+    cols.push({ kind: 'box', pos: [MX, gy + E / 2, cz - D / 2], half: [W / 2, E / 2, D / 2], rotY: 0 });
+    return;
+  }
   const holes: [number, number, number, number][] = [[-0.9, 0.9, 0.3, 3.4], [-3.6, -2.6, 2.0, 4.6], [2.6, 3.6, 2.0, 4.6]];
   ms.wall('boards', -W / 2, W / 2, 0, E, 0, holes);
   ms.tri('boards', V(-W / 2, E, 0), V(W / 2, E, 0), V(0, R, 0), [-W / 2, E], [W / 2, E], [0, R]);
@@ -469,7 +509,8 @@ function glb(url: string): Promise<THREE.Object3D | null> {
 const SCANNED = new Set(['street_lamp_01', 'painted_wooden_bench', 'metal_trash_can', 'propane_tank', 'wooden_crate_01', 'Barrel_01', 'old_tyre', 'wooden_picnic_table']);
 
 export async function buildTown(): Promise<Town> {
-  await loadTownFonts();
+  townModels.length = 0; // r12-buildings
+  await Promise.all([loadTownFonts(), preloadBuildings(TOWN_BUILDINGS)]); // r12-buildings: the building models
   const gy = heightAt(MX, -650);
   uTownGround.value = gy;
   const group = new THREE.Group();
@@ -485,26 +526,26 @@ export async function buildTown(): Promise<Town> {
 
   street(ms, gy, heightAt);
   // west side, south to north (facades face east)
-  shop(ms, cols, { zc: -621.5, side: -1, w: 15, d: 12, h: 5.2, eave: 4.0, storeys: 1, wall: 'clap_cream', trim: 'trim_red', interior: 'diner', door: -2.2, awning: ['#b8302a', '#efe6d2'], seed: 1,
+  shop(ms, cols, { zc: -621.5, side: -1, model: 'town_diner', w: 15, d: 12, h: 5.2, eave: 4.0, storeys: 1, wall: 'clap_cream', trim: 'trim_red', interior: 'diner', door: -2.2, awning: ['#b8302a', '#efe6d2'], seed: 1,
     sign: { bg: '#f4ecd8', bg2: '#e6dcc4', border: '#b8302a', w: 9.5, h: 1.1, lines: [{ text: 'Chez Ginette', font: 'Pacifico, cursive', size: 74, color: '#b8302a', shade: '#5a1a14', y: 62, x: 380 }, { text: 'DINER', size: 66, color: '#2a3a3a', y: 66, x: 900, spacing: 6 }] } }, gy);
-  shop(ms, cols, { zc: -637.5, side: -1, w: 13, d: 14, h: 8.3, eave: 7.0, storeys: 2, wall: 'brick', trim: 'trim_green', interior: 'hardware', door: 0, seed: 2, upper: 4,
+  shop(ms, cols, { zc: -637.5, side: -1, model: 'town_hardware', w: 13, d: 14, h: 8.3, eave: 7.0, storeys: 2, wall: 'brick', trim: 'trim_green', interior: 'hardware', door: 0, seed: 2, upper: 4,
     sign: { bg: '#2e4a3a', bg2: '#243a2e', border: '#e8d8a8', w: 10.5, h: 1.0, lines: [{ text: 'QUINCAILLERIE GROSNEZ', size: 58, color: '#f0e0b0', shade: '#101a14', y: 46, spacing: 3 }, { text: 'HARDWARE · FEED · FISHING · LICENCES', font: 'IMFell, serif', size: 30, color: '#e8d8a8', y: 96 }] } }, gy);
-  shop(ms, cols, { zc: -652.0, side: -1, w: 10, d: 10, h: 5.4, eave: 4.2, storeys: 1, wall: 'clap_green', trim: 'trim_white', interior: 'post', door: 1.6, seed: 3,
+  shop(ms, cols, { zc: -652.0, side: -1, model: 'town_post', w: 10, d: 10, h: 5.4, eave: 4.2, storeys: 1, wall: 'clap_green', trim: 'trim_white', interior: 'post', door: 1.6, seed: 3,
     sign: { bg: '#f2ead6', border: '#2e4a3a', w: 7.6, h: 0.95, lines: [{ text: 'BUREAU DE POSTE', size: 52, color: '#2e4a3a', y: 42, spacing: 2 }, { text: 'POST OFFICE · GROSNEZ ON  P0L 1Z0', font: 'IMFell, serif', size: 28, color: '#4a3a2a', y: 90 }] } }, gy);
-  shop(ms, cols, { zc: -669.0, side: -1, w: 18, d: 14, h: 8.8, eave: 7.4, storeys: 2, wall: 'clap_red', trim: 'trim_white', interior: 'tavern', door: 3.5, seed: 4, upper: 6,
+  shop(ms, cols, { zc: -669.0, side: -1, model: 'town_hotel', w: 18, d: 14, h: 8.8, eave: 7.4, storeys: 2, wall: 'clap_red', trim: 'trim_white', interior: 'tavern', door: 3.5, seed: 4, upper: 6,
     sign: { bg: '#f2ead6', bg2: '#e4d8be', border: '#7a1e18', w: 13, h: 1.1, lines: [{ text: 'HÔTEL GROSNEZ', size: 70, color: '#7a1e18', shade: '#3a0e0a', y: 52, spacing: 5 }, { text: 'TAVERNE · CHAMBRES · ROOMS', font: 'IMFell, serif', size: 34, color: '#2a1a12', y: 108 }] } }, gy);
-  house(ms, cols, { zc: -690, side: -1, back: 4, w: 8, d: 8, wall: 'clap_mustard', trim: 'trim_white', seed: 5 }, gy);
+  house(ms, cols, { zc: -690, side: -1, model: 'town_house_w', back: 4, w: 8, d: 8, wall: 'clap_mustard', trim: 'trim_white', seed: 5 }, gy);
   // east side (facades face west)
-  shop(ms, cols, { zc: -637.0, side: 1, w: 12, d: 12, h: 5.0, eave: 4.0, storeys: 1, wall: 'clap_blue', trim: 'trim_white', interior: 'bait', door: -1.5, awning: ['#3a6a5a', '#efe6d2'], seed: 6,
+  shop(ms, cols, { zc: -637.0, side: 1, model: 'town_bait', w: 12, d: 12, h: 5.0, eave: 4.0, storeys: 1, wall: 'clap_blue', trim: 'trim_white', interior: 'bait', door: -1.5, awning: ['#3a6a5a', '#efe6d2'], seed: 6,
     sign: { bg: '#f2ead6', border: '#3a6a5a', w: 9, h: 1.0, lines: [{ text: 'LIVE BAIT · VERS', size: 52, color: '#2a4a40', y: 44, spacing: 2 }, { text: 'BUANDERIE · LAUNDROMAT · OPEN 7 DAYS', font: 'IMFell, serif', size: 28, color: '#4a3a2a', y: 92 }] } }, gy);
-  shop(ms, cols, { zc: -651.5, side: 1, w: 10, d: 10, h: 5.4, eave: 4.2, storeys: 1, wall: 'siding_old', trim: 'trim_brown', interior: 'empty', door: 0, seed: 7, boarded: false,
+  shop(ms, cols, { zc: -651.5, side: 1, model: 'town_general', w: 10, d: 10, h: 5.4, eave: 4.2, storeys: 1, wall: 'siding_old', trim: 'trim_brown', interior: 'empty', door: 0, seed: 7, boarded: false,
     sign: { bg: '#8a7a64', bg2: '#6a5a48', w: 7.6, h: 0.9, lines: [{ text: 'MAGASIN GÉNÉRAL', size: 50, color: '#d8ccb0', y: 54, spacing: 2 }] } }, gy);
-  house(ms, cols, { zc: -668, side: 1, back: 5, w: 8.5, d: 9, wall: 'clap_cream', trim: 'trim_green', seed: 8 }, gy);
-  house(ms, cols, { zc: -686, side: 1, back: 3, w: 8, d: 8, wall: 'clap_red', trim: 'trim_white', seed: 9 }, gy);
+  house(ms, cols, { zc: -668, side: 1, model: 'town_house_e1', back: 5, w: 8.5, d: 9, wall: 'clap_cream', trim: 'trim_green', seed: 8 }, gy);
+  house(ms, cols, { zc: -686, side: 1, model: 'town_house_e2', back: 3, w: 8, d: 8, wall: 'clap_red', trim: 'trim_white', seed: 9 }, gy);
   church(ms, cols, heightAt(MX, -712));
   gasStation(ms, cols, gy, signs);
   // the Gaz Bar's kiosk: a little flat-roofed shop facing the pumps (south)
-  shopInFrame(ms, cols, { zc: 0, side: 1, w: 10, d: 7, h: 4.4, eave: 3.6, storeys: 1, wall: 'boards', trim: 'trim_red', interior: 'kiosk', door: -2.4, seed: 10,
+  shopInFrame(ms, cols, { zc: 0, side: 1, w: 10, d: 7, model: 'town_kiosk', h: 4.4, eave: 3.6, storeys: 1, wall: 'boards', trim: 'trim_red', interior: 'kiosk', door: -2.4, seed: 10,
     sign: { bg: '#a82a22', w: 7.4, h: 0.8, lines: [{ text: 'DÉPANNEUR · GAZ BAR', size: 46, color: '#f6efe0', y: 48, spacing: 3 }] } },
   new THREE.Matrix4().setPosition(-642.5, gy, -613.6));
   // power lines: poles south of the highway, and up the east side of Main Street, with service drops
@@ -611,40 +652,10 @@ export async function buildTown(): Promise<Town> {
       ms.quad('door_wood', V(0.3, 0, -0.02), V(-0.3, 0, -0.02), V(-0.3, 0.9, -0.02), V(0.3, 0.9, -0.02));
     }
   }
-  // Chez Ginette's neon in the window: OUVERT · OPEN, buzzing pink, brighter as the light goes
-  {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96;
-    const n = c.getContext('2d')!;
-    n.fillStyle = '#120808'; n.fillRect(0, 0, 256, 96);
-    // r11-fonts: pixel letters (the neon's glow is the tube's light around them, the letters stay hard)
-    n.shadowColor = '#ff5a6a'; n.shadowBlur = 14; typeText(n, 'Ouvert', 128, 40, { face: 'hand', s: 3, /* r11-fonts: Tiny5 Italic on its 16 px grid, cap 30 */ color: '#ffd0d4', align: 'center', baseline: 'middle' });
-    n.shadowColor = '#ffb050'; typeText(n, '· OPEN ·', 128, 78, { face: 'body', s: 1, color: '#ffe8c0', align: 'center', baseline: 'middle', bold: true });
-    const neon = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.36), canvasMat(c, { rough: 0.3, glow: 3.2, day: 0.35 }));
-    neon.position.set(MX - WALK - 0.07, gy + 2.15, -626.4);
-    neon.rotation.y = Math.PI / 2;
-    signs.add(neon);
-  }
-  // the stop sign at the corner (faces north, at traffic coming down Main Street)
-  {
-    const sg = new THREE.Group();
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), canvasMat(paintStop(), { rough: 0.4, alpha: true }));
-    face.rotation.y = Math.PI;
-    face.position.set(0, 2.25, -0.04);
-    const backM = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.76), new THREE.MeshStandardMaterial({ color: 0x8a8c8e, roughness: 0.5, metalness: 0.5, alphaMap: face.material.map, alphaTest: 0.5 }));
-    backM.position.set(0, 2.25, -0.03);
-    sg.add(face, backM);
-    sg.position.set(MX - 6.6, gy + 0.15, -601.0);
-    signs.add(sg);
-    ms.m.makeTranslation(MX - 6.6, gy + 0.15, -601.0);
-    ms.box('steel', 0, 1.1, 0, 0.06, 2.2, 0.06);
-    anchor('stop_sign', MX - 6.6, gy + 2.25, -601.0, Math.PI);
-    // the street name blade under it
-    const blade = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.2), canvasMat(paintSign({ w: 330, h: 60, bg: '#2a4a3a', grain: false, wear: 0.2, seed: 41, lines: [{ text: 'RUE PRINCIPALE', size: 30, color: '#f2ead6', y: 31 }] }), { rough: 0.5 }));
-    blade.position.set(MX - 6.6, gy + 2.85, -601.0); blade.rotation.y = Math.PI / 2;
-    const blade2 = blade.clone(); blade2.rotation.y = -Math.PI / 2; blade2.position.x -= 0.01;
-    signs.add(blade, blade2);
-  }
-  // Boog, on the corner lot, facing the highway, pointing east toward Kettle Lake; the welcome sign beside him
+  // r12-fonts: the diner's neon, the corner's STOP sign and street blade, and the welcome board are cut (signs back to
+  // the few a place needs); the stop_sign anchor stays where the sign stood, for anything framed on it
+  anchor('stop_sign', MX - 6.6, gy + 2.25, -601.0, Math.PI);
+  // Boog, on the corner lot, facing the highway, pointing east toward Kettle Lake
   const statueP = (async () => {
     try {
       const s = await buildBoogStatue();
@@ -658,21 +669,6 @@ export async function buildTown(): Promise<Town> {
       anchor('statue_head', head.x, head.y, head.z, 0.18);
     } catch (e) { console.warn('[town] statue', e); }
   })();
-  {
-    const wel = canvasMat(paintWelcome(), { rough: 0.6, glow: 0.25, day: 0 });
-    const wg = new THREE.Group();
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 2.2), wel);
-    face.position.set(0, 2.5, 0.07);
-    wg.add(face);
-    wg.position.set(-689.5, gy + 0.05, -601.5);
-    wg.rotation.y = 0.55;
-    signs.add(wg);
-    ms.m.makeTranslation(-689.5, gy + 0.05, -601.5).multiply(new THREE.Matrix4().makeRotationY(0.55));
-    ms.box('trim_brown', 0, 2.5, 0, 4.6, 2.4, 0.12);
-    ms.box('trim_brown', 0, 3.76, 0.05, 4.8, 0.14, 0.3);
-    for (const sx of [-1, 1]) ms.box('trim_brown', sx * 1.8, 0.9, -0.12, 0.22, 1.9, 0.22);
-    cols.push({ kind: 'box', pos: [-689.5, gy + 1.8, -601.5], half: [2.3, 1.8, 0.2], rotY: 0.55 });
-  }
   // parked cars: an old pickup outside the hardware, one at the pumps, a car under a tarp by the empty store
   const carsP = (async () => {
     const pick = await glb('assets/models/town/willys_pickup.glb');
@@ -691,6 +687,7 @@ export async function buildTown(): Promise<Town> {
   })();
   await Promise.all([poleP, furnP, statueP, carsP]);
 
+  if (townModels.length) group.add(mergeByMaterial(townModels, 'grosnez_buildings')); // r12-buildings
   const statics = ms.build({ name: 'grosnez_static', noCast: ['asphalt', 'hwy_asphalt', 'sidewalk', 'apron', 'lot', 'grass', 'paint_white', 'paint_yellow', 'wire'] });
   group.add(statics);
   group.updateMatrixWorld(true);
@@ -721,7 +718,9 @@ function shopInFrame(ms: TMesh, cols: Collider[], o: ShopOpts, frame: THREE.Matr
   // shop() works in facadeFrame(o, gy): find the zc/side that reproduce `frame` is not possible for a south-facing
   // front, so build at the origin and transform the vertices by writing through a pre-multiplied matrix
   const tmp = new TMesh();
-  shop(tmp, [], { ...o, zc: 0, side: 1 }, 0);
+  // r12-buildings: the model goes straight into our frame; shop() then draws only the sign (and awning)
+  const placed = townModel(ms, cols, o.model, frame, o.d, interiorMat(ms, o.interior, o.seed));
+  shop(tmp, [], { ...o, zc: 0, side: 1, model: undefined, bare: placed }, 0);
   // shop() wrote world = facadeFrame(o@origin) * local; undo that frame and apply ours
   const f0 = facadeFrame({ zc: 0, side: 1 }, 0).invert();
   const xf = frame.clone().multiply(f0);

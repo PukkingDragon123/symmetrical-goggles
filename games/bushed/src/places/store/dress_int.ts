@@ -48,7 +48,7 @@ export function dressInterior(c: DressStore): void {
   const { FLOOR: F, CEIL, IX, IZ } = c.dims;
   const r = new Rand(7070);
   const ch = F + 0.96;           // counter top
-  const JY = CEIL - 0.12;        // underside of the ceiling joists
+  const JY = CEIL - 0.01;        // the beadboard ceiling (r12-shop: the house has a finished ceiling, no exposed joists)
   const joists = [-4.74, -3.54, -2.34, -1.14, 0.06, 1.26, 2.46, 3.66, 4.86];
   void joists;
   const candy = [colorMat('cy_r', 0xd02830, 0.35), colorMat('cy_y', 0xf0c830, 0.35), colorMat('cy_g', 0x40b050, 0.35), colorMat('cy_p', 0xe060a0, 0.35),
@@ -837,13 +837,13 @@ function livedIn(c: DressStore): void { // r9-props
   ensureLivedMats();
   const ms = c.dms;
   const { FLOOR: F, CEIL, IX, IZ } = c.dims;
-  const JY = CEIL - 0.12, ch = F + 0.96;
+  const JY = CEIL - 0.01, ch = F + 0.96; // r12-shop: finished ceiling
   const r = new Rand(9090);
   const peg = (y: number, len = 0.05): void => tb(ms, 'iron', [V(0, y, 0), V(0, y + 0.004, len)], 0.003, 4);
 
   // ---- walls. Front wall: the room is local -z, so these push with ry = PI (local +z out of the wall into the room)
   // the moose rack over the door: a board plaque, the skull plate, beams, brow tines and two palms
-  ms.pushT(0, F + 2.5, IZ - 0.012, Math.PI);
+  ms.pushT(0, F + 2.78, IZ - 0.012, Math.PI); // r12-shop: above the door's transom
   {
     const sh = new THREE.Shape();
     sh.moveTo(-0.19, -0.13); sh.quadraticCurveTo(0, -0.22, 0.19, -0.13); sh.lineTo(0.22, 0.08); sh.quadraticCurveTo(0, 0.2, -0.22, 0.08); sh.closePath();
@@ -1178,7 +1178,7 @@ function hungStock(c: DressStore): void { // r9-props: meaningful stock round th
   void furTex;
   const ms = c.dms;
   const { FLOOR: F, CEIL, IX } = c.dims;
-  const JY = CEIL - 0.12;
+  const JY = CEIL - 0.01; // r12-shop: finished ceiling
   const r = new Rand(3131);
   const link = new THREE.TorusGeometry(0.009, 0.0024, 4, 8);
   const chain = (x: number, y0: number, y1: number, z: number): void => {

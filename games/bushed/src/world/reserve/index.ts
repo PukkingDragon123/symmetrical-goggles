@@ -8,6 +8,7 @@ import { hud } from '../../ui/hud';
 import { registerReserveMats } from './mats';
 import { registerReserveSounds } from './sfx';
 import { buildSites } from './sites';
+import { preloadBuildings } from './buildings'; // r12-buildings
 import { Rings, brumesWater, launch, lookout, Scope } from './lake';
 import { Rowboat } from './boat';
 import { Nessie } from './nessie';
@@ -15,11 +16,13 @@ import { Nessie } from './nessie';
 type G = any;
 
 export async function installReserve(g: G): Promise<void> {
+  const models = preloadBuildings(); // r12-buildings: the realistic building models (a failed load keeps the old kit)
   await loadFaces();
   registerReserveMats();
   registerReserveSounds();
   const rings = new Rings();
   g.scene.add(rings.group, brumesWater());
+  await models;
   const sites = buildSites(g);
   const la = launch(g, rings);
   const scope = new Scope(g);

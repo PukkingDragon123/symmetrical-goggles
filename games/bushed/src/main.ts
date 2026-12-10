@@ -19,6 +19,7 @@ import { stockTruckParts } from './vehicles/truckstock';
 import { installPhone } from './phone';
 import { installTown } from './places/town';
 import { installReserve } from './world/reserve'; // r11-world
+import { installImports } from './places/imports'; // r12-props
 import { readSave } from './game/save';
 import { FPArms } from './player/arms';
 import { buildProduct } from './places/products';
@@ -244,6 +245,7 @@ async function boot() {
   later.add('creatures', () => critters.spawn());
   later.add('book', () => { installBook(game); });
   later.add('reserve', () => installReserve(game)); // r11-world: Lac des Brumes, the park facilities, the village homes, Nessie
+  later.add('imports', () => { installImports(game); }); // r12-props: ~100 imported realistic props (loaded near the player, physical)
   later.start();
   installMusic(game);
   /** what the story needs before the menu hands over to the intro or a saved game */

@@ -19,6 +19,7 @@ import { G } from '../../gfx/globals';
 import { floatText } from '../../ui/float';
 import type { Block } from '../../ui/paper';
 import { BobbleShop, bobbleUpdate } from '../../game/blindbox';
+import { installCritters } from '../../game/blindbox/critters'; // r12-toys2
 import { installCastQuest, castHome, type PlinthHook } from './quest';
 import { fillMuseum, fillShop } from './museum';
 
@@ -222,6 +223,13 @@ export function dressTourist(c: DressStore): void {
       sbox(-3.0, p.y + 1.12, 0.75, 0.67, 1.12, 0.25); // r11-toys: the board cut from the faceted statue, 1.33 x 2.24 m
     }).catch(() => { /* optional */ });
   });
+
+  // r12-toys2: FEARSOME CRITTERS (BUSHED BOBBLERS series 2) on their own display stand against the partition, straight
+  // ahead as you come in, beside the series-1 counter (src/game/blindbox/critters.ts; the stand faces +Z)
+  void loadTourist('critters').then((cc) => installCritters({
+    root, annex, cc, updaters: c.updaters, at: new THREE.Vector3(1.6, FL, 0.08), ry: 0,
+    collider: () => box(1.6, FL + 0.45, 0.1, 0.26, 0.45, 0.21),
+  })).catch(() => { /* optional: the stand is not built */ });
 
   // ---- the annex shell, the museum, the gift shop
   void Promise.all([loadTourist('annex'), loadTourist('exhibits'), loadTourist('souvenirs'), loadTourist('bobble'), loadTourist('shop2')]).then(([an, ex, sv, bb, s2]) => {

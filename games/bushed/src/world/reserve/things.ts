@@ -29,10 +29,10 @@ export function collect(g: G, kind: string, id: string, total: number, name: str
 }
 
 // ------------------------------------------------------------------------------------------------ doors
-export interface DoorAt { x: number; y: number; z: number; ry: number; w: number; h: number }
+export interface DoorAt { x: number; y: number; z: number; ry: number; w: number; h: number; /** r12-buildings: the model's own leaf */ leaf?: THREE.Object3D | null }
 /** a hinged door leaf in a doorway (opens outward); `mat` the slab */
 export function door(s: Site, d: DoorAt, o: { mat?: string; locked?: () => boolean; lockedSay?: () => string; moon?: boolean; inward?: boolean } = {}): void {
-  const leaf = part((ms) => {
+  const leaf = d.leaf ?? part((ms) => { // r12-buildings: a building model brings its own leaf
     ms.box(o.mat ?? 'r_planks', d.w / 2, d.h / 2, 0.02, d.w - 0.02, d.h - 0.02, 0.045);
     ms.box('r_planks', d.w / 2, d.h * 0.25, 0.05, d.w - 0.1, 0.1, 0.025);
     ms.box('r_planks', d.w / 2, d.h * 0.75, 0.05, d.w - 0.1, 0.1, 0.025);
@@ -427,8 +427,9 @@ export function woodpile(s: Site, g: G, x: number, z: number, ry: number, o: { h
 /** a paper pinned on a board: read it */
 export function note(s: Site, g: G, x: number, y: number, z: number, ry: number, title: string, body: string[], o: { w?: number; h?: number; color?: string; hand?: boolean } = {}): void {
   const w = o.w ?? 0.21, h = o.h ?? 0.28;
-  // the paper at 96 x 128 px: the type at its own pixel size (a title in Silkscreen, the lines in Micro 5), never squeezed
-  const spec: SignSpec = { w: 96, h: 128, bg: o.color ?? '#ece4cf', ink: '#2a2b33', lines: [{ text: title.toUpperCase(), face: 'label', s: typeFit(title.toUpperCase(), 'label', 88, 2), y: 12 }, ...body.slice(0, 5).map((t, i) => ({ text: t, face: 'small' as const, y: 32 + i * 13, s: 1 }))] };
+  // r12-fonts: the paper in 96 x 128 units, set in real type at 4x (a bold Inter heading; the lines typed in Inter or
+  // written in Caveat), left-aligned like a real note
+  const spec: SignSpec = { w: 96, h: 128, k: 4, bg: o.color ?? '#ece4cf', ink: '#2a2b33', lines: [{ text: title.toUpperCase(), face: 'label', s: typeFit(title.toUpperCase(), 'label', 84, 1.9), y: 15 }, ...body.slice(0, 5).map((t, i) => ({ text: t, face: o.hand ? 'hand' as const : 'small' as const, y: 35 + i * 15, s: o.hand ? 0.66 : 1.05, align: 'left' as const, x: 7, color: o.hand ? '#1f3a78' : undefined }))] };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), signDecal(spec));
   s.put(m, x, y, z, ry);
   m.rotation.z = (rnd() - 0.5) * 0.12;
@@ -460,8 +461,8 @@ export function pin(s: Site, g: G, x: number, y: number, z: number, ry: number, 
 
 /** a postcard rack: take one of each (a set to collect) */
 export const POSTCARDS = ['Greetings from Kettle Lake!', 'Lac des Brumes at dawn', 'The Grosnez fire tower, 1958', 'Moose crossing, Route 117', 'Main Street, Grosnez', 'Motel du Huard: colour TV!', 'Nessie of Lac des Brumes (artist\'s impression)', 'The big loon of Grosnez'];
-export function postcardRack(s: Site, g: G, x: number, z: number, ry: number): void {
-  const y = s.gy(x, z);
+export function postcardRack(s: Site, g: G, x: number, z: number, ry: number, at?: number): void {
+  const y = at ?? s.gy(x, z); // r12-buildings: `at` = a floor height (a porch deck)
   s.at(x, y, z, ry);
   s.ms.box('r_chrome', 0, 0.75, 0, 0.04, 1.5, 0.04);
   const cards = part((ms) => {

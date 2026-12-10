@@ -102,9 +102,11 @@ def spans(u0, u1, y0, y1, holes, pad=0.0):
     return [(a, b) for a, b in segs if b - a > 0.01]
 
 
-def quad_uv(g, mat, a, b, c, d, scale=1.0):
-    """a planar quad with UVs from its own plane (metres / tile)"""
+def quad_uv(g, mat, a, b, c, d, scale=1.0, want=None):
+    """a planar quad with UVs from its own plane (metres / tile); `want`: the outward normal it must face"""
     a, b, c, d = (np.asarray(v, float) for v in (a, b, c, d))
+    if want is not None and np.dot(np.cross(b - a, d - a), np.asarray(want, float)) < 0:
+        a, b, c, d = b, a, d, c
     ex = b - a; L = np.linalg.norm(ex); ex = ex / max(L, 1e-9)
     nn = np.cross(ex, d - a); ey = np.cross(nn, ex); ey = ey / max(np.linalg.norm(ey), 1e-9)
     tu, tv = lib.TILE.get(mat, (1, 1))
@@ -112,8 +114,14 @@ def quad_uv(g, mat, a, b, c, d, scale=1.0):
     g.add(mat, [a, b, c, d], [(0, 1, 2, 3)], uv, smooth=False)
 
 
-def poly_uv(g, mat, pts, origin=None, ex=None, ey=None):
+def poly_uv(g, mat, pts, origin=None, ex=None, ey=None, want=None):
     pts = [np.asarray(p, float) for p in pts]
+    if want is not None:
+        nn = np.zeros(3)
+        for i in range(len(pts)):
+            nn += np.cross(pts[i], pts[(i + 1) % len(pts)])
+        if np.dot(nn, np.asarray(want, float)) < 0:
+            pts = pts[::-1]
     o = pts[0] if origin is None else np.asarray(origin, float)
     if ex is None:
         ex = pts[1] - pts[0]; ex = ex / np.linalg.norm(ex)
@@ -340,11 +348,11 @@ class Building:
             pts = [(ub, E, 0.0), (uf, E, 0.0), (uf, E + rise_f, 0.0), (ub, E + drop_b if drop_b > 0 else E + 0.001, 0.0)]
             if uf < ub:
                 pts = [pts[1], pts[0], pts[3], pts[2]]
-            poly_uv(g, mat, pts, origin=(0, 0, 0), ex=np.array([1.0, 0, 0]), ey=np.array([0, 1.0, 0]))
+            poly_uv(g, mat, pts, origin=(0, 0, 0), ex=np.array([1.0, 0, 0]), ey=np.array([0, 1.0, 0]), want=(0, 0, 1))
 
     def corner_boards(self, L):
         g = self.g
-        top = self.E if not self.shed else self.E + 0.4
+        top = self.E
         with g.tinted(self.trim_c):
             for s in (-1, 1):
                 # each wall carries the board on its right end, lapped over the neighbour's
@@ -473,11 +481,11 @@ class Building:
             g.boxat('bld_deck', (u0 + u1) / 2, y0 + 0.012, -0.05, (u1 - u0), 0.025, 0.16, grain='x')
         # a dark room behind the opening
         with g.tinted((0.25, 0.22, 0.2)):
-            quad_uv(g, 'bld_dark', (u0, y0, -t - 1.2), (u1, y0, -t - 1.2), (u1, y1, -t - 1.2), (u0, y1, -t - 1.2))
-            quad_uv(g, 'bld_dark', (u0, y0, -t), (u0, y0, -t - 1.2), (u1, y0, -t - 1.2), (u1, y0, -t))
-            quad_uv(g, 'bld_dark', (u0, y1, -t - 1.2), (u0, y1, -t), (u1, y1, -t), (u1, y1, -t - 1.2))
-            quad_uv(g, 'bld_dark', (u0, y0, -t), (u0, y1, -t), (u0, y1, -t - 1.2), (u0, y0, -t - 1.2))
-            quad_uv(g, 'bld_dark', (u1, y0, -t - 1.2), (u1, y1, -t - 1.2), (u1, y1, -t), (u1, y0, -t))
+            quad_uv(g, 'bld_dark', (u0, y0, -t - 1.2), (u1, y0, -t - 1.2), (u1, y1, -t - 1.2), (u0, y1, -t - 1.2), want=(0, 0, 1))
+            quad_uv(g, 'bld_dark', (u0, y0, -t), (u0, y0, -t - 1.2), (u1, y0, -t - 1.2), (u1, y0, -t), want=(0, 1, 0))
+            quad_uv(g, 'bld_dark', (u0, y1, -t - 1.2), (u0, y1, -t), (u1, y1, -t), (u1, y1, -t - 1.2), want=(0, -1, 0))
+            quad_uv(g, 'bld_dark', (u0, y0, -t), (u0, y1, -t), (u0, y1, -t - 1.2), (u0, y0, -t - 1.2), want=(1, 0, 0))
+            quad_uv(g, 'bld_dark', (u1, y0, -t - 1.2), (u1, y1, -t - 1.2), (u1, y1, -t), (u1, y0, -t), want=(-1, 0, 0))
         # the hinge in building-local space (the game's gable(): wall-local (u0, y0, n = -0.1))
         hp = M @ np.array([u0, y0, -0.1, 1.0])
         ry = {'f': 0.0, 'b': math.pi, 'r': math.pi / 2, 'l': -math.pi / 2}[side]
@@ -493,12 +501,13 @@ class Building:
         g = self.g
         n = max(1, int(round(F / 0.19)))
         rise = F / n
-        with g.at(M):
-            with g.tinted((0.92, 0.9, 0.86)):
-                g.boxat('bld_concrete', uc, (F - 0.6) / 2, 0.45, w, F + 0.6, 0.9, grain='x')
-                for k in range(1, n):
-                    top = F - k * rise
-                    g.boxat('bld_concrete', uc, (top - 0.6) / 2, 0.9 + (k - 0.5) * 0.28, w, top + 0.6, 0.28, grain='x')
+        # (called inside the wall's frame: the writer is already at M; the colliders take M explicitly)
+        sm = self.sp.get('stoop_mat', 'bld_concrete')
+        with g.tinted((0.92, 0.9, 0.86) if sm == 'bld_concrete' else (0.8, 0.78, 0.74)):
+            g.boxat(sm, uc, (F - 0.6) / 2, 0.45, w, F + 0.6, 0.9, grain='x', bevel=0.03 if sm != 'bld_concrete' else 0.0)
+            for k in range(1, n):
+                top = F - k * rise
+                g.boxat(sm, uc, (top - 0.6) / 2, 0.9 + (k - 0.5) * 0.28, w, top + 0.6, 0.28, grain='x', bevel=0.03 if sm != 'bld_concrete' else 0.0)
         self.col(M, uc, (F - 0.6) / 2, 0.45, w / 2, (F + 0.6) / 2, 0.45)
         for k in range(1, n):
             top = F - k * rise
@@ -511,13 +520,15 @@ class Building:
         w, h = d['w'] - 0.012, d['h'] - 0.01
         st = d['style']
         col = lin(self.sp.get('door_c', (0.45, 0.3, 0.2)))
-        with g.into(node):
+        # static_doors (Main Street: nothing opens): the leaf is part of the shell, shut, at its hinge
+        ctx = g.at(T(d['x'], d['y'], d['z']) @ Ry(d['ry'])) if self.sp.get('static_doors') else g.into(node)
+        with ctx:
             prev = g.aofn; g.aofn = None
             with g.at(T(0.006, 0.006, 0.02)):
                 if st == 'plank':
                     # a rough pine plank door (the whole door is one photographed door)
                     pts = [(0, 0, 0.0225), (w, 0, 0.0225), (w, h, 0.0225), (0, h, 0.0225)]
-                    with g.tinted((0.95, 0.92, 0.88)):
+                    with g.tinted(lin(self.sp.get('plank_c', (0.78, 0.72, 0.68)))):
                         g.add('bld_door', pts, [(0, 1, 2, 3)], [(0, 0), (1, 0), (1, 1), (0, 1)], smooth=False)
                         back = [(w, 0, -0.0225), (0, 0, -0.0225), (0, h, -0.0225), (w, h, -0.0225)]
                         g.add('bld_door', back, [(0, 1, 2, 3)], [(1, 0), (0, 0), (0, 1), (1, 1)], smooth=False)
@@ -530,8 +541,20 @@ class Building:
                             g.boxat('bld_metal', w * 0.3, yy, 0.026, w * 0.6, 0.035, 0.006, grain='x')
                         g.boxat('bld_metal', w - 0.1, h * 0.47, 0.04, 0.025, 0.2, 0.03, grain='y')
                     if d.get('moon'):
-                        with g.tinted((0.05, 0.04, 0.03)):
-                            g.boxat('bld_dark', w / 2, h * 0.86, 0.0, 0.14, 0.14, 0.05)
+                        # the crescent moon cut through the door (a black crescent both sides)
+                        cxm, cym, r0 = w / 2, h * 0.84, 0.085
+                        outer = [(cxm + r0 * math.cos(a), cym + r0 * math.sin(a)) for a in np.linspace(math.pi * 0.35, math.pi * 1.65, 12)]
+                        inner = [(cxm + 0.045 + r0 * 0.82 * math.cos(a), cym + r0 * 0.82 * math.sin(a)) for a in np.linspace(math.pi * 1.55, math.pi * 0.45, 12)]
+                        ring = outer + inner
+                        with g.tinted((0.02, 0.02, 0.02)):
+                            for zz, rev in ((0.0235, False), (-0.0235, True)):
+                                ptsm = [(x, y, zz) for x, y in ring]
+                                # fan from the crescent's middle line: quads between matching outer/inner points
+                                for i in range(11):
+                                    q = [ptsm[i], ptsm[i + 1], ptsm[22 - i], ptsm[23 - i]]
+                                    if rev:
+                                        q = q[::-1]
+                                    g.add('bld_black', q, [(0, 1, 2, 3)], [(0, 0)] * 4, smooth=False)
                 else:
                     # a painted panel door: stiles, rails, raised panels; a glazed upper lite on houses
                     with g.tinted(col):
@@ -600,18 +623,18 @@ class Building:
             hw = W / 2 + ov * 0.7
             zf, zb = D / 2 + ov, -D / 2 - ov
             with g.tinted(rtint):
-                quad_uv(g, mat, (-hw, yb, zb), (hw, yb, zb), (hw, yf, zf), (-hw, yf, zf))
+                quad_uv(g, mat, (-hw, yb, zb), (hw, yb, zb), (hw, yf, zf), (-hw, yf, zf), want=(0, 1, 0))
             with g.tinted(trim):
                 # the underside (soffit / exposed sheathing) and fascia all round
-                quad_uv(g, 'bld_stain', (-hw, yf - th, zf), (hw, yf - th, zf), (hw, yb - th, zb), (-hw, yb - th, zb))
+                quad_uv(g, 'bld_stain', (-hw, yf - th, zf), (hw, yf - th, zf), (hw, yb - th, zb), (-hw, yb - th, zb), want=(0, -1, 0))
                 for (a, b) in (((-hw, yf, zf), (hw, yf, zf)), ((hw, yb, zb), (-hw, yb, zb))):
                     a, b = np.array(a), np.array(b)
-                    quad_uv(g, 'bld_paint', a + (0, -th, 0), b + (0, -th, 0), b + (0, 0.02, 0), a + (0, 0.02, 0))
+                    quad_uv(g, 'bld_paint', a + (0, -th, 0), b + (0, -th, 0), b + (0, 0.02, 0), a + (0, 0.02, 0), want=(0, 0, 1) if a[2] > 0 else (0, 0, -1))
                 for s in (-1, 1):
                     pts = [(s * hw, yb - th, zb), (s * hw, yf - th, zf), (s * hw, yf + 0.02, zf), (s * hw, yb + 0.02, zb)]
                     if s < 0:
                         pts = pts[::-1]
-                    poly_uv(g, 'bld_paint', pts)
+                    poly_uv(g, 'bld_paint', pts, want=(s, 0, 0))
             self.top_y = yf
             return
         hw = W / 2 + ov
@@ -623,15 +646,15 @@ class Building:
             if s < 0:
                 a, b, c, d = b, a, d, c
             with g.tinted(rtint):
-                quad_uv(g, mat, a, b, c, d)
+                quad_uv(g, mat, a, b, c, d, want=(s, 1, 0))
             with g.tinted(trim):
                 # fascia board at the eave
-                quad_uv(g, 'bld_paint', (s * hw, ye - th, -hd * s), (s * hw, ye - th, hd * s), (s * hw, ye + 0.01, hd * s), (s * hw, ye + 0.01, -hd * s))
+                quad_uv(g, 'bld_paint', (s * hw, ye - th, -hd * s), (s * hw, ye - th, hd * s), (s * hw, ye + 0.01, hd * s), (s * hw, ye + 0.01, -hd * s), want=(s, 0, 0))
                 # soffit, level, back to the wall
                 p = [(s * hw, ye - th, -hd), (s * W / 2, ye - th, -hd), (s * W / 2, ye - th, hd), (s * hw, ye - th, hd)]
                 if s > 0:
                     p = p[::-1]
-                quad_uv(g, 'bld_paint', *[np.array(q) for q in p[::-1]])
+                quad_uv(g, 'bld_paint', *[np.array(q) for q in p[::-1]], want=(0, -1, 0))
                 # frieze board under the soffit
             for sz in (-1, 1):
                 # rake board along the sloped gable edge
@@ -639,12 +662,12 @@ class Building:
                     pts = [(0, R + 0.03, sz * hd), (s * hw, ye, sz * hd), (s * hw, ye - th, sz * hd), (0, R + 0.03 - th, sz * hd)]
                     if (s * sz) < 0:
                         pts = pts[::-1]
-                    poly_uv(g, 'bld_paint', pts)
+                    poly_uv(g, 'bld_paint', pts, want=(0, 0, sz))
                     # underside of the rake overhang
                     pts2 = [(0, R + 0.03 - th, sz * hd), (s * hw, ye - th, sz * hd), (s * hw, ye - th, sz * (D / 2)), (0, R + 0.03 - th, sz * (D / 2))]
                     if (s * sz) > 0:
                         pts2 = pts2[::-1]
-                    poly_uv(g, 'bld_paint', pts2)
+                    poly_uv(g, 'bld_paint', pts2, want=(0, -1, 0))
         # ridge cap
         with g.tinted(rtint if mat != 'bld_shingle' else tuple(v * 0.85 for v in rtint)):
             rc = 'bld_metal' if mat in ('bld_corr', 'bld_corr_rust') else mat
@@ -652,9 +675,9 @@ class Building:
                 a = (0, R + 0.075, -hd - 0.02); b = (0, R + 0.075, hd + 0.02)
                 c = (s * 0.16, R + 0.03 - 0.16 * self.pitch + 0.012, hd + 0.02); d = (s * 0.16, R + 0.03 - 0.16 * self.pitch + 0.012, -hd - 0.02)
                 if s < 0:
-                    quad_uv(g, rc, d, c, b, a)
+                    quad_uv(g, rc, d, c, b, a, want=(s, 1, 0))
                 else:
-                    quad_uv(g, rc, a, b, c, d)
+                    quad_uv(g, rc, a, b, c, d, want=(s, 1, 0))
         # gutters along both eaves and downspouts at the corners
         if self.sp.get('gutters', True):
             with g.tinted((0.9, 0.9, 0.88) if self.sp.get('gutter_c') is None else lin(self.sp['gutter_c'])):
@@ -692,11 +715,18 @@ class Building:
                 g.boxat('bld_deck', x + 0.07, F - 0.015, (z0 + z1) / 2 + 0.02, 0.135, 0.03, P + 0.04, grain='z', uvo=(k * 0.3, k * 0.7))
             x += 0.145
             k += 1
-        # lattice skirt under the deck
-        with g.tinted((0.8, 0.78, 0.74)):
-            for s in range(int((W + 0.2) / 0.3) + 1):
-                xx = -W / 2 - 0.1 + s * 0.3
-                g.boxat('bld_paint', xx, (F - 0.24) / 2 - 0.15, z1 - 0.01, 0.04, F - 0.24 + 0.3, 0.015, grain='y')
+        # skirting under the deck: close vertical boards between the rim and the ground (front and both ends)
+        sk = tuple(v * 0.82 for v in trim)
+        with g.tinted(sk):
+            ytop = F - 0.24
+            for (a, b, zz, r) in ((-W / 2 - 0.1, W / 2 + 0.1, z1 - 0.03, 0.0), (z0, z1 - 0.03, -W / 2 - 0.1, 1.0), (z0, z1 - 0.03, W / 2 + 0.1, -1.0)):
+                if r == 0.0:
+                    pts = [(a, -0.4, zz), (b, -0.4, zz), (b, ytop, zz), (a, ytop, zz)]
+                elif r > 0:
+                    pts = [(zz, -0.4, b), (zz, -0.4, a), (zz, ytop, a), (zz, ytop, b)]
+                else:
+                    pts = [(zz, -0.4, a), (zz, -0.4, b), (zz, ytop, b), (zz, ytop, a)]
+                quad_uv(g, 'bld_board', *[np.array(p) for p in pts], want=(0, 0, 1) if r == 0.0 else (-r, 0, 0))
         # posts on bases, a beam over them, brackets
         np_ = max(2, int(round(W / 2.6)) + 1)
         xs = [-W / 2 + 0.12 + k * (W - 0.24) / (np_ - 1) for k in range(np_)]
@@ -713,15 +743,15 @@ class Building:
         zz1 = z1 + 0.3
         slope = (yh - yl) / (zz1 - z0)
         with g.tinted(lin(self.sp.get('roof_c', (1, 1, 1)))):
-            quad_uv(g, mat, (-W / 2 - 0.25, yl + 0.06, zz1), (W / 2 + 0.25, yl + 0.06, zz1), (W / 2 + 0.25, yh + 0.08, z0), (-W / 2 - 0.25, yh + 0.08, z0))
+            quad_uv(g, mat, (-W / 2 - 0.25, yl + 0.06, zz1), (W / 2 + 0.25, yl + 0.06, zz1), (W / 2 + 0.25, yh + 0.08, z0), (-W / 2 - 0.25, yh + 0.08, z0), want=(0, 1, 0))
         with g.tinted(trim):
-            quad_uv(g, 'bld_paint', (-W / 2 - 0.25, yl - 0.1, zz1), (W / 2 + 0.25, yl - 0.1, zz1), (W / 2 + 0.25, yl + 0.07, zz1), (-W / 2 - 0.25, yl + 0.07, zz1))
-            quad_uv(g, 'bld_paint', (-W / 2 - 0.25, yh - 0.1, z0), (W / 2 + 0.25, yh - 0.1, z0), (W / 2 + 0.25, yl - 0.1, zz1), (-W / 2 - 0.25, yl - 0.1, zz1))
+            quad_uv(g, 'bld_paint', (-W / 2 - 0.25, yl - 0.1, zz1), (W / 2 + 0.25, yl - 0.1, zz1), (W / 2 + 0.25, yl + 0.07, zz1), (-W / 2 - 0.25, yl + 0.07, zz1), want=(0, 0, 1))
+            quad_uv(g, 'bld_paint', (-W / 2 - 0.25, yh - 0.1, z0), (W / 2 + 0.25, yh - 0.1, z0), (W / 2 + 0.25, yl - 0.1, zz1), (-W / 2 - 0.25, yl - 0.1, zz1), want=(0, -1, 0))
             for s in (-1, 1):
                 pts = [(s * (W / 2 + 0.25), yh - 0.1, z0), (s * (W / 2 + 0.25), yl - 0.1, zz1), (s * (W / 2 + 0.25), yl + 0.07, zz1), (s * (W / 2 + 0.25), yh + 0.08, z0)]
                 if s < 0:
                     pts = pts[::-1]
-                poly_uv(g, 'bld_paint', pts)
+                poly_uv(g, 'bld_paint', pts, want=(s, 0, 0))
         # railings on the ends and the front (a gap for the stairs in front of the door)
         sx = self.sp.get('stair_x', self.porch_stair_x())
         sw = 1.3
@@ -787,15 +817,20 @@ class Building:
         kind = self.sp.get('chimney_mat', 'bld_brick')
         top = self.R + 0.9
         if kind == 'pipe':
-            # a stovepipe through the roof: a storm collar, a rain cap
+            # a stovepipe (or a vent) through the roof: a storm collar, a rain cap
+            pr = self.sp.get('pipe_r', 0.085)
+            roof_y = self.E + self.sp.get('shed_hi', 0.45) * (cz / (self.D / 2) + 1) / 2 + self.sp.get('shed_lo', -0.3) * (1 - (cz / (self.D / 2) + 1) / 2) if self.shed else self.E + (self.W / 2 - abs(cx)) * self.pitch
+            top = roof_y + self.sp.get('pipe_h', 1.0)
             with g.tinted((0.35, 0.34, 0.33)):
                 with g.at(T(cx, self.E - 0.6, cz)):
-                    g.lathe('bld_metal', [(0.0, 0.0), (0.085, 0.0), (0.085, top - self.E + 0.9), (0.0, top - self.E + 0.9)], seg=12)
-                with g.at(T(cx, top + 0.35, cz)):
-                    g.lathe('bld_metal', [(0.0, 0.0), (0.09, 0.0), (0.2, 0.06), (0.2, 0.08), (0.0, 0.2)], seg=12)
+                    g.lathe('bld_metal', [(0.0, 0.0), (pr, 0.0), (pr, top - self.E + 0.6), (0.0, top - self.E + 0.6)], seg=12)
+                with g.at(T(cx, roof_y - 0.02, cz)):
+                    g.lathe('bld_metal', [(0.0, 0.0), (pr * 2.2, 0.0), (pr * 1.15, 0.12), (0.0, 0.12)], seg=12)
+                with g.at(T(cx, top + pr * 1.2, cz)):
+                    g.lathe('bld_metal', [(0.0, 0.0), (pr * 1.05, 0.0), (pr * 2.3, pr * 0.7), (pr * 2.3, pr * 0.9), (0.0, pr * 2.3)], seg=12)
                     for k in range(3):
                         a = k * TAU / 3
-                        g.boxat('bld_metal', math.cos(a) * 0.08, 0.05, math.sin(a) * 0.08, 0.015, 0.12, 0.015)
+                        g.boxat('bld_metal', math.cos(a) * pr, -pr * 0.6, math.sin(a) * pr, 0.012, pr * 1.4, 0.012)
             return
         w = 0.62
         mat = kind
@@ -819,7 +854,7 @@ class Building:
         g = self.g
         sp = self.sp
         for d in self.doors:
-            if d['side'] != 'f' and not sp.get('lights_all'):
+            if sp.get('nolights') or (d['side'] != 'f' and not sp.get('lights_all')):
                 continue
             M, L = wall_frame(sp, d['side'])
             u_hinge = None
@@ -850,8 +885,6 @@ class Building:
                     with g.at(T(u, 1.62, 0.12) @ Rx(math.pi / 2)):
                         g.lathe('bld_metal', [(0.0, 0.0), (0.08, 0.0), (0.08, 0.07), (0.0, 0.1)], seg=12)
                     g.tube('bld_metal', [(u, 1.7, 0.1), (u, self.E + 0.9, 0.1)], 0.03, seg=6)
-                with g.tinted((0.05, 0.05, 0.05)):
-                    g.tube('bld_black', [(u, self.E + 0.85, 0.1), (u + 0.6, self.E + 1.2, 1.4), (u + 1.5, self.E + 1.5, 4.0)], 0.008, seg=4)
         if sp.get('antenna'):
             ax, az = sp['antenna']
             with g.tinted((0.6, 0.6, 0.6)):

@@ -57,7 +57,7 @@ export function pxWidth(g: CanvasRenderingContext2D, s: string, size = 16): numb
   g.restore();
   return w;
 }
-/** Alagard on the pixel grid, baseline at y; returns the width */
+/** a line of real type in layout units (r12-fonts: Source Serif 4 / Inter), baseline at y; returns the width */
 export function pxText(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: { size?: 11 | 16 | 32; color?: Hex; align?: 'left' | 'center' | 'right'; max?: number } = {}): number {
   const size = o.size ?? 16;
   let txt = pxPlain(s);

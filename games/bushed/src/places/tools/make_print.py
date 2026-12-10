@@ -62,34 +62,31 @@ TINY = {
 }
 
 
-# r11-fonts: every word on these atlases is pixel type (print/pixtype.py: the game's own pixel faces at their native
-# grid times a whole number, no antialiasing). The vector faces above are no longer used; the hand-made 3x5 font
-# gives way to Micro 5. Each old face key maps to a pixel face:
+# r12-fonts: every word on these atlases is real type (print/realtype.py: BUSHED's eight OFL families, smooth,
+# antialiased, kerned; the same families the game ships). The old face keys map onto them:
 sys.path.insert(0, os.path.join(HERE, "print"))
-import pixtype as PT  # noqa: E402
-PIXFACE = {"serif": "display", "cal": "display", "cali": "hand", "free": "display", "freei": "hand", "sans": "big", "carl": "body",
-           "sansr": "body", "mono": "body", "hand": "hand", "cav": "hand", "type": "body", "fell": "display", "alag": "display"}
+import realtype as PT  # noqa: E402
+PIXFACE = {"serif": "display", "cal": "display", "cali": "italic", "free": "display", "freei": "italic", "sans": "big", "carl": "body",
+           "sansr": "body", "mono": "type", "hand": "hand", "cav": "hand", "type": "type", "fell": "serif", "alag": "display",
+           "sign": "sign", "slab": "slab", "toy": "toy", "label": "label", "small": "small", "body": "body", "big": "big", "display": "display"}
 
 
 def _pix(f, size):
     face = PIXFACE.get(f, "body")
-    if face == "big" and size < 22: face = "body"
-    if size <= 8 and face != "hand": face = "small"
-    elif size <= 10 and face != "hand": face = "label"  # r11-fonts: small headings in Silkscreen's bold capitals
-    elif size <= 11 and face != "hand": face = "body"  # a vector 11 (caps ~8) sits between the 5- and 10-row faces
+    if face == "big" and size < 14: face = "body"
     return face, PT.scale_for(face, size)
 
 
 def tiny(d: ImageDraw.ImageDraw, x, y, s, fill, scale=1, spacing=1):
-    """small print (was a 3x5 font): Micro 5 at a whole scale, capitals' top at y; returns the width"""
+    """small print (was a 3x5 font): Inter at caps 5 px x scale, capitals' top at y; returns the width (r12-fonts)"""
     fill = tuple(fill) if not isinstance(fill, (int, str)) else fill
     a = fill[3] if isinstance(fill, tuple) and len(fill) == 4 else 255
-    w, _ = PT.put(d._image, s, x, y, "small", max(1, int(scale)), fill, "lt", alpha=a)
+    w, _ = PT.put(d._image, s, x, y, "small", max(0.6, float(scale)), fill, "lt", alpha=a)
     return w
 
 
 def tiny_w(s, scale=1, spacing=1):
-    return PT.width(s, "small", max(1, int(scale)))
+    return PT.width(s, "small", max(0.6, float(scale)))
 
 
 def text(d, xy, s, f, size, fill, anchor="la"):
