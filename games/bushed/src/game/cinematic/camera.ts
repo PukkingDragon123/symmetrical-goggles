@@ -37,6 +37,10 @@ export const mmToFov = (mm: number): number => (2 * Math.atan(12 / mm) * 180) / 
 export const smooth = (k: number): number => k * k * (3 - 2 * k);
 export const easeInOut = (k: number): number => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 export const easeOut = (k: number): number => 1 - Math.pow(1 - k, 3);
+// r13-opening: more curves for the first night (a whip pan accelerates into its blur, a head turn overshoots a hair)
+export const easeIn = (k: number): number => k * k * k;
+export const linear = (k: number): number => k;
+export const easeOutBack = (k: number): number => { const c = 1.4; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 
 const UP = new THREE.Vector3(0, 1, 0);
 const _m = new THREE.Matrix4();
@@ -76,6 +80,9 @@ export class CineCam {
   private ht = Math.random() * 100;
   private released: (() => void) | null = null;
   private readonly tick = (dt: number) => this.update(dt);
+  // r13-opening: jolts (the scare, a door slamming): an impulse that decays, on top of the handheld drift
+  private shakeAmt = 0;
+  private shakeT = 0;
 
   constructor(private g: Game) {}
 
@@ -175,6 +182,14 @@ export class CineCam {
     const pitch = h * 0.005 * (Math.sin(t * 0.61 + 2.1) + 0.5 * Math.sin(t * 2.3) + 0.2 * Math.sin(t * 5.3 + 0.4));
     _q2.setFromEuler(_e.set(pitch, yaw, this.roll + h * 0.004 * Math.sin(t * 0.9 + 0.7), 'YXZ'));
     _q.multiply(_q2);
+    // r13-opening: the jolt (rotation only, high frequency, decaying)
+    if (this.shakeAmt > 0.002) {
+      this.shakeT += dt;
+      const a = this.shakeAmt, s = this.shakeT * 31;
+      _q2.setFromEuler(_e.set(a * 0.03 * Math.sin(s * 1.3), a * 0.035 * Math.sin(s * 0.9 + 1.7), a * 0.025 * Math.sin(s * 1.7 + 0.4), 'YXZ'));
+      _q.multiply(_q2);
+      this.shakeAmt *= Math.exp(-dt * 5.5);
+    }
     const fov = mmToFov(this.mm);
     if (this.blendT < this.blendDur) {
       this.blendT += dt;
@@ -195,6 +210,27 @@ export class CineCam {
 
   /** distance from the camera to a point (for pulling focus) */
   distTo(p: THREE.Vector3): number { return this.pos.distanceTo(p); }
+
+  // ------------------------------------------------------------------ r13-opening: takeovers that give control back
+  /** a jolt: `a` ~0.3 a door slamming, 1 the scare; it dies away over half a second */
+  shake(a: number): void { this.shakeAmt = Math.min(2, this.shakeAmt + a); }
+  /** pos/look set to what the game's camera shows this frame (a takeover that starts on the player's own eyes) */
+  fromEye(): this {
+    const cam = this.g.camera;
+    this.pos.copy(cam.position);
+    this.look.copy(cam.position).add(_v.set(0, 0, -6).applyQuaternion(cam.quaternion));
+    this.mm = 24 / Math.tan((cam.fov * Math.PI) / 360) / 2;
+    return this;
+  }
+  /**
+   * hand control back looking where the last picture looked: the player's yaw and pitch are turned to the camera's
+   * direction, so the release only has to move the eye (no swing back to where the mouse was before the scene)
+   */
+  handBack(player: { yaw: number; pitch: number }): void {
+    _v.set(0, 0, -1).applyQuaternion(this.lastQuat);
+    player.yaw = Math.atan2(-_v.x, -_v.z);
+    player.pitch = THREE.MathUtils.clamp(Math.asin(THREE.MathUtils.clamp(_v.y, -1, 1)), -1.4, 1.4);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------- the moves

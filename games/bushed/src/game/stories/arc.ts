@@ -85,7 +85,10 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
 ];
-const EPILOGUE = { title: 'The cook', lines: ['Keep the plates full. Hot, not scraps.', 'Tell them stories at the fire.', 'After Dark, Thursdays at nine.'] };
+const EPILOGUE = { title: 'The cook', lines: ['Keep the plates full. Hot, not scraps.', 'A plate on the porch every night. Don\'t look round.', 'After Dark, Thursdays at nine.'] };
+// r13-arc: the other ending's epilogue (he went up the line with it; it doesn't go, it comes)
+const EPILOGUE_GONE = { title: 'Gone up the line', lines: ['Bar the door at dark. Keep the stove in all night.', 'Somebody signs Gérard\'s tab on Thursdays. Find out who.', 'Don\'t answer the door. Not even to him.'] };
+const epilogue = (g: Game) => (has(g, 'end:gone') ? EPILOGUE_GONE : EPILOGUE);
 /** a plate with something left on it (morning after) */
 function giftReady(g: Game): boolean {
   for (let i = 0; i < 5; i++) { const d = num(g, `plate${i}`); if (d !== null && (d < 0 || (g.day > d && g.hour >= 5))) return true; }
@@ -104,7 +107,7 @@ export function chapter(g: Game): number {
 export function todoBlocks(g: Game): { title: string; lines: { text: string; done: boolean }[] } {
   const n = chapter(g);
   // r9-story: no chapter framing on the page either: the list under a plain heading
-  if (n > 5) return { title: 'To do', lines: EPILOGUE.lines.map((t) => ({ text: t, done: false })) };
+  if (n > 5) return { title: 'To do', lines: epilogue(g).lines.map((t) => ({ text: t, done: false })) };
   const c = CHAPTERS[n - 1];
   return { title: 'To do', lines: c.steps.map((s) => ({ text: s.todo(g), done: s.done(g) })) };
 }
@@ -142,7 +145,7 @@ export function storyObjective(g: Game): Objective | null {
   // while he's here, nothing to do but be here
   if (arcNow?.finaleQuiet) return null;
   const n = chapter(g);
-  if (n > 5) return { id: 'epilogue', kicker: `Epilogue · ${EPILOGUE.title}`, text: EPILOGUE.lines[0] };
+  if (n > 5) return { id: 'epilogue', kicker: `Epilogue · ${epilogue(g).title}`, text: epilogue(g).lines[0] };
   const c = CHAPTERS[n - 1], st = c.steps.find((x) => !x.done(g));
   if (!st) return null;
   return { id: `ch${n}:${st.id}`, kicker: `Chapter ${WORDS[n - 1]} · ${c.title}`, text: st.todo(g), target: stepTarget(g, st.id), reach: 3 };
@@ -165,12 +168,13 @@ export function registerStoryItems(g: Game): void {
 
 // ---------------------------------------------------------------------------------------------- the arc
 const FOOD_ORDER = ['cryptid_jerky', 'jerky', 'bread', 'cookies', 'berries', 'fish', 'bacon', 'beans', 'syrup', 'eggs', 'nuts', 'chanterelle', 'coffee'];
+// r13-arc: what it leaves on his plates, darker as it gets closer
 const GIFTS: { item: string; n: number; text: string }[] = [
-  { item: 'kindling', n: 3, text: 'Licked clean. In its place, a neat bundle of dry kindling, broken to length. Somebody up a tree has manners.' },
-  { item: 'berries', n: 2, text: 'Licked clean. A pile of wild blueberries on the plate, and a seventeen-inch print beside it.' },
-  { item: 'chanterelle', n: 2, text: 'Licked clean, and washed. Golden chanterelles, arranged in a ring. That\'s somebody\'s grandmother.' },
-  { item: 'firestarter', n: 2, text: 'Licked clean. Two sticks of fatwood, gouged out of an old pine root. The tracks only go one way round the hill.' },
-  { item: 'fish', n: 1, text: 'Licked clean. A lake trout on the plate, still cold. The snow by the shore has been heaved up in a line.' },
+  { item: 'kindling', n: 3, text: 'Licked clean. In its place, a bundle of dry kindling, every stick the same length. Snapped, not cut.' },
+  { item: 'berries', n: 2, text: 'Licked clean. Blueberries on the plate, and beside it a print in the moss as long as my forearm.' },
+  { item: 'chanterelle', n: 2, text: 'Licked clean, and washed. Chanterelles laid out in a ring. Somebody taught it that. Somebody\'s grandmother.' },
+  { item: 'firestarter', n: 2, text: 'Licked clean. Two sticks of fatwood, gouged out of a pine root with something that wasn\'t a knife.' },
+  { item: 'fish', n: 1, text: 'Licked clean. A lake trout on the plate, still cold. The eyes are gone. Just the eyes.' },
 ];
 
 export class Arc {
@@ -552,33 +556,31 @@ class SayGate {
 }
 
 /** supper with Pépère: the scene at the cookhouse table (stage directions and choices: src/game/npcs.ts) */
+// r13-arc: the truth of it, and the last question: keep cooking for it (st:end:cook) or let it go hungry (st:end:gone)
 function finaleLines(g: Game): Line[] {
+  void g;
   return [
-    '{wide} Smelled that from the dock. Let it catch on one side, did you? Good. They like it a bit burnt.',
-    '{two} Don\'t look at the big fella. He\'s shy, and he\'s eating.',
+    '{wide} Smelled that from the dock. Let it catch on one side, did you? Good. It likes it a bit burnt.',
+    '{two} Don\'t look at the trees. The big fella\'s only shy. He\'s not the one you need to mind.',
     'You found the line, the camp, and the hammer. Took me till I was forty to find the hammer. It was hanging in the kitchen.',
     {
       id: 'ray_first', ask: 'Pépère',
       options: [
-        { text: 'You\'ve been signing Gérard\'s book.', reply: ['{happy} Ha! Every Thursday. He leaves it out, I take it. Somebody has to keep the plates full.', '{close} Tell him I\'m good for it. There\'s a cheque coming. He\'ll know the one.'] },
-        { text: 'Pépère... you\'re dead.', reply: ['{close}{sad} I know what I am. I was there for it. April, in my own bunk up here, with the stove going. There are worse ways.'] },
-        { text: 'What are they? The ones out there.', reply: ['{think} Our stories, kid. Thirty winters of men at the bunkhouse stove making things up, and the bush believed every word.'] },
+        { text: 'You\'ve been signing Gérard\'s book.', reply: ['{happy} Every Thursday. Somebody has to keep the plates full.', '{close} I can\'t carry much any more. There\'s less of me every week. ...It noticed.'] },
+        { text: 'Was that you, knocking?', reply: ['{close}{sad} Some nights. ...Some nights it wasn\'t me. It\'s listened to me knock for forty years, kid. You can\'t tell us apart any more. Some nights neither can I.'] },
+        { text: 'What is it? The thing behind the trees.', reply: ['{think} The men called it the Hidebehind. Thirty winters at the bunkhouse stove making up stories about it.', '{close} It\'s not a story. The stories are how they stood it.'] },
       ],
     },
-    '{close} My grandmother cooked here. When the Company left, she stayed. Somebody had to feed them.',
-    'They don\'t want to scare anybody. They want what the men wanted. Supper, and somebody to tell it to.',
-    '{close}{sad} I couldn\'t go till somebody rang it. Délima\'s rules. Whoever cooks here keeps the book.',
+    '{close} In \'51 the Company shut the camp, and the foreman stopped the plate. Called it Délima\'s nonsense.',
+    '{close} The men walked out over the ice for the depot. Not one of them got there. Délima and young Hollis stayed by the stove, and it left the stove alone.',
+    '{close}{sad} She cooked for it thirty years. Me, forty. It\'s never been full, kid. It\'s only ever been fed.',
     {
-      id: 'ray_keep', ask: 'The camp. The plates. The book.',
+      id: 'ray_end', ask: 'It\'s hungry. Somebody has to cook for it. Every night. Hot.',
       options: [
-        { text: 'I\'ll keep it. All of it.', reply: ['{smile} ...Yeah. I knew you would. You stand like the floor owes you money.'], do: (gg) => { set(gg, 'vow'); } },
-        { text: 'I don\'t know if I can.', reply: ['{close} Nobody knows that. Délima didn\'t. I didn\'t. You ring it, and they come, and you cook. That\'s all it is.'], do: (gg) => { set(gg, 'doubt'); } },
-        { text: 'Why didn\'t you just tell me?', reply: ['{close} Would you have come? ...You\'d have come for the cabin. I needed you to come for this.'], do: (gg) => { set(gg, 'why'); } },
+        { text: 'I\'ll cook. Every night. Hot.', reply: ['{close} ...Yeah. I knew you would. You stand like the floor owes you money.', '{close} Then set it a plate. Behind you, on the bench. And don\'t ever look round. That\'s the whole of the job.'], do: (gg) => { set(gg, 'end:cook'); set(gg, 'vow'); } },
+        { text: 'No. Nobody should have to. Let it starve.', reply: ['{close}{sad} It doesn\'t starve, kid. It comes.', '{close} ...Then I\'ll take it a plate myself. One last time. Up the line, where the men went.'], do: (gg) => { set(gg, 'end:gone'); set(gg, 'doubt'); } },
       ],
     },
-    '{point} Délima\'s recipe box. It\'s mostly grease stains, but they\'re good grease stains.',
-    '{close} You\'re the cook now. ...Tell Odile. Thursdays, nine o\'clock. She\'ll know.',
-    count(g, 'tale:') > 0 ? '{wide} Go on. Eat. Tell them one of the old ones, the way you heard it at the fire. I\'ll sit a minute with my crew.' : '{wide} Go on. Eat. I\'ll sit a minute with my crew.',
   ];
 }
 
@@ -725,19 +727,22 @@ class Finale {
     }
     if (this.stage === 5 && !this.talking && (!ray || !ray.busy)) {
       this.stage = 6;
+      // r13-arc: the answer picks the ending; its cinematic (src/game/nights/ending.ts) plays before he goes
+      if (!has(g, 'end:gone')) set(g, 'end:cook');
+      g.events.emit('ending', { kind: has(g, 'end:gone') ? 'gone' : 'cook' });
       set(g, 'ending'); setNum(g, 'ending_day', g.day);
       // the recipe box: every card you haven't been given yet (handed over once the title has had its moment)
       this.recipes = Object.keys(RECIPE_NAMES).filter((id) => !has(g, `recipe:${id}`));
       audio.play('bird_loon', { pos: SHORE.edge, vol: 0.6, delay: 1.2 });
     }
-    if (this.stage === 6) {
+    if (this.stage === 6 && !has(g, 'ending_cine')) { // r13-arc: not while the ending's cinematic plays
       this.fade(dt);
       if (this.level < 0.03 || this.goneT > 12) {
         this.stage = 7;
         if (ray) { ray.hidden = true; ray.override = null; }
         this.ghost?.restore(); this.ghost = null;
         set(g, 'ray_gone');
-        this.own('The bench is empty. The lantern\'s on the table where it always was. His bowl is clean.', 5.5);
+        this.own(has(g, 'end:gone') ? 'The bench is empty. The lantern\'s back on the table, cold. His bowl is full. He didn\'t touch it.' : 'The bench is empty. The lantern\'s on the table where it always was. His bowl is clean. So is the plate behind me.', 5.5);
         this.endT = this.t;
       }
     }
@@ -747,12 +752,12 @@ class Finale {
       this.stage = 8;
       this.titleT = this.t;
       floatText.clearTitles();
-      cineUI.title('BUSHED', 'Supper\'s on.', 7.5);
+      cineUI.title('BUSHED', has(g, 'end:gone') ? 'Gone up the line.' : 'Supper\'s on.', 7.5);
     }
     if (this.stage === 8 && this.t > this.titleT + 7.5 + 1.8) {
       this.stage = 9;
       this.gate.release();
-      noted(g, 'Pépère ate with his crew one last time.');
+      noted(g, has(g, 'end:gone') ? 'Pépère went up the line. It went with him. ...For now.' : 'Pépère ate with his crew one last time. I cook now.');
       this.recipeT = 3;
     }
     if (this.stage >= 9 && this.recipes.length) {

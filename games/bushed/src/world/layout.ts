@@ -26,6 +26,8 @@ export const SPOTS = {
   cabin: { x: 0, z: 0, r: 26, rot: -0.6 } as Spot,
   /** woodshed / chopping block area beside the cabin */
   woodyard: { x: 11, z: 9, r: 6 } as Spot,
+  /** r13-night: Pépère's generator lean-to, past the woodshed (26 m from the door); rot = its open front, facing the woodyard */
+  shed: { x: 22.65, z: 7.63, r: 4.5, rot: -1.454 } as Spot,
   /** the General Store at the junction of the highway and the forest road */
   store: { x: -262, z: -548, r: 38, rot: Math.PI } as Spot,
   /** the lake east of the cabin */

@@ -52,6 +52,7 @@ import { G, WATER_GLSL } from './globals';
 import { SKY_GLSL, SKY_UNIFORMS } from './sky';
 import { MatteWatcher } from './matte';
 import { crunchFlush, setCrunchAnisotropy } from './crunch';
+import { setPaintRenderer, paintFlush, paint, PAINT_POST } from './paint'; // r13-look
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
 import { motionBlur, currentQuality, look, pixelPresentation, pixelSizeFor } from '../game/quality';
 import { setShadowTaps } from './shadowkernel'; // r10-look: the GG soft-shadow kernel (patches three's chunks at import)
@@ -374,6 +375,7 @@ export class Renderer {
     this.gl.outputColorSpace = THREE.LinearSRGBColorSpace;
     this.gl.autoClear = false;
     installAniso(this.gl, () => this.anisoLevel); // r10-look
+    setPaintRenderer(this.gl); // r13-look: the texture paint runs on this context
 
     // ---- sky probe (equirect: u = azimuth, v = elevation)
     this.probe = new THREE.WebGLRenderTarget(128, 64, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
@@ -609,6 +611,7 @@ export class Renderer {
         uniform float uMoonK; uniform float uVolK; uniform float uPix; uniform float uPalMix; uniform float uDither; uniform float uBands; uniform float uInk; uniform float uCrease; uniform float uStyl; uniform float uHdrCap;
         uniform highp sampler3D tPal;
         uniform vec2 uAORes; uniform float uToneExp; uniform float uAgxPow; uniform float uAgxSat; // r10-look
+        uniform float uPaint; uniform float uPaintGrade; uniform float uPaintLevels; uniform float uPaintCell; // r13-look
         float indoorC(vec3 p) {
           float k = 0.0;
           for (int i = 0; i < 4; i++) {
@@ -1004,6 +1007,29 @@ export class Renderer {
             vec3 pc = texture(tPal, clamp(col + bd * 0.09, 0.0, 1.0) * (31.0 / 32.0) + 0.5 / 32.0).rgb;
             col = mix(qc, pc, uPalMix);
           }
+          // r13-look (ART DIRECTION v8): the painted grade, then an ordered dither with coarse levels ONLY in dark smooth
+          // gradients (night sky, shadow falloff, fog, a lamp's pool fading out), in art-pixel cells; everything else
+          // keeps the full-resolution triangular dither
+          else if (uPaint > 0.5) {
+            vec3 W3p = vec3(0.2126, 0.7152, 0.0722);
+            float lp = dot(col, W3p);
+            // shade leans dusk violet-blue, light leans warm amber (multiplicative: black stays black)
+            col *= 1.0 + uPaintGrade * (vec3(-0.03, -0.008, 0.045) * (1.0 - smoothstep(0.04, 0.42, lp)) * smoothstep(0.0, 0.05, lp)
+                                     + vec3(0.025, 0.008, -0.03) * smoothstep(0.5, 0.95, lp));
+            // a painter's mid-tone richness
+            lp = dot(col, W3p);
+            col = mix(vec3(lp), col, 1.0 + 0.1 * uPaintGrade * smoothstep(0.08, 0.3, lp) * (1.0 - smoothstep(0.6, 0.9, lp)));
+            vec2 tq = 1.0 / uRes;
+            float q0 = log2(dot(src.rgb, W3p) + 1e-3);
+            float qx = abs(log2(dot(texture2D(tColor, uv + vec2(tq.x, 0.0)).rgb, W3p) + 1e-3) - q0);
+            float qy = abs(log2(dot(texture2D(tColor, uv + vec2(0.0, tq.y)).rgb, W3p) + 1e-3) - q0);
+            float smoothQ = 1.0 - smoothstep(0.06, 0.25, max(qx, qy));
+            float darkQ = 1.0 - smoothstep(0.1, 0.3, dot(col, W3p));
+            float kq = smoothQ * darkQ * step(0.5, uPaintLevels);
+            float bq = bayer4(floor(px / uPaintCell)) - 0.5;
+            vec3 dq = floor(col * uPaintLevels + 0.5 + bq) / max(uPaintLevels, 1.0);
+            col = mix(col + (hash(px * 1.37 + 3.1) + hash(px * 0.71 + 11.3) - 1.0) / 255.0, dq, kq);
+          }
           // full-resolution look: a triangular dither before the 8-bit target kills banding in the sky, the fog and
           // dim interiors (r10-look, GG finish)
           else col += (hash(px * 1.37 + 3.1) + hash(px * 0.71 + 11.3) - 1.0) / 255.0;
@@ -1030,6 +1056,7 @@ export class Renderer {
         uDefocus: { value: 0 }, // r8b-story
         uAORes: { value: new THREE.Vector2(1, 1) }, uToneExp: { value: 2 }, uAgxPow: { value: 1.3 }, uAgxSat: { value: 1.18 }, // r10-look
         uMoonK: { value: 0 }, uVolK: { value: 0.5 }, uPix: { value: 0 }, uPalMix: { value: 0.78 }, uDither: { value: 1 }, uBands: { value: 24 }, uInk: { value: 0.85 }, uCrease: { value: 0 }, uStyl: { value: 1 }, uHdrCap: { value: 1e4 }, tPal: { value: null }, // r9-look
+        uPaint: { value: 0 }, uPaintGrade: { value: 1 }, uPaintLevels: { value: 36 }, uPaintCell: { value: 1 }, // r13-look
       },
       defines: { MB_TAPS: 10 },
       depthTest: false, depthWrite: false,
@@ -1780,6 +1807,9 @@ export class Renderer {
       camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
     }
   }
+  /** r13-look: the texture paint's time budget per frame (ms) after the first frames; paintAll: no budget */
+  paintBudget = 10;
+  paintAll = false;
   /** r9-look: snap the view to whole art pixels while drawing (pixel presentation only) */
   pixelSnap = true;
   private snapQ = new THREE.Quaternion();
@@ -1798,6 +1828,9 @@ export class Renderer {
     this.matte.flush(this.frame, aniso);
     // textures handed to the texture crunch whose images arrived since: downsampled before their first upload
     crunchFlush();
+    // r13-look: textures queued by the matte pass painted before their first upload (all of them on the first frames
+    // and while a place streams in behind the loading screen, then a frame budget)
+    paintFlush(this.frame <= 3 || this.paintAll ? Infinity : this.paintBudget);
     // ... and screen-size culling (world only: the viewmodel sits at the view camera's origin)
     this.culler.watch(world); this.culler.flush(this.frame);
     // (the full-resolution look culls by the angular size of the old half-resolution picture, at most 400 rows, so
@@ -2008,6 +2041,10 @@ export class Renderer {
       u.uPalMix.value = pp.pal; u.uDither.value = pp.dither; u.uBands.value = pp.bands > 0 ? Math.max(4, pp.bands) : 0; u.uInk.value = pp.ink; u.uCrease.value = pp.crease;
       u.uStyl.value = pp.styl;
     }
+    // r13-look: the painted grade and the dark-gradient dither (the full-resolution look only)
+    u.uPaint.value = paint.post && !this.pix && !this.lookPixel ? 1 : 0;
+    u.uPaintGrade.value = PAINT_POST.grade; u.uPaintLevels.value = PAINT_POST.levels;
+    u.uPaintCell.value = Math.max(1, Math.round(this.h / PAINT_POST.rows));
     u.uFlash.value = this.fx.flash; u.uDamage.value = this.fx.damage; u.uCold.value = this.fx.cold; u.uFade.value = this.fx.fade;
     // motion blur: a 1/40 s shutter at strength 1, whatever the frame rate; the streak is capped at 7 % of the width
     if (q.blurTaps !== this.taps) { this.taps = q.blurTaps; this.mComp.defines.MB_TAPS = Math.max(4, this.taps | 0); this.mComp.needsUpdate = true; }

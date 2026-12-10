@@ -11,6 +11,7 @@
 //
 // API (ARCHITECTURE.md "Trees"): near, raycastTrunk, detach, remove, trunkColliders (+ stats, treeAt).
 import * as THREE from 'three';
+import { paintPending } from '../gfx/paint'; // r13-look
 import { hash2, Rng } from '../core/rng';
 import { Noise, clamp, smoothstep } from '../core/noise';
 import { WORLD, biome, clearance, heightAt, type Biome } from './layout';
@@ -261,7 +262,7 @@ export class Forest {
     for (const sp of ['spruce', 'fir', 'pine', 'birch', 'cedar'] as SpeciesId[]) {
       for (const t of [barkTexture(sp), foliageTexture(sp)]) {
         const img = t.image as HTMLImageElement | undefined;
-        if (!img || !img.width) return false;
+        if (!img || !img.width || paintPending(t)) return false; // r13-look: bake the impostors from the painted textures
       }
     }
     return true;

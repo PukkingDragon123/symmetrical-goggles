@@ -23,6 +23,7 @@ import { Mail, Campfire, composeBook, bookOpensAtStory, deliver, waitingMail } f
 import { CAMP, SETS, TRAP_HEAD, SHORE, LOOKOUT, HOLLIS_SEAT } from './sites';
 import { TALES } from './tales';
 import { installDread } from './dread';
+import { installNights } from '../nights'; // r13-arc
 
 /** what people say about the story once it has moved on (flag -> line), checked newest first */
 const NEWS: Record<string, [string, string][]> = {
@@ -79,6 +80,7 @@ export async function installStories(game: Game): Promise<void> {
   if (found[0]) radio.add(found[0], 'the radio');
   const arc = new Arc(g, W);
   installDread(g, W, raySet);
+  installNights(g, W, raySet, arc); // r13-arc: the nights after the first (src/game/nights)
   const fire = new Campfire(g);
   bookOpensAtStory(g);
   let sig = '', t = 0, tq = 0, clock = 0;

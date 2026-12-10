@@ -35,6 +35,7 @@ import { SlotInventory } from '../ui/inventory/slots';
 import { makeSlashGatherable } from './cabinplay';
 import { writeSave, type SaveData } from './save';
 import { Breath } from '../player/breath'; // r8-qa
+import { home, type Home } from '../world/power/api'; // r13-night
 /** r8-qa: breath tint when the scene has no fog */
 const _breathTint = new THREE.Color(0.82, 0.86, 0.92);
 
@@ -67,6 +68,8 @@ export class Game {
   readonly stove = new Stove();
   readonly journal = new BookOfCryptids();
   readonly wfx = new WeatherFx();
+  /** r13-night: weather, the cabin's power and the generator, for the story (src/world/power/api.ts) */
+  readonly home: Home = home;
   /** the five-slot hotbar (1-5 / wheel select, Q drop, E pick up) and the stash crate in the cabin */
   readonly hotbar = new Hotbar();
   /** the old backpack screen is gone; kept so code that checks `pack.open` (the rifle) still reads false */

@@ -18,6 +18,7 @@ import * as THREE from 'three';
 import { G } from './globals';
 import { look } from '../game/quality';
 import { crunchTexture } from './crunch';
+import { paintMaterial, patchLight } from './paint'; // r13-look
 
 const KEEP = /eye|glint|cornea|pupil|nose|glass|window|bottle|jar|water|lake|ice|lens|mirror|chrome_keep/i;
 const METAL = /metal|steel|iron|blade|axe|saw|knife|tin\b|chrome|brass|copper|rifle|barrel|gun|anvil|tong|hammer|nail|wire|bolt|hinge|kettle|pot\b|pan\b|stove|tool/i;
@@ -53,6 +54,7 @@ function imageReady(t: THREE.Texture): boolean {
 export function upgradeTexture(t: THREE.Texture | null | undefined, aniso: number, smooth = false): void {
   if (!t || !t.isTexture || upTex.has(t)) return;
   upTex.add(t);
+  if (t.userData.painted) return; // r13-look: the paint set its own filters (nearest texels, mipmaps)
   const tt = t as THREE.Texture & { isRenderTargetTexture?: boolean; isCompressedTexture?: boolean; isDepthTexture?: boolean; isDataTexture?: boolean; isData3DTexture?: boolean };
   if (tt.isRenderTargetTexture || tt.isCompressedTexture || tt.isDepthTexture || tt.isData3DTexture || t.userData.keepNearest) return;
   // the world's textures get the texture crunch (crunch.ts: nearest texels up close, mipmaps far, live with the
@@ -81,6 +83,13 @@ function matteOne(m: THREE.Material, owner: THREE.Object3D, aniso: number, smoot
   done.add(m);
   const std = m as THREE.MeshStandardMaterial & THREE.MeshPhysicalMaterial;
   if (!(m as THREE.ShaderMaterial).isShaderMaterial) upgradeMaps(m, aniso, smooth);
+  // r13-look (ART DIRECTION v8): the texture paint (queued; painted before first upload by the Renderer's paintFlush)
+  // and the painted light (stepped bands, hue-shifted shade, night rim) on every lit material but glass, water, eyes
+  if (!(m as THREE.ShaderMaterial).isShaderMaterial) {
+    paintMaterial(m, owner, smooth);
+    const seeThrough = m.transparent && m.opacity < 0.9;
+    if (!seeThrough && !/^water$|lake/i.test(m.name)) patchLight(m);
+  }
   if (SKIP.test(m.name) || (m as THREE.ShaderMaterial).isShaderMaterial || m.userData.noMatte) return;
   const keep = !!m.userData.keepGloss || KEEP.test(m.name) || KEEP.test(owner.name) || (m.transparent && m.opacity < 0.9);
   if ((m as THREE.MeshPhongMaterial).isMeshPhongMaterial) {

@@ -113,24 +113,37 @@ Every file in `public/assets/sfx/` is made by `tools/sounds/build_sounds.py` fro
 | [Damaged muffler 1 (Moving car)](https://bigsoundbank.com/damaged-muffler-1-moving-car-s0676.html) (`bsb_0676`) | Joseph Sardin | CC0 1.0 | `veh_drive` |
 | [Damaged muffler 2 (parked car)](https://bigsoundbank.com/damaged-muffler-2-parked-car-s0674.html) (`bsb_0674`) | Joseph Sardin | CC0 1.0 | `veh_idle`, `veh_stop` |
 | [Dogs Breathing](https://bigsoundbank.com/dogs-breathing-s1547.html) (`bsb_1547`) | Joseph Sardin | CC0 1.0 | `hound_pant` |
+| [Drops of water #1](https://bigsoundbank.com/drops-of-water-1-s1384.html) (`bsb_1384`) | Joseph Sardin | CC0 1.0 | `rain_drip` |
+| [Drops of water #2](https://bigsoundbank.com/drops-of-water-2-s1385.html) (`bsb_1385`) | Joseph Sardin | CC0 1.0 | `rain_drip` |
+| [Drops, metal pan](https://bigsoundbank.com/drops-metal-pan-s1382.html) (`bsb_1382`) | Joseph Sardin | CC0 1.0 | `rain_drip` |
 | [Drumsticks #1](https://bigsoundbank.com/drumsticks-1-s1488.html) (`bsb_1488`) | Joseph Sardin | CC0 1.0 | `wood_stack` |
 | [Eat a Rusk](https://bigsoundbank.com/eat-a-rusk-s0407.html) (`bsb_0407`) | Joseph Sardin | CC0 1.0 | `eat_crunch` |
 | [Eating potato chips #1](https://bigsoundbank.com/eating-potato-chips-1-s1430.html) (`bsb_1430`) | Joseph Sardin | CC0 1.0 | `eat_chew` |
+| [Electric circuit breaker](https://bigsoundbank.com/electric-circuit-breaker-s1092.html) (`bsb_1092`) | Joseph Sardin | CC0 1.0 | `breaker_switch` |
+| [Electric kettle #1](https://bigsoundbank.com/electric-kettle-s0660.html) (`bsb_0660`) | Joseph Sardin | CC0 1.0 | `kettle_boil` |
+| [Electric switch](https://bigsoundbank.com/electric-switch-s0026.html) (`bsb_0026`) | Joseph Sardin | CC0 1.0 | `light_switch` |
+| [Electric transformer #1](https://bigsoundbank.com/electric-transformer-1-s0064.html) (`bsb_0064`) | Joseph Sardin | CC0 1.0 | `power_hum` |
 | [Electronic switch](https://bigsoundbank.com/electronic-switch-s0025.html) (`bsb_0025`) | Joseph Sardin | CC0 1.0 | `flashlight_click` |
 | [Feet in Leaves #1](https://bigsoundbank.com/feet-in-leaves-s0137.html) (`bsb_0137`) | Joseph Sardin | CC0 1.0 | `bigfoot_step`, `foot_forest` |
 | [Feet in leaves #2](https://bigsoundbank.com/feet-in-leaves-2-s2889.html) (`bsb_2889`) | Joseph Sardin | CC0 1.0 | `foliage_rustle`, `log_drag` |
 | [Fireplace #3](https://bigsoundbank.com/fireplace-3-s2855.html) (`bsb_2855`) | Joseph Sardin | CC0 1.0 | `fire_camp`, `fire_ember_pop`, `fire_ignite` |
 | [Flag #1](https://bigsoundbank.com/flag-1-s1787.html) (`bsb_1787`) | Joseph Sardin | CC0 1.0 | `dingbat_flutter` |
+| [Flashing light bulb #1](https://bigsoundbank.com/flashing-light-bulb-1-s2143.html) (`bsb_2143`) | Joseph Sardin | CC0 1.0 | `bulb_flicker` |
+| [Flashing light bulb #2](https://bigsoundbank.com/flashing-light-bulb-2-s2144.html) (`bsb_2144`) | Joseph Sardin | CC0 1.0 | `bulb_flicker` |
 | [Flight Bird #1](https://bigsoundbank.com/flight-bird-1-s2891.html) (`bsb_2891`) | Joseph Sardin | CC0 1.0 | `dingbat_flutter` |
 | [Flight of a pigeon](https://bigsoundbank.com/flight-of-a-pigeon-s0476.html) (`bsb_0476`) | Joseph Sardin | CC0 1.0 | `dingbat_flutter` |
 | [Floating Floor Squeaks](https://bigsoundbank.com/floating-floor-squeaks-s0518.html) (`bsb_0518`) | Joseph Sardin | CC0 1.0 | `floor_creak` |
 | [Footstep in the Snow #1](https://bigsoundbank.com/on-snow-s0208.html) (`bsb_0208`) | Joseph Sardin | CC0 1.0 | `foot_snow` |
 | [Footsteps on gravels #1](https://bigsoundbank.com/steps-on-gravels-s0510.html) (`bsb_0510`) | Joseph Sardin | CC0 1.0 | `foot_gravel` |
 | [Footsteps on Gravels #4](https://bigsoundbank.com/footsteps-on-gravels-4-s3216.html) (`bsb_3216`) | Joseph Sardin | CC0 1.0 | `foot_gravel` |
+| [Fridge](https://bigsoundbank.com/fridge-s1157.html) (`bsb_1157`) | Joseph Sardin | CC0 1.0 | `fridge_hum` |
+| [Fridge door](https://bigsoundbank.com/fridge-door-s1158.html) (`bsb_1158`) | Joseph Sardin | CC0 1.0 | `fridge_door` |
 | [Frying bath #3](https://bigsoundbank.com/frying-bath-3-s2507.html) (`bsb_2507`) | Joseph Sardin | CC0 1.0 | `pan_fry` |
 | [Frying pan #2](https://bigsoundbank.com/frying-pan-2-s0144.html) (`bsb_0144`) | Joseph Sardin | CC0 1.0 | `pan_fry` |
 | [Gasoline fire #1](https://bigsoundbank.com/gasoline-fire-1-s1340.html) (`bsb_1340`) | Joseph Sardin | CC0 1.0 | `fire_ignite` |
 | [Gavel, 3 Blows](https://bigsoundbank.com/gavel-3-blows-s1590.html) (`bsb_1590`) | Joseph Sardin | CC0 1.0 | `wood_stack` |
+| [Generator 1 kW](https://bigsoundbank.com/generator-1-kw-s0115.html) (`bsb_0115`) | Joseph Sardin | CC0 1.0 | `gen_run`, `gen_stop` |
+| [Generator: Attempts to start](https://bigsoundbank.com/generator-attempts-to-start-s0761.html) (`bsb_0761`) | Joseph Sardin | CC0 1.0 | `gen_sputter` |
 | [Great Page that Turns #1](https://bigsoundbank.com/great-page-that-turns-1-s0362.html) (`bsb_0362`) | Joseph Sardin | CC0 1.0 | `page_turn` |
 | [Great page that turns #1](https://bigsoundbank.com/great-page-that-turns-1-s0363.html) (`bsb_0363`) | Joseph Sardin | CC0 1.0 | `page_turn` |
 | [Growling cat #1](https://bigsoundbank.com/growling-cat-1-s1885.html) (`bsb_1885`) | Joseph Sardin | CC0 1.0 | `hound_growl`, `hound_snarl` |
@@ -143,22 +156,27 @@ Every file in `public/assets/sfx/` is made by `tools/sounds/build_sounds.py` fro
 | [Handbrake, released #1](https://bigsoundbank.com/handbrake-released-1-s3104.html) (`bsb_3104`) | Joseph Sardin | CC0 1.0 | `veh_handbrake_off` |
 | [Horse chewing hay](https://bigsoundbank.com/horse-chewing-hay-s0497.html) (`bsb_0497`) | Joseph Sardin | CC0 1.0 | `hound_chew` |
 | [Horse eats carrot #1](https://bigsoundbank.com/horse-eats-carrot-s0862.html) (`bsb_0862`) | Joseph Sardin | CC0 1.0 | `hound_chew` |
+| [Industrial switch #2](https://bigsoundbank.com/industrial-switch-2-s3062.html) (`bsb_3062`) | Joseph Sardin | CC0 1.0 | `breaker_switch` |
 | [Jumping on dirt road #1](https://bigsoundbank.com/jumping-on-dirt-road-1-s1837.html) (`bsb_1837`) | Joseph Sardin | CC0 1.0 | `foot_land` |
 | [Jumping on dirt road #2](https://bigsoundbank.com/jumping-on-dirt-road-2-s1838.html) (`bsb_1838`) | Joseph Sardin | CC0 1.0 | `foot_land` |
 | [Jumping on Grass #1](https://bigsoundbank.com/jumping-on-grass-1-s1839.html) (`bsb_1839`) | Joseph Sardin | CC0 1.0 | `foot_land` |
 | [Jumping on grass #2](https://bigsoundbank.com/jumping-on-grass-2-s1840.html) (`bsb_1840`) | Joseph Sardin | CC0 1.0 | `foot_land` |
 | [Jumping on wooden pontoon #1](https://bigsoundbank.com/jumping-on-wooden-pontoon-1-s1841.html) (`bsb_1841`) | Joseph Sardin | CC0 1.0 | `foot_land_wood` |
 | [Jumping on wooden pontoon #2](https://bigsoundbank.com/jumping-on-wooden-pontoon-2-s1842.html) (`bsb_1842`) | Joseph Sardin | CC0 1.0 | `foot_land_wood` |
+| [Liquid flowing over the soil](https://bigsoundbank.com/liquid-flowing-over-the-soil-s0563.html) (`bsb_0563`) | Joseph Sardin | CC0 1.0 | `fuel_pour` |
 | [Man Breathing](https://bigsoundbank.com/man-breathing-s2195.html) (`bsb_2195`) | Joseph Sardin | CC0 1.0 | `breath_cold` |
 | [Man sniffing](https://bigsoundbank.com/man-sniffing-s1095.html) (`bsb_1095`) | Joseph Sardin | CC0 1.0 | `hound_sniff` |
 | [Match #1](https://bigsoundbank.com/match-s0004.html) (`bsb_0004`) | Joseph Sardin | CC0 1.0 | `match_strike` |
 | [Match #2](https://bigsoundbank.com/match-2-s1271.html) (`bsb_1271`) | Joseph Sardin | CC0 1.0 | `match_strike` |
+| [Metal canister](https://bigsoundbank.com/metal-canister-s0796.html) (`bsb_0796`) | Joseph Sardin | CC0 1.0 | `fuel_can` |
 | [Metal drawer #1](https://bigsoundbank.com/metal-drawers-1-s0792.html) (`bsb_0792`) | Joseph Sardin | CC0 1.0 | `cash_register` |
+| [Metal filing cabinet](https://bigsoundbank.com/metal-filing-cabinet-s0773.html) (`bsb_0773`) | Joseph Sardin | CC0 1.0 | `panel_door` |
 | [Metal grinding #2](https://bigsoundbank.com/metal-grinding-2-s0857.html) (`bsb_0857`) | Joseph Sardin | CC0 1.0 | `stove_door_close`, `stove_door_open` |
 | [Microwave Bell](https://bigsoundbank.com/microwave-bell-s1631.html) (`bsb_1631`) | Joseph Sardin | CC0 1.0 | `cash_register` |
 | [Mountain stream #1](https://bigsoundbank.com/mountain-stream-1-s2754.html) (`bsb_2754`) | Joseph Sardin | CC0 1.0 | `amb_creek` |
 | [Mouth Noises #1](https://bigsoundbank.com/mouth-noises-1-s0352.html) (`bsb_0352`) | Joseph Sardin | CC0 1.0 | `drink_gulp` |
 | [Mouth noises #2](https://bigsoundbank.com/mouth-noises-2-s0353.html) (`bsb_0353`) | Joseph Sardin | CC0 1.0 | `drink_gulp` |
+| [Mower: Attempts to start](https://bigsoundbank.com/mower-attempts-to-start-s0762.html) (`bsb_0762`) | Joseph Sardin | CC0 1.0 | `gen_pull` |
 | [Newspaper page](https://bigsoundbank.com/newspaper-page-s0669.html) (`bsb_0669`) | Joseph Sardin | CC0 1.0 | `paper_rustle` |
 | [Old car horn #1](https://bigsoundbank.com/old-car-horn-1-s0254.html) (`bsb_0254`) | Joseph Sardin | CC0 1.0 | `veh_horn` |
 | [Old car horn #2](https://bigsoundbank.com/old-car-horn-2-s0255.html) (`bsb_0255`) | Joseph Sardin | CC0 1.0 | `veh_horn` |
@@ -180,6 +198,7 @@ Every file in `public/assets/sfx/` is made by `tools/sounds/build_sounds.py` fro
 | [Plant a wooden picket](https://bigsoundbank.com/plant-a-wooden-picket-s1389.html) (`bsb_1389`) | Joseph Sardin | CC0 1.0 | `axe_chop_hard`, `bigfoot_wood_knock`, `log_roll`, `log_thud`, `wood_stack` |
 | [Rain and thunder in a tent](https://bigsoundbank.com/rain-and-storm-in-a-tent-s0820.html) (`bsb_0820`) | Joseph Sardin | CC0 1.0 | `amb_rain_roof` |
 | [Rain on car roof](https://bigsoundbank.com/rain-on-car-roof-s1293.html) (`bsb_1293`) | Joseph Sardin | CC0 1.0 | `amb_rain_roof` |
+| [Rain on car windshield #2](https://bigsoundbank.com/rain-on-car-windshield-2-s1297.html) (`bsb_1297`) | Joseph Sardin | CC0 1.0 | `amb_rain_window` |
 | [Rain on Puddle](https://bigsoundbank.com/rain-on-puddle-s1290.html) (`bsb_1290`) | Joseph Sardin | CC0 1.0 | `amb_rain` |
 | [Raw carrot crunched #1](https://bigsoundbank.com/raw-carrot-crunched-1-s1594.html) (`bsb_1594`) | Joseph Sardin | CC0 1.0 | `eat_crunch` |
 | [Repetitive squeaking #1](https://bigsoundbank.com/repetitive-squeaking-1-s3323.html) (`bsb_3323`) | Joseph Sardin | CC0 1.0 | `gumberoo_squeak` |
@@ -193,6 +212,7 @@ Every file in `public/assets/sfx/` is made by `tools/sounds/build_sounds.py` fro
 | [Sigh by the Mouth](https://bigsoundbank.com/sigh-by-the-mouth-s1405.html) (`bsb_1405`) | Joseph Sardin | CC0 1.0 | `sigh_satisfied` |
 | [Sigh by the nose](https://bigsoundbank.com/sigh-by-the-nose-s1404.html) (`bsb_1404`) | Joseph Sardin | CC0 1.0 | `sigh_satisfied` |
 | [Small bell](https://bigsoundbank.com/small-bell-s0010.html) (`bsb_0010`) | Joseph Sardin | CC0 1.0 | `shop_bell` |
+| [Small gasoline engine](https://bigsoundbank.com/small-gasoline-engine-s0966.html) (`bsb_0966`) | Joseph Sardin | CC0 1.0 | `gen_start` |
 | [Small waves and beach #1](https://bigsoundbank.com/small-waves-and-beach-1-s1446.html) (`bsb_1446`) | Joseph Sardin | CC0 1.0 | `amb_lake` |
 | [Sniff](https://bigsoundbank.com/sniff-s0784.html) (`bsb_0784`) | Joseph Sardin | CC0 1.0 | `hound_sniff` |
 | [Sound Atmosphere in a House](https://bigsoundbank.com/sound-atmosphere-in-a-house-s2458.html) (`bsb_2458`) | Joseph Sardin | CC0 1.0 | `amb_cabin`, `amb_store` |
@@ -215,6 +235,7 @@ Every file in `public/assets/sfx/` is made by `tools/sounds/build_sounds.py` fro
 | [Strangled man #1](https://bigsoundbank.com/strangled-man-1-s1639.html) (`bsb_1639`) | Joseph Sardin | CC0 1.0 | `grunt_effort`, `hurt` |
 | [Strong Wind #1](https://bigsoundbank.com/strong-wind-1-s0146.html) (`bsb_0146`) | Joseph Sardin | CC0 1.0 | `amb_wind` |
 | [Strong wind and trees #1](https://bigsoundbank.com/strong-wind-and-trees-1-s1450.html) (`bsb_1450`) | Joseph Sardin | CC0 1.0 | `amb_wind` |
+| [Strong wind and trees #2](https://bigsoundbank.com/strong-wind-and-trees-2-s1451.html) (`bsb_1451`) | Joseph Sardin | CC0 1.0 | `amb_wind_storm` |
 | [Switch](https://bigsoundbank.com/switch-s0780.html) (`bsb_0780`) | Joseph Sardin | CC0 1.0 | `flashlight_click` |
 | [Switch desk lamp](https://bigsoundbank.com/switch-desk-lamp-s0036.html) (`bsb_0036`) | Joseph Sardin | CC0 1.0 | `flashlight_click` |
 | [Sword Through the Air](https://bigsoundbank.com/sword-through-the-air-s0128.html) (`bsb_0128`) | Joseph Sardin | CC0 1.0 | `axe_glance`, `axe_pull`, `axe_whoosh`, `branch_swish`, `hound_snarl`, `tree_fall_small` |
@@ -230,6 +251,7 @@ Every file in `public/assets/sfx/` is made by `tools/sounds/build_sounds.py` fro
 | [Truck engine, big accelerations](https://bigsoundbank.com/truck-engine-big-accelerations-s1147.html) (`bsb_1147`) | Joseph Sardin | CC0 1.0 | `veh_rev` |
 | [Turned Page](https://bigsoundbank.com/turned-page-s0164.html) (`bsb_0164`) | Joseph Sardin | CC0 1.0 | `page_turn` |
 | [Walk on Pontoon](https://bigsoundbank.com/walk-on-pontoon-s1845.html) (`bsb_1845`) | Joseph Sardin | CC0 1.0 | `foot_porch` |
+| [Water flowing down a sewer #2](https://bigsoundbank.com/water-flowing-down-a-sewer-2-s2438.html) (`bsb_2438`) | Joseph Sardin | CC0 1.0 | `rain_gutter` |
 | [Whistling kettle #1](https://bigsoundbank.com/whistling-kettle-1-s1351.html) (`bsb_1351`) | Joseph Sardin | CC0 1.0 | `kettle_whistle` |
 | [Whoosh #4](https://bigsoundbank.com/whoosh-4-s1796.html) (`bsb_1796`) | Joseph Sardin | CC0 1.0 | `axe_whoosh`, `branch_swish` |
 | [Whoosh #5](https://bigsoundbank.com/whoosh-5-s1797.html) (`bsb_1797`) | Joseph Sardin | CC0 1.0 | `axe_glance`, `axe_whoosh`, `branch_swish`, `tree_fall_small` |
@@ -462,6 +484,13 @@ GG Display) and the pixel type tools (`src/ui/pixfont.ts`, `ggdisplay_glyphs.ts`
 * Dialogue scenes, subtitles and choices (`src/game/talk/`): presentation after หลอนยันปลายทาง
   (effective-octo-train/src/game/Dialogue.js, src/game/Cinematic.js converse(), src/game/systems/CameraFeel.js
   handheld drift, src/ui/Choice.js); the objective line after its src/ui/Objective.js.
+* The first night (round 13, r13-opening: `src/game/stories/prologue.ts`, `src/game/cinematic/scene.ts`,
+  `sfx.ts`, `staging.ts`): the cutscene runner, hold-to-skip, the flash, vignette and masked-blur "focus" overlays,
+  and every cue it adds (stingers, the heartbeat, the low drone, the fridge and generator hum, the power dying and
+  coming back, the breaker clunk, the knocks on the door and the taps on the glass, the ring in the ears) were
+  written for BUSHED and are synthesised in code with WebAudio (no samples). The prints in the mud and the hand on the
+  glass are painted in code. Recorded sounds it plays (rain, thunder, steps, the door, breath) are the bank's, credited
+  above; the wash tub and the jerrycan are the Poly Haven props credited under "Props".
 
 ## Places
 
@@ -1634,3 +1663,26 @@ flat-ink screen print):
 | Algonquin Provincial Park, Ontario: lily pads on Lake Jake (`algonquin_jake_lilies.jpg`) | W. Bayer | [Flickr 23946186718](https://www.flickr.com/photos/76319087@N08/23946186718) | CC0 1.0 |
 
 The barcode is a valid UPC-A of a made-up maker number; "Pruneau Novelty Co." is a made-up maker.
+
+## Night scares (round 13: `public/assets/sfx/nights/`, `src/game/nights/`) <!-- r13-arc -->
+
+The night director's sounds (`nt_*` in `src/game/nights/sfx.ts`) are cut from the recordings below (sliced at their
+onsets, mono, peak-normalised, Ogg Vorbis). All are CC0 1.0 by Joseph Sardin, from bigsoundbank.com. The radio hiss,
+the low swells, the stinger, the nails on the logs, the generator's sputter and the silence (a duck of the ambience
+bus) are synthesised at runtime with Web Audio.
+
+| Source | Author | Licence | Files (`public/assets/sfx/nights/`) |
+|---|---|---|---|
+| [Door](https://bigsoundbank.com/door-s0015.html) (`bsb_0015`) | Joseph Sardin | CC0 1.0 | `knock_door_1..5`, `knock_triple` |
+| [Man Footsteps on the Wooden Floor](https://bigsoundbank.com/man-footsteps-on-the-wooden-floor-s0165.html) (`bsb_0165`) | Joseph Sardin | CC0 1.0 | `step_wood_1..6` |
+| [Glass Burst](https://bigsoundbank.com/glass-burst-s0148.html) (`bsb_0148`) | Joseph Sardin | CC0 1.0 | `glass_break_1` |
+| [Broken glass](https://bigsoundbank.com/broken-glass-s0771.html) (`bsb_0771`) | Joseph Sardin | CC0 1.0 | `glass_break_2` |
+| [Toc-toc on car window](https://bigsoundbank.com/toc-toc-on-car-window-s0618.html) (`bsb_0618`) | Joseph Sardin | CC0 1.0 | `window_tap_1..3` |
+| [Heart Beat](https://bigsoundbank.com/heart-beat-s0218.html) (`bsb_0218`) | Joseph Sardin | CC0 1.0 | `heartbeat` |
+| [Crackling Radio #1](https://bigsoundbank.com/crackling-radio-1-s0312.html) (`bsb_0312`), [#2](https://bigsoundbank.com/crackling-radio-2-s0313.html) (`bsb_0313`) | Joseph Sardin | CC0 1.0 | `radio_crackle_1..2` |
+| [Radio Interference #1](https://bigsoundbank.com/radio-interference-1-s0310.html) (`bsb_0310`) | Joseph Sardin | CC0 1.0 | `radio_noise` |
+| [Door squeaks and rubs #1](https://bigsoundbank.com/door-squeaks-and-rubs-1-s1159.html) (`bsb_1159`) | Joseph Sardin | CC0 1.0 | `door_rattle` |
+| [Grunts](https://bigsoundbank.com/grunts-s0486.html) (`bsb_0486`) | Joseph Sardin | CC0 1.0 | `creature_grunt_1..3` |
+| [Man Breathing](https://bigsoundbank.com/man-breathing-s2195.html) (`bsb_2195`) | Joseph Sardin | CC0 1.0 | `breath_near_1..3` |
+| [Long creaking door](https://bigsoundbank.com/long-creaking-door-s0306.html) (`bsb_0306`) | Joseph Sardin | CC0 1.0 | `door_creak_long` |
+| [Broken twigs #1](https://bigsoundbank.com/broken-twigs-1-s1299.html) (`bsb_1299`) | Joseph Sardin | CC0 1.0 | `twig_snap_1..4` |

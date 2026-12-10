@@ -344,7 +344,7 @@ export async function buildCabin(): Promise<Place> {
     if (!a) continue;
     const f = flameCards(0.035, 0.06, 3);
     a.add(f);
-    updaters.push((dt) => f.userData.tick(dt, lampLevel > 0.05 ? 0.7 : 0));
+    updaters.push((dt) => f.userData.tick(dt, lampLevel > 0.05 && !group.userData.lampPower ? 0.7 : 0)); // r13-night: electric lamps have no flame
   }
 
   // ---- the firepit (off until the game lights it)
@@ -385,13 +385,16 @@ export async function buildCabin(): Promise<Place> {
     const auto = hour > 19.2 || hour < 5.6 ? 1 : hour > 18.2 ? (hour - 18.2) : hour < 6.6 ? (6.6 - hour) : 0;
     const want = lampOverride ?? Math.max(0, Math.min(1, auto));
     lampLevel += (want - lampLevel) * Math.min(1, dt * 1.5);
-    const f = flicker(t, 1.7);
+    // r13-night: on the wire (src/world/power) the lamps follow the power at once (flicker, brown-out) and burn steady
+    const pw = group.userData.lampPower as (() => number) | undefined;
+    if (pw) lampLevel = pw();
+    const f = pw ? 1 : flicker(t, 1.7);
     for (const L of lamps) {
-      const fl = flicker(t, L.seed);
+      const fl = pw ? 1 : flicker(t, L.seed);
       if (L.role === 'spill') L.l.intensity = L.base * Math.max(lampLevel, stove.level * 0.35) * (0.9 + 0.1 * fl);
       else L.l.intensity = L.base * lampLevel * (0.92 + 0.08 * fl);
     }
-    for (const m of glowMats) m.emissiveIntensity = 0.15 + 2.2 * lampLevel * f;
+    for (const m of glowMats) m.emissiveIntensity = (pw ? 0 : 0.15) + 2.2 * lampLevel * f; // r13-night: a dead bulb is dark
     if (glassOut) glassOut.emissiveIntensity = 0.22 * Math.max(lampLevel, stove.level * 0.25) * (0.94 + 0.06 * f);
     // daylight bounce: the sunlit floor lights the roof boards and the upper logs (the baked map only has the sky)
     const sun = (group.userData.game as { sky?: { sun?: THREE.DirectionalLight } } | undefined)?.sky?.sun?.intensity ?? 0;

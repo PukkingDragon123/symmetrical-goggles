@@ -463,7 +463,7 @@ export class FieldNotebook {
       slider(110, y, 'Volume', 'volume', 0, 1, 0.02, (v) => `${Math.round(v * 100)}`); y += 84;
       picks(110, y, 'Quality', 'quality', [['low', 'Low'], ['medium', 'Med'], ['high', 'High'], ['ultra', 'Ultra']], 28, 27); y += 80;
       picks(110, y, 'Texture', 'crunch', [['off', 'off'], ['subtle', 'subtle'], ['strong', 'strong']], 28, 30); y += 84;
-      check(112, y, 'Shadows', 'shadows'); y += 66;
+      check(112, y, 'Shadows', 'shadows'); check(412, y, 'Painted', 'paintLook'); y += 66; // r13-look
       check(112, y, 'Motion blur', 'motionBlur'); y += 78;
       slider(110, y, 'Blur', 'blurStrength', 0, 2, 0.1, (v) => v.toFixed(1));
       // the facing page: the words
@@ -604,7 +604,7 @@ export class FieldNotebook {
       picks(L0 + 10, y, 'quality', [['low', 'Low'], ['medium', 'Med'], ['high', 'High'], ['ultra', 'Ultra']]); y += 24;
       pxText(g, 'Texture', L0, y); y += 18;
       picks(L0 + 10, y, 'crunch', [['off', 'off'], ['subtle', 'subtle'], ['strong', 'strong']]); y += 24;
-      check(L0, y, 'Shadows', 'shadows'); y += 20;
+      check(L0, y, 'Shadows', 'shadows'); check(L0 + 92, y, 'Painted', 'paintLook'); y += 20; // r13-look
       check(L0, y, 'Motion blur', 'motionBlur'); y += 22;
       slider(L0, y, 'Blur', 'blurStrength', 0, 2, 0.1, (v) => v.toFixed(1));
       H(R0, 'The words');

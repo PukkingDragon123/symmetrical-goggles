@@ -38,10 +38,22 @@ export function roadPath(id: string, t0: number, t1: number, step = 4): P2[] {
     const a = road.pts[i - 1], b = road.pts[i], f = (t - cum[i - 1]) / Math.max(1e-6, cum[i] - cum[i - 1]);
     return { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f };
   };
+  // r13-opening: clamp to the road (a t1 of 'to the end' used to make one point per `step` m of it: millions)
+  const len = cum[cum.length - 1];
+  t0 = Math.max(0, Math.min(len, t0)); t1 = Math.max(0, Math.min(len, t1));
   const out: P2[] = [];
-  const n = Math.max(1, Math.ceil(Math.abs(t1 - t0) / step));
+  const n = Math.max(1, Math.ceil(Math.abs(t1 - t0) / Math.max(0.5, step)));
   for (let k = 0; k <= n; k++) out.push(at(t0 + ((t1 - t0) * k) / n));
   return out;
+}
+
+/** a road's length in metres (0 when there is no such road) // r13-opening */
+export function roadLength(id: string): number {
+  const road = ROADS.find((r) => r.id === id);
+  if (!road) return 0;
+  let L = 0;
+  for (let i = 1; i < road.pts.length; i++) L += Math.hypot(road.pts[i].x - road.pts[i - 1].x, road.pts[i].z - road.pts[i - 1].z);
+  return L;
 }
 
 const _l = new THREE.Vector3();

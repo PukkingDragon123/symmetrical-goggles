@@ -110,6 +110,7 @@ function resample(t: THREE.Texture): boolean {
 }
 
 function apply(t: THREE.Texture): void {
+  if (t.userData.painted) return; // r13-look: painted textures keep the paint's own size and filters
   const on = crunch.level !== 'off';
   let changed = filters(t, on);
   if (t.userData.crunchPpm && !t.userData.crunchSrc && ready(t.image)) {

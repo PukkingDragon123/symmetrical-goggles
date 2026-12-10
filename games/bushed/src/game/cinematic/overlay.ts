@@ -62,6 +62,16 @@ const CSS = `
 .chcard__s { margin-top: .9em; font-size: clamp(13px, 0.55vw + 9px, 17px); color: #cdbd98; opacity: 0; transition: opacity 1s 1.4s ease; max-width: min(70vw, 640px); margin-left: auto; margin-right: auto; line-height: 1.4; }
 .chcard.is-in .chcard__k, .chcard.is-in .chcard__s { opacity: 1; }
 .chcard.is-in .chcard__hair { transform: scaleX(1); }
+/* r13-opening: the first night's screen layer: a flash (lightning, the scare), a depth-of-field-like blur (a ring of
+   backdrop blur masked to leave the focus sharp: compositor-only, no extra render pass), the dread vignette, thoughts */
+.cine__flash { position: absolute; inset: 0; background: #e9efff; opacity: 0; transition: opacity .05s linear; mix-blend-mode: screen; }
+.cine__dof { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; -webkit-backdrop-filter: blur(var(--dofpx, 4px)); backdrop-filter: blur(var(--dofpx, 4px));
+  -webkit-mask-image: radial-gradient(ellipse var(--dofr, 26%) var(--dofry, 34%) at var(--dofx, 50%) var(--dofy, 50%), transparent 0%, transparent 55%, #000 100%);
+  mask-image: radial-gradient(ellipse var(--dofr, 26%) var(--dofry, 34%) at var(--dofx, 50%) var(--dofy, 50%), transparent 0%, transparent 55%, #000 100%); }
+.cine__dof.is-on { opacity: 1; }
+.cine__vig { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
+  background: radial-gradient(ellipse 72% 64% at 50% 52%, rgba(0,0,0,0) 40%, rgba(2,2,6,.55) 78%, rgba(0,0,0,.9) 100%); }
+.cine__th { font-style: italic; color: #d9d0bc; }
 `;
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -107,7 +117,7 @@ class CineUI {
     ensureCss();
     const r = document.createElement('div');
     r.className = 'cine';
-    r.innerHTML = '<div class="cine__bar t"></div><div class="cine__bar b"></div><div class="cine__fade"></div>'
+    r.innerHTML = '<div class="cine__dof"></div><div class="cine__vig"></div><div class="cine__bar t"></div><div class="cine__bar b"></div><div class="cine__fade"></div><div class="cine__flash"></div>' // r13-opening: dof, vignette, flash
       + '<div class="cine__title"><div class="cine__name"></div><div class="cine__hair"></div><div class="cine__tsub"></div></div>'
       + '<div class="cine__sub" role="status" aria-live="polite"></div>'
       + '<div class="cine__skip"><svg viewBox="0 0 30 30"><circle class="bg" cx="15" cy="15" r="12"/><circle class="fg" cx="15" cy="15" r="12"/></svg><span>hold space to skip</span></div>';
@@ -137,13 +147,13 @@ class CineUI {
   }
 
   /** a subtitle line (words ink in one after another); dur in seconds, 0 = until the next one */
-  subtitle(text: string, who = '', dur = 0): void {
+  subtitle(text: string, who = '', dur = 0, cls = ''): void { // r13-opening: cls (thoughts are italic)
     if (this.closed || !this.ensure()) return;
     clearTimeout(this.subT);
     const show = () => {
       // r8-story: the words in their own block (the sub is a flex column), and a line that wraps past two shrinks and widens
       this.subEl.classList.remove('is-long');
-      this.subEl.innerHTML = `<span class="cine__tx">${who ? `<span class="cine__who">${esc(who)}</span>` : ''}${spans(text, 'w')}</span>`;
+      this.subEl.innerHTML = `<span class="cine__tx${cls ? ` ${cls}` : ''}">${who ? `<span class="cine__who">${esc(who)}</span>` : ''}${spans(text, 'w')}</span>`;
       if (subLines(this.subEl) > 2) this.subEl.classList.add('is-long');
       void this.subEl.offsetWidth;
       this.subEl.classList.add('is-on');
@@ -196,6 +206,47 @@ class CineUI {
     this.clearSub(); this.clearTitle(); this.skip(null);
     this.letterbox(false, fadeSecs);
     this.fade(false, fadeSecs);
+    this.dof(null); this.vignette(0); // r13-opening
+  }
+
+  // ------------------------------------------------------------------ r13-opening: the first night's additions
+  private flashT = 0;
+  /** a flash over the picture (lightning, the scare): up at once to `peak`, back down over `secs` */
+  flash(secs = 0.45, peak = 0.85, color = '#e9efff'): void {
+    if (!this.ensure()) return;
+    const el = this.root!.querySelector<HTMLElement>('.cine__flash')!;
+    clearTimeout(this.flashT);
+    el.style.background = color;
+    el.style.transition = 'opacity 0.03s linear';
+    el.style.opacity = String(peak);
+    this.flashT = window.setTimeout(() => { el.style.transition = `opacity ${secs}s cubic-bezier(.1,.7,.3,1)`; el.style.opacity = '0'; }, 60);
+  }
+  /**
+   * depth of field, cheaply: everything outside an ellipse around the focus point (screen fractions, 0..1) is blurred
+   * by `px` CSS pixels (a masked backdrop blur on the compositor: no extra render pass). null turns it off.
+   */
+  dof(o: { x?: number; y?: number; rx?: number; ry?: number; px?: number } | null): void {
+    if (!this.ensure()) return;
+    const el = this.root!.querySelector<HTMLElement>('.cine__dof')!;
+    if (!o) { el.classList.remove('is-on'); return; }
+    el.style.setProperty('--dofx', `${((o.x ?? 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty('--dofy', `${((o.y ?? 0.5) * 100).toFixed(1)}%`);
+    el.style.setProperty('--dofr', `${((o.rx ?? 0.3) * 100).toFixed(1)}%`);
+    el.style.setProperty('--dofry', `${((o.ry ?? 0.38) * 100).toFixed(1)}%`);
+    el.style.setProperty('--dofpx', `${(o.px ?? 4).toFixed(1)}px`);
+    el.classList.add('is-on');
+  }
+  /** the dread vignette: 0 off .. 1 the edges of the world closing in */
+  vignette(k: number, secs = 1.2): void {
+    if (!this.ensure()) return;
+    const el = this.root!.querySelector<HTMLElement>('.cine__vig')!;
+    el.style.transitionDuration = `${secs}s`;
+    el.style.opacity = String(Math.max(0, Math.min(1, k)));
+  }
+  /** a thought (yours, unspoken): an italic subtitle with no name */
+  thought(text: string, dur = 3.5): void {
+    if (this.closed || !this.ensure()) return;
+    this.subtitle(text, '', dur, 'cine__th');
   }
 }
 

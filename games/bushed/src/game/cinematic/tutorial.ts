@@ -16,6 +16,7 @@ import type { Phone } from '../../phone';
 import type { BoogPose } from '../../phone/boog';
 import { vehicleOf, storePark } from './opening';
 import { roadPath, type P2 } from './pilot';
+import { env } from './scene'; // r13-opening
 
 interface Veh {
   root: THREE.Object3D; speed: number; running: boolean; headlights: boolean; occupied?: boolean;
@@ -94,6 +95,23 @@ export async function drivingLesson(g: Game, d: Director, phone: Phone): Promise
 
   // the route goes up first, so the line is already there while you learn the controls
   const start = { x: v.root.position.x, z: v.root.position.z };
+  // r13-opening: dusk goes to night on the road. The clock follows the route east (the golden hour the film ended on
+  // is deep blue by Kettle Lake, ~19:55), and the first rain comes in off the lake past the town limit
+  const h0 = g.hour, x0 = start.x, x1 = SPOTS.store.x;
+  let rainSet = -1, rainSaid = false;
+  const dusk = () => {
+    const p = THREE.MathUtils.clamp((v.root.position.x - x0) / (x1 - x0), 0, 1);
+    const want = h0 + (19.95 - h0) * THREE.MathUtils.smoothstep(p, 0, 1);
+    if (want > g.hour && g.hour > 12) g.hour = want;
+    const r = p < 0.4 ? 0 : Math.round((0.08 + 0.3 * (p - 0.4) / 0.6) * 20) / 20;
+    if (r !== rainSet) {
+      rainSet = r;
+      env.rain(g, r, 12); env.wind(g, 0.2 + r);
+      if (r > 0 && !rainSaid && inCab()) { rainSaid = true; void say('Ooh, rain! The bush is giving you a free car wash. That\'s how it says hello. Mostly.', 'cheer'); }
+    }
+  };
+  g.updaters.push(dusk);
+  g.timeScale = 1;
   const arrived = maps.setRoute(routeToStore(g, start), { name: 'Pruneau\'s · Kettle Lake', arrive: 13 });
   let done = false;
   void arrived.then(() => { done = true; });
@@ -201,6 +219,8 @@ export async function drivingLesson(g: Game, d: Director, phone: Phone): Promise
   await d.either(() => !inCab() || Math.abs(v.speed) < 0.4, 20);
   completeObjective();
   g.updaters.splice(g.updaters.indexOf(tick), 1);
+  g.updaters.splice(g.updaters.indexOf(dusk), 1); // r13-opening
+  if (g.hour < 19.9 && g.hour > 12) g.hour = 19.9;
   for (const f of offs) f();
   phone.pinned = false;
   g.flags.add('driving_lesson');

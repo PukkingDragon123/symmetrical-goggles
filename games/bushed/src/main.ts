@@ -45,6 +45,7 @@ import { mark, bootTimes } from './boot/timing';
 import { loading } from './boot/loading';
 import { Later } from './boot/later';
 import { LightBudget } from './boot/lights';
+import { installHome } from './world/power/install'; // r13-night
 import { precompile, parallelCompile, Holdback } from './boot/precompile';
 import { bitmapize } from './boot/images';
 
@@ -177,6 +178,7 @@ async function boot() {
   }));
   const cabinPlay = new CabinPlay(game);
   await step('cabin play', () => loading.step('cabin play', () => cabinPlay.attach()));
+  await step('home', () => loading.step('home', () => installHome(game))); // r13-night: storm, night, the cabin's power, the generator shed
   game.events.on('gunshot', () => { game.lastShotAt = performance.now(); });
   applyRuntime(game.quality, game.R.gl, game.scene, game.sky.sun);
   const critters = new Critters(game);

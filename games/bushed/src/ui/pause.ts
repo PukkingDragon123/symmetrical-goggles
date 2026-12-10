@@ -7,6 +7,7 @@ import { uiSettingsPanel, ensureUiType, uiPrefs } from './type'; // r8-story
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
 import { motionBlur, setMotionBlur, look, pixelSizeFor, setPixelSize } from '../game/quality'; // r9-look: pixel size
+import { paint, setPaintLook } from '../gfx/paint'; // r13-look: the painted look toggle
 import { crunch, setCrunch, CRUNCH_LEVELS, type CrunchLevel } from '../gfx/crunch'; // r7-look
 import { FieldNotebook, type NoteHost, type NoteTab } from './diegetic/notebook'; // r8b-story
 import { objectiveUI } from './objective';
@@ -91,6 +92,7 @@ export class Pause {
       <label>Texture crunch <span><input id="p-crunch" type="range" min="0" max="2" step="1"> <i id="p-crunch-v"></i></span></label>
       <label>Shadows <input id="p-sh" type="checkbox"></label>
       <label>Motion blur <input id="p-mb" type="checkbox"></label>
+      <label>Painted look <input id="p-paint" type="checkbox"></label>
       <label>Blur strength <input id="p-mbs" type="range" min="0" max="2" step="0.1"></label>
       <div class="back"><button id="p-back">Back to the bush</button></div>
       <div class="keys">WASD walk · Shift run · E use · LMB swing/place · Q drop · R rotate · B pocket<br>1 axe · 2 hatchet · 3 maul/saw · 4 light · 5 jerky · F flashlight · Tab phone · J journal · I pack</div>
@@ -109,6 +111,7 @@ export class Pause {
       q('p-crunch').addEventListener('input', () => { setCrunch(CRUNCH_LEVELS[Number(q('p-crunch').value)] ?? 'subtle'); show(); });
     }
     q('p-mb').checked = motionBlur.on; q('p-mbs').value = String(motionBlur.strength);
+    q('p-paint').checked = paint.on; q('p-paint').addEventListener('input', () => setPaintLook(q('p-paint').checked)); // r13-look
     q('p-mb').addEventListener('input', () => setMotionBlur({ on: q('p-mb').checked }));
     q('p-mbs').addEventListener('input', () => setMotionBlur({ strength: Number(q('p-mbs').value) }));
     const qs = this.el.querySelector('#p-q') as HTMLSelectElement;
@@ -275,6 +278,7 @@ export class Pause {
           case 'motionBlur': return motionBlur.on; case 'blurStrength': return motionBlur.strength;
           case 'uiScale': return uiPrefs.scale; case 'contrast': return uiPrefs.contrast; case 'marker': return uiPrefs.marker; case 'captions': return uiPrefs.captions;
           case 'face': return uiPrefs.face;
+          case 'paintLook': return paint.on; // r13-look
         }
         return 0;
       },
@@ -288,6 +292,7 @@ export class Pause {
           case 'uiScale': uiPrefs.set({ scale: Number(v) }); return;
           case 'contrast': case 'marker': case 'captions': uiPrefs.set({ [k]: !!v }); return;
           case 'face': uiPrefs.set({ face: String(v) }); return;
+          case 'paintLook': setPaintLook(!!v); return; // r13-look
           default: return;
         }
         saveSettings(s); this.onChange(s);

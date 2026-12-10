@@ -1,13 +1,24 @@
-// The first hour, from the moment the opening (the drive into town with Boogle Maps) hands over at Pruneau's:
+// r13-opening: THE FIRST NIGHT. From the moment Boog's driving lesson parks you at Pruneau's (dusk going to night on
+// the highway, the first rain on the windshield) to Pépère's bunk. Most of it is played; short cutscenes (cinematic/
+// scene.ts) punctuate it. Each beat sets the objective (src/ui/objectives.ts) and something to DO:
 //
-//   Pruneau's      meet Gérard (who knows you by the eyebrows, gives you Pépère's standing order, and tells you
-//                  about the tab nobody can close: every Thursday since the funeral, jerky off the porch rail and the
-//                  book signed "R.T.") and Odile (his last letter, and line one that clicks Thursdays at nine)
-//   the road       up the logging road to his cabin
-//   the cabin      his note on the door, the matches, his axe in the block; the flagged spruce: fell it, limb it,
-//                  buck it, split it, fill the stove, light it; cook supper from his standing order
-//   the night      something at the woodpile wants your axe handle (jerky, he said); his bunk
-// Then Chapter One takes over (arc.ts). Each beat sets the objective (src/ui/objectives.ts) and something to DO.
+//   shop      Gérard locking up Pruneau's in the rain: a can of gas in your truck bed, his standing order, a warning
+//   road      up the Rang 4 road in the dark; Boog loses the signal (and sees something on the road)
+//   arrive    cutscene: engine off, the headlights die, rain on the roof, black; lightning shows the cabin; the flashlight
+//   key       the door is locked: his spare key under the wash tub by the steps
+//   door      the door opens on black
+//   breaker   the main breaker: the lights stutter up, the fridge hums, the radio comes on by itself (CKLK: outages)
+//   wrong     his table is set for two; one mug is still warm; his jacket on the peg is wet
+//   stove     his fire is laid (he always left one): the matches are in the table drawer
+//   cook      supper from his standing order on his stove (the cooking station), rain on the roof
+//   outage    mid-meal the power dies: flicker, brown-out, silence; something bangs out by the woodshed
+//   out       out to the generator with the flashlight: prints in the mud that stood at the window you ate by; a
+//             lightning flash shows something at the treeline; steps that keep pace with yours
+//   gen       the generator is dry (drained): Gérard's can from the truck bed, pour, pull, pull
+//   scare     it catches, the lights come back, and it is right behind you
+//   run       back inside; the door slams
+//   note      under the second plate: his note ("whatever knocks, don't open the door"); three knocks; a hand on the glass
+//   bed       his bunk (a last shot from the pillow); sleep hands over to Chapter One (arc.ts: intro_done, ch:0)
 //
 //   import { runPrologue } from './stories/prologue';
 //   await playOpening(game, d); await drivingLesson(...); await runPrologue(game, d);   // flow.ts runIntro
@@ -15,25 +26,23 @@ import * as THREE from 'three';
 import type { Game } from '../game';
 import type { Director } from '../director';
 import { SPOTS, heightAt } from '../../world/layout';
-import { registerInteractable, unregisterInteractable } from '../interact';
-import { paintPaper, paperMesh } from '../../ui/paper';
-import { RAY_NOTE } from '../story';
-import { NPCS } from '../npcs';
+import { registerInteractable, unregisterInteractable, type InteractCtx } from '../interact';
+import { paintPaper, paperMesh, type Block } from '../../ui/paper';
+import { NPCS, npcTalkHooks, type Npc } from '../npcs';
 import { ITEMS } from '../items';
 import { installObjectives, setObjective, completeObjective, tickObjective } from '../../ui/objectives';
 import { floatText } from '../../ui/float';
-import { uiFlicker } from '../../ui/type';
+import { audio } from '../../audio/audio';
 import { think, mealsHeld, set, has } from './kit';
 import { talk } from '../talk';
+import { cutscene, lookToward, env, type Scene } from '../cinematic/scene';
+import { cue, type Heart, type Handle } from '../cinematic/sfx';
+import { cineUI } from '../cinematic/overlay';
+import { still, mounted, easeIn, easeInOut, type ShotFn } from '../cinematic/camera';
+import { ensurePhone, vehicleOf } from '../cinematic/opening';
+import { roadPath, roadLength } from '../cinematic/pilot';
+import { cabinPt, cabinGround, cabinDir, washTub, tableForTwo, Prints, Actor, fuelCan, powerRig, pourTarget, strike, type PowerRig } from '../cinematic/staging';
 
-/** world position of a named place anchor, or a fallback */
-function anchorPos(game: Game, name: string, fallback: THREE.Vector3): THREE.Vector3 {
-  for (const p of [game.cabin, game.store]) {
-    const a = p?.anchors?.[name] as THREE.Object3D | undefined;
-    if (a) return a.getWorldPosition(new THREE.Vector3());
-  }
-  return fallback;
-}
 const anchorObj = (game: Game, place: 'cabin' | 'store', name: string): THREE.Object3D | null => (game[place]?.anchors?.[name] as THREE.Object3D | undefined) ?? null;
 /** a person's head, for the objective pin */
 const headOf = (id: string, out: THREE.Vector3): THREE.Vector3 | null => {
@@ -48,7 +57,7 @@ export const STANDING_ORDER: [string, number][] = [['flour', 1], ['baking_powder
 export function giveStandingOrder(g: Game): void {
   if (g.flags.has('st:standing_order')) return;
   g.flags.add('st:standing_order');
-  // Rémi runs it up to the cabin: it waits in the crate (the stash), where the stove's kitchen can reach it
+  // Gérard boxed it and put it in the truck: it waits in the crate (the stash), where the stove's kitchen can reach it
   const inv = g.inv as unknown as { stash?: Map<string, number>; changed?: () => void };
   const got: string[] = [];
   for (const [id, n] of STANDING_ORDER) {
@@ -57,238 +66,774 @@ export function giveStandingOrder(g: Game): void {
     got.push(ITEMS[id].name.replace(/\s*\(.*\)$/, '').toLowerCase());
   }
   inv.changed?.();
-  if (got.length) floatText.toast(`Pépère's standing order (${got.slice(0, 4).join(', ')}${got.length > 4 ? ', and more' : ''}) is waiting in the crate at the cabin.`, 'pin', 5.5);
+  if (got.length) floatText.toast(`Pépère's standing order (${got.slice(0, 4).join(', ')}${got.length > 4 ? ', and more' : ''}) goes in the crate at the cabin.`, 'pin', 5.5);
 }
 
-/** something cooked and eaten (or packed) since `since` (the cooking module's own events, or the signs of it) */
+/** Gérard on the porch, locking up, the first night */
+const GERARD_STORM = [
+  '{wide} Eh. Headlights at this hour, I thought, that\'s trouble or it\'s Ray\'s. ...It\'s the eyebrows. You\'re Ray\'s.',
+  '{close}{sad} I was locking up. Sorry for your loss. He was a pain in my neck for forty years. I\'ll miss it.',
+  '{point} Storm\'s coming in off the lake. It takes the line down up the Rang every time. So.',
+  '{close} I put a can of gas in your truck bed. His generator drinks like a jack on payday. His order\'s in the box beside it.',
+  '{beat}{close} One more thing. Ray never went out after dark. Not once, forty years. Didn\'t say why. ...Go on, before the road washes out.',
+];
+
+/** his note, under the second plate */
+const STORM_NOTE: Block[] = [
+  { t: 'h', text: 'Kid —', hand: 'caveat' },
+  { t: 'p', text: 'If the power goes in a blow, leave it. Don\'t go out to the shed after dark. Not for the generator, not for anything. Wait for morning.', hand: 'caveat' },
+  { t: 'p', text: 'The second plate isn\'t for company. Something has eaten off this porch since before I was born. Fill a plate, leave it on the rail, and it leaves you be.', hand: 'caveat' },
+  { t: 'p', text: 'And whatever knocks, don\'t open the door.', hand: 'caveat' },
+  { t: 'gap', h: 6 },
+  { t: 'sig', text: '— Pépère', hand: 'caveat' },
+];
+
+/** CKLK's late bulletin (Rémi), when the radio comes on by itself */
+const BULLETIN: [string, string][] = [
+  ['Rémi', '...and that\'s the Habs, losing, again. Weather now. A rainfall warning for the Haute-Lièvre: forty to sixty millimetres overnight, gusts to eighty.'],
+  ['Rémi', 'Hydro says expect outages up the Rang roads. Fill your lamps, folks. Stay in tonight.'],
+  ['Rémi', '...And to whoever\'s up at Ray Tremblay\'s place tonight. Welcome home. Keep the door shut.'],
+];
+
+/** where the first night is (tests, the curious): the beat, and the note while it's out */
+export const prologue: { beat: string; note: THREE.Object3D | null } = { beat: 'off', note: null };
+/** every beat reached, with the time (s since the prologue began) and the game hour: the harness and the storyboard read this */
+export const night: { beats: { id: string; t: number; hour: number }[]; clock: number; refs: Record<string, unknown> } = { beats: [], clock: 0, refs: {} };
+
+/** something cooked (not a drink) since the watch began */
 function watchSupper(g: Game): { done: () => boolean; off: () => void } {
   let ate = false;
-  const s = g.survival as unknown as { eat?: (kcal: number, warmth: number) => void };
-  const orig = s.eat?.bind(s);
-  const stove = anchorPos(g, 'stove', new THREE.Vector3(SPOTS.cabin.x, 0, SPOTS.cabin.z));
-  if (orig) s.eat = (kcal: number, warmth: number) => { orig(kcal, warmth); if (kcal >= 150 && g.player.pos.distanceTo(stove) < 7) ate = true; };
-  // r8-qa: a cup of coffee is not supper (the coffee pot emits 'cooked' too, with drink: true)
   const onCook = (e?: { drink?: boolean }) => { if (!e?.drink) ate = true; };
   g.events.on('cooked', onCook);
   const meals0 = mealsHeld(g, ITEMS).length;
-  return {
-    done: () => ate || mealsHeld(g, ITEMS).length > meals0,
-    off: () => { if (orig && s.eat !== orig) s.eat = orig; },
-  };
+  return { done: () => ate || mealsHeld(g, ITEMS).length > meals0, off: () => { ate = ate || false; } };
 }
 
-/** where the first hour is (tests, the curious): the beat, and the note on the door while it's up */
-export const prologue: { beat: string; note: THREE.Object3D | null } = { beat: 'off', note: null };
+type DoorIt = { open?: boolean; label: (c: unknown) => string; use: (c: unknown) => void };
 
 export async function runPrologue(game: Game, d: Director): Promise<void> {
-  (window as unknown as { __prologue: unknown }).__prologue = prologue;
-  prologue.beat = 'shop';
-  // r8-qa: a blackout (cold, exhaustion) wakes you on the porch at 7:30: the night beat doesn't then wait a whole day
-  let blackedOut = false;
-  game.events.on('blackout', () => { blackedOut = true; });
+  const W = window as unknown as { __prologue: unknown; __night: unknown };
+  W.__prologue = prologue; W.__night = night;
+  night.clock = 0; night.beats = [];
+  const beat = (id: string) => {
+    prologue.beat = id;
+    night.beats.push({ id, t: +night.clock.toFixed(1), hour: +game.hour.toFixed(2) });
+    console.info(`[night] beat ${id} @${game.hour.toFixed(2)}`);
+  };
+  beat('shop');
   installObjectives(game);
   game.flags.add('opening_seen');
-  game.journal.sawCritter('hound');
   const pin = new THREE.Vector3();
+  const v = vehicleOf(game) as unknown as (THREE.EventDispatcher & {
+    root: THREE.Object3D; speed: number; running: boolean; headlights: boolean; occupied?: boolean;
+    phys?: { handbrake?: boolean; v?: number }; exitSeat?: (g: Game) => boolean; shift?: (gear: string) => void;
+    tmeta?: { bed?: { z0: number; z1: number; deckY: number } };
+  }) | null;
 
-  // ---- Pruneau's: Gérard behind the counter, Odile at the post wicket with what Pépère left her for you
-  const metGerard = () => game.flags.has('met_gerard');
-  const gotLetter = () => game.flags.has('st:letter') || game.flags.has('st:mail:ray');
-  const shopSteps = [
-    { id: 'gerard', text: 'Gérard, behind the counter', done: metGerard() },
-    { id: 'odile', text: 'Odile, at the post wicket', done: gotLetter() },
-  ];
+  // what the night needs, placed now (the cabin is dark until you throw the main)
+  const rig = powerRig(game);
+  if (rig.real) rig.setMain(false);
+  const actor = new Actor(game);
+  void actor.ready();
+  const prints = new Prints(game);
+  const tub = washTub(game);
+  const table = tableForTwo(game);
+  night.refs = { rig, actor, prints, tub, table };
+  // the night can't kill you (cold, hunger) before it's done with you
+  const guard = (dt: number) => {
+    night.clock += dt;
+    if (prologue.beat === 'done') return;
+    const s = game.survival as unknown as { warmth: number; kcal: number; stamina: number };
+    s.warmth = Math.max(0.35, s.warmth); s.kcal = Math.max(700, s.kcal); s.stamina = Math.max(0.25, s.stamina);
+  };
+  game.updaters.push(guard);
+  // seconds since the last call, on the night's own clock (director polls don't get a dt)
+  let lastClock = 0;
+  const frameDt = (): number => { const dt = Math.max(0, night.clock - lastClock); lastClock = night.clock; return Math.min(dt, 0.25); };
+  // no hound on the first night (critters gate it on first_fire: set at the end)
+  game.flags.delete('first_fire');
+  game.inv.items.set('flashlight', 0);
+  if (game.flashOn) game.flashOn = false;
+
+  // ======================================================================== Pruneau's: Gérard, locking up
+  const gerard = NPCS.get('gerard') ?? null;
   const storeDoor = anchorObj(game, 'store', 'door');
+  let talked = game.flags.has('met_gerard');
+  const hook = (_g: Game, n: Npc) => {
+    if (n.def.id !== 'gerard' || prologue.beat !== 'shop' || talked) return null;
+    talked = true;
+    return GERARD_STORM;
+  };
+  npcTalkHooks.unshift(hook);
+  if (gerard && storeDoor) {
+    const at = storeDoor.getWorldPosition(new THREE.Vector3());
+    const tp = v?.root.position ?? at;
+    gerard.hidden = false;
+    gerard.override = { at, face: Math.atan2(tp.x - at.x, tp.z - at.z), anim: 'idle' };
+    gerard.snap();
+  }
+  env.rain(game, 0.45, 8); env.wind(game, 0.45);
   setObjective({
-    id: 'intro:shop', kicker: 'Kettle Lake', text: 'Go to the shop to meet Grandpa\'s friends', steps: shopSteps, reach: 1.5,
-    target: () => {
-      const inside = game.indoors && Math.hypot(game.player.pos.x - SPOTS.store.x, game.player.pos.z - SPOTS.store.z) < 30;
-      if (inside) return (!metGerard() ? headOf('gerard', pin) : headOf('odile', pin)) ?? null;
-      return storeDoor ? storeDoor.getWorldPosition(pin) : pin.set(SPOTS.store.x, heightAt(SPOTS.store.x, SPOTS.store.z) + 1, SPOTS.store.z);
-    },
+    id: 'intro:shop', kicker: 'Kettle Lake', text: 'Gérard is locking up Pruneau\'s', reach: 2.2,
+    target: () => headOf('gerard', pin) ?? (storeDoor ? storeDoor.getWorldPosition(pin) : null),
   });
-  // the driving lesson may hand over with you still behind the wheel: the first word waits till you're on your feet
-  await d.until(() => game.mode === 'walk');
-  await d.sleep(0.8);
-  if (!metGerard()) think('Pruneau\'s. The lights are on. His friends are expecting me, the notary said.', 4);
+  await d.until(() => game.mode === 'walk' || talked);
+  if (!talked) think('Lights still on at Pruneau\'s. Somebody on the porch.', 3.5);
+  // walk up and he speaks first (or press E on him)
   await d.until(() => {
-    if (metGerard() && !shopSteps[0].done) { shopSteps[0].done = true; tickObjective('gerard'); }
-    if (gotLetter() && !shopSteps[1].done) { shopSteps[1].done = true; tickObjective('odile'); }
-    return shopSteps[0].done && shopSteps[1].done;
+    if (talked) return true;
+    if (gerard && game.mode === 'walk' && gerard.model.root.position.distanceTo(game.player.pos) < 4.2 && !talk.closeup?.active) {
+      talked = true;
+      void gerard.converse(GERARD_STORM);
+    }
+    return talked;
   });
-  await d.until(() => !(game as unknown as { reading?: unknown }).reading && !talk.closeup?.active);
+  await d.sleep(0.5);
+  await d.until(() => !talk.closeup?.active && !(gerard?.busy ?? false));
+  npcTalkHooks.splice(npcTalkHooks.indexOf(hook), 1);
+  game.flags.add('met_gerard');
   completeObjective();
   giveStandingOrder(game);
-  await d.sleep(3);
-  think('Jerky off the porch rail. Signed for in his hand. ...Somebody in this town has a sense of humour.', 5);
-  await d.sleep(1.5);
+  if (gerard) { gerard.override = null; }
+  const can = fuelCan(game, v);
+  night.refs.can = can;
+  await d.sleep(1.2);
+  think('"Never went out after dark." Funny thing to say about a trapper.', 4.5);
 
-  // ---- up the logging road to the cabin
-  prologue.beat = 'road';
+  // ======================================================================== the Rang 4 road, in the dark
+  beat('road');
+  env.rain(game, 0.75, 25); env.wind(game, 0.65);
   const cabinDoor = anchorObj(game, 'cabin', 'door');
-  setObjective({ id: 'intro:cabin', kicker: 'Lot 14, Rang 4', text: 'Drive up the logging road to Grandpa\'s cabin', target: cabinDoor ?? new THREE.Vector3(SPOTS.cabin.x, heightAt(SPOTS.cabin.x, SPOTS.cabin.z) + 1, SPOTS.cabin.z), reach: 24 });
-  think('Left at the junction, Gérard said, then the logging road till it gives up.', 4.5);
-  const near = (x: number, z: number, r: number) => Math.hypot(game.player.pos.x - x, game.player.pos.z - z) < r;
-  await d.until(() => near(SPOTS.cabin.x, SPOTS.cabin.z, 30));
+  const doorPos = () => (cabinDoor ? cabinDoor.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(SPOTS.cabin.x, heightAt(SPOTS.cabin.x, SPOTS.cabin.z) + 1.5, SPOTS.cabin.z));
+  setObjective({ id: 'intro:road', kicker: 'Lot 14, Rang 4', text: 'Drive up the Rang 4 road to Pépère\'s cabin', target: cabinDoor, reach: 30 });
+  const phone = ensurePhone(game);
+  const maps = phone.apps.maps;
+  const toCabin = () => Math.hypot(game.player.pos.x - SPOTS.cabin.x, game.player.pos.z - SPOTS.cabin.z);
+  if (v) {
+    const road = roadPath('cabin_road', 0, roadLength('cabin_road'), 8);
+    if (road.length) void maps.setRoute([{ x: v.root.position.x, z: v.root.position.z }, ...road], { name: 'Lot 14 · Rang 4', arrive: 14 });
+  }
+  let roadT = 0, said = 0, nextBolt = 14;
+  await d.until(() => {
+    roadT += frameDt();
+    const far = toCabin();
+    // night comes down on the logging road (the clock follows you up it)
+    const want = 19.95 + 0.4 * THREE.MathUtils.clamp(1 - (far - 34) / 1000, 0, 1);
+    if (game.hour > 12 && game.hour < want) game.hour = want;
+    if (game.mode === 'drive' && said === 0) { said = 1; void maps.say('Rang 4! It\'s not on my map. ...It\'s on my map now. I drew it. Don\'t look at it too closely.', { pose: 'point' }); }
+    else if (said === 1 && far < 560) { said = 2; void maps.say('The signal is getting thin. Like soup. If I go quiet, friend, it\'s not you. It\'s the trees.', { pose: 'wipe' }); }
+    else if (said === 2 && far < 150) {
+      said = 3;
+      void maps.say('Re...calcul... Friend? There\'s someone standing on the ro—', { pose: 'point' }).then(() => { maps.clearRoute(); });
+      setTimeout(() => cue.ring(1.6, 0.25), 2600);
+    }
+    if (roadT > nextBolt) { nextBolt = roadT + 18 + Math.random() * 14; env.lightning(game, false); }
+    return far < 34 && ((game.mode === 'drive' && Math.abs(v?.speed ?? 0) < 3) || game.mode === 'walk');
+  });
   completeObjective();
-  think('That must be it. His smoke used to come out of that chimney.', 3.5);
-  // r8-qa: you arrive near sunset (the film is at 18:30, the shop and the road take an hour): a slower clock keeps the
-  // last of the light for the note, the axe and the tree (20x had it pitch dark before the first swing)
-  game.timeScale = 10;
-  await d.until(() => game.mode === 'walk');
-  think('Cold. Colder than the letter made it sound.', 3.5);
 
-  // ---- Pépère's note on the door
-  prologue.beat = 'note';
-  const door = anchorPos(game, 'door', new THREE.Vector3(SPOTS.cabin.x, heightAt(SPOTS.cabin.x, SPOTS.cabin.z) + 1.5, SPOTS.cabin.z + 3));
-  const note = paperMesh(paintPaper(RAY_NOTE, { style: 'notebook', seed: 42 }), 0.18);
-  note.position.copy(door).add(new THREE.Vector3(0, 0.1, 0));
-  const doorObj = (game.cabin?.anchors?.door as THREE.Object3D | undefined);
-  if (doorObj) { doorObj.add(note); note.position.set(0, 0.15, 0.06); note.rotation.set(0, 0, 0.04); } else game.scene.add(note);
-  let read = false;
-  prologue.note = note;
-  const readNote = () => { game.readPaper(RAY_NOTE, 42); read = true; };
-  registerInteractable(note, { kind: 'paper', label: () => 'Read his note', use: readNote });
-  // r8-qa: the door's invisible hit slab stands 2 cm proud of the leaf, so it always took the ray before the note
-  // pinned on it: E said "Open the door", swung the note away inside and the beat could not be finished. Until the
-  // note is read, the door itself reads it (then it is a door again).
-  type DoorIt = { label: (c: unknown) => string; use: (c: unknown) => void };
+  // ======================================================================== arrival: the engine off, the dark
+  beat('arrive');
+  game.timeScale = 4;
+  env.night(game, true);
+  env.rain(game, 0.9, 6); env.wind(game, 0.75);
+  const inCab = game.mode === 'drive' && !!v;
+  const cab = v?.root ?? null;
+  const cabinC = cabinPt(game, 0, 1.6, 0);
+  const giveTorch = () => { game.inv.items.set('flashlight', 1); game.hands?.equip('flashlight'); game.flashOn = true; };
+  await cutscene(game, d, 'arrive', async (s: Scene) => {
+    if (inCab && v && cab) {
+      if (v.phys) v.phys.handbrake = true;
+      // 1. the cab: the engine stops, the lights die, rain drums on the roof
+      const de = (v as unknown as { tmeta?: { anchors?: { driverEye?: number[] } } }).tmeta?.anchors?.driverEye;
+      const eye = de ? new THREE.Vector3(de[0], de[1], de[2]) : new THREE.Vector3(0.36, 1.75, 0.1);
+      const ahead = new THREE.Vector3(eye.x * 0.6, eye.y - 0.25, 20);
+      // the driver's eyes, looking out at where the cabin is (the dark first, then the lightning shows it)
+      const atCabin: ShotFn = (c, k) => { cab.updateWorldMatrix(true, false); c.pos.copy(eye).applyMatrix4(cab.matrixWorld); c.look.copy(ahead).applyMatrix4(cab.matrixWorld).lerp(cabinC, 0.85 + 0.15 * k); };
+      void s.shot(atCabin, 30, { lens: { mm: 28 }, handheld: 0.2 });
+      await s.wait(0.6);
+      v.running = false;
+      game.sound('veh_stop', cab.position, 0.7);
+      await s.wait(1.1);
+      for (const [on, t] of [[false, 0.12], [true, 0.08], [false, 0.25], [true, 0.06]] as const) { v.headlights = on; await s.wait(t); }
+      v.headlights = false;
+      cue.duck(0.55, 1.5);
+      await s.wait(1.6);
+      s.think('...Okay.', 2);
+      await s.wait(2.2);
+      // 2. lightning: the cabin, for a moment, through the rain on the glass
+      env.lightning(game, true, cabinC);
+      s.flash(0.5, 0.55);
+      await s.wait(0.25);
+      await s.shot(atCabin, 1.6, { lens: { mm: 45 }, handheld: 0.25 });
+      s.cam.shake(0.25);
+      // 3. the glovebox: the flashlight, dead, then not
+      const glove = new THREE.Vector3(-0.42, eye.y - 0.62, eye.z + 0.62);
+      void s.shot(mounted(cab, eye, eye.clone().add(new THREE.Vector3(-0.08, -0.08, 0.05)), glove, glove), 3.2, { lens: { mm: 35 }, handheld: 0.5, cut: false, blend: 0.6 });
+      game.sound('drawer_open', cab.position, 0.6);
+      await s.wait(0.9);
+      game.sound('flashlight_click', undefined, 0.6); await s.wait(0.45);
+      game.sound('flashlight_click', undefined, 0.6); await s.wait(0.6);
+      s.think('Come on...', 1.4);
+      game.sound('flashlight_click', undefined, 0.7);
+      game.flashOn = true;
+      await s.wait(1.0);
+    } else {
+      // on foot already: one look at the black shape of it in the rain
+      game.flashOn = false;
+      const eye = game.camera.position.clone();
+      void s.shot(still(eye, cabinC), 30, { lens: { mm: 40 }, handheld: 0.6 });
+      cue.duck(0.55, 1.5);
+      await s.wait(2.4);
+      env.lightning(game, true, cabinC); s.flash(0.5, 0.55);
+      await s.wait(1.2);
+      game.sound('flashlight_click', undefined, 0.7);
+      game.flashOn = true;
+      await s.wait(0.8);
+    }
+    // 4. outside: the cabin from the yard, low, the rain in the beam (the camera is yours again after this)
+    const yard = cabinGround(game, -6.5, 12, 1.3), porch = cabinPt(game, -1.0, 2.0, 3.6);
+    void s.shot((c, k) => { c.pos.copy(yard).lerp(cabinGround(game, -5.6, 10.2, 1.45), easeInOut(k)); c.look.copy(porch); }, 4.2, { lens: { mm: 32 }, handheld: 0.7 });
+    if (inCab && v) {
+      let ok = false;
+      for (let i = 0; i < 6 && !ok; i++) { ok = v.exitSeat?.(game) ?? false; if (!ok) await s.wait(0.5); }
+      game.mode = 'cutscene';
+    }
+    giveTorch();
+    game.mode = 'cutscene';
+    s.think('The porch light\'s out. Everything\'s out.', 3);
+    await s.wait(3.6);
+  }, {
+    restore: 'walk', blendOut: 1.1,
+    onSkip: () => {
+      if (inCab && v) { v.running = false; v.headlights = false; for (let i = 0; i < 3 && game.mode !== 'walk'; i++) v.exitSeat?.(game); }
+      giveTorch();
+    },
+  });
+  if (game.mode !== 'walk') game.mode = 'walk';
+  giveTorch();
+  cue.unduck(3);
+
+  // ======================================================================== the key under the tub
+  beat('key');
+  const doorObj = cabinDoor;
   const doorIt = doorObj?.userData.interactable as DoorIt | undefined;
   const doorLabel = doorIt?.label, doorUse = doorIt?.use;
+  let rattled = false, unlocked = false;
   if (doorIt && doorLabel && doorUse) {
-    doorIt.label = (c) => (read ? doorLabel.call(doorIt, c) : 'Read his note');
-    doorIt.use = (c) => (read ? doorUse.call(doorIt, c) : readNote());
+    doorIt.label = (c) => (unlocked ? doorLabel.call(doorIt, c) : tub.taken() ? 'Unlock the door' : 'Try the door');
+    doorIt.use = (c) => {
+      if (unlocked) { doorUse.call(doorIt, c); return; }
+      if (tub.taken()) { unlocked = true; game.sound('drawer_close', doorPos(), 0.6, 1.6); setTimeout(() => doorUse.call(doorIt, c), 350); return; }
+      game.sound('door_creak_close', doorPos(), 0.5, 1.7);
+      if (!rattled) { rattled = true; think('Locked. ...He kept a spare. Under something by the steps. Always under something.', 5); }
+      else think('Still locked.', 1.5);
+    };
   }
-  setObjective({ id: 'intro:note', kicker: 'Lot 14, Rang 4', text: 'Read the note pinned to the door', target: note, reach: 1.2 });
-  await d.either(() => read, 60);
-  if (!read) think('There\'s a note on the door. His hand.', 3);
-  await d.until(() => read);
-  await d.until(() => !(game as unknown as { reading?: unknown }).reading);
-  if (doorIt && doorLabel && doorUse) { doorIt.label = doorLabel; doorIt.use = doorUse; }
+  const tubAt = tub.tub.getWorldPosition(new THREE.Vector3()).setY(tub.tub.position.y + 0.4);
+  setObjective({ id: 'intro:in', kicker: 'Lot 14, Rang 4', text: 'Get inside', target: () => (rattled ? (tub.lifted() ? tub.key.getWorldPosition(pin) : tubAt) : doorPos()), reach: 1.6 });
+  let hintT = 0;
+  await d.until(() => {
+    hintT += frameDt();
+    if (rattled && !tub.lifted() && hintT > 28) { hintT = 0; think('Under something. That old wash tub, by the steps?', 3.5); }
+    return tub.taken() || (!doorIt && hintT > 3);
+  });
+  think('Same key since 1971. Same twine.', 3);
+  setObjective({ id: 'intro:unlock', kicker: 'Lot 14, Rang 4', text: 'Unlock the door', target: doorPos, reach: 1.4 });
+  await d.until(() => unlocked || !doorIt || (doorIt.open ?? false));
+  unlocked = true;
   completeObjective();
-  unregisterInteractable(note);
-  note.removeFromParent();
-  prologue.note = null;
-  prologue.beat = 'kit';
-  game.flags.add('ray_note');
-  // the matches really are in the table drawer
+
+  // ======================================================================== the door opens on black
+  beat('door');
+  await d.sleep(0.5);
+  void cue.stinger('swell', { vol: 0.32, secs: 3.2 });
+  game.sound('breath_cold', undefined, 0.5);
+  await d.sleep(1.2);
+  think('Smells like him. Pipe smoke and wet wool.', 3.5);
+  const panelPos = rig.breakerPos();
+  setObjective({ id: 'intro:breaker', kicker: 'Lot 14, Rang 4', text: 'Find the breaker panel and throw the main', target: () => rig.breakerPos(), reach: 1.4 });
+  hintT = 0;
+  await d.until(() => {
+    hintT += frameDt();
+    if (hintT > 30) { hintT = 0; think('The panel. He kept it by the door, left side. A grey box.', 3.5); }
+    return rig.lit();
+  });
+  completeObjective();
+  void panelPos;
+
+  // ======================================================================== the lights come up: the radio comes on by itself
+  beat('breaker');
+  await d.sleep(1.6);
+  const radioSet = radioOn(game);
+  if (radioSet) setTimeout(() => radioSay(game, BULLETIN), 1400);
+  await d.sleep(1.4);
+  think('There you are, old place.', 3);
+
+  // ======================================================================== wrong things
+  beat('wrong');
+  let sawTable = false, sawCoat = false;
+  registerInteractable(table.second, {
+    kind: 'custom', reach: 2.2,
+    label: () => 'Look',
+    use: () => {
+      sawTable = true;
+      think(prologue.beat === 'note' || prologue.beat === 'bed' ? 'His plate.' : 'Two plates. Two mugs. Laid out, like he was expecting someone. ...This one\'s still warm.', 5);
+    },
+  });
+  const coats = game.cabin?.group.getObjectByName('hit_coats') ?? findHit(game, 'coats');
+  const coatIt = coats?.userData.__interact as DoorIt | undefined;
+  const coatUse = coatIt?.use;
+  if (coatIt && coatUse) coatIt.use = () => { sawCoat = true; think('His jacket. It\'s wet. Dripping on the boards. ...He\'s been gone since April.', 5); };
+  setObjective({ id: 'intro:look', kicker: 'Pépère\'s cabin', text: 'Have a look around', steps: [{ id: 'table', text: 'His table', done: false }], target: () => table.second.getWorldPosition(pin).setY(pin.y + 0.1), reach: 1.8 });
+  await d.either(() => sawTable, 50);
+  if (sawTable) tickObjective('table');
+  else think('His table\'s set. Two places.', 3);
+  await d.sleep(2.6);
+  completeObjective();
+
+  // ======================================================================== his laid fire, a match
+  beat('stove');
+  const st = game.stove as unknown as { kindling: number; fuel: number; lit: boolean; addWood: (kg: number, k: 'split' | 'round' | 'kindling') => void };
+  if (!st.lit && st.kindling < 0.5) st.addWood(1.0, 'kindling');
+  if (!st.lit && st.fuel < 2) st.addWood(3, 'split');
   game.inv.items.set('matches', 0);
   const drawer = game.cabin?.group.getObjectByName('drawer_0') ?? null;
   const box = game.toolModel('matches');
   if (box) {
     box.scale.setScalar(1);
     if (drawer) { drawer.add(box); box.position.set(0.05, 0.03, 0.05); }
-    else { box.position.copy(anchorPos(game, 'table', door)); game.scene.add(box); }
+    else { box.position.copy(cabinPt(game, -1.9, 1.34, -0.2)); game.scene.add(box); }
     registerInteractable(box, { kind: 'pickup', label: () => 'Take the matches', use: () => { game.give('matches'); box.removeFromParent(); game.sound('pickup', undefined, 0.5); } });
   } else game.give('matches');
-  // the axe in the block (Pépère's axe is held until pulled)
-  game.take('axe_old');
-  const block = anchorPos(game, 'chopping_block', new THREE.Vector3(SPOTS.woodyard.x, heightAt(SPOTS.woodyard.x, SPOTS.woodyard.z) + 0.55, SPOTS.woodyard.z));
-  const axeInBlock = game.axeInBlock(block);
-  // r8-qa: the block's hit volume (a little larger than the block) takes the ray before the axe head buried in it, so
-  // E at the objective's marker said "Chopping block"; while the axe is in it, the block hands you the axe
-  const blockIt = game.cabin?.group.getObjectByName('hit_block')?.userData.__interact as DoorIt | undefined;
-  const axeIt = axeInBlock?.userData.__interact as DoorIt | undefined;
-  const blockLabel = blockIt?.label, blockUse = blockIt?.use;
-  if (blockIt && blockLabel && blockUse && axeIt) {
-    blockIt.label = (c) => (axeInBlock?.parent ? 'Pull the axe out' : blockLabel.call(blockIt, c));
-    blockIt.use = (c) => (axeInBlock?.parent ? axeIt.use(c) : blockUse.call(blockIt, c));
-  }
-  const kitSteps = [
-    { id: 'matches', text: 'Matches, in the table drawer', done: game.owns('matches') },
-    { id: 'axe', text: 'His axe, stuck in the chopping block', done: game.owns('axe_old') },
-  ];
-  const tablePin = anchorObj(game, 'cabin', 'table');
+  think('He always left a fire laid. Paper, kindling, splits. Just add a match.', 4.5);
+  const stoveObj = anchorObj(game, 'cabin', 'stove') ?? anchorObj(game, 'cabin', 'stove_origin');
+  const stoveSteps = [{ id: 'matches', text: 'Matches, in the table drawer', done: game.owns('matches') }, { id: 'light', text: 'Light his stove', done: false }];
   setObjective({
-    id: 'intro:kit', kicker: 'First thing: wood', text: 'Find the matches and Pépère\'s axe', steps: kitSteps, reach: 1.6,
-    target: () => (!kitSteps[0].done ? (box?.parent ? box.getWorldPosition(pin) : tablePin?.getWorldPosition(pin) ?? null) : pin.copy(block)),
+    id: 'intro:stove', kicker: 'Pépère\'s cabin', text: 'Light the stove', steps: stoveSteps, reach: 1.5,
+    target: () => (!stoveSteps[0].done ? (box?.parent ? box.getWorldPosition(pin) : null) : stoveObj?.getWorldPosition(pin) ?? null),
   });
   await d.until(() => {
-    if (game.owns('matches') && !kitSteps[0].done) { kitSteps[0].done = true; tickObjective('matches'); }
-    if (game.owns('axe_old') && !kitSteps[1].done) { kitSteps[1].done = true; tickObjective('axe'); }
-    return game.owns('axe_old') && (game.owns('matches') || !box);
-  });
-  axeInBlock?.removeFromParent();
-  if (blockIt && blockLabel && blockUse) { blockIt.label = blockLabel; blockIt.use = blockUse; } // r8-qa
-  completeObjective();
-  think('Right. A little spruce with orange tape, behind the shed.', 4);
-  game.flagIntroTree();
-  const tree = game.introTree as { x: number; z: number } | null;
-  const treePin = tree ? new THREE.Vector3(tree.x, heightAt(tree.x, tree.z) + 1.4, tree.z) : null;
-  prologue.beat = 'fell';
-  setObjective({ id: 'intro:fell', kicker: 'First thing: wood', text: 'Fell the little spruce with the orange tape', target: treePin, reach: 2.5 });
-  // fell, buck, split, burn (a nudge if the axe has been idle a while: the notch, high then low)
-  const nudge = setInterval(() => { if (game.felledCount === 0 && game.mode === 'walk') think('Notch on the side it should fall. High and angled, then low and flat, then the back cut.', 5); }, 150000);
-  await d.until(() => game.felledCount > 0);
-  clearInterval(nudge);
-  completeObjective();
-  think('Timber. Branches off, then rounds a forearm long.', 4);
-  const stoveObj = anchorObj(game, 'cabin', 'stove');
-  const splitSteps = [
-    { id: 'limb', text: 'Limb it and buck it into rounds', done: false },
-    { id: 'split', text: 'Split the rounds on the block', done: false },
-    { id: 'fill', text: 'Fill the stove', done: false },
-  ];
-  setObjective({ id: 'intro:split', kicker: 'First thing: wood', text: 'Turn the tree into firewood', steps: splitSteps, target: () => (splitSteps[1].done ? stoveObj?.getWorldPosition(pin) ?? null : pin.copy(block)), reach: 2 });
-  // what's lying about: rounds (bucked) and halves or splits (split on the block)
-  const wood = () => { let r = 0, sp = 0; for (const p of game.chop.pieces) { if (p.kind === 'round') r++; else if (p.kind === 'half' || p.kind === 'split') sp++; } return { r, sp }; };
-  await d.until(() => {
-    const fuel = game.stove.fuel > 2 || game.stove.lit, w = wood();
-    if (!splitSteps[0].done && (w.r > 0 || w.sp > 0 || fuel)) { splitSteps[0].done = true; tickObjective('limb'); }
-    if (!splitSteps[1].done && (w.sp > 0 || fuel)) { splitSteps[1].done = true; tickObjective('split'); }
-    if (fuel && !splitSteps[2].done) { splitSteps[2].done = true; tickObjective('fill'); }
-    return fuel;
+    if (game.owns('matches') && !stoveSteps[0].done) { stoveSteps[0].done = true; tickObjective('matches'); }
+    if (game.stove.lit && !stoveSteps[1].done) { stoveSteps[1].done = true; tickObjective('light'); }
+    return game.stove.lit;
   });
   completeObjective();
-  setObjective({ id: 'intro:light', kicker: 'First thing: wood', text: 'Light the stove: kindling first, then splits', target: stoveObj, reach: 1.6 });
-  await d.until(() => game.stove.lit);
-  completeObjective();
-  think('There. The stove ticks as it warms. That sound is the best sound in the world.', 5);
-  game.flags.add('first_fire');
+  think('The stove ticks as it warms. Best sound in the world.', 4);
 
-  // ---- supper, from his standing order (in the crate; the stove top is the kitchen)
-  prologue.beat = 'supper';
+  // ======================================================================== supper
+  beat('cook');
   giveStandingOrder(game);
-  game.timeScale = 30;
   const sup = watchSupper(game);
-  setObjective({ id: 'intro:supper', kicker: 'The first night', text: 'Cook supper on his stove: bacon and eggs, or bannock (his groceries are in the crate)', target: stoveObj, reach: 1.4 });
-  await d.sleep(2);
-  think('He never measured anything. "Hot, and enough of it." Bacon, eggs. Bannock if I\'m brave.', 5);
-  // a supper, or the night comes on regardless (jerky is supper too)
-  // r8-qa: the wood beat ends well after 20:30 in a real playthrough, so the old "or past 20:18" gave up on supper the
-  // moment it was set; now you get seven minutes at the stove, whatever the clock says
-  await d.either(() => sup.done(), 420);
-  sup.off();
-  if (sup.done()) { completeObjective(); set(game, 'first_supper'); think('Not bad. He\'d have put more salt on it and said nothing.', 4); }
-  else { setObjective(null); think('No supper. Jerky in the pocket and a lot of dark outside.', 4); }
+  setObjective({ id: 'intro:supper', kicker: 'The first night', text: 'Cook supper on his stove: bacon and eggs (his order\'s in the crate)', target: stoveObj, reach: 1.4 });
   await d.sleep(2.5);
+  think('"Hot, and enough of it." Bacon. Eggs. The rain can do what it likes.', 4.5);
+  await d.either(() => sup.done(), 480);
+  sup.off();
+  const cooked = sup.done();
+  if (cooked) { completeObjective(); set(game, 'first_supper'); }
+  else setObjective(null);
+  await d.sleep(cooked ? 3.2 : 0.5);
 
-  // ---- night falls properly now, and something comes to the woodpile
-  prologue.beat = 'night';
-  game.timeScale = 40;
-  setObjective({ id: 'intro:night', kicker: 'The first night', text: 'Keep the fire up. Night\'s coming on.', target: stoveObj, reach: 3 });
-  await d.until(() => game.hour > 20.4 || game.hour < 5 || blackedOut); // r8-qa: or straight on after a blackout
-  // it comes when you go out to the woodpile (no waiting forever indoors: the growl brings you out)
-  await d.either(() => !game.indoors, 50);
-  game.events.emit('intro_hound');
-  setTimeout(uiFlicker, 2200); // r8: the words on screen gutter once
+  // ======================================================================== the power dies
+  beat('outage');
+  table.steam(false);
+  rig.flicker(1.2);
+  await d.sleep(1.3);
+  rig.cut();
+  radioOff(game);
+  const cooking = (game as unknown as { cooking?: { active?: boolean; exit?: () => void } }).cooking;
+  await d.sleep(0.6);
+  if (cooking?.active) cooking.exit?.();
+  cue.duck(0.4, 2.5);
+  await d.sleep(2.2);
+  think('...', 1.6);
+  await d.sleep(1.8);
+  think('Storm took the line. Gérard said it would.', 3.5);
+  rig.drain();
+  // the night lays its prints: from the treeline to the window he ate by, then round the back to the generator
+  const P = (x: number, z: number) => cabinGround(game, x, z);
+  prints.walk(P(-17, -11), P(-3.55, -0.7), { stride: 1.4 });
+  prints.walk(P(-3.6, -0.35), P(-3.6, 0.05), { stride: 0.4 });
+  prints.walk(P(-3.4, -1.5), P(1.5, -6.6), { stride: 1.45 });
+  prints.walk(P(1.5, -6.6), P(13.6, -3.4), { stride: 1.45 });
+  await d.sleep(2.2);
+  // something bangs out by the woodshed, again and again
+  const gp = rig.genPos();
+  let bangs = 0, bangT = 0;
+  const bang = (dt: number) => {
+    bangT -= dt;
+    if (bangT > 0 || bangs > 14 || prologue.beat !== 'outage') return;
+    bangT = 2.6 + Math.random() * 3; bangs++;
+    game.sound('door_shut', gp, 0.55, 0.9 + Math.random() * 0.15);
+  };
+  game.updaters.push(bang);
+  await d.sleep(0.4);
+  think('The generator. He had one, in the lean-to by the woodpile. And Gérard\'s gas is in the truck.', 5);
+  setObjective({ id: 'intro:gen', kicker: 'The first night', text: 'Go out and start the generator', target: () => gp.clone().setY(gp.y + 0.8), reach: 2.6 });
+  await d.until(() => !game.indoors && game.mode === 'walk');
+  game.updaters.splice(game.updaters.indexOf(bang), 1);
+
+  // ======================================================================== out in it
+  beat('out');
+  const drone: Handle = cue.drone(0.3, 6);
+  const t0 = night.clock;
+  // his axe, in the block, left out in the rain (pull it if you want something in your hands)
+  const blockPt = anchorObj(game, 'cabin', 'chopping_block')?.getWorldPosition(new THREE.Vector3()) ?? cabinGround(game, 12.6, 2.2, 0.52);
+  if (!game.owns('axe_old')) game.axeInBlock(blockPt);
+  let saidPrints = false, flashed = false, paced = false;
+  const firstPrint = P(-3.55, -0.7);
+  // the steps that keep pace: a step for each of yours, 9 m off to the side and a little behind; one more after you stop
+  const pace = pacer(game);
+  await d.until(() => {
+    const secs = night.clock - t0;
+    const dGen = Math.hypot(game.player.pos.x - gp.x, game.player.pos.z - gp.z);
+    if (!saidPrints && (game.player.pos.distanceTo(firstPrint) < 5 || (secs > 6 && nearPrints(game, prints, 3.5)))) {
+      saidPrints = true;
+      think('Prints. Bare feet? ...Too long. Too far apart. They come right up to the window. Where I was sitting.', 5.5);
+    }
+    if (!flashed && (secs > 14 || dGen < 16) && game.mode === 'walk') { flashed = true; void treelineFlash(game, d, actor); }
+    if (flashed && !paced && secs > 3) { paced = true; pace.start(); }
+    return dGen < 3.2 || can.carried();
+  });
+
+  // ======================================================================== the generator: dry
+  beat('gen');
+  const heart: Heart = cue.heartbeat(64, 0.0);
+  heart.vol(0.35, 3);
+  let poured = false;
+  pourTarget(rig, can.can, () => { poured = true; can.markGone(); });
+  if (!can.carried()) {
+    think('Cap\'s off. It\'s dry. Bone dry. ...He\'d never leave it dry.', 4.5);
+    void cue.stinger('sting', { vol: 0.25 });
+    setObjective({ id: 'intro:can', kicker: 'The first night', text: 'Get Gérard\'s gas can from the truck bed', target: () => (can.carried() ? null : can.can.getWorldPosition(pin).setY(pin.y + 0.4)), reach: 1.8 });
+    await d.until(() => can.carried() || poured);
+    completeObjective();
+    think('Heavy. Full. Go.', 2);
+    heart.rate(84);
+  }
+  setObjective({ id: 'intro:pour', kicker: 'The first night', text: 'Pour the gas into the generator', target: () => gp.clone().setY(gp.y + 0.6), reach: 2 });
+  // the torch gutters on the way back
+  let gutterT = 0;
+  const gutter = (dt: number) => {
+    if (poured || gutterT > 2) return;
+    const dg = game.player.pos.distanceTo(gp);
+    if (dg < 9) { gutterT += dt; if (gutterT < 0.9 && Math.random() < 0.5) game.flashlight.intensity *= 0.1; }
+  };
+  game.lateUpdaters.push(gutter);
+  await d.until(() => poured);
+  game.lateUpdaters.splice(game.lateUpdaters.indexOf(gutter), 1);
   completeObjective();
-  setObjective({ id: 'intro:hound', kicker: 'The first night', text: 'Something at the woodpile. Jerky, he said: hold it out and stand still.', target: block.clone().setY(block.y + 0.4), reach: 2 });
-  await d.until(() => game.flags.has('hound_fed'));
+  rig.refill();
+  for (let i = 0; i < 3; i++) game.sound('drink_gulp', gp, 0.6, 0.55 + i * 0.05);
+  await d.sleep(1.4);
+  heart.rate(96);
+  setObjective({ id: 'intro:pull', kicker: 'The first night', text: 'Start it: pull the cord', target: () => gp.clone().setY(gp.y + 0.6), reach: 2 });
+  // each pull that doesn't catch, a step behind you, closer
+  let pulls = 0;
+  const offPull = game.events.on('r13_gen_pull', () => { pulls++; stepBehind(game, 7 - pulls * 2.2); heart.rate(100 + pulls * 12); });
+  let started = rig.genRunning();
+  rig.onGenStart(() => { started = true; });
+  await d.until(() => started || rig.genRunning());
+  if (typeof offPull === 'function') (offPull as () => void)();
   completeObjective();
-  await d.sleep(2);
-  think('...Good dog?', 3);
-  await d.sleep(4);
-  think('His bunk. Sleep. Tomorrow: the woodshed, his letter said. Under the bottom row, by the block.', 5.5);
-  const bed = anchorObj(game, 'cabin', 'bed');
-  setObjective({ id: 'intro:sleep', kicker: 'The first night', text: 'Sleep in Pépère\'s bunk', target: bed, reach: 1.6 });
-  // r8-qa: done when you really sleep (cabinplay emits 'slept'), not when the clock passes midnight on the way to bed
+  pace.stop();
+
+  // ======================================================================== the scare
+  beat('scare');
+  heart.rate(120);
+  await d.sleep(1.1);
+  game.sound('breath_heavy', behind(game, 1.4), 0.7, 0.7);
+  await d.sleep(0.9);
+  await scare(game, d, actor, rig);
+
+  // ======================================================================== run
+  beat('run');
+  heart.rate(150); heart.vol(0.6, 0.5);
+  setObjective({ id: 'intro:run', kicker: 'The first night', text: 'Get inside', target: doorPos, reach: 1.2 });
+  const chase = chaser(game);
+  await d.until(() => game.indoors && game.mode === 'walk');
+  chase.stop();
+  completeObjective();
+  // the door slams behind you
+  if (doorIt?.open) doorUse?.call(doorIt, { held: '', point: doorPos(), game } as InteractCtx);
+  game.sound('door_shut', doorPos(), 1);
+  cineUI.flash(0.12, 0.25, '#000000');
+  game.player.addShake?.(0.5);
+  await d.sleep(0.7);
+  game.sound('log_thud', doorPos(), 0.9, 0.7);
+  await d.sleep(2.4);
+  drone.stop(4);
+  heart.rate(92); heart.vol(0.25, 4);
+  cue.unduck(4);
+  think('Okay. Okay. ...Lights are on. Stove\'s going. Okay.', 4);
+
+  // ======================================================================== his note, and the knocking
+  beat('note');
+  const note = paperMesh(paintPaper(STORM_NOTE, { style: 'notebook', seed: 77 }), 0.15);
+  note.position.copy(cabinPt(game, -2.18, 1.325, -0.12));
+  note.rotation.set(-Math.PI / 2, 0, -0.5 + cabinYawOf(game));
+  game.scene.add(note);
+  prologue.note = note;
+  let read = false;
+  registerInteractable(note, { kind: 'paper', label: () => 'Read his note', use: () => { game.readPaper(STORM_NOTE, 77); read = true; } });
+  await d.sleep(1.5);
+  think('There\'s paper under his plate. That wasn\'t there before. ...Was it?', 4.5);
+  setObjective({ id: 'intro:note', kicker: 'The first night', text: 'Read what\'s under the second plate', target: note, reach: 1.4 });
+  await d.until(() => read);
+  await d.until(() => !(game as unknown as { reading?: unknown }).reading);
+  completeObjective();
+  game.flags.add('ray_note');
+  await d.sleep(2.2);
+  // three slow knocks at the door
+  heart.rate(110); heart.vol(0.45, 1);
+  await cue.knock(doorPos(), 3, 1.15, 1);
+  await d.sleep(3.2);
+  rig.flicker(0.6);
+  await d.sleep(1.6);
+  // a tap at the window he ate by; a hand on the glass when you look
+  const win = cabinPt(game, -2.72, 1.95, -0.3), winOut = cabinDir(game, -1, 0, 0);
+  await cue.tap(win, 2, 0.45);
+  let handShown = false;
+  const showHand = () => { if (!handShown) { handShown = true; prints.hand(win.clone().addScaledVector(winOut, 0.03), winOut); } };
+  await d.either(() => {
+    // it's there by the time you've turned to look (it arrives while you aren't looking)
+    const f = new THREE.Vector3(); game.camera.getWorldDirection(f);
+    const to = win.clone().sub(game.camera.position).normalize();
+    if (f.dot(to) < 0.6) showHand();
+    return handShown && f.dot(to) > 0.92;
+  }, 14);
+  showHand();
+  think('Whatever knocks, he said.', 3.5);
+  // open the door anyway and there's nothing there: only wet prints on the boards, coming, not going
+  let opened = false;
+  if (doorIt && doorUse) {
+    doorIt.use = (c) => {
+      doorUse.call(doorIt, c);
+      if (!opened && doorIt.open) {
+        opened = true;
+        const fl = (game.cabin?.group.position.y ?? 0) + 0.56;
+        prints.walk(cabinGround(game, -1.05, 8.2), cabinPt(game, -1.05, 0.56, 3.7), { stride: 1.2, floorY: fl, floorFrom: 0.55 });
+        setTimeout(() => think('Nothing. ...Wet prints on the boards. Coming. Not going.', 5), 900);
+      }
+    };
+  }
+  heart.stop(6);
+
+  // ======================================================================== his bunk
+  beat('bed');
+  const bedHit = game.cabin?.group.getObjectByName('hit_bed') ?? findHit(game, 'bed');
+  const bedIt = bedHit?.userData.__interact as DoorIt | undefined;
+  const bedUse = bedIt?.use;
+  let toBed = false;
+  if (bedIt && bedUse) bedIt.use = (c) => { if (prologue.beat === 'bed') toBed = true; else bedUse.call(bedIt, c); };
+  setObjective({ id: 'intro:sleep', kicker: 'The first night', text: 'Don\'t open the door. Sleep in his bunk till morning.', target: anchorObj(game, 'cabin', 'bed'), reach: 1.6 });
+  await d.until(() => toBed);
+  completeObjective();
+  if (doorIt?.open) doorUse?.call(doorIt, { held: '', point: doorPos(), game } as InteractCtx);
+  await cutscene(game, d, 'bunk', async (s) => {
+    const pillow = cabinPt(game, -2.15, 1.42, -2.75), across = cabinPt(game, -1.2, 1.25, 2.6);
+    void s.shot((c, k) => { c.pos.copy(pillow); c.look.copy(across).setY(across.y + Math.sin(k * 3) * 0.02); }, 14, { lens: { mm: 30 }, handheld: 0.25, cut: false, blend: 1.4 });
+    await s.wait(2.4);
+    s.think('Wait for morning, he said.', 3);
+    await s.wait(4);
+    game.sound('fire_ember_pop', anchorObj(game, 'cabin', 'stove_origin')?.getWorldPosition(new THREE.Vector3()) ?? across, 0.6);
+    await s.wait(2.2);
+    game.sound('floor_creak', doorPos(), 0.35, 0.8);   // on the porch boards, outside
+    await s.wait(1.6);
+    s.fade(true, 2.8);
+    await s.wait(3);
+  }, { blendOut: 0.01, onSkip: () => cineUI.fade(true, 0.2) });
+  // into the night: Chapter One takes over in the morning (arc.ts)
   let slept = false;
-  game.events.on('slept', () => { if (slept || prologue.beat === 'done') return; slept = true; game.flags.add('intro_done'); if (!has(game, 'ch:0')) set(game, 'ch:0'); });
-  await d.until(() => slept || game.day >= 2);
-  completeObjective();
-  game.flags.add('intro_done');
-  if (!has(game, 'ch:0')) set(game, 'ch:0');
+  game.events.on('slept', () => {
+    if (slept) return;
+    slept = true;
+    game.flags.add('intro_done');
+    game.flags.add('first_fire');
+    if (!has(game, 'ch:0')) set(game, 'ch:0');
+    setTimeout(() => cineUI.fade(false, 2.5), 200);
+  });
+  beat('done');
+  env.night(game, null);
+  if (bedIt && bedUse) bedIt.use = bedUse;
+  if (coatIt && coatUse) coatIt.use = coatUse;
+  if (doorIt && doorLabel && doorUse) { doorIt.label = doorLabel; doorIt.use = doorUse; }
+  bedUse?.call(bedIt, { held: '', point: game.player.pos.clone(), game } as InteractCtx);
+  await d.either(() => slept || game.day >= 2, 12);
+  if (!slept) {
+    // sleep was refused (or there is no bunk): the night still ends
+    game.flags.add('intro_done'); game.flags.add('first_fire');
+    if (!has(game, 'ch:0')) set(game, 'ch:0');
+    cineUI.fade(false, 2);
+  }
   setObjective(null);
-  prologue.beat = 'done';
+  unregisterInteractable(note); note.removeFromParent(); prologue.note = null;
+  unregisterInteractable(table.second);
+  strike(tub.tub); strike(tub.key);
+  table.dispose();
+  actor.dispose();
+  rig.dispose();
+  game.updaters.splice(game.updaters.indexOf(guard), 1);
+  cue.unduck(2);
+  env.rain(game, 0.25, 30); env.wind(game, 0.3);
+  game.timeScale = 30;
+  void radioSet;
 }
+
+// ---------------------------------------------------------------------------------------------- helpers
+const cabinYawOf = (g: Game): number => g.cabin?.group.rotation.y ?? -0.6;
+/** a hit volume of the cabin's by its cabin.json name */
+function findHit(g: Game, name: string): THREE.Object3D | null {
+  let hit: THREE.Object3D | null = null;
+  g.cabin?.group.traverse((o) => { if (!hit && (o.name === name || o.name === `hit_${name}`) && o.userData.__interact) hit = o; });
+  return hit;
+}
+/** a point `d` m behind the player at ear height */
+function behind(g: Game, d: number): THREE.Vector3 {
+  const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
+  return g.player.pos.clone().addScaledVector(f, -d).setY(g.player.pos.y + 1.2);
+}
+/** a heavy step somewhere behind you */
+function stepBehind(g: Game, dist: number): void {
+  const p = behind(g, Math.max(1.6, dist));
+  p.y = heightAt(p.x, p.z);
+  audio.play('foot_mud', { pos: p, vol: 0.85, rate: 0.7 });
+}
+function nearPrints(g: Game, prints: Prints, r: number): boolean {
+  for (const m of prints.group.children) if (m.position.distanceTo(g.player.pos) < r) return true;
+  return false;
+}
+
+/** the steps that keep pace with yours: one of theirs for each of yours, off to the side; one more after you stop */
+function pacer(g: Game): { start(): void; stop(): void } {
+  let on = false, acc = 0, still = 0, owed = false;
+  const last = new THREE.Vector3();
+  const side = Math.random() < 0.5 ? 1 : -1;
+  const tick = (dt: number) => {
+    if (!on || g.mode !== 'walk' || g.indoors) return;
+    const p = g.player.pos, moved = Math.hypot(p.x - last.x, p.z - last.z);
+    last.copy(p);
+    if (moved / Math.max(dt, 1e-3) > 0.6) {
+      acc += moved; still = 0; owed = true;
+      if (acc > 1.25) {
+        acc = 0;
+        const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
+        const r = new THREE.Vector3(-f.z, 0, f.x).multiplyScalar(side * 9).addScaledVector(f, -2.5);
+        const at = p.clone().add(r); at.y = heightAt(at.x, at.z);
+        audio.play('foot_mud', { pos: at, vol: 0.55, rate: 0.75, delay: 0.12 });
+      }
+    } else {
+      still += dt;
+      if (owed && still > 0.45) {
+        owed = false;
+        const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
+        const at = p.clone().add(new THREE.Vector3(-f.z, 0, f.x).multiplyScalar(side * 8.5)); at.y = heightAt(at.x, at.z);
+        audio.play('foot_mud', { pos: at, vol: 0.65, rate: 0.7 });
+      }
+    }
+  };
+  return {
+    start() { if (on) return; on = true; last.copy(g.player.pos); g.updaters.push(tick); },
+    stop() { on = false; const i = g.updaters.indexOf(tick); if (i >= 0) g.updaters.splice(i, 1); },
+  };
+}
+
+/** something follows you back to the door: heavy steps behind, closing, never quite there */
+function chaser(g: Game): { stop(): void } {
+  let t = 0, gap = 5.5;
+  const tick = (dt: number) => {
+    t -= dt;
+    if (t > 0 || g.indoors) return;
+    t = 0.42 + Math.random() * 0.1;
+    gap = Math.max(2.6, gap - 0.12);
+    stepBehind(g, gap);
+  };
+  g.updaters.push(tick);
+  return { stop() { const i = g.updaters.indexOf(tick); if (i >= 0) g.updaters.splice(i, 1); } };
+}
+
+/** a lightning flash shows it at the treeline, where you're looking; the next flash it's gone */
+async function treelineFlash(g: Game, d: Director, actor: Actor): Promise<void> {
+  await actor.ready();
+  const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
+  const cabin = new THREE.Vector3(SPOTS.cabin.x, 0, SPOTS.cabin.z);
+  let best: THREE.Vector3 | null = null, bs = -1e9;
+  for (const a of [-0.45, -0.25, 0, 0.25, 0.45]) {
+    const dir = f.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a);
+    const p = g.player.pos.clone().addScaledVector(dir, 24);
+    const s = Math.min(p.distanceTo(cabin), 30) - Math.abs(a) * 8;
+    if (s > bs) { bs = s; best = p; }
+  }
+  if (!best) return;
+  const at = best;
+  env.lightning(g, false, at);
+  actor.show(at, g.player.pos, 'idle');
+  night.refs.flashAt = at.toArray();
+  await d.sleep(0.45);
+  actor.hide();
+  await d.sleep(1.2);
+  think('...Was that—', 2.5);
+  await d.sleep(1.4);
+  g.sound('branch_snap', at, 0.7);
+}
+
+/** it catches, the lights come back, and it is right behind you */
+async function scare(g: Game, d: Director, actor: Actor, rig: PowerRig): Promise<void> {
+  await actor.ready();
+  const eye = g.camera.position.clone();
+  const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
+  const yaw0 = Math.atan2(f.x, f.z);
+  const at = g.player.pos.clone().addScaledVector(f, -2.3);
+  actor.show(at, g.player.pos, 'freeze');
+  g.flashOn = true;
+  const whip = (c: Parameters<ShotFn>[0], k: number) => {
+    const e = easeIn(Math.min(1, k * 1.15));
+    const y = yaw0 + Math.PI * 0.97 * e;
+    c.pos.copy(eye);
+    c.look.set(eye.x + Math.sin(y) * 4, eye.y + 0.25 * e, eye.z + Math.cos(y) * 4);
+  };
+  await cutscene(g, d, 'scare', async (s) => {
+    await s.shot(whip, 0.42, { lens: { mm: 30 }, handheld: 0.8 });
+    // the hit: stinger, a white flash, the camera jolts; it's there, in the torch beam, too tall, not moving
+    void cue.stinger('hit', { vol: 1 });
+    cue.whoosh(0.5);
+    s.flash(0.18, 0.5);
+    s.cam.shake(1.6);
+    const face = at.clone().setY(at.y + 2.0);
+    void s.shot(still(eye, face), 1.4, { lens: { mm: 34 }, handheld: 0.9 });
+    rig.flicker(0.8);
+    await s.wait(0.75);
+    // the torch dies for a breath; when it comes back, nothing
+    g.flashOn = false;
+    await s.wait(0.32);
+    actor.hide();
+    g.flashOn = true;
+    g.sound('flashlight_click', undefined, 0.6);
+    await s.wait(0.9);
+  }, { skippable: false, blendIn: 0, blendOut: 0.35, letterbox: false });
+  actor.hide();
+}
+
+// ---------------------------------------------------------------------------------------------- the radio (Ray's set)
+interface RadioLike { sets?: { on: boolean; obj: THREE.Object3D; name?: string }[]; queue?: [string, string][]; gapT?: number; lineT?: number }
+const radioOf = (g: Game): RadioLike | null => ((window as unknown as { __stories?: { radio?: RadioLike } }).__stories?.radio ?? null) ?? (void g, null);
+/** Ray's set comes on (its own switch, as if the power woke it) */
+function radioOn(g: Game): RadioLike | null {
+  const r = radioOf(g);
+  const set0 = r?.sets?.find((x) => /ray/i.test(x.name ?? '')) ?? r?.sets?.[0];
+  if (!r || !set0) return null;
+  if (!set0.on) (set0.obj.userData.__interact as DoorIt | undefined)?.use({ held: '', point: set0.obj.position, game: g });
+  return r;
+}
+function radioSay(g: Game, lines: [string, string][]): void {
+  const r = radioOf(g);
+  if (!r || !r.sets?.some((s) => s.on)) return;
+  r.queue = lines.map((l) => [l[0], l[1]] as [string, string]);
+  r.gapT = 0.3; r.lineT = 0;
+}
+function radioOff(g: Game): void {
+  const r = radioOf(g);
+  for (const s of r?.sets ?? []) if (s.on) (s.obj.userData.__interact as DoorIt | undefined)?.use({ held: '', point: s.obj.position, game: g });
+}
+void lookToward;

@@ -19,6 +19,7 @@ import { G } from '../gfx/globals';
 import { marks } from './marks';
 import { look, currentQuality, pixelPresentation } from '../game/quality';
 import { crunch, onCrunch } from '../gfx/crunch';
+import { paintImage, paintTexOn, DENSITY, PAINT_SNAP_GLSL } from '../gfx/paint'; // r13-look
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const CHUNK = 64;
@@ -246,7 +247,8 @@ function arrayTex(srgb: boolean, normal: boolean, TEX: number, fill = true): THR
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   // the texture crunch (and the pixel-art look): crisp texels up close; crunch off: smooth
-  t.magFilter = look.pixelArt || crunch.level !== 'off' ? THREE.NearestFilter : THREE.LinearFilter;
+  // r13-look: the painted look's crisp texels come from the shader (paintSnap), over linear magnification
+  t.magFilter = !paintTexOn() && (look.pixelArt || crunch.level !== 'off') ? THREE.NearestFilter : THREE.LinearFilter;
   t.minFilter = THREE.LinearMipmapLinearFilter;
   t.generateMipmaps = true;
   t.anisotropy = look.pixelArt ? 8 : 16;
@@ -313,7 +315,7 @@ const WEAR_REGIONS: WearRegion[] = [
   { x: 136, z: -40, size: 48, ax: 512, ay: 512 },
 ];
 /** anchor names that footpaths connect (found in the scene once the places are built) */
-const SITE_NAMES = ['door', 'porch', 'woodshed_stack', 'chopping_block', 'sawbuck', 'firepit', 'jeep_park', 'gas_pump', 'log_deck', 'porch_bench', 'forge_fire', 'anvil_face'];
+const SITE_NAMES = ['door', 'porch', 'woodshed_stack', 'chopping_block', 'sawbuck', 'firepit', 'jeep_park', 'gas_pump', 'log_deck', 'porch_bench', 'forge_fire', 'anvil_face', 'gen_shed']; // r13-night: + the generator shed
 
 class Wear {
   readonly canvas = document.createElement('canvas');
@@ -396,6 +398,7 @@ class Wear {
     }
     if (spots.block && spots.woodshed) path(spots.block, spots.woodshed, 0.6, 1.4, 3.3);
     if (spots.pit && spots.woodshed) path(spots.pit, spots.woodshed, 0.5, 1.2, 4.1, 0.7);
+    { const gs = near('gen_shed', cab.x, cab.z, 60); if (gs) { path(spots.woodshed, gs, 0.55, 1.4, 6.6); patch(gs, 1.8, R, 0.6); } } // r13-night: past the woodpile to the generator shed
     for (const o of out) { path(step, o, 0.55, 1.4, 5.5); patch(o, 1.3, R, 0.6); patch(o, 0.8, B, 0.5); }
     patch(step, 2.2, R, 0.7); patch(step, 1.2, Gc, 0.5);
     patch(step, 1.4, B, 0.35);  // drip line mud at the porch steps
@@ -492,6 +495,8 @@ precision highp sampler2DArray;
 uniform sampler2DArray tLayers; uniform sampler2DArray tNormals; uniform sampler2D tMarks; uniform vec2 uMarksOrigin; uniform float uMarksSize;
 uniform sampler2D tWear; uniform vec4 uWearR[4]; uniform sampler2D tSkyProbe;
 uniform float uTile[${NL}]; uniform float uWet; uniform float uSnow; uniform vec3 uCamPos; uniform float uTime; uniform float uMipK;
+uniform float uPaintSnap; // r13-look
+${PAINT_SNAP_GLSL}
 varying vec4 vMat0; varying vec4 vMat1; varying vec4 vMat2; varying vec4 vRoad; varying vec2 vRoadDir; varying vec4 vSite;
 varying vec3 vWPos; varying vec3 vWNor;
 float th21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -578,6 +583,7 @@ const TERRAIN_MAP = /* glsl */`
       q = vec2(lane * tl + 0.5, vRoad.y * tl);
       gx = rdx * tl; gy = rdy * tl;
     } else { q = wp * tl; gx = dpx * tl; gy = dpy * tl; }
+    if (uPaintSnap > 0.5) q = paintSnap(q, gx, gy, vec2(textureSize(tLayers, 0).xy)); // r13-look: crisp painted texels
     // a slight negative mip bias: crisper ground at game distance (anisotropic filtering keeps it from shimmering)
     gx *= uMipK; gy *= uMipK;
     vec4 a = textureGrad(tLayers, vec3(q, float(L)), gx, gy);
@@ -686,6 +692,7 @@ export class Terrain {
       uTile: { value: null as unknown as number[] },
       uWet: G.uWet, uSnow: G.uSnow, uCamPos: G.uCamPos, uTime: G.uTime,
       uMipK: { value: look.pixelArt ? 0.72 : 0.86 },
+      uPaintSnap: { value: paintTexOn() ? 1 : 0 }, // r13-look
     };
     uniforms.uTile.value = this.tiles;
     this.uni = uniforms;
@@ -766,7 +773,9 @@ export class Terrain {
     const pix = pixelPresentation();
     // (r9-look retune: about 48 px/m in the pixel presentation, 'subtle' double)
     const cap = pix ? (crunch.level === 'strong' ? 128 : crunch.level === 'subtle' ? 256 : 1024) : crunch.level === 'strong' ? 256 : crunch.level === 'subtle' ? 512 : 1024;
-    const size = hd ? Math.max(pix ? 64 : 256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
+    // r13-look: the painted look paints every layer at the ground's texel density (2 m tiles: 80 texels)
+    const size = hd && paintTexOn() ? Math.round(DENSITY.terrain * 2 / 16) * 16
+      : hd ? Math.max(pix ? 64 : 256, Math.min(cap, currentQuality().terrainTex ?? 1024)) : 512;
     const ext = hd ? 'jpg' : 'png';
     const url = (l: (typeof LAYERS)[number], kind: string) => `assets/textures/${dir}/${file(l)}_${kind}.${ext}`;
     const alb = arrayTex(true, false, size, false), nor = arrayTex(false, true, size, false);
@@ -807,7 +816,7 @@ export class Terrain {
       Promise.all(LAYERS.map((name) => load(urls[name]))),
       Promise.all(LAYERS.map((name) => load(raos?.[name]))),
     ]);
-    const pixels = (img: HTMLImageElement): Uint8ClampedArray => {
+    const pixels = (img: HTMLImageElement | HTMLCanvasElement): Uint8ClampedArray => {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.clearRect(0, 0, TEX, TEX);
@@ -834,7 +843,7 @@ export class Terrain {
         data.set(f, base);
         return;
       }
-      const px = pixels(img);
+      const px = pixels((paintTexOn() ? paintImage(img, TEX, TEX, 'terrain') : null) ?? img); // r13-look: the painted layer
       for (let p = 0; p < TEX * TEX * 4; p++) data[base + p] = px[p];
       // r9-look: the meadow and moss layers pulled toward the ground cover's hue and value (olive-yellow scans under
       // green grass cards read as two worlds): each layer's mean is moved to a target colour by per-channel gains,

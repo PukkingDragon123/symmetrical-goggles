@@ -2501,6 +2501,226 @@
    "license": "CC0 1.0",
    "desc": "Cow mooing.",
    "sha256": "a76075ae826b7a38c26ebadbdd4526ba156c1970247c89afb1d0587b73f6f4d0"
+  },
+  "bsb_0115": {
+   "site": "bigsoundbank.com",
+   "title": "Generator 1 kW",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/generator-1-kw-s0115.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0115.wav",
+   "license": "CC0 1.0",
+   "desc": "Engine of a 1000 watt generator. Starting, running and stopping the engine.",
+   "sha256": "7356a0e5479721f1c72016dff74147eb298a23d0c31e3de3dc5788b98780c172"
+  },
+  "bsb_0761": {
+   "site": "bigsoundbank.com",
+   "title": "Generator: Attempts to start",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/generator-attempts-to-start-s0761.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0761.wav",
+   "license": "CC0 1.0",
+   "desc": "3 attempts to start a generator 1kW.",
+   "sha256": "1aeb9008de264bdab6e1b209e8e6c2e32d98d7e211af1853ab58eb59b85bf438"
+  },
+  "bsb_0762": {
+   "site": "bigsoundbank.com",
+   "title": "Mower: Attempts to start",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/mower-attempts-to-start-s0762.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0762.wav",
+   "license": "CC0 1.0",
+   "desc": "Attempts to start a mower.",
+   "sha256": "6c2eab1b97e0084d51c639c571d2e16447ed59438910764cb444ff92f81ace9b"
+  },
+  "bsb_0966": {
+   "site": "bigsoundbank.com",
+   "title": "Small gasoline engine",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/small-gasoline-engine-s0966.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/0966.flac",
+   "license": "CC0 1.0",
+   "desc": "Start and extinction of a Peugeot 107 gasoline engine 1 liter.",
+   "sha256": "93abcde1285d3d255d1cec28006b6735d0bc3d7dc536a1400360b3be130577fe"
+  },
+  "bsb_1157": {
+   "site": "bigsoundbank.com",
+   "title": "Fridge",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/fridge-s1157.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1157.flac",
+   "license": "CC0 1.0",
+   "desc": "Noise from the engine of a refrigerator.",
+   "sha256": "250984d1de6f721231ae085435befbc815252134a56c868fea8dd738a873dee7"
+  },
+  "bsb_1158": {
+   "site": "bigsoundbank.com",
+   "title": "Fridge door",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/fridge-door-s1158.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1158.flac",
+   "license": "CC0 1.0",
+   "desc": "5 openings and closing of a refrigerator door. Noise of the engine.",
+   "sha256": "e2cca55ad35db87e82610c7dce475cf4c2e366b6f1b8a0e9ecaed7614d8a015e"
+  },
+  "bsb_1384": {
+   "site": "bigsoundbank.com",
+   "title": "Drops of water #1",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/drops-of-water-1-s1384.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1384.flac",
+   "license": "CC0 1.0",
+   "desc": "Many drops of water.",
+   "sha256": "1feae2fe40458f2c0644dd1aa973e5c36bd4b7e66f74935081a5e65c448433c9"
+  },
+  "bsb_1385": {
+   "site": "bigsoundbank.com",
+   "title": "Drops of water #2",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/drops-of-water-2-s1385.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1385.flac",
+   "license": "CC0 1.0",
+   "desc": "Many drops of water.",
+   "sha256": "82c53105ddc5923bad7b066c88f000d348ba1d5206026e5e12bfbcffbe38a1ed"
+  },
+  "bsb_1382": {
+   "site": "bigsoundbank.com",
+   "title": "Drops, metal pan",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/drops-metal-pan-s1382.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1382.flac",
+   "license": "CC0 1.0",
+   "desc": "Many drops of water in a metal pan.",
+   "sha256": "f19ddf0629ca93c434996bd3b0b69672e659cd3cac6c2a973913e877e180235c"
+  },
+  "bsb_1297": {
+   "site": "bigsoundbank.com",
+   "title": "Rain on car windshield #2",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/rain-on-car-windshield-2-s1297.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1297.flac",
+   "license": "CC0 1.0",
+   "desc": "Big drops of rain on a car windshield. Sound recording inside the vehicle.",
+   "sha256": "bd902758286623d24ac843c73364de9e0ccca7b78baf2c53fd567b4c64739815"
+  },
+  "bsb_1092": {
+   "site": "bigsoundbank.com",
+   "title": "Electric circuit breaker",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/electric-circuit-breaker-s1092.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1092.flac",
+   "license": "CC0 1.0",
+   "desc": "4 tripping and reclosing of an EDF or Enedis subscriber electrical connection circuit-breaker.",
+   "sha256": "9c94796daa7eaecc1bbc24dbf09fdbd06c83befb1dcef7d9051727809e996ea1"
+  },
+  "bsb_3062": {
+   "site": "bigsoundbank.com",
+   "title": "Industrial switch #2",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/industrial-switch-2-s3062.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/3062.flac",
+   "license": "CC0 1.0",
+   "desc": "Sound of a very large industrial switch. Like that of a shed or a very large room. Like you hear in the movies.",
+   "sha256": "f22582b08340d7a011d88416ddf07a0777b7eacbb84acf04333e358b24fea171"
+  },
+  "bsb_0026": {
+   "site": "bigsoundbank.com",
+   "title": "Electric switch",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/electric-switch-s0026.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0026.wav",
+   "license": "CC0 1.0",
+   "desc": "Home switch: ON and OFF (x2).",
+   "sha256": "836d737af5128b7f4a975062e7360df5f777871070d1dac6d8686bb5e5b37ef8"
+  },
+  "bsb_0064": {
+   "site": "bigsoundbank.com",
+   "title": "Electric transformer #1",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/electric-transformer-1-s0064.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0064.wav",
+   "license": "CC0 1.0",
+   "desc": "Electric high voltage transformer.",
+   "sha256": "f1a9a59fbc1d6e0f7815d81279643e0c1dce8fb3cbb6cd15c4a0577decdae4ab"
+  },
+  "bsb_2143": {
+   "site": "bigsoundbank.com",
+   "title": "Flashing light bulb #1",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/flashing-light-bulb-1-s2143.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/2143.flac",
+   "license": "CC0 1.0",
+   "desc": "Sound of a defective filament bulb flashing.",
+   "sha256": "c4823f1dfc9c573b9a89e02045cc491f7f3ed2238ad0035616d3a02f7919866c"
+  },
+  "bsb_2144": {
+   "site": "bigsoundbank.com",
+   "title": "Flashing light bulb #2",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/flashing-light-bulb-2-s2144.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/2144.flac",
+   "license": "CC0 1.0",
+   "desc": "Sound of a defective filament bulb flashing.",
+   "sha256": "9404803c9ebe554339b1bcc5bdf476581daa7e76e62f9da2ccc58599bdfc3be1"
+  },
+  "bsb_1451": {
+   "site": "bigsoundbank.com",
+   "title": "Strong wind and trees #2",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/strong-wind-and-trees-2-s1451.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/1451.flac",
+   "license": "CC0 1.0",
+   "desc": "Strong wind in the trees, recorded during the passage of the 'Miguel' storm on the region 'Centre' in France, Friday, June 7, 2019 evening.",
+   "sha256": "0a0b88f46551b51a80e150ecbc2b8eef80061dcd161b5f874707878ba620922f"
+  },
+  "bsb_0660": {
+   "site": "bigsoundbank.com",
+   "title": "Electric kettle #1",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/electric-kettle-s0660.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0660.wav",
+   "license": "CC0 1.0",
+   "desc": "Electric kettle noise, with 75cl of water.",
+   "sha256": "85d17d03fa44123c1ae391c11d7a6acc368a7d25f412f6c21f863e7c33723b04"
+  },
+  "bsb_2438": {
+   "site": "bigsoundbank.com",
+   "title": "Water flowing down a sewer #2",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/water-flowing-down-a-sewer-2-s2438.html",
+   "url": "https://bigsoundbank.com/UPLOAD/flac/2438.flac",
+   "license": "CC0 1.0",
+   "desc": "Water flowing into a sewer.",
+   "sha256": "258a748b83a1c5aeb669e91e3a258fa2eb62f64a540a0b82d6bb82b9d8a1f42f"
+  },
+  "bsb_0796": {
+   "site": "bigsoundbank.com",
+   "title": "Metal canister",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/metal-canister-s0796.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0796.wav",
+   "license": "CC0 1.0",
+   "desc": "Metal canister.",
+   "sha256": "7d9f7ce2844d8fe43474ae2831d438ed83794014d0250f66a6a0b15c1f53ceb9"
+  },
+  "bsb_0773": {
+   "site": "bigsoundbank.com",
+   "title": "Metal filing cabinet",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/metal-filing-cabinet-s0773.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0773.wav",
+   "license": "CC0 1.0",
+   "desc": "Opening and closing of a metal filing cabinet.",
+   "sha256": "043e2fbc35de6709f421451c071e924138418090500be3130d507c920521be16"
+  },
+  "bsb_0563": {
+   "site": "bigsoundbank.com",
+   "title": "Liquid flowing over the soil",
+   "author": "Joseph Sardin",
+   "page": "https://bigsoundbank.com/liquid-flowing-over-the-soil-s0563.html",
+   "url": "https://bigsoundbank.com/UPLOAD/bwf-en/0563.wav",
+   "license": "CC0 1.0",
+   "desc": "Liquid flows over the land or with little grass. Water or even urine.",
+   "sha256": "e9d1028ef68915bb21a7547bc0df0fb859d6eede1fe1a4cfead772ca2a3f2129"
   }
  },
  "events": {
@@ -9585,6 +9805,604 @@
      "lp": 1200,
      "pitch": 1.4,
      "gain": -4
+    }
+   ]
+  },
+  "gen_pull": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 2,
+   "maxDist": 45,
+   "rateJitter": 0.04,
+   "loud": -15,
+   "vol": 0.9,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_0762",
+       "t": 0.05,
+       "d": 0.8,
+       "fo": 0.12
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0762",
+       "t": 2.23,
+       "d": 0.8,
+       "fo": 0.12
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0762",
+       "t": 4.48,
+       "d": 0.8,
+       "fo": 0.12
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0762",
+       "t": 9.19,
+       "d": 0.8,
+       "fo": 0.12
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0762",
+       "t": 11.4,
+       "d": 0.8,
+       "fo": 0.12
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0762",
+       "t": 17.88,
+       "d": 0.8,
+       "fo": 0.12
+      }
+     ]
+    }
+   ]
+  },
+  "gen_sputter": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 3,
+   "maxDist": 80,
+   "rateJitter": 0.04,
+   "loud": -13,
+   "vol": 1.0,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_0761",
+       "t": 0.05,
+       "d": 1.9,
+       "fo": 0.3
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0761",
+       "t": 2.95,
+       "d": 1.9,
+       "fo": 0.3
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0761",
+       "t": 6.0,
+       "d": 2.1,
+       "fo": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  "gen_start": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 3,
+   "maxDist": 120,
+   "rateJitter": 0.02,
+   "loud": -12,
+   "vol": 1.0,
+   "layers": [
+    {
+     "src": "bsb_0966",
+     "t": 2.45,
+     "d": 3.2,
+     "fo": 1.2,
+     "lp": 7000
+    }
+   ]
+  },
+  "gen_run": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 3,
+   "maxDist": 140,
+   "rateJitter": 0,
+   "loud": -18,
+   "vol": 0.95,
+   "loop": {
+    "len": 8.0,
+    "xfade": 1.2
+   },
+   "layers": [
+    {
+     "src": "bsb_0115",
+     "t": 6.0,
+     "d": 12.0,
+     "lp": 8000
+    }
+   ]
+  },
+  "gen_stop": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 3,
+   "maxDist": 120,
+   "rateJitter": 0.02,
+   "loud": -13,
+   "vol": 1.0,
+   "layers": [
+    {
+     "src": "bsb_0115",
+     "t": 26.6,
+     "d": 3.7,
+     "fo": 0.6
+    }
+   ]
+  },
+  "fuel_pour": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 25,
+   "rateJitter": 0.04,
+   "loud": -18,
+   "vol": 0.8,
+   "layers": [
+    {
+     "src": "bsb_0563",
+     "t": 1.25,
+     "d": 3.4,
+     "fi": 0.08,
+     "fo": 0.4
+    }
+   ]
+  },
+  "fuel_can": {
+   "dir": "generator",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 25,
+   "rateJitter": 0.04,
+   "loud": -16,
+   "vol": 0.8,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_0796",
+       "t": 7.2,
+       "d": 1.4,
+       "fo": 0.2
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0796",
+       "t": 10.35,
+       "d": 1.0,
+       "fo": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  "fridge_hum": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 14,
+   "rateJitter": 0,
+   "loud": -22,
+   "vol": 0.7,
+   "loop": {
+    "len": 12.0,
+    "xfade": 2.0
+   },
+   "layers": [
+    {
+     "src": "bsb_1157",
+     "t": 4.0,
+     "d": 16.0,
+     "lp": 3000
+    }
+   ]
+  },
+  "fridge_door": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 20,
+   "rateJitter": 0.04,
+   "loud": -15,
+   "vol": 0.8,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_1158",
+       "t": 2.35,
+       "d": 1.3,
+       "fo": 0.3
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1158",
+       "t": 11.1,
+       "d": 1.3,
+       "fo": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  "power_hum": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 10,
+   "rateJitter": 0,
+   "loud": -26,
+   "vol": 0.5,
+   "loop": {
+    "len": 8.0,
+    "xfade": 1.5
+   },
+   "layers": [
+    {
+     "src": "bsb_0064",
+     "t": 1.0,
+     "d": 9.5,
+     "gain": 24,
+     "lp": 2500
+    }
+   ]
+  },
+  "bulb_flicker": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 2,
+   "maxDist": 20,
+   "rateJitter": 0.04,
+   "loud": -18,
+   "vol": 0.7,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_2143",
+       "t": 0.0,
+       "d": 0.5
+      },
+      {
+       "src": "bsb_2144",
+       "t": 0.0,
+       "d": 0.85,
+       "at": 0.25,
+       "gain": -3
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_2144",
+       "t": 0.0,
+       "d": 0.85
+      }
+     ]
+    }
+   ]
+  },
+  "breaker_switch": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 18,
+   "rateJitter": 0.04,
+   "loud": -13,
+   "vol": 0.9,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_1092",
+       "t": 0.25,
+       "d": 0.45,
+       "fo": 0.1
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1092",
+       "t": 4.0,
+       "d": 0.45,
+       "fo": 0.1
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1092",
+       "t": 13.75,
+       "d": 0.45,
+       "fo": 0.1
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_3062",
+       "t": 0.0,
+       "d": 0.9,
+       "fo": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  "light_switch": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 15,
+   "rateJitter": 0.04,
+   "loud": -16,
+   "vol": 0.8,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_0026",
+       "t": 0.2,
+       "d": 0.3
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0026",
+       "t": 1.81,
+       "d": 0.3
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_0026",
+       "t": 4.01,
+       "d": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  "panel_door": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 15,
+   "rateJitter": 0.04,
+   "loud": -16,
+   "vol": 0.7,
+   "layers": [
+    {
+     "src": "bsb_0773",
+     "t": 0.45,
+     "d": 1.0,
+     "fo": 0.3
+    }
+   ]
+  },
+  "kettle_boil": {
+   "dir": "cabin",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 1.5,
+   "maxDist": 18,
+   "rateJitter": 0,
+   "loud": -20,
+   "vol": 0.8,
+   "len": 31.0,
+   "lenfade": 0.4,
+   "layers": [
+    {
+     "src": "bsb_0660",
+     "t": 96.0,
+     "d": 47.0,
+     "stretch": 0.65,
+     "fi": 2.0
+    }
+   ]
+  },
+  "rain_drip": {
+   "dir": "weather",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 2,
+   "maxDist": 18,
+   "rateJitter": 0.12,
+   "loud": -18,
+   "vol": 0.6,
+   "variants": [
+    {
+     "layers": [
+      {
+       "src": "bsb_1384",
+       "t": 0.12,
+       "d": 0.45,
+       "fo": 0.15
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1384",
+       "t": 3.0,
+       "d": 0.45,
+       "fo": 0.15
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1385",
+       "t": 1.57,
+       "d": 0.45,
+       "fo": 0.15
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1385",
+       "t": 11.83,
+       "d": 0.45,
+       "fo": 0.15
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1382",
+       "t": 0.09,
+       "d": 0.45,
+       "fo": 0.15
+      }
+     ]
+    },
+    {
+     "layers": [
+      {
+       "src": "bsb_1382",
+       "t": 5.8,
+       "d": 0.45,
+       "fo": 0.15
+      }
+     ]
+    }
+   ]
+  },
+  "rain_gutter": {
+   "dir": "weather",
+   "cat": "sfx",
+   "spatial": true,
+   "refDist": 2,
+   "maxDist": 25,
+   "rateJitter": 0,
+   "loud": -22,
+   "vol": 0.7,
+   "loop": {
+    "len": 10.0,
+    "xfade": 2.0
+   },
+   "layers": [
+    {
+     "src": "bsb_2438",
+     "t": 9.0,
+     "d": 12.0
+    }
+   ]
+  },
+  "amb_rain_window": {
+   "dir": "amb",
+   "cat": "amb",
+   "mono": false,
+   "loop": {
+    "len": 20.0,
+    "xfade": 3.0
+   },
+   "loud": -24,
+   "vol": 0.7,
+   "layers": [
+    {
+     "src": "bsb_1297",
+     "t": 30.0,
+     "d": 24.0,
+     "lp": 4000
+    }
+   ]
+  },
+  "amb_wind_storm": {
+   "dir": "amb",
+   "cat": "amb",
+   "mono": false,
+   "loop": {
+    "len": 30.0,
+    "xfade": 4.0
+   },
+   "loud": -21,
+   "vol": 0.8,
+   "layers": [
+    {
+     "src": "bsb_1451",
+     "t": 40.0,
+     "d": 35.0
     }
    ]
   }

@@ -2,21 +2,17 @@
 // hear or see and can't quite explain until the supper. All of them are cheap (a sound, a thought, a light that
 // isn't a light, the stove), all are saved as st:dread:<id>.
 //
-//   knocks    the first night after you've fed a plate: three knocks from the trees behind you
 //   steps     on the line at dusk: footsteps behind you that stop when you stop
-//   radio     a Thursday at nine, in the cabin: his radio comes on by itself. "Cookee here."
+//   (r13-arc: the knocks and the radio moved to the night director, src/game/nights)
 //   lantern   a night after you've found the camp: a lantern moving down at the old camp's shore
 //   ring      sundown, near the camp, before you've found the hammer: the triangle rings once, down at the water
 //   stove     the first time you come home after the bedroll page: the cabin stove is going, and his chair's warm
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { audio } from '../../audio/audio';
-import { voice } from '../../audio/voice';
-import { floatText } from '../../ui/float';
 import { uiFlicker } from '../../ui/type';
-import { talk } from '../talk';
 import { heightAt, SPOTS } from '../../world/layout';
-import { has, set, count, think, clang } from './kit';
+import { has, set, think, clang } from './kit';
 import { CAMP, SETS } from './sites';
 import type { StoryWorld } from './world';
 
@@ -32,20 +28,13 @@ function behind(g: Game, d: number, side = 0.4): THREE.Vector3 {
 }
 
 export function installDread(g: Game, W: StoryWorld, radio: THREE.Object3D | null): void {
+  void radio; // r13-arc: the radio's beat is the night director's now
   let away = 0;
   let still = 0;
   let moved = 0;
   let lantern: { m: THREE.Sprite; t: number; from: THREE.Vector3; to: THREE.Vector3 } | null = null;
   const beats: Beat[] = [
-    {
-      id: 'knocks',
-      when: (gg) => count(gg, 'plate:fed:') > 0 && night(gg) && !gg.indoors && gg.mode === 'walk',
-      run: (gg) => {
-        const p = behind(gg, 26, 0.6);
-        for (let i = 0; i < 3; i++) audio.play('bigfoot_wood_knock', { pos: p, vol: 0.9, delay: 0.2 + i * 0.85 });
-        setTimeout(() => think('Three knocks. From the trees, behind me. ...His notes said knock back. Politely.', 5), 3200);
-      },
-    },
+    // r13-arc: the knocks and the radio are the night director's now (src/game/nights/events.ts), with the rest of the night
     {
       id: 'steps',
       when: (gg) => has(gg, 'set:1') && !has(gg, 'camp') && gg.hour > 17.5 && gg.hour < 21.5 && SETS.some((s) => near(gg, s.x, s.z, 40)) && still > 1.2 && moved > 25,
@@ -53,23 +42,6 @@ export function installDread(g: Game, W: StoryWorld, radio: THREE.Object3D | nul
         for (let i = 0; i < 2; i++) audio.play('foot_forest', { pos: behind(gg, 3.5 - i * 0.6, 0.1), vol: 0.7, delay: i * 0.55 });
         setTimeout(() => think('Something stopped when I stopped. Right behind me. ...Don\'t turn round. Always behind the tree you\'re not looking at, he wrote.', 6), 1500);
         gg.journal.sawCritter?.('hidebehind');
-      },
-    },
-    {
-      id: 'radio',
-      when: (gg) => has(gg, 'cache2') && gg.day % 7 === 3 && gg.hour >= 21 && gg.hour < 22 && gg.indoors && near(gg, SPOTS.cabin.x, SPOTS.cabin.z, 14) && !!radio,
-      run: (gg) => {
-        const r = radio!;
-        const at = r.getWorldPosition(new THREE.Vector3());
-        gg.sound('flashlight_click', at, 0.8, 0.7);
-        audio.play('amb_drone', { pos: at, vol: 0.25 });
-        setTimeout(() => {
-          voice.say('radio', 'Cookee here. ...Cold up at the camp tonight, Odile. Kid got the stove lit.', { at: r, maxDur: 4.5, volume: 0.8 });
-          talk.quiet = true;
-          floatText.say('...Cookee here. Cold up at the camp tonight, Odile. Kid got the stove lit.', { at: r, who: 'Ray\'s radio', kind: 'speech', dur: 6, priority: 3 });
-          talk.quiet = false;
-        }, 1500);
-        setTimeout(() => think('The set is off. The switch is off. It\'s nine o\'clock. It\'s Thursday.', 5.5), 8500);
       },
     },
     {
