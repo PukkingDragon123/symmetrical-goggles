@@ -1,5 +1,5 @@
-// r13-arc: the day / evening / night loop around the story. By day you work (contracts, the store, the line, the
-// camp); from 16:30 the bush tells you to get home, and the evening has its chores: wood in for the night, fuel in
+// r13-arc: the day / evening / night loop around the story. By day you work (logs on the landing, Pruneau's jobs on
+// the CB, the line, the camp; src/game/nights/supply.ts has the end of the road); from 16:30 the bush tells you to get home, and the evening has its chores: wood in for the night, fuel in
 // the generator, a hot supper, a plate on the porch for the bush (Délima's rule), the bar across the door. How well
 // you did them sets the night (the director's budget). The night does what it does. In the morning you pay for it or
 // you don't: the plate's licked clean (or something left on it), or it took the difference from the crate; the window
@@ -23,6 +23,9 @@ import { chapter } from '../stories/arc';
 import type { Block } from '../../ui/paper';
 import type { Stage, LogEntry, DoorCtl } from './stage';
 import type { NightDirector } from './director';
+import type { Supply } from './supply';
+import { fillType } from '../../ui/typeset';
+import { UI_SERIF } from '../../ui/type';
 import { Heart } from './sfx';
 import { phaseOf, nightNo, storyLive, prologueOwns, fear, addFear, setFear, debt, setDebt, barred, windowBroken } from './state';
 
@@ -65,6 +68,8 @@ export class Loop {
   private morningT = -1;
   private lastHour = 0;
   private outAfterDark = 0;
+  /** r13-arc: the end of the road (the supply box, the CB): set by installNights */
+  supply: Supply | null = null;
 
   constructor(readonly g: Game, readonly s: Stage, readonly d: NightDirector) {
     d.prep = () => this.prep();
@@ -265,7 +270,12 @@ export class Loop {
     const out: Chore[] = [];
     const woodOk = (g.stove.lit && g.stove.fuel >= 4) || (this.woodDay === this.dayKey() && this.woodIn >= 4);
     out.push({ id: 'wood', text: g.stove.lit ? `Wood in for the night (${Math.min(4, Math.floor(g.stove.fuel))}/4 kg in the stove)` : 'Wood in, and the stove lit for the night', done: woodOk, w: 0.2 });
-    if (homeInstalled()) out.push({ id: 'fuel', text: `Fuel in the generator (${Math.round(h.generator.fuel * 100)}%, half a tank at least)`, done: h.generator.fuel >= 0.5, w: 0.15 });
+    if (homeInstalled()) {
+      // r13-arc: no store: gas comes up with Réjean (order it on the CB, carry the cans up to the shed)
+      const can = (h.generator as unknown as { can?: number }).can ?? 1, carry = (num(g, 'gascarry') ?? 0) > 0;
+      const why = h.generator.fuel >= 0.5 ? '' : carry ? '. Carry the cans up from the landing' : can <= 0.05 ? '. The can\'s dry: order gas on the CB' : '';
+      out.push({ id: 'fuel', text: `Fuel in the generator (${Math.round(h.generator.fuel * 100)}%, half a tank at least)${why}`, done: h.generator.fuel >= 0.5, w: 0.15 });
+    }
     const ate = this.eaten >= 300 || this.cookedDay === g.day;
     out.push({ id: 'supper', text: 'Eat a hot supper', done: ate, w: 0.15 });
     out.push({ id: 'plate', text: 'Set a plate on the porch for the bush', done: this.plateSet(), w: 0.3 });
@@ -303,9 +313,21 @@ export class Loop {
     }
     // the morning: the plate, the camera
     if (g.hour >= 5.5 && g.hour < 11 && this.cam && has(g, `camnew:${this.g.day}`)) return { id: 'loop:cam', kicker: 'Morning', text: 'Check Ray\'s trail camera by the woodshed', target: this.cam, reach: 2.5 };
+    // r13-arc: the truck's been; and when the food's nearly gone, the CB
+    const sp = this.supply;
+    if (sp && g.hour >= 5.5 && g.hour < 11 && has(g, 'boxnew') && has(g, 'cache1')) return { id: 'loop:box', kicker: 'Morning', text: 'Réjean\'s been. Check the supply box at the landing', target: sp.boxPos, reach: 2.6 };
+    if (sp && g.hour >= 7 && g.hour < 20.5 && this.foodLow() && !this.ordered()) return { id: 'loop:order', kicker: 'Low on food', text: 'Call Pruneau\'s on the CB at his desk. Order groceries', target: () => s.radioPos(), reach: 2.2 };
     void ph;
     return null;
   }
+  /** r13-arc: under a day's worth of food, carried and in the crate */
+  private foodLow(): boolean {
+    const inv = this.g.inv as unknown as { items: Map<string, number>; stash?: Map<string, number> };
+    let kcal = 0;
+    for (const m of [inv.items, inv.stash]) if (m) for (const [id, n] of m) kcal += (ITEMS[id]?.food?.kcal ?? 0) * n;
+    return kcal < 1800;
+  }
+  private ordered(): boolean { for (const f of this.g.flags) if (f.startsWith('st:ord:') || f.startsWith('st:box:')) return true; return false; }
   private choreTarget(cs: Chore[]): THREE.Vector3 | (() => THREE.Vector3) | null {
     const s = this.s, first = cs.find((c) => !c.done);
     if (!first) return null;
@@ -511,6 +533,9 @@ function drawFrame(c: CanvasRenderingContext2D, x: number, y: number, w: number,
   // grain, the stamp
   for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(${rnd() < 0.5 ? '255,255,255' : '0,0,0'},${rnd() * 0.18})`; c.fillRect(x + rnd() * w, y + rnd() * h, 1, 1); }
   c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(x, y + h - 9, w, 9);
-  c.fillStyle = '#e8e6dc'; c.font = '7px monospace'; c.fillText('CAM1  ●REC', x + 3, y + h - 2.5);
+  // r13-arc: the stamp in the type tokens' face (no hard-coded family); the REC dot drawn, not a glyph
+  c.fillStyle = '#e8e6dc'; c.font = `7px ${UI_SERIF}`; fillType(c, 'CAM1', x + 3, y + h - 2.5, undefined, { face: 'ui', color: '#e8e6dc' });
+  c.fillStyle = '#d23a2a'; c.beginPath(); c.arc(x + 31, y + h - 4.6, 1.6, 0, Math.PI * 2); c.fill();
+  fillType(c, 'REC', x + 34, y + h - 2.5, undefined, { face: 'ui', color: '#e8e6dc' });
   c.restore();
 }

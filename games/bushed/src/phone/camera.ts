@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 import { type Photo, glitchPhoto, savePhotos } from './photos';
 import { BOOG } from './boog';
-import { fillType } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../ui/type'; // r13-fonts: the pixel font tokens
 
 /**
  * the viewfinder's shader. On the phone's screen (tonemap = false) it passes the world's linear HDR through (the
@@ -117,7 +118,7 @@ export class CameraApp {
       glitchPhoto(c, Date.now() & 0xffff, { x: p.x * 0.5 + 0.5, y: 0.5 - p.y * 0.5 });
     }
     // the date stamp
-    g.font = '600 22px "Courier Prime", monospace'; g.fillStyle = 'rgba(255,170,80,0.85)'; // r12-fonts
+    g.font = `600 22px ${FONT.type}`; g.fillStyle = 'rgba(255,170,80,0.85)'; // r13-fonts
     const hr = this.host.hour();
     if (!seen.length) fillType(g, `J${this.host.day() + 1}  ${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.floor((hr % 1) * 60)).padStart(2, '0')}`, W - 170, H - 28);
     const photo: Photo = {
@@ -144,13 +145,13 @@ export class CameraApp {
     g.fillStyle = 'rgba(10,10,10,0.82)';
     g.fillRect(0, top, w, 70);
     g.fillRect(0, h - 210, w, 210);
-    g.fillStyle = '#f2ead6'; g.font = '500 24px Inter, system-ui, sans-serif'; g.textAlign = 'center';
+    g.fillStyle = '#f2ead6'; g.font = `500 24px ${FONT.ui}`; g.textAlign = 'center'; // r13-fonts
     fillType(g, 'PHOTO', w / 2, h - 176);
     // zoom chips
     for (const [i, z] of [[0, 1], [1, 2], [2, 3]] as const) {
       const x = w / 2 - 70 + i * 70, on = this.zoom === z;
       g.fillStyle = on ? 'rgba(242,198,82,0.95)' : 'rgba(40,40,40,0.7)'; g.beginPath(); g.arc(x, h - 250, 24, 0, Math.PI * 2); g.fill();
-      g.fillStyle = on ? BOOG.ink : '#f2ead6'; g.font = '600 20px Inter, system-ui, sans-serif'; fillType(g, `${z}×`, x, h - 243);
+      g.fillStyle = on ? BOOG.ink : '#f2ead6'; g.font = `600 20px ${FONT.ui}`; fillType(g, `${z}×`, x, h - 243); // r13-fonts
     }
     // the rule-of-thirds grid
     g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 1.5;
@@ -168,13 +169,13 @@ export class CameraApp {
       g.drawImage(this.lastThumb, 0, this.lastThumb.height * 0.2, this.lastThumb.width, this.lastThumb.width * 1.1, 40, h - 136, 66, 72);
       g.restore();
     }
-    g.fillStyle = '#f2ead6'; g.font = '500 28px Inter, system-ui, sans-serif'; // r8-story: hints at 28 canvas px (about 11 CSS px at 768p)
+    g.fillStyle = '#f2ead6'; g.font = `500 28px ${FONT.ui}`; // r8-story: hints at 28 canvas px (about 11 CSS px at 768p) // r13-fonts
     fillType(g, 'Clic · photo    Molette · zoom', w / 2, top + 46);
     g.textAlign = 'left';
     if (this.toast > 0) {
       g.globalAlpha = Math.min(1, this.toast);
       g.fillStyle = 'rgba(20,20,20,0.8)'; g.beginPath(); g.roundRect(w / 2 - 130, top + 90, 260, 52, 26); g.fill();
-      g.fillStyle = '#f2ead6'; g.textAlign = 'center'; g.font = '500 24px Inter, system-ui, sans-serif'; fillType(g, this.toastText, w / 2, top + 124);
+      g.fillStyle = '#f2ead6'; g.textAlign = 'center'; g.font = `500 24px ${FONT.ui}`; fillType(g, this.toastText, w / 2, top + 124); // r13-fonts
       g.textAlign = 'left'; g.globalAlpha = 1;
     }
     if (this.flash > 0) { g.fillStyle = `rgba(255,255,255,${this.flash})`; g.fillRect(0, top, w, h - top); }
@@ -203,12 +204,12 @@ export class GalleryApp {
   draw(g: CanvasRenderingContext2D, w: number, h: number, top: number): void {
     g.fillStyle = '#16130f'; g.fillRect(0, top, w, h - top);
     const list = this.photos();
-    g.fillStyle = '#f2ead6'; g.font = '600 34px Inter, system-ui, sans-serif';
+    g.fillStyle = '#f2ead6'; g.font = `600 34px ${FONT.ui}`; // r13-fonts
     fillType(g, 'Photos', 26, top + 52);
-    g.font = '400 22px Inter, system-ui, sans-serif'; g.fillStyle = '#a89c84';
+    g.font = `400 22px ${FONT.ui}`; g.fillStyle = '#a89c84'; // r13-fonts
     fillType(g, `${list.length} · sur l'appareil`, 26, top + 84);
     if (!list.length) {
-      g.textAlign = 'center'; g.fillStyle = '#a89c84'; g.font = '400 26px Inter, system-ui, sans-serif';
+      g.textAlign = 'center'; g.fillStyle = '#a89c84'; g.font = `400 26px ${FONT.ui}`; // r13-fonts
       fillType(g, 'Pas encore de photos.', w / 2, h / 2); fillType(g, 'No photos yet.', w / 2, h / 2 + 36);
       g.textAlign = 'left';
       return;
@@ -217,10 +218,10 @@ export class GalleryApp {
       const p = list[this.sel], i = this.img(p);
       const aw = w - 30, ah = aw * (p.h / p.w), y = top + 110;
       if (i) g.drawImage(i, 15, y, aw, Math.min(ah, h - y - 120));
-      g.fillStyle = '#f2ead6'; g.font = '500 24px Inter, system-ui, sans-serif';
+      g.fillStyle = '#f2ead6'; g.font = `500 24px ${FONT.ui}`; // r13-fonts
       const hr = p.hour;
       fillType(g, `${p.where} · jour ${p.day + 1}, ${String(Math.floor(hr)).padStart(2, '0')}:${String(Math.floor((hr % 1) * 60)).padStart(2, '0')}`, 20, h - 70);
-      g.fillStyle = '#b4a890'; g.font = '500 28px Inter, system-ui, sans-serif'; // r8-story: the hint at 28 canvas px
+      g.fillStyle = '#b4a890'; g.font = `500 28px ${FONT.ui}`; // r8-story: the hint at 28 canvas px // r13-fonts
       fillType(g, `${this.sel + 1} / ${list.length}    ← →  ·  clic droit: grille`, 20, h - 36);
       return;
     }

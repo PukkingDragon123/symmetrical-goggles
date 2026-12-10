@@ -6,7 +6,7 @@
   <title>BUSHED: loading screen</title>
   <style>
     html, body { margin: 0; height: 100%; background: #070605; overflow: hidden; }
-    #bar { position: fixed; left: 8px; bottom: 8px; z-index: 200; color: rgba(232,225,209,.4); font: 11px monospace; }
+    #bar { position: fixed; left: 8px; bottom: 8px; z-index: 200; color: rgba(232,225,209,.4); font: 16px 'Pixel Operator'; -webkit-font-smoothing: none; } /* r13-fonts */
   </style>
 </head>
 <body>
@@ -18,7 +18,7 @@
       const q = new URLSearchParams(location.search);
       const doc = new DOMParser().parseFromString(await (await fetch('./index.html')).text(), 'text/html');
       document.head.appendChild(document.importNode(doc.getElementById('bushed-loading-css'), true));
-      document.head.appendChild(document.importNode(doc.getElementById('bushed-loading-type'), true)); // r12-fonts: the real-type layer
+      document.head.appendChild(document.importNode(doc.getElementById('bushed-loading-type'), true)); // r13-fonts: the pixel-type layer
       document.body.prepend(document.importNode(doc.getElementById('bushed-loading'), true));
       new Function(doc.getElementById('bushed-loading-js').textContent)();
       const L = window.__bushedLoading;

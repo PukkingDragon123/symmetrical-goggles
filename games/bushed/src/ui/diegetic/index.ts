@@ -21,13 +21,18 @@ const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 // ---------------------------------------------------------------------------------------------- r9-story: pixels
 // The slips, the tag and the speech notes are pixel art: canvases at their texel size, nearest-filtered, square to
 // the eye and placed on whole render pixels, at the size where one texel is one pixel of the render target the view
-// scene is drawn into (VIEW.h: its height, set every frame from the renderer). Words in Source Serif 4 (r12-fonts).
+// scene is drawn into (VIEW.h: its height, set every frame from the renderer). r13-fonts: the words are pixel type,
+// one font pixel per layout unit (src/ui/diegetic/pixink.ts).
 const VIEW = { h: 360 };
+// r13-fonts: one layout unit is a WHOLE number of render pixels (about VIEW.h / 400, so the slips keep their size on
+// the screen), and the slips sit on whole render pixels: every font pixel lands on the same number of screen pixels
+const unitPx = () => Math.max(1, Math.round(VIEW.h / 400));
 /** metres per render pixel at a view depth (the view camera's fov) */
-// r12-fonts: one layout unit is VIEW.h / 400 render pixels (the slips keep their size on the screen at any resolution;
-// the canvases are drawn at 4x and shown smooth, so no whole-pixel snapping)
-const texelAt = (cam: THREE.PerspectiveCamera, depth: number) => (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * depth) / 400;
-const snap = (v: number, t: number) => { void t; return v; };
+const pixAt = (cam: THREE.PerspectiveCamera, depth: number) => (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * depth) / Math.max(1, VIEW.h);
+/** metres per layout unit at a view depth */
+const texelAt = (cam: THREE.PerspectiveCamera, depth: number) => pixAt(cam, depth) * unitPx();
+/** a position on whole render pixels (t: metres per layout unit at that depth) */
+const snap = (v: number, t: number) => { const p = t / unitPx(); return Math.round(v / p) * p; };
 function pxMat(tex: THREE.Texture): THREE.MeshBasicMaterial {
   // depth written (the view's squashed depth): the look's ink-outline pass then sees paper here, not the world behind it
   return new THREE.MeshBasicMaterial({ map: tex, color: 0xe8e4dc, transparent: false, alphaTest: 0.5, depthTest: false, depthWrite: true });
@@ -46,7 +51,7 @@ function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: numbe
 }
 
 // ---------------------------------------------------------------------------------------------- slips
-// r9-story: small. A kicker in Source Serif 4 over the words in Inter on a 96-unit slip (r12-fonts); at most one objective-kind slip
+// r9-story: small. A kicker over the words in pixel type on a 96-unit slip (r13-fonts); at most one objective-kind slip
 // (objective, step, done) and one aside (thought, toast, note) at a time, a newer one taking the older one's place.
 // The objective reads in full for 4 s, then folds to one short line until it goes.
 const SCW = 156, SCH = 72, SPW = 96, FOLD_AT = 4;
@@ -140,7 +145,7 @@ export class Slips {
       }
     }
     // the view's bottom-left corner at the slips' depth, in whole render pixels
-    const depth = 0.3, tx = texelAt(cam, depth), halfH = (tx * VIEW.h) / 2, halfW = halfH * cam.aspect;
+    const depth = 0.3, tx = texelAt(cam, depth), halfH = (pixAt(cam, depth) * VIEW.h) / 2, halfW = halfH * cam.aspect; // r13-fonts
     let acc = 0;
     for (let i = this.live.length - 1; i >= 0; i--) {
       const s = this.live[i];
@@ -153,7 +158,7 @@ export class Slips {
       s.y += (targetY - s.y) * Math.min(1, dt * 10);
       const yy = THREE.MathUtils.lerp(-halfH - SCH * tx, s.y, rise) - out * (SCH * tx * 1.2);
       s.mesh.scale.set(SCW * tx, SCH * tx, 1);
-      s.mesh.position.set(snap(-halfW + 6 * tx + (SCW * tx) / 2, tx), snap(yy, tx), -depth);
+      s.mesh.position.set(snap(-halfW + 6 * tx, tx) + (SCW * tx) / 2, snap(yy, tx), -depth); // r13-fonts: its corner on a whole pixel (it stands on its bottom edge)
       s.mesh.rotation.set(0, 0, 0);
       if (s.on) acc += (s.h + 3) * tx;
       if (!s.on && out >= 1) { s.mesh.visible = false; this.live.splice(i, 1); }
@@ -208,7 +213,7 @@ export class Tag {
     };
     const rows = parts.map((p, i) => keyed(p, i ? 'RMB' : 'E'));
     // width to fit the words (a manila tag: a clipped left end with a reinforced hole, the string out of it)
-    // r9-story: small print (r12-fonts: Inter small) unless the Text size asks for more; the key in an ink box
+    // r9-story: small print (r13-fonts: Pixel Operator 8) unless the Text size asks for more; the key in an ink box
     const S = pxSmall(), sz = S.size, rh = S.big ? 16 : 11, kh = S.big ? 14 : 9;
     let w = 0;
     for (const [k, r] of rows) w = Math.max(w, 14 + pxWidth(g, k, sz) + 4 + 5 + pxWidth(g, r, sz) + 5);
@@ -261,7 +266,7 @@ export class Tag {
 // What people say in the world: a small torn note of paper by the speaker, their name in red and the words in ink
 // (no text on a dark blur). One note per speaker (a new line replaces the old); two speakers' notes never overlap:
 // they stack, the lower one under the higher. A speaker behind you: the note waits at the edge on their side.
-// r9-story: small (a 92-texel note, r12-fonts: Inter small), two at most (a third speaker takes the oldest), each gone 1.5 s after
+// r9-story: small (a 92-texel note, r13-fonts: Pixel Operator 8), two at most (a third speaker takes the oldest), each gone 1.5 s after
 // its line has had time to be read, and never over the middle third of the view (it moves out to the speaker's side).
 const NCW = 148, NCH = 72, NPW = 92;
 const CENTRE = 1 / 3;
@@ -318,7 +323,7 @@ export class SpeechNotes {
   }
   update(dt: number, world: THREE.Camera, cam: THREE.PerspectiveCamera, show: boolean): void {
     const depth = 0.36, tx = texelAt(cam, depth);
-    const halfH = (tx * VIEW.h) / 2, halfW = halfH * cam.aspect;
+    const halfH = (pixAt(cam, depth) * VIEW.h) / 2, halfW = halfH * cam.aspect; // r13-fonts
     const nw = NCW * tx, nh = NCH * tx;
     // where each speaker is on screen (ndc), then stacked so no two notes overlap
     this.order.length = 0;
@@ -363,7 +368,7 @@ export class SpeechNotes {
 }
 
 // ---------------------------------------------------------------------------------------------- r9-story: speech
-// What people say in the world, as a subtitle of the line being said: one line at a time, low in the middle, Source Serif 4 (r12-fonts)
+// What people say in the world, as a subtitle of the line being said: one line at a time, low in the middle, pixel type (r13-fonts)
 // on an ink plate (the pixel CSS), gone 1.5 s after it has had time to be read. The speaker's name only when they are
 // out of view (behind you, off the edge).
 class WorldSub {

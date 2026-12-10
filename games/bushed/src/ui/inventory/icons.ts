@@ -17,7 +17,8 @@ import { ITEMS } from '../../game/items';
 import { buildProduct } from '../../places/products';
 import { loadProp, PROP_META } from '../../places/props';
 import { look } from '../../game/quality'; // r7-pack: painted icons unless the opt-in pixel-art look is on
-import { fillType } from '../typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { cssFont } from '../type'; // r13-fonts
 
 export const ICON_PX = 48;
 /** r7-pack: icon canvases hold ICON_RES device pixels per icon pixel so the hotbar can draw them crisp at the
@@ -522,6 +523,6 @@ function drawUnknown(g: CanvasRenderingContext2D, id: string): void {
   g.fillStyle = '#c49a62'; g.fillRect(10, 14, 28, 3);
   g.fillStyle = '#6e5232'; g.fillRect(10, 33, 28, 3);
   g.fillStyle = '#e8dcc0'; g.fillRect(23, 14, 3, 22); g.fillRect(10, 24, 28, 3);
-  g.fillStyle = '#1a1210'; g.font = '700 20px Inter'; fillType(g, '?', 26, 25); // r12-fonts
+  g.fillStyle = '#1a1210'; g.font = cssFont('bold', 20); fillType(g, '?', 26, 25); // r13-fonts
   void id;
 }

@@ -25,7 +25,7 @@
 //   c.name, c.favoriteFood, c.rules                  // for the journal / Book of Cryptids
 // Events go through ctx.emit(ev, { pos, who: c.id, sound, ... }) like the other creatures; `sound` is a bank id.
 import * as THREE from 'three';
-import { SPOTS, WORLD, biome, heightAt, clearance, roadInfo, normalAt } from '../../world/layout';
+import { SPOTS, WORLD, biome, heightAt, clearance, roadInfo, normalAt, BIGWORLD, edgeDist, insidePlay } from '../../world/layout'; // r13-world: + BIGWORLD, edgeDist, insidePlay
 import type { NewCryptid } from './base';
 import { Hodag } from './hodag';
 import { Squonk } from './squonk';
@@ -65,9 +65,12 @@ export type CryptidId = 'hodag' | 'squonk' | 'hidebehind' | 'agropelter' | 'teak
 
 /** the best point in a disc by a score over the layout (deterministic grid search; never water, roads or clearings) */
 export function findSpot(cx: number, cz: number, r: number, score: (x: number, z: number) => number, step = 6): THREE.Vector3 {
+  // r13-world: on the small map a search centred past its edge comes inside, and never picks a point out there
+  if (!BIGWORLD && edgeDist(cx, cz) > -40) ({ x: cx, z: cz } = insidePlay(cx, cz, 40));
   let best = -Infinity, bx = cx, bz = cz;
   for (let x = cx - r; x <= cx + r; x += step) for (let z = cz - r; z <= cz + r; z += step) {
     if (Math.hypot(x - cx, z - cz) > r) continue;
+    if (!BIGWORLD && edgeDist(x, z) > -15) continue; // r13-world
     if (heightAt(x, z) < WORLD.waterY + 0.4 || clearance(x, z) < 0.6) continue;
     const s = score(x, z);
     if (s > best) { best = s; bx = x; bz = z; }

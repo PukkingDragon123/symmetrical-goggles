@@ -31,6 +31,11 @@ export class Stage {
   /** a cutscene or a set-piece has the screen */
   busy = false;
   radio: THREE.Object3D | null = null;
+  /** r13-arc: where Ray's set (and the CB handset) is: his desk */
+  radioPos(): THREE.Vector3 {
+    const o = this.radio ?? (this.g.cabin?.anchors?.journal_desk as THREE.Object3D | undefined);
+    return o ? o.getWorldPosition(new THREE.Vector3()) : this.stove.clone();
+  }
   /** a set-piece's own objective (loop.ts shows it over the evening's): what to do right now, and where */
   goal: { text: string; kicker?: string; target?: THREE.Vector3 } | null = null;
   /** the lamps are down without game.home (the fallback while the power systems aren't installed) */

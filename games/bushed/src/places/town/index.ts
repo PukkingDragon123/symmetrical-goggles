@@ -22,6 +22,7 @@ import { loadProp } from '../props';
 import { G } from '../../gfx/globals';
 import { crunchMaterial } from '../../gfx/crunch';
 import { TOWN_BUILDINGS, buildingCols, buildingObject, hasBuilding, mergeByMaterial, preloadBuildings } from '../../world/reserve/buildings'; // r12-buildings
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 export const MX = SPOTS.town.x;
 /** half width of the street (curb line) and the sidewalk's outer edge (facade line) */
@@ -371,7 +372,7 @@ function gasStation(ms: TMesh, cols: Collider[], gy: number, signs: THREE.Group)
   // two pump islands (along x), each with an old pump: a body, a lit face, a hose on a hook
   const pumpFace = canvasMat(paintSign({
     w: 160, h: 256, bg: '#e8e2d4', seed: 33, wear: 0.4, grain: false,
-    lines: [{ text: 'ESSENCE', size: 26, color: '#a82a22', y: 36 }, { text: '000.00', font: 'SpecialElite, monospace', size: 30, color: '#1a1a18', y: 108 }, { text: '1.67 /L', font: 'SpecialElite, monospace', size: 22, color: '#1a1a18', y: 158 }, { text: 'SANS PLOMB', size: 18, color: '#3a3a38', y: 212 }],
+    lines: [{ text: 'ESSENCE', size: 26, color: '#a82a22', y: 36 }, { text: '000.00', font: FONT.type, size: 30, color: '#1a1a18', y: 108 }, { text: '1.67 /L', font: FONT.type, size: 22, color: '#1a1a18', y: 158 }, { text: 'SANS PLOMB', size: 18, color: '#3a3a38', y: 212 }], // r13-fonts
     draw: (g) => { g.fillStyle = '#2a2a28'; g.fillRect(16, 84, 128, 44); g.fillStyle = '#8acaa0'; g.fillRect(20, 88, 120, 36); },
   }), { rough: 0.4, glow: 0.6, day: 0.05 });
   ms.extra.set('pump_face', pumpFace);
@@ -396,10 +397,10 @@ function gasStation(ms: TMesh, cols: Collider[], gy: number, signs: THREE.Group)
     w: 512, h: 640, res: 1.5, bg: '#f2ece0', seed: 35, wear: 0.5, grain: false, border: '#a82a22',
     lines: [
       { text: 'GAZ BAR', size: 74, color: '#a82a22', y: 70 }, { text: 'LAPOINTE', size: 52, color: '#2a2a28', y: 135 },
-      { text: 'ESSENCE  1.67', font: 'SpecialElite, monospace', size: 46, color: '#1a1a18', y: 240 },
-      { text: 'DIESEL  1.79', font: 'SpecialElite, monospace', size: 46, color: '#1a1a18', y: 310 },
+      { text: 'ESSENCE  1.67', font: FONT.type, size: 46, color: '#1a1a18', y: 240 }, // r13-fonts
+      { text: 'DIESEL  1.79', font: FONT.type, size: 46, color: '#1a1a18', y: 310 }, // r13-fonts
       { text: 'GLACE · ICE', size: 42, color: '#2a5a8a', y: 410 }, { text: 'VERS · WORMS', size: 42, color: '#5a6a2a', y: 480 },
-      { text: 'café 24 h', font: 'Pacifico, cursive', size: 44, color: '#a82a22', y: 565 },
+      { text: 'café 24 h', font: FONT.hand, size: 44, color: '#a82a22', y: 565 }, // r13-fonts
     ],
   });
   const pm = canvasMat(price, { rough: 0.5, glow: 0.7, day: 0 });
@@ -529,17 +530,17 @@ export async function buildTown(): Promise<Town> {
   street(ms, gy, heightAt);
   // west side, south to north (facades face east)
   shop(ms, cols, { zc: -621.5, side: -1, model: 'town_diner', w: 15, d: 12, h: 5.2, eave: 4.0, storeys: 1, wall: 'clap_cream', trim: 'trim_red', interior: 'diner', door: -2.2, awning: ['#b8302a', '#efe6d2'], seed: 1,
-    sign: { bg: '#f4ecd8', bg2: '#e6dcc4', border: '#b8302a', w: 9.5, h: 1.1, lines: [{ text: 'Chez Ginette', font: 'Pacifico, cursive', size: 74, color: '#b8302a', shade: '#5a1a14', y: 62, x: 380 }, { text: 'DINER', size: 66, color: '#2a3a3a', y: 66, x: 900, spacing: 6 }] } }, gy);
+    sign: { bg: '#f4ecd8', bg2: '#e6dcc4', border: '#b8302a', w: 9.5, h: 1.1, lines: [{ text: 'Chez Ginette', font: FONT.hand, size: 74, color: '#b8302a', shade: '#5a1a14', y: 62, x: 380 }, { text: 'DINER', size: 66, color: '#2a3a3a', y: 66, x: 900, spacing: 6 }] } }, gy); // r13-fonts
   shop(ms, cols, { zc: -637.5, side: -1, model: 'town_hardware', w: 13, d: 14, h: 8.3, eave: 7.0, storeys: 2, wall: 'brick', trim: 'trim_green', interior: 'hardware', door: 0, seed: 2, upper: 4,
-    sign: { bg: '#2e4a3a', bg2: '#243a2e', border: '#e8d8a8', w: 10.5, h: 1.0, lines: [{ text: 'QUINCAILLERIE GROSNEZ', size: 58, color: '#f0e0b0', shade: '#101a14', y: 46, spacing: 3 }, { text: 'HARDWARE · FEED · FISHING · LICENCES', font: 'IMFell, serif', size: 30, color: '#e8d8a8', y: 96 }] } }, gy);
+    sign: { bg: '#2e4a3a', bg2: '#243a2e', border: '#e8d8a8', w: 10.5, h: 1.0, lines: [{ text: 'QUINCAILLERIE GROSNEZ', size: 58, color: '#f0e0b0', shade: '#101a14', y: 46, spacing: 3 }, { text: 'HARDWARE · FEED · FISHING · LICENCES', font: FONT.ui, size: 30, color: '#e8d8a8', y: 96 }] } }, gy); // r13-fonts
   shop(ms, cols, { zc: -652.0, side: -1, model: 'town_post', w: 10, d: 10, h: 5.4, eave: 4.2, storeys: 1, wall: 'clap_green', trim: 'trim_white', interior: 'post', door: 1.6, seed: 3,
-    sign: { bg: '#f2ead6', border: '#2e4a3a', w: 7.6, h: 0.95, lines: [{ text: 'BUREAU DE POSTE', size: 52, color: '#2e4a3a', y: 42, spacing: 2 }, { text: 'POST OFFICE · GROSNEZ ON  P0L 1Z0', font: 'IMFell, serif', size: 28, color: '#4a3a2a', y: 90 }] } }, gy);
+    sign: { bg: '#f2ead6', border: '#2e4a3a', w: 7.6, h: 0.95, lines: [{ text: 'BUREAU DE POSTE', size: 52, color: '#2e4a3a', y: 42, spacing: 2 }, { text: 'POST OFFICE · GROSNEZ ON  P0L 1Z0', font: FONT.ui, size: 28, color: '#4a3a2a', y: 90 }] } }, gy); // r13-fonts
   shop(ms, cols, { zc: -669.0, side: -1, model: 'town_hotel', w: 18, d: 14, h: 8.8, eave: 7.4, storeys: 2, wall: 'clap_red', trim: 'trim_white', interior: 'tavern', door: 3.5, seed: 4, upper: 6,
-    sign: { bg: '#f2ead6', bg2: '#e4d8be', border: '#7a1e18', w: 13, h: 1.1, lines: [{ text: 'HÔTEL GROSNEZ', size: 70, color: '#7a1e18', shade: '#3a0e0a', y: 52, spacing: 5 }, { text: 'TAVERNE · CHAMBRES · ROOMS', font: 'IMFell, serif', size: 34, color: '#2a1a12', y: 108 }] } }, gy);
+    sign: { bg: '#f2ead6', bg2: '#e4d8be', border: '#7a1e18', w: 13, h: 1.1, lines: [{ text: 'HÔTEL GROSNEZ', size: 70, color: '#7a1e18', shade: '#3a0e0a', y: 52, spacing: 5 }, { text: 'TAVERNE · CHAMBRES · ROOMS', font: FONT.ui, size: 34, color: '#2a1a12', y: 108 }] } }, gy); // r13-fonts
   house(ms, cols, { zc: -690, side: -1, model: 'town_house_w', back: 4, w: 8, d: 8, wall: 'clap_mustard', trim: 'trim_white', seed: 5 }, gy);
   // east side (facades face west)
   shop(ms, cols, { zc: -637.0, side: 1, model: 'town_bait', w: 12, d: 12, h: 5.0, eave: 4.0, storeys: 1, wall: 'clap_blue', trim: 'trim_white', interior: 'bait', door: -1.5, awning: ['#3a6a5a', '#efe6d2'], seed: 6,
-    sign: { bg: '#f2ead6', border: '#3a6a5a', w: 9, h: 1.0, lines: [{ text: 'LIVE BAIT · VERS', size: 52, color: '#2a4a40', y: 44, spacing: 2 }, { text: 'BUANDERIE · LAUNDROMAT · OPEN 7 DAYS', font: 'IMFell, serif', size: 28, color: '#4a3a2a', y: 92 }] } }, gy);
+    sign: { bg: '#f2ead6', border: '#3a6a5a', w: 9, h: 1.0, lines: [{ text: 'LIVE BAIT · VERS', size: 52, color: '#2a4a40', y: 44, spacing: 2 }, { text: 'BUANDERIE · LAUNDROMAT · OPEN 7 DAYS', font: FONT.ui, size: 28, color: '#4a3a2a', y: 92 }] } }, gy); // r13-fonts
   shop(ms, cols, { zc: -651.5, side: 1, model: 'town_general', w: 10, d: 10, h: 5.4, eave: 4.2, storeys: 1, wall: 'siding_old', trim: 'trim_brown', interior: 'empty', door: 0, seed: 7, boarded: false,
     sign: { bg: '#8a7a64', bg2: '#6a5a48', w: 7.6, h: 0.9, lines: [{ text: 'MAGASIN GÉNÉRAL', size: 50, color: '#d8ccb0', y: 54, spacing: 2 }] } }, gy);
   house(ms, cols, { zc: -668, side: 1, model: 'town_house_e1', back: 5, w: 8.5, d: 9, wall: 'clap_cream', trim: 'trim_green', seed: 8 }, gy);
@@ -629,7 +630,7 @@ export async function buildTown(): Promise<Town> {
   // the ice freezer by the kiosk door, and the diner's chalk sandwich board on the sidewalk
   {
     const ice = canvasMat(paintSign({ w: 300, h: 220, bg: '#f4f2ec', bg2: '#dedad0', seed: 51, wear: 0.4, grain: false,
-      lines: [{ text: 'GLACE', size: 70, color: '#2a5a8a', shade: '#a8c8e0', y: 80 }, { text: 'ICE · 2.99', font: 'Fredoka, sans-serif', size: 40, color: '#2a5a8a', y: 160 }],
+      lines: [{ text: 'GLACE', size: 70, color: '#2a5a8a', shade: '#a8c8e0', y: 80 }, { text: 'ICE · 2.99', font: FONT.sign, size: 40, color: '#2a5a8a', y: 160 }], // r13-fonts
       draw: (g2) => { g2.fillStyle = 'rgba(160,200,230,0.5)'; for (let i = 0; i < 9; i++) g2.fillRect(20 + i * 30, 196, 18, 8); } }), { rough: 0.5 });
     ms.extra.set('ice_face', ice);
     ms.m.makeTranslation(-646.4, gy + 0.04, -612.6);
@@ -639,11 +640,11 @@ export async function buildTown(): Promise<Town> {
     cols.push({ kind: 'box', pos: [-646.4, gy + 0.65, -612.6], half: [0.78, 0.65, 0.42], rotY: 0 });
     const chalk = canvasMat(paintSign({ w: 240, h: 360, bg: '#22261f', bg2: '#1a1d18', border: '#8a6a4a', borderW: 14, seed: 53, wear: 0.3, grain: false,
       lines: [
-        { text: 'Aujourd\'hui', font: 'Caveat, cursive', size: 44, color: '#f0ece0', y: 56 },
-        { text: 'soupe aux pois', font: 'Caveat, cursive', size: 34, color: '#f4d890', y: 120 },
-        { text: 'tourtière 8.50', font: 'Caveat, cursive', size: 34, color: '#f0ece0', y: 170 },
-        { text: 'café 1.25', font: 'Caveat, cursive', size: 34, color: '#f0ece0', y: 220 },
-        { text: 'Boog says hi!', font: 'Caveat, cursive', size: 32, color: '#f2c652', y: 290 },
+        { text: 'Aujourd\'hui', font: FONT.hand, size: 44, color: '#f0ece0', y: 56 }, // r13-fonts
+        { text: 'soupe aux pois', font: FONT.hand, size: 34, color: '#f4d890', y: 120 }, // r13-fonts
+        { text: 'tourtière 8.50', font: FONT.hand, size: 34, color: '#f0ece0', y: 170 }, // r13-fonts
+        { text: 'café 1.25', font: FONT.hand, size: 34, color: '#f0ece0', y: 220 }, // r13-fonts
+        { text: 'Boog says hi!', font: FONT.hand, size: 32, color: '#f2c652', y: 290 }, // r13-fonts
       ] }), { rough: 0.85 });
     ms.extra.set('chalk', chalk);
     ms.m.makeTranslation(MX - 7.0, gy + 0.15, -617.6).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2));

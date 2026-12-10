@@ -1,20 +1,20 @@
-// r9-story: the diegetic UI's ink kit (slips, tags, speech notes). r12-fonts: no longer pixel art. The layout is still
-// in "texels" (the slips' design units), but every canvas is K times larger with the scale set on its context, so
-// the words (real faces: Source Serif 4 for the voice, Inter for the small print; OFL) and the marks are drawn
-// antialiased at full resolution and shown smooth (linear, mipmapped).
+// r9-story: the diegetic UI's ink kit (slips, tags, speech notes). The layout is in "texels" (the slips' design units)
+// and every canvas is K times larger with the scale set on its context. r13-fonts: the words are high-res pixel art
+// again, one font pixel per texel (Pixel Operator for the voice and the small print, Jacquard 24 for titles), crisp;
+// the pen marks stay smooth strokes; textures magnify nearest so the letters keep their pixels.
 //
-//   pxText(g, s, x, y, { size, color, align })   size 16: Source Serif 4; 11: Inter (the small print); 32: a title
+//   pxText(g, s, x, y, { size, color, align })   size 16: Pixel Operator; 11: Pixel Operator 8; 32: Jacquard 24
 //   pxWrap(g, s, x, y, maxW, { lh })              word-wrapped; returns the y under the last line
 //   pxPaper(g, x, y, w, h, seed, { rule, margin }) aged paper: mottled, foxed toward the edges
 //   pxLine / pxRect / pxBox / pxRing / pxSlider   pen and pencil marks (smooth strokes)
 //   crisp(c)                                       r12-fonts: a no-op (kept for callers)
 //   pxTexture(c)                                   a smooth texture for an ink canvas
 import * as THREE from 'three';
-import { familyStack } from '../typeset'; // r12-fonts
+import { typeText, typeWidth, type PixKey, type TypeFace } from '../typeset'; // r13-fonts
 
 /** r12-fonts: canvas pixels per layout texel */
 export const INK_K = 4;
-export const PIXEL_FONT = 'Source Serif 4'; // r12-fonts (the name is historical)
+export const PIXEL_FONT = 'Pixel Operator'; // r13-fonts
 /** the UI's folk palette (inkblack, bone, rust, amber, moss, pine, teal, dusk violet, leather) */
 export const PAL = {
   ink: '#1b120c', ink2: '#4b3525', red: '#8c2a1c', red2: '#b5452c', pencil: '#5e5852', rule: '#8796a2',
@@ -41,33 +41,30 @@ export function pxCanvas(w: number, h: number): HTMLCanvasElement {
 
 // ------------------------------------------------------------------------------------------------ words
 export function pxPlain(s: string): string { return s.replace(/[\u2009\u202f]/g, ' '); }
-// r12-fonts: real faces in layout units. 16: the voice (Source Serif 4 semibold, 16 px em, caps 10.7); 11: the small
-// print (Inter medium, 9 px em, caps 6.6); 32: a title (Source Serif 4 at 30 px)
-const font = (size: number) => size === 11 ? `500 9px ${familyStack('Inter')}` : size === 32 ? `600 30px ${familyStack('Source Serif 4')}` : `600 15px ${familyStack('Source Serif 4')}`;
-export const SMALL_FONT = 'Inter';
+// r13-fonts: high-res pixel faces on the layout's texel grid (one font pixel = one texel = INK_K canvas pixels):
+// 16: the voice (Pixel Operator, caps 9); 11: the small print (Pixel Operator 8, caps 7); 32: a title (Jacquard 24,
+// blackletter, caps 25). Set through src/ui/typeset.ts (hard masks, nearest, whole pixels).
+const PIXOF: Record<number, { pf: PixKey; face: TypeFace }> = { 11: { pf: 'po8', face: 'small' }, 16: { pf: 'po', face: 'ui' }, 32: { pf: 'jq24', face: 'title' } };
+const pixOf = (size: number) => PIXOF[size] ?? PIXOF[16];
+export const SMALL_FONT = 'Pixel Operator 8';
 /** the body size of the in-view paper (slips, notes, tags): the small print by default; a bigger Text size puts it
  *  back to the 16 voice. asc: units above the baseline; lh: line pitch */
 export function pxSmall(): { size: 11 | 16; lh: number; asc: number; big: boolean } {
   const big = (() => { try { return JSON.parse(localStorage.getItem('bushed.ui') || '{}').scale > 1.05; } catch { return false; } })();
-  return big ? { size: 16, lh: 17, asc: 11, big } : { size: 11, lh: 11, asc: 7, big };
+  return big ? { size: 16, lh: 14, asc: 9, big } : { size: 11, lh: 10, asc: 7, big };
 }
 export function pxWidth(g: CanvasRenderingContext2D, s: string, size = 16): number {
-  g.save(); g.font = font(size);
-  const w = g.measureText(pxPlain(s)).width;
-  g.restore();
-  return w;
+  void g;
+  const P = pixOf(size);
+  return typeWidth(pxPlain(s), P.face, 0, 0, { pf: P.pf, k: 1 });
 }
-/** a line of real type in layout units (r12-fonts: Source Serif 4 / Inter), baseline at y; returns the width */
+/** a line of pixel type in layout units, baseline at y; returns the width */
 export function pxText(g: CanvasRenderingContext2D, s: string, x: number, y: number, o: { size?: 11 | 16 | 32; color?: Hex; align?: 'left' | 'center' | 'right'; max?: number } = {}): number {
-  const size = o.size ?? 16;
+  const size = o.size ?? 16, P = pixOf(size);
   let txt = pxPlain(s);
   let w = pxWidth(g, txt, size);
   if (o.max && w > o.max) { while (txt.length > 1 && pxWidth(g, txt + '…', size) > o.max) txt = txt.slice(0, -1); txt = txt.trimEnd() + '…'; w = pxWidth(g, txt, size); }
-  const x0 = x - (o.align === 'center' ? w / 2 : o.align === 'right' ? w : 0);
-  g.save(); g.font = font(size); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = o.color ?? PAL.ink;
-  (g as CanvasRenderingContext2D & { fontKerning?: string }).fontKerning = 'normal';
-  g.fillText(txt, x0, y);
-  g.restore();
+  typeText(g, txt, x, Math.round(y), { face: P.face, px: { pf: P.pf, k: 1 }, color: o.color ?? PAL.ink, align: o.align ?? 'left' });
   return w;
 }
 
@@ -163,13 +160,13 @@ export function pxPaper(g: CanvasRenderingContext2D, x: number, y: number, w: nu
 }
 
 // ------------------------------------------------------------------------------------------------ the crisp pass
-/** r12-fonts: the old palette snap (pixel art) is gone; the canvas stays as painted, antialiased */
+/** the old palette snap is gone; the canvas stays as painted (r13-fonts: the type is already hard pixels) */
 export function crisp(c: HTMLCanvasElement, o: { dither?: number; alpha?: number } = {}): HTMLCanvasElement { void o; return c; }
 
-/** a smooth texture for an ink canvas (r12-fonts: linear, mipmapped) */
+/** a texture for an ink canvas (mipmapped when small; r13-fonts: nearest when magnified, so pixel type stays crisp) */
 export function pxTexture(c: HTMLCanvasElement): THREE.CanvasTexture {
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.magFilter = THREE.NearestFilter; // r13-fonts
   t.userData.keepSmooth = true;
   return t;
 }

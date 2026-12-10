@@ -20,7 +20,8 @@ import { CameraApp, GalleryApp, viewfinderMaterial } from './camera';
 import { loadPhotos, type Photo } from './photos';
 import { BOOG, paintBoogleIcon, paintBoogleWordmark, boogSprite, boogleWordmarkWidth } from './boog';
 import { SPOTS } from '../world/layout';
-import { fillType, measureType } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType, measureType } from '../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../ui/type'; // r13-fonts: the pixel font tokens
 
 export type AppId = 'home' | 'maps' | 'camera' | 'gallery' | 'messages' | 'web' | 'weather' | 'music' | 'mail';
 const APPS: { id: AppId; name: string; col: string; glyph: string }[] = [
@@ -91,8 +92,8 @@ export class Phone {
     this.tex = new THREE.CanvasTexture(this.canvas);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.anisotropy = 4;
-    // r12-fonts: the screen's words in real type (Inter), smooth
-    this.tex.magFilter = THREE.LinearFilter; this.tex.minFilter = THREE.LinearMipmapLinearFilter; // r12-fonts: smooth
+    // r13-fonts: the screen's words in pixel type (Pixel Operator, src/ui/typeset.ts); nearest up close
+    this.tex.magFilter = THREE.NearestFilter; this.tex.minFilter = THREE.LinearMipmapLinearFilter; // r13-fonts
     if (!game.photos || !game.photos.length) game.photos = loadPhotos();
     const self = this;
     const host: MapHost = {
@@ -384,11 +385,11 @@ export class Phone {
     g.fillRect(0, 0, W, STATUS);
     const hr = this.game.hour, hh = Math.floor(hr), mm = Math.floor((hr % 1) * 60);
     g.fillStyle = dark || this.app === 'home' ? '#f6ecd2' : BOOG.ink;
-    g.font = '600 26px Inter, system-ui, sans-serif'; g.textBaseline = 'middle';
+    g.font = `600 26px ${FONT.ui}`; g.textBaseline = 'middle'; // r13-fonts
     fillType(g, `${hh}:${String(mm).padStart(2, '0')}`, 40, STATUS / 2 + 2);
     // no service: empty bars with a cross; wifi off; GPS on; battery
     const x0 = W - 196;
-    g.font = '500 18px Inter, system-ui, sans-serif';
+    g.font = `500 18px ${FONT.ui}`; // r13-fonts
     fillType(g, 'Aucun service', x0 - 128, STATUS / 2 + 2);
     for (let k = 0; k < 4; k++) { g.globalAlpha = 0.35; g.fillRect(x0 + k * 8, STATUS / 2 + 8 - (k + 1) * 4, 5, (k + 1) * 4); }
     g.globalAlpha = 1;
@@ -434,8 +435,8 @@ export class Phone {
     // the clock
     const hr = this.game.hour, hh = Math.floor(hr), mm = Math.floor((hr % 1) * 60);
     g.fillStyle = '#f6ecd2'; g.textAlign = 'center';
-    g.font = '300 110px Inter, system-ui, sans-serif'; fillType(g, `${hh}:${String(mm).padStart(2, '0')}`, W / 2, 200);
-    g.font = '400 26px Inter, system-ui, sans-serif'; fillType(g, `Septembre · jour ${this.game.day + 1}`, W / 2, 244);
+    g.font = `300 110px ${FONT.ui}`; fillType(g, `${hh}:${String(mm).padStart(2, '0')}`, W / 2, 200); // r13-fonts
+    g.font = `400 26px ${FONT.ui}`; fillType(g, `Septembre · jour ${this.game.day + 1}`, W / 2, 244); // r13-fonts
     // the apps
     const cols = 4, cell = W / cols;
     APPS.forEach((a, i) => {
@@ -445,15 +446,15 @@ export class Phone {
       if (a.id === 'maps') paintBoogleIcon(g, x - s / 2, y - s / 2, s);
       else {
         g.fillStyle = a.col; g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, 22); g.fill();
-        g.fillStyle = a.id === 'gallery' ? '#d86a4a' : '#f6ecd2'; g.font = `${a.id === 'camera' ? 58 : 50}px Inter, system-ui, sans-serif`; g.textBaseline = 'middle';
+        g.fillStyle = a.id === 'gallery' ? '#d86a4a' : '#f6ecd2'; g.font = `${a.id === 'camera' ? 58 : 50}px ${FONT.ui}`; g.textBaseline = 'middle'; // r13-fonts
         fillType(g, a.glyph, x, y + 3); g.textBaseline = 'alphabetic';
         if (!['camera', 'gallery'].includes(a.id)) { g.fillStyle = 'rgba(20,20,20,0.35)'; g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, 22); g.fill(); }
       }
-      g.fillStyle = '#f6ecd2'; g.font = '500 21px Inter, system-ui, sans-serif';
+      g.fillStyle = '#f6ecd2'; g.font = `500 21px ${FONT.ui}`; // r13-fonts
       fillType(g, a.name, x, y + s / 2 + 30);
     });
     // r8-story: the hints at 28 canvas px (about 11 CSS px on a 768p screen), on two lines
-    g.font = '500 28px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(246,236,210,0.9)';
+    g.font = `500 28px ${FONT.ui}`; g.fillStyle = 'rgba(246,236,210,0.9)'; // r13-fonts
     fillType(g, 'molette / ← → choisir', W / 2, H - 80, W - 48); // r11-fonts: split so the pixel line fits the screen
     fillType(g, 'clic ouvrir · Tab ranger', W / 2, H - 42, W - 48);
     g.textAlign = 'left';
@@ -463,7 +464,7 @@ export class Phone {
     const a = APPS.find((x) => x.id === app)!;
     g.fillStyle = '#efe6d0'; g.fillRect(0, 0, W, H);
     g.fillStyle = a.col; g.fillRect(0, STATUS, W, 90);
-    g.fillStyle = '#f6ecd2'; g.font = '600 36px Inter, system-ui, sans-serif'; fillType(g, a.name, 28, STATUS + 60);
+    g.fillStyle = '#f6ecd2'; g.font = `600 36px ${FONT.ui}`; fillType(g, a.name, 28, STATUS + 60); // r13-fonts
     g.textAlign = 'center';
     // a sad little cloud with a cross
     g.fillStyle = '#c8bca4';
@@ -471,11 +472,11 @@ export class Phone {
     g.beginPath(); g.roundRect(W / 2 - 92, 396, 190, 46, 23); g.fill();
     g.strokeStyle = '#8a3a2a'; g.lineWidth = 9; g.lineCap = 'round';
     g.beginPath(); g.moveTo(W / 2 - 16, 360); g.lineTo(W / 2 + 34, 410); g.moveTo(W / 2 + 34, 360); g.lineTo(W / 2 - 16, 410); g.stroke();
-    g.fillStyle = BOOG.ink; g.font = '600 40px Inter, system-ui, sans-serif';
+    g.fillStyle = BOOG.ink; g.font = `600 40px ${FONT.ui}`; // r13-fonts
     fillType(g, 'Pas de connexion', W / 2, 540);
-    g.font = '400 30px Inter, system-ui, sans-serif'; g.fillStyle = '#5a4a3a';
+    g.font = `400 30px ${FONT.ui}`; g.fillStyle = '#5a4a3a'; // r13-fonts
     fillType(g, 'No connection', W / 2, 584);
-    g.font = '400 24px Inter, system-ui, sans-serif'; g.fillStyle = '#7a6a56';
+    g.font = `400 24px ${FONT.ui}`; g.fillStyle = '#7a6a56'; // r13-fonts
     const extra: Partial<Record<AppId, string[]>> = {
       messages: ['Dernière synchro: 3 sept.', '1 nouveau message (impossible à charger)', 'De: Pépère'],
       web: ['Vérifiez votre connexion', 'Check your connection.'],
@@ -484,7 +485,7 @@ export class Phone {
       mail: ['Boîte de réception: 0', 'Envoi en attente: 1'],
     };
     (extra[app] ?? []).forEach((l, i) => fillType(g, l, W / 2, 660 + i * 36));
-    g.font = '500 28px Inter, system-ui, sans-serif'; // r8-story: the hint at 28 canvas px (about 11 CSS px at 768p)
+    g.font = `500 28px ${FONT.ui}`; // r8-story: the hint at 28 canvas px (about 11 CSS px at 768p) // r13-fonts
     fillType(g, 'clic droit · retour', W / 2, H - 50);
     g.textAlign = 'left';
   }
@@ -505,12 +506,12 @@ export class Phone {
     const bob = -Math.abs(Math.sin(t * 5)) * 16 * Math.max(0, 1 - t / 2.5);
     const size = 340;
     g.drawImage(boogSprite({ pose, mouth: t < 1.4 ? 2 : 1, phase: ph }), (W - size) / 2, 268 + bob, size, size);
-    g.font = '600 96px Inter, system-ui, sans-serif';
+    g.font = `600 96px ${FONT.ui}`; // r13-fonts
     paintBoogleWordmark(g, (W - boogleWordmarkWidth(96)) / 2, 170, 96); // r11-fonts
     g.textAlign = 'center'; g.fillStyle = BOOG.ink;
-    g.font = '600 40px Inter, system-ui, sans-serif'; fillType(g, 'M A P S', W / 2, 226);
-    g.font = '500 30px Inter, system-ui, sans-serif'; fillType(g, 'Bonjour, friend!', W / 2, 660);
-    g.font = '400 24px Inter, system-ui, sans-serif'; g.fillStyle = 'rgba(58,36,20,0.75)';
+    g.font = `600 40px ${FONT.ui}`; fillType(g, 'M A P S', W / 2, 226); // r13-fonts
+    g.font = `500 30px ${FONT.ui}`; fillType(g, 'Bonjour, friend!', W / 2, 660); // r13-fonts
+    g.font = `400 24px ${FONT.ui}`; g.fillStyle = 'rgba(58,36,20,0.75)'; // r13-fonts
     fillType(g, 'cartes hors ligne prêtes · offline maps ready', W / 2, 700);
     g.textAlign = 'left';
   }
@@ -521,8 +522,8 @@ export class Phone {
     const y = STATUS + 14 - (1 - k) * 160;
     g.fillStyle = 'rgba(246,236,210,0.97)'; g.beginPath(); g.roundRect(14, y, W - 28, 132, 26); g.fill();
     paintBoogleIcon(g, 30, y + 22, 88);
-    g.fillStyle = BOOG.ink; g.font = '600 28px Inter, system-ui, sans-serif'; fillType(g, n.title, 136, y + 50);
-    g.font = '400 24px Inter, system-ui, sans-serif'; g.fillStyle = '#4a3a2a';
+    g.fillStyle = BOOG.ink; g.font = `600 28px ${FONT.ui}`; fillType(g, n.title, 136, y + 50); // r13-fonts
+    g.font = `400 24px ${FONT.ui}`; g.fillStyle = '#4a3a2a'; // r13-fonts
     fillType(g, n.text.length > 32 ? n.text.slice(0, 31) + '…' : n.text, 136, y + 92);
   }
 

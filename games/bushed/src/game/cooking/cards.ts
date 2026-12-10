@@ -9,6 +9,7 @@ import { Mesher, V, lathe, boxAt, box } from '../../places/kit';
 import { ensureCookMats } from './cookware';
 import { RECIPES, GRADE_STARS, type Recipe, type Grade } from './recipes';
 import { fillType, measureType } from '../../ui/typeset'; // r12-fonts: real type
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 const CW = 480, CH = 300;
 
@@ -43,11 +44,11 @@ export function paintCard(r: Recipe, st: CardState, c?: HTMLCanvasElement): HTML
   if (!st.unlocked) {
     g.strokeStyle = blue; g.lineWidth = 1;
     for (let y = 60; y < CH - 10; y += 22) { g.beginPath(); g.moveTo(10, y); g.lineTo(CW - 10, y); g.stroke(); }
-    g.fillStyle = ink; g.font = '600 30px "Source Serif 4", Georgia, serif'; g.textAlign = 'center'; // r12-fonts
+    g.fillStyle = ink; g.font = `600 30px ${FONT.head}`; g.textAlign = 'center'; // r13-fonts
     fillType(g, '?', CW / 2, 130);
-    g.font = '600 24px Caveat, cursive';
+    g.font = `600 24px ${FONT.hand}`; // r13-fonts
     fillType(g, 'A blank card in the box...', CW / 2, 175);
-    g.font = '600 20px Caveat, cursive';
+    g.font = `600 20px ${FONT.hand}`; // r13-fonts
     g.fillStyle = '#4a3a2a';
     if (r.hint) {
       // a cryptid card: where to look for it
@@ -67,18 +68,18 @@ export function paintCard(r: Recipe, st: CardState, c?: HTMLCanvasElement): HTML
   g.strokeStyle = blue; g.lineWidth = 1;
   for (let y = 70; y < CH - 6; y += 19) { g.beginPath(); g.moveTo(8, y); g.lineTo(CW - 8, y); g.stroke(); }
   // title, who gave it, stars
-  g.fillStyle = ink; g.font = '600 25px "Source Serif 4", Georgia, serif'; // r12-fonts
+  g.fillStyle = ink; g.font = `600 25px ${FONT.head}`; // r13-fonts
   fillType(g, r.name, 16, 36);
-  g.font = '600 18px Caveat, cursive'; g.fillStyle = '#5a4a3a';
+  g.font = `600 18px ${FONT.hand}`; g.fillStyle = '#5a4a3a'; // r13-fonts
   const giver = st.from ?? r.from;
   const fromTxt = /^(Ray's card|a card|what you)/.test(giver) ? giver : `from ${giver}`;
   const fromW = measureType(g, fromTxt);
   fillType(g, fromTxt, CW - 16 - fromW, 18);
   const stars = st.best ? GRADE_STARS[st.best] : -1;
   for (let i = 0; i < 3; i++) star(g, CW - 70 + i * 20, 36, 7, i < stars ? '#c88a1c' : 'rgba(80,70,60,0.3)');
-  if (st.pinned) { g.fillStyle = red; g.font = '700 12px Inter, sans-serif'; fillType(g, 'PINNED', CW - 150, 40); } // r12-fonts
+  if (st.pinned) { g.fillStyle = red; g.font = `700 12px ${FONT.ui}`; fillType(g, 'PINNED', CW - 150, 40); } // r13-fonts
   // ingredients (left), steps (right)
-  g.font = '600 18px Caveat, cursive'; g.fillStyle = ink;
+  g.font = `600 18px ${FONT.hand}`; g.fillStyle = ink; // r13-fonts
   let y = 66;
   for (const line of r.ingredients) {
     for (const ln of wrap(g, line, 150)) { fillType(g, ln, 14, y); y += 19; }
@@ -94,13 +95,13 @@ export function paintCard(r: Recipe, st: CardState, c?: HTMLCanvasElement): HTML
     for (const ln of lines) { fillType(g, ln, 198, y); y += 19; }
   });
   // what it does for you
-  g.font = '600 17px Caveat, cursive'; g.fillStyle = '#6a3a28';
+  g.font = `600 17px ${FONT.hand}`; g.fillStyle = '#6a3a28'; // r13-fonts
   const b = r.buff;
   const bits = [b.warm ? 'keeps the cold out' : '', b.hearty ? 'puts back your strength' : '', b.alert ? 'wakes you up' : '', b.sweet ? 'a sugar glow' : '', b.uncanny ? 'an uncanny calm' : ''].filter(Boolean);
   fillType(g, `${bits.join(', ')} (${b.hours} h)`, 14, CH - 12);
   if (r.loved) {
     // the cryptid cards: who goes mad for it, in red pencil up the margin
-    g.save(); g.font = '600 18px Caveat, cursive'; g.fillStyle = red;
+    g.save(); g.font = `600 18px ${FONT.hand}`; g.fillStyle = red; // r13-fonts
     fillType(g, `Loved by: ${r.loved}`, 14, CH - 33);
     g.restore();
   }
@@ -137,7 +138,7 @@ export class CardMesh {
   key = '';
   constructor(w: number) {
     this.canvas.width = CW; this.canvas.height = CH;
-    this.tex = canvasTex(this.canvas, { nearest: false });
+    this.tex = canvasTex(this.canvas, { nearest: true }); // r13-fonts: pixel type stays crisp up close
     const h = w * CH / CW;
     const geo = new THREE.PlaneGeometry(w, h, 6, 4);
     const p = geo.attributes.position as THREE.BufferAttribute;

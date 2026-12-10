@@ -19,6 +19,7 @@ import type { CreatureCtx } from '../../creatures/types';
 import { puffs } from '../../gfx/particles';
 import { homeInstalled } from '../../world/power/api';
 import { cue, type Hum } from './sfx';
+import { input } from '../../core/input'; // r13-opening: the real generator's cord pulls
 
 // ---------------------------------------------------------------------------------------------- the cabin's frame
 const _m = new THREE.Matrix4();
@@ -422,6 +423,9 @@ export interface PowerRig {
   /** drained (the night's sabotage) and refilled (Gérard's can) */
   drain(): void;
   refill(): void;
+  /** cord pulls so far (that didn't catch), and a start that doesn't wait for the cord (the night decides) */
+  pulls(): number;
+  forceStart(): void;
   /** the generator's object for the pour (a drop target), the panel's for the camera */
   genObj(): THREE.Object3D;
   breakerObj(): THREE.Object3D | null;
@@ -447,6 +451,7 @@ export function powerRig(g: Game): PowerRig {
   const panel = new THREE.Group();
   panel.name = 'r13_standin_breaker';
   let main = false, grid = true, gen = false, fuel = 1, k = 0, flickT = 0, tt = 0, upT = -1;
+  let standPulls = 0;
   const starters: (() => void)[] = [];
   let hum: Hum | null = null, genHum: Hum | null = null;
   const lamps: THREE.Light[] = [];
@@ -478,17 +483,16 @@ export function powerRig(g: Game): PowerRig {
     standInGen.position.copy(cabinGround(g, 15.9, -1.75));
     standInGen.rotation.y = cabinYaw(g);
     put(g, standInGen);
-    let pulls = 0;
     registerInteractable(standInGen, {
       kind: 'custom', reach: 2.2,
       label: () => (gen ? 'Generator (running)' : fuel <= 0 ? 'Check the generator' : 'Pull the cord'),
       use: () => {
         if (gen) return;
         if (fuel <= 0) { g.events.emit('r13_gen_dry'); return; }
-        pulls++;
+        standPulls++;
         g.sound('grunt_effort', undefined, 0.5);
-        if (pulls >= 3) { g.sound('chainsaw_start', standInGen.position, 0.9, 0.7); setTimeout(() => startGen(), 900); }
-        else { g.sound('veh_crank_fail', standInGen.position, 0.8, 1.5); g.events.emit('r13_gen_pull', { n: pulls }); }
+        if (standPulls >= 3) { g.sound('chainsaw_start', standInGen.position, 0.9, 0.7); setTimeout(() => startGen(), 900); }
+        else { g.sound('veh_crank_fail', standInGen.position, 0.8, 1.5); g.events.emit('r13_gen_pull', { n: standPulls }); }
       },
     });
     for (const l of g.cabin?.lights ?? []) if (LAMP_NAMES.has(l.name)) lamps.push(l);
@@ -509,10 +513,24 @@ export function powerRig(g: Game): PowerRig {
     if (main) upT = 0;
     for (const f of starters) f();
   };
+  // the real generator (NIGHT's GenShed) has its own cord: a pull is E / the mouse held and let go beside it; the night
+  // hears each one that doesn't catch (r13_gen_pull, as the stand-in emits)
+  let cordHeld = false, realPulls = 0;
+  const cordWatch = () => {
+    const held = input.held('KeyE') || input.held('Mouse0');
+    if (cordHeld && !held && !H.generator.running && g.mode === 'walk') {
+      const gp = H.generator.pos;
+      if (Math.hypot(g.player.pos.x - gp.x, g.player.pos.z - gp.z) < 2.8) {
+        realPulls++;
+        setTimeout(() => { if (!H.generator.running) g.events.emit('r13_gen_pull', { n: realPulls }); }, 700);
+      }
+    }
+    cordHeld = held;
+  };
   // the stand-in lights: the cabin's own lamp level follows, and a multiplier on top does the flicker
   const tick = (dt: number) => {
     syncGen();
-    if (homeInstalled()) return;
+    if (homeInstalled()) { cordWatch(); return; }
     tt += dt;
     const want = main && (grid || gen) ? 1 : 0;
     if (upT >= 0) {
@@ -545,11 +563,20 @@ export function powerRig(g: Game): PowerRig {
     genPos: () => (homeInstalled() ? H.generator.pos.clone() : standInGen.getWorldPosition(new THREE.Vector3())),
     genRunning: () => (homeInstalled() ? H.generator.running : gen),
     onGenStart: (fn) => { H.generator.onStart(fn); starters.push(fn); },
-    drain: () => { if (homeInstalled()) H.generator.sabotage('fuel'); else fuel = 0; },
+    drain: () => {
+      if (!homeInstalled()) { fuel = 0; return; }
+      H.generator.sabotage('fuel');
+      // and his can in the shed is empty too (kicked over, the cap gone): the facade has no can yet, so through the
+      // home's console handle when it is there (NIGHT: window.__home.gen.can, tankfuls)
+      const shed = (window as unknown as { __home?: { gen?: { can?: number } } }).__home?.gen;
+      if (shed && typeof shed.can === 'number') shed.can = 0;
+    },
     refill: () => { if (homeInstalled()) { H.generator.repair?.('fuel'); H.generator.fuel = Math.max(H.generator.fuel, 0.8); } else fuel = 1; },
     genObj: () => genHit,
     breakerObj: () => (homeInstalled() ? H.breaker ?? null : panel),
     level: () => (homeInstalled() ? (H.power.on ? 1 : 0) : k),
+    pulls: () => (homeInstalled() ? realPulls : standPulls),
+    forceStart: () => { if (homeInstalled()) H.generator.start?.(); else startGen(); },
     dispose: () => {
       const i = g.lateUpdaters.indexOf(tick);
       if (i >= 0) g.lateUpdaters.splice(i, 1);

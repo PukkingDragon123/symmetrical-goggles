@@ -3,7 +3,8 @@
 // post wicket, and the letters he left in his cubbyhole for after. Ray writes in Caveat; Délima, his grandmother,
 // in the old copperplate (IM Fell); notaries and companies in type; kids and Finns as they can.
 import type { Block } from '../../ui/paper';
-import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 type Sketch = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => void;
 const sk = (h: number, draw: Sketch): Block => ({ t: 'sketch', h, draw });
@@ -15,7 +16,7 @@ const lineMap: Sketch = (g, x, y, w, h) => {
   g.strokeStyle = '#2a2a3a'; g.fillStyle = '#2a2a3a'; g.lineWidth = 2;
   // the lake
   g.beginPath(); g.ellipse(x + w * 0.78, y + h * 0.68, w * 0.2, h * 0.24, -0.4, 0, 7); g.stroke();
-  g.font = '15px Caveat, serif'; fillType(g, 'lake', x + w * 0.72, y + h * 0.72);
+  g.font = `15px ${FONT.hand}`; fillType(g, 'lake', x + w * 0.72, y + h * 0.72); // r13-fonts
   // cabin and trail
   g.strokeRect(x + w * 0.06, y + h * 0.82, 12, 10); fillType(g, 'cabin', x + w * 0.02, y + h * 0.98);
   g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x + w * 0.1, y + h * 0.82); g.quadraticCurveTo(x + w * 0.3, y + h * 0.72, x + w * 0.55, y + h * 0.7); g.stroke();
@@ -46,7 +47,7 @@ const camPhoto: Sketch = (g, x, y, w, h) => {
   g.lineWidth = 3; g.beginPath(); g.moveTo(mx, my + 7); g.lineTo(mx, my + 34); g.lineTo(mx - 7, my + 56); g.moveTo(mx, my + 34); g.lineTo(mx + 7, my + 56);
   g.moveTo(mx, my + 14); g.lineTo(mx - 14, my + 26); g.moveTo(mx, my + 14); g.lineTo(mx + 12, my - 2); g.lineTo(mx + 16, my - 10); g.stroke();
   g.beginPath(); g.ellipse(mx - 17, my + 30, 7, 5, 0, 0, 7); g.fill();
-  g.font = '12px SpecialElite, monospace'; fillType(g, 'CAM3  09/14  06:14  3°C', x + 14, y + h - 10);
+  g.font = `12px ${FONT.type}`; fillType(g, 'CAM3  09/14  06:14  3°C', x + 14, y + h - 10); // r13-fonts
 };
 
 /** Jojo's drawing of the Kettle (the teakettler), in pencil crayon */
@@ -65,7 +66,7 @@ const jojoDraw: Sketch = (g, x, y, w, h) => {
   g.beginPath(); g.arc(kx, ky, 8, 0, 7); g.stroke();
   g.beginPath(); g.moveTo(kx, ky + 8); g.lineTo(kx, ky + 36); g.lineTo(kx - 8, ky + 56); g.moveTo(kx, ky + 36); g.lineTo(kx + 8, ky + 56); g.moveTo(kx, ky + 16); g.lineTo(kx + 18, ky + 18); g.stroke();
   g.strokeRect(kx + 18, ky + 12, 9, 10);
-  g.font = '16px PatrickHand, sans-serif'; g.fillStyle = '#2a2a3a'; fillType(g, 'ME', kx - 8, ky + 72); fillType(g, 'THE KETTEL', cx - 30, cy + 76);
+  g.font = `16px ${FONT.hand}`; g.fillStyle = '#2a2a3a'; fillType(g, 'ME', kx - 8, ky + 72); fillType(g, 'THE KETTEL', cx - 30, cy + 76); // r13-fonts
 };
 
 /** a ledger page in two hands: the storekeeper's columns and the old man's initials */
@@ -79,9 +80,9 @@ const tabPage: Sketch = (g, x, y, w, h) => {
   g.beginPath(); g.moveTo(x + w * 0.24, y); g.lineTo(x + w * 0.24, y + h); g.moveTo(x + w * 0.8, y); g.lineTo(x + w * 0.8, y + h); g.stroke();
   rows.forEach(([d, what, sig], i) => {
     const yy = y + 14 + i * (h - 16) / rows.length;
-    g.fillStyle = '#2a2b33'; g.font = '13px PatrickHand, sans-serif';
+    g.fillStyle = '#2a2b33'; g.font = `13px ${FONT.hand}`; // r13-fonts
     fillType(g, d, x + 2, yy); fillType(g, what, x + w * 0.27, yy);
-    if (sig) { g.fillStyle = i < 2 ? '#1d2433' : '#283a5a'; g.font = `${15 + (i % 2)}px Caveat, serif`; fillType(g, sig, x + w * 0.83 + (i % 3), yy + 1); }
+    if (sig) { g.fillStyle = i < 2 ? '#1d2433' : '#283a5a'; g.font = `${15 + (i % 2)}px ${FONT.hand}`; fillType(g, sig, x + w * 0.83 + (i % 3), yy + 1); } // r13-fonts
   });
 };
 

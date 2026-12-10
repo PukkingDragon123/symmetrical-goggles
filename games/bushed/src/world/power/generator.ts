@@ -36,6 +36,8 @@ export function shedSpot(): { x: number; z: number; rot: number } {
 { const s = shedSpot(); CLEARINGS.push({ x: s.x, z: s.z, r: SPOTS.shed.r }); }
 
 const W = 2.7, D = 1.9, HF = 2.15, HB = 1.72;
+/** the gauge as he'd say it */
+const tank = (f: number) => (f < 0.02 ? 'empty' : f < 0.2 ? 'nearly empty' : f < 0.4 ? 'a quarter' : f < 0.65 ? 'half' : f < 0.9 ? 'three quarters' : 'full');
 
 export class GenShed implements Generator {
   fuel = 0.4;
@@ -73,6 +75,8 @@ export class GenShed implements Generator {
   private pouring = 0;
   private gauge: THREE.Object3D | null = null;
   private engine: THREE.Object3D | null = null;
+  get obj(): THREE.Object3D | null { return this.engine; }
+  get shed(): THREE.Object3D | null { return this.group; }
 
   constructor(private g: Game) {}
 
@@ -94,7 +98,7 @@ export class GenShed implements Generator {
   }
 
   /** start at once (no minigame) */
-  start(): void { if (!this.running) this.caught(true); }
+  start(): void { if (this.running) return; if (!this.sabotaged.has('choke')) this.choke = false; this.caught(true); }
 
   stop(why = 'stopped'): void {
     if (!this.running) return;
@@ -185,7 +189,12 @@ export class GenShed implements Generator {
       this.fuel = Math.max(0, this.fuel - dt * this.fuelRate * (0.6 + 0.4 * this.out));
       if (this.fuel <= 0) this.dying('fuel', 1.6);
       // choke left on once it's warm (or jammed): it hunts, smokes black and floods
-      if (this.choke && this.runT > 4) { this.flooded = Math.min(1, this.flooded + dt / (this.sabotaged.has('choke') ? 5 : 14)); if (this.flooded >= 1) this.dying('flooded', 1.4); }
+      if (this.choke && this.runT > 4) {
+        const f0 = this.flooded;
+        this.flooded = Math.min(1, this.flooded + dt / (this.sabotaged.has('choke') ? 5 : 14));
+        if (f0 < 0.4 && this.flooded >= 0.4) think(this.sabotaged.has('choke') ? 'It\'s hunting and the choke won\'t open. Jammed.' : 'It\'s hunting. Ease the choke off.', 2.6);
+        if (this.flooded >= 1) this.dying('flooded', 1.4);
+      }
       const hunt = this.choke ? 0.12 * Math.sin(this.runT * 2.7) * Math.sin(this.runT * 0.9) : 0;
       let rpm = Math.min(1, this.runT / 1.2) * (1 + hunt + 0.015 * Math.sin(this.runT * 23));
       if (this.dieT >= 0) {
@@ -222,7 +231,7 @@ export class GenShed implements Generator {
       const d = Math.min(this.can, Math.min(1 - this.fuel, dt * 0.25));
       this.fuel += d; this.can -= d;
       if (this.fuel >= 0.999 || this.can <= 0) this.pouring = 0;
-      if (this.pouring <= 0) { if (this.fuel > 0.01) this.sabotaged.delete('fuel'); think(this.can <= 0 ? 'The can\'s empty.' : 'Tank\'s full.', 2); }
+      if (this.pouring <= 0) { if (this.fuel > 0.01) this.sabotaged.delete('fuel'); think(this.fuel >= 0.99 ? 'Tank\'s full.' : this.can <= 0 ? 'The can\'s empty.' : `That'll do. Tank ${tank(this.fuel)}.`, 2); }
     }
     void g;
   }
@@ -359,7 +368,7 @@ export class GenShed implements Generator {
       this.gauge = needle;
       registerInteractable(m, {
         kind: 'custom', reach: 2.2,
-        label: () => (this.running ? 'Stop the engine' : this.pullCool > 0 || this.pullT >= 0 ? '' : 'Pull the cord (hold, let go)'),
+        label: () => (this.running ? `Stop the engine · tank ${tank(this.fuel)}` : this.pullCool > 0 || this.pullT >= 0 ? '' : `Pull the cord (hold, let go) · tank ${tank(this.fuel)}`),
         use: () => {
           if (this.running) { this.g.sound('flashlight_click', this.pos, 0.8, 0.6); this.stop('stopped'); return; }
           if (this.pullT < 0 && this.pullCool <= 0) this.pullT = 0;

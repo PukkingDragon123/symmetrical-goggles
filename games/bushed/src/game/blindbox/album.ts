@@ -5,7 +5,8 @@
 // Album sheets: public/assets/textures/toys/album_<series>.png, one row of cells (CELL px each) in series order, rendered
 // from the figures (tools/blender/toys/critters/album_sheet.py).
 import type { Block } from '../../ui/paper';
-import { familyStack } from '../../ui/typeset';
+import { fillType, measureType } from '../../ui/typeset'; // r13-fonts: pixel type
+import { FONT } from '../../ui/type'; // r13-fonts
 import type { Rarity } from './series';
 
 export interface AlbumEntry { id: string; name: string; rarity: Rarity; weight: number }
@@ -71,8 +72,8 @@ export function albumBlocks(s: AlbumSpec): Block[] {
   const done = owned === total;
   const cols = 5, rows = Math.ceil(total / cols);
   const tot = s.entries.reduce((a, e) => a + e.weight, 0);
-  const ui = (w: number, px: number) => `${w} ${px}px ${familyStack('Inter')}`;
-  const type = (w: number, px: number) => `${w} ${px}px ${familyStack('Courier Prime')}`;
+  const ui = (w: number, px: number) => `${w} ${px}px ${FONT.ui}`; // r13-fonts
+  const type = (w: number, px: number) => `${w} ${px}px ${FONT.type}`; // r13-fonts
   const bar = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) => {
     g.save();
     g.strokeStyle = 'rgba(35,38,47,0.55)'; g.lineWidth = 1;
@@ -105,38 +106,38 @@ export function albumBlocks(s: AlbumSpec): Block[] {
       if (secretHidden || (!n && !pic)) {
         g.fillStyle = 'rgba(46,44,52,0.55)';
         g.font = ui(700, 26); g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText('?', cx + cw / 2, cy + 5 + ih / 2);
+        fillType(g, '?', cx + cw / 2, cy + 5 + ih / 2); // r13-fonts
       }
       // the number, the rarity dot, the name, doubles
       g.textBaseline = 'alphabetic';
       g.textAlign = 'left'; g.fillStyle = INK; g.font = type(700, 8.5);
-      g.fillText(String(i + 1).padStart(2, '0'), cx + 5, cy + 12);
+      fillType(g, String(i + 1).padStart(2, '0'), cx + 5, cy + 12); // r13-fonts
       g.fillStyle = RAR[e.rarity][0];
       g.beginPath(); g.arc(cx + cw - 8, cy + 9, 3, 0, Math.PI * 2); g.fill();
       g.textAlign = 'center'; g.fillStyle = n ? INK : 'rgba(35,38,47,0.5)';
       let label = n ? e.name : secretHidden ? '? ? ?' : e.name;
       g.font = ui(600, 8.6);
-      while (g.measureText(label).width > cw - 6 && label.length > 3) label = label.slice(0, -2) + '…';
-      g.fillText(label, cx + cw / 2, cy + ch - 15);
+      while (measureType(g, label) > cw - 6 && label.length > 3) label = label.slice(0, -2) + '…'; // r13-fonts
+      fillType(g, label, cx + cw / 2, cy + ch - 15); // r13-fonts
       g.fillStyle = 'rgba(35,38,47,0.6)';
       // r12-toys2: fit the card ('Uncommon · 1 in 10' ran into its neighbour): smaller, then the odds alone (the dot keeps the rarity)
       const odds = `1 in ${Math.round(tot / e.weight)}`;
       let cap = `${RAR[e.rarity][1]} · ${odds}`;
       g.font = ui(500, 7.2);
-      if (g.measureText(cap).width > cw - 4) g.font = ui(500, 6.3);
-      if (g.measureText(cap).width > cw - 4) { cap = odds; g.font = ui(500, 7.2); }
-      g.fillText(cap, cx + cw / 2, cy + ch - 6);
+      if (measureType(g, cap) > cw - 4) g.font = ui(500, 6.3); // r13-fonts
+      if (measureType(g, cap) > cw - 4) { cap = odds; g.font = ui(500, 7.2); } // r13-fonts
+      fillType(g, cap, cx + cw / 2, cy + ch - 6); // r13-fonts
       if (n > 1) {
         g.fillStyle = '#7a3e2a'; g.font = ui(700, 9); g.textAlign = 'right';
-        g.fillText(`×${n}`, cx + cw - 5, cy + ih + 2);
+        fillType(g, `×${n}`, cx + cw - 5, cy + ih + 2); // r13-fonts
       }
     });
     if (done) { // a rubber stamp across the page
       g.translate(x + w * 0.5, y + h * 0.5); g.rotate(-0.18);
       g.strokeStyle = 'rgba(150,62,44,0.72)'; g.lineWidth = 3; g.fillStyle = 'rgba(150,62,44,0.72)';
       g.font = ui(800, 22); g.textAlign = 'center'; g.textBaseline = 'middle';
-      const tw = g.measureText('COMPLETE SET').width + 24;
-      g.strokeRect(-tw / 2, -18, tw, 36); g.fillText('COMPLETE SET', 0, 1);
+      const tw = measureType(g, 'COMPLETE SET') + 24; // r13-fonts
+      g.strokeRect(-tw / 2, -18, tw, 36); fillType(g, 'COMPLETE SET', 0, 1); // r13-fonts
     }
     g.restore();
   };

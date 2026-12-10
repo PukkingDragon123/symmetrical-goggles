@@ -1,9 +1,10 @@
 // Pixel buffers for the Book of Cryptids: every page, plate, icon and texture of the book is painted texel by
-// texel into a Pix (an RGBA buffer), from palette ramps with ordered dithering. r12-fonts: the words are no longer
-// rasterised into the buffer. Pix.text() records them, and toCanvas(c, k) draws the buffer k times larger (smooth)
-// with the words set on top in Source Serif 4 (OFL), antialiased and kerned at full resolution.
+// texel into a Pix (an RGBA buffer), from palette ramps with ordered dithering. Pix.text() records the words, and
+// toCanvas(c, k) draws the buffer k times larger with the words set on top. r13-fonts: the words are high-res pixel
+// type on the page's texel grid (one font pixel = a whole number of texels; src/ui/typeset.ts): Pixel Operator for
+// the text, Jacquard 24 (blackletter) for titles, Jersey 25 for titles in capitals.
 import { hash2 } from '../../core/rng';
-import { familyStack } from '../typeset'; // r12-fonts
+import { typeText, typeWidth, type PixKey, type TypeFace } from '../typeset'; // r13-fonts
 
 export type RGB = [number, number, number];
 
@@ -41,18 +42,24 @@ export interface TextOpts {
   over?: RGB;
 }
 
-const scratch = typeof document !== 'undefined' ? document.createElement('canvas') : null;
-const sctx = scratch?.getContext('2d', { willReadFrequently: true }) ?? null;
-// r12-fonts: the book's face. 16: the text (Source Serif 4 medium, caps ~11 texels like the old Alagard); 32 / 64: titles
-const font = (size: number) => `${size >= 32 ? 650 : 500} ${(size * 1.02).toFixed(2)}px ${familyStack('Source Serif 4')}`;
+// r13-fonts: the book's faces. 16: the text (Pixel Operator, caps 9 texels); 32: a title (Jacquard 24, caps 25); 64:
+// the same at two texels a font pixel. Words in capitals take Jersey 25 (blackletter capitals do not read).
+const CAPS = (s: string) => /[A-Z]{2}/.test(s) && !/[a-z]/.test(s);
+function bookFace(size: number, s = ''): { face: TypeFace; pf: PixKey; k: number } {
+  if (size >= 24) {
+    const k = size >= 48 ? Math.max(2, Math.round(size / 32)) : 1;
+    return CAPS(s) ? { face: 'big', pf: 'j25', k } : { face: 'title', pf: 'jq24', k };
+  }
+  return { face: 'ui', pf: 'po', k: Math.max(1, Math.round(size / 16)) };
+}
 /** a recorded line of type (drawn by toCanvas) */
-export interface TextOp { s: string; x: number; y: number; size: number; /* em in texels (16 / 32 / 64, or scaled) */ col: RGB; align: 'left' | 'center' | 'right'; fade: number; wet: boolean; under?: RGB; w: number; clip?: number; alpha?: number }
+export interface TextOp { s: string; x: number; y: number; size: number; /* em in texels (16 / 32 / 64) */ col: RGB; align: 'left' | 'center' | 'right'; fade: number; wet: boolean; under?: RGB; w: number; clip?: number; alpha?: number; /** r13-fonts: a pasted buffer's scale (texels per font pixel x this) */ mul?: number }
 
-/** width of a string in pixels at a size */
+/** width of a string in texels at a size */
 export function textWidth(s: string, size = 16): number {
-  if (!sctx) return s.length * size * 0.5;
-  sctx.font = font(size);
-  return Math.ceil(sctx.measureText(s).width);
+  if (typeof document === 'undefined') return s.length * size * 0.5;
+  const f = bookFace(size, s);
+  return Math.ceil(typeWidth(s, f.face, 0, 0, { pf: f.pf, k: f.k }));
 }
 
 /** greedy word wrap to a pixel width ('\n' forces a break) */
@@ -69,31 +76,6 @@ export function wrap(s: string, size: number, maxW: number): string[] {
   return out;
 }
 
-/** a cache of thresholded glyph runs: text|size -> 1-bit mask */
-const runCache = new Map<string, { w: number; h: number; asc: number; m: Uint8Array }>();
-function run(s0: string, size: number) {
-  const s = s0;
-  const key = size + '|' + s;
-  let r = runCache.get(key);
-  if (r) return r;
-  const w = Math.max(1, textWidth(s, size) + 4), h = Math.ceil(size * 1.4), asc = Math.ceil(size * 1.0);
-  const m = new Uint8Array(w * h);
-  if (sctx && scratch) {
-    if (scratch.width < w || scratch.height < h) { scratch.width = Math.max(scratch.width, w); scratch.height = Math.max(scratch.height, h); }
-    sctx.clearRect(0, 0, scratch.width, scratch.height);
-    sctx.font = font(size);
-    sctx.textBaseline = 'alphabetic';
-    sctx.fillStyle = '#fff';
-    sctx.fillText(s, 1, asc);
-    const d = sctx.getImageData(0, 0, w, h).data;
-    for (let i = 0; i < w * h; i++) m[i] = d[i * 4 + 3] > 120 ? 1 : 0;
-  }
-  r = { w, h, asc, m };
-  if (runCache.size > 4000) runCache.clear();
-  runCache.set(key, r);
-  return r;
-}
-
 export class Pix {
   readonly w: number;
   readonly h: number;
@@ -102,7 +84,7 @@ export class Pix {
     this.w = w; this.h = h;
     this.d = data ?? new Uint8ClampedArray(w * h * 4);
   }
-  /** r12-fonts: the words on this buffer, set at toCanvas time */
+  /** the words on this buffer, set at toCanvas time */
   texts: TextOp[] = [];
   static fromCanvas(c: HTMLCanvasElement): Pix {
     const g = c.getContext('2d', { willReadFrequently: true })!;
@@ -181,7 +163,7 @@ export class Pix {
       if (o.mask && !o.mask(sx, sy)) continue;
       this.set(x + i, y + j, [src.d[so], src.d[so + 1], src.d[so + 2]], o.blend ? a : 255);
     }
-    for (const t of src.texts) this.texts.push({ ...t, x: x + t.x * s, y: y + t.y * s, size: t.size * s, w: t.w * s }); // r12-fonts: its words come along
+    for (const t of src.texts) this.texts.push({ ...t, x: x + t.x * s, y: y + t.y * s, mul: (t.mul ?? 1) * s, w: t.w * s }); // r13-fonts: its words come along, at the paste's scale
   }
 
   /** a line of type with its baseline at y (recorded; drawn by toCanvas); returns the advance width */
@@ -189,12 +171,12 @@ export class Pix {
     const size = o.size ?? 16;
     const col = typeof o.color === 'string' ? hex(o.color) : o.color ?? hex('#231a14');
     const w = textWidth(s, size);
-    void run;
     this.texts.push({ s, x, y, size, col, align: o.align ?? 'left', fade: o.fade ?? 0, wet: !!o.wet, under: o.under, w, clip: o.reveal });
     return w;
   }
   toImageData(): ImageData { return new ImageData(new Uint8ClampedArray(this.d), this.w, this.h); }
-  /** r12-fonts: the buffer k times larger (smooth) with its words set on top; k = 1 and no words: the buffer as is */
+  /** the buffer k times larger (smooth) with its words set on top in pixel type (r13-fonts); k = 1 and no words: the
+   *  buffer as is */
   toCanvas(c?: HTMLCanvasElement, k = this.texts.length ? 3 : 1): HTMLCanvasElement {
     const cv = c ?? document.createElement('canvas');
     const W = Math.round(this.w * k), H = Math.round(this.h * k);
@@ -232,20 +214,19 @@ export function outline(p: Pix, o: { color?: RGB; selective?: number; diagonal?:
   }
 }
 
-/** r12-fonts: set recorded lines of type on a canvas k times the buffer's size */
+/** set recorded lines of type on a canvas k times the buffer's size (r13-fonts: pixel type on the texel grid, hard
+ *  pixels; `under` is a one-font-pixel drop, the fade a lighter ink) */
 export function drawTexts(g: CanvasRenderingContext2D, texts: TextOp[], k: number): void {
-  const css = (c: RGB, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  const css = (c: RGB) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
   for (const t of texts) {
     g.save();
     g.setTransform(k, 0, 0, k, 0, 0);
-    g.font = font(t.size); g.textBaseline = 'alphabetic'; g.textAlign = t.align;
-    (g as CanvasRenderingContext2D & { fontKerning?: string }).fontKerning = 'normal';
-    if (t.clip !== undefined) { g.beginPath(); g.rect(-1e4, -1e4, t.clip + 1e4, 2e4); g.clip(); }
-    const a = (t.alpha ?? 1) * (1 - t.fade * 0.45);
-    if (t.under) { g.fillStyle = css(t.under, a); g.fillText(t.s, t.x, t.y + Math.max(0.6, t.size / 24)); }
-    if (t.wet) { g.fillStyle = css(shade(t.col, 0.75), a * 0.5); g.fillText(t.s, t.x + 0.25, t.y + 0.2); }
-    g.fillStyle = css(t.col, a);
-    g.fillText(t.s, t.x, t.y);
+    if (t.clip !== undefined) { g.beginPath(); g.rect(-1e4, -1e4, Math.round(t.clip) + 1e4, 2e4); g.clip(); }
+    const f = bookFace(t.size, t.s);
+    typeText(g, t.s, Math.round(t.x), Math.round(t.y), {
+      face: f.face, px: { pf: f.pf, k: f.k * (t.mul ?? 1) }, color: css(t.col), align: t.align, alpha: (t.alpha ?? 1) * (1 - t.fade * 0.45),
+      shadow: t.under ? { dx: 0, dy: 1, color: css(t.under) } : undefined,
+    });
     g.restore();
   }
 }

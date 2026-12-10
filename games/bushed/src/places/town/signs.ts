@@ -6,7 +6,8 @@
 // real worn paint of PaintedWood009B wore (sign_wear), porcelain enamel chipped to the steel along its edges as the real
 // chips of PaintedMetal010 are (enamel_chips), grime from SurfaceImperfections003 (sign_grime). The lettering is OFL.
 import { BOOG } from '../../phone/boog';
-import { loadFaces, typeScale, typeText, faceFor } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { loadFaces, typeScale, typeText, faceFor } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 let fontsP: Promise<void> | null = null;
 /** the photo-scanned painted planks the wooden signs are painted on (public/assets/textures/town/boards.jpg) */
@@ -77,7 +78,7 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
   // lettering: drop shade first, then the letter (r12-fonts: real OFL type at its true size, antialiased, kerned; the
   // weather below wears the paint off them like any other paint)
   for (const L of o.lines) {
-    const face = faceFor(L.font ?? 'AlfaSlab'), s = typeScale(face, L.size) * res;
+    const face = faceFor(L.font ?? FONT.sign), s = typeScale(face, L.size) * res; // r13-fonts
     const al = L.align === 'left' || L.align === 'start' ? 'left' : L.align === 'right' || L.align === 'end' ? 'right' : 'center';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     typeText(g, L.text, (L.x ?? o.w / 2) * res, L.y * res, {
@@ -247,8 +248,8 @@ export function paintPlaque(): HTMLCanvasElement {
     w: 512, h: 256, res: 1.5, bg: '#3a2a1c', bg2: '#2a1e14', border: '#c9a24a', borderW: 8, seed: 11, wear: 0.5,
     lines: [
       { text: 'BOOG', size: 86, color: '#e8c060', shade: '#120a04', y: 84 },
-      { text: 'le géant gentil de Grosnez', font: 'IMFell, serif', size: 30, color: '#e8dcc0', y: 150 },
-      { text: 'The Gentle Giant · Est. 1967 · Mind your nose', font: 'IMFell, serif', size: 24, color: '#c8b898', y: 196 },
+      { text: 'le géant gentil de Grosnez', font: FONT.ui, size: 30, color: '#e8dcc0', y: 150 }, // r13-fonts
+      { text: 'The Gentle Giant · Est. 1967 · Mind your nose', font: FONT.ui, size: 24, color: '#c8b898', y: 196 }, // r13-fonts
     ],
   });
 }
@@ -257,11 +258,11 @@ export function paintWelcome(): HTMLCanvasElement {
   return paintSign({
     w: 1024, h: 512, res: 1.5, bg: '#2f5a52', bg2: '#244640', border: '#f0e4c4', borderW: 12, seed: 21, wear: 0.6,
     lines: [
-      { text: 'Bienvenue à · Welcome to', font: 'IMFell, serif', size: 46, color: '#f0e4c4', y: 70 },
+      { text: 'Bienvenue à · Welcome to', font: FONT.ui, size: 46, color: '#f0e4c4', y: 70 }, // r13-fonts
       { text: 'GROSNEZ', size: 150, color: '#f2c652', shade: '#14302a', y: 180, spacing: 6 },
-      { text: 'Pop. 412', font: 'IMFell, serif', size: 50, color: '#f0e4c4', y: 290 },
-      { text: 'Home of BOOG', font: 'Pacifico, cursive', size: 64, color: '#f2c652', shade: '#14302a', y: 380 },
-      { text: 'the Gentle Giant · le géant gentil', font: 'IMFell, serif', size: 36, color: '#f0e4c4', y: 450 },
+      { text: 'Pop. 412', font: FONT.ui, size: 50, color: '#f0e4c4', y: 290 }, // r13-fonts
+      { text: 'Home of BOOG', font: FONT.hand, size: 64, color: '#f2c652', shade: '#14302a', y: 380 }, // r13-fonts
+      { text: 'the Gentle Giant · le géant gentil', font: FONT.ui, size: 36, color: '#f0e4c4', y: 450 }, // r13-fonts
     ],
   });
 }

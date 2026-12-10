@@ -77,12 +77,19 @@ export function arrivalRoad(): ArrivalRoad | null {
   const pts: P2[] = road.pts.map((p) => ({ x: p.x, z: p.z }));
   if (reverse) pts.reverse();
   const length = roadLength(road.id);
-  // the start: a few metres in from the far end, facing down the road
-  const a = pts[0], b = pts[Math.min(pts.length - 1, 1)];
-  const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-  const k = Math.min(0.6, 6 / l);
-  const start = { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k };
-  return { id: road.id, pts, length, reverse, start, heading: Math.atan2(b.x - a.x, b.z - a.z) };
+  const res: ArrivalRoad = { id: road.id, pts, length, reverse, start: pts[0], heading: 0 };
+  // the start: WORLD's SPOTS.introStart when it lies on this road (the far end at the map's edge), else a few metres
+  // in from the road's far end; facing down the road
+  const intro = (SPOTS as unknown as { introStart?: { x: number; z: number } }).introStart;
+  let m = Math.min(6, length * 0.05);
+  if (intro) {
+    const mi = arrivalProgress(res, intro.x, intro.z), on = alongArrival(res, mi).p;
+    if (Math.hypot(on.x - intro.x, on.z - intro.z) < 25) m = Math.min(Math.max(mi, 2), Math.max(2, length - 40));
+  }
+  const s0 = alongArrival(res, m);
+  res.start = s0.p;
+  res.heading = Math.atan2(s0.dir.x, s0.dir.z);
+  return res;
 }
 /** r13-opening: a point `m` metres along the arrival road from its far end (toward the cabin), and the way it runs there */
 export function alongArrival(r: ArrivalRoad, m: number): { p: P2; dir: P2 } {

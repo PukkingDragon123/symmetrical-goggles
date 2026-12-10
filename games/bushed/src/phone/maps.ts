@@ -6,9 +6,10 @@
 //   const arrived = maps.setRoute([{ x, z }, ...], { name: "Pruneau's", arrive: 12 });   // resolves on arrival
 //   maps.say('Turn the key, friend!', { pose: 'point' });                                  // the mascot speaks
 import * as THREE from 'three';
-import { ROADS, SPOTS, WORLD, heightAt, roadInfo } from '../world/layout';
+import { ROADS, SPOTS, WORLD, heightAt, roadInfo, BIGWORLD, edgeDist, CREEK } from '../world/layout'; // r13-world: BIGWORLD, edgeDist, CREEK
 import { boogSprite, paintBoogleWordmark, BOOG, type BoogPose } from './boog';
-import { fillType, measureType, typeText } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType, measureType, typeText } from '../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../ui/type'; // r13-fonts: the pixel font tokens
 
 export interface RouteOpts {
   /** the destination's name (the banner) */
@@ -33,6 +34,7 @@ interface Maneuver { at: number; turn: 'left' | 'right' | 'slight left' | 'sligh
 
 const ROAD_NAMES: Record<string, string> = {
   highway: 'Hwy 11', cabin_road: 'Rang 4 Road', main_street: 'Rue Principale', lake_trail: 'the skid trail', hollow_path: 'the footpath',
+  trapline: 'the trapline', blind_path: 'the footpath', burn_path: 'the footpath', // r13-world
 };
 /** how each road is drawn: trails dashed, graded roads cased, the paved street grey */
 const ROAD_STYLE: Record<string, { cas: string; fill: string; w: number; dash?: number[] }> = {
@@ -163,7 +165,10 @@ export class MapsApp {
           r = 150 + hi * 40; gg = 164 + hi * 18; b = 118 + hi * 10;
           // mountains outside the play area turn grey-violet
           const edge = Math.max(Math.abs(x), Math.abs(z));
-          if (edge > WORLD.playHalf) { const e = Math.min(1, (edge - WORLD.playHalf) / 120); r += (170 - r) * e; gg += (166 - gg) * e; b += (170 - b) * e; }
+          if (BIGWORLD && edge > WORLD.playHalf) { const e = Math.min(1, (edge - WORLD.playHalf) / 120); r += (170 - r) * e; gg += (166 - gg) * e; b += (170 - b) * e; }
+          // r13-world: past the edge of the small map the bush goes dark and unmapped
+          const ed = BIGWORLD ? -1 : edgeDist(x, z);
+          if (ed > -8) { const e = Math.min(0.85, (ed + 8) / 50); r += (92 - r) * e; gg += (100 - gg) * e; b += (88 - b) * e; }
           r += shade * 26; gg += shade * 24; b += shade * 18;
         }
         d[k] = r; d[k + 1] = gg; d[k + 2] = b; d[k + 3] = 255;
@@ -220,12 +225,17 @@ export class MapsApp {
     }
     // clearings and the town: pale meadow, the town's blocks
     g.fillStyle = 'rgba(226,214,168,0.75)';
-    for (const s of [SPOTS.cabin, SPOTS.store, SPOTS.campsite]) { g.beginPath(); g.arc(s.x, s.z, s.r * 0.9, 0, Math.PI * 2); g.fill(); }
-    const T = SPOTS.town;
-    g.fillStyle = 'rgba(222,206,170,0.9)';
-    g.beginPath(); g.ellipse(T.x, T.z, 34, 62, 0, 0, Math.PI * 2); g.fill();
-    g.fillStyle = 'rgba(150,108,82,0.55)';
-    for (const [x, z, ww, dd] of [[-679, -621.5, 12, 15], [-679, -637.5, 14, 13], [-677, -652, 10, 10], [-679, -669, 14, 18], [-650, -637, 12, 12], [-651, -651.5, 10, 10], [-642.5, -617, 10, 7]]) g.fillRect(x - ww / 2, z - dd / 2, ww, dd);
+    for (const s of BIGWORLD ? [SPOTS.cabin, SPOTS.store, SPOTS.campsite] : [SPOTS.cabin, SPOTS.landing, SPOTS.kettle, SPOTS.meadow]) { g.beginPath(); g.arc(s.x, s.z, s.r * 0.9, 0, Math.PI * 2); g.fill(); } // r13-world
+    if (BIGWORLD) { // r13-world: the town only on the big map
+      const T = SPOTS.town;
+      g.fillStyle = 'rgba(222,206,170,0.9)';
+      g.beginPath(); g.ellipse(T.x, T.z, 34, 62, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(150,108,82,0.55)';
+      for (const [x, z, ww, dd] of [[-679, -621.5, 12, 15], [-679, -637.5, 14, 13], [-677, -652, 10, 10], [-679, -669, 14, 18], [-650, -637, 12, 12], [-651, -651.5, 10, 10], [-642.5, -617, 10, 7]]) g.fillRect(x - ww / 2, z - dd / 2, ww, dd);
+    } else if (CREEK.length) { // r13-world: the creek
+      g.beginPath(); CREEK.forEach((c, i) => (i ? g.lineTo(c.x, c.z) : g.moveTo(c.x, c.z)));
+      g.strokeStyle = 'rgba(96,136,150,0.9)'; g.lineWidth = Math.max(3.5, 2.6 / Math.max(0.3, scale)); g.lineCap = 'round'; g.stroke();
+    }
     // roads: trails dashed, graded roads cased, the paved bits grey
     const style = ROAD_STYLE;
     g.lineCap = 'round'; g.lineJoin = 'round';
@@ -263,12 +273,21 @@ export class MapsApp {
     }
     // labels (upright on screen)
     const label = (x: number, z: number, text: string, o: { size?: number; color?: string; italic?: boolean; dy?: number } = {}) => {
-      // r12-fonts: upright Inter (water features in its italic) with a soft cream halo, set in screen pixels
+      // r13-fonts: pixel type (water features in a pixel italic) with a cream halo, set in screen pixels
       g.save(); g.translate(x, z); const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
       const sz = o.size ?? 26;
       typeText(g, text, m.e, m.f + (o.dy ?? 0), { face: 'ui', italic: o.italic, bold: !o.italic, s: (sz * 0.62) / 10, align: 'center', baseline: 'middle', color: o.color ?? BOOG.ink, outline: { n: 2.2, color: 'rgba(246,236,210,0.92)' } });
       g.restore();
     };
+    if (!BIGWORLD) { // r13-world: the small map's names
+      label(SPOTS.pond.x, SPOTS.pond.z, 'Kettle Pond', { size: 26, color: '#3a5a6a', italic: true });
+      label(SPOTS.kettle.x - 6, SPOTS.kettle.z - 26, 'Camp Kettle', { size: 20, color: '#5a3a20' });
+      label(SPOTS.landing.x, SPOTS.landing.z + 22, 'log landing', { size: 18, color: '#5a3a20' });
+      label(SPOTS.cabin.x, SPOTS.cabin.z + 30, 'Lot 14 · Rang 4', { size: 22, color: '#5a3a20' });
+      label(SPOTS.river.x - 40, SPOTS.river.z + 4, 'Rivière Noire', { size: 22, color: '#3a5a6a', italic: true });
+      label(SPOTS.cedar.x, SPOTS.cedar.z + 16, '(pas de données)', { size: 18, color: 'rgba(60,50,40,0.45)', italic: true });
+      if (!driving) label(SPOTS.introStart.x + 40, SPOTS.introStart.z - 10, 'Hwy 11 · 40 km', { size: 18, color: '#6a4a2a' });
+    } else {
     label(SPOTS.lake.x, SPOTS.lake.z, 'Kettle Lake', { size: 30, color: '#3a5a6a', italic: true });
     // r11-world: Lac des Brumes, the park's facilities, the motel and the dump
     label(SPOTS.brumes.x, SPOTS.brumes.z, 'Lac des Brumes', { size: 30, color: '#3a5a6a', italic: true });
@@ -282,6 +301,7 @@ export class MapsApp {
     label(SPOTS.campsite.x, SPOTS.campsite.z + 22, 'camping', { size: 20, color: '#5a3a20' });
     label(SPOTS.hollow.x, SPOTS.hollow.z, '(pas de données)', { size: 18, color: 'rgba(60,50,40,0.45)', italic: true });
     if (!driving) label(-520, -605, 'Hwy 11', { size: 20, color: '#6a4a2a' });
+    } // r13-world
     // paper and brushwork over the map, in screen space
     g.restore();
     g.save();
@@ -305,10 +325,10 @@ export class MapsApp {
       g.save(); g.translate(w - 46, top + 46);
       g.fillStyle = 'rgba(246,236,210,0.85)'; g.beginPath(); g.arc(0, 0, 26, 0, Math.PI * 2); g.fill();
       g.fillStyle = BOOG.ink; g.beginPath(); g.moveTo(0, -18); g.lineTo(8, 6); g.lineTo(0, 1); g.lineTo(-8, 6); g.closePath(); g.fill();
-      g.font = '600 16px Inter, system-ui, sans-serif'; g.textAlign = 'center'; fillType(g, 'N', 0, 20);
+      g.font = `600 16px ${FONT.ui}`; g.textAlign = 'center'; fillType(g, 'N', 0, 20); // r13-fonts
       g.restore();
       const m = 100, px = m * scale;
-      g.fillStyle = BOOG.ink; g.fillRect(24, h - 210, px, 5); g.font = '600 20px Inter, system-ui, sans-serif'; fillType(g, `${m} m`, 24, h - 218);
+      g.fillStyle = BOOG.ink; g.fillRect(24, h - 210, px, 5); g.font = `600 20px ${FONT.ui}`; fillType(g, `${m} m`, 24, h - 218); // r13-fonts
     }
   }
 
@@ -342,9 +362,9 @@ export class MapsApp {
     }
     g.restore();
     const dist = nt ? nt.dist : this.remaining;
-    g.fillStyle = '#f6ecd2'; g.font = '600 46px Inter, system-ui, sans-serif'; g.textBaseline = 'alphabetic';
+    g.fillStyle = '#f6ecd2'; g.font = `600 46px ${FONT.ui}`; g.textBaseline = 'alphabetic'; // r13-fonts
     fillType(g, fmtDist(dist), 150, y + 72);
-    g.font = '500 28px Inter, system-ui, sans-serif'; g.fillStyle = '#e8dcbc';
+    g.font = `500 28px ${FONT.ui}`; g.fillStyle = '#e8dcbc'; // r13-fonts
     const what = !nt || nt.m.turn === 'arrive' ? `${r.opts.name ?? 'Destination'}` : `${cap(nt.m.turn)} onto ${nt.m.onto}`;
     fillType(g, fit(g, what, w - 180), 150, y + 116);
     return y + H + 16;
@@ -357,8 +377,8 @@ export class MapsApp {
     const left = this.remaining, kmh = Math.max(25, this.host.speed());
     const min = Math.max(1, Math.round((left / 1000) / kmh * 60));
     g.fillStyle = 'rgba(246,236,210,0.96)'; g.beginPath(); g.roundRect(14, h - 112, w - 28, 92, 22); g.fill();
-    g.fillStyle = '#3a6a3a'; g.font = '600 40px Inter, system-ui, sans-serif'; fillType(g, `${min} min`, 40, h - 54);
-    g.fillStyle = BOOG.ink; g.font = '500 28px Inter, system-ui, sans-serif'; fillType(g, `${fmtDist(left)} · ${r.opts.name ?? ''}`, 40, h - 24);
+    g.fillStyle = '#3a6a3a'; g.font = `600 40px ${FONT.ui}`; fillType(g, `${min} min`, 40, h - 54); // r13-fonts
+    g.fillStyle = BOOG.ink; g.font = `500 28px ${FONT.ui}`; fillType(g, `${fmtDist(left)} · ${r.opts.name ?? ''}`, 40, h - 24); // r13-fonts
   }
 
   /** Boog in the corner, and his bubble */
@@ -378,7 +398,7 @@ export class MapsApp {
     // the bubble: cream, a brown ink edge, the tail toward Boog's mouth; the words type out with the voice
     const shown = b.line ? b.text.slice(0, Math.max(1, b.line.revealed())) : b.text.slice(0, Math.floor(b.t * 32));
     g.save();
-    g.font = '500 30px Inter, system-ui, sans-serif';
+    g.font = `500 30px ${FONT.ui}`; // r13-fonts
     const maxW = w - size - 20;
     const lines = wrap(g, b.text, maxW - 36);
     const bh = lines.length * 36 + 26, bx = Math.max(10, x + size * 0.72), by = Math.max(150, y + size * 0.22 - bh);
@@ -402,9 +422,9 @@ export class MapsApp {
     g.fillStyle = grd; g.fillRect(0, y, w, H);
     g.fillStyle = 'rgba(58,36,20,0.25)'; g.fillRect(0, y + H - 3, w, 3);
     paintBoogleWordmark(g, 22, y + 58, 50);
-    g.font = '600 28px Inter, system-ui, sans-serif'; g.fillStyle = BOOG.ink; fillType(g, 'Maps', 200, y + 56);
+    g.font = `600 28px ${FONT.ui}`; g.fillStyle = BOOG.ink; fillType(g, 'Maps', 200, y + 56); // r13-fonts
     g.fillStyle = 'rgba(58,36,20,0.82)'; g.beginPath(); g.roundRect(w - 190, y + 22, 172, 42, 21); g.fill();
-    g.fillStyle = '#f6ecd2'; g.font = '500 22px Inter, system-ui, sans-serif'; fillType(g, 'hors ligne · GPS', w - 176, y + 51);
+    g.fillStyle = '#f6ecd2'; g.font = `500 22px ${FONT.ui}`; fillType(g, 'hors ligne · GPS', w - 176, y + 51); // r13-fonts
     return y + H;
   }
 }

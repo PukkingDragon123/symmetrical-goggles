@@ -1,12 +1,15 @@
 // The cinematics' screen layer: letterbox bars, fades, subtitles, the title card, the chapter cards and the
-// hold-to-skip ring. Inter and Source Serif 4 (r12-fonts), cream on black, nothing louder than it needs to be. Ported from the
+// hold-to-skip ring. r13-opening: the faces are the shared tokens from src/ui/type.ts (pixel-art fonts, round 13: FONTS owns
+// the swap; never a hardcoded family here), cream on black, nothing louder than it needs to be. Ported from the
 // author's own game หลอนยันปลายทาง (effective-octo-train/src/ui/Chapter.js, src/ui/Subtitles.js and the letterbox
 // and fade of src/game/Cinematic.js), restyled for BUSHED.
 //
 //   cineUI.letterbox(true, 1.2); cineUI.fade(false, 2.5); cineUI.subtitle('Kid.', 'Pépère', 3);
 //   cineUI.title('BUSHED', 'Kettle Lake, Northern Ontario', 6); cineUI.skip(0.4); chapterCard({ kicker, title, sub })
+import { UI_SERIF, UI_DISPLAY, ensureUiType } from '../../ui/type'; // r13-opening: the shared type tokens
+
 const CSS = `
-.cine { position: fixed; inset: 0; pointer-events: none; z-index: 30; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-kerning: normal; color: #ece1c8; /* r12-fonts */
+.cine { position: fixed; inset: 0; pointer-events: none; z-index: 30; font-family: var(--ui-serif, ${UI_SERIF}); color: #ece1c8; /* r13-opening: type.ts token */
   --bar: 12.5vh; --ease: cubic-bezier(.22,.61,.36,1); }
 .cine__fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 1.5s ease-in-out; }
 .cine__bar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; transform: scaleY(0); transition: transform 1.3s var(--ease); }
@@ -33,7 +36,7 @@ const CSS = `
 .cine__title.is-on { opacity: 1; }
 .cine__title::before { content: ''; position: absolute; left: 50%; top: 50%; width: 120vw; height: 70vh; transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, rgba(0,0,0,.55), rgba(0,0,0,0)); z-index: -1; }
-.cine__name { font-size: clamp(54px, 8.5vw, 150px); letter-spacing: 0.62em; margin-right: -0.62em; color: #f1e6cb; line-height: 1;
+.cine__name { font-family: var(--ui-display, ${UI_DISPLAY}); /* r13-opening */ font-size: clamp(54px, 8.5vw, 150px); letter-spacing: 0.62em; margin-right: -0.62em; color: #f1e6cb; line-height: 1;
   text-shadow: 0 4px 0 rgba(0,0,0,.85), 0 0 24px rgba(0,0,0,.6); transition: letter-spacing 7s var(--ease), margin-right 7s var(--ease); }
 .cine__title.is-on .cine__name { letter-spacing: 0.34em; margin-right: -0.34em; }
 .cine__name .l { opacity: 0; display: inline-block; animation: cine-l 1.4s var(--ease) forwards; animation-delay: calc(0.25s + var(--i) * 140ms); }
@@ -50,7 +53,7 @@ const CSS = `
 .cine__skip circle { fill: none; stroke-width: 2.2; }
 .cine__skip .bg { stroke: rgba(236,225,200,.22); } .cine__skip .fg { stroke: #ece1c8; stroke-dasharray: 75.4; stroke-dashoffset: 75.4; }
 .chcard { position: fixed; inset: 0; z-index: 29; pointer-events: none; display: flex; align-items: center; justify-content: center;
-  font-family: "Source Serif 4", Georgia, serif; color: #efe3c6; /* r12-fonts */ opacity: 0; transition: opacity 1.2s cubic-bezier(.45,0,.55,1); }
+  font-family: var(--ui-display, ${UI_DISPLAY}); color: #efe3c6; /* r13-opening: type.ts token */ opacity: 0; transition: opacity 1.2s cubic-bezier(.45,0,.55,1); }
 .chcard.is-in { opacity: 1; }
 .chcard::before { content: ''; position: absolute; inset: 0; background: radial-gradient(56% 42% at 50% 46%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.26) 55%, rgba(0,0,0,0) 100%); }
 .chcard__in { position: relative; text-align: center; transform: translateY(-4vh); text-shadow: 0 3px 0 rgba(0,0,0,.85), 0 0 12px rgba(0,0,0,.6); }
@@ -71,7 +74,7 @@ const CSS = `
 .cine__dof.is-on { opacity: 1; }
 .cine__vig { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease;
   background: radial-gradient(ellipse 72% 64% at 50% 52%, rgba(0,0,0,0) 40%, rgba(2,2,6,.55) 78%, rgba(0,0,0,.9) 100%); }
-.cine__th { font-style: italic; color: #d9d0bc; }
+.cine__th { color: #cfc6b2; letter-spacing: .02em; } /* r13-opening: no faux italics on pixel faces; a dimmer ink */
 `;
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -92,6 +95,7 @@ let css = false;
 function ensureCss(): void {
   if (css) return;
   css = true;
+  try { ensureUiType(); } catch { /* no document fonts yet */ } // r13-opening: the :root type tokens
   const st = document.createElement('style');
   st.id = 'cine-css';
   st.textContent = CSS;

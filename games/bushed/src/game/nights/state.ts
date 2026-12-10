@@ -10,6 +10,19 @@
 import type { Game } from '../game';
 import { has, num, setNum } from '../stories/kit';
 import { prologue } from '../stories/prologue';
+import * as LAYOUT from '../../world/layout';
+import type { Spot } from '../../world/layout';
+
+/** a named place from WORLD's layout (read, never copied: the small world's coordinates move) */
+export function spotOf(name: string): Spot | undefined { return (LAYOUT.SPOTS as unknown as Record<string, Spot | undefined>)[name]; }
+/**
+ * the old big world with its town, store and townsfolk (WORLD's dev flag ?bigworld=1, BIGWORLD in layout.ts). Without
+ * it the game is the cabin alone in the bush: people are voices on the CB and paper in the supply box.
+ */
+export function bigWorld(g: Game): boolean {
+  const f = (LAYOUT as unknown as { BIGWORLD?: boolean }).BIGWORLD;
+  return typeof f === 'boolean' ? f : !!g.store;
+}
 
 export type Phase = 'day' | 'evening' | 'night' | 'dawn';
 

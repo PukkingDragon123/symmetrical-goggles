@@ -11,13 +11,13 @@ export interface ChoiceOpts { ask?: string; timeout?: number; defaultIndex?: num
 
 const css = `
 #talk-choice { position: fixed; left: 50%; bottom: calc(max(56px, (100vh - 100vw / 2.39) / 2) + 14px); transform: translate(-50%, 4px); z-index: 27; pointer-events: none;
-  display: flex; flex-direction: column; align-items: flex-start; gap: .42em; font-family: var(--ui-display); font-kerning: normal;
-  -webkit-font-smoothing: antialiased; color: var(--ui-ink); opacity: 0; filter: blur(4px); text-shadow: var(--ui-shadow);
+  display: flex; flex-direction: column; align-items: flex-start; gap: .42em; font-family: var(--ui-display); font-kerning: none;
+  -webkit-font-smoothing: none; color: var(--ui-ink); opacity: 0; text-shadow: var(--ui-shadow); /* r13-fonts: pixel type, no blur */
   transition: opacity .7s var(--ui-ease), transform .9s var(--ui-ease-out), filter .8s var(--ui-ease); }
 #talk-choice::before { content: ''; position: absolute; inset: -2.6em -7em; z-index: -1; background: radial-gradient(closest-side, rgba(6,5,4,.86), rgba(6,5,4,.7) 50%, rgba(6,5,4,.26) 80%, rgba(6,5,4,0)); }
 #talk-choice::after { content: ''; position: absolute; inset: -1.2em -2.4em; z-index: -1; background: var(--ui-grain); opacity: .06; mix-blend-mode: screen;
   -webkit-mask: radial-gradient(closest-side, #000, transparent); mask: radial-gradient(closest-side, #000, transparent); }
-#talk-choice.on { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
+#talk-choice.on { opacity: 1; transform: translate(-50%, 0); } /* r13-fonts */
 #talk-choice .ask { align-self: center; font-family: var(--ui-serif); font-size: max(8.5px, calc(9.5 * var(--ui-u))); letter-spacing: var(--ui-track); margin-right: calc(-1 * var(--ui-track)); text-transform: uppercase;
   font-weight: 500; color: var(--ui-ink-3); margin-bottom: .5em; display: flex; align-items: center; gap: 1em; }
 #talk-choice .ask::before, #talk-choice .ask::after { content: ''; width: calc(26 * var(--ui-u)); height: 1px; background: var(--ui-hair); }
@@ -30,7 +30,7 @@ const css = `
 #talk-choice .opt.sel .n { color: var(--ui-accent-ink); }
 #talk-choice .opt.sel .t { background-size: 100% 1px; }
 #talk-choice .opt.chosen { opacity: 1; color: #f4eee2; }
-#talk-choice.done .opt:not(.chosen) { opacity: 0; filter: blur(3px); }
+#talk-choice.done .opt:not(.chosen) { opacity: 0; } /* r13-fonts */
 .ui-contrast #talk-choice .opt { opacity: .8; } .ui-contrast #talk-choice .opt.sel { opacity: 1; }
 #talk-choice .timer { align-self: stretch; height: 1px; margin-top: .5em; background: rgba(232,225,209,.1); position: relative; overflow: hidden; }
 #talk-choice .timer i { position: absolute; inset: 0; background: var(--ui-accent); transform-origin: center; }

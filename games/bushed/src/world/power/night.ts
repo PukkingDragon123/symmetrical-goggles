@@ -158,7 +158,7 @@ export class NightLook {
       sky.fog.color.multiplyScalar(fk);
       g.R.fogColor.copy(sky.fog.color);
       G.uFogCol.value.copy(sky.fog.color);
-      const sk = 1 - 0.88 * N;
+      const sk = 1 - 0.94 * N; // the night beyond the clearing is endless: only a breath of cold on the sky
       const u = SKY_UNIFORMS;
       for (const c of [u.uZen, u.uMid, u.uHor, u.uGlow, u.uFog, u.uCloudLit, u.uCloudDark]) c.value.multiplyScalar(sk);
       u.uStars.value *= 1 - smooth(cl, 0.2, 0.7);

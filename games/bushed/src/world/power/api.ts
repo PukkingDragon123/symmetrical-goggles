@@ -21,6 +21,7 @@
 //   game.home.generator.onStop(() => ...)    each time it dies (out of fuel, sabotage, stopped)
 //   game.home.generator.sabotage('fuel' | 'spark' | 'choke')   drained / spark plug pulled / choke jammed
 //   game.home.generator.repair('spark')      put back what sabotage took (story items: the plug, a fuel can)
+//   game.home.generator.obj / .shed          the generator model and its shed (cameras, drop targets)
 //
 //   game.home.breaker                        the breaker panel's Object3D (to aim a camera at)
 import * as THREE from 'three';
@@ -71,6 +72,9 @@ export interface Generator {
   /** start at once (skips the pull-cord minigame; for cutscenes) */
   start?(): void;
   sabotaged?: ReadonlySet<Sabotage>;
+  /** the generator model (to aim a camera at, or hang a drop target on) and the shed around it */
+  readonly obj?: THREE.Object3D | null;
+  readonly shed?: THREE.Object3D | null;
 }
 
 export interface Home { weather: Weather; power: Power; generator: Generator; breaker?: THREE.Object3D }
@@ -121,6 +125,8 @@ const generator: Generator = {
   stop: (w) => impl?.generator.stop?.(w),
   start: () => impl?.generator.start?.(),
   get sabotaged() { return impl?.generator.sabotaged ?? new Set<Sabotage>(); },
+  get obj() { return impl?.generator.obj ?? null; },
+  get shed() { return impl?.generator.shed ?? null; },
 };
 
 /** what game.home points at: always callable */

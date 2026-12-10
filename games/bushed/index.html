@@ -8,8 +8,14 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
-  <link rel="preload" href="./assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin /><!-- r12-fonts: Inter (OFL) for the words -->
-  <link rel="preload" href="./assets/fonts/AlfaSlabOne.woff2" as="font" type="font/woff2" crossorigin /><!-- r12-fonts: Alfa Slab One (OFL) for the title -->
+  <link rel="preload" href="./assets/fonts/PixelOperator.woff2" as="font" type="font/woff2" crossorigin /><!-- r13-fonts: Pixel Operator (CC0) for the words -->
+  <link rel="preload" href="./assets/fonts/PixelOperator8.woff2" as="font" type="font/woff2" crossorigin /><!-- r13-fonts: Pixel Operator 8 (CC0) for the small print -->
+  <link rel="preload" href="./assets/fonts/Jersey25.woff2" as="font" type="font/woff2" crossorigin /><!-- r13-fonts: Jersey 25 (OFL) for the title -->
+  <script>/* r13-fonts: the loading screen's pixel scale before anything else: --blpx device pixels per font pixel (whole), the
+     title's own whole multiple (--blt) and the device pixel ratio, so every font pixel is whole screen pixels */
+  (function () { var d = window.devicePixelRatio || 1, h = (window.innerHeight || 720) * d, s = document.documentElement.style;
+    s.setProperty('--blpx', String(Math.max(1, Math.round(h / 540)))); s.setProperty('--blt', String(Math.max(1, Math.round(h * 0.055 / 25)))); s.setProperty('--bldpr', String(d)); })();
+  </script>
   <link rel="preload" href="./assets/boot/loading.jpg" as="image" />
   <style>
     html, body { margin: 0; height: 100%; background: #070605; overflow: hidden; }
@@ -18,7 +24,8 @@
   </style>
   <style id="bushed-loading-css">
     #bushed-loading { --u: clamp(0.9px, 0.5px + 100vh / 2160, 1.4px); --p: 0; --ink: #e8e1d1; position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none;
-      background: #070605; color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-kerning: normal; text-rendering: optimizeLegibility; /* r12-fonts */
+      background: #070605; color: var(--ink); font-family: 'Pixel Operator', 'BUSHED Glyphs'; -webkit-font-smoothing: none; font-smooth: never; font-kerning: none; text-rendering: optimizeSpeed; font-synthesis: none; /* r13-fonts */
+      --b: calc(1px * var(--blpx, 1) / var(--bldpr, 1)); --bt: calc(1px * var(--blt, 2) / var(--bldpr, 1));
       transition: opacity .95s cubic-bezier(.45,0,.55,1); }
     #bushed-loading.out { opacity: 0; }
     #bushed-loading .bl-bg { position: absolute; inset: -3%; background: #070605 url(./assets/boot/loading.jpg) center / cover no-repeat; opacity: 0;
@@ -31,7 +38,7 @@
     #bushed-loading .bl-k { font-weight: 600; font-size: max(9px, calc(10 * var(--u))); letter-spacing: .46em; margin-right: -.46em; text-transform: uppercase; color: rgba(232,225,209,.72);
       opacity: 0; animation: bl-fade 1.8s ease-out .6s forwards; }
     #bushed-loading .bl-n { font-weight: 300; font-size: min(calc(86 * var(--u)), 10.5vw); letter-spacing: .34em; margin: .2em -.34em 0 0; line-height: 1; color: #ece5d5;
-      opacity: 0; filter: blur(8px); animation: bl-ink 2.8s cubic-bezier(.22,.61,.36,1) .2s forwards; }
+      opacity: 0; animation: bl-ink 2.8s steps(5, end) .2s forwards; } /* r13-fonts: no blur, the ink arrives in steps */
     #bushed-loading .bl-rule { position: relative; width: calc(300 * var(--u)); height: 1px; margin: calc(30 * var(--u)) auto 0; background: rgba(232,225,209,.13); }
     #bushed-loading .bl-rule i { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(232,225,209,.3), rgba(232,225,209,.92)); transform-origin: 0 50%;
       transform: scaleX(var(--p)); transition: transform 3.2s cubic-bezier(.16,1,.3,1); }
@@ -41,40 +48,46 @@
       font-size: max(9px, calc(9.5 * var(--u))); letter-spacing: .34em; text-transform: uppercase; color: rgba(232,225,209,.58); font-variant-numeric: tabular-nums lining-nums;
       opacity: 0; animation: bl-fade 1.6s ease-out 1s forwards; }
     #bushed-loading .bl-s { margin-top: calc(40 * var(--u)); min-height: 1.3em; font-style: italic; font-weight: 600; font-size: max(15px, calc(17 * var(--u))); color: rgba(232,225,209,.8);
-      transition: opacity 1.2s ease, filter 1.2s ease; }
-    #bushed-loading .bl-s.off { opacity: 0; filter: blur(3px); }
+      transition: opacity 1.2s steps(4, end); }
+    #bushed-loading .bl-s.off { opacity: 0; } /* r13-fonts: no blur */
     @keyframes bl-fade { to { opacity: 1; } }
-    @keyframes bl-ink { 0% { opacity: 0; filter: blur(8px); } 50% { opacity: .75; filter: blur(2px); } 100% { opacity: 1; filter: blur(0); } }
+    @keyframes bl-ink { 0% { opacity: 0; } 100% { opacity: 1; } }
     @keyframes bl-drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1.2%, -.6%); } }
     @media (prefers-reduced-motion: reduce) { #bushed-loading .bl-bg { animation: bl-fade 1s ease-out forwards; } }
   </style>
-  <!-- r12-fonts: the loading screen in real type: Inter (OFL) for the words, the title set in Alfa Slab One (OFL) like the
-       menu's wood-type title (src/ui/typeset.ts TITLE_BUSHED): cream letters, a dark keyline and a short brown extrusion. -->
+  <!-- r13-fonts: the loading screen in high-res pixel type (src/ui/type.ts FONT): Pixel Operator (CC0) for the words,
+       Pixel Operator 8 for the small print, the title in Jersey 25 (OFL) like the menu's wordmark (src/ui/typeset.ts
+       TITLE_BUSHED): bone letters, a dark keyline and a stepped brown block side, all in whole font pixels. Sizes are
+       whole multiples of each face's em (--b / --bt: one font pixel), no smoothing, no blur, hard shadows. -->
   <style id="bushed-loading-type">
-    @font-face { font-family: Inter; src: url(./assets/fonts/Inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
-    @font-face { font-family: Inter; src: url(./assets/fonts/Inter-Italic.woff2) format('woff2'); font-weight: 100 900; font-style: italic; font-display: swap; } /* r12-fonts: the quote line in Inter's own italic, not a slanted roman */
-    @font-face { font-family: 'Alfa Slab One'; src: url(./assets/fonts/AlfaSlabOne.woff2) format('woff2'); font-display: block; }
-    #bushed-loading .bl-k { font-weight: 600; letter-spacing: .32em; margin-right: -.32em; }
-    #bushed-loading .bl-n { font-family: 'Alfa Slab One', Georgia, serif; font-weight: 400; letter-spacing: .06em; margin: .28em -.06em 0 0; color: #f1e6c8;
-      font-size: min(calc(78 * var(--u)), 11vw);
-      text-shadow: 0 0 0 #120c08, 1px 1px 0 #6c3820, 2px 2px 0 #6c3820, 3px 3px 0 #5a2e1a, 4px 4px 0 #4a2614, 5px 5px 0 #120c08, 0 8px 22px rgba(0,0,0,.6);
-      -webkit-text-stroke: 1px #120c08; paint-order: stroke fill; }
-    #bushed-loading .bl-meta { font-weight: 600; letter-spacing: .22em; }
-    #bushed-loading .bl-s { font-style: italic; font-weight: 500; }
+    @font-face { font-family: 'Pixel Operator'; src: url(./assets/fonts/PixelOperator.woff2) format('woff2'); font-display: block; }
+    @font-face { font-family: 'Pixel Operator 8'; src: url(./assets/fonts/PixelOperator8.woff2) format('woff2'); font-display: block; }
+    @font-face { font-family: 'Jersey 25'; src: url(./assets/fonts/Jersey25.woff2) format('woff2'); font-display: block; }
+    @font-face { font-family: 'BUSHED Glyphs'; src: url(./assets/fonts/BushedGlyphs.woff2) format('woff2'); font-display: block; }
+    #bushed-loading .bl-in { text-shadow: 0 var(--b) 0 rgba(0,0,0,.85), var(--b) 0 0 rgba(0,0,0,.5), calc(-1 * var(--b)) 0 0 rgba(0,0,0,.5); }
+    #bushed-loading .bl-k, #bushed-loading .bl-meta { font-family: 'Pixel Operator 8', 'Pixel Operator', 'BUSHED Glyphs'; font-weight: 400; font-size: calc(8 * var(--b)); line-height: calc(10 * var(--b));
+      letter-spacing: var(--b); margin-right: calc(-1 * var(--b)); }
+    #bushed-loading .bl-meta { margin-right: auto; }
+    #bushed-loading .bl-n { font-family: 'Jersey 25', 'BUSHED Glyphs'; font-weight: 400; font-size: calc(41 * var(--bt)); line-height: calc(42 * var(--bt));
+      letter-spacing: calc(2 * var(--bt)); margin: calc(8 * var(--b)) calc(-2 * var(--bt)) 0 0; color: #f1e6c8;
+      text-shadow: var(--bt) 0 0 #120c08, calc(-1 * var(--bt)) 0 0 #120c08, 0 var(--bt) 0 #120c08, 0 calc(-1 * var(--bt)) 0 #120c08,
+        var(--bt) var(--bt) 0 #6c3820, calc(2 * var(--bt)) calc(2 * var(--bt)) 0 #6c3820, calc(3 * var(--bt)) calc(3 * var(--bt)) 0 #5a2e1a,
+        calc(4 * var(--bt)) calc(4 * var(--bt)) 0 #120c08; }
+    #bushed-loading .bl-s { font-style: normal; font-weight: 400; font-size: calc(16 * var(--b)); line-height: calc(18 * var(--b)); }
   </style>
 </head>
 <body>
   <canvas id="game"></canvas>
   <div id="ui"></div>
   <!-- The loading screen: the lake at night, blurred and dark, and the title set like the game's words (src/ui/type.ts):
-       Inter and Alfa Slab One (r12-fonts), bone ink on near-black, a hairline that fills as the game loads. Plain DOM and CSS, so the
+       pixel type, Pixel Operator and Jersey 25 (r13-fonts), bone ink on near-black, a hairline that fills as the game loads. Plain DOM and CSS, so the
        slow drift, the fades and the hairline's easing run on the compositor while boot work holds the main thread.
        src/boot/loading.ts reports progress to window.__bushedLoading; loading.html previews this block on its own. -->
   <div id="bushed-loading" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div class="bl-bg"></div><div class="bl-shade"></div><div class="bl-grain"></div>
     <div class="bl-in">
       <div class="bl-k">Kettle Lake · Northern Ontario</div>
-      <div class="bl-n">BUSHED</div><!-- r12-fonts: real type, Alfa Slab One -->
+      <div class="bl-n">BUSHED</div><!-- r13-fonts: pixel type, Jersey 25 -->
       <div class="bl-rule"><i></i><b></b></div>
       <div class="bl-meta"><span>Loading</span><span class="bl-pct">0</span></div>
       <div class="bl-s off"></div>

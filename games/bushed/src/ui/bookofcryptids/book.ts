@@ -316,7 +316,7 @@ export class BookOfCryptids {
     this.shown[slot] = i;
     const w = this.writing.find((x) => x.index === i);
     const pix = w ? this.compose(w) : this.paint(i).pix;
-    pix.toCanvas(this.model.canvases[slot], 3); // r12-fonts: 3x, the words in real type
+    pix.toCanvas(this.model.canvases[slot], 3); // r13-fonts: 3x, the words in pixel type
     this.model.refresh([slot]);
   }
 
@@ -378,7 +378,7 @@ export class BookOfCryptids {
         out.d[o] = A.d[o]; out.d[o + 1] = A.d[o + 1]; out.d[o + 2] = A.d[o + 2];
       }
     }
-    // r12-fonts: the words are type set over the buffer: the written page's lines, each revealed as its region is
+    // the words are type set over the buffer (r13-fonts: pixel type): the written page's lines, each revealed as its region is
     // (a line's ink front for text, fading in for a plate); lines outside every region are as on the page
     out.texts = [];
     for (const t of A.texts) {

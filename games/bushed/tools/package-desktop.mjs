@@ -21,7 +21,15 @@ cpSync(path.join(here, 'CREDITS.md'), path.join(stage, 'game', 'CREDITS.md'));
 const [dir] = await packager({
   dir: stage, out, platform, arch, overwrite: true, asar: true, prune: false,
   electronVersion: '38.8.6', name: 'BUSHED', appCopyright: 'BUSHED',
-  ignore: [/\.map$/, /fox_base\.glb$/], // r12-lead: fox_base.glb is a build source for fox.glb, never loaded
+  ignore: [/\.map$/, /fox_base\.glb$/, // r12-lead: fox_base.glb is a build source for fox.glb, never loaded
+    // r13-world: the small map (a cabin in the bush) never loads Pruneau's store, the tourist centre, Grosnez, the
+    // reserve's buildings or Nessie (all only with the ?bigworld=1 dev flag: use the dev server for that). The
+    // cabin's power (src/world/power) still loads the store's old fridge and electric kettle. npc_pickup is unused.
+    /[\\/]assets[\\/]models[\\/]store[\\/](?!old_fridge\.glb$|vintage_electric_kettle\.glb$)/,
+    /[\\/]assets[\\/]models[\\/](tourist|town|reserve|buildings)[\\/]/,
+    /[\\/]assets[\\/]models[\\/]npc_pickup\.(glb|json)$/,
+    /[\\/]assets[\\/]textures[\\/](toys|reserve)[\\/]/,
+  ],
   // the app icon: packager picks the platform's format from this base name (icon.ico is written into BUSHED.exe
   // with resedit, no Wine needed; Linux uses the window icon from main.cjs; macOS would need an icon.icns)
   icon: path.join(here, 'desktop', 'icon'),

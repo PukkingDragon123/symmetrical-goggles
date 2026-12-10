@@ -4,7 +4,8 @@ import * as THREE from 'three';
 import { ITEMS } from '../game/items';
 import { canvasTex } from '../gfx/tex';
 import { Rng } from '../core/rng';
-import { fillType } from './typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from './typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { cssFont } from './type'; // r13-fonts
 
 function canvasCloth(): THREE.Texture {
   const c = document.createElement('canvas');
@@ -110,7 +111,7 @@ export class Backpack {
       // count tag: a little paper label for stacks
       if (n > 1) {
         const c = document.createElement('canvas'); c.width = 32; c.height = 16;
-        const g = c.getContext('2d')!; g.fillStyle = '#e6dcc0'; g.fillRect(0, 0, 32, 16); g.fillStyle = '#222'; g.font = '600 11px Inter'; fillType(g, `x${n}`, 5, 12); // r12-fonts
+        const g = c.getContext('2d')!; g.fillStyle = '#e6dcc0'; g.fillRect(0, 0, 32, 16); g.fillStyle = '#222'; g.font = cssFont('bold', 11); fillType(g, `x${n}`, 5, 12); // r13-fonts
         const tag = new THREE.Mesh(new THREE.PlaneGeometry(0.03, 0.015), new THREE.MeshBasicMaterial({ map: canvasTex(c) }));
         tag.position.set(0.03, 0.03, 0.03); tag.rotation.x = -0.6;
         holder.add(tag);

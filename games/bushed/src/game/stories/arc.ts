@@ -42,6 +42,21 @@ import { puffs } from '../../gfx/particles';
 import { objectiveSources, installObjectives, type Objective } from '../../ui/objectives';
 import { chapterCard, cineUI } from '../cinematic/overlay';
 import { prologue } from './prologue'; // r8-qa
+import { bigWorld } from '../nights/state'; // r13-arc
+
+/**
+ * r13-arc: no town this round (owner: the cabin alone in the bush). Chapter One's errands that were at Pruneau's
+ * counter happen at the end of the road instead: his letter comes up in the supply box, and the load you sell is logs
+ * on the landing, the account sheet (the tab) coming back in the box. src/game/nights/supply.ts fills these in.
+ */
+export const arcHooks = {
+  box: null as THREE.Vector3 | null,
+  landing: null as THREE.Vector3 | null,
+  logsOnLanding: (): number => 0,
+  /** extra lines for the book's to-do page (Pruneau's job, the gas) */
+  todo: [] as ((g: Game) => { text: string; done: boolean }[])[],
+};
+const small = (g: Game) => !bigWorld(g);
 
 // ---------------------------------------------------------------------------------------------- chapters
 interface Step { id: string; todo: (g: Game) => string; done: (g: Game) => boolean }
@@ -51,10 +66,15 @@ const S = (id: string, todo: string | ((g: Game) => string), done?: (g: Game) =>
 export const CHAPTERS: Chapter[] = [
   {
     n: 1, title: 'Gone up the line', hint: 'Start where you\'d start, his letter says. The woodpile. Under the bottom row, by the block.', steps: [
-      S('letter', 'Ask Odile at the post wicket for Pépère\'s letter'),
+      S('letter', (g) => (small(g) ? 'Check his supply box at the end of the road' : 'Ask Odile at the post wicket for Pépère\'s letter')), // r13-arc
       S('cache1', 'Look under the woodshed stack, by the block'),
       S('cache2', 'Follow Ray\'s orange tape into the bush'),
-      S('sold', 'Sell a load of firewood at Pruneau\'s. Gérard has the tab book', (g) => has(g, 'sold') || count(g, 'set:') > 0 || has(g, 'camp')),
+      // r13-arc: in the small world, logs on the landing for Réjean's truck; the account sheet comes back in the box
+      S('sold', (g) => (!small(g) ? 'Sell a load of firewood at Pruneau\'s. Gérard has the tab book'
+        : has(g, 'sold') ? 'Réjean\'s been. Look in the supply box'
+          : arcHooks.logsOnLanding() > 0 ? `Logs on the landing (${arcHooks.logsOnLanding()}). Réjean\'s truck takes them before light`
+            : 'Put a load of logs on the landing bunks for the truck'),
+      (g) => (small(g) ? has(g, 'tab_seen') : has(g, 'sold')) || count(g, 'set:') > 0 || has(g, 'camp')),
     ],
   },
   {
@@ -87,7 +107,7 @@ export const CHAPTERS: Chapter[] = [
 ];
 const EPILOGUE = { title: 'The cook', lines: ['Keep the plates full. Hot, not scraps.', 'A plate on the porch every night. Don\'t look round.', 'After Dark, Thursdays at nine.'] };
 // r13-arc: the other ending's epilogue (he went up the line with it; it doesn't go, it comes)
-const EPILOGUE_GONE = { title: 'Gone up the line', lines: ['Bar the door at dark. Keep the stove in all night.', 'Somebody signs Gérard\'s tab on Thursdays. Find out who.', 'Don\'t answer the door. Not even to him.'] };
+const EPILOGUE_GONE = { title: 'Gone up the line', lines: ['Bar the door at dark. Keep the stove in all night.', 'Somebody still signs for his Thursday parcel. Find out who.', 'Don\'t answer the door. Not even to him.'] };
 const epilogue = (g: Game) => (has(g, 'end:gone') ? EPILOGUE_GONE : EPILOGUE);
 /** a plate with something left on it (morning after) */
 function giftReady(g: Game): boolean {
@@ -107,9 +127,10 @@ export function chapter(g: Game): number {
 export function todoBlocks(g: Game): { title: string; lines: { text: string; done: boolean }[] } {
   const n = chapter(g);
   // r9-story: no chapter framing on the page either: the list under a plain heading
-  if (n > 5) return { title: 'To do', lines: epilogue(g).lines.map((t) => ({ text: t, done: false })) };
+  const extra = arcHooks.todo.flatMap((f) => f(g)); // r13-arc: Pruneau's job, the gas
+  if (n > 5) return { title: 'To do', lines: [...epilogue(g).lines.map((t) => ({ text: t, done: false })), ...extra] };
   const c = CHAPTERS[n - 1];
-  return { title: 'To do', lines: c.steps.map((s) => ({ text: s.todo(g), done: s.done(g) })) };
+  return { title: 'To do', lines: [...c.steps.map((s) => ({ text: s.todo(g), done: s.done(g) })), ...extra] };
 }
 
 // ---------------------------------------------------------------------------------------------- the objective line
@@ -124,10 +145,11 @@ function stepTarget(g: Game, id: string): THREE.Vector3 | THREE.Object3D | null 
   const W = arcW;
   if (!W) return null;
   switch (id) {
-    case 'letter': return (g.store?.anchors?.post_wicket as THREE.Object3D | undefined) ?? NPCS.get('odile')?.model.root ?? null;
+    case 'letter': return small(g) ? arcHooks.box : (g.store?.anchors?.post_wicket as THREE.Object3D | undefined) ?? NPCS.get('odile')?.model.root ?? null; // r13-arc
     case 'cache1': return W.ammoCan ?? (g.cabin?.anchors?.woodshed_stack as THREE.Object3D | undefined) ?? WOODYARD;
     case 'cache2': return TRAP_HEAD;
-    case 'sold': return (g.store?.anchors?.log_deck as THREE.Object3D | undefined) ?? (g.store?.anchors?.register as THREE.Object3D | undefined) ?? NPCS.get('gerard')?.model.root ?? null;
+    case 'sold': if (small(g)) return has(g, 'sold') ? arcHooks.box : arcHooks.landing; // r13-arc
+      return (g.store?.anchors?.log_deck as THREE.Object3D | undefined) ?? (g.store?.anchors?.register as THREE.Object3D | undefined) ?? NPCS.get('gerard')?.model.root ?? null;
     case 'sets': return SETS.find((_, i) => !has(g, `set:${i}`)) ?? null;
     case 'fed': return W.plates.find((_, i) => !has(g, `plate:fed:${i}`))?.pos ?? null;
     case 'gift': return W.plates.find((_, i) => num(g, `plate${i}`) !== null)?.pos ?? null;
@@ -415,6 +437,7 @@ export class Arc {
   private money = -1;
   private tabDue = false;
   private watchTab(): void {
+    if (small(this.g)) return; // r13-arc: no store; the tab comes up in the supply box (src/game/nights/supply.ts)
     const g = this.g, p = g.player.pos, st = SPOTS.store;
     const atStore = Math.hypot(p.x - st.x, p.z - st.z) < 45;
     if (this.money < 0) this.money = g.inv.money;
@@ -463,7 +486,7 @@ export class Arc {
     let log: THREE.Mesh | null = null;
     log = paperOn(g, RADIO_LOG, 58, at, 1.1, {
       label: 'A school scribbler in a bread bag', style: 'card',
-      take: () => { g.give('radio_log'); log?.removeFromParent(); think('Ray\'s radio log. Odile at the store would want this.', 3.5); },
+      take: () => { g.give('radio_log'); log?.removeFromParent(); think(small(g) ? 'Ray\'s radio log. Thirty-one years of Thursdays. Odile would want this.' : 'Ray\'s radio log. Odile at the store would want this.', 3.5); },
     });
     const at2 = pl.pos.clone().add(new THREE.Vector3(0.3, 0, -0.1)); at2.y = heightAt(at2.x, at2.z) + 0.02;
     let pg: THREE.Mesh | null = null;

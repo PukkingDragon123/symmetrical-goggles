@@ -1,7 +1,7 @@
 // The hand-drawn wall map in the cabin, drawn at runtime from the real world layout (contours from heightAt,
 // the lake, roads, named spots) on aged paper, with pencilled notes. Pixel art: drawn 1:1 into a small canvas.
 import * as THREE from 'three';
-import { heightAt, ROADS, SPOTS, WORLD } from '../world/layout';
+import { heightAt, ROADS, SPOTS, WORLD, BIGWORLD, edgeDist } from '../world/layout'; // r13-world: BIGWORLD, edgeDist
 
 const TINY: Record<string, string> = {
   A: '010101111101101', B: '110101110101110', C: '011100100100011', D: '110101101101110', E: '111100110100111',
@@ -28,7 +28,8 @@ let cached: THREE.Texture | null = null;
 export function wallMapTexture(): THREE.Texture {
   if (cached) return cached;
   const W = 176, H = 240; // 0.66 x 0.9 m at ~266 px/m
-  const x0 = -560, x1 = 600, z0 = -720, z1 = 560; // world window (north = -z at the top)
+  // world window (north = -z at the top). r13-world: the small map is the bush round the cabin, ~480 x 650 m
+  const [x0, x1, z0, z1] = BIGWORLD ? [-560, 600, -720, 560] : [-240, 240, -330, 324];
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d')!;
@@ -51,6 +52,11 @@ export function wallMapTexture(): THREE.Texture {
     const k = 1 - 0.25 * edge - 0.06 * n;
     r *= k; gg *= k; b *= k;
     if (h < WORLD.waterY) { r = r * 0.55 + 60 * 0.45; gg = gg * 0.55 + 96 * 0.45; b = b * 0.55 + 130 * 0.45; }
+    // r13-world: past the edge of the small map, pencil hatching (nobody's mapped it)
+    if (!BIGWORLD) {
+      const wx = x0 + (x1 - x0) * (x + 0.5) / W, wz = z0 + (z1 - z0) * (y + 0.5) / H;
+      if (edgeDist(wx, wz) > 0 && (x + y) % 4 === 0) { r *= 0.7; gg *= 0.68; b *= 0.66; }
+    }
     // contours every 8 m (index every 40 m)
     const level = Math.floor(h / 8);
     const right = x < W - 1 ? Math.floor(hs[y * W + x + 1] / 8) : level, down = y < H - 1 ? Math.floor(hs[(y + 1) * W + x] / 8) : level;
@@ -86,6 +92,16 @@ export function wallMapTexture(): THREE.Texture {
     tiny(g, x + dx, y + dy, label, col);
   };
   mark(SPOTS.cabin, 'CAMP', '#8c2418');
+  if (!BIGWORLD) { // r13-world: the small map's places
+    mark(SPOTS.landing, 'LANDING', '#2a2018', -14, 4);
+    mark(SPOTS.pond, 'ETANG', '#22304a', -8, -2);
+    mark(SPOTS.kettle, 'KETTLE', '#2a2018', -12, 4);
+    mark(SPOTS.cedar, 'CEDRE', '#2a2018', -10, 4);
+    mark(SPOTS.cairn, 'CAIRN', '#2a2018', -10, 4);
+    mark(SPOTS.blind, 'STAND', '#2a2018', 3, -2);
+    tiny(g, px(SPOTS.river.x, SPOTS.river.z)[0] - 20, px(SPOTS.river.x, SPOTS.river.z)[1] + 4, 'RIVIERE', '#22304a');
+    tiny(g, 4, px(SPOTS.introStart.x, SPOTS.introStart.z)[1] + 5, 'TO HWY 11', '#2a2018');
+  } else {
   mark(SPOTS.store, 'PRUNEAU', '#2a2018', -14, 4);
   mark(SPOTS.lake, 'LAC', '#22304a', -6, -2);
   mark(SPOTS.hollow, 'CEDRES', '#2a2018', -10, 4);
@@ -95,6 +111,7 @@ export function wallMapTexture(): THREE.Texture {
   mark(SPOTS.brumes, 'BRUMES', '#22304a', -10, -2);
   mark(SPOTS.tower, 'TOUR', '#2a2018', 3, -2);
   mark(SPOTS.motel, 'MOTEL', '#2a2018', 3, -2);
+  } // r13-world
   // ominous pencil
   {
     const [x, y] = px(SPOTS.hollow.x, SPOTS.hollow.z);

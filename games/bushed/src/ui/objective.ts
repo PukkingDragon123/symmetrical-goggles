@@ -10,8 +10,8 @@ import { ensureUiType, uiPrefs } from './type';
 const STYLE = `
 .bobj { position: fixed; top: max(calc(20 * var(--ui-u)), calc(env(safe-area-inset-top) + 16px)); left: max(calc(24 * var(--ui-u)), calc(env(safe-area-inset-left) + 18px));
   max-width: min(40vw, calc(330 * var(--ui-u))); z-index: 24; pointer-events: none; display: flex; align-items: stretch; gap: calc(11 * var(--ui-u));
-  font-family: var(--ui-serif); font-kerning: normal; -webkit-font-smoothing: antialiased;
-  color: var(--ui-ink); opacity: 0; transform: translateX(-4px); filter: blur(4px);
+  font-family: var(--ui-serif); font-kerning: none; -webkit-font-smoothing: none; /* r13-fonts */
+  color: var(--ui-ink); opacity: 0; transform: translateX(-4px); /* r13-fonts: no blur */
   transition: opacity 1s var(--ui-ease), transform 1.2s var(--ui-ease-out), filter 1.1s var(--ui-ease); text-shadow: var(--ui-shadow); }
 .bobj::before { content: ''; position: absolute; left: -60px; top: -30px; right: -120px; bottom: -34px; z-index: -1;
   background: linear-gradient(90deg, rgba(7,6,5,.66) 0%, rgba(7,6,5,.56) 55%, rgba(7,6,5,.22) 82%, rgba(7,6,5,0) 100%);

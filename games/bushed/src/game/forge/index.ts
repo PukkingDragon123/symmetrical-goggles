@@ -31,7 +31,8 @@ import { buildForge, FORGE, type ForgePlace } from '../../places/forge';
 import { buildTongs, buildHammer } from '../../places/forge_parts';
 import { Workpiece, STOCK, heatColor, heatName, type Op } from './work';
 import { registerForgeItems, axeIds, maxSharp, setBit, applyToolMods, bitQuality } from './items';
-import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 export { chewHandle, applyToolMods, registerForgeItems } from './items';
 
@@ -293,10 +294,10 @@ export class ForgeStation extends Station {
     x.fillStyle = 'rgba(230,226,210,0.06)';
     for (let k = 0; k < 6; k++) x.fillRect(20 + k * 70, 30 + (k % 3) * 90, 90, 40);
     x.fillStyle = '#e8e4d4';
-    x.font = '700 38px Caveat, cursive'; // r12-fonts: chalk in a real hand (Caveat, OFL)
+    x.font = `700 38px ${FONT.hand}`; // r13-fonts: chalk in a pixel hand (Jacquarda Bastarda 9)
     x.textBaseline = 'top';
     fillType(x, 'JOBS', 18, 10);
-    x.font = '600 21px Caveat, cursive'; // r12-fonts
+    x.font = `600 21px ${FONT.hand}`; // r13-fonts
     x.fillStyle = '#bdb8a8';
     const fuel = `fuel: ${this.bed.fuel.toFixed(1)} kg in the forge`;
     fillType(x, fuel, 200, 22);

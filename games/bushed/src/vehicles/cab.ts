@@ -17,7 +17,8 @@ import { hud } from '../ui/hud';
 import type { Truck } from './truck';
 import type { TruckRadio } from './radio';
 import type { DriverHands } from './driverhands';
-import { fillType } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../ui/type'; // r13-fonts: the pixel font tokens
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const damp = (a: number, b: number, k: number, dt: number) => a + (b - a) * (1 - Math.exp(-k * dt));
@@ -116,19 +117,19 @@ function dialCanvas(kind: DialKind, glow: boolean): HTMLCanvasElement {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   if (kind === 'speed') {
     for (let v = 0; v <= 160; v += 5) tick(v / 160, v % 20 === 0 ? 0.13 : 0.06, v % 20 === 0 ? 7 : 3, ink);
-    g.fillStyle = ink; g.font = 'bold 44px "Arial Narrow", Arial, sans-serif';
+    g.fillStyle = ink; g.font = `bold 44px ${FONT.big}`; // r13-fonts
     for (let v = 0; v <= 160; v += 20) { const a = ang(v / 160); fillType(g, String(v), cx + Math.cos(a) * R * 0.6, cy + Math.sin(a) * R * 0.6); }
-    g.font = '30px Arial, sans-serif'; fillType(g, 'km/h', cx, cy + R * 0.42);
-    g.font = '22px Arial, sans-serif'; g.fillStyle = glow ? '#b08a60' : '#8d887b'; fillType(g, 'mph', cx, cy - R * 0.32);
+    g.font = `30px ${FONT.ui}`; fillType(g, 'km/h', cx, cy + R * 0.42); // r13-fonts
+    g.font = `22px ${FONT.ui}`; g.fillStyle = glow ? '#b08a60' : '#8d887b'; fillType(g, 'mph', cx, cy - R * 0.32); // r13-fonts
   } else if (kind === 'rpm') {
     for (let v = 0; v <= 70; v++) tick(v / 70, v % 10 === 0 ? 0.13 : 0.06, v % 10 === 0 ? 7 : 3, v >= 48 ? red : ink);
     g.strokeStyle = red; g.lineWidth = 16; g.beginPath(); g.arc(cx, cy, R * 0.9, ang(48 / 70), ang(1)); g.stroke();
-    g.fillStyle = ink; g.font = 'bold 48px "Arial Narrow", Arial, sans-serif';
+    g.fillStyle = ink; g.font = `bold 48px ${FONT.big}`; // r13-fonts
     for (let v = 0; v <= 7; v++) { const a = ang(v / 7); g.fillStyle = v >= 5 ? red : ink; fillType(g, String(v), cx + Math.cos(a) * R * 0.6, cy + Math.sin(a) * R * 0.6); }
-    g.fillStyle = ink; g.font = '26px Arial, sans-serif'; fillType(g, 'x1000 r/min', cx, cy + R * 0.42);
+    g.fillStyle = ink; g.font = `26px ${FONT.ui}`; fillType(g, 'x1000 r/min', cx, cy + R * 0.42); // r13-fonts
   } else {
     for (let v = 0; v <= 8; v++) tick(v / 8, v % 4 === 0 ? 0.16 : 0.08, v % 4 === 0 ? 9 : 5, kind === 'fuel' && v === 0 ? red : kind === 'temp' && v === 8 ? red : ink);
-    g.fillStyle = ink; g.font = 'bold 64px "Arial Narrow", Arial, sans-serif';
+    g.fillStyle = ink; g.font = `bold 64px ${FONT.big}`; // r13-fonts
     const lab = kind === 'fuel' ? ['E', 'F'] : ['C', 'H'];
     const aL = ang(0), aR = ang(1);
     g.fillStyle = kind === 'fuel' ? red : ink; fillType(g, lab[0], cx + Math.cos(aL) * R * 0.55, cy + Math.sin(aL) * R * 0.55);
@@ -204,7 +205,7 @@ function lampCanvas(icons: string[], glow: boolean): HTMLCanvasElement {
       g.moveTo(x - 44, y + 10); g.lineTo(x - 10, y + 10); g.lineTo(x + 30, y - 12); g.lineTo(x + 44, y - 8); g.stroke();
       g.fillRect(x - 30, y - 18, 40, 28); g.beginPath(); g.arc(x + 46, y + 18, 7, 0, Math.PI * 2); g.fill();
     } else if (ic === 'BRK') {
-      g.arc(x, y, 30, 0, Math.PI * 2); g.stroke(); g.font = 'bold 40px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; fillType(g, 'P', x, y + 2);
+      g.arc(x, y, 30, 0, Math.PI * 2); g.stroke(); g.font = `bold 40px ${FONT.ui}`; g.textAlign = 'center'; g.textBaseline = 'middle'; fillType(g, 'P', x, y + 2); // r13-fonts
       g.beginPath(); g.arc(x, y, 44, -0.6, 0.6); g.stroke(); g.beginPath(); g.arc(x, y, 44, Math.PI - 0.6, Math.PI + 0.6); g.stroke();
     } else if (ic === 'FUEL') {
       g.fillRect(x - 24, y - 30, 36, 60); g.fillRect(x + 14, y - 18, 16, 6); g.fillRect(x + 24, y - 18, 6, 36);
@@ -218,7 +219,7 @@ function prndCanvas(sel: Gear | null, glow: boolean): HTMLCanvasElement {
   c.width = 384; c.height = 64;
   const g = c.getContext('2d')!;
   g.fillStyle = glow ? '#000' : '#101011'; g.fillRect(0, 0, 384, 64);
-  g.font = 'bold 44px "Arial Narrow", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `bold 44px ${FONT.big}`; g.textAlign = 'center'; g.textBaseline = 'middle'; // r13-fonts
   GEARS.forEach((k, i) => {
     const on = k === sel;
     g.fillStyle = glow ? (on ? '#ffb347' : '#3a2a18') : on ? '#f2e8d0' : '#77746b';
@@ -243,17 +244,17 @@ function radioCanvas(glow: boolean): HTMLCanvasElement {
   g.fillStyle = glow ? '#3a2408' : '#d7cfb6'; g.fillRect(x0 - 16, 34, x1 - x0 + 32, 124);
   const ink = glow ? '#ffcf7a' : '#2a2620';
   g.strokeStyle = ink; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.font = 'bold 26px "Arial Narrow", Arial, sans-serif';
+  g.font = `bold 26px ${FONT.big}`; // r13-fonts
   fillType(g, 'FM', x0 - 2 + 0, 52); fillType(g, 'MHz', x1, 52);
   for (let f = 88; f <= 108; f += 0.5) {
     const x = x0 + ((f - 88) / 20) * (x1 - x0), big = Math.abs(f - Math.round(f / 2) * 2) < 0.01;
     g.lineWidth = big ? 4 : 2; g.beginPath(); g.moveTo(x, 70); g.lineTo(x, big ? 96 : 86); g.stroke();
     if (big && f > 88 && f < 108) fillType(g, String(f), x, 116);
   }
-  g.font = '22px "Arial Narrow", Arial, sans-serif'; fillType(g, 'AM  54   60   70   80   100   120   140   160 x10 kHz', (x0 + x1) / 2, 146);
+  g.font = `22px ${FONT.big}`; fillType(g, 'AM  54   60   70   80   100   120   140   160 x10 kHz', (x0 + x1) / 2, 146); // r13-fonts
   if (!glow) {
-    g.font = 'italic bold 28px Georgia, serif'; g.fillStyle = '#c9c2b0'; g.textAlign = 'left'; fillType(g, 'Northland', 40, 100);
-    g.font = '16px Arial'; fillType(g, 'VOL · PWR', 46, 160); g.textAlign = 'right'; fillType(g, 'TUNE', 984, 160);
+    g.font = `italic bold 28px ${FONT.ui}`; g.fillStyle = '#c9c2b0'; g.textAlign = 'left'; fillType(g, 'Northland', 40, 100); // r13-fonts
+    g.font = `16px ${FONT.ui}`; fillType(g, 'VOL · PWR', 46, 160); g.textAlign = 'right'; fillType(g, 'TUNE', 984, 160); // r13-fonts
   }
   return c;
 }
@@ -485,7 +486,7 @@ export class Cab {
     this.lightKnob = lknob;
     // the markings round it (painted on the dash)
     const lt = document.createElement('canvas'); lt.width = lt.height = 256;
-    { const g = lt.getContext('2d')!; g.clearRect(0, 0, 256, 256); g.fillStyle = '#d8d0bb'; g.font = 'bold 34px Arial'; g.textAlign = 'center'; fillType(g, 'O', 128 - 70, 60); fillType(g, '☼', 128, 34); fillType(g, '≡D', 128 + 70, 60); }
+    { const g = lt.getContext('2d')!; g.clearRect(0, 0, 256, 256); g.fillStyle = '#d8d0bb'; g.font = `bold 34px ${FONT.ui}`; g.textAlign = 'center'; fillType(g, 'O', 128 - 70, 60); fillType(g, '☼', 128, 34); fillType(g, '≡D', 128 + 70, 60); } // r13-fonts
     const ltt = smoothTex(lt); ltt.colorSpace = THREE.SRGBColorSpace;
     this.add(new THREE.PlaneGeometry(0.07, 0.07), new THREE.MeshStandardMaterial({ map: ltt, transparent: true, roughness: 0.8, name: 'cab_decal' }), lk, new THREE.Vector3(0, 0.0, -0.0035));
     const lkHit = this.hitBox(lk, 0.05, 0.05, 0.05, new THREE.Vector3(0, 0, 0.012));

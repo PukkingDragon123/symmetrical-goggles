@@ -4,6 +4,7 @@
 //   marks.add({ id, kind: 'cache' | 'cryptid', label, pos, until })   // pos may be a live Vector3 (a creature's)
 //   marks.update(camera, playerPos, now)                               // every frame (no allocation)
 import * as THREE from 'three';
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel UI face (no hardcoded family)
 
 export interface Mark { id: string; kind: 'cache' | 'cryptid'; label: string; pos: THREE.Vector3; until: number }
 
@@ -21,7 +22,7 @@ class Marks {
     r.id = 'scout-marks';
     Object.assign(r.style, { position: 'fixed', inset: '0', pointerEvents: 'none', zIndex: '20', overflow: 'hidden' });
     const css = document.createElement('style');
-    css.textContent = `#scout-marks .m{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:13px PatrickHand,Caveat,cursive;
+    css.textContent = `#scout-marks .m{position:absolute;left:0;top:0;transform:translate(-50%,-100%);font:13px ${FONT.ui};
       color:#f2e6c8;text-shadow:0 1px 2px #000,0 0 6px #000;white-space:nowrap;display:none;text-align:center}
       #scout-marks .m i{display:block;width:9px;height:9px;margin:2px auto 0;border:2px solid currentColor;transform:rotate(45deg);border-radius:1px}
       #scout-marks .m.cache{color:#e8c46a} #scout-marks .m.cryptid{color:#b9e6a0}

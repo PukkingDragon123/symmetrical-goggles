@@ -32,11 +32,11 @@ const css = `
 #pause { position: fixed; left: 50%; top: 50%; width: calc(330 * var(--ui-u)); max-height: calc(100vh - 40px); overflow: auto; box-sizing: border-box;
   padding: calc(30 * var(--ui-u)) calc(30 * var(--ui-u)) calc(24 * var(--ui-u)); transform: translate(-50%, -48%);
   background: linear-gradient(180deg, rgba(14,12,10,.93), rgba(8,7,6,.95)); box-shadow: 0 0 0 200vmax rgba(5,4,3,.38), 0 30px 80px rgba(0,0,0,.7), inset 0 0 0 1px rgba(232,225,209,.1);
-  opacity: 0; filter: blur(4px); pointer-events: none; transition: opacity .6s var(--ui-ease), transform .8s var(--ui-ease-out), filter .6s var(--ui-ease);
-  font-family: var(--ui-serif); font-size: calc(12.5 * var(--ui-u)); color: var(--ui-ink); -webkit-font-smoothing: antialiased; scrollbar-width: none; }
+  opacity: 0; pointer-events: none; transition: opacity .6s var(--ui-ease), transform .8s var(--ui-ease-out); /* r13-fonts: no blur */
+  font-family: var(--ui-serif); font-size: calc(12.5 * var(--ui-u)); color: var(--ui-ink); -webkit-font-smoothing: none; scrollbar-width: none; } /* r13-fonts */
 #pause::before { content: ''; position: absolute; inset: calc(7 * var(--ui-u)); border: 1px solid rgba(232,225,209,.08); pointer-events: none; }
 #pause::after { content: ''; position: absolute; inset: 0; background: var(--ui-grain); opacity: .06; mix-blend-mode: screen; pointer-events: none; }
-#pause.on { opacity: 1; filter: blur(0); pointer-events: auto; transform: translate(-50%, -50%); }
+#pause.on { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%); }
 #pause .hd { text-align: center; margin-bottom: calc(18 * var(--ui-u)); }
 #pause .kick { font-size: max(8.5px, calc(9 * var(--ui-u))); letter-spacing: .42em; margin-right: -.42em; text-transform: uppercase; color: var(--ui-ink-3); font-weight: 500; }
 #pause .ttl { font-family: var(--ui-display); font-weight: 300; font-size: calc(30 * var(--ui-u)); letter-spacing: .03em; line-height: 1.1; margin-top: .35em; color: #ece5d5; }

@@ -7,7 +7,8 @@ import { heightAt, normalAt } from '../../world/layout';
 import { applyPixelTex } from '../../gfx/tex';
 import { paintPaper, paperMesh } from '../../ui/paper';
 import { buildProduct } from '../../places/products'; // r7-pack: the cartridge box is a packaging product
-import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 // ------------------------------------------------------------------------------------------------ blood
 type BloodKind = 'bright' | 'frothy' | 'dark';
@@ -163,7 +164,7 @@ export function meatParcel(kind: 'venison' | 'moose_meat' | 'deer_liver'): THREE
     g.fillStyle = '#a8946f'; for (let k = 0; k < 6; k++) g.fillRect(4 + k * 10, 0, 1, 64);
     g.fillStyle = kind === 'deer_liver' ? '#5a1414' : '#7a2420'; g.fillRect(40, 44, 9, 5); g.fillRect(43, 49, 4, 3); g.fillStyle = '#9a3a2c'; g.fillRect(42, 45, 4, 2);
     g.fillStyle = '#e2d6b6'; g.fillRect(0, 30, 64, 3); g.fillRect(30, 0, 3, 64); g.fillStyle = '#8a7a5a'; g.fillRect(0, 33, 64, 1); g.fillRect(33, 0, 1, 64);
-    g.fillStyle = '#3a3530'; g.font = '700 14px Caveat, cursive'; fillType(g, kind === 'moose_meat' ? 'MOOSE' : kind === 'deer_liver' ? 'HEART' : 'DEER', 6, 22); // r12-fonts: a pencilled word in a real hand (Caveat)
+    g.fillStyle = '#3a3530'; g.font = `700 14px ${FONT.hand}`; fillType(g, kind === 'moose_meat' ? 'MOOSE' : kind === 'deer_liver' ? 'HEART' : 'DEER', 6, 22); // r13-fonts: a pencilled word in the pixel hand
   });
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.needsUpdate = true; // r12-fonts
   const s = kind === 'moose_meat' ? 1.4 : kind === 'deer_liver' ? 0.8 : 1;

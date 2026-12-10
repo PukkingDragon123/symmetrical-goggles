@@ -1,16 +1,17 @@
 // Paper: every piece of written information in the game is a sheet painted on a canvas (handwritten notes,
 // contracts on the noticeboard, the field journal's pages, receipts, store signs), shown as a real object.
-// r12-fonts: pages are painted at 2x in real faces (Caveat for the hands, Courier Prime for typed and printed slips,
-// Source Serif 4 for print, Inter for the fine print; all OFL), shown smooth (linear, mipmapped, anisotropic).
+// r13-fonts: pages are painted at 2x in high-res pixel faces (Jacquarda Bastarda for the hands, Pixel Operator Mono for
+// typed and printed slips, Pixel Operator with Jacquard headings for print), on whole pixels, shown with nearest
+// magnification so the letters stay crisp pixel art up close.
 import * as THREE from 'three';
 import { Rng } from '../core/rng';
 import { canvasTex } from '../gfx/tex';
-import { loadFaces, familyStack } from './typeset'; // r12-fonts
+import { loadFaces, typeText, typeWidth, typeScale, typeLeading, type TypeFace } from './typeset'; // r13-fonts
 
 let fontsReady: Promise<void> | null = null;
 export function loadFonts(): Promise<void> {
   if (fontsReady) return fontsReady;
-  // r12-fonts: the real faces (src/ui/typeset.ts)
+  // r13-fonts: the pixel faces (src/ui/typeset.ts)
   fontsReady = Promise.all([loadFaces(), paperScan(true)?.decode().catch(() => undefined)]).then(() => undefined);
   return fontsReady;
 }
@@ -44,7 +45,7 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   const W = o.w ?? 384, H = o.h ?? 512;
   const r = new Rng(o.seed ?? 7);
   const c = document.createElement('canvas');
-  const k = 2; // r12-fonts: every sheet is painted at 2x (smooth type); layout stays in sheet units
+  const k = 2; // every sheet is painted at 2x (r13-fonts: pixel type on a finer grid); layout stays in sheet units
   c.width = W * k; c.height = H * k;
   const g = c.getContext('2d')!;
   g.scale(k, k);
@@ -105,64 +106,67 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   }
   // text
   let y = style === 'notebook' || style === 'journal' ? 64 : 44;
-  // r12-fonts: real faces. The hands (Ray's, Délima's, the kids') in Caveat, typed notices and receipts in Courier
-  // Prime, print in Source Serif 4, the fine print in Inter; a hand's line wobbles a hair (a slight turn and lift).
+  // r13-fonts: high-res pixel faces (src/ui/typeset.ts). The hands (Ray's, Délima's, Pépère's diary) in Jacquarda
+  // Bastarda, typed notices, receipts and the radio log in Pixel Operator Mono, print in Pixel Operator with Jacquard
+  // headings, the fine print in Pixel Operator; every line on whole sheet pixels (a hand's line wobbles by a pixel).
   const k0 = W / 384;
-  type Spec = { fam: string; w: number; h: number; p: number; sm: number; hand?: boolean };
-  const HAND: Spec = { fam: familyStack('Caveat'), w: 600, h: 34, p: 25, sm: 20, hand: true };
-  const TYPE: Spec = { fam: familyStack('Courier Prime'), w: 400, h: 20, p: 15.5, sm: 12.5 };
-  const PRINT: Spec = { fam: familyStack('Source Serif 4'), w: 400, h: 24, p: 16.5, sm: 12.5 };
+  type Spec = { face: TypeFace; hface: TypeFace; h: number; p: number; sm: number; hand?: boolean };
+  const HAND: Spec = { face: 'hand', hface: 'hand', h: 34, p: 25, sm: 20, hand: true };
+  const TYPE: Spec = { face: 'type', hface: 'type', h: 20, p: 15.5, sm: 12.5 };
+  const PRINT: Spec = { face: 'serif', hface: 'head', h: 24, p: 16.5, sm: 12.5 };
   const HANDS: Record<string, Spec> = { caveat: HAND, apple: HAND, patrick: HAND, type: TYPE, fell: PRINT, print: PRINT };
-  const spec = (b: Block): { font: string; px: number; hand: boolean } => {
-    const sp = HANDS[b.hand ?? (b.t === 'sig' ? 'caveat' : style === 'receipt' ? 'type' : 'print')] ?? PRINT; // r12-fonts: a signature is a hand
-    if (b.t === 'small' && !sp.hand) return { font: `500 ${(11.5 * k0).toFixed(2)}px ${familyStack('Inter')}`, px: 11.5 * k0, hand: false };
+  const spec = (b: Block): { face: TypeFace; s: number; px: number; hand: boolean; bold: boolean } => {
+    const sp = HANDS[b.hand ?? (b.t === 'sig' ? 'caveat' : style === 'receipt' ? 'type' : 'print')] ?? PRINT; // a signature is a hand
+    if (b.t === 'small' && !sp.hand) { const px = 11.5 * k0; return { face: 'small', s: typeScale('small', px), px, hand: false, bold: false }; }
     const px = (b.t === 'h' ? sp.h : b.t === 'small' ? sp.sm : sp.p) * k0;
-    const wgt = b.t === 'h' ? (sp.hand ? 700 : sp === TYPE ? 700 : 600) : sp.w;
-    return { font: `${wgt} ${px.toFixed(2)}px ${sp.fam}`, px, hand: !!sp.hand };
+    const face = b.t === 'h' ? sp.hface : sp.face;
+    return { face, s: typeScale(face, px), px, hand: !!sp.hand, bold: b.t === 'h' && sp === TYPE };
   };
-  const lh = (b: Block) => { const { px, hand } = spec(b); return px * (hand ? 1.12 : b.t === 'h' ? 1.25 : 1.4); };
-  let prevPx = 0; // r12-fonts: leading between blocks of different sizes (a big hand under small print clears it)
+  const lh = (b: Block) => { const sp = spec(b); return Math.max(sp.px * (sp.hand ? 1.12 : b.t === 'h' ? 1.25 : 1.4), typeLeading(sp.face, sp.s)); };
+  let prevPx = 0; // leading between blocks of different sizes (a big hand under small print clears it)
   for (const b of blocks) {
     if (b.t === 'gap') { y += b.h ?? 14; continue; }
-    if (b.t === 'line') { g.fillStyle = 'rgba(30,30,40,0.5)'; g.fillRect(left, y - 8, W - left * 2, Math.max(0.75, k0 * 0.9)); y += 10; continue; }
+    if (b.t === 'line') { g.fillStyle = 'rgba(30,30,40,0.5)'; g.fillRect(left, Math.round(y - 8), W - left * 2, Math.max(1, Math.round(k0))); y += 10; continue; }
     if (b.t === 'sketch' && b.draw) { const h = b.h ?? 120; b.draw(g, left, y, W - left * 2, h); y += h + 8; continue; }
     const sp = spec(b);
     if (y === (style === 'notebook' || style === 'journal' ? 64 : 44)) y += sp.px * 0.35; // the first line's capitals clear the top
-    else if (prevPx && sp.px > prevPx) y += (sp.px - prevPx) * 0.75; // r12-fonts
+    else if (prevPx && sp.px > prevPx) y += (sp.px - prevPx) * 0.75;
     prevPx = sp.px;
     const col = b.color ?? INK[r.int(0, INK.length - 1)];
     const words = (b.text ?? '').split(' ');
     let line = '';
     const maxW = W - left - 22;
-    g.save(); g.font = sp.font; (g as CanvasRenderingContext2D & { fontKerning?: string }).fontKerning = 'normal';
+    const o = { face: sp.face, s: sp.s, color: col, bold: sp.bold };
+    const tw = (t: string) => typeWidth(t, sp.face, sp.s);
     const flush = (ln: string) => {
-      g.font = sp.font; g.textBaseline = 'alphabetic';
       let price = '';
       if (b.t === 'price' && ln.includes('|')) { [ln, price] = ln.split('|'); }
-      const w = g.measureText(ln).width;
-      const x0 = left + (b.t === 'sig' ? Math.max(0, Math.min(maxW * 0.45, maxW - w)) : 0); // r10-posters: a long signature is pulled left so it stays on the sheet
-      g.fillStyle = col;
-      if (sp.hand) {
-        g.save(); g.translate(x0 + r.range(-1.5, 1.5), y + r.range(-1, 1)); g.rotate(r.range(-0.012, 0.012)); g.fillText(ln, 0, 0); g.restore();
-      } else if (b.t === 'price' && !price) { g.textAlign = 'right'; g.fillText(ln, W - left, y); g.textAlign = 'left'; }
+      const w = tw(ln);
+      const x0 = left + (b.t === 'sig' ? Math.max(0, Math.min(maxW * 0.45, maxW - w)) : 0); // a long signature is pulled left so it stays on the sheet
+      const yy = Math.round(y);
+      if (sp.hand) typeText(g, ln, x0 + r.int(-1, 1), yy + r.int(-1, 1), o);
+      else if (b.t === 'price' && !price) typeText(g, ln, W - left, yy, { ...o, align: 'right' });
       else {
-        g.fillText(ln, x0, y);
-        // r12-fonts: the price column ends where the rules end (W - left), so totals sit under the rule's end
-        if (price) { g.textAlign = 'right'; g.fillText(price, W - left, y); g.textAlign = 'left'; const dw = g.measureText('.').width; let dx = x0 + w + dw * 1.5; const end = W - left - g.measureText(price).width - dw; while (dx < end) { g.fillText('.', dx, y); dx += dw * 1.6; } }
+        typeText(g, ln, x0, yy, o);
+        // the price column ends where the rules end (W - left), so totals sit under the rule's end; dot leaders between
+        if (price) {
+          const pw = typeText(g, price, W - left, yy, { ...o, align: 'right' }).w;
+          const dw = Math.max(2, tw('.')); let dx = x0 + w + dw * 1.5; const end = W - left - pw - dw;
+          while (dx < end) { typeText(g, '.', dx, yy, o); dx += dw * 1.6; }
+        }
       }
-      if (b.struck) { g.fillRect(x0 - 2, y - sp.px * 0.32, w + 4, Math.max(1, sp.px * 0.08)); }
+      if (b.struck) { g.fillStyle = col; g.fillRect(Math.round(x0 - 2), Math.round(yy - sp.px * 0.32), Math.round(w + 4), Math.max(1, Math.round(sp.px * 0.08))); }
       y += lh(b);
     };
     for (const w of words) {
       if (w === '\n') { flush(line); line = ''; continue; }
       const t = line ? line + ' ' + w : w;
-      if (g.measureText(t.split('|')[0]).width > maxW && line) { flush(line); line = w; } else line = t;
+      if (tw(t.split('|')[0]) > maxW && line) { flush(line); line = w; } else line = t;
     }
     if (line) flush(line);
-    g.restore();
     if (b.t === 'h') y += 4;
   }
-  c.dataset.smooth = '1'; // r12-fonts: every sheet is smooth now (no palette snap, no nearest)
+  c.dataset.smooth = '1'; // the sheet keeps its colours (no palette snap); r13-fonts: its type is pixel art at 2x
   return c;
 }
 
@@ -179,7 +183,7 @@ export function paperMesh(canvas: HTMLCanvasElement, widthM = 0.216): THREE.Mesh
   const tex = canvasTex(canvas);
   // r7-crunch: ink on paper you read stays smooth up close (linear, mipmapped, anisotropic): it is text, like the UI,
   // so it is left out of the world's texture crunch on purpose
-  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true; // r12-fonts: smooth type up close
+  tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.anisotropy = 8; tex.needsUpdate = true; // r13-fonts: pixel type stays crisp up close (nearest when magnified)
   const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, side: THREE.DoubleSide }));
   m.castShadow = true; m.receiveShadow = true;
   return m;

@@ -3,6 +3,8 @@
 import * as THREE from 'three';
 import { audio, AMBIENCES, WILDLIFE, type Voice, type ReverbZone } from '../audio/audio';
 import { SOUNDS, type SoundCat } from '../audio/bank';
+import { cssFont } from '../ui/type'; // r13-fonts
+import { fillType } from '../ui/typeset'; // r13-fonts
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] {
@@ -206,7 +208,7 @@ function draw(p: THREE.Vector3): void {
   g.fillStyle = src.on ? '#8abeb7' : '#444'; g.beginPath(); g.arc(c + p.x * s * k, c + p.z * s * k, 6, 0, Math.PI * 2); g.fill();
   // wildlife spawns: shown on the rim at their bearing, labelled with distance
   const t = performance.now();
-  g.font = '10px monospace';
+  g.font = cssFont('type', 10); // r13-fonts
   for (let i = spawns.length - 1; i >= 0; i--) {
     const w = spawns[i];
     const age = (t - w.t) / 6000;
@@ -215,7 +217,7 @@ function draw(p: THREE.Vector3): void {
     const x = c + (w.x / d) * r, y = c + (w.z / d) * r;
     g.globalAlpha = 1 - age;
     g.fillStyle = '#b294bb'; g.beginPath(); g.arc(x, y, 4, 0, Math.PI * 2); g.fill();
-    g.fillText(`${w.id} ${Math.round(d)}m`, Math.min(W - 120, x + 6), y - 4);
+    fillType(g, `${w.id} ${Math.round(d)}m`, Math.min(W - 120, x + 6), y - 4); // r13-fonts
     g.globalAlpha = 1;
   }
 }

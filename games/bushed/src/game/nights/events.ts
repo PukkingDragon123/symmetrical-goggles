@@ -90,7 +90,7 @@ function draught(g: Game, k: number): void { g.stove.roomTemp = Math.max(-2, g.s
 // ---------------------------------------------------------------------------------------------- texts by chapter
 const RADIO: string[][] = [
   ['...Cookee here. Cold up at the camp tonight. ...Kid? You awake?', 'You found the can. Good. Keep jerky in your pocket.'],
-  ['...plates are empty, kid. It\'s hungry. Put something out. Hot.', 'Thursday. Gérard leaves it on the rail. I can\'t carry much any more.'],
+  ['...plates are empty, kid. It\'s hungry. Put something out. Hot.', 'Thursday. Réjean leaves it in the box. I can\'t carry much any more.'],
   ['Don\'t open the door tonight. It knocks like me.', '...It learned my knock. Forty years it listened to me knock.'],
   ['It\'s round the back. Keep the fire up. Keep the fire up. Keep the—', 'Hollis knows. Ask Hollis what we did in \'51.'],
   ['Supper\'s at sundown, kid. Ring it once.', 'I\'ll be along. ...So will it.'],

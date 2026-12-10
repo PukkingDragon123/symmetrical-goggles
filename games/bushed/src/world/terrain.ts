@@ -13,7 +13,7 @@
 // The terrain also bakes the ground-mist field the Renderer's atmosphere pass reads (hollows fill with mist at
 // dawn, a thick bank lies over the lake).
 import * as THREE from 'three';
-import { WORLD, heightAt, roadInfo, biome, SPOTS } from './layout';
+import { WORLD, heightAt, roadInfo, biome, SPOTS, BIGWORLD, OPEN_SPOTS, creekInfo, riverZ } from './layout'; // r13-world: + the small map
 import { Noise, smoothstep, clamp } from '../core/noise';
 import { G } from '../gfx/globals';
 import { marks } from './marks';
@@ -68,8 +68,10 @@ function weightsAt(x: number, z: number, h: number, slope: number, b: Bio, out: 
   out[5] = clamp((wet - 0.68) * 2.6 + patch2 * 0.4, 0, 1.3);
   // open clearings get grass and trampled dirt
   const dc = Math.hypot(x - SPOTS.cabin.x, z - SPOTS.cabin.z);
-  const ds = Math.hypot(x - SPOTS.store.x, z - SPOTS.store.z);
-  const open = Math.max(1 - smoothstep(10, 30, dc), 1 - smoothstep(18, 46, ds), 1 - smoothstep(6, 16, Math.hypot(x - SPOTS.campsite.x, z - SPOTS.campsite.z)));
+  // r13-world: the open places come from the layout (the cabin, the store and the campground; on the small map the
+  // cabin, the log landing and Camp Kettle's yard)
+  let open = 0;
+  for (const o of OPEN_SPOTS) open = Math.max(open, 1 - smoothstep(o.r0, o.r1, Math.hypot(x - o.x, z - o.z)));
   out[3] += open * (1.4 + patch);
   out[4] += open * 0.6 * (1 - smoothstep(4, 12, dc));
   out[0] *= 1 - open * 0.7;
@@ -87,6 +89,16 @@ function weightsAt(x: number, z: number, h: number, slope: number, b: Bio, out: 
     out[0] *= 1 - s * 0.8; out[1] *= 1 - s * 0.6;
   }
   if (h < WORLD.waterY + 0.1) out[7] += 0.5;
+  // r13-world: the creek's bed and banks: pebbles and gravel in the channel, mud and moss on the banks
+  if (!BIGWORLD) {
+    const ck = creekInfo(x, z);
+    if (ck.d < 6) {
+      const bed = 1 - smoothstep(0.9, 2.4, ck.d), bank = (1 - smoothstep(2.0, 5.5, ck.d)) * (1 - bed);
+      for (let i = 0; i < NL; i++) out[i] *= 1 - bed * 0.85;
+      out[9] += bed * (1.8 + patch2); out[6] += bed * 0.4; out[7] += bed * 0.25 * patch;
+      out[5] += bank * (0.7 + 0.5 * patch2); out[2] += bank * 0.8;
+    }
+  }
   // roads: the rutted gravel strip on the graded roads, mud ruts on the skid trail, packed dirt on footpaths
   if (r.road >= 0) {
     const graded = r.id === 'highway' || r.id === 'cabin_road';
@@ -144,7 +156,7 @@ function buildChunkGeometry(cx: number, cz: number, lod: number): THREE.BufferGe
     const i = Math.floor(fx), j = Math.floor(fz), tx = fx - i, tz = fz - j;
     const a = bio[j * bn + i], b = bio[j * bn + i + 1], c = bio[(j + 1) * bn + i], d = bio[(j + 1) * bn + i + 1];
     const m = (k: keyof Bio) => (a[k] * (1 - tx) + b[k] * tx) * (1 - tz) + (c[k] * (1 - tx) + d[k] * tx) * tz;
-    return { spruce: m('spruce'), fir: m('fir'), pine: m('pine'), birch: m('birch'), cedar: m('cedar'), density: m('density'), wet: m('wet'), burn: m('burn'), old: m('old'), conv: m('conv') };
+    return { spruce: m('spruce'), fir: m('fir'), pine: m('pine'), birch: m('birch'), cedar: m('cedar'), density: m('density'), wet: m('wet'), burn: m('burn'), old: m('old'), edge: m('edge'), conv: m('conv') }; // r13-world: + edge
   };
 
   const vcount = (n + 1) * (n + 1) + 4 * (n + 1);
@@ -291,6 +303,8 @@ function bakeMist(): THREE.DataTexture {
     // r11-world: Lac des Brumes is named for its mist: a deeper bank over the whole lake
     const db = Math.hypot(x - SPOTS.brumes.x, z - SPOTS.brumes.z) / SPOTS.brumes.r;
     top = Math.max(top, WORLD.waterY + 4.5 * (1 - smoothstep(1.05, 1.5, db)));
+    // r13-world: a bank of mist lies along the river at the north edge
+    if (!BIGWORLD) top = Math.max(top, WORLD.waterY + 3.2 * (1 - smoothstep(12, 40, Math.abs(z - riverZ(x)))));
     // the old-growth hollow is the wettest, mistiest place in the bush
     const dh = Math.hypot(x - SPOTS.hollow.x, z - SPOTS.hollow.z) / SPOTS.hollow.r;
     top += 2 * (1 - smoothstep(0.3, 1.0, dh));
@@ -308,11 +322,17 @@ function bakeMist(): THREE.DataTexture {
 /** four baked regions (footpaths, trampled yards, wet spots), 512 px each in a 1024 atlas */
 const WEAR_RES = 1024;
 interface WearRegion { x: number; z: number; size: number; ax: number; ay: number }
-const WEAR_REGIONS: WearRegion[] = [
+const WEAR_REGIONS: WearRegion[] = BIGWORLD ? [
   { x: SPOTS.cabin.x + 4, z: SPOTS.cabin.z, size: 112, ax: 0, ay: 0 },
   { x: SPOTS.store.x, z: SPOTS.store.z - 8, size: 128, ax: 512, ay: 0 },
   { x: SPOTS.campsite.x - 12, z: SPOTS.campsite.z - 36, size: 128, ax: 0, ay: 512 },
   { x: 136, z: -40, size: 48, ax: 512, ay: 512 },
+] : [
+  // r13-world: the cabin yard, the log landing, Camp Kettle's yard, the creek bank where the water is fetched
+  { x: SPOTS.cabin.x + 4, z: SPOTS.cabin.z, size: 112, ax: 0, ay: 0 },
+  { x: SPOTS.landing.x, z: SPOTS.landing.z, size: 64, ax: 512, ay: 0 },
+  { x: SPOTS.kettle.x, z: SPOTS.kettle.z, size: 64, ax: 0, ay: 512 },
+  { x: SPOTS.creek.x, z: SPOTS.creek.z, size: 32, ax: 512, ay: 512 },
 ];
 /** anchor names that footpaths connect (found in the scene once the places are built) */
 const SITE_NAMES = ['door', 'porch', 'woodshed_stack', 'chopping_block', 'sawbuck', 'firepit', 'jeep_park', 'gas_pump', 'log_deck', 'porch_bench', 'forge_fire', 'anvil_face', 'gen_shed']; // r13-night: + the generator shed
@@ -408,6 +428,23 @@ class Wear {
     patch(spots.woodshed, 2.2, R, 0.6);
     if (spots.forge) patch(spots.forge, 2.2, R, 0.7);
     patch(spots.jeep, 3.6, R, 0.7); patch(spots.jeep, 2.2, B, 0.45);
+    if (!BIGWORLD) {
+      // r13-world: the landing (the truck's turning circle, the decks, the supply box), Kettle's trodden yard, the
+      // creek bank below the cabin's water path
+      const L = SPOTS.landing, dk = SPOTS.logDeck, bx = SPOTS.supplyBox, kt = SPOTS.kettle;
+      patch(v(L.x, L.z), 11, R, 0.6); patch(v(L.x, L.z), 7, B, 0.35);
+      patch(v(dk.x, dk.z), 6, R, 0.7); patch(v(bx.x, bx.z), 2.4, R, 0.7);
+      path(v(L.x, L.z), v(bx.x, bx.z), 0.6, 1.6, 21.3);
+      for (let i = 0; i < 7; i++) this.disc(L.x + nz.n2(i * 3.1, 9) * 9, L.z + nz.n2(i * 2.3, 3) * 9, 0.8 + Math.abs(nz.n2(i, 1)) * 1.4, B, 0.55);
+      patch(v(kt.x, kt.z), 12, R, 0.45); patch(v(kt.x, kt.z), 5, Gc, 0.35);
+      const ks = v(kt.x + Math.sin(kt.rot ?? 0) * 14, kt.z + Math.cos(kt.rot ?? 0) * 14);
+      path(v(kt.x, kt.z), ks, 0.55, 1.4, 22.7); this.disc(ks.x, ks.z, 2.0, B, 0.7);
+      const ck = SPOTS.creek;
+      path(v(ck.x - (ck.x - cab.x) * 0.25, ck.z - (ck.z - cab.z) * 0.25), v(ck.x, ck.z), 0.55, 1.4, 23.9); this.disc(ck.x, ck.z, 1.8, B, 0.75);
+      c.restore();
+      this.texture.needsUpdate = true;
+      return;
+    }
     // ---- the store: the lot in front, the pump island, the log deck
     const st = SPOTS.store;
     const sdoor = near('door', st.x, st.z, 60) ?? v(st.x, st.z - 10);
@@ -906,7 +943,9 @@ export class Terrain {
     // the LOD rings only change when the camera has moved a few metres (or pieces are still queued)
     if (this.queue.length === 0 && Math.abs(cam.x - this.lastX) < 6 && Math.abs(cam.z - this.lastZ) < 6) return;
     this.lastX = cam.x; this.lastZ = cam.z;
-    const n = WORLD.half / CHUNK, nb = n / BLOCK, S = CHUNK * BLOCK;
+    // r13-world: the small map is 12 chunks across (not a whole number of blocks): blocks overhang, chunks past the
+    // terrain's edge are skipped
+    const n = WORLD.half / CHUNK, nb = Math.ceil(n / BLOCK), S = CHUNK * BLOCK;
     const wantC = this.wantC, wantB = this.wantB;
     wantC.clear(); wantB.clear();
     this.queue.length = 0;
@@ -924,6 +963,7 @@ export class Terrain {
         continue;
       }
       for (let cz = bz * BLOCK; cz < (bz + 1) * BLOCK; cz++) for (let cx = bx * BLOCK; cx < (bx + 1) * BLOCK; cx++) {
+        if (cx < -n || cx >= n || cz < -n || cz >= n) continue; // r13-world
         const mx = (cx + 0.5) * CHUNK, mz = (cz + 0.5) * CHUNK;
         const d = Math.max(0, Math.hypot(mx - cam.x, mz - cam.z) - CHUNK * 0.7);
         if (d > 1400) continue;
@@ -946,7 +986,9 @@ export class Terrain {
         if (left < budget && q > 0) break; // a block takes a whole call's budget
         left = 0;
         const parts: THREE.BufferGeometry[] = [];
-        for (let cz = it.cz * BLOCK; cz < (it.cz + 1) * BLOCK; cz++) for (let cx = it.cx * BLOCK; cx < (it.cx + 1) * BLOCK; cx++) parts.push(buildChunkGeometry(cx, cz, it.lod));
+        const nn = WORLD.half / CHUNK; // r13-world: only the chunks inside the terrain
+        for (let cz = it.cz * BLOCK; cz < (it.cz + 1) * BLOCK; cz++) for (let cx = it.cx * BLOCK; cx < (it.cx + 1) * BLOCK; cx++) if (cx >= -nn && cx < nn && cz >= -nn && cz < nn) parts.push(buildChunkGeometry(cx, cz, it.lod));
+        if (!parts.length) continue;
         const g = mergeGeometries(parts, false);
         for (const p of parts) p.dispose();
         if (!g) continue;

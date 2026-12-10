@@ -433,29 +433,33 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | `stone_01.glb` | [Stone 01](https://polyhaven.com/a/stone_01) | Dario Barresi, Rico Cilliers | CC0 |
 | `rock_moss_set_01.glb`, `rock_moss_set_02.glb` | [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01), [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Kless Gyzen | CC0 |
 
-## Fonts (`public/assets/fonts`) <!-- r12-fonts -->
+## Fonts (`public/assets/fonts`) <!-- r13-fonts -->
 
-Round 12 (the owner: "only normal, professional, non-pixel fonts"): every letter in the game, at runtime and in every
-baked texture, is set in these eight families, smooth and antialiased, with the fonts' own kerning (HarfBuzz shaping in
-the browser, Pillow + libraqm at bake time). The runtime loads the `.woff2` files (straight TTF -> WOFF2 conversions of
-the Google Fonts repository files, font data unchanged) through `src/ui/typeset.ts`; the bake tools load the same TTFs
-through `src/places/tools/print/realtype.py` (cached from github.com/google/fonts), Blender scripts through
-`tools/fonts/pxgeo.py` (static instances cut by `tools/fonts/static_font.py` with fontTools).
+Round 13 (the owner: "always and only use high res pixel art fonts"): every word the game draws at runtime, in the DOM
+and on canvases, is set in these high-resolution pixel faces, at whole multiples of each face's native grid, with no
+smoothing, kerning, faux bold/italic or blur (tokens in `src/ui/type.ts`, the canvas engine in `src/ui/typeset.ts`). The
+`.woff2` files are subsets (Latin, punctuation, arrows, a few symbols) cut from the authors' TTFs with fontTools by
+`tools/fonts/pixel_subset.py`; glyph outlines unchanged. They replace round 12's smooth faces (Inter, Source Serif 4,
+Overpass, Oswald, Courier Prime, Caveat, Alfa Slab One, Lilita One), which are no longer shipped.
 
 | Font | Used for | Author | Licence |
 |---|---|---|---|
-| Inter (`Inter.woff2`, `Inter-Italic.woff2`) | the UI: HUD, subtitles, menus, inventory, phone, loading screen; labels and small print | Rasmus Andersson, The Inter Project Authors (github.com/rsms/inter) | SIL OFL 1.1 (`Inter-OFL.txt`) |
-| Source Serif 4 (`SourceSerif4.woff2`, `SourceSerif4-Italic.woff2`) | the notebook, the Book of Cryptids, titles, the statue's cast plaque, museum labels | Frank Grießhammer / Adobe, The Source Serif 4 Project Authors (github.com/adobe-fonts/source-serif) | SIL OFL 1.1 (`SourceSerif4-OFL.txt`) |
-| Overpass (`Overpass.woff2`) | the park and road signs (gate, fire-danger board, motel, site posts, store name board, tourist centre sign) | Delve Withrington, Dave Bailey, Thomas Jockin, The Overpass Project Authors (github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 (`Overpass-OFL.txt`) |
-| Oswald (`Oswald.woff2`) | condensed display lines: poster heads, price cards, big numbers, the shop's raised letters | Vernon Adams, Kalapi Gajjar, Cyreal, The Oswald Project Authors (github.com/googlefonts/OswaldFont) | SIL OFL 1.1 (`Oswald-OFL.txt`) |
-| Courier Prime (`CourierPrime-Regular.woff2`, `CourierPrime-Bold.woff2`) | typed papers, receipts, slips, the specimen jar | Alan Dague-Greene, The Courier Prime Project Authors (github.com/quoteunquoteapps/CourierPrime) | SIL OFL 1.1 (`CourierPrime-OFL.txt`) |
-| Caveat (`Caveat.woff2`) | handwriting: notes, markers, chalk, sighting cards, graffiti | Impallari Type, The Caveat Project Authors (github.com/googlefonts/caveat) | SIL OFL 1.1 (`Caveat-OFL.txt`) |
-| Alfa Slab One (`AlfaSlabOne.woff2`) | wood-type flyers and posters, postcards, souvenir slogans | JM Solé, The Alfa Slab One Project Authors (Reserved Font Name "Alfa Slab") | SIL OFL 1.1 (`AlfaSlabOne-OFL.txt`) |
-| Lilita One (`LilitaOne.woff2`) | the BUSHED BOBBLERS figure name plates; the mug (round 12 UPDATE 1 set the blind box and its display card in pixel type: see Packaging) | Juan Montoreano | SIL OFL 1.1 (`LilitaOne-OFL.txt`) |
+| Pixel Operator, Pixel Operator Bold (`PixelOperator.woff2`, `PixelOperator-Bold.woff2`; 16 px grid, caps 9) | the UI body: HUD, objectives, subtitles, dialogue and choices, menus, phone, inventory, notebook, the Book's text, labels | Jayvee Enaguas (HarvettFox96), from the release on dafont.com (pixel-operator); the font name table states CC0 | CC0 1.0 (`PixelOperator-LICENSE.txt`) |
+| Pixel Operator 8 (`PixelOperator8.woff2`; 8 px grid, caps 7) | small print: kickers, speaker names, key caps, hints, the slips' small print | Jayvee Enaguas | CC0 1.0 (same file) |
+| Pixel Operator Mono (`PixelOperatorMono.woff2`; 16 px grid) | the typewriter: the radio log, typed papers, receipts, date stamps | Jayvee Enaguas | CC0 1.0 (same file) |
+| Jacquard 24 (`Jacquard24.woff2`; 43 px em, caps 25) | titles (blackletter): chapter cards, floating titles, notebook and Book titles | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jacquard) | SIL OFL 1.1 (`Jacquard-OFL.txt`) |
+| Jacquard 12 (`Jacquard12.woff2`; 21 px em, caps 12) | headings: the pause title, recipe card titles, chapter objectives, notebook headings | Sarah Cadigan-Fried, The Soft Type Project Authors | SIL OFL 1.1 (`Jacquard-OFL.txt`) |
+| Jacquarda Bastarda 9 (`JacquardaBastarda9.woff2`; 13 px em, caps 9) | the hand: notes, diaries, chalk, pencilled words, a chapter card's epigraph | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jacquarda-bastarda) | SIL OFL 1.1 (`JacquardaBastarda9-OFL.txt`) |
+| Jersey 10, 15, 20, 25 (`Jersey10.woff2` ... `Jersey25.woff2`; caps 10 / 15 / 20 / 25) | signs, labels, big numbers, gauges, the BUSHED wordmark (menu and loading screen), titles in capitals | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jersey) | SIL OFL 1.1 (`Jersey-OFL.txt`) |
+| BUSHED Glyphs (`BushedGlyphs.woff2`; 16 px grid) | the symbols the faces lack (arrows, note, hearts, stars, pencil, fractions...), last in every stack | drawn for BUSHED (`tools/fonts/bushed_glyphs.py`) | CC0 1.0 (`BushedGlyphs-LICENSE.txt`) |
 
-The round-11 pixel faces (Alagard, Alagard UI, Jersey 10, Jersey 15, Silkscreen, Micro 5, Tiny5 Italic, Press Start 2P,
-GG Display) and the pixel type tools (`src/ui/pixfont.ts`, `ggdisplay_glyphs.ts`, `pixtype.py`, `tools/fonts/pxtext.py`,
-`pxfont.py`) are no longer used anywhere and have been deleted with their licences.
+Looked at and not used: Alagard (custom "credit me" licence, not CC0 / CC-BY / OFL / PD), Silver (CC-BY 4.0, the download
+could not be fetched), Pixelify Sans, DotGothic16, Handjet and VT323 (outlines off their pixel grid: grey edge pixels at
+their native size), Departure Mono (Pixel Operator Mono was cleaner).
+
+Known gap: textures BAKED in earlier rounds (printed posters and flyers, packaging and grocery labels, the plaque and
+museum labels, `src/places/tools/print/realtype.py`, `src/places/packaging/tools/pk.py`) still carry round 12's smooth
+type in their image files; the bake tools load their own TTF cache, not these files.
 
 ## Code
 
@@ -485,9 +489,10 @@ GG Display) and the pixel type tools (`src/ui/pixfont.ts`, `ggdisplay_glyphs.ts`
   (effective-octo-train/src/game/Dialogue.js, src/game/Cinematic.js converse(), src/game/systems/CameraFeel.js
   handheld drift, src/ui/Choice.js); the objective line after its src/ui/Objective.js.
 * The first night (round 13, r13-opening: `src/game/stories/prologue.ts`, `src/game/cinematic/scene.ts`,
-  `sfx.ts`, `staging.ts`): the cutscene runner, hold-to-skip, the flash, vignette and masked-blur "focus" overlays,
-  and every cue it adds (stingers, the heartbeat, the low drone, the fridge and generator hum, the power dying and
-  coming back, the breaker clunk, the knocks on the door and the taps on the glass, the ring in the ears) were
+  `sfx.ts`, `staging.ts`, `cb.ts`, the logging-road opening in `opening.ts` / `tutorial.ts`): the cutscene runner,
+  hold-to-skip, the flash, vignette and masked-blur "focus" overlays, and every cue it adds (stingers, the heartbeat,
+  the low drone, the fridge and generator hum, the power dying and coming back, the breaker clunk, the knocks on the
+  door and the taps on the glass, the ring in the ears, the CB radio's hiss, squelch and crackle) were
   written for BUSHED and are synthesised in code with WebAudio (no samples). The prints in the mud and the hand on the
   glass are painted in code. Recorded sounds it plays (rain, thunder, steps, the door, breath) are the bank's, credited
   above; the wash tub and the jerrycan are the Poly Haven props credited under "Props".

@@ -9,15 +9,15 @@ import { ensureUiType } from '../../ui/type';
 
 const css = `
 #talk-sub { position: fixed; left: 50%; bottom: calc(max(56px, (100vh - 100vw / 2.39) / 2) * .3 + 4px); transform: translate(-50%, 3px); width: min(80vw, calc(760 * var(--ui-u)));
-  text-align: center; z-index: 26; pointer-events: none; font-family: var(--ui-display); font-kerning: normal;
-  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; opacity: 0; filter: blur(3px);
+  text-align: center; z-index: 26; pointer-events: none; font-family: var(--ui-display); font-kerning: none;
+  -webkit-font-smoothing: none; text-rendering: optimizeSpeed; opacity: 0; /* r13-fonts: pixel type, no smoothing, no blur */
   transition: opacity .45s var(--ui-ease), transform .7s var(--ui-ease-out), filter .5s var(--ui-ease); }
-#talk-sub.on { opacity: 1; transform: translate(-50%, 0); filter: blur(0); }
+#talk-sub.on { opacity: 1; transform: translate(-50%, 0); } /* r13-fonts */
 #talk-sub .who { display: inline-block; font-family: var(--ui-serif); font-size: max(8.5px, calc(9.5 * var(--ui-u))); font-weight: 500; letter-spacing: var(--ui-track); margin-right: calc(-1 * var(--ui-track)); text-transform: uppercase;
   color: var(--ui-accent-ink); margin-bottom: .7em; text-shadow: var(--ui-shadow-soft); }
 #talk-sub .line { display: block; font-size: calc(21 * var(--ui-u)); font-weight: 600; line-height: 1.28; letter-spacing: .005em; color: var(--ui-ink); text-shadow: var(--ui-shadow); white-space: pre-wrap; text-wrap: balance; }
 .ui-contrast #talk-sub .line { background: var(--ui-plate); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0 .3em; border-radius: 1px; display: inline; }
-#talk-sub .line .edge { opacity: .35; filter: blur(.6px); }
+#talk-sub .line .edge { opacity: .35; } /* r13-fonts: no blur on letters */
 #talk-sub .line .rest { color: transparent; text-shadow: none; }
 #talk-sub.thought .line { font-style: italic; color: #e2d9c6; }
 #talk-sub.you .who { color: var(--ui-ink-3); }

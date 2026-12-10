@@ -12,7 +12,7 @@ import { solidBox } from '../stories/kit';
 import { WILL } from '../stories/text';
 import { buildHuman, makeLook, type HumanModel } from '../../humans';
 import type { VehicleLike } from './pilot';
-import { typeText } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { typeText } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
 
 // ---------------------------------------------------------------------------------------------- the will
 const LETTER_FACE: Block[] = [
@@ -102,7 +102,7 @@ function signFace(): HTMLCanvasElement {
   grad.addColorStop(0, 'rgba(210,190,150,0.16)'); grad.addColorStop(0.5, 'rgba(0,0,0,0)'); grad.addColorStop(1, 'rgba(0,0,0,0.25)');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
   // routed letters: a dark cut shadow, then the cream paint, chipped
-  const routed = (text: string, x: number, y: number, size: number, spacing: number) => { // r12-fonts: routed letters in Overpass (OFL, the Highway Gothic descendant), smooth
+  const routed = (text: string, x: number, y: number, size: number, spacing: number) => { // r13-fonts: routed letters in the pixel sign face (Jersey, OFL), hard one-pixel cut shadow
     typeText(g, text, x, y, { face: 'sign', size: size * 1.05, color: '#e9dcb6', align: 'center', baseline: 'middle', track: spacing * 0.6, shadow: { dx: 1.5, dy: 1.5, color: 'rgba(14,9,5,0.95)', blur: 1 } });
   };
   routed('TOWNSHIP OF  •  CANTON DE', W / 2, 30, 20, 3);

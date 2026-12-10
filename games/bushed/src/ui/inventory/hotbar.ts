@@ -29,7 +29,7 @@ import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource, ICON_PX 
 import { crateMesh, sackMesh, CRATE } from './drops';
 import { clearOf } from '../../player/drag';
 import { uiPx } from '../type'; // r9-story: the pixel UI scale
-import { fillType } from '../typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { typeText } from '../typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
 
 // ------------------------------------------------------------------------------------------------ layout (px)
 const SLOT = 52, GAP = 4, PAD = 6;
@@ -41,7 +41,7 @@ const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
 // 3 x 5 pixel digits (rows top to bottom, 3 bits each)
 // r9-story: pixel art. The strip is drawn at half its bar units (one texel = 2 units: 144 x 66 texels), nearest,
 // shown at the UI's whole-number scale (uiPx): a leather strip, dark wells, a bone frame round the selected slot (amber
-// when it is in your hands), Inter digits. The item name sits on a small ink plate above it (r12-fonts: real type).
+// when it is in your hands), pixel digits. The item name sits on a small ink plate above it (r13-fonts: pixel type).
 const PIXEL_HB = false; // r12-fonts: the smooth strip (r8) again; no pixel art
 const PU = 2; // bar units per texel
 const GLYPH: Record<string, number[]> = {
@@ -507,16 +507,17 @@ export class Hotbar {
     cv.id = 'hotbar';
     // r7-pack: the canvas is backed at device resolution (k x devicePixelRatio) and drawn in bar units, so the
     // high-resolution icons stay crisp; the frame and digits are rectangles and stay sharp at any scale
-    cv.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0'; // r8-story: 10px off the edge
+    cv.style.cssText = 'position:fixed;left:50%;bottom:10px;pointer-events:none;z-index:6;opacity:0'; // r8-story: 10px off the edge; r13-fonts: left set on whole pixels in layout()
     document.body.appendChild(cv);
     this.cv = cv;
     this.cx = cv.getContext('2d')!;
     const nm = document.createElement('div');
-    // r7-story: the item name in the UI serif (src/ui/type.ts), small caps, soft shadow (no pixel outline)
-    nm.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);pointer-events:none;z-index:6;opacity:0;white-space:nowrap;'
-      + 'font-family:var(--ui-serif, Georgia, serif);font-optical-sizing:auto;font-variation-settings:var(--ui-soft);-webkit-font-smoothing:antialiased;'
-      + 'font-weight:500;letter-spacing:.32em;margin-right:-.32em;text-transform:uppercase;color:var(--ui-ink-2, #e8e1d1);' // r8-story: spaced capitals
-      + 'text-shadow:var(--ui-shadow, 0 1px 3px rgba(0,0,0,.7))';
+    // r7-story: the item name over the strip in spaced capitals; r13-fonts: the small print (Pixel Operator 8, the
+    // ui-small role in src/ui/type.ts), a hard pixel shadow, centred on whole pixels (no translate(-50%))
+    nm.className = 'ui-small';
+    nm.style.cssText = 'position:fixed;left:0;right:0;margin:0 auto;width:max-content;pointer-events:none;z-index:6;opacity:0;white-space:nowrap;'
+      + 'text-transform:uppercase;color:var(--ui-ink-2, #e8e1d1);'
+      + 'text-shadow:var(--ui-shadow)';
     document.body.appendChild(nm);
     this.nameEl = nm;
     const layout = () => {
@@ -536,19 +537,21 @@ export class Hotbar {
         cv.style.bottom = `${2 * k}px`;
         return;
       }
-      cv.style.width = `${BAR_W * this.k}px`; cv.style.height = `${CV_H * this.k}px`;
       const S = Math.max(1, this.k * Math.max(1, Math.min(3, devicePixelRatio || 1))); // r7-pack; r8-story: never below 1 (crisp when k < 1)
       cv.width = Math.round(BAR_W * S); cv.height = Math.round(CV_H * S);
+      // r13-fonts: one canvas pixel per screen pixel, the left edge on a whole pixel (pixel digits stay on their grid)
+      const dpr = devicePixelRatio || 1;
+      cv.style.width = `${cv.width / dpr}px`; cv.style.height = `${cv.height / dpr}px`;
+      cv.style.left = `${Math.round((innerWidth * dpr - cv.width) / 2) / dpr}px`;
       this.cx!.setTransform(S, 0, 0, S, 0, 0);
       this.cx!.imageSmoothingEnabled = true;
       this.cx!.imageSmoothingQuality = 'high';
       this.dirty = true;
-      nm.style.fontSize = 'max(8.5px, calc(9.5 * var(--ui-u, 1px)))'; // r8-story
       nm.style.bottom = `${10 + (ROW_H + 4) * this.k}px`;
     };
     addEventListener('resize', layout);
     layout();
-    try { void document.fonts?.ready.then(() => { this.dirty = true; }); } catch { /* r8-story: redraw the digits once the UI serif is in */ }
+    try { void document.fonts?.ready.then(() => { this.dirty = true; }); } catch { /* r8-story: redraw the digits once the faces are in */ }
   }
 
   private draw(): void {
@@ -662,8 +665,8 @@ export class Hotbar {
   }
 
   /**
-   * r7-story: figures in the UI serif (lining, tabular), right-aligned at x unless left, baseline at y, with a soft
-   * shadow instead of a pixel outline. s: 1 the small slot number, 2 the stack count.
+   * r7-story: figures, right-aligned at x unless left, baseline at y (r13-fonts: pixel type with a hard shadow).
+   * s: 1 the small slot number, 2 the stack count.
    */
   private number(c: CanvasRenderingContext2D, n: number, x: number, y: number, s: number, col: string, left = false): void {
     if (PIXEL_HB) { // r9-story: 3x5 pixel digits on an ink backing (right-aligned at x unless left, bottom at y)
@@ -676,13 +679,7 @@ export class Hotbar {
       void s;
       return;
     }
-    c.save();
-    c.font = `600 ${s > 1 ? 11.5 : 9.5}px Inter, system-ui, sans-serif`; // r12-fonts: Inter, tabular figures
-    c.textAlign = left ? 'left' : 'right';
-    c.textBaseline = 'alphabetic';
-    c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3; c.shadowOffsetY = 0.5;
-    c.fillStyle = col;
-    fillType(c, String(n), left ? x - 2 : x, left ? y + 1 : y);
-    c.restore();
+    // r13-fonts: Pixel Operator figures, bold, a hard one-pixel shadow (no blur)
+    typeText(c, String(n), left ? x - 2 : x, left ? y + 1 : y, { face: 'ui', size: s > 1 ? 11.5 : 9.5, bold: true, align: left ? 'left' : 'right', color: col, shadow: { dx: 1, dy: 1, color: 'rgba(0,0,0,.85)' } });
   }
 }

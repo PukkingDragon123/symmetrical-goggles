@@ -54,7 +54,7 @@ function imageReady(t: THREE.Texture): boolean {
 export function upgradeTexture(t: THREE.Texture | null | undefined, aniso: number, smooth = false): void {
   if (!t || !t.isTexture || upTex.has(t)) return;
   upTex.add(t);
-  if (t.userData.painted) return; // r13-look: the paint set its own filters (nearest texels, mipmaps)
+  if (t.userData.painted) return; // r13-look: the paint set its own filters (linear + the shader snap, mipmaps)
   const tt = t as THREE.Texture & { isRenderTargetTexture?: boolean; isCompressedTexture?: boolean; isDepthTexture?: boolean; isDataTexture?: boolean; isData3DTexture?: boolean };
   if (tt.isRenderTargetTexture || tt.isCompressedTexture || tt.isDepthTexture || tt.isData3DTexture || t.userData.keepNearest) return;
   // the world's textures get the texture crunch (crunch.ts: nearest texels up close, mipmaps far, live with the

@@ -24,7 +24,7 @@ import { HUNT_ITEMS, registerHuntItems } from './items';
 import { ITEMS } from '../items';
 import { input } from '../../core/input';
 import { physics, RAPIER, GROUP, groups } from '../../physics/physics';
-import { heightAt, biome, SPOTS, WORLD, roadInfo } from '../../world/layout';
+import { heightAt, biome, SPOTS, WORLD, roadInfo, edgeDist } from '../../world/layout'; // r13-world: + edgeDist
 import { marks } from '../../world/marks';
 import { G } from '../../gfx/globals';
 import { puffs } from '../../gfx/particles';
@@ -176,6 +176,7 @@ export class Hunt {
       const a = Math.atan2(-fwd.x, -fwd.z) + (Math.random() - 0.5) * 3.6, d = 110 + Math.random() * 90;
       const x = P.x + Math.sin(a) * d, z = P.z + Math.cos(a) * d;
       if (Math.abs(x) > WORLD.playHalf || Math.abs(z) > WORLD.playHalf) continue;
+      if (edgeDist(x, z) > -12) continue; // r13-world: inside the small map's edge (always passes on ?bigworld=1)
       if (heightAt(x, z) < WORLD.waterY + 0.4) continue;
       const r = roadInfo(x, z); if (r.road >= 0 && r.d < r.w + 6) continue;
       if (Math.hypot(x - SPOTS.cabin.x, z - SPOTS.cabin.z) < 45 || Math.hypot(x - SPOTS.store.x, z - SPOTS.store.z) < 70) continue;

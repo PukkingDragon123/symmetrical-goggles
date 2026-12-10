@@ -2,7 +2,7 @@
 // paper ground with faint rules, words in the face (src/ui/type.ts uiFace) in iron-gall ink that pools at stroke
 // ends, pencil lines, inked boxes and ticks, a hand-drawn circle round a choice. Every mark is a little wobbly and
 // seeded, so a page repaints the same way twice.
-import { familyStack } from '../typeset'; // r12-fonts
+import { typeText, typeWidth, typeScale, typeLines, typeFont, type TypeFace } from '../typeset'; // r13-fonts
 
 export const INK = '#1a110b';
 export const INK_2 = 'rgba(30,20,13,.8)';
@@ -18,11 +18,20 @@ export class Wob {
   n(a = 1): number { return (this.r() * 2 - 1) * a; }
 }
 
-/** the face at a size (px); weight optional. r12-fonts: ink on paper is set in Source Serif 4 (OFL), whatever the
- *  on-screen face is: a printed / written page, not a HUD */
-export const INK_FAMILY = familyStack('Source Serif 4');
+/** r13-fonts: ink on paper is high-res pixel type (src/ui/typeset.ts): Pixel Operator for the words (bold at 600+),
+ *  Jacquard 12 for the big page headings, Jacquarda Bastarda 9 for the italic asides (the hand) */
+export function inkFace(px: number, weight = 500, italic = false): TypeFace {
+  return italic ? 'hand' : px >= 56 && weight >= 600 ? 'head' : 'ui';
+}
+/** a font string for the face at a size (px), for code that still sets g.font (measure with inkWidth) */
 export function face(px: number, weight = 500, italic = false): string {
-  return `${italic ? 'italic ' : ''}${weight} ${+px.toFixed(2)}px ${INK_FAMILY}`;
+  const f = inkFace(px, weight, italic);
+  return typeFont(f, typeScale(f, px), weight >= 600);
+}
+/** the width of words in ink at a size */
+export function inkWidth(text: string, px: number, o: { weight?: number; italic?: boolean } = {}): number {
+  const f = inkFace(px, o.weight ?? 500, o.italic);
+  return typeWidth(text, f, typeScale(f, px), 0);
 }
 
 /** paper: a warm ground, mottling, fibres, foxing near the edges, faint blue rules from y0 every `rule` px */
@@ -66,31 +75,17 @@ export function paper(g: CanvasRenderingContext2D, x: number, y: number, w: numb
   g.restore();
 }
 
-/** words in ink (r12-fonts: Source Serif 4, antialiased and kerned; a faint pooled double of the stroke) */
+/** words in ink (r13-fonts: pixel type, hard pixels, whole device pixels; returns the width) */
 export function ink(g: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, o: { color?: string; weight?: number; italic?: boolean; align?: CanvasTextAlign; max?: number; seed?: number } = {}): number {
-  g.save();
-  g.font = face(px, o.weight ?? 500, o.italic);
-  (g as CanvasRenderingContext2D & { fontKerning?: string }).fontKerning = 'normal';
-  g.textAlign = o.align ?? 'left'; g.textBaseline = 'alphabetic';
-  let w = g.measureText(text).width;
-  const mw = o.max && w > o.max ? o.max : undefined;
-  if (mw) w = mw;
-  g.fillStyle = 'rgba(26,17,11,0.16)'; if (mw) g.fillText(text, x + 0.6, y + 0.3, mw); else g.fillText(text, x + 0.6, y + 0.3);
-  g.fillStyle = o.color ?? INK; if (mw) g.fillText(text, x, y, mw); else g.fillText(text, x, y);
-  g.restore();
-  return w;
+  const weight = o.weight ?? 500, f = inkFace(px, weight, o.italic);
+  const al = o.align === 'center' ? 'center' : o.align === 'right' || o.align === 'end' ? 'right' : 'left';
+  return typeText(g, text, x, Math.round(y), { face: f, s: typeScale(f, px), bold: weight >= 600 && f !== 'head', color: o.color ?? INK, align: al, maxW: o.max }).w;
 }
 
 /** word-wrap in ink; returns the y after the last line */
 export function inkWrap(g: CanvasRenderingContext2D, text: string, x: number, y: number, px: number, maxW: number, lh: number, o: { color?: string; weight?: number; italic?: boolean; maxLines?: number } = {}): number {
-  g.save(); g.font = face(px, o.weight ?? 500, o.italic);
-  const lines: string[] = [];
-  for (const para of text.split('\n')) {
-    let line = '';
-    for (const w of para.split(/\s+/).filter(Boolean)) { const t = line ? line + ' ' + w : w; if (line && g.measureText(t).width > maxW) { lines.push(line); line = w; } else line = t; }
-    lines.push(line);
-  }
-  g.restore();
+  const f = inkFace(px, o.weight ?? 500, o.italic);
+  const lines = typeLines(text, f, typeScale(f, px), maxW);
   for (let i = 0; i < lines.length && (!o.maxLines || i < o.maxLines); i++) { ink(g, lines[i], x, y, px, o); y += lh; }
   return y;
 }

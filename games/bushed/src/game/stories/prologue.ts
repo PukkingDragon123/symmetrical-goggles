@@ -34,7 +34,6 @@ import { installObjectives, setObjective, completeObjective, tickObjective } fro
 import { floatText } from '../../ui/float';
 import { audio } from '../../audio/audio';
 import { think, mealsHeld, set, has } from './kit';
-import { talk } from '../talk';
 import { cutscene, lookToward, env, type Scene } from '../cinematic/scene';
 import { cue, type Heart, type Handle } from '../cinematic/sfx';
 import { cineUI } from '../cinematic/overlay';
@@ -68,11 +67,10 @@ export function giveStandingOrder(g: Game): void {
 /** Gérard on the porch, locking up, the first night */
 /** r13-opening: Gérard, on the CB in the truck (no town: he's a voice on the radio now). [line, pause after] */
 const GERARD_CB: [string, number][] = [
-  ['...Ray\'s truck, this is Pruneau. Ray\'s truck. ...You on the Rang yet, kid? Come back.', 0.8],
-  ['Sorry for your loss. He was a pain in my neck for forty years. I\'ll miss it.', 0.6],
-  ['Storm\'s coming in off the lake. Takes the line down up the Rang every time. So.', 0.5],
-  ['I put a can of gas in your truck bed. His generator drinks like a jack on payday. His order\'s in the crate.', 0.9],
-  ['One more thing. Ray never went out after dark. Not once, forty years. Didn\'t say why. ...Pruneau, out.', 0.2],
+  ['...Ray\'s truck, this is Pruneau. Ray\'s truck. ...You on the Rang yet, kid? Come back.', 0.6],
+  ['Storm\'s coming in off the lake. Takes the line down up the Rang every time. I put a can of gas in your truck bed: his generator drinks like a jack on payday.', 0.7],
+  ['One more thing. Ray never went out after dark. Not once, forty years. Didn\'t say why.', 1.0],
+  ['...Sorry for your loss, kid. He was a pain in my neck for forty years. I\'ll miss it. Pruneau, out.', 0.2],
 ];
 
 /** his note, under the second plate */
@@ -174,18 +172,20 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     return THREE.MathUtils.clamp(1 - (toCabin() - 34) / (far0 - 34), 0, 1);
   };
   const hour0 = Math.min(game.hour > 12 ? game.hour : 19.5, 19.9);
-  let roadT = 0, said = 0, nextBolt = 12, rainAt = -1, cbDone = false, cbOn = false;
+  let roadT = 0, said = 0, nextBolt = 12, rainAt = -1, cbDone = false, cbOn = false, cbCut = false;
   let figure: 'no' | 'up' | 'gone' = 'no', figT = 0, figAt: THREE.Vector3 | null = null;
-  const fig0 = 0.5 + Math.random() * 0.12;
-  // Gérard on the CB, a little way down the road (lines one after another; static between)
+  const fig0 = 0.5 + Math.random() * 0.1;
+  // Gérard on the CB as you roll (overs one after another, static between); whatever is on the road takes the signal
   const cbCall = async () => {
     cbOn = true;
     await cb.open(game, v?.root ?? null);
     for (const [line, gap] of GERARD_CB) {
+      if (cbCut) break;
       await cb.say(game, 'gerard', 'Gérard · CB', line);
+      if (cbCut) break;
       await d.sleep(gap);
     }
-    cb.close(game);
+    if (!cbCut) cb.close(game);
     cbDone = true;
   };
   await d.until(() => {
@@ -197,10 +197,10 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     const r = Math.round((0.25 + 0.6 * THREE.MathUtils.smoothstep(p, 0.05, 0.75)) * 20) / 20;
     if (r !== rainAt) { rainAt = r; env.rain(game, r, 10); env.wind(game, 0.35 + r * 0.4); }
     const driving = game.mode === 'drive';
-    if (!cbOn && (p > 0.1 || roadT > 20) && driving) void cbCall();
-    if (said === 0 && cbDone && p > 0.32) { said = 1; void maps.say('The signal is getting thin. Like soup. If I go quiet, friend, it\'s not you. It\'s the trees.', { pose: 'wipe' }); }
+    if (!cbOn && roadT > 8 && driving) void cbCall();   // after Boog's last lesson line
+    if (said === 0 && cbDone && p < fig0 - 0.08) { said = 1; void maps.say('The signal is getting thin. Like soup. If I go quiet, friend, it\'s not you. It\'s the trees.', { pose: 'wipe' }); }
     // something stands at the edge of the headlights, a long way down the road; it's gone in the next flash
-    if (figure === 'no' && said >= 1 && p > fig0 && driving && v?.headlights && road && actor.loaded) {
+    if (figure === 'no' && roadT > 8 && p > fig0 && driving && v?.headlights && road && actor.loaded) {
       const m = p * road.length + 42;
       if (m < road.length - 30) {
         const at = alongArrival(road, m);
@@ -210,6 +210,8 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
         actor.show(figAt, v.root.position.clone(), 'freeze');
         figure = 'up'; figT = 0; said = 2;
         night.refs.figureAt = figAt;
+        // the radio goes first: Gérard's voice breaks up into a squelch, then nothing
+        if (cbOn && !cbDone) { cbCut = true; cb.cut(game); }
         void maps.say('Re...calcul... Friend? There\'s someone standing on the ro—', { pose: 'point' }).then(() => { maps.clearRoute(); });
         setTimeout(() => cue.ring(1.6, 0.25), 2400);
       }
@@ -229,8 +231,8 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     if (roadT > nextBolt) { nextBolt = roadT + 16 + Math.random() * 14; env.lightning(game, false); }
     return toCabin() < 34 && ((game.mode === 'drive' && Math.abs(v?.speed ?? 0) < 3) || game.mode === 'walk');
   });
-  if (figure === 'up') actor.hide();
-  if (!cbDone) cb.close(game);
+  actor.hide();
+  if (!cbDone && !cbCut) cb.close(game);
   completeObjective();
 
   // ======================================================================== arrival: the engine off, the dark
@@ -457,7 +459,13 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   prints.walk(P(-17, -11), P(-3.55, -0.7), { stride: 1.4 });
   prints.walk(P(-3.6, -0.35), P(-3.6, 0.05), { stride: 0.4 });
   prints.walk(P(-3.4, -1.5), P(1.5, -6.6), { stride: 1.45 });
-  prints.walk(P(1.5, -6.6), P(13.6, -3.4), { stride: 1.45 });
+  {
+    // on to the generator (NIGHT's shed, or the stand-in), stopping a stride short of it
+    const g0 = P(1.5, -6.6), g1 = rig.genPos();
+    const dir = new THREE.Vector3(g1.x - g0.x, 0, g1.z - g0.z);
+    const L = dir.length();
+    if (L > 3) prints.walk(g0, cabinGroundAt(game, g0.x + dir.x * (L - 1.4) / L, g0.z + dir.z * (L - 1.4) / L), { stride: 1.45 });
+  }
   await d.sleep(2.2);
   // something bangs out by the woodshed, again and again
   const gp = rig.genPos();
@@ -505,7 +513,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   let poured = false;
   pourTarget(rig, can.can, () => { poured = true; can.markGone(); });
   if (!can.carried()) {
-    think('Cap\'s off. It\'s dry. Bone dry. ...He\'d never leave it dry.', 4.5);
+    think(rig.real ? 'Bone dry. And his can\'s empty, kicked over in the mud. ...He\'d never leave it dry.' : 'Cap\'s off. It\'s dry. Bone dry. ...He\'d never leave it dry.', 4.5);
     void cue.stinger('sting', { vol: 0.25 });
     setObjective({ id: 'intro:can', kicker: 'The first night', text: 'Get Gérard\'s gas can from the truck bed', target: () => (can.carried() ? null : can.can.getWorldPosition(pin).setY(pin.y + 0.4)), reach: 1.8 });
     await d.until(() => can.carried() || poured);
@@ -535,7 +543,13 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   const offPull = game.events.on('r13_gen_pull', () => { pulls++; stepBehind(game, 7 - pulls * 2.2); heart.rate(100 + pulls * 12); });
   let started = rig.genRunning();
   rig.onGenStart(() => { started = true; });
-  await d.until(() => started || rig.genRunning());
+  // the first night doesn't make you fight the choke for ever: it catches on the fourth pull, whatever you did
+  let forceAt = -1;
+  await d.until(() => {
+    if (!started && forceAt < 0 && rig.pulls() >= 4) forceAt = night.clock + 0.9;
+    if (forceAt > 0 && night.clock > forceAt && !rig.genRunning()) { forceAt = 1e9; rig.forceStart(); }
+    return started || rig.genRunning();
+  });
   if (typeof offPull === 'function') (offPull as () => void)();
   completeObjective();
   pace.stop();
@@ -683,6 +697,8 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
 }
 
 // ---------------------------------------------------------------------------------------------- helpers
+/** a world point on the ground */
+const cabinGroundAt = (_g: Game, x: number, z: number): THREE.Vector3 => new THREE.Vector3(x, heightAt(x, z), z);
 const cabinYawOf = (g: Game): number => g.cabin?.group.rotation.y ?? -0.6;
 /** a hit volume of the cabin's by its cabin.json name */
 function findHit(g: Game, name: string): THREE.Object3D | null {

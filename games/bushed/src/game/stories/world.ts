@@ -19,7 +19,8 @@ import { dressKettle } from './kettle_dress';
 import * as LP from '../../places/store/lowprops';
 import { buildCampground } from '../../places/store/campground';
 import { r5off } from '../../places/store/inst';
-import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens
 
 export interface StoryWorld {
   /** interact hooks: the arc fills these in */
@@ -93,7 +94,7 @@ function lidTexture(n: number): THREE.CanvasTexture {
   const g = c.getContext('2d')!;
   g.fillStyle = '#8a8a84'; g.fillRect(0, 0, 32, 32);
   for (let i = 0; i < 70; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(120,60,30,0.5)' : 'rgba(180,180,170,0.4)'; g.fillRect(Math.random() * 32 | 0, Math.random() * 32 | 0, 2, 1); }
-  g.fillStyle = '#1a1612'; g.font = '600 22px Oswald, "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; fillType(g, String(n), 16, 17, undefined, { face: 'big' }); // r12-fonts: real type, smooth
+  g.fillStyle = '#1a1612'; g.font = `600 22px ${FONT.big}`; g.textAlign = 'center'; g.textBaseline = 'middle'; fillType(g, String(n), 16, 17, undefined, { face: 'big' }); // r12-fonts: real type, smooth // r13-fonts
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; // r12-fonts
   return t;
 }
@@ -227,7 +228,8 @@ export function buildStoryWorld(g: Game): StoryWorld {
   // ---- 4. the old camp
   buildCamp(g, W, act);
   // ---- the lakeside campground round Doug's fire (the tales are told there): tents, the table, the woodbox
-  if (!r5off()) try { g.addPlace(buildCampground()); } catch (e) { console.warn('[story] campground dressing failed', e); }
+  // r13-arc: only with the town (g.store): there's no campground in the small world
+  if (!r5off() && g.store) try { g.addPlace(buildCampground()); } catch (e) { console.warn('[story] campground dressing failed', e); }
 
   // ---- 5. Ray's dock below the camp, and the gut hammer hanging at the end of it
   {

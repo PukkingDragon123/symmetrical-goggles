@@ -14,7 +14,7 @@
 //   wet      may stand in the shallows (a beached boat)    stay: put it exactly here (no stepping clear)
 //   tilt     lies along a slope this steep (rad, default 0.21): a boat pulled up a bank
 //   look     keeps facing this point (frame x, z) when it has to step aside (chairs round a fire)
-import { SPOTS, heightAt } from '../../world/layout';
+import { SPOTS, heightAt, BIGWORLD } from '../../world/layout'; // r13-world: BIGWORLD
 import type * as THREE from 'three';
 
 export interface Item {
@@ -228,4 +228,52 @@ const townW: Cluster = {
   ],
 };
 
-export const CLUSTERS: Cluster[] = [...campsites, campground, dock, shore, ranger, gate, ...homes, esko, motel, dump, store, cabin, townE, townW];
+// r13-world: the small map (?bigworld=1 for the old one): only the props that belong to a cabin in the bush. The
+// town, store, campground, park, village, motel and dump clusters stay for the big map.
+// The log landing (landing frame: +Z looks back up the road to the cabin, the road runs through x 0; the story's
+// supply box is at about (-5, 4) and the log bunks at (9, -2), so this is the far, road-end side: an old skidder's
+// leavings)
+const landing: Cluster = {
+  name: 'landing', at: () => { const L = SPOTS.landing; return { x: L.x, y: heightAt(L.x, L.z), z: L.z, rot: L.rot ?? 0 }; }, r: 10, items: [
+    I('oil_drum', -6.2, -5.6, 0.3), I('oil_drum_blue', -7.6, -7.4, 1.1, { rz: P2 }), I('rusted_wheel_rim_01', -4.6, -8.6, 0.2, { rx: P2 }),
+    I('metal_jerrycan_green', -5.4, -4.6, 2.2), I('pallet_mossy', 6.6, -8.8, 0.4),
+  ],
+};
+// the creek where the water's fetched (the creek spot: 3 m up the bank nearest the cabin)
+const creek: Cluster = {
+  name: 'creekbank', at: () => { const C = SPOTS.creek; return { x: C.x, y: heightAt(C.x, C.z), z: C.z, rot: Math.atan2(-C.x, -C.z) }; }, r: 4, items: [
+    I('bucket_rusty', 0.6, -0.4, 0.4), I('washtub', -1.1, 0.5, 0.2),
+  ],
+};
+// the old pond-shore rowboat: pulled up the bank on the pond's south side (away from Camp Kettle's dock), bow up
+const pondShore: Cluster = {
+  name: 'pondshore', r: 6, at: () => {
+    const P = SPOTS.pond, a = Math.atan2(-0.35, -1); // round the pond from Camp Kettle (west) toward the south
+    const dx = Math.sin(a), dz = Math.cos(a);
+    let r = P.r * 0.6;
+    while (r < P.r * 1.6 && heightAt(P.x + dx * r, P.z + dz * r) < 2.15) r += 0.5;
+    const x = P.x + dx * r, z = P.z + dz * r;
+    return { x, y: heightAt(x, z), z, rot: a + Math.PI }; // +Z looks out over the water
+  }, items: [
+    I('old_rowboat', 0, -1.6, Math.PI, { wet: true, tilt: 0.38 }), I('boat_oar', 1.4, -3.2, 0.3, { rx: -P2 }),
+  ],
+};
+// the cairn on the burn knoll: old bones left at it (whose, nobody says)
+const cairnBones: Cluster = {
+  name: 'cairn', at: () => { const C = SPOTS.cairn; return { x: C.x, y: heightAt(C.x, C.z), z: C.z, rot: 0 }; }, r: 4, items: [
+    I('elk_skull', 1.3, 0.8, 2.4), I('moose_skull', -1.2, -1.1, -0.6), I('deer_antler', 0.4, -1.5, 1.0),
+  ],
+};
+// the hunting stand over the meadow (its ladder at the frame's +Z 1.6): a bait bucket and an old antler shed
+const blindGear: Cluster = {
+  name: 'blind', at: () => { const B = SPOTS.blind; return { x: B.x, y: heightAt(B.x, B.z), z: B.z, rot: B.rot ?? 0 }; }, r: 5, items: [
+    I('bucket_old', 1.6, 2.4, 0.5), I('deer_antler', -1.8, 3.6, 2.2),
+  ],
+};
+const cabinSmall: Cluster = {
+  ...cabin, items: [...cabin.items, I('wheelbarrow_rusty', 5.8, 14.2, 2.6), I('sawhorse_log', 17.2, 13.4, 0.9), I('rain_barrel', -6.6, 3.6)],
+};
+
+export const CLUSTERS: Cluster[] = BIGWORLD
+  ? [...campsites, campground, dock, shore, ranger, gate, ...homes, esko, motel, dump, store, cabin, townE, townW]
+  : [cabinSmall, landing, creek, pondShore, cairnBones, blindGear];

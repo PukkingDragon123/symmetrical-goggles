@@ -104,7 +104,7 @@ export const PAINT_POST = {
   /** split-tone / saturation strength */
   grade: 1,
   /** dither levels across 0..1 in the darks (0 = no dither) */
-  levels: 36,
+  levels: 48,
   /** rows per art pixel of the dither cell (540: 2x2 px cells at 1080p) */
   rows: 540,
 };
@@ -167,7 +167,7 @@ const skipped = new WeakSet<object>();
 /** every texture object seen sharing an image source (glTF and code clones): all move to the painted source */
 const users = new WeakMap<object, Set<THREE.Texture>>();
 /** a painted (or reverted) image source -> the source that replaced it */
-const swapped = new WeakMap<object, THREE.Source<unknown>>();
+const swapped = new WeakMap<object, THREE.TextureSource<unknown>>();
 function use(t: THREE.Texture): void {
   let s = users.get(t.source);
   if (!s) users.set(t.source, (s = new Set()));
@@ -182,7 +182,7 @@ function swapSource(t: THREE.Texture, image: unknown, painted: boolean): void {
   const old = t.source;
   const list = users.get(old) ?? new Set<THREE.Texture>();
   list.add(t);
-  const ns = new THREE.Source(image);
+  const ns = new THREE.TextureSource(image);
   for (const u of list) {
     u.dispose();
     u.source = ns;

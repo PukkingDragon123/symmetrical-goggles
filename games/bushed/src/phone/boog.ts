@@ -11,7 +11,7 @@
 //
 // Poses: idle (arms down, a little bob), talk (one hand up), point (arm out to the right, index finger), cheer (both
 // arms up), wipe (the back of the hand under the nose, the booger smeared along it).
-import { typeText, typeWidth } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { typeText, typeWidth } from '../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
 
 export type BoogPose = 'idle' | 'talk' | 'point' | 'cheer' | 'wipe';
 export interface BoogFrame {
@@ -490,7 +490,7 @@ export function boogleWordmarkWidth(h: number): number { return typeWidth('Boogl
  *  pupils look down the road */
 export function paintBoogleWordmark(g: G, x: number, y: number, h: number, color = BOOG.ink): void {
   g.save();
-  // r12-fonts: the word mark in Lilita One (OFL), a round friendly display face, with a thin cream keyline
+  // r13-fonts: the word mark in the toy role (Jersey, pixel type) with a cream keyline
   const s = (h * 0.72) / 10;
   typeText(g, 'Boogle', x, y, { face: 'toy', s, color, outline: { n: 0.45, color: BOOG.cream } });
   const wB = typeWidth('B', 'toy', s), wo = typeWidth('o', 'toy', s);

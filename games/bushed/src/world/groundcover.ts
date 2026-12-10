@@ -35,7 +35,7 @@ import { G } from '../gfx/globals';
 import { loadTex, applyPixelTex } from '../gfx/tex';
 import { Rng, hash2 } from '../core/rng';
 import { Noise, clamp, smoothstep } from '../core/noise';
-import { WORLD, SPOTS, biome, clearance, heightAt, roadInfo, type Biome } from './layout';
+import { WORLD, SPOTS, BIGWORLD, biome, clearance, heightAt, roadInfo, riverZ, type Biome } from './layout'; // r13-world: + the small map
 import type { Forest, Stand } from './forest';
 import { MeshBuilder } from '../trees/geom';
 import { buildTree } from '../trees/build';
@@ -619,7 +619,8 @@ export class GroundCover {
         else gTr[k] = 1 - smoothstep(r.w * 0.6, r.w + 1.6, r.d);
       }
       // the clearing pads (cabin yard, the store lot, the campsite) have grassy fringes too
-      const dc = Math.min(Math.hypot(x - SPOTS.cabin.x, z - SPOTS.cabin.z) - 18, Math.hypot(x - SPOTS.store.x, z - SPOTS.store.z) - 32, Math.hypot(x - SPOTS.campsite.x, z - SPOTS.campsite.z) - 10);
+      const dc = BIGWORLD ? Math.min(Math.hypot(x - SPOTS.cabin.x, z - SPOTS.cabin.z) - 18, Math.hypot(x - SPOTS.store.x, z - SPOTS.store.z) - 32, Math.hypot(x - SPOTS.campsite.x, z - SPOTS.campsite.z) - 10)
+        : Math.min(Math.hypot(x - SPOTS.cabin.x, z - SPOTS.cabin.z) - 18, Math.hypot(x - SPOTS.landing.x, z - SPOTS.landing.z) - 15, Math.hypot(x - SPOTS.kettle.x, z - SPOTS.kettle.z) - 14); // r13-world
       gVe[k] = Math.max(gVe[k], 1 - smoothstep(0, 14, Math.abs(dc + 2)));
     }
     const grid = (a: Float32Array, x: number, z: number) => {
@@ -837,7 +838,7 @@ export class GroundCover {
       P_('puffball', x, z, 0.8, 1.2);
     });
     // ---- the lake shore: lily pads on still shallow water, cattails and reeds in the shallows, sedge on the margin
-    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.7 || Math.hypot(x0 + S / 2 - SPOTS.brumes.x, z0 + S / 2 - SPOTS.brumes.z) < SPOTS.brumes.r * 1.7) { // r11-world: Lac des Brumes' shore too
+    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.7 || Math.hypot(x0 + S / 2 - SPOTS.brumes.x, z0 + S / 2 - SPOTS.brumes.z) < SPOTS.brumes.r * 1.7 || (!BIGWORLD && Math.abs(z0 + S / 2 - riverZ(x0 + S / 2)) < 30)) { // r11-world: Lac des Brumes' shore too; r13-world: the river's
       tryN(90, (x, z, r) => {
         const y = hAt(x, z);
         if (y > W + 1.2 || y < W - 2.4) return;
@@ -908,11 +909,13 @@ export class GroundCover {
       }
     }
     // fallen logs: deadfall everywhere, giant mossy cedar logs in old growth, charred in the burn
-    for (let i = 0; i < Math.round(12 * D); i++) {
+    // (r13-world: the bush closes in at the play area's edge: windthrow piled two and three deep)
+    const edgeK = bAt(x0 + S / 2, z0 + S / 2).edge;
+    for (let i = 0; i < Math.round(12 * D * (1 + 2.2 * edgeK)); i++) {
       const x = x0 + rng.next() * S, z = z0 + rng.next() * S;
       if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
       const b = bAt(x, z);
-      const p = 0.3 + 0.9 * b.old + 0.4 * b.burn + 0.2 * b.wet;
+      const p = 0.3 + 0.9 * b.old + 0.4 * b.burn + 0.2 * b.wet + 1.4 * b.edge;
       if (rng.next() > p) continue;
       if (clearance(x, z) < 0.8) continue;
       const giant = b.old > 0.35 && rng.chance(0.45 + b.old * 0.3);
@@ -921,7 +924,7 @@ export class GroundCover {
       this.placeLog(c, rng, k, x, z, hAt, clearOf, true);
     }
     // driftwood: bleached trunks thrown up on the beach
-    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.8 || Math.hypot(x0 + S / 2 - SPOTS.brumes.x, z0 + S / 2 - SPOTS.brumes.z) < SPOTS.brumes.r * 1.8) { // r11-world
+    if (Math.hypot(x0 + S / 2 - SPOTS.lake.x, z0 + S / 2 - SPOTS.lake.z) < SPOTS.lake.r * 1.8 || Math.hypot(x0 + S / 2 - SPOTS.brumes.x, z0 + S / 2 - SPOTS.brumes.z) < SPOTS.brumes.r * 1.8 || (!BIGWORLD && Math.abs(z0 + S / 2 - riverZ(x0 + S / 2)) < 36)) { // r11-world; r13-world: the river
       const drift = this.logSpecs.map((l, k) => k).filter((k) => this.logSpecs[k].drift);
       for (let i = 0; i < Math.round(26 * D); i++) {
         const x = x0 + rng.next() * S, z = z0 + rng.next() * S;
@@ -961,7 +964,7 @@ export class GroundCover {
       }
     }
     // deadfall: broken branches (procedural and Poly Haven), bark debris, the bleached Poly Haven trunks
-    for (let i = 0; i < Math.round(10 * D); i++) {
+    for (let i = 0; i < Math.round(10 * D * (1 + 1.6 * edgeK)); i++) { // r13-world: thicker at the edge
       const x = x0 + rng.next() * S, z = z0 + rng.next() * S;
       if (Math.abs(x) > lim || Math.abs(z) > lim) continue;
       if (clearance(x, z) < 0.7 || !clearOf(x, z, 0.8)) continue;

@@ -31,7 +31,8 @@ import type { Cab } from './cab';
 import type { TruckRadio } from './radio';
 import type { DriverHands } from './driverhands';
 import type { Mirrors } from './mirrors';
-import { fillType } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
+import { fillType } from '../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
+import { FONT } from '../ui/type'; // r13-fonts: the pixel font tokens
 
 export interface TruckMeta {
   wheelRadius: number; wheelWidth: number; wheelbase: number; track: number; axleFront: number; axleRear: number;
@@ -275,9 +276,9 @@ function plateTexture(): THREE.Texture {
   g.fillStyle = grd; g.fillRect(0, 0, 512, 256);
   g.strokeStyle = '#26365c'; g.lineWidth = 10; g.strokeRect(10, 10, 492, 236);
   g.fillStyle = '#26365c'; g.textAlign = 'center';
-  g.font = 'bold 38px Georgia, serif'; fillType(g, 'KETTLE LAKE', 256, 64);
-  g.font = 'bold 120px "Arial Narrow", Arial, sans-serif'; fillType(g, 'BKT 471', 256, 182);
-  g.font = 'italic 28px Georgia, serif'; fillType(g, 'bush country', 256, 228);
+  g.font = `bold 38px ${FONT.ui}`; fillType(g, 'KETTLE LAKE', 256, 64); // r13-fonts
+  g.font = `bold 120px ${FONT.big}`; fillType(g, 'BKT 471', 256, 182); // r13-fonts
+  g.font = `italic 28px ${FONT.ui}`; fillType(g, 'bush country', 256, 228); // r13-fonts
   // grime from the road and rust bleeding from the bolts
   for (let i = 0; i < 1400; i++) { g.fillStyle = `rgba(${70 + Math.random() * 40},${52 + Math.random() * 20},30,${Math.random() * 0.18})`; g.fillRect(Math.random() * 512, 130 + Math.random() * 126, 3, 3); }
   for (const x of [52, 460]) { const rg = g.createLinearGradient(0, 30, 0, 120); rg.addColorStop(0, 'rgba(120,62,24,0.6)'); rg.addColorStop(1, 'rgba(120,62,24,0)'); g.fillStyle = rg; g.fillRect(x - 6, 30, 12, 90); g.fillStyle = '#7a7a72'; g.beginPath(); g.arc(x, 36, 9, 0, 7); g.fill(); }

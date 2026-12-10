@@ -24,6 +24,7 @@ import { CAMP, SETS, TRAP_HEAD, SHORE, LOOKOUT, HOLLIS_SEAT } from './sites';
 import { TALES } from './tales';
 import { installDread } from './dread';
 import { installNights } from '../nights'; // r13-arc
+import { bigWorld } from '../nights/state'; // r13-arc
 
 /** what people say about the story once it has moved on (flag -> line), checked newest first */
 const NEWS: Record<string, [string, string][]> = {
@@ -45,10 +46,13 @@ export async function installStories(game: Game): Promise<void> {
   const W = buildStoryWorld(g);
   const yieldFrame = () => new Promise((r) => setTimeout(r, 0));
   await yieldFrame();
-  const mail = new Mail(g);
+  // r13-arc: no town this round (owner): the townsfolk, the post wicket, the campground fire and the counter radio only
+  // come with the big world (?bigworld=1); up here the mail comes in the supply box (src/game/nights/supply.ts)
+  const town = bigWorld(g);
+  const mail = town ? new Mail(g) : null;
   // who answers first: Jojo found by the Kettle, Odile with the mail, then the favours, then the news
   npcTalkHooks.push((gg, n) => jojoFound(gg, n));
-  npcTalkHooks.push((_gg, n) => mail.odile(n));
+  npcTalkHooks.push((_gg, n) => mail?.odile(n) ?? null); // r13-arc
   const questTick = installQuests(g);
   npcTalkHooks.push((gg, n) => {
     // never instead of a first meeting (Gérard's has the hook in it)
@@ -57,7 +61,7 @@ export async function installStories(game: Game): Promise<void> {
     if (n.def.id === 'ray') return [news && Math.random() < 0.5 ? news[1] : RAY_IDLE[Math.floor(Math.random() * RAY_IDLE.length)]];
     return news && Math.random() < 0.45 && !has(gg, `news:${n.def.id}:${news[0]}`) ? (set(gg, `news:${n.def.id}:${news[0]}`), [news[1]]) : null;
   });
-  spawnPeople(g);
+  if (town) spawnPeople(g); // r13-arc
   await yieldFrame();
   // Pépère: nowhere, until somebody rings for supper (then his spirit walks up from the dock; arc.ts, Finale)
   addNpc(g, { id: 'ray', name: 'Pépère', look: rayLook(), hidden: true, stops: [{ from: 0, to: 24, at: W.rayChair, face: W.rayFace, anim: 'sit' }], talk: () => RAY_IDLE[0] });
@@ -81,15 +85,15 @@ export async function installStories(game: Game): Promise<void> {
   const arc = new Arc(g, W);
   installDread(g, W, raySet);
   installNights(g, W, raySet, arc); // r13-arc: the nights after the first (src/game/nights)
-  const fire = new Campfire(g);
+  const fire = town ? new Campfire(g) : null; // r13-arc
   bookOpensAtStory(g);
   let sig = '', t = 0, tq = 0, clock = 0;
   const signature = () => [chapter(g), ...folks(g).map((f) => f.text + f.done), [...g.flags].filter((f) => f.startsWith('st:page:') || f.startsWith('st:tale:') || f.startsWith('st:mail:') || f.startsWith('st:set:') || f.startsWith('st:plate:fed')).sort().join(',')].join('|');
   g.updaters.push((dt) => {
     clock += dt;
     arc.update(dt);
-    mail.update(dt);
-    fire.update(dt);
+    mail?.update(dt); // r13-arc
+    fire?.update(dt);
     updateTapes(g, clock);
     tq -= dt;
     if (tq <= 0) { tq = 1; questTick(); }

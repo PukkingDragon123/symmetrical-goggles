@@ -1,0 +1,8 @@
+BUSHED Glyphs (BushedGlyphs.woff2)
+
+A small pixel-art symbol font drawn for BUSHED (arrows, a music note, hearts, stars, a pencil, fractions and a few
+other signs the game's pixel faces lack), on Pixel Operator's 16 px grid. Built by tools/fonts/bushed_glyphs.py.
+
+Dedicated to the public domain under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+To the extent possible under law, the authors have waived all copyright and related or neighboring rights to this work.

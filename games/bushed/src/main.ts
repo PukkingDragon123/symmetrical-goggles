@@ -9,7 +9,7 @@ import { input } from './core/input';
 import { hud } from './ui/hud';
 import { loadFonts } from './ui/paper';
 import { audio } from './audio/audio';
-import { SPOTS, heightAt } from './world/layout';
+import { SPOTS, heightAt, BIGWORLD } from './world/layout'; // r13-world: BIGWORLD = ?bigworld=1 (the old big map)
 import { WoodPiece } from './chop/wood';
 import { buildCabin } from './places/cabin';
 import { buildStore } from './places/store';
@@ -20,6 +20,7 @@ import { installPhone } from './phone';
 import { installTown } from './places/town';
 import { installReserve } from './world/reserve'; // r11-world
 import { installImports } from './places/imports'; // r12-props
+import { worldWater, installBush, installEdge } from './world/bush'; // r13-world: the small map's river, creek, story places, edge
 import { readSave } from './game/save';
 import { FPArms } from './player/arms';
 import { buildProduct } from './places/products';
@@ -131,6 +132,7 @@ async function boot() {
   }));
   const propsP = step('props', () => loading.step('props', () => game.preloadItemModels()));
   await step('terrain', () => loading.step('terrain', async () => { game.terrain.prime(new THREE.Vector3(SPOTS.cabin.x, 0, SPOTS.cabin.z)); }));
+  worldWater(game.scene); // r13-world: the river and the creek (nothing in ?bigworld=1)
   await step('forest', () => loading.step('forest', async () => {
     const fq = game.quality.forest;
     const forest = new Forest(game.scene, game.camera, game.R.gl, { lod0: fq.lod0, lod1: fq.lod1, far: fq.far, shadow: fq.shadow, density: fq.density });
@@ -234,20 +236,23 @@ async function boot() {
     setTimeout(() => { lights.balance(); balancing = false; }, 15000);
   };
   // (the original relative order of the installs is kept: each may wrap game hooks the next relies on)
-  later.add('town', () => installTown(game));
-  later.add('store', async () => { const st = await buildStore(); game.store = st; game.addPlace(st); st.group.traverse((o) => { o.userData.game = game; }); stockTruckParts(game); });
+  // r13-world: the small map (a cabin in the middle of the bush) has no town, store, store play, town NPCs or
+  // reserve; ?bigworld=1 brings them all back (src/world/layout.ts BIGWORLD)
+  if (BIGWORLD) later.add('town', () => installTown(game));
+  if (BIGWORLD) later.add('store', async () => { const st = await buildStore(); game.store = st; game.addPlace(st); st.group.traverse((o) => { o.userData.game = game; }); stockTruckParts(game); });
   later.add('kitchen', () => { installCooking(game); });
   later.add('forge', () => installForge(game));
-  later.add('store play', () => new StorePlay(game, (n, c) => cabinPlay.act(n, c)).attach());
+  if (BIGWORLD) later.add('store play', () => new StorePlay(game, (n, c) => cabinPlay.act(n, c)).attach());
   later.add('hunting', () => installHunting(game, { hotkey: null } as never));
-  later.add('npcs', () => { const npcs = spawnNpcs(game); game.updaters.push((dt) => npcs.forEach((n) => n.update(dt))); });
+  if (BIGWORLD) later.add('npcs', () => { const npcs = spawnNpcs(game); game.updaters.push((dt) => npcs.forEach((n) => n.update(dt))); });
   later.add('talk', () => installTalk(game));
   later.add('stories', () => installStories(game));
   later.add('fauna', () => { installFauna(game as never); });
   later.add('creatures', () => critters.spawn());
   later.add('book', () => { installBook(game); });
-  later.add('reserve', () => installReserve(game)); // r11-world: Lac des Brumes, the park facilities, the village homes, Nessie
+  if (BIGWORLD) later.add('reserve', () => installReserve(game)); // r11-world: Lac des Brumes, the park facilities, the village homes, Nessie
   later.add('imports', () => { installImports(game); }); // r12-props: ~100 imported realistic props (loaded near the player, physical)
+  if (!BIGWORLD) later.add('bush', () => { installBush(game); installEdge(game); }); // r13-world: story places, the soft edge
   later.start();
   installMusic(game);
   /** what the story needs before the menu hands over to the intro or a saved game */

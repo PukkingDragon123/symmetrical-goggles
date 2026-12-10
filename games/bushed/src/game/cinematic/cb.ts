@@ -5,10 +5,12 @@
 //   await cb.open(game, truck.root)            the squelch, the hiss comes up (from the dash)
 //   await cb.say(game, 'gerard', 'Gérard · CB', 'Ray\'s truck, this is Pruneau...')   resolves when the line is said
 //   cb.close(game)                             the squelch tail; quiet
+//   cb.cut(game)                               interference: a loud squelch, then the set is dead
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { cue, type Handle } from './sfx';
 import { cineUI } from './overlay';
+import { currentScene } from './scene';
 
 type Line = { stop?(fade?: number): void; done?: Promise<unknown> };
 type VoiceMod = { voice?: { say?(who: string, text: string, o?: { at?: THREE.Object3D | THREE.Vector3 | null; volume?: number; close?: boolean; maxDur?: number }): Line } };
@@ -55,11 +57,22 @@ export const cb = {
     const p = at();
     const tail = cue.static(p, 0.45, true); setTimeout(() => tail.stop(0.1), 180);
   },
+  /** interference: the over breaks up into a loud squelch and the set goes dead */
+  cut(_g: Game): void {
+    gen++;
+    line?.stop?.(0.05); line = null;
+    const p = at();
+    bed?.set(4, 0.08);
+    const b = cue.static(p, 1.1, true);
+    setTimeout(() => { b.stop(0.4); bed?.stop(0.6); bed = null; }, 650);
+    cineUI.subtitle('—kkhhh—', 'Gérard · CB', 1.2);
+    setTimeout(() => { if (!currentScene()) cineUI.close(); }, 1300);
+  },
   /** the set goes quiet */
   close(_g: Game): void {
     gen++;
     line?.stop?.(0.2); line = null;
     bed?.stop(0.3); bed = null;
-    cineUI.close();
+    if (!currentScene()) cineUI.close();
   },
 };

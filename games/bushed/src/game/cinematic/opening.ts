@@ -12,6 +12,7 @@ import { hud } from '../../ui/hud';
 import { CineCam, flight, mounted, easeInOut, smooth } from './camera';
 import { cineUI } from './overlay';
 import { cineHooks } from './hooks';
+import { env } from './scene'; // r13-opening
 import { type VehicleLike, arrivalRoad, alongArrival } from './pilot'; // r13-opening
 import { willOnSeat, willLocal, driverIn, tickDriver, removeDriver, setDriverVisible, kettleSign, cabOf } from './props';
 import { installTown, TRUCK_PARK, type Town } from '../../places/town';
@@ -350,10 +351,10 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
   physics.ensureGround(tp.x, tp.z);
   g.player.teleport(tp.x + 2, null, tp.z, 0);
   g.timeScale = 1;
-  g.hour = 19.45;   // late September, the sun just down behind the spruce: grey-blue light, the first rain coming
-  g.weather = { cloud: 0.7, rain: 0.05, fog: 0.2, storm: 0.1 };
+  g.hour = 19.72;   // late September, the sun gone behind the spruce: grey-blue dusk under rain cloud
+  g.weather = { cloud: 0.8, rain: 0, fog: 0.1, storm: 0.1 };
   const tw = (g as unknown as { targetWeather?: { cloud: number; rain: number; fog: number; storm: number } }).targetWeather;
-  if (tw) Object.assign(tw, { cloud: 0.8, rain: 0.12, fog: 0.26, storm: 0.15 });
+  if (tw) Object.assign(tw, { cloud: 0.85, rain: 0, fog: 0.12, storm: 0.15 });
   if (v) {
     v.spawn(S0.x, S0.z, S0.heading);
     physics.ensureGround(S0.x, S0.z);
@@ -425,8 +426,10 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
       return V3(x, heightAt(x, z) + up, z);
     };
     const T = (f: number, up: number) => P(f, 0, up);
-    const pts = [P(10, 0, 44), P(22, 0.4, 20), P(12, 0.8, 5.5), P(5.5, 1.3, 2.0), P(4.6, 1.2, 1.75)];
-    const looks = [T(140, 4), T(60, 0), T(0, 1.2), T(-6, 1.45), T(-6.2, 1.5)];
+    const pts = [P(8, 0, 28), P(20, 0.4, 15), P(12, 0.8, 5.5), P(5.5, 1.3, 2.0), P(4.6, 1.2, 1.75)];
+    const looks = [T(110, 0), T(50, 0), T(0, 1.2), T(-6, 1.45), T(-6.2, 1.5)];
+    // the first rain comes as the camera reaches the truck (on its windshield by the cab shots)
+    void d.sleep(8.5).then(() => { env.rain(g, 0.16, 6); env.wind(g, 0.35); });
     const fl = flight(pts, looks, easeInOut);
     cineUI.fade(false, 2.4);
     void d.sleep(2.6).then(() => { if (!skipped) cineUI.title('BUSHED', 'Rang 4 · fin septembre', 5.6); });

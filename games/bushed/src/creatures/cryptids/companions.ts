@@ -14,6 +14,7 @@ import type { Game } from '../../game/game';
 import { input } from '../../core/input';
 import { hud } from '../../ui/hud';
 import { floatText } from '../../ui/float';
+import { FONT } from '../../ui/type'; // r13-fonts
 import { WORLD, heightAt, SPOTS } from '../../world/layout';
 import { HelperCryptid, type TargetKind } from './helper';
 import { Roperite, type HaulRef } from './roperite';
@@ -233,7 +234,7 @@ function makeRadial() {
   const mount = () => {
     if (root || typeof document === 'undefined') return;
     root = document.createElement('div');
-    Object.assign(root.style, { position: 'fixed', left: '50%', top: '50%', width: '0', height: '0', pointerEvents: 'none', zIndex: '21', display: 'none', font: '15px PatrickHand,Caveat,cursive', color: '#f2e6c8', textShadow: '0 1px 3px #000' });
+    Object.assign(root.style, { position: 'fixed', left: '50%', top: '50%', width: '0', height: '0', pointerEvents: 'none', zIndex: '21', display: 'none', font: `15px ${FONT.ui}`, color: '#f2e6c8', textShadow: '0 1px 3px #000' }); root.className = 'ui-ring'; // r13-fonts: the pixel UI face (type.ts token)
     for (let k = 0; k < 4; k++) {
       const s = document.createElement('div');
       Object.assign(s.style, { position: 'absolute', transform: `translate(-50%,-50%) translate(${POS[k][0]}px,${POS[k][1]}px)`, padding: '4px 9px', borderRadius: '12px', background: 'rgba(20,16,12,0.55)', border: '1px solid rgba(240,220,180,0.25)', whiteSpace: 'nowrap' });

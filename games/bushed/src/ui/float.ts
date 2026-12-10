@@ -12,8 +12,10 @@
 // DOM projected from 3D every frame, drawn over the picture (never graded or grained). Speech captions push each
 // other apart so nothing overlaps; the label steers clear of the thought lane. No per-frame allocation.
 import * as THREE from 'three';
-import { ensureUiType, uiPrefs } from './type';
-import { titleCanvas, TITLE_BUSHED } from './typeset'; // r12-fonts
+import { ensureUiType, uiPrefs, uiPx } from './type'; // r13-fonts: uiPx
+import { titleCanvas, TITLE_BUSHED } from './typeset'; // r13-fonts
+/** r13-fonts: a CSS length on whole device pixels */
+const snapPx = (v: number): number => { const d = typeof devicePixelRatio === 'number' && devicePixelRatio > 0 ? devicePixelRatio : 1; return Math.round(v * d) / d; };
 
 export type FloatKind = 'speech' | 'thought' | 'label' | 'pop' | 'title' | 'toast';
 
@@ -42,7 +44,7 @@ interface Pending { kind: 'thought' | 'toast'; text: string; html: string; dur: 
 const CSS = `
 .ft.dg { visibility: hidden !important; } /* r8b-story: said as a paper slip in the world instead */
 .ft { position: fixed; left: 0; top: 0; pointer-events: none; text-align: center; color: var(--ui-ink); will-change: transform, opacity;
-  font-family: var(--ui-display); font-kerning: normal; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  font-family: var(--ui-display); font-kerning: none; -webkit-font-smoothing: none; text-rendering: optimizeSpeed; }
 .ft::before { content: ''; position: absolute; inset: -.7em -1.3em; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(7,6,5,.6), rgba(7,6,5,.3) 60%, rgba(7,6,5,0)); }
 .ui-contrast .ft::before { inset: -.3em -.6em; border-radius: 2px; background: var(--ui-plate); }
@@ -54,10 +56,10 @@ const CSS = `
 .ft.speech.edge-r .chev { right: -1em; transform: translateY(-50%) rotate(45deg); opacity: .9; }
 .ft.thought { left: 50%; top: auto; bottom: calc(14vh + 8px); font-style: italic; font-weight: 600; font-size: calc(19 * var(--ui-u));
   line-height: 1.28; max-width: min(70vw, calc(560 * var(--ui-u))); color: var(--ui-ink); text-shadow: var(--ui-shadow); letter-spacing: .01em;
-  opacity: 0; transform: translate(-50%, 4px); filter: blur(5px);
+  opacity: 0; transform: translate(-50%, 4px);
   transition: opacity 1.1s var(--ui-ease), transform 1.4s var(--ui-ease-out), filter 1.2s var(--ui-ease); }
-.ft.thought.in { opacity: .95; transform: translate(-50%, 0); filter: blur(0); }
-.ft.thought.out { opacity: 0; transform: translate(-50%, -4px); filter: blur(3px); transition-duration: .7s, .8s, .7s; }
+.ft.thought.in { opacity: .95; transform: translate(-50%, 0); }
+.ft.thought.out { opacity: 0; transform: translate(-50%, -4px); transition-duration: .7s, .8s, .7s; }
 .ft.thought b, .ft.thought strong { font-style: normal; font-weight: 600; color: var(--ui-ink); }
 .ft.thought.hi { color: #f6f0e4; }
 .ft.toast { left: auto; right: max(calc(20 * var(--ui-u)), calc(env(safe-area-inset-right) + 16px)); top: max(calc(18 * var(--ui-u)), calc(env(safe-area-inset-top) + 14px)); text-align: left;
@@ -65,12 +67,12 @@ const CSS = `
   padding: .55em 1.05em .6em .8em; border-radius: 0; background: linear-gradient(100deg, rgba(9,8,7,.84), rgba(9,8,7,.66) 70%, rgba(9,8,7,.52));
   border-top: 1px solid rgba(232,225,209,.08); border-bottom: 1px solid rgba(232,225,209,.08);
   text-shadow: var(--ui-shadow-soft); overflow: hidden;
-  opacity: 0; filter: blur(4px); transform: translate(6px, var(--ty, 0px)); transition: opacity 1s var(--ui-ease), transform 1.2s var(--ui-ease-out), filter 1s var(--ui-ease); }
+  opacity: 0; transform: translate(6px, var(--ty, 0px)); transition: opacity 1s var(--ui-ease), transform 1.2s var(--ui-ease-out); }
 .ft.toast::before { display: none; }
 .ft.toast::after { content: ''; position: absolute; inset: 0; background: var(--ui-grain); opacity: .07; mix-blend-mode: screen; pointer-events: none; }
 .ui-contrast .ft.toast { background: rgba(0,0,0,.88); }
-.ft.toast.in { opacity: 1; filter: blur(0); transform: translate(0, var(--ty, 0px)); }
-.ft.toast.out { opacity: 0; filter: blur(3px); transform: translate(6px, var(--ty, 0px)); transition-duration: .7s, .8s, .7s; }
+.ft.toast.in { opacity: 1; transform: translate(0, var(--ty, 0px)); }
+.ft.toast.out { opacity: 0; transform: translate(6px, var(--ty, 0px)); transition-duration: .7s, .8s, .7s; }
 .ft.toast .ic { flex: none; align-self: stretch; width: 1px; background: var(--ui-accent); font-size: 0; color: transparent; }
 .ft.toast .tx { font-style: italic; font-weight: 500; color: rgba(232,225,209,.82); }
 .ft.toast .tx b, .ft.toast .tx strong { font-style: normal; font-weight: 600; color: var(--ui-ink); letter-spacing: .01em; }
@@ -80,12 +82,12 @@ const CSS = `
 .ft.label .ln { display: flex; align-items: center; gap: .55em; white-space: nowrap; }
 .ft.label .ln.alt { font-size: .82em; color: var(--ui-ink-2); }
 .ft.title { left: 50%; top: 40%; transform: translate(-50%, -50%); font-size: calc(52 * var(--ui-u)); font-weight: 300; letter-spacing: .1em;
-  color: #ece5d5; text-shadow: 0 0 30px rgba(0,0,0,.6), 0 1px 1px rgba(0,0,0,.5); white-space: nowrap; opacity: 0; filter: blur(6px);
-  transition: opacity 1.8s var(--ui-ease), filter 1.8s var(--ui-ease), letter-spacing 7s var(--ui-ease-out); }
+  color: #ece5d5; text-shadow: 0 0 30px rgba(0,0,0,.6), 0 1px 1px rgba(0,0,0,.5); white-space: nowrap; opacity: 0;
+  transition: opacity 1.8s var(--ui-ease); }
 .ft.title::before { inset: -40% -30%; }
 .ft-mark { position: fixed; left: max(calc(44 * var(--ui-u)), 4vw); bottom: max(calc(48 * var(--ui-u)), 8vh); pointer-events: none; color: var(--ui-ink); text-shadow: var(--ui-shadow);
-  opacity: 0; filter: blur(8px); transition: opacity 3s var(--ui-ease), filter 3.4s var(--ui-ease); z-index: 22; font-family: var(--ui-serif); -webkit-font-smoothing: antialiased; }
-.ft-mark.in { opacity: 1; filter: blur(0); }
+  opacity: 0; transition: opacity 3s steps(6, end); z-index: 22; font-family: var(--ui-serif); -webkit-font-smoothing: none; }
+.ft-mark.in { opacity: 1; }
 .ft-mark::before { content: ''; position: absolute; inset: -40% -30% -40% -20%; z-index: -1; background: radial-gradient(closest-side, rgba(6,5,4,.5), rgba(6,5,4,0)); }
 .ft-mark .k { font-size: max(8.5px, calc(9.5 * var(--ui-u))); letter-spacing: .42em; text-transform: uppercase; color: var(--ui-ink-2); font-weight: 500; }
 .ft-mark .n { font-family: var(--ui-display); font-weight: 300; font-size: calc(68 * var(--ui-u)); letter-spacing: .32em; line-height: 1; margin: .14em 0 0 -.04em; color: #ece5d5; }
@@ -93,7 +95,7 @@ const CSS = `
 .ft-mark .s { font-family: var(--ui-display); font-style: italic; font-weight: 600; font-size: calc(15 * var(--ui-u)); color: var(--ui-ink-2); }
 .ft-mark .h { margin-top: calc(22 * var(--ui-u)); font-size: max(8.5px, calc(9 * var(--ui-u))); letter-spacing: .34em; text-transform: uppercase; color: var(--ui-ink-3); }
 .ui-contrast .ft-mark::before { background: var(--ui-plate); inset: -12px -16px; border-radius: 2px; }
-.ft.title.in { opacity: 1; filter: blur(0); letter-spacing: .16em; }
+.ft.title.in { opacity: 1; }
 .ft.title .sub { display: block; margin-top: .7em; font-family: var(--ui-serif); font-size: max(9px, calc(10.5 * var(--ui-u))); font-style: normal; text-transform: uppercase; letter-spacing: .42em; color: var(--ui-ink-2); }
 `;
 
@@ -161,12 +163,13 @@ class FloatText {
       el.className = 'ft-mark';
       el.innerHTML = '<div class="k">Kettle Lake · Northern Ontario</div><div class="n" role="img" aria-label="BUSHED"></div><div class="r"></div>'
         + '<div class="s">a game about wood, cold, and the things in the bush</div><div class="h">Look to the stump · click a paper</div>';
-      // r12-fonts: the title set in a real wood-type slab (Alfa Slab One, OFL) with a keyline and a block side, drawn at
-      // 3x and shown at a CSS size from the window (smooth, no pixel grid)
-      const T = titleCanvas('BUSHED', { ...TITLE_BUSHED, cap: 66 });
+      // r13-fonts: the wordmark in Jersey 25 (OFL) with a keyline and a stepped block side, composed at its native pixel
+      // grid and shown at a whole number of screen pixels per font pixel (uiPx), pixelated
+      const T = titleCanvas('BUSHED', { ...TITLE_BUSHED, cap: 25 });
       const logo = T.c;
-      logo.style.cssText = 'display:block;margin:6px 0 2px';
-      const fit = () => { const k = Math.min(1.1, Math.max(0.45, innerHeight / 1400)) * uiPrefs.scale; logo.style.width = `${Math.round(logo.width * k)}px`; logo.style.height = `${Math.round(logo.height * k)}px`; };
+      logo.className = 'ui-pixelated';
+      logo.style.cssText = 'display:block;margin:6px 0 2px;image-rendering:pixelated';
+      const fit = () => { const dpr = devicePixelRatio || 1, k = uiPx(); logo.style.width = `${(logo.width * k) / dpr}px`; logo.style.height = `${(logo.height * k) / dpr}px`; };
       fit(); addEventListener('resize', fit); uiPrefs.onChange(fit);
       el.querySelector('.n')?.appendChild(logo);
       this.root.appendChild(el);
@@ -472,7 +475,9 @@ class FloatText {
     const o = a.toFixed(2);
     if (o !== it.lastO) { it.lastO = o; it.el.style.opacity = o; }
     if (a <= 0.005) return;
-    const t = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%) scale(${s.toFixed(3)})`;
+    // r13-fonts: on whole device pixels and never scaled (pixel type blurs off its grid)
+    void s;
+    const t = `translate(${snapPx(x - it.w / 2)}px, ${snapPx(y - it.h)}px)`;
     if (t !== it.lastT) { it.lastT = t; it.el.style.transform = t; }
   }
 
@@ -505,7 +510,7 @@ class FloatText {
     const o = this.labelA < 0.02 ? '0' : this.labelA.toFixed(2);
     if (L.style.opacity !== o) L.style.opacity = o;
     if (this.labelA < 0.02) return;
-    const t = `translate(${this.labelX.toFixed(1)}px, ${this.labelY.toFixed(1)}px) translate(0, -50%) scale(${(0.96 + 0.04 * this.labelA).toFixed(3)})`;
+    const t = `translate(${snapPx(this.labelX)}px, ${snapPx(this.labelY - this.labelH / 2)}px)`; // r13-fonts: whole pixels, no scale
     if (t !== this.labelLastT) { this.labelLastT = t; L.style.transform = t; }
   }
 }
