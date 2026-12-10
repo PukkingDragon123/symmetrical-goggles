@@ -201,11 +201,11 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     if (said === 0 && cbDone && p < fig0 - 0.08) { said = 1; void maps.say('The signal is getting thin. Like soup. If I go quiet, friend, it\'s not you. It\'s the trees.', { pose: 'wipe' }); }
     // something stands at the edge of the headlights, a long way down the road; it's gone in the next flash
     if (figure === 'no' && roadT > 8 && p > fig0 && driving && v?.headlights && road && actor.loaded) {
-      const m = p * road.length + 42;
+      const m = p * road.length + 27;   // inside the headlights' reach
       if (m < road.length - 30) {
         const at = alongArrival(road, m);
         const side = Math.random() < 0.5 ? -1 : 1;
-        const x = at.p.x + at.dir.z * 2.9 * side, z = at.p.z - at.dir.x * 2.9 * side;
+        const x = at.p.x + at.dir.z * 2.2 * side, z = at.p.z - at.dir.x * 2.2 * side;   // on the shoulder
         figAt = new THREE.Vector3(x, heightAt(x, z), z);
         actor.show(figAt, v.root.position.clone(), 'freeze');
         figure = 'up'; figT = 0; said = 2;
@@ -219,7 +219,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     if (figure === 'up' && figAt) {
       figT += frameDtLast;
       const near = v ? v.root.position.distanceTo(figAt) : 99;
-      if (near < 17 || figT > 4.2 || !v?.headlights) {
+      if (near < 12 || figT > 4.2 || !v?.headlights) {
         figure = 'gone';
         env.lightning(game, false);
         cineUI.flash(0.18, 0.35);
