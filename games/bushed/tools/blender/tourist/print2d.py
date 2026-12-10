@@ -4,34 +4,36 @@
 
 Only type and rules are set here (cast letters, printed labels); every picture on a print is a real photo or a render
 of the game's own models, never drawn.
-r11-toys: every letter is pixel-art type now (tools/fonts/pxtext.py: GG Display, Silkscreen, Jersey, Micro 5, Press
-Start 2P, set on their native pixel grids at whole scales, never anti-aliased; the owner: "not a single non-pixel-art
-font").
+r12-fonts: every letter is real, antialiased OFL type (tools/fonts/realtext.py over src/places/tools/print/realtype.py:
+Source Serif 4 on the cast plaque, Overpass on the routed signs, Oswald / Alfa Slab One / Lilita One on labels and
+souvenirs, Courier Prime and Caveat on the specimen jar); the owner, round 12: "only normal, professional fonts".
 """
 import sys
 
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__import__('os').path.abspath(__file__)), '..', '..', 'fonts'))
-import pxtext as T  # noqa: E402
+import realtext as T  # noqa: E402  (r12-fonts: real type; was pxtext)
 
 
-def centred(im, lines, W, fill=255):
-    """lines: (text, face, scale, y top)"""
+def centred(im, lines, W, fill=255, margin=80):
+    """lines: (text, face, scale, y top); a line too wide for W - 2 margin is set smaller (r12-fonts)"""
     for s_, face, k, y in lines:
+        while k > 0.5 and T.size(s_, face, k)[0] > W - 2 * margin:
+            k *= 0.96
         T.put(im, s_, W / 2, y, face, k, fill, anchor='mt')
 
 
 def plaque(out):
-    # r11-toys: cast-bronze letters in pixel type (the mask is the raised metal)
+    # r12-fonts: cast-bronze letters in a real serif, as on a historic plaque (the mask is the raised metal)
     m = Image.new('L', (1600, 992), 0)
     d = ImageDraw.Draw(m)
-    centred(m, [('SASQUATCH', 'ggd', 8, 70), ('LE SASQUATCH', 'ggd', 4, 236),
-                ('KETTLE LAKE WILDLIFE RESERVE', 'silkb', 7, 372), ('RÉSERVE FAUNIQUE DU LAC-KETTLE', 'silkb', 7, 436),
-                ('Erected 1967 by the Grosnez Chamber of Commerce', 'j10', 3, 540),
-                ('Érigé en 1967 par la Chambre de commerce de Grosnez', 'j10', 3, 596),
-                ('Height 5 m  ·  Hauteur 5 m', 'j10', 3, 690), ('PLEASE DO NOT CLIMB - DÉFENSE DE GRIMPER', 'silkb', 6, 768),
-                ('"He was here first." / « Il était là avant nous. »', 'j10', 3, 852)], 1600)
+    centred(m, [('SASQUATCH', 'display', 10.5, 76), ('LE SASQUATCH', 'display', 4.6, 238),
+                ('KETTLE LAKE WILDLIFE RESERVE', 'display', 3.3, 380), ('RÉSERVE FAUNIQUE DU LAC-KETTLE', 'display', 3.3, 440),
+                ('Erected 1967 by the Grosnez Chamber of Commerce', 'serif', 3.0, 548),
+                ('Érigé en 1967 par la Chambre de commerce de Grosnez', 'serif', 3.0, 604),
+                ('Height 5 m  ·  Hauteur 5 m', 'serif', 3.0, 690), ('PLEASE DO NOT CLIMB  ·  DÉFENSE DE GRIMPER', 'display', 2.9, 772),
+                ('“He was here first.”  /  « Il était là avant nous. »', 'italic', 3.0, 852)], 1600, margin=110)
     d.rectangle([40, 40, 1559, 951], outline=255, width=12)
     d.rectangle([300, 340, 1300, 347], fill=255)
     d.rectangle([300, 516, 1300, 523], fill=255)
@@ -71,7 +73,7 @@ def wood(w, h, seed=1, tid='weathered_brown_planks'):
 
 
 def paint_text(base, lines, colour=(232, 222, 196), worn=0.35, seed=3):
-    """lines: (text, face, scale, y top), painted on in pixel type, worn where the grain shows through"""
+    """lines: (text, face, scale, y top), painted on in real type (r12-fonts), worn where the grain shows through"""
     W, H = base.size
     m = Image.new('L', base.size, 0)
     centred(m, lines, W)
@@ -85,15 +87,16 @@ def paint_text(base, lines, colour=(232, 222, 196), worn=0.35, seed=3):
 def museum_sign(out):
     b = wood(2048, 384, 5)
     # r11-toys: a visitor centre, not a museum: information, gifts, curios
-    b = paint_text(b, [("TOURIST CENTRE · CENTRE D'ACCUEIL", 'ggd', 4, 40),
-                       ('INFORMATION · GIFTS · CURIOS · SOUVENIRS', 'silkb', 7, 176),
-                       ('KETTLE LAKE WILDLIFE RESERVE - RÉSERVE FAUNIQUE DU LAC-KETTLE', 'silkb', 4, 290)])
+    b = paint_text(b, [("TOURIST CENTRE · CENTRE D'ACCUEIL", 'sign', 9.0, 44),  # r12-fonts: Overpass, a park sign's face
+                       ('INFORMATION · GIFTS · CURIOS · SOUVENIRS', 'sign', 4.0, 182),
+                       ('KETTLE LAKE WILDLIFE RESERVE  ·  RÉSERVE FAUNIQUE DU LAC-KETTLE', 'sign', 2.6, 288)])
     b.save(out, quality=92)
 
 
 def header_sign(out):
     b = wood(1024, 192, 9, 'stained_pine')
-    b = paint_text(b, [('INFORMATION', 'ggd', 5, 16), ('ACCUEIL · TRAIL MAPS · PERMITS · CURIOS', 'silkb', 3, 130)], colour=(40, 30, 22), worn=0.15)
+    b = paint_text(b, [('INFORMATION', 'sign', 8.0, 20), ('ACCUEIL · TRAIL MAPS · PERMITS · CURIOS', 'sign', 2.6, 132)], colour=(40, 30, 22),
+                   worn=0.15)  # r12-fonts: Overpass
     b.save(out, quality=92)
 
 
@@ -106,11 +109,11 @@ def labels(out):
         d.rectangle([x, y, x + W - 1, y + H - 1], fill=(238, 233, 220) if eid not in ('grosnez', 'bobble') else (28, 26, 24))
         ink = (24, 22, 20) if eid not in ('grosnez', 'bobble') else (226, 208, 150)
         d.rectangle([x + 14, y + 14, x + W - 15, y + H - 15], outline=ink, width=4)
-        face, k = T.fit(en, W - 68, (('j15', 2), ('j10', 3), ('j10', 2)))
+        face, k = T.fit(en, W - 68, (('display', 2.6), ('display', 2.2), ('display', 1.8)))
         T.put(A, en, x + 34, y + 36, face, k, ink)
-        face, k = T.fit(fr, W - 68, (('j10', 2), ('micro', 3), ('micro', 2)))
+        face, k = T.fit(fr, W - 68, (('italic', 2.0), ('italic', 1.7), ('italic', 1.4)))
         T.put(A, fr, x + 34, y + 104, face, k, ink)
-        face, k = T.fit(sub, W - 68, (('micro', 3), ('micro', 2)))
+        face, k = T.fit(sub, W - 68, (('small', 3.2), ('small', 2.6), ('small', 2.2)))
         T.put(A, sub, x + 34, y + 172, face, k, ink)
         d.rectangle([x + 34, y + 150, x + W - 34, y + 153], fill=ink)
     A.save(out, quality=92)
@@ -169,8 +172,10 @@ def postcards(out):
                                             ('frozen_lake', 0.4, 0.52, 'I SAW HIM AT KETTLE LAKE'), ('lakeside_dawn', 0.7, 0.52, 'Wildlife Reserve · Réserve faunique')]):
         b = pano(pn, yaw, 1500, 1000, vy).resize((1012, 500), Image.LANCZOS)
         b = ImageEnhance.Color(b).enhance(1.25)
-        k = 3 if T.size(line, 'j15', 3)[0] < 960 else 2
-        T.put(b, line, 506, 470, 'j15', k, (250, 232, 120), anchor='mb', outline=[(1, (20, 16, 12))], shadow=(1, 1, (20, 16, 12)))
+        k = 5.0  # r12-fonts: Alfa Slab One, the big-letter postcard face
+        while T.size(line, 'slab', k)[0] > 940:
+            k *= 0.96
+        T.put(b, line, 506, 468, 'slab', k, (250, 232, 120), anchor='mb', outline=[(3, (20, 16, 12))], shadow=(3, 3, (20, 16, 12)))
         x, y = (i % 2) * 1024 + 6, (i // 2) * 512 + 6
         A.paste(b, (x, y))
     A.save(out, quality=90)
@@ -186,7 +191,7 @@ def box(out):
 def mug(out):
     m = Image.new('L', (1024, 384), 0)
     d = ImageDraw.Draw(m)
-    centred(m, [('I SURVIVED', 'ggd', 5, 24), ('KETTLE LAKE', 'ggd', 5, 130), ('WILDLIFE RESERVE · RÉSERVE FAUNIQUE', 'silkb', 4, 262)], 1024)
+    centred(m, [('I SURVIVED', 'toy', 7.6, 28), ('KETTLE LAKE', 'toy', 7.6, 132), ('WILDLIFE RESERVE · RÉSERVE FAUNIQUE', 'label', 4.0, 262)], 1024)  # r12-fonts
     d.rectangle([150, 240, 874, 245], fill=255)
     m.save(out)
 
@@ -195,10 +200,10 @@ def jar_label(out):
     b = Image.new('RGB', (512, 256), (232, 222, 190))
     d = ImageDraw.Draw(b)
     d.rectangle([8, 8, 503, 247], outline=(60, 40, 30), width=4)
-    T.put(b, 'SAMPLE 79-3', 24, 22, 'silkb', 6, (40, 30, 26))
-    T.put(b, 'Concession 9 fence wire', 24, 96, 'j10', 2, (40, 30, 26))
-    T.put(b, 'Oct. 14 1979 - not bear', 24, 146, 'j10', 2, (110, 30, 24))
-    T.put(b, 'DO NOT OPEN', 24, 200, 'silkb', 4, (40, 30, 26))
+    T.put(b, 'SAMPLE 79-3', 26, 28, 'typeb', 3.4, (40, 30, 26))  # r12-fonts: a typed specimen label, notes in pen
+    T.put(b, 'Concession 9 fence wire', 26, 100, 'hand', 3.4, (40, 30, 26))
+    T.put(b, 'Oct. 14 1979 - not bear', 26, 150, 'hand', 3.4, (110, 30, 24))
+    T.put(b, 'DO NOT OPEN', 26, 204, 'typeb', 2.8, (40, 30, 26))
     b.save(out, quality=90)
 
 

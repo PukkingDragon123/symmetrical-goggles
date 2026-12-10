@@ -682,7 +682,6 @@ if '--preview' in ARGS:
 # ------------------------------------------------------------------ bake and paint
 import paint as pt  # noqa: E402
 import face  # noqa: E402
-import pxfont  # noqa: E402
 
 FAST = '--fast' in ARGS
 F.unwrap()
@@ -716,26 +715,53 @@ def plaid(P, m, cols, sh, period=3.2, brush='cloth'):
         P.fill(m & ((np.abs(u - 0.7) < 0.05) | (np.abs(v - 0.7) < 0.05)), pt.ramp(c, 5), tone=sh, base=0.1, brush=False)
 
 
+def realmask(s, face, cap=96):
+    """r12-fonts: the line's antialiased coverage in real type (tools/fonts/realmask.py, run with the system python3)"""
+    import subprocess
+    import tempfile
+    out = os.path.join(tempfile.gettempdir(), 'bb_text_%d.npy' % (abs(hash((s, face, cap))) % 10 ** 9))
+    subprocess.run(['python3', '-I', os.path.join(HERE, '..', '..', '..', 'fonts', 'realmask.py'), face, str(cap), out, s],
+                   check=True, capture_output=True)
+    m = np.load(out).astype(np.float32)
+    os.remove(out)
+    return m
+
+
 def text_on(P, s, fface, c, axis, width, height, col, where=None, up=(0, 0, 1), shadow='#120e0c'):
-    """Pixel-font lettering printed on the surface (a hard 1-font-pixel drop shadow, as on toy packaging)."""
-    m = pxfont.mask(s, fface)
+    """Lettering printed on the surface (r12-fonts: real type, antialiased, blended over the paint; a hard drop shadow
+    of 6% of the cap height, as on toy packaging)"""
+    m = realmask(s, fface)
     U, V, W, a = P.frame(c, axis, up)
     rows, cols = m.shape
     px = min(width / cols, height / rows)
     face_ = (np.einsum('ijk,k->ij', P.on, a) > 0.3) & (np.abs(W) < 2.0) & P.mask
     if where is not None:
         face_ &= where
-    ci = np.floor(U / px + cols / 2).astype(int)
-    ri = np.floor(rows / 2 - V / px).astype(int)
+    fu = U / px + cols / 2 - 0.5
+    fv = rows / 2 - V / px - 0.5
 
-    def hit(dc, dr):
-        ok = face_ & (ci - dc >= 0) & (ci - dc < cols) & (ri - dr >= 0) & (ri - dr < rows)
-        out = np.zeros_like(ok)
-        out[ok] = m[(ri - dr)[ok], (ci - dc)[ok]]
+    def cov(dc, dr):  # bilinear coverage of the mask, shifted by (dc, dr) mask px
+        x, y = fu - dc, fv - dr
+        x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
+        tx, ty = x - x0, y - y0
+        out = np.zeros(x.shape, np.float32)
+        for ox, oy, w in ((0, 0, (1 - tx) * (1 - ty)), (1, 0, tx * (1 - ty)), (0, 1, (1 - tx) * ty), (1, 1, tx * ty)):
+            xi, yi = x0 + ox, y0 + oy
+            ok = face_ & (xi >= 0) & (xi < cols) & (yi >= 0) & (yi < rows)
+            out[ok] += (w[ok] * m[yi[ok], xi[ok]]).astype(np.float32)
         return out
+
+    def ink(alpha, colour):
+        on = face_ & (alpha > 0.004)
+        rgb = np.asarray(pt.hexrgb(colour) if isinstance(colour, str) else colour, np.float32)
+        P.rgb[on] = P.rgb[on] * (1 - alpha[on, None]) + rgb * alpha[on, None]
+        P.idx[on & (alpha > 0.5)] = -2
+
+    body = cov(0, 0)
     if shadow:
-        P.flat(hit(1, 1) & ~hit(0, 0), shadow)
-    P.flat(hit(0, 0), col)
+        d = rows * 0.07
+        ink(np.clip(cov(d, d) - body, 0, 1), shadow)
+    ink(body, col)
 
 
 def paint(P):

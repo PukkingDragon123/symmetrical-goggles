@@ -411,32 +411,29 @@ ground-cover atlas of `tools/forest/veg.py` without its palette. The opt-in pixe
 | `stone_01.glb` | [Stone 01](https://polyhaven.com/a/stone_01) | Dario Barresi, Rico Cilliers | CC0 |
 | `rock_moss_set_01.glb`, `rock_moss_set_02.glb` | [Rock Moss Set 01](https://polyhaven.com/a/rock_moss_set_01), [Rock Moss Set 02](https://polyhaven.com/a/rock_moss_set_02) | Kless Gyzen | CC0 |
 
-## Fonts (`public/assets/fonts`)
+## Fonts (`public/assets/fonts`) <!-- r12-fonts -->
 
-| Font | Author | Licence |
-|---|---|---|
-| Alagard (the game's typeface: all UI, the notebook, slips, tags, subtitles; `public/assets/fonts/Alagard.ttf`, and `AlagardUI.ttf` = the same with composite accented letters and curly punctuation added for French names) | Hewett Tsoi (Pix3M), via DaFont ("100% Free") | author's terms: "Give credit if used. That's it." (full text: `public/assets/fonts/Alagard-LICENSE.txt`) |
-| Micro 5 (the small print on the in-view paper: slips, speech notes, tags; `public/assets/fonts/Micro5.ttf`) | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-micro), via Google Fonts | SIL OFL 1.1 (`public/assets/fonts/Micro5-OFL.txt`) |
-| Jersey 10 (round 11: the pixel body face of the UI, papers, phone, signs and packaging; `Jersey10.ttf`, unmodified) <!-- r11-fonts --> | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jersey), via Google Fonts (github.com/google/fonts ofl/jersey10) | SIL OFL 1.1 (`Jersey-OFL.txt`) |
-| Jersey 15 (round 11: big pixel lettering: sign words, brand names, the Boogle wordmark, STOP; `Jersey15.ttf`, unmodified) <!-- r11-fonts --> | Sarah Cadigan-Fried, The Soft Type Project Authors (github.com/scfried/soft-type-jersey), via Google Fonts (ofl/jersey15) | SIL OFL 1.1 (`Jersey-OFL.txt`) |
-| Silkscreen (round 11: small pixel capitals: tags, badges, stamps, small headings; `Silkscreen.ttf`, unmodified) <!-- r11-fonts --> | Jason Kottke, via Google Fonts (ofl/silkscreen) | SIL OFL 1.1 (`Silkscreen-OFL.txt`) |
-| Tiny5 Italic (round 11: the pixel handwriting: notes, markers, chalk, the italics; family "Tiny5 Hand" in game; `Tiny5-Italic.ttf`, the variable font shipped unmodified) <!-- r11-fonts --> | Stefan Schmidt (github.com/Gissio/font_tiny5), via Google Fonts (ofl/tiny5) | SIL OFL 1.1 (`Tiny5-OFL.txt`) |
+Round 12 (the owner: "only normal, professional, non-pixel fonts"): every letter in the game, at runtime and in every
+baked texture, is set in these eight families, smooth and antialiased, with the fonts' own kerning (HarfBuzz shaping in
+the browser, Pillow + libraqm at bake time). The runtime loads the `.woff2` files (straight TTF -> WOFF2 conversions of
+the Google Fonts repository files, font data unchanged) through `src/ui/typeset.ts`; the bake tools load the same TTFs
+through `src/places/tools/print/realtype.py` (cached from github.com/google/fonts), Blender scripts through
+`tools/fonts/pxgeo.py` (static instances cut by `tools/fonts/static_font.py` with fontTools).
 
-The OFL faces come from the Google Fonts repository (github.com/google/fonts); Alagard from DaFont.
+| Font | Used for | Author | Licence |
+|---|---|---|---|
+| Inter (`Inter.woff2`, `Inter-Italic.woff2`) | the UI: HUD, subtitles, menus, inventory, phone, loading screen; labels and small print | Rasmus Andersson, The Inter Project Authors (github.com/rsms/inter) | SIL OFL 1.1 (`Inter-OFL.txt`) |
+| Source Serif 4 (`SourceSerif4.woff2`, `SourceSerif4-Italic.woff2`) | the notebook, the Book of Cryptids, titles, the statue's cast plaque, museum labels | Frank Grießhammer / Adobe, The Source Serif 4 Project Authors (github.com/adobe-fonts/source-serif) | SIL OFL 1.1 (`SourceSerif4-OFL.txt`) |
+| Overpass (`Overpass.woff2`) | the park and road signs (gate, fire-danger board, motel, site posts, store name board, tourist centre sign) | Delve Withrington, Dave Bailey, Thomas Jockin, The Overpass Project Authors (github.com/RedHatOfficial/Overpass) | SIL OFL 1.1 (`Overpass-OFL.txt`) |
+| Oswald (`Oswald.woff2`) | condensed display lines: poster heads, price cards, big numbers, the shop's raised letters | Vernon Adams, Kalapi Gajjar, Cyreal, The Oswald Project Authors (github.com/googlefonts/OswaldFont) | SIL OFL 1.1 (`Oswald-OFL.txt`) |
+| Courier Prime (`CourierPrime-Regular.woff2`, `CourierPrime-Bold.woff2`) | typed papers, receipts, slips, the specimen jar | Alan Dague-Greene, The Courier Prime Project Authors (github.com/quoteunquoteapps/CourierPrime) | SIL OFL 1.1 (`CourierPrime-OFL.txt`) |
+| Caveat (`Caveat.woff2`) | handwriting: notes, markers, chalk, sighting cards, graffiti | Impallari Type, The Caveat Project Authors (github.com/googlefonts/caveat) | SIL OFL 1.1 (`Caveat-OFL.txt`) |
+| Alfa Slab One (`AlfaSlabOne.woff2`) | wood-type flyers and posters, postcards, souvenir slogans | JM Solé, The Alfa Slab One Project Authors (Reserved Font Name "Alfa Slab") | SIL OFL 1.1 (`AlfaSlabOne-OFL.txt`) |
+| Lilita One (`LilitaOne.woff2`) | the BUSHED BOBBLERS blind box, display card and figure name plates; the mug | Juan Montoreano | SIL OFL 1.1 (`LilitaOne-OFL.txt`) |
 
-<!-- r11-fonts --> Round 11 (owner: every font in the game is a pixel font): the UI, papers, phone, Book, signs,
-posters, packaging and store print use only the six pixel faces above (Alagard UI, Jersey 10, Jersey 15, Silkscreen,
-Micro 5, Tiny5 Italic), drawn at their native em times a whole number with no smoothing
-(`src/ui/pixfont.ts` at runtime, `src/places/tools/print/pixtype.py` at bake time). The vector faces the game
-shipped before (Caveat, Patrick Hand, IM Fell English and SC, Special Elite, Courier Prime, Homemade Apple, Cormorant
-and Cormorant Unicase, EB Garamond, Grenze Gotisch, Kings, Cinzel Decorative, UnifrakturCook, Almendra, Federant,
-Alfa Slab One, Pacifico, Fredoka) are no longer loaded or baked from, and their files and licences have left
-`public/assets/fonts`.
-Titles (the loading screen's and the porch menu's BUSHED, `pixelTitle()` in `src/ui/pixfont.ts`) are set in GG Display,
-Gacha Garage's own hand-pixelled title face (the owner's project: `gg-latest/tools/fonts/gg_display.py`, copied to
-`tools/fonts/gg_display.py`; glyph table `src/ui/ggdisplay_glyphs.ts` and `public/assets/boot/title_bushed.png` made by
-`src/places/tools/print/gg_title_ts.py`), as GG sets its gacha card titles: chunky pixel-block letters with an ink keyline
-and a stepped block extrusion. The French accent marks and `: · /` were cut for it in BUSHED (round 11).
+The round-11 pixel faces (Alagard, Alagard UI, Jersey 10, Jersey 15, Silkscreen, Micro 5, Tiny5 Italic, Press Start 2P,
+GG Display) and the pixel type tools (`src/ui/pixfont.ts`, `ggdisplay_glyphs.ts`, `pixtype.py`, `tools/fonts/pxtext.py`,
+`pxfont.py`) are no longer used anywhere and have been deleted with their licences.
 
 ## Code
 
@@ -474,8 +471,8 @@ textures below (downsampled to 256 px/m, lighting flattened, quantised onto phot
 shakes, end grain, siding paint, plaid wool, grime). Signs, posters, labels and product surfaces (`signs.png`,
 `labels.png`) are original pixel art drawn by `src/places/tools/make_print.py`; every brand, slogan and character on
 them is invented. Their text was set in DejaVu Serif/Sans (Bitstream Vera licence), Caladea and Carlito (SIL OFL 1.1)
-and FreeSerif (GPL with font exception), rasterised to pixels; since round 11 it is set in the game's pixel faces
-(see Fonts). Firewood bark (`bark_light`) is the trees module's
+and FreeSerif (GPL with font exception), rasterised to pixels; since round 12 it is set in the game's real OFL faces, antialiased
+(see Fonts; round 11 had pixel faces). Firewood bark (`bark_light`) is the trees module's
 `textures/trees/bark_spruce.png` (Poly Haven `bark_platanus`, Dimitrios Savva, CC0) brightened. Furniture props (stools, lanterns, rocker, register, barrels, crates...) are the
 converted Poly Haven models credited with the props.
 
@@ -504,9 +501,14 @@ Lac des Brumes, the park gate, ranger station, fire tower, campground, boat laun
 Motel du Huard, the dump and the Camp 7 ruins are built in code (low-poly, `src/world/reserve/kit.ts`) from scans that
 are already credited in this file: the places textures above, the building and store scans (`textures/building/`,
 `textures/store_pbr/`, Poly Haven, CC0) and the terrain HD set (gravel, dirt, mud). No new image files.
-* All lettering (signs, notes, mailboxes, room numbers, the motel sign) is set in the game's OFL pixel faces (see Fonts)
-  on transparent decals; the pictograms (tent, boat, tower, fish, bear, Nessie...) and the Maple Leaf flag are
-  original 9x9 pixel art drawn in `src/world/reserve/mats.ts` and `sites.ts`.
+* All lettering (signs, notes, mailboxes, room numbers, the motel sign) is set in the game's real OFL faces (round 12, see Fonts)
+  on supersampled, smooth decals; the Maple Leaf flag is original pixel art drawn in `sites.ts`. Round 12 cut almost
+  every sign (and with them the made-up pictograms); the notice boards carry the printed flyers instead (see the
+  community flyers below). <!-- r12-fonts -->
+* The Motel du Huard roadside sign's loon (`public/assets/textures/reserve/motel_loon.jpg`, cropped and resized) is
+  Robert Havell after John James Audubon, [Great Northern Diver or Loon](https://commons.wikimedia.org/wiki/File:Robert_Havell_after_John_James_Audubon,_Great_Northern_Diver_or_Loon,_1836,_NGA_32447.jpg)
+  (Birds of America, plate 306, 1836), National Gallery of Art, Washington (NGA 32447), open access: CC0 1.0; the print
+  is public domain. <!-- r12-fonts -->
 * Sounds (`public/assets/sfx/reserve/*.ogg`: water splash and plop, oar strokes, dock and alarm bells, service bell,
   wind chimes, pump, radio static and tuning, creaks, pulley, vending, metal clanks, coin slot, Nessie's moan, blow,
   surfacing and dive) are synthesised from scratch by `tools/reserve/make_sfx.py` (numpy, no samples). Original, CC0.
@@ -719,6 +721,47 @@ grain from Curly Teddy Natural). Her body, head and skeleton are from "3d modell
 bolis (https://sketchfab.com/3d-models/3d-modelling-my-cat-fripouille-0ab14bf98e754f8d90fe1bf1c84ca66c), licensed
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The Gacha Garage reposed and decimated it and added her
 eyes, eyelids and mouth.
+
+### Pruneau's, round 12: the store in a house (r12-shop)
+
+Pruneau's is now a two-storey clapboard farmhouse with the shop in its old front rooms and the Pruneaus' kitchen in
+the back ell (`public/assets/models/store/house.glb`, `src/places/store/house.ts`). The house is modelled for the
+game in Blender 4.2 by `tools/blender/store/house.py` (lapped clapboard, casings and 2-over-2 sashes, standing-seam
+roofs, gutters and downspouts, the gallery with turned posts, scroll brackets, railings and lattice, two brick
+chimneys, the fieldstone foundation, the shop's wainscot, wallpaper, beadboard ceiling and trim, the kitchen's
+cabinets, sink and café curtains, the coats on the peg rail, the upstairs rooms seen through the windows, the doors,
+the storm door and the mailbox). Its surfaces are derived from the CC0 Poly Haven scans below by
+`tools/blender/store/house_tex.py` (recoloured, aged, cut to game sizes). Massing and details follow real rural
+general stores in houses: the Commanda General Store (Commanda, Ontario, c. 1885, the owner's home over and behind the
+store, a two-storey verandah with turned posts and scroll brackets; Ontario Heritage Trust / historicplaces.ca), the
+Québec country stores that began in the ground floor of a farmhouse (historical markers, hmdb.org), and the Toronto
+Public Library's photographs of Ontario general-store interiors.
+
+| Model / texture | Source | Author(s) | Licence | Used for |
+|---|---|---|---|---|
+| `store/old_fridge.glb` | [Old Fridge](https://sketchfab.com/3d-models/old-fridge-68d173f205344455933f861042b99fe3) | dylanheyes | CC BY 4.0 | the kitchen's fridge (converted with `lowpix convert --style realistic`) |
+| `store/sat_dish.glb` | [Rusty House Satellite Dish](https://sketchfab.com/3d-models/rusty-house-satellite-dish-929f056abe02416da19d7b1aa805d235) | TomasKiniulis | CC BY 4.0 | the dish on the left wall (lowpix, realistic) |
+| `store/firewood_pile.glb` | [Firewood Pile Scan LOWPOLY](https://sketchfab.com/3d-models/firewood-pile-scan-lowpoly-d0853858be5f41beb4600f3b96ac7ef0) | sixonetwo (evan4129) | CC BY 4.0 | the woodpiles behind the ell (lowpix, realistic) |
+| [Painted Wooden Table](https://polyhaven.com/a/painted_wooden_table), [Painted Wooden Chair 02](https://polyhaven.com/a/painted_wooden_chair_02), [Painted Wooden Cabinet](https://polyhaven.com/a/painted_wooden_cabinet), [Arm Chair 01](https://polyhaven.com/a/ArmChair_01) | Poly Haven | Kirill Sannikov | CC0 | the kitchen table and chairs, the hutch, the armchair |
+| [Electric Stove](https://polyhaven.com/a/electric_stove), [Pot Enamel 01](https://polyhaven.com/a/pot_enamel_01), [Wooden Cutting Board](https://polyhaven.com/a/wooden_cutting_board) | Poly Haven | Kuutti Siitonen | CC0 | the kitchen range, the pot, the board |
+| [Vintage Electric Kettle](https://polyhaven.com/a/vintage_electric_kettle) | Poly Haven | SV Garip | CC0 | the kettle |
+| [Mantel Clock 01](https://polyhaven.com/a/mantel_clock_01) | Poly Haven | Yann Kervran, Rico Cilliers | CC0 | the clock on the hutch |
+| [Planter Box 01](https://polyhaven.com/a/planter_box_01), [Side Table 01](https://polyhaven.com/a/side_table_01) | Poly Haven | James Ray Cock | CC0 | the flower boxes under the windows, the side table |
+| [Potted Plant 01](https://polyhaven.com/a/potted_plant_01), [Potted Plant 02](https://polyhaven.com/a/potted_plant_02) | Poly Haven | Rico Cilliers | CC0 | the kitchen and porch plants |
+| [Small LPG Tank](https://polyhaven.com/a/small_lpg_tank) | Poly Haven | Ulan Cabanilla | CC0 | the two propane cylinders on the ell (stretched to 100 lb cylinders) |
+| [Security Light](https://polyhaven.com/a/security_light) | Poly Haven | Maximilian Schuster | CC0 | the yard light on the ell |
+| [Watering Can Metal 01](https://polyhaven.com/a/watering_can_metal_01) | Poly Haven | Charles Nderitu | CC0 | the watering can |
+| [Rubber Boots](https://polyhaven.com/a/rubber_boots) | Poly Haven | L | CC0 | the boots on the kitchen's boot tray |
+| [Blue Painted Planks](https://polyhaven.com/a/blue_painted_planks), [Fine Grained Wood](https://polyhaven.com/a/fine_grained_wood), [Distressed Painted Planks](https://polyhaven.com/a/distressed_painted_planks), [Green Metal Rust](https://polyhaven.com/a/green_metal_rust), [Wood Planks Grey](https://polyhaven.com/a/wood_planks_grey), [Large Red Bricks](https://polyhaven.com/a/large_red_bricks), [White Planks Clean](https://polyhaven.com/a/white_planks_clean), [Kitchen Wood](https://polyhaven.com/a/kitchen_wood) | Poly Haven | Rob Tuytel | CC0 | clapboard, trim, door and sash paint, the tin roofs, the gallery deck, the chimneys, beadboard (wainscot, ceilings, cabinets), the peg rail |
+| [Stacked Stone Wall](https://polyhaven.com/a/stacked_stone_wall), [Wood Floor Worn](https://polyhaven.com/a/wood_floor_worn) | Poly Haven | Dimitrios Savva | CC0 | the foundation and porch piers, the shop floor |
+| [Chipped Concrete](https://polyhaven.com/a/chipped_concrete), [Painted Plaster Wall](https://polyhaven.com/a/painted_plaster_wall) | Poly Haven | Amal Kumar | CC0 | the stoop, steps and splash blocks; plaster ceilings, roller blinds, the red arborite counter |
+| [Old Linoleum Flooring 01](https://polyhaven.com/a/old_linoleum_flooring_01) | Poly Haven | Charlotte Baglioni | CC0 | the kitchen floor |
+| [Rough Linen](https://polyhaven.com/a/rough_linen), [Gingham Check](https://polyhaven.com/a/gingham_check) | Poly Haven | colormass, Rico Cilliers | CC0 | sheer curtains, the kitchen's café curtains |
+| Sidewall, 1905–1915, S.A. Maxwell & Co., Chicago, 1979-91-1317 ([Cooper Hewitt](https://collection.cooperhewitt.org/view/objects/asitem/id/160687)), Gift of Victorian Collectibles | Cooper Hewitt, Smithsonian Design Museum (Smithsonian Open Access) | S.A. Maxwell & Co. | CC0 | the shop's wallpaper (`textures/store_hd/wallpaper_shop_*`, tiled and aged by `tools/blender/store/wallpaper.py`) |
+| Sidewall, ca. 1915, S.A. Maxwell & Co., 1992-157-6 ([Cooper Hewitt](https://collection.cooperhewitt.org/view/objects/asitem/id/194598)), Gift of Mr. Robert L. and Mrs. Jean L. Thompson | Cooper Hewitt, Smithsonian Design Museum (Smithsonian Open Access) | S.A. Maxwell & Co. | CC0 | the kitchen's wallpaper (`wallpaper_kitchen_*`) |
+
+The plaid mackinaw, the olive work coat and the tuque on the kitchen's peg rail are modelled in `house.py` (their
+cloth is the round-10 plaid blanket and Poly Wool Herringbone sets above).
 
 ### The cabin (round 7)
 
@@ -1249,8 +1292,8 @@ The package-design process is a reusable agent: `.claude/agents/package-designer
 | Cabane Lapointe maple syrup tin | [Snow Field, Morning, Roxbury](https://www.artic.edu/artworks/62393) | John La Farge, 1864 | CC0 (Art Institute of Chicago, public domain) |
 | coal sack | [Hessian 230](https://polyhaven.com/a/hessian_230) | Poly Haven | CC0 (Poly Haven) |
 
-Label typefaces (round 11: they only pick which of the game's pixel faces, see Fonts, sets each line; the atlas
-is lettered in those pixel faces), all from the Google Fonts repository
+Label typefaces (since round 12 they only pick which of the game's eight real faces, see Fonts, sets each line; the
+atlas is lettered in those faces, antialiased), all from the Google Fonts repository
 (github.com/google/fonts): playfairdisplay (Claus Eggers Sorensen, SIL OFL 1.1); playfairdisplaysc (Claus Eggers Sorensen, SIL OFL 1.1); abrilfatface (TypeTogether, SIL OFL 1.1); rye (Nicole Fally, SIL OFL 1.1); sancreek (Vernon Adams, SIL OFL 1.1); ewert (Johan Kallas, Mihkel Virkus, SIL OFL 1.1); vastshadow (Nicole Fally, SIL OFL 1.1); bevan (Vernon Adams, SIL OFL 1.1); alfaslabone (JM Sole, SIL OFL 1.1); graduate (Eduardo Tunni, SIL OFL 1.1); oswald (Vernon Adams, Kalapi Gajjar, Cyreal, SIL OFL 1.1); bebasneue (Dharma Type, SIL OFL 1.1); fjallaone (Sorkin Type, SIL OFL 1.1); archivonarrow (Omnibus-Type, SIL OFL 1.1); robotocondensed (Christian Robertson, SIL OFL 1.1); archivoblack (Omnibus-Type, SIL OFL 1.1); inter (Rasmus Andersson, SIL OFL 1.1); imfellenglish (Igino Marini, SIL OFL 1.1); imfellenglishsc (Igino Marini, SIL OFL 1.1); imfelldwpica (Igino Marini, SIL OFL 1.1); oldstandardtt (Alexey Kryukov, SIL OFL 1.1); crimsontext (Sebastian Kosch, SIL OFL 1.1); cinzel (Natanael Gama, SIL OFL 1.1); yesteryear (Astigmatic, SIL OFL 1.1); lobster (Impallari Type, SIL OFL 1.1); pacifico (Vernon Adams, Jacques Le Bailly, SIL OFL 1.1); greatvibes (TypeSETit, SIL OFL 1.1); kaushanscript (Impallari Type, SIL OFL 1.1); courierprime (Alan Dague-Greene, SIL OFL 1.1); specialelite (Astigmatic, Apache 2.0); stardosstencil (Vernon Adams, SIL OFL 1.1); blackopsone (James Grieshaber, Eben Sorkin, SIL OFL 1.1); permanentmarker (Font Diner, Apache 2.0); caveat (Impallari Type, SIL OFL 1.1); limelight (Nicole Fally, SIL OFL 1.1); patuaone (LatinoType, SIL OFL 1.1); arvo (Anton Koovit, SIL OFL 1.1); sharetechmono (Carrois Apostrophe, SIL OFL 1.1).
 
 
@@ -1335,8 +1378,8 @@ crops them, prints them into real CC0 paper scans and ages them (sun fade, yello
 masking tape, torn corners) with `paperkit.py` and `printkit.py`, copied from the Gacha Garage project
 (`tools/paperkit.py`, `tools/printkit.py`), the owner's own game. The type on the community flyers, business
 cards and calendars (names, dates, phone numbers: all invented, 555 numbers) was set at bake time in Oswald, Barlow
-Condensed, Alfa Slab One, Caveat and Courier Prime (all SIL OFL 1.1, Google Fonts repository); since round 11 it is
-set in the game's pixel faces instead (see Fonts; `pixtype.py`), the vector names only choosing the stand-in. Changes were made to
+Condensed, Alfa Slab One, Caveat and Courier Prime (all SIL OFL 1.1, Google Fonts repository); since round 12 it is
+set in the game's eight real faces (see Fonts; `realtype.py`), the original names only choosing the stand-in. Changes were made to
 every image (cropped, resized, toned, aged). Machine-readable list: `src/places/tools/print/posters_sources.json`.
 
 | Source | Author / agency | Date | Licence | Used by |
@@ -1353,6 +1396,21 @@ every image (cropped, resized, toned, aged). Machine-readable list: `src/places/
 | [Moose and wolves a narrow escape.](https://www.loc.gov/pictures/item/90708646/) | Currier & Ives. | [between 1850 and 1900] | Public domain; LoC: "No known restrictions on publication." | `pr_moose_wolves` |
 | [Great loon or diver](https://www.loc.gov/pictures/item/2022654632/) | Haines, E. S. M. (Eugene S. M.) |  | Public domain; LoC: "No known restrictions on publication." | `pr_loon_stereo` |
 | [Two baby moose](https://www.loc.gov/pictures/item/99614612/) | Detroit Publishing Co. | [between ca. 1900 and 1927] | Public domain; LoC: "No known restrictions on publication." | `fl_moose` |
+| [Bingo game. Las Vegas, Nevada](https://tile.loc.gov/storage-services/service/pnp/fsa/8b19000/8b19700/8b19734v.jpg) | Arthur Rothstein (FSA) | 1940 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_bingo` <!-- r12-fonts --> |
+| [Square dance, Skyline Farms, Alabama](https://tile.loc.gov/storage-services/service/pnp/fsa/8a17000/8a17100/8a17195v.jpg) | Ben Shahn (FSA) | 1937 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_dance` <!-- r12-fonts --> |
+| [Scene at square dance, McIntosh County, Oklahoma](https://tile.loc.gov/storage-services/service/pnp/fsac/1a34000/1a34000/1a34093v.jpg) | Russell Lee (FSA), colour | 1939 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_dance` <!-- r12-fonts --> |
+| [Ice fishing on Georgetown Lake, Granite County, Montana](https://tile.loc.gov/storage-services/service/pnp/fsa/8c21000/8c21600/8c21619v.jpg) | Russell Lee (FSA/OWI) | 1942 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_icefish` <!-- r12-fonts --> |
+| [Lumberjack, Minnesota](https://tile.loc.gov/storage-services/service/pnp/fsa/8a04000/8a04500/8a04595v.jpg) | Russell Lee (FSA) | 1939 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_lumber` <!-- r12-fonts --> |
+| [Deer hunter. Huntingdon County, Pennsylvania](https://tile.loc.gov/storage-services/service/pnp/fsa/8b16000/8b16800/8b16881v.jpg) | Ben Shahn (FSA) | 1937 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_moose` <!-- r12-fonts --> |
+| [Lake Gogebic, Mich.](https://tile.loc.gov/storage-services/service/pnp/det/4a30000/4a32000/4a32900/4a32934v.jpg) | Detroit Publishing Co. | [1898] | Public domain; LoC: "No known restrictions on publication." | `fl_moose` <!-- r12-fonts --> |
+| [Lake Gogebic, Mich., black bass fishing](https://tile.loc.gov/storage-services/service/pnp/det/4a00000/4a04000/4a04100/4a04182v.jpg) | Detroit Publishing Co. | [1898] | Public domain; LoC: "No known restrictions on publication." | `fl_derby` <!-- r12-fonts --> |
+| [Snow carnival, Lancaster, New Hampshire](https://tile.loc.gov/storage-services/service/pnp/fsa/8a07000/8a07800/8a07873v.jpg) | Arthur Rothstein (FSA) | 1936 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_carnival` <!-- r12-fonts --> |
+| [Snow carnival, Lancaster, New Hampshire](https://tile.loc.gov/storage-services/service/pnp/fsa/8b26000/8b26800/8b26884v.jpg) | Arthur Rothstein (FSA) | 1936 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_carnival` <!-- r12-fonts --> |
+| [Son of Walter Gaylord putting on snowshoes before going to gather sap, Vermont](https://tile.loc.gov/storage-services/service/pnp/fsa/8a42000/8a42500/8a42540v.jpg) | Jack Delano (FSA) | 1940 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_carnival` <!-- r12-fonts --> |
+| [Heads of deer shot by hunters. Mason, Texas](https://tile.loc.gov/storage-services/service/pnp/fsa/8b23000/8b23600/8b23696v.jpg) | Russell Lee (FSA) | 1939 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_card1` (taxidermy card) <!-- r12-fonts --> |
+| [Dugout home of the Caudills, with the pickup truck, Pie Town, New Mexico](https://tile.loc.gov/storage-services/service/pnp/fsa/8b25000/8b25200/8b25223v.jpg) | Russell Lee (FSA) | 1940 | Public domain (U.S. government work: Farm Security Administration / Office of War Information); LoC: "No known restrictions on publication." | `fl_card2` (body shop card) <!-- r12-fonts --> |
+| [See America. Visit the national parks](https://tile.loc.gov/storage-services/service/pnp/cph/3b40000/3b48000/3b48700/3b48733v.jpg) | WPA Federal Art Project | [between 1936 and 1939] | Public domain; LoC: "No known restrictions on publication." | `wpa_seeamerica` <!-- r12-fonts --> |
+| [Yellowstone National Park, Ranger Naturalist Service](https://tile.loc.gov/storage-services/service/pnp/ppmsca/13300/13399v.jpg) | WPA Federal Art Project (C. Don Powell) | [1938] | Public domain; LoC: "No known restrictions on publication." | `wpa_yellowstone` (cropped above the seal) <!-- r12-fonts --> |
 | [[Boy holding up 2 puppies]](https://www.loc.gov/pictures/item/2002699159/) | unknown photographer | [ca. 1900-1910] | Public domain; LoC: "No known restrictions on publication." | `fl_puppies` |
 | [NATIONAL BEAGLE CLUB OF AMERICA. DOGS OWNED BY RAYMOND BELMONT](https://www.loc.gov/pictures/item/2016865901/) | Harris & Ewing | 1914. | Public domain; LoC: "No known restrictions on publication." | `fl_dog` |
 | [ZOO, WASHINGTON, D.C.: BLACK BEAR](https://www.loc.gov/pictures/item/2016867185/) | Harris & Ewing | 1916. | Public domain; LoC: "No known restrictions on publication." | `ph_bear_1916` |
@@ -1390,8 +1448,8 @@ brochure's front and back cover art set into a sun-chalked painted wall advertis
 Type, rendered into the bitmaps at bake time (the font files are not shipped), all from the Google Fonts repository
 (github.com/google/fonts) under the SIL OFL 1.1: Oswald (Vernon Adams, Kalapi Gajjar, Cyreal), Barlow Condensed
 (Jeremy Tribby), Alfa Slab One (JM Solé), Playfair Display (Claus Eggers Sørensen), Limelight (Nicole Fally),
-Caveat and Caveat Brush (Impallari Type), Courier Prime (Alan Dague-Greene). Round 11: the lettering is now set
-in the game's pixel faces (see Fonts), the vector faces only naming which pixel face stands in.
+Caveat and Caveat Brush (Impallari Type), Courier Prime (Alan Dague-Greene). Round 12: the lettering is set in
+the game's eight real faces (see Fonts; Barlow Condensed, Limelight, Playfair Display and Caveat Brush only name the stand-in).
 
 | Source | Author / agency | Date | Licence | Used by |
 |---|---|---|---|---|
@@ -1497,26 +1555,21 @@ Models of other people reused, with changes (CC BY 4.0):
 
 Lettering (SIL Open Font License 1.1): Caveat, Caveat Brush, Oswald, Barlow Condensed, Alfa Slab One, Limelight and Courier Prime (Google Fonts), plus DejaVu Sans and Serif (Bitstream Vera licence). It is rendered into the textures and the text meshes.
 
-### Round 11: the faceted toys, the GG-style blind box, the pixel lettering (`bobble.glb`, `bigfoot_statue.glb`, `annex.glb`) <!-- r11-toys -->
+### Round 11: the faceted toys, the GG-style blind box, the lettering (`bobble.glb`, `bigfoot_statue.glb`, `annex.glb`) <!-- r11-toys -->
 
 Modelled in Blender 4.2 by script. The nine BUSHED BOBBLERS (`tools/blender/toys/bobblers/bobble.py`), the giant Sasquatch
-statue (`tools/blender/toys/statue/sasquatch.py`) and the 3D pixel-block "BUSHED BOBBLERS" title (`tools/blender/toys/logo3d/title.py`)
-are original models, built with the faceted toy pipeline (`tools/blender/toys/lib`: a faceted low mesh, its maps baked from
-subdivided highs, hand-set brush painting) and the pixel lettering tools (`tools/fonts/pxtext.py`, `pxfont.py`, `pxgeo.py`)
-copied from Gacha Garage, the owner's own game, with changes. The museum room is gone: its relics hang on the walls, sit
+statue (`tools/blender/toys/statue/sasquatch.py`) and (until round 12, which set the title in Lilita One and removed it) a 3D
+pixel-block "BUSHED BOBBLERS" title are original models, built with the faceted toy pipeline (`tools/blender/toys/lib`: a faceted low mesh, its maps baked from
+subdivided highs, hand-set brush painting) and lettering tools copied from Gacha Garage, the owner's own game (round 12: `tools/fonts/pxgeo.py` and
+`realtext.py` now set real OFL type, see Fonts). The museum room is gone: its relics hang on the walls, sit
 in two wall cases and on and behind the new info counter (`tools/blender/tourist/annex.py`). The sculpted props were
 decimated to faceted low poly (`tools/blender/tourist/facet_pass.py`); the skeleton, the diorama and the pedestals were dropped.
 
 Every letter printed in this round (the blind box, the display card, the statue plaque and its donation box, viewer and
-photo spot, the exhibit labels, the shelf labels, the museum sign, the shirts, patches and stickers, the graffiti) is a
-pixel face, set on its own pixel grid without smoothing:
-
-| Font | Author | Licence |
-|---|---|---|
-| GG Display (the title and display face; `tools/fonts/gg_display.py`, plus the glyphs `$ ¢ ♥ + : / ( ) # · –` drawn for it in `pxtext.py`) | Gacha Garage (the owner's game), hand-pixelled | the owner's own work |
-| Press Start 2P (`tools/fonts/px/PressStart2P-Regular.ttf`) | CodeMan38 (Cody Boisclair), via Google Fonts | SIL OFL 1.1 (`tools/fonts/px/OFL_pressstart2p.txt`) |
-| Silkscreen, Silkscreen Bold (`tools/fonts/px`) | Jason Kottke, via Google Fonts | SIL OFL 1.1 (`tools/fonts/px/OFL_silkscreen.txt`) |
-| Jersey 10, Jersey 15, Micro 5 (`tools/fonts/px`), Tiny5 Italic (`public/assets/fonts`) | as in the Fonts section above | SIL OFL 1.1 (`tools/fonts/px/OFL_jersey.txt`, `OFL_micro5.txt`) |
+photo spot, the exhibit labels, the shelf labels, the museum sign, the shirts, patches and stickers, the graffiti) was
+first set in pixel faces; round 12 re-set all of it in the game's real OFL faces (see Fonts): Lilita One on the box,
+card and name plates, Source Serif 4 on the plaque, Overpass on the signs and the photo spot, Inter, Oswald, Caveat,
+Courier Prime and Alfa Slab One elsewhere. <!-- r12-fonts -->
 
 Photographs on the blind box and the display card (`tools/blender/toys/bobblers/photos`):
 

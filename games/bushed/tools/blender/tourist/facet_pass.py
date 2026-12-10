@@ -8,10 +8,11 @@ public/assets/models/tourist, in place:
     shaded flat (hard facets: the GG look) and loses its normal map (baked against the smooth surface, it fights
     the facets);
   * the nodes of the museum room that was taken out (the skeleton, the diorama, the pedestals) are dropped;
-  * museum2's VCR clock is retyped in pixel letters (retype_vcr_clock).
+  * museum2's VCR clock is retyped in real type (retype_vcr_clock; r12-fonts, it was pixel letters in round 11).
 
     blender -b -P tools/blender/tourist/facet_pass.py            # all four GLBs
     blender -b -P tools/blender/tourist/facet_pass.py -- shop2   # one
+    blender -b -P tools/blender/tourist/facet_pass.py -- museum2 --patch-only   # only the clock (r12-fonts)
 """
 import os
 import sys
@@ -65,31 +66,40 @@ def facet(o, budget):
 
 
 def retype_vcr_clock(objs):
-    """museum2's VCR still blinked '12:00' in the r10 vector letters (museum2.py now builds it in pixel type): cut the
-    old letters off m2_tv's front and join the pixel ones (Press Start 2P, the r11 museum2.py call) in a red LED"""
+    """museum2's VCR blinks '12:00': cut the old letters off m2_tv's front (the r10 vector ones, or the r11 pixel ones in
+    the m2_led material) and join new ones in real type (r12-fonts: Oswald via pxgeo) in a red LED"""
     import bmesh
     import numpy as np
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts'))
     import pxgeo
     o = objs.get('m2_tv')
-    if o is None or 'm2_led' in [m.name for m in o.data.materials if m]:
+    if o is None:
         return
     VZ = 0.17 + 0.0125
+    names = [m.name if m else '' for m in o.data.materials]
     bm = bmesh.new()
     bm.from_mesh(o.data)
-    inside = lambda v: 0.05 < v.co.x < 0.13 and VZ + 0.040 < v.co.z < VZ + 0.072 and -0.18 < v.co.y < -0.1705
-    cut = [f for f in bm.faces if all(inside(v) for v in f.verts)]
+    if 'm2_led' in names:  # r12-fonts: the round-11 pixel letters: cut every face in the LED material, retype below
+        li = names.index('m2_led')
+        cut = [f for f in bm.faces if f.material_index == li]
+        led = o.data.materials[li]
+    else:
+        inside = lambda v: 0.05 < v.co.x < 0.13 and VZ + 0.040 < v.co.z < VZ + 0.072 and -0.18 < v.co.y < -0.1705
+        cut = [f for f in bm.faces if all(inside(v) for v in f.verts)]
+        led = None
     bmesh.ops.delete(bm, geom=cut, context='FACES')
     bm.to_mesh(o.data)
     bm.free()
-    led = bpy.data.materials.new('m2_led')
-    led.use_nodes = True
-    bsdf = next(n for n in led.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
-    bsdf.inputs['Base Color'].default_value = (0.9, 0.05, 0.02, 1)
-    bsdf.inputs['Roughness'].default_value = 0.3
-    bsdf.inputs['Emission Color'].default_value = (0.9, 0.05, 0.02, 1)
-    bsdf.inputs['Emission Strength'].default_value = 2.0
-    clock = pxgeo.words('12:00', 'ps2p', height=0.012, at=(0.09, -0.172, VZ + 0.052), depth=0.001, mat=led)
+    if led is None:
+        led = bpy.data.materials.new('m2_led')
+        led.use_nodes = True
+        bsdf = next(n for n in led.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        bsdf.inputs['Base Color'].default_value = (0.9, 0.05, 0.02, 1)
+        bsdf.inputs['Roughness'].default_value = 0.3
+        bsdf.inputs['Emission Color'].default_value = (0.9, 0.05, 0.02, 1)
+        bsdf.inputs['Emission Strength'].default_value = 2.0
+    # r12-fonts: real type (tools/fonts/pxgeo.py now sets Oswald / Inter as geometry), a condensed LED-ish face
+    clock = pxgeo.words('12:00', 'j10', height=0.012, at=(0.09, -0.172, VZ + 0.052), depth=0.001, mat=led)
     for p in clock.data.polygons:
         p.use_smooth = False
     bpy.ops.object.select_all(action='DESELECT')
@@ -112,7 +122,7 @@ def run(name):
         if nm in objs:
             bpy.data.objects.remove(objs.pop(nm), do_unlink=True)
             print(name, 'dropped', nm)
-    for nm, b in BUDGET[name].items():
+    for nm, b in ({} if PATCH_ONLY else BUDGET[name]).items():  # r12-fonts: --patch-only re-runs just the patch
         o = objs.get(nm)
         if o is None or o.type != 'MESH':
             print(name, 'MISSING', nm)
@@ -128,6 +138,8 @@ def run(name):
     print('wrote', path, os.path.getsize(path) // 1024, 'KB')
 
 
-names = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else list(BUDGET)
+ARGV = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+PATCH_ONLY = '--patch-only' in ARGV
+names = [a for a in ARGV if not a.startswith('--')] or list(BUDGET)
 for nm in names:
     run(nm)

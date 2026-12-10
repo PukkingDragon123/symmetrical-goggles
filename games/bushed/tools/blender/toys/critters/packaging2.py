@@ -550,9 +550,8 @@ def face_back():
         y += 26
     d.rectangle((0, 640, FW, FH), fill=WHITE)
     d.line((0, 640, FW, 640), fill=INK, width=3)
-    small_print(im, 12, 650, 250, ['WARNING: SMALL PARTS. NOT FOR CHILDREN', 'UNDER 3. ATTENTION : PETITES PIÈCES.', 'PVC / ABS. COLOURS MAY VARY.',
-                                   'MADE FOR KETTLE LAKE, QC.'], 15)
-    maker(im, 12, 716, 26, compact=True)
+    small_print(im, 12, 650, 250, ['WARNING: SMALL PARTS. NOT FOR CHILDREN', 'UNDER 3. ATTENTION : PETITES PIÈCES.', 'PVC / ABS. COLOURS MAY VARY.'], 15)
+    maker(im, 12, 716, 26, compact=True)  # (the maker mark says Kettle Lake: a fourth small-print line ran into it)
     age_mark(im, 300, 690, 30)
     barcode(im, 350, 660, 44, 1)
     return im

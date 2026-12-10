@@ -2,13 +2,14 @@
 // Squonk Tears), the Gumberoo wire chip rack on the floor and a cut-down case of Brumes soda beside it. Every
 // product in them is a pickup with its price (the same 'pickup' action as the shelves: lift it, carry it to the
 // register, or put it back down and it is a physics prop); the copies draw through their own ShelfStock batches.
-// The trays are placed from the store's anchors (counter, register), so they follow the counter; the rack stands at
-// the door end of the centre gondola.
+// The trays are placed from the store's anchors (counter, register), so they follow the counter; the rack stands on
+// the floor between the door and the counter's end, facing the path in.
 import * as THREE from 'three';
 import { ITEMS } from '../../game/items';
 import { registerInteractable } from '../../game/interact';
 import { buildProduct } from '../products';
 import { ShelfStock } from '../packaging/shelf';
+import { snackTexReady } from '../packaging/snacks';
 import { Rand } from '../kit';
 import type { DressStore } from './dress_ext';
 
@@ -89,10 +90,11 @@ export function dressSnacks(c: DressStore): void {
   }
 
   // ---------------------------------------------------------------------------- the chip rack and the soda case
-  // on the floor at the door end of the centre gondola, facing whoever walks in; the soda case on the floor beside it
-  const rx = -0.8, rz = 2.48;
+  // on the floor between the door and the counter's end, facing the path in (impulse-buy alley); the soda case beside
+  // it. (Not at the centre gondola's end: that face carries the seed-packet board.)
+  const rx = 1.5, rz = 3.85, rry = -Math.PI / 2;
   {
-    const u = unit(rx, F, rz, 0);
+    const u = unit(rx, F, rz, rry);
     decor(u, 'snkd_gum_rack');
     for (let k = 0; k < 4; k++) {
       for (const sx of [-1, 1]) {
@@ -100,10 +102,10 @@ export function dressSnacks(c: DressStore): void {
         put(u, 'snk_gumberoo', sx * 128 + r.range(-6, 6), 140 + k * 290 - 30, 40, r.range(-0.05, 0.05), -0.42 + r.range(-0.04, 0.04));
       }
     }
-    cols.box(rx, F + 0.75, rz, 0.28, 0.75, 0.19);
+    cols.box(rx, F + 0.75, rz, 0.19, 0.75, 0.28);
   }
   {
-    const u = unit(rx - 0.62, F, rz - 0.04, 0.35);
+    const u = unit(rx + 0.02, F, rz + 0.62, rry + 0.35);
     decor(u, 'snkd_brumes_case');
     for (let row = 0; row < 4; row++) for (let col = 0; col < 3; col++) {
       if ((row === 0 && col === 0) || (row === 1 && col === 2)) continue;
@@ -113,6 +115,7 @@ export function dressSnacks(c: DressStore): void {
   }
 
   group.add(stock.build(group));
+  c.pending.push(snackTexReady()); // the store opens once the snack atlas has arrived (no black packets)
   Promise.all([...c.pending]).then(() => stock.seal()).catch(() => stock.seal());
 
   // every product a pickup with its price, as the shelves' are

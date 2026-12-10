@@ -82,7 +82,7 @@ SPECS = {
                  open=[dict(side='f', x=-0.9, door=True, w=0.8, h=1.8), dict(side='f', x=1.1, w=0.7, h=0.6, y0=1.0),
                        dict(side='l', x=0, w=0.5, h=0.5, y0=1.1)]),
     # the Motel du Huard: a 1960s roadside strip, stained cedar siding, a covered walk, room doors in a row
-    'motel': dict(w=26, d=7, e=2.9, pitch=0.28, found=0.3, porch=2.0, wall='stain', wall_c=(0.62, 0.45, 0.32), trim_c=(0.93, 0.92, 0.9),
+    'motel': dict(w=26, d=7, e=2.9, pitch=0.33, hip=True, found=0.3, porch=2.0, wall='stain', wall_c=(0.62, 0.45, 0.32), trim_c=(0.93, 0.92, 0.9),
                   roof='bld_shingle', roof_c=(0.55, 0.5, 0.48), door_style='solid', door_c=(0.26, 0.4, 0.3), lights_all=False,
                   muntins=0, open=motel_open(), meter=('l', 1.5), ac=True),
 }

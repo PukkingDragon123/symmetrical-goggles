@@ -12,6 +12,7 @@ antialiased and kerned, never snapped to a pixel grid.
   micro           big    Oswald 600                 5 px    the small print (condensed, as Micro 5 was)
   j10 / j15       big    Oswald 600                 10 / 15 px
   tiny5i          hand   Caveat 700                 10 px
+  (any realtype role name, e.g. 'sign', 'display', 'serif', 'type', 'hand', 'slab', also works, at its own caps)
 
   size(s, face, k)   (w, h) of the line in output px
   mask(s, face)      the line's coverage at k=1 (float rows x cols, 0..1)
@@ -35,7 +36,9 @@ FACE = {'ggd': ('toy', 1.6), 'silkb': ('label', 1.0), 'ps2p': ('label', 1.3), 's
 
 
 def _f(face):
-    return FACE.get(face, ('body', 0.5))
+    if face in FACE:
+        return FACE[face]
+    return (face, 1.0) if face in RT.ROLES else ('body', 0.5)  # a realtype role by name (sign, display, serif, hand, ...)
 
 
 def size(s, face='silk', k=1, track=0):

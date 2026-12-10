@@ -593,7 +593,11 @@ def paint_agropelter(P, sh, pt, face):
     bm = P.region('bark')  # deep vertical bark furrows
     P.fill(bm & (np.mod(np.arctan2(P.Y - 1.0, P.X) * 7.0 + 0.4 * np.sin(P.Z * 0.6), 1.0) < 0.18), pt.ramp('#2e2620', 6), tone=sh, base=-0.2, brush=False)
     P.fill('wood', pt.ramp('#b49a74', 7, shift=0.05), tone=sh, base=0.15, brush={'preset': 'wood', 'flow': 'along', 'axis': (0, 0, 1)})
-    P.fill('hole', pt.ramp('#140e0c', 4), tone=sh, base=-0.5, brush=False)
+    # r12-toys2: the knot-hole is painted on (as whole facets it read as a black cross): bark facets, a worn lip, a dark pit
+    P.fill('hole', pt.ramp('#5e4e40', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'wood', 'flow': 'along', 'axis': (0, 0, 1), 'W': 0.6})
+    kc, snag = (-1.0, -8.4, G + 7.6), P.region('bark') | P.region('hole')
+    P.fill(P.ellipse(kc, (0, -1, 0), 3.0, 4.0) & snag, pt.ramp('#8a6e50', 6), tone=sh, base=0.1, brush=False)
+    P.fill(P.ellipse(kc, (0, -1, 0), 2.2, 3.1, rot=8) & snag, pt.ramp('#140e0c', 4), tone=sh, base=-0.5, brush=False)
     P.fill('twig', pt.ramp('#8a7458', 6), tone=sh, base=0.05, brush={'preset': 'wood', 'flow': 'along'})
     P.fill('needles', pt.ramp('#7a5a3a', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'fur', 'L': 1.2, 'W': 0.3, 'tilt': 80})
     fc = face.Face(P, c=(0, -7.0, HC + 0.4), axis=(0, -1, 0), where=P.region('face'), seed=41)
@@ -602,7 +606,7 @@ def paint_agropelter(P, sh, pt, face):
     fc.brows('angry', spread=5.6, dy=2.2, w=3.0, weight=0.5)
     fc.mouth('gritted', w=5.6, dy=-3.6, weight=0.45, teeth=4)
     P.lines(['fur', 'fur2', 'chest'], ['face', 'skin'], step=1)
-    P.lines(['bark'], ['wood', 'hole'], step=1)
+    P.lines(['bark'], ['wood'], step=1)
 
 
 def build_teakettler():
@@ -645,7 +649,7 @@ def build_teakettler():
     HR = [R((hx, hy + 1.0, hz - 5.0), 9.0, 4.0, 4.0), R((hx, hy + 0.2, hz - 3.0), 14.0, 6.0, 6.2), R((hx, hy, hz + 0.4), 15.4, 6.8, 6.6),
           R((hx, hy + 0.4, hz + 3.6), 13.6, 6.0, 6.0), R((hx, hy + 1.0, hz + 5.8), 9.0, 3.8, 4.0)]
     h, hh = loftp('head', HR, up=(0, -1, 0), n=14, tris=200, cap0='round', cap1='round',
-                  region=('coat', [('cream', lambda C, N: (N[:, 1] < -0.55) & (np.abs(C[:, 0] - hx) < 2.4) & (C[:, 2] > hz - 1.0))]))
+                  region='coat')  # r12-toys2: the blaze is painted on (as facets it was a white block between the eyes)
     add(MOV, h, hh)
     mz = tk.loft('muzzle', [R((hx, hy - 4.4, hz - 2.4), 9.0, 3.2, 3.2), R((hx, hy - 6.8, hz - 2.6), 7.6, 2.8, 2.8), R((hx, hy - 8.0, hz - 2.8), 6.0, 2.2, 2.2)],
                  n=12, up=(0, 0, 1), cap0='round', cap1='round')
@@ -661,11 +665,12 @@ def build_teakettler():
         add(MOV, e, eh)
         rf, rfh = lumps(f'ruff{sx}', [((hx + sx * 7.0, hy - 1.0, hz - 2.4), 1.0)], 2.6, 'cream', tris_each=20, squash=(0.8, 1.0, 1.1))
         add(MOV, rf, rfh)
-        bw, bwh = lumps(f'brow{sx}', [((hx + sx * 2.8, hy - 6.0, hz + 1.8), 1.0)], 1.4, 'cream', tris_each=12, squash=(1.3, 0.7, 0.7))
+        bw, bwh = lumps(f'brow{sx}', [((hx + sx * 2.8, hy - 6.0, hz + 1.8), 1.0)], 1.4, 'coat', tris_each=12, squash=(1.3, 0.7, 0.7))
         add(MOV, bw, bwh)
     # the steam puffing out of the nose (on the head, so it turns with it)
-    st = lumps('steam', [((hx - 1.6, hy - 10.8, hz + 0.2), 0.8), ((hx - 2.8, hy - 12.0, hz + 2.6), 1.05), ((hx - 3.4, hy - 12.4, hz + 5.8), 1.3)],
-               1.6, 'steam', tris_each=26)
+    # r12-toys2: the puff curls off to the side past the cheek, not up in front of the eyes
+    st = lumps('steam', [((hx - 2.4, hy - 10.6, hz - 2.4), 0.75), ((hx - 5.0, hy - 10.9, hz - 1.6), 1.0), ((hx - 7.6, hy - 10.2, hz + 0.2), 1.2),
+                         ((hx - 9.4, hy - 9.0, hz + 2.8), 1.35)], 1.6, 'steam', tris_each=26)
     add(MOV, st[0], st[1])
     return G
 
@@ -682,13 +687,15 @@ def paint_teakettler(P, sh, pt, face):
     P.fill('mask', pt.ramp('#e6cca4', 6), tone=sh, base=0.1, brush='skin', tex=False)  # a pale muzzle (a dark one hid the face)
     P.fill('earin', pt.ramp('#d89a7a', 6), tone=sh, base=0.0, brush='skin', tex=False)
     P.fill('nose', pt.ramp('#1e1816', 5, light=0.6), tone=sh, base=0.2, brush='frog', tex=False)
-    P.fill('steam', pt.ramp('#f2f2ee', 5, dark=0.25), tone=sh * 0.6, base=0.25, brush={'preset': 'pvc', 'L': 2.0})
+    P.fill('steam', pt.ramp('#eef2f6', 5, dark=0.3), tone=sh * 0.6, base=0.25, brush={'preset': 'pvc', 'L': 2.0})
+    hd = P.region('coat')  # a cream blaze up the face between the eyes, painted on
+    P.fill(P.ellipse((hx, hy - 6.6, hz + 2.6), (0, -1, 0.15), 1.5, 3.8) & hd & (P.Z > hz - 1.2), pt.ramp('#efdcb8', 7, shift=0.05), tone=sh, base=0.12, brush=fur)
     P.fill('dirt', pt.ramp('#6a5038', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'skin', 'L': 2.0})
     P.fill('grass', pt.ramp('#5a7034', 7, shift=0.07), tone=sh, base=0.05, brush={'preset': 'fur', 'L': 1.5, 'W': 0.3})
     P.fill('stone', pt.ramp('#8a8680', 6), tone=sh, base=0.1, brush='shell')
     fc = face.Face(P, c=(hx, hy - 6.4, hz + 0.6), axis=(0, -1, 0), where=P.region('coat') | P.region('cream'), seed=51)
     fc.species('hedgehog')  # (round dark eyes, no patch: 'dog' put a dark patch round each eye)
-    fc.eyes('oval', spread=7.0, size=0.95, dy=0.6, uneven=0.15)
+    fc.eyes('oval', spread=7.0, size=0.55, dy=0.6, uneven=0.15)
     fm = face.Face(P, c=(hx, hy - 8.0, hz - 3.4), axis=(0, -1, 0), where=P.region('cream') | P.region('mask'), seed=52)
     fm.mouth('upturn', w=3.2, dy=-0.6, weight=0.4)
     fm.fangs(0, -1.0, gap=1.4, n=2, size=0.45)
@@ -936,7 +943,7 @@ def paint_hound(P, sh, pt, face):
     P.fill('chips', pt.ramp('#d8b884', 6), tone=sh, base=0.2, brush={'preset': 'wood', 'L': 2.0})
     fc = face.Face(P, c=(hx, hy - 4.6, hz + 0.6), axis=(0, -1, 0), where=P.region('tan') | P.region('black'), seed=81)
     fc.species('hedgehog')
-    fc.eyes('oval', spread=6.0, size=0.85, dy=0.6, uneven=0.12)
+    fc.eyes('oval', spread=6.0, size=0.5, dy=0.6, uneven=0.12)
     fc.brows('raised', spread=6.0, dy=2.4, w=2.0, weight=0.35)
     for sx in (1, -1):  # the tan brow spots of a black-and-tan
         fe = face.Face(P, c=(hx + sx * 3.0, hy - 4.4, hz + 2.6), axis=(0, -1, 0), where=P.region('black') | P.region('tan'), seed=82)
@@ -1023,7 +1030,7 @@ def paint_gouger(P, sh, pt, face):
     P.fill('rock', pt.ramp('#8e8a84', 6), tone=sh, base=0.05, brush='shell')
     fc = face.Face(P, c=(hx, hy - 3.6, hz + 0.6), axis=(0, -1, 0), where=P.region('coat') | P.region('white'), seed=91)
     fc.species('deer')
-    fc.eyes('oval', spread=4.8, size=0.85, dy=0.6, lashes=2)
+    fc.eyes('oval', spread=4.8, size=0.5, dy=0.6, lashes=2)
     fc.blush(7.6, -1.6, rx=1.2, ry=0.7, col='#e09a86')
     P.lines(['coat'], ['white', 'hoof', 'horn'], step=1)
 

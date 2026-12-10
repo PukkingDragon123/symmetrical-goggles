@@ -156,6 +156,8 @@ FACES = _FaceTable()
 
 def plain(s, face):
     s = ''.join(SPACES.get(c, c) for c in s)
+    if _role(face)[0] == 'overpass':  # r12-fonts: Overpass's middle dot is a GDEF mark (no advance once shaped)
+        s = s.replace('\u00b7', '\u2219')
     return s.upper() if _role(face)[3] else s
 
 

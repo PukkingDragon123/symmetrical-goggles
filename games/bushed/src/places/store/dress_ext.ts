@@ -88,20 +88,13 @@ export function dressExterior(c: DressStore): void {
     cols.box(x, deck + h / 2, z, w / 2, h / 2, d / 2);
   }
   // ---- the bait fridge right of the door: an old rounded fridge, VERS / WORMS taped to it, a cooler on top
+  // (r12-shop: the house's old kitchen fridge retired to the gallery: the realistic scan, old_fridge.glb, not a box)
   {
-    const x = 2.08, z = D / 2 + 0.38, w = 0.68, h = 1.42, d = 0.6;
+    const x = 2.08, z = D / 2 + 0.42, w = 0.75, h = 1.62, d = 0.76;
+    c.pending.push(model(c.group, 'old_fridge', x, deck, z, -0.04));
     ms.pushT(x, deck, z, -0.04);
-    // r9-props: a rounded fifties body and crown (big radius chamfers), not a white box
-    boxAt(ms, white, 0, 0.08 + (h - 0.16) / 2, 0, w, h - 0.16, d, 0, { bevel: 0.045 });
-    // the crown, a little proud and rounded off by eye
-    boxAt(ms, white, 0, h - 0.04, 0, w - 0.03, 0.08, d - 0.03, 0, { bevel: 0.03 });
-    boxAt(ms, 'galv', 0, h - 0.085, d / 2 - 0.005, w - 0.04, 0.012, 0.012);
-    boxAt(ms, 'iron', 0, 0.04, 0, w - 0.04, 0.08, d - 0.04);
-    // door seam, chrome handle, the card and its tape
-    boxAt(ms, 'galv', 0, h * 0.62, d / 2 + 0.002, w - 0.1, 0.008, 0.006); // r9-props: inside the rounded edges
-    tb(ms, 'galv', [V(w / 2 - 0.07, 0.7, d / 2), V(w / 2 - 0.07, 0.7, d / 2 + 0.04), V(w / 2 - 0.07, 1.02, d / 2 + 0.04), V(w / 2 - 0.07, 1.02, d / 2)], 0.01, 6, { smooth: false });
-    posterAt(ms, 'sg_wormcard', -0.03, 1.02, d / 2 + 0.006, 0, { w: 0.42, wave: 0.35, curl: 0.12, corner: 'br', pins: 'none' }, 0.04); // r10-posters: marker on real cardboard
-    for (const sx of [-1, 1]) boxAt(ms, 'wrap', -0.03 + sx * 0.19, 1.15, d / 2 + 0.012, 0.05, 0.02, 0.002, 0, {}, 0, sx * 0.6);
+    posterAt(ms, 'sg_wormcard', -0.06, 1.12, d / 2 + 0.012, 0, { w: 0.42, wave: 0.35, curl: 0.12, corner: 'br', pins: 'none' }, 0.04); // r10-posters: marker on real cardboard
+    if (!CUT_SIGNS.has('sg_wormcard')) for (const sx of [-1, 1]) boxAt(ms, 'wrap', -0.06 + sx * 0.19, 1.25, d / 2 + 0.018, 0.05, 0.02, 0.002, 0, {}, 0, sx * 0.6); // r12-shop: no tape without its card
     // the styrofoam cooler on top, lid askew
     boxAt(ms, styro, -0.05, h + 0.1, 0.02, 0.5, 0.2, 0.34, 0.1);
     boxAt(ms, styro, -0.02, h + 0.215, 0.04, 0.52, 0.04, 0.36, 0.25);

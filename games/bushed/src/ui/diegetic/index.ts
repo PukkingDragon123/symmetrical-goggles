@@ -208,7 +208,7 @@ export class Tag {
     };
     const rows = parts.map((p, i) => keyed(p, i ? 'RMB' : 'E'));
     // width to fit the words (a manila tag: a clipped left end with a reinforced hole, the string out of it)
-    // r9-story: small print (Micro 5) unless the Text size asks for more; the key in an ink box
+    // r9-story: small print (r12-fonts: Inter small) unless the Text size asks for more; the key in an ink box
     const S = pxSmall(), sz = S.size, rh = S.big ? 16 : 11, kh = S.big ? 14 : 9;
     let w = 0;
     for (const [k, r] of rows) w = Math.max(w, 14 + pxWidth(g, k, sz) + 4 + 5 + pxWidth(g, r, sz) + 5);
@@ -261,7 +261,7 @@ export class Tag {
 // What people say in the world: a small torn note of paper by the speaker, their name in red and the words in ink
 // (no text on a dark blur). One note per speaker (a new line replaces the old); two speakers' notes never overlap:
 // they stack, the lower one under the higher. A speaker behind you: the note waits at the edge on their side.
-// r9-story: small (a 92-texel note, Micro 5), two at most (a third speaker takes the oldest), each gone 1.5 s after
+// r9-story: small (a 92-texel note, r12-fonts: Inter small), two at most (a third speaker takes the oldest), each gone 1.5 s after
 // its line has had time to be read, and never over the middle third of the view (it moves out to the speaker's side).
 const NCW = 148, NCH = 72, NPW = 92;
 const CENTRE = 1 / 3;

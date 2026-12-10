@@ -77,12 +77,14 @@ def resample_adaptive(D, step, ang=0.016, smin_step=0.006):
 class Sweep:
     """a tube along a polyline; per sample: side & up unit vectors, radii (+side, -side, +up, -up), exponent p"""
 
-    def __init__(self, pts, side, up, rpos, rneg, ru, rd, p=2.0, name=''):
+    def __init__(self, pts, side, up, rpos, rneg, ru, rd, p=2.0, name='', ridge=None):
         self.name = name
         self.pts, self.side, self.up = (np.asarray(x, float) for x in (pts, side, up))
         self.r = np.stack([rpos, rneg, ru, rd], axis=1).astype(float)
         self.p = p
-        rmax = self.r.max(axis=1)
+        # a low dorsal crest: extra height along the top midline (metres per sample)
+        self.ridge = None if ridge is None else np.asarray(ridge, float)
+        rmax = self.r.max(axis=1) + (0 if ridge is None else self.ridge)
         a, b = self.pts[:-1], self.pts[1:]
         rr = np.maximum(rmax[:-1], rmax[1:])[:, None] * 1.05
         self.slo = np.minimum(a, b) - rr
@@ -124,6 +126,9 @@ class Sweep:
         hd = 0.5 * float(np.linalg.norm(hi - lo))
         u, v, w = self._local(c, J)
         Rm = np.maximum(self.r[J], self.r[J + 1])
+        if self.ridge is not None:
+            Rm = Rm.copy()
+            Rm[:, 2] += np.maximum(self.ridge[J], self.ridge[J + 1])
         bx = np.maximum(np.abs(u) - np.where(u > 0, Rm[:, 0], Rm[:, 1]), 0)
         by = np.maximum(np.abs(v) - np.where(v > 0, Rm[:, 2], Rm[:, 3]), 0)
         lb = np.sqrt(bx * bx + by * by + w * w) - hd * 1.05
@@ -169,6 +174,10 @@ class Sweep:
                 q = (np.abs(u / rx) ** self.p + np.abs(v / ry) ** self.p) ** (1.0 / self.p)
             rho = np.sqrt(u * u + v * v)
             dxs = np.where(q > 1e-6, rho * (1 - 1 / np.maximum(q, 1e-6)), -np.minimum(rx, ry))
+            if self.ridge is not None:
+                rg = self.ridge[J][:, None] * (1 - t) + self.ridge[J + 1][:, None] * t
+                rw = 0.32 * rx
+                dxs = dxs - rg * np.exp(-(u / rw) ** 2) * np.clip(v / np.maximum(ry, 1e-6) * 2.0, 0, 1)
             d = np.where(dxs < 0, dxs + w, np.sqrt(dxs * dxs + w * w))
             k = np.argmin(d, axis=0)
             ar = np.arange(N)
@@ -305,7 +314,10 @@ class Design:
         up = nrm(np.cross(T, X))
         side = np.tile(X, (len(pts), 1))
         # superellipse: a little boxier through the body (flat belly, broad back), round on neck and tail
-        self.spine = Sweep(pts, side, up, D[:, 3], D[:, 3], D[:, 4], D[:, 5], p=2.25, name='spine')
+        ys, zs = pts[:, 1], pts[:, 2]
+        ridge = 0.022 * np.clip((4.9 - ys) / 1.2, 0, 1) * np.clip(1.0 - (zs - 0.3) / 2.2, 0.25, 1.0)
+        ridge *= np.where(zs > 2.6, np.clip((3.3 - zs) / 0.7, 0, 1), 1.0)
+        self.spine = Sweep(pts, side, up, D[:, 3], D[:, 3], D[:, 4], D[:, 5], p=2.25, name='spine', ridge=ridge)
         self.spine_T = T
         self.joint = pts[-1].copy()
         # ---- flippers (both sides)
@@ -329,10 +341,10 @@ class Design:
         self.muscles.append(Ellipsoid([0, -1.62, 0.16], [0.33, 0.55, 0.30], axes=self._axes_along(-1.62)))
         # ---- the head
         self._head()
-        # ---- scutes
-        self._scutes()
-        self.klo = np.array([k.lo for k in self.knobs])
-        self.khi = np.array([k.hi for k in self.knobs])
+        # ---- scutes: none as geometry (round knobs read as rivets); the dorsal crest and baked plates do it
+        self.knobs = []
+        self.klo = np.array([k.lo for k in self.knobs]).reshape(-1, 3)
+        self.khi = np.array([k.hi for k in self.knobs]).reshape(-1, 3)
         # ---- features that need the finished skin (rays to the surface)
         self._features()
 
@@ -481,14 +493,14 @@ class Design:
         for s in (1, -1):
             dirn = nrm(s * X * 1.0 + HEAD_F * 0.22 + HEAD_U * 0.32)
             S = self.ray(H(0, 0.20, 0.03), dirn)
-            E = S - dirn * 0.017
-            self.eyes.append((E, dirn, 0.0305))
-            self.sockets.append(Ellipsoid(E, [0.033] * 3))
+            E = S - dirn * 0.02
+            self.eyes.append((E, dirn, 0.0272))
+            self.sockets.append(Ellipsoid(E, [0.0298] * 3))
             e1 = nrm(HEAD_F - (HEAD_F @ dirn) * dirn)
             e2 = np.cross(dirn, e1)
             if e2 @ HEAD_U < 0:
                 e2 = -e2
-            self.lids.append(Ring(E + dirn * 0.004 + e2 * 0.002, e1, e2, dirn, 0.0335, 0.0225, 0.0088))
+            self.lids.append(Ring(E + dirn * 0.0055 + e2 * 0.0015, e1, e2, dirn, 0.0315, 0.0205, 0.0085))
         # nostrils: raised rims near the snout tip with a slit in each
         self.nbumps, self.nholes, self.nostrils = [], [], []
         for s in (1, -1):
@@ -586,7 +598,8 @@ def surface_nets(fn, lo, hi, h, B=16, log=print, keep=None):
     lo = np.asarray(lo, float)
     hi = np.asarray(hi, float)
     O = lo - h
-    NS = np.ceil((hi - lo) / h).astype(int) + 3                       # samples per axis
+    O[0] = -math.ceil(-O[0] / h) * h                                 # x = 0 is a sample plane: a mirror-symmetric mesh
+    NS = np.ceil((hi - O) / h).astype(int) + 2                        # samples per axis
     NB = np.ceil(NS / B).astype(int)
     # block culling, two levels: super-blocks of 4^3 blocks, then the blocks inside the surviving ones
     SB = 4
@@ -705,7 +718,7 @@ def surface_nets(fn, lo, hi, h, B=16, log=print, keep=None):
         bl = np.unique(np.stack([gx // B, gy // B, gz // B], 1), axis=0)
         todo = [tuple(int(x) for x in (b0 + np.array(o))) for b0 in bl for o in np.ndindex(3, 3, 3)]
         todo = [(x - 1, y - 1, z - 1) for (x, y, z) in todo]
-        todo = [t for t in set(todo) if t not in done]
+        todo = [t for t in set(todo) if t not in done and min(t) >= 0 and all(t[i] < NB[i] for i in range(3))]
         log(f'  nets: {len(open_k)} open-edge cells, round {rnd + 1}: +{len(todo)} blocks')
         if not todo:
             break
@@ -751,7 +764,7 @@ def check_manifold(Q):
     return int((c == 1).sum()), int((c > 2).sum())
 
 
-def build(out_dir, h_body=0.007, h_head=0.003, log=print):
+def build(out_dir, h_body=0.009, h_head=0.003, log=print, head=True):
     """mesh the whole animal (h_body) and the head at a finer step (h_head, a bake source only) -> two .npz files"""
     import os, time
     t0 = time.time()
@@ -763,6 +776,8 @@ def build(out_dir, h_body=0.007, h_head=0.003, log=print):
     V = taubin(V, Q, 2)
     log(f'body: {len(V)} verts, {len(Q)} quads, open/non-manifold edges {check_manifold(Q)} ({time.time() - t0:.0f}s)')
     np.savez_compressed(os.path.join(out_dir, 'nessie_hi.npz'), V=V, Q=Q)
+    if not head and os.path.exists(os.path.join(out_dir, 'nessie_head.npz')):
+        return dz
     V, Q = surface_nets(dz.sdf, dz.head_lo, dz.head_hi, h_head, log=log)
     V = taubin(V, Q, 2)
     log(f'head: {len(V)} verts, {len(Q)} quads ({time.time() - t0:.0f}s)')
@@ -775,4 +790,4 @@ if __name__ == '__main__':
     here = os.path.dirname(os.path.abspath(__file__))
     out = os.path.join(here, '_build')
     os.makedirs(out, exist_ok=True)
-    build(out, *(float(x) for x in sys.argv[1:3]))
+    build(out, *(float(x) for x in sys.argv[1:3]), head='nohead' not in sys.argv)

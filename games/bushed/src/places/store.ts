@@ -714,7 +714,7 @@ export async function buildStore(): Promise<Place> {
     cols.box(-IX + 0.4, F + 0.45, -IZ + 0.5, 0.3, 0.45, 0.3);
   }
   // ---- hanging lamps: enamel pendant shades with warm bulbs (one shadowed over the counter)
-  const lamps: { light: THREE.PointLight; base: number }[] = [];
+  const lamps: { light: THREE.PointLight; base: number; day?: number }[] = []; // r12-shop: day = the share still on at noon (outdoor lamps)
   {
     const spots: [number, number, boolean][] = [[cx - 0.4, -0.2, true], [-0.8, 0.5, false], [-0.8, -2.6, false], [-1.4, 3.6, false]];
     for (const [x, z, sh] of spots) {
@@ -741,7 +741,7 @@ export async function buildStore(): Promise<Place> {
     l.position.set(0, HOUSE.BOARD.y + 0.75, D / 2 + 0.75); // r12-shop: the name board on the house
     group.add(l);
     lights.push(l);
-    lamps.push({ light: l, base: 4.5 });
+    lamps.push({ light: l, base: 4.5, day: 0.1 }); // r12-shop: a 60 W lamp does not light a sunny facade
   }
   for (const x of [-1.25, 1.25]) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: 0x302010, emissive: new THREE.Color(1.0, 0.8, 0.5), emissiveIntensity: 3 }));
@@ -975,7 +975,7 @@ export async function buildStore(): Promise<Place> {
     for (let i = 0; i < glow.halos.length; i++) (glow.halos[i] as THREE.MeshBasicMaterial).color.copy(haloBase[i]).multiplyScalar(k);
     for (let i = 0; i < poolMats.length; i++) poolMats[i].color.copy(poolBase[i]).multiplyScalar(0.45 + 0.55 * night);
     setGlow((0.75 + 0.5 * night) * lampLevel);
-    for (const l of lamps) l.light.intensity = l.base * lampLevel * (0.97 + 0.03 * flicker(t * 0.3, l.base));
+    for (const l of lamps) l.light.intensity = l.base * lampLevel * (0.97 + 0.03 * flicker(t * 0.3, l.base)) * (l.day === undefined ? 1 : l.day + (1 - l.day) * night); // r12-shop
     for (const s of spill) s.intensity = 7 * lampLevel;
     glassM.emissiveIntensity = 0.45 * lampLevel;
     for (const m of house.up) m.emissiveIntensity = 0.5 * night; // r12-shop: the family's rooms upstairs, lit in the evening

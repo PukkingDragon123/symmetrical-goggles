@@ -171,9 +171,9 @@ export function stormDoor(c: DressStore, p: HouseParts): void {
   anchors.side_door.userData.interactable = ctl;
 }
 
-/** the kitchen ell's furniture and things, the snack rack on the counter, the yard; returns the kitchen's lamp */
+/** the kitchen ell's furniture and things, the yard; returns the kitchen's lamp */
 export function dressHouse(c: DressStore, p: HouseParts): { light: THREE.PointLight; base: number }[] {
-  const { ms, dms, cols, group, anchors, pending, ground } = c;
+  const { ms, dms, cols, group, pending, ground } = c;
   const F = FLOOR, kz1 = ELL.z1 + T;
   const lamps: { light: THREE.PointLight; base: number }[] = [];
   // ================================================================== the kitchen
@@ -218,33 +218,8 @@ export function dressHouse(c: DressStore, p: HouseParts): { light: THREE.PointLi
     group.add(l);
     lamps.push({ light: l, base: 3.5 });
   }
-  // ================================================================== the snack rack hung on the counter's front
-  // (r12-shop: for the snacks: a wire rack under the counter's lip by the till, three shelves; anchors snack_rack,
-  // snack_shelf_0..2 (top down; userData len / depth) and snack_slot_0..4 (userData w, d, h: a facing's room))
-  {
-    const x = 1.58, z = 1.55, len = 0.6, dep = 0.24;
-    const levels = [F + 0.74, F + 0.48, F + 0.22];
-    const rack = anchor(group, 'snack_rack', x, F, z, -Math.PI / 2);
-    anchors.snack_rack = rack;
-    for (const s of [-1, 1]) {
-      tube(ms, 'galv', [V(x + dep / 2, F + 0.1, z + s * len / 2), V(x + dep / 2, F + 0.86, z + s * len / 2)], 0.006, 5);
-      tube(ms, 'galv', [V(x - dep / 2, F + 0.1, z + s * len / 2), V(x - dep / 2, F + 0.84, z + s * len / 2)], 0.005, 5);
-    }
-    levels.forEach((y, i) => {
-      boxAt(ms, 'galv', x, y - 0.008, z, dep, 0.012, len, 0, {}, 0, 0.1);
-      tube(ms, 'galv', [V(x - dep / 2 - 0.005, y + 0.05, z - len / 2), V(x - dep / 2 - 0.005, y + 0.05, z + len / 2)], 0.004, 4);
-      tube(ms, 'galv', [V(x + dep / 2, y + 0.18, z - len / 2), V(x + dep / 2, y + 0.18, z + len / 2)], 0.004, 4);
-      const sh = anchor(rack, `snack_shelf_${i}`, 0, y - F, 0, 0);
-      sh.userData = { len: len - 0.02, depth: dep - 0.02 };
-      anchors[`snack_shelf_${i}`] = sh;
-    });
-    const slots: [number, number][] = [[0, -0.15], [0, 0.15], [1, -0.15], [1, 0.15], [2, 0]];
-    slots.forEach(([si, sx], k) => {
-      const a = anchor(rack, `snack_slot_${k}`, sx, levels[si] - F, 0, 0);
-      a.userData = { w: 0.26, d: dep - 0.03, h: si === 2 ? 0.24 : 0.23 };
-      anchors[`snack_slot_${k}`] = a;
-    });
-  }
+  // (r12-shop: no snack rack of mine on the counter's front: the snack displays (snack_display.ts) stand on the
+  // counter / register anchors and the gondola end, which the house keeps where they were)
   // ================================================================== the yard
   // two 100 lb propane cylinders chained to the ell's wall (a stretched Poly Haven LPG tank)
   for (const z of [-6.35, -6.85]) {

@@ -486,7 +486,7 @@ for k_ in range(5):
     bt = tk.rbox('bt', (0.018, 0.006, 0.01), (0.04 + k_ * 0.024, -0.171, VZ + 0.025), bevel=0.0015, segs=1)
     tkit.assign(bt, silver)
     tv.append(bt)
-clock = pxgeo.words('12:00', 'ps2p', height=0.012, at=(0.09, -0.172, VZ + 0.052), depth=0.001)  # r11-toys: pixel type
+clock = pxgeo.words('12:00', 'j10', height=0.012, at=(0.09, -0.172, VZ + 0.052), depth=0.001)  # r12-fonts: real type (Oswald)
 tkit.assign(clock, tkit.paint_mat('m2_led', (0.9, 0.05, 0.02), rough=0.3, ao=0.0, var=0, bump=0, emit=((0.9, 0.05, 0.02), 2.0)))
 tv.append(clock)
 tapes = []

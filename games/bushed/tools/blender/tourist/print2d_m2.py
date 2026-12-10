@@ -1,12 +1,12 @@
 """BUSHED r10-tourist round 2: the 2D sources for museum2.py / shop2.py / the statue's graffiti (python3 print2d_m2.py).
 
-Every picture is a real public-domain or CC0 image; every letter is an OFL pixel typeface (r11-toys, tools/fonts/pxtext.py):
+Every picture is a real public-domain or CC0 image; every letter is a real OFL typeface (r12-fonts: src/places/tools/print/realtype.py):
   map_laurentides.jpg  "Le Parc national des Laurentides" fishing map, Quebec government 1939 (public domain; Internet
                        Archive scan, cached by src/places/tools/print/bake_posters.py as ia/laurentides1939_n13.jpg)
   diorama_back.jpg     Poly Haven 'misty_pines' (CC0, Greg Zaal / Poly Haven), tonemapped, cropped
-  m2_notes.jpg         sighting notes, VHS labels, shirt / patch lettering: Caveat, Caveat Brush, Barlow Condensed,
-                       Oswald (OFL) on ambientCG Paper001/Paper002 and Cardboard004 (CC0)
-  graffiti.png         tourist graffiti for the statue's plinth (Caveat Brush, Caveat; alpha), white = paint
+  m2_notes.jpg         sighting notes, VHS labels, shirt / patch lettering: Caveat and Oswald (r12-fonts; were Caveat Brush, Barlow Condensed,
+                       Oswald) (OFL) on ambientCG Paper001/Paper002 and Cardboard004 (CC0)
+  graffiti.png         tourist graffiti for the statue's plinth (Caveat; alpha), white = paint
 The caches: ~/.cache/bushed-print (the poster worker's downloads) and _cache/photo (Poly Haven HDRI previews).
 """
 import os
@@ -23,41 +23,37 @@ random.seed(31)
 
 
 import sys  # noqa: E402
-sys.path.insert(0, os.path.join(HERE, '..', '..', 'fonts'))
-import pxtext as T  # noqa: E402
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'src', 'places', 'tools', 'print'))
+import realtype as RT  # noqa: E402
 
-# r11-toys: every letter is pixel type now (the owner: "not a single non-pixel-art font"). The old vector faces map to
-# pixel faces (handwriting -> Tiny5 Italic, condensed -> Jersey 10 / 15, slab and display -> GG Display) at the whole
-# scale nearest their old cap height; ImageDraw's text() on these prints goes through tools/fonts/pxtext.py.
-PXMAP = {'Caveat[wght].ttf': ('tiny5i', 10, 0.5), 'CaveatBrush-Regular.ttf': ('j15', 15, 0.62), 'Oswald[wght].ttf': ('j15', 15, 0.72),
-         'BarlowCondensed-Bold.ttf': ('j10', 10, 0.7), 'AlfaSlabOne-Regular.ttf': ('ggd', 16, 0.7), 'Limelight-Regular.ttf': ('ggd', 16, 0.68)}
-
-
-class PxF:
-    def __init__(s, face, k, size):
-        s.face, s.k, s.size = face, k, size
+# r12-fonts: real, antialiased OFL type again (the owner: "only normal, professional, non-pixel fonts"). The script's
+# old faces map onto the game's eight families: handwriting -> Caveat, condensed -> Oswald, slab -> Alfa Slab One,
+# deco display -> Source Serif 4 (bold); fonts come from realtype's cache of the google/fonts repo.
+FMAP = {'Caveat[wght].ttf': ('caveat', 600), 'CaveatBrush-Regular.ttf': ('caveat', 700), 'Oswald[wght].ttf': ('oswald', 600),
+        'BarlowCondensed-Bold.ttf': ('oswald', 500), 'AlfaSlabOne-Regular.ttf': ('alfa', None), 'Limelight-Regular.ttf': ('serif', 700)}
 
 
 def F(name, size):
-    face, cap, r = PXMAP.get(name, ('j10', 10, 0.7))
-    return PxF(face, max(1, int(round(size * r / cap))), size)
+    fam, w = FMAP.get(name, ('oswald', 500))
+    f = RT.ttf(fam, size, w)
+    f._r12 = (fam, w)
+    return f
 
 
 class _PD:
-    """ImageDraw with text() set in pixel type (pxtext) when the font is a PxF; everything else passes through."""
+    """ImageDraw whose text() also takes maxw= (shrinks the font until the line fits); everything else passes through."""
     def __init__(s, im, d):
         s._im, s._d = im, d
 
     def text(s, xy, text, font=None, fill=None, anchor=None, **kw):
-        if not isinstance(font, PxF):
-            return s._d.text(xy, text, font=font, fill=fill, anchor=anchor, **kw)
-        a = {'mm': 'mm', 'la': 'lt', 'lt': 'lt', 'ls': 'lb', 'ms': 'mb', 'rm': 'rm'}.get(anchor or 'la', 'lt')
-        face, k = font.face, font.k
-        maxw = kw.get('maxw')
-        if maxw:  # shrink to fit: smaller whole scales, then the narrower faces
-            opts = [(face, j) for j in range(k, 0, -1)] + [('j10', j) for j in range(max(1, k), 0, -1)] + [('micro', 1)]
-            face, k = T.fit(text, maxw, opts)
-        T.put(s._im, text, xy[0], xy[1], face, k, fill if fill is not None else (0, 0, 0), anchor=a)
+        maxw = kw.pop('maxw', None)
+        if maxw and font is not None and hasattr(font, '_r12'):
+            fam, w = font._r12
+            px = float(font.size)
+            while px > 6 and font.getlength(text) > maxw:
+                px *= 0.95
+                font = RT.ttf(fam, px, w)
+        return s._d.text(xy, text, font=font, fill=fill, anchor=anchor, **kw)
 
     def __getattr__(s, k):
         return getattr(s._d, k)
@@ -171,7 +167,7 @@ g = Image.new('RGBA', (2048, 1024), (0, 0, 0, 0))
 gd = ImageDraw.Draw(g)
 TAGS = [('KEVIN + JULIE 94', 'CaveatBrush-Regular.ttf', 110, (60, 80), -4), ('BIGFOOT IS REAL', 'CaveatBrush-Regular.ttf', 140, (900, 60), 3),
         ('Mathieu était ici', 'Caveat[wght].ttf', 96, (120, 330), 2), ('class of 88', 'Caveat[wght].ttf', 90, (1300, 330), -6),
-        ('J ♥ M', 'AlfaSlabOne-Regular.ttf', 120, (760, 520), 0), ('he waved at me!!', 'Caveat[wght].ttf', 86, (120, 620), -3),
+        ('J + M', 'CaveatBrush-Regular.ttf', 140, (780, 520), 0), ('he waved at me!!', 'Caveat[wght].ttf', 86, (120, 620), -3),
         ('S.D. 1979', 'CaveatBrush-Regular.ttf', 120, (1350, 560), 5), ('ALLEZ LES BLEUETS', 'CaveatBrush-Regular.ttf', 88, (380, 820), -2)]
 for text, font, size, (x, y), rot in TAGS:
     try:
@@ -180,7 +176,7 @@ for text, font, size, (x, y), rot in TAGS:
         f = F('Caveat[wght].ttf', size)
     lay = Image.new('RGBA', (1100, 360), (0, 0, 0, 0))  # (room above and below: a tilted tag must not clip)
     ImageDraw.Draw(lay).text((10, 120), text, font=f, fill=(255, 255, 255, 230))
-    lay = lay.rotate(rot, resample=Image.NEAREST, expand=False)
+    lay = lay.rotate(rot, resample=Image.BICUBIC, expand=False)  # r12-fonts: smooth type
     g.alpha_composite(lay, (x, max(0, y - 100)))
 g.save(os.path.join(B, 'graffiti.png'))
 print('done')

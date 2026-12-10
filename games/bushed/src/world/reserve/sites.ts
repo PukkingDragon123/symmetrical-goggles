@@ -264,14 +264,16 @@ function campground(g: G): Site[] {
     T.swing(s, sx - 0.6, 2.4, sz, Math.PI / 2); T.swing(s, sx + 0.6, 2.4, sz, Math.PI / 2, true); }
   // the outhouse
   { const ox = 7.5, oz = -2.5;
-    const oh = gable(s, { x: ox, z: oz, ry: -Math.PI / 2, w: 1.3, d: 1.3, e: 2.2, shed: true, wall: 'r_rough', trim: 'r_planks', roof: 'r_corr', found: 0.1, open: [{ side: 'f', x: 0, door: true, w: 0.75, h: 1.85 }], noCol: true, model: 'outhouse' }); // r12-buildings: model
+    // r12-buildings: the model stands on the ground under it (the old shell stood on the frame's y = 0, half sunk on the slope)
+    const oy = hasBuilding('outhouse') ? s.gy(ox, oz) : 0;
+    const oh = gable(s, { x: ox, z: oz, ry: -Math.PI / 2, w: 1.3, d: 1.3, e: oy + 2.2, shed: true, wall: 'r_rough', trim: 'r_planks', roof: 'r_corr', found: oy + 0.1, open: [{ side: 'f', x: 0, door: true, w: 0.75, h: 1.85 }], noCol: true, model: 'outhouse', modelY: oy }); // r12-buildings: model
     T.door(s, oh.doors[0], { moon: true });
     // a walk-in outhouse: walls as colliders, a bench seat inside
     for (const [lx, lz, hx, hz] of [[0, -0.65, 0.65, 0.04], [-0.65, 0, 0.04, 0.65], [0.65, 0, 0.04, 0.65]] as number[][]) { const [cx, cz] = s.sub(ox, oz, -Math.PI / 2, lx, lz); s.col(cx, s.gy(ox, oz) + 1.1, cz, hx, 1.1, hz, -Math.PI / 2); }
     s.at(...xz0(s, ox, oz, -Math.PI / 2, 0, -0.35), -Math.PI / 2); s.ms.box('r_planks', 0, s.gy(ox, oz) + 0.45, 0, 1.2, 0.05, 0.55); s.ms.box('r_rough', 0, s.gy(ox, oz) + 0.22, 0.26, 1.2, 0.45, 0.03);
     s.ms.box('r_black', 0, s.gy(ox, oz) + 0.476, 0, 0.3, 0.004, 0.25);
-    s.ms.wall('r_rough', -0.64, 0.64, s.gy(ox, oz) + 0.1, 2.2, -0.29, [], false);
-    s.room(ox, oz, -Math.PI / 2, 0.6, 0.6, 2.3);
+    s.ms.wall('r_rough', -0.64, 0.64, s.gy(ox, oz) + 0.1, oy + 2.2, -0.29, [], false);
+    s.room(ox, oz, -Math.PI / 2, 0.6, 0.6, oy + 2.3); // r12-buildings: oy
     const [nx, nz] = s.sub(ox, oz, -Math.PI / 2, 0.3, -0.27);
     T.note(s, g, nx, s.gy(ox, oz) + 1.5, nz, -Math.PI / 2, 'CARVED', ['N. WAS HERE 1987', 'NESSIE IS REAL', 'no she isnt', 'SHE IS'], { color: '#b89870', hand: true });
   }
@@ -296,7 +298,7 @@ function campground(g: G): Site[] {
     picnicTable(st, -1.2, 0.4, 0.3 + i);
     if (i === 1 || i === 4) T.lightableFire(st, g, 1.6, -1.2); else fireRing(st, 1.6, -1.2);
     stump(st, 2.8, -0.2, 0.22, 0.42); stump(st, 0.6, -2.3, 0.24, 0.4);
-    if (i % 3 === 0) tent(st, -0.5, -2.2, 0.4 + i, ['r_canvas_orange', 'r_canvas_blue', 'r_canvas_green'][i % 3]);
+    if (i % 3 === 0 && i !== 3) tent(st, -0.5, -2.2, 0.4 + i, ['r_canvas_orange', 'r_canvas_blue', 'r_canvas_green'][i % 3]); // r12-buildings: not through the trailer
     if (i === 3) trailer(st, g, -2.2, -2.2, 0.5);
     if (i % 2 === 0) T.cooler(st, g, -2.6, 1.4, 0.8 + i, i === 2 ? 'r_canvas_green' : 'r_red');
     if (i === 5) { T.clutter(st, g, 'kettle', 2.0, 0.3); T.clutter(st, g, 'jerry', -2.9, -1.0); }

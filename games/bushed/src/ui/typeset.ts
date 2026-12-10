@@ -111,6 +111,9 @@ export function onFaces(cb: () => void): void { if (readyAll) cb(); else { waite
 
 /** a few glyphs the families draw better spelled out (fractions are fine in all of them) */
 export function typePlain(text: string, face: Face = 'ui'): string {
+  // r12-fonts: Overpass classes its middle dot (U+00B7) as a mark, so shaping gives it no advance; the bullet operator
+  // (U+2219) is the same dot with its own width
+  if (FACES[face].family === 'Overpass') text = text.replace(/\u00b7/g, '\u2219');
   return FACES[face].upper ? text.toUpperCase() : text;
 }
 

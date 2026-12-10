@@ -66,6 +66,11 @@ def font(key: str, px: float) -> ImageFont.FreeTypeFont:
     return PT.ttf(fam, max(4.0, float(px)), w, opsz=max(8.0, px / (2 * SS)))
 
 
+def _dots(s, key):
+    """r12-fonts: Overpass's middle dot is a GDEF mark (shaped to no advance); its bullet operator is the same dot"""
+    return s.replace('\u00b7', '\u2219') if PK_MAP.get(key.partition(':')[0], ('',))[0] == 'overpass' else s
+
+
 _imgs = {}
 
 
@@ -384,6 +389,7 @@ class Canvas:
         """text in mm; anchor like PIL ('mm', 'lm', 'rm', 'ls' ...): x/y are the anchor point; maxw condenses"""
         if not s:
             return 0
+        s = _dots(s, fkey)
         if PIXEL:  # r11-fonts
             return self._ptext(x, y, s, fkey, size_mm, fill, anchor, tracking, maxw, ink, squash, stroke, stroke_fill, emboss, rot, shadow)
         im, core, base = self._textimg(s, fkey, size_mm, fill, tracking, stroke, stroke_fill)
@@ -426,6 +432,7 @@ class Canvas:
         return w / self.s
 
     def textw(self, s, fkey, size_mm, tracking=0.0):
+        s = _dots(s, fkey)
         if PIXEL:  # r11-fonts
             return self._pmask(s, fkey, size_mm, tracking)[5] / self.s
         f = font(fkey, self.p(size_mm))

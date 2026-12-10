@@ -11,7 +11,7 @@ src, out = argv[0], argv[1]
 still = next((a for a in argv[2:] if a.endswith('.jpg')), None)
 CLIPS = 'clips' in argv
 WATER = 'water' in argv
-SAMPLES = 48
+SAMPLES = int(os.environ.get("NS_SAMPLES", 48))
 os.makedirs(out, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
@@ -65,9 +65,9 @@ def light(name, kind, loc, energy, size, color=(1, 1, 1)):
 lo, hi = bounds()
 ctr = (lo + hi) / 2
 size = max(hi - lo)
-key = light('key', 'AREA', ctr + Vector((-size * 0.6, -size * 0.7, size * 0.9)), 9000 * (size / 10) ** 2, size * 0.6, (1.0, 0.96, 0.9))
-fill = light('fill', 'AREA', ctr + Vector((size * 0.9, -size * 0.3, size * 0.35)), 2600 * (size / 10) ** 2, size * 0.8, (0.85, 0.92, 1.0))
-rim = light('rim', 'AREA', ctr + Vector((size * 0.2, size * 0.9, size * 0.7)), 5000 * (size / 10) ** 2, size * 0.5)
+key = light('key', 'AREA', ctr + Vector((-size * 0.6, -size * 0.7, size * 0.9)), 3200 * (size / 10) ** 2, size * 0.6, (1.0, 0.96, 0.9))
+fill = light('fill', 'AREA', ctr + Vector((size * 0.9, -size * 0.3, size * 0.35)), 1000 * (size / 10) ** 2, size * 0.8, (0.85, 0.92, 1.0))
+rim = light('rim', 'AREA', ctr + Vector((size * 0.2, size * 0.9, size * 0.7)), 2400 * (size / 10) ** 2, size * 0.5)
 for o in (key, fill, rim):
     o.rotation_euler = (ctr - o.location).to_track_quat('-Z', 'Y').to_euler()
 # floor (or a dark lake surface)
@@ -108,15 +108,16 @@ body_c = Vector((ctr.x, ctr.y, (lo.z + hi.z) * 0.5))
 D = size * 1.55
 views = [('t0_34front', 40, 14, D, body_c), ('t1_side', 90, 6, D, body_c), ('t2_front', 0, 8, D, body_c),
          ('t3_34back', 145, 22, D, body_c), ('t4_head', 35, 8, 1.6, head)]
-sc.render.image_settings.file_format = 'PNG'
+sc.render.image_settings.file_format = 'JPEG'
+sc.render.image_settings.quality = 90
 for nm, az, el, dist, tgt in views:
-    shoot(os.path.join(out, nm + '.png'), az, el, dist, tgt, lens=50 if nm != 't4_head' else 60)
+    shoot(os.path.join(out, nm + '.jpg'), az, el, dist, tgt, lens=50 if nm != 't4_head' else 60)
 if still:
     sc.render.image_settings.file_format = 'JPEG'
     sc.render.image_settings.quality = 90
     shoot(still, 38, 12, size * 1.25, body_c + Vector((0, 0, -0.2)), lens=45, res=(1024, 1024))
 if CLIPS and arm:
-    sc.render.image_settings.file_format = 'PNG'
+    sc.render.image_settings.file_format = 'JPEG'
     sc.cycles.samples = 16
     ad = arm.animation_data
     acts = [a for a in bpy.data.actions]
@@ -127,4 +128,4 @@ if CLIPS and arm:
         f0, f1 = act.frame_range
         for i, fr in enumerate(np.linspace(f0, f1, 5)):
             sc.frame_set(int(round(fr)))
-            shoot(os.path.join(out, f'clip_{act.name}_{i}.png'), 65, 10, D * 0.95, body_c + Vector((0, 0, 0.3)), res=(480, 360))
+            shoot(os.path.join(out, f'clip_{act.name}_{i}.jpg'), 65, 10, D * 0.95, body_c + Vector((0, 0, 0.3)), res=(480, 360))

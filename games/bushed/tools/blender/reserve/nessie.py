@@ -73,7 +73,7 @@ def activate(o, sel=()):
 
 def mesh_obj(name, V, F):
     me = bpy.data.meshes.new(name)
-    me.from_pydata(np.asarray(V, float).tolist(), [], np.asarray(F).tolist())
+    me.from_pydata(np.asarray(V, float).tolist(), [], F.tolist() if isinstance(F, np.ndarray) else F)
     me.update()
     o = bpy.data.objects.new(name, me)
     sc.collection.objects.link(o)
@@ -147,10 +147,12 @@ LO = mesh_obj('nessie', hi_d['V'], hi_d['Q'])
 co = get_co(LO)
 lab = DZ.labels(co)
 head_w = smoothstep(0.04, -0.01, lab['dh'] - lab['ds'])
-# keep detail where it is read: the head, a little more on the flipper edges
+# keep detail where it is read: decimation weight 1 on the body, 0.2 on the head (a vertex group's weight is how much
+# the collapse may take there)
 vg = LO.vertex_groups.new(name='keep')
-for i in np.nonzero(head_w > 0.01)[0]:
-    vg.add([int(i)], float(head_w[i]), 'REPLACE')
+wdec = np.round(1.0 - head_w * 0.8, 2)
+for val in np.unique(wdec):
+    vg.add(np.nonzero(wdec == val)[0].tolist(), float(val), 'REPLACE')
 activate(LO)
 dec = LO.modifiers.new('dec', 'DECIMATE')
 dec.decimate_type = 'COLLAPSE'
@@ -158,7 +160,7 @@ dec.use_symmetry = True
 dec.symmetry_axis = 'X'
 dec.use_collapse_triangulate = True
 dec.vertex_group = 'keep'
-dec.vertex_group_factor = 6.0
+dec.vertex_group_factor = 1.0
 ntri = len(LO.data.polygons) * 2
 dec.ratio = TARGET_TRIS / ntri
 bpy.ops.object.modifier_apply(modifier='dec')
@@ -190,6 +192,7 @@ def select_faces(mask):
     bpy.ops.object.mode_set(mode='EDIT')
 
 
+sc.tool_settings.use_uv_select_sync = True  # r12-nessie: UV ops act on the mesh selection (packing really packs)
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_mode(type='FACE')
 select_faces(~head_face)
@@ -275,14 +278,14 @@ def paint(o):
     n1 = fbm(P, 1.1, 4, 1)
     n2 = fbm(P, 3.2, 3, 2)
     n3 = fbm(P, 9.0, 3, 3)
-    belly = smoothstep(-0.02, -0.5, dors + (n1 - 0.5) * 0.55 + (n3 - 0.5) * 0.15)
+    belly = smoothstep(-0.1, -0.6, dors + (n1 - 0.5) * 0.55 + (n3 - 0.5) * 0.15)
     flank = smoothstep(0.75, 0.05, dors + (n2 - 0.5) * 0.3)
-    col = srgb([60, 64, 50]) * (1 - flank[:, None]) + srgb([88, 90, 72]) * flank[:, None]
-    blot = smoothstep(0.56, 0.68, fbm(P + 3.1, 1.9, 4, 5)) * (1 - belly)
-    col = col * (1 - 0.42 * blot[:, None])
+    col = srgb([50, 55, 43]) * (1 - flank[:, None]) + srgb([76, 78, 62]) * flank[:, None]
+    blot = smoothstep(0.54, 0.68, fbm(P + 3.1, 1.9, 4, 5)) * (1 - belly)
+    col = col * (1 - 0.5 * blot[:, None])
     spk = smoothstep(0.74, 0.82, vnoise(P, 14.0, 9)) * flank * (1 - belly)
-    col = col * (1 - spk[:, None] * 0.5) + srgb([122, 120, 98]) * spk[:, None] * 0.5
-    col = col * (1 - belly[:, None]) + (srgb([164, 156, 128]) * (0.9 + 0.2 * n3[:, None])) * belly[:, None]
+    col = col * (1 - spk[:, None] * 0.4) + srgb([108, 106, 86]) * spk[:, None] * 0.4
+    col = col * (1 - belly[:, None]) + (srgb([132, 126, 104]) * (0.9 + 0.2 * n3[:, None])) * belly[:, None]
     # the head: darker crown, pale throat and lips, a dark seam along the mouth, shadowed around the eyes
     lipd = ns.Tube(DZ.lip, 0).eval(P)
     lip = smoothstep(0.012, 0.0, lipd) * whead
@@ -301,27 +304,27 @@ def paint(o):
         cc = (P - f.pts[i]) @ np.eye(3)
         chord = (cc * side).sum(1)
         trail = smoothstep(-0.05, -0.2, chord + (n3 - 0.5) * 0.08) * on
-        col = col * (1 - trail[:, None] * 0.45) + srgb([140, 134, 112]) * trail[:, None] * 0.45
+        col = col * (1 - trail[:, None] * 0.4) + srgb([118, 112, 94]) * trail[:, None] * 0.4
     # algae: a ragged band along the waterline on the back and flanks, and in the creases
     z = P[:, 2]
     band = smoothstep(-0.32, -0.12, z) * smoothstep(0.24, 0.02, z) * (1 - whead) * (1 - belly)
-    alg = np.clip(band * smoothstep(0.42, 0.62, fbm(P, 2.6, 4, 11)) * 1.2, 0, 1)
+    alg = np.clip(band * smoothstep(0.5, 0.68, fbm(P, 2.6, 4, 11)) * 1.2, 0, 1)
     crease = smoothstep(0.02, 0.16, wflip) * smoothstep(0.98, 0.6, wflip) * smoothstep(0.45, 0.6, fbm(P, 6, 3, 12))
     neckfold = smoothstep(-1.75, -1.35, P[:, 1]) * smoothstep(-0.95, -1.3, P[:, 1]) * smoothstep(0.2, -0.3, dors)
     alg = np.clip(alg + crease * 0.8 + neckfold * smoothstep(0.5, 0.65, fbm(P, 5, 3, 13)) * 0.7, 0, 1)
-    algc = srgb([58, 78, 30]) * (1 - n3[:, None]) + srgb([92, 108, 42]) * n3[:, None]
-    col = col * (1 - alg[:, None] * 0.85) + algc * alg[:, None] * 0.85
+    algc = srgb([46, 60, 28]) * (1 - n3[:, None]) + srgb([70, 84, 36]) * n3[:, None]
+    col = col * (1 - alg[:, None] * 0.75) + algc * alg[:, None] * 0.75
     # barnacle patches and scars (masks; the cells and the grooves come from the shader)
     barn = np.zeros(len(P))
     for c_, r in BARN:
         barn = np.maximum(barn, smoothstep(r, r * 0.35, np.linalg.norm(P - np.array(c_), axis=1)))
     barn *= smoothstep(0.3, 0.55, fbm(P, 7, 3, 21) + barn * 0.25)
-    col = col * (1 - barn[:, None] * 0.6) + srgb([128, 124, 108]) * barn[:, None] * 0.6
+    col = col * (1 - barn[:, None] * 0.6) + srgb([112, 108, 94]) * barn[:, None] * 0.6
     scar = np.zeros(len(P))
     for a, b, w in SCARS:
         d = seg_dist(P, a, b)
         scar = np.maximum(scar, smoothstep(w * 1.6, w * 0.2, d + (n3 - 0.5) * 0.008))
-    col = col * (1 - scar[:, None] * 0.65) + srgb([150, 128, 112]) * scar[:, None] * 0.65
+    col = col * (1 - scar[:, None] * 0.6) + srgb([126, 108, 94]) * scar[:, None] * 0.6
     rough = 0.30 + 0.06 * belly + 0.28 * alg + 0.4 * barn + 0.12 * scar - 0.06 * eye_ring + (n2 - 0.5) * 0.08
     me = o.data
     for name, arr in (('dors', dors), ('rough', np.clip(rough, 0.12, 0.9)), ('barn', barn), ('scar', scar),
@@ -531,6 +534,7 @@ T.link(nm.outputs['Normal'], bsdf.inputs['Normal'])
 for nd in (tcol, torm, tn):
     T.link(uvn.outputs['UV'], nd.inputs['Vector'])
 bsdf.inputs['Specular IOR Level'].default_value = 0.5
+skin.use_backface_culling = True  # r12-nessie: single-sided in the game
 bpy.data.objects.remove(HI)
 bpy.data.objects.remove(HD)
 log('textures done')
@@ -546,8 +550,8 @@ def eye_texture(n=512):
     iris_r = 0.30
     fib = 0.5 + 0.5 * np.sin(ang * 70 + np.sin(ang * 13) * 2) * np.sin(ang * 31 + 1.3)
     t = np.clip(r / iris_r, 0, 1)
-    inner = srgb([196, 150, 52])
-    outer = srgb([92, 86, 30])
+    inner = srgb([170, 140, 60])
+    outer = srgb([80, 76, 34])
     iris = inner[None, None] * (1 - t[..., None]) + outer[None, None] * t[..., None]
     iris = iris * (0.75 + 0.35 * fib[..., None])
     ring = smoothstep(0.75, 1.0, t)
@@ -660,6 +664,7 @@ bpy.ops.object.join()
 LO = bpy.context.view_layer.objects.active
 LO.name = 'nessie'
 LO.data.name = 'nessie'
+log('validate (fixed something):', LO.data.validate(verbose=False))  # r12-nessie
 log('mesh', len(LO.data.polygons), 'faces;', sum(len(p.vertices) - 2 for p in LO.data.polygons), 'tris')
 
 # ------------------------------------------------------------------------------------------------ 5. the rig
@@ -978,5 +983,4 @@ sc.collection.objects.link(ST)
 ST.matrix_world = LO.matrix_world.copy()
 ad.action = None
 export_glb(os.path.join(BUILD, 'nessie_static.glb'), [ST], anim=False)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(BUILD, 'nessie.blend'))
 log('done')

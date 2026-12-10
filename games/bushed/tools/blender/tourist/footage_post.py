@@ -2,8 +2,8 @@
 after footage.py). 24 frames of 256 x 192 in a 6 x 4 sheet -> public/assets/models/tourist/footage.jpg.
 
 Background: Poly Haven 'misty_pines' (CC0). The walker: the game's Sasquatch rendered by footage.py. A tree trunk from
-Poly Haven 'bark_willow' (CC0). The on-screen display in pixel type (r11-toys: Jersey 10 and Silkscreen, OFL, set by
-src/places/tools/print/pixtype.py on their native grids). Everything else is a VHS deck's mistakes.
+Poly Haven 'bark_willow' (CC0). The on-screen display in real type (r12-fonts: Inter, OFL, set by
+src/places/tools/print/realtype.py, antialiased). Everything else is a VHS deck's mistakes.
 """
 import os
 import random
@@ -17,7 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 B = os.path.join(HERE, '_build')
 OUT = os.path.join(HERE, '..', '..', '..', 'public', 'assets', 'models', 'tourist', 'footage.jpg')
 sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'src', 'places', 'tools', 'print'))
-import pixtype as PT  # noqa: E402  (r11-toys: pixel type only)
+import realtype as PT  # noqa: E402  (r12-fonts: real type; was pixtype)
 random.seed(87)
 rs = np.random.RandomState(87)
 
@@ -70,9 +70,9 @@ for k in range(N):
         a[y, x:x + rs.randint(6, 30)] = 235
     im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
     for (x, y, s, anc) in ((12, 12, 'PLAY >', 'lt'), (12, H - 14, 'OCT.14 1987', 'ls'), (W - 12, H - 14, 'PM 6:%02d' % (42 + k // 12), 'rs')):
-        PT.put(im, s, x, y, 'body', 1, (236, 236, 228), anchor=anc, shadow=(1, 1, (20, 20, 20)))
+        PT.put(im, s, x, y, 'heavy', 1.0, (236, 236, 228), anchor=anc, shadow=(1, 1, (20, 20, 20)))
     if k < 6:
-        PT.put(im, 'SP', W - 60, 12, 'label', 1, (236, 236, 228), anchor='lt', shadow=(1, 1, (20, 20, 20)))
+        PT.put(im, 'SP', W - 60, 12, 'heavy', 1.0, (236, 236, 228), anchor='lt', shadow=(1, 1, (20, 20, 20)))
     frames.append(im)
 sheet = Image.new('RGB', (W * 6, H * 4))
 for k, im in enumerate(frames):

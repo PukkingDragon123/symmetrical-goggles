@@ -159,7 +159,9 @@ class Building:
         self.F = sp.get('found', 0.45)
         self.shed = sp.get('shed', False)
         self.pitch = sp.get('pitch', 0.55)
-        self.R = self.E if self.shed else self.E + (self.W / 2) * self.pitch
+        # hip: a hipped roof, ridge along x (a long low building such as a motel strip); no gable triangles
+        self.hip = sp.get('hip', False) and not self.shed
+        self.R = self.E if self.shed else self.E + ((self.D if self.hip else self.W) / 2) * self.pitch
         self.ov = sp.get('ov', 0.45)
         self.wall_c = lin(sp.get('wall_c', (0.9, 0.9, 0.88)))
         self.trim_c = lin(sp.get('trim_c', WHITE))
@@ -288,6 +290,8 @@ class Building:
 
     def gable_fill(self, side, L, holes, how):
         """the gable triangle over the front and back walls"""
+        if self.hip:
+            return
         if self.shed or side not in ('f', 'b'):
             if self.shed and side in ('l', 'r'):
                 self.shed_side_fill(side, L, how)
@@ -637,6 +641,9 @@ class Building:
                     poly_uv(g, 'bld_paint', pts, want=(s, 0, 0))
             self.top_y = yf
             return
+        if self.hip:
+            self.hip_roof(mat, rtint, trim, th)
+            return
         hw = W / 2 + ov
         drop = ov * self.pitch
         ye = E - drop
@@ -692,6 +699,56 @@ class Building:
                             g.boxat('bld_concrete', s * (W / 2 + 0.5), 0.02, z, 0.6, 0.06, 0.3)
         self.top_y = R
 
+    def hip_roof(self, mat, rtint, trim, th):
+        """a hipped roof: eaves level all round at the same overhang, ridge along x, hip caps, fascia, soffit, back gutter"""
+        g = self.g
+        W, D, E, R, ov, p = self.W, self.D, self.E, self.R, self.ov, self.pitch
+        hw, hd = W / 2 + ov, D / 2 + ov
+        ye = E - ov * p
+        rx = hw - hd  # ridge half length
+        with g.tinted(rtint):
+            for sz in (-1, 1):
+                quad_uv(g, mat, (-sz * hw, ye, sz * hd), (sz * hw, ye, sz * hd), (sz * rx, R, 0), (-sz * rx, R, 0), want=(0, 1, sz))
+            for sx in (-1, 1):
+                poly_uv(g, mat, [(sx * hw, ye, sx * hd), (sx * hw, ye, -sx * hd), (sx * rx, R, 0)], want=(sx, 1, 0))
+        with g.tinted(trim):
+            # fascia boards all round and the level soffit back to the walls
+            ring = [(-hw, hd), (hw, hd), (hw, -hd), (-hw, -hd)]
+            wall = [(-W / 2, D / 2), (W / 2, D / 2), (W / 2, -D / 2), (-W / 2, -D / 2)]
+            for k in range(4):
+                (ax, az), (bx, bz) = ring[k], ring[(k + 1) % 4]
+                (cx, cz), (dx, dz) = wall[(k + 1) % 4], wall[k]
+                out = np.array([(ax + bx) / 2, 0, (az + bz) / 2]); out = out / np.linalg.norm(out)
+                if abs(az - bz) < 1e-6:
+                    out = np.array([0, 0, np.sign(az)])
+                else:
+                    out = np.array([np.sign(ax), 0, 0])
+                quad_uv(g, 'bld_paint', (ax, ye - th, az), (bx, ye - th, bz), (bx, ye + 0.01, bz), (ax, ye + 0.01, az), want=tuple(out))
+                poly_uv(g, 'bld_paint', [(ax, ye - th, az), (bx, ye - th, bz), (cx, ye - th, cz), (dx, ye - th, dz)], want=(0, -1, 0))
+        # ridge cap along x and caps down the four hips
+        cap = 'bld_metal' if mat in ('bld_corr', 'bld_corr_rust') else mat
+        with g.tinted(rtint if mat != 'bld_shingle' else tuple(v * 0.85 for v in rtint)):
+            dd = 0.16
+            for sz in (-1, 1):
+                quad_uv(g, cap, (-rx - 0.02, R + 0.075, 0), (rx + 0.02, R + 0.075, 0), (rx + 0.02, R + 0.042 - dd * p, sz * dd), (-rx - 0.02, R + 0.042 - dd * p, sz * dd), want=(0, 1, sz))
+            for sx in (-1, 1):
+                for sz in (-1, 1):
+                    A = np.array([sx * hw, ye + 0.045, sz * hd]); B = np.array([sx * rx, R + 0.075, 0.0])
+                    for (ox, oz) in ((sx, -sz), (-sx, sz)):
+                        o = np.array([ox, 0, oz]) * dd / math.sqrt(2) + np.array([0, -dd / math.sqrt(2) * p - 0.03, 0])
+                        quad_uv(g, cap, A, B, B + o, A + o, want=(0, 1, 0))
+        # a gutter along the back eave, downspouts at its ends (the front drains onto the porch roof)
+        if self.sp.get('gutters', True):
+            with g.tinted((0.9, 0.9, 0.88) if self.sp.get('gutter_c') is None else lin(self.sp['gutter_c'])):
+                z = -(hd + 0.06)
+                g.boxat('bld_metal', 0, ye - 0.06, z, 2 * hw, 0.1, 0.12, grain='x', faces={'px', 'nx', 'ny', 'pz', 'nz'})
+                for sx in (-1, 1):
+                    x = sx * (hw - 0.25)
+                    g.tube('bld_metal', [(x, ye - 0.1, z), (x, ye - 0.3, z), (x, ye - 0.45, -(D / 2 + 0.06)), (x, 0.25, -(D / 2 + 0.06)), (x, 0.08, -(D / 2 + 0.3))], 0.04, seg=6, smooth=True)
+                    with g.tinted((0.9, 0.88, 0.84)):
+                        g.boxat('bld_concrete', x, 0.02, -(D / 2 + 0.5), 0.3, 0.06, 0.6)
+        self.top_y = R
+
     # ----------------------------------------------------------------------------- porch
     def porch(self):
         P = self.sp.get('porch')
@@ -730,7 +787,8 @@ class Building:
         # posts on bases, a beam over them, brackets
         np_ = max(2, int(round(W / 2.6)) + 1)
         xs = [-W / 2 + 0.12 + k * (W - 0.24) / (np_ - 1) for k in range(np_)]
-        ph = E - 0.35 - F
+        low = 0.32 if self.hip else 0.0  # under a hipped roof the porch roof tucks in below the main eave
+        ph = E - 0.35 - F - low
         with g.tinted(trim):
             for xx in xs:
                 g.boxat('bld_paint', xx, F + ph / 2, z1 - 0.12, 0.13, ph, 0.13, grain='y', bevel=0.01)
@@ -739,7 +797,7 @@ class Building:
             g.boxat('bld_paint', 0, F + ph + 0.1, z1 - 0.12, W + 0.25, 0.2, 0.14, grain='x')
         # the porch roof: a shed off the wall below the eave, fascia and soffit
         mat = self.sp.get('roof', 'bld_shingle')
-        yh, yl = E - 0.02, F + ph + 0.2
+        yh, yl = E - 0.02 - low, F + ph + 0.2
         zz1 = z1 + 0.3
         slope = (yh - yl) / (zz1 - z0)
         with g.tinted(lin(self.sp.get('roof_c', (1, 1, 1)))):

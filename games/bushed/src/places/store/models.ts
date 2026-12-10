@@ -17,6 +17,26 @@ import { envLit } from '../packaging/mats';
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<THREE.Object3D>>();
 
+// r12-shop: the house brought the store to ~70 GLBs. At most six fetches in flight, and a failed fetch is tried again
+// (a busy browser answers a burst of parallel loads with net::ERR_INSUFFICIENT_RESOURCES: the drinks cooler vanished)
+let inFlight = 0;
+const waiting: (() => void)[] = [];
+async function loadGlb(url: string): Promise<{ scene: THREE.Group }> {
+  for (let attempt = 0; ; attempt++) {
+    while (inFlight >= 6) await new Promise<void>((r) => waiting.push(r));
+    inFlight++;
+    try {
+      return await loader.loadAsync(url);
+    } catch (e) {
+      if (attempt >= 3) throw e;
+    } finally {
+      inFlight--;
+      waiting.shift()?.();
+    }
+    await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+  }
+}
+
 function fixMat(mat: THREE.Material): THREE.Material {
   const s = mat as THREE.MeshStandardMaterial;
   if (!s.isMeshStandardMaterial || s.userData.r10fixed) return mat;
@@ -48,7 +68,7 @@ function fixMat(mat: THREE.Material): THREE.Material {
 export function storeModel(id: string): Promise<THREE.Object3D> {
   let p = cache.get(id);
   if (!p) {
-    p = loader.loadAsync(`assets/models/store/${id}.glb`).then((g) => {
+    p = loadGlb(`assets/models/store/${id}.glb`).then((g) => { // r12-shop: queued, retried
       const root = g.scene;
       root.name = id;
       root.traverse((o) => {

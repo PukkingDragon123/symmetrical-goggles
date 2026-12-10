@@ -5,7 +5,7 @@ and a cast-bronze bilingual plaque.
 r11-toys: the figure is now the blocky, faceted GG-style carving from tools/blender/toys/statue/sasquatch.py (planes and
 big carved tufts, painted fibreglass with sun-fade, chips, algae; its own painted atlas, imported here as is, never
 re-baked): build that first (blender -b -P tools/blender/toys/statue/sasquatch.py). The plinth, plaque and roadside
-furniture are low-poly (chamfered boxes, few big stones) and every letter is pixel type (tools/fonts/pxgeo.py).
+furniture are low-poly (chamfered boxes, few big stones); every letter is real OFL type (r12-fonts: tools/fonts/pxgeo.py).
 Output: public/assets/models/tourist/bigfoot_statue.glb (objects: statue, plinth, plaque, viewer, donation, photo_spot).
 """
 import math
@@ -172,7 +172,7 @@ for bx in (-PW / 2 + 0.05, PW / 2 - 0.05):
 plaque = tkit.obj_join([plaque] + bolts, 'plaque')
 
 # ------------------------------------------------------------------ roadside furniture (each at its own origin, front -Y)
-# r11-toys: low poly (8-12-sided lathes, one-segment chamfers) and pixel type (pxgeo: Silkscreen / GG Display quads)
+# r11-toys: low poly (8-12-sided lathes, one-segment chamfers); r12-fonts: real type as geometry (pxgeo: Inter, Oswald, Overpass)
 def lin(h):
     h = h.lstrip('#')
     return tuple((int(h[i:i + 2], 16) / 255) ** 2.2 for i in (0, 2, 4))
@@ -268,7 +268,7 @@ for sx in (-1, 1):
         toe = tk.slab('toe', tk.circle_pts(0.016 + 0.006 * (i == 0), 6, (tx, 0.14 - abs(i - 0.6) * 0.012)), 0.004, plane='XY', at=0.036, bevel=0.0, segs=0)
         tkit.assign(toe, m_ylw)
         sp.append(toe)
-sp.append(words('PHOTO ICI · HERE', 'ggd', (0, -0.31, 0.0365), m_ylw, width=0.62, plane='up'))
+sp.append(words('PHOTO ICI · HERE', 'sign', (0, -0.31, 0.0365), m_ylw, width=0.62, plane='up'))  # r12-fonts: Overpass
 spot = tkit.obj_join(sp, 'photo_spot')
 for o_ in (viewer, donation, spot):
     tk.drop_faces(o_, lambda C, N: (N[:, 2] < -0.9) & (C[:, 2] < 0.005))  # undersides on the ground

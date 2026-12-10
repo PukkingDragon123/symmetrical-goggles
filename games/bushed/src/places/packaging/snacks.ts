@@ -14,7 +14,7 @@
 // module is imported by goods.ts, which products.ts imports, before GEN_PRODUCTS is read).
 import * as THREE from 'three';
 import { Mesher, V, defineMat, boxAt } from '../kit';
-import { loadTex } from '../../gfx/tex';
+import { applyPixelTex, type TexOpts } from '../../gfx/tex';
 import { crunchTexture } from '../../gfx/crunch';
 import { storedQuality } from '../../game/quality';
 import { addItems, ITEMS, type ItemDef } from '../../game/items';
@@ -69,15 +69,42 @@ function qualityHigh(): boolean {
   return q === 'high' || q === 'ultra';
 }
 
+let texs: THREE.Texture[] = [];
+/** a snack atlas texture whose fetch is tried again if it fails (a store's worth of models loading at once can run a
+ *  browser out of sockets, and a packet that never got its label renders black) */
+function snackTex(path: string, o: TexOpts): THREE.Texture {
+  const t = applyPixelTex(new THREE.Texture(), o);
+  const get = (n: number): void => {
+    new THREE.ImageLoader().load(`assets/textures/${path}`, (img) => { t.image = img; t.needsUpdate = true; }, undefined,
+      () => { if (n < 8) setTimeout(() => get(n + 1), 1200 * (n + 1)); });
+  };
+  get(0);
+  return crunchTexture(t);
+}
+
+/** resolves once the snack atlas images have arrived (or after 40 s), so a place can wait for them before it shows */
+export function snackTexReady(): Promise<void> {
+  ensureSnackMats();
+  const t0 = performance.now();
+  return new Promise((res) => {
+    const tick = (): void => {
+      const ok = texs.every((t) => ((t.image as { width?: number } | null)?.width ?? 0) > 0);
+      if (ok || performance.now() - t0 > 40000) res(); else setTimeout(tick, 100);
+    };
+    tick();
+  });
+}
+
 /** 'snk': the snack atlas (2048 colour on high / ultra, 1024 below) + normal + roughness / metalness, store-lit;
  *  'snk_wire': the chromed wire of the chip rack */
 export function ensureSnackMats(): void {
   if (matsDone) return;
   matsDone = true;
   const hi = qualityHigh();
-  const map = crunchTexture(loadTex(hi ? 'packaging/snack_2k.jpg' : 'packaging/snack_1k.jpg', { aniso: 8 }));
-  const normal = crunchTexture(loadTex('packaging/snack_n.jpg', { srgb: false, aniso: 4 }));
-  const orm = crunchTexture(loadTex('packaging/snack_orm.jpg', { srgb: false, aniso: 4 }));
+  const map = snackTex(hi ? 'packaging/snack_2k.jpg' : 'packaging/snack_1k.jpg', { aniso: 8 });
+  const normal = snackTex('packaging/snack_n.jpg', { srgb: false, aniso: 4 });
+  const orm = snackTex('packaging/snack_orm.jpg', { srgb: false, aniso: 4 });
+  texs = [map, normal, orm];
   defineMat('snk', envLit(new THREE.MeshStandardMaterial({
     name: 'snack', map, normalMap: normal, normalScale: new THREE.Vector2(1.15, 1.15), roughnessMap: orm, metalnessMap: orm, roughness: 1, metalness: 1,
   }), 0.45, 0.9));

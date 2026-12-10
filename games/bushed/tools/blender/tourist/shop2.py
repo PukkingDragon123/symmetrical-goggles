@@ -31,7 +31,7 @@ import tk  # noqa: E402
 import tkit  # noqa: E402
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'fonts'))
-import pxgeo  # noqa: E402  (r11-toys)
+import pxgeo  # noqa: E402  (r12-fonts: real type as geometry)
 
 FAST = '--fast' in sys.argv
 SMP = 4 if FAST else 12
@@ -136,15 +136,12 @@ def mirror_outline(half):
     return half + left
 
 
-def text(s, size, font, at, mat, depth=0.003, spacing=1.0, maxw=None, face='silkb'):
-    """r11-toys: raised pixel type (tools/fonts/pxgeo.py; no vector font anywhere). size is the old em size: the caps come
-    out 0.7 of it, centred where the old caps sat (baseline at[2]), squeezed to maxw; font is ignored"""
-    W_ = pxgeo.mask(s, face).shape[1]
-    cap = {'silkb': 5, 'silk': 5, 'micro': 5, 'ps2p': 7, 'j10': 10, 'j15': 15, 'ggd': 16}[face]
-    px = 0.7 * size / cap
-    if maxw:
-        px = min(px, maxw / W_)
-    o = pxgeo.words(s, face, px=px, at=(0, 0, 0), depth=depth)
+def text(s, size, font, at, mat, depth=0.003, spacing=1.0, maxw=None, face=None):
+    """r12-fonts: raised real type (tools/fonts/pxgeo.py: Blender text in the game's OFL faces). size is the em size:
+    the caps come out 0.7 of it, centred where the old caps sat (baseline at[2]), squeezed to maxw; the condensed font
+    sets in Oswald, the slab in Alfa Slab One"""
+    face = face or ('slab' if font == SLAB else 'big')
+    o = pxgeo.words(s, face, height=0.7 * size, at=(0, 0, 0), depth=depth, maxw=maxw)
     V = tk.verts(o)
     tk.set_verts(o, V + np.array([at[0], at[1] + 0.001, at[2] + 0.35 * size - (V[:, 2].min() + V[:, 2].max()) / 2]))
     tkit.assign(o, mat)

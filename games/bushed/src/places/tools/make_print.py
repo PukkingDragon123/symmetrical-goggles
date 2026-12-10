@@ -448,7 +448,7 @@ def notices():
         d = ImageDraw.Draw(im)
         k = 0
         for j, s in enumerate(ls):
-            for part in PT.lines(s, "small", 1, W - 5):  # r11-fonts: Micro 5 is wider than the old 3x5: wrap
+            for part in PT.lines(s, "small", 1, W - 5):  # r12-fonts: the small face is wider than the old 3x5: wrap
                 tiny(d, 3, 4 + k * 8, part, INK if j else RED)
                 k += 1
         out[f"notice_{i}"] = posterize(aged(im, 100 + i, 1.0, stains=0.7), 10)

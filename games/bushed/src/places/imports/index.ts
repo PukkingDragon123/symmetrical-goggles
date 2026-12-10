@@ -438,6 +438,10 @@ export function installImports(g: G): { clusters: Live[] } {
     list(): { cluster: string; x: number; z: number; state: string; n: number; fixed: number; loose: number }[] {
       return live.map((L) => ({ cluster: L.c.name, x: +L.f.x.toFixed(1), z: +L.f.z.toFixed(1), state: L.state, n: L.items.length, fixed: L.items.filter((p) => p.fixed).length, loose: L.items.filter((p) => !p.fixed).length }));
     },
+    /** QA: every placed prop (cluster, id, fixed or loose, where it is now) */
+    items(): { cluster: string; id: string; fixed: boolean; phys: boolean; at: number[] }[] {
+      return live.flatMap((L) => L.items.map((P) => ({ cluster: L.c.name, id: P.item.id, fixed: P.fixed, phys: P.phys, at: [P.obj.position.x, P.obj.position.y, P.obj.position.z].map((x) => +x.toFixed(2)) })));
+    },
     /** QA: load a cluster now (wherever the camera is) */
     async load(name: string): Promise<void> {
       const L = live.find((l) => l.c.name === name);

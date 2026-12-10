@@ -120,9 +120,7 @@ def price_tag(c, cx, cy, price, w=20.0, h=10.0, rot=0.0, style='white'):
     T(S, w / 2, h * 0.27, 'PRUNEAU · MAGASIN GÉNÉRAL', 'barlow_cb', h * 0.15, rc, maxw=w * 0.86, track=0.1)
     T(S, w / 2, h * 0.64, price, 'barlow_ck', h * 0.5, '#1a1410', maxw=w * 0.86)
     im = S.render_rgba(round_mm=0.9)
-    place(c, im, cx - w / 2, cy - h / 2, w, h, rot=rot, ink=None)
-    pos_w, pos_h = c.p(w), c.p(h)
-    c.rough.paste(150, (int(c.p(cx) - pos_w / 2), int(c.p(cy) - pos_h / 2), int(c.p(cx) + pos_w / 2), int(c.p(cy) + pos_h / 2)))
+    place(c, im, cx - w / 2, cy - h / 2, w, h, rot=rot, ink='matte', shadow=(0.15, 0.25, '#000000', 0.3, 0.25))  # paper on whatever it is stuck to
 
 
 def seasoning(c, x, y, w, h, n, cols, seed=3, size=(0.25, 0.7)):

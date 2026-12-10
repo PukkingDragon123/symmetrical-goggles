@@ -1,4 +1,6 @@
 """r11-toys: copied from Gacha Garage (art/blender/logo3d/scene.py), unchanged but for this line and the argv parse at the end: BUSHED BOBBLERS title (title.py writes the spec).
+r12-fonts: the BOBBLERS pixel-face title (title.py, tools/fonts/gg_display.py) is gone; critters/title.py drives this scene
+with its own spec and real type.
 The one scene template for the gacha cards' 3D title logos (tools/logo3d.py writes the specs, renders, composites).
 Every letter is a glyph of our hand-pixelled display face (tools/fonts/gg_display.py) extruded into a chunky solid
 block, chamfered on its face edges (the facet-edge rim), painted like the toy line in the series' own themed finish
