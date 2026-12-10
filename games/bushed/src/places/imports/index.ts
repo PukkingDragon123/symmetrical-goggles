@@ -133,8 +133,9 @@ function obbOverlap(a: { cx: number; cz: number; hx: number; hz: number; yaw: nu
   const dx = b.cx - a.cx, dz = b.cz - a.cz;
   for (const ang of axes) {
     const ux = Math.sin(ang), uz = Math.cos(ang);
-    const ra = a.hx * Math.abs(Math.cos(ang - a.yaw)) + a.hz * Math.abs(Math.sin(ang - a.yaw));
-    const rb = b.hx * Math.abs(Math.cos(ang - b.yaw)) + b.hz * Math.abs(Math.sin(ang - b.yaw));
+    // the axis at the box's own yaw is its local Z (half size hz); a quarter turn on is its local X (hx)
+    const ra = a.hx * Math.abs(Math.sin(ang - a.yaw)) + a.hz * Math.abs(Math.cos(ang - a.yaw));
+    const rb = b.hx * Math.abs(Math.sin(ang - b.yaw)) + b.hz * Math.abs(Math.cos(ang - b.yaw));
     if (Math.abs(dx * ux + dz * uz) > ra + rb) return false;
   }
   return true;
@@ -366,16 +367,26 @@ async function build(g: G, L: Live): Promise<void> {
 }
 
 /** in the game, near enough for the terrain's physics: the loose props become bodies (asleep until touched) */
-async function makeBodies(L: Live): Promise<void> {
-  L.phys = true;
-  const { makePhysical } = await import('../../game/physprops');
+/** the ground's physics patch is streamed in under this spot (a body made before it would fall through) */
+function groundUnder(x: number, y: number, z: number): boolean {
+  _o.set(x, y + 0.5, z);
+  return !!physics.ray(_o, DOWN, 3, GROUP.GROUND | GROUP.STATIC, undefined, (c) => !mine.has(c.handle));
+}
+
+let physMod: typeof import('../../game/physprops') | null = null;
+/** the loose props near the camera (each within PHYS m, its ground already there) become bodies, asleep */
+async function makeBodies(L: Live, cam: THREE.Vector3): Promise<void> {
+  const makePhysical = (physMod ??= await import('../../game/physprops')).makePhysical;
+  let left = 0;
   for (const P of L.items) {
     if (P.fixed || P.phys) continue;
+    if (Math.hypot(P.cx - cam.x, P.cz - cam.z) > PHYS || !groundUnder(P.cx, P.y0, P.cz)) { left++; continue; }
     P.phys = true;
     P.obj.updateWorldMatrix(true, true);
     const s = P.item.s ?? 1;
     makePhysical(P.obj, { mass: P.def.kg, hull: s === 1 ? P.m.hull : P.m.hull.map((v) => v * s), asleep: true, label: P.def.label });
   }
+  L.phys = left === 0;
 }
 
 // ---------------------------------------------------------------------------------------------- install
@@ -405,7 +416,7 @@ export function installImports(g: G): { clusters: Live[] } {
       if (L.state !== 'ready') continue;
       const show = d < FAR;
       if (L.group.visible !== show) L.group.visible = show;
-      if (!L.phys && d < PHYS) void makeBodies(L);
+      if (!L.phys && d < PHYS) void makeBodies(L, v);
       // the loose ones live in the scene root once physical: hide the small ones far off
       for (const P of L.items) {
         if (!P.phys) continue;

@@ -852,7 +852,7 @@ def paint_wasset(P, sh, pt, face):
     P.fill('hole', pt.ramp('#7a90b0', 6, dark=0.6), tone=sh, base=-0.35, brush=False)
     fc = face.Face(P, c=hp(0, -6.4, HC + 0.6), axis=(0, -1, 0), where=P.region('white') | P.region('cream') | P.region('crown'), seed=61)
     fc.species('hedgehog')  # (small round bead eyes: 'weasel' drew them half the face)
-    fc.eyes('oval', spread=6.0 * K, size=0.6 * K, dy=0.8 * K)
+    fc.eyes('oval', spread=5.6 * K, size=0.46 * K, dy=0.8 * K)
     fm = face.Face(P, c=hp(0, -8.6, HC - 1.6), axis=(0, -1, 0), where=P.region('cream'), seed=62)
     fm.whiskers(0, 0.4 * K, spread=2.2 * K, n=3, length=3.6 * K, weight=0.18 * K)
     fm.mouth('w', w=2.4 * K, dy=-0.8 * K, weight=0.32 * K)
@@ -1127,24 +1127,24 @@ def build_hidebehind():
     G = BH + 1.2
     gr, grh = mound('floor', 29.4, 27.4, 1.4, ('needles', [('moss', lambda C, N: noise3(C, 1.0, 0.6, 51) > 0.3)]), sculpt=rough(0.25, 0.8, 51, zmin=BH + 0.2))
     add(STATIC, gr, grh)
-    TX, TY = 2.6, 1.4
-    rings = [R((TX, TY, G - 0.4), 15.0, 7.6, 7.6, e=2.2), R((TX, TY, G + 3.0), 11.0, 5.4, 5.4, e=2.2), R((TX, TY, G + 26.0), 9.8, 4.9, 4.9, e=2.2),
-             R((TX, TY, G + 45.0), 8.8, 4.4, 4.4, e=2.2)]
+    TX, TY = HB_TX, HB_TY   # r12-toys2: a fat old trunk now, wider than the (brick-scaled) skull, so the slide can hide it all
+    rings = [R((TX, TY, G - 0.4), 22.0, 10.4, 10.4, e=2.2), R((TX, TY, G + 3.0), 17.6, 8.8, 8.8, e=2.2), R((TX, TY, G + 26.0), 16.0, 8.0, 8.0, e=2.2),
+             R((TX, TY, G + 45.0), 14.0, 7.0, 7.0, e=2.2)]
     cage = tk.loft('trunk', rings, n=12, up=(0, -1, 0), cap0='flat', cap1='flat')
     tr, trh = tk.lowhigh(cage, 'trunk', lo=1, hi=2, region=('bark', [('wood', lambda C, N: N[:, 2] > 0.7)]),
                          sculpt=lambda h: tk.deform(h, lambda V: V + np.stack([np.zeros(len(V)), np.zeros(len(V)),
                                                                                     np.where(V[:, 2] > G + 44, 2.4 * np.sin(np.arctan2(V[:, 1] - TY, V[:, 0] - TX) * 3), 0)], 1)))
     tk.decimate(tr, 160)
     stubs = [tubep(f'stub{i}', p, [1.0, 0.5], n=6, tris=14, region='bark', cap1='point') for i, p in enumerate((
-        [(TX + 4.0, TY - 1.0, G + 34.0), (TX + 9.0, TY - 2.0, G + 37.0)], [(TX - 3.6, TY + 2.0, G + 40.0), (TX - 7.4, TY + 3.6, G + 43.0)],
-        [(TX + 3.0, TY + 2.6, G + 24.0), (TX + 7.0, TY + 5.0, G + 25.0)]))]
+        [(TX + 6.2, TY - 1.6, G + 34.0), (TX + 11.4, TY - 2.8, G + 37.0)], [(TX - 5.6, TY + 3.0, G + 40.0), (TX - 9.6, TY + 4.8, G + 43.0)],
+        [(TX + 4.6, TY + 4.6, G + 24.0), (TX + 8.6, TY + 7.4, G + 25.0)]))]
     add(STATIC, tk.join([tr] + [s[0] for s in stubs], 'trunk'), [trh] + [s[1] for s in stubs])
     fern = [slabp(f'fern{i}', [(0, 0), (1.4, 2.2), (0.6, 7.0), (-0.6, 7.6), (-1.0, 3.0)], 0.6, plane='XZ', at=0, bevel=0.2, region='fern',
                   ops=(('rot', ang, 'Y', (0, 0, 0)), ('rot', yaw, 'Z', (0, 0, 0)), ('move', (-9.0, -8.0, G)))) for i, (ang, yaw) in enumerate(((-30, 10), (25, -20), (-5, 40)))]
     add(STATIC, tk.join([f[0] for f in fern], 'fern'), [f[1] for f in fern])
-    # ---- the hidebehind (the gimmick: it slides back behind the trunk and peeks out again)
+    # ---- the hidebehind (the gimmick: it slides sideways behind the trunk and peeks out again; critters.ts PEEK)
     PIV[:] = [0.0, 4.0, G]
-    # r12-toys2 (UPDATE 2): a toy-brick body standing behind the trunk, leaning out round its left side, the skull head
+    # r12-toys2 (UPDATE 2): a toy-brick body standing behind the trunk, leaning out past its left edge, the skull head
     # (modelled at the old size, scaled up by HB['K']) peering round, one long arm reaching round the bark
     x0, y0, s_, K = HB['x0'], HB['y0'], HB['s'], HB['K']
     i0 = len(MOV)
@@ -1169,21 +1169,22 @@ def build_hidebehind():
     # the long arm out round the trunk's left side, four long hooked fingers over the bark at the front
     SHX = 11.6 * s_ / 2 + 1.9 * s_
     S = hb_lean(np.array((x0 - SHX, y0 + 0.2 * s_, G + 25.4 * s_ - 2.2 * s_)))
-    aH = math.radians(-142)
-    rf = 6.2
+    aH = math.radians(-170)   # on the trunk's left side: the slide (critters.ts PEEK) takes hand and fingers into the bark
+    rf = 9.4   # the bark's radius at the hand (8.4) and a little
     W = np.array((TX + rf * math.cos(aH), TY + rf * math.sin(aH), G + 15.0))
     E = np.array((S[0] - 1.8, (S[1] + W[1]) / 2 + 1.0, (S[2] + W[2]) / 2 - 1.6))
     Hc = brick_arm(MOV, 'arm', S, E, W, s_, 'skin', 'claw', hr=2.3)
     fingers = []
     for k in range(4):
         z = Hc[2] - 1.8 + k * 1.2
-        pts = [(TX + (rf - 0.4) * math.cos(aH + d), TY + (rf - 0.6) * math.sin(aH + d), z) for d in (0.12, 0.42, 0.68)]
+        pts = [(TX + (rf - 0.4) * math.cos(aH + d), TY + (rf - 0.6) * math.sin(aH + d), z) for d in (0.12, 0.40, 0.62)]
         fingers.append(tubep(f'finger{k}', pts, [0.6, 0.45, 0.25], n=6, tris=16, region='skin', cap1='point'))
     add(MOV, tk.join([f[0] for f in fingers], 'fingers'), [f[1] for f in fingers])
     return G
 
 
-HB = {'s': 0.64, 'K': 1.3, 'x0': -4.4, 'y0': 7.0, 'lean': -9.0}   # r12-toys2: the hidebehind's body, head scale, place and lean
+HB = {'s': 0.64, 'K': 1.3, 'x0': -3.9, 'y0': 10.4, 'lean': -9.0}   # r12-toys2: the hidebehind's body, head scale, place and lean
+HB_TX, HB_TY = 4.0, -3.0   # its trunk
 HB_HEAD = (HB['x0'], HB['y0'] - 6.0, BH + 1.2 + 27.0 * HB['s'] + 5.6 * HB['K'] - 1.2)   # its head's centre before the lean
 
 
@@ -1223,7 +1224,7 @@ def paint_hidebehind(P, sh, pt, face):
     P.fill('claw', pt.ramp('#1c201e', 5), tone=sh, base=0.1, brush='gloss')
     P.fill('bark', pt.ramp('#4a3a2e', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'wood', 'flow': 'along', 'axis': (0, 0, 1), 'W': 0.7})
     bm = P.region('bark')
-    P.fill(bm & (np.mod(np.arctan2(P.Y - 1.4, P.X - 2.6) * 6.0 + 0.5 * np.sin(P.Z * 0.4), 1.0) < 0.2), pt.ramp('#241c16', 6), tone=sh, base=-0.15, brush=False)
+    P.fill(bm & (np.mod(np.arctan2(P.Y - HB_TY, P.X - HB_TX) * 9.0 + 0.5 * np.sin(P.Z * 0.4), 1.0) < 0.2), pt.ramp('#241c16', 6), tone=sh, base=-0.15, brush=False)
     P.fill('wood', pt.ramp('#b09674', 6), tone=sh, base=0.1, brush=False)
     P.fill('needles', pt.ramp('#6a4e34', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'fur', 'L': 1.2, 'W': 0.3, 'tilt': 80})
     P.fill('moss', pt.ramp('#466a30', 7, shift=0.07), tone=sh, base=0.05, brush='fur', tex=False)

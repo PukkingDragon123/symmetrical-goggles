@@ -84,7 +84,14 @@ for o in faces:  # outward normals
     if np.dot(np.array(o.data.polygons[0].normal), c - np.array([0, 0, BH / 2])) < 0:
         o.data.flip_normals()
 bx = tkit.obj_join(faces, 'toy2_box')
-pmat = tkit.image_mat('toy2_print', os.path.join(BUILD, 'box_print.jpg'), 0.55)
+def nearest(m):  # r12-toys2: the print is pixel type on whole texels (PNG): magnify it Nearest, like series 1's box
+    for n in m.node_tree.nodes:
+        if n.type == 'TEX_IMAGE':
+            n.interpolation = 'Closest'
+    return m
+
+
+pmat = nearest(tkit.image_mat('toy2_print', os.path.join(BUILD, 'box_print.png'), 0.55))
 kraft = mat('toy2_kraft', (72, 44, 22), 0.92)
 tkit.assign(bx, pmat)
 bx.data.materials.append(kraft)
@@ -171,12 +178,12 @@ tkit.assign(back, dark)
 crest = tk.rbox('crest', (SW + 0.03, 0.03, 0.03), (0, 0.207, STEP[-1][2] + CH + 0.035), bevel=0.006, segs=1)
 tkit.assign(crest, gold)
 parts += [back, crest]
-amat = tkit.image_mat('toy2_apron', os.path.join(BUILD, 'apron.jpg'), 0.6)
+amat = nearest(tkit.image_mat('toy2_apron', os.path.join(BUILD, 'apron.png'), 0.6))
 ap = tkit.card('apron', SW - 0.05, SW - 0.05, amat, at=(0, -SD / 2 - 0.001, 0.05 + (TOP - 0.05) / 2))
 parts.append(ap)
 stand = tkit.obj_join(parts, 'toy2_stand')
 out.append(stand)
-bmat = tkit.image_mat('toy2_banner', os.path.join(BUILD, 'banner.jpg'), 0.6)
+bmat = nearest(tkit.image_mat('toy2_banner', os.path.join(BUILD, 'banner.png'), 0.6))
 card = tkit.card('toy2_card', SW - 0.02, CH - 0.02, bmat, at=(0, 0.1995, STEP[-1][2] + CH / 2 + 0.01))
 out.append(card)
 # the spots (the game reads their positions)

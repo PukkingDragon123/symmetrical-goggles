@@ -72,6 +72,9 @@ for o in faces:  # outward normals (from_pydata may have turned a loop round)
         o.data.flip_normals()
 bx = tkit.obj_join(faces, 'bb_box')
 pmat = tkit.image_mat('bb_print', os.path.join(BUILD, 'box_print.png'), 0.55)
+for _n in pmat.node_tree.nodes:  # r12-snacks: the box print is pixel type on whole texels: magnify it Nearest
+    if _n.type == 'TEX_IMAGE':
+        _n.interpolation = 'Closest'
 kraft = bpy.data.materials.new('bb_kraft')
 kraft.use_nodes = True
 kp = kraft.node_tree.nodes['Principled BSDF']
@@ -140,6 +143,9 @@ for k, (z0, z1) in enumerate(((0.0, 0.05), (0.05, 0.1))):
 CW = 0.25
 CH = CW * 560 / 640
 bmat = tkit.image_mat('bb_banner', os.path.join(BUILD, 'banner.png'), 0.6)
+for _n in bmat.node_tree.nodes:  # r12-snacks: the card too
+    if _n.type == 'TEX_IMAGE':
+        _n.interpolation = 'Closest'
 card = tkit.card('bb_card', CW, CH, bmat, at=(0, 0, CH / 2))
 back = tk.rbox('cardback', (CW + 0.004, 0.003, CH + 0.004), (0, 0.0018, CH / 2), bevel=0.0, segs=0)
 tkit.assign(back, kraft)

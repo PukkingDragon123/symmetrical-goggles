@@ -110,7 +110,7 @@ views = [('t0_34front', 40, 14, D, body_c), ('t1_side', 90, 6, D, body_c), ('t2_
          ('t3_34back', 145, 22, D, body_c), ('t4_head', 35, 8, 1.6, head)]
 sc.render.image_settings.file_format = 'JPEG'
 sc.render.image_settings.quality = 90
-for nm, az, el, dist, tgt in views:
+for nm, az, el, dist, tgt in (views if os.environ.get('NS_VIEWS', '1') == '1' else []):
     shoot(os.path.join(out, nm + '.jpg'), az, el, dist, tgt, lens=50 if nm != 't4_head' else 60)
 if still:
     sc.render.image_settings.file_format = 'JPEG'

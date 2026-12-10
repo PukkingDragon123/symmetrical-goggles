@@ -271,9 +271,23 @@ def hodag_stick(c: SC):
     for x in (0, HL - 16):
         c.rect(x, 0, 16, c.H / c.s, fill='#a2835f')
         crimp_overlay(c, x, 0, 16, c.H / c.s, pitch=1.1, amt=0.14)
+    # the print runs from the stick's top down (snacks.ts maps x = 0 to the bottom): the icon poser lays a long thing
+    # with its wider end top right and its front up, so this way the name reads left to right in the hotbar too
+    for k in ('front', 'side1', 'back', 'side2'):
+        flip_band(c, H_ROWS[k], HT if k.startswith('side') else HW)
     c.finish(grain=0.5, mottle=0.3, fibre=True)
     c.crinkle(amt=0.45, scale=5, lines=8)
     c.wear_edges(amt=0.4, width=1.4)
+
+
+def flip_band(c, y, h):
+    """turn a full-width band of the piece (y .. y + h mm) half round, in every channel, keeping the texel grid (a
+    half-texel nudge when the band's edges are off it)"""
+    Y0, Y1 = int(round(c.p(y))), int(round(c.p(y + h)))
+    ox, oy = -(c.W % 4), -((Y0 + Y1) % 4)
+    for im in (c.col, c.rough, c.metal, c.height):
+        band = im.crop((0, Y0, c.W, Y1)).rotate(180)
+        im.paste(band, (ox, Y0 + oy))
 
 
 # ================================================================================================== SQUONK tears

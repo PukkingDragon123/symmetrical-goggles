@@ -82,6 +82,10 @@ for fid in IDS:
     for o in new:
         if o.parent is None:
             o.parent = root
+    if VIEW == 'hide':  # r12-toys2: the peek gimmick's hidden pose (critters.ts PEEK: 21 mm along three (1, 0, -0.13))
+        for o in new:
+            if o.name.endswith('_mov'):
+                o.location += Vector((1, 0.13, 0)).normalized() * 0.021
     yaw = YAW.get(fid, 24) + (180 if VIEW == 'back' else 0)
     root.rotation_euler = (0, 0, math.radians(yaw))
     bpy.context.view_layer.update()

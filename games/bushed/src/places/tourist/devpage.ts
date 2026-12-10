@@ -15,6 +15,7 @@ import type { Place } from '../kit';
 import { loadTourist, spots } from './assets';
 import { BobbleShop } from '../../game/blindbox';
 import { CritterShop } from '../../game/blindbox/critters'; // r12-toys2
+import { loadFonts, paintPaper, type Block } from '../../ui/paper'; // r12-toys2 (the album page)
 
 const q = new URLSearchParams(location.search);
 const W = window as unknown as Record<string, unknown> & { __errors: string[] };
@@ -97,6 +98,21 @@ async function main(): Promise<void> {
     if (!shop2) shop2 = new CritterShop(fake as never, new THREE.Group(), await loadTourist('critters'), new THREE.Vector3(), 0);
     const from = camera.position.clone().add(new THREE.Vector3(0, -0.6, 0).add(camera.getWorldDirection(new THREE.Vector3()).multiplyScalar(0.8)));
     shop2.openAt(from);
+  };
+  // r12-toys2: window.__album(series, flags) -> the collector's album page (as the game paints it) for a set of
+  // collection flags ('bobble:<id>=n' / 'critter:<id>=n', 'critters_complete'), a PNG data URL
+  W.__album = async (series: number, flags: string[]) => {
+    fake.flags = new Set(flags);
+    if (series === 2) {
+      if (!shop2) shop2 = new CritterShop(fake as never, new THREE.Group(), await loadTourist('critters'), new THREE.Vector3(), 0);
+    } else if (!shop) {
+      const [an, bb] = await Promise.all([loadTourist('annex'), loadTourist('bobble')]);
+      shop = new BobbleShop(fake as never, new THREE.Group(), spots(an), bb);
+    }
+    await loadFonts();
+    await new Promise((r) => setTimeout(r, 1500)); // (the album sheet loads)
+    const blocks = ((series === 2 ? shop2 : shop) as unknown as { checklist(): Block[] }).checklist();
+    return paintPaper(blocks, { style: 'notebook', seed: 910 }).toDataURL('image/png');
   };
   W.__hide = (h: boolean) => { const t = scene.getObjectByName('tourist'); if (t) t.visible = !h; };
   setTimeout(() => { W.__ready = true; }, 1500);

@@ -27,15 +27,15 @@ export interface Critter { id: string; name: string; title: string; rarity: Rari
 
 export const CRITTERS: Critter[] = [
   { id: 'hodag', name: 'Hodag', title: 'The Hodag, in its wallow', rarity: 'common', weight: 15, gimmick: 'nod', verb: 'nod its big head',
-    blurb: 'Bull horns, a row of spines and a spear for a tail, grinning in its mud. Smells of bacon, even in vinyl.' },
+    blurb: 'Bull horns, bone plates and a spear for a tail, four square legs in its mud. Smells of bacon, even in vinyl.' }, // r12-toys2
   { id: 'squonk', name: 'Squonk', title: 'The Squonk, weeping', rarity: 'common', weight: 15, gimmick: 'rock', verb: 'rock it',
-    blurb: 'Warts, wrinkles and a puddle of its own tears on the fir-wood moss. Rocks and sobs. Do not chase it.' },
+    blurb: 'Its hands to its wet cheeks, a puddle of its own tears on the fir-wood moss. Rocks and sobs. Do not chase it.' }, // r12-toys2
   { id: 'agropelter', name: 'Agropelter', title: 'The Agropelter, in its snag', rarity: 'common', weight: 15, gimmick: 'swing', verb: 'make it throw',
-    blurb: 'Leans out of the knot-hole of a broken-topped snag, a dead branch cocked. Flick it and it lets fly.' },
+    blurb: 'Stands on top of its broken-topped snag, a dead branch cocked over its shoulder. Flick it and it lets fly.' }, // r12-toys2
   { id: 'teakettler', name: 'Teakettler', title: 'The Teakettler, backing up', rarity: 'common', weight: 15, gimmick: 'swivel', verb: 'turn its head',
     blurb: 'Walks backwards, steam off its head like a kettle on the boil. Its head turns to keep you in sight.' },
   { id: 'wasset', name: 'Snow Wasset', title: 'The Snow Wasset, out of its drift', rarity: 'uncommon', weight: 10, gimmick: 'pop', verb: 'pop it up',
-    blurb: 'Pops up out of its snow hole, black tail-tip still sticking out of the drift behind it.' },
+    blurb: 'Pops up out of its snow hole, paws up, its black tail-tip still sticking out of the drift behind it.' }, // r12-toys2
   { id: 'hoopsnake', name: 'Hoop Snake', title: 'The Hoop Snake, rolling', rarity: 'uncommon', weight: 10, gimmick: 'spin', verb: 'spin the hoop',
     blurb: 'Bites its own tail and rolls. The hoop spins on a brass pin. Jump through it, the old-timers say.' },
   { id: 'hound', name: 'Axehandle Hound', title: 'The Axehandle Hound, at the woodpile', rarity: 'uncommon', weight: 10, gimmick: 'wag', verb: 'wag its tail',
@@ -45,7 +45,7 @@ export const CRITTERS: Critter[] = [
   { id: 'nessie', name: 'Nessie', title: 'Nessie of Lac des Brumes', rarity: 'rare', weight: 5, gimmick: 'nod', verb: 'bob her neck',
     blurb: 'Humps, flippers and that neck, up out of a ripple of the misty lake. The neck bobs.' },
   { id: 'hidebehind', name: 'Hidebehind', title: 'THE HIDEBEHIND (secret chase figure)', rarity: 'secret', weight: 2, gimmick: 'peek', verb: 'make it hide',
-    blurb: 'Glow-in-the-dark vinyl. One in fifty. Look straight at it and it is behind the spruce.' },
+    blurb: 'Glow-in-the-dark vinyl. One in fifty. Leans out round its spruce; look straight at it and it is gone.' }, // r12-toys2
 ];
 
 export const PRICE2 = 7;
@@ -104,8 +104,8 @@ interface Gim {
 const gims = new Set<Gim>();
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _q = new THREE.Quaternion(), _qi = new THREE.Quaternion();
 const _c = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
-// the Hidebehind's slide, in the figure's frame: back behind the trunk (toy +X +Y, glTF +X -Z), about 11 mm
-const PEEK = new THREE.Vector3(0.75, 0, -0.66).normalize().multiplyScalar(0.0105);
+// the Hidebehind's slide, in the figure's frame: sideways behind its fat trunk (toy +X, a little +Y; glTF +X -Z), 21 mm
+const PEEK = new THREE.Vector3(1, 0, -0.13).normalize().multiplyScalar(0.021); // r12-toys2: the brick-bodied one (its skull is wider)
 let gameRef: Game | null = null;
 
 /** a critter figure: the body, and the gimmick's part on its pivot (the mov node's origin) */
