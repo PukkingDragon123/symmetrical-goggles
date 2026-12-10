@@ -169,10 +169,10 @@ function hitsStatic(cx: number, cy: number, cz: number, hx: number, hy: number, 
   return what;
 }
 
-interface Pose { x: number; z: number; yaw: number; y: number; tilt: THREE.Quaternion | null; spread: number }
+interface Pose { x: number; z: number; yaw: number; y: number; tilt: THREE.Quaternion | null; spread: number; lift?: number }
 
 /** where a footprint rests: on a deck/floor (flat), else on the terrain (tilted to the slope up to ~12 degrees) */
-function rest(x: number, z: number, yaw: number, hx: number, hz: number, top: number | undefined, flat: boolean, wet = false): Pose | null {
+function rest(x: number, z: number, yaw: number, hx: number, hz: number, top: number | undefined, flat: boolean, wet = false, maxTilt = 0.21): Pose | null {
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const pts: [number, number][] = [[0, 0], [-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]];
   let hi = -1e9, lo = 1e9, onStatic = false;
@@ -191,7 +191,6 @@ function rest(x: number, z: number, yaw: number, hx: number, hz: number, top: nu
   // on the ground: lie along the local slope (the centre on the terrain, no corner buried by more than ~3 cm)
   const n = normalAt(x, z, Math.max(0.4, Math.min(hx, hz)));
   const up = new THREE.Vector3(n[0], n[1], n[2]);
-  const maxTilt = 0.21;
   if (up.angleTo(THREE.Object3D.DEFAULT_UP) > maxTilt) up.lerp(THREE.Object3D.DEFAULT_UP, 1 - maxTilt / up.angleTo(THREE.Object3D.DEFAULT_UP)).normalize();
   const tilt = new THREE.Quaternion().setFromUnitVectors(THREE.Object3D.DEFAULT_UP, up);
   const hc = hs[0];
@@ -202,7 +201,7 @@ function rest(x: number, z: number, yaw: number, hx: number, hz: number, top: nu
     const pred = hc - (up.x * dx + up.z * dz) / up.y;
     lift = Math.max(lift, hs[i] - pred - 0.03);
   }
-  return { x, z, yaw, y: hc + lift, tilt, spread: hi - lo };
+  return { x, z, yaw, y: hc + lift, tilt, spread: hi - lo, lift };
 }
 
 /** what the eye sees under a footprint (the site's own meshes: decks without colliders, stumps and fire rings drawn
@@ -299,14 +298,18 @@ async function build(g: G, L: Live): Promise<void> {
       const dr = doorSpots(g);
       const trunks: { x: number; z: number; r: number }[] = g.forest?.trunkColliders ? g.forest.trunkColliders(x0, z0, 6) : [];
       const solids: { x: number; z: number; r: number }[] = g.ground?.solids ? g.ground.solids(x0, z0, 6) : [];
+      // a prop on ground too steep for it floats on its downhill side: try the next spot, keep the least bad one
+      let best: { pose: Pose; moved: number; lift: number } | null = null;
+      const lk = it.look ? [f.x + it.look[0] * cos + it.look[1] * sin, f.z - it.look[0] * sin + it.look[1] * cos] : null;
       for (const [dx, dz] of tries) {
         let x = x0 + dx, z = z0 + dz;
+        const yaw = lk ? Math.atan2(lk[0] - x, lk[1] - z) : yaw0; // look: still faces the fire after a step aside
         if (it.wall) {
-          const w = toWall(x, z, yaw0, heightAt(x, z), hy * 2, -(ob.min.z), it.wall);
+          const w = toWall(x, z, yaw, heightAt(x, z), hy * 2, -(ob.min.z), it.wall);
           if (!w) { note = note || 'no wall'; continue; }
           [x, z] = w;
         }
-        const fp = { cx: x + offx * Math.cos(yaw0) + offz * Math.sin(yaw0), cz: z - offx * Math.sin(yaw0) + offz * Math.cos(yaw0), hx, hz, yaw: yaw0 };
+        const fp = { cx: x + offx * Math.cos(yaw) + offz * Math.sin(yaw), cz: z - offx * Math.sin(yaw) + offz * Math.cos(yaw), hx, hz, yaw };
         let why = '';
         const rd = roadInfo(fp.cx, fp.cz);
         if (!it.road && rd.road >= 0 && rd.d < rd.w + ROAD_PAD + Math.min(hx, hz)) why = 'road';
@@ -315,18 +318,23 @@ async function build(g: G, L: Live): Promise<void> {
         if (!why && solids.some((t) => circleHitsObb(t.x, t.z, t.r * 0.8, fp))) why = 'rock';
         if (!why) for (const p of L.items) if (!(it.on !== undefined) && obbOverlap(fp, p) && !(c.items.indexOf(p.item) === it.under)) { why = 'prop ' + p.item.id; break; }
         if (why) { if (!note) note = why; continue; }
-        const ps = rest(fp.cx, fp.cz, yaw0, hx, hz, it.top ?? (c.top !== undefined ? f.y + c.top : undefined), !!it.flat, !!it.wet);
+        const ps = rest(fp.cx, fp.cz, yaw, hx, hz, it.top ?? (c.top !== undefined ? f.y + c.top : undefined), !!it.flat, !!it.wet, it.tilt);
         if (!ps) { note = note || 'wall/water'; continue; }
-        const vis = visualRest(ctx, fp.cx, fp.cz, yaw0, hx, hz, ps.y, ps.y + hy * 2);
+        const vis = visualRest(ctx, fp.cx, fp.cz, yaw, hx, hz, ps.y, ps.y + hy * 2);
         if (vis === Infinity) { note = note || 'in site mesh'; continue; }
         if (vis > ps.y && !ps.tilt) ps.y = vis; // a deck's boards sit a little above its collider
-        if (ps.spread > (ps.tilt ? Math.max(0.35, Math.max(hx, hz) * 0.5) : 0.1) && !it.stay) { note = note || 'uneven'; continue; }
-        const wall = it.stay ? '' : hitsStatic(fp.cx, ps.y + 0.08 + hy, fp.cz, hx * 0.92, Math.max(0.02, hy - 0.04), hz * 0.92, yaw0);
+        if (ps.spread > (ps.tilt ? Math.max(0.35, Math.max(hx, hz) * 0.5, it.tilt ? Math.tan(it.tilt) * 1.6 * Math.max(hx, hz) + 0.1 : 0) : 0.1) && !it.stay) { note = note || 'uneven'; continue; }
+        const wall = it.stay ? '' : hitsStatic(fp.cx, ps.y + 0.08 + hy, fp.cz, hx * 0.92, Math.max(0.02, hy - 0.04), hz * 0.92, yaw);
         if (wall) { note = note || 'in ' + wall; continue; }
+        if ((ps.lift ?? 0) > 0.06 && !it.stay) {
+          if (!best || ps.lift! < best.lift) best = { pose: { ...ps, x, z }, moved: Math.hypot(dx, dz), lift: ps.lift! };
+          note = note || 'steep'; continue;
+        }
         pose = { ...ps, x, z };
         moved = Math.hypot(dx, dz);
         break;
       }
+      if (!pose && best && best.lift < 0.2) { pose = best.pose; moved = best.moved; }
       if (!pose) { console.info('[imports] no room for', it.id, 'in', c.name, `(${note})`); continue; }
     }
     // pose -> object: origin at the bottom centre; yaw, then the slope tilt, then the item's own lean

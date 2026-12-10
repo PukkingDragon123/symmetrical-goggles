@@ -318,6 +318,66 @@
    "author": "Impallari Type",
    "licence": "SIL OFL 1.1",
    "used": "r12 snacks (snack_2k atlas)"
+  },
+  "px_jacquard24": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jacquard24/Jacquard24-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_jacquard12": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jacquard12/Jacquard12-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_bastarda9": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jacquardabastarda9/JacquardaBastarda9-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_jersey25": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey25/Jersey25-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_jersey15": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey15/Jersey15-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_jersey10": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey10/Jersey10-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_micro5": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/micro5/Micro5-Regular.ttf",
+   "author": "Sarah Cadigan-Fried (Soft Type)",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_silkscreen": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Regular.ttf",
+   "author": "Jason Kottke",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_dotgothic16": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/dotgothic16/DotGothic16-Regular.ttf",
+   "author": "Fontworks Inc.",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+  },
+  "px_pixelify": {
+   "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf",
+   "author": "Stefie Justprince",
+   "licence": "SIL OFL 1.1",
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
   }
  },
  "images": {

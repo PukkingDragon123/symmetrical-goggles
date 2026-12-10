@@ -1,18 +1,17 @@
-# r12-snacks: the snack-aisle print engine, on top of pk.Canvas. Snack packaging is the loud end of the store:
-# kerned vector type in real OFL faces (HarfBuzz shaping through Pillow's raqm layout), stacked outlines and
-# extruded 3D letters, arched and bulged logos, sunburst rays, Ben-Day halftones, gradients, clipped layers, photo
-# cut-outs and one-ink line art from real public-domain plates (hand-tinted the way a printer would), sticker
-# borders, foil and film. Never pixel type: everything here is smooth, antialiased, kerned.
+# r12-snacks: the snack-aisle print engine, on top of pk.Canvas: clipping, pictures (place / plate: one-ink line art
+# from real public-domain plates), crimps, ink-jet codes, small pictograms. UPDATE 1: the snack designs no longer use
+# the vector type, rays, halftones, bursts or gradients defined here (they set every word in pixel type with
+# pxtype.py and print with handmade.py); those helpers stay for reference only.
 #
-#   from snackkit import SC, T, para, rays, halftone, grad, ...
-#   c = SC(w_mm, h_mm, dpm, bg, sub, seed)   # a pk.Canvas with clip() and the helpers below as methods too
+#   from snackkit import SC, place, plate, src_img, sub_img, crimp_overlay, jet, mobius, ...
+#   c = SC(w_mm, h_mm, dpm, bg, sub, seed)   # a pk.Canvas with clip()
 import math, os, io
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops, ImageOps
 import pk
 from pk import Canvas, hexc, mix, fetch, SOURCES
 
-pk.PIXEL = False  # r12-snacks: the snack atlas is set in vector type only (art direction v7: no pixel fonts)
+pk.PIXEL = False  # pk's own text path stays vector; the snack type is pxtype.py's (whole texels)
 
 # ------------------------------------------------------------------------------------------------ fonts
 AX = {'w': 'Weight', 's': 'Softness', 'o': 'Optical Size', 'd': 'Width', 'k': 'Wonky'}

@@ -19,6 +19,7 @@ import type { Block } from '../../ui/paper';
 import { part } from '../../places/tourist/assets';
 import { set } from '../stories/kit';
 import { RARITY_LABEL, type Rarity } from './series';
+import { albumBlocks, albumCounts, preloadAlbum } from './album'; // r12-toys2: the collector's album
 
 // ---------------------------------------------------------------------------------------------- the series
 export type Gimmick = 'nod' | 'rock' | 'swing' | 'swivel' | 'wag' | 'pop' | 'spin' | 'orbit' | 'peek';
@@ -48,6 +49,9 @@ export const CRITTERS: Critter[] = [
 ];
 
 export const PRICE2 = 7;
+/** r12-toys2: the complete-set prize (the mail-in card) and the album sheet (tools/blender/toys/critters/album_sheet.py) */
+export const PRIZE2 = 25;
+const ALBUM2 = 'assets/textures/toys/album_s2.png';
 const LS = 'bushed.critters.v1';
 const FLAG = 'critter:';
 
@@ -279,6 +283,7 @@ export class CritterShop {
   /** cc: critters.glb; at / ry: where the stand goes in parent (store-local) */
   constructor(private g: Game, parent: THREE.Object3D, private cc: THREE.Object3D, at: THREE.Vector3, ry: number) {
     gameRef = g;
+    preloadAlbum(ALBUM2);
     const stand = new THREE.Group();
     stand.name = 'critters_stand';
     stand.position.copy(at);
@@ -329,7 +334,7 @@ export class CritterShop {
     }
     // ---- the header card reads the checklist
     const card = stand.getObjectByName('toy2_card');
-    if (card) registerInteractable(card, { kind: 'custom', reach: 2.6, label: () => 'Read: FEARSOME CRITTERS checklist', use: () => this.g.readPaper(this.checklist(), 910) });
+    if (card) registerInteractable(card, { kind: 'custom', reach: 2.6, label: () => { const c = albumCounts(CRITTERS, critterCollection(this.g)); return `Read: FEARSOME CRITTERS album (${c.owned} of ${c.total})`; }, use: () => this.g.readPaper(this.checklist(), 910) });
   }
 
   private restock(): void {
@@ -464,8 +469,13 @@ export class CritterShop {
         else if (rare) g.sound('gumberoo_boing', camPos, 0.3, 1.5);
         else g.sound('bottle_set', camPos, 0.5);
         const have = critterCollection(g);
-        if (CRITTERS.every((c) => (have[c.id] ?? 0) > 0) && set(g, 'critters_complete')) {
-          setTimeout(() => floatText.toast('<b>The full set.</b> All ten FEARSOME CRITTERS, the Hidebehind too. Nobody will believe you.', 'book', 5), 2600);
+        const cnt = albumCounts(CRITTERS, have);
+        if (cnt.owned === cnt.total && set(g, 'critters_complete')) {
+          // r12-toys2: the complete-set prize: the mail-in card pays out (once)
+          g.inv.money += PRIZE2;
+          setTimeout(() => floatText.toast(`<b>The full set.</b> All ten FEARSOME CRITTERS, the Hidebehind too. The mail-in card pays <b>$${PRIZE2}</b>.`, 'book', 6), 2600);
+        } else if (n === 1) {
+          setTimeout(() => floatText.toast(`Album: <b>${cnt.owned} of ${cnt.total}</b>${cnt.spares ? ` · ${cnt.spares} spare${cnt.spares === 1 ? '' : 's'}` : ''}`, 'card', 3), 2200);
         }
       });
       if (t >= 3.3 && !done) { done = true; this.finish(rig, fig, pick, camPos, camQ, step); }
@@ -499,22 +509,15 @@ export class CritterShop {
     this.opening = false;
   }
 
+  /** r12-toys2: the collector's album page (./album.ts): owned vs silhouettes, doubles, progress, the prize */
   private checklist(): Block[] {
-    const have = critterCollection(this.g);
-    const tot = CRITTERS.reduce((s, x) => s + x.weight, 0);
-    const owned = CRITTERS.filter((b) => (have[b.id] ?? 0) > 0).length;
-    return [
-      { t: 'h', text: 'FEARSOME CRITTERS', hand: 'type' },
-      { t: 'small', text: `BUSHED BOBBLERS series 2 · the cryptids of Kettle Lake · $${PRICE2} a box · you have ${owned} of ${CRITTERS.length}`, hand: 'type' },
-      { t: 'line' },
-      ...CRITTERS.map((b, i): Block => {
-        const n = have[b.id] ?? 0;
-        const name = b.rarity === 'secret' && !n ? '? ? ?  (secret chase figure, glows in the dark)' : b.title;
-        return { t: 'p', text: `${n ? '✓' : '☐'}  ${String(i + 1).padStart(2, '0')}  ${name}  ·  ${RARITY_LABEL[b.rarity]}, 1 in ${Math.round(tot / b.weight)}${n > 1 ? `  ·  ×${n}` : ''}`, hand: 'type' };
-      }),
-      { t: 'gap', h: 8 },
-      { t: 'small', text: 'Each one does something: flick it. Hand-painted vinyl on a lacquered plinth, about 10 cm. Small parts: not for children under 3.', hand: 'type' },
-    ];
+    return albumBlocks({
+      title: 'FEARSOME CRITTERS',
+      sub: `BUSHED BOBBLERS series 2 · the cryptids of Kettle Lake · $${PRICE2} a box`,
+      entries: CRITTERS, have: critterCollection(this.g), sheet: ALBUM2,
+      prize: { text: `the mail-in card pays $${PRIZE2}.`, paid: this.g.flags.has('critters_complete') },
+      foot: 'Each one does something: flick it. Small parts: not for children under 3.',
+    });
   }
 }
 

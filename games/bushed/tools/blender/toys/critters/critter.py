@@ -224,6 +224,90 @@ def wrap_front(objs, target, lift=0.3):
         tk.set_verts(o, V)
 
 
+def brick_body(G, group, s=1.0, torso='hide', legs='hide2', arm='hide', hand='hide2', pose=None, sit=False, legs_on=True,
+               x0=0.0, y0=0.0, shx=None):
+    """r12-toys2 (the owner: "no belly, more lego body"): a toy-brick figure's body standing on z = G (the same
+    generic minifigure build as series 1, tools/blender/toys/bobblers/bobble.py): two blocky legs with the feet moulded
+    on, a straight hip block, a flat-fronted trapezoid torso, round-ish arms bent at the elbow, C-grip hands. No studs,
+    no logos. torso / legs / arm / hand: regions (a name, or (name, rules)); pose: {side: (elbow, wrist)} relative to the
+    shoulder, a side left out gets no arm (a gimmick arm built by the caller); sit: the legs out in front (sitting on a
+    ledge at G + the leg's length); legs_on False: no legs (in a hole). Returns dict(neck, T0, T1, TW0, TW1, TD, hands,
+    shoulders)."""
+    LEG_H, HIP_H = 11.0 * s, 2.6 * s
+    TW0, TW1, TD = 15.6 * s, 11.6 * s, 8.0 * s
+    T0 = G + LEG_H + HIP_H
+    T1 = G + 25.4 * s
+    neck = G + 27.0 * s
+
+    def blk(name, rings, region, tris, n=12):
+        return loftp(name, rings, up=(0, -1, 0), n=n, tris=tris, region=region, cap0='flat', cap1='flat')
+    tr = [R((x0, y0, T0), TW0, TD / 2, e=8.0), R((x0, y0, T0 + 0.5 * s), TW0 - 0.1, TD / 2, e=8.0),
+          R((x0, y0, T1 - 0.6 * s), TW1 + 0.15, TD / 2, e=8.0), R((x0, y0, T1), TW1, TD / 2 - 0.1, e=7.0)]
+    add(group, *blk('torso', tr, torso, 104, n=16))
+    add(group, *blk('neckstub', [R((x0, y0, T1 - 0.2), 5.0 * s, 2.5 * s, e=2.2), R((x0, y0, neck), 4.6 * s, 2.3 * s, e=2.2)], arm, 24, n=10))
+    add(group, *blk('hips', [R((x0, y0, G + LEG_H - 0.4), TW0 - 0.4, TD / 2 - 0.4, e=8.0), R((x0, y0, T0 + 0.2), TW0 - 0.4, TD / 2 - 0.4, e=8.0)], legs, 36))
+    if legs_on:
+        lw, ld = TW0 / 2 - 0.5, TD - 1.4
+        for sx in (1, -1):
+            x = x0 + sx * (TW0 / 4 + 0.05)
+            if not sit:
+                lg = blk(f'leg{sx}', [R((x, y0, G + 1.6 * s), lw, ld / 2, e=8.0), R((x, y0, G + LEG_H - 0.8 * s), lw, ld / 2, e=8.0),
+                                      R((x, y0, G + LEG_H), lw - 0.3, ld / 2 - 0.3, e=6.0)], legs, 40)
+                ft = box(f'lfoot{sx}', (lw, 8.6 * s, 2.4 * s), (x, y0 + ld / 2 - 4.3 * s, G + 1.2 * s), bevel=0.6, region=hand)
+            else:  # sitting: the thighs straight out in front at hip height, the shins hanging down to G
+                hz = G + LEG_H - 3.2 * s
+                lg = loftp(f'leg{sx}', [R((x, y0 + ld / 2 - 0.4, hz), lw, 3.0 * s, e=8.0), R((x, y0 - ld / 2 - 2.6 * s, hz), lw, 3.0 * s, e=8.0)],
+                           up=(0, 0, 1), n=12, tris=30, region=legs, cap0='flat', cap1='flat')
+                ys = y0 - ld / 2 + 0.2 * s   # the knee: the shin's front flush with the thigh's
+                sh_ = blk(f'shin{sx}', [R((x, ys, G + 2.0 * s), lw, 3.0 * s, e=8.0), R((x, ys, hz + 1.0 * s), lw, 3.0 * s, e=8.0)], legs, 30)
+                add(group, *sh_)
+                ft = box(f'lfoot{sx}', (lw, 7.8 * s, 2.4 * s), (x, ys - 1.6 * s, G + 1.2 * s), bevel=0.6, region=hand)
+            add(group, *lg)
+            add(group, *ft)
+    SHX = TW1 / 2 + 1.9 * s if shx is None else shx
+    hands, shoulders = {}, {}
+    for sx in (1, -1):
+        S = np.array((x0 + sx * SHX, y0 + 0.2 * s, T1 - 2.2 * s))
+        shoulders[sx] = S
+        if not pose or sx not in pose:
+            continue
+        e, w = (np.array(v) for v in pose[sx])
+        E, W = S + e * s, S + w * s
+        hands[sx] = brick_arm(group, f'arm{sx}', S, E, W, s, arm, hand)
+    return dict(neck=neck, T0=T0, T1=T1, TW0=TW0, TW1=TW1, TD=TD, hands=hands, shoulders=shoulders)
+
+
+def brick_arm(group, name, S, E, W, s, arm, hand, hr=2.1):
+    """one toy-figure arm (shoulder S, elbow E, wrist W) with its C-grip hand (the bore across the forearm); returns the
+    hand's centre"""
+    S, E, W = (np.asarray(v, float) for v in (S, E, W))
+    a = tubep(name, [tuple(S + np.array((0, 0, 1.2 * s))), tuple(S), tuple(E), tuple(W)], [2.2 * s, 2.2 * s, 2.1 * s, 1.9 * s],
+              n=8, tris=44, region=arm, cap0='round', cap1='flat', squash=0.9)
+    d = (W - E) / np.linalg.norm(W - E)
+    g_ = np.cross(d, (1.0, 0.0, 0.0))
+    g_ = g_ / max(np.linalg.norm(g_), 1e-6)
+    Hc = W + d * 1.7 * s
+    hd = tubep(name + '_h', [tuple(Hc - g_ * 1.1 * s), tuple(Hc + g_ * 1.1 * s)], hr * s, n=8, tris=24, region=hand, cap0='flat', cap1='flat')
+    wr = tubep(name + '_w', [tuple(W - d * 0.6), tuple(W + d * 1.0 * s)], 1.1 * s, n=6, tris=12, region=hand, cap0='flat', cap1='flat')
+    add(group, tk.join([a[0], hd[0], wr[0]], name), [a[1], hd[1], wr[1]])
+    return Hc
+
+
+def shift_since(group, i0, d):
+    """move every part added to `group` since index i0 by d"""
+    for lo, his in group[i0:]:
+        tk.move(lo, d)
+        for h in his:
+            tk.move(h, d)
+
+
+BRICK_POSE = {  # (elbow, wrist) relative to the shoulder, as series 1
+    'down': {1: ((1.2, -0.4, -6.4), (1.0, -4.6, -9.6)), -1: ((-1.2, -0.4, -6.4), (-1.0, -4.6, -9.6))},
+    'front': {1: ((1.0, -0.6, -6.0), (-0.6, -6.4, -7.6)), -1: ((-1.0, -0.6, -6.0), (0.6, -6.4, -7.6))},
+    'up': {1: ((2.6, -0.6, 4.0), (2.2, -1.6, 9.6)), -1: ((-2.6, -0.6, 4.0), (-2.2, -1.6, 9.6))},
+}
+
+
 def interp_ring(rings, y, key):
     ys = [r['c'][1] for r in rings]
     order = np.argsort(ys)

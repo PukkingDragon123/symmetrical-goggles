@@ -15,6 +15,9 @@ import type { Block } from '../../ui/paper';
 import { part } from '../../places/tourist/assets';
 import { SERIES, PRICE, RARITY_LABEL, collection, record, draw, type Bobbler } from './series';
 import { has, set } from '../stories/kit';
+import { albumBlocks, albumCounts, preloadAlbum } from './album'; // r12-toys2: the collector's album (both series)
+
+const ALBUM1 = 'assets/textures/toys/album_s1.png'; // r12-toys2 (tools/blender/toys/critters/album_sheet.py)
 
 // ---------------------------------------------------------------------------------------------- the spring heads
 interface Bob { head: THREE.Object3D; ax: number; az: number; vx: number; vz: number; y: number; vy: number; p: THREE.Vector3; v: THREE.Vector3; q: THREE.Quaternion; fresh: boolean }
@@ -101,6 +104,7 @@ export class BobbleShop {
   private opening = false;
 
   constructor(private g: Game, private annex: THREE.Object3D, sp: Record<string, THREE.Object3D>, private bb: THREE.Object3D) {
+    preloadAlbum(ALBUM1); // r12-toys2
     // ---- a dozen sealed boxes in two rows of three, two high, on the counter
     const disp = sp.blindbox_display;
     const base = disp ? disp.position.clone() : new THREE.Vector3(2.74, 1.23, 1.35);
@@ -150,7 +154,7 @@ export class BobbleShop {
       card.position.copy(base).add(new THREE.Vector3(-0.1, 0, 0.31));
       card.rotation.y = -Math.PI / 2 - 0.3;
       annex.add(card);
-      registerInteractable(card, { kind: 'custom', reach: 2.2, label: () => 'Read: BUSHED BOBBLERS checklist', use: () => this.g.readPaper(this.checklist(), 909) });
+      registerInteractable(card, { kind: 'custom', reach: 2.2, label: () => { const c = albumCounts(SERIES, collection(this.g)); return `Read: BUSHED BOBBLERS album (${c.owned} of ${c.total})`; }, use: () => this.g.readPaper(this.checklist(), 909) });
     }
     // ---- the checklist card
     for (const n of ['blindbox_card', 'label_bobble']) {
@@ -159,7 +163,7 @@ export class BobbleShop {
       const h = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.16, 0.2), new THREE.MeshBasicMaterial({ visible: false }));
       h.position.copy(s.position).add(new THREE.Vector3(0, 0.06, 0));
       annex.add(h);
-      registerInteractable(h, { kind: 'custom', reach: 2.2, label: () => 'Read: BUSHED BOBBLERS checklist', use: () => this.g.readPaper(this.checklist(), 909) });
+      registerInteractable(h, { kind: 'custom', reach: 2.2, label: () => { const c = albumCounts(SERIES, collection(this.g)); return `Read: BUSHED BOBBLERS album (${c.owned} of ${c.total})`; }, use: () => this.g.readPaper(this.checklist(), 909) });
     }
   }
 
@@ -342,22 +346,15 @@ export class BobbleShop {
     this.opening = false;
   }
 
+  /** r12-toys2: the collector's album page (./album.ts), the same page as series 2's */
   private checklist(): Block[] {
-    const have = collection(this.g);
-    const odds = (b: Bobbler) => { const tot = SERIES.reduce((s, x) => s + x.weight, 0); return `1 in ${Math.round(tot / b.weight)}`; };
-    const owned = SERIES.filter((b) => (have[b.id] ?? 0) > 0).length;
-    return [
-      { t: 'h', text: 'BUSHED BOBBLERS', hand: 'type' },
-      { t: 'small', text: `Series 1 · Série 1 · Kettle Lake · $${PRICE} a box · you have ${owned} of ${SERIES.length}`, hand: 'type' },
-      { t: 'line' },
-      ...SERIES.map((b): Block => {
-        const n = have[b.id] ?? 0;
-        const name = b.rarity === 'secret' && !n ? '? ? ?  (secret chase figure)' : b.title;
-        return { t: 'p', text: `${n ? '✓' : '☐'}  ${name}  ·  ${RARITY_LABEL[b.rarity]}, ${odds(b)}${n > 1 ? `  ·  ×${n}` : ''}`, hand: 'type' };
-      }),
-      { t: 'gap', h: 8 },
-      { t: 'small', text: 'Vinyl, hand-painted. Spring-mounted head. Not a toy for children under 3: small parts, big feet.', hand: 'type' },
-    ];
+    return albumBlocks({
+      title: 'BUSHED BOBBLERS',
+      sub: `Series 1 · Série 1 · the folks of Kettle Lake · $${PRICE} a box`,
+      entries: SERIES, have: collection(this.g), sheet: ALBUM1,
+      prize: { text: 'show Gérard: he keeps a full set behind the till.', paid: false },
+      foot: 'Vinyl, hand-painted. Spring-mounted head. Not a toy for children under 3: small parts.',
+    });
   }
 }
 

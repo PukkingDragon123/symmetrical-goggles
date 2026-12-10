@@ -61,7 +61,16 @@ BW, BD, BH = 28.0, 23.0, 6.6      # the base
 Z0 = BH + 1.4                     # the base's top step
 HS = 1.08 if KID else (1.12 if SECRET else 1.0)    # head scale
 BS = 0.86 if KID else (1.12 if SECRET else 1.0)    # body scale
-BELLY = {'gerard': 1.4, 'lucien': 2.4, 'doug': 1.6, 'odile': 0.6}.get(FID, 0.3)
+BELLY = 0.0                       # r12-toys2 (the owner): no bellies at all, a toy-brick minifigure body
+HEADK = 0.64 if KID else 0.76     # r12-toys2: a smaller head (~1.4x the torso's width): the head is built at the old size,
+                                  # painted, then scaled about the spring's pivot NP at export (the paint rides along)
+LEG_H = 11.0 * BS                 # the legs (feet included) up to the hips
+HIP_H = 2.6 * BS                  # the hip block
+T0 = Z0 + LEG_H + HIP_H           # the torso's bottom edge
+T1 = Z0 + 25.4 * BS               # the torso's top edge (the shoulders)
+TW0, TW1, TD = 15.6 * BS, 11.6 * BS, 8.0 * BS   # the torso: bottom width, top width, depth (a flat-fronted trapezoid)
+if SECRET:
+    TW0, TW1, TD = 17.6, 13.4, 9.0
 NECK = Z0 + 27.0 * BS             # top of the torso's neck stub
 NP = (0.0, 0.4, NECK + 2.6)       # the spring's pivot: the head node's origin
 HC = NP[2] + 15.6 * HS            # head centre
@@ -121,13 +130,22 @@ b1, b1h = box('base_top', (BW - 3.0, BD - 3.0, 1.6), (0, 0.4, BH + 0.7), bevel=0
 add(BASE, tk.join([b0, b1], 'base'), [b0h, b1h])
 
 # ------------------------------------------------------------------ the body
+def tube(name, pts, r, n=6, region='prop', tris=None, cap0='round', cap1='round'):
+    hi = tk.tube(name + '_hi', pts, r, n=n * 2, cap0=cap0, cap1=cap1)
+    tk.set_region(hi, region)
+    lo = tk.tube(name, pts, r, n=n, cap0=cap0, cap1=cap1)
+    if tris:
+        tk.decimate(lo, tris)
+    return lo, hi
+
+
 LOW = 'legs'  # trousers / skirt region
 sh_kind = (LOOK.get('shirt') or {}).get('kind', 'tee')
 outer = (LOOK.get('outer') or {}).get('kind', 'none') if not SECRET else 'none'
 OPEN = (LOOK.get('outer') or {}).get('open', True)
 SLEEVE = 'outer' if outer in ('cardigan', 'mackinaw', 'parka') else 'shirt'
 ROLLED = (LOOK.get('shirt') or {}).get('sleeve') == 'rolled' and SLEEVE == 'shirt'
-WAIST = Z0 + 12.0 * BS
+WAIST = T0                        # r12-toys2: the torso's bottom edge (the hips and legs are their own blocks)
 APRON = FID in ('lucien', 'gerard', 'odile')
 
 
@@ -160,70 +178,74 @@ def tregion():
 
 
 belly = BELLY
-TR = [
-    ring(Z0 + 9.0 * BS, 13.0 * BS, 4.4, 4.2, 2.8, cy=0.0),
-    ring(Z0 + 12.0 * BS, 14.0 * BS + belly, 5.0 + belly * 0.9, 4.4, 2.8, cy=-0.1),
-    ring(Z0 + 16.0 * BS, 14.6 * BS + belly * 1.2, 5.4 + belly * 1.2, 4.6, 2.8, cy=-0.2),
-    ring(Z0 + 20.5 * BS, 15.6 * BS + belly * 0.6, 5.0 + belly * 0.5, 4.6, 3.0),
-    ring(Z0 + 24.0 * BS, 16.4 * BS, 4.4, 4.4, 3.2, cy=0.2),
-    ring(Z0 + 25.8 * BS, 11.0 * BS, 3.4, 3.4, 2.6, cy=0.3),
-    ring(NECK, 6.0, 2.8, 2.8, 2.2, cy=0.4),
-]
-if SECRET:  # the Sasquatch: a barrel chest, a hunch
-    TR = [ring(Z0 + 9.0, 15.0, 5.0, 5.0, 2.6), ring(Z0 + 14.0, 17.5, 6.2, 5.6, 2.6), ring(Z0 + 20.0, 19.5, 6.6, 6.2, 2.8),
-          ring(Z0 + 24.5, 20.5, 5.6, 6.6, 3.0, cy=0.6), ring(Z0 + 27.0, 13.0, 4.0, 4.8, 2.6, cy=0.8), ring(NECK, 7.0, 3.2, 3.2, 2.2, cy=0.6)]
+# r12-toys2: a toy-brick minifigure body (the owner: "no belly, more lego body"): a flat-fronted trapezoid torso, a
+# straight hip block, two blocky legs with the feet moulded on, round-ish arms bent at the elbow, C-grip hands.
+# Generic toy-figure proportions; no studs, no logos.
 treg = tregion()
-t_lo, t_hi = stack('torso', TR, n=16, tris=240, region=treg, hi=2, cap0='round', cap1='round')
+TR = [ring(T0, TW0, TD / 2, TD / 2, 8.0), ring(T0 + 0.5, TW0 - 0.1, TD / 2, TD / 2, 8.0),
+      ring(T1 - 0.6, TW1 + 0.15, TD / 2, TD / 2, 8.0), ring(T1, TW1, TD / 2 - 0.1, TD / 2 - 0.1, 7.0)]
+t_lo, t_hi = stack('torso', TR, n=16, tris=104, region=treg, hi=2, cap0='flat', cap1='flat')
 add(BODY, t_lo, t_hi)
-
-# legs: two chunky trouser legs into boots
+nk_lo, nk_hi = stack('neck', [ring(T1 - 0.2, 5.0 * BS, 2.5 * BS, 2.5 * BS, 2.2), ring(NECK, 4.6 * BS, 2.3 * BS, 2.3 * BS, 2.2)], n=10, tris=30,
+                     region='fur' if SECRET else 'skin', hi=2, cap0='flat', cap1='flat')
+add(BODY, nk_lo, nk_hi)
+# the hip block: straight, the full width of the torso's foot
+hip_reg = 'fur' if SECRET else 'legs'
+hp_lo, hp_hi = stack('hips', [ring(Z0 + LEG_H - 0.4, TW0 - 0.4, TD / 2 - 0.4, TD / 2 - 0.4, 8.0), ring(T0 + 0.2, TW0 - 0.4, TD / 2 - 0.4, TD / 2 - 0.4, 8.0)],
+                     n=12, tris=36, region=hip_reg, hi=2, cap0='flat', cap1='flat')
+add(BODY, hp_lo, hp_hi)
+boot = (LOOK.get('feet') or {}).get('kind', 'shoe')
+BOOT_H = (5.2 if boot in ('hiker', 'logger', 'work') else 2.6) * BS
 for sx in (1, -1):
-    x = sx * 3.4 * BS
-    lg, lgh = spine(f'leg{sx}', [(x, 0.0, Z0 + 2.4), (x * 1.02, -0.2, Z0 + 6.0 * BS), (x * 1.05, 0.0, Z0 + 10.5 * BS)],
-                    [5.0 * BS, 5.4 * BS, 6.2 * BS], [2.6 * BS, 2.8 * BS, 3.2 * BS], e=2.7, n=10, up=(0, -1, 0), tris=44,
-                    region='fur' if SECRET else 'legs', cap0='flat', cap1='round')
-    add(BODY, lg, lgh)
-    if SECRET:  # big flat Sasquatch feet, toes carved
-        ft, fth = box(f'foot{sx}', (7.2, 10.8, 3.0), (x * 1.08, -1.6, Z0 + 1.5), bevel=1.1, region=('skin2', [('fur', lambda C, N: C[:, 2] > Z0 + 2.4)]))
-        add(BODY, ft, fth)
-        for k in range(4):
-            tx = x * 1.08 + (k - 1.5) * 1.7 * sx
-            tt, tth = box(f'toe{sx}{k}', (1.6, 1.9, 1.5), (tx, -7.3 + abs(k - 1.5) * 0.4, Z0 + 0.75), bevel=0.55, region='skin2')
-            add(BODY, tt, tth)
+    x = sx * (TW0 / 4 + 0.05)
+    lw, ld = TW0 / 2 - 0.5, TD - 1.4
+    if SECRET:
+        lreg = 'fur'
     else:
-        boot = (LOOK.get('feet') or {}).get('kind', 'shoe')
-        hgt = 4.2 if boot in ('hiker', 'logger', 'work') else 2.8
-        bt, bth = box(f'boot{sx}', (5.4 * BS, 8.6 * BS, hgt), (x * 1.02, -1.1, Z0 + hgt / 2), bevel=1.2,
-                      region=('boot', [('sole', lambda C, N: C[:, 2] < Z0 + 0.9), ('lace', lambda C, N: (N[:, 2] > 0.5) & (C[:, 1] < -2.4))]))
-        add(BODY, bt, bth)
-        if boot in ('hiker', 'logger', 'work'):  # the boot's shaft round the trouser leg
-            sf, sfh = spine(f'shaft{sx}', [(x, 0.0, Z0 + 2.0), (x, 0.0, Z0 + 5.8)], 6.2 * BS, 3.3 * BS, e=2.6, n=10, up=(0, -1, 0),
-                            tris=30, region=('boot', [('cuff', lambda C, N: C[:, 2] > Z0 + 4.8)]) if FID == 'megan' or boot == 'logger' else 'boot',
-                            cap0='flat', cap1='flat')
-            add(BODY, sf, sfh)
+        rules = [('boot', lambda C, N: C[:, 2] < Z0 + BOOT_H)]
+        if boot in ('hiker', 'logger', 'work') and (FID == 'megan' or boot == 'logger'):
+            rules.append(('cuff', lambda C, N: (C[:, 2] < Z0 + BOOT_H) & (C[:, 2] > Z0 + BOOT_H - 1.0 * BS)))
+        rules.append(('sole', lambda C, N: C[:, 2] < Z0 + 0.8))
+        lreg = ('legs', rules)
+    lg, lgh = stack(f'leg{sx}', [ring(Z0 + 1.6 * BS, lw, ld / 2, ld / 2, 8.0, cx=x), ring(Z0 + 2.2 * BS, lw, ld / 2, ld / 2, 8.0, cx=x),
+                                  ring(Z0 + LEG_H - 0.8, lw, ld / 2, ld / 2, 8.0, cx=x), ring(Z0 + LEG_H, lw - 0.3, ld / 2 - 0.3, ld / 2 - 0.3, 6.0, cx=x)],
+                    n=12, tris=40, region=lreg, hi=2, cap0='flat', cap1='flat')
+    add(BODY, lg, lgh)
+    # the foot moulded on: a block reaching forward of the shin
+    flen = (10.8 if SECRET else 8.6 * BS)
+    freg = 'skin2' if SECRET else ('boot', [('sole', lambda C, N: C[:, 2] < Z0 + 0.8),
+                                             ('lace', lambda C, N: (N[:, 2] > 0.5) & (C[:, 1] < -2.6) if boot in ('hiker', 'logger', 'work') else C[:, 0] > 1e9)])
+    ft, fth = box(f'foot{sx}', (lw + (0.6 if SECRET else 0.0), flen, 2.4 * BS), (x, ld / 2 - flen / 2, Z0 + 1.2 * BS), bevel=0.6, region=freg)
+    add(BODY, ft, fth)
+    if SECRET:  # Sasquatch toes on the big flat feet
+        for k in range(4):
+            tx = x + (k - 1.5) * 1.7 * sx
+            tt, tth = box(f'toe{sx}{k}', (1.6, 1.9, 1.5), (tx, ld / 2 - flen - 0.5 + abs(k - 1.5) * 0.4, Z0 + 0.75), bevel=0.55, region='skin2')
+            add(BODY, tt, tth)
 
-# arms: shoulder -> elbow -> wrist, a chunky mitt of a hand; each figure's pose
-SHX = 8.0 * BS + (1.2 if SECRET else 0)
+# arms: shoulder -> elbow -> wrist, round-ish moulded arms; each figure's pose
+SHX = TW1 / 2 + (1.9 if not SECRET else 2.3)
 POSE = {  # (elbow, wrist) per side (+1 = the figure's left, on +X), relative to the shoulder
-    'default': {1: ((1.6, -0.8, -6.8), (1.0, -2.4, -12.4)), -1: ((-1.6, -0.8, -6.8), (-1.0, -2.4, -12.4))},
-    'hold_r': {1: ((1.6, -0.6, -6.8), (1.0, -2.2, -12.4)), -1: ((-1.8, -0.6, -6.6), (-1.0, -6.4, -10.6))},
-    'clip_l': {1: ((1.8, -0.2, -6.6), (-2.2, -5.4, -8.4)), -1: ((-1.6, -0.8, -6.8), (-1.0, -2.4, -12.4))},
-    'wave': {1: ((1.6, -0.8, -6.8), (1.0, -2.4, -12.4)), -1: ((-4.6, -1.2, 3.6), (-5.6, -2.6, 9.6))},
+    'default': {1: ((1.2, -0.4, -6.4), (1.0, -4.6, -9.6)), -1: ((-1.2, -0.4, -6.4), (-1.0, -4.6, -9.6))},
+    'hold_r': {1: ((1.2, -0.4, -6.4), (1.0, -4.6, -9.6)), -1: ((-1.4, -0.6, -6.4), (-1.0, -6.4, -8.8))},
+    'clip_l': {1: ((1.6, -0.2, -6.4), (-2.2, -5.4, -8.4)), -1: ((-1.2, -0.4, -6.4), (-1.0, -4.6, -9.6))},
+    'wave': {1: ((1.2, -0.4, -6.4), (1.0, -4.6, -9.6)), -1: ((-4.6, -1.2, 3.6), (-5.6, -2.6, 9.6))},
 }
 pose = {'doug': 'hold_r', 'lucien': 'hold_r', 'hollis': 'hold_r', 'esko': 'hold_r', 'megan': 'clip_l', 'jojo': 'wave',
         'bigfoot': 'wave'}.get(FID, 'default')
 HANDS = {}
 glove = (LOOK.get('hands') or {}).get('kind', 'bare') if not SECRET else 'bare'
 for sx in (1, -1):
-    S = np.array((sx * SHX, 0.3, Z0 + 23.6 * BS))
+    S = np.array((sx * SHX, 0.2, T1 - 2.2 * BS))
     e, w = (np.array(v) for v in POSE[pose][sx])
     E, W = S + e * BS, S + w * BS
-    R0, R1, R2 = (4.8, 4.2, 3.6) if not SECRET else (6.6, 5.8, 5.0)
+    R0, R1, R2 = (4.4, 4.2, 3.8) if not SECRET else (5.6, 5.2, 4.8)
     reg = 'fur' if SECRET else SLEEVE
     if ROLLED and not SECRET:  # rolled sleeves: the forearm is skin, a rolled cuff at the elbow
         reg = (SLEEVE, [('skin', lambda C, N, E=E, W=W: ((C - E) @ (W - E) / max(np.dot(W - E, W - E), 1e-6)) > 0.25)])
-    a, ah = spine(f'arm{sx}', [tuple(S), tuple(E), tuple(W)], [R0 * BS, R1 * BS, R2 * BS], [R0 * 0.5 * BS, R1 * 0.5 * BS, R2 * 0.5 * BS],
-                  e=2.5, n=10, up=(0, -1, 0), tris=64, region=reg, cap0='round', cap1='flat')
+    a, ah = spine(f'arm{sx}', [tuple(S + np.array((0, 0, 1.2 * BS))), tuple(S), tuple(E), tuple(W)],
+                  [R0 * BS, R0 * BS, R1 * BS, R2 * BS], [R0 * 0.5 * BS, R0 * 0.5 * BS, R1 * 0.5 * BS, R2 * 0.5 * BS],
+                  e=2.3, n=8, up=(0, -1, 0), tris=44, region=reg, cap0='round', cap1='flat')
     add(BODY, a, ah)
     if ROLLED and not SECRET:
         t = 0.25
@@ -231,14 +253,17 @@ for sx in (1, -1):
         cf, cfh = spine(f'cuff{sx}', [tuple(P_ - (W - E) * 0.05), tuple(P_ + (W - E) * 0.07)], 4.6 * BS, 2.4 * BS, e=2.4, n=10, tris=24,
                         region='shirt', cap0='flat', cap1='flat')
         add(BODY, cf, cfh)
-    # the hand: a chunky mitt, thumb up, the palm turned in
+    # the hand: a C-grip (a short thick ring, its bore across the forearm, as toy-figure hands are)
     d = (W - E) / np.linalg.norm(W - E)
-    Hc = W + d * 2.0 * BS
+    g_ = np.cross(d, (1.0, 0.0, 0.0))
+    g_ = g_ / max(np.linalg.norm(g_), 1e-6)
+    Hc = W + d * 1.7 * BS
     hreg = 'glove' if glove in ('leather', 'knit') else ('skin2' if SECRET else 'skin')
-    hsz = (3.6, 3.4, 4.4) if not SECRET else (5.0, 4.6, 6.0)
-    hd, hdh = box(f'hand{sx}', tuple(v * BS for v in hsz), tuple(Hc), bevel=1.2, region=hreg)
-    th, thh = box(f'thumb{sx}', (1.5 * BS, 1.9 * BS, 2.6 * BS), tuple(Hc + np.array((-sx * 0.6, -2.0, 0.9)) * BS), bevel=0.6, region=hreg)
-    add(BODY, tk.join([hd, th], f'hand{sx}'), [hdh, thh])
+    hr = (2.1 if not SECRET else 2.8) * BS
+    hl = (2.2 if not SECRET else 3.0) * BS
+    hd, hdh = tube(f'hand{sx}', [tuple(Hc - g_ * hl / 2), tuple(Hc + g_ * hl / 2)], hr, n=8, region=hreg, cap0='flat', cap1='flat')
+    wr, wrh = tube(f'wrist{sx}', [tuple(W - d * 0.6), tuple(W + d * 1.0 * BS)], 1.1 * BS, n=6, region=hreg, cap0='flat', cap1='flat')
+    add(BODY, tk.join([hd, wr], f'hand{sx}'), [hdh, wrh])
     HANDS[sx] = Hc
 
 # a collar / hood ruff
@@ -248,10 +273,10 @@ if outer == 'parka':  # the fur ruff of the hood round the back of the neck
     add(BODY, rf, rfh)
 elif outer in ('cardigan', 'mackinaw', 'quiltVest'):  # the open collar: two lapels
     for sx in (1, -1):
-        lp, lph = box(f'lapel{sx}', (3.4 * BS, 1.0, 6.2 * BS), (sx * 3.0 * BS, -3.3 - belly * 0.3, NECK - 4.4 * BS), bevel=0.4,
+        lp, lph = box(f'lapel{sx}', (3.4 * BS, 1.0, 6.2 * BS), (sx * 3.0 * BS, -TD / 2 - 0.35, T1 - 3.6 * BS), bevel=0.4,
                       region='outer')
-        tk.rotate(lp, sx * 14, 'Y', pivot=(sx * 3.0 * BS, -3.3, NECK - 4.4 * BS))
-        tk.rotate(lph, sx * 14, 'Y', pivot=(sx * 3.0 * BS, -3.3, NECK - 4.4 * BS))
+        tk.rotate(lp, sx * 14, 'Y', pivot=(sx * 3.0 * BS, -TD / 2, T1 - 3.6 * BS))
+        tk.rotate(lph, sx * 14, 'Y', pivot=(sx * 3.0 * BS, -TD / 2, T1 - 3.6 * BS))
         add(BODY, lp, lph)
 
 # the apron's skirt over the thighs (the bib is painted on the torso)
@@ -259,23 +284,14 @@ if APRON:
     top = WAIST + 0.6
     bot = Z0 + (2.6 if FID == 'lucien' else 5.0)
     pts = [(-6.4, top), (6.4, top), (7.4, bot), (-7.4, bot)]
-    ap, aph = tk.slab('apron', pts, 1.2, plane='XZ', at=-4.6 - belly * 0.4, bevel=0.35, segs=1), None
-    aph = tk.slab('apron_hi', pts, 1.2, plane='XZ', at=-4.6 - belly * 0.4, bevel=0.35, segs=2)
+    ap, aph = tk.slab('apron', pts, 1.2, plane='XZ', at=-TD / 2 - 0.5, bevel=0.35, segs=1), None
+    aph = tk.slab('apron_hi', pts, 1.2, plane='XZ', at=-TD / 2 - 0.5, bevel=0.35, segs=2)
     tk.set_region(aph, 'apron')
     for o in (ap, aph):
         tk.deform(o, lambda V: V + np.stack([V[:, 0] * 0, 0.02 * V[:, 0] ** 2 - 0.25 * np.clip(top - V[:, 2], 0, 99) * 0.05, V[:, 0] * 0], 1))
     add(BODY, ap, aph)
 
 # ------------------------------------------------------------------ props
-def tube(name, pts, r, n=6, region='prop', tris=None, cap0='round', cap1='round'):
-    hi = tk.tube(name + '_hi', pts, r, n=n * 2, cap0=cap0, cap1=cap1)
-    tk.set_region(hi, region)
-    lo = tk.tube(name, pts, r, n=n, cap0=cap0, cap1=cap1)
-    if tris:
-        tk.decimate(lo, tris)
-    return lo, hi
-
-
 R_ = HANDS.get(-1)
 L_ = HANDS.get(1)
 if FID == 'doug':  # a hatchet, head up, the edge out front
@@ -324,7 +340,7 @@ elif FID == 'esko':  # a jump trap hanging from his fist on a short chain
     add(BODY, plate, plh)
     add(BODY, tk.join(jaws, 'jaws'), jh)
 elif FID == 'odile':  # her reading glasses hanging on their chain on her chest
-    gc = (0, -5.2 - belly * 0.9, NECK - 7.0)
+    gc = (0, -TD / 2 - 0.9, T1 - 5.0 * BS)
     with facet.keeping():
         for sx in (1, -1):
             pts = [(gc[0] + sx * 2.6 + 2.0 * math.cos(a), gc[1] - 0.2, gc[2] + 1.6 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
@@ -332,7 +348,7 @@ elif FID == 'odile':  # her reading glasses hanging on their chain on her chest
             lh = tk.copy(lens, lens.name + '_hi')
             tk.set_region(lh, 'frame')
             add(BODY, lens, lh)
-        chain = [(-3.2, 0.6, NECK - 0.2), (-4.4, -3.0 - belly * 0.3, NECK - 2.6), (-4.6, gc[1] + 0.2, gc[2] + 0.4)]
+        chain = [(-3.2, 0.6, NECK - 0.2), (-4.4, -TD / 2 - 0.3, T1 - 1.6), (-4.6, gc[1] + 0.2, gc[2] + 0.4)]
         c1 = tk.tube('gchain1', chain, 0.3, n=4)
         c2 = tk.tube('gchain2', [(-x, y, z) for x, y, z in chain], 0.3, n=4)
         ch = [tk.copy(c, c.name + '_hi') for c in (c1, c2)]
@@ -671,6 +687,10 @@ F.log('tris', F.tris(), {p.name: tk.tri_count(p.low) for p in F.parts})
 OUT = os.path.join(F.out, F.id)
 
 if '--preview' in ARGS:
+    for p_ in F.parts:  # r12-toys2: preview the head at its exported (smaller) size
+        if p_.name == 'head':
+            for o_ in [p_.low] + list(p_.highs):
+                tk.deform(o_, lambda V: np.array(NP) + (V - np.array(NP)) * HEADK)
     lows = [p.low for p in F.parts]
     highs = [h for p in F.parts for h in p.highs]
     cz = (HC + 6) / 2
@@ -963,7 +983,7 @@ def export_game():
         o = tk.join(objs, f'bb_{FID}_{grp}')
         V = tk.verts(o)
         piv = np.array(NP) if grp == 'head' else np.zeros(3)
-        tk.set_verts(o, (V - piv) * SCALE)
+        tk.set_verts(o, (V - piv) * SCALE * (HEADK if grp == 'head' else 1.0))  # r12-toys2: the smaller head
         o.location = Vector(piv * SCALE)
         o.data.shade_flat()
         nodes[grp] = o

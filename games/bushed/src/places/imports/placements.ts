@@ -12,12 +12,14 @@
 //   y        lifted this much above its support (wall-mounted things)
 //   top      the support rays start this high above the frame (the dock over the lake)
 //   wet      may stand in the shallows (a beached boat)    stay: put it exactly here (no stepping clear)
+//   tilt     lies along a slope this steep (rad, default 0.21): a boat pulled up a bank
+//   look     keeps facing this point (frame x, z) when it has to step aside (chairs round a fire)
 import { SPOTS, heightAt } from '../../world/layout';
 import type * as THREE from 'three';
 
 export interface Item {
   id: string; x: number; z: number; ry?: number; rx?: number; rz?: number; y?: number; s?: number;
-  on?: number; under?: number; wall?: number; top?: number; wet?: boolean; stay?: boolean; flat?: boolean; road?: boolean; fixed?: boolean;
+  on?: number; under?: number; wall?: number; top?: number; wet?: boolean; stay?: boolean; flat?: boolean; road?: boolean; fixed?: boolean; tilt?: number; look?: [number, number];
 }
 export interface Frame { x: number; y: number; z: number; rot: number }
 export interface Cluster {
@@ -56,48 +58,55 @@ const spot = (x: number, z: number, rot = 0) => () => ({ x, y: heightAt(x, z), z
 // the number post at (0.8, 4.6) by the loop road; sites 1 and 7 have a tent at (-0.5, -2.2), site 4 a trailer.
 const F = [1.6, -1.2] as const;
 const chairs = (id = 'camp_chair'): Item[] => [
-  I(id, 2.75, -2.35, face(2.75, -2.35, F[0], F[1])),
-  I(id, 0.45, -0.05, face(0.45, -0.05, F[0], F[1])),
+  I(id, 2.75, -2.35, face(2.75, -2.35, F[0], F[1]), { look: [F[0], F[1]] }),
+  I(id, 0.45, -0.05, face(0.45, -0.05, F[0], F[1]), { look: [F[0], F[1]] }),
 ];
-const grill = (): Item => I('park_grill', 3.7, 1.7, -P2);
+// the pedestal grill at the back left of the pad (the front right falls away to the loop road on most sites)
+const grill = (x = -3.6, z = -2.0): Item => I('park_grill', x, z, P2);
 const camp = (n: number, items: Item[]): Cluster => ({ name: `site${n}`, at: site(`site${n}`), ctx: siteGroup(`site${n}`), r: 6, items });
 
 const campsites: Cluster[] = [
-  camp(1, [...chairs(), grill(), I('camp_oil_lantern', -1.5, 0.55), I('modified_thermos', -0.85, 0.25, 0.6), I('firewood_scan', 3.3, -3.1, 0.4)]),
+  // site 1's right half (its fire ring) is on the bank down to the lake: the chairs look out over it from the level
+  // left half, the grill and the wood stand back there too
+  camp(1, [I('camp_chair', -2.6, -0.9, P2 - 0.3), I('camp_chair', -2.5, -3.4, P2 + 0.25), grill(-4.5, -1.9), I('camp_oil_lantern', -1.5, 0.55), I('modified_thermos', -0.85, 0.25, 0.6), I('firewood_scan', -4.4, -4.3, 0.4)]),
   camp(2, [...chairs(), grill(), I('dome_tent', -0.9, -3.0, 0.25), I('old_lantern_green', -1.4, 0.5), I('foam_cooler', -2.8, -0.9, 0.4), I('plastic_jerrycan', -2.6, 1.7, 1.1)]),
-  camp(3, [...chairs(), grill(), I('tent_green', -0.9, -3.0, -0.2), I('military_stove', -1.4, 0.45), I('skillet', -0.75, 0.3, 2.2), I('cooler_box', -2.9, -0.5, 0.3), I('sleeping_bag', -3.0, -1.7, P2 + 0.1)]),
+  camp(3, [...chairs(), grill(3.3, -3.6), I('tent_green', -0.9, -3.0, -0.2), I('military_stove', -1.4, 0.45), I('skillet', -0.75, 0.3, 2.2), I('cooler_box', -2.9, -0.5, 0.3), I('sleeping_bag', -3.0, -1.7, P2 + 0.1)]),
   camp(4, [...chairs('plastic_monobloc_chair_01'), grill(), I('pastic_torch_6v', -1.3, 0.5, 0.8), I('plastic_crate_02', 0.3, 1.9, 0.2), I('hockey_stick', 2.9, 1.4, 0.7)]),
   camp(5, [...chairs(), grill(), I('hammock', -1.2, -3.3, P2), I('camp_oil_lantern', -1.5, 0.5), I('vintage_binocular', -0.85, 0.3, 0.4)]),
   camp(6, [...chairs(), grill(), I('dome_tent', -0.9, -3.0, -0.15), I('gas_camp_stove', -1.4, 0.45), I('plastic_thermos', -0.8, 0.3), I('cooler_blue', -2.8, -0.7, 0.5)]),
   camp(7, [...chairs(), grill(), I('plastic_container', -2.9, -0.6, 0.3), I('plastic_jerrycan', -2.7, 1.8, -0.4), I('foam_cooler', 3.3, -2.9, -0.6)]),
-  camp(8, [...chairs('plastic_monobloc_chair_01'), grill(), I('tent_green', -0.9, -3.0, 0.3), I('cooler_box', -2.9, -0.6, -0.2), I('camp_oil_lantern', -1.4, 0.5), I('bicycle_red', 3.0, 2.3, 0.5, { rz: 0.13 })]),
+  camp(8, [...chairs('plastic_monobloc_chair_01'), grill(), I('tent_green', -0.9, -3.0, 0.3), I('cooler_box', -2.9, -0.6, -0.2), I('camp_oil_lantern', -1.4, 0.5), I('bicycle_red', 3.7, -4.1, 0.3, { rz: 0.13 })]),
 ];
 
 // the comfort station (6 x 4 at the origin, two doors on its front), the honour-box woodpile behind it, the swings
 const campground: Cluster = {
   name: 'campground', at: site('campground'), ctx: siteGroup('campground'), r: 10, items: [
-    I('garbage_can', -3.55, 1.0, -P2), I('garbage_can', -3.55, 0.15, -P2 + 0.2),
+    I('garbage_can', 3.6, 1.5, -P2), I('garbage_can', 3.6, 0.7, -P2 + 0.2),
     I('firewood_stack', 2.5, -3.9, PI), I('plastic_broom', 2.3, -2.4, PI, { wall: 1.5, rx: -0.2 }),
-    I('picnic_table', -6.0, -5.6, 0.3), I('bench_scan', 3.4, -7.4, face(3.4, -7.4, -1, -7.5)),
+    I('picnic_table', 5.8, 5.0, 0.1), I('bench_scan', 2.3, -5.7, face(2.3, -5.7, -0.6, -7.0)),
   ],
 };
 
 // ---------------------------------------------------------------------------------------------- the lake
 // The launch frame: origin where the ramp meets the water, +Z out over the lake. The dock runs x 3.2..5.2 from
-// z -3 to 15 with a T across x 1.2..5.2 at z 15..17.5, its deck 0.6 m over the water. The shore is z < 0.
+// z -3 to 15 with a T across x 1.2..5.2 at z 15..17.5, its deck 0.6 m over the water. The banks either side of the
+// ramp are steep (1 in 3); the gravel lot (r 8.5 round (6.2, -21.6), level) is up the road on the right.
 const dock: Cluster = {
   name: 'dock', at: site('launch'), ctx: siteGroup('launch'), r: 12, top: 1.6, items: [
-    I('tackle_box', 4.7, 5.6, 0.3), I('bait_bucket', 3.75, 6.2), I('fishing_rod', 4.3, 9.5, 0.06),
+    I('tackle_box', 4.7, 5.6, 0.3, { road: true }), I('bait_bucket', 3.75, 6.2, 0, { road: true }), I('fishing_rod', 4.3, 9.5, 0.06, { road: true }),
     I('plastic_crate_02', 2.2, 16.4, 0.2), I('lifebuoy', 4.4, 16.6, 0.4, { rx: -P2 }),
   ],
 };
+// the boats: a canoe turned over on sawhorses and the rest laid up along the far side of the lot (off the road);
+// the old rowboat pulled up the bank right of the dock, bow up the slope, its stern at the water
 const shore: Cluster = {
-  name: 'shore', at: site('launch'), ctx: siteGroup('launch'), r: 14, items: [
-    I('sawhorse', -7.0, -5.2, P2), I('sawhorse', -7.0, -7.9, P2),
-    I('canoe_green', -7.0, -6.55, 0, { on: 0, rz: PI }),
-    I('canoe_red', -4.6, -1.6, 1.35), I('wooden_kayak', -8.2, -2.4, 1.45),
-    I('boat_oar', -4.4, -3.3, 1.2, { rx: -P2 }), I('boat_oar', -9.6, -4.3, 0.2, { rx: -P2 }),
-    I('old_rowboat', 8.8, -2.6, -0.5, { wet: true }), I('bucket_rusty', -5.6, -4.3),
+  name: 'shore', at: site('launch'), ctx: siteGroup('launch'), r: 30, items: [
+    I('sawhorse', 11.4, -18.6, P2), I('sawhorse', 11.4, -21.4, P2),
+    I('canoe_green', 11.4, -20.0, 0.02, { on: 0, rz: PI }),
+    I('canoe_red', 9.4, -20.2, -0.04, { rz: PI }), I('wooden_kayak', 12.2, -25.0, P2 + 0.15),
+    I('boat_oar', 8.6, -19.6, 0.06, { rx: -P2 }), I('boat_oar', 13.0, -20.4, -0.05, { rx: -P2 }),
+    I('bucket_rusty', 12.7, -17.4),
+    I('old_rowboat', 10.0, -2.4, -2.5, { wet: true, tilt: 0.38 }),
   ],
 };
 
@@ -180,11 +189,11 @@ const motel: Cluster = {
 const dump: Cluster = {
   name: 'dump', at: site('dump'), ctx: siteGroup('dump'), r: 18, items: [
     I('Television_01', -9.6, -1.2, 0.5), I('vintage_microwave', -4.2, 1.7, -0.6), I('electric_stove', -11.2, 2.2, 0.9),
-    I('rusted_wheel_rim_01', 9.4, -0.4, 0, { rx: P2 }), I('rusted_wheel_rim_01', 6.6, -1.8, 1, { rx: P2 }),
+    I('rusted_wheel_rim_01', 9.4, -0.4, 0, { rx: P2 }), I('rusted_wheel_rim_01', 8.3, -2.0, 1, { rx: P2 }),
     I('oil_drum', 12.2, 3.2), I('oil_drum_blue', 5.6, -9.6, 0.6, { rz: P2 }), I('washtub', -6.4, 7.6, 0.3),
     I('painted_wooden_sofa', -12.6, -5.2, 1.1),
-    I('trashbag', -4.4, 10.4), I('trashbag', 4.3, 10.6, 1.2), I('trashbag', -1.0, 7.2, 2.5),
-    I('concrete_road_barrier', -3.9, 14.5, P2), I('concrete_road_barrier', 6.1, 14.0, P2),
+    I('trashbag', -4.4, 10.4), I('trashbag', 8.0, 10.2, 1.2), I('trashbag', -5.0, 8.6, 2.5),
+    I('concrete_road_barrier', -5.3, 14.5, P2), I('concrete_road_barrier', 7.6, 14.0, P2),
   ],
 };
 

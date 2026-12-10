@@ -4,7 +4,7 @@
 # with the rest of the store's labels.
 #
 #   python3 src/places/packaging/tools/make_snacks.py                      (from games/bushed)
-#   python3 src/places/packaging/tools/make_snacks.py --only gum_bag --sheet /tmp/x.png --dpm 5   (preview pieces)
+#   python3 src/places/packaging/tools/make_snacks.py --only gum_bag --sheet /tmp/x.png   (preview pieces at atlas density)
 #
 # Outputs public/assets/textures/packaging/{snack_2k.jpg, snack_1k.jpg, snack_n.jpg, snack_orm.jpg} and
 # src/places/packaging/snack_atlas.ts. Every font and picture is listed in sources.json (cached in
@@ -65,7 +65,9 @@ S = 4096
 def paint(k, p, dpm):
     c = SC(p['w'], p['h'], dpm * p['k'], p['bg'], p['sub'], seed=sum(map(ord, k)))
     p['fn'](c)
-    return c.render()
+    rgb, r, m, h = c.render()
+    # UPDATE 1: an exact 2:1 box for the colour too, so pixel type set on whole texels stays hard (Lanczos rings)
+    return (c.col.resize(rgb.size, Image.BOX), r, m, h)
 
 
 def main():
@@ -78,7 +80,7 @@ def main():
     P = snacks.PIECES
     only = [k for k in args.only.split(',') if k]
     if only:
-        dpm = args.dpm or 4.0
+        dpm = args.dpm or 5.29   # the full atlas's base density, so previews set type on the same texel grid
         ims = []
         for k in only:
             t = time.time()
@@ -122,7 +124,7 @@ def main():
         x, y = pos[k]
         t = time.time()
         rgb, r, m, hh = paint(k, p, dpm)
-        rgb = np.asarray(rgb.resize((w, h), Image.LANCZOS))
+        rgb = np.asarray(rgb if rgb.size == (w, h) else rgb.resize((w, h), Image.BOX))
         r = np.asarray(r.resize((w, h), Image.BOX))
         m = np.asarray(m.resize((w, h), Image.BOX))
         hh = np.asarray(hh.resize((w, h), Image.BOX))
@@ -137,8 +139,8 @@ def main():
     print(f'painted in {time.time() - t0:.0f}s')
     os.makedirs(OUT_TEX, exist_ok=True)
     ci = Image.fromarray(col)
-    ci.resize((S // 2, S // 2), Image.LANCZOS).save(os.path.join(OUT_TEX, 'snack_2k.jpg'), quality=90, subsampling=0, optimize=True)
-    ci.resize((S // 4, S // 4), Image.LANCZOS).save(os.path.join(OUT_TEX, 'snack_1k.jpg'), quality=92, subsampling=0, optimize=True)
+    ci.resize((S // 2, S // 2), Image.BOX).save(os.path.join(OUT_TEX, 'snack_2k.jpg'), quality=92, subsampling=0, optimize=True)  # whole texels: pixel type stays hard
+    ci.resize((S // 4, S // 4), Image.BOX).save(os.path.join(OUT_TEX, 'snack_1k.jpg'), quality=92, subsampling=0, optimize=True)
     Image.fromarray(nrm).resize((S // 4, S // 4), Image.LANCZOS).save(os.path.join(OUT_TEX, 'snack_n.jpg'), quality=92, subsampling=0, optimize=True)
     Image.fromarray(orm).resize((S // 4, S // 4), Image.BOX).save(os.path.join(OUT_TEX, 'snack_orm.jpg'), quality=92, subsampling=0, optimize=True)
     with open(OUT_TS, 'w') as f:
