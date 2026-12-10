@@ -42,6 +42,7 @@ import { ensurePhone, vehicleOf } from '../cinematic/opening';
 import { arrivalRoad, alongArrival, arrivalProgress } from '../cinematic/pilot';
 import { routeToCabin } from '../cinematic/tutorial';
 import { cb } from '../cinematic/cb';
+import { physics } from '../../physics/physics';
 import { cabinPt, cabinGround, cabinDir, washTub, tableForTwo, Prints, Actor, fuelCan, powerRig, pourTarget, strike, type PowerRig } from '../cinematic/staging';
 
 const anchorObj = (game: Game, place: 'cabin' | 'store', name: string): THREE.Object3D | null => (game[place]?.anchors?.[name] as THREE.Object3D | undefined) ?? null;
@@ -540,8 +541,12 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
       saidPrints = true;
       think('Prints. Bare feet? ...Too long. Too far apart. They come right up to the window. Where I was sitting.', 5.5);
     }
-    if (!flashed && (secs > 14 || dGen < 16) && game.mode === 'walk') { flashed = true; void treelineFlash(game, d, actor); }
-    if (flashed && !paced && secs > 3) { paced = true; pace.start(); }
+    if (!flashed && (secs > 14 || dGen < 16) && game.mode === 'walk') {
+      // r13-opening: only where you'd see it (not into his wall, a trunk or the woodpile in front of your face)
+      const at = flashSpot(game);
+      if (at) { flashed = true; void treelineFlash(game, d, actor, at); }
+    }
+    if ((flashed || secs > 30) && !paced && secs > 3) { paced = true; pace.start(); }
     return dGen < 3.2 || can.carried();
   });
 
@@ -811,19 +816,33 @@ function chaser(g: Game): { stop(): void } {
 }
 
 /** a lightning flash shows it at the treeline, where you're looking; the next flash it's gone */
-async function treelineFlash(g: Game, d: Director, actor: Actor): Promise<void> {
-  await actor.ready();
-  const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
-  const cabin = new THREE.Vector3(SPOTS.cabin.x, 0, SPOTS.cabin.z);
+/** r13-opening: a spot 24 m out in front of you, away from the cabin, that the eye can reach (nothing solid between:
+ *  a ray from the camera to its chest), or null while you face a wall or a trunk */
+function flashSpot(g: Game): THREE.Vector3 | null {
+  const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0;
+  if (f.lengthSq() < 1e-4) return null;
+  f.normalize();
+  const cabin = new THREE.Vector3(SPOTS.cabin.x, 0, SPOTS.cabin.z), eye = g.camera.position, up = new THREE.Vector3(0, 1, 0);
   let best: THREE.Vector3 | null = null, bs = -1e9;
   for (const a of [-0.45, -0.25, 0, 0.25, 0.45]) {
-    const dir = f.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), a);
+    const dir = f.clone().applyAxisAngle(up, a);
     const p = g.player.pos.clone().addScaledVector(dir, 24);
+    p.y = heightAt(p.x, p.z);
+    const to = new THREE.Vector3(p.x, p.y + 1.5, p.z).sub(eye);
+    const len = to.length();
+    if (len < 1) continue;
+    to.divideScalar(len);
+    let hit = -1;
+    try { hit = physics.rayToi(eye, to, len - 0.8); } catch { hit = -1; }
+    if (hit >= 0) continue;
     const s = Math.min(p.distanceTo(cabin), 30) - Math.abs(a) * 8;
     if (s > bs) { bs = s; best = p; }
   }
-  if (!best) return;
-  const at = best;
+  return best;
+}
+
+async function treelineFlash(g: Game, d: Director, actor: Actor, at: THREE.Vector3): Promise<void> {
+  await actor.ready();
   env.lightning(g, false, at);
   actor.show(at, g.player.pos, 'idle');
   night.refs.flashAt = at.toArray();

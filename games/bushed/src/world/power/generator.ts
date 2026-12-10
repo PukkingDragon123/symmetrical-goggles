@@ -57,7 +57,7 @@ export class GenShed implements Generator {
   place: Place | null = null;
   lamp: THREE.PointLight | null = null;
   /** the shed bulb's intensity at full output (a bare 40 W bulb: close up in the mist a brighter one veils the view) */
-  lampI = 7;
+  lampI = 3;
   private bulb: THREE.MeshStandardMaterial | null = null;
   private startFns: (() => void)[] = [];
   private stopFns: ((why: string) => void)[] = [];
@@ -336,7 +336,7 @@ export class GenShed implements Generator {
       bms.pop();
     }
     group.add(ms.build({ name: 'shed_mesh' }));
-    const lamp = new THREE.PointLight(0xffc98a, 0, 11, 1.6);
+    const lamp = new THREE.PointLight(0xffc98a, 0, 7, 1.6);
     lamp.name = 'gen_shed_lamp';
     lamp.position.copy(bulbPos).add(V(0, -0.08, 0));
     group.add(lamp);

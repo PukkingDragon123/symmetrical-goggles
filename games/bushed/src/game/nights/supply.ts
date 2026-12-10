@@ -25,7 +25,7 @@ import { RAPIER } from '../../physics/physics';
 import type { Game } from '../game';
 import { ITEMS } from '../items';
 import { SPOTS, ROADS, heightAt } from '../../world/layout';
-import { registerInteractable } from '../interact';
+import { registerInteractable, findInteractable } from '../interact';
 import { Zones } from '../zones';
 import { scaleTimber } from '../economy';
 import { WoodPiece } from '../../chop/wood';
@@ -63,6 +63,12 @@ const ORDERS: Order[] = [
     reply: 'Two jerrycans and a box of matches. Twenty. That generator drinks like a jack on payday.',
   },
 ];
+// r13-arc: shells for his rifle, on the CB once you have it and the pockets are getting light (the menu stays four lines
+// the rest of the time)
+const SHELLS: Order = {
+  id: 'shells', ask: 'A box of shells for his rifle. ($28)', price: 28, goods: [['ammo_box_762', 1]],
+  reply: 'Twenty soft points for the Mosin. Twenty-eight. Shoot straight, kid. Nobody up there is going to drive you to the hospital.',
+};
 interface Job { id: string; offer: string; text: string; bonus: number; kind: 'logs' | 'box'; species?: string; minLen?: number; item?: string; n: number }
 const JOBS: Job[] = [
   { id: 'spruce', kind: 'logs', species: 'spruce', minLen: 2.5, n: 4, bonus: 40, text: 'Four spruce sawlogs, 2.5 m or better, on the landing', offer: 'Mill in Hearst is short of spruce. Four sawlogs, two and a half metres or better, on your landing. Scale price and forty on top.' },
@@ -170,6 +176,9 @@ export class Supply {
   /** a second sheet to hand over once the first is put down */
   private after: { blocks: Block[]; seed: number } | null = null;
   private afterT = 0;
+  /** the cabin's gun rack has its small-world line */
+  private rack = false;
+  private rackTries = 0;
   /** logs on the landing pinned where they lie while you're away */
   private pinned = new Set<WoodPiece>();
   private nearT = 0;
@@ -333,6 +342,7 @@ export class Supply {
         if (!ITEMS[id]) continue;
         g.give(id, n);
         lines.push(`${n} × ${name(id)}`);
+        if (id === 'rifle') setTimeout(() => think('A rifle in a canvas case. His. Back from the gunsmith, oiled. ...He meant to be home for deer season.', 5.5), 2600);
       }
       if (due > 0) {
         this.drop('', 'due');
@@ -410,8 +420,34 @@ export class Supply {
 
   // ---------------------------------------------------------------------------------------------- the run
   /** something for the truck to do tonight */
+  /** the .303 on the rack is his father's and has no bolt: the rifle you hunt with is his Mosin, which comes up the
+   *  road from the gunsmith (the rack's own line said the shells were somewhere, and there's no store to find them in) */
+  private rackLine(): void {
+    const hit = this.g.cabin?.group.getObjectByName('hit_gun_rack');
+    if (!hit) return;
+    this.rack = true;
+    const was = findInteractable(hit)?.it;
+    if (!was) return;
+    registerInteractable(hit, {
+      ...was,
+      use: (ctx) => {
+        if (bigWorld(this.g)) { was.use(ctx); return; }
+        think(this.g.owns('rifle') || has(this.g, 'gun:sent')
+          ? 'His father\'s .303. No bolt in it: he took the bolt out the year he got the Mosin. A rifle with no bolt is a stick, he said.'
+          : 'His father\'s .303, no bolt. His deer rifle isn\'t here. ...Gérard would know. Everything up here goes through Gérard.', 4.5);
+      },
+    });
+  }
+  /** his rifle is still at the gunsmith's (small world: there's no store to buy one) */
+  private rifleDue(): boolean { const g = this.g; return !bigWorld(g) && !!ITEMS.rifle && has(g, 'letter') && !has(g, 'gun:sent') && !g.owns('rifle'); }
+  /** the rifle's pockets are getting light, and nothing's on the way */
+  private shellsLow(): boolean {
+    const g = this.g;
+    return !!ITEMS.ammo_box_762 && g.owns('rifle') && (g.inv.items.get('ammo_762') ?? 0) < 8 && !g.owns('ammo_box_762') && !this.list('ord:').some(([id]) => id === 'ammo_box_762') && !this.list('box:').some(([id]) => id === 'ammo_box_762');
+  }
   private wanted(): boolean {
     const g = this.g;
+    if (this.rifleDue()) return true;
     return this.list('ord:').length > 0 || this.list('out:').length > 0 || this.logs().length > 0 || waitingMail(g).some((id) => id !== 'ray' && !has(g, `boxmail:${id}`)) || g.day % 7 === THURSDAY || (has(g, 'sold') && !has(g, 'tabdue'));
   }
 
@@ -423,6 +459,10 @@ export class Supply {
     let pay = 0;
     const sale: string[] = [];
     for (const [id, n] of this.list('ord:')) { this.drop('ord:', id); this.add('box:', id, n); }
+    // his rifle, back from the gunsmith in Hearst (he left it for a firing pin in September), with shells and his tag:
+    // the first run after his letter. With the store gone, this is where the hunting starts
+    const rifle = this.rifleDue();
+    if (rifle) { set(g, 'gun:sent'); this.add('box:', 'rifle', 1); this.add('box:', 'ammo_box_762', 1); if (ITEMS.tag_deer) this.add('box:', 'tag_deer', 1); }
     const job = this.job();
     for (const [id, n] of this.list('out:')) {
       this.drop('out:', id);
@@ -452,7 +492,7 @@ export class Supply {
     if (g.day % 7 === THURSDAY) setNum(g, 'parcel', g.day);
     const p = num(g, 'parcel');
     if (p !== null && p === g.day - 1) this.note = num(g, 'tookparcel') === p ? 'Standing order (R.T.): not collected. He called it in twice last night. — G.' : has(g, 'end:gone') ? 'Standing order (R.T.): collected. Signed for. Not his hand this time. — G.' : 'Standing order (R.T.): collected. Signed for. — G.';
-    else this.note = SLIP_NOTES[g.day % SLIP_NOTES.length];
+    else this.note = rifle ? 'His rifle, back from Laflamme in Hearst. New firing pin, paid for in September. Shells and his deer tag in with it. — G.' : SLIP_NOTES[g.day % SLIP_NOTES.length];
     if (has(g, 'end:gone') && p === g.day - 1 && num(g, 'tookparcel') !== p) set(g, 'signed_yours');
     set(g, 'boxnew');
     // the truck: if you're up and near enough to hear it, it idles at the landing and goes
@@ -505,10 +545,11 @@ export class Supply {
       await this.greeting();
       for (let k = 0; k < 6; k++) {
         const job = this.job();
-        const opts = [...ORDERS.map((o) => o.ask), job ? 'About that job.' : 'Any work going?', 'That\'s all. Tremblay camp, out.'];
+        const ords = [...ORDERS, ...(this.shellsLow() ? [SHELLS] : [])];
+        const opts = [...ords.map((o) => o.ask), job ? 'About that job.' : 'Any work going?', 'That\'s all. Tremblay camp, out.'];
         const i = await talk.choose(opts, { ask: 'Pruneau\'s · CB' });
-        if (i < ORDERS.length) { await this.order(ORDERS[i]); continue; }
-        if (i === ORDERS.length) { await this.work(); continue; }
+        if (i < ords.length) { await this.order(ords[i]); continue; }
+        if (i === ords.length) { await this.work(); continue; }
         await this.you('That\'s all. Tremblay camp, out.');
         await this.gerard(g.hour >= 16 ? 'Pruneau\'s out. ...Bar the door, kid. Early.' : 'Pruneau\'s out.');
         break;
@@ -527,6 +568,7 @@ export class Supply {
       await this.gerard('No phone line past the Rang. So: call your order in by nine at night, and Réjean brings it up before light.');
       await this.gerard('He leaves it in Ray\'s steel box at the landing, end of the road. Bear-proof. Mostly.');
       await this.gerard('Logs you put on the landing bunks go on his truck. I pay the mill price, cheque in the box. Hides and chanterelles, same.');
+      if (!has(g, 'gun:sent') && ITEMS.rifle) await this.gerard('His deer rifle\'s been at Laflamme\'s in Hearst since September, for a firing pin. Paid for. It comes up on the next run.');
       await this.gerard('And kid. Réjean turns round at the landing and he does not get out of that truck. Don\'t ask him to.');
       return;
     }
@@ -646,6 +688,7 @@ export class Supply {
     if (this.t > 0) return;
     this.t = 0.5;
     if (bigWorld(g) || !storyLive(g)) return;
+    if (!this.rack && this.rackTries++ < 60) this.rackLine();
     // the run, once a night (a long sleep or a blackout still gets it: it's done by the time you look)
     if (g.hour >= RUN_AT && g.hour < 12 && num(g, 'run') !== g.day) this.run();
     if (this.parcelMesh) this.parcelMesh.visible = this.parcelHere() && !(num(g, 'tookparcel') === g.day);

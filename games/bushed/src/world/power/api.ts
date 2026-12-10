@@ -24,6 +24,10 @@
 //   game.home.generator.obj / .shed          the generator model and its shed (cameras, drop targets)
 //
 //   game.home.breaker                        the breaker panel's Object3D (to aim a camera at)
+//
+//   game.home.torch.flicker(1.5)             the flashlight stutters (a loose contact) for 1.5 s
+//   game.home.torch.die(3)                   it gives out for 3 s at the worst moment, then comes back
+//   game.home.torch.battery                  0..1 (drains over an hour of use; below ~0.25 it stutters more)
 import * as THREE from 'three';
 
 /** the cabin's switched circuits (the breaker panel has one switch per circuit, plus the main) */
@@ -77,10 +81,12 @@ export interface Generator {
   readonly shed?: THREE.Object3D | null;
 }
 
-export interface Home { weather: Weather; power: Power; generator: Generator; breaker?: THREE.Object3D }
+/** the flashlight's battery and contact (the cone itself is game.flashlight; on/off is game.flashOn) */
+export interface Torch { battery: number; flicker(sec?: number): void; die(sec?: number): void }
+export interface Home { weather: Weather; power: Power; generator: Generator; breaker?: THREE.Object3D; torch?: Torch }
 
 // ------------------------------------------------------------------ the facade (stubs until install)
-type Impl = { weather: Weather; power: Power; generator: Generator; breaker?: THREE.Object3D };
+type Impl = { weather: Weather; power: Power; generator: Generator; breaker?: THREE.Object3D; torch?: Torch };
 let impl: Impl | null = null;
 const early = { power: [] as ((on: boolean) => void)[], sw: [] as ((id: string, on: boolean) => void)[], start: [] as (() => void)[], stop: [] as ((why: string) => void)[] };
 const noop = (..._a: unknown[]): void => { void _a; };
@@ -134,6 +140,12 @@ export const home: Home = {
   weather, power, generator,
   get breaker() { return impl?.breaker; },
   set breaker(_v: THREE.Object3D | undefined) { /* set by install */ },
+  torch: {
+    get battery() { return impl?.torch?.battery ?? 1; },
+    set battery(v: number) { if (impl?.torch) impl.torch.battery = Math.max(0, Math.min(1, v)); },
+    flicker: (s) => impl?.torch?.flicker(s),
+    die: (s) => impl?.torch?.die(s),
+  },
 };
 
 /** NIGHT: hand the real systems to the facade (callbacks registered before this are moved over) */

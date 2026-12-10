@@ -134,7 +134,7 @@ export async function installHome(game: Game): Promise<void> {
     get rain() { return storm.rain; },
     get wind() { return storm.wind; },
   };
-  installHomeImpl({ weather, power, generator: gen, breaker: power.breaker ?? undefined });
+  installHomeImpl({ weather, power, generator: gen, breaker: power.breaker ?? undefined, torch: night.torch });
 
   // ---- dev flags
   const q = new URLSearchParams(location.search);
