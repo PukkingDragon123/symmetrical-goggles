@@ -1032,10 +1032,10 @@ export class Renderer {
             // r13-look v2: a painted sky: the gradient (and the clouds) in flat bands, an ordered dither across each
             // band's edge, in art pixels
             if (sky > 0.5) {
-              vec3 sq = col * 22.0, sb = floor(sq);
-              vec3 st = clamp((sq - sb - 0.5 + 0.22) / 0.44, 0.0, 1.0);
+              vec3 sq = col * 16.0, sb = floor(sq);
+              vec3 st = clamp((sq - sb - 0.5 + 0.2) / 0.4, 0.0, 1.0);
               float sbay = bayer4(floor(px / uPaintCell));
-              col = (sb + step(vec3(sbay), st)) / 22.0;
+              col = (sb + step(vec3(sbay), st)) / 16.0;
             }
             // a painter's mid-tone richness
             lp = dot(col, W3p);

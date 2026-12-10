@@ -65,7 +65,7 @@ const NIGHT_GLSL = /* glsl */`
   vec3 nightLight(vec3 wp) {
     vec3 d = wp - uTorchPos; float dl = max(length(d), 0.05);
     float cs = dot(d / dl, uTorchDir);
-    vec3 c = uTorchCol * smoothstep(uTorchCos, mix(uTorchCos, 1.0, 0.45), cs) / (1.0 + dl * dl * 0.05);
+    vec3 c = uTorchCol * smoothstep(uTorchCos, mix(uTorchCos, 1.0, 0.85), cs) / (1.0 + dl * dl * 0.05); // r13-night: soft rim, like the light
     for (int i = 0; i < ${MAX_LAMPS}; i++) {
       vec4 L = uLampPos[i];
       if (L.w <= 0.0) continue;

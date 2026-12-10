@@ -210,7 +210,7 @@ function foot(): THREE.CanvasTexture {
 /** a long hand smeared on glass: four long fingers, a narrow palm, mud and wet */
 function hand(): THREE.CanvasTexture {
   return handTex ??= canvasTex(32, 72, (c) => {
-    c.fillStyle = 'rgba(52,40,30,0.7)';
+    c.fillStyle = 'rgba(52,40,30,0.86)'; // r13-opening: denser mud (0.7 read as a smudge against the lit pane)
     c.beginPath(); c.ellipse(16, 54, 6.5, 10, 0, 0, Math.PI * 2); c.fill();
     for (const [x, top, a] of [[9, 4, -0.16], [14, 0, -0.04], [19, 2, 0.06], [24, 8, 0.18]] as const) {
       c.save(); c.translate(x, 46); c.rotate(a);
@@ -220,15 +220,14 @@ function hand(): THREE.CanvasTexture {
     }
     c.save(); c.translate(9, 56); c.rotate(-0.95); c.fillRect(-1.4, -15, 2.8, 15); c.restore();
     // runs where the rain washed it
-    c.fillStyle = 'rgba(52,40,30,0.45)';
+    c.fillStyle = 'rgba(52,40,30,0.6)';
     for (const x of [12, 15, 19, 22]) c.fillRect(x, 62, 1, 5 + (x % 5));
   });
 }
-function decal(tex: THREE.Texture, w: number, h: number, opacity: number): THREE.Mesh {
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({
-    map: tex, transparent: true, opacity, depthWrite: false, roughness: 0.18, metalness: 0,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
-  }));
+function decal(tex: THREE.Texture, w: number, h: number, opacity: number, unlit = false): THREE.Mesh {
+  const base = { map: tex, transparent: true, opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 };
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), unlit ? new THREE.MeshBasicMaterial(base) // r13-opening: unlit option
+    : new THREE.MeshStandardMaterial({ ...base, roughness: 0.18, metalness: 0 }));
   m.renderOrder = 2;
   m.castShadow = false; m.receiveShadow = true;
   m.raycast = () => {};
@@ -260,7 +259,9 @@ export class Prints {
   }
   /** a hand on a pane at `at`, facing along `normal` (out of the glass, toward whoever looks at it) */
   hand(at: THREE.Vector3, normal: THREE.Vector3, size = 0.42): THREE.Mesh {
-    const m = decal(hand(), size * 0.45, size, 0.92);
+    // r13-opening: unlit: mud pressed on a pane with the light behind it reads as a dark shape whatever the lamps do
+    // (lit, the room's lamps turned it a faint tan against the bright glass)
+    const m = decal(hand(), size * 0.45, size, 0.95, true);
     m.position.copy(at).addScaledVector(normal, 0.014);
     m.lookAt(at.clone().add(normal));
     m.rotateZ(0.12);

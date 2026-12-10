@@ -7,7 +7,7 @@ import { uiSettingsPanel, ensureUiType, uiPrefs } from './type'; // r8-story
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
 import { motionBlur, setMotionBlur, look, pixelSizeFor, setPixelSize } from '../game/quality'; // r9-look: pixel size
-import { paint, setPaintLook } from '../gfx/paint'; // r13-look: the painted look toggle
+import { paint, setPaintLook, setPaintPixel } from '../gfx/paint'; // r13-look: the painted look toggle, the art pixel
 import { crunch, setCrunch, CRUNCH_LEVELS, type CrunchLevel } from '../gfx/crunch'; // r7-look
 import { FieldNotebook, type NoteHost, type NoteTab } from './diegetic/notebook'; // r8b-story
 import { objectiveUI } from './objective';
@@ -93,6 +93,7 @@ export class Pause {
       <label>Shadows <input id="p-sh" type="checkbox"></label>
       <label>Motion blur <input id="p-mb" type="checkbox"></label>
       <label>Painted look <input id="p-paint" type="checkbox"></label>
+      <label>Art pixel <select id="p-ppx"><option value="0">Auto</option><option value="1">Off</option><option value="2">2x</option><option value="3">3x</option></select></label>
       <label>Blur strength <input id="p-mbs" type="range" min="0" max="2" step="0.1"></label>
       <div class="back"><button id="p-back">Back to the bush</button></div>
       <div class="keys">WASD walk · Shift run · E use · LMB swing/place · Q drop · R rotate · B pocket<br>1 axe · 2 hatchet · 3 maul/saw · 4 light · 5 jerky · F flashlight · Tab phone · J journal · I pack</div>
@@ -112,6 +113,7 @@ export class Pause {
     }
     q('p-mb').checked = motionBlur.on; q('p-mbs').value = String(motionBlur.strength);
     q('p-paint').checked = paint.on; q('p-paint').addEventListener('input', () => setPaintLook(q('p-paint').checked)); // r13-look
+    { const ps = this.el.querySelector('#p-ppx') as HTMLSelectElement; ps.value = String(paint.px); ps.addEventListener('change', () => setPaintPixel(Number(ps.value))); } // r13-look v2
     q('p-mb').addEventListener('input', () => setMotionBlur({ on: q('p-mb').checked }));
     q('p-mbs').addEventListener('input', () => setMotionBlur({ strength: Number(q('p-mbs').value) }));
     const qs = this.el.querySelector('#p-q') as HTMLSelectElement;

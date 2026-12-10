@@ -39,6 +39,14 @@
 //    gentle change over +-2 px, so a painted texel's flat inside and its palette-step edges stay undithered), in
 //    2x2-pixel cells at 1080p (one art pixel per ~540 rows).
 //
+// 4. r13-look v2 (pushed so it reads at normal viewing distance, outdoors too): coarser texels (props 24/m, ground
+//    20-24/m, plants and tree foliage 24-32/m with their thin parts kept by coverage; the ground layer's small grass and
+//    flower cards keep their own resolution), fewer colours (6-8 per texture), a painted sky (the gradient and the
+//    clouds in 16 flat bands per channel, dithered across each edge), banded fog (7 steps), and the ART PIXEL: on Low
+//    and Medium the picture is drawn at about 540 rows (2x at 1080p, never under 2x) and blown up nearest in whole
+//    screen pixels (no FXAA, no sharpen); High and Ultra stay full resolution unless asked ('?ppx=N', the pause card's
+//    "Art pixel"). A document raised in the hands switches it off (native, 1:1) while it is up.
+//
 // Switches: '?look=0' turns the whole pass off (round 12's look exactly: for before/after); '?look=1' forces it on;
 // '?paint=tex,light,post' keeps only the named parts. The pause card's "Painted look" (setPaintLook) is stored under
 // 'bushed.paint1'; textures change at the next start, light and post at once. window.__paint exposes the knobs and
@@ -88,7 +96,15 @@ export function setPaintLook(on: boolean): PaintSettings {
   paint.on = on; paint.light = on; paint.post = on;
   PAINT_U.uPaintLight.value = on ? 1 : 0;
   try { localStorage.setItem(KEY, JSON.stringify({ on, px: paint.px })); } catch { /* ignore */ }
+  try { window.dispatchEvent(new Event('resize')); } catch { /* no window */ } // (v2: the art pixel follows the look)
   return paint;
+}
+
+/** r13-look v2: set the art pixel (0 auto, 1 off, 2-4 forced); stored, applied at once (the renderer resizes) */
+export function setPaintPixel(px: number): void {
+  paint.px = Math.max(0, Math.min(4, Math.round(px) || 0));
+  try { localStorage.setItem(KEY, JSON.stringify({ on: paint.on, px: paint.px })); } catch { /* ignore */ }
+  try { window.dispatchEvent(new Event('resize')); } catch { /* no window */ }
 }
 
 /**
@@ -338,6 +354,7 @@ function texelDensity(mesh: THREE.Object3D, tex: THREE.Texture, img: Img): numbe
 const SPAN = 40;
 /** r13-look v2: grass, leaf and needle cards (cut-outs) */
 const CUT_PLANT = 32;
+const FINE_CARD = /grass|flower|weed|reed|gc_|moss_card|plant_card|groundcover|seed|bloom|wildfl/i;
 const _sph = new THREE.Vector3();
 function densityFor(owner: THREE.Object3D, kind: PaintKind): number {
   const base = DENSITY[kind];
@@ -410,6 +427,9 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
   // grass, leaf and flower cards (r13-look v2: painted like the rest, at CUT_PLANT texels/m; the resample keeps
   // their thin parts, stems, blade tips, needles, as whole texels by coverage, so seed heads do not float)
   const cutPlant = kind === 'plant' && alpha;
+  // ... but the small cards of the ground layer (grass, flowers, weeds, reeds) keep their own resolution: a flower
+  // head a few texels wide at 32/m becomes a floating square (the art pixel blocks them up on screen anyway)
+  const fineCard = cutPlant && (pathTest(FINE_CARD, m, owner) || FINE_CARD.test(map?.name ?? ''));
   let scale = 0;
   if (paintable(map)) {
     const img = imageOf(map);
@@ -421,7 +441,7 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
       const iw = img ?? (map.image as Img | null);
       if (iw && iw.width) {
         const ppm = (map.userData.crunchPpm as number | undefined) || texelDensity(owner, map, iw);
-        const [w, h] = sizeFor(iw, ppm, kind, cutPlant ? CUT_PLANT : densityFor(owner, kind));
+        const [w, h] = sizeFor(iw, ppm, kind, fineCard ? Infinity : cutPlant ? CUT_PLANT : densityFor(owner, kind));
         scale = w / iw.width;
         const aoOk = r.aoMap && (r.aoMap.channel ?? 0) === (map.channel ?? 0) ? r.aoMap : null;
         enqueue(map, { role: 'color', kind, w, h, alpha, normal: r.normalMap ?? null, ao: aoOk });
@@ -440,7 +460,7 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
     if (!iw || !iw.width) { pendingMats.push({ m, owner, view, t: performance.now() }); continue; }
     let w: number, h: number;
     if (scale > 0) { w = Math.max(2, Math.round(iw.width * scale)); h = Math.max(2, Math.round(iw.height * scale)); }
-    else [w, h] = sizeFor(iw, (t.userData.crunchPpm as number | undefined) || texelDensity(owner, t, iw), kind, cutPlant ? CUT_PLANT : densityFor(owner, kind));
+    else [w, h] = sizeFor(iw, (t.userData.crunchPpm as number | undefined) || texelDensity(owner, t, iw), kind, fineCard ? Infinity : cutPlant ? CUT_PLANT : densityFor(owner, kind));
     if (w >= iw.width && h >= iw.height) continue; // nothing to gain
     enqueue(t, { role: k === 'normalMap' ? 'normal' : k === 'emissiveMap' ? 'color' : 'data', kind, w, h, alpha: false });
   }

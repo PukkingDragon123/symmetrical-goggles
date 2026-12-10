@@ -27,14 +27,16 @@ export class Torch {
   private dieT = 0;
   /** this frame's light 0..1 (after the flicker) */
   level = 0;
-  private baseAngle = 0.28;
+  private baseAngle = 0.42;
   constructor(private g: Game) {
     const f = g.flashlight;
-    // a narrow warm incandescent cone (was a wide cold-white disc that blew out what it touched)
+    // a warm incandescent cone (was a wide cold-white disc that blew out what it touched). r13 QA: no hard cut-out
+    // circle: penumbra 1 makes the whole cone one falloff from a hot centre to nothing at the rim, and decay 2 lets
+    // the lit ground taper off with distance instead of a flat pool of light ending in black
     f.color.setRGB(1.0, 0.76, 0.5);
     f.angle = this.baseAngle;
-    f.penumbra = 0.55;
-    f.decay = 1.6;
+    f.penumbra = 1;
+    f.decay = 2;
     f.distance = 34;
     // the visible beam matches the cone
     const beam = g.camera.getObjectByName('flash_beam') as THREE.Mesh | undefined;
@@ -64,7 +66,7 @@ export class Torch {
     k *= 0.75 + 0.25 * Math.min(1, this.battery * 3);
     this.level = on ? k : 0;
     // a touch brighter at night (the eye has adapted to the dark); it stays an incandescent bulb
-    g.flashlight.intensity = on ? (20 + 12 * night) * k : 0; // r13-night: soft enough that a post at arm's length doesn't blow out
+    g.flashlight.intensity = on ? (26 + 16 * night) * k : 0; // r13-night: soft enough that a post at arm's length doesn't blow out
     const beam = g.camera.getObjectByName('flash_beam') as THREE.Mesh | undefined;
     const bu = (beam?.material as THREE.ShaderMaterial | undefined)?.uniforms?.uI;
     if (bu) bu.value *= k * (0.3 + 0.25 * night); // a faint haze: the rain and dust in it do the talking
@@ -194,7 +196,9 @@ export class NightLook {
       // your breath is an unlit puff (src/player/breath.ts): in the dark it only shows where a light catches it
       this.breath ??= g.view.getObjectByName('breath') ?? null;
       // (the eye's night gain would turn even a faint puff into a grey ball in front of the face)
-      const k = 1 - N * (1 - Math.min(1, 0.05 + 0.25 * this.torch.level + 0.4 * room + this.storm.flash));
+      // r13 QA: the 'grey disc under the beam' was this puff: the torch is in your right hand and its cone misses your
+      // mouth, so it barely lights the breath
+      const k = 1 - N * (1 - Math.min(1, 0.015 + 0.35 * room + this.storm.flash));
       for (const o of this.breath?.children ?? []) {
         const m = (o as THREE.Sprite).material;
         if (!m?.color) continue;
