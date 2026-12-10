@@ -37,10 +37,10 @@ export function shedSpot(): { x: number; z: number; rot: number } {
 
 const W = 2.7, D = 1.9, HF = 2.15, HB = 1.72;
 /** the gauge as he'd say it */
-const tank = (f: number) => (f < 0.02 ? 'empty' : f < 0.2 ? 'nearly empty' : f < 0.4 ? 'a quarter' : f < 0.65 ? 'half' : f < 0.9 ? 'three quarters' : 'full');
+const tank = (f: number) => (f < 0.03 ? 'empty' : f < 0.15 ? 'nearly empty' : f < 0.375 ? 'a quarter' : f < 0.625 ? 'half' : f < 0.875 ? 'three quarters' : 'full'); // nearest word
 
 export class GenShed implements Generator {
-  fuel = 0.4;
+  fuel = 0.5;
   running = false;
   readonly pos = new THREE.Vector3();
   readonly sabotaged = new Set<Sabotage>();
@@ -56,6 +56,8 @@ export class GenShed implements Generator {
   fuelRate = 1 / 2400;
   place: Place | null = null;
   lamp: THREE.PointLight | null = null;
+  /** the shed bulb's intensity at full output (a bare 40 W bulb: close up in the mist a brighter one veils the view) */
+  lampI = 7;
   private bulb: THREE.MeshStandardMaterial | null = null;
   private startFns: (() => void)[] = [];
   private stopFns: ((why: string) => void)[] = [];
@@ -220,7 +222,7 @@ export class GenShed implements Generator {
     // the shed lamp burns on the engine's own power
     if (this.lamp) {
       const k = this.out * (0.93 + 0.07 * Math.sin(this.runT * 31) * Math.sin(this.runT * 7.3));
-      this.lamp.intensity = 7 * k;
+      this.lamp.intensity = this.lampI * k;
       if (this.bulb) this.bulb.emissiveIntensity = 0.02 + 3.2 * k;
     }
     if (this.chokeLever) this.chokeLever.rotation.z += ((this.choke ? 0.9 : -0.2) - this.chokeLever.rotation.z) * Math.min(1, dt * 14);

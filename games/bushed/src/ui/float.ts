@@ -164,12 +164,13 @@ class FloatText {
       el.innerHTML = '<div class="k">Kettle Lake · Northern Ontario</div><div class="n" role="img" aria-label="BUSHED"></div><div class="r"></div>'
         + '<div class="s">a game about wood, cold, and the things in the bush</div><div class="h">Look to the stump · click a paper</div>';
       // r13-fonts: the wordmark in Jersey 25 (OFL) with a keyline and a stepped block side, composed at its native pixel
-      // grid and shown at a whole number of screen pixels per font pixel (uiPx), pixelated
+      // grid and shown at a whole number of screen pixels per font pixel (one step over the UI's uiPx: a wordmark),
+      // pixelated
       const T = titleCanvas('BUSHED', { ...TITLE_BUSHED, cap: 25 });
       const logo = T.c;
       logo.className = 'ui-pixelated';
       logo.style.cssText = 'display:block;margin:6px 0 2px;image-rendering:pixelated';
-      const fit = () => { const dpr = devicePixelRatio || 1, k = uiPx(); logo.style.width = `${(logo.width * k) / dpr}px`; logo.style.height = `${(logo.height * k) / dpr}px`; };
+      const fit = () => { const dpr = devicePixelRatio || 1, k = uiPx() + 1; logo.style.width = `${(logo.width * k) / dpr}px`; logo.style.height = `${(logo.height * k) / dpr}px`; };
       fit(); addEventListener('resize', fit); uiPrefs.onChange(fit);
       el.querySelector('.n')?.appendChild(logo);
       this.root.appendChild(el);

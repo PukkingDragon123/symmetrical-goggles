@@ -5,11 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BUSHED stations</title>
   <style>
+    @font-face { font-family: 'Pixel Operator'; src: url(/assets/fonts/PixelOperator.woff2) format('woff2'); } @font-face { font-family: 'Pixel Operator Mono'; src: url(/assets/fonts/PixelOperatorMono.woff2) format('woff2'); } /* r13-fonts: pixel type only */
+
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
     #game { width: 100vw; height: 100vh; display: block; image-rendering: pixelated; cursor: none; }
     #ui { position: fixed; inset: 0; pointer-events: none; }
     #dev { position: fixed; right: 8px; top: 8px; z-index: 5; pointer-events: auto; background: rgba(20, 16, 12, 0.78); padding: 6px 9px;
-      border: 1px solid #4a3f33; color: #e8dcc8; font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; max-width: 300px; }
+      border: 1px solid #4a3f33; color: #e8dcc8; font: 16px/18px 'Pixel Operator Mono'; max-width: 300px; }
     #dev button { font: inherit; background: #2a231c; color: #e8dcc8; border: 1px solid #5a4d3e; margin: 1px; }
     body.shot #dev { display: none; }
   </style>

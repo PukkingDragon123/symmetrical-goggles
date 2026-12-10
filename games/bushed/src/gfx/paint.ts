@@ -6,8 +6,10 @@
 //    material samples is redrawn the way a pixel artist would paint it:
 //      a. resampled to a fixed texel density (props and buildings ~32 texels/m, small props up to 96 so they keep ~40
 //         texels across, the ground 40, plants 72, faces and the first-person hands ~100) with an alpha-weighted box
-//         filter,
-//      b. painterly clustering: a 4-quadrant Kuwahara filter at the new texel size (photo noise becomes clusters),
+//         filter that keeps dark seams (a texel whose footprint holds a much darker line leans to it: plank gaps,
+//         chinking, cracks stay one-texel lines instead of averaging away),
+//      b. painterly clustering: a 4-quadrant Kuwahara filter at the new texel size (photo noise becomes clusters;
+//         skipped when the scan was cut 6x or more: it is flat already and the filter would erode the seams),
 //      c. a limited palette per texture: k-means in OKLab (6-14 colours), each colour's hue shifted along a ramp
 //         (darker than the texture's mean -> cool dusk violet-blue, lighter -> warm amber; a little more chroma),
 //      d. painted light: crevices step one ramp colour down (cooler), convex edges one up (warmer: the crisp edge
@@ -33,8 +35,9 @@
 //    share of direct light; at night every real light (lamps, fire, the moon, the flashlight's spill) puts a thin
 //    rim on the silhouettes it sits behind. All live uniforms (no recompile to switch off).
 // 3. Post (renderer.ts composite, uPaint): a painterly split tone (cool shade, warm light, a little mid saturation)
-//    and an ordered 4x4 dither with coarse levels only in DARK SMOOTH gradients (night sky, shadow falloff, fog),
-//    in 2x2-pixel cells at 1080p (one art pixel per ~540 rows).
+//    and an ordered 4x4 dither with coarse levels only in DARK SMOOTH gradients (night sky, shadow falloff, fog: a
+//    gentle change over +-2 px, so a painted texel's flat inside and its palette-step edges stay undithered), in
+//    2x2-pixel cells at 1080p (one art pixel per ~540 rows).
 //
 // Switches: '?look=0' turns the whole pass off (round 12's look exactly: for before/after); '?look=1' forces it on;
 // '?paint=tex,light,post' keeps only the named parts. The pause card's "Painted look" (setPaintLook) is stored under
@@ -90,7 +93,7 @@ export const PAINT_U = {
   /** band width in stops of light */
   uPaintStep: { value: 0.6 },
   /** half-width of the dithered zone at a band edge (fraction of a band) */
-  uPaintSoft: { value: 0.16 },
+  uPaintSoft: { value: 0.08 },
   /** cool shade / warm light tint strength */
   uPaintHue: { value: 1 },
   /** night rim strength */
@@ -438,14 +441,26 @@ ${LIB}
 void main() {
   vec2 base = floor(gl_FragCoord.xy);
   vec4 acc = vec4(0.0);
+  vec3 dk = vec3(0.0); float dkY = 1e9; // r13-look: the darkest tap (a plank seam, a crack)
   for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
     vec4 s = textureLod(tSrc, (base + (vec2(float(i), float(j)) + 0.5) / 4.0) / uOut, uLod);
-    if (uMode == 0) { acc.rgb += s.rgb * s.a; acc.a += s.a; }
+    if (uMode == 0) {
+      acc.rgb += s.rgb * s.a; acc.a += s.a;
+      float y = dot(s.rgb, vec3(0.2126, 0.7152, 0.0722));
+      if (s.a > 0.5 && y < dkY) { dkY = y; dk = s.rgb; }
+    }
     else if (uMode == 1) { acc.rgb += s.rgb * 2.0 - 1.0; acc.a += s.a; }
     else acc += s;
   }
   acc /= 16.0;
-  if (uMode == 0) { vec3 c = acc.a > 1e-4 ? acc.rgb / acc.a : vec3(0.0); gl_FragColor = vec4(uEnc > 0.5 ? pL2S(c) : c, acc.a); }
+  if (uMode == 0) {
+    vec3 c = acc.a > 1e-4 ? acc.rgb / acc.a : vec3(0.0);
+    // r13-look: a pixel artist keeps the seams: where a tap is far darker than the cell's mean (a gap between boards,
+    // a crack, a log's shadow line) the texel leans to it instead of averaging the line away (grain is not dark enough)
+    float mY = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    if (dkY < 1e8 && mY > 1e-4) c = mix(c, dk, 0.75 * smoothstep(0.5, 0.75, 1.0 - dkY / mY));
+    gl_FragColor = vec4(uEnc > 0.5 ? pL2S(c) : c, acc.a);
+  }
   else if (uMode == 1) { vec3 n = normalize(acc.rgb + vec3(0.0, 0.0, 1e-4)); gl_FragColor = vec4(n * 0.5 + 0.5, acc.a); }
   else gl_FragColor = acc;
 }`;
@@ -528,7 +543,7 @@ void main() {
   }
   const vec2 WARM = vec2(0.259, 0.966), COOL = vec2(-0.087, -0.996);
   if (st > 0.0) { P.x += 0.075 * st; P.yz += WARM * 0.012 * st; }
-  else if (st < 0.0) { P.x += 0.07 * st; P.yz = P.yz * (1.0 + 0.04 * st) - COOL * 0.013 * st; }
+  else if (st < 0.0) { P.x += 0.07 * st; P.yz = P.yz * (1.0 + 0.04 * st) - COOL * 0.009 * st; }
   vec3 o = clamp(pRgb(P), 0.0, 1.0);
   gl_FragColor = vec4(uEnc > 0.5 ? pL2S(o) : o, uAlpha > 0.5 ? s.a : 1.0);
 }`;
@@ -668,8 +683,8 @@ function palette(px: Uint8Array, enc: boolean, alpha: boolean, K: number, seed: 
     a *= boost; b *= boost;
     // the ramp's hue shift, gentler on near-greys (a grey board must not turn blue)
     const hk = 0.35 + 0.65 * Math.min(1, chroma / 0.06);
-    if (d < 0) { a += COOL[0] * -d * 0.07 * hk; b += COOL[1] * -d * 0.07 * hk; }
-    else { a += WARM[0] * d * 0.05 * hk; b += WARM[1] * d * 0.05 * hk; }
+    if (d < 0) { a += COOL[0] * -d * 0.045 * hk; b += COOL[1] * -d * 0.045 * hk; }
+    else { a += WARM[0] * d * 0.04 * hk; b += WARM[1] * d * 0.04 * hk; }
     // the darkest colours deepen a little (painted shadow), the lightest open (painted light)
     L += d * 0.06;
     out.push(new THREE.Vector3(L, a, b));
@@ -776,7 +791,10 @@ function runJob(P: Painter, j: Job): number {
     const rt2 = P.rt(w, h);
     const u = P.mPaint.uniforms;
     u.tCol.value = rt1.texture; u.tNor.value = rtN ? rtN.texture : rt1.texture; u.tAo.value = rtA ? rtA.texture : rt1.texture;
-    u.uSize.value.set(w, h); u.uRad.value = KUWA[j.kind]; u.uRep.value = rep ? 1 : 0;
+    // the clustering is for photo noise that survives the resample: a scan cut 6x or more is already averaged flat,
+    // and the filter would only erode its one-texel lines (plank seams, mortar, rims)
+    const ratio = Math.max(iw / w, ih / h);
+    u.uSize.value.set(w, h); u.uRad.value = ratio >= 6 ? 0 : KUWA[j.kind]; u.uRep.value = rep ? 1 : 0;
     u.uHasN.value = rtN ? 1 : 0; u.uHasAo.value = rtA ? 1 : 0;
     // rows run down the image unless the image is a pre-flipped bitmap (bitmapize: TextureLoader images)
     const preFlipped = typeof ImageBitmap !== 'undefined' && t.image instanceof ImageBitmap && !t.userData.mimeType;
@@ -943,7 +961,7 @@ if (uPaintLight > 0.5) {
     float pk = exp2(pq * uPaintStep - pf * uPaintStep);
     // shade cools toward dusk violet-blue, light warms (by the share of direct light)
     float lit = clamp(dot(reflectedLight.directDiffuse, PW) / max(pd, 1e-7), 0.0, 1.0);
-    vec3 tint = mix(vec3(1.0), mix(vec3(0.9, 0.95, 1.12), vec3(1.03, 1.0, 0.95), lit), uPaintHue);
+    vec3 tint = mix(vec3(1.0), mix(vec3(0.95, 0.97, 1.06), vec3(1.03, 1.0, 0.96), lit), uPaintHue);
     reflectedLight.directDiffuse *= pk * tint;
     reflectedLight.indirectDiffuse *= pk * tint;
   }

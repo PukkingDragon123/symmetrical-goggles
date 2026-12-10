@@ -50,6 +50,9 @@ export function installDread(g: Game, W: StoryWorld, radio: THREE.Object3D | nul
       run: (gg) => {
         const mat = new THREE.SpriteMaterial({ color: 0xffc27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
         const m = new THREE.Sprite(mat);
+        // r13-arc: a light, not a thing: never let a ray test it (the hands' focus ray has no camera set, and a Sprite's
+        // raycast throws without one: the whole frame died the night the lantern walked)
+        m.raycast = () => {};
         m.scale.setScalar(1.6);
         const from = W.doorOut.clone(), to = W.dockEnd.clone();
         from.y = heightAt(from.x, from.z) + 0.9; to.y = Math.max(to.y, heightAt(to.x, to.z)) + 0.9;

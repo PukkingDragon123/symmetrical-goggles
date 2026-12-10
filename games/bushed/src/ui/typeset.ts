@@ -97,16 +97,21 @@ const stackOf = (k: PixKey): string => `'${PIX[k].family}', ${GLYPHS}`;
 
 // ------------------------------------------------------------------------------------------------ picking a step
 /** the pixel face and whole multiple k (device px per font px) that best set capitals `capDev` device px tall */
+/** the design a face belongs to: a role keeps its own design (Jacquard heads stay Jacquard) while one of its sizes fits */
+const DESIGN: Record<PixKey, string> = { po: 'po', poBold: 'po', po8: 'po', poMono: 'mono', jq24: 'jq', jq12: 'jq', hand: 'hand', j25: 'jersey', j20: 'jersey', j15: 'jersey', j10: 'jersey', glyphs: 'glyphs' };
 function pickDev(face: Face, capDev: number): { pf: PixKey; k: number } {
   const L = FACES[face].ladder;
   let best: { pf: PixKey; k: number } | null = null, bestCost = 1e9;
   for (let i = 0; i < L.length; i++) {
     const c = PIX[L[i]].cap;
+    // r13-fonts: a fallback in another design (Pixel Operator under a Jacquard head or the Bastarda hand) only when
+    // the role's own design has no size that fits; within one design, the finer grid
+    const other = DESIGN[L[i]] !== DESIGN[L[0]] ? 0.3 : 0;
     for (let k = 1; k <= 24; k++) {
       const h = c * k;
       if (h > capDev * 1.16) break;
       // as close to the asked size as possible, a little in favour of the finer grid (fewer, smaller font pixels)
-      const cost = Math.abs(h - capDev) / capDev + 0.035 * (k - 1) + 0.02 * i;
+      const cost = Math.abs(h - capDev) / capDev + 0.035 * (k - 1) + 0.02 * i + other;
       if (cost < bestCost) { bestCost = cost; best = { pf: L[i], k }; }
     }
   }

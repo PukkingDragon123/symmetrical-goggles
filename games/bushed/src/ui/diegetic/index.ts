@@ -154,7 +154,10 @@ export class Slips {
       if (s.on && s.kind === 'objective' && !s.folded && s.t >= FOLD_AT) this.paint(s, true);
       const rise = smooth(clamp01(s.t / 0.45)), out = s.on ? 0 : smooth(clamp01((s.t - s.dur) / 0.5));
       // the canvas is SCH tall with the paper at its bottom h rows: the stack counts the paper only
-      const targetY = -halfH + 6 * tx - (SCH - s.h) * tx + acc;
+      // r13-fonts: the paper's bottom edge 6 units over the view's bottom (the plane stands on its bottom edge and the
+      // paper fills the canvas's bottom rows; subtracting the empty rows too pushed short slips under the edge once halfH
+      // became the true half height)
+      const targetY = -halfH + 6 * tx + acc;
       s.y += (targetY - s.y) * Math.min(1, dt * 10);
       const yy = THREE.MathUtils.lerp(-halfH - SCH * tx, s.y, rise) - out * (SCH * tx * 1.2);
       s.mesh.scale.set(SCW * tx, SCH * tx, 1);

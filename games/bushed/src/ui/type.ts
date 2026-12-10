@@ -189,7 +189,8 @@ const PIXEL_CSS = `
 }
 :root.ui-px.ui-contrast { --ui-shadow: 0 var(--b) 0 #000, var(--b) 0 0 #000, calc(-1 * var(--b)) 0 0 #000, 0 calc(-1 * var(--b)) 0 #000; --ui-shadow-soft: var(--ui-shadow); }
 /* the body face, at its grid, on every element (the roles below set the rest) */
-:root.ui-px body *:not(canvas):not(svg):not(svg *):not(img) {
+/* (the loading screen, index.html, sets its own pixel type on its own scale: it stays out of these rules) */
+:root.ui-px body *:not(canvas):not(svg):not(svg *):not(img):not(#bushed-loading *) {
   font-family: var(--f-ui) !important; font-size: var(--fs-ui) !important; line-height: var(--lh-ui) !important;
   font-style: normal !important; font-synthesis: none !important; font-kerning: none !important; font-optical-sizing: none !important;
   font-variation-settings: normal !important; font-feature-settings: normal !important; font-variant-numeric: normal !important;
@@ -197,21 +198,21 @@ const PIXEL_CSS = `
   -webkit-font-smoothing: none !important; -moz-osx-font-smoothing: unset !important; font-smooth: never !important;
 }
 :root.ui-px body :is(b, strong) { font-weight: 700 !important; }
-:root.ui-px body *:not(b):not(strong) { font-weight: 400 !important; }
+:root.ui-px body *:not(b):not(strong):not(#bushed-loading *) { font-weight: 400 !important; }
 /* small print: kickers, speaker names, key caps, hints (Pixel Operator 8, capitals, one font pixel apart) */
 :root.ui-px body :is(.ui-kick, .ui-key, .ui-small, .cine__who, .cine__tsub, .cine__skip, .chcard__k, #talk-sub .who, #talk-sub .hint,
   #talk-choice .ask, #talk-choice .opt .n, .ft .who, .ft.title .sub, .ft-mark .k, .ft-mark .h, .bobj__k, .bobjm, .bobjm *, #pause .kick,
   #scout-marks .m b, .ft.label .ln.alt) {
   font-family: var(--f-small) !important; font-size: var(--fs-small) !important; line-height: var(--lh-small) !important;
   letter-spacing: var(--b) !important; }
-/* titles: Jacquard 24, blackletter (chapter cards, the cinematic title card, big floating titles) */
-:root.ui-px body :is(.chcard__t, .ft.title, .ui-title, .chcard__t *) {
+/* titles: Jacquard 24, blackletter (chapter cards, the cinematic title card, big floating titles, the pause card) */
+:root.ui-px body :is(.chcard__t, .ft.title, .ui-title, .chcard__t *, #pause .ttl) {
   font-family: var(--f-title) !important; font-size: var(--fs-title) !important; line-height: var(--lh-title) !important; }
 /* the wordmark (the cinematic title card's BUSHED): Jersey 25, blackletter capitals do not read */
 :root.ui-px body :is(.cine__name, .cine__name *, .ui-big) {
   font-family: var(--f-big) !important; font-size: var(--fs-big) !important; line-height: var(--lh-big) !important; }
 /* headings: Jacquard 12 */
-:root.ui-px body :is(.ui-head, #pause .ttl, .bobj.is-chapter .bobj__t) {
+:root.ui-px body :is(.ui-head, .bobj.is-chapter .bobj__t) {
   font-family: var(--f-head) !important; font-size: var(--fs-head) !important; line-height: var(--lh-head) !important; }
 /* the hand: Jacquarda Bastarda (written words: a chapter card's epigraph, the porch menu's line, notes in the DOM) */
 :root.ui-px body :is(.ui-hand, .chcard__s, .cine__th, .ft-mark .s, .ui-hand *) {

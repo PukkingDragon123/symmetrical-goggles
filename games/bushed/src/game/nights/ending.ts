@@ -7,7 +7,7 @@
 //                     treeline go out one by one. (After: quiet nights, as long as the plate's out. Hot.)
 //   Gone up the line  You won't. He takes the lantern and goes down to the water to feed it one last time himself,
 //                     and for the first time you see it whole, walking behind him in his light. The lantern goes out
-//                     over the lake. (After: the nights get worse; on Thursday, Gérard's tab is signed in your hand.)
+//                     over the pond. (After: the nights get worse; his Thursday parcel is signed for in your hand.)
 import * as THREE from 'three';
 import type { Game } from '../game';
 import { audio } from '../../audio/audio';
@@ -31,7 +31,8 @@ export function installEnding(g: Game, s: Stage, d: NightDirector, W: StoryWorld
     const run = e.kind === 'gone' ? gone : cook;
     void s.puppet.ready().then(() => run(g, s, W)).catch((err) => console.warn('[nights] ending', err)).finally(() => { clear(g, 'ending_cine'); s.puppet.hide(); });
   });
-  // after "Gone up the line": the first Thursday, Gérard's tab book has a new line in it, in your hand
+  // after "Gone up the line": the first Thursday, Gérard's tab book has a new line in it, in your hand (the big world's
+  // store; in the small world the Friday slip in the supply box says it: src/game/nights/supply.ts)
   let tabT = 5;
   g.updaters.push((dt) => {
     tabT -= dt;
@@ -68,7 +69,9 @@ async function cook(g: Game, s: Stage, W: StoryWorld): Promise<void> {
     if (!ok) { clearInterval(eat); return; }
     // the reverse: him, looking past you at it, and the long shape in the dark at your back
     sc.sub('Good. ...Good. Now it\'ll sleep a while. Every night, kid. Hot. Never scraps.', 'Pépère', 5);
-    await sc.shot(still(up(rp.clone().addScaledVector(fwd, -0.4), 1.25), up(behindMe, 1.3)), 5, { lens: { mm: 85 }, handheld: 0.4 });
+    // framed on its head bent to the plate (the bone, when there is one), a little under it so the shoulders are in
+    const hd = s.puppet.headPos()?.add(new THREE.Vector3(0, -0.18, 0)) ?? up(behindMe, 1.3);
+    await sc.shot(still(up(rp.clone().addScaledVector(fwd, -0.4), 1.25), hd), 5, { lens: { mm: 60 }, handheld: 0.4 });
     clearInterval(eat);
     // up and out over the camp: the eyes in the treeline going out
     s.puppet.hide();

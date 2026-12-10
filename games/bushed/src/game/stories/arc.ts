@@ -18,6 +18,9 @@
 // Between the steps the dread climbs (dread.ts): knocks after the first plates, footsteps on the line that stop when
 // you stop, his radio on a Thursday at nine, a lantern at the camp, the triangle ringing once by itself, the cabin
 // stove lit when you come home.
+// r13-arc: in the small world (no town; ?bigworld=1 keeps the old one) Chapter One's errands are at the end of the
+// road: his letter comes up in the supply box, the load you sell is logs on the landing for Réjean's truck, and the
+// tab comes back in the box as Gérard's account sheet (src/game/nights/supply.ts). The camp is on the beaver pond.
 // What happened to Ray: Pépère Ray, your grandfather, died this spring. He left you the cabin, Camp Kettle and
 // Délima's tradition in his will, and hid his pages so you'd find the rest yourself. Somebody has been sleeping in
 // the cookhouse since; the boot prints are fresh; the ranger's camera caught him in October. The night you ring
@@ -78,7 +81,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    n: 2, title: 'The plates', hint: 'Five sets north of the lake trail. Tin lids on the trees, numbered.', steps: [
+    n: 2, title: 'The plates', hint: 'Five sets along his line from the split rock. Tin lids on the trees, numbered.' /* r13-arc */, steps: [
       S('sets', (g) => `Walk Ray's line: five sets (${Math.min(5, count(g, 'set:'))}/5)`, (g) => count(g, 'set:') >= 5),
       S('fed', (g) => `Put food on Ray's plates (${Math.min(3, count(g, 'plate:fed:'))}/3)`, (g) => count(g, 'plate:fed:') >= 3),
       S('gift', (g) => count(g, 'plate:fed:') > 0 && !giftReady(g) ? 'Sleep. Whatever comes for the plates comes at night' : 'Check Ray\'s plates: something came in the night'),
@@ -92,7 +95,7 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
   {
-    n: 4, title: 'The lake', hint: 'Boot prints in the mud outside the cookhouse door. Fresh ones. His size.', steps: [
+    n: 4, title: 'The water', /* r13-arc: a pond in the small world */ hint: 'Boot prints in the mud outside the cookhouse door. Fresh ones. His size.', steps: [
       S('dock', 'Follow the boot prints from the cookhouse door'),
       S('hammer', 'See what\'s hanging at the end of the dock'),
     ],
@@ -196,7 +199,7 @@ const GIFTS: { item: string; n: number; text: string }[] = [
   { item: 'berries', n: 2, text: 'Licked clean. Blueberries on the plate, and beside it a print in the moss as long as my forearm.' },
   { item: 'chanterelle', n: 2, text: 'Licked clean, and washed. Chanterelles laid out in a ring. Somebody taught it that. Somebody\'s grandmother.' },
   { item: 'firestarter', n: 2, text: 'Licked clean. Two sticks of fatwood, gouged out of a pine root with something that wasn\'t a knife.' },
-  { item: 'fish', n: 1, text: 'Licked clean. A lake trout on the plate, still cold. The eyes are gone. Just the eyes.' },
+  { item: 'fish', n: 1, text: 'Licked clean. A trout on the plate, still cold. The eyes are gone. Just the eyes.' },
 ];
 
 export class Arc {
@@ -382,7 +385,7 @@ export class Arc {
     if (has(g, 'ending')) { think('Once, for the others. Something answers from the treeline.', 3); setTimeout(() => clang(W.postTop, 0.7), 900); return; }
     const sundown = g.hour >= 17.5 && g.hour < 22.5;
     if (!has(g, 'supper')) { think('Nothing on the table. Ringing for supper with no supper is just being cruel.', 3.5); return; }
-    if (!sundown) { think('It rings out over the lake. Nothing comes. Ray said sundown.', 3.5); return; }
+    if (!sundown) { think('It rings out over the water. Nothing comes. Ray said sundown.', 3.5); return; }
     if (this.finale) return;
     this.finale = new Finale(g, W);
   }
@@ -633,7 +636,7 @@ class Finale {
     this.ray = NPCS.get('ray') ?? null;
     clang(W.postTop, 1, 0.9); clang(W.postTop, 1, 1.8);
     this.gate.hold((text, who) => who === 'Pépère' || text.startsWith('<b>Pépère:</b>'));
-    this.own('It goes out over the lake and doesn\'t come back.', 3.5);
+    this.own('It goes out over the water and doesn\'t come back.', 3.5);
     g.timeScale = Math.min(g.timeScale, 30);
   }
 

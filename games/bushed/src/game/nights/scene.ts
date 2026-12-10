@@ -69,6 +69,12 @@ export async function cutscene(g: Game, s: Stage, body: (sc: Scene) => Promise<v
   g.mode = 'cutscene';
   cineUI.open();
   hud.setLabel(''); hud.showDot(false);
+  // a page held up (a slip, a letter) doesn't stay in front of the lens through the scene
+  const gr = g as unknown as { reading: THREE.Object3D | null; hands?: { heldItem?: string | null; equip(id: string | null): void } };
+  if (gr.reading) {
+    gr.reading.removeFromParent(); gr.reading = null;
+    const cur = gr.hands?.heldItem; if (gr.hands && cur) { gr.hands.equip(null); gr.hands.equip(cur); }
+  }
   if (o.bars !== false) cineUI.letterbox(true, 0.8);
   // hold Space / Esc to skip; the arms stay out of the picture
   let hold = 0;

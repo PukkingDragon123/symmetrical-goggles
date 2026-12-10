@@ -459,7 +459,8 @@ their native size), Departure Mono (Pixel Operator Mono was cleaner).
 
 Known gap: textures BAKED in earlier rounds (printed posters and flyers, packaging and grocery labels, the plaque and
 museum labels, `src/places/tools/print/realtype.py`, `src/places/packaging/tools/pk.py`) still carry round 12's smooth
-type in their image files; the bake tools load their own TTF cache, not these files.
+type in their image files (those faces stay credited in the textures' own sections below: SIL OFL 1.1); the bake tools
+load their own TTF cache, not these files.
 
 ## Code
 

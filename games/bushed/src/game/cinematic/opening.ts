@@ -382,6 +382,8 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
   };
   const late = () => {
     // dusk under rain cloud: cold, a little desaturated; the cab gets a faint warm fill for the close shots
+    // r13-opening: no first-person hands in the film (game.update shows the arms every frame it isn't driving)
+    if (g.arms) g.arms.object.visible = false;
     const gr = g.R.grade;
     gr.warm -= 0.12; gr.saturation *= 0.9;
     if (fill > 0) { g.flashlight.intensity = fill; g.flashlight.color.setRGB(1, 0.8, 0.55); }

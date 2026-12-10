@@ -89,15 +89,20 @@ function hollowCedar(s: Site): void {
   s.put(grp, 0, y, 0, 0);
   const r0 = model.radiusAt(0.4) * S;
   // the hollow: a dark slot on the side away from the creek (local -Z), rimmed with rotten wood
-  const slot = new THREE.Mesh(new THREE.PlaneGeometry(r0 * 0.9, 1.55), new THREE.MeshBasicMaterial({ color: 0x050403 }));
+  // a split in the trunk, wide at the foot and pointed at the top (frost and fire opened it), black inside
+  const hw = r0 * 0.42, sh = new THREE.Shape();
+  sh.moveTo(-hw, 0); sh.quadraticCurveTo(-hw * 0.95, 0.9, -hw * 0.35, 1.45); sh.quadraticCurveTo(-0.04, 1.72, 0.02, 1.78);
+  sh.quadraticCurveTo(hw * 0.2, 1.5, hw * 0.55, 1.2); sh.quadraticCurveTo(hw * 0.98, 0.7, hw * 0.9, 0); sh.closePath();
+  const slot = new THREE.Mesh(new THREE.ShapeGeometry(sh, 8), new THREE.MeshBasicMaterial({ color: 0x040302, side: THREE.DoubleSide }));
   slot.name = 'cedar_hollow';
   const sp = new THREE.Group();
   sp.add(slot);
-  slot.position.set(0, 0.78, 0);
+  slot.position.set(0, 0, 0);
   sp.userData.keepFar = true;
   s.put(sp, 0, y + 0.02, -(r0 * 0.93), Math.PI);
   s.at(0, y, -(r0 * 0.9), 0);
-  s.ms.tube('r_endgrain', [V(-r0 * 0.47, 0, 0.02), V(-r0 * 0.4, 1.0, 0.03), V(-r0 * 0.12, 1.62, 0.03), V(r0 * 0.15, 1.62, 0.03), V(r0 * 0.42, 1.0, 0.03), V(r0 * 0.47, 0, 0.02)], 0.06, 4);
+  // (the slot's group is turned round: its x is the frame's -x)
+  s.ms.tube('r_endgrain', [V(hw * 1.04, 0, -0.03), V(hw * 0.98, 0.9, -0.04), V(hw * 0.36, 1.5, -0.04), V(-0.02, 1.84, -0.04), V(-hw * 0.58, 1.24, -0.04), V(-hw * 0.95, 0.7, -0.04), V(-hw * 0.94, 0, -0.03)], 0.05, 4);
   s.col(0, y + 3, 0, r0 * 0.75, 3, r0 * 0.75);
   registerInteractable(sp, {
     kind: 'custom', reach: 2.4,
@@ -190,6 +195,7 @@ export function installEdge(g: G): { state: () => object } {
   if (BIGWORLD) return { state: () => ({ off: true }) };
   // the dark that closes in at the edge: a vignette over the view (under the HUD)
   const veil = document.createElement('div');
+  veil.id = 'bush-veil';
   veil.style.cssText = 'position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 0.6s linear;'
     + 'background:radial-gradient(ellipse at center, rgba(0,0,0,0) 25%, rgba(2,3,4,0.85) 70%, rgba(0,0,0,0.98) 100%);z-index:0;';
   (document.getElementById('ui') ?? document.body).prepend(veil);
@@ -223,8 +229,8 @@ export function installEdge(g: G): { state: () => object } {
     const p = driving ? g.jeep.root.position : g.player.pos;
     const d = edgeDist(p.x, p.z);
     // the dark closes in over the last few metres
-    const k = Math.max(0, Math.min(1, (d + 4) / 16));
-    const o = (k * 0.9).toFixed(2);
+    const k = Math.max(0, Math.min(1, (d + 10) / 20));
+    const o = (k * 0.95).toFixed(2);
     if (veil.style.opacity !== o) veil.style.opacity = o;
     if (d > -5 && t - warnedAt > 35) { warnedAt = t; say(pick(LINES[edgeKind(p.x, p.z)]), 5); }
     // past the bush edge a little way, or down over the ravine's lip at all (its walls are too steep to climb back)
@@ -234,7 +240,13 @@ export function installEdge(g: G): { state: () => object } {
     if (!driving) {
       const pp = g.player.pos as THREE.Vector3, h = heightAt(pp.x, pp.z);
       if (h < WORLD.waterY - 1.0 && pp.y < WORLD.waterY - 0.35) {
-        const e = 1.5, gx = heightAt(pp.x + e, pp.z) - heightAt(pp.x - e, pp.z), gz = heightAt(pp.x, pp.z + e) - heightAt(pp.x, pp.z - e), l = Math.hypot(gx, gz) || 1;
+        // up the bottom's slope; where it is flat, out from the pond's middle, or south across the river (the map's side)
+        const e = 1.5, P = SPOTS.pond;
+        let gx = heightAt(pp.x + e, pp.z) - heightAt(pp.x - e, pp.z), gz = heightAt(pp.x, pp.z + e) - heightAt(pp.x, pp.z - e);
+        if (Math.hypot(gx, gz) < 0.3) {
+          if (Math.hypot(pp.x - P.x, pp.z - P.z) < P.r * 1.8) { gx = pp.x - P.x; gz = pp.z - P.z; } else { gx = 0; gz = 1; }
+        }
+        const l = Math.hypot(gx, gz) || 1;
         g.player.teleport(pp.x + (gx / l) * 0.45, null, pp.z + (gz / l) * 0.45);
         if (t - deepAt > 20) { deepAt = t; say(pick(LINES.deep), 4); }
       }

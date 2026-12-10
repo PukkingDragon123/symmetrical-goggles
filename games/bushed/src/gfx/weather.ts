@@ -60,6 +60,7 @@ const NIGHT_GLSL = /* glsl */`
   uniform vec4 uLampPos[${MAX_LAMPS}]; uniform vec3 uLampCol[${MAX_LAMPS}];
   uniform float uFlash; uniform vec3 uFlashCol; uniform float uNightLit;
   uniform vec4 uRoofA[${MAX_ROOFS}]; uniform vec4 uRoofB[${MAX_ROOFS}];
+  uniform vec4 uEaveA[${MAX_EAVES}]; uniform vec4 uEaveB[${MAX_EAVES}];
   uniform sampler2D uGround; uniform vec4 uGroundBox;
   vec3 nightLight(vec3 wp) {
     vec3 d = wp - uTorchPos; float dl = max(length(d), 0.05);
@@ -135,7 +136,7 @@ function field(n: number, kind: Kind): THREE.Mesh {
     void main() {
       vUv = uv; vSeed = aSeed.w; vLit = vec3(1.0);
       float on = step(aSeed.w, uAmount);
-      ${kind === 'splash' ? `
+      ${kind === 'splash' ? `{
       // r13-night: a crown of water: each instance lives a short cycle, then hops to a new random spot
       float per = 0.35 + aSeed.y * 0.45;
       float cyc = uTime / per + aSeed.z * 13.0;
@@ -153,7 +154,7 @@ function field(n: number, kind: Kind): THREE.Mesh {
       vSeed = ph;
       vLit = mix(vec3(1.0), nightLight(wp) * 2.5, uNightLit);
       gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
-      return;` : kind === 'drip' ? `
+      return; }` : kind === 'drip' ? `{
       // r13-night: drops gather on an eave, let go and fall to the ground
       int si = int(floor(aSeed.x * ${MAX_EAVES}.0));
       vec4 A = uEaveA[0], B = uEaveB[0];
@@ -174,7 +175,7 @@ function field(n: number, kind: Kind): THREE.Mesh {
       vA = on * A.w * smoothstep(30.0, 10.0, d) * step(0.001, t);
       vLit = mix(vec3(1.0), nightLight(wp) * 1.6, uNightLit);
       gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
-      return;` : ''}
+      return; }` : ''}
       vec3 p = (aSeed.xyz - 0.5) * uBox;
       ${kind === 'rain' ? `
         p.y -= uTime * (9.0 + aSeed.w * 3.0);
@@ -211,6 +212,7 @@ function field(n: number, kind: Kind): THREE.Mesh {
       ${kind === 'rain' ? `
         // r13-night: no rain under the roofs; at night a streak is only seen where a light catches it
         vA *= 1.0 - underRoof(wp);
+        vA *= mix(1.0, smoothstep(0.9, 2.6, d), uNightLit); // a streak an arm's length off, lit by the torch, is a glaring rod
         vLit = mix(vec3(1.0), nightLight(wp) * 2.0, uNightLit);` : ''}
       ${kind === 'mote' || kind === 'fluff' || kind === 'pollen' ? `
         // in the sun: bright, and brightest looking toward it (forward scatter); in shade: barely there

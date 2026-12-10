@@ -453,7 +453,7 @@ export class Phone {
         if (!['camera', 'gallery'].includes(a.id)) { g.fillStyle = 'rgba(20,20,20,0.35)'; g.beginPath(); g.roundRect(x - s / 2, y - s / 2, s, s, 22); g.fill(); }
       }
       g.fillStyle = '#f6ecd2'; g.font = `500 21px ${FONT.ui}`; // r13-fonts
-      fillType(g, a.name, x, y + s / 2 + 30);
+      fillType(g, a.name, x, y + s / 2 + 30, cell - 10); // r13-fonts: the pixel label stays under its own icon (a smaller step when long)
     });
     // r8-story: the hints at 28 canvas px (about 11 CSS px on a 768p screen), on two lines
     g.font = `500 28px ${FONT.ui}`; g.fillStyle = 'rgba(246,236,210,0.9)'; // r13-fonts

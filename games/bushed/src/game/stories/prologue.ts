@@ -45,6 +45,19 @@ import { cb } from '../cinematic/cb';
 import { cabinPt, cabinGround, cabinDir, washTub, tableForTwo, Prints, Actor, fuelCan, powerRig, pourTarget, strike, type PowerRig } from '../cinematic/staging';
 
 const anchorObj = (game: Game, place: 'cabin' | 'store', name: string): THREE.Object3D | null => (game[place]?.anchors?.[name] as THREE.Object3D | undefined) ?? null;
+/** r13-opening: the cabin stove's own firelight (the unnamed point light by the stove), or null */
+function coldStoveLight(game: Game): THREE.PointLight | null {
+  const at = anchorObj(game, 'cabin', 'stove') ?? anchorObj(game, 'cabin', 'stove_origin');
+  if (!at) return null;
+  const p = at.getWorldPosition(new THREE.Vector3()), q = new THREE.Vector3();
+  let best: THREE.PointLight | null = null, bd = 1.8;
+  for (const l of (game.cabin?.lights ?? []) as THREE.Light[]) {
+    if (l.name || !(l as THREE.PointLight).isPointLight) continue;
+    const dd = l.getWorldPosition(q).distanceTo(p);
+    if (dd < bd) { bd = dd; best = l as THREE.PointLight; }
+  }
+  return best;
+}
 /** a person's head, for the objective pin */
 
 /** Pépère's standing order at Pruneau's: what the first supper is made of (only what this build sells) */
@@ -115,7 +128,6 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     night.beats.push({ id, t: +night.clock.toFixed(1), hour: +game.hour.toFixed(2) });
     console.info(`[night] beat ${id} @${game.hour.toFixed(2)}`);
   };
-  beat('shop');
   installObjectives(game);
   game.flags.add('opening_seen');
   const pin = new THREE.Vector3();
@@ -128,6 +140,26 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   // what the night needs, placed now (the cabin is dark until you throw the main)
   const rig = powerRig(game);
   if (rig.real) rig.setMain(false);
+  // r13-opening: his stove has been cold for weeks; its light keeps a banked-fire floor (places/stove.ts) that glowed
+  // in the window at the end of the road and spilled on the mud. Dark (colour only: no light count change) until lit
+  const stoveLight = coldStoveLight(game);
+  const emberCol = stoveLight ? stoveLight.color.clone() : null;
+  if (stoveLight && !game.stove.lit) stoveLight.color.setRGB(0, 0, 0);
+  const warmStove = () => { if (stoveLight && emberCol) stoveLight.color.copy(emberCol); };
+  /** the stove's firelight to k of its own over secs (in the outage a shut barrel stove glows; it doesn't light the room) */
+  const fadeStove = (k: number, secs: number) => {
+    if (!stoveLight || !emberCol) return;
+    const from = stoveLight.color.r / Math.max(1e-4, emberCol.r);
+    let t = 0, done = false;
+    const u = (dt: number) => {
+      if (done) return;
+      t += dt;
+      const e = Math.min(1, t / Math.max(1e-3, secs));
+      stoveLight.color.copy(emberCol).multiplyScalar(from + (k - from) * e);
+      if (e >= 1) { done = true; queueMicrotask(() => { const i = game.updaters.indexOf(u); if (i >= 0) game.updaters.splice(i, 1); }); }
+    };
+    game.updaters.push(u);
+  };
   const actor = new Actor(game);
   void actor.ready();
   const prints = new Prints(game);
@@ -161,18 +193,20 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   setObjective({ id: 'intro:road', kicker: 'Lot 14, Rang 4', text: 'Drive down the logging road to Pépère\'s cabin', target: cabinDoor, reach: 30 });
   const phone = ensurePhone(game);
   const maps = phone.apps.maps;
-  const toCabin = () => Math.hypot(game.player.pos.x - SPOTS.cabin.x, game.player.pos.z - SPOTS.cabin.z);
+  // r13-opening: where you are on the road: the truck while you drive it (player.pos lags a seat-in by a frame)
+  const here = (): { x: number; z: number } => (game.mode === 'drive' && v ? v.root.position : game.player.pos);
+  const toCabin = () => Math.hypot(here().x - SPOTS.cabin.x, here().z - SPOTS.cabin.z);
   const road = arrivalRoad();
   const far0 = Math.max(60, toCabin());
   if (v) void maps.setRoute(routeToCabin({ x: v.root.position.x, z: v.root.position.z }), { name: 'Lot 14 · Rang 4', arrive: 14 });
   /** 0 at the road's far end .. 1 at the cabin */
   const progress = (): number => {
-    const p = game.player.pos;
+    const p = here();
     if (road && road.length > 1) return THREE.MathUtils.clamp(arrivalProgress(road, p.x, p.z) / road.length, 0, 1);
     return THREE.MathUtils.clamp(1 - (toCabin() - 34) / (far0 - 34), 0, 1);
   };
   const hour0 = Math.min(game.hour > 12 ? game.hour : 19.9, 20.0);
-  let roadT = 0, said = 0, nextBolt = 12, rainAt = -1, cbDone = false, cbOn = false, cbCut = false;
+  let roadT = 0, said = 0, nextBolt = 12, rainAt = -1, cbDone = false, cbOn = false, cbCut = false, darkened = false;
   let figure: 'no' | 'up' | 'gone' = 'no', figT = 0, figAt: THREE.Vector3 | null = null;
   const fig0 = 0.5 + Math.random() * 0.1;
   // Gérard on the CB as you roll (overs one after another, static between); whatever is on the road takes the signal
@@ -190,6 +224,8 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   };
   await d.until(() => {
     roadT += frameDt();
+    // r13-opening: his panel was left off: no lit window waits at the end of the road (as soon as the wiring exists)
+    if (!darkened && rig.real) { darkened = true; rig.setMain(false); }
     const p = progress();
     // night comes down on the logging road (the clock follows you down it) and the rain comes in with it
     const want = hour0 + (20.45 - hour0) * THREE.MathUtils.smoothstep(p, 0, 0.8);
@@ -205,7 +241,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
       if (m < road.length - 30) {
         const at = alongArrival(road, m);
         const side = Math.random() < 0.5 ? -1 : 1;
-        const x = at.p.x + at.dir.z * 2.2 * side, z = at.p.z - at.dir.x * 2.2 * side;   // on the shoulder
+        const x = at.p.x + at.dir.z * 1.35 * side, z = at.p.z - at.dir.x * 1.35 * side;   // the road's edge, in the beams
         figAt = new THREE.Vector3(x, heightAt(x, z), z);
         actor.show(figAt, v.root.position.clone(), 'freeze');
         figure = 'up'; figT = 0; said = 2;
@@ -229,7 +265,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
       }
     }
     if (roadT > nextBolt) { nextBolt = roadT + 16 + Math.random() * 14; env.lightning(game, false); }
-    return toCabin() < 34 && ((game.mode === 'drive' && Math.abs(v?.speed ?? 0) < 3) || game.mode === 'walk');
+    return roadT > 1.5 && toCabin() < 34 && ((game.mode === 'drive' && Math.abs(v?.speed ?? 0) < 3) || game.mode === 'walk');
   });
   actor.hide();
   if (!cbDone && !cbCut) cb.close(game);
@@ -237,6 +273,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
 
   // ======================================================================== arrival: the engine off, the dark
   beat('arrive');
+  if (rig.real) rig.setMain(false);   // dark when you get there, whatever touched the panel meanwhile
   game.timeScale = 4;
   env.night(game, true);
   env.rain(game, 0.9, 6); env.wind(game, 0.75);
@@ -421,6 +458,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     if (game.stove.lit && !stoveSteps[1].done) { stoveSteps[1].done = true; tickObjective('light'); }
     return game.stove.lit;
   });
+  warmStove();
   completeObjective();
   think('The stove ticks as it warms. Best sound in the world.', 4);
 
@@ -445,6 +483,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   await d.sleep(1.3);
   rig.cut();
   radioOff(game);
+  fadeStove(0.35, 2.3);   // r13-opening: with the lamps (NIGHT's brown-out runs 2.3 s)
   const cooking = (game as unknown as { cooking?: { active?: boolean; exit?: () => void } }).cooking;
   await d.sleep(0.6);
   if (cooking?.active) cooking.exit?.();
@@ -564,6 +603,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
 
   // ======================================================================== run
   beat('run');
+  fadeStove(1, 0.8);   // the lamps are back on the generator
   heart.rate(150); heart.vol(0.6, 0.5);
   setObjective({ id: 'intro:run', kicker: 'The first night', text: 'Get inside', target: doorPos, reach: 1.2 });
   const chase = chaser(game);
@@ -801,12 +841,26 @@ async function scare(g: Game, d: Director, actor: Actor, rig: PowerRig): Promise
   const eye = g.camera.position.clone();
   const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0; f.normalize();
   const yaw0 = Math.atan2(f.x, f.z);
-  const at = g.player.pos.clone().addScaledVector(f, -2.3);
+  // r13-opening: it stands in the mouth of his generator shed, on the path home (NIGHT's shed has a back wall, a side
+  // wall and a roof: straight behind you was a wall). Without the shed: behind you, between you and the cabin
+  const shed = g.home.generator.shed ?? null;
+  const mouth = shed?.getObjectByName('gen_shed')?.getWorldPosition(new THREE.Vector3()) ?? null;
+  const toward = (mouth ?? (g.cabin?.anchors?.door as THREE.Object3D | undefined)?.getWorldPosition(new THREE.Vector3()) ?? g.player.pos.clone().addScaledVector(f, -3))
+    .clone().sub(g.player.pos).setY(0);
+  if (toward.lengthSq() < 0.04 || (!mouth && toward.clone().normalize().dot(f) > 0.3)) toward.copy(f).multiplyScalar(-1);
+  const reach = THREE.MathUtils.clamp((mouth ? toward.length() + 0.9 : 2.3), 2.3, 4.6);
+  toward.normalize();
+  const at = g.player.pos.clone().addScaledVector(toward, reach);
+  at.y = heightAt(at.x, at.z);
   actor.show(at, g.player.pos, 'freeze');
   g.flashOn = true;
+  // the shortest way round to it, always more than a half turn's worth of whip
+  let turn = Math.atan2(toward.x, toward.z) - yaw0;
+  while (turn > Math.PI) turn -= Math.PI * 2;
+  while (turn < -Math.PI) turn += Math.PI * 2;
   const whip = (c: Parameters<ShotFn>[0], k: number) => {
     const e = easeIn(Math.min(1, k * 1.15));
-    const y = yaw0 + Math.PI * 0.97 * e;
+    const y = yaw0 + turn * e;
     c.pos.copy(eye);
     c.look.set(eye.x + Math.sin(y) * 4, eye.y + 0.25 * e, eye.z + Math.cos(y) * 4);
   };
@@ -828,6 +882,9 @@ async function scare(g: Game, d: Director, actor: Actor, rig: PowerRig): Promise
     g.flashOn = true;
     g.sound('flashlight_click', undefined, 0.6);
     await s.wait(0.9);
+    // you're left facing where it stood: the way home
+    g.player.yaw = Math.atan2(-toward.x, -toward.z);
+    g.player.pitch = -0.04;
   }, { skippable: false, blendIn: 0, blendOut: 0.35, letterbox: false });
   actor.hide();
 }

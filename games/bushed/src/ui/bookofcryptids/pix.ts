@@ -42,7 +42,7 @@ export interface TextOpts {
   over?: RGB;
 }
 
-// r13-fonts: the book's faces. 16: the text (Pixel Operator, caps 9 texels); 32: a title (Jacquard 24, caps 25); 64:
+// r13-fonts: the book's faces. 16: the text (Pixel Operator Bold, caps 9 texels); 32: a title (Jacquard 24, caps 25); 64:
 // the same at two texels a font pixel. Words in capitals take Jersey 25 (blackletter capitals do not read).
 const CAPS = (s: string) => /[A-Z]{2}/.test(s) && !/[a-z]/.test(s);
 function bookFace(size: number, s = ''): { face: TypeFace; pf: PixKey; k: number } {
@@ -50,7 +50,8 @@ function bookFace(size: number, s = ''): { face: TypeFace; pf: PixKey; k: number
     const k = size >= 48 ? Math.max(2, Math.round(size / 32)) : 1;
     return CAPS(s) ? { face: 'big', pf: 'j25', k } : { face: 'title', pf: 'jq24', k };
   }
-  return { face: 'ui', pf: 'po', k: Math.max(1, Math.round(size / 16)) };
+  // r13-fonts: the body in Pixel Operator Bold: two-pixel stems keep their ink on a page seen at an angle
+  return { face: 'ui', pf: 'poBold', k: Math.max(1, Math.round(size / 16)) };
 }
 /** a recorded line of type (drawn by toCanvas) */
 export interface TextOp { s: string; x: number; y: number; size: number; /* em in texels (16 / 32 / 64) */ col: RGB; align: 'left' | 'center' | 'right'; fade: number; wet: boolean; under?: RGB; w: number; clip?: number; alpha?: number; /** r13-fonts: a pasted buffer's scale (texels per font pixel x this) */ mul?: number }

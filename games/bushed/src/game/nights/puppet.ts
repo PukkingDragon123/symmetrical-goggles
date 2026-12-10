@@ -78,6 +78,15 @@ export class Puppet {
     this.step(0);
   }
   pose(clip: string): void { this.h?.play(clip); }
+  /** where its head is now (the 'head' bone), while it's on show */
+  headPos(out = new THREE.Vector3()): THREE.Vector3 | null {
+    if (!this.h || !this.on) return null;
+    const found: THREE.Object3D[] = [];
+    this.h.object.traverse((o) => { if (!found.length && (o as THREE.Bone).isBone && o.name === 'head') found.push(o); });
+    if (!found.length) return null;
+    this.h.object.updateWorldMatrix(true, true);
+    return found[0].getWorldPosition(out);
+  }
   hide(): void {
     if (!this.h) return;
     this.on = false;

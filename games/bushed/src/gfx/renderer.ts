@@ -1014,17 +1014,22 @@ export class Renderer {
             vec3 W3p = vec3(0.2126, 0.7152, 0.0722);
             float lp = dot(col, W3p);
             // shade leans dusk violet-blue, light leans warm amber (multiplicative: black stays black)
-            col *= 1.0 + uPaintGrade * (vec3(-0.03, -0.008, 0.045) * (1.0 - smoothstep(0.04, 0.42, lp)) * smoothstep(0.0, 0.05, lp)
-                                     + vec3(0.025, 0.008, -0.03) * smoothstep(0.5, 0.95, lp));
+            col *= 1.0 + uPaintGrade * (vec3(-0.015, -0.004, 0.025) * (1.0 - smoothstep(0.04, 0.42, lp)) * smoothstep(0.0, 0.05, lp)
+                                     + vec3(0.02, 0.006, -0.02) * smoothstep(0.5, 0.95, lp));
             // a painter's mid-tone richness
             lp = dot(col, W3p);
             col = mix(vec3(lp), col, 1.0 + 0.1 * uPaintGrade * smoothstep(0.08, 0.3, lp) * (1.0 - smoothstep(0.6, 0.9, lp)));
-            vec2 tq = 1.0 / uRes;
+            // r13-look: smooth = a gentle change over +-2 px both ways: a painted texel's flat inside (no change) and its
+            // edges (a palette step) are not gradients, so textured walls and floors keep their clusters undithered
+            vec2 tq = 2.0 / uRes;
             float q0 = log2(dot(src.rgb, W3p) + 1e-3);
-            float qx = abs(log2(dot(texture2D(tColor, uv + vec2(tq.x, 0.0)).rgb, W3p) + 1e-3) - q0);
-            float qy = abs(log2(dot(texture2D(tColor, uv + vec2(0.0, tq.y)).rgb, W3p) + 1e-3) - q0);
-            float smoothQ = 1.0 - smoothstep(0.06, 0.25, max(qx, qy));
-            float darkQ = 1.0 - smoothstep(0.1, 0.3, dot(col, W3p));
+            float qa = abs(log2(dot(texture2D(tColor, uv + vec2(tq.x, 0.0)).rgb, W3p) + 1e-3) - q0);
+            float qb = abs(log2(dot(texture2D(tColor, uv - vec2(tq.x, 0.0)).rgb, W3p) + 1e-3) - q0);
+            float qc = abs(log2(dot(texture2D(tColor, uv + vec2(0.0, tq.y)).rgb, W3p) + 1e-3) - q0);
+            float qd = abs(log2(dot(texture2D(tColor, uv - vec2(0.0, tq.y)).rgb, W3p) + 1e-3) - q0);
+            float qm = max(max(qa, qb), max(qc, qd));
+            float smoothQ = smoothstep(0.002, 0.008, qm) * (1.0 - smoothstep(0.05, 0.14, qm));
+            float darkQ = 1.0 - smoothstep(0.08, 0.26, dot(col, W3p));
             float kq = smoothQ * darkQ * step(0.5, uPaintLevels);
             float bq = bayer4(floor(px / uPaintCell)) - 0.5;
             vec3 dq = floor(col * uPaintLevels + 0.5 + bq) / max(uPaintLevels, 1.0);

@@ -537,10 +537,11 @@ export class Hotbar {
         cv.style.bottom = `${2 * k}px`;
         return;
       }
-      const S = Math.max(1, this.k * Math.max(1, Math.min(3, devicePixelRatio || 1))); // r7-pack; r8-story: never below 1 (crisp when k < 1)
-      cv.width = Math.round(BAR_W * S); cv.height = Math.round(CV_H * S);
-      // r13-fonts: one canvas pixel per screen pixel, the left edge on a whole pixel (pixel digits stay on their grid)
+      // r13-fonts: one canvas pixel per device pixel at the bar's size (k CSS px per bar unit; the old floor of 1 drew a
+      // k < 1 bar at full size), the left edge on a whole pixel (pixel digits stay on their grid)
       const dpr = devicePixelRatio || 1;
+      const S = Math.max(0.5, this.k * dpr); // r7-pack
+      cv.width = Math.round(BAR_W * S); cv.height = Math.round(CV_H * S);
       cv.style.width = `${cv.width / dpr}px`; cv.style.height = `${cv.height / dpr}px`;
       cv.style.left = `${Math.round((innerWidth * dpr - cv.width) / 2) / dpr}px`;
       this.cx!.setTransform(S, 0, 0, S, 0, 0);

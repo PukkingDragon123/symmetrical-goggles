@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>BUSHED inventory</title>
   <style>
+    @font-face { font-family: 'Pixel Operator'; src: url(/assets/fonts/PixelOperator.woff2) format('woff2'); } @font-face { font-family: 'Pixel Operator Mono'; src: url(/assets/fonts/PixelOperatorMono.woff2) format('woff2'); } /* r13-fonts: pixel type only */
+
     html, body { margin: 0; height: 100%; background: #000; overflow: hidden; color: #e8dcc8; }
     #game { width: 100vw; height: 100vh; display: block; image-rendering: pixelated; cursor: none; }
     #ui { position: fixed; inset: 0; pointer-events: none; }
-    #help { position: fixed; left: 10px; bottom: 8px; font: 15px Inter, system-ui, sans-serif; color: #cdbf9f; text-shadow: 0 2px 0 #000; opacity: .8; }
+    #help { position: fixed; left: 10px; bottom: 8px; font: 16px/18px 'Pixel Operator'; color: #cdbf9f; text-shadow: 0 2px 0 #000; opacity: .8; }
     body.shot #help { display: none; }
     #sheet { position: fixed; inset: 0; background: #2a2119; display: none; overflow: auto; padding: 16px; box-sizing: border-box; }
-    #sheet .cell { display: inline-block; width: 150px; margin: 4px; text-align: center; font: 15px Inter, system-ui, sans-serif; color: #e9dcc0; vertical-align: top; }
+    #sheet .cell { display: inline-block; width: 150px; margin: 4px; text-align: center; font: 16px/18px 'Pixel Operator'; color: #e9dcc0; vertical-align: top; }
     #sheet canvas { image-rendering: pixelated; background: #3b2f24; display: block; margin: 0 auto 4px; }
   </style>
 </head>

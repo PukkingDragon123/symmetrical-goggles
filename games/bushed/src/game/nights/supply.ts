@@ -21,6 +21,7 @@
 // st:boxmail:<letter>, st:due=<dollars>, st:run=<day>, st:boxnew, st:job=<index>, st:jobdone:<id>, st:parcel=<day>,
 // st:tookparcel=<day>, st:sold, st:tabdue, st:tab_seen, st:cb:met, st:cb:tab, st:wedcall:<day>, st:gascarry=<cans>.
 import * as THREE from 'three';
+import { RAPIER } from '../../physics/physics';
 import type { Game } from '../game';
 import { ITEMS } from '../items';
 import { SPOTS, ROADS, heightAt } from '../../world/layout';
@@ -87,23 +88,30 @@ const SLIP_NOTES = [
 ];
 
 // ---------------------------------------------------------------------------------------------- the account sheet
-/** Gérard's copy of Ray's account (the tab, as it reaches you here: a carbon in the box) */
+/** Gérard's copy of Ray's account (the tab, as it reaches you here: a carbon in the box). A sheet holds little in
+ *  the pixel hands, so it says only what the table can't: the Wednesday calls are his to tell on the CB */
 function tabSheet(): Block[] {
   const sketch = TAB.find((b) => b.t === 'sketch');
   return [
     { t: 'h', text: 'PRUNEAU — accounts', hand: 'patrick' },
-    { t: 'small', text: 'No. 14 — R. Tremblay, Rang 4. Standing order, Thursdays: jerky ×2, to the box. (Do not close. — G.)', hand: 'patrick' },
+    { t: 'small', text: 'No. 14, R. Tremblay. Thursdays: jerky ×2, to the box.', hand: 'patrick' },
     ...(sketch ? [sketch] : []),
-    { t: 'p', text: 'Kid. His order still comes in. Wednesday nights, nine o\'clock, on his set, his call sign. Réjean leaves it in the box Thursday before light. Friday the slip comes back signed. Look at the hand.', hand: 'patrick' },
-    { t: 'sig', text: '— G.', hand: 'patrick' },
+    { t: 'p', text: 'Kid. Look at the hand. — G.', hand: 'patrick' },
   ];
 }
-/** his last letter, the way it reaches you up here: Odile sent it up the road with Réjean */
-function rayLetter(): Block[] {
-  const L = LETTERS.ray.blocks.slice();
-  const i = L.findIndex((b) => b.t === 'p');
-  if (i >= 0) L[i] = { ...L[i], text: 'If this came up in my steel box, Odile sent it up the road with Réjean, you\'ve got the will, and I\'m behind the church in Hearst. Don\'t stand there long. It\'s cold and I\'m not in it.' };
-  return L;
+/** his last letter, the way it reaches you up here: two sheets (one held half of it in the pixel hands), the second
+ *  under the first, handed over when you put the first down */
+function rayLetter(): [Block[], Block[]] {
+  const B = LETTERS.ray.blocks, p = B.find((b) => b.t === 'p'), hand = p?.hand ?? 'caveat';
+  const P = (text: string): Block => ({ ...(p ?? { t: 'p' }), t: 'p', text, hand });
+  const sig = B.find((b) => b.t === 'sig');
+  return [
+    [B[0], P('If this came up in my steel box, you\'ve got the will and I\'m behind the church in Hearst. Don\'t stand there long. It\'s cold and I\'m not in it.'),
+      P('The cabin\'s the easy part. The camp comes with a job, and I couldn\'t put the job in the will.'), { t: 'small', text: '(over)', hand }],
+    [P('I\'ve gone up the line. I know exactly where I am, which is more than most can say.'),
+      P('I left you a trail. Start where you\'d start: the woodpile. Under the bottom row, by the block.'), ...(sig ? [sig] : []),
+      { t: 'small', text: 'P.S. Gérard puts coffee in every order. He says it\'s free. It isn\'t.', hand }],
+  ];
 }
 
 // ---------------------------------------------------------------------------------------------- places
@@ -159,6 +167,12 @@ export class Supply {
   private calling = false;
   private idle: Voice | null = null;
   private idleT = 0;
+  /** a second sheet to hand over once the first is put down */
+  private after: { blocks: Block[]; seed: number } | null = null;
+  private afterT = 0;
+  /** logs on the landing pinned where they lie while you're away */
+  private pinned = new Set<WoodPiece>();
+  private nearT = 0;
   private radioAt = new THREE.Vector3();
   private dummy = new THREE.Object3D();
   /** the director, to send something for a parcel that was taken */
@@ -331,7 +345,8 @@ export class Supply {
           { t: 'h', text: 'PRUNEAU — Rang 4 run', hand: 'type' },
           { t: 'small', text: `Acct. 14 · day ${g.day + 1} · R. Bouchard, driver`, hand: 'type' },
           { t: 'line' },
-          ...lines.map((l): Block => ({ t: 'p', text: l, hand: 'type' })),
+          // a line each, while it fits on the slip; a long run goes in one paragraph
+          ...(lines.length + this.sale.length > 8 ? [{ t: 'p', text: lines.join(', '), hand: 'type' } as Block] : lines.map((l): Block => ({ t: 'p', text: l, hand: 'type' }))),
           ...this.sale.map((l): Block => ({ t: 'p', text: l, hand: 'type' })),
           { t: 'line' },
           { t: 'p', text: due > 0 ? `Cheque enclosed: ${money(due)}` : 'Charged to account', hand: 'type' },
@@ -361,7 +376,9 @@ export class Supply {
       clear(g, `boxmail:${id}`);
       if (id === 'ray') {
         if (set(g, 'mail:ray')) { set(g, 'letter'); noted(g, 'Pépère\'s last letter. Into the book, with the will.'); }
-        g.readPaper(rayLetter(), LETTERS.ray.seed);
+        const [a, b] = rayLetter();
+        g.readPaper(a, LETTERS.ray.seed);
+        this.after = { blocks: b, seed: LETTERS.ray.seed + 1 };
       } else deliver(g, id);
       if (this.mail().length) setTimeout(() => think('Another letter under it.', 2.4), 1800);
       dirty();
@@ -412,18 +429,18 @@ export class Supply {
       const v = (ITEMS[id]?.sell ?? 0) * n;
       pay += v;
       sale.push(`Took ${n} × ${name(id).toLowerCase()}: ${money(v)}`);
-      if (job?.kind === 'box' && job.item === id && n >= job.n) { pay += job.bonus; sale.push(`${job.text}: ${money(job.bonus)} on top`); this.finishJob(job); }
+      if (job?.kind === 'box' && job.item === id && n >= job.n) { pay += job.bonus; sale.push(`Job done (${job.id}): ${money(job.bonus)} on top`); this.finishJob(job); }
     }
     const logs = this.logs();
     if (logs.length) {
       if (job?.kind === 'logs') {
         const ok = logs.filter((p) => p.spec.species === job.species && p.len >= (job.minLen ?? 0)).length;
-        if (ok >= job.n) { pay += job.bonus; sale.push(`${job.text}: ${money(job.bonus)} on top`); this.finishJob(job); }
+        if (ok >= job.n) { pay += job.bonus; sale.push(`Job done (${job.id}): ${money(job.bonus)} on top`); this.finishJob(job); }
       }
       const sc = scaleTimber(logs);
       pay += sc.total;
       sale.push(...sc.lines.map((l) => `Logs: ${l}`));
-      for (const p of logs) g.chop.removePiece(p);
+      for (const p of logs) { this.pinned.delete(p); g.chop.removePiece(p); }
       if (!bigWorld(g)) set(g, 'sold');
     }
     // the first load he hauls, Gérard sends up the account sheet (Ch. 1's reveal)
@@ -594,8 +611,10 @@ export class Supply {
     const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, this.deckRot + Math.PI / 2, 0, 'YXZ'));
     for (let i = 0; i < n; i++) {
       const p = new WoodPiece({ species: species as Species, stem: [{ y: 0, r: 0.17, x: 0, z: 0 }, { y: len, r: 0.14, x: 0, z: 0 }], y0: 0, y1: len, seed: 7100 + i, quality: 0.9 });
-      const off = new THREE.Vector3((i % 3 - 1) * 0.45, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.deckRot);
-      p.spawn(this.deckPos.clone().add(off).setY(this.deckPos.y + 0.6 + Math.floor(i / 3) * 0.4), q);
+      // a piece's stem runs up its local Y from 0 to len: centre it across the bunks
+      const axis = new THREE.Vector3(0, 1, 0).applyQuaternion(q);
+      const off = new THREE.Vector3(0, 0, (i % 3 - 1) * 0.45).applyAxisAngle(new THREE.Vector3(0, 1, 0), this.deckRot);
+      p.spawn(this.deckPos.clone().add(off).addScaledVector(axis, -len / 2).setY(this.deckPos.y + 0.6 + Math.floor(i / 3) * 0.4), q);
       this.g.chop.addPiece(p);
     }
   }
@@ -604,6 +623,20 @@ export class Supply {
   update(dt: number): void {
     const g = this.g;
     this.zones.update(dt, g.chop.pieces);
+    // the bush keeps ground colliders only round you (64 m): logs left resting on the landing would drop through the
+    // world once you walk home, so from 40 m off they're pinned where they lie, and let go a second after you're back
+    if (g.player.pos.distanceTo(this.deckPos) > 40) {
+      this.nearT = 0;
+      for (const p of this.zones.get('landing')?.inside ?? []) if (p.body && !this.pinned.has(p)) { p.body.setBodyType(RAPIER.RigidBodyType.Fixed, false); this.pinned.add(p); }
+    } else if (this.pinned.size && (this.nearT += dt) > 1) {
+      for (const p of this.pinned) if (p.body) p.body.setBodyType(RAPIER.RigidBodyType.Dynamic, true);
+      this.pinned.clear();
+    }
+    // the letter's second sheet, once the first is put down
+    if (this.after) {
+      if ((g as unknown as { reading: unknown }).reading || g.mode !== 'walk') this.afterT = 0;
+      else if ((this.afterT += dt) > 0.35) { g.readPaper(this.after.blocks, this.after.seed); this.after = null; }
+    }
     // the reply picker runs off the talk system's late update; if that isn't installed, drive it here
     if (!talk.closeup && talk.choice.open) talk.choice.update(dt);
     // the lid

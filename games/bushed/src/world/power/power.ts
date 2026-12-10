@@ -49,6 +49,8 @@ export class PowerGrid implements Power {
   private changeFns: ((on: boolean) => void)[] = [];
   private switchFns: ((id: string, on: boolean) => void)[] = [];
   breaker: THREE.Object3D | null = null;
+  /** the breaker panel's door (the levers only work with it open) */
+  readonly panelDoor = { open: false, a: 0 };
   private toggles = new Map<string, THREE.Object3D>();
   private wallNub: THREE.Object3D | null = null;
   private hum: Voice | null = null;
@@ -380,7 +382,7 @@ export class PowerGrid implements Power {
     latch.position.set(W - 0.03, 0, 0.008); hinge.add(latch);
     const label = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.03), new THREE.MeshStandardMaterial({ name: 'tape_label', map: tapeTex('DANGER 120V'), roughness: 0.9 }));
     label.position.set(W / 2, 0.15, 0.0045); hinge.add(label);
-    const door = { open: false, a: 0 };
+    const door = this.panelDoor;
     registerInteractable(leaf, {
       kind: 'door', reach: 2,
       label: () => (door.open ? 'Close the panel' : 'Breaker panel'),

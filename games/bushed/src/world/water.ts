@@ -106,7 +106,10 @@ export function makeCreek(): THREE.Mesh | null {
         // running water: the ripples carried downstream (two layers at different speeds), riffles where it is quick
         vec2 fl = normalize(vFlow + 1e-4), q1 = vWP.xz * 1.7 - fl * uTime * 0.9, q2 = vWP.xz * 3.1 - fl * uTime * 1.5;
         float riff = wN(q1 * 0.7) * wN(q2 * 0.9 + 4.0);
-        diffuseColor.rgb = mix(vec3(0.07, 0.055, 0.03), vec3(0.16, 0.15, 0.12), smoothstep(0.35, 0.7, riff) * 0.6);`)
+        diffuseColor.rgb = mix(vec3(0.07, 0.055, 0.03), vec3(0.16, 0.15, 0.12), smoothstep(0.35, 0.7, riff) * 0.6);
+        // the sky in it at a low angle (it read as wet dirt from eye height), the riffles catching the light
+        float frC = pow(1.0 - clamp(normalize(cameraPosition - vWP).y, 0.0, 1.0), 4.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.42, 0.47), frC * 0.75 + smoothstep(0.55, 0.8, riff) * 0.25);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         {
           vec2 fl2 = normalize(vFlow + 1e-4);
@@ -115,7 +118,7 @@ export function makeCreek(): THREE.Mesh | null {
           normal = normalize((viewMatrix * vec4(normalize(vec3(-gg.x, 1.0, -gg.y)), 0.0)).xyz);
         }`);
   };
-  mat.customProgramCacheKey = () => 'creek-v1';
+  mat.customProgramCacheKey = () => 'creek-v2';
   const m = new THREE.Mesh(geo, mat);
   m.name = 'creek';
   m.position.set(cx, 0.03, cz);

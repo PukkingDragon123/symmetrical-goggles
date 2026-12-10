@@ -151,7 +151,12 @@ export class Storm implements Weather {
     }
     this.flash = f;
     this.applyFlash(f);
-    this.lastFx = g.R.fx.flash = Math.max(g.R.fx.flash * 0.3, f * 0.12);
+    // (a whisper of the full-screen flash only: a flat white add over a dark-adapted eye washed the bolt's own light and
+    // shadows out to grey fog)
+    this.lastFx = g.R.fx.flash = Math.max(g.R.fx.flash * 0.3, f * 0.012);
+    // the eye is adapted to the dark: hold its gain back while the bolt lasts, so the flash shows shapes, not a white-out
+    if (f > 0.01) { this.adaptBase ??= g.R.adapt; g.R.adapt = this.adaptBase * (1 - Math.min(1, f * 1.5)); }
+    else if (this.adaptBase !== null) { g.R.adapt = this.adaptBase; this.adaptBase = null; }
     this.sound(dt);
   }
 
@@ -166,24 +171,26 @@ export class Storm implements Weather {
     sun.target.position.copy(focus);
     sun.target.updateMatrixWorld();
     sun.color.setRGB(0.78, 0.84, 1.0);
-    sun.intensity = Math.max(sun.intensity, 9 * f);
+    sun.intensity = Math.max(sun.intensity, 5 * f);
     G.uSunDir.value.copy(this.flashDir);
     G.uSunCol.value.copy(sun.color).multiplyScalar(sun.intensity);
     // the flash must cast: re-render the shadow maps while it lasts (a few frames)
     g.R.gl.shadowMap.needsUpdate = true;
     // sky and fog: a cold grey-violet flare behind the clouds
     const u = SKY_UNIFORMS;
-    const add = (c: THREE.Color, r: number, gg: number, b: number) => c.lerp(this.tc.setRGB(r, gg, b), Math.min(1, f));
+    const add = (c: THREE.Color, r: number, gg: number, b: number, k = 1) => c.lerp(this.tc.setRGB(r, gg, b), Math.min(1, f) * k);
     add(u.uZen.value, 0.32, 0.34, 0.46); add(u.uMid.value, 0.42, 0.44, 0.56); add(u.uHor.value, 0.55, 0.57, 0.68);
-    add(u.uCloudLit.value, 0.75, 0.78, 0.92); add(u.uCloudDark.value, 0.3, 0.32, 0.42); add(u.uFog.value, 0.36, 0.38, 0.48);
+    add(u.uCloudLit.value, 0.75, 0.78, 0.92); add(u.uCloudDark.value, 0.3, 0.32, 0.42); add(u.uFog.value, 0.36, 0.38, 0.48, 0.5);
     const fog = sky.fog.color;
-    add(fog, 0.3, 0.32, 0.42);
+    add(fog, 0.3, 0.32, 0.42, 0.25); // only a little: the air between you and the treeline must stay dark for the silhouettes
     g.R.fogColor.copy(fog); G.uFogCol.value.copy(fog);
     // the cabin's lamps are not lit by it: the hemisphere carries a little cold fill so the near side of things reads
     sky.hemi.color.setRGB(0.6, 0.66, 0.85); sky.hemi.groundColor.setRGB(0.12, 0.12, 0.16);
-    sky.hemi.intensity = Math.max(sky.hemi.intensity, 1.2 * f);
+    sky.hemi.intensity = Math.max(sky.hemi.intensity, 0.45 * f);
   }
   private tc = new THREE.Color();
+  /** the renderer's eye-adaptation amount while a bolt holds it back (null: not held) */
+  private adaptBase: number | null = null;
 
   /** rain on you, on the roof, on the glass; the gutter; drips off the eaves; storm wind */
   private sound(dt: number): void {

@@ -31,7 +31,7 @@ export class Torch {
   constructor(private g: Game) {
     const f = g.flashlight;
     // a narrow warm incandescent cone (was a wide cold-white disc that blew out what it touched)
-    f.color.setRGB(1.0, 0.8, 0.56);
+    f.color.setRGB(1.0, 0.76, 0.5);
     f.angle = this.baseAngle;
     f.penumbra = 0.55;
     f.decay = 1.6;
@@ -64,10 +64,10 @@ export class Torch {
     k *= 0.75 + 0.25 * Math.min(1, this.battery * 3);
     this.level = on ? k : 0;
     // a touch brighter at night (the eye has adapted to the dark); it stays an incandescent bulb
-    g.flashlight.intensity = on ? (38 + 26 * night) * k : 0;
+    g.flashlight.intensity = on ? (20 + 12 * night) * k : 0; // r13-night: soft enough that a post at arm's length doesn't blow out
     const beam = g.camera.getObjectByName('flash_beam') as THREE.Mesh | undefined;
     const bu = (beam?.material as THREE.ShaderMaterial | undefined)?.uniforms?.uI;
-    if (bu) bu.value *= k * (0.6 + 0.6 * night);
+    if (bu) bu.value *= k * (0.3 + 0.25 * night); // a faint haze: the rain and dust in it do the talking
   }
 }
 
@@ -76,10 +76,10 @@ export class Torch {
 export function rainGlass(w: number, h: number, seed: number): THREE.Mesh {
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false,
-    uniforms: { uTime: G.uTime, uRain: { value: 0 }, uWarm: { value: new THREE.Color(0, 0, 0) }, uFlash: RAIN.uFlash, uSeed: { value: seed }, uSize: { value: new THREE.Vector2(w, h) } },
+    uniforms: { uTime: G.uTime, uRain: { value: 0 }, uWarm: { value: new THREE.Color(0, 0, 0) }, uAmb: { value: new THREE.Color(0.2, 0.24, 0.3) }, uFlash: RAIN.uFlash, uSeed: { value: seed }, uSize: { value: new THREE.Vector2(w, h) } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: /* glsl */`
-      uniform float uTime; uniform float uRain; uniform vec3 uWarm; uniform float uFlash; uniform float uSeed; uniform vec2 uSize;
+      uniform float uTime; uniform float uRain; uniform vec3 uWarm; uniform vec3 uAmb; uniform float uFlash; uniform float uSeed; uniform vec2 uSize;
       varying vec2 vUv;
       float h1(float n) { return fract(sin(n * 127.1 + uSeed * 13.7) * 43758.5); }
       void main() {
@@ -105,7 +105,7 @@ export function rainGlass(w: number, h: number, seed: number): THREE.Mesh {
         a = max(a, bead * 0.6);
         glint = max(glint, bead * step(off.x, 0.5) * step(off.y, 0.5));
         a *= uRain;
-        vec3 c = vec3(0.2, 0.24, 0.3) + uWarm * (0.6 + 1.2 * glint) + vec3(0.7, 0.75, 0.95) * uFlash * (0.5 + glint);
+        vec3 c = uAmb + uWarm * (0.6 + 1.2 * glint) + vec3(0.7, 0.75, 0.95) * uFlash * (0.5 + glint);
         gl_FragColor = vec4(c, a * (0.35 + 0.4 * glint));
       }`,
   });
@@ -132,6 +132,7 @@ export class NightLook {
   readonly glows: THREE.MeshStandardMaterial[] = [];
   private viewHemi: THREE.HemisphereLight | null = null;
   private viewHemiBase = 0.9;
+  private breath: THREE.Object3D | null = null;
   /** the room light where you stand 0..1 (lamps on, stove), set by the power module */
   roomLight: () => number = () => 0;
   private tmp = new THREE.Vector3();
@@ -182,6 +183,7 @@ export class NightLook {
       const u = (p.mesh.material as THREE.ShaderMaterial).uniforms;
       u.uRain.value = rain;
       u.uWarm.value.copy(WARM).multiplyScalar(0.55 * p.warm());
+      u.uAmb.value.setRGB(0.2, 0.24, 0.3).multiplyScalar(1 - 0.93 * N); // the drops only catch what light there is
       p.mesh.visible = rain > 0.02;
     }
     // the hands: lit by what lights you
@@ -189,6 +191,15 @@ export class NightLook {
       const room = g.indoors ? this.roomLight() : 0;
       const lit = Math.max(this.torch.level * 0.5, room, this.storm.flash);
       this.viewHemi.intensity = this.viewHemiBase * (1 - N + N * Math.min(1, 0.04 + lit));
+      // your breath is an unlit puff (src/player/breath.ts): in the dark it only shows where a light catches it
+      this.breath ??= g.view.getObjectByName('breath') ?? null;
+      const k = 1 - N * (1 - Math.min(1, 0.06 + lit * 1.4));
+      for (const o of this.breath?.children ?? []) {
+        const m = (o as THREE.Sprite).material;
+        if (!m?.color) continue;
+        const base = (m.userData.nightBase ??= m.color.clone()) as THREE.Color;
+        m.color.copy(base).multiplyScalar(k);
+      }
     }
     void audio;
   }
