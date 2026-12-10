@@ -27,7 +27,7 @@ const metas = new Map<string, BuildingMeta>();
 export const BUILDINGS = ['gate_booth', 'ranger', 'comfort', 'outhouse', 'home_marcel', 'home_lucien', 'home_hollis', 'home_gagnon', 'esko', 'motel', 'tower', 'ruins', 'trailer'] as const;
 export type BuildingName = (typeof BUILDINGS)[number];
 /** Main Street (src/places/town): the false-front shops, the houses, the church (tools/blender/buildings/town.py) */
-export const TOWN_BUILDINGS = ['town_diner', 'town_hardware', 'town_post', 'town_hotel', 'town_bait', 'town_general', 'town_kiosk', 'town_house_w', 'town_house_e1', 'town_house_e2', 'town_church'] as const;
+export const TOWN_BUILDINGS = ['town_diner', 'town_hardware', 'town_post', 'town_hotel', 'town_bait', 'town_general', 'town_kiosk', 'town_house_w', 'town_house_e1', 'town_house_e2', 'town_church', 'town_canopy'] as const;
 
 /** load the models (failures leave the old faceted kit in place for that building) */
 export function preloadBuildings(names: readonly string[] = BUILDINGS): Promise<void> {

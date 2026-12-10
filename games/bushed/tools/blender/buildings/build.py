@@ -115,7 +115,7 @@ def motel_ac(b):
 
 def main():
     args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-    names = [a for a in args if not a.startswith('--')] or list(SPECS) + ['tower', 'ruins', 'trailer'] + list(town.SPECS)
+    names = [a for a in args if not a.startswith('--')] or list(SPECS) + ['tower', 'ruins', 'trailer', 'town_canopy'] + list(town.SPECS)
     os.makedirs(OUT, exist_ok=True)
     for name in names:
         t0 = time.time()
@@ -137,6 +137,10 @@ def main():
             g, rcols = ruins.build()
             b = type('B', (), {})()
             b.doors, b.cols, b.R, b.F, b.E = [], rcols, 3.0, 0.0, 2.0
+        elif name == 'town_canopy':
+            g = town.canopy()
+            b = type('B', (), {})()
+            b.doors, b.cols, b.R, b.F, b.E = [], [], 5.45, 0.0, 4.7
         elif name in town.SPECS:
             b = town.make(name, sum(map(ord, name)))
             g = b.build()

@@ -165,6 +165,14 @@ ntri = len(LO.data.polygons) * 2
 dec.ratio = TARGET_TRIS / ntri
 bpy.ops.object.modifier_apply(modifier='dec')
 LO.vertex_groups.clear()
+# r12-nessie: no slivers or zero-area faces (they bake garbage tangents)
+bm = bmesh.new()
+bm.from_mesh(LO.data)
+bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges[:])
+bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])
+bm.to_mesh(LO.data)
+bm.free()
+log('validate lo (fixed something):', LO.data.validate(verbose=False))
 log('decimated to', len(LO.data.polygons), 'tris')
 LO.data.shade_smooth()
 
@@ -174,33 +182,140 @@ lab_lo = DZ.labels(co)
 hw_lo = smoothstep(0.04, -0.01, lab_lo['dh'] - lab_lo['ds'])
 log('head verts', int((hw_lo > 0.5).sum()), 'of', len(co))
 
-# UVs: the body and the head unwrapped apart, the head at twice the texel density, then packed together
+# r12-nessie: UVs from procedural seams, as a hand unwrap would place them (no smart-project confetti): the trunk opened
+# along the belly midline and cut into body+tail and neck at the shoulders, the head opened under the jaw and cut from
+# the neck behind the skull, each flipper split into an upper and a lower skin along its rim. Angle-based unwrap, the
+# head at twice the texel density, then packed.
+import heapq  # noqa: E402
 me = LO.data
+# symmetric decimation leaves a few faces on the midline wound backwards (they bake black): orient every face by the
+# sculpt's own gradient
+bm = bmesh.new()
+bm.from_mesh(me)
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+bm.faces.ensure_lookup_table()
+fcc = np.array([f.calc_center_median() for f in bm.faces])
+fnn = np.array([f.normal for f in bm.faces])
+gd = np.stack([(DZ.sdf(fcc + np.eye(3)[k] * 1e-3) - DZ.sdf(fcc - np.eye(3)[k] * 1e-3)) / 2e-3 for k in range(3)], 1)
+wrong = np.nonzero((gd * fnn).sum(1) < 0)[0]
+bmesh.ops.reverse_faces(bm, faces=[bm.faces[i] for i in wrong])
+bm.to_mesh(me)
+bm.free()
+log('faces turned to face out', len(wrong))
 me.uv_layers.new(name='UV')
+nf = len(me.polygons)
+fc = np.zeros(nf * 3)
+me.polygons.foreach_get('center', fc)
+fc = fc.reshape(-1, 3)
+fnr = np.zeros(nf * 3)
+me.polygons.foreach_get('normal', fnr)
+fnr = fnr.reshape(-1, 3)
+fv = [tuple(p.vertices) for p in me.polygons]
+head_face = np.array([np.mean(hw_lo[list(v)]) > 0.5 for v in fv])
+Lf = DZ.labels(fc)
+fkeys = list(DZ.flips)
+dfl = np.stack([Lf['d' + k] for k in fkeys], 1)
+kf = np.argmin(dfl, 1)
+afl = np.stack([Lf['a' + k] for k in fkeys], 1)[np.arange(nf), kf]
+flip_face = (dfl.min(1) < Lf['dbody'] - 0.005) & (afl > 0.22) & ~head_face
+# upper / lower skin of each flipper (by the flipper's own up axis)
+fl_up = np.zeros(nf, bool)
+for j, k in enumerate(fkeys):
+    f = DZ.flips[k]
+    m = flip_face & (kf == j)
+    i = np.clip(np.searchsorted(f.arc, afl[m]), 0, len(f.arc) - 1)
+    fl_up[m] = (fnr[m] * f.up[i]).sum(1) > 0
+A_NCUT = A_SHOULDER + 0.35
+region = np.where(head_face, 100, np.where(flip_face, 10 + kf * 2 + fl_up, np.where(Lf['arc'] > A_NCUT, 2, 1)))
 bm = bmesh.new()
 bm.from_mesh(me)
 bm.faces.ensure_lookup_table()
-head_face = np.array([np.mean([hw_lo[v.index] for v in f.verts]) > 0.5 for f in bm.faces])
+bm.edges.ensure_lookup_table()
+bm.verts.ensure_lookup_table()
+# clean the regions: a few rounds of majority vote over edge neighbours (no lone faces, smoother cut lines)
+nbr = [[e.link_faces[0].index if e.link_faces[1] == f else e.link_faces[1].index for e in f.edges if len(e.link_faces) == 2]
+       for f in bm.faces]
+for _ in range(4):
+    new_r = region.copy()
+    for i, nb in enumerate(nbr):
+        vals = [region[j] for j in nb]
+        for v in set(vals):
+            if v != region[i] and vals.count(v) >= 2:
+                new_r[i] = v
+    region = new_r
+for e in bm.edges:
+    lf = e.link_faces
+    e.seam = len(lf) != 2 or region[lf[0].index] != region[lf[1].index]
+# belly slits: shortest edge paths that prefer the underside, from ring to ring (neck), from the neck ring to the tail
+# tip (body) and from the neck ring to the chin (head), so every trunk and head island is a disc
+vco = np.array([v.co for v in bm.verts])
+vno = np.array([v.normal for v in bm.verts])
+varc = DZ.labels(vco)['arc']
+_, _, vup = DZ.frame_at(varc)
+vfaces = [[f.index for f in v.link_faces] for v in bm.verts]
+
+
+def slit(R, starts, goal):
+    """mark the cheapest belly path inside region R from any of `starts` to `goal` (vertex index) as seam"""
+    dors = (vno * (ns.HEAD_U if R == 100 else vup)).sum(1)
+    inside = lambda e: len(e.link_faces) == 2 and region[e.link_faces[0].index] == R and region[e.link_faces[1].index] == R
+    dist = {s_: 0.0 for s_ in starts}
+    prev = {}
+    pq = [(0.0, s_) for s_ in starts]
+    while pq:
+        d0, v = heapq.heappop(pq)
+        if v == goal:
+            break
+        if d0 > dist.get(v, 1e18):
+            continue
+        for e in bm.verts[v].link_edges:
+            if not inside(e):
+                continue
+            w = e.other_vert(bm.verts[v]).index
+            dd = (dors[v] + dors[w]) * 0.5
+            nd = d0 + e.calc_length() * (0.05 + (1.0 + dd) ** 3)
+            if nd < dist.get(w, 1e18):
+                dist[w] = nd
+                prev[w] = (v, e)
+                heapq.heappush(pq, (nd, w))
+    if goal not in dist:
+        log('slit: no path in region', R)
+        return 0
+    n, v = 0, goal
+    while v in prev:
+        v, e = prev[v]
+        e.seam = True
+        n += 1
+    return n
+
+
+def ring(Ra, Rb):
+    """the vertices on the cut between two regions"""
+    return [v.index for v in bm.verts if {region[i] for i in vfaces[v.index]} >= {Ra, Rb}]
+
+
+def ventral(vs, R):
+    dors = (vno[vs] * (ns.HEAD_U if R == 100 else vup[vs])).sum(1)
+    return vs[int(np.argmin(dors))]
+
+
+r12, r2h = ring(1, 2), ring(2, 100)
+neck_low, neck_high = ventral(r12, 2), ventral(r2h, 2)
+body_v = [v for v in range(len(vco)) if all(region[i] == 1 for i in vfaces[v])]
+tip = body_v[int(np.argmin(varc[body_v]))]
+head_v = [v for v in range(len(vco)) if all(region[i] == 100 for i in vfaces[v])]
+chin = head_v[int(np.argmax(((vco[head_v] - DZ.joint) @ ns.HEAD_F) - 0.6 * ((vco[head_v] - DZ.joint) @ ns.HEAD_U)))]
+log('slits', slit(2, [neck_low], neck_high), slit(1, [neck_low], tip), slit(100, [neck_high], chin))
+bm.to_mesh(me)
 bm.free()
+nseam = sum(e.use_seam for e in me.edges)
+log('seams', nseam, 'regions', {int(r): int((region == r).sum()) for r in np.unique(region)})
 activate(LO)
-
-
-def select_faces(mask):
-    bpy.ops.object.mode_set(mode='OBJECT')
-    me.polygons.foreach_set('select', mask.astype(bool))
-    me.update()
-    bpy.ops.object.mode_set(mode='EDIT')
-
-
-sc.tool_settings.use_uv_select_sync = True  # r12-nessie: UV ops act on the mesh selection (packing really packs)
 bpy.ops.object.mode_set(mode='EDIT')
 bpy.ops.mesh.select_mode(type='FACE')
-select_faces(~head_face)
-bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-select_faces(head_face)
-bpy.ops.uv.smart_project(angle_limit=math.radians(58), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
-select_faces(np.ones(len(head_face), bool))
+bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.select_all(action='SELECT')
+bpy.ops.uv.unwrap(method='ANGLE_BASED', fill_holes=True, correct_aspect=True, margin=0.0)
 bpy.ops.uv.average_islands_scale()
 bpy.ops.object.mode_set(mode='OBJECT')
 uv = np.zeros(len(me.loops) * 2)
@@ -214,10 +329,35 @@ c = uv[hl].mean(0)
 uv[hl] = c + (uv[hl] - c) * 2.0
 me.uv_layers['UV'].data.foreach_set('uv', uv.ravel())
 bpy.ops.object.mode_set(mode='EDIT')
-select_faces(np.ones(len(head_face), bool))
+bpy.ops.mesh.select_all(action='SELECT')
 bpy.ops.uv.select_all(action='SELECT')
-bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=0.006, shape_method='CONCAVE')
+bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method='FRACTION', margin=0.004, shape_method='CONCAVE')
 bpy.ops.object.mode_set(mode='OBJECT')
+# a check: islands that fold over themselves show as flipped (negative-area) UV triangles
+uv = np.zeros(len(me.loops) * 2)
+me.uv_layers['UV'].data.foreach_get('uv', uv)
+uv = uv.reshape(-1, 2)
+flip_n = 0
+for p in me.polygons:
+    q = uv[p.loop_start:p.loop_start + 3]
+    if (q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[1, 1] - q[0, 1]) * (q[2, 0] - q[0, 0]) < 0:
+        flip_n += 1
+log('uv flipped faces', flip_n, 'of', nf)
+# texel density per region (uv area / 3d area, relative to the median): every island should sit near 1 (head ~4)
+fa = np.zeros(nf)
+me.polygons.foreach_get('area', fa)
+ua = np.zeros(nf)
+for p in me.polygons:
+    q = uv[p.loop_start:p.loop_start + 3]
+    ua[p.index] = abs((q[1, 0] - q[0, 0]) * (q[2, 1] - q[0, 1]) - (q[1, 1] - q[0, 1]) * (q[2, 0] - q[0, 0])) / 2
+rr = ua / np.maximum(fa, 1e-12)
+rr /= np.median(rr[~head_face])
+for R in np.unique(region):
+    m = region == R
+    log('density', int(R), 'p5 %.2f p50 %.2f p95 %.2f' % tuple(np.percentile(rr[m], [5, 50, 95])))
+log('uv used %.2f of the square' % ua.sum())
+if '--uvonly' in ARGV:
+    sys.exit(0)
 log('uv done')
 
 # ------------------------------------------------------------------------------------------------ 3. paint the sculpt
@@ -283,6 +423,12 @@ def paint(o):
     col = srgb([50, 55, 43]) * (1 - flank[:, None]) + srgb([76, 78, 62]) * flank[:, None]
     blot = smoothstep(0.54, 0.68, fbm(P + 3.1, 1.9, 4, 5)) * (1 - belly)
     col = col * (1 - 0.5 * blot[:, None])
+    # r12-nessie: a warmer, browner cast in places, and ragged dark mottles (spots ~6-12 cm) on the back and flanks
+    warm = smoothstep(0.45, 0.7, fbm(P + 7.7, 0.8, 3, 31)) * (1 - belly)
+    col = col * (1 - 0.35 * warm[:, None]) + srgb([74, 64, 46]) * (0.35 * warm[:, None])
+    wp = P + (np.stack([fbm(P, 3.0, 2, 41), fbm(P, 3.0, 2, 42), fbm(P, 3.0, 2, 43)], 1) - 0.5) * 0.12
+    mott = smoothstep(0.66, 0.76, vnoise(wp, 9.0, 44)) * smoothstep(-0.35, 0.2, dors) * (1 - belly)
+    col = col * (1 - 0.45 * mott[:, None])
     spk = smoothstep(0.74, 0.82, vnoise(P, 14.0, 9)) * flank * (1 - belly)
     col = col * (1 - spk[:, None] * 0.4) + srgb([108, 106, 86]) * spk[:, None] * 0.4
     col = col * (1 - belly[:, None]) + (srgb([132, 126, 104]) * (0.9 + 0.2 * n3[:, None])) * belly[:, None]
@@ -308,7 +454,8 @@ def paint(o):
     # algae: a ragged band along the waterline on the back and flanks, and in the creases
     z = P[:, 2]
     band = smoothstep(-0.32, -0.12, z) * smoothstep(0.24, 0.02, z) * (1 - whead) * (1 - belly)
-    alg = np.clip(band * smoothstep(0.5, 0.68, fbm(P, 2.6, 4, 11)) * 1.2, 0, 1)
+    streak = fbm(P * np.array([1.0, 0.25, 1.0]), 6.0, 3, 14)
+    alg = np.clip(band * smoothstep(0.5, 0.68, fbm(P, 2.6, 4, 11)) * smoothstep(0.35, 0.6, streak) * 1.3, 0, 1)
     crease = smoothstep(0.02, 0.16, wflip) * smoothstep(0.98, 0.6, wflip) * smoothstep(0.45, 0.6, fbm(P, 6, 3, 12))
     neckfold = smoothstep(-1.75, -1.35, P[:, 1]) * smoothstep(-0.95, -1.3, P[:, 1]) * smoothstep(0.2, -0.3, dors)
     alg = np.clip(alg + crease * 0.8 + neckfold * smoothstep(0.5, 0.65, fbm(P, 5, 3, 13)) * 0.7, 0, 1)
@@ -325,7 +472,8 @@ def paint(o):
         d = seg_dist(P, a, b)
         scar = np.maximum(scar, smoothstep(w * 1.6, w * 0.2, d + (n3 - 0.5) * 0.008))
     col = col * (1 - scar[:, None] * 0.6) + srgb([126, 108, 94]) * scar[:, None] * 0.6
-    rough = 0.30 + 0.06 * belly + 0.28 * alg + 0.4 * barn + 0.12 * scar - 0.06 * eye_ring + (n2 - 0.5) * 0.08
+    wet = fbm(P * np.array([1.0, 1.0, 0.4]), 2.2, 3, 51)  # drying streaks: water runs down her sides
+    rough = 0.34 + 0.10 * belly + 0.3 * alg + 0.4 * barn + 0.12 * scar - 0.08 * eye_ring + (wet - 0.5) * 0.3 + 0.08 * mott
     me = o.data
     for name, arr in (('dors', dors), ('rough', np.clip(rough, 0.12, 0.9)), ('barn', barn), ('scar', scar),
                       ('alg', alg), ('whead', whead), ('wflip', wflip), ('arc', L['arc']),
@@ -407,15 +555,16 @@ def sculpt_material():
     wflip = T.attr('wflip')
     arc = T.attr('arc')
     dors = T.attr('dors')
-    # pebbled scales: cells ~9 mm on the body, finer on the head and the flippers, bigger on the back
-    sc_scale = T.math('ADD', T.math('MULTIPLY', whead, 110.0), 105.0)
-    sc_scale = T.math('ADD', sc_scale, T.math('MULTIPLY', wflip, 40.0))
-    sc_scale = T.math('SUBTRACT', sc_scale, T.math('MULTIPLY', T.math('MAXIMUM', dors, 0.0), 40.0))
+    # pebbled scales (r12-nessie: big enough to read at 2k): cells ~2 cm on the body, ~1 cm on the head and the
+    # flippers, ~3 cm on the back
+    sc_scale = T.math('ADD', T.math('MULTIPLY', whead, 55.0), 48.0)
+    sc_scale = T.math('ADD', sc_scale, T.math('MULTIPLY', wflip, 30.0))
+    sc_scale = T.math('SUBTRACT', sc_scale, T.math('MULTIPLY', T.math('MAXIMUM', dors, 0.0), 16.0))
     vor = T.n('ShaderNodeTexVoronoi', Vector=tc, Scale=sc_scale, _feature='DISTANCE_TO_EDGE', Randomness=0.85)
     scales = T.math('POWER', T.math('MINIMUM', T.math('MULTIPLY', vor.outputs['Distance'], 6.0), 1.0), 0.45)
     # bigger plate-like scutes on the back (a coarse cell layer, only dorsal)
-    vor2 = T.n('ShaderNodeTexVoronoi', Vector=tc, Scale=24.0, _feature='DISTANCE_TO_EDGE', Randomness=0.7)
-    plates = T.math('MINIMUM', T.math('MULTIPLY', vor2.outputs['Distance'], 9.0), 1.0)
+    vor2 = T.n('ShaderNodeTexVoronoi', Vector=tc, Scale=11.0, _feature='DISTANCE_TO_EDGE', Randomness=0.7)
+    plates = T.math('MINIMUM', T.math('MULTIPLY', vor2.outputs['Distance'], 5.0), 1.0)
     dorsal = T.math('MULTIPLY', T.math('MAXIMUM', T.math('SUBTRACT', dors, 0.35), 0.0), 1.6)
     plates = T.math('MULTIPLY', plates, T.math('MULTIPLY', dorsal, T.math('SUBTRACT', 1.0, whead)))
     # neck folds: soft rings across the throat and the sides of the neck, broken by noise
@@ -425,7 +574,7 @@ def sculpt_material():
     neckm = T.attr('neck')
     folds = T.math('MULTIPLY', T.math('MULTIPLY', folds, neckm), T.math('ADD', nz, 0.2))
     # barnacles: cone cells inside the patches
-    vb = T.n('ShaderNodeTexVoronoi', Vector=tc, Scale=70.0, _feature='F1', Randomness=1.0)
+    vb = T.n('ShaderNodeTexVoronoi', Vector=tc, Scale=38.0, _feature='F1', Randomness=1.0)
     cone = T.math('MAXIMUM', T.math('SUBTRACT', 1.0, T.math('MULTIPLY', vb.outputs['Distance'], 2.2)), 0.0)
     pit = T.math('LESS_THAN', vb.outputs['Distance'], 0.12)
     barnh = T.math('MULTIPLY', T.math('SUBTRACT', cone, T.math('MULTIPLY', pit, 0.6)), barn)
@@ -435,17 +584,17 @@ def sculpt_material():
     h = T.math('SUBTRACT', h, T.math('MULTIPLY', folds, 0.55))
     h = T.math('ADD', h, T.math('MULTIPLY', barnh, 2.2))
     h = T.math('SUBTRACT', h, T.math('MULTIPLY', scar, 1.2))
-    h = T.math('ADD', h, T.math('MULTIPLY', T.n('ShaderNodeTexNoise', Vector=tc, Scale=40.0, Detail=4.0).outputs['Fac'], 0.25))
-    bump = T.n('ShaderNodeBump', Strength=0.55, Distance=0.0025, Height=h)
+    h = T.math('ADD', h, T.math('MULTIPLY', T.n('ShaderNodeTexNoise', Vector=tc, Scale=18.0, Detail=3.0).outputs['Fac'], 0.3))
+    bump = T.n('ShaderNodeBump', Strength=0.7, Distance=0.004, Height=h)
     T.link(bump.outputs['Normal'], bsdf.inputs['Normal'])
     # colour: the painted attribute, darkened in the scale seams and between the plates, barnacles pale with dark pits
     seam = T.math('ADD', T.math('MULTIPLY', scales, 0.22), 0.78)
     c = T.mix(col, (0, 0, 0, 1), T.math('MULTIPLY', T.math('SUBTRACT', 1.0, seam), 1.0), 'MIX')
-    c = T.mix(c, (0.0, 0.0, 0.0, 1), T.math('MULTIPLY', T.math('SUBTRACT', 1.0, T.math('MINIMUM', T.math('MULTIPLY', vor2.outputs['Distance'], 9.0), 1.0)), T.math('MULTIPLY', dorsal, 0.25)))
-    bcol = T.mix((0.42, 0.40, 0.34, 1), (0.10, 0.10, 0.08, 1), pit)
+    c = T.mix(c, (0.0, 0.0, 0.0, 1), T.math('MULTIPLY', T.math('SUBTRACT', 1.0, T.math('MINIMUM', T.math('MULTIPLY', vor2.outputs['Distance'], 5.0), 1.0)), T.math('MULTIPLY', dorsal, 0.3)))
+    bcol = T.mix((0.34, 0.33, 0.29, 1), (0.05, 0.05, 0.04, 1), pit)
     c = T.mix(c, bcol, T.math('MULTIPLY', T.math('MULTIPLY', barn, T.math('GREATER_THAN', cone, 0.05)), 0.85))
-    fine = T.n('ShaderNodeTexNoise', Vector=tc, Scale=55.0, Detail=2.0).outputs['Fac']
-    c = T.mix(c, (0, 0, 0, 1), T.math('MULTIPLY', T.math('SUBTRACT', fine, 0.5), 0.35))
+    fine = T.n('ShaderNodeTexNoise', Vector=tc, Scale=30.0, Detail=2.0).outputs['Fac']
+    c = T.mix(c, (0, 0, 0, 1), T.math('MULTIPLY', T.math('SUBTRACT', fine, 0.5), 0.25))
     T.link(c, bsdf.inputs['Base Color'])
     r = T.math('ADD', rough, T.math('MULTIPLY', T.math('SUBTRACT', 1.0, scales), 0.12))
     r = T.math('ADD', r, T.math('MULTIPLY', T.math('SUBTRACT', fine, 0.5), 0.1), clamp=True)
@@ -491,7 +640,7 @@ def bake_to(name, kind, colorspace='sRGB', samples=1, **kw):
 _, col_a = bake_to('n_col', 'DIFFUSE', pass_filter={'COLOR'})
 _, rgh_a = bake_to('n_rough', 'ROUGHNESS', 'Non-Color')
 nimg, nrm_a = bake_to('n_nrm', 'NORMAL', 'Non-Color', normal_space='TANGENT')
-_, ao_a = bake_to('n_ao', 'AO', 'Non-Color', samples=32 if not QUICK else 8)
+_, ao_a = bake_to('n_ao', 'AO', 'Non-Color', samples=16 if not QUICK else 8)
 
 # fold AO into the colour (soft), save the final maps
 ao = ao_a[..., 0:1]

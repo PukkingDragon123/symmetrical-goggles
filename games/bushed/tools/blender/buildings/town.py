@@ -524,3 +524,62 @@ def make(name, seed):
     else:
         b = arch.Building(sp, seed=seed)
     return b
+
+
+# ---------------------------------------------------------------------------------------------- the Gaz Bar canopy
+def canopy(CW=12.0, CD=7.4, CH=4.7):
+    """the gas bar's canopy: a steel-framed deck on four square columns on concrete bollard bases; a fascia band (the
+    game lays its painted sign over the long faces), a drip edge and cap flashing, a ribbed metal soffit with a frame,
+    a downspout down one column. Origin on the forecourt at the canopy's centre."""
+    g = arch.BGeo()
+    cream, red, steel = lin((0.93, 0.9, 0.84)), lin((0.62, 0.15, 0.12)), lin((0.42, 0.43, 0.44))
+    hx, hz = CW / 2, CD / 2
+    y0, y1 = CH, CH + 0.7
+    # fascia band all round (the long faces carry the game's sign; the short ends show cream with red stripes)
+    with g.tinted(cream):
+        for s in (-1, 1):
+            quad_uv(g, 'bld_paint', (-hx, y0, s * hz), (hx, y0, s * hz), (hx, y1, s * hz), (-hx, y1, s * hz), want=(0, 0, s))
+            quad_uv(g, 'bld_paint', (s * hx, y0, -hz), (s * hx, y0, hz), (s * hx, y1, hz), (s * hx, y1, -hz), want=(s, 0, 0))
+    with g.tinted(red):
+        for s in (-1, 1):
+            for yy in (y0 + 0.06, y1 - 0.06):
+                g.boxat('bld_paint', s * (hx + 0.006), yy, 0, 0.012, 0.08, CD - 0.02)
+    # cap flashing over the top edge, a drip edge under the bottom edge, the roof deck (a membrane, slightly sloped)
+    with g.tinted(steel):
+        for s in (-1, 1):
+            g.boxat('bld_metal', 0, y1 + 0.03, s * (hz + 0.02), CW + 0.08, 0.06, 0.08, grain='x')
+            g.boxat('bld_metal', s * (hx + 0.02), y1 + 0.03, 0, 0.08, 0.06, CD + 0.08, grain='z')
+            g.boxat('bld_metal', 0, y0 - 0.02, s * (hz + 0.015), CW + 0.06, 0.04, 0.05, grain='x')
+            g.boxat('bld_metal', s * (hx + 0.015), y0 - 0.02, 0, 0.05, 0.04, CD + 0.06, grain='z')
+    with g.tinted(lin((0.55, 0.55, 0.53))):
+        quad_uv(g, 'bld_concrete', (-hx, y1 - 0.05, hz), (hx, y1 - 0.05, hz), (hx, y1 - 0.02, -hz), (-hx, y1 - 0.02, -hz), want=(0, 1, 0))
+    # the soffit: ribbed metal panels running across, a frame round them, a centre beam
+    with g.tinted(lin((0.9, 0.89, 0.86))):
+        quad_uv(g, 'bld_corr', (-hx, y0 + 0.002, -hz), (hx, y0 + 0.002, -hz), (hx, y0 + 0.002, hz), (-hx, y0 + 0.002, hz), want=(0, -1, 0))
+    with g.tinted(cream):
+        for s in (-1, 1):
+            g.boxat('bld_paint', 0, y0 - 0.04, s * (hz - 0.06), CW, 0.08, 0.12, grain='x', faces={'ny', 'pz', 'nz'})
+            g.boxat('bld_paint', s * (hx - 0.06), y0 - 0.04, 0, 0.12, 0.08, CD - 0.24, grain='z', faces={'ny', 'px', 'nx'})
+        g.boxat('bld_paint', 0, y0 - 0.06, 0, CW - 0.24, 0.12, 0.2, grain='x', faces={'ny', 'pz', 'nz'})
+    # four square steel columns with cap and base plates on round concrete bollard bases
+    for sx in (-1, 1):
+        for sz in (-1, 1):
+            x, z = sx * (hx - 1.2), sz * (hz - 1.0)
+            with g.tinted(lin((0.86, 0.85, 0.82))):
+                with g.at(T(x, 0, z)):
+                    g.lathe('bld_concrete', [(0.0, 0.0), (0.3, 0.0), (0.3, 0.62), (0.27, 0.68), (0.0, 0.68)], seg=20)
+            with g.tinted(lin((0.2, 0.32, 0.26))):
+                g.boxat('bld_metal', x, 0.69, z, 0.4, 0.02, 0.4)
+                for (dx, dz) in ((0.15, 0.15), (-0.15, 0.15), (0.15, -0.15), (-0.15, -0.15)):
+                    g.boxat('bld_metal', x + dx, 0.71, z + dz, 0.03, 0.03, 0.03)
+                g.boxat('bld_metal', x, (0.7 + y0) / 2, z, 0.26, y0 - 0.7, 0.26, grain='y', bevel=0.015)
+                g.boxat('bld_metal', x, y0 - 0.12, z, 0.4, 0.02, 0.4)
+            # yellow-and-black impact guard on the bollard
+            with g.tinted(lin((0.85, 0.7, 0.1))):
+                with g.at(T(x, 0.3, z)):
+                    g.lathe('bld_paint', [(0.0, 0.0), (0.305, 0.0), (0.305, 0.12), (0.0, 0.12)], seg=20)
+    # a downspout from the deck down the back-left column onto the forecourt
+    with g.tinted(lin((0.2, 0.32, 0.26))):
+        x, z = -(hx - 1.2) - 0.19, -(hz - 1.0)
+        g.tube('bld_metal', [(x, y1 - 0.1, -hz + 0.2), (x, y0 - 0.2, -hz + 0.2), (x, y0 - 0.5, z), (x, 0.75, z), (x + 0.05, 0.69, z + 0.25)], 0.045, seg=8, smooth=True)
+    return g

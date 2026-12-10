@@ -349,7 +349,9 @@ function gasStation(ms: TMesh, cols: Collider[], gy: number, signs: THREE.Group)
   // the canopy: a deck on four posts, fascia painted with the station's colours, lights under it
   const CW = 12, CD = 7.4, CH = 4.7;
   ms.m.makeTranslation(cx, gy, cz);
-  ms.box('canopy', 0, CH + 0.35, 0, CW, 0.7, CD);
+  // r12-buildings: the canopy model (deck, fascia, soffit, columns on bollards); the painted fascia sign and lamps stay
+  const canopyModel = townModel(ms, cols, 'town_canopy', new THREE.Matrix4().makeTranslation(cx, gy, cz), 0, '');
+  if (!canopyModel) ms.box('canopy', 0, CH + 0.35, 0, CW, 0.7, CD);
   const fascia = canvasMat(paintSign({
     w: 1200, h: 70, bg: '#f2ece0', seed: 31, wear: 0.3, grain: false,
     lines: [{ text: 'GAZ BAR LAPOINTE  ·  ESSENCE  ·  GAS  ·  DIESEL', size: 44, color: '#a82a22', y: 37, spacing: 4 }],
@@ -363,7 +365,7 @@ function gasStation(ms: TMesh, cols: Collider[], gy: number, signs: THREE.Group)
   ms.extra.set('gas_lamp', lamp);
   for (const lx of [-3.5, 0, 3.5]) for (const lz of [-1.8, 1.8]) ms.quad('gas_lamp', V(lx - 0.6, CH - 0.01, lz + 0.3), V(lx + 0.6, CH - 0.01, lz + 0.3), V(lx + 0.6, CH - 0.01, lz - 0.3), V(lx - 0.6, CH - 0.01, lz - 0.3), [0, 0], true);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    ms.box('steel', sx * (CW / 2 - 1.2), CH / 2, sz * (CD / 2 - 1.0), 0.28, CH, 0.28);
+    if (!canopyModel) ms.box('steel', sx * (CW / 2 - 1.2), CH / 2, sz * (CD / 2 - 1.0), 0.28, CH, 0.28); // r12-buildings
     cols.push({ kind: 'box', pos: [cx + sx * (CW / 2 - 1.2), gy + CH / 2, cz + sz * (CD / 2 - 1.0)], half: [0.16, CH / 2, 0.16], rotY: 0 });
   }
   // two pump islands (along x), each with an old pump: a body, a lit face, a hose on a hook

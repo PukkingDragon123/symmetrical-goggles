@@ -737,11 +737,11 @@ export async function buildStore(): Promise<Place> {
   }
   // the gooseneck lamps over the sign
   {
-    const l = new THREE.PointLight(0xffd6a0, 0, 6, 1.5);
-    l.position.set(0, HOUSE.BOARD.y + 0.75, D / 2 + 0.75); // r12-shop: the name board on the house
+    const l = new THREE.PointLight(0xffd6a0, 0, 4.5, 1.8);
+    l.position.set(0, HOUSE.BOARD.y + 0.12, D / 2 + 0.62); // r12-shop: the name board on the house: its pool on the board, not on the gable
     group.add(l);
     lights.push(l);
-    lamps.push({ light: l, base: 4.5, day: 0.1 }); // r12-shop: a 60 W lamp does not light a sunny facade
+    lamps.push({ light: l, base: 2.2, day: 0.1 }); // r12-shop: a 60 W lamp does not light a sunny facade
   }
   for (const x of [-1.25, 1.25]) {
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshStandardMaterial({ color: 0x302010, emissive: new THREE.Color(1.0, 0.8, 0.5), emissiveIntensity: 3 }));

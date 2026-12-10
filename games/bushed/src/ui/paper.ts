@@ -114,19 +114,22 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
   const PRINT: Spec = { fam: familyStack('Source Serif 4'), w: 400, h: 24, p: 16.5, sm: 12.5 };
   const HANDS: Record<string, Spec> = { caveat: HAND, apple: HAND, patrick: HAND, type: TYPE, fell: PRINT, print: PRINT };
   const spec = (b: Block): { font: string; px: number; hand: boolean } => {
-    const sp = HANDS[b.hand ?? (style === 'receipt' ? 'type' : 'print')] ?? PRINT;
+    const sp = HANDS[b.hand ?? (b.t === 'sig' ? 'caveat' : style === 'receipt' ? 'type' : 'print')] ?? PRINT; // r12-fonts: a signature is a hand
     if (b.t === 'small' && !sp.hand) return { font: `500 ${(11.5 * k0).toFixed(2)}px ${familyStack('Inter')}`, px: 11.5 * k0, hand: false };
     const px = (b.t === 'h' ? sp.h : b.t === 'small' ? sp.sm : sp.p) * k0;
     const wgt = b.t === 'h' ? (sp.hand ? 700 : sp === TYPE ? 700 : 600) : sp.w;
     return { font: `${wgt} ${px.toFixed(2)}px ${sp.fam}`, px, hand: !!sp.hand };
   };
   const lh = (b: Block) => { const { px, hand } = spec(b); return px * (hand ? 1.12 : b.t === 'h' ? 1.25 : 1.4); };
+  let prevPx = 0; // r12-fonts: leading between blocks of different sizes (a big hand under small print clears it)
   for (const b of blocks) {
     if (b.t === 'gap') { y += b.h ?? 14; continue; }
     if (b.t === 'line') { g.fillStyle = 'rgba(30,30,40,0.5)'; g.fillRect(left, y - 8, W - left * 2, Math.max(0.75, k0 * 0.9)); y += 10; continue; }
     if (b.t === 'sketch' && b.draw) { const h = b.h ?? 120; b.draw(g, left, y, W - left * 2, h); y += h + 8; continue; }
     const sp = spec(b);
     if (y === (style === 'notebook' || style === 'journal' ? 64 : 44)) y += sp.px * 0.35; // the first line's capitals clear the top
+    else if (prevPx && sp.px > prevPx) y += (sp.px - prevPx) * 0.75; // r12-fonts
+    prevPx = sp.px;
     const col = b.color ?? INK[r.int(0, INK.length - 1)];
     const words = (b.text ?? '').split(' ');
     let line = '';
@@ -141,10 +144,11 @@ export function paintPaper(blocks: Block[], o: { style?: PaperStyle; w?: number;
       g.fillStyle = col;
       if (sp.hand) {
         g.save(); g.translate(x0 + r.range(-1.5, 1.5), y + r.range(-1, 1)); g.rotate(r.range(-0.012, 0.012)); g.fillText(ln, 0, 0); g.restore();
-      } else if (b.t === 'price' && !price) { g.textAlign = 'right'; g.fillText(ln, left + maxW, y); g.textAlign = 'left'; }
+      } else if (b.t === 'price' && !price) { g.textAlign = 'right'; g.fillText(ln, W - left, y); g.textAlign = 'left'; }
       else {
         g.fillText(ln, x0, y);
-        if (price) { g.textAlign = 'right'; g.fillText(price, left + maxW, y); g.textAlign = 'left'; const dw = g.measureText('.').width; let dx = x0 + w + dw * 1.5; const end = left + maxW - g.measureText(price).width - dw; while (dx < end) { g.fillText('.', dx, y); dx += dw * 1.6; } }
+        // r12-fonts: the price column ends where the rules end (W - left), so totals sit under the rule's end
+        if (price) { g.textAlign = 'right'; g.fillText(price, W - left, y); g.textAlign = 'left'; const dw = g.measureText('.').width; let dx = x0 + w + dw * 1.5; const end = W - left - g.measureText(price).width - dw; while (dx < end) { g.fillText('.', dx, y); dx += dw * 1.6; } }
       }
       if (b.struck) { g.fillRect(x0 - 2, y - sp.px * 0.32, w + 4, Math.max(1, sp.px * 0.08)); }
       y += lh(b);

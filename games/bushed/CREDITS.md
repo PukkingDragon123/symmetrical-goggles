@@ -520,7 +520,7 @@ are already credited in this file: the places textures above, the building and s
 
 The reserve's buildings (park gate booth, ranger station, comfort station, outhouse, the four homes, Esko's cabin, the
 Motel du Huard, the fire tower, the Camp 7 ruins, the campground's canned-ham trailer) and Main Street's (Chez Ginette, the hardware, the post office, the
-Hotel Grosnez, the bait shop, the old magasin general, the Gaz Bar kiosk, the three houses, the Eglise Saint-Ignace)
+Hotel Grosnez, the bait shop, the old magasin general, the Gaz Bar kiosk and its canopy, the three houses, the Eglise Saint-Ignace)
 are original models built in Blender 4.2 by `tools/blender/buildings/` (`build.py`, `arch.py`, `tower.py`,
 `town.py`, `ruins.py`, `trailer.py`): no third-party meshes. They are textured in the game with the CC0 photo scans below
 (`public/assets/textures/bld/`, made by `tools/blender/buildings/textures.py`: resized to 1024 px, colour lifted and
