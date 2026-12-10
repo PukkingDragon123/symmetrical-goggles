@@ -146,7 +146,7 @@ export function albumBlocks(s: AlbumSpec): Block[] {
     { t: 'small', text: `You have ${owned} of ${total}${spares ? ` · ${spares} spare${spares === 1 ? '' : 's'} (doubles)` : ''}`, hand: 'type' },
     { t: 'sketch', h: 9, draw: bar },
     { t: 'sketch', h: rows * 118, draw: grid },
-    { t: 'small', text: done ? `${s.prize.text} ${s.prize.paid ? 'Paid.' : ''}` : `Complete the set: ${s.prize.text}`, hand: 'type' },
+    { t: 'small', text: done ? `Set complete: ${s.prize.text}${s.prize.paid ? ' Paid.' : ''}` : `Complete the set: ${s.prize.text}` /* r12-lead: full sentence when done */, hand: 'type' },
   ];
   if (s.foot) blocks.push({ t: 'small', text: s.foot, hand: 'type' });
   return blocks;
