@@ -3,7 +3,8 @@
 <repo>/out/bushed/imports_dl/<id>/ (gitignored). Run from the repo root:  python3 games/bushed/tools/blender/imports/fetch.py [ids...]
 Poly Haven: the 1k glTF (+ bin + textures) and the asset's authors. Sketchfab: lowpix's fetch (downloadable, licence
 checked, noai-tagged refused) writes ATTRIBUTION.json beside the glTF. Every download records source.json (author,
-licence, url) that prep.py copies into the shipped credits. Existing downloads are skipped."""
+licence, url) that prep.py copies into the shipped credits. Existing downloads are skipped. Delete the
+sources after prep.py (keep each source.json): fetch.py downloads a model again when its files are gone."""
 import json, os, sys, urllib.request, concurrent.futures as cf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -29,9 +30,14 @@ def jget(url):
         return json.load(r)
 
 
+def have(base):
+    """a finished download: its source.json and the model (the sources are deleted after prep.py, keeping the json)"""
+    return os.path.exists(os.path.join(base, 'source.json')) and any(f.endswith(('.gltf', '.glb')) for _, _, fs in os.walk(base) for f in fs)
+
+
 def polyhaven(aid):
     base = os.path.join(DL, aid)
-    if os.path.exists(os.path.join(base, 'source.json')):
+    if have(base):
         return aid
     d = jget('https://api.polyhaven.com/files/' + aid)['gltf']
     r = '1k' if '1k' in d else sorted(d.keys())[0]
@@ -48,7 +54,7 @@ def polyhaven(aid):
 def sketchfab(p):
     from lowpix.sketchfab import fetch
     base = os.path.join(DL, p['id'])
-    if os.path.exists(os.path.join(base, 'source.json')):
+    if have(base):
         return p['id']
     import time, urllib.error
     for k in range(8):  # Sketchfab rate-limits downloads (429): back off and retry
