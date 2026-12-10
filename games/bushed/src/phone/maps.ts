@@ -463,6 +463,19 @@ function pointAt(pts: P2[], cum: number[], s: number): P2 {
   return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f, z: pts[i - 1].z + (pts[i].z - pts[i - 1].z) * f };
 }
 
+/** r13-world: the GPS place name on the small map (phone.ts placeName asks this first; null on ?bigworld=1) */
+export function smallPlaceName(x: number, z: number): string | null {
+  if (BIGWORLD) return null;
+  const near = (s: { x: number; z: number; r: number }, k = 1.6) => Math.hypot(x - s.x, z - s.z) < s.r * k;
+  if (near(SPOTS.cabin, 2.5)) return 'Lot 14';
+  if (near(SPOTS.landing, 2)) return 'the landing';
+  if (near(SPOTS.kettle, 1.5)) return 'Camp Kettle';
+  if (near(SPOTS.pond, 1.4)) return 'Kettle Pond';
+  if (near(SPOTS.cedar, 5)) return '?';
+  if (edgeDist(x, z) > -20) return 'no signal';
+  return roadInfo(x, z).id === 'cabin_road' ? 'Rang 4 Road' : 'Rang 4';
+}
+
 export function fmtDist(m: number): string {
   if (m >= 950) return `${(m / 1000).toFixed(1)} km`;
   if (m >= 100) return `${Math.round(m / 10) * 10} m`;

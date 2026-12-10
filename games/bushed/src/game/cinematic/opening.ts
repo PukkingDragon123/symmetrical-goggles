@@ -351,7 +351,7 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
   physics.ensureGround(tp.x, tp.z);
   g.player.teleport(tp.x + 2, null, tp.z, 0);
   g.timeScale = 1;
-  g.hour = 19.72;   // late September, the sun gone behind the spruce: grey-blue dusk under rain cloud
+  g.hour = 19.9;   // late September, the sun long gone behind the spruce: the last grey-blue under rain cloud
   g.weather = { cloud: 0.8, rain: 0, fog: 0.1, storm: 0.1 };
   const tw = (g as unknown as { targetWeather?: { cloud: number; rain: number; fog: number; storm: number } }).targetWeather;
   if (tw) Object.assign(tw, { cloud: 0.85, rain: 0, fog: 0.12, storm: 0.15 });

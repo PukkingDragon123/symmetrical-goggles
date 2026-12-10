@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { input } from '../core/input';
 import { audio } from '../audio/audio';
 import { buildPhoneMesh, PHONE, type PhoneMesh } from './model';
-import { MapsApp, type MapHost } from './maps';
+import { MapsApp, smallPlaceName, type MapHost } from './maps'; // r13-world: + smallPlaceName
 import { CameraApp, GalleryApp, viewfinderMaterial } from './camera';
 import { loadPhotos, type Photo } from './photos';
 import { BOOG, paintBoogleIcon, paintBoogleWordmark, boogSprite, boogleWordmarkWidth } from './boog';
@@ -142,6 +142,8 @@ export class Phone {
 
   placeName(): string {
     const p = this.gpsPos();
+    const small = smallPlaceName(p.x, p.z); // r13-world: the small map's names (null on ?bigworld=1)
+    if (small !== null) return small;
     const near = (s: { x: number; z: number; r: number }, k = 1.6) => Math.hypot(p.x - s.x, p.z - s.z) < s.r * k;
     if (near(SPOTS.town, 1.3)) return 'Grosnez';
     if (near(SPOTS.store, 1.5)) return 'Pruneau\'s';

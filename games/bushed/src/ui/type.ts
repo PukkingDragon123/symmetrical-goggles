@@ -38,6 +38,7 @@
 //   cssFont('hand', 24, 600)       a CSS / canvas font string in a token's family (fillType maps the size to a step)
 //   fontPx('ui', k)                a font string at the token's native em x k (whole pixels; for raw DOM text)
 import { loadFaces, type TypeFace } from './typeset';
+import { installSnap } from './pxsnap'; // r13-fonts
 
 const GLYPHS = `'BUSHED Glyphs'`;
 export const FONT = {
@@ -291,6 +292,7 @@ export function ensureUiType(): void {
   // r13-fonts: the pixel layer after the rest (it wins), the class, and the whole-number scale from the window
   const tl = document.createElement('style'); tl.id = 'ui-pixel'; tl.textContent = PIXEL_CSS; document.head.appendChild(tl);
   document.documentElement.classList.add('ui-px');
+  installSnap(); // r13-fonts: DOM text lines start on whole device pixels (src/ui/pxsnap.ts)
   const scale = () => {
     const r = document.documentElement.style, P = uiPx();
     r.setProperty('--px', String(P)); r.setProperty('--pxs', String(Math.max(1, P - 1)));

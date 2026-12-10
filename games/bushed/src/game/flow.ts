@@ -212,7 +212,7 @@ export async function runIntro(game: Game, d: Director): Promise<void> {
 async function skipToNight(game: Game): Promise<void> {
   const v = vehicleOf(game);
   const phone = ensurePhone(game);
-  game.hour = 19.5;
+  game.hour = 19.9;
   game.timeScale = 1;
   env.rain(game, 0.15, 0.1); env.wind(game, 0.35);
   game.flags.add('opening_seen'); game.flags.add('driving_lesson');

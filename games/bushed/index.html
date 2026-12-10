@@ -107,9 +107,26 @@
       'Ray kept the stove lit all winter. Somebody has to.'
     ];
     var li = Math.floor(Math.random() * LINES.length), gone = false, bar = 0, pct = -1, timer = 0;
-    function say() { line.textContent = LINES[li % LINES.length]; li++; line.classList.remove('off'); }
+    // r13-fonts: each line's first glyph on a whole device pixel (a centred line can start half a pixel off, and a
+    // pixel face smears there); src/ui/pxsnap.ts does the same for the game's UI once it loads
+    var R = document.createRange();
+    function snap() {
+      var d = window.devicePixelRatio || 1;
+      el.querySelectorAll('.bl-k, .bl-n, .bl-meta, .bl-s').forEach(function (b) {
+        var w = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), t = w.nextNode();
+        while (t && !/\S/.test(t.data)) t = w.nextNode();
+        if (!t) return;
+        var i = t.data.search(/\S/); R.setStart(t, i); R.setEnd(t, i + 1);
+        var r = R.getBoundingClientRect(); if (!r.width) return;
+        var cur = b.__sx || 0, x0 = (r.left - cur) * d, want = (Math.round(x0) - x0) / d;
+        if (Math.abs(want - cur) * d > 1 / 64) { b.style.translate = want.toFixed(4) + 'px 0'; b.__sx = want; }
+      });
+    }
+    function say() { line.textContent = LINES[li % LINES.length]; li++; line.classList.remove('off'); snap(); }
     setTimeout(say, 900);
     timer = setInterval(function () { line.classList.add('off'); setTimeout(say, 1200); }, 7000);
+    snap(); var snapT = setInterval(snap, 500); addEventListener('resize', snap);
+    if (document.fonts) document.fonts.ready.then(snap);
     /** the hairline: eases to the finished share, then creeps toward the running step's end (never past it) */
     function show(p, next) {
       var v = Math.max(bar, Math.min(0.995, p + (Math.max(p, next) - p) * 0.85));
@@ -119,7 +136,7 @@
     }
     function hide() {
       if (gone) return; gone = true;
-      clearInterval(timer);
+      clearInterval(timer); clearInterval(snapT); removeEventListener('resize', snap);
       el.classList.add('out');
       setTimeout(function () { el.remove(); }, 1000);
     }

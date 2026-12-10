@@ -439,7 +439,7 @@ export class Supply {
     if (has(g, 'end:gone') && p === g.day - 1 && num(g, 'tookparcel') !== p) set(g, 'signed_yours');
     set(g, 'boxnew');
     // the truck: if you're up and near enough to hear it, it idles at the landing and goes
-    if (g.mode !== 'sleep' && g.player.pos.distanceTo(this.landing.p) < 220 && SOUNDS.veh_idle) {
+    if (g.mode !== 'sleep' && g.hour < 7 && g.player.pos.distanceTo(this.landing.p) < 220 && SOUNDS.veh_idle) {
       this.idle = audio.play('veh_idle', { pos: this.landing.p, vol: 0.55, fadeIn: 3 });
       this.idleT = 26;
       if (SOUNDS.veh_door_close) audio.play('veh_door_close', { pos: this.landing.p, vol: 0.6, delay: 14 });

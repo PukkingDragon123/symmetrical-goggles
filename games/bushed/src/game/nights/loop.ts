@@ -316,7 +316,7 @@ export class Loop {
     // r13-arc: the truck's been; and when the food's nearly gone, the CB
     const sp = this.supply;
     if (sp && g.hour >= 5.5 && g.hour < 11 && has(g, 'boxnew') && has(g, 'cache1')) return { id: 'loop:box', kicker: 'Morning', text: 'Réjean\'s been. Check the supply box at the landing', target: sp.boxPos, reach: 2.6 };
-    if (sp && g.hour >= 7 && g.hour < 20.5 && this.foodLow() && !this.ordered()) return { id: 'loop:order', kicker: 'Low on food', text: 'Call Pruneau\'s on the CB at his desk. Order groceries', target: () => s.radioPos(), reach: 2.2 };
+    if (sp && has(g, 'letter') && g.hour >= 7 && g.hour < 20.5 && this.foodLow() && !this.ordered()) return { id: 'loop:order', kicker: 'Low on food', text: 'Call Pruneau\'s on the CB at his desk. Order groceries', target: () => s.radioPos(), reach: 2.2 };
     void ph;
     return null;
   }

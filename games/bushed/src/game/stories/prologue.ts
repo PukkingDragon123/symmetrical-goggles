@@ -171,7 +171,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     if (road && road.length > 1) return THREE.MathUtils.clamp(arrivalProgress(road, p.x, p.z) / road.length, 0, 1);
     return THREE.MathUtils.clamp(1 - (toCabin() - 34) / (far0 - 34), 0, 1);
   };
-  const hour0 = Math.min(game.hour > 12 ? game.hour : 19.5, 19.9);
+  const hour0 = Math.min(game.hour > 12 ? game.hour : 19.9, 20.0);
   let roadT = 0, said = 0, nextBolt = 12, rainAt = -1, cbDone = false, cbOn = false, cbCut = false;
   let figure: 'no' | 'up' | 'gone' = 'no', figT = 0, figAt: THREE.Vector3 | null = null;
   const fig0 = 0.5 + Math.random() * 0.1;
@@ -192,7 +192,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     roadT += frameDt();
     const p = progress();
     // night comes down on the logging road (the clock follows you down it) and the rain comes in with it
-    const want = hour0 + (20.35 - hour0) * THREE.MathUtils.smoothstep(p, 0, 0.85);
+    const want = hour0 + (20.45 - hour0) * THREE.MathUtils.smoothstep(p, 0, 0.8);
     if (game.hour > 12 && game.hour < want) game.hour = want;
     const r = Math.round((0.25 + 0.6 * THREE.MathUtils.smoothstep(p, 0.05, 0.75)) * 20) / 20;
     if (r !== rainAt) { rainAt = r; env.rain(game, r, 10); env.wind(game, 0.35 + r * 0.4); }
