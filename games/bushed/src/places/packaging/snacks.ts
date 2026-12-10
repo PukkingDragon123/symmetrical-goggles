@@ -72,14 +72,14 @@ function qualityHigh(): boolean {
 let texs: THREE.Texture[] = [];
 /** a snack atlas texture whose fetch is tried again if it fails (a store's worth of models loading at once can run a
  *  browser out of sockets, and a packet that never got its label renders black) */
-function snackTex(path: string, o: TexOpts): THREE.Texture {
+function snackTex(path: string, o: TexOpts, crunch = true): THREE.Texture {
   const t = applyPixelTex(new THREE.Texture(), o);
   const get = (n: number): void => {
     new THREE.ImageLoader().load(`assets/textures/${path}`, (img) => { t.image = img; t.needsUpdate = true; }, undefined,
       () => { if (n < 8) setTimeout(() => get(n + 1), 1200 * (n + 1)); });
   };
   get(0);
-  return crunchTexture(t);
+  return crunch ? crunchTexture(t) : t;
 }
 
 /** resolves once the snack atlas images have arrived (or after 40 s), so a place can wait for them before it shows */
@@ -101,7 +101,9 @@ export function ensureSnackMats(): void {
   if (matsDone) return;
   matsDone = true;
   const hi = qualityHigh();
-  const map = snackTex(hi ? 'packaging/snack_2k.jpg' : 'packaging/snack_1k.jpg', { aniso: 8 });
+  // r12-snacks (UPDATE 1): the labels are set in pixel-art type on the atlas's texel grid, so the colour map always
+  // magnifies Nearest (crisp type at arm's length) and is never resampled by the crunch; normal / ORM stay crunched
+  const map = snackTex(hi ? 'packaging/snack_2k.jpg' : 'packaging/snack_1k.jpg', { aniso: 8, nearest: true }, false);
   const normal = snackTex('packaging/snack_n.jpg', { srgb: false, aniso: 4 });
   const orm = snackTex('packaging/snack_orm.jpg', { srgb: false, aniso: 4 });
   texs = [map, normal, orm];

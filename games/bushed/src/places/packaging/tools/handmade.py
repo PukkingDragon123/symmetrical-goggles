@@ -116,7 +116,14 @@ def stamp(c, x, y, lines, color=None, pad=2, border=1, double=2, shape='rect', s
     gap = 3 * u
     content_w = max(im.width for im, _, _ in ims)
     caps = [cap for _, _, cap in ims]
-    content_h = sum(caps) + gap * (len(ims) - 1)
+    # the ink above the cap line (accents, ascenders) and below the baseline (descenders), so nothing runs into a rule
+    ext = []
+    for im, base, cap in ims:
+        rows = np.nonzero(np.asarray(im).max(1))[0]
+        t0, t1 = (rows[0], rows[-1] + 1) if len(rows) else (base - cap, base)
+        ext.append((max(0, (base - cap) - t0), max(0, t1 - base)))
+    gaps = [max(gap, ext[i][1] + ext[i + 1][0] + 2 * u) for i in range(len(ims) - 1)]
+    content_h = ext[0][0] + sum(caps) + sum(gaps) + ext[-1][1]
     inset = (pad + border + (double + border if double else 0)) * u
     W = max(content_w + 2 * inset, int(min_w / g) * u)
     H = content_h + 2 * inset
@@ -132,14 +139,14 @@ def stamp(c, x, y, lines, color=None, pad=2, border=1, double=2, shape='rect', s
     else:
         for o in ([0, (double + border) * u] if double else [0]):
             d.rectangle([o, o, W - 1 - o, H - 1 - o], outline=255, width=b)
-    yy = (H - content_h) // 2
+    yy = (H - content_h) // 2 + ext[0][0]
     yy -= yy % u
-    for im, base, cap in ims:
+    for i, (im, base, cap) in enumerate(ims):
         top = base - cap  # the cap line in the mask image
         xx = (W - im.width) // 2
         xx -= xx % u
         m.paste(255, (xx, yy - top), im)
-        yy += cap + gap
+        yy += cap + (gaps[i] if i < len(gaps) else 0)
     cov = _speckle(c, (W, H), seed, amt)
     a = (np.asarray(m).astype(np.float32) / 255 * cov * 255).astype(np.uint8)
     am = Image.fromarray(a)
@@ -160,25 +167,28 @@ def woodcut(c, key, x, y, w, h, ink=None, box=None, lo=0.3, hi=0.82, paper=None,
     plate(c, im, x, y, w, h, ink=ink or PAL['ink'], paper=paper, lo=lo, hi=hi, focus=focus, mask=mask, tint=tint)
 
 
-def screenprint(c, key, x, y, w, h, inks, box=None, focus=(0.5, 0.5), misreg=1, seed=5, smooth=1.2, gamma=1.0):
-    """a picture pulled as a screen print: flat inks over the stock. inks: [(colour, lum_below), ...] lightest first;
-    each ink covers what is darker than its threshold (0..1, after an autocontrast), offset by a texel or so"""
+def screenprint(c, key, x, y, w, h, inks, box=None, focus=(0.5, 0.5), misreg=1, seed=5, smooth=1.2):
+    """a picture pulled as a screen print: flat inks over the stock, a texel or so out of register. inks: [(colour,
+    sel), ...] in printing order; sel is a lum threshold (covers what is darker) or fn(r, g, b, lum) -> bool array
+    (the separation by colour: sea, grass, sky...), all on the autocontrasted picture (0..1)"""
+    from PIL import ImageOps
     im = sub_img(key, box) if box else src_img(key)
     W, H = int(c.p(w)), int(c.p(h))
     s = max(W / im.width, H / im.height)
     nw, nh = max(W, int(im.width * s)), max(H, int(im.height * s))
-    g = im.convert('L').resize((nw, nh), Image.LANCZOS)
+    rgb = im.convert('RGB').resize((nw, nh), Image.LANCZOS)
     ox, oy = int((nw - W) * focus[0]), int((nh - H) * focus[1])
-    g = g.crop((ox, oy, ox + W, oy + H))
-    from PIL import ImageOps
-    g = ImageOps.autocontrast(g, cutoff=1)
+    rgb = ImageOps.autocontrast(rgb.crop((ox, oy, ox + W, oy + H)), cutoff=1)
     if smooth:
-        g = g.filter(ImageFilter.GaussianBlur(c.p(smooth * 0.25)))
-    a = (np.asarray(g).astype(np.float32) / 255) ** gamma
+        rgb = rgb.filter(ImageFilter.GaussianBlur(c.p(smooth * 0.25)))
+    a = np.asarray(rgb).astype(np.float32) / 255
+    r_, g_, b_ = a[..., 0], a[..., 1], a[..., 2]
+    lum = a.mean(-1)
     u = unit(c)
     rs = np.random.RandomState(seed)
-    for i, (col, t) in enumerate(inks):
-        mk = Image.fromarray(((a < t) * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
+    for i, (col, sel) in enumerate(inks):
+        sm = (lum < sel) if not callable(sel) else sel(r_, g_, b_, lum)
+        mk = Image.fromarray((sm * 255).astype(np.uint8)).filter(ImageFilter.MedianFilter(5))
         dx, dy = (rs.randint(-misreg, misreg + 1) * u // 2, rs.randint(-misreg, misreg + 1) * u // 2) if (misreg and i) else (0, 0)
         cov = _speckle(c, (W, H), seed + i * 7, 0.25)
         mk = Image.fromarray((np.asarray(mk).astype(np.float32) * cov).astype(np.uint8))
@@ -231,6 +241,9 @@ def upc(c, x, y, digits, h=9.0, color=None, bg=None, mod=1, anchor='lt'):
     return (x0, y0, x0 + w, y0 + h)
 
 
+FOOT = "5% ou moins c'est peu, 15% ou plus c'est beaucoup"
+
+
 def nutri(c, x, y, w, serving, cal, rows, color=None, bg=None, face='micro', dry=False):
     """a quiet bilingual Nutrition Facts / Valeur nutritive block in pixel type; rows: (label, amount, dv) with a
     leading ' ' for sub-rows. Returns the height (mm)."""
@@ -240,7 +253,8 @@ def nutri(c, x, y, w, serving, cal, rows, color=None, bg=None, face='micro', dry
     pitch = (cap + 4) * g
     pad = 3 * g
     n = len(rows)
-    h = pad * 2 + 34 * g + pitch * (n + 2) + cap * g
+    nf = len(PX.wrap(FOOT, face, 1, w - 2 * pad, c))
+    h = pad * 2 + 34 * g + pitch * (n + 1 + nf) + cap * g
     x, y, w = snap(c, x), snap(c, y), snap(c, w)
     h = snap(c, h)
     if dry:
@@ -267,7 +281,7 @@ def nutri(c, x, y, w, serving, cal, rows, color=None, bg=None, face='micro', dry
             PX.put(c, x + w - pad, yy, dv, face, 1, color, 'rt')
         yy += pitch
     rule(c, x + pad, yy - 2 * g, w - 2 * pad, color, 1)
-    PX.put(c, x + pad, yy, '5% ou moins c\'est peu, 15% ou plus c\'est beaucoup', face, 1, color, 'lt', maxw=w - 2 * pad)
+    PX.para(c, x + pad, yy, w - 2 * pad, FOOT, face, 1, color, lh=cap + 4)
     return h
 
 

@@ -293,6 +293,21 @@ def brick_arm(group, name, S, E, W, s, arm, hand, hr=2.1):
     return Hc
 
 
+def scale_since(group, i0, k, pivot):
+    """scale every part added to `group` since index i0 by k about pivot (a toy head made bigger than it was modelled)"""
+    for lo, his in group[i0:]:
+        tk.scale(lo, k, pivot)
+        for h in his:
+            tk.scale(h, k, pivot)
+
+
+def rotate_since(group, i0, deg, axis, pivot):
+    for lo, his in group[i0:]:
+        tk.rotate(lo, deg, axis, pivot=pivot)
+        for h in his:
+            tk.rotate(h, deg, axis, pivot=pivot)
+
+
 def shift_since(group, i0, d):
     """move every part added to `group` since index i0 by d"""
     for lo, his in group[i0:]:
@@ -578,6 +593,11 @@ def paint_squonk(P, sh, pt, face):
     P.lines(['hide', 'belly', 'face'], ['hide2', 'nose', 'earin'], step=1)
 
 
+AG_S = 0.62                          # r12-toys2: the agropelter's brick body is a boy's size
+AG_ST = 12.0                         # its snag's height
+AG_HC = BH + 1.0 + AG_ST + 0.2 + 27.0 * AG_S + 4.4   # its head centre, on the neck
+
+
 def build_agropelter():
     """THE AGROPELTER: a wiry black ape the size of a boy with arms like bullwhips and an ash-grey, skull-mean face,
     crouched on the broken top of its snag (the knot-hole it lives in below it), a dead branch cocked to throw. The
@@ -587,14 +607,15 @@ def build_agropelter():
     gr, grh = mound('ground', 29.4, 27.4, 1.2, 'needles', sculpt=rough(0.25, 0.9, 9, zmin=BH + 0.2))
     add(STATIC, gr, grh)
     # the snag: a broken stump of a spruce, bark ridges, a knot-hole on the front, the top split and jagged
-    ST = 15.0
+    ST = AG_ST
     rings = [R((0, 1.0, G - 0.5), 26.0, 12.0, 12.0, e=2.2), R((0, 1.0, G + 2.0), 21.0, 10.0, 10.0, e=2.2), R((0, 1.0, G + 8.0), 19.4, 9.4, 9.4, e=2.2),
              R((0, 1.0, G + ST), 19.0, 9.2, 9.2, e=2.2)]
     cage = tk.loft('snag', rings, n=14, up=(0, -1, 0), cap0='flat', cap1='flat')
     sn, snh = tk.lowhigh(cage, 'snag', lo=1, hi=2, region=('bark', [('wood', lambda C, N: N[:, 2] > 0.7),
                                                                      ('hole', lambda C, N: ((C[:, 0] + 1.0) ** 2 / 9 + (C[:, 2] - (G + 7.6)) ** 2 / 14 < 1) & (N[:, 1] < -0.5))]),
                         sculpt=lambda h: tk.deform(h, lambda V: V + np.stack([np.zeros(len(V)), np.zeros(len(V)),
-                                                                                   np.where(V[:, 2] > G + ST - 0.5, 2.6 * np.sin(np.arctan2(V[:, 1] - 1, V[:, 0]) * 3) + 1.2, 0)], 1)))
+                                                                                   np.where(V[:, 2] > G + ST - 0.5, (2.6 * np.sin(np.arctan2(V[:, 1] - 1, V[:, 0]) * 3 + math.pi) + 1.2)
+                                                                                            * np.clip((np.hypot(V[:, 0], V[:, 1] - 1.0) / 9.4 - 0.5) / 0.28, 0, 1), 0)], 1)))
     tk.decimate(sn, 200)
     add(STATIC, sn, snh)
     spl, splh = slabp('splinter', [(-2.0, 0), (2.0, 0), (0.8, 6.0), (-0.6, 4.2)], 1.4, plane='XZ', at=7.6, bevel=0.3, region='wood',
@@ -603,28 +624,12 @@ def build_agropelter():
     twigs = [tubep(f'twig{i}', p, [0.6, 0.45], n=6, tris=12, region='twig') for i, p in enumerate((
         [(-12.0, -9.0, G + 0.5), (-5.0, -11.4, G + 0.7)], [(8.0, -10.6, G + 0.5), (12.6, -6.0, G + 0.6)], [(-11.0, 8.0, G + 0.5), (-7.0, 11.0, G + 0.8)]))]
     add(STATIC, tk.join([t[0] for t in twigs], 'twigs'), [t[1] for t in twigs])
-    T = G + ST + 0.6   # the snag's top, where it crouches
-    # the agropelter: a hump of throwing muscle, a low skull thrust forward, short bowed legs gripping the rim
-    TR = [R((0, 1.4, T + 3.0), 11.0, 4.6, 4.6), R((0, 1.0, T + 7.0), 12.6, 5.4, 5.6), R((0, 1.6, T + 11.0), 15.2, 5.6, 6.4),
-          R((0, 1.6, T + 13.6), 12.0, 4.4, 5.6), R((0, 0.6, T + 15.2), 6.0, 2.8, 2.8)]
-    t, th = loftp('torso', TR, up=(0, -1, 0), n=14, tris=200, cap0='round', cap1='round',
-                  region=('fur', [('chest', lambda C, N: (N[:, 1] < -0.55) & (np.abs(C[:, 0]) < 4.6) & (C[:, 2] < T + 11))]))
-    add(STATIC, t, th)
-    for sx in (1, -1):  # crouched bowed legs, the long grasping feet over the rim
-        lp = [(sx * 3.8, 1.2, T + 3.2), (sx * 7.6, -2.6, T + 4.6), (sx * 6.6, -5.0, T + 1.0)]
-        lg, lgh = tubep(f'leg{sx}', lp, [3.6, 3.0, 2.4], n=8, tris=46, region='fur')
-        ft, fth = box(f'foot{sx}', (3.6, 6.4, 1.8), (sx * 6.4, -7.6, T + 0.4), bevel=0.7, region='skin')
-        tw = [box(f'toe{sx}{k}', (1.0, 2.6, 1.1), (sx * 6.4 + (k - 1) * 1.2, -10.6, T - 0.6), bevel=0.35, region='skin') for k in range(3)]
-        for x in [ft, fth] + [q for p in tw for q in p]:
-            tk.rotate(x, 28, 'X', pivot=(0, -8.0, T + 0.6))
-        add(STATIC, tk.join([lg, ft] + [x[0] for x in tw], f'leg{sx}'), [lgh, fth] + [x[1] for x in tw])
-    # the left arm (still): long and ropy, down over the rim, the knuckles on the bark
-    lp = [(6.8, 1.0, T + 12.4), (9.6, -3.0, T + 7.0), (9.4, -5.6, T + 1.0), (8.6, -6.6, T - 3.4)]
-    la, lah = tubep('arm_l', lp, [2.8, 2.2, 1.8, 1.4], n=8, tris=60, region='fur')
-    lhd, lhdh = box('hand_l', (3.0, 2.4, 4.6), (8.4, -7.0, T - 5.6), bevel=0.8, region='skin')
-    add(STATIC, tk.join([la, lhd], 'arm_l'), [lah, lhdh])
+    T = G + ST + 0.2   # the snag's top, where it stands
+    # r12-toys2 (UPDATE 2): a toy-brick body standing on the broken top, the left arm down, the right one (the gimmick) cocked
+    bb = brick_body(T, STATIC, s=AG_S, torso=('fur', [('chest', lambda C, N: (N[:, 1] < -0.7) & (np.abs(C[:, 0]) < 2.4))]), legs='fur', arm='fur',
+                    hand='skin', pose={1: BRICK_POSE['down'][1]}, y0=-0.4)
     # the head (still: the throw is all arm)
-    HC = T + 18.4
+    HC = AG_HC
     HR = [R((0, -1.8, HC - 5.0), 8.0, 3.4, 3.0), R((0, -1.4, HC - 2.8), 11.4, 5.6, 4.8), R((0, -0.4, HC + 0.2), 12.4, 5.2, 5.4),
           R((0, -1.2, HC + 2.2), 13.6, 6.4, 5.2), R((0, 0.6, HC + 4.0), 10.6, 4.6, 5.2), R((0, 2.0, HC + 5.4), 5.8, 2.4, 3.0)]
     hd, hdh = loftp('head', HR, up=(0, -1, 0), n=14, tris=210, cap0='round', cap1='round',
@@ -637,25 +642,23 @@ def build_agropelter():
                   2.4, 'fur2', tris_each=18)
     add(STATIC, tk.join([t[0] for t in tusks] + [e[0] for e in ears] + [nose[0], tufts[0]], 'face'),
         [t[1] for t in tusks] + [h for e in ears for h in e[1]] + nose[1] + tufts[1])
-    hump = lumps('hump', [((0, 4.0, T + 12.6), 1.0), ((-4.6, 3.6, T + 11.4), 0.8), ((4.6, 3.6, T + 11.4), 0.8)], 3.2, 'fur2', tris_each=20)
-    add(STATIC, hump[0], hump[1])
     # ---- the throwing arm (the gimmick): up and back, the crooked dead branch in the fist
-    SH = (-6.6, 1.4, T + 12.6)
-    PIV[:] = list(SH)
-    ap = [SH, (-9.4, 3.0, T + 18.0), (-8.6, 4.0, T + 24.6), (-7.6, 3.4, T + 30.0)]
-    ra, rah = tubep('arm_r', ap, [2.9, 2.3, 1.9, 1.5], n=8, tris=64, region='fur')
-    rhd, rhdh = box('hand_r', (3.2, 3.0, 3.6), (-7.4, 3.2, T + 31.6), bevel=0.9, region='skin')
-    bp = [(-7.4, 3.2, T + 31.6), (-4.0, 7.0, T + 34.0), (0.6, 9.0, T + 33.0), (4.6, 12.4, T + 35.0)]
-    bb, bbh = tubep('branch', [(-10.6, -0.2, T + 29.6)] + bp, [1.2, 1.4, 1.2, 1.0, 0.6], n=6, tris=44, region='twig', cap1='point')
-    bk, bkh = tubep('branch_k', [(0.6, 9.0, T + 33.0), (1.6, 8.4, T + 37.0)], [0.7, 0.3], n=6, tris=12, region='twig', cap1='point')
-    add(MOV, tk.join([ra, rhd, bb, bk], 'arm_r'), [rah, rhdh, bbh, bkh])
+    SH = bb['shoulders'][-1]
+    PIV[:] = [float(v) for v in SH]
+    k = AG_S
+    Hc = brick_arm(MOV, 'arm_r', SH, SH + np.array((-4.8, 1.2, 2.6)) * k, SH + np.array((-7.4, 3.6, 7.4)) * k, k, 'fur', 'skin')
+    # the crooked dead branch in the fist, cocked back over its shoulder and up above its head
+    bp = [Hc + np.array((0.0, -2.6, -1.4)), Hc, Hc + np.array((0.6, 2.0, 2.6)), Hc + np.array((1.6, 3.4, 6.6)), Hc + np.array((3.2, 4.0, 10.8))]
+    bb_, bbh = tubep('branch', bp, [1.0, 1.15, 1.0, 0.8, 0.5], n=6, tris=40, region='twig', cap1='point')
+    kn = bp[3]
+    bk, bkh = tubep('branch_k', [kn, kn + np.array((-1.8, 1.4, 2.4))], [0.6, 0.25], n=6, tris=12, region='twig', cap1='point')
+    add(MOV, tk.join([bb_, bk], 'branch'), [bbh, bkh])
     return G
 
 
 def paint_agropelter(P, sh, pt, face):
     G = BH + 1.0
-    T = G + 15.6
-    HC = T + 18.4
+    HC = AG_HC
     FUR = pt.ramp('#2e2622', 7, shift=0.06, light=0.5)
     P.fill('fur', FUR, tone=sh, base=0.08, brush='fur')
     P.fill('fur2', pt.ramp('#6a625a', 7, shift=0.05), tone=sh, base=0.05, brush='fur')   # grizzled over the hump and crown
@@ -776,6 +779,10 @@ def paint_teakettler(P, sh, pt, face):
     P.lines(['coat', 'saddle'], ['cream', 'sock'], step=1)
 
 
+WS_S, WS_K = 0.72, 1.35   # r12-toys2: the wasset's brick body and its head's scale
+WS_HC = BH + 4.6 - 8.0 + 27.0 * WS_S + 3.8 * WS_K   # its head centre, on the neck
+
+
 def build_wasset():
     """THE SNOW WASSET: a long white weasel of the north shore that swims through the drifts. It stands up tall out of
     its hole in a snow drift to stare at you, little paws held up, the black tip of its tail poking out of the snow
@@ -794,13 +801,14 @@ def build_wasset():
                     region=('white', [('black', lambda C, N: C[:, 2] > G + 3.0)]), cap1='point')
     add(STATIC, tt, tth)
     PIV[:] = [0.0, -2.0, G]
-    # the long body standing up out of the hole: a stretched otter
-    TR = [R((0, -1.6, G - 8.0), 9.0, 4.6, 4.6), R((0, -1.6, G - 2.0), 9.4, 4.8, 4.8), R((0, -1.4, G + 4.0), 10.0, 5.0, 5.4),
-          R((0, -1.0, G + 9.0), 9.2, 4.6, 5.0), R((0, -1.2, G + 13.6), 7.8, 4.0, 4.2), R((0, -1.6, G + 17.4), 7.4, 3.8, 3.8)]
-    t, th = loftp('torso', TR, up=(0, -1, 0), n=14, tris=220, cap0='round', cap1='round',
-                  region=('white', [('cream', lambda C, N: (N[:, 1] < -0.5) & (C[:, 2] > G + 6.0)), ('ginger', lambda C, N: (N[:, 1] > 0.75) & (C[:, 2] > G + 2))]))
-    add(MOV, t, th)
-    HC = G + 22.0
+    # r12-toys2 (UPDATE 2): a toy-brick body standing in its hole, the legs down in the snow (8 mm: the pop never shows
+    # its feet), a cream bib printed on the flat chest, the little paws held up; the head modelled at the old size and
+    # scaled up to WS_K (1.3x the torso)
+    brick_body(G - 8.0, MOV, s=WS_S, y0=-2.0, torso=('white', [('cream', lambda C, N: (N[:, 1] < -0.7) & (np.abs(C[:, 0]) < 3.0)),
+                                                               ('ginger', lambda C, N: N[:, 1] > 0.7)]), legs='white', arm='white', hand='white',
+               pose={1: ((1.8, -1.6, -4.4), (0.4, -5.8, -0.8)), -1: ((-1.8, -1.6, -4.4), (-0.4, -5.8, -0.8))})
+    i_head = len(MOV)
+    HC = WS_HC
     HR = [R((0, -1.4, HC - 3.8), 7.2, 3.6, 3.8), R((0, -1.8, HC - 1.6), 10.4, 4.8, 4.8), R((0, -1.6, HC + 1.2), 11.0, 5.0, 4.8),
           R((0, -1.2, HC + 3.4), 9.0, 4.0, 4.0), R((0, -1.0, HC + 4.6), 5.6, 2.4, 2.6)]
     h, hh = loftp('head', HR, up=(0, -1, 0), n=14, tris=160, cap0='round', cap1='round',
@@ -814,16 +822,17 @@ def build_wasset():
     for sx in (1, -1):
         er, erh = lumps(f'ear{sx}', [((sx * 4.4, -0.2, HC + 4.0), 1.0)], 1.9, 'white', tris_each=20, squash=(1.0, 0.55, 1.0))
         add(MOV, er, erh)
-        ap = [(sx * 3.6, -3.4, G + 13.0), (sx * 3.4, -6.6, G + 10.0), (sx * 2.4, -7.6, G + 11.4)]
-        ar, arh = tubep(f'arm{sx}', ap, [1.7, 1.4, 1.2], n=8, tris=34, region='white')
-        pw, pwh = box(f'paw{sx}', (2.4, 2.0, 2.0), (sx * 2.0, -7.8, G + 12.2), bevel=0.7, region='white')
-        add(MOV, tk.join([ar, pw], f'arm{sx}'), [arh, pwh])
+    scale_since(MOV, i_head, WS_K, (0, -1.6, HC))
     return G
 
 
 def paint_wasset(P, sh, pt, face):
     G = BH + 4.6
-    HC = G + 22.0
+    HC = WS_HC
+    K = WS_K
+
+    def hp(x, y, z):  # a point modelled on the head before it was scaled up
+        return (x * K, -1.6 + (y + 1.6) * K, HC + (z - HC) * K)
     fur = {'preset': 'fur', 'L': 2.2}
     P.fill('white', pt.ramp('#f2f2f0', 7, dark=0.42, shift=0.12, sat=0.4), tone=sh, base=0.15, brush=fur)
     P.fill('cream', pt.ramp('#f2e4c4', 7, dark=0.4), tone=sh, base=0.15, brush=fur)
@@ -840,15 +849,15 @@ def paint_wasset(P, sh, pt, face):
     who, d = P.dabs(sm, size=0.22, spacing=2.0, seed=8)
     P.flat(sm & (who >= 0) & (who % 3 == 0) & (d < 0.5) & (P.on[:, :, 2] > 0.4), '#ffffff')
     P.fill('hole', pt.ramp('#7a90b0', 6, dark=0.6), tone=sh, base=-0.35, brush=False)
-    fc = face.Face(P, c=(0, -6.4, HC + 0.6), axis=(0, -1, 0), where=P.region('white') | P.region('cream') | P.region('crown'), seed=61)
+    fc = face.Face(P, c=hp(0, -6.4, HC + 0.6), axis=(0, -1, 0), where=P.region('white') | P.region('cream') | P.region('crown'), seed=61)
     fc.species('hedgehog')  # (small round bead eyes: 'weasel' drew them half the face)
-    fc.eyes('oval', spread=6.0, size=0.6, dy=0.8)
-    fm = face.Face(P, c=(0, -8.6, HC - 1.6), axis=(0, -1, 0), where=P.region('cream'), seed=62)
-    fm.whiskers(0, 0.4, spread=2.2, n=3, length=3.6, weight=0.18)
-    fm.mouth('w', w=2.4, dy=-0.8, weight=0.32)
+    fc.eyes('oval', spread=6.0 * K, size=0.6 * K, dy=0.8 * K)
+    fm = face.Face(P, c=hp(0, -8.6, HC - 1.6), axis=(0, -1, 0), where=P.region('cream'), seed=62)
+    fm.whiskers(0, 0.4 * K, spread=2.2 * K, n=3, length=3.6 * K, weight=0.18 * K)
+    fm.mouth('w', w=2.4 * K, dy=-0.8 * K, weight=0.32 * K)
     for sx in (1, -1):
-        fe = face.Face(P, c=(sx * 4.4, -1.4, HC + 4.0), axis=(0, -1, 0), where=P.region('white'), seed=63)
-        fe.patch(0, -0.2, 0.9, 1.0, '#f0b8b8')
+        fe = face.Face(P, c=hp(sx * 4.4, -1.4, HC + 4.0), axis=(0, -1, 0), where=P.region('white'), seed=63)
+        fe.patch(0, -0.2 * K, 0.9 * K, 1.0 * K, '#f0b8b8')
     P.lines(['white', 'cream', 'crown'], ['black', 'nose'], step=1)
 
 
@@ -1134,55 +1143,81 @@ def build_hidebehind():
     add(STATIC, tk.join([f[0] for f in fern], 'fern'), [f[1] for f in fern])
     # ---- the hidebehind (the gimmick: it slides back behind the trunk and peeks out again)
     PIV[:] = [0.0, 4.0, G]
-    BX, BY = -5.6, 4.4   # its body, mostly behind the trunk
-    TR = [R((BX + 1.0, BY, G + 14.0), 7.0, 3.2, 3.2), R((BX, BY, G + 20.0), 8.6, 3.8, 4.0), R((BX - 0.4, BY - 0.6, G + 26.0), 10.4, 4.2, 4.6),
-          R((BX - 0.6, BY - 1.0, G + 30.4), 9.0, 3.4, 4.2), R((BX - 1.4, BY - 2.4, G + 32.6), 4.0, 2.0, 2.0)]
-    t, th = loftp('torso', TR, up=(0, -1, 0), n=12, tris=150, cap0='round', cap1='round',
-                  region=('skin', [('hair', lambda C, N: (N[:, 1] > -0.3) | (C[:, 0] < BX - 3.2))]))
-    for sx, lx in ((1, BX + 2.0), (-1, BX - 2.4)):  # long legs down behind the tree
-        lp = [(lx, BY + 0.4, G + 14.4), (lx - 0.8, BY - 1.6, G + 8.0), (lx, BY + 0.4, G + 1.0)]
-        lg, lgh = tubep(f'leg{sx}', lp, [2.4, 1.6, 1.2], n=8, tris=34, region='skin')
-        ft, fth = box(f'foot{sx}', (2.4, 4.6, 1.2), (lx, BY - 1.6, G + 0.6), bevel=0.5, region='claw')
-        t = tk.join([t, lg, ft], 'torso')
-        th = [th] if not isinstance(th, list) else th
-        th += [lgh, fth]
-    HC = (BX - 3.6, BY - 4.6, G + 37.0)
-    hx, hy, hz = HC
+    # r12-toys2 (UPDATE 2): a toy-brick body standing behind the trunk, leaning out round its left side, the skull head
+    # (modelled at the old size, scaled up by HB['K']) peering round, one long arm reaching round the bark
+    x0, y0, s_, K = HB['x0'], HB['y0'], HB['s'], HB['K']
+    i0 = len(MOV)
+    brick_body(G, MOV, s=s_, x0=x0, y0=y0, torso=('skin', [('hair', lambda C, N: N[:, 1] > 0.3)]), legs='skin', arm='skin', hand='claw')
+    i_head = len(MOV)
+    hx, hy, hz = HB_HEAD
     HR = [R((hx + 0.6, hy + 2.6, hz - 5.6), 5.6, 2.8, 3.0), R((hx, hy + 0.8, hz - 3.4), 8.8, 4.4, 4.2), R((hx, hy, hz + 0.8), 10.6, 5.4, 5.2),
           R((hx, hy + 0.8, hz + 4.6), 10.0, 5.2, 5.4), R((hx, hy + 1.8, hz + 7.0), 6.0, 3.0, 3.4)]
     h, hh = loftp('head', HR, up=(0, -1, 0), n=12, tris=150, cap0='round', cap1='round',
-                  region=('bone', [('hair', lambda C, N: (N[:, 1] > 0.3) & (C[:, 2] > hz - 1.0))]))
+                  region=('bone', [('hair', lambda C, N: (N[:, 1] > 0.3) & (C[:, 2] > hb_z(C) - 1.0))]))
+    add(MOV, h, hh)
     jw = tk.loft('jaw', [R((hx, hy - 1.4, hz - 4.6), 7.0, 2.0, 2.0), R((hx, hy - 5.8, hz - 5.0), 5.0, 1.6, 1.6), R((hx, hy - 8.0, hz - 4.8), 3.2, 1.2, 1.2)],
                  n=10, up=(0, 0, 1), cap0='round', cap1='round')
     j, jh = tk.lowhigh(jw, 'jaw', lo=1, hi=2, region='bone')
     tk.decimate(j, 40)
-    hair = lumps('hanks', [((hx - 4.8, hy + 2.4, hz + 1.0), 1.0), ((hx + 4.2, hy + 3.0, hz + 0.6), 0.9), ((hx, hy + 4.2, hz + 5.0), 1.0),
-                           ((BX - 4.4, BY - 1.0, G + 28.0), 1.1), ((BX - 4.8, BY + 0.6, G + 22.0), 0.9)], 2.2, 'hair', tris_each=16, squash=(0.8, 0.8, 1.4))
-    # the long arm round the trunk's left edge, four long hooked fingers on the bark at the front
-    SH = (BX - 3.8, BY - 1.4, G + 30.0)
-    ap = [SH, (BX - 6.6, BY - 5.6, G + 26.0), (TX - 6.6, TY - 4.6, G + 28.0)]
-    ar, arh = tubep('arm', ap, [1.8, 1.3, 1.0], n=8, tris=40, region='skin')
-    hand, handh = box('hand', (2.6, 2.0, 3.2), (TX - 6.0, TY - 5.4, G + 28.6), bevel=0.6, region='skin')
+    add(MOV, j, jh)
+    hair = lumps('hanks', [((hx - 4.8, hy + 2.4, hz + 1.0), 1.0), ((hx + 4.2, hy + 3.0, hz + 0.6), 0.9), ((hx, hy + 4.2, hz + 5.0), 1.0)],
+                 2.2, 'hair', tris_each=16, squash=(0.8, 0.8, 1.4))
+    add(MOV, *hair)
+    scale_since(MOV, i_head, K, (hx, hy, hz))
+    rotate_since(MOV, i0, HB['lean'], 'Y', (x0, y0, G))
+    # the long arm out round the trunk's left side, four long hooked fingers over the bark at the front
+    SHX = 11.6 * s_ / 2 + 1.9 * s_
+    S = hb_lean(np.array((x0 - SHX, y0 + 0.2 * s_, G + 25.4 * s_ - 2.2 * s_)))
+    aH = math.radians(-142)
+    rf = 6.2
+    W = np.array((TX + rf * math.cos(aH), TY + rf * math.sin(aH), G + 15.0))
+    E = np.array((S[0] - 1.8, (S[1] + W[1]) / 2 + 1.0, (S[2] + W[2]) / 2 - 1.6))
+    Hc = brick_arm(MOV, 'arm', S, E, W, s_, 'skin', 'claw', hr=2.3)
     fingers = []
     for k in range(4):
-        z = G + 26.8 + k * 1.2
-        a0 = math.atan2(-5.4, -6.0)
-        pts = [(TX + 7.4 * math.cos(a0 + d), TY + 6.6 * math.sin(a0 + d), z) for d in (0.0, 0.35, 0.6)]
-        fingers.append(tubep(f'finger{k}', pts, [0.55, 0.45, 0.25], n=6, tris=16, region='claw' if k == 99 else 'skin', cap1='point'))
-    mov = tk.join([t, h, j, hair[0], ar, hand] + [f[0] for f in fingers], 'hidebehind')
-    add(MOV, mov, th + [hh, jh] + hair[1] + [arh, handh] + [f[1] for f in fingers])
+        z = Hc[2] - 1.8 + k * 1.2
+        pts = [(TX + (rf - 0.4) * math.cos(aH + d), TY + (rf - 0.6) * math.sin(aH + d), z) for d in (0.12, 0.42, 0.68)]
+        fingers.append(tubep(f'finger{k}', pts, [0.6, 0.45, 0.25], n=6, tris=16, region='skin', cap1='point'))
+    add(MOV, tk.join([f[0] for f in fingers], 'fingers'), [f[1] for f in fingers])
     return G
+
+
+HB = {'s': 0.64, 'K': 1.35, 'x0': 0.4, 'y0': 9.4, 'lean': -14.0}   # r12-toys2: the hidebehind's body, head scale, place and lean
+HB_HEAD = (HB['x0'], HB['y0'] - 3.8, BH + 1.2 + 27.0 * HB['s'] + 5.6 * HB['K'] - 1.2)   # its head's centre before the lean
+
+
+def hb_z(C):
+    return HB_HEAD[2]
+
+
+def hb_lean(p):
+    """a point of the hidebehind's body (before its lean) where it ends up"""
+    x0, y0, G = HB['x0'], HB['y0'], BH + 1.2
+    a = math.radians(HB['lean'])
+    dx, dz = p[0] - x0, p[2] - G
+    return np.array((x0 + dx * math.cos(a) + dz * math.sin(a), p[1], G - dx * math.sin(a) + dz * math.cos(a)))
+
+
+def hb_head(x, y, z):
+    """a point modelled on the head (the old size, before the lean) where it ends up"""
+    hx, hy, hz = HB_HEAD
+    K = HB['K']
+    return hb_lean(np.array((hx + (x - hx) * K, hy + (y - hy) * K, hz + (z - hz) * K)))
 
 
 def paint_hidebehind(P, sh, pt, face):
     G = BH + 1.2
-    BX, BY = -5.6, 4.4
-    hx, hy, hz = BX - 3.6, BY - 4.6, G + 37.0
+    hx, hy, hz = HB_HEAD
+    K = HB['K']
     GLOW = pt.ramp('#cfe8c0', 7, dark=0.5, shift=0.1)   # glow-in-the-dark vinyl: pale green-white
     P.fill('skin', GLOW, tone=sh, base=0.05, brush='skin', tex=False)
     P.fill('bone', pt.ramp('#e2f0d4', 7, dark=0.5, shift=0.08), tone=sh, base=0.15, brush='skin', tex=False)
     sm = P.region('skin')  # ribs and spine knobs painted in a cooler green
-    P.fill(sm & (np.mod((P.Z - G) * 0.55, 1.0) < 0.22) & (P.Z > G + 18) & (P.Z < G + 29) & (P.Y < BY - 2.6), pt.ramp('#8aa888', 6), tone=sh, base=-0.05, brush=False)
+    a = math.radians(HB['lean'])
+    zl = -(P.X - HB['x0']) * math.sin(-a) + (P.Z - G) * math.cos(a)   # up the leaning torso
+    t0, t1 = 13.6 * HB['s'], 25.4 * HB['s']
+    P.fill(sm & (np.mod(zl * 0.7, 1.0) < 0.26) & (zl > t0 + 1.4) & (zl < t1 - 1.6) & (P.Y < HB['y0'] - 4.0 * HB['s'] + 0.5), pt.ramp('#8aa888', 6),
+           tone=sh, base=-0.05, brush=False)
     P.fill('hair', pt.ramp('#2c3430', 7, light=0.4), tone=sh, base=0.05, brush={'preset': 'fur', 'L': 3.2, 'W': 0.5})
     P.fill('claw', pt.ramp('#1c201e', 5), tone=sh, base=0.1, brush='gloss')
     P.fill('bark', pt.ramp('#4a3a2e', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'wood', 'flow': 'along', 'axis': (0, 0, 1), 'W': 0.7})
@@ -1192,12 +1227,12 @@ def paint_hidebehind(P, sh, pt, face):
     P.fill('needles', pt.ramp('#6a4e34', 7, shift=0.06), tone=sh, base=0.0, brush={'preset': 'fur', 'L': 1.2, 'W': 0.3, 'tilt': 80})
     P.fill('moss', pt.ramp('#466a30', 7, shift=0.07), tone=sh, base=0.05, brush='fur', tex=False)
     P.fill('fern', pt.ramp('#4e7a34', 6, shift=0.07), tone=sh, base=0.1, brush={'preset': 'feather', 'L': 1.6})
-    fc = face.Face(P, c=(hx, hy - 5.4, hz + 0.6), axis=(-0.3, -1, 0), where=P.region('bone'), seed=101)
+    fc = face.Face(P, c=tuple(hb_head(hx, hy - 5.4, hz + 0.6)), axis=(-0.3, -1, 0), where=P.region('bone'), seed=101)
     for sx in (-1, 1):  # deep black sockets, two points of green light
-        fc.patch(sx * 2.6, 0.8, 1.9, 1.5, '#141a16')
-        fc.patch(sx * 2.6, 0.8, 0.7, 0.65, '#9cff7a')
-    fc.patch(0, -1.8, 0.7, 0.6, '#141a16')
-    fc.mouth('gritted', w=5.6, dy=-4.6, weight=0.45, teeth=7)
+        fc.patch(sx * 2.6 * K, 0.8 * K, 1.9 * K, 1.5 * K, '#141a16')
+        fc.patch(sx * 2.6 * K, 0.8 * K, 0.7 * K, 0.65 * K, '#9cff7a')
+    fc.patch(0, -1.8 * K, 0.7 * K, 0.6 * K, '#141a16')
+    fc.mouth('gritted', w=5.6 * K, dy=-4.6 * K, weight=0.45 * K, teeth=7)
     P.lines(['skin', 'bone'], ['hair', 'claw'], step=1)
 
 

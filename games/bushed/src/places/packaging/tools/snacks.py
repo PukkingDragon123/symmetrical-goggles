@@ -62,15 +62,13 @@ MAKERS = {
 }
 
 
-def maker(c, x, y, key, color=INK, anchor='l', made=True):
-    """the maker's name and address in pixel type (and Product of Canada); returns y below (mm)"""
+def maker(c, x, y, key, color=INK, made=True, w=90):
+    """the maker's name and address in pixel type (and Product of Canada), wrapped to w mm; returns y below (mm)"""
     g = PX.tex_mm(c)
     n, a1, a2 = MAKERS[key]
-    PX.put(c, x, y, n, 'je10', 1, color, anchor + 't')
-    y += 13 * g
+    y = PX.para(c, x, y, w, n, 'je10', 1, color, lh=13) + 3 * g
     for ln in (a1, a2) + (('Produit du Canada · Product of Canada',) if made else ()):
-        PX.put(c, x, y, ln, 'micro', 1, color, anchor + 't')
-        y += 8 * g
+        y = PX.para(c, x, y, w, ln, 'micro', 1, color, lh=8) + 3 * g
     return y
 
 
@@ -146,7 +144,7 @@ def gum_bag(c: SC):
     label(c, rx - 3, 30, rw + 6, nh + 4, seed=12)
     nutri(c, rx, 32, rw, 'par 28 g / per 28 g (15)', 160, GUM_NUTRI, INK)
     y = 32 + nh + 12
-    y = maker(c, rx, y, 'gum')
+    y = maker(c, rx, y, 'gum', w=rw)
     y += 6
     mobius(c, rx + 6, y + 6, 5, INK)
     PX.put(c, rx + 15, y + 3, 'Sac de papier', 'micro', 1, INK, 'lt')
@@ -203,7 +201,7 @@ def sas_band(c: SC):
               'vanilla), maple syrup.')
     yy = para(c, lx, yy + 0.4, lw, 'Contient : lait, soya. Contains: milk, soy.')
     upc(c, lx, y + 38, '06742911085', h=12)
-    maker(c, lx + 30, y + 39, 'sas', made=False)
+    maker(c, lx + 30, y + 39, 'sas', made=False, w=34)
     nutri(c, 70, y + 4.5, 62, 'par 85 g / per 85 g', 420, SAS_NUTRI, INK)
     # ---- bottom edge 122..134
     y = 122
@@ -243,7 +241,7 @@ def hodag_stick(c: SC):
     PX.put(c, x0 + 50, y + 4.6, 'Hodag', 'jq24', 2, INK, 'lt', under=(1, 1, rust))
     PX.put(c, x0 + 108, y + 4.8, 'Bâton de pepperoni fumé', 'je10', 1, INK, 'lt')
     PX.put(c, x0 + 108, y + 9.6, 'Smoked pepperoni stick', 'je10', 1, INK, 'lt')
-    PX.put(c, x0 + 108, y + 16.4, 'Fumoir Gagnon & Fils', 'bast9', 1, rust, 'lt')
+    PX.put(c, x0 + 108, y + 16.4, 'Fumoir Gagnon & Fils', 'bast9', 1, '#6b3626', 'lt')  # a darker rust: the blackletter reads on the waxed kraft
     PX.put(c, x1 - 2, y + 7.5, '50 g', 'je25', 1, INK, 'rt')
     # ---- side 1: one rust band
     y = H_ROWS['side1']
@@ -303,8 +301,9 @@ def squonk_box(c: SC):
     PX.put(c, QW / 2, y0 + 87.4, '45 g', 'je10', 1, INK, 'mt')
     # ---- right side: a tipped-in blueberry plate, the name upward
     x = QW
-    botanical(c, 'snk_blossom', x + 0.5, y0 + 3, QD - 1, 66)
-    PX.put(c, x + QD / 2, y0 + 81, 'Bleuets sauvages', 'bast9', 1, sl, 'mm', rot=90)
+    frame(c, x + 2, y0 + 2, QD - 4, QH - 4, sl)
+    botanical(c, 'snk_blossom', x + 3, y0 + 4, QD - 6, 60)
+    PX.put(c, x + QD / 2, y0 + 77, 'Bleuets sauvages', 'bast9', 1, sl, 'mm', rot=90)
     # ---- back: a line about the squonk, the ingredients, the nutrition, the code
     x = QW + QD
     frame(c, x + 2, y0 + 2, QW - 4, QH - 4, sl)
@@ -359,7 +358,13 @@ def brumes_body(c: SC):
     # ---- front
     frame(c, F - 50, 12, 100, 68, sl, t=1, double=2)
     PX.put(c, F, 15.5, 'Breuvages du Lac-des-Brumes', 'bast9', 1, INK, 'mt', maxw=94)
-    screenprint(c, 'snk_vedder', F - 45, 21, 90, 30, [(sll, 0.86), (oc, 0.62), (sl, 0.46), (INK, 0.2)], focus=(0.6, 0.5), seed=9)
+    # the separation: sky and far water in the light slate, the dune grass in ochre, the near sea in slate, the serpent
+    # and the deepest shadows in ink; sand and clouds are the paper
+    sky = lambda r, g, b, l: (b > r + 0.02) & (l < 0.9)
+    grass = lambda r, g, b, l: (r > b + 0.1) & (l < 0.72)
+    sea = lambda r, g, b, l: (b > r + 0.06) & (l < 0.62)
+    dark = lambda r, g, b, l: l < 0.24
+    screenprint(c, 'snk_vedder', F - 45, 21, 90, 30, [(sll, sky), (oc, grass), (sl, sea), (INK, dark)], focus=(0.6, 0.5), seed=9)
     frame(c, F - 45.5, 20.5, 91, 31, INK)
     PX.put(c, F, 54.5, 'Brumes', 'jq24', 2, INK, 'mt', under=(1, 1, oc), maxw=94)
     PX.put(c, F, 70, "Crème soda à l'érable · Maple cream soda", 'je10', 1, sl, 'mt', maxw=94)
@@ -369,7 +374,7 @@ def brumes_body(c: SC):
     yy = para(c, F + 56, 58, 44, "INGRÉDIENTS : eau gazéifiée, sucre, sirop d'érable, arôme naturel, acide citrique.")
     para(c, F + 56, yy + 0.4, 44, "INGREDIENTS: carbonated water, sugar, maple syrup, natural flavour, citric acid.")
     # ---- back, left of the front: the maker, the code, the deposit
-    yy = maker(c, 5, 14, 'brm')
+    yy = maker(c, 5, 14, 'brm', w=44)
     yy = para(c, 5, yy + 2, 44, "Les soirs de brume, on voit des bosses noires sur le lac. Nessie, qu'ils disent.", 'je10', sl)
     upc(c, 5, 60, '06742918355', h=13)
     stamp(c, 48, 62, [('CONSIGNÉE', 'micro', 1), ('QUÉBEC 10¢', 'micro', 1)], INK, anchor='rt', seed=6, amt=0.4, double=0)
@@ -433,10 +438,10 @@ def gum_rack(c: SC):
     for x in (18, 222):
         woodcut(c, 'snk_gumberoo', x, 24, 60, 70, box=GUM_BOX, ink=INK, lo=0.3, hi=0.8)
         frame(c, x - 1, 23, 62, 72, INK)
-    PX.put(c, W / 2, 26, 'Gumberoo', 'jq24', 1, INK, 'mt', under=(1, 1, PAL['red']), maxw=140)
-    PX.put(c, W / 2, 52, 'Croustilles tout garni', 'je15', 1, PAL['red'], 'mt', maxw=140)
-    PX.put(c, W / 2, 63, 'All-dressed kettle chips', 'je15', 1, PAL['red'], 'mt', maxw=140)
-    price_stamp(c, W / 2, 76, '4 $ le sac', 'a bag', anchor='mt')
+    PX.put(c, W / 2, 24, 'Gumberoo', 'jq24', 1, INK, 'mt', under=(1, 1, PAL['red']), maxw=140)
+    PX.put(c, W / 2, 46, 'Tout garni', 'je15', 1, PAL['red'], 'mt', maxw=130)
+    PX.put(c, W / 2, 56.5, 'All dressed', 'je15', 1, PAL['red'], 'mt', maxw=130)
+    price_stamp(c, W / 2, 70, '4 $', 'chacun · each', anchor='mt')
     c.finish(grain=0.5, mottle=0.3)
     c.wear_edges(amt=0.5, width=2.0)
 
@@ -476,12 +481,12 @@ def hodag_tray(c: SC):
     woodcut(c, 'snk_hodag', 16, 16, W - 32, 50, box=HOD_BOX, ink=INK, lo=0.3, hi=0.8)
     frame(c, 15, 15, W - 30, 52, INK)
     PX.put(c, W / 2, 72, 'Hodag', 'jq24', 1, INK, 'mt', under=(1, 1, rust))
-    PX.put(c, W / 2, 92, 'Bâtons de pepperoni fumé', 'je10', 1, rust, 'mt', maxw=W - 24)
-    PX.put(c, W / 2, 100, 'Smoked pepperoni sticks', 'je10', 1, rust, 'mt', maxw=W - 24)
+    PX.put(c, W / 2, 92, 'Pepperoni fumé', 'je10', 1, rust, 'mt', maxw=W - 28)
+    PX.put(c, W / 2, 100, 'Smoked pepperoni', 'je10', 1, rust, 'mt', maxw=W - 28)
     # front wall: printed on the kraft
     y = 120
     PX.put(c, W / 2, y + 10, 'Hodag', 'je25', 1, INK, 'mt')
-    PX.put(c, W / 2, y + 32, 'Fumoir Gagnon & Fils', 'bast9', 1, rust, 'mt', maxw=W - 16)
+    PX.put(c, W / 2, y + 32, 'Fumoir Gagnon & Fils', 'bast9', 1, '#6b3626', 'mt', maxw=W - 16)
     price_stamp(c, W / 2, y + 50, '2 $', 'chacun · each', anchor='mt', seed=7)
     # side wall (and the plain inner board beside it)
     y = 212
@@ -499,10 +504,9 @@ def squonk_tray(c: SC):
     frame(c, 3, 3, W - 6, 64, sl, t=1, double=2)
     woodcut(c, 'snk_squonk', 8, 8, 54, 54, box=SQ_BOX, ink=sl, lo=0.3, hi=0.8)
     frame(c, 7, 7, 56, 56, sl)
-    PX.put(c, 102, 11, 'Larmes de', 'jq12', 1, sl, 'mt')
-    PX.put(c, 102, 21, 'Squonk', 'jq24', 1, INK, 'mt', under=(1, 1, PAL['mauve']), maxw=74)
-    PX.put(c, 102, 45, 'Squonk Tears', 'je10', 1, sl, 'mt', maxw=74)
-    PX.put(c, 102, 54, 'Confiserie Boréale', 'bast9', 1, INK, 'mt', maxw=74)
+    PX.put(c, 101, 13, 'Larmes de', 'jq12', 1, sl, 'mt')
+    PX.put(c, 101, 24, 'Squonk', 'jq24', 1, INK, 'mt', under=(1, 1, PAL['mauve']), maxw=70)
+    PX.put(c, 101, 49, 'Squonk Tears', 'je10', 1, sl, 'mt', maxw=70)
     # front wall
     y = 70
     rule(c, 0, y + 2, W, sl, 2)
@@ -512,7 +516,8 @@ def squonk_tray(c: SC):
     # side wall + plain inner board
     y = 110
     rule(c, 0, y + 2, 108, sl, 2)
-    PX.put(c, 54, y + 20, 'Kettle Lake', 'bast9', 1, sl, 'mm', maxw=100)
+    PX.put(c, 54, y + 16, 'Confiserie Boréale', 'bast9', 1, INK, 'mm', maxw=100)
+    PX.put(c, 54, y + 27, 'Kettle Lake, Ont.', 'je10', 1, sl, 'mm', maxw=100)
     c.rect(108, y, W - 108, 40, fill=PAL['cream'])
     c.finish(grain=0.5, mottle=0.3, fade=0.06)
     c.wear_edges(amt=0.4, width=1.6)
@@ -540,18 +545,18 @@ def brumes_case(c: SC):
     PX.put(c, 169, 53, 'canettes · cans', 'micro', 1, sl, 'mt', maxw=52)
     # side: this way up, keep cool, the code
     y = 74
-    PX.put(c, 70, y + 16, 'Garder au frais', 'je10', 1, sl, 'mt', maxw=124)
-    PX.put(c, 70, y + 26, 'Keep cool', 'je10', 1, sl, 'mt', maxw=124)
-    PX.put(c, 70, y + 40, 'Ne pas empiler plus de 8', 'micro', 1, sl, 'mt', maxw=124)
-    PX.put(c, 70, y + 47, 'Do not stack over 8', 'micro', 1, sl, 'mt', maxw=124)
-    for xx in (160, 184):
+    PX.put(c, 62, y + 16, 'Garder au frais', 'je10', 1, sl, 'mt', maxw=110)
+    PX.put(c, 62, y + 26, 'Keep cool', 'je10', 1, sl, 'mt', maxw=110)
+    PX.put(c, 62, y + 40, 'Ne pas empiler plus de 8', 'micro', 1, sl, 'mt', maxw=110)
+    PX.put(c, 62, y + 47, 'Do not stack over 8', 'micro', 1, sl, 'mt', maxw=110)
+    for xx in (140, 164):
         c.poly([(xx, y + 18), (xx + 8, y + 30), (xx + 3, y + 30), (xx + 3, y + 50), (xx - 3, y + 50), (xx - 3, y + 30), (xx - 8, y + 30)], fill=sl)
-    PX.put(c, 172, y + 56, 'ce côté en haut', 'micro', 1, sl, 'mt', maxw=50)
-    PX.put(c, 172, y + 62, 'this side up', 'micro', 1, sl, 'mt', maxw=50)
-    label(c, 210, y + 9, 56, 56, paper=PAL['white'], seed=61)
-    upc(c, 238, y + 13, '10067429183', h=26, anchor='m')
-    PX.put(c, 238, y + 44, 'LOT 0731', 'micro', 1, INK, 'mt')
-    jet(c, 238, y + 51, 'BB/MA 2027 AL 03', 3.0, anchor='mt', seed=31)
+    PX.put(c, 152, y + 56, 'ce côté en haut', 'micro', 1, sl, 'mt', maxw=46)
+    PX.put(c, 152, y + 62, 'this side up', 'micro', 1, sl, 'mt', maxw=46)
+    label(c, 189, y + 9, 79, 56, paper=PAL['white'], seed=61)
+    upc(c, 228.5, y + 13, '10067429183', h=26, anchor='m')
+    PX.put(c, 228.5, y + 44, 'LOT 0731', 'micro', 1, INK, 'mt')
+    jet(c, 228.5, y + 51, 'BB/MA 2027 AL 03', 3.0, anchor='mt', seed=31)
     c.finish(grain=0.6, mottle=0.4, fibre=True)
     c.wear_edges(amt=0.8, width=2.5)
     c.stain(60, 120, 14, amt=0.06)
