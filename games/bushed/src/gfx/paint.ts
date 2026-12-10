@@ -59,12 +59,15 @@ export interface PaintSettings {
   light: boolean;
   /** painterly grade + dark-gradient dither */
   post: boolean;
+  /** r13-look v2: the art pixel (whole screen pixels per picture pixel, nearest upscale); 0 = auto by preset */
+  px: number;
 }
 const KEY = 'bushed.paint1';
-export const paint: PaintSettings = { on: true, tex: true, light: true, post: true };
+export const paint: PaintSettings = { on: true, tex: true, light: true, post: true, px: 0 };
 try {
   const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Partial<PaintSettings> | null;
   if (s && typeof s.on === 'boolean') paint.on = s.on;
+  if (s && typeof s.px === 'number') paint.px = Math.max(0, Math.min(4, Math.round(s.px)));
 } catch { /* defaults */ }
 try {
   const u = new URLSearchParams(location.search);
@@ -72,6 +75,7 @@ try {
   else if (u.get('look') === '1') paint.on = true;
   // the old opt-in looks keep their own texture treatment
   if (u.has('pixelart') || Number(u.get('pixel') ?? 0) >= 2) paint.on = false;
+  if (u.has('ppx')) paint.px = Math.max(0, Math.min(4, Math.round(Number(u.get('ppx')) || 0)));
   const parts = u.get('paint');
   if (parts !== null) { const p = parts.split(','); paint.tex = p.includes('tex'); paint.light = p.includes('light'); paint.post = p.includes('post'); }
 } catch { /* no location */ }
@@ -83,8 +87,20 @@ const TEX_ON = paint.tex;
 export function setPaintLook(on: boolean): PaintSettings {
   paint.on = on; paint.light = on; paint.post = on;
   PAINT_U.uPaintLight.value = on ? 1 : 0;
-  try { localStorage.setItem(KEY, JSON.stringify({ on })); } catch { /* ignore */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ on, px: paint.px })); } catch { /* ignore */ }
   return paint;
+}
+
+/**
+ * r13-look v2: the art pixel, in whole screen pixels: the picture is drawn that much smaller and blown up nearest, so
+ * the whole frame (silhouettes, foliage, the sky's bands) reads as pixel art at any distance. Auto: Low and Medium
+ * draw about 540 rows (2x at 1080p, 3x at 1440p, never less than 2x), High and Ultra full resolution; '?ppx=N' or
+ * the stored setting forces N (1 = off). Off with the look, and with the post part.
+ */
+export function paintPixelSize(preset: string, screenH: number): number {
+  if (!paint.on || !paint.post) return 1;
+  if (paint.px > 0) return paint.px;
+  return preset === 'low' || preset === 'medium' ? Math.max(2, Math.round(screenH / 540)) : 1;
 }
 
 /** shared uniforms of the light patch (live) */
@@ -115,11 +131,11 @@ export const PAINT_POST = {
 // ------------------------------------------------------------------------------------------------ densities
 export type PaintKind = 'prop' | 'terrain' | 'plant' | 'face' | 'view';
 /** texels per metre each kind is painted at, and the fewest texels a texture keeps across */
-export const DENSITY: Record<PaintKind, number> = { prop: 32, terrain: 40, plant: 72, face: 112, view: 160 }; // (view: the held tools, an arm's length away)
+export const DENSITY: Record<PaintKind, number> = { prop: 24, terrain: 20, plant: 24, face: 96, view: 160 }; // r13-look v2: 16-24/m outdoors (view: the held tools, an arm's length away)
 const MIN_PX: Record<PaintKind, number> = { prop: 32, terrain: 32, plant: 32, face: 64, view: 64 };
 const MAX_PX = 1024;
 /** palette size per kind, Kuwahara radius (texels) */
-const PAL_K: Record<PaintKind, number> = { prop: 12, terrain: 10, plant: 9, face: 16, view: 14 };
+const PAL_K: Record<PaintKind, number> = { prop: 8, terrain: 6, plant: 6, face: 12, view: 10 }; // r13-look v2: fewer colours
 const KUWA: Record<PaintKind, number> = { prop: 1, terrain: 1, plant: 1, face: 0, view: 1 };
 
 /** text, print and screens: never painted (names of the material, the texture or the object and its parents) */
@@ -320,6 +336,8 @@ function texelDensity(mesh: THREE.Object3D, tex: THREE.Texture, img: Img): numbe
  * least SPAN texels across the mesh, up to 3x the kind's density
  */
 const SPAN = 40;
+/** r13-look v2: grass, leaf and needle cards (cut-outs) */
+const CUT_PLANT = 32;
 const _sph = new THREE.Vector3();
 function densityFor(owner: THREE.Object3D, kind: PaintKind): number {
   const base = DENSITY[kind];
@@ -389,8 +407,8 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
   if (map ? willPaint(map) : OTHER_MAPS.some((k) => willPaint(r[k]))) m.userData.paintSnap = true;
   const kind: PaintKind = view && !pathTest(FACE, m, owner) ? 'view' : pathTest(FACE, m, owner) ? 'face' : pathTest(PLANT, m, owner) ? 'plant' : 'prop';
   const alpha = m.transparent || m.alphaTest > 0 || !!r.alphaMap || m.alphaToCoverage;
-  // grass, leaf and flower cards: their cut-out shapes are the fine detail (a low-res alpha turns seed heads and
-  // blade tips into floating squares): painted (palette, ramp) at their own resolution
+  // grass, leaf and flower cards (r13-look v2: painted like the rest, at CUT_PLANT texels/m; the resample keeps
+  // their thin parts, stems, blade tips, needles, as whole texels by coverage, so seed heads do not float)
   const cutPlant = kind === 'plant' && alpha;
   let scale = 0;
   if (paintable(map)) {
@@ -403,7 +421,7 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
       const iw = img ?? (map.image as Img | null);
       if (iw && iw.width) {
         const ppm = (map.userData.crunchPpm as number | undefined) || texelDensity(owner, map, iw);
-        const [w, h] = sizeFor(iw, ppm, kind, cutPlant ? Infinity : densityFor(owner, kind));
+        const [w, h] = sizeFor(iw, ppm, kind, cutPlant ? CUT_PLANT : densityFor(owner, kind));
         scale = w / iw.width;
         const aoOk = r.aoMap && (r.aoMap.channel ?? 0) === (map.channel ?? 0) ? r.aoMap : null;
         enqueue(map, { role: 'color', kind, w, h, alpha, normal: r.normalMap ?? null, ao: aoOk });
@@ -422,7 +440,7 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
     if (!iw || !iw.width) { pendingMats.push({ m, owner, view, t: performance.now() }); continue; }
     let w: number, h: number;
     if (scale > 0) { w = Math.max(2, Math.round(iw.width * scale)); h = Math.max(2, Math.round(iw.height * scale)); }
-    else [w, h] = sizeFor(iw, (t.userData.crunchPpm as number | undefined) || texelDensity(owner, t, iw), kind, cutPlant ? Infinity : densityFor(owner, kind));
+    else [w, h] = sizeFor(iw, (t.userData.crunchPpm as number | undefined) || texelDensity(owner, t, iw), kind, cutPlant ? CUT_PLANT : densityFor(owner, kind));
     if (w >= iw.width && h >= iw.height) continue; // nothing to gain
     enqueue(t, { role: k === 'normalMap' ? 'normal' : k === 'emissiveMap' ? 'color' : 'data', kind, w, h, alpha: false });
   }
@@ -466,15 +484,16 @@ vec3 pRgb(vec3 L) {
 
 /** 1. alpha-weighted box downsample to the output grid (mode 0 colour, 1 normal, 2 data) */
 const DOWN_FS = /* glsl */`
-uniform sampler2D tSrc; uniform vec2 uOut; uniform float uLod; uniform int uMode; uniform float uEnc; uniform float uKeep;
+uniform sampler2D tSrc; uniform vec2 uOut; uniform float uLod; uniform int uMode; uniform float uEnc; uniform float uKeep; uniform float uCover;
 varying vec2 vUv;
 ${LIB}
 void main() {
   vec2 base = floor(gl_FragCoord.xy);
   vec4 acc = vec4(0.0);
   vec3 dk = vec3(0.0); float dkY = 1e9; // r13-look: the darkest tap (a plank seam, a crack)
-  for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
-    vec4 s = textureLod(tSrc, (base + (vec2(float(i), float(j)) + 0.5) / 4.0) / uOut, uLod);
+  // (r13-look v2: 8 x 8 taps a mip finer: a one-pixel seam is caught in every cell it crosses, not every other one)
+  for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
+    vec4 s = textureLod(tSrc, (base + (vec2(float(i), float(j)) + 0.5) / 8.0) / uOut, uLod);
     if (uMode == 0) {
       acc.rgb += s.rgb * s.a; acc.a += s.a;
       float y = dot(s.rgb, vec3(0.2126, 0.7152, 0.0722));
@@ -483,14 +502,15 @@ void main() {
     else if (uMode == 1) { acc.rgb += s.rgb * 2.0 - 1.0; acc.a += s.a; }
     else acc += s;
   }
-  acc /= 16.0;
+  acc /= 64.0;
   if (uMode == 0) {
     vec3 c = acc.a > 1e-4 ? acc.rgb / acc.a : vec3(0.0);
     // r13-look: a pixel artist keeps the seams: where a tap is far darker than the cell's mean (a gap between boards,
     // a crack, a log's shadow line) the texel leans to it instead of averaging the line away (grain is not dark enough)
     float mY = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    if (dkY < 1e8 && mY > 1e-4) c = mix(c, dk, 0.75 * uKeep * smoothstep(0.5, 0.75, 1.0 - dkY / mY));
-    gl_FragColor = vec4(uEnc > 0.5 ? pL2S(c) : c, acc.a);
+    if (dkY < 1e8 && mY > 1e-4) c = mix(c, dk, 0.85 * uKeep * smoothstep(0.35, 0.6, 1.0 - dkY / mY));
+    // r13-look v2: cut-outs keep their thin parts by coverage (a stem a quarter of the cell wide stays one texel)
+    gl_FragColor = vec4(uEnc > 0.5 ? pL2S(c) : c, clamp(acc.a * uCover, 0.0, 1.0));
   }
   else if (uMode == 1) { vec3 n = normalize(acc.rgb + vec3(0.0, 0.0, 1e-4)); gl_FragColor = vec4(n * 0.5 + 0.5, acc.a); }
   else gl_FragColor = acc;
@@ -583,7 +603,7 @@ class Painter {
   private scene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad: THREE.Mesh;
-  readonly mDown = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: DOWN_FS, uniforms: { tSrc: { value: null }, uOut: { value: new THREE.Vector2() }, uLod: { value: 0 }, uMode: { value: 0 }, uEnc: { value: 1 }, uKeep: { value: 0 } }, depthTest: false, depthWrite: false });
+  readonly mDown = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: DOWN_FS, uniforms: { tSrc: { value: null }, uOut: { value: new THREE.Vector2() }, uLod: { value: 0 }, uMode: { value: 0 }, uEnc: { value: 1 }, uKeep: { value: 0 }, uCover: { value: 1 } }, depthTest: false, depthWrite: false });
   readonly mPaint = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: PAINT_FS, uniforms: { tCol: { value: null }, tNor: { value: null }, tAo: { value: null }, uSize: { value: new THREE.Vector2() }, uRad: { value: 2 }, uRep: { value: 0 }, uHasN: { value: 0 }, uHasAo: { value: 0 }, uNy: { value: 1 }, uEnc: { value: 1 }, uAlpha: { value: 0 } }, depthTest: false, depthWrite: false });
   readonly mMap = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: MAP_FS, uniforms: { tSrc: { value: null }, uPal: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, uK: { value: 1 }, uEnc: { value: 1 }, uAlpha: { value: 0 }, uEdge: { value: 1 } }, depthTest: false, depthWrite: false });
   constructor(private gl: THREE.WebGLRenderer) {
@@ -625,11 +645,11 @@ class Painter {
     return s;
   }
   /** keep: the seam keeper's strength (0..1) */
-  down(src: THREE.Texture, iw: number, ih: number, w: number, h: number, mode: number, enc: boolean, keep = 0): THREE.WebGLRenderTarget {
+  down(src: THREE.Texture, iw: number, ih: number, w: number, h: number, mode: number, enc: boolean, keep = 0, cover = 1): THREE.WebGLRenderTarget {
     const rt = this.rt(w, h);
     const u = this.mDown.uniforms;
-    u.tSrc.value = src; u.uOut.value.set(w, h); u.uMode.value = mode; u.uEnc.value = enc ? 1 : 0; u.uKeep.value = keep;
-    u.uLod.value = Math.max(0, Math.log2(Math.max(iw / w, ih / h)) - 2);
+    u.tSrc.value = src; u.uOut.value.set(w, h); u.uMode.value = mode; u.uEnc.value = enc ? 1 : 0; u.uKeep.value = keep; u.uCover.value = cover;
+    u.uLod.value = Math.max(0, Math.log2(Math.max(iw / w, ih / h)) - 3);
     this.draw(this.mDown, rt);
     return rt;
   }
@@ -804,8 +824,8 @@ function runJob(P: Painter, j: Job): number {
   const mode = j.role === 'normal' ? 1 : j.role === 'data' ? 2 : 0;
   // the seam keeper only where the cut is deep (a 3x cut or less keeps its seams by itself: there the darkest tap is
   // just grain, and the held tools and the faces, seen up close, would come out in dark dashes)
-  const keep = j.kind === 'view' || j.kind === 'face' ? 0 : THREE.MathUtils.clamp((Math.max(iw / w, ih / h) - 3) / 3, 0, 1);
-  const rt1 = P.down(src, iw, ih, w, h, mode, srgb, keep);
+  const keep = j.kind === 'view' || j.kind === 'face' || j.alpha ? 0 : THREE.MathUtils.clamp((Math.max(iw / w, ih / h) - 3) / 3, 0, 1);
+  const rt1 = P.down(src, iw, ih, w, h, mode, srgb, keep, j.alpha && j.kind === 'plant' ? 2.2 : 1);
   src.dispose();
   let out: Uint8Array;
   if (j.role !== 'color') {
@@ -996,7 +1016,7 @@ if (uPaintLight > 0.5) {
     float pk = exp2(pq * uPaintStep - pf * uPaintStep);
     // shade cools toward dusk violet-blue, light warms (by the share of direct light)
     float lit = clamp(dot(reflectedLight.directDiffuse, PW) / max(pd, 1e-7), 0.0, 1.0);
-    vec3 tint = mix(vec3(1.0), mix(vec3(0.95, 0.97, 1.06), vec3(1.03, 1.0, 0.96), lit), uPaintHue);
+    vec3 tint = mix(vec3(1.0), mix(vec3(0.975, 0.985, 1.03), vec3(1.03, 1.0, 0.96), lit), uPaintHue); // (v2: gentler cool: grey boards stayed violet)
     reflectedLight.directDiffuse *= pk * tint;
     reflectedLight.indirectDiffuse *= pk * tint;
   }

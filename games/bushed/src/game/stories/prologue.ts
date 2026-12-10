@@ -657,12 +657,21 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   let handShown = false;
   // r13-opening: on the room side of NIGHT's rain-glass overlay (cabin-local x -2.711): behind it, the lit wet pane hid it
   const showHand = () => { if (!handShown) { handShown = true; prints.hand(cabinPt(game, -2.698, 1.95, -0.3), winOut.clone().negate()); } };
+  const tWin = night.clock;
+  let dipAt = -1;
   await d.either(() => {
-    // it's there by the time you've turned to look (it arrives while you aren't looking)
+    // it's there by the time you've turned to look (it arrives while you aren't looking); if you were already
+    // staring at the glass, the lamps dip and it's there when they come back (r13-opening: it used to wait 14 s)
     const f = new THREE.Vector3(); game.camera.getWorldDirection(f);
     const to = win.clone().sub(game.camera.position).normalize();
-    if (f.dot(to) < 0.6) showHand();
-    return handShown && f.dot(to) > 0.92;
+    const look = f.dot(to);
+    if (!handShown && look < 0.6) showHand();
+    else if (!handShown && night.clock - tWin > 3.5) {
+      if (dipAt < 0) { dipAt = night.clock; rig.flicker(0.6); }
+      else if (night.clock - dipAt > 0.25) showHand();
+      return false;
+    }
+    return handShown && look > 0.92;
   }, 14);
   showHand();
   think('Whatever knocks, he said.', 3.5);
@@ -817,8 +826,9 @@ function chaser(g: Game): { stop(): void } {
 }
 
 /** a lightning flash shows it at the treeline, where you're looking; the next flash it's gone */
-/** r13-opening: a spot 24 m out in front of you, away from the cabin, that the eye can reach (nothing solid between:
- *  a ray from the camera to its chest), or null while you face a wall or a trunk */
+/** r13-opening: where it shows in the flash: out in front of you (24 m, away from the cabin), and where the eye can
+ *  reach it: a ray from the camera to its chest; when a trunk or the woodpile is in the way, it stands just this side
+ *  of it, half out from behind (what a hidebehind does). Null while a wall or a trunk is right in front of your face */
 function flashSpot(g: Game): THREE.Vector3 | null {
   const f = new THREE.Vector3(); g.camera.getWorldDirection(f); f.y = 0;
   if (f.lengthSq() < 1e-4) return null;
@@ -827,16 +837,18 @@ function flashSpot(g: Game): THREE.Vector3 | null {
   let best: THREE.Vector3 | null = null, bs = -1e9;
   for (const a of [-0.45, -0.25, 0, 0.25, 0.45]) {
     const dir = f.clone().applyAxisAngle(up, a);
-    const p = g.player.pos.clone().addScaledVector(dir, 24);
-    p.y = heightAt(p.x, p.z);
-    const to = new THREE.Vector3(p.x, p.y + 1.5, p.z).sub(eye);
+    const far = g.player.pos.clone().addScaledVector(dir, 24);
+    const to = new THREE.Vector3(far.x, heightAt(far.x, far.z) + 1.5, far.z).sub(eye);
     const len = to.length();
     if (len < 1) continue;
     to.divideScalar(len);
     let hit = -1;
     try { hit = physics.rayToi(eye, to, len - 0.8); } catch { hit = -1; }
-    if (hit >= 0) continue;
-    const s = Math.min(p.distanceTo(cabin), 30) - Math.abs(a) * 8;
+    const reach = hit < 0 ? len : hit - 0.8;
+    if (reach < 10) continue;
+    const p = eye.clone().addScaledVector(to, reach);
+    p.y = heightAt(p.x, p.z);
+    const s = reach * 0.6 + Math.min(p.distanceTo(cabin), 30) - Math.abs(a) * 8;
     if (s > bs) { bs = s; best = p; }
   }
   return best;

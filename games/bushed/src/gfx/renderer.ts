@@ -52,7 +52,7 @@ import { G, WATER_GLSL } from './globals';
 import { SKY_GLSL, SKY_UNIFORMS } from './sky';
 import { MatteWatcher } from './matte';
 import { crunchFlush, setCrunchAnisotropy } from './crunch';
-import { setPaintRenderer, paintFlush, paint, PAINT_POST, textTexture } from './paint'; // r13-look
+import { setPaintRenderer, paintFlush, paint, PAINT_POST, textTexture, paintPixelSize } from './paint'; // r13-look
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
 import { motionBlur, currentQuality, look, pixelPresentation, pixelSizeFor } from '../game/quality';
 import { setShadowTaps } from './shadowkernel'; // r10-look: the GG soft-shadow kernel (patches three's chunks at import)
@@ -859,6 +859,12 @@ export class Renderer {
             // no fog on a building's indoor surfaces: the room's air reads clear
             float od = Lf * uHFog.x * (1.0 - indoorC(uCamPos + rd * dist));
             float fogT = exp(-od * od);
+            // r13-look v2: painted fog: the haze steps in bands (ordered dither across each band's edge, in art pixels)
+            if (uPaint > 0.5) {
+              float fq = fogT * 7.0, fb = floor(fq);
+              float ft = clamp((fq - fb - 0.5 + 0.2) / 0.4, 0.0, 1.0);
+              fogT = (fb + (ft > bayer4(floor(px / uPaintCell)) ? 1.0 : 0.0)) / 7.0;
+            }
             vec3 fc = probe(normalize(vec3(rd.x, max(rd.y, 0.0) * 0.5 + 0.03, rd.z)));
             float fmu = dot(rd, uLightDir);
             float fhg = 0.0337 / pow(1.5776 - 1.52 * fmu, 1.5);
@@ -1018,9 +1024,19 @@ export class Renderer {
           else if (uPaint > 0.5) {
             vec3 W3p = vec3(0.2126, 0.7152, 0.0722);
             float lp = dot(col, W3p);
-            // shade leans dusk violet-blue, light leans warm amber (multiplicative: black stays black)
-            col *= 1.0 + uPaintGrade * (vec3(-0.015, -0.004, 0.025) * (1.0 - smoothstep(0.04, 0.42, lp)) * smoothstep(0.0, 0.05, lp)
+            // shade leans dusk violet-blue, light leans warm amber (multiplicative: black stays black); indoors the
+            // shade stays neutral-warm (r13-look v2: the cabin's grey floorboards went violet)
+            float pIn = sky < 0.5 && d > ${VM_DEPTH.toFixed(3)} ? indoorC(uCamPos + rd * dist) : 0.0;
+            col *= 1.0 + uPaintGrade * (mix(vec3(-0.015, -0.004, 0.025), vec3(0.01, 0.0, -0.012), pIn) * (1.0 - smoothstep(0.04, 0.42, lp)) * smoothstep(0.0, 0.05, lp)
                                      + vec3(0.02, 0.006, -0.02) * smoothstep(0.5, 0.95, lp));
+            // r13-look v2: a painted sky: the gradient (and the clouds) in flat bands, an ordered dither across each
+            // band's edge, in art pixels
+            if (sky > 0.5) {
+              vec3 sq = col * 22.0, sb = floor(sq);
+              vec3 st = clamp((sq - sb - 0.5 + 0.22) / 0.44, 0.0, 1.0);
+              float sbay = bayer4(floor(px / uPaintCell));
+              col = (sb + step(vec3(sbay), st)) / 22.0;
+            }
             // a painter's mid-tone richness
             lp = dot(col, W3p);
             col = mix(vec3(lp), col, 1.0 + 0.1 * uPaintGrade * smoothstep(0.08, 0.3, lp) * (1.0 - smoothstep(0.6, 0.9, lp)));
@@ -1455,6 +1471,8 @@ export class Renderer {
    * 0.8 otherwise) and the blit copies the viewmodel's pixels 1:1, so the pixel type stays crisp on every preset
    */
   private viewText = false;
+  /** r13-look v2: screen pixels per picture pixel in the full-resolution look (the painted look's art pixel), as of the last resize */
+  private artK = 1;
   private vtV = new THREE.Vector3();
   private vtC = new THREE.Vector3();
   private watchViewText(view: THREE.Scene, viewCam: THREE.Camera): void {
@@ -1475,7 +1493,7 @@ export class Renderer {
     const up = this.viewText ? big > 0.12 : big > 0.18; // (hysteresis: no flip-flop while it is raised)
     if (up === this.viewText) return;
     this.viewText = up;
-    if (!this.pix && !this.lookPixel && (currentQuality().renderScale ?? 1) < 1) this.resize();
+    if (!this.pix && !this.lookPixel && ((currentQuality().renderScale ?? 1) < 1 || this.artK > 1 || paintPixelSize(currentQuality().name, this.gl.domElement.height) > 1)) this.resize();
   }
 
   resize(): void {
@@ -1508,9 +1526,12 @@ export class Renderer {
       const bw = Math.max(1, Math.round(W * dpr)), bh = Math.max(1, Math.round(H * dpr));
       this.gl.setSize(bw, bh, false);
       // r13-look (FONTS): native while a document is up in the hands (its pixel type is drawn 1:1, see viewText)
-      const sc = this.viewText ? 1 : Math.max(0.5, Math.min(1, q.renderScale ?? 1));
-      this.w = Math.max(64, Math.round(bw * sc));
-      this.h = Math.max(64, Math.round(bh * sc));
+      // r13-look v2: the painted look's art pixel (paintPixelSize): the picture drawn k times smaller, rounded up,
+      // and blown up nearest in whole screen pixels by the blit (it crops the last partial pixel)
+      this.artK = this.viewText ? 1 : paintPixelSize(q.name, bh);
+      const sc = this.viewText || this.artK > 1 ? 1 : Math.max(0.5, Math.min(1, q.renderScale ?? 1));
+      this.w = Math.max(64, this.artK > 1 ? Math.ceil(bw / this.artK) : Math.round(bw * sc));
+      this.h = Math.max(64, this.artK > 1 ? Math.ceil(bh / this.artK) : Math.round(bh * sc));
     }
     const filt = this.lookPixel || this.pix ? THREE.NearestFilter : THREE.LinearFilter;
     // the page's stylesheet asks for pixelated scaling (the old look); the full-resolution look scales smoothly
@@ -2106,9 +2127,9 @@ export class Renderer {
     bu.tSrc.value = this.ldr.texture;
     bu.uTexel.value.set(1 / this.w, 1 / this.h);
     // (r10-look: FXAA only where there is no MSAA; the preset's finishing sharpen, firmer where it upscales)
-    bu.uAA.value = this.lookPixel || this.pix || this.msaa > 0 ? 0 : 1;
-    bu.uSharp.value = this.lookPixel || this.pix ? 0 : (q.sharp ?? 0.22) + (this.w < this.gl.domElement.width * 0.95 ? 0.25 : 0);
-    bu.uPx.value = this.pix ? this.pixSize : 0;
+    bu.uAA.value = this.lookPixel || this.pix || this.msaa > 0 || this.artK > 1 ? 0 : 1;
+    bu.uSharp.value = this.lookPixel || this.pix || this.artK > 1 ? 0 : (q.sharp ?? 0.22) + (this.w < this.gl.domElement.width * 0.95 ? 0.25 : 0);
+    bu.uPx.value = this.pix ? this.pixSize : this.artK > 1 ? this.artK : 0; // r13-look v2: the art pixel, nearest
     bu.tDepth.value = this.rt.depthTexture; bu.uVmCrisp.value = this.viewText && !this.pix && !this.lookPixel ? 1 : 0; // r13-look
     this.pass(this.mBlit, null);
   }

@@ -92,13 +92,16 @@ async function gone(g: Game, s: Stage, W: StoryWorld): Promise<void> {
   let follow: ((dt: number) => void) | null = null;
   await cutscene(g, s, async (sc) => {
     const rp = ray?.model.root.position.clone() ?? W.rayChair.clone();
-    // he stands; he takes the lantern
+    // he stands; he takes the lantern; he says his piece to you before he goes (r13-arc: he used to set off at once,
+    // out of the shot before his line)
     if (ray) {
       try { ray.model.socket('L').add(lamp.obj); lamp.obj.position.set(0, -0.3, 0); lamp.obj.rotation.set(0, 0, 0); lamp.obj.scale.setScalar(0.85); } catch { /* no socket */ }
-      ray.override = { at: edge.clone(), face: Math.atan2(edge.x - rp.x, edge.z - rp.z), anim: 'walk', speed: 0.9 };
+      const me = g.player.pos;
+      ray.override = { at: rp.clone(), face: Math.atan2(me.x - rp.x, me.z - rp.z), anim: 'idle', speed: 0.9 };
     }
     sc.sub('Keep the stove going, kid. Keep the door barred. ...And don\'t you dare come after me.', 'Pépère', 5);
     if (!await sc.shot(still(up(W.table.clone().lerp(W.doorOut, 0.6), 1.5), up(rp, 1.3)), 4.6, { lens: { mm: 35 }, handheld: 0.4 })) return;
+    if (ray) ray.override = { at: edge.clone(), face: Math.atan2(edge.x - rp.x, edge.z - rp.z), anim: 'walk', speed: 0.9 };
     // down to the water in his light, and behind him, for the first time, all of it
     let k = 0;
     follow = (dt: number) => {
@@ -109,9 +112,13 @@ async function gone(g: Game, s: Stage, W: StoryWorld): Promise<void> {
       if (k > 1.5) s.puppet.show(ground(p.clone().addScaledVector(back, 3.2)), p, 'walk');
     };
     g.updaters.push(follow);
-    const from = up(W.doorOut.clone().lerp(edge, 0.15), 1.6), to = up(W.doorOut.clone().lerp(edge, 0.55), 1.4);
+    // side on, tracking them down to the water, away from the cookhouse: him and the lantern, and it behind him (from
+    // behind him, as it was, it walked behind the camera)
+    const dir = edge.clone().sub(W.doorOut).setY(0).normalize(), side = new THREE.Vector3(-dir.z, 0, dir.x);
+    if (side.dot(W.table.clone().sub(W.doorOut)) > 0) side.negate();
+    const along = (f: number) => up(ground(W.doorOut.clone().lerp(edge, f).addScaledVector(side, 5.5)), 1.6);
     sc.sub('It came out of the dark behind him. All of it. It walked behind him like a dog.', '', 6);
-    if (!await sc.shot(dolly(from, to, () => up(ray?.model.root.position ?? edge, 1.2), easeInOut), 8, { lens: { mm: 50 }, handheld: 0.45 })) return;
+    if (!await sc.shot(dolly(along(0.22), along(0.6), () => up((ray?.model.root.position ?? edge).clone().addScaledVector(dir, -1.6), 1.3), easeInOut), 8, { lens: { mm: 35 }, handheld: 0.45 })) return;
     // the long lens from the cookhouse: the lantern at the water; then it isn't
     if (ray) { ray.model.root.position.copy(edge); }
     await sc.shot(still(up(W.doorOut, 1.6), up(edge, 1.2)), 3, { lens: { mm: 135 }, handheld: 0.6 });
