@@ -73,10 +73,13 @@ async function cook(g: Game, s: Stage, W: StoryWorld): Promise<void> {
     const hd = s.puppet.headPos()?.add(new THREE.Vector3(0, -0.18, 0)) ?? up(behindMe, 1.3);
     await sc.shot(still(up(rp.clone().addScaledVector(fwd, -0.4), 1.25), hd), 5, { lens: { mm: 60 }, handheld: 0.4 });
     clearInterval(eat);
-    // up and out over the camp: the eyes in the treeline going out
+    // up and out over the camp: the eyes in the treeline going out (they sit all round but the water side, so the
+    // crane looks along the clearing, not over the cookhouse roof and not at the lake; r13-arc: it went to the ground)
     s.puppet.hide();
     sc.sub('One by one, the eyes in the trees went out.', '', 5);
-    await sc.shot(crane(up(W.doorOut, 0), 2, 16, up(W.table, 0.5), up(W.doorOut.clone().add(new THREE.Vector3(Math.sin(CAMP.yaw) * 16, 0, Math.cos(CAMP.yaw) * 16)), 1)), 7, { lens: { mm: 24 }, handheld: 0.15 });
+    set(g, 'eyes_out');
+    const side = CAMP.yaw + Math.PI * 0.5, trees = ground(W.doorOut.clone().add(new THREE.Vector3(Math.sin(side) * 15, 0, Math.cos(side) * 15)));
+    await sc.shot(crane(up(W.doorOut, 0), 1.8, 6.5, up(W.table, 0.6), up(trees, 1.4)), 7, { lens: { mm: 28 }, handheld: 0.15 });
   }, { name: 'ending_cook', onSkip: () => s.puppet.hide() });
 }
 

@@ -36,7 +36,7 @@ import { heightAt, SPOTS } from '../../world/layout';
 import { audio } from '../../audio/audio';
 import { SOUNDS } from '../../audio/bank';
 import { loadProp } from '../../places/props';
-import { has, set, count, num, setNum, think, noted, dirty, foundPage, giveRecipe, mealsHeld, clang, paperOn, RECIPE_NAMES } from './kit';
+import { has, set, clear, count, num, setNum, think, noted, dirty, foundPage, giveRecipe, mealsHeld, clang, paperOn, RECIPE_NAMES } from './kit';
 import { PAGES, RADIO_LOG, TAB } from './text';
 import { CAMP, SETS, SHORE, TRAP_HEAD, WOODYARD } from './sites';
 import { showOnPlate, tickStove, gutHammerModel, type StoryWorld } from './world';
@@ -515,27 +515,29 @@ const VOICES: [critter: string, rule: string, sound: string][] = [
 class Ghost {
   private meshes: THREE.Mesh[] = [];
   private orig = new Map<THREE.Mesh, THREE.Material | THREE.Material[]>();
-  private clones = new Map<THREE.Material, THREE.MeshStandardMaterial>();
+  private clones = new Map<THREE.Material, THREE.MeshBasicMaterial>();
   private ghosts = new Set<THREE.Material>();
   private cast = new Map<THREE.Mesh, boolean>();
   private glitch = 0;
   private glitchT = 3;
+  // r13-arc: his own clothes and face, greyed and cold, lit by nothing (a lit, pale, emissive copy washed out in the dusk
+  // and beside the lantern he carries)
   constructor(private root: THREE.Object3D) {
-    root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) this.meshes.push(m); });
+    // r13-arc: only what's drawn: his hit capsule (npcs.ts, an invisible material) came out as a pale column
+    const drawn = (x: THREE.Material): boolean => x.visible;
+    root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (Array.isArray(m.material) ? m.material.some(drawn) : drawn(m.material))) this.meshes.push(m); });
   }
   private ghostOf(src: THREE.Material): THREE.Material {
-    if (this.ghosts.has(src)) return src;
+    if (this.ghosts.has(src) || !src.visible) return src;
     let gm = this.clones.get(src);
     if (!gm) {
       const base = src as THREE.MeshStandardMaterial;
-      gm = (base.isMeshStandardMaterial ? base.clone() : new THREE.MeshStandardMaterial({ color: 0xb8c4d6 })) as THREE.MeshStandardMaterial;
-      gm.transparent = true;
-      gm.depthWrite = true;
-      gm.color = (base.color?.clone() ?? new THREE.Color(1, 1, 1)).lerp(new THREE.Color(0.75, 0.83, 0.95), 0.6);
-      // a cold glow of his own, even in the dark, so he reads against the night (not from the lantern)
-      gm.emissive = new THREE.Color(0.34, 0.42, 0.56);
-      gm.emissiveMap = null;
-      gm.opacity = 0;
+      gm = new THREE.MeshBasicMaterial({ map: base.map ?? null, color: 0xffffff, transparent: true, opacity: 0, depthWrite: true, alphaTest: base.map ? 0.02 : 0, side: base.side ?? THREE.FrontSide });
+      gm.userData.base = !base.map && base.color ? base.color.clone() : new THREE.Color(1, 1, 1);
+      gm.onBeforeCompile = (sh) => {
+        sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n  diffuseColor.rgb = (mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), 0.6) * 0.75 + 0.1) * vec3(0.7, 0.8, 0.95);');
+      };
+      gm.customProgramCacheKey = () => 'arcGhost';
       this.clones.set(src, gm);
       this.ghosts.add(gm);
     }
@@ -548,7 +550,7 @@ class Ghost {
     if (this.glitchT <= 0) { this.glitchT = 2.5 + Math.random() * 5; this.glitch = 0.09 + Math.random() * 0.1; }
     this.glitch -= dt;
     const flick = this.glitch > 0 ? 0.25 : 0.86 + 0.1 * Math.sin(t * 7.3) * Math.sin(t * 2.1) + 0.04 * Math.sin(t * 23.0);
-    const op = Math.max(0, Math.min(1, level)) * 0.74 * flick;
+    const op = Math.max(0, Math.min(1, level)) * 0.7 * flick;
     for (const m of this.meshes) {
       if (!this.orig.has(m)) { this.orig.set(m, m.material); this.cast.set(m, m.castShadow); }
       const cur = m.material;
@@ -556,7 +558,7 @@ class Ghost {
       else if (!this.ghosts.has(cur)) m.material = this.ghostOf(cur);
       m.castShadow = false;
     }
-    for (const gm of this.clones.values()) { gm.opacity = op; gm.emissiveIntensity = (0.5 + 0.5 * level) * (0.8 + 0.2 * flick); }
+    for (const gm of this.clones.values()) { gm.opacity = op; gm.color.copy(gm.userData.base as THREE.Color).multiplyScalar(0.85 + 0.15 * flick); }
   }
   /** solid again (for the next time anyone looks: nobody will) */
   restore(): void {
@@ -621,7 +623,7 @@ class Finale {
   private recipeT = 0;
   private own(text: string, secs = 3.5): void { this.gate.say(`<i>${text}</i>`, secs); }
   private t = 0;
-  private eyes: { m: THREE.Group; on: number; blink: number }[] = [];
+  private eyes: { m: THREE.Group; on: number; blink: number; out?: number }[] = [];
   private ray: Npc | null;
   private stage = 0;
   private lantern: THREE.Object3D | null = null;
@@ -719,8 +721,10 @@ class Finale {
     if (!this.running) return;
     const g = this.g, W = this.W;
     this.t += dt;
+    // r13-arc: the cook ending's crane (nights/ending.ts) puts them out, one by one
+    if (has(g, 'eyes_out')) { clear(g, 'eyes_out'); this.eyes.forEach((e, i) => { e.out = this.t + 0.8 + (i / Math.max(1, this.eyes.length)) * 4.5 + Math.random() * 0.4; }); }
     for (const e of this.eyes) {
-      const on = this.t > e.on && (this.stage < 10 || this.t < e.on + 400);
+      const on = this.t > e.on && (this.stage < 10 || this.t < e.on + 400) && !(e.out !== undefined && this.t > e.out);
       e.blink -= dt;
       if (e.blink < 0) e.blink = 2 + Math.random() * 5;
       e.m.visible = on && e.blink > 0.14;

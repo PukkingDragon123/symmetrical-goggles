@@ -655,7 +655,8 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   const win = cabinPt(game, -2.72, 1.95, -0.3), winOut = cabinDir(game, -1, 0, 0);
   await cue.tap(win, 2, 0.45);
   let handShown = false;
-  const showHand = () => { if (!handShown) { handShown = true; prints.hand(win.clone().addScaledVector(winOut, 0.03), winOut); } };
+  // r13-opening: on the room side of NIGHT's rain-glass overlay (cabin-local x -2.711): behind it, the lit wet pane hid it
+  const showHand = () => { if (!handShown) { handShown = true; prints.hand(cabinPt(game, -2.698, 1.95, -0.3), winOut.clone().negate()); } };
   await d.either(() => {
     // it's there by the time you've turned to look (it arrives while you aren't looking)
     const f = new THREE.Vector3(); game.camera.getWorldDirection(f);

@@ -193,7 +193,8 @@ export class NightLook {
       this.viewHemi.intensity = this.viewHemiBase * (1 - N + N * Math.min(1, 0.04 + lit));
       // your breath is an unlit puff (src/player/breath.ts): in the dark it only shows where a light catches it
       this.breath ??= g.view.getObjectByName('breath') ?? null;
-      const k = 1 - N * (1 - Math.min(1, 0.06 + lit * 1.4));
+      // (the eye's night gain would turn even a faint puff into a grey ball in front of the face)
+      const k = 1 - N * (1 - Math.min(1, 0.05 + 0.25 * this.torch.level + 0.4 * room + this.storm.flash));
       for (const o of this.breath?.children ?? []) {
         const m = (o as THREE.Sprite).material;
         if (!m?.color) continue;

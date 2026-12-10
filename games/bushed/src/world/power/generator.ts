@@ -129,7 +129,7 @@ export class GenShed implements Generator {
   pull(strength: number): void {
     if (this.running) return;
     if (has('gen_pull')) audio.play('gen_pull', { pos: this.pos, vol: 0.55 + 0.45 * strength, rate: 0.85 + 0.3 * strength });
-    if (strength < 0.4) { if (Math.random() < 0.5) think('Too gentle. Give it a proper yank.'); return; }
+    if (strength < 0.4) { think('Too gentle. Hold it, then let go: a proper yank.', 2.2); return; }
     const fuelled = this.fuel > 0.002;
     const spark = !this.sabotaged.has('spark');
     if (!fuelled || !spark) {
@@ -370,7 +370,8 @@ export class GenShed implements Generator {
       this.gauge = needle;
       registerInteractable(m, {
         kind: 'custom', reach: 2.2,
-        label: () => (this.running ? `Stop the engine · tank ${tank(this.fuel)}` : this.pullCool > 0 || this.pullT >= 0 ? '' : `Pull the cord (hold, let go) · tank ${tank(this.fuel)}`),
+        // (short: the prompt slip folds anything longer to one line; the tank shows on the dial and when you pour)
+        label: () => (this.running ? 'Stop the engine' : this.pullCool > 0 || this.pullT >= 0 ? '' : 'Pull the cord (hold)'),
         use: () => {
           if (this.running) { this.g.sound('flashlight_click', this.pos, 0.8, 0.6); this.stop('stopped'); return; }
           if (this.pullT < 0 && this.pullCool <= 0) this.pullT = 0;

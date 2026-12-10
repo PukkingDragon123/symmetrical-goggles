@@ -52,7 +52,7 @@ import { G, WATER_GLSL } from './globals';
 import { SKY_GLSL, SKY_UNIFORMS } from './sky';
 import { MatteWatcher } from './matte';
 import { crunchFlush, setCrunchAnisotropy } from './crunch';
-import { setPaintRenderer, paintFlush, paint, PAINT_POST } from './paint'; // r13-look
+import { setPaintRenderer, paintFlush, paint, PAINT_POST, textTexture } from './paint'; // r13-look
 import { CullWatcher, setCullFocal, setMainView, setFogCull } from './cull';
 import { motionBlur, currentQuality, look, pixelPresentation, pixelSizeFor } from '../game/quality';
 import { setShadowTaps } from './shadowkernel'; // r10-look: the GG soft-shadow kernel (patches three's chunks at import)
@@ -104,8 +104,13 @@ function installAniso(r: THREE.WebGLRenderer, level: () => number): void {
   const MIP = new Set<number>([gl.LINEAR_MIPMAP_LINEAR, gl.NEAREST_MIPMAP_LINEAR, gl.LINEAR_MIPMAP_NEAREST, gl.NEAREST_MIPMAP_NEAREST]);
   const T2D = new Set<number>([gl.TEXTURE_2D, gl.TEXTURE_2D_ARRAY]);
   const pi = gl.texParameteri.bind(gl), pf = gl.texParameterf.bind(gl), A = ext.TEXTURE_MAX_ANISOTROPY_EXT;
+  let lastMag = -1; // r13-look: three sets the magnification filter just before the minification filter
   gl.texParameteri = (target: number, pname: number, param: number) => {
     pi(target, pname, param);
+    if (pname === gl.TEXTURE_MAG_FILTER) { lastMag = param; return; }
+    // r13-look (FONTS): text (paint.ts crispText: NEAREST + LINEAR_MIPMAP_NEAREST) never gets it: an anisotropic
+    // filter overrides nearest magnification (Direct3D, SwiftShader) and smears the pixel glyphs
+    if (pname === gl.TEXTURE_MIN_FILTER && T2D.has(target) && param === gl.LINEAR_MIPMAP_NEAREST && lastMag === gl.NEAREST) { pf(target, A, 1); return; }
     const a = level();
     if (pname === gl.TEXTURE_MIN_FILTER && T2D.has(target) && MIP.has(param) && a > 1) pf(target, A, Math.min(max, a));
   };
@@ -1116,12 +1121,16 @@ export class Renderer {
       vertexShader: VERT,
       fragmentShader: /* glsl */`
         uniform sampler2D tSrc; uniform vec2 uTexel; uniform float uAA; uniform float uSharp; uniform float uPx;
+        uniform sampler2D tDepth; uniform float uVmCrisp; // r13-look
         varying vec2 vUv;
         const vec3 LU = vec3(0.299, 0.587, 0.114);
         void main() {
           // r9-look: the pixel presentation: each art pixel is exactly uPx x uPx device pixels (nearest)
           if (uPx > 0.5) { gl_FragColor = vec4(texture2D(tSrc, (floor(gl_FragCoord.xy / uPx) + 0.5) * uTexel).rgb, 1.0); return; }
           vec3 rgbM = texture2D(tSrc, vUv).rgb;
+          // r13-look (FONTS): a document in the hands (paper slip, notebook, the Book, the phone): the viewmodel's pixels
+          // as they are, 1:1 (no FXAA, no sharpen: pixel type stays whole pixels)
+          if (uVmCrisp > 0.5 && texture2D(tDepth, vUv).r < ${VM_DEPTH.toFixed(3)}) { gl_FragColor = vec4(rgbM, 1.0); return; }
           // r10-look: with MSAA (no FXAA) the GG finish alone: a light contrast-adaptive sharpen (less where the local
           // contrast is already high: no halos)
           if (uAA < 0.5) {
@@ -1157,7 +1166,7 @@ export class Renderer {
           c += (rgbM - blur) * uSharp * sqrt(camt) * (1.0 - edge);
           gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
         }`,
-      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 }, uPx: { value: 0 } },
+      uniforms: { tSrc: { value: null }, uTexel: { value: new THREE.Vector2() }, uAA: { value: 1 }, uSharp: { value: 0.25 }, uPx: { value: 0 }, tDepth: { value: null }, uVmCrisp: { value: 0 } }, // r13-look: tDepth, uVmCrisp
       depthTest: false, depthWrite: false,
     });
     // eye adaptation: 64 taps of the HDR picture (centre-weighted, the viewmodel and very bright sky clipped) -> mean
@@ -1440,6 +1449,35 @@ export class Renderer {
   pixelPost: PixelPost = look.ink ? { ...PIXEL_POST[look.style], ink: Math.max(PIXEL_POST[look.style].ink, 0.85), crease: Math.max(PIXEL_POST[look.style].crease, 0.45) } : { ...PIXEL_POST[look.style] };
   private palLut: THREE.Data3DTexture | null = null;
 
+  /**
+   * r13-look (FONTS): true while a document fills part of the view (a viewmodel mesh showing text, about 20 degrees or
+   * more across: a paper slip, the notebook, the Book, the phone): the scene is drawn at native scale (Low draws at
+   * 0.8 otherwise) and the blit copies the viewmodel's pixels 1:1, so the pixel type stays crisp on every preset
+   */
+  private viewText = false;
+  private vtV = new THREE.Vector3();
+  private vtC = new THREE.Vector3();
+  private watchViewText(view: THREE.Scene, viewCam: THREE.Camera): void {
+    let big = 0;
+    viewCam.getWorldPosition(this.vtC);
+    view.traverseVisible((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      const ms = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      if (!ms.some((m) => m && textTexture((m as THREE.MeshBasicMaterial).map))) return;
+      const g = mesh.geometry;
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      if (!g.boundingSphere) return;
+      const r = g.boundingSphere.radius * mesh.matrixWorld.getMaxScaleOnAxis();
+      const d = this.vtV.copy(g.boundingSphere.center).applyMatrix4(mesh.matrixWorld).distanceTo(this.vtC);
+      big = Math.max(big, r / Math.max(d, 1e-3));
+    });
+    const up = this.viewText ? big > 0.12 : big > 0.18; // (hysteresis: no flip-flop while it is raised)
+    if (up === this.viewText) return;
+    this.viewText = up;
+    if (!this.pix && !this.lookPixel && (currentQuality().renderScale ?? 1) < 1) this.resize();
+  }
+
   resize(): void {
     const c = this.gl.domElement;
     const W = Math.max(1, c.clientWidth || window.innerWidth), H = Math.max(1, c.clientHeight || window.innerHeight);
@@ -1469,7 +1507,8 @@ export class Renderer {
       if (q.maxPx && W * H * dpr * dpr > q.maxPx) dpr = Math.sqrt(q.maxPx / Math.max(1, W * H));
       const bw = Math.max(1, Math.round(W * dpr)), bh = Math.max(1, Math.round(H * dpr));
       this.gl.setSize(bw, bh, false);
-      const sc = Math.max(0.5, Math.min(1, q.renderScale ?? 1));
+      // r13-look (FONTS): native while a document is up in the hands (its pixel type is drawn 1:1, see viewText)
+      const sc = this.viewText ? 1 : Math.max(0.5, Math.min(1, q.renderScale ?? 1));
       this.w = Math.max(64, Math.round(bw * sc));
       this.h = Math.max(64, Math.round(bh * sc));
     }
@@ -1825,6 +1864,7 @@ export class Renderer {
     this.frame++;
     // newly added objects (places, props, creatures streaming in) get the matte shading model
     this.matte.watch(world); if (view) this.matte.watch(view, true);
+    if (view && viewCam && (this.frame & 7) === 0) this.watchViewText(view, viewCam); // r13-look (FONTS)
     const qn = currentQuality().name;
     const aniso = Math.min(this.lookPixel ? 8 : qn === 'low' ? 4 : qn === 'medium' ? 8 : 16, this.gl.capabilities.getMaxAnisotropy());
     this.anisoLevel = aniso; // r10-look: every mipmapped texture (installAniso)
@@ -2069,6 +2109,7 @@ export class Renderer {
     bu.uAA.value = this.lookPixel || this.pix || this.msaa > 0 ? 0 : 1;
     bu.uSharp.value = this.lookPixel || this.pix ? 0 : (q.sharp ?? 0.22) + (this.w < this.gl.domElement.width * 0.95 ? 0.25 : 0);
     bu.uPx.value = this.pix ? this.pixSize : 0;
+    bu.tDepth.value = this.rt.depthTexture; bu.uVmCrisp.value = this.viewText && !this.pix && !this.lookPixel ? 1 : 0; // r13-look
     this.pass(this.mBlit, null);
   }
 }

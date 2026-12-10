@@ -5,7 +5,7 @@
 // 1. Texture paint (once per texture image, on the GPU, before its first upload). Every colour map a lit world
 //    material samples is redrawn the way a pixel artist would paint it:
 //      a. resampled to a fixed texel density (props and buildings ~32 texels/m, small props up to 96 so they keep ~40
-//         texels across, the ground 40, plants 72, faces and the first-person hands ~100) with an alpha-weighted box
+//         texels across, the ground 40, plants 72, faces ~110, the held tools 160) with an alpha-weighted box
 //         filter that keeps dark seams (a texel whose footprint holds a much darker line leans to it: plank gaps,
 //         chinking, cracks stay one-texel lines instead of averaging away),
 //      b. painterly clustering: a 4-quadrant Kuwahara filter at the new texel size (photo noise becomes clusters;
@@ -115,7 +115,7 @@ export const PAINT_POST = {
 // ------------------------------------------------------------------------------------------------ densities
 export type PaintKind = 'prop' | 'terrain' | 'plant' | 'face' | 'view';
 /** texels per metre each kind is painted at, and the fewest texels a texture keeps across */
-export const DENSITY: Record<PaintKind, number> = { prop: 32, terrain: 40, plant: 72, face: 112, view: 96 };
+export const DENSITY: Record<PaintKind, number> = { prop: 32, terrain: 40, plant: 72, face: 112, view: 160 }; // (view: the held tools, an arm's length away)
 const MIN_PX: Record<PaintKind, number> = { prop: 32, terrain: 32, plant: 32, face: 64, view: 64 };
 const MAX_PX = 1024;
 /** palette size per kind, Kuwahara radius (texels) */
@@ -149,6 +149,36 @@ try {
 } catch { /* no 2D canvas (workers, tests) */ }
 /** does this texture show text (drawn into a canvas) */
 const hasText = (t: THREE.Texture): boolean => !!t.image && typeof t.image === 'object' && textCanvases.has(t.image as object);
+
+/**
+ * r13 (FONTS): a texture showing text is magnified NEAREST in every look (the pixel glyphs stay whole pixels), with
+ * mipmaps picked nearest (LINEAR_MIPMAP_NEAREST: sharper near 1:1 than trilinear) and no anisotropy (Direct3D's and
+ * SwiftShader's anisotropic filter overrides nearest and smears; the renderer's installAniso reads this pair as "text"
+ * and leaves it out). Enforced on every upload (Texture.needsUpdate is hooked), so whatever set the filters before (the
+ * matte pass, the crunch, canvasTex) and a canvas that gains text later (a page being written, the phone) both end up
+ * crisp. texture.userData.smoothText opts out.
+ */
+function crispText(t: THREE.Texture): void {
+  if (t.userData.smoothText) return;
+  t.userData.crispText = true;
+  t.magFilter = THREE.NearestFilter;
+  if (t.minFilter !== THREE.NearestFilter && t.minFilter !== THREE.LinearFilter) { t.minFilter = THREE.LinearMipmapNearestFilter; t.generateMipmaps = true; }
+  t.anisotropy = 1;
+}
+try {
+  const P = THREE.Texture.prototype as object;
+  const d = Object.getOwnPropertyDescriptor(P, 'needsUpdate');
+  if (d && d.set && d.configurable) {
+    const set = d.set;
+    Object.defineProperty(P, 'needsUpdate', { ...d, set(this: THREE.Texture, v: boolean) { if (v === true && hasText(this)) crispText(this); set.call(this, v); } });
+  }
+} catch { /* leave three alone */ }
+/** does this texture show text (and is it set crisp: the first time it is seen with text it is re-uploaded so) */
+export function textTexture(t: THREE.Texture | null | undefined): boolean {
+  if (!t || !t.isTexture) return false;
+  if (!t.userData.crispText && !t.userData.smoothText && hasText(t)) t.needsUpdate = true; // the hook sets it crisp
+  return !!t.userData.crispText;
+}
 
 // ------------------------------------------------------------------------------------------------ state
 interface Plan { w: number; h: number; kind: PaintKind }
@@ -338,9 +368,10 @@ function enqueue(tex: THREE.Texture, job: Omit<Job, 'tex'>): void {
  * on (its triangles give the texel density); view: a first-person viewmodel material.
  */
 export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = false): void {
-  if (!LIT(m)) return;
   const r = m as unknown as Record<string, THREE.Texture | null | undefined>;
   const map = r.map;
+  textTexture(map); // r13 (FONTS): text canvases magnified nearest, lit or not
+  if (!LIT(m)) return;
   // text, print, screens (patchLight leaves their light smooth: no dithered band edges across the glyphs)
   const text = textOf(m, owner, map ?? null) || (!!map && map.isTexture && hasText(map));
   if (text) m.userData.paintText = true;
@@ -435,7 +466,7 @@ vec3 pRgb(vec3 L) {
 
 /** 1. alpha-weighted box downsample to the output grid (mode 0 colour, 1 normal, 2 data) */
 const DOWN_FS = /* glsl */`
-uniform sampler2D tSrc; uniform vec2 uOut; uniform float uLod; uniform int uMode; uniform float uEnc;
+uniform sampler2D tSrc; uniform vec2 uOut; uniform float uLod; uniform int uMode; uniform float uEnc; uniform float uKeep;
 varying vec2 vUv;
 ${LIB}
 void main() {
@@ -458,7 +489,7 @@ void main() {
     // r13-look: a pixel artist keeps the seams: where a tap is far darker than the cell's mean (a gap between boards,
     // a crack, a log's shadow line) the texel leans to it instead of averaging the line away (grain is not dark enough)
     float mY = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    if (dkY < 1e8 && mY > 1e-4) c = mix(c, dk, 0.75 * smoothstep(0.5, 0.75, 1.0 - dkY / mY));
+    if (dkY < 1e8 && mY > 1e-4) c = mix(c, dk, 0.75 * uKeep * smoothstep(0.5, 0.75, 1.0 - dkY / mY));
     gl_FragColor = vec4(uEnc > 0.5 ? pL2S(c) : c, acc.a);
   }
   else if (uMode == 1) { vec3 n = normalize(acc.rgb + vec3(0.0, 0.0, 1e-4)); gl_FragColor = vec4(n * 0.5 + 0.5, acc.a); }
@@ -552,7 +583,7 @@ class Painter {
   private scene = new THREE.Scene();
   private cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad: THREE.Mesh;
-  readonly mDown = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: DOWN_FS, uniforms: { tSrc: { value: null }, uOut: { value: new THREE.Vector2() }, uLod: { value: 0 }, uMode: { value: 0 }, uEnc: { value: 1 } }, depthTest: false, depthWrite: false });
+  readonly mDown = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: DOWN_FS, uniforms: { tSrc: { value: null }, uOut: { value: new THREE.Vector2() }, uLod: { value: 0 }, uMode: { value: 0 }, uEnc: { value: 1 }, uKeep: { value: 0 } }, depthTest: false, depthWrite: false });
   readonly mPaint = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: PAINT_FS, uniforms: { tCol: { value: null }, tNor: { value: null }, tAo: { value: null }, uSize: { value: new THREE.Vector2() }, uRad: { value: 2 }, uRep: { value: 0 }, uHasN: { value: 0 }, uHasAo: { value: 0 }, uNy: { value: 1 }, uEnc: { value: 1 }, uAlpha: { value: 0 } }, depthTest: false, depthWrite: false });
   readonly mMap = new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: MAP_FS, uniforms: { tSrc: { value: null }, uPal: { value: Array.from({ length: 16 }, () => new THREE.Vector3()) }, uK: { value: 1 }, uEnc: { value: 1 }, uAlpha: { value: 0 }, uEdge: { value: 1 } }, depthTest: false, depthWrite: false });
   constructor(private gl: THREE.WebGLRenderer) {
@@ -593,10 +624,11 @@ class Painter {
     s.needsUpdate = true;
     return s;
   }
-  down(src: THREE.Texture, iw: number, ih: number, w: number, h: number, mode: number, enc: boolean): THREE.WebGLRenderTarget {
+  /** keep: the seam keeper's strength (0..1) */
+  down(src: THREE.Texture, iw: number, ih: number, w: number, h: number, mode: number, enc: boolean, keep = 0): THREE.WebGLRenderTarget {
     const rt = this.rt(w, h);
     const u = this.mDown.uniforms;
-    u.tSrc.value = src; u.uOut.value.set(w, h); u.uMode.value = mode; u.uEnc.value = enc ? 1 : 0;
+    u.tSrc.value = src; u.uOut.value.set(w, h); u.uMode.value = mode; u.uEnc.value = enc ? 1 : 0; u.uKeep.value = keep;
     u.uLod.value = Math.max(0, Math.log2(Math.max(iw / w, ih / h)) - 2);
     this.draw(this.mDown, rt);
     return rt;
@@ -770,7 +802,10 @@ function runJob(P: Painter, j: Job): number {
   const srgb = t.colorSpace === THREE.SRGBColorSpace;
   const src = P.source(t, j.role === 'color' && srgb);
   const mode = j.role === 'normal' ? 1 : j.role === 'data' ? 2 : 0;
-  const rt1 = P.down(src, iw, ih, w, h, mode, srgb);
+  // the seam keeper only where the cut is deep (a 3x cut or less keeps its seams by itself: there the darkest tap is
+  // just grain, and the held tools and the faces, seen up close, would come out in dark dashes)
+  const keep = j.kind === 'view' || j.kind === 'face' ? 0 : THREE.MathUtils.clamp((Math.max(iw / w, ih / h) - 3) / 3, 0, 1);
+  const rt1 = P.down(src, iw, ih, w, h, mode, srgb, keep);
   src.dispose();
   let out: Uint8Array;
   if (j.role !== 'color') {
