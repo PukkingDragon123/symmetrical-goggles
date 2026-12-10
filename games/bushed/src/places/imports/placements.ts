@@ -214,17 +214,17 @@ const cabin: Cluster = {
     I('log_pile', -1.0, 16.5, 0.5), I('log_pile_b', 15.5, 4.0, 1.0), I('plastic_jerrycan', -9.4, -5.3, 0.4),
   ],
 };
-// Grosnez: the back of the east-side row (back walls at x ~ -641.7) and the west row (x ~ -690)
+// Grosnez: the back lots of the east-side row (its back walls at x ~ -643.8, z -643..-631) and the west row (x ~ -686.2)
 const townE: Cluster = {
   name: 'townE', at: spot(-638, -640, 0), r: 10, items: [
-    I('power_box_01', -3.4, 4.0, P2, { wall: 2, y: 0.9 }), I('garbage_can', -3.0, -0.5, P2, { wall: 2 }), I('garbage_can', -3.0, -1.4, P2, { wall: 2 }),
-    I('trashbag', -2.2, 0.6, 0.7), I('pallet', 0.6, -3.5, 0.2), I('plastic_crate_01', 0.3, -3.7, 0.1, { on: 4 }), I('plastic_crate_01', 0.9, -3.3, 0.5, { on: 4 }),
-    I('hand_truck', -3.3, -5.5, P2, { wall: 2, rx: -0.12 }),
+    I('power_box_01', -5.2, 4.0, P2, { wall: 2, y: 0.9 }), I('garbage_can', -5.2, -0.5, P2, { wall: 2 }), I('garbage_can', -5.2, -1.4, P2, { wall: 2 }),
+    I('trashbag', -4.4, 0.5, 0.7), I('pallet', 0.6, -3.5, 0.2), I('plastic_crate_01', 0.3, -3.7, 0.1, { on: 4 }), I('plastic_crate_01', 0.9, -3.3, 0.5, { on: 4 }),
+    I('hand_truck', -5.2, 2.0, P2, { wall: 2, rx: -0.12 }),
   ],
 };
 const townW: Cluster = {
   name: 'townW', at: spot(-693, -640, 0), r: 8, items: [
-    I('plastic_container', 1.6, -4.0, -P2, { wall: 2 }), I('garbage_can', 1.7, 3.5, -P2, { wall: 2 }), I('pallet_mossy', -0.6, 0.5, 1.3),
+    I('plastic_container', 5.8, -1.5, -P2, { wall: 2 }), I('garbage_can', 5.8, 3.5, -P2, { wall: 2 }), I('pallet_mossy', 4.4, 0.8, 1.3),
   ],
 };
 

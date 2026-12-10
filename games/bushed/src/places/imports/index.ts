@@ -7,7 +7,7 @@
 // doors and the other props, and then:
 //   * heavy or big things (canoes, picnic tables, tents, log piles) get a fixed convex-hull collider;
 //   * everything a person could move becomes a Rapier body with its real mass (makePhysical: pick up, carry, throw,
-//     knock over), asleep until touched, once the camera is within PHYS m (the terrain's physics patches are there).
+//     knock over), settled and asleep, once the camera is within PHYS m and the terrain's physics patch is there.
 // window.__imports.audit() lists every prop that sits in a collider, floats, blocks a door or was moved / dropped.
 //
 //   later.add('imports', () => installImports(game));
@@ -24,7 +24,8 @@ type G = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const LOAD = 150; // a cluster loads (and its fixed colliders appear) inside this
 const FAR = 170; // and is drawn inside this
 const PHYS = 48; // its loose props become physical inside this
-const THIN = 0.06; // the thinnest a loose prop's collision hull may be (m)
+const PHYS_OFF = 56; // ... and stop being bodies past this (before the ground's physics patch under them goes)
+const THIN = 0.06; // thinner than this (m), a loose prop collides as its bounding box, not its hull
 const SMALL_FAR = 70; // hand-sized loose props are hidden past this (the screen-size cull does the rest)
 
 // ---------------------------------------------------------------------------------------------- models
@@ -103,6 +104,10 @@ interface Placed {
   /** footprint (world): centre, half sizes, yaw; vertical span */
   cx: number; cz: number; hx: number; hz: number; yaw: number; y0: number; y1: number;
   fixed: boolean; phys: boolean; body?: RAPIER.RigidBody; moved: number; note: string;
+  /** its body is parked (you went too far off for the ground under it to stay in the physics world) */
+  away?: boolean;
+  /** where its body last lay asleep */
+  restP?: THREE.Vector3; restQ?: THREE.Quaternion;
 }
 interface Live { c: Cluster; f: Frame; group: THREE.Group; items: Placed[]; state: 'idle' | 'loading' | 'ready'; phys: boolean }
 
@@ -367,7 +372,6 @@ async function build(g: G, L: Live): Promise<void> {
   L.state = 'ready';
 }
 
-/** in the game, near enough for the terrain's physics: the loose props become bodies (asleep until touched) */
 /** the ground's physics patch is streamed in under this spot (a body made before it would fall through) */
 function groundUnder(x: number, y: number, z: number): boolean {
   _o.set(x, y + 0.5, z);
@@ -375,7 +379,8 @@ function groundUnder(x: number, y: number, z: number): boolean {
 }
 
 let physMod: typeof import('../../game/physprops') | null = null;
-/** the loose props near the camera (each within PHYS m, its ground already there) become bodies, asleep */
+/** the loose props near the camera (each within PHYS m, its ground already there) become bodies: they settle, then
+ *  sleep until touched */
 async function makeBodies(L: Live, cam: THREE.Vector3): Promise<void> {
   const makePhysical = (physMod ??= await import('../../game/physprops')).makePhysical;
   let left = 0;
@@ -384,20 +389,17 @@ async function makeBodies(L: Live, cam: THREE.Vector3): Promise<void> {
     if (Math.hypot(P.cx - cam.x, P.cz - cam.z) > PHYS || !groundUnder(P.cx, P.y0, P.cz)) { left++; continue; }
     P.phys = true;
     const s = P.item.s ?? 1;
-    const hull = P.m.hull.map((v) => v * s);
-    // a paddle or a rod lying flat is a few cm thick: a hull that thin can end up through the ground at its first
-    // contact, so it gets at least THIN m (the extra half under it lifts the prop the same few mm)
+    let hull: number[] | undefined = P.m.hull.map((v) => v * s);
+    // a paddle or a pan lying flat is a few cm thick: the convex hull of a slab that thin comes out broken (no
+    // contacts, it drops through the ground), so those get the box of their bounds instead
     const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
     for (let i = 0; i < hull.length; i++) { mn[i % 3] = Math.min(mn[i % 3], hull[i]); mx[i % 3] = Math.max(mx[i % 3], hull[i]); }
-    const ax = [0, 1, 2].reduce((a, b) => (mx[b] - mn[b] < mx[a] - mn[a] ? b : a), 0), ext = mx[ax] - mn[ax];
-    if (ext < THIN) {
-      const mid = (mn[ax] + mx[ax]) / 2, k = THIN / Math.max(ext, 1e-3);
-      for (let i = ax; i < hull.length; i += 3) hull[i] = mid + (hull[i] - mid) * k;
-      const up = new THREE.Vector3(ax === 0 ? 1 : 0, ax === 1 ? 1 : 0, ax === 2 ? 1 : 0).applyQuaternion(P.obj.quaternion);
-      P.obj.position.y += ((THIN - ext) / 2) * Math.abs(up.y);
-    }
+    if (Math.min(mx[0] - mn[0], mx[1] - mn[1], mx[2] - mn[2]) < THIN) hull = undefined;
+    // born awake, 5 mm up: a body made asleep gets no ground contact until something wakes it, then drops a few
+    // cm before the contact catches it (a thin one goes right through); awake, it settles and sleeps in a second
+    P.obj.position.y += 0.005;
     P.obj.updateWorldMatrix(true, true);
-    makePhysical(P.obj, { mass: P.def.kg, hull, asleep: true, label: P.def.label });
+    makePhysical(P.obj, { mass: P.def.kg, hull, asleep: false, label: P.def.label });
   }
   L.phys = left === 0;
 }
@@ -433,14 +435,33 @@ export function installImports(g: G): { clusters: Live[] } {
       // the loose ones live in the scene root once physical: hide the small ones far off
       for (const P of L.items) {
         if (!P.phys) continue;
+        const o = P.obj.position;
         const small = Math.max(P.hx, P.hz, P.y1 - P.y0) < 0.6;
-        const vis = P.obj.position.distanceTo(v) < (small ? SMALL_FAR : FAR);
+        const vis = o.distanceTo(v) < (small ? SMALL_FAR : FAR);
         if (P.obj.visible !== vis && P.obj.parent === L.group.parent) P.obj.visible = vis;
+        // the terrain's physics patches go when you are ~64 m off and a body on them would fall away: past PHYS_OFF
+        // the prop keeps its pose with no body, and gets one back when you come near again
+        const pp = P.obj.userData.physProp as { body: RAPIER.RigidBody | null } | undefined;
+        if (!pp || !physMod) continue;
+        const dh = Math.hypot(o.x - v.x, o.z - v.z);
+        if (pp.body && pp.body.isSleeping()) { (P.restP ??= new THREE.Vector3()).copy(o); (P.restQ ??= new THREE.Quaternion()).copy(P.obj.quaternion); }
+        if (pp.body && dh > PHYS_OFF) {
+          physics.removeBody(pp.body); pp.body = null; P.away = true;
+          // a jump (a teleport, a ride) can take the ground away before this sees it: put back where it last lay
+          if (P.restP && o.y < heightAt(o.x, o.z) - 0.1) { o.copy(P.restP); P.obj.quaternion.copy(P.restQ!); }
+        }
+        else if (P.away && dh < PHYS && groundUnder(o.x, o.y, o.z)) {
+          o.y += 0.003;
+          physMod.spawnBody(pp as never, o.clone(), P.obj.quaternion.clone(), undefined, false);
+          P.away = false;
+        }
       }
     }
   });
   const api = {
     clusters: live,
+    /** QA: the physics wrapper and Rapier (probes) */
+    physics, RAPIER, GROUP,
     /** QA: every placed prop's problems (sits in a collider, floats, near a door, moved or dropped) */
     audit(): { cluster: string; id: string; at: number[]; problem: string }[] {
       const out: { cluster: string; id: string; at: number[]; problem: string }[] = [];
