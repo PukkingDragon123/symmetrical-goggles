@@ -17,23 +17,45 @@ import { envLit } from '../packaging/mats';
 const loader = new GLTFLoader();
 const cache = new Map<string, Promise<THREE.Object3D>>();
 
-// r12-shop: the house brought the store to ~70 GLBs. At most six fetches in flight, and a failed fetch is tried again
-// (a busy browser answers a burst of parallel loads with net::ERR_INSUFFICIENT_RESOURCES: the drinks cooler vanished)
+// r12-shop: the house brought the store to ~70 GLBs. At most six fetches in flight, and a load that failed, or that
+// came back with a texture missing (a busy browser answers a burst of parallel loads, the GLB's embedded images
+// included, with net::ERR_INSUFFICIENT_RESOURCES: the drinks cooler vanished, the house came out untextured), is
+// tried again; after the last try it is used as it came
 let inFlight = 0;
 const waiting: (() => void)[] = [];
-async function loadGlb(url: string): Promise<{ scene: THREE.Group }> {
+type Loaded = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
+/** a glTF material with a base-colour or normal texture that came back without it */
+function texturesMissing(g: Loaded): boolean {
+  const json = g.parser.json as { materials?: { pbrMetallicRoughness?: { baseColorTexture?: unknown }; normalTexture?: unknown }[] };
+  let missing = false;
+  g.scene.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh || missing) return;
+    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) {
+      const idx = (g.parser.associations.get(mat) as { materials?: number } | undefined)?.materials;
+      const def = idx === undefined ? undefined : json.materials?.[idx];
+      const s = mat as THREE.MeshStandardMaterial;
+      if (def && ((def.pbrMetallicRoughness?.baseColorTexture && !s.map) || (def.normalTexture && !s.normalMap))) missing = true;
+    }
+  });
+  return missing;
+}
+async function loadGlb(url: string): Promise<Loaded> {
+  const TRIES = 5;
   for (let attempt = 0; ; attempt++) {
     while (inFlight >= 6) await new Promise<void>((r) => waiting.push(r));
     inFlight++;
     try {
-      return await loader.loadAsync(url);
+      const g = await loader.loadAsync(url);
+      if (attempt >= TRIES - 1 || !texturesMissing(g)) return g;
+      console.warn('[store] textures missing, loading again:', url);
     } catch (e) {
-      if (attempt >= 3) throw e;
+      if (attempt >= TRIES - 1) throw e;
     } finally {
       inFlight--;
       waiting.shift()?.();
     }
-    await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+    await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
   }
 }
 

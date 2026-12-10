@@ -226,7 +226,7 @@ for j, k in enumerate(fkeys):
     i = np.clip(np.searchsorted(f.arc, afl[m]), 0, len(f.arc) - 1)
     fl_up[m] = (fnr[m] * f.up[i]).sum(1) > 0
 A_NCUT = A_SHOULDER + 0.35
-region = np.where(head_face, 100, np.where(flip_face, 10 + kf * 2 + fl_up, np.where(Lf['arc'] > A_NCUT, 2, 1)))
+region = np.where(head_face, np.where(fc[:, 0] >= 0, 100, 101), np.where(flip_face, 10 + kf * 2 + fl_up, np.where(Lf['arc'] > A_NCUT, 2, 1)))
 bm = bmesh.new()
 bm.from_mesh(me)
 bm.faces.ensure_lookup_table()
@@ -289,9 +289,14 @@ def slit(R, starts, goal):
     return n
 
 
-def ring(Ra, Rb):
-    """the vertices on the cut between two regions"""
-    return [v.index for v in bm.verts if {region[i] for i in vfaces[v.index]} >= {Ra, Rb}]
+def ring(Ra, Rbs):
+    """the vertices on the cut between region Ra and any of Rbs"""
+    out = []
+    for v in bm.verts:
+        rs = {region[i] for i in vfaces[v.index]}
+        if Ra in rs and rs & set(Rbs):
+            out.append(v.index)
+    return out
 
 
 def ventral(vs, R):
@@ -299,13 +304,11 @@ def ventral(vs, R):
     return vs[int(np.argmin(dors))]
 
 
-r12, r2h = ring(1, 2), ring(2, 100)
+r12, r2h = ring(1, [2]), ring(2, [100, 101])
 neck_low, neck_high = ventral(r12, 2), ventral(r2h, 2)
 body_v = [v for v in range(len(vco)) if all(region[i] == 1 for i in vfaces[v])]
 tip = body_v[int(np.argmin(varc[body_v]))]
-head_v = [v for v in range(len(vco)) if all(region[i] == 100 for i in vfaces[v])]
-chin = head_v[int(np.argmax(((vco[head_v] - DZ.joint) @ ns.HEAD_F) - 0.6 * ((vco[head_v] - DZ.joint) @ ns.HEAD_U)))]
-log('slits', slit(2, [neck_low], neck_high), slit(1, [neck_low], tip), slit(100, [neck_high], chin))
+log('slits', slit(2, [neck_low], neck_high), slit(1, [neck_low], tip))  # the head: left and right halves
 bm.to_mesh(me)
 bm.free()
 nseam = sum(e.use_seam for e in me.edges)
@@ -454,7 +457,7 @@ def paint(o):
     # algae: a ragged band along the waterline on the back and flanks, and in the creases
     z = P[:, 2]
     band = smoothstep(-0.32, -0.12, z) * smoothstep(0.24, 0.02, z) * (1 - whead) * (1 - belly)
-    streak = fbm(P * np.array([1.0, 0.25, 1.0]), 6.0, 3, 14)
+    streak = fbm(P, 4.0, 3, 14)
     alg = np.clip(band * smoothstep(0.5, 0.68, fbm(P, 2.6, 4, 11)) * smoothstep(0.35, 0.6, streak) * 1.3, 0, 1)
     crease = smoothstep(0.02, 0.16, wflip) * smoothstep(0.98, 0.6, wflip) * smoothstep(0.45, 0.6, fbm(P, 6, 3, 12))
     neckfold = smoothstep(-1.75, -1.35, P[:, 1]) * smoothstep(-0.95, -1.3, P[:, 1]) * smoothstep(0.2, -0.3, dors)
@@ -473,7 +476,7 @@ def paint(o):
         scar = np.maximum(scar, smoothstep(w * 1.6, w * 0.2, d + (n3 - 0.5) * 0.008))
     col = col * (1 - scar[:, None] * 0.6) + srgb([126, 108, 94]) * scar[:, None] * 0.6
     wet = fbm(P * np.array([1.0, 1.0, 0.4]), 2.2, 3, 51)  # drying streaks: water runs down her sides
-    rough = 0.34 + 0.10 * belly + 0.3 * alg + 0.4 * barn + 0.12 * scar - 0.08 * eye_ring + (wet - 0.5) * 0.3 + 0.08 * mott
+    rough = 0.40 + 0.08 * belly + 0.3 * alg + 0.4 * barn + 0.12 * scar - 0.08 * eye_ring + (wet - 0.5) * 0.3 + 0.08 * mott
     me = o.data
     for name, arr in (('dors', dors), ('rough', np.clip(rough, 0.12, 0.9)), ('barn', barn), ('scar', scar),
                       ('alg', alg), ('whead', whead), ('wflip', wflip), ('arc', L['arc']),
@@ -570,7 +573,7 @@ def sculpt_material():
     # neck folds: soft rings across the throat and the sides of the neck, broken by noise
     wv = T.math('SINE', T.math('MULTIPLY', arc, 2 * math.pi * 11.0))
     nz = T.n('ShaderNodeTexNoise', Vector=tc, Scale=6.0, Detail=3.0).outputs['Fac']
-    folds = T.math('MULTIPLY', T.math('POWER', T.math('ABSOLUTE', wv), 3.0), T.math('SUBTRACT', 1.0, T.math('MAXIMUM', dors, 0.0)))
+    folds = T.math('MULTIPLY', T.math('POWER', T.math('ABSOLUTE', wv), 3.0), T.math('MINIMUM', T.math('MAXIMUM', T.math('MULTIPLY', dors, -1.6), 0.0), 1.0))
     neckm = T.attr('neck')
     folds = T.math('MULTIPLY', T.math('MULTIPLY', folds, neckm), T.math('ADD', nz, 0.2))
     # barnacles: cone cells inside the patches
@@ -581,7 +584,7 @@ def sculpt_material():
     # height
     h = T.math('MULTIPLY', scales, 0.35)
     h = T.math('ADD', h, T.math('MULTIPLY', plates, 0.5))
-    h = T.math('SUBTRACT', h, T.math('MULTIPLY', folds, 0.55))
+    h = T.math('SUBTRACT', h, T.math('MULTIPLY', folds, 0.3))
     h = T.math('ADD', h, T.math('MULTIPLY', barnh, 2.2))
     h = T.math('SUBTRACT', h, T.math('MULTIPLY', scar, 1.2))
     h = T.math('ADD', h, T.math('MULTIPLY', T.n('ShaderNodeTexNoise', Vector=tc, Scale=18.0, Detail=3.0).outputs['Fac'], 0.3))
@@ -644,7 +647,7 @@ _, ao_a = bake_to('n_ao', 'AO', 'Non-Color', samples=16 if not QUICK else 8)
 
 # fold AO into the colour (soft), save the final maps
 ao = ao_a[..., 0:1]
-cl = col_a[..., :3] * (0.5 + 0.5 * ao)
+cl = col_a[..., :3] * (0.6 + 0.4 * ao)
 
 
 def save_img(name, arr, colorspace, fname):
@@ -1107,7 +1110,7 @@ def export_glb(path, objs, anim=True):
         export_animations=anim, export_animation_mode='NLA_TRACKS', export_force_sampling=True,
         export_optimize_animation_size=True, export_def_bones=False, export_skins=anim, export_all_influences=False,
         export_image_format='WEBP', export_image_quality=90, export_texcoords=True, export_normals=True,
-        export_tangents=False, export_materials='EXPORT', export_extras=False, export_cameras=False,
+        export_tangents=True, export_materials='EXPORT', export_extras=False, export_cameras=False,
         export_lights=False, export_morph=False)
     log('EXPORTED', path, os.path.getsize(path) // 1024, 'KB')
 

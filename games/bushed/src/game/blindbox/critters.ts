@@ -99,7 +99,7 @@ interface Gim {
 }
 const gims = new Set<Gim>();
 const _p = new THREE.Vector3(), _v = new THREE.Vector3(), _a = new THREE.Vector3(), _q = new THREE.Quaternion(), _qi = new THREE.Quaternion();
-const _c = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3();
+const _c = new THREE.Vector3(), _f = new THREE.Vector3(), _d = new THREE.Vector3(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
 // the Hidebehind's slide, in the figure's frame: back behind the trunk (toy +X +Y, glTF +X -Z), about 11 mm
 const PEEK = new THREE.Vector3(0.75, 0, -0.66).normalize().multiplyScalar(0.0105);
 let gameRef: Game | null = null;
@@ -184,7 +184,7 @@ export function critterUpdate(dt: number): void {
     s.p.copy(_p); s.v.copy(_v);
     _qi.copy(_q).invert();
     _a.applyQuaternion(_qi); // in the figure's frame
-    const dq = _q.clone().multiply(s.q.clone().invert());
+    const dq = _q2.copy(_q).multiply(_q3.copy(s.q).invert()); // (no per-frame allocations)
     const yaw = THREE.MathUtils.clamp(2 * Math.atan2(dq.y, dq.w) / dt, -20, 20);
     s.q.copy(_q);
     const C = THREE.MathUtils.clamp;
@@ -417,9 +417,8 @@ export class CritterShop {
     const boxG = new THREE.Group();
     boxG.add(box, lidPivot, pack);
     hold.add(boxG, fig);
-    const key = new THREE.PointLight(0xfff0dc, 0.05, 1.2, 2);
-    key.position.set(0.12, 0.18, 0.1);
-    hold.add(key);
+    // r12-toys2: no key light in the hands (series 1 adds a 0.05 PointLight here: a new light changes the scene's light
+    // count, and three.js then recompiles every lit material in the world, twice per box; a long hitch, a memory spike)
     const cam = g.camera;
     const camPos = new THREE.Vector3(), camQ = new THREE.Quaternion();
     const start = from.clone();
