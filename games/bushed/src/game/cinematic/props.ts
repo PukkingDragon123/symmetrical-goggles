@@ -18,7 +18,7 @@ import { typeText } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typ
 const LETTER_FACE: Block[] = [
   { t: 'h', text: 'Kid —', hand: 'caveat' },
   { t: 'p', text: 'If the notary found you, I\'m gone, and the old place is yours.', hand: 'caveat' },
-  { t: 'p', text: 'Go see my friends at Pruneau\'s.', hand: 'caveat' },
+  { t: 'p', text: 'Gérard keeps an ear on the radio, nights. Answer him.', hand: 'caveat' }, // r13-opening: no town
   { t: 'sig', text: '— Pépère', hand: 'caveat' },
 ];
 

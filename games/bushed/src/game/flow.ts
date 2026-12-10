@@ -1,13 +1,12 @@
 // The opening of the game, written as scripted beats on the Director:
 //   menu   - a night on the porch with a beer by the fire; the options are things on the stump beside you
-//   intro  - three weeks earlier: golden hour in Grosnez, the town at the far end of the highway, as a film
-//            (cinematic/opening.ts: the crane down past Boog the roadside giant onto your truck, the will on the
-//            seat, Pépère's letter read over it, the phone on the dash lighting up), then Boogle Maps' driving lesson
-//            out of town (cinematic/tutorial.ts: key, gears, gas, brake, handbrake, turning, headlights, the route
-//            east along the gravel to Kettle Lake, dusk going to night and the first rain), Pruneau's store (Gérard
-//            locking up), then up the Rang 4 road in the dark to his cabin: the first night (stories/prologue.ts,
-//            r13-opening: the key, the breaker, a table set for two, supper, the power cut, the generator, the thing
-//            behind you, his note, the knocking). Each beat puts its objective up top-left (src/ui/objectives.ts).
+//   intro  - r13-opening (no town now): dusk at the far end of the one logging road in, as a film (cinematic/
+//            opening.ts: down through the first rain over the spruce to your truck pulled over at the road's end, the
+//            will on the seat, Pépère's letter read over it, the phone on the dash lighting up), Boog's short lesson
+//            (cinematic/tutorial.ts roadLesson: key, lights, lever, gas), then the drive down the road into the dark
+//            (Gérard on the CB, the rain, something standing in the headlights) and the first night at his cabin
+//            (stories/prologue.ts: the key, the breaker, a table set for two, supper, the power cut, the generator,
+//            the thing behind you, his note, the knocking). Each beat puts its objective up top-left.
 import * as THREE from 'three';
 import type { Game } from './game';
 import type { Director } from './director';
@@ -18,11 +17,11 @@ import { registerInteractable, unregisterInteractable } from './interact';
 import { paintPaper, paperMesh } from '../ui/paper';
 import { RAY_NOTE } from './story';
 import { NPCS } from './npcs';
-import { playOpening, ensurePhone, vehicleOf, storePark, seatPlayer } from './cinematic/opening';
+import { playOpening, ensurePhone, vehicleOf, seatPlayer, roadStart } from './cinematic/opening'; // r13-opening: roadStart
 import { env } from './cinematic/scene'; // r13-opening
 import { physics } from '../physics/physics';
 import { dockIn } from '../phone';
-import { drivingLesson } from './cinematic/tutorial';
+import { roadLesson } from './cinematic/tutorial'; // r13-opening: the lesson on the logging road
 import { runPrologue } from './stories/prologue';
 import { kettleSign } from './cinematic/props';
 import { installObjectives, setObjective, completeObjective, tickObjective } from '../ui/objectives';
@@ -193,41 +192,41 @@ export async function runIntro(game: Game, d: Director): Promise<void> {
   game.hands?.equip(null);
   game.inv.items.set('axe_old', 0);
   game.inv.items.set('matches', 0);
-  // Grosnez at golden hour, as a film (cinematic/opening.ts): it ends with you in the driver's seat, engine off,
-  // the phone lit up on the dash; then Boog's driving lesson takes you out of town and east to Pruneau's
-  // r13-opening: ?intro&night starts the first night at Pruneau's (the film and the lesson as if played: dusk going to
-  // night, the first rain, the truck parked at the porch): tests and the storyboard
+  // r13-opening: the logging road at dusk, as a film (cinematic/opening.ts): it ends with you in the driver's seat,
+  // engine off, the phone lit up on the dash; then Boog's short lesson gets you rolling down the road.
+  // ?intro&night starts the first night on the road (the film and the lesson as if played): tests and the storyboard
   if (new URLSearchParams(location.search).has('night')) await skipToNight(game);
   else {
     await playOpening(game, d);
     game.flags.add('opening_seen');
     game.journal.sawCritter('hound');
-    await drivingLesson(game, d, ensurePhone(game));
+    await roadLesson(game, d, ensurePhone(game));
   }
-  // r13-opening: the first night (shop, road, arrive, key, door, breaker, wrong, stove, cook, outage, out, gen, scare,
-  // run, note, bed) is played, with short cutscenes; it hands over to Chapter One when you sleep
+  // r13-opening: the first night (road, arrive, key, door, breaker, wrong, stove, cook, outage, out, gen, scare, run,
+  // note, bed) is played, with short cutscenes; it hands over to Chapter One when you sleep
   await runPrologue(game, d);
 }
 
-/** r13-opening: the state the driving lesson leaves you in (parked at Pruneau's, 19:55, the first rain), for ?night */
+/** r13-opening: the state the lesson leaves you in (at the far end of the logging road, engine running, lights on,
+ *  dusk, the first rain), for ?intro&night */
 async function skipToNight(game: Game): Promise<void> {
   const v = vehicleOf(game);
   const phone = ensurePhone(game);
-  game.hour = 19.95;
+  game.hour = 19.5;
   game.timeScale = 1;
-  env.rain(game, 0.38, 0.1); env.wind(game, 0.55);
+  env.rain(game, 0.15, 0.1); env.wind(game, 0.35);
   game.flags.add('opening_seen'); game.flags.add('driving_lesson');
+  const p = roadStart();
   if (v) {
-    const p = storePark(game);
     v.spawn(p.x, p.z, p.heading);
     physics.ensureGround(p.x, p.z);
-    v.running = false;
+    v.running = true;
     v.headlights = true;
     seatPlayer(game, v);
     dockIn(game as never, phone);
     phone.open('maps');
   } else {
-    game.player.teleport(SPOTS.store.x, null, SPOTS.store.z - 12, 0);
+    game.player.teleport(p.x, null, p.z, p.heading);
     game.player.enabled = true;
     game.mode = 'walk';
   }

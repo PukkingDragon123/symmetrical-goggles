@@ -1,8 +1,6 @@
-// The opening, as a film: golden hour in Grosnez, a little town at the west end of the highway. The camera cranes
-// down out of the sky past Boog, the town's roadside giant, his dot eyes and his famous nose, and settles on your
-// truck parked outside Chez Ginette's diner; cut inside the cab, the will on the passenger seat, Pépère's letter read
-// over it; cut to the phone in its dash cradle as it lights up: Boogle Maps, and Boog waving. Then the wheel is yours,
-// engine off, and Boog teaches you to drive out of town (./tutorial.ts). Hold Space (or Esc) to skip.
+// The opening, as a film. r13-opening: playOpening is now the logging road at dusk (no town: see the end of this
+// file). The round-12 film (golden hour in Grosnez, the crane down past Boog the roadside giant onto your truck outside
+// the diner) is kept as playTownOpening for when the town comes back. Hold Space (or Esc) to skip either.
 import * as THREE from 'three';
 import type { Game } from '../game';
 import type { Director } from '../director';
@@ -14,7 +12,7 @@ import { hud } from '../../ui/hud';
 import { CineCam, flight, mounted, easeInOut, smooth } from './camera';
 import { cineUI } from './overlay';
 import { cineHooks } from './hooks';
-import { type VehicleLike } from './pilot';
+import { type VehicleLike, arrivalRoad, alongArrival } from './pilot'; // r13-opening
 import { willOnSeat, willLocal, driverIn, tickDriver, removeDriver, setDriverVisible, kettleSign, cabOf } from './props';
 import { installTown, TRUCK_PARK, type Town } from '../../places/town';
 import { installPhone, dockIn, type Phone } from '../../phone';
@@ -98,10 +96,11 @@ export function seatPlayer(g: Game, v: VehicleLike): void {
 }
 
 /**
- * Play the opening. Resolves with the player in the driver's seat of the parked truck in Grosnez, engine off, the
- * phone docked on the dash showing Boogle Maps (also after a skip).
+ * The round-12 opening in Grosnez (kept for when the town comes back; not called while the map is the forest only).
+ * Resolves with the player in the driver's seat of the parked truck in Grosnez, engine off, the phone docked on the
+ * dash showing Boogle Maps (also after a skip).
  */
-export async function playOpening(g: Game, d: Director): Promise<void> {
+export async function playTownOpening(g: Game, d: Director): Promise<void> { // r13-opening: was playOpening
   const v = vehicleOf(g);
   g.mode = 'cutscene';
   g.player.enabled = false;
@@ -298,4 +297,212 @@ export async function playOpening(g: Game, d: Director): Promise<void> {
     await cam.release(1.2);
   }
   g.timeScale = 6;
+}
+
+// ================================================================================================ r13-opening
+// The opening without a town (owner, round 13: "just in the middle of the forest, not big at all, no town"): the end
+// of the one dirt logging road in, at dusk, the first rain. The camera comes down out of the grey over the treetops,
+// down the road's cut through the spruce to your truck pulled over at the road's end; inside the cab, the will on the
+// seat and Pépère's letter read over it; the phone in its cradle lights up. Then the wheel is yours, engine off, and
+// Boog's short lesson (./tutorial.ts roadLesson) gets you rolling down the road; the night itself is stories/prologue.ts.
+
+/** Pépère's letter, in his words: nobody to go and see now, only the radio */
+export const ROAD_LINES = [
+  'Kid. If the notary found you, then I\'m gone, and you\'re holding the will.',
+  'The cabin\'s yours. Lot fourteen, at the end of the Rang Four road. The stove, the roof, and the leak in the roof.',
+  'There\'s nobody out there. That was the point of it. Gérard keeps an ear on the radio, nights. Answer him.',
+  'Keep the stove fed, and keep the door shut after dark. Welcome home, kid.',
+];
+
+/** where the truck waits: pulled over at the far end of the road in, facing down it (read from layout.ts) */
+export function roadStart(): { x: number; z: number; heading: number } {
+  const r = arrivalRoad();
+  if (r) return { x: r.start.x, z: r.start.z, heading: r.heading };
+  // no road at all: a little way out from the cabin, facing it
+  const c = SPOTS.cabin, a = (c.rot ?? 0) + Math.PI * 0.75;
+  const x = c.x + Math.sin(a) * (c.r + 40), z = c.z + Math.cos(a) * (c.r + 40);
+  return { x, z, heading: Math.atan2(c.x - x, c.z - z) };
+}
+
+/**
+ * Play the opening (r13-opening: the logging road at dusk). Resolves with the player in the driver's seat of the
+ * truck at the road's end, engine off, the phone docked on the dash showing Boogle Maps (also after a skip).
+ */
+export async function playOpening(g: Game, d: Director): Promise<void> {
+  const v = vehicleOf(g);
+  g.mode = 'cutscene';
+  g.player.enabled = false;
+  if (g.arms) g.arms.object.visible = false;
+  g.hands?.equip(null);
+  hud.setLabel(''); hud.showDot(false);
+  cineUI.fade(true, 0);
+  hud.fadeTo(false, 0.3);
+  cineUI.open();
+  cineUI.letterbox(true, 0.01);
+  narrOpen = true; narrGen++;
+  const phone = ensurePhone(g);
+  const S0 = roadStart();
+  const road = arrivalRoad();
+  const gy = heightAt(S0.x, S0.z);
+  const tp = new THREE.Vector3(S0.x, gy, S0.z);
+  g.terrain.prime(tp);
+  (g.forest as unknown as { prewarm?(x: number, z: number, r: number): void } | null)?.prewarm?.(tp.x, tp.z, 160);
+  physics.ensureGround(tp.x, tp.z);
+  g.player.teleport(tp.x + 2, null, tp.z, 0);
+  g.timeScale = 1;
+  g.hour = 19.45;   // late September, the sun just down behind the spruce: grey-blue light, the first rain coming
+  g.weather = { cloud: 0.7, rain: 0.05, fog: 0.2, storm: 0.1 };
+  const tw = (g as unknown as { targetWeather?: { cloud: number; rain: number; fog: number; storm: number } }).targetWeather;
+  if (tw) Object.assign(tw, { cloud: 0.8, rain: 0.12, fog: 0.26, storm: 0.15 });
+  if (v) {
+    v.spawn(S0.x, S0.z, S0.heading);
+    physics.ensureGround(S0.x, S0.z);
+    v.running = false;
+    v.headlights = false;
+    v.occupied = false;
+    willOnSeat(v);
+    driverIn(v);
+  }
+  for (let i = 0; i < 4; i++) await d.sleep(0.05);
+
+  const cam = new CineCam(g);
+  let skipped = false, hold = 0, hintT = 4;
+  let fill = 0;
+  const flashCol = g.flashlight.color.clone();
+  const onFrame = (dt: number) => {
+    const held = input.held('Space') || input.held('Escape');
+    hold = held ? hold + dt : Math.max(0, hold - dt * 2);
+    if (held || input.pressed('KeyE') || input.pressed('Mouse0')) hintT = 3;
+    hintT -= dt;
+    cineUI.skip(skipped ? null : hold > 0 || hintT > 0 ? Math.min(1, hold / 0.9) : null);
+    if (!skipped && hold >= 0.9) skipped = true;
+    tickDriver(dt);
+    if (v) g.player.pos.copy(v.root.position);
+  };
+  const late = () => {
+    // dusk under rain cloud: cold, a little desaturated; the cab gets a faint warm fill for the close shots
+    const gr = g.R.grade;
+    gr.warm -= 0.12; gr.saturation *= 0.9;
+    if (fill > 0) { g.flashlight.intensity = fill; g.flashlight.color.setRGB(1, 0.8, 0.55); }
+  };
+  g.updaters.push(onFrame);
+  g.lateUpdaters.push(late);
+  const skipP = new Promise<void>((r) => { void d.until(() => skipped).then(r); });
+  const beat = async (p: Promise<unknown>) => { if (!skipped) await Promise.race([p, skipP]); return !skipped; };
+  const from = Number(new URLSearchParams(location.search).get('cine') ?? 0) || 0;
+  const mark = (shot: number) => { (globalThis as unknown as { __cine?: { shot: number } }).__cine = { shot }; g.events.emit('opening_shot', shot); };
+  const at = (n: number) => { const ok = !skipped && n >= from; if (ok) mark(n); return ok; };
+  const say = (i: number) => {
+    if (skipped) return;
+    const text = ROAD_LINES[i];
+    cineUI.subtitle(text, i === 0 ? 'Pépère Ray' : '', Math.max(4, text.split(/\s+/).length * 0.42 + 1.6));
+    narrate(text);
+    g.events.emit('cine_voice', { who: 'ray', text, mood: 'letter' });
+  };
+  const music = (c: string, fade = 2) => {
+    try { cineHooks.music?.(c, fade); } catch (e) { console.warn('[cine] music', e); }
+    g.events.emit('music_cue', { cue: c, fade });
+  };
+  const V3 = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+  music('opening', 0.5);
+
+  // 1. black: rain on a roof you can't see yet, the card, the first words
+  if (from <= 1) {
+    cineUI.subtitle('Fin septembre · Late September', '', 2.4);
+    await beat(d.sleep(2.6));
+    say(0);
+  }
+
+  // 2. DOWN THROUGH THE RAIN: high over the road's cut through the spruce, looking down it into the dark; the camera
+  //    sinks along the cut to the truck pulled over at the road's end, and comes round to its windshield
+  if (at(2)) {
+    const F = new THREE.Vector3(Math.sin(S0.heading), 0, Math.cos(S0.heading));
+    const R = new THREE.Vector3(F.z, 0, -F.x);
+    const P = (f: number, r: number, up: number) => {
+      // along the road itself where it bends (so the camera stays in the cut, not in the crowns)
+      const a = road ? alongArrival(road, Math.max(0, f + 6)) : null;
+      const x = a ? a.p.x + R.x * r : S0.x + F.x * f + R.x * r, z = a ? a.p.z + R.z * r : S0.z + F.z * f + R.z * r;
+      return V3(x, heightAt(x, z) + up, z);
+    };
+    const T = (f: number, up: number) => P(f, 0, up);
+    const pts = [P(10, 0, 44), P(22, 0.4, 20), P(12, 0.8, 5.5), P(5.5, 1.3, 2.0), P(4.6, 1.2, 1.75)];
+    const looks = [T(140, 4), T(60, 0), T(0, 1.2), T(-6, 1.45), T(-6.2, 1.5)];
+    const fl = flight(pts, looks, easeInOut);
+    cineUI.fade(false, 2.4);
+    void d.sleep(2.6).then(() => { if (!skipped) cineUI.title('BUSHED', 'Rang 4 · fin septembre', 5.6); });
+    void d.sleep(7.6).then(() => say(1));
+    await beat(cam.play((c, k, t, dt) => { fl(c, k, t, dt); c.focus = c.pos.distanceTo(c.look); c.mm = 24 + 16 * smooth(k); }, 13, { lens: { mm: 24, fstop: 4 }, handheld: 0.3 }));
+  } else cineUI.fade(false, 0.6);
+
+  // 3. THE CAB: past your shoulder to the dash and the rain on the glass; the will beside you; the phone lights up
+  if (at(3) && v) {
+    const cab = cabOf(v);
+    v.root.updateMatrixWorld(true);
+    const eyeW = v.eye ? v.eye(new THREE.Vector3()) : v.root.position.clone().add(V3(0, 1.6, 0));
+    const eye = cab.worldToLocal(eyeW.clone());
+    const wl = willLocal(v);
+    const mount = (v as unknown as { mounts?: Record<string, THREE.Object3D> }).mounts?.phone;
+    const pm = mount ? cab.worldToLocal(mount.getWorldPosition(new THREE.Vector3())) : V3(eye.x - 0.3, eye.y - 0.28, eye.z + 0.62);
+    fill = 12;
+    say(2);
+    dockIn(g as never, phone);
+    phone.open('maps');
+    const p0 = V3(-eye.x * 0.78, eye.y - 0.04, eye.z + 0.02), p1 = V3(-eye.x * 0.7, eye.y - 0.07, eye.z + 0.1);
+    await beat(cam.play(mounted(cab, p0, p1, V3(eye.x * 0.75, eye.y - 0.14, eye.z + 0.85), V3(pm.x, pm.y + 0.02, pm.z), easeInOut), 5.6, { lens: { mm: 24, focus: 0.9, fstop: 2.4 }, handheld: 0.3 }));
+    if (!skipped) {
+      mark(4);
+      fill = 18;
+      setDriverVisible(false);
+      say(3);
+      await beat(cam.play(mounted(cab, V3(wl.x + 0.02, wl.y + 0.48, wl.z - 0.14), V3(wl.x + 0.01, wl.y + 0.36, wl.z - 0.08), V3(wl.x, wl.y, wl.z), V3(wl.x, wl.y, wl.z + 0.01), easeInOut), 4.6, { lens: { mm: 45, focus: 0.38, fstop: 1.8 }, handheld: 0.25 }));
+    }
+    if (!skipped) {
+      mark(5);
+      fill = 5;
+      setDriverVisible(false);
+      dockIn(g as never, phone);
+      phone.open('maps');
+      const look = V3(pm.x, pm.y, pm.z);
+      const c0 = V3(eye.x - 0.05, eye.y - 0.05, eye.z + 0.05), c1 = V3(pm.x + (eye.x - pm.x) * 0.45, pm.y + (eye.y - pm.y) * 0.45, pm.z + (eye.z - pm.z) * 0.45);
+      void d.sleep(1.1).then(() => { if (!skipped) phone.wake('Boogle Maps', 'Signal: 1 bar. Ready to roll!'); });
+      await beat(cam.play(mounted(cab, c0, c1, look, look, easeInOut), 4.4, { lens: { mm: 50, focus: 0.45, fstop: 1.6 }, handheld: 0.18 }));
+    }
+    setDriverVisible(true);
+  }
+  fill = 0;
+  g.flashlight.color.copy(flashCol);
+
+  // ---- the hand-back (natural or skipped): you in the seat, engine off, the phone on the dash
+  const wasSkipped = skipped;
+  hushNarration(wasSkipped ? 0.2 : 0.6);
+  cineUI.close();
+  cineUI.skip(null);
+  if (wasSkipped) { cineUI.fade(true, 0.35); await new Promise((r) => setTimeout(r, 400)); }
+  g.updaters.splice(g.updaters.indexOf(onFrame), 1);
+  g.lateUpdaters.splice(g.lateUpdaters.indexOf(late), 1);
+  removeDriver();
+  if (v) {
+    if (wasSkipped) { v.spawn(S0.x, S0.z, S0.heading); physics.ensureGround(S0.x, S0.z); }
+    v.running = false;
+    v.headlights = false;
+    seatPlayer(g, v);
+    dockIn(g as never, phone);
+  } else {
+    g.player.teleport(tp.x + 2, null, tp.z, 0);
+    g.player.enabled = true;
+    g.mode = 'walk';
+  }
+  phone.open('maps');
+  phone.wake('Boogle Maps', 'Bonjour! Ready to roll?');
+  mark(9);
+  if (wasSkipped) {
+    cam.stop();
+    cineUI.letterbox(false, 0.01);
+    cineUI.fade(false, 1.4);
+    music('arrive', 1);
+  } else {
+    cineUI.letterbox(false, 1.2);
+    await cam.release(1.2);
+  }
+  g.timeScale = 1;
 }

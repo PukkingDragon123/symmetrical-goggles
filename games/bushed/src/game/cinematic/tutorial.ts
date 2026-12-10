@@ -1,4 +1,6 @@
-// Boogle Maps' driving lesson: Boog, from the phone on the dash, teaches you the truck on the way out of Grosnez.
+// Boogle Maps' driving lesson: Boog, from the phone on the dash, teaches you the truck.
+// r13-opening: roadLesson (the end of this file) is the lesson now: at the far end of the logging road in, no town.
+// The round-12 drivingLesson below (out of Grosnez to Pruneau's) is kept for when the town comes back.
 // Every step waits for you to really do it, read off the vehicle (truck.running / .phys.gear / .phys.handbrake /
 // .headlights / .speed and truck.events 'ignition' and 'gear'), with a reminder now and then if you don't:
 //   the key -> the lever into D -> gas down Main Street -> brake at the stop sign -> the handbrake while you wait ->
@@ -15,7 +17,7 @@ import { MX } from '../../places/town';
 import type { Phone } from '../../phone';
 import type { BoogPose } from '../../phone/boog';
 import { vehicleOf, storePark } from './opening';
-import { roadPath, type P2 } from './pilot';
+import { roadPath, arrivalRoad, type P2 } from './pilot'; // r13-opening: arrivalRoad
 import { env } from './scene'; // r13-opening
 
 interface Veh {
@@ -231,3 +233,105 @@ function storeTarget(g: Game): THREE.Vector3 {
   return new THREE.Vector3(p.x, heightAt(p.x, p.z) + 1.2, p.z);
 }
 
+
+// ================================================================================================ r13-opening
+/** the route down the logging road to his cabin, from where the truck is (read from layout.ts: the map moves) */
+export function routeToCabin(from: P2): P2[] {
+  const r = arrivalRoad();
+  if (!r) return [from, { x: SPOTS.cabin.x, z: SPOTS.cabin.z }];
+  // join the road at its nearest point ahead of you
+  let best = 0, bd = 1e18;
+  r.pts.forEach((p, i) => { const d = (p.x - from.x) ** 2 + (p.z - from.z) ** 2; if (d < bd) { bd = d; best = i; } });
+  const rest = r.pts.slice(Math.min(best + 1, r.pts.length - 1));
+  const pts: P2[] = [from];
+  for (let i = 0; i < rest.length; i++) {
+    const p = rest[i], q = pts[pts.length - 1];
+    if (Math.hypot(p.x - q.x, p.z - q.z) > 7 || i === rest.length - 1) pts.push({ x: p.x, z: p.z });
+  }
+  return pts;
+}
+
+/**
+ * Boog's lesson at the end of the logging road, short: the key, the lever, the lights (it's dark under the trees
+ * already), the gas. Resolves when you're rolling down the road with your lights on; the drive itself (the radio,
+ * the rain, the dark, what's on the road) is the prologue's first beat (stories/prologue.ts).
+ */
+export async function roadLesson(g: Game, d: Director, phone: Phone): Promise<void> {
+  const v = vehicleOf(g) as unknown as Veh | null;
+  if (!v) return;
+  const KICK2 = 'Boogle Maps · Rang 4';
+  const maps = phone.apps.maps;
+  phone.pinned = true;
+  let gearEv = '', ignEv = false;
+  const offs: (() => void)[] = [];
+  const offA = v.events?.on?.('gear', (e) => { gearEv = e?.gear ?? gearEv; });
+  const offB = v.events?.on?.('ignition', (e) => { if (e?.on) ignEv = true; });
+  if (typeof offA === 'function') offs.push(offA);
+  if (typeof offB === 'function') offs.push(offB);
+  const gear = (): string => v.phys?.gear ?? (gearEv || (v.speed < -0.3 ? 'R' : v.speed > 0.3 ? 'D' : 'P'));
+  const inCab = () => g.mode === 'drive' && v.occupied !== false;
+  const say = (text: string, pose: BoogPose = 'talk') => maps.say(text, { pose });
+  const lesson = { t: 0 };
+  const tick = (dt: number) => { lesson.t += dt; };
+  g.updaters.push(tick);
+  let cur: [string, string] | null = null;
+  const obj = (id: string, text: string) => {
+    cur = [id, text];
+    (globalThis as unknown as { __tut?: { step: string } }).__tut = { step: id };
+    setObjective({ id, kicker: KICK2, text, target: null });
+  };
+  const step = async (cond: () => boolean, nags: string[], every = 14): Promise<void> => {
+    let n = 0, next = lesson.t + every, out = false;
+    await d.until(() => {
+      if (!inCab()) {
+        if (!out) { out = true; void say('Hey! Come back! It\'s getting dark, friend. The truck is the safe part.', 'wipe'); setObjective({ id: 'tut:back', kicker: KICK2, text: 'Get back in the truck', target: v.root, reach: 3 }); }
+        return false;
+      }
+      if (out) { out = false; next = lesson.t + 4; if (cur) obj(...cur); }
+      if (cond()) return true;
+      if (lesson.t > next && nags.length) { void say(nags[n % nags.length], 'point'); n++; next = lesson.t + every; }
+      return false;
+    });
+  };
+  g.timeScale = 1;
+  const start = { x: v.root.position.x, z: v.root.position.z };
+  void maps.setRoute(routeToCabin(start), { name: 'Lot 14 · Rang 4', arrive: 14 });
+
+  await d.sleep(1.0);
+  await say('Bonjour, friend! It\'s me, Boog, from Boogle Maps. I live in your phone. One bar of signal. Cozy.', 'cheer');
+  await d.sleep(0.4);
+  // 1. the key
+  if (!v.running) {
+    obj('tut:key', 'Turn the key to start the engine  (click the key · R)');
+    void say('The key first. Turn it and the truck wakes up. Like me in the morning, but louder.', 'point');
+    await step(() => v.running || ignEv, [
+      'The key is by your right knee. Click it. Or press R. Hold it a second: old trucks like to think first.',
+    ]);
+    completeObjective();
+  }
+  // 2. the lights: under the trees it's night already
+  if (!v.headlights) {
+    obj('tut:lights', 'Headlights on  (H · or the light knob)');
+    void say('Lights, friend: press H. It gets dark fast under the trees. Faster than it should.', 'point');
+    await step(() => v.headlights, ['Headlights: H. Or the knob left of the wheel. So the deer can see you coming. And the other things.'], 12);
+    completeObjective();
+  }
+  // 3. the lever
+  obj('tut:gear', 'Put it in Drive: the lever to D  (drag or scroll the lever · or just W)');
+  void say('Now the lever, down to D. D is for Drive. Also for Delicious.', 'point');
+  await step(() => ['D', '2', '1'].includes(gear()) || v.speed > 1, [
+    'The gear lever is behind the wheel. Drag it, or scroll on it, down to D. Or press W. The truck is clever.',
+  ]);
+  completeObjective();
+  // 4. the gas, down the road
+  obj('tut:gas', 'Down the road to his cabin  (W gas · A / D steer · S brake)');
+  void say('Gas, gently, with W. Steer with A and D, brake with S. Follow the mustard line. It\'s the only road there is.', 'point');
+  await step(() => v.speed > 2.2 && Math.hypot(v.root.position.x - start.x, v.root.position.z - start.z) > 5, [
+    'Hold W to go. Just a little. The road isn\'t going anywhere. Neither am I.',
+  ]);
+  completeObjective();
+  g.updaters.splice(g.updaters.indexOf(tick), 1);
+  for (const f of offs) f();
+  phone.pinned = false;
+  g.flags.add('driving_lesson');
+}

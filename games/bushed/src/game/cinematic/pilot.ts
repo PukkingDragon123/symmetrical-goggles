@@ -3,7 +3,7 @@
 // the vehicle's own update(dt, input), so the real physics (suspension, wheel spin, dust, tyre marks, engine pitch)
 // all play: nothing is faked. If the vehicle brings its own autopilot later, Pilot steps aside for it.
 import * as THREE from 'three';
-import { ROADS } from '../../world/layout';
+import { ROADS, SPOTS } from '../../world/layout';
 
 export interface DriveInput { throttle: number; brake: number; steer: number; handbrake: boolean }
 /** what the cinematics need from a vehicle (the Jeep's API; the logging truck keeps it) */
@@ -54,6 +54,64 @@ export function roadLength(id: string): number {
   let L = 0;
   for (let i = 1; i < road.pts.length; i++) L += Math.hypot(road.pts[i].x - road.pts[i - 1].x, road.pts[i].z - road.pts[i - 1].z);
   return L;
+}
+
+/** r13-opening: the one dirt road in, to his cabin. Read from layout.ts every time (the map moves): the road called
+ *  'cabin_road' if there is one, else the widest road with an end nearest the cabin. `pts` run from the far end to the
+ *  cabin; `reverse` says whether that is backwards along the road's own t (for the truck's autopilot) */
+export interface ArrivalRoad { id: string; pts: P2[]; length: number; reverse: boolean; start: P2; heading: number }
+export function arrivalRoad(): ArrivalRoad | null {
+  const c = SPOTS.cabin;
+  const dist = (p: P2) => Math.hypot(p.x - c.x, p.z - c.z);
+  let road = ROADS.find((r) => r.id === 'cabin_road' && r.pts.length > 1) ?? null;
+  if (!road) {
+    let best = 1e9;
+    for (const r of ROADS) {
+      if (r.pts.length < 2 || r.w < 2) continue;
+      const d = Math.min(dist(r.pts[0]), dist(r.pts[r.pts.length - 1]));
+      if (d < best) { best = d; road = r; }
+    }
+  }
+  if (!road) return null;
+  const reverse = dist(road.pts[0]) < dist(road.pts[road.pts.length - 1]);
+  const pts: P2[] = road.pts.map((p) => ({ x: p.x, z: p.z }));
+  if (reverse) pts.reverse();
+  const length = roadLength(road.id);
+  // the start: a few metres in from the far end, facing down the road
+  const a = pts[0], b = pts[Math.min(pts.length - 1, 1)];
+  const l = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+  const k = Math.min(0.6, 6 / l);
+  const start = { x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k };
+  return { id: road.id, pts, length, reverse, start, heading: Math.atan2(b.x - a.x, b.z - a.z) };
+}
+/** r13-opening: a point `m` metres along the arrival road from its far end (toward the cabin), and the way it runs there */
+export function alongArrival(r: ArrivalRoad, m: number): { p: P2; dir: P2 } {
+  let left = Math.max(0, m);
+  for (let i = 1; i < r.pts.length; i++) {
+    const a = r.pts[i - 1], b = r.pts[i];
+    const l = Math.hypot(b.x - a.x, b.z - a.z);
+    if (left <= l || i === r.pts.length - 1) {
+      const f = l > 1e-6 ? Math.min(1, left / l) : 0;
+      return { p: { x: a.x + (b.x - a.x) * f, z: a.z + (b.z - a.z) * f }, dir: { x: (b.x - a.x) / (l || 1), z: (b.z - a.z) / (l || 1) } };
+    }
+    left -= l;
+  }
+  const e = r.pts[r.pts.length - 1];
+  return { p: { x: e.x, z: e.z }, dir: { x: 0, z: 1 } };
+}
+/** r13-opening: how far along the arrival road (from its far end) a point is, by its nearest point on the road */
+export function arrivalProgress(r: ArrivalRoad, x: number, z: number): number {
+  let best = 1e18, at = 0, run = 0;
+  for (let i = 1; i < r.pts.length; i++) {
+    const a = r.pts[i - 1], b = r.pts[i];
+    const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1;
+    const f = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / l2));
+    const px = a.x + dx * f, pz = a.z + dz * f, d = (x - px) ** 2 + (z - pz) ** 2;
+    const l = Math.sqrt(l2);
+    if (d < best) { best = d; at = run + f * l; }
+    run += l;
+  }
+  return at;
 }
 
 const _l = new THREE.Vector3();

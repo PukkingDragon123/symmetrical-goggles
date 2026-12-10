@@ -21,7 +21,8 @@
 //    grid (normals renormalised), so lighting steps texel by texel with the colour. A texture whose image is shared
 //    (glTF clones, Source objects) is painted once. GPU memory drops a lot (1-2k scans become 64-512 px).
 //    Opt-outs: text and print (posters, signs, labels, packaging, papers, the Book, the notebook, screens, dials,
-//    decals: by name, see TEXT below), unlit / transparent materials (glass, flames, FX, UI), canvas textures marked
+//    decals: by name, see TEXT below; and any canvas a 2D context drew text into: every font is a pixel font, its
+//    glyphs stay crisp), unlit / transparent materials (glass, flames, FX, UI), canvas textures marked
 //    userData.keepSmooth (lettering), anything marked userData.noPaint (or noPaint(tex)). A canvas texture redrawn
 //    more than twice after painting is treated as live (a screen, a page being written) and put back unpainted.
 // 2. Painted light (patchLight, on every MeshStandard / Physical / Lambert material the matte pass sees, the
@@ -123,6 +124,28 @@ const TEXT = /poster|print|sign|label|plaque|\bnotes?\b|_notes|paper|\bpack\b|^p
 /** heads, skin, hands and people: kept finer, no clustering */
 const FACE = /human|\bhead\b|\bface\b|skin|npc|fp-body|portrait|hair|beard|\beyes?\b|teeth|tongue|\bhands?\b|\barms?\b/i;
 const PLANT = /foliage|leaf|leaves|grass|fern|gc_(grass|moss|fern|shrub)|needle|flower|weed|reed|moss_card|plant_card|^forest$|groundcover|crown|\bshrubs?\b|\bbush\b|branch|twig/i;
+
+/**
+ * canvases that hold text (r13: every font is a pixel font; its glyphs must stay crisp): any canvas a 2D context drew
+ * text into, or drew such a canvas into, is never painted. Installed at module load (before the game draws).
+ */
+const textCanvases = new WeakSet<object>();
+try {
+  type Ctx2 = { canvas: object; fillText: (...a: unknown[]) => void; strokeText: (...a: unknown[]) => void; drawImage: (...a: unknown[]) => void };
+  const protos: Ctx2[] = [];
+  if (typeof CanvasRenderingContext2D !== 'undefined') protos.push(CanvasRenderingContext2D.prototype as unknown as Ctx2);
+  if (typeof OffscreenCanvasRenderingContext2D !== 'undefined') protos.push(OffscreenCanvasRenderingContext2D.prototype as unknown as Ctx2);
+  for (const P of protos) {
+    for (const k of ['fillText', 'strokeText'] as const) {
+      const f = P[k];
+      P[k] = function (this: Ctx2, ...a: unknown[]) { textCanvases.add(this.canvas); return f.apply(this, a); };
+    }
+    const di = P.drawImage;
+    P.drawImage = function (this: Ctx2, ...a: unknown[]) { if (a[0] && textCanvases.has(a[0] as object)) textCanvases.add(this.canvas); return di.apply(this, a); };
+  }
+} catch { /* no 2D canvas (workers, tests) */ }
+/** does this texture show text (drawn into a canvas) */
+const hasText = (t: THREE.Texture): boolean => !!t.image && typeof t.image === 'object' && textCanvases.has(t.image as object);
 
 // ------------------------------------------------------------------------------------------------ state
 interface Plan { w: number; h: number; kind: PaintKind }
@@ -292,8 +315,12 @@ function paintable(t: THREE.Texture | null | undefined): t is THREE.Texture {
   const tt = t as THREE.Texture & { isRenderTargetTexture?: boolean; isCompressedTexture?: boolean; isDepthTexture?: boolean; isData3DTexture?: boolean; isDataArrayTexture?: boolean; isVideoTexture?: boolean; isCubeTexture?: boolean };
   if (tt.isRenderTargetTexture || tt.isCompressedTexture || tt.isDepthTexture || tt.isData3DTexture || tt.isDataArrayTexture || tt.isVideoTexture || tt.isCubeTexture) return false;
   if (t.userData.noPaint || t.userData.keepNearest || t.userData.painted) return false;
+  // a DataTexture's bytes belong to the code that made it (the creatures' hand-painted pages are written in place by
+  // their worker after creation): never swapped out from under it
+  if ((t as THREE.DataTexture).isDataTexture) return false;
   if (typeof HTMLVideoElement !== 'undefined' && t.image instanceof HTMLVideoElement) return false;
   if (t.userData.keepSmooth && (isCanvas(t.image) || (t as THREE.CanvasTexture).isCanvasTexture)) return false; // lettering
+  if (hasText(t)) return false; // r13: pixel-font text stays crisp
   return !skipped.has(t.source);
 }
 
@@ -308,13 +335,17 @@ function enqueue(tex: THREE.Texture, job: Omit<Job, 'tex'>): void {
  * on (its triangles give the texel density); view: a first-person viewmodel material.
  */
 export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = false): void {
-  if (!TEX_ON || !LIT(m) || m.userData.noPaint) return;
+  if (!LIT(m)) return;
   const r = m as unknown as Record<string, THREE.Texture | null | undefined>;
-  for (const k of ['map', ...OTHER_MAPS]) { const t = r[k]; if (t && t.isTexture) { adopt(t); use(t); } }
   const map = r.map;
-  // text, print, screens; blended see-through things (glass, decals with soft alpha)
+  // text, print, screens (patchLight leaves their light smooth: no dithered band edges across the glyphs)
+  const text = textOf(m, owner, map ?? null) || (!!map && map.isTexture && hasText(map));
+  if (text) m.userData.paintText = true;
+  if (!TEX_ON || m.userData.noPaint) return;
+  for (const k of ['map', ...OTHER_MAPS]) { const t = r[k]; if (t && t.isTexture) { adopt(t); use(t); } }
+  // blended see-through things (glass, decals with soft alpha)
   const blended = m.transparent && m.opacity < 0.98;
-  if (blended || textOf(m, owner, map ?? null)) {
+  if (blended || text) {
     for (const k of ['map', ...OTHER_MAPS]) { const t = r[k]; if (t && t.isTexture) skipped.add(t.source); }
     stats.skippedText++;
     return;
@@ -454,9 +485,10 @@ void main() {
   // relief: convex +, concave -
   float cav;
   if (uHasN > 0.5) {
-    float dx = N(p + ivec2(1, 0)).x - N(p - ivec2(1, 0)).x;
-    float dy = N(p - ivec2(0, 1)).y - N(p + ivec2(0, 1)).y;
-    cav = (dx + uNy * dy) * 1.6;
+    // over five texels: the forms (a log's round, a board's edge), not the grain
+    float dx = (N(p + ivec2(1, 0)).x - N(p - ivec2(1, 0)).x) * 0.6 + (N(p + ivec2(2, 0)).x - N(p - ivec2(2, 0)).x) * 0.4;
+    float dy = (N(p - ivec2(0, 1)).y - N(p + ivec2(0, 1)).y) * 0.6 + (N(p - ivec2(0, 2)).y - N(p + ivec2(0, 2)).y) * 0.4;
+    cav = (dx + uNy * dy) * 1.5;
   } else {
     float m = 0.0;
     for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) m += Y(C(p + ivec2(i, j)).rgb);
@@ -492,7 +524,7 @@ void main() {
   float st = 0.0;
   if (uAlpha < 0.5) {
     float cav = (s.a - 0.5) * 4.0 * uEdge;
-    st = cav > 0.55 ? 1.0 : cav < -1.4 ? -2.0 : cav < -0.5 ? -1.0 : 0.0;
+    st = cav > 0.7 ? 1.0 : cav < -1.6 ? -2.0 : cav < -0.65 ? -1.0 : 0.0;
   }
   const vec2 WARM = vec2(0.259, 0.966), COOL = vec2(-0.087, -0.996);
   if (st > 0.0) { P.x += 0.075 * st; P.yz += WARM * 0.012 * st; }
@@ -684,6 +716,32 @@ function watchLive(t: THREE.Texture, original: HTMLCanvasElement | OffscreenCanv
 
 function ready(j: Job): boolean { return !!imageOf(j.tex); }
 
+/**
+ * a pixel artist's clean-up: an orphan texel (no texel of its colour among its 8 neighbours) takes the colour most of
+ * them share (at least 3), so the palette's quantisation leaves clusters and lines, not salt-and-pepper
+ */
+function despeckle(px: Uint8Array, w: number, h: number, wrap: boolean): void {
+  const src = new Uint32Array(px.buffer.slice(px.byteOffset, px.byteOffset + w * h * 4));
+  const dst = new Uint32Array(px.buffer, px.byteOffset, w * h);
+  const nb = new Uint32Array(8);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const c = src[y * w + x];
+    let n = 0, same = false;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      let xx = x + dx, yy = y + dy;
+      if (wrap) { xx = (xx + w) % w; yy = (yy + h) % h; } else if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue;
+      const v = src[yy * w + xx];
+      if (v === c) { same = true; break; }
+      nb[n++] = v;
+    }
+    if (same || n < 5) continue;
+    let best = c, bc = 2;
+    for (let i = 0; i < n; i++) { let k = 0; for (let j = 0; j < n; j++) if (nb[j] === nb[i]) k++; if (k > bc) { bc = k; best = nb[i]; } }
+    dst[y * w + x] = best;
+  }
+}
+
 /** paint one colour / data job (sync); returns the texels written */
 function runJob(P: Painter, j: Job): number {
   const t = j.tex;
@@ -735,6 +793,7 @@ function runJob(P: Painter, j: Job): number {
     const rt3 = P.rt(w, h);
     P.draw(P.mMap, rt3);
     out = P.read(rt3);
+    if (!j.alpha && j.kind !== 'face') despeckle(out, w, h, rep);
     rt2.dispose(); rt3.dispose();
     stats.painted++;
   }
@@ -777,6 +836,7 @@ export function paintFlush(budgetMs = 8): void {
       if (!ready(j)) { i++; continue; }
       queue.splice(i, 1);
       if (j.tex.userData.painted || j.tex.userData.noPaint) continue;
+      if (hasText(j.tex)) { skipped.add(j.tex.source); stats.skippedText++; continue; } // text drawn after it was queued
       try { runJob(painter, j); } catch (e) { console.warn('[paint] failed', j.tex.name, e); skipped.add(j.tex.source); }
       if (performance.now() - t0 > budgetMs) break;
     }
@@ -907,7 +967,7 @@ const lightDone = new WeakSet<THREE.Material>();
  * terrain, the trees and anything already patched; leaves shader, unlit and see-through materials alone.
  */
 export function patchLight(m: THREE.Material): void {
-  if (!paint.on || lightDone.has(m) || !LIT(m) || (m as THREE.ShaderMaterial).isShaderMaterial) return;
+  if (!paint.on || lightDone.has(m) || !LIT(m) || (m as THREE.ShaderMaterial).isShaderMaterial || m.userData.paintText) return;
   lightDone.add(m);
   const physical = !!(m as THREE.MeshStandardMaterial).isMeshStandardMaterial;
   const prev = m.onBeforeCompile;
