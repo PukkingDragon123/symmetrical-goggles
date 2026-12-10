@@ -328,6 +328,41 @@ export const cue = {
     s.connect(f).connect(g).connect(dst); s.start(t, Math.random()); s.stop(t + 0.55);
   },
 
+  /** r13-opening: CB radio static: a squelch tail and a bed of band-limited hiss with crackle under a voice. Returns a
+   *  handle (set the bed's level, stop it); `key` adds the squelch chirp of a mic keying up */
+  static(pos?: THREE.Vector3 | null, vol = 0.5, key = true): Handle {
+    const c = ctx();
+    if (!c) return { set: () => {}, stop: () => {} };
+    const t = c.currentTime + 0.01;
+    const dst = out(c, pos, 1.2, 1, 0.05);
+    if (key) { burst(c, dst, t, 0.22, 0.32 * vol, 'bandpass', 1900, 0.8); thump(c, dst, t, 1250, 1150, 0.06, 0.05 * vol); }
+    const s = c.createBufferSource(); s.buffer = noise(c); s.loop = true;
+    const hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 420;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3100;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.05 * vol, t + 0.3);
+    s.connect(hp).connect(lp).connect(g).connect(dst); s.start(t, Math.random() * 2);
+    // crackle: little pops at random
+    let alive = true;
+    const pop = () => {
+      if (!alive) return;
+      const cc = ctx(); if (!cc) return;
+      burst(cc, dst, cc.currentTime + 0.005, 0.01 + Math.random() * 0.03, (0.04 + Math.random() * 0.1) * vol, 'highpass', 2500, 0.7);
+      setTimeout(pop, 60 + Math.random() * 420);
+    };
+    setTimeout(pop, 200);
+    return {
+      set: (v, fade = 0.3) => { const cc = ctx(); if (cc) g.gain.setTargetAtTime(Math.max(0.0001, 0.05 * v * vol), cc.currentTime, Math.max(0.01, fade / 3)); },
+      stop: (fade = 0.25) => {
+        alive = false;
+        const cc = ctx(); if (!cc) return;
+        const t1 = cc.currentTime;
+        if (key) burst(cc, dst, t1, 0.16, 0.22 * vol, 'bandpass', 2300, 0.9);
+        g.gain.setTargetAtTime(0.0001, t1, Math.max(0.01, fade / 3));
+        s.stop(t1 + fade + 0.3);
+      },
+    };
+  },
+
   /** the world goes quiet (the ambience bus ducks to `to` over secs): the silence before something */
   duck(to = 0.15, secs = 1.2): void {
     const c = ctx(), a = audio.buses.amb;

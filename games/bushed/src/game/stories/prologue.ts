@@ -1,9 +1,10 @@
-// r13-opening: THE FIRST NIGHT. From the moment Boog's driving lesson parks you at Pruneau's (dusk going to night on
-// the highway, the first rain on the windshield) to Pépère's bunk. Most of it is played; short cutscenes (cinematic/
-// scene.ts) punctuate it. Each beat sets the objective (src/ui/objectives.ts) and something to DO:
+// r13-opening: THE FIRST NIGHT. From the moment Boog's lesson gets you rolling at the far end of the logging road (no
+// town now: dusk under rain cloud, the first rain on the windshield) to Pépère's bunk. Most of it is played; short
+// cutscenes (cinematic/scene.ts) punctuate it. Each beat sets the objective (src/ui/objectives.ts) and something to DO:
 //
-//   shop      Gérard locking up Pruneau's in the rain: a can of gas in your truck bed, his standing order, a warning
-//   road      up the Rang 4 road in the dark; Boog loses the signal (and sees something on the road)
+//   road      down the logging road into the dark: Gérard on the CB (a storm, a can of gas in your truck bed, Ray never
+//             went out after dark); the rain comes in; Boog loses the signal, and something stands at the edge of the
+//             headlights a long way down the road, gone in the next flash
 //   arrive    cutscene: engine off, the headlights die, rain on the roof, black; lightning shows the cabin; the flashlight
 //   key       the door is locked: his spare key under the wash tub by the steps
 //   door      the door opens on black
@@ -21,14 +22,13 @@
 //   bed       his bunk (a last shot from the pillow); sleep hands over to Chapter One (arc.ts: intro_done, ch:0)
 //
 //   import { runPrologue } from './stories/prologue';
-//   await playOpening(game, d); await drivingLesson(...); await runPrologue(game, d);   // flow.ts runIntro
+//   await playOpening(game, d); await roadLesson(...); await runPrologue(game, d);   // flow.ts runIntro
 import * as THREE from 'three';
 import type { Game } from '../game';
 import type { Director } from '../director';
 import { SPOTS, heightAt } from '../../world/layout';
 import { registerInteractable, unregisterInteractable, type InteractCtx } from '../interact';
 import { paintPaper, paperMesh, type Block } from '../../ui/paper';
-import { NPCS, npcTalkHooks, type Npc } from '../npcs';
 import { ITEMS } from '../items';
 import { installObjectives, setObjective, completeObjective, tickObjective } from '../../ui/objectives';
 import { floatText } from '../../ui/float';
@@ -40,17 +40,13 @@ import { cue, type Heart, type Handle } from '../cinematic/sfx';
 import { cineUI } from '../cinematic/overlay';
 import { still, mounted, easeIn, easeInOut, type ShotFn } from '../cinematic/camera';
 import { ensurePhone, vehicleOf } from '../cinematic/opening';
-import { roadPath, roadLength } from '../cinematic/pilot';
+import { arrivalRoad, alongArrival, arrivalProgress } from '../cinematic/pilot';
+import { routeToCabin } from '../cinematic/tutorial';
+import { cb } from '../cinematic/cb';
 import { cabinPt, cabinGround, cabinDir, washTub, tableForTwo, Prints, Actor, fuelCan, powerRig, pourTarget, strike, type PowerRig } from '../cinematic/staging';
 
 const anchorObj = (game: Game, place: 'cabin' | 'store', name: string): THREE.Object3D | null => (game[place]?.anchors?.[name] as THREE.Object3D | undefined) ?? null;
 /** a person's head, for the objective pin */
-const headOf = (id: string, out: THREE.Vector3): THREE.Vector3 | null => {
-  const n = NPCS.get(id);
-  if (!n || n.hidden) return null;
-  out.copy(n.model.root.position); out.y += 1.75;
-  return out;
-};
 
 /** Pépère's standing order at Pruneau's: what the first supper is made of (only what this build sells) */
 export const STANDING_ORDER: [string, number][] = [['flour', 1], ['baking_powder', 1], ['lard', 1], ['salt', 1], ['bacon', 1], ['eggs', 1], ['beans', 2], ['coffee', 1], ['potatoes', 1], ['onions', 1]];
@@ -70,12 +66,13 @@ export function giveStandingOrder(g: Game): void {
 }
 
 /** Gérard on the porch, locking up, the first night */
-const GERARD_STORM = [
-  '{wide} Eh. Headlights at this hour, I thought, that\'s trouble or it\'s Ray\'s. ...It\'s the eyebrows. You\'re Ray\'s.',
-  '{close}{sad} I was locking up. Sorry for your loss. He was a pain in my neck for forty years. I\'ll miss it.',
-  '{point} Storm\'s coming in off the lake. It takes the line down up the Rang every time. So.',
-  '{close} I put a can of gas in your truck bed. His generator drinks like a jack on payday. His order\'s in the box beside it.',
-  '{beat}{close} One more thing. Ray never went out after dark. Not once, forty years. Didn\'t say why. ...Go on, before the road washes out.',
+/** r13-opening: Gérard, on the CB in the truck (no town: he's a voice on the radio now). [line, pause after] */
+const GERARD_CB: [string, number][] = [
+  ['...Ray\'s truck, this is Pruneau. Ray\'s truck. ...You on the Rang yet, kid? Come back.', 0.8],
+  ['Sorry for your loss. He was a pain in my neck for forty years. I\'ll miss it.', 0.6],
+  ['Storm\'s coming in off the lake. Takes the line down up the Rang every time. So.', 0.5],
+  ['I put a can of gas in your truck bed. His generator drinks like a jack on payday. His order\'s in the crate.', 0.9],
+  ['One more thing. Ray never went out after dark. Not once, forty years. Didn\'t say why. ...Pruneau, out.', 0.2],
 ];
 
 /** his note, under the second plate */
@@ -148,88 +145,92 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   };
   game.updaters.push(guard);
   // seconds since the last call, on the night's own clock (director polls don't get a dt)
-  let lastClock = 0;
-  const frameDt = (): number => { const dt = Math.max(0, night.clock - lastClock); lastClock = night.clock; return Math.min(dt, 0.25); };
+  let lastClock = 0, frameDtLast = 0;
+  const frameDt = (): number => { const dt = Math.max(0, night.clock - lastClock); lastClock = night.clock; frameDtLast = Math.min(dt, 0.25); return frameDtLast; };
   // no hound on the first night (critters gate it on first_fire: set at the end)
   game.flags.delete('first_fire');
   game.inv.items.set('flashlight', 0);
   if (game.flashOn) game.flashOn = false;
 
-  // ======================================================================== Pruneau's: Gérard, locking up
-  const gerard = NPCS.get('gerard') ?? null;
-  const storeDoor = anchorObj(game, 'store', 'door');
-  let talked = game.flags.has('met_gerard');
-  const hook = (_g: Game, n: Npc) => {
-    if (n.def.id !== 'gerard' || prologue.beat !== 'shop' || talked) return null;
-    talked = true;
-    return GERARD_STORM;
-  };
-  npcTalkHooks.unshift(hook);
-  if (gerard && storeDoor) {
-    const at = storeDoor.getWorldPosition(new THREE.Vector3());
-    const tp = v?.root.position ?? at;
-    gerard.hidden = false;
-    gerard.override = { at, face: Math.atan2(tp.x - at.x, tp.z - at.z), anim: 'idle' };
-    gerard.snap();
-  }
-  env.rain(game, 0.45, 8); env.wind(game, 0.45);
-  setObjective({
-    id: 'intro:shop', kicker: 'Kettle Lake', text: 'Gérard is locking up Pruneau\'s', reach: 2.2,
-    target: () => headOf('gerard', pin) ?? (storeDoor ? storeDoor.getWorldPosition(pin) : null),
-  });
-  await d.until(() => game.mode === 'walk' || talked);
-  if (!talked) think('Lights still on at Pruneau\'s. Somebody on the porch.', 3.5);
-  // walk up and he speaks first (or press E on him)
-  await d.until(() => {
-    if (talked) return true;
-    if (gerard && game.mode === 'walk' && gerard.model.root.position.distanceTo(game.player.pos) < 4.2 && !talk.closeup?.active) {
-      talked = true;
-      void gerard.converse(GERARD_STORM);
-    }
-    return talked;
-  });
-  await d.sleep(0.5);
-  await d.until(() => !talk.closeup?.active && !(gerard?.busy ?? false));
-  npcTalkHooks.splice(npcTalkHooks.indexOf(hook), 1);
-  game.flags.add('met_gerard');
-  completeObjective();
+  // ======================================================================== the road in: the radio, the rain, the dark
+  // r13-opening (no town): Gérard is a voice on the CB; his can of gas rides in the truck bed, his order in the crate
+  beat('road');
   giveStandingOrder(game);
-  if (gerard) { gerard.override = null; }
   const can = fuelCan(game, v);
   night.refs.can = can;
-  await d.sleep(1.2);
-  think('"Never went out after dark." Funny thing to say about a trapper.', 4.5);
-
-  // ======================================================================== the Rang 4 road, in the dark
-  beat('road');
-  env.rain(game, 0.75, 25); env.wind(game, 0.65);
   const cabinDoor = anchorObj(game, 'cabin', 'door');
   const doorPos = () => (cabinDoor ? cabinDoor.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(SPOTS.cabin.x, heightAt(SPOTS.cabin.x, SPOTS.cabin.z) + 1.5, SPOTS.cabin.z));
-  setObjective({ id: 'intro:road', kicker: 'Lot 14, Rang 4', text: 'Drive up the Rang 4 road to Pépère\'s cabin', target: cabinDoor, reach: 30 });
+  setObjective({ id: 'intro:road', kicker: 'Lot 14, Rang 4', text: 'Drive down the logging road to Pépère\'s cabin', target: cabinDoor, reach: 30 });
   const phone = ensurePhone(game);
   const maps = phone.apps.maps;
   const toCabin = () => Math.hypot(game.player.pos.x - SPOTS.cabin.x, game.player.pos.z - SPOTS.cabin.z);
-  if (v) {
-    const road = roadPath('cabin_road', 0, roadLength('cabin_road'), 8);
-    if (road.length) void maps.setRoute([{ x: v.root.position.x, z: v.root.position.z }, ...road], { name: 'Lot 14 · Rang 4', arrive: 14 });
-  }
-  let roadT = 0, said = 0, nextBolt = 14;
+  const road = arrivalRoad();
+  const far0 = Math.max(60, toCabin());
+  if (v) void maps.setRoute(routeToCabin({ x: v.root.position.x, z: v.root.position.z }), { name: 'Lot 14 · Rang 4', arrive: 14 });
+  /** 0 at the road's far end .. 1 at the cabin */
+  const progress = (): number => {
+    const p = game.player.pos;
+    if (road && road.length > 1) return THREE.MathUtils.clamp(arrivalProgress(road, p.x, p.z) / road.length, 0, 1);
+    return THREE.MathUtils.clamp(1 - (toCabin() - 34) / (far0 - 34), 0, 1);
+  };
+  const hour0 = Math.min(game.hour > 12 ? game.hour : 19.5, 19.9);
+  let roadT = 0, said = 0, nextBolt = 12, rainAt = -1, cbDone = false, cbOn = false;
+  let figure: 'no' | 'up' | 'gone' = 'no', figT = 0, figAt: THREE.Vector3 | null = null;
+  const fig0 = 0.5 + Math.random() * 0.12;
+  // Gérard on the CB, a little way down the road (lines one after another; static between)
+  const cbCall = async () => {
+    cbOn = true;
+    await cb.open(game, v?.root ?? null);
+    for (const [line, gap] of GERARD_CB) {
+      await cb.say(game, 'gerard', 'Gérard · CB', line);
+      await d.sleep(gap);
+    }
+    cb.close(game);
+    cbDone = true;
+  };
   await d.until(() => {
     roadT += frameDt();
-    const far = toCabin();
-    // night comes down on the logging road (the clock follows you up it)
-    const want = 19.95 + 0.4 * THREE.MathUtils.clamp(1 - (far - 34) / 1000, 0, 1);
+    const p = progress();
+    // night comes down on the logging road (the clock follows you down it) and the rain comes in with it
+    const want = hour0 + (20.35 - hour0) * THREE.MathUtils.smoothstep(p, 0, 0.85);
     if (game.hour > 12 && game.hour < want) game.hour = want;
-    if (game.mode === 'drive' && said === 0) { said = 1; void maps.say('Rang 4! It\'s not on my map. ...It\'s on my map now. I drew it. Don\'t look at it too closely.', { pose: 'point' }); }
-    else if (said === 1 && far < 560) { said = 2; void maps.say('The signal is getting thin. Like soup. If I go quiet, friend, it\'s not you. It\'s the trees.', { pose: 'wipe' }); }
-    else if (said === 2 && far < 150) {
-      said = 3;
-      void maps.say('Re...calcul... Friend? There\'s someone standing on the ro—', { pose: 'point' }).then(() => { maps.clearRoute(); });
-      setTimeout(() => cue.ring(1.6, 0.25), 2600);
+    const r = Math.round((0.25 + 0.6 * THREE.MathUtils.smoothstep(p, 0.05, 0.75)) * 20) / 20;
+    if (r !== rainAt) { rainAt = r; env.rain(game, r, 10); env.wind(game, 0.35 + r * 0.4); }
+    const driving = game.mode === 'drive';
+    if (!cbOn && (p > 0.1 || roadT > 20) && driving) void cbCall();
+    if (said === 0 && cbDone && p > 0.32) { said = 1; void maps.say('The signal is getting thin. Like soup. If I go quiet, friend, it\'s not you. It\'s the trees.', { pose: 'wipe' }); }
+    // something stands at the edge of the headlights, a long way down the road; it's gone in the next flash
+    if (figure === 'no' && said >= 1 && p > fig0 && driving && v?.headlights && road && actor.loaded) {
+      const m = p * road.length + 42;
+      if (m < road.length - 30) {
+        const at = alongArrival(road, m);
+        const side = Math.random() < 0.5 ? -1 : 1;
+        const x = at.p.x + at.dir.z * 2.9 * side, z = at.p.z - at.dir.x * 2.9 * side;
+        figAt = new THREE.Vector3(x, heightAt(x, z), z);
+        actor.show(figAt, v.root.position.clone(), 'freeze');
+        figure = 'up'; figT = 0; said = 2;
+        night.refs.figureAt = figAt;
+        void maps.say('Re...calcul... Friend? There\'s someone standing on the ro—', { pose: 'point' }).then(() => { maps.clearRoute(); });
+        setTimeout(() => cue.ring(1.6, 0.25), 2400);
+      }
     }
-    if (roadT > nextBolt) { nextBolt = roadT + 18 + Math.random() * 14; env.lightning(game, false); }
-    return far < 34 && ((game.mode === 'drive' && Math.abs(v?.speed ?? 0) < 3) || game.mode === 'walk');
+    if (figure === 'up' && figAt) {
+      figT += frameDtLast;
+      const near = v ? v.root.position.distanceTo(figAt) : 99;
+      if (near < 17 || figT > 4.2 || !v?.headlights) {
+        figure = 'gone';
+        env.lightning(game, false);
+        cineUI.flash(0.18, 0.35);
+        actor.hide();
+        game.sound('branch_snap', figAt, 0.5, 0.8);
+        setTimeout(() => think('...A deer. Big deer. Standing up.', 3.5), 1800);
+      }
+    }
+    if (roadT > nextBolt) { nextBolt = roadT + 16 + Math.random() * 14; env.lightning(game, false); }
+    return toCabin() < 34 && ((game.mode === 'drive' && Math.abs(v?.speed ?? 0) < 3) || game.mode === 'walk');
   });
+  if (figure === 'up') actor.hide();
+  if (!cbDone) cb.close(game);
   completeObjective();
 
   // ======================================================================== arrival: the engine off, the dark

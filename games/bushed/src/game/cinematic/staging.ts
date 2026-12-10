@@ -305,6 +305,8 @@ export class Actor {
     return this.loading;
   }
   get visible(): boolean { return this.on && !!this.h; }
+  /** the model is in (show() does nothing before) */
+  get loaded(): boolean { return !!this.h; }
   /** stand it at p facing `face` (a point or a yaw), posed with `clip` */
   show(p: THREE.Vector3, face: THREE.Vector3 | number, clip = 'idle', floorY: number | null = null): void {
     const h = this.h;
