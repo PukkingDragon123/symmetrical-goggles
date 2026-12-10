@@ -163,6 +163,10 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   };
   const actor = new Actor(game);
   void actor.ready();
+  /** r13-opening: the lightning's spill on it at the treeline (under the storm's sky flash alone it stayed a black shape
+   *  in the fog, front-lit or backlit); added in the outage, dark, so the light-count recompile hides in the power
+   *  dying rather than hitching the reveal */
+  let boltLamp: THREE.PointLight | null = null;
   const prints = new Prints(game);
   const tub = washTub(game);
   const table = tableForTwo(game);
@@ -485,6 +489,9 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   rig.cut();
   radioOff(game);
   fadeStove(0.35, 2.3);   // r13-opening: with the lamps (NIGHT's brown-out runs 2.3 s)
+  boltLamp = new THREE.PointLight(0xcdd6ff, 0, 18, 2);
+  boltLamp.name = 'r13_bolt_lamp';
+  game.scene.add(boltLamp);
   const cooking = (game as unknown as { cooking?: { active?: boolean; exit?: () => void } }).cooking;
   await d.sleep(0.6);
   if (cooking?.active) cooking.exit?.();
@@ -544,7 +551,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
     if (!flashed && (secs > 14 || dGen < 16) && game.mode === 'walk') {
       // r13-opening: only where you'd see it (not into his wall, a trunk or the woodpile in front of your face)
       const at = flashSpot(game);
-      if (at) { flashed = true; void treelineFlash(game, d, actor, at); }
+      if (at) { flashed = true; void treelineFlash(game, d, actor, at, boltLamp); }
     }
     if ((flashed || secs > 30) && !paced && secs > 3) { paced = true; pace.start(); }
     return dGen < 3.2 || can.carried();
@@ -743,6 +750,7 @@ export async function runPrologue(game: Game, d: Director): Promise<void> {
   strike(tub.tub); strike(tub.key);
   table.dispose();
   actor.dispose();
+  boltLamp?.removeFromParent();
   rig.dispose();
   game.updaters.splice(game.updaters.indexOf(guard), 1);
   cue.unduck(2);
@@ -826,7 +834,7 @@ function chaser(g: Game): { stop(): void } {
 }
 
 /** a lightning flash shows it at the treeline, where you're looking; the next flash it's gone */
-/** r13-opening: where it shows in the flash: out in front of you (24 m, away from the cabin), and where the eye can
+/** r13-opening: where it shows in the flash: out in front of you (18 m, away from the cabin), and where the eye can
  *  reach it: a ray from the camera to its chest; when a trunk or the woodpile is in the way, it stands just this side
  *  of it, half out from behind (what a hidebehind does). Null while a wall or a trunk is right in front of your face */
 function flashSpot(g: Game): THREE.Vector3 | null {
@@ -837,7 +845,7 @@ function flashSpot(g: Game): THREE.Vector3 | null {
   let best: THREE.Vector3 | null = null, bs = -1e9;
   for (const a of [-0.45, -0.25, 0, 0.25, 0.45]) {
     const dir = f.clone().applyAxisAngle(up, a);
-    const far = g.player.pos.clone().addScaledVector(dir, 24);
+    const far = g.player.pos.clone().addScaledVector(dir, 18); // r13-opening: 24 m was lost in the black fog
     const to = new THREE.Vector3(far.x, heightAt(far.x, far.z) + 1.5, far.z).sub(eye);
     const len = to.length();
     if (len < 1) continue;
@@ -854,9 +862,29 @@ function flashSpot(g: Game): THREE.Vector3 | null {
   return best;
 }
 
-async function treelineFlash(g: Game, d: Director, actor: Actor, at: THREE.Vector3): Promise<void> {
+/** a far bolt's strokes (NIGHT's storm.ts): a leader flicker, the main stroke, a re-strike, the afterglow */
+const BOLT_KEYS: [number, number][] = [[0, 0], [0.03, 0.45], [0.09, 0.08], [0.14, 0.75], [0.24, 0.2], [0.31, 0.5], [0.5, 0.1], [0.8, 0]];
+async function treelineFlash(g: Game, d: Director, actor: Actor, at: THREE.Vector3, lamp: THREE.PointLight | null): Promise<void> {
   await actor.ready();
-  env.lightning(g, false, at);
+  // r13-opening: the bolt behind you, so the flash lights its front (a bolt beyond it left a black shape on black trees)
+  env.lightning(g, false, g.player.pos.clone().multiplyScalar(2).sub(at));
+  if (lamp) {
+    // its share of the flash: cold light from high on your side of it, on the strokes of the bolt
+    const toYou = g.player.pos.clone().sub(at).setY(0).normalize();
+    lamp.position.copy(at).addScaledVector(toYou, 2.5); lamp.position.y += 3.5;
+    let t = 0;
+    const u = (dt: number) => {
+      t += dt;
+      let k = 0;
+      for (let i = 1; i < BOLT_KEYS.length; i++) {
+        const [t0, v0] = BOLT_KEYS[i - 1], [t1, v1] = BOLT_KEYS[i];
+        if (t <= t1) { k = v0 + (v1 - v0) * (t - t0) / (t1 - t0); break; }
+      }
+      lamp.intensity = 70 * k;
+      if (t >= BOLT_KEYS[BOLT_KEYS.length - 1][0]) { lamp.intensity = 0; queueMicrotask(() => { const i = g.updaters.indexOf(u); if (i >= 0) g.updaters.splice(i, 1); }); }
+    };
+    g.updaters.push(u);
+  }
   actor.show(at, g.player.pos, 'idle');
   night.refs.flashAt = at.toArray();
   await d.sleep(0.45);

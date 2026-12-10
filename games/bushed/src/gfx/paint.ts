@@ -139,7 +139,7 @@ export const PAINT_POST = {
   /** split-tone / saturation strength */
   grade: 1,
   /** dither levels across 0..1 in the darks (0 = no dither) */
-  levels: 48,
+  levels: 64,
   /** rows per art pixel of the dither cell (540: 2x2 px cells at 1080p) */
   rows: 540,
 };
@@ -406,6 +406,7 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
   const r = m as unknown as Record<string, THREE.Texture | null | undefined>;
   const map = r.map;
   textTexture(map); // r13 (FONTS): text canvases magnified nearest, lit or not
+  if (view) m.userData.paintView = true; // (r13-look v2: the hands' light takes hard bands, no dither)
   if (!LIT(m)) return;
   // text, print, screens (patchLight leaves their light smooth: no dithered band edges across the glyphs)
   const text = textOf(m, owner, map ?? null) || (!!map && map.isTexture && hasText(map));
@@ -427,9 +428,11 @@ export function paintMaterial(m: THREE.Material, owner: THREE.Object3D, view = f
   // grass, leaf and flower cards (r13-look v2: painted like the rest, at CUT_PLANT texels/m; the resample keeps
   // their thin parts, stems, blade tips, needles, as whole texels by coverage, so seed heads do not float)
   const cutPlant = kind === 'plant' && alpha;
-  // ... but the small cards of the ground layer (grass, flowers, weeds, reeds) keep their own resolution: a flower
-  // head a few texels wide at 32/m becomes a floating square (the art pixel blocks them up on screen anyway)
+  // ... but the small cards of the ground layer (grass, flowers, weeds, reeds) keep their own texture: a flower head a
+  // few texels wide at 32/m becomes a floating square
   const fineCard = cutPlant && (pathTest(FINE_CARD, m, owner) || FINE_CARD.test(map?.name ?? ''));
+  // (left unpainted: a few colours turn their greens to olive straw; the stepped light and the art pixel paint them)
+  if (fineCard) return;
   let scale = 0;
   if (paintable(map)) {
     const img = imageOf(map);
@@ -510,15 +513,10 @@ ${LIB}
 void main() {
   vec2 base = floor(gl_FragCoord.xy);
   vec4 acc = vec4(0.0);
-  vec3 dk = vec3(0.0); float dkY = 1e9; // r13-look: the darkest tap (a plank seam, a crack)
   // (r13-look v2: 8 x 8 taps a mip finer: a one-pixel seam is caught in every cell it crosses, not every other one)
   for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
     vec4 s = textureLod(tSrc, (base + (vec2(float(i), float(j)) + 0.5) / 8.0) / uOut, uLod);
-    if (uMode == 0) {
-      acc.rgb += s.rgb * s.a; acc.a += s.a;
-      float y = dot(s.rgb, vec3(0.2126, 0.7152, 0.0722));
-      if (s.a > 0.5 && y < dkY) { dkY = y; dk = s.rgb; }
-    }
+    if (uMode == 0) { acc.rgb += s.rgb * s.a; acc.a += s.a; }
     else if (uMode == 1) { acc.rgb += s.rgb * 2.0 - 1.0; acc.a += s.a; }
     else acc += s;
   }
@@ -527,8 +525,24 @@ void main() {
     vec3 c = acc.a > 1e-4 ? acc.rgb / acc.a : vec3(0.0);
     // r13-look: a pixel artist keeps the seams: where a tap is far darker than the cell's mean (a gap between boards,
     // a crack, a log's shadow line) the texel leans to it instead of averaging the line away (grain is not dark enough)
+    // (r13-look v2: by the taps far darker than the mean, and only where there are enough of them for a line: a seam
+    // crossing the cell is 8 taps or so of the 64, a weathered scan's specks (rust, grit, a rug's weave) a few, and
+    // leaning every texel to its single darkest speck blotched log walls and metal into camouflage and dulled a red
+    // drum. The seam keeps half of the cell's own hue: the same paint in shadow)
     float mY = dot(c, vec3(0.2126, 0.7152, 0.0722));
-    if (dkY < 1e8 && mY > 1e-4) c = mix(c, dk, 0.85 * uKeep * smoothstep(0.35, 0.6, 1.0 - dkY / mY));
+    if (uKeep > 0.0 && mY > 1e-4) {
+      vec3 ds = vec3(0.0); float dn = 0.0;
+      for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++) {
+        vec4 s = textureLod(tSrc, (base + (vec2(float(i), float(j)) + 0.5) / 8.0) / uOut, uLod);
+        if (s.a > 0.5 && dot(s.rgb, vec3(0.2126, 0.7152, 0.0722)) < 0.6 * mY) { ds += s.rgb; dn += 1.0; }
+      }
+      if (dn > 0.5) {
+        vec3 dm = ds / dn;
+        float dY = dot(dm, vec3(0.2126, 0.7152, 0.0722));
+        vec3 dk = mix(c * (dY / mY), dm, 0.5);
+        c = mix(c, dk, 0.85 * uKeep * smoothstep(4.0, 9.0, dn) * smoothstep(0.35, 0.6, 1.0 - dY / mY));
+      }
+    }
     // r13-look v2: cut-outs keep their thin parts by coverage (a stem a quarter of the cell wide stays one texel)
     gl_FragColor = vec4(uEnc > 0.5 ? pL2S(c) : c, clamp(acc.a * uCover, 0.0, 1.0));
   }
@@ -1024,16 +1038,23 @@ if (uPaintLight > 0.5) {
   if (pa > 1e-4 && pd > 1e-7) {
     float pf = log2(pd / pa) / uPaintStep;
     float pb = floor(pf), pr = pf - pb;
-    float pt = clamp((pr - 0.5 + uPaintSoft) / (2.0 * uPaintSoft), 0.0, 1.0);
-    #ifdef USE_MAP
-      vec2 pCell = floor(vMapUv * vec2(textureSize(map, 0)));
+    // r13-look v2: where the light falls off fast across the screen (a torch's rim, a lamp's pool edge) bands would
+    // draw rings: there the light stays smooth; bands only where it changes slowly enough to paint as flat steps
+    float pK = 1.0 - smoothstep(0.12, 0.35, fwidth(pf));
+    #ifdef PAINT_VIEW
+      float pq = pb + step(0.5, pr); // the first-person hands and tools: hard bands, never a dither
     #else
-      vec3 pAn = abs(cross(dFdx(vPaintW), dFdy(vPaintW)));
-      vec2 pPc = pAn.x > pAn.y && pAn.x > pAn.z ? vPaintW.zy : pAn.y > pAn.z ? vPaintW.xz : vPaintW.xy;
-      vec2 pCell = floor(pPc * uPaintGrid);
+      float pt = clamp((pr - 0.5 + uPaintSoft) / (2.0 * uPaintSoft), 0.0, 1.0);
+      #ifdef USE_MAP
+        vec2 pCell = floor(vMapUv * vec2(textureSize(map, 0)));
+      #else
+        vec3 pAn = abs(cross(dFdx(vPaintW), dFdy(vPaintW)));
+        vec2 pPc = pAn.x > pAn.y && pAn.x > pAn.z ? vPaintW.zy : pAn.y > pAn.z ? vPaintW.xz : vPaintW.xy;
+        vec2 pCell = floor(pPc * uPaintGrid);
+      #endif
+      float pq = pb + (pt > paintBayer(pCell) ? 1.0 : 0.0);
     #endif
-    float pq = pb + (pt > paintBayer(pCell) ? 1.0 : 0.0);
-    float pk = exp2(pq * uPaintStep - pf * uPaintStep);
+    float pk = exp2((pq - pf) * uPaintStep * pK);
     // shade cools toward dusk violet-blue, light warms (by the share of direct light)
     float lit = clamp(dot(reflectedLight.directDiffuse, PW) / max(pd, 1e-7), 0.0, 1.0);
     vec3 tint = mix(vec3(1.0), mix(vec3(0.975, 0.985, 1.03), vec3(1.03, 1.0, 0.96), lit), uPaintHue); // (v2: gentler cool: grey boards stayed violet)
@@ -1098,9 +1119,10 @@ export function patchLight(m: THREE.Material): void {
       else if (fs.includes(target)) fs = fs.replace(target, target + RIM);
       sh.defines = { ...(sh.defines ?? {}), PAINT_RIM: '' };
     }
+    if (m.userData.paintView) sh.defines = { ...(sh.defines ?? {}), PAINT_VIEW: '' }; // r13-look v2
     sh.fragmentShader = fs;
   };
-  m.customProgramCacheKey = () => (baseKey ?? prevKey.call(m)) + (m.userData.paintSnap ? '|pl1s' : '|pl1');
+  m.customProgramCacheKey = () => (baseKey ?? prevKey.call(m)) + (m.userData.paintSnap ? '|pl2s' : '|pl2') + (m.userData.paintView ? 'v' : '');
   m.needsUpdate = true;
 }
 

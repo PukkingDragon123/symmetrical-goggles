@@ -862,7 +862,7 @@ export class Renderer {
             // r13-look v2: painted fog: the haze steps in bands (ordered dither across each band's edge, in art pixels)
             if (uPaint > 0.5) {
               float fq = fogT * 7.0, fb = floor(fq);
-              float ft = clamp((fq - fb - 0.5 + 0.2) / 0.4, 0.0, 1.0);
+              float ft = clamp((fq - fb - 0.5 + 0.08) / 0.16, 0.0, 1.0); // (a narrow dithered edge: no screen door)
               fogT = (fb + (ft > bayer4(floor(px / uPaintCell)) ? 1.0 : 0.0)) / 7.0;
             }
             vec3 fc = probe(normalize(vec3(rd.x, max(rd.y, 0.0) * 0.5 + 0.03, rd.z)));
@@ -1031,11 +1031,12 @@ export class Renderer {
                                      + vec3(0.02, 0.006, -0.02) * smoothstep(0.5, 0.95, lp));
             // r13-look v2: a painted sky: the gradient (and the clouds) in flat bands, an ordered dither across each
             // band's edge, in art pixels
+            // (the value steps, the hue kept: banding each channel apart tinted the cloud edges pink)
             if (sky > 0.5) {
-              vec3 sq = col * 16.0, sb = floor(sq);
-              vec3 st = clamp((sq - sb - 0.5 + 0.2) / 0.4, 0.0, 1.0);
-              float sbay = bayer4(floor(px / uPaintCell));
-              col = (sb + step(vec3(sbay), st)) / 16.0;
+              float sl = dot(col, W3p), sq = sl * 18.0, sb = floor(sq);
+              float st = clamp((sq - sb - 0.5 + 0.1) / 0.2, 0.0, 1.0);
+              float slq = (sb + (st > bayer4(floor(px / uPaintCell)) ? 1.0 : 0.0)) / 18.0;
+              col *= slq / max(sl, 1e-4);
             }
             // a painter's mid-tone richness
             lp = dot(col, W3p);
@@ -1050,9 +1051,11 @@ export class Renderer {
             float qd = abs(log2(dot(texture2D(tColor, uv - vec2(0.0, tq.y)).rgb, W3p) + 1e-3) - q0);
             float qm = max(max(qa, qb), max(qc, qd));
             float smoothQ = smoothstep(0.002, 0.008, qm) * (1.0 - smoothstep(0.05, 0.14, qm));
-            float darkQ = 1.0 - smoothstep(0.08, 0.26, dot(col, W3p));
-            float kq = smoothQ * darkQ * step(0.5, uPaintLevels);
-            float bq = bayer4(floor(px / uPaintCell)) - 0.5;
+            // (r13-look v2, lead QA: only the real darks, never the first-person hands, at a lower amplitude: felt in a
+            // gentle gradient, never a screen door over the frame)
+            float darkQ = 1.0 - smoothstep(0.03, 0.13, dot(col, W3p));
+            float kq = smoothQ * darkQ * step(0.5, uPaintLevels) * step(${VM_DEPTH.toFixed(3)}, d);
+            float bq = (bayer4(floor(px / uPaintCell)) - 0.5) * 0.55;
             vec3 dq = floor(col * uPaintLevels + 0.5 + bq) / max(uPaintLevels, 1.0);
             col = mix(col + (hash(px * 1.37 + 3.1) + hash(px * 0.71 + 11.3) - 1.0) / 255.0, dq, kq);
           }
