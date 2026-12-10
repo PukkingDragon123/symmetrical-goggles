@@ -6,7 +6,7 @@
 // real worn paint of PaintedWood009B wore (sign_wear), porcelain enamel chipped to the steel along its edges as the real
 // chips of PaintedMetal010 are (enamel_chips), grime from SurfaceImperfections003 (sign_grime). The lettering is OFL.
 import { BOOG } from '../../phone/boog';
-import { loadPixelFonts, pixelScale, pixelText, pixFaceFor } from '../../ui/pixfont'; // r11-fonts
+import { loadFaces, typeScale, typeText, faceFor } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 let fontsP: Promise<void> | null = null;
 /** the photo-scanned painted planks the wooden signs are painted on (public/assets/textures/town/boards.jpg) */
@@ -29,7 +29,7 @@ export function loadTownFonts(): Promise<void> {
       im.src = 'assets/textures/town/boards.jpg';
     });
     [wearImg, chipsImg, grimeImg] = await Promise.all(['sign_wear', 'enamel_chips', 'sign_grime'].map((n) => loadImg(`assets/textures/town/${n}.webp`))); // r10-posters
-    await loadPixelFonts(); // r11-fonts: the sign painter letters in pixel faces now (src/ui/pixfont.ts)
+    await loadFaces(); // r11-fonts: the sign painter letters in pixel faces now (src/ui/pixfont.ts)
   })();
   return fontsP;
 }
@@ -77,11 +77,11 @@ export function paintSign(o: SignOpts): HTMLCanvasElement {
   // lettering: drop shade first, then the letter (r11-fonts: pixel faces at a whole scale, set in canvas pixels so
   // every font pixel is a whole block of texels; the weather below wears the paint off them like any other paint)
   for (const L of o.lines) {
-    const face = pixFaceFor(L.font ?? 'AlfaSlab'), s = Math.max(1, Math.round(pixelScale(face, L.size) * res));
+    const face = faceFor(L.font ?? 'AlfaSlab'), s = Math.max(1, Math.round(typeScale(face, L.size) * res));
     // r11-fonts: painted scripts (Chez Ginette, Home of BOOG) stay in Tiny5 Italic: on its 16 px grid it is clean at any whole scale
     const al = L.align === 'left' || L.align === 'start' ? 'left' : L.align === 'right' || L.align === 'end' ? 'right' : 'center';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
-    pixelText(g, L.text, (L.x ?? o.w / 2) * res, L.y * res, {
+    typeText(g, L.text, (L.x ?? o.w / 2) * res, L.y * res, {
       face, s, color: L.color ?? '#2a1a10', align: al, baseline: 'middle', track: L.spacing ? Math.max(0, Math.round((L.spacing * res) / s)) : 0,
       outline: L.outline ? { n: Math.max(1, Math.round((L.size * 0.07 * res) / s)), color: L.outline } : undefined,
       shadow: L.shade ? { dx: Math.max(1, Math.round((L.size * 0.05 * res) / s)), dy: Math.max(1, Math.round((L.size * 0.06 * res) / s)), color: L.shade } : undefined,
@@ -159,7 +159,7 @@ export function paintInterior(kind: InteriorKind, w = 256, h = 192, seed = 1): H
       sil(0, h * 0.56, w, h * 0.08, '#8a2a22'); sil(0, h * 0.5, w, h * 0.07, '#d8d0c0');
       for (let x = 14; x < w; x += 34) { sil(x, h * 0.64, 6, h * 0.16, '#3a3634'); g.fillStyle = '#b8282a'; g.beginPath(); g.ellipse(x + 3, h * 0.64, 12, 5, 0, 0, Math.PI * 2); g.fill(); }
       sil(w * 0.12, h * 0.18, w * 0.3, h * 0.2, '#2a2420');
-      words.push(() => { pixelText(g, 'SOUPE DU JOUR', w * 0.14, h * 0.25, { face: 'label', color: '#f0e8d0', maxW: w * 0.27 }); pixelText(g, 'POUTINE  9.50', w * 0.14, h * 0.32, { face: 'hand', color: '#f0e8d0', maxW: w * 0.27 }); });
+      words.push(() => { typeText(g, 'SOUPE DU JOUR', w * 0.14, h * 0.25, { face: 'label', color: '#f0e8d0', maxW: w * 0.27 }); typeText(g, 'POUTINE  9.50', w * 0.14, h * 0.32, { face: 'hand', color: '#f0e8d0', maxW: w * 0.27 }); });
       sil(w * 0.62, h * 0.3, w * 0.22, h * 0.2, 'rgba(255,240,210,0.6)');
       for (let i = 0; i < 3; i++) { g.fillStyle = ['#c98a4a', '#e8c070', '#9a3a3a'][i]; g.beginPath(); g.arc(w * 0.66 + i * 18, h * 0.42, 7, Math.PI, 0); g.fill(); }
       break;
@@ -181,7 +181,7 @@ export function paintInterior(kind: InteriorKind, w = 256, h = 192, seed = 1): H
     case 'tavern': {
       sil(0, h * 0.52, w, h * 0.1, '#3a2418');
       for (let x = 8; x < w; x += 12) sil(x, h * 0.22, 6, h * 0.14, ['#4a6a3a', '#7a4a2a', '#c8a050', '#5a2a2a'][Math.floor(R() * 4)]);
-      words.push(() => pixelText(g, 'BIÈRE', w * 0.6, h * 0.16, { face: 'body', s: Math.max(1, Math.round(h / 190)), color: 'rgba(255,90,60,0.85)' }));
+      words.push(() => typeText(g, 'BIÈRE', w * 0.6, h * 0.16, { face: 'body', s: Math.max(1, Math.round(h / 190)), color: 'rgba(255,90,60,0.85)' }));
       break;
     }
     case 'kiosk': {
@@ -204,7 +204,7 @@ export function paintInterior(kind: InteriorKind, w = 256, h = 192, seed = 1): H
     case 'empty': {
       sil(w * 0.3, h * 0.45, w * 0.2, h * 0.2, '#2a2420');
       g.fillStyle = 'rgba(220,210,190,0.5)'; g.fillRect(w * 0.08, h * 0.08, w * 0.3, h * 0.25);
-      words.push(() => { pixelText(g, 'À LOUER', w * 0.1, h * 0.18, { face: 'body', color: '#7a1a14', bold: true }); pixelText(g, 'FOR RENT', w * 0.1, h * 0.28, { face: 'body', color: '#7a1a14', bold: true }); });
+      words.push(() => { typeText(g, 'À LOUER', w * 0.1, h * 0.18, { face: 'body', color: '#7a1a14', bold: true }); typeText(g, 'FOR RENT', w * 0.1, h * 0.28, { face: 'body', color: '#7a1a14', bold: true }); });
       break;
     }
   }
@@ -276,8 +276,8 @@ export function paintStop(): HTMLCanvasElement {
   oct(124); g.fillStyle = '#f2efe6'; g.fill();
   oct(114); g.fillStyle = '#b8241e'; g.fill();
   // r11-fonts: Jersey 15 at 3x, bold by a font pixel
-  pixelText(g, 'ARRÊT', 128, 100, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
-  pixelText(g, 'STOP', 128, 162, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
+  typeText(g, 'ARRÊT', 128, 100, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
+  typeText(g, 'STOP', 128, 162, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
   const R = rng(5);
   for (let i = 0; i < 60; i++) { g.fillStyle = 'rgba(80,60,50,0.3)'; g.fillRect(R() * 256, R() * 256, 2, 2); }
   return c;

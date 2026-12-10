@@ -10,7 +10,7 @@
 // letters stay crisp pixel art on a realistic board, like routed and painted park signs.
 import * as THREE from 'three';
 import { TOWN_MATS, townMat } from '../../places/town/mats';
-import { pixelText, pixelWidth, onPixelFonts, type PixFace } from '../../ui/pixfont';
+import { typeText, typeWidth, onFaces, type TypeFace } from '../../ui/typeset';
 
 let registered = false;
 /** add the reserve's r_* materials to the town table (idempotent) */
@@ -79,7 +79,7 @@ export function rmat(name: string): THREE.MeshStandardMaterial { registerReserve
 // ------------------------------------------------------------------------------------------------ lettering
 export interface SignLine {
   text: string;
-  face?: PixFace;
+  face?: TypeFace;
   /** whole scale (font pixels per canvas pixel) */
   s?: number;
   color?: string;
@@ -120,7 +120,7 @@ const PICTO: Record<string, string[]> = {
 };
 
 let fontsIn = false;
-onPixelFonts(() => { fontsIn = true; });
+onFaces(() => { fontsIn = true; });
 /** paint lettering (and pictograms) on a transparent canvas at native pixel scale */
 export function paintSign(spec: SignSpec, c?: HTMLCanvasElement): HTMLCanvasElement {
   const cv = c ?? document.createElement('canvas');
@@ -142,8 +142,8 @@ export function paintSign(spec: SignSpec, c?: HTMLCanvasElement): HTMLCanvasElem
     const y = L.y ?? Math.round(((i + 0.5) / n) * spec.h);
     const x = L.x ?? (L.align === 'left' ? (spec.border ?? 0) + 4 : L.align === 'right' ? spec.w - (spec.border ?? 0) - 4 : spec.w / 2);
     const s = L.s ?? 1, maxW = spec.w - 2 * ((spec.border ?? 0) + 3);
-    if (fontsIn && import.meta.env.DEV && pixelWidth(L.text, face, s) > maxW) console.warn(`[reserve sign] "${L.text}" is ${pixelWidth(L.text, face, s)} px on a ${maxW} px board`);
-    pixelText(g, L.text, x, y, { face, s, color: L.color ?? ink, align: L.align ?? 'center', baseline: 'middle', maxW });
+    if (fontsIn && import.meta.env.DEV && typeWidth(L.text, face, s) > maxW) console.warn(`[reserve sign] "${L.text}" is ${typeWidth(L.text, face, s)} px on a ${maxW} px board`);
+    typeText(g, L.text, x, y, { face, s, color: L.color ?? ink, align: L.align ?? 'center', baseline: 'middle', maxW });
   });
   for (const ic of spec.icons ?? []) {
     const P = PICTO[ic.kind]; if (!P) continue;
@@ -155,7 +155,7 @@ export function paintSign(spec: SignSpec, c?: HTMLCanvasElement): HTMLCanvasElem
 }
 
 /** the width of a line in canvas pixels (for sizing boards) */
-export function signTextWidth(text: string, face: PixFace = 'big', s = 1): number { return pixelWidth(text, face, s); }
+export function signTextWidth(text: string, face: TypeFace = 'big', s = 1): number { return typeWidth(text, face, s); }
 
 const decals: THREE.MeshStandardMaterial[] = [];
 /** a lettering decal material: nearest up close (crisp pixel type), mipmapped far; repainted when the fonts arrive */
@@ -171,6 +171,6 @@ export function signDecal(spec: SignSpec, o: { glow?: number } = {}): THREE.Mesh
   if (o.glow) { m.emissiveMap = t; m.emissive.setRGB(o.glow, o.glow, o.glow); }
   m.name = 'reserve_sign';
   decals.push(m);
-  onPixelFonts(() => { paintSign(spec, c); t.needsUpdate = true; });
+  onFaces(() => { paintSign(spec, c); t.needsUpdate = true; });
   return m;
 }

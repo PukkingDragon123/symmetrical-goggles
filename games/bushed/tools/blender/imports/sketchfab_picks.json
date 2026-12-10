@@ -1,0 +1,554 @@
+[
+ {
+  "id": "canoe_green",
+  "uid": "1a0c1d88d5b6464a98e8b4e05233fc7e",
+  "name": "Dirty Modern Canoe",
+  "author": "wwanj001",
+  "lic": "by",
+  "faces": 31304
+ },
+ {
+  "id": "canoe_red",
+  "uid": "b2e32f87f5cc4d728404a62d6000f9ae",
+  "name": "Canoe",
+  "author": "boatusfoundation",
+  "lic": "by",
+  "faces": 26364
+ },
+ {
+  "id": "canoe_paddle",
+  "uid": "ede27c1a4a0a4d1e98ef306a224f8210",
+  "name": "Canoe Paddle / Wooden Oar - Low Poly",
+  "author": "wallstreetgoat",
+  "lic": "by",
+  "faces": 3956
+ },
+ {
+  "id": "old_rowboat",
+  "uid": "a9ce4ca0cac14f448c72bb94ad193437",
+  "name": "Old Boat",
+  "author": "donnichols",
+  "lic": "by",
+  "faces": 8358
+ },
+ {
+  "id": "boat_oar",
+  "uid": "4ef4122011094310b3e8e415782d12da",
+  "name": "Boat Oar",
+  "author": "zachvarmette",
+  "lic": "by",
+  "faces": 204
+ },
+ {
+  "id": "wooden_kayak",
+  "uid": "01cc514c5ace410ea4e5710cbfe89bb8",
+  "name": "Wooden Kayak & Paddle",
+  "author": "crazyyuan",
+  "lic": "by",
+  "faces": 2872
+ },
+ {
+  "id": "cooler_blue",
+  "uid": "2d02192c6be8434f9bb74de4e8a67ca4",
+  "name": "Cooler Box",
+  "author": "ponchoguy",
+  "lic": "by",
+  "faces": 2778
+ },
+ {
+  "id": "foam_cooler",
+  "uid": "77a766a93b7d4a7baaa317770eab1278",
+  "name": "Dominican Foam Cooler (3D Scan)",
+  "author": "linovalcarcel97",
+  "lic": "by",
+  "faces": 1201
+ },
+ {
+  "id": "cooler_box",
+  "uid": "66b863640a69459b8995ea5897355218",
+  "name": "CoolerBox",
+  "author": "chiwei2333",
+  "lic": "by",
+  "faces": 26855
+ },
+ {
+  "id": "old_lantern_green",
+  "uid": "689919de1fb646fcb90d5285a365cbe9",
+  "name": "Old Lantern",
+  "author": "Cobernicus",
+  "lic": "by",
+  "faces": 19318
+ },
+ {
+  "id": "camp_oil_lantern",
+  "uid": "105f179ea9414ef38989fc94f082a184",
+  "name": "Camping Oil Lantern",
+  "author": "casey.farina.GCC",
+  "lic": "by",
+  "faces": 25177
+ },
+ {
+  "id": "gas_camp_stove",
+  "uid": "4737490cbb4845c48ce6643ac3ddba86",
+  "name": "Portable Gas Camping Stove",
+  "author": "GameDevNick",
+  "lic": "by",
+  "faces": 19446
+ },
+ {
+  "id": "military_stove",
+  "uid": "0383483530294083b294e0747c601a75",
+  "name": "Military Stove",
+  "author": "takeboncog",
+  "lic": "by",
+  "faces": 23188
+ },
+ {
+  "id": "dome_tent",
+  "uid": "3f624d58d582430595179bdf9a156be3",
+  "name": "Modern Camping Tent",
+  "author": "ponchoguy",
+  "lic": "by",
+  "faces": 35880
+ },
+ {
+  "id": "tent_green",
+  "uid": "9006af5d7af4491dbb573fdddaf8b30b",
+  "name": "Tent",
+  "author": "Tactical_Beard",
+  "lic": "by",
+  "faces": 553
+ },
+ {
+  "id": "camp_chair",
+  "uid": "46b592f41c1f441ca19faadd2b4bb90a",
+  "name": "Camping Chair",
+  "author": "lpfeffer",
+  "lic": "by",
+  "faces": 4836
+ },
+ {
+  "id": "wheelbarrow_rusty",
+  "uid": "2be2971dbfa742c292bfff11451d5bb8",
+  "name": "Rusty Wheelbarrow",
+  "author": "MrM0lten",
+  "lic": "by",
+  "faces": 4628
+ },
+ {
+  "id": "wheelbarrow_wood",
+  "uid": "48314bafaffc4593ba1d7a5af31810c6",
+  "name": "Wooden Wheelbarrow",
+  "author": "Peter.Nox",
+  "lic": "by",
+  "faces": 1492
+ },
+ {
+  "id": "sawhorse_log",
+  "uid": "db0e92694a3a4a478f089affbf64c228",
+  "name": "Sawhorse free download",
+  "author": "blackmanticor",
+  "lic": "by",
+  "faces": 3412
+ },
+ {
+  "id": "sawhorse",
+  "uid": "08cbbc57d6464e0a8e0dbc4b37459dd5",
+  "name": "Wooden Sawhorse Trestle - Construction",
+  "author": "zarrarabbas73",
+  "lic": "by",
+  "faces": 616
+ },
+ {
+  "id": "firewood_pile",
+  "uid": "393e8b83dfdc455fa4f03dbd4f116e0c",
+  "name": "Firewood Pile (game ready asset)",
+  "author": "apariciosilva3D",
+  "lic": "by",
+  "faces": 13200
+ },
+ {
+  "id": "firewood_scan",
+  "uid": "d0853858be5f41beb4600f3b96ac7ef0",
+  "name": "Firewood Pile Scan LOWPOLY",
+  "author": "evan4129",
+  "lic": "by",
+  "faces": 5067
+ },
+ {
+  "id": "firewood_stack",
+  "uid": "4929d9f83c4c465792dcdc07fa342e57",
+  "name": "Firewood LOW POLY",
+  "author": "IgorSnitzer",
+  "lic": "by",
+  "faces": 16018
+ },
+ {
+  "id": "log_pile",
+  "uid": "0bad9fd158ab4cc187857609f710a440",
+  "name": "Log pile (game ready asset)",
+  "author": "apariciosilva3D",
+  "lic": "by",
+  "faces": 1980
+ },
+ {
+  "id": "log_pile_b",
+  "uid": "3f4205a30a7d4adda50c775fb8cce06c",
+  "name": "Log Pile (Game Ready / 2K PBR)",
+  "author": "meerschaumdigital",
+  "lic": "by",
+  "faces": 3858
+ },
+ {
+  "id": "pallet",
+  "uid": "2f1abd705d4f4118b4c8d0b275441505",
+  "name": "Wooden Pallet Low-poly",
+  "author": "MaX3Dd",
+  "lic": "by",
+  "faces": 1372
+ },
+ {
+  "id": "pallet_mossy",
+  "uid": "ea155feb0fc54d48a137b48667e412b5",
+  "name": "Mossy Wooden Pallet",
+  "author": "t3r3nc3101",
+  "lic": "by",
+  "faces": 204
+ },
+ {
+  "id": "plank_stack",
+  "uid": "cd90d0faee6b4f9699bdcd7984a52205",
+  "name": "Stack of Wooden Planks | Crafted by jerovdl",
+  "author": "Jerovdl",
+  "lic": "by",
+  "faces": 2208
+ },
+ {
+  "id": "planks_loose",
+  "uid": "5599b67d36254221b247811b561c998e",
+  "name": "Common Wood Plank Dimensions",
+  "author": "lodgelus",
+  "lic": "by",
+  "faces": 2280
+ },
+ {
+  "id": "bicycle_red",
+  "uid": "5539b4d5610b4f53858b88daa4f9a749",
+  "name": "Bicycle",
+  "author": "Justiinsa",
+  "lic": "by",
+  "faces": 7904
+ },
+ {
+  "id": "deer_skull",
+  "uid": "46aa0dc438cc4a0bb6a655a008d92fcc",
+  "name": "Deer Skull",
+  "author": "MrDumDum",
+  "lic": "by",
+  "faces": 18065
+ },
+ {
+  "id": "fishing_rod",
+  "uid": "86c77e3d23d341cd90245c21402f68b9",
+  "name": "Fishing Rod",
+  "author": "emelyarules",
+  "lic": "by",
+  "faces": 11248
+ },
+ {
+  "id": "tackle_box",
+  "uid": "cdadbdff6b2c48c394d0120ec0e2370b",
+  "name": "Fishing Tackle Box",
+  "author": "Sebastian.Hamish.Webster",
+  "lic": "by",
+  "faces": 4174
+ },
+ {
+  "id": "fishing_set",
+  "uid": "8742c7af23584443a42c24e52d25b60c",
+  "name": "Fishing Supplies Set",
+  "author": "FrodoUndead",
+  "lic": "by",
+  "faces": 4209
+ },
+ {
+  "id": "skillet",
+  "uid": "52a8cf585c3a409b94030d109a098da8",
+  "name": "Cast Iron Skillet",
+  "author": "pityafinwe",
+  "lic": "by",
+  "faces": 5184
+ },
+ {
+  "id": "kettle_grill",
+  "uid": "6dd3b89ed3314b00857b701574f4a195",
+  "name": "Charcoal Grill",
+  "author": "cringecrimson",
+  "lic": "by",
+  "faces": 2652
+ },
+ {
+  "id": "park_grill",
+  "uid": "86d2276fbe094e0a9102404ff76da748",
+  "name": "Public Use Grill",
+  "author": "Methyltheobromine",
+  "lic": "by",
+  "faces": 9444
+ },
+ {
+  "id": "washtub",
+  "uid": "a72cbe8056334c95ad41b54ee00537c0",
+  "name": "Metal tub",
+  "author": "DZs",
+  "lic": "by",
+  "faces": 2932
+ },
+ {
+  "id": "garbage_can",
+  "uid": "f16b7d84113d4cba869412ee95769910",
+  "name": "Realism Study; Garbage Can / Trash can",
+  "author": "larry_3d",
+  "lic": "by",
+  "faces": 8716
+ },
+ {
+  "id": "shovel_dirty",
+  "uid": "7cf472435d454bbcad276fa4fc7ca832",
+  "name": "Dirty Shovel",
+  "author": "tediuminteractive",
+  "lic": "by",
+  "faces": 798
+ },
+ {
+  "id": "shovel_old",
+  "uid": "5ea945cb4d9a4bd387fb9d6ed74527f1",
+  "name": "Old Shovel",
+  "author": "OliverTriplett",
+  "lic": "by",
+  "faces": 1040
+ },
+ {
+  "id": "rake",
+  "uid": "dc7dbd5901c14b57afd08631f9d25572",
+  "name": "Gardener's Rake",
+  "author": "incg5764",
+  "lic": "by",
+  "faces": 3808
+ },
+ {
+  "id": "adirondack_old",
+  "uid": "e7ee61ce3f8448d39983edb5455c93c8",
+  "name": "Adirondack Chair",
+  "author": "MoralesRandy",
+  "lic": "by",
+  "faces": 1072
+ },
+ {
+  "id": "adirondack_white",
+  "uid": "040d98953e4f4b19a559b28928ab5191",
+  "name": "Adirondack Chair2",
+  "author": "djr369",
+  "lic": "by",
+  "faces": 7254
+ },
+ {
+  "id": "elk_skull",
+  "uid": "7a8fb3ce814f46d296ff92f7e775c867",
+  "name": "Skull elk",
+  "author": "aveter526",
+  "lic": "by",
+  "faces": 17804
+ },
+ {
+  "id": "moose_skull",
+  "uid": "bb5923b5a837425b8de53a4dfe296886",
+  "name": "Moose skull",
+  "author": "solisti_earl_ahma",
+  "lic": "by",
+  "faces": 18176
+ },
+ {
+  "id": "deer_antler",
+  "uid": "4e2aea066b5c4ef79f81612203da0cde",
+  "name": "Deer Antler",
+  "author": "Bortabetchia",
+  "lic": "by",
+  "faces": 8722
+ },
+ {
+  "id": "bucket_rusty",
+  "uid": "eaf96841066648b1aaa00d3d31b84630",
+  "name": "Rusty Metal Bucket",
+  "author": "MaX3Dd",
+  "lic": "by",
+  "faces": 1054
+ },
+ {
+  "id": "bucket_old",
+  "uid": "ca0755cc9e2d4dfd920e51b6ca9e1243",
+  "name": "Old Rusted Bucket v3",
+  "author": "GameDevNick",
+  "lic": "by",
+  "faces": 2936
+ },
+ {
+  "id": "landing_net",
+  "uid": "9a09a9db3e184f38a0a6ba63d7db1a6a",
+  "name": "Fishing Net",
+  "author": "kai9987kai",
+  "lic": "by",
+  "faces": 17724
+ },
+ {
+  "id": "picnic_table",
+  "uid": "c7d39c0bcee04553894d0de081d3aa9c",
+  "name": "Wooden Picnic Table - 4096px\u00b2",
+  "author": "mark-peters",
+  "lic": "by",
+  "faces": 1714
+ },
+ {
+  "id": "rain_barrel",
+  "uid": "cb1d88b0b3b548f6a1726351c3c43c19",
+  "name": "Blue Rain Barrel",
+  "author": "Walor",
+  "lic": "by",
+  "faces": 1916
+ },
+ {
+  "id": "hammock",
+  "uid": "c5fd4cef873f44f5a31db1fc6a04c572",
+  "name": "Hammock (low poly)",
+  "author": "AndreyUEDev",
+  "lic": "by",
+  "faces": 4180
+ },
+ {
+  "id": "apple_crate",
+  "uid": "4e5f481fd1894c788d94bc0f88254551",
+  "name": "Apple Crate",
+  "author": "beccahallstedt",
+  "lic": "by",
+  "faces": 2430
+ },
+ {
+  "id": "fruit_crate",
+  "uid": "c26b14724fa7479f9e2dfb7a59ae9163",
+  "name": "Fruit Crate",
+  "author": "dgeraci",
+  "lic": "by",
+  "faces": 43628
+ },
+ {
+  "id": "milk_can",
+  "uid": "b29b378e04ee4da7b91158062b11becd",
+  "name": "Milk Can (Raw Scan)",
+  "author": "zmartin618",
+  "lic": "by",
+  "faces": 49988
+ },
+ {
+  "id": "oil_drum",
+  "uid": "b9dd8ee3474443a2be1e1ad1b22aedf8",
+  "name": "Dirty Oil Drum",
+  "author": "arvansajay",
+  "lic": "by",
+  "faces": 26480
+ },
+ {
+  "id": "oil_drum_blue",
+  "uid": "b3ad1d2c0b03440eacacdee8478180ca",
+  "name": "Oil Drum",
+  "author": "Gertol",
+  "lic": "by",
+  "faces": 450
+ },
+ {
+  "id": "sleeping_bag",
+  "uid": "8098c046310445b6b15c0f1466509e35",
+  "name": "Sleeping bag",
+  "author": "Tactical_Beard",
+  "lic": "by",
+  "faces": 378
+ },
+ {
+  "id": "hockey_stick",
+  "uid": "3f6b365520474d6c8353b40afece41dd",
+  "name": "Hockey Stick",
+  "author": "duz_vr",
+  "lic": "by",
+  "faces": 124
+ },
+ {
+  "id": "snow_shovel",
+  "uid": "479ed5a0947b48d4b9c978f2f0082714",
+  "name": "Shovel snow",
+  "author": "uncle.mid",
+  "lic": "by",
+  "faces": 28366
+ },
+ {
+  "id": "dog_house",
+  "uid": "fc9e3897b3564f36be62748aaf46adb5",
+  "name": "Dog House Free",
+  "author": "donnichols",
+  "lic": "by",
+  "faces": 1346
+ },
+ {
+  "id": "lawn_mower",
+  "uid": "0b63793c9cc44cd589938f940f9a0df6",
+  "name": "Lawn Mower",
+  "author": "sixpence",
+  "lic": "by",
+  "faces": 17885
+ },
+ {
+  "id": "bench_scan",
+  "uid": "d3abaaefbe434c0f9fe2c67ab3d5b710",
+  "name": "Wood Bench Old 3D Scan - Retopo",
+  "author": "zdenkoroman",
+  "lic": "by",
+  "faces": 4962
+ },
+ {
+  "id": "tarp_pallets",
+  "uid": "f0eb9522edf14d94baf9f748f3a2e843",
+  "name": "Tarp-Covered Palettes",
+  "author": "dayuchuu",
+  "lic": "by",
+  "faces": 2983
+ },
+ {
+  "id": "stump_axe",
+  "uid": "857e9948267a4c1a86b98708d872baa1",
+  "name": "another tree trunk with axe",
+  "author": "sinnervoncrawsz",
+  "lic": "by",
+  "faces": 24470
+ },
+ {
+  "id": "water_jerrycan",
+  "uid": "26471c3601da4368bca9fc3ee330ee8f",
+  "name": "20L Water Jerry Can | H20 Container | Military",
+  "author": "3DJeff",
+  "lic": "by",
+  "faces": 22714
+ },
+ {
+  "id": "propane_pig",
+  "uid": "0b9597d6959343409017ed7c96533f4a",
+  "name": "Propane Tank",
+  "author": "commonspence",
+  "lic": "by",
+  "faces": 460
+ },
+ {
+  "id": "bait_bucket",
+  "uid": "97195a30f56443e18e14729bb3718832",
+  "name": "Metal Fishing Bait Bucket",
+  "author": "mili.aiesecer",
+  "lic": "by",
+  "faces": 14856
+ }
+]

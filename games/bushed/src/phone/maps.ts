@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { ROADS, SPOTS, WORLD, heightAt, roadInfo } from '../world/layout';
 import { boogSprite, paintBoogleWordmark, BOOG, type BoogPose } from './boog';
-import { pxFill, pxMeasure, pixelText } from '../ui/pixfont'; // r11-fonts: pixel type
+import { fillType, measureType, typeText } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 export interface RouteOpts {
   /** the destination's name (the banner) */
@@ -263,10 +263,10 @@ export class MapsApp {
     }
     // labels (upright on screen)
     const label = (x: number, z: number, text: string, o: { size?: number; color?: string; italic?: boolean; dy?: number } = {}) => {
-      // r11-fonts: upright pixel type with a hard cream halo, set in screen pixels (the map's turn undone exactly)
+      // r12-fonts: upright Inter (water features in its italic) with a soft cream halo, set in screen pixels
       g.save(); g.translate(x, z); const m = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0);
       const sz = o.size ?? 26;
-      pixelText(g, text, m.e, m.f + (o.dy ?? 0), { face: o.italic ? 'hand' : 'display', s: Math.max(1, Math.round(sz / 16)), align: 'center', baseline: 'middle', color: o.color ?? BOOG.ink, outline: { n: 1, color: 'rgba(246,236,210,0.92)' } });
+      typeText(g, text, m.e, m.f + (o.dy ?? 0), { face: 'ui', italic: o.italic, bold: !o.italic, s: (sz * 0.62) / 10, align: 'center', baseline: 'middle', color: o.color ?? BOOG.ink, outline: { n: 2.2, color: 'rgba(246,236,210,0.92)' } });
       g.restore();
     };
     label(SPOTS.lake.x, SPOTS.lake.z, 'Kettle Lake', { size: 30, color: '#3a5a6a', italic: true });
@@ -305,10 +305,10 @@ export class MapsApp {
       g.save(); g.translate(w - 46, top + 46);
       g.fillStyle = 'rgba(246,236,210,0.85)'; g.beginPath(); g.arc(0, 0, 26, 0, Math.PI * 2); g.fill();
       g.fillStyle = BOOG.ink; g.beginPath(); g.moveTo(0, -18); g.lineTo(8, 6); g.lineTo(0, 1); g.lineTo(-8, 6); g.closePath(); g.fill();
-      g.font = '600 16px "Alagard UI", Alagard, monospace'; g.textAlign = 'center'; pxFill(g, 'N', 0, 20);
+      g.font = '600 16px Inter, system-ui, sans-serif'; g.textAlign = 'center'; fillType(g, 'N', 0, 20);
       g.restore();
       const m = 100, px = m * scale;
-      g.fillStyle = BOOG.ink; g.fillRect(24, h - 210, px, 5); g.font = '600 20px "Alagard UI", Alagard, monospace'; pxFill(g, `${m} m`, 24, h - 218);
+      g.fillStyle = BOOG.ink; g.fillRect(24, h - 210, px, 5); g.font = '600 20px Inter, system-ui, sans-serif'; fillType(g, `${m} m`, 24, h - 218);
     }
   }
 
@@ -342,11 +342,11 @@ export class MapsApp {
     }
     g.restore();
     const dist = nt ? nt.dist : this.remaining;
-    g.fillStyle = '#f6ecd2'; g.font = '600 46px "Alagard UI", Alagard, monospace'; g.textBaseline = 'alphabetic';
-    pxFill(g, fmtDist(dist), 150, y + 72);
-    g.font = '500 28px "Alagard UI", Alagard, monospace'; g.fillStyle = '#e8dcbc';
+    g.fillStyle = '#f6ecd2'; g.font = '600 46px Inter, system-ui, sans-serif'; g.textBaseline = 'alphabetic';
+    fillType(g, fmtDist(dist), 150, y + 72);
+    g.font = '500 28px Inter, system-ui, sans-serif'; g.fillStyle = '#e8dcbc';
     const what = !nt || nt.m.turn === 'arrive' ? `${r.opts.name ?? 'Destination'}` : `${cap(nt.m.turn)} onto ${nt.m.onto}`;
-    pxFill(g, fit(g, what, w - 180), 150, y + 116);
+    fillType(g, fit(g, what, w - 180), 150, y + 116);
     return y + H + 16;
   }
 
@@ -357,8 +357,8 @@ export class MapsApp {
     const left = this.remaining, kmh = Math.max(25, this.host.speed());
     const min = Math.max(1, Math.round((left / 1000) / kmh * 60));
     g.fillStyle = 'rgba(246,236,210,0.96)'; g.beginPath(); g.roundRect(14, h - 112, w - 28, 92, 22); g.fill();
-    g.fillStyle = '#3a6a3a'; g.font = '600 40px "Alagard UI", Alagard, monospace'; pxFill(g, `${min} min`, 40, h - 54);
-    g.fillStyle = BOOG.ink; g.font = '500 28px "Alagard UI", Alagard, monospace'; pxFill(g, `${fmtDist(left)} · ${r.opts.name ?? ''}`, 40, h - 24);
+    g.fillStyle = '#3a6a3a'; g.font = '600 40px Inter, system-ui, sans-serif'; fillType(g, `${min} min`, 40, h - 54);
+    g.fillStyle = BOOG.ink; g.font = '500 28px Inter, system-ui, sans-serif'; fillType(g, `${fmtDist(left)} · ${r.opts.name ?? ''}`, 40, h - 24);
   }
 
   /** Boog in the corner, and his bubble */
@@ -378,11 +378,11 @@ export class MapsApp {
     // the bubble: cream, a brown ink edge, the tail toward Boog's mouth; the words type out with the voice
     const shown = b.line ? b.text.slice(0, Math.max(1, b.line.revealed())) : b.text.slice(0, Math.floor(b.t * 32));
     g.save();
-    g.font = '500 30px "Alagard UI", Alagard, monospace';
+    g.font = '500 30px Inter, system-ui, sans-serif';
     const maxW = w - size - 20;
     const lines = wrap(g, b.text, maxW - 36);
     const bh = lines.length * 36 + 26, bx = Math.max(10, x + size * 0.72), by = Math.max(150, y + size * 0.22 - bh);
-    const bw = Math.min(w - bx - 10, Math.max(...lines.map((l) => pxMeasure(g, l))) + 36);
+    const bw = Math.min(w - bx - 10, Math.max(...lines.map((l) => measureType(g, l))) + 36);
     g.fillStyle = 'rgba(246,236,210,0.97)'; g.strokeStyle = BOOG.ink; g.lineWidth = 4;
     g.beginPath(); g.roundRect(bx, by, bw, bh, 20); g.fill(); g.stroke();
     g.beginPath(); g.moveTo(bx + 22, by + bh - 2); g.lineTo(x + size * 0.62, y + size * 0.46); g.lineTo(bx + 52, by + bh - 2); g.closePath();
@@ -390,7 +390,7 @@ export class MapsApp {
     g.fillStyle = 'rgba(246,236,210,0.97)'; g.fillRect(bx + 24, by + bh - 6, 26, 6);
     g.fillStyle = BOOG.ink; g.textBaseline = 'top';
     let n = shown.length;
-    lines.forEach((l, i) => { const s = l.slice(0, Math.max(0, n)); n -= l.length + 1; pxFill(g, s, bx + 18, by + 14 + i * 36); });
+    lines.forEach((l, i) => { const s = l.slice(0, Math.max(0, n)); n -= l.length + 1; fillType(g, s, bx + 18, by + 14 + i * 36); });
     g.restore();
   }
 
@@ -402,9 +402,9 @@ export class MapsApp {
     g.fillStyle = grd; g.fillRect(0, y, w, H);
     g.fillStyle = 'rgba(58,36,20,0.25)'; g.fillRect(0, y + H - 3, w, 3);
     paintBoogleWordmark(g, 22, y + 58, 50);
-    g.font = '600 28px "Alagard UI", Alagard, monospace'; g.fillStyle = BOOG.ink; pxFill(g, 'Maps', 200, y + 56);
+    g.font = '600 28px Inter, system-ui, sans-serif'; g.fillStyle = BOOG.ink; fillType(g, 'Maps', 200, y + 56);
     g.fillStyle = 'rgba(58,36,20,0.82)'; g.beginPath(); g.roundRect(w - 190, y + 22, 172, 42, 21); g.fill();
-    g.fillStyle = '#f6ecd2'; g.font = '500 22px "Alagard UI", Alagard, monospace'; pxFill(g, 'hors ligne · GPS', w - 176, y + 51);
+    g.fillStyle = '#f6ecd2'; g.font = '500 22px Inter, system-ui, sans-serif'; fillType(g, 'hors ligne · GPS', w - 176, y + 51);
     return y + H;
   }
 }
@@ -450,8 +450,8 @@ export function fmtDist(m: number): string {
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 function fit(g: CanvasRenderingContext2D, s: string, w: number): string {
-  if (pxMeasure(g, s) <= w) return s;
-  while (s.length > 3 && pxMeasure(g, s + '…') > w) s = s.slice(0, -1);
+  if (measureType(g, s) <= w) return s;
+  while (s.length > 3 && measureType(g, s + '…') > w) s = s.slice(0, -1);
   return s + '…';
 }
 export function wrap(g: CanvasRenderingContext2D, text: string, w: number): string[] {
@@ -459,7 +459,7 @@ export function wrap(g: CanvasRenderingContext2D, text: string, w: number): stri
   let cur = '';
   for (const word of text.split(/\s+/)) {
     const t = cur ? cur + ' ' + word : word;
-    if (pxMeasure(g, t) > w && cur) { out.push(cur); cur = word; } else cur = t;
+    if (measureType(g, t) > w && cur) { out.push(cur); cur = word; } else cur = t;
   }
   if (cur) out.push(cur);
   return out;

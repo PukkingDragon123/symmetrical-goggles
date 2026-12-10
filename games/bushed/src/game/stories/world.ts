@@ -15,12 +15,11 @@ import { Noise } from '../../core/noise';
 import { anchorPos } from '../flow';
 import { CAMP, campXZ, SETS, TRAP_HEAD, SHORE, WOODYARD } from './sites';
 import { solidBox, propIn, treesNear, clearTrees, tapeOn, lod } from './kit';
-import { CAMP_SIGN } from './text';
 import { dressKettle } from './kettle_dress';
 import * as LP from '../../places/store/lowprops';
 import { buildCampground } from '../../places/store/campground';
 import { r5off } from '../../places/store/inst';
-import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
+import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 export interface StoryWorld {
   /** interact hooks: the arc fills these in */
@@ -94,8 +93,8 @@ function lidTexture(n: number): THREE.CanvasTexture {
   const g = c.getContext('2d')!;
   g.fillStyle = '#8a8a84'; g.fillRect(0, 0, 32, 32);
   for (let i = 0; i < 70; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(120,60,30,0.5)' : 'rgba(180,180,170,0.4)'; g.fillRect(Math.random() * 32 | 0, Math.random() * 32 | 0, 2, 1); }
-  g.fillStyle = '#1a1612'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; pxFill(g, String(n), 16, 17);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter;
+  g.fillStyle = '#1a1612'; g.font = '600 22px Oswald, "Arial Narrow", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; fillType(g, String(n), 16, 17, undefined, { face: 'big' }); // r12-fonts: real type, smooth
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; // r12-fonts
   return t;
 }
 
@@ -475,29 +474,7 @@ function buildCamp(g: Game, W: StoryWorld, act: (n: string, l: string | (() => s
 
   // ---- the fire pit between the buildings, the camp sign on the trail in
   pending.push(propIn(grp, 'stone_fire_pit', 0.5, hAt(0.5, 3.6), 3.6, 0.3));
-  {
-    const toward = SETS[4];
-    const sx = C.x + (toward.x - C.x) * 0.62, sz = C.z + (toward.z - C.z) * 0.62;
-    const face = Math.atan2(toward.x - sx, toward.z - sz);
-    const sg = new THREE.Group(); sg.position.set(sx, heightAt(sx, sz), sz); sg.rotation.y = face; g.scene.add(lod(sg, 200, sg.position));
-    const ms4 = new Mesher(), r4 = new Rand(4);
-    for (const px of [-0.85, 0.85]) logAB(ms4, V(px, -0.4, 0), V(px, 1.75, 0), 0.07, { seed: 40 + px * 10, matFor: () => 'log_old', capB: 1 });
-    board(ms4, 'planks_old', r4, 0, 1.38, 0.08, 2.0, 0.42, 0.05, 0, { grain: 'x' });
-    sg.add(ms4.build({ name: 'camp_sign' }));
-    // the carved letters, painted on a canvas laid on the board
-    const c = document.createElement('canvas'); c.width = 256; c.height = 54;
-    const gg = c.getContext('2d')!;
-    gg.clearRect(0, 0, 256, 54);
-    // carved letters show the paler wood under the weathered face
-    gg.fillStyle = 'rgba(222,204,168,0.95)'; gg.textAlign = 'center';
-    gg.font = 'bold 26px Alagard, serif'; pxFill(gg, CAMP_SIGN[0], 128, 26);
-    gg.font = '14px Alagard, serif'; pxFill(gg, `${CAMP_SIGN[1]}  ·  ${CAMP_SIGN[2]}`, 128, 46);
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
-    const letters = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 0.4), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 1, depthWrite: false }));
-    letters.position.set(0, 1.38, 0.108);
-    sg.add(letters);
-    solidBox(new THREE.Vector3(sx, heightAt(sx, sz) + 0.8, sz), [1.0, 0.8, 0.1], face);
-  }
+  // r12-fonts: the carved camp sign on the trail in is gone (signs cut back to the few a real place needs)
 
   // ---- Ray's boot prints from the cookhouse door down to the dock
   {

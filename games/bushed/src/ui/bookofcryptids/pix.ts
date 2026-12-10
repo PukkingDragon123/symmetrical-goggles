@@ -1,8 +1,9 @@
 // Pixel buffers for the Book of Cryptids: every page, plate, icon and texture of the book is painted texel by
-// texel into a Pix (an RGBA buffer), from palette ramps with ordered dithering, and set in crisp Alagard: glyphs
-// are rasterised once by the canvas, then thresholded to hard 1-bit pixels (no antialiasing, no smoothing).
+// texel into a Pix (an RGBA buffer), from palette ramps with ordered dithering. r12-fonts: the words are no longer
+// rasterised into the buffer. Pix.text() records them, and toCanvas(c, k) draws the buffer k times larger (smooth)
+// with the words set on top in Source Serif 4 (OFL), antialiased and kerned at full resolution.
 import { hash2 } from '../../core/rng';
-import { pixelPlain } from '../pixfont'; // r11-fonts
+import { familyStack } from '../typeset'; // r12-fonts
 
 export type RGB = [number, number, number];
 
@@ -42,7 +43,10 @@ export interface TextOpts {
 
 const scratch = typeof document !== 'undefined' ? document.createElement('canvas') : null;
 const sctx = scratch?.getContext('2d', { willReadFrequently: true }) ?? null;
-const font = (size: number) => `${size}px 'Alagard UI', Alagard, monospace`; // r11-fonts: Alagard UI has the accented letters (plain Alagard fell back to a vector face)
+// r12-fonts: the book's face. 16: the text (Source Serif 4 medium, caps ~11 texels like the old Alagard); 32 / 64: titles
+const font = (size: number) => `${size >= 32 ? 650 : 500} ${(size * 1.02).toFixed(2)}px ${familyStack('Source Serif 4')}`;
+/** a recorded line of type (drawn by toCanvas) */
+export interface TextOp { s: string; x: number; y: number; size: number; /* em in texels (16 / 32 / 64, or scaled) */ col: RGB; align: 'left' | 'center' | 'right'; fade: number; wet: boolean; under?: RGB; w: number; clip?: number; alpha?: number }
 
 /** width of a string in pixels at a size */
 export function textWidth(s: string, size = 16): number {
@@ -68,7 +72,7 @@ export function wrap(s: string, size: number, maxW: number): string[] {
 /** a cache of thresholded glyph runs: text|size -> 1-bit mask */
 const runCache = new Map<string, { w: number; h: number; asc: number; m: Uint8Array }>();
 function run(s0: string, size: number) {
-  const s = pixelPlain(s0, 'display'); // r11-fonts: what Alagard UI lacks, swapped for what it has
+  const s = s0;
   const key = size + '|' + s;
   let r = runCache.get(key);
   if (r) return r;
@@ -98,11 +102,13 @@ export class Pix {
     this.w = w; this.h = h;
     this.d = data ?? new Uint8ClampedArray(w * h * 4);
   }
+  /** r12-fonts: the words on this buffer, set at toCanvas time */
+  texts: TextOp[] = [];
   static fromCanvas(c: HTMLCanvasElement): Pix {
     const g = c.getContext('2d', { willReadFrequently: true })!;
     return new Pix(c.width, c.height, g.getImageData(0, 0, c.width, c.height).data);
   }
-  clone(): Pix { return new Pix(this.w, this.h, new Uint8ClampedArray(this.d)); }
+  clone(): Pix { const p = new Pix(this.w, this.h, new Uint8ClampedArray(this.d)); p.texts = this.texts.map((t) => ({ ...t })); return p; }
   inside(x: number, y: number) { return x >= 0 && y >= 0 && x < this.w && y < this.h; }
   set(x: number, y: number, c: RGB, a = 255): void {
     x |= 0; y |= 0;
@@ -175,40 +181,32 @@ export class Pix {
       if (o.mask && !o.mask(sx, sy)) continue;
       this.set(x + i, y + j, [src.d[so], src.d[so + 1], src.d[so + 2]], o.blend ? a : 255);
     }
+    for (const t of src.texts) this.texts.push({ ...t, x: x + t.x * s, y: y + t.y * s, size: t.size * s, w: t.w * s }); // r12-fonts: its words come along
   }
-  /** crisp Alagard text with its baseline at y; returns the advance width */
+
+  /** a line of type with its baseline at y (recorded; drawn by toCanvas); returns the advance width */
   text(s: string, x: number, y: number, o: TextOpts = {}): number {
     const size = o.size ?? 16;
-    const r = run(s, size);
     const col = typeof o.color === 'string' ? hex(o.color) : o.color ?? hex('#231a14');
-    const w = r.w - 4;
-    let x0 = Math.round(x) - 1;
-    if (o.align === 'center') x0 = Math.round(x - w / 2) - 1;
-    else if (o.align === 'right') x0 = Math.round(x - w) - 1;
-    const y0 = Math.round(y) - r.asc;
-    const seed = o.seed ?? 1;
-    const light = mix(col, [236, 222, 190], 0.45), dark = shade(col, 0.7);
-    for (let j = 0; j < r.h; j++) for (let i = 0; i < r.w; i++) {
-      if (!r.m[j * r.w + i]) continue;
-      const px = x0 + i, py = y0 + j;
-      if (o.reveal !== undefined && px > o.reveal) continue;
-      if (o.under && !r.m[(j + 1) * r.w + i] && j + 1 < r.h) this.set(px, py + 1, o.under);
-      let c = col;
-      if (o.fade && hash2(px, py, seed) < o.fade) c = light;
-      if (o.wet) {
-        const edge = !r.m[j * r.w + i - 1] || !r.m[(j - 1) * r.w + i];
-        c = edge ? col : dark;
-      }
-      if (o.over && j > 0 && !r.m[(j - 1) * r.w + i]) c = o.over;
-      this.set(px, py, c);
-    }
+    const w = textWidth(s, size);
+    void run;
+    this.texts.push({ s, x, y, size, col, align: o.align ?? 'left', fade: o.fade ?? 0, wet: !!o.wet, under: o.under, w, clip: o.reveal });
     return w;
   }
   toImageData(): ImageData { return new ImageData(new Uint8ClampedArray(this.d), this.w, this.h); }
-  toCanvas(c?: HTMLCanvasElement): HTMLCanvasElement {
+  /** r12-fonts: the buffer k times larger (smooth) with its words set on top; k = 1 and no words: the buffer as is */
+  toCanvas(c?: HTMLCanvasElement, k = this.texts.length ? 3 : 1): HTMLCanvasElement {
     const cv = c ?? document.createElement('canvas');
-    if (cv.width !== this.w || cv.height !== this.h) { cv.width = this.w; cv.height = this.h; }
-    cv.getContext('2d')!.putImageData(new ImageData(this.d as unknown as Uint8ClampedArray<ArrayBuffer>, this.w, this.h), 0, 0);
+    const W = Math.round(this.w * k), H = Math.round(this.h * k);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const g = cv.getContext('2d')!;
+    const im = new ImageData(this.d as unknown as Uint8ClampedArray<ArrayBuffer>, this.w, this.h);
+    if (k === 1) g.putImageData(im, 0, 0);
+    else {
+      const t = document.createElement('canvas'); t.width = this.w; t.height = this.h; t.getContext('2d')!.putImageData(im, 0, 0);
+      g.clearRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(t, 0, 0, W, H);
+    }
+    drawTexts(g, this.texts, k);
     return cv;
   }
 }
@@ -231,5 +229,23 @@ export function outline(p: Pix, o: { color?: RGB; selective?: number; diagonal?:
     if (n < 0) continue;
     const c: RGB = [src[n], src[n + 1], src[n + 2]];
     p.set(x, y, mix(base, [c[0] * 0.3, c[1] * 0.28, c[2] * 0.36], sel));
+  }
+}
+
+/** r12-fonts: set recorded lines of type on a canvas k times the buffer's size */
+export function drawTexts(g: CanvasRenderingContext2D, texts: TextOp[], k: number): void {
+  const css = (c: RGB, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+  for (const t of texts) {
+    g.save();
+    g.setTransform(k, 0, 0, k, 0, 0);
+    g.font = font(t.size); g.textBaseline = 'alphabetic'; g.textAlign = t.align;
+    (g as CanvasRenderingContext2D & { fontKerning?: string }).fontKerning = 'normal';
+    if (t.clip !== undefined) { g.beginPath(); g.rect(-1e4, -1e4, t.clip + 1e4, 2e4); g.clip(); }
+    const a = (t.alpha ?? 1) * (1 - t.fade * 0.45);
+    if (t.under) { g.fillStyle = css(t.under, a); g.fillText(t.s, t.x, t.y + Math.max(0.6, t.size / 24)); }
+    if (t.wet) { g.fillStyle = css(shade(t.col, 0.75), a * 0.5); g.fillText(t.s, t.x + 0.25, t.y + 0.2); }
+    g.fillStyle = css(t.col, a);
+    g.fillText(t.s, t.x, t.y);
+    g.restore();
   }
 }

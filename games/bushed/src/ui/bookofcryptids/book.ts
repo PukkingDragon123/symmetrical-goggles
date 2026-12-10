@@ -316,7 +316,7 @@ export class BookOfCryptids {
     this.shown[slot] = i;
     const w = this.writing.find((x) => x.index === i);
     const pix = w ? this.compose(w) : this.paint(i).pix;
-    pix.toCanvas(this.model.canvases[slot]);
+    pix.toCanvas(this.model.canvases[slot], 3); // r12-fonts: 3x, the words in real type
     this.model.refresh([slot]);
   }
 
@@ -377,6 +377,21 @@ export class BookOfCryptids {
         const o = (y * PAGE_W + x) * 4;
         out.d[o] = A.d[o]; out.d[o + 1] = A.d[o + 1]; out.d[o + 2] = A.d[o + 2];
       }
+    }
+    // r12-fonts: the words are type set over the buffer: the written page's lines, each revealed as its region is
+    // (a line's ink front for text, fading in for a plate); lines outside every region are as on the page
+    out.texts = [];
+    for (const t of A.texts) {
+      const reg = w.order.find(({ r }) => t.x >= r.x - 2 && t.x <= r.x + r.w + 2 && t.y >= r.y - 2 && t.y <= r.y + r.h + 18);
+      if (!reg) { out.texts.push({ ...t }); continue; }
+      const k = (w.t - reg.t0) / (reg.t1 - reg.t0);
+      if (k <= 0) continue;
+      if (reg.r.kind === 'plate') { out.texts.push({ ...t, alpha: Math.min(1, k * 1.2) }); continue; }
+      const rows = Math.max(1, Math.round(reg.r.h / 18));
+      const row = Math.min(rows - 1, Math.max(0, Math.floor(((t.y - 6 - reg.r.y) / reg.r.h) * rows)));
+      const front = (k * rows - row) * reg.r.w + reg.r.x;
+      if (front <= reg.r.x) continue;
+      out.texts.push({ ...t, clip: front });
     }
     return out;
   }

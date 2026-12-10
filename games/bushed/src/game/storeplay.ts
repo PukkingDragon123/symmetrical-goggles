@@ -163,7 +163,7 @@ export class StorePlay {
     const geo = new THREE.LatheGeometry(prof, 4, Math.PI / 4);
     geo.scale(1, 1, 0.62);
     const c = paintPaper([{ t: 'gap', h: 120 }, { t: 'h', text: 'PRUNEAU', hand: 'type' }, { t: 'small', text: 'Kettle Lake · since 1951', hand: 'type' }], { style: 'kraft', w: 128, h: 192, seed: 3 });
-    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.magFilter = THREE.NearestFilter;
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; // r12-fonts: smooth print
     const bag = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, roughness: 1, side: THREE.DoubleSide }));
     bag.position.copy(at).add(new THREE.Vector3(0.35, -0.12, 0));
     bag.castShadow = true;

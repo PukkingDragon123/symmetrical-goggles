@@ -29,7 +29,7 @@ import { itemIcon, iconDone, iconReady, objectIcon, setIconModelSource, ICON_PX 
 import { crateMesh, sackMesh, CRATE } from './drops';
 import { clearOf } from '../../player/drag';
 import { uiPx } from '../type'; // r9-story: the pixel UI scale
-import { pxFill } from '../pixfont'; // r11-fonts: pixel type
+import { fillType } from '../typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 // ------------------------------------------------------------------------------------------------ layout (px)
 const SLOT = 52, GAP = 4, PAD = 6;
@@ -42,7 +42,7 @@ const DIGITS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'];
 // r9-story: pixel art. The strip is drawn at half its bar units (one texel = 2 units: 144 x 66 texels), nearest,
 // shown at the UI's whole-number scale (uiPx): a leather strip, dark wells, a bone frame round the selected slot (amber
 // when it is in your hands), 3x5 pixel digits. The item name sits on a small ink plate above it in Alagard.
-const PIXEL_HB = true;
+const PIXEL_HB = false; // r12-fonts: the smooth strip (r8) again; no pixel art
 const PU = 2; // bar units per texel
 const GLYPH: Record<string, number[]> = {
   0: [7, 5, 5, 5, 7], 1: [2, 6, 2, 2, 7], 2: [7, 1, 7, 4, 7], 3: [7, 1, 3, 1, 7], 4: [5, 5, 7, 1, 1],
@@ -677,12 +677,12 @@ export class Hotbar {
       return;
     }
     c.save();
-    c.font = `500 ${s > 1 ? 12 : 10}px 'EB Garamond', Georgia, serif`; // r8-story: the quiet book serif
+    c.font = `600 ${s > 1 ? 11.5 : 9.5}px Inter, system-ui, sans-serif`; // r12-fonts: Inter, tabular figures
     c.textAlign = left ? 'left' : 'right';
     c.textBaseline = 'alphabetic';
     c.shadowColor = 'rgba(0,0,0,0.85)'; c.shadowBlur = 3; c.shadowOffsetY = 0.5;
     c.fillStyle = col;
-    pxFill(c, String(n), left ? x - 2 : x, left ? y + 1 : y);
+    fillType(c, String(n), left ? x - 2 : x, left ? y + 1 : y);
     c.restore();
   }
 }

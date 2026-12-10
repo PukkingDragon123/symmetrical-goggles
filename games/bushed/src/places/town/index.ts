@@ -21,7 +21,7 @@ import { buildBoogStatue } from './statue';
 import { loadProp } from '../props';
 import { G } from '../../gfx/globals';
 import { crunchMaterial } from '../../gfx/crunch';
-import { pixelText } from '../../ui/pixfont'; // r11-fonts
+import { typeText } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 export const MX = SPOTS.town.x;
 /** half width of the street (curb line) and the sidewalk's outer edge (facade line) */
@@ -617,8 +617,8 @@ export async function buildTown(): Promise<Town> {
     const n = c.getContext('2d')!;
     n.fillStyle = '#120808'; n.fillRect(0, 0, 256, 96);
     // r11-fonts: pixel letters (the neon's glow is the tube's light around them, the letters stay hard)
-    n.shadowColor = '#ff5a6a'; n.shadowBlur = 14; pixelText(n, 'Ouvert', 128, 40, { face: 'hand', s: 3, /* r11-fonts: Tiny5 Italic on its 16 px grid, cap 30 */ color: '#ffd0d4', align: 'center', baseline: 'middle' });
-    n.shadowColor = '#ffb050'; pixelText(n, '· OPEN ·', 128, 78, { face: 'body', s: 1, color: '#ffe8c0', align: 'center', baseline: 'middle', bold: true });
+    n.shadowColor = '#ff5a6a'; n.shadowBlur = 14; typeText(n, 'Ouvert', 128, 40, { face: 'hand', s: 3, /* r11-fonts: Tiny5 Italic on its 16 px grid, cap 30 */ color: '#ffd0d4', align: 'center', baseline: 'middle' });
+    n.shadowColor = '#ffb050'; typeText(n, '· OPEN ·', 128, 78, { face: 'body', s: 1, color: '#ffe8c0', align: 'center', baseline: 'middle', bold: true });
     const neon = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.36), canvasMat(c, { rough: 0.3, glow: 3.2, day: 0.35 }));
     neon.position.set(MX - WALK - 0.07, gy + 2.15, -626.4);
     neon.rotation.y = Math.PI / 2;

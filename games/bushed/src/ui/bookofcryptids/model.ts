@@ -84,8 +84,8 @@ export class GrimoireModel {
     const mk = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
     this.canvases = { L: mk(384, 528), R: mk(384, 528), F: mk(384, 528), B: mk(384, 528) };
     this.tex = { L: canvasTex(this.canvases.L), R: canvasTex(this.canvases.R), F: canvasTex(this.canvases.F), B: canvasTex(this.canvases.B) };
-    // crisp text: never blur a page, even slightly minified
-    for (const t of Object.values(this.tex)) { t.anisotropy = 8; t.minFilter = THREE.NearestMipmapNearestFilter; }
+    // r12-fonts: pages are 3x with real type: smooth, mipmapped, anisotropic
+    for (const t of Object.values(this.tex)) { t.anisotropy = 8; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; }
     this.tex.B.wrapS = THREE.RepeatWrapping; this.tex.B.repeat.x = -1; this.tex.B.offset.x = 1;
 
     const leather = new THREE.MeshStandardMaterial({ map: edgeLeatherTex(), roughness: 0.72 });

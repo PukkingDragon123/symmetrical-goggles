@@ -8,10 +8,9 @@
   <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
   <link rel="apple-touch-icon" href="./icon-180.png" />
-  <link rel="preload" href="./assets/fonts/AlagardUI.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story -->
-  <link rel="preload" href="./assets/fonts/Micro5.ttf" as="font" type="font/ttf" crossorigin /><!-- r9-story: the small print -->
+  <link rel="preload" href="./assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin /><!-- r12-fonts: Inter (OFL) for the words -->
+  <link rel="preload" href="./assets/fonts/AlfaSlabOne.woff2" as="font" type="font/woff2" crossorigin /><!-- r12-fonts: Alfa Slab One (OFL) for the title -->
   <link rel="preload" href="./assets/boot/loading.jpg" as="image" />
-  <link rel="preload" href="./assets/boot/title_bushed.png" as="image" /><!-- r11-fonts -->
   <style>
     html, body { margin: 0; height: 100%; background: #070605; overflow: hidden; }
     #game { width: 100vw; height: 100vh; display: block; cursor: none; }
@@ -19,7 +18,7 @@
   </style>
   <style id="bushed-loading-css">
     #bushed-loading { --u: clamp(0.9px, 0.5px + 100vh / 2160, 1.4px); --p: 0; --ink: #e8e1d1; position: fixed; inset: 0; z-index: 100; overflow: hidden; pointer-events: none;
-      background: #070605; color: var(--ink); font-family: 'Alagard UI', monospace; -webkit-font-smoothing: none; /* r11-fonts: pixel faces only */ text-rendering: optimizeLegibility;
+      background: #070605; color: var(--ink); font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-kerning: normal; text-rendering: optimizeLegibility; /* r12-fonts */
       transition: opacity .95s cubic-bezier(.45,0,.55,1); }
     #bushed-loading.out { opacity: 0; }
     #bushed-loading .bl-bg { position: absolute; inset: -3%; background: #070605 url(./assets/boot/loading.jpg) center / cover no-repeat; opacity: 0;
@@ -49,43 +48,32 @@
     @keyframes bl-drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-1.2%, -.6%); } }
     @media (prefers-reduced-motion: reduce) { #bushed-loading .bl-bg { animation: bl-fade 1s ease-out forwards; } }
   </style>
-  <!-- r9-story: the loading screen in pixel art. Alagard at 16 px x --px (a whole number from the window height), the
-       lake picture redrawn at the game's art resolution in the UI palette with an ordered dither and shown nearest,
-       a pixel progress rule, no blur, no grain, no drift, no shadows. -->
-  <style id="bushed-loading-px">
-    @font-face { font-family: 'Alagard UI'; src: url(./assets/fonts/AlagardUI.ttf); font-display: block; }
-    #bushed-loading { --px: 2; font-family: 'Alagard UI', monospace; -webkit-font-smoothing: none; font-smooth: never; text-rendering: optimizeSpeed; color: #ecdfbf; }
-    #bushed-loading .bl-bg { animation: bl-fade .6s steps(4, end) .1s forwards; inset: 0; background-image: none; }
-    #bushed-loading .bl-bg canvas { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
-    #bushed-loading .bl-shade, #bushed-loading .bl-grain { display: none; }
-    #bushed-loading .bl-in { text-shadow: none; width: calc(256px * var(--px)); top: 58%; padding: calc(10px * var(--px)) calc(12px * var(--px)) calc(8px * var(--px));
-      background: #1b120c; border: calc(1px * var(--px)) solid #6c3820; outline: calc(1px * var(--px)) solid #0d0907; }
-    #bushed-loading .bl-k { font-weight: 400; font-size: calc(16px * var(--px)); letter-spacing: 0; margin: 0; text-transform: none; color: #c4583a; animation: bl-fade .5s steps(4, end) .3s forwards; }
-    #bushed-loading .bl-n { font-weight: 400; font-size: calc(32px * var(--px)); letter-spacing: calc(2px * var(--px)); margin: calc(4px * var(--px)) 0 0; filter: none; color: #ecdfbf;
-      animation: bl-fade .8s steps(4, end) .2s forwards; }
-    #bushed-loading .bl-n img { display: block; margin: 0 auto; width: calc(186px * var(--px)); height: calc(44px * var(--px)); image-rendering: pixelated; } /* r11-fonts: 2 UI px a block pixel */
-    #bushed-loading .bl-rule { width: calc(180px * var(--px)); height: calc(1px * var(--px)); margin-top: calc(10px * var(--px)); background: #4b3525; }
-    #bushed-loading .bl-rule i { background: #ecdfbf; transition: transform .6s steps(12, end); }
-    #bushed-loading .bl-rule b { top: calc(-1px * var(--px)); width: calc(1px * var(--px)); height: calc(3px * var(--px)); box-shadow: none; background: #c4583a;
-      transform: translateX(calc(var(--p) * 180px * var(--px))); transition: transform .6s steps(12, end); }
-    #bushed-loading .bl-meta { width: calc(180px * var(--px)); margin-top: calc(4px * var(--px)); font-weight: 400; font-size: calc(16px * var(--px)); letter-spacing: 0; text-transform: none; color: #cdbb93; animation: bl-fade .5s steps(4, end) .4s forwards; }
-    #bushed-loading .bl-s { margin-top: calc(8px * var(--px)); font-style: normal; font-weight: 400; font-size: calc(16px * var(--px)); line-height: calc(18px * var(--px)); color: #cdbb93; transition: opacity .4s steps(4, end); }
-    #bushed-loading .bl-s.off { filter: none; }
-    #bushed-loading.out { transition: opacity .5s steps(5, end); }
+  <!-- r12-fonts: the loading screen in real type: Inter (OFL) for the words, the title set in Alfa Slab One (OFL) like the
+       menu's wood-type title (src/ui/typeset.ts TITLE_BUSHED): cream letters, a dark keyline and a short brown extrusion. -->
+  <style id="bushed-loading-type">
+    @font-face { font-family: Inter; src: url(./assets/fonts/Inter.woff2) format('woff2'); font-weight: 100 900; font-display: block; }
+    @font-face { font-family: 'Alfa Slab One'; src: url(./assets/fonts/AlfaSlabOne.woff2) format('woff2'); font-display: block; }
+    #bushed-loading .bl-k { font-weight: 600; letter-spacing: .32em; margin-right: -.32em; }
+    #bushed-loading .bl-n { font-family: 'Alfa Slab One', Georgia, serif; font-weight: 400; letter-spacing: .06em; margin: .28em -.06em 0 0; color: #f1e6c8;
+      font-size: min(calc(78 * var(--u)), 11vw);
+      text-shadow: 0 0 0 #120c08, 1px 1px 0 #6c3820, 2px 2px 0 #6c3820, 3px 3px 0 #5a2e1a, 4px 4px 0 #4a2614, 5px 5px 0 #120c08, 0 8px 22px rgba(0,0,0,.6);
+      -webkit-text-stroke: 1px #120c08; paint-order: stroke fill; }
+    #bushed-loading .bl-meta { font-weight: 600; letter-spacing: .22em; }
+    #bushed-loading .bl-s { font-style: italic; font-weight: 500; }
   </style>
 </head>
 <body>
   <canvas id="game"></canvas>
   <div id="ui"></div>
   <!-- The loading screen: the lake at night, blurred and dark, and the title set like the game's words (src/ui/type.ts):
-       Cormorant Garamond, bone ink on near-black, a hairline that fills as the game loads. Plain DOM and CSS, so the
+       Inter and Alfa Slab One (r12-fonts), bone ink on near-black, a hairline that fills as the game loads. Plain DOM and CSS, so the
        slow drift, the fades and the hairline's easing run on the compositor while boot work holds the main thread.
        src/boot/loading.ts reports progress to window.__bushedLoading; loading.html previews this block on its own. -->
   <div id="bushed-loading" role="progressbar" aria-label="loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
     <div class="bl-bg"></div><div class="bl-shade"></div><div class="bl-grain"></div>
     <div class="bl-in">
       <div class="bl-k">Kettle Lake · Northern Ontario</div>
-      <div class="bl-n" role="img" aria-label="BUSHED"><img src="./assets/boot/title_bushed.png" alt="BUSHED" width="93" height="22" /></div><!-- r11-fonts: GG Display block title (src/places/tools/print/gg_title_ts.py) -->
+      <div class="bl-n">BUSHED</div><!-- r12-fonts: real type, Alfa Slab One -->
       <div class="bl-rule"><i></i><b></b></div>
       <div class="bl-meta"><span>Loading</span><span class="bl-pct">0</span></div>
       <div class="bl-s off"></div>
@@ -96,32 +84,7 @@
     var el = document.getElementById('bushed-loading');
     if (!el) return;
     var pctEl = el.querySelector('.bl-pct'), line = el.querySelector('.bl-s');
-    // r9-story: the UI pixel scale, and the lake redrawn at the art resolution (~360 px tall) in the palette, dithered
-    var PXK = Math.max(1, Math.floor((innerHeight + 60) / 360));
-    el.style.setProperty('--px', String(PXK));
-    (function () {
-      var bg = el.querySelector('.bl-bg'), img = new Image();
-      img.onload = function () {
-        try {
-          var H = Math.max(180, Math.round(innerHeight / PXK / 1.0)), W = Math.round(H * innerWidth / innerHeight);
-          var c = document.createElement('canvas'); c.width = W; c.height = H;
-          var g = c.getContext('2d'); var s = Math.max(W / img.width, H / img.height);
-          g.drawImage(img, (W - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
-          var d = g.getImageData(0, 0, W, H), p = d.data;
-          var PAL = [[13,9,7],[27,18,12],[42,19,11],[75,53,37],[74,36,24],[108,56,32],[140,42,28],[196,88,58],[210,147,49],[46,72,56],[95,108,54],[47,104,104],[58,58,64],[76,60,96],[122,97,67],[169,141,96],[205,184,138],[230,214,174],[236,223,191],[30,34,44],[52,62,80],[88,104,124]];
-          var B = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
-          for (var y = 0; y < H; y++) for (var x = 0; x < W; x++) {
-            var o = (y * W + x) * 4, t = ((B[(y & 3) * 4 + (x & 3)] + 0.5) / 16 - 0.5) * 34;
-            var r = p[o] * 1.05 + t, gg = p[o + 1] * 1.05 + t, bb = p[o + 2] * 1.1 + t, bi = 0, bd = 1e9;
-            for (var i = 0; i < PAL.length; i++) { var q = PAL[i], e = (q[0] - r) * (q[0] - r) * 0.3 + (q[1] - gg) * (q[1] - gg) * 0.59 + (q[2] - bb) * (q[2] - bb) * 0.11; if (e < bd) { bd = e; bi = i; } }
-            p[o] = PAL[bi][0]; p[o + 1] = PAL[bi][1]; p[o + 2] = PAL[bi][2];
-          }
-          g.putImageData(d, 0, 0);
-          bg.appendChild(c);
-        } catch (e) { /* the plain dark ground */ }
-      };
-      img.src = './assets/boot/loading.jpg';
-    })();
+    // r12-fonts: the lake photo is shown smooth (the CSS background), no palette dither
     var LINES = [
       'The bush waits. It is good at waiting.',
       'Leave the jerky on the porch rail. Somebody always takes it.',

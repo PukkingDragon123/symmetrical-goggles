@@ -1,0 +1,98 @@
+{
+ "paint": {
+  "source": "ambientCG",
+  "id": "PaintedWood004",
+  "licence": "CC0",
+  "url": "https://ambientcg.com/view?id=PaintedWood004"
+ },
+ "shingle": {
+  "source": "Poly Haven",
+  "id": "grey_roof_01",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/grey_roof_01"
+ },
+ "shake": {
+  "source": "Poly Haven",
+  "id": "roof_09",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/roof_09"
+ },
+ "corr": {
+  "source": "Poly Haven",
+  "id": "corrugated_iron",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/corrugated_iron"
+ },
+ "corr_rust": {
+  "source": "Poly Haven",
+  "id": "rusty_corrugated_iron",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/rusty_corrugated_iron"
+ },
+ "log": {
+  "source": "Poly Haven",
+  "id": "rough_wood",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/rough_wood"
+ },
+ "endgrain": {
+  "source": "ambientCG",
+  "id": "TreeEnd005",
+  "licence": "CC0",
+  "url": "https://ambientcg.com/view?id=TreeEnd005"
+ },
+ "block": {
+  "source": "Poly Haven",
+  "id": "concrete_block_wall",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/concrete_block_wall"
+ },
+ "concrete": {
+  "source": "Poly Haven",
+  "id": "concrete_floor_02",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/concrete_floor_02"
+ },
+ "stone": {
+  "source": "Poly Haven",
+  "id": "stacked_stone_wall",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/stacked_stone_wall"
+ },
+ "brick": {
+  "source": "Poly Haven",
+  "id": "brick_wall_02",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/brick_wall_02"
+ },
+ "deck": {
+  "source": "Poly Haven",
+  "id": "wood_planks_grey",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/wood_planks_grey"
+ },
+ "board": {
+  "source": "Poly Haven",
+  "id": "weathered_planks",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/weathered_planks"
+ },
+ "door": {
+  "source": "Poly Haven",
+  "id": "rough_pine_door",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/rough_pine_door"
+ },
+ "metal": {
+  "source": "Poly Haven",
+  "id": "metal_plate_02",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/metal_plate_02"
+ },
+ "stain": {
+  "source": "Poly Haven",
+  "id": "brown_planks_05",
+  "licence": "CC0",
+  "url": "https://polyhaven.com/a/brown_planks_05"
+ }
+}

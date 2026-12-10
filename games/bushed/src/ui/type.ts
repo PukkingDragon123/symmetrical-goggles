@@ -16,42 +16,34 @@
 // Accessibility: high contrast puts a solid plate behind words and pushes the ink to white; the marker can be
 // turned off; captions name who is talking even off screen.
 
-// r11-fonts: every face is a pixel-art face now (owner: "I better not see a single non-pixel-art font"); the vector
-// serifs (Cormorant, EB Garamond, Grenze, IM Fell, Cinzel, Unifraktur, Almendra, Federant, Kings) are gone from the UI.
-// The stacks fall back only to other pixel faces (src/ui/pixfont.ts PIX).
-import { loadPixelFonts, type PixFace } from './pixfont'; // r11-fonts
+// r12-fonts: real typefaces (owner, round 12: "normal, professional fonts only, nothing pixel"). Inter for the
+// interface (HUD, subtitles, menus, prompts), Source Serif 4 for titles and chapter cards, both SIL OFL from Google
+// Fonts (public/assets/fonts/*.woff2, credited in CREDITS.md; loaded by src/ui/typeset.ts). Antialiased, kerned.
+import { loadFaces, familyStack, type TypeFace } from './typeset'; // r12-fonts
 
-export const UI_SERIF = `'Alagard UI', 'Jersey 10', 'Micro 5', monospace`;
-export const UI_DISPLAY = `'Alagard UI', 'Jersey 10', 'Micro 5', monospace`;
+export const UI_SERIF = familyStack('Inter'); // r12-fonts: the text face (the name is historical)
+export const UI_DISPLAY = familyStack('Source Serif 4');
 
-// r8b-story: THE FACE. One font sets the words that matter: titles, objectives, dialogue, chapter cards, the
-// notebook's ink, the slips and the tags (--ui-display, and uiFace() for canvas ink). Swapping it is this one line
-// (or the "Font" line in the pause notebook, which is the player's own choice and wins over it):
-export const UI_FACE = 'Alagard UI'; // r9-story: the user's pick, Alagard (Hewett Tsoi), pixel art at 16 px x the UI scale
-/** r11-fonts: the faces on offer, all pixel art (public/assets/fonts; credited in CREDITS.md). em: the native pixel
- *  em in CSS px; k: how many native ems make one UI text size (small-capped faces are shown at 2x so their capitals
- *  match Alagard's); pix: the face's key in src/ui/pixfont.ts */
-export const UI_FACES: { id: string; name: string; file: string; k: number; em: number; pix: PixFace; weight?: string }[] = [
-  { id: 'Alagard UI', name: 'Alagard', file: 'AlagardUI.ttf', k: 1, em: 16, pix: 'display', weight: '400' }, // r9-story: Alagard + accents (Alagard-LICENSE.txt)
-  { id: 'Jersey 10', name: 'Jersey', file: 'Jersey10.ttf', k: 1, em: 1400 / 75, pix: 'body' }, // r11-fonts (OFL)
-  { id: 'Silkscreen', name: 'Silkscreen', file: 'Silkscreen.ttf', k: 2, em: 8, pix: 'label' }, // r11-fonts (OFL)
-  { id: 'Tiny5 Hand', name: 'Tiny5', file: 'Tiny5-Italic.ttf', k: 1, em: 16, pix: 'hand' }, // r11-fonts (OFL; its slant's native grid is 16 px)
-  { id: 'Micro 5', name: 'Micro 5', file: 'Micro5.ttf', k: 2, em: 11, pix: 'small' }, // r9-story (OFL)
+// r8b-story: THE FACE. One font sets the words on screen (--ui-serif / --ui-sans, and uiFace() for canvas ink): the
+// player's pick in the notebook's Font line wins over it.
+export const UI_FACE = 'Inter'; // r12-fonts
+/** r12-fonts: the faces on offer (all real, OFL). k: optical size next to Inter; pix: the face's role in typeset.ts */
+export const UI_FACES: { id: string; name: string; k: number; em: number; pix: TypeFace }[] = [
+  { id: 'Inter', name: 'Inter', k: 1, em: 16, pix: 'ui' },
+  { id: 'Source Serif 4', name: 'Source Serif', k: 1.06, em: 16, pix: 'serif' },
+  { id: 'Overpass', name: 'Overpass', k: 1.02, em: 16, pix: 'sign' },
 ];
-const faceFaces = UI_FACES.map((f) => `@font-face { font-family: '${f.id}'; src: url(assets/fonts/${f.file}); font-weight: ${f.weight ?? '400'}; font-display: block; }`).join('\n')
-  + `\n@font-face { font-family: 'Jersey 15'; src: url(assets/fonts/Jersey15.ttf); font-display: block; }`;
-/** the face in use (the player's pick, else UI_FACE), as a CSS / canvas font-family list (pixel faces only) */
-export function uiFace(): string { return `'${uiPrefs.face}', 'Alagard UI', 'Jersey 10', 'Micro 5', monospace`; }
-/** the face's optical size next to Alagard (multiply canvas font sizes by it) */
-export function uiFaceK(): number { const f = UI_FACES.find((x) => x.id === uiPrefs.face); return f ? (f.em * f.k) / 16 : 1; }
-/** r11-fonts: the pixel face key (src/ui/pixfont.ts) of the face in use, and its whole-number UI multiple */
-export function uiPix(): { face: PixFace; k: number; em: number } { const f = UI_FACES.find((x) => x.id === uiPrefs.face) ?? UI_FACES[0]; return { face: f.pix, k: f.k, em: f.em }; }
+/** the face in use (the player's pick, else UI_FACE), as a CSS / canvas font-family list */
+export function uiFace(): string { return familyStack(uiPrefs.face); }
+/** the face's optical size next to Inter (multiply canvas font sizes by it) */
+export function uiFaceK(): number { const f = UI_FACES.find((x) => x.id === uiPrefs.face); return f ? f.k : 1; }
+/** the typeset.ts role of the face in use */
+export function uiPix(): { face: TypeFace; k: number; em: number } { const f = UI_FACES.find((x) => x.id === uiPrefs.face) ?? UI_FACES[0]; return { face: f.pix, k: f.k, em: f.em }; }
 
 /** faint film grain as a tile (feTurbulence), for the backs of cards */
 const GRAIN = `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .92 0 0 0 0 .89 0 0 0 0 .82 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")`;
 
 const CSS = `
-${faceFaces}
 :root {
   --ui-serif: ${UI_SERIF};
   --ui-display: ${UI_DISPLAY};
@@ -131,51 +123,24 @@ body > div[style*="PatrickHand"] > div { border-radius: 1px !important; border: 
 body > div[style*="PatrickHand"] > div[style*="rgba(20, 16, 12"] { background: rgba(9,8,7,.72) !important; }
 body > div[style*="PatrickHand"] > div[style*="rgba(120, 90, 40"] { background: rgba(9,8,7,.86) !important; border-color: rgba(232,225,209,.7) !important; box-shadow: 0 0 10px rgba(232,225,209,.18); }
 `;
-const PIXEL_CSS = `
-/* ---------------------------------------------------------------------------------------- r9-story: pixel art UI
-   One face (Alagard UI), one text size: 16 px times the UI scale --px (a whole number: 2 at 720p, 3 at 1080p, set
-   from the window height and the Text size setting), 32 px for titles, --pxs for small print. No antialiasing, no text
-   shadows, no blurred plates, no letter-spacing, no italics or faux bold: the glyphs land on whole pixels. */
-@font-face { font-family: 'Alagard'; src: url(assets/fonts/Alagard.ttf); font-display: block; }
-:root.ui-pixel {
-  --px: 2; --pxs: 1; --fem: 16px; /* r11-fonts: --fem = the face's native em x its UI multiple (set by uiPrefs.apply) */
-  --fs: calc(var(--fem) * var(--px)); --fs2: calc(var(--fem) * 2 * var(--px)); --fss: calc(var(--fem) * var(--pxs)); --lh: calc(var(--fem) * 1.125 * var(--px)); --b: calc(1px * var(--px));
-  --ui-serif: 'Alagard UI', 'Jersey 10', 'Micro 5', monospace; --ui-display: 'Alagard UI', 'Jersey 10', 'Micro 5', monospace;
-  --ui-shadow: none; --ui-shadow-soft: none; --ui-track: 0em; --ui-grain: none; --ui-soft: normal;
-  --ui-ink: #ecdfbf; --ui-ink-2: #cdbb93; --ui-ink-3: #9d8c6c; --ui-hair: #6c5a44; --ui-accent: #8c2a1c; --ui-accent-ink: #c4583a;
-  --ui-brass: #d29331; --ui-night: #0d0907; --ui-plate: #1b120c;
-  --pal-ink: #1b120c; --pal-paper: #e6d6ae; --pal-paper2: #cdb88a; --pal-paper4: #7a6143; --pal-leather: #4a2418; --pal-leather2: #6c3820; --pal-red: #8c2a1c;
+// r12-fonts: the type layer (replaces r9's pixel layer). Inter for every word on screen, set by size steps of --ui-u
+// (one CSS px at 1080p, scaled with the window and the Text size setting), tight tracking on capitals, a soft shadow
+// (not a plate) where words sit on the picture; Source Serif 4 for the big titles and chapter cards.
+const TYPE_CSS = `
+:root {
+  --ui-sans: ${UI_SERIF};
+  --ui-px: 2;
 }
-:root.ui-pixel body *:not(canvas):not(svg):not(svg *) {
-  font-family: var(--ui-display) !important; font-size: var(--fs) !important; /* the player's Font line wins; Alagard UI by default */ line-height: var(--lh) !important;
-  text-shadow: none !important; -webkit-font-smoothing: none !important; font-smooth: never; text-rendering: optimizeSpeed !important;
-  font-kerning: none; letter-spacing: 0 !important; word-spacing: 0 !important; font-style: normal !important; font-weight: 400 !important;
-  font-synthesis: none; font-variation-settings: normal !important; font-feature-settings: normal !important; filter: none !important;
-  backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-radius: 0 !important; box-shadow: none !important;
-  image-rendering: pixelated;
-}
-:root.ui-pixel body :is(.cine__name, .chcard__t, .ft.title, .bl-n, .ui-title) { font-size: var(--fs2) !important; line-height: calc(var(--fem) * 2.125 * var(--px)) !important; }
-:root.ui-pixel body :is(.cine__tsub, .cine__skip, .chcard__k, .bobjm, .ui-small, #talk-sub .hint) { font-size: var(--fss) !important; line-height: calc(var(--fem) * 1.125 * var(--pxs)) !important; }
-:root.ui-pixel body :is(.cine__who, #talk-sub .who, .ft .who, .chcard__k) { color: var(--ui-accent-ink) !important; text-transform: none !important; }
-/* words arrive in four steps, not a blur */
-@keyframes ui-bleed { 0% { opacity: 0; } 100% { opacity: 1; } }
-:root.ui-pixel .ui-bleed, :root.ui-pixel body .cine__sub .w, :root.ui-pixel body .chcard.is-in .chcard__t .l { animation-timing-function: steps(4, end) !important; }
-/* the blurred dark ovals and vignette plates behind words go; words that sit on the picture get a pixel plate */
-:root.ui-pixel body .chcard::before, :root.ui-pixel body .chcard::after { display: none !important; }
-:root.ui-pixel body .chcard__in { background: var(--pal-ink); padding: calc(8px * var(--px)) calc(12px * var(--px)); border: var(--b) solid var(--pal-leather2); outline: var(--b) solid var(--pal-ink); }
-:root.ui-pixel body .chcard__hair, :root.ui-pixel body .cine__hair { height: var(--b) !important; background: var(--ui-accent) !important; }
-:root.ui-pixel body .ui-key { min-width: calc(14px * var(--px)); height: calc(16px * var(--px)); padding: 0 calc(3px * var(--px)); border: var(--b) solid var(--ui-ink-2);
-  background: var(--pal-ink); color: var(--ui-ink); font-size: var(--fss) !important; text-transform: none; vertical-align: 0; }
-:root.ui-pixel #game { image-rendering: pixelated; }
-/* r9-story: words over the picture (talk subtitles, open-frame cinematic lines, the flat-UI fallbacks) sit on an ink
-   plate cut on whole pixels, one line at a time, instead of a shadow */
-:root.ui-pixel body :is(#talk-sub .line, .cine:not(.is-box) .cine__tx, .ft.speech, .ft.thought, .ft.toast .tx) {
-  display: inline; background: var(--ui-plate) !important; color: var(--ui-ink); padding: var(--b) calc(4px * var(--px)) 0;
-  -webkit-box-decoration-break: clone; box-decoration-break: clone; outline: none; }
-:root.ui-pixel body #talk-sub .who { display: table; margin: 0 auto var(--b); background: var(--ui-plate); padding: var(--b) calc(4px * var(--px)) 0; }
-/* centred by margins, not a half-pixel translate, so the glyphs stay on the grid; it fades in four steps */
-:root.ui-pixel body #talk-sub, :root.ui-pixel body #talk-sub.on { left: 0; right: 0; margin: 0 auto; transform: none !important;
-  -webkit-font-smoothing: none; transition: opacity .4s steps(4, end) !important; }
+body .cine, body .chcard, body #talk-sub, body .ft, body .bobj, body .ui-serif, body .ui-kick, body .ui-key, body #scout-marks .m,
+body .cine__sub, body .cine__who, body .cine__tsub, body .cine__skip, body .chcard__k, body .chcard__s {
+  font-family: var(--ui-serif); font-kerning: normal; font-optical-sizing: auto; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body .cine__name, body .chcard__t, body .ui-title, body .ui-display { font-family: var(--ui-display); font-optical-sizing: auto; letter-spacing: -.005em; }
+body .cine__name { font-weight: 600; letter-spacing: .01em; }
+body .chcard__t { font-weight: 600; }
+body .cine__sub { font-weight: 500; letter-spacing: 0; line-height: 1.35; }
+body .chcard__s { font-family: var(--ui-display); font-style: italic; font-weight: 400; }
+body .cine__who, body .chcard__k, body .ui-kick { font-weight: 650; letter-spacing: .14em; }
+body .ui-key { font-weight: 600; letter-spacing: .02em; border-radius: 3px; }
 `;
 export interface UiPrefs { scale: number; contrast: boolean; marker: boolean; captions: boolean; face?: string }
 const KEY = 'bushed.ui';
@@ -213,8 +178,7 @@ class Prefs {
     const r = document.documentElement;
     r.style.setProperty('--ui-scale', String(this.v.scale));
     // r8b-story: the face drives the display stack (and loads; canvas ink repaints on onChange once it is in)
-    r.style.setProperty('--ui-display', uiFace());
-    { const f = UI_FACES.find((x) => x.id === this.face) ?? UI_FACES[0]; r.style.setProperty('--fem', `${+(f.em * f.k).toFixed(4)}px`); r.style.setProperty('--ui-serif', uiFace()); } // r11-fonts
+    r.style.setProperty('--ui-serif', uiFace()); r.style.setProperty('--ui-display', UI_DISPLAY); // r12-fonts
     try { void document.fonts?.load(`20px '${this.face}'`).then(() => { if (this.loadedFace !== this.face) { this.loadedFace = this.face; for (const s of this.subs) s(this.all); } }); } catch { /* fine */ }
     r.classList.toggle('ui-contrast', this.v.contrast);
   }
@@ -230,17 +194,16 @@ export function ensureUiType(): void {
   st.id = 'ui-type';
   st.textContent = CSS;
   document.head.prepend(st);
-  // r9-story: the pixel layer after the rest (it wins), the class, and the whole-number UI scale from the window
-  const px = document.createElement('style'); px.id = 'ui-pixel'; px.textContent = PIXEL_CSS; document.head.appendChild(px);
-  document.documentElement.classList.add('ui-pixel');
-  const scale = () => document.documentElement.style.setProperty('--px', String(uiPx())), smallPx = () => document.documentElement.style.setProperty('--pxs', String(Math.max(1, uiPx() - 1)));
-  addEventListener('resize', () => { scale(); smallPx(); }); uiPrefs.onChange(() => { scale(); smallPx(); }); scale(); smallPx();
+  // r12-fonts: the type layer after the rest (it wins); --px stays as a UI size step for the few layouts that use it
+  const tl = document.createElement('style'); tl.id = 'ui-typeset'; tl.textContent = TYPE_CSS; document.head.appendChild(tl);
+  const scale = () => document.documentElement.style.setProperty('--px', String(uiPx()));
+  addEventListener('resize', scale); uiPrefs.onChange(scale); scale();
   uiPrefs.apply();
   // start the download now (the first words should not flash in a fallback face)
   try {
     const fs = (document as unknown as { fonts?: { load(spec: string): Promise<unknown> } }).fonts;
-    void fs?.load(`16px 'Alagard UI'`); void fs?.load(`16px Alagard`); void fs?.load(`11px 'Micro 5'`); // r9-story
-    void loadPixelFonts(); // r11-fonts: the pixel faces (canvas and DOM)
+    void loadFaces(); // r12-fonts: Inter, Source Serif 4 ... (canvas and DOM)
+    void fs?.load(`16px Inter`);
   } catch { /* fine */ }
   // URL switches for testing and players who know: ?uiscale=1.3, ?contrast
   try {
@@ -251,7 +214,7 @@ export function ensureUiType(): void {
   } catch { /* fine */ }
 }
 
-/** r9-story: the UI's pixel scale, a whole number: 16 px text times this. 2 at 720p, 3 at 1080p, 4 at 1440p; the
+/** r9-story: the UI's size step, a whole number (r12-fonts: no longer a pixel grid). 2 at 720p, 3 at 1080p, 4 at 1440p; the
  *  Text size setting moves it a step (S -1, L +1, XL +2) */
 export function uiPx(): number {
   const h = typeof innerHeight === 'number' ? innerHeight : 720;

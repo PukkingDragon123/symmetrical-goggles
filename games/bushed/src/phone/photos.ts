@@ -1,4 +1,4 @@
-import { pxFill } from '../ui/pixfont'; // r11-fonts: pixel type
+import { fillType } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 // The camera roll: photos taken with the phone, kept in game.photos and saved to localStorage (its own key, so the
 // game's save file stays as it was). A photo is a small JPEG data URL plus where and when it was taken and whether
 // a cryptid was in frame (those come out wrong: torn, smeared, the colours split, a face where there wasn't one).
@@ -100,7 +100,7 @@ export function glitchPhoto(c: HTMLCanvasElement, seed: number, focus: { x: numb
   g.fillStyle = 'rgba(235,230,200,0.55)';
   g.beginPath(); g.arc(bx - er * 3, by, er, 0, Math.PI * 2); g.arc(bx + er * 3, by, er, 0, Math.PI * 2); g.fill();
   // a timestamp that's wrong
-  g.font = `${Math.round(H * 0.03)}px SpecialElite, monospace`;
+  g.font = `700 ${Math.round(H * 0.03)}px "Courier Prime", monospace`; // r12-fonts: the date stamp
   g.fillStyle = 'rgba(255,120,60,0.85)';
-  pxFill(g, '03:12  ??/??/????', W * 0.05, H * 0.95);
+  fillType(g, '03:12  ??/??/????', W * 0.05, H * 0.95);
 }

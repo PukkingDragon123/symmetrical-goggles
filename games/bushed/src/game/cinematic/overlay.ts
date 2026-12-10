@@ -6,7 +6,7 @@
 //   cineUI.letterbox(true, 1.2); cineUI.fade(false, 2.5); cineUI.subtitle('Kid.', 'Pépère', 3);
 //   cineUI.title('BUSHED', 'Kettle Lake, Northern Ontario', 6); cineUI.skip(0.4); chapterCard({ kicker, title, sub })
 const CSS = `
-.cine { position: fixed; inset: 0; pointer-events: none; z-index: 30; font-family: Alagard, monospace; color: #ece1c8;
+.cine { position: fixed; inset: 0; pointer-events: none; z-index: 30; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-kerning: normal; color: #ece1c8; /* r12-fonts */
   --bar: 12.5vh; --ease: cubic-bezier(.22,.61,.36,1); }
 .cine__fade { position: absolute; inset: 0; background: #000; opacity: 0; transition: opacity 1.5s ease-in-out; }
 .cine__bar { position: absolute; left: 0; right: 0; height: var(--bar); background: #000; transform: scaleY(0); transition: transform 1.3s var(--ease); }
@@ -50,7 +50,7 @@ const CSS = `
 .cine__skip circle { fill: none; stroke-width: 2.2; }
 .cine__skip .bg { stroke: rgba(236,225,200,.22); } .cine__skip .fg { stroke: #ece1c8; stroke-dasharray: 75.4; stroke-dashoffset: 75.4; }
 .chcard { position: fixed; inset: 0; z-index: 29; pointer-events: none; display: flex; align-items: center; justify-content: center;
-  font-family: Alagard, monospace; color: #efe3c6; opacity: 0; transition: opacity 1.2s cubic-bezier(.45,0,.55,1); }
+  font-family: "Source Serif 4", Georgia, serif; color: #efe3c6; /* r12-fonts */ opacity: 0; transition: opacity 1.2s cubic-bezier(.45,0,.55,1); }
 .chcard.is-in { opacity: 1; }
 .chcard::before { content: ''; position: absolute; inset: 0; background: radial-gradient(56% 42% at 50% 46%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.26) 55%, rgba(0,0,0,0) 100%); }
 .chcard__in { position: relative; text-align: center; transform: translateY(-4vh); text-shadow: 0 3px 0 rgba(0,0,0,.85), 0 0 12px rgba(0,0,0,.6); }

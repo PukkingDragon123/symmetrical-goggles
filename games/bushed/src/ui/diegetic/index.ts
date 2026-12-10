@@ -24,8 +24,10 @@ const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 // scene is drawn into (VIEW.h: its height, set every frame from the renderer). Words in Alagard 16 px.
 const VIEW = { h: 360 };
 /** metres per render pixel at a view depth (the view camera's fov) */
-const texelAt = (cam: THREE.PerspectiveCamera, depth: number) => (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * depth) / Math.max(120, VIEW.h);
-const snap = (v: number, t: number) => Math.round(v / t) * t;
+// r12-fonts: one layout unit is VIEW.h / 400 render pixels (the slips keep their size on the screen at any resolution;
+// the canvases are drawn at 4x and shown smooth, so no whole-pixel snapping)
+const texelAt = (cam: THREE.PerspectiveCamera, depth: number) => (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2) * depth) / 400;
+const snap = (v: number, t: number) => { void t; return v; };
 function pxMat(tex: THREE.Texture): THREE.MeshBasicMaterial {
   // depth written (the view's squashed depth): the look's ink-outline pass then sees paper here, not the world behind it
   return new THREE.MeshBasicMaterial({ map: tex, color: 0xe8e4dc, transparent: false, alphaTest: 0.5, depthTest: false, depthWrite: true });
@@ -33,10 +35,14 @@ function pxMat(tex: THREE.Texture): THREE.MeshBasicMaterial {
 /** a torn paper ground in rows y0..y1 of a texel canvas: ragged top and right edges, foxed, the palette paper */
 function tornPaper(g: CanvasRenderingContext2D, w: number, y0: number, y1: number, seed: number, tint: string): void {
   pxPaper(g, 0, y0, w, y1 - y0, seed, { tint, edge: 0.8 });
+  // r12-fonts: a torn top and right edge cut as one smooth ragged path (no pixel steps)
   const R = new Rnd(seed);
-  for (let x = 0; x < w; x++) { const d = R.r() < 0.3 ? 1 + R.i(2) : 0; if (d) g.clearRect(x, y0, 1, d); }
-  for (let y = y0; y < y1; y++) { const d = R.r() < 0.35 ? 1 + R.i(2) : 0; if (d) g.clearRect(w - d, y, d, 1); }
-  for (let x = 0; x < w; x++) { const d = R.r() < 0.25 ? 1 : 0; if (d) g.clearRect(x, y1 - 1, 1, 1); }
+  g.save(); g.globalCompositeOperation = 'destination-in'; g.beginPath();
+  g.moveTo(0, y0 + 1 + R.r() * 1.5);
+  for (let x = 2; x < w - 2; x += 2) g.lineTo(x, y0 + 0.3 + R.r() * 1.8);
+  g.lineTo(w - 1 - R.r() * 1.5, y0 + 1);
+  for (let y = y0 + 2; y < y1 - 1; y += 2) g.lineTo(w - 0.3 - R.r() * 1.8, y);
+  g.lineTo(w - 1, y1 - 0.4); g.lineTo(0, y1 - 0.2 - R.r() * 0.6); g.closePath(); g.fillStyle = '#000'; g.fill(); g.restore();
 }
 
 // ---------------------------------------------------------------------------------------------- slips

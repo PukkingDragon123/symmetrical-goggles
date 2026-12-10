@@ -3,7 +3,7 @@
 // to the game as a Place (colliders, distance-culled group, updates). One later-boot task (src/main.ts).
 import * as THREE from 'three';
 import { SPOTS, WORLD, heightAt } from '../layout';
-import { loadPixelFonts } from '../../ui/pixfont';
+import { loadFaces } from '../../ui/typeset';
 import { hud } from '../../ui/hud';
 import { registerReserveMats } from './mats';
 import { registerReserveSounds } from './sfx';
@@ -15,7 +15,7 @@ import { Nessie } from './nessie';
 type G = any;
 
 export async function installReserve(g: G): Promise<void> {
-  await loadPixelFonts();
+  await loadFaces();
   registerReserveMats();
   registerReserveSounds();
   const rings = new Rings();

@@ -16,7 +16,11 @@ MODELS = ['CashRegister_01', 'vintage_radio_transceiver', 'hanging_industrial_la
           'can_rusted', 'oil_tin', 'watering_can_metal_01', 'metal_jug', 'jug_01', 'vintage_oil_lamp', 'small_oil_can_01',
           'russian_food_cans_01', 'wooden_lantern_01', 'folding_wooden_stool', 'wine_barrel_01', 'mantel_clock_01',
           'vintage_telephone_wall_clock', 'barrel_stove', 'pull_chain_light_socket', 'lightbulb_01', 'wooden_bowl_01',
-          'magnifying_glass_01', 'measuring_tape_01', 'pocket_watch', 'vintage_lighter', 'old_tyre', 'Barrel_02']
+          'magnifying_glass_01', 'measuring_tape_01', 'pocket_watch', 'vintage_lighter', 'old_tyre', 'Barrel_02',
+          # r12-shop: the owners' kitchen and front room behind the shop, the yard round the house
+          'painted_wooden_table', 'painted_wooden_chair_02', 'electric_stove', 'painted_wooden_cabinet', 'painted_wooden_sofa',
+          'ArmChair_01', 'vintage_electric_kettle', 'pot_enamel_01', 'wooden_cutting_board', 'planter_box_01', 'planter_box_02',
+          'potted_plant_01', 'potted_plant_02', 'small_lpg_tank', 'security_light', 'side_table_01', 'watering_can_metal_01']
 TEXTURES = {  # id -> {map: res}
     'wood_floor_worn': '2k', 'stained_pine': '1k', 'wood_cabinet_worn_long': '1k', 'white_planks_clean': '1k',
     'wood_planks_grey': '1k', 'weathered_brown_planks': '1k', 'worn_corrugated_iron': '1k', 'rusty_metal_02': '1k',
@@ -29,6 +33,9 @@ TEXTURES = {  # id -> {map: res}
     # round 2: the stove, the cooler, the chainsaw, the pelts / snowshoes / blankets / rope / chinking
     'rusty_metal_04': '1k', 'rusty_metal_05': '1k', 'rust_coarse_01': '1k', 'metal_grate_rusty': '1k', 'rusty_metal_grid': '1k',
     'wool_boucle': '1k', 'knitted_fleece': '1k', 'brown_leather': '1k', 'fabric_leather_01': '1k', 'rough_linen': '1k',
+    # r12-shop: the house (wallpaper, kitchen linoleum, curtains, chimney brick, kitchen cabinets, fieldstone)
+    'decrepit_wallpaper': '2k', 'old_linoleum_flooring_01': '1k', 'gingham_check': '1k', 'fabric_pattern_05': '1k',
+    'fabric_pattern_07': '1k', 'large_red_bricks': '1k', 'kitchen_wood': '1k', 'stacked_stone_wall': '1k', 'dirty_carpet': '1k',
     'clay_plaster': '1k', 'white_plaster_rough_01': '1k', 'rubberized_track': '1k', 'blue_metal_plate': '1k', 'faux_fur_geometric': '1k', 'curly_teddy_natural': '1k',
 }
 

@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { crunchMaterial } from '../../gfx/crunch';
 import { UI_FACES, uiPrefs } from '../type';
 import { INK, INK_2, RED, PENCIL, Wob, face, paper, ink, inkWrap, hand, box, ring, pencilSlider, strike } from './ink';
-import { pixelText } from '../pixfont'; // r11-fonts
+import { typeText } from '../typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 import { PAL, Rnd, pxCanvas, pxText, pxWrap, pxWidth, pxLine, pxRect, pxBox, pxRing, pxSlider, pxPaper, crisp, nearest } from './pixink'; // r9-story
 
 export type NoteTab = 'notes' | 'settings' | 'keys' | 'leave';
@@ -70,9 +70,9 @@ export class FieldNotebook {
   private halfR = new THREE.Group();
   private pageL!: THREE.Mesh;
   private pageR!: THREE.Mesh;
-  private base = pxCanvas(TW, TH); // r9-story: texel-size spreads
-  private old = pxCanvas(TW, TH);
-  private next = pxCanvas(TW, TH);
+  private base = canvas(CW, CH); // r12-fonts: the full-resolution spread again (real type, smooth), not texel-size pixel art
+  private old = canvas(CW, CH);
+  private next = canvas(CW, CH);
   /** r9-story: the render target's height the view scene is drawn into, and the view camera's fov (pause.ts) */
   screenH = 360;
   fov = 58;
@@ -170,7 +170,7 @@ export class FieldNotebook {
 
   private tex(c: HTMLCanvasElement): THREE.CanvasTexture {
     const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace; nearest(t); // r9-story: texels, nearest
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; // r12-fonts: smooth, mipmapped
     return t;
   }
 
@@ -256,8 +256,9 @@ export class FieldNotebook {
     this.paint(this.next, tab);
     const gb = this.base.getContext('2d')!;
     // under the leaf: the facing page stays as it was until the leaf lands on it
-    if (this.leafDir > 0) { gb.drawImage(this.old, 0, 0, THW, TH, 0, 0, THW, TH); gb.drawImage(this.next, THW, 0, THW, TH, THW, 0, THW, TH); }
-    else { gb.drawImage(this.next, 0, 0, THW, TH, 0, 0, THW, TH); gb.drawImage(this.old, THW, 0, THW, TH, THW, 0, THW, TH); }
+    const hw = this.base.width / 2, hh = this.base.height; // r12-fonts: the spread's own size
+    if (this.leafDir > 0) { gb.drawImage(this.old, 0, 0, hw, hh, 0, 0, hw, hh); gb.drawImage(this.next, hw, 0, hw, hh, hw, 0, hw, hh); }
+    else { gb.drawImage(this.next, 0, 0, hw, hh, 0, 0, hw, hh); gb.drawImage(this.old, hw, 0, hw, hh, hw, 0, hw, hh); }
     this.baseTex.needsUpdate = true; this.oldTex.needsUpdate = true; this.nextTex.needsUpdate = true;
     // forward: the leaf is the old right page (front) carrying the new left page (back); backward, the mirror
     const fm = this.leaf.material as THREE.MeshBasicMaterial, bm = this.leafBack.material as THREE.MeshBasicMaterial;
@@ -617,8 +618,7 @@ export class FieldNotebook {
       UI_FACES.forEach((f, i) => {
         const col = i % 2, x = R0 + 4 + col * 92, y2 = ry + Math.floor(i / 2) * 18;
         let w: number;
-        if (f.id === 'Alagard UI') w = pxText(g, f.name, x, y2, { color: f.id === cur ? PAL.ink : PAL.ink2, max: 84 });
-        else w = pixelText(g, f.name, x, y2, { face: f.pix, s: f.em < 12 ? 2 : 1, color: f.id === cur ? PAL.ink : PAL.ink2, maxW: 84 }).w; // r11-fonts: each name in its own pixel face
+        w = typeText(g, f.name, x, y2, { face: f.pix, s: f.em < 12 ? 2 : 1, color: f.id === cur ? PAL.ink : PAL.ink2, maxW: 84 }).w; // r12-fonts: each name in its own face
         if (f.id === cur) pxRing(g, x + w / 2, y2 - 5, w / 2 + 4, 8, PAL.red, i + 2);
         else if (isHover('face', f.id)) pxLine(g, x, y2 + 3, x + w, y2 + 3, PAL.red2);
         reg(x - 3, y2 - 13, w + 6, 17, { kind: 'pick', key: 'face', value: f.id });
@@ -722,15 +722,20 @@ function askFaces(then: () => void): void {
   facesAsked = true;
   try { void Promise.all(UI_FACES.map((f) => document.fonts.load(`31px '${f.id}'`))).then(then, then); } catch { /* fine */ }
 }
-/** r9-story: a pixel index tab: a paper tongue in the tab's colour, square corners clipped, the label in Alagard */
+/** r12-fonts: an index tab: a paper tongue in the tab's colour, rounded at the fore-edge, the label in Source Serif 4
+ *  (drawn at 4x the tab's texel size, smooth) */
 function tabTex(label: string, col: string): THREE.CanvasTexture {
-  const c = pxCanvas(TAB_W, TAB_H), g = c.getContext('2d', { willReadFrequently: true })!;
-  pxPaper(g, 0, 0, TAB_W, TAB_H, label.length, { tint: col, edge: 0.6 });
-  g.clearRect(TAB_W - 1, 0, 1, 2); g.clearRect(TAB_W - 2, 0, 1, 1); g.clearRect(TAB_W - 1, TAB_H - 2, 1, 2); g.clearRect(TAB_W - 2, TAB_H - 1, 1, 1);
-  pxRect(g, 0, 0, TAB_W - 2, 1, PAL.paper5); pxRect(g, 0, TAB_H - 1, TAB_W - 2, 1, PAL.paper5); pxRect(g, TAB_W - 1, 2, 1, TAB_H - 4, PAL.paper5);
-  pxText(g, label, 10, 15, { color: col === '#6e7a6a' || col === '#a2503c' ? PAL.white : PAL.ink });
-  crisp(c);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; nearest(t);
+  const K = 4, w = TAB_W * K, h = TAB_H * K;
+  const c = canvas(w, h), g = c.getContext('2d')!;
+  g.beginPath(); g.roundRect(0, 2, w - 2, h - 4, [0, 18, 18, 0]); g.fillStyle = col; g.fill();
+  paper(g, 0, 2, w - 2, h - 4, label.length, { tint: col });
+  g.globalCompositeOperation = 'destination-in'; g.beginPath(); g.roundRect(0, 2, w - 2, h - 4, [0, 18, 18, 0]); g.fill();
+  g.globalCompositeOperation = 'source-over';
+  g.strokeStyle = 'rgba(30,20,12,.4)'; g.lineWidth = 2; g.beginPath(); g.roundRect(1, 3, w - 4, h - 6, [0, 17, 17, 0]); g.stroke();
+  const light = col === '#6e7a6a' || col === '#a2503c';
+  g.fillStyle = light ? '#f6ecd2' : '#1f1510'; g.font = face(40, 600); g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText(label, 34, h / 2 + 2, w - 60);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 /** the smooth tab (unused since r9) */

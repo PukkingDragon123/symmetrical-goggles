@@ -6,7 +6,7 @@
 // word is pixel type (src/ui/pixfont.ts via mats.ts signDecal).
 import * as THREE from 'three';
 import { SPOTS, ROADS, CAMP_SITES, RESERVE_SPOTS, heightAt, roadInfo, WORLD } from '../layout';
-import { pixelFit, type PixFace } from '../../ui/pixfont';
+import { typeFit, type TypeFace } from '../../ui/typeset';
 import { hud } from '../../ui/hud';
 import { registerInteractable } from '../../game/interact';
 import { audio } from '../../audio/audio';
@@ -18,8 +18,8 @@ type G = any;
 const say = (t: string, d = 4) => hud.say(`<i>${t}</i>`, d);
 
 /** a sign line at the largest whole pixel scale that fits */
-export function fit(text: string, face: PixFace, maxW: number, sMax: number, extra: Partial<SignLine> = {}): SignLine {
-  return { text, face, s: pixelFit(text, face, maxW, sMax), ...extra };
+export function fit(text: string, face: TypeFace, maxW: number, sMax: number, extra: Partial<SignLine> = {}): SignLine {
+  return { text, face, s: typeFit(text, face, maxW, sMax), ...extra };
 }
 /** the heading that faces from (x,z) toward (tx,tz) */
 const face = (x: number, z: number, tx: number, tz: number) => Math.atan2(tx - x, tz - z);

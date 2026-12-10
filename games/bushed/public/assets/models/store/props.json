@@ -1,4 +1,15 @@
 {
+ "ArmChair_01": {
+  "kb": 267,
+  "mats": 1,
+  "size": [
+   0.849,
+   1.066,
+   0.766
+  ],
+  "src_tris": 5626,
+  "tris": 4000
+ },
  "CashRegister_01": {
   "kb": 987,
   "mats": 2,
@@ -32,6 +43,17 @@
   "src_tris": 4332,
   "tris": 1200
  },
+ "electric_stove": {
+  "kb": 1784,
+  "mats": 2,
+  "size": [
+   0.503,
+   0.859,
+   0.648
+  ],
+  "src_tris": 13914,
+  "tris": 5000
+ },
  "folding_wooden_stool": {
   "kb": 171,
   "mats": 1,
@@ -53,6 +75,17 @@
   ],
   "src_tris": 8968,
   "tris": 2500
+ },
+ "mantel_clock_01": {
+  "kb": 554,
+  "mats": 2,
+  "size": [
+   0.342,
+   0.16,
+   0.126
+  ],
+  "src_tris": 25721,
+  "tris": 3000
  },
  "metal_jug": {
   "kb": 78,
@@ -98,6 +131,17 @@
   "src_tris": 630,
   "tris": 630
  },
+ "painted_wooden_cabinet": {
+  "kb": 837,
+  "mats": 1,
+  "size": [
+   1.195,
+   1.182,
+   0.617
+  ],
+  "src_tris": 2227,
+  "tris": 2227
+ },
  "painted_wooden_chair_01": {
   "kb": 290,
   "mats": 1,
@@ -108,6 +152,94 @@
   ],
   "src_tris": 724,
   "tris": 724
+ },
+ "painted_wooden_chair_02": {
+  "kb": 798,
+  "mats": 1,
+  "size": [
+   0.639,
+   1.264,
+   0.662
+  ],
+  "src_tris": 1246,
+  "tris": 1246
+ },
+ "painted_wooden_sofa": {
+  "kb": 850,
+  "mats": 1,
+  "size": [
+   2.452,
+   1.281,
+   0.787
+  ],
+  "src_tris": 5826,
+  "tris": 3999
+ },
+ "painted_wooden_table": {
+  "kb": 593,
+  "mats": 1,
+  "size": [
+   2.406,
+   0.959,
+   1.137
+  ],
+  "src_tris": 600,
+  "tris": 600
+ },
+ "planter_box_01": {
+  "kb": 896,
+  "mats": 1,
+  "size": [
+   0.913,
+   0.425,
+   0.414
+  ],
+  "src_tris": 8094,
+  "tris": 4999
+ },
+ "planter_box_02": {
+  "kb": 912,
+  "mats": 1,
+  "size": [
+   1.252,
+   0.454,
+   0.467
+  ],
+  "src_tris": 10944,
+  "tris": 5000
+ },
+ "pot_enamel_01": {
+  "kb": 103,
+  "mats": 1,
+  "size": [
+   0.263,
+   0.179,
+   0.182
+  ],
+  "src_tris": 11416,
+  "tris": 1500
+ },
+ "potted_plant_01": {
+  "kb": 1607,
+  "mats": 2,
+  "size": [
+   0.587,
+   1.523,
+   0.626
+  ],
+  "src_tris": 176226,
+  "tris": 4178
+ },
+ "potted_plant_02": {
+  "kb": 1712,
+  "mats": 2,
+  "size": [
+   0.698,
+   0.842,
+   0.658
+  ],
+  "src_tris": 69806,
+  "tris": 3999
  },
  "propane_tank": {
   "kb": 859,
@@ -131,6 +263,39 @@
   "src_tris": 56128,
   "tris": 3000
  },
+ "security_light": {
+  "kb": 533,
+  "mats": 3,
+  "size": [
+   0.322,
+   0.531,
+   0.416
+  ],
+  "src_tris": 4668,
+  "tris": 1499
+ },
+ "side_table_01": {
+  "kb": 314,
+  "mats": 1,
+  "size": [
+   0.549,
+   0.551,
+   0.449
+  ],
+  "src_tris": 2756,
+  "tris": 1500
+ },
+ "small_lpg_tank": {
+  "kb": 905,
+  "mats": 1,
+  "size": [
+   0.41,
+   0.643,
+   0.41
+  ],
+  "src_tris": 15042,
+  "tris": 2400
+ },
  "standing_chalkboard_01": {
   "kb": 880,
   "mats": 2,
@@ -141,6 +306,28 @@
   ],
   "src_tris": 2372,
   "tris": 2372
+ },
+ "vintage_electric_kettle": {
+  "kb": 534,
+  "mats": 2,
+  "size": [
+   0.321,
+   0.305,
+   0.248
+  ],
+  "src_tris": 14838,
+  "tris": 1999
+ },
+ "watering_can_metal_01": {
+  "kb": 140,
+  "mats": 1,
+  "size": [
+   0.191,
+   0.197,
+   0.452
+  ],
+  "src_tris": 11837,
+  "tris": 2400
  },
  "wicker_basket_01": {
   "kb": 226,
@@ -207,6 +394,17 @@
   ],
   "src_tris": 7252,
   "tris": 2400
+ },
+ "wooden_cutting_board": {
+  "kb": 99,
+  "mats": 1,
+  "size": [
+   0.45,
+   0.042,
+   0.247
+  ],
+  "src_tris": 3520,
+  "tris": 600
  },
  "wooden_ladder": {
   "kb": 963,

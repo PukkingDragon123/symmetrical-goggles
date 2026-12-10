@@ -11,7 +11,7 @@
 //
 // Poses: idle (arms down, a little bob), talk (one hand up), point (arm out to the right, index finger), cheer (both
 // arms up), wipe (the back of the hand under the nose, the booger smeared along it).
-import { pixelText, pixelWidth } from '../ui/pixfont'; // r11-fonts
+import { typeText, typeWidth } from '../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 export type BoogPose = 'idle' | 'talk' | 'point' | 'cheer' | 'wipe';
 export interface BoogFrame {
@@ -484,16 +484,16 @@ export function paintBoogleIcon(g: G, x: number, y: number, s: number): void {
 }
 
 /** r11-fonts: the word mark's width at height h */
-export function boogleWordmarkWidth(h: number): number { return pixelWidth('Boogle', 'big', Math.max(1, Math.round((h * 0.72) / 15))); }
+export function boogleWordmarkWidth(h: number): number { return typeWidth('Boogle', 'toy', (h * 0.72) / 10); } // r12-fonts
 
 /** the word mark: "Boogle" in a round, friendly face, brown with a cream edge; the double o are two eyes whose dot
  *  pupils look down the road */
 export function paintBoogleWordmark(g: G, x: number, y: number, h: number, color = BOOG.ink): void {
   g.save();
-  // r11-fonts: the word mark in Jersey 15 at a whole scale, a hard cream outline one font pixel wide
-  const s = Math.max(1, Math.round((h * 0.72) / 15));
-  pixelText(g, 'Boogle', x, y, { face: 'big', s, color, outline: { n: 1, color: BOOG.cream } });
-  const wB = pixelWidth('B', 'big', s), wo = pixelWidth('o', 'big', s);
+  // r12-fonts: the word mark in Lilita One (OFL), a round friendly display face, with a thin cream keyline
+  const s = (h * 0.72) / 10;
+  typeText(g, 'Boogle', x, y, { face: 'toy', s, color, outline: { n: 0.45, color: BOOG.cream } });
+  const wB = typeWidth('B', 'toy', s), wo = typeWidth('o', 'toy', s);
   for (let i = 0; i < 2; i++) {
     const cx = x + wB + wo * (i + 0.5);
     g.fillStyle = BOOG.cream;

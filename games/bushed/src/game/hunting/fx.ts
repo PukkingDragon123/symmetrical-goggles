@@ -7,7 +7,7 @@ import { heightAt, normalAt } from '../../world/layout';
 import { applyPixelTex } from '../../gfx/tex';
 import { paintPaper, paperMesh } from '../../ui/paper';
 import { buildProduct } from '../../places/products'; // r7-pack: the cartridge box is a packaging product
-import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
+import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 // ------------------------------------------------------------------------------------------------ blood
 type BloodKind = 'bright' | 'frothy' | 'dark';
@@ -155,15 +155,17 @@ function pillow(w: number, h: number, d: number, segs = 14): THREE.BufferGeometr
 }
 /** a butcher-paper parcel tied with twine, a pencilled label; venison or moose */
 export function meatParcel(kind: 'venison' | 'moose_meat' | 'deer_liver'): THREE.Object3D {
-  const tex = canvasTex(64, 64, (g) => {
+  const tex = canvasTex(128, 128, (g) => {
+    g.scale(2, 2); // r12-fonts: drawn at 2x so the pencilled word is smooth type, not texels
     g.fillStyle = '#cdbb9a'; g.fillRect(0, 0, 64, 64);
     speckle(g, 64, 64, ['#b9a582', '#d9c9aa', '#bfa98a', '#a99070'], 260, kind.length);
     // creases, a bloody seep, the twine
     g.fillStyle = '#a8946f'; for (let k = 0; k < 6; k++) g.fillRect(4 + k * 10, 0, 1, 64);
     g.fillStyle = kind === 'deer_liver' ? '#5a1414' : '#7a2420'; g.fillRect(40, 44, 9, 5); g.fillRect(43, 49, 4, 3); g.fillStyle = '#9a3a2c'; g.fillRect(42, 45, 4, 2);
     g.fillStyle = '#e2d6b6'; g.fillRect(0, 30, 64, 3); g.fillRect(30, 0, 3, 64); g.fillStyle = '#8a7a5a'; g.fillRect(0, 33, 64, 1); g.fillRect(33, 0, 1, 64);
-    g.fillStyle = '#3a3530'; g.font = '8px monospace'; pxFill(g, kind === 'moose_meat' ? 'MOOSE' : kind === 'deer_liver' ? 'HEART' : 'DEER', 6, 20);
+    g.fillStyle = '#3a3530'; g.font = '700 14px Caveat, cursive'; fillType(g, kind === 'moose_meat' ? 'MOOSE' : kind === 'deer_liver' ? 'HEART' : 'DEER', 6, 22); // r12-fonts: a pencilled word in a real hand (Caveat)
   });
+  tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.needsUpdate = true; // r12-fonts
   const s = kind === 'moose_meat' ? 1.4 : kind === 'deer_liver' ? 0.8 : 1;
   const m = new THREE.Mesh(pillow(0.24 * s, 0.09 * s, 0.17 * s), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 }));
   m.castShadow = true;

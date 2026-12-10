@@ -31,7 +31,7 @@ import { buildForge, FORGE, type ForgePlace } from '../../places/forge';
 import { buildTongs, buildHammer } from '../../places/forge_parts';
 import { Workpiece, STOCK, heatColor, heatName, type Op } from './work';
 import { registerForgeItems, axeIds, maxSharp, setBit, applyToolMods, bitQuality } from './items';
-import { pxFill } from '../../ui/pixfont'; // r11-fonts: pixel type
+import { fillType } from '../../ui/typeset'; // r12-fonts: real type (src/ui/typeset.ts)
 
 export { chewHandle, applyToolMods, registerForgeItems } from './items';
 
@@ -111,7 +111,7 @@ export class ForgeStation extends Station {
     c.width = 448; c.height = 336;
     this.slateTex = new THREE.CanvasTexture(c);
     this.slateTex.colorSpace = THREE.SRGBColorSpace;
-    this.slateTex.magFilter = THREE.NearestFilter;
+    this.slateTex.anisotropy = 8; // r12-fonts: smooth chalk, no nearest texels
     const sm = place.parts.slate.material as THREE.MeshStandardMaterial;
     sm.map = this.slateTex; sm.color.set(0xffffff); sm.needsUpdate = true;
     this.paintSlate();
@@ -288,18 +288,18 @@ export class ForgeStation extends Station {
     // slate: blue-black with chalk smudges (pixel noise), wooden frame drawn by the place
     const p = new Pix(112, 84);
     p.each((i, j) => { const n = ((i * 7 + j * 13) % 11) / 11, s = Math.sin(i * 0.3) * Math.cos(j * 0.4); const v = 34 + n * 6 + s * 5; return [v * 0.9, v, v * 1.08]; });
-    x.imageSmoothingEnabled = false;
+    x.imageSmoothingEnabled = true; // r12-fonts: the slate's grain smooth
     x.drawImage(p.done(), 0, 0, 448, 336);
     x.fillStyle = 'rgba(230,226,210,0.06)';
     for (let k = 0; k < 6; k++) x.fillRect(20 + k * 70, 30 + (k % 3) * 90, 90, 40);
     x.fillStyle = '#e8e4d4';
-    x.font = '32px Alagard, serif';
+    x.font = '700 38px Caveat, cursive'; // r12-fonts: chalk in a real hand (Caveat, OFL)
     x.textBaseline = 'top';
-    pxFill(x, 'JOBS', 18, 10);
-    x.font = '16px Alagard, serif';
+    fillType(x, 'JOBS', 18, 10);
+    x.font = '600 21px Caveat, cursive'; // r12-fonts
     x.fillStyle = '#bdb8a8';
     const fuel = `fuel: ${this.bed.fuel.toFixed(1)} kg in the forge`;
-    pxFill(x, fuel, 200, 22);
+    fillType(x, fuel, 200, 22);
     this.slateRows = [];
     let y = 58;
     for (const id of JOB_ORDER) {
@@ -308,8 +308,8 @@ export class ForgeStation extends Station {
       x.fillStyle = active ? '#ffd890' : st.ok ? '#ece8d8' : '#7c786c';
       let name = JOBS[id].name;
       if (JOBS[id].needsAxe) { const a = this.job?.axe ?? this.chooseAxe(); if (a) name += `: ${ITEMS[a].name.replace(/^Grandpa's /, '')}${id === 'sharpen' ? ` ${Math.round(ITEMS[a].tool!.sharp * 100)}%` : ''}`; }
-      pxFill(x, (active ? '> ' : '') + name, 18, y);
-      if (!st.ok || st.why) { x.fillStyle = '#8c887a'; pxFill(x, st.why, 300, y); }
+      fillType(x, (active ? '> ' : '') + name, 18, y);
+      if (!st.ok || st.why) { x.fillStyle = '#8c887a'; fillType(x, st.why, 300, y); }
       // chalk underline
       x.fillStyle = 'rgba(230,226,210,0.25)';
       x.fillRect(18, y + 19, Math.min(260, name.length * 8), 1);
