@@ -75,7 +75,7 @@ def shot(fid):
     return im
 
 
-def fig(c, fid, cx, base, h, secret=False, sat=0.82, shadow=0.22):
+def fig(c, fid, cx, base, h, secret=False, sat=0.82, shadow=0.22, ink=INK):
     """a toy render standing at (cx, base) mm, h mm tall, a little muted to sit with the inks; secret: an ink silhouette
     pulled like the rest of the print (patchy at the edges). Returns its box (mm) or None."""
     s = shot(fid)
@@ -92,7 +92,7 @@ def fig(c, fid, cx, base, h, secret=False, sat=0.82, shadow=0.22):
         c.col.paste(PX.pk.hexc(INK), (int(c.p(cx) - sh.width / 2), int(c.p(base) - sh.height * 0.6)), sh)
     if secret:
         m = a.point(lambda v: 255 if v > 110 else 0)
-        c.col.paste(PX.pk.hexc(INK), (x0, y0), m)
+        c.col.paste(PX.pk.hexc(ink), (x0, y0), m)
     else:
         rgb = ImageEnhance.Color(s.convert('RGB')).enhance(sat)
         c.col.paste(rgb, (x0, y0), a)
@@ -112,15 +112,15 @@ def lake(c, x, y, w, h, focus=(0.45, 0.55), seed=9):
                 focus=focus, seed=seed)
 
 
-def canoes(c, x, y, w, h, focus=(0.5, 0.6), seed=12):
+def canoes(c, x, y, w, h, focus=(0.5, 0.5), seed=12):
+    """the three canoes on the shore, close, in four flat inks: ochre hulls and dry grass, slate water, pine shade"""
     im = Image.open(PHOTO['canoes']).convert('RGB')
-    sky = lambda r, g, b, l: (b > r + 0.1) & (l > 0.55)
-    hull = lambda r, g, b, l: (r > b + 0.25) & (g > b + 0.15) & (l > 0.45)
-    forest = lambda r, g, b, l: (g > b - 0.02) & (l < 0.4)
-    water = lambda r, g, b, l: (b > r + 0.05) & (l < 0.55)
+    hull = lambda r, g, b, l: (r > b + 0.12) & (r >= g - 0.02) & (l > 0.42)
+    water = lambda r, g, b, l: (b > r + 0.05) & (l < 0.62)
+    shade = lambda r, g, b, l: l < 0.34
     dark = lambda r, g, b, l: l < 0.12
-    screenprint(c, im, x, y, w, h, [(PAL['slate_l'], sky), (OCHRE, hull), (PINE, forest), (SLATE, water), (INK, dark)],
-                focus=focus, seed=seed)
+    screenprint(c, im, x, y, w, h, [(OCHRE, hull), (SLATE, water), (PINE, shade), (INK, dark)], box=(0.02, 0.42, 0.78, 0.97),
+                focus=focus, seed=seed, smooth=0.8)
 
 
 def age_mark(c, cx, cy, r=3.2, color=INK):
@@ -163,7 +163,7 @@ def face_front():
     fig(c, 'jojo', 50, 62.8, 19)
     fig(c, 'gerard', 28, 63.6, 28)
     PX.put(c, W / 2, 67.4, 'Têtes branlantes · Bobbleheads', 'je10', 2, INK, 'mt', maxw=W - 14)
-    PX.put(c, W / 2, 73.4, 'Série 1 · Series 1', 'bast9', 2, PINE, 'mt')
+    PX.put(c, W / 2, 73.4, 'Série 1 · Series 1', 'je10', 2, PINE, 'mt')
     # below the label: the stamp, the price
     stamp(c, 5, 88.5, [('BOÎTE MYSTÈRE', 'je10', 2), ('blind box', 'je10', 2)], RED, anchor='lt', seed=4, amt=0.7)
     price(c, W - 5, 88.5, '$6.00', anchor='rt')
@@ -188,7 +188,7 @@ def face_right():
         fig(c, fid, x + cw / 2, y + ch - 5.6, 18.5, secret=sec, shadow=0 if sec else 0.18)
         PX.put(c, x + cw / 2, y + ch - 4.0, nm, 'je10', 2, INK, 'mt', maxw=cw - 1)
         if sec:
-            PX.put(c, x + cw / 2 + 4.5, y + 6.5, '?', 'je25', 2, OCHRE, 'mt')
+            PX.put(c, x + cw / 2 + 4.5, y + 6.5, '?', 'je25', 2, PAL['oat'], 'mt')
     yy = 16.4 + 3 * (ch + gap) + 0.6
     PX.put(c, W / 2, yy, '1 secrète sur 50 · 1 secret in 50', 'micro', 2, INK, 'mt', maxw=W - 6)
     wear(c)
@@ -214,7 +214,7 @@ def face_back():
     for k, (r, lab) in enumerate((('c', 'commun'), ('u', 'peu commun'), ('r', 'rare'), ('s', 'secrète'))):
         xx = x + k * 15.4
         c.rect(PX.snap(c, xx), PX.snap(c, y + 1.8), 6 * g, 6 * g, fill=RAR[r])
-        PX.put(c, xx + 1.6, y + 1.8, lab, 'micro', 1, INK, 'lt')
+        PX.put(c, xx + 1.4, y + 1.8, lab, 'micro', 2, INK, 'lt', maxw=13.6)
     y += 5.6
     y = PX.para(c, x, y, W - 2 * x, "Une tête sur ressort : une chiquenaude, elle hoche. Vinyle peint à la main, 10 cm.", 'je10', 1, INK) + 1.0
     PX.para(c, x, y, W - 2 * x, 'A head on a spring: flick it and it nods. Hand-painted vinyl, 10 cm.', 'je10', 1, INK)
@@ -223,12 +223,12 @@ def face_back():
     y = PX.para(c, 5, y, 40, "ATTENTION : petites pièces. Ne convient pas aux enfants de moins de 3 ans.", 'micro', 2, INK, lh=8) + 1.0
     PX.para(c, 5, y, 40, 'WARNING: small parts. Not for children under 3.', 'micro', 2, INK, lh=8)
     age_mark(c, W - 9, 85.0)
-    maker(c, 5, 95.4, 40)
+    maker(c, 5, 94.2, 42, q=2)
     label(c, W - 26.5, 92.6, 22, 14.2, paper=PAL['white'], seed=29, lift=0.2)
     upc(c, W - 15.5, 94.0, '06253901109', h=8.6, anchor='m')
     jet(c, W - 15.5, 107.2, 'L1967 08:14', 1.6, anchor='mt', seed=5)
-    mobius(c, W - 37, 99.0, 2.6, PINE)
-    PX.put(c, W - 37, 102.6, 'Carton', 'micro', 1, PINE, 'mt')
+    mobius(c, W - 21, 84.4, 2.6, PINE)
+    PX.put(c, W - 21, 88.0, 'Carton', 'micro', 2, PINE, 'mt')
     wear(c)
     return done(c, FW, FH)
 
@@ -243,11 +243,11 @@ def face_left():
     PX.put(c, W / 2, 40.4, 'La secrète', 'jq12', 2, INK, 'mt')
     PX.put(c, W / 2, 47.4, 'The secret one', 'je10', 2, PINE, 'mt')
     fig(c, 'bigfoot', 26, 98, 44, secret=True, shadow=0)
-    PX.put(c, 53, 58, '?', 'je25', 3, OCHRE, 'mt')
+    PX.put(c, 53, 58, '?', 'je25', 3, PAL['oat'], 'mt')
     PX.put(c, 53, 77.5, '1 sur 50', 'je15', 2, INK, 'mt')
     PX.put(c, 53, 83.5, '1 in 50', 'je15', 2, INK, 'mt')
     rule(c, 4, 99.6, W - 8, PINE, 1)
-    PX.put(c, W / 2, 102.4, 'Série 1 · Series 1', 'bast9', 2, PINE, 'mt')
+    PX.put(c, W / 2, 102.4, 'Série 1 · Series 1', 'je10', 2, PINE, 'mt')
     wear(c)
     return done(c, FW, FH)
 
@@ -258,7 +258,7 @@ def face_lid(n=264):
     W = c.w_mm
     PX.put(c, W / 2, 6, 'Bushed', 'je10', 2, RED, 'mt')
     PX.put(c, W / 2, 13.5, 'Bobblers', 'jq24', 1, INK, 'mt', under=(1, 1, RED))
-    PX.put(c, W / 2, 25.5, 'Série 1 · Series 1', 'bast9', 1, PINE, 'mt')
+    PX.put(c, W / 2, 25.5, 'Série 1 · Series 1', 'je10', 1, PINE, 'mt')
     perforation(c, 5, W - 5, 52, INK)
     PX.put(c, W / 2, 55.5, 'Ouvrir ici · Open here', 'je10', 1, RED, 'mt')
     c.poly([(W / 2 - 2.2, 63), (W / 2 + 2.2, 63), (W / 2, 66.2)], fill=RED)
@@ -269,13 +269,13 @@ def face_lid(n=264):
 def face_bottom(n=264):
     c = page(BW, n, n, seed=16)
     W = c.w_mm
-    y = PX.para(c, 5, 5, W - 26, 'Bushed Bobblers · Série 1 · Series 1', 'je10', 1, INK) + 1.6
-    y = PX.para(c, 5, y, W - 26, "Petites pièces. 3 ans et plus. Small parts. Ages 3 and up.", 'micro', 1, INK, lh=8) + 2.0
+    y = PX.para(c, 5, 5, W - 26, 'Bushed Bobblers', 'je10', 1, INK) + 1.6
+    PX.para(c, 5, y, W - 26, "Petites pièces. 3 ans et plus. Small parts. Ages 3 and up.", 'micro', 1, INK, lh=8)
     age_mark(c, W - 11, 9, 4.2)
-    maker(c, 5, 34, 44)
-    label(c, W - 30, 32, 25, 17, paper=PAL['white'], seed=31, lift=0.2)
-    upc(c, W - 17.5, 33.6, '06253901109', h=10.5, anchor='m')
-    jet(c, W / 2, 62, 'MA/BB --  L1967 08:14', 2.2, anchor='mt', seed=8)
+    label(c, W - 41, 24, 36, 18, paper=PAL['white'], seed=31, lift=0.2)
+    upc(c, W - 23, 25.8, '06253901109', h=11, anchor='m')
+    jet(c, 5, 31, 'L1967 08:14', 2.2, anchor='lt', seed=8)
+    maker(c, 5, 50, W - 10)
     wear(c, 0.35)
     return done(c, n, n)
 
@@ -297,12 +297,13 @@ def banner():
     step = bw / 9
     for i, (fid, nm, job, r) in enumerate(SERIES):
         cx = bx + step * (i + 0.5)
-        fig(c, fid, cx, by + bh - 4, 46 if r != 's' else 50, secret=(r == 's'))
+        bb = fig(c, fid, cx, by + bh - 4, 46 if r != 's' else 50, secret=(r == 's'), ink=OCHRE if r == 's' else INK)
         PX.put(c, cx, by + bh + 3, f'{i + 1:02d}', 'je10', 1, RAR[r], 'mt')
-    PX.put(c, bx + step * 8.5 + 6, by + 18, '?', 'je25', 2, OCHRE, 'mt')
+        if r == 's' and bb:
+            PX.put(c, cx, bb[1] + 9, '?', 'je25', 1, INK, 'mt')
     # the price, the series, the maker
     y = by + bh + 11
-    PX.put(c, 18, y, 'Série 1 · Series 1', 'bast9', 2, PINE, 'lt')
+    PX.put(c, 18, y, 'Série 1 · Series 1', 'je15', 1, PINE, 'lt')
     PX.put(c, 18, y + 10, '9 à collectionner · 9 to collect', 'je10', 1, INK, 'lt')
     PX.put(c, 18, y + 16, '1 secrète sur 50 · 1 secret in 50', 'je10', 1, INK, 'lt')
     stamp(c, W - 18, y - 1, [('6 $', 'je25', 1), ('la boîte · a box', 'je10', 1)], RED, anchor='rt', seed=6, amt=0.7)

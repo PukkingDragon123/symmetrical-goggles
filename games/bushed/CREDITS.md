@@ -429,7 +429,7 @@ through `src/places/tools/print/realtype.py` (cached from github.com/google/font
 | Courier Prime (`CourierPrime-Regular.woff2`, `CourierPrime-Bold.woff2`) | typed papers, receipts, slips, the specimen jar | Alan Dague-Greene, The Courier Prime Project Authors (github.com/quoteunquoteapps/CourierPrime) | SIL OFL 1.1 (`CourierPrime-OFL.txt`) |
 | Caveat (`Caveat.woff2`) | handwriting: notes, markers, chalk, sighting cards, graffiti | Impallari Type, The Caveat Project Authors (github.com/googlefonts/caveat) | SIL OFL 1.1 (`Caveat-OFL.txt`) |
 | Alfa Slab One (`AlfaSlabOne.woff2`) | wood-type flyers and posters, postcards, souvenir slogans | JM Solé, The Alfa Slab One Project Authors (Reserved Font Name "Alfa Slab") | SIL OFL 1.1 (`AlfaSlabOne-OFL.txt`) |
-| Lilita One (`LilitaOne.woff2`) | the BUSHED BOBBLERS blind box, display card and figure name plates; the mug | Juan Montoreano | SIL OFL 1.1 (`LilitaOne-OFL.txt`) |
+| Lilita One (`LilitaOne.woff2`) | the BUSHED BOBBLERS figure name plates; the mug (round 12 UPDATE 1 set the blind box and its display card in pixel type: see Packaging) | Juan Montoreano | SIL OFL 1.1 (`LilitaOne-OFL.txt`) |
 
 The round-11 pixel faces (Alagard, Alagard UI, Jersey 10, Jersey 15, Silkscreen, Micro 5, Tiny5 Italic, Press Start 2P,
 GG Display) and the pixel type tools (`src/ui/pixfont.ts`, `ggdisplay_glyphs.ts`, `pixtype.py`, `tools/fonts/pxtext.py`,
@@ -512,9 +512,13 @@ are already credited in this file: the places textures above, the building and s
 * Sounds (`public/assets/sfx/reserve/*.ogg`: water splash and plop, oar strokes, dock and alarm bells, service bell,
   wind chimes, pump, radio static and tuning, creaks, pulley, vending, metal clanks, coin slot, Nessie's moan, blow,
   surfacing and dive) are synthesised from scratch by `tools/reserve/make_sfx.py` (numpy, no samples). Original, CC0.
-* The Nessie of Lac des Brumes (`public/assets/models/reserve/nessie.glb`, 1328 triangles) is an original design,
-  modelled, rigged and baked in Blender 4.2 by `tools/blender/reserve/nessie.py` (procedural wet-skin texture,
-  no source images). Original, CC0.
+* The Nessie of Lac des Brumes (`public/assets/models/reserve/nessie.glb`, ~12.4k triangles, 25-bone rig, clips
+  swim / surface / look / dive) is an original design (a long-necked plesiosaur-like animal, not based on any film,
+  brand or other artist's model). Sculpted as signed distance fields in numpy by
+  `tools/blender/reserve/nessie_sculpt.py`, then decimated, unwrapped, baked (2k colour, normal and roughness maps
+  from a procedural wet-skin material: no photos or source images), rigged and animated in Blender 4.2 by
+  `tools/blender/reserve/nessie.py`. No third-party model was used; Sketchfab plesiosaur candidates were reviewed
+  and rejected (game rips or unclear provenance). Original, CC0. <!-- r12-nessie -->
 
 ### Buildings, round 12 (`public/assets/models/buildings/`, r12-buildings)
 
@@ -1299,32 +1303,29 @@ atlas is lettered in those faces, antialiased), all from the Google Fonts reposi
 
 ### The snack displays (round 12: `public/assets/textures/packaging/snack_*.jpg`, `src/places/packaging/snacks.ts`) <!-- r12-snacks -->
 
-Five snacks and their store displays, drawn by `src/places/packaging/tools/make_snacks.py` (designs in `snacks.py`,
-print engine `snackkit.py`, sources in `sources.json`) on their own 4096 atlas, lettered in real typefaces (no pixel
-type). Brands, makers, addresses, phone numbers and barcodes are invented: Croustilles du Brûlé (Gumberoo chips),
-Chocolaterie Grosnez (Sasquatch bar), Fumoir Gagnon & Fils (Hodag pepperoni stick), Confiserie Boréale (Larmes de
-Squonk / Squonk Tears), Breuvages du Lac-des-Brumes (Brumes maple cream soda). The mascots are the game's own cryptids
-in public-domain pictures of them.
+Five snacks and their store displays, drawn by `src/places/packaging/tools/make_snacks.py` (designs in `snacks.py`, the
+handmade print kit in `handmade.py`, pixel type in `pxtype.py`, sources in `sources.json`) on their own 4096 atlas.
+Round 12 UPDATE 1 redrew them as small-batch general-store print: kraft and oatmeal stock, two or three muted inks,
+woodcut plates in one ink, screen-printed pictures, rubber stamps, glued paper labels, and every word in
+high-resolution pixel type set on whole texels. Brands, makers, addresses and barcodes are invented: Croustilles du
+Brûlé (Gumberoo chips), Chocolaterie Grosnez (Sasquatch bar), Fumoir Gagnon & Fils (Hodag pepperoni stick),
+Confiserie Boréale (Larmes de Squonk / Squonk Tears), Breuvages du Lac-des-Brumes (Brumes maple cream soda). The
+mascots are the game's own cryptids in public-domain pictures of them.
 
 | used on | source | author, date | licence |
 |---|---|---|---|
-| Gumberoo chips (bag, rack header) | [The Gumberoo, in *Fearsome Creatures of the Lumberwoods*](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois (ill.), William T. Cox, 1910 | Public domain (published 1910, US; archive.org NOT_IN_COPYRIGHT) |
+| Gumberoo chips (bag front and back, rack header) | [The Gumberoo, in *Fearsome Creatures of the Lumberwoods*](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois (ill.), William T. Cox, 1910 | Public domain (published 1910, US; archive.org NOT_IN_COPYRIGHT) |
 | Hodag pepperoni stick and tray | [The Hodag, same book](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois, 1910 | Public domain |
 | Squonk Tears box and tray | [The Squonk, same book](https://archive.org/details/fearsomecreatur00coxgoog) | Coert Du Bois, 1910 | Public domain |
-| Gumberoo chips (the chips) | [Potato-Chips.jpg](https://commons.wikimedia.org/wiki/File:Potato-Chips.jpg) | Evan-Amos, 2010 | Public domain (released by the author) |
-| Sasquatch bar crest, tray | [Shield with Greyhound Held by Wild Man](https://www.metmuseum.org/art/collection/search/336194) | Martin Schongauer, 1470-91 | CC0 (The Met Open Access) |
-| Sasquatch bar (back) | [Gathering sap in a maple sugar camp](https://www.loc.gov/item/2016805916/) | Detroit Publishing Co., c. 1900-1910 | Public domain (Library of Congress, no known restrictions) |
-| Brumes soda can | [Lair of the Sea Serpent](https://www.metmuseum.org/art/collection/search/13065) | Elihu Vedder, ca. 1899 | CC0 (The Met Open Access) |
-| Squonk Tears (the blueberries) | Black Bird with Blueberries and Apricots (the berry sprig only), Cooper Hewitt, Smithsonian Design Museum (Smithsonian Open Access CHSDM-A8BDB705CA022-000001) | anonymous, ca. 1800-1830 | CC0 (Smithsonian Open Access) |
-| Squonk Tears (top flap) | [Highbush Blueberry (Vaccinium corymbosum)](https://www.si.edu/object/saam_1970.355.566) | Mary Vaux Walcott, 1922 | CC0 (Smithsonian Open Access) |
+| Sasquatch bar roundel, tray | [Shield with Greyhound Held by Wild Man](https://www.metmuseum.org/art/collection/search/336194) | Martin Schongauer, 1470-91 | CC0 (The Met Open Access) |
+| Brumes soda can (screen-printed in four inks) | [Lair of the Sea Serpent](https://www.metmuseum.org/art/collection/search/13065) | Elihu Vedder, ca. 1899 | CC0 (The Met Open Access) |
+| Squonk Tears (side panel) | [Highbush Blueberry (Vaccinium corymbosum)](https://www.si.edu/object/saam_1970.355.566) | Mary Vaux Walcott, 1922 | CC0 (Smithsonian Open Access) |
 
-Typefaces (Google Fonts repository, github.com/google/fonts, used unmodified to rasterise the atlas): Shrikhand
-(Jonny Pinhorn, SIL OFL 1.1); Barlow Condensed (Jeremy Tribby, SIL OFL 1.1); Yellowtail (Astigmatic, Apache 2.0);
-Fraunces and Fraunces Italic (Undercase Type, SIL OFL 1.1); Ultra (Astigmatic, Apache 2.0); Smokum (Astigmatic,
-Apache 2.0); Mochiy Pop One (Fontworks Inc., SIL OFL 1.1); Chewy (Sideshow, Apache 2.0); Bungee and Bungee Inline
-(David Jonathan Ross, SIL OFL 1.1); Libre Franklin (Impallari Type, SIL OFL 1.1, the Nutrition Facts tables);
-Lobster (Impallari Type, SIL OFL 1.1); Share Tech Mono (Carrois Apostrophe, SIL OFL 1.1, sampled into the ink-jet
-dot codes).
+Typefaces (Google Fonts repository, github.com/google/fonts, used unmodified to rasterise the atlas), all pixel-art
+faces by Sarah Cadigan-Fried (Soft Type), SIL OFL 1.1: Jacquard 24 and Jacquard 12 (brand names), Jacquarda Bastarda 9
+(makers' lines), Jersey 25, Jersey 15 and Jersey 10 (product names, descriptors, weights, story panels), Micro 5
+(nutrition tables, ingredients, fine print). Share Tech Mono (Carrois Apostrophe, SIL OFL 1.1) is sampled into the
+ink-jet dot codes. The same faces letter the BUSHED BOBBLERS series-1 blind box and its display card (below).
 
 ### Photoscans and scanned PBR in the store (round 7 photoreal pass)
 
@@ -1578,7 +1579,13 @@ Photographs on the blind box and the display card (`tools/blender/toys/bobblers/
 | Algonquin Provincial Park, Ontario: a lake under autumn hills | W. Bayer | [Flickr 23946186058](https://www.flickr.com/photos/76319087@N08/23946186058) | CC0 1.0 |
 | Algonquin Provincial Park, Ontario: canoes on the shore | W. Bayer | [Flickr 23946188588](https://www.flickr.com/photos/76319087@N08/23946188588) | CC0 1.0 |
 
-The barcode on the box is a valid EAN-13 of a made-up maker number. "Pruneau Novelty Co." is a made-up maker.
+Round 12 UPDATE 1 (`tools/blender/toys/bobblers/packaging.py`): the blind box and the display card are reprinted as a
+small-batch kraft box: the two photos pulled as flat-ink screen prints, an oatmeal label glued on, rubber stamps and
+Pruneau's price sticker, lettered in the pixel faces of the snack displays (Jacquard 24, Jacquard 12, Jacquarda
+Bastarda 9, Jersey 25 / 15 / 10, Micro 5: Sarah Cadigan-Fried, SIL OFL 1.1) with the packaging print kit
+(`src/places/packaging/tools/handmade.py`, `pxtype.py`). The figures on it are the toys' own renders. <!-- r12-snacks -->
+
+The barcode on the box is a valid UPC-A of a made-up maker number. "Pruneau Novelty Co." is a made-up maker.
 
 ### Round 12: FEARSOME CRITTERS, BUSHED BOBBLERS series 2 (`critters.glb`, `src/game/blindbox/critters.ts`) <!-- r12-toys2 -->
 
@@ -1586,20 +1593,38 @@ Ten faceted vinyl figures of the game's cryptids (the Hodag, the Squonk, the Agr
 the Hoop Snake, the Axehandle Hound, the Sidehill Gouger, Nessie of Lac des Brumes and the glow-in-the-dark Hidebehind),
 modelled and hand-painted in code for this game (`tools/blender/toys/critters/critter.py`, the copied Gacha Garage toy
 library in `tools/blender/toys/lib`), with their blind box, foil bag, display stand and header card
-(`packaging2.py`, `title.py`, `assemble2.py`). The creatures come from North American logging-camp folklore (William T.
-Cox, *Fearsome Creatures of the Lumberwoods*, 1910, public domain); the designs are our own.
+(`packaging2.py`, `assemble2.py`) and the collector's album page (`album_sheet.py`, `src/game/blindbox/album.ts`). The
+creatures come from North American logging-camp folklore (William T. Cox, *Fearsome Creatures of the Lumberwoods*,
+1910, public domain); the designs are our own. Round 12 UPDATE 2: the two-legged ones (and series 1) are built as
+toy-brick figures (flat-fronted torso, block hips and legs, C-grip hands), no studs or logos.
 
-Typefaces (every letter on the toys, the box, the stand and the card is set in these; no pixel fonts):
+Round 12 UPDATE 1 (`packaging2.py`): the box, the stand's apron and the header card are printed the way series 1's are
+(the packaging print kit, `src/places/packaging/tools/handmade.py`, `pxtype.py`): kraft board, oatmeal labels, muted
+inks, rubber stamps, Pruneau's price sticker, every word in the snack displays' pixel faces (Jacquard 24, Jacquard 12,
+Jacquarda Bastarda 9, Jersey 25 / 15 / 10, Micro 5: Sarah Cadigan-Fried, SIL OFL 1.1, credited above).
+
+Plates printed in one ink on the box's left side and the stand's apron (fetched from archive.org into the print kit's
+cache; turned and cropped in `packaging2.py`):
+
+| Plate | Artist | Source | Licence |
+|---|---|---|---|
+| The Hodag (page n33) | Coert Du Bois (ill.), in William T. Cox, *Fearsome Creatures of the Lumberwoods*, 1910 | [archive.org fearsomecreatur00coxgoog](https://archive.org/details/fearsomecreatur00coxgoog) | Public domain (published 1910, US; archive.org NOT_IN_COPYRIGHT) |
+| The Squonk (page n35) | Coert Du Bois, same book | same | Public domain |
+| The Agropelter (page n39) | Coert Du Bois, same book | same | Public domain |
+| The Snow Wasset (page n43) | Coert Du Bois, same book | same | Public domain |
+
+Earlier faces, still used on the toys' plinths (pad-printed names) and kept in `tools/blender/toys/critters/fonts` with
+`title.py` (the round-12 3D title, no longer printed):
 
 | Typeface | Designer | Source | Licence |
 |---|---|---|---|
-| Ultra (`tools/blender/toys/critters/fonts/Ultra-Regular.ttf`: the 3D title, the display lines, the price) | Astigmatic (Brian J. Bonislawsky) | [Google Fonts](https://github.com/google/fonts/tree/main/apache/ultra) | Apache 2.0 (`fonts/LICENSE-ultra.txt`) |
-| Alfa Slab One (the badges) | JM Solé | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | SIL OFL 1.1 (`fonts/OFL-alfaslabone.txt`) |
-| Barlow Condensed (the plinth names, callouts, tabs, checklist) | Jeremy Tribby | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) | SIL OFL 1.1 (`fonts/OFL-barlowcondensed.txt`) |
-| Barlow (small print, barcode digits) | Jeremy Tribby | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlow) | SIL OFL 1.1 (`fonts/OFL-barlow.txt`) |
+| Ultra (`tools/blender/toys/critters/fonts/Ultra-Regular.ttf`) | Astigmatic (Brian J. Bonislawsky) | [Google Fonts](https://github.com/google/fonts/tree/main/apache/ultra) | Apache 2.0 (`fonts/LICENSE-ultra.txt`) |
+| Alfa Slab One | JM Solé | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/alfaslabone) | SIL OFL 1.1 (`fonts/OFL-alfaslabone.txt`) |
+| Barlow Condensed (the plinth names) | Jeremy Tribby | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlowcondensed) | SIL OFL 1.1 (`fonts/OFL-barlowcondensed.txt`) |
+| Barlow | Jeremy Tribby | [Google Fonts](https://github.com/google/fonts/tree/main/ofl/barlow) | SIL OFL 1.1 (`fonts/OFL-barlow.txt`) |
 
-Photographs on the box, the stand's apron and the header card (`tools/blender/toys/critters/photos`, graded
-day-for-night in `packaging2.py`: the moon, the stars, the mist and the fireflies are drawn):
+Photographs (`tools/blender/toys/critters/photos`; Doe Lake is on the box front and the header card, pulled as a
+flat-ink screen print):
 
 | Photo | Author | Source | Licence |
 |---|---|---|---|
@@ -1608,4 +1633,4 @@ day-for-night in `packaging2.py`: the moon, the stars, the mist and the fireflie
 | Algonquin, Ontario: clouds over Doe Lake (`algonquin_doe_clouds.jpg`) | W. Bayer | [Flickr 37775817622](https://www.flickr.com/photos/76319087@N08/37775817622) | CC0 1.0 |
 | Algonquin Provincial Park, Ontario: lily pads on Lake Jake (`algonquin_jake_lilies.jpg`) | W. Bayer | [Flickr 23946186718](https://www.flickr.com/photos/76319087@N08/23946186718) | CC0 1.0 |
 
-The barcode is a valid EAN-13 of a made-up maker number; "Pruneau Novelty Co." is a made-up maker.
+The barcode is a valid UPC-A of a made-up maker number; "Pruneau Novelty Co." is a made-up maker.

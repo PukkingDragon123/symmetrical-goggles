@@ -469,7 +469,7 @@ def paint(o):
     for c_, r in BARN:
         barn = np.maximum(barn, smoothstep(r, r * 0.35, np.linalg.norm(P - np.array(c_), axis=1)))
     barn *= smoothstep(0.3, 0.55, fbm(P, 7, 3, 21) + barn * 0.25)
-    col = col * (1 - barn[:, None] * 0.6) + srgb([112, 108, 94]) * barn[:, None] * 0.6
+    col = col * (1 - barn[:, None] * 0.5) + srgb([92, 88, 74]) * barn[:, None] * 0.5
     scar = np.zeros(len(P))
     for a, b, w in SCARS:
         d = seg_dist(P, a, b)
@@ -594,7 +594,7 @@ def sculpt_material():
     seam = T.math('ADD', T.math('MULTIPLY', scales, 0.22), 0.78)
     c = T.mix(col, (0, 0, 0, 1), T.math('MULTIPLY', T.math('SUBTRACT', 1.0, seam), 1.0), 'MIX')
     c = T.mix(c, (0.0, 0.0, 0.0, 1), T.math('MULTIPLY', T.math('SUBTRACT', 1.0, T.math('MINIMUM', T.math('MULTIPLY', vor2.outputs['Distance'], 5.0), 1.0)), T.math('MULTIPLY', dorsal, 0.3)))
-    bcol = T.mix((0.34, 0.33, 0.29, 1), (0.05, 0.05, 0.04, 1), pit)
+    bcol = T.mix((0.19, 0.18, 0.15, 1), (0.03, 0.03, 0.025, 1), pit)
     c = T.mix(c, bcol, T.math('MULTIPLY', T.math('MULTIPLY', barn, T.math('GREATER_THAN', cone, 0.05)), 0.85))
     fine = T.n('ShaderNodeTexNoise', Vector=tc, Scale=30.0, Detail=2.0).outputs['Fac']
     c = T.mix(c, (0, 0, 0, 1), T.math('MULTIPLY', T.math('SUBTRACT', fine, 0.5), 0.25))

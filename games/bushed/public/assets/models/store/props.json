@@ -164,17 +164,6 @@
   "src_tris": 1246,
   "tris": 1246
  },
- "painted_wooden_sofa": {
-  "kb": 850,
-  "mats": 1,
-  "size": [
-   2.452,
-   1.281,
-   0.787
-  ],
-  "src_tris": 5826,
-  "tris": 3999
- },
  "painted_wooden_table": {
   "kb": 593,
   "mats": 1,
@@ -196,17 +185,6 @@
   ],
   "src_tris": 8094,
   "tris": 4999
- },
- "planter_box_02": {
-  "kb": 912,
-  "mats": 1,
-  "size": [
-   1.252,
-   0.454,
-   0.467
-  ],
-  "src_tris": 10944,
-  "tris": 5000
  },
  "pot_enamel_01": {
   "kb": 103,

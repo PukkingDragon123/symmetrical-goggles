@@ -149,8 +149,7 @@
   "lobster": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/lobster/Lobster-Regular.ttf",
    "author": "Impallari Type",
-   "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (Brumes soda)"
+   "licence": "SIL OFL 1.1"
   },
   "pacifico": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pacifico/Pacifico-Regular.ttf",
@@ -221,163 +220,163 @@
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/shrikhand/Shrikhand-Regular.ttf",
    "author": "Jonny Pinhorn",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "barlow_c": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Regular.ttf",
    "author": "Jeremy Tribby",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "barlow_cm": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Medium.ttf",
    "author": "Jeremy Tribby",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "barlow_cs": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-SemiBold.ttf",
    "author": "Jeremy Tribby",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "barlow_cb": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Bold.ttf",
    "author": "Jeremy Tribby",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "barlow_cx": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-ExtraBold.ttf",
    "author": "Jeremy Tribby",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "barlow_ck": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/barlowcondensed/BarlowCondensed-Black.ttf",
    "author": "Jeremy Tribby",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "yellowtail": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/apache/yellowtail/Yellowtail-Regular.ttf",
    "author": "Astigmatic",
    "licence": "Apache 2.0",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "fraunces": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT,WONK,opsz,wght%5D.ttf",
    "author": "Undercase Type (Phaedra Charles, Flavia Zimbardi)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "fraunces_i": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces-Italic%5BSOFT,WONK,opsz,wght%5D.ttf",
    "author": "Undercase Type (Phaedra Charles, Flavia Zimbardi)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "ultra": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/apache/ultra/Ultra-Regular.ttf",
    "author": "Astigmatic",
    "licence": "Apache 2.0",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "smokum": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/apache/smokum/Smokum-Regular.ttf",
    "author": "Astigmatic",
    "licence": "Apache 2.0",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "mochiy": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/mochiypopone/MochiyPopOne-Regular.ttf",
    "author": "Fontworks Inc.",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "chewy": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/apache/chewy/Chewy-Regular.ttf",
    "author": "Sideshow",
    "licence": "Apache 2.0",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "bungee": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungee/Bungee-Regular.ttf",
    "author": "David Jonathan Ross",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "bungee_inline": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/bungeeinline/BungeeInline-Regular.ttf",
    "author": "David Jonathan Ross",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "franklin": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/librefranklin/LibreFranklin%5Bwght%5D.ttf",
    "author": "Impallari Type",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks (snack_2k atlas)"
+   "used": "r12 snacks, first design only (vector type; replaced by pixel type in UPDATE 1)"
   },
   "px_jacquard24": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jacquard24/Jacquard24-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_jacquard12": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jacquard12/Jacquard12-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_bastarda9": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jacquardabastarda9/JacquardaBastarda9-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_jersey25": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey25/Jersey25-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_jersey15": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey15/Jersey15-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_jersey10": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/jersey10/Jersey10-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_micro5": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/micro5/Micro5-Regular.ttf",
    "author": "Sarah Cadigan-Fried (Soft Type)",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1; tools/pxtype.py)"
   },
   "px_silkscreen": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/silkscreen/Silkscreen-Regular.ttf",
    "author": "Jason Kottke",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "measured for UPDATE 1 but not printed (no clean pixel grid at packaging sizes)"
   },
   "px_dotgothic16": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/dotgothic16/DotGothic16-Regular.ttf",
    "author": "Fontworks Inc.",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "measured for UPDATE 1 but not printed (no clean pixel grid at packaging sizes)"
   },
   "px_pixelify": {
    "url": "https://raw.githubusercontent.com/google/fonts/main/ofl/pixelifysans/PixelifySans%5Bwght%5D.ttf",
    "author": "Stefie Justprince",
    "licence": "SIL OFL 1.1",
-   "used": "r12 snacks + Series-1 blind boxes (pixel-art type, UPDATE 1)"
+   "used": "measured for UPDATE 1 but not printed (no clean pixel grid at packaging sizes)"
   }
  },
  "images": {
@@ -644,7 +643,7 @@
     0.87,
     0.83
    ],
-   "used": "r12 Gumberoo Tout Garni chips (mascot, back panel story)"
+   "used": "r12 Gumberoo chips bag (front woodcut, back panel), the chip rack header"
   },
   "snk_hodag": {
    "url": "https://archive.org/download/fearsomecreatur00coxgoog/page/n33.jpg",
@@ -675,7 +674,7 @@
     0.88,
     0.6
    ],
-   "used": "r12 Larmes de Squonk / Squonk Tears candy box"
+   "used": "r12 Larmes de Squonk / Squonk Tears candy box and tray"
   },
   "snk_wildman": {
    "url": "https://images.metmuseum.org/CRDImages/dp/original/DP-29035-001.jpg",
@@ -690,7 +689,7 @@
     1.0,
     1.0
    ],
-   "used": "r12 Sasquatch chocolate bar (the crest)"
+   "used": "r12 Sasquatch chocolate bar (the roundel), its counter tray"
   },
   "snk_vedder": {
    "url": "https://images.metmuseum.org/CRDImages/ad/original/ap1976.106.1.jpg",
@@ -705,7 +704,7 @@
     1.0,
     1.0
    ],
-   "used": "r12 Brumes maple cream soda can (the wrap-round painting)"
+   "used": "r12 Brumes maple cream soda can (screen-printed in four inks)"
   },
   "snk_sap": {
    "url": "https://tile.loc.gov/storage-services/service/pnp/det/4a10000/4a13000/4a13200/4a13229v.jpg",
@@ -720,7 +719,7 @@
     0.95,
     0.93
    ],
-   "used": "r12 Sasquatch bar back panel, Brumes soda case"
+   "used": "r12 snacks, first design only (no longer printed after UPDATE 1; kept for the record)"
   },
   "snk_chips": {
    "url": "https://upload.wikimedia.org/wikipedia/commons/6/69/Potato-Chips.jpg",
@@ -735,7 +734,7 @@
     1.0,
     1.0
    ],
-   "used": "r12 Gumberoo chips bag (the hero photo)"
+   "used": "r12 snacks, first design only (no longer printed after UPDATE 1; kept for the record)"
   },
   "snk_berries": {
    "url": "https://ids.si.edu/ids/deliveryService?id=CHSDM-A8BDB705CA022-000001",
@@ -750,7 +749,7 @@
     0.66,
     0.96
    ],
-   "used": "r12 snacks: Larmes de Squonk box (snack_2k atlas)"
+   "used": "r12 snacks, first design only (no longer printed after UPDATE 1; kept for the record)"
   },
   "snk_blossom": {
    "url": "https://ids.si.edu/ids/deliveryService?id=SAAM-1970.355.566_2",
@@ -765,7 +764,7 @@
     1.0,
     0.92
    ],
-   "used": "r12 snacks: Larmes de Squonk box (snack_2k atlas)"
+   "used": "r12 snacks: Larmes de Squonk box, right side panel (snack_2k atlas)"
   }
  }
 }

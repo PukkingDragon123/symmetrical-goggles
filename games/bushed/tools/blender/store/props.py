@@ -14,8 +14,8 @@ OUT = os.path.join(ROOT, 'games', 'bushed', 'public', 'assets', 'models', 'store
 # models the store places ship in OUT; the rest of JOBS (candidates looked at, unused) go to out/ (gitignored)
 EXTRA = os.path.join(ROOT, 'out', 'bushed', 'store_extra')
 SHIP = set([  # r12-shop: + the kitchen, front room and yard pieces
-    'painted_wooden_table', 'painted_wooden_chair_02', 'electric_stove', 'painted_wooden_cabinet', 'painted_wooden_sofa',
-    'ArmChair_01', 'vintage_electric_kettle', 'pot_enamel_01', 'wooden_cutting_board', 'planter_box_01', 'planter_box_02',
+    'painted_wooden_table', 'painted_wooden_chair_02', 'electric_stove', 'painted_wooden_cabinet',
+    'ArmChair_01', 'vintage_electric_kettle', 'pot_enamel_01', 'wooden_cutting_board', 'planter_box_01',
     'potted_plant_01', 'potted_plant_02', 'small_lpg_tank', 'security_light', 'side_table_01', 'watering_can_metal_01', 'mantel_clock_01',
     'CashRegister_01', 'propane_tank', 'wine_barrel_01', 'painted_wooden_bench', 'metal_jug', 'wooden_bucket_02', 'standing_chalkboard_01', 'barrel_03', 'old_tyre', 'wooden_military_crate', 'metal_trash_can', 'wooden_ladder', 'wooden_lantern_01', 'wooden_bucket_01', 'wicker_basket_01', 'wicker_basket_02', 'rubber_boots', 'life_jacket', 'wooden_broom', 'dustpan', 'painted_wooden_chair_01', 'folding_wooden_stool'])
 
@@ -77,13 +77,11 @@ JOBS = {
     'painted_wooden_chair_02': {'faces': 1500},
     'electric_stove': {'faces': 5000},
     'painted_wooden_cabinet': {'faces': 4000},
-    'painted_wooden_sofa': {'faces': 4000},
     'ArmChair_01': {'faces': 4000},
     'vintage_electric_kettle': {'faces': 2000},
     'pot_enamel_01': {'faces': 1500},
     'wooden_cutting_board': {'faces': 600},
     'planter_box_01': {'faces': 5000},
-    'planter_box_02': {'faces': 5000},
     'potted_plant_01': {'faces': 4000},
     'potted_plant_02': {'faces': 4000},
     'small_lpg_tank': {'faces': 2400},
