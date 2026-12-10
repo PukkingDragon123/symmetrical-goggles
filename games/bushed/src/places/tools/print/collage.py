@@ -13,11 +13,10 @@ All coordinates are output pixels of a printkit Panel (drawn SS times larger and
   tape(P, cx, cy, w, h, rot)                a strip of yellowed masking tape (translucent, torn ends)
   stamp(P, cx, cy, r, colour, ring, mid)    a rubber stamp in ink, ring lettering round it, distressed
   ticket(P, x, y, w, h, colour, ...)        an admission ticket: notched ends, a perforated stub, a serial number
-  starburst(P, cx, cy, r, colour, lines)    a price burst
+  roundel(P, cx, cy, r, colour, lines)      a scissor-cut price disc, hand-inked ring (no bursts: round 12 UPDATE 1)
   banner(P, x, y, w, h, colour, text)       a notched ribbon
   overprint(P, s, face, size, x, y, colour) big type laid over the pictures (multiply, slight misregistration)
   bingo_card(P, x, y, w, ink)               a bingo card
-  marks(P)                                  printer's registration marks in the margin
 """
 import math
 import numpy as np
@@ -246,15 +245,16 @@ def ticket(P, x, y, w, h, colour, title, sub='', serial='Nº 004127', rot=0.0, i
     comp(P, lay, x + w / 2 - lay.width / SS / 2, y + h / 2 - lay.height / SS / 2)
 
 
-def starburst(P, cx, cy, r, colour, lines, n=22, inner=0.78, rot=0.0, ink=0x1d1b19, edge=None):
-    pts = []
-    for i in range(n * 2):
-        a = math.radians(rot) + math.pi * i / n
-        rr = r if i % 2 == 0 else r * inner
-        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
-    if edge:
-        P.poly([(cx + (x - cx) * 1.06, cy + (y - cy) * 1.06) for x, y in pts], edge)
+def roundel(P, cx, cy, r, colour, lines, rot=0.0, ink=0x1d1b19, edge=None, seed=7):
+    """r12-fonts (UPDATE 1: no starbursts): a price disc cut from coloured stock with scissors and glued on, a hand-inked
+    ring inside its edge, the lines set in the middle. No rays, no glow."""
+    rr = _rng(seed + cx * 0.001)
+    n = 72
+    wob = rr.normal(0, 0.012, n); wob = np.convolve(np.r_[wob[-3:], wob, wob[:3]], np.ones(7) / 7, 'valid')  # a scissor edge
+    pts = [(cx + math.cos(2 * math.pi * i / n) * r * (1 + wob[i]), cy + math.sin(2 * math.pi * i / n) * r * (1 + wob[i])) for i in range(n)]
+    P.poly([(cx + (x - cx) * 1.02 + r * 0.03, cy + (y - cy) * 1.02 + r * 0.04) for x, y in pts], 0x8a8276)  # the glued edge's thin shadow
     P.poly(pts, colour)
+    P.ellipse(cx - r * 0.86, cy - r * 0.86, r * 1.72, r * 1.72, edge if edge is not None else ink, line=max(0.6, r * 0.025))
     tot = sum(sz for _, _, sz in lines) * 1.08
     yy = cy - tot * r / 2
     for s, face, sz in lines:
@@ -301,19 +301,3 @@ def dauber(P, cx, cy, r, colour=(200, 30, 90), alpha=0.7, seed=5):
     m = ImageChops.subtract(m, n)
     lay = Image.new('RGBA', m.size, tuple(colour) + (0,)); lay.putalpha(m)
     comp(P, lay, cx - R / SS, cy - R / SS, 'multiply')
-
-
-def marks(P, ink=0x1d1b19, k=1.0):
-    """registration targets in the four margins, as a print shop leaves them"""
-    s = min(P.w, P.h) * 0.025 * k
-    for (mx, my) in ((P.w * 0.5, s * 1.6), (P.w * 0.5, P.h - s * 1.6)):
-        P.ellipse(mx - s, my - s, 2 * s, 2 * s, ink, line=max(0.5, s * 0.12))
-        P.rect(mx - s * 1.5, my - s * 0.05, s * 3, max(0.4, s * 0.1), ink)
-        P.rect(mx - s * 0.05, my - s * 1.5, max(0.4, s * 0.1), s * 3, ink)
-
-
-def colour_bars(P, x, y, w, h):
-    """a printer's colour control strip"""
-    cols = [0x00a0d8, 0xe0287a, 0xf6d313, 0x1d1b19, 0x6a8a3a, 0xd8461e, 0x2a4a9a]
-    for i, c in enumerate(cols):
-        P.rect(x + w * i / len(cols), y, w / len(cols) - 0.3, h, c)
