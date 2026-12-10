@@ -25,6 +25,7 @@ import { albumBlocks, albumCounts, preloadAlbum } from './album'; // r12-toys2: 
 export type Gimmick = 'nod' | 'rock' | 'swing' | 'swivel' | 'wag' | 'pop' | 'spin' | 'orbit' | 'peek';
 export interface Critter { id: string; name: string; title: string; rarity: Rarity; weight: number; gimmick: Gimmick; verb: string; blurb: string }
 
+// r12-toys2: the weights add up to 100, so the album's odds read as the box prints them (the secret 1 in 50)
 export const CRITTERS: Critter[] = [
   { id: 'hodag', name: 'Hodag', title: 'The Hodag, in its wallow', rarity: 'common', weight: 15, gimmick: 'nod', verb: 'nod its big head',
     blurb: 'Bull horns, bone plates and a spear for a tail, four square legs in its mud. Smells of bacon, even in vinyl.' }, // r12-toys2
@@ -40,9 +41,9 @@ export const CRITTERS: Critter[] = [
     blurb: 'Bites its own tail and rolls. The hoop spins on a brass pin. Jump through it, the old-timers say.' },
   { id: 'hound', name: 'Axehandle Hound', title: 'The Axehandle Hound, at the woodpile', rarity: 'uncommon', weight: 10, gimmick: 'wag', verb: 'wag its tail',
     blurb: 'Black and tan, the handle in its jaws and the axe head left by the block. Wags. Unrepentant.' },
-  { id: 'gouger', name: 'Sidehill Gouger', title: 'The Sidehill Gouger, on its knoll', rarity: 'rare', weight: 5, gimmick: 'orbit', verb: 'walk it round its hill',
+  { id: 'gouger', name: 'Sidehill Gouger', title: 'The Sidehill Gouger, on its knoll', rarity: 'rare', weight: 4, gimmick: 'orbit', verb: 'walk it round its hill',
     blurb: 'Legs short on the uphill side, so it can only go round. Turn it: round and round its little hill.' },
-  { id: 'nessie', name: 'Nessie', title: 'Nessie of Lac des Brumes', rarity: 'rare', weight: 5, gimmick: 'nod', verb: 'bob her neck',
+  { id: 'nessie', name: 'Nessie', title: 'Nessie of Lac des Brumes', rarity: 'rare', weight: 4, gimmick: 'nod', verb: 'bob her neck',
     blurb: 'Humps, flippers and that neck, up out of a ripple of the misty lake. The neck bobs.' },
   { id: 'hidebehind', name: 'Hidebehind', title: 'THE HIDEBEHIND (secret chase figure)', rarity: 'secret', weight: 2, gimmick: 'peek', verb: 'make it hide',
     blurb: 'Glow-in-the-dark vinyl. One in fifty. Leans out round its spruce; look straight at it and it is gone.' }, // r12-toys2

@@ -24,6 +24,7 @@ type G = any; // eslint-disable-line @typescript-eslint/no-explicit-any
 const LOAD = 150; // a cluster loads (and its fixed colliders appear) inside this
 const FAR = 170; // and is drawn inside this
 const PHYS = 48; // its loose props become physical inside this
+const THIN = 0.06; // the thinnest a loose prop's collision hull may be (m)
 const SMALL_FAR = 70; // hand-sized loose props are hidden past this (the screen-size cull does the rest)
 
 // ---------------------------------------------------------------------------------------------- models
@@ -382,9 +383,21 @@ async function makeBodies(L: Live, cam: THREE.Vector3): Promise<void> {
     if (P.fixed || P.phys) continue;
     if (Math.hypot(P.cx - cam.x, P.cz - cam.z) > PHYS || !groundUnder(P.cx, P.y0, P.cz)) { left++; continue; }
     P.phys = true;
-    P.obj.updateWorldMatrix(true, true);
     const s = P.item.s ?? 1;
-    makePhysical(P.obj, { mass: P.def.kg, hull: s === 1 ? P.m.hull : P.m.hull.map((v) => v * s), asleep: true, label: P.def.label });
+    const hull = P.m.hull.map((v) => v * s);
+    // a paddle or a rod lying flat is a few cm thick: a hull that thin can end up through the ground at its first
+    // contact, so it gets at least THIN m (the extra half under it lifts the prop the same few mm)
+    const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < hull.length; i++) { mn[i % 3] = Math.min(mn[i % 3], hull[i]); mx[i % 3] = Math.max(mx[i % 3], hull[i]); }
+    const ax = [0, 1, 2].reduce((a, b) => (mx[b] - mn[b] < mx[a] - mn[a] ? b : a), 0), ext = mx[ax] - mn[ax];
+    if (ext < THIN) {
+      const mid = (mn[ax] + mx[ax]) / 2, k = THIN / Math.max(ext, 1e-3);
+      for (let i = ax; i < hull.length; i += 3) hull[i] = mid + (hull[i] - mid) * k;
+      const up = new THREE.Vector3(ax === 0 ? 1 : 0, ax === 1 ? 1 : 0, ax === 2 ? 1 : 0).applyQuaternion(P.obj.quaternion);
+      P.obj.position.y += ((THIN - ext) / 2) * Math.abs(up.y);
+    }
+    P.obj.updateWorldMatrix(true, true);
+    makePhysical(P.obj, { mass: P.def.kg, hull, asleep: true, label: P.def.label });
   }
   L.phys = left === 0;
 }

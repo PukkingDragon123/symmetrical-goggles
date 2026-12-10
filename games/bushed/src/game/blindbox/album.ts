@@ -118,8 +118,14 @@ export function albumBlocks(s: AlbumSpec): Block[] {
       g.font = ui(600, 8.6);
       while (g.measureText(label).width > cw - 6 && label.length > 3) label = label.slice(0, -2) + '…';
       g.fillText(label, cx + cw / 2, cy + ch - 15);
-      g.font = ui(500, 7.2); g.fillStyle = 'rgba(35,38,47,0.6)';
-      g.fillText(`${RAR[e.rarity][1]} · 1 in ${Math.round(tot / e.weight)}`, cx + cw / 2, cy + ch - 6);
+      g.fillStyle = 'rgba(35,38,47,0.6)';
+      // r12-toys2: fit the card ('Uncommon · 1 in 10' ran into its neighbour): smaller, then the odds alone (the dot keeps the rarity)
+      const odds = `1 in ${Math.round(tot / e.weight)}`;
+      let cap = `${RAR[e.rarity][1]} · ${odds}`;
+      g.font = ui(500, 7.2);
+      if (g.measureText(cap).width > cw - 4) g.font = ui(500, 6.3);
+      if (g.measureText(cap).width > cw - 4) { cap = odds; g.font = ui(500, 7.2); }
+      g.fillText(cap, cx + cw / 2, cy + ch - 6);
       if (n > 1) {
         g.fillStyle = '#7a3e2a'; g.font = ui(700, 9); g.textAlign = 'right';
         g.fillText(`×${n}`, cx + cw - 5, cy + ih + 2);

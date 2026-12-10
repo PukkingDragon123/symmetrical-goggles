@@ -142,7 +142,11 @@ export class Nessie {
         a.clampWhenFinished = once;
         this.actions.set(clip.name as Clip, a);
       }
-      this.play('swim', 0);
+      // r12-nessie: the model can arrive mid-rise or mid-dive: start the clip of the state she is in, at its place
+      const cur: Clip = this.state === 'rise' ? 'surface' : this.state === 'dive' ? 'dive' : 'swim';
+      this.play(cur, 0);
+      const ca = this.actions.get(cur);
+      if (ca && cur !== 'swim') ca.time = Math.max(0, (cur === 'surface' ? RISE_T : DIVE_T) - this.t);
     });
     registerPortraitModel('nessie', () => loadModel().then((m) => skinClone(m.scene)));
     (TASTE_RANGE as Record<string, number>).nessie = 140;

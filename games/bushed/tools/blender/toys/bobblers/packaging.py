@@ -263,6 +263,8 @@ def face_lid(n=264):
     PX.put(c, W / 2, 55.5, 'Ouvrir ici · Open here', 'je10', 1, RED, 'mt')
     c.poly([(W / 2 - 2.2, 63), (W / 2 + 2.2, 63), (W / 2, 66.2)], fill=RED)
     wear(c, 0.35)
+    # assemble.py maps this square's top edge to the lid's hinge (the back): the name reads from the front of the box
+    # and the tear line sits at the front edge, where the flap opens
     return done(c, n, n)
 
 
