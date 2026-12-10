@@ -871,7 +871,8 @@ def paint(P):
         acol = LOOK.get('apron') or '#e8e0cc'
         P.fill('apron', pt.ramp(acol, 6, shift=0.05), tone=sh, base=0.1, brush='cloth')
         if FID in ('gerard', 'odile'):  # the store's apron: PRUNEAU in brown pixel caps on the bib
-            text_on(P, 'PRUNEAU', 'silkb', (0, -8.0, Z0 + 16.0 * BS), (0, -1, 0), 8.4, 1.8, '#5a3a22', where=P.region('apron'), shadow=None)
+            # r12-toys2: on the flat brick torso's bib now (its front is at -TD/2)
+            text_on(P, 'PRUNEAU', 'silkb', (0, -TD / 2, Z0 + 16.8 * BS), (0, -1, 0), 8.4, 1.8, '#5a3a22', where=P.region('apron'), shadow=None)
     if LOOK.get('suspenders'):  # two straps over the shoulders
         su = LOOK['suspenders']
         m = (np.abs(np.abs(X) - 3.6 * BS) < 0.7) & (Z > WAIST) & (P.region('shirt') | P.region('apron'))

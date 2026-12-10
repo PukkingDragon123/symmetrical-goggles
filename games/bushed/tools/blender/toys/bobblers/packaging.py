@@ -1,14 +1,13 @@
-"""r11-toys: the BUSHED BOBBLERS packaging, built the way Gacha Garage builds its gacha banner cards (gg-latest
-tools/card6.py: the owner's reference structure): a real photo for the ground, the chunky title with toys sitting on
-it, the hero toy big with a hard contact shadow, a two-line tagline, the price coin and its ticket, the "9 TYPES"
-badge, feature callouts, the series line-up on numbered tabs with the secret one a black '?' silhouette, and the cream
-bottom strip: checklist, small print, age mark, barcode, maker's logo.
+"""r12-snacks (UPDATE 1): the BUSHED BOBBLERS series-1 blind-box print, redone as a small-batch general-store box.
 
-r12-fonts: every letter is real type now (tools/fonts/realtext.py over src/places/tools/print/realtype.py: Lilita One
-for the display lines and the title, Inter for the tabs, callouts and small print; SIL OFL 1.1), antialiased and
-kerned. The print layer (type, rules, badges, tabs) keeps the layout's half-resolution coordinates but is drawn at 4x
-and reduced, so every edge is smooth; the title is set in Lilita One with an inked outline and a stepped extrusion
-(no pixel blocks), the photo and the toy renders sit underneath at full resolution.
+Kraft board printed in two muted inks (pine and a faded red) plus ink black, an oatmeal paper label glued on the front,
+the Algonquin photos pulled as flat-ink screen prints, rubber stamps, Pruneau's price sticker, and every word in
+high-resolution pixel type (src/places/packaging/tools/pxtype.py: Jacquard 24, Jersey 10 / 15 / 25, Jacquarda Bastarda 9,
+Micro 5; SIL OFL 1.1), set on whole texels of the final image so it stays hard. No bursts, coins, callouts or glows.
+The pages are painted with the snack aisle's print kit (handmade.py over pk.Canvas) at 4x and box-reduced.
+
+The figures are the toy renders in _build/bobblers/shots/<id>.png (shots.py; the toy2 worker owns the figure
+geometry and its final renders): drop new renders there and run this again. The secret one prints as an ink silhouette.
 
 Photos: CC0 (public domain dedication), W. Bayer, Algonquin Provincial Park, Ontario (Flickr 76319087@N08,
 photos 23946186058 and 23946188588), in ./photos (CREDITS.md).
@@ -16,555 +15,319 @@ photos 23946186058 and 23946188588), in ./photos (CREDITS.md).
     python3 tools/blender/toys/bobblers/packaging.py
       -> _build/bobblers/box_print.png   the box atlas, 2048 x 1024: four sides 512 x 750 (front, right, back, left)
                                         across the top, the lid and the bottom (264 x 264) below
-         _build/bobblers/banner.png      the counter's display card, 640 x 560 (GG's card size, 2x)
-Needs: _build/bobblers/shots/<id>.png (shots.py).
+         _build/bobblers/banner.png      the counter's display card, 640 x 560 (25 cm wide on its easel)
+    then: blender -b -P tools/blender/toys/bobblers/assemble.py   (bobble.glb)
 """
-import math
 import os
-import random
 import sys
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageDraw, ImageEnhance
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(HERE, '..', '..', '..', 'fonts'))
-import realtext as T  # noqa: E402  (r12-fonts: real type, pxtext's call shape)
+sys.path.insert(0, os.path.join(HERE, '..', '..', '..', '..', 'src', 'places', 'packaging', 'tools'))
+import pxtype as PX  # noqa: E402
+from handmade import PAL, label, frame, rule, stamp, price, upc, perforation, screenprint  # noqa: E402
+from snackkit import SC, jet, mobius  # noqa: E402
 
 BUILD = os.path.join(HERE, '..', '_build', 'bobblers')
 SHOTS = os.path.join(BUILD, 'shots')
 PHOTO = {k: os.path.join(HERE, 'photos', f'algonquin_{k}.jpg') for k in ('lake', 'canoes')}
 
-SERIES = [('gerard', 'GÉRARD', 'STOREKEEPER', 'c'), ('odile', 'ODILE', 'AT THE TILL', 'c'), ('doug', 'DOUG', 'CAMPING DAD', 'c'),
-          ('jojo', 'JOJO', 'AGE 9 3/4', 'c'), ('lucien', 'LUCIEN', 'CAMP COOK', 'u'), ('hollis', 'HOLLIS', 'OLD-TIMER', 'u'),
-          ('esko', 'ESKO', 'TRAPPER', 'r'), ('megan', 'MEGAN', 'PARK RANGER', 'r'), ('bigfoot', '???', 'SECRET', 's')]
-INK = (26, 20, 18)
-CREAM = (247, 242, 230)
-WHITE = (255, 252, 244)
-MUST = (240, 176, 48)
-RED = (194, 52, 40)
-PINE = (34, 74, 52)
-GREY = (138, 132, 128)
-GOLD = (232, 182, 58)
-RAR = {'c': (88, 120, 70), 'u': (54, 98, 150), 'r': (168, 60, 44), 's': (26, 20, 18)}
-OUT = [(1, INK)]
+# id, name, job (fr · en), rarity: c common, u uncommon, r rare, s secret (series.ts: weights 17/10/5/2 = 1 in 50)
+SERIES = [('gerard', 'Gérard', 'Épicier · storekeeper', 'c'), ('odile', 'Odile', 'À la caisse · at the till', 'c'),
+          ('doug', 'Doug', 'Papa campeur · camping dad', 'c'), ('jojo', 'Jojo', '9 ans 3/4 · age 9 3/4', 'c'),
+          ('lucien', 'Lucien', 'Cuistot · camp cook', 'u'), ('hollis', 'Hollis', 'Ancien · old-timer', 'u'),
+          ('esko', 'Esko', 'Trappeur · trapper', 'r'), ('megan', 'Megan', 'Garde-parc · park ranger', 'r'),
+          ('bigfoot', '???', '1 sur 50 · 1 in 50', 's')]
+INK, PINE, RED, OCHRE, SLATE = PAL['ink'], PAL['pine'], PAL['red'], PAL['ochre'], PAL['slate']
+RAR = {'c': PAL['moss'], 'u': PAL['slate'], 'r': PAL['red'], 's': PAL['ochre']}
+KRAFT = PAL['kraft']
+MAKER = ('Pruneau Novelty Co.', '1, rue Principale', 'Kettle Lake (Ontario) P0L 1X0')
 
 
-# ------------------------------------------------------------------ the pieces
-def cover(path, w, h, fx=0.5, fy=0.5, sat=1.12, con=1.06, bright=1.0):
-    """the photo cropped to fill w x h round the focus (fx, fy), graded a little toward print"""
-    im = Image.open(path).convert('RGB')
-    s = max(w / im.width, h / im.height)
-    W, H = int(round(im.width * s)), int(round(im.height * s))
-    im = im.resize((W, H), Image.LANCZOS)
-    x0 = int(np.clip(fx * W - w / 2, 0, W - w))
-    y0 = int(np.clip(fy * H - h / 2, 0, H - h))
-    im = im.crop((x0, y0, x0 + w, y0 + h))
-    im = ImageEnhance.Color(im).enhance(sat)
-    im = ImageEnhance.Contrast(im).enhance(con)
-    return ImageEnhance.Brightness(im).enhance(bright).convert('RGBA')
+# ------------------------------------------------------------------ pages: a print canvas whose texel is one final pixel
+def page(w_mm, px_w, px_h, bg=KRAFT, sub='board', seed=1):
+    """an SC canvas w_mm wide that box-reduces 4:1 to px_w x px_h (pxtype's texel = one final pixel)"""
+    dpm = 2.0 * px_w / w_mm
+    c = SC(w_mm, 2.0 * px_h / dpm, dpm, bg, sub, seed=seed)
+    assert (c.W, c.H) == (4 * px_w, 4 * px_h), (c.W, c.H)
+    return c
+
+
+def done(c, px_w, px_h):
+    return c.col.resize((px_w, px_h), Image.BOX)
+
+
+_shots = {}
 
 
 def shot(fid):
+    if fid in _shots:
+        return _shots[fid]
     p = os.path.join(SHOTS, f'{fid}.png')
-    if not os.path.exists(p):
-        return None
-    im = Image.open(p).convert('RGBA')
-    bb = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
-    return im.crop(bb) if bb else im
+    im = None
+    if os.path.exists(p):
+        im = Image.open(p).convert('RGBA')
+        bb = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
+        im = im.crop(bb) if bb else im
+    _shots[fid] = im
+    return im
 
 
-def figure(im, fid, cx, base, h, secret=False, shadow=True):
-    """a toy render standing at (cx, base), h tall, a hard contact shadow under it; secret = an ink silhouette"""
+def fig(c, fid, cx, base, h, secret=False, sat=0.82, shadow=0.22):
+    """a toy render standing at (cx, base) mm, h mm tall, a little muted to sit with the inks; secret: an ink silhouette
+    pulled like the rest of the print (patchy at the edges). Returns its box (mm) or None."""
     s = shot(fid)
     if s is None:
         return None
-    w = max(1, int(round(s.width * h / s.height)))
-    s = s.resize((w, h), Image.LANCZOS)
+    H = max(1, int(c.p(h)))
+    W = max(1, int(round(s.width * H / s.height)))
+    s = s.resize((W, H), Image.LANCZOS)
+    x0, y0 = int(c.p(cx) - W / 2), int(c.p(base) - H)
+    a = s.getchannel('A')
+    if shadow:  # the contact shadow of a toy on a table, flat and soft
+        sh = Image.new('L', (int(W * 1.1), max(2, int(H * 0.06))), 0)
+        ImageDraw.Draw(sh).ellipse((0, 0, sh.width - 1, sh.height - 1), fill=int(255 * shadow))
+        c.col.paste(PX.pk.hexc(INK), (int(c.p(cx) - sh.width / 2), int(c.p(base) - sh.height * 0.6)), sh)
     if secret:
-        a = s.getchannel('A').point(lambda v: 255 if v > 100 else 0)
-        s = Image.new('RGBA', s.size, INK + (255,))
-        s.putalpha(a)
-    if shadow:
-        sh = Image.new('RGBA', im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(sh).ellipse((cx - w * 0.42, base - h * 0.035, cx + w * 0.42, base + h * 0.035), fill=(20, 14, 10, 120))
-        im.alpha_composite(sh)
-    im.alpha_composite(s, (int(cx - w / 2), int(base - h)))
-    return (int(cx - w / 2), int(base - h), int(cx + w / 2), int(base))
+        m = a.point(lambda v: 255 if v > 110 else 0)
+        c.col.paste(PX.pk.hexc(INK), (x0, y0), m)
+    else:
+        rgb = ImageEnhance.Color(s.convert('RGB')).enhance(sat)
+        c.col.paste(rgb, (x0, y0), a)
+        c.rough.paste(150, (x0, y0), a)
+    return (cx - W / c.s / 2, base - h, cx + W / c.s / 2, base)
 
 
-_TITLE = None
+def lake(c, x, y, w, h, focus=(0.45, 0.55), seed=9):
+    """the Algonquin lake pulled in four flat inks on whatever stock is under it"""
+    im = Image.open(PHOTO['lake']).convert('RGB')
+    sky = lambda r, g, b, l: (b > r + 0.12) & (l > 0.5)
+    grass = lambda r, g, b, l: (r > b + 0.1) & (l > 0.3) & (l < 0.85)
+    forest = lambda r, g, b, l: (g > b - 0.02) & (l < 0.42)
+    water = lambda r, g, b, l: (b > r + 0.06) & (l < 0.5)
+    dark = lambda r, g, b, l: l < 0.12
+    screenprint(c, im, x, y, w, h, [(PAL['slate_l'], sky), (OCHRE, grass), (PINE, forest), (SLATE, water), (INK, dark)],
+                focus=focus, seed=seed)
 
 
-def _dilate(a, r):
-    """a round dilation of an 'L' mask by r px (a Gaussian spread, thresholded, its edge kept soft)"""
-    if r <= 0:
-        return a
-    big = Image.new('L', (a.width + 4 * r, a.height + 4 * r), 0)
-    big.paste(a, (2 * r, 2 * r))
-    big = big.filter(ImageFilter.GaussianBlur(r / 1.9)).point(lambda v: 255 if v > 9 else int(v * 28))
-    return big.filter(ImageFilter.GaussianBlur(0.8))
+def canoes(c, x, y, w, h, focus=(0.5, 0.6), seed=12):
+    im = Image.open(PHOTO['canoes']).convert('RGB')
+    sky = lambda r, g, b, l: (b > r + 0.1) & (l > 0.55)
+    hull = lambda r, g, b, l: (r > b + 0.25) & (g > b + 0.15) & (l > 0.45)
+    forest = lambda r, g, b, l: (g > b - 0.02) & (l < 0.4)
+    water = lambda r, g, b, l: (b > r + 0.05) & (l < 0.55)
+    dark = lambda r, g, b, l: l < 0.12
+    screenprint(c, im, x, y, w, h, [(PAL['slate_l'], sky), (OCHRE, hull), (PINE, forest), (SLATE, water), (INK, dark)],
+                focus=focus, seed=seed)
 
 
-def _title_art():
-    """r12-fonts: the BUSHED BOBBLERS title in Lilita One (OFL): BUSHED in red over BOBBLERS in mustard, a cream
-    highlight, an ink outline and a stepped extrusion down and to the right, tilted like a toy box's logo, with three
-    of the series standing on its top line. Drawn once at 1600 px wide, scaled down to each use."""
-    global _TITLE
-    if _TITLE is not None:
-        return _TITLE
-    K = 9.0  # Lilita One caps of 90 px (realtype 'toy': caps 10 px at k=1)
-    lines = [('BUSHED', RED, 0, 0), ('BOBBLERS', MUST, 70, 1)]
-    W, H = 1700, 640
-    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    top_y = 190
-    tops = []
-    for i, (t, col, dx, row) in enumerate(lines):
-        k = K * (1.0 if row == 0 else 1.06)
-        m = RT_mask(t, k)
-        x0, y0 = 60 + dx, top_y + row * int(K * 12.2) - int(round(m.base - 10 * k))
-        out = _dilate(m.im, int(K * 0.9))
-        o = int(K * 0.9) * 2
-        # the extrusion: the outlined silhouette stepped down-right in dark brown, then the outline, then the face
-        for step in range(int(K * 2.2), 0, -1):
-            lay.alpha_composite(_solid(out, (74, 34, 22)), (x0 - o + step, y0 - o + step))
-        lay.alpha_composite(_solid(out, INK), (x0 - o, y0 - o))
-        lay.alpha_composite(_solid(m.im, col), (x0, y0))
-        hl = m.im.point(lambda v: int(v * 0.35))  # a cream highlight on the upper half of each letter
-        hm = Image.new('L', m.im.size, 0)
-        hm.paste(255, (0, 0, m.im.width, int(m.base - 10 * k * 0.55)))
-        hl = Image.composite(hl, Image.new('L', m.im.size, 0), hm)
-        lay.alpha_composite(_solid(hl, (255, 236, 190)), (x0, y0))
-        tops.append((x0 + m.ox, y0 + int(round(m.base - 10 * k)), m.adv))
-    lay = lay.rotate(4, resample=Image.BICUBIC, center=(W / 2, H / 2))
-    # three of the series stand on the top line (their renders, small)
-    tx, ty, adv = tops[0]
-    for fid, f, hh in (('doug', 0.16, 150), ('megan', 0.52, 140), ('jojo', 0.86, 128)):
-        s = shot(fid)
-        if s is None:
-            continue
-        w = max(1, int(round(s.width * hh / s.height)))
-        s = s.resize((w, hh), Image.LANCZOS)
-        cx = tx + adv * f
-        cy = ty + 22 - (cx - W / 2) * math.tan(math.radians(4))  # standing on the top line, tilted with the title
-        lay.alpha_composite(s, (int(cx - w / 2), int(cy - hh)))
-    _TITLE = lay.crop(lay.getchannel('A').getbbox())
-    return _TITLE
+def age_mark(c, cx, cy, r=3.2, color=INK):
+    g = PX.tex_mm(c)
+    c.ellipse(cx, cy, r, r, outline=color, width=g * 1.2)
+    PX.put(c, cx, cy - 0.3, '3+', 'je10', 1, color, 'mm')
 
 
-def RT_mask(t, k):
-    return T.RT.mask(t, 'toy', k)
+def maker(c, x, y, w, color=INK, q=1):
+    g = PX.tex_mm(c)
+    n, a1, a2 = MAKER
+    y = PX.para(c, x, y, w, n, 'bast9', q, color, lh=14) + 3 * g * q
+    for ln in (a1, a2, 'Fabriqué au Canada · Made in Canada'):
+        y = PX.para(c, x, y, w, ln, 'micro', q, color, lh=8) + 3 * g * q
+    return y
 
 
-def _solid(a, col):
-    im = Image.new('RGBA', a.size, tuple(col[:3]) + (255,))
-    im.putalpha(a)
-    return im
+def wear(c, amt=0.45):
+    c.finish(grain=0.55, mottle=0.35, fade=0.05)
+    c.wear_edges(amt=amt, width=1.6)
 
 
-def title(im, x, y, w):
-    t = _title_art()
-    h = int(round(t.height * w / t.width))
-    im.alpha_composite(t.resize((w, h), Image.LANCZOS), (int(x), int(y)))
-    return h
-
-
-class _D4:
-    """ImageDraw on the 4x print layer, taking the layout's half-resolution coordinates (inclusive pixel boxes)"""
-    def __init__(s, d, f=4):
-        s.d, s.f = d, f
-
-    def _bb(s, xy):
-        x0, y0, x1, y1 = xy
-        f = s.f
-        return (x0 * f, y0 * f, x1 * f + f - 1, y1 * f + f - 1)
-
-    def rectangle(s, xy, fill=None, outline=None, width=1):
-        s.d.rectangle(s._bb(xy), fill=fill, outline=outline, width=width * s.f)
-
-    def ellipse(s, xy, fill=None, outline=None, width=1):
-        s.d.ellipse(s._bb(xy), fill=fill, outline=outline, width=width * s.f)
-
-    def arc(s, xy, start, end, fill=None, width=1):
-        s.d.arc(s._bb(xy), start, end, fill=fill, width=width * s.f)
-
-    def point(s, xy, fill=None):
-        x, y = xy
-        s.rectangle((x, y, x, y), fill=fill)
-
-    def line(s, xy, fill=None, width=1):
-        x0, y0, x1, y1 = xy
-        if y0 == y1 or x0 == x1:  # a rule: the pixel rows (or columns) it covered
-            a, b = (width - 1) // 2, width // 2
-            if y0 == y1:
-                s.rectangle((min(x0, x1), y0 - a, max(x0, x1), y0 + b), fill=fill)
-            else:
-                s.rectangle((x0 - a, min(y0, y1), x0 + b, max(y0, y1)), fill=fill)
-            return
-        f = s.f
-        s.d.line(((x0 + 0.5) * f, (y0 + 0.5) * f, (x1 + 0.5) * f, (y1 + 0.5) * f), fill=fill, width=width * f)
-
-    def polygon(s, xy, fill=None, outline=None):
-        f = s.f
-        s.d.polygon([((x + 0.5) * f, (y + 0.5) * f) for x, y in xy], fill=fill, outline=outline)
-
-
-class Px:
-    """the print layer: rules, badges, tabs, type. r12-fonts: the layout's half-resolution coordinates, drawn at 4x
-    (2x the face) and reduced onto the face, so the type and every edge come out smooth"""
-    F = 4
-
-    def __init__(s, w, h):
-        s.im = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0))
-        s.d = _D4(ImageDraw.Draw(s.im), s.F)
-
-    def text(s, t, x, y, face='silkb', k=1, fill=WHITE, anchor='lt', outline=OUT, shadow=None, maxw=None, opts=None):
-        if maxw:
-            face, k = T.fit(t, maxw - (2 * outline[-1][0] * k if outline else 0), opts or [(face, j) for j in range(k, 0, -1)] + [('silkb', 1), ('micro', 1)])
-        F = s.F
-        b = T.put(s.im, t, x * F, y * F, face, k * F, fill, anchor=anchor, outline=outline, shadow=shadow)
-        return tuple(v / F for v in b)
-
-    def box(s, x0, y0, x1, y1, fill=WHITE, line=INK, w=1):
-        s.d.rectangle((x0, y0, x1, y1), fill=fill, outline=line, width=w)
-
-    def onto(s, im):
-        im.alpha_composite(s.im.convert('RGBa').reduce(2).convert('RGBA'))
-
-
-def coin(P, cx, cy, r, price='$6', unit='CAD'):
-    P.d.ellipse((cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1), fill=INK)
-    P.d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=GOLD)
-    P.d.ellipse((cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2), fill=(250, 214, 96), outline=(176, 120, 30))
-    P.d.arc((cx - r + 4, cy - r + 4, cx + r - 4, cy + r - 4), 200, 300, fill=(255, 240, 170))
-    P.text(price, cx, cy - 2, 'ggd', 1, RED, 'mm', outline=[(1, INK)])
-    P.text(unit, cx, cy + r - 6, 'silkb', 1, INK, 'mm', outline=None)
-
-
-def ticket(P, x, y, l1='PRIX', l2='PRICE'):
-    w = max(T.size(l1, 'silkb')[0], T.size(l2, 'silkb')[0]) + 8
-    P.box(x, y, x + w, y + 17, fill=CREAM)
-    for yy in range(y + 2, y + 17, 3):  # the perforation on its left edge
-        P.d.point((x + 2, yy), fill=GREY)
-    P.text(l1, x + 5, y + 3, 'silkb', 1, INK, outline=None)
-    P.text(l2, x + 5, y + 10, 'silkb', 1, INK, outline=None)
-    return x + w
-
-
-def callout(P, t, x, y, fill=WHITE, ink=INK, face='silkb', anchor='lt'):
-    w, h = T.size(t, face)
-    if anchor == 'mt':
-        x -= (w + 8) // 2
-    P.box(x, y, x + w + 7, y + h + 6, fill=fill, line=ink)
-    P.d.line((x + 1, y + h + 7, x + w + 8, y + h + 7), fill=ink)  # a hard drop shadow, one pixel
-    P.d.line((x + w + 8, y + 1, x + w + 8, y + h + 7), fill=ink)
-    P.text(t, x + 4, y + 3, face, 1, ink, outline=None)
-    return x + w + 9
-
-
-def tab(P, n, cx, y, col=INK, txt=WHITE):
-    s = f'{n:02d}'
-    w = T.size(s, 'silkb')[0]
-    P.box(cx - w // 2 - 3, y, cx + w // 2 + 3, y + 9, fill=col, line=col)
-    P.text(s, cx, y + 2, 'silkb', 1, txt, 'mt', outline=None)
-
-
-def ean13(digits12):
-    L = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011']
-    G = ['0100111', '0110011', '0011011', '0100001', '0011101', '0111001', '0000101', '0010001', '0001001', '0010111']
-    R = ['1110010', '1100110', '1101100', '1000010', '1011100', '1001110', '1010000', '1000100', '1001000', '1110100']
-    PAR = ['LLLLLL', 'LLGLGG', 'LLGGLG', 'LLGGGL', 'LGLLGG', 'LGGLLG', 'LGGGLL', 'LGLGLG', 'LGLGGL', 'LGGLGL']
-    d = [int(c) for c in digits12]
-    chk = (10 - sum(v * (3 if i % 2 else 1) for i, v in enumerate(d)) % 10) % 10
-    d.append(chk)
-    bits = '101' + ''.join((L if p == 'L' else G)[v] for p, v in zip(PAR[d[0]], d[1:7])) + '01010' + ''.join(R[v] for v in d[7:]) + '101'
-    return bits, ''.join(map(str, d))
-
-
-def barcode(im, x, y, h, mod=1, digits='062539011091'):
-    """a real EAN-13 (a made-up maker number) at full resolution, the digits under it in pixel type"""
-    bits, code = ean13(digits)
-    d = ImageDraw.Draw(im)
-    W = len(bits) * mod
-    d.rectangle((x - 6 * mod, y - 2, x + W + 4 * mod, y + h + 12), fill=WHITE)
-    guard = {0, 1, 2, 45, 46, 47, 48, 49, 92, 93, 94}
-    for i, b in enumerate(bits):
-        if b == '1':
-            d.rectangle((x + i * mod, y, x + (i + 1) * mod - 1, y + h + (5 if i in guard else 0)), fill=INK)
-    T.put(im, code[0], x - 6 * mod, y + h + 1, 'silk', 1, INK)
-    T.put(im, code[1:7], x + 4 * mod, y + h + 1, 'silk', 1, INK, track=1)
-    T.put(im, code[7:], x + 50 * mod, y + h + 1, 'silk', 1, INK, track=1)
-    return x + W + 4 * mod
-
-
-def age_mark(P, cx, cy, r=9):
-    P.d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=WHITE, outline=INK, width=1)
-    P.text('3+', cx, cy - 2, 'silkb', 1, INK, 'mm', outline=None)
-    P.text('AGE', cx, cy + 5, 'micro', 1, INK, 'mm', outline=None)
-
-
-def pine(P, x, y, s=1, col=PINE):
-    for i, w in enumerate((1, 2, 3, 2, 3, 4, 3, 4, 5)):
-        P.d.line((x - w * s, y + i * s, x + w * s, y + i * s), fill=col, width=s)
-    P.d.rectangle((x - s, y + 9 * s, x + s - 1, y + 11 * s), fill=(90, 60, 36))
-
-
-def maker(P, x, y, ink=INK, compact=False):
-    pine(P, x + 5, y)
-    if compact:
-        P.text('PRUNEAU', x + 13, y + 1, 'silkb', 1, ink, outline=None)
-        P.text('NOVELTY CO.', x + 13, y + 8, 'micro', 1, ink, outline=None)
-        P.text('KETTLE LAKE, QC', x, y + 16, 'micro', 1, GREY, outline=None)
-        return
-    P.text('PRUNEAU NOVELTY CO.', x + 13, y + 1, 'silkb', 1, ink, outline=None)
-    P.text('KETTLE LAKE, QC · SINCE 1967', x + 13, y + 8, 'micro', 1, ink, outline=None)
-
-
-def checklist(P, x, y, cols=3, colw=58, rowh=10, names=True, face='silkb'):
-    for i, (fid, nm, job, r) in enumerate(SERIES):
-        cx, cy = x + (i // 3) * colw if cols == 3 else x + (i % cols) * colw, y + (i % 3) * rowh if cols == 3 else y + (i // cols) * rowh
-        P.box(cx, cy, cx + 11, cy + 8, fill=RAR[r], line=RAR[r])
-        P.text(f'{i + 1:02d}', cx + 6, cy + 2, 'silkb', 1, WHITE, 'mt', outline=None)
-        if names:
-            P.text(nm if r != 's' else '???', cx + 14, cy + 2, face, 1, INK, outline=None)
-
-
-def small_print(P, x, y, w, lines, face='micro'):
-    for i, ln in enumerate(lines):
-        f, k = T.fit(ln, w, ((face, 1), ('micro', 1)))
-        P.text(ln, x, y + i * 7, f, k, INK, outline=None)
-
-
-def lineup(im, P, x0, x1, base, h, tab_y):
-    """the nine on a row, numbered; the secret one an ink silhouette with a '?'"""
-    n = len(SERIES)
-    step = (x1 - x0) / n
-    for i, (fid, nm, job, r) in enumerate(SERIES):
-        cx = x0 + step * (i + 0.5)
-        figure(im, fid, cx, base, int(h * (1.08 if fid == 'bigfoot' else 1.0)), secret=(r == 's'))
-        tab(P, i + 1, int(cx / 2), tab_y, col=RAR[r] if r != 's' else MUST, txt=WHITE if r != 's' else INK)
-    sx = x0 + step * (n - 0.5)
-    P.text('?', int(sx / 2), int((base - h * 0.62) / 2), 'ggd', 1, MUST, 'mm', outline=[(1, INK)])
-
-
-# ------------------------------------------------------------------ the banner card (the counter's display card)
-def banner():
-    """640 x 560 (the pixel grid 320 x 280, GG's card6 grid): photo, hero, title, tagline, price, callouts, line-up, strip"""
-    W, H = 640, 560
-    im = cover(PHOTO['lake'], W, H, fx=0.45, fy=0.42)
-    P = Px(W, H)  # under the line-up: its ledge and the strip
-    Q = Px(W, H)  # over everything: type, tabs, coin, callouts
-    # the hero, big, on the left, a friend behind him
-    figure(im, 'jojo', 228, 448, 190)
-    figure(im, 'gerard', 128, 462, 330)
-    # the title, upper right (its toys already sit on it)
-    th = title(im, 262, 8, 368)
-    # the series tab, top left (GG's VOL.1)
-    Q.box(4, 4, 59, 14, fill=INK, line=INK)
-    Q.text('SERIES 1', 32, 7, 'silkb', 1, MUST, 'mt', outline=None)
-    # the nod: a shout by the hero's head and its motion ticks
-    Q.text('BOING!', 8, 26, 'ggd', 1, MUST, outline=[(1, INK)], shadow=(1, 1, INK))
-    # the tagline under the title
-    ty = (8 + th) // 2 + 6
-    o2 = [('ps2p', 1), ('silkb', 1)]
-    Q.text("KETTLE LAKE'S FINEST,", 140, ty, 'ps2p', 1, WHITE, maxw=178, opts=o2, shadow=(1, 1, INK))
-    Q.text('AND NOW THEY NOD!', 140, ty + 11, 'ps2p', 1, MUST, maxw=178, opts=o2, shadow=(1, 1, INK))
-    # the price coin and its ticket, the 9 TYPES badge
-    t2 = ty + 26
-    coin(Q, 156, t2 + 15, 15)
-    ticket(Q, 174, t2 + 6)
-    Q.d.ellipse((212, t2 + 6, 230, t2 + 24), fill=WHITE, outline=INK)
-    Q.text('9 TYPES', 234, t2 + 8, 'silkb', 1, WHITE)
-    Q.text('+ 1 SECRET', 234, t2 + 17, 'micro', 1, MUST)
-    # feature callouts
-    t3 = t2 + 36
-    callout(Q, 'FLICK HIM: HE NODS!', 150, t3)
-    callout(Q, 'HAND-PAINTED VINYL', 166, t3 + 14, fill=MUST)
-    # the line-up on its ledge
-    P.d.rectangle((0, 236, 319, 244), fill=(60, 44, 30))
-    P.d.line((0, 236, 319, 236), fill=(120, 92, 60))
-    # the bottom strip: checklist, small print, age mark, barcode, maker
-    P.d.rectangle((0, 246, 319, 279), fill=CREAM)
-    P.d.line((0, 245, 319, 245), fill=INK)
-    P.onto(im)
-    lineup(im, Q, 4, 636, 472, 64, 237)
-    checklist(Q, 3, 249, colw=39, rowh=10, face='micro')
-    Q.d.line((121, 249, 121, 277), fill=GREY)
-    small_print(Q, 124, 249, 58, ['SMALL PARTS.', 'NOT FOR UNDER 3.', 'PETITES PIÈCES.', 'PVC · 10 CM.'])
-    age_mark(Q, 190, 262)
-    Q.d.line((254, 249, 254, 277), fill=GREY)
-    maker(Q, 257, 249, compact=True)
-    Q.text('SINCE 1967', 257, 272, 'micro', 1, GREY, outline=None)
-    Q.onto(im)
-    s = shot('bigfoot') or shot('hollis')  # the badge's face: the secret's head, in ink
-    if s:
-        hd = s.crop((0, 0, s.width, int(s.height * 0.5)))
-        hd = hd.resize((30, max(1, int(30 * hd.height / hd.width))), Image.LANCZOS)
-        a = hd.getchannel('A').point(lambda v: 255 if v > 100 else 0)
-        hd = Image.new('RGBA', hd.size, INK + (255,))
-        hd.putalpha(a)
-        im.alpha_composite(hd, (2 * 221 - 15, 2 * (t2 + 15) - hd.height // 2 + 2))
-    R = Px(W, H)
-    R.text('?', 221, t2 + 15, 'silkb', 1, MUST, 'mm', outline=[(1, INK)])
-    R.onto(im)
-    barcode(im, 408, 500, 28, 1)
-    return im.convert('RGB')
-
-
-# ------------------------------------------------------------------ the box faces (512 x 750; the pixel grid 256 x 375)
-FW, FH = 512, 750
+# ------------------------------------------------------------------ the box faces (75 x 110 mm on 512 x 750)
+FW, FH, BW = 512, 750, 75.0
 
 
 def face_front():
-    im = cover(PHOTO['lake'], FW, FH, fx=0.18, fy=0.5, bright=0.98)
-    sh = Image.new('RGBA', (FW, FH), (0, 0, 0, 0))  # the bottom darkened under the tagline
-    for y in range(470, FH):
-        ImageDraw.Draw(sh).line((0, y, FW, y), fill=(12, 18, 14, int(min(150, (y - 470) * 0.9))))
-    im.alpha_composite(sh)
-    P = Px(FW, FH)
-    th = title(im, 14, 10, 484)
-    figure(im, 'jojo', 370, 610, 200)
-    figure(im, 'gerard', 210, 640, 360)
-    coin(P, 222, 30 + th // 2 + 26, 17)
-    ticket(P, 196, 30 + th // 2 + 48)
-    P.text('THE FOLKS OF', 10, 278, 'ggd', 1, WHITE)
-    P.text('KETTLE LAKE!', 10, 296, 'ggd', 1, MUST)
-    P.text('SPRING HEADS! THEY NOD!', 128, 340, 'silkb', 1, WHITE, 'mt')
-    P.d.rectangle((0, 350, 255, 374), fill=INK)
-    P.d.line((0, 350, 255, 350), fill=MUST)
-    P.text('BLIND BOX · BOÎTE MYSTÈRE', 128, 354, 'silkb', 1, WHITE, 'mt', outline=None)
-    P.text('SERIES 1  ·  9 TYPES + 1 SECRET', 128, 364, 'silkb', 1, MUST, 'mt', outline=None, maxw=250)
-    P.onto(im)
-    return im
+    c = page(BW, FW, FH, seed=11)
+    g = PX.tex_mm(c)
+    W, H = c.w_mm, c.h_mm
+    PX.put(c, W / 2, 3.2, 'Pruneau Novelty Co. · Kettle Lake', 'bast9', 2, INK, 'mt', maxw=W - 6)
+    # the label, glued on a touch off square (its edges only: the type sits on the grid)
+    label(c, 4.5, 8, W - 9, 77, seed=21)
+    frame(c, 6.2, 9.7, W - 12.4, 73.6, PINE, t=1, double=2)
+    PX.put(c, W / 2, 12.6, 'Bushed', 'je15', 2, RED, 'mt')
+    PX.put(c, W / 2, 18.8, 'Bobblers', 'jq24', 3, INK, 'mt', under=(1, 1, RED))
+    # the lake, and the two of them in front of it
+    lake(c, 9.5, 33, W - 19, 31)
+    frame(c, 9.5 - g, 33 - g, W - 19 + 2 * g, 31 + 2 * g, INK)
+    fig(c, 'jojo', 50, 62.8, 19)
+    fig(c, 'gerard', 28, 63.6, 28)
+    PX.put(c, W / 2, 67.4, 'Têtes branlantes · Bobbleheads', 'je10', 2, INK, 'mt', maxw=W - 14)
+    PX.put(c, W / 2, 73.4, 'Série 1 · Series 1', 'bast9', 2, PINE, 'mt')
+    # below the label: the stamp, the price
+    stamp(c, 5, 88.5, [('BOÎTE MYSTÈRE', 'je10', 2), ('blind box', 'je10', 2)], RED, anchor='lt', seed=4, amt=0.7)
+    price(c, W - 5, 88.5, '$6.00', anchor='rt')
+    PX.put(c, W / 2, 104.4, 'Une figurine par boîte · One figure per box', 'micro', 2, INK, 'mt', maxw=W - 6)
+    wear(c)
+    return done(c, FW, FH)
 
 
 def face_right():
-    im = cover(PHOTO['canoes'], FW, FH, fx=0.5, fy=0.5, sat=1.0, bright=0.9)
-    im = Image.alpha_composite(im, Image.new('RGBA', (FW, FH), (247, 242, 230, 120)))
-    P = Px(FW, FH)
-    P.d.rectangle((0, 0, 255, 30), fill=PINE)
-    P.text('COLLECT ALL 9!', 128, 4, 'ggd', 1, WHITE, 'mt', maxw=240)
-    P.text('COLLECTIONNEZ LES 9!', 128, 22, 'silkb', 1, MUST, 'mt', outline=None)
-    tiles = []
+    """the checklist: nine little cards glued on, each with its figure"""
+    c = page(BW, FW, FH, seed=12)
+    W = c.w_mm
+    PX.put(c, W / 2, 3.4, '9 à collectionner', 'je15', 2, INK, 'mt')
+    PX.put(c, W / 2, 9.6, '9 to collect', 'je10', 2, PINE, 'mt')
+    cw, ch, gap = 21.4, 27.2, 1.9
+    x0 = (W - 3 * cw - 2 * gap) / 2
     for i, (fid, nm, job, r) in enumerate(SERIES):
-        c, rr = i % 3, i // 3
-        x0, y0 = 6 + c * 83, 36 + rr * 112
-        P.box(x0, y0, x0 + 78, y0 + 106, fill=WHITE if r != 's' else (40, 34, 30), line=INK)
-        P.d.rectangle((x0 + 1, y0 + 1, x0 + 77, y0 + 10), fill=RAR[r] if r != 's' else MUST)
-        P.text(f'{i + 1:02d}', x0 + 4, y0 + 3, 'silkb', 1, WHITE if r != 's' else INK, outline=None)
-        P.text(nm, x0 + 74, y0 + 3, 'silkb', 1, WHITE if r != 's' else INK, 'rt', outline=None)
-        P.text(job, x0 + 39, y0 + 96, 'micro', 1, INK if r != 's' else MUST, 'mt', outline=None, maxw=74)
-        tiles.append((fid, r, x0, y0))
-    P.onto(im)
-    for fid, r, x0, y0 in tiles:
-        figure(im, fid, 2 * (x0 + 39), 2 * (y0 + 92), 150, secret=(r == 's'), shadow=True)
-    Q = Px(FW, FH)
-    fid, r, x0, y0 = tiles[-1]
-    Q.text('?', x0 + 39, y0 + 50, 'ggd', 2, MUST, 'mm', outline=[(1, INK)])
-    Q.text('1 IN 50', x0 + 39, y0 + 84, 'silkb', 1, MUST, 'mt')
-    Q.onto(im)
-    return im
+        x, y = x0 + (i % 3) * (cw + gap), 16.4 + (i // 3) * (ch + gap)
+        sec = r == 's'
+        label(c, x, y, cw, ch, paper=PAL['kraft_d'] if sec else PAL['oat'], seed=40 + i, lift=0.25)
+        PX.put(c, x + 1.6, y + 1.6, f'{i + 1:02d}', 'micro', 2, RAR[r], 'lt')
+        fig(c, fid, x + cw / 2, y + ch - 5.6, 18.5, secret=sec, shadow=0 if sec else 0.18)
+        PX.put(c, x + cw / 2, y + ch - 4.0, nm, 'je10', 2, INK, 'mt', maxw=cw - 1)
+        if sec:
+            PX.put(c, x + cw / 2 + 4.5, y + 6.5, '?', 'je25', 2, OCHRE, 'mt')
+    yy = 16.4 + 3 * (ch + gap) + 0.6
+    PX.put(c, W / 2, yy, '1 secrète sur 50 · 1 secret in 50', 'micro', 2, INK, 'mt', maxw=W - 6)
+    wear(c)
+    return done(c, FW, FH)
 
 
 def face_back():
-    im = Image.new('RGBA', (FW, FH), CREAM + (255,))
-    # a thin band of the lake photo across the top under the small title
-    band = cover(PHOTO['lake'], FW, 150, fx=0.6, fy=0.35)
-    im.alpha_composite(band, (0, 0))
-    title(im, 136, 4, 240)
-    P = Px(FW, FH)
-    P.d.line((0, 75, 255, 75), fill=INK)
-    P.text("WHAT'S INSIDE · CONTENU", 8, 82, 'silkb', 1, INK, outline=None)
+    c = page(BW, FW, FH, seed=13)
+    g = PX.tex_mm(c)
+    W, H = c.w_mm, c.h_mm
+    label(c, 4, 4, W - 8, 74, seed=23)
+    x = 7.0
+    PX.put(c, x, 7.2, "Contenu · What's inside", 'je10', 2, PINE, 'lt')
+    rule(c, x, 11.4, W - 2 * x, PINE, 1)
     for i, (fid, nm, job, r) in enumerate(SERIES):
-        y = 94 + i * 15
-        P.box(8, y, 15, y + 7, fill=WHITE)  # the tick box
-        P.box(20, y, 32, y + 8, fill=RAR[r], line=RAR[r])
-        P.text(f'{i + 1:02d}', 26, y + 2, 'silkb', 1, WHITE if r != 's' else MUST, 'mt', outline=None)
-        P.text(nm if r != 's' else '??? SECRET', 36, y + 2, 'silkb', 1, INK, outline=None)
-        P.text(job if r != 's' else 'ONE IN FIFTY', 128, y + 2, 'silkb', 1, GREY, outline=None, maxw=120)
-    y = 94 + 9 * 15 + 4
-    P.d.line((8, y, 247, y), fill=GREY)
-    for k, (col, lab) in enumerate(((RAR['c'], 'COMMON'), (RAR['u'], 'UNCOMMON'), (RAR['r'], 'RARE'), (MUST, 'SECRET'))):
-        x = 8 + k * 62
-        P.box(x, y + 6, x + 6, y + 12, fill=col, line=col)
-        P.text(lab, x + 9, y + 7, 'micro', 1, INK, outline=None)
-    y += 20
-    for t in ('A SPRING IN THE NECK: FLICK IT, IT NODS.', 'HAND-PAINTED VINYL, ABOUT 10 CM TALL.', 'ONE FIGURE PER BOX, IN A FOIL BAG.',
-              'RESSORT AU COU · VINYLE PEINT À LA MAIN.'):
-        P.text('·', 10, y + 1, 'silkb', 1, RED, outline=None)
-        P.text(t, 18, y + 1, 'silkb', 1, INK, outline=None, maxw=232)
-        y += 11
-    # the bottom strip
-    P.d.rectangle((0, 316, 255, 374), fill=WHITE)
-    P.d.line((0, 316, 255, 316), fill=INK)
-    small_print(P, 6, 321, 120, ['WARNING: SMALL PARTS. NOT FOR', 'CHILDREN UNDER 3. ATTENTION:', 'PETITES PIÈCES. 3 ANS ET +.', 'PVC / ABS. ILLUSTRATIVE.', 'MADE FOR KETTLE LAKE, QC.'])
-    age_mark(P, 142, 334, 11)
-    maker(P, 6, 358)
-    P.onto(im)
-    barcode(im, 330, 640, 48, 1)
-    return im
+        y = 13.4 + i * 4.6
+        frame(c, x, y, 2.6, 2.6, INK)  # the tick box
+        PX.put(c, x + 4.0, y + 0.4, f'{i + 1:02d}', 'micro', 2, RAR[r], 'lt')
+        PX.put(c, x + 8.4, y + 0.0, nm if r != 's' else 'Secret', 'je10', 2, INK, 'lt')
+        PX.put(c, x + 25.5, y + 0.8, job, 'je10', 1, INK, 'lt', maxw=W - x - 25.5 - 3)
+    y = 13.4 + 9 * 4.6 + 0.6
+    rule(c, x, y, W - 2 * x, PINE, 1)
+    for k, (r, lab) in enumerate((('c', 'commun'), ('u', 'peu commun'), ('r', 'rare'), ('s', 'secrète'))):
+        xx = x + k * 15.4
+        c.rect(PX.snap(c, xx), PX.snap(c, y + 1.8), 6 * g, 6 * g, fill=RAR[r])
+        PX.put(c, xx + 1.6, y + 1.8, lab, 'micro', 1, INK, 'lt')
+    y += 5.6
+    y = PX.para(c, x, y, W - 2 * x, "Une tête sur ressort : une chiquenaude, elle hoche. Vinyle peint à la main, 10 cm.", 'je10', 1, INK) + 1.0
+    PX.para(c, x, y, W - 2 * x, 'A head on a spring: flick it and it nods. Hand-painted vinyl, 10 cm.', 'je10', 1, INK)
+    # below the label, on the kraft: the warning, the maker, the code
+    y = 80.6
+    y = PX.para(c, 5, y, 40, "ATTENTION : petites pièces. Ne convient pas aux enfants de moins de 3 ans.", 'micro', 2, INK, lh=8) + 1.0
+    PX.para(c, 5, y, 40, 'WARNING: small parts. Not for children under 3.', 'micro', 2, INK, lh=8)
+    age_mark(c, W - 9, 85.0)
+    maker(c, 5, 95.4, 40)
+    label(c, W - 26.5, 92.6, 22, 14.2, paper=PAL['white'], seed=29, lift=0.2)
+    upc(c, W - 15.5, 94.0, '06253901109', h=8.6, anchor='m')
+    jet(c, W - 15.5, 107.2, 'L1967 08:14', 1.6, anchor='mt', seed=5)
+    mobius(c, W - 37, 99.0, 2.6, PINE)
+    PX.put(c, W - 37, 102.6, 'Carton', 'micro', 1, PINE, 'mt')
+    wear(c)
+    return done(c, FW, FH)
 
 
 def face_left():
-    im = cover(PHOTO['canoes'], FW, FH, fx=0.35, fy=0.5)
-    P = Px(FW, FH)
-    P.d.rectangle((0, 0, 255, 22), fill=RED)
-    P.text('BUSHED BOBBLERS', 128, 4, 'ggd', 1, WHITE, 'mt', maxw=246)
-    x = callout(P, 'SPRING HEAD!', 10, 40, fill=MUST)
-    callout(P, 'FLICK IT, IT NODS.', 10, 56)
-    callout(P, 'HAND-PAINTED VINYL', 10, 80)
-    callout(P, '10 CM OF KETTLE LAKE', 10, 96)
-    P.text('1 IN 50:', 10, 128, 'ggd', 1, MUST)
-    P.text('THE SECRET', 10, 148, 'ggd', 1, WHITE, maxw=150)
-    P.text('ONE. WHO?', 10, 168, 'ggd', 1, WHITE, maxw=150)
-    coin(P, 220, 52, 18)
-    P.d.rectangle((0, 350, 255, 374), fill=INK)
-    P.text('SÉRIE 1 · SERIES 1', 128, 358, 'silkb', 1, MUST, 'mt', outline=None)
-    P.onto(im)
-    figure(im, 'bigfoot', 380, 690, 330, secret=True)
-    figure(im, 'hollis', 120, 690, 220)
-    Q = Px(FW, FH)
-    Q.text('?', 190, 250, 'ggd', 3, MUST, 'mm', outline=[(1, INK)])
-    Q.onto(im)
-    return im
+    """the secret: who is it?"""
+    c = page(BW, FW, FH, seed=14)
+    g = PX.tex_mm(c)
+    W, H = c.w_mm, c.h_mm
+    canoes(c, 4, 4, W - 8, 32)
+    frame(c, 4 - g, 4 - g, W - 8 + 2 * g, 32 + 2 * g, INK)
+    PX.put(c, W / 2, 40.4, 'La secrète', 'jq12', 2, INK, 'mt')
+    PX.put(c, W / 2, 47.4, 'The secret one', 'je10', 2, PINE, 'mt')
+    fig(c, 'bigfoot', 26, 98, 44, secret=True, shadow=0)
+    PX.put(c, 53, 58, '?', 'je25', 3, OCHRE, 'mt')
+    PX.put(c, 53, 77.5, '1 sur 50', 'je15', 2, INK, 'mt')
+    PX.put(c, 53, 83.5, '1 in 50', 'je15', 2, INK, 'mt')
+    rule(c, 4, 99.6, W - 8, PINE, 1)
+    PX.put(c, W / 2, 102.4, 'Série 1 · Series 1', 'bast9', 2, PINE, 'mt')
+    wear(c)
+    return done(c, FW, FH)
 
 
 def face_lid(n=264):
-    im = Image.new('RGBA', (n, n), CREAM + (255,))
-    title(im, 12, 26, n - 24)
-    P = Px(n, n)
-    h = n // 2
-    for x in range(4, h - 4, 4):  # the dashed tear line
-        P.d.line((x, h - 30, x + 1, h - 30), fill=INK)
-    P.text('OPEN HERE', h // 2, h - 24, 'silkb', 1, RED, 'mt', outline=None)
-    P.text('OUVRIR ICI', h // 2, h - 15, 'silkb', 1, RED, 'mt', outline=None)
-    P.text('V', h // 2, h - 7, 'silkb', 1, RED, 'mt', outline=None)
-    P.onto(im)
-    return im
+    c = page(BW, n, n, seed=15)
+    g = PX.tex_mm(c)
+    W = c.w_mm
+    PX.put(c, W / 2, 6, 'Bushed', 'je10', 2, RED, 'mt')
+    PX.put(c, W / 2, 13.5, 'Bobblers', 'jq24', 1, INK, 'mt', under=(1, 1, RED))
+    PX.put(c, W / 2, 25.5, 'Série 1 · Series 1', 'bast9', 1, PINE, 'mt')
+    perforation(c, 5, W - 5, 52, INK)
+    PX.put(c, W / 2, 55.5, 'Ouvrir ici · Open here', 'je10', 1, RED, 'mt')
+    c.poly([(W / 2 - 2.2, 63), (W / 2 + 2.2, 63), (W / 2, 66.2)], fill=RED)
+    wear(c, 0.35)
+    return done(c, n, n)
 
 
 def face_bottom(n=264):
-    im = Image.new('RGBA', (n, n), CREAM + (255,))
-    P = Px(n, n)
-    small_print(P, 6, 8, n // 2 - 12, ['BUSHED BOBBLERS · SERIES 1', 'SMALL PARTS. AGES 3 AND UP.', 'PETITES PIÈCES. 3 ANS ET +.'])
-    age_mark(P, n // 2 - 16, 56, 9)
-    maker(P, 6, 106, compact=True)
-    P.onto(im)
-    barcode(im, 50, 150, 40, 1)
-    return im
+    c = page(BW, n, n, seed=16)
+    W = c.w_mm
+    y = PX.para(c, 5, 5, W - 26, 'Bushed Bobblers · Série 1 · Series 1', 'je10', 1, INK) + 1.6
+    y = PX.para(c, 5, y, W - 26, "Petites pièces. 3 ans et plus. Small parts. Ages 3 and up.", 'micro', 1, INK, lh=8) + 2.0
+    age_mark(c, W - 11, 9, 4.2)
+    maker(c, 5, 34, 44)
+    label(c, W - 30, 32, 25, 17, paper=PAL['white'], seed=31, lift=0.2)
+    upc(c, W - 17.5, 33.6, '06253901109', h=10.5, anchor='m')
+    jet(c, W / 2, 62, 'MA/BB --  L1967 08:14', 2.2, anchor='mt', seed=8)
+    wear(c, 0.35)
+    return done(c, n, n)
+
+
+# ------------------------------------------------------------------ the counter's display card (250 mm on 640 x 560)
+def banner():
+    W0, PXW, PXH = 250.0, 640, 560
+    c = page(W0, PXW, PXH, seed=17)
+    g = PX.tex_mm(c)
+    W, H = c.w_mm, c.h_mm
+    label(c, 6, 6, W - 12, H - 12, seed=27)
+    frame(c, 9, 9, W - 18, H - 18, PINE, t=1, double=2)
+    PX.put(c, W / 2, 15, 'Bushed Bobblers', 'jq24', 2, INK, 'mt', under=(1, 1, RED))
+    PX.put(c, W / 2, 39.5, 'Têtes branlantes · Bobbleheads', 'je10', 2, PINE, 'mt')
+    # the lake and the nine of them along its shore
+    bx, by, bw, bh = 16, 50, W - 32, 104
+    lake(c, bx, by, bw, bh, focus=(0.5, 0.5), seed=14)
+    frame(c, bx - g, by - g, bw + 2 * g, bh + 2 * g, INK)
+    step = bw / 9
+    for i, (fid, nm, job, r) in enumerate(SERIES):
+        cx = bx + step * (i + 0.5)
+        fig(c, fid, cx, by + bh - 4, 46 if r != 's' else 50, secret=(r == 's'))
+        PX.put(c, cx, by + bh + 3, f'{i + 1:02d}', 'je10', 1, RAR[r], 'mt')
+    PX.put(c, bx + step * 8.5 + 6, by + 18, '?', 'je25', 2, OCHRE, 'mt')
+    # the price, the series, the maker
+    y = by + bh + 11
+    PX.put(c, 18, y, 'Série 1 · Series 1', 'bast9', 2, PINE, 'lt')
+    PX.put(c, 18, y + 10, '9 à collectionner · 9 to collect', 'je10', 1, INK, 'lt')
+    PX.put(c, 18, y + 16, '1 secrète sur 50 · 1 secret in 50', 'je10', 1, INK, 'lt')
+    stamp(c, W - 18, y - 1, [('6 $', 'je25', 1), ('la boîte · a box', 'je10', 1)], RED, anchor='rt', seed=6, amt=0.7)
+    PX.put(c, W / 2, H - 21, 'Pruneau Novelty Co. · Kettle Lake (Ontario)', 'bast9', 1, INK, 'mt')
+    PX.put(c, W / 2, H - 15.5, 'Petites pièces, 3 ans et plus · Small parts, ages 3 and up', 'micro', 1, INK, 'mt')
+    wear(c, 0.5)
+    return done(c, PXW, PXH)
 
 
 def atlas():
-    A = Image.new('RGBA', (2048, 1024), CREAM + (255,))
+    A = Image.new('RGB', (2048, 1024), PX.pk.hexc(KRAFT))
     for i, f in enumerate((face_front, face_right, face_back, face_left)):
-        A.alpha_composite(f(), (i * 512, 0))
-    A.alpha_composite(face_lid(), (0, 760))
-    A.alpha_composite(face_bottom(), (272, 760))
-    return A.convert('RGB')
+        A.paste(f(), (i * 512, 0))
+    A.paste(face_lid(), (0, 760))
+    A.paste(face_bottom(), (272, 760))
+    return A
 
 
 if __name__ == '__main__':
+    if '--out' in sys.argv:  # a preview somewhere else (the build's files are what assemble.py packs)
+        BUILD = sys.argv[sys.argv.index('--out') + 1]
     os.makedirs(BUILD, exist_ok=True)
+    missing = [fid for fid, *_ in SERIES if shot(fid) is None]
+    if missing:
+        print('no render for', missing, '(shots.py): those cards print without a figure')
     b = banner()
     b.save(os.path.join(BUILD, 'banner.png'))
     a = atlas()

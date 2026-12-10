@@ -168,11 +168,15 @@ def woodcut(c, key, x, y, w, h, ink=None, box=None, lo=0.3, hi=0.82, paper=None,
 
 
 def screenprint(c, key, x, y, w, h, inks, box=None, focus=(0.5, 0.5), misreg=1, seed=5, smooth=1.2):
-    """a picture pulled as a screen print: flat inks over the stock, a texel or so out of register. inks: [(colour,
+    """a picture pulled as a screen print: flat inks over the stock, a texel or so out of register. key: a sources.json
+    key or a PIL image. inks: [(colour,
     sel), ...] in printing order; sel is a lum threshold (covers what is darker) or fn(r, g, b, lum) -> bool array
     (the separation by colour: sea, grass, sky...), all on the autocontrasted picture (0..1)"""
     from PIL import ImageOps
-    im = sub_img(key, box) if box else src_img(key)
+    if isinstance(key, Image.Image):  # a picture already in hand (the blind boxes' CC0 photos live beside their tool)
+        im = key.crop((int(box[0] * key.width), int(box[1] * key.height), int(box[2] * key.width), int(box[3] * key.height))) if box else key
+    else:
+        im = sub_img(key, box) if box else src_img(key)
     W, H = int(c.p(w)), int(c.p(h))
     s = max(W / im.width, H / im.height)
     nw, nh = max(W, int(im.width * s)), max(H, int(im.height * s))

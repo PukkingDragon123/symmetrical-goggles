@@ -338,16 +338,17 @@ def build_hodag():
     mud, mudh = mound('mud', 31.0, 29.0, 1.9, ('mud', [('puddle', lambda C, N: ((C[:, 0] + 8.5) ** 2 / 26 + (C[:, 1] + 9.5) ** 2 / 10 < 1) & (N[:, 2] > 0.7))]),
                       sculpt=rough(0.35, 0.7, 3, zmin=BH + 0.3))
     add(STATIC, mud, mudh)
-    body = [R((0, -2.0, G + 8.0), 17, 6.2, 5.8), R((0, 3.0, G + 8.6), 22.5, 7.4, 6.8), R((0, 8.5, G + 8.2), 20.5, 6.8, 6.2),
-            R((0, 12.6, G + 7.0), 12.5, 4.6, 4.2)]
+    # r12-toys2 (UPDATE 2: no belly, a toy-brick build): a blocky body with a flat underside held up off the mud on four
+    # straight block legs, the feet moulded on
+    body = [R((0, -2.0, G + 9.6), 17, 4.6, 3.4, e=4.0), R((0, 3.0, G + 10.2), 21.5, 5.6, 4.0, e=4.0), R((0, 8.5, G + 9.8), 19.5, 5.2, 3.8, e=4.0),
+            R((0, 12.6, G + 8.6), 12.5, 3.8, 2.8, e=4.0)]
     b, bh = loftp('body', body, up=(0, 0, 1), n=16, tris=300, region=('hide', [('belly', lambda C, N: N[:, 2] < -0.5)]))
     add(STATIC, b, bh)
     for sx in (1, -1):
-        for y, k in ((-0.6, 1.0), (9.6, 1.06)):
-            pts = [(sx * 7.6, y, G + 7.2), (sx * 11.4, y - 0.4, G + 4.6), (sx * 12.5, y - 0.9, G + 2.1)]
-            lg, lgh = tubep(f'leg{sx}{int(y)}', pts, [3.7 * k, 3.1 * k, 2.6 * k], n=8, tris=44, region='hide')
-            ft, fth = box(f'foot{sx}{int(y)}', (5.6, 6.0, 2.4), (sx * 12.7, y - 1.7, G + 1.2), bevel=0.9, region='hide')
-            cl = [box(f'claw{sx}{int(y)}{j}', (1.1, 1.8, 1.1), (sx * 12.7 + (j - 1) * 1.9, y - 5.1, G + 0.6), bevel=0.35, region='claw') for j in range(3)]
+        for y in (-0.4, 9.4):
+            lg, lgh = box(f'leg{sx}{int(y)}', (5.4, 5.6, 6.4), (sx * 8.4, y, G + 5.4), bevel=0.8, region='hide')
+            ft, fth = box(f'foot{sx}{int(y)}', (6.0, 7.2, 2.4), (sx * 8.6, y - 1.0, G + 1.2), bevel=0.8, region='hide')
+            cl = [box(f'claw{sx}{int(y)}{j}', (1.1, 1.8, 1.1), (sx * 8.6 + (j - 1) * 1.9, y - 5.0, G + 0.6), bevel=0.35, region='claw') for j in range(3)]
             add(STATIC, tk.join([lg, ft] + [c[0] for c in cl], f'leg{sx}{int(y)}'), [lgh, fth] + [c[1] for c in cl])
     # the tail: back off the rump and curled up over it like a scorpion's, the bone spear on the end pointing forward
     tp = [(0, 11.6, G + 7.4), (0, 15.4, G + 7.6), (0, 17.6, G + 10.8), (0, 16.6, G + 15.2), (0, 13.6, G + 17.4)]
@@ -1182,8 +1183,8 @@ def build_hidebehind():
     return G
 
 
-HB = {'s': 0.64, 'K': 1.35, 'x0': 0.4, 'y0': 9.4, 'lean': -14.0}   # r12-toys2: the hidebehind's body, head scale, place and lean
-HB_HEAD = (HB['x0'], HB['y0'] - 3.8, BH + 1.2 + 27.0 * HB['s'] + 5.6 * HB['K'] - 1.2)   # its head's centre before the lean
+HB = {'s': 0.64, 'K': 1.3, 'x0': -4.4, 'y0': 7.0, 'lean': -9.0}   # r12-toys2: the hidebehind's body, head scale, place and lean
+HB_HEAD = (HB['x0'], HB['y0'] - 6.0, BH + 1.2 + 27.0 * HB['s'] + 5.6 * HB['K'] - 1.2)   # its head's centre before the lean
 
 
 def hb_z(C):
