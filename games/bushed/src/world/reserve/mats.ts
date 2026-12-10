@@ -6,9 +6,9 @@
 // mesh writer (TMesh) builds them like its own.
 //
 // Signs are real boards (a bevelled plank box in a painted-wood material) with the lettering as a separate decal.
-// r12-fonts: the lettering is real OFL type (src/ui/typeset.ts: Overpass for park signs, Inter for notes, Oswald for
-// numerals), set antialiased on a supersampled canvas and sampled smooth, like routed and painted park signs; a sign
-// that carries a picture carries a real one (a public-domain print). The pixel type and pixel pictograms are gone.
+// r13-fonts: the lettering is pixel type (src/ui/typeset.ts, the FONT tokens of src/ui/type.ts: Jersey for park signs,
+// Pixel Operator for notes), set on whole canvas pixels of a supersampled canvas (each font pixel k canvas pixels wide,
+// so the mipmapped decal keeps square letters); a sign that carries a picture carries a real one (a public-domain print).
 import * as THREE from 'three';
 import { TOWN_MATS, townMat } from '../../places/town/mats';
 import { typeText, typeWidth, onFaces, type TypeFace } from '../../ui/typeset';
@@ -102,7 +102,7 @@ export interface SignSpec {
   image?: { src: string; x: number; y: number; w: number; h: number; frame?: string };
   /** r12-fonts: painting under the lettering, in canvas units (a dial's colour bands) */
   draw?: (g: CanvasRenderingContext2D, w: number, h: number) => void;
-  /** r12-fonts: canvas pixels per unit (supersampling: the type is set smooth at this resolution) */
+  /** canvas pixels per unit (supersampling; r13-fonts: the pixel type lands on whole canvas pixels at this resolution) */
   k?: number;
 }
 
@@ -149,7 +149,7 @@ export function paintSign(spec: SignSpec, c?: HTMLCanvasElement, pic?: HTMLImage
 export function signTextWidth(text: string, face: TypeFace = 'sign', s = 1): number { return typeWidth(text, face, s); }
 
 const decals: THREE.MeshStandardMaterial[] = [];
-/** a lettering decal material: smooth real type (linear, mipmapped, anisotropic), alpha-blended over the board;
+/** a lettering decal material: pixel type (r13-fonts) on a supersampled canvas (linear, mipmapped, anisotropic), alpha-blended over the board;
  *  repainted when the fonts (and its picture) arrive. `ppm`: the board's units per metre (sets the supersampling) */
 export function signDecal(spec: SignSpec, o: { glow?: number; ppm?: number } = {}): THREE.MeshStandardMaterial {
   const sp: SignSpec = { ...spec, k: spec.k ?? Math.max(3, Math.min(8, Math.round(256 / (o.ppm ?? 64)), Math.floor(4096 / Math.max(spec.w, spec.h)))) };

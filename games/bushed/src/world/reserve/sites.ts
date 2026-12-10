@@ -70,7 +70,7 @@ function gate(g: G): Site {
   }
   s.at(0, 0, 0); s.ms.box('r_logs', 0, 5.75, 0, W * 2 + 1.0, 0.4, 0.4);
   // r12-fonts: the park's one entrance sign: routed letters on a stained board, read from 60 m (capitals ~0.45 m),
-  // French first as Quebec signs are, in Overpass (the Highway Gothic of park and road signs)
+  // French first as Quebec signs are, in the pixel sign face (r13-fonts: Jersey, a park-sign grotesque)
   sign(s, {
     x: 0, z: 0.28, y: 4.7, w: W * 2 - 0.5, h: 1.45, posts: 0, both: true, board: 'r_signbrown', ppm: 44, spec: {
       border: 3, ink: '#efe3c2', lines: [fit('RÉSERVE FAUNIQUE DU LAC KETTLE', 'sign', 330, 2.2, { y: 24 }), fit('Kettle Lake Wildlife Reserve', 'sign', 290, 1.15, { y: 46 })],

@@ -1,7 +1,7 @@
 // The story's paper: pages Pépère Ray tore out of his book and hid before he died (found ones are pasted back into
 // the Book of Cryptids), his will and his last letter, the cook's ledger, notices, the mail that comes to Pruneau's
-// post wicket, and the letters he left in his cubbyhole for after. Ray writes in Caveat; Délima, his grandmother,
-// in the old copperplate (IM Fell); notaries and companies in type; kids and Finns as they can.
+// post wicket, and the letters he left in his cubbyhole for after. Ray writes in his hand; Délima, his grandmother,
+// in the old print; notaries and companies in type; kids and Finns as they can (r13-fonts: all pixel faces, src/ui/type.ts).
 import type { Block } from '../../ui/paper';
 import { fillType } from '../../ui/typeset'; // r13-fonts: pixel type (src/ui/typeset.ts)
 import { FONT } from '../../ui/type'; // r13-fonts: the pixel font tokens

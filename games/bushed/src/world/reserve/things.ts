@@ -427,8 +427,8 @@ export function woodpile(s: Site, g: G, x: number, z: number, ry: number, o: { h
 /** a paper pinned on a board: read it */
 export function note(s: Site, g: G, x: number, y: number, z: number, ry: number, title: string, body: string[], o: { w?: number; h?: number; color?: string; hand?: boolean } = {}): void {
   const w = o.w ?? 0.21, h = o.h ?? 0.28;
-  // r12-fonts: the paper in 96 x 128 units, set in real type at 4x (a bold Inter heading; the lines typed in Inter or
-  // written in Caveat), left-aligned like a real note
+  // r13-fonts: the paper in 96 x 128 units, set in pixel type at 4x (the label face for the heading; the lines typed in
+  // the small pixel face or written in the pixel hand), left-aligned like a real note
   const spec: SignSpec = { w: 96, h: 128, k: 4, bg: o.color ?? '#ece4cf', ink: '#2a2b33', lines: [{ text: title.toUpperCase(), face: 'label', s: typeFit(title.toUpperCase(), 'label', 84, 1.9), y: 15 }, ...body.slice(0, 5).map((t, i) => ({ text: t, face: o.hand ? 'hand' as const : 'small' as const, y: 35 + i * 15, s: o.hand ? 0.66 : 1.05, align: 'left' as const, x: 7, color: o.hand ? '#1f3a78' : undefined }))] };
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), signDecal(spec));
   s.put(m, x, y, z, ry);

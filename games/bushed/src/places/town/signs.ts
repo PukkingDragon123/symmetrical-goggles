@@ -20,7 +20,7 @@ const loadImg = (src: string): Promise<HTMLImageElement | null> => new Promise((
   im.onerror = () => res(null);
   im.src = src;
 });
-/** the sign painter's faces (r12-fonts: real OFL type via src/ui/typeset.ts faceFor: AlfaSlab → Alfa Slab One, Pacifico → Caveat, IMFell → Source Serif...) and the sign board scan */
+/** the sign painter's faces (r13-fonts: pixel faces via src/ui/typeset.ts faceFor, keyed by the FONT tokens of src/ui/type.ts) and the sign board scan */
 export function loadTownFonts(): Promise<void> {
   fontsP ??= (async () => {
     await new Promise<void>((res) => {
@@ -275,7 +275,7 @@ export function paintStop(): HTMLCanvasElement {
   const oct = (r: number) => { g.beginPath(); for (let i = 0; i < 8; i++) { const a = (i + 0.5) * Math.PI / 4; g.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.closePath(); };
   oct(124); g.fillStyle = '#f2efe6'; g.fill();
   oct(114); g.fillStyle = '#b8241e'; g.fill();
-  // r12-fonts: Oswald, the condensed capitals of road signs
+  // r13-fonts: the pixel sign face (FONT.big, Jersey), the capitals of road signs
   typeText(g, 'ARRÊT', 128, 100, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
   typeText(g, 'STOP', 128, 162, { face: 'big', s: 3, color: '#f6f2ea', align: 'center', baseline: 'middle', bold: true });
   const R = rng(5);

@@ -5,7 +5,7 @@
 //
 //   const skipped = await cutscene(game, d, 'arrive', async (s) => {
 //     await s.shot(still(a, b), 3, { lens: { mm: 35 }, handheld: 0.4 });     // false once skipped: just carry on
-//     s.say('Kid.', 'Pépère', 3);                                           // subtitles in the UI face (Inter)
+//     s.say('Kid.', 'Pépère', 3);                                           // subtitles in the pixel UI face (r13-fonts)
 //     await s.audio(cue.stinger('swell', { secs: 2 }));                     // cut on the sound
 //     s.cam.shake(1); s.flash(); s.dof({ x: 0.5, y: 0.45 });
 //   }, { blendIn: 0.8, blendOut: 1, onSkip: () => putTheWorldInItsEndState() });
